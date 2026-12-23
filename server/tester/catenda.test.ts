@@ -185,11 +185,10 @@ describe('OAuth med brukerens token', () => {
     await expect(oauth.bruker('t')).rejects.toBeInstanceOf(CatendaUtilgjengelig);
   });
 
-  it('brukeroppslaget sender tokenet som Bearer og normaliserer subjektet', async () => {
+  it('brukeroppslaget sender tokenet som Bearer, normaliserer subjektet og tar ikke med e-posten (#3372)', async () => {
     svar = () => ({ json: { id: BRUKER, type: 'user', email: 'Kari@Example.no', name: 'K' } });
     expect(await new CatendaOAuth(oppsett()).bruker('brukertoken')).toEqual({
       subjekt: hex(BRUKER),
-      epost: 'Kari@Example.no',
       navn: 'K',
     });
     expect(mottatt[0]).toMatchObject({
@@ -199,11 +198,10 @@ describe('OAuth med brukerens token', () => {
     });
   });
 
-  it('brukeroppslaget gir tom e-post og tomt navn når Catenda ikke har dem', async () => {
+  it('brukeroppslaget gir tomt navn når Catenda ikke har navn eller e-post', async () => {
     svar = () => ({ json: { id: BRUKER, type: 'user', email: null } });
     expect(await new CatendaOAuth(oppsett()).bruker('t')).toEqual({
       subjekt: hex(BRUKER),
-      epost: '',
       navn: '',
     });
   });
@@ -319,13 +317,13 @@ describe('samlingene sidevis', () => {
 });
 
 describe('medlemmene i prosjektet', () => {
-  it('normaliseres som normalize_members: e-post trimmet med små bokstaver, rollene avbildet', async () => {
+  it('normaliseres med subjektet, navnet og rollen, uten e-posten fra Catenda (#3372)', async () => {
     svar = () => ({ json: [medlem(1, 'owner'), medlem(2, 'administrator'), medlem(3, 'member')] });
     const medlemmer = await new CatendaOAuth(oppsett()).medlemmer(PROSJEKT.toUpperCase(), 't');
     expect(medlemmer).toEqual([
-      { subjekt: hex(uuid(1)), epost: 'bruker1@example.no', navn: 'B 1', rolle: 'admin' },
-      { subjekt: hex(uuid(2)), epost: 'bruker2@example.no', navn: 'B 2', rolle: 'admin' },
-      { subjekt: hex(uuid(3)), epost: 'bruker3@example.no', navn: 'B 3', rolle: 'member' },
+      { subjekt: hex(uuid(1)), navn: 'B 1', rolle: 'admin' },
+      { subjekt: hex(uuid(2)), navn: 'B 2', rolle: 'admin' },
+      { subjekt: hex(uuid(3)), navn: 'B 3', rolle: 'member' },
     ]);
     expect(mottatt[0].sti).toBe(`/v2/projects/${hex(PROSJEKT)}/members`);
     expect(mottatt[0].parametre.get('userType')).toBe('user');
