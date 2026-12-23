@@ -1,7 +1,7 @@
 /**
- * Fristtabellen fra kontrakten og satsen for dagmulkten (GFK-U16, GFK-U18, #721), i
- * `database/migrasjoner/20261113100000_kontraktsfrister.sql`. Driften registrerer
- * dem (GFK-U22) med `kontraktsfrister` i `server/registrering.ts`. Begge parter og
+ * Fristtabellen fra kontrakten og satsene for dagmulkten (GFK-U29), i
+ * `database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql`. Driften registrerer
+ * dem med `kontraktsfrister` i `server/registrering.ts`. Begge parter og
  * leserollen leser dem (GFK-U23) med `lesKontraktsfrister` inne i `transaksjon`.
  * Satsen i kroner regnes her, ikke i kjernen.
  */
@@ -12,22 +12,34 @@ import { tall, transaksjon, type Foresp } from './datalag.ts';
 import { lesForlengelsene } from './forlengelser.ts';
 import type { Avhengigheter, Prosjektforespoersel, Rute, Svar } from './rutetyper.ts';
 
-export type Satsgrunnlag = 'kontraktssum' | 'delens_verdi' | 'fast_beloep';
+/** Typen avgjør satsen for fristen: § 40.3 a eller § 40.3 b (GFK-U29 punkt 4). */
+export const FRISTTYPER = ['overtakelsesfrist', 'delfrist'] as const;
+export type Fristtype = (typeof FRISTTYPER)[number];
 
-/** Opplysningene satsen regnes av, slik driften har registrert dem. Beløp i kroner. */
-export type Satsopplysninger =
-  | { grunnlag: 'kontraktssum'; promille: number; minstebeloep: number }
-  | { grunnlag: 'delens_verdi'; promille: number; minstebeloep: number; delensVerdi: number }
-  | { grunnlag: 'fast_beloep'; beloepPerDag: number };
+/**
+ * Satsen for en type frist, slik driften har registrert den for kontrakten. Promillen er av
+ * kontraktssummen for en overtakelsesfrist og av verdien av delen for en delfrist. Beløp i kroner.
+ */
+export type Dagmulktsats = { promille: number; minstebeloep: number } | { beloepPerDag: number };
 
-/** Fristen fra kontrakten (`FristIKontrakten`) med satsen for dagmulkten. */
+/** Det promillen er av for hver type frist (GFK-U29 punkt 4). */
+export const SATSGRUNNLAG: Record<Fristtype, string> = {
+  overtakelsesfrist: 'kontraktssummen',
+  delfrist: 'verdien av delen',
+};
+
+/** Satsene for kontrakten. `null` er en sats som ikke er registrert. */
+export type Dagmulktsatser = Record<Fristtype, Dagmulktsats | null>;
+
+/** Fristen fra kontrakten (`FristIKontrakten`) med dagmulkten. */
 export interface Kontraktsfrist extends FristIKontrakten {
-  /** `null` når fristen ikke er dagmulktbelagt, eller satsen ikke er registrert. */
-  satsopplysninger: Satsopplysninger | null;
+  fristtype: Fristtype;
+  /** Kroner, eller `null` når den ikke er registrert eller fristen ikke er en dagmulktbelagt delfrist. */
+  delensVerdi: number | null;
   /**
    * Dagmulkten i kroner per dag, eller `null` når den ikke kan regnes: fristen er ikke
-   * dagmulktbelagt (GFK-U20), opplysningene mangler, eller satsen regnes av
-   * kontraktssummen og den mangler (GFK-U3).
+   * dagmulktbelagt (GFK-U20), satsen for typen mangler, eller satsen er en promille og
+   * kontraktssummen eller verdien av delen mangler (GFK-U3).
    */
   sats: number | null;
 }
@@ -35,6 +47,7 @@ export interface Kontraktsfrist extends FristIKontrakten {
 export interface Fristtabell {
   /** Kroner, eller `null` når den ikke er registrert. */
   kontraktssum: number | null;
+  satser: Dagmulktsatser;
   frister: Kontraktsfrist[];
 }
 
@@ -48,15 +61,20 @@ function promilleAv(grunnlag: number, promille: number): number {
   return tilTall((teller * 2n + nevner) / (nevner * 2n));
 }
 
-/** Standardverdiene etter § 40.3 a (GFK-U16), som driften registrerer uttrykkelig. */
-export const STANDARDSATS = { grunnlag: 'kontraktssum', promille: 1, minstebeloep: 3000 } as const;
+/** Satsene når ikke annet er avtalt (GFK-U29 punkt 4), som driften registrerer uttrykkelig. */
+export const STANDARDSATSER = {
+  overtakelsesfrist: { promille: 1, minstebeloep: 3000 },
+  delfrist: { promille: 1, minstebeloep: 1500 },
+} as const satisfies Dagmulktsatser;
 
-/** Satsen per dag etter GFK-U16 og GFK-U18, eller `null` når den ikke kan regnes. */
-export function regnSats(s: Satsopplysninger, kontraktssum: number | null): number | null {
-  if (s.grunnlag === 'fast_beloep') return s.beloepPerDag;
-  const grunnlag = s.grunnlag === 'delens_verdi' ? s.delensVerdi : kontraktssum;
+/**
+ * Dagmulkten per dag, eller `null` når den ikke kan regnes. `grunnlag` er kontraktssummen for en
+ * overtakelsesfrist og verdien av delen for en delfrist.
+ */
+export function regnSats(sats: Dagmulktsats, grunnlag: number | null): number | null {
+  if ('beloepPerDag' in sats) return sats.beloepPerDag;
   if (grunnlag === null) return null;
-  return Math.max(promilleAv(grunnlag, s.promille), s.minstebeloep);
+  return Math.max(promilleAv(grunnlag, sats.promille), sats.minstebeloep);
 }
 
 export interface Fristrad {
@@ -64,54 +82,52 @@ export interface Fristrad {
   nummer: string | null;
   navn: string;
   dato: string;
+  fristtype: Fristtype;
   dagmulktbelagt: boolean;
-  satsgrunnlag: Satsgrunnlag | null;
+  delens_verdi: unknown;
+}
+
+export interface Satsrad {
+  fristtype: Fristtype;
   promille: unknown;
   minstebeloep: unknown;
-  delens_verdi: unknown;
   beloep_per_dag: unknown;
 }
 
-export function satsopplysninger(rad: Fristrad): Satsopplysninger | null {
-  switch (rad.satsgrunnlag) {
-    case 'kontraktssum':
-      return {
-        grunnlag: 'kontraktssum',
-        promille: tall(rad.promille)!,
-        minstebeloep: tall(rad.minstebeloep)!,
-      };
-    case 'delens_verdi':
-      return {
-        grunnlag: 'delens_verdi',
-        promille: tall(rad.promille)!,
-        minstebeloep: tall(rad.minstebeloep)!,
-        delensVerdi: tall(rad.delens_verdi)!,
-      };
-    case 'fast_beloep':
-      return { grunnlag: 'fast_beloep', beloepPerDag: tall(rad.beloep_per_dag)! };
-    case null:
-      return null;
+function dagmulktsatser(rader: readonly Satsrad[]): Dagmulktsatser {
+  const satser: Dagmulktsatser = { overtakelsesfrist: null, delfrist: null };
+  for (const rad of rader) {
+    const beloepPerDag = tall(rad.beloep_per_dag);
+    satser[rad.fristtype] =
+      beloepPerDag !== null
+        ? { beloepPerDag }
+        : { promille: tall(rad.promille)!, minstebeloep: tall(rad.minstebeloep)! };
   }
+  return satser;
 }
 
-/** Radsettene fra prosedyrene: kontraktssummen og fristene. */
-export type Radsett = [{ kontraktssum: unknown }[], Fristrad[]];
+/** Radsettene fra prosedyrene: kontraktssummen, satsene og fristene. */
+export type Radsett = [{ kontraktssum: unknown }[], Satsrad[], Fristrad[]];
 
 /** Fristtabellen av radsettene fra `koe_api.kontraktsfrister` eller `koe_drift.kontraktsfrister`. */
-export function fristtabell([sum, rader]: Radsett): Fristtabell {
+export function fristtabell([sum, satsrader, rader]: Radsett): Fristtabell {
   const kontraktssum = sum.length ? tall(sum[0]!.kontraktssum) : null;
+  const satser = dagmulktsatser(satsrader);
   return {
     kontraktssum,
+    satser,
     frister: rader.map((rad) => {
-      const s = satsopplysninger(rad);
+      const delensVerdi = tall(rad.delens_verdi);
+      const sats = rad.dagmulktbelagt ? satser[rad.fristtype] : null;
       return {
         fristId: rad.frist_id,
         nummer: rad.nummer,
         navn: rad.navn,
         dato: rad.dato,
+        fristtype: rad.fristtype,
         dagmulktbelagt: rad.dagmulktbelagt,
-        satsopplysninger: s,
-        sats: s ? regnSats(s, kontraktssum) : null,
+        delensVerdi,
+        sats: sats && regnSats(sats, rad.fristtype === 'delfrist' ? delensVerdi : kontraktssum),
       };
     }),
   };

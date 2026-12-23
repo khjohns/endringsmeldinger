@@ -886,6 +886,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('migrasjonene i database/migrasjoner', ()
         'brevlesing',
         'catenda_contract_teams',
         'catenda_project_configs',
+        'dagmulktsats',
         'entra_tenant',
         'godkjenningshandling',
         'godkjenningspakke',

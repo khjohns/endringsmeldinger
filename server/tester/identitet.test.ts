@@ -238,6 +238,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
         'koe.brevlesing.prosjekt_id',
         'koe.catenda_contract_teams.internal_project_id',
         'koe.catenda_project_configs.internal_project_id',
+        'koe.dagmulktsats.prosjekt_id',
         'koe.godkjenningshandling.prosjekt_id',
         'koe.godkjenningspakke.prosjekt_id',
         'koe.godkjenningssteg.prosjekt_id',
