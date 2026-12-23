@@ -25,6 +25,7 @@ import {
   kall,
   type KjorendeServer,
   lagOppsett,
+  medByttetTeam,
   opprettKjernesak,
   type Oppsett,
   rydd,
@@ -184,6 +185,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect(svar.status).toBe(400);
     expect(svar.kropp).toMatchObject({ rule: 'FEIL_PART' });
     expect((await lagret([k.ny_sak_id])).hendelser).toEqual([]);
+  });
+
+  // Kilde: forventet resultat 2 i #3380.
+  it('er brukeren flyttet til totalentreprenørens team etter at endringsordren er lagret, gir et nytt forsøk samme svar (#3380)', async () => {
+    const sak = await koeSak();
+    const k = await kropp([sak]);
+    const foerste = await send(k);
+    expect(foerste.status, JSON.stringify(foerste.kropp)).toBe(201);
+    const foer = await lagret([k.ny_sak_id, sak]);
+    const { teTeam, bhTeam } = o.prosjekt;
+    const igjen = await medByttetTeam(o, o.bh.subjekt, [bhTeam, teTeam], () => send(k));
+    expect([igjen.status, igjen.kropp]).toEqual([201, foerste.kropp]);
+    expect((await lagret([k.ny_sak_id, sak])).hendelser).toHaveLength(foer.hendelser.length);
   });
 
   it('A3: en KOE-sak i et annet prosjekt avvises med 403 før kjernen, og ingenting skrives', async () => {

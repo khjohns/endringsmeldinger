@@ -371,11 +371,10 @@ describe('sakskonteksten for en TS-sak', () => {
     ['kroppen avvises før behandlingen', 400, 'UGYLDIG_FORESPOERSEL'],
     ['ID-en er alt brukt', 422, 'KOMMANDO_ID_BRUKT'],
     ['en mellomtjener avviser', 429, undefined],
-    ['brukeren har byttet side', 400, 'REGELBRUDD', 'FEIL_PART'],
   ])(
     'kan være lagret når et gjentak stopper før kvitteringen er lest: %s (#3380)',
-    (_hva, status, error, rule?: string) => {
-      expect(kanVaereLagret(new ApiError(status, '', { error, rule }), true)).toBe(true);
+    (_hva, status, error) => {
+      expect(kanVaereLagret(new ApiError(status, '', { error }), true)).toBe(true);
     }
   );
 

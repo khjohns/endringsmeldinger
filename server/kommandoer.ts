@@ -328,7 +328,7 @@ export async function opprettSak<A>(
   try {
     return await transaksjon<Kvittertrad | Avvist<A>>(pool, kontekst, async (foresp) => {
       // Etter at transaksjon() har prøvd konteksten, som i skrivHendelse (#596).
-      const kvittering = kontekst.side === 'TE' ? await lesKvittering(foresp, kommando) : null;
+      const kvittering = await lesKvittering(foresp, kommando);
       if (kvittering) return kvittering;
       const vurdert = lag();
       if (vurdert.skriv === false) return new Tilbakerulling(vurdert);
@@ -684,7 +684,7 @@ export async function opprettSakMedPaaberopelse<A>(
       async (foresp) => {
         if (typeof sakId !== 'string' || !UUID.test(sakId))
           throw new UgyldigKommando('Saks-ID-en er ikke en UUID med små bokstaver.');
-        const kvittering = kontekst.side === 'TE' ? await lesKvittering(foresp, kommando) : null;
+        const kvittering = await lesKvittering(foresp, kommando);
         if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
         // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
         const vedlegg = await lesVedleggUtenSak(foresp, kontekst, vedleggider);
@@ -828,7 +828,7 @@ export async function utstedEndringsordre<A>(
             throw new SakFinnesIkke(`Saken ${b.sakId} finnes ikke i prosjektet.`);
         if (new Set(berorte.map((b) => b.sakId)).size !== berorte.length)
           throw new UgyldigKommando('Samme sak er berørt to ganger.');
-        const kvittering = kontekst.side === 'BH' ? await lesKvittering(foresp, kommando) : null;
+        const kvittering = await lesKvittering(foresp, kommando);
         if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
         // Løpenumrene låses før sakene, som i `skrivHendelse` (vranglås, 1205).
         const sakskode = await lesSakskode(foresp, sakId, ENDRINGSORDRE);

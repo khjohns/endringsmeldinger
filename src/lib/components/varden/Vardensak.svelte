@@ -2739,7 +2739,7 @@
     color: var(--ink-2);
   }
   .lastefeil {
-    max-width: var(--varden-ark);
+    max-width: var(--midtpanel, var(--varden-ark));
     padding: var(--spacing-6) var(--spacing-8);
     border: var(--rule);
     border-radius: var(--r-kort);

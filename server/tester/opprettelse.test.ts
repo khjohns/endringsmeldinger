@@ -21,6 +21,7 @@ import {
   kall,
   type KjorendeServer,
   lagOppsett,
+  medByttetTeam,
   medLaastTekst,
   type Oppsett,
   rydd,
@@ -196,6 +197,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
       expect(await antall()).toEqual(for_);
     }
   );
+
+  // Kilde: forventet resultat 2 i #3380: brukeren som sendte, får samme svar også etter å ha
+  // byttet side. En ny sak fra den nye siden avvises fortsatt (kontrollsak).
+  it('er brukeren flyttet til byggherrens team etter at saken er lagret, gir et nytt forsøk samme svar (#3380)', async () => {
+    const kropp = { kommando_id: randomUUID(), kommando: OPPRETT };
+    const foerste = await opprett(kropp);
+    expect(foerste.status, JSON.stringify(foerste.kropp)).toBe(201);
+    const foer = await antall();
+    const { teTeam, bhTeam } = o.prosjekt;
+    const [igjen, ny] = await medByttetTeam(o, o.te.subjekt, [teTeam, bhTeam], async () => [
+      await opprett(kropp),
+      await opprett({ ...kropp, kommando_id: randomUUID() }),
+    ]);
+    expect([igjen.status, igjen.kropp]).toEqual([201, foerste.kropp]);
+    expect([ny.status, ny.kropp.rule]).toEqual([400, 'FEIL_PART']);
+    expect(await antall()).toEqual(foer);
+  });
 
   it('et medlem uten kontraktsteam, et annet prosjekt og manglende X-Project-ID avvises, og ingenting skrives', async () => {
     const for_ = await antall();
