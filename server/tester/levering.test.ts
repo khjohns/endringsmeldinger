@@ -1739,13 +1739,26 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
     }
   });
 
-  // Kilde: #876 r3. Topicen kan ikke avstemmes, så et nytt forsøk ville laget en til.
-  it('en vranglås i kvitteringen av topicen registreres ikke som feilet', async () => {
-    const base = falskBase('catenda_topic', {
-      prosedyre: 'koe_api.kvitter_topic',
-      feil: { number: 1205 },
-    });
-    await expect(base.kjoer()).rejects.toMatchObject({ number: 1205 });
+  // Kilde: #876 r3 og #3378. Topicen kan ikke avstemmes, så et nytt forsøk ville laget en til.
+  it('en vranglås som varer til leasen er ute, sender kvitteringen av topicen på nytt til da, og registreres ikke som feilet', async () => {
+    const opprettTopic = vi.fn(async () => ({ guid: 'topic', nummer: null }));
+    const base = falskBase(
+      'catenda_topic',
+      { prosedyre: 'koe_api.kvitter_topic', feil: { number: 1205 } },
+      { catenda: { opprettTopic } }
+    );
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    try {
+      const utfall = expect(base.kjoer()).rejects.toMatchObject({ number: 1205 });
+      await vi.advanceTimersByTimeAsync(LEASETID_S * 1000);
+      await utfall;
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+    const kvitteringer = prosedyrene(base).filter((p) => p === 'kvitter_topic');
+    expect(kvitteringer).toHaveLength((LEASETID_S * 1000) / PAUSE_FOER_NY_REGISTRERING_MS);
+    expect(opprettTopic).toHaveBeenCalledOnce();
     expect(base.registrert).toEqual([]);
   });
 

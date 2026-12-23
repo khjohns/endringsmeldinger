@@ -608,8 +608,9 @@ Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typ
 beskrivelse = """
 Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med
 sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i
-`koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). En topic
-avstemmes ikke ved et nytt forsøk."""
+`koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke
+basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). En topic
+avstemmes ikke ved et nytt forsøk (#3382)."""
 funn = []
 belegg = "L 08.11: `kjoerEnJobb` i `server/jobber.ts`, `topicoppretter` og `opprettTopic` i `server/catenda.ts` og `koe_api.kvitter_topic` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`. L 14.11: nummeret, `database/migrasjoner/20261114200000_topicnummer.sql`."
 
