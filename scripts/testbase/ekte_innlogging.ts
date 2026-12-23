@@ -85,7 +85,7 @@ const catendaMiljoe = {
 };
 
 /**
- * Miljøet uten Catenda-, Entra- og innloggingsvariabler fra skallet, og uten
+ * Miljøet uten Catenda- og innloggingsvariabler fra skallet, og uten
  * `KOE_LYTTEADRESSE` og `VITE_*`, så serveren med hemmeligheten bare lytter på 127.0.0.1.
  * Vite leser fortsatt `VITE_*` fra `.env`-filene i roten.
  */
@@ -93,7 +93,7 @@ function rentMiljoe(): NodeJS.ProcessEnv {
   return Object.fromEntries(
     Object.entries(process.env).filter(
       ([k]) =>
-        !/^(CATENDA_|ENTRA_|AUTH_|KOE_DATALAG|KOE_LYTTEADRESSE|VITE_|DISABLE_AUTH|APP_ENV)/.test(k)
+        !/^(CATENDA_|AUTH_|KOE_DATALAG|KOE_LYTTEADRESSE|VITE_|DISABLE_AUTH|APP_ENV)/.test(k)
     )
   );
 }

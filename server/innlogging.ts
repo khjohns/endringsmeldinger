@@ -22,7 +22,6 @@ import {
   loggAvvisning,
   type ForsoektIdentitet,
   type Innloggingsavvisning,
-  type Innloggingshendelse,
 } from './tilgangslogg.ts';
 import { kjenteLoggfelter, loggFeil } from './logg.ts';
 import { validateHeaderName, validateHeaderValue, type IncomingMessage } from 'node:http';
@@ -31,7 +30,6 @@ import type { Avhengigheter, Innlogget, Rute, Svar } from './rutetyper.ts';
 import { informasjonskapsel, sesjonsnavn, uuidMedBindestreker } from './autorisasjon.ts';
 import { CatendaOAuth, catendaFraMiljoe, type CatendaBruker } from './catenda.ts';
 import { sql, utenKontekst, type Pool } from './datalag.ts';
-import { entraFraMiljoe, entraIdentitet, type EntraOIDC } from './entra.ts';
 import { fast, feilsvar, svarhoder } from './inngang.ts';
 import {
   deaktiverVedInnlogging,
@@ -55,15 +53,10 @@ export type Innloggingsleverandoer = Pick<
   'autorisasjonsadresse' | 'byttKode' | 'bruker' | 'prosjekter' | 'medlemmer'
 >;
 
-/** Det inngangene trenger av `EntraOIDC`, så testene kan bytte ut deler av den. */
-export type EntraLeverandoer = Pick<EntraOIDC, 'autorisasjonsadresse' | 'byttKode' | 'valider'>;
-
 export interface Innlogging {
   /** Opprinnelsen til frontenden, uten `/` til slutt (`AUTH_FRONTEND_URL`). */
   frontend: string;
   oauth: Innloggingsleverandoer;
-  /** Entra-innloggingen (#831). Uten den svarer Entra-inngangene 503. */
-  entra?: EntraLeverandoer | null;
   /** Grensen for innlogginger som startes; uten den `innloggingsgrense()` (#1059). */
   grense?: Innloggingsgrense;
 }
@@ -172,13 +165,8 @@ export function innloggingFraMiljoe(
     'redirect_uri'
   );
   kontrollerAdresse(tilbakekallsadresse ?? '', miljoe);
-  const entra = entraFraMiljoe(miljoe);
-  if (entra) {
-    kontrollerAdresse(miljoe.ENTRA_REDIRECT_URI ?? '', miljoe);
-    kontrollerAdresse(miljoe.ENTRA_AUTHORITY ?? '', miljoe);
-  }
   // Opprinnelsen har verten i punycode, så adressen kan stå i `Location` (#763 punkt 8).
-  return { frontend: frontend.origin, oauth, entra };
+  return { frontend: frontend.origin, oauth };
 }
 
 /**
@@ -298,90 +286,39 @@ async function medlemskapVedInnlogging(
   return bruker;
 }
 
-/** Det som skiller innloggingen med Catenda fra innloggingen med Entra ID. */
-interface Leverandoer {
-  hendelse: Innloggingshendelse;
-  /**
-   * Det som følger sesjonsnavnet i navnet på innloggingskapselen. Hver leverandør har sin, så et
-   * forsøk startet for den ene ikke kan fullføres på tilbakekallet til den andre.
-   */
-  kapselsuffiks: string;
-  sattOpp(innlogging: Innlogging): boolean;
-  /**
-   * Feilkodene som sier at leverandøren må vise en side. Uten dem startes ingen stille
-   * innlogging (#3271).
-   */
-  maaViseSide?: ReadonlySet<string>;
-  /** Lenken til leverandøren for forsøket. */
-  adresse(innlogging: Innlogging, forsoek: { state: string; nettleser: string }): string;
-  /** Kontoen bak koden, som `app_users.id`. Kaster når identiteten ikke kan avgjøres. */
-  konto(
-    innlogging: Innlogging,
-    kode: string,
-    nettleser: string,
-    avh: Required<Avhengigheter>,
-    verifisert: (id: ForsoektIdentitet) => void
-  ): Promise<string>;
-}
+const HENDELSE = 'innlogging_catenda';
 
-const CATENDA: Leverandoer = {
-  hendelse: 'innlogging_catenda',
-  kapselsuffiks: '_login',
-  sattOpp: () => true,
-  // De fire første er kodene for `prompt=none` i OpenID Connect Core 3.1.2.6. Catenda
-  // dokumenterer ikke kodene sine, og uten en side er det ingen bruker som kan ha avslått,
-  // så `access_denied` betyr det samme her.
-  maaViseSide: new Set([
-    'login_required',
-    'consent_required',
-    'interaction_required',
-    'account_selection_required',
-    'access_denied',
-  ]),
-  adresse: ({ oauth }, { state, nettleser }) =>
-    oauth.autorisasjonsadresse(state, erStilleForsoek(nettleser)),
-  konto: async ({ oauth }, kode, _nettleser, avh, verifisert) =>
-    medlemskapVedInnlogging(avh.datalag, oauth, await oauth.byttKode(kode), verifisert),
-};
+/** Navnet på innloggingskapselen, som binder forsøket til nettleseren. */
+const forsoekskapsel = () => `${sesjonsnavn()}_login`;
 
 /**
- * Bare identiteten: tokenet gir ingen prosjekttilgang, og medlemskapet synkroniseres ikke.
- * En identitet driften har koblet til en eksisterende bruker, har den brukerens medlemskap (S5 i #831).
+ * Feilkodene som sier at Catenda må vise en side (#3271). De fire første er kodene for
+ * `prompt=none` i OpenID Connect Core 3.1.2.6. Catenda dokumenterer ikke kodene sine, og uten
+ * en side er det ingen bruker som kan ha avslått, så `access_denied` betyr det samme her.
  */
-const ENTRA: Leverandoer = {
-  hendelse: 'innlogging_entra',
-  kapselsuffiks: '_entra_login',
-  sattOpp: ({ entra }) => Boolean(entra),
-  adresse: ({ entra }, { state, nettleser }) => entra!.autorisasjonsadresse(state, nettleser),
-  konto: async ({ entra }, kode, nettleser, avh, verifisert) => {
-    const idToken = await entra!.byttKode(kode, nettleser);
-    const identitet = await entra!.valider(idToken, nettleser, avh.tidspunkt());
-    const tenant = new URL(identitet.issuer).pathname.split('/')[1];
-    verifisert({ subjekt: identitet.subjekt, tenant });
-    return entraIdentitet(avh.datalag, identitet);
-  },
-};
+const MAA_VISE_SIDE: ReadonlySet<string> = new Set([
+  'login_required',
+  'consent_required',
+  'interaction_required',
+  'account_selection_required',
+  'access_denied',
+]);
 
 /**
- * Oppretter et forsøk og sender nettleseren til leverandøren. Den nye kapselen erstatter den
+ * Oppretter et forsøk og sender nettleseren til Catenda. Den nye kapselen erstatter den
  * fra et tidligere forsøk.
  */
 async function startForsoek(
   innlogging: Innlogging,
   avh: Required<Avhengigheter>,
-  leverandoer: Leverandoer,
   retursti: string,
   stille: boolean
 ): Promise<Svar> {
   const forsoek = await opprettInnloggingsforsoek(avh.datalag, retursti, { stille });
-  return omdiriger(leverandoer.adresse(innlogging, forsoek), [
-    kapsel(
-      `${sesjonsnavn()}${leverandoer.kapselsuffiks}`,
-      forsoek.nettleser,
-      FORSOEKETS_LEVETID,
-      avh.tidspunkt()
-    ),
-  ]);
+  return omdiriger(
+    innlogging.oauth.autorisasjonsadresse(forsoek.state, erStilleForsoek(forsoek.nettleser)),
+    [kapsel(forsoekskapsel(), forsoek.nettleser, FORSOEKETS_LEVETID, avh.tidspunkt())]
+  );
 }
 
 /**
@@ -391,18 +328,14 @@ async function startForsoek(
 const fraLoesningen = (foresporsel: IncomingMessage) =>
   foresporsel.headers['sec-fetch-site'] === 'same-origin';
 
-async function loggInn(
-  foresporsel: IncomingMessage,
-  avh: Required<Avhengigheter>,
-  leverandoer: Leverandoer
-): Promise<Svar> {
+async function loggInn(foresporsel: IncomingMessage, avh: Required<Avhengigheter>): Promise<Svar> {
   const avvist = () =>
     loggAvvisning(
       avh.datalag,
-      { hendelse: leverandoer.hendelse, grunn: 'utilgjengelig' },
+      { hendelse: HENDELSE, grunn: 'utilgjengelig' },
       { eier: avh, naa: avh.tidspunkt() }
     );
-  if (!avh.innlogging || !leverandoer.sattOpp(avh.innlogging)) {
+  if (!avh.innlogging) {
     await avvist();
     return utilgjengelig();
   }
@@ -419,13 +352,9 @@ async function loggInn(
     return await startForsoek(
       avh.innlogging,
       avh,
-      leverandoer,
       tryggRetursti(url.searchParams.get('return_to')),
-      Boolean(leverandoer.maaViseSide) &&
-        fraLoesningen(foresporsel) &&
-        !erStilleForsoek(
-          informasjonskapsel(foresporsel, `${sesjonsnavn()}${leverandoer.kapselsuffiks}`)
-        )
+      fraLoesningen(foresporsel) &&
+        !erStilleForsoek(informasjonskapsel(foresporsel, forsoekskapsel()))
     );
   } catch (feil) {
     loggFeil('Innloggingen kunne ikke startes', feil);
@@ -437,26 +366,25 @@ async function loggInn(
 async function tilbakekall(
   foresporsel: IncomingMessage,
   avh: Required<Avhengigheter>,
-  rute: Rute,
-  leverandoer: Leverandoer
+  rute: Rute
 ): Promise<Svar> {
   const innlogging = avh.innlogging;
   let identitet: ForsoektIdentitet | undefined;
   const avvis = (grunn: Innloggingsavvisning) =>
     loggAvvisning(
       avh.datalag,
-      { hendelse: leverandoer.hendelse, grunn, identitet },
+      { hendelse: HENDELSE, grunn, identitet },
       { eier: avh, naa: avh.tidspunkt() }
     );
-  if (!innlogging || !leverandoer.sattOpp(innlogging)) {
+  if (!innlogging) {
     await avvis('utilgjengelig');
     return [503, { error: 'AUTH_UNAVAILABLE' }];
   }
   const url = new URL(foresporsel.url ?? '/', 'http://localhost');
   const navn = sesjonsnavn();
   const naa = avh.tidspunkt();
-  const ryddForsoek = kapsel(`${navn}${leverandoer.kapselsuffiks}`, '', 0, naa);
-  const nettleser = informasjonskapsel(foresporsel, `${navn}${leverandoer.kapselsuffiks}`);
+  const ryddForsoek = kapsel(forsoekskapsel(), '', 0, naa);
+  const nettleser = informasjonskapsel(foresporsel, forsoekskapsel());
   // Kapselen fra et stille forsøk som ikke lyktes, blir liggende til den utløper, så neste
   // innlogging er den vanlige. Ellers kunne samme feil stenge brukeren ute hver gang.
   const ryddEtterFeil = erStilleForsoek(nettleser) ? [] : [ryddForsoek];
@@ -485,12 +413,8 @@ async function tilbakekall(
     const trygg = tryggRetursti(retursti);
     mislyktes = mislyktesTil(trygg);
     const feilkoder = url.searchParams.getAll('error');
-    if (
-      erStilleForsoek(nettleser) &&
-      feilkoder.length === 1 &&
-      leverandoer.maaViseSide?.has(feilkoder[0])
-    )
-      return await startForsoek(innlogging, avh, leverandoer, trygg, false);
+    if (erStilleForsoek(nettleser) && feilkoder.length === 1 && MAA_VISE_SIDE.has(feilkoder[0]))
+      return await startForsoek(innlogging, avh, trygg, false);
     if (url.searchParams.get('error') || kode.length !== 1 || !kode[0]) {
       await avvis(url.searchParams.get('error') ? 'leverandoer_avviste' : 'kode_mangler');
       return mislyktes;
@@ -504,13 +428,18 @@ async function tilbakekall(
     // sesjon klienten aldri fikk (#763 punkt 8). Tokenet er base64url.
     kontrollerHoder(innlogget(''), rute);
     grunn = 'identitet_eller_medlemskap';
-    const bruker = await leverandoer.konto(innlogging, kode[0], nettleser, avh, (verifisert) => {
-      identitet = verifisert;
-    });
+    const bruker = await medlemskapVedInnlogging(
+      avh.datalag,
+      innlogging.oauth,
+      await innlogging.oauth.byttKode(kode[0]),
+      (verifisert) => {
+        identitet = verifisert;
+      }
+    );
     kjenteLoggfelter({ aktor_id: bruker });
     grunn = 'sesjon_feilet';
     const sesjon = await opprettSesjon(avh.datalag, bruker, {
-      hendelse: leverandoer.hendelse,
+      hendelse: HENDELSE,
       gammel: informasjonskapsel(foresporsel, navn),
     });
     return innlogget(sesjon.token);
@@ -548,19 +477,7 @@ const TILBAKEKALLET: Rute = {
   },
   hoder: PRIVAT,
   behandle: (f: IncomingMessage, avh: Required<Avhengigheter>) =>
-    tilbakekall(f, avh, TILBAKEKALLET, CATENDA),
-};
-
-const ENTRA_TILBAKEKALLET: Rute = {
-  metode: 'GET',
-  ...fast('/api/auth/entra/callback'),
-  tilgang: {
-    utenSesjon:
-      'Tilbakekallet fra Entra ID, som oppretter sesjonen. Staten og innloggingskapselen binder det til forsøket, og nonce og PKCE binder ID-tokenet til kapselen.',
-  },
-  hoder: PRIVAT,
-  behandle: (f: IncomingMessage, avh: Required<Avhengigheter>) =>
-    tilbakekall(f, avh, ENTRA_TILBAKEKALLET, ENTRA),
+    tilbakekall(f, avh, TILBAKEKALLET),
 };
 
 export const INNLOGGINGSRUTER: readonly Rute[] = [
@@ -569,17 +486,9 @@ export const INNLOGGINGSRUTER: readonly Rute[] = [
     ...fast('/api/auth/catenda/login'),
     tilgang: { utenSesjon: 'Starter innloggingen; brukeren har ingen sesjon ennå.' },
     hoder: PRIVAT,
-    behandle: (f: IncomingMessage, avh: Required<Avhengigheter>) => loggInn(f, avh, CATENDA),
+    behandle: loggInn,
   },
   TILBAKEKALLET,
-  {
-    metode: 'GET',
-    ...fast('/api/auth/entra/login'),
-    tilgang: { utenSesjon: 'Starter innloggingen med Entra ID; brukeren har ingen sesjon ennå.' },
-    hoder: PRIVAT,
-    behandle: (f: IncomingMessage, avh: Required<Avhengigheter>) => loggInn(f, avh, ENTRA),
-  },
-  ENTRA_TILBAKEKALLET,
   {
     metode: 'GET',
     ...fast('/api/auth/session'),

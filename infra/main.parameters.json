@@ -16,9 +16,6 @@
     "egendefinertSertifikat": { "value": "${EGENDEFINERT_SERTIFIKAT=}" },
     "catendaClientId": { "value": "${CATENDA_CLIENT_ID=}" },
     "catendaNettadresse": { "value": "${CATENDA_NETTADRESSE=}" },
-    "entraClientId": { "value": "${ENTRA_CLIENT_ID=}" },
-    "entraAuthority": { "value": "${ENTRA_AUTHORITY=}" },
-    "hrTenantId": { "value": "${HR_TENANT_ID=}" },
     "eier": { "value": "${EIER=}" }
   }
 }

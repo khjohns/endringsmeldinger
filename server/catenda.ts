@@ -17,7 +17,6 @@ import { erObjekt } from '../kjerne/format/skjema.ts';
 import { catendaId, uuidMedBindestreker, type Catenda } from './autorisasjon.ts';
 import type { Medlem } from './medlemskap.ts';
 import { UUID } from './datalag.ts';
-import { forkastKropp, tekst } from './eksternkall.ts';
 import { hemmelighetFraMiljoe } from './hemmelighet.ts';
 
 export const CATENDA = 'https://api.catenda.com';
@@ -25,6 +24,14 @@ export const CATENDA = 'https://api.catenda.com';
 const SIDESTOERRELSE = 100;
 const MAKS_SIDER = 1000;
 const SIKKERHETSMARGIN_MS = 300_000;
+
+/** Kroppen i et svar som avvises, leses ikke, og forbindelsen frigjøres. */
+async function forkastKropp(svar: Response): Promise<void> {
+  await svar.body?.cancel().catch(() => {});
+}
+
+/** Verdien når den er en streng, ellers den tomme strengen. */
+const tekst = (verdi: unknown): string => (typeof verdi === 'string' ? verdi : '');
 
 /** Catenda svarte ikke, svarte med feil, eller svaret hadde ikke forventet form. */
 export class CatendaUtilgjengelig extends Error {}

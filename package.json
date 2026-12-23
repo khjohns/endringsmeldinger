@@ -64,7 +64,6 @@
 		"bits-ui": "^2.16.2",
 		"date-fns": "^4.1.0",
 		"fflate": "0.8.4",
-		"jose": "6.2.12",
 		"lucide-svelte": "^0.475.0",
 		"mssql": "12.7.1",
 		"pdf-lib": "1.17.1",

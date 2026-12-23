@@ -345,7 +345,7 @@ def test_vakta_melder_en_sti_den_ikke_kan_avgjoere(kilder):
 def test_vakta_melder_fetch_utenfor_klienten(kilder, kilde):
     """Code-review av #1718: `globalThis.fetch` og et alias gikk forbi."""
     assert df.kall_uten_pil(kilder["dataflyt"], _serverfiler(ny__ts=kilde)) == [
-        "server/ny.ts: fetch utenfor forespoersel i server/catenda.ts og utenfor ANDRE_TJENESTER"
+        "server/ny.ts: fetch utenfor forespoersel i server/catenda.ts"
     ]
 
 

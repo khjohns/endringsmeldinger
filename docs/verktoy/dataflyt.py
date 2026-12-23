@@ -199,8 +199,6 @@ FUNKSJON = re.compile(
 IKKE_FUNKSJON = {"if", "for", "while", "switch", "catch", "return", "await", "throw", "new", "typeof"}
 PIL_ENDEPUNKT = re.compile(r"^([A-Z]+(?: og [A-Z]+)*) (/[^\s?]+)")
 FETCH = re.compile(r"(?<![\w$])fetch\b(?!\s*\??:)")
-# Filene i server/ som bruker `fetch` mot en annen tjeneste enn Catenda: Entra ID og HR-dataene.
-ANDRE_TJENESTER = frozenset({"server/entra.ts", "server/hrdata.ts"})
 
 
 class UkjentSti(ValueError):
@@ -428,9 +426,8 @@ def catendakall(filer: dict[str, str] | None = None) -> tuple[set[tuple[str, str
 
     Hvert kall går gjennom `forespoersel(this.#oppsett, metode, sti, …)` i server/catenda.ts.
     En sti som er en parameter, følges til hver kaller i server/, også utenfor fila. Hver
-    verdi koden setter inn i stien, blir `{}`. `fetch` i en annen fil enn dem i
-    `ANDRE_TJENESTER`, et kall til `forespoersel` utenfor klienten og en sti som ikke kan
-    avgjøres, gir en feil. Det gjør også et navn i stien som bindes mer enn én gang i
+    verdi koden setter inn i stien, blir `{}`. `fetch` utenfor `forespoersel`, et kall til
+    `forespoersel` utenfor klienten og en sti som ikke kan avgjøres, gir en feil. Det gjør også et navn i stien som bindes mer enn én gang i
     funksjonen, en funksjon med stien som brukes uten å kalles, og en import med `as`.
 
     Lesingen er tekstlig. Den ser ikke et kall gjennom en navnerommsimport (`c.raa(`), en
@@ -444,11 +441,9 @@ def catendakall(filer: dict[str, str] | None = None) -> tuple[set[tuple[str, str
     for navn, fil in graf.filer.items():
         for m in FETCH.finditer(fil.kode):
             rundt = fil.rundt(m.start())
-            if navn in ANDRE_TJENESTER or (
-                navn == CATENDAKLIENT and rundt and rundt["navn"] == "forespoersel" and re.compile(r"\s*\(").match(fil.kode, m.end())
-            ):
+            if navn == CATENDAKLIENT and rundt and rundt["navn"] == "forespoersel" and re.compile(r"\s*\(").match(fil.kode, m.end()):
                 continue
-            feil.append(f"{navn}: fetch utenfor forespoersel i {CATENDAKLIENT} og utenfor ANDRE_TJENESTER")
+            feil.append(f"{navn}: fetch utenfor forespoersel i {CATENDAKLIENT}")
         for m in KLIENTKALL.finditer(fil.kode):
             if _er_definisjon(fil.kode, m.start()):
                 continue
