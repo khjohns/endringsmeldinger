@@ -57,8 +57,8 @@ export const FRISTKRAV = haerdet({
     'Svaret er en begrunnelse etter punkt 33.6.2 annet ledd b. For kravet du sender senere, gjelder punkt 33.6.1 (punkt 33.6.2 femte ledd).',
   virkningVarsel: (n: number | null) =>
     n === null
-      ? 'Varselet etter punkt 33.4 sendes i dag. Kravet tapes hvis varselet kommer for sent.'
-      : `Varselet etter punkt 33.4 sendes i dag. Det er ${n} kalenderdager etter at totalentreprenøren ble klar over forholdet. Kravet tapes hvis varselet kommer for sent.`,
+      ? 'Varselet etter punkt 33.4 sendes i dag. Kravet kan tapes hvis varselet kommer for sent.'
+      : `Varselet etter punkt 33.4 sendes i dag. Det er ${n} kalenderdager etter at totalentreprenøren ble klar over forholdet. Kravet kan tapes hvis varselet kommer for sent.`,
   // 2. Fristene.
   fristerTittel: 'Fristforlengelse',
   fristerHjelp: 'Oppgi kalenderdager for hver frist. Dagene legges ikke sammen.',
@@ -151,5 +151,5 @@ export const FRISTKRAV = haerdet({
   forkastVarselet: 'Det du har fylt ut i varselet, slettes. Det kan ikke gjøres om.',
   // «Når du sender» (U-9, U-10).
   virkningVarseletIBrevet:
-    'Varselet etter punkt 33.4 gis i dette brevet. Kravet på fristforlengelse tapes hvis varselet kommer for sent.',
+    'Varselet etter punkt 33.4 gis i dette brevet. Kravet på fristforlengelse kan tapes hvis varselet kommer for sent.',
 });

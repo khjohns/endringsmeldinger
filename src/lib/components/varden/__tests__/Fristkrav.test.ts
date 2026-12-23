@@ -231,7 +231,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByText('Gis i dette brevet.')).toBeInTheDocument();
     // #3019 punkt 3: virkningen står når varselet gis i brevet.
-    expect(skjema.getByText('Kravet tapes hvis varselet kommer for sent.')).toBeInTheDocument();
+    expect(skjema.getByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeInTheDocument();
     await seBrevet();
     expect(sendt).toHaveLength(0);
     const oppsummering = screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' });
@@ -540,12 +540,16 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       expect.stringMatching(/^Varsles /),
       expect.stringMatching(/^Tid brukt \d+ kalenderdager$/),
     ]);
-    expect(within(varselet).getByText('Kravet tapes hvis varselet kommer for sent.')).toBeVisible();
+    expect(
+      within(varselet).getByText('Kravet kan tapes hvis varselet kommer for sent.')
+    ).toBeVisible();
     expect(varselet).not.toHaveTextContent(/punkt\s33\.6\.1|angi og begrunne/);
     await fireEvent.click(
       screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
-    expect(within(varselet).queryByText('Kravet tapes hvis varselet kommer for sent.')).toBeNull();
+    expect(
+      within(varselet).queryByText('Kravet kan tapes hvis varselet kommer for sent.')
+    ).toBeNull();
   });
 
   it('et varsel som registreres, har stempelet «Utkast · ikke lagt til» i panelet, som ved tittelen, ikke «ikke sendt» (#2942 punkt 5)', async () => {
