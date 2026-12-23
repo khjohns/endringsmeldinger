@@ -27,7 +27,7 @@ produktivitet (OV-U25, OV-U89 punkt 9).
 | IV-04 | E-posten er tidligere. Byggherren har ikke svart på nytt | Brev 2 står uendret. Innsigelsen regnes mot e-posten først i det neste svaret | VS-U128, OV-U123 punkt 18 |
 | IV-05 | «For sent» gjaldt e-posten. Datoen for e-posten rettes til senere, så brev 1 blir det første varselet | Den står | VS-U128, MM-U63 |
 | IV-06 | Byggherren sa «i tide» på grunn av e-posten. Datoen for e-posten rettes så til senere enn brev 1 | Den er gitt opp og må fremsettes på nytt, med ny dato | VS-U128, VS-U96 punkt 6 og 13 |
-| IV-07 | Lagt til: Innsigelsen gjelder varselet for en kravpost etter punkt 34.3.3 eller 34.4, og et eldre krav legges til | Den følger ikke med til det eldre kravet | VS-U96 punkt 37 |
+| IV-07 | Lagt til: Innsigelsen gjelder varselet for en kravpost etter punkt 34.3.3 eller 34.4, og et eldre krav legges til | Endret 23.12: Den står også mot det eldre kravet, fra og med det neste svaret ([IV-18 til IV-23](vurdering-tabeller-til-vedtakene-2026-12-23.md#innsigelsen-kravposten)) | VS-U131 |
 
 ## <a id="brevene"></a>To brev i samme sak som venter på godkjenning (GFK-U40)
 

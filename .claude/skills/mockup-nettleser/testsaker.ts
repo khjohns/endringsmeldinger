@@ -85,6 +85,44 @@ async function bilderIToBredder(side: Side, sti: string) {
   await side.setViewportSize({ width: 1440, height: 900 });
 }
 
+/** Kontrollerer hvilke vedlegg TEs team har ubundne i mellomlageret i saken. */
+function mellomlageretFor(te: Side, saksrute: string) {
+  return async (hva: string, forventet: string[]) => {
+    const sti = new URL(saksrute).pathname.split('/').filter(Boolean);
+    const svar = await te.evaluate(
+      async ([prosjekt, sak]: string[]) => {
+        const r = await fetch(`/api/kjerne/saker/${sak}/vedlegg`, {
+          headers: { 'X-Project-ID': prosjekt },
+        });
+        return { status: r.status, kropp: await r.json() };
+      },
+      sti
+    );
+    const ubundne = (
+      (svar.kropp.vedlegg ?? []) as { filnavn: string; bundet_av_event_id: string | null }[]
+    )
+      .filter((v) => !v.bundet_av_event_id)
+      .map((v) => v.filnavn)
+      .sort();
+    console.log(`TE  ubundne vedlegg ${hva}: ${svar.status} ${JSON.stringify(ubundne)}`);
+    if (svar.status !== 200 || JSON.stringify(ubundne) !== JSON.stringify(forventet))
+      throw new Error(`Mellomlageret ${hva}: ventet ${JSON.stringify(forventet)}`);
+  };
+}
+
+/** Venter til handlingen har slettet `antall` vedlegg fra mellomlageret. */
+function slettingerFor(te: Side) {
+  return async (antall: number, handling: () => Promise<void>) => {
+    let slettet = 0;
+    const ferdig = te.waitForResponse(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (r: any) => r.request().method() === 'DELETE' && r.status() === 200 && ++slettet === antall,
+      { timeout: 30_000 }
+    );
+    await Promise.all([ferdig, handling()]);
+  };
+}
+
 export const TESTSAKER: Record<string, Testsak> = {
   'blankett-forholdet': {
     tittel: 'Manglende rydding av østfløyen',
@@ -340,27 +378,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         mimeType: 'application/pdf',
         buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
       });
-      const mellomlageret = async (hva: string, forventet: string[]) => {
-        const sti = new URL(saksrute).pathname.split('/').filter(Boolean);
-        const svar = await te.evaluate(
-          async ([prosjekt, sak]: string[]) => {
-            const r = await fetch(`/api/kjerne/saker/${sak}/vedlegg`, {
-              headers: { 'X-Project-ID': prosjekt },
-            });
-            return { status: r.status, kropp: await r.json() };
-          },
-          sti
-        );
-        const ubundne = (
-          (svar.kropp.vedlegg ?? []) as { filnavn: string; bundet_av_event_id: string | null }[]
-        )
-          .filter((v) => !v.bundet_av_event_id)
-          .map((v) => v.filnavn)
-          .sort();
-        console.log(`TE  ubundne vedlegg ${hva}: ${svar.status} ${JSON.stringify(ubundne)}`);
-        if (svar.status !== 200 || JSON.stringify(ubundne) !== JSON.stringify(forventet))
-          throw new Error(`Mellomlageret ${hva}: ventet ${JSON.stringify(forventet)}`);
-      };
+      const mellomlageret = mellomlageretFor(te, saksrute);
       const lastOpp = async (...navn: string[]) => {
         await te.locator('input[type=file]').setInputFiles(navn.map(pdf));
         for (const n of navn)
@@ -372,15 +390,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         await te.screenshot({ path: `${ut}/${navn}-390.png`, fullPage: true });
         await te.setViewportSize({ width: 1440, height: 900 });
       };
-      const slettinger = async (antall: number, handling: () => Promise<void>) => {
-        let slettet = 0;
-        const ferdig = te.waitForResponse(
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (r: any) => r.request().method() === 'DELETE' && r.status() === 200 && ++slettet === antall,
-          { timeout: 30_000 }
-        );
-        await Promise.all([ferdig, handling()]);
-      };
+      const slettinger = slettingerFor(te);
       const oppdater = () =>
         te.getByRole('button', { name: 'Oppdater påberopelse' }).first().click({ timeout: 30_000 });
 
@@ -2619,6 +2629,27 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await te.getByText('Skriv tittelen.').first().waitFor();
       await bilde(te, 'innlegg-te-mangler');
+      // #3329: «Fjern» og «Forkast utkast» sletter de ubundne vedleggene fra mellomlageret.
+      const mellomlageret = mellomlageretFor(te, saksrute);
+      const slettinger = slettingerFor(te);
+      await te.locator('input[type="file"]').setInputFiles(
+        ['Bilde 1.pdf', 'Bilde 2.pdf'].map((name) => ({
+          name,
+          mimeType: 'application/pdf',
+          buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+        }))
+      );
+      for (const n of ['Bilde 1.pdf', 'Bilde 2.pdf'])
+        await te.getByRole('button', { name: `Fjern ${n}` }).waitFor({ timeout: 30_000 });
+      await mellomlageret('etter opplastingen', ['Bilde 1.pdf', 'Bilde 2.pdf']);
+      await slettinger(1, () => te.getByRole('button', { name: 'Fjern Bilde 1.pdf' }).click());
+      await mellomlageret('etter «Fjern»', ['Bilde 2.pdf']);
+      await te.getByRole('button', { name: 'Forkast utkast' }).first().click();
+      await slettinger(1, () =>
+        te.getByRole('dialog').getByRole('button', { name: 'Forkast utkast' }).click()
+      );
+      await mellomlageret('etter «Forkast utkast»', []);
+      await te.getByRole('button', { name: 'Send innlegg' }).click();
       const t1 = 'Varselet om vederlagsjustering kom i tide';
       await te.getByLabel('Tittel').fill(t1);
       await te.getByLabel('Tekst').fill('Varselet ble sendt samme dag som tegningene kom.');

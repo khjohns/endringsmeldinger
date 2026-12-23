@@ -508,3 +508,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U126](../../plans/vedtak.md#vs-u126) | — | BF-05 start | BF-55 |
 | [VS-U127](../../plans/vedtak.md#vs-u127) | — | — | BF-55 |
 | [VS-U129](../../plans/vedtak.md#vs-u129) | — | BF-05 start | — |
+| [VS-U131](../../plans/vedtak.md#vs-u131) | — | BF-49 bh-svarer-etter-det-eldre-kravet | — |

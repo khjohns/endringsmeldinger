@@ -62,7 +62,7 @@
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
   import { beloepet } from './kommandoer';
-  import { vedleggsgrense, vedleggskart } from './nysak';
+  import { vedleggskart, type VedleggForNySak } from './nysak';
   import {
     korrespondansenoekkel,
     lagtTil as kommandoenLagtTil,
@@ -137,6 +137,7 @@
 
   let {
     kjernesak,
+    grense,
     u,
     valg = $bindable(null),
     onbrevkontroll,
@@ -148,6 +149,8 @@
     onkunnskapsdato,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+    grense: VedleggForNySak;
     u: Utledning;
     /** Valgene står når TE går til brevkontrollen og tilbake. `null` fyller skjemaet fra saken. */
     valg?: Kravvalg | null;
@@ -610,7 +613,6 @@
   const smaa = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
   const medDokument = (p: Kravpostvalg) =>
     med.filter((q) => q !== p && q.varsel.art === 'dokument' && varselFor(q)?.art === 'kravet');
-  const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
 
   const summer = $derived(summene(v));
   // Beløpene byggherren godkjente i svaret, per lag, for varselet i brevkontrollen (KA-U90, U-20).

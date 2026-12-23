@@ -16,8 +16,7 @@ import {
 } from '#kjerne/regler/vederlag.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
-import { vedleggsfelt, type Kjernevedlegg } from './nysak';
-import type { Utkastvedlegg } from './utkastvedlegg.svelte';
+import { vedleggsfelt, type Kjernevedlegg, type Opplastingsstatus } from './nysak';
 import {
   VARSELSPOR,
   type Krav,
@@ -818,7 +817,8 @@ export function rettingen(v: Korrigeringsvalg, gjelder: string) {
 export interface Versjonsvalg {
   tekst: string;
   vedlegg: Kjernevedlegg[];
-  opplasting: Utkastvedlegg;
+  /** Statusen for filvalget, som står når TE forlater skjemaet. */
+  opplasting: Opplastingsstatus;
 }
 
 /**

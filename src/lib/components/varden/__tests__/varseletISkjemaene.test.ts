@@ -24,6 +24,7 @@ import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svel
 import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
+import { utkastgrensen } from './utkastgrensen.ts';
 
 afterEach(cleanup);
 
@@ -155,6 +156,7 @@ describe('varselet etter punkt 34.1.2 i kravet om vederlagsjustering når saken 
     const sendt: TilBrevkontrollen[] = [];
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
       onforkast: () => {},

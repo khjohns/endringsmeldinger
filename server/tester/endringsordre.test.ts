@@ -30,6 +30,7 @@ import {
   rydd,
   sendKommando,
   startServer,
+  varmOpp,
 } from './testbase.ts';
 
 const STI = '/api/kjerne/endringsordrer';
@@ -42,6 +43,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
   beforeAll(async () => {
     o = await lagOppsett();
     server = await startServer(o);
+  });
+  beforeAll(async () => {
+    await varmOpp(o, server.url);
   });
   afterAll(async () => {
     await server?.stopp();
