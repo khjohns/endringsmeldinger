@@ -579,6 +579,24 @@ export interface KjorendeServer {
 }
 
 /** Catendas team-API fra oppsettet. Medlemskapene er ferske, så synkroniseringen kalles ikke. */
+/** Kjører `arbeid` mens brukeren er flyttet fra det ene kontraktsteamet til det andre. */
+export async function medByttetTeam<T>(
+  o: Oppsett,
+  subjekt: string,
+  [fra, til]: [string, string],
+  arbeid: () => Promise<T>
+): Promise<T> {
+  const foer = { fra: o.teammedlemmer[fra]!, til: o.teammedlemmer[til]! };
+  o.teammedlemmer[fra] = foer.fra.filter((s) => s !== subjekt);
+  o.teammedlemmer[til] = [...foer.til, subjekt];
+  try {
+    return await arbeid();
+  } finally {
+    o.teammedlemmer[fra] = foer.fra;
+    o.teammedlemmer[til] = foer.til;
+  }
+}
+
 export function catendaFra(teammedlemmer: Record<string, string[]>): Catenda {
   return {
     async medlemmer() {

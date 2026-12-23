@@ -179,8 +179,8 @@ Entreprisekontraktene (BF-54, D-1). `id` er prosjektgrensen i alle tabellene med
 | --- | --- |
 | Type | grunndata |
 | Status | uavklart |
-| Hvor fra appen lagres og redigeres | Driften registrerer prosjektet med skriptet `server/registrering.ts`, som kaller `koe_drift.registrer_prosjekt`; bare `koe_driftsrolle` kan kjøre den (F-1, #820). En ny registrering skriver over navnet og beskrivelsen, men endrer ikke virksomheten eller om kontrakten er aktiv. Det siste gjør bare `koe_drift.sett_kontrakt_aktiv`, kalt fra `server/kontraktsstatus.ts` (DL-U20, #3233). Skriptet sier fra når `--organisasjon` er en annen (#836). Prosedyren kan ta imot prosjektet kontrakten hører til, og `koe_drift.flytt_kontrakt` bytter det. Skriptet bruker ikke dem ennå (#3245). |
-| Data fra Catenda | Nei. Navnet oppgis av driften med `--navn` til `server/registrering.ts`. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
+| Hvor fra appen lagres og redigeres | Driften registrerer prosjektet med skriptet `server/driftsskript.ts`, som kaller `koe_drift.registrer_prosjekt`; bare `koe_driftsrolle` kan kjøre den (F-1, #820). En ny registrering skriver over navnet og beskrivelsen, men endrer ikke virksomheten eller om kontrakten er aktiv. Det siste gjør bare `koe_drift.sett_kontrakt_aktiv`, kalt fra `server/kontraktsstatus.ts` (DL-U20, #3233). Skriptet sier fra når `--organisasjon` er en annen (#836). Prosedyren kan ta imot prosjektet kontrakten hører til, og `koe_drift.flytt_kontrakt` bytter det. Skriptet bruker ikke dem ennå (#3245). |
+| Data fra Catenda | Nei. Navnet oppgis av driften med `--navn` til `server/driftsskript.ts`. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (id). Viser til: samleprosjekt_id → koe.samleprosjekt.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.app_membership_absences.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_sync.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_contract_teams.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_project_configs.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.dagmulktsats.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsfrist.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktssum.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_brev.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.saksantall.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.prosjekt_id (uten fremmednøkkel); koe.vedlegg_uten_sak.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.webhookstatus.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
@@ -230,7 +230,7 @@ Kontraktssiden (TE eller BH) for hvert Catenda-team i et prosjekt. Teamet har `c
 | --- | --- |
 | Type | grunndata |
 | Status | uavklart |
-| Hvor fra appen lagres og redigeres | Driften setter teamene med skriptet `server/registrering.ts`, som kontrollerer dem mot Catenda-prosjektet og kaller `koe_drift.sett_kontraktsteam`, eller ved registreringen `koe_drift.registrer_prosjekt` (F-1, #820). Teamene avvises når en annen har endret dem siden de ble lest (#3302). Begge sider må ha minst ett team. Skriptet krever `--en-totalentreprenoer`, driftens bekreftelse på at alle TE-teamene hører til samme totalentreprenør (DL-U14). Uten saker erstatter listen teamene; står prosjektet i `koe.prosjekt_med_saker`, kan de bare få nye team (svaret 18.10 i #764). Byttes Catenda-prosjektet, må teamene oppgis på nytt (#836). |
+| Hvor fra appen lagres og redigeres | Driften setter teamene med skriptet `server/driftsskript.ts`, som kontrollerer dem mot Catenda-prosjektet og kaller `koe_drift.sett_kontraktsteam`, eller ved registreringen `koe_drift.registrer_prosjekt` (F-1, #820). Teamene avvises når en annen har endret dem siden de ble lest (#3302). Begge sider må ha minst ett team. Skriptet krever `--en-totalentreprenoer`, driftens bekreftelse på at alle TE-teamene hører til samme totalentreprenør (DL-U14). Uten saker erstatter listen teamene; står prosjektet i `koe.prosjekt_med_saker`, kan de bare få nye team (svaret 18.10 i #764). Byttes Catenda-prosjektet, må teamene oppgis på nytt (#836). |
 | Data fra Catenda | Delvis. Team-ID-en kommer fra Catenda; kontraktssiden settes av driften. Dataflyt: fra Catenda i C18, C19 (arket Dataflyt). |
 | Relasjoner | Nøkler: primærnøkkel (internal_project_id, team_id). Viser til: internal_project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.godkjenningspakke.aktor_team_id (uten fremmednøkkel); koe.hendelse.aktor_team_id (uten fremmednøkkel); koe.notat.aktor_team_id (uten fremmednøkkel); koe.vedlegg.lastet_opp_team (uten fremmednøkkel); koe.vedlegg_uten_sak.lastet_opp_team (uten fremmednøkkel). |
 | Kan bygges opp igjen | nei |
@@ -247,7 +247,7 @@ Koblingen mellom prosjektet i appen og Catenda-prosjektet, og om den er aktiv (a
 | --- | --- |
 | Type | grunndata |
 | Status | uavklart |
-| Hvor fra appen lagres og redigeres | Driften registrerer koblingen med skriptet `server/registrering.ts`, som kaller `koe_drift.registrer_prosjekt` (F-1, #820). En ny registrering skriver over Catenda-prosjektet og biblioteket og gjør koblingen aktiv. Mappen og boardet skrives over når de er oppgitt. Ellers står de hvis Catenda-prosjektet er det samme. Boardet fjernes hvis det er byttet. Et nytt prosjekt, et nytt bibliotek eller et nytt Catenda-prosjekt uten oppgitt mappe avvises med 52086 (LV-U106, #3174). Har prosjektet saker, avvises bytte av Catenda-prosjekt, og uten saker krever et bytte nye kontraktsteam (#836). `koe_drift.rett_kobling` retter koblingen med de samme kontrollene, og endrer ikke om den er aktiv (#3247). |
+| Hvor fra appen lagres og redigeres | Driften registrerer koblingen med skriptet `server/driftsskript.ts`, som kaller `koe_drift.registrer_prosjekt` (F-1, #820). En ny registrering skriver over Catenda-prosjektet og biblioteket og gjør koblingen aktiv. Mappen og boardet skrives over når de er oppgitt. Ellers står de hvis Catenda-prosjektet er det samme. Boardet fjernes hvis det er byttet. Et nytt prosjekt, et nytt bibliotek eller et nytt Catenda-prosjekt uten oppgitt mappe avvises med 52086 (LV-U106, #3174). Har prosjektet saker, avvises bytte av Catenda-prosjekt, og uten saker krever et bytte nye kontraktsteam (#836). `koe_drift.rett_kobling` retter koblingen med de samme kontrollene, og endrer ikke om den er aktiv (#3247). |
 | Data fra Catenda | Delvis. ID-ene til Catenda-prosjektet og boardet. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (internal_project_id); unik (catenda_project_id). Viser til: internal_project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
@@ -570,7 +570,7 @@ Fristtabellen fra kontrakten (GFK-U29, #721): fristens ID i prosjektet, kontrakt
 | --- | --- |
 | Type | grunndata |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsfrister`. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`. |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/driftsskript.ts kontraktsfrister`. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, frist_id); unik (prosjekt_id, navn); unik indeks (prosjekt_id, nummer) WHERE ([nummer] IS NOT NULL). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
@@ -587,7 +587,7 @@ Satsen for dagmulkten i kontrakten, én rad for overtakelsesfristene og én for 
 | --- | --- |
 | Type | grunndata |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsfrister <prosjekt> dagmulktsats`, og registreringen av kontrakten. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`. |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/driftsskript.ts kontraktsfrister <prosjekt> dagmulktsats`, og registreringen av kontrakten. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, fristtype). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
@@ -604,7 +604,7 @@ Kontraktssummen i prosjektet, som promillen for overtakelsesfristene regnes av (
 | --- | --- |
 | Type | grunndata |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsfrister <prosjekt> kontraktssum`. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`. |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/driftsskript.ts kontraktsfrister <prosjekt> kontraktssum`. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
@@ -621,7 +621,7 @@ Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og kontrakts
 | --- | --- |
 | Type | grunndata |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsparter`. `koe_api.kontraktsparter` leser opplysningene for prosjektinnstillingene og brevhodet. |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/driftsskript.ts kontraktsparter`. `koe_api.kontraktsparter` leser opplysningene for prosjektinnstillingene og brevhodet. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id); unik (kontraktsforkortelse). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.kopimottaker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.partsopplysninger.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
@@ -638,7 +638,7 @@ Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og kontrakts
 | --- | --- |
 | Type | grunndata |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsparter`. |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/driftsskript.ts kontraktsparter`. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, side, plass). Viser til: prosjekt_id → koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Drift fører listen. |
@@ -655,7 +655,7 @@ Opplysningene om en kontraktspart i prosjektet, etter feltene i Enhetsregisteret
 | --- | --- |
 | Type | grunndata |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsparter`, skrevet inn for hånd. `koe_api.kontraktsparter` leser opplysningene for brevhodet. |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/driftsskript.ts kontraktsparter`, skrevet inn for hånd. `koe_api.kontraktsparter` leser opplysningene for brevhodet. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, side). Viser til: prosjekt_id → koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Drift fører opplysningene. |

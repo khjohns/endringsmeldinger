@@ -17,6 +17,7 @@ import {
   tekstenKanVaereUtdatert,
   PROGRAMFEIL,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import { kanVaereLagret } from '#lib/kjernesak/forsoek.ts';
 import { forhaandsvis, forhaandsvistBrev, utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { handlinger } from '#kjerne/kommandoer/handlinger.ts';
 import { visning, type Visning } from '#kjerne/utledning/visning.ts';
@@ -289,7 +290,7 @@ describe('sakskonteksten for en TS-sak', () => {
 
   // Kilde: #418, og oppdragsgiver 19.10 i #816: serveren avgjør. `UTFALL_USIKKERT` og en
   // 5xx uten kode er usikre; en annen kode er sikker, og feilen vises.
-  it('ved UTFALL_USIKKERT og en 5xx uten kode får samme kommando samme ID; en annen kommando får en ny, og en avvisning eller en 5xx med en annen kode fjerner den ventende (#418, #816)', async () => {
+  it('ved UTFALL_USIKKERT og en 5xx uten kode får samme kommando samme ID; en annen kommando får en ny, og en avvisning eller en 5xx med en annen kode på det første forsøket venter ikke (#418, #816)', async () => {
     const usikkert = new ApiError(503, 'Usikkert.', { error: 'UTFALL_USIKKERT' });
     const send = vi
       .fn()
@@ -299,8 +300,7 @@ describe('sakskonteksten for en TS-sak', () => {
       .mockRejectedValueOnce(
         new ApiError(503, 'Tilgang kunne ikke bekreftes.', { error: 'ACCESS_UNAVAILABLE' })
       )
-      .mockRejectedValueOnce(new ApiError(504, 'Gateway Timeout'))
-      .mockRejectedValueOnce(new ApiError(500, 'Uventet feil.', { error: 'INTERNAL_ERROR' }));
+      .mockRejectedValueOnce(new ApiError(504, 'Gateway Timeout'));
     const sak = lagKjernesak({
       sakId: SAK,
       prosjektId: 'p-1',
@@ -324,20 +324,99 @@ describe('sakskonteksten for en TS-sak', () => {
     // En proxy kan svare mens serveren skriver.
     await sak.send(grunnlagskrav);
     expect(sak.ventende).not.toBeNull();
-    const id = send.mock.calls[4][2];
-    // Serveren svarer med en kode før skrivingen har begynt.
-    await sak.send(grunnlagskrav);
-    expect(send.mock.calls[5][2]).toBe(id);
-    expect(sak.ventende).toBeNull();
-    expect(sak.feil).toBe('Brevet ble ikke sendt. Uventet feil.');
   });
 
-  it('behandler en lagringskvittering uten lesbart brev som lagret (#2188)', async () => {
+  // Kilde: forventet resultat 1 i #3380. Det første forsøket kan være lagret, og feilen på
+  // gjentaket gjelder bare gjentaket.
+  it.each([
+    ['INTERNAL_ERROR', 500],
+    ['ACCESS_UNAVAILABLE', 503],
+    ['FORBIDDEN', 403],
+  ])(
+    'svarer serveren %s på et gjentak etter et usikkert utfall, er utfallet fortsatt usikkert, og neste forsøk har samme ID (#3380)',
+    async (error, status) => {
+      const send = vi
+        .fn()
+        .mockRejectedValueOnce(new ApiError(0, 'Nettbrudd.'))
+        .mockRejectedValueOnce(new ApiError(status, 'Kommandoen ble ikke lagret.', { error }))
+        .mockResolvedValueOnce({ event_id: 'brev-1', versjon: 2 });
+      const sak = lagKjernesak({
+        sakId: SAK,
+        prosjektId: 'p-1',
+        part: 'TE',
+        hent: async () => svar([opprettet]),
+        send,
+      });
+      await sak.last();
+      await sak.send(grunnlagskrav);
+
+      expect(await sak.provIgjen()).toBe(false);
+      expect(sak.feil).toBe(
+        'Det er usikkert om brevet ble lagret. Prøv igjen: det lagres ikke to ganger.'
+      );
+      expect(await sak.provIgjen()).toBe(true);
+      expect(new Set(send.mock.calls.map((k) => k[2])).size).toBe(1);
+      expect(sak.sistSendteHendelse).toBe('brev-1');
+    }
+  );
+
+  it.each([
+    ['nettet er brutt igjen', 0, undefined],
+    ['sesjonen er borte', 401, 'UNAUTHORIZED'],
+    ['tilgangen er borte', 403, 'FORBIDDEN'],
+    ['kontraktssiden er borte', 403, 'CONTRACT_ROLE_REQUIRED'],
+    ['CSRF-tokenet avvises', 403, 'CSRF validation failed'],
+    ['saken finnes ikke for brukeren', 404, 'SAK_FINNES_IKKE'],
+    ['ruteren avviser størrelsen', 413, 'PAYLOAD_TOO_LARGE'],
+    ['kroppen avvises før behandlingen', 400, 'UGYLDIG_FORESPOERSEL'],
+    ['ID-en er alt brukt', 422, 'KOMMANDO_ID_BRUKT'],
+    ['en mellomtjener avviser', 429, undefined],
+  ])(
+    'kan være lagret når et gjentak stopper før kvitteringen er lest: %s (#3380)',
+    (_hva, status, error) => {
+      expect(kanVaereLagret(new ApiError(status, '', { error }), true)).toBe(true);
+    }
+  );
+
+  it.each([
+    ['VERSJONSKONFLIKT', 409, {}],
+    ['LOEPENUMMER_TATT', 409, {}],
+    ['KONTRAKT_INAKTIV', 409, {}],
+    ['REGELBRUDD', 400, { rule: 'ANNEN_BREVTEKST' }],
+  ])(
+    'er ikke lagret når et gjentak avslås etter at kvitteringen er lest: %s (#3380)',
+    (error, status, data) => {
+      expect(kanVaereLagret(new ApiError(status, '', { error, ...data }), true)).toBe(false);
+    }
+  );
+
+  it('er ikke lagret når det første forsøket avslås på tilgangen (kontrollsak til #3380)', () => {
+    expect(kanVaereLagret(new ApiError(403, '', { error: 'FORBIDDEN' }), false)).toBe(false);
+  });
+
+  it('avvises gjentaket av kjernen, er brevet ikke sendt, og ingenting venter (kontrollsak til #3380)', async () => {
     const send = vi
       .fn()
-      .mockRejectedValue(
-        new ApiError(500, 'Brevet kunne ikke leses tilbake.', { error: 'KVITTERT_BREV_MANGLER' })
+      .mockRejectedValueOnce(new ApiError(0, 'Nettbrudd.'))
+      .mockRejectedValueOnce(
+        new ApiError(400, 'Kravet er avvist.', { error: 'REGELBRUDD', rule: 'KRAV_AVVIST' })
       );
+    const sak = lagKjernesak({
+      sakId: SAK,
+      prosjektId: 'p-1',
+      part: 'TE',
+      hent: async () => svar([opprettet]),
+      send,
+    });
+    await sak.last();
+    await sak.send(grunnlagskrav);
+    expect(await sak.provIgjen()).toBe(false);
+    expect(sak.ventende).toBeNull();
+    expect(sak.feil).toBe('Brevet ble ikke sendt. Kravet er avvist.');
+  });
+
+  it('kan ikke saken hentes etter at brevet er lagret, er brevet sendt, og meldingen sier at saken ikke ble lastet (#2188, #3380)', async () => {
+    const send = vi.fn().mockResolvedValue({ event_id: 'brev-1', versjon: 2 });
     const hent = vi
       .fn()
       .mockResolvedValueOnce(svar([opprettet]))
@@ -484,9 +563,23 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(await sak.last()).toBe(false);
     const nyAarsak = 'Brevet er lagret, men saken kunne ikke lastes på nytt. Serveren svarte ikke.';
     expect(sak.utdatert).toBe(true);
+    expect(sak.manglerBrev).toBe('sendt');
     expect(sak.feil).toBe(nyAarsak);
     sak.fjernFeil();
     expect(sak.feil).toBe(nyAarsak);
+  });
+
+  it('korrespondanse som er lagret uten brevtekst, er lagt til og ikke sendt (#3380)', async () => {
+    const send = vi.fn().mockResolvedValue({ event_id: 'e-2', versjon: 2 });
+    const hent = vi
+      .fn()
+      .mockResolvedValueOnce(svar([opprettet]))
+      .mockRejectedValue(new ApiError(500, 'Serveren svarte ikke.'));
+    const sak = lagKjernesak({ sakId: SAK, prosjektId: 'p-1', part: 'TE', hent, send });
+    await sak.last();
+    const utenBrevtekst = {} as Parameters<typeof sak.send>[1];
+    expect(await sak.send({ type: 'registrer_brev' }, utenBrevtekst)).toBe(true);
+    expect(sak.manglerBrev).toBe('lagtTil');
   });
 
   // Kilde: #719 p9. Hodet i saksrommet viser til årsaken i Kontrollrommet.
@@ -537,6 +630,8 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(sak.feil).toBe('Brevet ble ikke sendt. Saken er endret. Serveren svarte ikke.');
     sak.fjernFeil();
     expect(sak.utdatert).toBe(true);
+    // Det siste brevet er det avviste, så saken sier at det er et tidligere som er lagret (#3380).
+    expect(sak.manglerBrev).toBe('tidligere');
     expect(sak.feil).toBe(
       'Brevet er lagret, men saken kunne ikke lastes på nytt. Serveren svarte ikke.'
     );

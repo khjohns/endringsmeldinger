@@ -122,7 +122,8 @@ az acr build --registry <ACR_NAVN> --image "koe-server:<TAG>" --file Dockerfile.
 ## Utrulling fra GitHub
 
 Arbeidsflyten «Utrulling til Azure» (`.github/workflows/utrulling.yml`) kjører de samme
-stegene som `azd provision` lokalt, med `BILDETAG` lik commiten på `main`. Den startes bare
+stegene som `azd provision` lokalt, med `BILDETAG` lik commiten på `main`, eller lik en eldre
+commit i feltet `commit` (se «Å gå tilbake»). Den startes bare
 for hånd, under Actions, og aldri ved push, merge eller PR. Den logger inn i Azure med en
 føderert identitet (OIDC), så ingen nøkkel er lagret i GitHub, og går i GitHub-miljøet
 med samme navn som azd-miljøet (`test`). azd-miljøet lages på nytt i hver kjøring fra
@@ -257,7 +258,8 @@ repoet:
    viser kjente linjer. Feilmeldingen fra Azure vises ikke. Den står under «Deployments» i
    ressursgruppen, og for et bygg i registeret under «Runs».
 
-Kjør så «Utrulling til Azure» fra Actions med «Run workflow» på `main`. Et nytt miljø får
+Kjør så «Utrulling til Azure» fra Actions med «Run workflow» på `main`, og la feltet `commit`
+stå tomt. Et nytt miljø får
 et nytt valg i `options` i arbeidsflyten og sitt eget GitHub-miljø og sin egen fødererte
 legitimasjon.
 
@@ -305,8 +307,23 @@ SELECT m.name FROM sys.database_role_members r
 
 Det går bare når basen passer til den forrige versjonen: når hver migrasjon etter den heter
 `…_tillegg.sql`, eller når basen er gjenopprettet. Ellers avviser migreringen utrullingen, og
-serveren starter ikke. Arbeidsflyten i GitHub ruller bare ut `main` (#3361), så dette kjøres
-lokalt, med innlogging og brannmurregel som ved en lokal utrulling:
+serveren starter ikke.
+
+Kjør «Utrulling til Azure» fra Actions med «Run workflow» på `main`, og lim inn den forrige
+commiten i feltet `commit` (#3361). Feltet tar en full SHA på 40 tegn for en commit som har vært
+den nyeste på `main`: merge-commiten, ikke en commit fra en PR. Den må også ha hooken som
+migrerer basen, fra 17.12.2026. En annen verdi avvises før innloggingen i Azure.
+
+- Arbeidsflyten og filteret for loggen er de på `main`. Hooken, migreringen, Bicep-malen og
+  Dockerfilene er de i den eldre commiten, så innstillinger i Azure som er kommet til i malen
+  senere, kan bli fjernet.
+- For en commit fra før `baeb031e5` (23.12.2026) viser ikke loggen linjene fra migreringen og
+  byggingen. Stopper utrullingen der, står det bare at steget feilet. Historikken i basen
+  viser hvilke filer som er anvendt.
+- Bruk ikke «Re-run» på en gammel kjøring. Den bruker arbeidsflyten slik den var da, og kan
+  mangle kontrollene og filteret for loggen.
+
+Uten GitHub kjøres det lokalt, med innlogging og brannmurregel som ved en lokal utrulling:
 
 ```sh
 git fetch origin main
@@ -440,7 +457,7 @@ Følgende er verifisert live mot `Endringsmeldinger_group` (`norwayeast`, med Az
 
 Gjenstår å verifisere:
 
-- Prosjektregistrering med `server/registrering.ts` mot testbasen.
+- Prosjektregistrering med `server/driftsskript.ts` mot testbasen.
 - Bytte av `OFFENTLIG_ADRESSE`, tilbakekallsadresse og webhook i Catenda til eget domene når
   `*.termino.no` er åpnet i Microsoft Defender SmartScreen (#2684).
 - Ende-til-ende-kjøring av arbeidsflyten «Utrulling til Azure» og migreringen i hooken når

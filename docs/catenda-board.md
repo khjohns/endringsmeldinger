@@ -4,7 +4,7 @@ Oppskrift for drift: slik får et prosjekt boardet for KOE-sakene i Catenda. Boa
 «saksliste» i Catenda, og en topic heter «sak» der. Valgene står i arbeidsvalgene 17.12 i
 [#3050](https://github.com/khjohns/endringsmeldinger/issues/3050).
 
-Driftsskriptet [`server/registrering.ts`](../server/registrering.ts) oppretter boardet og setter
+Driftsskriptet [`server/driftsskript.ts`](../server/driftsskript.ts) oppretter boardet og setter
 opp typene og statusene gjennom Catendas API. Tilgangsstyringen finnes ikke i API-et og settes
 i Catenda. Varslene settes av hver bruker.
 
@@ -20,14 +20,14 @@ i Catenda. Varslene settes av hver bruker.
 - `AUTH_FRONTEND_URL` og `WEBHOOK_SECRET_PATH` har de samme verdiene som i appen, så skriptet kan
   registrere webhookene. Mangler de, blir kontrakten registrert uten.
 - `KOE_DRIFT_TILKOBLING` og Catenda-variablene er satt, som for resten av registreringen
-  (modulbeskrivelsen i `server/registrering.ts`).
+  (modulbeskrivelsen i `server/driftsskript.ts`).
 
 ## 1. Opprett og sett opp boardet
 
 Et nytt board:
 
 ```sh
-KOE_DRIFT_TILKOBLING=… node server/registrering.ts registrer \
+KOE_DRIFT_TILKOBLING=… node server/driftsskript.ts registrer \
   --prosjekt <prosjekt> --navn "<navn>" --organisasjon <org> \
   --catenda-prosjekt <uuid> --bibliotek <uuid> --mappe <uuid> \
   --opprett-board "Endringsmeldinger" \
@@ -65,7 +65,7 @@ Catenda-prosjektet, og slår på igjen en som er slått av. Er de ikke registrer
 hvorfor. Når det er rettet, fullføres de med:
 
 ```sh
-KOE_DRIFT_TILKOBLING=… node server/registrering.ts webhooker <prosjekt>
+KOE_DRIFT_TILKOBLING=… node server/driftsskript.ts webhooker <prosjekt>
 ```
 
 Skriptet viser aldri adressen til webhooken, fordi den har den hemmelige stien (INT-01).
