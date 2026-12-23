@@ -468,6 +468,7 @@ export const MOTTATT = haerdet({
   forkastet: 'Utkastet er forkastet.',
   varseletForkastet: 'Utkastet til varselet er forkastet.',
   kravetForkastet: 'Utkastet til kravet er forkastet.',
+  svaretForkastet: 'Utkastet til svaret er forkastet.',
   sakenEndret:
     'Brevet ble ikke sendt, fordi saken er endret siden du åpnet kontrollen av brevet. Se over saken og brevet på nytt før du sender.',
 });

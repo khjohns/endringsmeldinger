@@ -23,6 +23,7 @@ import {
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { KRAVSKJEMA, KUNNSKAPSDATO } from './tekster';
 import type { Mangel } from './mangler';
+import type { Kravgrunnlag } from './oppdatertkrav';
 
 /**
  * Det TE oppgir om varselet for en kravpost som kravet ellers er varselet for (VS-U50, D-19):
@@ -82,7 +83,7 @@ interface Beholdtvarsel {
   dokument: Varselvalg | null;
 }
 
-export interface Kravvalg {
+export interface Kravvalg extends Kravgrunnlag {
   poster: Kravpostvalg[];
   /** Varslene etter punkt 34.1.2 og 34.1.3 gitt før (U-8 i BF-51). */
   varsler?: Partial<Record<Kravetsvarsel, Varselvalg>>;
@@ -175,9 +176,17 @@ export const fraKravpost = (p: Kravpost): Kravpostvalg => ({
  * tom kravpost i det første kravet. Et krav sendt før det siste i sporet tar utgangspunkt i den
  * siste kravversjonen det prøves mot (OV-U118).
  */
-export function startvalg(u: Utledning, eldre: Eldrekrav | null = null): Kravvalg {
-  const krav = utgangspunktet(u, 'vederlag', eldre);
-  const v: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
+export const startvalg = (u: Utledning, eldre: Eldrekrav | null = null): Kravvalg =>
+  valgFraKravet(utgangspunktet(u, 'vederlag', eldre));
+
+export function valgFraKravet(krav: Krav | null): Kravvalg {
+  const v: Kravvalg = {
+    bygger: krav?.id ?? null,
+    poster: [],
+    saerskilt: null,
+    forbehold: '',
+    nye: 0,
+  };
   if (!krav) {
     v.poster.push(nyKravpost(v));
     return v;

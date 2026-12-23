@@ -335,6 +335,7 @@ describe('3. kunnskapsdatoen svaret lagt til leses med (VS-U86 punkt 15, U-8 og 
 describe('4. fristene som kan stå i et fristkrav (VS-U88 punkt 12)', () => {
   /** Et fristkrav med to frister som ikke er registrert, med navnene `navnene`. */
   const valgene = (navnene: string[]): Fristkravvalg => ({
+    bygger: null,
     hva: 'krav',
     utenfor: null,
     bokstav: 'a',

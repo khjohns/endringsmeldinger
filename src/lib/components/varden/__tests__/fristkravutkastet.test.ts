@@ -12,6 +12,7 @@ import { tomKorrespondanse } from '#lib/components/varden/korrespondansen.ts';
 
 const gittFoer = { ...tomKorrespondanse(), dato: '2026-09-18' };
 const kravet: Fristkravvalg = {
+  bygger: null,
   hva: 'krav',
   utenfor: gittFoer,
   bokstav: 'a',
