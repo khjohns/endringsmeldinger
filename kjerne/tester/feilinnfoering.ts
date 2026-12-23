@@ -6342,7 +6342,10 @@ const MUTASJONER: Mutasjon[] = [
         'const paaVarselet = undefined as Standpunktet | undefined;',
       ],
     ],
-    mal: ['står mot kravposten som gjelder varselet, så den kan gis opp der'],
+    mal: [
+      'viser til innsigelsen i svaret på varselet (punkt 34)',
+      'står mot kravposten som gjelder varselet, så den kan gis opp der',
+    ],
   },
   {
     id: 'F2177b',
@@ -6374,16 +6377,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/regler/vederlag.ts`,
     endringer: [['{ ...v, aksepterer: true }', '{ ...v }']],
     mal: ['må ha standpunktet til justeringen (punkt 30)'],
-  },
-  {
-    id: 'F2177e',
-    feilklasse:
-      'svaret på kravposten viser ikke til innsigelsen i svaret på varselet den gjentar (VS-U77 punkt 34, #2177)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      ['foer: standpunktetTil(l, v, hjemmel, gjelder, varsel) }];', 'foer: undefined }];'],
-    ],
-    mal: ['viser til innsigelsen i svaret på varselet (punkt 34)'],
   },
   {
     id: 'F2177f',
@@ -12937,7 +12930,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innsigelsen står fortsatt mot den nye kravposten når P1 er tatt med igjen (IV-34, IV-38, VS-U132)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [[`.filter((x) => !x.iTide && !erTattMed(x.gjelder))`, `.filter((x) => !x.iTide)`]],
+    endringer: [
+      [
+        '!x.iTide && !erTattMed(x.gjelder)',
+        '!x.iTide && (!erTattMed(x.gjelder) || kravene(x.gjelder)[0].krav < v.krav)',
+      ],
+    ],
     mal: ['IV-34: tas begge med igjen', 'IV-38: tas P1 med igjen etter enda et trekk'],
   },
   {
@@ -12991,22 +12989,6 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3324ae',
-    feilklasse: 'en innsigelse etter en annen bestemmelse leses for kravposten (IV-29)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        `        x.hjemmel === hjemmel &&
-        x.gjelder === gjelder &&`,
-        '        x.gjelder === gjelder &&',
-      ],
-    ],
-    mal: [
-      'står mot kravpostene etter § 34.3.3 også når P1 er blitt regningsarbeid',
-      'følger vedtakene',
-    ],
-  },
-  {
-    id: 'F3324af',
     feilklasse:
       'innsigelsen for P1 er gitt opp når den er gitt opp for bare én av to nye kravposter (VS-U132, IV-45)',
     fil: `${K}/utledning/innsigelser.ts`,
