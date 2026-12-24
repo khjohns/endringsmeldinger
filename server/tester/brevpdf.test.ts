@@ -273,10 +273,10 @@ describe('det frosne brevhodet (#1173)', () => {
 });
 
 describe('PDF-en av brevet (#371 del 2)', () => {
-  it('gjengir en tekst over flere sider tro, med hodet først, og har navnet med dokumentnøkkelen', async () => {
+  it('gjengir en tekst over flere sider tro, med hodet først, og heter bare merkingen (#3437)', async () => {
     const dokument = await brevdokument(oppdrag(LANG), 'noekkel-1');
     const lest = lesBrevPdf(dokument.innhold);
-    expect(dokument.navn).toBe('K201-KOE-005-03-noekkel-1.pdf');
+    expect(dokument.navn).toBe('K201-KOE-005-03.pdf');
     expect(lest.startsWith('Vår ref.: K201-KOE-005-03\n')).toBe(true);
     expect(lest).not.toContain('Deres ref.');
     expect(new TextDecoder().decode(dokument.innhold.subarray(0, 8))).toBe('%PDF-1.7');

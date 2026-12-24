@@ -612,6 +612,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
         throw new UsikkertCatendautfall('Catenda svarte ikke');
       };
       expect(await kjoer()).toBe(true);
+      expect(await nyeForsoek()).toEqual([['feilet', 'Catenda svarte ikke']]);
       catenda.etter = {};
       catenda.foer.hentDokument = () => {
         throw new CatendaUtilgjengelig('Catenda svarte ikke');
@@ -619,14 +620,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
       await provIgjenNaa(sakId);
       expect(await kjoer()).toBe(true);
       expect((await leveringen(sakId))[0].tilstand).toBe('venter');
+      expect(await nyeForsoek()).toEqual([['feilet', 'Catenda svarte ikke']]);
       catenda.foer = {};
       await provIgjenNaa(sakId);
       expect(await kjoer()).toBe(true);
-      expect(await nyeForsoek()).toEqual([
-        ['feilet', 'Catenda svarte ikke'],
-        ['feilet', 'Catenda svarte ikke'],
-        ['utfoert', null],
-      ]);
+      expect(await nyeForsoek()).toEqual([['utfoert', null]]);
       expect(catenda.opplastinger).toBe(1);
     });
 
