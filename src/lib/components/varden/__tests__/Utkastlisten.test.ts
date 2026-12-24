@@ -14,6 +14,7 @@ import type { Journalrad, Part, Spor } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Vardensak from '../Vardensak.svelte';
+import { MOTTATT } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -205,5 +206,50 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
     await vi.waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
     expect(screen.queryByText(/kan ikke sendes/)).toBeNull();
     expect(screen.queryByRole('region', { name: 'Utkast' })).toBeNull();
+  });
+
+  it('forkastes varselet om fristforlengelse, står det parten har skrevet i kravet (#3223)', async () => {
+    const imens = await aapneSaken(medGrunnlag, 'TE', 'frist');
+    await fireEvent.click(
+      await screen.findByRole('button', { name: 'Send krav om fristforlengelse' })
+    );
+    await fireEvent.input(await screen.findByLabelText('Antall dager du krever'), {
+      target: { value: '12' },
+    });
+    await tilSporet(/^Fristforlengelse/);
+    await fireEvent.click(
+      await screen.findByRole('button', { name: 'Send varsel om fristforlengelse' })
+    );
+    await imens('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    expect(
+      await screen.findByText(
+        /^Saken er endret siden du begynte på utkastet, så varselet kan ikke sendes\./
+      )
+    ).toBeVisible();
+    await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));
+    await fireEvent.click(
+      within(screen.getByRole('dialog', { hidden: true })).getByRole('button', {
+        name: 'Forkast utkast',
+      })
+    );
+    expect(
+      await screen.findByRole('heading', { level: 2, name: /^Krav om fristforlengelse/ })
+    ).toBeVisible();
+    expect(document.querySelector('form')).toHaveTextContent(/12 dager/);
+  });
+
+  it('en aksept laget før svaret ble endret, sendes ikke, og meldingen sier at saken er endret', async () => {
+    const imens = await aapneSaken(
+      forloepet('BF-01', 'te-har-mottatt-svaret', 'TE'),
+      'TE',
+      'vederlag'
+    );
+    await fireEvent.click(await screen.findByRole('button', { name: /^Godta/ }));
+    await imens('TE', { type: 'trekk', spor: 'vederlag' });
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(screen.getByRole('button', { name: /^Send/ }));
+    expect(await screen.findByText(MOTTATT.sakenEndret)).toBeVisible();
   });
 });
