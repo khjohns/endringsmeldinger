@@ -14,7 +14,8 @@ import {
   VARSELSPOR,
 } from '../typer.ts';
 import { sakenNaa, type SakenPaaDagen } from './rettingen.ts';
-import { datoenPaaDagen } from './dagene.ts';
+import { varsleneI } from './bortfallet.ts';
+import { datoenPaaDagen, iRekkefoelgenIJournalen } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning, Utsagn } from './typer.ts';
 
@@ -136,8 +137,11 @@ export function varseletFoerBrevet(
 ): string | undefined {
   const u = p.saken;
   const s = u.spor[VARSELSPOR[hjemmel]];
-  const registrert = s.varsler[hjemmel];
-  const varslene = registrert ? [registrert] : [];
+  // Saken et svar lagt til prøves mot, kan ha flere varsler etter bestemmelsen (OV-U144, #3448).
+  const varslene: Pick<LestVarsel, 'id' | 'dokument'>[] = iRekkefoelgenIJournalen(
+    u.journal,
+    varsleneI(s).filter((v) => v.hjemmel === hjemmel)
+  );
   if (hjemmel === '34.1.2') varslene.push(...varsleneOgsaaEtter3412(p));
   const krav = kravSomVarsler(hjemmel, s, () => true);
   return varseletFoerSvaret(

@@ -3664,7 +3664,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '  const krav = kravSomVarsler(hjemmel, s, () => true);\n  return varseletFoerSvaret(',
-        "  const krav =\n    registrert && hjemmel === '32.2' ? [] : kravSomVarsler(hjemmel, s, () => true);\n  return varseletFoerSvaret(",
+        "  const krav =\n    varslene.length && hjemmel === '32.2' ? [] : kravSomVarsler(hjemmel, s, () => true);\n  return varseletFoerSvaret(",
       ],
     ],
     mal: ['en eldre påberopelse lagt til, sendt før det egne varselet'],
@@ -7847,8 +7847,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/varslene.ts`,
     endringer: [
       [
-        "import { datoenPaaDagen } from './dagene.ts';",
-        "import { datoenDetBleSendt, datoenPaaDagen } from './dagene.ts';",
+        "import { datoenPaaDagen, iRekkefoelgenIJournalen } from './dagene.ts';",
+        "import { datoenDetBleSendt, datoenPaaDagen, iRekkefoelgenIJournalen } from './dagene.ts';",
       ],
       ['(v) => datoenPaaDagen(p, v)', '(v) => datoenDetBleSendt(p.saken, v)'],
     ],
@@ -13186,8 +13186,18 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kommandoen og leseren leser to krav sendt samme dag i ulik rekkefølge når det ene er falt bort (OV-U123 punkt 14)',
     fil: `${K}/utledning/dagene.ts`,
-    endringer: [[' || i(a) - i(b)', '']],
+    endringer: [['iRekkefoelgenIJournalen(journal, krav).sort(', '[...krav].sort(']],
     mal: ['lagt til etter et annet krav sendt samme dag, godtas når det er falt bort (frist)'],
+  },
+  {
+    id: 'F3448n',
+    feilklasse:
+      'kommandoen leser bare det ene av varslene som hentes fram igjen, så et svar på det bortfalte kravet ikke kan skrives (HF-U1, OV-U123 punkt 16)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      ['varsleneI(s).filter((v) => v.hjemmel === hjemmel)', '[s.varsler[hjemmel] ?? []].flat()'],
+    ],
+    mal: ['et annet varsel (tidligere) er lagt til etter at kravet falt bort'],
   },
   {
     id: 'F3434a',

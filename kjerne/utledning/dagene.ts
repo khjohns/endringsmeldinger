@@ -50,9 +50,19 @@ export function iRekkefoelgenSendt(
   krav: readonly Krav[],
   sendt: (k: Krav) => string | null
 ): Krav[] {
+  return iRekkefoelgenIJournalen(journal, krav).sort((a, b) =>
+    (sendt(a) ?? '').localeCompare(sendt(b) ?? '')
+  );
+}
+
+/** Utsagnene i rekkefølgen dokumentene de står i, har i journalen. */
+export function iRekkefoelgenIJournalen<U extends Pick<Krav, 'dokument'>>(
+  journal: Utledning['journal'],
+  utsagnene: readonly U[]
+): U[] {
   const plass = new Map([...dokumenterI(journal)].map((d, i) => [d.id, i]));
-  const i = (k: Krav) => plass.get(k.dokument) ?? 0;
-  return [...krav].sort((a, b) => (sendt(a) ?? '').localeCompare(sendt(b) ?? '') || i(a) - i(b));
+  const i = (x: U) => plass.get(x.dokument) ?? 0;
+  return [...utsagnene].sort((a, b) => i(a) - i(b));
 }
 
 /** Datoen som gjaldt for varselet eller kravet på dagen, etter rettingene sendt til og med den. */

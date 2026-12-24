@@ -781,4 +781,36 @@ describe('kommandoen og leseren leser samme sak når kravene er byttet ut (#3448
       expect(() => leggTil(s, brevene, ['svaret'], id)).not.toThrow();
     }
   );
+
+  it.each([
+    ['tidligere', 5, 4],
+    ['senere', 4, 5],
+    ['samme dag', 5, 5],
+  ])(
+    'et svar på fristkravet godtas når et annet varsel (%s) er lagt til etter at kravet falt bort (OV-U123 punkt 16)',
+    (_navn, foerste, andre) => {
+      const s = sakenFoer();
+      const varselet = (dag: number): Brev => ({
+        part: 'TE',
+        dag,
+        kommando: () => ({ type: 'varsel', varsler: [{ hjemmel: '33.4' }] }),
+      });
+      const brevene = {
+        ...I_FRISTEN,
+        kravet: kravBrevet('frist', 4),
+        varselet: varselet(foerste),
+        'varselet etterpå': varselet(andre),
+        svaret: svarBrevet('frist', 'kravet', 5),
+      };
+      const { id } = leggTil(s, brevene, [
+        'kravet',
+        'varselet',
+        'avslaget',
+        'aksepten av avslaget',
+        'varselet etterpå',
+      ]);
+      expect(() => leggTil(s, brevene, ['svaret'], id)).not.toThrow();
+      expect(s.u().bortfalt.frist.svar.map((x) => x.gjelder)).toEqual([id['kravet']]);
+    }
+  );
 });

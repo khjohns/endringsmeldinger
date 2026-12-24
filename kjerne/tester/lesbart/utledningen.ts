@@ -129,9 +129,22 @@ export const UTLEDNINGEN: Lesbar[] = [
     [KJEDEN_PAA_DAGEN, SLIK_DEN_STO, 'utledning/utled.ts:utledSporene'],
   ],
   // OV-U123 punkt 14: rekkefølgen i journalen når to krav er sendt samme dag.
-  ['Dokument', 'relasjon', 'id', ['utledning/dagene.ts:iRekkefoelgenSendt']],
-  ['Krav', 'relasjon', 'dokument', ['utledning/dagene.ts:iRekkefoelgenSendt.i']],
-  ['Utledning', 'relasjon', 'journal', [KJEDEN_PAA_DAGEN, SLIK_DEN_STO]],
+  ['Dokument', 'relasjon', 'id', ['utledning/dagene.ts:iRekkefoelgenIJournalen']],
+  ['Krav', 'relasjon', 'dokument', ['utledning/dagene.ts:iRekkefoelgenIJournalen.i']],
+  [
+    'Utledning',
+    'relasjon',
+    'journal',
+    [KJEDEN_PAA_DAGEN, SLIK_DEN_STO, 'utledning/varslene.ts:varseletFoerBrevet'],
+  ],
+  // HF-U1, #3448: alle varslene etter bestemmelsen i saken et svar lagt til prøves mot.
+  [
+    'utledning/dagene.ts',
+    'relasjon',
+    'iRekkefoelgenIJournalen',
+    ['utledning/varslene.ts:varseletFoerBrevet'],
+  ],
+  [BORTFALLET, 'relasjon', 'varsleneI', ['utledning/varslene.ts:varseletFoerBrevet']],
   ['utledning/typer.ts:Element', 'relasjon', 'hendelse', ['utledning/utled.ts:utledSporene.stod']],
   // OV-U104: et svar lagt til, sendt samme dag som trekket eller aksepten kravet falt bort ved.
   ['Utledning', 'relasjon', 'bortfall', ['utledning/registreringen.ts:registreringenStrider']],
