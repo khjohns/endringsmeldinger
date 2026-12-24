@@ -30,6 +30,8 @@ import { VARSLENE, oppramset, postenEllerVarselet } from './tekster';
 /** En linje i tidslinja: et varsel som er gitt, med brevet (U-3 i BF-52). */
 export interface Varsellinje {
   noekkel: string;
+  /** Varselet, eller kravet som er varselet. */
+  id: string;
   naar: string;
   hjemmel: Varselhjemmel;
   gitt: VarseletErGitt;
@@ -54,6 +56,7 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
       ? [
           {
             noekkel: `${v.id}:${v.hjemmel}:${v.kravpost ?? ''}`,
+            id: v.id,
             naar: v.sendt,
             hjemmel: v.hjemmel,
             gitt: v.gitt,
@@ -186,7 +189,7 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
  * påberopelsen sier at totalentreprenøren varsler etter punkt 32.2 (`kjerne/spor/forhold/tekst.ts`,
  * MM-U50).
  */
-function varsellinjeneIForholdet(
+export function varsellinjeneIForholdet(
   u: Utledning,
   alle: readonly Brevet[],
   regler: Regelsett = GJELDENDE_REGLER

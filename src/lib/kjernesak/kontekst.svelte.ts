@@ -68,22 +68,27 @@ export { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
  * etter rettingene for et varsel i tidslinja (U-8 i BF-52).
  */
 import { sakenPaaDagen, type SakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
-import type { Utledning } from '#kjerne/utledning/typer.ts';
 export { datoEtterRettingene, sakenNaa } from '#kjerne/utledning/rettingen.ts';
 export { sakenPaaDagen, type SakenPaaDagen };
-/** Utledningen med rettingene sendt til og med dagen, for `rettetDato` i visningen. */
-export const medRettingenePaaDagen = (p: SakenPaaDagen): Utledning => ({
-  ...p.saken,
-  rettinger: [...p.rettinger],
-});
+/** G-10 i BF-52: datoene ved varselet, som skjemaene i Varden viser. */
+export {
+  datoeneVedVarselet,
+  utsagnetMedDatoen,
+  type DatertUtsagn,
+} from '#kjerne/utledning/visning.ts';
 /** G-2 i BF-49: feltene med tekst fra løsningen, som et krav og et svar lagt til ikke har (OV-U80). */
 export { KRAVTEKSTENE, SVARTEKSTENE } from '#kjerne/kommandoer/kommando.ts';
 
 /**
  * Kravversjonen som var gjeldende på dagen et svar lagt til ble sendt, som svaret gjelder (OV-U98),
- * for svarskjemaet i Varden.
+ * og påberopelsen og svaret på forholdet et svar på vederlag eller frist regnes med, for
+ * svarskjemaene i Varden.
  */
-export { kravversjonenPaaDagen } from '#kjerne/utledning/gjeldende.ts';
+export {
+  kravversjonenPaaDagen,
+  paaberopelsenPaaDagen,
+  svaretPaaForholdetPaaDagen,
+} from '#kjerne/utledning/gjeldende.ts';
 
 /**
  * D-9 i BF-49, OV-U98: svaret kunne godtas på dagen, så en aksept lagt til kan gjelde det (G-7).
@@ -111,6 +116,9 @@ export {
   slikDenVises,
   varseletMedId,
 } from '#kjerne/utledning/visning.ts';
+
+/** Beløpet i enigheten, og postene som står når kravet mot dem er avslått, for akseptskjemaet (EO-U73 ledd 1). */
+export { vederlagetIEnigheten } from '#kjerne/utledning/visning.ts';
 
 /** Om TE kan anse byggherrens avslag som pålegg om forsering, for Varden (FO-U1, #2120). */
 export { forseringKanVelges } from '#kjerne/utledning/visning.ts';

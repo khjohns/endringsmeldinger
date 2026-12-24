@@ -80,6 +80,7 @@ def test_ny_migrasjon_som_definerer_et_objekt_med_fil_feiler(repo, sats):
 @pytest.mark.parametrize("sats", [
     "CREATE TRIGGER koe.t_uforanderlig ON koe.t INSTEAD OF UPDATE, DELETE AS THROW 51001, N'x', 1;",
     "CREATE PROCEDURE koe.t_uforanderlig AS SELECT 1;",
+    "/* Kontroll */ CREATE /* a */ PROCEDURE koe.t_uforanderlig AS SELECT 1;",
 ])
 def test_ny_migrasjon_med_en_trigger_eller_prosedyre_uten_fil_feiler(repo, sats):
     """Runneren sletter objektet, fordi det ikke har fil og ingenting er bundet til det."""

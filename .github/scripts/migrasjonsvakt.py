@@ -28,9 +28,10 @@ MAPPER = ("database/migrasjoner",)
 FILNAVN = re.compile(r"^(\d{14})_[a-z0-9_]+\.sql$")
 OBJEKTER = "database/objekter"
 DEFINISJON = re.compile(
-    r"^\s*(?:CREATE(?:\s+OR\s+ALTER)?|ALTER)\s+(PROC(?:EDURE)?|FUNCTION|TRIGGER|VIEW)\s+([\w.\[\]]+)",
-    re.MULTILINE | re.IGNORECASE,
+    r"\b(?:CREATE(?:\s+OR\s+ALTER)?|ALTER)\s+(PROC(?:EDURE)?|FUNCTION|TRIGGER|VIEW)\s+([\w.\[\]]+)",
+    re.IGNORECASE,
 )
+KOMMENTAR = re.compile(r"/\*.*?\*/|--[^\n]*", re.DOTALL)
 
 
 def filer(ref: str, mappe: str) -> dict[str, str]:
@@ -66,7 +67,7 @@ def objekter_med_fil(mappe: str, navn: str) -> list[str]:
     med_fil = filer("HEAD", OBJEKTER)
     definert = {
         (re.sub(r"[\[\]]", "", n).lower(), art.upper())
-        for art, n in DEFINISJON.findall(innhold(mappe, navn))
+        for art, n in DEFINISJON.findall(KOMMENTAR.sub(" ", innhold(mappe, navn)))
     }
     return [
         f"{mappe}/{navn} definerer {objekt}. Skriv det i {OBJEKTER}/{objekt}.sql i stedet."

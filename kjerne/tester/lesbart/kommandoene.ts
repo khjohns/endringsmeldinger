@@ -487,12 +487,21 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/gjeldende.ts',
     'relasjon',
-    'kravversjonenPaaDagen',
+    'paaberopelsenPaaDagen',
     [
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
+      'kommandoer/handlinger.ts:kravversjonGjaldt',
+      'utledning/registreringen.ts:registreringenStrider',
+    ],
+  ],
+  [
+    'utledning/gjeldende.ts',
+    'relasjon',
+    'kravversjonenPaaDagen',
+    [
       'utledning/innsigelser.ts:varsleneSvaretGjelder',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
     ],

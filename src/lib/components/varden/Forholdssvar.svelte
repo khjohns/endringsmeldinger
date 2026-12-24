@@ -6,7 +6,7 @@
   og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { innholdIForholdet, kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
+  import { kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import { innsigelseneFoerSvaret } from '#lib/kjernesak/forholdssvar.ts';
@@ -31,6 +31,7 @@
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
+  import { datoradene, varselsdatoene } from './varselsdatoene';
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
@@ -54,25 +55,16 @@
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
-  import {
-    brevMedElement,
-    brevene,
-    nyttSvarIUtkastet,
-    standpunktene,
-    underOverskriften,
-  } from './lesing';
+  import { brevMedElement, nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
   import {
     begrunnelserForTemaene,
-    kravbrevetI,
-    kravetSendt,
     manglene,
     medHenvisningen,
-    rettedeDatoer,
     stilt,
     ugyldig,
     utenforBrevet,
   } from './svarskjema';
-  import { brevref, dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
+  import { FORHOLDSSVAR, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
 
   let {
     kjernesak,
@@ -121,55 +113,19 @@
 
   // U-3: datoen TE oppgir, sendingen av påberopelsen og dagene mellom. Partene avgjør om varselet
   // kom i tide.
-  const kravbrevet = $derived(
-    brevene(u).find((b) => b.id === krav.dokument) ?? kravbrevetI(u, 'forhold')
-  );
   const R = SKJEMA.datorader;
   const datoene = $derived.by((): Datorad[] => {
     const { hovedkategori, underkategori } = kategori(krav);
     const felt = oppgittDato(hovedkategori, underkategori);
-    const oppgitt = felt ? innholdIForholdet(krav).datoer[felt] : null;
-    const paaDagen = sakenPaaDagen(u, lagtTil?.dato || null);
-    const {
-      krav: rettetKrav,
-      varsel: rettetVarsel,
-      egetVarsel,
-    } = rettedeDatoer(paaDagen, krav.id, '32.2');
-    const varselbrevet = egetVarsel ? brevMedElement(u, egetVarsel) : null;
-    const varslet = rettetVarsel?.dato ?? (varselbrevet && kravetSendt(varselbrevet));
-    const sendt = rettetKrav?.dato ?? kravetSendt(kravbrevet);
-    return [
-      ...(felt && oppgitt
-        ? [{ navn: OPPGITT[felt], verdi: dato(oppgitt), kilde: R.oppgittI(kravbrevet) }]
-        : []),
-      ...(varselbrevet && varslet
-        ? [
-            {
-              navn: R.varslet,
-              verdi: dato(varslet),
-              kilde: rettetVarsel ? R.rettetI(rettetVarsel.brev) : brevref(varselbrevet),
-            },
-          ]
-        : []),
-      ...(sendt
-        ? [
-            {
-              navn: varslet ? FORHOLDSSVAR.paaberopelsenSendt : R.varslet,
-              verdi: dato(sendt),
-              kilde: rettetKrav ? R.rettetI(rettetKrav.brev) : brevref(kravbrevet),
-            },
-          ]
-        : []),
-      ...(oppgitt && (varslet ?? sendt)
-        ? [
-            {
-              navn: varslet ? R.tidTilVarselet : R.tidBrukt,
-              verdi: R.kalenderdager(kalenderdager(oppgitt, (varslet ?? sendt)!)),
-              sum: true,
-            },
-          ]
-        : []),
-    ];
+    return datoradene(
+      varselsdatoene(sakenPaaDagen(u, lagtTil?.dato || null), '32.2', krav.id, felt),
+      {
+        klarOver: felt ? OPPGITT[felt] : '',
+        kravet: FORHOLDSSVAR.paaberopelsenSendt,
+        kravetSomVarsel: R.varslet,
+        tidTilKravet: R.tidBrukt,
+      }
+    );
   });
   const varseltittelen = medHenvisningen(FORHOLDSSVAR.varselTittel);
   const hjemmelen = $derived(
@@ -383,7 +339,7 @@
   medTekstene={(punktene) => somSendt(forholdssvaret(valg, u, kjernesak.regler, punktene, krav)!)}
   {lagtTil}
   {onavbrudd}
-  svarerPaa={lagtTil ? kravbrevet : null}
+  svarerPaa={lagtTil ? brevMedElement(u, krav.id) : null}
   {onendre}
   {onlagttil}
   bind:tekster={valg}

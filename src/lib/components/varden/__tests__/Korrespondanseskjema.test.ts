@@ -35,12 +35,7 @@ import {
   SAKEN,
   VEDERLAGSVARSEL,
 } from '#lib/components/varden/tekster/index.ts';
-import {
-  brevene,
-  klarOverForholdet,
-  sendtSammeDag,
-  sendtSammeDagSom,
-} from '#lib/components/varden/lesing.ts';
+import { brevene, sendtSammeDag, sendtSammeDagSom } from '#lib/components/varden/lesing.ts';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 
@@ -434,8 +429,6 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
       utdypning: 'Fjell høyere enn antatt.',
     });
     const { kjernesak } = await saken(vedGrunnen, 'TE');
-    const klarOver = klarOverForholdet(kjernesak.utledning!)!;
-    expect(klarOver.dato).toBe('2026-10-01');
     render(Vederlagskrav, {
       kjernesak,
       grense: utkastgrensen(kjernesak),

@@ -39,6 +39,7 @@ describe('Tidslinje', () => {
   describe('lenken til brevet ved et varsel (U-3 i BF-52)', () => {
     const varsel = (avsnitt: string[] | null) => ({
       noekkel: 'v1',
+      id: 'v1',
       naar: '2026-10-01',
       hjemmel: '34.4' as const,
       gitt: 'lagt_til' as const,

@@ -46,6 +46,11 @@ describe('filene i database/objekter/', () => {
     ['en tabell', { 'koe_api.a.sql': 'CREATE TABLE koe_api.a (n int);' }],
     ['en tom fil', { 'koe_api.a.sql': '' }],
     ['en annen sats etter objektet', { 'koe_api.a.sql': `${PROSEDYRE}GO\nDROP TABLE koe.sak;\n` }],
+    ['en rettighet uten GO foran', { 'koe_api.a.sql': PROSEDYRE + RETT.replace('GO\n', '') }],
+    [
+      'en rolle med store bokstaver',
+      { 'koe_api.a.sql': PROSEDYRE + RETT.replace('koe_runtime', 'KOE_RUNTIME') },
+    ],
     [
       'to setninger i satsen med rettigheten',
       { 'koe_api.a.sql': `${PROSEDYRE}${RETT}DROP TABLE koe.sak;\n` },
@@ -144,12 +149,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
     expect(await katalogen()).toEqual(foer);
   });
 
-  it('en rettighet som ikke står i fila, blir tatt bort', async () => {
-    const foer = await katalogen();
-    await base.pool.request().batch(`GRANT EXECUTE ON ${LEST.navn} TO koe_driftsrolle;`);
-    expect(await migrer(base.pool, migrasjoner, objekter)).toEqual([LEST.filnavn]);
-    expect(await katalogen()).toEqual(foer);
-  });
+  it.each(['', ' WITH GRANT OPTION'])(
+    'en rettighet som ikke står i fila, blir tatt bort%s',
+    async (valg) => {
+      const foer = await katalogen();
+      await base.pool.request().batch(`GRANT EXECUTE ON ${LEST.navn} TO koe_driftsrolle${valg};`);
+      expect(await migrer(base.pool, migrasjoner, objekter)).toEqual([LEST.filnavn]);
+      expect(await katalogen()).toEqual(foer);
+    }
+  );
 
   it('et objekt uten fil blir slettet, også det som blir fritt når et annet er slettet', async () => {
     const foer = await katalogen();

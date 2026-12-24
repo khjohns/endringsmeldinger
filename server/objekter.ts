@@ -30,7 +30,7 @@ export interface Objekt {
 const FILNAVN = /^(koe[a-z_]*\.[a-z0-9_]+)\.sql$/;
 const NAVN = /\bkoe[a-z_]*\.[a-z0-9_]+/g;
 const DEFINISJON = /^\s*CREATE\s+OR\s+ALTER\s+(?:PROCEDURE|FUNCTION|TRIGGER|VIEW)\s+([\w.]+)/;
-const RETTIGHET = /^\s*GRANT EXECUTE ON ([\w.]+) TO (\w+);\s*$/;
+const RETTIGHET = /^\s*GRANT EXECUTE ON ([\w.]+) TO ([a-z0-9_]+);\s*$/;
 
 /** Teksten uten kommentarene. */
 const kode = (tekst: string): string =>
@@ -74,6 +74,8 @@ export function lesObjekter(mappe = OBJEKTMAPPE): Objekt[] {
           new MigreringAvvist(`${filnavn}: ${grunn}`, { fil: filnavn });
         if (DEFINISJON.exec(kode(modul))?.[1] !== navn)
           throw avvis(`Den første satsen skal være CREATE OR ALTER for ${navn}.`);
+        // Uten GO er rettigheten en del av prosedyren og blir ikke gitt.
+        if (/\bGRANT\b/i.test(kode(modul))) throw avvis('Det mangler GO foran GRANT.');
         const mottakere = rettigheter.map((sats) => {
           const treff = RETTIGHET.exec(sats);
           if (treff?.[1] !== navn)
