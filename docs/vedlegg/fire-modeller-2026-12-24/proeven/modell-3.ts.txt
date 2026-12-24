@@ -1,0 +1,3 @@
+import { FORLOEP } from './fireforloep.ts';
+import { modellen } from './oversett.ts';
+for (const f of FORLOEP) { const r = modellen(f.brev as never); console.log(f.id, JSON.stringify({ ...Object.fromEntries(f.spor.map((s) => [s, r[s]])), innsigelse: r.innsigelse, forhold: r.forhold, bortfalt: r.bortfalt })); }

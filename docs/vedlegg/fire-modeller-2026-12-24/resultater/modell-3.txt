@@ -1,0 +1,18 @@
+E17 {"vederlag":{"krav":"krav","svart":250000,"enige":null},"frist":{"krav":"fristkrav","svart":10,"enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":"avslått","avslagetGodtatt":false},"bortfalt":[]}
+N01 {"vederlag":{"krav":"krav 450","svart":null,"enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+N11 {"vederlag":{"krav":null,"svart":null,"enige":null},"frist":{"krav":null,"svart":null,"enige":null},"innsigelse":null,"forhold":{"krav":"ny","svar":null,"avslagetGodtatt":false},"bortfalt":["fristkrav","krav"]}
+D01 {"frist":{"krav":"krav","svart":10,"enige":null},"innsigelse":"åpen","forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+D02a {"frist":{"krav":"krav","svart":10,"enige":10},"innsigelse":null,"forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+D02b {"frist":{"krav":"krav","svart":10,"enige":null},"innsigelse":"åpen","forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+D03 {"vederlag":{"krav":null,"svart":null,"enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":["krav"]}
+D04 {"frist":{"krav":"fristkrav","svart":null,"enige":null},"vederlag":{"krav":"krav","svart":300000,"enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+D05 {"vederlag":{"krav":"krav 200","svart":null,"enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":null,"avslagetGodtatt":false},"bortfalt":[]}
+D07a {"vederlag":{"krav":"krav","svart":"ikke avklart","enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+D07b {"vederlag":{"krav":"krav","svart":"ikke avklart","enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+D09 {"vederlag":{"krav":"krav","svart":100000,"enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+D10 {"frist":{"krav":"krav 30","svart":15,"enige":null},"innsigelse":null,"forhold":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"bortfalt":[]}
+KA-U92 {"v":{"krav":null,"svart":null,"enige":null},"f":{"krav":"utfylt","svar":"avslått","avslagetGodtatt":true},"b":["krav"]}
+M01 {"v":{"krav":null,"svart":null,"enige":null},"f":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"b":["krav"]}
+M02 {"v":{"krav":"krav","svart":300000,"enige":null},"f":{"krav":"start","svar":"avslått","avslagetGodtatt":false},"b":[]}
+M03 {"v":{"krav":"krav 700","svart":null,"enige":null},"f":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"b":[]}
+M04 {"v":{"krav":"krav","svart":300000,"enige":null},"f":{"krav":"start","svar":"godkjent","avslagetGodtatt":false},"b":[]}

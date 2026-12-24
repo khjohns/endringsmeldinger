@@ -1,0 +1,42 @@
+/** Del 2 av forloep.md som data. Rekkefølgen er den samme, men datoene er flyttet til oktober: Påberopelsen er sendt 2.10. */
+export interface Brev {
+  navn: string; dag: number; part: 'TE' | 'BH'; art: 'påberopelse' | 'krav' | 'svar' | 'aksept' | 'trekk';
+  spor: 'forhold' | 'vederlag' | 'frist'; gjelder: string | null; tall?: number; resultat?: 'avslått' | 'godkjent';
+  varselet?: 'for sent' | 'i tide' | 'taust'; utenfor: boolean;
+}
+const b = (navn: string, dag: number, art: Brev['art'], spor: Brev['spor'], gjelder: string | null, rest: Partial<Brev> = {}): Brev =>
+  ({ navn, dag, art, spor, gjelder, utenfor: false, part: art === 'svar' ? 'BH' : 'TE', ...rest });
+const U = { utenfor: true };
+const V = (n: string, d: number, tall: number, r = {}) => b(n, d, 'krav', 'vederlag', null, { tall, ...r });
+const T = (n: string, d: number, tall: number, r = {}) => b(n, d, 'krav', 'frist', null, { tall, ...r });
+const G = (n: string, d: number, resultat: 'avslått' | 'godkjent', r = {}) => b(n, d, 'svar', 'forhold', 'start', { resultat, ...r });
+const SV = (n: string, d: number, g: string, tall: number, r = {}) => b(n, d, 'svar', 'vederlag', g, { tall, ...r });
+const ST = (n: string, d: number, g: string, tall: number, varselet: Brev['varselet'], r = {}) => b(n, d, 'svar', 'frist', g, { tall, varselet, ...r });
+
+export interface Forloep { id: string; spor: ('vederlag' | 'frist')[]; brev: Brev[]; sist?: number }
+export const FORLOEP: Forloep[] = [
+  // Fra del 1: de som kan legges til i ettertid i dette formatet.
+  { id: 'E17', spor: ['vederlag', 'frist'], brev: [V('krav', 3, 250000), T('fristkrav', 3, 10), SV('svar', 5, 'krav', 250000), ST('fristsvar', 5, 'fristkrav', 10, 'i tide'), G('nei', 9, 'avslått')] },
+  { id: 'N01', spor: ['vederlag'], brev: [V('krav 300', 3, 300000), G('ja', 5, 'godkjent'), SV('svar', 5, 'krav 300', 300000), V('krav 450', 9, 450000)] },
+  { id: 'N11', spor: ['vederlag', 'frist'], brev: [V('krav', 3, 500000), T('fristkrav', 3, 10), G('nei', 5, 'avslått'), b('godtar', 7, 'aksept', 'forhold', 'nei'), b('ny', 9, 'påberopelse', 'forhold', null)] },
+  { id: 'D01', spor: ['frist'], brev: [T('krav', 3, 20), G('ja', 9, 'godkjent'), ST('svar 10', 9, 'krav', 10, 'taust', U), ST('for sent', 5, 'krav', 0, 'for sent', U)] },
+  { id: 'D02a', spor: ['frist'], brev: [T('krav', 3, 10), G('ja', 8, 'godkjent'), ST('svar 10', 8, 'krav', 10, 'i tide'), ST('for sent', 5, 'krav', 10, 'for sent', U)] },
+  { id: 'D02b', spor: ['frist'], brev: [T('krav', 3, 10), G('ja', 8, 'godkjent'), ST('svar 10', 8, 'krav', 10, 'i tide'), ST('for sent', 12, 'krav', 10, 'for sent', U)] },
+  { id: 'D03', spor: ['vederlag'], brev: [V('krav', 3, 500000), G('avslag', 5, 'avslått'), SV('svar', 5, 'krav', 300000), G('ja', 12, 'godkjent'), b('godtar avslaget', 8, 'aksept', 'forhold', 'avslag', U)] },
+  { id: 'D04', spor: ['frist', 'vederlag'], brev: [V('krav', 8, 500000), G('ja', 10, 'godkjent'), SV('svar', 10, 'krav', 300000), T('fristkrav', 5, 10, U)] },
+  { id: 'D05', spor: ['vederlag'], brev: [V('krav 500', 3, 500000), V('krav 200', 10, 200000), b('trekk', 5, 'trekk', 'vederlag', 'krav 500', U)] },
+  { id: 'D07a', spor: ['vederlag'], brev: [V('krav', 3, 500000), G('ja', 5, 'godkjent'), SV('svar 300', 5, 'krav', 300000, U), SV('svar 100', 5, 'krav', 100000, U)] },
+  { id: 'D07b', spor: ['vederlag'], brev: [V('krav', 3, 500000), G('ja', 5, 'godkjent'), SV('svar 100', 5, 'krav', 100000, U), SV('svar 300', 5, 'krav', 300000, U)] },
+  { id: 'D09', spor: ['vederlag'], brev: [V('krav', 3, 500000), G('ja', 5, 'godkjent'), SV('svar 300', 5, 'krav', 300000), SV('svar 100', 12, 'krav', 100000), b('godtar 300', 8, 'aksept', 'vederlag', 'svar 300', U)] },
+  { id: 'D10', spor: ['frist'], brev: [T('krav 20', 3, 20), G('ja', 5, 'godkjent'), ST('for sent', 5, 'krav 20', 10, 'for sent'), T('krav 30', 8, 30), ST('svar 15', 10, 'krav 30', 15, 'taust', U), ST('gitt opp', 6, 'krav 20', 10, 'i tide', U)] },
+];
+/** Rekkefølgene der brevet et svar, en godtakelse eller et trekk gjelder, er lagt til først. */
+export function rekkene(brev: readonly Brev[]): string[][] {
+  const ut: string[][] = [];
+  const gaa = (r: string[], rest: readonly Brev[]) => {
+    if (!rest.length) return void ut.push(r);
+    for (const x of rest) if (!x.gjelder || x.gjelder === 'start' || r.includes(x.gjelder)) gaa([...r, x.navn], rest.filter((y) => y !== x));
+  };
+  gaa([], brev);
+  return ut;
+}

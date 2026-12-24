@@ -1,0 +1,52 @@
+/** D06, D08, KA-U92 og moteksemplene (M01–M05), som `kjoer` i fire.test.ts ikke dekker. */
+import { randomUUID } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { SOM_BREV } from './brevet.ts';
+import { inngaarIEndringsordre, svar as svaret } from './brevsak.ts';
+import { kjoer, type Resultat } from './fire.ts';
+import type { Brev } from './fireforloep.ts';
+import { les } from './leddles.ts';
+
+const b = (navn: string, dag: number, art: Brev['art'], spor: Brev['spor'], gjelder: string | null, rest: Partial<Brev> = {}): Brev =>
+  ({ navn, dag, art, spor, gjelder, utenfor: false, part: art === 'svar' ? 'BH' : 'TE', ...rest });
+const U = { utenfor: true };
+const krav = (n: string, d: number, tall: number, r = {}) => b(n, d, 'krav', 'vederlag', null, { tall, ...r });
+const sv = (n: string, d: number, g: string, tall: number, r = {}) => b(n, d, 'svar', 'vederlag', g, { tall, ...r });
+const G = (n: string, d: number, resultat: 'avslått' | 'godkjent', r = {}) => b(n, d, 'svar', 'forhold', 'start', { resultat, ...r });
+const ut: string[] = [];
+const vis = (hva: string, r: Resultat, spor: 'vederlag' | 'frist' = 'vederlag') => {
+  const u = r.s.u();
+  if (!u.forstaatt) return void ut.push(`${hva} | IKKE FORSTÅTT ${u.begrensninger.map((x) => x.grunn).join('; ').slice(0, 200)}`);
+  const l = les('', u, spor);
+  const navn = Object.entries(r.id).find(([, x]) => x === u.spor[spor].gjeldendeKrav?.id)?.[0] ?? null;
+  ut.push(`${hva} | ${navn}: nå ${l.naa} hvis [${l.hvis}] ${l.ledd} [${l.vises}] | avvist ${r.avvist} | dok ${r.dokumentasjon} | samme dag ${u.sendtSammeDag.length} | avslag godtatt ${u.forholdAvvist} | linje ${u.spor[spor].gjeldendeSvar?.beslutningsgrunnlag.linje.slice(0, 160)}`);
+};
+const proev = (hva: string, brev: Brev[], spor?: 'frist') => { try { const r = kjoer(brev, brev.map((x) => x.navn)); vis(hva, r, spor); return r; } catch (e) { ut.push(`${hva} | FEIL ${(e as Error).message.slice(0, 250)}`); return null; } };
+const send = (r: Resultat, part: 'TE' | 'BH', k: Record<string, unknown>) => { try { r.s.send(part, k, true); return 'tatt imot'; } catch (e) { return `AVVIST ${(e as Error).message.slice(0, 200)}`; } };
+
+it('fire2', () => {
+  // D06 i kjernen: bare totalentreprenøren kan rette datoen, så brevet er et krav her.
+  const start = [krav('krav 500', 6, 500000), G('ja', 8, 'godkjent'), sv('svar 300', 8, 'krav 500', 300000)];
+  const d6 = proev('D06 krav 700 med feil dato (4.10)', [...start, krav('krav 700', 4, 700000, U)]);
+  if (d6?.id['krav 700']) { d6.s.settDagen(31); ut.push(`   rettes til 12.10: ${send(d6, 'TE', { type: 'retting', gjelder: d6.id['krav 700'], dato: '2026-10-12', utdypning: 'Feil dato.' })}`); vis('D06 rettet', d6); }
+  if (d6) ut.push(`   byggherren retter datoen for sitt svar: ${send(d6, 'BH', { type: 'retting', gjelder: d6.id['svar 300'], dato: '2026-10-12', utdypning: 'Feil dato.' })}`);
+  proev('D06 med riktig dato fra starten', [...start, krav('krav 700', 12, 700000, U)]);
+
+  const f = [b('krav', 3, 'krav', 'frist', null, { tall: 10 }), G('ja', 5, 'godkjent'), b('svar', 5, 'svar', 'frist', 'krav', { tall: 10, varselet: 'i tide' })];
+  const d8 = proev('D08 før endringsordren', f, 'frist');
+  if (d8) {
+    inngaarIEndringsordre(d8.s); d8.s.settDagen(30); vis('D08 etter endringsordren', d8, 'frist');
+    const varsel = d8.s.u().spor.frist.varsler['33.4']!.id;
+    ut.push(`   innsigelsen fra 4.10 legges til: ${send(d8, 'BH', { type: 'brev', svar: [svaret('frist', varsel, { varslet_i_tide: false }, {}, null)], ...SOM_BREV, sendt: '2026-10-04', dokumentasjon: [randomUUID()] })}`);
+    vis('D08 til slutt', d8, 'frist');
+  }
+  for (const via of [false, true]) proev(`KA-U92 avslaget godtas etter utfylt påberopelse, ${via ? 'fra løsningen' : 'lagt til'}`, [krav('krav', 3, 500000, { utenfor: !via }), G('avslag', 5, 'avslått', { utenfor: !via }), b('utfylt', 8, 'påberopelse', 'forhold', null, { utenfor: !via }), b('godtar', 9, 'aksept', 'forhold', 'avslag', { utenfor: !via })]);
+  // Moteksemplene
+  proev('M01 godtakelse av avslaget lagt til etter at BH har godkjent alt', [krav('krav', 3, 500000), G('avslag', 5, 'avslått'), sv('svar', 5, 'krav', 300000), G('ja', 12, 'godkjent'), sv('hele', 12, 'krav', 500000), b('godtar avslaget', 8, 'aksept', 'forhold', 'avslag', U)]);
+  proev('M02 avslag på forholdet lagt til etter svar om beløpet', [krav('krav', 3, 500000), sv('svar', 8, 'krav', 300000), G('avslag', 5, 'avslått', U)]);
+  proev('M03 eldre høyere krav lagt til etter svaret', [krav('krav 500', 3, 500000), G('ja', 10, 'godkjent'), sv('hele', 10, 'krav 500', 500000), krav('krav 700', 6, 700000, U)]);
+  proev('M04 eldre ja til forholdet, svaret ble sendt som subsidiært', [krav('krav', 3, 500000), G('avslag', 5, 'avslått'), sv('svar', 9, 'krav', 300000), G('ja', 7, 'godkjent', U)]);
+  proev('M05 BH legger til sitt brev først, og så TE sitt eldre krav', [krav('krav', 3, 500000), G('ja', 12, 'godkjent', U), b('fristkrav', 6, 'krav', 'frist', null, { tall: 10, utenfor: true })], 'frist');
+  writeFileSync(process.env.UT2!, ut.join('\n'));
+}, 60000);

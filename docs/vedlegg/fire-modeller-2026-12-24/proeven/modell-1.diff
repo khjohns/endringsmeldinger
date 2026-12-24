@@ -1,0 +1,135 @@
+diff --git a/kjerne/kommandoer/forutsetninger.ts b/kjerne/kommandoer/forutsetninger.ts
+index 1121b19..1c748ec 100644
+--- a/kjerne/kommandoer/forutsetninger.ts
++++ b/kjerne/kommandoer/forutsetninger.ts
+@@ -354,7 +354,7 @@ export function forutsetninger(
+       return forutsetningerI(h.spor).svaret(p);
+     case 'revidere':
+       if (bortfalletISporet(u, h.spor)) return ingenKrav(u, h.spor);
+-      if (!s.gjeldendeSvar)
++      if (sendt === null ? !s.gjeldendeSvar : !s.sisteSvar)
+         return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på gjeldende krav å revidere.');
+       // MM-U34 punkt 11, EO-U12: også et svar TE har godtatt eller som stemmer med kravet.
+       return forutsetningerI(h.spor).svaret(p);
+diff --git a/kjerne/kommandoer/nyttelast.ts b/kjerne/kommandoer/nyttelast.ts
+index d68104a..da1b2e8 100644
+--- a/kjerne/kommandoer/nyttelast.ts
++++ b/kjerne/kommandoer/nyttelast.ts
+@@ -5,6 +5,7 @@
+  * regelversjonen; innholdet står i brevet (KA-U10 (opphevet av MM-U50)).
+  */
+ 
++import { ikkeErstattet } from '../utledning/gjeldende.ts';
+ import { kravetIBestridelsen, nulletISvaret } from './bestridelse.ts';
+ import { opplistet, PARTEN, PARTENS, stor } from '../frosset/ordlyd.ts';
+ import {
+@@ -153,7 +154,8 @@ function kontrollerSvar(
+   p: SakenPaaDagen,
+   regler: Regelsett,
+   svarstandpunkter: Svarstandpunkter,
+-  utdypningKreves: boolean
++  utdypningKreves: boolean,
++  revideres = false
+ ): Avvisning | null {
+   const { saken: u, dag: sendt } = p;
+   const sporet = u.spor[s.spor];
+@@ -172,6 +174,7 @@ function kontrollerSvar(
+   // OV-U103 for en eldre kravversjon. Forutsetningene prøver bare den gjeldende.
+   if (
+     krav &&
++    !revideres &&
+     krav !== sporet.gjeldendeKrav &&
+     sporet.svar.some((x) => x.gjelder === krav.id) &&
+     !sendtFoerGjeldendeSvar(u, s.spor, krav.id, sendt)
+@@ -1048,7 +1051,10 @@ function revisjonen(
+   const kjeden = svarkjeden({ ...k.svar, bareVarselet: k.svar.bare_varselet === true });
+   const forrige = svaretsVarsel(p, k.svar)
+     ? sporet.svarPaaVarsler.filter((x) => svarkjeden(x) === kjeden).at(-1)
+-    : sporet.gjeldendeSvar;
++    : // Prøven (#3425): et nytt svar som er lagt til, erstatter det forrige på den samme kravversjonen.
++      p.dag === null
++      ? sporet.gjeldendeSvar
++      : ikkeErstattet(sporet.svar, k.svar.gjelder)[0];
+   if (k.erstatter !== forrige?.id)
+     return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');
+   if (!k.svar.bare_varselet && k.svar.gjelder !== forrige.gjelder)
+@@ -1058,7 +1064,7 @@ function revisjonen(
+     );
+   const paaVarsler = medSvarPaaVarsler(svarstandpunkter);
+   return (
+-    kontrollerSvar(k.svar, p, regler, paaVarsler.kontroll, utdypningKreves) ??
++    kontrollerSvar(k.svar, p, regler, paaVarsler.kontroll, utdypningKreves, true) ??
+     paaVarsler.utenInnsigelse(p)
+   );
+ }
+diff --git a/kjerne/spor/forhold/utledning.ts b/kjerne/spor/forhold/utledning.ts
+index 583bc03..02dfa98 100644
+--- a/kjerne/spor/forhold/utledning.ts
++++ b/kjerne/spor/forhold/utledning.ts
+@@ -4,7 +4,7 @@
+  * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
+  */
+ 
+-import { erRegistrert } from '../../format/leser.ts';
++import { dagenSendt, erRegistrert } from '../../format/leser.ts';
+ import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
+ import { enighetenOm } from '../../utledning/aksepten.ts';
+ import type {
+@@ -179,16 +179,29 @@ export function godtattAvslag(
+   forhold: Sporutledning,
+   dokumenter: Map<string, Dokument>
+ ): Enighet | null {
++  // Prøven (#3425): svarene og aksepten leses etter dagen de ble sendt, også svarene utenfor rekken.
+   const rekkefoelgen = [...dokumenter.keys()];
+-  let neste: Svar | null = null;
+-  for (const svar of [...forhold.svar].reverse()) {
+-    if (!avslaarForholdet(svar)) return null;
+-    const enighet = enighetenOm(forhold, svar);
+-    if (enighet?.aksept)
+-      return !neste || rekkefoelgen.indexOf(enighet.holder) < rekkefoelgen.indexOf(neste.dokument)
+-        ? enighet
+-        : null;
+-    neste = svar;
++  const dag = (id: string, dokument: string) => {
++    const d = dokumenter.get(dokument)!;
++    return dagenSendt({ id, dokument }, d) ?? d.registrert.slice(0, 10);
++  };
++  const plass = (dokument: string) => rekkefoelgen.indexOf(dokument);
++  const svarene = [...forhold.svar, ...forhold.svarUtenforRekken]
++    .map((s) => ({ s, dag: dag(s.id, s.dokument) }))
++    .sort((x, y) => x.dag.localeCompare(y.dag) || plass(x.s.dokument) - plass(y.s.dokument));
++  let neste: (typeof svarene)[number] | null = null;
++  for (const x of svarene.reverse()) {
++    if (!avslaarForholdet(x.s)) return null;
++    const enighet = enighetenOm(forhold, x.s);
++    if (enighet?.aksept) {
++      const godtatt = dag(enighet.aksept, enighet.holder);
++      const foer =
++        !neste ||
++        godtatt < neste.dag ||
++        (godtatt === neste.dag && plass(enighet.holder) < plass(neste.s.dokument));
++      return foer ? enighet : null;
++    }
++    neste = x;
+   }
+   return null;
+ }
+diff --git a/kjerne/utledning/bortfallet.ts b/kjerne/utledning/bortfallet.ts
+index fd5b32b..1e8a661 100644
+--- a/kjerne/utledning/bortfallet.ts
++++ b/kjerne/utledning/bortfallet.ts
+@@ -86,7 +86,13 @@ export function avslutningeneI(
+       sendt: dagenSendt({ id: x.id, dokument: d.id }, d),
+     };
+     if (x.art === 'aksept') {
+-      const { sisteSvar } = u.spor.forhold;
++      // Prøven (#3462): det siste svaret på forholdet sendt til og med dagen aksepten ble sendt, også når
++      // påberopelsen har fått en ny versjon etterpå (KA-U92).
++      const dag = (s: Svar) => datoenDetBleSendt(u, s) ?? '';
++      const sendt = [...u.spor.forhold.svar, ...u.spor.forhold.svarUtenforRekken]
++        .filter((s) => dag(s) <= (felles.sendt ?? '9999'))
++        .sort((s, t) => dag(s).localeCompare(dag(t)));
++      const sisteSvar = erRegistrert(d.opplysninger) ? (sendt.at(-1) ?? null) : u.spor.forhold.sisteSvar;
+       return sisteSvar?.id === x.gjelder && avslaarForholdet(sisteSvar)
+         ? [{ ...felles, art: 'aksept', spor: 'forhold' }]
+         : [];

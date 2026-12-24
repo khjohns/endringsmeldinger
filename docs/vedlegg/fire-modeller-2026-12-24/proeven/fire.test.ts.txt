@@ -1,0 +1,35 @@
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import type { Utledning } from '../utledning/typer.ts';
+import { SOM_BREV } from './brevet.ts';
+import { inngaarIEndringsordre } from './brevsak.ts';
+import { randomUUID } from 'node:crypto';
+import { kjoer, type Resultat } from './fire.ts';
+import { FORLOEP, rekkene, type Brev } from './fireforloep.ts';
+import { les } from './leddles.ts';
+import { forlengelseneISaken } from '../spor/frist/utledning.ts';
+import { betegnelse, enighetene } from '../utledning/visning.ts';
+
+const kort = (r: Resultat, spor: 'vederlag' | 'frist') => {
+  const u: Utledning = r.u;
+  const l = les('', u, spor) as any;
+  const navn = Object.entries(r.id).find(([, x]) => x === u.spor[spor].gjeldendeKrav?.id)?.[0] ?? null;
+  return { krav: navn, naa: l.naa, hvis: l.hvis, ledd: l.ledd, vises: l.vises };
+};
+it('fire', () => {
+  const ut: unknown[] = [];
+  for (const f of FORLOEP) {
+    const les1 = (r: Resultat) => ({ ...Object.fromEntries(f.spor.map((s) => [s, kort(r, s)])), avvist: r.avvist, dokumentasjon: r.dokumentasjon, eldre: f.spor.flatMap((s) => enighetene(r.u, s).map((e) => [e.virkning, e.enighet.grunnlag.utfall])) });
+    const proev = (brev: Brev[], rekke: string[]) => { try { return les1(kjoer(brev, rekke)); } catch (e) { return { feil: String((e as Error).message).slice(0, 300) }; } };
+    const navn = f.brev.map((b) => b.navn);
+    ut.push({ id: f.id, hvordan: 'sist', ...proev(f.brev, navn) });
+    // Lagt til i rekkefølgen de ble sendt
+    const alle = f.brev.map((b) => ({ ...b, utenfor: true }));
+    const sortert = [...alle].sort((a, b) => a.dag - b.dag).map((b) => b.navn);
+    ut.push({ id: f.id, hvordan: 'alle utenfor, i rekkefølge', ...proev(alle, sortert) });
+    const tell = new Map<string, { n: number; eks: string[] }>();
+    for (const r of rekkene(alle)) { const x = proev(alle, r) as any; const k = JSON.stringify('feil' in x ? x : f.spor.map((s) => x[s])); const t = tell.get(k) ?? { n: 0, eks: r }; t.n++; tell.set(k, t); }
+    ut.push({ id: f.id, hvordan: 'alle rekkefølger', svar: [...tell].map(([k, t]) => ({ ...t, svar: JSON.parse(k) })) });
+  }
+  writeFileSync(process.env.UT!, ut.map((x) => JSON.stringify(x)).join('\n'));
+}, 600000);

@@ -1,0 +1,31 @@
+/** Forløpene i issuene om eldre brev: Er saken den samme som når brevene legges til i rekkefølgen de ble sendt? */
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { kjoer } from './fire.ts';
+import type { Brev } from './fireforloep.ts';
+import { les } from './leddles.ts';
+
+const b = (navn: string, dag: number, art: Brev['art'], spor: Brev['spor'], gjelder: string | null, rest: Partial<Brev> = {}): Brev =>
+  ({ navn, dag, art, spor, gjelder, utenfor: true, part: art === 'svar' ? 'BH' : 'TE', ...rest });
+const V = (n: string, d: number, tall: number) => b(n, d, 'krav', 'vederlag', null, { tall }), T = (n: string, d: number, tall: number) => b(n, d, 'krav', 'frist', null, { tall });
+const SV = (n: string, d: number, g: string, tall: number) => b(n, d, 'svar', 'vederlag', g, { tall }), ST = (n: string, d: number, g: string, tall: number, varselet: Brev['varselet']) => b(n, d, 'svar', 'frist', g, { tall, varselet });
+const G = (n: string, d: number, resultat: 'avslått' | 'godkjent', g = 'start') => b(n, d, 'svar', 'forhold', g, { resultat });
+const godtar = (d: number, g: string, spor: Brev['spor'] = 'forhold') => b(`godtar ${g}`, d, 'aksept', spor, g);
+const I: [string, Brev[], string[]][] = [
+  ['#3490 innsigelsen mangler', [T('k30', 3, 30), ST('sent', 5, 'k30', 30, 'for sent'), T('k40', 8, 40), ST('hele', 10, 'k40', 40, 'taust')], ['k40', 'k30', 'sent', 'hele']],
+  ['#3492 1 ja sist', [V('k', 3, 500000), G('nei', 5, 'avslått'), G('ja', 6, 'godkjent'), godtar(7, 'nei')], ['k', 'nei', 'godtar nei', 'ja']],
+  ['#3492 2 i tide sist', [T('k', 3, 10), ST('sent', 5, 'k', 10, 'for sent'), ST('itide', 6, 'k', 5, 'i tide'), ST('hele', 10, 'k', 10, 'taust')], ['k', 'sent', 'hele', 'itide']],
+  ['#3448 1', [V('k', 3, 125000), SV('s', 4, 'k', 100000), G('nei', 5, 'avslått'), godtar(6, 'nei')], ['k', 'nei', 'godtar nei', 's']],
+  ['#3448 2', [V('k', 3, 125000), G('nei', 5, 'avslått'), godtar(7, 'nei'), G('ja', 9, 'godkjent'), b('ny', 10, 'påberopelse', 'forhold', null)], ['k', 'nei', 'godtar nei', 'ny', 'ja']],
+  ['#3449', [G('nei', 5, 'avslått'), godtar(7, 'nei'), b('ny', 10, 'påberopelse', 'forhold', null), G('nei2', 11, 'avslått', 'ny')], ['ny', 'nei2', 'nei', 'godtar nei']],
+  ['#3481 1', [V('k', 3, 125000), SV('s', 4, 'k', 100000), SV('s2', 6, 'k', 110000), V('k2', 9, 150000)], ['k', 's', 'k2', 's2']],
+  ['#3481 2', [V('k', 3, 125000), SV('s', 4, 'k', 100000), godtar(5, 's', 'vederlag'), G('nei', 6, 'avslått'), godtar(7, 'nei')], ['k', 's', 'nei', 'godtar nei', 'godtar s']],
+];
+it('issuene', () => {
+  const ut = I.map(([hva, brev, rekke]) => {
+    const lest = (r: string[]) => { try { const x = kjoer(brev, r), u = x.s.u(); const s = (n: 'vederlag' | 'frist') => { const l = les('', u, n); return [Object.entries(x.id).find(([, i]) => i === u.spor[n].gjeldendeKrav?.id)?.[0], l.naa, l.hvis, l.vises]; }; return { svar: JSON.stringify([s('vederlag'), s('frist'), u.forholdAvvist]), avvist: x.avvist }; } catch (e) { return { svar: (e as Error).message.slice(0, 100), avvist: [] }; } };
+    const a = lest(brev.map((x) => x.navn)), c = lest(rekke);
+    return `${hva} | ${a.svar === c.svar ? 'lik' : 'ULIK'} | avvist ${c.avvist} | ${a.svar} | ${a.svar === c.svar ? '' : c.svar}`;
+  });
+  writeFileSync(process.env.UT3!, ut.join('\n'));
+}, 60000);

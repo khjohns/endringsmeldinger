@@ -1,0 +1,27 @@
+== modell 0
+#3490 innsigelsen mangler | ULIK | avvist sent: FEIL_KRAVREFERANSE | [[null,null,[],[]],["k40",null,[0,40],["subsidiært"]],false] | [[null,null,[],[]],["k40",null,[40],["sammenfall","under forutsetning"]],false]
+#3492 1 ja sist | ULIK | avvist  | [["k",null,[],["venter på svar"]],[null,null,[],[]],false] | [[null,null,[],[]],[null,null,[],[]],false]
+#3492 2 i tide sist | ULIK | avvist  | [[null,null,[],[]],["k",null,[10],["sammenfall","under forutsetning"]],false] | [[null,null,[],[]],["k",null,[0,10],["subsidiært"]],false]
+#3448 1 | ULIK | avvist s: FORHOLD_AVVIST | [[null,"bortfalt",[],["subsidiært"]],[null,null,[],[]],true] | [[null,null,[],[]],[null,null,[],[]],true]
+#3448 2 | lik | avvist ja: FEIL_KRAVREFERANSE | [[null,null,[],[]],[null,null,[],[]],false] | 
+#3449 | ULIK | avvist  | [[null,null,[],[]],[null,null,[],[]],false] | [[null,null,[],[]],[null,null,[],[]],true]
+#3481 1 | lik | avvist s2: INGEN_SVAR | [["k2",null,[],["venter på svar"]],[null,null,[],[]],false] | 
+#3481 2 | lik | avvist godtar s: FORHOLD_AVVIST | [[null,"bortfalt",[],["subsidiært"]],[null,null,[],[]],true] | 
+== modell 1
+#3490 innsigelsen mangler | ULIK | avvist sent: FEIL_KRAVREFERANSE | [[null,null,[],[]],["k40",null,[0,40],["subsidiært"]],false] | [[null,null,[],[]],["k40",null,[40],["sammenfall","under forutsetning"]],false]
+#3492 1 ja sist | ULIK | avvist  | [["k",null,[],["venter på svar"]],[null,null,[],[]],false] | [[null,null,[],[]],[null,null,[],[]],false]
+#3492 2 i tide sist | ULIK | avvist  | [[null,null,[],[]],["k",null,[10],["sammenfall","under forutsetning"]],false] | [[null,null,[],[]],["k",null,[0,10],["subsidiært"]],false]
+#3448 1 | lik | avvist  | [[null,"bortfalt",[],["subsidiært"]],[null,null,[],[]],true] | 
+#3448 2 | lik | avvist  | [[null,null,[],[]],[null,null,[],[]],false] | 
+#3449 | lik | avvist  | [[null,null,[],[]],[null,null,[],[]],false] | 
+#3481 1 | lik | avvist  | [["k2",null,[],["venter på svar"]],[null,null,[],[]],false] | 
+#3481 2 | lik | avvist godtar s: FORHOLD_AVVIST | [[null,"bortfalt",[],["subsidiært"]],[null,null,[],[]],true] | 
+== modell 2
+#3490 innsigelsen mangler | lik | avvist  | [[null,null,[],[]],["k40",null,[0,40],["subsidiært"]],false] | 
+#3492 1 ja sist | lik | avvist  | [["k",null,[],["venter på svar"]],[null,null,[],[]],false] | 
+#3492 2 i tide sist | lik | avvist  | [[null,null,[],[]],["k",null,[10],["sammenfall","under forutsetning"]],false] | 
+#3448 1 | lik | avvist  | [[null,"bortfalt",[],["subsidiært"]],[null,null,[],[]],true] | 
+#3448 2 | lik | avvist  | [[null,null,[],[]],[null,null,[],[]],false] | 
+#3449 | lik | avvist  | [[null,null,[],[]],[null,null,[],[]],false] | 
+#3481 1 | lik | avvist  | [["k2",null,[],["venter på svar"]],[null,null,[],[]],false] | 
+#3481 2 | lik | avvist  | [[null,"bortfalt",[],["subsidiært"]],[null,null,[],[]],true] | 

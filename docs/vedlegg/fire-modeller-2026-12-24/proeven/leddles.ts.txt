@@ -1,0 +1,77 @@
+import { innholdIFristen } from '../spor/frist/format.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import type { Kravspor } from '../typer.ts';
+import { enighetensVirkning, venterPaaSvar } from '../utledning/predikater.ts';
+import { slikDenVises, visesSomBortfalt } from '../utledning/slikdenvises.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { betegnelse, erTrukket } from '../utledning/visning.ts';
+type D = Record<string, any>;
+type Verdi = any;
+// --- Lesingen ------------------------------------------------------------------------------
+const POSTNAVN: Record<string, Record<string, string>> = {
+  E12: { P1: 'arbeidet' }, V2x3: { P1: 'arbeidet' }, E15: { P1: 'A', P2: 'B', P3: 'C' }, N10: { P1: 'A' },
+};
+interface Lest { naa: Verdi | null; hvis: Verdi[]; ledd: string[]; vises: string[]; raa: unknown }
+
+export function les(id: string, u0: Utledning, spor: Kravspor): Lest {
+  const u = slikDenVises(u0);
+  const s = u.spor[spor];
+  const bortfalt = visesSomBortfalt(u0, spor);
+  const krav = s.gjeldendeKrav;
+  const svar = s.gjeldendeSvar;
+  const vises: string[] = [];
+  const virkning = enighetensVirkning(u0, spor);
+  if (erTrukket(u0, spor)) vises.push('trukket');
+  if (venterPaaSvar(u0, spor)) vises.push('venter på svar');
+  const ledd: string[] = [];
+  const g = u0.spor.forhold.gjeldendeSvar;
+  const b = betegnelse(u0, spor);
+  if (!svar || !krav) return { naa: null, hvis: [], ledd, vises, raa: { b, bortfalt } };
+  if (s.subsidiaer.length) ledd.push(...s.subsidiaer.map((x) => (x === 'avslaatt' ? 'forholdet' : '32.2')));
+  const st = svar.standpunkter as D[];
+  const lest = (svar.beslutningsgrunnlag as D).innsigelser_lest_med ?? [];
+  for (const x of st) if (x.iTide === false) ledd.push(x.hjemmel);
+  for (const x of st) if (x.art === 'hindring' && !x.oppfylt) ledd.push('hindringen');
+  for (const x of lest) ledd.push(x.hjemmel ?? JSON.stringify(x));
+  const r = svar.utregning as D;
+  // Lagene per post eller frist, med navnet forløpet bruker.
+  const rader: [string, Verdi[]][] = [];
+  if (spor === 'frist') {
+    const f = innholdIFristen(krav).frister;
+    for (const x of r.frister) rader.push([f.find((y) => y.id === x.gjelder)!.navn as string, x.lag.map((l: D) => l.dager)]);
+  } else {
+    const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
+    const vist = st.filter((x) => x.art === 'oppgjoersform');
+    for (const o of vist) {
+      const p = o.saerskilt ? null : poster.get(o.gjelder);
+      const navnet = o.saerskilt ?? POSTNAVN[id]?.[p!.betegnelse] ?? p!.betegnelse;
+      const rad = (r.poster ?? []).find((x: D) => (o.saerskilt ? x.saerskilt === o.saerskilt : x.gjelder === o.gjelder));
+      const formen = (o.saerskilt ? (krav.innhold as D).saerskilt?.[o.saerskilt]?.oppgjoersform : p!.oppgjoersform) as string;
+      const verdi: Verdi[] = rad?.lag?.length && rad.lag.some((l: D) => 'beloep' in l) ? rad.lag.map((l: D) => l.beloep) : [`${o.aksepterer ? formen : (o.oensket ?? o.oensketOppgjoersform ?? JSON.stringify(o))}`];
+      rader.push([navnet, verdi]);
+    }
+  }
+  const dyp = Math.max(1, ...rader.map(([, v]) => v.length));
+  const lag = Array.from({ length: dyp }, (_, i) => Object.fromEntries(rader.map(([k, v]) => [k, v[Math.min(i, v.length - 1)]])));
+  const flat = (o: Record<string, Verdi>): Verdi => (rader.length === 1 ? Object.values(o)[0] : (o as Verdi));
+  const foerst = s.subsidiaer.length > 0;
+  if (virkning) {
+    vises.push(s.enighet!.grunnlag.kilde === 'sammenfall' ? 'sammenfall' : 'godtatt');
+    if (virkning === 'betinget') vises.push('under forutsetning');
+    if (virkning === 'uten_virkning') vises.push('uten virkning');
+  } else if (foerst || dyp > 1 || ledd.length) vises.push('subsidiært');
+  else vises.push('godkjent');
+  // Etter en enighet er det bare det første laget som står, og utfallet i enigheten er kontrollen.
+  const staar = virkning ? lag.slice(0, 1) : lag;
+  const utfall = s.enighet?.grunnlag.utfall as D | undefined;
+  const sum = (o: Record<string, Verdi>) => Object.values(o).reduce((a: number, x) => a + (typeof x === 'number' ? x : 0), 0);
+  const avvik = virkning && spor === 'vederlag' && utfall?.beloep !== undefined && utfall.beloep !== sum(lag[0]) ? `UTFALLET ${utfall.beloep}` : undefined;
+  const avvikFrist = virkning && spor === 'frist' && sum(Object.fromEntries((utfall!.frister as D[]).map((x) => [x.gjelder, x.dager]))) !== sum(lag[0]) ? `UTFALLET ${JSON.stringify(utfall)}` : undefined;
+  return {
+    naa: bortfalt ? 'bortfalt' : foerst ? 0 : virkning === 'betinget' || !g ? null : flat(lag[0]),
+    hvis: bortfalt ? [] : (foerst || !g || virkning === 'betinget' ? staar : staar.slice(1)).map(flat).filter((x) => !(virkning && x === 0)),
+    ledd, vises,
+    raa: { b, linje: (svar.beslutningsgrunnlag as D).linje, eldre: s.enigheterOmEldreSvar.length, avvik: avvik ?? avvikFrist },
+  };
+}
+

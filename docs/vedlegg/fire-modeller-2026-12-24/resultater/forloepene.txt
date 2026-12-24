@@ -1,0 +1,234 @@
+## E17 sist
+  0 fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  1 fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  2 fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4a fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4b fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+## E17 alle utenfor, i rekkefølge
+  0 fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  1 fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  2 fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4a fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4b fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning]; krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning] | avvist [] | dok [] | eldre [["betinget", {"beloep": 250000}], ["betinget", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+## E17 alle rekkefølger
+  0 1 ulike: 30x krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning]; fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning] eks krav>fristkrav>svar>fristsvar>nei
+  1 1 ulike: 30x krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning]; fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning] eks krav>fristkrav>svar>fristsvar>nei
+  2 1 ulike: 30x krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning]; fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning] eks krav>fristkrav>svar>fristsvar>nei
+  4a 9 ulike: 4x krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning]; fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning] eks krav>fristkrav>svar>fristsvar>nei || 2x krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning]; fristkrav: nå None hvis []  [venter på svar] eks krav>fristkrav>svar>nei>fristsvar || 2x krav: nå None hvis []  [venter på svar]; fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning] eks krav>fristkrav>fristsvar>nei>svar || 4x krav: nå None hvis []  [venter på svar]; fristkrav: nå None hvis []  [venter på svar] eks krav>fristkrav>nei>svar>fristsvar || 3x krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning]; None: nå None hvis []  [] eks krav>svar>fristkrav>fristsvar>nei
+  4b 1 ulike: 30x krav: nå 0 hvis [250000] forholdet [sammenfall, under forutsetning]; fristkrav: nå 0 hvis [10] forholdet [sammenfall, under forutsetning] eks krav>fristkrav>svar>fristsvar>nei
+## N01 sist
+  0 krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  1 krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  2 krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  4a krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  4b krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+## N01 alle utenfor, i rekkefølge
+  0 krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  1 krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  2 krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  4a krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  4b krav 450: nå None hvis []  [venter på svar] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+## N01 alle rekkefølger
+  0 1 ulike: 12x krav 450: nå None hvis []  [venter på svar] eks krav 300>ja>svar>krav 450
+  1 1 ulike: 12x krav 450: nå None hvis []  [venter på svar] eks krav 300>ja>svar>krav 450
+  2 1 ulike: 12x krav 450: nå None hvis []  [venter på svar] eks krav 300>ja>svar>krav 450
+  4a 1 ulike: 12x krav 450: nå None hvis []  [venter på svar] eks krav 300>ja>svar>krav 450
+  4b 1 ulike: 12x krav 450: nå None hvis []  [venter på svar] eks krav 300>ja>svar>krav 450
+## N11 sist
+  0 None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  1 None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  2 None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  4a None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  4b None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+## N11 alle utenfor, i rekkefølge
+  0 None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  1 None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  2 None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  4a None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  4b None: nå None hvis []  []; None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+## N11 alle rekkefølger
+  0 1 ulike: 60x None: nå None hvis []  []; None: nå None hvis []  [] eks krav>fristkrav>nei>godtar>ny
+  1 1 ulike: 60x None: nå None hvis []  []; None: nå None hvis []  [] eks krav>fristkrav>nei>godtar>ny
+  2 1 ulike: 60x None: nå None hvis []  []; None: nå None hvis []  [] eks krav>fristkrav>nei>godtar>ny
+  4a 4 ulike: 44x None: nå None hvis []  []; None: nå None hvis []  [] eks krav>fristkrav>nei>godtar>ny || 4x krav: nå None hvis []  [venter på svar]; fristkrav: nå None hvis []  [venter på svar] eks krav>fristkrav>nei>ny>godtar || 6x krav: nå None hvis []  [venter på svar]; None: nå None hvis []  [] eks krav>nei>fristkrav>ny>godtar || 6x None: nå None hvis []  []; fristkrav: nå None hvis []  [venter på svar] eks fristkrav>nei>krav>ny>godtar
+  4b 2 ulike: 20x None: nå None hvis []  []; None: nå None hvis []  [] eks krav>fristkrav>nei>godtar>ny || 40x krav: nå None hvis []  [venter på svar]; fristkrav: nå None hvis []  [venter på svar] eks krav>fristkrav>nei>ny>godtar
+## D01 sist
+  0 krav: nå 10 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 krav: nå 10 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  2 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre []
+  4a krav: nå 10 hvis []  [godkjent] | avvist [] | dok ['for sent'] | eldre []
+  4b krav: nå 10 hvis []  [godkjent] | avvist [] | dok ['for sent'] | eldre []
+## D01 alle utenfor, i rekkefølge
+  0 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre []
+  1 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre []
+  2 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre []
+  4a krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre []
+  4b krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre []
+## D01 alle rekkefølger
+  0 2 ulike: 4x krav: nå 10 hvis []  [godkjent] eks krav>ja>svar 10>for sent || 4x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>for sent>svar 10
+  1 2 ulike: 4x krav: nå 10 hvis []  [godkjent] eks krav>ja>svar 10>for sent || 4x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>for sent>svar 10
+  2 1 ulike: 8x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>svar 10>for sent
+  4a 3 ulike: 4x krav: nå 10 hvis []  [godkjent] eks krav>ja>svar 10>for sent || 2x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>for sent>ja>svar 10 || 2x None: nå None hvis []  [] eks ja>krav>svar 10>for sent
+  4b 2 ulike: 4x krav: nå 10 hvis []  [godkjent] eks krav>ja>svar 10>for sent || 4x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>for sent>svar 10
+## D02a sist
+  0 krav: nå 10 hvis []  [sammenfall] | avvist [] | dok [] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  1 krav: nå 10 hvis []  [sammenfall] | avvist [] | dok [] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  2 krav: nå 10 hvis []  [sammenfall] | avvist [] | dok [] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4a krav: nå 10 hvis []  [sammenfall] | avvist [] | dok ['for sent'] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4b krav: nå 10 hvis []  [sammenfall] | avvist [] | dok ['for sent'] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+## D02a alle utenfor, i rekkefølge
+  0 krav: nå 10 hvis []  [sammenfall] | avvist [] | dok [] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  1 krav: nå 10 hvis []  [sammenfall] | avvist [] | dok [] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  2 krav: nå 10 hvis []  [sammenfall] | avvist [] | dok [] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4a krav: nå 10 hvis []  [sammenfall] | avvist [] | dok [] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4b krav: nå 10 hvis []  [sammenfall] | avvist [] | dok [] | eldre [["virksom", {"frister": [{"gjelder": "#", "dager": 10}]}]]
+## D02a alle rekkefølger
+  0 1 ulike: 8x krav: nå 10 hvis []  [sammenfall] eks krav>ja>svar 10>for sent
+  1 1 ulike: 8x krav: nå 10 hvis []  [sammenfall] eks krav>ja>svar 10>for sent
+  2 1 ulike: 8x krav: nå 10 hvis []  [sammenfall] eks krav>ja>svar 10>for sent
+  4a 2 ulike: 6x krav: nå 10 hvis []  [sammenfall] eks krav>ja>svar 10>for sent || 2x None: nå None hvis []  [] eks ja>krav>svar 10>for sent
+  4b 1 ulike: 8x krav: nå 10 hvis []  [sammenfall] eks krav>ja>svar 10>for sent
+## D02b sist
+  0 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  1 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  2 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4a krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4b krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+## D02b alle utenfor, i rekkefølge
+  0 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  1 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  2 krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4a krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+  4b krav: nå 0 hvis [10] 33.4 [subsidiært] | avvist [] | dok [] | eldre [[null, {"frister": [{"gjelder": "#", "dager": 10}]}]]
+## D02b alle rekkefølger
+  0 1 ulike: 8x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>svar 10>for sent
+  1 1 ulike: 8x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>svar 10>for sent
+  2 1 ulike: 8x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>svar 10>for sent
+  4a 3 ulike: 3x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>svar 10>for sent || 3x krav: nå None hvis [0, 10] 33.4 [subsidiært] eks krav>svar 10>for sent>ja || 2x None: nå None hvis []  [] eks ja>krav>svar 10>for sent
+  4b 1 ulike: 8x krav: nå 0 hvis [10] 33.4 [subsidiært] eks krav>ja>svar 10>for sent
+## D03 sist
+  0 krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  2 None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  4a krav: nå 300000 hvis []  [godkjent] | avvist [] | dok ['godtar avslaget'] | eldre []
+  4b krav: nå 300000 hvis []  [godkjent] | avvist [] | dok ['godtar avslaget'] | eldre []
+## D03 alle utenfor, i rekkefølge
+  0 None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  1 None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  2 None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  4a None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+  4b None: nå None hvis []  [] | avvist [] | dok [] | eldre []
+## D03 alle rekkefølger
+  0 2 ulike: 20x krav: nå 300000 hvis []  [godkjent] eks krav>avslag>svar>ja>godtar avslaget || 10x None: nå None hvis []  [] eks krav>avslag>svar>godtar avslaget>ja
+  1 1 ulike: 30x None: nå None hvis []  [] eks krav>avslag>svar>ja>godtar avslaget
+  2 1 ulike: 30x None: nå None hvis []  [] eks krav>avslag>svar>ja>godtar avslaget
+  4a 3 ulike: 3x krav: nå 300000 hvis []  [godkjent] eks krav>avslag>svar>ja>godtar avslaget || 22x None: nå None hvis []  [] eks krav>avslag>svar>godtar avslaget>ja || 5x krav: nå None hvis []  [venter på svar] eks krav>avslag>ja>svar>godtar avslaget
+  4b 2 ulike: 20x krav: nå 300000 hvis []  [godkjent] eks krav>avslag>svar>ja>godtar avslaget || 10x None: nå None hvis []  [] eks krav>avslag>svar>godtar avslaget>ja
+## D04 sist
+  0 fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  2 fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4a None: nå None hvis []  []; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok ['fristkrav'] | eldre []
+  4b fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+## D04 alle utenfor, i rekkefølge
+  0 fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  2 fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4a fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4b fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+## D04 alle rekkefølger
+  0 1 ulike: 12x fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar>fristkrav
+  1 1 ulike: 12x fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar>fristkrav
+  2 1 ulike: 12x fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar>fristkrav
+  4a 4 ulike: 6x None: nå None hvis []  []; krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar>fristkrav || 3x None: nå None hvis []  []; None: nå None hvis []  [] eks ja>krav>svar>fristkrav || 2x fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] eks fristkrav>krav>ja>svar || 1x fristkrav: nå None hvis []  [venter på svar]; None: nå None hvis []  [] eks fristkrav>ja>krav>svar
+  4b 1 ulike: 12x fristkrav: nå None hvis []  [venter på svar]; krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar>fristkrav
+## D05 sist
+  0 krav 200: nå None hvis []  [venter på svar] | avvist ['trekk: UGYLDIG_FORM'] | dok [] | eldre []
+  1 krav 200: nå None hvis []  [venter på svar] | avvist ['trekk: UGYLDIG_FORM'] | dok [] | eldre []
+  2 krav 200: nå None hvis []  [venter på svar] | avvist ['trekk: UGYLDIG_FORM'] | dok [] | eldre []
+  4a krav 200: nå None hvis []  [venter på svar] | avvist [] | dok ['trekk'] | eldre []
+  4b krav 200: nå None hvis []  [venter på svar] | avvist [] | dok ['trekk'] | eldre []
+## D05 alle utenfor, i rekkefølge
+  0 krav 200: nå None hvis []  [venter på svar] | avvist ['trekk: UGYLDIG_FORM'] | dok [] | eldre []
+  1 krav 200: nå None hvis []  [venter på svar] | avvist ['trekk: UGYLDIG_FORM'] | dok [] | eldre []
+  2 krav 200: nå None hvis []  [venter på svar] | avvist ['trekk: UGYLDIG_FORM'] | dok [] | eldre []
+  4a krav 200: nå None hvis []  [venter på svar] | avvist ['trekk: UGYLDIG_FORM'] | dok [] | eldre []
+  4b krav 200: nå None hvis []  [venter på svar] | avvist ['trekk: UGYLDIG_FORM'] | dok [] | eldre []
+## D05 alle rekkefølger
+  0 1 ulike: 3x krav 200: nå None hvis []  [venter på svar] eks krav 500>krav 200>trekk
+  1 1 ulike: 3x krav 200: nå None hvis []  [venter på svar] eks krav 500>krav 200>trekk
+  2 1 ulike: 3x krav 200: nå None hvis []  [venter på svar] eks krav 500>krav 200>trekk
+  4a 1 ulike: 3x krav 200: nå None hvis []  [venter på svar] eks krav 500>krav 200>trekk
+  4b 1 ulike: 3x krav 200: nå None hvis []  [venter på svar] eks krav 500>krav 200>trekk
+## D07a sist
+  0 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  2 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4a krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4b krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+## D07a alle utenfor, i rekkefølge
+  0 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  2 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4a krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4b krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+## D07a alle rekkefølger
+  0 2 ulike: 4x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100 || 4x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300
+  1 2 ulike: 4x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100 || 4x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300
+  2 2 ulike: 4x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100 || 4x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300
+  4a 3 ulike: 3x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100 || 3x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300 || 2x None: nå None hvis []  [] eks ja>krav>svar 300>svar 100
+  4b 2 ulike: 4x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100 || 4x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300
+## D07b sist
+  0 krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  2 krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4a krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4b krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+## D07b alle utenfor, i rekkefølge
+  0 krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  2 krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4a krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4b krav: nå 300000 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+## D07b alle rekkefølger
+  0 2 ulike: 4x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300 || 4x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100
+  1 2 ulike: 4x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300 || 4x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100
+  2 2 ulike: 4x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300 || 4x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100
+  4a 3 ulike: 3x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300 || 3x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100 || 2x None: nå None hvis []  [] eks ja>krav>svar 100>svar 300
+  4b 2 ulike: 4x krav: nå 300000 hvis []  [godkjent] eks krav>ja>svar 100>svar 300 || 4x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100
+## D09 sist
+  0 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  1 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  2 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  4a krav: nå 100000 hvis []  [godkjent] | avvist [] | dok ['godtar 300'] | eldre []
+  4b krav: nå 100000 hvis []  [godkjent] | avvist [] | dok ['godtar 300'] | eldre []
+## D09 alle utenfor, i rekkefølge
+  0 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  1 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  2 krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  4a krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+  4b krav: nå 100000 hvis []  [godkjent] | avvist [] | dok [] | eldre [[null, {"beloep": 300000}]]
+## D09 alle rekkefølger
+  0 1 ulike: 15x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100>godtar 300
+  1 1 ulike: 15x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100>godtar 300
+  2 1 ulike: 15x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100>godtar 300
+  4a 3 ulike: 5x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100>godtar 300 || 7x krav: nå None hvis [100000]  [godkjent] eks krav>svar 300>svar 100>ja>godtar 300 || 3x None: nå None hvis []  [] eks ja>krav>svar 300>svar 100>godtar 300
+  4b 1 ulike: 15x krav: nå 100000 hvis []  [godkjent] eks krav>ja>svar 300>svar 100>godtar 300
+## D10 sist
+  0 krav 30: nå 0 hvis [15] 33.4 [subsidiært] | avvist ['gitt opp: FEIL_SVARREFERANSE'] | dok [] | eldre []
+  1 krav 30: nå 0 hvis [15] 33.4 [subsidiært] | avvist [] | dok [] | eldre []
+  2 krav 30: nå 15 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4a krav 30: nå 0 hvis [15] 33.4 [subsidiært] | avvist [] | dok ['gitt opp'] | eldre []
+  4b krav 30: nå 0 hvis [15] 33.4 [subsidiært] | avvist [] | dok ['gitt opp'] | eldre []
+## D10 alle utenfor, i rekkefølge
+  0 krav 30: nå 15 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  1 krav 30: nå 15 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  2 krav 30: nå 15 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4a krav 30: nå 15 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+  4b krav 30: nå 15 hvis []  [godkjent] | avvist [] | dok [] | eldre []
+## D10 alle rekkefølger
+  0 2 ulike: 24x krav 30: nå 0 hvis [15] 33.4 [subsidiært] eks krav 20>ja>for sent>krav 30>svar 15>gitt opp || 96x krav 30: nå 15 hvis []  [godkjent] eks krav 20>ja>for sent>gitt opp>krav 30>svar 15
+  1 2 ulike: 12x krav 30: nå 0 hvis [15] 33.4 [subsidiært] eks krav 20>ja>for sent>krav 30>svar 15>gitt opp || 108x krav 30: nå 15 hvis []  [godkjent] eks krav 20>ja>for sent>krav 30>gitt opp>svar 15
+  2 1 ulike: 120x krav 30: nå 15 hvis []  [godkjent] eks krav 20>ja>for sent>krav 30>svar 15>gitt opp
+  4a 4 ulike: 4x krav 30: nå 0 hvis [15] 33.4 [subsidiært] eks krav 20>ja>for sent>krav 30>svar 15>gitt opp || 31x krav 30: nå 15 hvis []  [godkjent] eks krav 20>ja>for sent>gitt opp>krav 30>svar 15 || 6x krav 30: nå None hvis [0, 15] 33.4 [subsidiært] eks krav 20>for sent>krav 30>ja>svar 15>gitt opp || 79x krav 30: nå None hvis [15]  [godkjent] eks krav 20>for sent>gitt opp>ja>krav 30>svar 15
+  4b 2 ulike: 12x krav 30: nå 0 hvis [15] 33.4 [subsidiært] eks krav 20>ja>for sent>krav 30>svar 15>gitt opp || 108x krav 30: nå 15 hvis []  [godkjent] eks krav 20>ja>for sent>gitt opp>krav 30>svar 15

@@ -1,0 +1,16 @@
+import json,sys
+S='./'  # mappa med utskriftene
+d={}
+for m in ['0','1','2','2b','4a','4b']:
+    for l in open(f'{S}ut-{m}.jsonl'):
+        x=json.loads(l); d.setdefault((x['id'],x['hvordan']),{})[m]=x
+def k(s): 
+    if s is None: return '-'
+    return f"{s['krav']}: nå {s['naa']} hvis {s['hvis']} {'/'.join(s['ledd'])} [{', '.join(s['vises'])}]"
+for (i,h),r in d.items():
+    print(f'## {i} {h}')
+    for m,x in r.items():
+        if 'feil' in x: print(' ',m,'FEIL',x['feil'][:150]);continue
+        if 'svar' in x:
+            print(' ',m,f"{len(x['svar'])} ulike:",' || '.join(f"{t['n']}x "+('FEIL '+t['svar']['feil'][:80] if isinstance(t['svar'],dict) else '; '.join(map(k,t['svar'])))+f" eks {'>'.join(t['eks'])}" for t in x['svar'][:5]));continue
+        print(' ',m,'; '.join(k(x[s]) for s in ('frist','vederlag') if s in x),'| avvist',x['avvist'],'| dok',x['dokumentasjon'],'| eldre',json.dumps(x['eldre'],ensure_ascii=False)[:160])

@@ -1,0 +1,81 @@
+== modell 0
+D06 krav 700 med feil dato (4.10) | krav 500: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+   rettes til 12.10: tatt imot
+D06 rettet | krav 500: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+   byggherren retter datoen for sitt svar: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"FEIL_PART","melding":"Bare totalentreprenøren kan gjøre dette."}
+D06 med riktig dato fra starten | krav 700: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+D08 før endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+D08 etter endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+   innsigelsen fra 4.10 legges til: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"INNGAAR_I_ENDRINGSORDRE","melding":"Saken inngår i en endringsordre byggherren har sendt, og er lukket. Innlegg og dokumentasjon tas imot, men ikke krav,
+D08 til slutt | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+KA-U92 avslaget godtas etter utfylt påberopelse, lagt til | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+KA-U92 avslaget godtas etter utfylt påberopelse, fra løsningen | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+M01 godtakelse av avslaget lagt til etter at BH har godkjent alt | krav: nå 500000 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 500 000 kr.
+M02 avslag på forholdet lagt til etter svar om beløpet | krav: nå 0 hvis [300000] forholdet [subsidiært] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+M03 eldre høyere krav lagt til etter svaret | krav 700: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+M04 eldre ja til forholdet, svaret ble sendt som subsidiært | krav: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: subsidiært godkjent med 300 000 kr.
+M05 BH legger til sitt brev først, og så TE sitt eldre krav | fristkrav: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+== modell 1
+D06 krav 700 med feil dato (4.10) | krav 500: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+   rettes til 12.10: tatt imot
+D06 rettet | krav 500: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+   byggherren retter datoen for sitt svar: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"FEIL_PART","melding":"Bare totalentreprenøren kan gjøre dette."}
+D06 med riktig dato fra starten | krav 700: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+D08 før endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+D08 etter endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+   innsigelsen fra 4.10 legges til: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"INNGAAR_I_ENDRINGSORDRE","melding":"Saken inngår i en endringsordre byggherren har sendt, og er lukket. Innlegg og dokumentasjon tas imot, men ikke krav,
+D08 til slutt | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+KA-U92 avslaget godtas etter utfylt påberopelse, lagt til | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+KA-U92 avslaget godtas etter utfylt påberopelse, fra løsningen | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+M01 godtakelse av avslaget lagt til etter at BH har godkjent alt | krav: nå 500000 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 500 000 kr.
+M02 avslag på forholdet lagt til etter svar om beløpet | krav: nå 0 hvis [300000] forholdet [subsidiært] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+M03 eldre høyere krav lagt til etter svaret | krav 700: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+M04 eldre ja til forholdet, svaret ble sendt som subsidiært | krav: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: subsidiært godkjent med 300 000 kr.
+M05 BH legger til sitt brev først, og så TE sitt eldre krav | fristkrav: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+== modell 2
+D06 krav 700 med feil dato (4.10) | krav 500: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+   rettes til 12.10: tatt imot
+D06 rettet | krav 500: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+   byggherren retter datoen for sitt svar: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"FEIL_PART","melding":"Bare totalentreprenøren kan gjøre dette."}
+D06 med riktig dato fra starten | krav 700: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+D08 før endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+D08 etter endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+   innsigelsen fra 4.10 legges til: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"INNGAAR_I_ENDRINGSORDRE","melding":"Saken inngår i en endringsordre byggherren har sendt, og er lukket. Innlegg og dokumentasjon tas imot, men ikke krav,
+D08 til slutt | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+KA-U92 avslaget godtas etter utfylt påberopelse, lagt til | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+KA-U92 avslaget godtas etter utfylt påberopelse, fra løsningen | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+M01 godtakelse av avslaget lagt til etter at BH har godkjent alt | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+M02 avslag på forholdet lagt til etter svar om beløpet | krav: nå 0 hvis [300000] forholdet [subsidiært] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+M03 eldre høyere krav lagt til etter svaret | krav 700: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+M04 eldre ja til forholdet, svaret ble sendt som subsidiært | krav: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: subsidiært godkjent med 300 000 kr.
+M05 BH legger til sitt brev først, og så TE sitt eldre krav | fristkrav: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+== modell 4a
+D06 krav 700 med feil dato (4.10) | krav 500: nå 300000 hvis []  [godkjent] | avvist  | dok krav 700 | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+   byggherren retter datoen for sitt svar: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"FEIL_PART","melding":"Bare totalentreprenøren kan gjøre dette."}
+D06 med riktig dato fra starten | krav 700: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+D08 før endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+D08 etter endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+   innsigelsen fra 4.10 legges til: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"INNGAAR_I_ENDRINGSORDRE","melding":"Saken inngår i en endringsordre byggherren har sendt, og er lukket. Innlegg og dokumentasjon tas imot, men ikke krav,
+D08 til slutt | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+KA-U92 avslaget godtas etter utfylt påberopelse, lagt til | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+KA-U92 avslaget godtas etter utfylt påberopelse, fra løsningen | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+M01 godtakelse av avslaget lagt til etter at BH har godkjent alt | krav: nå 500000 hvis []  [sammenfall] | avvist  | dok godtar avslaget | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 500 000 kr.
+M02 avslag på forholdet lagt til etter svar om beløpet | krav: nå null hvis [300000]  [godkjent] | avvist  | dok avslag | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+M03 eldre høyere krav lagt til etter svaret | krav 500: nå 500000 hvis []  [sammenfall] | avvist  | dok krav 700 | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 500 000 kr.
+M04 eldre ja til forholdet, svaret ble sendt som subsidiært | krav: nå 0 hvis [300000] forholdet [subsidiært] | avvist  | dok ja | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: subsidiært godkjent med 300 000 kr.
+M05 BH legger til sitt brev først, og så TE sitt eldre krav | null: nå null hvis []  [] | avvist  | dok fristkrav | samme dag 0 | avslag godtatt false | linje undefined
+== modell 4b
+D06 krav 700 med feil dato (4.10) | krav 500: nå 300000 hvis []  [godkjent] | avvist  | dok krav 700 | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+   byggherren retter datoen for sitt svar: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"FEIL_PART","melding":"Bare totalentreprenøren kan gjøre dette."}
+D06 med riktig dato fra starten | krav 700: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined
+D08 før endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+D08 etter endringsordren | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+   innsigelsen fra 4.10 legges til: AVVIST Forutsetning: kommandoen ble avvist: {"regel":"INNGAAR_I_ENDRINGSORDRE","melding":"Saken inngår i en endringsordre byggherren har sendt, og er lukket. Innlegg og dokumentasjon tas imot, men ikke krav,
+D08 til slutt | krav: nå 10 hvis []  [sammenfall] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 10 dager for frist Sluttfristen.
+KA-U92 avslaget godtas etter utfylt påberopelse, lagt til | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+KA-U92 avslaget godtas etter utfylt påberopelse, fra løsningen | null: nå null hvis []  [] | avvist  | dok  | samme dag 0 | avslag godtatt true | linje undefined
+M01 godtakelse av avslaget lagt til etter at BH har godkjent alt | krav: nå 500000 hvis []  [sammenfall] | avvist  | dok godtar avslaget | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 500 000 kr.
+M02 avslag på forholdet lagt til etter svar om beløpet | krav: nå 0 hvis [300000] forholdet [subsidiært] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 300 000 kr.
+M03 eldre høyere krav lagt til etter svaret | krav 500: nå 500000 hvis []  [sammenfall] | avvist  | dok krav 700 | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: godkjent med 500 000 kr.
+M04 eldre ja til forholdet, svaret ble sendt som subsidiært | krav: nå 300000 hvis []  [godkjent] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje Byggherrens standpunkt: subsidiært godkjent med 300 000 kr.
+M05 BH legger til sitt brev først, og så TE sitt eldre krav | fristkrav: nå null hvis []  [venter på svar] | avvist  | dok  | samme dag 0 | avslag godtatt false | linje undefined

@@ -1,0 +1,92 @@
+/**
+ * Hvilket eldre krav utenfor rekken som er varselet for en kravpost når totalentreprenøren har
+ * rettet datoen for et av dem (#2509). Kildene er OV-U120 (vilkår 4 og 5), MM-U63 (datoen som
+ * gjelder er premiss for hvilket varsel som er det første), OV-U123 punkt 17 og punkt 18 i
+ * samlevedtaket for retting av sendt brev (MM-U59): hva som var gjeldende, leser datoen TE oppga.
+ * Datoen i visningen er arbeidsvalget A4 i #2509 (D-15 og U-15 i BF-49).
+ *
+ * Saken: påberopelsen fra løsningen 2. oktober, vederlagskravet K1 lagt til, sendt 30. september,
+ * med P1 til fast sum, og to eldre krav lagt til med P1 som regningsarbeid: K2 sendt 26. september
+ * og K3 sendt 28. september. Begge står utenfor rekken.
+ */
+
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { utledJournal } from '../sakstyper/register.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { varslerIEldreKrav } from '../spor/vederlag/utledning.ts';
+import { standpunkteneTilVarslene, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { KJERNE } from '../versjon.ts';
+import { minnebane } from './bane.ts';
+import { kjoer } from './kjoerer.ts';
+import type { Handling } from './klient.ts';
+import { dagklokke } from './testmiljoe.ts';
+import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
+import { varsleneIVederlaget } from '../utledning/visning.ts';
+import { SOM_BREV } from './brevet.ts';
+import { type Data, laast, PAABEROPELSE, sak } from './brevsak.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+
+type Sak = ReturnType<typeof sak>;
+
+const P1 = (oppgjoersform: string, beloep?: number) => ({
+  betegnelse: 'P1',
+  beskrivelse: 'Riving',
+  oppgjoersform,
+  ...(beloep === undefined ? {} : { beloep }),
+});
+const lagtTil = (sendt: string, post: Data) => ({
+  type: 'krav',
+  spor: 'vederlag',
+  innhold: { kravposter: [post] },
+  sendt,
+  ...SOM_BREV,
+  dokumentasjon: [randomUUID()],
+});
+const kravet = (rad: { data: Data }) => (rad.data.krav as Data[])[0].id as string;
+const rett = (s: Sak, gjelder: string, dato: string) =>
+  s.send('TE', { type: 'retting', gjelder, dato });
+const dokumentet = (u: Utledning, krav: string) =>
+  u.spor.vederlag.kravUtenforRekken.find((k) => k.id === krav)!.dokument;
+
+/** K1 i rekken med P1 til fast sum, og de eldre kravene K2 og K3 med P1 som regningsarbeid. */
+function medEldreKrav() {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  s.send('TE', lagtTil('2026-09-30', P1('tilbud', 50000)));
+  const k2 = kravet(s.send('TE', lagtTil('2026-09-26', P1('regningsarbeid'))));
+  const k3 = kravet(s.send('TE', lagtTil('2026-09-28', P1('regningsarbeid'))));
+  expect(
+    s.u().spor.vederlag.kravUtenforRekken.map((k) => k.id),
+    'Forutsetning: K2 og K3 står utenfor rekken'
+  ).toEqual([k2, k3]);
+  return { s, k2, k3 };
+}
+
+/** Setningen når varselet for P1 er gitt i totalentreprenørens brev sendt `dato` (VS-U51). */
+const varsletI = (dato: string) =>
+  `Totalentreprenøren varslet i totalentreprenørens brev av ${dato} at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4).`;
+/** Kravversjonen fra løsningen med P1 som regningsarbeid, og brevteksten den får. */
+const nyVersjon = (s: Sak) =>
+  laast(
+    s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: { kravposter: [P1('regningsarbeid')] },
+    })
+  ).join(' ');
+
+it('i rekkefølgen de ble sendt', () => {
+  for (const rekke of ['etter dato', 'som i testen']) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const k = { K1: ['2026-09-30', P1('tilbud', 50000)], K2: ['2026-09-26', P1('regningsarbeid')], K3: ['2026-09-28', P1('regningsarbeid')] } as const;
+    for (const n of rekke === 'etter dato' ? (['K2', 'K3', 'K1'] as const) : (['K1', 'K2', 'K3'] as const)) {
+      const post = { ...k[n][1] } as Data;
+      s.send('TE', lagtTil(k[n][0], post));
+    }
+    let t: string;
+    try { t = String(nyVersjon(s)); } catch (e) { t = 'FEIL ' + (e as Error).message.slice(0, 300); }
+process.stdout.write('\n### '+rekke+': '+t.replace(/\s+/g,' ').slice(0,1500)+'\n');
+  }
+});
