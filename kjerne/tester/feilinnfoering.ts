@@ -13074,7 +13074,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar lagt til prøves mot det som står nå, ikke det som sto da svaret ble sendt (OV-U143, OV-U123 punkt 16)',
     fil: `${K}/kommandoer/avvisning.ts`,
-    endringer: [['sakenDaSvaretBleSendt(saken, s.spor, s.gjelder)', 'saken']],
+    endringer: [['[k.svar].flat().filter((s) => !s.bare_varselet)', '[]']],
     mal: [
       'er registrert og falt bort med kravet i vederlag',
       'er registrert og falt bort med kravet i frist',
@@ -13152,8 +13152,16 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et nytt svar på den første påberopelsen, sendt samme dag som den nye, avvises (OV-U123 punkt 13)',
     fil: `${K}/utledning/slikdensto.ts`,
-    endringer: [['etterI(p, krav)', '[]']],
+    endringer: [['bortfalte.flatMap((k) => etterI(p, k))', '[]']],
     mal: ['sendt samme dag som den nye påberopelsen, er den fortsatt et svar på den første'],
+  },
+  {
+    id: 'F3448j',
+    feilklasse:
+      'et brev med svar på flere bortfalte krav prøves ulikt etter rekkefølgen svarene står i (OV-U123 punkt 16)',
+    fil: `${K}/utledning/slikdensto.ts`,
+    endringer: [['bortfalte.flatMap((k) => etterI(p, k))', 'etterI(p, bortfalte[0]!)']],
+    mal: ['leses likt i begge rekkefølger (vederlag, forhold)'],
   },
   {
     id: 'F3434a',

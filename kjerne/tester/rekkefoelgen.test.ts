@@ -673,4 +673,34 @@ describe('kommandoen og leseren leser samme sak når kravene er byttet ut (#3448
       ).toEqual([b['A'], b['B']].sort());
     }
   );
+
+  it.each([
+    ['vederlag', 'forhold'],
+    ['forhold', 'vederlag'],
+  ] as Spor[][])(
+    'et brev med svar på det første kravet og den første påberopelsen leses likt i begge rekkefølger (%s, %s)',
+    (...sporene) => {
+      const s = sakenFoer();
+      const forste = s.u().spor.forhold.gjeldendeKrav!;
+      const { id } = leggTil(s, { A: kravBrevet('vederlag', 5) }, ['A']);
+      leggTil(s, { ny: paaberoptPaaNytt }, ['ny']);
+      const ny = s.u().spor.forhold.gjeldendeKrav!;
+      const avslaa = (krav: Krav) => (sak: Sak) =>
+        svaret(sak, 'forhold', krav, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }, 10);
+      leggTil(s, { paaNy: { part: 'BH', dag: 10, kommando: avslaa(ny) } }, ['paaNy']);
+      s.send('TE', { type: 'trekk', spor: 'forhold' }, true);
+      const svarene = {
+        vederlag: () => svaretPaaVederlaget(s, id['A']!, 10),
+        forhold: () => avslaa(forste)(s),
+      };
+      const kommando = () => ({
+        type: 'brev',
+        svar: sporene.flatMap((n) => svarene[n as 'vederlag' | 'forhold']().svar as Data[]),
+      });
+      const legg = () => leggTil(s, { brevet: { part: 'BH', dag: 10, kommando } }, ['brevet']);
+      expect(ny.id).not.toBe(forste.id);
+      expect(legg).not.toThrow();
+      expect(s.u().bortfalt.forhold.svar.map((x) => x.gjelder)).toContain(forste.id);
+    }
+  );
 });

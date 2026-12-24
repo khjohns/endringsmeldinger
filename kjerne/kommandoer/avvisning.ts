@@ -18,7 +18,7 @@ import { nyttelastkontroll, oppgittDatoEtterBrevet, type Svarstandpunkter } from
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
-import { sakenDaSvaretBleSendt } from '../utledning/slikdensto.ts';
+import { sakenDaSvareneBleSendt } from '../utledning/slikdensto.ts';
 import type { Avvisning, Part } from '../typer.ts';
 
 /** Handlingene kommandoen utfører. Et brev med flere svar er én handling per svar. */
@@ -78,16 +78,16 @@ export function handlingsnoekler(k: Kommando, p: SakenPaaDagen): Handlingsnoekke
 
 /**
  * Saken slik den var dagen kommandoen oppgir at brevet ble sendt (OV-U98), og saken nå for et brev
- * fra løsningen. Et svar prøves mot det som sto da (`sakenDaSvaretBleSendt`). Avvisningen og
+ * fra løsningen. Et svar prøves mot det som sto da (`sakenDaSvareneBleSendt`). Avvisningen og
  * skrivingen lager den her, én gang per kommando.
  */
 export function sakenForKommandoen(u: Utledning, k: Kommando): SakenPaaDagen {
   const p = sakenPaaDagen(u, erRegistrering(k) ? kalenderdag(k.sendt) : null);
   if (k.type !== 'brev' && k.type !== 'revisjon') return p;
-  return [k.svar]
-    .flat()
-    .filter((s) => !s.bare_varselet)
-    .reduce((saken, s) => sakenDaSvaretBleSendt(saken, s.spor, s.gjelder), p);
+  return sakenDaSvareneBleSendt(
+    p,
+    [k.svar].flat().filter((s) => !s.bare_varselet)
+  );
 }
 
 export function avvisning(

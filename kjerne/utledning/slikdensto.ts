@@ -25,31 +25,47 @@ export function slikDenSto(p: SakenPaaDagen): SakenPaaDagen {
   );
 }
 
+/** Kravversjonen et svar lagt til gjelder: `gjelder`, ellers den som var gjeldende på dagen. */
+export interface Svaretgjelder {
+  spor: Spor;
+  gjelder?: string;
+}
+
 /**
- * OV-U123 punkt 16, OV-U143: saken et svar lagt til prøves mot. Er kravversjonen det svarer på
- * (`gjelder`, ellers den som var gjeldende på dagen), falt bort senere, er det saken slik den sto
- * før det, ellers `p` selv. Byggherrens senere svar er med, for et svar sendt før dem står utenfor
- * rekken (OV-U103). Kravversjonene etter den er ikke med, heller ikke når de er sendt samme dag.
+ * OV-U123 punkt 16, OV-U143: saken svarene i et brev lagt til prøves mot. Er en kravversjon de
+ * svarer på, falt bort senere, er det saken slik den sto før det, ellers `p` selv. Byggherrens
+ * senere svar er med, for et svar sendt før dem står utenfor rekken (OV-U103). Kravversjonene etter
+ * den er ikke med, heller ikke når de er sendt samme dag. Svarene leses samlet, så rekkefølgen i
+ * brevet ikke har noe å si.
  */
-export function sakenDaSvaretBleSendt(
+export function sakenDaSvareneBleSendt(
   p: SakenPaaDagen,
-  spor: Spor,
-  gjelder?: string
+  svarene: readonly Svaretgjelder[]
 ): SakenPaaDagen {
-  const krav =
-    gjelder === undefined
-      ? kravversjonenPaaDagen(p, spor)
-      : alleKravene(p.saken, spor).find((k) => k.id === gjelder);
-  const falt = krav && p.saken.bortfall[krav.id];
-  return falt && kunneBesvares(falt, p.dag)
+  const bortfalte = svarene.flatMap(({ spor, gjelder }) => {
+    const krav =
+      gjelder === undefined
+        ? kravversjonenPaaDagen(p, spor)
+        : alleKravene(p.saken, spor).find((k) => k.id === gjelder);
+    const falt = krav && p.saken.bortfall[krav.id];
+    return falt && kunneBesvares(falt, p.dag) ? [krav] : [];
+  });
+  return bortfalte.length
     ? medDetSomSto(
         p,
         (a) => kunneBesvares(a, p.dag),
         () => true,
-        etterI(p, krav)
+        bortfalte.flatMap((k) => etterI(p, k))
       )
     : p;
 }
+
+/** `sakenDaSvareneBleSendt` for ett svar. */
+export const sakenDaSvaretBleSendt = (
+  p: SakenPaaDagen,
+  spor: Spor,
+  gjelder?: string
+): SakenPaaDagen => sakenDaSvareneBleSendt(p, [{ spor, gjelder }]);
 
 /** Kravversjonene etter `krav` i sporet på dagen. */
 function etterI({ saken, dag }: SakenPaaDagen, krav: Krav): Krav[] {
