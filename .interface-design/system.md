@@ -862,8 +862,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   (PR 1650, #1925, #2119).
 - **Utkastene i en sak ligger i én liste** (oppdragsgiver 24.12, #3344). Hvert utkast har sin egen ID, som skjemaet,
   kortet, vedleggene, brevkontrollen og nettleserhistorikken viser til
-  ([modell C i vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3344#issuecomment-8010283015)).
-  Listen lagres i nettleseren.
+  ([modell C i vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3344#issuecomment-8010765738)).
+  Listen skal lagres i nettleseren.
 - **Et utkast som ikke lenger kan sendes**, står med grunnen til at det ikke kan sendes, og «Forkast utkast». Teksten
   kan kopieres (oppdragsgiver 24.12, #3344).
 - **Utkastet er brevet mens det skrives** (oppdragsgiver 17.11, #2163, prototypen

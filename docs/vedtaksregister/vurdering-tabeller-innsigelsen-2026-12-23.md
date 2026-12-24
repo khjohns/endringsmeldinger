@@ -37,7 +37,7 @@ passer, gjelder.
 | IM-02 | Byggherren har sagt at innsigelsen gjelder kravet eller kravposten med dette varselet | Det samme | – | Står | VS-U132 punkt 3 |
 | IM-03 | Byggherren har sagt at den ikke gjelder kravet eller kravposten med dette varselet, eller har avgrenset den til andre | Det samme | – | Gjelder ikke | VS-U132 punkt 3, VS-U134 |
 | IM-04 | Punkt 34.4: Kravposten sto i kravet med dette varselet, og byggherren gjorde bare innsigelse for en annen kravpost | Det samme | – | Gjelder ikke | VS-U133 |
-| IM-05 | Punkt 34.3.3: Et svar som er lagt til, nevner bare en annen kravpost, og sier ikke at innsigelsen er avgrenset til den. Det samme gjelder et svar fra løsningen når begge kravpostene sto i kravet | Det samme | – | Må ta stilling | Svar 6 A. Svar fra løsningen: VS-U141 |
+| IM-05 | Punkt 34.3.3: Et svar som er lagt til, nevner bare en annen kravpost, og sier ikke at innsigelsen er avgrenset til den. Det samme gjelder et svar fra løsningen når begge kravpostene sto i kravet | Det samme | – | Må ta stilling | Svar 6 A. Svar fra løsningen: VS-U141. At kravposten sto i kravet: lesning |
 | IM-06 | Ellers | Det samme | Det samme | Står | Svar 1.1 |
 | IM-07 | Ellers | Det samme | Nytt, eller løsningen vet det ikke | Må ta stilling | Svar 2 A |
 | IM-08 | Ellers | Nytt | Det samme, eller ukjent for en kravpost innsigelsen gjelder | Må ta stilling | Svar 2 A. «Ukjent»: lesning |
