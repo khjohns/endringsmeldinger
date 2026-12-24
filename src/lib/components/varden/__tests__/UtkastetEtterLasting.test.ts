@@ -192,6 +192,7 @@ it('en opplasting i den andre fanen hindrer ikke utkastet i denne', async () => 
     return n!;
   });
   const lagret = JSON.parse(localStorage.getItem(key)!);
+  vi.spyOn(document, 'hasFocus').mockReturnValue(false);
   lagret.utkast.valg.opplasting = { venter: ['tegning.pdf'], feil: [] };
   const newValue = JSON.stringify(lagret);
   localStorage.setItem(key, newValue);
