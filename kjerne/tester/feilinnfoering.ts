@@ -8115,7 +8115,7 @@ const MUTASJONER: Mutasjon[] = [
       'et svar lagt til leser en retting sendt etter dagen svaret ble sendt (VS-U137 punkt 13, OV-U98)',
     fil: `${K}/utledning/utled.ts`,
     endringer: [['rettinger: foer(rettingene),', 'rettinger: rettingene,']],
-    mal: ['innsigelsen i et svar lagt til, sendt dagen før rettingen, sto mot K2'],
+    mal: ['IM-56: rettes datoen samme dag'],
   },
   {
     id: 'F2509j',
@@ -9531,7 +9531,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         'const { sendt } = lestPaaDagen(sakenNaa(u));',
-        'const { sendt } = lestPaaDagen({ ...sakenNaa(u), dag });',
+        'const { sendt } = lestPaaDagen({ ...sakenNaa(u), rettinger: [] });',
       ],
     ],
     mal: ['V rettet til 24.9 i et brev sendt etter 25.9: et krav sendt 25.9 kan vise til V'],
@@ -12767,7 +12767,7 @@ const MUTASJONER: Mutasjon[] = [
       'et svar lagt til gir opp innsigelsen fra samme dag når rekkefølgen er ukjent (OV-U104)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['if (sist?.dag === dag && (sist.lagtTil || lagtTil)) return null;', '']],
-    mal: ['forløp A: to svar samme dag'],
+    mal: ['VS-U63: gjentar et svar lagt til innsigelsen etter punkt 34.4'],
   },
 
   {
@@ -12793,8 +12793,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        "ny.sier === 'i_tide' && (sammeVarsel(ny, x) || sammeFrist(ny, x))",
-        "ny.sier === 'i_tide' && sammeVarsel(ny, x)",
+        'if (ny.post === null) return sammeVarsel(ny, x) || sammeFrist(ny, x);',
+        'if (ny.post === null) return sammeVarsel(ny, x);',
       ],
     ],
     mal: ['IM-10 og IM-49: svarer byggherren'],
@@ -12827,7 +12827,7 @@ const MUTASJONER: Mutasjon[] = [
         '.map(',
       ],
     ],
-    mal: ['IM-23 og IM-24'],
+    mal: ['VS-U63: byggherrens siste standpunkt etter punkt 34.4 er det sist sendte'],
   },
 
   {
@@ -12848,7 +12848,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'spørsmålet sier ikke at kravposten viser til et annet varsel (VS-U137 punkt 5)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['annetVarsel: varsel !== v.varsel,', 'annetVarsel: false,']],
-    mal: ['gjelder spørsmålet det nye varselet til P1'],
+    mal: ['gjør en retting av datoen et annet brev til det første varselet'],
   },
 
   {
@@ -12856,7 +12856,58 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'kravposten må ta stilling også når partene er enige (IV-55)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [["enighet ? [] : medUtfall('ta_stilling')", "medUtfall('ta_stilling')"]],
-    mal: ['IV-55'],
+    mal: ['IM-72'],
+  },
+
+  {
+    id: 'F3294w',
+    feilklasse:
+      'et nei for kravposten gir opp innsigelsen mot det forrige varselet (VS-U137 punkt 12)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        `    vurdert?.utfall === 'staar' &&
+    x.hjemmel`,
+        `    vurdert &&
+    x.hjemmel`,
+      ],
+    ],
+    mal: ['IM-76: P1 viser til et annet varsel etter § 34.3.3'],
+  },
+
+  {
+    id: 'F3294x',
+    feilklasse:
+      'en innsigelse som er gitt opp for kravposten, står igjen mot det forrige varselet (VS-U137 punkt 3 og 12)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      ['  const vurdert = vurderingen(foer, ny);', '  const vurdert = null as Vurderingen | null;'],
+    ],
+    mal: ['IM-76: byggherren svarer ja for det andre varselet'],
+  },
+
+  {
+    id: 'F3294y',
+    feilklasse:
+      'spørsmålet viser til en kravpost innsigelsen mot et annet varsel gjaldt (VS-U137 punkt 1)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        `          sammeVarsel(x, gjort) &&
+`,
+        `          x.hjemmel === gjort.hjemmel &&
+`,
+      ],
+    ],
+    mal: ['byggherren gjorde innsigelse mot to varsler i samme brev'],
+  },
+
+  {
+    id: 'F3294z',
+    feilklasse: '«i tide» i svaret bare på varselet vises ikke for kravposten (VS-U96 punkt 8)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [[' ?? sagtITide(sagt, { ...v, hjemmel, post: null });', ';']],
+    mal: ['byggherren har sagt i et svar bare på varselet at det kom i tide'],
   },
 ];
 /** En kopi av arbeidstreet. */

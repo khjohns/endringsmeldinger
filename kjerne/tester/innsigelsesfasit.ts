@@ -325,6 +325,17 @@ export function innsigelseneEtterVedtakene(
       );
     for (const q of varslede.filter((q) => nevnt.has(noekkel(q)))) {
       const iTide = gittOpp.includes(q);
+      // Punkt 3 og 12: en innsigelse som sto og er gitt opp, er gitt opp også mot det forrige varselet til
+      // kravposten. Et nei når byggherren må ta stilling, gir den ikke opp.
+      const sto = foer.get(noekkel(q));
+      if (iTide && sto && !sto.maa && !(sto.dag === svar.dag && (sto.lagtTil || svar.lagtTil)))
+        for (const s of standpunkter)
+          if (
+            s.hjemmel === q.hjemmel &&
+            s.emne === q.emne &&
+            s.innsigelse?.brev === sto.innsigelse.brev
+          )
+            s.innsigelse = null;
       const egenInnsigelse = eget(q.hjemmel, q.emne, q.varsel)?.innsigelse;
       si(
         svar,

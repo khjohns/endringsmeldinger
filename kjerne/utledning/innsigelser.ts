@@ -181,8 +181,23 @@ function uttalelsen(
 
 /** Uttalelsen `ny` erstatter `x`: den siste gjelder (VS-U137 punkt 4). */
 const erstatter = (ny: Uttalelsen, x: Uttalelsen): boolean =>
-  (sammeVarsel(ny, x) && ny.post === x.post) ||
-  (ny.post === null && ny.sier === 'i_tide' && (sammeVarsel(ny, x) || sammeFrist(ny, x)));
+  sammeVarsel(ny, x) && ny.post === x.post;
+
+/**
+ * Innsigelsen i `x` er gitt opp med «i tide» i `ny` (VS-U137 punkt 12). For en kravpost er det bare når den
+ * sto: må byggherren ta stilling, er «i tide» et nei, og innsigelsen står for det den alt gjaldt.
+ */
+function erGittOpp(x: Uttalelsen, ny: Uttalelsen, foer: readonly Uttalelsen[]): boolean {
+  if (ny.sier !== 'i_tide' || (x.sier !== 'for_sent' && x.sier !== 'uavklart')) return false;
+  if (ny.post === null) return sammeVarsel(ny, x) || sammeFrist(ny, x);
+  const vurdert = vurderingen(foer, ny);
+  return (
+    vurdert?.utfall === 'staar' &&
+    x.hjemmel === ny.hjemmel &&
+    x.post === ny.post &&
+    x.foerst === vurdert.innsigelsen.foerst
+  );
+}
 
 /**
  * Innsigelsen `ny` er gjort mot varselet etter at byggherren sa at den ikke gjaldt kravposten i `x`. For den
@@ -208,14 +223,19 @@ function detSomErSagt(p: SakenPaaDagen, spor: Spor): Uttalelsen[] {
     const varslene = varsleneVedSvaret[svaret.s.id].map((v) => medFristen(p, v));
     const forSent = varslene.filter((v) => standpunktetTil(svaret.s, v)?.iTide === false);
     const nye = varslene.flatMap((v) => uttalelsen(svaret, v, sagt, forSent) ?? []);
-    const staar = sagt
+    const naa = (x: Uttalelsen, sier: Uttalelsen['sier']) => ({
+      ...x,
+      sier,
+      foerst: svaret,
+      sist: svaret,
+    });
+    const foer = sagt
       .filter((x) => !nye.some((ny) => erstatter(ny, x)))
-      .map((x) =>
-        nye.some((ny) => fremsettesPaaNytt(ny, x))
-          ? { ...x, sier: 'uavklart' as const, foerst: svaret, sist: svaret }
-          : x
-      );
-    sagt = [...staar, ...nye];
+      .map((x) => {
+        if (nye.some((ny) => erGittOpp(x, ny, sagt))) return naa(x, 'i_tide');
+        return nye.some((ny) => fremsettesPaaNytt(ny, x)) ? naa(x, 'uavklart') : x;
+      });
+    sagt = [...foer, ...nye];
   }
   return sagt;
 }
@@ -297,18 +317,18 @@ export function uavklarteInnsigelser(
   const { p, varslene } = lest(paaDagen, spor, svaretGjelder);
   return varslene.flatMap((v) => {
     if (v.vurdert?.utfall !== 'ta_stilling') return [];
-    const { varsel, foerst } = v.vurdert.innsigelsen;
+    const { innsigelsen: gjort } = v.vurdert;
     return [
       {
         ...innsigelsen(v, v.vurdert),
-        gjortGjeldendeFor: p.saken.varsleneVedSvaret[foerst.s.id].flatMap((x) =>
+        gjortGjeldendeFor: p.saken.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
           x.post !== null &&
-          x.hjemmel === v.hjemmel &&
-          standpunktetTil(foerst.s, x)?.iTide === false
+          sammeVarsel(x, gjort) &&
+          standpunktetTil(gjort.foerst.s, x)?.iTide === false
             ? [x.post]
             : []
         ),
-        annetVarsel: varsel !== v.varsel,
+        annetVarsel: gjort.varsel !== v.varsel,
       },
     ];
   });
@@ -337,7 +357,8 @@ export function standpunkteneTilVarslene(
       return vurdert.utfall === 'staar'
         ? [{ ...innsigelsen({ gjelder, hjemmel }, vurdert), iTide: false }]
         : [];
-    const iTide = sagtITide(sagt, { ...v, hjemmel });
+    const iTide =
+      sagtITide(sagt, { ...v, hjemmel }) ?? sagtITide(sagt, { ...v, hjemmel, post: null });
     return iTide ? [{ gjelder, hjemmel, iTide: true, dokument: iTide.sist.s.dokument }] : [];
   });
 }

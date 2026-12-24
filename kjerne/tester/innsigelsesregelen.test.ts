@@ -21,6 +21,7 @@ import type { Spor } from '../typer.ts';
 import {
   innsigelseneFoer,
   innsigelserUtenKravpost,
+  standpunkteneTilVarslene,
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
@@ -269,6 +270,44 @@ describe('regelen (IM-01 til IM-09)', () => {
     expect(f.hindrer({ P1: 'for sent' })).toBeNull();
   });
 
+  it.each(['34.3.3', '34.4'] as const)(
+    'IM-76: byggherren svarer ja for det andre varselet etter § %s og gir så opp innsigelsen. Den gjelder ikke når P1 viser til det første igjen, eller til et tredje (VS-U137 punkt 3 og 12)',
+    (hjemmel) => {
+      for (const siste of ['varselet', 'senere varsel'] as const) {
+        const f = forloep(hjemmel);
+        f.krav(med('P1'));
+        const brev = f.svar({ P1: 'for sent' });
+        f.krav({ P1: 'annet varsel' });
+        f.gir({ P1: { maaTaStilling: brev } });
+        f.svar({ P1: 'for sent' });
+        f.svar({ P1: 'i tide' });
+        expect(f.vises(), 'den er gitt opp').toBe(false);
+        if (siste === 'senere varsel') f.varsle();
+        f.krav({ P1: siste });
+        f.gir({ P1: IKKE });
+      }
+    }
+  );
+
+  it('byggherren gjorde innsigelse mot to varsler i samme brev, og spørsmålet for P3 viser bare til kravposten med det samme varselet (VS-U137 punkt 1)', () => {
+    const f = forloep('34.4');
+    f.krav({ P1: 'varselet', P2: 'annet varsel' });
+    f.svar({ P1: 'for sent', P2: 'for sent' });
+    f.krav({ P1: 'varselet', P2: 'annet varsel', P3: 'varselet' });
+    const [uavklart] = uavklarteInnsigelser(sakenNaa(f.s.u()), 'vederlag');
+    expect(uavklart.gjortGjeldendeFor.map(f.navnet)).toEqual(['P1']);
+  });
+
+  it('byggherren har sagt i et svar bare på varselet at det kom i tide, og standpunktet vises for kravposten (VS-U96 punkt 8)', () => {
+    const f = forloep('34.3.3');
+    const dokument = f.svarPaaVarselet('i tide');
+    f.krav(med('P1'));
+    const gjelder = idene(f.s)[0];
+    expect(standpunkteneTilVarslene(sakenNaa(f.s.u()))).toEqual([
+      { gjelder, hjemmel: '34.3.3', iTide: true, dokument },
+    ]);
+  });
+
   it('IM-05 og IM-71: etter § 34.3.3 nevner e-posten bare P1, og byggherren må ta stilling til P2 i neste svar fra løsningen', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1', 'P2'));
@@ -396,6 +435,9 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
     f.svarer(true);
     expect(f.gir()).toBe('gjelder ikke');
     expect(f.s.u().spor.vederlag.enighet, 'byggherren godkjenner alt').not.toBeNull();
+    f.s.send('TE', trekk('vederlag'));
+    f.s.send('TE', fastSum(80000));
+    expect(f.gir(), 'et tredje varsel').toBe('gjelder ikke');
   });
 
   /** 10 dager er krevd, og byggherren mente at dagene kom for sent og at 4 dager måtte forstås. */
@@ -746,7 +788,8 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
     const foerste = id(s.send('TE', lagtTil(regning, '2026-09-26')));
     s.send('TE', lagtTil(regning, '2026-09-28'));
     s.send('TE', regning);
-    const retter = (dato: string) => s.send('TE', { type: 'retting', gjelder: foerste, dato });
+    const retter = (dato: string, sammeDag = false) =>
+      s.send('TE', { type: 'retting', gjelder: foerste, dato }, sammeDag);
     const svarerP1 = (iTide: boolean) =>
       svarer(s, 'vederlag', {
         kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => ({
@@ -766,6 +809,13 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
     expect(utfallet(s, 'vederlag', '34.4')).toEqual({ maaTaStilling: dokument });
     svarerP1(false);
     expect(utfallet(s, 'vederlag', '34.4')).toEqual({ staar: dokument });
+  });
+
+  it('IM-56: rettes datoen samme dag som svaret fra løsningen ble sendt, sto innsigelsen mot det forrige varselet (VS-U137 punkt 13)', () => {
+    const { s, retter, svarerP1 } = medEldreKrav();
+    const dokument = svarerP1(false);
+    retter('2026-09-29', true);
+    expect(utfallet(s, 'vederlag', '34.4')).toEqual({ maaTaStilling: dokument });
   });
 
   it('IM-76 for § 34.4: byggherren svarte nei etter rettingen, og datoen rettes tilbake, så det forrige varselet gjelder igjen', () => {
@@ -831,6 +881,7 @@ describe('byggherrens e-post nevner bare P1 (§ 34.3.3, IM-70 til IM-73)', () =>
       st.art === 'rettidighet' && !st.iTide ? [f.navnet(st.gjelder)] : []
     );
     expect(medInnsigelsen).toEqual(['P1']);
+    expect(f.vises(), 'partene er enige, så det er ikke noe å ta stilling til').toBe(false);
   });
 
   it('IM-73: P3 kommer før P2 er avklart, og byggherren må ta stilling til begge', () => {
