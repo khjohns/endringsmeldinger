@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Hele prøven av modellen og lesernes svar. Bruker om lag ett og et halvt minutt på fire kjerner.
+# Hele prøven av modellen og lesernes svar. Bruker om lag ett minutt på fire kjerner.
 # Feiler når modellen bryter fasiten, et eksempel, et moteksempel eller et krav, eller når en innlagt feil ikke blir fanget. Lesernes hull bare telles.
 #   ./proev-alt.sh [lengde]       Uten kjernen, som kjøres for seg (se kjernen.proeve.ts).
 cd "$(dirname "$0")" || exit 1

@@ -8,11 +8,13 @@ Resultatet står i [entydig.md](../entydig.md), og modellen med bevisene i [mode
 
 | Fil | Hva |
 | --- | --- |
-| `format.ts`, `bestilling-leser.md` | Formatet og bestillingen leserne får, sammen med vedtaket |
-| `leser-a.ts`, `leser-b.ts` | De uavhengige lesningene fra siste runde |
+| `runde-6/` | Bestillingen, teksten, formatet og lesningene av utkast 10. `sammenlign.ts` setter to lesninger, eller en lesning og `modell.ts`, mot hverandre |
+| `runde-5/` | Den forrige runden, med teksten leserne fikk da |
+| `format.ts`, `bestilling-leser.md` | Formatet og bestillingen for utkast 9, som bare hadde varslene |
+| `leser-a.ts`, `leser-b.ts` | Lesningene av utkast 9 |
 | `utsagn.ts`, `saken.ts` | Modellen for hele saken: de tre slagene utsagn, og definisjonene. Ikke en uavhengig lesning |
 | `modellen.ts` | Oversetter forløpene til leserne til utsagn, og svaret tilbake |
-| `fasit.ts`, `hele.ts`, `reglene.ts` | Fasiten for forholdet, trekk og lukking, kjørt med reglene A, B, C og D |
+| `fasit.ts`, `hele.ts` | Fasiten for forholdet, trekk, lukking og endringsordren |
 | `egenskaper.ts` | Egenskapene for hele saken, på alle forløp med opptil fire brev |
 | `oppgjoeret.ts`, `omdoept.ts` | Kravposter etter enhetspriser og regning, og at verdien på et svar ikke trenger å være et tall |
 | `automat.ts` | Ett spørsmål om gangen som en automat |

@@ -6,11 +6,13 @@ Til utkast 10, 24.12.2026. Lista er sortert etter hva som kan endre et svar oppd
 
 | Nr. | Det usikre | Det som taler mot | Hvor sikker |
 | --- | --- | --- | --- |
-| A | **Setningen i punkt 5.** Skal byggherrens svar gi et strøket krav tilbake? | Venter på oppdragsgiver. Begge utgavene er kjørt | 80 % på «Nei» |
+| A | **Forholdet er en forutsetning for beløpet.** «250 000 kr» uten et ja til forholdet er et svar *hvis forholdet gir rett* | Byggherren kan ha ment et ja. De må da si det. Det gjelder også i en vanlig sak: Beløpet er ikke med i summen før forholdet er godkjent | 90 % |
 | B | **Byggherrens svar på kravet strykes også** når avslaget godtas. Sa de 200 000 kr subsidiært, må de si det igjen | Byggherren kan mene at de 200 000 kr fortsatt gjelder. Totalentreprenøren trenger da et brev til. Det følger OV-U146 punkt 2 | 85 % |
 | C | **Ingenting er krevd** når totalentreprenøren har godtatt et beløp etter avkallet, og byggherren så endrer det | Totalentreprenøren må sende et nytt krav for å holde på beløpet, og det kravet får en ny dato | 75 % |
 | D | **En godtatt innsigelse strykes ikke.** Påberoper totalentreprenøren forholdet på nytt med det samme varselet, er kravposten avklart til 0 kr med en gang | Totalentreprenøren kan mene at alt begynte på nytt. De kan vise til et annet varsel, eller byggherren kan gi opp innsigelsen | 80 % |
 | E | **Det gjentatte avslaget.** Godtar totalentreprenøren det første av to like avslag, gjelder det | I dag gjelder godtakelsen bare det siste svaret (OV-U123 punkt 16). Det andre avslaget kan ha en ny begrunnelse | 80 % |
+| G | **En tapt kravpost er null, uansett hva annet som er åpent** | Partene kan også ha godtatt et beløp. Det vises, men summen er null til byggherren gir opp innsigelsen | 85 % |
+| H | **Fristen regner med dager det er uenighet om forholdet for** (GR-U39), men summen regner ikke med kronene | Det er to regler for det samme mønsteret. Unntaket er vedtatt 14.11 og er ikke endret | 75 % på at det bør stå |
 | F | **Oppgjørsformen er den samme uansett om varselet kom for sent** | Byggherren kan mene en annen form hvis varselet kom for sent. Da må de vente til innsigelsen er avgjort, eller skrive det i begrunnelsen | 80 % |
 
 ## 1. Kan endre et svar

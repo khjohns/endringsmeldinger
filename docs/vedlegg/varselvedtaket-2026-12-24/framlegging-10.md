@@ -7,15 +7,23 @@ Til [utkast 10](vedtaket.md), 24.12.2026. Rettspraksis og teori er ikke lest.
 - **Saken er det partene har sagt**, med datoen de sa det. Når et brev ble lagt til, betyr ikke noe.
 - **Det siste hver part selv har sagt, gjelder.** Ingen kan endre det den andre har sagt.
 - **To ting virker på hele saken:** Totalentreprenøren gir opp forholdet, eller byggherren gir en endringsordre.
-- **En kravpost er avklart** når ingen innsigelse mot varselet er åpen, og partene er enige om oppgjøret. Alt annet regnes ut av det.
+- **En kravpost er avklart** når forholdet, varslene og oppgjøret er avklart. Alt annet regnes ut av det.
 
 ## Svarene dine 24.12 er ført inn
 
 De fem valgene står slik du svarte. For regningsarbeid (34.4) er «for sent» alltid en merknad, og en konkret innsigelse skrives i begrunnelsen. Setningen om å svare på beløpet er borte.
 
-## Det er ett spørsmål igjen
+Et krav totalentreprenøren har gitt opp, kommer ikke tilbake fordi byggherren svarer på det.
 
-**Skal et krav totalentreprenøren har gitt opp, komme tilbake fordi byggherren svarer på det?** Du har fått det for seg selv. Begge utgavene av setningen står i vedtaket, og den som ikke velges, strykes. Resten av teksten er den samme.
+**Merknaden din om de 250 000 kr viste en feil i modellen.** Den er rettet:
+
+| Totalentreprenøren har godtatt avslaget. Så sier byggherren | Totalentreprenøren godtar beløpet | Løsningen viser |
+| --- | --- | --- |
+| «250 000 kr», uten et ord om forholdet | Ja | Enige om 250 000 kr *hvis forholdet gir rett*. Ikke avklart, og saken er fortsatt avsluttet |
+| «Fortsatt nei, men 250 000 kr hvis det var en endring» | Ja | Det samme |
+| «Det er en endring, og 250 000 kr er riktig» | Ja | Avklart, 250 000 kr |
+
+Godkjenner byggherren forholdet senere, er de 250 000 kr avklart uten et nytt brev om beløpet.
 
 ## Det som er nytt siden utkast 9
 
@@ -24,6 +32,7 @@ De fem valgene står slik du svarte. For regningsarbeid (34.4) er «for sent» a
 | **Hele saken er med,** ikke bare varslene | Del A i vedtaket | – |
 | **Kravet og svarene på det er strøket** når totalentreprenøren godtar avslaget på forholdet | Byggherren avslår forholdet 10. februar og sier 200 000 kr hvis de tar feil. Totalentreprenøren godtar avslaget 20. februar. Godkjenner byggherren forholdet 1. mars, må de også si 200 000 kr igjen før det kan godtas. Slik er det i dag | 85 % |
 | **Endringsordren er det som gjelder for saken** | En e-post fra før endringsordren endrer den ikke, uansett hva den sier. Slik er det i dag | 95 % |
+| **Forholdet er en forutsetning for beløpet,** på samme måte som varselet | Byggherren avslår forholdet og sier 300 000 kr og 20 dager hvis det gir rett. Kronene er ikke med i summen. Dagene er med i fristen, som du svarte 14.11 | 90 % |
 | **Et beløp sier hvilke innsigelser det forutsetter** | Byggherren sier 100 000 kr hvis varselet kom i tide, og 30 000 kr hvis det kom for sent. Bare ett av beløpene gjelder om gangen | 90 % |
 | **Oppgjørsformen svares én gang** | Mener byggherren at det skal være regningsarbeid, gjelder det også om varselet kom for sent | 80 % |
 
@@ -31,7 +40,7 @@ De fem valgene står slik du svarte. For regningsarbeid (34.4) er «for sent» a
 
 **Ingen muligheter er tatt bort.** Totalentreprenøren kan fortsatt påberope forholdet på nytt etter et trekk eller et godtatt avslag, og sende et trukket krav på nytt. Byggherren kan fortsatt ombestemme seg. Noe er blitt lettere: Etter et godtatt avslag kan totalentreprenøren godta et nytt beløp fra byggherren uten å sende kravet på nytt.
 
-**Én ting kan koste et brev til:** Legges den gamle godtakelsen til sist, står kravet i dag når byggherren har svart på det. Svarer du nei på spørsmålet over, må totalentreprenøren sende det på nytt eller godta byggherrens beløp.
+**Én ting kan koste et brev til:** Legges den gamle godtakelsen til sist, står kravet i dag når byggherren har svart på det. Med svaret ditt må totalentreprenøren sende det på nytt eller godta byggherrens beløp.
 
 ## Hva prøven viser
 

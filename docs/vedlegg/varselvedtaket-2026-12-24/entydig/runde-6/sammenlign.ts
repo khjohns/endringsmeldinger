@@ -11,8 +11,8 @@ const [, , fa, fb, lengde = '3'] = process.argv;
 const hent = async (f: string) => (await import(new URL(f, `file://${process.cwd()}/`).href)) as Leser;
 const a = await hent(fa), b = await hent(fb);
 type Setning = Utsagn & { utenfor?: true; anslag?: number };
-/** Bare det formatet for leserne har. */
-const rent = (s: Setning[]): Utsagn[] => s.filter((u) => !u.utenfor).map((u) => (u.hva === 'gir endringsordre' ? { hva: u.hva, fra: u.fra, dag: u.dag, brev: u.brev } : u));
+/** Bare det formatet for leserne har. Dagene i hver versjon av fristkravet er alltid et varsel etter 33.6.1. */
+const rent = (s: Setning[]): Utsagn[] => s.filter((u) => !u.utenfor).map((u) => (u.hva === 'krever' && u.spor === 'frist' ? { ...u, poster: u.poster.map((p) => ({ ...p, varsler: [...new Set([...p.varsler, `33.6.1:${u.versjon}`])] })) } : u.hva === 'gir endringsordre' ? { hva: u.hva, fra: u.fra, dag: u.dag, brev: u.brev } : u));
 function* saker(): Generator<[string, string, Utsagn[]]> {
   for (const r of FASIT) if (!r.brev.some((u) => u.utenfor || u.hva === 'varsler')) yield ['fasiten', `rad ${r.nr} ${r.navn}`, rent(r.brev as Setning[])];
   for (const r of SAKER) yield ['moteksemplene', r.navn, rent(r.brev.flatMap(({ dag, fra, s }, i) => s.map((x) => ({ ...x, dag, fra, brev: `b${i}` }))) as Setning[])];

@@ -1,6 +1,6 @@
 # Kildene til utkastet
 
-Hver regel i [vedtaket](vedtaket.md) har en kilde her. Tabellen «Modellen» har numrene fra utkast 9. I utkast 10 er de slik: 1 er 1, 2 er 8, 3 er 4 og 9, 4 er 2, 3 og 9, 5 er 10, 6 er 1 og 11, 7 er 12, og 8 er 7. Bestemmelsene er lest i NS 8407:2011 i `khjohns/kontrakt`, og gjengitt med egne ord. **T** er tolkning.
+Hver regel i [vedtaket](vedtaket.md) har en kilde her. Tabellen «Modellen» har numrene fra utkast 9. I utkast 10 er de slik: 1 er 1, 2 er 9, 3 er 4 og 10, 4 er 2, 3 og 10, 5 er 11, 6 er 1 og 12, 7 er 13, og 8 er 8. Bestemmelsene er lest i NS 8407:2011 i `khjohns/kontrakt`, og gjengitt med egne ord. **T** er tolkning.
 
 Svarene fra oppdragsgiver:
 
@@ -18,17 +18,20 @@ Svarene fra oppdragsgiver:
 
 | Punkt | Kilde |
 | --- | --- |
-| 2 og 9. To like svar er ett svar | T: Det er ikke to ulike ting. Codex om `bd75c36` |
+| 2 og 10. To like svar er ett svar | T: Det er ikke to ulike ting. Codex om `bd75c36` |
 | 3. Godtakelsen gjelder ett bestemt svar, også når byggherren har gjentatt det | KA-U88 punkt 7 (aksepten viser til svaret). At et gjentatt svar er det samme, endrer OV-U123 punkt 16 |
 | 4. En ny versjon, og et trekk av kravet | GR-U40, OV-U115 punkt 16, KA-U51 punkt 2 og OV-U144 punkt 3. To versjoner samme dag: **Ny** |
-| 5. Kravene er strøket | OV-U144 punkt 2 og 3, OV-U146 punkt 2, SL-05, SL-08, SL-13 og SL-20. At det gjelder også når godtakelsen legges til sist, endrer OV-U146 punkt 1 |
-| 5. Setningen som venter på svar | «Ja» er OV-U146 punkt 1, uten at rekkefølgen betyr noe. «Nei» er **ny** |
-| 5. Trekk | OV-U144 punkt 2, OV-U146 punkt 2 og SL-26 |
-| 5. Hvilken påberopelse | KA-U92. Når brevet ikke nevner noen: **Ny** |
-| 6. Endringsordren | Punkt 31.3, OV-U144 punkt 1, EO-U49 punkt 12 og 35, og SL-15 |
-| 7. Hva som kan sendes, og hva et brev betyr | OV-U143 og MM-U50 |
-| 9. Oppgjøret i stedet for beløpet | OV-U115 punkt 5, 23 og 24. Beløpet med innsigelsene det forutsetter: Codex 24.12, **ny** |
-| 11. Kravposter uten et beløp | OV-U115 punkt 2, 5 og 13 |
+| 6. Kravene er strøket | OV-U144 punkt 2 og 3, OV-U146 punkt 2, SL-05, SL-08, SL-13 og SL-20. At det gjelder også når godtakelsen legges til sist, endrer OV-U146 punkt 1 |
+| 6. Et strøket krav kommer ikke tilbake med byggherrens svar | [Oppdragsgiver 24.12](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8037954883), alternativ A |
+| 5. Forholdet er en forutsetning for beløpet | Merknaden i det samme svaret, GR-U34 punkt 12, KA-U88 punkt 12 og HF-U35 (svaret på spørsmål 6) |
+| 11. Tapt går foran | T: Er kravposten tapt, er resultatet null uansett |
+| 12. Dagene som regnes med i fristen | GR-U39 og GR-U34 punkt 12 |
+| 6. Trekk | OV-U144 punkt 2, OV-U146 punkt 2 og SL-26 |
+| 6. Hvilken påberopelse | KA-U92. Når brevet ikke nevner noen: **Ny** |
+| 7. Endringsordren | Punkt 31.3, OV-U144 punkt 1, EO-U49 punkt 12 og 35, og SL-15 |
+| 8. Hva som kan sendes, og hva et brev betyr | OV-U143 og MM-U50 |
+| 10. Oppgjøret i stedet for beløpet | OV-U115 punkt 5, 23 og 24. Beløpet med innsigelsene det forutsetter: Codex 24.12, **ny** |
+| 12. Kravposter uten et beløp | OV-U115 punkt 2, 5 og 13 |
 | Tabellen, 34.4 | [Oppdragsgiver 24.12](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8036089075) |
 | Hver kravpost for seg, totalentreprenøren sier selv om innsigelsen godtas, bare det avklarte er avtalt, byggherren kan åpne et krav, og innsigelsen står | [Oppdragsgiver 24.12](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8036089075), alternativ A på alle fem |
 
