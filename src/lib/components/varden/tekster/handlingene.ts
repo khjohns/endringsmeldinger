@@ -41,16 +41,14 @@ export const HANDLINGENE = haerdet({
   revidertKrav: 'Oppdater kravet',
   /**
    * Linja under handlingen i lista, bare der et vedtak krever den: virkningen av et
-   * trekk (GR-U5, GR-U25, KA-U22). Ellers står virkningen i skjemaet og i «Når du sender».
+   * trekk (GR-U5, GR-U25). Ellers står virkningen i skjemaet og i «Når du sender».
    */
   virkning: {
     // T-6 i BF-08.
     trekkForholdet:
       'Trekker også kravene om vederlag og frist, med det byggherren har godkjent. Saken avsluttes.',
-    trekkKravet: 'Kravet kan ikke tas opp igjen.',
     /** Etter byggherrens svar gir trekket også avkall på det byggherren har godkjent (prototypen v3). */
-    trekkKravetEtterSvar:
-      'Du gir avkall på hele kravet, også det byggherren har godkjent. Kravet kan ikke tas opp igjen.',
+    trekkKravetEtterSvar: 'Du gir avkall på hele kravet, også det byggherren har godkjent.',
   },
 });
 
@@ -78,9 +76,7 @@ export const TREKKET = haerdet({
   avkallForholdet: 'Trekket er et avkall på alle kravene i saken.',
   /** KA-U51 og T-6 i BF-08. */
   endelig: (forholdet: boolean) =>
-    forholdet
-      ? 'Trekket kan ikke gjøres om, og saken avsluttes.'
-      : 'Trekket kan ikke gjøres om, og kravet kan ikke tas opp igjen.',
+    forholdet ? 'Trekket kan ikke gjøres om, og saken avsluttes.' : 'Trekket kan ikke gjøres om.',
 });
 
 /** Byggherrens forespørsel etter punkt 33.6.2 i brevkontrollen (U-4 og U-6 i BF-47). */
@@ -112,14 +108,19 @@ export const STILLING = haerdet({
     `Akseptfristen i byggherrens svar var ${dato(frist)}. Brevet sier at aksepten er sendt etter fristen.`,
   beloep: (beloep: number, b: Brevref) =>
     `Partene er enige om en vederlagsjustering på ${kroner(beloep)} hvis du godtar svaret i ${brevref(b)}.`,
+  /** EO-U73 ledd 1: hele kravet mot postene i en endringsordre er avslått. */
+  avslaget: (b: Brevref) =>
+    `Partene er enige om at kravet er avslått hvis du godtar svaret i ${brevref(b)}.`,
+  staarSomFoer: (p: { navn: string; endringsordre: string; beloep: number | null }) =>
+    `${p.navn} i ${p.endringsordre} står ${p.beloep === null ? 'uten beløp' : `på ${kroner(p.beloep)}`} som før.`,
   /**
    * Beløpet i enigheten, og kravpostene uten fast beløp prinsipalt, som beløpet ikke regner med
    * (OV-U73, svar 6 A i #1663). Uten noe fast beløp står bare kravpostene, ikke 0 kr.
    */
-  beloepet: (beloep: number, uten: string[], b: Brevref): string[] => {
-    if (!uten.length) return [STILLING.beloep(beloep, b)];
+  beloepet: (beloep: number | null, uten: string[], b: Brevref): string[] => {
+    if (!uten.length) return [STILLING.beloep(beloep ?? 0, b)];
     const liste = uten.length > 1 ? `${uten.slice(0, -1).join(', ')} og ${uten.at(-1)}` : uten[0];
-    return beloep === 0
+    return beloep === null
       ? [
           `Godtar du, har ${liste} ikke et fast beløp prinsipalt, og dere er ikke enige om et beløp for ${uten.length > 1 ? 'dem' : 'den'}.`,
         ]

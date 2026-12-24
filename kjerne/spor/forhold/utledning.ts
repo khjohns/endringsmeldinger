@@ -137,7 +137,10 @@ export function opplysningerOmDatoen(
  * TEs siste opplysning om datoen i feltet (punkt 10 i samlevedtaket for retting av sendt brev,
  * MM-U59), eller `null` når TE ikke har oppgitt den.
  */
-export function sisteDatoopplysning(u: Utledning, felt: OppgittDatofelt): Datoopplysning | null {
+export function sisteDatoopplysning(
+  u: Pick<Utledning, 'datoopplysninger'>,
+  felt: OppgittDatofelt
+): Datoopplysning | null {
   return u.datoopplysninger.filter((o) => o.felt === felt).at(-1) ?? null;
 }
 

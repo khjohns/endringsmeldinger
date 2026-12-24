@@ -20,12 +20,11 @@
   import Korrespondansen from './Korrespondansen.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
-  import Tidslinje from './Tidslinje.svelte';
+  import Skjematidslinje from './Skjematidslinje.svelte';
   import Varselrader from './Varselrader.svelte';
   import {
     brevet,
     brevene,
-    datoerISporet,
     forholdetISaken,
     sisteKunnskapsdatoen,
     kunnskapsdatoTilbudt,
@@ -91,7 +90,6 @@
     alleBrev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument) ?? null
   );
   const forholdet = $derived(forholdetISaken(u));
-  const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes('vederlag')));
   // U-3, D-2: varslene som alt er gitt i saken, med brevet.
   const gitte = $derived(varsleneISporet(u, 'vederlag'));
   // U-10 og D-7 i BF-48: etter at datoen er oppgitt, står den fast i et varsel fra løsningen, med
@@ -245,7 +243,7 @@
     />
   {/snippet}
   {#snippet tidslinje()}
-    <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
+    <Skjematidslinje {u} spor="vederlag" regler={kjernesak.regler} {utfylt} />
   {/snippet}
 
   <Spoersmaal anker={id('varslene')} id={id('varslene-tittel')} tittel={VEDERLAGSVARSEL.varslene}>

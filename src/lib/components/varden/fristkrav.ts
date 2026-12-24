@@ -13,7 +13,7 @@ import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.t
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
 import {
-  erTomKorrespondanse,
+  skrevet,
   korrespondansefeilene,
   registreringen,
   tomKorrespondanse,
@@ -126,13 +126,10 @@ const utfyllingen = (v: Fristkravvalg) =>
     v.forbehold,
   ]);
 
-const skrevet = (x: Korrespondansevalg | null | undefined) =>
-  x && !erTomKorrespondanse(x) ? x : null;
-
 /**
  * Utkastet med varselet alene i skjemaet. `registrer` gir feltene for et varsel sendt utenfor
- * løsningen, og ellers registreres ikke et varsel som er påbegynt. Det kravet har om et varsel
- * gitt før, tas vare på.
+ * løsningen, og en registrering som er påbegynt, står også uten. Det kravet har om et varsel gitt
+ * før, tas vare på.
  */
 export const tilVarselet = (v: Fristkravvalg, registrer: boolean): Fristkravvalg => ({
   ...v,
@@ -142,7 +139,11 @@ export const tilVarselet = (v: Fristkravvalg, registrer: boolean): Fristkravvalg
       ? v.utenfor && { ...v.utenfor, vedlegg: [...v.utenfor.vedlegg] }
       : v.utenforIKravet
   ),
-  utenfor: registrer ? (v.utenfor ?? tomKorrespondanse()) : null,
+  utenfor: registrer
+    ? (v.utenfor ?? tomKorrespondanse())
+    : v.hva === 'varsel'
+      ? skrevet(v.utenfor)
+      : null,
 });
 
 /**

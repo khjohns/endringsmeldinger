@@ -15,8 +15,7 @@ const lag = (handlinger: string[], bygget: string[] = []) =>
   render(Brevtyper, {
     handlinger,
     bygget,
-    beskrivelseFor: (n: string) =>
-      n === 'trekke:vederlag' ? 'Kravet kan ikke tas opp igjen.' : null,
+    beskrivelseFor: (n: string) => (n === 'trekke:vederlag' ? 'Virkningen av trekket.' : null),
     onvelg: () => {},
   });
 
@@ -34,7 +33,7 @@ describe('Brevtyper', () => {
     expect(screen.getByRole('button', { name: 'Svar på kravet' })).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
     const trekk = screen.getByRole('button', { name: /^Trekk kravet/ });
-    expect(trekk).toHaveTextContent('Kravet kan ikke tas opp igjen.');
+    expect(trekk).toHaveTextContent('Virkningen av trekket.');
     expect(
       [...document.querySelectorAll('[data-handling]')].map((e) => e.getAttribute('data-handling'))
     ).toEqual(['svare:vederlag', 'krav:vederlag', 'varsle:vederlag', 'trekke:vederlag']);
@@ -43,9 +42,9 @@ describe('Brevtyper', () => {
   it('en brevtype som ikke er bygget, ser ut som de andre handlingene, og et klikk sier at den ikke er bygget (oppdragsgiver 06.11, #1636)', async () => {
     lag(['trekke:vederlag'], []);
     expect(screen.queryByRole('link')).toBeNull();
-    expect(screen.getByText('Kravet kan ikke tas opp igjen.')).toBeInTheDocument();
+    expect(screen.getByText('Virkningen av trekket.')).toBeInTheDocument();
     expect(screen.queryByText(HANDLINGENE.ikkeBygget)).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: /Kravet kan ikke tas opp igjen/ }));
+    await fireEvent.click(screen.getByRole('button', { name: /^Trekk kravet/ }));
     expect(screen.getByRole('status')).toHaveTextContent(HANDLINGENE.ikkeBygget);
   });
 

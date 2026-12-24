@@ -173,7 +173,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('journalen i SQL Server', () => {
     sak_id: b.sak_id,
     event_id: b.event_id,
     dokumentnoekkel: b.event_id,
-    innhold: '{"brev":{}}',
+    // Triggeren legger inn jobben for kommentaren, som krever Catenda-prosjektet i målet.
+    innhold: JSON.stringify({ brev: {}, maal: { catenda_project_id: randomUUID() } }),
     innhold_sha256: 'a'.repeat(64),
     ...overstyr,
   });

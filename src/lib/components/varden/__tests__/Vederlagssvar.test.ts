@@ -944,3 +944,62 @@ describe('svaret etter en innsigelse mot varselet etter punkt 34.1.2 i et tidlig
     );
   });
 });
+
+describe('datoen for varselet når kravposten skifter oppgjørsform (VS-U96 punkt 2 og 22, #3411)', () => {
+  const REGNINGSARBEID = { oppgjoersform: 'regningsarbeid' };
+  const JUSTERT = { oppgjoersform: 'enhetspriser', justert: true };
+  /** P1 viser til et varsel før oppstart med en rettet dato, og har `post` i neste kravversjon. */
+  function medRettetVarsel(post: Record<string, unknown>) {
+    const vedlegget = {
+      vedlegg_id: 'v-1',
+      filnavn: 'varsel.pdf',
+      innhold_sha256: '0'.repeat(64),
+    };
+    let journal = skrevet(
+      medGrunnlag,
+      'TE',
+      {
+        type: 'varsel',
+        varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }],
+        sendt: '2026-10-10',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Varsel om pumping',
+        dokumentasjon: ['v-1'],
+      },
+      new Map([['v-1', vedlegget]])
+    );
+    const varsel = utledJournal(journal, KJERNE).spor.vederlag.kravpostvarsler[0]!.id;
+    const krev = (p: Record<string, unknown>) => {
+      const foer = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav;
+      const id = foer ? { id: kravposterI(foer)[0]!.id } : {};
+      journal = skrevet(journal, 'TE', {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold: { kravposter: [{ ...id, beskrivelse: 'Pumping', ...p }] },
+        utdypning: 'Kravet gjelder pumpingen.',
+      });
+    };
+    krev({ ...REGNINGSARBEID, varsel: { art: 'gitt', varsel } });
+    journal = skrevet(journal, 'TE', { type: 'retting', gjelder: varsel, dato: '2026-10-09' });
+    krev(post);
+    return journal;
+  }
+  /** Teksten i skjemaet uten tidslinja, som viser varselet uansett oppgjørsform (U-10 i BF-52). */
+  const skjemateksten = () => {
+    const kopien = document.body.cloneNode(true) as HTMLElement;
+    kopien.querySelector('section[aria-label="Tidslinje"]')!.remove();
+    return kopien.textContent!;
+  };
+
+  it('kontrollsak: med samme oppgjørsform står datoen for varselet kravposten viser til', async () => {
+    await svarskjemaet(medRettetVarsel(REGNINGSARBEID));
+    await radio(/^Regningsarbeid/);
+    expect(skjemateksten()).toMatch(/Varslet\s*9\. oktober 2026/);
+  });
+
+  it('skifter P1 til justerte enhetspriser, står ikke datoen for varselet før oppstart', async () => {
+    await svarskjemaet(medRettetVarsel(JUSTERT));
+    expect(skjemateksten()).not.toMatch(/Varslet\s*\d+\. \w+ 2026/);
+    expect(skjemateksten()).not.toContain('9. oktober 2026');
+  });
+});

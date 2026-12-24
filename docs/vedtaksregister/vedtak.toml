@@ -29373,7 +29373,7 @@ valgt = "A"
 svar = '''
 Spørsmål 5 (avsenderens stilling): A. «For BH hentes stillingen fra HR-dataene. For TE oppgir hver bruker sin stilling selv. Mangler stillingen, står bare navnet.»'''
 folge = '''
-Spørsmålet ble stilt med spørsmålsverktøyet med alternativtekstene ordrett fra kartleggingen på #1173 (kommentaren 6707023086). Svaret står ordrett på #1173 (kommentaren 6710695205). Bygges i #1173.'''
+Spørsmålet ble stilt med spørsmålsverktøyet med alternativtekstene ordrett fra kartleggingen på #1173 (kommentaren 6707023086). Svaret står ordrett på #1173 (kommentaren 6710695205). Første setning, om stillingen fra HR-dataene, gjelder ikke lenger (GFK-U34 E4). Bygges i #1173.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -37887,6 +37887,11 @@ Oppdragsgiver 04.12, ordrett. Spørsmål 1–4: «A, A, B, A». Spørsmål 5–9
 forhold = [
   { art = "opphever", vedtak = "gfk-u30" },
   { art = "opphever", vedtak = "gfk-u5" },
+  { art = "opphever", vedtak = "gfk-u6" },
+  { art = "opphever", vedtak = "gfk-u10" },
+  { art = "opphever", vedtak = "gfk-u12" },
+  { art = "opphever", vedtak = "gfk-u13" },
+  { art = "opphever", vedtak = "gfk-u15" },
   { art = "endrer", vedtak = "gfk-u29" },
   { art = "endrer", vedtak = "gfk-u31" },
   { art = "endrer", vedtak = "eo-u39" },
@@ -48425,6 +48430,42 @@ Bare lesing. Koster: Fristen kan fortsatt gå tapt.'''
 forkastet = true
 
 [[gruppe.vedtak]]
+id = "DL-U22"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3435"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt av orkestratoren 24.12. Spørsmålet i #3435, ordrett: «Skal DL-U16 endres fra «bare legge til» til «forrige utgivelse virker mot den nye basen», kontrollert ved at CI kjører testene fra forrige utgivelse mot den?» Alternativene i #3435, ordrett:
+- «**A, anbefalt:** Ja. Prosedyrene får én fil hver med gjeldende tekst. De 117 migrasjonene slås sammen til én startfil før første ekte sak.»
+- «**B:** Bare godta `CREATE OR ALTER` når parametrene er de samme. Da ville 13 av 36 gått, og vakten sier ikke om svaret fra prosedyren er endret.»
+- «**C:** Som i dag.»'''
+valgt = "Forrige versjon må virke"
+svar = '''
+Oppdragsgiver 24.12, ordrett: «Forrige versjon må virke (anbefalt)» ([8021852695](https://github.com/khjohns/endringsmeldinger/issues/3435#issuecomment-8021852695)).'''
+forhold = [{ art = "endrer", vedtak = "dl-u16" }]
+folge = '''
+Endrer DL-U16: Kravet er at forrige versjon av løsningen virker mot den nye basen, og ikke at en migrasjon bare legger til. De eksisterende migrasjonene slås sammen, mens DL-U16 sa at de ikke berøres. Lest ut av #3435, og ikke oppdragsgivers ord: «En mindre lettelse» er alternativ B der, og «Som i dag» er alternativ C. Bygges i #3435.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Forrige versjon må virke"
+tekst = '''
+Forrige versjon må virke. CI prøver forrige versjon av løsningen mot den nye basen. Prosedyrene får én fil hver, og de 117 migrasjonene slås sammen før første ekte sak. Svakhet: Prøven finner bare det testene dekker.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "En mindre lettelse"
+tekst = '''
+En mindre lettelse.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Som i dag"
+tekst = '''
+Som i dag.'''
+forkastet = true
+
+[[gruppe.vedtak]]
 id = "EO-U70"
 dato = 2026-12-22
 hvem = "oppdragsgiver"
@@ -48797,6 +48838,39 @@ forkastet = true
 navn = "C"
 tekst = '''
 Korrespondansen legges til straks, og registreringsbrevet sendes når det er godkjent. Til da har saken ingen kode.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U121"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3437"]
+klasse = "beslutning"
+sporsmal = '''
+To spørsmål, stilt av orkestratoren 24.12.
+
+**1.** Spørsmål 1 i #3437, ordrett: «Skal navnet på dokumentet i Catenda bare være merkingen, uten ID-en til hendelsen bak? Endres det senere, får brevene i Catenda to former.»
+
+**2.** Gjengitt i #3437: Om ID-en skal ligge i metadataene i PDF-en når navnet i Catenda bare er merkingen. Oppdragsgiver spurte først, ordrett: «Kan ID ligge i metadata på PDF i stedet?» ([8021866556](https://github.com/khjohns/endringsmeldinger/issues/3437#issuecomment-8021866556)).'''
+valgt = "Bare merkingen, og ID-en i metadataene"
+svar = '''
+Oppdragsgiver 24.12, ordrett. Til 1: «Bare merkingen (anbefalt)» ([8021853395](https://github.com/khjohns/endringsmeldinger/issues/3437#issuecomment-8021853395)). Til 2: «Ja, i metadataene (anbefalt)» ([8023814341](https://github.com/khjohns/endringsmeldinger/issues/3437#issuecomment-8023814341)).
+
+Valgt samlet: Bare merkingen, og ID-en i metadataene.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+folge = '''
+Presiserer LV-U88 punkt 8. Gjelder brevet. Hva vedleggene kjennes igjen på, er ikke avgjort (#2008). Bygges i #3437.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Bare merkingen, og ID-en i metadataene"
+tekst = '''
+1. Bare merkingen. K201-KOE-005-03.pdf. Lett å lese og finne igjen. ID-en må da lagres et annet sted, så løsningen kjenner igjen brevet ved et nytt forsøk. 2. ID-en ligger i metadataene i PDF-en. Løsningen finner brevet på navnet og kontrollerer ID-en i PDF-en. Er ID-en en annen, stopper leveringen og sier fra, og filen overskrives ikke.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Merkingen og ID-en"
+tekst = '''
+Merkingen og ID-en.'''
 forkastet = true
 
 [[gruppe.vedtak]]
