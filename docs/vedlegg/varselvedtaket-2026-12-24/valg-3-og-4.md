@@ -1,6 +1,11 @@
 # Valg 3 og 4, og forslaget til skjemaet
 
-24.12.2026, til utkast 5. **Ikke avgjort.** Oppdragsgiver har svart A på begge, men framleggingen manglet det som står her. Teksten under er klar til å settes inn når svarene foreligger.
+24.12.2026, til utkast 5. **Avgjort 24.12: A på valg 3 og B på valg 4** ([svaret](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470)). Fila er grunnlaget, slik det ble skrevet før svaret. Teksten som gjelder, står i [vedtaket](vedtaket.md).
+
+**To ting ble annerledes:**
+
+- **Brevet om trekket får ingen ny setning.** Avkallet rekker så langt brevet sier (KA-U51 punkt 1). Brevet gir avkall på kravene og nevner ikke varslene, og løsningen avgjør ikke hva det betyr.
+- **Byggherren kan svare at trekket også gjaldt varselet.** Det er svaret «ikke varslet», som alt finnes i prinsipp 3, og ikke et nytt utsagn.
 
 ## Valg 4: Et eldre brev etter enighet
 

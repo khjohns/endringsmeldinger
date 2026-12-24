@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 834" width="390" height="834" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 858" width="390" height="858" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
 <title id="tittel">Ett varsel, ett svar</title>
 <desc id="beskrivelse">To varsler med hvert sitt svar. Byggherren svarer på varsel A at det kom for sent. Svaret gjelder P1 og en ny kravpost P2 som bygger på varsel A. Varsel B får et nytt svar, og det gjelder P3. Under står når løsningen spør byggherren, og når svaret står.</desc>
-<rect width="390" height="834" fill="#fff"/>
+<rect width="390" height="858" fill="#fff"/>
 <text x="16" y="28" font-size="20" fill="#16202c" font-weight="700" text-anchor="start">Ett varsel, ett svar</text>
 <text x="16" y="50" font-size="15" fill="#4c5663" text-anchor="start">Svaret følger varselet til hver kravpost</text>
 <text x="16" y="68" font-size="15" fill="#4c5663" text-anchor="start">som bygger på det.</text>
@@ -46,17 +46,19 @@
 <text x="32" y="584" font-size="15" fill="#16202c" text-anchor="start">kravposten bygger på</text>
 <circle cx="21" cy="603" r="2.5" fill="#16202c"/>
 <text x="32" y="608" font-size="15" fill="#16202c" text-anchor="start">datoen for varselet rettes</text>
-<text x="16" y="644" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Svaret står når</text>
-<circle cx="21" cy="663" r="2.5" fill="#16202c"/>
-<text x="32" y="668" font-size="15" fill="#16202c" text-anchor="start">kravet kommer i en ny versjon</text>
+<circle cx="21" cy="627" r="2.5" fill="#16202c"/>
+<text x="32" y="632" font-size="15" fill="#16202c" text-anchor="start">påberopelsen er trukket og sendt på nytt</text>
+<text x="16" y="668" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Svaret står når</text>
 <circle cx="21" cy="687" r="2.5" fill="#16202c"/>
-<text x="32" y="692" font-size="15" fill="#16202c" text-anchor="start">kravet trekkes og sendes på nytt</text>
+<text x="32" y="692" font-size="15" fill="#16202c" text-anchor="start">kravet kommer i en ny versjon</text>
 <circle cx="21" cy="711" r="2.5" fill="#16202c"/>
-<text x="32" y="716" font-size="15" fill="#16202c" text-anchor="start">et brev ikke nevner innsigelsen</text>
-<rect x="16" y="752" width="16" height="14" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
-<text x="40" y="764" font-size="13" fill="#4c5663" text-anchor="start">Totalentreprenøren varsler</text>
-<rect x="16" y="776" width="16" height="14" rx="6" fill="#fdf0dc" stroke="#2f3b48" stroke-width="1.5"/>
-<text x="40" y="788" font-size="13" fill="#4c5663" text-anchor="start">Byggherren svarer</text>
-<rect x="16" y="800" width="16" height="14" rx="6" fill="#f4f5f7" stroke="#2f3b48" stroke-width="1.5"/>
-<text x="40" y="812" font-size="13" fill="#4c5663" text-anchor="start">Kravpost i kravet</text>
+<text x="32" y="716" font-size="15" fill="#16202c" text-anchor="start">kravet trekkes og sendes på nytt</text>
+<circle cx="21" cy="735" r="2.5" fill="#16202c"/>
+<text x="32" y="740" font-size="15" fill="#16202c" text-anchor="start">et brev ikke nevner innsigelsen</text>
+<rect x="16" y="776" width="16" height="14" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="40" y="788" font-size="13" fill="#4c5663" text-anchor="start">Totalentreprenøren varsler</text>
+<rect x="16" y="800" width="16" height="14" rx="6" fill="#fdf0dc" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="40" y="812" font-size="13" fill="#4c5663" text-anchor="start">Byggherren svarer</text>
+<rect x="16" y="824" width="16" height="14" rx="6" fill="#f4f5f7" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="40" y="836" font-size="13" fill="#4c5663" text-anchor="start">Kravpost i kravet</text>
 </svg>

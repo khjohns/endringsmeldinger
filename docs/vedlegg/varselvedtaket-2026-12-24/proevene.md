@@ -1,6 +1,37 @@
 # Prøvene av utkastet
 
-**Utkast 5 står først.** Prøvene av de tidligere utkastene står under, med tallene fra da. Prøvekoden er den for utkast 5.
+**Utkast 6 står først.** Prøvene av de tidligere utkastene står under, med tallene fra da. Prøvekoden er den for utkast 6.
+
+## Utkast 6: de nye svarene på valg 3 og 4
+
+**Kan det gjøres enklere? Ja.** Teksten er kortere enn utkast 5, selv om fire regler er nye. Dette er slått sammen eller strøket:
+
+- Når løsningen spør, er nå én tanke: Svaret mangler, eller noe svaret bygget på, er endret. Trekket er ett eksempel på det.
+- At trekket også gjaldt varselet, er svaret «ikke varslet». Det trengs ikke et nytt utsagn.
+- «Uavklart» og unntaket for en aksept i løsningen er strøket. En registrert enighet står.
+- Kravet er selv varselet når totalentreprenøren ikke viser til et annet. Da trengs ikke en egen setning om eldre brev, eller om flere grunner.
+
+**Hvorfor begrunnelsen i svaret ikke holder** når trekket også gjaldt varselet: Løsningen leser ikke fritekst (KA-U16). Et svar som godtar beløpet, ville da gitt enighet selv om byggherren mente at varselet ikke kunne brukes.
+
+**Radene:** 81 av 121 forløp gir samme svar som i dag, som for utkast 4 og 5. `aapne-punkter.ts` har 50 kontroller uten avvik.
+
+**Leserne:**
+
+| Prøve | Riktig | Hva som ble rettet etterpå |
+| --- | --- | --- |
+| Hele teksten, 30 forløp | 41 av 43 | Forløp 27: om en innsigelse i brevet som legges til, er med. Forløp 29: hvilken dato som teller for P2. I tillegg sa teksten ikke tydelig om et rent «vi godtar» omfatter innsigelsen, og hva «ikke varslet» er |
+| Ny leser, de åtte forløpene som ble berørt | 13 av 13 | At en innsigelse fra før står når byggherren svarer «ikke varslet» |
+
+**Ikke prøvd på en leser:** den siste rettingen, setningen om hvilke varsler tabellen har, «formen eller innholdet» i prinsipp 7, og at setningen om flere grunner er strøket fordi den følger av prinsipp 1.
+
+| Forløp | Fasiten | Kilden |
+| --- | --- | --- |
+| 5, 15b og 23 (endret) | Enigheten står, og innsigelsen vises ved den | Valg 4 B |
+| 14 (endret) | Ja. Innsigelsen gjelder, og løsningen spør. Byggherren kan svare at det ikke er varslet. Det er ikke en innsigelse | Valg 3 A |
+| 24c (endret) | Ikke enighet. E-posten er dokumentasjon til byggherren svarer | OV-U123 punkt 2 |
+| 28 | Løsningen spør, og innsigelsen mot A gjelder så lenge | Fable, utkast 5 |
+| 29 | Begge datoene vises, og løsningen avgjør ikke hvilken som teller | Avgjort av orkestratoren |
+| 30 | Varselet av 10. mars, hvis totalentreprenøren viser til det. Ellers kravet selv | Spørsmål 1 A, VS-U98 |
 
 ## Utkast 5: svaret på spørsmål 2a
 
@@ -233,4 +264,4 @@ Kjørt med [`radene.ts`](proeve/radene.ts): 121 forløp uten 34.4, med 109 rader
 - De andre radene, blant annet dem for 34.4, er ikke kjørt.
 - Rettspraksis og teori er ikke lest.
 - Kildelista for utkast 4 er ikke kontrollert av andre. Fable leste den for utkast 1.
-- Codex og Fable har ikke sett utkast 5.
+- Codex og Fable har ikke sett utkast 6.

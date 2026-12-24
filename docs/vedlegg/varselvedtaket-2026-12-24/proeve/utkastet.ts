@@ -55,7 +55,8 @@ export function alternativet(hendelser: readonly Hendelse[], valg: Valg = {}): R
     else if (h.art === 'rettet dato') {
       for (const n of svarene.keys()) if (n.split('|')[1].split('#')[0] === h.varsel) rettetVed.set(n, t);
     } else if (h.art === 'trekk av påberopelsen') {
-      // Trekket er ikke et utsagn om varslene. Den nye påberopelsen sier hva den bygger på (prinsipp 2).
+      // Trekket er ikke et utsagn om varslene. Den nye påberopelsen sier hva den bygger på (prinsipp 2), og løsningen spør (prinsipp 4).
+      for (const q of versjoner.flatMap((v) => v.bygger)) rettetVed.set(noekkel(q.hjemmel, q.varsel), t);
       staar.clear();
     } else if (h.art === 'krav') {
       const k = staar.get(h.spor) ?? ++nr;
@@ -140,7 +141,8 @@ export function alternativet(hendelser: readonly Hendelse[], valg: Valg = {}): R
       const egne = typeof egen === 'object' ? egen.brev : staarFor(n, q.gjelder)?.brev;
       const foer = (endret > nevnt ? fra?.brev : undefined) ?? egne ?? '';
       if ((rettetVed.get(n) ?? 0) > nevnt) return `SPØR ${foer}`.trim();
-      if (endret > nevnt) return `SPØR ${fra?.brev ?? (typeof egen === 'object' ? egen.brev : '')}`.trim();
+      // Innsigelsen fra før, og en innsigelse uten avgrensning mot varselet kravposten nå bygger på.
+      if (endret > nevnt) return `SPØR ${[...new Set([fra?.brev, egne].filter(Boolean))].join(' og ')}`.trim();
       if (egen === 'tatt ut') return '-';
       if (egen) return `STÅR ${egen.brev}`;
       if (s.varselet?.sier === 'i tide' && !s.poster.size) return '-';

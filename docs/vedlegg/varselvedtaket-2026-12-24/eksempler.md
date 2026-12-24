@@ -1,6 +1,6 @@
 # Eksempler til «Varsler og innsigelser»
 
-Utkast 5, 24.12.2026. **Et eksempel er aldri en norm.** Det viser hvordan [prinsippene](vedtaket.md#prinsippene) virker. Gir et eksempel et annet svar enn teksten, gjelder teksten.
+Utkast 6, 24.12.2026. **Et eksempel er aldri en norm.** Det viser hvordan [prinsippene](vedtaket.md#prinsippene) virker. Gir et eksempel et annet svar enn teksten, gjelder teksten.
 
 TE er totalentreprenøren, BH er byggherren, og P1–P4 er kravposter. ID-ene viser til radene i beslutningstabellene. «Endret» betyr at raden har et annet svar i dag.
 
@@ -21,16 +21,19 @@ TE er totalentreprenøren, BH er byggherren, og P1–P4 er kravposter. ID-ene vi
 | Som over, men BH har sagt at varselet kom i tide. BH sier 1. desember at det likevel kom for sent. | Det er en innsigelse fra 1. desember. Løsningen avgjør ikke om den kom i tide. | 4, 5, 7 | Ingen rad fra før |
 | BH sier 20. oktober at innsigelsen gjelder P1 og ikke P2. 26. oktober sier BH bare at varselet kom for sent. | Innsigelsen gjelder P1 fra 20. oktober. P2 er fortsatt holdt utenfor, til BH sier noe annet om den. | 3, 5 | IV-83, endret |
 | BH har sagt at varsel A kom for sent, og at varsel B kom i tide. TE lar P1 på 160 000 kr bygge på B i stedet for A, i ett eller to steg. | Løsningen spør BH. Innsigelsen gjelder P1 til BH har svart for P1. | 4 | Ingen rad fra før |
-| BH sier 5. februar at innsigelsen bare gjelder P1, og 12. februar at den også gjelder P2. | Innsigelsen for P2 er fra 12. februar. Brevet nevner også 5. februar. | 5 | IV-46, endret |
-| TE trekker påberopelsen og påberoper forholdet på nytt med det samme varselet. | Innsigelsen står. Løsningen viser trekket og avgjør ikke hva det betyr. | 2, 3, 7 | IV-33, IV-62 og SL-44, endret |
+| BH sier 5. februar at innsigelsen bare gjelder P1, og 12. februar at den også gjelder P2. | Brevet viser begge datoene for P2. Løsningen avgjør ikke hvilken som teller. | 5, 7 | IV-46, endret |
+| TE varsler 22. februar, trekker påberopelsen 1. april og påberoper forholdet på nytt 10. april med det samme varselet. | Løsningen spør BH og viser trekket med datoen ved varselet. Har BH gjort innsigelse før, gjelder den så lenge. | 2, 3, 4, 7 | IV-33, IV-62 og SL-44, endret |
+| Som over. BH mener at trekket også gjaldt varselet. | BH svarer at det ikke er varslet, fordi trekket også gjaldt varselet. Det er ikke en innsigelse om at varselet kom for sent, og det har ingen frist etter punkt 5. Løsningen avgjør ikke hvem som har rett. | 3, 7 | Ingen rad fra før |
+| P1 bygger på varsel B, som BH har sagt kom i tide. TE lar P1 bygge på varsel A, der BH har en innsigelse uten avgrensning. | Løsningen spør BH. Innsigelsen mot A gjelder P1 så lenge. | 3, 4 | Ingen rad fra før |
+| TE sendte et varsel etter 34.1.3 10. mars og krever vederlag 2. juni. | TE kan si at kravet bygger på varselet av 10. mars, også etter 34.1.2. | 1, 2, tabellen | Endrer VS-U98 |
 | TE krever 80 000 kr. BH har gjort innsigelse 2. november. BH legger 23. november til en e-post av 20. november, som godtar 80 000 kr og ikke nevner varselet. | BH svarer i skjemaet, med «Den står» fylt ut. Svaret er fra 23. november. Står den, er partene ikke enige. | 4, 5, 6 | IM-21, IM-22 |
-| Som over, men TE legger til e-posten. | E-posten står som dokumentasjon til BH velger at den er et svar (OV-U123 punkt 2). Løsningen viser ikke enighet, og innsigelsen står. BH svarer om den neste gang BH sender eller legger til et svar. | 3, 4, 6 | Ingen rad fra før |
+| Som over, men TE legger til e-posten. | E-posten står som dokumentasjon til BH velger at den er et svar (OV-U123 punkt 2). Løsningen viser ikke enighet, og innsigelsen står. BH svarer om den neste gang BH sender eller legger til et svar. | 3, 4 | Ingen rad fra før |
 | BH legger til en e-post som godtar 80 000 kr og ikke nevner varselet. BH har aldri gjort innsigelse. | BH kan la varselet være ubesvart. Partene er enige om 80 000 kr. | 4, 6 | IM-31 |
 | BH har gjort innsigelse 2. november. E-posten av 20. november nevner den ikke, og TE godtok den 21. november, også uten å nevne den. BH legger til begge og svarer at innsigelsen står. | Løsningen viser ikke enighet. TE har ikke godtatt innsigelsen. | 6 | IM-27 |
 | BH har gjort innsigelse 2. november. BH legger 23. november til e-posten av 20. november og sier samtidig at innsigelsen er gitt opp. | Står det i e-posten, er den gitt opp 20. november. Ellers er den gitt opp 23. november, og enigheten er fra da. | 5, 6 | IM-24. IM-23, endret |
 | Kravet er på 100 000 kr, og BH har godtatt 80 000 kr. 25. november legger BH til et brev av 2. november med en innsigelse, og gir den opp. | Innsigelsen er gitt opp 25. november. | 5 | IM-33, avklart |
 | En e-post av 20. november sier at varselet for P1 kom for sent, og TE godtar den dagen etter. BH svarer for P2 først 23. november. | Enigheten er fra 21. november, med innsigelsen for P1 og uten for P2. | 6 | IM-70, IM-72 |
-| Byggherrens e-post ga enighet. Så legger BH til et eldre brev med en innsigelse. | BH svarer om den står. Står den, viser løsningen ikke enighet. Har TE godtatt i løsningen, står enigheten. | 4, 6 | IM-32, endret |
+| BH legger til en e-post av 20. november som godtar 80 000 kr, og partene er enige. 5. desember legger BH til et brev av 2. november med en innsigelse. | «Enighet registrert 20. november» står. Løsningen viser ved siden av at brevet med innsigelsen er lagt til, og avgjør ikke om enigheten omfatter den. Det vises også i summene og når saken er avsluttet. | 6, 7 | IM-32 |
 | Kravet er 400 000 kr. BH sier at varselet kom for sent, og godtar 300 000 kr hvis det kom i tide. TE godtar svaret. | Løsningen viser enighet om svaret slik det står, også om at varselet kom for sent. Den viser ikke enighet om 300 000 kr. | 6 | KA-U88 punkt 7 |
 | TE krever 10 dager. BH sier at de kom for sent. TE krever 14 dager i en ny versjon. | De 14 dagene er et nytt utsagn, og BH svarer på det. | 3, tabellen | IM-47, IM-48 |
 | BH sier at svaret på forespørselen kom for sent. TE krever så flere dager. | Innsigelsen mot svaret på forespørselen står. | 3, tabellen | IM-52 |

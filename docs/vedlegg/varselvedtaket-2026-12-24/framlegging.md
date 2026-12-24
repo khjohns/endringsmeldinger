@@ -15,11 +15,13 @@ Oppdragsgiver har svart 24.12 ([kommentaren](https://github.com/khjohns/endrings
 | **1.** Totalentreprenøren sier hvilket varsel kravet bygger på | **A** |
 | **2a.** Må byggherren svare om innsigelsen når et brev legges til? | **B, endret:** «Ja, «Den står» er fylt ut». Svaret får dagens dato og er ikke en del av brevet. Legger totalentreprenøren til brevet, spør løsningen byggherren neste gang de svarer |
 | **2b.** Når er innsigelsen gitt opp? | **A** |
-| **3.** Varslene fra før etter at påberopelsen er trukket | **Åpent.** Oppdragsgiver svarte A, men legges fram på nytt, fordi framleggingen ikke nevnte KA-U51 ([valgene](valg-3-og-4.md)) |
-| **4.** Enigheten når et eldre brev legges til | **Åpent.** Oppdragsgiver svarte A, men legges fram på nytt, fordi A har hull framleggingen ikke nevnte ([valgene](valg-3-og-4.md)) |
+| **3.** Varslene fra før etter at påberopelsen er trukket | **A: «Ja, trekket vises».** Løsningen spør byggherren, som kan svare at trekket også gjaldt varselet ([nytt svar](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470)) |
+| **4.** Enigheten når et eldre brev legges til | **B: «Den står, med merknad»** ([nytt svar](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470)) |
 | De fem punktene under «Dette sier du også ja til» | Ja |
 
-Vedtaksteksten er rettet for 2a i utkast 5. Det endrer prinsipp 4 og én setning i prinsipp 6.
+Vedtaksteksten er rettet for 2a i utkast 5, og for 3 og 4 i utkast 6. Grunnene til at 3 og 4 ble stilt på nytt, står i [valgene](valg-3-og-4.md).
+
+**Rettelse til 2a:** Totalentreprenøren kan bare legge til byggherrens brev som dokumentasjon. Det er ikke et svar før byggherren selv velger det (OV-U123 punkt 2). Innsigelsen står så lenge, og byggherren svarer om den neste gang de sender eller legger til et svar.
 
 **Utfallet av 2a:** Grunnen til A var at brevet bare skal si det som står i det. Det ivaretas av 2b. Med A ville ingenting få byggherren til å svare. **Svakhet:** Byggherren kan bekrefte uten å lese.
 
