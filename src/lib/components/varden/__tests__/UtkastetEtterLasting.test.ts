@@ -193,12 +193,12 @@ it('en opplasting i den andre fanen hindrer ikke utkastet i denne', async () => 
   });
   const lagret = JSON.parse(localStorage.getItem(key)!);
   vi.spyOn(document, 'hasFocus').mockReturnValue(false);
-  lagret.utkast.valg.opplasting = { venter: ['tegning.pdf'], feil: [] };
+  lagret.utkast.valg.opplasting = { venter: ['avbrutt.pdf'], feil: [] };
   const newValue = JSON.stringify(lagret);
   localStorage.setItem(key, newValue);
   dispatchEvent(new StorageEvent('storage', { key, newValue }));
-  await waitFor(() => expect(localStorage.getItem(key)).not.toMatch(/tegning/));
-  expect(screen.queryByText(/tegning\.pdf/)).toBeNull();
+  await waitFor(() => expect(localStorage.getItem(key)).not.toMatch(/avbrutt/));
+  expect(screen.queryByText(/avbrutt\.pdf/)).toBeNull();
 });
 
 describe('et utkast som er sendt, er borte', () => {
