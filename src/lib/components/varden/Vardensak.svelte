@@ -34,7 +34,7 @@
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
-  import { fokuser } from './mangler';
+  import { fokuser, fokusErTapt } from './mangler';
   import { brevTilKontrollen } from './sendeflyt.svelte';
   import {
     KRAVTITTEL,
@@ -609,8 +609,34 @@
   let nyttSpor = false;
   $effect(() => {
     if (!utenPaaberopelse) return;
-    const tapt = !document.activeElement || document.activeElement === document.body;
-    if (tapt && !nyttSpor) utenPaaberopelse.focus();
+    if (fokusErTapt() && !nyttSpor) utenPaaberopelse.focus();
+  });
+  /** Kvitteringen eller meldingen når den står, ellers overskriften på siden. */
+  function fokuspunktet() {
+    if (kvittertBrev) return arbeidsflate?.querySelector<HTMLElement>('[data-leveringen]');
+    if (melding) return meldingen;
+    // Endringsordren har ingen overskrift som kan få fokus fra før.
+    const overskrift =
+      arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]') ??
+      arbeidsflate?.querySelector<HTMLElement>('h2');
+    if (overskrift) overskrift.tabIndex = -1;
+    return overskrift;
+  }
+  // Alle veiene ut av et skjema, brevkontrollen og kvitteringen fjerner det som hadde fokus, også
+  // Tilbake i nettleseren (#3301). Har brukeren flyttet fokus, blir det der. En ny sak kommer hit
+  // med kvitteringen fra skjemaet på en annen side.
+  let skalUt = untrack(() => !!kvittering);
+  $effect(() => {
+    if (arbeid.art !== 'les') {
+      skalUt = true;
+      return;
+    }
+    const kvitteringenStaar = !!kvittertBrev;
+    if (!skalUt || !arbeidsflate) return;
+    skalUt = kvitteringenStaar;
+    untrack(() => {
+      if (fokusErTapt()) fokuspunktet()?.focus();
+    });
   });
   const brev = $derived(u ? brevene(u) : []);
   // Forholdet heter det TE påberoper i sporlista, som i sporhodet (OV-U78).
@@ -853,16 +879,7 @@
     }
     // Knappen forsvinner når saken er hentet. Har brukeren flyttet fokus imens, blir det der.
     await tick();
-    if (!hentet || (document.activeElement && document.activeElement !== document.body)) return;
-    await fokuser(() => {
-      if (melding && !kvittertBrev) return meldingen;
-      // Kvitteringen og endringsordren har ingen overskrift som kan få fokus fra før.
-      const overskrift =
-        arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]') ??
-        arbeidsflate?.querySelector<HTMLElement>('h2');
-      if (overskrift) overskrift.tabIndex = -1;
-      return overskrift;
-    });
+    if (hentet && fokusErTapt()) await fokuser(fokuspunktet);
   }
 
   /**
@@ -2197,7 +2214,7 @@
               ? SAKEN.lastefeilUgyldig(!!saksliste)
               : kjernesak.lasteutfall === 'nettverk'
                 ? SAKEN.lastefeilNett
-                : SAKEN.lastefeilBeklager}
+                : (kjernesak.teamhindring ?? SAKEN.lastefeilBeklager)}
         </p>
         <!-- Et brev som er sendt før lastingen feilet, står som sendt (review av #2202). -->
         {#if kjernesak.utdatert && kjernesak.feil}<p role="status">{kjernesak.feil}</p>{/if}
@@ -2471,6 +2488,10 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1.3;
+  }
+  .knyttet-overskrift:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
   .knyttet ul {
     display: grid;

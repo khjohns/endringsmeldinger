@@ -40,6 +40,7 @@
     part,
     laster = false,
     feil = false,
+    teamhindring = null,
     prosjektNavn,
     sakslenke,
     nyttKrav,
@@ -58,6 +59,8 @@
     part: Part | null;
     laster?: boolean;
     feil?: boolean;
+    /** Forklaringen når lista over teamene hindrer tilgangen (DL-U21). */
+    teamhindring?: string | null;
     prosjektNavn: string;
     sakslenke: (sakId: string) => string;
     /** Lenken til skjemaet for ny sak (#1481). */
@@ -185,7 +188,7 @@
       {#if feil}
         <Lastefeil
           tittel={SAKSLISTE.lastefeil}
-          forklaring={SAKSLISTE.lastefeilBeklager}
+          forklaring={teamhindring ?? SAKSLISTE.lastefeilBeklager}
           ramme={false}
           {onproevIgjen}
         />

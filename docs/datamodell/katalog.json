@@ -148,6 +148,19 @@
     "unike_indekser": [],
     "fremmednøkler": []
    },
+   "koe.arbeidslease": {
+    "kolonner": [
+     ["oppgave", "nvarchar(200)", "NOT NULL"],
+     ["lease", "uniqueidentifier", "NOT NULL"],
+     ["utloeper", "datetime2(3)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["oppgave"],
+    "unike": [
+     ["lease"]
+    ],
+    "unike_indekser": [],
+    "fremmednøkler": []
+   },
    "koe.brevdokument": {
     "kolonner": [
      ["leveringsoppdrag_id", "uniqueidentifier", "NOT NULL"],
@@ -1120,6 +1133,64 @@
     "unike": [],
     "unike_indekser": [],
     "fremmednøkler": []
+   },
+   "koe.teamhenting": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["forsoekt", "datetime2(3)", "NULL"],
+     ["feilet", "bit", "NOT NULL"],
+     ["fullstendig", "bit", "NOT NULL"],
+     ["koblingsmerke", "bigint", "NOT NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.projects",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
+   "koe.teamliste": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["team_id", "nvarchar(32)", "NOT NULL"],
+     ["hentet", "datetime2(3)", "NOT NULL"],
+     ["hentemerke_foer", "bigint", "NOT NULL"],
+     ["hentemerke_etter", "bigint", "NOT NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id", "team_id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.projects",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
+   "koe.teammedlem": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["team_id", "nvarchar(32)", "NOT NULL"],
+     ["subjekt", "nvarchar(32)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id", "team_id", "subjekt"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id", "team_id"],
+      "til": "koe.teamliste",
+      "til_kolonner": ["prosjekt_id", "team_id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
    },
    "koe.tilgangslogg": {
     "kolonner": [
