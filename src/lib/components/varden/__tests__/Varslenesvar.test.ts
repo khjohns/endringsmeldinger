@@ -31,6 +31,7 @@ import Varselsvar from '#lib/components/varden/Varselsvar.svelte';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { TIDSLINJE, TRAADEN } from '#lib/components/varden/tekster/index.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
+import { forloep } from '#kjerne/tester/innsigelsesforloep.ts';
 
 afterEach(cleanup);
 
@@ -153,6 +154,42 @@ const posten = (betegnelse: string) =>
   within(screen.getByRole('region', { name: new RegExp(`${betegnelse} `) }));
 
 describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt 38)', () => {
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: svaret sier at innsigelsen byggherren må ta stilling til, ikke gjelder kravposten (#3454, VS-U137 punkt 10 og 12)',
+    async (hjemmel) => {
+      const f = forloep(hjemmel);
+      f.krav({ P1: 'kravet' });
+      f.svarPaaVarselet({ P1: 'for sent' });
+      f.trekk();
+      f.krav({ P1: 'kravet' });
+      const sendt = await skjemaet(f.s.journal);
+      await fireEvent.click(screen.getByRole('radio', { name: /^Nei, / }));
+      if (hjemmel === '34.3.3')
+        await fireEvent.click(screen.getByRole('radio', { name: 'Godtar justeringen' }));
+      await seBrevet();
+      expect(sendt[0]?.kommando).toMatchObject({
+        svar: [{ vurderinger: { kravposter: [{ varslet_i_tide: true }] } }],
+      });
+      expect(f.s.avvist('BH', sendt[0]!.kommando as never), 'kjernen godtar svaret').toBeNull();
+    }
+  );
+
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: panelet sier at svaret gir opp innsigelsen for kravposten (#3454, VS-U137 punkt 12)',
+    async (hjemmel) => {
+      const f = forloep(hjemmel);
+      f.krav({ P1: 'kravet' });
+      f.svarPaaVarselet({ P1: 'for sent' });
+      await skjemaet(f.s.journal);
+      const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
+      expect(panelet).not.toHaveTextContent('Du gir opp innsigelsen');
+      await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
+      if (hjemmel === '34.3.3')
+        await fireEvent.click(screen.getByRole('radio', { name: 'Godtar justeringen' }));
+      expect(panelet).toHaveTextContent(/Du gir opp innsigelsen i brev \d+ om at/);
+    }
+  );
+
   it('ett punkt per kravpost kravet er varselet for, ikke for posten med fast sum (punkt 22 og 38)', async () => {
     await skjemaet(medVederlagskravet());
     expect(

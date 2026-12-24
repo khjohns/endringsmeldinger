@@ -28,6 +28,7 @@
   import Stoettekort from './Stoettekort.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
+  import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     kravetIKortform,
@@ -59,7 +60,6 @@
     VARSELSVARET,
     VEDERLAGET,
     innsigelsenOmVarselet,
-    oppgivelsestekst,
     standpunkttekst,
   } from './tekster';
 
@@ -99,6 +99,7 @@
   // Brevet svaret gjelder: kravversjonen når kravet selv er varselet (VS-U96 punkt 38).
   const varselbrevet = $derived(brevMedUtsagn(u, varselet.kravversjon ?? varselet.id));
   const foer = $derived(standpunktetMedBrevet(u, varselet.foer));
+  const innsigelsene = $derived(innsigelseneISkjemaet(u, spor, null, varselet.id));
   const hovedvarseletFoer = $derived(standpunktetMedBrevet(u, varselet.hovedvarseletFoer));
   const utkast = $derived(varselsvaret(utenTekster(valg), varselet, kjernesak.regler));
   const nyttSvarI = (k: Record<string, unknown>) => {
@@ -151,7 +152,6 @@
         )?.vilkaar ?? []);
   const varseletGjelderHvis = $derived(gjelderHvis('rettidighet'));
   const justeringenGjelderHvis = $derived(gjelderHvis('justering'));
-  const oppgir = $derived(iTide === true && foer?.iTide === false && foer.brev ? foer : null);
 
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
@@ -165,13 +165,9 @@
           heller: l.heller,
         };
       const s = l.standpunkt;
-      const tekst =
-        s.art === 'rettidighet' && s.hjemmel === hjemmel && oppgir
-          ? oppgivelsestekst(hjemmel, oppgir.brev!, true)
-          : standpunkttekst(s, true);
       return {
         punkt: s.art === 'rettidighet' ? s.hjemmel : 'justering',
-        tekst,
+        tekst: oppgivelsen(s, innsigelsene) ?? standpunkttekst(s, true),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,
@@ -365,8 +361,7 @@
       {:else}
         <!-- En innsigelse som står, er en setning, ikke et valg (`Varselstandpunkt`). -->
         {@const hoved = i.art === 'varsel' && i.hjemmel === '34.1.2' && hjemmel !== '34.1.2'}
-        <a
-          href={`#${uid}-${hoved ? 'hovedvarsel' : 'varsel'}${(hoved ? hovedvarseletFoer : foer)?.iTide === false ? '-standpunkt' : ''}`}
+        <a href={`#${uid}-${hoved ? 'hovedvarsel' : 'varsel'}`}
           >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : hjemmel)}</a
         >
       {/if}
@@ -400,6 +395,7 @@
         overskrift={`${uid}-sp-varselet`}
         {hjemmel}
         {foer}
+        innsigelsene={innsigelseneVed(innsigelsene, hjemmel, varselet.id)}
         bind:varsletITide={valg.varsletITide}
         bind:godtarJustering={valg.godtarJustering}
         {varselValgfri}
@@ -430,6 +426,7 @@
           overskrift={`${uid}-sp-hovedvarsel`}
           hjemmel="34.1.2"
           foer={hovedvarseletFoer}
+          innsigelsene={innsigelseneVed(innsigelsene, '34.1.2')}
           bind:varsletITide={
             () => valg.hovedvarseletITide ?? null, (x) => (valg.hovedvarseletITide = x)
           }

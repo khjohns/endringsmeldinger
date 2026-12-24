@@ -6,7 +6,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
@@ -24,6 +23,7 @@ import {
   vederlagssvar,
   type Data,
 } from './brevsak.ts';
+import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
 type Saken = ReturnType<typeof sak>;
 

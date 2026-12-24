@@ -46,8 +46,6 @@
   } from '#kjerne/frosset/brevtittel.ts';
   import {
     hjemmelenForVarselet,
-    innsigelsenGjelderIkke,
-    uavklarteForPostene,
     varseletSvaretPaa,
     varsleneIBrevet,
     varsleneIVederlagskravet,
@@ -71,6 +69,7 @@
   import Varslenesvar from './Varslenesvar.svelte';
   import Varselbrevsvar from './Varselbrevsvar.svelte';
   import Fristsvar from './Fristsvar.svelte';
+  import { varsleneSomVelgesPaaNytt } from './innsigelser';
   import { tomtFristsvar, valgFraFristsvaret } from './fristsvar';
   import Forholdssvar from './Forholdssvar.svelte';
   import { erTomtForholdssvar, tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
@@ -1083,7 +1082,9 @@
     forholdssvar: {
       // Det nye svaret har samme skjema som svaret, utfylt med det forrige (HF-U29, U-13 i BF-08).
       noekler: ['svare:forhold', 'revidere:forhold'],
-      ...svaretPaaKravet('forhold', 'forholdssvar', valgFraForholdssvaret),
+      ...svaretPaaKravet('forhold', 'forholdssvar', (f) =>
+        valgFraForholdssvaret(f, varsleneSomVelgesPaaNytt(u!, 'forhold', f.dokument))
+      ),
       skjema: forholdssvar,
     },
     // Det nye svaret på kravet har samme skjema som svaret (HF-U29, G-8 i BF-46).
@@ -1093,10 +1094,7 @@
         valgFraSvaret(
           f,
           u!.spor.vederlag.gjeldendeKrav!,
-          new Set([
-            ...innsigelsenGjelderIkke(u!, f.dokument).keys(),
-            ...uavklarteForPostene(u!).keys(),
-          ])
+          varsleneSomVelgesPaaNytt(u!, 'vederlag', f.dokument)
         )
       ),
       skjema: vederlagssvar,
@@ -1104,7 +1102,11 @@
     fristsvar: {
       noekler: ['svare:frist', 'revidere:frist'],
       ...svaretPaaKravet('frist', 'fristsvar', (f) =>
-        valgFraFristsvaret(f, u!.spor.frist.gjeldendeKrav!)
+        valgFraFristsvaret(
+          f,
+          u!.spor.frist.gjeldendeKrav!,
+          varsleneSomVelgesPaaNytt(u!, 'frist', f.dokument)
+        )
       ),
       skjema: fristsvar,
     },

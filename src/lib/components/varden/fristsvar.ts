@@ -38,6 +38,9 @@ export interface Fristsvarvalg {
   varselITide: boolean | null;
   /** Varselet og spørsmålet `varselITide` og `taus.varsel` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
+  /** Som `varselspoersmaal`, for `foresporselITide` og for `spesifisertITide`. */
+  foresporselspoersmaal?: string;
+  spesifiseringsspoersmaal?: string;
   /** Svaret på forespørselen etter punkt 33.6.2, når svaret har et standpunkt til det. */
   foresporselITide: boolean | null;
   /**
@@ -196,12 +199,19 @@ export function fristsvaret(
 
 /**
  * Valgene i skjemaet for et nytt svar på kravet, fylt ut med standpunktene i svaret det erstatter,
- * så byggherren endrer det byggherren vil (HF-U29, G-8 i BF-46). Dagene for hver frist er dagene
+ * så byggherren endrer det byggherren vil (HF-U29, G-8 i BF-46), unntatt standpunktene i `velgesPaaNytt`
+ * (`varsleneSomVelgesPaaNytt`). Dagene for hver frist er dagene
  * byggherren vurderte, også når de står subsidiært. Begrunnelsene og forbeholdet skrives på nytt.
  */
-export function valgFraFristsvaret(svar: Svar, krav: Krav): Fristsvarvalg {
+export function valgFraFristsvaret(
+  svar: Svar,
+  krav: Krav,
+  velgesPaaNytt: ReadonlySet<string>
+): Fristsvarvalg {
   const iTide = (hjemmel: string) =>
-    standpunktet(svar, 'rettidighet', (s) => s.hjemmel === hjemmel)?.iTide ?? null;
+    velgesPaaNytt.has(hjemmel)
+      ? null
+      : (standpunktet(svar, 'rettidighet', (s) => s.hjemmel === hjemmel)?.iTide ?? null);
   const spesifisering = standpunktet(svar, 'spesifisering');
   const frister: Record<string, Fristvalg> = {};
   for (const f of innholdIFristen(krav).frister) {
@@ -221,7 +231,7 @@ export function valgFraFristsvaret(svar: Svar, krav: Krav): Fristsvarvalg {
     foresporselITide: iTide('33.6.2'),
     begrunnelseIkkeSvar: standpunktet(svar, 'ikke_svar') !== undefined,
     hindret: standpunktet(svar, 'hindring')?.oppfylt ?? null,
-    spesifisertITide: spesifisering?.iTide ?? null,
+    spesifisertITide: velgesPaaNytt.has('33.6.1') ? null : (spesifisering?.iTide ?? null),
     frister,
   };
 }
