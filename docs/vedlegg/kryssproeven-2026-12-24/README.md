@@ -12,6 +12,10 @@ ikke merges. Prøver modellen (`claude/varselvedtaket-3462`) mot fasiten i måli
 | `korte.ts` | De korte forløpene til kjernen, i alle rekkefølger |
 | `leseren.py`, `kjoer.sh` | Kjører kjernen i tre utgaver: `av` (`main`), `pr3482` og `e2` (den lille rettingen) |
 | `kjernen.ts` | Kjernen mot modellen: avvist, feil sak og feil visning, og hvilken regel som forklarer avviket |
+| `avkallet.ts`, `bmerket.py` | Forløpene der totalentreprenøren godtar et beløp etter at avslaget er godtatt, i modellen og i kjernen |
+| `tredje.ts` | Den tredje fasiten: Codex sin lesning av 22 forløp |
+| `ny-feil.ts` | Der den lille rettingen gir feil og dagens kjerne riktig |
+| `paa-nytt.sh`, `forloepene.sh` | Prøver en ny utgave av modellen mot alt over |
 | `regel-b.diff` | Ligger oppå den lille rettingen: Et svar på kravet holder det ikke lenger i live. Kjørt på det første settet (`resultater/regel-b.txt`) |
 | `sl-12-og-25.json`, `innsigelsene.json` | Forløpene i kommentaren |
 
@@ -19,6 +23,14 @@ ikke merges. Prøver modellen (`claude/varselvedtaket-3462`) mot fasiten i måli
 ./hent.sh /tmp/k && KILDER=/tmp/k node del1.ts -v
 KILDER=/tmp/k node alle.ts 5 vederlag -v
 ./kjoer.sh /tmp/kryss
+```
+
+**En ny utgave av modellen** prøves med én kommando, på om lag ti sekunder. Kjernen kjøres ikke på nytt: Resultatene ligger i
+`resultater/kjernen.tar.gz`. Modellen må eksportere `sak`, `gyldige`, `posten`, `oppgitt` og `frafaltDa`.
+
+```bash
+./paa-nytt.sh <commit>          # bare tallene
+VIS=-v ./paa-nytt.sh <commit>   # med forløpene
 ```
 
 ## Valgene i oversettelsen

@@ -1,0 +1,193 @@
+Modellen på bd75c36
+
+## 1. Målingens forløp
+┌─────────┬────────┬────────┬───────┬────────┬──────┬──────────────────┬──────────────────┬──────────────────────┬───────────────────────┐
+│ (index) │ forløp │ svarer │ enige │ uenige │ åpne │ åpne, samme svar │ åpne, ulikt svar │ modellen er uavklart │ ulikt i en rekkefølge │
+├─────────┼────────┼────────┼───────┼────────┼──────┼──────────────────┼──────────────────┼──────────────────────┼───────────────────────┤
+│ A       │ 1500   │ 1411   │ 1411  │ 0      │ 89   │ 89               │ 0                │ 0                    │ 0                     │
+│ B       │ 1500   │ 1426   │ 1396  │ 30     │ 74   │ 74               │ 0                │ 0                    │ 0                     │
+│ C       │ 600    │ 352    │ 350   │ 2      │ 248  │ 107              │ 141              │ 137                  │ 0                     │
+└─────────┴────────┴────────┴───────┴────────┴──────┴──────────────────┴──────────────────┴──────────────────────┴───────────────────────┘
+34  C åpen (to ulike utsagn samme dag): forhold.svar
+30  B svarer: bortfalt
+26  C åpen (to ulike utsagn samme dag): vederlag.krav
+20  C åpen (to ulike utsagn samme dag): frist.krav
+8  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart
+6  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, vederlag.enige
+4  C åpen (to ulike utsagn samme dag): frist.krav, frist.svart
+4  C åpen (to ulike utsagn samme dag): frist.svart, frist.enige
+4  C åpen (to ulike utsagn samme dag): vederlag.svart, vederlag.enige
+3  C åpen (to ulike utsagn samme dag): frist.krav, frist.svart, innsigelse
+3  C åpen (to ulike utsagn samme dag): frist.krav, frist.svart, frist.enige
+2  C åpen (to ulike utsagn samme dag): frist.enige
+2  C åpen (to ulike utsagn samme dag): frist.krav, forhold.svar
+2  C åpen (to ulike utsagn samme dag): frist.krav, innsigelse
+2  C åpen (to ulike utsagn samme dag): forhold.svar, forhold.avslagetGodtatt
+2  C åpen (to ulike utsagn samme dag): vederlag.krav, frist.krav
+2  C åpen (to ulike utsagn samme dag; byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): vederlag.krav, vederlag.svart, bortfalt, forhold.svar, forhold.avslagetGodtatt
+2  C åpen (to ulike utsagn samme dag): vederlag.krav, forhold.svar
+2  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, forhold.svar
+2  C åpen (to ulike utsagn samme dag): innsigelse
+1  C åpen (to ulike utsagn samme dag; beløpet er godtatt mens innsigelsen er åpen (utkast 9 endrer dagens regel)): vederlag.krav
+1  C åpen (to ulike utsagn samme dag; beløpet er godtatt mens innsigelsen er åpen (utkast 9 endrer dagens regel)): forhold.svar
+1  C svarer: bortfalt
+1  C åpen (to ulike utsagn samme dag): frist.svart
+1  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, frist.krav, bortfalt, forhold.svar, forhold.avslagetGodtatt
+1  C åpen (to ulike utsagn samme dag; byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): vederlag.krav, vederlag.svart, vederlag.enige, bortfalt
+1  C åpen (to ulike utsagn samme dag; byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): frist.krav, frist.svart, frist.enige, bortfalt
+1  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, bortfalt, forhold.svar, forhold.avslagetGodtatt
+1  C åpen (to ulike utsagn samme dag): frist.svart, innsigelse
+1  C åpen (to ulike utsagn samme dag): forhold.krav, forhold.svar
+1  C svarer: vederlag.krav, vederlag.svart, vederlag.enige, bortfalt
+1  C åpen (to ulike utsagn samme dag; byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): vederlag.krav, vederlag.svart, vederlag.enige, bortfalt, forhold.svar, forhold.avslagetGodtatt
+1  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, vederlag.enige, forhold.svar
+
+## 2. Forløpene målingen ikke svarer på
+┌────────────────────────────────────────────────────────────────────────────────────────────┬────────┬──────────────────────────────┬───────────────────────┐
+│ (index)                                                                                    │ forløp │ samme som regel B i målingen │ A og B gir ulikt svar │
+├────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────┼───────────────────────┤
+│ A: byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)                       │ 71     │ 71                           │ 71                    │
+│ A: beløpet er godtatt mens innsigelsen er åpen (utkast 9 endrer dagens regel)              │ 17     │ 17                           │ 0                     │
+│ A: om innsigelsen følger varselet etter at kravet falt bort (utkast 9 endrer dagens regel) │ 1      │ 1                            │ 0                     │
+│ B: byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)                       │ 67     │ 67                           │ 67                    │
+│ B: beløpet er godtatt mens innsigelsen er åpen (utkast 9 endrer dagens regel)              │ 7      │ 7                            │ 0                     │
+└────────────────────────────────────────────────────────────────────────────────────────────┴────────┴──────────────────────────────┴───────────────────────┘
+{
+  alle: 3000,
+  'A og B gir ulikt svar': 143,
+  'av dem der målingen svarer': 5,
+  'svaret på selve kravet holder det i live': 107,
+  'B med og uten kravet om et nytt svar': 0
+}
+
+## 3. Alle forløp med opptil fem brev
+{
+  lengde: 5,
+  spor: 'vederlag',
+  'forløp': 13758,
+  enige: 11821,
+  uenige: 1733,
+  'åpne': 204,
+  'åpne med samme svar': 154
+}
+{
+  'avslaget godtas etter en ny versjon av påberopelsen (KA-U92)': 448,
+  'trekk når kravet har flere versjoner': 1030,
+  annet: 43,
+  'godtakelsen gjelder et avslag byggherren har gjentatt (OV-U123 punkt 16)': 152,
+  'et nytt avslag etter godtakelsen (SL-37)': 60
+}
+{
+  lengde: 5,
+  spor: 'frist',
+  'forløp': 26098,
+  enige: 22692,
+  uenige: 2695,
+  'åpne': 711,
+  'åpne med samme svar': 643
+}
+{
+  'avslaget godtas etter en ny versjon av påberopelsen (KA-U92)': 488,
+  'trekk når kravet har flere versjoner': 1920,
+  annet: 49,
+  'godtakelsen gjelder et avslag byggherren har gjentatt (OV-U123 punkt 16)': 172,
+  'et nytt avslag etter godtakelsen (SL-37)': 66
+}
+
+## 4. B og B′
+┌──────────────────────┬────────┬────────────────────────────────┬───────────────────┬───────────────┬────────────────┬─────────────────┬────────────────────┐
+│ (index)              │ forløp │ godtar et beløp etter avkallet │ … og også før det │ B og B′ ulike │ modellen som B │ modellen som B′ │ modellen som ingen │
+├──────────────────────┼────────┼────────────────────────────────┼───────────────────┼───────────────┼────────────────┼─────────────────┼────────────────────┤
+│ målingens sett A     │ 1500   │ 4                              │ 0                 │ 0             │ 0              │ 0               │ 0                  │
+│ målingens sett B     │ 1500   │ 1                              │ 0                 │ 0             │ 0              │ 0               │ 0                  │
+│ målingens sett C     │ 600    │ 0                              │ 0                 │ 0             │ 0              │ 0               │ 0                  │
+│ alle korte, vederlag │ 100880 │ 476                            │ 8                 │ 378           │ 0              │ 378             │ 0                  │
+│ alle korte, frist    │ 19697  │ 24                             │ 0                 │ 20            │ 0              │ 20              │ 0                  │
+└──────────────────────┴────────┴────────────────────────────────┴───────────────────┴───────────────┴────────────────┴─────────────────┴────────────────────┘
+
+## 5. Den tredje fasiten
+2b  Codex: godkjent, K. modellen: godkjent, ikke noe krav. e2: godkjent, ikke noe krav
+3b  Codex: godkjent, K 250. modellen: godkjent, ikke noe krav
+4b  Codex: avslått, godtatt, K 250. modellen: avslått, godtatt, ikke noe krav
+6a  Codex: ikke avgjort. modellen: avslått, godtatt, ikke noe krav. av: avslått, godtatt, ikke noe krav. pr3482: avslått, godtatt, ikke noe krav. e2: avslått, godtatt, ikke noe krav
+10b  Codex: godkjent, K 200, enige. modellen: godkjent, ikke noe krav. e2: godkjent, ikke noe krav
+11b  Codex: ikke avgjort. modellen: godkjent, ikke noe krav. av: godkjent, K 200, enige. pr3482: godkjent, K 200, enige. e2: godkjent, ikke noe krav
+14a  Codex: avslått, godtatt, ikke noe krav. e2: avslått, godtatt, K
+14b  Codex: avslått, godtatt, ikke noe krav. e2: avslått, godtatt, K
+17b  Codex: avslått, K. modellen: avslått, ikke noe krav. e2: avslått, ikke noe krav
+20b  Codex: frafalt, K. modellen: frafalt, ikke noe krav
+21a  Codex: venter, K2. av: avslått, godtatt, ikke noe krav. pr3482: avslått, godtatt, ikke noe krav. e2: avslått, godtatt, ikke noe krav
+21b  Codex: avslått, godtatt, ikke noe krav. modellen: venter, K2. e2: avslått, godtatt, K2
+Like med Codex: modellen 35 av 42, av 39 av 40, pr3482 39 av 40, e2 33 av 40
+
+## 6. Kjernen der B og B′ er ulike
+av 300 rekkefølger
+   | 16 | byggherren svarte etter avkallet | avkallet lagt til etter | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet står
+   | 32 | byggherren svarte etter avkallet | avkallet lagt til etter | godtatt | kravet står
+   | 36 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | FORHOLD_AVVIST | kravet borte
+   | 12 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet står
+   | 24 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | godtatt | kravet står
+   | 24 | byggherren svarte før avkallet | avkallet lagt til etter | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet borte
+   | 48 | byggherren svarte før avkallet | avkallet lagt til etter | godtatt | kravet borte
+   | 108 | byggherren svarte før avkallet | avkallet lagt til før godtakelsen av beløpet | FORHOLD_AVVIST | kravet borte
+pr3482 300 rekkefølger
+   | 16 | byggherren svarte etter avkallet | avkallet lagt til etter | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet står
+   | 32 | byggherren svarte etter avkallet | avkallet lagt til etter | godtatt | kravet står
+   | 36 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | FORHOLD_AVVIST | kravet borte
+   | 12 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet står
+   | 24 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | godtatt | kravet står
+   | 24 | byggherren svarte før avkallet | avkallet lagt til etter | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet borte
+   | 48 | byggherren svarte før avkallet | avkallet lagt til etter | godtatt | kravet borte
+   | 108 | byggherren svarte før avkallet | avkallet lagt til før godtakelsen av beløpet | FORHOLD_AVVIST | kravet borte
+e2 300 rekkefølger
+   | 16 | byggherren svarte etter avkallet | avkallet lagt til etter | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet står
+   | 32 | byggherren svarte etter avkallet | avkallet lagt til etter | godtatt | kravet står
+   | 36 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | FORHOLD_AVVIST | kravet borte
+   | 12 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet står
+   | 24 | byggherren svarte etter avkallet | avkallet lagt til før godtakelsen av beløpet | godtatt | kravet står
+   | 24 | byggherren svarte før avkallet | avkallet lagt til etter | IKKE_GJELDENDE_PAA_SENDEDATOEN | kravet borte
+   | 48 | byggherren svarte før avkallet | avkallet lagt til etter | godtatt | kravet borte
+   | 108 | byggherren svarte før avkallet | avkallet lagt til før godtakelsen av beløpet | FORHOLD_AVVIST | kravet borte
+
+## 7. Den lille rettingen mot dagens kjerne
+{ nyFeil: 12, rekker: 72, iRiktigRekkefoelge: 6, rettet: 8 } [
+  'NEI3→start K4→null P5→null G6→NEI3 av godtatt e2 godtatt',
+  'K3→null NEI4→start P5→null G6→NEI4 av godtatt e2 godtatt',
+  'NEI3→start P4→null K5→null G6→NEI3 av godtatt e2 godtatt',
+  'K3→null NEI4→start P5→null G6→NEI4 av godtatt e2 godtatt'
+]
+
+## 8. Kjernen mot modellen
+A av {"forløp":1500,"umulig i riktig rekkefølge":0,"avvist":369,"feil sak":123,"feil sak uten avvisning":94,"feil visning":286,"feil i riktig rekkefølge":18,"OV-U146 punkt 1":67,"KA-U88 punkt 7":16,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":43,"ingen av reglene, avvist":32,"bortfall":69,"beløp":55,"enighet":31,"innsigelse":34,"forholdet":11}
+korte k4f av {"forløp":1382,"umulig i riktig rekkefølge":0,"avvist":487,"feil sak":136,"feil sak uten avvisning":68,"feil visning":132,"feil i riktig rekkefølge":66,"OV-U146 punkt 1":10,"KA-U88 punkt 7":18,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":108,"ingen av reglene, avvist":74,"bortfall":22,"beløp":8,"enighet":48,"innsigelse":65,"forholdet":16}
+korte k4v av {"forløp":1190,"umulig i riktig rekkefølge":0,"avvist":615,"feil sak":81,"feil sak uten avvisning":62,"feil visning":82,"feil i riktig rekkefølge":47,"OV-U146 punkt 1":6,"KA-U88 punkt 7":0,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":75,"ingen av reglene, avvist":45,"bortfall":18,"beløp":4,"enighet":2,"innsigelse":0,"forholdet":71}
+korte kavk av {"forløp":30,"umulig i riktig rekkefølge":0,"avvist":30,"feil sak":30,"feil sak uten avvisning":14,"feil visning":20,"feil i riktig rekkefølge":30,"OV-U146 punkt 1":0,"KA-U88 punkt 7":2,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":30,"ingen av reglene, avvist":30,"bortfall":30,"beløp":30,"enighet":27,"innsigelse":5,"forholdet":0}
+B av {"forløp":1500,"umulig i riktig rekkefølge":127,"avvist":96,"feil sak":22,"feil sak uten avvisning":15,"feil visning":6,"feil i riktig rekkefølge":12,"OV-U146 punkt 1":7,"KA-U88 punkt 7":7,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":8,"ingen av reglene, avvist":7,"bortfall":12,"beløp":0,"enighet":7,"innsigelse":2,"forholdet":1}
+C av {"forløp":600,"umulig i riktig rekkefølge":0,"avvist":154,"feil sak":186,"feil sak uten avvisning":179,"feil visning":112,"feil i riktig rekkefølge":165,"OV-U146 punkt 1":12,"KA-U88 punkt 7":9,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":166,"ingen av reglene, avvist":46,"bortfall":116,"beløp":67,"enighet":48,"innsigelse":14,"forholdet":63}
+A e2 {"forløp":1500,"umulig i riktig rekkefølge":0,"avvist":282,"feil sak":92,"feil sak uten avvisning":67,"feil visning":286,"feil i riktig rekkefølge":18,"OV-U146 punkt 1":49,"KA-U88 punkt 7":16,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":29,"ingen av reglene, avvist":28,"bortfall":49,"beløp":49,"enighet":30,"innsigelse":31,"forholdet":0}
+korte k4f e2 {"forløp":1382,"umulig i riktig rekkefølge":0,"avvist":459,"feil sak":129,"feil sak uten avvisning":66,"feil visning":132,"feil i riktig rekkefølge":66,"OV-U146 punkt 1":8,"KA-U88 punkt 7":18,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":103,"ingen av reglene, avvist":73,"bortfall":21,"beløp":8,"enighet":48,"innsigelse":64,"forholdet":12}
+korte k4v e2 {"forløp":1190,"umulig i riktig rekkefølge":0,"avvist":563,"feil sak":61,"feil sak uten avvisning":52,"feil visning":82,"feil i riktig rekkefølge":47,"OV-U146 punkt 1":4,"KA-U88 punkt 7":0,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":57,"ingen av reglene, avvist":41,"bortfall":17,"beløp":4,"enighet":2,"innsigelse":0,"forholdet":53}
+korte kavk e2 {"forløp":30,"umulig i riktig rekkefølge":0,"avvist":30,"feil sak":30,"feil sak uten avvisning":14,"feil visning":20,"feil i riktig rekkefølge":30,"OV-U146 punkt 1":0,"KA-U88 punkt 7":2,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":30,"ingen av reglene, avvist":30,"bortfall":30,"beløp":30,"enighet":27,"innsigelse":5,"forholdet":0}
+B e2 {"forløp":1500,"umulig i riktig rekkefølge":127,"avvist":13,"feil sak":12,"feil sak uten avvisning":7,"feil visning":6,"feil i riktig rekkefølge":12,"OV-U146 punkt 1":0,"KA-U88 punkt 7":7,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":5,"ingen av reglene, avvist":5,"bortfall":5,"beløp":0,"enighet":7,"innsigelse":0,"forholdet":0}
+A pr3482 {"forløp":1500,"umulig i riktig rekkefølge":0,"avvist":324,"feil sak":123,"feil sak uten avvisning":94,"feil visning":286,"feil i riktig rekkefølge":18,"OV-U146 punkt 1":67,"KA-U88 punkt 7":16,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":43,"ingen av reglene, avvist":32,"bortfall":69,"beløp":55,"enighet":31,"innsigelse":34,"forholdet":11}
+korte k4f pr3482 {"forløp":1382,"umulig i riktig rekkefølge":0,"avvist":475,"feil sak":136,"feil sak uten avvisning":68,"feil visning":132,"feil i riktig rekkefølge":66,"OV-U146 punkt 1":10,"KA-U88 punkt 7":18,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":108,"ingen av reglene, avvist":74,"bortfall":22,"beløp":8,"enighet":48,"innsigelse":65,"forholdet":16}
+korte k4v pr3482 {"forløp":1190,"umulig i riktig rekkefølge":0,"avvist":609,"feil sak":81,"feil sak uten avvisning":62,"feil visning":82,"feil i riktig rekkefølge":47,"OV-U146 punkt 1":6,"KA-U88 punkt 7":0,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":75,"ingen av reglene, avvist":45,"bortfall":18,"beløp":4,"enighet":2,"innsigelse":0,"forholdet":71}
+korte kavk pr3482 {"forløp":30,"umulig i riktig rekkefølge":0,"avvist":30,"feil sak":30,"feil sak uten avvisning":14,"feil visning":20,"feil i riktig rekkefølge":30,"OV-U146 punkt 1":0,"KA-U88 punkt 7":2,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":30,"ingen av reglene, avvist":30,"bortfall":30,"beløp":30,"enighet":27,"innsigelse":5,"forholdet":0}
+B pr3482 {"forløp":1500,"umulig i riktig rekkefølge":127,"avvist":40,"feil sak":21,"feil sak uten avvisning":15,"feil visning":6,"feil i riktig rekkefølge":12,"OV-U146 punkt 1":7,"KA-U88 punkt 7":7,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":7,"ingen av reglene, avvist":6,"bortfall":12,"beløp":0,"enighet":7,"innsigelse":1,"forholdet":1}
+C pr3482 {"forløp":200,"umulig i riktig rekkefølge":0,"avvist":40,"feil sak":66,"feil sak uten avvisning":64,"feil visning":33,"feil i riktig rekkefølge":61,"OV-U146 punkt 1":2,"KA-U88 punkt 7":4,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":61,"ingen av reglene, avvist":10,"bortfall":39,"beløp":17,"enighet":14,"innsigelse":6,"forholdet":24}
+
+Ulike saker etter rekkefølgen, uten at noe er avvist:
+A av 28 der byggherren svarte etter godtakelsen: 25
+korte k4f av 30 der byggherren svarte etter godtakelsen: 6
+korte k4v av 24 der byggherren svarte etter godtakelsen: 21
+B av 8 der byggherren svarte etter godtakelsen: 7
+C av 138 der byggherren svarte etter godtakelsen: 9
+A e2 1 der byggherren svarte etter godtakelsen: 0
+korte k4f e2 30 der byggherren svarte etter godtakelsen: 0
+korte k4v e2 8 der byggherren svarte etter godtakelsen: 0
+A pr3482 28 der byggherren svarte etter godtakelsen: 25
+korte k4f pr3482 30 der byggherren svarte etter godtakelsen: 6
+korte k4v pr3482 24 der byggherren svarte etter godtakelsen: 21
+B pr3482 8 der byggherren svarte etter godtakelsen: 7
+C pr3482 50 der byggherren svarte etter godtakelsen: 4
+

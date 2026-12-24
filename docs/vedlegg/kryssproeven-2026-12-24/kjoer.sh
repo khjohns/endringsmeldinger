@@ -7,7 +7,7 @@ V=docs/vedlegg/rekkefoelgen-2026-12-24
 export KILDER=$S/kilder S
 "$her/hent.sh" "$KILDER"
 mkdir -p "$S/r"
-node "$her/korte.ts" 4 vederlag "$S/k4v.json"; node "$her/korte.ts" 4 frist "$S/k4f.json"
+"$her/forloepene.sh" "$S"
 # av: main på 696a69d. pr3482: med #3482. e2: med den lille rettingen i tillegg.
 for u in av pr3482 e2; do
   git worktree add -q --detach "$S/w-$u" 696a69d
@@ -22,9 +22,9 @@ for u in av pr3482 e2; do
   sed -i 's/}, 300_000);/}, 1_500_000);/' kjerne/tester/rekkefoelgenproeve.test.ts
   cd "$rot"
 done
-en() { IFS=, read -r u sett nr del <<<"$1"; case $nr in k*) B=$S/$nr.json;; *) B=$KILDER/maaling/sett-$nr.json;; esac
+en() { IFS=, read -r u sett nr del <<<"$1"; case $nr in k*|tredje) B=$S/$nr.json;; *) B=$KILDER/maaling/sett-$nr.json;; esac
   cd "$S/w-$u" && BREVSETT=$B SETT=$sett DEL=$del UT=$S/r/$u-$sett-$nr-${del%/*}.json npx vitest run --testTimeout=1500000 kjerne/tester/rekkefoelgenproeve.test.ts > /dev/null; }
 export -f en
-for u in av pr3482 e2; do for n in 1 2 3; do echo "$u,A,$n,0/1"; echo "$u,B,$n,0/1"; done; for n in k4v k4f; do for d in 0 1 2 3; do echo "$u,A,$n,$d/4"; done; done; done | grep -E "${BARE:-.}" | xargs -P4 -I{} bash -c 'en {}'
-K=$KILDER/maaling
-node "$her/kjernen.ts" "$S/r" 1=$K/sett-1.json 2=$K/sett-2.json 3=$K/sett-3.json k4v="$S/k4v.json" k4f="$S/k4f.json" -v > "$S/del2.txt"
+for u in av pr3482 e2; do for n in 1 2 3; do echo "$u,A,$n,0/1"; echo "$u,B,$n,0/1"; done; echo "$u,A,kavk,0/1"; echo "$u,A,tredje,0/1"; for n in k4v k4f; do for d in 0 1 2 3; do echo "$u,A,$n,$d/4"; done; done; done | grep -E "${BARE:-.}" | xargs -P4 -I{} bash -c 'en {}'
+# Resultatene pakkes, så modellen kan prøves på nytt uten å kjøre kjernen (paa-nytt.sh).
+[ -n "${BARE:-}" ] || tar -C "$S" --sort=name --mtime=@0 --owner=0 --group=0 -czf "$her/resultater/kjernen.tar.gz" r

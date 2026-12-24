@@ -1,10 +1,11 @@
 /** Kryssprøven (#3462): oversetter brevene i målingen (#3425) til utsagnene i modellen, og leser modellen i formatet fra målingen. */
 const K = process.env.KILDER!;
 const M = await import(`${K}/modell/saken.ts`);
-const { sak, gyldige, posten, kravet, oppgitt, frafaltDa } = M;
+// Bare `sak`, `gyldige` og `posten` trengs. `oppgitt` og `frafaltDa` brukes av reglene som settes opp mot hverandre.
+const { sak, gyldige, posten, oppgitt, frafaltDa } = M;
 export const { fasiten, START } = await import(`${K}/maaling/fasit.ts`);
 
-export interface Brev { navn: string; dag: number; part: 'TE' | 'BH'; art: 'påberopelse' | 'krav' | 'svar' | 'aksept' | 'trekk'; spor: 'forhold' | 'vederlag' | 'frist'; gjelder: string | null; tall?: number; resultat?: 'avslått' | 'godkjent'; varselet?: 'for sent' | 'i tide' | 'taust'; utenfor: boolean }
+export interface Brev { navn: string; dag: number; part: 'TE' | 'BH'; art: 'påberopelse' | 'krav' | 'svar' | 'aksept' | 'trekk'; spor: 'forhold' | 'vederlag' | 'frist'; gjelder: string | null; tall?: number; resultat?: 'avslått' | 'godkjent' | 'frafalt'; varselet?: 'for sent' | 'i tide' | 'taust'; utenfor: boolean }
 export interface Lest {
   vederlag: { krav: string | null; svart: number | null; enige: number | null };
   frist: { krav: string | null; svart: number | null; enige: number | null };
@@ -32,7 +33,7 @@ export function oversett(brevene: readonly Brev[], valg: { paaNytt?: boolean; he
       case 'trekk':
         return [u({ hva: 'trekker', versjon: b.gjelder, ...(b.utenfor ? { utenfor: true } : {}) })];
       case 'svar':
-        if (b.spor === 'forhold') return [u({ hva: 'svarer', om: { forholdet: b.gjelder }, svar: b.resultat === 'avslått' ? 'nei' : 'ja' })];
+        if (b.spor === 'forhold') return [u({ hva: 'svarer', om: { forholdet: b.gjelder }, svar: { avslått: 'nei', godkjent: 'ja', frafalt: 'frafaller' }[b.resultat!] })];
         return [
           u({ hva: 'svarer', om: beloepet(b.gjelder!), svar: b.tall }),
           ...(b.varselet && b.varselet !== 'taust' ? [u({ hva: 'svarer', om: { varsel: VARSELET }, svar: b.varselet === 'i tide' ? 'ja' : 'nei' })] : []),
@@ -50,25 +51,25 @@ export function oversett(brevene: readonly Brev[], valg: { paaNytt?: boolean; he
 }
 
 export function modellen(brevene: readonly Brev[], valg: Parameters<typeof oversett>[1] & { regel?: (...a: any[]) => boolean } = {}): Lest {
-  const regel = valg.regel ?? frafaltDa;
-  const s = gyldige(oversett(brevene, valg)), svar = sak(s, regel);
+  const s = gyldige(oversett(brevene, valg));
+  const les = (u: any[]) => (valg.regel ? sak(u, valg.regel) : sak(u));
+  const svar = les(s), kravene = s.filter((u: any) => u.hva === 'krever');
   const sporet = (spor: 'vederlag' | 'frist') => {
-    const k = kravet(s, spor, regel);
+    const k = svar[spor];
     if (!k) return { krav: null, svart: null, enige: null, innsigelse: null };
     if (typeof k === 'string') return { krav: UKLART, svart: null, enige: null, innsigelse: null };
-    const p = posten(s, k.versjon, k.poster[0]);
+    const post = kravene.find((u: any) => u.versjon === k.versjon).poster[0];
     // Uten varslene er `oppgitt` beløpet byggherren sier når alle varslene kom i tide.
-    const hvisITide = posten(s, k.versjon, { ...k.poster[0], varsler: [] }).oppgitt;
-    return { krav: k.versjon, svart: hvisITide.length > 1 ? (UKLART as any) : (hvisITide[0] ?? null), enige: p.avklart, innsigelse: p.innsigelser[VARSELET]?.status ?? null };
+    const hvisITide = posten(s, k.versjon, { ...post, varsler: [] }).oppgitt;
+    return { krav: k.versjon, svart: hvisITide.length > 1 ? (UKLART as any) : (hvisITide[0] ?? null), enige: k.avklart, innsigelse: posten(s, k.versjon, post).innsigelser[VARSELET]?.status ?? null };
   };
   const { innsigelse: _, ...vederlag } = sporet('vederlag');
   const { innsigelse, ...frist } = sporet('frist');
   const f = svar.forholdet as string;
   const paaberopt = s.filter((u: any) => u.hva === 'påberoper');
   const siste = paaberopt.filter((u: any) => u.dag === Math.max(...paaberopt.map((x: any) => x.dag)));
-  const trukket = new Set(s.filter((u: any) => u.hva === 'trekker').map((u: any) => u.versjon));
-  // Fra `bd75c36` får regelen alle påberopelsene kravet kan være sendt under.
-  const under = (k: any) => { const x = paaberopt.filter((v: any) => v.dag <= k.dag), dag = Math.max(...x.map((v: any) => v.dag)); return 'gittOpp' in M ? x.filter((v: any) => v.dag === dag) : x.at(-1); };
+  // Et krav er falt bort når det ikke står, selv om det var det eneste i sporet.
+  const alene = (k: any) => les(s.filter((u: any) => u.hva !== 'krever' || u.spor !== k.spor || u === k))[k.spor];
   return {
     vederlag, frist, innsigelse,
     forhold: {
@@ -77,7 +78,7 @@ export function modellen(brevene: readonly Brev[], valg: Parameters<typeof overs
       svar: f === 'venter på svar' ? null : f === 'enige om avslaget' ? 'avslått' : f,
       avslagetGodtatt: f === 'enige om avslaget',
     },
-    bortfalt: s.filter((k: any) => k.hva === 'krever' && (trukket.has(k.versjon) || k.poster.every((p: any) => regel(s, k, under(k), p)))).map((k: any) => k.versjon).sort(),
+    bortfalt: kravene.filter((k: any) => alene(k) === null).map((k: any) => k.versjon).sort(),
   };
 }
 
@@ -134,6 +135,15 @@ export const regelABareKravet = (s: any[], k: any, under: any, p: any): boolean 
   if (!frafaltDa(s, k, under, p)) return false;
   return oppgitt(s).filter((o: any) => o.dag >= k.dag).some((o: any) => o.trekk || !s.some((u) => u.hva === 'svarer' && u.dag > o.dag && u.om.versjon === k.versjon));
 };
+
+/** B: Kravet er falt bort når det var sendt da avslaget ble godtatt (`1abbfac`). */
+export const regelB = (s: any[], k: any): boolean => oppgitt(s).some((o: any) => k.dag <= o.dag);
+/** B′: Som B, men et beløp totalentreprenøren godtar senere, holder kravet i live (`bd75c36`). */
+export const regelBMerket = (s: any[], k: any): boolean => oppgitt(s).some((o: any) => k.dag <= o.dag && (o.trekk || !s.some((g) => g.hva === 'godtar' && g.om.versjon === k.versjon && g.dag > o.dag)));
+/** Om totalentreprenøren godtar et beløp etter at de godtok avslaget på forholdet. */
+export const godtarEtterAvkallet = (b: readonly Brev[]) => b.some((g) => g.art === 'aksept' && g.spor === 'forhold' && b.some((x) => x.art === 'aksept' && x.spor !== 'forhold' && x.dag > g.dag));
+/** … og de hadde godtatt et beløp før det også, så den gamle godtakelsen kan bli lest igjen. */
+export const godtarFoerOgEtterAvkallet = (b: readonly Brev[]) => b.some((g) => g.art === 'aksept' && g.spor === 'forhold' && b.some((x) => x.art === 'aksept' && x.spor !== 'forhold' && x.dag > g.dag && b.some((y) => y.art === 'aksept' && y.spor === x.spor && y.dag < g.dag)));
 
 /** Den nye B (`36c9b66`) med ett vilkår til: Godtakelsen av et beløp holder kravet i live bare når byggherren svarte etter at avslaget var godtatt. */
 export const regelBNyttSvar = (s: any[], k: any, under: any, p: any): boolean =>
