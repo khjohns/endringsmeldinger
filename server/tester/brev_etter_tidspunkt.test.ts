@@ -12,6 +12,7 @@ import {
   type Innboksoppslag,
 } from '../catenda.ts';
 import { kjoerEnJobb } from '../jobber.ts';
+import { sha256 } from '../sjekksum.ts';
 import { avvisning, iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
   koble,
@@ -25,10 +26,13 @@ import {
   type KjorendeServer,
   lagOppsett,
   lastOppVedlegg,
+  medLaastTekst,
   opprettKjernesak,
   type Oppsett,
+  PAABEROPELSE,
   rydd,
   sendKommando,
+  sendMedTekst,
   somJobbkjoerer,
   startServer,
 } from './testbase.ts';
@@ -36,6 +40,7 @@ import {
 const INGEN_RETT = 229;
 const UGYLDIG_TIDSPUNKT = 52110;
 const FRAMTIDIG = 52111;
+const BREVET = new TextEncoder().encode('%PDF-1.7\nBrevet\n');
 
 type Rad = Record<string, unknown>;
 
@@ -304,7 +309,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
       bruker: o.te,
       prosjektId: o.prosjekt.id,
       sakId,
-      innhold: new TextEncoder().encode('%PDF-1.7\nBrevet\n'),
+      innhold: BREVET,
       filnavn: 'Ola Nordmann.pdf',
     });
     const { vedlegg_id } = lastet.kropp.vedlegg as { vedlegg_id: string };
@@ -332,7 +337,26 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
     const andre = await send({ ...registrering, beskrivelse: 'Rettet.', retter: foerste });
     const fjernet = await send({ type: 'ikke_i_saken', retter: andre });
 
+    const krav = await sendMedTekst(server.url, o, sakId, {
+      versjon,
+      kommando: await medLaastTekst(
+        o,
+        sakId,
+        { ...PAABEROPELSE, dokumentasjon: [vedlegg_id] },
+        new Map([
+          [vedlegg_id, { vedlegg_id, filnavn: 'Ola Nordmann.pdf', innhold_sha256: sha256(BREVET) }],
+        ])
+      ),
+    });
+    expect(krav.status, JSON.stringify(krav.kropp)).toBe(201);
+
     const { brev, kontrakter } = await liste();
+    // Vedlegget er levert med registreringen, men brevet selv er ikke det.
+    expect(brev.find((r) => r.event_id === krav.kropp.event_id)).toMatchObject({
+      side: 'TE',
+      levering: 'ikke levert',
+      catenda_dokument_id: null,
+    });
     const [a, b] = [foerste, andre].map((id) => brev.find((r) => r.event_id === id)!);
     expect(a.catenda_dokument_id).toMatch(/^[0-9a-f]{32}$/);
     for (const rad of [a, b])
@@ -344,8 +368,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
       });
     expect(brev.map(brevId)).not.toContain(fjernet);
     expect(kontrakter.find((k) => k.prosjekt_id === o.prosjekt.id)).toMatchObject({
-      brev: 4,
-      brev_ikke_levert: 0,
+      brev: 5,
+      brev_ikke_levert: 1,
       rettinger_uten_brev: 1,
     });
     expect(JSON.stringify({ brev, kontrakter })).not.toMatch(/Nordmann|Rettet|Skiva/);

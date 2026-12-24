@@ -29,7 +29,7 @@ BEGIN
   INSERT @brev
   SELECT o.prosjekt_id, o.sak_id, o.event_id, o.opprettet, d.skrevet, d.side, d.filnavn, d.catenda_project_id,
          IIF(j.tilstand = N'utfoert', N'levert', N'ikke levert'), t.catenda_topic_nummer, t.catenda_topic_id,
-         ISNULL(CAST(k.catenda_id AS nvarchar(max)),
+         IIF(d.filnavn IS NOT NULL, k.catenda_id,
            (SELECT STRING_AGG(CAST(v.catenda_id AS nvarchar(max)), N', ')
               FROM koe.brevets_vedlegg(o.innhold) b
               JOIN koe.vedleggskvittering v ON v.vedlegg_id = b.vedlegg_id AND v.operasjon = N'dokument')),
