@@ -225,16 +225,28 @@
   let vedSiden = $state(false);
   let valgtPost = $state<string | null>(null);
   let postliste = $state<Postliste<Kravpost> | null>(null);
+  const hovedvarseletFoer = $derived(standpunktTilHovedvarseletFoer(u, sendt));
   // Valgene for hver kravpost i gjeldende krav finnes før skjemaet tegnes, også når kravet er nytt.
   $effect.pre(() => {
     for (const p of poster) {
       valg.poster[p.betegnelse] ??= tomPost();
       foelgVarselspoersmaalet(
         valg.poster[p.betegnelse]!,
-        varselspoersmaalet(p, varseletForPosten(p), innsigelsene, uavklarte)
+        varselspoersmaalet(p, varseletForPosten(p), innsigelsene, uavklarte),
+        { varsletITide: null, tausOmVarselet: false }
       );
     }
-    if (harPost) valg.saerskilt ??= tomtSaerskilt();
+    foelgVarselspoersmaalet(
+      valg,
+      `${varseletFoerBrevet(paaDagen, '34.1.2')} ${hovedvarseletFoer?.iTide === false}`,
+      { iTide: null, tausOmHovedvarselet: false }
+    );
+    if (!harPost) return;
+    foelgVarselspoersmaalet(
+      (valg.saerskilt ??= tomtSaerskilt()),
+      `${varseletFoerBrevet(paaDagen, '34.1.3')}`,
+      { varsletITide: null, tausOmVarselet: false }
+    );
   });
   function godkjennAlleFormer() {
     for (const p of poster) (valg.poster[p.betegnelse] ??= tomPost()).form = 'godtar';
@@ -520,7 +532,6 @@
       : null
   );
   const hovedvarselet = $derived(stilt(lagene, 'hovedkrav_varslet_i_tide'));
-  const hovedvarseletFoer = $derived(standpunktTilHovedvarseletFoer(u, sendt));
   const gjentarHovedvarselet = $derived(!lagtTil && hovedvarseletFoer?.iTide === false);
   const hovedvarseletITide = $derived(valg.iTide ?? (gjentarHovedvarselet ? false : null));
   // Punktene i brevet skjemaet har spørsmål for: varselet etter § 34.1.2 og ett per kravpost
