@@ -4,7 +4,6 @@
  * G-10), på dagen for et svar lagt til. Modulen avgjør ingenting selv.
  */
 
-import { dokumenterI, foerDagen } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { OppgittDatofelt, Spor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -18,7 +17,9 @@ import {
   dagenSendt,
   datoopplysningene,
   datorettingene,
+  dokumentene,
   kunnskapsdatoenSvaretLesesMed,
+  sendtPaaDagen,
   type Brevet,
   type Brevref,
 } from './lesing';
@@ -66,9 +67,6 @@ export const brevkilden = (b: Brevet): Pick<Datolinje, 'merke' | 'kilde'> =>
   b.art === 'registrert'
     ? { merke: 'registrert', kilde: TIDSLINJE.registrert(b.lagtTilAv, b.registrert) }
     : { merke: 'sendt', kilde: `${TIDSLINJE.sendt(b.avsender, b)} ${kl(b.registrert)}` };
-
-/** Brevet var sendt på dagen saken leses (OV-U98). */
-const sendtPaaDagen = (p: SakenPaaDagen, b: Brevet) => !foerDagen(p.dag, dagenSendt(b));
 
 /** Et varsel eller et krav i brevet, med datoen som gjaldt på dagen. */
 interface Element {
@@ -120,14 +118,12 @@ const artenAv = (b: Brevet): Brevet['art'] =>
 
 /** Rettingen gjelder datoen for et varsel eller et krav. */
 const artenAvUtsagnet = (p: SakenPaaDagen, id: string): keyof typeof TIDSLINJE.retting =>
-  [...dokumenterI(p.saken.journal)].some((d) => d.krav.some((k) => k.id === id))
-    ? 'krav'
-    : 'varsel';
+  dokumentene(p.saken).some((d) => d.krav.some((k) => k.id === id)) ? 'krav' : 'varsel';
 
 /** Kravene og varslene i brevet, også i motpartens registrering av samme korrespondanse (OV-U132). */
 function elementeneI(p: SakenPaaDagen, b: Brevet): Element[] {
   const ider = new Set([b.id, ...b.ogsaaLagtTil.map((o) => o.id)]);
-  return [...dokumenterI(p.saken.journal)].flatMap((d) => {
+  return dokumentene(p.saken).flatMap((d) => {
     if (!ider.has(d.id)) return [];
     const varslene = d.utsagn.filter((x) => x.art === 'varsel');
     return [
@@ -148,7 +144,7 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
     (b) =>
       b.vistI === null &&
       (b.spor.includes(spor) || b.spor.includes('forhold')) &&
-      sendtPaaDagen(p, b)
+      sendtPaaDagen(b, p.dag)
   );
   const varslene = [
     ...varsellinjeneIForholdet(u, alle, regler),
@@ -237,6 +233,6 @@ export function akseptfristlinjen(p: SakenPaaDagen, spor: Spor): Fristlinje[] {
   return akseptfristene(
     p.saken,
     [spor],
-    brevene(p.saken).filter((b) => sendtPaaDagen(p, b))
+    brevene(p.saken).filter((b) => sendtPaaDagen(b, p.dag))
   );
 }
