@@ -39,8 +39,6 @@
     varslenesvaret,
     type Varslenesvalg,
   } from './kommandoer';
-  import { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
-  import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
   import { brevet, brevMedUtsagn, standpunktene, standpunktetMedBrevet } from './lesing';
   import type { Innsigelsen } from './svarlagene';
   import {
@@ -437,7 +435,7 @@
     {#if saerskiltvarselet}
       {@const h = medHenvisningen(saerskiltvarselet.navn)}
       <Spoersmaal id={`${uid}-sp-saerskiltvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
-        <Varseldatoer {u} gjelder={varseletFoerBrevet(sakenNaa(u), '34.1.3')} rader medDatoen />
+        <Varseldatoer {u} gjelder={varslene.saerskiltvarsel} rader medDatoen />
         <Varselstandpunkt
           varselId={`${uid}-saerskiltvarsel`}
           justeringId={`${uid}-saerskiltvarsel-justering`}

@@ -8471,7 +8471,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et nytt svar fra løsningen bare på varselet i kravet er taust om den stående innsigelsen etter punkt 34.1.2',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [["staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2')", 'false']],
+    endringer: [['staar.some((x) => x.hjemmel === hjemmel)', 'false']],
     mal: [
       'når kravet selv er varselet, avvises et nytt svar bare på varselet som tier om den stående innsigelsen etter punkt 34.1.2',
     ],
@@ -9866,7 +9866,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret bare på varslene i kravet uten noen post mangler ikke en post i skjemaet (VS-U96 punkt 38, #2840)',
     fil: `${K}/kommandoer/lag.ts`,
-    endringer: [['    utenPost: mangler(feil.kravposter),', '    utenPost: false,']],
+    endringer: [['    utenStandpunkt: mangler(feil.kravposter),', '    utenStandpunkt: false,']],
     mal: ['uten noen post mangler svaret en post'],
   },
   {

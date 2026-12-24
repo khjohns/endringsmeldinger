@@ -526,6 +526,8 @@ export interface VarsleneIVederlagskravet {
   hovedvarseletFoer?: StandpunktTilVarselet | null;
   /** `undefined` når svaret ikke kan ta stilling etter § 34.1.3 (VS-U138). */
   saerskiltFoer?: StandpunktTilVarselet | null;
+  /** Kravet som er varselet etter § 34.1.3. */
+  saerskiltvarsel: string | undefined;
 }
 
 export function standpunktTilHovedvarseletFoer(
@@ -575,6 +577,7 @@ export function varsleneIVederlagskravet(
     poster,
     hovedvarseletFoer: varseletFoer('34.1.2'),
     saerskiltFoer: varseletFoer('34.1.3'),
+    saerskiltvarsel: v.varslene.find((x) => x.hjemmel === '34.1.3')?.varsel,
     forrigeSvar: u.spor.vederlag.svarPaaVarsler.findLast(iKjedenTilVarslene(gjelder))?.id ?? null,
   };
 }
