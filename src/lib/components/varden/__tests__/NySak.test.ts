@@ -437,6 +437,8 @@ describe('skjemaet for ny sak (BF-05)', () => {
       )
     ).toBeTruthy();
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til skjemaet' }));
+    // WCAG 2.4.3 (#3301).
+    await waitFor(() => expect(document.activeElement).toHaveClass('tittel'));
     expect((screen.getByLabelText('Tittel på saken') as HTMLInputElement).value).toBe(
       'Teglforblending på fasaden'
     );

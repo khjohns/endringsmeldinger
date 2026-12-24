@@ -66,7 +66,9 @@ import {
 import { opprettPool, sql, UkryptertForbindelse } from './datalag.ts';
 import { innloggingFraMiljoe, type Innlogging } from './innlogging.ts';
 import { webhookFraMiljoe, type Webhook } from './webhook.ts';
-import { startJobbkjoerer, type Jobbkjoerer } from './jobber.ts';
+import { startJobbkjoerer } from './jobber.ts';
+import type { Loekke } from './loekke.ts';
+import { startTeamhenting } from './teamliste.ts';
 import { lesMigrasjoner } from './migrering.ts';
 import { sesjonsvarighet, UgyldigSesjonsvarighet } from './sesjon.ts';
 import { hindringer } from './oppstart.ts';
@@ -173,7 +175,7 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
   } catch (feil) {
     loggFeil('Lenkene til Catenda er ikke satt opp', feil, 'warn');
   }
-  let jobber: Jobbkjoerer | null = null;
+  let jobber: Loekke | null = null;
   const server = createServer(
     lagServer({
       datalag,
@@ -193,6 +195,7 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
     });
   });
   server.on('error', (feil) => loggFeil('HTTP-serveren feilet', feil));
+  const teamhenting = klient && startTeamhenting({ datalag, catenda });
   if (klient && innlogging) {
     const { frontend } = innlogging;
     jobber = startJobbkjoerer({
@@ -216,7 +219,7 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
     }
     stoppes = true;
     void new Promise<void>((lukket) => server.close(() => lukket()))
-      .then(() => jobber?.stopp())
+      .then(() => Promise.all([jobber?.stopp(), teamhenting?.stopp()]))
       .then(() => datalag.close())
       .catch((feil) => loggFeil('Serveren kunne ikke stoppes', feil));
   };
