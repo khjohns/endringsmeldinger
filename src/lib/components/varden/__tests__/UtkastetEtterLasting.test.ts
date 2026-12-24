@@ -382,6 +382,35 @@ it('brevet sendes ikke på nytt mens serveren ikke svarer på om det er lagret',
   expect(kjernesak.versjon).toBe(versjonen);
 });
 
+it('et lagret krav sendes ikke på nytt når parten åpner utkastet mens serveren blir spurt, og kallet feiler', async () => {
+  const d = demoen();
+  const uteblir: Oppsett['send'] = async (...a) => {
+    await d.send(...a);
+    throw new ApiError(0, NETTFEIL);
+  };
+  const foerste = await aapne(fraDemoen(d, 'TE', uteblir), 'vederlag');
+  await fyllUtKravet();
+  await sendBrevet();
+  await waitFor(() => expect(foerste.feil).toMatch(/usikkert/));
+  let avbryt = () => {};
+  const foersteSvar = new Promise<never>((_, nei) => {
+    avbryt = () => nei(new ApiError(0, NETTFEIL));
+  });
+  let kall = 0;
+  const tregt: Oppsett['send'] = (...a) => (kall++ ? d.send(...a) : foersteSvar);
+  const kjernesak = await aapne(fraDemoen(d, 'TE', tregt), 'vederlag');
+  const versjonen = kjernesak.versjon;
+  await trykk(FORTSETT);
+  expect(kall).toBe(1);
+  avbryt();
+  await waitFor(() => expect(document.querySelector('.skjemaet')).not.toHaveAttribute('inert'));
+  await trykk(HOVEDLINJER.seBrevet);
+  expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
+  expect(harUtkast()).toBe(false);
+  await kjernesak.last();
+  expect(kjernesak.versjon).toBe(versjonen);
+});
+
 describe('når det første forsøket ble lagret etter en ny lasting', () => {
   /** Saken åpnet på nytt med utkastet i, før `lagre` lagrer brevet fra det første forsøket. */
   async function sendtFoerLastingen(send?: Oppsett['send']) {

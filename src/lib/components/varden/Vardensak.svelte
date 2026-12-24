@@ -961,7 +961,9 @@
   }
   async function undersoek(id: string) {
     undersoekes.push(id);
-    // Parten kan ikke endre utkastet imens, men skjemaet tilpasser det til saken når det åpnes.
+    // Parten kan ikke endre utkastet imens. Skjemaet tilpasser det til saken når det åpnes, så det
+    // gjøres her først, og valgene brevet ble laget av, følger med.
+    foelgSaken(utkastet(id)!);
     const valgene = valgeneI(utkastet(id)!);
     let lagret: string | undefined;
     const avslaatt: string[] = [];
