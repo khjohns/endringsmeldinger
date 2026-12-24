@@ -38,7 +38,7 @@ export type Utsagn = Sagt & { fra: 'TE' | 'BH'; dag: Dag; brev: string; /** Brev
 export interface Sak {
   forholdet: 'ikke påberopt' | 'trukket' | 'venter på svar' | 'godkjent' | 'avslått' | 'frafalt' | 'enige om avslaget' | 'ikke avklart hva som gjelder' | 'avgjort i endringsordren';
   /** Om forholdet gir rett til noe. `null` når endringsordren gjelder. */
-  girRett: 'ja' | 'nei' | 'ikke avklart hva som gjelder' | null;
+  girRett: 'ja' | 'nei' | 'tapt' | 'ikke avklart hva som gjelder' | null;
   /** Kravet som står i hvert spor, byggherrens siste beløp for det tilfellet som gjelder, og det partene er enige om. */
   vederlag: KravSvar;
   frist: KravSvar;

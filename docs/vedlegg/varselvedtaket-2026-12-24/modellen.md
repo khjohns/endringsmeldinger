@@ -50,7 +50,7 @@ Nevner byggherren ikke en kravpost når de svarer om et varsel, gjelder det alle
 | **gitt opp på dag d** | Totalentreprenøren trakk påberopelsen dag d, eller godtok dag d det siste avslaget, og byggherren sto da ved det. Det gjelder påberopelsen brevet gjelder, og alle som var sendt før dag d |
 | **strøket** | Er forholdet gitt opp på dag d, er kravene og svarene på dem til og med d ikke med i mengden lenger. En godtakelse faller bort med svaret den gjelder. Er forholdet påberopt på nytt dag d, står kravene fra den dagen. Er påberopelsen eller kravet *trukket*, er alle svar på det strøket |
 | **forholdet** | Er den siste påberopelsen ikke gitt opp: det byggherren sier nå om den, eller *venter på svar*. Er den trukket: *trukket*. Er avslaget godtatt: *enige om avslaget* så lenge byggherren står ved det, og ellers det byggherren sier nå |
-| **gir rett** | *Ja* når byggherren har godkjent forholdet eller frafalt pålegget, uten en innsigelse mot varselet etter 32.2. *Nei* når partene er enige om avslaget, påberopelsen er trukket, eller innsigelsen etter 32.2 er godtatt. Ellers ikke avklart |
+| **gir rett** | *Ja* når byggherren har godkjent forholdet eller frafalt pålegget, uten en innsigelse mot varselet etter 32.2. *Nei* når partene er enige om avslaget, eller påberopelsen er trukket. *Tapt* når innsigelsen etter 32.2 er godtatt. Da er alle kravpostene tapt. Ellers ikke avklart. Et frafall gjelder også en ny påberopelse, til byggherren svarer på den (GR-U34 punkt 12) |
 
 **For en kravpost p i den siste versjonen av det som står igjen:**
 
@@ -261,15 +261,15 @@ Mangler et varsel som kravposten må bygge på, er kravet selv varselet. 32.2 gj
 
 | Prøven | Omfang | Utfall |
 | --- | --- | --- |
-| Fasiten for forholdet, trekk, lukking og endringsordren | 62 forløp i to rekkefølger | Alle som ventet |
+| Fasiten for forholdet, trekk, lukking og endringsordren | 64 forløp i to rekkefølger | Alle som ventet |
 | Kravposter uten et beløp | 20 forløp, og 18 461 med navn i stedet for beløp | Alle som ventet |
 | Kravene for varslene og beløpene | 310 256 forløp med opptil fire brev, sju sett | Alle holder |
 | Egenskapene for hele saken | 24 277 forløp: opptil tre brev med samme dag, og fire med hver sin | Tretten av tretten holder |
 | Ett spørsmål om gangen | 1 782 684 forløp på opptil fire dager, og 139 319 på opptil tre der byggherren også sier det samme to ganger samme dag | Ingen avvik |
 | Eksemplene, moteksemplene og de 121 radene fra beslutningstabellene | 62, 46 og 121 | 62, 46 og 101 som ventet. De 20 radene er forklart i [entydig.md](entydig.md) |
-| Innlagte feil | 59 | Alle fanges |
+| Innlagte feil | 61 | Alle fanges |
 
-**Ikke med:** 33.6.2, forsering, flere saker, byggherren som krever, og at et varsel ikke kan være besvart før det er sendt. Den samme økta har skrevet fasiten, modellen og prøven. Codex har kontrollert rad 1 til 29 i fasiten mot vedtakene med sin egen fasit, og 22 av dem kan sammenlignes. Codex har også lest rad 30 til 42 og oppgjøret mot vedtakene. Rad 45 til 62 er ikke kontrollert av andre.
+**Ikke med:** 33.6.2, forsering (dagene det forseres for, er dem byggherren har avslått, ikke dem som ikke er avklart), flere saker, om et beløp i endringsordren er avtalt eller bare tilbudt, hvem saken venter på, visningen av en tidligere enighet, byggherren som krever, og at et varsel ikke kan være besvart før det er sendt. Den samme økta har skrevet fasiten, modellen og prøven. Codex har kontrollert rad 1 til 29 i fasiten mot vedtakene med sin egen fasit, og 22 av dem kan sammenlignes. Codex har også lest rad 30 til 42 og oppgjøret mot vedtakene. Rad 45 til 62 er ikke kontrollert av andre.
 
 ## Forholdet til vedtaksteksten
 

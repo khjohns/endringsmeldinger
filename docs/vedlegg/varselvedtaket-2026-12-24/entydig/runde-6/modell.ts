@@ -14,7 +14,7 @@ export function les(utsagn: Utsagn[]): Svar {
       versjon: k.versjon, sum: v.sum, ...(n === 'frist' ? { iFristen: v.iFristen } : {}),
       poster: Object.fromEntries(p.map(([y, z]) => [y.id, {
         krevd: y.krevd !== null, innsigelser: Object.fromEntries(Object.entries(z.innsigelser).map(([i, w]) => [i, w.status])), spoer: spoer(alle, k, y),
-        enigeHvisITide: z.enigeHvisITide, enigeHvisForholdet: z.avklart, avklart: x.girRett === 'ja' || z.tapt ? z.avklart : null,
+        enigeHvisITide: z.enigeHvisITide, enigeHvisForholdet: x.girRett === 'tapt' ? 0 : z.avklart, avklart: x.girRett === 'ja' || z.tapt ? z.avklart : x.girRett === 'tapt' ? 0 : null,
       }])),
     };
   };

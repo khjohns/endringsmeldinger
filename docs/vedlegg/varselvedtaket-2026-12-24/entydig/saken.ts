@@ -63,8 +63,10 @@ export function posten(s: Utsagn[], versjon: string, p: Post): PostNaa {
   const oppgjoeret = (forutsetter: Varsel[]) => { const e = enig(s, { versjon, post: p.id, forutsetter }, p.krevd); return e === 'krever tilbud' ? null : (e as Oppgjoer | null | Uavklart); };
   // Tapt når innsigelsen mot hvert varsel etter en bestemmelse som gir tap, er godtatt. Da betyr det ikke noe hva annet som er åpent.
   const tapt = p.varsler.some((v) => FOELGEN[punkt(v)] === 'tapt' && p.varsler.every((x) => punkt(x) !== punkt(v) || innsigelser[x]?.status === 'godtatt'));
+  /** Kravposten er tapt etter byggherrens syn. */
+  const tapHvis = p.varsler.some((v) => FOELGEN[punkt(v)] === 'tapt' && p.varsler.every((x) => punkt(x) !== punkt(v) || (innsigelser[x] && innsigelser[x].status !== UAVKLART)));
   const verdi = tapt ? 0 : Object.values(innsigelser).some((i) => i.status !== 'godtatt') ? null : oppgjoeret(forSent);
-  return { innsigelser, tapt, enigeHvisITide: oppgjoeret([]), avklart: verdi === UAVKLART ? null : verdi, oppgitt: naa(svarene(s, { versjon, post: p.id, forutsetter: forSent })).sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a) < String(b) ? -1 : 1)) };
+  return { innsigelser, tapt, enigeHvisITide: oppgjoeret([]), avklart: verdi === UAVKLART ? null : verdi, oppgitt: tapHvis ? [0] : naa(svarene(s, { versjon, post: p.id, forutsetter: forSent })).sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a) < String(b) ? -1 : 1)) };
 }
 
 type Paaberopelse = Av<'påberoper'>;
@@ -125,12 +127,14 @@ export function stryk(s: Utsagn[]): Utsagn[] {
 
 /**
  * Om forholdet gir rett til noe. Alt partene er enige om i kravene, forutsetter det. `ja`: Byggherren har godkjent forholdet eller frafalt pålegget. `nei`: Partene er enige om det, eller
- * påberopelsen er trukket. Varselet etter 32.2 gjelder forholdet, og svaret på det leses som for en kravpost.
+ * påberopelsen er trukket. `tapt`: Innsigelsen mot varselet etter 32.2 er godtatt. Et frafall gjelder pålegget, og derfor også en ny påberopelse til byggherren svarer på den (GR-U34 punkt 12).
  */
-export function girRett(s: Utsagn[]): 'ja' | 'nei' | Uavklart {
+export function girRett(s: Utsagn[]): 'ja' | 'nei' | 'tapt' | Uavklart {
   const f = forholdet(s), innsigelser = [...new Set(paaberopelsene(s).flatMap((v) => v.varsler ?? []))].map((varsel) => ({ varsel })).filter((q) => naa(svarene(s, q)).includes('nei'));
-  if (['ikke påberopt', 'trukket', 'enige om avslaget'].includes(f) || innsigelser.some((q) => naa(svarene(s, q)).length === 1 && godtatt(s, q))) return 'nei';
-  return ['godkjent', 'frafalt'].includes(f) && !innsigelser.length ? 'ja' : UAVKLART;
+  if (['ikke påberopt', 'trukket', 'enige om avslaget'].includes(f)) return 'nei';
+  if (innsigelser.some((q) => naa(svarene(s, q)).length === 1 && godtatt(s, q))) return 'tapt';
+  const sist = naa(omForholdet(s)), frafalt = f === 'venter på svar' && sist.length === 1 && sist[0] === 'frafaller';
+  return (['godkjent', 'frafalt'].includes(f) || frafalt) && !innsigelser.length ? 'ja' : UAVKLART;
 }
 
 /** Kravet som står i sporet: den siste versjonen, når den ikke er trukket. */
@@ -149,7 +153,7 @@ export function sak(alle: Utsagn[]): Sak {
     const k = kravet(s, x);
     if (k === UAVKLART) return 'ikke avklart hvilken versjon';
     if (!k) return null;
-    const p = k.poster.map((y) => posten(s, k.versjon, y));
+    const p = k.poster.map((y) => { const z = posten(s, k.versjon, y); return rett === 'tapt' ? { ...z, tapt: true, avklart: 0 } : z; });
     const ett = (x: Verdi[]) => (x.length === 1 ? x[0] : null), id = (hvilke: (y: PostNaa) => boolean) => k.poster.filter((_, i) => hvilke(p[i])).map((y) => y.id);
     // Bare faste summer og dager er med i summene. Det andre står for seg.
     const sum = (x: (Verdi | null)[]) => x.reduce<number>((a, b) => a + (typeof b === 'number' ? b : 0), 0);

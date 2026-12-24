@@ -20,7 +20,7 @@ I eksemplene er forholdet godkjent når det ikke står noe annet.
 4. **Den siste versjonen gjelder,** både av påberopelsen, kravet på vederlag og kravet på frist. En ny versjon må besvares på nytt. Er det siste kravet trukket, er det ikke noe krav, og et svar på noe som er trukket, gjelder ikke. Står to versjoner fra samme dag, er det ikke avklart hvilken som gjelder.
    *Eksempel:* Byggherren godtar 100 000 kr 10. november. Totalentreprenøren krever 120 000 kr 12. november. Kravet venter på svar.
 
-5. **Det byggherren svarer om kravene, gjelder hvis forholdet gir rett til noe.** Til byggherren har godkjent forholdet eller frafalt pålegget, er derfor ikke noe beløp avklart, uansett om byggherren skriver at svaret er subsidiært.
+5. **Det byggherren svarer om kravene, gjelder hvis forholdet gir rett til noe.** Et frafall gjelder også en ny påberopelse, til byggherren svarer på den. Til byggherren har godkjent forholdet eller frafalt pålegget, er derfor ikke noe beløp avklart, uansett om byggherren skriver at svaret er subsidiært.
    *Eksempel:* Byggherren avslår forholdet og sier 250 000 kr. Totalentreprenøren godtar 250 000 kr. Partene er enige om 250 000 kr *hvis forholdet gir rett*. Godkjenner byggherren forholdet senere, er 250 000 kr avklart.
 
 6. **Når totalentreprenøren trekker påberopelsen eller godtar byggherrens siste avslag på forholdet, er kravene og svarene på dem strøket til og med den dagen.** De regnes ikke med lenger, heller ikke om byggherren senere godkjenner forholdet. Det som sies senere, gjelder. En kravpost som er strøket, står igjen bare når totalentreprenøren krever den på nytt, eller godtar et svar på den som byggherren har gitt etter den dagen.
@@ -53,9 +53,9 @@ I eksemplene er forholdet godkjent når det ikke står noe annet.
     Er partene enige om oppgjøret mens noe annet er åpent, vises det som «enige hvis».
     *Eksempel:* Forholdet er godkjent. Totalentreprenøren godtar innsigelsen i punkt 10 og de 30 000 kr 12. november. Kravposten er avklart til 30 000 kr. Godtar de bare 100 000 kr, er partene enige om 100 000 kr hvis varselet kom i tide.
 
-    *Tapt:* En kravpost som er tapt etter tabellen, er avklart til null når innsigelsen er godtatt, uansett hva annet som er åpent. Bygger den på flere varsler etter samme bestemmelse, må innsigelsen mot alle være godtatt.
+    *Tapt:* En kravpost som er tapt etter tabellen, er avklart til null når innsigelsen er godtatt, uansett hva annet som er åpent. Det gjelder alle kravpostene når innsigelsen etter 32.2 er godtatt. Bygger kravposten på flere varsler etter samme bestemmelse, må innsigelsen mot alle være godtatt.
 
-12. **Hver kravpost avklares for seg, og alt annet regnes ut av det.** Summer, frister, endringsordrer og forsering bruker bare det som er avklart. Unntaket er dager partene er enige om: De regnes med i fristen også mens de er uenige om forholdet (GR-U39), men ikke når de er enige om at forholdet ikke gir rett til noe. Kravposter som er avklart uten et beløp, vises for seg.
+12. **Hver kravpost avklares for seg, og alt annet regnes ut av det.** Summene og fristen regner bare med det som er avklart. Unntaket er dager partene er enige om: De regnes med i fristen også mens de er uenige om forholdet (GR-U39), men ikke når de er enige om at forholdet ikke gir rett til noe. Kravposter som er avklart uten et beløp, vises for seg.
     *Eksempel:* P1 på 60 000 kr er avklart, P2 på 40 000 kr har en åpen innsigelse, og P3 er avklart som regningsarbeid. Summen er 60 000 kr.
 
 13. **Løsningen spør byggherren om et varsel når svaret mangler eller ikke er avklart.** Den spør også når totalentreprenøren en senere dag enn svaret har rettet datoen for varselet, påberopt forholdet på nytt etter punkt 6, eller latt kravposten bygge på et varsel den ikke bygde på sist den var med. Byggherren må svare før de sender et svar på kravet i løsningen. Et varsel uten svar er ikke en innsigelse.
