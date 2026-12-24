@@ -401,23 +401,34 @@ export const FORSOEK_UTEN_TOPIC = 10;
  */
 export async function behandleEnHendelse(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
-  return medInnboksleasen(avh.datalag, async () => {
+  return medInnboksleasen(avh.datalag, async (foerEndring) => {
     const rad = await nesteInnkommende(avh.datalag, avh.klokke?.());
     if (!rad) return false;
     return medLoggkontekst(
-      () => utfoerHendelse(avh, rad),
+      () => utfoerHendelse(avh, rad, foerEndring),
       { korrelasjons_id: rad.korrelasjons_id, innkommende_hendelse_id: rad.id },
       avh.logg
     );
   });
 }
 
-async function utfoerHendelse(avh: Jobbavhengigheter, rad: Innkommende): Promise<boolean> {
+async function utfoerHendelse(
+  avh: Jobbavhengigheter,
+  rad: Innkommende,
+  foerEndring: () => void
+): Promise<boolean> {
   let behandling: Behandling;
   const sted: Partial<Behandling> = {};
   try {
-    behandling = await behandle({ datalag: avh.datalag, catenda: avh.innboks! }, rad, sted);
+    behandling = await behandle(
+      { datalag: avh.datalag, catenda: avh.innboks! },
+      rad,
+      sted,
+      foerEndring
+    );
   } catch (feil) {
+    // Uten lease registreres ingenting; en annen kan ha hendelsen.
+    if (feil instanceof TaptLease) throw feil;
     // Etter et usikkert utfall kan saken være lagret; et nytt forsøk med samme kommando-ID
     // finner den i kvitteringen.
     if (feil instanceof TopicenFinnesIkke && rad.forsoek_uten_topic + 1 >= FORSOEK_UTEN_TOPIC) {
@@ -447,11 +458,12 @@ async function utfoerHendelse(avh: Jobbavhengigheter, rad: Innkommende): Promise
     }
   }
   try {
+    foerEndring();
     await registrerBehandling(avh.datalag, rad, behandling);
   } catch (feil) {
     // Koblingen er endret etter oppslaget. Et nytt forsøk slår opp prosjektet på nytt.
     if (feilnummer(feil) !== ANNET_BOARD) {
-      if (forbigaaende(feil)) throw feil;
+      if (forbigaaende(feil) || feil instanceof TaptLease) throw feil;
       await registrerUventetFeil(avh.datalag, rad, sted, feil);
       return true;
     }

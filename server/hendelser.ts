@@ -321,12 +321,14 @@ function kommandoId(rad: Innkommende): string {
 /**
  * Utfallet for hendelsen. Kaster når utfallet ikke kan avgjøres nå, som når Catenda eller
  * basen ikke svarer; da prøver løkka igjen. `sted` fylles ut når hendelsen kan gi en sak, så
- * topicen er kjent også når behandlingen kaster.
+ * topicen er kjent også når behandlingen kaster. `foerLagring` kalles før saken lagres, og kaster
+ * når kjøreren kan ha mistet leasen.
  */
 export async function behandle(
   avh: Behandlingsavhengigheter,
   rad: Innkommende,
-  sted: Pick<Behandling, 'prosjektId' | 'topicId' | 'boardId'> = {}
+  sted: Pick<Behandling, 'prosjektId' | 'topicId' | 'boardId'> = {},
+  foerLagring: () => void = () => {}
 ): Promise<Behandling> {
   const endret = ENDRET_TOPIC.has(rad.hendelsestype);
   if (!NY_TOPIC.has(rad.hendelsestype) && !endret) return { utfall: 'ikke_behandlet_type' };
@@ -431,6 +433,7 @@ export async function behandle(
   if (tegn) return ut('tittel_kan_ikke_vises', tegn);
 
   const opprett = { type: 'opprett_sak', sakstittel: topic.tittel };
+  foerLagring();
   try {
     const utfall = await opprettSak(
       avh.datalag,
