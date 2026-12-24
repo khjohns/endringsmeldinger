@@ -307,6 +307,9 @@ Det går bare når basen passer til den forrige versjonen: når hver migrasjon e
 `…_tillegg.sql`, eller når basen er gjenopprettet. Ellers avviser migreringen utrullingen, og
 serveren starter ikke.
 
+Har basen en migrasjon den forrige versjonen ikke har, blir prosedyrene stående som i den nye.
+Er bare prosedyrene endret, får basen tilbake teksten fra den forrige versjonen.
+
 Kjør «Utrulling til Azure» fra Actions med «Run workflow» på `main`, og lim inn den forrige
 commiten i feltet `commit` (#3361). Feltet tar en full SHA på 40 tegn for en commit som har vært
 den nyeste på `main`: merge-commiten, ikke en commit fra en PR. Den må også ha hooken som

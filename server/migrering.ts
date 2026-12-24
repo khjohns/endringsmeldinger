@@ -28,7 +28,7 @@
  * i skjemaet kommer fra filene (`.claude/rules/database.md`).
  */
 
-import { loggFeil } from './logg.ts';
+import { loggFeil, loggInfo } from './logg.ts';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -545,7 +545,8 @@ async function anvendNeste(
  *
  * Har basen en migrasjon som ikke er i mappa, er basen nyere enn filene. Da anvendes
  * ingenting: Forrige versjon skal virke mot objektene i den nye (DL-U22), og den gamle
- * teksten er ikke prøvd mot de nye tabellene.
+ * teksten er ikke prøvd mot de nye tabellene. Er bare objektene endret siden den forrige
+ * versjonen, går de tilbake til teksten i den når den rulles ut igjen.
  */
 async function anvendObjekter(
   egen: sql.ConnectionPool,
@@ -555,7 +556,9 @@ async function anvendObjekter(
   const runnerens = await begynn(egen);
   const iMappa = new Set(filer.map((f) => f.versjon));
   const kjoert: string[] = [];
-  if ((await lesHistorikk(egen)).every((a) => iMappa.has(a.versjon))) {
+  if (!(await lesHistorikk(egen)).every((a) => iMappa.has(a.versjon)))
+    loggInfo('Basen har nyere migrasjoner enn filene, så prosedyrene i basen er ikke endret');
+  else {
     const katalog = new Map(
       (
         await egen.request().query<{ navn: string; tekst: string; mottakere: string | null }>(
