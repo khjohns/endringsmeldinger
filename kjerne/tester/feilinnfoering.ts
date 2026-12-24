@@ -13068,6 +13068,16 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['paaberopelsenPaaDagen(sakenPaaDagen(u, sendt), medSvaret);', 'void 0;']],
     mal: ['samme dag som den nye påberopelsen, er rekkefølgen ukjent'],
   },
+  {
+    id: 'F3434a',
+    feilklasse:
+      'leseren regner med at punkt 34.1.2 gjaldt, også når innsigelsen er frosset uten virkning (MM-U2, MM-U60 punkt 2)',
+    fil: `${K}/utledning/kontroller.ts`,
+    endringer: [
+      ["p.hjemmel === '34.1.2' && varslingspliktenGjaldt(s, p)", "p.hjemmel === '34.1.2'"],
+    ],
+    mal: ['der innsigelsen mot det første varselet er frosset uten virkning'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
