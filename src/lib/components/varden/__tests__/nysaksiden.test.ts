@@ -13,14 +13,17 @@ import { NYSAK, SENDEFEIL, SKJEMA, USENDT } from '../tekster';
 import { nySakUtkast } from '../utkastet';
 
 const { goto, send } = vi.hoisted(() => ({ goto: vi.fn(), send: vi.fn() }));
-vi.mock('$app/state', () => ({
-  page: {
-    params: { prosjektId: 'p-1' },
-    url: new URL('http://lokal/p-1/ny'),
-    state: {},
-    data: { user: { id: 'bruker-a' } },
-  },
-}));
+vi.mock('$app/state', async () => {
+  const { reaktiv } = await import('./reaktiv.svelte.ts');
+  return {
+    page: reaktiv({
+      params: { prosjektId: 'p-1' },
+      url: new URL('http://lokal/p-1/ny'),
+      state: {},
+      data: { user: { id: 'bruker-a' } },
+    }),
+  };
+});
 vi.mock('$app/navigation', () => ({ goto, beforeNavigate: vi.fn() }));
 vi.mock('$app/paths', () => ({ resolve: () => '/p-1' }));
 vi.mock('#lib/api/kjerne.ts', async (original) => ({
@@ -28,6 +31,7 @@ vi.mock('#lib/api/kjerne.ts', async (original) => ({
   hentSaksmerkingForNySak: async () => DEMOMERKING,
   sendNySak: (_prosjekt: string, kommandoId: string) => (nySak: NySak) => send(kommandoId, nySak),
 }));
+const { page } = await import('$app/state');
 const NySakSiden = (await import('../../../../routes/[prosjektId]/ny/+page.svelte')).default;
 
 const utfylling = (beskrivelse: string): Utfylling => ({
@@ -92,6 +96,7 @@ beforeEach(() => {
   goto.mockClear();
   send.mockReset();
   merkInnlogget('bruker-a');
+  page.params = { prosjektId: 'p-1' };
 });
 afterEach(cleanup);
 
@@ -291,5 +296,33 @@ it.each([
     );
     expect(localStorage.getItem(noekkelen)).toBeNull();
     expect(goto).toHaveBeenCalledWith('/p-1');
+  }
+);
+
+// Kilde: «Prosjektgrensen må håndheves ved hvert lesepunkt» i CLAUDE.md. Sperren slipper parten etter 30 sekunder.
+it.each([
+  ['avvist', AVVIST, false],
+  ['usikkert', NETTBRUDD, true],
+  ['lagret', null, false],
+])(
+  'er utfallet %s etter at parten har gått til et annet prosjekt, endres bare utkastet i prosjektet det ble sendt fra',
+  async (_utfall, feil, laast) => {
+    iDenAndre('Teksten i P1.');
+    render(NySakSiden);
+    let svar: { ok: (s: { sakId: string }) => void; nei: (f: ApiError) => void };
+    send.mockImplementationOnce(() => new Promise((ok, nei) => (svar = { ok, nei })));
+    await sendBrevet();
+    await waitFor(() => expect(send).toHaveBeenCalledOnce());
+    page.params = { prosjektId: 'p-2' };
+    cleanup();
+    if (feil) svar!.nei(feil);
+    else svar!.ok({ sakId: 'sak-1' });
+    await new Promise((ferdig) => setTimeout(ferdig));
+    expect(nySakUtkast('bruker-a', 'p-2').les()).toBeNull();
+    if (feil) {
+      expect(utkastet()).toMatchObject({ ...IDENE, utfylling: utfylling('Teksten i P1.') });
+      expect(!!utkastet()!.forsok).toBe(laast);
+    } else expect(utkastet()).toBeNull();
+    expect(goto).not.toHaveBeenCalled();
   }
 );

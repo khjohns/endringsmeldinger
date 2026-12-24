@@ -4,6 +4,7 @@
   sakslisten uten melding (S2). Serveren avgjør siden med kontraktsteamet; skjemaet er TEs.
 -->
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
@@ -51,33 +52,39 @@
   let ulagret = $state.raw<{ hvorfor: string; utfylling: unknown } | null>(null);
   let sender = $state(false);
   bliMensDetSendes(() => sender);
-  const send: SendNySak = $derived(async (nySak) => {
+  /** Parten kan ha gått videre før svaret kommer, når fristen i `bliMensDetSendes` er ute. */
+  let forlatt = false;
+  onDestroy(() => (forlatt = true));
+  const send: SendNySak = async (nySak) => {
+    // Etter `await` kan ruta gjelde et annet prosjekt, så utkastet og ID-ene leses før.
+    const her = utkastet;
+    const uten = { sakId, kommandoId, utfylling: nySak.utkast };
     const gjentak = sendt;
-    const utfylling = nySak.utkast;
-    utkastet.lagre({ sakId, kommandoId, utfylling, forsok: nySak });
+    her.lagre({ ...uten, forsok: nySak });
     // Et brev som kan være lagret, kan alltid sendes uendret igjen.
     if (foreldet && !gjentak) throw new Error(USENDT.annenFane);
     sender = true;
     sendt = true;
     try {
-      const svar = await sendNySak(prosjektId, kommandoId)(nySak);
-      utkastet.fjern();
+      const svar = await sendNySak(prosjektId, uten.kommandoId)(nySak);
+      her.fjern();
       return svar;
     } catch (feil) {
-      sendt = kanVaereLagret(feil, gjentak);
-      if (!sendt) utkastet.lagre({ sakId, kommandoId, utfylling });
-      if (!sendt && foreldet) {
+      const usikkert = kanVaereLagret(feil, gjentak);
+      sendt = usikkert;
+      if (!usikkert) her.lagre(uten);
+      if (!usikkert && foreldet) {
         // Etter en ny lasting er det utkastet fra den andre fanen som gjelder.
         ulagret = {
           hvorfor: feil instanceof Error ? `${feil.message} ` : `${feil} `,
-          utfylling,
+          utfylling: uten.utfylling,
         };
       }
       throw feil;
     } finally {
       sender = false;
     }
-  });
+  };
   // Er påberopelsen endret, sendt eller forkastet i en annen fane, fortsetter parten fra sakslisten. En
   // sending herfra fullføres først, og tekst som ikke er lagret, står.
   $effect(() =>
@@ -134,10 +141,12 @@
           {vedleggForNySak}
           bind:skjema
           gjenoppta={lagret?.forsok ?? null}
-          onsendt={(s) =>
+          onsendt={(s) => {
+            if (forlatt) return;
             goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
               state: { nySakSendt: true },
-            })}
+            });
+          }}
           onendret={(utfylling) => {
             if (!sendt) utkastet.lagre({ sakId, kommandoId, utfylling });
           }}
