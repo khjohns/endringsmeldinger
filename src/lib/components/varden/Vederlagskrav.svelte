@@ -27,7 +27,6 @@
     nesteKravErDetFoerste,
     sakenNaa,
     varselEtter3412KrevesIkke,
-    varsleneISporet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
@@ -678,8 +677,7 @@
   const sendtLinje = (x: DatertMedBrev | null): string | null => {
     if (!foerste || !x?.dato) return null;
     if (x.rettetI) return RETTING.iSvaret({ dato: x.dato, brev: x.rettetI }, 'varselet');
-    const oppgitt = varsleneISporet(u, 'vederlag').some((y) => y.id === x.id && y.oppgitt);
-    return KRAVSKJEMA.sendtDato(x.dato, oppgitt);
+    return KRAVSKJEMA.sendtDato(x.dato, x.oppgitt);
   };
   const iBrevet = $derived(
     (kreverVederlagsvarsel && !vederlagsvarselet && !vederlagsvarseletErGitt ? 1 : 0) +

@@ -4,7 +4,7 @@
  * Modulen sier ikke om varselet kom i tide.
  */
 
-import { foerDagen } from '../format/leser.ts';
+import { datoFor, dokumenterI, foerDagen } from '../format/leser.ts';
 import type { OppgittDatofelt } from '../typer.ts';
 import { datoenDetBleSendt, datoenPaaDagen } from './dagene.ts';
 import { sisteRettingFor, type SakenPaaDagen } from './rettingen.ts';
@@ -18,6 +18,8 @@ export interface DatertUtsagn {
   dokument: string;
   /** `null` når den oppgitte datoen ikke kan leses. */
   dato: string | null;
+  /** Totalentreprenøren har oppgitt datoen, for det som ble sendt utenfor løsningen (OV-U80). */
+  oppgitt: boolean;
   /** Brevet med rettingen datoen kommer fra (MM-U59 punkt 8 og 18), eller `null`. */
   rettetI: string | null;
 }
@@ -34,10 +36,12 @@ export interface DatoeneVedVarselet {
 export function utsagnetMedDatoen(p: SakenPaaDagen, id: string): DatertUtsagn | null {
   const dokument = p.saken.elementer[id]?.hendelse;
   if (dokument === undefined) return null;
+  const brevet = [...dokumenterI(p.saken.journal)].find((d) => d.id === dokument)!;
   return {
     id,
     dokument,
     dato: datoenPaaDagen(p, { id, dokument }),
+    oppgitt: datoFor({ id, dokument }, 'sendt', brevet.opplysninger) !== undefined,
     rettetI: sisteRettingFor(p.rettinger, id)?.dokument ?? null,
   };
 }

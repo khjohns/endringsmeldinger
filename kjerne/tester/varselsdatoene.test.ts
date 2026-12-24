@@ -79,11 +79,17 @@ describe('varselet og kravet', () => {
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
     const datoene = datoeneVedVarselet(sakenNaa(s.u()), '34.1.2', krav.id);
-    expect(datoene.varselet).toEqual({ ...varsel, dato: '2026-10-01', rettetI: null });
+    expect(datoene.varselet).toEqual({
+      ...varsel,
+      dato: '2026-10-01',
+      oppgitt: true,
+      rettetI: null,
+    });
     expect(datoene.kravet).toEqual({
       id: krav.id,
       dokument: krav.dokument,
       dato: '2026-10-05',
+      oppgitt: false,
       rettetI: null,
     });
   });
@@ -94,10 +100,15 @@ describe('varselet og kravet', () => {
     const rettingen = s.send('TE', { type: 'retting', gjelder: varsel.id, dato: '2026-10-02' });
     const paa = (dag: string | null) =>
       datoeneVedVarselet(sakenPaaDagen(s.u(), dag), '34.1.2').varselet;
-    const rettet = { ...varsel, dato: '2026-10-02', rettetI: rettingen.event_id };
+    const rettet = { ...varsel, dato: '2026-10-02', oppgitt: true, rettetI: rettingen.event_id };
     expect(paa(null)).toEqual(rettet);
     expect(paa('2026-10-04')).toEqual(rettet);
-    expect(paa('2026-10-03')).toEqual({ ...varsel, dato: '2026-10-01', rettetI: null });
+    expect(paa('2026-10-03')).toEqual({
+      ...varsel,
+      dato: '2026-10-01',
+      oppgitt: true,
+      rettetI: null,
+    });
   });
 
   it('kontrollsak: uten varsel og krav er begge tomme', () => {

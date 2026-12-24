@@ -20,6 +20,8 @@ export interface DatertMedBrev {
   id: string;
   /** `null` når parten ikke har oppgitt en dato som kan leses. */
   dato: string | null;
+  /** Totalentreprenøren har oppgitt datoen for det som ble sendt utenfor løsningen. */
+  oppgitt: boolean;
   brev: Brevet;
   /** Brevet med rettingen datoen kommer fra, eller `null`. */
   rettetI: Brevet | null;
@@ -39,6 +41,7 @@ const medBrev = ({ saken }: SakenPaaDagen, x: DatertUtsagn | null): DatertMedBre
   x && {
     id: x.id,
     dato: x.dato,
+    oppgitt: x.oppgitt,
     brev: brevet(saken, x.dokument)!,
     rettetI: x.rettetI === null ? null : brevet(saken, x.rettetI),
   };
