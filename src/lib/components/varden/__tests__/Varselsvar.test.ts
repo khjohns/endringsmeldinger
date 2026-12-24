@@ -1016,7 +1016,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     });
     await fristskjemaet(brev4);
     expect(
-      screen.getByText(/^Du har gjort gjeldende i brev 3 at varselet kom for sent\./)
+      screen.getByText(/^Du har gjort gjeldende i brev 3 av .+ at varselet kom for sent\./)
     ).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
     expect(screen.getAllByText(/gir opp innsigelsen i brev 3 /).length).toBeGreaterThan(0);
