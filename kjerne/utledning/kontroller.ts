@@ -225,7 +225,11 @@ function kontrollerStandpunktet(
     p.hjemmel === '34.1.2' && (s.bareVarselet || varsler.some((v) => v.id === s.gjelder));
   if (ekstraVarselsvar) {
     const paaberopelse = spor.forhold.krav.find((k) => k.id === s.paaberopelse);
-    if (p.gjelder !== s.gjelder || !hjemmelenGjelder('34.1.2', paaberopelse, regler)) {
+    // VS-U138: i svaret bare på varselet kan en tidligere kravversjon være varselet.
+    if (
+      (!s.bareVarselet && p.gjelder !== s.gjelder) ||
+      !hjemmelenGjelder('34.1.2', paaberopelse, regler)
+    ) {
       ugyldig(s.id, 'standpunktet etter punkt 34.1.2 gjelder ikke varselet svaret gjelder');
       return;
     }

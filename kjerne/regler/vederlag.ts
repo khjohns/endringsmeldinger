@@ -711,7 +711,7 @@ export function kontrollerSvaretPaaVarselet(
     ukjent.map((f) => [`${navn}.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
   );
   try {
-    kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412, navn);
+    kontrollerVarseletForKravet(v, '34.1.2', 'hovedkrav_varslet_i_tide', gjelderOgsaa3412, navn);
   } catch (e) {
     if (!(e instanceof UgyldigVurdering)) throw e;
     Object.assign(feil, e.feil);
@@ -751,21 +751,24 @@ export function kontrollerSvaretPaaVarselet(
 }
 
 /**
- * VS-U100: standpunktet etter § 34.1.2 gjelder hele vederlagskravet. Feilen står på
- * `<navn>.hovedkrav_varslet_i_tide` når `navn` er gitt (`varselet` eller kravposten), så samme
- * felt ikke står to ganger når feilene samles.
+ * VS-U100, VS-U138: standpunktet etter § 34.1.2, som gjelder hele vederlagskravet, eller etter
+ * § 34.1.3, i et svar bare på varselet. `kanBesvares` er at svaret kan ta stilling til varselet.
+ * Feilen står på `<navn>.<felt>` når `navn` er gitt (`varselet` eller kravposten), så samme felt
+ * ikke står to ganger når feilene samles.
  */
-export function kontrollerHovedvarseletISvaret(
-  v: { hovedkrav_varslet_i_tide?: unknown },
-  gjelderOgsaa3412: boolean,
+export function kontrollerVarseletForKravet(
+  v: { hovedkrav_varslet_i_tide?: unknown; produktivitet_varslet_i_tide?: unknown },
+  hjemmel: '34.1.2' | '34.1.3',
+  feltet: 'hovedkrav_varslet_i_tide' | 'produktivitet_varslet_i_tide',
+  kanBesvares: boolean,
   navn?: string
 ): void {
-  const standpunkt = v.hovedkrav_varslet_i_tide;
+  const standpunkt = v[feltet];
   if (standpunkt === undefined) return;
-  const felt = navn ? `${navn}.hovedkrav_varslet_i_tide` : 'hovedkrav_varslet_i_tide';
-  if (!gjelderOgsaa3412)
+  const felt = navn ? `${navn}.${feltet}` : feltet;
+  if (!kanBesvares)
     throw new UgyldigVurdering({
-      [felt]: 'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',
+      [felt]: `standpunktet etter punkt ${hjemmel} kan ikke gis i dette svaret på varselet`,
     });
   if (typeof standpunkt !== 'boolean')
     throw new UgyldigVurdering({ [felt]: 'er verken true eller false' });
@@ -780,9 +783,16 @@ export function kontrollerHovedvarseletISvaret(
  */
 export function kontrollerInnsigelsenSomStaar(
   navn: string,
-  p: { varslet_i_tide?: unknown; hovedkrav_varslet_i_tide?: unknown },
+  p: {
+    varslet_i_tide?: unknown;
+    hovedkrav_varslet_i_tide?: unknown;
+    produktivitet_varslet_i_tide?: unknown;
+  },
   innsigelsenStaar: boolean,
-  felt: 'varslet_i_tide' | 'hovedkrav_varslet_i_tide' = 'varslet_i_tide'
+  felt:
+    | 'varslet_i_tide'
+    | 'hovedkrav_varslet_i_tide'
+    | 'produktivitet_varslet_i_tide' = 'varslet_i_tide'
 ): void {
   if (innsigelsenStaar && p[felt] == null)
     throw new UgyldigVurdering({

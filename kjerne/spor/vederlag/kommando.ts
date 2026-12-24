@@ -33,7 +33,7 @@ import {
   kontroller as kontrollerVederlaget,
   kontrollerInnsigelsenForAnnenKravpost,
   kontrollerInnsigelsenSomStaar,
-  kontrollerHovedvarseletISvaret,
+  kontrollerVarseletForKravet,
   kontrollerOppgivelsenEtter344,
   kontrollerOppgjoersformen,
   kontrollerSvaretPaaVarselet,
@@ -589,6 +589,45 @@ export function kravposteneSomVarsler(u: Utledning, gjelder: string): VarseletIK
   });
 }
 
+/** VS-U138: et varsel for hele kravet eller den særskilte posten, der et vederlagskrav er varselet. */
+export interface VarseletIKravet {
+  hjemmel: '34.1.2' | '34.1.3';
+  /** Kravet som er varselet: kravversjonen selv, en tidligere versjon eller et eldre krav. */
+  varsel: string;
+}
+
+/**
+ * VS-U138: varslene etter § 34.1.2 og § 34.1.3 kravversjonen `gjelder` bygger på, når et krav er det
+ * første varselet etter bestemmelsen (`varseletFoerBrevet`).
+ */
+export function varsleneKravetErSelv(p: SakenPaaDagen, gjelder: string): VarseletIKravet[] {
+  const krav = p.saken.spor.vederlag.krav.find((k) => k.id === gjelder);
+  if (!krav) return [];
+  return (['34.1.2', '34.1.3'] as const).flatMap((hjemmel) => {
+    // VS-U96 punkt 32, OV-U24.
+    if (hjemmel === '34.1.2' ? varselEtter3412KrevesIkke(p) : !harProduktivitetspost(krav))
+      return [];
+    const varsel = varseletFoerBrevet(p, hjemmel);
+    return varsel === undefined || varseletMedId(p.saken, 'vederlag', varsel)
+      ? []
+      : [{ hjemmel, varsel }];
+  });
+}
+
+/**
+ * VS-U96 punkt 33: varslene i `varslene` der byggherren ikke har svart på det varselet gjelder:
+ * vederlagskravet, eller den særskilte vederlagsjusteringen for § 34.1.3.
+ */
+export function ubesvarteKravvarsler(
+  p: SakenPaaDagen,
+  varslene: readonly VarseletIKravet[]
+): VarseletIKravet[] {
+  const besvart = besvarteVederlagskrav(p);
+  return varslene.filter(
+    ({ hjemmel }) => !besvart.some((k) => hjemmel === '34.1.2' || harProduktivitetspost(k))
+  );
+}
+
 /**
  * VS-U96 punkt 33: postene i `poster` byggherren ikke har svart på i en kravversjon med posten og
  * samme varselhjemmel, med svarene sendt til og med dagen (OV-U98).
@@ -606,7 +645,7 @@ export function ubesvartePoster(
 }
 
 /**
- * VS-U96 punkt 38 og 33: det som hindrer byggherrens svar bare på varselet i vederlagskravet
+ * VS-U96 punkt 38 og 33, VS-U138: det som hindrer byggherrens svar bare på varselet i vederlagskravet
  * `gjelder`, eller et nytt svar som erstatter det forrige (`hva`).
  */
 export function hindrerSvaretBarePaaVarselet(
@@ -616,18 +655,21 @@ export function hindrerSvaretBarePaaVarselet(
 ): Avvisning | null {
   const u = p.saken;
   const poster = kravposteneSomVarsler(u, gjelder);
-  if (!poster.length)
+  const varslene = varsleneKravetErSelv(p, gjelder);
+  if (!poster.length && !varslene.length)
     return avvis(
       'INGEN_VARSEL',
-      `${hva} kan ikke gjelde bare varselet, fordi kravet ikke selv er varselet etter punkt 34.3.3 eller 34.4 for noen kravpost.`
+      `${hva} kan ikke gjelde bare varselet, fordi kravet ikke selv er varselet etter punkt 34.1.2, 34.1.3, 34.3.3 eller 34.4.`
     );
   return (
     hindrerSvaretIKjeden(u, gjelder, hva) ??
-    (ubesvartePoster(p, poster).length
+    (ubesvartePoster(p, poster).length || ubesvarteKravvarsler(p, varslene).length
       ? null
       : avvis(
           'KRAVET_ER_BESVART',
-          `${hva} kan ikke gjelde varselet, fordi byggherren har svart på en kravversjon med kravpostene kravet er varselet for. Byggherren tar stilling til varselet i svaret på kravposten.`
+          poster.length
+            ? `${hva} kan ikke gjelde varselet, fordi byggherren har svart på en kravversjon med kravpostene kravet er varselet for. Byggherren tar stilling til varselet i svaret på kravposten.`
+            : `${hva} kan ikke gjelde varselet, fordi byggherren har svart på vederlagskravet. Byggherren tar stilling til varselet i svaret på vederlagskravet.`
         ))
   );
 }
@@ -638,24 +680,36 @@ export function hindrerSvaretBarePaaVarselet(
  */
 export function vurderingeneISvaretBarePaaVarselet(
   s: Svarutkast,
-  poster: readonly VarseletIKravposten[],
+  maal: VarsleneIVederlagskravet,
   krav: Krav,
   p: SakenPaaDagen
 ): Avvisning | null {
-  return avvisteVurderinger(feilIVurderingeneBarePaaVarselet(s, poster, krav, p));
+  return avvisteVurderinger(feilIVurderingeneBarePaaVarselet(s, maal, krav, p));
+}
+
+/** Feltet standpunktet til varselet for hele kravet eller den særskilte posten står i. */
+export const VARSELSFELTET = {
+  '34.1.2': 'hovedkrav_varslet_i_tide',
+  '34.1.3': 'produktivitet_varslet_i_tide',
+} as const satisfies Record<VarseletIKravet['hjemmel'], string>;
+
+/** Varslene et svar bare på varselet i vederlagskravet kan ta stilling til (VS-U96 punkt 38, VS-U138). */
+export interface VarsleneIVederlagskravet {
+  poster: readonly VarseletIKravposten[];
+  varslene: readonly VarseletIKravet[];
 }
 
 /**
- * Feltfeilene i vurderingene i svaret bare på varselet i vederlagskravet, for hovedvarselet og
- * for hver kravpost for seg, lest av de samme kontrollene som sendingen. Felles for sendingen
+ * Feltfeilene i vurderingene i svaret bare på varselet i vederlagskravet, for varselet for hele
+ * kravet, for den særskilte posten og for hver kravpost for seg, lest av de samme kontrollene som sendingen. Felles for sendingen
  * (`vurderingeneISvaretBarePaaVarselet`) og utkastflaten (`lagForSvaretBarePaaVarslene`, #2840).
- * Feilene for en kravpost står på `<betegnelse>.<felt>`, og for hovedvarselet på
- * `hovedkrav_varslet_i_tide` og `varselet.hovedkrav_varslet_i_tide`. Er postene i svaret ikke
+ * Feilene for en kravpost står på `<betegnelse>.<felt>`, og for de andre varslene på feltet i
+ * `VARSELSFELTET`, også med `varselet.` foran. Er postene i svaret ikke
  * postene i `poster`, står feilen på `kravposter`, og postene kontrolleres ikke.
  */
 export function feilIVurderingeneBarePaaVarselet(
   s: Svarutkast,
-  poster: readonly VarseletIKravposten[],
+  { poster, varslene }: VarsleneIVederlagskravet,
   krav: Krav,
   p: SakenPaaDagen
 ): Record<string, string> {
@@ -664,26 +718,31 @@ export function feilIVurderingeneBarePaaVarselet(
   const uavklart = uavklarteInnsigelser(p, 'vederlag', krav.id);
   const v = s.vurderinger as Data;
   const ukjent = Object.keys(v).filter(
-    (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
+    (f) => f !== 'kravposter' && !Object.values<string>(VARSELSFELTET).includes(f)
   );
   if (ukjent.length)
     return Object.fromEntries(
       ukjent.map((f) => [f, 'kjernen leser ikke feltet i svaret bare på varselet'])
     );
-  const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, krav.id, null);
-  const feil: Record<string, string> = {
-    ...avvisteFelt(() => kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412)),
-    ...(sendt === null && gjelderOgsaa3412
-      ? avvisteFelt(() =>
-          kontrollerInnsigelsenSomStaar(
-            'varselet',
-            v,
-            staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2'),
-            'hovedkrav_varslet_i_tide'
+  const feil: Record<string, string> = {};
+  for (const hjemmel of ['34.1.2', '34.1.3'] as const) {
+    const kanBesvares = varslene.some((x) => x.hjemmel === hjemmel);
+    const felt = VARSELSFELTET[hjemmel];
+    Object.assign(
+      feil,
+      avvisteFelt(() => kontrollerVarseletForKravet(v, hjemmel, felt, kanBesvares)),
+      sendt === null && kanBesvares
+        ? avvisteFelt(() =>
+            kontrollerInnsigelsenSomStaar(
+              'varselet',
+              v,
+              staar.some((x) => x.hjemmel === hjemmel),
+              felt
+            )
           )
-        )
-      : {}),
-  };
+        : {}
+    );
+  }
   let svarene: ReturnType<typeof postsvarene> = [];
   const iPostene = avvisteFelt(() => (svarene = postsvarene(v, poster, krav)));
   if (Object.keys(iPostene).length) return { ...feil, ...iPostene };
@@ -707,24 +766,22 @@ export function feilIVurderingeneBarePaaVarselet(
 
 /**
  * Svaret på hver kravpost i svaret bare på varselet, i rekkefølgen i kravet. Hver post i svaret
- * er en av `poster`, én gang, og svaret har minst én.
+ * er en av `poster`, én gang. Svaret kan være uten poster når det tar stilling til et av de andre
+ * varslene (VS-U138).
  */
 function postsvarene(
   v: Data,
   poster: readonly VarseletIKravposten[],
   krav: Krav
 ): { post: VarseletIKravposten & { betegnelse: string }; svar: Data }[] {
-  if (
-    !Array.isArray(v.kravposter) ||
-    !v.kravposter.length ||
-    v.kravposter.some((p) => !erObjekt(p))
-  )
+  const iSvaret = v.kravposter ?? [];
+  const andre = Object.values(VARSELSFELTET).some((f) => v[f] !== undefined);
+  if (!Array.isArray(iSvaret) || (!iSvaret.length && !andre) || iSvaret.some((p) => !erObjekt(p)))
     throw new UgyldigVurdering({
-      kravposter:
-        'mangler: svaret bare på varselet har standpunktet til varselet for minst én kravpost',
+      kravposter: 'mangler: svaret bare på varselet har standpunktet til minst ett varsel',
     });
   const svarene = new Map<string, Data>();
-  for (const p of v.kravposter as Data[]) {
+  for (const p of iSvaret as Data[]) {
     const post = poster.find((x) => x.id === p.gjelder);
     if (!post)
       throw new UgyldigVurdering({
@@ -746,34 +803,36 @@ function postsvarene(
 
 /**
  * VS-U96 punkt 38: standpunktene i svaret bare på varselet i vederlagskravet, i rekkefølgen
- * kravpostene står i kravet. Hvert gjelder kravposten, som i svaret på kravet.
+ * kravpostene står i kravet. Hvert gjelder kravposten, som i svaret på kravet. Standpunktene til
+ * varslene etter § 34.1.2 og § 34.1.3 gjelder kravet som er varselet (VS-U138).
  */
 export function standpunkterBarePaaVarselet(
   v: Svarvurdering,
-  poster: readonly VarseletIKravposten[],
+  { poster, varslene }: VarsleneIVederlagskravet,
   krav: Krav,
   nyId: () => string
 ): Data[] {
+  const tilVarselet = (hjemmel: VarseletIKravet['hjemmel']) => {
+    const varselet = varslene.find((x) => x.hjemmel === hjemmel);
+    return varselet ? standpunktTilVarselet(v, varselet, nyId) : [];
+  };
   return [
-    ...standpunktTilHovedvarselet(v, krav.id, nyId),
+    ...tilVarselet('34.1.2'),
     ...postsvarene(v as Data, poster, krav).flatMap(({ post, svar }) =>
       standpunkterPaaVarselet(svar, { id: post.id, hjemmel: post.hjemmel }, nyId)
     ),
+    ...tilVarselet('34.1.3'),
   ];
 }
 
-function standpunktTilHovedvarselet(v: Svarvurdering, gjelder: string, nyId: () => string): Data[] {
-  const iTide = v.hovedkrav_varslet_i_tide;
+function standpunktTilVarselet(
+  v: Svarvurdering,
+  { hjemmel, varsel }: VarseletIKravet,
+  nyId: () => string
+): Data[] {
+  const iTide = v[VARSELSFELTET[hjemmel]];
   return typeof iTide === 'boolean'
-    ? [
-        {
-          id: nyId(),
-          art: 'rettidighet',
-          gjelder,
-          hjemmel: '34.1.2',
-          i_tide: iTide,
-        },
-      ]
+    ? [{ id: nyId(), art: 'rettidighet', gjelder: varsel, hjemmel, i_tide: iTide }]
     : [];
 }
 
@@ -803,7 +862,7 @@ export function standpunkterPaaVarselet(
 ): Data[] {
   const iTide = (v as Data).varslet_i_tide;
   const godtar = (v as Data).godtar_justering;
-  const ut = standpunktTilHovedvarselet(v, varselet.id, nyId);
+  const ut = standpunktTilVarselet(v, { hjemmel: '34.1.2', varsel: varselet.id }, nyId);
   if (typeof iTide === 'boolean')
     ut.push({
       id: nyId(),

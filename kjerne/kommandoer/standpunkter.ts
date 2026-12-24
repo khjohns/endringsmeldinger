@@ -12,7 +12,9 @@ import {
   standpunkterPaaVarselet,
   varseletSvaretGjelder,
   ubesvartePoster,
-  type VarseletIKravposten,
+  ubesvarteKravvarsler,
+  varsleneKravetErSelv,
+  type VarsleneIVederlagskravet,
 } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
@@ -42,12 +44,12 @@ export type Svaretsvarsel<H extends SvarbarVarselhjemmel = SvarbarVarselhjemmel>
   : never;
 
 /**
- * VS-U96 punkt 38: kravpostene i vederlagskravet `krav` et svar bare på varselet gjelder, der kravet
- * selv er varselet (`kravposteneSomVarsler`).
+ * Varslene i vederlagskravet `krav` et svar bare på varselet kan ta stilling til, der kravet selv er
+ * varselet: for kravpostene (VS-U96 punkt 38, `kravposteneSomVarsler`), og etter § 34.1.2 og
+ * § 34.1.3 (VS-U138, `varsleneKravetErSelv`).
  */
-export interface VarsleneIKravet {
+export interface VarsleneIKravet extends VarsleneIVederlagskravet {
   krav: string;
-  poster: readonly VarseletIKravposten[];
 }
 
 /**
@@ -67,7 +69,8 @@ export function svaretsVarsel(
     case 'vederlag': {
       if (!bare) return varseletSvaretGjelder(u, gjelder);
       const poster = ubesvartePoster(p, kravposteneSomVarsler(u, gjelder));
-      return poster.length ? { krav: gjelder, poster } : null;
+      const varslene = ubesvarteKravvarsler(p, varsleneKravetErSelv(p, gjelder));
+      return poster.length || varslene.length ? { krav: gjelder, poster, varslene } : null;
     }
     case 'frist':
       return bare ? fristvarseletIKravet(p, gjelder) : fristvarseletSvaretGjelder(u, gjelder);
@@ -88,7 +91,7 @@ export function standpunkter(
 ): Data[] {
   if ('poster' in maal) {
     const krav = p.saken.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
-    return standpunkterBarePaaVarselet(s.vurderinger, maal.poster, krav, nyId);
+    return standpunkterBarePaaVarselet(s.vurderinger, maal, krav, nyId);
   }
   if ('hjemmel' in maal)
     return maal.hjemmel === '33.4'

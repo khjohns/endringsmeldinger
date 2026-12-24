@@ -617,6 +617,12 @@ export const hovedvarseletISvaret = (
     ? undefined
     : (v.hovedvarseletITide ?? (foer?.iTide === false ? false : undefined));
 
+/** Standpunktet til varselet etter § 34.1.3 i svaret, regnet som for hovedvarselet. */
+export const saerskiltISvaret = (
+  v: Pick<Varslenesvalg, 'saerskiltITide'>,
+  foer: VarsleneIVederlagskravet['saerskiltFoer']
+): boolean | undefined => hovedvarseletISvaret({ hovedvarseletITide: v.saerskiltITide }, foer);
+
 /**
  * BHs svar på et varsel som står alene, eller et nytt svar som erstatter det forrige (VS-U79,
  * VS-U96 punkt 32 og 33), i sporet varselet står i. Svaret har ingen kravposter og ikke noe
@@ -716,6 +722,8 @@ export interface Postvarselvalg {
 export interface Varslenesvalg {
   poster: Record<string, Postvarselvalg>;
   hovedvarseletITide?: boolean | null;
+  /** Varselet etter § 34.1.3 (VS-U138). */
+  saerskiltITide?: boolean | null;
   begrunnelser: Record<string, string>;
   forbehold: string;
 }
@@ -745,12 +753,26 @@ const besvartePoster = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) =>
   poster.filter((p) => varseletIPosten(v, p) !== null || justeringIPosten(v, p) !== null);
 
 /**
- * Postene tittelen på svaret gjelder, som kjernen leser dem av standpunktene (`svaretGjelder`):
- * postene svaret har et standpunkt til, eller alle før byggherren har valgt.
+ * Varslene tittelen på svaret gjelder, som kjernen leser dem av standpunktene (`svaretGjelder`):
+ * de svaret har et standpunkt til, eller alle før byggherren har valgt.
  */
-export const postenITittelen = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) => {
-  const besvart = besvartePoster(v, poster);
-  return (besvart.length ? besvart : poster).map((p) => ({ id: p.post.id, hjemmel: p.hjemmel }));
+export const varsleneITittelen = (v: Varslenesvalg, varslene: VarsleneIVederlagskravet) => {
+  const iKravet = (hjemmel: '34.1.2' | '34.1.3', med: boolean) =>
+    med ? [{ id: varslene.kravversjon, hjemmel }] : [];
+  const iPostene = (poster: readonly VarseletIPosten[]) =>
+    poster.map((p) => ({ id: p.post.id, hjemmel: p.hjemmel }));
+  const besvart = [
+    ...iKravet('34.1.2', hovedvarseletISvaret(v, varslene.hovedvarseletFoer) !== undefined),
+    ...iPostene(besvartePoster(v, varslene.poster)),
+    ...iKravet('34.1.3', saerskiltISvaret(v, varslene.saerskiltFoer) !== undefined),
+  ];
+  return besvart.length
+    ? besvart
+    : [
+        ...iKravet('34.1.2', varslene.hovedvarseletFoer !== undefined),
+        ...iPostene(varslene.poster),
+        ...iKravet('34.1.3', varslene.saerskiltFoer !== undefined),
+      ];
 };
 
 /**
@@ -782,6 +804,7 @@ export function varslenesvaret(
     vurderinger: definert({
       kravposter,
       hovedkrav_varslet_i_tide: hovedvarseletISvaret(v, varslene.hovedvarseletFoer),
+      produktivitet_varslet_i_tide: saerskiltISvaret(v, varslene.saerskiltFoer),
     }) as unknown as Svarvurdering,
     resultat: {},
     ...utdypningene(v, punktene),

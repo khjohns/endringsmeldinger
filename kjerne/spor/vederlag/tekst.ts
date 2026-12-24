@@ -1420,6 +1420,13 @@ function svaretBarePaaVarselet(
       ? [postruten(p, [...rutenePaaPosten(standpunkter, p, sammenhengen)])]
       : [];
   });
+  // VS-U138: varselet etter § 34.1.3 gjelder den særskilte posten og ikke en kravpost.
+  const saerskilt = standpunktsrutene(
+    s.standpunkter.filter((x) => x.art === 'rettidighet' && x.hjemmel === '34.1.3'),
+    null,
+    '34.1.3',
+    sammenhengen
+  ).flatMap(({ ruter }) => ruter);
   return medInnledningen(
     [
       ...foerst,
@@ -1430,6 +1437,16 @@ function svaretBarePaaVarselet(
               punkt: KRAVPOSTENE,
               overskrift: BLANKETT.varseletForPostene,
               ruter: rutene,
+            },
+          ]
+        : []),
+      ...(saerskilt.length
+        ? [
+            {
+              gjelder: s.id,
+              punkt: '34.1.3',
+              overskrift: BLANKETT.varselnavn['34.1.3'],
+              ruter: [...saerskilt, ...b.begrunnelse(s.id, '34.1.3')],
             },
           ]
         : []),
@@ -1482,8 +1499,8 @@ function svaretPaaVarseletsDeler(
 }
 
 /**
- * Setningen om hvilke varsler svaret gjelder (VS-U96 punkt 39), med brevet varselet for hver post
- * ble gitt i når et av dem er et annet enn kravet (VS-U113).
+ * Setningen om hvilke varsler svaret gjelder (VS-U96 punkt 39, VS-U138), med brevet hvert varsel ble
+ * gitt i når et av dem er et annet enn kravet (VS-U113).
  */
 function hvilkeVarsler(
   s: Svar,
@@ -1491,17 +1508,27 @@ function hvilkeVarsler(
   poster: readonly PostenIOversikten[],
   b: Blankettbygger
 ): Setning {
-  const varslene = poster.flatMap((p) => {
+  const forKravet = s.standpunkter.flatMap((x) =>
+    x.art === 'rettidighet' && (x.hjemmel === '34.1.2' || x.hjemmel === '34.1.3')
+      ? [{ hjemmel: x.hjemmel, varselet: BLANKETT.varselet3412Og3413[x.hjemmel], krav: x.gjelder }]
+      : []
+  );
+  const forPostene = poster.flatMap((p) => {
     const varselet = b.t.saken.varseletISvaret[postenId(p)];
     return varselet && s.standpunkter.some((x) => postenSomStandpunktetGjelder(x) === postenId(p))
-      ? [{ navn: postnavnet(p), krav: varselet.krav }]
+      ? [{ varselet: BLANKETT.varseletFor(postnavnet(p)), krav: varselet.krav }]
       : [];
   });
+  const varslene = [
+    ...forKravet.filter((x) => x.hjemmel === '34.1.2'),
+    ...forPostene,
+    ...forKravet.filter((x) => x.hjemmel === '34.1.3'),
+  ];
   const kravet = b.brevetMed(krav.id);
   return varslene.every((v) => v.krav === krav.id)
     ? BLANKETT.svarerBarePaaVarselet(kravet)
     : BLANKETT.svarerPaaVarslenePerPost(
-        varslene.map((v) => [v.navn, v.krav === krav.id ? null : b.brevetMed(v.krav)] as const),
+        varslene.map((v) => [v.varselet, v.krav === krav.id ? null : b.brevetMed(v.krav)] as const),
         kravet
       );
 }

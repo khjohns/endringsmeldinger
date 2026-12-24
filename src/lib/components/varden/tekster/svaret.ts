@@ -5,7 +5,7 @@ import { SVARTITTEL_PAA_VARSELET, svaretGjelder } from '#kjerne/frosset/brevtitt
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type {
   Kravpost,
-  Kravpostvarselhjemmel,
+  Vederlagsvarselhjemmel,
   Oppgjoersform,
   Part,
   Svar,
@@ -310,25 +310,33 @@ export const VARSELSVARET = haerdet({
   svaretI: (b: Brevref) => `Svaret i ${brevref(b)}`,
   nyttSvarPaaKravet: 'Nytt svar på kravet',
   // VS-U96 punkt 38 og 39: svaret bare på varslene i vederlagskravet, per kravpost.
-  bareVarslene: (poster: number) =>
-    poster === 1
+  bareVarslene: (varsler: number) =>
+    varsler === 1
       ? 'Du svarer bare på varselet. Svaret gjelder ikke kravet.'
       : 'Du svarer bare på varslene. Svaret gjelder ikke kravet.',
-  manglerPost: (poster: number) =>
-    poster === 1 ? 'Ta stilling til varselet.' : 'Ta stilling til varselet for minst én kravpost.',
+  manglerVarselIKravet: (varsler: number, poster: number) =>
+    varsler === 1
+      ? 'Ta stilling til varselet.'
+      : varsler === poster
+        ? 'Ta stilling til varselet for minst én kravpost.'
+        : 'Ta stilling til minst ett varsel.',
   svarPaaVarslene: 'Svar på varslene i kravet',
   /**
-   * Tittelen kjernen gir svaret bare på varslene: varselet for én kravpost, ellers varslene i
-   * kravet (`svaretGjelder`).
+   * Tittelen kjernen gir svaret bare på varslene: det ene varselet, ellers varslene i kravet
+   * (`svaretGjelder`).
    */
-  tittel: (poster: readonly { id: string; hjemmel: Kravpostvarselhjemmel }[]) =>
-    poster.length === 1
-      ? SVARTITTEL_PAA_VARSELET[poster[0]!.hjemmel]
+  tittel: (varslene: readonly { id: string; hjemmel: Vederlagsvarselhjemmel }[]) =>
+    varslene.length === 1
+      ? SVARTITTEL_PAA_VARSELET[varslene[0]!.hjemmel]
       : `Svar på ${
           svaretGjelder({
             spor: 'vederlag',
             bareVarselet: true,
-            standpunkter: poster.map((p) => ({ gjelder: p.id })),
+            standpunkter: varslene.map((x) => ({
+              art: 'rettidighet',
+              gjelder: x.id,
+              hjemmel: x.hjemmel,
+            })),
           } as unknown as Pick<Svar, 'spor' | 'standpunkter' | 'bareVarselet'>).tittel
         }`,
   nyttSvarPaaVarslene: 'Nytt svar på varslene i kravet',

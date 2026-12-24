@@ -167,7 +167,7 @@ function kontrollerSvar(
   if (s.bare_varselet && !varselet)
     return avvis(
       'INGEN_VARSEL',
-      'Svaret kan gjelde bare varselet når kravet selv er varselet etter punkt 33.4, 34.3.3 eller 34.4.'
+      'Svaret kan gjelde bare varselet når kravet selv er varselet etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 eller 34.4.'
     );
   // OV-U103 for en eldre kravversjon. Forutsetningene prøver bare den gjeldende.
   if (
@@ -245,7 +245,7 @@ function kontrollerSvaretPaaVarselet(
     'poster' in varselet
       ? vurderingeneISvaretBarePaaVarselet(
           s,
-          varselet.poster,
+          varselet,
           p.saken.spor.vederlag.krav.find((k) => k.id === varselet.krav)!,
           p
         )

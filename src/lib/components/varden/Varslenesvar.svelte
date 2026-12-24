@@ -1,6 +1,7 @@
 <!--
-  BH svarer bare på varslene i et vederlagskrav der kravet selv er varselet etter punkt 34.3.3
-  første ledd eller 34.4, per kravpost (VS-U96 punkt 38). Skjemaet har mønsteret i svaret på et
+  BH svarer bare på varslene i et vederlagskrav der kravet selv er varselet: etter punkt 34.3.3
+  første ledd eller 34.4 per kravpost (VS-U96 punkt 38), etter punkt 34.1.2 for hele kravet og etter
+  punkt 34.1.3 for den særskilte posten (VS-U138). Skjemaet har mønsteret i svaret på et
   varsel som står alene (`Varselsvar`), med ett punkt per kravpost og spørsmålene fra svaret på
   kravposten (`Varselstandpunkt`, designdelen i VS-U96: samme svarskjema). Svaret er ikke et svar
   på kravet (punkt 39). BH svarer på postene BH vil ta stilling til, minst én. Et nytt svar
@@ -28,15 +29,18 @@
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     kravetIKortform,
-    postenITittelen,
+    varsleneITittelen,
     postvarselvalget,
     tomtVarslenesvar,
     utenTekster,
     varseletIPosten,
     hovedvarseletISvaret,
+    saerskiltISvaret,
     varslenesvaret,
     type Varslenesvalg,
   } from './kommandoer';
+  import { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
+  import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
   import { brevet, brevMedUtsagn, standpunktene, standpunktetMedBrevet } from './lesing';
   import type { Innsigelsen } from './svarlagene';
   import {
@@ -168,8 +172,8 @@
       const s = l.standpunkt;
       return {
         punkt:
-          s.art === 'rettidighet' && s.hjemmel === '34.1.2'
-            ? '34.1.2'
+          s.art === 'rettidighet' && (s.hjemmel === '34.1.2' || s.hjemmel === '34.1.3')
+            ? s.hjemmel
             : 'gjelder' in s
               ? s.gjelder
               : '',
@@ -181,17 +185,27 @@
     })
   );
   const forholdet = $derived(linjer.filter((l) => l.punkt === FORHOLDET));
-  const hovedvarselet = $derived.by(() => {
-    if (varslene.hovedvarseletFoer === undefined) return null;
-    const svar = linjer.filter((l) => l.punkt === '34.1.2');
+  const kravpunktet = (hjemmel: '34.1.2' | '34.1.3', navn: string) => {
+    const svar = linjer.filter((l) => l.punkt === hjemmel);
     return {
-      punkt: '34.1.2',
-      navn: VARSELSVARET.punktet('34.1.2'),
-      anker: `${uid}-sp-hovedvarsel`,
+      punkt: hjemmel,
+      navn: VARSELSVARET.punktet(hjemmel),
+      anker: `${uid}-sp-${navn}`,
       besvart: svar.length > 0,
       linjer: svar.length ? svar : [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
     };
-  });
+  };
+  const hovedvarselet = $derived(
+    varslene.hovedvarseletFoer === undefined ? null : kravpunktet('34.1.2', 'hovedvarsel')
+  );
+  // VS-U138: varselet for den særskilte posten.
+  const saerskiltvarselet = $derived(
+    varslene.saerskiltFoer === undefined ? null : kravpunktet('34.1.3', 'saerskiltvarsel')
+  );
+  const saerskiltFoer = $derived(standpunktetMedBrevet(u, varslene.saerskiltFoer));
+  const antall = $derived(
+    varslene.poster.length + (hovedvarselet ? 1 : 0) + (saerskiltvarselet ? 1 : 0)
+  );
   const hovedvarseletFoer = $derived(standpunktetMedBrevet(u, varslene.hovedvarseletFoer));
   // Brevet har ett punkt per kravpost, med betegnelsen som nøkkel (`brevtekst.ts`).
   const postpunktene = $derived(
@@ -212,6 +226,7 @@
       : []),
     ...(hovedvarselet ? [hovedvarselet] : []),
     ...postpunktene,
+    ...(saerskiltvarselet ? [saerskiltvarselet] : []),
   ]);
   const besvart = (p: VarseletIPosten) =>
     varseletIPosten(valg, p) !== null || postvarselvalget(valg, p.post.id).godtarJustering !== null;
@@ -221,7 +236,9 @@
       {
         felt: 'poster',
         post: null,
-        tekst: lag?.utenPost ? VARSELSVARET.manglerPost(varslene.poster.length) : null,
+        tekst: lag?.utenStandpunkt
+          ? VARSELSVARET.manglerVarselIKravet(antall, varslene.poster.length)
+          : null,
       },
       ...(hovedvarselet && stilt(lag, 'hovedkrav_varslet_i_tide')
         ? [
@@ -246,10 +263,21 @@
           tekst: ubesvart(lag, 'godtar_justering', p.post.id) ? SKJEMA.manglerJustering : null,
         },
       ]),
+      ...(saerskiltvarselet && stilt(lag, 'produktivitet_varslet_i_tide')
+        ? [
+            {
+              felt: 'saerskiltvarsel',
+              post: null,
+              tekst: ubesvart(lag, 'produktivitet_varslet_i_tide')
+                ? SKJEMA.manglerUtenOpphold
+                : null,
+            },
+          ]
+        : []),
     ])
   );
   const virkninger: string[] = [];
-  const tittel = $derived(VARSELSVARET.tittel(postenITittelen(valg, varslene.poster)));
+  const tittel = $derived(VARSELSVARET.tittel(varsleneITittelen(valg, varslene)));
 </script>
 
 <Svarskjema
@@ -264,7 +292,11 @@
   bind:tekster={valg}
   {virkninger}
   {mangler}
-  begrunnelserISkjemaet={hovedvarselet ? [hovedvarselet, ...postpunktene] : postpunktene}
+  begrunnelserISkjemaet={[
+    ...(hovedvarselet ? [hovedvarselet] : []),
+    ...postpunktene,
+    ...(saerskiltvarselet ? [saerskiltvarselet] : []),
+  ]}
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
@@ -272,7 +304,7 @@
 >
   {#snippet spoersmaal(feil, begrunnelse)}
     <div class="innledning">
-      <p class="dempet">{VARSELSVARET.bareVarslene(varslene.poster.length)}</p>
+      <p class="dempet">{VARSELSVARET.bareVarslene(antall)}</p>
       {#if feil(`${uid}-poster`)}
         <p class="feilmelding" id={`${uid}-poster`} tabindex="-1">{feil(`${uid}-poster`)}</p>
       {/if}
@@ -280,6 +312,13 @@
     {#if hovedvarselet}
       {@const h = medHenvisningen(hovedvarselet.navn)}
       <Spoersmaal id={`${uid}-sp-hovedvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
+        <Varseldatoer
+          {u}
+          spor="vederlag"
+          krav={varslene.kravversjon}
+          sendt={SKJEMA.kravSendt}
+          rader
+        />
         <Varselstandpunkt
           varselId={`${uid}-hovedvarsel`}
           justeringId={`${uid}-hovedvarsel-justering`}
@@ -294,7 +333,7 @@
           varselFeil={feil(`${uid}-hovedvarsel`)}
           justeringValgfri={true}
           vis="varselet"
-          ogsaa3412
+          ogsaa3412={varslene.poster.length > 0}
         />
         <Subsidiaersetning
           vis={hovedvarseletISvaret(valg, varslene.hovedvarseletFoer) === false &&
@@ -395,6 +434,26 @@
         />
       </Spoersmaal>
     {/each}
+    {#if saerskiltvarselet}
+      {@const h = medHenvisningen(saerskiltvarselet.navn)}
+      <Spoersmaal id={`${uid}-sp-saerskiltvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
+        <Varseldatoer {u} gjelder={varseletFoerBrevet(sakenNaa(u), '34.1.3')} rader medDatoen />
+        <Varselstandpunkt
+          varselId={`${uid}-saerskiltvarsel`}
+          justeringId={`${uid}-saerskiltvarsel-justering`}
+          overskrift={`${uid}-sp-saerskiltvarsel`}
+          hjemmel="34.1.3"
+          foer={saerskiltFoer}
+          bind:varsletITide={() => valg.saerskiltITide ?? null, (x) => (valg.saerskiltITide = x)}
+          godtarJustering={null}
+          varselValgfri={valgfri(lag, 'produktivitet_varslet_i_tide')}
+          varselFeil={feil(`${uid}-saerskiltvarsel`)}
+          justeringValgfri={true}
+          vis="varselet"
+        />
+        {@render begrunnelse('34.1.3')}
+      </Spoersmaal>
+    {/if}
   {/snippet}
 </Svarskjema>
 

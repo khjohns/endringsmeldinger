@@ -326,9 +326,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'varseletGjelderOgsaa3412',
     [
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
       'kommandoer/lag.ts:stiltePaaVarselet',
-      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
     ],
   ],
   // VS-U96 punkt 33: svarene på kravene sendt til og med dagen, som sperrer svaret på varselet.
@@ -355,6 +353,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       // #1600: varselet innsigelsen etter § 32.2 står mot i et nytt svar.
       `${INNSIGELSENE}:varsleneSvaretGjelder.foerste`,
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
+      // VS-U138.
+      'spor/vederlag/kommando.ts:varsleneKravetErSelv',
       // VS-U96 punkt 38: varselet etter § 33.4 når kravet selv er varselet.
       'spor/frist/kommando.ts:fristvarseletIKravet',
       'utledning/utfylling.ts',
@@ -543,6 +543,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       // VS-U117: datokontrollen for varslene etter VS-U98.
       'kommandoer/nyttelast.ts:kontrolleresMotPaaberopelsen',
       'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet',
+      'spor/vederlag/kommando.ts:varsleneKravetErSelv',
       'utledning/innsigelser.ts:varseletGjelderOgsaa3412',
       'utledning/varslene.ts',
     ],

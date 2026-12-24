@@ -49,6 +49,9 @@ describe('Varden med brukerforløpet BF-01', () => {
       )
         iVarden.push('godta:vederlag');
       if (screen.queryByRole('button', { name: 'Svar på kravet' })) iVarden.push('svare:vederlag');
+      // VS-U138: kravet er varselet etter punkt 34.1.2, og svaret på det står ved brevet.
+      if (screen.queryByRole('button', { name: 'Svar på varselet om vederlagsjustering' }))
+        iVarden.push(tilbudt.find((n) => /^svare:(?!vederlag$)/.test(n))!);
       if (
         screen.queryByRole('button', { name: 'Oppdater kravet' }) &&
         !iVarden.includes('krav:vederlag')

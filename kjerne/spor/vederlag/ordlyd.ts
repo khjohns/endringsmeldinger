@@ -395,16 +395,22 @@ export const VEDERLAGET_I_BLANKETTEN = {
     brevet,
     '. Byggherren har ikke tatt stilling til kravet.',
   ],
-  /** VS-U113: `gitt` er brevet varselet for posten ble gitt i, eller `null` for kravet. */
+  varseletFor: (post: string) => `varselet for ${post}`,
+  /** VS-U138. */
+  varselet3412Og3413: {
+    '34.1.2': VARSELET_OG_HJEMMELEN['34.1.2'].varselet,
+    '34.1.3': VARSELET_OG_HJEMMELEN['34.1.3'].varselet,
+  },
+  /** VS-U113: `gitt` er brevet varselet ble gitt i, eller `null` for kravet. */
   svarerPaaVarslenePerPost: (
-    varslene: readonly (readonly [post: string, gitt: Blankettledd | null])[],
+    varslene: readonly (readonly [varselet: string, gitt: Blankettledd | null])[],
     kravet: Blankettledd
   ): Setning => [
     'Byggherren svarer bare på ',
     ...varslene.flatMap(
-      ([post, gitt], i): Setning => [
+      ([varselet, gitt], i): Setning => [
         i === 0 ? '' : i === varslene.length - 1 ? ', og ' : ', ',
-        `varselet for ${post}, som ble gitt i `,
+        `${varselet}, som ble gitt i `,
         gitt ?? 'kravet',
       ]
     ),

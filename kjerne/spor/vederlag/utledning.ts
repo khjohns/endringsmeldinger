@@ -477,22 +477,24 @@ function kontrollerPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): void {
 }
 
 /**
- * VS-U96 punkt 38: svaret bare på varselet har bare standpunktene til varselet etter § 34.3.3
- * første ledd eller § 34.4 og til justeringen, og hvert passer til kravposten det gjelder.
+ * VS-U96 punkt 38, VS-U138: svaret bare på varselet har bare standpunktene til varslene og til
+ * justeringen. Det som gjelder en kravpost, passer til den, og kravet har den særskilte posten når
+ * svaret tar stilling til varselet for den. Varselet etter § 34.1.2 og § 34.1.3 prøver
+ * `kontrollerStandpunktet`.
  */
 function kontrollerVarslenePaaPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): void {
   const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
-  const omKravpostene = s.standpunkter.filter(
-    (p) => p.art !== 'rettidighet' || p.hjemmel !== '34.1.2'
-  );
-  if (!omKravpostene.length)
-    ugyldig(s.id, 'svaret bare på varselet mangler standpunktet til varselet for en kravpost');
-  for (const p of omKravpostene) {
+  if (!s.standpunkter.length)
+    ugyldig(s.id, 'svaret bare på varselet mangler standpunktet til et varsel');
+  for (const p of s.standpunkter) {
+    if (p.art === 'rettidighet' && p.hjemmel === '34.1.2') continue;
+    if (p.art === 'rettidighet' && p.hjemmel === '34.1.3') {
+      if (!harProduktivitetspost(krav))
+        ugyldig(s.id, 'svaret bare på varselet gjelder en særskilt post kravet ikke har');
+      continue;
+    }
     if (!(p.art === 'justering' || (p.art === 'rettidighet' && erKravpostvarselhjemmel(p.hjemmel))))
-      ugyldig(
-        s.id,
-        'svaret bare på varselet har et annet standpunkt enn til varselet for en kravpost'
-      );
+      ugyldig(s.id, 'svaret bare på varselet har et annet standpunkt enn til varslene');
     const grunn = kravpoststandpunktetStrider(p, poster, undefined);
     if (grunn) ugyldig(s.id, grunn);
   }

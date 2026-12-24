@@ -266,6 +266,9 @@ export const UTREGNINGEN: Lesbar[] = [
       // VS-U96 punkt 33: svaret på varselet etter § 34.1.3 sperres av byggherrens svar på en
       // kravversjon med posten.
       'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet',
+      // VS-U138.
+      'spor/vederlag/kommando.ts:varsleneKravetErSelv',
+      'spor/vederlag/kommando.ts:ubesvarteKravvarsler',
       'utledning/varslene.ts',
     ],
   ],
@@ -408,7 +411,7 @@ export const UTREGNINGEN: Lesbar[] = [
   [
     'regler/vederlag.ts:kontrollerInnsigelsenSomStaar',
     'utsagn',
-    'varslet_i_tide hovedkrav_varslet_i_tide',
+    'varslet_i_tide hovedkrav_varslet_i_tide produktivitet_varslet_i_tide',
   ],
   // VS-U137 punkt 10.
   [
@@ -450,7 +453,11 @@ export const UTREGNINGEN: Lesbar[] = [
     'vurderingeneISvaretBarePaaVarselet',
     ['kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet'],
   ],
-  ['spor/vederlag/kommando.ts:postsvarene(v)', 'utsagn', 'kravposter'],
+  [
+    'spor/vederlag/kommando.ts:postsvarene(v)',
+    'utsagn',
+    'kravposter hovedkrav_varslet_i_tide produktivitet_varslet_i_tide',
+  ],
   ['spor/vederlag/kommando.ts:postsvarene(p)', 'relasjon', 'gjelder'],
   ['spor/vederlag/kommando.ts:postsvarene', 'relasjon', 'post svar'],
   ['spor/vederlag/kommando.ts:postsvarene.post', 'relasjon', 'betegnelse'],
@@ -543,10 +550,14 @@ export const UTREGNINGEN: Lesbar[] = [
   [
     'regler/vederlag.ts',
     'regelsett',
-    'kontrollerHovedvarseletISvaret',
+    'kontrollerVarseletForKravet',
     ['spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet'],
   ],
-  ['regler/vederlag.ts:kontrollerHovedvarseletISvaret', 'utsagn', 'hovedkrav_varslet_i_tide'],
+  [
+    'regler/vederlag.ts:kontrollerVarseletForKravet',
+    'utsagn',
+    'hovedkrav_varslet_i_tide produktivitet_varslet_i_tide',
+  ],
   [
     'spor/vederlag/format.ts',
     'predikat',

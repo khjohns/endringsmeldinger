@@ -455,3 +455,74 @@ describe('funnene fra /code-review av #2488', () => {
     expect(TIDSLINJE.hva(brevet)).toMatch(/^Svar på varselet .* og varselet om fristforlengelse$/);
   });
 });
+
+describe('svaret bare på varselet når vederlagskravet er varselet etter punkt 34.1.2 eller 34.1.3 (VS-U138)', () => {
+  const svikt = skrevet([opprettet], 'TE', {
+    type: 'krav',
+    spor: 'forhold',
+    innhold: {
+      hovedkategori: 'svikt',
+      underkategori: 'grunnforhold',
+      klar_over_forholdet: '2026-10-01',
+    },
+    utdypning: 'Leire der rapporten sa fjell.',
+  });
+  const medSaerskilt = (saerskilt: Record<string, unknown> = {}) =>
+    skrevet(svikt, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: { kravposter: [FAST], ...saerskilt },
+      utdypning: 'Totalentreprenørens begrunnelse for kravet.',
+    });
+
+  async function skjemaet(journal: Journalrad[]) {
+    const kjernesak = kjernesakFor(journal);
+    await kjernesak.last();
+    const u = kjernesak.utledning!;
+    const sendt: TilBrevkontrollen[] = [];
+    render(Varslenesvar, {
+      kjernesak,
+      u,
+      varslene: varsleneIVederlagskravet(u, kravet(journal).id)!,
+      onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
+      onforkast: () => {},
+    });
+    return () =>
+      (sendt[0]!.kommando as { svar: { vurderinger: Record<string, unknown> }[] }).svar[0]!
+        .vurderinger;
+  }
+  const nei = (gruppe: HTMLElement) =>
+    fireEvent.click(within(gruppe).getByRole('radio', { name: /^Nei/ }));
+  const seBrevet = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+
+  it('IM-60: med bare fast sum spør skjemaet bare om varselet om vederlagsjustering, og svaret sier ikke noe om beløpet', async () => {
+    const vurderingene = await skjemaet(medSaerskilt());
+    expect(
+      screen.getByRole('heading', { level: 2, name: /^Svar på varsel om vederlagsjustering/ })
+    );
+    expect(screen.getByText('Du svarer bare på varselet. Svaret gjelder ikke kravet.'));
+    await nei(screen.getByRole('group', { name: 'Ble det varslet uten ugrunnet opphold?' }));
+    await seBrevet();
+    expect(vurderingene()).toEqual({ kravposter: [], hovedkrav_varslet_i_tide: false });
+  });
+
+  it('IM-62: med den særskilte posten kan byggherren svare bare på varselet for den', async () => {
+    const vurderingene = await skjemaet(
+      medSaerskilt({ saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } })
+    );
+    const gruppene = screen.getAllByRole('group', {
+      name: /^Ble det varslet uten ugrunnet opphold\?/,
+    });
+    expect(gruppene).toHaveLength(2);
+    await nei(gruppene[1]!);
+    await seBrevet();
+    expect(vurderingene()).toEqual({ kravposter: [], produktivitet_varslet_i_tide: false });
+  });
+
+  it('uten et valg sier skjemaet at byggherren må ta stilling til varselet', async () => {
+    await skjemaet(medSaerskilt());
+    await seBrevet();
+    expect(screen.getAllByText('Ta stilling til varselet.').length).toBeGreaterThan(0);
+  });
+});

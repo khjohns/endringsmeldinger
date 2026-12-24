@@ -522,7 +522,10 @@ export interface VarsleneIVederlagskravet {
   kravversjon: string;
   poster: VarseletIPosten[];
   forrigeSvar: string | null;
+  /** `undefined` når svaret ikke kan ta stilling etter § 34.1.2 (VS-U138). */
   hovedvarseletFoer?: StandpunktTilVarselet | null;
+  /** `undefined` når svaret ikke kan ta stilling etter § 34.1.3 (VS-U138). */
+  saerskiltFoer?: StandpunktTilVarselet | null;
 }
 
 export function standpunktTilHovedvarseletFoer(
@@ -540,7 +543,8 @@ export function standpunktTilHovedvarseletFoer(
 /**
  * Kravpostene i vederlagskravet `gjelder` byggherren kan svare bare på varselet for, i rekkefølgen
  * i kravet, og det forrige svaret bare på varselet, som et nytt svar erstatter (VS-U96 punkt 33 og
- * 38, `svaretsVarsel` i kjernen), eller `null` når kravet ikke er varselet for noen post.
+ * 38, `svaretsVarsel` i kjernen), og standpunktene til varslene etter § 34.1.2 og § 34.1.3 når kravet er
+ * varselet (VS-U138). `null` når kravet ikke er varselet.
  */
 export function varsleneIVederlagskravet(
   u: Utledning,
@@ -562,12 +566,15 @@ export function varsleneIVederlagskravet(
         ]
       : [];
   });
+  const varseletFoer = (hjemmel: '34.1.2' | '34.1.3') =>
+    v.varslene.some((x) => x.hjemmel === hjemmel)
+      ? (foer.find((x) => x.hjemmel === hjemmel) ?? null)
+      : undefined;
   return {
     kravversjon: gjelder,
     poster,
-    hovedvarseletFoer: varseletGjelderOgsaa3412(sakenNaa(u), gjelder, null)
-      ? standpunktTilHovedvarseletFoer(u, null)
-      : undefined,
+    hovedvarseletFoer: varseletFoer('34.1.2'),
+    saerskiltFoer: varseletFoer('34.1.3'),
     forrigeSvar: u.spor.vederlag.svarPaaVarsler.findLast(iKjedenTilVarslene(gjelder))?.id ?? null,
   };
 }

@@ -65,7 +65,12 @@ export const svaretGjelder = (s: Pick<Svar, 'spor' | 'standpunkter' | 'bareVarse
     : s.bareVarselet &&
         new Set(
           s.standpunkter.flatMap((p) =>
-            'gjelder' in p && (p.art !== 'rettidighet' || p.hjemmel !== '34.1.2') ? [p.gjelder] : []
+            // VS-U138: varslene etter § 34.1.2 og § 34.1.3 kan være det samme kravet.
+            p.art === 'rettidighet' && (p.hjemmel === '34.1.2' || p.hjemmel === '34.1.3')
+              ? [p.hjemmel]
+              : 'gjelder' in p
+                ? [p.gjelder]
+                : []
           )
         ).size > 1
       ? VARSLENE_I_VEDERLAGSKRAVET

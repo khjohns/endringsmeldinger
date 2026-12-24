@@ -12963,6 +12963,32 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['er den første kravversjonen etter rettingen av datoen varselet i den'],
   },
+  {
+    id: 'F3294ad',
+    feilklasse:
+      'byggherren kan svare bare på varselet etter punkt 34.1.2 etter å ha svart på vederlagskravet (VS-U96 punkt 33, VS-U138, #3294)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        "!besvart.some((k) => hjemmel === '34.1.2' || harProduktivitetspost(k))",
+        "!besvart.some((k) => hjemmel !== '34.1.2' && harProduktivitetspost(k))",
+      ],
+    ],
+    mal: ['kan ikke gis etter at byggherren har svart på kravet (VS-U96 punkt 33)'],
+  },
+  {
+    id: 'F3294ae',
+    feilklasse:
+      'svaret bare på varselet kan ta stilling etter punkt 34.1.2 når varselet er gitt i et eget brev (VS-U138, #3294)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        "varsel === undefined || varseletMedId(p.saken, 'vederlag', varsel)",
+        'varsel === undefined',
+      ],
+    ],
+    mal: ['kan ikke gis når varselet er gitt i et eget brev før kravet'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

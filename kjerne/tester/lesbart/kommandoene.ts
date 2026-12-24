@@ -685,7 +685,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'VarsleneIKravet',
     'relasjon',
-    'krav poster',
+    'krav',
     [
       'kommandoer/standpunkter.ts:standpunkter',
       'kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet',
@@ -705,6 +705,37 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/standpunkter.ts:svaretsVarsel'],
   ],
   ['VarseletIKravposten', 'relasjon', 'id hjemmel'],
+  // VS-U138: varslene etter § 34.1.2 og § 34.1.3 der et vederlagskrav er varselet.
+  [
+    'spor/vederlag/kommando.ts',
+    'relasjon',
+    'varsleneKravetErSelv ubesvarteKravvarsler',
+    ['kommandoer/standpunkter.ts:svaretsVarsel'],
+  ],
+  [
+    'VarseletIKravet',
+    'relasjon',
+    'hjemmel varsel',
+    ['spor/vederlag/kommando.ts', 'kommandoer/lag.ts'],
+  ],
+  [
+    'VarsleneIVederlagskravet',
+    'relasjon',
+    'poster varslene',
+    ['spor/vederlag/kommando.ts', 'kommandoer/lag.ts:lagForSvaretBarePaaVarslene'],
+  ],
+  [
+    'VARSELSFELTET',
+    'regelsett',
+    '34.1.2 34.1.3',
+    ['spor/vederlag/kommando.ts', 'kommandoer/lag.ts'],
+  ],
+  [
+    'spor/vederlag/kommando.ts',
+    'regelsett',
+    'VARSELSFELTET',
+    ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene'],
+  ],
   [
     'spor/vederlag/kommando.ts',
     'relasjon',
@@ -1071,14 +1102,14 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'kommandoer/lag.ts:grunnFor(feilene)',
     'regelsett',
-    'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide',
+    'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide varselet.produktivitet_varslet_i_tide',
   ],
   // #2840: utkastflaten for svaret bare på varslene i kravet leser feltene i `feil` som
   // `feilIVurderingeneBarePaaVarselet` fører, og kravpostene i utkastet.
   [
     'kommandoer/lag.ts:lagForSvaretBarePaaVarslene.grunn(feil)',
     'regelsett',
-    'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide varslet_i_tide godtar_justering hovedkrav_varslet_i_tide *',
+    'varselet.varslet_i_tide varselet.godtar_justering varselet.hovedkrav_varslet_i_tide varselet.produktivitet_varslet_i_tide varslet_i_tide godtar_justering hovedkrav_varslet_i_tide produktivitet_varslet_i_tide *',
   ],
   ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene(feil)', 'regelsett', 'kravposter'],
   ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene', 'kommando', 'kravposter gjelder'],

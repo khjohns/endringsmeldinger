@@ -14,6 +14,7 @@ import {
 } from '../spor/frist/kommando.ts';
 import {
   feilIVurderingeneBarePaaVarselet,
+  VARSELSFELTET,
   feilIVurderingenePaaVarselet,
   standpunkterPaaVarselet,
   type LagIVederlaget,
@@ -73,7 +74,11 @@ export function lagForUtkastet(
 }
 
 /** Spørsmålene i svaret på et varsel som står alene. */
-export type Varselspoersmaal = 'varslet_i_tide' | 'godtar_justering' | 'hovedkrav_varslet_i_tide';
+export type Varselspoersmaal =
+  | 'varslet_i_tide'
+  | 'godtar_justering'
+  | 'hovedkrav_varslet_i_tide'
+  | 'produktivitet_varslet_i_tide';
 
 /** Lagene i svaret på et varsel som står alene: ingen forutsetninger og ingen standpunkter. */
 export type LagPaaVarselet = Utkastlag<never, Varselspoersmaal> & {
@@ -192,8 +197,8 @@ export function lagForVarselsvaret(
  * hovedvarselet uten `gjelder`, og til varselet i hver kravpost med posten i `gjelder`.
  */
 export type LagPaaVarsleneIKravet = Utkastlag<never, Varselspoersmaal> & {
-  /** Svaret har ikke standpunktet til varselet for noen kravpost. */
-  utenPost: boolean;
+  /** Svaret har ikke standpunktet til noe varsel. */
+  utenStandpunkt: boolean;
 };
 
 /**
@@ -212,9 +217,7 @@ export function lagForSvaretBarePaaVarslene(
   const krav = p.saken.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
   const betegnelsen = new Map(kravposterI(krav).map((k) => [k.id, k.betegnelse]));
   const stilt: SpoersmaalIUtkastet<Varselspoersmaal>[] = [
-    ...(varseletGjelderOgsaa3412(p, krav.id, null)
-      ? [{ spoersmaal: 'hovedkrav_varslet_i_tide' as const }]
-      : []),
+    ...maal.varslene.map((x) => ({ spoersmaal: VARSELSFELTET[x.hjemmel] })),
     ...maal.poster.flatMap((post) => [
       { spoersmaal: 'varslet_i_tide' as const, gjelder: post.id },
       ...(post.hjemmel === '34.3.3'
@@ -227,7 +230,7 @@ export function lagForSvaretBarePaaVarslene(
       ? (feil[`varselet.${x.spoersmaal}`] ?? feil[x.spoersmaal])
       : feil[`${betegnelsen.get(x.gjelder)}.${x.spoersmaal}`];
   const mangler = (g: string | undefined) => g?.startsWith('mangler') ?? false;
-  const feil = feilIVurderingeneBarePaaVarselet(utkast, maal.poster, krav, p);
+  const feil = feilIVurderingeneBarePaaVarselet(utkast, maal, krav, p);
 
   const vurderinger = utkast.vurderinger as { kravposter?: unknown };
   const iSvaret = new Set(
@@ -241,7 +244,7 @@ export function lagForSvaretBarePaaVarslene(
       kravposter: [...iSvaret].map((gjelder) => ({ gjelder })),
     } as unknown as Svarutkast['vurderinger'],
   };
-  const tommeFeil = feilIVurderingeneBarePaaVarselet(tomt, maal.poster, krav, p);
+  const tommeFeil = feilIVurderingeneBarePaaVarselet(tomt, maal, krav, p);
   return {
     stilt,
     ubesvart: stilt.filter((x) => mangler(grunn(feil, x))),
@@ -250,9 +253,12 @@ export function lagForSvaretBarePaaVarslene(
       return g !== undefined && !mangler(g);
     }),
     valgfri: stilt.filter(
-      (x) => (x.gjelder !== undefined && !iSvaret.has(x.gjelder)) || !mangler(grunn(tommeFeil, x))
+      (x) =>
+        (x.gjelder !== undefined && !iSvaret.has(x.gjelder)) ||
+        // VS-U138: er det ene varselet det eneste svaret kan gjelde, er spørsmålet om det påkrevd.
+        (stilt.length > 1 && !mangler(grunn(tommeFeil, x)))
     ),
     standpunkter: [],
-    utenPost: mangler(feil.kravposter),
+    utenStandpunkt: mangler(feil.kravposter),
   };
 }

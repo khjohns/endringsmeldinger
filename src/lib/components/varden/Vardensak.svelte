@@ -122,7 +122,7 @@
     tomtSvar,
     tomtVarselsvar,
     tomtVarslenesvar,
-    postenITittelen,
+    varsleneITittelen,
     valgFraSvaret,
     type Innleggsvalg,
     type Korrigeringsvalg,
@@ -563,9 +563,9 @@
       ? SVARTITTEL_PAA_VARSELET[h]
       : varslene
         ? VARSELSVARET.tittel(
-            postenITittelen(
+            varsleneITittelen(
               utkastene.varslenesvar[utkast.gjelder] ?? tomtVarslenesvar(),
-              varslene.poster
+              varslene
             )
           )
         : '';

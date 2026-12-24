@@ -42,7 +42,13 @@
   import Tomtspor from './Tomtspor.svelte';
   import Varselblokk from './Varselblokk.svelte';
   import Vederlagsoversikt from './Vederlagsoversikt.svelte';
-  import { aksepten, foresporselen, trekket as trekkingen } from './kommandoer';
+  import {
+    aksepten,
+    foresporselen,
+    tomtVarslenesvar,
+    trekket as trekkingen,
+    varsleneITittelen,
+  } from './kommandoer';
   import { fokuser } from './mangler';
   import { sendeflyt, type Sendesteg } from './sendeflyt.svelte';
   import { medietreff, SMAL } from './medie.svelte';
@@ -563,7 +569,7 @@
     if (brevsvarene.some((x) => x.noekkel === n && x.aapner)) return VARSELSVARET.svarPaaFlere;
     const iKravet = varslene(h);
     if (iKravet) {
-      const [en, ...flere] = iKravet.poster;
+      const [en, ...flere] = varsleneITittelen(tomtVarslenesvar(), iKravet);
       const svare = h!.type === 'svare';
       return en && !flere.length
         ? (svare ? VARSELSVARET.svar : VARSELSVARET.nyttSvar)(en.hjemmel)

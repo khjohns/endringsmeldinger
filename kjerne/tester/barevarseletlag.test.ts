@@ -97,7 +97,7 @@ describe('spørsmålene i svaret bare på varslene i vederlagskravet, lest av kj
   it('spørsmålene til en post svaret ikke har, er valgfri, og uten noen post mangler svaret en post (VS-U96 punkt 38)', () => {
     const { s, krav, p1, p2 } = medVederlagskravet();
     const lag = laget(s, krav, []);
-    expect(lag.utenPost).toBe(true);
+    expect(lag.utenStandpunkt).toBe(true);
     expect(lag.ubesvart).toEqual([]);
     expect(lag.valgfri).toEqual(lag.stilt);
     expect(lag.stilt).toEqual([
@@ -126,7 +126,7 @@ describe('spørsmålene i svaret bare på varslene i vederlagskravet, lest av kj
       for (const b of postene(p2, true)) {
         const kravposter = [a, b].filter((x): x is Data => x !== null);
         const lag = laget(s, krav, kravposter);
-        const feil = lag.utenPost || lag.ubesvart.length > 0 || lag.ugyldig.length > 0;
+        const feil = lag.utenStandpunkt || lag.ubesvart.length > 0 || lag.ugyldig.length > 0;
         const avvisning = s.avvisning('BH', { type: 'brev', svar: [utkastet(krav, kravposter)] });
         expect(avvisning === null ? null : avvisning.regel, JSON.stringify(kravposter)).toBe(
           feil ? 'UGYLDIG_VURDERING' : null
