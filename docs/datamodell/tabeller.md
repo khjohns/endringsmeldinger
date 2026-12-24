@@ -932,7 +932,7 @@ Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serv
 | Relasjoner | Nøkler: primærnøkkel (oppgave); unik (lease). Ingen relasjoner til andre tabeller. |
 | Kan bygges opp igjen | ja. En tapt lease gjør at oppgaven kan tas på nytt. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`); database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.forny_arbeidslease`, kalt fra `server/arbeidslease.ts`) |
+| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`); database/migrasjoner/20261224130000_innbokslease.sql (`koe.ta_arbeidslease` og `koe_api.forny_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`) |
 | Funn | — |
 | Belegg | K 23.12: `server/tester/teamliste.test.ts`, `server/tester/hendelser.test.ts` og `server/tester/brevkommentar.test.ts`. |
 

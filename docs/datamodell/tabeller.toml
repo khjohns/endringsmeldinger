@@ -1111,7 +1111,7 @@ lagres_fra = "`koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste` og `koe_
 fra_catenda = "Nei"
 kan_gjenoppbygges = "ja. En tapt lease gjør at oppgaven kan tas på nytt."
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`)", "database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.forny_arbeidslease`, kalt fra `server/arbeidslease.ts`)"]
+skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`)", "database/migrasjoner/20261224130000_innbokslease.sql (`koe.ta_arbeidslease` og `koe_api.forny_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`)"]
 funn = []
 belegg = "K 23.12: `server/tester/teamliste.test.ts`, `server/tester/hendelser.test.ts` og `server/tester/brevkommentar.test.ts`."
 

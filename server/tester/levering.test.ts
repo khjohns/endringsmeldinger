@@ -1707,7 +1707,9 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
     expect(prosedyrene(base)).toEqual([
       'hent_jobb',
       'vedlegg_i_levering',
+      'forny_lease',
       'kvitter_vedlegg',
+      'forny_lease',
       'kvitter_vedlegg',
       'kvitter_levering',
     ]);
@@ -1856,6 +1858,7 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
         'forny_lease',
         'forny_lease',
         'forny_lease',
+        'forny_lease',
         'kvitter_levering',
       ]);
       expect(base.registrert).toEqual([]);
@@ -1882,6 +1885,7 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
         'forny_lease',
         'forny_lease',
         'forny_lease',
+        'forny_lease',
         'kvitter_topic',
       ]);
       expect(base.registrert).toEqual([]);
@@ -1890,164 +1894,79 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
     }
   });
 
-  // Kilde: #926. Fornyelsen gir 54001 når leasen ikke gjelder, og da gjør forsøket ingen
-  // endring i Catenda etter det. En annen feil i fornyelsen stopper ikke leveringen.
-  it.each<[string, number, 'dokumentreferanser' | 'finnDokument', string[], string[]]>([
+  // Kilde: #926 og #3436. Leasen fornyes rett før hver endring, så basen avgjør om den gjelder.
+  // Er den tapt, kan forsøket ikke registreres.
+  it.each<[string, number, Record<string, unknown>[]]>([
+    ['en tapt lease (54001)', 54001, []],
     [
-      'en tapt lease (54001) stopper leveringen før referansen opprettes',
-      54001,
-      'dokumentreferanser',
-      ['hent_jobb', 'vedlegg_i_levering', 'forny_lease'],
-      [],
-    ],
-    [
-      'en tapt lease (54001) stopper leveringen før innholdet leses og vedlegget lastes opp',
-      54001,
-      'finnDokument',
-      ['hent_jobb', 'vedlegg_i_levering', 'forny_lease'],
-      [],
-    ],
-    [
-      'en vranglås i fornyelsen (1205) stopper ikke leveringen',
+      'en vranglås når leasen fornyes (1205)',
       1205,
-      'dokumentreferanser',
-      ['hent_jobb', 'vedlegg_i_levering', 'forny_lease', 'kvitter_vedlegg', 'kvitter_levering'],
-      ['dokument-v1'],
+      [{ lease: 'l', utfall: 'feilet', melding: 'Uventet feil i jobben' }],
     ],
-    [
-      'en vranglås i fornyelsen (1205) stopper ikke opplastingen av vedlegget',
-      1205,
-      'finnDokument',
-      [
-        'hent_jobb',
-        'vedlegg_i_levering',
-        'forny_lease',
-        'vedleggsinnhold',
-        'kvitter_vedlegg',
-        'kvitter_vedlegg',
-        'kvitter_levering',
-      ],
-      ['opplasting', 'dokument-v1'],
-    ],
-  ])('%s', async (_n, nummer, venterI, kallene, endret) => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
-    try {
-      let slipp!: () => void;
-      let venter!: () => void;
-      const steget = new Promise<void>((ok) => (venter = ok));
-      const opprettet: string[] = [];
+  ])('%s stopper leveringen før neste endring i Catenda', async (_n, number, registrert) => {
+    for (const steg of ['mappe', 'opplasting', 'referanse']) {
+      const endret: string[] = [];
+      const endrer = (navn: string) => async () => {
+        endret.push(navn);
+        return navn;
+      };
       const base = falskBase(
         'levering',
-        { prosedyre: 'koe_api.forny_lease', feil: { number: nummer } },
+        { prosedyre: 'koe_api.forny_lease', feil: { number } },
         {
-          vedlegg: [
-            venterI === 'finnDokument' ? { ...vedlegg('v1'), dokument_id: null } : vedlegg('v1'),
-          ],
+          jobb:
+            steg === 'mappe'
+              ? {
+                  oppdrag: '{"maal":{"mapper":{"sakstype":"KOE","sak":"KOE-001"}},"dokument":null}',
+                }
+              : {},
+          vedlegg: [{ ...vedlegg('v1'), dokument_id: steg === 'referanse' ? 'dokument' : null }],
           dokumenter: {
-            [venterI]: () => {
-              venter();
-              return new Promise(
-                (ok) => (slipp = () => ok(venterI === 'finnDokument' ? null : []))
-              );
-            },
-            lastOppDokument: async () => {
-              opprettet.push('opplasting');
-              return 'dokument-v1';
-            },
-            opprettDokumentreferanse: async (_b, _t, dokumentId) => {
-              opprettet.push(dokumentId);
-              return 'referanse';
+            opprettMappe: endrer('mappe'),
+            lastOppDokument: endrer('opplasting'),
+            opprettDokumentreferanse: endrer('referanse'),
+          },
+        }
+      );
+      expect(await base.kjoer()).toBe(true);
+      expect(prosedyrene(base).filter((p) => p === 'forny_lease')).toHaveLength(1);
+      expect(endret).toEqual([]);
+      expect(base.registrert).toEqual(registrert);
+    }
+  });
+
+  // Kilde: #926 og #3436. Forsøket stopper ikke når bare den faste fornyelsen feiler.
+  it('feiler fornyelsen mens jobben ser etter topicen, lages topicen når leasen er fornyet før opprettelsen', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const base = falskBase(
+        'catenda_topic',
+        { prosedyre: 'koe_api.forny_lease', feil: { number: 1205 }, ganger: 2 },
+        {
+          catenda: {
+            async finnTopic() {
+              await vi.advanceTimersByTimeAsync((LEASETID_S * 1000 * 2) / 3);
+              return null;
             },
           },
         }
       );
-      const kjoering = base.kjoer();
-      await steget;
-      vi.advanceTimersByTime((LEASETID_S * 1000) / 3);
-      await new Promise((ok) => setImmediate(ok));
-      slipp();
-      expect(await kjoering).toBe(true);
-      expect(prosedyrene(base)).toEqual(kallene);
-      expect(opprettet).toEqual(endret);
+      await base.kjoer();
+      expect(prosedyrene(base)).toEqual([
+        'hent_jobb',
+        'forny_lease',
+        'forny_lease',
+        'forny_lease',
+        'kvitter_topic',
+      ]);
       expect(base.registrert).toEqual([]);
     } finally {
       vi.useRealTimers();
     }
   });
-  // Kilde: #926 (gjennomgangen 16.11). Feiler fornyelsen forbigående så lenge at under 35 s
-  // av leasen kan være igjen, regnet fra den siste vellykkede fornyelsen eller hentingen, kan en annen kjører ha hentet
-  // jobben, og forsøket gjør ingen endring i Catenda. Leasen kan fortsatt gjelde, så
-  // forsøket registreres som feilet. Én fornyelse som feiler, holder.
-  it.each<[string, number, string[], string[]]>([
-    [
-      'fornyelser som feiler forbigående i 84,999 s, stopper ikke referansen',
-      LEASETID_S * 1000 - 35_000 - 1,
-      [
-        'hent_jobb',
-        'vedlegg_i_levering',
-        'forny_lease',
-        'forny_lease',
-        'kvitter_vedlegg',
-        'kvitter_levering',
-      ],
-      ['dokument-v1'],
-    ],
-    [
-      'fornyelser som feiler forbigående i 85,001 s, stopper leveringen før referansen opprettes og registrerer forsøket som feilet',
-      LEASETID_S * 1000 - 35_000 + 1,
-      ['hent_jobb', 'vedlegg_i_levering', 'forny_lease', 'forny_lease', 'registrer_jobbfeil'],
-      [],
-    ],
-  ])('%s', async (_n, ms, kallene, endret) => {
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] });
-    try {
-      let slipp!: () => void;
-      let venter!: () => void;
-      const steget = new Promise<void>((ok) => (venter = ok));
-      const opprettet: string[] = [];
-      const base = falskBase(
-        'levering',
-        { prosedyre: 'koe_api.forny_lease', feil: { number: 1205 } },
-        {
-          vedlegg: [vedlegg('v1')],
-          dokumenter: {
-            dokumentreferanser: () => {
-              venter();
-              return new Promise((ok) => (slipp = () => ok([])));
-            },
-            opprettDokumentreferanse: async (_b, _t, dokumentId) => {
-              opprettet.push(dokumentId);
-              return 'referanse';
-            },
-          },
-        }
-      );
-      const kjoering = base.kjoer();
-      await steget;
-      vi.advanceTimersByTime(ms);
-      await new Promise((ok) => setImmediate(ok));
-      slipp();
-      expect(await kjoering).toBe(true);
-      expect(prosedyrene(base)).toEqual(kallene);
-      expect(opprettet).toEqual(endret);
-      expect(base.registrert).toEqual(
-        endret.length
-          ? []
-          : [
-              {
-                lease: 'l',
-                utfall: 'feilet',
-                melding: 'Leasen er ikke fornyet, og kan være ute før endringen',
-              },
-            ]
-      );
-    } finally {
-      vi.useRealTimers();
-    }
-  });
 
-  // Kilde: #926. Basen avviser lesingen med leasen (54001) når leasen er tapt etter
-  // kontrollen, og da stopper forsøket uten registrering, som ved en tapt lease i fornyelsen.
+  // Kilde: #926. Basen avviser lesingen med leasen (54001) når leasen er tapt, og da
+  // stopper forsøket uten registrering, som ved en tapt lease i fornyelsen.
   it('en tapt lease når innholdet til vedlegget leses (54001), stopper leveringen før opplastingen', async () => {
     const opplastet: string[] = [];
     const base = falskBase(

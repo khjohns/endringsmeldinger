@@ -746,8 +746,7 @@ describe('topicen for en sak fra appen (#741)', () => {
       bimsync_issue_number: nr,
       bimsync_creation_author: { user: { ref: BRUKER } },
     });
-    const finn = () =>
-      new CatendaOAuth(oppsett()).finnTopic(BOARD, SAK, BESKRIVELSE, hex(BRUKER), 'i');
+    const finn = () => new CatendaOAuth(oppsett()).finnTopic(BOARD, SAK, hex(BRUKER), 'i');
 
     it('søker med ukodet `$` i navnene på parameterne, og leser alle sidene', async () => {
       const alle = [...Array(100).keys()].map((n) => rad(n + 1, 'en annen sak')).concat(rad(101));
