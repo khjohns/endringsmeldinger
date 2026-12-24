@@ -5,7 +5,7 @@
  */
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { avvisningMedMelding, avvisning, opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { avvisningMedMelding, avvisning, kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import {
   opprettKjoeretid,
   slettAlle,
@@ -43,7 +43,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektene som samler kontraktene', () 
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('samleprosjekt', { maks: 4 });
+    base = await kopierMigrertTestbase('samleprosjekt', { maks: 4 });
     drift = await opprettKjoeretid(base, { maks: 4, rolle: 'koe_driftsrolle' });
     kjoeretid = await opprettKjoeretid(base, { maks: 2 });
   }, 240_000);

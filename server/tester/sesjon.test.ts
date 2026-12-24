@@ -22,7 +22,7 @@ import {
   UgyldigSesjonsdata,
   UkjentBruker,
 } from '../sesjon.ts';
-import { avvisning, catendaBruker, opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { avvisning, catendaBruker, kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import {
   koble,
   opprettKjoeretid,
@@ -87,7 +87,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonen og innloggingsforsøket i SQL S
   let bruker: string;
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('sesjon', { maks: 12 });
+    base = await kopierMigrertTestbase('sesjon', { maks: 12 });
     kjoeretid = await opprettKjoeretid(base, { maks: 12 });
     bruker = await catendaBruker(kjoeretid.pool);
   }, 240_000);

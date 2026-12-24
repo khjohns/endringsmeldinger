@@ -1,20 +1,8 @@
 /**
- * Leseren for T-SQL i migrasjonene: hvor en tekst, et navn i `[]` eller `""` og en
- * kommentar begynner og slutter. Runneren deler filene på `GO` med den
- * (`delPaaGo` i `migrering.ts`), og tilleggsregelen i `.github/scripts/tilleggsregel.py`
- * leser setningene med den, så de to leser filene likt (#1093).
- *
- * Modulen har ingen avhengigheter, så Node kan kjøre den uten pakkene:
- *
- *   node server/sqlleser.ts < fil.sql
- *
- * skriver delene fra `deler()` som JSON. En tekst, et navn eller en kommentar som ikke
- * er avsluttet, gir exit 3 og meldingen på stderr, så en feil i Node selv (exit 1) ikke
- * leses som en feil i SQL-en.
+ * Leseren for T-SQL i filene i `database/`: hvor en tekst, et navn i `[]` eller `""` og en
+ * kommentar begynner og slutter. Runneren deler filene på `GO` med den (`delPaaGo` i
+ * `migrering.ts`).
  */
-
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
 export type Tilstand =
   | { i: 'kode' }
@@ -143,14 +131,4 @@ export function deler(tekst: string): Del[] {
 function navnet(avgrenset: string): string {
   const slutt = avgrenset[0] === '[' ? ']' : '"';
   return avgrenset.slice(1, -1).replaceAll(slutt + slutt, slutt);
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  try {
-    process.stdout.write(JSON.stringify(deler(readFileSync(0, 'utf8'))));
-  } catch (feil) {
-    if (!(feil instanceof UavsluttetDel)) throw feil;
-    process.stderr.write(`${feil.message}\n`);
-    process.exitCode = 3;
-  }
 }

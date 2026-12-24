@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import { opprettKjoeretid, slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
 const ROT = fileURLToPath(new URL('../../', import.meta.url));
@@ -235,7 +235,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('stoppen (#813 punkt 3)', () => {
   let kjoeretid: Awaited<ReturnType<typeof opprettKjoeretid>> | undefined;
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('start');
+    base = await kopierMigrertTestbase('start');
     kjoeretid = await opprettKjoeretid(base, { maks: 1 });
   }, 240_000);
   afterAll(() => slettAlle(kjoeretid, base));

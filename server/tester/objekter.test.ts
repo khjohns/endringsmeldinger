@@ -209,8 +209,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
 
   it('en eldre versjon legger ikke sin tekst i en base med en nyere migrasjon (DL-U22)', async () => {
     await base.pool.request().query(
-      `INSERT koe_migrering.historikk (versjon, filnavn, sha256)
-       VALUES ('20990101000000', N'20990101000000_senere_tillegg.sql', REPLICATE('0', 64))`
+      `INSERT koe_migrering.historikk (versjon, filnavn, sha256, forrige)
+       VALUES ('20990101000000', N'20990101000000_senere.sql', REPLICATE('0', 64), '${migrasjoner.at(-1)!.versjon}')`
     );
     const eldre = { ...LEST, modul: LEST.modul.replace('ORDER BY versjon', '') };
     expect(await migrer(base.pool, migrasjoner, med(eldre))).toEqual([]);
