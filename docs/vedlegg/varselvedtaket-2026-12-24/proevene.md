@@ -20,7 +20,7 @@
 
 **Avvist: ett varsel per kravpost.** Forslaget ville løst Fable A og Codex 2 og 3. Men VS-U134 sier at byggherren kan ta stilling for hver grunn, og i EP-11 har P2 både stein og vinterarbeid. Totalentreprenøren måtte delt den samme mengden på to kravposter. VS-U69 er eldre.
 
-**Radene:** **81 av 121 forløp gir samme svar som i dag** (82 ved den andre lesningen av «nei»), mot 93 for utkast 3. Tolv forløp til får en ny dato fordi utvidelsen til en kravpost har sin egen dato. De andre nye avvikene er at løsningen spør ved tilbakeflytting (EP-34, IM-76, IV-06 og IV-76). `aapne-punkter.ts` har 39 kontroller uten avvik.
+**Radene:** **81 av 121 forløp gir samme svar som i dag** (82 ved den andre lesningen av «nei»), mot 93 for utkast 3. Tolv forløp til avviker, av to grunner. De fleste får en ny dato fordi utvidelsen til en kravpost har sin egen dato. I resten spør løsningen når varslene for kravposten er endret, blant annet ved tilbakeflytting (EP-34, IM-76, IV-06 og IV-76). `aapne-punkter.ts` har 39 kontroller uten avvik.
 
 **Leseren:** Én ny leser fikk den endelige teksten og tre nye forløp (21–23), og svarte riktig på 34 av 34, uten noen «usikker». Leseren mente at to ting fortsatt kan leses på to måter: om et generelt svar opphever en avgrensning (forløp 7), og «innsigelsen fra før» mot «svaret følger varselet» (forløp 11, 12 og 21). I 2b mente leseren at løsningen også spør. Prøvekoden spør ikke, for bestemmelsen var en annen i mellomtiden.
 
