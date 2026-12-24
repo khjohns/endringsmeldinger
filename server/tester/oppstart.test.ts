@@ -259,8 +259,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hindringene mot en migrert base', () => 
   it('en fil som ikke er anvendt, er en hindring for kjøretiden', async () => {
     const filer = lesMigrasjoner();
     const ny = fil('29991231235959');
-    expect(await hindringer(kjoeretid.pool, [...filer, ny])).toEqual([
-      `${ny.filnavn} er ikke anvendt.`,
-    ]);
+    // Basen kan ha en nyere migrasjon når CI prøver forrige versjon mot den.
+    expect(await hindringer(kjoeretid.pool, [...filer, ny])).toContain(
+      `${ny.filnavn} er ikke anvendt.`
+    );
   });
 });

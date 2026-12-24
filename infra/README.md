@@ -92,9 +92,9 @@ gjør tre ting i denne rekkefølgen, og stopper utrullingen når ett av dem feil
 
 Deretter ruller Bicep ut en ny revisjon av Container App-en. Basen migreres altså før den
 nye koden tar over, og den gamle revisjonen kjører mot den nye basen mens bildene bygges.
-Bare en fil som heter `…_tillegg.sql`, er kontrollert for å tåle det
-([`database.md`](../.claude/rules/database.md)). Med andre filer kan innlogging og sending
-feile til den nye revisjonen kjører, og den gamle starter ikke på nytt.
+Jobben «Forrige versjon mot den nye basen» i CI prøver om den tåler det
+([`database.md`](../.claude/rules/database.md)). Er den rød, kan innlogging og sending feile
+til den nye revisjonen kjører.
 Sjekklisten for en utrulling står i [skillen `utrulling`](../.claude/skills/utrulling/SKILL.md).
 `azd deploy` brukes ikke, fordi bildene og taggen står i `main.bicep`.
 `azd provision --preview` viser hva som endres. Kjør den med `FORHAANDSVISNING=1`
@@ -308,6 +308,11 @@ SELECT m.name FROM sys.database_role_members r
 Det går når basen er høyst én utrulling med nye migrasjoner foran, eller når basen er
 gjenopprettet. Ellers avviser migreringen utrullingen, og serveren starter ikke. Se også at
 jobben «Forrige versjon mot den nye basen» er grønn i PR-ene som ble rullet ut.
+
+**Har en utrulling med en ny migrasjon stoppet etter migreringen, eller er den rullet tilbake,**
+teller den likevel. Får neste utrulling også en ny migrasjon, er basen to foran versjonen som
+kjører. Den kan da ikke starte på nytt eller rulles ut igjen, og en feil rettes med en ny
+versjon. Kan den stoppede commiten rulles ut på nytt først, gjelder det ikke.
 
 Har basen en migrasjon den forrige versjonen ikke har, blir prosedyrene stående som i den nye.
 Er bare prosedyrene endret, får basen tilbake teksten fra den forrige versjonen.
