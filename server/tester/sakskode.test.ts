@@ -538,6 +538,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
     });
 
     let ferdige = 0;
+    /** Transaksjonene som var ferdige mens den første ennå var åpen. */
+    let ferdigeFoerCommit = 0;
     /** Venter til hver av de `antall` transaksjonene står og venter på en lås eller er ferdig. */
     const venter = async (antall: number) => {
       let n = 0;
@@ -605,6 +607,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         await skrivI(f, sak, 1, { brev: true, loepenummer });
         venterne.push(iTransaksjonen(b));
         await venter(2);
+        ferdigeFoerCommit = ferdige;
         return loepenummer;
       });
       return [foerst, ...(await Promise.all(venterne))];
@@ -620,12 +623,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       expect(utfall.map((u) => u.svar).sort()).toEqual([1, 2, 3]);
     });
 
-    it('en EO-sak og to KOE-saker venter ikke på hverandre i ring, og hver kode har sin egen rekke', async () => {
+    it('en EO-sak venter ikke på to KOE-saker, ingen blir vranglåsoffer, og hver kode har sin egen rekke', async () => {
       const koe = await opprettKjernesak(o);
       const utfall = await samtidig(
         () => neste(randomUUID(), 'endringsordre'),
         () => sendFoerste(koe)
       );
+      expect(ferdigeFoerCommit, 'EO-saken venter ikke på KOE-rekken').toBe(1);
       expect(utfall).toEqual([
         { svar: 1, kall: 1 },
         { svar: 1, kall: 1 },

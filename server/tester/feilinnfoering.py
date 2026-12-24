@@ -1723,7 +1723,7 @@ FEILINNFOERINGER = [
      "database/migrasjoner/20261224100000_loepenummerlaas.sql",
      "(SELECT MAX(loepenummer) FROM koe.sak_kode WHERE prosjekt_id",
      "(SELECT MAX(loepenummer) FROM koe.sak_kode WITH (UPDLOCK, HOLDLOCK) WHERE prosjekt_id",
-     "en EO-sak og to KOE-saker venter ikke på hverandre i ring"),
+     "en EO-sak venter ikke på to KOE-saker"),
     ("S3373a", "regelen for notatene kalles ikke, så alle slipper gjennom (#3373)",
      "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
      "  RETURN IIF(EXISTS (SELECT 1 FROM koe_sikkerhet.notat_synlig(@prosjekt_id, @aktor_team_id)), 1, 0);",
