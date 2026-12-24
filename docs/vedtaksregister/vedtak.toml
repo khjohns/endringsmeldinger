@@ -13471,7 +13471,7 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
 >    punkt 33.6.1, 33.6.2 og 34.1.2. Det punkt 5 og 6 sier om når innsigelsen bare vises, står.
 > 6. **Punkt 20, et eldre brev som legges til etter at partene er enige.** «Brevet vises bare (anbefalt)».
 >
-> Setningene i nr. 2 og 6 var vist som lesninger, men er ikke merket slik over. De andre setningene merket
+> Setningene i nr. 2 og 6 var vist som lesninger, men er ikke merket slik i punkt 15 og 20. De andre setningene merket
 > «lesning» er ikke bekreftet av disse svarene. Punkt 3, 5, 8 og 12 leses med [VS-U141](#vs-u141), og punkt 15
 > og 21 med [VS-U142](#vs-u142), som bekrefter første setning i punkt 15.
 
@@ -19698,7 +19698,7 @@ forhold = [
   { art = "snevrer inn", vedtak = "vs-u134" },
 ]
 folge = '''
-**Svar 1** presiserer VS-U137 punkt 3 og 12. Eksempelet gjelder punkt 34.4. Om svaret også gjelder punkt 34.3.3, er ikke avgjort (EP-08 i [tabellen](../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md#tabellen)). **Svar 2** endrer VS-U137 for et svar fra løsningen: Etter punkt 5 sto innsigelsen også mot P2, og punkt 8 nevner bare et svar som er lagt til. Det snevrer inn VS-U134, der innsigelsen gjelder alle kravpostene som bygger på grunnen. **Svar 3** presiserer punkt 12, når kravposten innsigelsen alt gjaldt, viser til et annet varsel. **Lest ut av svar 2, og ikke oppdragsgivers ord:** Svaret gjelder en kravpost som sto i kravet byggherren svarte på, slik P2 gjør i eksempelet. En ny kravpost med samme grunn følger fortsatt VS-U134 og VS-U137. **Ikke avgjort:** om det punkt 8 og 10 sier om aksept og sending før spørsmålet er avklart, også gjelder et svar fra løsningen. Bygges i #3294.'''
+**Svar 1** presiserer VS-U137 punkt 3 og 12. Eksempelet gjelder punkt 34.4. Om svaret også gjelder punkt 34.3.3, er ikke avgjort (EP-08 i [tabellen](../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md#tabellen)). **Svar 2** endrer VS-U137 for et svar fra løsningen: Etter punkt 5 sto innsigelsen også mot P2, og punkt 8 nevner bare et svar som er lagt til. Det snevrer inn VS-U134, der innsigelsen gjelder alle kravpostene som bygger på grunnen. **Svar 3** presiserer punkt 12, når kravposten innsigelsen alt gjaldt, viser til et annet varsel. **Lest ut av svar 2, og ikke oppdragsgivers ord:** Svaret gjelder en kravpost som sto i kravet byggherren svarte på, slik P2 gjør i eksempelet. En ny kravpost med samme grunn følger fortsatt VS-U134 og VS-U137. **Ikke avgjort:** om IM-73 også gjelder et svar fra løsningen når P2 ikke er avklart og den nye kravposten kommer, og om det punkt 8 og 10 sier om aksept og sending før spørsmålet er avklart, også gjelder et svar fra løsningen. Bygges i #3294.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "De tre anbefalte"
@@ -19718,7 +19718,7 @@ Stilt av orkestratoren 24.12, om hvordan byggherrens utsagn om innsigelsen skal 
 valgt = "Slik byggherren sa det"
 svar = '''
 Oppdragsgiver 24.12, ordrett: «Slik byggherren sa det (anbefalt)» ([8022276806](https://github.com/khjohns/endringsmeldinger/issues/3432#issuecomment-8022276806)).'''
-forhold = [{ art = "endrer", vedtak = "vs-u137" }]
+forhold = [{ art = "presiserer", vedtak = "vs-u137" }]
 folge = '''
 «Spørsmål 2» er lesning 2 i #3415: Gir byggherren opp innsigelsen når svaret selv legges til, er den gitt opp fra datoen svaret ble sendt. VS-U137 punkt 15 står, og første setning, som var en lesning, er bekreftet: Bekreftelsen er et eget utsagn med dagens dato. Gir byggherren opp innsigelsen når et eldre brev legges til, er også det et eget utsagn med dagens dato. **Ikke avgjort:** fra hvilken dato innsigelsen da er gitt opp, og partene eventuelt er enige. VS-U137 punkt 21 siste setning (en lesning) sier datoen det gjeldende svaret ble sendt, og Å-20 sier at rekkefølgen ikke har noe å si. Svaret gjaldt lagringen. Navnene på feltene og verdiene foreslås i #3432 og vises oppdragsgiver før merge. Bygges i #3432 og #3294.'''
 
