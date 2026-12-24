@@ -6,6 +6,9 @@
 import { kravposterI, varseletPostenViserTil } from '#kjerne/spor/vederlag/format.ts';
 import {
   eldreKravFoer,
+  kanVaereGlemt,
+  kravEtterDatoen,
+  varslerFoerKravet,
   varslerSendtTilOgMed,
   kravpostvarslene,
   varseletForKravposten,
@@ -65,11 +68,29 @@ export type Kravpostutkast = Pick<Kravpost, 'oppgjoersform' | 'justert'> & { id?
  * - `gitt`: et eldre krav er varselet for posten (OV-U120);
  * - `foer`: posten hadde oppgjørsformen i en tidligere versjon. Varselet er `varsel`, eller kravet i
  *   brevet `krav` når kravet selv var varselet (VS-U49).
+ * `glemte` er varslene kravposten kan vise til når et krav er varselet, også et eldre krav, og
+ * varselet var glemt (VS-U139).
  */
 export type Varselet =
   | { art: 'kravet'; hjemmel: Kravpostvarselhjemmel; velges?: Kravpostvarsel[] }
-  | { art: 'gitt'; hjemmel: Kravpostvarselhjemmel; varsel: string; dokument: string }
-  | { art: 'foer'; hjemmel: Kravpostvarselhjemmel; krav: string; varsel: string | null };
+  | {
+      art: 'gitt';
+      hjemmel: Kravpostvarselhjemmel;
+      varsel: string;
+      dokument: string;
+      glemte?: Kravpostvarsel[];
+    }
+  | {
+      art: 'foer';
+      hjemmel: Kravpostvarselhjemmel;
+      krav: string;
+      varsel: string | null;
+      glemte?: Kravpostvarsel[];
+    };
+
+/** Om TE kan oppgi i skjemaet hvor varselet for kravposten er gitt (VS-U50, VS-U139). */
+export const varseletKanOppgis = (vs: Varselet | null | undefined): vs is Varselet =>
+  !!vs && (vs.art === 'kravet' || vs.glemte !== undefined);
 
 /**
  * Varselet hver kravpost trenger, i rekkefølgen i skjemaet, eller `null` når den ikke trenger et.
@@ -88,9 +109,18 @@ export function varslenePerKravpost(
   // Uten `varsel` sier kjernen om kravet ville vært varselet, før TE oppgir noe for posten.
   // Kravene sendt før leses som kommandoen og brevet leser dem: på dagen et krav lagt til ble
   // sendt, og nå for et krav fra løsningen, som sendes dagen `iDag` (OV-U104, A1 i #2509).
-  const eldreKrav = eldreKravFoer(sakenPaaDagen(u, sendt), sendt ?? iDag);
-  const etter = kravpostvarslene({ innhold: { kravposter: lest } }, krav, eldreKrav);
+  const paaDagen = sakenPaaDagen(u, sendt);
+  const eldreKrav = eldreKravFoer(paaDagen, sendt ?? iDag);
+  const rekken = kravEtterDatoen(paaDagen, krav);
+  const etter = kravpostvarslene({ innhold: { kravposter: lest } }, rekken, eldreKrav);
   const ubrukte = varslerUtenKravpost(u, sendt);
+  const alleKravene = alleKraveneMedEldre(u, 'vederlag');
+  // Bare for et krav fra løsningen: skjemaet for et krav lagt til gjengir et brev som er sendt.
+  const glemte = (varselet: Krav | undefined, hjemmel: Kravpostvarselhjemmel) => {
+    if (sendt !== null || !varselet || !kanVaereGlemt(hjemmel)) return {};
+    const foer = new Set(varslerFoerKravet(paaDagen, varselet).map((v) => v.id));
+    return { glemte: varsleneISaken(u).filter((v) => v.hjemmel === hjemmel && foer.has(v.id)) };
+  };
   return lest.map((p) => {
     const hjemmel = varselhjemmel(p);
     if (hjemmel === null) return null;
@@ -100,19 +130,29 @@ export function varslenePerKravpost(
       return { art: 'kravet', hjemmel, ...(velges.length ? { velges } : {}) };
     }
     if (v?.art === 'gitt')
-      return { art: 'gitt', hjemmel, varsel: v.varsel, dokument: dokumentet(u, v.varsel) };
+      return {
+        art: 'gitt',
+        hjemmel,
+        varsel: v.varsel,
+        dokument: dokumentet(u, v.varsel),
+        ...glemte(
+          alleKravene.find((k) => k.id === v.varsel),
+          hjemmel
+        ),
+      };
     // Posten hadde oppgjørsformen før, så varselet er det som gjelder for den siste versjonen med den.
-    const siste = krav.findLast((k) =>
+    const siste = rekken.findLast((k) =>
       kravposterI(k).some((q) => q.id === p.id && varselhjemmel(q) === hjemmel)
     );
     if (!siste) return null;
-    const varsel = varseletForKravposten(sakenPaaDagen(u, sendt), siste, p.id);
-    const iKravet = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === varsel);
+    const varsel = varseletForKravposten(paaDagen, siste, p.id);
+    const iKravet = alleKravene.find((k) => k.id === varsel);
     return {
       art: 'foer',
       hjemmel,
       krav: (iKravet ?? siste).dokument,
       varsel: iKravet ? null : (varsel ?? null),
+      ...glemte(iKravet, hjemmel),
     };
   });
 }
@@ -227,6 +267,8 @@ export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
 export interface UavklartInnsigelse {
   gjaldt: InnsigelsenGjaldt;
   dokument: string;
+  /** Brevet med varselet kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
+  annetVarsel: string | null;
   /** Navnet på kravpostene den er gjort gjeldende for. */
   kravposter: string[];
 }
@@ -243,9 +285,10 @@ export const uavklarteForPostene = (
         gjelder,
         {
           dokument,
+          annetVarsel,
           gjaldt: annetVarsel
             ? 'annet_varsel'
-            : gjortGjeldendeFor.length
+            : gjortGjeldendeFor.length && !gjortGjeldendeFor.includes(gjelder)
               ? 'annen_kravpost'
               : 'varselet',
           kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
@@ -278,7 +321,7 @@ const gjelderIkkePerUtledning = new WeakMap<
 export function innsigelsenGjelderIkke(
   u: Utledning,
   dokument: string
-): ReadonlyMap<string, string> {
+): ReturnType<typeof innsigelsenGjelderIkkeIBrevet> {
   const brevene = gjelderIkkePerUtledning.get(u) ?? new Map();
   gjelderIkkePerUtledning.set(u, brevene);
   const lest = brevene.get(dokument) ?? innsigelsenGjelderIkkeIBrevet(u, dokument);
@@ -339,6 +382,7 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
     // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
     const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
     const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
+    const uavklarte = uavklarteForPostene(u);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
     const kravposter = (gjaldtVarselet ? [] : poster)
@@ -356,7 +400,10 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
       gittOppFor: viserTil.flatMap(({ post, gittOppI }) =>
         gittOppI === null ? [] : { betegnelse: betegnelsen(post), dokument: gittOppI }
       ),
-      uavklartFor: uavklartFor.map(betegnelsen),
+      uavklartFor: uavklartFor.map((id) => ({
+        post: betegnelsen(id),
+        annetVarsel: uavklarte.get(id)?.gjaldt === 'annet_varsel',
+      })),
     };
   });
 

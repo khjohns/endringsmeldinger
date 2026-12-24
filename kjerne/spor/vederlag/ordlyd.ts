@@ -331,11 +331,12 @@ export const VEDERLAGET_I_BLANKETTEN = {
   innsigelsenGjelderIkke: (
     foer: Blankettledd,
     hjemmel: Kravpostvarselhjemmel,
-    post: string
+    post: string,
+    annetVarsel: boolean
   ): Setning => [
     'Byggherrens innsigelse i ',
     foer,
-    ` mot ${hjemmel === '34.4' ? 'varselet før oppstart av regningsarbeidet' : 'varselet om justerte enhetspriser'} gjelder ikke ${post}.`,
+    ` mot ${hjemmel === '34.4' ? 'varselet før oppstart av regningsarbeidet' : 'varselet om justerte enhetspriser'} gjelder ikke ${annetVarsel ? `varselet ${post} viser til nå` : post}.`,
   ],
   varselOmEnhetspriser: 'Varsel om justerte enhetspriser',
   justering: 'Justering av enhetsprisene',
@@ -373,8 +374,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
           ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
           : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} kom for sent.`,
     /** VS-U137 punkt 12. */
-    gjelderIkke: (hjemmel: Hjemmel) =>
-      `Byggherrens innsigelse etter punkt ${hjemmel} gjelder ikke kravposten.`,
+    gjelderIkke: (hjemmel: Hjemmel, annetVarsel: boolean) =>
+      `Byggherrens innsigelse etter punkt ${hjemmel} gjelder ikke ${annetVarsel ? 'varselet kravposten viser til nå' : 'kravposten'}.`,
     justeringen: (godtar: boolean, hvis: string | null) =>
       `Byggherren ${godtar ? 'godtar' : 'bestrider'} at enhetsprisene${godtar ? '' : ' skal'} justeres${hvis === null ? '' : ` ${hvis}`}.`,
     /** VS-U108: brevet har ikke noe standpunkt til varselet. */

@@ -398,16 +398,18 @@ Om forfatteren er medlem av prosjektet, og navnet som sendes til
 
 [[flyt.steg]]
 fra = "catenda:team"
-til = ["appen"]
+til = ["koe.teamliste", "koe.teammedlem", "koe.teamhenting"]
 endepunkt = "GET /v2/projects/{catenda_project_id}/teams/{team_id}/members (sidevis), for hvert kontraktsteam"
 kode = [
     "server/jobber.ts:behandleEnHendelse",
     "server/hendelser.ts:behandle",
     "server/autorisasjon.ts:kontraktssideUtenSesjon",
-    "server/catenda.ts:innboksintegrasjon",
     "server/catenda.ts:CatendaOAuth",
+    "server/teamliste.ts:hentOgLagre",
 ]
-data = "Forfatterens side og team. Blir `aktor_rolle` og `aktor_team_id` i `sak_opprettet`."
+data = """
+Bare når forfatteren ikke står i den lagrede lista, eller lista må hentes på nytt (C29).
+Forfatterens side og team leses fra den, og blir `aktor_rolle` og `aktor_team_id` i `sak_opprettet`."""
 
 [[flyt.steg]]
 fra = "catenda:webhook"
@@ -446,6 +448,41 @@ kode = [
 data = "Steget `behandling` og feilklassen med meldingen, når Catenda eller basen ikke svarte."
 
 [[flyt]]
+id = "C29"
+navn = "Lista over kontraktsteamene i TS-serveren"
+retning = "inn"
+utloses_av = "Løkka i `server/teamliste.ts` hvert femte minutt. En forespørsel henter lista selv når løkka ikke har gått, og når brukeren ikke står i den."
+beskrivelse = """
+Løsningen henter hvem som er i kontraktsteamene, og tilgangskontrollen bruker den siste
+lista, også når Catenda ikke svarer (DL-U21, #3282). Leasen i `koe.arbeidslease` gjør at
+bare én instans henter i løkka. Et team uten svar beholder det forrige."""
+funn = []
+belegg = "K 23.12: `server/tester/teamliste.test.ts`, med Catenda erstattet i testen."
+
+[[flyt.steg]]
+fra = "catenda:token"
+til = ["appen"]
+endepunkt = "POST /oauth2/token"
+kode = [
+    "server/teamliste.ts:startTeamhenting",
+    "server/catenda.ts:integrasjonen",
+    "server/catenda.ts:Integrasjonsnokkel",
+]
+data = "Integrasjonens token, som i C22. Lagres ikke."
+
+[[flyt.steg]]
+fra = "catenda:team"
+til = ["koe.teamliste", "koe.teammedlem", "koe.teamhenting"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/teams/{team_id}/members (sidevis), for hvert kontraktsteam"
+kode = [
+    "server/teamliste.ts:startTeamhenting",
+    "server/catenda.ts:integrasjonen",
+    "server/catenda.ts:CatendaOAuth",
+    "server/teamliste.ts:hentOgLagre",
+]
+data = "Catenda-ID-ene til medlemmene i teamet. 404 med kode 20 er et team som ikke finnes, og det regnes som tomt når de andre teamene har svart."
+
+[[flyt]]
 id = "C23"
 navn = "Kommentaren tilbake til topicen fra innboksen i TS-serveren"
 retning = "ut"
@@ -463,7 +500,8 @@ en kommentar om at saken ikke er opprettet på grunn av en teknisk feil, med sam
 først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny; da gir et
 nytt forsøk etter et tapt svar én kommentar. Forfatteren må være integrasjonens
 e-post, så en annen kan ikke hindre kommentaren ved å skrive teksten først. Uten
-e-post kvitteres ingen kommentar, og kommentaren skrives på nytt (#972). Kommentaren skrives på boardet topicen ble slått opp på, med
+e-post kvitteres ingen kommentar, og kommentaren skrives på nytt (#972). Bare instansen med
+leasen `kommentarer` i `koe.arbeidslease` leser og skriver dem (#3409). Kommentaren skrives på boardet topicen ble slått opp på, med
 integrasjonens token. Kvitteringen står i `koe.topic_kommentar`. Feiler et steg,
 lagres forsøket i `koe.innkommende_forsoek`, og utfallet venter før neste forsøk."""
 funn = []
@@ -537,8 +575,8 @@ beskrivelse = """
 Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når. Tittelen
 er en lenke til dokumentet i biblioteket, og omtalen av saken en lenke til saken (K1 i
 #1444). Den lages av leveringsoppdraget og dokumentet i `koe.leveringskvittering`. Kommentarene på topicen leses først, og
-har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Kvitteringen står i
-`koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og
+har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Bare instansen med leasen
+`kommentarer` i `koe.arbeidslease` leser og skriver dem (#3409). Kvitteringen står i `koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og
 brevet venter før neste forsøk."""
 funn = []
 belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`."

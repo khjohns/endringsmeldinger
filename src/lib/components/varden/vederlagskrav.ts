@@ -8,7 +8,7 @@
 import { innholdIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import type { Krav, Kravpost, Oppgjoersform } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import type { Varselet } from '#lib/kjernesak/vederlagskrav.ts';
+import { type Varselet, varseletKanOppgis } from '#lib/kjernesak/vederlagskrav.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { vedleggskart } from './nysak';
 import { beloepet, definert } from './kommandoer';
@@ -444,7 +444,7 @@ export const postene = (v: Kravvalg) => v.poster.filter((p) => !p.trukket);
 /**
  * Kommandoen for kravet. `varslene` er varselet hver post trenger, i rekkefølgen i
  * `postene(v)`, fra kjernen. Varselvalget sendes bare for en post kravet ellers er varselet for
- * (VS-U50), og datoen i posten etter § 34.1.3 bare når kravet gir det særskilte varselet
+ * (VS-U50) eller som viser til et varsel som var glemt (VS-U139), og datoen i posten etter § 34.1.3 bare når kravet gir det særskilte varselet
  * (`saerskiltVarsler`, VS-U86 punkt 12, D-2 i BF-48).
  */
 export function vederlagskravet(
@@ -457,7 +457,7 @@ export function vederlagskravet(
     // VS-U87 punkt 23: valget sendes som varselet posten viser til. «Kravet er varselet» er
     // standardvalget i skjemaet og sendes bare når skjemaet spør om det (U-7 i BF-37, #2010).
     const gitt =
-      varslene[i]?.art !== 'kravet' || valg.art === 'kravet' || valg.art === 'ingen'
+      !varseletKanOppgis(varslene[i]) || valg.art === 'kravet' || valg.art === 'ingen'
         ? undefined
         : valg.art === 'saken'
           ? (valg.varsel ?? undefined)
@@ -572,7 +572,7 @@ export function vedleggIKravet(v: Kravvalg, varslene: readonly (Varselet | null)
   // Bare dokumentene kommandoen viser til, som i `vederlagskravet`.
   return vedleggskart(
     postene(v).flatMap((p, i) => {
-      if (varslene[i]?.art !== 'kravet') return [];
+      if (!varseletKanOppgis(varslene[i])) return [];
       const valg = gjeldendeVarselvalg(v, p, varslene[i]);
       return valg.art === 'dokument' ? valg.vedlegg : [];
     })
@@ -641,9 +641,9 @@ export function manglerIKravet(
       legg(felt, t);
     }
     const vs = varslene[i];
-    if (vs?.art !== 'kravet') return;
+    if (!varseletKanOppgis(vs)) return;
     const valg = gjeldendeVarselvalg(v, p, vs);
-    if (vs.velges?.length) {
+    if (vs.art === 'kravet' && vs.velges?.length) {
       legg(
         'varsel',
         valg.art === 'saken' && valg.varsel === null ? KRAVSKJEMA.manglerValget : null
@@ -657,7 +657,7 @@ export function manglerIKravet(
       const kilde = med.findIndex((q) => q.noekkel === p.varsel.som);
       const kontrollert = oppgisSelv
         ? oppgisSelv(p.varsel.som ?? '')
-        : varslene[kilde]?.art === 'kravet' && valg.art === 'dokument';
+        : varseletKanOppgis(varslene[kilde]) && valg.art === 'dokument';
       if (!kontrollert)
         for (const [noekkel, t] of oppgisSelv
           ? feileneISamme(v, p.varsel, p.noekkel)

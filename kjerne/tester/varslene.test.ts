@@ -10,6 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { lagBrevtekst } from '../frosset/brevtekst.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
+import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { HOVEDKATEGORIER, type Hovedkategori, KATEGORIER } from '../format/koder.ts';
 import { lesJournal } from '../format/leser.ts';
@@ -1514,9 +1515,10 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
       s.send('TE', { type: 'retting', gjelder: varselet(s), dato: '2026-09-27' });
       expect(innsigelsene(s)).toEqual([]);
       const uavklart = uavklarteInnsigelser(sakenNaa(s.u()), 'forhold');
+      const annetVarsel = s.u().elementer[varselet(s)].hendelse;
       return {
         uavklart,
-        ventet: [{ ...innsigelse, gjelder: varselet(s), gjortGjeldendeFor: [], annetVarsel: true }],
+        ventet: [{ ...innsigelse, gjelder: varselet(s), gjortGjeldendeFor: [], annetVarsel }],
       };
     };
     const { uavklart, ventet } = etterRettingen(false);
@@ -2409,17 +2411,68 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     }
   );
 
-  it('en kravpost uten valg i forrige versjon kan ikke vise til et varsel i en ny versjon, fordi kravet var varselet (VS-U87 punkt 22 og 23)', () => {
-    const s = paaberopt();
-    s.send('TE', vederlagskrav([regning]));
-    s.send('TE', registrertVarsel('34.4'));
-    const varsel = varslene(s)[0]!.id;
-    expect(
-      s.avvist(
-        'TE',
-        vederlagskrav([{ ...regning, betegnelse: 'P1', varsel: { art: 'gitt', varsel } }])
-      )
-    ).toBe('KRAVPOSTVARSELET');
+  describe('et tidligere varsel som var glemt (VS-U139)', () => {
+    const justert = { ...regning, oppgjoersform: 'enhetspriser', justert: true };
+    /** P1 i et krav uten valg av varsel, og så varselet som var glemt. */
+    function medGlemtVarsel(hjemmel: '34.3.3' | '34.4', nytt?: Data) {
+      const s = paaberopt();
+      const post = hjemmel === '34.4' ? regning : justert;
+      s.send('TE', vederlagskrav([post]));
+      const k1 = s.krav('vederlag');
+      const svaret = () => {
+        const { id, innhold } = s.u().spor.vederlag.gjeldendeKrav!;
+        const [p] = innhold.kravposter as { id: string }[];
+        return {
+          type: 'brev',
+          svar: [
+            svar(
+              'vederlag',
+              id,
+              { kravposter: [{ gjelder: p!.id, aksepterer: true, varslet_i_tide: false }] },
+              { resultat: 'godkjent', godkjent_beloep: 0 },
+              null
+            ),
+          ],
+        };
+      };
+      if (hjemmel === '34.4') s.send('BH', svaret());
+      s.send('TE', nytt ?? registrertVarsel(hjemmel));
+      const varsel = varslene(s).at(-1)!.id;
+      const kravet = vederlagskrav([
+        { ...post, betegnelse: 'P1', varsel: { art: 'gitt', varsel } },
+      ]);
+      const gjelder = () => {
+        const krav = s.u().spor.vederlag.gjeldendeKrav!;
+        return varseletForKravposten(sakenNaa(s.u()), krav, kravposterI(krav)[0]!.id);
+      };
+      return { s, k1, varsel, kravet, gjelder };
+    }
+
+    it('IM-66: neste versjon viser til e-posten, som blir varselet for P1, og byggherren må ta stilling på nytt', () => {
+      const { s, k1, varsel, kravet, gjelder } = medGlemtVarsel('34.4');
+      expect(gjelder()).toBe(k1);
+      expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toEqual([]);
+      const brevet = laast(s.send('TE', kravet)).join(' ');
+      expect(brevet).toMatch(/varslet i .+ at arbeidet i P1 utføres som regningsarbeid/);
+      expect(gjelder()).toBe(varsel);
+      expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toHaveLength(1);
+    });
+
+    it('et varsel sendt etter kravet som var varselet, var ikke glemt, og avvises', () => {
+      const { s, kravet } = medGlemtVarsel('34.4', {
+        type: 'send_varsel',
+        varsler: [{ hjemmel: '34.4', arbeid: 'Riving' }],
+      });
+      expect(s.avvisning('TE', kravet)).toMatchObject({
+        regel: 'KRAVPOSTVARSELET',
+        melding: expect.stringContaining('varsel sendt etter kravet som er varselet for posten'),
+      });
+    });
+
+    it('etter punkt 34.3.3 avvises det til kravet kan si hvilken grunn varselet gjaldt (IM-63, #3413)', () => {
+      const { s, kravet } = medGlemtVarsel('34.3.3');
+      expect(s.avvist('TE', kravet)).toBe('KRAVPOSTVARSELET');
+    });
   });
 
   describe('dokumentet TE legger til i kravskjemaet som varselet for posten (VS-U51, VS-U53)', () => {

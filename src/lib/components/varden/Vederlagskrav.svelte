@@ -39,6 +39,7 @@
     varsleneISaken,
     varsleneKravetKanViseTil,
     varslerUtenKravpost,
+    varseletKanOppgis,
     type Kravpostvarsel,
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
@@ -406,7 +407,7 @@
   );
   /** Som `kanVaereGittFoer`, for varselet en kravpost trenger. */
   const postenKanVaereGittFoer = (vs: Varselet) =>
-    !lagtTil && vs.art === 'kravet' && !vs.velges?.length;
+    !lagtTil && varseletKanOppgis(vs) && !(vs.art === 'kravet' && vs.velges?.length);
   /** Radene der TE har sagt at varselet er gitt før. */
   const gittFoerRadene = $derived<string[]>([
     ...kanVaereGittFoer.filter((h) => (v.varsler?.[h]?.art ?? 'kravet') !== 'kravet'),
@@ -561,7 +562,7 @@
       (x) =>
         !med.some((p) => {
           const vs = varselFor(p);
-          if (vs?.art !== 'kravet') return false;
+          if (!varseletKanOppgis(vs)) return false;
           const valgt = gjeldendeVarselvalg(v, p, vs);
           return valgt.art === 'saken' && valgt.varsel === x.id;
         })
@@ -570,13 +571,16 @@
   const iSaken = $derived(varsleneISaken(u));
   // VS-U114: et krav lagt til kan bare vise til et varsel sendt samme dag eller før.
   const kanViseTil = $derived(varsleneKravetKanViseTil(u, lagtTil?.dato ?? null));
-  function postvarseltekst(p: Kravpostvalg, vs: Varselet): string {
+  const varseletFraFoer = (vs: Exclude<Varselet, { art: 'kravet' }>): string => {
     if (vs.art === 'gitt') return varselI(vs.dokument);
-    if (vs.art === 'foer')
-      return vs.varsel
-        ? varselI(iSaken.find((x) => x.id === vs.varsel)?.dokument ?? null)
-        : varselI(vs.krav);
+    return vs.varsel
+      ? varselI(iSaken.find((x) => x.id === vs.varsel)?.dokument ?? null)
+      : varselI(vs.krav);
+  };
+  function postvarseltekst(p: Kravpostvalg, vs: Varselet): string {
     const valgt = gjeldendeVarselvalg(v, p, vs);
+    if (vs.art !== 'kravet' && (!varseletKanOppgis(vs) || valgt.art === 'kravet'))
+      return varseletFraFoer(vs);
     if (valgt.art === 'saken' && valgt.varsel)
       return varselI(iSaken.find((x) => x.id === valgt.varsel)?.dokument ?? null);
     if (valgt.art === 'saken') return KRAVSKJEMA.ikkeValgt;
@@ -614,7 +618,7 @@
   );
   const smaa = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
   const medDokument = (p: Kravpostvalg) =>
-    med.filter((q) => q !== p && q.varsel.art === 'dokument' && varselFor(q)?.art === 'kravet');
+    med.filter((q) => q !== p && q.varsel.art === 'dokument' && varseletKanOppgis(varselFor(q)));
 
   const summer = $derived(summene(v));
   // Beløpene byggherren godkjente i svaret, per lag, for varselet i brevkontrollen (KA-U90, U-20).
@@ -771,7 +775,7 @@
   const utfylt = $derived([
     ...med.flatMap((p) => {
       const valgt = gjeldendeVarselvalg(v, p, varselFor(p));
-      return varselFor(p)?.art === 'kravet' && valgt.art === 'dokument' && valgt.dato
+      return varseletKanOppgis(varselFor(p)) && valgt.art === 'dokument' && valgt.dato
         ? [
             {
               naar: valgt.dato,
@@ -1265,7 +1269,9 @@
     <div class="postfot">
       <Knapp variant="primaer" onclick={() => radene.lukk(rad)}>{KRAVSKJEMA.ferdig}</Knapp>
       <Knapp variant="lenke" dempet iFlukt onclick={() => giIBrevet(rad)}
-        >{KRAVSKJEMA.giIBrevet}</Knapp
+        >{varselPerPost.get(rad)?.art === 'kravet' || !varselPerPost.has(rad)
+          ? KRAVSKJEMA.giIBrevet
+          : KRAVSKJEMA.angre}</Knapp
       >
     </div>
   </div>
@@ -1654,7 +1660,11 @@
                   {#if gittFoer(p.noekkel)}
                     {@render registrertPaaRaden(p.noekkel, gjeldendeVarselvalg(v, p, vs))}
                   {:else if postenKanVaereGittFoer(vs)}
-                    {@render erGittFoer(p.noekkel, navn)}
+                    {@render erGittFoer(
+                      p.noekkel,
+                      navn,
+                      vs.art === 'kravet' ? undefined : KRAVSKJEMA.glemtVarsel
+                    )}
                   {/if}
                 </div>
                 {#if vs.art === 'kravet' && vs.velges?.length}
@@ -1665,7 +1675,9 @@
                   {@render gittFoerRaden(
                     p.noekkel,
                     navn,
-                    kanViseTil.filter((x) => x.hjemmel === vs.hjemmel)
+                    vs.art === 'kravet'
+                      ? kanViseTil.filter((x) => x.hjemmel === vs.hjemmel)
+                      : vs.glemte
                   )}
                 {:else if lagtTil && vs.art === 'kravet' && aapentVarsel === p.noekkel}
                   <div class="varselvalgene">{@render varselvalgene(p, vs.hjemmel)}</div>

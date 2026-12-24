@@ -9,6 +9,7 @@ import type {
   InnsigelseFoer,
   InnsigelseneISporene,
   StandpunktTilVarselet,
+  UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
@@ -310,12 +311,9 @@ export const innsigelseneFoer = (
     v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert)] : []
   );
 
-/** En innsigelse byggherren må ta stilling til om gjelder varselet eller kravposten `gjelder`. */
-export interface UavklartInnsigelse extends InnsigelseFoer {
+export interface UavklartInnsigelse extends UavklartFoer {
   /** Kravpostene den ble gjort gjeldende for i brevet `dokument` (MM-U50). */
   gjortGjeldendeFor: string[];
-  /** Kravet eller kravposten viser til et annet varsel enn det innsigelsen gjelder. */
-  annetVarsel: boolean;
 }
 
 /** Innsigelsene byggherren må ta stilling til før et svar på kravet kan sendes (VS-U137 punkt 10). */
@@ -338,7 +336,11 @@ export function uavklarteInnsigelser(
             ? [x.post]
             : []
         ),
-        annetVarsel: gjort.varsel !== v.varsel,
+        // Uten et varsel står kravposten i stedet (`varsleneForKravpostene`).
+        annetVarsel:
+          gjort.varsel === v.varsel || v.varsel === v.post
+            ? null
+            : p.saken.elementer[v.varsel].hendelse,
       },
     ];
   });

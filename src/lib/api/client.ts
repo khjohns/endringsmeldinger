@@ -124,6 +124,16 @@ export class ApiError extends Error {
 }
 
 /**
+ * Forklaringen fra serveren når lista over teamene hindrer tilgangen (DL-U21), ellers `null`.
+ * Den sier hva brukeren må gjøre, så den står i stedet for den generelle lastefeilen.
+ */
+export const teamhindring = (e: unknown): string | null =>
+  e instanceof ApiError &&
+  (e.data as { error?: unknown } | undefined)?.error === 'CONTRACT_ACCESS_UNAVAILABLE'
+    ? e.message
+    : null;
+
+/**
  * HTTP status codes that indicate transient errors worth retrying.
  * - 408: Request Timeout
  * - 429: Too Many Requests (rate limited)

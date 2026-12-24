@@ -179,6 +179,8 @@ export const KRAVSKJEMA = haerdet({
   // U-8 i BF-51: samme unntak for alle varslene i kravet.
   gittFoerRad: 'Gitt før.',
   gittFoerNavn: FRISTKRAV.gittFoer,
+  // VS-U139: et tidligere krav er varselet, men et enda tidligere varsel var glemt.
+  glemtVarsel: 'Varselet ble gitt tidligere',
   giIBrevet: FRISTKRAV.likevel,
   gittFoerSpoersmaal: 'Hvor ble varselet gitt?',
   annetDokument: 'I et annet dokument',

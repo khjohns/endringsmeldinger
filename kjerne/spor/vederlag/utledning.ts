@@ -101,9 +101,15 @@ export function saerskiltStrider(
 const postenMed = (k: Pick<Krav, 'innhold'>, id: string, hjemmel: Kravpostvarselhjemmel) =>
   kravposterI(k).find((q) => q.id === id && varselhjemmel(q) === hjemmel);
 
-/** Om kravposten `id` i kravet `k` viser til et varsel, etter hvilken som helst bestemmelse. */
-const viserTilEtVarsel = (k: Pick<Krav, 'innhold'>, id: string) =>
-  kravposterI(k).some((q) => q.id === id && varseletPostenViserTil(q) !== undefined);
+/** Om kravposten `id` med varselhjemmelen `hjemmel` i kravet `k` viser til et varsel. */
+const viserTilEtVarsel = (
+  k: Pick<Krav, 'innhold'>,
+  id: string,
+  hjemmel: Kravpostvarselhjemmel
+): boolean => {
+  const q = postenMed(k, id, hjemmel);
+  return q !== undefined && varseletPostenViserTil(q) !== undefined;
+};
 
 /** Om en tidligere versjon i sporet har kravposten med samme varselhjemmel (VS-U49). */
 const hattFoer = (
@@ -178,6 +184,17 @@ const sistI = (tidligere: readonly Pick<Krav, 'innhold'>[], id: string) =>
     .map((k) => kravposterI(k).find((q) => q.id === id))
     .find((q) => q !== undefined);
 
+/** Kravposten `id` i den siste versjonen i `tidligere` den har varselhjemmelen `hjemmel` i. */
+const sistMed = (
+  tidligere: readonly Pick<Krav, 'innhold'>[],
+  id: string,
+  hjemmel: Kravpostvarselhjemmel
+) =>
+  sistI(
+    tidligere.filter((k) => postenMed(k, id, hjemmel)),
+    id
+  );
+
 /** Alle kravene i vederlaget, også utenfor rekken, etter datoen de ble sendt. */
 function kraveneEtterDatoen(u: Utledning): Krav[] {
   const { krav, utenfor, sendt } = lestPaaDagen(sakenNaa(u));
@@ -208,13 +225,24 @@ export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string): boolean =>
   );
 
 /**
- * VS-U87 punkt 23, sjette setning: en kravpost som hadde oppgjørsformen før, er ny når valget av
- * varsel rettes, og valget gjelder da som for en ny post. Uten valg i forrige versjon var kravet
- * varselet. Uten valg i den nye versjonen står det forrige.
+ * VS-U96 punkt 23: valget av varsel gjelder som for en ny post, når det ikke gjentar valget i forrige
+ * versjon av kravposten. Uten valg i forrige versjon var kravet varselet. Hadde kravposten en annen
+ * oppgjørsform i forrige versjon, gjelder valget alltid (#3411). Uten valg i den nye versjonen står
+ * det forrige.
  */
-const valgetRettes = (p: Kravpost, tidligere: readonly Pick<Krav, 'innhold'>[]) =>
-  p.varsel !== undefined &&
-  varseletPostenViserTil(p) !== varseletPostenViserTil(sistI(tidligere, p.id) ?? {});
+const valgetRettes = (
+  p: Kravpost,
+  hjemmel: Kravpostvarselhjemmel,
+  tidligere: readonly Pick<Krav, 'innhold'>[]
+): boolean => {
+  if (p.varsel === undefined) return false;
+  const forrige = sistI(tidligere, p.id);
+  return (
+    forrige === undefined ||
+    varselhjemmel(forrige) !== hjemmel ||
+    varseletPostenViserTil(p) !== varseletPostenViserTil(forrige)
+  );
+};
 
 /**
  * VS-U87 punkt 22: kravversjonen ville vært varselet for kravposten `p` uten et varsel posten viser
@@ -266,28 +294,33 @@ export function varseletForKravposten(
  *   oppgjørsform, justert for enhetspriser.
  * - Punkt 23: viser kravposten til et varsel, er varselet gitt der (`varselvalgetMangler` i
  *   `spor/vederlag/kommando.ts`). Et valg som rettes i en ny versjon, gjelder som for en ny post.
- * - OV-U120: ellers det første kravet i `eldre` med posten og samme varselhjemmel, med
- *   vilkår 3 prøvd mot det og `tidligere`. Er vilkåret ikke oppfylt, står valget om at kravet er
- *   varselet.
+ * - OV-U120: ellers det første kravet i `eldre` med posten og samme varselhjemmel, når ingen av
+ *   kravene i `alle` viser til et varsel etter den bestemmelsen for posten (vilkår 3). Er vilkåret
+ *   ikke oppfylt, står valget om at kravet er varselet.
  * `tidligere` er versjonene sendt før `krav`, i rekken for et nytt krav og etter datoen som gjelder
  * når saken leses (`kravpostvarsleneIKravet`, VS-U115), og `eldre` kravene utenfor rekken sendt før
- * `krav` i rekkefølgen de ble sendt (`eldreKravFoer`).
+ * `krav` i rekkefølgen de ble sendt (`eldreKravFoer`). `alle` er kravene vilkår 3 prøves mot: for
+ * et nytt krav de som er sendt før, og ellers alle kravene i saken.
  */
 export function kravpostvarslene(
   krav: Pick<Krav, 'innhold'>,
   tidligere: readonly Pick<Krav, 'innhold'>[],
-  eldre: readonly Pick<Krav, 'id' | 'innhold'>[]
+  eldre: readonly Pick<Krav, 'id' | 'innhold'>[],
+  alle: readonly Pick<Krav, 'innhold'>[] = [...eldre, ...tidligere]
 ): Record<string, Kravpostvarselet> {
   const ut: Record<string, Kravpostvarselet> = {};
   for (const p of kravposterI(krav)) {
     const hjemmel = varselhjemmel(p);
-    if (hjemmel === null || (hattFoer(p, hjemmel, tidligere) && !valgetRettes(p, tidligere)))
+    if (
+      hjemmel === null ||
+      (hattFoer(p, hjemmel, tidligere) && !valgetRettes(p, hjemmel, tidligere))
+    )
       continue;
     const gitt = varseletPostenViserTil(p);
     const iEldre = eldre.find((k) => postenMed(k, p.id, hjemmel));
     if (gitt) ut[p.id] = { art: 'gitt', varsel: gitt };
     else if (!iEldre) ut[p.id] = { art: 'kravet' };
-    else if (![...eldre, ...tidligere].some((k) => viserTilEtVarsel(k, p.id)))
+    else if (!alle.some((k) => viserTilEtVarsel(k, p.id, hjemmel)))
       ut[p.id] = { art: 'gitt', varsel: iEldre.id };
     else if (p.varsel) ut[p.id] = { art: 'kravet' };
   }
@@ -301,7 +334,7 @@ export function kravpostvarslene(
  * kravet etter den datoen (VS-U115). Kravet som er sendt først, er varselet, så en kravversjon sendt
  * før det eldre kravet gjør det ikke til varselet (vilkår 4). Et krav utenfor rekken er heller ikke
  * varselet når en kravversjon eller et annet krav utenfor rekken viser til et varsel for posten
- * (vilkår 3).
+ * etter samme bestemmelse (vilkår 3).
  */
 export function kravpostvarsleneIKravet(
   p: SakenPaaDagen<UtledningForVarslene>,
@@ -320,6 +353,15 @@ const etterDatoen = (l: ReturnType<typeof lestPaaDagen>, krav: readonly Krav[]):
     .sort((a, b) => a.sendt.localeCompare(b.sendt) || a.j - b.j)
     .map(({ x }) => x);
 
+/**
+ * Kravversjonene i `krav` etter datoen som gjelder på dagen `p` (VS-U115). Brevet og skjemaet for et
+ * nytt krav leser dem i denne rekkefølgen, som saken gjør når kravet er sendt.
+ */
+export const kravEtterDatoen = (
+  p: SakenPaaDagen<UtledningForVarslene>,
+  krav: readonly Krav[]
+): Krav[] => etterDatoen(lestPaaDagen(p), krav);
+
 function varsleneIKravversjonen(
   l: ReturnType<typeof lestPaaDagen>,
   k: Krav
@@ -333,17 +375,7 @@ function varsleneIKravversjonen(
     l.sendt,
     l.sendt(k)
   );
-  const varslene = kravpostvarslene(k, tidligere, eldre);
-  const ut: Record<string, Kravpostvarselet> = {};
-  for (const q of kravposterI(k)) {
-    const v = varslene[q.id];
-    if (!v) continue;
-    const e = v.art === 'gitt' ? l.utenfor.find((x) => x.id === v.varsel) : undefined;
-    const eldreErVarselet = !e || ![...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id));
-    if (eldreErVarselet) ut[q.id] = v;
-    else if (q.varsel) ut[q.id] = { art: 'kravet' };
-  }
-  return ut;
+  return kravpostvarslene(k, tidligere, eldre, [...l.krav, ...l.utenfor]);
 }
 
 /** OV-U120: kravposten `gjelder` har det eldre kravet i dokumentet `dokument` som varsel. */
@@ -391,7 +423,8 @@ export const varsleneForKravpostene = (
  * varsel for seg (VS-U49), og varselet må stå i saken før kravet med samme bestemmelse.
  * `varsler` er varslene etter § 34.3.3 og § 34.4 før kravet og sendt samme dag eller før det
  * (VS-U114), og `eldre` kravene utenfor rekken sendt før det, som også er tidligere versjoner
- * (OV-U118, OV-U120).
+ * (OV-U118, OV-U120). Var et tidligere krav varselet, kan kravposten vise til et varsel etter § 34.4
+ * som var glemt (`kanVaereGlemt`, VS-U139).
  */
 export function kravpostvarseletStrider(
   ny: Pick<Krav, 'innhold'>,
@@ -408,12 +441,54 @@ export function kravpostvarseletStrider(
     if (hjemmel === null)
       return `${posten} ${valget}, men oppgjørsformen krever ikke varsel etter punkt 34.3.3 eller 34.4`;
     // KA-U75: også en kravpost som er trukket og tas med igjen, sammenlignes med siste versjon den
-    // sto i. VS-U87 punkt 23: et valg i forrige versjon kan rettes.
-    if (hattFoer(p, hjemmel, tidligere) && sistI(tidligere, p.id)?.varsel === undefined)
-      return `${posten} ${valget}, men hadde oppgjørsformen i en tidligere kravversjon`;
+    // sto i med samme bestemmelse. VS-U96 punkt 23: et valg i den versjonen kan rettes.
+    const forrige = sistMed(tidligere, p.id, hjemmel);
     const gitt = varseletPostenViserTil(p);
+    const glemt = gitt !== undefined && kanVaereGlemt(hjemmel);
+    if (forrige && forrige.varsel === undefined && !glemt)
+      return `${posten} ${valget}, men hadde oppgjørsformen i en tidligere kravversjon`;
     if (gitt !== undefined && !varsler.some((v) => v.id === gitt && v.hjemmel === hjemmel))
       return `${posten} viser til et varsel som ikke er et varsel etter punkt ${hjemmel} sendt eller registrert i saken før kravet`;
+  }
+  return null;
+}
+
+/**
+ * VS-U139: om kravposten kan vise til et varsel som var glemt, når et tidligere krav var varselet.
+ * Etter § 34.3.3 krever det grunnen til justeringen (#3413).
+ */
+export const kanVaereGlemt = (hjemmel: Kravpostvarselhjemmel) => hjemmel === '34.4';
+
+/** VS-U139: varslene for kravpostene sendt samme dag som kravet `krav` eller før, etter datoen på dagen `p`. */
+export function varslerFoerKravet(p: SakenPaaDagen<UtledningForVarslene>, krav: Krav) {
+  const { sendt } = lestPaaDagen(p);
+  return p.saken.spor.vederlag.kravpostvarsler.filter((v) => !foerDagen(sendt(krav), sendt(v)));
+}
+
+/**
+ * VS-U139: hvorfor en kravpost i det nye kravet viser til et varsel som ikke var glemt, eller `null`.
+ * Var et av kravene i `foer` varselet for kravposten, må varselet den viser til, være sendt samme dag
+ * eller før det kravet.
+ */
+export function glemtVarselStrider(
+  p: SakenPaaDagen<UtledningForVarslene>,
+  ny: Pick<Krav, 'innhold'>,
+  foer: readonly Krav[]
+): string | null {
+  const varslene = p.saken.spor.vederlag.kravpostvarsler;
+  for (const [i, q] of kravposterI(ny).entries()) {
+    const hjemmel = varselhjemmel(q);
+    const gitt = varslene.find((v) => v.id === varseletPostenViserTil(q));
+    const siste = hjemmel && foer.filter((k) => postenMed(k, q.id, hjemmel)).at(-1);
+    if (!gitt || !siste) continue;
+    const varselet = varseletForKravposten(p, siste, q.id);
+    const kravet = foer.find((k) => k.id === varselet);
+    if (
+      kravet &&
+      postenMed(siste, q.id, hjemmel)?.varsel === undefined &&
+      !varslerFoerKravet(p, kravet).includes(gitt)
+    )
+      return `${q.betegnelse ? `kravposten ${q.betegnelse}` : `kravpost nr. ${i + 1}`} viser til et varsel sendt etter kravet som er varselet for posten`;
   }
   return null;
 }

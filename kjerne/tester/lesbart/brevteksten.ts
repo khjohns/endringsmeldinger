@@ -862,8 +862,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     'InnsigelseFoer',
     'relasjon',
     'gjelder hjemmel dokument',
-    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
+    [
+      'frosset/brevdeler.ts:innsigelsenFoer',
+      'frosset/brevdeler.ts:gjelderAnnenKravpost',
+      'frosset/brevdeler.ts:gjelderAnnetVarsel',
+    ],
   ],
+  ['UavklartFoer', 'relasjon', 'annetVarsel', ['frosset/brevdeler.ts:gjelderAnnetVarsel']],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   [
     'frosset/brevdeler.ts:Element',

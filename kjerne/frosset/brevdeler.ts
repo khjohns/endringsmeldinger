@@ -29,7 +29,7 @@ import type {
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
 import type { Sporsblankett } from './blankettdeler.ts';
-import type { InnsigelseFoer, InnsigelseneISporene } from './standpunkt.ts';
+import type { InnsigelseFoer, InnsigelseneISporene, UavklartFoer } from './standpunkt.ts';
 
 /**
  * Saken slik den var før brevet: sakens kode (LV-U44, S3 i #1497) og sakstittelen (KA-U22), gjeldende
@@ -379,6 +379,15 @@ export const gjelderAnnenKravpost = (
   p.art === 'rettidighet' &&
   erKravpostvarselhjemmel(p.hjemmel) &&
   uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
+
+/** Kravposten i standpunktet `p` viser til et annet varsel enn det innsigelsen i `uavklart` gjelder. */
+export const gjelderAnnetVarsel = (
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  uavklart: readonly UavklartFoer[]
+): boolean =>
+  uavklart.some(
+    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && x.annetVarsel !== null
+  );
 
 /**
  * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har

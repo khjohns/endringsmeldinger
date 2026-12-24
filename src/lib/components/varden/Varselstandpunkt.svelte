@@ -57,7 +57,7 @@
     hjemmel: SvarbarVarselhjemmel;
     /**
      * Byggherrens siste standpunkt til varselet før svaret, med brevet det står i. `gjaldtIkke` er
-     * betegnelsen på kravposten når brevet sa at innsigelsen for en annen ikke gjelder den (VS-U137 punkt 12).
+     * det brevet sa at innsigelsen ikke gjelder (`postenEllerVarselet`, VS-U137 punkt 12).
      */
     foer: {
       iTide: boolean;
@@ -65,10 +65,16 @@
       gjaldtIkke?: string | null;
     } | null;
     /**
-     * Brevet innsigelsen sto i først, navnet på kravpostene den er gjort gjeldende for, og betegnelsen
-     * på denne.
+     * Brevet innsigelsen sto i først, brevet med varselet kravposten viser til nå når det er et annet,
+     * navnet på kravpostene innsigelsen er gjort gjeldende for, og betegnelsen på denne.
      */
-    uavklart?: (Omit<UavklartInnsigelse, 'dokument'> & { brev: Brevref; post: string }) | null;
+    uavklart?:
+      | (Omit<UavklartInnsigelse, 'dokument' | 'annetVarsel'> & {
+          brev: Brevref;
+          varselbrev: Brevref | null;
+          post: string;
+        })
+      | null;
     varsletITide: boolean | null;
     godtarJustering: boolean | null;
     /** Svaret lagt til sier ikke noe om varselet (U-7 i BF-49). */
@@ -175,13 +181,13 @@
   </div>
   <Valg
     navn={varselId}
-    spoersmaal={SKJEMA.uavklart.spoersmaal(x.post, x.gjaldt)}
+    spoersmaal={SKJEMA.uavklart.spoersmaal(x.post, x.gjaldt, x.varselbrev)}
     feil={varselFeil}
     beskrevetAv={[`${varselId}-innsigelsen`, beskrevetAvVarselet].filter(Boolean).join(' ')}
     lett
     stablet
     valg={[
-      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(x.post, hjemmel) },
+      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(x.post, hjemmel, x.gjaldt) },
       { verdi: 'nei', tekst: SKJEMA.uavklart.nei(x.post, x.gjaldt) },
       ...(lagtTil ? [{ verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet }] : []),
     ]}

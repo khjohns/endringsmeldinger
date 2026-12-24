@@ -361,7 +361,7 @@ export const FORMATET: Lesbar[] = [
   [
     'spor/vederlag/utledning.ts',
     'predikat',
-    'kravpostvarseletStrider',
+    'kravpostvarseletStrider glemtVarselStrider',
     ['spor/vederlag/kommando.ts'],
   ],
   [

@@ -95,11 +95,11 @@ export const DOKUMENTENE: Lesbar[] = [
     [
       'spor/vederlag/format.ts:varseletPostenViserTil',
       'spor/vederlag/utledning.ts:kravpostvarseletStrider',
+      'spor/vederlag/utledning.ts:glemtVarselStrider',
       'spor/vederlag/utledning.ts:valgetRettes',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
       // Er et eldre krav ikke varselet etter OV-U120 vilkår 3, står valget om at kravet er det.
       'spor/vederlag/utledning.ts:kravpostvarslene',
-      'spor/vederlag/utledning.ts:varsleneIKravversjonen',
     ],
   ],
   [
@@ -118,6 +118,7 @@ export const DOKUMENTENE: Lesbar[] = [
     [
       'spor/vederlag/utledning.ts:kravpostvarslene',
       'spor/vederlag/utledning.ts:kravpostvarseletStrider',
+      'spor/vederlag/utledning.ts:glemtVarselStrider',
       'spor/vederlag/utledning.ts:viserTilEtVarsel',
       'spor/vederlag/utledning.ts:valgetRettes',
       'spor/vederlag/kommando.ts:vedleggetErEtVarsel',

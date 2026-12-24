@@ -387,6 +387,52 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(varselet.closest('li')).toHaveTextContent(/28\. september 2026/);
   });
 
+  it('var det forrige kravet varselet for regningsarbeidet, kan neste versjon vise til en tidligere e-post som var glemt, og valget kan angres (VS-U139, IM-66)', async () => {
+    const demosak = await aapneSomTe('forholdet-er-godkjent');
+    await aapneKravet();
+    await skriv('Beskrivelse av posten', 'Lensing');
+    await fireEvent.click(screen.getByRole('radio', { name: 'Regningsarbeid' }));
+    await sendBrevet();
+    const panel = within(screen.getByRole('complementary', { name: 'Demo av brukerforløpet' }));
+    await fireEvent.click(panel.getByRole('radio', { name: 'BH' }));
+    await fireEvent.click(panel.getByRole('radio', { name: 'TE' }));
+    const sporet = await screen.findByRole('button', { name: /^Vederlagsjustering/ });
+    await fireEvent.click(sporet);
+    await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
+    const raden = () => document.querySelector<HTMLElement>('li[id*="varselrad-"]')!;
+    expect(raden()).toHaveTextContent(/Gitt med kravet i brev/);
+    await fireEvent.click(
+      within(raden()).getByRole('button', { name: 'Varselet ble gitt tidligere' })
+    );
+    expect(raden()).not.toHaveTextContent(/Gitt med kravet i brev/);
+    await fireEvent.click(within(raden()).getByRole('button', { name: 'Angre' }));
+    expect(raden()).toHaveTextContent(/Gitt med kravet i brev/);
+    await fireEvent.click(
+      within(raden()).getByRole('button', { name: 'Varselet ble gitt tidligere' })
+    );
+    const gitt = within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' }));
+    await fireEvent.click(gitt.getByRole('radio', { name: 'E-post' }));
+    await skriv('Datoen det ble sendt', '2026-09-28');
+    await skriv('Kort beskrivelse av varselet', 'Varsel om lensing.');
+    await fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' })] },
+    });
+    await screen.findByText('varsel.pdf');
+    await fireEvent.click(knapp('Se brevet før sending'));
+    const brevet = await screen.findByRole('article', { name: /Krav om vederlagsjustering/ });
+    expect(brevet.textContent).toMatch(
+      /varslet i totalentreprenørens e-post av 28\.\s+september\s+2026 at arbeidet i P1 utføres som regningsarbeid/
+    );
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(knapp('Send til byggherren'));
+    await screen.findByText('Brevet er sendt til byggherren.');
+    expect(sistSendt(demosak().journal()).kravposter).toEqual([
+      expect.objectContaining({ varsel: expect.objectContaining({ art: 'gitt' }) }),
+    ]);
+  });
+
   it('panelet «Punktene» markerer punktet for avsnittet du står i, når dokumentet eller et indre element ruller og i bunnen, og hver kravpost er en lenke til kravposten (U-15 i BF-14, #1827)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();

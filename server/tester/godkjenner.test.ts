@@ -28,6 +28,7 @@ import { tapSvaretNaarLagret } from './forbindelse.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
   catendaFra,
+  glemTeamlista,
   kall,
   lagOppsett,
   opprettKjernesak,
@@ -379,6 +380,70 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     }
   });
 
+  // Codex av #3416: bare partene gjorde medlemslisten fersk, så fjerningen ble ikke registrert.
+  it.each([
+    { catenda: 'svarer', status: 409, error: 'IKKE_LENGER_MEDLEM' },
+    { catenda: 'svarer ikke', status: 200, error: undefined },
+  ])(
+    'DL-U17 punkt 6 og 8: er godkjenneren fjernet fra Catenda-prosjektet og listen for gammel, og Catenda $catenda, gir godkjenningen $status',
+    async ({ catenda, status, error }) => {
+      const pakke = await nyPakke(TO);
+      const alder = (timer: number) =>
+        eier((r) =>
+          r()
+            .input('p', o.prosjekt.id)
+            .input('t', -timer)
+            .query(
+              'UPDATE koe.app_membership_sync SET synced_at = DATEADD(hour, @t, SYSUTCDATETIME()) WHERE project_id = @p'
+            )
+        );
+      const aktive = (
+        await eier((r) =>
+          r().input('p', o.prosjekt.id).query<{
+            user_id: string;
+            catenda_subject: string;
+          }>('SELECT user_id, catenda_subject FROM koe.app_project_memberships WHERE project_id = @p AND active = 1')
+        )
+      ).recordset;
+      // Synkroniseringen løser hvert medlem med identiteten sin.
+      await eier((r) =>
+        r().input('p', o.prosjekt.id).input('leder', leder.id)
+          .query(`INSERT koe.app_identities (id, user_id, provider, issuer, subject)
+                  SELECT NEWID(), m.user_id, N'catenda', N'https://api.catenda.com', m.catenda_subject
+                    FROM koe.app_project_memberships m
+                   WHERE m.project_id = @p AND m.active = 1 AND m.user_id <> @leder
+                     AND NOT EXISTS (SELECT 1 FROM koe.app_identities i WHERE i.user_id = m.user_id)`)
+      );
+      await alder(2);
+      const egen = await startServer(o, {
+        catenda: {
+          ...catendaFra(o.teammedlemmer),
+          async medlemmer() {
+            if (catenda === 'svarer ikke') throw new Error('Catenda svarte ikke');
+            return aktive
+              .filter((m) => m.user_id.toLowerCase() !== leder.id.toLowerCase())
+              .map((m) => ({ subjekt: m.catenda_subject, navn: 'Testbruker', rolle: 'member' }));
+          },
+        },
+      });
+      try {
+        const svar = await kall(egen.url, `${sti(pakke)}/handlinger`, {
+          bruker: leder,
+          prosjektId: o.prosjekt.id,
+          metode: 'POST',
+          kropp: { handling: 'godkjent' },
+        });
+        expect([svar.status, svar.kropp.error]).toEqual([status, error]);
+      } finally {
+        await egen.stopp();
+        for (const m of aktive) await endreMedlem(m.user_id, 'active = 1');
+        await alder(0);
+        const ny = await opprettSesjon(o.datalag.kjoeretid.pool, leder.id);
+        leder = { ...leder, token: ny.token, csrf: ny.csrfToken };
+      }
+    }
+  );
+
   it('kravet 20.10 i #831 punkt 1: en godkjenner i et team for totalentreprenøren avvises, og uten teamet kommer hen fram', async () => {
     const pakke = await nyPakke(EN, o.te.id);
     const svar = await les(o.te, pakke);
@@ -408,15 +473,62 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     });
     try {
       const pakke = await nyPakke(EN, o.te.id);
+      await glemTeamlista(o);
       const liste = (url: string) =>
         kall(url, '/api/godkjenning/pakker', { bruker: o.te, prosjektId: null }).then((s) =>
           (s.kropp.pakker as { pakke_id: string }[]).map((p) => p.pakke_id)
         );
       expect(await liste(server.url)).not.toContain(pakke);
       // Kontrollsaken: samme bruker og pakke, men Catenda har ikke brukeren i TE-teamet.
+      await glemTeamlista(o);
       expect(await liste(utenTeam.url)).toContain(pakke);
     } finally {
       await utenTeam.stopp();
+    }
+  });
+
+  // Kontrollen av rettingene i #3416: ett prosjekt stengte lista for alle prosjektene.
+  it('DL-U21: kan løsningen ikke avgjøre tilgangen i ett prosjekt, mangler bare pakkene der, og svaret sier det', async () => {
+    const pakke = await nyPakke(TO);
+    const nytt = catendaId(randomUUID())!;
+    const liste = async () => {
+      const { status, kropp } = await kall(server.url, '/api/godkjenning/pakker', {
+        bruker: leder,
+        prosjektId: null,
+      });
+      const pakker = (kropp.pakker as { pakke_id: string }[]).map((p) => p.pakke_id);
+      return { status, ufullstendig: kropp.ufullstendig, medPakken: pakker.includes(pakke) };
+    };
+    expect(await liste()).toEqual({ status: 200, ufullstendig: false, medPakken: true });
+    await eier((r) =>
+      settInn(r, 'catenda_contract_teams', {
+        internal_project_id: o.prosjekt.id,
+        team_id: nytt,
+        contract_role: 'TE',
+      })
+    );
+    const ubesvart = await startServer(o, {
+      catenda: {
+        ...catendaFra(o.teammedlemmer),
+        async teammedlemmer(prosjekt, team) {
+          if (team === nytt) throw new Error('Catenda svarte ikke');
+          return catendaFra(o.teammedlemmer).teammedlemmer(prosjekt, team);
+        },
+      },
+    });
+    try {
+      const svar = await kall(ubesvart.url, '/api/godkjenning/pakker', {
+        bruker: leder,
+        prosjektId: null,
+      });
+      expect(svar.status).toBe(200);
+      expect(svar.kropp).toMatchObject({ ufullstendig: true, pakker: [] });
+    } finally {
+      await ubesvart.stopp();
+      await eier((r) =>
+        r().input('t', nytt).query('DELETE koe.catenda_contract_teams WHERE team_id = @t')
+      );
+      await glemTeamlista(o);
     }
   });
 
@@ -732,6 +844,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     const ny = await opprettSesjon(o.datalag.kjoeretid.pool, leser);
     const bruker = { id: leser, subjekt, token: ny.token, csrf: ny.csrfToken };
     o.teammedlemmer[o.prosjekt.teTeam].push(subjekt);
+    await glemTeamlista(o);
     try {
       const pakke = await nyPakke(EN, leser);
       await endreMedlem(leser, 'viewer_override = 1');
@@ -740,6 +853,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
       expect(svar.kropp.message).toMatch(/team for totalentreprenøren/);
     } finally {
       o.teammedlemmer[o.prosjekt.teTeam].pop();
+      await glemTeamlista(o);
     }
   });
 

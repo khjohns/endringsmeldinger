@@ -90,7 +90,7 @@ export const VARSLENE = haerdet({
         };
     }
   },
-  /** VS-U137 punkt 10: innsigelsen er gjort gjeldende mot det samme varselet for en annen kravpost. */
+  /** VS-U137 punkt 10. `poster` er kravpostene, eller varselet en av dem viser til nå. */
   uavklartInnsigelse: (poster: string) =>
     `Byggherren har ikke tatt stilling til om innsigelsen også gjelder ${poster}`,
   /** Lenken til brevet i tråden. */

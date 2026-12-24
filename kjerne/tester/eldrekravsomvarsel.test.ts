@@ -189,7 +189,7 @@ describe('punkt 1 i #2766: et eldre krav lagt til etter kravet (A1 og A2 i #2509
 });
 
 describe('punkt 2 i #2766: vilkår 3 og 4 i VS-U96 punkt 22', () => {
-  it('en senere kravversjon kan ikke vise til et varsel for en post som var med uten valg', () => {
+  it('en senere kravversjon kan ikke vise til et varsel sendt etter kravet som var varselet for posten (VS-U139)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', lagtTil('2026-09-30', P1('tilbud')));
@@ -202,7 +202,7 @@ describe('punkt 2 i #2766: vilkår 3 og 4 i VS-U96 punkt 22', () => {
     ).toMatchObject({
       regel: 'KRAVPOSTVARSELET',
       melding:
-        'I kravversjonen kravpost nr. 1 viser til et varsel, men hadde oppgjørsformen i en tidligere kravversjon.',
+        'I kravversjonen kravpost nr. 1 viser til et varsel sendt etter kravet som er varselet for posten.',
     });
   });
 
