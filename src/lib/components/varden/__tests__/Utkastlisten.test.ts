@@ -1,5 +1,5 @@
 /** Hvert utkast i saken er for seg, og merket «Utkast» følger utkastet (#3344, #3352). */
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -73,46 +73,97 @@ it('rettingen av datoen for kravet starter tom når datoen for varselet er påbe
   expect(screen.getByLabelText(/^Ny dato/)).toHaveValue('2026-10-16');
 });
 
-it('fanen har ikke merket «Utkast» når siden ikke har utkastet', async () => {
-  const imens = await aapneSaken(
-    forloepet('BF-01', 'bh-har-mottatt-vederlagskravet', 'BH'),
-    'BH',
-    'vederlag'
-  );
-  await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-  await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
-  await imens('TE', { type: 'trekk', spor: 'vederlag' });
-  await tilSporet(/^Fristforlengelse/);
-  const fanen = panelet().getByRole('button', { name: /^Vederlagsjustering/ });
-  expect(fanen).not.toHaveTextContent('Utkast');
-  await tilSporet(/^Vederlagsjustering/);
-  expect(screen.queryByRole('region', { name: 'Utkast' })).toBeNull();
-});
+describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (svaret 24.12 i #3344)', () => {
+  const kortet = () => screen.getByRole('region', { name: 'Utkast' });
+  const seUtkastet = () =>
+    fireEvent.click(within(kortet()).getByRole('button', { name: 'Se utkastet' }));
 
-it('utkastet til svaret på to varsler i ett brev har ikke kort når en kollega har svart på det ene', async () => {
-  const journal = skrevet(medGrunnlag, 'TE', {
-    type: 'send_varsel',
-    varsler: [
-      { hjemmel: '34.4', arbeid: 'Graving ved kum 4' },
-      { hjemmel: '34.4', arbeid: 'Omlegging av fjernvarmerør' },
-    ],
+  it('svaret når totalentreprenøren trekker kravet: grunnen, begrunnelsen og «Forkast utkast»', async () => {
+    const imens = await aapneSaken(
+      forloepet('BF-01', 'bh-har-mottatt-vederlagskravet', 'BH'),
+      'BH',
+      'vederlag'
+    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
+    await fireEvent.input(screen.getByRole('textbox', { name: /Varselet om vederlagsjustering/ }), {
+      target: { value: 'Varselet kom\ntre uker for sent.' },
+    });
+    await imens('TE', { type: 'trekk', spor: 'vederlag' });
+    await tilSporet(/^Fristforlengelse/);
+    expect(panelet().getByRole('button', { name: /^Vederlagsjustering/ })).toHaveTextContent(
+      'Utkast'
+    );
+    await tilSporet(/^Vederlagsjustering/);
+    await seUtkastet();
+    expect(
+      screen.getByText(
+        'Totalentreprenøren har trukket kravet, så svaret kan ikke sendes. Utkastet står til du forkaster det.'
+      )
+    ).toBeVisible();
+    expect(screen.getByRole('definition')).toHaveTextContent('Varselet kom tre uker for sent.');
+    expect(screen.getByRole('definition').textContent).toBe('Varselet kom\ntre uker for sent.');
+    expect(screen.queryByRole('button', { name: 'Se brevet før sending' })).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));
+    await fireEvent.click(
+      within(screen.getByRole('dialog', { hidden: true })).getByRole('button', {
+        name: 'Forkast utkast',
+      })
+    );
+    expect(await screen.findByText(/er forkastet\.$/)).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Utkast' })).toBeNull();
   });
-  const imens = await aapneSaken(journal, 'BH', 'vederlag');
-  await fireEvent.click((await screen.findAllByRole('button', { name: /^Svar på varsle/ }))[0]!);
-  expect(screen.getByRole('heading', { name: /^Svar på varslene i brev/ })).toBeVisible();
-  await tilSporet(/^Vederlagsjustering/);
-  expect(screen.getByRole('region', { name: 'Utkast' })).toBeVisible();
-  await imens('BH', {
-    type: 'brev',
-    svar: [
-      {
-        spor: 'vederlag',
-        gjelder: utledJournal(journal, KJERNE).spor.vederlag.kravpostvarsler[0]!.id,
-        regelversjon: KJERNE.regler.versjon,
-        vurderinger: { varslet_i_tide: false },
-        resultat: {},
+
+  it('kan handlingen gjøres igjen, åpnes skjemaet med det som var skrevet', async () => {
+    const imens = await aapneSaken(
+      forloepet('BF-01', 'bh-har-mottatt-vederlagskravet', 'BH'),
+      'BH',
+      'vederlag'
+    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    await fireEvent.click(await screen.findByRole('button', { name: /^Forbehold/ }));
+    await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {
+      target: { value: 'FORBEHOLDET' },
+    });
+    await imens('TE', { type: 'trekk', spor: 'vederlag' });
+    await imens('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [{ beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 250000 }],
       },
-    ],
+    });
+    expect(await screen.findByRole('textbox', { name: /Forbehold/ })).toHaveValue('FORBEHOLDET');
   });
-  await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Utkast' })).toBeNull());
+
+  it('det felles svaret på to varsler i ett brev når en kollega har svart på det ene', async () => {
+    const journal = skrevet(medGrunnlag, 'TE', {
+      type: 'send_varsel',
+      varsler: [
+        { hjemmel: '34.4', arbeid: 'Graving ved kum 4' },
+        { hjemmel: '34.4', arbeid: 'Omlegging av fjernvarmerør' },
+      ],
+    });
+    const imens = await aapneSaken(journal, 'BH', 'vederlag');
+    await fireEvent.click((await screen.findAllByRole('button', { name: /^Svar på varsle/ }))[0]!);
+    expect(screen.getByRole('heading', { name: /^Svar på varslene i brev/ })).toBeVisible();
+    await tilSporet(/^Vederlagsjustering/);
+    expect(screen.getByRole('region', { name: 'Utkast' })).toBeVisible();
+    await imens('BH', {
+      type: 'brev',
+      svar: [
+        {
+          spor: 'vederlag',
+          gjelder: utledJournal(journal, KJERNE).spor.vederlag.kravpostvarsler[0]!.id,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger: { varslet_i_tide: false },
+          resultat: {},
+        },
+      ],
+    });
+    await vi.waitFor(() => seUtkastet());
+    expect(
+      screen.getByText(/^Saken er endret siden du begynte på utkastet, så svaret kan ikke sendes\./)
+    ).toBeVisible();
+  });
 });

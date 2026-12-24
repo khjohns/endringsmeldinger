@@ -29,7 +29,7 @@ import Lagttilmerknader from '#lib/components/varden/Lagttilmerknader.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import {
-  FORHOLDET,
+  USENDT,
   HOVEDLINJER,
   LEGG_TIL,
   SAKEN,
@@ -592,6 +592,8 @@ describe('svaret lagt til i saken (code-review i #807)', () => {
 });
 
 describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
+  const KAN_IKKE = (hva: string) =>
+    `Totalentreprenøren har trukket påberopelsen, så svaret kan ikke ${hva}. Utkastet står til du forkaster det.`;
   /** Saken der byggherren har et utkast, og totalentreprenøren kan trekke påberopelsen. */
   async function saken() {
     let journal = medGrunnlag;
@@ -651,19 +653,19 @@ describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
     await leggTil();
     await trekk();
 
-    const meldingen = await screen.findByText(FORHOLDET.svaretUtenPaaberopelse(true));
+    const meldingen = await screen.findByText(KAN_IKKE('legges til'));
     // Skjemaet brukeren sto i, er borte, så fokus står ved meldingen (WCAG 2.4.3).
     expect(meldingen.closest('[tabindex="-1"]')).toHaveFocus();
-    expect(meldingen.closest('[tabindex="-1"]')).toHaveAccessibleName(
-      FORHOLDET.svaretUtenPaaberopelse(true)
+    expect(meldingen.closest('[tabindex="-1"]')).toHaveAccessibleDescription(
+      KAN_IKKE('legges til')
     );
     expect(screen.queryByRole('button', { name: LEGG_TIL.leggTilSvaret })).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));
     const dialog = screen.getByRole('dialog', { hidden: true });
-    expect(within(dialog).getByText(FORHOLDET.forkastSvaret)).toBeTruthy();
+    expect(within(dialog).getByText(USENDT.forkast)).toBeTruthy();
     await fireEvent.click(within(dialog).getByRole('button', { name: 'Forkast utkast' }));
     expect(await screen.findByText('Utkastet er forkastet.')).toBeTruthy();
-    expect(screen.queryByText(FORHOLDET.svaretUtenPaaberopelse(true))).toBeNull();
+    expect(screen.queryByText(KAN_IKKE('legges til'))).toBeNull();
     expect(document.querySelector('.merke-utkast')).toBeNull();
   });
 
@@ -671,7 +673,7 @@ describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
     const { trekk } = await saken();
     await screen.findByRole('button', { name: 'Forkast utkast' });
     await trekk();
-    const meldingen = await screen.findByText(FORHOLDET.svaretUtenPaaberopelse(false));
+    const meldingen = await screen.findByText(KAN_IKKE('sendes'));
     expect(meldingen.closest('[tabindex="-1"]')).toHaveFocus();
     await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));
     const dialog = screen.getByRole('dialog', { hidden: true });
@@ -687,7 +689,7 @@ describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
     document.body.append(annet);
     annet.focus();
     await trekk();
-    await screen.findByText(FORHOLDET.svaretUtenPaaberopelse(true));
+    await screen.findByText(KAN_IKKE('legges til'));
     expect(annet).toHaveFocus();
     annet.remove();
   });
@@ -698,9 +700,9 @@ describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
     await tilVederlaget();
     await trekk();
     await tilForholdet();
-    expect(screen.queryByText(FORHOLDET.svaretUtenPaaberopelse(true))).toBeNull();
-    await fireEvent.click(screen.getByRole('button', { name: 'Fortsett utkastet' }));
-    expect(await screen.findByText(FORHOLDET.svaretUtenPaaberopelse(true))).toBeTruthy();
+    expect(screen.queryByText(KAN_IKKE('legges til'))).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Se utkastet' }));
+    expect(await screen.findByText(KAN_IKKE('legges til'))).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Forkast utkast' })).toBeTruthy();
   });
 });

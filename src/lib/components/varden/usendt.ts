@@ -1,0 +1,32 @@
+/**
+ * Tekstene i et utkast som ikke kan sendes lenger, så parten kan kopiere dem (svaret 24.12 i #3344).
+ */
+import { USENDT } from './tekster';
+
+export interface Usendttekst {
+  navn: string;
+  tekst: string;
+}
+
+const NAVN: Record<string, string | undefined> = {
+  tittel: USENDT.felt.tittel,
+  tekst: USENDT.felt.tekst,
+  beskrivelse: USENDT.felt.beskrivelse,
+  begrunnelse: USENDT.felt.begrunnelse,
+  begrunnelser: USENDT.felt.begrunnelse,
+  grunnB: USENDT.felt.begrunnelse,
+  forklaring: USENDT.felt.forklaring,
+  forbehold: USENDT.felt.forbehold,
+  arbeid: USENDT.felt.arbeid,
+};
+
+/** Fritekstene i valgene til et skjema, i rekkefølgen de står. */
+export function tekstene(valg: unknown, navn: string | null = null): Usendttekst[] {
+  if (typeof valg === 'string') return navn && valg.trim() ? [{ navn, tekst: valg.trim() }] : [];
+  if (typeof valg !== 'object' || valg === null) return [];
+  // Begrunnelsene i et svar er en tekst per punkt.
+  return Object.entries(valg).flatMap(([felt, v]) =>
+    // Forholdet er valgt i en liste, med tekster parten ikke har skrevet.
+    felt === 'forhold' ? [] : tekstene(v, NAVN[felt] ?? navn)
+  );
+}
