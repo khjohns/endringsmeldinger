@@ -32,8 +32,10 @@ import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   kravversjonenPaaDagen,
+  paaberopelsenPaaDagen,
   sakenPaaDagen,
   sisteDatoopplysning,
+  svaretPaaForholdetPaaDagen,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
@@ -375,8 +377,9 @@ const spoerOmHovedvarselet = (
 ): boolean => hjemmelenGjelder('34.1.2', paaberopelse, regler);
 
 /**
- * Kravversjonen og påberopelsen svaret gjelder: de gjeldende for et svar fra løsningen, og de som
- * var gjeldende på dagen `sendt` for et svar lagt til (OV-U98, D-7 i BF-49).
+ * Kravversjonen svaret gjelder, og påberopelsen og svaret på forholdet det regnes med: de gjeldende
+ * for et svar fra løsningen, og de som gjaldt på dagen `sendt` for et svar lagt til (OV-U98, D-7 i
+ * BF-49).
  */
 export const kravetSvaretGjelder = (
   u: Utledning,
@@ -386,7 +389,8 @@ export const kravetSvaretGjelder = (
   const paaDagen = sakenPaaDagen(u, sendt);
   return {
     krav: kravversjonenPaaDagen(paaDagen, spor),
-    paaberopelse: kravversjonenPaaDagen(paaDagen, 'forhold'),
+    paaberopelse: paaberopelsenPaaDagen(paaDagen),
+    forholdssvaret: svaretPaaForholdetPaaDagen(paaDagen),
   };
 };
 

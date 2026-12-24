@@ -466,7 +466,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSLINJENS_ORDLYD',
     'brevtekst',
-    'saerskilt justeringenEllers begrenset tilbudetIkkeAkseptert beregningsregelenIkkeGodtatt forSent forSentFoer iTide gittOpp gjelderIkke justeringBestridt justering avslaatt godkjent',
+    'saerskilt justeringenEllers begrenset tilbudetIkkeAkseptert beregningsregelenGodtatt beregningsregelenIkkeGodtatt forSent forSentFoer iTide gittOpp gjelderIkke justering avslaatt godkjent',
     ['spor/vederlag/tekst.ts'],
   ],
   ['Sporslinje', 'brevtekst', 'grunner egetLedd ledd', ['frosset/linje.ts']],

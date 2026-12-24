@@ -865,6 +865,21 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(brevet(rad)).not.toContain('Svaret nedenfor for P2');
   });
 
+  it('linjen har innsigelsen etter punkt 34.4 fra et tidligere svar når det nye svaret godtar beregningsregelen og ikke nevner varselet (VS-U81, #3426)', () => {
+    const s = sakMed(regning);
+    s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
+    const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
+    s.send('TE', krav([{ ...regning, id: p2 }]));
+    const dagenEtter = new Date(Date.parse(s.journal.at(-1)!.tidsstempel) + 86_400_000);
+    s.send('BH', {
+      ...lagtTilSvar(s, { P2: { aksepterer: true } }),
+      sendt: dagenEtter.toISOString().slice(0, 10),
+    });
+    expect(gjeldende(s).beslutningsgrunnlag.linje.replaceAll('\u00a0', ' ')).toBe(
+      'Byggherrens standpunkt: beregningsregelen godtatt (punkt 34.4), varselet etter punkt 34.4 kom for sent, som gjort gjeldende i et tidligere svar.'
+    );
+  });
+
   it('når kravet er varselet for posten, sier svaret på kravposten at totalentreprenøren ikke varslet før arbeidet ble igangsatt, uten følge (LV-U109, VS-U96 punkt 22)', () => {
     const s = sakMed(regning);
     const tekst = brevet(
@@ -1198,6 +1213,47 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       'Byggherrens standpunkt: godkjent med 125\u00a0000\u00a0kr for P1, prinsipalt varselet etter punkt\u00a034.3.3 for P2 kom for sent, beregningsregelen for P3 ikke godtatt (punkt\u00a034.3), subsidiært varselet etter punkt\u00a034.3.3 for P3 kom for sent.'
     );
   });
+
+  it.each([
+    ['regningsarbeid', () => sakMed(regning), {}, 'beregningsregelen godtatt (punkt 34.4)'],
+    [
+      'regningsarbeid med innsigelsen etter punkt 34.4 (KA-U64)',
+      () => sakMed(regning),
+      { varslet_i_tide: false },
+      'beregningsregelen godtatt (punkt 34.4), varselet etter punkt 34.4 kom for sent',
+    ],
+    [
+      'enhetspriser',
+      () => sakMed({ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser' }),
+      {},
+      'beregningsregelen godtatt (punkt 34.3)',
+    ],
+    [
+      'justerte enhetspriser',
+      () => sakMed(justert),
+      { varslet_i_tide: true, godtar_justering: true },
+      'beregningsregelen godtatt (punkt 34.3), justeringen av enhetsprisene godtatt (punkt 34.3.2)',
+    ],
+    [
+      'regningsarbeid ved siden av en kravpost med fast beløp',
+      () => sakMedP1(regning),
+      {},
+      'godkjent med 125 000 kr for P1, beregningsregelen for P2 godtatt (punkt 34.4)',
+    ],
+  ])(
+    'linjen sier hva byggherren har godtatt for en kravpost uten beløp: %s (OV-U115 punkt 5, #3426)',
+    (_, saken, p2, forventet) => {
+      const s = saken();
+      const svarene = {
+        P1: { aksepterer: true, vurdering: 'godkjent' },
+        P2: { aksepterer: true, ...p2 },
+      };
+      s.send('BH', svaret(s, svarene));
+      expect(gjeldende(s).beslutningsgrunnlag.linje.replaceAll('\u00a0', ' ')).toBe(
+        `Byggherrens standpunkt: ${forventet}.`
+      );
+    }
+  );
 
   it('et tilbud byggherren ikke aksepterer, rammer bare sin egen kravpost, i det første laget og uten et eget lag, og de andre er upåvirket (arbeidsvalget 10.11 i #1760, KA-U72, OV-U33)', () => {
     const s = sakMedP1({ beskrivelse: 'Rør', oppgjoersform: 'tilbud', beloep: 25000 });

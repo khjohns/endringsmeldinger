@@ -10,7 +10,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
+import { minnebane } from '#kjerne/tester/bane.ts';
+import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Part } from '#kjerne/typer.ts';
+import { linje, MERKING } from '#lib/kjernesak/__tests__/provejournal.ts';
+import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
 import Korrespondanseskjema from '#lib/components/varden/Korrespondanseskjema.svelte';
@@ -428,5 +432,86 @@ describe('kravet om forholdet lagt til (D-5, G-8)', () => {
     await radio(LEGG_TIL.merke.krav);
     expect(screen.getByRole('button', { name: LEGG_TIL.leggTil })).toBeInTheDocument();
     expect(screen.queryByText(SAKEN.kontraktsforhold)).toBeNull();
+  });
+});
+
+describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392, OV-U143)', () => {
+  const paaberopelsen = {
+    handling: 'krav',
+    spor: 'forhold',
+    hovedkategori: 'endring',
+    underkategori: 'irregulaer_endring',
+    dato: '2026-08-15',
+  };
+  const avslag = [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }];
+  const forloep: Forloep = {
+    id: 'svar-foer-ny-paaberopelse',
+    rader: [],
+    start: null,
+    kontroller: [],
+    steg: [
+      { ...paaberopelsen, navn: 'K-g1', sendt: '2026-08-20' },
+      { handling: 'brev', navn: 'D2', sendt: '2026-08-25', svar: avslag },
+      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        sendt: '2026-09-05',
+        kravposter: [{ belop: 50000 }],
+      },
+      {
+        handling: 'krav',
+        spor: 'frist',
+        navn: 'K-f1',
+        sendt: '2026-09-05',
+        frister: [{ frist_id: 1, dager: 10 }],
+      },
+      { ...paaberopelsen, navn: 'K-g2', sendt: '2026-09-15' },
+    ],
+  };
+
+  it.each([
+    ['vederlaget', 'vederlag'],
+    ['fristen', 'frist'],
+  ])('skjemaet for %s viser avslaget som gjaldt da svaret ble sendt', async (_navn, spor) => {
+    const bane = minnebane({ sakstittel: 'Drensledningen' });
+    await kjoer(forloep, bane);
+    const journal = await bane.journal();
+    const kjernesak = lagKjernesak({
+      sakId: bane.sakId,
+      prosjektId: 'p-1',
+      part: 'BH',
+      hent: async () => ({
+        versjon: journal.at(-1)!.versjon,
+        part: 'BH',
+        visning: null as never,
+        journal: journal.map(linje),
+        leveringsoppdrag: [],
+        catenda_lenke: null,
+        sakskode: null,
+        kontraktsforkortelse: null,
+        kan_foreslaa_sakskode: false,
+        merking: MERKING,
+      }),
+    });
+    await kjernesak.last();
+    const egenskapene = {
+      kjernesak,
+      u: kjernesak.utledning!,
+      onbrevkontroll: () => {},
+      onforkast: () => {},
+      lagtTil: {
+        type: 'e_post',
+        sendemaate: null,
+        dato: '2026-09-10',
+        vedlegg: [],
+        beskrivelse: 'Svar på kravet',
+      } satisfies Korrespondansevalg,
+    };
+    if (spor === 'vederlag') render(Vederlagssvar, egenskapene);
+    else render(Fristsvar, egenskapene);
+    const avslaget = 'Du har avslått forholdet i byggherrens brev av 25. august 2026';
+    expect(screen.getAllByText(avslaget, { exact: false })[0]).toBeInTheDocument();
   });
 });

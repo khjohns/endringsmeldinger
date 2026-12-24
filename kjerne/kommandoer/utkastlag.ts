@@ -23,7 +23,7 @@ import {
   type Standpunktsvirkning,
   type Virkning,
 } from '../typer.ts';
-import { kravversjonenPaaDagen, svaretPaaForholdetPaaDagen } from '../utledning/gjeldende.ts';
+import { paaberopelsenPaaDagen, svaretPaaForholdetPaaDagen } from '../utledning/gjeldende.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
 
 /**
@@ -42,7 +42,7 @@ export function lageneIUtkastet(
 ) {
   const g = svaretPaaForholdetPaaDagen(p);
   const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
-  const paaberopelse = kravversjonenPaaDagen(p, 'forhold');
+  const paaberopelse = paaberopelsenPaaDagen(p);
   // VS-U119: et svar lagt til (`p.dag`) leses også med innsigelsen mot varselet for hele kravet.
   const staar = innsigelserSvaretLesesMed(
     svar,
