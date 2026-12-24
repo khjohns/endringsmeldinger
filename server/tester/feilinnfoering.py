@@ -1815,6 +1815,21 @@ FEILINNFOERINGER = [
     ("S3435c", "objektene anvendes i filnavnrekkefølgen (#3435)", "server/objekter.ts",
      "  objekter.forEach(besoek);\n", "  objekter.forEach((o) => ordnet.add(o));\n",
      "en funksjon kommer etter den den leser"),
+    ("S3364a", "driftsrollen kan kjøre listen over brevene på tvers av kontraktene (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
+     "   ORDER BY p.name, p.id;\nEND", "   ORDER BY p.name, p.id;\nEND\nGO\n\nGRANT EXECUTE ON koe_drift.brev_etter_tidspunkt TO koe_driftsrolle;",
+     "verken kjøretiden eller driftsrollen kan kjøre den"),
+    ("S3364b", "et brev som kan være lagret etter tidspunktet, mangler i listen (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
+     "DATEADD(second, -60, @etter)", "@etter",
+     "et brev fra det siste minuttet før tidspunktet er merket"),
+    ("S3364c", "et brev som ikke er levert, står som levert (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
+     "IIF(j.tilstand = N'utfoert', N'levert', N'ikke levert')", "N'levert'",
+     "merker brevet som ikke er levert til Catenda"),
+    ("S3364d", "et tidspunkt fram i tid gir en tom liste (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
+     "IF @etter > SYSUTCDATETIME()", "IF 1 = 0",
+     "avviser et tidspunkt etter klokka i basen"),
+    ("S3364e", "et tidspunkt med tidssone leses som UTC (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
+     "\n     OR @tidspunkt NOT LIKE", "\n     OR 1 = 0 AND @tidspunkt NOT LIKE",
+     "så en annen form ikke leses som UTC"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

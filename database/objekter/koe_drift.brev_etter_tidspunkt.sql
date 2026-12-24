@@ -1,0 +1,59 @@
+-- Brevene som går tapt når basen gjenopprettes til tidspunktet i UTC (#3364), og et antall per
+-- kontrakt. Leser bare, og gir verken navn på personer, tittelen på saken eller teksten i brevet.
+-- Kjører som brukeren predikatene alt slipper til oppdragene. Ingen rolle har EXECUTE, så bare
+-- databaseeieren kan kjøre den.
+CREATE OR ALTER PROCEDURE koe_drift.brev_etter_tidspunkt
+  @tidspunkt nvarchar(4000)
+WITH EXECUTE AS N'koe_jobbkjoerer'
+AS
+BEGIN
+  SET NOCOUNT ON;
+  DECLARE @etter datetime2(3) = TRY_CONVERT(datetime2(3), @tidspunkt, 126);
+  IF @etter IS NULL
+     OR @tidspunkt NOT LIKE N'[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]'
+    THROW 52110, N'Tidspunktet er ikke i UTC på formen 2027-01-31T13:45:00', 1;
+  IF @etter > SYSUTCDATETIME()
+    THROW 52111, N'Tidspunktet er etter klokka i basen, som går i UTC', 1;
+  -- En transaksjon får stå åpen i 30 sekunder (`TRANSAKSJONSFRIST_MS`). Et brev fra det siste
+  -- minuttet før tidspunktet kan derfor være lagret etter det.
+  DECLARE @fra datetime2(3) = DATEADD(second, -60, @etter);
+
+  DECLARE @brev TABLE (
+    prosjekt_id nvarchar(100), sak_id nvarchar(36), event_id nvarchar(36), opprettet datetime2(3),
+    skrevet nvarchar(4000), side nvarchar(4000), filnavn nvarchar(4000), catenda_project_id nvarchar(4000),
+    levering nvarchar(20), catenda_topic_nummer int, catenda_topic_id nvarchar(100), catenda_dokument_id nvarchar(max));
+  -- Et registrert brev er bare vedleggene i Catenda (LV-U11).
+  INSERT @brev
+  SELECT o.prosjekt_id, o.sak_id, o.event_id, o.opprettet, d.skrevet, d.side, d.filnavn, d.catenda_project_id,
+         IIF(j.tilstand = N'utfoert', N'levert', N'ikke levert'), t.catenda_topic_nummer, t.catenda_topic_id,
+         ISNULL(CAST(k.catenda_id AS nvarchar(max)), (SELECT STRING_AGG(CAST(v.catenda_id AS nvarchar(max)), N', ') FROM koe.vedleggskvittering v
+                                WHERE v.leveringsoppdrag_id = o.id AND v.operasjon = N'dokument'))
+    FROM koe.leveringsoppdrag o
+   CROSS APPLY (SELECT JSON_VALUE(o.innhold, '$.brev.tidsstempel') AS skrevet,
+                       JSON_VALUE(o.innhold, '$.brev.avsender.part') AS side,
+                       JSON_VALUE(o.innhold, '$.dokument.filnavn') AS filnavn,
+                       JSON_VALUE(o.innhold, '$.maal.catenda_project_id') AS catenda_project_id) d
+    LEFT JOIN koe.jobb j ON j.leveringsoppdrag_id = o.id AND j.jobbtype = N'levering'
+    LEFT JOIN koe.leveringskvittering k ON k.leveringsoppdrag_id = o.id AND k.operasjon = N'dokument'
+    LEFT JOIN koe.sak_catenda_topic t ON t.sak_id = o.sak_id AND t.prosjekt_id = o.prosjekt_id
+   WHERE o.opprettet > @fra;
+
+  SELECT p.name AS kontrakt, b.prosjekt_id, ISNULL(b.filnavn, N'registrert brev') AS brev, b.side,
+         b.skrevet AS skrevet_utc, b.levering, IIF(b.opprettet > @etter, N'ja', N'kanskje') AS gaar_tapt,
+         b.catenda_topic_nummer, b.catenda_topic_id, b.catenda_dokument_id, b.catenda_project_id,
+         b.sak_id, b.event_id
+    FROM @brev b
+    JOIN koe.projects p ON p.id = b.prosjekt_id
+   ORDER BY p.name, b.prosjekt_id, b.opprettet, b.event_id;
+
+  -- En sak fra løsningen får jobben for topicen, og en sak fra en topic står i innboksen.
+  SELECT p.name AS kontrakt, p.id AS prosjekt_id,
+         (SELECT COUNT(*) FROM @brev b WHERE b.prosjekt_id = p.id) AS brev,
+         (SELECT COUNT(*) FROM @brev b WHERE b.prosjekt_id = p.id AND b.levering = N'ikke levert') AS brev_ikke_levert,
+         (SELECT COUNT(*) FROM koe.jobb j
+           WHERE j.prosjekt_id = p.id AND j.jobbtype = N'catenda_topic' AND j.opprettet > @fra)
+         + (SELECT COUNT(*) FROM koe.innkommende_behandling i
+             WHERE i.prosjekt_id = p.id AND i.utfall = N'sak_opprettet' AND i.behandlet > @fra) AS nye_saker
+    FROM koe.projects p
+   ORDER BY p.name, p.id;
+END

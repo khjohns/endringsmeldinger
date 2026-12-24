@@ -220,9 +220,14 @@ gjenopprettede basen. Se etter dobbel levering i Catenda.
   hver berørt kontrakt får vite hvilke brev som mangler, og at de fortsatt gjelder. Hvem som er
   stedfortreder for oppdragsgiver, er ikke bestemt.
 - Basen med feilen slettes ikke. Den er det eneste stedet i løsningen som har brevene.
-- Listen over brev som går tapt, kan ikke lages i dag
-  ([#3364](https://github.com/khjohns/endringsmeldinger/issues/3364)). Radsikkerheten skjuler
-  brevene også for databaseeieren.
+- **Lag listen over brevene som går tapt**, når løsningen er stoppet og før basen gjenopprettes.
+  Kjør [spørringen](../../../infra/README.md#brevene-som-går-tapt) mot basen med feilen, med
+  tidspunktet basen skal gjenopprettes til. Den endrer ingenting, og virker også når basen har
+  byttet navn.
+- Se først på brevene som er merket «ikke levert». De kan mangle i Catenda, og da finnes de bare i
+  basen med feilen.
+- Interne notater, utkast, vedlegg som ikke er sendt, og svar til godkjenning går også tapt, men
+  står ikke i listen.
 
 ## Øvelse i testmiljøet
 
@@ -249,6 +254,7 @@ Skriv datoen og tiden gjenopprettingen tok, i tabellen under.
 | Utrulling fra GitHub | Kjørt i testmiljøet 21.12.2026 |
 | Loggen uten navn og ID-er | Prøvd med oppdiktede verdier 23.12.2026. Ikke kjørt i GitHub |
 | Gjenoppretting til en kopi | Ikke prøvd |
+| Listen over brevene som går tapt | Prøvd i testbasen i skyøkta 24.12.2026, også med et nytt navn på basen. Ikke kjørt i Azure |
 | Å stoppe løsningen, bytte navn på basene og starte igjen | Ikke prøvd. Øvelsen dekker det ikke |
 | Å rulle ut en eldre commit fra GitHub, med feltet `commit` | Stegene er prøvd i skyøkta 23.12.2026 mot testbasen, uten Azure. Ikke kjørt i GitHub eller i testmiljøet |
 | Å rulle ut en eldre commit fra en egen maskin | Ikke prøvd |
