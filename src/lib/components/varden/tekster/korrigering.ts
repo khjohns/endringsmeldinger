@@ -1,5 +1,5 @@
 import type { Brevref } from '../lesing';
-import { brevref, brevrefStor } from './felles';
+import { brevref, brevrefMedDatoenStor } from './felles';
 import { dato, haerdet } from './format';
 
 /** Skjemaet for korrigeringen av datoen (BF-02A, skissen `korrigering-av-datoen.html`). */
@@ -14,7 +14,7 @@ export const KORRIGERING = haerdet({
   opplysningen: (o: { hva: keyof typeof DATOEN; dato: string }) =>
     `${dato(o.dato)}, oppgitt som datoen ${DATOEN[o.hva]}`,
   oppgittI: 'Oppgitt i',
-  brevet: (b: Brevref) => `${brevrefStor(b)} av ${dato(b.registrert)}`,
+  brevet: (b: Brevref) => brevrefMedDatoenStor(b, b.registrert),
   /** U-2 i BF-02A. */
   straks: 'Den nye datoen står i saken etter at korrigeringen er sendt.',
   lukket: 'Saken står lukket. Korrigeringen endrer ikke utfallet.',

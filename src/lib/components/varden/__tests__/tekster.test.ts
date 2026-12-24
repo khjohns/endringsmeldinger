@@ -36,3 +36,38 @@ describe('hardt mellomrom i tekstene i visningen (#2049)', () => {
     expect(haerdet('punkter 3 og pkt. a')).toBe('punkter 3 og pkt. a');
   });
 });
+
+describe('brevet i skjemaene for datoen har én dato (#3480)', () => {
+  const sendt = { nummer: 1, omtale: 'brev K201-KOE-017-01 av 1. oktober 2026' };
+  const lagtTil = {
+    nummer: null,
+    omtale: TEKSTER.omtalenAvKorrespondansen('TE', 'brev', '2026-08-20'),
+  };
+  const brev = (b: typeof sendt | typeof lagtTil, registrert: string) => ({
+    ...b,
+    id: 'b1',
+    art: 'krav' as const,
+    registrert,
+  });
+
+  it('korrigeringen: korrespondanse lagt til står med dagen den ble sendt, uten dagen den ble lagt til', () => {
+    expect(TEKSTER.KORRIGERING.brevet(brev(lagtTil, '2026-12-24T10:00:00Z'))).toBe(
+      'Totalentreprenørens brev av 20. august 2026'
+    );
+  });
+
+  it('kunnskapsdatoen: korrespondanse lagt til står med dagen den ble sendt, uten dagen den ble lagt til', () => {
+    expect(TEKSTER.KUNNSKAPSDATO.varselet(brev(lagtTil, '2026-12-24T10:00:00Z'))).toBe(
+      'Varselet etter punkt\u00a034.1.3 i totalentreprenørens brev av 20. august 2026'
+    );
+  });
+
+  it('kontrollsak: et brev sendt herfra står med nummeret og dagen det ble sendt', () => {
+    expect(TEKSTER.KORRIGERING.brevet(brev(sendt, '2026-10-01T10:00:00Z'))).toBe(
+      'Brev 1 av 1. oktober 2026'
+    );
+    expect(TEKSTER.KUNNSKAPSDATO.varselet(brev(sendt, '2026-10-01T10:00:00Z'))).toBe(
+      'Varselet etter punkt\u00a034.1.3 i brev 1 av 1. oktober 2026'
+    );
+  });
+});
