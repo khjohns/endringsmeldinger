@@ -2566,6 +2566,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await tidslinjaHar(bh, [
         '21. august 2026 Varsel om fristforlengelse',
         'Før sto det 27. august 2026',
+        'Retting av datoen for varselet Brev 1',
         'krevd forlenget 10 dager',
         'Svaret sendes',
       ]);
