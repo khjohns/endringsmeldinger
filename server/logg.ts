@@ -53,6 +53,11 @@ type Loggfelter = {
   /** Prosjektet linjen gjelder, når det ikke er prosjektet i konteksten. */
   prosjekt_id?: string;
   alder_sekunder?: number;
+  /** Teamet i Catenda linjen gjelder (#3282). */
+  team_id?: string;
+  /** Hvor mange som er lagt til i og fjernet fra lista over teamene (#3282). */
+  lagt_til?: number;
+  fjernet?: number;
   /** ID-ene Catenda svarte med, når kvitteringen for dem ble avvist. */
   catenda_svar?: Record<string, unknown>;
   hindringer?: string[];
@@ -99,6 +104,21 @@ export function loggInfo(sted: string, felt: Loggfelter = {}): void {
 
 export function loggAdvarsel(sted: string, felt: Loggfelter = {}): void {
   skrivLogg('warn', sted, felt);
+}
+
+/** Et varsel om alderen, høyst ett per prosjekt per terskel, så et langt brudd ikke fyller loggen. */
+export function lagAldersvarsel(sted: string) {
+  const sisteVarsel = new Map<string, number>();
+  return (prosjekt: string, alderSekunder: number, terskelSekunder: number): void => {
+    const naa = Date.now();
+    if (
+      alderSekunder < terskelSekunder ||
+      naa - (sisteVarsel.get(prosjekt) ?? -Infinity) < terskelSekunder * 1000
+    )
+      return;
+    sisteVarsel.set(prosjekt, naa);
+    loggAdvarsel(sted, { prosjekt_id: prosjekt, alder_sekunder: alderSekunder });
+  };
 }
 
 /** En kode fra Node, `tedious` eller `mssql`, som `ETIMEOUT` eller `UND_ERR_SOCKET`. */

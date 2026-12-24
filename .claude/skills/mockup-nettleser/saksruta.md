@@ -80,11 +80,12 @@ ikke er det forventede:
    sendingen i Varden (#1215, #1676). TE åpner vederlagssporet, velger «Godta svaret» og
    krysser av i brevkontrollen, og `page.route` på `**/api/kjerne/saker/{sak}/kommandoer`
    svarer på `POST` i stedet for serveren: 409 `VERSJONSKONFLIKT`, 403 `FORBIDDEN`, 500
-   `INTERNAL_ERROR`, og et avbrudd (`route.abort`), som er et usikkert utfall. Kroppene har
+   `INTERNAL_ERROR`, 503 `CONTRACT_ACCESS_UNAVAILABLE` (DL-U21), og et avbrudd (`route.abort`),
+   som er et usikkert utfall. Kroppene har
    formen serveren gir. `GET` går til serveren, så en ny innlasting etter 409 er ekte.
    Aksepten er valgt fordi den sendes gjennom brevkontrollen, som alle brevene i Varden
    bruker, uten et skjema med felt foran. Skriptet skriver teksten i `role="alert"` og tar
-   `feil-409.png`, `feil-403.png`, `feil-500.png` og `feil-avbrutt.png`, med meldingen rullet
+   `feil-409.png`, `feil-403.png`, `feil-500.png`, `feil-503-teamene.png` og `feil-avbrutt.png`, med meldingen rullet
    inn i bildet. Det stopper med exit 1 hvis skjemaet ikke sender, eller ikke viser den
    forventede meldingen i `role="alert"`.
 9. Et forløp med steget `tiden_gaar` (BF-46) får akseptfristen den siste hverdagen før i dag,

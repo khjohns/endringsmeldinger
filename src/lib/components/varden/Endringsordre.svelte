@@ -347,6 +347,12 @@
     await fokuser(() => oppsummering);
   }
 
+  /** Lenken i brevkontrollen forsvinner med den, så fokus går til tittelen i skjemaet (#3301). */
+  function tilUtkastet() {
+    kontroll = null;
+    void fokuser(() => document.getElementById(id('utkast')));
+  }
+
   /** Brevet med nummeret EO-saken får nå. Byggherren kontrollerer det på nytt når det er endret (LV-U46). */
   async function nyttBrev(): Promise<boolean> {
     if (!kontroll || !grunnlaget) return false;
@@ -405,7 +411,7 @@
     sendTekst={ENDRINGSORDREN.sendTekst}
     tilbakeTil={ENDRINGSORDREN.tilbakeTil}
     usikkert={ENDRINGSORDREN.usikkert}
-    ontilbake={() => (kontroll = null)}
+    ontilbake={tilUtkastet}
     onsendt={() => onsendt(sakId)}
   />
 {:else}

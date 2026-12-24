@@ -158,8 +158,10 @@
     kjernesak.nummerEndret ||
       (avvisningsstatus === 409 && !!merking && !!sendtMedMerking && merking !== sendtMedMerking)
   );
+  const teamhindring = $derived(kjernesak.sendeavvisning?.teamhindring);
   const avvisning = $derived.by(() => {
     if (nummerEndret) return SENDEFEIL.nyttNummer;
+    if (teamhindring) return teamhindring;
     if (avvisningsstatus !== undefined && avvisningsstatus >= 500) return SENDEFEIL.serverfeil;
     return null;
   });
@@ -355,6 +357,7 @@
           <strong>{usikkert.tittel}</strong>
           <p>{usikkert.forklaring}</p>
           {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
+          {#if teamhindring}<p>{teamhindring}</p>{/if}
         </Melding>
       {:else if harSendt && kjernesak.feil && !kjernesak.sender}
         <Melding art="feil">

@@ -125,6 +125,17 @@ const send = async () => {
 };
 
 describe('skjemaet for endringsordren (BF-06, #3000)', () => {
+  it('fokus går til tittelen i skjemaet etter «Tilbake» i brevkontrollen (WCAG 2.4.3, #3301)', async () => {
+    aapne(koeSak('koe-a'));
+    await fyllUt();
+    await seBrevet();
+    await screen.findByRole('region', { name: 'Sending' });
+    const tilbake = screen.getByRole('button', { name: /^Tilbake til/ });
+    tilbake.focus();
+    await fireEvent.click(tilbake);
+    await vi.waitFor(() => expect(document.activeElement).toHaveClass('tittel'));
+  });
+
   it('U-29 og MM-U32: uten tittel, beskrivelse og svar om konsekvensene står det som mangler, og ingenting sendes', async () => {
     const { send } = aapne(koeSak('koe-a'));
     await seBrevet();
