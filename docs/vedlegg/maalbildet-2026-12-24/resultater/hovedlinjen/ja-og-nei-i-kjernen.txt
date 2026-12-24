@@ -1,0 +1,30 @@
+## J8 slik oppdragsgiver beskriver det, taust om varselet, alt fra løsningen
+   nei: v k: nå null hvis [] [venter på svar] | f ikke noe: nå null hvis [] [] | forholdet ubesvart | AVVIST godkjent: hovedkrav_varslet_i_tide: mangler (punkt 34.1.2)
+   ja:  v k: nå null hvis [0,500000] [subsidiært,34.1.2] | f ikke noe: nå null hvis [] [] | forholdet ubesvart | AVVIST godkjent: hovedkrav_varslet_i_tide: mangler (punkt 34.1.2)
+## J8 der byggherren sier i tide
+   nei: v k: nå 500000 hvis [] [sammenfall] | f ikke noe: nå null hvis [] [] | forholdet godkjent.
+   ja:  v k: nå 0 hvis [500000] [subsidiært,34.1.2] eldre godtakelse: godkjent/vederlag | f ikke noe: nå null hvis [] [] | forholdet godkjent.
+## J8 der svaret 12.10 er lagt til og taust
+   nei: v k: nå 500000 hvis [] [sammenfall] | f ikke noe: nå null hvis [] [] | forholdet godkjent.
+   ja:  v k: nå 0 hvis [500000] [subsidiært,34.1.2] eldre godtakelse: godkjent/vederlag | f ikke noe: nå null hvis [] [] | forholdet godkjent.
+## D01
+   nei: v ikke noe: nå null hvis [] [] | f k: nå 10 hvis [] [godkjent] | forholdet godkjent.
+   ja:  v ikke noe: nå null hvis [] [] | f k: nå 0 hvis [10] [subsidiært,33.4] | forholdet godkjent.
+## D10
+   nei: v ikke noe: nå null hvis [] [] | f k30: nå 0 hvis [15] [subsidiært,33.4] | forholdet godkjent.
+   ja:  v ikke noe: nå null hvis [] [] | f k30: nå 15 hvis [] [godkjent] | forholdet godkjent.
+## C2b
+   nei: v k: nå 300000 hvis [] [godtatt] | f ikke noe: nå null hvis [] [] | forholdet godkjent.
+   ja:  v k: nå 100000 hvis [] [godkjent] eldre godtakelse: 300/vederlag | f ikke noe: nå null hvis [] [] | forholdet godkjent.
+## D03
+   nei: v k: nå 300000 hvis [] [godkjent] | f ikke noe: nå null hvis [] [] | forholdet godkjent.
+   ja:  v falt bort: nå "bortfalt" hvis [] [trukket,godkjent] | f ikke noe: nå null hvis [] [] | forholdet godkjent.
+## C3b
+   nei: v k: nå 300000 hvis [] [godtatt] | f kf: nå 8 hvis [] [godkjent] | forholdet godkjent.
+   ja:  v k: nå 300000 hvis [] [godtatt] | f falt bort: nå "bortfalt" hvis [] [trukket,godkjent] | forholdet godkjent.
+## V3e
+   nei: v ikke noe: nå null hvis [] [] | f k20: nå 0 hvis [20] [subsidiært,33.4] | forholdet godkjent.
+   ja:  v ikke noe: nå null hvis [] [] | f k25: nå null hvis [] [venter på svar] | forholdet godkjent.
+## V1d
+   nei: v falt bort: nå null hvis [] [] | f ikke noe: nå null hvis [] [] | forholdet avslått. avslaget godtatt
+   ja:  v falt bort: nå null hvis [] [] | f ikke noe: nå null hvis [] [] | forholdet godkjent.

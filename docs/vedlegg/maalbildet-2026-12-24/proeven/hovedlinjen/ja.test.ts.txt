@@ -1,0 +1,29 @@
+/** PRØVE (#3462, trinn 5, del 2). «Ja» i dagens kjerne: saken før det eldre dokumentet, og så det nye brevet fra løsningen. J7 og J8 i forventningene. */
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { KLAR_OVER, PAABEROPELSE } from './brevsak.ts';
+import { type B, forhold, fraLoesningen as L, G, K, kjoerRekke, lest, S } from './maal.ts';
+const v = (gjelder: string, P1: number, varsel?: boolean) => ({ spor: 'vederlag' as const, gjelder, tall: { P1 }, varsel });
+const f = (gjelder: string, Slutt: number, varsel?: boolean) => ({ spor: 'frist' as const, gjelder, tall: { Slutt }, varsel });
+const g = (ja: boolean) => ({ spor: 'forhold' as const, gjelder: 'start', ja });
+const KV = (n: string, d: number, P1: number) => K(n, d, 'vederlag', { P1 }), KF = (n: string, d: number, Slutt: number) => K(n, d, 'frist', { Slutt });
+const SVIKT = { ...PAABEROPELSE, innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER } };
+const ut: string[] = [];
+const vis = (navn: string, brev: B[], ja: B | { trekk: string }, paa?: any) => {
+  const les = (x: ReturnType<typeof kjoerRekke>) => `v ${lest(x, 'vederlag')} | f ${lest(x, 'frist')} | ${forhold(x)}${x.avvist.length ? ` | AVVIST ${x.avvist.join('; ')}` : ''}`;
+  const x = kjoerRekke(brev, brev.map((b) => b.navn), paa); ut.push(`## ${navn}`, `   nei: ${les(x)}`);
+  try { if ('trekk' in ja) { x.s.settDagen(28); x.s.send('TE', { type: 'trekk', spor: ja.trekk }, true); } else x.send(ja); ut.push(`   ja:  ${les(x)}`); } catch (e) { ut.push(`   ja:  AVVIST ${(e as Error).message.slice(0, 200)}`); }
+};
+it('ja og nei', () => {
+  vis('J8 slik oppdragsgiver beskriver det, taust om varselet, alt fra løsningen', [L(KV('k', 3, 500000)), L(S('godkjent', 12, g(true), v('k', 500000)))], L(S('ny', 28, v('k', 500000, false))), SVIKT);
+  vis('J8 der byggherren sier i tide', [L(KV('k', 3, 500000)), L(S('godkjent', 12, g(true), v('k', 500000, true)))], L(S('ny', 28, v('k', 500000, false))), SVIKT);
+  vis('J8 der svaret 12.10 er lagt til og taust', [KV('k', 3, 500000), S('godkjent', 12, g(true), v('k', 500000))], L(S('ny', 28, v('k', 500000, false))), SVIKT);
+  vis('D01', [KF('k', 3, 20), S('s', 12, g(true), f('k', 10))], L(S('ny', 28, f('k', 10, false))));
+  vis('D10', [KF('k', 3, 20), S('s', 6, g(true), f('k', 10, false)), KF('k30', 11, 30), S('s15', 15, f('k30', 15))], L(S('ny', 28, f('k30', 15, true))));
+  vis('C2b', [KV('k', 3, 500000), S('300', 5, g(true), v('k', 300000)), G('godtar', 7, '300/vederlag', 'vederlag')], L(S('ny', 28, v('k', 100000))));
+  vis('D03', [KV('k', 3, 500000), S('nei', 5, g(false), v('k', 300000)), S('ja', 15, g(true))], { trekk: 'vederlag' });
+  vis('C3b', [KV('k', 3, 500000), KF('kf', 3, 10), S('nei', 5, g(false), v('k', 300000), f('kf', 8, true)), G('g300', 8, 'nei/vederlag', 'vederlag'), S('ja', 9, g(true))], { trekk: 'frist' });
+  vis('V3e', [KF('k20', 3, 20), S('sent', 6, g(true), f('k20', 20, false))], L(KF('k25', 28, 25)));
+  vis('V1d', [KV('k', 3, 500000), S('nei', 5, g(false)), G('g', 7, 'nei', 'forhold')], L(S('ja', 28, g(true))));
+  writeFileSync(process.env.UT!, `${ut.join('\n')}\n`);
+}, 60000);

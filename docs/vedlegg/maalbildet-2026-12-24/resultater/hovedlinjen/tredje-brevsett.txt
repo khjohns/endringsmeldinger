@@ -1,101 +1,72 @@
+B226 forhold: avslått 3 | vederlag: krav 4 | forhold: aksept 10 | vederlag: krav 7 | vederlag: svar 5 
+  M2 forhold avslått (avslaget godtatt) | v falt bort | f – 
+  ja forhold avslått (avslaget godtatt) | v falt bort (svar 104000) | f –
 # sett A
    104 B: forløp med minst én ulik
   1678 B: noe ved siden av
-   321 B: noen spørres
-   209 B: om godtakelsen av avslaget
+   218 B: noen spørres
+    27 B: om godtakelsen av avslaget
     50 B: om innsigelsen
-    49 B: om kravet er gitt opp
+   128 B: om kravet er gitt opp
      5 B: om kravet
     20 B: om tallet i svaret
    244 B: ulik etter «står»
    378 B: ulik straks
-    57 B: ulik, ingen spørres
+   160 B: ulik, ingen spørres
     75 C: forløp med minst én ulik
   1173 C: noe ved siden av
-   219 C: noen spørres
-   181 C: om godtakelsen av avslaget
+   117 C: noen spørres
      6 C: om godtakelsen
-    25 C: om kravet er gitt opp
+   104 C: om kravet er gitt opp
      9 C: om kravet
    242 C: ulik etter «står»
    262 C: ulik straks
-    47 C: ulik, ingen spørres
+   149 C: ulik, ingen spørres
+   159 SIST bred: løsningen spør
+    95 SIST bred: «ja» lik, «nei» ulik modell 2
+     5 SIST bred: «ja» ulik, «nei» lik modell 2
+    59 SIST bred: «ja» ulik, «nei» ulik modell 2
+   154 SIST smal: løsningen spør
+    47 SIST smal: ulik, aksept forhold, bare merkingen «avslaget godtatt»
+     2 SIST smal: ulik, krav frist, bare merkingen «avslaget godtatt»
+     8 SIST smal: ulik, krav vederlag, bare merkingen «avslaget godtatt»
+     1 SIST smal: ulik, krav vederlag
+     1 SIST smal: ulik, svar vederlag
+    95 SIST smal: «ja» lik, «nei» ulik modell 2
+    59 SIST smal: «ja» ulik, «nei» ulik modell 2
+  1759 SIST: det siste er et eldre dokument
    500 forløp
   2490 rekkefølger med et eldre brev
 # sett B
     49 B: forløp med minst én ulik
    512 B: noe ved siden av
-    83 B: noen spørres
-    30 B: om godtakelsen av avslaget
+    73 B: noen spørres
+    12 B: om godtakelsen av avslaget
      8 B: om innsigelsen
-    29 B: om kravet er gitt opp
+    37 B: om kravet er gitt opp
     22 B: om tallet i svaret
     29 B: ulik etter «står»
     90 B: ulik straks
-     9 B: ulik, ingen spørres
+    19 B: ulik, ingen spørres
     30 C: forløp med minst én ulik
    344 C: noe ved siden av
-    42 C: noen spørres
-    19 C: om godtakelsen av avslaget
-    26 C: om kravet er gitt opp
+    32 C: noen spørres
+     2 C: om godtakelsen av avslaget
+    33 C: om kravet er gitt opp
     28 C: ulik etter «står»
     53 C: ulik straks
-    11 C: ulik, ingen spørres
+    21 C: ulik, ingen spørres
+    51 SIST bred: løsningen spør
+    41 SIST bred: «ja» lik, «nei» ulik modell 2
+     4 SIST bred: «ja» ulik, «nei» lik modell 2
+     6 SIST bred: «ja» ulik, «nei» ulik modell 2
+    48 SIST smal: løsningen spør
+     5 SIST smal: ulik, aksept forhold, bare merkingen «avslaget godtatt»
+     1 SIST smal: ulik, krav frist, bare merkingen «avslaget godtatt»
+     1 SIST smal: ulik, svar vederlag
+    41 SIST smal: «ja» lik, «nei» ulik modell 2
+     1 SIST smal: «ja» ulik, «nei» lik modell 2
+     6 SIST smal: «ja» ulik, «nei» ulik modell 2
+   555 SIST: det siste er et eldre dokument
    500 forløp
   1092 rekkefølger med et eldre brev
-B2 forhold: avslått 6→start | vederlag: krav 8 | forhold: aksept 7→forhold: avslått 6 | vederlag: krav 3
-   M2 forhold avslått (avslaget godtatt) | v 108000 venter | f –
-   H  forhold avslått | v 108000 venter | f –
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f –
-B2 forhold: avslått 6→start | vederlag: krav 8 | vederlag: krav 3 | forhold: aksept 7→forhold: avslått 6
-   M2 forhold avslått (avslaget godtatt) | v 108000 venter | f –
-   H  forhold avslått | v 108000 venter | f –
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f –
-B16 forhold: avslått 3→start | vederlag: krav 4 | vederlag: krav 6 | frist: krav 8 | forhold: aksept 7→forhold: avslått 3
-   M2 forhold avslått (avslaget godtatt) | v falt bort | f 108 venter
-   H  forhold avslått | v 106000 venter | f 108 venter
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f falt bort
-B21 forhold: avslått 4→start | vederlag: krav 6 | forhold: aksept 5→forhold: avslått 4 | frist: krav 3
-   M2 forhold avslått (avslaget godtatt) | v 106000 venter | f falt bort
-   H  forhold avslått | v 106000 venter | f 103 venter
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f falt bort
-B21 forhold: avslått 4→start | vederlag: krav 6 | frist: krav 3 | forhold: aksept 5→forhold: avslått 4
-   M2 forhold avslått (avslaget godtatt) | v 106000 venter | f falt bort
-   H  forhold avslått | v 106000 venter | f 103 venter
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f falt bort
-B21 forhold: avslått 4→start | frist: krav 3 | vederlag: krav 6 | forhold: aksept 5→forhold: avslått 4
-   M2 forhold avslått (avslaget godtatt) | v 106000 venter | f falt bort
-   H  forhold avslått | v 106000 venter | f 103 venter
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f falt bort
-B67 frist: krav 3 | frist: trekk 6→frist: krav 3 | forhold: avslått 8→start | vederlag: krav 12 | forhold: aksept 9→forhold: avslått 8
-   M2 forhold avslått (avslaget godtatt) | v 112000 venter | f falt bort
-   H  forhold avslått | v 112000 venter | f falt bort
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f falt bort
-B105 forhold: avslått 3→start | vederlag: krav 5 | frist: krav 7 | forhold: aksept 6→forhold: avslått 3 | frist: svar 10→frist: krav 7 | frist: krav 11
-   M2 forhold avslått (avslaget godtatt) | v falt bort | f 111 venter
-   H  forhold avslått | v 105000 venter | f 111 venter
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f falt bort
-B105 forhold: avslått 3→start | vederlag: krav 5 | frist: krav 7 | frist: krav 11 | frist: svar 10→frist: krav 7 | forhold: aksept 6→forhold: avslått 3
-   M2 forhold avslått (avslaget godtatt) | v falt bort | f 111 venter
-   H  forhold avslått | v 105000 venter | f 111 venter
-   H etter forhold avslått (avslaget godtatt) | v falt bort | f falt bort
-B165 vederlag: krav 6 | vederlag: svar 12→vederlag: krav 6 | forhold: avslått 9→start | forhold: aksept 14→forhold: avslått 9 | frist: krav 3
-   M2 forhold avslått (avslaget godtatt) | v falt bort (svar 32000) | f falt bort
-   H  forhold avslått (avslaget godtatt) | v falt bort (svar 32000) | f –
-   H etter forhold avslått (avslaget godtatt) | v falt bort (svar 32000) | f –
-B201 forhold: godkjent 5→start | forhold: avslått 7→start | forhold: aksept 8→forhold: avslått 7 | vederlag: krav 3
-   M2 forhold avslått (avslaget godtatt) | v falt bort | f –
-   H  forhold avslått (avslaget godtatt) | v – | f –
-   H etter forhold avslått (avslaget godtatt) | v – | f –
-B209 forhold: avslått 3→start | frist: krav 4 | frist: trekk 10→frist: krav 4 | forhold: aksept 12→forhold: avslått 3 | vederlag: krav 7
-   M2 forhold avslått (avslaget godtatt) | v falt bort | f falt bort
-   H  forhold avslått (avslaget godtatt) | v – | f falt bort
-   H etter forhold avslått (avslaget godtatt) | v – | f falt bort
-B226 forhold: avslått 3→start | vederlag: krav 4 | vederlag: svar 5→vederlag: krav 4 | forhold: aksept 10→forhold: avslått 3 | vederlag: krav 7
-   M2 forhold avslått (avslaget godtatt) | v falt bort | f –
-   H  forhold avslått (avslaget godtatt) | v falt bort (svar 104000) | f –
-   H etter forhold avslått (avslaget godtatt) | v falt bort (svar 104000) | f –
-B226 forhold: avslått 3→start | vederlag: krav 4 | forhold: aksept 10→forhold: avslått 3 | vederlag: krav 7 | vederlag: svar 5→vederlag: krav 4
-   M2 forhold avslått (avslaget godtatt) | v falt bort | f –
-   H  forhold avslått (avslaget godtatt) | v falt bort | f –
-   H etter forhold avslått (avslaget godtatt) | v falt bort (svar 104000) | f –

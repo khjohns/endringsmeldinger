@@ -1,0 +1,267 @@
+# ett spor, inntil 4 brev
+    3356  bred: løsningen spør
+   15006  ett eldre dokument, sist
+     344  J1 bred:    ulik, dokumentet er BH svar med innsigelse
+      12  J1 bred:    ulik, dokumentet er BH svar på forholdet
+      32  J1 bred:    ulik, dokumentet er TE godtakelse av svaret på forholdet
+      40  J1 bred:    ulik, dokumentet er TE krav
+      12  J1 bred:    ulik, dokumentet er TE påberopelse
+       4  J1 bred:    ulik, dokumentet er TE trekk
+   14562  J1 bred: etter «ja» lik modell 2
+     444  J1 bred: etter «ja» ULIK modell 2
+       8  J1 smal:    ulik, dokumentet er BH svar med innsigelse
+      12  J1 smal:    ulik, dokumentet er BH svar på forholdet
+      32  J1 smal:    ulik, dokumentet er TE godtakelse av svaret på forholdet
+      40  J1 smal:    ulik, dokumentet er TE krav
+      12  J1 smal:    ulik, dokumentet er TE påberopelse
+       4  J1 smal:    ulik, dokumentet er TE trekk
+   14898  J1 smal: etter «ja» lik modell 2
+     108  J1 smal: etter «ja» ULIK modell 2
+   11714  J2 bred: «ikke nå», og så et brev om det samme sporet: lik
+     146  J2 bred: «ikke nå», og så et brev om det samme sporet: ULIK
+    6034  J2 bred: «ikke nå», og så et brev om noe annet: lik
+     208  J2 bred: «ikke nå», og så et brev om noe annet: ULIK
+   10434  J2 smal: «ikke nå», og så et brev om det samme sporet: lik
+     146  J2 smal: «ikke nå», og så et brev om det samme sporet: ULIK
+    5394  J2 smal: «ikke nå», og så et brev om noe annet: lik
+     208  J2 smal: «ikke nå», og så et brev om noe annet: ULIK
+   11906  J3 bred: etter «nei» lik modell 2
+    3100  J3 bred: etter «nei» ULIK modell 2
+   11906  J3 smal: etter «nei» lik modell 2
+    3100  J3 smal: etter «nei» ULIK modell 2
+    7882  J4 for hvert: lik modell 2
+     270  J4 for hvert: ULIK modell 2
+    7986  J4 spørsmål til slutt likt spørsmål for hvert
+     166  J4 spørsmål til slutt ULIKT spørsmål for hvert
+    8024  J4 til slutt: lik modell 2
+     128  J4 til slutt: ULIK modell 2
+     632  J5 bred: BH svar med innsigelse: «ja» lik
+     344  J5 bred: BH svar med innsigelse: «ja» ULIK
+     118  J5 bred: BH svar på forholdet: «ja» lik
+      12  J5 bred: BH svar på forholdet: «ja» ULIK
+     400  J5 bred: BH svar: «ja» lik
+      46  J5 bred: TE godtakelse av svaret på forholdet: «ja» lik
+     982  J5 bred: TE krav: «ja» lik
+      12  J5 bred: TE krav: «ja» ULIK
+     444  J5 bred: TE påberopelse: «ja» lik
+      12  J5 bred: TE påberopelse: «ja» ULIK
+     354  J5 bred: TE trekk: «ja» lik
+     648  J5 smal: BH svar med innsigelse: «ja» lik
+       8  J5 smal: BH svar med innsigelse: «ja» ULIK
+     118  J5 smal: BH svar på forholdet: «ja» lik
+      12  J5 smal: BH svar på forholdet: «ja» ULIK
+     400  J5 smal: BH svar: «ja» lik
+      46  J5 smal: TE godtakelse av svaret på forholdet: «ja» lik
+     982  J5 smal: TE krav: «ja» lik
+      12  J5 smal: TE krav: «ja» ULIK
+     444  J5 smal: TE påberopelse: «ja» lik
+      12  J5 smal: TE påberopelse: «ja» ULIK
+     354  J5 smal: TE trekk: «ja» lik
+    3036  smal: løsningen spør
+    8152  to eldre dokumenter på rad fra samme part
+EKS J2 smal TE godtakelse av svaret på forholdet: 4:krav30/f | 5:avslått/f | 3:påberopelse/f // sender 49:aksept→b3/f => straks forhold nytt ubesvart | v – | f 30 venter // senere forhold nytt ubesvart | v – | f falt bort
+EKS J2 bred TE godtakelse av svaret på forholdet: 4:krav30/f | 5:avslått/f | 3:påberopelse/f // sender 49:aksept→b3/f => straks forhold nytt ubesvart | v – | f 30 venter // senere forhold nytt ubesvart | v – | f falt bort
+EKS J1 smal TE krav: 4:avslått/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold avslått (avslaget godtatt) | v – | f falt bort // nei forhold avslått (avslaget godtatt) | v – | f – // ja forhold avslått (avslaget godtatt) | v – | f –
+EKS J1 bred TE krav: 4:avslått/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold avslått (avslaget godtatt) | v – | f falt bort // nei forhold avslått (avslaget godtatt) | v – | f – // ja forhold avslått (avslaget godtatt) | v – | f –
+EKS J1 bred BH svar med innsigelse: 3:krav30/f | 5:svar 30{"33.4":true}→b1/f | 4:svar 30{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f 30: nå 30 // nei forhold ubesvart | v – | f 30: nå 30 // ja forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4]
+EKS J1 smal TE godtakelse av svaret på forholdet: 3:avslått/f | 5:krav30/f | 4:aksept→b1/f => M2 forhold avslått (avslaget godtatt) | v – | f 30 venter // nei forhold avslått | v – | f 30 venter // ja forhold avslått | v – | f 30 venter
+EKS J1 bred TE godtakelse av svaret på forholdet: 3:avslått/f | 5:krav30/f | 4:aksept→b1/f => M2 forhold avslått (avslaget godtatt) | v – | f 30 venter // nei forhold avslått | v – | f 30 venter // ja forhold avslått | v – | f 30 venter
+EKS J1 smal TE påberopelse: 4:krav30/f | 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f => M2 forhold nytt ubesvart | v – | f 30 venter // nei forhold avslått (avslaget godtatt) | v – | f falt bort // ja forhold nytt ubesvart | v – | f falt bort
+EKS J1 bred TE påberopelse: 4:krav30/f | 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f => M2 forhold nytt ubesvart | v – | f 30 venter // nei forhold avslått (avslaget godtatt) | v – | f falt bort // ja forhold nytt ubesvart | v – | f falt bort
+EKS J4 TE påberopelse + TE krav: 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f | 4:krav30/f => M2 forhold nytt ubesvart | v – | f 30 venter // til slutt forhold nytt ubesvart | v – | f – // hver forhold nytt ubesvart | v – | f 30 venter
+EKS J4 BH svar på forholdet + BH svar på forholdet: 3:påberopelse/f | 6:avslått/f | 4:avslått/f | 5:godkjent/f => M2 forhold nytt godkjent | v – | f – // til slutt forhold nytt godkjent | v – | f – // hver forhold nytt avslått | v – | f –
+EKS J2 smal TE krav: 3:påberopelse/f | 4:avslått/f | 6:avslått/f | 5:aksept→b2/f // sender 49:krav30/f => straks forhold nytt avslått (avslaget godtatt) | v – | f 30 venter // senere forhold nytt avslått | v – | f 30 venter
+EKS J2 bred TE krav: 3:påberopelse/f | 4:avslått/f | 6:avslått/f | 5:aksept→b2/f // sender 49:krav30/f => straks forhold nytt avslått (avslaget godtatt) | v – | f 30 venter // senere forhold nytt avslått | v – | f 30 venter
+EKS J4 TE krav + TE krav: 3:krav30/f | 6:svar 30{}→b1/f | 4:krav30/f | 5:krav40/f => M2 forhold ubesvart | v – | f 40 venter // til slutt forhold ubesvart | v – | f 40 venter // hver forhold ubesvart | v – | f 30 venter
+EKS J1 smal TE trekk: 3:krav30/f | 4:krav30/f | 6:trekk→b1/f | 5:trekk→b2/f => M2 forhold ubesvart | v – | f falt bort // nei forhold ubesvart | v – | f 30 venter // ja forhold ubesvart | v – | f 30 venter
+EKS J1 bred TE trekk: 3:krav30/f | 4:krav30/f | 6:trekk→b1/f | 5:trekk→b2/f => M2 forhold ubesvart | v – | f falt bort // nei forhold ubesvart | v – | f 30 venter // ja forhold ubesvart | v – | f 30 venter
+EKS J1 smal BH svar på forholdet: 3:krav30/f | 4:avslått/f | 6:aksept→b2/f | 5:avslått/f => M2 forhold avslått | v – | f 30 venter // nei forhold avslått (avslaget godtatt) | v – | f falt bort // ja forhold avslått | v – | f falt bort
+EKS J1 bred BH svar på forholdet: 3:krav30/f | 4:avslått/f | 6:aksept→b2/f | 5:avslått/f => M2 forhold avslått | v – | f 30 venter // nei forhold avslått (avslaget godtatt) | v – | f falt bort // ja forhold avslått | v – | f falt bort
+EKS J4 TE godtakelse av svaret på forholdet + TE krav: 4:avslått/f | 6:påberopelse/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold nytt ubesvart | v – | f falt bort // til slutt forhold nytt ubesvart | v – | f falt bort // hver forhold nytt ubesvart | v – | f 30 venter
+EKS J2 smal TE godtakelse av tallet: 3:krav30/f | 4:avslått/f | 6:svar 30{}→b1/f | 5:aksept→b2/f // sender 49:aksept→b4/f => straks forhold avslått (avslaget godtatt) | v – | f 30: nå 30 godtatt // senere forhold avslått (avslaget godtatt) | v – | f falt bort (svar 30)
+EKS J2 bred TE godtakelse av tallet: 3:krav30/f | 4:avslått/f | 6:svar 30{}→b1/f | 5:aksept→b2/f // sender 49:aksept→b4/f => straks forhold avslått (avslaget godtatt) | v – | f 30: nå 30 godtatt // senere forhold avslått (avslaget godtatt) | v – | f falt bort (svar 30)
+EKS J4 BH svar + BH svar: 3:krav30/f | 6:trekk→b1/f | 4:svar 30{}→b1/f | 5:svar 10{}→b1/f => M2 forhold ubesvart | v – | f falt bort (svar 10) // til slutt forhold ubesvart | v – | f falt bort (svar 10) // hver forhold ubesvart | v – | f falt bort (svar 30)
+EKS J4 BH svar + BH svar med innsigelse: 3:krav30/f | 6:trekk→b1/f | 4:svar 30{}→b1/f | 5:svar 10{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f falt bort (svar 10) // til slutt forhold ubesvart | v – | f falt bort (svar 10) // hver forhold ubesvart | v – | f falt bort (svar 30)
+EKS J1 smal BH svar med innsigelse: 3:krav30/f | 5:svar 30{}→b1/f | 6:aksept→b3/f | 4:svar 30{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4] godtatt // nei forhold ubesvart | v – | f 30: nå 30 godtatt // ja forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4]
+EKS J4 BH svar med innsigelse + BH svar: 3:krav30/f | 6:krav30/f | 4:svar 30{"33.4":false}→b1/f | 5:svar 30{"33.4":true}→b1/f => M2 forhold ubesvart | v – | f 30 venter // til slutt forhold ubesvart | v – | f 30 venter // hver forhold ubesvart | v – | f 30 venter [33.4]
+EKS J4 BH svar med innsigelse + BH svar med innsigelse: 3:krav30/f | 6:trekk→b1/f | 4:svar 30{"33.4":false}→b1/f | 5:svar 10{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f falt bort (svar 10) // til slutt forhold ubesvart | v – | f falt bort (svar 10) // hver forhold ubesvart | v – | f falt bort (svar 30)
+# to spor, inntil 4 brev
+    5230  bred: løsningen spør
+   33558  ett eldre dokument, sist
+     408  J1 bred:    ulik, dokumentet er BH svar med innsigelse
+      24  J1 bred:    ulik, dokumentet er BH svar på forholdet
+      80  J1 bred:    ulik, dokumentet er TE godtakelse av svaret på forholdet
+     144  J1 bred:    ulik, dokumentet er TE krav
+      24  J1 bred:    ulik, dokumentet er TE påberopelse
+       8  J1 bred:    ulik, dokumentet er TE trekk
+   32870  J1 bred: etter «ja» lik modell 2
+     688  J1 bred: etter «ja» ULIK modell 2
+       8  J1 smal:    ulik, dokumentet er BH svar med innsigelse
+      24  J1 smal:    ulik, dokumentet er BH svar på forholdet
+      80  J1 smal:    ulik, dokumentet er TE godtakelse av svaret på forholdet
+     144  J1 smal:    ulik, dokumentet er TE krav
+      24  J1 smal:    ulik, dokumentet er TE påberopelse
+       8  J1 smal:    ulik, dokumentet er TE trekk
+   33270  J1 smal: etter «ja» lik modell 2
+     288  J1 smal: etter «ja» ULIK modell 2
+   17456  J2 bred: «ikke nå», og så et brev om det samme sporet: lik
+     292  J2 bred: «ikke nå», og så et brev om det samme sporet: ULIK
+   16988  J2 bred: «ikke nå», og så et brev om noe annet: lik
+     408  J2 bred: «ikke nå», og så et brev om noe annet: ULIK
+   15920  J2 smal: «ikke nå», og så et brev om det samme sporet: lik
+     292  J2 smal: «ikke nå», og så et brev om det samme sporet: ULIK
+   16092  J2 smal: «ikke nå», og så et brev om noe annet: lik
+     408  J2 smal: «ikke nå», og så et brev om noe annet: ULIK
+   28520  J3 bred: etter «nei» lik modell 2
+    5038  J3 bred: etter «nei» ULIK modell 2
+   28520  J3 smal: etter «nei» lik modell 2
+    5038  J3 smal: etter «nei» ULIK modell 2
+   20520  J4 for hvert: lik modell 2
+     500  J4 for hvert: ULIK modell 2
+   20792  J4 spørsmål til slutt likt spørsmål for hvert
+     228  J4 spørsmål til slutt ULIKT spørsmål for hvert
+   20684  J4 til slutt: lik modell 2
+     336  J4 til slutt: ULIK modell 2
+     792  J5 bred: BH svar med innsigelse: «ja» lik
+     408  J5 bred: BH svar med innsigelse: «ja» ULIK
+     162  J5 bred: BH svar på forholdet: «ja» lik
+      24  J5 bred: BH svar på forholdet: «ja» ULIK
+     624  J5 bred: BH svar: «ja» lik
+      72  J5 bred: TE godtakelse av svaret på forholdet: «ja» lik
+      16  J5 bred: TE godtakelse av svaret på forholdet: «ja» ULIK
+    1740  J5 bred: TE krav: «ja» lik
+      24  J5 bred: TE krav: «ja» ULIK
+     772  J5 bred: TE påberopelse: «ja» lik
+      24  J5 bred: TE påberopelse: «ja» ULIK
+     572  J5 bred: TE trekk: «ja» lik
+     808  J5 smal: BH svar med innsigelse: «ja» lik
+       8  J5 smal: BH svar med innsigelse: «ja» ULIK
+     162  J5 smal: BH svar på forholdet: «ja» lik
+      24  J5 smal: BH svar på forholdet: «ja» ULIK
+     624  J5 smal: BH svar: «ja» lik
+      72  J5 smal: TE godtakelse av svaret på forholdet: «ja» lik
+      16  J5 smal: TE godtakelse av svaret på forholdet: «ja» ULIK
+    1740  J5 smal: TE krav: «ja» lik
+      24  J5 smal: TE krav: «ja» ULIK
+     772  J5 smal: TE påberopelse: «ja» lik
+      24  J5 smal: TE påberopelse: «ja» ULIK
+     572  J5 smal: TE trekk: «ja» lik
+    4846  smal: løsningen spør
+   21020  to eldre dokumenter på rad fra samme part
+EKS J2 smal TE godtakelse av svaret på forholdet: 4:krav30/v | 5:avslått/f | 3:påberopelse/f // sender 49:aksept→b3/f => straks forhold nytt ubesvart | v 30 venter | f – // senere forhold nytt ubesvart | v falt bort | f –
+EKS J2 bred TE godtakelse av svaret på forholdet: 4:krav30/v | 5:avslått/f | 3:påberopelse/f // sender 49:aksept→b3/f => straks forhold nytt ubesvart | v 30 venter | f – // senere forhold nytt ubesvart | v falt bort | f –
+EKS J1 smal TE krav: 4:avslått/f | 5:aksept→b2/f | 3:krav30/v => M2 forhold avslått (avslaget godtatt) | v falt bort | f – // nei forhold avslått (avslaget godtatt) | v – | f – // ja forhold avslått (avslaget godtatt) | v – | f –
+EKS J1 bred TE krav: 4:avslått/f | 5:aksept→b2/f | 3:krav30/v => M2 forhold avslått (avslaget godtatt) | v falt bort | f – // nei forhold avslått (avslaget godtatt) | v – | f – // ja forhold avslått (avslaget godtatt) | v – | f –
+EKS J1 bred BH svar med innsigelse: 3:krav30/f | 5:svar 30{"33.4":true}→b1/f | 4:svar 30{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f 30: nå 30 // nei forhold ubesvart | v – | f 30: nå 30 // ja forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4]
+EKS J1 smal TE godtakelse av svaret på forholdet: 3:avslått/f | 5:krav30/v | 4:aksept→b1/f => M2 forhold avslått (avslaget godtatt) | v 30 venter | f – // nei forhold avslått | v 30 venter | f – // ja forhold avslått | v 30 venter | f –
+EKS J1 bred TE godtakelse av svaret på forholdet: 3:avslått/f | 5:krav30/v | 4:aksept→b1/f => M2 forhold avslått (avslaget godtatt) | v 30 venter | f – // nei forhold avslått | v 30 venter | f – // ja forhold avslått | v 30 venter | f –
+EKS J1 smal TE påberopelse: 4:krav30/v | 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f => M2 forhold nytt ubesvart | v 30 venter | f – // nei forhold avslått (avslaget godtatt) | v falt bort | f – // ja forhold nytt ubesvart | v falt bort | f –
+EKS J1 bred TE påberopelse: 4:krav30/v | 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f => M2 forhold nytt ubesvart | v 30 venter | f – // nei forhold avslått (avslaget godtatt) | v falt bort | f – // ja forhold nytt ubesvart | v falt bort | f –
+EKS J4 TE påberopelse + TE krav: 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f | 4:krav30/v => M2 forhold nytt ubesvart | v 30 venter | f – // til slutt forhold nytt ubesvart | v – | f – // hver forhold nytt ubesvart | v 30 venter | f –
+EKS J4 BH svar på forholdet + BH svar på forholdet: 3:påberopelse/f | 6:avslått/f | 4:avslått/f | 5:godkjent/f => M2 forhold nytt godkjent | v – | f – // til slutt forhold nytt godkjent | v – | f – // hver forhold nytt avslått | v – | f –
+EKS J2 smal TE krav: 3:påberopelse/f | 4:avslått/f | 6:avslått/f | 5:aksept→b2/f // sender 49:krav30/v => straks forhold nytt avslått (avslaget godtatt) | v 30 venter | f – // senere forhold nytt avslått | v 30 venter | f –
+EKS J2 bred TE krav: 3:påberopelse/f | 4:avslått/f | 6:avslått/f | 5:aksept→b2/f // sender 49:krav30/v => straks forhold nytt avslått (avslaget godtatt) | v 30 venter | f – // senere forhold nytt avslått | v 30 venter | f –
+EKS J4 TE krav + TE krav: 3:krav30/v | 6:svar 30{}→b1/v | 4:krav30/v | 5:krav40/v => M2 forhold ubesvart | v 40 venter | f – // til slutt forhold ubesvart | v 40 venter | f – // hver forhold ubesvart | v 30 venter | f –
+EKS J1 smal TE trekk: 3:krav30/v | 4:krav30/v | 6:trekk→b1/v | 5:trekk→b2/v => M2 forhold ubesvart | v falt bort | f – // nei forhold ubesvart | v 30 venter | f – // ja forhold ubesvart | v 30 venter | f –
+EKS J1 bred TE trekk: 3:krav30/v | 4:krav30/v | 6:trekk→b1/v | 5:trekk→b2/v => M2 forhold ubesvart | v falt bort | f – // nei forhold ubesvart | v 30 venter | f – // ja forhold ubesvart | v 30 venter | f –
+EKS J1 smal BH svar på forholdet: 3:krav30/v | 4:avslått/f | 6:aksept→b2/f | 5:avslått/f => M2 forhold avslått | v 30 venter | f – // nei forhold avslått (avslaget godtatt) | v falt bort | f – // ja forhold avslått | v falt bort | f –
+EKS J1 bred BH svar på forholdet: 3:krav30/v | 4:avslått/f | 6:aksept→b2/f | 5:avslått/f => M2 forhold avslått | v 30 venter | f – // nei forhold avslått (avslaget godtatt) | v falt bort | f – // ja forhold avslått | v falt bort | f –
+EKS J4 TE godtakelse av svaret på forholdet + TE krav: 4:avslått/f | 6:påberopelse/f | 5:aksept→b2/f | 3:krav30/v => M2 forhold nytt ubesvart | v falt bort | f – // til slutt forhold nytt ubesvart | v falt bort | f – // hver forhold nytt ubesvart | v 30 venter | f –
+EKS J2 smal TE trekk: 3:krav30/v | 4:avslått/f | 6:krav30/f | 5:aksept→b2/f // sender 49:trekk→b4/f => straks forhold avslått | v falt bort | f falt bort // senere forhold avslått (avslaget godtatt) | v falt bort | f falt bort
+EKS J2 bred TE trekk: 3:krav30/v | 4:avslått/f | 6:krav30/f | 5:aksept→b2/f // sender 49:trekk→b4/f => straks forhold avslått | v falt bort | f falt bort // senere forhold avslått (avslaget godtatt) | v falt bort | f falt bort
+EKS J2 smal TE godtakelse av tallet: 3:krav30/v | 4:avslått/f | 6:svar 30{}→b1/v | 5:aksept→b2/f // sender 49:aksept→b4/v => straks forhold avslått (avslaget godtatt) | v 30: nå 30 godtatt | f – // senere forhold avslått (avslaget godtatt) | v falt bort (svar 30) | f –
+EKS J2 bred TE godtakelse av tallet: 3:krav30/v | 4:avslått/f | 6:svar 30{}→b1/v | 5:aksept→b2/f // sender 49:aksept→b4/v => straks forhold avslått (avslaget godtatt) | v 30: nå 30 godtatt | f – // senere forhold avslått (avslaget godtatt) | v falt bort (svar 30) | f –
+EKS J4 BH svar + BH svar: 3:krav30/v | 6:trekk→b1/v | 4:svar 30{}→b1/v | 5:svar 10{}→b1/v => M2 forhold ubesvart | v falt bort (svar 10) | f – // til slutt forhold ubesvart | v falt bort (svar 10) | f – // hver forhold ubesvart | v falt bort (svar 30) | f –
+EKS J4 BH svar + BH svar med innsigelse: 3:krav30/f | 6:trekk→b1/f | 4:svar 30{}→b1/f | 5:svar 10{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f falt bort (svar 10) // til slutt forhold ubesvart | v – | f falt bort (svar 10) // hver forhold ubesvart | v – | f falt bort (svar 30)
+EKS J1 smal BH svar med innsigelse: 3:krav30/f | 5:svar 30{}→b1/f | 6:aksept→b3/f | 4:svar 30{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4] godtatt // nei forhold ubesvart | v – | f 30: nå 30 godtatt // ja forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4]
+EKS J4 BH svar med innsigelse + BH svar: 3:krav30/f | 6:krav30/f | 4:svar 30{"33.4":false}→b1/f | 5:svar 30{"33.4":true}→b1/f => M2 forhold ubesvart | v – | f 30 venter // til slutt forhold ubesvart | v – | f 30 venter // hver forhold ubesvart | v – | f 30 venter [33.4]
+EKS J4 BH svar med innsigelse + BH svar med innsigelse: 3:krav30/f | 6:trekk→b1/f | 4:svar 30{"33.4":false}→b1/f | 5:svar 10{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f falt bort (svar 10) // til slutt forhold ubesvart | v – | f falt bort (svar 10) // hver forhold ubesvart | v – | f falt bort (svar 30)
+# ordren, inntil 4 brev
+    3356  bred: løsningen spør
+   16024  ett eldre dokument, sist
+     344  J1 bred:    ulik, dokumentet er BH svar med innsigelse
+      12  J1 bred:    ulik, dokumentet er BH svar på forholdet
+      32  J1 bred:    ulik, dokumentet er TE godtakelse av svaret på forholdet
+      40  J1 bred:    ulik, dokumentet er TE krav
+      12  J1 bred:    ulik, dokumentet er TE påberopelse
+       4  J1 bred:    ulik, dokumentet er TE trekk
+   14562  J1 bred: etter «ja» lik modell 2
+     444  J1 bred: etter «ja» ULIK modell 2
+       8  J1 smal:    ulik, dokumentet er BH svar med innsigelse
+      12  J1 smal:    ulik, dokumentet er BH svar på forholdet
+      32  J1 smal:    ulik, dokumentet er TE godtakelse av svaret på forholdet
+      40  J1 smal:    ulik, dokumentet er TE krav
+      12  J1 smal:    ulik, dokumentet er TE påberopelse
+       4  J1 smal:    ulik, dokumentet er TE trekk
+   14898  J1 smal: etter «ja» lik modell 2
+     108  J1 smal: etter «ja» ULIK modell 2
+   11770  J2 bred: «ikke nå», og så et brev om det samme sporet: lik
+     146  J2 bred: «ikke nå», og så et brev om det samme sporet: ULIK
+    7410  J2 bred: «ikke nå», og så et brev om noe annet: lik
+     208  J2 bred: «ikke nå», og så et brev om noe annet: ULIK
+   10490  J2 smal: «ikke nå», og så et brev om det samme sporet: lik
+     146  J2 smal: «ikke nå», og så et brev om det samme sporet: ULIK
+    6450  J2 smal: «ikke nå», og så et brev om noe annet: lik
+     208  J2 smal: «ikke nå», og så et brev om noe annet: ULIK
+   11906  J3 bred: etter «nei» lik modell 2
+    3100  J3 bred: etter «nei» ULIK modell 2
+   11906  J3 smal: etter «nei» lik modell 2
+    3100  J3 smal: etter «nei» ULIK modell 2
+    8582  J4 for hvert: lik modell 2
+     270  J4 for hvert: ULIK modell 2
+    8686  J4 spørsmål til slutt likt spørsmål for hvert
+     166  J4 spørsmål til slutt ULIKT spørsmål for hvert
+    8724  J4 til slutt: lik modell 2
+     128  J4 til slutt: ULIK modell 2
+     632  J5 bred: BH svar med innsigelse: «ja» lik
+     344  J5 bred: BH svar med innsigelse: «ja» ULIK
+     118  J5 bred: BH svar på forholdet: «ja» lik
+      12  J5 bred: BH svar på forholdet: «ja» ULIK
+     400  J5 bred: BH svar: «ja» lik
+      46  J5 bred: TE godtakelse av svaret på forholdet: «ja» lik
+     982  J5 bred: TE krav: «ja» lik
+      12  J5 bred: TE krav: «ja» ULIK
+     444  J5 bred: TE påberopelse: «ja» lik
+      12  J5 bred: TE påberopelse: «ja» ULIK
+     354  J5 bred: TE trekk: «ja» lik
+     648  J5 smal: BH svar med innsigelse: «ja» lik
+       8  J5 smal: BH svar med innsigelse: «ja» ULIK
+     118  J5 smal: BH svar på forholdet: «ja» lik
+      12  J5 smal: BH svar på forholdet: «ja» ULIK
+     400  J5 smal: BH svar: «ja» lik
+      46  J5 smal: TE godtakelse av svaret på forholdet: «ja» lik
+     982  J5 smal: TE krav: «ja» lik
+      12  J5 smal: TE krav: «ja» ULIK
+     444  J5 smal: TE påberopelse: «ja» lik
+      12  J5 smal: TE påberopelse: «ja» ULIK
+     354  J5 smal: TE trekk: «ja» lik
+    1018  J6 bred: stengt sak, ingen spørres
+    1018  J6 smal: stengt sak, ingen spørres
+    3036  smal: løsningen spør
+    8852  to eldre dokumenter på rad fra samme part
+EKS J2 smal TE godtakelse av svaret på forholdet: 4:krav30/f | 5:avslått/f | 3:påberopelse/f // sender 49:aksept→b3/f => straks forhold nytt ubesvart | v – | f 30 venter // senere forhold nytt ubesvart | v – | f falt bort
+EKS J2 bred TE godtakelse av svaret på forholdet: 4:krav30/f | 5:avslått/f | 3:påberopelse/f // sender 49:aksept→b3/f => straks forhold nytt ubesvart | v – | f 30 venter // senere forhold nytt ubesvart | v – | f falt bort
+EKS J1 smal TE krav: 4:avslått/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold avslått (avslaget godtatt) | v – | f falt bort // nei forhold avslått (avslaget godtatt) | v – | f – // ja forhold avslått (avslaget godtatt) | v – | f –
+EKS J1 bred TE krav: 4:avslått/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold avslått (avslaget godtatt) | v – | f falt bort // nei forhold avslått (avslaget godtatt) | v – | f – // ja forhold avslått (avslaget godtatt) | v – | f –
+EKS J1 bred BH svar med innsigelse: 3:krav30/f | 5:svar 30{"33.4":true}→b1/f | 4:svar 30{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f 30: nå 30 // nei forhold ubesvart | v – | f 30: nå 30 // ja forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4]
+EKS J1 smal TE godtakelse av svaret på forholdet: 3:avslått/f | 5:krav30/f | 4:aksept→b1/f => M2 forhold avslått (avslaget godtatt) | v – | f 30 venter // nei forhold avslått | v – | f 30 venter // ja forhold avslått | v – | f 30 venter
+EKS J1 bred TE godtakelse av svaret på forholdet: 3:avslått/f | 5:krav30/f | 4:aksept→b1/f => M2 forhold avslått (avslaget godtatt) | v – | f 30 venter // nei forhold avslått | v – | f 30 venter // ja forhold avslått | v – | f 30 venter
+EKS J1 smal TE påberopelse: 4:krav30/f | 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f => M2 forhold nytt ubesvart | v – | f 30 venter // nei forhold avslått (avslaget godtatt) | v – | f falt bort // ja forhold nytt ubesvart | v – | f falt bort
+EKS J1 bred TE påberopelse: 4:krav30/f | 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f => M2 forhold nytt ubesvart | v – | f 30 venter // nei forhold avslått (avslaget godtatt) | v – | f falt bort // ja forhold nytt ubesvart | v – | f falt bort
+EKS J4 TE påberopelse + TE krav: 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f | 4:krav30/f => M2 forhold nytt ubesvart | v – | f 30 venter // til slutt forhold nytt ubesvart | v – | f – // hver forhold nytt ubesvart | v – | f 30 venter
+EKS J4 BH svar på forholdet + BH svar på forholdet: 3:påberopelse/f | 6:avslått/f | 4:avslått/f | 5:godkjent/f => M2 forhold nytt godkjent | v – | f – // til slutt forhold nytt godkjent | v – | f – // hver forhold nytt avslått | v – | f –
+EKS J2 smal TE krav: 3:påberopelse/f | 4:avslått/f | 6:avslått/f | 5:aksept→b2/f // sender 49:krav30/f => straks forhold nytt avslått (avslaget godtatt) | v – | f 30 venter // senere forhold nytt avslått | v – | f 30 venter
+EKS J2 bred TE krav: 3:påberopelse/f | 4:avslått/f | 6:avslått/f | 5:aksept→b2/f // sender 49:krav30/f => straks forhold nytt avslått (avslaget godtatt) | v – | f 30 venter // senere forhold nytt avslått | v – | f 30 venter
+EKS J4 TE krav + TE krav: 3:krav30/f | 6:svar 30{}→b1/f | 4:krav30/f | 5:krav40/f => M2 forhold ubesvart | v – | f 40 venter // til slutt forhold ubesvart | v – | f 40 venter // hver forhold ubesvart | v – | f 30 venter
+EKS J1 smal TE trekk: 3:krav30/f | 4:krav30/f | 6:trekk→b1/f | 5:trekk→b2/f => M2 forhold ubesvart | v – | f falt bort // nei forhold ubesvart | v – | f 30 venter // ja forhold ubesvart | v – | f 30 venter
+EKS J1 bred TE trekk: 3:krav30/f | 4:krav30/f | 6:trekk→b1/f | 5:trekk→b2/f => M2 forhold ubesvart | v – | f falt bort // nei forhold ubesvart | v – | f 30 venter // ja forhold ubesvart | v – | f 30 venter
+EKS J1 smal BH svar på forholdet: 3:krav30/f | 4:avslått/f | 6:aksept→b2/f | 5:avslått/f => M2 forhold avslått | v – | f 30 venter // nei forhold avslått (avslaget godtatt) | v – | f falt bort // ja forhold avslått | v – | f falt bort
+EKS J1 bred BH svar på forholdet: 3:krav30/f | 4:avslått/f | 6:aksept→b2/f | 5:avslått/f => M2 forhold avslått | v – | f 30 venter // nei forhold avslått (avslaget godtatt) | v – | f falt bort // ja forhold avslått | v – | f falt bort
+EKS J4 TE godtakelse av svaret på forholdet + TE krav: 4:avslått/f | 6:påberopelse/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold nytt ubesvart | v – | f falt bort // til slutt forhold nytt ubesvart | v – | f falt bort // hver forhold nytt ubesvart | v – | f 30 venter
+EKS J2 smal TE godtakelse av tallet: 3:krav30/f | 4:avslått/f | 6:svar 30{}→b1/f | 5:aksept→b2/f // sender 49:aksept→b4/f => straks forhold avslått (avslaget godtatt) | v – | f 30: nå 30 godtatt // senere forhold avslått (avslaget godtatt) | v – | f falt bort (svar 30)
+EKS J2 bred TE godtakelse av tallet: 3:krav30/f | 4:avslått/f | 6:svar 30{}→b1/f | 5:aksept→b2/f // sender 49:aksept→b4/f => straks forhold avslått (avslaget godtatt) | v – | f 30: nå 30 godtatt // senere forhold avslått (avslaget godtatt) | v – | f falt bort (svar 30)
+EKS J4 BH svar + BH svar: 3:krav30/f | 6:trekk→b1/f | 4:svar 30{}→b1/f | 5:svar 10{}→b1/f => M2 forhold ubesvart | v – | f falt bort (svar 10) // til slutt forhold ubesvart | v – | f falt bort (svar 10) // hver forhold ubesvart | v – | f falt bort (svar 30)
+EKS J4 BH svar + BH svar med innsigelse: 3:krav30/f | 6:trekk→b1/f | 4:svar 30{}→b1/f | 5:svar 10{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f falt bort (svar 10) // til slutt forhold ubesvart | v – | f falt bort (svar 10) // hver forhold ubesvart | v – | f falt bort (svar 30)
+EKS J1 smal BH svar med innsigelse: 3:krav30/f | 5:svar 30{}→b1/f | 6:aksept→b3/f | 4:svar 30{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4] godtatt // nei forhold ubesvart | v – | f 30: nå 30 godtatt // ja forhold ubesvart | v – | f 30: nå 0 hvis 30 [33.4]
+EKS J4 BH svar med innsigelse + BH svar: 3:krav30/f | 6:krav30/f | 4:svar 30{"33.4":false}→b1/f | 5:svar 30{"33.4":true}→b1/f => M2 forhold ubesvart | v – | f 30 venter // til slutt forhold ubesvart | v – | f 30 venter // hver forhold ubesvart | v – | f 30 venter [33.4]
+EKS J4 BH svar med innsigelse + BH svar med innsigelse: 3:krav30/f | 6:trekk→b1/f | 4:svar 30{"33.4":false}→b1/f | 5:svar 10{"33.4":false}→b1/f => M2 forhold ubesvart | v – | f falt bort (svar 10) // til slutt forhold ubesvart | v – | f falt bort (svar 10) // hver forhold ubesvart | v – | f falt bort (svar 30)

@@ -11,6 +11,7 @@ Trinn 5 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 24.
 | [`hovedlinjen.md`](hovedlinjen.md) og [forventningene](forventninger-hovedlinjen.md) | Regelen for hovedlinjen, pushet i `cc83acb` før noe ble kjørt. Rettelsene står nederst |
 | [`hovedlinjen-resultat.md`](hovedlinjen-resultat.md) | Hovedlinjen mot modell 2 |
 | [`til-sparring.md`](til-sparring.md) | Nøytral beskrivelse av begge, uten anbefaling |
+| [Resultatet av del 2](hovedlinjen-resultat.md#del-2-løsningen-spør-med-en-gang) | «Ja» og «nei» når løsningen spør med en gang |
 | `proeven/` | Endringene i kjernen og testene |
 | `resultater/` | Utskriftene, for dagens kjerne og modell 2 |
 

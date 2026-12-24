@@ -30,6 +30,10 @@ export function leggTil(h: Linje, b: Brev, lesning: Lesning): Linje {
 export interface Spoersmaal { om: 'innsigelsen' | 'tallet i svaret' | 'svaret på forholdet' | 'kravet' | 'kravet er gitt opp' | 'godtakelsen' | 'godtakelsen av avslaget' | 'påberopelsen'; brev: Brev; staar: Brev }
 
 /** Setning 4: standpunktene i et brev ved siden av som avsenderen ikke har sagt noe nyere om på linja, og som ville endret saken. */
+/** Del 2, J8: `bredt` spør om en innsigelse også når byggherren senere har sagt at varselet kom i tide. */
+export const regel = { bredt: false };
+/** Har byggherren tatt stilling til varselet i et brev sendt etter at dokumentet ble lagt til, er spørsmålet besvart. */
+const SENDT_ETTERPAA = 40;
 export function spoersmaalene(h: Linje, part: 'TE' | 'BH', dag: number): Spoersmaal[] {
   const ut: Spoersmaal[] = [];
   const s = les(h.linje), naa = vist(s);
@@ -44,7 +48,8 @@ export function spoersmaalene(h: Linje, part: 'TE' | 'BH', dag: number): Spoersm
     if (b.spor === 'forhold') {
       if (b.art === 'påberopelse') { if (!nyere((l) => l.art === 'påberopelse')) spoer('påberopelsen', {}); }
       else if (b.art === 'svar') { if (!nyere((l) => l.art === 'svar' && l.gjelder === b.gjelder)) spoer('svaret på forholdet', {}); }
-      else if (s.fsvar?.navn === b.gjelder) spoer('godtakelsen av avslaget', {});
+      else if (s.fsvar?.navn === b.gjelder && !(['vederlag', 'frist'] as const).some((n) => s[n].krav && !s[n].bort && s[n].krav!.dag > b.dag)) spoer('godtakelsen av avslaget', {});
+      // Finnes et nyere krav, eller er avslaget borte, spør skjemaet om hvert krav for seg.
       else if (med(b.gjelder)?.resultat === 'avslått')
         for (const spor of ['vederlag', 'frist'] as const) {
           const k = s[spor].krav;
@@ -58,7 +63,7 @@ export function spoersmaalene(h: Linje, part: 'TE' | 'BH', dag: number): Spoersm
     else if (b.art === 'aksept') { if (!nyere((l) => l.spor === spor)) spoer('godtakelsen', {}); }
     else {
       // Alt fra det samme svaret står i ett nytt brev, så tallet og innsigelsen ikke blir to svar.
-      const varsler = Object.fromEntries(Object.entries(b.varsler ?? {}).filter(([v, iTide]) => t.innsigelser.has(v) === iTide && !nyere((l) => l.spor === spor && l.varsler?.[v] !== undefined)));
+      const varsler = Object.fromEntries(Object.entries(b.varsler ?? {}).filter(([v, iTide]) => t.innsigelser.has(v) === iTide && (!nyere((l) => l.spor === spor && l.varsler?.[v] !== undefined) || (regel.bredt && !iTide && !h.linje.some((l) => l.dag >= SENDT_ETTERPAA && l.spor === spor && l.varsler?.[v] !== undefined) && !h.ved.some((l) => l !== b && l.dag > b.dag && l.spor === spor && l.varsler?.[v] !== undefined)))));
       const tallet = t.krav?.navn === b.gjelder && !nyere((l) => l.art === 'svar' && l.gjelder === b.gjelder);
       const x: Partial<Brev> = { varsler, ...(tallet ? { tall: b.tall } : t.svar ? { gjelder: t.krav!.navn, tall: t.svar.tall } : { gjelder: 'bare varselet' }) };
       if (Object.keys(varsler).length) spoer('innsigelsen', x);

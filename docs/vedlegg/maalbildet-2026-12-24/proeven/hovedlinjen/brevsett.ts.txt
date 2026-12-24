@@ -1,13 +1,15 @@
 /** Det tredje brevsettet (#3425) i den felles leseren. A: alt lagt til. B: gjennom løsningen, ett eller to brev lagt til senere. */
 import { readFileSync } from 'node:fs';
 import { type Brev, les, sortert, vist } from './leser.ts';
-import { leggTil, type Lesning, type Linje, spoersmaalene, svarStaar } from './hovedlinjen.ts';
+import { leggTil, type Lesning, type Linje, regel, spoersmaalene, svarStaar } from './hovedlinjen.ts';
 const alle = JSON.parse(readFileSync(new URL('../f/brevsett-3.json', import.meta.url), 'utf8')) as any[];
 const n: Record<string, Record<string, number>> = {}; const eks: string[] = [];
 for (const f of alle.filter((x) => x.sett !== 'C')) {
   const brev = f.brev.map((b: any): Brev => ({ ...b, varsler: b.varselet && b.varselet !== 'taust' ? { '33.4': b.varselet === 'i tide' } : {} }));
   const t = (n[f.sett] ??= {}); const tell = (k: string, x = 1) => (t[k] = (t[k] ?? 0) + x); tell('forløp');
   const ulikt = new Set<string>();
+  // Del 2: bare rekkefølger der det eldre dokumentet er lagt til sist.
+  for (const rekke of f.rekker) { const r = rekke.map((x: string) => brev.find((b: Brev) => b.navn === x)!), b = r.at(-1)!; if (!r.some((y: Brev) => y.dag > b.dag)) continue; const h = r.reduce((l: Linje, x: Brev) => leggTil(l, x, 'B'), { linje: [], ved: [] } as Linje), m2 = vist(les(sortert(brev))); tell('SIST: det siste er et eldre dokument'); for (const bredt of [false, true]) { regel.bredt = bredt; const R = bredt ? 'bred' : 'smal', q = spoersmaalene(h, b.part, 50); if (q.length) { tell(`SIST ${R}: løsningen spør`); const ja = vist(les(svarStaar(h, b.part, 50).linje)), uten = (x: string) => x.replace(' (avslaget godtatt)', ''); if (!bredt && ja !== m2) { tell(`SIST smal: ulik, ${b.art} ${b.spor}${uten(ja) === uten(m2) ? ', bare merkingen «avslaget godtatt»' : ''}`); if (uten(ja) !== uten(m2) && f.sett === 'B') console.log(f.id, r.map((x: Brev) => x.navn).join(' | '), '\n  M2', m2, '\n  ja', ja); } tell(`SIST ${R}: «ja» ${vist(les(svarStaar(h, b.part, 50).linje)) === m2 ? 'lik' : 'ulik'}, «nei» ${vist(les(h.linje)) === m2 ? 'lik' : 'ulik'} modell 2`); } } regel.bredt = false; }
   for (const rekke of f.rekker) {
     const r = rekke.map((x: string) => brev.find((b: Brev) => b.navn === x)!);
     if (!r.some((x: Brev, i: number) => r.slice(0, i).some((y: Brev) => y.dag > x.dag))) continue;
@@ -24,4 +26,4 @@ for (const f of alle.filter((x) => x.sett !== 'C')) {
   for (const L of ulikt) tell(`${L}: forløp med minst én ulik`);
 }
 for (const [s, t] of Object.entries(n)) { console.log(`# sett ${s}`); for (const [k, v] of Object.entries(t).sort()) console.log(String(v).padStart(6), k); }
-console.log(eks.join('\n'));
+

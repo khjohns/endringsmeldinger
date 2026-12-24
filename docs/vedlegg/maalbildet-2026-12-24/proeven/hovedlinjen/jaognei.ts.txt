@@ -1,0 +1,89 @@
+/**
+ * PRØVE (#3462, trinn 5, del 2). Løsningen spør med en gang de eldre dokumentene er lagt til. J1–J6 i forventningene.
+ *   node --experimental-strip-types jaognei.ts <oppsett> <maks brev>
+ */
+import { type Brev, les, type Spor, START, sortert, vist } from './leser.ts';
+import { leggTil, type Linje, regel, spoersmaalene, svarStaar } from './hovedlinjen.ts';
+interface Oppsett { spor: Spor[]; varsler: Partial<Record<Spor, string[]>>; sammeDag?: boolean; ordre?: boolean }
+const OPPSETT: Record<string, Oppsett> = {
+  'ett spor': { spor: ['frist'], varsler: { frist: ['33.4'] } },
+  'to spor': { spor: ['vederlag', 'frist'], varsler: { frist: ['33.4'] } },
+  // To innsigelser i samme spor er også det to kravposter med hver sin innsigelse gir.
+  'to varsler': { spor: ['frist'], varsler: { frist: ['A', 'B'] } },
+  'ordren': { spor: ['frist'], varsler: { frist: ['33.4'] }, ordre: true },
+  'samme dag': { spor: ['frist'], varsler: { frist: ['33.4'] }, sammeDag: true },
+};
+const [, , navn = 'ett spor', maksTekst = '4', del = '0/1'] = process.argv; const [d1, d2] = del.split('/').map(Number) as [number, number]; let nr = 0;
+const o = OPPSETT[navn]!, maks = Number(maksTekst);
+const valg = (n: string[]): Record<string, boolean>[] => n.reduce<Record<string, boolean>[]>((u, v) => u.flatMap((x) => [x, { ...x, [v]: false }, { ...x, [v]: true }]), [{}]);
+export function neste(h: readonly Brev[], dag: number, nr: number): Brev[] {
+  const ut: Brev[] = []; const b = (x: Partial<Brev>) => ut.push({ navn: `b${nr}`, dag, part: 'TE', gjelder: null, ...x } as Brev);
+  b({ art: 'påberopelse', spor: 'forhold' });
+  for (const s of o.spor) for (const tall of [30, 40]) b({ art: 'krav', spor: s, tall });
+  for (const p of h.filter((x) => x.art === 'påberopelse')) for (const resultat of ['avslått', 'godkjent'] as const) b({ part: 'BH', art: 'svar', spor: 'forhold', gjelder: p.navn, resultat });
+  for (const k of h.filter((x) => x.art === 'krav')) {
+    for (const tall of [k.tall!, 10]) for (const varsler of valg(o.varsler[k.spor as Spor] ?? [])) b({ part: 'BH', art: 'svar', spor: k.spor, gjelder: k.navn, tall, varsler });
+    b({ art: 'trekk', spor: k.spor, gjelder: k.navn });
+  }
+  for (const s of h.filter((x) => x.art === 'svar')) b({ art: 'aksept', spor: s.spor, gjelder: s.navn });
+  if (o.ordre && h.some((x) => x.art === 'krav')) b({ part: 'BH', art: 'ordre', spor: 'forhold', tall: 7 });
+  return ut;
+}
+function rekkene(brev: Brev[]): Brev[][] {
+  const ut: Brev[][] = [];
+  const gaa = (r: Brev[], rest: Brev[]) => {
+    if (!rest.length) return void ut.push(r);
+    for (const x of rest) if (!x.gjelder || x.gjelder === 'start' || r.some((y) => y.navn === x.gjelder)) gaa([...r, x], rest.filter((y) => y !== x));
+  };
+  gaa([], brev);
+  // Endringsordren og det som er sendt etter den, kommer fra løsningen, så rekkefølgen mellom dem er gitt.
+  return ut;
+}
+const n: Record<string, number> = {}; const tell = (k: string, x = 1) => (n[k] = (n[k] ?? 0) + x);
+const eks: Record<string, string> = {};
+const kort = (b: Brev) => `${b.dag}:${b.art === 'svar' ? (b.spor === 'forhold' ? b.resultat : `svar ${b.tall}${JSON.stringify(b.varsler)}→${b.gjelder}`) : `${b.art}${b.tall ?? ''}${b.gjelder ? `→${b.gjelder}` : ''}`}/${b.spor[0]}`;
+const slaget = (b: Brev) => `${b.part} ${b.art === 'svar' ? (b.spor === 'forhold' ? 'svar på forholdet' : Object.values(b.varsler ?? {}).includes(false) ? 'svar med innsigelse' : 'svar') : b.art === 'aksept' ? `godtakelse av ${b.spor === 'forhold' ? 'svaret på forholdet' : 'tallet'}` : b.art}`;
+const v = (h: Linje) => vist(les(h.linje));
+const bygg = (r: readonly Brev[]) => r.reduce((h, b) => leggTil(h, b, 'B'), { linje: [], ved: [] } as Linje);
+/** Det parten kan sende fra løsningen nå. Byggherren må si noe om hvert varsel. */
+const kan = (h: Linje, part: string) => { const s = les(h.linje); return neste([START, ...h.linje], 49, 49).filter((x) => x.part === part && (x.art === 'svar' ? x.gjelder === s.p.navn || (['vederlag', 'frist'] as const).some((t) => x.gjelder === s[t].krav?.navn && x.spor === t && Object.keys(x.varsler ?? {}).length === (o.varsler[t] ?? []).length) : x.art === 'aksept' ? [s.fsvar?.navn, s.vederlag.svar?.navn, s.frist.svar?.navn].includes(x.gjelder!) : x.art === 'trekk' ? [s.frist.krav?.navn, s.vederlag.krav?.navn].includes(x.gjelder!) : true)); };
+function proev(r: Brev[]) {
+  const b = r.at(-1)!, foer = r.slice(0, -1);
+  const iRekke = (l: Brev[]) => l.every((x, i) => !i || l[i - 1]!.dag < x.dag);
+  if (iRekke(foer) && !iRekke(r)) {
+    tell('ett eldre dokument, sist'); const m2 = vist(les(sortert(r))), h = bygg(r);
+    for (const bredt of [false, true]) {
+      regel.bredt = bredt; const R = bredt ? 'bred' : 'smal'; const q = spoersmaalene(h, b.part, 50);
+      if (h.linje.some((x) => x.art === 'ordre')) { tell(`J6 ${R}: stengt sak${q.length ? ', NOEN SPØRRES' : ', ingen spørres'}`); continue; }
+      if (q.length) tell(`${R}: løsningen spør`);
+      const ja = svarStaar(h, b.part, 50), lik = v(ja) === m2;
+      tell(`J1 ${R}: etter «ja» ${lik ? 'lik' : 'ULIK'} modell 2`); tell(`J3 ${R}: etter «nei» ${v(h) === m2 ? 'lik' : 'ULIK'} modell 2`);
+      if (!lik) { tell(`J1 ${R}:    ulik, dokumentet er ${slaget(b)}`); eks[`J1 ${R} ${slaget(b)}`] ??= `${r.map(kort).join(' | ')} => M2 ${m2} // nei ${v(h)} // ja ${v(ja)}`; }
+      if (q.length) tell(`J5 ${R}: ${slaget(b)}: «ja» ${lik ? 'lik' : 'ULIK'}`);
+      if (!q.length) continue;
+      for (const x of kan(h, b.part)) {
+        const sent = svarStaar({ linje: [...h.linje, x], ved: h.ved }, b.part, 50), straks = [...svarStaar(h, b.part, 48).linje, x];
+        // Det parten selv skriver i skjemaet om det samme, er det siste ordet i begge.
+        const om = q.every((y) => y.staar.spor !== x.spor); const like = v(sent) === vist(les(straks));
+        tell(`J2 ${R}: «ikke nå», og så ${x.spor === b.spor || !om ? 'et brev om det samme sporet' : 'et brev om noe annet'}: ${like ? 'lik' : 'ULIK'}`);
+        if (!like) eks[`J2 ${R} ${slaget(x)}`] ??= `${r.map(kort).join(' | ')} // sender ${kort(x)} => straks ${vist(les(straks))} // senere ${v(sent)}`;
+      }
+    }
+    regel.bredt = false;
+  }
+  const c = r.at(-2);
+  if (c && c.part === b.part && r.length > 2) {
+    const start = r.slice(0, -2), siste = Math.max(...start.map((x) => x.dag));
+    if (iRekke(start) && c.dag < siste && b.dag < siste) {
+      tell('to eldre dokumenter på rad fra samme part'); const m2 = vist(les(sortert(r)));
+      const h = bygg(r), til = svarStaar(h, b.part, 50), h1 = svarStaar(leggTil(bygg(start), c, 'B'), b.part, 48), hver = svarStaar(leggTil(h1, b, 'B'), b.part, 50);
+      const a = v(til), e = v(hver);
+      tell(`J4 spørsmål til slutt ${a === e ? 'likt' : 'ULIKT'} spørsmål for hvert`); tell(`J4 til slutt: ${a === m2 ? 'lik' : 'ULIK'} modell 2`); tell(`J4 for hvert: ${e === m2 ? 'lik' : 'ULIK'} modell 2`);
+      if (a !== e) eks[`J4 ${slaget(c)} + ${slaget(b)}`] ??= `${r.map(kort).join(' | ')} => M2 ${m2} // til slutt ${a} // hver ${e}`;
+    }
+  }
+}
+let lag: Brev[][] = [[]];
+for (let i = 1; i <= maks; i++) { const nytt: Brev[][] = []; for (const h of lag) { if (h.some((x) => x.art === 'ordre')) continue; for (const b of neste([START, ...h], i + 2, i)) { const g = [...h, b]; if (i < maks) nytt.push(g); if (i < 2 || nr++ % d2 !== d1) continue;
+  for (const r of rekkene(g)) { const io = r.findIndex((x) => x.art === 'ordre'); if (io >= 0 && r.slice(io).some((x) => x.dag > r[io]!.dag)) continue; proev(r); } } } lag = nytt; }
+console.log(`# ${navn}, inntil ${maks} brev`); for (const [k, x] of Object.entries(n).sort(([a], [b]) => a.localeCompare(b, 'nb'))) console.log(`${String(x).padStart(8)}  ${k}`); for (const [k, x] of Object.entries(eks)) console.log(`EKS ${k}: ${x}`);

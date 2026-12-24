@@ -26,6 +26,7 @@ Skrevet 24.12.2026, før noe om hovedlinjen ble kjørt (#3462). Den er min utfyl
 - **Setning 7:** Brevet som går inn, leses der datoen sier, og ikke rett før svaret. Ellers erstatter det noe nyere.
 - **Setning 4:** Skjemaet spør om hvert krav for seg når brevet godtar avslaget på forholdet.
 - **Setning 10:** Merknaden vises bare når avsenderen har noe å svare på.
-- **Ny:** Når brevet legges til, tilbyr løsningen å sende det nye brevet med en gang.
+- **Ny:** Når parten har lagt til de eldre dokumentene sine, spør løsningen én gang til slutt om parten vil sende et nytt brev som bygger på dem. «Nei» betyr «ikke nå» ([flyten](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8048487997) og [presiseringene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8048528947)).
+- **Ny:** Løsningen spør om en innsigelse også når byggherren senere har sagt at varselet kom i tide, og viser hva de sa.
 
 Begrunnelsen står i [resultatet](hovedlinjen-resultat.md).

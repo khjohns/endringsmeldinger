@@ -1,5 +1,5 @@
-# to varsler, inntil 4 brev, 7 s
-       60     U4 ett eldre brev: aksept/forhold
+# to varsler, inntil 4 brev, 6 s
+       56     U4 ett eldre brev: aksept/forhold
        40     U4 ett eldre brev: krav/frist
        12     U4 ett eldre brev: påberopelse/forhold
        12     U4 ett eldre brev: svar/forhold
@@ -15,12 +15,11 @@
    418968  A: brev ved siden av
    298944  B: brev ved siden av
    223979  B: noe ved siden av
-      285  B: spørres selv om modellene er like
-   151053  B: ved siden av, men betyr ingenting
+      279  B: spørres selv om modellene er like
+   151059  B: ved siden av, men betyr ingenting
    129346  C: brev ved siden av
    112660  C: noe ved siden av
-        4  C: spørres selv om modellene er like
-    97410  C: ved siden av, men betyr ingenting
+    97414  C: ved siden av, men betyr ingenting
     80838  ett eldre brev, sist
     44960  forløp
    289779  med eldre brev
@@ -31,31 +30,30 @@
     18964  U1 B: ulik, ett eldre brev sist
     15246  U1 C: ulik modell 2 straks
      4424  U1 C: ulik, ett eldre brev sist
-      230  U3 B: ulik, og ingen spørres
-      104  U3 C: ulik, og ingen spørres
-     2876  U4 B: ulik modell 2 etter «står»
+      564  U3 B: ulik, og ingen spørres
+      438  U3 C: ulik, og ingen spørres
+     2870  U4 B: ulik modell 2 etter «står»
       188  U4 B: utfallet avhenger av hvem som svarer først
-      758  U4 C: ulik modell 2 etter «står»
-   132574  U5 likt uansett hvem som sender først
-   133022  U5 motpartens brev
+      754  U4 C: ulik modell 2 etter «står»
+   132034  U5 likt uansett hvem som sender først
+   132362  U5 motpartens brev
         4  U5 spørres fortsatt, men saken blir en annen, etter godtakelse av svaret på forholdet
       324  U5 spørres fortsatt, men saken blir en annen, etter godtakelse av tallet
-      120  U5 spørsmålet er borte, og saken er en annen, etter svar på forholdet
-    18936  U5 tilstander der noen skal spørres
+    18876  U5 tilstander der noen skal spørres
      1644  U6 B: ett eldre brev sist, endret noe som sto
      8688  U6 B: noe som sto, ble endret etter at motparten hadde sendt noe nyere
     10288  U6 C: ett eldre brev sist, endret noe som sto
     42838  U6 C: noe som sto, ble endret etter at motparten hadde sendt noe nyere
     10822  U6 modell 2: ett eldre brev sist, endret noe som sto
     43874  U6 modell 2: noe som sto, ble endret etter at motparten hadde sendt noe nyere
-      594  U7 B: spørsmål om godtakelsen av avslaget
+      244  U7 B: spørsmål om godtakelsen av avslaget
     39164  U7 B: spørsmål om innsigelsen
     16972  U7 B: spørsmål om kravet
      7200  U7 B: spørsmål om kravet er gitt opp
      5912  U7 B: spørsmål om påberopelsen
       462  U7 B: spørsmål om svaret på forholdet
      7776  U7 B: spørsmål om tallet i svaret
-      342  U7 C: spørsmål om godtakelsen av avslaget
+        4  U7 C: spørsmål om godtakelsen av avslaget
     13280  U7 C: spørsmål om innsigelsen
        72  U7 C: spørsmål om kravet
        60  U7 C: spørsmål om kravet er gitt opp
@@ -68,8 +66,7 @@ EKS U6 B: 3:krav30/f | 5:avslått/f | 4:krav30/f
 EKS U3 B: 4:avslått/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold avslått (avslaget godtatt) | v – | f falt bort // H forhold avslått (avslaget godtatt) | v – | f –
 EKS U4 krav/frist: 4:avslått/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold avslått (avslaget godtatt) | v – | f falt bort // H forhold avslått (avslaget godtatt) | v – | f –
 EKS U3 C: 4:avslått/f | 5:aksept→b2/f | 3:krav30/f => M2 forhold avslått (avslaget godtatt) | v – | f falt bort // H forhold avslått (avslaget godtatt) | v – | f –
-EKS U5 borte svar på forholdet: 3:avslått/f | 5:krav30/f // ved siden av 4:aksept→b1/f // motparten 50:avslått/f => forhold avslått | v – | f 30 venter // ellers forhold avslått | v – | f falt bort
-EKS U4 aksept/forhold: 3:avslått/f | 5:krav30/f | 4:aksept→b1/f => M2 forhold avslått (avslaget godtatt) | v – | f 30 venter // H forhold avslått (avslaget godtatt) | v – | f falt bort
+EKS U4 aksept/forhold: 3:avslått/f | 5:krav30/f | 4:aksept→b1/f => M2 forhold avslått (avslaget godtatt) | v – | f 30 venter // H forhold avslått | v – | f 30 venter
 EKS B spørres unødig: 3:påberopelse/f | 6:avslått/f | 4:påberopelse/f | 5:avslått/f => forhold nytt ubesvart | v – | f –
 EKS B hvem først: 3:påberopelse/f | 6:avslått/f | 4:påberopelse/f | 5:avslått/f => TE først forhold nytt avslått | v – | f – // BH først forhold nytt ubesvart | v – | f –
 EKS U4 påberopelse/forhold: 4:krav30/f | 5:avslått/f | 6:aksept→b3/f | 3:påberopelse/f => M2 forhold nytt ubesvart | v – | f 30 venter // H forhold nytt ubesvart | v – | f falt bort
@@ -78,4 +75,3 @@ EKS U4 svar/forhold: 3:krav30/f | 4:avslått/f | 6:aksept→b2/f | 5:avslått/f 
 EKS U5 annen godtakelse av tallet: 3:krav30/f | 4:svar 30{}→b1/f | 6:trekk→b1/f // ved siden av 5:svar 10{}→b1/f // motparten 50:aksept→b2/f => forhold ubesvart | v – | f 30: nå 10 // ellers forhold ubesvart | v – | f falt bort (svar 10)
 EKS U4 svar/frist: 3:krav30/f | 5:svar 30{}→b1/f | 6:aksept→b3/f | 4:svar 30{"B":false}→b1/f => M2 forhold ubesvart | v – | f 30: nå 0 hvis 30 [B] godtatt // H forhold ubesvart | v – | f 30: nå 0 hvis 30 [B]
 EKS U5 annen godtakelse av svaret på forholdet: 3:avslått/f | 5:aksept→b1/f | 6:krav30/f // ved siden av 4:avslått/f // motparten 50:aksept→b1/f => forhold avslått | v – | f falt bort // ellers forhold avslått | v – | f 30 venter
-EKS C spørres unødig: 3:avslått/f | 4:aksept→b1/f | 6:krav30/f | 5:aksept→b1/f => forhold avslått (avslaget godtatt) | v – | f 30 venter
