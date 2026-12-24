@@ -14,6 +14,8 @@ interface Svaret { varselet: Sagt | null; poster: Map<string, Sagt | 'tatt ut'>;
 export interface Rad { hjemmel: string; gjelder: string; varsel: string; utfall: string; grunn?: string }
 interface Bygger { hjemmel: string; gjelder: string; varsel: string; grunn?: string }
 
+/** Bare for å prøve teksten uten en del av den: `gjentakelse` fra utkast 2, og uten forbeholdet om et varsel som ikke sier hva det gjelder. */
+const PROEV = (process.env.PROEV ?? '').split(',');
 const harKravposter = (h: string) => h === '34.3.3' || h === '34.4';
 const noekkel = (h: string, varsel: string) => `${h}|${varsel}`;
 
@@ -47,7 +49,7 @@ export function alternativet(hendelser: readonly Hendelse[], valg: Valg = {}): R
     s.foerste ??= sagt;
     for (const p of kjente) if (!s.poster.has(p)) s.poster.set(p, s.foerste);
     // En kravpost byggherren har holdt utenfor, er bare med når byggherren sier det.
-    for (const p of unntatt) nevnt.includes(p) ? s.poster.set(p, sagt) : uklare.add(`${n}|${p}`);
+    for (const p of unntatt) nevnt.includes(p) ? s.poster.set(p, sagt) : PROEV.includes('gjentakelse') && uklare.add(`${n}|${p}`);
     s.varselet = s.foerste;
   };
 
@@ -119,27 +121,27 @@ export function alternativet(hendelser: readonly Hendelse[], valg: Valg = {}): R
   return naa.flatMap((v) => v.bygger.map((q) => {
     const n = noekkel(q.hjemmel, q.varsel);
     const s = svarene.get(n);
-    /** Innsigelsen kravposten hadde mot et varsel den ikke lenger bygger på. */
-    const flyttetFra = versjoner
+    /** Kravposten er flyttet fra et annet varsel, så svaret på dette gjelder den ikke av seg selv (prinsipp 3). */
+    const fra = versjoner
       .slice(0, versjoner.indexOf(v))
       .flatMap((x) => x.bygger)
-      .filter((x) => x.hjemmel === q.hjemmel && x.gjelder === q.gjelder && !v.bygger.some((y) => y.gjelder === x.gjelder && y.varsel === x.varsel))
-      .map((x) => staarFor(noekkel(x.hjemmel, x.varsel), x.gjelder))
-      .find(Boolean);
+      .filter((x) => x.hjemmel === q.hjemmel && x.gjelder === q.gjelder && !v.bygger.some((y) => y.gjelder === x.gjelder && y.varsel === x.varsel));
+    const flyttet = fra.length > 0 && !svartFor.get(n)?.has(q.gjelder);
+    const flyttetFra = fra.map((x) => staarFor(noekkel(x.hjemmel, x.varsel), x.gjelder)).find(Boolean);
     const utfall = (): string => {
       if (!s) {
         const eldre = [...svarene].some(([x, y]) => x.startsWith(`${q.hjemmel}|`) && (y.varselet?.sier === 'for sent' || [...y.poster.values()].some((p) => p !== 'tatt ut')));
         return eldre ? 'SPØR' : 'NYTT';
       }
-      // Prinsipp 4: Det går ikke fram hva byggherren har sagt om kravposten slik den står nå.
+      // Prinsipp 4: Byggherren har ikke svart for kravposten, eller datoen for varselet er rettet.
       const egen = s.poster.get(q.gjelder);
       const foer = staarFor(n, q.gjelder)?.brev ?? s.foerste?.brev ?? s.varselet?.brev ?? '';
       if (rettet.has(n) || uklare.has(`${n}|${q.gjelder}`)) return `SPØR ${foer}`;
-      if (flyttetFra && !svartFor.get(n)?.has(q.gjelder)) return `SPØR ${flyttetFra.brev}`;
+      if (flyttet) return `SPØR ${flyttetFra?.brev ?? ''}`.trim();
       if (egen === 'tatt ut') return '-';
       if (egen) return `STÅR ${egen.brev}`;
       if (s.varselet?.sier === 'i tide' && !s.poster.size) return '-';
-      const gaarFram = s.varselet && ![...s.poster.values()].includes('tatt ut') && (!harKravposter(q.hjemmel) || q.grunn);
+      const gaarFram = s.varselet && ![...s.poster.values()].includes('tatt ut') && (!harKravposter(q.hjemmel) || q.grunn || PROEV.includes('uten grunn'));
       return gaarFram ? `STÅR ${s.varselet!.brev}` : `SPØR ${foer}`.trim();
     };
     return { ...q, utfall: utfall() };

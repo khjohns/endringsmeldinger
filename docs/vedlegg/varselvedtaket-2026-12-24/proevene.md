@@ -1,6 +1,27 @@
 # Prøvene av utkastet
 
-**Utkast 2 står først.** Prøvene av utkast 1 står under, slik de ble kjørt. Radene og de fem punktene er kjørt på nytt for utkast 2, og tallene under er de nye.
+**Utkast 3 står først.** Prøvene av utkast 1 og 2 står under. Radene og de fem punktene er kjørt på nytt for utkast 3, og tallene er de nye.
+
+## Utkast 3: kan det bli enklere?
+
+| Forslaget | Utfall | Hva som viste det |
+| --- | --- | --- |
+| 1a. Regelen uten en liste | **Tatt inn.** Prinsipp 3 sier hva svaret ikke gjelder av seg selv, og prinsipp 4 er én setning | Ingen av de 121 forløpene endrer seg. At enhver flytting gir et spørsmål, og ikke bare når kravposten har en innsigelse, endrer heller ingen. Ordlyden i forslaget måtte strammes: «Ikke har sagt noe om varselet for kravposten» ville gitt et spørsmål for hver nye kravpost, og oppdragsgiver har svart at svaret følger med til den (EP-03 og IM-43) |
+| 1b. Uten spørsmålet når innsigelsen gjentas | **Tatt inn** | Bare IV-83 endrer seg. P2 er fortsatt holdt utenfor. Mente byggherren også P2, må de si det, og innsigelsen for P2 får den datoen |
+| 1c. Uten «det ikke går fram hva varselet gjelder» | **Avvist** | Uten forbeholdet blir 87 forløp like, og ikke 93. EP-29, IM-07, IM-14, IV-43 og IV-68 går fra spørsmål til innsigelse. Forløpet: Et brev av 20. april varsler om stein og vinterarbeid, og legges til uten grunnen. Byggherren gjør innsigelse for P1 (stein). P2 (vinterarbeid) er ny og rammes, selv om vinterarbeidet kan være varslet i tide. Det er dessuten svaret fra oppdragsgiver 24.12, punkt 2 |
+| 1d. De to stedene som kunne leses på to måter | **Strammet inn.** Unntakene står nå i prinsipp 3, ved siden av hovedregelen. Leserne svarer riktig, men to av dem peker fortsatt på stedene | Se leserne under |
+| 2. Prinsipp 6 i én setning | **Tatt inn** | 15a og 15b får samme svar som i utkast 2. Prøvekoden er uendret |
+| 3. Framleggingen | Fem spørsmål er blitt **tre** | Flytting og rettet dato, og svaret på begrunnelsen etter 33.6.2, følger av svarene. At byggherren kunne svare bare på varselet også etter svaret på kravet, er tatt ut: Det endret et svar oppdragsgiver har gitt (VS-U96 punkt 33), og modellen trenger det ikke |
+
+| Prøve | Riktig | «Usikker» | Hva som ble rettet etterpå |
+| --- | --- | --- | --- |
+| 7 | 31 av 31 | Ingen | En kravpost som flyttes tilbake, og rekkefølgen på setningene i prinsipp 4 |
+| 8 | 31 av 31 | Ingen | Unntaket i prinsipp 3 nevnte bare en *ny* kravpost, og ikke en som sto i kravet uten å bli nevnt. Hva som gjelder til byggherren har svart, sies nå rett ut |
+| 9, den endelige teksten | 31 av 31 | Ingen | Ingenting. Teksten er den leseren fikk |
+
+**Det leseren av den endelige teksten fortsatt kunne lese på to måter:** unntakene i prinsipp 3 mot hovedregelen foran dem, «i tide» for det nye varselet når en kravpost er flyttet, og om vernet i 33.6.2 gjelder de 10 dagene når de inngår i et krav på 14. Det siste er åpent etter kontrakten. Leseren svarte riktig på forløpene.
+
+Fasiten til forløp 7 ble endret før prøve 7: P2 er holdt utenfor, og løsningen spør ikke. De andre er som for utkast 2.
 
 ## Funnene fra Codex og Fable
 
@@ -9,7 +30,7 @@
 | Funn | Enige | Utfall | Hva som ble gjort, og grunnen |
 | --- | --- | --- | --- |
 | Codex 1. Enigheten avhenger av hvilket brev som legges til først | Fable så det, men regnet det ikke som feil | **Delvis** | Opplysningen om innsigelsen er nå den samme i begge rekkefølgene (prinsipp 6). Om enigheten er registrert, er fortsatt ulikt: Svar 1.1 sier at en innsigelse som står, hindrer enighet, og svar 1.5 at et eldre brev ikke sletter en registrert enighet. Å-20 gjelder bare før partene er enige |
-| Codex 2. Prinsipp 4 mot 5 når innsigelsen gjentas | **Ja, Fable 7** | Holder | Setningen er strøket. Løsningen spør, som i dag (IV-83) |
+| Codex 2. Prinsipp 4 mot 5 når innsigelsen gjentas | **Ja, Fable 7** | Holder | Setningen er strøket. I utkast 2 spurte løsningen. I utkast 3 står det byggherren har sagt om kravposten |
 | Codex 3. Brevdato, mottak og rettet dato | **Ja, Fable 4 og 8** | Holder | Prinsipp 4 spør når datoen rettes. Prinsipp 5 sier hvilken dato som vises |
 | Codex 4. En part angrer samme dag | Fable tok det ut | **Delvis** | At en ny innsigelse får ny dato, sto alt i teksten. Klokkeslett er ikke tatt inn: OV-U123 punkt 13 regner i hele dager |
 | Codex 5. To grunner i ett brev | Nei. Fable prøvde det uten å finne feil | Holder | Kravposten kan bygge på flere varsler, og skjemaet fyller bare ut for den samme kravposten |
@@ -19,7 +40,7 @@
 | Codex 9. En kvittering som første svar | Ikke nevnt av Fable | Holder | 33.6.2 annet ledd krever dager eller en begrunnelse. Raden sier det |
 | Fable 1. En kravpost flyttes bort fra innsigelsen | Berørt av Codex 6 | Holder | Prinsipp 4 |
 | Fable 2. Protest mot en sen innsigelse | Nei | Holder | Punkt 5 nevner varsel og svar. Prinsipp 8 sier at kontrakten er taus |
-| Fable 3. Trukket påberopelse | **Ja, Codex 6** | Holder | Strøket. Endrer OV-U148, og er spørsmål 4 i framleggingen |
+| Fable 3. Trukket påberopelse | **Ja, Codex 6** | Holder | Strøket. Endrer OV-U148, og er spørsmål 3 i framleggingen |
 | Fable 4. Rettet dato uten spørsmål | **Ja, Codex 3** | Holder | Prinsipp 4 og tegningen |
 | Fable 5. Sluttoppgjøret | Nei | Holder | 39.2 står under tabellen. Fristen i 35.2 er ikke tatt inn: Den gjelder søksmålet, ikke innsigelsen, og står i VS-U97 punkt 10 |
 | Fable 6. Teksten om 34.4 | **Delvis, Codex 8** | Holder | «Ikke noe å tape» er strøket |
@@ -30,7 +51,7 @@
 
 **Forslagene om å forenkle:** Prinsipp 3 til 5 er blitt to, og delen med unntak er borte. **Avvist:** Codex ville stryke at brevet også viser datoen for innsigelsen fra før. Oppdragsgiver har svart at brevet viser begge.
 
-**Dekker én regel alt?** Ja. Regelen «løsningen spør når det ikke går fram hva byggherren har sagt om varselet eller kravposten slik de står nå» er kjørt for flytting, rettet dato, to grunner og en avgrenset innsigelse, også i det samme forløpet («Samtidig 1» og «Samtidig 2» i [`aapne-punkter.ts`](proeve/aapne-punkter.ts)).
+**Dekker én regel alt?** Ja. Regelen er kjørt for flytting, rettet dato, to grunner og en avgrenset innsigelse, også i det samme forløpet («Samtidig 1» og «Samtidig 2» i [`aapne-punkter.ts`](proeve/aapne-punkter.ts)).
 
 ## Nye lesere for utkast 2
 
@@ -45,7 +66,7 @@ Tre nye subagenter, med de samme forløpene og ni nye fra funnene (12–19). Den
 **Det leserne fortsatt kan lese på to måter,** og som ikke er rettet:
 
 1. Leses prinsipp 3 alene, gjelder innsigelsen en ny kravpost straks. Prinsipp 4 går foran når innsigelsen bare gjelder noen. Teksten sier ikke hva som vises for den nye kravposten mens spørsmålet er åpent. Prøvekoden viser spørsmålet.
-2. Når P1 flyttes til et varsel byggherren har sagt kom i tide, kan prinsipp 3 leses slik at det svaret gjelder med en gang. Prinsipp 4 sier det motsatte. Dette er spørsmål 3 i framleggingen.
+2. Når P1 flyttes til et varsel byggherren har sagt kom i tide, kan prinsipp 3 leses slik at det svaret gjelder med en gang. Prinsipp 4 sier det motsatte. Rettet i utkast 3.
 3. Sier byggherren senere at innsigelsen også gjelder P2, er innsigelsen mot varselet fra den første datoen, og utsagnet om P2 fra dagen det ble sagt. Prinsipp 5 kan leses slik at bare den ene datoen teller. Løsningen viser begge.
 
 Fasiten til 6a, 7 og 12–19 ble skrevet før prøve 4, og fasiten til 20 før prøve 6. **Fasiten til 11 rettet jeg først etter prøve 4:** Med den nye regelen spør løsningen når P1 flyttes til B. Leserne svarte det i alle prøvene av utkast 2.
@@ -114,28 +135,28 @@ Forløpene i dagens prøve og i disse er ikke de samme, så tallene kan ikke sam
 
 ## De fem punktene som ikke var prøvd
 
-Kjørt på nytt for utkast 2 med [`aapne-punkter.ts`](proeve/aapne-punkter.ts), 27 kontroller uten avvik. Prinsippene er nummerert som i utkast 2.
+Kjørt på nytt for utkast 3 med [`aapne-punkter.ts`](proeve/aapne-punkter.ts), 29 kontroller uten avvik. Prinsippene er nummerert som i utkast 2.
 
 | Punkt | Svaret | Egen regel? |
 | --- | --- | --- |
 | 1. Enighet | En innsigelse som står, er en del av svaret. Partene er da bare enige når totalentreprenøren godtar den. Nevner ingen den, viser løsningen brevene og avgjør ikke | Prinsipp 6 |
 | 2. En e-post som tier, eller bare nevner P1 | Taushet endrer ingenting. Løsningen spør om P2. Svaret har dagens dato | Nei, prinsipp 3 til 5 |
 | 3. Datoen for varselet rettes | Det er det samme varselet. Løsningen spør, og svaret gjelder så lenge | Nei, prinsipp 4 |
-| 4. IV-83 | Løsningen spør om P2, som i dag | Nei, prinsipp 4 |
+| 4. IV-83 | P2 er holdt utenfor til byggherren sier noe annet | Nei, prinsipp 3 |
 | 5. Gitt opp idet et eldre brev legges til | Den dagen byggherren sier det, hvis det ikke står i brevet | Nei, prinsipp 5 |
 
 ## Radene
 
-Kjørt med [`radene.ts`](proeve/radene.ts): 121 forløp uten 34.4, med 109 rader. **94 gir samme svar som i dag.** Leses et «nei» for alle kravpostene som at innsigelsen er gitt opp for varselet, er det 95. Avvikene har disse årsakene:
+Kjørt med [`radene.ts`](proeve/radene.ts): 121 forløp uten 34.4, med 109 rader. **93 gir samme svar som i dag** (94 for utkast 2). Leses et «nei» for alle kravpostene som at innsigelsen er gitt opp for varselet, er det 94. Avvikene har disse årsakene:
 
 | Avviket | Rader | Årsak |
 | --- | --- | --- |
 | Byggherren får et spørsmål om et nytt varsel | EP-10, 11, 17, 18, 19, 26, 33, IM-09, 10, 44, 50, 65, IV-25, 26, 28, 65 | Punkt 1 i «Modellen er valgt» |
 | Byggherren svarer for en ny kravpost | EP-04, 07, 08, IV-70 | Punkt 2 |
-| Innsigelsen mot et annet varsel får ny dato | IM-08, 42, 57, og ti av de elleve forløpene der et svar på spørsmålet gir en annen dato enn i dag | Punkt 3 |
+| Innsigelsen mot et annet varsel får ny dato | IM-08, 42, 57, og de ti forløpene der et svar på spørsmålet gir en annen dato enn i dag | Punkt 3 |
 | Innsigelsen mot det første varselet står | IM-76, IV-06 | Punkt 4 |
-| Løsningen spør når påberopelsen er trukket og forholdet påberopes på nytt med et nytt varsel | IM-55, IV-33, IV-62 | Spørsmål 4 i [framleggingen](framlegging.md) |
-| Datoen når byggherren svarer for P2 etter gjentakelsen | IV-83 | Datoen er dagen byggherren sier det, og ikke dagen innsigelsen ble gjentatt. Brevet viser begge |
+| Løsningen spør når påberopelsen er trukket og forholdet påberopes på nytt med et nytt varsel | IM-55, IV-33, IV-62 | Spørsmål 3 i [framleggingen](framlegging.md) |
+| En gjentatt innsigelse gjelder ikke P2, som er holdt utenfor | IV-83 | Prinsipp 3. Forslag 1b over |
 | Bare ved den andre lesningen av «nei» | IV-41, 45, 79 | Den lagrede raden sier ikke om «nei» gjaldt varselet eller kravposten. Se lagringen i føringen |
 
 **Oppgavene over regningsarbeid (30.3.1 og 30.3.2):** Tre ukeoppgaver, der den andre kommer for sent, går uten en ny regel. Hver oppgave er et varsel, og innsigelsen gjelder bare den andre. Kontrollerer byggherren den tredje for sent, er det totalentreprenøren som sier fra (prinsipp 8). Tabellen får to nye rader, og fristkolonnen må tåle dager. Om punkt 5 gjelder for oppgavene, er ikke avklart.
@@ -145,5 +166,5 @@ Kjørt med [`radene.ts`](proeve/radene.ts): 121 forløp uten 34.4, med 109 rader
 - Kjernen er ikke endret eller kjørt. Bare fasiten i testene er sammenlignet.
 - De andre radene, blant annet dem for 34.4, er ikke kjørt.
 - Rettspraksis og teori er ikke lest.
-- Kildelista for utkast 2 er ikke kontrollert av andre. Fable leste den for utkast 1.
-- Codex og Fable har ikke sett utkast 2.
+- Kildelista for utkast 3 er ikke kontrollert av andre. Fable leste den for utkast 1.
+- Codex og Fable har ikke sett utkast 2 eller 3.

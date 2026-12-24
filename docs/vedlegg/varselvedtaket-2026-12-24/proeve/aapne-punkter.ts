@@ -82,7 +82,7 @@ const nevnt = [toPoster, svar('11-20', 'e-post', 'K1', [post('P1', 'for sent')])
 proev('2b. E-posten nevner bare P1: løsningen spør om P2', utfall(nevnt), 'P1: STÅR e-post, P2: SPØR e-post');
 const etterNei = [krav('10-16', 'K1', [['P1', 'V1#g', 'g'], ['P2', 'V1#g', 'g']]), svar('10-20', 'brev 20.10', 'K1', [post('P1', 'for sent'), post('P2', 'ikke')])];
 const helt = [...etterNei, svar('10-26', 'brev 26.10', null, [{ hjemmel: '34.3.3', varsel: 'V1#g', iTide: false }])];
-proev('4. Innsigelse mot varselet etter et nei for P2, og en ny P3 (IV-83)', utfall([...helt, krav('11-02', 'K2', [['P1', 'V1#g', 'g'], ['P2', 'V1#g', 'g'], ['P3', 'V1#g', 'g']])]), 'P1: STÅR brev 20.10, P2: SPØR brev 20.10, P3: SPØR brev 20.10');
+proev('4. Innsigelse mot varselet etter et nei for P2, og en ny P3 (IV-83)', utfall([...helt, krav('11-02', 'K2', [['P1', 'V1#g', 'g'], ['P2', 'V1#g', 'g'], ['P3', 'V1#g', 'g']])]), 'P1: STÅR brev 20.10, P2: -, P3: SPØR brev 20.10');
 
 // 3. Datoen for varselet rettes etter svaret. Løsningen spør, og svaret fra før vises så lenge.
 const rettet: Hendelse = { art: 'rettet dato', dag: '10-25', varsel: 'V1' };
@@ -105,6 +105,9 @@ proev('Codex 2. Innsigelsen gjentas uten å nevne P2, og P3 er ny', utfall([...h
 proev('Codex 5. To grunner i ett brev, innsigelse bare mot adkomsten, og P2 bygger på mengden', utfall([krav('07-03', 'K1', [['P1', 'B', 'adkomst']]), svar('07-05', 'brev 2', 'K1', [post('P1', 'for sent')]), krav('07-12', 'K2', [['P1', 'B', 'adkomst'], ['P2', 'B', 'mengde']])]), 'P1: STÅR brev 2, P2: SPØR');
 const begge = [krav('07-03', 'K1', [['P1', 'B', 'adkomst'], ['P1', 'B', 'mengde']]), svar('07-05', 'brev 2', null, [{ hjemmel: E, varsel: 'B#adkomst', iTide: false }, { hjemmel: E, varsel: 'B#mengde', iTide: true }])];
 proev('… og P1 bygger på begge grunnene', utfall(begge), 'P1: STÅR brev 2, P1: -');
+proev('Flyttet fra A (i tide) til B (for sent): byggherren svarer for P1', utfall([krav('02-01', 'K1', [['P1', 'A', 'stein']]), svar('02-05', 'brev 2', 'K1', [post('P1', 'ikke')]), svar('03-03', 'brev 3', null, [{ hjemmel: E, varsel: 'B#stein', iTide: false }]), krav('03-20', 'K2', [['P1', 'B', 'stein']])]), 'P1: SPØR');
+// Et brev om to grunner, der det ikke går fram hva det gjelder. Uten forbeholdet rammer innsigelsen P2, som kan være varslet i tide.
+proev('Ukjent grunn: innsigelse for P1, og P2 er ny', utfall([krav('04-20', 'K1', [['P1', 'V1']]), svar('04-25', 'brev 2', 'K1', [post('P1', 'for sent')]), krav('05-04', 'K2', [['P1', 'V1'], ['P2', 'V1']])]), 'P1: STÅR brev 2, P2: SPØR brev 2');
 // Alt samtidig: to grunner, en avgrenset innsigelse, en rettet dato og en flytting.
 const alt: Hendelse[] = [
   krav('07-03', 'K1', [['P1', 'V1', 'stein'], ['P2', 'V1', 'stein'], ['P3', 'V1', 'vinter']]),

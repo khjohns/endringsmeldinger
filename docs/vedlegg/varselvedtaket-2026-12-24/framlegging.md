@@ -1,6 +1,6 @@
 # Framleggingen: varsler og innsigelser
 
-Utkast 2, 24.12.2026. Lest mot NS 8407, og kontrollert av Codex og Fable. Rettspraksis og teori er ikke lest.
+Utkast 3, 24.12.2026. Lest mot NS 8407, og kontrollert av Codex og Fable. Rettspraksis og teori er ikke lest.
 
 ## Det du får
 
@@ -11,11 +11,11 @@ Utkast 2, 24.12.2026. Lest mot NS 8407, og kontrollert av Codex og Fable. Rettsp
 **To regler bærer resten:**
 
 > Svaret følger varselet, og står til byggherren sier noe annet.
-> Løsningen spør byggherren når det ikke går fram hva byggherren har sagt om varselet eller kravposten slik de står nå.
+> Løsningen spør når byggherren ikke har svart på varselet for en kravpost, og når datoen for varselet rettes.
 
-## Fem punkter endrer noe du har svart
+## Tre punkter endrer noe du har svart
 
-Jeg anbefaler ja til alle fem. Punkt 1 og 4 betyr mest. Datoene er i 2027.
+Jeg anbefaler ja til alle tre. Punkt 1 og 3 betyr mest. Datoene er i 2027.
 
 ### 1. Skal totalentreprenøren si hvilket varsel kravet bygger på for alle bestemmelsene?
 
@@ -51,23 +51,7 @@ Jeg anbefaler ja til alle fem. Punkt 1 og 4 betyr mest. Datoene er i 2027.
 
 *Endrer:* svaret fra 24.12 om datoen når svaret legges til, og svaret fra 23.12 om at byggherren bekrefter eller gir opp. Det snevrer også inn «Byggherren svarer for P2 med en gang» til svar som sendes fra løsningen.
 
-### 3. Skal løsningen spørre igjen når totalentreprenøren flytter en kravpost eller retter en dato?
-
-**Eksempel:** Byggherren sier 5. februar at varsel A kom for sent, og 3. mars at varsel B kom i tide. P1 på 160 000 kr bygger på A. 20. mars lar totalentreprenøren P1 bygge på B.
-
-- **A (anbefalt): Ja.** Løsningen spør byggherren om P1. Innsigelsen gjelder P1 til byggherren har svart. Det samme skjer når datoen for et varsel rettes.
-- **B: Nei.** Svaret på B gjelder P1 med en gang, for byggherren svarer bare én gang på hvert varsel. Godtar byggherren beløpet, er partene enige om 160 000 kr uten innsigelsen.
-
-| | Hva A koster |
-| --- | --- |
-| Totalentreprenøren | Må vente på et svar til |
-| Byggherren | Ett spørsmål til. Med B kan de miste innsigelsen uten å merke det |
-
-**Sterkest mot:** Også retting av en skrivefeil i datoen gir et spørsmål. Svaret fra før kan være fylt ut.
-
-*Endrer:* «Byggherren svarer én gang på hvert varsel» fra i dag. At løsningen spør når datoen rettes, er nytt.
-
-### 4. Skal totalentreprenøren kunne vise til varslene fra før når påberopelsen er trukket?
+### 3. Skal totalentreprenøren kunne vise til varslene fra før når påberopelsen er trukket?
 
 **Eksempel:** Et pålegg mottas 20. februar. Totalentreprenøren varsler 22. februar at det er en endring, verdi 250 000 kr. De trekker påberopelsen 1. april og påberoper forholdet på nytt 10. april.
 
@@ -83,25 +67,14 @@ Jeg anbefaler ja til alle fem. Punkt 1 og 4 betyr mest. Datoene er i 2027.
 
 *Endrer:* OV-U148 og KA-U51 punkt 4, der varslene er trukket med påberopelsen.
 
-### 5. Skal byggherren kunne svare på varselet når som helst?
-
-**Eksempel:** Byggherren ber 1. oktober om antall dager. Totalentreprenøren svarer først 20. november at de ikke kan beregne dagene ennå. Kravet på 15 dager kommer 10. januar.
-
-- **A (anbefalt): Ja.** Byggherren kan si i november at svaret kom for sent.
-- **B: Som i dag.** Byggherren må vente til kravet kommer i januar. For de andre varslene kan byggherren svare bare på varselet, men ikke etter at de har svart på kravet.
-
-| | Hva A koster |
-| --- | --- |
-| Totalentreprenøren | Kan få flere brev om det samme varselet |
-| Byggherren | Ingenting. Med B kan de selv si fra for sent |
-
-**Sterkest mot:** Et svar bare på varselet, etter svaret på kravet, kan gjøre det uklart hva som er det samlede svaret. Det siste som er sagt, gjelder.
-
-*Endrer:* VS-U88 punkt 8 og VS-U96 punkt 33.
-
 ## Dette følger av svarene dine og er ikke spørsmål
 
-- **Rekkefølgen brevene legges til i:** Du har svart at en innsigelse som står, hindrer enighet, og at et eldre brev ikke sletter en registrert enighet. Begge står. Løsningen viser nå også at innsigelsen er uavklart, uansett hvilket brev som kom først. **Det som gjenstår:** Kommer godtakelsen først, er enigheten registrert. Kommer innsigelsen først, er den ikke det.
-- **En kravpost som er holdt utenfor,** kommer ikke med av seg selv når innsigelsen gjentas. Løsningen spør, som i dag.
+Si fra hvis noe av dette er feil.
+
+- **En kravpost flyttes til et annet varsel:** Byggherren sier 5. februar at varsel A kom for sent, og 3. mars at varsel B kom i tide. 20. mars lar totalentreprenøren P1 på 160 000 kr bygge på B i stedet for A. Løsningen spør byggherren, og innsigelsen gjelder P1 så lenge. Ellers kunne byggherren mistet den uten å merke det. Du svarte at svaret følger varselet til en *ny* kravpost, og P1 er ikke ny.
+- **Datoen for et varsel rettes:** Løsningen spør byggherren på nytt, for datoen er det byggherren svarte på. En rettet skrivefeil gir altså også et spørsmål.
+- **Svaret på en forespørsel (33.6.2):** Totalentreprenøren svarer 20. november at dagene ikke kan beregnes ennå. Byggherren kan si med en gang at svaret kom for sent. I dag må de vente til kravet med dager kommer (VS-U88 punkt 8), men fristen i punkt 5 venter ikke.
+- **En gjentatt innsigelse:** Har byggherren sagt at innsigelsen ikke gjelder P2, er P2 holdt utenfor til byggherren sier noe annet om den.
+- **Rekkefølgen brevene legges til i:** Nevner ingen av partene en innsigelse fra før, er den uavklart. Løsningen registrerer da ikke en ny enighet, og sletter heller ikke en som er registrert. Det er de to svarene dine fra 23.12 i én setning. Rekkefølgen avgjør derfor fortsatt om enigheten er registrert.
 - **Regningsarbeid (34.4):** Innsigelsen er bare en merknad, som du svarte.
 - **En sen innsigelse:** Kontrakten sier ikke om totalentreprenøren må protestere. Vedtaket sier at løsningen ikke avgjør det.

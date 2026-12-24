@@ -1,6 +1,6 @@
 # Til føringen av vedtaket
 
-Utkast 2, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en del av det. Ingenting her er ført eller bygget.
+Utkast 3, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en del av det. Ingenting her er ført eller bygget.
 
 ## 1. Kan dette gjøres enklere?
 
@@ -13,18 +13,20 @@ Utkast 2, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en
 | De to betydningene av «nei» | «I tide» gjelder varselet. «Gjelder ikke P2» gjelder kravposten |
 | Særregelen for datoen når et svar legges til | Ett prinsipp: datoen da det ble sagt. Parten sier om det står i brevet |
 | Kravet om at byggherren bekrefter innsigelsen når et svar legges til | Taushet endrer ingenting, så bekreftelsen har ingen virkning |
-| Prinsipp 3 til 5 i utkast 1 | De er nå to: Svaret følger varselet, og løsningen spør når det ikke går fram hva byggherren har sagt |
+| Prinsipp 3 til 5 i utkast 1 | De er nå to: Hva svaret gjelder, og når løsningen spør |
+| Lista med fem tilfeller i prinsipp 4 (utkast 2) | Prinsipp 3 sier hva svaret ikke gjelder av seg selv. Da er spørsmålet én setning |
+| Spørsmålet når innsigelsen gjentas uten å nevne en kravpost som er holdt utenfor | Det byggherren har sagt, står. Byggherren kan si noe annet |
 | Hele delen med unntak | Det kontrakten sier særskilt, står i raden det gjelder |
 | Unntaket for en trukket påberopelse | Kontrakten sier ikke noe om det. Svaret følger varselet, som når et krav trekkes |
 | Unntaket om at andre vederlagsvarsler også gjelder 34.1.2 | Totalentreprenøren kan vise til dem |
-| Grensen for når byggherren kan svare bare på varselet | Svaret gjelder varselet. Det kan sies når som helst |
 | Alt om 34.4 ut over én merknad | Kontrakten sier ingen følge |
 
 **Det som ikke lot seg forenkle:**
 
 | Står | Hvorfor |
 | --- | --- |
-| Lista i prinsipp 4 | Regelen er én setning, men leseren trenger å vite når den slår inn. Uten den rammer innsigelsen kravposter byggherren ikke har uttalt seg om, og totalentreprenøren kan flytte en kravpost bort fra den |
+| De to punktene i prinsipp 3 om hva svaret ikke gjelder | Uten dem rammer innsigelsen kravposter byggherren ikke har uttalt seg om, og totalentreprenøren kan flytte en kravpost bort fra den |
+| «Det ikke går fram hva varselet gjelder» | Et brev kan varsle om både stein og vinterarbeid. Uten forbeholdet rammer innsigelsen for steinen også vinterarbeidet, som kan være varslet i tide. Totalentreprenøren taper da uten at noen har sagt det. Løsningen vet det bare fordi totalentreprenøren sier det: Et eldre brev legges til med grunnen, eller med at den ikke framgår (VS-U139) |
 | At rekkefølgen brevene legges til i, avgjør om en enighet er registrert | Oppdragsgiver svarte 23.12 både at en innsigelse som står, hindrer enighet, og at et eldre brev ikke sletter en registrert enighet. Opplysningen om innsigelsen er nå den samme i begge rekkefølgene |
 | At en ny versjon av dagene (33.6.1) er et nytt varsel, men ikke et nytt svar på forespørselen (33.6.2) | Kontrakten knytter det ene til dagene og det andre til forespørselen |
 | At enigheten er uklar når ingen nevner innsigelsen | Løsningen kan ikke vite hva partene mente |
@@ -53,7 +55,7 @@ Utkast 2, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en
 
 Til sammen 137. Tallene er en opptelling av kolonnen, og noen av normene står alt i det nye hjemmet. De 22 normene som bare står i feltet «Følge», må leses særskilt.
 
-**Står uendret:** Punkt 97-5 sier at løsningen bare viser utsagnet etter 33.7 og 34.3.3 annet ledd. Tabellen sier hva kontrakten bestemmer der, og endrer ikke hva løsningen viser.
+**Står uendret:** Grensen for å svare bare på varselet (til byggherren har svart på kravet, 96-33b) er praktisk og flyttes til brukerforløpet. Punkt 97-5 sier at løsningen bare viser utsagnet etter 33.7 og 34.3.3 annet ledd. Tabellen sier hva kontrakten bestemmer der, og endrer ikke hva løsningen viser.
 
 ## 3. Lagringen før den første reelle hendelsen (B-17)
 
@@ -72,7 +74,7 @@ Til sammen 137. Tallene er en opptelling av kolonnen, og noen av normene står a
 
 ## 4. Det oppdragsgiver må se
 
-Spørsmålene står i [framleggingen](framlegging.md). Endring D i utkast 1 er tatt ut: Løsningen spør om en kravpost som er holdt utenfor, som i dag.
+Spørsmålene står i [framleggingen](framlegging.md). Tre endringer følger av svarene og er ikke spørsmål: at løsningen spør når en kravpost flyttes eller en dato rettes, at byggherren kan svare på begrunnelsen etter 33.6.2 med en gang (endrer VS-U88 punkt 8), og at en gjentatt innsigelse ikke gjelder en kravpost som er holdt utenfor (endrer IV-83).
 
 ## 5. Koden, PR-ene og issuene
 
@@ -86,7 +88,7 @@ Spørsmålene står i [framleggingen](framlegging.md). Endring D i utkast 1 er t
 | #3294, PR 2 | Bestillingen må skrives om. Bekreftelsen faller bort (spørsmål 2 i framleggingen) |
 | #3432 | Utvides etter del 3 |
 | #3413 | Fortsetter. Skjemaet spør for P2 i det samme svaret. En egen verdi for «ikke varslet» |
-| #3347 | Utvides etter spørsmål 1: hver versjon sier varselet. Sperren etter et trekk av påberopelsen (SL-44 og SL-45) faller bort etter spørsmål 4 |
+| #3347 | Utvides etter spørsmål 1: hver versjon sier varselet. Sperren etter et trekk av påberopelsen (SL-44 og SL-45) faller bort etter spørsmål 3 |
 | Radene IM, IV og EP | Fasiten rettes for radene som er merket «endret» i [eksemplene](eksempler.md), og IV-radene for 34.4 utgår eller skrives om |
 
 ## 6. Det som skal hindre at vedtaket vokser

@@ -1,6 +1,6 @@
 # Kildene til utkastet
 
-Hver setning i [vedtaket](vedtaket.md) (utkast 2) har en kilde her. Setningene har nummer etter rekkefølgen: 3.2 er andre setning i prinsipp 3. Bestemmelsene er lest i NS 8407:2011 i `khjohns/kontrakt`, og gjengitt med egne ord. **T** er tolkning.
+Hver setning i [vedtaket](vedtaket.md) (utkast 3) har en kilde her. Setningene har nummer etter rekkefølgen: 3.2 er andre setning i prinsipp 3. Bestemmelsene er lest i NS 8407:2011 i `khjohns/kontrakt`, og gjengitt med egne ord. **T** er tolkning.
 
 Svarene fra oppdragsgiver:
 
@@ -18,7 +18,7 @@ Svarene fra oppdragsgiver:
 | Krav kan tapes eller begrenses | Punkt 32.2, 33.4, 33.6.1, 33.6.2, 34.1.2, 34.1.3 og 34.3.3 |
 | Den andre må si fra, ellers i tide | Punkt 5 tredje ledd |
 | Fristen løper fra hvert varsel, derfor svares det på varselet | Punkt 5 tredje ledd: fristen regnes fra mottaket av varselet (T for «hvert»). C1 |
-| Definisjonene | Språk i utkastet. «Innsigelse»: 96-1 |
+| Definisjonene | Språk i utkastet. «Innsigelse»: 96-1. At reglene gjelder kravet der det ikke er kravposter: 137-2h |
 
 ## Prinsippene
 
@@ -31,20 +31,20 @@ Svarene fra oppdragsgiver:
 | 2.2 Flere varsler for én kravpost | C6 og forventet resultat i #3413. Codex 5 |
 | 2.3 Skjemaet fyller ut | C7. «Etter den samme bestemmelsen» følger av 1.1 |
 | 2.4 Et eldre brev | C7. **Ny** (1) for bestemmelsene uten kravposter |
-| 3.1–3.2 Byggherren svarer på varselet, og svaret står | C1, 137-3a, punkt 5 tredje ledd. «Eller senere»: **Ny** (5) |
-| 3.3 Alle kravpostene, ny versjon og trekk | C1, 148-a og 148-i. Påberopelsen: **Ny** (4) |
-| 3.4 Innsigelsen gjelder ikke kravposten, eller det er ikke varslet | C1 og VS-U134 |
-| 3.5 Et brev som ikke nevner innsigelsen | 137-3b |
-| 3.6 Ett svar endrer ikke et annet | C3 og C4 |
-| 4.1 Løsningen spør | C1 og C2, som én regel. Fable, «Prinsipp 4 kan bli én regel» |
-| 4, nytt varsel | C1 |
-| 4, bare noen av kravpostene, eller varselet sier ikke hva det gjelder | C2 |
-| 4, gjentatt innsigelse | IV-83. Codex 2 og Fable 7 |
-| 4, et annet varsel | **Ny** (3). Fable 1. Prinsipp 3: Det byggherren har sagt, endres ikke av det totalentreprenøren gjør |
-| 4, rettet dato | **Ny** (3). Fable 4 og Codex 3. Fristen i punkt 5 regnes fra mottaket, så datoen er det byggherren tok stilling til |
-| 4, avsnittet etter: gjelder til byggherren har svart | 137-3a |
-| 4, avsnittet etter: før svaret sendes fra løsningen | C5 og 137-10b |
-| 4, avsnittet etter: et brev kan legges til | MM-U50. **Ny** (2). Codex 7 |
+| 3.1–3.2 Byggherren svarer på varselet, og svaret står | C1, 137-3a, punkt 5 tredje ledd |
+| 3.2 Før svaret på kravet | 96-33a og VS-U138. For begrunnelsen etter 33.6.2: C1 og punkt 5 tredje ledd. Endrer 88-8 |
+| 3.3 Alle kravpostene, ny versjon, trekk og ny kravpost | C1, 148-a og 148-i. Påberopelsen: **Ny** (3) |
+| 3.4, første punkt: en kravpost byggherren ikke har nevnt | C2 for en ny kravpost, C5 for en som sto i kravet |
+| 3.4, andre punkt: en kravpost som flyttes | C1 gjelder bare en *ny* kravpost. Det byggherren har sagt, endres ikke av det totalentreprenøren gjør (137-3a). Fable 1 |
+| 3.5 Innsigelsen gjelder ikke kravposten, eller det er ikke varslet | C1 og VS-U134 |
+| 3.6–3.7 Et brev som ikke nevner innsigelsen, og en kravpost som er holdt utenfor | 137-3b og 137-4a. Endrer IV-83, som er en lesning. Codex 2 |
+| 3.8 Ett svar endrer ikke et annet | C3 og C4 |
+| 4.1 Byggherren har ikke svart for kravposten | C1 og C2 |
+| 4.1 Datoen rettes | Fristen i punkt 5 regnes fra mottaket, så datoen er det byggherren svarte på. Ligner Å-21. Fable 4 og Codex 3 |
+| 4.2–4.3 Innsigelsen eller svaret fra før gjelder så lenge | 137-3a |
+| 4.4 En rettet dato er ikke et nytt varsel | T av punkt 5 |
+| 4.5 Før svaret sendes fra løsningen | C5 og 137-10b |
+| 4.6 Et brev kan legges til | MM-U50. **Ny** (2). Codex 7 |
 | 5.1–5.3 Datoen, og når brevet ble lagt til | 96-12d, 137-13b. Punkt 5: fristen regnes fra mottaket. Fable 8 og Codex 3 |
 | 5.4 Står utsagnet ikke i et brev | 141-10b og L. **Ny** (2) når svaret selv legges til |
 | 5.5 Den første datoen | 96-6a og 137-11a |
@@ -52,8 +52,8 @@ Svarene fra oppdragsgiver:
 | 5.7 Brevet viser også datoen fra før | C3 |
 | 6.1 Når løsningen viser enighet | 137-18c og 137-18d, KA-U88 punkt 2, 7 og 10. «Uten forbehold»: KA-U88 punkt 2. Fable 10 |
 | 6.2 Fra hvilken dag | IM-23, IM-29. T: Begge må ha sagt sitt |
-| 6.3 En innsigelse ingen nevner | 137-19a, svar 1.1 og 1.4 fra 23.12 |
-| 6.4–6.5 Innsigelsen kommer fram senere | 137-20 (svar 1.5 fra 23.12) og 141-6. At den vises som uavklart: Codex 1 |
+| 6.3 En innsigelse ingen nevner, er uavklart | 137-19a, svar 1.1 og 1.4 fra 23.12. Codex 1 |
+| 6.4 Ingen ny enighet, og ingen sletting | Svar 1.4 og 1.5 fra 23.12 (137-19a og 137-20), 141-6 |
 | 7.1–7.2 Vise, ikke avgjøre | 96-4a, 97-1, 97-6 og 64-c. NS 8407 oppgir ikke et antall dager, og har ingen regel om trekk |
 | 7.3 Ikke svart | Punkt 5 tredje ledd. Løsningen vet ikke når fristen er ute |
 | 8.1–8.2 Like regler | Punkt 5 tredje ledd, 33.4, 33.6.1 og 34.3.3 |
@@ -77,7 +77,7 @@ Svarene fra oppdragsgiver:
 
 ## Unntakene
 
-Utkast 2 har ingen egen del med unntak. Det kontrakten sier særskilt, står i raden det gjelder, eller under tabellen.
+Vedtaket har ingen egen del med unntak. Det kontrakten sier særskilt, står i raden det gjelder, eller under tabellen.
 
 | Særregelen | Kilde |
 | --- | --- |
