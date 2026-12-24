@@ -1,0 +1,14 @@
+import { TE, BH, les, paaberoper, paaberoperEndring, post, krever, omForholdet, omVarselet, omBeloepet, godtar } from './modellen.ts';
+const V='33.4:F';
+const kort=(x:any)=>JSON.stringify({forholdet:x.forholdet,girRett:x.girRett,vederlag:x.vederlag&&{svar:x.vederlag.svar,enige:x.vederlag.enige,avklart:x.vederlag.avklart,sum:x.vederlag.sum},frist:x.frist&&{svar:x.frist.svar,enige:x.frist.enige,avklart:x.frist.avklart,iFristen:x.frist.iFristen,innsigelser:x.frist.innsigelser},aapen:x.aapen});
+const s=[TE('2027-01-12',paaberoperEndring()),TE('2027-01-20',krever('vederlag','K1',post('P1',300000))),TE('2027-01-22',krever('frist','T1',post('F',20,V)))];
+const p=[...s];const v=(n:string)=>console.log(n.padEnd(34),kort(les(...p)));
+v('1 krevd');
+p.push(BH('2027-02-01',omForholdet('nei'),omBeloepet('K1','P1',250000),omVarselet(V,'nei'),omBeloepet('T1','F',10)));v('2 BH svarer');
+p.push(TE('2027-02-10',godtar({versjon:'K1',post:'P1'})));v('3 TE godtar 250 000');
+const etter3=[...p];
+p.push(BH('2027-03-01',omForholdet('ja')));v('4 BH ja');const etter4=[...p];
+p.push(BH('2027-03-10',omVarselet(V,'ja')));v('5 BH i tide');
+p.push(TE('2027-03-15',godtar({versjon:'T1',post:'F'})));v('6 TE godtar 10');
+p.length=0;p.push(...etter3,TE('2027-02-20',godtar({forholdet:'F1'})));v('B TE godtar avslaget');
+p.length=0;p.push(...etter4,TE('2027-03-10',godtar({varsel:V})));v('C TE godtar innsigelsen');

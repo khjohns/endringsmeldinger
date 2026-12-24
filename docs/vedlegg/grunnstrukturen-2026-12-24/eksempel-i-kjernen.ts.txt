@@ -1,0 +1,55 @@
+import { it } from 'vitest';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { KJERNE } from '../versjon.ts';
+import { type Data, FRISTKRAV, PAABEROPELSE, sak, svar, tilbud, medFristen, p1I } from './brevsak.ts';
+import { medKravpostIder } from './klient.ts';
+import { enighetensVirkning, kraveneErAvgjort, avsluttetAvTe, venterPaaSvar, svarIkkeGodtatt } from '../utledning/predikater.ts';
+import { betegnelse } from '../utledning/visning.ts';
+import { telling, summene } from '../utledning/telling.ts';
+import type { Spor } from '../typer.ts';
+type Sak = ReturnType<typeof sak>;
+const S: Spor[] = ['forhold', 'vederlag', 'frist'];
+const lag = (s: Sak, spor: Spor, v: Data): Data => {
+  const u = s.u(); const krav = u.spor[spor].gjeldendeKrav!;
+  const x = spor === 'forhold' ? v : medFristen(medKravpostIder(v, krav));
+  return svar(spor, krav.id, x, regnUtSvar(spor, x, { krav, paaberopelse: u.spor.forhold.gjeldendeKrav }, KJERNE.regler));
+};
+const bh = (s: Sak, ...x: [Spor, Data][]) => {
+  const g = s.u().spor[x[0][0]].gjeldendeSvar;
+  s.send('BH', g && x.length === 1 ? { type: 'revisjon', erstatter: g.id, svar: lag(s, ...x[0]) } : { type: 'brev', svar: x.map(([a, b]) => lag(s, a, b)) });
+};
+const godtar = (s: Sak, spor: Spor) => s.send('TE', { type: 'aksept', spor, svar: s.u().spor[spor].sisteSvar!.id, regelversjon: KJERNE.regler.versjon });
+const vis = (s: Sak, hva: string) => {
+  const u = s.u();
+  console.log(`\n### ${hva}  forstaatt=${u.forstaatt} avklart=${u.forholdAvklart} avgjort=${kraveneErAvgjort(u)} avsluttet=${avsluttetAvTe(u)}`);
+  for (const n of S) {
+    let b: unknown; try { b = (betegnelse as any)(u, n); } catch (e) { b = String(e); }
+    let v: unknown; try { v = (enighetensVirkning as any)(u, n); } catch (e) { v = String(e); }
+    console.log(n.padEnd(9), JSON.stringify(b), '| enighet:', !!u.spor[n].enighet, 'virkning:', JSON.stringify(v), '| venter:', venterPaaSvar(u, n), 'ikkeGodtatt:', svarIkkeGodtatt(u, n), '| bortfalt:', u.bortfalt[n].krav.length);
+  }
+
+};
+const NEI = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }, JA = { resultat: 'godkjent', grunnlag_varslet_i_tide: true };
+const PENGER = (n: number) => ({ kravposter: [{ gjelder: 'P1', vurdering: 'delvis', godkjent_beloep: n, aksepterer: true }] });
+const DAGER = (iTide: boolean, d: number) => ({ frist_varsel_ok: iTide, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: d });
+const start = () => { const s = sak(); s.send('TE', PAABEROPELSE); s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(300000) }); s.send('TE', FRISTKRAV); vis(s, '1 krevd'); 
+  bh(s, ['forhold', NEI], ['vederlag', PENGER(250000)], ['frist', DAGER(false, 10)]); vis(s, '2 BH: nei, 250 000 subs, for sent, 10 dager subs'); return s; };
+it('A', () => { const s = start();
+  godtar(s, 'vederlag'); vis(s, '3 TE godtar 250 000');
+  bh(s, ['forhold', JA]); vis(s, '4 BH ja til forholdet');
+  bh(s, ['frist', DAGER(true, 10)]); vis(s, '5 BH: i tide, 10 dager');
+  godtar(s, 'frist'); vis(s, '6 TE godtar 10 dager'); });
+it('B', () => { const s = start(); godtar(s, 'vederlag'); godtar(s, 'forhold'); vis(s, 'B TE godtar avslaget'); });
+it('C', () => { const s = start(); godtar(s, 'vederlag'); bh(s, ['forhold', JA]); godtar(s, 'frist'); vis(s, 'C TE godtar fristsvaret mens innsigelsen staar'); });
+it('D', () => { const s = start(); bh(s, ['forhold', JA]); vis(s, 'D BH ja, TE har ikke godtatt noe'); });
+const enig = (s: Sak, m: string) => { const u = s.u(); for (const n of ['vederlag', 'frist'] as Spor[]) console.log('ENIG', m, n, JSON.stringify(u.spor[n].enighet?.grunnlag)?.slice(0, 900)); };
+it('E1', () => { const s = start(); godtar(s, 'vederlag'); enig(s, 'betinget'); bh(s, ['forhold', JA]); godtar(s, 'frist'); enig(s, 'C'); });
+it('E2 33.1', () => { const s = sak(); s.send('TE', PAABEROPELSE); s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(300000) }); s.send('TE', FRISTKRAV);
+  bh(s, ['forhold', JA], ['frist', { ...DAGER(true, 10), vilkar_oppfylt: false }]); vis(s, '33.1 ikke forsinket, 10 subs'); godtar(s, 'frist'); vis(s, '33.1 godtatt'); enig(s, '33.1'); });
+it('E3 uten svar paa forholdet', () => { const s = sak(); s.send('TE', PAABEROPELSE); s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(300000) }); s.send('TE', FRISTKRAV);
+  bh(s, ['vederlag', PENGER(250000)]); godtar(s, 'vederlag'); vis(s, 'E3 BH taus om forholdet, 250 000 godtatt'); });
+it('E4 avslaget godtatt foerst', () => { const s = sak(); s.send('TE', PAABEROPELSE); s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(300000) });
+  bh(s, ['forhold', NEI]); godtar(s, 'forhold'); vis(s, 'E4 avslaget godtatt');
+  const k = s.u().bortfalt.vederlag.krav.at(-1)!; const v = medKravpostIder(PENGER(250000), k);
+  const sv = svar('vederlag', k.id, v, regnUtSvar('vederlag', v, { krav: k, paaberopelse: null } as any, KJERNE.regler));
+  console.log('E4 BH svarer 250 000:', JSON.stringify(s.avvisning ? (s as any).avvisning('BH', { type: 'brev', svar: [sv] }) : s.avvist('BH', { type: 'brev', svar: [sv] }))); });
