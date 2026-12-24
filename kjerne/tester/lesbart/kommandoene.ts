@@ -1000,6 +1000,13 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:iBrevet',
     ],
   ],
+  // VS-U110 og VS-U137 punkt 12: innsigelsene et «i tide» svarer på.
+  [
+    'utledning/innsigelser.ts',
+    'relasjon',
+    'innsigelserAaSvarePaa',
+    ['spor/vederlag/kommando.ts:kanSvareITide', 'kommandoer/nyttelast.ts:sierNoeOmVarselet'],
+  ],
   // VS-U137 punkt 10: innsigelsene byggherren må ta stilling til.
   [
     'utledning/innsigelser.ts',
@@ -1007,10 +1014,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'uavklarteInnsigelser',
     [
       'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
-      'spor/vederlag/kommando.ts:kanSvareITide',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
       'spor/vederlag/kommando.ts:lagIVederlaget',
-      'kommandoer/nyttelast.ts:sierNoeOmVarselet',
     ],
   ],
   [
@@ -1021,14 +1026,11 @@ export const KOMMANDOENE: Lesbar[] = [
       // Leserne i kommandoen før flyttingen til utledningen (VS-U81).
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
-      'spor/vederlag/kommando.ts:kanSvareITide',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
       'spor/vederlag/kommando.ts:lagIVederlaget',
       // VS-U81: utregningen og lagene i utkastet leser innsigelsene som frysingen.
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
-      // VS-U110: en påberopelse før, som svaret på varselet gir opp.
-      'kommandoer/nyttelast.ts:sierNoeOmVarselet',
       'spor/frist/kommando.ts:innsigelsenIFristenMot',
       // VS-U119: lagene i utkastet for et svar lagt til på forholdet.
       'spor/forhold/kommando.ts:lagIForholdet',

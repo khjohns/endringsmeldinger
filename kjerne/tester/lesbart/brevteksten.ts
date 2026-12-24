@@ -839,7 +839,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Saken',
     'relasjon',
     'innsigelseneFoer',
-    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
+    ['frosset/brevdeler.ts:innsigelsenFoer', 'spor/vederlag/tekst.ts'],
   ],
   // VS-U137 punkt 11 og 12: innsigelsen brevet sier om gjelder kravposten.
   [
@@ -848,7 +848,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'uavklart',
     [
       'frosset/brevdeler.ts:innsigelsenFoer',
-      'frosset/brevdeler.ts:gjelderAnnenKravpost',
+      'spor/vederlag/tekst.ts',
       'frosset/frysing.ts:beslutningsgrunnlag',
     ],
   ],
@@ -863,13 +863,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     'relasjon',
     'gjelder hjemmel dokument',
     ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
-  ],
-  // VS-U137 punkt 12: linja sier at innsigelsen for en annen kravpost ikke gjelder denne.
-  [
-    'InnsigelseFoer',
-    'relasjon',
-    'gjelder hjemmel',
-    ['spor/vederlag/tekst.ts:leddISvaretPaaVarselet'],
   ],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   [

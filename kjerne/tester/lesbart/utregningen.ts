@@ -555,12 +555,7 @@ export const UTREGNINGEN: Lesbar[] = [
     ['spor/vederlag/frysing.ts', 'spor/vederlag/tekst.ts', 'frosset/brevtittel.ts'],
   ],
   // OV-U104: brevene lagt til, som gjør rekkefølgen samme dag ukjent.
-  [
-    'Dokument',
-    'relasjon',
-    'id',
-    ['utledning/innsigelser.ts:tilOgMedDagen', 'utledning/innsigelser.ts:posteneIBrevet'],
-  ],
+  ['Dokument', 'relasjon', 'id', ['utledning/innsigelser.ts:tilOgMedDagen']],
   ['regler/svarkontroll.ts:kontrollerForholdet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],
   // D-7, #2035: når svaret på forholdet må ha en begrunnelse, og punktene den kan stå i.
   ['regler/forhold.ts:begrunnelseskravet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],

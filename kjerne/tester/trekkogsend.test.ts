@@ -194,7 +194,13 @@ it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpos
   expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag')).toEqual([]);
   // Innsigelsen etter § 34.3.3 gjaldt P2, og byggherren har ikke svart på P1 med den oppgjørsformen.
   expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toEqual(
-    idene(s).map((gjelder) => ({ gjelder, hjemmel: '34.3.3', dokument: brev, gjortGjeldendeFor }))
+    idene(s).map((gjelder) => ({
+      gjelder,
+      hjemmel: '34.3.3',
+      dokument: brev,
+      gjortGjeldendeFor,
+      annetVarsel: false,
+    }))
   );
 });
 
@@ -212,7 +218,13 @@ it('et svar om et annet varsel og en annen bestemmelse avklarer ikke innsigelsen
   s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], varsel }, p1]));
   expect(innsigelsene(s)[1]).toBe(brev);
   expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toEqual([
-    { gjelder: idene(s)[0], hjemmel: '34.3.3', dokument: brev, gjortGjeldendeFor: [p1.id] },
+    {
+      gjelder: idene(s)[0],
+      hjemmel: '34.3.3',
+      dokument: brev,
+      gjortGjeldendeFor: [p1.id],
+      annetVarsel: false,
+    },
   ]);
 });
 
