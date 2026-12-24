@@ -4078,11 +4078,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '  [...tidligere]\n    .reverse()\n    .map((k) => kravposterI(k).find((q) => q.id === id))',
-        '  tidligere\n    .slice(-1)\n    .map((k) => kravposterI(k).find((q) => q.id === id))',
+        '    tidligere.filter((k) => postenMed(k, id, hjemmel)),',
+        '    tidligere.slice(-1).filter((k) => postenMed(k, id, hjemmel)),',
       ],
     ],
-    mal: ['kan vise til varselet den viste til før trekket'],
+    mal: ['kan ikke vise til et varsel når kravet var varselet før trekket'],
   },
   {
     id: 'F552',
