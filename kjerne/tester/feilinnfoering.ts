@@ -5441,7 +5441,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        "erKravspor(s.spor) ? kravversjonenPaaDagen(p, 'forhold') : null",
+        'erKravspor(s.spor) ? paaberopelsenPaaDagen(p) : null',
         'erKravspor(s.spor) ? u.spor.forhold.gjeldendeKrav : null',
       ],
     ],
@@ -13266,6 +13266,39 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['SL-34: varselet etter punkt 32.2'],
+  },
+  {
+    id: 'F3392a',
+    feilklasse:
+      'et svar lagt til regnes bare mot en påberopelse som står nå, ikke den som sto på dagen (OV-U143)',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [["const sto = alleKravene(u, 'forhold')", 'const sto = u.spor.forhold.krav']],
+    mal: [
+      'gir samme sak (OV-U143, SL-11) > vederlaget',
+      'gir samme sak (OV-U143, SL-11) > fristen',
+      'tilbys i vederlag også når',
+    ],
+  },
+  {
+    id: 'F3392b',
+    feilklasse:
+      'et svar lagt til leses uten avslaget på påberopelsen som senere falt bort, så det ikke er subsidiært (MM-U50)',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [
+      ["const forholdet = beggeDelene(u, 'forhold');", 'const forholdet = [u.spor.forhold];'],
+    ],
+    mal: [
+      'gir samme sak (OV-U143, SL-11) > vederlaget',
+      'gir samme sak (OV-U143, SL-11) > fristen',
+    ],
+  },
+  {
+    id: 'F3392c',
+    feilklasse:
+      'leseren godtar et svar mot en påberopelse som var falt bort da svaret ble sendt (MM-U2)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [[' && stoPaaDagen(falt.get(paaberopelse), sendt(s))', '']],
+    mal: ['er ikke forstått når det viser til påberopelsen før den nye'],
   },
 ];
 /** En kopi av arbeidstreet. */

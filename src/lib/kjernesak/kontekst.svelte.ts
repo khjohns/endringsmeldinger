@@ -81,9 +81,14 @@ export { KRAVTEKSTENE, SVARTEKSTENE } from '#kjerne/kommandoer/kommando.ts';
 
 /**
  * Kravversjonen som var gjeldende på dagen et svar lagt til ble sendt, som svaret gjelder (OV-U98),
- * for svarskjemaet i Varden.
+ * og påberopelsen og svaret på forholdet et svar på vederlag eller frist regnes med, for
+ * svarskjemaene i Varden.
  */
-export { kravversjonenPaaDagen } from '#kjerne/utledning/gjeldende.ts';
+export {
+  kravversjonenPaaDagen,
+  paaberopelsenPaaDagen,
+  svaretPaaForholdetPaaDagen,
+} from '#kjerne/utledning/gjeldende.ts';
 
 /**
  * D-9 i BF-49, OV-U98: svaret kunne godtas på dagen, så en aksept lagt til kan gjelde det (G-7).

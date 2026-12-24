@@ -92,6 +92,7 @@ export function kontrollerSvarene(
   besvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
   medBortfalt: Bakover,
+  paaberopelsenSto: Bakover,
   sendt: GjaldtVedSvaret,
   regler: Regelsett,
   ugyldig: Ugyldig
@@ -110,7 +111,8 @@ export function kontrollerSvarene(
     if (
       erKravspor(s.spor) !== (s.paaberopelse !== null) ||
       (s.paaberopelse !== null &&
-        (alleKrav.get(s.paaberopelse)?.spor !== 'forhold' || !bakover(s.id, s.paaberopelse)))
+        (alleKrav.get(s.paaberopelse)?.spor !== 'forhold' ||
+          !paaberopelsenSto(s.id, s.paaberopelse)))
     )
       ugyldig(s.id, 'svaret viser ikke til en grunnlagsversjon før det');
     // MM-U43 punkt 8: sammenfallet er appens vurdering av samme brev og må stemme med standpunktene.

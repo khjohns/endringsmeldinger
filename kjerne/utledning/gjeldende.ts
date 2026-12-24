@@ -3,7 +3,7 @@
  * mot (OV-U98, OV-U102–OV-U104), og svaret en aksept kan gjelde (KA-U92).
  */
 
-import { kraveneI } from './bortfallet.ts';
+import { alleKravene, beggeDelene, kraveneI, stoPaaDagen } from './bortfallet.ts';
 import { foerDagen } from '../format/leser.ts';
 import type { Krav, Spor, Svar } from '../typer.ts';
 import { avslaarForholdet } from '../spor/forhold/utledning.ts';
@@ -92,11 +92,23 @@ export function sendtFoerGjeldendeSvar(
 /**
  * OV-U98: kravversjonen i rekken som var gjeldende på dagen, etter `kravversjonenGjaldt`, og
  * den siste av dem når to var det samme dag (OV-U104). Uten dag, for et brev fra løsningen, er det
- * den gjeldende kravversjonen. Et svar lagt til regnes mot påberopelsen slik den var da (#2011).
+ * den gjeldende kravversjonen. En kravversjon som er falt bort, er ikke med, fordi den ikke kan
+ * besvares. Påberopelsen et svar i et kravspor regnes mot, er `paaberopelsenPaaDagen`.
  */
 export function kravversjonenPaaDagen({ saken: u, dag }: SakenPaaDagen, spor: Spor): Krav | null {
   if (dag === null) return u.spor[spor].gjeldendeKrav;
   return u.spor[spor].krav.filter((k) => kravversjonenGjaldt(u, k, dag, () => {})).at(-1) ?? null;
+}
+
+/**
+ * OV-U98, OV-U144: påberopelsen et svar på vederlag eller frist sendt på dagen regnes mot. Den som
+ * sto på dagen, også når den senere falt bort fordi forholdet ble påberopt på nytt (#3392). Uten dag
+ * er det den gjeldende.
+ */
+export function paaberopelsenPaaDagen({ saken: u, dag }: SakenPaaDagen): Krav | null {
+  if (dag === null) return u.spor.forhold.gjeldendeKrav;
+  const sto = alleKravene(u, 'forhold').filter((k) => stoPaaDagen(u.bortfall[k.id], dag));
+  return sto.filter((_, i) => gjaldtIKjeden(u, sto, i, dag, () => {})).at(-1) ?? null;
 }
 
 /**
@@ -105,7 +117,7 @@ export function kravversjonenPaaDagen({ saken: u, dag }: SakenPaaDagen, spor: Sp
  * (`hindrerSvaretPaaVarselet`), og vederlaget har etiketten `varsel_kreves_ikke` (OV-U15).
  */
 export function varselEtter3412KrevesIkke(p: SakenPaaDagen): boolean {
-  const paaberopelse = kravversjonenPaaDagen(p, 'forhold');
+  const paaberopelse = paaberopelsenPaaDagen(p);
   return paaberopelse !== null && p.saken.paaberopelserUtenVarsel3412.includes(paaberopelse.id);
 }
 
@@ -140,20 +152,21 @@ export function forholdssvaretPaaDagen(
 /**
  * Svaret på forholdet et svar sendt på dagen fryses med (`forholdssvaretPaaDagen`), mot
  * påberopelsen svaret viser til, eller den som var gjeldende den dagen når svaret ikke er skrevet
- * ennå. Frysingen, forhåndsvisningen og `registreringenStrider` leser det herfra, og visningen
+ * ennå, også når den senere falt bort. Frysingen, forhåndsvisningen og `registreringenStrider` leser det herfra, og visningen
  * (`settForholdssvarene`) leser `forholdssvaretPaaDagen` med samme påberopelse (K7 i #2090).
  * `samme` får hvert svar på forholdet sendt samme dag (OV-U104).
  */
 export function svaretPaaForholdetPaaDagen(
   p: SakenPaaDagen,
-  paaberopelse: Pick<Krav, 'id'> | null | undefined = kravversjonenPaaDagen(p, 'forhold'),
+  paaberopelse: Pick<Krav, 'id'> | null | undefined = paaberopelsenPaaDagen(p),
   samme: (forholdssvaret: string) => void = () => {}
 ): Svar | null {
   const { saken: u, dag } = p;
+  const forholdet = beggeDelene(u, 'forhold');
   return paaberopelse
     ? forholdssvaretPaaDagen(
-        u.spor.forhold.svar,
-        u.spor.forhold.svarUtenforRekken,
+        forholdet.flatMap((s) => s.svar),
+        forholdet.flatMap((s) => s.svarUtenforRekken),
         paaberopelse.id,
         dag,
         (g) => datoenDetBleSendt(u, g),
@@ -174,9 +187,19 @@ export function kravversjonenGjaldt(
 ): boolean {
   const kjede = u.spor[k.spor].krav;
   const i = kjede.findIndex((x) => x.id === k.id);
-  if (i < 0) return false;
+  return i >= 0 && gjaldtIKjeden(u, kjede, i, dag, samme);
+}
+
+/** Kravversjon nummer `i` i `kjede` var sendt på dagen, og den neste var ikke sendt før den. */
+function gjaldtIKjeden(
+  u: Utledning,
+  kjede: readonly Krav[],
+  i: number,
+  dag: string,
+  samme: (med: string) => void
+): boolean {
+  const [k, neste] = [kjede[i], kjede[i + 1]];
   const sendt = datoenDetBleSendt(u, k);
-  const neste = kjede[i + 1];
   return (
     sendt !== null &&
     !foerDagen(dag, sendt, () => samme(k.id)) &&

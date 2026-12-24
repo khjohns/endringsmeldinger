@@ -487,12 +487,20 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/gjeldende.ts',
     'relasjon',
-    'kravversjonenPaaDagen',
+    'paaberopelsenPaaDagen',
     [
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
+      'kommandoer/handlinger.ts:kravversjonGjaldt',
+    ],
+  ],
+  [
+    'utledning/gjeldende.ts',
+    'relasjon',
+    'kravversjonenPaaDagen',
+    [
       // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt. IV-31: posten i det
       // nye kravet som viser til det samme varselet.
       'utledning/innsigelser.ts:lestFor',

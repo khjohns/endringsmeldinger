@@ -49,7 +49,7 @@ import {
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
 import { kontrollerAksepter } from './aksepten.ts';
-import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
+import { avslutningeneI, bortfalletVed, stoPaaDagen } from './bortfallet.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -465,6 +465,14 @@ function utledSporene(
       sendtFoerKravet
     );
   }
+  // OV-U143: et svar lagt til regnes mot påberopelsen som sto da det ble sendt (`paaberopelsenPaaDagen`).
+  const paaberopelsenSto: Bakover = (svar, paaberopelse) => {
+    const s = svareneSomKontrolleres.get(svar);
+    return (
+      stod(svar, paaberopelse) ||
+      (!!s && bakover(svar, paaberopelse) && stoPaaDagen(falt.get(paaberopelse), sendt(s)))
+    );
+  };
   kontrollerSvarene(
     svareneSomKontrolleres,
     alleKrav,
@@ -473,6 +481,7 @@ function utledSporene(
     besvart,
     stod,
     bakover,
+    paaberopelsenSto,
     gjaldtVedSvaret,
     regler,
     ugyldig

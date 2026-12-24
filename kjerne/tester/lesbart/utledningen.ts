@@ -36,6 +36,7 @@ const FALT_BORT = [
   'utledning/registreringen.ts:svaretStrider',
 ];
 const BORTFALLET = 'utledning/bortfallet.ts';
+const PAABEROPELSEN_PAA_DAGEN = 'utledning/gjeldende.ts:paaberopelsenPaaDagen';
 const AKSEPTEN = `${BORTFALLET}:akseptenAvAvslaget`;
 const SENDT_ETTER = `${BORTFALLET}:sendtEtter`;
 
@@ -59,7 +60,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Avslutning', 'relasjon', 'spor', [SVARENE_FOER]],
   // OV-U104: rekkefølgen for brevene fra løsningen samme dag er rekkefølgen i journalen.
   ['Avslutning', 'relasjon', 'dokument', [SENDT_ETTER]],
-  ['Bortfall', 'relasjon', 'fra', [SLIK_DEN_STO]],
+  ['Bortfall', 'relasjon', 'fra', [BORTFALLET]],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],
   ['Sporelement', 'relasjon', 'id dokument spor', [BORTFALLET]],
@@ -95,9 +96,10 @@ export const UTLEDNINGEN: Lesbar[] = [
       UAVHENGIG,
       STANDPUNKTENE,
       SLIK_DEN_STO,
+      PAABEROPELSEN_PAA_DAGEN,
     ],
   ],
-  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, STANDPUNKTENE]],
+  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, STANDPUNKTENE, PAABEROPELSEN_PAA_DAGEN]],
   [`${SVARENE_FOER}(bortfall)`, 'relasjon', '*', [SVARENE_FOER]],
   [`${UAVHENGIG}(bortfall)`, 'relasjon', '*', [UAVHENGIG]],
   // MM-U43 punkt 9: et svar uten virkning gir ikke opp en innsigelse.
@@ -129,6 +131,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['spor/forhold/utledning.ts', 'relasjon', 'godtattAvslag', [AKSEPTEN]],
   [`${TRUKKET_FOR_SEG}(bortfall)`, 'relasjon', '*', [TRUKKET_FOR_SEG]],
   [BORTFALLET, 'relasjon', 'falletVedEgetTrekk', [KRAVENE]],
+  [
+    BORTFALLET,
+    'relasjon',
+    'stoPaaDagen',
+    [PAABEROPELSEN_PAA_DAGEN, SLIK_DEN_STO, 'utledning/utled.ts:utledSporene.paaberopelsenSto'],
+  ],
   [BORTFALLET, 'relasjon', 'svareneI', ['utledning/innsigelser.ts']],
   ['format/leser.ts', 'kontekst', 'dagenSendt', [BORTFALLET]],
   ['utledning/dagene.ts', 'relasjon', 'datoenDetBleSendt', [BORTFALLET, SLIK_DEN_STO]],
@@ -159,6 +167,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/frist/kommando.ts',
       'spor/vederlag/kommando.ts',
       'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
+      PAABEROPELSEN_PAA_DAGEN,
+      'utledning/gjeldende.ts:svaretPaaForholdetPaaDagen',
       'utledning/predikater.ts',
       'utledning/telling.ts:stillingen',
     ],
