@@ -155,7 +155,7 @@ Disse kravene gjelder alle faser. Kilden står i parentes.
    parkerer gamle jobber. En retry leverer samme dokument, ikke et nytt fra
    siste sakstilstand.
 7. **Levering har en ærlig kontrakt.** Usikkert eksternt utfall parkeres og
-   varsles. En ny worker antar ikke at en gammel worker har stoppet. Lokal
+   varsles når løsningen ikke kan finne ut hva som skjedde. En ny worker antar ikke at en gammel worker har stoppet. Lokal
    kvittering krever gyldig lease-token. Eldre statusjobber overstyrer ikke
    nyere ønsket tilstand. Leveransen er levert når alle obligatoriske
    operasjoner er kvittert. Ingen garanti om nøyaktig én ekstern effekt.
@@ -174,6 +174,13 @@ Disse kravene gjelder alle faser. Kilden står i parentes.
     (`AGENTS.md`).
 12. **Det finnes ikke noe defaultprosjekt.** Ukjent prosjekt betyr ingen tilgang
     (`AGENTS.md`, 5a).
+
+> **Merknad 2026-12-24 til invariant 7:** Leddet «når løsningen ikke kan finne
+> ut hva som skjedde» er nytt. Oppdragsgiver 24.12, ordrett: «Ja, prøv igjen
+> (anbefalt)», med «Hvert steg ser først etter det som alt finnes i Catenda.
+> Svakhet: Fullfører Catenda et kall etter at vi har gitt opp å vente, kan det
+> bli en kopi. Det kan skje i dag også.» Forkastet: «Nei, stopp og varsle»
+> ([#3436](https://github.com/khjohns/endringsmeldinger/issues/3436#issuecomment-8021853062)).
 
 > **Merknad 2026-10-09 til invariant 9:** For KOE-, EO- og forseringssakene
 > gjelder kompatibiliteten fra KOE-byttet, mellom TS-versjoner. TS-kjernen
