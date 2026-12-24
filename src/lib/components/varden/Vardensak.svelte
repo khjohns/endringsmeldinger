@@ -2609,8 +2609,7 @@
     margin-bottom: var(--spacing-4);
   }
   /* Uten Arbeidsflate står meldingen rett på bakgrunnen, som i brevkontrollen. */
-  .arbeid:not(:has(:global(.sporlesing), :global(.skjemaflate)))
-    > :is(.melding, .uten-paaberopelse) {
+  .arbeid:not(:has(:global(.sporlesing), :global(.skjemaflate))) > :is(.melding, .skjemaet) {
     --meldingsflate: var(--surface);
   }
   .arbeid:has(:global(.kvittering)) {

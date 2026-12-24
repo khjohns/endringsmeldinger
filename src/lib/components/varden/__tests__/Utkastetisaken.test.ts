@@ -70,7 +70,7 @@ async function medJournal(
 /** Saken i demoforløpet. Sendingen venter til `slipp` kalles, og feiler når den får en feil. */
 async function medForsinketSending(forloep: string, punkt: string, part: Part, spor: Spor) {
   const demosak = lagDemosak(finnForloep(forloep)!, punkt, part);
-  let slipp = (_feil?: Error) => {};
+  let slipp: (feil?: Error) => void = () => {};
   const venter = new Promise<void>((ja, nei) => (slipp = (feil) => (feil ? nei(feil) : ja())));
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
