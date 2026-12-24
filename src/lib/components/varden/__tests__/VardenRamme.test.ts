@@ -300,7 +300,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     );
     expect(forholdet.querySelector('.kortnavn')?.textContent).toBe('Forholdet');
     // Media-spørringene leses av stilen, fordi jsdom ikke regner ut dem.
-    const stil = readFileSync('src/lib/components/varden/Vardensak.svelte', 'utf8');
+    const stil = readFileSync('src/lib/components/varden/Saksomslag.svelte', 'utf8');
     const blokk = (start: string) => {
       const fra = stil.indexOf(start);
       return stil.slice(fra, stil.indexOf('\n  }\n', fra));

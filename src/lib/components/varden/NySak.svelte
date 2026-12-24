@@ -14,7 +14,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
-  import type { NySakIPanelet } from './Vardensak.svelte';
+  import type { NySakIPanelet } from './Saksomslag.svelte';
   import { PROGRAMFEIL } from '#lib/kjernesak/kontekst.svelte.ts';
   import { Nysaksending } from './nysaksending.svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';

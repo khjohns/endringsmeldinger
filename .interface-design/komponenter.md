@@ -64,6 +64,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Rapportledd`](../src/lib/components/varden/Rapportledd.svelte) | 2 | En tekst i rapporten med saker leseren kan gå til (U-5 og U-16 i BF-53): linja under tittelen og regnestykket bak et nøkkeltall. |
 | [`Rapportsak`](../src/lib/components/varden/Rapportsak.svelte) | 2 | Saken i en rad i rapporten: koden som lenke til saken, tittelen og linja under (U-5, U-8 og U-16 i BF-53). |
 | [`Rettingslinjer`](../src/lib/components/varden/Rettingslinjer.svelte) | 2 | Datoene for et varsel eller et krav TE har lagt til som korrespondanse, under brevet i tråden (U-1 og U-5 i BF-50): ved brevet med varselet eller kravet datoen som gjelder med brevet den kommer fra, og tidligere rettinger, med «Rett datoen» når kjernen tilbyr den. |
+| [`Saksomslag`](../src/lib/components/varden/Saksomslag.svelte) | 2 | Panelet til venstre i saken: saksomslaget med saken, sporene og partene, og det samme for et skjema før saken finnes (panel B i `vederlagsoversikt.html`, #1899, #2994). |
 | [`Samlettekst`](../src/lib/components/varden/Samlettekst.svelte) | 2 | Tekst i brevblanketten der beløp, dager, postnumre, bestemmelser og koder ikke deles ved linjeskift (#3165). |
 | [`Sammekorrespondanse`](../src/lib/components/varden/Sammekorrespondanse.svelte) | 3 | Valget av korrespondansen motparten har lagt til, som korrespondansen som legges til er samme korrespondanse som (OV-U131). |
 | [`Sendeknapp`](../src/lib/components/varden/Sendeknapp.svelte) | 4 | Primærknappen i et skjema, med sendehindringen under (system.md, «En knapp er aldri sperret», #2118). |
@@ -92,7 +93,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 6 | Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). |
 | [`Valg`](../src/lib/components/varden/Valg.svelte) | 11 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
 | [`Valgfri`](../src/lib/components/varden/Valgfri.svelte) | 5 | Teksten i en label eller et spørsmål over et valgfritt felt, med «Valgfri» til høyre på linja (system.md, «Et valgfritt felt har «Valgfri» til høyre», oppdragsgiver 16.11). |
-| [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 5 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |
+| [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 4 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |
 | [`Varseldatoer`](../src/lib/components/varden/Varseldatoer.svelte) | 4 | Datoene ved spørsmålet om varselet i svarskjemaet: når TE ble klar over forholdet, når varselet og kravet ble sendt, og tiden til varselet, eller til kravet når det er varselet. |
 | [`Varselmaaten`](../src/lib/components/varden/Varselmaaten.svelte) | 2 | Varselet sendes i brevet som normalsvar, og lenken «Legg til et varsel du har sendt før» åpner feltene for korrespondansen. |
 | [`Varselrader`](../src/lib/components/varden/Varselrader.svelte) | 2 | Varslene i ett brev som rader (`varselrader.ts`), felles for varselskjemaet i vederlaget (BF-37, prototypen `varsler-i-ett-brev.html#varsler`) og korrespondansen lagt til (U-5 i BF-49, #3137). |
