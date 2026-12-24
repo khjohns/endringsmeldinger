@@ -104,6 +104,8 @@ const BARE_I_MINNET = {
       'F-MM-U20d-kontroll',
       'F-MM-U20e',
       'F-MM-U20f',
+      'F-MM-U20l',
+      'F-MM-U20m',
       'F-MM-U20g',
       'F-MM-U20h',
       'F-MM-U20i',
