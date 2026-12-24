@@ -1,6 +1,6 @@
 # Modellen for hele saken
 
-24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). Forsøk, ikke vedtak. Fila skal kunne leses alene. Koden er [`entydig/saken.ts`](entydig/saken.ts), 140 linjer, med de samme navnene. [Vedtaksteksten](vedtaket.md) er utkast 9 og er ikke rettet. Setningene som må endres, står [nederst](#setningene-i-vedtaket-som-må-endres).
+24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). Forsøk, ikke vedtak. Fila skal kunne leses alene. Koden er [`entydig/saken.ts`](entydig/saken.ts), 149 linjer, med de samme navnene. [Vedtaksteksten](vedtaket.md) er utkast 9 og er ikke rettet. Setningene som må endres, står [nederst](#setningene-i-vedtaket-som-må-endres).
 
 Hver påstand er merket **bevist**, **kjørt** eller **antatt**.
 
@@ -14,7 +14,7 @@ En sak er en mengde utsagn med avsender og dato. Det er tre slag:
 
 Endringsordren er et fjerde utsagn som står når den er gitt. Alt annet regnes ut. Bare én regel knytter forholdet til kravene:
 
-> **Når totalentreprenøren trekker påberopelsen eller godtar avslaget på forholdet, er alt de har krevd til da, frafalt.** Et krav de sender senere, står.
+> **Når totalentreprenøren trekker påberopelsen eller godtar avslaget på forholdet, er alt de har krevd til da, frafalt.** Et krav de sender senere, står. Etter et godtatt avslag kan de også godta et beløp byggherren svarer, og da står den kravposten igjen.
 
 Ingen definisjon leser rekkefølgen av brevene, heller ikke innenfor samme dag.
 
@@ -28,9 +28,9 @@ Ingen definisjon leser rekkefølgen av brevene, heller ikke innenfor samme dag.
 | --- | --- | --- |
 | Gir forholdet rett til noe? | påberopelsen | ja, nei eller «frafaller pålegget» |
 | Kom varselet i tide? | varselet og kravposten | ja, eller nei (en *innsigelse*) |
-| Hva er beløpet når nøyaktig varslene F kom for sent? | versjonen av kravet, kravposten og F | kroner eller dager |
+| Hvordan skal kravposten gjøres opp når nøyaktig varslene F kom for sent? | versjonen av kravet, kravposten og F | en fast sum, dager, enhetspriser, justerte enhetspriser eller regningsarbeid. Eller «gi oss et tilbud», som ikke er et oppgjør og ikke kan godtas (OV-U115 punkt 5a og 25) |
 
-Er F tom, er spørsmålet hva beløpet er når alle varslene kom i tide. Sier byggherren noe om et varsel uten å nevne en kravpost, gjelder det alle som bygger på varselet, også nye.
+Er F tom, er spørsmålet hva oppgjøret er når alle varslene kom i tide. *Beløpet* i resten av teksten er oppgjøret når det er en fast sum eller dager. Sier byggherren noe om et varsel uten å nevne en kravpost, gjelder det alle som bygger på varselet, også nye.
 
 **For ett spørsmål q:**
 
@@ -49,16 +49,17 @@ Er F tom, er spørsmålet hva beløpet er når alle varslene kom i tide. Sier by
 | **G(p)** | Varslene i V(p) som byggherren nå har en innsigelse mot. Etter 34.4 er det en merknad og ikke en innsigelse |
 | **åpen** | En innsigelse i G(p) er åpen til den er godtatt |
 | **tapt(p)** | Alle varslene i V(p) etter én og samme bestemmelse som gir tap, er i G(p) |
-| **avklart(p)** | Ingen når en innsigelse i G(p) er åpen eller ikke avklart. Ellers 0 når p er tapt, og enig(beløpet når nøyaktig G(p) kom for sent) når den ikke er det |
+| **avklart(p)** | Ingen når en innsigelse i G(p) er åpen eller ikke avklart. Ellers 0 når p er tapt, og enig(oppgjøret når nøyaktig G(p) kom for sent) når den ikke er det |
 
-Summen er de avklarte kravpostene lagt sammen. Hver kravpost avgjøres altså før summen.
+Summen er de avklarte faste summene lagt sammen. Kravposter som er avklart uten et beløp, står for seg, og anslaget er bare en opplysning. Hver kravpost avgjøres før summen.
 
 **For forholdet og kravene:**
 
 | Navn | Definisjon |
 | --- | --- |
 | **gitt opp på dag d** | Totalentreprenøren trakk påberopelsen dag d, eller godtok dag d det siste avslaget, og byggherren sto da ved det |
-| **kravet i et spor** | Den siste versjonen, når den ikke er trukket, og forholdet ikke er gitt opp samme dag eller senere. To versjoner fra samme dag: ikke avklart hvilken |
+| **kravet i et spor** | Den siste versjonen, når den ikke er trukket, med kravpostene som ikke er frafalt. To versjoner fra samme dag: ikke avklart hvilken |
+| **frafalt** | Forholdet er gitt opp samme dag som, eller etter, det siste totalentreprenøren sa om kravposten. De har sagt noe når de sendte kravet. Etter et godtatt avslag har de også sagt noe når de godtok et svar på oppgjøret |
 | **forholdet** | *Trukket*, når det siste var et trekk. *Enige om avslaget*, når det siste var en godtakelse av et avslag byggherren fortsatt står ved. Ellers det byggherren nå sier, eller *venter på svar* |
 | **åpen sak** | Et krav står, eller forholdet er verken trukket eller et avslag partene er enige om (OV-U147) |
 
@@ -85,19 +86,19 @@ Summen er de avklarte kravpostene lagt sammen. Hver kravpost avgjøres altså f�
 Hypotesen var at de tre slagene er nok, og at «falt bort» bare er et ord for hva svarene er akkurat nå. Et krav skulle ikke telle så lenge partene er enige om avslaget, eller når påberopelsen det viser til, ikke er den siste (**C**).
 
 - **De tre slagene er nok** for forholdet, varslene, kravene, trekk, ny påberopelse og lukking (kjørt på fasiten).
-- **«Akkurat nå» holder ikke.** Godtakelsen av avslaget er to ting: en enighet om forholdet, som gjelder så lenge byggherren står ved avslaget, og et avkall på kravene, som virker den dagen den blir sendt. HF-U35 punkt 1 sier det siste, og OV-U146 punkt 2 bygger på begge.
+- **«Akkurat nå» holder ikke.** Godtakelsen av avslaget er to ting: en enighet om forholdet, som gjelder så lenge byggherren står ved avslaget, og et avkall på kravene, som virker fra dagen den ble sendt. HF-U35 punkt 1 sier det siste, og OV-U146 punkt 2 bygger på begge.
 
-**Kjørt**, med [fasiten](entydig/fasit.ts) committet før modellen (`a373442`). 29 forløp, der to ikke er vedtatt:
+**Kjørt**, med [fasiten](entydig/fasit.ts) committet før modellen (`a373442`, og rad 30–37 i `c758d02`). 38 forløp, der seks ikke er vedtatt. Rad 38 kom til da prøven fant det forløpet:
 
 | Regel | Kravene når avslaget godtas | Avvik fra vedtakene |
 | --- | --- | --- |
-| **A** | Frafalt, men et senere svar på selve kravet holder det i live | Ingen utenom rad 3 og 4 |
-| **B** (modellen) | Frafalt | Ingen utenom rad 3 og 4 |
+| **A** | Frafalt, men et senere svar på kravposten holder den i live | Ingen utenom rad 3, 4 og 31 |
+| **B** (modellen) | Frafalt til totalentreprenøren selv sier noe om dem | Ingen utenom rad 3, 4 og 31 |
 | **C** uten påberopelsen kravet viser til | Teller ikke så lenge partene er enige om avslaget | 2, 5, 8, 12, 13, 19 og 23 |
 | **C** slik den ble bestilt | Som over, og bare når påberopelsen er den siste | 2, 5, 13, 16, 17, 18, 19 og 23 |
-| **D** | Å godta avslaget er det samme som å trekke påberopelsen | 2, 3, 13, 19, 21 og 23 |
+| **D** | Å godta avslaget er det samme som å trekke påberopelsen | 2, 3, 13, 19, 21, 23 og 31 |
 
-I rad 3 og 4 gir vedtakene selv to svar, etter når e-posten legges til. Ingen regel som ikke leser rekkefølgen, kan oppfylle begge.
+I rad 3, 4 og 31 gir vedtakene selv to svar, etter når e-posten legges til. Ingen regel som ikke leser rekkefølgen, kan oppfylle begge.
 
 De sterkeste moteksemplene mot C:
 
@@ -110,33 +111,88 @@ De sterkeste moteksemplene mot C:
 
 ## A, B og C mot hverandre
 
-Eksemplet i OV-U146: Kravet på 300 000 kr 1.2, avslaget 10.2 og godtakelsen 20.2. Byggherren sier ja til forholdet og 250 000 kr 1.3.
+Eksemplet i OV-U146: Kravet på 300 000 kr 1.2, avslaget 10.2 og godtakelsen 20.2.
 
-| | A | B | C |
+| Byggherren svarer 1.3 | A | B | C |
 | --- | --- | --- | --- |
-| Kravet på 300 000 kr | Står | Må sendes på nytt | Står |
-| Sier byggherren bare ja til forholdet | Må sendes på nytt | Må sendes på nytt | Står |
-| Kan et krav komme tilbake uten at totalentreprenøren sender det? | Ja | **Nei** | Ja |
-| Egenskaper som brytes, av ni (kjørt, 32 733 forløp) | 2 | **0** | 3 |
+| Ja til forholdet og 250 000 kr | Kravet på 300 000 kr står | Frafalt. Totalentreprenøren kan godta 250 000 kr, eller kreve 300 000 kr på nytt | Kravet står |
+| Ja til forholdet og hele kravet | Avklart, 300 000 kr | Avklart når totalentreprenøren godtar | Avklart, 300 000 kr |
+| Bare ja til forholdet | Må sendes på nytt | Må sendes på nytt | Kravet står |
+| Fortsatt nei, og 200 000 kr som før | Kravet på 300 000 kr står igjen | Fortsatt frafalt | Fortsatt frafalt |
+| **Egenskaper som brytes**, av elleve (kjørt, 32 733 forløp) | 2 | **0** | 3 |
 
-**B er den eneste mulige regelen** når disse fire kravene skal gjelde (bevist, bevis 6):
+**B er den eneste mulige regelen** når disse fire kravene skal gjelde etter et godtatt avslag (bevist, bevis 6):
 
-1. Rett etter at forholdet er gitt opp, står ingen krav (OV-U144 punkt 2).
-2. Et krav kommer ikke tilbake med et senere brev som ikke sender det på nytt (OV-U144 punkt 3, OV-U146 punkt 2).
-3. Et krav sendt senere, eller i en sak der forholdet aldri er gitt opp, står til det trekkes eller erstattes (OV-U144 punkt 4).
+1. Rett etter godtakelsen står ingen kravposter (OV-U144 punkt 2).
+2. En kravpost kommer ikke tilbake uten et senere brev fra totalentreprenøren om den.
+3. En kravpost totalentreprenøren har krevd, eller godtatt et svar på, etter den siste godtakelsen, står til den trekkes eller erstattes.
 4. Rekkefølgen brevene legges til i, betyr ikke noe.
 
-A og C bryter krav 2, og C bryter også krav 3. **Valget er derfor ett spørsmål: Skal et krav kunne komme tilbake uten at totalentreprenøren sender det på nytt?**
+A og C bryter krav 2, og C bryter også krav 3.
 
 **Det sterkeste mot C, utenom vedtakene:** Et fristkrav på 20 dager som er 100 dager gammelt, venter plutselig på svar fordi byggherren sa ja til forholdet. Byggherren har ikke fått noe nytt krav, og må etter punkt 33.7 svare i tide for å beholde innvendingene sine. En gammel enighet om et beløp gjelder også igjen.
 
-**Det sterkeste mot A:** Kravet avhenger av noe den andre parten sier senere. Når godtakelsen er lagt til først, viser løsningen ikke noe krav å svare på. Da kan svaret som holder kravet i live, ikke gis i løsningen, og rekkefølgen betyr noe igjen (antatt, etter Codex i [#3425](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8035112886)). Byggherren kan også gjenta et gammelt svar og få kravet til å stå igjen (kjørt).
+### Forsøkene på å velte B
 
-**Det sterkeste mot B:** I eksemplet har byggherren nettopp sagt 250 000 kr. Når totalentreprenøren legger til sin egen e-post fra 20.2, faller kravet og beløpet ut av summene, og begge må sende sitt på nytt. Skaden er mindre enn den ser ut til: Bare avsenderen kan legge til e-posten, løsningen kan si fra før den legges til, og det nye kravet kan vise til det gamle varselet (OV-U148).
+Den første utgaven av B sa at bare et nytt krav teller. **Den ble veltet:** Partene er enige om 250 000 kr 5.3. Så legges den gamle e-posten fra 20.2 til, og enigheten forsvinner. Totalentreprenøren kunne heller ikke godta 250 000 kr uten å sende kravet på nytt. Begge deler er rettet ved at en godtakelse også er noe totalentreprenøren selv sier om kravposten. Resten er kjørt mot den nye utgaven:
 
-**Hvorfor svarte oppdragsgiver at kravet må sendes på nytt?** Svaret var «A på alle» på tre spørsmål, uten en egen begrunnelse. Grunnene står i det som ble lagt fram: Godtakelsen er et avkall, og byggherren skal slippe at en tidligere subsidiær godkjenning plutselig virker ([Codex i #3314](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981788079), forløp 8). Alternativ A i punkt 1 var begrunnet med at totalentreprenøren ellers mister et krav byggherren nettopp har godkjent.
+| Forsøket | Utfallet |
+| --- | --- |
+| **Byggherrens tilbud etter avkallet** | Totalentreprenøren kan godta det uten å sende kravet på nytt (rad 30). Det følger av «det siste parten selv har sagt». Regelen må bare si at det å godta et beløp er å si noe om kravposten |
+| **Et beløp fra før avkallet** | Kan også godtas etterpå, så lenge byggherren ikke har sagt noe annet (rad 32). Byggherren kan mene at det gamle beløpet falt bort. Vil vi hindre det, trengs en regel til |
+| **Bare den ene kravposten godtas** | Bare den står igjen (rad 35) |
+| **Svar på et krav som er frafalt** | Må kunne legges til, uansett når. Det endrer ikke om kravet står. Sperres det, betyr rekkefølgen noe igjen. Det gjelder like mye for A |
+| **Krav og godtakelse av avslaget samme dag** | Frafalt (rad 6, SL-08). Det samme gjelder et beløp og et avslag som godtas samme dag (rad 33) |
+| **Godtakelse og ny påberopelse samme dag** | Den nye står, når brevet sier «på nytt» (rad 27) |
+| **Avkallet legges til sist, etter byggherrens svar** | Det samme som når det legges til først. Totalentreprenøren ser byggherrens beløp og kan godta det |
+| **… etter at totalentreprenøren har godtatt et beløp** | Enigheten står (egenskapen «enighet», kjørt) |
+| **… etter en endringsordre** | Ordren står. Avkallet vises med datoen, men endrer ikke ordren (bare at ordren står, er kjørt) |
+| **Påberopelsen er trukket** | Da er det ikke noe beløp å godta (rad 38, OV-U146 punkt 2) |
 
-**Anbefaling: B.** 80 % sikker. Bare OV-U146 punkt 1 må endres for dette.
+**Den senere datoen:** Godtar totalentreprenøren beløpet, er det ingen ny dato. Sendes kravet på nytt, kan det vise til det gamle varselet, også når det første kravet selv var varselet (OV-U148). Det som står igjen, er dagene etter 33.6.1, der hver versjon er et eget varsel. Det gjelder alle nye versjoner. Byggherren kan også hevde at spørsmålet er avgjort med avkallet. Det avgjør ikke løsningen.
+
+### A prøvd rettferdig
+
+A er B med ett ledd til: «eller byggherren har svart på den siden». A trenger altså ikke flere begreper, og rekkefølgen betyr ikke noe når svaret alltid kan legges til. Den tidligere innvendingen om det gjaldt sperren, og ikke A.
+
+- **Der A er bedre:** Totalentreprenøren vil fortsatt ha 300 000 kr, og byggherren har svart 250 000 kr. Med A står uenigheten som den er. Med B må kravet sendes på nytt, og byggherren må svare en gang til. Godtar byggherren hele kravet, trenger totalentreprenøren med B ett klikk for at det skal være avklart.
+- **Der A er dårligere:** Byggherren gjentar «fortsatt nei, og 200 000 kr hvis forholdet gir rett». Med A står kravet på 300 000 kr igjen, uten at totalentreprenøren har bedt om det. De har selv sagt fra seg kravet, og byggherren må nå passe på fristene igjen (kjørt).
+
+### Hvorfor svarte oppdragsgiver at kravet må sendes på nytt?
+
+Svaret var «A på alle» på tre spørsmål. Spørsmålet begrunnet det ikke, og sa ikke at punkt 1 og 2 gir ulikt svar for de samme brevene. Grunnen finnes bare i [Codex-sparringen i #3314](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981788079), forløp 8: Byggherren skal slippe at en tidligere subsidiær godkjenning plutselig virker.
+
+**Anbefaling: B.** 80 % sikker. For dette må OV-U146 punkt 1 endres.
+
+## Utkast til spørsmålet til oppdragsgiver
+
+> **Skal et krav totalentreprenøren har sagt fra seg, komme tilbake fordi byggherren svarer på det?**
+>
+> *Eksempel:* Totalentreprenøren krever 300 000 kr 1. februar. Byggherren avslår forholdet. Totalentreprenøren godtar avslaget 20. februar. 1. mars skriver byggherren at det likevel er en endring, og at 250 000 kr er riktig.
+>
+> | | Nei (anbefalt) | Ja |
+> | --- | --- | --- |
+> | Kravet på 300 000 kr | Er frafalt | Står |
+> | Totalentreprenøren er fornøyd med 250 000 kr | Godtar beløpet, og det er avklart | Det samme |
+> | Totalentreprenøren vil ha 300 000 kr | Sender kravet på nytt, og byggherren svarer på nytt | Trenger ikke gjøre noe |
+> | Byggherren sier bare ja til forholdet | Kravet må sendes på nytt | Det samme |
+>
+> Svaret er det samme uansett når e-posten fra 20. februar legges til.
+>
+> - **Hvorfor nei:** Totalentreprenøren har selv gitt kravet fra seg. Bare de kan ta det opp igjen.
+> - **Sterkest mot nei:** Byggherren har nettopp svart på kravet. Vil totalentreprenøren ha mer enn 250 000 kr, må begge sende et brev til om det samme.
+> - **Sterkest mot ja:** Skriver byggherren bare «fortsatt nei, men 200 000 kr hvis det var en endring», står hele kravet på 300 000 kr igjen, uten at totalentreprenøren har bedt om det.
+> - **Hvor sikker:** 80 %.
+> - **Du har svart før:** 23.12 svarte du at kravet står når e-posten legges til etter byggherrens svar, og at det må sendes på nytt når den legges til før. De samme brevene ga da to svar. Det sa ikke spørsmålet.
+
+## Kravposter uten et beløp
+
+En kravpost etter enhetspriser eller som regningsarbeid har ikke noe beløp, bare et anslag (OV-U115 punkt 2, 5 og 19). **Det holder å gjøre svaret mer generelt.** Spørsmålet er hvordan kravposten skal gjøres opp, og det trengs ingen ny regel for hvem som er enige. Fasiten på 17 forløp er lest av OV-U115 og svaret 24.12 ([`oppgjoeret.ts`](entydig/oppgjoeret.ts), kjørt).
+
+1. **«Begrenset» uten et beløp.** Byggherren svarer på oppgjøret for det tilfellet at varselet kom for sent, for eksempel «regningsarbeid». Hva begrensningen er, følger av spørsmålet og vises ved siden av. Løsningen regner den ikke ut (OV-U115 punkt 23). Har byggherren ikke svart for det tilfellet, er kravposten ikke avklart, som for en fast sum. *Skjemaet kan fylle ut den samme oppgjørsformen, så ingen må skrive den to ganger.*
+2. **Bevisene holder.** De spør bare om to verdier er like, aldri hvor store de er. Byttes alle beløpene mot navn, blir svarene de samme (kjørt, 18 461 forløp). Bare krav 3 måtte endres: Summen er de faste summene. Er en kravpost avklart uten et beløp, må løsningen vise det ved summen.
+3. **Enige om beløpet, men ikke om oppgjørsformen, finnes ikke.** Beløpet er en del av verdien: «Fast sum, 100 000 kr» og «enhetspriser» er to ulike svar. Mener byggherren at en fast sum ikke er riktig form, sier de ikke noe om beløpet (OV-U115 punkt 24).
+4. **En innsigelse i begrunnelsen hindrer ikke at kravposten er avklart,** for løsningen leser ikke begrunnelsen. For regningsarbeid er skaden liten: Bare oppgjørsformen er avklart, og mengder, priser og kostnader er ikke godkjent (OV-U115 punkt 5). For en fast sum er hele beløpet avklart. Visningen må derfor vise at det er en begrunnelse. Vil byggherren ikke være enig i oppgjørsformen, må de svare en annen.
 
 ## Kravene
 
@@ -144,8 +200,8 @@ A og C bryter krav 2, og C bryter også krav 3. **Valget er derfor ett spørsmå
 | --- | --- | --- |
 | 1 | Rekkefølgen brevene legges til i, betyr ikke noe | Bevist (1) og kjørt |
 | 2 | Hvert spørsmål har ett svar, ikke noe svar, eller er uttrykkelig ikke avklart | Bevist (2) |
-| 3 | Summen er de avklarte kravpostene lagt sammen | Definisjon |
-| 4 | Det som sies om varselet, endrer ikke om partene er enige om et beløp, og omvendt | Bevist (3) og kjørt |
+| 3 | Summen er de avklarte faste summene lagt sammen. Kravposter avklart uten beløp står for seg | Definisjon |
+| 4 | Det som sies om varselet, endrer ikke om partene er enige om et beløp, og omvendt, *så lenge det samme kravet står* | Bevist (3) og kjørt |
 | 5 | Et utsagn om én kravpost rører ikke de andre, *innenfor en versjon* av kravet | Bevist (3) og kjørt |
 | 6 | Den ene parten endrer ikke det den andre har sagt. Hvilket svar som *teller*, avhenger av versjonen totalentreprenøren velger | Bevist (3) og kjørt |
 | 7 | Ingenting er avklart uten at begge har sagt noe | Bevist (4) og kjørt |
@@ -156,7 +212,7 @@ A og C bryter krav 2, og C bryter også krav 3. **Valget er derfor ett spørsmå
 | 12 | Vedtaksteksten sier det samme som modellen | Kjørt for utkast 9 med to lesere ([entydig.md](entydig.md)). Teksten må rettes etter denne modellen |
 | 13 | Svarene er rettslig riktige | Ikke avklart. Modellen viser det ikke |
 | 14 | **Nytt.** Det kan alltid bli avklart: Sier byggherren ja til alt, er hele kravet avklart. Godtar totalentreprenøren alt byggherren sier, er det også avklart | Bevist (4) og kjørt |
-| 15 | **Nytt.** Et krav kommer aldri tilbake med et senere brev som ikke sender det på nytt, og et senere brev fra byggherren tar aldri bort et krav | Bevist (6) og kjørt |
+| 15 | **Nytt.** En kravpost kommer aldri tilbake uten et senere brev fra totalentreprenøren om den, og et senere brev fra byggherren tar aldri bort et krav | Bevist (6) og kjørt |
 
 ## Bevisene
 
@@ -174,9 +230,9 @@ A og C bryter krav 2, og C bryter også krav 3. **Valget er derfor ett spørsmå
 - Sier de én ting, a, gjelder en tidligere godtakelse bare når tilstanden var «a er godtatt». Ellers gjelder bare en godtakelse fra den nye dagen.
 - Sier de ingenting, står det de sa. En godtakelse virker når det var én ting. Viser den til et svar byggherren ikke lenger står ved, virker den ikke og kan heller aldri virke senere.
 
-Den nye tilstanden avhenger altså bare av den forrige og av den nye dagen. Hver mengde kan bygges opp dag for dag, og etter bevis 1 er resultatet det samme uansett rekkefølge. *Det forutsetter* at utsagnene er gyldige, og at beløp bare sammenlignes med om de er like. Automaten er skrevet for seg i [`automat.ts`](entydig/automat.ts) og stemmer med modellen for alle 833 224 forløp på opptil fem dager (kjørt). Hver tilstand nås med to brev. Forløp med fire brev har derfor alle overgangene, unntatt fra «godtatt» til en dag med både to ulike svar og en godtakelse. Den har automaten. Avklart(p) er en funksjon av tilstandene, så beviset gjelder også kravposten.
+Den nye tilstanden avhenger altså bare av den forrige og av den nye dagen. Hver mengde kan bygges opp dag for dag, og etter bevis 1 er resultatet det samme uansett rekkefølge. *Det forutsetter* at utsagnene er gyldige, og at verdiene bare sammenlignes med om de er like. De trenger ikke være tall. Automaten er skrevet for seg i [`automat.ts`](entydig/automat.ts) og stemmer med modellen for alle 833 224 forløp på opptil fem dager (kjørt). Hver tilstand nås med to brev. Forløp med fire brev har derfor alle overgangene, unntatt fra «godtatt» til en dag med både to ulike svar og en godtakelse. Den har automaten. Avklart(p) er en funksjon av tilstandene, så beviset gjelder også kravposten.
 
-**6. B er den eneste.** At forholdet ble gitt opp dag d, leser bare utsagn til og med dag d. Senere brev kan legge til en slik dag, men aldri ta bort en. Derfor kommer et krav ikke tilbake (krav 15). *Entydig:* La K være den siste versjonen, ikke trukket. Er forholdet gitt opp samme dag eller senere, ta med bare utsagnene til og med den dagen. K står ikke (1). Legg til resten. K står fortsatt ikke (2), og rekkefølgen betyr ikke noe (4). Er forholdet ikke gitt opp siden K ble sendt, står K (3). Det er B. *Det forutsetter* at samme dag er avgjort med regelen over.
+**6. B er den eneste.** At forholdet ble gitt opp dag d, leser bare utsagn til og med dag d, og det samme gjelder at et svar ble godtatt. Senere brev kan legge til slike dager, men aldri ta bort en. En frafalt kravpost står derfor bare igjen når totalentreprenøren selv sier noe om den (krav 15). *Entydig:* La p være en kravpost i den siste versjonen, som ikke er trukket. Har totalentreprenøren sagt noe om p etter siste gang avslaget ble godtatt, står p (3). Har de ikke det, ta med bare utsagnene til og med den dagen. p står ikke (1). Legg til resten, der totalentreprenøren ikke sier noe om p. p står fortsatt ikke (2), og rekkefølgen betyr ikke noe (4). Det er B. *Det forutsetter* at samme dag er avgjort med reglene over. For et trekk av påberopelsen er beviset det samme, men da teller bare et nytt krav.
 
 **11.** La G være godtakelsen av 80 000 kr og I en eldre innsigelse. G alene gir «avklart». G og I gir «ikke avklart». Legges G til først, krever 11 at kravet fortsatt er avklart når I kommer. Legges I til først, blir det aldri avklart. De samme brevene gir to svar. Beviset sier ikke hvilket krav som skal vike.
 
@@ -245,13 +301,15 @@ Målingen i kjernen gjøres i #3425.
 
 | Vedtak | Hva som må endres |
 | --- | --- |
-| **OV-U146 punkt 1** (SL-12 og SL-25) | «Kravet svaret gjelder, står også. Gjelder svaret forholdet, faller ingen krav bort.» Med B faller kravene fra før godtakelsen bort, også når den legges til sist |
+| **OV-U146 punkt 1** (SL-12 og SL-25) | «Kravet svaret gjelder, står også. Gjelder svaret forholdet, faller ingen krav bort.» Med B er kravene fra før godtakelsen frafalt, også når den legges til sist. Totalentreprenøren kan godta byggherrens beløp uten å sende kravet på nytt |
 | **OV-U144 punkt 4** | «Det som en av partene har sendt en senere dag» må bli «et krav totalentreprenøren har sendt en senere dag». Byggherrens senere svar vises, men holder ikke kravet i live |
 | **OV-U143** | Setningen om at registreringen ikke endrer det som alt står i saken |
 | **OV-U123 punkt 14–17**, og OV-U102 og OV-U103 | Rekkefølgen brevene legges til i, og hva som er «utenfor rekken» |
 | **MM-U60 punkt 3 og 19** | Vurderingen som fryses når et svar legges til. Teksten i et sendt brev er fortsatt frosset |
-| **KA-U88 punkt 7 og 9**, og HF-U35 om punkt 10 | Å godta svaret er ikke å godta innsigelsen, og en del av svaret kan godtas |
-| **OV-U115 punkt 25** | Enighet først når hele svaret er godtatt |
+| **KA-U88 punkt 7 og 9**, og HF-U35 om punkt 10 | Å godta svaret er ikke å godta innsigelsen, og en del av svaret kan godtas. Avgjort 24.12 |
+| **KA-U88 punkt 8** | Totalentreprenøren må kunne godta svaret på et krav som er frafalt |
+| **OV-U115 punkt 25** | Enighet først når hele svaret er godtatt. Avgjort 24.12 |
+| **OV-U115 punkt 23** | «Etter punkt 34.3.3 eller 34.4»: Det er ikke noe subsidiært beløp etter 34.4. Avgjort 24.12 |
 | **MM-U43 punkt 9 og raden KA-40** | Et svar på et krav som er falt bort, registreres med datoen |
 
 De to første er nye her. Resten følger av utkast 9 eller av [vurderingen i #3425](https://github.com/khjohns/endringsmeldinger/issues/3425#issuecomment-8034982994). Listen er ikke prøvd mot hele registeret.
@@ -267,8 +325,8 @@ De følger ikke av definisjonene, og hver av dem er et valg eller kommer fra kon
 | 1 | Følgen etter hver bestemmelse: tapt, begrenset eller ingen, og hva som er et varsel | Kontrakten, tabellen i vedtaket |
 | 2 | Svaret om et varsel følger varselet til nye versjoner av kravet. Svaret på beløpet og på forholdet gjør det ikke | Valg, utkast 9 punkt 3 |
 | 3 | Når løsningen spør på nytt | Valg, utkast 9 punkt 7 |
-| 4 | Er forholdet gitt opp, er kravene til da frafalt | OV-U144 punkt 2, KA-U51 punkt 4 |
-| 5 | Etter et godtatt avslag kan byggherren åpne saken med et nytt svar. Etter et trekk kan de ikke | OV-U146 punkt 2 |
+| 4 | Er forholdet gitt opp, er kravene til da frafalt, til totalentreprenøren selv sier noe om dem | OV-U144 punkt 2, KA-U51 punkt 4. At det holder å godta et beløp, er ikke vedtatt |
+| 5 | Etter et godtatt avslag kan byggherren åpne saken med et nytt svar, og svare på beløpet. Etter et trekk kan de ikke | OV-U146 punkt 2 |
 | 6 | Det siste avslaget kan godtas også etter at påberopelsen er utfylt | KA-U92 |
 | 7 | «På nytt» samme dag regnes som sendt etter trekket eller godtakelsen | Ikke vedtatt. Formatet for prøven sa det for trekket |
 | 8 | Endringsordren står og stenger saken | Punkt 31.3, OV-U144 punkt 1 |
@@ -281,16 +339,17 @@ De følger ikke av definisjonene, og hver av dem er et valg eller kommer fra kon
 
 ## Kjørt, og hvor langt
 
-`./proev-alt.sh` i [`entydig/`](entydig/README.md) kjører alt på om lag ett minutt og feiler når noe ikke stemmer.
+`./proev-alt.sh` i [`entydig/`](entydig/README.md) kjører alt på om lag to minutter og feiler når noe ikke stemmer.
 
 | Prøven | Omfang | Utfall |
 | --- | --- | --- |
-| Fasiten for forholdet, trekk og lukking | 29 forløp | 27 som ventet. I rad 3 og 4 gir vedtakene to svar |
+| Fasiten for forholdet, trekk og lukking | 38 forløp | 35 som ventet. I rad 3, 4 og 31 gir vedtakene to svar |
+| Kravposter uten et beløp | 17 forløp, og 18 461 med navn i stedet for beløp | Alle som ventet |
 | Kravene for varslene og beløpene | 310 256 forløp med opptil fire brev, sju sett | Alle holder |
-| Egenskapene for hele saken | 32 733 forløp: opptil tre brev med samme dag, og fire med hver sin | Ni av ni holder med B |
+| Egenskapene for hele saken | 32 733 forløp: opptil tre brev med samme dag, og fire med hver sin | Elleve av elleve holder med B |
 | Ett spørsmål om gangen | 833 224 forløp på opptil fem dager | Ingen avvik |
 | Eksemplene, moteksemplene og de 121 radene fra beslutningstabellene | 62, 20 og 121 | 62, 20 og 101 som ventet. De 20 radene er forklart i [entydig.md](entydig.md) |
-| Innlagte feil | 31, der 20 gjelder varslene og beløpene og 11 resten av saken | Alle fanges |
+| Innlagte feil | 37, der 20 gjelder varslene og beløpene, 3 oppgjøret og 14 resten av saken | Alle fanges |
 
 **Ikke med:** 32.2 som varsel for forholdet i de kjørte forløpene, 33.6.2, forsering, flere saker, byggherren som krever, endringsordren sammen med eldre brev, og at et varsel ikke kan være besvart før det er sendt. Reglene for lukking er ikke lest av noen uavhengig. Den samme økta har skrevet fasiten, modellen og prøven. Fasiten er lest av vedtakene, men en feil i lesningen vil ikke bli fanget.
 
@@ -304,4 +363,6 @@ De følger ikke av definisjonene, og hver av dem er et valg eller kommer fra kon
 | 4, samme dato | «vises begge, og verken svaret eller kravposten er avklart» | Vises begge, og det spørsmålet er ikke avklart. Det gjelder også i samme brev |
 | 5 | «Er innsigelsen godtatt, gjelder det beløpet hvis det kom for sent» | … gjelder beløpet som forutsetter nøyaktig de godtatte innsigelsene. Er det ikke oppgitt, er kravposten ikke avklart |
 | 8 | «Om forholdet er avklart, er et eget spørsmål» | Vis til regelen for når forholdet er gitt opp, hvis den vedtas sammen med dette |
+| 3 og 5 | «*Hva er beløpet …*» | Hvordan kravposten skal gjøres opp. Bare faste summer og dager er med i summen |
+| Tabellen, 34.4 | «Vil byggherren gjøre gjeldende en følge, svarer de på beløpet» | Strykes. En konkret innsigelse skrives i begrunnelsen (oppdragsgiver 24.12) |
 | Framlegging 9, punkt 6 | Anbefaler A | Anbefal B, og still spørsmålet over |

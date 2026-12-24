@@ -10,10 +10,12 @@ const bareSiste = (s: Utsagn[]) => {
   return sist?.hva === 'påberoper' ? s.filter((u) => !('om' in u && 'forholdet' in u.om) || u.om.forholdet === sist.versjon) : s;
 };
 export const REGLENE: Record<string, { regel: Regel; les?: (s: Utsagn[]) => Utsagn[] }> = {
-  /** Et svar på selve kravet etter godtakelsen holder det i live. */
-  A: { regel: (s, k, under) => oppgitt(s).some((o) => !etterDen(k, under, o) && (o.trekk || !s.some((u) => u.hva === 'svarer' && 'versjon' in u.om && u.om.versjon === k.versjon && u.dag > o.dag))) },
-  /** Alt som var krevd da, er frafalt. */
+  /** Et svar på selve kravet etter godtakelsen holder det i live. Det gjør også totalentreprenørens godtakelse av det. */
+  A: { regel: (s, k, under, p) => frafaltDa(s, k, under, p) && oppgitt(s).some((o) => !etterDen(k, under, o) && (o.trekk || !s.some((u) => u.hva === 'svarer' && 'versjon' in u.om && u.om.versjon === k.versjon && u.om.post === p.id && u.dag > o.dag))) },
+  /** Kravposten er frafalt når totalentreprenøren ikke har sagt noe om den siden. */
   B: { regel: frafaltDa },
+  /** B slik den først var: Bare et nytt krav teller. */
+  'B uten godtakelsen': { regel: (s, k, under) => oppgitt(s).some((o) => !etterDen(k, under, o)) },
   /** Kravene teller ikke så lenge partene er enige om avslaget. */
   C: { regel: (s, k, under) => oppgitt(s).some((o) => o.trekk && !etterDen(k, under, o)) || forholdet(s) === 'enige om avslaget' },
   /** C slik den står i bestillingen: Kravet viser til påberopelsen det er sendt under, og teller bare når den er den siste. */

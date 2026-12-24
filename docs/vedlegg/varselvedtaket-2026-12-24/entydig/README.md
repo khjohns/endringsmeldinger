@@ -14,6 +14,7 @@ Resultatet står i [entydig.md](../entydig.md), og modellen med bevisene i [mode
 | `modellen.ts` | Oversetter forløpene til leserne til utsagn, og svaret tilbake |
 | `fasit.ts`, `hele.ts`, `reglene.ts` | Fasiten for forholdet, trekk og lukking, kjørt med reglene A, B, C og D |
 | `egenskaper.ts` | Egenskapene for hele saken, på alle forløp med opptil fire brev |
+| `oppgjoeret.ts`, `omdoept.ts` | Kravposter etter enhetspriser og regning, og at verdien på et svar ikke trenger å være et tall |
 | `automat.ts` | Ett spørsmål om gangen som en automat |
 | `moteksempler.ts` | Moteksemplene fra Codex og bestillingen |
 | `forloep.ts`, `kjoer.ts`, `alle.sh` | Lager forløpene, sammenligner to lesninger og prøver kravene |

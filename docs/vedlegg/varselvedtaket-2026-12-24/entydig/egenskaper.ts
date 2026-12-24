@@ -6,7 +6,7 @@ import type { Sagt, Utsagn } from './utsagn.ts';
 type Lager = (foer: Utsagn[], nr: number) => Sagt[] | null;
 const sisteAv = (s: Utsagn[], hva: 'påberoper' | 'krever') => (s.filter((u) => u.hva === hva) as Extract<Utsagn, { versjon: string }>[]).at(-1)?.versjon;
 const post = (versjon: string) => ({ versjon, post: 'P', forutsetter: [] });
-const krav = (versjon: string, spor: 'vederlag' | 'frist' = 'vederlag'): Sagt => ({ hva: 'krever', spor, versjon, poster: [{ id: 'P', beloep: 100, varsler: [`34.1.2:${versjon}`] }] });
+const krav = (versjon: string, spor: 'vederlag' | 'frist' = 'vederlag'): Sagt => ({ hva: 'krever', spor, versjon, poster: [{ id: 'P', krevd: 100, varsler: [`34.1.2:${versjon}`] }] });
 const forhold = (svar: 'ja' | 'nei' | 'frafaller') => (s: Utsagn[]): Sagt[] => [{ hva: 'svarer', om: { forholdet: sisteAv(s, 'påberoper')! }, svar }];
 const beloep = (svar: number) => (s: Utsagn[]): Sagt[] => [{ hva: 'svarer', om: post(sisteAv(s, 'krever')!), svar }];
 /** Brevene. Et svar, et trekk og en godtakelse gjelder det siste som er sendt. */
@@ -21,7 +21,7 @@ const BREV: Record<string, Lager> = {
 const BH = new Set(['ja', 'nei', 'frafaller', '60', '100', 'nei og 60']);
 /** Brev fra totalentreprenøren som ikke nevner kravet, et trekk eller en godtakelse. */
 const ANDRE = ['nytt', 'utfylt'];
-const START: Utsagn[] = [{ hva: 'påberoper', versjon: 'X0', fra: 'TE', dag: 1, brev: 's0' }, { ...krav('K0'), fra: 'TE', dag: 1, brev: 's1' }, { ...krav('F0', 'frist'), fra: 'TE', dag: 1, brev: 's2' }];
+const START: Utsagn[] = [{ hva: 'påberoper', versjon: 'X0', fra: 'TE', dag: 1, brev: 's0' }, { ...krav('F0', 'frist'), fra: 'TE', dag: 1, brev: 's2' }, { ...krav('K0'), fra: 'TE', dag: 1, brev: 's1' }];
 export const lag = (s: Utsagn[], navn: string, dag: number, nr: number): Utsagn[] | null => BREV[navn](s, nr)?.map((x) => ({ ...x, fra: BH.has(navn) ? 'BH' : 'TE', dag, brev: `b${nr}` }) as Utsagn) ?? null;
 
 export function* forloep(n: number, sammeDag: boolean): Generator<{ navn: string; s: Utsagn[]; dag: number }> {
@@ -38,18 +38,20 @@ export function* forloep(n: number, sammeDag: boolean): Generator<{ navn: string
 
 const EGENSKAPER = {
   rekkefoelgen: 'rekkefølgen brevene legges til i, betyr noe',
-  tilbake: 'et krav kommer tilbake med et brev som ikke nevner det',
+  tilbake: 'et krav kommer tilbake uten et brev fra totalentreprenøren om det',
   bort: 'et krav blir borte med et brev fra byggherren',
   nyttKrav: 'et nytt krav står ikke',
   godtatt: 'et krav står når totalentreprenøren nettopp har godtatt avslaget',
   trukket: 'noe står når påberopelsen nettopp er trukket',
   igjen: 'byggherren gjentar seg, og svaret blir et annet',
   veien: 'saken kan ikke bli avklart',
+  godta: 'totalentreprenøren kan ikke godta beløpet byggherren sier etter at avslaget er godtatt',
+  enighet: 'en enighet blir borte når en godtakelse av avslaget fra før den legges til',
   skilt: 'svaret på forholdet endrer hva partene er enige om i kravet som står',
 };
 if (process.argv[1] === import.meta.filename) {
   const [, , samme = '4', hver = '4', ...bare] = process.argv;
-  for (const regel of bare.length ? bare : ['A', 'B', 'C']) {
+  for (const regel of bare.length ? bare : ['A', 'B', 'B uten godtakelsen', 'C']) {
     const les = (s: Utsagn[]) => lesMed(regel, s);
     const brutt = new Map<string, { antall: number; korteste: string }>();
     let antall = 0;
@@ -78,6 +80,14 @@ if (process.argv[1] === import.meta.filename) {
       let v = [...s, ...lag(s, 'nytt og krav', dag + 1, 90)!];
       v = [...v, ...lag(v, 'ja', dag + 2, 91)!, ...lag(v, '100', dag + 2, 91)!];
       if (!lik(les(v).vederlag, { versjon: 'K90', svar: 100, avklart: 100 }) || les(v).forholdet !== 'godkjent') noter('veien');
+      // Det siste kravet, når verken det eller en påberopelse er trukket.
+      const k = sisteAv(s, 'krever')!, trukket = s.some((u) => u.hva === 'trekker' && (u.versjon === k || u.versjon.startsWith('X'))), flere = s.filter((u) => u.hva === 'krever' && u.spor === 'vederlag' && u.dag === s.findLast((y) => y.hva === 'krever')!.dag).length > 1;
+      const bhSiden = [...avslag, ...g], tilbud = [...bhSiden, ...lag(bhSiden, 'ja', dag + 3, 92)!, ...lag(bhSiden, '60', dag + 3, 92)!], ja = [...tilbud, ...lag(tilbud, 'godtar beløpet', dag + 4, 93)!];
+      if (!trukket && !flere && !lik(les(ja).vederlag, { versjon: k, svar: 60, avklart: 60 })) noter('godta');
+      if (!trukket && !flere) {
+        const uten = [...avslag, ...tilbud.filter((u) => u.brev === 'b92'), ...ja.filter((u) => u.brev === 'b93')];
+        if (!lik(les([...uten, ...g]).vederlag, les(uten).vederlag)) noter('enighet');
+      }
       if (x.vederlag && typeof x.vederlag === 'object') for (const b of ['ja', 'nei', 'frafaller']) { const y = les(med(b)!).vederlag; if (y && !lik(y, x.vederlag)) noter('skilt'); }
     }
     console.log(`${regel}: ${antall} forløp, ${brutt.size} av ${Object.keys(EGENSKAPER).length} egenskaper brytes`);

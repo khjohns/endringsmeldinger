@@ -17,7 +17,7 @@ export function somUtsagn(f: Forloep): Utsagn[] {
   for (const b of f.brev) for (const u of b.utsagn) {
     const sagt = ((): Sagt[] => {
       switch (u.hva) {
-        case 'krever': return [{ hva: 'krever', spor: 'vederlag', versjon: u.versjon, poster: u.poster.map((p): Post => ({ id: p.id, beloep: p.beloep, varsler: [
+        case 'krever': return [{ hva: 'krever', spor: 'vederlag', versjon: u.versjon, poster: u.poster.map((p): Post => ({ id: p.id, krevd: p.beloep, varsler: [
           ...(p.varsler ?? []),
           // Viser kravet ikke til et varsel etter bestemmelsen, er det selv varselet (punkt 2). Dagene i hver versjon er et eget varsel (33.6.1).
           ...((p.varsler ?? []).some((v) => v.startsWith(`${p.punkt}:`)) ? [] : [`${p.punkt}:${u.versjon}` as Varsel]), ...(p.punkt === '33.4' ? [`33.6.1:${u.versjon}` as Varsel] : []),
@@ -46,9 +46,11 @@ export function les(f: Forloep): Svar {
   const s = gyldige(somUtsagn(f)), k = kravet(s, 'vederlag'), endringsordre = s.some((u) => u.hva === 'gir endringsordre');
   if (!k || k === UAVKLART) return { krav: k, poster: {}, sum: 0, endringsordre };
   const naa = k.poster.map((p) => [p, posten(s, k.versjon, p)] as const);
+  // Formatet har bare faste summer og dager.
+  const tall = (x: unknown) => x as number | null;
   return {
-    krav: k.versjon, endringsordre, sum: naa.reduce((x, [, p]) => x + (p.avklart ?? 0), 0),
-    poster: Object.fromEntries(naa.map(([p, { innsigelser, enigeHvisITide, avklart, oppgitt }]) => [p.id, { innsigelser, spoersmaal: spoer(s, k, p), enigeHvisITide, oppgitt, avklart }])),
+    krav: k.versjon, endringsordre, sum: naa.reduce((x, [, p]) => x + (tall(p.avklart) ?? 0), 0),
+    poster: Object.fromEntries(naa.map(([p, { innsigelser, enigeHvisITide, avklart, oppgitt }]) => [p.id, { innsigelser, spoersmaal: spoer(s, k, p), enigeHvisITide: tall(enigeHvisITide), oppgitt: oppgitt as number[], avklart: tall(avklart) }])),
   };
 }
 export const hull: Leser['hull'] = [];

@@ -37,7 +37,7 @@ for (const { navn, q, verdier, se, ventet } of SPOERSMAAL) {
   let antall = 0;
   const gaa = (s: Utsagn[], t: Tilstand, dag: number) => {
     antall++;
-    const fikk = se(posten(gyldige(s), 'K', { id: 'P', beloep: 100, varsler: [varsel] }));
+    const fikk = se(posten(gyldige(s), 'K', { id: 'P', krevd: 100, varsler: [varsel] }));
     if (JSON.stringify(fikk) !== JSON.stringify(ventet(t)) && feil++ < 5) console.log(`  ${navn}: ${t}: ventet ${JSON.stringify(ventet(t))}, fikk ${JSON.stringify(fikk)} etter ${JSON.stringify(s.slice(1).map((u) => [u.dag, u.hva, 'svar' in u ? u.svar : '']))}`);
     if (dag > lengde) return;
     for (const d of dager) gaa([...s, ...d.bh.map((v, i): Utsagn => ({ hva: 'svarer', om: q, svar: navn === 'beløpet' ? +v : (v as 'ja'), fra: 'BH', dag, brev: `b${dag}${i}` })), ...(d.te ? [{ hva: 'godtar', om: q, fra: 'TE', dag, brev: `t${dag}` } as Utsagn] : [])], neste(t, d), dag + 1);

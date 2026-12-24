@@ -1,7 +1,7 @@
 // Modellen for hele saken (#3462). Saken er en mengde utsagn, og hver definisjon leser mengden. Ingen av dem leser rekkefølgen i lista.
 // Definisjonene står med de samme navnene i `modellen.md`.
 import { type Dag, UAVKLART, type Uavklart, type Varsel } from './format.ts';
-import type { KravSvar, Post, Sak, Sagt, Spoersmaal, Spor, Utsagn } from './utsagn.ts';
+import type { KravSvar, Oppgjoer, Post, Sak, Sagt, Spoersmaal, Spor, Utsagn } from './utsagn.ts';
 
 type Av<H extends Sagt['hva']> = Extract<Utsagn, { hva: H }>;
 export type Svar = Av<'svarer'>;
@@ -47,7 +47,7 @@ export function enig(s: Utsagn[], q: Spoersmaal, krevd: Verdi): Verdi | null | U
   return sagt[0] === krevd || godtatt(s, q) ? sagt[0] : null;
 }
 
-export interface PostNaa { innsigelser: Record<string, { status: 'åpen' | 'godtatt' | Uavklart; datoer: Dag[] | Uavklart }>; enigeHvisITide: number | null | Uavklart; avklart: number | null; /** Beløpene byggherren sier nå, i det tilfellet som gjelder. */ oppgitt: number[] }
+export interface PostNaa { innsigelser: Record<string, { status: 'åpen' | 'godtatt' | Uavklart; datoer: Dag[] | Uavklart }>; /** Oppgjøret partene er enige om når alle varslene kom i tide. */ enigeHvisITide: Oppgjoer | null | Uavklart; avklart: Oppgjoer | null; /** Det byggherren sier nå, i det tilfellet som gjelder. */ oppgitt: Verdi[] }
 export function posten(s: Utsagn[], versjon: string, p: Post): PostNaa {
   const innsigelser: PostNaa['innsigelser'] = {};
   for (const varsel of p.varsler) {
@@ -57,11 +57,11 @@ export function posten(s: Utsagn[], versjon: string, p: Post): PostNaa {
       : { status: godtatt(s, q) ? 'godtatt' : 'åpen', datoer: [...new Set(svar.filter((u) => u.svar === 'nei').map((u) => u.dag))].sort((a, b) => a - b) };
   }
   const forSent = Object.keys(innsigelser) as Varsel[];
-  const beloepet = (forutsetter: Varsel[]) => enig(s, { versjon, post: p.id, forutsetter }, p.beloep) as number | null | Uavklart;
+  const oppgjoeret = (forutsetter: Varsel[]) => { const e = enig(s, { versjon, post: p.id, forutsetter }, p.krevd); return e === 'krever tilbud' ? null : (e as Oppgjoer | null | Uavklart); };
   // Tapt når innsigelsen mot hvert varsel etter en bestemmelse som gir tap, er godtatt.
   const tapt = forSent.some((v) => FOELGEN[punkt(v)] === 'tapt' && p.varsler.every((x) => punkt(x) !== punkt(v) || forSent.includes(x)));
-  const verdi = Object.values(innsigelser).some((i) => i.status !== 'godtatt') ? null : tapt ? 0 : beloepet(forSent);
-  return { innsigelser, enigeHvisITide: beloepet([]), avklart: verdi === UAVKLART ? null : verdi, oppgitt: (naa(svarene(s, { versjon, post: p.id, forutsetter: forSent })) as number[]).sort((a, b) => a - b) };
+  const verdi = Object.values(innsigelser).some((i) => i.status !== 'godtatt') ? null : tapt ? 0 : oppgjoeret(forSent);
+  return { innsigelser, enigeHvisITide: oppgjoeret([]), avklart: verdi === UAVKLART ? null : verdi, oppgitt: naa(svarene(s, { versjon, post: p.id, forutsetter: forSent })).sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a) < String(b) ? -1 : 1)) };
 }
 
 /** Dagene totalentreprenøren ga opp forholdet: ved et trekk, eller ved å godta avslaget byggherren sto ved den dagen. */
@@ -99,16 +99,22 @@ export function forholdet(s: Utsagn[]): Sak['forholdet'] {
 }
 
 /**
- * Regelen for hvilke krav som ikke lenger står etter at forholdet er gitt opp. Den er den eneste koblingen mellom forholdet og kravene.
- * B: Alt totalentreprenøren hadde krevd da, er frafalt.
+ * Regelen for hvilke kravposter som ikke lenger står etter at forholdet er gitt opp. Den er den eneste koblingen mellom forholdet og kravene.
+ * B: Kravposten er frafalt når totalentreprenøren ikke har sagt noe om den siden. De har sagt noe når de har sendt kravet, eller godtatt et svar på beløpet.
+ * Er påberopelsen trukket, er det ikke noe beløp å svare på eller godta (OV-U146 punkt 2).
  */
-export type Regel = (s: Utsagn[], k: Av<'krever'>, under: Av<'påberoper'> | undefined) => boolean;
-export const frafaltDa: Regel = (s, k, under) => oppgitt(s).some((o) => !etter(k.dag, under, o));
+export type Regel = (s: Utsagn[], k: Av<'krever'>, under: Av<'påberoper'> | undefined, p: Post) => boolean;
+export const godtattDager = (s: Utsagn[], versjon: string, post: string) => slag(s, 'godtar').filter((g) => 'versjon' in g.om && g.om.versjon === versjon && g.om.post === post && godtar(g, svarene(s, g.om)).length).map((g) => g.dag);
+export const frafaltDa: Regel = (s, k, under, p) => oppgitt(s).some((o) => ![k.dag, ...(o.trekk ? [] : godtattDager(s, k.versjon, p.id))].some((d) => etter(d, under, o)));
 
-/** Kravet som står i sporet: den siste versjonen, når den ikke er trukket eller frafalt. */
+/** Kravet som står i sporet: den siste versjonen, når den ikke er trukket, med kravpostene som ikke er frafalt. */
 export function kravet(s: Utsagn[], spor: Spor, regel: Regel = frafaltDa): Av<'krever'> | null | Uavklart {
   const trukket = new Set(slag(s, 'trekker').map((u) => u.versjon));
-  const staar = siste(slag(s, 'krever').filter((k) => k.spor === spor)).filter((k) => !trukket.has(k.versjon) && !regel(s, k, slag(s, 'påberoper').find((v) => v.versjon === k.under) ?? paaberopelsene(s, k.dag)[0]));
+  const staar = siste(slag(s, 'krever').filter((k) => k.spor === spor)).filter((k) => !trukket.has(k.versjon)).flatMap((k) => {
+    const under = slag(s, 'påberoper').find((v) => v.versjon === k.under) ?? paaberopelsene(s, k.dag)[0];
+    const poster = k.poster.filter((p) => !regel(s, k, under, p));
+    return poster.length ? [{ ...k, poster }] : [];
+  });
   return staar.length > 1 ? UAVKLART : (staar[0] ?? null);
 }
 
@@ -119,8 +125,11 @@ export function sak(alle: Utsagn[], regel: Regel = frafaltDa): Sak {
     if (k === UAVKLART) return 'ikke avklart hvilken versjon';
     if (!k) return null;
     const p = k.poster.map((y) => posten(s, k.versjon, y));
-    const sum = (tall: (number | null)[]) => (tall.every((t) => t !== null) ? tall.reduce((a, b) => a + b, 0) : null);
-    return { versjon: k.versjon, svar: sum(p.map((y) => (y.oppgitt.length === 1 ? y.oppgitt[0] : null))), avklart: sum(p.map((y) => y.avklart)) };
+    // Bare faste summer og dager er med i summen. Det andre står for seg.
+    const sum = (x: Verdi[]) => x.reduce<number>((a, b) => a + (typeof b === 'number' ? b : 0), 0);
+    const avklart = p.flatMap((y) => (y.avklart === null ? [] : [y.avklart])), svar = p.flatMap((y) => (y.oppgitt.length === 1 ? y.oppgitt : []));
+    const uten = k.poster.filter((_, i) => typeof p[i].avklart === 'string').map((y) => y.id);
+    return { versjon: k.versjon, svar: svar.length === p.length ? sum(svar) : null, avklart: avklart.length === p.length ? sum(avklart) : null, ...(uten.length ? { utenBeloep: uten } : {}) };
   };
   const vederlag = spor('vederlag'), frist = spor('frist');
   // Åpen når noe står (OV-U147).

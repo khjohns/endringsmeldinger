@@ -57,7 +57,10 @@ for (const s of SETT) {
       if (l === 1 && filA === filB) return;
       const les = [a, b][l].les;
       const uten = (bort: (u: Utsagn) => boolean): Forloep => ({ ...f, brev: f.brev.map((v) => ({ ...v, utsagn: v.utsagn.filter((u) => !bort(u)) })) });
-      const per = (y: Svar, g: (p: PostSvar) => unknown) => ord(Object.entries(y.poster).sort().map(([p, v]) => [p, g(v)]));
+      /** Sammenligner bare når det samme kravet står. Godtar totalentreprenøren et beløp etter et godtatt avslag, står kravet igjen. */
+      const per = (y: Svar, g: (p: PostSvar) => unknown) => (y.krav !== x.krav ? sammeKrav(g) : perPost(y, g));
+      const sammeKrav = (g: (p: PostSvar) => unknown) => perPost(x, g);
+      const perPost = (y: Svar, g: (p: PostSvar) => unknown) => ord(Object.entries(y.poster).sort().map(([p, v]) => [p, g(v)]));
       const statusene = (p: PostSvar) => (typeof p.innsigelser === 'string' ? p.innsigelser : Object.entries(p.innsigelser).map(([v, q]) => [v, q.status]));
       const brutt = (n: string) => noter(krav, `${hvem}${n}`, `${s.navn}: ${navn}`);
       const morgendagen = dager.at(-1)! + 1;
@@ -73,8 +76,8 @@ for (const s of SETT) {
       if (andre(les(uten((u) => u.hva === 'om varselet' && ord(u.poster) === '["P1"]'))) !== andre(x)) brutt('et utsagn om P1 endrer en annen kravpost');
       // 6. Den ene parten endrer ikke det den andre har sagt.
       if (per(les(uten((u) => ['retter datoen', 'godtar beløpet', 'innsigelsen kom for sent'].includes(u.hva))), (p) => p.innsigelser) !== per(x, (p) => p.innsigelser)) brutt('det totalentreprenøren gjør, endrer byggherrens innsigelse');
-      // Avslagene er med, for å godta et avslag er noe annet enn å godta ingenting.
-      if (ord(les({ ...f, brev: f.brev.flatMap((v) => (v.fra === 'TE' ? [v] : [{ ...v, utsagn: v.utsagn.filter((u) => u.hva === 'avslår forholdet') }])) }).krav) !== ord(x.krav)) brutt('det byggherren sier, endrer hvilket krav som gjelder');
+      // Avslagene og beløpene er med, for å godta et svar er noe annet enn å godta ingenting.
+      if (ord(les({ ...f, brev: f.brev.flatMap((v) => (v.fra === 'TE' ? [v] : [{ ...v, utsagn: v.utsagn.filter((u) => u.hva === 'avslår forholdet' || u.hva === 'svarer på beløpet') }])) }).krav) !== ord(x.krav)) brutt('det byggherren sier, endrer hvilket krav som gjelder');
       // 7. Uten noe fra byggherren er ingenting avklart.
       if (Object.values(les({ ...f, brev: f.brev.filter((v) => v.fra === 'TE') }).poster).some((p) => typeof p.avklart === 'number')) brutt('avklart uten at byggherren har sagt noe');
       // 8. To brev fra samme part på samme dag, skrevet som ett, når godtakelsene viser til utsagnene og ikke bare til brevet.
