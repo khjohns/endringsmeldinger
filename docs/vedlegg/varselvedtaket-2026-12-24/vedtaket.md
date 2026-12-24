@@ -1,6 +1,6 @@
 # Varsler og innsigelser
 
-Utkast 5, 24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.**
+Utkast 5, 24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.** Trekket i prinsipp 3 og det eldre brevet i prinsipp 6 er åpne ([valgene](valg-3-og-4.md)).
 
 ## Hvorfor
 

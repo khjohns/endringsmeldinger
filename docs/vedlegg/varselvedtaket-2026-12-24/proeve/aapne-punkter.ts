@@ -12,8 +12,8 @@ const dagen = (t: Ting) => ('h' in t ? t.h.dag : t.dag);
 const staar = (r: Rad[]) => r.filter((x) => /^(STÅR|SPØR) ./.test(x.utfall));
 
 const UAVKLART = 'Innsigelsen er ikke nevnt og er uavklart';
-/** Prinsipp 6, alternativ A: Enigheten regnes på nytt når et eldre brev legges til, unntatt når totalentreprenøren har godtatt i løsningen. */
-function enigheten(steg: Steg[]): string {
+/** Prinsipp 6. A: Enigheten regnes på nytt når et eldre brev legges til, unntatt når totalentreprenøren har godtatt i løsningen. B: Den står. */
+function enigheten(steg: Steg[], variant: 'A' | 'B' = 'A'): string {
   let staaende: string | null = null;
   let vist = 'Ikke enighet';
   for (const naa of new Set(steg.map((s) => s[0]))) {
@@ -44,6 +44,7 @@ function enigheten(steg: Steg[]): string {
         if (t.h.art === 'svar' && godkjent === krav && !aapne.length) enige = `Enighet fra ${t.h.dag} om ${godkjent}`;
       }
     }
+    if (variant === 'B') staaende ??= enige;
     vist = `${staaende ?? enige ?? 'Ikke enighet'}${uavklart ? `. ${UAVKLART}` : ''}`;
   }
   return vist;
@@ -136,6 +137,11 @@ const gittOpp: Steg = ['12-02', { h: svar('12-01', 'brev 5', null, [om('i tide')
 proev('Codex 8. Innsigelsen legges til først', enigheten([start[0], start[1], epost(), gittOpp]), 'Enighet fra 12-01 om 80');
 proev('Codex 8. Godtakelsen legges til først', enigheten([start[0], epost(), ['11-25', start[1][1]], gittOpp]), 'Enighet fra 12-01 om 80');
 proev('E. Totalentreprenøren har godtatt i løsningen, og et eldre brev legges til', enigheten([[ '11-01', { h: vederlagskrav('11-01', 'K1', 'V1'), beloep: 100 }], epost(), ['11-24', { aksept: 'e-post', dag: '11-24', iLoesningen: true }], ['12-05', start[1][1]]]), 'Enighet fra 11-24 om svaret slik det står, 80. Innsigelsen er ikke nevnt og er uavklart');
+// Valg 4 er åpent. De samme forløpene med B.
+proev('Valg 4 B. Et eldre brev med en innsigelse legges til etter enigheten (IM-32)', enigheten([start[0], epost(), ['12-05', start[1][1]]], 'B'), 'Enighet fra 11-20 om 80. Innsigelsen er ikke nevnt og er uavklart');
+proev('Valg 4 B. Innsigelsen er kjent først, og byggherren sier at den står', enigheten([...start, epost(), denStaar], 'B'), 'Ikke enighet');
+proev('Valg 4 B. Innsigelsen er kjent først, og gis opp 1.12', enigheten([start[0], start[1], epost(), gittOpp], 'B'), 'Enighet fra 12-01 om 80');
+proev('Valg 4 B. Godtakelsen legges til først, og innsigelsen gis opp 1.12', enigheten([start[0], epost(), ['11-25', start[1][1]], gittOpp], 'B'), 'Enighet fra 11-20 om 80');
 // Alt samtidig: to grunner, en avgrenset innsigelse, en rettet dato og en flytting.
 const alt: Hendelse[] = [
   krav('07-03', 'K1', [['P1', 'V1', 'stein'], ['P2', 'V1', 'stein'], ['P3', 'V1', 'vinter']]),

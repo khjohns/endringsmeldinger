@@ -2,6 +2,8 @@
 
 Utkast 5, 24.12.2026. Planen hører til [vedtaket](vedtaket.md), men er ikke en del av det. Ingenting her er ført eller bygget.
 
+**Valg 3 og 4 er åpne** ([valgene](valg-3-og-4.md)). Planen er skrevet etter A. Med B på valg 3 blir SL-44 og SL-45 stående i #3347. Med B på valg 4 faller trinn 5 bort.
+
 ## 1. Kan dette gjøres enklere?
 
 **Fjernet eller slått sammen:**

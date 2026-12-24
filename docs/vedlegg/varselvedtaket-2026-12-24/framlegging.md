@@ -15,8 +15,8 @@ Oppdragsgiver har svart 24.12 ([kommentaren](https://github.com/khjohns/endrings
 | **1.** Totalentreprenøren sier hvilket varsel kravet bygger på | **A** |
 | **2a.** Må byggherren svare om innsigelsen når et brev legges til? | **B, endret:** «Ja, «Den står» er fylt ut». Svaret får dagens dato og er ikke en del av brevet. Legger totalentreprenøren til brevet, spør løsningen byggherren neste gang de svarer |
 | **2b.** Når er innsigelsen gitt opp? | **A** |
-| **3.** Varslene fra før etter at påberopelsen er trukket | **A** |
-| **4.** Enigheten når et eldre brev legges til | **A** |
+| **3.** Varslene fra før etter at påberopelsen er trukket | **Åpent.** Oppdragsgiver svarte A, men legges fram på nytt, fordi framleggingen ikke nevnte KA-U51 ([valgene](valg-3-og-4.md)) |
+| **4.** Enigheten når et eldre brev legges til | **Åpent.** Oppdragsgiver svarte A, men legges fram på nytt, fordi A har hull framleggingen ikke nevnte ([valgene](valg-3-og-4.md)) |
 | De fem punktene under «Dette sier du også ja til» | Ja |
 
 Vedtaksteksten er rettet for 2a i utkast 5. Det endrer prinsipp 4 og én setning i prinsipp 6.
