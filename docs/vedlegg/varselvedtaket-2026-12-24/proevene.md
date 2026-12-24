@@ -2,6 +2,25 @@
 
 **Utkast 6 står først.** Prøvene av de tidligere utkastene står under, med tallene fra da. Prøvekoden er den for utkast 6.
 
+## Utkast 8: funnene fra Codex og Fable om utkast 7, og to nye lesere
+
+Rekkefølgen er prøvd for seg i [rekkefoelgen.md](rekkefoelgen.md).
+
+| Funn | Utfall | Hva som ble gjort |
+| --- | --- | --- |
+| «Ikke varslet» før svaret på kravet (Fable 1, Codex 4) | Holder | Setningen med begrensningen er strøket. Punkt 5 regner fristen fra varselet |
+| Eksemplet sa at «ikke varslet» ikke har frist | Holder | Løsningen avgjør det ikke |
+| Summen ved en begrensning (Fable 2, Codex 1) | Holder | Null når kravet er tapt, ellers byggherrens tall, og ingen sum uten et tall. Eksemplet har fått bestemmelsen |
+| 33.6.2 forutsetter en gyldig forespørsel (Fable 3) | Holder | Raden viser regelen og sperrer ikke. Kravet om brev er tatt inn |
+| Hvilken bekreftelse teller (Fable 4, Codex 2) | Faller bort | En innsigelse trenger ikke bekreftes. Totalentreprenøren godtar den uttrykkelig, eller i et svar som nevner den |
+| Det samme brevet etter to bestemmelser (Fable, svar 2) | Holder | Begge datoene vises |
+| Dagene øker to ganger (Codex 3) | Løst av raden for 33.6.2 | Fable har rett i at løsningen ikke regner. Raden sier nå at den heller ikke avgjør hvilke dager det gjelder |
+| «Innvendinger mot justeringen» i 34.3.3 (Fable) | Holder | Ordlyden gjelder kravet, og raden følger den |
+
+**Leserne:** To nye lesere fikk bare teksten, uten eksemplene. Den første fikk 14 spørsmål og den andre 11. Fasiten er eksemplene, og økta har vurdert svarene selv. Ingen svar var feil, men den første leseren var usikker på åtte. Etter det ble åtte setninger rettet. Den andre var bare usikker på sidespørsmål i fem av svarene. To setninger i prinsipp 3 og 4 er rettet etter den andre leseren, og er ikke prøvd på nytt.
+
+**Ikke gjort:** Radene i `radene.ts` og `aapne-punkter.ts` er ikke kjørt mot utkast 8. De prøver enigheten slik den var i utkast 7.
+
 ## Utkast 6: de nye svarene på valg 3 og 4
 
 **Kan det gjøres enklere? Ja.** Teksten er kortere enn utkast 5, selv om fire regler er nye. Dette er slått sammen eller strøket:

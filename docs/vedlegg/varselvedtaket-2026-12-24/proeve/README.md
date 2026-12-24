@@ -4,7 +4,7 @@ Forsøkskode (#3462). Ikke en del av løsningen. `fasit.ts`, `rader.jsonl` og ra
 
 | Fil | Hva |
 | --- | --- |
-| `utkastet.ts` | Reglene skrevet fra teksten i [vedtaket](../vedtaket.md) |
+| `utkastet.ts` | Reglene skrevet fra teksten i [vedtaket](../vedtaket.md), utkast 7 |
 | `radene.ts` | 121 forløp uten 34.4, sammenlignet med dagens fasit |
 | `aapne-punkter.ts` | De fem punktene som ikke var prøvd, enigheten, og ukeoppgavene over regningsarbeid |
 

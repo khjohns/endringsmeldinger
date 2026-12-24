@@ -132,6 +132,7 @@ Formatet kan endres til den første reelle hendelsen er skrevet (B-17).
 - **Brev fra løsningen** er prøvd med opptil fire brev. Er alle sendt fra løsningen, betyr rekkefølgen aldri noe. Det trengs ett brev som er lagt til.
 - **At de tre modellene ikke avhenger av rekkefølgen når datoene er ulike,** følger av at de bare leser datoen. Det er beviset i #3462, og ikke et funn i prøven.
 - **Svaret i skjemaet** er prøvd med seks slags brev, opptil fire i hvert forløp, og én innsigelse.
+- **Et nytt svar etter en betinget enighet** erstatter det første i prøven, som i KA-U88 punkt 13. Om byggherren kan gå ned på et beløp partene er enige om, er ikke vurdert.
 - **Ikke med:** fristen, flere saker i én endringsordre, retting av en dato, delvis trekk, og en ny kravpost på det samme varselet.
 - **Antall forløp er ikke sannsynlighet.** Hvor ofte et eldre brev legges til sist, er ikke kjent.
 - **Reglene er skrevet fra vedtakene.** De er ikke sammenlignet med kjernen, forløp for forløp.
