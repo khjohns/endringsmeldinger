@@ -29,6 +29,8 @@ import { sjekksum } from '../sjekksum.ts';
 import { catendaBruker, opprettMigrertTestbase } from './sqlserver_migrert.ts';
 import { feilnummer, opprettKjoeretid, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
+const CATENDA_PROSJEKT = '3f0c1a52-6d1b-4c57-9f0e-2a7d5b8c9e10';
+
 const P1 = 'henvisning-p1';
 const P2 = 'henvisning-p2';
 const heks = () => randomBytes(16).toString('hex');
@@ -99,7 +101,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
   }
 
   function oppdragFor(rad: Journalrad): Oppdragsrad {
-    const innhold = { mottaker: 'TE', event_id: rad.event_id };
+    // Triggeren legger inn jobben for kommentaren, som krever Catenda-prosjektet i målet.
+    const maal = { catenda_project_id: CATENDA_PROSJEKT };
+    const innhold = { mottaker: 'TE', event_id: rad.event_id, maal };
     return {
       id: randomUUID(),
       event_id: rad.event_id,
@@ -261,7 +265,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
               ).recordset[0].id
             : randomUUID();
         if (endring.medBrev !== false) {
-          const innhold = { event_id: brevId };
+          const innhold = { event_id: brevId, maal: { catenda_project_id: CATENDA_PROSJEKT } };
           await f()
             .input('sak_id', sql.NVarChar(36), fra)
             .input('forventet_versjon', sql.Int, await versjon(f, fra))
@@ -281,7 +285,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
             .execute('koe_api.skriv_hendelse');
         }
         const id = randomUUID();
-        const innhold = { event_id: id };
+        const innhold = { event_id: id, maal: { catenda_project_id: CATENDA_PROSJEKT } };
         const data = endring.data?.(brevId) ?? { art: ART, fra_sak: fra, fra_hendelse: brevId };
         const r = f()
           .input('sak_id', sql.NVarChar(36), sakId)

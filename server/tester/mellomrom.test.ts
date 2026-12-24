@@ -742,7 +742,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
           sak_id: s.sak_id,
           event_id: eventId,
           dokumentnoekkel: eventId,
-          innhold: '{}',
+          // Triggeren legger inn jobben for kommentaren, som krever Catenda-prosjektet i målet.
+          innhold: JSON.stringify({ maal: { catenda_project_id: randomUUID() } }),
           innhold_sha256: 'a'.repeat(64),
         })
       );

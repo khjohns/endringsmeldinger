@@ -48,6 +48,8 @@ import {
 } from './sqlserver_migrert.ts';
 import { feilnummer, opprettKjoeretid, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
+const CATENDA_PROSJEKT = '3f0c1a52-6d1b-4c57-9f0e-2a7d5b8c9e10';
+
 const UGYLDIG = 51422;
 const UUID_SMAA = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -212,7 +214,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
   }
 
   function oppdragFor(rad: Journalrad): Oppdragsrad {
-    const innhold = { mottaker: 'BH', event_id: rad.event_id };
+    // Triggeren legger inn jobben for kommentaren, som krever Catenda-prosjektet i målet.
+    const maal = { catenda_project_id: CATENDA_PROSJEKT };
+    const innhold = { mottaker: 'BH', event_id: rad.event_id, maal };
     return {
       id: randomUUID(),
       event_id: rad.event_id,
@@ -918,7 +922,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
           if (tid === 'senere') tidspunkt = new Date(tidspunkt.getTime() + 1);
         }
         const eventId = felt.event_id ?? randomUUID();
-        const innhold = { event_id: eventId };
+        const innhold = { event_id: eventId, maal: { catenda_project_id: CATENDA_PROSJEKT } };
         await f()
           .input('sak_id', sql.NVarChar(4000), sakId)
           .input('forventet_versjon', sql.Int, forventet)
@@ -1191,7 +1195,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
   describe('tidspunktet er bundet til transaksjonen, også i samme økt uten nullstilling (#597, K3)', () => {
     async function toTransaksjoner(sakId: string, tidspunktFra: 'første' | 'andre') {
       const eventId = randomUUID();
-      const innhold = { event_id: eventId };
+      const innhold = { event_id: eventId, maal: { catenda_project_id: CATENDA_PROSJEKT } };
       return kjoeretid.pool
         .request()
         .input('aktor', sql.UniqueIdentifier, te.aktor)

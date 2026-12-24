@@ -107,7 +107,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
         )
         .input('oppdrag_id', sql.NVarChar(4000), randomUUID())
         .input('dokumentnoekkel', sql.NVarChar(4000), `brev-${randomUUID()}`)
-        .input('oppdrag', sql.NVarChar(sql.MAX), '{}')
+        .input(
+          'oppdrag',
+          sql.NVarChar(sql.MAX),
+          // Triggeren legger inn jobben for kommentaren, som krever Catenda-prosjektet i målet.
+          JSON.stringify({ maal: { catenda_project_id: randomUUID() } })
+        )
         .input('oppdrag_sha256', sql.NVarChar(4000), heks())
         .input('kommando_id', sql.NVarChar(4000), randomUUID())
         .input('kommando_sha256', sql.NVarChar(4000), heks())
