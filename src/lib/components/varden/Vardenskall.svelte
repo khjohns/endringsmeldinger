@@ -300,6 +300,16 @@
     outline: 2px solid var(--control-focus);
     outline-offset: -2px;
   }
+  /* Merket «Utkast», felles for panelet og sporene i topplinja. */
+  .varden :global(.merke-utkast) {
+    padding: 0 var(--spacing-2);
+    border-radius: var(--r-merke);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px dashed var(--draft-border);
+    background: var(--draft-bg);
+    color: var(--draft);
+  }
   /* Den tette varianten for sporene i saken: valgene kant til kant, og teksten på samme akse
      som resten av panelet, også i det valgte sporet (system.md, «Skallet»). */
   .panel :global(.tett .etikett) {

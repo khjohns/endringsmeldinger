@@ -4,14 +4,14 @@
   import { resolve } from '$app/paths';
   import { createCaseListQuery } from '#lib/queries/caseList.ts';
   import Saksliste from '#lib/components/varden/Saksliste.svelte';
-  import { lesUtkast } from '#lib/components/varden/utkastet.ts';
+  import { nySakUtkast } from '#lib/components/varden/utkastet.ts';
   import { endringsordrerI } from '#lib/components/varden/saksliste.ts';
   import { projectToMeta } from '#lib/constants/projectMeta.ts';
   import { projectStore } from '#lib/stores/project.svelte.ts';
 
   const prosjektId = $derived(page.params.prosjektId ?? '');
   const query = createCaseListQuery(() => prosjektId);
-  const utkast = $derived(lesUtkast(page.data.user?.id, prosjektId));
+  const lest = $derived(nySakUtkast(page.data.user?.id, prosjektId).les());
   const projectMeta = $derived(projectToMeta(projectStore.current, prosjektId));
 </script>
 
@@ -33,6 +33,6 @@
   prosjekter={page.data.flereProsjekter ? resolve('/') : null}
   bruker={page.data.user}
   inaktiv={projectStore.current?.is_active === false}
-  utkast={utkast?.utfylling ?? null}
+  utkast={lest?.forstaatt ? lest.utkast.utfylling : null}
   endringsordrer={endringsordrerI(query.data?.saker ?? [])}
 />

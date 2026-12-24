@@ -5,6 +5,8 @@
  * Handles authentication, error handling, and request formatting.
  */
 
+import { annenErInnlogget } from '#lib/components/varden/lagredeutkast.ts';
+
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
 // Aktivt prosjekt, satt av [prosjektId]/+layout.ts. Ingen default: de
@@ -66,6 +68,8 @@ async function fetchCsrfToken(): Promise<string> {
  * multipart og derfor ikke kan gå gjennom apiFetch, som setter JSON-header.
  */
 export async function getCsrfToken(forceRefresh: boolean = false): Promise<string> {
+  // Ellers ville et brev fra den forrige brukeren blitt sendt med sesjonen til den nye (#3465).
+  if (annenErInnlogget()) throw new ApiError(403, 'Kunne ikke bekrefte sesjonen.');
   if (csrfToken && !forceRefresh) {
     return csrfToken;
   }

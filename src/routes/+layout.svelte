@@ -5,6 +5,7 @@
   import '../app.css';
   import '#lib/components/varden/skjemaelementer.css';
   import { logout } from '#lib/api/auth.ts';
+  import { foelgInnlogget, merkInnlogget } from '#lib/components/varden/lagredeutkast.ts';
   import { brukermenyen } from '#lib/components/toppen/brukermenyen.svelte.ts';
   import { foelgTema } from '#lib/components/toppen/tema.svelte.ts';
   import Feilside from '#lib/components/varden/Feilside.svelte';
@@ -13,6 +14,14 @@
   let logoutError = $state('');
   let loggingOut = $state(false);
   $effect(foelgTema);
+  const brukerId = $derived(data.user?.id);
+  // Før innholdet, som leser utkastene til brukeren. `load` kjøres også når pekeren går over en lenke, og
+  // kan da ha fått en annen bruker enn den siden viser.
+  $effect.pre(() => {
+    if (brukerId) merkInnlogget(brukerId);
+  });
+  // Et brev fra den forrige brukeren sendes ikke med sesjonen til den nye (#3465).
+  $effect(() => (brukerId ? foelgInnlogget(brukerId, () => location.reload()) : undefined));
   // Svaret kan være hentet da pekeren gikk over lenken, lenge før klikket, så det hentes på nytt.
   afterNavigate(({ type }) => {
     if (type !== 'enter' && data.innloggingenSvarerIkke) void refreshAll();

@@ -1,11 +1,9 @@
 import { dager, kroner } from '#lib/kjernesak/endringsordre.ts';
 import { NOEKKELTALLENE } from '#lib/kontroll/rapport.ts';
 import type { Filter, Sorteringsfelt, Utvalg } from '../rapportvalg';
-import { dato, haerdet, kl, kortDatoMedAar, liten, oppramset } from './format';
+import { dato, haerdet, kl, kortDatoMedAar, liten, oppramset, samlet } from './format';
 import { SAKSLISTE } from './saksliste';
 
-/** Et ledd som ikke deles over to linjer. */
-const samlet = (tekst: string) => tekst.replaceAll(' ', '\u00a0');
 /** «1 post», «2 poster». */
 const antall = (n: number, en: string, flere = en) => samlet(`${n} ${n === 1 ? en : flere}`);
 const kortDato = (d: string) => samlet(kortDatoMedAar(d));

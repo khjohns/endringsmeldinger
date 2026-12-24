@@ -10,6 +10,7 @@ export const USENDT = haerdet({
     avslagetGodtatt: 'Totalentreprenøren har godtatt avslaget på forholdet',
     kravetTrukket: 'Totalentreprenøren har trukket kravet',
     endret: 'Saken er endret siden du begynte på utkastet',
+    skjemaet: 'Skjemaet er endret siden du begynte på utkastet',
   },
   det: {
     svar: 'svaret',
@@ -20,6 +21,8 @@ export const USENDT = haerdet({
   },
   forklaring: (aarsak: string, det: string, lagtTil: boolean) =>
     `${aarsak}, så ${det} kan ikke ${lagtTil ? 'legges til' : 'sendes'}. Utkastet står til du forkaster det.`,
+  annenFane:
+    'Du har endret et utkast i denne saken i en annen fane. Last siden på nytt for å fortsette her.',
   teksten: 'Det du har skrevet',
   felt: {
     tittel: 'Tittel',
@@ -36,6 +39,8 @@ export const USENDT = haerdet({
   },
   /** Tittelen når varselet svaret gjaldt, er falt bort. */
   svarPaaVarselet: 'Svar på varselet',
+  /** Tittelen på et utkast fra en tidligere utgave av skjemaet (#3465). */
+  eldre: 'Tidligere utkast',
   se: 'Se utkastet',
   forkast: 'Det du har fylt ut, slettes. Det kan ikke gjøres om.',
 });

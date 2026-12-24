@@ -33,8 +33,8 @@ export function tekstene(valg: unknown, navn: string | null = null): Usendttekst
     // Postene slik de sto i brevet, står også i utkastet.
     if (felt === 'iBrevet') return [];
     if (felt === 'frister' && Array.isArray(v))
-      return v.flatMap((f: { nummer: string; navn: string }) =>
-        tekstene(`${f.nummer} ${f.navn}`, USENDT.felt.frist)
+      return v.flatMap((f: { nummer?: string; navn?: string } | null) =>
+        tekstene([f?.nummer, f?.navn].filter(Boolean).join(' '), USENDT.felt.frist)
       );
     // Begrunnelsene i et svar er en tekst per punkt.
     return tekstene(v, NAVN[felt] ?? navn);

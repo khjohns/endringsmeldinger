@@ -56,7 +56,11 @@ describe('cookie authentication', () => {
         .mockResolvedValueOnce(new Response(JSON.stringify({ success: true })))
     );
     sessionStorage.setItem('nysak:ventende:bruker-a:p1', '{"sakId":"sak-1"}');
+    const removeItem = vi.fn();
+    vi.stubGlobal('localStorage', { removeItem });
     await logout();
+    // De andre fanene får beskjed og lastes på nytt (#3465).
+    expect(removeItem).toHaveBeenCalledWith('sak:innlogget');
     expect(lagret.size).toBe(0);
     expect(window.location.replace).toHaveBeenCalledWith('/login');
   });
