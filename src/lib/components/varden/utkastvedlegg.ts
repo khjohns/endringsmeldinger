@@ -21,12 +21,10 @@ export interface Utkastvedlegg {
   /** Grensen for filvalget i utkastet `noekkel`. */
   grense(noekkel: string): VedleggForNySak;
   /**
-   * Utkastet `noekkel` er forkastet: en opplasting som er i gang, avvises, og vedleggene ingen av
+   * Utkastet `noekkel` er sendt eller forkastet: en opplasting som er i gang, avvises, og vedleggene ingen av
    * utkastene har lenger, slettes.
    */
   forkast(noekkel: string): void;
-  /** Sletter vedleggene ingen av utkastene har lenger. */
-  rydd(): void;
 }
 
 /** `iBruk` gir utkastene og journalen. Et vedlegg som står der, slettes ikke. */
@@ -39,7 +37,7 @@ export function utkastvedlegg(
   const utkastene = new Map<string, VedleggForNySak>();
 
   async function slettUbrukte(vedlegg: Iterable<string>) {
-    // Skjemaet for den første påberopelsen gir utkastet videre i en effekt.
+    // Korrespondansen fjernes før kravet eller svaret med de samme vedleggene finnes.
     await tick();
     const brukt = vedleggeneI(iBruk());
     const ubrukte = [...vedlegg].filter((id) => lastetOpp.has(id) && !brukt.has(id));
@@ -68,9 +66,7 @@ export function utkastvedlegg(
     return grense;
   }
 
-  const rydd = () => void slettUbrukte(lastetOpp);
   return {
-    rydd,
     grense(noekkel) {
       const grense = utkastene.get(noekkel) ?? nyGrense(noekkel);
       utkastene.set(noekkel, grense);
@@ -78,7 +74,7 @@ export function utkastvedlegg(
     },
     forkast(noekkel) {
       utkastene.delete(noekkel);
-      rydd();
+      void slettUbrukte(lastetOpp);
     },
   };
 }

@@ -69,7 +69,7 @@
 
 <script lang="ts">
   import { Send } from 'lucide-svelte';
-  import { onMount, type Snippet } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import type { Part } from '#kjerne/typer.ts';
@@ -108,9 +108,12 @@
     visTilbake = true,
     gjenopptar = false,
     usikkert = USIKKERT_UTFALL,
+    sendes = false,
     ontilbake,
+    onsending,
     onsendt,
     onavvist,
+    utdatert = false,
   }: TilBrevkontrollen & {
     /** Saken brevet sendes i. Ved en ny sak er det skjemaets sending (`NySak.svelte`). */
     kjernesak: Brevsending;
@@ -137,13 +140,19 @@
     gjenopptar?: boolean;
     /** Meldingen etter et usikkert utfall. En ny sak sier at saken kan være opprettet (#1530). */
     usikkert?: { tittel: string; forklaring: string };
+    /** Brevet sendes alt når brevkontrollen åpnes, fordi parten gikk ut og kom tilbake. */
+    sendes?: boolean;
     ontilbake: () => void;
+    /** Sendingen har begynt (`true`) eller er ferdig, også når den feilet. */
+    onsending?: (paagaar: boolean) => void;
     onsendt: () => void;
     /**
      * Sendingen ble ikke lagret. Saken kan være lastet på nytt, så eieren lager brevet igjen
      * mot saken slik den står (LV-U2, LV-U51, D-5 i BF-07).
      */
     onavvist?: () => void;
+    /** Saken er endret siden brevet ble laget, så brevet sendes ikke, som når sendingen avvises. */
+    utdatert?: boolean;
   } = $props();
   const uid = $props.id();
   /** Brevet en lenke i relasjonene viser der utkastet står, til «Tilbake til utkastet». */
@@ -186,7 +195,7 @@
     blankettramme,
     inndeling,
   });
-  let kontrollert = $state(false);
+  let kontrollert = $state(untrack(() => sendes));
   // Et brev som er endret, for eksempel med et nytt nummer eller en ny Deres ref., kontrolleres
   // på nytt (LV-U46, LV-U51).
   let kontrollertTekst: string | null = null;
@@ -211,7 +220,7 @@
   });
   let stegviseren = $state<HTMLOListElement | null>(null);
   // Bare en feil fra sendingen her vises, ikke en som står igjen fra et tidligere forsøk (#1393).
-  let harSendt = $state(false);
+  let harSendt = $state(untrack(() => sendes));
   const proevIgjen = $derived(
     (harSendt || gjenopptar) && !!kjernesak.venterPaa?.(kommando) ? kjernesak.provIgjen : undefined
   );
@@ -231,11 +240,18 @@
       await fokuser(() => avkrysning);
       return;
     }
+    if (utdatert && !proevIgjen) return onavvist?.();
     harSendt = true;
     sendtMedMerking = merking;
-    const sendt = await (proevIgjen
-      ? proevIgjen()
-      : kjernesak.send(kommando, $state.snapshot(kontrollerteFelt(kontrollbrevet))));
+    onsending?.(true);
+    let sendt = false;
+    try {
+      sendt = await (proevIgjen
+        ? proevIgjen()
+        : kjernesak.send(kommando, $state.snapshot(kontrollerteFelt(kontrollbrevet))));
+    } finally {
+      onsending?.(false);
+    }
     if (sendt) onsendt();
     else if (!kjernesak.venterPaa?.(kommando)) onavvist?.();
   }
@@ -345,7 +361,7 @@
       <div class="sendeknapp" bind:this={sendeknapp}>
         <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
           <Send size={16} aria-hidden="true" />
-          {kjernesak.sender
+          {kjernesak.sender && harSendt
             ? BREVKONTROLL.sender
             : proevIgjen
               ? USIKKERT_UTFALL.proevIgjen
