@@ -37,7 +37,7 @@ export function utkastvedlegg(
   const utkastene = new Map<string, VedleggForNySak>();
 
   async function slettUbrukte(vedlegg: Iterable<string>) {
-    // Skjemaet for den første påberopelsen gir utkastet videre i en effekt.
+    // Korrespondansen fjernes før kravet eller svaret med de samme vedleggene finnes.
     await tick();
     const brukt = vedleggeneI(iBruk());
     const ubrukte = [...vedlegg].filter((id) => lastetOpp.has(id) && !brukt.has(id));

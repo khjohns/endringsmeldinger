@@ -50,10 +50,11 @@
     feltene,
     forholdet,
     kommandoene,
+    tomtPaaberopelsesskjema,
     type Forholdsvalg,
     type NySak,
+    type Paaberopelsesskjema,
     type SendNySak,
-    type Kjernevedlegg,
     type Utfylling,
     type VedleggForNySak,
     vedleggskart,
@@ -70,7 +71,7 @@
     onsendt,
     onavbrutt,
     onendret,
-    onvedlegg,
+    skjema = $bindable(),
     onpanel,
     tillegg,
     saken = null,
@@ -97,8 +98,8 @@
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
-    /** Vedleggene i skjemaet, også før forholdet er valgt. Ingen når skjemaet lukkes. */
-    onvedlegg?: (vedlegg: readonly Kjernevedlegg[]) => void;
+    /** Skjemaet i utkastet til kalleren, som også har det før forholdet er valgt. Med `saken`. */
+    skjema?: Paaberopelsesskjema;
     /**
      * Tittelen, forholdet og kontraktsforkortelsen hver gang de endres, til panelet til venstre
      * (U-13 i BF-05). Forkortelsen er lest med `hentMerking` (LV-U46).
@@ -117,16 +118,13 @@
   // Skjemaet starter fra utkastet én gang; det følger ikke propen etterpå.
   const startForsok = (() => (gjenoppta?.kontrollertBrev ? gjenoppta : null))();
   const start = (() => gjenoppta?.utkast ?? utkast)();
-  let forhold = $state<Forholdsvalg | null>(start?.forhold ?? null);
-  let velgerAapen = $state(!start);
+  const eget = $state(tomtPaaberopelsesskjema(start ?? {}));
+  const s = $derived(skjema ?? eget);
+  let velgerAapen = $state(untrack(() => !s.forhold));
   let aapenGruppe = $state<string | null>(null);
   let sok = $state('');
-  let tittel = $state(start?.tittel ?? untrack(() => saken?.kjernesak.saksbilde?.tittel) ?? '');
-  let beskrivelse = $state(start?.beskrivelse ?? '');
-  let dato = $state(start?.dato ?? '');
-  let endringsordre = $state(start?.endringsordre ?? '');
-  let vedlegg = $state<Kjernevedlegg[]>(start?.vedlegg ?? []);
-  let lasterOpp = $state(false);
+  const tittel = $derived(saken?.kjernesak.saksbilde?.tittel ?? s.tittel);
+  const lasterOpp = $derived(s.opplasting.venter.length > 0);
   let feil = $state<Record<string, string>>({});
   let oppsummering = $state<HTMLElement | null>(null);
   let kontroll = $state<Omit<TilBrevkontrollen, 'virkninger'> | null>(
@@ -135,9 +133,9 @@
       : null
   );
 
-  const felt = $derived(forhold ? feltene(forhold, KJERNE) : FELTENE_UTEN_FORHOLD);
+  const felt = $derived(s.forhold ? feltene(s.forhold, KJERNE) : FELTENE_UTEN_FORHOLD);
   let merking = $state<Saksmerking | null>(null);
-  const valgt = $derived(forhold ? forholdet(forhold) : null);
+  const valgt = $derived(s.forhold ? forholdet(s.forhold) : null);
   const hode = $derived(
     saken
       ? utkastetsHode(saken.u, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.iSaken.tittel)
@@ -157,8 +155,8 @@
   const tidslinja = $derived(
     [
       felt.datotekst &&
-        dato && {
-          naar: dato,
+        s.dato && {
+          naar: s.dato,
           hva: NYSAK.tidslinjeDato(felt.beskrivelse.endsWith('pålegget')),
           kilde: NYSAK.oppgisIBrevet,
         },
@@ -177,24 +175,20 @@
       tittel.trim() && { lag: NYSAK.linjeTittel, tekst: tittel.trim() },
       valgt && {
         lag: NYSAK.linjeVedlegg,
-        tekst: vedlegg.map((v) => v.filnavn).join(', ') || NYSAK.ingenVedlegg,
+        tekst: s.vedlegg.map((v) => v.filnavn).join(', ') || NYSAK.ingenVedlegg,
       },
     ].filter((l): l is { lag: string; tekst: string } => !!l)
   );
   const utfylling = (): Utfylling => ({
-    forhold: forhold!,
+    forhold: s.forhold!,
     tittel,
-    beskrivelse,
-    dato,
-    endringsordre,
-    vedlegg,
+    beskrivelse: s.beskrivelse,
+    dato: s.dato,
+    endringsordre: s.endringsordre,
+    vedlegg: s.vedlegg,
   });
   $effect(() => {
-    if (forhold) onendret?.($state.snapshot(utfylling()));
-  });
-  $effect(() => {
-    onvedlegg?.($state.snapshot(vedlegg));
-    return () => onvedlegg?.([]);
+    if (s.forhold) onendret?.($state.snapshot(utfylling()));
   });
   // Panelet viser forkortelsen før sendingen (#2813), også i et gjenopptatt forsøk. Brevet i
   // forsøket er det avsenderen så, og lesingen endrer det ikke (#2188 punkt 3).
@@ -223,7 +217,7 @@
   const antallTreff = $derived(grupper.reduce((n, g) => n + g.forhold.length, 0));
 
   function velg(gruppe: string, kode: string) {
-    forhold = { gruppe, kode };
+    s.forhold = { gruppe, kode };
     velgerAapen = false;
     sok = '';
     delete feil.forhold;
@@ -231,18 +225,18 @@
 
   function endre() {
     velgerAapen = true;
-    aapenGruppe = FORHOLDENE.find((g) => g.forhold.some((f) => f.kode === forhold?.kode))!.navn;
+    aapenGruppe = FORHOLDENE.find((g) => g.forhold.some((f) => f.kode === s.forhold?.kode))!.navn;
   }
 
   async function seBrevet() {
     if (tillegg && !tillegg.gyldig()) return;
     const ny: Record<string, string> = {};
-    if (!forhold) ny.forhold = NYSAK.velgForholdet;
+    if (!s.forhold) ny.forhold = NYSAK.velgForholdet;
     if (!saken && !tittel.trim()) ny.tittel = NYSAK.skrivTittelen;
-    if (felt.datoMangler && !dato) ny.dato = felt.datoMangler;
-    if (felt.endringsordre && !endringsordre.trim()) ny.endringsordre = NYSAK.oppgiEndringsordren;
+    if (felt.datoMangler && !s.dato) ny.dato = felt.datoMangler;
+    if (felt.endringsordre && !s.endringsordre.trim()) ny.endringsordre = NYSAK.oppgiEndringsordren;
     if (lasterOpp) ny.vedlegg = NYSAK.ventPaaOpplastingen;
-    if (forhold && !ny.tittel && !ny.dato && !ny.endringsordre && !ny.vedlegg) {
+    if (s.forhold && !ny.tittel && !ny.dato && !ny.endringsordre && !ny.vedlegg) {
       // Kjernen prøver påberopelsen slik serveren gjør, med kravet til beskrivelsen (GR-U15).
       const brev = saken ? brevetISaken() : await brevetMedNummer();
       const lest = kontrollbrev(brev);
@@ -251,7 +245,7 @@
       else if ('avvisning' in brev) {
         if (brev.avvisning.regel === 'BESKRIVELSE_MANGLER')
           ny.beskrivelse = NYSAK.beskriv(felt.beskrivelse.endsWith('pålegget'));
-        else if (brev.avvisning.regel === 'DATO_ETTER_BREVET') ny.dato = NYSAK.etterBrevet(dato);
+        else if (brev.avvisning.regel === 'DATO_ETTER_BREVET') ny.dato = NYSAK.etterBrevet(s.dato);
         else ny.kjernen = brev.avvisning.melding;
       } else if (!Object.keys(ny).length && lest) {
         feil = {};
@@ -260,7 +254,7 @@
           saken.onbrevkontroll({
             ...lest,
             kommando: paaberopelse,
-            vedlegg: vedleggskart(vedlegg),
+            vedlegg: vedleggskart(s.vedlegg),
             virkninger: [NYSAK.iSaken.virkning],
           });
         else kontroll = { ...lest, kommando: paaberopelse };
@@ -281,7 +275,7 @@
   function brevetISaken() {
     try {
       const { paaberopelse } = kommandoene(utfylling(), KJERNE);
-      return saken!.kjernesak.brev(paaberopelse, vedleggskart(vedlegg), true);
+      return saken!.kjernesak.brev(paaberopelse, vedleggskart(s.vedlegg), true);
     } catch (e) {
       console.error(e);
       return { programfeil: PROGRAMFEIL };
@@ -455,7 +449,7 @@
                           <input
                             type="radio"
                             name={id('forholdet')}
-                            checked={forhold?.kode === f.kode}
+                            checked={s.forhold?.kode === f.kode}
                             onchange={() => velg(f.gruppe, f.kode)}
                           />
                           <span class="navn">{haerdet(f.navn)}</span>
@@ -481,7 +475,7 @@
               etikett={NYSAK.sakstittel}
               hjelp={NYSAK.sakstittelHjelp}
               bredde="tekst"
-              bind:verdi={tittel}
+              bind:verdi={s.tittel}
               paakrevd
               feil={feil.tittel ?? null}
               oninput={() => delete feil.tittel}
@@ -493,7 +487,7 @@
             etikett={felt.beskrivelse}
             hjelp={NYSAK.beskrivelseHjelp}
             rader={6}
-            bind:verdi={beskrivelse}
+            bind:verdi={s.beskrivelse}
             paakrevd
             feil={feil.beskrivelse ?? null}
             oninput={() => delete feil.beskrivelse}
@@ -504,7 +498,7 @@
               id={id('dato')}
               etikett={felt.datotekst}
               maks={iDag}
-              bind:verdi={dato}
+              bind:verdi={s.dato}
               paakrevd
               feil={feil.dato ?? null}
               oninput={() => delete feil.dato}
@@ -517,7 +511,7 @@
               etikett={NYSAK.endringsordre}
               hjelp={NYSAK.endringsordreHjelp}
               bredde="kort"
-              bind:verdi={endringsordre}
+              bind:verdi={s.endringsordre}
               paakrevd
               feil={feil.endringsordre ?? null}
               oninput={() => delete feil.endringsordre}
@@ -530,18 +524,18 @@
             valgfri
             hjelp={NYSAK.vedleggHjelp}
             grense={vedleggForNySak!}
-            bind:vedlegg
+            status={s.opplasting}
+            bind:vedlegg={s.vedlegg}
             bind:laster={
               () => lasterOpp,
               (v) => {
-                lasterOpp = v;
                 if (!v) delete feil.vedlegg;
               }
             }
             feil={feil.vedlegg ?? null}
           />
 
-          {@render tillegg?.felt(forhold)}
+          {@render tillegg?.felt(s.forhold)}
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
         </div>
         <Skjemafot>
