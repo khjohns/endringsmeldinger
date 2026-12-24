@@ -1,0 +1,13 @@
+                                                                                   M2 H forr   alle     7b   7 av     6a   6 av   5 av     5a   1 av   2 av   3 av   4 av   8 av
+400: stille                                                                         0      0      0      0      0      0      0      0      0      0      0      9      0      0
+400: dårligere tall for motparten uten nytt brev                                   51     22     42     22     22     48     42     42     42     42     65     42     42     53
+400: avsenderen beholder et bedre tall                                              0      8      8      8      8      6      8      8      8      8     21      8      8     16
+400: merket kan ikke fjernes                                                        0      0      0      0      0      0      0      0      0      0      0      0      0      0
+400: summen endres                                                                 84     35     55     35     35     64     55     55     55     55     91     55     55     70
+352: dårligere tall for motparten uten nytt brev                                   56     28     44     28     28     44     44     44     44     44     94     44     44     44
+352: … av en innsigelse                                                            16      0     16      0      0     16     16     16     16     16     44     16     16     16
+352: godtakelsen forsvinner                                                        12      0      0      0      0      0      0      0      0      0     18      0      0      0
+352: motparten har også lagt til brevet, og får et dårligere tall av det            0      0      0      0      0     12      0      0      0      0      0      0      0      0
+352: motparten viser til brevet, og avsenderen får et dårligere tall                0      0      0      0      0     36      0      0      0      0      0      0      0      0
+352: stille                                                                         0      0      0      0      0      0      0      0      0      0      0      0      0      0
+352: ubesvart krav vises ikke                                                       0     20      0      0      0      0      0     20      0      0      8      0      0      0

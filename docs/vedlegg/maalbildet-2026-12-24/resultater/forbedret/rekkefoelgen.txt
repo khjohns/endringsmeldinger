@@ -1,0 +1,20 @@
+7a, uten regelen om godtakelsen: 137 forløp, flere utfall før svar i 54, etter svar i 24, ulikt modell 2 etter svar i 24
+   6 krav510 | 11 krav520 | 16 krav530 | 21 trekk→b1  => A: krav 530, ikke besvart [nå 0] | forhold: ubesvart // A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 krav530 | 21 trekk→b2  => A: krav 530, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 svar130→b1 | 21 trekk→b1  => A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 svar130→b1 | 21 aksept→b3  => A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: krav 510, svar 130, godtatt [nå 130] | forhold: ubesvart
+7b, uten regelen om godtakelsen: 137 forløp, flere utfall før svar i 79, etter svar i 23, ulikt modell 2 etter svar i 23
+   6 krav510 | 11 krav520 | 16 krav530 | 21 trekk→b1  => A: krav 530, ikke besvart [nå 0] | forhold: ubesvart // A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 krav530 | 21 trekk→b2  => A: krav 530, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 svar130→b1 | 21 trekk→b1  => A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 svar130→b1 | 21 aksept→b3  => A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: krav 510, svar 130, godtatt [nå 130] | forhold: ubesvart
+7a, med regelen om godtakelsen: 137 forløp, flere utfall før svar i 50, etter svar i 20, ulikt modell 2 etter svar i 20
+   6 krav510 | 11 krav520 | 16 krav530 | 21 trekk→b1  => A: krav 530, ikke besvart [nå 0] | forhold: ubesvart // A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 krav530 | 21 trekk→b2  => A: krav 530, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 svar130→b1 | 21 trekk→b1  => A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 svar130 for sent→b1 | 21 trekk→b1  => 34.1.2: for sent | A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // 34.1.2: for sent | A: falt bort [nå 0] | forhold: ubesvart
+7b, med regelen om godtakelsen: 137 forløp, flere utfall før svar i 75, etter svar i 19, ulikt modell 2 etter svar i 19
+   6 krav510 | 11 krav520 | 16 krav530 | 21 trekk→b1  => A: krav 530, ikke besvart [nå 0] | forhold: ubesvart // A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 krav530 | 21 trekk→b2  => A: krav 530, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 svar130→b1 | 21 trekk→b1  => A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // A: falt bort [nå 0] | forhold: ubesvart
+   6 krav510 | 11 krav520 | 16 svar130 for sent→b1 | 21 trekk→b1  => 34.1.2: for sent | A: krav 520, ikke besvart [nå 0] | forhold: ubesvart // 34.1.2: for sent | A: falt bort [nå 0] | forhold: ubesvart

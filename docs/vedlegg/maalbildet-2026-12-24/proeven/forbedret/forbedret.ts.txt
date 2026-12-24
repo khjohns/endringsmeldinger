@@ -1,0 +1,50 @@
+/** PRØVE (#3462, trinn 5, del 4). Den forbedrede hovedlinjen: de åtte reglene i bestilling 1, hver med en bryter. Lesning a og b står i forbedret-hovedlinje.md. */
+import { aktuelle } from './aktuelt.ts';
+import { type Bilde, bilde, type Brev, GJELDER, les, sortert } from './leser.ts';
+import { gjentatt, type Hendelse, type Linje, type Merke, omDetSamme, type Spoersmaal, ulike, UTENORDRE, type Visning } from './modeller.ts';
+export const hf = { r1: true, r2: true, r3: true, r4: true, r5: 'b' as 'a' | 'b' | '', r6: 'b' as 'a' | 'b' | '', r7: 'a' as 'a' | 'b' | '', r8: true };
+export const STANDARD = { ...hf };
+const vedDato = (l: Brev[], b: Brev) => { const i = l.findIndex((y) => y.dag > b.dag); return i < 0 ? [...l, b] : [...l.slice(0, i), b, ...l.slice(i)]; };
+function eldre(b: Brev, h: Linje): boolean {
+  if (b.fra) return false; if (!hf.r2) return false; const alle = [...h.linje, ...h.ved, b], nyere = h.linje.filter((l) => l.dag > b.dag || l.dag === b.dag);
+  if (nyere.some((l) => l.art === 'ordre')) return true;
+  if (b.art === 'varsel') return hf.r7 === 'a' ? false : nyere.some((l) => l.art !== 'forespørsel' && l.spor === b.spor && Object.keys(l.tall ?? {}).some((p) => Object.keys(b.varsler!).some((v) => GJELDER[v]!(p))));
+  // 7a: en innsigelse er bare eldre når et nyere svar sier noe om det samme varselet.
+  if (hf.r7 === 'a' && b.art === 'svar' && b.varsler && !b.tall) return nyere.some((l) => l.part === 'BH' && Object.keys(b.varsler!).some((v) => l.varsler?.[v] !== undefined));
+  return nyere.some((l) => l.art !== 'varsel' && omDetSamme(b, l, alle));
+}
+function inn(h: Linje, b: Brev): Linje {
+  // Et svar med både tall og innsigelse er to standpunkter. Den ene delen kan være eldre uten at den andre er det.
+  if (hf.r7 === 'a' && b.art === 'svar' && !b.fra && b.tall && Object.keys(b.varsler ?? {}).length) { const bare = { ...b, tall: undefined, formOk: undefined } as Brev; delete bare.tall; delete bare.formOk;
+    const t = { ...b, varsler: {} }; const e1 = eldre(bare, h), e2 = eldre(t, h); if (e1 !== e2) return e1 ? { linje: [...h.linje, t], ved: [...h.ved, bare] } : { linje: [...h.linje, bare], ved: [...h.ved, t] }; }
+  if (eldre(b, h)) return { linje: h.linje, ved: [...h.ved, b] };
+  let { linje, ved } = h;
+  for (let m = b.gjelder; m; ) { const x = ved.find((y) => y.navn === m); if (!x) break; linje = vedDato(linje, x); ved = ved.filter((y) => y !== x); m = x.gjelder; }
+  return { linje: [...linje, b], ved };
+}
+export function visForbedret(hendelser: readonly Hendelse[], dag: number): Visning {
+  let h: Linje = { linje: [], ved: [] }, alle: Brev[] = [];
+  const riktig = new Map(hf.r8 ? hendelser.flatMap((e) => (e.type === 'rett' ? [[e.navn, e.dag] as const] : [])) : []);
+  const begge = new Set(hendelser.flatMap((e) => (e.type === 'skal gjelde' && hf.r6 ? [e.navn] : hf.r6 === 'a' && e.type === 'vis til' ? [e.navn] : [])));
+  if (hf.r6 === 'a') for (const e of hendelser) if (e.type === 'dokumentasjon' && hendelser.some((x) => x.type === 'brev' && x.brev.navn === e.brev.navn && (riktig.get(x.brev.navn) ?? x.brev.dag) === e.brev.dag)) begge.add(e.brev.navn);
+  for (const e of hendelser) {
+    if (e.type === 'brev') {
+      const b = { ...e.brev, dag: riktig.get(e.brev.navn) ?? e.brev.dag }; alle = [...alle, b];
+      if (b.art === 'utgår') { if (hf.r4) h = { linje: h.linje.filter((x) => x.navn !== b.gjelder), ved: h.ved.filter((x) => x.navn !== b.gjelder) }; }
+      else if (hf.r1 && !h.linje.some((x) => x.fra) && !b.fra) h = { linje: sortert([...h.linje, b]), ved: h.ved };
+      else h = inn(h, b);
+    } else if (e.type === 'rett' && !hf.r8) { const ny = (x: Brev) => (x.navn === e.navn ? { ...x, dag: e.dag } : x), ved = h.ved.find((x) => x.navn === e.navn); alle = alle.map(ny); h = ved ? inn({ linje: h.linje, ved: h.ved.filter((x) => x !== ved) }, ny(ved)) : { linje: h.linje.map(ny), ved: h.ved }; }
+    // Regel 6: står begge bak brevet, leses det etter dagen. Et brev om en stengt sak går ikke inn.
+    if (!h.linje.some((x) => x.art === 'ordre')) for (const x of h.ved.filter((y) => begge.has(y.navn))) h = { linje: vedDato(h.linje, x), ved: h.ved.filter((y) => y !== x) };
+  }
+  const oi = h.linje.findIndex((x) => x.art === 'ordre'), stengt = oi >= 0, linja = bilde(les(h.linje)), aapen = bilde(les(stengt ? h.linje.slice(0, oi) : h.linje)), u: Linje = { linje: UTENORDRE(h.linje), ved: h.ved };
+  const spoersmaal: Spoersmaal[] = [];
+  for (const b of h.ved) for (const x of gjentatt(b, u, dag)) {
+    if ([...u.linje, ...h.ved].some((l) => l !== b && l.part === b.part && l.dag > b.dag && x.nyere(l))) continue;
+    if (ulike(aapen, bilde(les([...u.linje, x.nytt]))).length) spoersmaal.push({ part: b.part, om: { ...x.om, spm: true }, nytt: x.nytt });
+  }
+  const ak = aktuelle(UTENORDRE(alle).filter((x) => hf.r4 || x.art !== 'utgår').map((x) => ({ ...x, sann: x.dag })));
+  const merker: Merke[] = hf.r3 ? [...spoersmaal.map((q) => q.om), ...ak.filter((x) => !x.stemmer(aapen[x.emne]?.tekst ?? '–') && !spoersmaal.some((q) => q.om.brev === x.b.navn && q.om.emne === x.emne)).map((x) => ({ emne: x.emne, brev: x.b.navn, sier: x.sier }))] : spoersmaal.map((q) => q.om);
+  const ubesvart = hf.r5 ? h.ved.filter((b) => b.art === 'krav' && (hf.r5 === 'a' || ak.some((x) => x.b.navn === b.navn))).map((b) => b.navn) : [];
+  return { bilde: linja as Bilde, merker, sprik: {}, spoersmaal: stengt ? [] : spoersmaal, ubesvart, beskjeder: [], linje: h.linje };
+}

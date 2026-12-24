@@ -1,0 +1,22 @@
+/** PRØVE (#3462, trinn 5, del 4). HF og M2 på de parvise forløpene og innholdstilfellene, med alle reglene, begge lesningene, og hver regel tatt bort alene. */
+import type { Brev } from './leser.ts'; import { type Hendelse, vis, type Visning } from './modeller.ts'; import { hf, STANDARD } from './forbedret.ts';
+import { kjoer, type Modell, motsier, verdi } from './maaling.ts'; import { bygg, FAKTORER, parvis, umulig, type Valg } from './scenario.ts';
+const E = (brev: Brev): Hendelse => ({ type: 'brev', brev });
+const rader = [1, 2, 3, 4, 5].flatMap((f) => parvis(f).rader);
+const innhold: Valg[] = []; for (const A of FAKTORER.A) for (const B of FAKTORER.B) for (const D of FAKTORER.D) for (const H of FAKTORER.H) { const v = { A, B, C: 'riktig', D, E: 'avsenderen', F: 'alene', G: 'ikke nå', H, I: 'ingen' } as Valg; if (!umulig(v)) innhold.push(v); }
+const godt = (v: Visning) => Object.values(v.bilde).filter((x) => x.tekst.includes(', godtatt')).length;
+const daarlig = (a: Visning, b: Visning, te: boolean) => { const x = verdi(a), y = verdi(b), t = te ? 1 : -1; return (y.kr - x.kr) * t < 0 || (y.dager - x.dager) * t < 0; };
+export function maal(m: Modell): Record<string, number> {
+  const n: Record<string, number> = {}; const t = (k: string, x = true) => { n[k] = (n[k] ?? 0) + (x ? 1 : 0); };
+  for (const v of rader) { const r = kjoer(v, m); t('400: stille', r.mot1.some((x) => x.dom === 'stille')); t('400: dårligere tall for motparten uten nytt brev', r.skade === 'dårligere tall'); t('400: avsenderen beholder et bedre tall', r.beholder !== 'nei'); t('400: merket kan ikke fjernes', v.G === 'står ikke' && v.I !== 'ordren før' && r.t2.merker.some((x) => x.brev === 'b' && x.spm)); t('400: summen endres', r.sum === 'endret'); }
+  for (const v of innhold) { const f = bygg(v), te = f.motpart === 'TE', b0 = f.base.map(E), la = vis(m, b0), h = [...b0, E(f.b)], til = vis(m, h), dok: Hendelse[] = [...b0, { type: 'dokumentasjon', brev: f.b }, E(f.b)];
+    t('352: dårligere tall for motparten uten nytt brev', daarlig(la, til, te)); t('352: … av en innsigelse', f.b.varsler !== undefined && daarlig(la, til, te)); t('352: godtakelsen forsvinner', godt(til) < godt(la));
+    t('352: motparten har også lagt til brevet, og får et dårligere tall av det', daarlig(til, vis(m, dok), te) || godt(vis(m, dok)) < godt(til));
+    const vt = vis(m, [...h, { type: 'vis til', navn: 'b' }]); t('352: motparten viser til brevet, og avsenderen får et dårligere tall', daarlig(til, vt, !te));
+    t('352: stille', motsier(m, h, til, null).some((x) => x.dom === 'stille')); t('352: ubesvart krav vises ikke', Object.values(vis('M2', h).bilde).filter((x) => x.tekst.includes('ikke besvart')).length > Object.values(til.bilde).filter((x) => x.tekst.includes('ikke besvart')).length && !(til.ubesvart ?? []).length); }
+  return n;
+}
+const sett = (x: Partial<typeof hf>) => Object.assign(hf, STANDARD, x);
+const kol: [string, Record<string, number>][] = [['M2', maal('M2')], ['H forr', maal('H')]];
+for (const [k, x] of [['alle', {}], ['7b', { r7: 'b' }], ['7 av', { r7: '' }], ['6a', { r6: 'a' }], ['6 av', { r6: '' }], ['5 av', { r5: '' }], ['5a', { r5: 'a' }], ['1 av', { r1: false }], ['2 av', { r2: false }], ['3 av', { r3: false }], ['4 av', { r4: false }], ['8 av', { r8: false }]] as [string, Partial<typeof hf>][]) { sett(x); kol.push([k, maal('HF')]); }
+console.log(''.padEnd(78) + kol.map(([k]) => k.padStart(7)).join('')); for (const k of Object.keys(kol[0]![1])) console.log(k.padEnd(78) + kol.map(([, n]) => String(n[k]).padStart(7)).join(''));

@@ -1,0 +1,70 @@
+/**
+ * PRØVE (#3462, trinn 5, del 3). Én leser for de tre modellene, med flere poster og frister, alle varslene,
+ * forespørselen etter 33.6.2 og oppgjørsformen. Den leser brevene i den rekkefølgen den får.
+ */
+export type Spor = 'forhold' | 'vederlag' | 'frist';
+export interface Brev {
+  navn: string; part: 'TE' | 'BH'; spor: Spor; gjelder: string | null;
+  art: 'påberopelse' | 'krav' | 'svar' | 'aksept' | 'trekk' | 'forespørsel' | 'ordre' | 'utgår' | 'varsel';
+  /** Dagen avsenderen oppgir, og dagen brevet faktisk ble sendt. Bare målingen leser den siste. */
+  dag: number; sann: number; fra: boolean;
+  tall?: Record<string, number>; form?: Record<string, string>; formOk?: Record<string, boolean>;
+  resultat?: 'avslått' | 'godkjent'; varsler?: Record<string, boolean>;
+}
+/** Funnet på i del 4: Godtar TE et svar, har TE gått fra et eldre krav på samme post. Gjelder begge modellene. */
+export const lesing = { godtakelsenGaarFoer: process.env.GODTAR === '1' };
+/** Postene hvert varsel gjelder. Etter 34.4 åpnes ikke noe lag (OV-U115). */
+export const GJELDER: Record<string, (p: string) => boolean> = {
+  '32.2': () => true, '33.4': (p) => p[0] === 'F', '33.6.2': (p) => p[0] === 'F', '34.1.2': (p) => p[0] !== 'F',
+  '34.1.3': (p) => p === 'P', '34.3.3': (p) => p === 'E', '34.4': () => false,
+};
+export const sporet = (p: string): Spor => (p[0] === 'F' ? 'frist' : 'vederlag');
+export interface Post { krav: Brev | null; bort: boolean; svar: Brev | null; godtatt: boolean }
+export interface Sak { p: Brev | null; fsvar: Brev | null; avslag: boolean; post: Record<string, Post>; inn: Set<string>; sagt: Set<string>; fsp: Brev | null; besvart: string; ordre: Brev | null; varslet: Record<string, number> }
+export function les(brevene: readonly Brev[]): Sak {
+  const s: Sak = { p: null, fsvar: null, avslag: false, post: {}, inn: new Set(), sagt: new Set(), fsp: null, besvart: '', ordre: null, varslet: {} };
+  const utgaar = new Set(brevene.filter((b) => b.art === 'utgår').map((b) => b.gjelder));
+  for (const b of brevene) {
+    if (s.ordre) break;
+    if (utgaar.has(b.navn) || b.art === 'utgår') continue;
+    const mine = (f: (p: Post) => boolean) => Object.entries(s.post).filter(([k, p]) => sporet(k) === b.spor && f(p));
+    if (b.art === 'ordre') s.ordre = b;
+    else if (b.art === 'varsel') { for (const v of Object.keys(b.varsler!)) s.varslet[v] = Math.min(b.dag, s.varslet[v] ?? 999); }
+    else if (b.art === 'påberopelse') { s.p = b; s.fsvar = null; s.avslag = false; }
+    else if (b.art === 'forespørsel') { s.fsp = b; s.besvart = mine((p) => !!p.krav && !p.bort).length ? 'kravet kom før' : 'venter'; }
+    else if (b.art === 'krav') {
+      for (const k of Object.keys(b.tall!)) s.post[k] = { krav: b, bort: false, svar: null, godtatt: false };
+      if (b.spor === 'frist' && s.besvart === 'venter') s.besvart = b.dag < s.fsp!.dag ? 'kravet kom før' : `besvart ${b.dag}.10.`;
+    } else if (b.art === 'svar' && b.spor === 'forhold') { if (b.gjelder === s.p?.navn) { s.fsvar = b; s.avslag = false; } }
+    else if (b.art === 'svar') {
+      for (const [k, p] of mine((x) => x.krav?.navn === b.gjelder)) if (b.tall?.[k] !== undefined) { p.svar = b; p.godtatt = false; }
+      for (const [v, iTide] of Object.entries(b.varsler ?? {})) { s.sagt.add(v); if (iTide) s.inn.delete(v); else s.inn.add(v); }
+    } else if (lesing.godtakelsenGaarFoer && b.art === 'aksept' && b.spor !== 'forhold' && brevene.some((x) => x.navn === b.gjelder)) {
+      const v = brevene.find((x) => x.navn === b.gjelder)!, k = brevene.find((x) => x.navn === v.gjelder);
+      for (const [q, p] of mine((x) => !!x.krav)) if (v.tall?.[q] !== undefined && (p.svar?.navn === v.navn || (k && p.krav!.navn !== k.navn && p.krav!.dag < b.dag && !p.svar))) { p.krav = k ?? p.krav; p.svar = v; p.godtatt = true; p.bort = false; }
+    } else if (b.art === 'trekk') for (const [, p] of mine((x) => x.krav?.navn === b.gjelder)) { p.bort = true; p.godtatt = false; }
+    else if (b.spor === 'forhold') { if (s.fsvar?.navn === b.gjelder && s.fsvar.resultat === 'avslått') { s.avslag = true; for (const p of Object.values(s.post)) { p.bort = true; p.godtatt = false; } } }
+    else for (const [, p] of mine((x) => x.svar?.navn === b.gjelder)) { p.godtatt = true; p.bort = false; }
+  }
+  return s;
+}
+export interface Utfall { tekst: string; naa: number | null }
+export type Bilde = Record<string, Utfall>;
+/** Det saken viser, delt i emner: forholdet, hver post eller frist, hvert varsel og forespørselen. */
+export function bilde(s: Sak): Bilde {
+  if (s.ordre) return { ordren: { tekst: `endringsordre ${JSON.stringify(s.ordre.tall)}`, naa: Object.values(s.ordre.tall ?? {}).reduce((a, b) => a + b, 0) } };
+  const ut: Bilde = { forhold: { tekst: `${s.fsvar?.resultat ?? 'ubesvart'}${s.avslag ? ', avslaget godtatt' : ''}`, naa: null } };
+  for (const [k, p] of Object.entries(s.post)) {
+    const hvis = s.fsvar?.resultat === 'avslått' || [...s.inn].some((v) => GJELDER[v]!(k));
+    const f = p.krav!.form?.[k], ok = p.svar?.formOk?.[k];
+    const tekst = p.bort ? 'falt bort' : !p.svar ? `krav ${p.krav!.tall![k]}${f ? ` ${f}` : ''}, ikke besvart` : `krav ${p.krav!.tall![k]}, svar ${p.svar.tall![k]}${ok === undefined ? '' : ok ? ', formen godtatt' : ', nei til formen'}${p.godtatt ? ', godtatt' : ''}`;
+    ut[k] = { tekst, naa: p.bort || !p.svar || hvis ? 0 : p.svar.tall![k]! };
+  }
+  for (const v of s.sagt) ut[v] = { tekst: s.inn.has(v) ? 'for sent' : 'i tide', naa: null };
+  for (const [v, d] of Object.entries(s.varslet)) ut[`varslet ${v}`] = { tekst: `varslet ${d}.`, naa: null };
+  if (s.fsp) ut.forespørselen = { tekst: s.besvart, naa: null };
+  return ut;
+}
+export const tekst = (b: Bilde) => Object.keys(b).sort().map((k) => `${k}: ${b[k]!.tekst}${b[k]!.naa === null ? '' : ` [nå ${b[k]!.naa}]`}`).join(' | ');
+/** Brevene fra løsningen beholder rekkefølgen sin. Derfor er sorteringen stabil. */
+export const sortert = (b: readonly Brev[]) => [...b].sort((x, y) => x.dag - y.dag);

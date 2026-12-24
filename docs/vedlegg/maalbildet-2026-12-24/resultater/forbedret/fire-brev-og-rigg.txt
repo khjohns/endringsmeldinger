@@ -1,0 +1,81 @@
+
+Alt på e-post · M2 {} · 24 rekkefølger: 1 utfall før svar, 1 etter
+  24 × A: krav 1900, ikke besvart [nå 0] (!) g godtok 400
+
+Alt på e-post · HF {} · 24 rekkefølger: 1 utfall før svar, 1 etter
+  24 × A: krav 1900, ikke besvart [nå 0] (!) g godtok 400
+
+Alt på e-post · HF {"r1":false} · 24 rekkefølger: 4 utfall før svar, 4 etter
+  etter: A: krav 1200, svar 400, godtatt [nå 400] | forhold: ubesvart
+  etter: A: krav 1900, ikke besvart [nå 0] | forhold: ubesvart
+  etter: A: krav 1200, ikke besvart [nå 0] | forhold: ubesvart
+  etter: forhold: ubesvart
+
+Alt på e-post · HF {"r5":"a"} · 24 rekkefølger: 1 utfall før svar, 1 etter
+
+Påberopelsen fra løsningen, resten på e-post · M2 {} · 24 rekkefølger: 1 utfall før svar, 1 etter
+  24 × A: krav 1900, ikke besvart [nå 0] (!) g godtok 400
+
+Påberopelsen fra løsningen, resten på e-post · HF {} · 24 rekkefølger: 4 utfall før svar, 4 etter
+  1 × A: krav 1200, svar 400, godtatt [nå 400]
+  16 × A: krav 1900, ikke besvart [nå 0] (!) g godtok 400
+  2 × A: krav 1200, ikke besvart [nå 0] (!) s svar 400, g godtok 400
+  5 × forhold: ubesvart (!) g godtok 400
+  etter: A: krav 1200, svar 400, godtatt [nå 400] | forhold: ubesvart
+  etter: A: krav 1900, ikke besvart [nå 0] | forhold: ubesvart
+  etter: A: krav 1200, ikke besvart [nå 0] | forhold: ubesvart
+  etter: forhold: ubesvart
+
+Påberopelsen fra løsningen, resten på e-post · HF {"r1":false} · 24 rekkefølger: 4 utfall før svar, 4 etter
+  etter: A: krav 1200, svar 400, godtatt [nå 400] | forhold: ubesvart
+  etter: A: krav 1900, ikke besvart [nå 0] | forhold: ubesvart
+  etter: A: krav 1200, ikke besvart [nå 0] | forhold: ubesvart
+  etter: forhold: ubesvart
+
+Påberopelsen fra løsningen, resten på e-post · HF {"r5":"a"} · 24 rekkefølger: 6 utfall før svar, 4 etter
+  etter: A: krav 1200, svar 400, godtatt [nå 400] | forhold: ubesvart
+  etter: A: krav 1900, ikke besvart [nå 0] | forhold: ubesvart
+  etter: A: krav 1200, ikke besvart [nå 0] | forhold: ubesvart
+  etter: forhold: ubesvart
+
+… og bare rekkefølger der brevet det vises til, finnes · M2 {} · 4 rekkefølger: 1 utfall før svar, 1 etter
+  4 × A: krav 1900, ikke besvart [nå 0] (!) g godtok 400
+
+… og bare rekkefølger der brevet det vises til, finnes · HF {} · 4 rekkefølger: 2 utfall før svar, 2 etter
+  1 × A: krav 1200, svar 400, godtatt [nå 400]
+  3 × A: krav 1900, ikke besvart [nå 0] (!) g godtok 400
+  etter: A: krav 1200, svar 400, godtatt [nå 400] | forhold: ubesvart
+  etter: A: krav 1900, ikke besvart [nå 0] | forhold: ubesvart
+
+… og bare rekkefølger der brevet det vises til, finnes · HF {"r1":false} · 4 rekkefølger: 2 utfall før svar, 2 etter
+  etter: A: krav 1200, svar 400, godtatt [nå 400] | forhold: ubesvart
+  etter: A: krav 1900, ikke besvart [nå 0] | forhold: ubesvart
+
+… og bare rekkefølger der brevet det vises til, finnes · HF {"r5":"a"} · 4 rekkefølger: 2 utfall før svar, 2 etter
+  etter: A: krav 1200, svar 400, godtatt [nå 400] | forhold: ubesvart
+  etter: A: krav 1900, ikke besvart [nå 0] | forhold: ubesvart
+
+De tre første fra løsningen, kravet av 25. mars legges til sist
+  M2 {}: A: krav 1900, ikke besvart [nå 0] (!) g godtok 400
+  HF {}: A: krav 1200, svar 400, godtatt [nå 400]
+  HF {"r5":"a"}: A: krav 1200, svar 400, godtatt [nå 400] · ubesvart hos BH: k2
+
+Varselet for rigg og drift: krav fra løsningen dag 62, BH avslår posten P som for sent varslet dag 70, varselet av dag 3 legges til
+  M2 {}: 34.1.3: for sent | A: krav 500, svar 500 [nå 500] | P: krav 150, svar 150 [nå 0]
+      når BH gir opp innsigelsen: 34.1.3: i tide | A: krav 500, svar 500 [nå 500] | P: krav 150, svar 150 [nå 150]
+  HF {"r7":"a"}: 34.1.3: for sent | A: krav 500, svar 500 [nå 500] | P: krav 150, svar 150 [nå 0]
+      når BH gir opp innsigelsen: 34.1.3: i tide | A: krav 500, svar 500 [nå 500] | P: krav 150, svar 150 [nå 150]
+  HF {"r7":"b"}: 34.1.3: for sent | A: krav 500, svar 500 [nå 500] | P: krav 150, svar 150 [nå 0] (!) v varslet 3.
+      når BH gir opp innsigelsen: 34.1.3: i tide | A: krav 500, svar 500 [nå 500] | P: krav 150, svar 150 [nå 150] (!) v varslet 3.
+  HF {"r7":""}: 34.1.3: for sent | A: krav 500, svar 500 [nå 500] | P: krav 150, svar 150 [nå 0] (!) v varslet 3.
+      når BH gir opp innsigelsen: 34.1.3: i tide | A: krav 500, svar 500 [nå 500] | P: krav 150, svar 150 [nå 150] (!) v varslet 3.
+
+Regel 4: merket etter «det står ikke lenger» (svaret 100 av dag 6 mot godtakelsen av 300)
+  {}: A: krav 1200, svar 300, godtatt [nå 300]
+  {"r4":false}: A: krav 1200, svar 300, godtatt [nå 300] (!) b svar 100
+
+Regel 6 og 4: TE godtok avslaget dag 8, BH sa ja dag 12. TE legger til og svarer «ikke nå», eller «det står ikke lenger». BH viser til brevet
+  {"r6":"a"} «ikke nå», BH viser til: A: falt bort [nå 0]
+      «det står ikke lenger», BH viser til: A: krav 1200, svar 300 [nå 300]
+  {"r6":""} «ikke nå», BH viser til: A: krav 1200, svar 300 [nå 300] (!) b falt bort
+      «det står ikke lenger», BH viser til: A: krav 1200, svar 300 [nå 300]

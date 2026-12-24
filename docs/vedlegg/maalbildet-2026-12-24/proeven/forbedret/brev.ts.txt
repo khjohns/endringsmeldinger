@@ -1,0 +1,13 @@
+/** PRØVE (#3462, trinn 5, del 3). Teksten i det nye brevet etter «ja», og i det neste brevet fra motparten. Ordlyden er ikke godkjent. */
+import type { Brev } from './leser.ts'; import { vis, type Hendelse } from './modeller.ts'; import { bygg, type Valg } from './scenario.ts';
+const E = (brev: Brev): Hendelse => ({ type: 'brev', brev }), PART = { TE: 'Totalentreprenøren', BH: 'Byggherren' };
+for (const [A, D, H] of [['33.4', 'avsenderen taus', 'lagt til'], ['34.1.2', 'avsenderen noe annet', 'løsningen'], ['tall', 'motparten bygget', 'løsningen'], ['krav', 'motparten bygget', 'løsningen'], ['avslaget godtatt', 'motparten bygget', 'løsningen'], ['33.6.2', 'motparten bygget', 'løsningen']] as const) {
+  const v = { A, B: 'én', C: 'riktig', D, E: 'avsenderen', F: 'alene', G: 'står', H, I: 'ingen' } as Valg, f = bygg(v), h = [...f.base, f.b].map(E);
+  console.log(`\n## ${A}, ${D}, ${H}\nBrevene: ${[...f.base, f.b].map((b) => `${b.dag}.10 ${b.part} ${b.art}${b.resultat ? ` ${b.resultat}` : ''}${b.tall ? ` ${JSON.stringify(b.tall)}` : ''}${b.varsler ? ` ${JSON.stringify(b.varsler)}` : ''}`).join(' · ')}`);
+  for (const m of ['H', 'M2', 'K'] as const) {
+    const x = vis(m, h), ut = Object.entries(x.bilde).filter(([k]) => /^[A-Z]/.test(k)).map(([k, y]) => (x.sprik[k] ? `${k}: spriker, ${x.sprik[k]!.join(' eller ')}` : `${k}: ${y.tekst} [nå ${y.naa}]`)).join('; ');
+    console.log(`${m} saken: ${ut}${x.merker.map((q) => `\n    (!) ${PART[f.base.concat(f.b).find((b) => b.navn === q.brev)!.part]}s brev av ${f.base.concat(f.b).find((b) => b.navn === q.brev)!.dag}. oktober sier «${q.sier}» og er ikke regnet med.`).join('')}`);
+    for (const q of x.spoersmaal) { const mot = f.base.find((y) => y.part === q.part && y.dag > f.b.dag && y.varsler?.[q.om.emne] === true);
+      console.log(`    nytt brev fra ${PART[q.part].toLowerCase()}: «${q.om.sier}». Sagt første gang i brev av ${f.b.dag}. oktober.${mot ? ` I brevet av ${mot.dag}. oktober skrev ${PART[q.part].toLowerCase()} at varselet kom i tide.` : ''}`); }
+  }
+}

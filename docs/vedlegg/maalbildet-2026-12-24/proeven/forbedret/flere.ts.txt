@@ -1,0 +1,7 @@
+/** PRØVE (#3462, trinn 5, del 3). Endringsordren og forseringen som bygger på tallet i saken, over de parvise forløpene med fem startverdier. */
+import { kjoer, MODELLER } from './maaling.ts'; import { parvis } from './scenario.ts';
+const n: Record<string, Record<string, number>> = {}; const tell = (k: string, m: string) => { (n[k] ??= {})[m] = (n[k]![m] ?? 0) + 1; };
+for (const fro of [1, 2, 3, 4, 5]) for (const v of parvis(fro).rader) for (const m of MODELLER) { if (v.I !== 'ordren etter' && v.I !== 'forsering') continue; const r = kjoer(v, m);
+  const poster = Object.keys({ ...r.foer.bilde, ...r.t2.bilde }).filter((k) => (v.I === 'forsering' ? k[0] === 'F' : /^[A-Z]/.test(k)) && !['F3', 'C'].includes(k)), p = (x: { emne: string }) => poster.includes(x.emne) || !/^[A-Z]/.test(x.emne);
+  tell(`${v.I}: ${poster.some((k) => r.t2.sprik[k]) ? 'grunnlaget spriker, må fylles ut' : r.t2.merker.some(p) ? 'grunnlaget er merket' : poster.some((k) => r.foer.bilde[k]?.naa !== r.t2.bilde[k]?.naa) ? 'grunnlaget er endret, uten merke' : 'grunnlaget er som før'}`, m); }
+for (const k of Object.keys(n).sort()) console.log(k.padEnd(60), MODELLER.map((m) => String(n[k]![m] ?? 0).padStart(4)).join(''));

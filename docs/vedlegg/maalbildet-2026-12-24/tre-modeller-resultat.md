@@ -35,7 +35,7 @@ Andelene er andeler av tilfeller vi har laget. De sier ikke hvor ofte noe skjer.
 - **Nullene i rad 2 følger nesten av seg selv:** Regelen og målet bruker den samme definisjonen av et aktuelt standpunkt. Det kjøringen viser, er at én setning er nok, og at den ikke gir støy: Ingen av 2 124 vanlige forløp der alt er sendt fra løsningen, får et merke.
 - **De 22 er like i H og K, og de samme er med i M2:** Brevet er det nyeste om posten og går rett inn.
 - **Et brev bare motparten har lagt til,** er dokumentasjon i alle tre. Da kan ingen av dem si hva brevet sier (53 av 400). Tillegg 2 er det eneste som hjelper, og det passer i alle tre.
-- **Rekkefølgen brevene legges til i,** betyr nesten ingenting når alle har svart ærlig: 0 av 3 778 med fire brev, og 16 av 5 694 med fem i H. M2 og K: aldri.
+- **Rekkefølgen brevene legges til i,** betyr nesten ingenting når alle har svart ærlig: 0 av 3 778 med fire brev, og 16 av 5 694 med fem i H. M2 og K: aldri. *Merknad 24.12, senere: Det gjelder bare når hvert brev svarer på det siste kravet. Se [neste prøve](forbedret-hovedlinje-resultat.md#de-fire-brevene).*
 
 ### Misbruk
 

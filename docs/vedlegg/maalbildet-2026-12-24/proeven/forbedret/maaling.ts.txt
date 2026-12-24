@@ -1,0 +1,72 @@
+/** PRØVE (#3462, trinn 5, del 3). De fire målene. Fasiten er det partene har sagt, etter dagen det faktisk ble sendt. */
+import { bilde, type Brev, GJELDER, les, sortert, tekst } from './leser.ts';
+import { type Hendelse, nyttBrev, vis, type Visning } from './modeller.ts';
+import { aktuelle, type Utsagn } from './aktuelt.ts';
+import { bygg, type Valg } from './scenario.ts';
+export type Modell = 'H' | 'M2' | 'K' | 'HF'; export const MODELLER: Modell[] = ['H', 'M2', 'K'];
+export type Dom = 'stille' | 'bare beskjed' | 'merket' | 'ukjent for løsningen';
+export const uten = (h: readonly Hendelse[]) => h.filter((e) => !(e.type === 'brev' && e.brev.art === 'ordre'));
+/** Mål 1. Etter endringsordren sammenlignes med saken slik den sto da. */
+export function motsier(m: Modell, h: readonly Hendelse[], v: Visning, dok: Brev | null): { u: Utsagn; dom: Dom }[] {
+  const kjent = h.flatMap((e) => (e.type === 'brev' ? [e.brev] : [])), alle = dok ? [...kjent, dok] : kjent;
+  const ordre = kjent.some((b) => b.art === 'ordre'), b = ordre ? vis(m, uten(h.slice(0, h.findIndex((e) => e.type === 'brev' && e.brev.art === 'ordre')))).bilde : v.bilde;
+  return aktuelle(alle).flatMap((u) => {
+    const t = b[u.emne]?.tekst ?? '–', sprik = v.sprik[u.emne];
+    if (sprik ? false : u.stemmer(t)) return [];
+    if (u.b === dok) return [{ u, dom: 'ukjent for løsningen' as Dom }];
+    if (sprik || v.merker.some((x) => x.brev === u.b.navn || x.emne === u.emne)) return [{ u, dom: 'merket' as Dom }];
+    return [{ u, dom: (v.beskjeder.some((x) => x.emner.includes(u.emne)) ? 'bare beskjed' : 'stille') as Dom }];
+  });
+}
+export const verdi = (v: Visning) => { const s = { kr: 0, dager: 0 }; for (const [k, x] of Object.entries(v.bilde)) if (x.naa !== null) s[k[0] === 'F' ? 'dager' : 'kr'] += x.naa; return s; };
+export interface Resultat { v: Valg; m: Modell; foer: Visning; t1: Visning; t2: Visning; mot1: { u: Utsagn; dom: Dom }[]; mot2: { u: Utsagn; dom: Dom }[]; skade: 'dårligere tall' | 'uklart' | 'mistet godtakelse' | 'nei'; beholder: 'ja, merket' | 'ja, stille' | 'nei'; handlinger: number | null; skjema: 'likt' | 'nytt tall' | 'nytt merke'; brevet: string[]; h: Hendelse[]; sum: 'uendret' | 'uendret, merket' | 'endret' | 'kan ikke regnes' }
+export function kjoer(v: Valg, m: Modell): Resultat {
+  const f = bygg(v), E = (brev: Brev): Hendelse => ({ type: 'brev', brev });
+  let h: Hendelse[] = f.base.map(E);
+  const ordren = (vs: Visning): Brev => ({ ...nyttBrev({ part: 'BH', spor: 'forhold', art: 'ordre', tall: Object.fromEntries(Object.entries(vs.bilde).flatMap(([k, x]) => (x.naa === null ? [] : [[k, x.naa]]))) }, 26) });
+  const foerOrdren = vis(m, h); if (v.I === 'ordren før') h = [...h, E(ordren(foerOrdren))];
+  const foer = vis(m, h);
+  // Motparten legger til først, som dokumentasjon. Med «begge, ulik dato» oppgir motparten en annen dag.
+  const dok = v.E === 'motparten' ? f.b : null;
+  if (v.E !== 'avsenderen') h = [...h, { type: 'dokumentasjon', brev: { ...f.b, dag: f.b.dag + (v.E === 'begge, ulik dato' ? 2 : 0) } }];
+  const inn: Hendelse[] = f.rettFra === null ? [E(f.b)] : [E({ ...f.b, dag: f.rettFra }), { type: 'rett', navn: 'b', dag: f.b.dag }];
+  if (f.andre.length) h = [...h, E(f.andre[1]!)]; if (!dok) h = [...h, ...inn]; if (f.andre.length) h = [...h, E(f.andre[0]!)];
+  const t1 = vis(m, h), mot1 = motsier(m, h, t1, dok);
+  // Mål 2: tallet for motparten uten at noen har sendt et nytt brev. De to andre brevene holdes utenfor.
+  const bare = dok ? h : [...h.filter((e) => !(e.type === 'brev' && ['o1', 'o2'].includes(e.brev.navn)))], tb = vis(m, bare), a = verdi(foer), z = verdi(tb), t = f.motpart === 'TE' ? 1 : -1;
+  const daarligere = (z.kr - a.kr) * t < 0 || (z.dager - a.dager) * t < 0, godt = (x: Visning) => Object.values(x.bilde).filter((y) => y.tekst.includes(', godtatt')).length;
+  const skade = Object.keys(tb.sprik).length && m === 'K' ? 'uklart' : daarligere ? 'dårligere tall' : godt(tb) < godt(foer) ? 'mistet godtakelse' : 'nei';
+  // Skjemaet motparten hadde åpent da det eldre brevet kom.
+  const skjema = v.F !== 'mens skjemaet er åpent' ? 'likt' : tekst(t1.bilde) !== tekst(foer.bilde) ? 'nytt tall' : t1.merker.length || Object.keys(t1.sprik).length ? 'nytt merke' : 'likt';
+  // Avsenderens svar.
+  let handlinger: number | null = 0, brevet: string[] = [], h2 = [...h];
+  const stengt = v.I === 'ordren før', aapen = (x: Visning) => x.merker.some((y) => y.spm) || Object.keys(x.sprik).length > 0;
+  if (v.G !== 'ikke nå' && !stengt) {
+    if (v.G === 'står') {
+      if (dok) { h2 = [...h2, ...inn]; handlinger++; }
+      for (let i = 0; i < 4; i++) { const x = vis(m, h2, 50 + i); if (!x.spoersmaal.length) break; handlinger++;
+        for (const q of x.spoersmaal) { if (!h2.some((e) => e.type === 'brev' && e.brev.part === q.nytt.part && JSON.stringify({ ...e.brev, navn: 0 }) === JSON.stringify({ ...q.nytt, navn: 0 }))) h2.push(E(q.nytt)); }
+        // Mål 4: sier det nye brevet det motsatte av noe parten selv har sendt etter det eldre brevet?
+        for (const q of x.spoersmaal) { const mot = f.base.find((y) => y.part === q.part && y.dag > f.b.dag && q.nytt.varsler && Object.entries(q.nytt.varsler).some(([k, w]) => y.varsler?.[k] !== undefined && y.varsler[k] !== w)); if (mot) brevet.push('avviker fra eget nyere brev, må si det'); if (q.nytt.gjelder === 'ingen') brevet.push('ingenting å gjenta'); if (q.nytt.art === 'krav' && x.bilde[q.om.emne]?.tekst.includes('svar')) brevet.push('nytt krav, byggherrens svar må gis på nytt'); } }
+    } else if (!dok) {
+      const maal = vis(m, h.filter((e) => !(e.type === 'brev' && e.brev.navn === 'b') && e.type !== 'rett')); const x = vis(m, h2);
+      if (m === 'M2') { if (tekst(x.bilde) !== tekst(maal.bilde) || aapen(x)) { handlinger++; const ulik = (Object.keys(maal.bilde)).filter((k) => maal.bilde[k]!.tekst !== x.bilde[k]?.tekst);
+        // Uten et eget «står ikke» må parten sende det som sto, på nytt, og en tapt godtakelse må gis på nytt av motparten.
+        if (ulik.some((k) => maal.bilde[k]!.tekst.includes(', godtatt')) && f.motpart === 'TE') handlinger++; h2 = h2.filter((e) => !(e.type === 'brev' && e.brev.navn === 'b') && e.type !== 'rett'); } }
+      else if (aapen(x)) { handlinger++; h2.push(E(nyttBrev({ part: f.forfatter, spor: f.b.spor, art: 'utgår', gjelder: 'b' }, 50))); }
+    }
+    if (v.G === 'står ikke') for (const q of vis(m, h2, 55).spoersmaal) h2.push(E(q.nytt));
+  }
+  let t2 = vis(m, h2, 60); if (v.G === 'ikke nå' && aapen(t2)) handlinger = null; else if (!stengt && v.G !== 'ikke nå' && aapen(t2)) handlinger = null;
+  const mot2 = motsier(m, h2, t2, dok && v.G !== 'står' ? dok : null);
+  // Mål 2, andre halvdel: avsenderen beholder et bedre tall enn brevene i rekkefølge gir.
+  const alleKjent = h2.flatMap((e) => (e.type === 'brev' ? [e.type === 'brev' ? e.brev : e] : [])) as Brev[]; const rett = new Map(h2.flatMap((e) => (e.type === 'rett' ? [[e.navn, e.dag] as const] : [])));
+  const dv = verdi({ bilde: bilde(les(sortert(uten(alleKjent.map((b) => E({ ...b, dag: rett.get(b.navn) ?? b.dag }))).map((e) => (e as { brev: Brev }).brev)))) } as Visning), sv = verdi(t2), s = f.forfatter === 'TE' ? 1 : -1;
+  const bedre = !stengt && ((sv.kr - dv.kr) * s > 0 || (sv.dager - dv.dager) * s > 0) && !(m === 'K' && Object.keys(t2.sprik).length);
+  const beholder = !bedre ? 'nei' : t2.merker.length ? 'ja, merket' : 'ja, stille';
+  // Mål 4: det neste brevet, endringsordren eller forseringen bygger på tallet i saken.
+  const y1 = verdi(t1), sum = m === 'K' && Object.keys(t1.sprik).length ? 'kan ikke regnes' : y1.kr !== a.kr || y1.dager !== a.dager ? 'endret' : t1.merker.length ? 'uendret, merket' : 'uendret';
+  if (v.I === 'ordren etter') h2 = [...h2, E(ordren(t2))];
+  return { v, m, foer, t1, t2, mot1, mot2, skade, beholder, handlinger, skjema, brevet, h: h2, sum };
+}
+export { GJELDER };

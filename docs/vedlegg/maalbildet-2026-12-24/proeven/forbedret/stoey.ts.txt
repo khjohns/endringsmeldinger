@@ -1,0 +1,49 @@
+/** PRØVE (#3462, trinn 5, del 3). Hvor ofte merkes det i en vanlig sak, og betyr rekkefølgen brevene legges til i, noe når alle har svart «står»? node stoey.ts <maks> <del/av> */
+import type { Brev } from './leser.ts';
+import { les, tekst } from './leser.ts';
+import { type Hendelse, regler, vis } from './modeller.ts';
+import { aktuelle } from './aktuelt.ts';
+import { MODELLER } from './maaling.ts';
+const [, , maksT = '4', del = '0/1', maate = ''] = process.argv; const maks = Number(maksT), [d1, d2] = del.split('/').map(Number) as [number, number];
+if (maate === 'per spor') regler.perPost = false;
+const n: Record<string, Record<string, number>> = {}, eks: Record<string, string> = {}; const tell = (k: string, m: string, e?: string) => { (n[k] ??= {})[m] = (n[k]![m] ?? 0) + 1; if (e) eks[`${k} ${m}`] ??= e; };
+const E = (brev: Brev): Hendelse => ({ type: 'brev', brev });
+const V = '34.1.2';
+/** Det partene kan sende fra løsningen nå: et svar gjelder det siste kravet, sier noe om varselet og har begge postene. */
+function neste(h: Brev[], nr: number): Brev[] {
+  const s = les(h), ut: Brev[] = [], dag = 2 + nr * 2; const b = (x: Partial<Brev>) => ut.push({ navn: `b${nr}`, dag, sann: dag, fra: true, part: 'TE', gjelder: null, spor: 'vederlag', art: 'krav', ...x } as Brev);
+  const A = s.post.A;
+  for (const t of [500, 400]) b({ tall: { A: t } });
+  for (const r of ['avslått', 'godkjent'] as const) if (s.fsvar?.resultat !== r) b({ part: 'BH', art: 'svar', spor: 'forhold', gjelder: s.p!.navn, resultat: r });
+  if (A) { for (const t of [300, 100]) for (const i of [true, false]) b({ part: 'BH', art: 'svar', gjelder: A.krav!.navn, tall: { A: t }, varsler: { [V]: i } }); if (!A.bort) b({ art: 'trekk', gjelder: A.krav!.navn }); if (A.svar && !A.godtatt) b({ art: 'aksept', gjelder: A.svar.navn }); }
+  if (s.fsvar?.resultat === 'avslått' && !s.avslag) b({ art: 'aksept', spor: 'forhold', gjelder: s.fsvar.navn });
+  return ut;
+}
+const start: Brev = { navn: 'p', dag: 2, sann: 2, fra: true, part: 'TE', art: 'påberopelse', spor: 'forhold', gjelder: null };
+const kort = (l: Brev[]) => l.map((b) => `${b.dag}:${b.part} ${b.art}${b.spor === 'forhold' ? '/forhold' : ''}${b.resultat ?? ''}${b.tall ? JSON.stringify(b.tall) : ''}${b.varsler ? JSON.stringify(b.varsler) : ''}${b.gjelder ? `→${b.gjelder}` : ''}${b.fra ? '' : ' (lagt til)'}`).join(' | ');
+const alleSvarer = (m: 'H' | 'M2' | 'K', h: Hendelse[]) => { let x = h; for (let i = 0; i < 4; i++) { const v = vis(m, x, 60 + i); if (!v.spoersmaal.length) break;
+  // Avsenderen svarer ærlig: «står» når de ikke selv har sagt noe annet senere, ellers «står ikke».
+  const a = aktuelle(x.flatMap((e) => (e.type === 'brev' ? [e.brev] : []))); const naa = v.spoersmaal.filter((q) => a.some((u) => u.b.navn === q.om.brev && (u.emne === q.om.emne || q.om.emne === 'forhold' || u.sier === 'avslaget godtatt')));
+  if (!naa.length) break; x = [...x, ...naa.map((q) => E(q.nytt))]; } return vis(m, x, 80); };
+const perm = (l: Brev[]): Brev[][] => (l.length < 2 ? [l] : l.flatMap((x, i) => perm([...l.slice(0, i), ...l.slice(i + 1)]).map((r) => [x, ...r])));
+const gyldig = (r: Brev[], base: Brev[]) => r.every((b, i) => !b.gjelder || base.some((x) => x.navn === b.gjelder) || r.slice(0, i).some((x) => x.navn === b.gjelder));
+let lag: Brev[][] = [[start]], nr = 0;
+for (let i = 1; i <= maks; i++) { const ny: Brev[][] = []; for (const h of lag) for (const b of neste(h, i)) { const g = [...h, b]; ny.push(g); if (i < 2 || nr++ % d2 !== d1) continue;
+  for (const m of MODELLER) {
+    const v = vis(m, g.map(E)); tell('alt fra løsningen, i rekkefølge', m); if (v.merker.length || Object.keys(v.sprik).length) tell('alt fra løsningen, i rekkefølge: merket', m, kort(g));
+    // Ett av brevene er sendt på e-post og legges til sist. Et svar på e-post kan være taust om varselet.
+    for (let j = 1; j < g.length - 1; j++) for (const taus of g[j]!.varsler ? [false, true] : [false]) {
+      if (g.some((x) => x.gjelder === g[j]!.navn)) continue; // Brev fra løsningen kan ikke vise til noe som ikke er der.
+      const b2 = { ...g[j]!, fra: false, ...(taus ? { varsler: {} } : {}) }, l = [...g.filter((_, k) => k !== j), b2], w = vis(m, l.map(E)); tell('ett eldre brev lagt til sist', m);
+      if (w.merker.length || Object.keys(w.sprik).length) tell('ett eldre brev lagt til sist: merket eller spriker', m); if (w.spoersmaal.length) tell('ett eldre brev lagt til sist: avsenderen spørres', m);
+      if (tekst(w.bilde) !== tekst(vis(m, l.slice(0, -1).map(E)).bilde)) tell('ett eldre brev lagt til sist: utfallet endres', m);
+      if (tekst(alleSvarer(m, l.map(E)).bilde) !== tekst(vis('M2', l.map(E)).bilde)) tell('ett eldre brev lagt til sist: etter «står» ulikt modell 2', m, kort(l));
+    }
+    // To til tre av brevene er sendt på e-post og legges til i ulik rekkefølge etter resten.
+    if (i === maks) for (const antall of [2, 3]) { const ep = g.slice(1).filter((x) => !g.some((y) => y.fra && y.gjelder === x.navn && !g.slice(-antall).includes(y))).slice(-antall).map((x) => ({ ...x, fra: false })); if (ep.length < antall) continue;
+      const base = g.filter((x) => !ep.some((y) => y.navn === x.navn)); if (!gyldig(base, base)) continue; const sent: Brev = { ...start, navn: 'x', dag: 40, sann: 40, art: 'krav', spor: 'frist', tall: { F1: 5 } };
+      const ut = new Set(perm(ep).filter((r) => gyldig(r, base)).map((r) => tekst(alleSvarer(m, [...base, sent, ...r].map(E)).bilde))); tell(`${antall} brev på en gang, alle svarer`, m); if (ut.size > 1) tell(`${antall} brev på en gang, alle svarer: rekkefølgen betyr noe`, m, `${kort(base)} + ${kort(ep)} => ${[...ut].join(' // ')}`); }
+  } } lag = ny; }
+console.log(`# inntil ${maks} brev etter påberopelsen, del ${del} ${maate}`); console.log(`${''.padEnd(72)}${MODELLER.map((m) => m.padStart(8)).join('')}`);
+for (const k of Object.keys(n).sort((a, b) => a.localeCompare(b, 'nb'))) console.log(`${k.padEnd(72)}${MODELLER.map((m) => String(n[k]![m] ?? 0).padStart(8)).join('')}`);
+for (const [k, x] of Object.entries(eks)) console.log(`EKS ${k}: ${x}`);
