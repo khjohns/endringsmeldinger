@@ -12,13 +12,36 @@ Datalaget bygges mot SQL Server ([DL-U1](../../docs/plans/vedtak.md#dl-u1)).
 Python-stien, Supabase-lagrene og migrasjonene for PostgreSQL er slettet (#49).
 Supabase-prosjektene brukes ikke; endre dem ikke, og les ikke saksdata der.
 
-**Katalogen i testbasen er kilden for skjemaet.** En prosedyre, funksjon eller
-trigger kan være definert på nytt i en senere fil med `CREATE OR ALTER` eller
-`ALTER`. Spør derfor katalogen i en base bygget fra migrasjonene, og les ikke
-kjøretidstilstanden ut av filene. Å utlede den fra migrasjonsfiler er den
-dokumenterte årsaken til flere feilklassifiserte funn.
+**Katalogen i testbasen er kilden for skjemaet.** Teksten til en prosedyre eller
+trigger står i `database/objekter/`. Tabellene, policyen og funksjonene noe er
+bundet til, kan være endret i flere migrasjoner. Spør derfor katalogen i en base
+bygget fra filene, og les ikke kjøretidstilstanden ut av migrasjonene. Å utlede den
+fra migrasjonsfiler er den dokumenterte årsaken til flere feilklassifiserte funn.
 
-**Skjemaet endres bare gjennom en migrasjonsfil i `database/migrasjoner/`, aldri
+**Prosedyrene, triggerne, visningen og funksjonene har én fil hver i
+`database/objekter/`** ([DL-U22](../../docs/plans/vedtak.md#dl-u22)), med navnet
+`<skjema>.<navn>.sql`. Formen på fila står i `server/objekter.ts`.
+
+- **En endring gjøres i fila**, uten en ny migrasjon. Etter migrasjonene legger
+  runneren inn det som er ulikt teksten i katalogen.
+- **Et nytt objekt er en ny fil**, med `GRANT EXECUTE` til rollen etter `GO`.
+- **Et objekt fjernes ved å slette fila**, og en rettighet ved å slette linjen. Runneren
+  sletter et objekt uten fil når ingenting er bundet til det, og tar bort `EXECUTE` fra en
+  rolle som ikke står i fila.
+- **En migrasjon kan ikke bruke et nytt eller endret objekt**, fordi objektene kommer
+  etter den. Må et objekt bort mens tabellen endres, bruker migrasjonen
+  `DROP … IF EXISTS`, og runneren lager det igjen.
+- **En funksjon radsikkerheten, en `CHECK` eller en annen funksjon er bundet til, har
+  ingen fil.** SQL Server avviser `CREATE OR ALTER` på den, så den endres i en migrasjon.
+  Blir en funksjon med fil bundet til noe, slettes fila i den samme PR-en.
+
+`server/tester/objekter.test.ts` krever at hvert objekt i basen har en fil eller er
+bundet, og migrasjonsvakten avviser en ny migrasjon som definerer en prosedyre, en
+trigger eller et annet objekt med fil.
+Serveren kontrollerer ikke objektene ved oppstart, bare historikken. Utrullingen
+stopper når migreringen feiler, før bildene byttes.
+
+**Skjemaet endres ellers bare gjennom en migrasjonsfil i `database/migrasjoner/`, aldri
 med DDL rett mot en base eller med et verktøy som stempler sin egen versjon.**
 Versjonen i basen skal være versjonen i filnavnet (DA-03).
 
@@ -26,7 +49,8 @@ Versjonen i basen skal være versjonen i filnavnet (DA-03).
 runneren i `server/migrering.ts`**
 (#53, arbeidsvalget 16.10). Filnavnet er `ÅÅÅÅMMDDTTMMSS_navn.sql`; prefikset er
 versjonen, og filnavnrekkefølgen er rekkefølgen. Fila deles på linjer med bare
-`GO`, og hver fil anvendes i én transaksjon. `koe_migrering.historikk` lagrer
+`GO`. Alle nye filer og objektene anvendes i én transaksjon, så en migrering som
+stopper, lar basen stå som før. `koe_migrering.historikk` lagrer
 versjonen og sha256 av hele fila, og runneren nekter å kjøre når en anvendt fil
 er endret, fjernet eller får en ny fil foran seg. Historikktabellen er det eneste
 runneren lager selv. Testbasene bygges fra filene med `opprettMigrertTestbase` i
@@ -36,24 +60,26 @@ Tidspunkter er `datetime2(3)` i UTC med `SYSUTCDATETIME()`
 Brukerne til rollene (`CREATE USER … FROM EXTERNAL PROVIDER`) hører til
 utrullingen, ikke migrasjonene (A8 og A9 i #78).
 
-**Fra første ekte sak har skjemaet to trinn** ([DL-U16](../../docs/plans/vedtak.md#dl-u16)).
-En SQL Server-migrasjon legger da bare til og heter `ÅÅÅÅMMDDTTMMSS_navn_tillegg.sql`.
-Det som fjernes eller endres, slutter én utgivelse å bruke, og fjernes først i
-utgivelsen etter, i en fil som heter `…_fjerning.sql`. Forrige utgivelse starter
-mot en base med en nyere `_tillegg`-fil den ikke har (`vurder` i
-`server/migrering.ts`), så en tilbakerulling ett trinn trenger ingen
-gjenoppretting av basen. En nyere `_fjerning`-fil eller en umarkert fil stopper
-oppstarten, som før. En utgivelse med en `_fjerning`-fil kan derfor bare rulles
-tilbake ved å gjenopprette basen, så fjerningene legges i egne utgivelser uten
-annen endring ([oppdragsgiver 20.10](https://github.com/khjohns/endringsmeldinger/issues/1057#issuecomment-6297925264)). Migrasjonsvakten kontrollerer at en ny `_tillegg`-fil bare
-legger til, etter formene i `.github/scripts/tilleggsregel.py`, og avviser det
-den ikke kan avgjøre; fra versjonen i `FOERSTE_EKTE_SAK` i
-`.github/scripts/migrasjonsvakt.py` krever den at hver ny fil er markert.
-Konstanten settes i PR-en som tar basen i bruk for første ekte sak (#1091). At den
-forrige utgivelsen ikke lenger bruker det en `_fjerning`-fil fjerner, ser ikke
-vakten; det må reviewet kontrollere. Markeringen står i historikken, så den
-endres ikke for en anvendt fil. De eksisterende migrasjonene er ikke markert og
-berøres ikke.
+**Forrige utgivelse skal virke mot den nye basen**
+([DL-U16](../../docs/plans/vedtak.md#dl-u16) og [DL-U22](../../docs/plans/vedtak.md#dl-u22)).
+Kravet gjelder fra første ekte sak. Under en utrulling kjører den gamle versjonen mot den nye
+basen, og etter en tilbakerulling gjør den det til feilen er rettet.
+
+- **Det som fjernes eller endres, tar to utgivelser.** Løsningen slutter å bruke det i den
+  første, og det fjernes i den neste. En prosedyre kan endres på stedet når den gamle
+  versjonen fortsatt kan kalle den og lese svaret: en ny parameter har en standardverdi, og et
+  nytt felt i svaret kommer i tillegg til de gamle.
+- **CI prøver det.** Jobben «Forrige versjon mot den nye basen» bygger en base med
+  basegrenen, oppgraderer den med PR-en og kjører testene fra basegrenen mot den
+  (`scripts/ci/forrige_versjon.sh`). Den er ikke påkrevd. Er den rød, sier PR-en hvorfor. Den
+  finner bare det testene dekker, og bare testene som får basen fra malen, blir kjørt: se
+  `kopierMigrertTestbase`.
+- **Basen kan være én utgivelse nyere enn løsningen, ikke to.** `koe_migrering.historikk.forrige`
+  er versjonen basen sto på før migreringen. Serveren og runneren avviser en base som har fått
+  migrasjoner i to utrullinger etter den siste fila de har (`vurder` i `server/migrering.ts`).
+  En utrulling uten en ny migrasjon telles ikke. Slutter den første av de to utgivelsene å
+  bruke en prosedyre uten å ha en migrasjon, kan versjonen før den derfor starte mot basen der
+  prosedyren er fjernet, og feile. Tilbakerulling gjelder bare versjonen rett før.
 
 **Hver tabell i `koe` har en trigger mot endring** (`INSTEAD OF UPDATE, DELETE`
 som kaster 51001), utenom den lukkede listen `UTEN_TRIGGER` i

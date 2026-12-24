@@ -1,0 +1,105 @@
+CREATE OR ALTER PROCEDURE koe_api.hent_jobb
+  @leasetid_sekunder int
+WITH EXECUTE AS N'koe_jobbkjoerer'
+AS
+BEGIN
+  SET NOCOUNT ON;
+  SET XACT_ABORT ON;
+  IF @leasetid_sekunder IS NULL OR @leasetid_sekunder NOT BETWEEN 1 AND 3600
+    THROW 51422, N'Leasetiden må være mellom 1 og 3600 sekunder', 1;
+  DECLARE @naa datetime2(3) = DATETRUNC(millisecond, SYSUTCDATETIME());
+  DECLARE @jobb uniqueidentifier, @lease uniqueidentifier, @startet datetime2(3);
+
+  BEGIN TRANSACTION;
+  -- Én kjører velger om gangen, så vilkåret om én levering i saken leser leasen en annen kjører
+  -- nettopp har gitt. Valget tar millisekunder; holder en annen transaksjon låsen lenger, får denne
+  -- kjøreren ingen jobb etter 2 s, som når READPAST hopper over en låst jobb.
+  DECLARE @laas int;
+  EXEC @laas = sp_getapplock @Resource = N'koe.jobb:valg', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 2000;
+  IF @laas < 0 GOTO ferdig;
+  WHILE 1 = 1
+  BEGIN
+    SET @jobb = NULL;
+    SELECT TOP (1) @jobb = jobb_id, @lease = lease, @startet = lease_startet
+      FROM koe.jobb WITH (UPDLOCK, READPAST, ROWLOCK)
+     WHERE tilstand = N'venter' AND lease IS NOT NULL AND lease_utloeper <= @naa;
+    IF @jobb IS NULL BREAK;
+    EXEC koe_api.avslutt_forsoek @jobb, @lease, @startet, @naa, N'feilet', N'Leasen utløp uten kvittering.';
+  END
+
+  WHILE 1 = 1
+  BEGIN
+    SET @jobb = NULL;
+    SELECT TOP (1) @jobb = j.jobb_id
+      FROM koe.jobb j WITH (UPDLOCK, READPAST, ROWLOCK)
+     WHERE j.tilstand = N'venter' AND j.lease IS NULL AND j.neste_forsoek <= @naa
+       AND (j.jobbtype = N'catenda_topic' OR EXISTS (SELECT 1 FROM koe.sak_catenda_topic t WHERE t.sak_id = j.sak_id))
+       -- Kommentaren om et brev skrives når brevet er levert, eller med en gang når det ikke har
+       -- noe å levere.
+       AND (j.jobbtype <> N'brevkommentar' OR NOT EXISTS (
+             SELECT 1 FROM koe.jobb l
+              WHERE l.leveringsoppdrag_id = j.leveringsoppdrag_id AND l.jobbtype = N'levering'
+                AND l.tilstand <> N'utfoert'))
+       -- Én jobb av hver type om gangen i en sak, så to kjørere ikke velger hver sin mappe for saken
+       -- eller skriver hver sin kommentar med samme tekst.
+       AND NOT EXISTS (
+             SELECT 1 FROM koe.jobb x
+              WHERE x.sak_id = j.sak_id AND x.jobbtype = j.jobbtype AND x.lease IS NOT NULL
+                AND x.jobb_id <> j.jobb_id)
+     ORDER BY j.neste_forsoek, j.jobb_id;
+    IF @jobb IS NULL BREAK;
+    SET @lease = NEWID();
+    IF EXISTS (
+      SELECT 1 FROM koe.jobb j
+        JOIN koe.catenda_project_configs c
+          ON c.internal_project_id = j.prosjekt_id AND c.is_active = 1 AND c.catenda_project_id = j.catenda_project_id
+        LEFT JOIN koe.leveringsoppdrag o ON o.id = j.leveringsoppdrag_id
+       WHERE j.jobb_id = @jobb
+         AND ((j.jobbtype = N'catenda_topic'
+               AND EXISTS (SELECT 1 FROM koe_sikkerhet.prosjekt_med_topicboard(j.catenda_project_id, j.catenda_board_id) b
+                            WHERE b.prosjekt_id = j.prosjekt_id))
+           OR j.jobbtype = N'brevkommentar'
+           OR (j.jobbtype = N'levering'
+               AND c.library_id = TRY_CAST(JSON_VALUE(o.innhold, '$.maal.library_id') AS uniqueidentifier)
+               AND EXISTS (SELECT c.folder_id
+                           INTERSECT SELECT TRY_CAST(JSON_VALUE(o.innhold, '$.maal.folder_id') AS uniqueidentifier)))))
+    BEGIN
+      UPDATE koe.jobb
+         SET lease = @lease, lease_startet = @naa, lease_utloeper = DATEADD(second, @leasetid_sekunder, @naa),
+             antall_forsoek = antall_forsoek + 1
+       WHERE jobb_id = @jobb;
+      BREAK;
+    END
+    INSERT koe.jobbforsoek (forsoek_id, jobb_id, startet, avsluttet, utfall, melding)
+    VALUES (@lease, @jobb, NULL, @naa, N'kobling_endret',
+            N'Koblingen, boardet, biblioteket eller Catenda-prosjektet er endret etter at jobben ble lagt inn.');
+    UPDATE koe.jobb SET tilstand = N'parkert', siste_forsoek = @lease WHERE jobb_id = @jobb;
+  END
+  ferdig:
+  COMMIT;
+
+  SELECT j.jobb_id, j.jobbtype, j.lease, j.sak_id, j.prosjekt_id,
+         j.korrelasjons_id, j.logg_aktor_id AS aktor_id,
+         LOWER(CONVERT(nvarchar(36), j.catenda_board_id)) AS catenda_board_id, j.tittel,
+         o.dokumentnoekkel, o.innhold AS oppdrag,
+         t.catenda_board_id AS topic_board_id, t.catenda_topic_id AS topic_id,
+         t.catenda_topic_nummer AS topic_nummer,
+         (SELECT MAX(JSON_VALUE(a.innhold, '$.maal.mapper.sak')) FROM koe.leveringsoppdrag a
+           WHERE a.sak_id = j.sak_id AND a.prosjekt_id = j.prosjekt_id) AS sakens_kode,
+         k.catenda_id AS dokument_id,
+         -- To brev kan få samme tekst, som to registreringer samme dag. Kommentaren til et annet brev
+         -- brukes ikke for dette.
+         (SELECT a.catenda_id FROM koe.leveringskvittering a
+            JOIN koe.leveringsoppdrag b ON b.id = a.leveringsoppdrag_id
+           WHERE j.jobbtype = N'brevkommentar' AND a.operasjon = N'kommentar'
+             AND b.sak_id = j.sak_id AND b.prosjekt_id = j.prosjekt_id
+             FOR JSON PATH) AS kvitterte_kommentarer
+    FROM koe.jobb j
+    LEFT JOIN koe.leveringsoppdrag o ON o.id = j.leveringsoppdrag_id
+    LEFT JOIN koe.sak_catenda_topic t ON t.sak_id = j.sak_id AND j.jobbtype <> N'catenda_topic'
+    LEFT JOIN koe.leveringskvittering k ON k.leveringsoppdrag_id = j.leveringsoppdrag_id AND k.operasjon = N'dokument'
+   WHERE j.jobb_id = @jobb AND j.lease = @lease;
+END
+GO
+
+GRANT EXECUTE ON koe_api.hent_jobb TO koe_runtime;

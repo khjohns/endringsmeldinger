@@ -6,14 +6,13 @@
 import { kravposterI, varseletPostenViserTil } from '#kjerne/spor/vederlag/format.ts';
 import {
   eldreKravFoer,
+  kravEtterDatoen,
   varslerSendtTilOgMed,
   kravpostvarslene,
-  varslerIEldreKrav,
   varseletForKravposten,
 } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import {
-  erKravpostvarselhjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
@@ -64,7 +63,8 @@ export type Kravpostutkast = Pick<Kravpost, 'oppgjoersform' | 'justert'> & { id?
  *   `velges` er varslene etter samme bestemmelse som ingen kravpost viser til, og som TE velger
  *   mellom for posten (VS-U87 punkt 23, U-7 i BF-37);
  * - `gitt`: et eldre krav er varselet for posten (OV-U120);
- * - `foer`: posten hadde oppgjørsformen i en tidligere versjon, i kravet `krav` (VS-U49).
+ * - `foer`: posten hadde oppgjørsformen i en tidligere versjon. Varselet er `varsel`, eller kravet i
+ *   brevet `krav` når kravet selv var varselet (VS-U49).
  */
 export type Varselet =
   | { art: 'kravet'; hjemmel: Kravpostvarselhjemmel; velges?: Kravpostvarsel[] }
@@ -88,10 +88,10 @@ export function varslenePerKravpost(
   // Uten `varsel` sier kjernen om kravet ville vært varselet, før TE oppgir noe for posten.
   // Kravene sendt før leses som kommandoen og brevet leser dem: på dagen et krav lagt til ble
   // sendt, og nå for et krav fra løsningen, som sendes dagen `iDag` (OV-U104, A1 i #2509).
-  const eldreKrav = eldreKravFoer(sakenPaaDagen(u, sendt), sendt ?? iDag);
-  const etter = kravpostvarslene({ innhold: { kravposter: lest } }, krav, eldreKrav);
-  const sendtFoer = new Set(eldreKrav.map((k) => k.dokument));
-  const iEldre = varslerIEldreKrav(sakenNaa(u)).filter((v) => sendtFoer.has(v.dokument));
+  const paaDagen = sakenPaaDagen(u, sendt);
+  const eldreKrav = eldreKravFoer(paaDagen, sendt ?? iDag);
+  const rekken = kravEtterDatoen(paaDagen, krav);
+  const etter = kravpostvarslene({ innhold: { kravposter: lest } }, rekken, eldreKrav);
   const ubrukte = varslerUtenKravpost(u, sendt);
   return lest.map((p) => {
     const hjemmel = varselhjemmel(p);
@@ -103,20 +103,18 @@ export function varslenePerKravpost(
     }
     if (v?.art === 'gitt')
       return { art: 'gitt', hjemmel, varsel: v.varsel, dokument: dokumentet(u, v.varsel) };
-    // OV-U120: et eldre krav er varselet for posten.
-    const eldre = iEldre.find((x) => x.gjelder === p.id && x.hjemmel === hjemmel);
-    if (eldre) return { art: 'foer', hjemmel, krav: eldre.dokument, varsel: null };
-    // Posten hadde oppgjørsformen før: det første kravet med den, og varselet posten viste til der.
-    const foerste = krav.find((k) =>
+    // Posten hadde oppgjørsformen før, så varselet er det som gjelder for den siste versjonen med den.
+    const siste = rekken.findLast((k) =>
       kravposterI(k).some((q) => q.id === p.id && varselhjemmel(q) === hjemmel)
     );
-    if (!foerste) return null;
-    const der = kravposterI(foerste).find((q) => q.id === p.id)!;
+    if (!siste) return null;
+    const varsel = varseletForKravposten(paaDagen, siste, p.id);
+    const iKravet = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === varsel);
     return {
       art: 'foer',
       hjemmel,
-      krav: foerste.dokument,
-      varsel: varseletPostenViserTil(der) ?? null,
+      krav: (iKravet ?? siste).dokument,
+      varsel: iKravet ? null : (varsel ?? null),
     };
   });
 }
@@ -224,42 +222,6 @@ export const varseletFoer = (
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
   standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
 
-/** Det innsigelsen gjaldt: bare varselet, kravposten med et annet varsel, eller en annen kravpost. */
-export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
-
-/** Innsigelsen byggherren må ta stilling til om gjelder kravposten (VS-U137 punkt 5). */
-export interface UavklartInnsigelse {
-  gjaldt: InnsigelsenGjaldt;
-  dokument: string;
-  /** Brevet med varselet kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
-  annetVarsel: string | null;
-  /** Navnet på kravpostene den er gjort gjeldende for. */
-  kravposter: string[];
-}
-
-/** `UavklartInnsigelse` for hver kravpost den gjelder, for et svar sendt `sendt` (`innsigelseneSomStaar`). */
-export const uavklarteForPostene = (
-  u: Utledning,
-  sendt: string | null = null
-): Map<string, UavklartInnsigelse> =>
-  new Map(
-    uavklarteInnsigelser(sakenPaaDagen(u, sendt), 'vederlag')
-      .filter((x) => erKravpostvarselhjemmel(x.hjemmel))
-      .map(({ gjelder, dokument, gjortGjeldendeFor, annetVarsel }) => [
-        gjelder,
-        {
-          dokument,
-          annetVarsel,
-          gjaldt: annetVarsel
-            ? 'annet_varsel'
-            : gjortGjeldendeFor.length && !gjortGjeldendeFor.includes(gjelder)
-              ? 'annen_kravpost'
-              : 'varselet',
-          kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
-        },
-      ])
-  );
-
 /**
  * Kravposten `id` slik den sto i kravet svaret i brevet `dokument` gjaldt, eller i den siste
  * kravversjonen med den når byggherren først senere sa at innsigelsen også gjelder den.
@@ -275,6 +237,16 @@ function kravpostenIBrevet(u: Utledning, id: string, dokument: string): Kravpost
 }
 
 const navnet = (p: Kravpost) => `${p.betegnelse} ${p.beskrivelse}`;
+
+/** Navnet på kravposten `id` slik det sto (`kravpostenIBrevet`). */
+export const navnetIBrevet = (u: Utledning, id: string, dokument: string): string =>
+  navnet(kravpostenIBrevet(u, id, dokument));
+
+/** Betegnelsen på kravposten `id`, eller `null` når den ikke er en kravpost. */
+export const betegnelsenPaa = (u: Utledning, id: string): string | null =>
+  alleKraveneMedEldre(u, 'vederlag')
+    .flatMap(kravposterI)
+    .find((p) => p.id === id)?.betegnelse ?? null;
 
 const gjelderIkkePerUtledning = new WeakMap<
   Utledning,
@@ -346,8 +318,8 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
     // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
     const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
     const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
-    const uavklarte = uavklarteForPostene(u);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+    const uavklarte = uavklarteInnsigelser(sakenNaa(u), 'vederlag');
     const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
     const kravposter = (gjaldtVarselet ? [] : poster)
       .map((id) => kravpostenIBrevet(u, id, i.dokument))
@@ -366,7 +338,7 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
       ),
       uavklartFor: uavklartFor.map((id) => ({
         post: betegnelsen(id),
-        annetVarsel: uavklarte.get(id)?.gjaldt === 'annet_varsel',
+        annetVarsel: uavklarte.some((x) => x.gjelder === id && x.annetVarsel !== null),
       })),
     };
   });
@@ -526,6 +498,8 @@ export interface VarseletIPosten {
   hjemmel: Kravpostvarselhjemmel;
   /** Byggherrens siste standpunkt til varselet for posten, slik kjernen leser det. */
   foer: StandpunktTilVarselet | null;
+  /** Byggherren må ta stilling til om en innsigelse gjelder posten (VS-U137 punkt 10). */
+  uavklart: boolean;
 }
 
 /** Varslene i vederlagskravet byggherren kan svare bare på (`varsleneIVederlagskravet`). */
@@ -561,6 +535,7 @@ export function varsleneIVederlagskravet(
   const krav = u.spor.vederlag.krav.find((k) => k.id === gjelder);
   if (!v || !('poster' in v) || !krav) return null;
   const foer = standpunkteneTilVarslene(sakenNaa(u));
+  const uavklarte = uavklarteInnsigelser(sakenNaa(u), 'vederlag');
   const poster = kravposterI(krav).flatMap((post) => {
     const p = v.poster.find((x) => x.id === post.id);
     return p
@@ -569,6 +544,7 @@ export function varsleneIVederlagskravet(
             post,
             hjemmel: p.hjemmel,
             foer: foer.find((x) => x.gjelder === post.id && x.hjemmel === p.hjemmel) ?? null,
+            uavklart: uavklarte.some((x) => x.gjelder === post.id && x.hjemmel === p.hjemmel),
           },
         ]
       : [];

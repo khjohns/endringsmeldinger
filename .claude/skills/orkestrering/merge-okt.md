@@ -3,11 +3,12 @@
 Hører til [orkestreringsskillen](SKILL.md).
 
 **Når.** Står flere PR-er i kø for merge i en runde, starter orkestratoren en merge-økt
-på Haiku med innsats `high` og `permission_mode: "auto"`. Hvert kall i orkestratoren
+på Sonnet med innsats `high` og `permission_mode: "auto"` (oppdragsgiver 24.12, #1065).
+Oppdragsgiver godkjenner merge i selve økta før den merger. Hvert kall i orkestratoren
 leser hele konteksten på nytt, og følging av CI og merge trenger ikke den. Oppdragsgiver
 03.12, ordrett: «Hvis det blir mange PRs i kø (byggeøktene må rebase etter merge osv)
 burde å delegere følging av CI og merge til en Haiku økt.» Seks merger i runden 03.12
-kostet om lag 1 dollar i merge-økta (#1065).
+kostet om lag 1 dollar i merge-økta, som da gikk på Haiku (#1065).
 
 **Hva den gjør.** Bare punkt 4 i [merge.md](merge.md) for PR-ene orkestratoren bestiller:
 

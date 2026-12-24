@@ -13,7 +13,8 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { dokumenterI } from '#kjerne/format/leser.ts';
 import type { Part } from '#kjerne/typer.ts';
-import { uavklarteForPostene, varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
+import { tidligereInnsigelser, uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
+import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import {
   HJEMLER,
   type Hjemmel,
@@ -265,7 +266,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
       const brevet = brevteksten(s);
       expect(brevet.slice(brevet.lastIndexOf('P2'))).not.toMatch(/varselet|innsigelse/);
       krav(0);
-      expect(uavklarteForPostene(s.u()).size).toBe(0);
+      expect(uavklarteForPostene(tidligereInnsigelser(s.u(), 'vederlag')).size).toBe(0);
     }
   );
 

@@ -32,6 +32,8 @@ export interface Forholdssvarvalg {
   forSent: boolean | null;
   /** VS-U119: et svar lagt til sier ikke noe om varselet. `forSent` står da som `null`. */
   tausOmVarselet?: boolean;
+  /** Varselet og spørsmålet `forSent` og `tausOmVarselet` svarer på (`foelgVarselspoersmaalet`). */
+  varselspoersmaal?: string;
   resultat: Forholdsresultat | null;
   /** Begrunnelsen per punkt i brevet, med punktet som nøkkel (LV-U71). */
   begrunnelser: Record<string, string>;
@@ -60,14 +62,17 @@ export const erTomtForholdssvar = (v: Forholdssvarvalg): boolean =>
 
 /**
  * Valgene for et nytt svar, fylt ut med standpunktene i svaret det erstatter (HF-U29, U-13 i
- * BF-08). Begrunnelsene og forbeholdet skrives på nytt, som i vederlaget og fristen.
+ * BF-08), unntatt standpunktene i `velgesPaaNytt` (`varsleneSomVelgesPaaNytt`). Begrunnelsene og forbeholdet skrives på nytt, som i vederlaget og fristen.
  */
-export function valgFraForholdssvaret(svar: Svar): Forholdssvarvalg {
+export function valgFraForholdssvaret(
+  svar: Svar,
+  velgesPaaNytt: ReadonlySet<string>
+): Forholdssvarvalg {
   const varselet = svar.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '32.2');
   const forholdet = svar.standpunkter.find((s) => s.art === 'forhold');
   return {
     ...tomtForholdssvar(),
-    forSent: varselet?.art === 'rettidighet' ? !varselet.iTide : null,
+    forSent: varselet?.art === 'rettidighet' && !velgesPaaNytt.has('32.2') ? !varselet.iTide : null,
     resultat: forholdet?.art === 'forhold' ? forholdet.resultat : null,
     erstatter: svar.id,
   };

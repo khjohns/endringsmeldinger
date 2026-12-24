@@ -1,5 +1,5 @@
 /**
- * En testbase i SQL Server bygget fra `database/migrasjoner/` med runneren
+ * En testbase i SQL Server bygget fra filene i `database/` med runneren
  * (`server/migrering.ts`), slik en base i test og produksjon skal bygges (#53).
  */
 
@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { hentemerke, type Hentemerker } from '../medlemskap.ts';
 import { lesMigrasjoner, migrer } from '../migrering.ts';
+import { lesObjekter } from '../objekter.ts';
 import {
   AZURE_INNSTILLINGER,
   feilnummer,
@@ -28,7 +29,7 @@ export async function opprettMigrertTestbase(
 ): Promise<Testbase> {
   const base = await opprettTestbase(navn, valg);
   try {
-    await migrer(base.pool, lesMigrasjoner());
+    await migrer(base.pool, lesMigrasjoner(), lesObjekter());
   } catch (feil) {
     await base.slett();
     throw feil;
@@ -36,10 +37,14 @@ export async function opprettMigrertTestbase(
   return base;
 }
 
-/** Filene utenom migrasjonene som former malen: runneren, poolen og `CREATE DATABASE` (#945). */
-const MALFILER = ['../migrering.ts', '../datalag.ts', './sqlserver.ts'].map((f) =>
-  fileURLToPath(new URL(f, import.meta.url))
-);
+/** Filene utenom dem i `database/` som former malen: runneren, poolen og `CREATE DATABASE` (#945). */
+const MALFILER = [
+  '../migrering.ts',
+  '../objekter.ts',
+  '../sqlleser.ts',
+  '../datalag.ts',
+  './sqlserver.ts',
+].map((f) => fileURLToPath(new URL(f, import.meta.url)));
 
 const medSkilletegn = (mappe: string) => mappe.replace(/\/?$/, '/');
 
@@ -146,11 +151,12 @@ export function byggMal({ frist = 180_000 } = {}): Promise<{ fil: string; bygget
  * Summen malen navngis etter. Filnavnet er med, så en migrasjon som bare får ny
  * versjon, gir en ny mal med den nye versjonen i historikken (#1103).
  */
-export const malsum = (mappe?: string) =>
+export const malsum = (mappe?: string, objektmappe?: string) =>
   createHash('sha256')
     .update(
       JSON.stringify([
         lesMigrasjoner(mappe).map((m) => [m.filnavn, m.sha256]),
+        lesObjekter(objektmappe),
         MALFILER.map((f) => createHash('sha256').update(readFileSync(f)).digest('hex')),
         AZURE_INNSTILLINGER,
       ])
@@ -180,16 +186,33 @@ async function byggMalNaa(frist: number): Promise<{ fil: string; bygget: boolean
     if (await fullfoert(laas, fil)) return { fil, bygget: false };
     const mal = await opprettMigrertTestbase('mal', { maks: 1, frist });
     try {
-      await medGrense(laas, BYGGETID).batch(
+      await skrivMal(
+        laas,
+        mal,
+        fil,
         `IF APPLOCK_MODE('public', N'koe_testmal_${sum}', 'Session') <> 'Exclusive'
-             THROW 50000, N'Sesjonen har mistet låsen for malen; kopien skrives ikke.', 1;
-           BACKUP DATABASE [${mal.navn}] TO DISK = N'${fil}' WITH INIT, FORMAT, COPY_ONLY, CHECKSUM`
+             THROW 50000, N'Sesjonen har mistet låsen for malen; kopien skrives ikke.', 1;`
       );
     } finally {
       await mal.slett();
     }
     return { fil, bygget: true };
   });
+}
+
+const skrivMal = (pool: Pool, base: Testbase, fil: string, foerst = '') =>
+  medGrense(pool, BYGGETID).batch(
+    `${foerst} BACKUP DATABASE [${base.navn}] TO DISK = N'${fil}' WITH INIT, FORMAT, COPY_ONLY, CHECKSUM`
+  );
+
+/** Gjør `base` til malen med summen `sum`, også når `sum` er fra et annet tre (DL-U22). */
+export async function brukSomMal(base: Testbase, sum: string): Promise<void> {
+  const master = await kobleTilServer(0);
+  try {
+    await skrivMal(master, base, await malfil(master, sum));
+  } finally {
+    await master.close();
+  }
 }
 
 /**
@@ -228,8 +251,10 @@ export async function slettMalByggetEtter(startet: number): Promise<boolean> {
 /**
  * En migrert testbase gjenopprettet fra malen (`byggMal`), så filene migreres én
  * gang per sett av migrasjoner og ikke én gang per testfil, parallelt med de
- * andre (#887). Katalogen er malens, så tester av migreringen selv bruker
- * `opprettMigrertTestbase`.
+ * andre (#887). Når CI prøver forrige versjon mot den nye basen, er malen den nye
+ * basen (`scripts/ci/forrige_versjon.sh`). Tester av hvordan løsningen virker, bruker
+ * derfor denne. Tester av migreringen og av hva katalogen inneholder, bruker
+ * `opprettMigrertTestbase`, som bygger fra filene i sitt eget tre.
  */
 export async function kopierMigrertTestbase(
   navn: string,
@@ -299,7 +324,8 @@ const KATALOG: Record<string, string> = {
                          COL_NAME(ic.object_id, ic.column_id) AS kolonne
                     FROM sys.index_columns ic JOIN sys.indexes i ON i.object_id = ic.object_id AND i.index_id = ic.index_id
                     JOIN sys.objects o ON o.object_id = ic.object_id WHERE o.is_ms_shipped = 0`,
-  modul: `SELECT OBJECT_SCHEMA_NAME(object_id) AS skjema, OBJECT_NAME(object_id) AS navn, definition
+  modul: `SELECT OBJECT_SCHEMA_NAME(object_id) AS skjema, OBJECT_NAME(object_id) AS navn, definition,
+                 uses_ansi_nulls, uses_quoted_identifier
             FROM sys.sql_modules WHERE OBJECTPROPERTY(object_id, 'IsMSShipped') = 0`,
   trigger: `SELECT OBJECT_SCHEMA_NAME(t.parent_id) AS skjema, OBJECT_NAME(t.parent_id) AS tabell, t.name,
                    t.is_instead_of_trigger, t.is_disabled, e.type_desc AS hendelse

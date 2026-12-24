@@ -11,9 +11,10 @@ forklaringene. Testene er raske. Kjør dem ofte.
 Nettleseren for skriptene i `mockup-nettleser`, i skyøkta og lokalt med global Playwright,
 står i [«Nettleseren» i den skillen](../mockup-nettleser/SKILL.md#nettleseren).
 
-**Skillen har tre filer.** Her står sjekkene og hvordan utdataene holdes små.
+**Skillen har fire filer.** Her står sjekkene og hvordan utdataene holdes små.
 [`feilinnforinger.md`](feilinnforinger.md) har kommandoene for feilinnføringene og en rød
-feilinnføringsjobb i CI. [`skyokta.md`](skyokta.md) har omveiene i skyøkta: `khjohns/kontrakt`,
+feilinnføringsjobb i CI. [`regelendring.md`](regelendring.md) sier hvordan de faste journalene
+leses med gammel og ny utgave av kjernen før en regel endres. [`skyokta.md`](skyokta.md) har omveiene i skyøkta: `khjohns/kontrakt`,
 søk med `gh api` og plattformens grenser for orkestreringen. Les den fila oppgaven trenger.
 
 ## Sjekker

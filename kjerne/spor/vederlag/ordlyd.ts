@@ -82,6 +82,8 @@ export const VEDERLAGSLINJENS_ORDLYD = {
     `tilbudet${forKravpost(post)} ikke akseptert (punkt 34.2.2)`,
   beregningsregelenIkkeGodtatt: (hjemmel: string, post?: string) =>
     `beregningsregelen${forKravpost(post)} ikke godtatt (punkt ${hjemmel})`,
+  beregningsregelenGodtatt: (hjemmel: string, post?: string) =>
+    `beregningsregelen${forKravpost(post)} godtatt (punkt ${hjemmel})`,
   forSent: (hjemmel: Hjemmel, post?: string) =>
     `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} kom for sent`,
   forSentFoer: (hjemmel: Hjemmel, post?: string) =>
@@ -91,10 +93,8 @@ export const VEDERLAGSLINJENS_ORDLYD = {
   /** VS-U137 punkt 12. */
   gjelderIkke: (hjemmel: Hjemmel) =>
     `innsigelsen mot ${SENT_I_LINJEN[hjemmel]} gjelder ikke kravposten`,
-  justeringBestridt: (post?: string) =>
-    `justeringen av enhetsprisene${forKravpost(post)} bestridt (punkt 34.3.2)`,
-  justering: (godtar: boolean) =>
-    `justeringen av enhetsprisene ${godtar ? 'godtatt' : 'bestridt'} (punkt 34.3.2)`,
+  justering: (godtar: boolean, post?: string) =>
+    `justeringen av enhetsprisene${forKravpost(post)} ${godtar ? 'godtatt' : 'bestridt'} (punkt 34.3.2)`,
   avslaatt: (post?: string) => `avslått${forKravpost(post)}`,
   godkjent: (beloep: string, post?: string) => `godkjent med ${beloep}${forKravpost(post)}`,
 };

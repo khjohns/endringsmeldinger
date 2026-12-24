@@ -15,8 +15,8 @@
  * eksempel Entra-brukeren lokalt, en brukertilordnet Managed Identity i Azure
  * (`AZURE_CLIENT_ID`) eller den fødererte identiteten i GitHub Actions.
  *
- * Verktøyet skriver ut filene som ble anvendt som strukturert logg (også når
- * kjøringen stopper på en senere fil), og avslutter med kode 1 når oppsettet
+ * Verktøyet skriver ut filene som ble anvendt som strukturert logg, eller fila
+ * kjøringen stoppet på, og avslutter med kode 1 når oppsettet
  * mangler, en fil avvises, tilkoblingen feiler eller er ukryptert utenfor
  * `APP_ENV=development` (#1807). Tilkoblingsstrengen,
  * passord og token skrives aldri til loggen.
@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { opprettPool, sql, UkryptertForbindelse, type Pool } from './datalag.ts';
 import { loggAdvarsel, loggFeil, loggInfo } from './logg.ts';
 import { lesMigrasjoner, MIGRASJONSMAPPE, migrer, MigreringAvvist } from './migrering.ts';
+import { lesObjekter } from './objekter.ts';
 
 /**
  * Finner den første feilen i årsakskjeden som kommer utenfra runneren (driver,
@@ -43,17 +44,6 @@ function eksternAarsak(feil: unknown): unknown {
     gjeldende = gjeldende.cause;
   }
   return undefined;
-}
-
-function migreringsfelter(feil: MigreringAvvist, filnavnPerVersjon: Map<string, string>) {
-  const anvendt = feil.anvendt?.map((v) => filnavnPerVersjon.get(v) ?? v);
-  const uvisstFil =
-    feil.uvisst !== undefined ? (filnavnPerVersjon.get(feil.uvisst) ?? feil.uvisst) : undefined;
-  return {
-    ...(anvendt !== undefined ? { antall: anvendt.length, filer: anvendt } : {}),
-    ...(feil.fil !== undefined ? { feilet_fil: feil.fil } : {}),
-    ...(uvisstFil !== undefined ? { uvisst_fil: uvisstFil } : {}),
-  };
 }
 
 const STANDARDPORT = 1433;
@@ -95,9 +85,9 @@ function erBasenSomRullesUt(konfig: sql.config, miljoe: NodeJS.ProcessEnv): bool
 }
 
 /**
- * Leser migrasjonene i mappen i `argv` (eller `MIGRASJONSMAPPE`), kobler til basen i
- * `KOE_MIGRERING_TILKOBLING` og anvender filene som ikke er anvendt. Returnerer
- * 0 når basen er oppdatert, ellers 1.
+ * Leser migrasjonene og objektene i `database/`, kobler til basen i
+ * `KOE_MIGRERING_TILKOBLING` og anvender det basen ikke har. Med en mappe i `argv` leses
+ * bare migrasjonene i den. Returnerer 0 når basen er oppdatert, ellers 1.
  */
 export async function kjoerMigrering(
   miljoe: NodeJS.ProcessEnv = process.env,
@@ -118,8 +108,10 @@ export async function kjoerMigrering(
 
   const mappe = mapper[0] ?? MIGRASJONSMAPPE;
   let filer;
+  let objekter;
   try {
     filer = lesMigrasjoner(mappe);
+    objekter = mapper[0] === undefined ? lesObjekter() : [];
   } catch (feil) {
     if (feil instanceof MigreringAvvist && eksternAarsak(feil) === undefined) {
       loggAdvarsel('Migrasjonsfilene ble avvist', {
@@ -146,7 +138,7 @@ export async function kjoerMigrering(
   try {
     pool = await opprettPool(konfig, { maks: 1, miljoe });
     pool.on('error', (feil) => loggFeil('Forbindelsen til SQL Server ble brutt', feil));
-    const versjoner = await migrer(pool, filer);
+    const versjoner = await migrer(pool, filer, objekter);
     const anvendt = versjoner.map((v) => filnavnPerVersjon.get(v) ?? v);
     loggInfo('Migreringen er fullført', { antall: anvendt.length, filer: anvendt });
     return 0;
@@ -156,7 +148,7 @@ export async function kjoerMigrering(
         hindringer: feil.innstillinger,
       });
     } else if (feil instanceof MigreringAvvist) {
-      const felter = migreringsfelter(feil, filnavnPerVersjon);
+      const felter = feil.fil !== undefined ? { feilet_fil: feil.fil } : {};
       const ekstern = eksternAarsak(feil);
       if (ekstern === undefined) {
         loggAdvarsel('Migreringen ble avvist', { aarsak: feil.message, ...felter });

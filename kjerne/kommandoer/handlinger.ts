@@ -13,7 +13,11 @@ import {
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
 import { akseptenStrider } from '../utledning/aksepten.ts';
-import { kravversjonenPaaDagen, svaretKunneGodtas } from '../utledning/gjeldende.ts';
+import {
+  kravversjonenPaaDagen,
+  paaberopelsenPaaDagen,
+  svaretKunneGodtas,
+} from '../utledning/gjeldende.ts';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
@@ -226,7 +230,8 @@ const svarSomKanGodtas = (u: Utledning, spor: Spor, dag: string): boolean => {
  * sendt, som `registreringenStrider` og `kontrollerSvar` krever av et svar lagt til.
  */
 const kravversjonGjaldt = (p: SakenPaaDagen, spor: Spor): boolean =>
-  kravversjonenPaaDagen(p, spor) !== null && kravversjonenPaaDagen(p, 'forhold') !== null;
+  kravversjonenPaaDagen(p, spor) !== null &&
+  (spor === 'forhold' || paaberopelsenPaaDagen(p) !== null);
 
 export function handlinger(u: Utledning, part: Part): string[] {
   return tilbudte(u, part).map((h) => h.noekkel);

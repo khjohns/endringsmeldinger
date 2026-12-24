@@ -336,7 +336,7 @@ describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228
     expect(within(sporet()).queryAllByText('Utkast').length).toBeGreaterThan(0);
   });
 
-  it('trekkes saken, så varselet ikke kan sendes, har sporet ikke merket for et utkast som ikke kan åpnes', async () => {
+  it('trekkes saken, så varselet ikke kan sendes, står utkastet med grunnen (svaret 24.12 i #3344)', async () => {
     await skrivBegge();
     await sendKravet();
     await fireEvent.click(knapp(/^Forholdet|Forholdet/));
@@ -347,7 +347,9 @@ describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228
     await fireEvent.click(knapp('Send til byggherren'));
     await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
     await fireEvent.click(knapp(/^Vederlagsjustering/));
-    expect(utkastet(VARSELET)).toBeUndefined();
-    expect(within(knapp(/^Vederlagsjustering/)).queryAllByText('Utkast')).toEqual([]);
+    await fireEvent.click(within(utkastet(VARSELET)!).getByRole('button', { name: 'Se utkastet' }));
+    expect(
+      screen.getByText(/har trukket påberopelsen, så varselet kan ikke sendes\./)
+    ).toBeVisible();
   });
 });

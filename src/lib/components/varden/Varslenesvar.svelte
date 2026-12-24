@@ -11,7 +11,6 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     iKjedenTilVarslene,
-    uavklarteForPostene,
     type VarseletIPosten,
     type VarsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
@@ -24,6 +23,8 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
+  import { uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
+  import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     kravetIKortform,
@@ -142,7 +143,8 @@
             l.standpunkt.gjelder === p.post.id
         )?.vilkaar ?? []);
 
-  const uavklarte = $derived(uavklarteForPostene(u));
+  const innsigelsene = $derived(innsigelseneISkjemaet(u, 'vederlag'));
+  const uavklarte = $derived(uavklarteForPostene(innsigelsene));
   /** VS-U137 punkt 12: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
   const standpunktteksten = (s: Standpunkt): string => {
     const post =
@@ -156,7 +158,7 @@
           post.betegnelse,
           uavklart.gjaldt === 'annet_varsel'
         )
-      : standpunkttekst(s, true);
+      : (oppgivelsen(s, innsigelsene) ?? standpunkttekst(s, true));
   };
 
   const linjer = $derived(
@@ -290,6 +292,7 @@
           overskrift={`${uid}-sp-hovedvarsel`}
           hjemmel="34.1.2"
           foer={hovedvarseletFoer}
+          innsigelsene={innsigelseneVed(innsigelsene, '34.1.2')}
           bind:varsletITide={
             () => valg.hovedvarseletITide ?? null, (x) => (valg.hovedvarseletITide = x)
           }
@@ -317,7 +320,6 @@
       {@const id = `${uid}-${p.post.id}`}
       {@const v = postvarselvalget(valg, p.post.id)}
       {@const foer = standpunktetMedBrevet(u, p.foer)}
-      {@const uavklart = uavklarte.get(p.post.id)}
       {@const varseletGjelderHvis = gjelderHvis(p, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(p, 'justering')}
       {#snippet vilkaaret(i: Innsigelsen)}
@@ -325,8 +327,7 @@
           <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
         {:else}
           {@const hoved = i.art === 'varsel' && i.hjemmel === '34.1.2'}
-          <a
-            href={`#${hoved ? `${uid}-hovedvarsel` : `${id}-varsel`}${(hoved ? hovedvarseletFoer : p.foer)?.iTide === false ? '-standpunkt' : ''}`}
+          <a href={`#${hoved ? `${uid}-hovedvarsel` : `${id}-varsel`}`}
             >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : p.hjemmel)}</a
           >
         {/if}
@@ -367,12 +368,8 @@
               ...foer,
               gjaldtIkke: innsigelsenGjaldtIkke(u, p.foer.dokument, p.post),
             }}
-          uavklart={uavklart && {
-            ...uavklart,
-            brev: brevet(u, uavklart.dokument)!,
-            varselbrev: uavklart.annetVarsel ? brevet(u, uavklart.annetVarsel)! : null,
-            post: p.post.betegnelse,
-          }}
+          innsigelsene={innsigelseneVed(innsigelsene, p.hjemmel, p.post.id)}
+          post={p.post.betegnelse}
           bind:varsletITide={
             () => v.varsletITide,
             (x) => (valg.poster = { ...valg.poster, [p.post.id]: { ...v, varsletITide: x } })

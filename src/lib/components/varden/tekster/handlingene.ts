@@ -108,14 +108,19 @@ export const STILLING = haerdet({
     `Akseptfristen i byggherrens svar var ${dato(frist)}. Brevet sier at aksepten er sendt etter fristen.`,
   beloep: (beloep: number, b: Brevref) =>
     `Partene er enige om en vederlagsjustering på ${kroner(beloep)} hvis du godtar svaret i ${brevref(b)}.`,
+  /** EO-U73 ledd 1: hele kravet mot postene i en endringsordre er avslått. */
+  avslaget: (b: Brevref) =>
+    `Partene er enige om at kravet er avslått hvis du godtar svaret i ${brevref(b)}.`,
+  staarSomFoer: (p: { navn: string; endringsordre: string; beloep: number | null }) =>
+    `${p.navn} i ${p.endringsordre} står ${p.beloep === null ? 'uten beløp' : `på ${kroner(p.beloep)}`} som før.`,
   /**
    * Beløpet i enigheten, og kravpostene uten fast beløp prinsipalt, som beløpet ikke regner med
    * (OV-U73, svar 6 A i #1663). Uten noe fast beløp står bare kravpostene, ikke 0 kr.
    */
-  beloepet: (beloep: number, uten: string[], b: Brevref): string[] => {
-    if (!uten.length) return [STILLING.beloep(beloep, b)];
+  beloepet: (beloep: number | null, uten: string[], b: Brevref): string[] => {
+    if (!uten.length) return [STILLING.beloep(beloep ?? 0, b)];
     const liste = uten.length > 1 ? `${uten.slice(0, -1).join(', ')} og ${uten.at(-1)}` : uten[0];
-    return beloep === 0
+    return beloep === null
       ? [
           `Godtar du, har ${liste} ikke et fast beløp prinsipalt, og dere er ikke enige om et beløp for ${uten.length > 1 ? 'dem' : 'den'}.`,
         ]

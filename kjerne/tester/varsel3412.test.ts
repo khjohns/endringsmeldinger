@@ -6,6 +6,8 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { visning } from '../utledning/visning.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
+import { utledJournal } from '../kommandoer/skriving.ts';
+import { KJERNE } from '../versjon.ts';
 import {
   KLAR_OVER,
   PAABEROPELSE,
@@ -86,6 +88,37 @@ function svarPaaKravet(s: ReturnType<typeof sak>, iTide: boolean, sammeDag = fal
 /** Innsigelsen etter punkt 34.1.2 i svaret på et varsel som er i brevet svaret gjelder. */
 const FOR_SENT_3412 =
   'Varselet punkt\u00a034.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.';
+
+describe('leseren prøver standpunktet etter punkt 34.1.2 mot det som er frosset i svaret (MM-U60 punkt 2, #3434)', () => {
+  /** Grunnene til at saken ikke er forstått når beslutningsgrunnlaget i svaret på vederlaget er endret. */
+  function lestMed(endre: (grunnlag: Data, standpunkt: string) => Data) {
+    const s = paaberopt();
+    s.send('TE', leggTilVarsel('2026-10-01', '34.4'));
+    s.send('TE', VEDERLAGSKRAV);
+    const rad = structuredClone(svarPaaKravet(s, false));
+    const svaret = (rad.data.svar as Data[]).find((x) => x.spor === 'vederlag')!;
+    svaret.beslutningsgrunnlag = endre(
+      svaret.beslutningsgrunnlag as Data,
+      rettidigheten(rad).id as string
+    );
+    return utledJournal([...s.journal.slice(0, -1), rad], KJERNE).begrensninger.map((b) => b.grunn);
+  }
+
+  it('et svar der innsigelsen mot det første varselet er frosset uten virkning, er ikke forstått (MM-U2)', () => {
+    expect(
+      lestMed((g) => g),
+      'kontrollsak'
+    ).toEqual([]);
+    const grunnene = lestMed((g, id) => ({
+      ...g,
+      virkninger: (g.virkninger as Data[]).filter((v) => v.standpunkt !== id),
+      uten_virkning: [...((g.uten_virkning ?? []) as string[]), id],
+    }));
+    expect(grunnene).toContainEqual(
+      expect.stringContaining('påberopelsen etter § 34.1.2 viser til')
+    );
+  });
+});
 
 describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
   it.each(HJEMLER)(
