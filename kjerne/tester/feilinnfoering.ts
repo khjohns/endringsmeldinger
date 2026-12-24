@@ -6583,6 +6583,22 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)'],
   },
   {
+    id: 'F3426a',
+    feilklasse:
+      'linjen er tom når svaret godtar beregningsregelen for en kravpost uten beløp (OV-U115 punkt 5, #3426)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['      if (sine.length > foer) return;', '      return;']],
+    mal: ['linjen sier hva byggherren har godtatt for en kravpost uten beløp: regningsarbeid'],
+  },
+  {
+    id: 'F3426b',
+    feilklasse:
+      'linjen sier at beregningsregelen er godtatt for en kravpost der byggherren gjør gjeldende at varselet kom for sent (#3426)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['      if (sine.length > foer) return;\n', '']],
+    mal: ['linjen nevner innsigelsen etter punkt 34.3.3 ved kravposten'],
+  },
+  {
     id: 'F2333h',
     feilklasse:
       'utregningen leser innsigelsen etter § 34.3.3 for en kravpost som ikke lenger har justerte enhetspriser (VS-U80, KA-U64, #2333)',

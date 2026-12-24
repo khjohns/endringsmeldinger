@@ -309,6 +309,7 @@ function leddIVederlaget(
   const betegnelse = (gjelder: string | undefined) =>
     kravposter.length > 1 ? kravposter.find((k) => k.id === gjelder)?.betegnelse : undefined;
   poster.forEach((b) => {
+    const foer = sine.length;
     const post = betegnelse(b.gjelder);
     const hva = b.saerskilt
       ? linjeordlyd.saerskilt
@@ -333,13 +334,10 @@ function leddIVederlaget(
     // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder posten og står i
     // sitt lag, med TEs oppgjørsform som hjemmel (OV-U106). KA-U68: justeringen som er bestridt, likeså.
     const form = svar.standpunkter.find(
-      (s) =>
-        s.art === 'oppgjoersform' &&
-        !s.aksepterer &&
-        postenIStandpunktet(s) === postenIStandpunktet(b)
+      (s) => s.art === 'oppgjoersform' && postenIStandpunktet(s) === postenIStandpunktet(b)
     );
     const formenGjelder = b.saerskilt ? linjeordlyd.saerskilt : post;
-    if (form?.art === 'oppgjoersform')
+    if (form?.art === 'oppgjoersform' && !form.aksepterer)
       sine.push({
         tekst:
           form.hjemmel === '34.2.2'
@@ -372,16 +370,24 @@ function leddIVederlaget(
           !!justeringen
         ),
       });
-    const justering = svar.standpunkter.find(
-      (s) => s.art === 'justering' && !s.godtar && s.gjelder === b.gjelder
-    );
-    if (justering)
+    if (justeringen?.art === 'justering' && !justeringen.godtar)
       sine.push({
-        tekst: linjeordlyd.justeringBestridt(post),
-        virkning: virkning(justering.id),
+        tekst: linjeordlyd.justering(false, post),
+        virkning: virkning(justeringen.id),
       });
-    // En kravpost uten beløp (KA-U72) har ikke et ledd for beløpet.
-    if (b.godkjent === undefined) return;
+    // En kravpost uten beløp (KA-U72) har ikke et ledd for beløpet. Er byggherren ikke uenig i noe
+    // ved den, sier linjen hva som er godtatt.
+    if (b.godkjent === undefined) {
+      if (sine.length > foer) return;
+      if (form?.art === 'oppgjoersform')
+        sine.push({
+          tekst: linjeordlyd.beregningsregelenGodtatt(form.hjemmel, formenGjelder),
+          virkning: virkning(b.id),
+        });
+      if (justeringen?.art === 'justering')
+        sine.push({ tekst: linjeordlyd.justering(true, post), virkning: virkning(b.id) });
+      return;
+    }
     const tekst =
       beloep(b.godkjent) === 0n
         ? linjeordlyd.avslaatt(hva)
