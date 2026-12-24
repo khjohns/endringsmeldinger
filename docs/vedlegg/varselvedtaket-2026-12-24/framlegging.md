@@ -6,7 +6,26 @@ Utkast 4, 24.12.2026. Lest mot NS 8407 av Fable og sparret med Codex til og med 
 
 ![Ett varsel, ett svar](varselet-og-svaret.svg)
 
-Fire spørsmål endrer noe du har svart eller vedtatt. Vedtaksteksten er skrevet etter A på alle fire.
+## Svarene
+
+Oppdragsgiver har svart 24.12 ([kommentaren](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687)). Spørsmålene under står slik de ble stilt til utkast 4.
+
+| Spørsmål | Svar |
+| --- | --- |
+| **1.** Totalentreprenøren sier hvilket varsel kravet bygger på | **A** |
+| **2a.** Må byggherren svare om innsigelsen når et brev legges til? | **B, endret:** «Ja, «Den står» er fylt ut». Svaret får dagens dato og er ikke en del av brevet. Legger totalentreprenøren til brevet, spør løsningen byggherren neste gang de svarer |
+| **2b.** Når er innsigelsen gitt opp? | **A** |
+| **3.** Varslene fra før etter at påberopelsen er trukket | **A** |
+| **4.** Enigheten når et eldre brev legges til | **A** |
+| De fem punktene under «Dette sier du også ja til» | Ja |
+
+Vedtaksteksten er rettet for 2a i utkast 5. Det endrer prinsipp 4 og én setning i prinsipp 6.
+
+**Utfallet av 2a:** Grunnen til A var at brevet bare skal si det som står i det. Det ivaretas av 2b. Med A ville ingenting få byggherren til å svare. **Svakhet:** Byggherren kan bekrefte uten å lese.
+
+## Spørsmålene
+
+Fire spørsmål endrer noe du har svart eller vedtatt. Teksten i utkast 4 var skrevet etter A på alle fire.
 
 ## 1. Skal totalentreprenøren si hvilket varsel kravet bygger på, for alle bestemmelsene?
 

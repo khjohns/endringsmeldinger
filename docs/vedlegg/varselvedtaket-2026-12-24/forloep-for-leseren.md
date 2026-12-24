@@ -1,4 +1,4 @@
-# Tjuetre forløp
+# Tjuesju forløp
 
 TE er totalentreprenøren og BH er byggherren. P1, P2 osv. er kravposter i et vederlagskrav.
 
@@ -43,3 +43,10 @@ TE er totalentreprenøren og BH er byggherren. P1, P2 osv. er kravposter i et ve
 21. **To steg (34.3.3).** BH sier 5. februar at varsel A kom for sent, og 3. mars at varsel B kom i tide. P1 bygger på A. 19. mars lar TE P1 bygge på både A og B. 20. mars tar TE bort A. BH har ikke nevnt P1 siden 5. februar. Spør løsningen BH, og gjelder innsigelsen for P1 så lenge?
 22. **To innsigelser (34.3.3).** BH har gjort innsigelse mot varsel A for P1 og mot varsel B for P2. BH godtar så hele kravet i en e-post som bare nevner innsigelsen mot B. TE godtar e-posten med «vi godtar». Viser løsningen enighet?
 23. **Godtatt i løsningen.** BH godtar 80 000 kr av et krav på 100 000 kr. Ingen innsigelse er kjent. TE godtar svaret i løsningen 24. november. 5. desember legger BH til et brev av 2. november med en innsigelse. Hva viser løsningen?
+24. **Et svar som ikke nevner innsigelsen (34.1.2).** Kravet er på 80 000 kr. BH har sagt 2. november at varselet kom for sent. 23. november legger BH til en e-post av 20. november, som godtar 80 000 kr og ikke nevner varselet.
+   a) Hva må BH gjøre for å legge til e-posten, hvilken dato får det BH sier, og blir det en del av e-posten?
+   b) BH svarer at innsigelsen står. Er partene enige, og er innsigelsen uavklart?
+   c) TE legger til e-posten i stedet for BH. Hva viser løsningen, og når svarer BH?
+25. **Aldri noen innsigelse (34.1.2).** Som 24, men BH har aldri sagt noe om varselet. BH legger til e-posten. Må BH si om varselet kom i tide? Er partene enige?
+26. **To varsler (34.3.3).** BH har gjort innsigelse mot varsel A for P1. P3 bygger på varsel B, som BH ikke har svart på. BH legger til et brev som bare handler om prisen. Hva må BH svare på?
+27. **Et eldre brev, lagt til av BH (34.1.2).** BH har lagt til en e-post av 20. november som godtar 80 000 av 100 000 kr. 25. november legger BH til et eldre brev av 2. november med en innsigelse mot varselet. Svarer BH da om innsigelsen står?

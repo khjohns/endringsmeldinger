@@ -1,6 +1,6 @@
 # Varsler og innsigelser
 
-Utkast 4, 24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.**
+Utkast 5, 24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.**
 
 ## Hvorfor
 
@@ -16,11 +16,11 @@ En *innsigelse* er her byggherrens utsagn om at et varsel kom for sent. En *krav
 
 3. **Svaret følger varselet, og står til byggherren sier noe annet.** Byggherren sier at varselet kom i tide eller for sent, og kan si det før svaret på kravet. Svaret gjelder kravpostene som bygger på varselet, også nye, i en ny versjon, og når et krav eller en påberopelse trekkes og sendes på nytt. Byggherren kan si at innsigelsen bare gjelder noen av kravpostene, eller at det ikke er varslet for en av dem. Er svaret avgrenset, eller går det ikke fram hva varselet gjelder, gjelder svaret bare kravpostene byggherren har nevnt, til byggherren nevner flere. Et brev som ikke nevner innsigelsen, endrer den ikke.
 
-4. **Løsningen spør byggherren når svaret mangler for en kravpost, når totalentreprenøren endrer hvilke varsler kravposten bygger på, og når datoen for varselet rettes.** Bare et svar som nevner kravposten, svarer på spørsmålet. Til da gjelder innsigelsen kravposten hadde fra før. En rettet dato gir ikke et nytt varsel. Byggherren svarer før et svar på kravet sendes fra løsningen. Et brev kan legges til slik det ble sendt, uten et svar.
+4. **Løsningen spør byggherren når svaret mangler for en kravpost, når totalentreprenøren endrer hvilke varsler kravposten bygger på, og når datoen for varselet rettes.** Bare et svar som nevner kravposten, svarer på spørsmålet. Til da gjelder innsigelsen kravposten hadde fra før. En rettet dato gir ikke et nytt varsel. Byggherren svarer når byggherren sender et svar på kravet eller legger til et svar, uansett hva svaret handler om. Da svarer byggherren også om en innsigelse som står, med «Den står» fylt ut. Står det ingen innsigelse mot varselet, kan byggherren la det være ubesvart når et svar legges til.
 
 5. **Et utsagn har datoen da det ble sagt.** Det er dagen brevet ble sendt, slik parten oppgir den. Løsningen viser også når brevet ble lagt til. Står utsagnet ikke i et brev, er det dagen parten sier det i løsningen. En innsigelse som gjentas, beholder den første datoen. Den er ny når byggherren utvider den til et annet varsel eller en kravpost til, eller har sagt noe annet i mellomtiden. Brevet viser også datoen for innsigelsen fra før.
 
-6. **Løsningen viser enighet når svaret godtar hele kravet uten forbehold og ingen innsigelse står, eller når totalentreprenøren godtar svaret og alle innsigelsene som står.** Enigheten er fra dagen det siste av dette ble sagt. Er en innsigelse fra før ikke nevnt i svaret eller aksepten, er den uavklart. Løsningen viser det, og ikke enighet. Legges et eldre brev til, regner løsningen enigheten på nytt. Har totalentreprenøren selv godtatt svaret i løsningen, står enigheten, og innsigelsen vises som uavklart.
+6. **Løsningen viser enighet når svaret godtar hele kravet uten forbehold og ingen innsigelse står, eller når totalentreprenøren godtar svaret og alle innsigelsene som står.** Enigheten er fra dagen det siste av dette ble sagt. Er en innsigelse fra før verken nevnt i svaret, da svaret ble lagt til, eller i aksepten, er den uavklart. Løsningen viser det, og ikke enighet. Legges et eldre brev til, regner løsningen enigheten på nytt. Har totalentreprenøren selv godtatt svaret i løsningen, står enigheten, og innsigelsen vises som uavklart.
 
 7. **Løsningen viser hva partene har sagt, og hva følgen er hvis varselet kom for sent.** Den avgjør ikke om noe kom for sent, om varselet var tydelig nok, når et brev kom fram, eller hva et brev eller et trekk betyr. Har byggherren ikke svart på varselet, viser løsningen det.
 

@@ -1,6 +1,39 @@
 # Prøvene av utkastet
 
-**Utkast 4 står først.** Prøvene av de tidligere utkastene står under, med tallene fra da. Prøvekoden er den for utkast 4.
+**Utkast 5 står først.** Prøvene av de tidligere utkastene står under, med tallene fra da. Prøvekoden er den for utkast 5.
+
+## Utkast 5: svaret på spørsmål 2a
+
+Bare prinsipp 4 og én setning i prinsipp 6 er endret.
+
+**Kan det gjøres enklere? Ja, det er nå én regel:** Byggherren svarer når byggherren sender et svar på kravet eller legger til et svar. Den erstatter to setninger med ulike regler for å sende og å legge til. At svaret har dagens dato, følger av prinsipp 5. At totalentreprenøren kan legge til brevet uten et svar, følger av regelen selv.
+
+**Det som ikke lot seg forenkle:** Et varsel det ikke står noen innsigelse mot, kan være ubesvart når et svar legges til. Uten den setningen måtte byggherren sagt om varselet kom i tide, selv om brevet ikke sier det (VS-U119). Regelen gjelder varselet, ikke kravposten. P2 på det samme varselet som innsigelsen for P1 må derfor besvares med en gang («Ja C», punkt 5).
+
+**«Et svar», og ikke «et svar på kravet», når det legges til:** Ellers avhenger det av rekkefølgen om byggherren blir spurt. Legges godtakelsen til først og brevet med innsigelsen etterpå, skal byggherren også bli spurt (Å-20 og VS-U137 punkt 21).
+
+**Beløpet etter 34.1.3 (VS-U120)** trengs fortsatt ikke. «Den står» er et fullstendig svar.
+
+**Radene:** De 121 forløpene gir samme svar som for utkast 4. `aapne-punkter.ts` har 47 kontroller uten avvik. Åtte er nye og gjelder 2a.
+
+**Leseren:** Én ny leser fikk teksten og 27 forløp og svarte riktig på 38 av 40 spørsmål. Forløp 5 og 27 var ikke fullstendige, og på 16 og 26 var svaret riktig, men usikkert. Årsaken var den samme: Leseren visste ikke om et brev bare om prisen, eller bare med en innsigelse, er «et svar». Teksten sier nå «uansett hva svaret handler om». «Ikke nevnt» i prinsipp 6 er blitt «verken nevnt». **De to rettingene er ikke prøvd på en ny leser.**
+
+**Det leseren fortsatt kunne lese på to måter,** i tekst oppdragsgiver har sagt ja til, og som derfor ikke er endret:
+
+1. Flyttes en kravpost til et varsel med en innsigelse uten avgrensning, kan prinsipp 3 leses slik at innsigelsen gjelder med en gang. Etter prinsipp 4 spør løsningen først.
+2. Om et senere svar uten avgrensning opphever en avgrensning (forløp 7). Etter prinsipp 3 gjør det ikke det.
+3. Om siste setning i prinsipp 6 også gjelder når innsigelsen var kjent og uavklart da totalentreprenøren godtok i løsningen.
+
+| Forløp | Fasiten | Kilden |
+| --- | --- | --- |
+| 5 og 15b | Byggherren svarer om innsigelsen står. Står den, er det ikke enighet. Legger totalentreprenøren brevet til, er innsigelsen uavklart | Svaret på 2a, spørsmål 4 A |
+| 16 (endret) | Ja, byggherren svarer for P2. Utsagnet har datoen 14. september | Svaret på 2a, «Ja C» punkt 5 |
+| 24a | Svare om innsigelsen, med «Den står» fylt ut. Datoen er 23. november, og det er ikke en del av e-posten | Svaret på 2a |
+| 24b | Ikke enige. Innsigelsen står og er ikke uavklart | Prinsipp 6 |
+| 24c | Ikke enighet, og innsigelsen er uavklart. Byggherren svarer neste gang byggherren sender eller legger til et svar | Svaret på 2a |
+| 25 | Nei. Partene er enige om 80 000 kr | VS-U119, IM-31 |
+| 26 | Om innsigelsen mot varsel A står. Varsel B kan være ubesvart | VS-U119, VS-U137 punkt 16 |
+| 27 | Ja | Å-20, IM-33 |
 
 ## Utkast 4: andre runde fra Fable og Codex
 
@@ -198,4 +231,4 @@ Kjørt med [`radene.ts`](proeve/radene.ts): 121 forløp uten 34.4, med 109 rader
 - De andre radene, blant annet dem for 34.4, er ikke kjørt.
 - Rettspraksis og teori er ikke lest.
 - Kildelista for utkast 4 er ikke kontrollert av andre. Fable leste den for utkast 1.
-- Codex og Fable har ikke sett utkast 4.
+- Codex og Fable har ikke sett utkast 5.

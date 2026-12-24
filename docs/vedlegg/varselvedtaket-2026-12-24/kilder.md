@@ -40,8 +40,9 @@ Svarene fra oppdragsgiver:
 | 4.2 Bare et svar som nevner kravposten | **Ny**. Fable B og Codex 5 |
 | 4.3 Innsigelsen fra før gjelder til da | 137-3a |
 | 4.4 En rettet dato er ikke et nytt varsel | T av punkt 5 |
-| 4.5 Før svaret sendes fra løsningen | C5 og 137-10b |
-| 4.6 Et brev kan legges til | MM-U50. **Ny** (2a) |
+| 4.5 Når byggherren svarer | C5, 137-10b og [svaret på 2a](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687). «Eller legger til et svar», også et eldre: Å-20 og 137-21 |
+| 4.6 «Den står» er fylt ut | Svaret på 2a, 137-14. At det ikke er en del av brevet, følger av 5.4 og MM-U50 |
+| 4.7 Varselet kan være ubesvart | 137-16 og VS-U119. Beløpet etter 34.1.3 trengs heller ikke (VS-U120): «Den står» er nok |
 | 5.1–5.3 Datoen, og når brevet ble lagt til | 96-12d, 137-13b. Punkt 5: fristen regnes fra mottaket. Fable 8 og Codex 3 |
 | 5.4 Står utsagnet ikke i et brev | 141-10b og L. **Ny** (2) når svaret selv legges til |
 | 5.5 Den første datoen | 96-6a og 137-11a |
@@ -49,7 +50,7 @@ Svarene fra oppdragsgiver:
 | 5.7 Brevet viser også datoen fra før | C3 |
 | 6.1 Når løsningen viser enighet | 137-18c og 137-18d, KA-U88 punkt 2, 7 og 10. «Alle innsigelsene som står»: Codex 7 |
 | 6.2 Fra hvilken dag | IM-23, IM-29. T: Begge må ha sagt sitt |
-| 6.3–6.4 En innsigelse som ikke er nevnt | 137-19a, svar 1.1 og 1.4 fra 23.12 |
+| 6.3–6.4 En innsigelse som ikke er nevnt | 137-19a, svar 1.1 og 1.4 fra 23.12. «Da svaret ble lagt til»: svaret på 2a |
 | 6.5–6.6 Enigheten regnes på nytt, unntatt når totalentreprenøren har godtatt i løsningen | **Ny** (4). Endrer svar 1.5 fra 23.12. Codex 8 |
 | 7.1–7.2 Vise, ikke avgjøre | 96-4a, 97-1, 97-6 og 64-c. NS 8407 oppgir ikke et antall dager, og har ingen regel om trekk |
 | 7.3 Ikke svart | Punkt 5 tredje ledd. Løsningen vet ikke når fristen er ute |

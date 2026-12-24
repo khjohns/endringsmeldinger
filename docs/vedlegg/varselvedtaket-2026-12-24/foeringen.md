@@ -1,6 +1,6 @@
 # Til føringen av vedtaket
 
-Utkast 4, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en del av det. Ingenting her er ført eller bygget.
+Utkast 5, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en del av det. Ingenting her er ført eller bygget.
 
 ## 1. Kan dette gjøres enklere?
 
@@ -12,7 +12,6 @@ Utkast 4, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en
 | Regelen om at det tidligste brevet er varselet, og letingen bakover i versjonene | Totalentreprenøren sier hvilket varsel kravet bygger på |
 | De to betydningene av «nei» | «I tide» gjelder varselet. «Gjelder ikke P2» gjelder kravposten |
 | Særregelen for datoen når et svar legges til | Ett prinsipp: datoen da det ble sagt. Parten sier om det står i brevet |
-| Kravet om at byggherren bekrefter innsigelsen når et svar legges til | Taushet endrer ingenting, så bekreftelsen har ingen virkning |
 | Prinsipp 3 til 5 i utkast 1 | De er nå to: Hva svaret gjelder, og når løsningen spør |
 | Lista med fem tilfeller i prinsipp 4 (utkast 2) | Prinsipp 3 sier hva svaret ikke gjelder av seg selv. Da er spørsmålet én setning |
 | Spørsmålet når innsigelsen gjentas uten å nevne en kravpost som er holdt utenfor | Det byggherren har sagt, står. Byggherren kan si noe annet |
@@ -27,6 +26,8 @@ Utkast 4, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en
 | --- | --- |
 | Avgrensningen i prinsipp 3, og de tre tilfellene i prinsipp 4 | Uten dem rammer innsigelsen kravposter byggherren ikke har uttalt seg om, og totalentreprenøren kan flytte en kravpost bort fra den |
 | «Det ikke går fram hva varselet gjelder» | Et brev kan varsle om både stein og vinterarbeid. Uten forbeholdet rammer innsigelsen for steinen også vinterarbeidet, som kan være varslet i tide. Totalentreprenøren taper da uten at noen har sagt det. Løsningen vet det bare fordi totalentreprenøren sier det: Et eldre brev legges til med grunnen, eller med at den ikke framgår (VS-U139) |
+| At byggherren svarer om innsigelsen når et svar legges til | Uten det blir innsigelsen stående uavklart, og ingenting får byggherren til å svare (svaret på 2a) |
+| At et varsel uten innsigelse kan være ubesvart når et svar legges til | Ellers må byggherren si noe om varselet som brevet ikke sier (VS-U119) |
 | Unntaket når totalentreprenøren har godtatt i løsningen | Uten det kan byggherren ta bort en enighet totalentreprenøren selv har bekreftet |
 | At en ny versjon av dagene (33.6.1) er et nytt varsel, men ikke et nytt svar på forespørselen (33.6.2) | Kontrakten knytter det ene til dagene og det andre til forespørselen |
 | At enigheten er uklar når ingen nevner innsigelsen | Løsningen kan ikke vite hva partene mente |
@@ -64,7 +65,7 @@ Til sammen 137. Tallene er en opptelling av kolonnen, og noen av normene står a
 | Varselet hvert svar gjelder: brevet, bestemmelsen og tingen (grunnen, utgiften, forespørselen eller versjonen) | **Mangler for kravpostene.** Tas med i #3432 |
 | Hva byggherren sa: `for_sent`, `i_tide`, `gir_opp` eller `gjelder_ikke` | Navnene er godkjent i #3432 |
 | Om det gjelder varselet eller en kravpost | **Mangler.** Forskjellen avgjør om en ny kravpost er med. Tas med i #3432 |
-| Om det står i brevet eller først ble sagt i løsningen, med datoen | Dekket av `om_innsigelsen` i #3432. Verdien `staar` har ingen virkning og kan trolig utgå |
+| Om det står i brevet eller først ble sagt i løsningen, med datoen | Dekket av `om_innsigelsen` i #3432. Verdien `staar` trengs, for byggherren svarer om innsigelsen når et svar legges til (svaret på 2a) |
 | At det ikke er varslet for kravposten | **Mangler.** Trenger en egen verdi. Tas med i #3432 eller #3413 |
 | Varselet kravet bygger på, i hver versjon og for hver bestemmelse | #3347 krever valget bare i to tilfeller. **Må utvides** |
 | Grunnen til justeringen | Dekket av #3413 |
@@ -75,7 +76,7 @@ Til sammen 137. Tallene er en opptelling av kolonnen, og noen av normene står a
 
 ## 4. Det oppdragsgiver må se
 
-Fire spørsmål og fem valg står i [framleggingen](framlegging.md).
+Fire spørsmål og fem valg står i [framleggingen](framlegging.md), med [svarene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687).
 
 ## 5. Koden, PR-ene og issuene
 
@@ -86,7 +87,7 @@ Fire spørsmål og fem valg står i [framleggingen](framlegging.md).
 | #3446 | Retter en feil som finnes i dag. Letingen den samler, faller bort senere. Orkestratoren avgjør om den merges før ombyggingen |
 | #3456 | Venter. VS-U138 følger av prinsipp 3. «Glemt varsel» blir den samme handlingen som i prinsipp 2 |
 | #3463 | Visningen av innsigelsen kan stå. «Vises bare» faller bort for et nytt varsel, og teksten når byggherren gir den opp, må skille varselet fra kravposten |
-| #3294, PR 2 | Bestillingen må skrives om. Bekreftelsen faller bort (spørsmål 2a i framleggingen) |
+| #3294, PR 2 | Bekreftelsen står (svaret på 2a). Bestillingen må skrives om for datoen (2b) og for svaret som totalentreprenøren legger til |
 | #3432 | Utvides etter del 3 |
 | #3413 | Fortsetter. Skjemaet spør for P2 i det samme svaret. En egen verdi for «ikke varslet» |
 | #3347 | Utvides etter spørsmål 1: hver versjon sier varselet. Sperren etter et trekk av påberopelsen (SL-44 og SL-45) faller bort etter spørsmål 3 |

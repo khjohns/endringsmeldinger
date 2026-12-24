@@ -35,7 +35,11 @@ function enigheten(steg: Steg[]): string {
         uavklart = false;
       } else {
         if (t.beloep !== undefined) krav = t.beloep;
-        if (t.godkjenner !== undefined && t.h.art === 'svar') { godkjent = t.godkjenner; nevnte = t.h.uttalelser.map((u) => u.post ?? u.gjelder ?? u.hjemmel); }
+        if (t.h.art === 'svar') {
+          const nevner = t.h.uttalelser.map((u) => u.post ?? u.gjelder ?? u.hjemmel);
+          // Det byggherren sier i skjemaet når svaret legges til, gjelder sammen med svaret (prinsipp 4 og 6).
+          if (t.godkjenner !== undefined) { godkjent = t.godkjenner; nevnte = nevner; } else if (!Number.isNaN(godkjent)) nevnte.push(...nevner);
+        }
         uavklart = !Number.isNaN(godkjent) && aapne.some((x) => !nevnte.includes(x.gjelder));
         if (t.h.art === 'svar' && godkjent === krav && !aapne.length) enige = `Enighet fra ${t.h.dag} om ${godkjent}`;
       }
@@ -60,13 +64,19 @@ const start: Steg[] = [
 ];
 const epost = (godkjenner = 80, uttalelser: any[] = []): Steg => ['11-23', { h: svar('11-20', 'e-post', 'K1', uttalelser), godkjenner }];
 
+/** Byggherren svarer i skjemaet når e-posten legges til. */
+const denStaar: Steg = ['11-23', { h: svar('11-23', 'sagt i skjemaet', null, [om('for sent')]) }];
 const forloep: [string, Steg[], string][] = [
-  ['1a. E-posten godkjenner alt og nevner ikke varselet (IM-21)', [...start, epost()], 'Ikke enighet. Innsigelsen er ikke nevnt og er uavklart'],
+  ['1a. E-posten godkjenner alt og nevner ikke varselet. Totalentreprenøren legger den til', [...start, epost()], 'Ikke enighet. Innsigelsen er ikke nevnt og er uavklart'],
+  ['1a2. Byggherren legger den til og svarer at innsigelsen står (IM-21)', [...start, epost(), denStaar], 'Ikke enighet'],
+  ['1a3. … og totalentreprenøren godtar svaret 24.11 (IM-26)', [...start, epost(), denStaar, ['11-24', { aksept: 'e-post', dag: '11-24' }]], 'Enighet fra 11-24 om svaret slik det står, 80, med innsigelsen for 34.1.2'],
+  ['1a4. … men totalentreprenøren godtok alt 21.11 uten å nevne den (IM-27)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }], denStaar], 'Ikke enighet'],
   ['1b. … og totalentreprenøren godtar 24.11 med innsigelsen (IM-26)', [...start, epost(), ['11-24', { aksept: 'e-post', dag: '11-24', medInnsigelsen: true }]], 'Enighet fra 11-24 om svaret slik det står, 80, med innsigelsen for 34.1.2'],
   ['1c. … totalentreprenøren godtok i en e-post 21.11 som ikke nevner den (IM-27)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }]], 'Ikke enighet. Innsigelsen er ikke nevnt og er uavklart'],
   ['1d. … og byggherren gir den opp i et nytt svar 1.12 (IM-29)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }], ['12-01', { h: svar('12-01', 'brev 5', null, [om('i tide')]) }]], 'Enighet fra 12-01 om 80'],
   ['1e. Løsningen kjenner ingen innsigelse (IM-31)', [start[0], epost()], 'Enighet fra 11-20 om 80'],
   ['1f. … og et brev av 2.11 med en innsigelse legges til 5.12 (IM-32)', [start[0], epost(), ['12-05', start[1][1]]], 'Ikke enighet. Innsigelsen er ikke nevnt og er uavklart'],
+  ['1g. … og byggherren svarer at innsigelsen står (IM-32, prinsipp 4)', [start[0], epost(), ['12-05', start[1][1]], ['12-05', { h: svar('12-05', 'sagt i skjemaet', null, [om('for sent')]) }]], 'Ikke enighet'],
   ['5a. E-posten sier selv at innsigelsen er gitt opp (IM-24)', [...start, epost(80, [{ hjemmel: '34.1.2', varsel: null, iTide: true }])], 'Enighet fra 11-20 om 80'],
   ['5b. Byggherren sier det først i løsningen 23.11 (IM-23, endret)', [...start, epost(), ['11-23', { h: svar('11-23', 'sagt i løsningen', null, [om('i tide')]) }]], 'Enighet fra 11-23 om 80'],
   ['5c. Kravet er på 100. Et brev av 2.11 legges til 25.11, og innsigelsen gis opp (IM-33)', [['11-01', { h: vederlagskrav('11-01', 'K1', 'V1'), beloep: 100 }], epost(), ['11-25', start[1][1]], ['11-25', { h: svar('11-25', 'sagt i løsningen', null, [om('i tide')]) }]], 'Ikke enighet'],
@@ -134,6 +144,18 @@ const alt: Hendelse[] = [
 ];
 proev('Samtidig 1. Avgrenset innsigelse, P1 flyttes til V2, og P4 er ny på stein', utfall([...alt, krav('07-12', 'K2', [['P1', 'V2', 'stein'], ['P2', 'V1', 'stein'], ['P3', 'V1', 'vinter'], ['P4', 'V1', 'stein']])]), 'P1: SPØR brev 2, P2: -, P3: -, P4: SPØR');
 proev('Samtidig 2. … og datoen for V1 rettes', utfall([...alt, krav('07-12', 'K2', [['P1', 'V2', 'stein'], ['P2', 'V1', 'stein'], ['P3', 'V1', 'vinter'], ['P4', 'V1', 'stein']]), { art: 'rettet dato', dag: '07-14', varsel: 'V1' }]), 'P1: SPØR brev 2, P2: SPØR, P3: SPØR, P4: SPØR');
+
+// Prinsipp 4: hva byggherren må svare på når byggherren legger til et svar som ikke nevner noe varsel.
+const maaSvare = (h: Hendelse[]) => {
+  const rader = alternativet(h);
+  /** En innsigelse mot det samme varselet, også for en annen kravpost. */
+  const mot = (r: Rad) => rader.some((x) => x.varsel === r.varsel && x.hjemmel === r.hjemmel && x.utfall.startsWith('STÅR'));
+  return rader.map((r) => `${r.gjelder}: ${/ ./.test(r.utfall) ? 'svarer, «Den står» fylt ut' : r.utfall === 'SPØR' && mot(r) ? 'svarer' : r.utfall === '-' ? 'svart fra før' : 'kan være ubesvart'}`).join(', ');
+};
+proev('2a. En innsigelse som står', maaSvare([vederlagskrav('11-01', 'K1', 'V1'), (start[1][1] as { h: Hendelse }).h]), '34.1.2: svarer, «Den står» fylt ut');
+proev('2a. Aldri noen innsigelse (VS-U119)', maaSvare([vederlagskrav('11-01', 'K1', 'V1')]), '34.1.2: kan være ubesvart');
+proev('2a. Innsigelse for P1. P2 bygger på det samme varselet, og P3 på et varsel uten svar', maaSvare([krav('07-03', 'K1', [['P1', 'V1', 'stein'], ['P2', 'V1', 'stein'], ['P3', 'V2', 'vinter']]), svar('07-05', 'brev 2', 'K1', [post('P1', 'for sent')])]), 'P1: svarer, «Den står» fylt ut, P2: svarer, P3: kan være ubesvart');
+proev('2a. P1 er flyttet fra A (for sent) til B (i tide)', maaSvare(flyttet), 'P1: svarer, «Den står» fylt ut');
 
 // Senere: ukeoppgavene etter punkt 30.3.1, der den andre kommer for sent, og byggherrens kontroll av den tredje.
 const oppgaver = (dag: string, ...uker: string[]): Hendelse => ({ art: 'krav', spor: 'vederlag', dag, id: `K${dag}`, poster: [], felles: uker.map((u) => ({ hjemmel: '30.3.1' as any, varsel: `oppgave ${u}`, gjelder: `uke ${u}` })) });
