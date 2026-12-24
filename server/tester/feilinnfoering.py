@@ -618,7 +618,7 @@ FEILINNFOERINGER = [
      "slår på IMPLICIT_TRANSACTIONS"),
     ("S146", "det andre forsøket på å registrere feilen går uten pause (#926)",
      "server/jobber.ts",
-     "      await pause(PAUSE_FOER_NY_REGISTRERING_MS);\n      try {", "      try {",
+     "        await pause(PAUSE_FOER_NY_REGISTRERING_MS);\n", "",
      "registreres ved andre forsøk"),
     ("S147", "leveringen endrer i Catenda selv om leasen ikke er fornyet på over 100 s (#926)",
      "server/jobber.ts",

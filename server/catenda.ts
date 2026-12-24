@@ -45,9 +45,9 @@ export class UsikkertCatendautfall extends CatendaUtilgjengelig {}
 
 /**
  * Catenda avviste forespørselen, og samme forespørsel blir avvist igjen: en 4xx utenom
- * 401 (tokenet fornyes), 408, 429 og 499 (#778). Jobben parkeres i stedet for å prøves
- * hver time uten ende. En avvisning fra tokenkallet til integrasjonen gjelder oppsettet,
- * ikke jobben, og gir `CatendaUtilgjengelig` (`Integrasjonsnokkel`).
+ * 401 (tokenet fornyes), 408, 429 og 499 (#778). Jobben parkeres med en gang. En avvisning
+ * fra tokenkallet til integrasjonen gjelder oppsettet, ikke jobben, og gir
+ * `CatendaUtilgjengelig` (`Integrasjonsnokkel`).
  */
 export class CatendaAvvisning extends CatendaUtilgjengelig {
   readonly status: number;

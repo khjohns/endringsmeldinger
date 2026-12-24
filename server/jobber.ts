@@ -308,12 +308,15 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
         loggFeil('Jobben fikk ikke fornyet leasen', feil, 'warn');
       });
   };
-  const gjoer = () => {
+  const gjoer = async () => {
     switch (jobb.jobbtype) {
       case 'catenda_topic':
-        return lagTopic(avh, jobb, { kvitter, foerEndring });
+        await lagTopic(avh, jobb, { kvitter, foerEndring });
+        break;
       case 'levering':
-        return lever(avh.dokumenter, jobb, leveringslager(lease, { kvitter, foerEndring }));
+        await lever(avh.dokumenter, jobb, leveringslager(lease, { kvitter, foerEndring }));
+        loggInfo('Jobben leverte brevet og vedleggene til topicen', undefined);
+        break;
       default:
         throw new UgjennomfoerbarJobb(`Jobbtypen ${jobb.jobbtype} er ukjent for kjøreren`);
     }
@@ -323,7 +326,7 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
   try {
     const fornyelse = setInterval(forny, FORNYELSE_MS);
     try {
-      await medEndringsflagg(flagg, async () => gjoer());
+      await medEndringsflagg(flagg, gjoer);
     } finally {
       clearInterval(fornyelse);
     }
@@ -346,23 +349,17 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
         .execute<{ tilstand: string }>('koe_api.registrer_jobbfeil');
     let registrert;
     try {
-      registrert = await registrer();
+      registrert = await registrer().catch(async (feilIBasen: unknown) => {
+        // Går leasen ut uten registrering, gir `hent_jobb` jobben et nytt forsøk (#877 p15, #3436).
+        if (!forbigaaendeISql(feilIBasen)) throw feilIBasen;
+        loggFeil('Jobben fikk ikke registrert feilen og prøver igjen', feilIBasen, 'warn');
+        await pause(PAUSE_FOER_NY_REGISTRERING_MS);
+        return registrer();
+      });
     } catch (feilIBasen) {
-      if (feilnummer(feilIBasen) === LEASEN_GJELDER_IKKE) {
-        loggFeil('Jobben mistet leasen før feilen ble registrert', feilIBasen, 'error');
-        return true;
-      }
-      // Går leasen ut uten registrering, gir `hent_jobb` jobben et nytt forsøk (#877 p15, #3436).
-      if (!forbigaaendeISql(feilIBasen)) throw feilIBasen;
-      loggFeil('Jobben fikk ikke registrert feilen og prøver igjen', feilIBasen, 'warn');
-      await pause(PAUSE_FOER_NY_REGISTRERING_MS);
-      try {
-        registrert = await registrer();
-      } catch (igjen) {
-        if (feilnummer(igjen) !== LEASEN_GJELDER_IKKE) throw igjen;
-        loggFeil('Jobben mistet leasen før feilen ble registrert', igjen, 'error');
-        return true;
-      }
+      if (feilnummer(feilIBasen) !== LEASEN_GJELDER_IKKE) throw feilIBasen;
+      loggFeil('Jobben mistet leasen før feilen ble registrert', feilIBasen, 'error');
+      return true;
     }
     // Basen parkerer jobben etter et fast antall forsøk (svar A 11.11 i #1791, #3436).
     if (utfall === 'feilet' && registrert.recordset[0]?.tilstand === 'parkert')
@@ -500,7 +497,7 @@ export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean>
 /**
  * Kjører `arbeid` mens instansen har leasen på kommentarene, og er usann når en annen har den.
  * `foerEndring` kaster når så lite er igjen av leasen at en annen kan ha fått den før Catenda har
- * lagret kommentaren: tokenet kan måtte fornyes først, som for en ny topic.
+ * lagret kommentaren: tokenet kan måtte fornyes først.
  */
 async function medKommentarleasen(
   datalag: Pool,
@@ -837,7 +834,6 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
   await lager.kvitter('koe_api.kvitter_levering', {
     referanse_id: [sql.NVarChar(100), await referanse(dokumentId)],
   });
-  loggInfo('Jobben leverte brevet og vedleggene til topicen', undefined);
 }
 
 /** Starter løkka: alle klare jobber, deretter en pause på `intervallMs` eller til `vekk()`. */
