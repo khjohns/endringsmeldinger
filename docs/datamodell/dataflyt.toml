@@ -723,7 +723,7 @@ data = "Dokumentene med navnet i mappen for saken, før og etter opplastingen, o
 [[flyt.steg]]
 fra = "catenda:dokument"
 til = ["appen"]
-endepunkt = "GET /v2/projects/{catenda_project_id}/libraries/{library_id}/items/{dokument_id}"
+endepunkt = "GET /v2/projects/{catenda_project_id}/libraries/{library_id}/items/{item_id}"
 kode = [
     "server/jobber.ts:kjoerEnJobb",
     "server/jobber.ts:lever",
