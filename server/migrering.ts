@@ -470,7 +470,7 @@ const RETTIGHETER = `
   SELECT CONCAT(OBJECT_SCHEMA_NAME(major_id), N'.', OBJECT_NAME(major_id)) AS navn,
          QUOTENAME(USER_NAME(grantee_principal_id)) AS mottaker
     FROM sys.database_permissions
-   WHERE class = 1 AND major_id > 0 AND state = 'G' AND permission_name = N'EXECUTE'`;
+   WHERE class = 1 AND major_id > 0 AND state IN ('G', 'W') AND permission_name = N'EXECUTE'`;
 
 /**
  * Gir basen objektene i `database/objekter/`, i runnerens transaksjon, og returnerer
@@ -513,7 +513,9 @@ async function anvendObjekter(
     const satser = [
       ...(modultekst(tekster.get(o.navn) ?? '') === modultekst(o.modul) ? [] : [o.modul]),
       ...skal.filter((m) => !har.includes(m)).map((m) => `GRANT EXECUTE ON ${o.navn} TO ${m};`),
-      ...har.filter((m) => !skal.includes(m)).map((m) => `REVOKE EXECUTE ON ${o.navn} FROM ${m};`),
+      ...har
+        .filter((m) => !skal.includes(m))
+        .map((m) => `REVOKE EXECUTE ON ${o.navn} FROM ${m} CASCADE;`),
     ];
     if (!satser.length) continue;
     await kjoerSatser(egen, runnerens, o.filnavn, satser);
