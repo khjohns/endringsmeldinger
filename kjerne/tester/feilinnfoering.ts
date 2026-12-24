@@ -8318,7 +8318,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2529n',
     feilklasse: 'et svar på et senere varsel kan ta stilling etter punkt 34.1.2 (VS-U100)',
     fil: `${K}/regler/vederlag.ts`,
-    endringer: [['  if (!gjelderOgsaa3412)', '  if (!gjelderOgsaa3412 && false)']],
+    endringer: [['  if (!kanBesvares)', '  if (!kanBesvares && false)']],
     mal: ['standpunktet avvises ved svikt når varselet ikke kan besvares etter punkt 34.1.2'],
   },
   {
@@ -8328,8 +8328,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'const ut = standpunktTilHovedvarselet(v, varselet.id, nyId);',
-        'const ut = standpunktTilHovedvarselet({}, varselet.id, nyId);',
+        "const ut = standpunktTilVarselet(v, { hjemmel: '34.1.2', varsel: varselet.id }, nyId);",
+        "const ut = standpunktTilVarselet({}, { hjemmel: '34.1.2', varsel: varselet.id }, nyId);",
       ],
     ],
     mal: ['svaret på det første varselet etter punkt 34.1.3 lagrer begge standpunktene'],
@@ -8338,12 +8338,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2529p',
     feilklasse: 'svaret bare på kravpostvarselet utelater standpunktet til hele kravet (VS-U100)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        '...standpunktTilHovedvarselet(v, krav.id, nyId),',
-        '...standpunktTilHovedvarselet({}, krav.id, nyId),',
-      ],
-    ],
+    endringer: [["...tilVarselet('34.1.2'),", '']],
     mal: ['svaret bare på kravpostvarselet kan påberope punkt 34.1.2 mot hele kravet'],
   },
   {
@@ -9824,12 +9819,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'varselet for posten etter § 34.3.3 er påkrevd i skjemaet for svaret bare på varslene i kravet, der kjernen bare krever justeringen (VS-U57, #2840)',
     fil: `${K}/kommandoer/lag.ts`,
-    endringer: [
-      [
-        '      (x) => (x.gjelder !== undefined && !iSvaret.has(x.gjelder)) || !mangler(grunn(tommeFeil, x))',
-        '      (x) => x.gjelder !== undefined && !iSvaret.has(x.gjelder)',
-      ],
-    ],
+    endringer: [['(stilt.length > 1 && !mangler(grunn(tommeFeil, x)))', 'false']],
     mal: ['for posten etter punkt 34.3.3 er varselet valgfritt og justeringen påkrevd'],
   },
   {
