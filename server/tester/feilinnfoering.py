@@ -1047,7 +1047,7 @@ FEILINNFOERINGER = [
      "søker med ukodet `$` i navnene"),
     ("S243", "topicen for en annen sak med lenken til saken i beskrivelsen, kvitteres (#3382)",
      "server/catenda.ts",
-     "/https?:\\/\\/\\S+/.exec(tekst(rad.description))?.[0].includes(`/${sakId}`)", "tekst(rad.description).includes(`/${sakId}`)",
+     "/https?:\\/\\/[^\\s()[\\]<>]+/.exec(tekst(rad.description))?.[0].includes(`/${sakId}`)", "tekst(rad.description).includes(`/${sakId}`)",
      "topicen for en annen sak, der noen har lagt inn lenken"),
     ("S221", "behandlingen av webhooken henter ikke listen på nytt når rekkefølgen er uavklart (#1129)",
      "server/autorisasjon.ts",
