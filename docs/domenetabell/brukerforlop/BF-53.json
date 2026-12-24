@@ -435,6 +435,11 @@
       "dato": "2026-12-22",
       "forhold": "EO-U73, EO-U74, EO-U75, #3280",
       "hva": "Et avslag lar posten stå, og uenigheten regnes av den (U-18 og D-10). Uenigheten er 0 kr når partene er enige om svaret på kravet. Skissen er uendret."
+    },
+    {
+      "dato": "2026-12-24",
+      "forhold": "EO-U73, #3308",
+      "hva": "Er enigheten at kravet mot en post i en endringsordre er avslått, viser rapporten og Excel-fila «Avslaget godtatt» og posten som ble stående, ikke 0 kr eller 0 dager (U-6). Skissen er uendret."
     }
   ]
 }

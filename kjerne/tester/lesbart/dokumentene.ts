@@ -95,13 +95,10 @@ export const DOKUMENTENE: Lesbar[] = [
     [
       'spor/vederlag/format.ts:varseletPostenViserTil',
       'spor/vederlag/utledning.ts:kravpostvarseletStrider',
-      'spor/vederlag/utledning.ts:sammeValg',
       'spor/vederlag/utledning.ts:valgetRettes',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
-      // VS-U96 punkt 23 og 33: uten valg i versjonen står valget i den forrige.
-      'spor/vederlag/utledning.ts:varseletPostenGjelder',
-      // Punkt 23, sjette setning: versjonen med det siste valget.
-      'spor/vederlag/utledning.ts:varseletForKravposten',
+      // Er et eldre krav ikke varselet etter OV-U120 vilkår 3, står valget om at kravet er det.
+      'spor/vederlag/utledning.ts:kravpostvarslene',
     ],
   ],
   [
@@ -110,7 +107,6 @@ export const DOKUMENTENE: Lesbar[] = [
     'art varsel',
     [
       'spor/vederlag/format.ts:varseletPostenViserTil',
-      'spor/vederlag/utledning.ts:sammeValg',
       'spor/vederlag/utledning.ts:kravpostvarseletStrider',
     ],
   ],
@@ -122,8 +118,7 @@ export const DOKUMENTENE: Lesbar[] = [
       'spor/vederlag/utledning.ts:kravpostvarslene',
       'spor/vederlag/utledning.ts:kravpostvarseletStrider',
       'spor/vederlag/utledning.ts:viserTilEtVarsel',
-      'spor/vederlag/utledning.ts:sammeValg',
-      'spor/vederlag/utledning.ts:varseletPostenGjelder',
+      'spor/vederlag/utledning.ts:valgetRettes',
       'spor/vederlag/kommando.ts:vedleggetErEtVarsel',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
     ],

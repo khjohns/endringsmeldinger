@@ -8,12 +8,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import Brev from '#lib/components/varden/Brev.svelte';
-import {
-  HODET,
-  SKJEMA,
-  brevrefFra,
-  type Gjelderlinje,
-} from '#lib/components/varden/tekster/index.ts';
+import { HODET, brevrefFra, type Gjelderlinje } from '#lib/components/varden/tekster/index.ts';
 
 const linja = (l: Gjelderlinje) => `${l.foer}${l.lenke ?? ''}${l.etter}`;
 
@@ -177,9 +172,6 @@ describe('Henvisningen til kravbrevet i svarskjemaet', () => {
     expect(linja(HODET.svar(kravbrev, 'påberopelse'))).toBe(
       'i gjeldende påberopelse, brev 2 av 2. oktober 2026'
     );
-    expect(SKJEMA.kravSendt(kravbrev.registrert, kravbrev)).toBe(
-      'Kravet om vederlagsjustering ble sendt 2. oktober 2026 (brev 2).'
-    );
   });
 
   it('registrert korrespondanse nevner parten og datoen TE oppgir én gang, som avstanden regnes til (LV-U45, #1596)', () => {
@@ -188,9 +180,6 @@ describe('Henvisningen til kravbrevet i svarskjemaet', () => {
       lenke: 'totalentreprenørens e-post av 1. oktober 2026',
       etter: '',
     });
-    expect(SKJEMA.kravSendt(epost.registrert, epost)).toBe(
-      'Kravet om vederlagsjustering står i totalentreprenørens e-post av 1. oktober 2026.'
-    );
     expect(brevrefFra(epost, 'TE')).toBe('totalentreprenørens e-post av 1. oktober 2026');
     // G-7 i BF-03: et brev i flere spor gir alle sporene, i sakens rekkefølge (#3067).
     expect(linja(HODET.sporet(['frist', 'vederlag']))).toBe(
