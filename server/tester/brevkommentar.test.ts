@@ -169,6 +169,29 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     if (o) await rydd(o);
   });
 
+  it('#3409: to instanser samtidig gir én kommentar for brevet', async () => {
+    const { sakId, topic } = await sakMedBrev();
+    while (await kjoerEnJobb(avh()));
+    let lest = 0;
+    const instans = () =>
+      avh({
+        innboks: {
+          ...innboks(),
+          kommentarer: async (_b: string, t: string) => {
+            const funnet = kommentarerPaa(t);
+            lest++;
+            const frist = Date.now() + 400;
+            while (lest < 2 && Date.now() < frist) await new Promise((ok) => setTimeout(ok, 10));
+            return funnet;
+          },
+        },
+      });
+    await Promise.all([skrivEnBrevkommentar(instans()), skrivEnBrevkommentar(instans())]);
+    await skrivAlle();
+    expect(kommentarerPaa(topic)).toHaveLength(1);
+    expect(await kvitteringene(sakId)).toEqual([{ kommentar_id: kommentarerPaa(topic)[0].id }]);
+  });
+
   it('brevet får én kommentar med tittelen som lenke til dokumentet, avsenderen og saken som lenke, først når leveringen er utført (K1 i #1444)', async () => {
     const { sakId, topic } = await sakMedBrev();
     await skrivAlle();

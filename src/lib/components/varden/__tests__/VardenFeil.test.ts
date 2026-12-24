@@ -314,6 +314,23 @@ describe('Varden med brukerforløpet BF-01', () => {
     }
   );
 
+  // Kilde: DL-U21 punkt 2, og «Brukeren får vite at Catenda ikke svarer» i #3282.
+  it('hindrer lista over teamene lesingen, står forklaringen fra serveren i stedet for den generelle', async () => {
+    const forklaring = 'Løsningen har ikke fått svar fra Catenda på over 72 timer.';
+    const kjernesak = lagKjernesak({
+      sakId: 'sak-1',
+      prosjektId: 'p-1',
+      hent: async () => {
+        throw new ApiError(503, forklaring, { error: 'CONTRACT_ACCESS_UNAVAILABLE' });
+      },
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, saksliste: '/p-1' });
+    expect(screen.getByRole('alert')).toHaveTextContent(forklaring);
+    expect(screen.queryByText(SAKEN.lastefeilBeklager)).toBeNull();
+    expect(screen.getByRole('button', { name: SAKEN.proevIgjen })).toBeVisible();
+  });
+
   it.each([403, 404])('viser samme vei til sakslisten ved HTTP %i (#2188)', async (status) => {
     const kjernesak = lagKjernesak({
       sakId: 'sak-1',

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { teamhindring } from '#lib/api/client.ts';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import { createCaseListQuery } from '#lib/queries/caseList.ts';
@@ -21,6 +22,7 @@
   part={query.data?.part ?? null}
   laster={query.isLoading}
   feil={query.isError}
+  teamhindring={teamhindring(query.error)}
   onproevIgjen={() => query.refetch()}
   prosjektNavn={projectMeta.name}
   sakslenke={(sakId) => resolve('/[prosjektId]/[sakId]', { prosjektId, sakId })}

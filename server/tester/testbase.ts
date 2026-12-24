@@ -576,7 +576,16 @@ export interface KjorendeServer {
   stopp(): Promise<void>;
 }
 
-/** Catendas team-API fra oppsettet. Medlemskapene er ferske, så synkroniseringen kalles ikke. */
+/**
+ * Glemmer den lagrede lista over teamene i alle prosjektene, så neste oppslag henter den fra
+ * Catenda, som når driften nettopp har koblet prosjektet (DL-U21).
+ */
+export async function glemTeamlista(o: { datalag: { base: Pick<Testbase, 'pool'> } }) {
+  await o.datalag.base.pool
+    .request()
+    .batch('DELETE koe.teammedlem; DELETE koe.teamliste; DELETE koe.teamhenting;');
+}
+
 /** Kjører `arbeid` mens brukeren er flyttet fra det ene kontraktsteamet til det andre. */
 export async function medByttetTeam<T>(
   o: Oppsett,
@@ -587,14 +596,17 @@ export async function medByttetTeam<T>(
   const foer = { fra: o.teammedlemmer[fra]!, til: o.teammedlemmer[til]! };
   o.teammedlemmer[fra] = foer.fra.filter((s) => s !== subjekt);
   o.teammedlemmer[til] = [...foer.til, subjekt];
+  await glemTeamlista(o);
   try {
     return await arbeid();
   } finally {
     o.teammedlemmer[fra] = foer.fra;
     o.teammedlemmer[til] = foer.til;
+    await glemTeamlista(o);
   }
 }
 
+/** Catendas team-API fra oppsettet. Medlemskapene er ferske, så synkroniseringen kalles ikke. */
 export function catendaFra(teammedlemmer: Record<string, string[]>): Catenda {
   return {
     async medlemmer() {
@@ -607,11 +619,12 @@ export function catendaFra(teammedlemmer: Record<string, string[]>): Catenda {
   };
 }
 
-/** TS-serveren i testprosessen, som kjøretiden mot testbasen. */
+/** TS-serveren i testprosessen, som kjøretiden mot testbasen. Teamene hentes på nytt fra `avh.catenda`. */
 export async function startServer(
   o: Oppsett,
   avh: Partial<Avhengigheter> = {}
 ): Promise<KjorendeServer> {
+  await glemTeamlista(o);
   const server = createServer(
     lagServer({
       datalag: o.datalag.kjoeretid.pool,
@@ -623,6 +636,9 @@ export async function startServer(
   const { port } = server.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${port}`,
-    stopp: () => new Promise((ok) => server.close(() => ok())),
+    async stopp() {
+      await new Promise<void>((ok) => server.close(() => ok()));
+      await glemTeamlista(o);
+    },
   };
 }
