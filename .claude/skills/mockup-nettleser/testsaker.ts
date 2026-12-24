@@ -2478,7 +2478,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.goto(saksrute);
       await te
         .getByRole('main')
-        .getByRole('button', { name: /krav om fristforlengelse|ny versjon av kravet/i })
+        .getByRole('button', { name: 'Oppdater kravet' })
         .first()
         .click({ timeout: 30_000 });
       await datoradene(te, ['25. august 2026', 'Varslet 2. september 2026', '8 kalenderdager']);
@@ -2499,7 +2499,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await raden.waitFor({ timeout: 30_000 });
       const teksten = (await raden.innerText()).replace(/\s+/g, ' ');
       console.log(`TE  varselet etter punkt 34.1.2 i kravet: ${teksten}`);
-      if (!/e-post av 3\. september 2026.*Sendt 3\. september 2026/.test(teksten))
+      if (!/brev av 3\. september 2026.*Sendt 3\. september 2026/.test(teksten))
         throw new Error(`Raden viser ikke varselet av 3. september: ${teksten}`);
       await bilderIToBredder(te, `${ut}/varselet-foerst-sendt-vederlag`);
       await kontrollerAxe(te, 'kravet om vederlagsjustering');
