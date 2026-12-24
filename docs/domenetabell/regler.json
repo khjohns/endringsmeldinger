@@ -1745,13 +1745,6 @@
       "radetikett": "LV-U83: Der et krav totalentreprenøren sender fra løsningen, sier når et varsel ble sendt"
     },
     {
-      "id": "MM-U60",
-      "type": "vedtak",
-      "dato": "2026-11-25",
-      "ref": "../plans/vedtak.md#mm-u60",
-      "radetikett": "MM-U60: Spørsmål 1: Endringene føres som MM-U50 versjon 2 og VS-U77 versjon 3, i én vedtaks-PR"
-    },
-    {
       "id": "MM-U63",
       "type": "vedtak",
       "dato": "2026-11-27",
@@ -3524,7 +3517,7 @@
     {
       "id": "GR-30",
       "tilfelle": "Byggherren har svart på grunnlaget og vederlaget. TE sender en ny grunnlagsversjon, og et svar på den forrige grunnlagsversjonen lagres etter den.",
-      "forventet": "Svaret på vederlaget viser til grunnlagsversjonen det ble regnet mot. Mens den nye grunnlagsversjonen venter på svar, er vederlaget subsidiært etter grunnlagssvaret som sist gjaldt: gjeldende svar på den seneste besvarte versjonen i kravkjeden, fra og med versjonen svaret ble regnet mot, også når det svaret er revidert eller lagret sent. Er grunnlaget besvart igjen etter den versjonen, går subsidiariteten ikke tilbake til et eldre grunnlagssvar når TE sender enda en versjon. Er påberopelsen svaret ble regnet mot, falt bort, og er ingen senere påberopelse besvart, er vederlaget subsidiært slik det var da brevet ble sendt. Rekkefølgen i journalen avgjør ikke hvilket grunnlagssvar som gjelder. Svarer byggherren på den nye grunnlagsversjonen, gjelder det svaret.",
+      "forventet": "Svaret på vederlaget viser til grunnlagsversjonen det ble regnet mot. Mens den nye grunnlagsversjonen venter på svar, er vederlaget subsidiært etter grunnlagssvaret som sist gjaldt: gjeldende svar på den seneste besvarte versjonen i kravkjeden, fra og med versjonen svaret ble regnet mot, også når det svaret er revidert eller lagret sent. Er grunnlaget besvart igjen etter den versjonen, går subsidiariteten ikke tilbake til et eldre grunnlagssvar når TE sender enda en versjon. Det gjelder også når påberopelsen svaret ble regnet mot, er falt bort og grunnlaget er påberopt på nytt. Et krav som er falt bort, følger ikke svaret på en påberopelse sendt etterpå. Rekkefølgen i journalen avgjør ikke hvilket grunnlagssvar som gjelder. Svarer byggherren på den nye grunnlagsversjonen, gjelder det svaret.",
       "bh_standpunkt": "Standpunktene i svaret på grunnlaget.",
       "rettslig_virkning": "Om svaret på vederlaget er subsidiært, er en relasjon mellom brevene som utledes ved lesing og lagres ikke.",
       "rettidighet": "—",
@@ -3534,8 +3527,7 @@
         "GR-U1",
         "GR-U4",
         "GR-U34",
-        "OV-U144",
-        "MM-U60"
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [

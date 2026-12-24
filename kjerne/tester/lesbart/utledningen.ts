@@ -67,6 +67,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Bortfall', 'relasjon', 'fra', [BORTFALLET]],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],
+  // GR-U34 punkt 12: svaret følger ikke en påberopelse sendt etter at kravet falt bort (#3450).
+  ['Bortfall', 'relasjon', 'fra', ['utledning/utled.ts:utledSporene.faltBortFoer']],
   ['Sporelement', 'relasjon', 'id dokument spor', [BORTFALLET]],
   ['Sporelement', 'utsagn', 'erKrav', [BORTFALLET]],
   // Et nytt krav regnes ikke av det som er falt bort: betegnelsene og fristene brukes ikke på nytt
@@ -529,8 +531,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Utledning', 'relasjon', 'svar', SVARET_MED_ID],
   ['Utledning.svar', 'relasjon', '*', SVARET_MED_ID],
   ['Svarberegning', 'relasjon', 'svar'],
-  // MM-U60 punkt 1: svaret på forholdet brevet ble sendt med, når påberopelsen er falt bort (#3450).
-  ['Svarberegning', 'relasjon', 'forholdssvaret', ['utledning/utfylling.ts:settSubsidiaer']],
   ['Enighet', 'predikat', 'grunnlag'],
   ['Enighetsgrunnlag', 'predikat', 'vilkaar'],
   ['utledning/utled.ts', 'predikat', 'utledKravOmEndringsordre', ['sakstyper/register.ts']],

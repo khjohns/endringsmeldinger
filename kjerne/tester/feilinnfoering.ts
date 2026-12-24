@@ -746,13 +746,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'subsidiariteten leses av gjeldende påberopelsesversjon, ikke av den svaret ble regnet mot (#342, GR-U1)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [
-      [
-        '    const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);',
-        '    const fra = paaberopelseskjede.findIndex((k) => k.id === (sisteSvar && spor.forhold.gjeldendeKrav?.id));',
-      ],
-    ],
+    endringer: [['p.id === sisteSvar.paaberopelse', 'p.id === forholdet.gjeldendeKrav?.id']],
     mal: [
+      'F-MM-S342',
       'svarer byggherren på forholdet etter svaret på kravet, følger svaret det også mens en ny versjon venter på svar (GR-U34 punkt 12)',
     ],
   },
@@ -824,12 +820,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'subsidiariteten går tilbake til svaret på versjonen det ble regnet mot, når forholdet er besvart igjen (GR-U1, GR-U4)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [
-      [
-        'paaberopelseskjede.slice(Math.max(fra, 0))',
-        'paaberopelseskjede.slice(Math.max(fra, 0), fra + 1)',
-      ],
-    ],
+    endringer: [['rekken.slice(fra)', 'rekken.slice(fra, fra + 1 || undefined)']],
     mal: ['F-MM-S342b'],
   },
   {
@@ -12477,19 +12468,28 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3324ah',
     feilklasse: 'et trukket krav er subsidiært til et avslag som er falt bort (GR-U1)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['gjaldtDetStaaende || !spor.forhold.krav.length', '!spor.forhold.krav.length']],
-    mal: ['et trukket krav er ikke subsidiært når byggherren godkjente den nye påberopelsen'],
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      ['settSubsidiaer(sporene, spor.forhold,', 'settSubsidiaer(sporene, sporene.forhold,'],
+    ],
+    mal: [
+      'et trukket krav er ikke subsidiært når byggherren godkjente den nye påberopelsen',
+      'trekkes kravet etter at byggherren har godkjent den nye påberopelsen, er svaret fortsatt ikke subsidiært',
+    ],
   },
   {
     id: 'F3450a',
     feilklasse:
-      'svaret er ikke subsidiært når påberopelsen det ble regnet mot, er falt bort (MM-U60 punkt 1, #3450)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['svar[sisteSvar.id].forholdssvaret)', 'null)']],
+      'svaret er ikke subsidiært når påberopelsen det ble regnet mot, er falt bort (GR-U34 punkt 14, #3450)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      ['settSubsidiaer(sporene, spor.forhold,', 'settSubsidiaer(sporene, staar.forhold,'],
+    ],
     mal: [
       'mens den nye påberopelsen venter på svar: forholdet var avslått',
       'mens den nye påberopelsen venter på svar: forholdet var avslått, og varselet kom for sent',
+      'kommer avslaget i saken etter svaret på kravet, er svaret subsidiært også etter den nye påberopelsen',
+      'har byggherren endret avslaget etter svaret på kravet, gjelder grunnene i det siste avslaget',
       'aksepten sier at totalentreprenøren ikke er enig i standpunktet til forholdet, til det er godkjent',
       'forsering kan velges fordi forholdet er avslått, til byggherren godkjenner den nye påberopelsen',
     ],
@@ -12497,17 +12497,22 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3450b',
     feilklasse:
-      'svaret går tilbake til avslaget det ble sendt med, når den nye påberopelsen er besvart og en ny versjon venter på svar (GR-U34 punkt 14, #3450)',
-    fil: `${K}/utledning/utfylling.ts`,
-    endringer: [
-      [
-        'paaberopelseskjede.slice(Math.max(fra, 0))',
-        '(fra < 0 ? [] : paaberopelseskjede.slice(fra))',
-      ],
-    ],
+      'et krav som er falt bort, følger svaret på en påberopelse sendt en senere dag (GR-U34 punkt 12, #3450)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['return foerDagen(fra, sendt(p)) || (fra', 'return (fra']],
     mal: [
-      'avslår byggherren den nye påberopelsen, er svaret fortsatt subsidiært, også mens en ny versjon venter på svar',
-      'godkjenner byggherren den nye påberopelsen, er svaret ikke subsidiært, heller ikke mens en ny versjon venter på svar',
+      'et krav som falt bort med avslaget, følger ikke svaret på påberopelsen sendt dagen etter aksepten',
+      'et krav som falt bort med avslaget, følger ikke svaret på påberopelsen sendt før aksepten er lagt til',
+    ],
+  },
+  {
+    id: 'F3450d',
+    feilklasse:
+      'et krav som er falt bort, følger svaret på en påberopelse sendt senere samme dag (GR-U34 punkt 12, OV-U104, #3450)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [[' || (fra === sendt(p) && faltFoer(p.id, krav));', ';']],
+    mal: [
+      'et krav som falt bort med avslaget, følger ikke svaret på påberopelsen sendt samme dag som aksepten',
     ],
   },
   {
@@ -12515,10 +12520,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav uten svar er subsidiært til svaret på en tidligere versjon av påberopelsen (GR-U34 punkt 14, #3450)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [
-      ['      (sisteSvar &&\n        (sisteSvaret(', '      (true &&\n        (sisteSvaret('],
-      ['svar[sisteSvar.id].forholdssvaret)', "svar[sisteSvar?.id ?? '']?.forholdssvaret)"],
-    ],
+    endringer: [['sisteSvar.paaberopelse) : -1;', 'sisteSvar.paaberopelse) : 0;']],
     mal: [
       'et krav uten svar er ikke subsidiært til svaret på en tidligere versjon av den nye påberopelsen',
     ],
