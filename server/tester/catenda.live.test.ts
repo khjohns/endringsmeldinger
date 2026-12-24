@@ -149,6 +149,10 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
     for (const id of team) await oauth.teammedlemmer(prosjekt, id, token);
   }, 60_000);
 
+  it('TL-15 i DL-U21: Catenda svarer 404 med kode 20 for et team som ikke finnes', async () => {
+    expect(await oauth.teammedlemmer(prosjekt, randomUUID(), token)).toBeNull();
+  }, 60_000);
+
   it('A4: medlemslisten følger page og pageSize, som samling antar', async ({ skip }) => {
     const side = async (nr: number) =>
       (await hent(`/v2/projects/${prosjekt}/members?userType=user&page=${nr}&pageSize=1`)) as {

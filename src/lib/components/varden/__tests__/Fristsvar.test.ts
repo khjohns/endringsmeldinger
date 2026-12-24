@@ -115,6 +115,17 @@ const nyttSvar = (journal: Journalrad[]) =>
     erstatter: utledJournal(journal, KJERNE).spor.frist.gjeldendeSvar!.id,
   });
 
+/** Svaret på kravet i en e-post fra dagen kravet ble sendt. */
+const eposten: Korrespondansevalg = {
+  type: 'e_post',
+  sendemaate: null,
+  dato: '2026-10-16',
+  vedlegg: [
+    { vedlegg_id: crypto.randomUUID(), filnavn: 'eposten.pdf', innhold_sha256: '0'.repeat(64) },
+  ] as unknown as Korrespondansevalg['vedlegg'],
+  beskrivelse: 'Svar på kravet',
+};
+
 async function svarskjemaet(
   journal: Journalrad[],
   valg: Fristsvarvalg = reaktiv(tomtFristsvar()),
@@ -751,6 +762,29 @@ describe('standpunktet om at begrunnelsen ikke er et svar etter punkt 33.6.2 (VS
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).not.toHaveProperty('begrunnelse_ikke_svar');
   });
+
+  it('står i et svar lagt til på det første kravet, også når kravet har fått en ny versjon senere, og er med i svaret (D-7 i BF-49, #3422)', async () => {
+    const senere = skrevet(medKravEtterBegrunnelsen, 'TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: [{ navn: 'Sluttfristen', dager: 12 }] },
+      utdypning: 'Pelingen tar litt lenger.',
+    }).map((rad, i, alle) =>
+      i === alle.length - 1 ? { ...rad, tidsstempel: '2026-10-17T08:00:00.000Z' } : rad
+    );
+    const { lagtTilSaken } = await svarskjemaet(senere, undefined, false, eposten);
+    await svarPaaResten();
+    await fireEvent.click(ikkeSvar()!);
+    await fireEvent.click(screen.getAllByRole('button', { name: LEGG_TIL.leggTilSvaret })[0]!);
+    await vi.waitFor(() => expect(lagtTilSaken).toHaveLength(1));
+    const { spor } = utledJournal(medKravEtterBegrunnelsen, KJERNE);
+    expect(lagtTilSaken[0]).toMatchObject({
+      svar: [
+        { gjelder: spor.frist.gjeldendeKrav!.id, vurderinger: { begrunnelse_ikke_svar: true } },
+      ],
+    });
+    skrevet(senere, 'BH', lagtTilSaken[0], vedleggskart(eposten.vedlegg));
+  });
 });
 
 describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS-U96 punkt 34, #2456)', () => {
@@ -846,15 +880,6 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
 
 describe('innsigelsen mot kravet om antall dager etter punkt 33.6.1 i et nytt svar på samme krav (VS-U96 punkt 9 og 12, #3222)', () => {
   const STAAR = /^Du har gjort gjeldende i brev.\d+ at kravet ble spesifisert for sent\.$/;
-  const eposten: Korrespondansevalg = {
-    type: 'e_post',
-    sendemaate: null,
-    dato: '2026-10-16',
-    vedlegg: [
-      { vedlegg_id: crypto.randomUUID(), filnavn: 'eposten.pdf', innhold_sha256: '0'.repeat(64) },
-    ] as unknown as Korrespondansevalg['vedlegg'],
-    beskrivelse: 'Svar på kravet',
-  };
   const lagtTil = (journal: Journalrad[], valg = reaktiv(tomtFristsvar())) =>
     svarskjemaet(journal, valg, false, eposten);
   const svarene = () =>
