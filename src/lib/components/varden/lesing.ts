@@ -836,15 +836,6 @@ function lesDatorettingene(u: Utledning, gjelder: string): Datorettingene | null
 }
 
 /**
- * Datoen som gjelder for varselet eller kravet `gjelder`, med brevet den kommer fra, når den er
- * rettet, ellers `null` (U-6, U-10).
- */
-export const rettetDato = (u: Utledning, gjelder: string): Rettetdato | null => {
-  const d = datorettingene(u, gjelder)?.datoene.at(-1);
-  return d?.retting ? d : null;
-};
-
-/**
  * Datoene under hvert brev i tråden (U-5 i BF-50): ved brevet med varselet eller kravet hvert
  * varsel eller krav med en retting eller som TE kan rette (`rettbare`), og ved brevet med en
  * retting datoen den retter fra og til.

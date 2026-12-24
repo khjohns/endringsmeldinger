@@ -948,7 +948,7 @@
         {@const justeringen = forutsetningene(p, 'justering')}
         {#snippet foranVarselet()}
           {@const eldre = varseletIEldreKrav(p)}
-          {#if eldre}<Datoer linjer={[{ tekst: eldre }]} />{/if}
+          {#if eldre}<Datoer tekst={eldre} />{/if}
           <Gjelderhvis
             id={`${uid}-varsel-${p.betegnelse}-forutsetninger`}
             liste={varselet}

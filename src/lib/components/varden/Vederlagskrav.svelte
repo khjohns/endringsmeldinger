@@ -41,7 +41,12 @@
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import Datorader from './Datorader.svelte';
-  import { datertMedBrev, varselsdatoene, type DatertMedBrev } from './varselsdatoene';
+  import {
+    datertMedBrev,
+    rettingslinja,
+    varselsdatoene,
+    type DatertMedBrev,
+  } from './varselsdatoene';
   import { kravetOgSvaret } from './vederlagsoversikt';
   import Brevskjema from './Brevskjema.svelte';
   import Knapp from './Knapp.svelte';
@@ -89,7 +94,6 @@
     KUNNSKAPSDATO,
     LEGG_TIL,
     OPPGITT,
-    RETTING,
   } from './tekster';
   import {
     PNS_GRENSE,
@@ -543,14 +547,10 @@
   };
   const varselsdatoer = $derived(varselsdatoene(sakenNaa(u), '34.1.2'));
   const klarOver = $derived(varselsdatoer.klarOver);
-  // OV-U15: gjelder saken en endring, krever ikke punkt 34.1.2 varsel, og et krav er da ikke varselet.
-  // Et eget varsel i saken vises likevel.
+  // OV-U15: gjelder saken en endring, krever ikke punkt 34.1.2 varsel. Et eget varsel i saken vises
+  // likevel (`datoeneVedVarselet`).
   const kreverVederlagsvarsel = $derived(!varselEtter3412KrevesIkke(sakenNaa(u)));
-  const vederlagsvarselet = $derived.by(() => {
-    if (kreverVederlagsvarsel) return varselsdatoer.varselet;
-    const eget = u.spor.vederlag.varsler['34.1.2'];
-    return eget ? datertMedBrev(sakenNaa(u), eget.id) : null;
-  });
+  const vederlagsvarselet = $derived(varselsdatoer.varselet);
   const harVederlagsvarsel = $derived(kreverVederlagsvarsel || vederlagsvarselet !== null);
   const kunnskapsdatoVarselet = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
   // Et varsel TE velger for en post i skjemaet, står ved posten og ikke som et varsel uten post.
@@ -676,8 +676,7 @@
   // U-3 i BF-51: i det første kravet står datoen hvert varsel ble sendt, oppgitt eller rettet.
   const sendtLinje = (x: DatertMedBrev | null): string | null => {
     if (!foerste || !x?.dato) return null;
-    if (x.rettetI) return RETTING.iSvaret({ dato: x.dato, brev: x.rettetI }, 'varselet');
-    return KRAVSKJEMA.sendtDato(x.dato, x.oppgitt);
+    return rettingslinja(x) ?? KRAVSKJEMA.sendtDato(x.dato, x.oppgitt);
   };
   const iBrevet = $derived(
     (kreverVederlagsvarsel && !vederlagsvarselet && !vederlagsvarseletErGitt ? 1 : 0) +
@@ -1683,6 +1682,7 @@
               </li>
             {/each}
             {#each utenKravpost as x (x.id)}
+              {@const linje = sendtLinje(datertMedBrev(sakenNaa(u), x.id))}
               <li class="varselrad">
                 <span class="punkt">{x.hjemmel}</span>
                 <div class="hva">
@@ -1692,9 +1692,7 @@
                 </div>
                 <div class="brevet">
                   <p>{varselI(x.dokument)}</p>
-                  {#if sendtLinje(datertMedBrev(sakenNaa(u), x.id))}
-                    <p class="dempet">{sendtLinje(datertMedBrev(sakenNaa(u), x.id))}</p>
-                  {/if}
+                  {#if linje}<p class="dempet">{linje}</p>{/if}
                 </div>
               </li>
             {/each}

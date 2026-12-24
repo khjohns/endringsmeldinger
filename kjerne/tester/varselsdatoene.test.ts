@@ -111,6 +111,16 @@ describe('varselet og kravet', () => {
     });
   });
 
+  it('etter punkt 34.1.2 er bare et eget varsel når saken gjelder en endring, ikke kravet (OV-U15)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
+    const varselet = () => datoeneVedVarselet(sakenNaa(s.u()), '34.1.2').varselet;
+    expect(varselet()).toBeNull();
+    const varsel = leggTilVarsel(s, '34.1.2', '2026-10-02');
+    expect(varselet()?.id).toBe(varsel.id);
+  });
+
   it('kontrollsak: uten varsel og krav er begge tomme', () => {
     const datoene = datoeneVedVarselet(sakenNaa(paaberopt().s.u()), '34.1.2');
     expect(datoene).toMatchObject({ varselet: null, kravet: null });

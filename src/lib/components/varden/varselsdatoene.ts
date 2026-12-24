@@ -13,15 +13,10 @@ import {
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Datorad } from './Datorader.svelte';
 import { brevet, type Brevet } from './lesing';
-import { SKJEMA, brevref, dato } from './tekster';
+import { RETTING, SKJEMA, brevref, dato, kalenderdager } from './tekster';
 
 /** Et varsel eller et krav med datoen som gjaldt på dagen, og brevene. */
-export interface DatertMedBrev {
-  id: string;
-  /** `null` når parten ikke har oppgitt en dato som kan leses. */
-  dato: string | null;
-  /** Totalentreprenøren har oppgitt datoen for det som ble sendt utenfor løsningen. */
-  oppgitt: boolean;
+export interface DatertMedBrev extends Omit<DatertUtsagn, 'dokument' | 'rettetI'> {
   brev: Brevet;
   /** Brevet med rettingen datoen kommer fra, eller `null`. */
   rettetI: Brevet | null;
@@ -30,10 +25,8 @@ export interface DatertMedBrev {
 export interface VarselsdatoeneMedBrev {
   /** Når totalentreprenøren ble klar over forholdet eller mottok pålegget. */
   klarOver: { dato: string; brev: Brevet } | null;
-  /** Det første varselet, som kan være kravet. */
+  /** Det første varselet, eller `null` når det er `kravet` selv. */
   varselet: DatertMedBrev | null;
-  /** Varselet når det ikke er kravet. */
-  egetVarsel: DatertMedBrev | null;
   kravet: DatertMedBrev | null;
 }
 
@@ -55,14 +48,12 @@ export function varselsdatoene(
   p: SakenPaaDagen,
   hjemmel: Enkeltvarselhjemmel,
   krav?: string,
-  felt?: OppgittDatofelt
+  felt?: OppgittDatofelt | null
 ): VarselsdatoeneMedBrev {
   const { klarOver, varselet, kravet } = datoeneVedVarselet(p, hjemmel, krav, felt);
-  const varsel = medBrev(p, varselet);
   return {
     klarOver: klarOver && { dato: klarOver.dato, brev: brevet(p.saken, klarOver.dokument)! },
-    varselet: varsel,
-    egetVarsel: varsel?.id === krav ? null : varsel,
+    varselet: varselet?.id === krav ? null : medBrev(p, varselet),
     kravet: medBrev(p, kravet),
   };
 }
@@ -78,3 +69,42 @@ export const datoraden = (navn: string, x: DatertMedBrev | null): Datorad[] =>
         },
       ]
     : [];
+
+/** Navnene på radene som skiller skjemaene. */
+export interface Datonavnene {
+  klarOver: string;
+  /** Kravet når saken har et eget varsel, og når kravet er varselet. */
+  kravet: string;
+  kravetSomVarsel: string;
+  /** Tiden når kravet er varselet. */
+  tidTilKravet: string;
+}
+
+/** Radene i et svar: når parten ble klar over forholdet, varselet, kravet og tiden til varselet. */
+export function datoradene(
+  { klarOver, varselet, kravet }: VarselsdatoeneMedBrev,
+  navn: Datonavnene
+): Datorad[] {
+  const R = SKJEMA.datorader;
+  const maaltTil = (varselet ?? kravet)?.dato;
+  return [
+    ...(klarOver
+      ? [{ navn: navn.klarOver, verdi: dato(klarOver.dato), kilde: R.oppgittI(klarOver.brev) }]
+      : []),
+    ...datoraden(R.varslet, varselet),
+    ...datoraden(varselet ? navn.kravet : navn.kravetSomVarsel, kravet),
+    ...(klarOver && maaltTil
+      ? [
+          {
+            navn: varselet ? R.tidTilVarselet : navn.tidTilKravet,
+            verdi: R.kalenderdager(kalenderdager(klarOver.dato, maaltTil)),
+            sum: true,
+          },
+        ]
+      : []),
+  ];
+}
+
+/** Setningen om den rettede datoen for varselet, eller `null` når den ikke er rettet. */
+export const rettingslinja = (x: DatertMedBrev | null): string | null =>
+  x?.dato && x.rettetI ? RETTING.iSvaret({ dato: x.dato, brev: x.rettetI }, 'varselet') : null;
