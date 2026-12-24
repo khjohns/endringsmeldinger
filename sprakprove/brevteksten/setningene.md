@@ -1,6 +1,6 @@
 # Setningene i brevene (#3486)
 
-105 setninger og tall: 57 avsenderen har valgt eller skrevet, 14 gjengivelser, 4 regnestykker og 30 løsningen har utledet. En setning som finnes i flere varianter, er én rad. Funnene, og spørsmål A og B, står i issuet.
+105 setninger og tall: 57 avsenderen har valgt eller skrevet, 14 gjengivelser, 4 regnestykker og 30 løsningen har utledet. En setning som finnes i flere varianter, er én rad. Funnene, og mulig feil A og B, står i issuet.
 
 | Brev          | Setning eller tall                                                                                        | Gruppe        | Merknad                                                                                       |
 | ------------- | --------------------------------------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------- |
@@ -74,7 +74,7 @@
 | Svar          | «Del 2 gjelder bare dersom …» etter et tidligere svar                                                     | Utledet (U13) | **Funn 3**                                                                                    |
 | Svar          | «hvis varselet kom i tide» eller «hvis pålegget innebærer en endring» ved tallet, etter et tidligere svar | Utledet (U14) | **Funn 3**                                                                                    |
 | Svar          | «, jf. innsigelsen i brev N»                                                                              | Utledet (U15) | Om innsigelsen er gjort før                                                                   |
-| Svar          | «gir opp innsigelsen i brev N»                                                                            | Utledet (U16) | Mangler når løsningen ikke kjenner innsigelsen. Se spørsmål A                                 |
+| Svar          | «gir opp innsigelsen i brev N»                                                                            | Utledet (U16) | Mangler når løsningen ikke kjenner innsigelsen. Se mulig feil A                               |
 | Svar          | «Innsigelsen i brev N gjelder ikke P2»                                                                    | Utledet (U17) |                                                                                               |
 | Svar          | «varselet for P1, som ble gitt i brev N» og «Innsigelsen gjelder varselet i brev N»                       | Utledet (U18) |                                                                                               |
 | Svar          | «har ikke tatt stilling til kravet»                                                                       | Utledet (U19) | Avvises når et svar på kravet er lagt til (kjørt). Feil når det ikke er lagt til              |
@@ -101,7 +101,7 @@
 | Endringsordre | «I sak … påberoper totalentreprenøren … innebærer ikke at …»                                              | Gjengivelse   |                                                                                               |
 | Endringsordre | «er enig i forholdet i sak …»                                                                             | Utledet (U25) | Skrives når forholdet er ubesvart eller avslått. Byggherren har ikke valgt det                |
 | Endringsordre | «Posten gjengir enigheten i brev N»                                                                       | Utledet (U26) | Når dagene er de samme                                                                        |
-| Endringsordre | «Postene er byggherrens tilbud»                                                                           | Utledet (U27) | Se spørsmål B                                                                                 |
+| Endringsordre | «Postene er byggherrens tilbud»                                                                           | Utledet (U27) | Se mulig feil B                                                                               |
 | Endringsordre | «Posten erstatter V1 … bestrider det i sak …»                                                             | Utledet (U28) |                                                                                               |
 | Endringsordre | «Posten blir … Det er … mer enn før»                                                                      | Utledet (U29) |                                                                                               |
 | Endringsordre | «V1 står som før» etter et avslag                                                                         | Utledet (U30) |                                                                                               |
