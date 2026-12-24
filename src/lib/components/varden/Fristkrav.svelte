@@ -143,7 +143,6 @@
   const eldre = $derived(eldreKrav(u, 'frist', lagtTil?.dato));
   const utgangspunkt = $derived(utgangspunktet(u, 'frist', eldre));
   valg = untrack(() => (valg ? oppdatertFristkrav(valg, u, eldre) : startvalg(u, eldre)));
-  // Brevet kan være lagret bare når utfallet av sendingen er usikkert (#3466).
   // svelte-ignore state_referenced_locally
   if (!kjernesak.usikkertUtfall) untrack(() => (valg!.iBrevet = undefined));
   const v = $derived(valg!);
@@ -658,7 +657,9 @@
   );
 
   function seBrevet() {
-    if (!mangler.length) v.iBrevet = $state.snapshot(v.frister);
+    // Etter et usikkert utfall er det brevet som ble sendt, som kan være lagret (#3466).
+    if (!mangler.length && !(kjernesak.usikkertUtfall && v.iBrevet))
+      v.iBrevet = $state.snapshot(v.frister);
     return flyt.send({
       mangler: mangler.length ? () => oppsummering : null,
       lagtTil: kommandoLagtTil

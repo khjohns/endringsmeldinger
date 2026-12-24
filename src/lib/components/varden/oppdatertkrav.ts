@@ -86,8 +86,10 @@ function postrekka<P extends Utkastpost>(
   }
   const sendt = (p: P) => iBrevet.find((x) => x.noekkel === p.noekkel) ?? p;
   koble((p, n) => p.id === n.id);
-  koble((p, n) => !p.id && sammeNye(sendt(p), n) && !roert(sendt(p), n));
-  koble((p, n) => !p.id && sammeNye(sendt(p), n));
+  for (const slik of [sendt, (p: P) => p]) {
+    koble((p, n) => !p.id && sammeNye(slik(p), n) && !roert(slik(p), n));
+    koble((p, n) => !p.id && sammeNye(slik(p), n));
+  }
 
   const iNaa = new Set(egen.values());
   const staar = egne.filter(

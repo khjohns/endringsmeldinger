@@ -233,6 +233,10 @@ describe('utkastet når brevet er lagret, men svaret ikke kom fram', () => {
       await trykk(/^Endre P1/);
       await skriv('Beskrivelse av posten', ny);
       await trykk('Ferdig');
+      // Et brev som bare er åpnet, er ikke det som kan være lagret.
+      await trykk(HOVEDLINJER.seBrevet);
+      await tilSporet(/^Vederlagsjustering/);
+      await trykk(FORTSETT);
     }
     await kjernesak.last();
     const krevd = screen.getByRole('region', { name: /Vederlagsjustering.*pkt\./ });
