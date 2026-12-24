@@ -45,7 +45,7 @@ import { brevet, kunnskapsdatoenSvaretLesesMed, sisteKunnskapsdatoen } from '../
 import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 import { FORHOLDSSVAR, FRISTKRAV } from '../tekster';
 import { blirEndringsordren, forholdet, svarknappen } from '../forholdssvar';
-import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
+import { innsigelseneFoerSvaret } from '#lib/kjernesak/forholdssvar.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -122,9 +122,9 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
 
   it('#2763 1: skjemaet, kjernen og brevet leser innsigelsen fra S2, som ble sendt først (3.10), ikke fra S1 (4.10)', () => {
     const { s, varsel, s2 } = medToSvar('2026-10-03');
-    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s2 });
+    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toMatchObject({ iTide: false, dokument: s2 });
     expect(brevet(s.u(), s2)?.sendt).toBe('2026-10-03');
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s2);
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument).toBe(s2);
     expect(brevtekstenINyttSvar(s, varsel)).toBe(innsigelsenI('3. oktober 2026'));
   });
 
@@ -142,8 +142,8 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
     s.send('BH', { ...innsigelsen(varsel), ...lagtTil('2026-10-02') });
     const s2 = revisjon(s, varsel, true, '2026-10-04');
     revisjon(s, varsel, false, '2026-10-03');
-    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: true, dokument: s2 });
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)).toBeNull();
+    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toMatchObject({ iTide: true, dokument: s2 });
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))).toBeNull();
   });
 
   it('#2763 1, kontrollsak: med S3 oppgitt sendt 5.10 står innsigelsen igjen, med brevet for S3', () => {
@@ -151,15 +151,15 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
     s.send('BH', { ...innsigelsen(varsel), ...lagtTil('2026-10-02') });
     revisjon(s, varsel, true, '2026-10-04');
     const s3 = revisjon(s, varsel, false, '2026-10-05');
-    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s3 });
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s3);
+    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toMatchObject({ iTide: false, dokument: s3 });
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument).toBe(s3);
   });
 
   it('#2763 1, kontrollsak: med S2 sendt samme dag som S1 leser skjemaet, kjernen og brevet samme brev', () => {
     const { s, varsel, s1 } = medToSvar('2026-10-04');
-    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toEqual({ iTide: false, dokument: s1 });
+    expect(varseletSvaretPaa(s.u(), varsel)?.foer).toMatchObject({ iTide: false, dokument: s1 });
     expect(brevet(s.u(), s1)?.sendt).toBe('2026-10-04');
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s1);
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument).toBe(s1);
     expect(brevtekstenINyttSvar(s, varsel)).toBe(innsigelsenI('4. oktober 2026'));
   });
 });
@@ -178,7 +178,7 @@ describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U96 punk
       svar: { vurderinger: { varslet_i_tide: false } },
     });
     s.send('BH', kommandoen as Data);
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()), varsel)?.dokument).toBe(s1);
+    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument).toBe(s1);
   });
 
   it('kjernen godtar ikke et svar på varselet uten standpunkt, så det finnes ingen taus kommando å gjøre om (VS-U96 punkt 32)', () => {
@@ -232,7 +232,7 @@ describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikk
     const valg = valgFraSvaret(
       u.spor.vederlag.gjeldendeSvar!,
       u.spor.vederlag.gjeldendeKrav!,
-      new Map()
+      new Set()
     );
     valg.poster.P1 = { ...valg.poster.P1!, varsletITide: null };
     const brev = vederlagssvaret(valg, u, KJERNE.regler, [], sendt)!;
@@ -493,7 +493,7 @@ describe('#2763, samme regel: teksten i valget for forholdet følger endringsord
   function prov(s: Sak, varselet: Data, forSent: boolean | null) {
     const u = s.u();
     const krav = u.spor.forhold.gjeldendeKrav!;
-    const foer = innsigelseneIForholdet(u, '2026-10-04');
+    const foer = innsigelseneFoerSvaret(u, '2026-10-04');
     const eo = blirEndringsordren(
       { resultat: 'godkjent', forSent },
       krav,
@@ -508,7 +508,7 @@ describe('#2763, samme regel: teksten i valget for forholdet følger endringsord
       svar: [svar('forhold', krav.id, { resultat: 'godkjent', ...varselet }, {}, null)],
     };
     return {
-      innsigelserFoer: foer.length,
+      innsigelserFoer: foer.forhold.length,
       valget: svarknappen('godkjent', forholdet(krav, KJERNE.regler), eo).merke ?? null,
       kjernen: s.avvist('BH', svaret),
     };

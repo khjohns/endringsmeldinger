@@ -27,14 +27,11 @@ import { FRYSING_I_FRISTEN } from '../spor/frist/frysing.ts';
 import type {
   Enighetsgrunnlag,
   Innsigelseshjemmel,
-  Kravpostvarselhjemmel,
   Krav,
   Spor,
-  Standpunkt,
   Standpunktsvirkning,
   Svar,
   Utfall,
-  Vederlagsvarselhjemmel,
 } from '../typer.ts';
 
 /**
@@ -61,7 +58,7 @@ export function virkninger(
  */
 export interface StandpunktTilVarselet {
   gjelder: string;
-  hjemmel: Vederlagsvarselhjemmel;
+  hjemmel: Innsigelseshjemmel;
   iTide: boolean;
   /** Brevet standpunktet står i. */
   dokument: string;
@@ -77,47 +74,27 @@ export interface InnsigelseFoer {
   dokument: string;
 }
 
+/** En innsigelse byggherren må ta stilling til om gjelder varselet eller kravposten `gjelder`. */
+export interface UavklartFoer extends InnsigelseFoer {
+  /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
+  annetVarsel: string | null;
+}
+
 /**
  * Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`), og `uavklart`: innsigelsene byggherren
- * må ta stilling til om også gjelder en annen kravpost (`uavklarteInnsigelser`, VS-U132 punkt 2).
+ * må ta stilling til om også gjelder en annen kravpost (`uavklarteInnsigelser`, VS-U137 punkt 10).
  */
 export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
-  readonly uavklart: readonly InnsigelseFoer[];
+  readonly uavklart: readonly UavklartFoer[];
 }
 
-/** OV-U120: kravposten `gjelder` har det eldre kravet i dokumentet `dokument` som varsel. */
-export interface VarselIEtEldreKrav {
-  gjelder: string;
-  hjemmel: Kravpostvarselhjemmel;
-  dokument: string;
-}
-
-/**
- * Svaret `s` uten standpunktene til varselet for kravpostene i `varsler` når svaret står før det
- * eldre kravet i journalen (OV-U120 andre ledd). `plass` er plassen til hvert dokument i journalen.
- * `vedSvaret` er de eldre kravene da svaret ble sendt, før en senere retting. Står standpunktet mot
- * varselet etter dem, står det også mot varselet etter rettingen (MM-U64).
- */
-export function utenStandpunkterForanEldreKrav<T extends Pick<Svar, 'dokument' | 'standpunkter'>>(
-  s: T,
-  varsler: readonly VarselIEtEldreKrav[],
-  plass: ReadonlyMap<string, number>,
-  vedSvaret?: readonly VarselIEtEldreKrav[]
-): T {
-  const foran = (liste: readonly VarselIEtEldreKrav[], p: Standpunkt) =>
-    p.art === 'rettidighet' &&
-    liste.some(
-      (v) =>
-        v.gjelder === p.gjelder &&
-        v.hjemmel === p.hjemmel &&
-        plass.get(s.dokument)! < plass.get(v.dokument)!
-    );
-  const gjelderIkke = (p: Standpunkt) =>
-    foran(varsler, p) && (vedSvaret === undefined || foran(vedSvaret, p));
-  return s.standpunkter.some(gjelderIkke)
-    ? { ...s, standpunkter: s.standpunkter.filter((p) => !gjelderIkke(p)) }
-    : s;
-}
+/** Innsigelsene for et dokument uten svar. */
+export const INGEN_INNSIGELSER: InnsigelseneISporene = {
+  forhold: [],
+  vederlag: [],
+  frist: [],
+  uavklart: [],
+};
 
 /**
  * Et standpunkt i første lag avviser kravet uavhengig av beløpet eller dagene: en preklusjon
@@ -199,15 +176,16 @@ export function innsigelserSvaretLesesMed(
 }
 
 /**
- * VS-U132 punkt 4: svaret sier ikke noe om varselet for en kravpost byggherren må ta stilling til
+ * VS-U137 punkt 8: svaret sier ikke noe om varselet for en kravpost byggherren må ta stilling til
  * (`uavklart`), så den er fortsatt ikke avklart.
  */
 export function tierOmUavklart(
   svar: Svarinnhold,
   krav: Krav | null | undefined,
-  uavklart: readonly InnsigelseFoer[]
+  uavklart: readonly InnsigelseFoer[],
+  lagtTil: Parameters<typeof innsigelserSvaretLesesMed>[3]
 ): boolean {
-  return innsigelserSvaretLesesMed(svar, krav, uavklart).length > 0;
+  return innsigelserSvaretLesesMed(svar, krav, uavklart, lagtTil).length > 0;
 }
 
 /**
@@ -235,7 +213,7 @@ export function sammenfallStemmer(svar: Svar, krav: Krav | undefined): boolean {
   // VS-U119: et svar lagt til kan også være lest med innsigelsen mot varselet for hele kravet.
   const lestMed = svar.beslutningsgrunnlag.innsigelser_lest_med.length;
   const taus =
-    krav === undefined ? 0 : (frysingI(svar.spor).tausOmVarselet?.(svar, krav, false) ?? []).length;
+    krav === undefined ? 0 : (frysingI(svar.spor).tausOmVarselet?.(svar, krav, true) ?? []).length;
   return lestMed + taus > 0;
 }
 

@@ -341,7 +341,7 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     );
     expect(s.u().spor.vederlag.svarPaaVarsler).toHaveLength(1);
     const [forrige] = s.u().spor.vederlag.svarPaaVarsler;
-    // Svaret lagt til tier om varselet for P2 og sier at innsigelsen ikke gjelder P3 (VS-U132 punkt 3).
+    // Svaret lagt til tier om varselet for P2 og sier at innsigelsen ikke gjelder P3 (VS-U137 punkt 12).
     s.send('BH', {
       type: 'revisjon',
       erstatter: forrige.id,

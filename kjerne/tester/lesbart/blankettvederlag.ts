@@ -51,7 +51,12 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['VEDERLAGET_I_BLANKETTEN.varselnavn', 'brevtekst', '34.1.2 34.1.3 34.3.3 34.4', TEKSTEN],
   ['format/blanketten.ts', 'brevtekst', 'innsigelsesnoekkel', TEKSTEN],
   ['format/brevet.ts', 'brevtekst', 'VARSELPUNKTET', TEKSTEN],
-  ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet gjelderAnnenKravpost utelates', TEKSTEN],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'erSvarPaaVarselet gjelderAnnenKravpost gjelderAnnetVarsel utelates',
+    TEKSTEN,
+  ],
   // BL-14, #3209.
   ['frosset/brevdeler.ts', 'relasjon', 'varseletIEtAnnetBrev', TEKSTEN],
   ['frosset/brevdeler.ts:Element', 'brevtekst', 'art krav utsagn', TEKSTEN],

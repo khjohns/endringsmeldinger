@@ -6,7 +6,8 @@
 import { randomUUID } from 'node:crypto';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import type { InnsigelseFoer } from '../frosset/standpunkt.ts';
+import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -186,8 +187,11 @@ export const svaretBarePaaVarselet = (
   ],
 });
 
-/** Brevet innsigelsen mot varselet for hver kravpost står i, eller `null` uten en innsigelse. */
-export const innsigelsene = (s: Sak): (string | null)[] => {
-  const alle = innsigelseneFoer(sakenNaa(s.u()), 'vederlag');
-  return idene(s).map((id) => alle.find((i) => i.gjelder === id)?.dokument ?? null);
-};
+const brevene = (s: Sak, alle: readonly InnsigelseFoer[]): (string | null)[] =>
+  idene(s).map((id) => alle.find((i) => i.gjelder === id)?.dokument ?? null);
+
+/** Brevet innsigelsen som står mot varselet for hver kravpost, er i, eller `null` uten en innsigelse. */
+export const innsigelsene = (s: Sak) => brevene(s, innsigelseneFoer(sakenNaa(s.u()), 'vederlag'));
+
+/** Brevet innsigelsen byggherren må ta stilling til for hver kravpost, er i, eller `null`. */
+export const uavklarte = (s: Sak) => brevene(s, uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag'));

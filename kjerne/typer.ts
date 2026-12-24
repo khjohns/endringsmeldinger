@@ -150,8 +150,9 @@ export type Kravpostvarselhjemmel = '34.3.3' | '34.4';
  * (`kravpostvarslene` i `spor/vederlag/utledning.ts`).
  */
 export type Kravpostvarselet = { art: 'kravet' } | { art: 'gitt'; varsel: string };
-export const erKravpostvarselhjemmel = (hjemmel: Hjemmel): hjemmel is Kravpostvarselhjemmel =>
-  hjemmel === '34.3.3' || hjemmel === '34.4';
+export const erKravpostvarselhjemmel = (
+  hjemmel: Innsigelseshjemmel
+): hjemmel is Kravpostvarselhjemmel => hjemmel === '34.3.3' || hjemmel === '34.4';
 /** Varslene i vederlaget byggherren kan svare på når de står alene (VS-U87 punkt 30–32). */
 export type Vederlagsvarselhjemmel = '34.1.2' | '34.1.3' | Kravpostvarselhjemmel;
 export const erVederlagsvarselhjemmel = (hjemmel: Hjemmel): hjemmel is Vederlagsvarselhjemmel =>
@@ -300,6 +301,12 @@ export type Standpunkt =
       /** Byggherren mener at fristen skal bli 0 dager, og avslår ikke kravet (EO-U73 ledd 2). */
       blirNull?: true;
     };
+
+/** Standpunktet til om et varsel kom i tide. Varselet om dagene etter § 33.6.1 er kravet. */
+export const erStandpunktTilVarsel = (
+  p: Standpunkt
+): p is Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }> =>
+  p.art === 'rettidighet' || p.art === 'spesifisering';
 
 export type Standpunktsart = Standpunkt['art'];
 

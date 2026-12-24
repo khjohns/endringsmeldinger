@@ -27,6 +27,7 @@ import {
   norskDato,
   tidligere,
   gjelderAnnenKravpost,
+  gjelderAnnetVarsel,
   utelates,
   varseletIEtAnnetBrev,
   varseletFoer,
@@ -395,7 +396,7 @@ function leddIVederlaget(
  * Linjen for svaret på et varsel etter § 34.3.3 eller § 34.4 som står alene (VS-U79): standpunktet
  * til varselet og til justeringen. Etter § 34.4 er «i tide» oppgivelsen av innsigelsen (VS-U77
  * punkt 31). Er innsigelsen gjort gjeldende for en annen kravpost (`uavklart`), er «i tide» at den ikke
- * gjelder denne (VS-U132 punkt 3).
+ * gjelder denne (VS-U137 punkt 12).
  */
 function leddISvaretPaaVarselet(
   svar: Svarinnhold,
@@ -429,7 +430,7 @@ function leddISvaretPaaVarselet(
     if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
     const tekst = !s.iTide
       ? linjeordlyd.forSent(s.hjemmel)
-      : uavklart.some((x) => x.gjelder === s.gjelder && x.hjemmel === s.hjemmel)
+      : erKravpostvarselhjemmel(s.hjemmel) && gjelderAnnenKravpost(s, uavklart)
         ? linjeordlyd.gjelderIkke(s.hjemmel)
         : s.hjemmel === '34.4'
           ? linjeordlyd.gittOpp(s.hjemmel)
@@ -1168,10 +1169,23 @@ function varselruten(
   const annet = varseletIEtAnnetBrev(x, s, b.t);
   const varselbrevet = annet === null ? null : b.brevetMed(annet);
   const foer = b.innsigelsen(x);
-  if (x.iTide && foer && navn && erKravpostvarselhjemmel(x.hjemmel) && gjelderAnnenKravpost(x, b.t))
+  if (
+    x.iTide &&
+    foer &&
+    navn &&
+    erKravpostvarselhjemmel(x.hjemmel) &&
+    gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
+  )
     return [
       felt(
-        standpunktsledd(...BLANKETT.innsigelsenGjelderIkke(foer, x.hjemmel, navn)),
+        standpunktsledd(
+          ...BLANKETT.innsigelsenGjelderIkke(
+            foer,
+            x.hjemmel,
+            navn,
+            gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart)
+          )
+        ),
         x.hjemmel === '34.4' ? BLANKETT.varselFoerOppstart : BLANKETT.varselOmEnhetspriser,
         `${bestemmelsen(x.hjemmel)}${x.hjemmel === '34.4' ? '' : BLANKETT.ledd['34.3.3']}`
       ),
@@ -1519,8 +1533,8 @@ function varselsvaretISammendraget(
         return [justeringen(x.godtar, x.godtar && vilkaarene.length ? b.hvis(vilkaarene) : null)];
       if (x.art !== 'rettidighet' || utelates(x, b.t)) return [];
       return [
-        x.iTide && gjelderAnnenKravpost(x, b.t)
-          ? gjelderIkke(x.hjemmel)
+        x.iTide && gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
+          ? gjelderIkke(x.hjemmel, gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart))
           : rettidigheten(x.hjemmel, x.iTide),
       ];
     });

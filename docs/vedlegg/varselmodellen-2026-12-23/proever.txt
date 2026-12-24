@@ -1,0 +1,103 @@
+Prøvene A1 til A5 bak tabell.md. Legg fila som kjerne/tester/zz_proeve.test.ts, og kjør
+npx vitest run kjerne/tester/zz_proeve.test.ts --disable-console-intercept
+Fjern den etterpå. Den skriver ut utfallet og har ingen forventninger.
+
+import { randomUUID } from 'node:crypto';
+import { it } from 'vitest';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { sakenPaaDagen } from '../utledning/rettingen.ts';
+import { forhaandsvis, forhaandsvistBrev, laastTekst, vurder } from '../kommandoer/skriving.ts';
+import { KJERNE } from '../versjon.ts';
+import { SOM_BREV } from './brevet.ts';
+import { mellomlager } from './klient.ts';
+import { type Data, fastSum, justert, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
+
+const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
+type Sak = ReturnType<typeof sak>;
+function send(s: Sak, part: 'TE' | 'BH', k: Data, dato: string, vis = false): Data | null {
+  const ko = { ...s.kontekst(part), tidspunkt: () => new Date(`${dato}T10:00:00Z`) };
+  const vedlegg = mellomlager(k);
+  const v = forhaandsvis(structuredClone(k), ko, s.journal, KJERNE, vedlegg);
+  const brev = v.godtatt ? forhaandsvistBrev(v.hendelser.at(-1)!) : null;
+  const u = vurder({ ...brev, ...structuredClone(k) }, ko, s.journal, KJERNE, vedlegg);
+  if (!u.godtatt) { console.log('   AVVIST', dato, JSON.stringify(u.avvisning).slice(0, 400)); return null; }
+  s.journal.push(...u.hendelser);
+  const rad = u.hendelser.at(-1)!;
+  if (vis) console.log(laastTekst(rad)?.join('\n').replace(/\u00a0/g, ' '));
+  return rad as unknown as Data;
+}
+const SVIKT = { type: 'krav', spor: 'forhold', utdypning: 'Fjell der det skulle vært løsmasser.',
+  innhold: { hovedkategori: 'svikt', underkategori: 'grunnforhold', klar_over_forholdet: '2026-10-01' } };
+function svaret(s: Sak, spor: 'vederlag' | 'frist', v0: Data, sendt: string | null) {
+  const u = s.u(); const krav = u.spor[spor].gjeldendeKrav!; const v = spor === 'frist' ? medFristen(v0) : v0;
+  let r: Data = {};
+  try { r = regnUtSvar(spor, v as never, { krav, paaberopelse: u.spor.forhold.gjeldendeKrav,
+    staar: innsigelseneFoer(sakenPaaDagen(u, sendt), spor, ...(spor === 'vederlag' ? [krav.id] : [])), lagtTil: sendt !== null } as never, KJERNE.regler) as unknown as Data;
+  } catch (e) { console.log('   regnUt', String(e).slice(0, 200)); }
+  const forrige = u.spor[spor].gjeldendeSvar;
+  const sv = svar(spor, krav.id, v, r, sendt === null ? undefined : null);
+  return { ...(forrige && forrige.gjelder === krav.id ? { type: 'revisjon', erstatter: forrige.id, svar: sv } : { type: 'brev', svar: [sv] }), ...(sendt ? lagtTil(sendt) : {}) };
+}
+const vis = (s: Sak, spor: 'vederlag' | 'frist' | 'forhold', hva: string) => {
+  const p = s.u().spor[spor]; const g = p.gjeldendeSvar;
+  console.log('  ', hva, '| enighet:', p.enighet ? 'JA' : 'nei', '| lest med:', JSON.stringify(g?.beslutningsgrunnlag.innsigelser_lest_med.map((x) => x.hjemmel)), '| utregning:', JSON.stringify(g?.utregning).slice(0, 260));
+};
+const foer = (s: Sak, spor: 'vederlag' | 'frist' | 'forhold', dag: string | null = null) =>
+  innsigelseneFoer(sakenPaaDagen(s.u(), dag), spor).map((x) => `${x.hjemmel}→${x.gjelder.slice(0, 4)}`);
+const vkrav = (poster: Data[], rest: Data = {}) => ({ type: 'krav', spor: 'vederlag', innhold: { kravposter: poster, ...rest }, utdypning: 'Begrunnelse.' });
+
+
+const poster = (s: Sak) => kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => p.id);
+const enig = (s: Sak, spor: 'vederlag'|'frist') => { const e = s.u().spor[spor].enighet; console.log('   ENIGHET', e ? JSON.stringify({ kilde: (e as never as Data).kilde, utfall: (e as never as Data).utfall, g: (e as never as { grunnlag?: Data }).grunnlag }).slice(0, 500) : 'ingen'); };
+it('A1 aksept av taust svar, 34.1.2', () => {
+  console.log('A1'); const s = sak(); send(s, 'TE', SVIKT, '2026-10-05');
+  send(s, 'TE', vkrav([fastSum('Spunt', 80000)]), '2026-10-26');
+  const g = () => poster(s).map((id) => ({ gjelder: id, aksepterer: true, vurdering: 'godkjent' }));
+  send(s, 'BH', svaret(s, 'vederlag', { hovedkrav_varslet_i_tide: false, kravposter: g() }, null), '2026-11-02');
+  send(s, 'BH', svaret(s, 'vederlag', { kravposter: g() }, '2026-11-20'), '2026-11-23'); vis(s, 'vederlag', 'taust');
+  send(s, 'TE', { type: 'aksept', spor: 'vederlag', svar: s.u().spor.vederlag.gjeldendeSvar!.id, regelversjon: KJERNE.regler.versjon }, '2026-11-24', true); enig(s, 'vederlag');
+});
+it('A2 trekk, nytt krav er selv varselet, taust svar, 34.1.2', () => {
+  console.log('A2'); const s = sak(); send(s, 'TE', SVIKT, '2026-10-05');
+  send(s, 'TE', vkrav([fastSum('Spunt', 80000)]), '2026-10-26');
+  const g = () => poster(s).map((id) => ({ gjelder: id, aksepterer: true, vurdering: 'godkjent' }));
+  send(s, 'BH', svaret(s, 'vederlag', { hovedkrav_varslet_i_tide: false, kravposter: g() }, null), '2026-11-02');
+  send(s, 'TE', { type: 'trekk', spor: 'vederlag' }, '2026-11-10');
+  send(s, 'TE', vkrav([fastSum('Spunt', 80000)]), '2026-11-16'); console.log('   innsigelser', foer(s, 'vederlag'));
+  send(s, 'BH', svaret(s, 'vederlag', { kravposter: g() }, '2026-11-20'), '2026-11-23'); vis(s, 'vederlag', 'taust');
+});
+it('A3 stein: kravet er varselet etter 34.3.3, e-post av 9.10 legges til, taust svar', () => {
+  console.log('A3'); const s = sak(); send(s, 'TE', SVIKT, '2026-10-05');
+  send(s, 'TE', vkrav([justert('Graving')]), '2026-10-26');
+  const g = (r: Data = {}) => poster(s).map((id) => ({ gjelder: id, aksepterer: true, godtar_justering: true, ...r }));
+  send(s, 'BH', svaret(s, 'vederlag', { hovedkrav_varslet_i_tide: true, kravposter: g({ varslet_i_tide: false }) }, null), '2026-11-02');
+  console.log('   innsigelser', foer(s, 'vederlag'));
+  send(s, 'TE', { type: 'varsel', varsler: [{ hjemmel: '34.3.3', arbeid: 'Stein i massen' }], ...lagtTil('2026-10-09') }, '2026-12-10');
+  const w = s.u().spor.vederlag.kravpostvarsler[0]?.id; console.log('   innsigelser etter e-posten', foer(s, 'vederlag'), 'e-posten', w?.slice(0, 4));
+  send(s, 'TE', vkrav([{ id: poster(s)[0], ...justert('Graving'), varsel: { art: 'gitt', varsel: w } }]), '2026-12-10');
+  console.log('   innsigelser når kravet viser til e-posten', foer(s, 'vederlag'));
+});
+it('A4 34.4: innsigelsen i svaret på kravet, ny kravpost, taust svar', () => {
+  console.log('A4'); const s = sak(); send(s, 'TE', SVIKT, '2026-10-05');
+  send(s, 'TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Pigging' }] }, '2026-10-12');
+  const w = s.u().spor.vederlag.kravpostvarsler[0]!.id;
+  const reg = (b: string, id?: string) => ({ ...(id ? { id } : {}), beskrivelse: b, oppgjoersform: 'regningsarbeid', varsel: { art: 'gitt', varsel: w } });
+  send(s, 'TE', vkrav([reg('Pigging')]), '2026-10-26');
+  send(s, 'BH', svaret(s, 'vederlag', { hovedkrav_varslet_i_tide: true, kravposter: poster(s).map((id) => ({ gjelder: id, aksepterer: true, varslet_i_tide: false })) }, null), '2026-11-02');
+  send(s, 'TE', vkrav([reg('Pigging', poster(s)[0]), reg('Fylling')]), '2026-11-16'); console.log('   innsigelser', foer(s, 'vederlag'), poster(s).map((x) => x.slice(0, 4)));
+});
+
+it('A5 e-post lagt til etter kravet, for 34.3.3 og 34.4, med og uten uttrykkelig valg', () => {
+  for (const h of ['34.3.3', '34.4'] as const) for (const valg of [false, true]) {
+    console.log('A5', h, valg ? 'kravet sa uttrykkelig at det var varselet' : 'uten valg');
+    const s = sak(); send(s, 'TE', SVIKT, '2026-10-05');
+    const p = h === '34.4' ? { beskrivelse: 'Pigging', oppgjoersform: 'regningsarbeid' } : justert('Graving');
+    send(s, 'TE', vkrav([{ ...p, ...(valg ? { varsel: { art: 'kravet' } } : {}) }]), '2026-10-26');
+    send(s, 'TE', { type: 'varsel', varsler: [{ hjemmel: h, arbeid: 'E-posten' }], ...lagtTil('2026-10-09') }, '2026-12-10');
+    const w = s.u().spor.vederlag.kravpostvarsler[0]?.id;
+    const r = send(s, 'TE', vkrav([{ id: poster(s)[0], ...p, varsel: { art: 'gitt', varsel: w } }]), '2026-12-11');
+    console.log('   godtatt:', r !== null);
+  }
+});

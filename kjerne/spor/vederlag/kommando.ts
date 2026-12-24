@@ -119,6 +119,7 @@ import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
 import {
   innsigelseneFoer,
+  innsigelserAaSvarePaa,
   uavklarteInnsigelser,
   svarenePaaKravFoer,
   varseletGjelderOgsaa3412,
@@ -661,7 +662,7 @@ export function feilIVurderingeneBarePaaVarselet(
 ): Record<string, string> {
   const sendt = p.dag;
   const staar = innsigelseneFoer(p, 'vederlag', krav.id);
-  const uavklart = uavklarteInnsigelser(p, krav.id);
+  const uavklart = uavklarteInnsigelser(p, 'vederlag', krav.id);
   const v = s.vurderinger as Data;
   const ukjent = Object.keys(v).filter(
     (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
@@ -840,7 +841,7 @@ export function feilIVurderingenePaaVarselet(
   varselet: Svaretsvarsel<Vederlagsvarselhjemmel>,
   p: SakenPaaDagen
 ): Record<string, string> {
-  const tidligere = innsigelseneFoer(p, 'vederlag');
+  const tidligere = innsigelseneFoer(p, 'vederlag', varselet.id);
   const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel);
   const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, varselet.id, varselet.hjemmel);
   const v = s.vurderinger as Data;
@@ -880,23 +881,23 @@ const etter344 = (innsigelsene: readonly InnsigelseFoer[]): Set<string> =>
   new Set(innsigelsene.flatMap((x) => (x.hjemmel === '34.4' ? [x.gjelder] : [])));
 
 /**
- * VS-U63, VS-U132 punkt 3: kravpostene svaret kan si «i tide» for etter § 34.4, fordi innsigelsen står, eller
+ * VS-U63, VS-U137 punkt 12: kravpostene svaret kan si «i tide» for etter § 34.4, fordi innsigelsen står, eller
  * fordi byggherren må ta stilling til om den også gjelder kravposten.
  */
 const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
-  etter344([...innsigelseneFoer(p, 'vederlag', krav.id), ...uavklarteInnsigelser(p, krav.id)]);
+  etter344(innsigelserAaSvarePaa(p, 'vederlag', krav.id));
 
 /**
  * Det i svaret som strider mot byggherrens tidligere svar i vederlaget (`svarsperre`): en
  * oppgivelse etter § 34.4 uten en innsigelse å gi opp (VS-U63), og et svar fra løsningen som ikke
  * sier noe om varselet der innsigelsen står (VS-U80), eller der byggherren må ta stilling til om den
- * også gjelder kravposten (VS-U132 punkt 2).
+ * også gjelder kravposten (VS-U137 punkt 10).
  */
 function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null {
   const sendt = p.dag;
   const innsigelsene = innsigelseneFoer(p, 'vederlag', krav.id);
-  const uavklarte = uavklarteInnsigelser(p, krav.id);
-  const iTide = etter344([...innsigelsene, ...uavklarte]);
+  const uavklarte = uavklarteInnsigelser(p, 'vederlag', krav.id);
+  const iTide = kanSvareITide(p, krav);
   const noeklene = (liste: readonly InnsigelseFoer[]) =>
     new Set(liste.map((x) => `${x.hjemmel} ${x.gjelder}`));
   const forSent = noeklene(innsigelsene);
@@ -1526,7 +1527,7 @@ const iSaerskilt = (
  * Spørsmålene regelen stiller i utkastet (`stilteSpoersmaal` og `stiltIKravposten`, #2279), og de
  * som er påkrevd og ubesvart (`ubesvarteSpoersmaal` og `ubesvartIKravposten`, #2025): varselet
  * etter § 34.1.2 først, så postene i kravets rekkefølge og posten etter § 34.1.3 annet ledd. For
- * kravpostene i `uavklart` er svaret om varselet påkrevd (VS-U132 punkt 2).
+ * kravpostene i `uavklart` er svaret om varselet påkrevd (VS-U137 punkt 10).
  */
 function spoersmaaleneIVederlaget(
   svaret: Vederlagssvar,
@@ -1790,7 +1791,7 @@ export function lagIVederlaget(
     besvart,
     krav,
     regler,
-    p.dag === null ? uavklarteInnsigelser(p, krav.id) : []
+    p.dag === null ? uavklarteInnsigelser(p, 'vederlag', krav.id) : []
   );
   return {
     stilt,

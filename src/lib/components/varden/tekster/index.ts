@@ -30,6 +30,7 @@ export {
 } from './felles';
 export {
   gjelderIkkeTekst,
+  postenEllerVarselet,
   grunntekst,
   leselinjene,
   oppgivelsestekst,

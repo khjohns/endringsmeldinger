@@ -13,6 +13,7 @@ import {
 } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import {
+  erKravpostvarselhjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
@@ -25,6 +26,7 @@ import {
   alleKraveneMedEldre,
   innsigelsenGjelderIkke as innsigelsenGjelderIkkeIBrevet,
   kraveneI,
+  sakenFoerBrevet,
   slikDenVises,
   varseletMedId,
   vederlagssvaretIBrevet,
@@ -36,7 +38,6 @@ import {
   innsigelserUtenKravpost as innsigelseneUtenKravpost,
   type InnsigelseUtenKravpost,
   standpunkteneTilVarslene,
-  standpunktetTilFristvarselet,
   uavklarteInnsigelser,
   varseletGjelderOgsaa3412,
 } from '#kjerne/utledning/innsigelser.ts';
@@ -223,9 +224,15 @@ export const varseletFoer = (
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
   standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
 
-/** Innsigelsen byggherren må ta stilling til om også gjelder kravposten (VS-U132 punkt 2). */
+/** Det innsigelsen gjaldt: bare varselet, kravposten med et annet varsel, eller en annen kravpost. */
+export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
+
+/** Innsigelsen byggherren må ta stilling til om gjelder kravposten (VS-U137 punkt 5). */
 export interface UavklartInnsigelse {
+  gjaldt: InnsigelsenGjaldt;
   dokument: string;
+  /** Brevet med varselet kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
+  annetVarsel: string | null;
   /** Navnet på kravpostene den er gjort gjeldende for. */
   kravposter: string[];
 }
@@ -236,15 +243,21 @@ export const uavklarteForPostene = (
   sendt: string | null = null
 ): Map<string, UavklartInnsigelse> =>
   new Map(
-    uavklarteInnsigelser(sakenPaaDagen(u, sendt)).map(
-      ({ gjelder, dokument, gjortGjeldendeFor }) => [
+    uavklarteInnsigelser(sakenPaaDagen(u, sendt), 'vederlag')
+      .filter((x) => erKravpostvarselhjemmel(x.hjemmel))
+      .map(({ gjelder, dokument, gjortGjeldendeFor, annetVarsel }) => [
         gjelder,
         {
           dokument,
+          annetVarsel,
+          gjaldt: annetVarsel
+            ? 'annet_varsel'
+            : gjortGjeldendeFor.length && !gjortGjeldendeFor.includes(gjelder)
+              ? 'annen_kravpost'
+              : 'varselet',
           kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
         },
-      ]
-    )
+      ])
   );
 
 /**
@@ -272,7 +285,7 @@ const gjelderIkkePerUtledning = new WeakMap<
 export function innsigelsenGjelderIkke(
   u: Utledning,
   dokument: string
-): ReadonlyMap<string, string> {
+): ReturnType<typeof innsigelsenGjelderIkkeIBrevet> {
   const brevene = gjelderIkkePerUtledning.get(u) ?? new Map();
   gjelderIkkePerUtledning.set(u, brevene);
   const lest = brevene.get(dokument) ?? innsigelsenGjelderIkkeIBrevet(u, dokument);
@@ -325,7 +338,7 @@ function aarsaken(
 
 /**
  * Innsigelsene som ikke står mot noen kravpost, og dem byggherren må ta stilling til for en annen
- * kravpost, for tidslinja (VS-U131, VS-U132), med kravpostene de er gjort gjeldende for
+ * kravpost, for tidslinja (VS-U137 punkt 5), med kravpostene de er gjort gjeldende for
  * (`kravpostenIBrevet`), og det som har skjedd med dem.
  */
 export const innsigelserUtenKravpost = (u: Utledning) =>
@@ -333,6 +346,7 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
     // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
     const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
     const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
+    const uavklarte = uavklarteForPostene(u);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
     const kravposter = (gjaldtVarselet ? [] : poster)
@@ -350,7 +364,10 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
       gittOppFor: viserTil.flatMap(({ post, gittOppI }) =>
         gittOppI === null ? [] : { betegnelse: betegnelsen(post), dokument: gittOppI }
       ),
-      uavklartFor: uavklartFor.map(betegnelsen),
+      uavklartFor: uavklartFor.map((id) => ({
+        post: betegnelsen(id),
+        annetVarsel: uavklarte.get(id)?.gjaldt === 'annet_varsel',
+      })),
     };
   });
 
@@ -367,17 +384,16 @@ export const foersteVarsel3413 = (u: Utledning): string | null =>
 
 /**
  * Byggherrens standpunkt til varselet for kravposten slik det sto før brevet `dokument`, som
- * brevet leste det (MM-U50). Journalen kuttes foran brevet, så svar fra samme dag leses i
- * journalens rekkefølge, som i `standpunkteneTilVarslene`.
+ * brevet leste det (MM-U50).
  */
 export function varseletFoerBrevet(
   u: Utledning,
   post: Kravpost,
   dokument: string
 ): StandpunktTilVarselet | null {
-  const i = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokument);
-  if (i < 0) throw new Error(`Brevet ${dokument} er ikke i saken`);
-  return varseletFoer({ ...u, journal: u.journal.slice(0, i) }, post);
+  const foer = sakenFoerBrevet(u, dokument);
+  if (!foer) throw new Error(`Brevet ${dokument} er ikke i saken`);
+  return varseletFoer(foer, post);
 }
 
 /**
@@ -442,7 +458,7 @@ export function varseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene 
       ? standpunktTilHovedvarseletFoer(u, null)
       : undefined,
     foer:
-      standpunkteneTilVarslene(sakenNaa(u)).find(
+      standpunkteneTilVarslene(sakenNaa(u), 'vederlag', v.id).find(
         (x) => x.gjelder === v.id && x.hjemmel === v.hjemmel
       ) ?? null,
     forrigeSvar: u.spor.vederlag.svarPaaVarsler.findLast((s) => s.gjelder === v.id)?.id ?? null,
@@ -483,7 +499,7 @@ export function varsleneIBrevet(
 
 /**
  * Varselet etter § 33.4 i fristen, med byggherrens standpunkt til det før et nytt svar, som kjernen
- * leser det (`standpunktetTilFristvarselet`, VS-U96 punkt 33 og 34, OV-U123): varselet som står
+ * leser det (`standpunkteneTilVarslene`, VS-U96 punkt 33 og 34, OV-U123): varselet som står
  * alene (punkt 32), eller varselet i kravversjonen `gjelder` når kravet selv er varselet (punkt 38).
  * `forrigeSvar` er det siste svaret i kjeden, som revisjonen erstatter (`kontrollerSvarkjedene`).
  */
@@ -497,7 +513,7 @@ function fristvarseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene | 
     .at(-1);
   return {
     ...v,
-    foer: standpunktetTilFristvarselet(p, v.id),
+    foer: standpunkteneTilVarslene(p, 'frist', v.id).find((x) => x.hjemmel === '33.4') ?? null,
     forrigeSvar: forrige?.id ?? null,
     arbeid: undefined,
     kravversjon: alene ? null : gjelder,

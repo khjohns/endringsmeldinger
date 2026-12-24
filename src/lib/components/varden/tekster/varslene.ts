@@ -50,7 +50,7 @@ export const VARSLENE = haerdet({
    */
   gittI: (hjemmel: Varselhjemmel, gitt: VarseletErGitt) =>
     hjemmel === '32.2' && gitt === 'kravet' ? 'Gitt med påberopelsen i' : VARSLENE_GITT[gitt],
-  /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (LV-U109, VS-U131). */
+  /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (LV-U109, VS-U137 punkt 5). */
   innsigelse: (hjemmel: '34.3.3' | '34.4') =>
     ({
       foer: 'Byggherren gjorde gjeldende i',
@@ -90,7 +90,7 @@ export const VARSLENE = haerdet({
         };
     }
   },
-  /** VS-U132 punkt 2: innsigelsen er gjort gjeldende mot det samme varselet for en annen kravpost. */
+  /** VS-U137 punkt 10. `poster` er kravpostene, eller varselet en av dem viser til nå. */
   uavklartInnsigelse: (poster: string) =>
     `Byggherren har ikke tatt stilling til om innsigelsen også gjelder ${poster}`,
   /** Lenken til brevet i tråden. */
