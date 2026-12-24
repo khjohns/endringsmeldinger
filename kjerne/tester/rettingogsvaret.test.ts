@@ -13,7 +13,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { tilbudteLagtTil } from '../kommandoer/handlinger.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
-import { fristvarseletIKravet, innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
+import { fristvarseletIKravet } from '../spor/frist/kommando.ts';
 import { kravetErDetFoersteVarselet } from '../spor/vederlag/kommando.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
@@ -21,6 +21,7 @@ import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
 type Sak = ReturnType<typeof sak>;
 

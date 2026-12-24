@@ -190,6 +190,83 @@ const visInnsigelsen =
     await kontrollerAxe(te, 'tidslinja med innsigelsen');
   };
 
+/**
+ * Byggherrens innsigelse mot varslene for hele kravet, i svarskjemaet for hvert spor i `sporene` (#3454).
+ * `etter` er det totalentreprenøren sender etter svaret, og `velg` er svaret som prøves i skjemaet.
+ */
+function innsigelsenISvaret(x: {
+  tittel: string;
+  formaal: string;
+  kategori: { hovedkategori: string; underkategori: string };
+  sporene: ('forhold' | 'frist' | 'vederlag')[];
+  etter: (kravene: Handling[]) => Handling[];
+  tekst: RegExp;
+  velg: (bh: Side) => Promise<void>;
+}): Testsak {
+  const kravene = (nr: number): Handling[] =>
+    [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        ...x.kategori,
+        utdypning: nr === 1 ? 'Fundamentet i akse D er flyttet.' : 'Fundamentet i akse D og E er flyttet.',
+        navn: `K-g${nr}`,
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ beskrivelse: 'Peling', belop: 180000 }],
+        produktivitet: 40000,
+        navn: `K-v${nr}`,
+      },
+      { handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager: 8 + 2 * nr }], navn: `K-f${nr}` },
+    ].filter(({ spor }) => spor === 'forhold' || x.sporene.includes(spor as 'frist')) as Handling[];
+  const svar = {
+    forhold: { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent', varslet_i_tide: false },
+    vederlag: {
+      spor: 'vederlag',
+      navn: 'S-v1',
+      varslet_i_tide: false,
+      kravposter: [{ post: 'P1', vurdering: 'godkjent' }],
+      produktivitet: { vurdering: 'godkjent', varslet_i_tide: false, begrenset_belop: 10000 },
+    },
+    frist: {
+      spor: 'frist',
+      navn: 'S-f1',
+      varsel_i_tide: false,
+      spesifisering_i_tide: false,
+      hindring: true,
+      frister: [{ dager: 10, maatte_forstaa: 4 }],
+    },
+  };
+  return {
+    tittel: x.tittel,
+    formaal: x.formaal,
+    spor: x.sporene[0],
+    steg: [
+      ...kravene(1),
+      { handling: 'brev', navn: 'D-svar', svar: x.sporene.map((spor) => svar[spor]) } as Handling,
+      ...x.etter(kravene(2)),
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      for (const spor of x.sporene) {
+        await bh.goto(saksrute.replace(/spor=\w+/, `spor=${spor}`));
+        await bh
+          .getByRole('main')
+          .getByRole('button', { name: /^(Svar på|Send nytt svar)/ })
+          .first()
+          .click({ timeout: 30_000 });
+        await bh.getByText(x.tekst).first().waitFor({ timeout: 30_000 });
+        await bilderIToBredder(bh, `${ut}/innsigelsen-${spor}`);
+        await kontrollerAxe(bh, `skjemaet for ${spor}`);
+        await x.velg(bh);
+        await bilderIToBredder(bh, `${ut}/innsigelsen-${spor}-valgt`);
+        await kontrollerAxe(bh, `skjemaet for ${spor} med valget`);
+      }
+    },
+  };
+}
+
 export const TESTSAKER: Record<string, Testsak> = {
   'blankett-forholdet': {
     tittel: 'Manglende rydding av østfløyen',
@@ -4194,6 +4271,155 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByText('P1: Velg om innsigelsen gjelder varselet.').first().waitFor();
       await bilde('feilmeldingen');
+    },
+  },
+  'innsigelsen-staar': innsigelsenISvaret({
+    tittel: 'Endret fundamentering i akse D',
+    formaal:
+      '#3454: innsigelsen etter punkt 32.2 og 33.4 står når totalentreprenøren sender en ny versjon, og byggherren gir den opp med lenken. Etter punkt 33.6.1 må byggherren ta stilling.',
+    kategori: { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
+    sporene: ['forhold', 'frist'],
+    etter: (kravene) => kravene,
+    tekst: /Svaret gjentar innsigelsen/,
+    velg: (bh) => bh.getByRole('button', { name: 'Gi opp innsigelsen' }).first().click(),
+  }),
+  'innsigelsen-etter-trekk': innsigelsenISvaret({
+    tittel: 'Endret fundamentering i akse D',
+    formaal:
+      '#3454: kravene er trukket og sendt på nytt, og byggherren må ta stilling til innsigelsen etter punkt 33.4, 33.6.1, 34.1.2 og 34.1.3. Svaret «Ja» gir den opp.',
+    kategori: { hovedkategori: 'svikt', underkategori: 'prosjektering' },
+    sporene: ['vederlag', 'frist'],
+    etter: ([, ...kravene]) => [
+      { handling: 'trekk', spor: 'vederlag' },
+      { handling: 'trekk', spor: 'frist' },
+      ...kravene,
+    ],
+    tekst: /Innsigelsen gjaldt et annet varsel/,
+    velg: async (bh) => {
+      for (const ja of await bh.getByRole('radio', { name: 'Ja', exact: true }).all()) await ja.check();
+      await bh.getByText('Du gir opp innsigelsen.').first().waitFor();
+    },
+  }),
+  'innsigelsen-nytt-forhold': innsigelsenISvaret({
+    tittel: 'Endret fundamentering i akse D',
+    formaal:
+      '#3454: påberopelsen er trukket og sendt på nytt, og innsigelsen etter punkt 32.2, 33.4 og 33.6.1 vises uten at den gjelder (VS-U137 punkt 6).',
+    kategori: { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
+    sporene: ['forhold', 'frist'],
+    etter: (kravene) => [{ handling: 'trekk', spor: 'forhold' }, ...kravene],
+    tekst: /Innsigelsen gjelder ikke dette varselet/,
+    velg: async (bh) => {
+      for (const ja of await bh.getByRole('radio', { name: /^(Ja|Nei, kravet er tapt)/ }).all()) await ja.check();
+    },
+  }),
+  'innsigelsen-to-i-samme-spoersmaal': {
+    tittel: 'Graving og sprengning i akse D',
+    formaal:
+      '#3454: innsigelsen for P2, som er trukket, vises sammen med den som står for P1, og den byggherren må ta stilling til for P3 (VS-U137 punkt 5).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Fundamentet i akse D er flyttet.',
+      },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.3.3', arbeid: 'Graving i stein', navn: 'V-1' },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.3.3', arbeid: 'Sprengning', navn: 'V-2' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-1' },
+          { beskrivelse: 'Sprengning', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-2' },
+        ],
+      },
+      {
+        handling: 'brev',
+        navn: 'D-svar',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            utdypning: 'Varslene kom etter at arbeidet var i gang.',
+            kravposter: ['P1', 'P2'].map((post) => ({
+              post,
+              aksepterer: true,
+              varslet_i_tide: false,
+              godtar_justering: true,
+            })),
+          },
+        ],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v2',
+        kravposter: [
+          { post: 'P1', beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-1' },
+          { beskrivelse: 'Bortkjøring', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-1' },
+        ],
+        trekker: ['P2'],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: /^Svar på kravet/ }).first().click(vent);
+      await bh.getByText('Innsigelsen gjelder ikke P1.').waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/to-innsigelser-staar`);
+      await kontrollerAxe(bh, 'to innsigelser, der den ene står');
+      await bh.getByRole('button', { name: /^Svar.*P3/ }).click(vent);
+      await bh.getByText('Innsigelsen gjelder ikke P3.').waitFor(vent);
+      // Panelet følger rullingen, så bildet av hele siden tas fra toppen.
+      await bh.evaluate(() => window.scrollTo(0, 0));
+      await bilderIToBredder(bh, `${ut}/to-innsigelser-ta-stilling`);
+      await kontrollerAxe(bh, 'to innsigelser, der byggherren må ta stilling til den ene');
+      await bh.getByRole('radio', { name: 'Nei, innsigelsen gjelder ikke P3' }).check();
+    },
+  },
+  'innsigelsen-saerskilt-varsel': {
+    tittel: 'Tegningene for fundamentet i akse D',
+    formaal:
+      '#3454: byggherren gir opp innsigelsen etter punkt 34.1.2 i et nytt svar på det særskilte varselet, og panelet sier det med brevet innsigelsen sto i (VS-U100, VS-U137 punkt 12).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Tegningene for fundamentet i akse D er endret.',
+      },
+      { handling: 'varsel', spor: 'vederlag', varsler: [{ hjemmel: '34.1.3' }], navn: 'V-1' },
+      {
+        handling: 'brev',
+        navn: 'D-svar',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            gjelder: 'V-1#varsel',
+            hovedkrav_varslet_i_tide: false,
+            varslet_i_tide: true,
+            utdypning: 'Endringen var kjent fra 1. september.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: /svar på varselet/i }).first().click(vent);
+      await bh.getByRole('button', { name: 'Gi opp innsigelsen' }).click(vent);
+      await bh.getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' }).check();
+      await bh.getByRole('region', { name: 'Punktene i brevet' }).getByText(/Du gir opp innsigelsen i brev/).waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/saerskilt-varsel-gitt-opp`);
+      await kontrollerAxe(bh, 'oppgivelsen i svaret på det særskilte varselet');
     },
   },
   'innsigelsen-ikke-for-p2': {

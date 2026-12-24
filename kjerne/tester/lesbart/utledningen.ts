@@ -24,7 +24,7 @@ const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
 const SLIK_DEN_STO = 'utledning/slikdensto.ts';
 const INNSIGELSENE = 'utledning/innsigelser.ts';
 const MED_FRISTEN = `${INNSIGELSENE}:medFristen`;
-const UAVKLARTE = `${INNSIGELSENE}:uavklarteInnsigelser`;
+const TIDLIGERE = `${INNSIGELSENE}:tidligereInnsigelser.vist`;
 const GITT_ETTER = `${INNSIGELSENE}:gittEtter`;
 const DET_SOM_ER_SAGT = `${INNSIGELSENE}:detSomErSagt`;
 
@@ -62,8 +62,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   // OV-U104: rekkefølgen for brevene fra løsningen samme dag er rekkefølgen i journalen.
   ['Avslutning', 'relasjon', 'dokument', [BORTFALLET]],
   ['utledning/bortfallet.ts', 'relasjon', 'sendtEtter', [GITT_ETTER]],
-  ['Utledning', 'relasjon', 'elementer.*', [GITT_ETTER, UAVKLARTE]],
-  ['utledning/typer.ts:Element', 'relasjon', 'hendelse', [GITT_ETTER, UAVKLARTE]],
+  ['Utledning', 'relasjon', 'elementer.*', [GITT_ETTER, TIDLIGERE]],
+  ['utledning/typer.ts:Element', 'relasjon', 'hendelse', [GITT_ETTER, TIDLIGERE]],
   ['Bortfall', 'relasjon', 'fra', [BORTFALLET]],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],
@@ -693,9 +693,10 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['VarseletVedSvaret', 'relasjon', 'sendt', [INNSIGELSENE]],
   ['VarseletOgFristen', 'relasjon', 'fristenFra', [INNSIGELSENE]],
-  ['Uttalelsen', 'relasjon', 'sier foerst sist', [INNSIGELSENE]],
+  ['Uttalelsen', 'relasjon', 'sier foerst mot sist', [INNSIGELSENE]],
   ['SvaretIRekken', 'relasjon', 'nr', [INNSIGELSENE]],
   ['Vurderingen', 'predikat', 'utfall innsigelsen', [INNSIGELSENE]],
+  ['TidligereInnsigelse', 'predikat', 'utfall', [INNSIGELSENE]],
   ['SvaretFoer', 'relasjon', 's'],
   ['SvaretFoer', 'relasjon', 'dag lagtTil', [INNSIGELSENE]],
   [`${INNSIGELSENE}:innsigelsen`, 'relasjon', 'gjelder hjemmel'],
