@@ -62,8 +62,9 @@ export function svaret(s: Sak, spor: Spor, vurderinger: Data, sendt: string | nu
   if (sendt === null) return somNyttSvar(s, brev, spor);
   return lagtTil(utenUtdypning(brev), sendt);
 }
-export const svarer = (s: Sak, spor: Spor, vurderinger: Data) =>
-  s.send('BH', svaret(s, spor, vurderinger)).event_id;
+/** Med `sammeDag` sendes det neste brevet samme dag. */
+export const svarer = (s: Sak, spor: Spor, vurderinger: Data, sammeDag = false) =>
+  s.send('BH', svaret(s, spor, vurderinger), sammeDag).event_id;
 
 export const vederlaget = (s: Sak, rest: Data, hoved?: boolean): Data => ({
   ...(hoved === undefined ? {} : { hovedkrav_varslet_i_tide: hoved }),
@@ -164,12 +165,12 @@ export type Fellesbestemmelse = keyof typeof FELLES;
 export const FELLESBESTEMMELSENE = Object.keys(FELLES) as Fellesbestemmelse[];
 
 /** Kravet er selv varselet, og byggherren har svart at det kom for sent. */
-export function forSent(hjemmel: Fellesbestemmelse) {
+export function forSent(hjemmel: Fellesbestemmelse, sammeDag = false) {
   const x = FELLES[hjemmel];
   const s = sak();
   for (const [part, kommando] of x.foerst) s.send(part, kommando);
   s.send('TE', x.krav);
-  const dokument = svarer(s, x.spor, x.svar(s, false));
+  const dokument = svarer(s, x.spor, x.svar(s, false), sammeDag);
   return {
     s,
     dokument,

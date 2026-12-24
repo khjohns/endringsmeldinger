@@ -7,7 +7,7 @@ import type { Innsigelseshjemmel, Spor } from '#kjerne/typer.ts';
 import type { TidligereInnsigelse as InnsigelsenIKjernen } from '#kjerne/utledning/innsigelser.ts';
 import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { navnetIBrevet } from './vederlagskrav.ts';
+import { betegnelsenPaa, navnetIBrevet } from './vederlagskrav.ts';
 
 /** Det innsigelsen gjaldt: bare varselet, kravposten med et annet varsel, eller en annen kravpost. */
 export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
@@ -16,6 +16,8 @@ export interface TidligereInnsigelse {
   hjemmel: Innsigelseshjemmel;
   /** Varselet, eller kravposten når varselet er for en. */
   gjelder: string;
+  /** Betegnelsen når den gjelder for en kravpost. */
+  kravpost: string | null;
   utfall: InnsigelsenIKjernen['utfall'];
   iTideBetyr: InnsigelsenIKjernen['iTideBetyr'];
   gjaldt: InnsigelsenGjaldt;
@@ -38,6 +40,7 @@ export const tidligereInnsigelser = (
   innsigelseneVedVarslene(u, spor, sendt, svaretGjelder).map(
     ({ gjelder, hjemmel, utfall, iTideBetyr, dokument, dag, gjortGjeldendeFor, annetVarsel }) => ({
       gjelder,
+      kravpost: betegnelsenPaa(u, gjelder),
       hjemmel,
       utfall,
       iTideBetyr,

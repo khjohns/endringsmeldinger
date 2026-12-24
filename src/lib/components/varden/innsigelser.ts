@@ -82,14 +82,15 @@ export function varselsvalget(
 }
 
 /**
- * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: dem byggherren må
- * ta stilling til (VS-U137 punkt 10), og kravpostene brevet sa at innsigelsen for en annen ikke gjelder (punkt 12).
+ * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: dem med en innsigelse
+ * som står eller må tas stilling til (VS-U137 punkt 10 og 14), og kravpostene brevet sa at innsigelsen for en annen
+ * ikke gjelder (punkt 12).
  */
 export const varsleneSomVelgesPaaNytt = (u: Utledning, spor: Spor, dokument: string): Set<string> =>
   new Set([
     ...(spor === 'vederlag' ? innsigelsenGjelderIkke(u, dokument).keys() : []),
     ...tidligereInnsigelser(u, spor)
-      .filter((x) => x.utfall === 'ta_stilling')
+      .filter((x) => x.utfall !== 'vises')
       .map((x) => (erKravpostvarselhjemmel(x.hjemmel) ? x.gjelder : x.hjemmel)),
   ]);
 

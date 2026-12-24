@@ -11,11 +11,13 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { dokumenterI } from '#kjerne/format/leser.ts';
 import { PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
-import { dagenTil } from '#kjerne/tester/innsigelsesforloep.ts';
+import { dagenTil, forloep } from '#kjerne/tester/innsigelsesforloep.ts';
 import {
   FELLES,
   FORESPORSELEN,
+  forSent,
   svarer,
+  svaret,
   TILFELLENE,
   tilfellene,
   type Tilfellet,
@@ -55,13 +57,13 @@ async function svarskjemaet({ s, dokument }: Tilfellet, hjemmel: Innsigelseshjem
   await kjernesak.last();
   const u = kjernesak.utledning!;
   const { spor } = TILFELLENE[hjemmel];
-  const svaret = [...dokumenterI(u.journal)].find((d) => d.id === dokument)!.svar[0]!;
+  const forrige = [...dokumenterI(u.journal)].find((d) => d.id === dokument)!.svar[0]!;
   const paaNytt = varsleneSomVelgesPaaNytt(u, spor, dokument);
   const krav = u.spor[spor].gjeldendeKrav!;
   const [Skjema, valg] = {
-    forhold: () => [Forholdssvar, valgFraForholdssvaret(svaret, paaNytt)] as const,
-    frist: () => [Fristsvar, valgFraFristsvaret(svaret, krav, paaNytt)] as const,
-    vederlag: () => [Vederlagssvar, valgFraSvaret(svaret, krav, paaNytt)] as const,
+    forhold: () => [Forholdssvar, valgFraForholdssvaret(forrige, paaNytt)] as const,
+    frist: () => [Fristsvar, valgFraFristsvaret(forrige, krav, paaNytt)] as const,
+    vederlag: () => [Vederlagssvar, valgFraSvaret(forrige, krav, paaNytt)] as const,
   }[spor]();
   render(Skjema as Component<Record<string, unknown>>, {
     kjernesak,
@@ -109,6 +111,8 @@ const TITTELEN: Partial<Record<Innsigelseshjemmel, string>> = {
 const ETTER = (hjemmel: Innsigelseshjemmel, utfall: string) => {
   const kravet = hjemmel === '33.6.1';
   if (utfall === 'staar') return ' Svaret gjentar innsigelsen.';
+  if (utfall === 'vises' && erKravpostvarselhjemmel(hjemmel))
+    return ' Innsigelsen gjelder ikke P2.';
   if (utfall === 'vises')
     return ` Innsigelsen gjelder ikke dette ${kravet ? 'kravet' : 'varselet'}.`;
   if (erKravpostvarselhjemmel(hjemmel)) return '';
@@ -182,6 +186,37 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       expect(punktene().includes('Du gir opp innsigelsen i brev')).toBe(girOpp);
     }
   );
+
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: to innsigelser fra samme brev vises begge når ingen av dem gjelder kravposten',
+    async (hjemmel) => {
+      const f = forloep(hjemmel);
+      f.krav({ P1: 'varselet', P2: 'annet varsel' });
+      const dokument = f.svar({ P1: 'for sent', P2: 'for sent' });
+      const dag = dagenTil(f.s);
+      f.varsle();
+      f.krav({ P3: 'senere varsel' });
+      await svarskjemaet({ s: f.s, dokument, dag }, hjemmel);
+      const teksten = tekst(innsigelsene()[0]!);
+      for (const post of ['P1 Arbeid 1', 'P2 Arbeid 2']) expect(teksten).toContain(post);
+      expect(teksten.match(/Innsigelsen gjelder ikke P3\./g)).toHaveLength(2);
+    }
+  );
+
+  it('§ 33.4: står innsigelsen etter en e-post fra samme dag med «i tide», fylles ikke oppgivelsen ut i det neste svaret (OV-U104, VS-U137 punkt 3 og 14)', async () => {
+    const { s, dokument, dag, nyVersjon } = forSent('33.4', true);
+    nyVersjon();
+    s.send('BH', svaret(s, 'frist', FELLES['33.4'].svar(s, true), dag));
+    const epost = s.u().spor.frist.gjeldendeSvar!;
+    expect(epost.standpunkter, 'forutsetning').toContainEqual(
+      expect.objectContaining({ hjemmel: '33.4', iTide: true })
+    );
+    await svarskjemaet({ s, dokument: epost.dokument, dag }, '33.4', true);
+    const { nummer } = brevet(s.u(), dokument)!;
+    expect(tekst(innsigelsene()[0]!)).toMatch(
+      new RegExp(`gjeldende i brev ${nummer} .*Svaret gjentar innsigelsen\\.$`)
+    );
+  });
 
   // Der svaret på forespørselen var en begrunnelse, har spørsmålet et svar til (VS-U95), så det står under innsigelsen.
   it('§ 33.6.2, etter en begrunnelse: spørsmålet står under innsigelsen, og svaret avgjør om den gjentas', async () => {

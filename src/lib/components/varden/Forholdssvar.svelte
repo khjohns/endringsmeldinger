@@ -29,7 +29,12 @@
     type Korrespondansevalg,
   } from './korrespondansen';
   import { foelgVarselspoersmaalet, somNyttSvar } from './kommandoer';
-  import { innsigelseneISkjemaet, innsigelsespoersmaalet, varselsvalget } from './innsigelser';
+  import {
+    gjentarInnsigelsen,
+    innsigelseneISkjemaet,
+    innsigelsespoersmaalet,
+    varselsvalget,
+  } from './innsigelser';
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
@@ -328,7 +333,9 @@
             : forSent === null
               ? null
               : forSent
-                ? FORHOLDSSVAR.varselJa
+                ? gjentarInnsigelsen(motVarselet, !!lagtTil)
+                  ? SKJEMA.komForSent
+                  : FORHOLDSSVAR.varselJa
                 : (varselet.oppgivelse ?? FORHOLDSSVAR.varselNei)
           : valg.resultat === null
             ? null

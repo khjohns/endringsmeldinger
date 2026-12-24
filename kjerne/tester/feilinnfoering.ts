@@ -12760,7 +12760,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar lagt til gir opp innsigelsen fra samme dag når rekkefølgen er ukjent (OV-U104)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['if (sist?.dag === dag && (sist.lagtTil || lagtTil)) return null;', '']],
+    endringer: [['  sist.dag === dag && (sist.lagtTil || lagtTil);', '  false;']],
     mal: ['VS-U63: gjentar et svar lagt til innsigelsen etter punkt 34.4'],
   },
 
@@ -13003,6 +13003,16 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['§ 33.6.1: et utkast uten svar på spørsmålet'],
+  },
+  {
+    id: 'F3454g',
+    feilklasse:
+      'skjemaet sier at en e-post fra samme dag gir opp innsigelsen, som står når rekkefølgen er ukjent (OV-U104)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      ["utfall === 'staar' && p.dag !== null && ukjentRekkefoelge(gjort, p.dag, true)", 'false'],
+    ],
+    mal: ['§ 33.4: «i tide» gir opp innsigelsen bare når kjernen gjør det'],
   },
 ];
 /** En kopi av arbeidstreet. */

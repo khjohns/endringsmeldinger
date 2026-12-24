@@ -898,6 +898,22 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
     expect(vist(f.s, hjemmel), 'påberopelsen er trukket og sendt på nytt').toEqual([]);
   });
 
+  it.each(['33.4', '33.6.2', '34.1.2', '34.1.3'] as const)(
+    '§ %s: «i tide» gir opp innsigelsen bare når kjernen gjør det, og ikke i en e-post fra samme dag (OV-U104)',
+    (hjemmel) => {
+      const { spor, svar } = FELLES[hjemmel];
+      for (const sammeDag of [true, false]) {
+        const f = forSent(hjemmel, sammeDag);
+        f.nyVersjon();
+        const sendt = sammeDag ? f.dag : null;
+        const [foer] = tidligereInnsigelser(sakenPaaDagen(f.s.u(), sendt), spor);
+        expect(foer.iTideBetyr, `sendt ${sendt}`).toBe(sammeDag ? null : 'gir_opp');
+        f.s.send('BH', svaret(f.s, spor, svar(f.s, true), sendt));
+        expect(vist(f.s, hjemmel).map((x) => x.utfall)).toEqual(sammeDag ? ['staar'] : []);
+      }
+    }
+  );
+
   it.each(['33.4', '33.6.1', '33.6.2'] as const)(
     '§ %s: et utkast uten svar på spørsmålet leses med innsigelsen som står',
     (hjemmel) => {

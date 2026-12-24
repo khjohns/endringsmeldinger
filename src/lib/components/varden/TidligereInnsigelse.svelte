@@ -25,7 +25,8 @@
 
 {#if innsigelsene.length}
   <div {id} class="innsigelsen">
-    {#each innsigelsene as x, i (x.dokument)}
+    <!-- To innsigelser kan stå i samme brev, så brevet er ikke nøkkelen. -->
+    {#each innsigelsene as x, i (i)}
       {@const teksten = SKJEMA.tidligereInnsigelse(x)}
       <p aria-live={svaret === undefined ? undefined : 'polite'}>
         {#if tittel && i === 0}<strong>{tittel}</strong>{/if}

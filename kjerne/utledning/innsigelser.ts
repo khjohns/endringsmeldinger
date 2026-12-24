@@ -162,6 +162,10 @@ const gittEtter = (
   foerDagen(svaret.dag, sendt) ||
   (sendt !== null && sendtEtter(saken, svaret.s.dokument, saken.elementer[varsel].hendelse));
 
+/** Svaret er sendt samme dag som innsigelsen, og rekkefølgen er ukjent. Da står innsigelsen (OV-U104). */
+const ukjentRekkefoelge = ({ sist }: Uttalelsen, dag: string, lagtTil: boolean): boolean =>
+  sist.dag === dag && (sist.lagtTil || lagtTil);
+
 /** Det svaret sier om varselet `v`, lest mot det byggherren hadde sagt før, eller `null`. */
 function uttalelsen(
   p: SakenPaaDagen,
@@ -180,9 +184,8 @@ function uttalelsen(
       : null;
   }
   if (standpunktet.iTide) {
-    // OV-U104: er rekkefølgen samme dag ukjent, står innsigelsen.
-    const sist = vurdert?.utfall === 'staar' ? vurdert.innsigelsen.sist : null;
-    if (sist?.dag === dag && (sist.lagtTil || lagtTil)) return null;
+    if (vurdert?.utfall === 'staar' && ukjentRekkefoelge(vurdert.innsigelsen, dag, lagtTil))
+      return null;
     return { ...her, foerst: sagtITide(foer, v)?.foerst ?? svaret, sier: 'i_tide' };
   }
   const foerst = vurdert?.innsigelsen.foerst;
@@ -315,7 +318,7 @@ export const innsigelseneFoer = (
 export interface TidligereInnsigelse extends UavklartFoer {
   /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */
   utfall: Vurderingen['utfall'] | 'vises';
-  /** Det «i tide» i svaret sier om innsigelsen (VS-U137 punkt 12), eller `null` når den bare vises. */
+  /** Det «i tide» i svaret gjør med innsigelsen (VS-U137 punkt 12), eller `null` når det ikke endrer den. */
   iTideBetyr: 'gir_opp' | 'gjelder_ikke' | null;
   /** Dagen brevet `dokument` ble sendt. */
   dag: string;
@@ -360,7 +363,9 @@ export function tidligereInnsigelser(
         ? null
         : utfall === 'ta_stilling' && v.post !== null
           ? 'gjelder_ikke'
-          : 'gir_opp',
+          : utfall === 'staar' && p.dag !== null && ukjentRekkefoelge(gjort, p.dag, true)
+            ? null
+            : 'gir_opp',
     dag: gjort.foerst.dag,
     gjortGjeldendeFor: p.saken.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
       x.post !== null &&

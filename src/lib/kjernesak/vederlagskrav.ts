@@ -243,6 +243,12 @@ const navnet = (p: Kravpost) => `${p.betegnelse} ${p.beskrivelse}`;
 export const navnetIBrevet = (u: Utledning, id: string, dokument: string): string =>
   navnet(kravpostenIBrevet(u, id, dokument));
 
+/** Betegnelsen på kravposten `id`, eller `null` når den ikke er en kravpost. */
+export const betegnelsenPaa = (u: Utledning, id: string): string | null =>
+  alleKraveneMedEldre(u, 'vederlag')
+    .flatMap(kravposterI)
+    .find((p) => p.id === id)?.betegnelse ?? null;
+
 const gjelderIkkePerUtledning = new WeakMap<
   Utledning,
   Map<string, ReturnType<typeof innsigelsenGjelderIkkeIBrevet>>

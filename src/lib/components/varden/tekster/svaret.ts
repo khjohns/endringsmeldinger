@@ -162,9 +162,9 @@ export const SKJEMA = haerdet({
       : { foer: `${du} varselet kom for sent for`, kravposter, etter: '.' };
   },
   /** VS-U137 punkt 5: hvorfor innsigelsen ikke er fylt ut. For en kravpost sier spørsmålet det. */
-  innsigelsenGjaldt: ({ utfall, hjemmel, iTideBetyr }: Innsigelsesvisning) => {
+  innsigelsenGjaldt: ({ utfall, hjemmel, iTideBetyr, kravpost }: Innsigelsesvisning) => {
     if (utfall === 'vises')
-      return `Innsigelsen gjelder ikke dette ${hjemmel === '33.6.1' ? 'kravet' : hjemmel === '33.6.2' ? 'svaret' : 'varselet'}.`;
+      return `Innsigelsen gjelder ikke ${kravpost ?? (hjemmel === '33.6.1' ? 'dette kravet' : hjemmel === '33.6.2' ? 'dette svaret' : 'dette varselet')}.`;
     if (utfall === 'staar' || iTideBetyr === 'gjelder_ikke') return '';
     return `Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
   },
