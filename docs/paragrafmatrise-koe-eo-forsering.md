@@ -24,7 +24,17 @@ hovedplanen, gjelder hovedplanen.
 
 **Grunnlag.** Kartlagt 10.10 på `7460838`. Kjernens tilstand er lest i koden
 (L), ikke kjørt, og `kjerne/` er uendret fram til `915ab32`. Utdragene er fra
-NS 8407:2011. Vedtakene er lest i 3.1 på `915ab32`, med vedtakene fra runde 3. Vedtakene 11.10 (VS-U13, VS-U14, KA-U23, KA-U24 og KA-U25) er ført inn i radene de gjelder samme dag, og vedtakene om brevteksten (LV-U4, GR-U14–GR-U16, KA-U31–KA-U33 og VS-U15) i «Brevteksten». Vedtakene 12.10 om den senere begrunnelsen (KA-U34, KA-U35) er ført inn i § 32.3 tredje ledd. Begrepene utsagn, standpunkt, relasjon og predikat står i
+NS 8407:2011. Vedtakene er lest i 3.1 på `915ab32`, med vedtakene fra runde 3. Vedtakene 11.10
+(VS-U13, VS-U14, KA-U23, KA-U24 og KA-U25) er ført inn i radene de gjelder samme dag, og
+vedtakene om brevteksten (LV-U4, GR-U14–GR-U16, KA-U31–KA-U33 og VS-U15) i «Brevteksten».
+Vedtakene 12.10 om den senere begrunnelsen (KA-U34, KA-U35) er ført inn i § 32.3 tredje ledd.
+Predikatene og vedtakene som
+bygde på et opphevet vedtak, er rettet mot vedtaksregisteret 24.12 (#3493). **«Kjernen i dag» og
+arbeidsvalgene er
+kartleggingen fra oktober og er ikke ført videre.** Les koden for det kjernen gjør nå. En
+eldre vedtaks-ID i matrisen kan være samlet i et nyere vedtak: slå opp med
+`python3 docs/verktoy/vedtaksregister.py --gjeldende ID`.
+Begrepene utsagn, standpunkt, relasjon og predikat står i
 [modellforslaget, 2.2](forslag-maalmodell-2026-10-09.md#22-byggeklossene) og i
 [domenetabellen](domenetabell/README.md). Navnene i formatet står i
 [designnotatet, 4.5](design-hendelsesformat-2026-10-09.md#45-navn-fra-kontrakten).
@@ -39,10 +49,10 @@ det vedtaket.
 | --- | --- |
 | **Vurdere selv** | Om § 32.2 gjaldt for underkategorien ([GR-U11](plans/vedtak.md#gr-u11), [GR-U13](plans/vedtak.md#gr-u13)). Om byggherrens beløp er likt kravet («godkjent», B-13 og [KA-U9](plans/vedtak.md#ka-u9)). § 33.6.2 fjerde ledd ([KA-U4](plans/vedtak.md#ka-u4)) |
 | **Utlede** | Byggherren påberoper at varselet etter § 33.4 kom for sent (B-13 om preklusjon) |
-| **Registrere og vise** | Passivitet og søksmålsfrist ([VS-U2](plans/vedtak.md#vs-u2)). Innsigelse etter § 5 ([VS-U1](plans/vedtak.md#vs-u1)) |
+| **Registrere og vise** | Søksmålsfrist og svar etter § 33.7 annet ledd ([VS-U97](plans/vedtak.md#vs-u97) punkt 5) |
 
 «Vurdere» er en vurdering etter appens regler, ikke en rettslig avgjørelse
-([MM-U12](plans/vedtak.md#mm-u12)).
+([MM-U60](plans/vedtak.md#mm-u60) punkt 5).
 
 ## Prinsipper for detaljspørsmål
 
@@ -52,36 +62,47 @@ arbeidsvalg. Når et spørsmål trenger eget vedtak, og når et arbeidsvalg i
 matrisen holder, står i [hovedplanen, avsnitt 8](plans/2026-09-16-godkjenning-og-varig-levering.md#8-vedlikehold-av-planen).
 Sier et prinsipp noe annet enn vedtakene, gjelder vedtakene.
 
-1. **Et brev og en enighet betyr det de sa da.** Avsenderen er bundet av det
-   hen sendte. En senere avklaring er et nytt utsagn, og appens vurdering er
-   ikke en rettslig avgjørelse. *Vedtak:* [MM-U3](plans/vedtak.md#mm-u3), [MM-U9](plans/vedtak.md#mm-u9), [MM-U12](plans/vedtak.md#mm-u12), [MM-U17](plans/vedtak.md#mm-u17), [KA-U10](plans/vedtak.md#ka-u10), [OV-U2](plans/vedtak.md#ov-u2).
+1. **Et brev og en enighet betyr det de sa da.** En senere avklaring er et nytt
+   utsagn. Appens vurdering er ikke en rettslig avgjørelse, og appen avgjør ikke om
+   en part er bundet. *Vedtak:* [MM-U60](plans/vedtak.md#mm-u60) punkt 1–8 og 13–14,
+   [OV-U2](plans/vedtak.md#ov-u2).
 2. **Appen utleder bare der et vedtak sier det.** Den avgjør ikke det
    kontrakten overlater til partene. Hvordan en bestemmelse VS-U3 ikke
    nevner, behandles, avgjøres med vedtak. At den har samme virkning som en
    bestemmelse VS-U3 nevner, er et utgangspunkt for anbefalingen.
-   *Vedtak:* [VS-U2](plans/vedtak.md#vs-u2), [VS-U3](plans/vedtak.md#vs-u3), [VS-U10](plans/vedtak.md#vs-u10), [MM-U12](plans/vedtak.md#mm-u12), [FO-U1](plans/vedtak.md#fo-u1), [FO-U3](plans/vedtak.md#fo-u3).
+   *Vedtak:* [VS-U97](plans/vedtak.md#vs-u97), [MM-U60](plans/vedtak.md#mm-u60),
+   [FO-U10](plans/vedtak.md#fo-u10).
 3. **Hvert utsagn viser til det det gjelder.** Reglene følger henvisningene,
    aldri rekkefølgen i journalen eller en status. En vurdering parten ikke
    har gjort, er ikke et standpunkt. Om tausheten likevel får virkning,
-   følger av VS-U2, og hvordan et registrert svar som tier, leses, følger av
-   VS-U11. *Vedtak:* [HF-U1](plans/vedtak.md#hf-u1), [KA-U1](plans/vedtak.md#ka-u1), [KT-U1](plans/vedtak.md#kt-u1), [MM-U10](plans/vedtak.md#mm-u10), [MM-U13](plans/vedtak.md#mm-u13), [VS-U2](plans/vedtak.md#vs-u2), [VS-U11](plans/vedtak.md#vs-u11).
+   følger av VS-U97, og hvordan et svar som tier, leses, følger av VS-U96 punkt 9 og 12.
+   *Vedtak:* [HF-U1](plans/vedtak.md#hf-u1), [KA-U88](plans/vedtak.md#ka-u88),
+   [KT-U1](plans/vedtak.md#kt-u1), [MM-U13](plans/vedtak.md#mm-u13),
+   [VS-U97](plans/vedtak.md#vs-u97), [VS-U96](plans/vedtak.md#vs-u96).
 4. **Hele brevet er autoritativt, men appen beregner av valgene.** Appen
-   tolker ikke utdypningen. *Vedtak:* B-03, [KA-U16](plans/vedtak.md#ka-u16), [KA-U19](plans/vedtak.md#ka-u19).
-5. **En enighet binder begge.** Et trekk eller et avkall gir bare fra seg
-   egne rettigheter, også i et spor med enighet. Kan appen ikke gjennomføre
-   det uten å gi det videre virkninger, for eksempel for motpartens
-   rettigheter etter en avtale, sperres det. *Vedtak:* [KA-U6](plans/vedtak.md#ka-u6), [KA-U13](plans/vedtak.md#ka-u13), [KA-U14](plans/vedtak.md#ka-u14), [KA-U17](plans/vedtak.md#ka-u17), [KA-U22](plans/vedtak.md#ka-u22), [KA-U25](plans/vedtak.md#ka-u25), [GR-U7](plans/vedtak.md#gr-u7), [GR-U8](plans/vedtak.md#gr-u8), [GR-U10](plans/vedtak.md#gr-u10).
+   tolker ikke utdypningen. *Vedtak:* B-03, [KA-U87](plans/vedtak.md#ka-u87).
+5. **Et trekk eller et avkall gir bare fra seg egne rettigheter**, også i et spor
+   med enighet. Kan appen ikke gjennomføre det uten å gi det videre virkninger, for
+   eksempel for motpartens rettigheter, sperres det. En enighet sperrer ikke en ny
+   kravversjon eller et nytt svar, og appen avgjør ikke om den står.
+   *Vedtak:* [KA-U51](plans/vedtak.md#ka-u51), [HF-U35](plans/vedtak.md#hf-u35),
+   [KA-U52](plans/vedtak.md#ka-u52) punkt 5, [KA-U88](plans/vedtak.md#ka-u88).
 6. **Det appen ennå ikke kan, avvises, og det den ikke kan uttrykke,
-   bevares.** Sperren følger den avhengigheten som er uttrykt: valgene i et
-   brev fra appen og merkingen av et registrert brev. *Vedtak:* [MM-U2](plans/vedtak.md#mm-u2), [KA-U16](plans/vedtak.md#ka-u16), [KA-U19](plans/vedtak.md#ka-u19), [KA-U20](plans/vedtak.md#ka-u20), [OV-U1](plans/vedtak.md#ov-u1), [OV-U2](plans/vedtak.md#ov-u2).
-7. **Pålegget er skilt fra pris og tid.** TEs aksept av en endringsordre
-   gjelder pålegget, ikke de selvstendige utsagnene om pris og tid.
-   *Vedtak:* [EO-U4](plans/vedtak.md#eo-u4), [EO-U8](plans/vedtak.md#eo-u8).
+   bevares.** Et brev lagt til merkes ikke for et forbehold, og ingen handling
+   sperres fordi brevet har et. *Vedtak:* [MM-U43](plans/vedtak.md#mm-u43),
+   [KA-U87](plans/vedtak.md#ka-u87) punkt 10, [OV-U127](plans/vedtak.md#ov-u127),
+   [OV-U2](plans/vedtak.md#ov-u2).
+7. **Pålegget er skilt fra pris og tid.** Totalentreprenøren mottar endringsordren og
+   godtar verken den eller et utsagn i den. Uenighet om et utsagn går i en ny KOE.
+   *Vedtak:* [EO-U49](plans/vedtak.md#eo-u49) punkt 29–35.
 8. **Formen kan være strengere enn kontrakten, innholdet ikke.** Et brev fra
    appen kan måtte ha mer enn kontrakten krever, som en begrunnelse eller en
    fast tekst. Det skjemaet ikke tillater, kan sendes utenfor appen, og hva
-   som da registreres, følger KA-U16, KA-U19 og OV-U2. Et strengere
-   formkrav krever vedtak. *Vedtak:* [KA-U18](plans/vedtak.md#ka-u18), [KA-U21](plans/vedtak.md#ka-u21), [KA-U22](plans/vedtak.md#ka-u22), [KA-U24](plans/vedtak.md#ka-u24), [GR-U13](plans/vedtak.md#gr-u13), [VS-U5](plans/vedtak.md#vs-u5), [KA-U19](plans/vedtak.md#ka-u19), [OV-U2](plans/vedtak.md#ov-u2).
+   som da registreres, følger OV-U123 og OV-U2. Et strengere
+   formkrav krever vedtak. *Vedtak:* [KA-U46](plans/vedtak.md#ka-u46),
+   [KA-U47](plans/vedtak.md#ka-u47), [HF-U35](plans/vedtak.md#hf-u35),
+   [GR-U42](plans/vedtak.md#gr-u42), [OV-U123](plans/vedtak.md#ov-u123),
+   [OV-U2](plans/vedtak.md#ov-u2).
 
 ## Status for kjernen
 
@@ -105,25 +126,26 @@ To trekk gjelder hele kjernen på `7460838`:
 
 ## Første versjon av TS-stien
 
-Hva første versjon omfatter, står i [OV-U1](plans/vedtak.md#ov-u1). Tabellen fører
+Hva første versjon omfatter, står i [OV-U127](plans/vedtak.md#ov-u127), presisert av
+[OV-U140](plans/vedtak.md#ov-u140). Tabellen fører
 radene i matrisen etter det vedtaket. «Med» betyr at bestemmelsen hører til
 første versjon. «Avvises» betyr at kommandoene avvises til den er bygget.
 
 | Rad | Første versjon |
 | --- | --- |
-| § 32.1 og § 32.2, § 32.3 første ledd a–c, annet og tredje ledd, trekk og ny kravversjon | Med. En endringsordre som svar på grunnlaget følger [OV-U2](plans/vedtak.md#ov-u2) |
+| § 32.1 og § 32.2, § 32.3 første ledd a–c, annet og tredje ledd, trekk og ny kravversjon | Med. Påberopt passivitet etter annet ledd og en senere begrunnelse etter tredje ledd sendes som innlegg ([VS-U90](plans/vedtak.md#vs-u90), [KA-U46](plans/vedtak.md#ka-u46) punkt 9). En endringsordre som svar på grunnlaget følger [OV-U2](plans/vedtak.md#ov-u2) |
 | § 33.1, § 33.3, § 33.4, § 33.6.1, § 33.6.2 og § 33.7 | Med |
 | § 33.8 | Avvises. Brev utenfor appen følger [OV-U2](plans/vedtak.md#ov-u2) |
-| § 34.1.1, § 34.1.2, § 34.1.3 og § 34.2 | Med |
-| § 34.4 | Avgjøres i byggedelen for vederlag, når § 30 er lest (OV-U1, VS-U3) |
-| § 34.3 | § 34.3.1 med. § 34.3.3 avvises |
-| § 35.2 | Med |
-| § 5 tredje ledd | Med |
-| § 31.3, og endringsordre som svar på grunnlaget og etter frafall | Endringsordre som egen sak avvises. Brev utenfor appen og endringsordre som svar på grunnlaget følger [OV-U2](plans/vedtak.md#ov-u2) |
+| § 34.1.1, § 34.1.2, § 34.1.3 og § 34.2 | Med. § 34.1.3 slik Del II punkt B.2.16 endrer den ([OV-U89](plans/vedtak.md#ov-u89) punkt 1) |
+| § 34.4 | Med, etter [OV-U115](plans/vedtak.md#ov-u115) og [VS-U96](plans/vedtak.md#vs-u96) |
+| § 34.3 | § 34.3.1 er med. Totalentreprenørens krav om justerte enhetspriser etter § 34.3.2 og varsel etter § 34.3.3 er med. Et krav fra byggherren om justering etter § 34.3.3, og totalentreprenørens svar på det, avvises (OV-U127 punkt 3) |
+| § 35.2 | Med, slik Del II punkt B.2.17 endrer den ([VS-U97](plans/vedtak.md#vs-u97) punkt 10) |
+| § 5 tredje ledd | Med som standpunkt i et svar. Mot et annet brev sendes innsigelsen som innlegg eller under «Forbehold» ([VS-U89](plans/vedtak.md#vs-u89)) |
+| § 31.3, og endringsordre som svar på grunnlaget og etter frafall | Med når EO-saken er bygget (OV-U140). Brev utenfor appen og endringsordre som svar på grunnlaget følger [OV-U2](plans/vedtak.md#ov-u2) |
 | Kravversjon, aksept og enighet | Med, også for registrert korrespondanse |
 
 Hvordan relasjoner mellom saker lagres (B-01 i 3.4), avgjøres i byggedelen for
-endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
+endringsordre og forsering.
 
 ---
 
@@ -150,8 +172,9 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   05.10). Vedtakene 05.10 om svar når grunnlaget er avslått eller prekludert, og
   om avslag sammen med § 32.2. [GR-U12](plans/vedtak.md#gr-u12),
   endret av GR-U13. [GR-U13](plans/vedtak.md#gr-u13)
-  (10.10): om § 32.2 gjaldt, fryses som appens vurdering, for registrerte brev
-  endret av [MM-U17](plans/vedtak.md#mm-u17). [VS-U9](plans/vedtak.md#vs-u9): påberopelsen i svaret er
+  (10.10): om § 32.2 gjaldt, fryses som appens vurdering, for registrerte brev etter reglene ved
+  registreringen ([MM-U60](plans/vedtak.md#mm-u60) punkt 4 og 19).
+  [VS-U9](plans/vedtak.md#vs-u9): påberopelsen i svaret er
   innsigelsen etter § 5.
 - **Kjernen i dag:** bygget. `rettidighet` med hjemmel `32.2`
   ([`typer.ts`](../kjerne/typer.ts), `Standpunkt`); `preklusjonPaaberopt` og
@@ -173,11 +196,13 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   forrige svar. TE: aksept som `gjelder` svaret.
 - **Predikat:**
   - Enighet ved sammenfall: grunnlaget godkjent uten påberopt preklusjon.
-  - Endringsordre etter § 32.3 a: sammenfall, § 32.2 gjaldt, og § 31.3 er
-    oppfylt (ja, nei eller ikke avklart).
+  - Endringsordre etter § 32.3 a: sammenfall, § 32.2 gjaldt, og § 31.3 er oppfylt
+    ([GR-U42](plans/vedtak.md#gr-u42) punkt 1).
   - Frafall: avklart grunnlag uten enighet. TE kan ikke godta det, og BH kan
     revidere det.
-  - Godtatt avslag: grunnlaget avvist, og saken lukket.
+  - Godtatt avslag: kravene faller bort, og saken vises som avsluttet. Det sperrer ikke for nye
+    brev, og TE kan påberope forholdet på nytt ([OV-U144](plans/vedtak.md#ov-u144) punkt 2 og
+    3).
 - **Appen avgjør ikke:** om et brev fra registrert korrespondanse oppfyller
   § 31.3. Det oppgir registratoren (GR-U13).
 - **Appen:** *utlede* ([VS-U3](plans/vedtak.md#vs-u3)). For brev fra appen sørger appen
@@ -186,7 +211,7 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   endret av [GR-U13](plans/vedtak.md#gr-u13)
   (10.10). [GR-U12](plans/vedtak.md#gr-u12),
   endret av GR-U13. [GR-U9](plans/vedtak.md#gr-u9)
-  (merknaden 09.10: til kravene er avgjort). [GR-U3](plans/vedtak.md#gr-u3)
+  (samlet i [GR-U41](plans/vedtak.md#gr-u41)). [GR-U3](plans/vedtak.md#gr-u3)
   (endret av [GR-U28](plans/vedtak.md#gr-u28)). [GR-U7](plans/vedtak.md#gr-u7)
   (merknaden 10.10: forbehold avgjort av KA-U16; «avklart» etter MM-U13).
   [KA-U16](plans/vedtak.md#ka-u16): forbehold i svaret. [EO-U12](plans/vedtak.md#eo-u12): godkjenningen av grunnlaget alene
@@ -194,7 +219,8 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   [GR-U8](plans/vedtak.md#gr-u8).
   B-13 «frafalt» (24.09, merknaden 04.10), med underkategoriene fra
   [GR-U18](plans/vedtak.md#gr-u18): der pålegget er
-  byggherrens eget. #235: frafall kan ikke kombineres med preklusjon (05.10). SK-01 og
+  byggherrens eget. #235: frafall kan ikke stå i samme svar som en påberopelse av preklusjon; i
+  et senere svar kan det (GR-U41 punkt 2). SK-01 og
   #213 (05.10). [MM-U13](plans/vedtak.md#mm-u13)
   (merknaden 10.10: bygget).
 - **Kjernen i dag:** bygget. `GRUNNLAGSRESULTATER`, `gyldigeResultater` og `erByggherrensPaalegg` i
@@ -214,57 +240,41 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
 - **Utdrag:** «Dersom byggherren ikke uten ugrunnet opphold svarer i henhold
   til første ledd, anses pålegget å innebære en endring.»
 - **Utsagn:** ingen fra BH. Opplysningen `mottatt` om TEs varsel gir datoen.
-  TE: `passivitet` som `gjelder` TEs varsel etter § 32.2 (kravet i grunnlagssporet),
-  før og etter byggherrens svar ([VS-U12](plans/vedtak.md#vs-u12)).
+  TE påberoper passivitet i et innlegg som viser til varselet etter § 32.2 eller til byggherrens
+  svar. Det er ikke en egen handling ([VS-U90](plans/vedtak.md#vs-u90)).
 - **Predikat:** ingen. Appen trekker ingen konklusjon.
 - **Appen avgjør ikke:** om BH svarte i tide, og om pålegget dermed anses som
   en endring.
-- **Appen:** *registrere og vise* ([VS-U3](plans/vedtak.md#vs-u3), [VS-U10](plans/vedtak.md#vs-u10)).
-- **Vedtak:** [VS-U2](plans/vedtak.md#vs-u2)
-  (09.10, merknadene 10.10: VS-U3 og VS-U10). B-13 om passivitet (24.09,
-  merknadene 09.10 og 10.10). [VS-U10](plans/vedtak.md#vs-u10). [GR-U11](plans/vedtak.md#gr-u11):
+- **Appen:** fristen og bestemmelsen vises som veiledning. Løsningen tolker ikke
+  innlegget, og det sperrer ikke byggherrens svar ([VS-U97](plans/vedtak.md#vs-u97) punkt 8).
+- **Vedtak:** [VS-U90](plans/vedtak.md#vs-u90). [VS-U94](plans/vedtak.md#vs-u94).
+  [VS-U97](plans/vedtak.md#vs-u97). [GR-U11](plans/vedtak.md#gr-u11):
   passivitetsregelen følger henvisningen til § 32.2.
-- **Kjernen i dag:** delvis. Påberopelsen er bygget: utsagnet `passivitet`,
-  kommandoen og etiketten `passivitet_paaberopt` i
-  [`visning.ts`](../kjerne/utledning/visning.ts). Kommandoen avvises med
-  `VARSLINGSPLIKT_GJELDER_IKKE` når § 32.2 ikke gjelder kategorien etter dagens regler
-  ([GR-U11](plans/vedtak.md#gr-u11)); leseren prøver det
-  ikke på nytt (MM-U18). Ikke bygget: datoen og antall dager (VS-U10, #313).
+- **Kjernen i dag:** ingen kommando. En lagret hendelse med påberopt passivitet gjør saken
+  ikke forstått (VS-U94; rad VS-01 i [domenetabellen](domenetabell/README.md)).
 
 ### § 32.3 tredje ledd — begrunnelse av avslag
 
 - **Utdrag:** «Byggherren skal uten ugrunnet opphold etter at han har avslått
   kravet begrunne sitt avslag.»
-- **Utsagn:** BH: begrunnelse som `gjelder` avslaget, i samme svar eller i et
-  senere dokument.
+- **Utsagn:** BH: begrunnelse som `gjelder` avslaget, i samme svar. En senere begrunnelse er et
+  innlegg som viser til brevet med svaret, ikke et eget utsagn ([KA-U46](plans/vedtak.md#ka-u46)
+  punkt 9).
 - **Predikat:** ingen virkning på utfallet.
 - **Appen avgjør ikke:** om begrunnelsen er tilstrekkelig, eller kom i tide.
-- **Appen:** *registrere og vise* ([VS-U3](plans/vedtak.md#vs-u3)). Kravet til et brev fra
-  appen og den senere begrunnelsen står i [KA-U18](plans/vedtak.md#ka-u18), og
-  [KA-U43](plans/vedtak.md#ka-u43) og [KA-U46](plans/vedtak.md#ka-u46) sier når den kreves.
-- **Vedtak:** [KA-U18](plans/vedtak.md#ka-u18). [KA-U43](plans/vedtak.md#ka-u43). [KA-U46](plans/vedtak.md#ka-u46). [KA-U34](plans/vedtak.md#ka-u34). [KA-U35](plans/vedtak.md#ka-u35). B-13 begrunnelsestekst (T-a, 24.09).
-  [MM-U12](plans/vedtak.md#mm-u12).
+- **Appen:** *registrere og vise* ([VS-U3](plans/vedtak.md#vs-u3)). Når svaret må ha en
+  begrunnelse, og hva den senere begrunnelsen er, står i [KA-U46](plans/vedtak.md#ka-u46).
+- **Vedtak:** [KA-U46](plans/vedtak.md#ka-u46). [KA-U47](plans/vedtak.md#ka-u47).
+  [KA-U48](plans/vedtak.md#ka-u48). B-13 begrunnelsestekst (T-a, 24.09).
+  [MM-U60](plans/vedtak.md#mm-u60) punkt 6–8.
   [LV-U1](plans/vedtak.md#lv-u1).
 - **Kjernen i dag:** bygget. Begrunnelsen i svaret på forholdet og vederlaget er utdypningen
   under punktet den gjelder i brevteksten ([KA-U43](plans/vedtak.md#ka-u43)). Den kreves bare når
   byggherren avslår kravet på endringsordre eller påberoper at varselet etter punkt 32.2 kom for
   sent ([KA-U46](plans/vedtak.md#ka-u46) punkt 1–3, [KA-U47](plans/vedtak.md#ka-u47)), og ellers avvises svaret
-  (`BEGRUNNELSE_MANGLER`). Den senere begrunnelsen er utsagnet `begrunnelse`, som
-  `gjelder` svaret: fra appen med byggherrens tekst som utdypning (KA-U34), og
-  registrert uten tekst, med datoen og brevet som vedlegg (KA-U35).
-- **Arbeidsvalg 12.10 (B-13 T-a, [KA-U18](plans/vedtak.md#ka-u18)):** utsagnsarten og kommandoen heter
-  `begrunnelse`, og handlingen `begrunne:<svar>`. Teksten står i brevteksten, ikke
-  på utsagnet.
-- **Arbeidsvalg 12.10 (KA-U34, [VS-U1](plans/vedtak.md#vs-u1)):** begrunnelsen kan gjelde hvert svar fra
-  byggherren, også et svar som er erstattet eller gjelder en eldre kravversjon, og et
-  registrert svar. KA-U34 avgrenser ikke til svar sendt fra appen, og KA-U18 sier
-  om et registrert brev: «Et registrert brev kan stå uten.»
-- **Arbeidsvalg 12.10 (KA-U34, [KA-U29](plans/vedtak.md#ka-u29)):** begrunnelsen godtas også når kravene er
-  avgjort («Den godtas også når kravene er avgjort, fordi den ikke kan endre
-  utfallet.»), når kravet i sporet er trukket og når partene er enige om at
-  grunnlaget er avvist. Bare BH sender den (KA-U34). En innsigelse kan ikke gjelde
-  den, fordi den ikke er et varsel, krav eller svar (VS-U1). Flere begrunnelser av
-  samme svar godtas.
+  (`BEGRUNNELSE_MANGLER`). Den senere begrunnelsen sendes som
+  innlegg, og et brev med den legges til som dokumentasjon (rad KA-42–KA-45 i
+  [domenetabellen](domenetabell/README.md)).
 
 ### § 32 — trekk av grunnlaget og ny kravversjon
 
@@ -274,10 +284,15 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   som `erstatter` forrige.
 - **Predikat:**
   - Trekket av grunnlaget trekker alle krav i saken.
-  - Det er sperret når godkjenningen er en endringsordre eller dette er ikke
-    avklart, når TE har godtatt avslaget, og når kravene er avgjort. Sperren
-    etter en godkjenning som er en endringsordre, står også etter en ny
-    kravversjon eller et nytt svar ([EO-U12](plans/vedtak.md#eo-u12)).
+  - Det er sperret når godkjenningen er en endringsordre, når trekket gir byggherren et fradrag,
+    når en sendt endringsordre omfatter saken, og mens en forseringssak viser til avslaget
+    ([KA-U51](plans/vedtak.md#ka-u51) punkt 7–9, slik [OV-U144](plans/vedtak.md#ov-u144) endrer
+    punkt 9). At kravene er avgjort, sperrer ikke. Sperren etter en godkjenning som er en
+    endringsordre, står også etter en ny
+    kravversjon eller et nytt svar ([KA-U93](plans/vedtak.md#ka-u93)).
+  - Etter et trekk av grunnlaget kan TE påberope forholdet på nytt i saken og deretter sende
+    krav. Etter et trekk av hele vederlagskravet eller fristkravet holder det med et nytt krav
+    (OV-U144 punkt 3).
   - En ny kravversjon åpner sporet, og svaret faller i tilstanden. Svar på
     vederlag og frist som var subsidiære, forblir det til sporet eller
     grunnlaget besvares igjen.
@@ -288,9 +303,10 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   (merknaden 10.10: brevet sier tydelig at alle krav gis opp). [KA-U13](plans/vedtak.md#ka-u13)
   (merknaden 10.10: presisert av KA-U14). [KA-U14](plans/vedtak.md#ka-u14).
   [EO-U12](plans/vedtak.md#eo-u12). [GR-U1](plans/vedtak.md#gr-u1).
-  GR-U2 er opphevet av [MM-U34](plans/vedtak.md#mm-u34) punkt 11; at kategorien står, følger av
-  [OV-U55](plans/vedtak.md#ov-u55). [GR-U4](plans/vedtak.md#gr-u4).
-  SD-02 (05.10). B-13 endret underkategori (05.10).
+  [KA-U51](plans/vedtak.md#ka-u51). [OV-U144](plans/vedtak.md#ov-u144).
+  [GR-U40](plans/vedtak.md#gr-u40) punkt 7: forholdet står når påberopelsen er sendt.
+  [GR-U4](plans/vedtak.md#gr-u4).
+  SD-02 (05.10).
 - **Kjernen i dag:** bygget. `trekk` i `Utsagn`, `trekkAvPaaberopelsenErSperret`
   i [`utled.ts`](../kjerne/utledning/utled.ts), `Krav.erstatter`. Svarene på vederlag
   og frist viser til grunnlagsversjonen de ble regnet mot (`grunnlagskrav`, #342), og
@@ -358,8 +374,8 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   - Uten hindring er fristkravet prinsipalt avslått, og dagene står som et
     videre subsidiært standpunkt, som etter § 33.1. At parten kunne overvinne
     en del av følgene, er et standpunkt om dagene.
-  - Et vederlagskrav avvises ikke. Et vederlagsspor som ikke er sendt,
-    hindrer at kravene er avgjort til TE sier «ingen krav».
+  - Et vederlagskrav avvises ikke. Et vederlagsspor som ikke er sendt, hindrer ikke at kravene
+    er avgjort ([HF-U35](plans/vedtak.md#hf-u35) punkt 8).
 - **Appen avgjør ikke:** om forholdet var utenfor partens kontroll, om parten
   burde ha tatt det i betraktning eller kunne unngå eller overvinne følgene
   (tredje ledd), eller om et vederlagskrav er en følge av fristforlengelsen
@@ -389,24 +405,24 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   sendt fra appen som et eget brev uten dager, med serverens dato
   ([VS-U15](plans/vedtak.md#vs-u15), kommandoen `send_varsel`). Er et fristkrav sendt, avvises et
   varsel fra appen (`FRISTKRAV_SENDT`; [VS-U16](plans/vedtak.md#vs-u16)); et varsel sendt
-  tidligere utenfor appen registreres med sin dato (MM-U8). BH:
+  tidligere utenfor appen registreres med sin dato (OV-U5). BH:
   `rettidighet` med hjemmel 33.4, som `gjelder` varselet, eller kravet når
   varselet er utledet av kravet. TE: «ingen krav» etter varselet.
 - **Predikat:**
   - Preklusjon påberopt: BHs standpunkt med `i_tide` usann.
   - Registreres varselet etter at BH har påberopt preklusjon for det utledede
-    varselet, er preklusjonen uavklart. TE kan ikke godta svaret før BH har
-    svart på nytt.
-  - Datoen settes én gang.
+    varselet, står svaret med virkningen det hadde, og TE kan godta det. Løsningen gir ikke
+    svaret virkning for det registrerte varselet ([MM-U60](plans/vedtak.md#mm-u60) punkt 21–23).
+  - Datoen settes én gang og endres bare ved TEs retting av datoen for et varsel
+    sendt utenfor løsningen ([MM-U63](plans/vedtak.md#mm-u63)).
 - **Appen avgjør ikke:** om varselet kom i tide, eller om det ble sendt eller
   mottatt. Det kan bestrides.
 - **Appen:** *utlede* ([VS-U3](plans/vedtak.md#vs-u3)).
 - **Vedtak:** B-13 om preklusjon ut fra byggherrens egen vurdering (24.09).
   [MM-U1](plans/vedtak.md#mm-u1). [VS-U15](plans/vedtak.md#vs-u15).
-  [MM-U8](plans/vedtak.md#mm-u8) (merknaden
-  09.10: presiserer MM-U1, ikke MM-U4). SK-12 (05.10).
-  [MM-U7](plans/vedtak.md#mm-u7) (merknaden
-  10.10: avvises når saken ikke er forstått). [KA-U15](plans/vedtak.md#ka-u15)
+  [MM-U60](plans/vedtak.md#mm-u60) punkt 21–24. SK-12 (05.10).
+  [MM-U47](plans/vedtak.md#mm-u47) punkt 9: bestridelsen sendes som innlegg, også når saken ikke
+  er forstått ([MM-U44](plans/vedtak.md#mm-u44)). [KA-U15](plans/vedtak.md#ka-u15)
   og [KA-U17](plans/vedtak.md#ka-u17): «ingen krav». [VS-U8](plans/vedtak.md#vs-u8): datoen for et varsel.
   [VS-U9](plans/vedtak.md#vs-u9): påberopelsen i svaret er innsigelsen etter § 5.
   [KA-U2](plans/vedtak.md#ka-u2): varselet er
@@ -474,8 +490,8 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
   og rad KA-18a i [domenetabellen](domenetabell/README.md) (fjerde ledd). Nøytralt fristvarsel, TFR-06 og DRF-01 (23.09,
   merknaden 04.10: svarfristen er valgfri og går utenom intern godkjenning).
   [MP-U4](plans/vedtak.md#mp-u4) (gjelder
-  metodeprøven). [VS-U1](plans/vedtak.md#vs-u1):
-  en innsigelse kan gjelde et svar etter bokstav b.
+  metodeprøven). [VS-U95](plans/vedtak.md#vs-u95): at begrunnelsen ikke er et svar etter annet
+  ledd, er et standpunkt i svaret på det første kravet med dager.
 - **Kjernen i dag:** ikke bygget. Regelen har `er_svar_paa_foresporsel` og
   `foresporsel_svar_ok` i [`regler/frist.ts`](../kjerne/regler/frist.ts), men
   kjernen setter dem alltid usann, og usann `foresporsel_svar_ok` avvises.
@@ -489,17 +505,18 @@ endringsordre og forsering, etter [OV-U1](plans/vedtak.md#ov-u1).
 - **Utdrag:** «skal svare uten ugrunnet opphold etter å ha mottatt et begrunnet
   krav med angivelse av antallet dager […] Innsigelser mot kravet tapes dersom
   de ikke fremsettes innen fristen.»
-- **Utsagn:** BH: svar med `dager`, `hindring` og `rettidighet`. TE: innsigelse
-  etter § 5 om at svaret kom for sent.
+- **Utsagn:** BH: svar med `dager`, `hindring` og `rettidighet`. At svaret kom for sent, gjør TE
+  gjeldende i et innlegg eller under «Forbehold» ([VS-U89](plans/vedtak.md#vs-u89)).
 - **Predikat:** et svar med dager avvises til TE har spesifisert kravet. At
   innsigelser tapes, gir ingen predikat.
 - **Appen avgjør ikke:** om svaret kom i tide, og om en innsigelse er tapt.
-- **Appen:** *registrere og vise* for annet ledd ([VS-U3](plans/vedtak.md#vs-u3), [VS-U10](plans/vedtak.md#vs-u10)).
+- **Appen:** *registrere og vise* for annet ledd ([VS-U97](plans/vedtak.md#vs-u97) punkt 5,
+  [HF-U36](plans/vedtak.md#hf-u36) punkt 8).
   *Utlede* for standpunktene i svaret.
 - **Vedtak:** [VS-U2](plans/vedtak.md#vs-u2).
   Nøytralt fristvarsel (23.09). B-13 om frist uten fremdriftshindring (merknaden
   09.10). B-13 «godkjent» bare ved hele kravet (24.09, merknaden 04.10).
-  [VS-U1](plans/vedtak.md#vs-u1): TEs innsigelse mot et sent svar. [MP-U5](plans/vedtak.md#mp-u5) og
+  [MP-U5](plans/vedtak.md#mp-u5) og
   [MP-U6](plans/vedtak.md#mp-u6) (gjelder
   metodeprøven). [KA-U46](plans/vedtak.md#ka-u46): begrunnelsen i svaret på fristen er
   valgfri.
@@ -554,7 +571,8 @@ også § 30 om regningsarbeid, som § 34.4 viser til.
 - **Utsagn:** TE: vederlagskrav (metode og beløp) som kravversjon. BH: svar med
   standpunktet `beloep`. Grunnlaget avgjør om svaret er prinsipalt eller
   subsidiært.
-- **Predikat:** «godkjent» når beløpene er like til nærmeste krone, «delvis»
+- **Predikat:** «godkjent» når beløpene er like i hele øre ([KA-U88](plans/vedtak.md#ka-u88)
+  punkt 5), «delvis»
   når BHs beløp er mindre gunstig for TE. Svaret er subsidiært når grunnlaget
   er avslått eller prekludert.
 - **Appen avgjør ikke:** om forholdet er en endring.
@@ -580,14 +598,15 @@ også § 30 om regningsarbeid, som § 34.4 viser til.
 - **Utsagn:** TE: `varsel` med hjemmel 34.1.2 og datoen etter [VS-U6](plans/vedtak.md#vs-u6) og
   [VS-U8](plans/vedtak.md#vs-u8). BH: `rettidighet` med hjemmel 34.1.2.
 - **Predikat:** preklusjon påberopt gir prinsipalt avslag med subsidiært beløp.
-  Et varsel registrert etter svaret følger [VS-U7](plans/vedtak.md#vs-u7).
+  Et varsel registrert etter svaret følger [MM-U60](plans/vedtak.md#mm-u60) punkt 21–24.
 - **Appen avgjør ikke:** når TE ble eller burde ha blitt klar over forholdet.
 - **Appen:** *utlede* ([VS-U3](plans/vedtak.md#vs-u3)).
 - **Vedtak:** B-13 om preklusjon ut fra byggherrens egen vurdering (24.09,
-  nevner § 34.1.2). [VS-U6](plans/vedtak.md#vs-u6) (utvider SK-12). [VS-U7](plans/vedtak.md#vs-u7) (utvider
-  MM-U1 og MM-U8). [VS-U8](plans/vedtak.md#vs-u8) (endrer DRF-03 for registrerte brev).
-  [VS-U9](plans/vedtak.md#vs-u9). [VS-U15](plans/vedtak.md#vs-u15): varselet etter
-  § 34.1.2 sendes utenfor appen og registreres når § 34.1 er bygget.
+  nevner § 34.1.2). [VS-U6](plans/vedtak.md#vs-u6) (utvider SK-12).
+  [VS-U7](plans/vedtak.md#vs-u7) (utvider MM-U1). [VS-U8](plans/vedtak.md#vs-u8) (endrer DRF-03
+  for registrerte brev).
+  [VS-U9](plans/vedtak.md#vs-u9). [OV-U123](plans/vedtak.md#ov-u123) punkt 22: varselet kan
+  sendes fra løsningen, til vederlagskravet er sendt.
 - **Kjernen i dag:** delvis. `gjelderVarslingspliktenForVederlag` og
   `beregnPreklusjon` i [`regler/vederlag.ts`](../kjerne/regler/vederlag.ts).
   `hovedkrav_varslet_i_tide` er påkrevd for SVIKT og ANDRE, men usann avvises,
@@ -599,15 +618,19 @@ også § 30 om regningsarbeid, som § 34.4 viser til.
   han blir eller burde ha blitt klar over at utgifter ville påløpe. Gir han
   ikke slikt varsel, taper han retten til å påberope seg påløpte utgifter som
   grunnlag for krav på vederlagsjustering.»
-- **Utsagn:** TE: `varsel` med hjemmel 34.1.3 (rigg og drift, produktivitet),
-  med opplysningen `sendt`. TE: særskilt krav (beløp per post). BH:
+- **Del II:** punkt B.2.16 endrer § 34.1.3. Særskilt varsel og tap ved for sent varsel gjelder
+  bare utgifter på grunn av nedsatt produktivitet og forstyrrelser på annet arbeid. Rigg og
+  drift har ingen særskilt varslingsplikt ([OV-U89](plans/vedtak.md#ov-u89) punkt 1).
+- **Utsagn:** TE: `varsel` med hjemmel 34.1.3 (produktivitet og forstyrrelser), med opplysningen
+  `sendt`. TE: særskilt krav (beløp per post). BH:
   `rettidighet` med hjemmel 34.1.3 og `beloep` per post.
-- **Predikat:** påberopt sent varsel etter [VS-U5](plans/vedtak.md#vs-u5): et prinsipalt og et
-  subsidiært beløp. Datoen for et registrert varsel settes én gang (SK-12). Et
-  varsel registrert etter svaret følger [VS-U7](plans/vedtak.md#vs-u7).
+- **Predikat:** påberopt sent varsel etter [OV-U89](plans/vedtak.md#ov-u89): et prinsipalt og et
+  subsidiært beløp. Datoen for et registrert varsel settes én gang (SK-12) og endres bare ved
+  TEs retting ([MM-U63](plans/vedtak.md#mm-u63)). Et varsel registrert etter svaret følger
+  [MM-U60](plans/vedtak.md#mm-u60) punkt 21–24.
 - **Appen avgjør ikke:** hvilke utgifter som var påløpt før varselet.
 - **Appen:** *utlede* ([VS-U3](plans/vedtak.md#vs-u3)).
-- **Vedtak:** [VS-U5](plans/vedtak.md#vs-u5) (endrer B-13 om preklusjon for § 34.1.3).
+- **Vedtak:** [OV-U89](plans/vedtak.md#ov-u89) (samler VS-U5).
   SK-12 (05.10). [MM-U1](plans/vedtak.md#mm-u1),
   utvidet til § 34.1 av [VS-U7](plans/vedtak.md#vs-u7). [VS-U8](plans/vedtak.md#vs-u8). [VS-U9](plans/vedtak.md#vs-u9).
 - **Kjernen i dag:** ikke bygget. Reglene for `rigg_*` og `produktivitet_*`
@@ -632,10 +655,8 @@ også § 30 om regningsarbeid, som § 34.4 viser til.
 - **Appen avgjør ikke:** om BH tok stilling «innen rimelig tid».
 - **Appen:** *utlede* for § 34.2.2. *Registrere og vise* for § 34.2.1
   ([VS-U3](plans/vedtak.md#vs-u3)).
-- **Vedtak:** [VS-U3](plans/vedtak.md#vs-u3). [MM-U34](plans/vedtak.md#mm-u34) punkt 9, som
-  opphever KA-U7. [GR-U7](plans/vedtak.md#gr-u7)
-  om sammenfall. [KA-U10](plans/vedtak.md#ka-u10)
-  (merknaden 09.10: § 34.2.2 bærer ikke vedtaket alene).
+- **Vedtak:** [VS-U3](plans/vedtak.md#vs-u3). [OV-U115](plans/vedtak.md#ov-u115).
+  [KA-U88](plans/vedtak.md#ka-u88) om sammenfall. [KA-U87](plans/vedtak.md#ka-u87) punkt 8.
 - **Kjernen i dag:** delvis. `tilbud` (§ 34.2.1) er eneste metode. `aksepterer_metode`
   er påkrevd, men usann avvises, og sann lagres ikke (#341).
 
@@ -672,17 +693,17 @@ også § 30 om regningsarbeid, som § 34.4 viser til.
   ledd: «For fradrag skal det gjøres en reduksjon i vederlaget som tilsvarer den
   besparelsen fradraget har ført til […]»
 - **Utsagn:** TE: vederlagskrav med metoden regningsarbeid og
-  kostnadsoverslag, eventuelt med negativt beløp (fradrag). TE: varsel før
-  igangsetting. BH: `beloep`, eventuelt tilbakeholdelse (§ 30.2).
+  kostnadsoverslag, eventuelt med negativt beløp (fradrag). TE: varsel før igangsetting. BH:
+  standpunkt per kravpost, og eventuelt at varselet ikke ble gitt eller kom for sent.
 - **Predikat:** standpunktet om beløp er et beløp med fortegn som ikke kan være
   gunstigere for TE enn kravet.
 - **Appen avgjør ikke:** besparelsen ved et fradrag, og om regningsarbeidet ble
   varslet i tide.
-- **Appen:** *vurdere selv* sammenlikningen med fortegn. Resten avgjøres når
-  § 30 er lest ([VS-U3](plans/vedtak.md#vs-u3)).
+- **Appen:** *vurdere selv* sammenlikningen med fortegn. *Registrere og vise* at varselet ikke
+  ble gitt eller kom for sent, uten utledet virkning ([VS-U97](plans/vedtak.md#vs-u97) punkt 9).
 - **Vedtak:** [KA-U9](plans/vedtak.md#ka-u9).
-  [KA-U14](plans/vedtak.md#ka-u14): kan
-  snevre inn KA-U6 der enigheten gir BH en rettighet, for eksempel et fradrag.
+  [OV-U115](plans/vedtak.md#ov-u115). [VS-U96](plans/vedtak.md#vs-u96).
+  [KA-U51](plans/vedtak.md#ka-u51) punkt 8: et trekk som gir BH et fradrag, avvises.
 - **Kjernen i dag:** ikke bygget. Formatet krever beløp over 0, og
   `hold_tilbake` avvises i
   [`spor/vederlag/frysing.ts`](../kjerne/spor/vederlag/frysing.ts) (`utenforOmfanget`).
@@ -693,6 +714,8 @@ også § 30 om regningsarbeid, som § 34.4 viser til.
 
 ### § 35.2 — totalentreprenørens søksmål
 
+- **Del II:** punkt B.2.17 endrer § 35.2. Første ledd bokstav a om oppmann før
+  overtakelsen gjelder ikke (VS-U97 punkt 10).
 - **Utdrag:** TE må «a) kreve spørsmålet avgjort av en oppmann etter 50.3, før
   overtakelsen, eller b) ta de nødvendige skritt for å iverksette ordinær
   rettergang eller voldgift […] senest åtte måneder etter overtakelsen av hele
@@ -700,8 +723,9 @@ også § 30 om regningsarbeid, som § 34.4 viser til.
 - **Utsagn:** ingen. Fristen regnes fra overtakelsen, som saken ikke kjenner.
 - **Predikat:** ingen.
 - **Appen avgjør ikke:** om fristen er overholdt, eller om kravet er tapt.
-- **Appen:** *registrere og vise* ([VS-U3](plans/vedtak.md#vs-u3)), slik [VS-U42](plans/vedtak.md#vs-u42) endrer den for punkt 35.2.
-- **Vedtak:** [VS-U42](plans/vedtak.md#vs-u42). [VS-U3](plans/vedtak.md#vs-u3). [VS-U2](plans/vedtak.md#vs-u2).
+- **Appen:** *registrere og vise* bare fristen for å iverksette søksmål eller voldgift, uten
+  dato ([VS-U97](plans/vedtak.md#vs-u97) punkt 5 og 10).
+- **Vedtak:** [VS-U97](plans/vedtak.md#vs-u97), som samler VS-U42.
 - **Kjernen i dag:** ikke bygget.
 
 § 35.1 (utførelsesplikt ved uenighet) er ikke i #309. KA-U14 sier at brev og
@@ -717,40 +741,21 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
   varslet eller svart for sent, må han gjøre det skriftlig uten ugrunnet
   opphold etter å ha mottatt varsel eller svar. Gjør han ikke det, skal
   varselet eller svaret anses for å være gitt i tide.»
-- **Utsagn:** begge parter: `innsigelse` med sendetid, som `gjelder` et varsel,
-  et krav eller et svar fra motparten. Motparten: protest som `gjelder`
-  innsigelsen.
-- **Predikat:** ingen. BHs påberopelse i et svar er innsigelsen etter § 5
-  ([VS-U9](plans/vedtak.md#vs-u9)), og det samme gjelder TEs
-  ([VS-U14](plans/vedtak.md#vs-u14)).
+- **Utsagn:** begge parter: standpunkt i et svar om at et varsel, krav eller svar kom
+  for sent. Mot et annet brev, og som protest mot en innsigelse: innlegg, eller tekst under
+  «Forbehold» i et krav eller svar.
+- **Predikat:** påberopelsen i et svar er innsigelsen etter § 5, og virkningen
+  utledes der [VS-U97](plans/vedtak.md#vs-u97) punkt 2 sier det. Et innlegg gir ingen.
 - **Appen avgjør ikke:** om innsigelsen kom i tide, og dermed om varselet eller
   svaret anses gitt i tide.
-- **Appen:** *registrere og vise* ([VS-U3](plans/vedtak.md#vs-u3), [VS-U10](plans/vedtak.md#vs-u10)).
-- **Vedtak:** [VS-U1](plans/vedtak.md#vs-u1)
-  (merknaden 10.10: presisert og utvidet av VS-U9). [VS-U9](plans/vedtak.md#vs-u9). [VS-U14](plans/vedtak.md#vs-u14). [VS-U10](plans/vedtak.md#vs-u10).
-  [MP-U4](plans/vedtak.md#mp-u4)–[MP-U7](plans/vedtak.md#mp-u7)
-  (gjelder metodeprøven; MP-U6 tas inn i appen av VS-U9). Nøytralt fristvarsel,
-  TFR-06 (23.09).
-- **Kjernen i dag:** bygget for registrering og visning. Utsagnene `innsigelse`
-  og `protest` i [`typer.ts`](../kjerne/typer.ts), kommandoene, og lesereglene i
-  [`kontroller.ts`](../kjerne/utledning/kontroller.ts): en innsigelse gjelder et varsel, krav eller
-  svar fra motparten, og en protest gjelder motpartens innsigelse, en påberopelse i et
-  svar eller et dokument (MP-U6). En egen innsigelse er en påberopelse etter én
-  bestemmelse bare mot varselet etter § 33.4 og TEs varsel etter § 32.2, som er
-  grunnlagskravet i hver versjon ([VS-U24](plans/vedtak.md#vs-u24),
-  `innsigelsenPaaberoper` i [`standpunkt.ts`](../kjerne/frosset/standpunkt.ts)). Et
-  senere svar fra appen gjentar den eller gir den opp, og brevet sier det
-  ([VS-U11](plans/vedtak.md#vs-u11)). Mot et annet krav eller et svar registreres og vises den
-  uten virkning. Et registrert svar leses aldri med en innsigelse (OV-U4). Har
-  byggherren sagt «i tide» i et svar fra appen, avvises en ny innsigelse mot det samme
-  varselet (`SAGT_I_TIDE`, [HF-U4](plans/vedtak.md#hf-u4)). `har_innsigelse_mot_varsel` i
-  [`regler/frist.ts`](../kjerne/regler/frist.ts) er fortsatt alltid usann (byggedel 2).
-- **Arbeidsvalg 15.10 (VS-U24, HF-U4, #500):** varselet etter § 32.2 er det samme i
-  hver grunnlagsversjon. Et «i tide» etter § 32.2 på en ny grunnlagsversjon gir derfor
-  opp en innsigelse mot en tidligere versjon, og et «for sent» gjentar den. Arbeidsvalget
-  11.10 om at en innsigelse mot én kravversjon ikke rekker til et svar på en senere, og
-  arbeidsvalget 11.10 om innsigelsen mot fristkravet som et registrert fristsvar ble lest
-  med, er erstattet av VS-U24. Raden KA-38 i domenetabellen er nå en avklart tolkning.
+- **Appen:** *utlede* for standpunktet i svaret. Innlegget tolkes ikke.
+- **Vedtak:** [VS-U89](plans/vedtak.md#vs-u89). [VS-U94](plans/vedtak.md#vs-u94).
+  [VS-U96](plans/vedtak.md#vs-u96) punkt 1–14. [VS-U97](plans/vedtak.md#vs-u97) punkt 7.
+  [MM-U47](plans/vedtak.md#mm-u47) (protest og bestridelse, og punkt 11 om MP-U4 og MP-U6). Nøytralt
+  fristvarsel, TFR-06 (23.09).
+- **Kjernen i dag:** standpunktet i svaret er bygget. Det finnes ingen egen kommando for
+  innsigelse eller protest, og en lagret hendelse med dem gjør saken ikke forstått (rad VS-01 i
+  [domenetabellen](domenetabell/README.md)).
 
 ---
 
@@ -764,43 +769,42 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
   å utstede slike. Når totalentreprenøren mottar endringsordre i
   overensstemmelse med foregående ledd, blir han forpliktet til å utføre
   endringsarbeidet.»
-- **Utsagn:** BH: endringsordre i en EO-sak (utstedt, deretter revidert), med
-  pålegget og egne utsagn om pris og tid ([EO-U8](plans/vedtak.md#eo-u8)). TE: aksept eller
-  bestridelse av hver utgave, og av hvert utsagn for seg (EO-U8). BH: hvilke KOE-saker endringsordren
+- **Utsagn:** BH: endringsordre i en EO-sak, utstedt én gang, med pålegget og poster om vederlag
+  og frist ([EO-U49](plans/vedtak.md#eo-u49) punkt 41). TE: ingen aksept. Uenighet om et utsagn
+  går i en ny KOE som bestrider det (EO-U49 punkt 29–35). BH: hvilke KOE-saker endringsordren
   omfatter, før utstedelse.
 - **Predikat:**
   - En endringsordre omfatter én eller flere hele KOE-saker. En KOE-sak kan
     inngå når grunnlaget er sendt, også uten registrert enighet
     ([MM-U34](plans/vedtak.md#mm-u34) punkt 20). Unntatt er en sak der TE har godtatt avslaget på
-    grunnlaget eller trukket grunnlaget ([GR-U27](plans/vedtak.md#gr-u27)). Et frafall etter
+    grunnlaget eller trukket grunnlaget, til saken er åpen igjen
+    ([OV-U146](plans/vedtak.md#ov-u146) punkt 3). Et frafall etter
     § 32.3 c hindrer ikke ([GR-U28](plans/vedtak.md#gr-u28)).
-  - En KOE-sak inngår i høyst én endringsordre ([EO-U3](plans/vedtak.md#eo-u3)).
+  - En KOE-sak inngår i høyst én endringsordre (EO-U49 punkt 7).
   - Endringsordren BH sender i EO-saken, lukker hver KOE-sak den omfatter, også
-    når uenigheten består (EO-U3, MM-U34 punkt 19). Godkjenningen av grunnlaget
+    når uenigheten består (EO-U49 punkt 9). Godkjenningen av grunnlaget
     alene lukker ikke saken ([EO-U12](plans/vedtak.md#eo-u12)).
-  - BH reviderer bare en bestridt endringsordre (EO-U4). En akseptert
-    endringsordre er endelig.
+  - Endringsordren revideres ikke. BH svarer på en bestridelse med en ny endringsordre
+    (EO-U49 punkt 41). Bestridelsen følger posten ([EO-U76](plans/vedtak.md#eo-u76)).
 - **Appen avgjør ikke:** om en endring er innenfor § 31.1 (sammenheng med
   kontrakten, 15 %-grensen). Om endringsordren endrer det som er avtalt
-  (EO-U8, [MM-U12](plans/vedtak.md#mm-u12)).
+  ([MM-U60](plans/vedtak.md#mm-u60) punkt 8).
 - **Appen:** *utlede.* For brev fra appen sørger appen for § 31.3 (fullmakt i
   godkjenningsflyten, GFK-06).
-- **Vedtak:** [EO-U1](plans/vedtak.md#eo-u1), endret av MM-U34 punkt 21. [EO-U3](plans/vedtak.md#eo-u3), endret av
-  MM-U34 punkt 19 og presisert av [EO-U11](plans/vedtak.md#eo-u11) og [EO-U12](plans/vedtak.md#eo-u12).
-  [EO-U4](plans/vedtak.md#eo-u4) (merknaden 10.10: presisert av EO-U8). [EO-U8](plans/vedtak.md#eo-u8), endret av
-  MM-U34 punkt 23. [MM-U33](plans/vedtak.md#mm-u33) punkt 6. [MM-U34](plans/vedtak.md#mm-u34) punkt 19–23, som
-  opphever EO-U2, EO-U5, EO-U6, EO-U7, EO-U9 og EO-U10. [GR-U27](plans/vedtak.md#gr-u27).
-  [GR-U28](plans/vedtak.md#gr-u28). TFR-02
-  (23.09). Vedtaket 29.09 om at en EO-sak kan følge av en KOE-sak, men ikke
-  erstatte den. B-02 punkt 3 (23.09). GFK-06 (23.09 og 24.09).
-  [GR-U13](plans/vedtak.md#gr-u13).
+- **Vedtak:** [EO-U49](plans/vedtak.md#eo-u49), som tar over for de tidligere vedtakene om endringsordren.
+  [EO-U73](plans/vedtak.md#eo-u73)–[EO-U76](plans/vedtak.md#eo-u76).
+  [OV-U144](plans/vedtak.md#ov-u144). [OV-U146](plans/vedtak.md#ov-u146).
+  [GR-U41](plans/vedtak.md#gr-u41) punkt 5. [GR-U42](plans/vedtak.md#gr-u42). Vedtaket 29.09 om
+  at
+  en EO-sak kan følge av en KOE-sak, men ikke erstatte den. B-02 punkt 3 (23.09).
+  GFK-06 (23.09 og 24.09).
 - **Kjernen i dag:** delvis. En godkjenning fra appen som er en endringsordre,
   sier at endringen kreves og hva den går ut på ([GR-U14](plans/vedtak.md#gr-u14)); et krav som følger
   av en endringsordre, identifiserer den ([GR-U16](plans/vedtak.md#gr-u16)). Kandidatkontrollen finnes som predikat
   (`kanInngaaIEo` i [`utledning.ts`](../kjerne/spor/forhold/utledning.ts)), men kalles ikke av
   kjernen: grunnlaget er sendt, TE har ikke godtatt avslaget på grunnlaget, og
   grunnlaget er ikke trukket. Ikke bygget: EO-saken, livsløpet, tilknytningen mellom
-  saker, unntaket for en sak som alt er omfattet av en endringsordre (EO-U3) og
+  saker, unntaket for en sak som alt er omfattet av en endringsordre (EO-U49 punkt 7) og
   lukkingen med endringsordren (#1378).
 
 ### Endringsordre som svar på grunnlaget og etter frafall
@@ -811,20 +815,17 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
   på grunnlaget når BH ikke har svart (KA-U12). BH: endringsordre for utført
   arbeid etter frafall, i en EO-sak som omfatter KOE-saken ([GR-U28](plans/vedtak.md#gr-u28)).
 - **Predikat:**
-  - Endringsordren omfatter hele KOE-saken og lukker den, som andre
-    endringsordrer ([MM-U34](plans/vedtak.md#mm-u34) punkt 22). Revisjon følger EO-U4.
+  - Endringsordren omfatter hele KOE-saken og lukker den, som andre endringsordrer (EO-U49 punkt
+    9 og 15). Den revideres ikke (EO-U49 punkt 41).
   - Et frafall hindrer ikke at KOE-saken inngår i endringsordren. Krav knyttet til
     det utførte arbeidet og frist behandles i KOE-saken (GR-U28).
 - **Appen avgjør ikke:** om endringsordren dekker det utførte arbeidet.
 - **Appen:** *utlede* (§ 32.3 første ledd a og c, [VS-U3](plans/vedtak.md#vs-u3)).
-- **Vedtak:** [OV-U2](plans/vedtak.md#ov-u2): første versjon. [MM-U34](plans/vedtak.md#mm-u34) punkt 22, som opphever
-  EO-U6, EO-U7 og EO-U9. [KA-U12](plans/vedtak.md#ka-u12)
-  (merknadene 10.10: KA-U15, KA-U17 og GR-U13; endret av MM-U34 punkt 22).
+- **Vedtak:** [OV-U140](plans/vedtak.md#ov-u140): første versjon.
+  [EO-U49](plans/vedtak.md#eo-u49) punkt 1, 5, 9 og 15.
   [KA-U14](plans/vedtak.md#ka-u14).
-  [GR-U3](plans/vedtak.md#gr-u3), endret av [GR-U28](plans/vedtak.md#gr-u28).
-  [EO-U3](plans/vedtak.md#eo-u3). [EO-U12](plans/vedtak.md#eo-u12).
-  [EO-U1](plans/vedtak.md#eo-u1) og vedtaket
-  29.09: en endringsordrehendelse avvises i KOE-saken, så raden i KOE-saken kan
+  [GR-U41](plans/vedtak.md#gr-u41) punkt 5. EO-U49 punkt 1 og vedtaket 29.09: en
+  endringsordrehendelse avvises i KOE-saken, så raden i KOE-saken kan
   bare være et grunnlagssvar. Lagringen av relasjoner mellom saker er B-01 i
   3.4 (se «Første versjon av TS-stien»).
 - **Kjernen i dag:** `kanInngaaIEo` hindrer ikke en sak med frafall (GR-U28). Ikke
@@ -841,98 +842,56 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
 - **Predikat:**
   - Enighet ved aksept eller sammenfall. Den er betinget til grunnlaget er
     avklart, og deretter virksom.
-  - En ny kravversjon og et nytt svar godtas også i et spor med registrert
-    enighet, fram til endringsordren ([MM-U34](plans/vedtak.md#mm-u34) punkt 9). Løsningen avgjør
-    ikke om enigheten står (MM-U12). Kjernen sperrer fortsatt når kravene er
-    avgjort (`KRAVENE_AVGJORT`, #1376).
-  - Kravene er avgjort når grunnlaget er avklart, hvert spor er trukket eller
-    har en virksom enighet, og ingen spor kan sendes.
+  - En ny kravversjon og et nytt svar godtas også i et spor med registrert enighet og når
+    kravene er avgjort, fram til endringsordren ([KA-U52](plans/vedtak.md#ka-u52) punkt 5 og 6,
+    [HF-U36](plans/vedtak.md#hf-u36) punkt 3). Løsningen avgjør ikke om enigheten står (MM-U60
+    punkt 8).
+  - Kravene er avgjort når grunnlaget er avklart, TE har sendt minst ett krav om vederlag eller
+    frist, og hvert slikt krav er trukket eller har registrert enighet om byggherrens gjeldende
+    svar ([MM-U62](plans/vedtak.md#mm-u62) punkt 4). Det sperrer ingen handling (punkt 5).
   - Et sendt brev beholder virkningen det hadde da det ble sendt. Utfallet
     utledes av de frosne standpunktene.
-  - Et registrert brev med noe appen ikke kan uttrykke, sperrer bindende
-    handlinger som bygger på det ([KA-U16](plans/vedtak.md#ka-u16)).
-  - En regelendring og registrert korrespondanse følger [B-10](plans/vedtak.md#b-10),
-    [MM-U16](plans/vedtak.md#mm-u16) og [MM-U17](plans/vedtak.md#mm-u17).
+  - Et brev lagt til merkes ikke for et forbehold, og ingen handling sperres fordi det
+    har et ([KA-U87](plans/vedtak.md#ka-u87) punkt 10).
+  - En regelendring og registrert korrespondanse følger [B-10](plans/vedtak.md#b-10) og
+    [MM-U60](plans/vedtak.md#mm-u60) punkt 9–20.
 - **Appen avgjør ikke:** hva parten mener med et forbehold. Hva «ingen krav»
-  gir avkall på, står i [KA-U17](plans/vedtak.md#ka-u17) og [KA-U25](plans/vedtak.md#ka-u25). Om et senere krav er avskåret, avgjør appen
+  gir avkall på, står i [HF-U35](plans/vedtak.md#hf-u35) punkt 7. Om et senere krav er avskåret, avgjør appen
   ikke.
 - **Appen:** *utlede.*
 - **Vedtak:**
-  - [KA-U1](plans/vedtak.md#ka-u1) (merknaden 09.10);
-  - [KA-U2](plans/vedtak.md#ka-u2);
-  - [KA-U3](plans/vedtak.md#ka-u3) (merknaden 09.10);
-  - [KA-U5](plans/vedtak.md#ka-u5) (merknaden 08.10);
-  - [KA-U6](plans/vedtak.md#ka-u6) (merknaden 10.10: KA-U14);
-  - [MM-U34](plans/vedtak.md#mm-u34) punkt 9, som opphever KA-U7;
-  - [KA-U10](plans/vedtak.md#ka-u10) (merknaden 09.10: MM-U11);
-  - [KA-U11](plans/vedtak.md#ka-u11);
-  - [KA-U12](plans/vedtak.md#ka-u12) og [KA-U15](plans/vedtak.md#ka-u15) (merknadene 10.10: KA-U16 og KA-U17);
-  - [KA-U16](plans/vedtak.md#ka-u16) og [KA-U17](plans/vedtak.md#ka-u17);
-  - [GR-U7](plans/vedtak.md#gr-u7) (merknaden 10.10: KA-U16);
-  - [GR-U8](plans/vedtak.md#gr-u8) og [GR-U10](plans/vedtak.md#gr-u10), endret av GR-U13;
-  - [MM-U3](plans/vedtak.md#mm-u3) (merknaden 09.10: KA-U10);
-  - [MM-U9](plans/vedtak.md#mm-u9), som opphever MM-U4–MM-U6 (merknadene 10.10: MM-U12 og MM-U17);
-  - [MM-U11](plans/vedtak.md#mm-u11) (merknadene 10.10: GR-U12, HF-U2 og MM-U12);
-  - [MM-U2](plans/vedtak.md#mm-u2) (merknaden 10.10) og [MM-U14](plans/vedtak.md#mm-u14);
-  - [HF-U1](plans/vedtak.md#hf-u1) og [HF-U2](plans/vedtak.md#hf-u2);
-  - [B-10](plans/vedtak.md#b-10) med [MM-U15](plans/vedtak.md#mm-u15)–[MM-U17](plans/vedtak.md#mm-u17).
+  - [KA-U88](plans/vedtak.md#ka-u88) (byggherrens standpunkt, aksepten og enigheten), med
+    [KA-U92](plans/vedtak.md#ka-u92);
+  - [KA-U52](plans/vedtak.md#ka-u52) (kravversjonen) og [KA-U2](plans/vedtak.md#ka-u2);
+  - [KA-U51](plans/vedtak.md#ka-u51) (trekket) og [HF-U35](plans/vedtak.md#hf-u35) («ingen
+    krav», avkall og godtatt avslag);
+  - [HF-U36](plans/vedtak.md#hf-u36) (byggherrens nye svar);
+  - [KA-U87](plans/vedtak.md#ka-u87) (vilkår og forbehold);
+  - [MM-U62](plans/vedtak.md#mm-u62) (kravene er avgjort);
+  - [OV-U144](plans/vedtak.md#ov-u144), [OV-U146](plans/vedtak.md#ov-u146),
+    [OV-U147](plans/vedtak.md#ov-u147) og [OV-U148](plans/vedtak.md#ov-u148) (sperret, avsluttet
+    og åpen igjen);
+  - [MM-U60](plans/vedtak.md#mm-u60) (det sendte brevet og regelendringer),
+    [B-10](plans/vedtak.md#b-10) og [MM-U15](plans/vedtak.md#mm-u15);
+  - [MM-U43](plans/vedtak.md#mm-u43) (saker løsningen ikke forstår) og [HF-U1](plans/vedtak.md#hf-u1);
+  - [OV-U123](plans/vedtak.md#ov-u123) (brev sendt utenfor løsningen).
 - **Kjernen i dag:** bygget for aksept, sammenfall, betinget og virksom enighet,
   «avklart», trekk, revisjon, kravene avgjort og saker som ikke er forstått
   (`Enighet` i [`utledning/typer.ts`](../kjerne/utledning/typer.ts), `enighetensVirkning` og `kraveneErAvgjort` i
   [`predikater.ts`](../kjerne/utledning/predikater.ts); `lesJournal` i [`leser.ts`](../kjerne/format/leser.ts)).
-  Kommandoen `ingen_krav` er bygget (KA-U12, KA-U15, KA-U17), uten fritekst (KA-U22).
-  KA-U16 og KA-U20: opplysningen `kan_ikke_uttrykkes` med sporene den gjelder, i det
-  registrerte brevet eller senere fra en av partene, og utsagnet `avklaring` fra
-  avsenderen. `forbehold` er sann i sporene merkingen oppgir til avsenderen avklarer
-  den eller sender et nytt krav eller svar med virkning i sporet etter brevet, også når
-  elementet i brevet er uten virkning. Da sperres aksepten, endringsordren og trekk som
-  rammer en enighet i sporene; utledningen ellers er uendret, også om godkjenningen er
-  en endringsordre (KA-U26, KA-U28). MM-U18 (#326): en hendelse som ikke er registrert
-  korrespondanse og strider mot en enighet, et frafall, et trekk, «ingen krav» eller en
-  lukket sak, gjør saken ikke forstått, og et sammenfall som ikke stemmer med
-  standpunktene i brevet, likeså. Det gjelder også et svar eller en aksept i et
-  trukket spor ([MM-U20](plans/vedtak.md#mm-u20),
-  #405). I registrert korrespondanse får elementet ingen
-  virkning (`utenVirkning`), unntatt et svar uten sammenfall i et trukket spor
-  (`bareUregistrert`, arbeidsvalget 12.10 under). Kontrollen leser journalen før hvert dokument og gjelder
-  bare vedtakene om enighet og lukking; at en aksept av et merket svar avvises, er et
-  vilkår for å sende og står i forutsetningene, ikke i kontrollen. Ikke bygget: B-10 utover versjonene i formatet
-  ([#316](https://github.com/khjohns/endringsmeldinger/issues/316)) og registreringen
-  (#310). Brevteksten står i «Brevteksten».
-- **Arbeidsvalg 12.10 ([MM-U19](plans/vedtak.md#mm-u19), [MM-U20](plans/vedtak.md#mm-u20),
-  [#405](https://github.com/khjohns/endringsmeldinger/issues/405)):** et registrert brev i et
-  trukket spor behandles slik MM-U19 lyder. En aksept, eller et svar med sammenfall,
-  skaper en enighet vedtakene ikke tillater, og blir uten virkning. Et svar uten
-  sammenfall, som et avslag eller et frafall av pålegget etter et trekk av
-  grunnlaget, leses med virkning, fordi et trekk bare er TEs avkall på eget krav
-  ([KA-U14](plans/vedtak.md#ka-u14), [GR-U9](plans/vedtak.md#gr-u9)). Å gjøre også det uten virkning
-  ville utvidet MM-U19 og krever et vedtak. En godkjenning etter trekk vises som
-  uten virkning i saken; appen sier ikke at brevet ikke er en endringsordre
-  (KA-U14).
-- **Vedtak 11.10:** [MM-U19](plans/vedtak.md#mm-u19)
-  (registrerte brev i samme klasse som MM-U18), [KA-U26](plans/vedtak.md#ka-u26)
-  (hva merkingen sperrer), [KA-U27](plans/vedtak.md#ka-u27)
-  (sperren for trekk, snevret inn av [KA-U30](plans/vedtak.md#ka-u30) til sporene merkingen gjelder), [KA-U28](plans/vedtak.md#ka-u28)
-  (avklaringen når kravene er avgjort) og [KA-U29](plans/vedtak.md#ka-u29)
-  (utsagnene etter et godtatt avslag). At brevet ikke regnes som en ubetinget
-  godkjenning, gir sperren i KA-U16 selv; merknaden i GR-U7 sier at brevet «er ikke en
-  ubetinget godkjenning», og «avklart» defineres av standpunktene (MM-U13).
-- **Arbeidsvalg 11.10 (prinsipp 6):** merkingen er en opplysning om brevet, som
-  opplysningen om § 31.3, så motparten bestrider den med bestridelsen som finnes
-  (MM-U7). Sperren følger sporene merkingen oppgir (KA-U26).
-- **Arbeidsvalg 11.10 (KA-U20, prinsipp 3):** «et nytt utsagn fra den som sendte brevet»
-  leses per spor: en avklaring, eller et krav eller svar med virkning fra avsenderen i
-  sporet, sendt etter brevet. Et svar i brevet som fortsatt gjelder i et annet spor,
-  holder ikke sperren i live, og et utsagn fra motparten opphever den ikke.
-- **Arbeidsvalg 11.10 (KA-U11, MM-U7):** innsigelse, protest og påberopt passivitet
-  godtas når kravene er avgjort, som bestridelsen (se KA-U29).
+  Kommandoen `ingen_krav` avvises i første versjon (OV-U7). En hendelse som strider mot en
+  enighet eller mot at et krav er falt bort, gjør saken ikke forstått når den ikke er et brev
+  lagt til, og i et brev lagt til får elementet ingen virkning ([MM-U43](plans/vedtak.md#mm-u43) punkt 6–9).
+  Radene KA-35–KA-41 i [domenetabellen](domenetabell/README.md) har tilfellene.
 
 ## Brevteksten
 
 Teksten i et brev appen sender ([#369](https://github.com/khjohns/endringsmeldinger/issues/369)).
 Ordlyden er [LV-U4](plans/vedtak.md#lv-u4) og [LV-U5](plans/vedtak.md#lv-u5), med [GR-U14](plans/vedtak.md#gr-u14) og [GR-U16](plans/vedtak.md#gr-u16); kravet til
-begrunnelse og beskrivelse er [KA-U31](plans/vedtak.md#ka-u31)–[KA-U33](plans/vedtak.md#ka-u33), [KA-U24](plans/vedtak.md#ka-u24) og
-[GR-U15](plans/vedtak.md#gr-u15). Den senere begrunnelsen har ordlyden i [KA-U34](plans/vedtak.md#ka-u34). Arbeidsvalgene under følger av vedtakene de viser til.
+begrunnelse og beskrivelse er [KA-U46](plans/vedtak.md#ka-u46),
+[KA-U47](plans/vedtak.md#ka-u47), [KA-U33](plans/vedtak.md#ka-u33) og
+[GR-U15](plans/vedtak.md#gr-u15). Den senere begrunnelsen er et innlegg. Arbeidsvalgene under
+følger av vedtakene de viser til.
 
 - **Kjernen i dag:** bygget. Generatoren er `lagBrevtekst` i
   [`frosset/brevtekst.ts`](../kjerne/frosset/brevtekst.ts), kontrollene av
@@ -953,7 +912,7 @@ begrunnelse og beskrivelse er [KA-U31](plans/vedtak.md#ka-u31)–[KA-U33](plans/
   grunnlaget i samme brev eller til brevet det står i. Grunnlagssvaret er det i
   samme brev, ellers gjeldende svar før brevet. En revisjon viser til svaret den
   erstatter. Teksten fryses som den var ([MM-U9](plans/vedtak.md#mm-u9)).
-- **A3 ([MM-U17](plans/vedtak.md#mm-u17)):** et registrert brev får ingen tekst fra appen, og
+- **A3 ([MM-U60](plans/vedtak.md#mm-u60) punkt 18 og 19):** et registrert brev får ingen tekst fra appen, og
   `brevtekst` i leveringsoppdraget er `null`.
 - **A4 (LV-U2):** et brev med vedlegg får et avsnitt som lister dem. Det gjelder
   dokumentet, og leseren godtar et slikt avsnitt bare når brevet har vedlegg.
@@ -1009,13 +968,14 @@ begrunnelse og beskrivelse er [KA-U31](plans/vedtak.md#ka-u31)–[KA-U33](plans/
   varsel: byggherrens standpunkt om rettidighet gjelder det. Teksten i fristkravet
   endres ikke. Et fristkrav som oppgir en dato for varselet etter et varsel fra
   appen, avvises (`VARSEL_REGISTRERT`), fordi datoen er satt (SK-12).
-- **Arbeidsvalg 12.10 ([VS-U16](plans/vedtak.md#vs-u16), [#411](https://github.com/khjohns/endringsmeldinger/issues/411)):** er fristkravet
-  trukket, avvises varselet fra appen med `KRAV_TRUKKET`, som går foran, fordi sporet er
-  lukket (GR-U5, vedtaket om trukket krav 05.10). Registreringen av et varsel sendt
+- **Arbeidsvalg 12.10 ([VS-U16](plans/vedtak.md#vs-u16),
+  [#411](https://github.com/khjohns/endringsmeldinger/issues/411)):** et trukket fristkrav
+  lukker ikke sporet, og et nytt krav kan sendes (OV-U144 punkt 3). Registreringen av et varsel
+  sendt
   utenfor appen er uendret, også etter kravet: appen kontrollerer ikke datoen mot
   kravet, fordi datoen er partens opplysning og kan bestrides
   ([MM-U1](plans/vedtak.md#mm-u1), MM-U7), og et
-  varsel registrert etter et svar følger MM-U8.
+  varsel registrert etter et svar følger MM-U60 punkt 21–24.
 
 ---
 
