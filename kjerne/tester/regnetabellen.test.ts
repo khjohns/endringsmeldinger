@@ -871,6 +871,47 @@ describe('enigheten i rapporten og sakslisten når avslaget er godtatt (EO-U73 l
     ]);
   });
 
+  it('MM-U45 punkt 2: enigheten er ikke 0 kr når kravet mot den ene posten er avslått og den andre ikke har et fast beløp', async () => {
+    const steg = enige(
+      [
+        endringsordren(1, [], [post('V1', 180_000), post('V2', 50_000)]),
+        bestridelsen(2, 1, ['V1', 'V2']),
+        kravet(2, [
+          { belop: 300_000, bestrider: 'V1' },
+          { belop: 90_000, bestrider: 'V2' },
+        ]),
+      ],
+      {
+        spor: 'vederlag',
+        kravposter: [
+          { post: 'P1', vurdering: 'avslaatt' },
+          { post: 'P2', metode_akseptert: false, oensket_metode: 'regningsarbeid' },
+        ],
+      }
+    );
+    const { rapporten: enigheter, sakslisten } = await enighetene(steg, 'vederlag');
+    const enigheten = {
+      virkning: 'virksom',
+      beloep: null,
+      uten_fast_beloep: ['P2'],
+      avslaatt: [v1],
+    };
+    expect(enigheter).toEqual([enigheten]);
+    expect(sakslisten).toEqual(enigheten);
+  });
+
+  it('dagene i posten står også når kravet gjelder en annen frist enn posten har', async () => {
+    const krav = fristkravet(2, 40, {
+      frister: [{ frist_id: 2, dager: 40 }],
+      bekrefter_lavere_krav: true,
+    });
+    const steg = enige(bestridt(fristpost('F1', 20), krav), fristsvaret({ dager: 0 }));
+    const { rapporten: enigheter } = await enighetene(steg, 'frist');
+    expect(enigheter).toMatchObject([
+      { frister: [{ dager: null, avslaatt: [{ ...f1, frist: expect.any(String) }] }] },
+    ]);
+  });
+
   it('MM-U50 og D-8: enigheten om avslaget står også når byggherren har sendt et nytt svar', async () => {
     const steg = [
       ...enige(posten180(), avslaatt),

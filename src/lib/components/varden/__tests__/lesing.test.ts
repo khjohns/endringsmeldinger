@@ -245,6 +245,58 @@ describe('beløpet og kravpostene uten fast beløp i aksepten (OV-U73, svar 6 A 
     ]);
   });
 
+  it('0 kr står når en post skal bli 0 kr, også ved siden av en post uten fast beløp (EO-U73 ledd 2, #3308)', async () => {
+    const post = (navn: string, beloep: number) => ({
+      spor: 'vederlag',
+      gjelder: [],
+      oppgjoersform: 'tilbud',
+      navn,
+      omtale: `Arbeidet i ${navn}.`,
+      beloep,
+    });
+    const u = await utledning(
+      [
+        {
+          handling: 'utstede_endringsordre',
+          sak: 'EO-1',
+          sakstittel: 'Endringsordren',
+          omfatter: [],
+          beskrivelse: 'Endringen byggherren pålegger.',
+          poster: [post('V1', 180_000), post('V2', 50_000)],
+        },
+        {
+          ...PAABEROPELSE,
+          underkategori: 'endringsordre',
+          bestrider: { sak: 'EO-1', utsagn: ['V1', 'V2'] },
+        },
+        {
+          ...KRAVET,
+          kravposter: [
+            { belop: 300_000, bestrider: 'V1' },
+            { belop: 90_000, bestrider: 'V2' },
+          ],
+        },
+        brevet(
+          { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' },
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            kravposter: [
+              { post: 'P1', vurdering: 'delvis', godkjent_belop: 0, blir_null: true },
+              regningsarbeid('P2'),
+            ],
+          }
+        ),
+        AKSEPTEN,
+      ],
+      [minnebane({ sakskode: { kode: 'eo', loepenummer: 1 }, tom: true })]
+    );
+    expect(linjeneEtter(u)).toEqual([
+      `Partene er enige om en vederlagsjustering på ${kroner(0)} hvis du godtar svaret i brev 3.`,
+      'P2 har ikke et fast beløp prinsipalt og er ikke regnet med i beløpet.',
+    ]);
+  });
+
   it('kontrollsak: BH godkjenner begge kravpostene med fast sum, enigheten registreres uten aksept, og bare beløpet står', async () => {
     expect(await linjeneOmBeloepet([fastSum('P1'), fastSum('P2')], false)).toEqual([
       `Partene er enige om en vederlagsjustering på ${kroner(140000)} hvis du godtar svaret i brev 3.`,

@@ -11801,7 +11801,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3308a',
     feilklasse: 'enigheten er 0 kr når avslaget mot en bestridt post er godtatt (EO-U73 ledd 1)',
     fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [['avslaget?.heleKravet ? null : ', '']],
+    endringer: [['beloep: beloepet,', 'beloep: enighet.grunnlag.utfall.beloep ?? null,']],
     mal: ['RT-03: posten står på 180 000 kr', 'RT-17: fradraget på 100 000 kr står'],
   },
   {
@@ -11815,7 +11815,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3308c',
     feilklasse: 'et avslag mot én av to poster leses som avslag på hele kravet (EO-U75)',
     fil: `${K}/utledning/godtattavslag.ts`,
-    endringer: [['avslaatt.length === perPost.length', 'true']],
+    endringer: [['resten.some((k) =>', '[].some((k) =>']],
     mal: ['EO-U75: bare posten med avslått krav står som før'],
   },
   {

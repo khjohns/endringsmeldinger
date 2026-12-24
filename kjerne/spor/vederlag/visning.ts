@@ -3,7 +3,7 @@
  * varselet etter § 34.1.2. `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
-import { vederlagsavslaget, type PostMedBeloep } from '../../utledning/godtattavslag.ts';
+import { vederlagetIEnigheten, type PostMedBeloep } from '../../utledning/godtattavslag.ts';
 import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
@@ -182,7 +182,7 @@ export interface BeloepeneIEnigheten {
   uten_fast_beloep: string[];
   /**
    * Bare når kravet mot det bestridte i en endringsordre er avslått: postene som står som før
-   * (EO-U73 ledd 1). `beloep` er `null` når hele kravet er avslått.
+   * (EO-U73 ledd 1). `beloep` er `null` når ingen av de andre postene har et fast beløp.
    */
   avslaatt?: PostMedBeloep[];
 }
@@ -213,12 +213,11 @@ function beloepeneIEnigheten(
   enighet: EnighetIRapporten['enighet'],
   krav: Utledning['spor']['vederlag']['krav']
 ): BeloepeneIEnigheten {
-  const { utfall } = enighet.grunnlag;
-  const avslaget = vederlagsavslaget(u, enighet);
+  const { beloep: beloepet, avslaatt } = vederlagetIEnigheten(u, enighet);
   return {
-    beloep: avslaget?.heleKravet ? null : (utfall.beloep ?? null),
-    uten_fast_beloep: posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav),
-    ...(avslaget && { avslaatt: avslaget.staar }),
+    beloep: beloepet,
+    uten_fast_beloep: posteneUtenFastBeloep(enighet.grunnlag.utfall.uten_fast_beloep ?? [], krav),
+    ...(avslaatt && { avslaatt }),
   };
 }
 
@@ -295,11 +294,9 @@ export function vederlagetIRapporten(
       ),
     },
     svar: vederlagssvaretIRapporten(u),
-    enigheter: enigheter.map(({ enighet, virkning, svar, kravet }) => ({
+    enigheter: enigheter.map(({ enighet, virkning, kravet }) => ({
       virkning,
       ...beloepeneIEnigheten(u, enighet, [kravet]),
-      // MM-U45 punkt 2: utfallet har 0 når ingen av postene har et fast beløp.
-      ...(beloepeneILaget(svar, 0).beloep === null ? { beloep: null } : {}),
     })),
   };
 }

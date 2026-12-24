@@ -80,10 +80,10 @@ export const AVSLAGET_GODTATT = 'Avslaget godtatt';
  * fortid, fordi posten kan være erstattet etterpå (MM-U50).
  */
 export const bleStaaende = (
-  { navn, endringsordre }: Pick<StaaendePost, 'navn' | 'endringsordre'>,
+  { navn, endringsordre, frist }: Pick<StaaendePost, 'navn' | 'endringsordre'> & { frist?: string },
   verdi: string | null
 ): string =>
-  `${navn} i ${endringsordre} ble stående ${verdi === null ? 'uten beløp' : `på ${verdi}`}`;
+  `${navn} i ${endringsordre} ble stående ${verdi === null ? 'uten beløp' : `på ${verdi}`}${frist ? ` for ${frist}` : ''}`;
 
 /** Merket når totalentreprenøren har trukket påberopelsen eller godtatt avslaget (MM-U45 punkt 8). */
 const SAKSMERKENE: Partial<Record<Saksbetegnelse, string>> = {

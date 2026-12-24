@@ -2,7 +2,7 @@
 
 import type { Krav } from '#kjerne/typer.ts';
 import type { Enighet, Utledning } from '#kjerne/utledning/typer.ts';
-import { vederlagsavslaget } from '#lib/kjernesak/kontekst.svelte.ts';
+import { vederlagetIEnigheten } from '#lib/kjernesak/kontekst.svelte.ts';
 import { kravposterUtenFastBeloep, type Brevet } from './lesing';
 import { STILLING } from './tekster';
 
@@ -18,13 +18,12 @@ export function vederlagetIAksepten(
   svarbrevet: Brevet
 ): string[] {
   if (enighet?.grunnlag.utfall.beloep === undefined) return [];
-  const { utfall } = enighet.grunnlag;
-  const avslaget = vederlagsavslaget(u, enighet);
-  const staar = (avslaget?.staar ?? []).map((p) => STILLING.staarSomFoer(p));
+  const { beloep, avslaatt, heleKravetAvslaatt } = vederlagetIEnigheten(u, enighet);
+  const uten = kravposterUtenFastBeloep(enighet.grunnlag.utfall, krav);
   return [
-    ...(avslaget?.heleKravet
+    ...(heleKravetAvslaatt
       ? [STILLING.avslaget(svarbrevet)]
-      : STILLING.beloepet(utfall.beloep!, kravposterUtenFastBeloep(utfall, krav), svarbrevet)),
-    ...staar,
+      : STILLING.beloepet(beloep, uten, svarbrevet)),
+    ...(avslaatt ?? []).map((p) => STILLING.staarSomFoer(p)),
   ];
 }

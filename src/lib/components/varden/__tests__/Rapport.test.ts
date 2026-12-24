@@ -179,12 +179,27 @@ describe('rapportsiden (BF-53)', () => {
     expect(vederlag({ beloep: 0 }), 'posten skal bli 0 kr').toEqual([['0 kr']]);
 
     const navn = { id: 'x', betegnelse: 'Overtakelse', siste_betegnelse: 'Overtakelse' };
-    const frister = [{ ...navn, dager: null, avslaatt: [{ ...v1, navn: 'F1', dager: 20 }] }];
+    const frister = [
+      {
+        ...navn,
+        dager: null,
+        avslaatt: [
+          { ...v1, navn: 'F1', dager: 20 },
+          { ...v1, navn: 'F2', dager: 5, frist: 'Tett bygg' },
+        ],
+      },
+    ];
     expect(
       med({
         frist: { ...rad.frist, krav: null, svar: null, enigheter: [{ ...enighet, frister }] },
       })('enighetFrist')
-    ).toEqual([['Avslaget godtatt', 'F1 i EO-14 ble stående på 20 dager']]);
+    ).toEqual([
+      [
+        'Avslaget godtatt',
+        'F1 i EO-14 ble stående på 20 dager',
+        'F2 i EO-14 ble stående på 5 dager for Tett bygg',
+      ],
+    ]);
   });
 
   it('dager byggherren ikke har oppgitt, vises som ukjent og ikke som avslått eller 0 (VS-U88 punkt 11)', () => {

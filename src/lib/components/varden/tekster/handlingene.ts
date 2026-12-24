@@ -121,10 +121,10 @@ export const STILLING = haerdet({
    * Beløpet i enigheten, og kravpostene uten fast beløp prinsipalt, som beløpet ikke regner med
    * (OV-U73, svar 6 A i #1663). Uten noe fast beløp står bare kravpostene, ikke 0 kr.
    */
-  beloepet: (beloep: number, uten: string[], b: Brevref): string[] => {
-    if (!uten.length) return [STILLING.beloep(beloep, b)];
+  beloepet: (beloep: number | null, uten: string[], b: Brevref): string[] => {
+    if (!uten.length) return [STILLING.beloep(beloep ?? 0, b)];
     const liste = uten.length > 1 ? `${uten.slice(0, -1).join(', ')} og ${uten.at(-1)}` : uten[0];
-    return beloep === 0
+    return beloep === null
       ? [
           `Godtar du, har ${liste} ikke et fast beløp prinsipalt, og dere er ikke enige om et beløp for ${uten.length > 1 ? 'dem' : 'den'}.`,
         ]
