@@ -342,7 +342,10 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
   };
   const regning = { oppgjoersform: 'regningsarbeid' };
   const justert = { oppgjoersform: 'enhetspriser', justert: true };
-  const varselet = () => document.querySelector('[id$="-varsel-P1-standpunkt"]')?.textContent;
+  const varselet = () =>
+    document
+      .querySelector('[id$="-varsel-P1-standpunkt"]')
+      ?.textContent.replace(/[^\S\u00a0]+/g, ' ');
   const punktene = () =>
     screen.getByRole('region', { name: 'Punktene i brevet' }).textContent ?? '';
   const postvurderingen = (sendt: TilBrevkontrollen[]) =>

@@ -3,8 +3,8 @@ import { medBeskrivelsen, VARSELTITTEL_I_TRAADEN } from '#kjerne/frosset/ordlyd.
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { SVARTITTEL_PAA_VARSELET, svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
-import { erKravpostvarselhjemmel, type Innsigelseshjemmel } from '#kjerne/typer.ts';
 import type {
+  Innsigelseshjemmel,
   Kravpost,
   Kravpostvarselhjemmel,
   Oppgjoersform,
@@ -162,10 +162,10 @@ export const SKJEMA = haerdet({
       : { foer: `${du} varselet kom for sent for`, kravposter, etter: '.' };
   },
   /** VS-U137 punkt 5: hvorfor innsigelsen ikke er fylt ut. For en kravpost sier spørsmålet det. */
-  innsigelsenGjaldt: ({ utfall, hjemmel }: Pick<Innsigelsesvisning, 'utfall' | 'hjemmel'>) => {
+  innsigelsenGjaldt: ({ utfall, hjemmel, iTideBetyr }: Innsigelsesvisning) => {
     if (utfall === 'vises')
       return `Innsigelsen gjelder ikke dette ${hjemmel === '33.6.1' ? 'kravet' : hjemmel === '33.6.2' ? 'svaret' : 'varselet'}.`;
-    if (utfall === 'staar' || erKravpostvarselhjemmel(hjemmel)) return '';
+    if (utfall === 'staar' || iTideBetyr === 'gjelder_ikke') return '';
     return `Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
   },
   gjentarInnsigelsen: 'Svaret gjentar innsigelsen.',

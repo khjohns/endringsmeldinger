@@ -374,8 +374,7 @@
       {:else}
         <!-- En innsigelse som står, er en setning, ikke et valg (`Varselstandpunkt`). -->
         {@const hoved = i.art === 'varsel' && i.hjemmel === '34.1.2' && hjemmel !== '34.1.2'}
-        <a
-          href={`#${uid}-${hoved ? 'hovedvarsel' : 'varsel'}${(hoved ? hovedvarseletFoer : foer)?.iTide === false ? '-standpunkt' : ''}`}
+        <a href={`#${uid}-${hoved ? 'hovedvarsel' : 'varsel'}`}
           >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : hjemmel)}</a
         >
       {/if}

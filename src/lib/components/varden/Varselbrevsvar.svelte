@@ -367,8 +367,7 @@
           <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
         {:else}
           {@const hoved = i.art === 'varsel' && i.hjemmel === '34.1.2' && v.hjemmel !== '34.1.2'}
-          <a
-            href={`#${id}-${hoved ? 'hovedvarsel' : 'varsel'}${(hoved ? hovedvarseletFoer : foer)?.iTide === false ? '-standpunkt' : ''}`}
+          <a href={`#${id}-${hoved ? 'hovedvarsel' : 'varsel'}`}
             >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : v.hjemmel)}</a
           >
         {/if}

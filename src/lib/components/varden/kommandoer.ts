@@ -176,7 +176,9 @@ export const varseletIValgene = (
   v: Postvalg,
   sendt: string | null = null,
   innsigelsene = innsigelseneSomStaar(u, sendt),
-  uavklarte: ReadonlyMap<string, unknown> = uavklarteForPostene(u, sendt)
+  uavklarte: ReadonlyMap<string, unknown> = uavklarteForPostene(
+    tidligereInnsigelser(u, 'vederlag', sendt)
+  )
 ): boolean | null => {
   const staar = innsigelsenStaar(innsigelsene, post);
   if (sendt !== null && staar) return v.tausOmVarselet ? null : v.varsletITide;
@@ -400,8 +402,8 @@ function vurderingene(
 ): Svarvurdering {
   const poster = kravposterI(krav);
   const saerskilt = produktivitetspostI(krav);
-  const uavklarte = uavklarteForPostene(u, sendt);
   const ved = tidligereInnsigelser(u, 'vederlag', sendt);
+  const uavklarte = uavklarteForPostene(ved);
   const iTide = (hjemmel: '34.1.2' | '34.1.3', valgt: boolean | null) =>
     medInnsigelsen(valgt, innsigelseneVed(ved, hjemmel), sendt !== null);
   const saerskiltvalget = v.saerskilt ?? tomtSaerskilt();

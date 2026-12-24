@@ -143,8 +143,8 @@
             l.standpunkt.gjelder === p.post.id
         )?.vilkaar ?? []);
 
-  const uavklarte = $derived(uavklarteForPostene(u));
   const innsigelsene = $derived(innsigelseneISkjemaet(u, 'vederlag'));
+  const uavklarte = $derived(uavklarteForPostene(innsigelsene));
   /** VS-U137 punkt 12: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
   const standpunktteksten = (s: Standpunkt): string => {
     const post =
@@ -327,8 +327,7 @@
           <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
         {:else}
           {@const hoved = i.art === 'varsel' && i.hjemmel === '34.1.2'}
-          <a
-            href={`#${hoved ? `${uid}-hovedvarsel` : `${id}-varsel`}${(hoved ? hovedvarseletFoer : p.foer)?.iTide === false ? '-standpunkt' : ''}`}
+          <a href={`#${hoved ? `${uid}-hovedvarsel` : `${id}-varsel`}`}
             >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : p.hjemmel)}</a
           >
         {/if}

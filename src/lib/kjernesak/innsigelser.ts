@@ -3,7 +3,7 @@
  * bestemmelsene (#3454).
  */
 
-import { erKravpostvarselhjemmel, type Innsigelseshjemmel, type Spor } from '#kjerne/typer.ts';
+import type { Innsigelseshjemmel, Spor } from '#kjerne/typer.ts';
 import type { TidligereInnsigelse as InnsigelsenIKjernen } from '#kjerne/utledning/innsigelser.ts';
 import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -17,6 +17,7 @@ export interface TidligereInnsigelse {
   /** Varselet, eller kravposten når varselet er for en. */
   gjelder: string;
   utfall: InnsigelsenIKjernen['utfall'];
+  iTideBetyr: InnsigelsenIKjernen['iTideBetyr'];
   gjaldt: InnsigelsenGjaldt;
   /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
   annetVarsel: string | null;
@@ -35,10 +36,11 @@ export const tidligereInnsigelser = (
   svaretGjelder?: string
 ): TidligereInnsigelse[] =>
   innsigelseneVedVarslene(u, spor, sendt, svaretGjelder).map(
-    ({ gjelder, hjemmel, utfall, dokument, dag, gjortGjeldendeFor, annetVarsel }) => ({
+    ({ gjelder, hjemmel, utfall, iTideBetyr, dokument, dag, gjortGjeldendeFor, annetVarsel }) => ({
       gjelder,
       hjemmel,
       utfall,
+      iTideBetyr,
       annetVarsel,
       gjaldt: annetVarsel
         ? 'annet_varsel'
@@ -52,17 +54,12 @@ export const tidligereInnsigelser = (
   );
 
 /** Innsigelsen som står, eller som byggherren må ta stilling til. */
-export const innsigelsenSomHindrer = <T extends Pick<TidligereInnsigelse, 'utfall'>>(
+export const innsigelsenSomHindrer = <T extends TidligereInnsigelse>(
   innsigelsene: readonly T[]
 ): T | undefined => innsigelsene.find((x) => x.utfall !== 'vises');
 
 /** Innsigelsen byggherren må ta stilling til for hver kravpost (VS-U137 punkt 5). */
-export const uavklarteForPostene = (
-  u: Utledning,
-  sendt: string | null = null
-): Map<string, TidligereInnsigelse> =>
-  new Map(
-    tidligereInnsigelser(u, 'vederlag', sendt)
-      .filter((x) => x.utfall === 'ta_stilling' && erKravpostvarselhjemmel(x.hjemmel))
-      .map((x) => [x.gjelder, x])
-  );
+export const uavklarteForPostene = <T extends TidligereInnsigelse>(
+  innsigelsene: readonly T[]
+): Map<string, T> =>
+  new Map(innsigelsene.filter((x) => x.iTideBetyr === 'gjelder_ikke').map((x) => [x.gjelder, x]));

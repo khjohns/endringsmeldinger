@@ -42,9 +42,8 @@
     gjentarInnsigelsen,
     innsigelseneISkjemaet,
     innsigelseneVed,
-    innsigelsenSomGisOpp,
-    medInnsigelsen,
-    varselspoersmaalet,
+    innsigelsespoersmaalet,
+    varselsvalget,
   } from './innsigelser';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
@@ -99,7 +98,6 @@
     SVARSKJEMA,
     grunntekst,
     innsigelsenOmVarselet,
-    oppgivelsestekst,
     standpunkttekst,
   } from './tekster';
 
@@ -190,46 +188,47 @@
   const utenValg = (stilles: boolean, iTide: boolean | null, taus: boolean) =>
     !!lagtTil && stilles && iTide === null && !taus;
   const innsigelsene = $derived(innsigelseneISkjemaet(u, 'frist', sendt));
-  const motVarselet = $derived(innsigelseneVed(innsigelsene, '33.4'));
-  const motForesporselssvaret = $derived(innsigelseneVed(innsigelsene, '33.6.2'));
-  const motDagene = $derived(innsigelseneVed(innsigelsene, '33.6.1'));
   $effect.pre(() => {
     foelgVarselspoersmaalet(
       valg,
-      varselspoersmaalet(varseletFoerBrevet(sakenPaaDagen(u, sendt), '33.4'), motVarselet),
+      innsigelsespoersmaalet(
+        varseletFoerBrevet(sakenPaaDagen(u, sendt), '33.4'),
+        innsigelseneVed(innsigelsene, '33.4')
+      ),
       { varselITide: null, taus: { ...valg.taus, varsel: false } }
     );
     foelgVarselspoersmaalet(
       valg,
-      varselspoersmaalet(foresporselenISvaret(u)?.gjelder ?? undefined, motForesporselssvaret),
+      innsigelsespoersmaalet(
+        foresporselenISvaret(u)?.gjelder ?? undefined,
+        innsigelseneVed(innsigelsene, '33.6.2')
+      ),
       { foresporselITide: null, taus: { ...valg.taus, foresporsel: false } },
       'foresporselspoersmaal'
     );
     foelgVarselspoersmaalet(
       valg,
-      varselspoersmaalet(krav.id, motDagene),
+      innsigelsespoersmaalet(krav.id, innsigelseneVed(innsigelsene, '33.6.1')),
       { spesifisertITide: null, taus: { ...valg.taus, spesifisering: false } },
       'spesifiseringsspoersmaal'
     );
   });
   // VS-U96 punkt 34. Utgangspunktet står ikke i `valg`, så det faller bort med innsigelsen.
-  const varselITide = $derived(medInnsigelsen(valg.varselITide, motVarselet, !!lagtTil));
-  const foresporselITide = $derived(
-    valg.begrunnelseIkkeSvar
-      ? null
-      : medInnsigelsen(valg.foresporselITide, motForesporselssvaret, !!lagtTil)
-  );
-  const spesifisertITide = $derived(medInnsigelsen(valg.spesifisertITide, motDagene, !!lagtTil));
-  /** Teksten når svaret gir opp innsigelsen etter `hjemmel`, ellers `null`. */
-  const oppgivelsen = (hjemmel: '33.4' | '33.6.2' | '33.6.1', iTide: boolean | null) => {
-    const x = innsigelsenSomGisOpp(iTide, innsigelseneVed(innsigelsene, hjemmel));
-    return x && oppgivelsestekst(hjemmel, x.brev, true);
-  };
+  const varslene = $derived({
+    '33.4': varselsvalget(innsigelsene, '33.4', valg.varselITide, !!lagtTil),
+    '33.6.2': varselsvalget(innsigelsene, '33.6.2', valg.foresporselITide, !!lagtTil),
+    '33.6.1': varselsvalget(innsigelsene, '33.6.1', valg.spesifisertITide, !!lagtTil),
+  });
+  const varselITide = $derived(varslene['33.4'].iTide);
+  const foresporselITide = $derived(valg.begrunnelseIkkeSvar ? null : varslene['33.6.2'].iTide);
+  const spesifisertITide = $derived(varslene['33.6.1'].iTide);
+  /** Det svaret gjør med innsigelsen etter § 33.6.2 der spørsmålet også har svaret «Ikke et svar». */
+  const svaretPaaInnsigelsen = $derived.by(() => {
+    if (!gjentarInnsigelsen(varslene['33.6.2'].innsigelsene, !!lagtTil)) return undefined;
+    if (foresporselITide === null) return '';
+    return foresporselITide ? SKJEMA.girOppInnsigelsen : SKJEMA.gjentarInnsigelsen;
+  });
   const hindringPunkt = $derived(hindringenEtter(paaDagen.paaberopelse));
-
-  /** Lenken til spørsmålet, eller til innsigelsen når svaret gjentar den og spørsmålet ikke står. */
-  const ankeret = (navn: string, ved: Parameters<typeof gjentarInnsigelsen>[0]) =>
-    `#${uid}-${navn}${gjentarInnsigelsen(ved, !!lagtTil) ? '-standpunkt' : ''}`;
 
   let valgtFrist = $state<string | null>(null);
   let postliste = $state<Postliste<Fristpost> | null>(null);
@@ -358,9 +357,9 @@
   const nyeStandpunkter = $derived(nyttSvar ? standpunktene(nyttSvar, etter!) : []);
   const oppgittI = (s: Standpunkt) =>
     s.art === 'spesifisering'
-      ? oppgivelsen('33.6.1', s.iTide)
+      ? varslene['33.6.1'].oppgivelse
       : s.art === 'rettidighet' && (s.hjemmel === '33.4' || s.hjemmel === '33.6.2')
-        ? oppgivelsen(s.hjemmel, s.iTide)
+        ? varslene[s.hjemmel].oppgivelse
         : null;
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
@@ -430,12 +429,11 @@
   const punktstatus = (punkt: string): string[] => {
     switch (punkt) {
       case '33.4':
-        if (oppgivelsen('33.4', varselITide)) return [oppgivelsen('33.4', varselITide)!];
+        if (varslene['33.4'].oppgivelse) return [varslene['33.4'].oppgivelse];
         if (valg.taus.varsel) return [LEGG_TIL.tausOmVarselet];
         return varselITide === null ? [] : [varselITide ? SKJEMA.komITide : SKJEMA.komForSent];
       case '33.6.2':
-        if (oppgivelsen('33.6.2', foresporselITide))
-          return [oppgivelsen('33.6.2', foresporselITide)!];
+        if (varslene['33.6.2'].oppgivelse) return [varslene['33.6.2'].oppgivelse];
         if (valg.taus.foresporsel) return [LEGG_TIL.tausOmForesporselen];
         return valg.begrunnelseIkkeSvar
           ? [FRISTSVAR.begrunnelseIkkeSvar]
@@ -448,8 +446,7 @@
           : [valg.hindret ? FRISTSVAR.hindret : FRISTSVAR.ikkeHindret];
       case 'spesifisering':
         if (valg.taus.spesifisering) return [LEGG_TIL.tausOmSpesifiseringen];
-        if (oppgivelsen('33.6.1', spesifisertITide))
-          return [oppgivelsen('33.6.1', spesifisertITide)!];
+        if (varslene['33.6.1'].oppgivelse) return [varslene['33.6.1'].oppgivelse];
         return spesifisertITide === null
           ? []
           : [spesifisertITide ? FRISTSVAR.spesifisertITide : FRISTSVAR.spesifisertForSent];
@@ -651,13 +648,13 @@
   {#if 'grunn' in f}
     <Forholdsgrunn grunn={f.grunn} brev={grunnlagsbrev!} {onforholdet} />
   {:else if f.innsigelse === '33.4'}
-    <a href={ankeret('varsel', motVarselet)}>{innsigelsenOmVarselet('33.4')}</a>
+    <a href={`#${uid}-varsel`}>{innsigelsenOmVarselet('33.4')}</a>
   {:else if f.innsigelse === '33.6.2'}
-    <a href={ankeret('foresporsel', motForesporselssvaret)}>{FRISTSVAR.innsigelsenForesporsel}</a>
+    <a href={`#${uid}-foresporsel`}>{FRISTSVAR.innsigelsenForesporsel}</a>
   {:else if f.innsigelse === 'hindring'}
     <a href={`#${uid}-hindret`}>{FRISTSVAR.standpunktetHindring}</a>
   {:else if spesifiseringen}
-    <a href={ankeret('spesifisert', motDagene)}>{FRISTSVAR.innsigelsenSpesifisering}</a>
+    <a href={`#${uid}-spesifisert`}>{FRISTSVAR.innsigelsenSpesifisering}</a>
   {:else}
     {FRISTSVAR.innsigelsenSpesifisering}
   {/if}
@@ -803,7 +800,7 @@
           bind:verdi={valg.varselITide}
           bind:taus={valg.taus.varsel}
           lagtTil={!!lagtTil}
-          innsigelsene={motVarselet}
+          innsigelsene={varslene['33.4'].innsigelsene}
           overskrift={`${uid}-sp-varsel`}
           feil={feil(`${uid}-varsel`)}
         />
@@ -834,17 +831,16 @@
           {#if ikkeSvarKanVelges}
             <TidligereInnsigelse
               id={`${uid}-foresporsel-standpunkt`}
-              innsigelsene={motForesporselssvaret}
-              overskrift={`${uid}-sp-foresporsel`}
-              iTide={foresporselITide}
-              lagtTil={!!lagtTil}
-              medLenken={false}
+              innsigelsene={varslene['33.6.2'].innsigelsene}
+              svaret={svaretPaaInnsigelsen}
             />
             <Valg
               navn={`${uid}-foresporsel`}
               spoersmaal={FRISTSVAR.begrunnelseSpoersmaal}
               beskrevetAv={[
-                motForesporselssvaret.length ? `${uid}-foresporsel-standpunkt` : undefined,
+                varslene['33.6.2'].innsigelsene.length
+                  ? `${uid}-foresporsel-standpunkt`
+                  : undefined,
                 foresporselBeskrevetAv,
               ]
                 .filter(Boolean)
@@ -871,7 +867,7 @@
               bind:verdi={valg.foresporselITide}
               bind:taus={valg.taus.foresporsel}
               lagtTil={!!lagtTil}
-              innsigelsene={motForesporselssvaret}
+              innsigelsene={varslene['33.6.2'].innsigelsene}
               overskrift={`${uid}-sp-foresporsel`}
               feil={feil(`${uid}-foresporsel`)}
             />
@@ -935,7 +931,7 @@
             bind:verdi={valg.spesifisertITide}
             bind:taus={valg.taus.spesifisering}
             lagtTil={!!lagtTil}
-            innsigelsene={motDagene}
+            innsigelsene={varslene['33.6.1'].innsigelsene}
             overskrift={`${uid}-sp-spesifisering`}
             feil={feil(`${uid}-spesifisert`)}
           />

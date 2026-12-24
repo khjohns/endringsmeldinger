@@ -50,12 +50,10 @@
   import Varseldatoer from './Varseldatoer.svelte';
   import { uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
   import {
-    gjentarInnsigelsen,
     innsigelseneISkjemaet,
     innsigelseneVed,
-    innsigelsenSomGisOpp,
-    medInnsigelsen,
-    varselspoersmaalet as spoersmaaletOmVarselet,
+    innsigelsespoersmaalet,
+    varselsvalget,
   } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
@@ -180,10 +178,8 @@
   };
   // Innsigelsene svaret leses med, for valget etter U-7 i BF-49.
   const innsigelsene = $derived(innsigelseneSomStaar(u, sendt));
-  const uavklarte = $derived(uavklarteForPostene(u, sendt));
   const innsigelseneVist = $derived(innsigelseneISkjemaet(u, 'vederlag', sendt));
-  const motHovedvarselet = $derived(innsigelseneVed(innsigelseneVist, '34.1.2'));
-  const motSaerskiltVarsel = $derived(innsigelseneVed(innsigelseneVist, '34.1.3'));
+  const uavklarte = $derived(uavklarteForPostene(innsigelseneVist));
   // Svarene på varselet etter § 34.1.3 annet ledd, med virkningen i nei-svaret (#3016).
   const svarOmSaerskiltVarsel = [
     { verdi: true, tekst: SKJEMA.ja },
@@ -217,14 +213,17 @@
   const saerskiltpost = $derived(produktivitetspostI(krav));
   const harPost = $derived(saerskiltpost !== undefined);
   const krevdISaerskilt = $derived(saerskiltpost?.beloep ?? 0);
-  const saerskiltITide = $derived(
-    medInnsigelsen(valg.saerskilt?.varsletITide ?? null, motSaerskiltVarsel, !!lagtTil)
-  );
-  /** Teksten når svaret gir opp innsigelsen etter punkt 34.1.2 eller 34.1.3, ellers `null`. */
-  const oppgivelsen = (hjemmel: '34.1.2' | '34.1.3', iTide: boolean | null) => {
-    const x = innsigelsenSomGisOpp(iTide, innsigelseneVed(innsigelseneVist, hjemmel));
-    return x && oppgivelsestekst(hjemmel, x.brev, true);
-  };
+  const varslene = $derived({
+    '34.1.2': varselsvalget(innsigelseneVist, '34.1.2', valg.iTide, !!lagtTil),
+    '34.1.3': varselsvalget(
+      innsigelseneVist,
+      '34.1.3',
+      valg.saerskilt?.varsletITide ?? null,
+      !!lagtTil
+    ),
+  });
+  const hovedvarseletITide = $derived(varslene['34.1.2'].iTide);
+  const saerskiltITide = $derived(varslene['34.1.3'].iTide);
   // Kjernen sier hva svaret ennå ikke kan gjelde: rigg og drift.
   const hinder = $derived(hindrerSvarPaaKravet(krav));
   const harRegel = $derived(poster.some(etterRegel));
@@ -255,13 +254,19 @@
     }
     foelgVarselspoersmaalet(
       valg,
-      spoersmaaletOmVarselet(varseletFoerBrevet(paaDagen, '34.1.2'), motHovedvarselet),
+      innsigelsespoersmaalet(
+        varseletFoerBrevet(paaDagen, '34.1.2'),
+        innsigelseneVed(innsigelseneVist, '34.1.2')
+      ),
       { iTide: null, tausOmHovedvarselet: false }
     );
     if (!harPost) return;
     foelgVarselspoersmaalet(
       (valg.saerskilt ??= tomtSaerskilt()),
-      spoersmaaletOmVarselet(varseletFoerBrevet(paaDagen, '34.1.3'), motSaerskiltVarsel),
+      innsigelsespoersmaalet(
+        varseletFoerBrevet(paaDagen, '34.1.3'),
+        innsigelseneVed(innsigelseneVist, '34.1.3')
+      ),
       { varsletITide: null, tausOmVarselet: false }
     );
   });
@@ -395,8 +400,8 @@
         return oppgivelsestekst(varselhjemmelFor(post)!, brevet(u, oppgitt.dokument)!, true, navn);
     }
     if (s.art === 'rettidighet' && (s.hjemmel === '34.1.2' || s.hjemmel === '34.1.3')) {
-      const oppgitt = oppgivelsen(s.hjemmel, s.iTide);
-      if (oppgitt) return oppgitt;
+      const { oppgivelse } = varslene[s.hjemmel];
+      if (oppgivelse) return oppgivelse;
     }
     const krevd = s.art === 'beloep' && !s.saerskilt && post ? krevdI(post) : undefined;
     return standpunkttekst(s, true, krevd, navn);
@@ -476,7 +481,7 @@
           ? LEGG_TIL.tausOmVarselet
           : null
         : saerskiltITide
-          ? (oppgivelsen('34.1.3', true) ?? SKJEMA.komITide)
+          ? (varslene['34.1.3'].oppgivelse ?? SKJEMA.komITide)
           : fastSumISaerskilt
             ? `${SKJEMA.komForSent}, ${SKJEMA.godkjennerEtterBegrensningen(somKroner(s.begrenset))}`
             : SKJEMA.komForSent;
@@ -555,7 +560,6 @@
       : null
   );
   const hovedvarselet = $derived(stilt(lagene, 'hovedkrav_varslet_i_tide'));
-  const hovedvarseletITide = $derived(medInnsigelsen(valg.iTide, motHovedvarselet, !!lagtTil));
   // Punktene i brevet skjemaet har spørsmål for: varselet etter § 34.1.2 og ett per kravpost
   // (LV-U78).
   const svartemaene = $derived(
@@ -623,7 +627,7 @@
                           ? []
                           : [
                               hovedvarseletITide
-                                ? (oppgivelsen('34.1.2', true) ?? SKJEMA.komITide)
+                                ? (varslene['34.1.2'].oppgivelse ?? SKJEMA.komITide)
                                 : SKJEMA.komForSent,
                             ]
                       : post
@@ -773,19 +777,11 @@
     <a href={`#${uid}-form-${post!.betegnelse}`}>{SKJEMA.standpunktetTilFormen}</a>
   {:else if f.innsigelse === '34.3.3'}
     <!-- En innsigelse som står, er en setning, ikke et valg (`Varselstandpunkt`). -->
-    <a
-      href={`#${uid}-varsel-${post!.betegnelse}${!lagtTil && varseletFoer(u, post!)?.iTide === false ? '-standpunkt' : ''}`}
-      >{innsigelsenOmVarselet('34.3.3')}</a
-    >
+    <a href={`#${uid}-varsel-${post!.betegnelse}`}>{innsigelsenOmVarselet('34.3.3')}</a>
   {:else if f.innsigelse === '34.1.3'}
-    <a
-      href={`#${uid}-saerskilt-itide${gjentarInnsigelsen(motSaerskiltVarsel, !!lagtTil) ? '-standpunkt' : ''}`}
-      >{innsigelsenOmVarselet('34.1.3')}</a
-    >
+    <a href={`#${uid}-saerskilt-itide`}>{innsigelsenOmVarselet('34.1.3')}</a>
   {:else}
-    <a href={`#${uid}-itide${gjentarInnsigelsen(motHovedvarselet, !!lagtTil) ? '-standpunkt' : ''}`}
-      >{innsigelsenOmVarselet('34.1.2')}</a
-    >
+    <a href={`#${uid}-itide`}>{innsigelsenOmVarselet('34.1.2')}</a>
   {/if}
 {/snippet}
 
@@ -1059,7 +1055,7 @@
           bind:verdi={valg.iTide}
           bind:taus={() => valg.tausOmHovedvarselet ?? false, (x) => (valg.tausOmHovedvarselet = x)}
           lagtTil={!!lagtTil}
-          innsigelsene={motHovedvarselet}
+          innsigelsene={varslene['34.1.2'].innsigelsene}
           overskrift={`${uid}-sp-varsel`}
           feil={feil(`${uid}-itide`)}
         />
@@ -1187,7 +1183,7 @@
           bind:verdi={s.varsletITide}
           bind:taus={() => s.tausOmVarselet ?? false, (x) => (s.tausOmVarselet = x)}
           lagtTil={!!lagtTil}
-          innsigelsene={motSaerskiltVarsel}
+          innsigelsene={varslene['34.1.3'].innsigelsene}
           overskrift={`${uid}-sp-saerskilt`}
           feil={feil(`${uid}-saerskilt-itide`)}
         />

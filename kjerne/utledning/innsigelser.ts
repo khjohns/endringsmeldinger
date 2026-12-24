@@ -315,6 +315,8 @@ export const innsigelseneFoer = (
 export interface TidligereInnsigelse extends UavklartFoer {
   /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */
   utfall: Vurderingen['utfall'] | 'vises';
+  /** Det «i tide» i svaret sier om innsigelsen (VS-U137 punkt 12), eller `null` når den bare vises. */
+  iTideBetyr: 'gir_opp' | 'gjelder_ikke' | null;
   /** Dagen brevet `dokument` ble sendt. */
   dag: string;
   /** Kravpostene den ble gjort gjeldende for i brevet `dokument` (MM-U50). */
@@ -352,6 +354,13 @@ export function tidligereInnsigelser(
   ): TidligereInnsigelse => ({
     ...innsigelsen(v, gjort),
     utfall,
+    // Som `erGittOpp`.
+    iTideBetyr:
+      utfall === 'vises'
+        ? null
+        : utfall === 'ta_stilling' && v.post !== null
+          ? 'gjelder_ikke'
+          : 'gir_opp',
     dag: gjort.foerst.dag,
     gjortGjeldendeFor: p.saken.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
       x.post !== null &&

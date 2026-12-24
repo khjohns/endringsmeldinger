@@ -12,6 +12,7 @@ import {
 } from '#lib/kjernesak/innsigelser.ts';
 import { innsigelsenGjelderIkke } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevet, type Brevref } from './lesing';
+import { oppgivelsestekst } from './tekster/standpunkt';
 
 /** Innsigelsen med brevet den først sto i, og brevet med varselet som gjelder nå, når det er et annet. */
 export interface Innsigelsesvisning extends TidligereInnsigelse {
@@ -44,28 +45,40 @@ export const innsigelseneVed = <T extends TidligereInnsigelse>(
 
 /** Svaret gjentar innsigelsen som står, uten at byggherren velger noe (VS-U96 punkt 9 og 34). */
 export const gjentarInnsigelsen = (
-  innsigelsene: readonly Pick<TidligereInnsigelse, 'utfall'>[],
+  innsigelsene: readonly TidligereInnsigelse[],
   lagtTil: boolean
 ): boolean => !lagtTil && innsigelsenSomHindrer(innsigelsene)?.utfall === 'staar';
 
 /** Standpunktet til varselet: det byggherren har valgt, og ellers innsigelsen svaret gjentar. */
 export const medInnsigelsen = (
   valgt: boolean | null,
-  innsigelsene: readonly Pick<TidligereInnsigelse, 'utfall'>[],
+  innsigelsene: readonly TidligereInnsigelse[],
   lagtTil: boolean
 ): boolean | null => valgt ?? (gjentarInnsigelsen(innsigelsene, lagtTil) ? false : null);
 
-/**
- * Innsigelsen «i tide» gir opp. Må byggherren ta stilling til den for en kravpost, er «i tide» et nei, og den
- * er ikke gitt opp (VS-U137 punkt 12).
- */
-export function innsigelsenSomGisOpp<T extends Pick<TidligereInnsigelse, 'utfall' | 'hjemmel'>>(
+/** Innsigelsen «i tide» gir opp (VS-U137 punkt 12). */
+export function innsigelsenSomGisOpp<T extends TidligereInnsigelse>(
   iTide: boolean | null,
   innsigelsene: readonly T[]
 ): T | null {
   const x = innsigelsenSomHindrer(innsigelsene);
-  if (iTide !== true || !x) return null;
-  return x.utfall === 'staar' || !erKravpostvarselhjemmel(x.hjemmel) ? x : null;
+  return iTide === true && x?.iTideBetyr === 'gir_opp' ? x : null;
+}
+
+/**
+ * Spørsmålet om varselet etter `hjemmel` i svarskjemaet: innsigelsene ved det, standpunktet svaret har, og
+ * teksten når svaret gir opp innsigelsen.
+ */
+export function varselsvalget(
+  innsigelsene: readonly Innsigelsesvisning[],
+  hjemmel: Innsigelseshjemmel,
+  valgt: boolean | null,
+  lagtTil: boolean
+): { innsigelsene: Innsigelsesvisning[]; iTide: boolean | null; oppgivelse: string | null } {
+  const ved = innsigelseneVed(innsigelsene, hjemmel);
+  const iTide = medInnsigelsen(valgt, ved, lagtTil);
+  const x = innsigelsenSomGisOpp(iTide, ved);
+  return { innsigelsene: ved, iTide, oppgivelse: x && oppgivelsestekst(hjemmel, x.brev, true) };
 }
 
 /**
@@ -84,9 +97,9 @@ export const varsleneSomVelgesPaaNytt = (u: Utledning, spor: Spor, dokument: str
  * Spørsmålet om varselet `varsel` og innsigelsen byggherren svarer på, så et valg i utkastet ikke blir stående
  * når det er et annet (`foelgVarselspoersmaalet`, VS-U137 punkt 10).
  */
-export function varselspoersmaalet(
+export function innsigelsespoersmaalet(
   varsel: string | undefined,
-  innsigelsene: readonly Pick<TidligereInnsigelse, 'utfall' | 'dokument'>[]
+  innsigelsene: readonly TidligereInnsigelse[]
 ): string {
   const x = innsigelsenSomHindrer(innsigelsene);
   return `${varsel} ${x ? `${x.utfall} ${x.dokument}` : 'i tide'}`;

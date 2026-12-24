@@ -11,7 +11,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { erKravpostvarselhjemmel, type SvarbarVarselhjemmel } from '#kjerne/typer.ts';
+  import type { SvarbarVarselhjemmel } from '#kjerne/typer.ts';
   import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
   import type { Innsigelsesvisning } from './innsigelser';
   import Knapp from './Knapp.svelte';
@@ -95,9 +95,7 @@
   } = $props();
 
   const hindrer = $derived(innsigelsenSomHindrer(innsigelsene));
-  const uavklart = $derived(
-    hindrer?.utfall === 'ta_stilling' && erKravpostvarselhjemmel(hindrer.hjemmel) ? hindrer : null
-  );
+  const uavklart = $derived(hindrer?.iTideBetyr === 'gjelder_ikke' ? hindrer : null);
   const sagtFoer = $derived(
     foer?.iTide && foer.brev
       ? foer.gjaldtIkke
@@ -121,13 +119,7 @@
 </script>
 
 {#snippet uavklartValget(x: Innsigelsesvisning)}
-  <TidligereInnsigelse
-    id={`${varselId}-standpunkt`}
-    innsigelsene={[x]}
-    {overskrift}
-    tittel={varselTittel}
-    {lagtTil}
-  />
+  <TidligereInnsigelse id={`${varselId}-standpunkt`} innsigelsene={[x]} tittel={varselTittel} />
   <Valg
     navn={varselId}
     spoersmaal={SKJEMA.uavklart.spoersmaal(post, x.gjaldt, x.varselbrev)}
@@ -181,12 +173,7 @@
   {@render varselspoersmaalet()}
   {@render etterVarselet?.()}
 {:else if hjemmel === '34.4'}
-  <TidligereInnsigelse
-    id={`${varselId}-innsigelsen`}
-    {innsigelsene}
-    {overskrift}
-    tittel={varselTittel}
-  />
+  <TidligereInnsigelse id={`${varselId}-innsigelsen`} {innsigelsene} tittel={varselTittel} />
   <div class="setning">
     <p id={`${varselId}-standpunkt`} aria-live="polite">
       {#if varselTittel && !innsigelsene.length}<strong>{varselTittel}</strong>{/if}

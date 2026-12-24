@@ -29,13 +29,7 @@
     type Korrespondansevalg,
   } from './korrespondansen';
   import { foelgVarselspoersmaalet, somNyttSvar } from './kommandoer';
-  import {
-    gjentarInnsigelsen,
-    innsigelseneISkjemaet,
-    innsigelsenSomGisOpp,
-    medInnsigelsen,
-    varselspoersmaalet,
-  } from './innsigelser';
+  import { innsigelseneISkjemaet, innsigelsespoersmaalet, varselsvalget } from './innsigelser';
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
@@ -48,7 +42,6 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import { innsigelsenOmVarselet } from './tekster/svaret';
-  import { oppgivelsestekst } from './tekster/standpunkt';
   import Valg from './Valg.svelte';
   import {
     begrunnelsenKreves,
@@ -127,7 +120,7 @@
   $effect.pre(() =>
     foelgVarselspoersmaalet(
       valg,
-      varselspoersmaalet(
+      innsigelsespoersmaalet(
         varseletFoerBrevet(sakenPaaDagen(u, lagtTil?.dato || null), '32.2'),
         motVarselet
       ),
@@ -136,7 +129,8 @@
   );
   const motsatt = (x: boolean | null) => (x === null ? null : !x);
   // Innsigelsen som står, gjentas uten et valg (VS-U137 punkt 14). Utgangspunktet står ikke i `valg`.
-  const forSent = $derived(motsatt(medInnsigelsen(motsatt(valg.forSent), motVarselet, !!lagtTil)));
+  const varselet = $derived(varselsvalget(motVarselet, '32.2', motsatt(valg.forSent), !!lagtTil));
+  const forSent = $derived(motsatt(varselet.iTide));
   const medStandpunktet = $derived({ ...valg, forSent });
   // GR-U41 punkt 2: frafallet står ikke når svaret leses med innsigelsen etter § 32.2.
   const kanFrafalleMedValget = () =>
@@ -203,11 +197,6 @@
         ? '32.3'
         : '31.3'
   );
-
-  const oppgivelsen = $derived.by(() => {
-    const x = innsigelsenSomGisOpp(motsatt(forSent), motVarselet);
-    return x && oppgivelsestekst('32.2', x.brev, true);
-  });
 
   // D-6: frafallet tas bort når BH gjør gjeldende at varselet kom for sent, og teksten ved valgene
   // sier hvorfor.
@@ -307,7 +296,7 @@
               {
                 punkt: s.hjemmel,
                 tekst: s.iTide
-                  ? (oppgivelsen ?? FORHOLDSSVAR.linjeVarselIkkeForSent)
+                  ? (varselet.oppgivelse ?? FORHOLDSSVAR.linjeVarselIkkeForSent)
                   : FORHOLDSSVAR.linjeVarselForSent,
                 lag: l.lag,
                 vilkaar: l.vilkaar,
@@ -340,7 +329,7 @@
               ? null
               : forSent
                 ? FORHOLDSSVAR.varselJa
-                : (oppgivelsen ?? FORHOLDSSVAR.varselNei)
+                : (varselet.oppgivelse ?? FORHOLDSSVAR.varselNei)
           : valg.resultat === null
             ? null
             : svarteksten(valg.resultat, f, eo(valg.resultat, forSent));
@@ -393,9 +382,7 @@
 </script>
 
 {#snippet innsigelsen()}
-  <a href={`#${uid}-varsel${gjentarInnsigelsen(motVarselet, !!lagtTil) ? '-standpunkt' : ''}`}
-    >{innsigelsenOmVarselet('32.2')}</a
-  >
+  <a href={`#${uid}-varsel`}>{innsigelsenOmVarselet('32.2')}</a>
 {/snippet}
 
 {#snippet tidligereSvar()}

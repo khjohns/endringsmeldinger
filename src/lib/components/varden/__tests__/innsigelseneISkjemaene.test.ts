@@ -10,7 +10,16 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/sve
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { dokumenterI } from '#kjerne/format/leser.ts';
-import { TILFELLENE, tilfellene, type Tilfellet } from '#kjerne/tester/innsigelsestilfeller.ts';
+import { PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
+import { dagenTil } from '#kjerne/tester/innsigelsesforloep.ts';
+import {
+  FELLES,
+  FORESPORSELEN,
+  svarer,
+  TILFELLENE,
+  tilfellene,
+  type Tilfellet,
+} from '#kjerne/tester/innsigelsestilfeller.ts';
 import { erKravpostvarselhjemmel, type Innsigelseshjemmel } from '#kjerne/typer.ts';
 import Forholdssvar from '../Forholdssvar.svelte';
 import { valgFraForholdssvaret } from '../forholdssvar';
@@ -65,7 +74,7 @@ async function svarskjemaet({ s, dokument }: Tilfellet, hjemmel: Innsigelseshjem
 }
 
 const tekst = (el: Element) => el.textContent!.replace(/\s+/g, ' ').trim();
-const innsigelsene = () => [...document.querySelectorAll('.innsigelsen .teksten')];
+const innsigelsene = () => [...document.querySelectorAll('.innsigelsen')];
 /** Knapperaden eller valgene som innsigelsen beskriver, eller `null` når spørsmålet ikke står. */
 const spoersmaalet = () =>
   document.querySelector<HTMLElement>(
@@ -173,4 +182,32 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       expect(punktene().includes('Du gir opp innsigelsen i brev')).toBe(girOpp);
     }
   );
+
+  // Der svaret på forespørselen var en begrunnelse, har spørsmålet et svar til (VS-U95), så det står under innsigelsen.
+  it('§ 33.6.2, etter en begrunnelse: spørsmålet står under innsigelsen, og svaret avgjør om den gjentas', async () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', FORESPORSELEN);
+    s.send('TE', {
+      type: 'foresporselssvar',
+      gjelder: s.u().spor.frist.foresporsler[0]!.foresporsel,
+      utdypning: 'Omfanget er ikke kjent ennå.',
+    });
+    s.send('TE', FELLES['33.6.2'].krav);
+    const dokument = svarer(s, 'frist', {
+      ...FELLES['33.6.2'].svar(s, false),
+      spesifisert_krav_ok: true,
+    });
+    await svarskjemaet({ s, dokument, dag: dagenTil(s) }, '33.6.2');
+    const slutten = () => tekst(innsigelsene()[0]!).split('kom for sent.')[1]!.trim();
+    const valget = (navn: RegExp) => within(spoersmaalet()!).getByRole('radio', { name: navn });
+    expect(valget(/^Svarte for sent/)).toBeChecked();
+    expect(slutten()).toBe('Svaret gjentar innsigelsen.');
+    await fireEvent.click(valget(/^Svarte i tide/));
+    expect(slutten()).toBe(GIR_OPP);
+    await fireEvent.click(valget(/^Begrunnelsen er ikke et svar/));
+    expect(slutten()).toBe('');
+    await fireEvent.click(valget(/^Svarte for sent/));
+    expect(slutten()).toBe('Svaret gjentar innsigelsen.');
+  });
 });
