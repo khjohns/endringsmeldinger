@@ -11,10 +11,10 @@ const godtar = (post = 'P', ...forutsetter: Varsel[]): Sagt => ({ hva: 'godtar',
 const nei = (varsel: Varsel): Sagt => ({ hva: 'svarer', om: { varsel }, svar: 'nei' });
 const godtarNei = (varsel: Varsel): Sagt => ({ hva: 'godtar', om: { varsel } });
 const A = '34.1.2:A', S = '34.1.3:A', J = '34.3.3:A', R = '34.4:A';
-/** `P`: hvordan kravposten er avklart, eller `null`. `sum` og `uten`: summen og kravpostene uten beløp i kravet, når alt er avklart. */
-const RADER: { nr: string; navn: string; kilde: string; brev: Sagt[][]; P: Oppgjoer | null; sum?: number | null; uten?: string[] }[] = [
+/** `P`: hvordan kravposten er avklart, eller `null`. `sum` og `uten`: summen av det som er avklart, og kravpostene uten beløp. `uavklart`: kravpostene som ikke er avklart. */
+const RADER: { nr: string; navn: string; kilde: string; brev: Sagt[][]; P: Oppgjoer | null; sum?: number; uten?: string[]; uavklart?: string[] }[] = [
   { nr: 'O1', navn: 'Begge sier regningsarbeid', kilde: 'OV-U115 punkt 13 og 25', brev: [[krever(P('regningsarbeid'))], [svar('regningsarbeid')]], P: 'regningsarbeid', sum: 0, uten: ['P'] },
-  { nr: 'O2', navn: 'Fast sum er krevd, og byggherren mener enhetspriser', kilde: 'punkt 24', brev: [[krever(P(100))], [svar('enhetspriser')]], P: null, sum: null },
+  { nr: 'O2', navn: 'Fast sum er krevd, og byggherren mener enhetspriser', kilde: 'punkt 24', brev: [[krever(P(100))], [svar('enhetspriser')]], P: null, sum: 0, uavklart: ['P'] },
   { nr: 'O3', navn: '… og det godtas', kilde: 'punkt 15', brev: [[krever(P(100))], [svar('enhetspriser')], [godtar()]], P: 'enhetspriser', sum: 0, uten: ['P'] },
   { nr: 'O4', navn: 'Regningsarbeid er krevd, og byggherren tilbyr 80', kilde: 'punkt 1', brev: [[krever(P('regningsarbeid'))], [svar(80)]], P: null },
   { nr: 'O5', navn: '… og det godtas', kilde: 'punkt 1', brev: [[krever(P('regningsarbeid'))], [svar(80)], [godtar()]], P: 80, sum: 80, uten: [] },
@@ -30,13 +30,16 @@ const RADER: { nr: string; navn: string; kilde: string; brev: Sagt[][]; P: Oppgj
   { nr: 'O15', navn: '«For sent» etter 34.4 er en merknad', kilde: 'oppdragsgiver 24.12', brev: [[krever(P('regningsarbeid', R))], [nei(R), svar('regningsarbeid')]], P: 'regningsarbeid' },
   { nr: 'O16', navn: 'Byggherren sier to ulike oppgjørsformer samme dag', kilde: 'utkast 9 punkt 4', brev: [[krever(P('regningsarbeid'))], [svar('regningsarbeid'), svar('enhetspriser')]], P: null },
   { nr: 'O17', navn: 'Vanlige og justerte enhetspriser er ikke det samme', kilde: 'punkt 19 og 23', brev: [[krever(P('justerte enhetspriser', J))], [svar('enhetspriser')]], P: null },
+  { nr: 'O18', navn: 'Fast sum, enhetspriser og regningsarbeid, og alt er godtatt', kilde: 'OV-U115 punkt 13, 19 og 25', brev: [[krever(P(100), { ...P('enhetspriser'), id: 'Q', anslag: 200 }, { ...P('regningsarbeid'), id: 'R', anslag: 300 })], [svar(100), svar('enhetspriser', 'Q'), svar('regningsarbeid', 'R')]], P: 100, sum: 100, uten: ['Q', 'R'] },
+  { nr: 'O19', navn: '… og byggherren har ikke svart på den ene', kilde: 'OV-U115 punkt 13, oppdragsgiver 24.12 om at hver kravpost avklares for seg', brev: [[krever(P(100), { ...P('enhetspriser'), id: 'Q', anslag: 200 }, { ...P('regningsarbeid'), id: 'R', anslag: 300 })], [svar(100), svar('regningsarbeid', 'R')]], P: 100, sum: 100, uten: ['R'], uavklart: ['Q'] },
 ];
 let feil = 0;
 for (const r of RADER) {
   const s = gyldige(r.brev.flatMap((b, i) => b.map((x) => ({ ...x, fra: x.hva === 'svarer' ? 'BH' : 'TE', dag: i + 1, brev: `b${i}` }) as Utsagn)));
   const k = kravet(s, 'vederlag'), v = sak(s).vederlag;
-  const fikk = [k && typeof k === 'object' ? posten(s, 'K1', k.poster[0]).avklart : 'ikke noe krav', ...(r.sum === undefined ? [] : [v && typeof v === 'object' ? v.avklart : 'ikke noe krav']), ...(r.uten ? [(v && typeof v === 'object' && v.utenBeloep) || []] : [])];
-  const venter = [r.P, ...(r.sum === undefined ? [] : [r.sum]), ...(r.uten ? [r.uten] : [])];
+  const felt = v && typeof v === 'object' ? v : null;
+  const fikk = [k && typeof k === 'object' ? posten(s, 'K1', k.poster[0]).avklart : 'ikke noe krav', r.sum === undefined ? null : felt?.sum, r.uten && felt?.utenBeloep, r.uavklart && felt?.uavklart];
+  const venter = [r.P, r.sum ?? null, r.uten, r.uavklart];
   if (JSON.stringify(fikk) !== JSON.stringify(venter)) { feil++; console.log(`  ${r.nr} ${r.navn}: venter ${JSON.stringify(venter)}, fikk ${JSON.stringify(fikk)}`); }
 }
 console.log(`oppgjøret: ${RADER.length - feil} av ${RADER.length} som i fasiten`);
