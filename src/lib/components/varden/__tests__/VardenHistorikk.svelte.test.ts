@@ -48,14 +48,17 @@ afterEach(() => {
   side.state = {};
 });
 
-async function saken(part: Part, forloep: string, punkt: string, spor: Spor) {
+async function saken(part: Part, forloep: string, punkt: string, spor: Spor, vent?: Promise<void>) {
   const demosak = lagDemosak(finnForloep(forloep)!, punkt, part);
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
     prosjektId: 'demo',
     part,
     hent: demosak.hent,
-    send: demosak.send,
+    send: async (...a) => {
+      await vent;
+      return demosak.send(...a);
+    },
   });
   await kjernesak.last();
   render(Vardensak, { kjernesak, spor });
@@ -72,8 +75,8 @@ const tilSporet = (navn: RegExp) =>
     )
   );
 
-async function innleggTilKontrollen() {
-  await saken('TE', 'BF-01', 'te-har-mottatt-svaret', 'vederlag');
+async function innleggTilKontrollen(vent?: Promise<void>) {
+  await saken('TE', 'BF-01', 'te-har-mottatt-svaret', 'vederlag', vent);
   await trykk('Send innlegg');
   await skriv('Tittel', 'Møtet');
   await skriv('Tekst', 'GAMMEL TEKST');
@@ -135,5 +138,23 @@ describe('tilbake i nettleseren etter at utkastet er endret (#3352)', () => {
       await gaa(steg);
       expect(screen.queryByText('GAMMEL TEKST'), `etter ${steg}`).toBeNull();
     }
+  });
+
+  it('Tilbake til skjemaet mens svaret sendes, viser kvitteringen og ikke et tomt skjema når brevet er sendt', async () => {
+    let lagre!: () => void;
+    const vent = new Promise<void>((r) => (lagre = r));
+    await saken('BH', 'BF-01', 'bh-har-mottatt-vederlagskravet', 'vederlag', vent);
+    const { bhSvarerIVarden } = await import('./vardenOppsett.ts');
+    await bhSvarerIVarden();
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await trykk('Send til totalentreprenøren');
+    await tilSporet(/^Fristforlengelse/);
+    await gaa(-1);
+    expect(screen.getByRole('textbox', { name: 'Beløpet du godkjenner' })).toHaveValue('60 000');
+    lagre();
+    await screen.findByText(/er sendt til/);
+    expect(screen.queryByRole('radio', { name: 'Deler' })).toBeNull();
   });
 });

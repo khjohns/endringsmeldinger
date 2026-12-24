@@ -904,15 +904,19 @@
       tom(k.tilbake.art);
       fjernSkjemautkast(s, k.tilbake.art);
     }
-    const sammeBrevkontroll =
-      valgt === s && arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
-    if (sammeBrevkontroll) tilArbeid({ art: 'les' }, s, true);
+    // Tilbake i nettleseren viser skjemaet mens brevet sendes.
+    const staarIBrevet =
+      valgt === s &&
+      (arbeid.art === 'kontroll'
+        ? arbeid.kommando === k.kommando
+        : arbeid.art !== 'les' && utkastnoekkel(arbeid) === utkastnoekkel(k.tilbake));
+    if (staarIBrevet) tilArbeid({ art: 'les' }, s, true);
     melding = {
       tekst: k.kvittering ?? MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'),
       art: 'sendt',
     };
     const id = kjernesak.sistSendteHendelse;
-    if (sammeBrevkontroll && u && id) kvittert = brevet(u, id);
+    if (staarIBrevet && u && id) kvittert = brevet(u, id);
   }
 
   /** Tilbake til saken med kvitteringen `tekst`, som får fokus. */
