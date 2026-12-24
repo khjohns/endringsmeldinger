@@ -38,7 +38,13 @@
     varslenesvaret,
     type Varslenesvalg,
   } from './kommandoer';
-  import { brevet, brevMedUtsagn, standpunktene, standpunktetMedBrevet } from './lesing';
+  import {
+    brevet,
+    brevMedUtsagn,
+    kunnskapsdatoenSvaretLesesMed,
+    standpunktene,
+    standpunktetMedBrevet,
+  } from './lesing';
   import { innsigelsenGjaldtIkke } from './varsellinjene';
   import type { Innsigelsen } from './svarlagene';
   import {
@@ -50,6 +56,7 @@
     varseletRammer,
   } from './svarskjema';
   import {
+    dato,
     grunntekst,
     SKJEMA,
     VARSELSVARET,
@@ -120,17 +127,30 @@
       })
     )
   );
+  const saerskiltMangler = $derived(
+    varslene.saerskiltFoer !== undefined &&
+      saerskiltISvaret(valg, varslene.saerskiltFoer) === undefined
+  );
   // Utfylt er det samme svaret når alle spørsmålene er besvart, så kjernen kjøres bare én gang.
   const utfylt = $derived(
-    varslene.poster.every(
-      (p) =>
-        p.hjemmel === '34.4' ||
-        (postvarselvalget(valg, p.post.id).varsletITide !== null &&
-          postvarselvalget(valg, p.post.id).godtarJustering !== null)
-    )
+    !saerskiltMangler &&
+      varslene.poster.every(
+        (p) =>
+          p.hjemmel === '34.4' ||
+          (postvarselvalget(valg, p.post.id).varsletITide !== null &&
+            postvarselvalget(valg, p.post.id).godtarJustering !== null)
+      )
       ? nyeStandpunkter
       : nyttSvarI(
-          varslenesvaret(utenTekster({ ...valg, poster: utfylteValg }), varslene, kjernesak.regler)
+          varslenesvaret(
+            utenTekster({
+              ...valg,
+              poster: utfylteValg,
+              ...(saerskiltMangler ? { saerskiltITide: false } : {}),
+            }),
+            varslene,
+            kjernesak.regler
+          )
         )
   );
   const gjelderHvis = (p: VarseletIPosten, art: 'rettidighet' | 'justering'): Innsigelsen[] =>
@@ -143,6 +163,16 @@
             'gjelder' in l.standpunkt &&
             l.standpunkt.gjelder === p.post.id
         )?.vilkaar ?? []);
+
+  /** VS-U119: varselet etter § 34.1.3 gjelder hvis innsigelsen etter § 34.1.2 ikke gjelder. */
+  const saerskiltGjelderHvis = $derived<Innsigelsen[]>(
+    utfylt.find(
+      (l) =>
+        'standpunkt' in l && l.standpunkt.art === 'rettidighet' && l.standpunkt.hjemmel === '34.1.3'
+    )?.vilkaar ?? []
+  );
+  // U-9 i BF-48: datoen totalentreprenøren oppgir etter § 34.1.3 annet ledd.
+  const kunnskapsdato = $derived(kunnskapsdatoenSvaretLesesMed(u, null));
 
   const uavklarte = $derived(uavklarteForPostene(u));
   /** VS-U137 punkt 12: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
@@ -282,6 +312,18 @@
   const tittel = $derived(VARSELSVARET.tittel(varsleneITittelen(valg, varslene)));
 </script>
 
+{#snippet vilkaaret(i: Innsigelsen, p?: VarseletIPosten)}
+  {#if i.art === 'grunn'}
+    <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
+  {:else}
+    {@const iPosten = i.art === 'varsel' && i.hjemmel === '34.1.2' ? undefined : p}
+    <a
+      href={`#${iPosten ? `${uid}-${iPosten.post.id}-varsel` : `${uid}-hovedvarsel`}${(iPosten ? iPosten.foer : hovedvarseletFoer)?.iTide === false ? '-standpunkt' : ''}`}
+      >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : (iPosten?.hjemmel ?? '34.1.2'))}</a
+    >
+  {/if}
+{/snippet}
+
 <Svarskjema
   {kjernesak}
   {onforholdet}
@@ -340,10 +382,13 @@
         <Subsidiaersetning
           vis={hovedvarseletISvaret(valg, varslene.hovedvarseletFoer) === false &&
             varseletRammer(
-              varslene.poster.flatMap((p) => [
-                gjelderHvis(p, 'rettidighet'),
-                gjelderHvis(p, 'justering'),
-              ]),
+              [
+                ...varslene.poster.flatMap((p) => [
+                  gjelderHvis(p, 'rettidighet'),
+                  gjelderHvis(p, 'justering'),
+                ]),
+                saerskiltGjelderHvis,
+              ],
               '34.1.2'
             )}
         />
@@ -357,29 +402,19 @@
       {@const uavklart = uavklarte.get(p.post.id)}
       {@const varseletGjelderHvis = gjelderHvis(p, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(p, 'justering')}
-      {#snippet vilkaaret(i: Innsigelsen)}
-        {#if i.art === 'grunn'}
-          <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
-        {:else}
-          {@const hoved = i.art === 'varsel' && i.hjemmel === '34.1.2'}
-          <a
-            href={`#${hoved ? `${uid}-hovedvarsel` : `${id}-varsel`}${(hoved ? hovedvarseletFoer : p.foer)?.iTide === false ? '-standpunkt' : ''}`}
-            >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : p.hjemmel)}</a
-          >
-        {/if}
-      {/snippet}
+      {#snippet iPosten(i: Innsigelsen)}{@render vilkaaret(i, p)}{/snippet}
       {#snippet foranVarselet()}
         <Gjelderhvis
           id={`${id}-varsel-forutsetninger`}
           liste={varseletGjelderHvis}
-          punkt={vilkaaret}
+          punkt={iPosten}
         />
       {/snippet}
       {#snippet foranJusteringen()}
         <Gjelderhvis
           id={`${id}-justering-forutsetninger`}
           liste={justeringenGjelderHvis}
-          punkt={vilkaaret}
+          punkt={iPosten}
         />
       {/snippet}
       {#snippet etterJusteringen()}{@render begrunnelse(p.post.betegnelse)}{/snippet}
@@ -437,14 +472,37 @@
     {/each}
     {#if saerskiltvarselet}
       {@const h = medHenvisningen(saerskiltvarselet.navn)}
+      {#snippet foranSaerskilt()}
+        <Gjelderhvis
+          id={`${uid}-saerskiltvarsel-forutsetninger`}
+          liste={saerskiltGjelderHvis}
+          punkt={vilkaaret}
+        />
+      {/snippet}
       <Spoersmaal id={`${uid}-sp-saerskiltvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
-        <Varseldatoer {u} gjelder={varslene.saerskiltvarsel} rader medDatoen />
+        <Varseldatoer
+          {u}
+          gjelder={varslene.saerskiltvarsel}
+          rader
+          medDatoen
+          foerst={[
+            {
+              navn: SKJEMA.datorader.klarOverUtgiftene,
+              verdi: kunnskapsdato ? dato(kunnskapsdato.dato) : SKJEMA.datorader.ikkeOppgitt,
+              kilde: kunnskapsdato ? SKJEMA.datorader.oppgittI(kunnskapsdato.brev) : undefined,
+            },
+          ]}
+        />
         <Varselstandpunkt
           varselId={`${uid}-saerskiltvarsel`}
           justeringId={`${uid}-saerskiltvarsel-justering`}
           overskrift={`${uid}-sp-saerskiltvarsel`}
           hjemmel="34.1.3"
           foer={saerskiltFoer}
+          foranVarselet={foranSaerskilt}
+          beskrevetAvVarselet={saerskiltGjelderHvis.length
+            ? `${uid}-saerskiltvarsel-forutsetninger`
+            : undefined}
           bind:varsletITide={() => valg.saerskiltITide ?? null, (x) => (valg.saerskiltITide = x)}
           godtarJustering={null}
           varselValgfri={valgfri(lag, 'produktivitet_varslet_i_tide')}

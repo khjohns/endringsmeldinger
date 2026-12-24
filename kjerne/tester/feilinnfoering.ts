@@ -13013,6 +13013,14 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['åpner ikke en retting av datoen tidsrommet for svaret på varselet igjen'],
   },
   {
+    id: 'F3294aj',
+    feilklasse:
+      'innsigelsen etter punkt 34.1.3 er ikke subsidiær i saken når varselet etter punkt 34.1.2 kom for sent (VS-U119, VS-U138, #3294)',
+    fil: `${K}/spor/vederlag/frysing.ts`,
+    endringer: [['saerskiltForSent ? foersteLagForPostene : lag?.varselet;', 'lag?.varselet;']],
+    mal: ['tar stilling til begge varslene i samme svar, og innsigelsen etter punkt 34.1.3'],
+  },
+  {
     id: 'F3294ah',
     feilklasse:
       'kravposten kan ikke vise til et varsel etter punkt 34.4 som var glemt (VS-U139, #3294)',

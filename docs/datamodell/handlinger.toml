@@ -94,7 +94,7 @@ id = "G4"
 navn = "Svar i hvert spor, med frafall av pålegget og nytt svar"
 part = "BH"
 spor = ["forhold", "vederlag", "frist"]
-kilde = ["punkt 32.3", "KA-U1", "HF-U29", "OV-U99", "OV-U101", "VS-U79", "VS-U87", "OV-U89", "VS-U96", "VS-U100"]
+kilde = ["punkt 32.3", "KA-U1", "HF-U29", "OV-U99", "OV-U101", "VS-U79", "VS-U87", "OV-U89", "VS-U96", "VS-U100", "VS-U138"]
 finnes = "Ja. Enigheten leser svaret."
 form = "Strukturert. Nytt svar er en form av svaret, og brevet viser at et svar som står, erstattes."
 naar = "Nå."
@@ -103,7 +103,7 @@ status = "grunnsett"
 noekler = ["svare:forhold", "svare:vederlag", "svare:frist", "revidere:forhold", "revidere:vederlag", "revidere:frist", "svare:*", "revidere:*"]
 kommandoer = ["brev", "revisjon"]
 skjema = ["svare:forhold", "svare:vederlag", "svare:frist", "revidere:forhold", "revidere:vederlag", "revidere:frist", "svare:*", "revidere:*"]
-mangler = "Ingen. Svaret og det nye svaret har skjema i alle sporene, også svaret på et varsel som står alene, svaret bare på varselet i en kravversjon (VS-U96 punkt 38) og standpunktet om at begrunnelsen etter punkt 33.6.2 annet ledd b ikke er et svar (VS-U95). Der saken gjelder en endring, tilbys ikke svaret på varselet etter punkt 34.1.2 (OV-U89 punkt 13, #2464)."
+mangler = "Ingen. Svaret og det nye svaret har skjema i alle sporene, også svaret på et varsel som står alene, svaret bare på varselet i en kravversjon (VS-U96 punkt 38, VS-U138) og standpunktet om at begrunnelsen etter punkt 33.6.2 annet ledd b ikke er et svar (VS-U95). Der saken gjelder en endring, tilbys ikke svaret på varselet etter punkt 34.1.2 (OV-U89 punkt 13, #2464)."
 
 [[handling]]
 id = "G5"

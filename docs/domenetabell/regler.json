@@ -1731,6 +1731,20 @@
       "radetikett": "VS-U137: Spørsmål 1: 1. Innsigelsen står til byggherren uttrykkelig gir den opp"
     },
     {
+      "id": "VS-U138",
+      "type": "vedtak",
+      "dato": "2026-12-23",
+      "ref": "../plans/vedtak.md#vs-u138",
+      "radetikett": "VS-U138: Ja, som for fristen, enhetspriser og regningsarbeid"
+    },
+    {
+      "id": "VS-U139",
+      "type": "vedtak",
+      "dato": "2026-12-23",
+      "ref": "../plans/vedtak.md#vs-u139",
+      "radetikett": "VS-U139: Ja, i neste versjon"
+    },
+    {
       "id": "OV-U123",
       "type": "vedtak",
       "dato": "2026-11-25",
@@ -4105,7 +4119,7 @@
     {
       "id": "VS-08",
       "tilfelle": "TE sender et vederlagskrav med en kravpost med regningsarbeid eller justerte enhetspriser som er varsel for seg, og oppgir at varselet for posten alt er gitt i et varsel som står i saken.",
-      "forventet": "Kravposten viser til varselet med et valgfritt felt, og varselet viser ikke til kravposten ([VS-U54](../plans/vedtak.md#vs-u54)). Kravet sier hvor varselet ble gitt og er ikke varselet selv ([VS-U50](../plans/vedtak.md#vs-u50), [VS-U55](../plans/vedtak.md#vs-u55)), også når varselet ble gitt etter det første kravet og når saken har flere varsler etter samme bestemmelse. En kravpost som viser til et varsel etter en annen bestemmelse, til noe som ikke er et varsel i saken før kravet, eller som ikke er varsel for seg ([VS-U49](../plans/vedtak.md#vs-u49)), avvises (KRAVPOSTVARSELET), og en slik lagret kravpost gjør saken ikke forstått.",
+      "forventet": "Kravposten viser til varselet med et valgfritt felt, og varselet viser ikke til kravposten ([VS-U54](../plans/vedtak.md#vs-u54)). Kravet sier hvor varselet ble gitt og er ikke varselet selv ([VS-U50](../plans/vedtak.md#vs-u50), [VS-U55](../plans/vedtak.md#vs-u55)), også når varselet ble gitt etter det første kravet og når saken har flere varsler etter samme bestemmelse. Var et tidligere krav varselet etter § 34.4, kan neste versjon vise til et varsel sendt samme dag som det kravet eller før, som var glemt. Varselet er da fra den datoen, og byggherren tar stilling på nytt ([VS-U139](../plans/vedtak.md#vs-u139)). En kravpost som viser til et varsel etter en annen bestemmelse, til noe som ikke er et varsel i saken før kravet, eller som ikke er varsel for seg ([VS-U49](../plans/vedtak.md#vs-u49)), avvises (KRAVPOSTVARSELET), og en slik lagret kravpost gjør saken ikke forstått.",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Løsningen kontrollerer ikke at varselet gjaldt posten (VS-U50), og avgjør ikke om det kom i tide (VS-U48).",
       "rettidighet": "—",
@@ -4114,7 +4128,8 @@
         "VS-U49",
         "VS-U50",
         "VS-U54",
-        "VS-U55"
+        "VS-U55",
+        "VS-U139"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -4711,7 +4726,7 @@
     "FORESPORSEL_BESVART": "Kontrollen av kommandoen: én begrunnelse etter § 33.6.2 annet ledd b per forespørsel, og ingen etter at et fristkrav har svart (KA-U1, VS-U17). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`.",
     "ALLEREDE_SVART": "Kontrollen av kommandoen: et svar på en kravversjon som allerede har et svar, avvises, og svaret revideres i stedet. Ingen rad sier avvisningen; den prøves i `kjerne/tester/revisjonen.test.ts`.",
     "INGEN_INNSIGELSE": "Kontrollen av kommandoen: et svar på et varsel som står alene, eller bare på varselet i kravet, må påberope at et varsel kom for sent, gi opp en påberopelse fra før, eller ha standpunktet til justeringen etter punkt 34.3.3 (VS-U109, VS-U110). Ingen rad sier avvisningen; den prøves i `kjerne/tester/barevarselet.test.ts`, `kjerne/tester/varselsvar.test.ts` og `kjerne/tester/fristvarselsvar.test.ts`.",
-    "INGEN_VARSEL": "Kontrollen av kommandoen: et svar på et varsel som står alene, må gjelde et varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 første ledd eller 34.4 fra totalentreprenøren (VS-U79, VS-U96 punkt 30–32). Et svar bare på varselet må gjelde en kravversjon som selv er varselet etter punkt 33.4, 34.3.3 første ledd eller 34.4 (VS-U96 punkt 38). Ingen rad sier avvisningen; den er en forutsetning i `hindrerSvaretPaaVarselet` og `hindrerSvaretBarePaaVarselet`, og prøves i `kjerne/tester/barevarselet.test.ts`.",
+    "INGEN_VARSEL": "Kontrollen av kommandoen: et svar på et varsel som står alene, må gjelde et varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 første ledd eller 34.4 fra totalentreprenøren (VS-U79, VS-U96 punkt 30–32). Et svar bare på varselet må gjelde en kravversjon som selv er varselet etter punkt 33.4, 34.3.3 første ledd eller 34.4 (VS-U96 punkt 38), eller etter punkt 34.1.2 eller 34.1.3 (VS-U138). Ingen rad sier avvisningen; den er en forutsetning i `hindrerSvaretPaaVarselet` og `hindrerSvaretBarePaaVarselet`, og prøves i `kjerne/tester/barevarselet.test.ts`.",
     "KRAVET_ER_BESVART": "Kontrollen av kommandoen: byggherren kan svare på et varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 første ledd eller 34.4 som står alene, og sende et nytt svar på det, fram til byggherren har svart på en kravversjon med det varselet gjelder (VS-U96 punkt 33). Det gjelder også svaret bare på varselet når kravet selv er varselet (punkt 38). Ingen rad sier avvisningen; den er en forutsetning i `hindrerSvaretPaaVarselet`, `hindrerSvaretBarePaaVarselet` og `hindrerSvaretPaaFristvarselet`, og prøves i `kjerne/tester/varselsvar.test.ts`, `kjerne/tester/fristvarselsvar.test.ts` og `kjerne/tester/barevarselet.test.ts`.",
     "VARSELVALGET_MANGLER": "Kontrollen av kommandoen: har saken et varsel etter punkt 34.3.3 eller 34.4 som ingen kravpost viser til, tas et vederlagskrav ikke imot før hver kravpost kravet ellers ville vært varselet for, sier hvilket varsel den gjelder eller at kravet er varselet (VS-U87 punkt 23). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts`.",
     "VEDLEGG_FINNES_IKKE": "Kontrollen av at vedleggene kommandoen viser til, finnes i saken og prosjektet (LV-U14, arbeidsvalg 3 i #790). Ingen rad sier avvisningen; den prøves i `kjerne/tester/varslene.test.ts` og `server/tester/vedlegg.test.ts`.",

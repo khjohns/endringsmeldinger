@@ -583,7 +583,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/utledning.ts:kraveneEtterDatoen',
       'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
       'spor/vederlag/utledning.ts:etterDatoen',
-      'spor/vederlag/utledning.ts:glemtVarselStrider',
+      'spor/vederlag/utledning.ts:varslerFoerKravet',
       I_KRAVVERSJONEN,
       VARSLER_I_ELDRE_KRAV,
       FOR_KRAVPOSTEN,

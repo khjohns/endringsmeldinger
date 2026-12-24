@@ -520,6 +520,29 @@ describe('svaret bare på varselet når vederlagskravet er varselet etter punkt 
     expect(vurderingene()).toEqual({ kravposter: [], produktivitet_varslet_i_tide: false });
   });
 
+  it('kom varselet etter punkt 34.1.2 for sent, gjelder varselet etter punkt 34.1.3 subsidiært, og datoen for utgiftene står ved det (VS-U119, U-9 i BF-48)', async () => {
+    await skjemaet(
+      medSaerskilt({ saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } })
+    );
+    const punktet = (navn: string) => document.querySelector<HTMLElement>(`[id$="-sp-${navn}"]`)!;
+    const forbehold = () => document.querySelector('[id$="-saerskiltvarsel-forutsetninger"]');
+    expect(document.body).toHaveTextContent(/Klar over utgiftene/);
+    expect(forbehold(), 'kontrollsak: ikke besvart').toBeNull();
+    const [hovedvarselet, saerskilt] = screen.getAllByRole('group', {
+      name: /^Ble det varslet uten ugrunnet opphold\?/,
+    });
+    await nei(hovedvarselet!);
+    expect(within(forbehold() as HTMLElement).getByRole('link', { hidden: true })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/-hovedvarsel$/)
+    );
+    expect(punktet('hovedvarsel').closest('section') ?? document.body).toHaveTextContent(
+      /Svarene under er subsidiære\./
+    );
+    await nei(saerskilt!);
+    expect(forbehold()).not.toBeNull();
+  });
+
   it('uten et valg sier skjemaet at byggherren må ta stilling til varselet', async () => {
     await skjemaet(medSaerskilt());
     await seBrevet();

@@ -3026,6 +3026,136 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/bare-varslene-sendt.png`, fullPage: true });
     },
   },
+  'bare-varselet-for-hele-kravet': {
+    tittel: 'Leire i traseen',
+    formaal:
+      '#3294 (VS-U138): byggherrens svar bare på varslene etter punkt 34.1.2 og 34.1.3 når vederlagskravet selv er varselet, sendt gjennom serveren.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        navn: 'K-g1',
+        utdypning: 'Grunnen er leire der rapporten viste fjell.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ oppgjoersform: 'tilbud', belop: 300000 }],
+        produktivitet: 40000,
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const bilder = async (fil: string) => {
+        await bh.screenshot({ path: `${ut}/${fil}.png`, fullPage: true });
+        await bh.setViewportSize({ width: 390, height: 844 });
+        await bh.screenshot({ path: `${ut}/${fil}-390.png`, fullPage: true });
+        await bh.setViewportSize({ width: 1440, height: 900 });
+      };
+      await bh.goto(saksrute);
+      const svar = bh.getByRole('button', { name: /^Svar på vars(let|lene)/ }).first();
+      await svar.waitFor({ timeout: 30_000 });
+      await bilder('hele-kravet-handlingen');
+      await svar.click();
+      await bh.getByRole('heading', { name: /^Svar på varsl/ }).waitFor();
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bilder('hele-kravet-mangler');
+      const nei = bh.getByRole('radio', { name: /^Nei/ });
+      await nei.nth(0).check();
+      await nei.nth(1).check();
+      await bilder('hele-kravet-utfylt');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bilder('hele-kravet-brev');
+      const [svaret] = await Promise.all([
+        bh.waitForResponse(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (r: any) => r.url().endsWith('/kommandoer') && r.request().method() === 'POST'
+        ),
+        bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click(),
+      ]);
+      console.log(`BH  POST kommandoer (svaret bare på varslene for hele kravet): ${svaret.status()}`);
+      if (svaret.status() !== 201) throw new Error(`Svaret ble ikke sendt: ${await svaret.text()}`);
+      await bh.getByRole('button', { name: /Tilbake til saken/ }).waitFor({ timeout: 30_000 });
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på kravet' }).waitFor({ timeout: 30_000 });
+      await bilder('hele-kravet-sendt');
+    },
+  },
+  'glemt-varsel': {
+    tittel: 'Lensing av byggegropa',
+    formaal:
+      '#3294 (VS-U139): kravet er varselet etter punkt 34.4, og totalentreprenøren viser i neste versjon til en tidligere e-post som var glemt. Byggherren tar stilling på nytt.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt lensing av byggegropa.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ oppgjoersform: 'regningsarbeid' }],
+      },
+      {
+        handling: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            kravposter: [{ post: 'P1', aksepterer: true, varslet_i_tide: false }],
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const bilder = async (side: Side, fil: string) => {
+        await side.screenshot({ path: `${ut}/${fil}.png`, fullPage: true });
+        await side.setViewportSize({ width: 390, height: 844 });
+        await side.screenshot({ path: `${ut}/${fil}-390.png`, fullPage: true });
+        await side.setViewportSize({ width: 1440, height: 900 });
+      };
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Oppdater kravet' }).first().click({ timeout: 30_000 });
+      const glemt = te.getByRole('button', { name: 'Varselet ble gitt tidligere' });
+      await glemt.waitFor();
+      await bilder(te, 'glemt-foer');
+      await glemt.click();
+      await te.getByRole('radio', { name: 'E-post', exact: true }).check();
+      await te.getByLabel('Datoen det ble sendt').fill('2026-09-08');
+      await te.getByLabel('Kort beskrivelse av varselet').fill('Varsel om lensing');
+      await te.locator('input[type=file]').setInputFiles({
+        name: 'varsel.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n% varsel\n%%EOF\n'),
+      });
+      await te.getByRole('button', { name: /varsel\.pdf/ }).first().waitFor();
+      await bilder(te, 'glemt-aapnet');
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bilder(te, 'glemt-brev');
+      const [krav] = await Promise.all([
+        te.waitForResponse(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (r: any) => r.url().endsWith('/kommandoer') && r.request().method() === 'POST'
+        ),
+        te.getByRole('button', { name: 'Send til byggherren', exact: true }).click(),
+      ]);
+      console.log(`TE  POST kommandoer (kravet med varselet som var glemt): ${krav.status()}`);
+      if (krav.status() !== 201) throw new Error(`Kravet ble ikke sendt: ${await krav.text()}`);
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: /^Svar på kravet/ }).first().click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: /^Regningsarbeid/ }).first().waitFor();
+      await bilder(bh, 'glemt-svaret');
+    },
+  },
   'bare-varselet-i-fristkravet': {
     tittel: 'Peling i akse C',
     formaal:

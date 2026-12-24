@@ -209,6 +209,11 @@ describe('svaret bare på varselet etter punkt 34.1.3 når vederlagskravet er va
       'gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a034.1.2 annet ledd (del 2) ikke fører frem'
     );
     expect(deler[2]).toContain('at totalentreprenøren derfor uansett har tapt retten');
+    const svaret = s.u().spor.vederlag.svarPaaVarsler.at(-1)!;
+    expect(
+      svaret.beslutningsgrunnlag.virkninger.map((v) => v.virkning),
+      'saken har den i det samme laget som brevet'
+    ).toEqual([1, 2]);
   });
 
   it('kan gis for den særskilte posten i en ny versjon etter at byggherren har svart på et krav uten den (VS-U96 punkt 33)', () => {

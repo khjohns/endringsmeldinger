@@ -176,13 +176,20 @@ function virkningerISvaretPaaVarselet(
       },
       foersteLagForPostene
     );
+    // VS-U138: innsigelsen etter § 34.1.3 står i laget etter § 34.1.2, som i svaret på kravet.
+    const saerskiltForSent =
+      heltForSent &&
+      varselet?.art === 'rettidighet' &&
+      varselet.hjemmel === '34.1.3' &&
+      !varselet.iTide;
+    const varselslaget = saerskiltForSent ? foersteLagForPostene : lag?.varselet;
     return standpunktene.map((s) => ({
       standpunkt: s.id,
       art: s.art,
       virkning:
         s.art === 'justering'
           ? (lag?.justeringen ?? foersteLagForPostene)
-          : (lag?.varselet ?? 'uten_virkning'),
+          : (varselslaget ?? 'uten_virkning'),
     }));
   });
   return hovedvarselet
