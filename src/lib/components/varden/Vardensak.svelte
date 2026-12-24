@@ -953,8 +953,7 @@
         aapneUtkast(
           (finn(art) ?? nytt(art, forrige ? { valg: fra(forrige) } : {})) as Svaret,
           (x) => {
-            // Et påbegynt nytt svar kan ikke sendes som det første svaret.
-            if (!forrige && x.valg.erstatter) x.valg = tommeUtkast[art]();
+            if (!forrige) x.valg.erstatter = undefined;
           }
         );
       },
@@ -1171,13 +1170,15 @@
   }
   /**
    * Er byggherrens gjeldende svar et annet enn da svaret ble påbegynt, erstatter utkastet det når
-   * kjernen tilbyr bare et nytt svar (HF-U29, OV-U98). Det byggherren har fylt ut, står.
+   * kjernen tilbyr bare et nytt svar (HF-U29, OV-U98). Er kravet svaret gjaldt, avløst av et nytt,
+   * er utkastet det første svaret på det. Det byggherren har fylt ut, står.
    */
   function oppdaterErstatter({ lagtTil, valg, spor: s }: Svaret) {
     const kan = (h: 'svare' | 'revidere') => kjernesak.handlinger.includes(`${h}:${s}`);
     if (lagtTil && u)
       valg.erstatter = svaretLagtTilErstatter(kjernesak, u, s, lagtTil.korrespondanse.dato);
-    else if (kan('revidere') && !kan('svare')) valg.erstatter = u?.spor[s].gjeldendeSvar?.id;
+    else if (kan('revidere') !== kan('svare'))
+      valg.erstatter = kan('revidere') ? u?.spor[s].gjeldendeSvar?.id : undefined;
   }
   /**
    * D-13 og U-12 i BF-49: skjemaet for korrespondansen, utfylt fra dokumentasjonen `b` og med
