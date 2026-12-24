@@ -7,6 +7,8 @@
  * `event_id` foreløpig: B-03 lar #310 velge den, og den kan endres med en
  * migrasjon før den første reelle hendelsen. Et nytt leveringsforsøk sender
  * samme oppdrag. Oppdraget beviser ikke at brevet er sendt eller mottatt.
+ * Dokumentet heter bare merkingen, og dokumentnøkkelen står i metadataene i PDF-en, så
+ * leveringen skiller brevet fra en annen fil med samme navn (#3437).
  *
  * `brevtekst` er teksten kjernen frøs i brevet (LV-U2, LV-U3, #369): avsnittene
  * med den låste delen og utdypningen hver for seg. Dokumentet som leveres, gjengir
@@ -350,19 +352,15 @@ interface Oppdragsbrev {
 export class UgjengivbartBrev extends Error {}
 
 /**
- * Navnet på PDF-en i Catenda, med dokumentnøkkelen, så et forsøk etter et tapt svar
- * finner den igjen (B-03).
+ * Navnet på PDF-en i Catenda og ved nedlasting: merkingen (#3437).
  *
  * @throws UgjengivbartBrev når oppdraget ikke har noe dokument, som et registrert brev (LV-U11)
  */
-export const dokumentnavn = (innhold: Record<string, unknown>, dokumentnoekkel: string): string =>
-  `${grunnnavn(innhold)}-${dokumentnoekkel}.pdf`;
-
-function grunnnavn(innhold: Record<string, unknown>): string {
+export function dokumentnavn(innhold: Record<string, unknown>): string {
   const navn = filnavn(innhold);
   if (navn === null)
     throw new UgjengivbartBrev('Oppdraget har ikke noe dokument med tekst fra appen');
-  return navn.replace(/\.pdf$/, '');
+  return navn;
 }
 
 /**
@@ -375,7 +373,7 @@ export async function brevdokument(
   innhold: Record<string, unknown>,
   dokumentnoekkel: string
 ): Promise<Brevdokument> {
-  const navn = dokumentnavn(innhold, dokumentnoekkel);
+  const navn = dokumentnavn(innhold);
   const brev = innhold.brev as Oppdragsbrev;
   if (!brev.brevtekst) throw new UgjengivbartBrev('Oppdraget har et dokument, men ingen brevtekst');
   const setting = settingForProfil(brev.brevprofil, brev.avsender.part, brevformen(brev.dokument));
@@ -386,7 +384,7 @@ export async function brevdokument(
         : 'Oppdraget har ingen brevprofil med skriften og logoen brevet ble sendt med'
     );
   // Skjermleseren og visningsprogrammet viser tittelen på dokumentet (#3332).
-  const tittel = brev.dokument?.brevtittel || `${grunnnavn(innhold)}.pdf`;
+  const tittel = brev.dokument?.brevtittel || navn;
   const hode = gjengiBrevhodet(brev);
   const frosne = brevteksten({ ...brev, brevtekst: brev.brevtekst });
   const deler = deleneIPdf(frosne);
@@ -398,7 +396,8 @@ export async function brevdokument(
       new Date(brev.tidsstempel),
       brev.avsender.part,
       typeof hode === 'string' ? undefined : hode,
-      setting
+      setting,
+      dokumentnoekkel
     );
   } catch (feil) {
     if (feil instanceof TegnUtenforSkriften)

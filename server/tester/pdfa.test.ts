@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { settBrevPdf } from '../brevpdf.ts';
 import { brevdokument, lagOppdrag } from '../levering.ts';
-import { fargeprofil } from '../pdfa.ts';
+import { fargeprofil, harIdentifikator } from '../pdfa.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kravMedPoster } from './blankettbrev.ts';
 
@@ -38,6 +38,40 @@ describe('merkingen av brevet som PDF/A (#3318)', () => {
     expect(readFileSync(new URL('../farge/sRGB.icc', import.meta.url), 'utf8')).toContain(
       'N\0o\0 \0c\0o\0p\0y\0r\0i\0g\0h\0t'
     );
+  });
+});
+
+// Kilde: oppdragsgiver 24.12 i #3437: ID-en ligger i metadataene i PDF-en.
+describe('dokumentnøkkelen i metadataene (#3437)', () => {
+  const brevet = async (noekkel: string) => {
+    const { innhold } = lagOppdrag(
+      kravMedPoster(),
+      {} as never,
+      'sendt' as never,
+      KJERNE,
+      () => 'o1'
+    );
+    return brevdokument(innhold, noekkel);
+  };
+
+  it('står som dc:identifier i brevet, og brevet heter bare merkingen', async () => {
+    const { navn, innhold } = await brevet('4f0a8c1e-0000-4000-8000-000000000001');
+    expect(navn).toBe('K201-KOE-017-03.pdf');
+    expect(Buffer.from(innhold).toString('utf8')).toContain(
+      '<dc:identifier>4f0a8c1e-0000-4000-8000-000000000001</dc:identifier>'
+    );
+  });
+
+  it('skilles fra en annen nøkkel, en del av nøkkelen og en fil uten nøkkel', async () => {
+    const { innhold } = await brevet('a<b>&1');
+    expect(harIdentifikator(innhold, 'a<b>&1')).toBe(true);
+    for (const annen of ['a<b>&', 'b', '']) expect(harIdentifikator(innhold, annen)).toBe(false);
+    const uten = await settBrevPdf('Brevet.', 'x', TIDSPUNKT, {
+      skrift: 'plexSans',
+      medFet: false,
+      medLogo: false,
+    });
+    expect(harIdentifikator(uten, 'a<b>&1')).toBe(false);
   });
 });
 

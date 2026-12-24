@@ -701,7 +701,8 @@ prosjektet er registrert med (#3027, LV-U106), og leverer så vedleggene og brev
 hvert som et dokument i biblioteket med en referanse på topicen (B-03, #371, V-3, #790).
 Uten registrert mappe leveres ingenting (LV-U106). Hvert steg
 avstemmes først, mot navnet i biblioteket og mot referansene på topicen, så et nytt
-forsøk ikke lager et dokument eller en referanse til. Hver operasjon kvitteres for
+forsøk ikke lager et dokument eller en referanse til. Brevet heter merkingen, og en fil med
+navnet er brevet bare når dokumentnøkkelen står i metadataene (#3437). Hver operasjon kvitteres for
 seg, vedleggene i `koe.vedleggskvittering` og brevet i `koe.leveringskvittering`.
 Et registrert brev har ikke noe dokument, bare vedlegg (LV-U11)."""
 funn = []
@@ -718,6 +719,18 @@ kode = [
     "server/catenda.ts:CatendaOAuth",
 ]
 data = "Dokumentene med navnet i mappen for saken, før og etter opplastingen, og mappene med navnet under mappen prosjektet er registrert med (`finnMappe`). Lagres ikke."
+
+[[flyt.steg]]
+fra = "catenda:dokument"
+til = ["appen"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/libraries/{library_id}/items/{dokument_id}"
+kode = [
+    "server/jobber.ts:kjoerEnJobb",
+    "server/jobber.ts:lever",
+    "server/catenda.ts:dokumentleverandoer",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = "Fila med navnet til brevet, når den alt finnes i mappen (`hentDokument`). Leveringen ser etter dokumentnøkkelen i metadataene og stopper når den er en annen eller mangler (#3437). Lagres ikke."
 
 [[flyt.steg]]
 fra = "koe.leveringsoppdrag"
