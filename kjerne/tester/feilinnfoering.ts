@@ -8130,7 +8130,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kommandoen regner et eldre krav rettet til samme dag som sendt før et krav fra løsningen (OV-U104, A1 i #2509)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['    eldreKravFoer(p, dag)\n', '    eldreKravFoer(p, p.dag)\n']],
+    endringer: [
+      [
+        'const eldre = eldreKravFoer(p, dag);\n  const varselet =',
+        'const eldre = eldreKravFoer(p, p.dag);\n  const varselet =',
+      ],
+    ],
     mal: ['med et varselvalg for P1 godtas kravet samme dag'],
   },
   {
