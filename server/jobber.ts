@@ -66,6 +66,7 @@ import {
   registrerBrevkommentarForsoek,
   type Brevkommentarrad,
 } from './brevkommentar.ts';
+import { slippArbeidslease, taKommentarlease } from './arbeidslease.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { startLoekke, type Loekke } from './loekke.ts';
 import { ryddUtloepte } from './sesjon.ts';
@@ -561,17 +562,44 @@ const feilmelding = (feil: unknown) =>
  */
 export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
-  const rad = await nesteKommentar(avh.datalag, avh.klokke?.());
-  if (!rad) return false;
-  return medLoggkontekst(
-    () => utfoerKommentar(avh, rad),
-    {
-      korrelasjons_id: rad.korrelasjons_id,
-      prosjekt_id: rad.prosjekt_id ?? undefined,
-      innkommende_hendelse_id: rad.id,
-    },
-    avh.logg
-  );
+  return medKommentarleasen(avh.datalag, async (foerEndring) => {
+    const rad = await nesteKommentar(avh.datalag, avh.klokke?.());
+    if (!rad) return false;
+    return medLoggkontekst(
+      () => utfoerKommentar(avh, rad, foerEndring),
+      {
+        korrelasjons_id: rad.korrelasjons_id,
+        prosjekt_id: rad.prosjekt_id ?? undefined,
+        innkommende_hendelse_id: rad.id,
+      },
+      avh.logg
+    );
+  });
+}
+
+/**
+ * Kjører `arbeid` mens instansen har leasen på kommentarene, og er usann når en annen har den.
+ * `foerEndring` kaster når så lite er igjen av leasen at en annen kan ha fått den før Catenda har
+ * lagret kommentaren: tokenet kan måtte fornyes først, som for en ny topic.
+ */
+async function medKommentarleasen(
+  datalag: Pool,
+  arbeid: (foerEndring: () => void) => Promise<boolean>
+): Promise<boolean> {
+  const hentet = performance.now();
+  const lease = await taKommentarlease(datalag, LEASETID_S);
+  if (!lease) return false;
+  try {
+    return await arbeid(() => {
+      if (performance.now() - hentet > LEASETID_S * 1000 - 2 * RESTTID_FOER_ENDRING_MS)
+        throw new Error('Leasen på kommentarene er nesten ute');
+    });
+  } finally {
+    // Feiler det, går leasen ut av seg selv.
+    await slippArbeidslease(datalag, lease).catch((feil: unknown) =>
+      loggFeil('Leasen på kommentarene kunne ikke slippes', feil, 'warn')
+    );
+  }
 }
 
 /**
@@ -584,23 +612,33 @@ async function skrivEnGang(
   board: string,
   topic: string,
   tekst: string,
+  foerEndring: () => void,
   kvitterte: ReadonlySet<string> = new Set()
 ) {
   const epost = await innboks.integrasjonensEpost();
-  const funnet = (await innboks.kommentarer(board, topic)).find(
+  const skrevet = (await innboks.kommentarer(board, topic)).find(
     (k) => !kvitterte.has(k.id) && appensKommentar(k, tekst, epost)
   );
-  return funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
+  if (skrevet) return skrevet.id;
+  foerEndring();
+  return innboks.opprettKommentar(board, topic, tekst);
 }
 
 async function utfoerKommentar(
   avh: Jobbavhengigheter,
-  rad: NonNullable<Awaited<ReturnType<typeof nesteKommentar>>>
+  rad: NonNullable<Awaited<ReturnType<typeof nesteKommentar>>>,
+  foerEndring: () => void
 ): Promise<boolean> {
   const tekst = kommentartekst(rad, avh.saksadresse);
   try {
     if (!tekst) throw new Error(`Utfallet ${rad.utfall} har ingen kommentar`);
-    const id = await skrivEnGang(avh.innboks!, rad.catenda_board_id, rad.catenda_topic_id, tekst);
+    const id = await skrivEnGang(
+      avh.innboks!,
+      rad.catenda_board_id,
+      rad.catenda_topic_id,
+      tekst,
+      foerEndring
+    );
     await kvitterKommentar(avh.datalag, rad.id, id);
     loggInfo('Kommentaren for hendelsen i innboksen er skrevet', undefined);
   } catch (feil) {
@@ -617,16 +655,22 @@ async function utfoerKommentar(
  */
 export async function skrivEnBrevkommentar(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
-  const rad = await nesteBrevkommentar(avh.datalag, avh.klokke?.());
-  if (!rad) return false;
-  return medLoggkontekst(
-    () => utfoerBrevkommentar(avh, rad),
-    { prosjekt_id: rad.prosjekt_id },
-    avh.logg
-  );
+  return medKommentarleasen(avh.datalag, async (foerEndring) => {
+    const rad = await nesteBrevkommentar(avh.datalag, avh.klokke?.());
+    if (!rad) return false;
+    return medLoggkontekst(
+      () => utfoerBrevkommentar(avh, rad, foerEndring),
+      { prosjekt_id: rad.prosjekt_id },
+      avh.logg
+    );
+  });
 }
 
-async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad) {
+async function utfoerBrevkommentar(
+  avh: Jobbavhengigheter,
+  rad: Brevkommentarrad,
+  foerEndring: () => void
+) {
   try {
     const dokument =
       rad.dokument_id && avh.dokumentlenke
@@ -642,6 +686,7 @@ async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad
       rad.catenda_board_id,
       rad.catenda_topic_id,
       tekst,
+      foerEndring,
       rad.kvitterte
     );
     await kvitterBrevkommentar(avh.datalag, rad.id, id);
