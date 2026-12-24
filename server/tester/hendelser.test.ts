@@ -21,9 +21,11 @@ import {
   type Kommentar,
   type Topic,
 } from '../catenda.ts';
+import { fornyArbeidslease, slippArbeidslease, taInnbokslease } from '../arbeidslease.ts';
 import {
   behandleEnHendelse,
   FORSOEK_UTEN_TOPIC,
+  LEASETID_S,
   skrivEnKommentar,
   type Jobbavhengigheter,
 } from '../jobber.ts';
@@ -1230,7 +1232,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
           ...innboks,
           kommentarer: async (b, t) => {
             const lest = await innboks.kommentarer(b, t);
-            klokke.mockImplementation(() => klokka() + 81_000);
+            klokke.mockImplementation(() => klokka() + (LEASETID_S - 34) * 1000);
             return lest;
           },
         },
@@ -1346,31 +1348,52 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     ]);
   });
 
-  // Kilde: KT-U12 punkt 4. To kjørere samtidig, som under et revisjonsbytte (Codex-reviewet av #3408).
-  it('#3407: lagrer en annen kjører feilet mens saken opprettes, får topicen likevel kommentaren med lenken til saken', async () => {
+  // Kilde: #3436 resultat 2 og KT-U12 punkt 4. To instanser kjører samtidig under et revisjonsbytte.
+  it('#3436: behandler en instans hendelsen, venter den andre, og topicen får én sak og én kommentar', async () => {
     const topic = randomUUID();
     const id = await motta(kropp(topic));
-    for (let i = 1; i < FORSOEK; i++) await behandleEnHendelse(senere(i, medFeil()));
-    const samtidig = {
+    let annen: boolean | undefined;
+    const foerste = {
       ...avh,
       innboks: {
         ...innboks,
         medlemmer: async (p: string) => {
-          await registrerBehandling(avh.datalag, { id } as Innkommende, { utfall: 'feilet' });
+          annen = await behandleEnHendelse(avh);
           return innboks.medlemmer(p);
         },
       },
     };
-    expect(await behandleEnHendelse(senere(FORSOEK, samtidig))).toBe(true);
-    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'feilet' })]);
-    expect(await sakerForTopic(topic)).toHaveLength(1);
-    expect(await behandleEnHendelse(avh)).toBe(true);
-    expect(await behandleEnHendelse(senere(100))).toBe(false);
+    expect(await behandleEnHendelse(foerste)).toBe(true);
+    expect(annen).toBe(false);
+    expect(await behandleEnHendelse(avh)).toBe(false);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
     await skrivKommentarene();
     expect(await sakerForTopic(topic)).toHaveLength(1);
     expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
       expect.stringMatching(SAKEN_ER_OPPRETTET),
     ]);
+  });
+
+  it('#3436: leasen på innboksen forlenges fra nå, og en utløpt eller sluppet lease fornyes ikke', async () => {
+    const LEASEN_GJELDER_IKKE = 54001;
+    const lease = (await taInnbokslease(avh.datalag, 60))!;
+    try {
+      expect(await taInnbokslease(avh.datalag, 60)).toBeNull();
+      await fornyArbeidslease(avh.datalag, lease, 600);
+      const { recordset } = await somEier<{ igjen: number }>(
+        'SELECT DATEDIFF(second, SYSUTCDATETIME(), utloeper) AS igjen FROM koe.arbeidslease WHERE lease = @l',
+        { l: lease }
+      );
+      expect(recordset[0].igjen).toBeGreaterThan(590);
+      await somEier(
+        'UPDATE koe.arbeidslease SET utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE lease = @l',
+        { l: lease }
+      );
+      expect(await avvisning(fornyArbeidslease(avh.datalag, lease, 600))).toBe(LEASEN_GJELDER_IKKE);
+    } finally {
+      await slippArbeidslease(avh.datalag, lease);
+    }
+    expect(await avvisning(fornyArbeidslease(avh.datalag, lease, 600))).toBe(LEASEN_GJELDER_IKKE);
   });
 
   // Kilde: svar A 23.12 i #3407 gjelder en topic som ikke ble en sak.

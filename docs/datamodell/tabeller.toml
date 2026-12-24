@@ -846,9 +846,7 @@ Hendelsene behandles av `server/hendelser.ts`, og utfallet står i
 `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene
 til forespørselen som først la hendelsen i innboksen (#1805). Starter driften en hendelse med
 utfallet `feilet` på nytt, legger `koe_api.start_innkommende_paa_nytt` den inn en gang til:
-`opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til innloggingen (#3407).
-`koe_api.registrer_behandling` gjør det samme når saken er opprettet, men en annen kjører alt har
-lagret `feilet`."""
+`opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til innloggingen (#3407)."""
 lagres_fra = "`koe_api.motta_hendelse`, kalt av webhooken i `server/webhook.ts`, og `koe_api.start_innkommende_paa_nytt`, kalt av driften."
 fra_catenda = "Ja, ID-ene og hendelsestypen er Catendas."
 kan_gjenoppbygges = "nei"
@@ -884,7 +882,7 @@ lagres_fra = "`koe_api.registrer_behandling`, kalt av `behandleEnHendelse` i `se
 fra_catenda = "Delvis. ID-en til topicen er Catendas."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Nei. `melding` er en fast feiltekst fra serveren, for `tittel_kan_ikke_vises` med tegnene fra topicens tittel."
-skrivere = ["database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`)"]
+skrivere = ["database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`)"]
 funn = []
 belegg = "L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`, `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql` og `server/hendelser.ts`. L 23.10: `database/migrasjoner/20261023120000_behandlingens_board.sql`. L 23.12: `database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql`."
 
@@ -908,7 +906,7 @@ lagres_fra = "`koe_api.registrer_innkommende_forsoek`, kalt av `behandleEnHendel
 fra_catenda = "Delvis. `melding` kan være feilmeldingen fra Catenda."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Nei. `melding` er feilklassen og meldingen fra Catenda eller basen, uten saksdata."
-skrivere = ["database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`)", "database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`)"]
+skrivere = ["database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`)", "database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`)"]
 funn = []
 belegg = "L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`."
 
@@ -1107,13 +1105,13 @@ type = ["teknisk"]
 status = "i bruk"
 beskrivelse = """
 Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør
-den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `kommentarer` for alle
-kommentarene i Catenda. Er leasen ute, kan en annen instans ta oppgaven."""
-lagres_fra = "`koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste` og `koe_api.ta_kommentarlease`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort."
+den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `innboksen` for
+hendelsene i innboksen og kommentarene i Catenda (#3436). Er leasen ute, kan en annen instans ta oppgaven."""
+lagres_fra = "`koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste` og `koe_api.ta_innbokslease`. `koe_api.forny_arbeidslease` forlenger leasen, og `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort."
 fra_catenda = "Nei"
 kan_gjenoppbygges = "ja. En tapt lease gjør at oppgaven kan tas på nytt."
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`)"]
+skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`)", "database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.forny_arbeidslease`, kalt fra `server/arbeidslease.ts`)"]
 funn = []
 belegg = "K 23.12: `server/tester/teamliste.test.ts`, `server/tester/hendelser.test.ts` og `server/tester/brevkommentar.test.ts`."
 

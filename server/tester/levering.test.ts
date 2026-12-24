@@ -1974,14 +1974,14 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
       vi.useRealTimers();
     }
   });
-  // Kilde: #926 (gjennomgangen 16.11). Feiler fornyelsen forbigående så lenge at under 20 s
+  // Kilde: #926 (gjennomgangen 16.11). Feiler fornyelsen forbigående så lenge at under 35 s
   // av leasen kan være igjen, regnet fra den siste vellykkede fornyelsen eller hentingen, kan en annen kjører ha hentet
   // jobben, og forsøket gjør ingen endring i Catenda. Leasen kan fortsatt gjelde, så
   // forsøket registreres som feilet. Én fornyelse som feiler, holder.
   it.each<[string, number, string[], string[]]>([
     [
-      'fornyelser som feiler forbigående i 99,999 s, stopper ikke referansen',
-      LEASETID_S * 1000 - 20_000 - 1,
+      'fornyelser som feiler forbigående i 84,999 s, stopper ikke referansen',
+      LEASETID_S * 1000 - 35_000 - 1,
       [
         'hent_jobb',
         'vedlegg_i_levering',
@@ -1993,8 +1993,8 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
       ['dokument-v1'],
     ],
     [
-      'fornyelser som feiler forbigående i 100,001 s, stopper leveringen før referansen opprettes og registrerer forsøket som feilet',
-      LEASETID_S * 1000 - 20_000 + 1,
+      'fornyelser som feiler forbigående i 85,001 s, stopper leveringen før referansen opprettes og registrerer forsøket som feilet',
+      LEASETID_S * 1000 - 35_000 + 1,
       ['hent_jobb', 'vedlegg_i_levering', 'forny_lease', 'forny_lease', 'registrer_jobbfeil'],
       [],
     ],

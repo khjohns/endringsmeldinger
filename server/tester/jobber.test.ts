@@ -808,7 +808,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
       expect(await utfallene(sakId)).toEqual(['feilet']);
     });
 
-    it('er det under 20 s igjen av leasen etter oppslaget, lages ingen topic, og jobben prøves igjen', async () => {
+    it('er det under 35 s igjen av leasen etter oppslaget, lages ingen topic, og jobben prøves igjen', async () => {
       const sakId = await opprettKjernesak(o);
       const klokke = vi.spyOn(performance, 'now');
       const ekte = catenda;
@@ -816,7 +816,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         ...ekte,
         async finnTopic(...a) {
           const funnet = await ekte.finnTopic(...a);
-          klokke.mockReturnValue(performance.now() + (LEASETID_S - 10) * 1000);
+          klokke.mockReturnValue(performance.now() + (LEASETID_S - 34) * 1000);
           return funnet;
         },
       };

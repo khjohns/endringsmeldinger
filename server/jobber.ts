@@ -67,7 +67,7 @@ import {
   registrerBrevkommentarForsoek,
   type Brevkommentarrad,
 } from './brevkommentar.ts';
-import { slippArbeidslease, taKommentarlease } from './arbeidslease.ts';
+import { fornyArbeidslease, slippArbeidslease, taInnbokslease } from './arbeidslease.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { startLoekke, type Loekke } from './loekke.ts';
 import { ryddUtloepte } from './sesjon.ts';
@@ -86,18 +86,18 @@ import { TeamtilhoerighetUkjent } from './teamliste.ts';
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 /**
- * Jobben fornyer leasen hver tredjedel av leasetiden så lenge den pågår, fordi et oppslag i
+ * Leasen fornyes hver tredjedel av leasetiden så lenge arbeidet pågår, fordi et oppslag i
  * Catenda blar side for side og ikke har noen øvre tid (#877 p16). Leasen holder da om én
  * fornyelse på rad feiler, ikke to.
  */
 export const LEASETID_S = 120;
 const FORNYELSE_MS = (LEASETID_S * 1000) / 3;
 /**
- * Så mye av leasen som må være igjen før en endring i Catenda: ett kall (15 s) og litt
- * til. Feiler fornyelsen forbigående så lenge at mindre er igjen, regnet fra da den siste
- * vellykkede fornyelsen ble sendt, kan en annen kjører ha hentet jobben (#926).
+ * Så mye av leasen som må være igjen før en endring i Catenda: tokenet kan måtte fornyes først, så
+ * det er opptil to kall (15 s hver) og litt til. Er mindre igjen, regnet fra da den siste
+ * vellykkede fornyelsen ble sendt, kan en annen kjører ha leasen (#926, #3409).
  */
-const RESTTID_FOER_ENDRING_MS = 20_000;
+const RESTTID_FOER_ENDRING_MS = 35_000;
 /**
  * Pausen før feilen registreres på nytt. En flytting i Azure SQL varer gjerne i sekunder, og
  * leasen holder lenge nok (#877 p15, #926).
@@ -272,6 +272,40 @@ export async function kjoerEnJobb(avh: Jobbavhengigheter): Promise<boolean> {
   );
 }
 
+/**
+ * Kjører `arbeid` og fornyer leasen så lenge det pågår. `hentet` er fra før leasen ble gitt.
+ * `foerEndring` kalles før hver endring i Catenda, og kaster når leasen er tapt, eller når den kan
+ * være ute før endringen er gjort.
+ */
+async function medFornyelse<T>(
+  hentet: number,
+  forny: () => Promise<unknown>,
+  arbeid: (foerEndring: () => void) => Promise<T>
+): Promise<T> {
+  let leasenTapt = false;
+  let fornyet = hentet;
+  const fornyelse = setInterval(() => {
+    const sendt = performance.now();
+    forny()
+      .then(() => {
+        fornyet = Math.max(fornyet, sendt);
+      })
+      .catch((feil) => {
+        if (feilnummer(feil) === LEASEN_GJELDER_IKKE) leasenTapt = true;
+        loggFeil('Leasen ble ikke fornyet', feil, 'warn');
+      });
+  }, FORNYELSE_MS);
+  try {
+    return await arbeid(() => {
+      if (leasenTapt) throw new TaptLease('Leasen gjelder ikke lenger');
+      if (performance.now() - fornyet > LEASETID_S * 1000 - RESTTID_FOER_ENDRING_MS)
+        throw new UfornyetLease('Leasen er ikke fornyet, og kan være ute før endringen');
+    });
+  } finally {
+    clearInterval(fornyelse);
+  }
+}
+
 async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number): Promise<boolean> {
   const lease = () => utenKontekst(avh.datalag).input('lease', sql.UniqueIdentifier, jobb.lease);
   const kvitter: Kvitter = async (prosedyre, parametre) => {
@@ -288,27 +322,9 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
       throw feil;
     }
   };
-  let leasenTapt = false;
-  let fornyet = hentet;
-  const foerEndring = () => {
-    if (leasenTapt) throw new TaptLease('Leasen gjelder ikke lenger');
-    if (performance.now() - fornyet > LEASETID_S * 1000 - RESTTID_FOER_ENDRING_MS)
-      throw new UfornyetLease('Leasen er ikke fornyet, og kan være ute før endringen');
-  };
-  const forny = () => {
-    const sendt = performance.now();
-    lease()
-      .input('leasetid_sekunder', sql.Int, LEASETID_S)
-      .execute('koe_api.forny_lease')
-      .then(() => {
-        fornyet = Math.max(fornyet, sendt);
-      })
-      .catch((feil) => {
-        if (feilnummer(feil) === LEASEN_GJELDER_IKKE) leasenTapt = true;
-        loggFeil('Jobben fikk ikke fornyet leasen', feil, 'warn');
-      });
-  };
-  const gjoer = async () => {
+  const forny = () =>
+    lease().input('leasetid_sekunder', sql.Int, LEASETID_S).execute('koe_api.forny_lease');
+  const gjoer = async (foerEndring: () => void) => {
     switch (jobb.jobbtype) {
       case 'catenda_topic':
         await lagTopic(avh, jobb, { kvitter, foerEndring });
@@ -324,12 +340,9 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
   const flagg = { endringBedt: false };
 
   try {
-    const fornyelse = setInterval(forny, FORNYELSE_MS);
-    try {
-      await medEndringsflagg(flagg, gjoer);
-    } finally {
-      clearInterval(fornyelse);
-    }
+    await medFornyelse(hentet, forny, (foerEndring) =>
+      medEndringsflagg(flagg, () => gjoer(foerEndring))
+    );
   } catch (feil) {
     if (feil instanceof TaptLease || feilnummer(feil) === LEASEN_GJELDER_IKKE) {
       // Uten lease kan ikke forsøket registreres; `hent_jobb` avgjør jobben når leasen er ute.
@@ -388,13 +401,15 @@ export const FORSOEK_UTEN_TOPIC = 10;
  */
 export async function behandleEnHendelse(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
-  const rad = await nesteInnkommende(avh.datalag, avh.klokke?.());
-  if (!rad) return false;
-  return medLoggkontekst(
-    () => utfoerHendelse(avh, rad),
-    { korrelasjons_id: rad.korrelasjons_id, innkommende_hendelse_id: rad.id },
-    avh.logg
-  );
+  return medInnboksleasen(avh.datalag, async () => {
+    const rad = await nesteInnkommende(avh.datalag, avh.klokke?.());
+    if (!rad) return false;
+    return medLoggkontekst(
+      () => utfoerHendelse(avh, rad),
+      { korrelasjons_id: rad.korrelasjons_id, innkommende_hendelse_id: rad.id },
+      avh.logg
+    );
+  });
 }
 
 async function utfoerHendelse(avh: Jobbavhengigheter, rad: Innkommende): Promise<boolean> {
@@ -479,7 +494,7 @@ const feilmelding = (feil: unknown) =>
  */
 export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
-  return medKommentarleasen(avh.datalag, async (foerEndring) => {
+  return medInnboksleasen(avh.datalag, async (foerEndring) => {
     const rad = await nesteKommentar(avh.datalag, avh.klokke?.());
     if (!rad) return false;
     return medLoggkontekst(
@@ -494,27 +509,20 @@ export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean>
   });
 }
 
-/**
- * Kjører `arbeid` mens instansen har leasen på kommentarene, og er usann når en annen har den.
- * `foerEndring` kaster når så lite er igjen av leasen at en annen kan ha fått den før Catenda har
- * lagret kommentaren: tokenet kan måtte fornyes først.
- */
-async function medKommentarleasen(
+/** Kjører `arbeid` mens instansen har leasen på innboksen, og er usann når en annen har den. */
+async function medInnboksleasen(
   datalag: Pool,
   arbeid: (foerEndring: () => void) => Promise<boolean>
 ): Promise<boolean> {
   const hentet = performance.now();
-  const lease = await taKommentarlease(datalag, LEASETID_S);
+  const lease = await taInnbokslease(datalag, LEASETID_S);
   if (!lease) return false;
   try {
-    return await arbeid(() => {
-      if (performance.now() - hentet > LEASETID_S * 1000 - 2 * RESTTID_FOER_ENDRING_MS)
-        throw new Error('Leasen på kommentarene er nesten ute');
-    });
+    return await medFornyelse(hentet, () => fornyArbeidslease(datalag, lease, LEASETID_S), arbeid);
   } finally {
     // Feiler det, går leasen ut av seg selv.
     await slippArbeidslease(datalag, lease).catch((feil: unknown) =>
-      loggFeil('Leasen på kommentarene kunne ikke slippes', feil, 'warn')
+      loggFeil('Leasen på innboksen kunne ikke slippes', feil, 'warn')
     );
   }
 }
@@ -572,7 +580,7 @@ async function utfoerKommentar(
  */
 export async function skrivEnBrevkommentar(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
-  return medKommentarleasen(avh.datalag, async (foerEndring) => {
+  return medInnboksleasen(avh.datalag, async (foerEndring) => {
     const rad = await nesteBrevkommentar(avh.datalag, avh.klokke?.());
     if (!rad) return false;
     return medLoggkontekst(

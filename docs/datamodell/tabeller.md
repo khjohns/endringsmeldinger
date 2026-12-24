@@ -700,7 +700,7 @@ Sakens topic i Catenda, med boardet og topicens løpenummer i prosjektet (`bimsy
 
 ### `koe.innkommende_hendelse`
 
-Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres med kilden, `event.id` og `event.type` før svaret 200, og samme ID fra samme kilde lagres én gang (INT-02). Av kroppen lagres bare hendelsen og ID-ene til topicen, boardet og Catenda-prosjektet, etter listen `LAGREDE_FELT` i `server/webhook.ts` (#940). Prosjektet og saken er ikke avgjort ved mottaket, så tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen rett på den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes. Hendelsene behandles av `server/hendelser.ts`, og utfallet står i `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene til forespørselen som først la hendelsen i innboksen (#1805). Starter driften en hendelse med utfallet `feilet` på nytt, legger `koe_api.start_innkommende_paa_nytt` den inn en gang til: `opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til innloggingen (#3407). `koe_api.registrer_behandling` gjør det samme når saken er opprettet, men en annen kjører alt har lagret `feilet`.
+Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres med kilden, `event.id` og `event.type` før svaret 200, og samme ID fra samme kilde lagres én gang (INT-02). Av kroppen lagres bare hendelsen og ID-ene til topicen, boardet og Catenda-prosjektet, etter listen `LAGREDE_FELT` i `server/webhook.ts` (#940). Prosjektet og saken er ikke avgjort ved mottaket, så tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen rett på den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes. Hendelsene behandles av `server/hendelser.ts`, og utfallet står i `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene til forespørselen som først la hendelsen i innboksen (#1805). Starter driften en hendelse med utfallet `feilet` på nytt, legger `koe_api.start_innkommende_paa_nytt` den inn en gang til: `opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til innloggingen (#3407).
 
 | Felt | Innhold |
 | --- | --- |
@@ -728,7 +728,7 @@ Utfallet for hver hendelse i innboksen, én rad når behandlingen er ferdig (W-1
 | Relasjoner | Nøkler: primærnøkkel (innkommende_hendelse_id). Viser til: innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION); (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.innkommende_behandling_id (fremmednøkkel, ON DELETE NO ACTION); koe.topic_kommentar.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. `melding` er en fast feiltekst fra serveren, for `tittel_kan_ikke_vises` med tegnene fra topicens tittel. |
-| Skrives av | database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`) |
 | Funn | — |
 | Belegg | L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`, `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql` og `server/hendelser.ts`. L 23.10: `database/migrasjoner/20261023120000_behandlingens_board.sql`. L 23.12: `database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql`. |
 
@@ -745,7 +745,7 @@ Forsøkene uten utfall for en hendelse i innboksen (W-1b.2, #819), med steget: `
 | Relasjoner | Nøkler: primærnøkkel (id). Viser til: innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.innkommende_forsoek_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. `melding` er feilklassen og meldingen fra Catenda eller basen, uten saksdata. |
-| Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`); database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`); database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`) |
 | Funn | — |
 | Belegg | L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`. |
 
@@ -921,18 +921,18 @@ Når lista over teamene i prosjektet sist ble forsøkt hentet, om noen av teamen
 
 ### `koe.arbeidslease`
 
-Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `kommentarer` for alle kommentarene i Catenda. Er leasen ute, kan en annen instans ta oppgaven.
+Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `innboksen` for hendelsene i innboksen og kommentarene i Catenda (#3436). Er leasen ute, kan en annen instans ta oppgaven.
 
 | Felt | Innhold |
 | --- | --- |
 | Type | teknisk |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste` og `koe_api.ta_kommentarlease`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort. |
+| Hvor fra appen lagres og redigeres | `koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste` og `koe_api.ta_innbokslease`. `koe_api.forny_arbeidslease` forlenger leasen, og `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort. |
 | Data fra Catenda | Nei Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (oppgave); unik (lease). Ingen relasjoner til andre tabeller. |
 | Kan bygges opp igjen | ja. En tapt lease gjør at oppgaven kan tas på nytt. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`) |
+| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`); database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.forny_arbeidslease`, kalt fra `server/arbeidslease.ts`) |
 | Funn | — |
 | Belegg | K 23.12: `server/tester/teamliste.test.ts`, `server/tester/hendelser.test.ts` og `server/tester/brevkommentar.test.ts`. |
 
