@@ -56,7 +56,7 @@ Varselrad<Varselhjemmel | null>
   noekkel: string
 
 SendtBrev
-  tekst: [string]
+  tekst: string
   type: unknown
   valg: string
   versjon: number
@@ -418,3 +418,16 @@ UtkastAv<"eldre">
   sendes?: SendtBrev | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: object
+
+LagretUtkast
+  kommandoId: string
+  sakId: string
+  utfylling: Utfylling
+
+Utfylling
+  beskrivelse: string
+  dato: string
+  endringsordre: string
+  forhold: Forholdsvalg
+  tittel: string
+  vedlegg: [Kjernevedlegg]

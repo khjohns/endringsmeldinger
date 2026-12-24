@@ -13,7 +13,7 @@ import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Vardensak from '../Vardensak.svelte';
-import { utkastlager } from '../lagredeutkast';
+import { merkInnlogget, utkastlager } from '../lagredeutkast';
 import { HOVEDLINJER, LEGG_TIL, USENDT } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
@@ -25,6 +25,7 @@ type Oppsett = Parameters<typeof lagKjernesak>[0];
 
 async function aapne(oppsett: Oppsett, spor: Spor, bruker = 'bruker-a'): Promise<Kjernesak> {
   cleanup();
+  merkInnlogget(bruker);
   const kjernesak = lagKjernesak(oppsett);
   await kjernesak.last();
   render(Vardensak, {
@@ -110,6 +111,21 @@ describe('etter en ny lasting', () => {
   });
 });
 
+it('utkastet som er åpent i to faner, får det som er skrevet i den andre', async () => {
+  const d = demoen();
+  await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  await fyllUtKravet();
+  await waitFor(() => expect(Object.keys(localStorage)).toHaveLength(2));
+  const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+  const newValue = localStorage.getItem(key)!.replaceAll('Riving', 'Riving av vegg');
+  localStorage.setItem(key, newValue);
+  dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  expect(await screen.findAllByText(/Riving av vegg/)).not.toEqual([]);
+  localStorage.removeItem(key);
+  dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
+  await waitFor(() => expect(screen.queryAllByText(/Riving av vegg/)).toEqual([]));
+});
+
 describe('et utkast som er sendt, er borte', () => {
   it('når brevet er sendt', async () => {
     const d = demoen();
@@ -187,7 +203,9 @@ describe('byggherrens svar når kravet er endret mens siden var lukket (U-9 i BF
     await trykk(FORTSETT);
     expect(hele()).not.toBeChecked();
     expect(
-      screen.getByText(/^Totalentreprenøren har endret kravet fra .* siden du begynte på svaret\.$/)
+      screen.getByText(
+        /^Totalentreprenøren har endret kravet fra .* siden du begynte på svaret\. Se over svaret\.$/
+      )
     ).toBeVisible();
     await fireEvent.click(hele());
     await aapne(oppsett(nyttKrav), 'vederlag');
@@ -200,7 +218,7 @@ it('et utkast fra et eldre skjema viser bare teksten, og kan forkastes (svar 2 i
   const d = demoen();
   await aapne(fraDemoen(d, 'TE'), 'vederlag');
   await fyllUtKravet();
-  const noekkel = localStorage.key(0)!;
+  const noekkel = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
   const lagret = JSON.parse(localStorage.getItem(noekkel)!);
   localStorage.setItem(noekkel, JSON.stringify({ ...lagret, format: 0 }));
 
@@ -214,5 +232,5 @@ it('et utkast fra et eldre skjema viser bare teksten, og kan forkastes (svar 2 i
   await fireEvent.click(
     within(await screen.findByRole('dialog')).getByRole('button', { name: /^Forkast/ })
   );
-  expect(localStorage.length).toBe(0);
+  expect(localStorage.getItem(noekkel)).toBeNull();
 });

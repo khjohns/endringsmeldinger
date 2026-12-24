@@ -10,7 +10,9 @@ import ts from 'typescript';
 import { expect, it } from 'vitest';
 import { UTKASTFORMAT } from '../lagredeutkast';
 
-const FILA = path.resolve('src/lib/components/varden/utkastene.ts');
+const FILENE = ['utkastene.ts', 'utkastet.ts'].map((f) =>
+  path.resolve('src/lib/components/varden', f)
+);
 
 function formen(): string {
   const oppsett = ts.readConfigFile(path.resolve('tsconfig.json'), ts.sys.readFile).config;
@@ -18,9 +20,11 @@ function formen(): string {
     { ...oppsett.compilerOptions, module: 'esnext', moduleResolution: 'bundler', types: [] },
     path.resolve('.')
   );
-  const program = ts.createProgram([FILA], { ...options, strict: true, noEmit: true });
+  const program = ts.createProgram(FILENE, { ...options, strict: true, noEmit: true });
   const sjekker = program.getTypeChecker();
-  const modulen = sjekker.getSymbolAtLocation(program.getSourceFile(FILA)!)!;
+  const eksporterte = FILENE.flatMap((f) =>
+    sjekker.getExportsOfModule(sjekker.getSymbolAtLocation(program.getSourceFile(f)!)!)
+  );
   const skrevet = new Map<string, string>();
 
   /** Typen med alle feltene, også i typene den viser til. Et navngitt objekt står én gang. */
@@ -45,11 +49,8 @@ function formen(): string {
     }
     return navn;
   }
-  skriv(
-    sjekker.getDeclaredTypeOfSymbol(
-      sjekker.getExportsOfModule(modulen).find((s) => s.name === 'Utkast')!
-    )
-  );
+  for (const navn of ['Utkast', 'LagretUtkast'])
+    skriv(sjekker.getDeclaredTypeOfSymbol(eksporterte.find((s) => s.name === navn)!));
   return [...skrevet].map(([navn, felt]) => `${navn}\n${felt}`).join('\n\n');
 }
 

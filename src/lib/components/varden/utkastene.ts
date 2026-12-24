@@ -1,6 +1,5 @@
 /** Utkastene i saksvisningen: ett per skjema og det skjemaet gjelder (#3344). */
 
-import { laastTekstIAvsnittene } from '#kjerne/kommandoer/skriving.ts';
 import { KRAVSPOR, type Avsnitt, type Journalrad, type Spor } from '#kjerne/typer.ts';
 import type { Forholdssvarvalg } from './forholdssvar';
 import type { Fristkravvalg } from './fristkrav';
@@ -69,12 +68,16 @@ export type Utkast = { [A in Art]: UtkastAv<A> }[Art];
 /** Brevet slik det ble sendt, mot saken i `versjon`. */
 export interface SendtBrev {
   versjon: number;
-  tekst: string[];
+  /** Avsnittene, også med det parten har skrevet selv. */
+  tekst: string;
   /** Kommandoen, for skjemaene som har mer enn ett brev. */
   type: unknown;
   /** Valgene brevet ble laget av. */
   valg: string;
 }
+
+const tekstenI = (avsnitt: readonly Avsnitt[]) =>
+  JSON.stringify(avsnitt.map((a) => [a.laast, a.utdypning ?? null]));
 
 export const sendtBrevet = (
   x: Pick<Utkast, 'valg'>,
@@ -82,7 +85,7 @@ export const sendtBrevet = (
   versjon: number
 ): SendtBrev => ({
   versjon,
-  tekst: k.avsnitt.map((a) => a.laast),
+  tekst: tekstenI(k.avsnitt),
   type: k.kommando.type,
   valg: JSON.stringify(x.valg),
 });
@@ -99,7 +102,7 @@ export function erLagret(
   const avsnitt = journal.find((r) => r.versjon === versjon + 1)?.data.brevtekst;
   return (
     Array.isArray(avsnitt) &&
-    JSON.stringify(laastTekstIAvsnittene(avsnitt as Avsnitt[])) === JSON.stringify(tekst) &&
+    tekstenI(avsnitt as Avsnitt[]) === tekst &&
     JSON.stringify(x.valg) === valg
   );
 }

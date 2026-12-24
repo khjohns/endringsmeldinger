@@ -20,7 +20,21 @@ it('utkastet er sendt når hendelsen rett etter har den samme teksten', () => {
 
 it.each([
   ['ingen hendelse er kommet til', sendt, medGrunnlag],
-  ['hendelsen har en annen tekst', { ...sendt, tekst: ['Et annet brev.'] }, medVederlag],
+  [
+    'en kollega har sendt et brev med en annen tekst fra parten',
+    sendtBrevet(
+      x,
+      {
+        avsnitt: (siste.data.brevtekst as Avsnitt[]).map((a) => ({
+          ...a,
+          utdypning: 'Min tekst.',
+        })),
+        kommando: { type: 'krav' },
+      },
+      medGrunnlag.at(-1)!.versjon
+    ),
+    medVederlag,
+  ],
   ['brevet ble sendt mot en annen versjon', { ...sendt, versjon: 0 }, medVederlag],
   ['parten har endret utkastet etterpå', { ...sendt, valg: 'noe annet' }, medVederlag],
 ])('utkastet står når %s', (_naar, brevet, journal) => {

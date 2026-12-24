@@ -8,8 +8,11 @@ export const ENDRET_KRAV = haerdet(({ foer, naa }: Endretpost): string => {
   const siden = 'siden du begynte på svaret.';
   if (!foer)
     return `Totalentreprenøren har lagt til ${naa.form ? 'kravposten' : 'fristen'} ${siden}`;
-  if (foer.form !== naa.form)
-    return `Totalentreprenøren har endret oppgjørsformen fra ${formnavn(foer.form)} til ${formnavn(naa.form)} ${siden}`;
-  const tall = (n: number | null) => (naa.form ? kroner(n ?? 0) : dager(n ?? 0));
-  return `Totalentreprenøren har endret kravet fra ${tall(foer.tall)} til ${tall(naa.tall)} ${siden}`;
+  const tall = (n: number | null) =>
+    naa.form ? kroner(n ?? 0) : dager(n ?? 0).replace(' ', '\u00a0');
+  const endringen =
+    foer.form !== naa.form
+      ? `oppgjørsformen fra ${formnavn(foer.form)} til ${formnavn(naa.form)}`
+      : `kravet fra ${tall(foer.tall)} til ${tall(naa.tall)}`;
+  return `Totalentreprenøren har endret ${endringen} ${siden} Se over svaret.`;
 });

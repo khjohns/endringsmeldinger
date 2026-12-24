@@ -2,7 +2,8 @@
  * TEs påbegynte påberopelse lagres i nettleseren per bruker og prosjekt (svaret 2A i #1450,
  * punkt 1, 3 og 5 i #1508). Utkastet er ingen sak (KT-U11).
  */
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { merkInnlogget } from '#lib/components/varden/lagredeutkast.ts';
 import {
   fjernUtkast,
   handlingensIder,
@@ -11,6 +12,7 @@ import {
 } from '#lib/components/varden/utkastet.ts';
 import type { Utfylling } from '#lib/components/varden/nysak.ts';
 
+beforeEach(() => merkInnlogget('bruker-a'));
 afterEach(() => localStorage.clear());
 
 const utfylling: Utfylling = {
@@ -32,22 +34,26 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
 
   it('vises ikke for en annen bruker på samme maskin eller i et annet prosjekt (punkt 2 og 5)', () => {
     lagreUtkast('bruker-a', 'p1', utkast);
+    merkInnlogget('bruker-b');
     expect(lesUtkast('bruker-b', 'p1')).toBeNull();
+    merkInnlogget('bruker-a');
     expect(lesUtkast('bruker-a', 'p2')).toBeNull();
   });
 
   it('uten innlogget bruker lagres og leses ingenting', () => {
     lagreUtkast(undefined, 'p1', utkast);
-    expect(localStorage.length).toBe(0);
+    expect(localStorage.length).toBe(1);
     expect(lesUtkast(undefined, 'p1')).toBeNull();
   });
 
   it('fjernes når påberopelsen er sendt eller utkastet forkastes (punkt 3)', () => {
     lagreUtkast('bruker-a', 'p1', utkast);
+    merkInnlogget('bruker-b');
     lagreUtkast('bruker-b', 'p1', utkast);
     fjernUtkast('bruker-a', 'p1');
-    expect(lesUtkast('bruker-a', 'p1')).toBeNull();
     expect(lesUtkast('bruker-b', 'p1')).toEqual(utkast);
+    merkInnlogget('bruker-a');
+    expect(lesUtkast('bruker-a', 'p1')).toBeNull();
   });
 
   it('et utkast med et forhold skjemaet ikke kjenner, i en eldre form eller som ikke kan leses, åpnes ikke', () => {
@@ -56,9 +62,13 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
       utfylling: { ...utfylling, forhold: { gruppe: 'X', kode: 'FINNES_IKKE' } },
     });
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
-    localStorage.setItem('nysak:utkast:bruker-a:p1', JSON.stringify(utfylling));
+    lagreUtkast('bruker-a', 'p1', utkast);
+    expect(lesUtkast('bruker-a', 'p1')).toEqual(utkast);
+    const noekkel = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    const lagret = JSON.parse(localStorage.getItem(noekkel)!);
+    localStorage.setItem(noekkel, JSON.stringify({ ...lagret, format: 0 }));
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
-    localStorage.setItem('nysak:utkast:bruker-a:p1', '{');
+    localStorage.setItem(noekkel, '{');
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
   });
 

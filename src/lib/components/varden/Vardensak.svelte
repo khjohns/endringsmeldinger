@@ -1177,11 +1177,25 @@
     untrack(() => {
       lager = utkastlager?.(part) ?? null;
       const lest = lager?.les() ?? [];
-      utkastene = lest.map((l) => (l.forstaatt ? medTomOpplasting(l.utkast) : eldreUtkast(l)));
-      for (const x of utkastene) vedleggene.gjenoppta(x);
-      for (const x of [...utkastene])
+      utkastene = lest.map((l) => (l.forstaatt ? l.utkast : eldreUtkast(l)));
+      for (const x of [...utkastene]) {
+        vedleggene.gjenoppta(x);
         if (x.sendes && erLagret(x, x.sendes, journal)) brevetErSendt(x, x.sendes.type);
+        else medTomOpplasting(x);
+      }
       gjenopprettet = true;
+    });
+  });
+  // Det samme utkastet kan være åpent i to faner. Det siste som er skrevet, gjelder i begge.
+  $effect(() => {
+    if (!gjenopprettet) return;
+    return lager?.foelg((id, utkast) => {
+      const naa = utkastet(id);
+      if (naa && erLaast(naa)) return;
+      if (!utkast) utkastene = utkastene.filter((x) => x.id !== id);
+      else if (naa) Object.assign(naa, medTomOpplasting(utkast));
+      else utkastene.push(medTomOpplasting(utkast));
+      if (utkast) vedleggene.gjenoppta(utkast);
     });
   });
   $effect(() => {

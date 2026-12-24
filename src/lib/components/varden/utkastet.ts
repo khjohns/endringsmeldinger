@@ -3,15 +3,14 @@
  * #1450, #1508). Etter KT-U11 finnes ingen sak før påberopelsen er sendt, så utkastet er
  * ingen sak og sendes aldri til serveren.
  *
- * Lagringen er per bruker og prosjekt, så sakslisten viser utkastet bare for den som skrev
- * det, og en annen bruker på samme maskin ser det ikke. Den står når fanen lukkes og når TE
- * logger ut, og fjernes når påberopelsen er sendt eller TE forkaster utkastet. Uten en
- * innlogget bruker lagres og leses ingenting, og skjemaet virker uten lagringen.
+ * Skjermingen og formen på det lagrede står i `lagredeutkast.ts`. Sakslisten viser utkastet bare
+ * for den som skrev det.
  *
  * Saks-ID-en og kommando-ID-en står med utkastet, så et nytt forsøk etter et usikkert utfall
  * sender de samme ID-ene også fra en ny fane, og det blir ikke to saker (#418, #1526).
  */
 
+import { utkastlager } from './lagredeutkast';
 import { FORHOLDENE, type Utfylling } from './nysak';
 
 export interface LagretUtkast {
@@ -20,51 +19,28 @@ export interface LagretUtkast {
   utfylling: Utfylling;
 }
 
-const UTKAST = 'nysak:utkast:';
+/** Lageret for utkastene i en sak (#3465), der saken er den som ikke finnes ennå. */
+const lageret = (brukerId: string | undefined, prosjektId: string) =>
+  utkastlager<{ id: string; utkast: LagretUtkast }>(brukerId, prosjektId, NY_SAK, 'TE');
+const NY_SAK = 'ny';
 
-const noekkel = (brukerId: string, prosjektId: string) => `${UTKAST}${brukerId}:${prosjektId}`;
-
-// Et utkast fra en eldre form eller med et forhold skjemaet ikke kjenner lenger, åpnes ikke.
-const lesbart = ({ sakId, kommandoId, utfylling: u }: LagretUtkast) =>
-  typeof sakId === 'string' &&
-  typeof kommandoId === 'string' &&
-  FORHOLDENE.some((g) => g.forhold.some((f) => f.kode === u?.forhold?.kode)) &&
-  [u.tittel, u.beskrivelse, u.dato, u.endringsordre].every((t) => typeof t === 'string') &&
-  Array.isArray(u.vedlegg);
+// Et utkast med et forhold skjemaet ikke kjenner lenger, åpnes ikke.
+const kjenner = ({ utfylling }: LagretUtkast) =>
+  FORHOLDENE.some((g) => g.forhold.some((f) => f.kode === utfylling.forhold.kode));
 
 export function lesUtkast(brukerId: string | undefined, prosjektId: string): LagretUtkast | null {
-  if (!brukerId) return null;
-  try {
-    const lagret = localStorage.getItem(noekkel(brukerId, prosjektId));
-    if (!lagret) return null;
-    const utkast = JSON.parse(lagret) as LagretUtkast;
-    return lesbart(utkast) ? utkast : null;
-  } catch {
-    return null;
-  }
+  const lest = lageret(brukerId, prosjektId)?.les()[0];
+  return lest?.forstaatt && kjenner(lest.utkast.utkast) ? lest.utkast.utkast : null;
 }
 
-export function lagreUtkast(
+export const lagreUtkast = (
   brukerId: string | undefined,
   prosjektId: string,
   utkast: LagretUtkast
-) {
-  if (!brukerId) return;
-  try {
-    localStorage.setItem(noekkel(brukerId, prosjektId), JSON.stringify(utkast));
-  } catch {
-    // Uten lagringen står utkastet bare i skjemaet.
-  }
-}
+) => lageret(brukerId, prosjektId)?.lagre([{ id: NY_SAK, utkast }]);
 
-export function fjernUtkast(brukerId: string | undefined, prosjektId: string) {
-  if (!brukerId) return;
-  try {
-    localStorage.removeItem(noekkel(brukerId, prosjektId));
-  } catch {
-    // Som over.
-  }
-}
+export const fjernUtkast = (brukerId: string | undefined, prosjektId: string) =>
+  lageret(brukerId, prosjektId)?.fjern(NY_SAK);
 
 type Idene = { sakId: string; kommandoId: string };
 

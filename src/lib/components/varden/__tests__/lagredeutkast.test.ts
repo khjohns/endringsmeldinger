@@ -3,7 +3,7 @@
  * utkast i CLAUDE.md: fail-closed når brukeren, prosjektet eller siden er ukjent.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { UTKASTFORMAT, utkastlager } from '../lagredeutkast';
+import { merkInnlogget, UTKASTFORMAT, utkastlager } from '../lagredeutkast';
 
 interface Utkast {
   id: string;
@@ -12,7 +12,14 @@ interface Utkast {
 const x = (id: string, tekst: string): Utkast => ({ id, valg: { tekst } });
 const HER = ['bruker-a', 'p1', 'sak-1', 'TE'] as const;
 type Sted = Parameters<typeof utkastlager>;
-const lager = (...sted: Sted) => utkastlager<Utkast>(...sted)!;
+/** Lageret på en side der brukeren er logget inn. */
+function lager(...sted: Sted) {
+  merkInnlogget(sted[0]!);
+  return utkastlager<Utkast>(...sted)!;
+}
+/** Hendelsen de andre fanene får når nøkkelen `n` er endret. */
+const melde = (n: string) =>
+  dispatchEvent(new StorageEvent('storage', { key: n, newValue: localStorage.getItem(n) }));
 const lest = (...sted: Sted) =>
   lager(...sted)
     .les()
@@ -64,7 +71,6 @@ describe('et utkast er skjermet', () => {
 });
 
 describe('et utkast løsningen ikke forstår', () => {
-  const noekkelen = () => localStorage.key(0)!;
   function fraFormat(format: number) {
     lager(...HER).lagre([x('1', 'Riving')]);
     const lagret = JSON.parse(localStorage.getItem(noekkelen())!);
@@ -88,7 +94,36 @@ describe('et utkast løsningen ikke forstår', () => {
   });
 });
 
+const noekkelen = () => Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+
+it('har en annen bruker logget inn i en ny fane, lagres ikke det som skrives i den gamle', () => {
+  const gammel = lager(...HER);
+  gammel.lagre([x('1', 'Riving')]);
+  merkInnlogget('bruker-b');
+  gammel.lagre([x('1', 'Skrevet av bruker B'), x('2', 'Skrevet av bruker B')]);
+  expect(gammel.les()).toEqual([]);
+  expect(lest(...HER)).toEqual([x('1', 'Riving')]);
+});
+
 describe('to faner', () => {
+  it('får det som er skrevet eller fjernet i den andre, så ingen tekst skrives over', () => {
+    const [en, to] = [lager(...HER), lager(...HER)];
+    en.lagre([x('1', 'Riving')]);
+    to.les();
+    const naar = vi.fn();
+    const slutt = to.foelg(naar);
+    en.lagre([x('1', 'Riving av vegg')]);
+    const n = noekkelen();
+    melde(n);
+    expect(naar).toHaveBeenLastCalledWith('1', x('1', 'Riving av vegg'));
+    en.lagre([]);
+    melde(n);
+    expect(naar).toHaveBeenLastCalledWith('1', null);
+    slutt();
+    melde(n);
+    expect(naar).toHaveBeenCalledTimes(2);
+  });
+
   it('skriver ikke over utkastene til hverandre', () => {
     const [en, to] = [lager(...HER), lager(...HER)];
     en.lagre([x('1', 'Riving')]);

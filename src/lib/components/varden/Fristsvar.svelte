@@ -704,7 +704,6 @@
     {#snippet fristvalgene(f: Fristpost)}
       {@const v = valg.frister[f.id]}
       {#if v}
-        <Endretkrav endret={endret.find((x) => x.post === f.id)} />
         {#if spesifisertITide === false}
           {@const id = maatteForstaaId(f)}
           {@const mFeil =
@@ -735,6 +734,7 @@
         {/if}
         {@const dagforutsetninger = forDagene(f.id)}
         <div class="betinget">
+          <Endretkrav endret={endret.find((x) => x.post === f.id)} />
           <Gjelderhvis
             id={`${uid}-dager-${f.id}-forutsetninger`}
             liste={dagforutsetninger}
