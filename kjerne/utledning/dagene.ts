@@ -41,13 +41,19 @@ export function datoenDetBleSendt(
 }
 
 /**
- * Kravene i rekkefølgen de ble sendt (`sendt`). Et krav lagt til etter at kravene i sporet falt bort,
- * kan være sendt før dem og står etter dem i journalen (OV-U123 punkt 15).
+ * Kravene i rekkefølgen de ble sendt (`sendt`), og i rekkefølgen i journalen når de er sendt samme dag.
+ * Et krav lagt til etter at kravene i sporet falt bort, kan være sendt før dem og står etter dem i
+ * journalen (OV-U123 punkt 14 og 15).
  */
-export const iRekkefoelgenSendt = (
+export function iRekkefoelgenSendt(
+  journal: Utledning['journal'],
   krav: readonly Krav[],
   sendt: (k: Krav) => string | null
-): Krav[] => [...krav].sort((a, b) => (sendt(a) ?? '').localeCompare(sendt(b) ?? ''));
+): Krav[] {
+  const plass = new Map([...dokumenterI(journal)].map((d, i) => [d.id, i]));
+  const i = (k: Krav) => plass.get(k.dokument) ?? 0;
+  return [...krav].sort((a, b) => (sendt(a) ?? '').localeCompare(sendt(b) ?? '') || i(a) - i(b));
+}
 
 /** Datoen som gjaldt for varselet eller kravet på dagen, etter rettingene sendt til og med den. */
 export const datoenPaaDagen = (

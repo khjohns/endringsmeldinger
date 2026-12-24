@@ -128,6 +128,10 @@ export const UTLEDNINGEN: Lesbar[] = [
     'iRekkefoelgenSendt',
     [KJEDEN_PAA_DAGEN, SLIK_DEN_STO, 'utledning/utled.ts:utledSporene'],
   ],
+  // OV-U123 punkt 14: rekkefølgen i journalen når to krav er sendt samme dag.
+  ['Dokument', 'relasjon', 'id', ['utledning/dagene.ts:iRekkefoelgenSendt']],
+  ['Krav', 'relasjon', 'dokument', ['utledning/dagene.ts:iRekkefoelgenSendt.i']],
+  ['Utledning', 'relasjon', 'journal', [KJEDEN_PAA_DAGEN, SLIK_DEN_STO]],
   ['utledning/typer.ts:Element', 'relasjon', 'hendelse', ['utledning/utled.ts:utledSporene.stod']],
   // OV-U104: et svar lagt til, sendt samme dag som trekket eller aksepten kravet falt bort ved.
   ['Utledning', 'relasjon', 'bortfall', ['utledning/registreringen.ts:registreringenStrider']],

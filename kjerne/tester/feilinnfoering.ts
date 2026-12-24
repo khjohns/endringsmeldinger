@@ -13182,6 +13182,14 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['svar på den første påberopelsen og et krav etter den nye, sendt samme dag, godtas'],
   },
   {
+    id: 'F3448m',
+    feilklasse:
+      'kommandoen og leseren leser to krav sendt samme dag i ulik rekkefølge når det ene er falt bort (OV-U123 punkt 14)',
+    fil: `${K}/utledning/dagene.ts`,
+    endringer: [[' || i(a) - i(b)', '']],
+    mal: ['lagt til etter et annet krav sendt samme dag, godtas når det er falt bort (frist)'],
+  },
+  {
     id: 'F3434a',
     feilklasse:
       'leseren regner med at punkt 34.1.2 gjaldt, også når innsigelsen er frosset uten virkning (MM-U2, MM-U60 punkt 2)',

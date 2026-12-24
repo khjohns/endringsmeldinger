@@ -498,7 +498,7 @@ function utledSporene(
     svareneSomKontrolleres,
     alleKrav,
     Object.fromEntries(
-      SPOR.map((n) => [n, { ...spor[n], krav: iRekkefoelgenSendt(spor[n].krav, sendt) }])
+      SPOR.map((n) => [n, { ...spor[n], krav: iRekkefoelgenSendt(journal, spor[n].krav, sendt) }])
     ) as Record<Spor, Sporutledning>,
     varsler,
     besvart,

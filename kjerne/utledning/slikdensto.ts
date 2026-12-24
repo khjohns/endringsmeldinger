@@ -103,6 +103,7 @@ function medDetSomSto(
     alle[n] = {
       ...u.spor[n],
       krav: iRekkefoelgenSendt(
+        u.journal,
         delene.flatMap((s) => s.krav).filter((k) => sendt(k) && !uten.includes(k)),
         (k) => datoenDetBleSendt(u, k)
       ),

@@ -196,6 +196,7 @@ export function kravversjonenGjaldt(
 /** Kravversjonene i rekken i sporet, uten dem som var falt bort før dagen (`kunneBesvares`). */
 export const kjedenPaaDagen = (u: Utledning, spor: Spor, dag: string): Krav[] =>
   iRekkefoelgenSendt(
+    u.journal,
     alleKravene(u, spor).filter((k) => kunneBesvares(u.bortfall[k.id], dag)),
     (k) => datoenDetBleSendt(u, k)
   );

@@ -766,4 +766,19 @@ describe('kommandoen og leseren leser samme sak når kravene er byttet ut (#3448
     expect(s.u().spor.vederlag.gjeldendeSvar?.gjelder).toBe(kravet.id);
     expect(venterPaaSvar(s.u(), 'forhold')).toBe(true);
   });
+
+  it.each(['vederlag', 'frist'] as const)(
+    'et svar på et krav lagt til etter et annet krav sendt samme dag, godtas når det er falt bort (%s)',
+    (spor) => {
+      const s = sakenFoer();
+      leggTil(s, I_VEDERLAGET, ['avslaget']);
+      const avslaget = s.u().spor.forhold.gjeldendeSvar!.id;
+      s.send('TE', aksepten('forhold', avslaget), true);
+      s.send('TE', PAABEROPELSE, true);
+      s.send('TE', spor === 'frist' ? utenFelt(FRISTKRAV, 'varsel') : byttet[spor].kravet(s), true);
+      const brevene = { C: kravBrevet(spor, 13), svaret: svarBrevet(spor, 'C', 13) };
+      const { id } = leggTil(s, brevene, ['C']);
+      expect(() => leggTil(s, brevene, ['svaret'], id)).not.toThrow();
+    }
+  );
 });
