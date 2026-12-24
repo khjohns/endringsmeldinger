@@ -1,5 +1,5 @@
 /**
- * PRØVE (#3425). Kjører et forløp fra `brevsett.json` i kjernen, i den rekkefølgen som er oppgitt, og leser
+ * PRØVE (#3425). Kjører et forløp fra `brevsett-1.json` i kjernen, i den rekkefølgen som er oppgitt, og leser
  * ut det fasiten sier noe om. Avvises et brev, prøves de andre måtene parten kan si det samme på først.
  */
 import { randomUUID } from 'node:crypto';

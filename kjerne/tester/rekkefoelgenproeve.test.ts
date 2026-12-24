@@ -1,5 +1,5 @@
 /**
- * PRØVE (#3425). Alle forløpene i `brevsett.json` mot fasiten.
+ * PRØVE (#3425). Alle forløpene i `brevsett-1.json` mot fasiten.
  *   KJERNEMODUS=av|a|b|c|ca|d SETT=A DEL=0/2 UT=fil.json npx vitest run kjerne/tester/rekkefoelgenproeve.test.ts
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -25,7 +25,7 @@ function feilene(lest: Lest, f: ReturnType<typeof fasiten>, innsigelse: boolean)
 
 it('forløpene mot fasiten', () => {
   const [del, av] = (process.env.DEL ?? '0/1').split('/').map(Number) as [number, number];
-  const alle = (JSON.parse(readFileSync(process.env.BREVSETT ?? 'docs/vedlegg/rekkefoelgen-2026-12-24/brevsett.json', 'utf8')) as Forloep[])
+  const alle = (JSON.parse(readFileSync(process.env.BREVSETT ?? 'docs/vedlegg/rekkefoelgen-2026-12-24/brevsett-1.json', 'utf8')) as Forloep[])
     .filter((f) => f.sett === (process.env.SETT ?? 'A'))
     .filter((f, i) => i % av === del && (!process.env.KUN || process.env.KUN.split(',').includes(f.id)));
   const ut = alle.map((f) => {

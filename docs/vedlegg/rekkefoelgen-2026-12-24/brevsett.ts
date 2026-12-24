@@ -1,6 +1,6 @@
 /**
  * PRØVE (#3425). Lager brevsettene med innholdet, datoene og rekkefølgene, uten kjernen. Alle utgavene
- * får de samme filene. `node brevsett.ts` skriver `brevsett.json`.
+ * får de samme filene. `node brevsett.ts` skriver `brevsett-1.json`.
  *   A: alle brevene er sendt utenfor løsningen, og legges til i ulik rekkefølge.
  *   B: brevene går gjennom løsningen, men ett eller to er sendt utenfor og legges til senere.
  *   C: som A, men flere brev kan ha samme dag.
@@ -124,9 +124,9 @@ export function brevsettene(antall: Record<Forloep['sett'], number>): Forloep[] 
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const alle = brevsettene({ A: 500, B: 500, C: 200 });
-  writeFileSync(process.argv[3] ?? new URL('brevsett.json', import.meta.url), `[\n${alle.map((f) => JSON.stringify(f)).join(',\n')}\n]\n`);
   const { fasiten } = await import('./fasit.ts');
+  const alle = brevsettene({ A: 500, B: 500, C: 200 }).map((f) => ({ ...f, fasit: fasiten(f.brev) }));
+  writeFileSync(process.argv[3] ?? new URL('brevsett-1.json', import.meta.url), `[\n${alle.map((f) => JSON.stringify(f)).join(',\n')}\n]\n`);
   for (const s of ['A', 'B', 'C']) {
     const i = alle.filter((f) => f.sett === s);
     const grunner: Record<string, number> = {};
