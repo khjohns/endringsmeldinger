@@ -41,7 +41,7 @@ steget står det hvor mange linjer som er holdt tilbake. Det er normalt.
 | --- | --- |
 | 1. «SUCCESS: Environment refresh completed» | Se «Når det stopper», rad 1 |
 | 2. «Anvender migrasjonene fra» commiten du ruller ut | Rad 1 |
-| 3. «Migreringen er fullført», med antallet og filene fra listen din | Rad 2 og 3. Ikke avbryt kjøringen mens basen migreres |
+| 3. «Migreringen er fullført», med filene fra listen din og prosedyrene som er endret eller slettet | Rad 2 og 3. Ikke avbryt kjøringen mens basen migreres |
 | 4. «Bygger koe-web» og «Bygger koe-server», eller «finnes». Dette tar noen minutter | Rad 4 |
 | 5. «Creating/Updating resources» | Rad 5 |
 | 6. «SUCCESS: Your application was provisioned», eller «There are no changes to provision» når alt var rullet ut | Rad 5 |
@@ -179,7 +179,7 @@ SELECT h.id, h.mottatt, h.hendelsestype, JSON_VALUE(h.kropp, '$.issue.id') AS to
 | --- | --- | --- | --- |
 | 1 | Før migreringen: innlogging, en variabel, `BILDETAG` eller feil base | Ingenting | Rett oppsettet, og start på nytt |
 | 2 | Migreringen sier «er anvendt, men finnes ikke i mappa» eller «er endret» | Ingenting | Du ruller ut feil commit. Finn den riktige |
-| 3 | Migreringen stoppet på en fil | Filene før den er anvendt. `feilet_fil` er fila den stoppet på. Står det `uvisst_fil`, kan den fila også være anvendt, og historikken i basen viser det. Den gamle versjonen kjører, men innlogging og sending kan feile | Forbigående feil, som et brudd i forbindelsen: start på nytt. Data som ikke passer, eller noe som er lagret uten historikkrad: gjenopprett basen, rett årsaken, og start på nytt |
+| 3 | Migreringen stoppet | Ingenting, når det står «Ingenting er lagret». Den gamle versjonen kjører som før. `feilet_fil` er fila den stoppet på | Et brudd i forbindelsen, eller «Svaret på COMMIT gikk tapt»: start på nytt. Det som er lagret, hoppes over. Data som ikke passer: rett årsaken, og start på nytt. «Er lagret uten historikkraden»: gjenopprett basen, rett fila, og start på nytt |
 | 4 | Byggingen av bildene | Alle filene er anvendt. Den gamle versjonen kjører | Start på nytt. Filene som er anvendt, hoppes over |
 | 5 | Bicep | Som rad 4 | Start på nytt. Feiler det igjen, les feilen i Azure, under «Deployments» i ressursgruppen |
 | 6 | Den nye versjonen starter ikke | Alle filene er anvendt | Les loggen fra serveren. «Serveren kan ikke bruke basen» har grunnen under `hindringer`. Rett på `main` og rull ut, eller gå tilbake |

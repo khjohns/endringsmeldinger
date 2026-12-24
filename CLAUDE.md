@@ -121,7 +121,7 @@ Kommandoene for testene, typesjekkene og verktøykjeden, og omveiene i skyøkta,
   ekte saksruta og demoruta går gjennom skillen `mockup-nettleser`, som sier hvorfor.
 - **`ruff format` er ikke en port.** Kjør den ikke på hele treet.
 - **Kjøretidstilstanden i basen avgjøres av katalogen, ikke av migrasjonsfilene,
-  og skjemaet endres bare gjennom en migrasjonsfil — aldri med DDL rett mot en
+  og basen endres bare gjennom filene i `database/` — aldri med DDL rett mot en
   base eller et verktøy som stempler sin egen versjon.** Reglene står i
   [`database.md`](.claude/rules/database.md), som lastes for migrasjonene og
   TS-serveren; les den før du endrer en base.
@@ -193,11 +193,12 @@ og kjør det med ekte innlogging. For TS-stien er det `saksrute.ts` (skillen
 `mockup-nettleser`).
 
 **Og ett av lagene er databasen.** TS-stien har prosedyrer, funksjoner og triggere i
-`koe`, `koe_api`, `koe_drift` og `koe_sikkerhet` i `database/migrasjoner/`. De er en
+`koe`, `koe_api`, `koe_drift` og `koe_sikkerhet`. De fleste har én fil hver i
+`database/objekter/`, og resten står i `database/migrasjoner/`. De er en
 del av applikasjonen, og et søk i TS-koden finner kallene, men ikke det
-prosedyrene og triggerne gjør. Senere filer kan definere
-dem på nytt med `CREATE OR ALTER` eller `ALTER`, så spør katalogen i en testbase
-bygget fra migrasjonene før du skriver at noe ikke er i bruk
+prosedyrene og triggerne gjør. En funksjon uten egen fil kan være definert på nytt
+i en senere migrasjon, så spør katalogen i en testbase bygget fra filene før du
+skriver at noe ikke er i bruk
 ([`database.md`](.claude/rules/database.md)). En trigger kan også være den egentlige
 skriveren.
 
