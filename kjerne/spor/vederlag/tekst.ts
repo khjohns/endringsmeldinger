@@ -429,8 +429,7 @@ function leddISvaretPaaVarselet(
     if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
     const tekst = !s.iTide
       ? linjeordlyd.forSent(s.hjemmel)
-      : erKravpostvarselhjemmel(s.hjemmel) &&
-          uavklart.some((x) => x.gjelder === s.gjelder && x.hjemmel === s.hjemmel)
+      : erKravpostvarselhjemmel(s.hjemmel) && gjelderAnnenKravpost(s, uavklart)
         ? linjeordlyd.gjelderIkke(s.hjemmel)
         : s.hjemmel === '34.4'
           ? linjeordlyd.gittOpp(s.hjemmel)
@@ -1169,7 +1168,13 @@ function varselruten(
   const annet = varseletIEtAnnetBrev(x, s, b.t);
   const varselbrevet = annet === null ? null : b.brevetMed(annet);
   const foer = b.innsigelsen(x);
-  if (x.iTide && foer && navn && erKravpostvarselhjemmel(x.hjemmel) && gjelderAnnenKravpost(x, b.t))
+  if (
+    x.iTide &&
+    foer &&
+    navn &&
+    erKravpostvarselhjemmel(x.hjemmel) &&
+    gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
+  )
     return [
       felt(
         standpunktsledd(...BLANKETT.innsigelsenGjelderIkke(foer, x.hjemmel, navn)),
@@ -1520,7 +1525,7 @@ function varselsvaretISammendraget(
         return [justeringen(x.godtar, x.godtar && vilkaarene.length ? b.hvis(vilkaarene) : null)];
       if (x.art !== 'rettidighet' || utelates(x, b.t)) return [];
       return [
-        x.iTide && gjelderAnnenKravpost(x, b.t)
+        x.iTide && gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
           ? gjelderIkke(x.hjemmel)
           : rettidigheten(x.hjemmel, x.iTide),
       ];

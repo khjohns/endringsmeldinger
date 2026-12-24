@@ -119,6 +119,7 @@ import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
 import {
   innsigelseneFoer,
+  innsigelserAaSvarePaa,
   uavklarteInnsigelser,
   svarenePaaKravFoer,
   varseletGjelderOgsaa3412,
@@ -884,10 +885,7 @@ const etter344 = (innsigelsene: readonly InnsigelseFoer[]): Set<string> =>
  * fordi byggherren må ta stilling til om den også gjelder kravposten.
  */
 const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
-  etter344([
-    ...innsigelseneFoer(p, 'vederlag', krav.id),
-    ...uavklarteInnsigelser(p, 'vederlag', krav.id),
-  ]);
+  etter344(innsigelserAaSvarePaa(p, 'vederlag', krav.id));
 
 /**
  * Det i svaret som strider mot byggherrens tidligere svar i vederlaget (`svarsperre`): en
@@ -899,7 +897,7 @@ function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): 
   const sendt = p.dag;
   const innsigelsene = innsigelseneFoer(p, 'vederlag', krav.id);
   const uavklarte = uavklarteInnsigelser(p, 'vederlag', krav.id);
-  const iTide = etter344([...innsigelsene, ...uavklarte]);
+  const iTide = kanSvareITide(p, krav);
   const noeklene = (liste: readonly InnsigelseFoer[]) =>
     new Set(liste.map((x) => `${x.hjemmel} ${x.gjelder}`));
   const forSent = noeklene(innsigelsene);

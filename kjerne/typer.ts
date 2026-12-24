@@ -302,6 +302,12 @@ export type Standpunkt =
       blirNull?: true;
     };
 
+/** Standpunktet til om et varsel kom i tide. Varselet om dagene etter § 33.6.1 er kravet. */
+export const erStandpunktTilVarsel = (
+  p: Standpunkt
+): p is Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }> =>
+  p.art === 'rettidighet' || p.art === 'spesifisering';
+
 export type Standpunktsart = Standpunkt['art'];
 
 /** Utsagnene i et dokument som ikke er krav eller svar. */

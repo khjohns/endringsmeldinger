@@ -179,7 +179,7 @@ export function bortfalletVed(
     return [...svareneI(s), ...s.svarPaaVarsler];
   });
   for (const a of nye) {
-    const besvartSenere = (id: string) => svarene.some((s) => gjelder(s, id) && senere(a, s));
+    const besvartSenere = (id: string) => svarene.some((s) => svaretGjelder(s, id) && senere(a, s));
     for (const e of saken)
       if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) bort(e.id, a);
     for (const f of a.spor === 'forhold' ? u.spor.frist.foresporsler : [])
@@ -214,7 +214,8 @@ const tattOppIgjen = ({ bortfalt, bortfall }: Utledning, a: Avslutning): boolean
     (x) => bortfall[x.id].utsagn === a.utsagn
   );
 
-const gjelder = (s: Svar, id: string): boolean =>
+/** Svaret eller et standpunkt i det gjelder elementet `id`. */
+export const svaretGjelder = (s: Svar, id: string): boolean =>
   s.gjelder === id || s.standpunkter.some((p) => 'gjelder' in p && p.gjelder === id);
 
 /** Det som er falt bort i sporet, og det som står. */

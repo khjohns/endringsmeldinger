@@ -32,6 +32,7 @@ import { svarPaaForesporsler } from '../spor/frist/frysing.ts';
 import {
   type Dokument,
   type Domenehendelse,
+  erStandpunktTilVarsel,
   type Krav,
   type Opplysning,
   type Part,
@@ -48,7 +49,7 @@ import {
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
 import { kontrollerAksepter } from './aksepten.ts';
-import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
+import { avslutningeneI, bortfalletVed, svaretGjelder } from './bortfallet.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -573,12 +574,10 @@ function utledSporene(
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
     const krav = s.spor === 'vederlag' ? kravMedUten.get(s.gjelder) : undefined;
     const iKravpostene = krav ? varsleneForKravpostene(sakenForSvaret(s), krav) : [];
-    const varslene = s.standpunkter.flatMap((p) =>
-      (p.art === 'rettidighet' || p.art === 'spesifisering') &&
-      !iKravpostene.some((v) => v.post === p.gjelder)
-        ? [{ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }]
-        : []
-    );
+    const varslene = s.standpunkter
+      .filter(erStandpunktTilVarsel)
+      .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder))
+      .map((p) => ({ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }));
     return [...iKravpostene, ...varslene].map((v) => ({
       ...v,
       sendt:
@@ -595,9 +594,7 @@ function utledSporene(
       const gjelder = new Set([
         s.gjelder,
         ...varsleneVedSvaret[s.id]
-          .filter((v) =>
-            s.standpunkter.some((p) => 'gjelder' in p && p.gjelder === (v.post ?? v.varsel))
-          )
+          .filter((v) => svaretGjelder(s, v.post ?? v.varsel))
           .map((v) => v.varsel),
       ]);
       for (const id of gjelder) {

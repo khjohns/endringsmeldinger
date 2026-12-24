@@ -150,9 +150,9 @@ export const SKJEMA = haerdet({
   /** VS-U137 punkt 10 og 12: om innsigelsen for en annen kravpost også gjelder denne. */
   uavklart: {
     /** Teksten før og etter navnet på kravpostene (`kravposter`), som er tom når bare varselet er besvart. */
-    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel, gjaldt: InnsigelsenGjaldt) => {
+    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel, kravposter: string[]) => {
       const du = `Du har gjort gjeldende i ${brevref(b)} at`;
-      if (gjaldt === 'varselet') return { foer: `${du} ${innsigelsesordene(hjemmel)}.`, etter: '' };
+      if (!kravposter.length) return { foer: `${du} ${innsigelsesordene(hjemmel)}.`, etter: '' };
       return hjemmel === '34.4'
         ? { foer: `${du} ${IKKE_VARSLET.foer} med`, etter: ` ${IKKE_VARSLET.etter}.` }
         : { foer: `${du} varselet kom for sent for`, etter: '.' };

@@ -243,15 +243,15 @@ export const uavklarteForPostene = (
   new Map(
     uavklarteInnsigelser(sakenPaaDagen(u, sendt), 'vederlag')
       .filter((x) => erKravpostvarselhjemmel(x.hjemmel))
-      .map(({ gjelder, dokument, gjortGjeldendeFor }) => [
+      .map(({ gjelder, dokument, gjortGjeldendeFor, annetVarsel }) => [
         gjelder,
         {
           dokument,
-          gjaldt: !gjortGjeldendeFor.length
-            ? 'varselet'
-            : gjortGjeldendeFor.includes(gjelder)
-              ? 'annet_varsel'
-              : 'annen_kravpost',
+          gjaldt: annetVarsel
+            ? 'annet_varsel'
+            : gjortGjeldendeFor.length
+              ? 'annen_kravpost'
+              : 'varselet',
           kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
         },
       ])

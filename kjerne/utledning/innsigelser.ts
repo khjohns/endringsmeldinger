@@ -15,6 +15,7 @@ import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
 import {
   erKravpostvarselhjemmel,
+  erStandpunktTilVarsel,
   type Innsigelseshjemmel,
   type Kravpostvarselhjemmel,
   type Spor,
@@ -30,7 +31,7 @@ import type { Enkeltvarselhjemmel, Varselet, VarseletVedSvaret } from './typer.t
 import { varseletFoerBrevet } from './varslene.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
-export interface SvaretFoer {
+interface SvaretFoer {
   s: Svar;
   dag: string;
   /** Brevet er lagt til (`erRegistrert`). */
@@ -52,6 +53,11 @@ const FRISTEN_REGNES_FRA: Record<Innsigelseshjemmel, 'saken' | 'varselet' | 'kra
   '34.4': 'kravposten',
 };
 
+/** Svaret med plassen det har blant svarene i sporet. */
+interface SvaretIRekken extends SvaretFoer {
+  nr: number;
+}
+
 /** Varselet med det fristen regnes fra. */
 interface VarseletOgFristen extends Varselet {
   fristenFra: string;
@@ -61,10 +67,10 @@ interface VarseletOgFristen extends Varselet {
 interface Uttalelsen extends VarseletOgFristen {
   /** `uavklart`: innsigelsen er gjort mot varselet etter at byggherren sa at den ikke gjaldt kravposten. */
   sier: 'for_sent' | 'i_tide' | 'gjelder_ikke' | 'uavklart';
-  /** Svaret det først ble sagt i, med datoen og plassen til det. */
-  foerst: { dokument: string; dag: string; nr: number };
+  /** Svaret det først ble sagt i. */
+  foerst: SvaretIRekken;
   /** Svaret det sist ble sagt i. */
-  sist: SvaretFoer;
+  sist: SvaretIRekken;
 }
 
 interface Vurderingen {
@@ -76,7 +82,10 @@ interface Vurderingen {
  * Er påberopelsen trukket, begynner fristen på nytt (VS-U137 punkt 6). Et varsel for en kravpost som er
  * besvart uten kravposten, sier ikke hvilken kravpost det gjelder.
  */
-function medFristen({ saken: { bortfall } }: SakenPaaDagen, v: Varselet): VarseletOgFristen {
+function medFristen<T extends Varselet>(
+  { saken: { bortfall } }: SakenPaaDagen,
+  v: T
+): T & VarseletOgFristen {
   // Et krav kan være trukket for seg før påberopelsen (IM-55).
   const falt = bortfall[v.varsel];
   const trekket =
@@ -94,6 +103,14 @@ const sammeVarsel = (a: Varselet, b: Varselet): boolean =>
 const sammeFrist = (a: VarseletOgFristen, b: VarseletOgFristen): boolean =>
   a.hjemmel === b.hjemmel && a.fristenFra === b.fristenFra;
 
+/** Det byggherren har sagt om varselet `v`, med den samme fristen. */
+const sagtOm = (sagt: readonly Uttalelsen[], v: VarseletOgFristen): Uttalelsen | undefined =>
+  sagt.find((x) => sammeVarsel(x, v) && sammeFrist(x, v));
+
+/** Uttalelsen om at varselet `v` kom i tide. */
+const sagtITide = (sagt: readonly Uttalelsen[], v: Varselet): Uttalelsen | undefined =>
+  sagt.find((x) => x.sier === 'i_tide' && x.post === v.post && sammeVarsel(x, v));
+
 /** Svaret gjelder varselet for kravpostene, og ikke én av dem. */
 const gjelderHverKravpost = (v: Varselet): boolean =>
   v.post === null && erKravpostvarselhjemmel(v.hjemmel);
@@ -104,7 +121,7 @@ const gjelderHverKravpost = (v: Varselet): boolean =>
  * som i en innsigelse. `null` er at ingen innsigelse gjelder varselet.
  */
 function vurderingen(sagt: readonly Uttalelsen[], v: VarseletOgFristen): Vurderingen | null {
-  const omVarselet = sagt.find((x) => sammeVarsel(x, v) && sammeFrist(x, v));
+  const omVarselet = sagtOm(sagt, v);
   switch (omVarselet?.sier) {
     case 'for_sent':
       return { utfall: 'staar', innsigelsen: omVarselet };
@@ -130,23 +147,13 @@ const avgrensetTilAndre = (v: Varselet, forSent: readonly Varselet[]): boolean =
 
 /** Standpunktet til varselet `v` i svaret. */
 const standpunktetTil = (s: Svar, v: Varselet) =>
-  s.standpunkter.find(
-    (x) =>
-      (x.art === 'rettidighet' || x.art === 'spesifisering') &&
-      x.hjemmel === v.hjemmel &&
-      x.gjelder === (v.post ?? v.varsel)
-  ) as { iTide: boolean } | undefined;
-
-const brevet = ({ s, dag }: Pick<SvaretFoer, 's' | 'dag'>, nr: number): Uttalelsen['foerst'] => ({
-  dokument: s.dokument,
-  dag,
-  nr,
-});
+  s.standpunkter
+    .filter(erStandpunktTilVarsel)
+    .find((x) => x.hjemmel === v.hjemmel && x.gjelder === (v.post ?? v.varsel));
 
 /** Det svaret sier om varselet `v`, lest mot det byggherren hadde sagt før, eller `null`. */
 function uttalelsen(
-  svaret: SvaretFoer,
-  nr: number,
+  svaret: SvaretIRekken,
   v: VarseletOgFristen & Pick<VarseletVedSvaret, 'sendt'>,
   foer: readonly Uttalelsen[],
   forSent: readonly Varselet[]
@@ -154,10 +161,9 @@ function uttalelsen(
   const { s, dag, lagtTil } = svaret;
   const standpunktet = standpunktetTil(s, v);
   const vurdert = vurderingen(foer, v);
-  const her = { ...v, foerst: brevet({ s, dag }, nr), sist: svaret };
+  const her = { ...v, foerst: svaret, sist: svaret };
   if (!standpunktet) {
-    const sagt = foer.some((x) => sammeVarsel(x, v) && sammeFrist(x, v));
-    return !vurdert && !sagt && avgrensetTilAndre(v, forSent)
+    return !vurdert && !sagtOm(foer, v) && avgrensetTilAndre(v, forSent)
       ? { ...her, sier: 'gjelder_ikke' }
       : null;
   }
@@ -165,13 +171,12 @@ function uttalelsen(
     // OV-U104: er rekkefølgen samme dag ukjent, står innsigelsen.
     const sist = vurdert?.utfall === 'staar' ? vurdert.innsigelsen.sist : null;
     if (sist?.dag === dag && (sist.lagtTil || lagtTil)) return null;
-    const alt = foer.find((x) => x.sier === 'i_tide' && sammeVarsel(x, v) && x.post === v.post);
-    return { ...her, foerst: alt?.foerst ?? her.foerst, sier: 'i_tide' };
+    return { ...her, foerst: sagtITide(foer, v)?.foerst ?? svaret, sier: 'i_tide' };
   }
   // VS-U137 punkt 11: en innsigelse kan ikke være gjort før varselet ble gitt.
   const foerst = vurdert?.innsigelsen.foerst;
   const bevares = foerst && !(vurdert.utfall === 'ta_stilling' && foerDagen(foerst.dag, v.sendt));
-  return { ...her, foerst: bevares ? foerst : her.foerst, sier: 'for_sent' };
+  return { ...her, foerst: bevares ? foerst : svaret, sier: 'for_sent' };
 }
 
 /** Uttalelsen `ny` erstatter `x`: den siste gjelder (VS-U137 punkt 4). */
@@ -195,22 +200,19 @@ const fremsettesPaaNytt = (ny: Uttalelsen, x: Uttalelsen): boolean =>
  */
 function detSomErSagt(p: SakenPaaDagen, spor: Spor): Uttalelsen[] {
   const { varsleneVedSvaret } = p.saken;
-  const svarene = tilOgMedDagen(p, (s) => s.spor === spor && s.id in varsleneVedSvaret).sort(
-    (a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0)
-  );
+  const svarene = tilOgMedDagen(p, (s) => s.spor === spor && s.id in varsleneVedSvaret)
+    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0))
+    .map((x, nr) => ({ ...x, nr }));
   let sagt: Uttalelsen[] = [];
-  for (const [nr, svaret] of svarene.entries()) {
-    const varslene = varsleneVedSvaret[svaret.s.id].map((v) => ({
-      ...medFristen(p, v),
-      sendt: v.sendt,
-    }));
+  for (const svaret of svarene) {
+    const varslene = varsleneVedSvaret[svaret.s.id].map((v) => medFristen(p, v));
     const forSent = varslene.filter((v) => standpunktetTil(svaret.s, v)?.iTide === false);
-    const nye = varslene.flatMap((v) => uttalelsen(svaret, nr, v, sagt, forSent) ?? []);
+    const nye = varslene.flatMap((v) => uttalelsen(svaret, v, sagt, forSent) ?? []);
     const staar = sagt
       .filter((x) => !nye.some((ny) => erstatter(ny, x)))
       .map((x) =>
         nye.some((ny) => fremsettesPaaNytt(ny, x))
-          ? { ...x, sier: 'uavklart' as const, foerst: brevet(svaret, nr), sist: svaret }
+          ? { ...x, sier: 'uavklart' as const, foerst: svaret, sist: svaret }
           : x
       );
     sagt = [...staar, ...nye];
@@ -225,28 +227,27 @@ function detSomErSagt(p: SakenPaaDagen, spor: Spor): Uttalelsen[] {
 function varsleneSvaretGjelder(p: SakenPaaDagen, spor: Spor, gjelder?: string): Varselet[] {
   const s = p.saken.spor[spor];
   const krav = kraveneI(s).find((k) => k.id === gjelder) ?? kravversjonenPaaDagen(p, spor);
+  const varselet = (hjemmel: Innsigelseshjemmel, varsel: string | undefined): Varselet[] =>
+    varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
   const foerste = (hjemmel: Enkeltvarselhjemmel): Varselet[] => {
     const eget = s.varsler[hjemmel]?.id;
-    const varsel = (eget === gjelder ? eget : undefined) ?? varseletFoerBrevet(p, hjemmel);
-    return varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
+    return varselet(hjemmel, eget === gjelder && eget ? eget : varseletFoerBrevet(p, hjemmel));
   };
   const alene = s.kravpostvarsler.find((v) => v.id === gjelder);
   switch (spor) {
     case 'forhold':
       return foerste('32.2');
-    case 'frist': {
-      const svaret = foresporselForFristsvar(p.saken)?.gjelder;
+    case 'frist':
       return [
         ...foerste('33.4'),
-        ...(svaret ? [{ post: null, hjemmel: '33.6.2' as const, varsel: svaret }] : []),
-        ...(krav ? [{ post: null, hjemmel: '33.6.1' as const, varsel: krav.id }] : []),
+        ...varselet('33.6.2', foresporselForFristsvar(p.saken)?.gjelder ?? undefined),
+        ...varselet('33.6.1', krav?.id),
       ];
-    }
     case 'vederlag':
       return [
         ...foerste('34.1.2'),
         ...foerste('34.1.3'),
-        ...(alene ? [{ post: null, hjemmel: alene.hjemmel, varsel: alene.id }] : []),
+        ...(alene ? varselet(alene.hjemmel, alene.id) : []),
         ...(krav && !alene ? varsleneForKravpostene(p, krav) : []),
       ];
   }
@@ -263,30 +264,28 @@ function lest(paaDagen: SakenPaaDagen, spor: Spor, gjelder?: string) {
   return { p, sagt, varslene };
 }
 
-const medUtfallet = (
-  { varslene }: ReturnType<typeof lest>,
-  utfall: Vurderingen['utfall']
-): (InnsigelseFoer & Varselet)[] =>
-  varslene.flatMap(({ vurdert, ...v }) =>
-    vurdert?.utfall === utfall ? [{ ...v, dokument: vurdert.innsigelsen.foerst.dokument }] : []
-  );
+/** Innsigelsen med brevet den først ble gjort gjeldende i. */
+const innsigelsen = (
+  { gjelder, hjemmel }: { gjelder: string; hjemmel: Innsigelseshjemmel },
+  { innsigelsen: { foerst } }: Vurderingen
+): InnsigelseFoer => ({ gjelder, hjemmel, dokument: foerst.s.dokument });
 
-/** Byggherrens innsigelser som står før brevet, med brevet hver først ble gjort gjeldende i. */
+/** Byggherrens innsigelser som står før brevet. */
 export const innsigelseneFoer = (
   p: SakenPaaDagen,
   spor: Spor,
   gjelder?: string
 ): InnsigelseFoer[] =>
-  medUtfallet(lest(p, spor, gjelder), 'staar').map(({ gjelder, hjemmel, dokument }) => ({
-    gjelder,
-    hjemmel,
-    dokument,
-  }));
+  lest(p, spor, gjelder).varslene.flatMap((v) =>
+    v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert)] : []
+  );
 
 /** En innsigelse byggherren må ta stilling til om gjelder varselet eller kravposten `gjelder`. */
 export interface UavklartInnsigelse extends InnsigelseFoer {
-  /** Kravpostene den ble gjort gjeldende for i brevet `dokument`. */
+  /** Kravpostene den ble gjort gjeldende for i brevet `dokument` (MM-U50). */
   gjortGjeldendeFor: string[];
+  /** Kravet eller kravposten viser til et annet varsel enn det innsigelsen gjelder. */
+  annetVarsel: boolean;
 }
 
 /** Innsigelsene byggherren må ta stilling til før et svar på kravet kan sendes (VS-U137 punkt 10). */
@@ -295,31 +294,33 @@ export function uavklarteInnsigelser(
   spor: Spor,
   svaretGjelder?: string
 ): UavklartInnsigelse[] {
-  const l = lest(paaDagen, spor, svaretGjelder);
-  return medUtfallet(l, 'ta_stilling').map(({ gjelder, hjemmel, dokument }) => ({
-    gjelder,
-    hjemmel,
-    dokument,
-    gjortGjeldendeFor: posteneIBrevet(l.p, dokument, hjemmel),
-  }));
+  const { p, varslene } = lest(paaDagen, spor, svaretGjelder);
+  return varslene.flatMap((v) => {
+    if (v.vurdert?.utfall !== 'ta_stilling') return [];
+    const { varsel, foerst } = v.vurdert.innsigelsen;
+    return [
+      {
+        ...innsigelsen(v, v.vurdert),
+        gjortGjeldendeFor: p.saken.varsleneVedSvaret[foerst.s.id].flatMap((x) =>
+          x.post !== null &&
+          x.hjemmel === v.hjemmel &&
+          standpunktetTil(foerst.s, x)?.iTide === false
+            ? [x.post]
+            : []
+        ),
+        annetVarsel: varsel !== v.varsel,
+      },
+    ];
+  });
 }
 
-/** Kravpostene innsigelsen etter `hjemmel` ble gjort gjeldende for i brevet (MM-U50). */
-const posteneIBrevet = (
+/** Innsigelsene et «i tide» i et nytt svar er et svar på: de som står, og de som er uavklart. */
+export const innsigelserAaSvarePaa = (
   p: SakenPaaDagen,
-  dokument: string,
-  hjemmel: Innsigelseshjemmel
-): string[] =>
-  [...dokumenterI(p.saken.journal)]
-    .filter((d) => d.id === dokument)
-    .flatMap((d) => d.svar)
-    .flatMap((s) =>
-      p.saken.varsleneVedSvaret[s.id].flatMap((v) =>
-        v.post !== null && v.hjemmel === hjemmel && standpunktetTil(s, v)?.iTide === false
-          ? [v.post]
-          : []
-      )
-    );
+  spor: Spor,
+  gjelder?: string
+): InnsigelseFoer[] =>
+  lest(p, spor, gjelder).varslene.flatMap((v) => (v.vurdert ? [innsigelsen(v, v.vurdert)] : []));
 
 /**
  * Byggherrens siste standpunkt til hvert varsel et nytt svar tar stilling til, også «i tide», som
@@ -334,11 +335,9 @@ export function standpunkteneTilVarslene(
   return varslene.flatMap(({ gjelder, hjemmel, vurdert, ...v }): StandpunktTilVarselet[] => {
     if (vurdert)
       return vurdert.utfall === 'staar'
-        ? [{ gjelder, hjemmel, iTide: false, dokument: vurdert.innsigelsen.foerst.dokument }]
+        ? [{ ...innsigelsen({ gjelder, hjemmel }, vurdert), iTide: false }]
         : [];
-    const iTide = sagt.find(
-      (x) => x.sier === 'i_tide' && x.post === v.post && sammeVarsel(x, { ...v, hjemmel })
-    );
+    const iTide = sagtITide(sagt, { ...v, hjemmel });
     return iTide ? [{ gjelder, hjemmel, iTide: true, dokument: iTide.sist.s.dokument }] : [];
   });
 }
@@ -378,7 +377,7 @@ export function innsigelserUtenKravpost(paaDagen: SakenPaaDagen): InnsigelseUten
     (x) => (x.sier === 'for_sent' || x.sier === 'uavklart') && erKravpostvarselhjemmel(x.hjemmel)
   );
   const sammeInnsigelse = (x: Uttalelsen) =>
-    forSent.filter((y) => sammeVarsel(x, y) && x.foerst.dokument === y.foerst.dokument);
+    forSent.filter((y) => sammeVarsel(x, y) && x.foerst.s.dokument === y.foerst.s.dokument);
   return forSent.flatMap((x) => {
     const uttalelsene = sammeInnsigelse(x);
     if (uttalelsene[0] !== x || x.varsel === x.post) return [];
@@ -393,16 +392,14 @@ export function innsigelserUtenKravpost(paaDagen: SakenPaaDagen): InnsigelseUten
       {
         hjemmel: hjemmel as Kravpostvarselhjemmel,
         varsel,
-        dokument: foerst.dokument,
+        dokument: foerst.s.dokument,
         poster: uttalelsene.flatMap((y) => (y.sier === 'for_sent' ? (y.post ?? []) : [])),
         viserTil: iKravet
           .filter((v) => sammeVarsel(v, x))
-          .map((v) => {
-            const gittOpp = sagt.find(
-              (y) => y.sier === 'i_tide' && y.post === v.post && sammeVarsel(y, v)
-            );
-            return { post: v.gjelder, gittOppI: gittOpp?.foerst.dokument ?? null };
-          }),
+          .map((v) => ({
+            post: v.gjelder,
+            gittOppI: sagtITide(sagt, v)?.foerst.s.dokument ?? null,
+          })),
         uavklartFor,
       },
     ];

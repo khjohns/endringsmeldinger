@@ -63,8 +63,8 @@ import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import {
   innsigelseneFoer,
+  innsigelserAaSvarePaa,
   innsigelseneISporene,
-  uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import {
   NYTTELAST_I_FRISTEN,
@@ -312,7 +312,7 @@ export function sierNoeOmVarselet(
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
-  return [...innsigelseneFoer(p, spor, gjelder), ...uavklarteInnsigelser(p, spor, gjelder)].some(
+  return innsigelserAaSvarePaa(p, spor, gjelder).some(
     (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
   );
 }

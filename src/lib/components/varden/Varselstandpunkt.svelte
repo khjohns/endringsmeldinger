@@ -165,7 +165,7 @@
 {/snippet}
 
 {#snippet uavklartValget(x: NonNullable<typeof uavklart>)}
-  {@const innsigelsen = SKJEMA.uavklart.innsigelsen(x.brev, hjemmel, x.gjaldt)}
+  {@const innsigelsen = SKJEMA.uavklart.innsigelsen(x.brev, hjemmel, x.kravposter)}
   <div class="setning">
     <p id={`${varselId}-innsigelsen`}>
       {#if varselTittel}<strong>{varselTittel}</strong>{/if}

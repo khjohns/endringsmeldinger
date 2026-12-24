@@ -25,6 +25,7 @@ import {
   type Sak,
   type Standpunkt,
   svaretPaaKravet,
+  svaretPaaVarselet,
   TREKKET,
   utenUtdypning,
 } from '#kjerne/tester/innsigelsessak.ts';
@@ -393,6 +394,35 @@ describe.each(HJEMLER)(
       const ny = screen.getByRole('group', { name: 'Gjelder innsigelsen også P4?' });
       for (const x of within(ny).getAllByRole('radio')) expect(x).not.toBeChecked();
     });
+
+    it.each(['bare varselet', 'en annen kravpost'] as const)(
+      'gjelder spørsmålet det nye varselet til P1 også når innsigelsen først ble gjort for %s (IM-42)',
+      async (foerst) => {
+        const { s, varsler } = medVarsler(hjemmel, 2);
+        const [v1, v2] = varsler;
+        if (foerst === 'bare varselet') {
+          s.send('BH', svaretPaaVarselet(hjemmel, v1!, 'for sent'));
+          s.send('TE', kravet(hjemmel, [{ varsel: v1! }]));
+          s.send('BH', svaretPaaKravet(s, ['for sent']));
+        } else {
+          s.send('TE', kravet(hjemmel, [{ varsel: v1! }]));
+          s.send('BH', svaretPaaKravet(s, ['for sent']));
+          s.send('TE', kravet(hjemmel, [{ varsel: v1! }, ...uendret(s)]));
+          s.send('BH', svaretPaaKravet(s, ['for sent', 'for sent']));
+        }
+        const [p, ...andre] = uendret(s);
+        s.send('TE', kravet(hjemmel, [{ ...p!, varsel: v2! }, ...andre]));
+        const kjernesak = await kjernesaken(s, 'BH');
+        render(Vardensak, { kjernesak, spor: 'vederlag' });
+        await fireEvent.click(await screen.findByRole('button', { name: /^Svar på kravet/ }));
+        const gruppe = await screen.findByRole('group', {
+          name: /^Gjelder innsigelsen også varselet P\d viser til nå\?$/,
+        });
+        expect(tekst(document.getElementById(gruppe.getAttribute('aria-describedby')!)!)).toMatch(
+          foerst === 'bare varselet' ? /[a-z]\.$/ : /P\d [^.]+\.$|med P\d .+\.$/
+        );
+      }
+    );
 
     it('viser P1 til et annet varsel, gjelder spørsmålet det varselet (IM-42, IM-59)', async () => {
       const { s, varsler } = medVarsler(hjemmel, 2);
