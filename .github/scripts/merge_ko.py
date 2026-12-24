@@ -120,6 +120,8 @@ def ett_steg(p, main, lagre):
         raise RuntimeError(f"head er {sha[:9]}, forventet {p['sha'][:9]}")
     if pr["draft"]:
         raise RuntimeError("PR-en er et utkast")
+    if pr["base"]["ref"] != "main":
+        raise RuntimeError(f"basen er {pr['base']['ref']}, ikke main")
     kjor("git", "fetch", "-q", "origin", p["gren"])
     bak = int(kjor("git", "rev-list", "--count", f"{sha}..{main}"))
     alle = jobber(sha)
