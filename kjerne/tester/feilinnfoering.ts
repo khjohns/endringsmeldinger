@@ -11800,8 +11800,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3308a',
     feilklasse: 'enigheten er 0 kr når avslaget mot en bestridt post er godtatt (EO-U73 ledd 1)',
-    fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [['beloep: beloepet,', 'beloep: enighet.grunnlag.utfall.beloep ?? null,']],
+    fil: `${K}/utledning/godtattavslag.ts`,
+    endringer: [['kravene.filter((k) => !avslaatte.has(k))', 'kravene']],
     mal: ['RT-03: posten står på 180 000 kr', 'RT-17: fradraget på 100 000 kr står'],
   },
   {
@@ -11821,8 +11821,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3098j',
     feilklasse: 'en enighet uten fast beløp står med 0 kr i stedet for ukjent (MM-U45 punkt 2)',
-    fil: `${K}/spor/vederlag/visning.ts`,
-    endringer: [['beloepeneILaget(svar, 0).beloep === null', 'false']],
+    fil: `${K}/utledning/godtattavslag.ts`,
+    endringer: [['beloep: harBeloep ? ', 'beloep: true ? ']],
     mal: ['enigheten om en kravpost uten fast beløp har ukjent beløp'],
   },
   {

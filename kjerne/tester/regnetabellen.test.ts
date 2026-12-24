@@ -912,6 +912,29 @@ describe('enigheten i rapporten og sakslisten når avslaget er godtatt (EO-U73 l
     ]);
   });
 
+  it('EO-U73 ledd 2: dagene kravet ikke nevner, står ikke når byggherren godkjenner dager for en annen frist i posten', async () => {
+    const f1MedTo = {
+      ...fristpost('F1', 20),
+      frister: [
+        { frist_id: 1, dager: 20 },
+        { frist_id: 2, dager: 10 },
+      ],
+    };
+    const krav = fristkravet(2, 30, {
+      frister: [
+        { frist_id: 1, dager: 30 },
+        { navn: 'Prøvedrift', dager: 5 },
+      ],
+      bekrefter_lavere_krav: true,
+    });
+    const steg = enige(
+      bestridt(f1MedTo, krav),
+      fristsvaret({ frister: [{ dager: 30 }, { dager: 0 }] })
+    );
+    const { rapporten: enigheter } = await enighetene(steg, 'frist');
+    expect(enigheter).toMatchObject([{ frister: [{ dager: 30 }, { dager: null, avslaatt: [] }] }]);
+  });
+
   it('MM-U50 og D-8: enigheten om avslaget står også når byggherren har sendt et nytt svar', async () => {
     const steg = [
       ...enige(posten180(), avslaatt),
