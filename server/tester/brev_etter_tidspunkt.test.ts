@@ -297,6 +297,60 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
     });
   });
 
+  // Etter tellingen: setter inn flere rader. Kilde for siden: OV-U80 og OV-U123 punkt 1.
+  it('et registrert brev fra motparten har avsenderens side og vedlegget fra en tidligere registrering, og en retting uten brev bare telles', async () => {
+    const sakId = await opprettKjernesak(o);
+    const lastet = await lastOppVedlegg(server.url, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      sakId,
+      innhold: new TextEncoder().encode('%PDF-1.7\nBrevet\n'),
+      filnavn: 'Ola Nordmann.pdf',
+    });
+    const { vedlegg_id } = lastet.kropp.vedlegg as { vedlegg_id: string };
+    let versjon = 1;
+    const send = async (kommando: Rad) => {
+      const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
+        bruker: o.te,
+        prosjektId: o.prosjekt.id,
+        kropp: { expected_version: versjon++, kommando_id: randomUUID(), kommando },
+      });
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+      await leverAlt();
+      return svar.kropp.event_id as string;
+    };
+    const registrering = {
+      type: 'registrert_brev',
+      sendt: '2026-10-01',
+      korrespondansetype: 'brev',
+      sendemaate: 'post',
+      beskrivelse: 'Brevet fra byggherren.',
+      dokumentasjon: [vedlegg_id],
+      avsender: 'BH',
+    };
+    const foerste = await send(registrering);
+    const andre = await send({ ...registrering, beskrivelse: 'Rettet.', retter: foerste });
+    const fjernet = await send({ type: 'ikke_i_saken', retter: andre });
+
+    const { brev, kontrakter } = await liste();
+    const [a, b] = [foerste, andre].map((id) => brev.find((r) => r.event_id === id)!);
+    expect(a.catenda_dokument_id).toMatch(/^[0-9a-f]{32}$/);
+    for (const rad of [a, b])
+      expect(rad).toMatchObject({
+        brev: 'registrert brev',
+        side: 'BH',
+        levering: 'levert',
+        catenda_dokument_id: a.catenda_dokument_id,
+      });
+    expect(brev.map(brevId)).not.toContain(fjernet);
+    expect(kontrakter.find((k) => k.prosjekt_id === o.prosjekt.id)).toMatchObject({
+      brev: 4,
+      brev_ikke_levert: 0,
+      rettinger_uten_brev: 1,
+    });
+    expect(JSON.stringify({ brev, kontrakter })).not.toMatch(/Nordmann|Rettet|Skiva/);
+  });
+
   it.each([
     '2027-01-31',
     '2026-01-31T13:45:00+01:00',

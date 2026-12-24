@@ -357,15 +357,16 @@ Den endrer ingenting og viser ikke navn på personer, titler på saker eller inn
 Svaret er to tabeller:
 
 1. **Brevene**, for alle kontraktene. `brev` er filnavnet i Catenda, og de fire `catenda_`-kolonnene
-   er stedet. `side` er `TE` (totalentreprenøren) eller `BH` (byggherren).
+   er stedet. `side` er parten som sendte brevet, `TE`
+   (totalentreprenøren) eller `BH` (byggherren).
    - `gaar_tapt` er `kanskje` for et brev fra det siste minuttet før tidspunktet. Det kan være
      lagret i basen etter tidspunktet. Se etter det i den gjenopprettede basen.
    - `levering` er `ikke levert` når løsningen ikke har fått bekreftet at brevet er kommet til Catenda.
      Se likevel etter det der.
    - `registrert brev` er et brev som er sendt utenfor løsningen og registrert med vedlegg. Bare
      vedleggene ligger i Catenda.
-2. **Et antall per kontrakt**: brevene, brevene som ikke er levert, og de nye sakene. Alle
-   kontraktene er med, også de uten brev.
+2. **Et antall per kontrakt**: brevene, brevene som ikke er levert, rettingene av registrerte brev
+   som ikke selv er et brev, og de nye sakene. Alle kontraktene er med, også de uten brev.
 
 Interne notater, utkast, vedlegg som ikke er sendt, og svar til godkjenning er ikke med.
 

@@ -1830,6 +1830,15 @@ FEILINNFOERINGER = [
     ("S3364e", "et tidspunkt med tidssone leses som UTC (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
      "\n     OR @tidspunkt NOT LIKE", "\n     OR 1 = 0 AND @tidspunkt NOT LIKE",
      "så en annen form ikke leses som UTC"),
+    ("S3364f", "siden er den som registrerte brevet, ikke den som sendte det (OV-U80)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
+     "'$.brev.dokument.avsender'", "'$.finnes_ikke'",
+     "et registrert brev fra motparten har avsenderens side"),
+    ("S3364g", "vedlegget fra en tidligere registrering mangler (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
+     "ON v.vedlegg_id = b.vedlegg_id AND", "ON v.vedlegg_id = b.vedlegg_id AND v.leveringsoppdrag_id = o.id AND",
+     "et registrert brev fra motparten har avsenderens side"),
+    ("S3364h", "en retting uten brev står som et brev som ikke er levert (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
+     "EXISTS (SELECT 1 FROM koe.brevets_vedlegg(o.innhold)), 1, 0)", "EXISTS (SELECT 1 FROM koe.brevets_vedlegg(o.innhold)), 1, 1)",
+     "et registrert brev fra motparten har avsenderens side"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

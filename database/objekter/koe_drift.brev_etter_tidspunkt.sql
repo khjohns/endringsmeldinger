@@ -21,16 +21,23 @@ BEGIN
   DECLARE @brev TABLE (
     prosjekt_id nvarchar(100), sak_id nvarchar(36), event_id nvarchar(36), opprettet datetime2(3),
     skrevet nvarchar(4000), side nvarchar(4000), filnavn nvarchar(4000), catenda_project_id nvarchar(4000),
-    levering nvarchar(20), catenda_topic_nummer int, catenda_topic_id nvarchar(100), catenda_dokument_id nvarchar(max));
-  -- Et registrert brev er bare vedleggene i Catenda (LV-U11).
+    levering nvarchar(20), catenda_topic_nummer int, catenda_topic_id nvarchar(100), catenda_dokument_id nvarchar(max),
+    er_brev bit);
+  -- Et registrert brev er bare vedleggene i Catenda (LV-U11), og avsenderen kan være motparten
+  -- (OV-U80). Et vedlegg kvitteres én gang, også når flere registreringer har det. En retting uten
+  -- dokument og vedlegg er ikke et brev og skal ikke leveres.
   INSERT @brev
   SELECT o.prosjekt_id, o.sak_id, o.event_id, o.opprettet, d.skrevet, d.side, d.filnavn, d.catenda_project_id,
          IIF(j.tilstand = N'utfoert', N'levert', N'ikke levert'), t.catenda_topic_nummer, t.catenda_topic_id,
-         ISNULL(CAST(k.catenda_id AS nvarchar(max)), (SELECT STRING_AGG(CAST(v.catenda_id AS nvarchar(max)), N', ') FROM koe.vedleggskvittering v
-                                WHERE v.leveringsoppdrag_id = o.id AND v.operasjon = N'dokument'))
+         ISNULL(CAST(k.catenda_id AS nvarchar(max)),
+           (SELECT STRING_AGG(CAST(v.catenda_id AS nvarchar(max)), N', ')
+              FROM koe.brevets_vedlegg(o.innhold) b
+              JOIN koe.vedleggskvittering v ON v.vedlegg_id = b.vedlegg_id AND v.operasjon = N'dokument')),
+         IIF(d.filnavn IS NOT NULL OR EXISTS (SELECT 1 FROM koe.brevets_vedlegg(o.innhold)), 1, 0)
     FROM koe.leveringsoppdrag o
    CROSS APPLY (SELECT JSON_VALUE(o.innhold, '$.brev.tidsstempel') AS skrevet,
-                       JSON_VALUE(o.innhold, '$.brev.avsender.part') AS side,
+                       ISNULL(JSON_VALUE(o.innhold, '$.brev.dokument.avsender'),
+                              JSON_VALUE(o.innhold, '$.brev.avsender.part')) AS side,
                        JSON_VALUE(o.innhold, '$.dokument.filnavn') AS filnavn,
                        JSON_VALUE(o.innhold, '$.maal.catenda_project_id') AS catenda_project_id) d
     LEFT JOIN koe.jobb j ON j.leveringsoppdrag_id = o.id AND j.jobbtype = N'levering'
@@ -44,12 +51,15 @@ BEGIN
          b.sak_id, b.event_id
     FROM @brev b
     JOIN koe.projects p ON p.id = b.prosjekt_id
+   WHERE b.er_brev = 1
    ORDER BY p.name, b.prosjekt_id, b.opprettet, b.event_id;
 
   -- En sak fra løsningen får jobben for topicen, og en sak fra en topic står i innboksen.
   SELECT p.name AS kontrakt, p.id AS prosjekt_id,
-         (SELECT COUNT(*) FROM @brev b WHERE b.prosjekt_id = p.id) AS brev,
-         (SELECT COUNT(*) FROM @brev b WHERE b.prosjekt_id = p.id AND b.levering = N'ikke levert') AS brev_ikke_levert,
+         (SELECT COUNT(*) FROM @brev b WHERE b.prosjekt_id = p.id AND b.er_brev = 1) AS brev,
+         (SELECT COUNT(*) FROM @brev b
+           WHERE b.prosjekt_id = p.id AND b.er_brev = 1 AND b.levering = N'ikke levert') AS brev_ikke_levert,
+         (SELECT COUNT(*) FROM @brev b WHERE b.prosjekt_id = p.id AND b.er_brev = 0) AS rettinger_uten_brev,
          (SELECT COUNT(*) FROM koe.jobb j
            WHERE j.prosjekt_id = p.id AND j.jobbtype = N'catenda_topic' AND j.opprettet > @fra)
          + (SELECT COUNT(*) FROM koe.innkommende_behandling i
