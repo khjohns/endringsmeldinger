@@ -69,7 +69,7 @@ export interface Brev {
   /** `false`: Brevet ble sendt utenfor løsningen og er lagt til av avsenderen dagen `lagtTil`. */
   iLoesningen: boolean;
   lagtTil?: Dag;
-  /** Alt brevet sier. Rekkefølgen i lista betyr ikke noe. Et brev som viser til et annet brev, ble sendt etter det, også når dagen er den samme. */
+  /** Alt brevet sier. Rekkefølgen i lista betyr ikke noe. Er påberopelsen trukket og forholdet påberopt på nytt samme dag, kom trekket først. Et krav fra den dagen hører til den nye påberopelsen. */
   utsagn: Utsagn[];
 }
 
@@ -87,7 +87,7 @@ export interface Svar {
   /** En post for hver kravpost i versjonen som gjelder. Tom når `krav` ikke er en versjon. */
   poster: Record<string, PostSvar>;
   /** Summen av det som er avklart i versjonen som gjelder. Uten noe avklart er den 0. */
-  sum: number | Uavklart | Ukjent;
+  sum: number | Ukjent;
   /** Om en endringsordre er gitt og står. */
   endringsordre: boolean | Uavklart | Ukjent;
 }
@@ -101,10 +101,10 @@ export interface PostSvar {
   innsigelser: Record<string, { status: 'åpen' | 'godtatt' | Uavklart | Ukjent; datoer: Dag[] | Uavklart | Ukjent }> | Uavklart | Ukjent;
   /** Varslene løsningen spør byggherren om for kravposten, sortert. */
   spoersmaal: Varsel[] | Uavklart | Ukjent;
-  /** Beløpet partene er enige om når varselet kom i tide, uansett om det er en innsigelse. `null` når de ikke er enige. */
+  /** Beløpet partene er enige om hvis varselet kom i tide, uansett om det er en innsigelse. `null` når de ikke er enige. */
   enigeHvisITide: number | null | Uavklart | Ukjent;
-  /** Beløpet kravposten er avklart til. `null` når den ikke er avklart. */
-  avklart: number | null | Uavklart | Ukjent;
+  /** Beløpet kravposten er avklart til. `null` når den ikke er avklart, uansett grunn. */
+  avklart: number | null | Ukjent;
 }
 
 /** Fila fra hver leser. */

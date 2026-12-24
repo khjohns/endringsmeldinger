@@ -62,10 +62,22 @@ for (const s of SETT) {
         if (per(les(uten((u) => ['om varselet', 'godtar innsigelsen', 'innsigelsen kom for sent'].includes(u.hva))), (p) => p.enigeHvisITide) !== per(x, (p) => p.enigeHvisITide)) noter(krav, `${hvem}det som er sagt om varselet, endrer beløpet partene er enige om`, `${s.navn}: ${navn}`);
         if (per(les(uten((u) => ['svarer på beløpet', 'godtar beløpet'].includes(u.hva))), (p) => [p.innsigelser, p.spoersmaal]) !== per(x, (p) => [p.innsigelser, p.spoersmaal])) noter(krav, `${hvem}det som er sagt om beløpet, endrer innsigelsen eller spørsmålene`, `${s.navn}: ${navn}`);
         // Et utsagn om varselet for P1 rører ikke de andre kravpostene.
-        // Godtar totalentreprenøren en innsigelse samme dag som byggherren sier noe, viser godtakelsen til det av brevene som finnes. Da er ikke forløpene det samme.
-        const uklarAksept = f.brev.some((v) => v.utsagn.some((u) => u.hva === 'godtar innsigelsen') && f.brev.some((w) => w.fra === 'BH' && w.dag === v.dag));
         const andre = (y: Svar) => ord(Object.entries(y.poster).filter(([p]) => p !== 'P1').sort());
-        if (!uklarAksept && andre(les(uten((u) => u.hva === 'om varselet' && ord(u.poster) === '["P1"]'))) !== andre(x)) noter(krav, `${hvem}et utsagn om P1 endrer en annen kravpost`, `${s.navn}: ${navn}`);
+        if (andre(les(uten((u) => u.hva === 'om varselet' && ord(u.poster) === '["P1"]'))) !== andre(x)) noter(krav, `${hvem}et utsagn om P1 endrer en annen kravpost`, `${s.navn}: ${navn}`);
+        // Ingen mister et utsagn på grunn av noe den andre gjør: Det totalentreprenøren sier om dato, påberopelse, beløp og sen innsigelse, tar ikke bort en innsigelse.
+        const tatt = (y: Svar) => per(y, (p) => p.innsigelser);
+        if (tatt(les(uten((u) => ['retter datoen', 'godtar beløpet', 'innsigelsen kom for sent'].includes(u.hva)))) !== tatt(x)) noter(krav, `${hvem}det totalentreprenøren gjør, endrer byggherrens innsigelse`, `${s.navn}: ${navn}`);
+        if (x.krav !== UAVKLART && ord(les({ ...f, brev: f.brev.filter((v) => v.fra === 'TE') }).krav) !== ord(x.krav)) noter(krav, `${hvem}det byggherren sier, endrer hvilket krav som gjelder`, `${s.navn}: ${navn}`);
+        // Et svar på en versjon som ikke gjelder, betyr ikke noe.
+        const eldre = (u: Utsagn) => u.hva === 'svarer på beløpet' && u.versjon !== x.krav;
+        if (x.krav !== UAVKLART && x.krav && f.brev.some((v) => v.utsagn.some(eldre)) && ord(les(uten(eldre))) !== ord(x)) noter(krav, `${hvem}et svar på en eldre versjon betyr noe`, `${s.navn}: ${navn}`);
+        // Gjentar byggherren det siste de sa, endrer det ikke noe.
+        const siste = f.brev.findLast((v) => v.fra === 'BH');
+        if (siste && f.brev.filter((v) => v.fra === 'BH' && v.dag === siste.dag).length === 1 && ['om varselet', 'svarer på beløpet'].includes(siste.utsagn[0].hva) && !ord(x).includes(UAVKLART)) {
+          const igjen: Forloep = { ...f, brev: [...f.brev, { ...siste, id: `${siste.id}igjen`, dag: dager.at(-1)! + 1 }] };
+          const uD = (y: Svar) => per(y, (p) => [p.avklart, p.enigeHvisITide, typeof p.innsigelser === 'string' ? p.innsigelser : Object.entries(p.innsigelser).map(([v, q]) => [v, q.status])]);
+          if (uD(les(igjen)) !== uD(x)) noter(krav, `${hvem}det samme sagt én gang til gir et annet svar`, `${s.navn}: ${navn}`);
+        }
         // Ingen blir bundet av bare den andres ord: Uten brevene fra en av partene etter kravet er ingenting avklart ved en godtakelse.
         const bareTe: Forloep = { ...f, brev: f.brev.filter((v) => v.fra === 'TE') };
         if (Object.values(les(bareTe).poster).some((p) => typeof p.avklart === 'number')) noter(krav, `${hvem}avklart uten at byggherren har sagt noe`, `${s.navn}: ${navn}`);
@@ -75,7 +87,7 @@ for (const s of SETT) {
         // To brev fra samme part på samme dag, skrevet som ett.
         const j = dager.findIndex((d, m) => m > 0 && d === dager[m - 1]);
         const [p, q] = [f.brev[f.brev.length - n + j - 1], f.brev[f.brev.length - n + j]];
-        if (j > 0 && !uklarAksept && !ord(x).includes(UAVKLART) && p.fra === q.fra && !['krever', 'svarer på beløpet'].some((h) => p.utsagn.concat(q.utsagn).filter((v) => v.hva === h).length > 1) && q.utsagn[0].hva !== 'krever') {
+        if (j > 0 && !ord(x).includes(UAVKLART) && p.fra === q.fra && !['krever', 'svarer på beløpet'].some((h) => p.utsagn.concat(q.utsagn).filter((v) => v.hva === h).length > 1) && ![p, q].some((v) => v.utsagn[0].hva === 'krever')) {
           const ett: Forloep = { ...f, brev: f.brev.filter((v) => v !== q).map((v) => (v === p ? { ...p, id: q.utsagn.some((u) => u.hva === 'svarer på beløpet') ? q.id : p.id, utsagn: [...p.utsagn, ...q.utsagn] } : v)) };
           if (ord([a, b][l].les(ett)) !== ord(x)) noter(krav, `${hvem}ett eller to brev samme dag gir ulikt svar`, `${s.navn}: ${navn}`);
         }

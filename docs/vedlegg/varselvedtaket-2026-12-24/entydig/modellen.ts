@@ -11,8 +11,8 @@ function iRekkefoelge(brev: Brev[]): Svar {
   const sagt: Sagt[] = brev.flatMap((b) => b.utsagn.map((u) => ({ ...u, dag: b.dag, fraBrev: b.id }) as Sagt));
   const endringsordre = sagt.some((u) => u.hva === 'gir endringsordre');
   // Spørsmålet om hva som kreves: det siste totalentreprenøren har sagt.
-  const krav = siste(sagt.filter((u) => ['krever', 'trekker kravet', 'trekker påberopelsen', 'godtar avslaget på forholdet'].includes(u.hva)));
-  if (krav?.hva !== 'krever') return { krav: null, poster: {}, sum: 0, endringsordre };
+  const kravet = sagt.findLastIndex((u) => u.hva === 'krever'), krav = sagt[kravet];
+  if (krav?.hva !== 'krever' || sagt.some((u, i) => (u.hva === 'trekker kravet' && u.versjon === krav.versjon) || (i > kravet && ['trekker påberopelsen', 'godtar avslaget på forholdet'].includes(u.hva)))) return { krav: null, poster: {}, sum: 0, endringsordre };
 
   const versjoner = sagt.map((u, i) => ({ u, i })).filter((x) => x.u.hva === 'krever') as { u: Extract<Sagt, { hva: 'krever' }>; i: number }[];
   const byggerPaa = (v: (typeof versjoner)[number]['u'], id: string): Varsel[] | null => {
@@ -24,14 +24,17 @@ function iRekkefoelge(brev: Brev[]): Svar {
   const poster: Record<string, PostSvar> = {};
   for (const p of krav.poster) {
     const varsler = byggerPaa(krav, p.id)!;
-    const svar = siste(sagt.filter((u) => u.hva === 'svarer på beløpet' && u.versjon === krav.versjon && p.id in u.beloep)) as Extract<Sagt, { hva: 'svarer på beløpet' }> | undefined;
-    const svarene = sagt.map((u, i) => ({ u, i })).filter((x) => x.u.hva === 'svarer på beløpet' && x.u.versjon === krav.versjon && p.id in x.u.beloep) as { u: Extract<Sagt, { hva: 'svarer på beløpet' }>; i: number }[];
-    // Det som er godtatt, gjelder så lenge byggherren ikke har sagt noe annet etter svaret som ble godtatt.
-    const godtatt = svarene.some((x, n) => sagt.some((u) => u.hva === 'godtar beløpet' && u.svar === x.u.fraBrev && (u.poster?.includes(p.id) ?? true)) && svarene.slice(n).every((y) => y.u.beloep[p.id] === x.u.beloep[p.id]));
-    const enige = svar && (svar.beloep[p.id] === p.beloep || godtatt) ? svar.beloep[p.id] : null;
-
+    const svarene = sagt.filter((u) => u.hva === 'svarer på beløpet' && u.versjon === krav.versjon) as Extract<Sagt, { hva: 'svarer på beløpet' }>[];
+    /** Beløpet partene er enige om i ett av de to tilfellene: Byggherrens siste svar er det som er krevd, eller totalentreprenøren har godtatt det, og byggherren har ikke endret det. */
+    const enigeOm = (tilfelle: 'beloep' | 'hvisForSent'): number | null => {
+      const svar = svarene.filter((u) => u[tilfelle]?.[p.id] !== undefined);
+      const sist = siste(svar)?.[tilfelle]![p.id];
+      if (sist === undefined) return null;
+      const godtatt = svar.some((x, n) => sagt.some((u) => u.hva === 'godtar beløpet' && u.svar === x.fraBrev && (u.poster?.includes(p.id) ?? true)) && svar.slice(n).every((y) => y[tilfelle]![p.id] === sist));
+      return sist === p.beloep || godtatt ? sist : null;
+    };
+    const enige = enigeOm('beloep');
     const innsigelser: Record<string, { status: 'åpen' | 'godtatt'; datoer: Dag[] }> = {};
-    let hvisForSent: number | null = null;
     const spoersmaal: Varsel[] = [];
     for (const v of varsler) {
       const gjelder = (u: Sagt) => u.hva === 'om varselet' && u.varsel === v && (u.poster?.includes(p.id) ?? true);
@@ -40,48 +43,40 @@ function iRekkefoelge(brev: Brev[]): Svar {
       const sist = siste(om);
       if (nei(sist?.u)) {
         // Totalentreprenøren har godtatt når byggherrens siste svar for kravposten da var en innsigelse.
-        const enig = sagt.findLastIndex((u, i) => {
-          const da = siste(om.filter((x) => x.i < i))?.u;
-          return u.hva === 'godtar innsigelsen' && u.varsel === v && nei(da) && om.every((x) => x.i < i || (x.u as { sier: string }).sier === (da as unknown as { sier: string }).sier);
-        });
-        innsigelser[v] = { status: enig >= 0 ? 'godtatt' : 'åpen', datoer: [...new Set(om.filter((x) => nei(x.u)).map((x) => x.u.dag))] };
-      }
-      // Tallet som var oppgitt da innsigelsen ble godtatt, så lenge byggherren ikke har endret det.
-      if (innsigelser[v]?.status === 'godtatt') {
-        const da = sagt.findLastIndex((u) => u.hva === 'godtar innsigelsen' && u.varsel === v);
-        const tall = siste(svarene.filter((x) => x.i < da))?.u.hvisForSent?.[p.id];
-        hvisForSent = tall !== undefined && svarene.every((x) => x.i < da || x.u.hvisForSent?.[p.id] === undefined || x.u.hvisForSent[p.id] === tall) ? tall : null;
+        // Totalentreprenøren har godtatt en innsigelse som sto, og byggherren har ikke sagt noe annet siden.
+        const enig = sagt.some((u, i) => u.hva === 'godtar innsigelsen' && u.varsel === v && nei(siste(om.filter((x) => x.i < i))?.u) && om.every((x) => x.i < i || nei(x.u)));
+        innsigelser[v] = { status: enig ? 'godtatt' : 'åpen', datoer: [...new Set(om.filter((x) => nei(x.u)).map((x) => x.u.dag))] };
       }
       const brevet = v.split(':')[1];
       const nyttFor = versjoner.findLast((x, n) => byggerPaa(x.u, p.id)?.includes(v) && n > 0 && byggerPaa(versjoner[n - 1].u, p.id)?.includes(v) === false)?.u.dag ?? -1;
       const endret = Math.max(nyttFor, sagt.findLast((u) => (u.hva === 'retter datoen' && u.brev === brevet) || u.hva === 'påberoper på nytt')?.dag ?? -1);
-      if (!sist || endret >= sist.u.dag) spoersmaal.push(v);
+      if (!sist || endret > sist.u.dag) spoersmaal.push(v);
     }
     const status = Object.entries(innsigelser);
     let avklart: number | null = null;
     if (status.every(([, x]) => x.status === 'godtatt'))
       // Hele kravposten er tapt når innsigelsen mot hvert varsel etter en bestemmelse som gir tap, er godtatt.
-      avklart = !status.length ? enige : status.some(([v]) => { const pkt = v.split(':')[0]; return FOELGEN[pkt] === 'tapt' && varsler.every((x) => !x.startsWith(`${pkt}:`) || x in innsigelser); }) ? 0 : hvisForSent;
+      avklart = !status.length ? enige : status.some(([v]) => { const pkt = v.split(':')[0]; return FOELGEN[pkt] === 'tapt' && varsler.every((x) => !x.startsWith(`${pkt}:`) || x in innsigelser); }) ? 0 : enigeOm('hvisForSent');
     poster[p.id] = { innsigelser, spoersmaal: spoersmaal.sort(), enigeHvisITide: enige, avklart };
   }
   return { krav: krav.versjon, poster, sum: Object.values(poster).reduce((s, p) => s + ((p.avklart as number | null) ?? 0), 0), endringsordre };
 }
 
-/** Alle rekkefølgene av brevene fra samme dag, der et brev som viser til et annet, kommer etter det. */
+/** På samme dag kommer totalentreprenørens krav og endringer først, så byggherrens svar, og godtakelsene sist. */
+const plassen = (u: Utsagn) => (u.hva.startsWith('godtar') ? 2 : ['om varselet', 'svarer på beløpet', 'avslår forholdet', 'gir endringsordre'].includes(u.hva) ? 1 : 0);
+/** Rekkefølgene teksten lar stå åpne: brevene fra samme part på samme dag og samme plass. */
 function rekkefoelger(brev: Brev[]): Brev[][] {
-  const dager = [...new Set(brev.map((b) => b.dag))].sort((a, b) => a - b);
-  const viserTil = (b: Brev, a: Brev) => b.utsagn.some((u) => (u.hva === 'godtar beløpet' && u.svar === a.id)
-    || (u.hva === 'om varselet' && u.varsel.split(':')[1] === a.id)
-    || (['trekker kravet', 'svarer på beløpet'].includes(u.hva) && a.utsagn.some((x) => x.hva === 'krever' && 'versjon' in u && x.versjon === u.versjon)));
+  const deler = brev.flatMap((b) => [0, 1, 2].map((plass) => ({ ...b, plass, utsagn: b.utsagn.filter((u) => plassen(u) === plass) }))).filter((b) => b.utsagn.length);
+  const grupper = new Map<number, typeof deler>();
+  for (const d of deler) grupper.set(d.dag * 3 + d.plass, [...(grupper.get(d.dag * 3 + d.plass) ?? []), d]);
+  // Trekket av påberopelsen kommer før den nye påberopelsen og kravet, når alle er fra samme dag (formatet).
+  const foerst = (b: Brev) => (b.utsagn.some((u) => u.hva === 'trekker påberopelsen') ? 0 : b.utsagn.some((u) => u.hva === 'påberoper på nytt') ? 1 : 2);
+  const viserTil = (b: Brev, a: Brev) => foerst(a) < foerst(b) && foerst(a) < 2 && brev.some((x) => x.dag === b.dag && x.utsagn.some((u) => u.hva === 'påberoper på nytt'));
   const stokk = (rest: Brev[]): Brev[][] => (rest.length < 2 ? [rest] : rest.flatMap((b, i) => {
     const andre = rest.filter((_, j) => j !== i);
-    return andre.some((a) => viserTil(b, a)) ? [] : stokk(andre).map((r) => [b, ...r]);
+    return andre.some((a) => viserTil(b, a)) ? [] : stokk(andre).map((x) => [b, ...x]);
   }));
-  const alle = dager.reduce<Brev[][]>((ut, d) => stokk(brev.filter((b) => b.dag === d)).flatMap((r) => ut.map((u) => [...u, ...r])), [[]]);
-  // En innsigelse kan bare godtas etter at den er sagt.
-  const mulig = (r: Brev[]) => r.every((b, i) => b.utsagn.every((u) => u.hva !== 'godtar innsigelsen' || r.slice(0, i + 1).some((x) => x.utsagn.some((y) => y.hva === 'om varselet' && y.varsel === u.varsel && y.sier !== 'i tide'))));
-  const mulige = alle.length < 2 ? alle : alle.filter(mulig);
-  return mulige.length ? mulige : alle;
+  return [...grupper].sort(([x], [y]) => x - y).reduce<Brev[][]>((ut, [, g]) => stokk(g).flatMap((x) => ut.map((u) => [...u, ...x])), [[]]);
 }
 const ord = (x: unknown) => JSON.stringify(x);
 function slaaSammen(alle: Svar[]): Svar {

@@ -171,7 +171,7 @@ Fasiten til forløp 7 ble endret før prøve 7: P2 er holdt utenfor, og løsning
 
 **Forslagene om å forenkle:** Prinsipp 3 til 5 er blitt to, og delen med unntak er borte. **Avvist:** Codex ville stryke at brevet også viser datoen for innsigelsen fra før. Oppdragsgiver har svart at brevet viser begge.
 
-**Dekker én regel alt?** Ja. Regelen er kjørt for flytting, rettet dato, to grunner og en avgrenset innsigelse, også i det samme forløpet («Samtidig 1» og «Samtidig 2» i [`aapne-punkter.ts`](proeve/aapne-punkter.ts)).
+**Dekker én regel alt?** Ja. Regelen er kjørt for flytting, rettet dato, to grunner og en avgrenset innsigelse, også i det samme forløpet («Samtidig 1» og «Samtidig 2» i [`aapne-punkter.ts`](https://github.com/khjohns/endringsmeldinger/blob/35df576/docs/vedlegg/varselvedtaket-2026-12-24/proeve/aapne-punkter.ts)).
 
 ## Nye lesere for utkast 2
 
@@ -255,7 +255,7 @@ Forløpene i dagens prøve og i disse er ikke de samme, så tallene kan ikke sam
 
 ## De fem punktene som ikke var prøvd
 
-Kjørt på nytt for utkast 3 med [`aapne-punkter.ts`](proeve/aapne-punkter.ts), 29 kontroller uten avvik. Prinsippene er nummerert som i utkast 2.
+Kjørt på nytt for utkast 3 med [`aapne-punkter.ts`](https://github.com/khjohns/endringsmeldinger/blob/35df576/docs/vedlegg/varselvedtaket-2026-12-24/proeve/aapne-punkter.ts), 29 kontroller uten avvik. Prinsippene er nummerert som i utkast 2.
 
 | Punkt | Svaret | Egen regel? |
 | --- | --- | --- |
@@ -267,7 +267,7 @@ Kjørt på nytt for utkast 3 med [`aapne-punkter.ts`](proeve/aapne-punkter.ts), 
 
 ## Radene
 
-Kjørt med [`radene.ts`](proeve/radene.ts): 121 forløp uten 34.4, med 109 rader. **93 gir samme svar som i dag** (94 for utkast 2). Leses et «nei» for alle kravpostene som at innsigelsen er gitt opp for varselet, er det 94. Avvikene har disse årsakene:
+Kjørt med [`radene.ts`](https://github.com/khjohns/endringsmeldinger/blob/35df576/docs/vedlegg/varselvedtaket-2026-12-24/proeve/radene.ts): 121 forløp uten 34.4, med 109 rader. **93 gir samme svar som i dag** (94 for utkast 2). Leses et «nei» for alle kravpostene som at innsigelsen er gitt opp for varselet, er det 94. Avvikene har disse årsakene:
 
 | Avviket | Rader | Årsak |
 | --- | --- | --- |

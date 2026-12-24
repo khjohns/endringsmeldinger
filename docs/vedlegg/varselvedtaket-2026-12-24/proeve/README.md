@@ -1,20 +1,10 @@
-# Prøvene av utkastet
+# Historiske prøver av utkast 1 til 8
 
-Forsøkskode (#3462). Ikke en del av løsningen. `fasit.ts`, `rader.jsonl` og radene i `radene.ts` er hentet fra grenen `claude/varselmodell-proeve-3462`.
+Den gjeldende prøven ligger i [`entydig/`](../entydig/README.md). Skriptene her prøver eldre tekst og styrer ikke noe.
 
 | Fil | Hva |
 | --- | --- |
-| `utkastet.ts` | Reglene skrevet fra teksten i [vedtaket](../vedtaket.md), utkast 7 |
-| `radene.ts` | 121 forløp uten 34.4, sammenlignet med dagens fasit |
-| `aapne-punkter.ts` | De fem punktene som ikke var prøvd, enigheten, og ukeoppgavene over regningsarbeid |
+| `rekkefoelgen.ts` | Den første matematiske modellen: fire regler for rekkefølgen, utkast 8. Kjører fortsatt: `node rekkefoelgen.ts 5` |
+| `svaret-i-skjemaet.ts` | Når «Den står» i skjemaet får ulik dato. «Den står» er tatt ut i utkast 9 |
 
-```bash
-node radene.ts
-node aapne-punkter.ts
-node rekkefoelgen.ts 5
-node rekkefoelgen.ts 4 utvidet
-node rekkefoelgen.ts 4 frist
-node svaret-i-skjemaet.ts
-```
-
-«Tatt ut» og «gitt opp» i `radene.ts` er to lesninger av de lagrede radene, som ikke skiller mellom de to.
+`aapne-punkter.ts`, `utkastet.ts` og den gamle `radene.ts` er fjernet, fordi de prøver regler som ikke lenger finnes. De ligger i Git i `35df576`. De 121 radene og fasiten er flyttet til `entydig/`.

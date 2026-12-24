@@ -68,7 +68,7 @@ Når et svar legges til, fryser kjernen hvilke innsigelser det leses med, og utr
 | 1b2 | Enighet fra 24. november | Avklart 21. november | Det samme. Den nye aksepten trengs ikke |
 | 1f og 1g (IM-32) | Enighet fra 20. november | Enige hvis | Et eldre brev virker fra datoen sin |
 
-Kjør `node aapne-punkter.ts utkast8` og `node radene.ts utkast8` i `proeve/`.
+Skriptene for utkast 8 ligger i Git i `35df576`. Den gjeldende prøven er [`entydig/`](entydig/README.md).
 
 ## 3. Kan byggherren gå ned på beløpet mens innsigelsen er åpen?
 
