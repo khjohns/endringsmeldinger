@@ -5,8 +5,8 @@
 -- første nummeret er skrevet, venter på raden. Når den første er ferdig, har de hver sin lås og
 -- venter på den andre sin (1205). Låsen er på samme sted som før, så låserekkefølgen er
 -- uendret. `sakskode` ser også etter om saken selv fikk koden mens den ventet, ellers viste
--- brevkontrollen neste nummer i stedet for sakens. Prosedyrene er ellers ordrett som i `20261215110000_sakstype_og_kodeliste.sql` og
--- `20261223120000_journallaasen.sql`.
+-- brevkontrollen neste nummer i stedet for sakens. Prosedyrene er ellers ordrett som i
+-- `20261215110000_sakstype_og_kodeliste.sql` og `20261223120000_journallaasen.sql`.
 
 -- Det neste løpenummeret for koden i prosjektet. Låsen holdes til transaksjonen er ferdig, så
 -- rekken ikke får hull (LV-U46). Nummeret leses i en egen setning etter låsen, så skrivingen
