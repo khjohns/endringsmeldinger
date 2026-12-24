@@ -76,7 +76,8 @@ og ordene i visningen og brevene i [språkfila](docs/sprak.md#ordene-i-brevene-o
 
 **Kontraktsside (TE/BH) er ikke det samme som organisasjon.** Én side kan ha flere
 Catenda-team — byggherren og en ekstern rådgiver er ulike organisasjoner på samme
-side. Skjerming av interne notater og utkast går på **team**, ikke på side.
+side. Skjerming av interne notater og utkast går på **team**, ikke på side. Et utkast som
+bare ligger i nettleseren, følger personen.
 
 ## Domenekjernen
 
@@ -161,7 +162,9 @@ TS-serveren mangler, og begrunnelsene, står i
   hendelsen, og resten av invarianten står.
 - **Interne notater og utkast er fail-closed.** Uten entydig team finnes det ikke noe
   å lese eller skrive, heller ikke for forfatteren. Unntaket er at godkjenneren ser
-  pakken mens den er åpen, aldri notatene (GFK-U9). Når tidslinjen fletter notatene og journalen, gjelder
+  pakken mens den er åpen, aldri notatene (GFK-U9). Et utkast som bare ligger i nettleseren
+  til den som skrev det, følger personen, prosjektet, saken og kontraktssiden, ikke teamet
+  (#3465). Når tidslinjen fletter notatene og journalen, gjelder
   skjermingsfilteret begge.
 - **Prosjektgrensen må håndheves ved hvert lesepunkt**, også for saker det refereres
   til. Klientoppgitte relasjoner skal ikke utvide tilgangen.

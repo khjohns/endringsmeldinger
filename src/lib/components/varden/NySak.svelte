@@ -59,7 +59,7 @@
     type VedleggForNySak,
     vedleggskart,
   } from './nysak';
-  import { NYSAK, dagensDato, haerdet, punkt } from './tekster';
+  import { NYSAK, USENDT, dagensDato, haerdet, punkt } from './tekster';
 
   let {
     sakId,
@@ -98,7 +98,7 @@
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
-    /** Skjemaet i utkastet til kalleren, som også har det før forholdet er valgt. Med `saken`. */
+    /** Skjemaet i utkastet til kalleren, som også har det før forholdet er valgt. */
     skjema?: Paaberopelsesskjema;
     /**
      * Tittelen, forholdet og kontraktsforkortelsen hver gang de endres, til panelet til venstre
@@ -370,7 +370,11 @@
     usikkert={NYSAK.usikkert}
     ontilbake={tilUtkastet}
     onsendt={() => onsendt?.(sakId!)}
-  />
+  >
+    {#snippet laast()}
+      <Forkastutkast tekst={USENDT.forkast} onforkast={onavbrutt} />
+    {/snippet}
+  </Brevkontroll>
 {:else}
   <Arbeidsflate>
     {#snippet hoved()}

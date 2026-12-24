@@ -3,80 +3,59 @@
  * #1450, #1508). Etter KT-U11 finnes ingen sak før påberopelsen er sendt, så utkastet er
  * ingen sak og sendes aldri til serveren.
  *
- * Lagringen er per bruker og prosjekt, så sakslisten viser utkastet bare for den som skrev
- * det, og en annen bruker på samme maskin ser det ikke. Den står når fanen lukkes og når TE
- * logger ut, og fjernes når påberopelsen er sendt eller TE forkaster utkastet. Uten en
- * innlogget bruker lagres og leses ingenting, og skjemaet virker uten lagringen.
+ * Skjermingen og formen på det lagrede står i `lagredeutkast.ts`. Sakslisten viser utkastet bare
+ * for den som skrev det.
  *
- * Saks-ID-en og kommando-ID-en står med utkastet, så et nytt forsøk etter et usikkert utfall
- * sender de samme ID-ene også fra en ny fane, og det blir ikke to saker (#418, #1526).
+ * Teksten, ID-ene og brevet som er sendt uten kjent utfall, står i den samme oppføringen (#3465). Et nytt
+ * forsøk sender derfor det samme brevet med de samme ID-ene også fra en ny fane, og det blir ikke to
+ * saker (#418, #1526).
  */
 
-import { FORHOLDENE, type Utfylling } from './nysak';
+import { utkastlager } from './lagredeutkast';
+import { FORHOLDENE, type NySak, type Utfylling } from './nysak';
 
 export interface LagretUtkast {
   sakId: string;
   kommandoId: string;
   utfylling: Utfylling;
+  /** Brevet som er sendt uten at utfallet er kjent. Skjemaet er låst til serveren har svart (#1530). */
+  forsok?: NySak;
 }
 
-const UTKAST = 'nysak:utkast:';
+const NY_SAK = 'ny';
 
-const noekkel = (brukerId: string, prosjektId: string) => `${UTKAST}${brukerId}:${prosjektId}`;
+type LestNySak =
+  | { forstaatt: true; utkast: LagretUtkast }
+  /** Fra et eldre skjema, med et forhold skjemaet ikke kjenner lenger, eller ødelagt. Bare teksten kan vises. */
+  | { forstaatt: false; utkast: Partial<Record<keyof LagretUtkast, unknown>> };
 
-// Et utkast fra en eldre form eller med et forhold skjemaet ikke kjenner lenger, åpnes ikke.
-const lesbart = ({ sakId, kommandoId, utfylling: u }: LagretUtkast) =>
-  typeof sakId === 'string' &&
-  typeof kommandoId === 'string' &&
-  FORHOLDENE.some((g) => g.forhold.some((f) => f.kode === u?.forhold?.kode)) &&
-  [u.tittel, u.beskrivelse, u.dato, u.endringsordre].every((t) => typeof t === 'string') &&
-  Array.isArray(u.vedlegg);
-
-export function lesUtkast(brukerId: string | undefined, prosjektId: string): LagretUtkast | null {
-  if (!brukerId) return null;
-  try {
-    const lagret = localStorage.getItem(noekkel(brukerId, prosjektId));
-    if (!lagret) return null;
-    const utkast = JSON.parse(lagret) as LagretUtkast;
-    return lesbart(utkast) ? utkast : null;
-  } catch {
-    return null;
-  }
-}
-
-export function lagreUtkast(
-  brukerId: string | undefined,
-  prosjektId: string,
-  utkast: LagretUtkast
-) {
-  if (!brukerId) return;
-  try {
-    localStorage.setItem(noekkel(brukerId, prosjektId), JSON.stringify(utkast));
-  } catch {
-    // Uten lagringen står utkastet bare i skjemaet.
-  }
-}
-
-export function fjernUtkast(brukerId: string | undefined, prosjektId: string) {
-  if (!brukerId) return;
-  try {
-    localStorage.removeItem(noekkel(brukerId, prosjektId));
-  } catch {
-    // Som over.
-  }
-}
-
-type Idene = { sakId: string; kommandoId: string };
+const kjenner = ({ utfylling }: LagretUtkast) =>
+  FORHOLDENE.some((g) => g.forhold.some((f) => f.kode === utfylling.forhold.kode));
 
 /**
- * ID-ene skjemaet sender med: den ventende opprettelsen i fanen først, så utkastet, og ellers
- * nye. Fra en ny fane etter et usikkert utfall er det utkastets, så det ikke blir to saker.
+ * Utkastet til en ny sak, i lageret for utkastene i en sak (#3465), der saken er den som ikke finnes
+ * ennå. Det er plass til ett. Skjemaet bruker det samme lageret mens det er åpent, så regelen om en
+ * annen fane gjelder også her.
  */
-export const handlingensIder = (
-  ventende: Idene | null,
-  lagret: Idene | null,
-  nye: () => Idene
-): Idene => {
-  const { sakId, kommandoId } = ventende ?? lagret ?? nye();
-  return { sakId, kommandoId };
-};
+export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
+  const lager = utkastlager<{ id: string; utkast: LagretUtkast }>(
+    brukerId,
+    prosjektId,
+    NY_SAK,
+    'TE'
+  );
+  return {
+    les(): LestNySak | null {
+      const lest = lager?.les()[0];
+      if (!lest) return null;
+      if (lest.forstaatt && kjenner(lest.utkast.utkast))
+        return { forstaatt: true, utkast: lest.utkast.utkast };
+      const { utkast } = lest.utkast as { utkast?: unknown };
+      return { forstaatt: false, utkast: utkast && typeof utkast === 'object' ? utkast : {} };
+    },
+    lagre: (utkast: LagretUtkast) => lager?.lagre([{ id: NY_SAK, utkast }]),
+    fjern: () => lager?.fjern(NY_SAK),
+    /** Kaller `naar` når utkastet er endret, sendt eller forkastet i en annen fane. */
+    foelg: (naar: () => void) => lager?.foelg(naar),
+  };
+}

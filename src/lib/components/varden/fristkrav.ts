@@ -64,8 +64,8 @@ export interface Fristkravvalg extends Kravgrunnlag {
   forbehold: string;
 }
 
-let teller = 0;
-const nyNoekkel = () => `f${++teller}`;
+// Unik også ved siden av nøklene i et utkast som er lagret (#3465).
+const nyNoekkel = () => crypto.randomUUID();
 
 export const nyFristpost = (): Fristpostvalg => ({
   noekkel: nyNoekkel(),

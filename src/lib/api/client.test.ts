@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { merkInnlogget } from '#lib/components/varden/lagredeutkast.ts';
 import {
   ApiError,
   apiFetch,
@@ -244,4 +245,24 @@ it('prøver nettfeil på nytt, også etter at apiFetch har pakket den som status
 
 it('viser ukjente feil med en gang', () => {
   expect(skalPrøveIgjen(0, new Error('ukjent'))).toBe(false);
+});
+
+it('sender ikke for den forrige brukeren når en annen har logget inn i en annen fane (#3465)', async () => {
+  let innlogget: string | null = null;
+  vi.stubGlobal('localStorage', {
+    getItem: () => innlogget,
+    setItem: (_noekkel: string, verdi: string) => (innlogget = verdi),
+  });
+  merkInnlogget('bruker-a');
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(json({ csrfToken: 'a' }))
+    .mockImplementationOnce(async () => {
+      innlogget = 'bruker-b';
+      return json({ error: 'CSRF validation failed' }, 403);
+    });
+  vi.stubGlobal('fetch', fetch);
+  await expect(apiFetch('/api/events', { method: 'POST' })).rejects.toMatchObject({ status: 403 });
+  await expect(apiFetch('/api/events', { method: 'POST' })).rejects.toMatchObject({ status: 403 });
+  expect(fetch).toHaveBeenCalledTimes(2);
 });

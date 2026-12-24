@@ -26,6 +26,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Datofelt`](../src/lib/components/varden/Datofelt.svelte) | 7 | Et datofelt i skjemaene, i rammen `Felt` (system.md, «Feltene står under hverandre», #2119). |
 | [`Datolinjer`](../src/lib/components/varden/Datolinjer.svelte) | 2 | Datoene under et brev i tråden på siden for et krav: linjene fra siden, som datoen etter § 34.1.3, og akseptfristen over handlingene ved byggherrens svar (U-11, HF-U23 punkt 4). |
 | [`Datorader`](../src/lib/components/varden/Datorader.svelte) | 6 | Datoene ved spørsmålet om varselet i svarskjemaene, som rader med navn, dato og kilde, og summen i kalenderdager (`system.md`, «Datoene ved varselet står som rader», #3016, #3018). |
+| [`Endretkrav`](../src/lib/components/varden/Endretkrav.svelte) | 2 | Det totalentreprenøren har endret i posten siden byggherren begynte på svaret, rett over valgene som må tas på nytt (U-9 i BF-55, #3465). |
 | [`Feilside`](../src/lib/components/varden/Feilside.svelte) | 2 | Hele siden når prosjektet, innloggingen eller siden selv ikke kan åpnes (system.md, «Meldingene har tre former»). |
 | [`Felt`](../src/lib/components/varden/Felt.svelte) | 4 | Rammen rundt et felt i skjemaene: labelen over, hjelpeteksten under labelen, feltet og feilmeldingen under (system.md, «Feltene står under hverandre», #2119). |
 | [`Feltetikett`](../src/lib/components/varden/Feltetikett.svelte) | 2 | Labelen over et felt i skjemaene, med «Valgfri» til høyre på linja (system.md, «Feltene står under hverandre» og «Høyst tre nivåer av flater», #2059). |
@@ -86,6 +87,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`TilSakslisten`](../src/lib/components/varden/TilSakslisten.svelte) | 2 | Lenken «Saker» foran saken, til sakslisten i prosjektet (#2987 valg 3, #2992). |
 | [`Tilbakelenke`](../src/lib/components/varden/Tilbakelenke.svelte) | 4 | Lenken tilbake til en annen visning, med `ArrowLeft` foran teksten: «Saker», «Tilbake til saken» og «Tilbake til utkastet» (system.md, «Navigasjonsikonene», #2992). |
 | [`Trekkmerknad`](../src/lib/components/varden/Trekkmerknad.svelte) | 3 | Merknaden i sporhodet når sporet er trukket, med brevet trekket står i (#2642). |
+| [`Usendtutkast`](../src/lib/components/varden/Usendtutkast.svelte) | 2 | Et utkast som ikke kan sendes lenger: grunnen, det parten har skrevet, så teksten kan kopieres, og «Forkast utkast» (svaret 24.12 i #3344, #2104). |
 | [`Utkastkort`](../src/lib/components/varden/Utkastkort.svelte) | 5 | Arket mens brevet skrives. |
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 6 | Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). |
 | [`Valg`](../src/lib/components/varden/Valg.svelte) | 11 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |

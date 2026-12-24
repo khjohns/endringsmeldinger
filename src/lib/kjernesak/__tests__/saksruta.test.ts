@@ -20,7 +20,7 @@ const side = vi.hoisted(() => ({
   data: { user: null },
 }));
 vi.mock('$app/state', () => ({ page: side }));
-vi.mock('$app/navigation', () => ({ goto: vi.fn() }));
+vi.mock('$app/navigation', () => ({ goto: vi.fn(), beforeNavigate: vi.fn() }));
 vi.mock('$app/paths', () => ({ resolve: () => '/p-1' }));
 vi.mock('#lib/kjernesak/kontekst.svelte.ts', async (original) => ({
   ...(await original<typeof import('#lib/kjernesak/kontekst.svelte.ts')>()),

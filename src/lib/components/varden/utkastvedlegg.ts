@@ -25,6 +25,8 @@ export interface Utkastvedlegg {
    * utkastene har lenger, slettes.
    */
   forkast(noekkel: string): void;
+  /** Vedleggene i et utkast som er lagret i nettleseren (#3465), slettes med det som de andre. */
+  gjenoppta(utkast: unknown): void;
 }
 
 /** `iBruk` gir utkastene og journalen. Et vedlegg som står der, slettes ikke. */
@@ -32,7 +34,7 @@ export function utkastvedlegg(
   kjernesak: Pick<Kjernesakkontekst, 'lastOppVedlegg' | 'slettVedlegg'>,
   iBruk: () => unknown
 ): Utkastvedlegg {
-  // Bare det som er lastet opp her, slettes; et utkast kan også vise vedlegg som er bundet av et brev.
+  // Bare det som er lastet opp i et utkast, slettes; et utkast kan også vise vedlegg som er bundet av et brev.
   const lastetOpp = new Set<string>();
   const utkastene = new Map<string, VedleggForNySak>();
 
@@ -67,6 +69,9 @@ export function utkastvedlegg(
   }
 
   return {
+    gjenoppta(utkast) {
+      for (const id of vedleggeneI(utkast)) lastetOpp.add(id);
+    },
     grense(noekkel) {
       const grense = utkastene.get(noekkel) ?? nyGrense(noekkel);
       utkastene.set(noekkel, grense);

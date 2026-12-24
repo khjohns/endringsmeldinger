@@ -1,0 +1,703 @@
+UTKASTFORMAT 1
+
+UtkastAv<"forholdssvar">
+  art: "forholdssvar"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Forholdssvarvalg
+
+Forholdssvarvalg
+  begrunnelser: Record<string, string>
+  egenEndringsordre?: false | true | undefined
+  erstatter?: string | undefined
+  forSent: false | null | true
+  forbehold: string
+  resultat: "avslaatt" | "godkjent" | "paalegg_frafalt" | null
+  tausOmVarselet?: false | true | undefined
+  varselspoersmaal?: string | undefined
+
+Record<string, string>
+  [ ]: string
+
+Lagttilvalg
+  avsender: "BH" | "TE" | null
+  kategori: "aksept" | "dokumentasjon" | "krav" | "svar" | "varsel" | null
+  korrespondanse: Korrespondansevalg
+  spor: ["forhold" | "frist" | "vederlag"]
+  svar: null | string
+  varsler: Varselradene<Varselhjemmel | null>
+
+Korrespondansevalg
+  beskrivelse: string
+  dato: string
+  retter?: string | undefined
+  samme?: string | undefined
+  sendemaate: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | null
+  type: "brev" | "e_post" | "moetereferat" | "notat" | null
+  vedlegg: [Kjernevedlegg]
+
+Kjernevedlegg
+  filnavn: string
+  innhold_sha256: string
+  stoerrelse: number
+  vedlegg_id: string
+
+Varselradene<Varselhjemmel | null>
+  nye: number
+  rader: [Varselrad<Varselhjemmel | null>]
+
+Varselrad<Varselhjemmel | null>
+  arbeid: string
+  hjemmel: "32.2" | "33.4" | "34.1.2" | "34.1.3" | "34.3.3" | "34.4" | null
+  klarOver: string
+  noekkel: string
+
+Sending
+  forsoek: Ventende
+  valg: string
+
+Ventende
+  kommando: Record<string, unknown>
+  kommandoId: string
+  versjon: number
+
+Record<string, unknown>
+  [ ]: unknown
+
+UtkastAv<"vederlagssvar">
+  art: "vederlagssvar"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Svarvalg
+
+Svarvalg
+  begrunnelser: Record<string, string>
+  erstatter?: string | undefined
+  forbehold: string
+  iTide: false | null | true
+  kravet?: string | undefined
+  kravetFoer?: string | undefined
+  poster: Record<string, Postvalg>
+  saerskilt?: Saerskiltvalg | undefined
+  tausOmHovedvarselet?: false | true | undefined
+  varselspoersmaal?: string | undefined
+
+Record<string, Postvalg>
+  [ ]: Postvalg
+
+Postvalg
+  beloep: "deler" | "hele" | "ingenting" | null
+  delbeloep: string
+  form: "enhetspriser" | "godtar" | "regningsarbeid" | null
+  godtarJustering: false | null | true
+  kreverTilbud: false | true
+  tausOmVarselet: false | true
+  varselspoersmaal?: string | undefined
+  varsletITide: false | null | true
+
+Saerskiltvalg
+  begrenset: string
+  beloep: "deler" | "hele" | "ingenting" | null
+  delbeloep: string
+  form: "enhetspriser" | "godtar" | "regningsarbeid" | null
+  kreverTilbud: false | true
+  tausOmVarselet?: false | true | undefined
+  varselspoersmaal?: string | undefined
+  varsletITide: false | null | true
+
+UtkastAv<"fristsvar">
+  art: "fristsvar"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Fristsvarvalg
+
+Fristsvarvalg
+  begrunnelseIkkeSvar: false | true
+  begrunnelser: Record<string, string>
+  erstatter?: string | undefined
+  forbehold: string
+  foresporselITide: false | null | true
+  foresporselspoersmaal?: string | undefined
+  frister: Record<string, Fristvalg>
+  hindret: false | null | true
+  kravet?: string | undefined
+  kravetFoer?: string | undefined
+  spesifiseringsspoersmaal?: string | undefined
+  spesifisertITide: false | null | true
+  taus: { varsel: boolean; foresporsel: boolean; spesifisering: boolean; }
+  varselITide: false | null | true
+  varselspoersmaal?: string | undefined
+
+{ varsel: boolean; foresporsel: boolean; spesifisering: boolean; }
+  foresporsel: false | true
+  spesifisering: false | true
+  varsel: false | true
+
+Record<string, Fristvalg>
+  [ ]: Fristvalg
+
+Fristvalg
+  dager: "alle" | "avslaatt" | "deler" | null
+  deldager: string
+  maatteForstaa: string
+
+UtkastAv<"vederlagskrav">
+  art: "vederlagskrav"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Kravvalg | null
+
+Kravvalg
+  beholdt?: Record<string, Beholdtvarsel> | undefined
+  bygger: null | string
+  forbehold: string
+  iBrevet?: [Kravpostvalg] | undefined
+  nye: number
+  oppdatertMed?: string | undefined
+  poster: [Kravpostvalg]
+  saerskilt: Saerskiltpostvalg | null
+  staar?: [string] | undefined
+  trekkerSaerskilt?: false | true | undefined
+  varsler?: Partial<Record<Kravetsvarsel, Varselvalg>> | undefined
+
+Kravpostvalg
+  anslag: string
+  beloep: string
+  beskrivelse: string
+  betegnelse: null | string
+  egen?: false | true | undefined
+  form: "enhetspriser" | "regningsarbeid" | "tilbud" | null
+  id: null | string
+  justert: false | null | true
+  noekkel: string
+  overslag: string
+  pns: string
+  trukket: false | true
+  varsel: Varselvalg
+
+Varselvalg
+  art: "dokument" | "ingen" | "kravet" | "saken" | "samme"
+  beskrivelse: string
+  dato: string
+  retter?: string | undefined
+  samme?: string | undefined
+  sendemaate: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | null
+  som: null | string
+  type: "brev" | "e_post" | "moetereferat" | "notat" | null
+  varsel: null | string
+  vedlegg: [Kjernevedlegg]
+
+Partial<Record<Kravetsvarsel, Varselvalg>>
+  34.1.2?: Varselvalg | undefined
+  34.1.3?: Varselvalg | undefined
+
+Record<string, Beholdtvarsel>
+  [ ]: Beholdtvarsel
+
+Beholdtvarsel
+  dokument: Varselvalg | null
+  valg: Varselvalg
+
+Saerskiltpostvalg
+  anslag: string
+  beloep: string
+  form: "enhetspriser" | "regningsarbeid" | "tilbud" | null
+  klarOver?: string | undefined
+  overslag: string
+
+UtkastAv<"vederlagsvarsel">
+  art: "vederlagsvarsel"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Varslingsvalg
+
+Varslingsvalg
+  nye: number
+  rader: [Varselrad<"34.1.2" | "34.1.3" | "34.3.3" | "34.4">]
+  utenfor: Korrespondansevalg | null
+
+Varselrad<"34.1.2" | "34.1.3" | "34.3.3" | "34.4">
+  arbeid: string
+  hjemmel: "34.1.2" | "34.1.3" | "34.3.3" | "34.4"
+  klarOver: string
+  noekkel: string
+
+UtkastAv<"fristkrav">
+  art: "fristkrav"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Fristkravvalg | null
+
+Fristkravvalg
+  begrunnelse: string
+  bokstav: "a" | "b" | null
+  bygger: null | string
+  forbehold: string
+  frister: [Fristpostvalg]
+  grunnB: string
+  hva: "krav" | "varsel"
+  iBrevet?: [Fristpostvalg] | undefined
+  oppdatertMed?: string | undefined
+  staar?: [string] | undefined
+  utenfor: Korrespondansevalg | null
+  utenforBeholdt?: Korrespondansevalg | null | undefined
+  utenforIKravet?: Korrespondansevalg | null | undefined
+
+Fristpostvalg
+  dager: string
+  egen?: false | true | undefined
+  frist: "annen" | null | number
+  id: null | string
+  navn: string
+  noekkel: string
+  nummer: string
+  trukket: false | true
+
+UtkastAv<"korrigering">
+  art: "korrigering"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Korrigeringsvalg
+
+Korrigeringsvalg
+  dato: string
+  forklaring: string
+
+UtkastAv<"kunnskapsdato">
+  art: "kunnskapsdato"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Korrigeringsvalg
+
+UtkastAv<"retting">
+  art: "retting"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Korrigeringsvalg
+
+UtkastAv<"nyversjon">
+  art: "nyversjon"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Versjonsvalg
+
+Versjonsvalg
+  opplasting: Opplastingsstatus
+  tekst: string
+  vedlegg: [Kjernevedlegg]
+
+Opplastingsstatus
+  feil: [string]
+  venter: [string]
+
+UtkastAv<"paaberopelse">
+  art: "paaberopelse"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Paaberopelsesskjema
+
+Paaberopelsesskjema
+  beskrivelse: string
+  dato: string
+  endringsordre: string
+  forhold: Forholdsvalg | null
+  opplasting: Opplastingsstatus
+  tittel: string
+  vedlegg: [Kjernevedlegg]
+
+Forholdsvalg
+  gruppe: string
+  kode: string
+
+UtkastAv<"varselsvar">
+  art: "varselsvar"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Varselsvalg
+
+Varselsvalg
+  begrunnelser: Record<string, string>
+  forbehold: string
+  godtarJustering: false | null | true
+  hovedvarseletITide?: false | null | true | undefined
+  varsletITide: false | null | true
+
+UtkastAv<"varslenesvar">
+  art: "varslenesvar"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Varslenesvalg
+
+Varslenesvalg
+  begrunnelser: Record<string, string>
+  forbehold: string
+  hovedvarseletITide?: false | null | true | undefined
+  poster: Record<string, Postvarselvalg>
+
+Record<string, Postvarselvalg>
+  [ ]: Postvarselvalg
+
+Postvarselvalg
+  godtarJustering: false | null | true
+  varsletITide: false | null | true
+
+UtkastAv<"varselbrevsvar">
+  art: "varselbrevsvar"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Varselbrevvalg
+
+Varselbrevvalg
+  [ ]: Varselsvalg
+
+UtkastAv<"innlegg">
+  art: "innlegg"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Innleggsvalg
+
+Innleggsvalg
+  gjelder: string
+  tekst: string
+  tittel: string
+  vedlegg: [Kjernevedlegg]
+
+UtkastAv<"korrespondanse">
+  art: "korrespondanse"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Lagttilvalg
+
+UtkastAv<"eldre">
+  art: "eldre"
+  gjelder: string
+  id: string
+  lagtTil?: Lagttilvalg | undefined
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: object
+
+LagretUtkast
+  forsok?: NySak | undefined
+  kommandoId: string
+  sakId: string
+  utfylling: Utfylling
+
+Utfylling
+  beskrivelse: string
+  dato: string
+  endringsordre: string
+  forhold: Forholdsvalg
+  tittel: string
+  vedlegg: [Kjernevedlegg]
+
+NySak
+  brev: ForhaandsvistBrev
+  kontrollertBrev?: Kontrollbrev | undefined
+  opprettelse: { type: "opprett_sak"; sakstittel: string; }
+  paaberopelse: Paaberopelse
+  sakId: string
+  utkast: Utfylling
+
+{ type: "opprett_sak"; sakstittel: string; }
+  sakstittel: string
+  type: "opprett_sak"
+
+Paaberopelse
+  dokumentasjon?: [string] | undefined
+  innhold: Record<string, unknown>
+  spor: "forhold"
+  type: "krav"
+  utdypning?: string | undefined
+
+ForhaandsvistBrev
+  blankettramme?: Blankettramme | undefined
+  brevhode?: Brevhode | undefined
+  brevtekst: [string]
+  brevtittel: null | string
+  deres_ref: [string]
+  inndeling: [Avsnittsinndeling]
+  ledetekster?: [null | string] | undefined
+  merking: null | string
+  rammetekst?: Rammetekst | undefined
+
+Brevhode
+  avsender: { navn: string | null; organisasjon: string | null; opplysninger?: Partsopplysninger | undefined; }
+  kontraktsnavn: null | string
+  kopi: [Kopimottaker]
+  mottaker: { navn: string | null; stilling: string | null; organisasjon: string | null; }
+  prosjektnavn: null | string
+  websak_saksnummer: null | string
+
+{ navn: string | null; organisasjon: string | null; opplysninger?: Partsopplysninger | undefined; }
+  navn: null | string
+  opplysninger?: Partsopplysninger | undefined
+  organisasjon: null | string
+
+Partsopplysninger
+  epost: null | string
+  forretningsadresse: Adresse | null
+  organisasjonsform: null | string
+  organisasjonsnummer: null | string
+  postadresse: Adresse | null
+  telefon: null | string
+
+Adresse
+  adresse: null | string
+  postnummer: null | string
+  poststed: null | string
+
+{ navn: string | null; stilling: string | null; organisasjon: string | null; }
+  navn: null | string
+  organisasjon: null | string
+  stilling: null | string
+
+Kopimottaker
+  navn: string
+  organisasjon: string
+
+Rammetekst
+  avsender: [Hodelinje]
+  dato: Referansefelt
+  deres: Referansefelt
+  hilsen: null | string
+  kopi: Referansefelt | null
+  mottaker: [Hodelinje]
+  prosjekt: null | string
+  underskrift: [string]
+  vaar: Referansefelt
+
+Hodelinje
+  dempet?: false | true | undefined
+  tekst: string
+
+Referansefelt
+  etikett: string
+  verdier: [string]
+
+Avsnittsinndeling
+  gjelder: string
+  oppbygning?: Blankett | undefined | { art: "avsnitt"; deler?: Avsnittsdel[] | undefined; } | { art: "tabell"; rader: string[][]; }
+  overskrift?: string | undefined
+  poster?: [string] | undefined
+  punkt?: string | undefined
+  utdypning?: string | undefined
+
+{ art: "avsnitt"; deler?: Avsnittsdel[] | undefined; }
+  art: "avsnitt"
+  deler?: [{ art: "kravpost"; betegnelse: string; fortsettelse?: string | undefined; } | { art: "lagslinje"; etikett: string; fortsettelse?: string | undefined; } | { art: "tekst"; tekst: string; }] | undefined
+
+{ art: "tekst"; tekst: string; }
+  art: "tekst"
+  tekst: string
+
+{ art: "lagslinje"; etikett: string; fortsettelse?: string | undefined; }
+  art: "lagslinje"
+  etikett: string
+  fortsettelse?: string | undefined
+
+{ art: "kravpost"; betegnelse: string; fortsettelse?: string | undefined; }
+  art: "kravpost"
+  betegnelse: string
+  fortsettelse?: string | undefined
+
+{ art: "tabell"; rader: string[][]; }
+  art: "tabell"
+  rader: [[string]]
+
+Blankett
+  art: "blankett"
+  del?: number | undefined
+  ruter: [{ art: "felt"; ledetekst?: string | undefined; tillegg?: string | undefined; tekst: Blankettledd[]; verdi?: Blankettledd[] | undefined; } | { art: "forutsetning"; tekst: Blankettledd[]; deler: number[]; } | { art: "post"; gjelder: "frist" | "kravpost"; rad: Blankettrad; } | { art: "tabell"; gjelder: "frist" | "kravpost" | "del"; kolonner: Blankettkolonne[]; rader: Blankettrad[]; sum?: Blankettcelle[] | undefined; fotnoter?: { merke: string; tekst: Blankettledd[]; }[] | undefined; } | { art: "tallrad"; ledetekst: string; vilkaar?: string | undefined; verdi: Blankettledd[]; } | { art: "utdypning"; ledetekst: string; tekster: Blankettutdypning[]; }]
+
+{ art: "felt"; ledetekst?: string | undefined; tillegg?: string | undefined; tekst: Blankettledd[]; verdi?: Blankettledd[] | undefined; }
+  art: "felt"
+  ledetekst?: string | undefined
+  tekst: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+  tillegg?: string | undefined
+  verdi?: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }] | undefined
+
+{ standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }
+  art: "tekst"
+  standpunkt?: true | undefined
+  tekst: string
+
+{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; }
+  art: "beloep"
+  beloep: number
+  standpunkt?: true | undefined
+  tekst: string
+
+{ standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; }
+  art: "dager"
+  dager: number
+  standpunkt?: true | undefined
+  tekst: string
+
+{ standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; }
+  art: "brevhenvisning"
+  erklaering?: "endrer" | "fastholder" | undefined
+  kilde: Kilde
+  standpunkt?: true | undefined
+  tekst: string
+
+Kilde
+  dokument: string
+  element?: string | undefined
+
+{ standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; }
+  art: "delhenvisning"
+  del: number
+  standpunkt?: true | undefined
+
+{ art: "tallrad"; ledetekst: string; vilkaar?: string | undefined; verdi: Blankettledd[]; }
+  art: "tallrad"
+  ledetekst: string
+  verdi: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+  vilkaar?: string | undefined
+
+{ art: "utdypning"; ledetekst: string; tekster: Blankettutdypning[]; }
+  art: "utdypning"
+  ledetekst: string
+  tekster: [Blankettutdypning]
+
+Blankettutdypning
+  navn?: string | undefined
+  noekkel: string
+  tekst: string
+
+{ art: "forutsetning"; tekst: Blankettledd[]; deler: number[]; }
+  art: "forutsetning"
+  deler: [number]
+  tekst: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+
+{ art: "post"; gjelder: "frist" | "kravpost"; rad: Blankettrad; }
+  art: "post"
+  gjelder: "frist" | "kravpost"
+  rad: Blankettrad
+
+Blankettrad
+  celler: [Blankettcelle]
+  noekkel: string
+  ruter?: [{ art: "felt"; ledetekst?: string | undefined; tillegg?: string | undefined; tekst: Blankettledd[]; verdi?: Blankettledd[] | undefined; } | { art: "tallrad"; ledetekst: string; vilkaar?: string | undefined; verdi: Blankettledd[]; } | { art: "utdypning"; ledetekst: string; tekster: Blankettutdypning[]; }] | undefined
+
+Blankettcelle
+  ledetekst?: string | undefined
+  merke?: string | undefined
+  tekst: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+  tillegg?: string | undefined
+
+{ art: "tabell"; gjelder: "frist" | "kravpost" | "del"; kolonner: Blankettkolonne[]; rader: Blankettrad[]; sum?: Blankettcelle[] | undefined; fotnoter?: { merke: string; tekst: Blankettledd[]; }[] | undefined; }
+  art: "tabell"
+  fotnoter?: [{ merke: string; tekst: Blankettledd[]; }] | undefined
+  gjelder: "del" | "frist" | "kravpost"
+  kolonner: [Blankettkolonne]
+  rader: [Blankettrad]
+  sum?: [Blankettcelle] | undefined
+
+Blankettkolonne
+  merke?: string | undefined
+  overskrift: string
+  vilkaar?: "fotnoten" | "overskriften" | undefined
+
+{ merke: string; tekst: Blankettledd[]; }
+  merke: string
+  tekst: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+
+Blankettramme
+  brev: Referansefelt
+  bunntekst: [string]
+  dato: Referansefelt
+  fra: Referansefelt
+  kontrakt: null | string
+  kopi: Referansefelt | null
+  merknad: null | string
+  prosjekt: null | string
+  sak: Referansefelt
+  til: Referansefelt
+  underskrift: { overskrift: string; navn: { etikett: string | null; navn: string; stilling: string | null; telefon: string | null; }[]; bekreftelse: string | null; }
+  vedlegg: Referansefelt | null
+  viser_til: [{ etikett: string; linjer: Blankettledd[][]; }]
+
+{ etikett: string; linjer: Blankettledd[][]; }
+  etikett: string
+  linjer: [[{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]]
+
+{ overskrift: string; navn: { etikett: string | null; navn: string; stilling: string | null; telefon: string | null; }[]; bekreftelse: string | null; }
+  bekreftelse: null | string
+  navn: [{ etikett: string | null; navn: string; stilling: string | null; telefon: string | null; }]
+  overskrift: string
+
+{ etikett: string | null; navn: string; stilling: string | null; telefon: string | null; }
+  etikett: null | string
+  navn: string
+  stilling: null | string
+  telefon: null | string
+
+Kontrollbrev
+  avsnitt: [Avsnitt]
+  blankettramme?: Blankettramme | undefined
+  brevhode?: Brevhode | undefined
+  deresRef: [string]
+  inndeling: [Avsnittsinndeling]
+  merking: null | string
+  rammetekst?: Rammetekst | undefined
+  tittel: null | string
+
+Avsnitt
+  gjelder: string
+  laast: string
+  ledetekst?: string | undefined
+  oppbygning?: Blankett | undefined | { art: "avsnitt"; deler?: Avsnittsdel[] | undefined; } | { art: "tabell"; rader: string[][]; }
+  overskrift?: string | undefined
+  poster?: [string] | undefined
+  punkt?: string | undefined
+  utdypning?: string | undefined

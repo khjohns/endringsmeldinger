@@ -20,7 +20,7 @@ import type { Registrertfrist } from '#kjerne/spor/frist/format.ts';
 import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
 import { somJournal } from './journal';
 import { akseptEtterFristen, lagSaksbilde } from './saksbilde';
-import { sendForsoek, usikkertUtfall } from './forsoek';
+import { kanVaereLagret, sendForsoek, usikkertUtfall } from './forsoek';
 import { grunnlagetForSvaret } from './vederlagssvar';
 import {
   erUsikkertUtfall,
@@ -150,7 +150,7 @@ export interface Ventende {
 /** Innledningen når serveren har avvist brevet. Brevkontrollen skiller grunnen fra den. */
 export const IKKE_SENDT = 'Brevet ble ikke sendt.';
 
-const USIKKERT = usikkertUtfall('brevet ble lagret', 'det lagres ikke to ganger');
+export const USIKKERT = usikkertUtfall('brevet ble lagret', 'det lagres ikke to ganger');
 const IKKE_LASTET = 'Brevet er lagret, men saken kunne ikke lastes på nytt.';
 const KAN_VAERE_UTDATERT = 'Saken som vises, kan være utdatert, og den kunne ikke lastes på nytt.';
 
@@ -298,6 +298,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   let lasteutfall = $state<'utilgjengelig' | 'ugyldig' | 'nettverk' | 'server' | null>(null);
   let hindring = $state<string | null>(null);
   let ventende = $state<Ventende | null>(valg.ventende ?? null);
+  let forsoeket = $state.raw<Ventende | null>(null);
   // Saken som vises, er utdatert til den er lastet på nytt: `fordi` er et lagret brev eller en
   // sending serveren avviste mot saken slik den er lastet, og `aarsak` den siste lastefeilen.
   // `mangler` er det lagrede som ikke vises.
@@ -612,7 +613,30 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     return ventende && !sender ? sendBrev(ventende) : false;
   }
 
+  /**
+   * Om kommandoen er lagret, eller `null` når det ikke er kjent. Saken må ha en nyere versjon enn
+   * kommandoen. Da skriver ikke serveren den: den svarer med kvitteringen, eller at saken er endret.
+   */
+  async function erSendt(f: Ventende): Promise<boolean | null> {
+    if (!sak || sak.versjon <= f.versjon) return null;
+    try {
+      await send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId);
+    } catch (e) {
+      if (kanVaereLagret(e, true)) return null;
+      avklart(f);
+      return false;
+    }
+    avklart(f);
+    return true;
+  }
+  function avklart(f: Ventende) {
+    if (ventende?.kommandoId !== f.kommandoId) return;
+    ventende = null;
+    feil = staaende();
+  }
+
   async function sendBrev(forsoek: Ventende): Promise<boolean> {
+    forsoeket = forsoek;
     sender = true;
     sistSendteHendelse = null;
     feil = null;
@@ -802,6 +826,11 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get ventende() {
       return ventende;
     },
+    /** Den siste kommandoen som er sendt, også mens den sendes. */
+    get forsoeket() {
+      return forsoeket;
+    },
+    erSendt,
     /**
      * Saken som vises, er utdatert: den kunne ikke lastes på nytt etter et lagret brev, eller
      * etter en sending serveren avviste mot saken slik den er lastet.

@@ -25,9 +25,17 @@
     erTrukket,
     IKKE_SENDT,
     type Kjernesakkontekst,
+    USIKKERT,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { ENDRINGSORDRE, VARSELSPOR, type Krav, type Spor, type Svar } from '#kjerne/typer.ts';
+  import {
+    ENDRINGSORDRE,
+    VARSELSPOR,
+    type Krav,
+    type Part,
+    type Spor,
+    type Svar,
+  } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
@@ -131,6 +139,19 @@
     type Versjonsvalg,
   } from './kommandoer';
   import { tekstene } from './usendt';
+  import type { Utkastlager } from './lagredeutkast';
+  import { foelgFristkravet, foelgVederlagskravet } from './oppdatertsvar';
+  import {
+    eldreUtkast,
+    skalLagres,
+    utenOpplasting,
+    valgeneI,
+    type Art,
+    type Skjemaart,
+    type Utkast,
+    type UtkastAv,
+    type Utkastvalg,
+  } from './utkastene';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
@@ -191,8 +212,11 @@
     sakslenke,
     endringsordre,
     oppslag,
+    utkastlager,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Lageret for utkastene i nettleseren (#3465). Uten det står de bare i den åpne siden. */
+    utkastlager?: (part: Part) => Utkastlager<Utkast> | null;
     /** Koden til endringsordren som omfatter saken (EO-U49 punkt 68). */
     endringsordre?: string;
     /** Sporet saken åpner i. Uten det står saken i vederlaget, eller i forholdet etter opprettelsen. */
@@ -293,15 +317,31 @@
   let sendes = $state.raw<Kontroll | null>(null);
   /** Korrespondansen har ikke noe brev, så skjemaet står, uten å kunne endres, mens den legges til. */
   let leggesTil = $state.raw<{ id: string; fra: Arbeid } | null>(null);
+  /** Utkastet i brevkontrollen som sendes, og kommandoen. */
+  let sendingen: { utkast: string; kommandoId: string } | null = null;
   $effect.pre(() => {
     const { sender } = kjernesak;
     untrack(() => {
       if (sender) {
         leggesTil = sendes || !aapent ? null : { id: aapent.id, fra: arbeid };
+        // Brevet kan bli lagret uten at svaret kommer fram, også når siden lastes på nytt imens.
+        const x = sendes && utkastet(sendes.utkast);
+        const { forsoeket } = kjernesak;
+        if (!x || !forsoeket) return;
+        const { kommandoId } = forsoeket;
+        sendingen = { utkast: x.id, kommandoId };
+        if (!x.sendes?.some((s) => s.forsoek.kommandoId === kommandoId))
+          x.sendes = [...(x.sendes ?? []), { forsoek: forsoeket, valg: valgeneI(x) }];
         return;
       }
-      // Har parten gått ut av skjemaet, står feilen på siden, som for et brev.
-      if (kjernesak.feil && leggesTil && leggesTil.fra !== arbeid) {
+      if (sendingen && kjernesak.feil && !kjernesak.usikkertUtfall) {
+        const { utkast, kommandoId } = sendingen;
+        const x = utkastet(utkast);
+        if (x) utenSending(x, [kommandoId]);
+      }
+      sendingen = null;
+      // Har parten gått ut av skjemaet, eller vises det ikke lenger, står feilen på siden, som for et brev.
+      if (kjernesak.feil && leggesTil && (foreldet || leggesTil.fra !== arbeid)) {
         melding = { tekst: kjernesak.feil, art: 'feil' };
         void tick().then(() => {
           if (fokusErTapt()) meldingen?.focus();
@@ -310,8 +350,18 @@
       leggesTil = null;
     });
   });
+  /**
+   * Et utkast i saken er endret, sendt eller forkastet i en annen fane. Ingen av utkastene kan endres,
+   * sendes eller forkastes her før siden er lastet på nytt.
+   */
+  let foreldet = $state(false);
+  /** Utkastet sendes, legges til eller blir undersøkt nå. */
+  const erUnderveis = (x: Utkast) =>
+    x.id === sendes?.utkast || x.id === leggesTil?.id || undersoekes.includes(x.id);
   /** Utkastet kan ikke endres før det er sendt eller lagt til (svaret 24.12 i #3344). */
-  const erLaast = (x: Utkast) => x.id === sendes?.utkast || x.id === leggesTil?.id;
+  const erLaast = (x: Utkast) => foreldet || erUnderveis(x);
+  /** Utkastene der serveren spørres om brevet er lagret. */
+  let undersoekes = $state<string[]>([]);
   const sendesEller = (a: Arbeid): Arbeid =>
     sendes && a.art === 'utkast' && a.id === sendes.utkast ? { art: 'kontroll', ...sendes } : a;
 
@@ -331,6 +381,8 @@
 
   function tilKontroll(k: Omit<Kontroll, 'versjon'>) {
     melding = null;
+    const x = utkastet(k.utkast);
+    if (x && uavklarte(x).length) return void avklarFoerst(x.id, k);
     tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, ...k });
   }
 
@@ -373,24 +425,7 @@
     varselbrevsvar: (): Varselbrevvalg => ({}),
     innlegg: (): Innleggsvalg => nyttInnlegg(),
     korrespondanse: (): Lagttilvalg => tomtLagtTil(valgt),
-  };
-  type Art = keyof typeof tommeUtkast;
-  /**
-   * Ett utkast. Alt som er knyttet til det, viser til `id`: arbeidsflaten, historikken, kortet og
-   * vedleggene. Er utkastet borte, er de det også.
-   */
-  type UtkastAv<A extends Art> = {
-    id: string;
-    art: A;
-    /** Siden utkastet står på. */
-    spor: Spor;
-    /** Det utkastet gjelder, når parten kan ha flere av skjemaet, som et varsel eller et brev. */
-    gjelder: string;
-    valg: ReturnType<(typeof tommeUtkast)[A]>;
-    /** Korrespondansen kravet eller svaret legges til fra (OV-U80, #3334). */
-    lagtTil?: Lagttilvalg;
-  };
-  type Utkast = { [A in Art]: UtkastAv<A> }[Art];
+  } satisfies { [A in Skjemaart]: () => Utkastvalg[A] };
   const svaretI = {
     forhold: 'forholdssvar',
     vederlag: 'vederlagssvar',
@@ -435,7 +470,7 @@
         (x.spor === s || I_SAKEN.includes(art))
     ) as UtkastAv<A> | undefined;
   const lagtTilI = (s: Spor) => utkastene.find((x) => x.spor === s && x.lagtTil);
-  function nytt<A extends Art>(art: A, start: Partial<UtkastAv<A>> = {}): UtkastAv<A> {
+  function nytt<A extends Skjemaart>(art: A, start: Partial<UtkastAv<A>> = {}): UtkastAv<A> {
     const valg = start.valg ?? tommeUtkast[art]();
     utkastene.unshift({
       gjelder: '',
@@ -447,11 +482,16 @@
     } as Utkast);
     return utkastene[0] as UtkastAv<A>;
   }
+  /** `undefined` til utkastene er hentet, og `null` uten et lager. */
+  let lager = $state.raw<Utkastlager<Utkast> | null | undefined>();
   /** Utkastet er sendt, lagt til eller forkastet. Korrespondansen som endres, følger det. */
   function fjern(x: Utkast) {
     const endringen = finn('korrespondanse', x.id, x.spor);
-    utkastene = utkastene.filter((y) => y.id !== x.id && y.id !== endringen?.id);
-    for (const y of [x, endringen]) if (y) vedleggene.forkast(y.id);
+    for (const { id } of [x, endringen].filter((y) => y !== undefined)) {
+      lager?.fjern(id);
+      utkastene = utkastene.filter((y) => y.id !== id);
+      vedleggene.forkast(id);
+    }
   }
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
   let usendtFlate = $state<HTMLElement | null>(null);
@@ -486,8 +526,12 @@
    * (svarene på spørsmål 52 og 53 i #1065).
    */
   function foelgSaken(x: Utkast) {
-    if (erSvar(x)) oppdaterErstatter(x);
     if (!u) return;
+    const foer = valgeneI(x);
+    if (erSvar(x)) oppdaterErstatter(x);
+    const sendt = x.lagtTil?.korrespondanse.dato || null;
+    if (x.art === 'vederlagssvar') foelgVederlagskravet(x.valg, u, sendt);
+    if (x.art === 'fristsvar') foelgFristkravet(x.valg, u, sendt);
     if (x.art === 'vederlagskrav' && x.valg)
       x.valg = oppdatertVederlagskrav(
         x.valg,
@@ -496,6 +540,8 @@
       );
     if (x.art === 'fristkrav' && x.valg)
       x.valg = oppdatertFristkrav(x.valg, u, eldreKrav(u, 'frist', x.lagtTil?.korrespondanse.dato));
+    // Tilpasningen er ikke noe parten har endret i brevet som er sendt.
+    for (const s of x.sendes ?? []) if (s.valg === foer) s.valg = valgeneI(x);
   }
 
   const vedleggene = utkastvedlegg(
@@ -528,6 +574,8 @@
   }
   function skjematittel(x: Utkast): string {
     switch (x.art) {
+      case 'eldre':
+        return USENDT.eldre;
       case 'forholdssvar':
       case 'vederlagssvar':
       case 'fristsvar':
@@ -876,6 +924,10 @@
     };
   });
 
+  function sendingenStarter(k: Kontroll) {
+    sendes = k;
+  }
+
   /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
   function sendingenErFerdig(k: Kontroll) {
     sendes = null;
@@ -883,12 +935,70 @@
     if (kjernesak.feil && !iBrevet) melding = { tekst: kjernesak.feil, art: 'feil' };
   }
 
+  function brevetErSendt(x: Utkast, type: unknown) {
+    // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
+    if (x.art === 'fristkrav' && type === 'send_varsel') etterFristvarselet(x);
+    else fjern(x);
+  }
+
+  /** Kommandoene i `avslaatt` er ikke lagret. */
+  function utenSending(x: Utkast, avslaatt: string[]) {
+    const resten = x.sendes?.filter((s) => !avslaatt.includes(s.forsoek.kommandoId));
+    x.sendes = resten?.length ? resten : undefined;
+  }
+  /** Sendingene uten kjent utfall der saken er endret siden, så serveren kan si om de er lagret. */
+  const uavklarte = (x: Utkast) =>
+    (x.sendes ?? []).filter((s) => !!u && s.forsoek.versjon < u.versjon);
+  /**
+   * Utkastet følger saken. Er en sending ikke avklart, spørres serveren først. I siden der utfallet
+   * er usikkert, står utkastet til «Prøv igjen» har fått svar (#3466).
+   */
+  function oppdater(x: Utkast) {
+    if (kjernesak.usikkertUtfall || !uavklarte(x).length) return foelgSaken(x);
+    if (!undersoekes.includes(x.id)) void undersoek(x.id);
+  }
+  async function undersoek(id: string) {
+    undersoekes.push(id);
+    // Parten kan ikke endre utkastet imens. Skjemaet tilpasser det til saken når det åpnes, så det
+    // gjøres her først, og valgene brevet ble laget av, følger med.
+    foelgSaken(utkastet(id)!);
+    const valgene = valgeneI(utkastet(id)!);
+    let lagret: string | undefined;
+    const avslaatt: string[] = [];
+    for (const { forsoek } of $state.snapshot(uavklarte(utkastet(id)!))) {
+      const erSendt = await kjernesak.erSendt(forsoek);
+      if (erSendt) lagret = forsoek.kommandoId;
+      if (erSendt === false) avslaatt.push(forsoek.kommandoId);
+    }
+    undersoekes = undersoekes.filter((y) => y !== id);
+    const x = utkastet(id);
+    if (!x) return;
+    const sendt = x.sendes?.find((s) => s.forsoek.kommandoId === lagret);
+    if (sendt?.valg !== valgene) {
+      if (sendt) x.sendes = undefined;
+      else utenSending(x, avslaatt);
+      return foelgSaken(x);
+    }
+    const aapnet =
+      arbeid.art !== 'les' && (arbeid.art === 'utkast' ? arbeid.id : arbeid.utkast) === id;
+    brevetErSendt(x, sendt.forsoek.kommando.type);
+    if (!aapnet) return;
+    tilArbeid(LES, valgt, true);
+    melding = { tekst: MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'), art: 'sendt' };
+  }
+  /** Brevet i `k` sendes ikke mens et tidligere brev fra det samme utkastet kan være lagret. */
+  async function avklarFoerst(id: string, k: Omit<Kontroll, 'versjon'>) {
+    await undersoek(id);
+    const x = utkastet(id);
+    if (!x) return;
+    if (uavklarte(x).length) melding = { tekst: USIKKERT, art: 'feil' };
+    else tilKontroll(k);
+  }
+
   function sendt(k: Kontroll) {
     const x = utkastet(k.utkast);
     const fokusIKortet = !!document.activeElement?.closest('.utkastkort');
-    // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
-    if (x?.art === 'fristkrav' && k.kommando.type === 'send_varsel') etterFristvarselet(x);
-    else if (x) fjern(x);
+    if (x) brevetErSendt(x, k.kommando.type);
     const staarIBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (staarIBrevet) tilArbeid(LES, valgt, true);
     melding = {
@@ -952,7 +1062,7 @@
     tilArbeid({ ...arbeid, ...brevet }, valgt, true);
   }
 
-  type Skjema<A extends Art> = {
+  type Skjema<A extends Skjemaart> = {
     /** Handlingsnøklene fra kjernen som åpner skjemaet. `handlinger.py` leser dem. */
     noekler: readonly string[];
     aapne?: (noekkel: string) => void;
@@ -1137,8 +1247,51 @@
       vises: (x) => varselsvaret(x) && !!u && !!varsleneIBrevet(u, kjernesak.tilbudte, x.gjelder),
       skjema: varselbrevsvar,
     },
-  } satisfies { [A in Art]: Skjema<A> };
-  const skjemalista: Skjema<Art>[] = Object.values(skjemaene) as never;
+  } satisfies { [A in Skjemaart]: Skjema<A> };
+  const skjemalista: Skjema<Skjemaart>[] = Object.values(skjemaene) as never;
+  // Utkastene hentes når saken er lastet første gang, før skjemaet som åpnes av seg selv, og på nytt
+  // når parten har fått en annen kontraktsside.
+  let lagersiden: Part | null = null;
+  $effect.pre(() => {
+    const { part } = kjernesak;
+    if (!u || !part || part === lagersiden) return;
+    untrack(() => {
+      if (lagersiden) arbeid = LES;
+      lagersiden = part;
+      const nytt = utkastlager?.(part) ?? null;
+      utkastene = (nytt?.les() ?? []).map((l) => (l.forstaatt ? l.utkast : eldreUtkast(l)));
+      for (const x of [...utkastene]) {
+        vedleggene.gjenoppta(x);
+        try {
+          oppdater(utenOpplasting(x));
+        } catch (e) {
+          // Et utkast med ødelagt innhold hindrer ikke resten av saken.
+          console.error(e);
+          nytt?.behold(x.id);
+          utkastene = utkastene.map((y) =>
+            y.id === x.id ? eldreUtkast({ id: x.id, utkast: x }) : y
+          );
+        }
+      }
+      foreldet = false;
+      lager = nytt;
+    });
+  });
+  $effect(() => lager?.foelg(() => (foreldet = true)));
+  $effect(() => {
+    const lageret = lager;
+    const naa = $state.snapshot(utkastene.filter(skalLagres)) as Utkast[];
+    untrack(() => lageret?.lagre(naa.map(utenOpplasting)));
+  });
+  // Brevet fra et utkast kan ikke sendes herfra lenger. En sending som er i gang, fullføres.
+  $effect.pre(() => {
+    if (!foreldet || sendes || arbeid.art !== 'kontroll' || !arbeid.utkast) return;
+    const { utkast } = arbeid;
+    untrack(() => {
+      tilArbeid(tilUtkastet(utkast), valgt, true);
+      if (kjernesak.feil) melding = { tekst: kjernesak.feil, art: 'feil' };
+    });
+  });
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
   // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
   // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
@@ -1151,7 +1304,8 @@
       if (kjernesak.part !== 'TE' || arbeid.art !== 'les' || valgt !== startspor) return;
       if (saken?.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold'))
         return;
-      tilArbeid(tilUtkastet(nytt('paaberopelse', { spor: 'forhold' }).id), 'forhold', true);
+      const x = finn('paaberopelse', '', 'forhold') ?? nytt('paaberopelse', { spor: 'forhold' });
+      tilArbeid(tilUtkastet(x.id), 'forhold', true);
     });
   });
   // Saken kan endres mens skjemaet står åpent, og Tilbake åpner det uten `aapneUtkast`.
@@ -1160,14 +1314,20 @@
     void sendes;
     void leggesTil;
     untrack(() => {
-      for (const x of utkastene) if (!erLaast(x)) foelgSaken(x);
+      for (const x of [...utkastene]) if (!erLaast(x)) oppdater(x);
     });
   });
   /** Skjemaet for utkastet kan åpnes nå. Ellers viser siden hvorfor det ikke kan sendes. */
   function kanAapnes(x: Utkast) {
-    return (skjemaene[x.art] as Skjema<Art>).vises(x);
+    return (
+      x.art !== 'eldre' &&
+      (!foreldet || erUnderveis(x)) &&
+      (skjemaene[x.art] as Skjema<Skjemaart>).vises(x)
+    );
   }
-  const aktivt = $derived(aapent && kanAapnes(aapent) ? aapent : null);
+  const aktivt = $derived(
+    aapent && kanAapnes(aapent) ? (aapent as Exclude<Utkast, { art: 'eldre' }>) : null
+  );
   /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
   const utkasterekka = $derived.by(() => {
     const fraKorrespondanse = (x: Utkast) => x.art === 'korrespondanse' || !!x.lagtTil;
@@ -1180,6 +1340,7 @@
   /** Årsaken til at utkastet ikke kan sendes, når saken viser den. */
   function aarsaken(x: Utkast): string {
     const T = USENDT.aarsak;
+    if (x.art === 'eldre') return T.skjemaet;
     if (!u?.forstaatt) return T.ikkeForstaatt;
     if (!kjernesak.kontraktAktiv) return T.inaktiv;
     // Et innlegg og et brev om en dato er ikke avhengige av kravet og svaret i sporet.
@@ -1190,14 +1351,16 @@
     return kjernesak.part === 'BH' && erTrukket(u, x.spor) ? T.kravetTrukket : T.endret;
   }
   const usendt = $derived(
-    aapent && !aktivt && staar(aapent)
+    aapent && !aktivt && (foreldet || staar(aapent))
       ? {
           x: aapent,
-          forklaring: USENDT.forklaring(
-            aarsaken(aapent),
-            USENDT.det[bareVarselet(aapent) ? 'varsel' : (DET[aapent.art] ?? 'brev')],
-            !!aapent.lagtTil || aapent.art === 'korrespondanse'
-          ),
+          forklaring: foreldet
+            ? USENDT.annenFane
+            : USENDT.forklaring(
+                aarsaken(aapent),
+                USENDT.det[bareVarselet(aapent) ? 'varsel' : (DET[aapent.art] ?? 'brev')],
+                !!aapent.lagtTil || aapent.art === 'korrespondanse'
+              ),
         }
       : null
   );
@@ -1339,7 +1502,9 @@
     const v = x.valg && u ? oppdatertFristkrav(x.valg, u) : null;
     const kravet =
       v && u ? kravetEtterVarselet(v, u, forkastet ? (v.utenforIKravet ?? null) : null) : null;
-    fjern(x);
+    // Kravet lagres ikke herfra når et utkast er endret i en annen fane, så det som er lagret, står.
+    if (kravet && lager?.erForeldet()) utkastene = utkastene.filter((y) => y.id !== x.id);
+    else fjern(x);
     return kravet && nytt('fristkrav', { spor: 'frist', valg: kravet });
   }
 
@@ -1373,7 +1538,7 @@
    * Nøkkelen `type:*` gjelder hver tilbudt handling av typen som viser til et element, som
    * nøklene i handlingsregisteret (#2003).
    */
-  const noeklene = (s: Skjema<Art>) =>
+  const noeklene = (s: Skjema<Skjemaart>) =>
     s.noekler.flatMap((n) =>
       n.endsWith(':*')
         ? kjernesak.tilbudte
@@ -2114,7 +2279,7 @@
           visTilbake={false}
           ontilbake={() => tilbakeTil(k.utkast)}
           sendes={sendes?.kommando === k.kommando}
-          onsending={(paagaar) => (paagaar ? (sendes = k) : sendingenErFerdig(k))}
+          onsending={(paagaar) => (paagaar ? sendingenStarter(k) : sendingenErFerdig(k))}
           onsendt={() => sendt(k)}
           onavvist={() => byggPaaNytt(k)}
           utdatert={k.versjon !== kjernesak.versjon}
@@ -2123,7 +2288,7 @@
         <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->
         {#each [aktivt] as x (x.id)}
           <div class="skjemaet" inert={erLaast(x)}>
-            {@render (skjemaene[x.art] as Skjema<Art>).skjema(u, x)}
+            {@render (skjemaene[x.art] as Skjema<Skjemaart>).skjema(u, x)}
           </div>
         {/each}
       {:else if usendt}
@@ -2132,7 +2297,7 @@
           forklaring={usendt.forklaring}
           tekstene={tekstene([usendt.x.lagtTil, usendt.x.valg])}
           bind:element={usendtFlate}
-          onforkast={() => forkastUtkastet(usendt.x)}
+          onforkast={foreldet ? undefined : () => forkastUtkastet(usendt.x)}
         />
       {:else}
         <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som

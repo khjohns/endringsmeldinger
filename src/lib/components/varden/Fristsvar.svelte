@@ -35,6 +35,8 @@
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
+  import Endretkrav from './Endretkrav.svelte';
+  import { endretSidenSvaret } from './oppdatertsvar';
   import Knapperad from './Knapperad.svelte';
   import Kortsvar, { IKKE_OMTALT } from './Kortsvar.svelte';
   import TidligereInnsigelse from './TidligereInnsigelse.svelte';
@@ -136,6 +138,7 @@
   const sendt = $derived(lagtTil?.dato || null);
   const paaDagen = $derived(kravetSvaretGjelder(u, 'frist', sendt));
   const krav = $derived(paaDagen.krav ?? u.spor.frist.gjeldendeKrav!);
+  const endret = $derived(endretSidenSvaret(u, 'frist', valg, krav));
   const frister = $derived(
     innholdIFristen(krav).frister.map(
       (f): Fristpost => ({ id: f.id, navn: betegnelsen(f), dager: f.dager })
@@ -731,6 +734,7 @@
         {/if}
         {@const dagforutsetninger = forDagene(f.id)}
         <div class="betinget">
+          <Endretkrav endringene={endret} post={f.id} />
           <Gjelderhvis
             id={`${uid}-dager-${f.id}-forutsetninger`}
             liste={dagforutsetninger}
