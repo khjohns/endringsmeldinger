@@ -230,6 +230,8 @@ export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
 export interface UavklartInnsigelse {
   gjaldt: InnsigelsenGjaldt;
   dokument: string;
+  /** Brevet med varselet kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
+  annetVarsel: string | null;
   /** Navnet på kravpostene den er gjort gjeldende for. */
   kravposter: string[];
 }
@@ -246,9 +248,10 @@ export const uavklarteForPostene = (
         gjelder,
         {
           dokument,
+          annetVarsel,
           gjaldt: annetVarsel
             ? 'annet_varsel'
-            : gjortGjeldendeFor.length
+            : gjortGjeldendeFor.length && !gjortGjeldendeFor.includes(gjelder)
               ? 'annen_kravpost'
               : 'varselet',
           kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
@@ -281,7 +284,7 @@ const gjelderIkkePerUtledning = new WeakMap<
 export function innsigelsenGjelderIkke(
   u: Utledning,
   dokument: string
-): ReadonlyMap<string, string> {
+): ReturnType<typeof innsigelsenGjelderIkkeIBrevet> {
   const brevene = gjelderIkkePerUtledning.get(u) ?? new Map();
   gjelderIkkePerUtledning.set(u, brevene);
   const lest = brevene.get(dokument) ?? innsigelsenGjelderIkkeIBrevet(u, dokument);
@@ -342,6 +345,7 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
     // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
     const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
     const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
+    const uavklarte = uavklarteForPostene(u);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
     const kravposter = (gjaldtVarselet ? [] : poster)
@@ -359,7 +363,10 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
       gittOppFor: viserTil.flatMap(({ post, gittOppI }) =>
         gittOppI === null ? [] : { betegnelse: betegnelsen(post), dokument: gittOppI }
       ),
-      uavklartFor: uavklartFor.map(betegnelsen),
+      uavklartFor: uavklartFor.map((id) => ({
+        post: betegnelsen(id),
+        annetVarsel: uavklarte.get(id)?.gjaldt === 'annet_varsel',
+      })),
     };
   });
 

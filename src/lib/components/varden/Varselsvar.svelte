@@ -283,7 +283,9 @@
       p,
       VEDERLAGET.lagetVilkaar,
       varseletFoerBrevet(u, p, f.brev.id)?.iTide === false,
-      annen ? gjelderIkkeTekst(brevet(u, annen)!, p.betegnelse) : null
+      annen
+        ? gjelderIkkeTekst(brevet(u, annen.dokument)!, p.betegnelse, annen.annetVarsel !== null)
+        : null
     );
   };
   // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.

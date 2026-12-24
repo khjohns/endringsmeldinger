@@ -36,6 +36,7 @@ import {
 } from './godkjenning.ts';
 import { brevSomPdf } from './brev.ts';
 import { fast, feilsvar, ugyldig } from './inngang.ts';
+import { TeamtilhoerighetUkjent } from './teamliste.ts';
 import { sakssvar } from './saker.ts';
 import { vedleggISaken, vedleggsfil } from './vedlegg.ts';
 import type {
@@ -253,11 +254,19 @@ async function visVentendePakker(
 ): Promise<Svar> {
   const alle = await lesVentendePakker(avh.datalag, sesjon.bruker.id);
   // Som i godkjennerinngangen: ingen pakker i et prosjekt der aktøren er i et TE-team.
+  // Et prosjekt der lista over teamene hindrer det, skjuler ikke pakkene i de andre (DL-U21).
   let hindret: Set<string>;
+  let ufullstendig = false;
   try {
     const prosjekter = [...new Set(alle.map((p) => p.prosjektId))];
     const hindringer = await Promise.all(
-      prosjekter.map((id) => hindringForGodkjenner(avh.datalag, avh.catenda, sesjon.bruker.id, id))
+      prosjekter.map((id) =>
+        hindringForGodkjenner(avh.datalag, avh.catenda, sesjon.bruker.id, id).catch((feil) => {
+          if (!(feil instanceof TeamtilhoerighetUkjent)) throw feil;
+          ufullstendig = true;
+          return feil;
+        })
+      )
     );
     hindret = new Set(prosjekter.filter((_, i) => hindringer[i] !== null));
   } catch (feil) {
@@ -268,6 +277,7 @@ async function visVentendePakker(
     200,
     {
       success: true,
+      ufullstendig,
       pakker: pakker.map((p) => ({
         pakke_id: p.pakkeId,
         prosjekt_id: p.prosjektId,

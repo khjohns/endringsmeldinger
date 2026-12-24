@@ -310,6 +310,18 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
       expect(linja(s)).toEqual([]);
     });
 
+    it('sier det for varselet P1 viser til nå, når det er et annet enn før (IM-42)', () => {
+      const { s, varsler } = medVarsler(hjemmel, 2);
+      s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+      s.send('BH', svaretPaaKravet(s, ['for sent']));
+      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0]!, varsel: varsler[1]! }]));
+      expect(linja(s)).toEqual([
+        expect.stringMatching(
+          /Byggherren har ikke tatt stilling til om innsigelsen også gjelder varselet P1 viser til nå$/
+        ),
+      ]);
+    });
+
     it('sier det for P3 når innsigelsen er gitt opp for P1 og gjelder P2 (IV-74)', () => {
       const { s, krav, svarer } = medNyKravpost(hjemmel);
       svarer('for sent', 'for sent');
@@ -417,7 +429,7 @@ describe.each(HJEMLER)(
         render(Vardensak, { kjernesak, spor: 'vederlag' });
         await fireEvent.click(await screen.findByRole('button', { name: /^Svar på kravet/ }));
         const gruppe = await screen.findByRole('group', {
-          name: /^Gjelder innsigelsen også varselet P\d viser til nå\?$/,
+          name: /^Gjelder innsigelsen også varselet i brev 3, som P\d viser til nå\?$/,
         });
         expect(tekst(document.getElementById(gruppe.getAttribute('aria-describedby')!)!)).toMatch(
           foerst === 'bare varselet' ? /[a-z]\.$/ : /P\d [^.]+\.$|med P\d .+\.$/
@@ -434,11 +446,27 @@ describe.each(HJEMLER)(
       render(Vardensak, { kjernesak, spor: 'vederlag' });
       await fireEvent.click(await screen.findByRole('button', { name: /^Svar på kravet/ }));
       const gruppe = await screen.findByRole('group', {
-        name: 'Gjelder innsigelsen også varselet P1 viser til nå?',
+        name: 'Gjelder innsigelsen også varselet i brev 3, som P1 viser til nå?',
       });
-      expect(
-        within(gruppe).getByRole('radio', { name: 'Nei, innsigelsen gjelder ikke dette varselet' })
-      ).not.toBeChecked();
+      const [ja, nei] = within(gruppe).getAllByRole('radio');
+      expect(ja).toHaveAccessibleName(
+        {
+          '34.3.3': 'Ja, dette varselet kom også for sent',
+          '34.4': 'Ja, totalentreprenøren varslet ikke før arbeidet med P1 ble igangsatt',
+        }[hjemmel]
+      );
+      expect(nei).toHaveAccessibleName('Nei, innsigelsen gjelder ikke dette varselet');
+      expect(nei).not.toBeChecked();
+      await fireEvent.click(
+        screen.getAllByRole('radio', { name: /^(Regningsarbeid|Enhetspriser), krevd/ })[0]!
+      );
+      if (hjemmel === '34.3.3') await radio('Godtar justeringen');
+      await seBrevet();
+      expect(gruppe).toHaveAccessibleDescription(
+        expect.stringContaining('Velg om innsigelsen gjelder varselet.')
+      );
+      await fireEvent.click(nei!);
+      expect(punktene()).toContain('Innsigelsen i brev 5 gjelder ikke varselet P1 viser til nå');
     });
 
     it.each([
@@ -475,7 +503,7 @@ it('gjør en rettet dato et annet brev til varselet for P1, er ikke svaret fra f
   render(Vardensak, { kjernesak, spor: 'vederlag' });
   await fireEvent.click(await screen.findByRole('button', { name: /^Send nytt svar/ }));
   const gruppe = await screen.findByRole('group', {
-    name: 'Gjelder innsigelsen også varselet P1 viser til nå?',
+    name: /^Gjelder innsigelsen også varselet i .+, som P1 viser til nå\?$/,
   });
   for (const valg of within(gruppe).getAllByRole('radio')) expect(valg).not.toBeChecked();
 });

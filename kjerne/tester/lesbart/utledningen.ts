@@ -24,6 +24,7 @@ const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
 const SLIK_DEN_STO = 'utledning/slikdensto.ts';
 const INNSIGELSENE = 'utledning/innsigelser.ts';
 const MED_FRISTEN = `${INNSIGELSENE}:medFristen`;
+const UAVKLARTE = `${INNSIGELSENE}:uavklarteInnsigelser`;
 const GITT_ETTER = `${INNSIGELSENE}:gittEtter`;
 const DET_SOM_ER_SAGT = `${INNSIGELSENE}:detSomErSagt`;
 
@@ -60,8 +61,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   // OV-U104: rekkefølgen for brevene fra løsningen samme dag er rekkefølgen i journalen.
   ['Avslutning', 'relasjon', 'dokument', [BORTFALLET]],
   ['utledning/bortfallet.ts', 'relasjon', 'sendtEtter', [GITT_ETTER]],
-  ['Utledning', 'relasjon', 'elementer.*', [GITT_ETTER]],
-  ['utledning/typer.ts:Element', 'relasjon', 'hendelse', [GITT_ETTER]],
+  ['Utledning', 'relasjon', 'elementer.*', [GITT_ETTER, UAVKLARTE]],
+  ['utledning/typer.ts:Element', 'relasjon', 'hendelse', [GITT_ETTER, UAVKLARTE]],
   ['Bortfall', 'relasjon', 'fra', [SLIK_DEN_STO]],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],

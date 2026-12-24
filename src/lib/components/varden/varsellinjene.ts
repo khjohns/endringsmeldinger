@@ -18,10 +18,14 @@ import {
   varsleneISporet,
   varsleneIVederlaget,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { innsigelserUtenKravpost, type Aarsaken } from '#lib/kjernesak/vederlagskrav.ts';
+import {
+  innsigelsenGjelderIkke,
+  innsigelserUtenKravpost,
+  type Aarsaken,
+} from '#lib/kjernesak/vederlagskrav.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
-import { VARSLENE, oppramset } from './tekster';
+import { VARSLENE, oppramset, postenEllerVarselet } from './tekster';
 
 /** En linje i tidslinja: et varsel som er gitt, med brevet (U-3 i BF-52). */
 export interface Varsellinje {
@@ -80,11 +84,21 @@ export interface Innsigelseslinje {
   kravposter: string[];
   /** Hvorfor den ikke står mot noen kravpost, med brevet det følger av. */
   aarsaker: Aarsakslinje[];
-  /** Kravpostene i kravet byggherren ikke har tatt stilling til innsigelsen for, eller `null`. */
+  /** Kravpostene, eller varslene de viser til nå, byggherren ikke har tatt stilling til innsigelsen for. */
   uavklartFor: string | null;
   /** Arbeidet varselet gjelder. */
   arbeid: string | null;
   brev: Brevet;
+}
+
+/** Det svaret i brevet `dokument` sa at innsigelsen ikke gjelder for kravposten, ellers `null`. */
+export function innsigelsenGjaldtIkke(
+  u: Utledning,
+  dokument: string,
+  post: { id: string; betegnelse: string }
+): string | null {
+  const x = innsigelsenGjelderIkke(u, dokument).get(post.id);
+  return x ? postenEllerVarselet(post.betegnelse, x.annetVarsel !== null) : null;
 }
 
 /** Linjene for innsigelsene fra `innsigelserUtenKravpost`. */
@@ -119,7 +133,9 @@ export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsi
         hjemmel,
         kravposter: kravposter.map((p) => p.navn),
         aarsaker,
-        uavklartFor: uavklartFor.length ? oppramset(uavklartFor) : null,
+        uavklartFor: uavklartFor.length
+          ? oppramset(uavklartFor.map((p) => postenEllerVarselet(p.post, p.annetVarsel)))
+          : null,
         arbeid: varslene.find((v) => v.id === varsel && v.hjemmel === hjemmel)?.arbeid ?? null,
         brev,
       },

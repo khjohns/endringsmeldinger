@@ -67,6 +67,7 @@ import type { Bane } from '../../../kjerne/tester/bane.ts';
 import { finn, kontrollpunkt, somForloep } from '../../../kjerne/tester/brukerforloep.ts';
 import { FRISTTABELLEN, kjoer } from '../../../kjerne/tester/kjoerer.ts';
 import { vedleggI, type Kommando } from '../../../kjerne/kommandoer/kommando.ts';
+import { TeamtilhoerighetUkjent } from '../../../server/teamliste.ts';
 import { veggklokke, type Klokke } from '../../../kjerne/tester/testmiljoe.ts';
 import { erHverdag, erLoerdag } from '../../../kjerne/regler/hverdager.ts';
 import { TESTSAKER, testsakSomForloep } from './testsaker.ts';
@@ -1185,6 +1186,18 @@ try {
           kropp: { success: false, error: 'INTERNAL_ERROR', message: 'Kommandoen ble ikke lagret på grunn av en feil.' },
         },
         melding: /det oppstod en feil hos oss/,
+      },
+      {
+        navn: '503-teamene',
+        svar: {
+          status: 503,
+          kropp: {
+            success: false,
+            error: 'CONTRACT_ACCESS_UNAVAILABLE',
+            message: new TeamtilhoerighetUkjent(true).message,
+          },
+        },
+        melding: /over 72 timer/,
       },
       { navn: 'avbrutt', svar: null, melding: /Vi vet ikke om brevet ble sendt/ },
     ];
