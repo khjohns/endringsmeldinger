@@ -22,6 +22,12 @@ export async function saken(journal: Journalrad[], part: Part) {
       kan_foreslaa_sakskode: false,
       merking: MERKING,
     }),
+    lastOppVedlegg: async (_, fil) => ({
+      vedlegg_id: '0a1b2c3d-0000-4000-8000-000000000001',
+      filnavn: fil.name,
+      innhold_sha256: 'a'.repeat(64),
+      stoerrelse: 1,
+    }),
   });
   await kjernesak.last();
   return kjernesak;
