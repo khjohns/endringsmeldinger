@@ -78,6 +78,16 @@ async function brevetITraaden(
   await te.setViewportSize({ width: 1440, height: 900 });
 }
 
+/** Kontrollerer at datoradene ved spørsmålet om varselet har tekstene i `forventet`. */
+async function datoradene(side: Side, forventet: string[]) {
+  const radene = side.locator('.datorader').first();
+  await radene.waitFor({ timeout: 30_000 });
+  const teksten = (await radene.innerText()).replace(/\s+/g, ' ');
+  console.log(`datoradene: ${teksten}`);
+  for (const f of forventet)
+    if (!teksten.includes(f)) throw new Error(`Datoradene mangler «${f}»: ${teksten}`);
+}
+
 /** Hele siden på 1440 og 390 px. */
 async function bilderIToBredder(side: Side, sti: string) {
   for (const [width, height, slutt] of [
@@ -2412,6 +2422,88 @@ export const TESTSAKER: Record<string, Testsak> = {
         kravposter: [{ post: 'P1', oppgjoersform: 'regningsarbeid' }],
       },
     ],
+  },
+  'datoen-korrigert': {
+    tittel: 'Endret trappeløsning i trapperom B',
+    formaal:
+      '#3375: byggherrens svar på en påberopelse der totalentreprenøren har korrigert datoen pålegget ble mottatt (MM-U59 punkt 10). Raden viser den korrigerte datoen og brevet med korrigeringen.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        sendt: '2026-09-02',
+        dato: '2026-08-30',
+      },
+      { handling: 'korrigering', dato: '2026-08-24' },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
+      await datoradene(bh, ['24. august 2026', 'i brev 1', '9 kalenderdager']);
+      await bilderIToBredder(bh, `${ut}/datoen-korrigert`);
+      await kontrollerAxe(bh, 'svaret på påberopelsen med den korrigerte datoen');
+    },
+  },
+  'varselet-foerst-sendt': {
+    tittel: 'Leire under fundamentene i akse 4',
+    formaal:
+      '#3429: skjemaene for kravene viser brevet og datoen for det varselet som ble sendt først (OV-U102, VS-U98): kravet av 2. september i fristen, og varselet etter punkt 34.4 av 3. september i vederlaget.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        navn: 'K-g1',
+        sendt: '2026-09-01',
+        dato: '2026-08-25',
+      },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', dager: 10, sendt: '2026-09-02' },
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1', sendt: '2026-09-07' },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        navn: 'V-v1',
+        hjemmel: '34.4',
+        arbeid: 'Pumping av grunnvann',
+        sendt: '2026-09-03',
+      },
+      { handling: 'varsel', spor: 'vederlag', navn: 'V-v2', sendt: '2026-09-07' },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      await te.goto(saksrute);
+      await te
+        .getByRole('main')
+        .getByRole('button', { name: /krav om fristforlengelse|ny versjon av kravet/i })
+        .first()
+        .click({ timeout: 30_000 });
+      await datoradene(te, ['25. august 2026', 'Varslet 2. september 2026', '8 kalenderdager']);
+      await bilderIToBredder(te, `${ut}/varselet-foerst-sendt-frist`);
+      await kontrollerAxe(te, 'kravet om fristforlengelse');
+      // «Rett datoen» gjelder kravet av 2. september, som er varselet.
+      await te.getByRole('button', { name: 'Rett datoen i et eget brev' }).click();
+      await te.getByText('2. september 2026').first().waitFor({ timeout: 30_000 });
+      await bilderIToBredder(te, `${ut}/varselet-foerst-sendt-rettingen`);
+      await te.goto(saksrute.replace('spor=frist', 'spor=vederlag'));
+      await te
+        .getByRole('button', { name: 'Send krav om vederlagsjustering' })
+        .first()
+        .click({ timeout: 30_000 });
+      const raden = te.getByRole('listitem').filter({
+        has: te.getByRole('heading', { name: 'Varsel om vederlagsjustering' }),
+      });
+      await raden.waitFor({ timeout: 30_000 });
+      const teksten = (await raden.innerText()).replace(/\s+/g, ' ');
+      console.log(`TE  varselet etter punkt 34.1.2 i kravet: ${teksten}`);
+      if (!/e-post av 3\. september 2026.*Sendt 3\. september 2026/.test(teksten))
+        throw new Error(`Raden viser ikke varselet av 3. september: ${teksten}`);
+      await bilderIToBredder(te, `${ut}/varselet-foerst-sendt-vederlag`);
+      await kontrollerAxe(te, 'kravet om vederlagsjustering');
+    },
   },
   'foerste-krav-varslet-frist': {
     tittel: 'Tegningene for fundamentene',
