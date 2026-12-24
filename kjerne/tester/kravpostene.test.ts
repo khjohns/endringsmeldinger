@@ -865,6 +865,21 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(brevet(rad)).not.toContain('Svaret nedenfor for P2');
   });
 
+  it('linjen har innsigelsen etter punkt 34.4 fra et tidligere svar når det nye svaret godtar beregningsregelen og ikke nevner varselet (VS-U81, #3426)', () => {
+    const s = sakMed(regning);
+    s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
+    const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
+    s.send('TE', krav([{ ...regning, id: p2 }]));
+    const dagenEtter = new Date(Date.parse(s.journal.at(-1)!.tidsstempel) + 86_400_000);
+    s.send('BH', {
+      ...lagtTilSvar(s, { P2: { aksepterer: true } }),
+      sendt: dagenEtter.toISOString().slice(0, 10),
+    });
+    expect(gjeldende(s).beslutningsgrunnlag.linje.replaceAll('\u00a0', ' ')).toBe(
+      'Byggherrens standpunkt: beregningsregelen godtatt (punkt 34.4), varselet etter punkt 34.4 kom for sent, som gjort gjeldende i et tidligere svar.'
+    );
+  });
+
   it('når kravet er varselet for posten, sier svaret på kravposten at totalentreprenøren ikke varslet før arbeidet ble igangsatt, uten følge (LV-U109, VS-U96 punkt 22)', () => {
     const s = sakMed(regning);
     const tekst = brevet(
@@ -1201,6 +1216,12 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
 
   it.each([
     ['regningsarbeid', () => sakMed(regning), {}, 'beregningsregelen godtatt (punkt 34.4)'],
+    [
+      'regningsarbeid med innsigelsen etter punkt 34.4 (KA-U64)',
+      () => sakMed(regning),
+      { varslet_i_tide: false },
+      'beregningsregelen godtatt (punkt 34.4), varselet etter punkt 34.4 kom for sent',
+    ],
     [
       'enhetspriser',
       () => sakMed({ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser' }),

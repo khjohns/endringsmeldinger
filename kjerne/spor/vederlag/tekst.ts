@@ -386,6 +386,16 @@ function leddIVederlaget(
         });
       if (justeringen?.art === 'justering')
         sine.push({ tekst: linjeordlyd.justering(true, post), virkning: virkning(b.id) });
+      // Innsigelsen etter § 34.4 har ingen virkning for beløpet, men er ikke gitt opp (KA-U64).
+      const forSent = svar.standpunkter.some(
+        (s) =>
+          s.art === 'rettidighet' && s.hjemmel === '34.4' && !s.iTide && s.gjelder === b.gjelder
+      );
+      if (forSent || staar.some((x) => x.hjemmel === '34.4' && x.gjelder === b.gjelder))
+        sine.push({
+          tekst: (forSent ? linjeordlyd.forSent : linjeordlyd.forSentFoer)('34.4', post),
+          virkning: virkning(b.id),
+        });
       return;
     }
     const tekst =
