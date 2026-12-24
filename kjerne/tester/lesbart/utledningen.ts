@@ -650,6 +650,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Uttalelsen', 'relasjon', 'sier foerst sist', [INNSIGELSENE]],
   ['SvaretIRekken', 'relasjon', 'nr', [INNSIGELSENE]],
   ['Vurderingen', 'predikat', 'utfall innsigelsen', [INNSIGELSENE]],
+  ['TidligereInnsigelse', 'predikat', 'utfall', [INNSIGELSENE]],
   ['SvaretFoer', 'relasjon', 's'],
   ['SvaretFoer', 'relasjon', 'dag lagtTil', [INNSIGELSENE]],
   [`${INNSIGELSENE}:innsigelsen`, 'relasjon', 'gjelder hjemmel'],

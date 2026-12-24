@@ -22,6 +22,7 @@ import {
   innsigelseneFoer,
   innsigelserUtenKravpost,
   standpunkteneTilVarslene,
+  tidligereInnsigelser,
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
@@ -997,6 +998,100 @@ describe('forløp C, E og F i #3294', () => {
       expect(uavklart.gjortGjeldendeFor.map(f.navnet)).toEqual(['P1']);
     }
   );
+});
+
+describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#3454, VS-U137 punkt 5, 10 og 14)', () => {
+  const vist = (s: Sak, spor: Spor, hjemmel: string) =>
+    tidligereInnsigelser(sakenNaa(s.u()), spor)
+      .filter((x) => x.hjemmel === hjemmel)
+      .map(({ utfall, dokument, dag }) => ({ utfall, dokument, dag }));
+  /** Innsigelsen mot dagene i det første fristkravet. */
+  const motDagene = () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', fristkrav(20));
+    const dokument = svarer(
+      s,
+      'frist',
+      fristen({ spesifisert_krav_ok: false, dager_maatte_forstaa: 4, dager: 20 })
+    );
+    return { s, dokument, dag: dagenTil(s) };
+  };
+  const nyPaaberopelse = (s: Sak, hjemmel: Fellesbestemmelse) => {
+    s.send('TE', trekk('forhold'));
+    for (const [part, kommando] of FELLES[hjemmel].foerst) s.send(part, kommando);
+    s.send('TE', FELLES[hjemmel].krav);
+  };
+
+  it.each(FELLESBESTEMMELSENE)('§ %s: den som står, med brevet og dagen', (hjemmel) => {
+    const f = forSent(hjemmel);
+    f.nyVersjon();
+    expect(vist(f.s, FELLES[hjemmel].spor, hjemmel)).toEqual([
+      { utfall: 'staar', dokument: f.dokument, dag: f.dag },
+    ]);
+  });
+  it('§ 33.6.1: den som står mot dagene i det samme kravet', () => {
+    const { s, dokument, dag } = motDagene();
+    expect(vist(s, 'frist', '33.6.1')).toEqual([{ utfall: 'staar', dokument, dag }]);
+  });
+
+  it.each(['33.4', '34.1.2', '34.1.3'] as const)(
+    '§ %s: byggherren må ta stilling når kravet er trukket og sendt på nytt',
+    (hjemmel) => {
+      const f = forSent(hjemmel);
+      f.s.send('TE', trekk(FELLES[hjemmel].spor));
+      f.s.send('TE', FELLES[hjemmel].krav);
+      expect(vist(f.s, FELLES[hjemmel].spor, hjemmel)).toEqual([
+        { utfall: 'ta_stilling', dokument: f.dokument, dag: f.dag },
+      ]);
+    }
+  );
+  it('§ 33.6.1: byggherren må ta stilling til dagene i en ny versjon', () => {
+    const { s, dokument, dag } = motDagene();
+    s.send('TE', fristkrav(25));
+    expect(vist(s, 'frist', '33.6.1')).toEqual([{ utfall: 'ta_stilling', dokument, dag }]);
+  });
+
+  // Etter § 33.6.2 kan forespørselen ikke sendes på nytt når dagene er krevd (`FRISTKRAV_SENDT`).
+  it.each(['32.2', '33.4', '34.1.2', '34.1.3'] as const)(
+    '§ %s: den vises når påberopelsen er trukket og forholdet påberopt på nytt (IM-55)',
+    (hjemmel) => {
+      const f = forSent(hjemmel);
+      nyPaaberopelse(f.s, hjemmel);
+      expect(f.gir()).toBe('gjelder ikke');
+      expect(vist(f.s, FELLES[hjemmel].spor, hjemmel)).toEqual([
+        { utfall: 'vises', dokument: f.dokument, dag: f.dag },
+      ]);
+    }
+  );
+  it('§ 33.6.1: den vises når påberopelsen er trukket og forholdet påberopt på nytt (IM-55)', () => {
+    const { s, dokument, dag } = motDagene();
+    nyPaaberopelse(s, '33.4');
+    expect(vist(s, 'frist', '33.6.1')).toEqual([{ utfall: 'vises', dokument, dag }]);
+  });
+
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: den står for P1, må tas stilling til for P2 med det samme varselet og vises for P3 med et annet når den ikke lenger gjelder noen kravpost',
+    (hjemmel) => {
+      const f = forloep(hjemmel);
+      const utfall = () => vist(f.s, 'vederlag', hjemmel).map((x) => x.utfall);
+      f.krav(med('P1'));
+      const dokument = f.svar({ P1: 'for sent' });
+      expect(utfall()).toEqual(['staar']);
+      f.krav(med('P1', 'P2'));
+      expect(utfall()).toEqual(['staar', 'ta_stilling']);
+      f.krav({ P1: 'varselet', P3: 'annet varsel' });
+      expect(utfall(), 'den gjelder P1, og vises ikke for P3 i tillegg').toEqual(['staar']);
+      f.krav({ P3: 'annet varsel' });
+      expect(vist(f.s, 'vederlag', hjemmel)).toMatchObject([{ utfall: 'vises', dokument }]);
+    }
+  );
+
+  it.each(FELLESBESTEMMELSENE)('§ %s: en innsigelse som er gitt opp, vises ikke', (hjemmel) => {
+    const f = forSent(hjemmel);
+    f.svarer(true);
+    expect(vist(f.s, FELLES[hjemmel].spor, hjemmel)).toEqual([]);
+  });
 });
 
 describe('fasiten alene, til kjernen kjenner grunnen (#3413) og flere særskilte poster', () => {

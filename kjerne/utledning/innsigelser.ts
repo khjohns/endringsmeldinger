@@ -297,7 +297,7 @@ function lest(paaDagen: SakenPaaDagen, spor: Spor, gjelder?: string) {
 /** Innsigelsen med brevet den først ble gjort gjeldende i. */
 const innsigelsen = (
   { gjelder, hjemmel }: { gjelder: string; hjemmel: Innsigelseshjemmel },
-  { innsigelsen: { foerst } }: Vurderingen
+  { foerst }: Uttalelsen
 ): InnsigelseFoer => ({ gjelder, hjemmel, dokument: foerst.s.dokument });
 
 /** Byggherrens innsigelser som står før brevet. */
@@ -307,42 +307,78 @@ export const innsigelseneFoer = (
   gjelder?: string
 ): InnsigelseFoer[] =>
   lest(p, spor, gjelder).varslene.flatMap((v) =>
-    v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert)] : []
+    v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert.innsigelsen)] : []
   );
 
-/** En innsigelse byggherren må ta stilling til om gjelder varselet eller kravposten `gjelder`. */
-export interface UavklartInnsigelse extends InnsigelseFoer {
+/** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
+export interface TidligereInnsigelse extends InnsigelseFoer {
+  /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */
+  utfall: Vurderingen['utfall'] | 'vises';
+  /** Dagen brevet `dokument` ble sendt. */
+  dag: string;
   /** Kravpostene den ble gjort gjeldende for i brevet `dokument` (MM-U50). */
   gjortGjeldendeFor: string[];
   /** Kravet eller kravposten viser til et annet varsel enn det innsigelsen gjelder. */
   annetVarsel: boolean;
 }
 
-/** Innsigelsene byggherren må ta stilling til før et svar på kravet kan sendes (VS-U137 punkt 10). */
-export function uavklarteInnsigelser(
+/** Innsigelsen byggherren ikke har gitt opp. */
+const erInnsigelse = (x: Uttalelsen): boolean => x.sier === 'for_sent' || x.sier === 'uavklart';
+
+/** To uttalelser om den samme innsigelsen, for hver sin kravpost. */
+const sammeInnsigelse = (a: Uttalelsen, b: Uttalelsen): boolean =>
+  sammeVarsel(a, b) && a.foerst.s.dokument === b.foerst.s.dokument;
+
+/**
+ * Innsigelsene ved hvert varsel et nytt svar tar stilling til, for alle bestemmelsene: den som står eller
+ * byggherren må ta stilling til, og ellers dem etter samme bestemmelse som ikke gjelder noe varsel i svaret.
+ */
+export function tidligereInnsigelser(
   paaDagen: SakenPaaDagen,
   spor: Spor,
   svaretGjelder?: string
-): UavklartInnsigelse[] {
-  const { p, varslene } = lest(paaDagen, spor, svaretGjelder);
+): TidligereInnsigelse[] {
+  const { p, sagt, varslene } = lest(paaDagen, spor, svaretGjelder);
+  const iBruk = varslene.flatMap((v) => (v.vurdert ? [v.vurdert.innsigelsen] : []));
+  const utenVarsel = sagt.filter(
+    (x, i) =>
+      erInnsigelse(x) &&
+      !iBruk.some((y) => sammeInnsigelse(x, y)) &&
+      sagt.findIndex((y) => erInnsigelse(y) && sammeInnsigelse(x, y)) === i
+  );
+  const vist = (
+    v: Varselet & { gjelder: string },
+    gjort: Uttalelsen,
+    utfall: TidligereInnsigelse['utfall']
+  ): TidligereInnsigelse => ({
+    ...innsigelsen(v, gjort),
+    utfall,
+    dag: gjort.foerst.dag,
+    gjortGjeldendeFor: p.saken.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
+      x.post !== null &&
+      (sammeVarsel(x, gjort) || x.post === gjort.post) &&
+      standpunktetTil(gjort.foerst.s, x)?.iTide === false
+        ? [x.post]
+        : []
+    ),
+    annetVarsel: gjort.varsel !== v.varsel,
+  });
   return varslene.flatMap((v) => {
-    if (v.vurdert?.utfall !== 'ta_stilling') return [];
-    const { innsigelsen: gjort } = v.vurdert;
-    return [
-      {
-        ...innsigelsen(v, v.vurdert),
-        gjortGjeldendeFor: p.saken.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
-          x.post !== null &&
-          (sammeVarsel(x, gjort) || x.post === gjort.post) &&
-          standpunktetTil(gjort.foerst.s, x)?.iTide === false
-            ? [x.post]
-            : []
-        ),
-        annetVarsel: gjort.varsel !== v.varsel,
-      },
-    ];
+    if (v.vurdert) return [vist(v, v.vurdert.innsigelsen, v.vurdert.utfall)];
+    const her = medFristen(p, v);
+    return utenVarsel
+      .filter((x) => x.hjemmel === v.hjemmel && !sammeVarsel(x, her) && !sammeFrist(x, her))
+      .map((x) => vist(v, x, 'vises'));
   });
 }
+
+/** Innsigelsene byggherren må ta stilling til før et svar på kravet kan sendes (VS-U137 punkt 10). */
+export const uavklarteInnsigelser = (
+  p: SakenPaaDagen,
+  spor: Spor,
+  svaretGjelder?: string
+): TidligereInnsigelse[] =>
+  tidligereInnsigelser(p, spor, svaretGjelder).filter((x) => x.utfall === 'ta_stilling');
 
 /** Innsigelsene et «i tide» i et nytt svar er et svar på: de som står, og de som er uavklart. */
 export const innsigelserAaSvarePaa = (
@@ -350,7 +386,9 @@ export const innsigelserAaSvarePaa = (
   spor: Spor,
   gjelder?: string
 ): InnsigelseFoer[] =>
-  lest(p, spor, gjelder).varslene.flatMap((v) => (v.vurdert ? [innsigelsen(v, v.vurdert)] : []));
+  lest(p, spor, gjelder).varslene.flatMap((v) =>
+    v.vurdert ? [innsigelsen(v, v.vurdert.innsigelsen)] : []
+  );
 
 /**
  * Byggherrens siste standpunkt til hvert varsel et nytt svar tar stilling til, også «i tide», som
@@ -365,7 +403,7 @@ export function standpunkteneTilVarslene(
   return varslene.flatMap(({ gjelder, hjemmel, vurdert, ...v }): StandpunktTilVarselet[] => {
     if (vurdert)
       return vurdert.utfall === 'staar'
-        ? [{ ...innsigelsen({ gjelder, hjemmel }, vurdert), iTide: false }]
+        ? [{ ...innsigelsen({ gjelder, hjemmel }, vurdert.innsigelsen), iTide: false }]
         : [];
     const iTide =
       sagtITide(sagt, { ...v, hjemmel }) ?? sagtITide(sagt, { ...v, hjemmel, post: null });
@@ -404,13 +442,9 @@ export function innsigelserUtenKravpost(paaDagen: SakenPaaDagen): InnsigelseUten
   if (!kravet) return [];
   const { sagt, varslene } = lest(paaDagen, 'vederlag', kravet.id);
   const iKravet = varslene.filter((v) => v.post !== null);
-  const forSent = sagt.filter(
-    (x) => (x.sier === 'for_sent' || x.sier === 'uavklart') && erKravpostvarselhjemmel(x.hjemmel)
-  );
-  const sammeInnsigelse = (x: Uttalelsen) =>
-    forSent.filter((y) => sammeVarsel(x, y) && x.foerst.s.dokument === y.foerst.s.dokument);
+  const forSent = sagt.filter((x) => erInnsigelse(x) && erKravpostvarselhjemmel(x.hjemmel));
   return forSent.flatMap((x) => {
-    const uttalelsene = sammeInnsigelse(x);
+    const uttalelsene = forSent.filter((y) => sammeInnsigelse(x, y));
     if (uttalelsene[0] !== x || x.varsel === x.post) return [];
     const { hjemmel, varsel, foerst } = x;
     const medUtfall = (utfall: Vurderingen['utfall']) =>
