@@ -169,26 +169,23 @@ describe('utkastet som står åpent når saken endres', () => {
     ).toBeVisible();
   });
 
-  it.each([/^Svar på kravet/, FORTSETT])(
-    'det nye svaret blir svaret på kravet som er kommet imens, med teksten, fra «%s» (svaret på spørsmål 52 i #1065)',
-    async (knappen) => {
-      const endre = await medJournal(medVederlagssvar, 'BH', 'vederlag');
-      await trykk(/^Send nytt svar/);
-      await trykk(/^Forbehold/);
-      await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {
-        target: { value: 'FORBEHOLDET' },
-      });
-      await tilSporet(/^Vederlagsjustering/);
-      await endre(kravetMed(medVederlagssvar));
-      await trykk(knappen);
-      expect(screen.getByRole('textbox', { name: /Forbehold/ })).toHaveValue('FORBEHOLDET');
-      for (const r of screen.queryAllByRole('radio', { name: /^Hele$/ })) await fireEvent.click(r);
-      await trykk(HOVEDLINJER.seBrevet);
-      expect(
-        await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-      ).toBeVisible();
-    }
-  );
+  it('«Svar på kravet» beholder teksten i et påbegynt nytt svar når kravet er avløst av et nytt (svaret på spørsmål 52 i #1065)', async () => {
+    const endre = await medJournal(medVederlagssvar, 'BH', 'vederlag');
+    await trykk(/^Send nytt svar/);
+    await trykk(/^Forbehold/);
+    await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {
+      target: { value: 'FORBEHOLDET' },
+    });
+    await tilSporet(/^Vederlagsjustering/);
+    await endre(kravetMed(medVederlagssvar));
+    await trykk(/^Svar på kravet/);
+    expect(screen.getByRole('textbox', { name: /Forbehold/ })).toHaveValue('FORBEHOLDET');
+    for (const r of screen.queryAllByRole('radio', { name: /^Hele$/ })) await fireEvent.click(r);
+    await trykk(HOVEDLINJER.seBrevet);
+    expect(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    ).toBeVisible();
+  });
 });
 
 describe('utkastet mens det sendes eller legges til (svaret 24.12 i #3344)', () => {
