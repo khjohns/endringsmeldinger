@@ -513,3 +513,5 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U127](../../plans/vedtak.md#vs-u127) | — | — | BF-55 |
 | [VS-U129](../../plans/vedtak.md#vs-u129) | — | BF-05 start | — |
 | [VS-U137](../../plans/vedtak.md#vs-u137) | — | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 bh-svarer-etter-det-eldre-kravet | — |
+| [VS-U138](../../plans/vedtak.md#vs-u138) | — | — | BF-14 |
+| [VS-U139](../../plans/vedtak.md#vs-u139) | — | — | BF-14 |

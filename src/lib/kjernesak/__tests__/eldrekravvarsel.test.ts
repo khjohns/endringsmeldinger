@@ -268,6 +268,7 @@ describe('varselet skjemaet viser for en kravpost som hadde oppgjørsformen før
       hjemmel: '34.4',
       krav: rettet,
       varsel: null,
+      glemte: [expect.objectContaining({ hjemmel: '34.4', arbeid: 'Riving' })],
     });
   });
 
@@ -286,6 +287,8 @@ describe('varselet skjemaet viser for en kravpost som hadde oppgjørsformen før
         hjemmel: andre,
         krav: s.u().spor.vederlag.gjeldendeKrav!.dokument,
         varsel: null,
+        // VS-U139: bare etter punkt 34.4 kan et glemt varsel oppgis.
+        ...(andre === '34.4' ? { glemte: [] } : {}),
       });
     }
   );
