@@ -1374,6 +1374,63 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     ]);
   });
 
+  // Kilde: invariant 7 i hovedplanen: bare en gyldig lease skriver. Uten kontrollen kunne `feilet`
+  // fra forsøk 24 stå over saken en annen instans oppretter (#3407).
+  it('#3436: er leasen nesten ute når det siste forsøket feiler uventet, lagres ikke utfallet feilet', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    for (let i = 1; i < FORSOEK; i++) await behandleEnHendelse(senere(i, medFeil()));
+    const klokka = performance.now.bind(performance);
+    const klokke = vi.spyOn(performance, 'now');
+    try {
+      await expect(
+        behandleEnHendelse(
+          senere(FORSOEK, {
+            ...avh,
+            innboks: {
+              ...innboks,
+              topic: async () => {
+                klokke.mockImplementation(() => klokka() + (LEASETID_S - 34) * 1000);
+                throw new Error('uventet');
+              },
+            },
+          })
+        )
+      ).rejects.toThrow('Leasen er ikke fornyet');
+    } finally {
+      klokke.mockRestore();
+    }
+    expect(await utfallFor(id)).toEqual([]);
+    expect(await behandleEnHendelse(senere(FORSOEK))).toBe(true);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
+  });
+
+  it('#3436: er leasen nesten ute før saken lagres, lagres den ikke, og neste forsøk gir saken', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    const klokka = performance.now.bind(performance);
+    const klokke = vi.spyOn(performance, 'now');
+    try {
+      await behandleEnHendelse({
+        ...avh,
+        innboks: {
+          ...innboks,
+          medlemmer: async (p) => {
+            klokke.mockImplementation(() => klokka() + (LEASETID_S - 34) * 1000);
+            return innboks.medlemmer(p);
+          },
+        },
+      });
+    } finally {
+      klokke.mockRestore();
+    }
+    expect(await sakerForTopic(topic)).toEqual([]);
+    expect(await utfallFor(id)).toEqual([]);
+    expect(await behandleEnHendelse(senere(1))).toBe(true);
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
+  });
+
   it('#3436: leasen på innboksen forlenges fra nå, og en utløpt eller sluppet lease fornyes ikke', async () => {
     const LEASEN_GJELDER_IKKE = 54001;
     const lease = (await taInnbokslease(avh.datalag, 60))!;
