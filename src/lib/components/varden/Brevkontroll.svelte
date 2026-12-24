@@ -113,6 +113,7 @@
     onsending,
     onsendt,
     onavvist,
+    utdatert = false,
   }: TilBrevkontrollen & {
     /** Saken brevet sendes i. Ved en ny sak er det skjemaets sending (`NySak.svelte`). */
     kjernesak: Brevsending;
@@ -150,6 +151,8 @@
      * mot saken slik den står (LV-U2, LV-U51, D-5 i BF-07).
      */
     onavvist?: () => void;
+    /** Saken er endret siden brevet ble laget, så brevet sendes ikke, som når sendingen avvises. */
+    utdatert?: boolean;
   } = $props();
   const uid = $props.id();
   /** Brevet en lenke i relasjonene viser der utkastet står, til «Tilbake til utkastet». */
@@ -237,6 +240,7 @@
       await fokuser(() => avkrysning);
       return;
     }
+    if (utdatert && !proevIgjen) return onavvist?.();
     harSendt = true;
     sendtMedMerking = merking;
     onsending?.(true);
