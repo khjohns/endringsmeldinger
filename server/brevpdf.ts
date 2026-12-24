@@ -626,7 +626,7 @@ function linjer(
  *   mykt bindestrek), i stedet for å sette en tom glyf eller et mellomrom
  *
  * Uten `setting` settes brevet slik brev fra avsenderen settes nå. Et frosset brev får
- * settingen fra `settingForProfil`.
+ * settingen fra `settingForProfil`. `id` skrives i metadataene (`harIdentifikator`).
  */
 export async function skrivBrevPdf(
   innhold: string | Brevdel[],
@@ -634,9 +634,10 @@ export async function skrivBrevPdf(
   tidspunkt: Date,
   avsender: Avsender,
   hode?: BrevhodePdf | Blanketthode,
-  setting?: Brevsetting
+  setting?: Brevsetting,
+  id?: string
 ): Promise<Uint8Array> {
-  return settBrevPdf(innhold, tittel, tidspunkt, setting ?? gjeldendeSetting(avsender), hode);
+  return settBrevPdf(innhold, tittel, tidspunkt, setting ?? gjeldendeSetting(avsender), hode, id);
 }
 
 /** En del av brevet i PDF-en. En del i blankettform settes med rutene (#3166). */
@@ -846,7 +847,8 @@ export async function settBrevPdf(
   tittel: string,
   tidspunkt: Date,
   setting: Brevsetting,
-  hodet?: BrevhodePdf | Blanketthode
+  hodet?: BrevhodePdf | Blanketthode,
+  id?: string
 ): Promise<Uint8Array> {
   const { skrift: brevskrift, medLogo } = setting;
   const { stoerrelse } = SKRIFTER[brevskrift];
@@ -1209,7 +1211,7 @@ export async function settBrevPdf(
   ];
   for (const [s, innbygget] of hele)
     if (innbygget && s?.cff) medCffProgrammet(pdf, innbygget, s.cff);
-  return lagreSomPdfA(pdf, tittel, tidspunkt);
+  return lagreSomPdfA(pdf, tittel, tidspunkt, id);
 }
 
 /**

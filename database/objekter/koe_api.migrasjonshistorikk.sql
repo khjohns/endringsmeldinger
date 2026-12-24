@@ -5,7 +5,7 @@ CREATE OR ALTER PROCEDURE koe_api.migrasjonshistorikk
 AS
 BEGIN
   SET NOCOUNT ON;
-  SELECT versjon, filnavn, sha256 FROM koe_migrering.historikk ORDER BY versjon;
+  SELECT versjon, filnavn, sha256, forrige FROM koe_migrering.historikk ORDER BY versjon;
 END
 GO
 

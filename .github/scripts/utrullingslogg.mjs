@@ -34,7 +34,7 @@ const SETNINGER = new RegExp(
     `${FIL} er anvendt, men finnes ikke i mappa\\.`,
     `${FIL} er endret etter at den ble anvendt\\.`,
     `${FIL} er ikke anvendt og kommer foran \\d{14}, som er anvendt\\.`,
-    `${FIL} er anvendt og bare legger til, men finnes ikke i mappa og kommer foran \\d{14}\\.`,
+    `${FIL} er anvendt mer enn én utgivelse etter filene i mappa\\.`,
     'Fikk ikke applåsen for migreringen på \\d+ s\\.',
     'ikke som databaseeieren dbo\\.',
     'Ingenting er lagret\\.',

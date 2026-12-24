@@ -9,8 +9,8 @@
  *   kjøretiden er prøvd med (`tester/tilgang.test.ts`), og med `sa` uten database
  *   er basen `master`. Et vilkår som ikke kan leses, er et brudd (#885 punkt 2).
  * - Historikken skal være filene i `database/migrasjoner/`, og hver fil anvendt.
- *   En nyere utgivelse kan ha anvendt migrasjoner som bare legger til; dem kan
- *   serveren starte mot (DL-U16, `vurder` i `migrering.ts`).
+ *   Er basen én utgivelse nyere, kan serveren starte (DL-U16, DL-U22, `vurder` i
+ *   `migrering.ts`).
  */
 
 import { utenKontekst, type Pool } from './datalag.ts';

@@ -5,10 +5,11 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { settBrevPdf } from '../brevpdf.ts';
 import { brevdokument, lagOppdrag } from '../levering.ts';
-import { fargeprofil } from '../pdfa.ts';
+import { fargeprofil, harIdentifikator } from '../pdfa.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kravMedPoster } from './blankettbrev.ts';
 
@@ -38,6 +39,78 @@ describe('merkingen av brevet som PDF/A (#3318)', () => {
     expect(readFileSync(new URL('../farge/sRGB.icc', import.meta.url), 'utf8')).toContain(
       'N\0o\0 \0c\0o\0p\0y\0r\0i\0g\0h\0t'
     );
+  });
+});
+
+// Kilde: oppdragsgiver 24.12 i #3437: ID-en ligger i metadataene i PDF-en.
+describe('dokumentnøkkelen i metadataene (#3437)', () => {
+  const brevet = async (noekkel: string) => {
+    const { innhold } = lagOppdrag(
+      kravMedPoster(),
+      {} as never,
+      'sendt' as never,
+      KJERNE,
+      () => 'o1'
+    );
+    return brevdokument(innhold, noekkel);
+  };
+
+  it('står som dc:identifier i brevet, og brevet heter bare merkingen', async () => {
+    const { navn, innhold } = await brevet('4f0a8c1e-0000-4000-8000-000000000001');
+    expect(navn).toBe('K201-KOE-017-03.pdf');
+    expect(Buffer.from(innhold).toString('utf8')).toContain(
+      '<dc:identifier>4f0a8c1e-0000-4000-8000-000000000001</dc:identifier>'
+    );
+  });
+
+  it('skilles fra en annen nøkkel, en del av nøkkelen og en fil uten nøkkel', async () => {
+    const { innhold } = await brevet('a<b>&1');
+    expect(harIdentifikator(innhold, 'a<b>&1')).toBe(true);
+    for (const annen of ['a<b>&', 'b', '']) expect(harIdentifikator(innhold, annen)).toBe(false);
+    const uten = await settBrevPdf('Brevet.', 'x', TIDSPUNKT, {
+      skrift: 'plexSans',
+      medFet: false,
+      medLogo: false,
+    });
+    expect(harIdentifikator(uten, 'a<b>&1')).toBe(false);
+  });
+});
+
+// Kilde: ISO 32000-1, 7.5.6: en inkrementell lagring legger de nye objektene bakerst, og det
+// siste objektet med samme nummer gjelder. De gamle metadataene står fortsatt i filen.
+describe('dokumentnøkkelen i en PDF som er endret og lagret på nytt (#3437)', () => {
+  const endret = async (filter: string, stroem: Buffer) => {
+    const { innhold } = lagOppdrag(
+      kravMedPoster(),
+      {} as never,
+      'sendt' as never,
+      KJERNE,
+      () => 'o1'
+    );
+    const foer = Buffer.from((await brevdokument(innhold, 'n1')).innhold);
+    const nr = /\/Metadata (\d+) 0 R/.exec(foer.toString('latin1'))![1];
+    return Buffer.concat([
+      foer,
+      Buffer.from(
+        `\n${nr} 0 obj\n<</Type/Metadata/Subtype/XML${filter}/Length ${stroem.length}>>\nstream\n`
+      ),
+      stroem,
+      Buffer.from('\nendstream\nendobj\n%%EOF\n'),
+    ]);
+  };
+  const xmp = (id: string) => Buffer.from(`<x><dc:identifier>${id}</dc:identifier></x>`);
+
+  it('er den i de siste metadataene', async () => {
+    expect(harIdentifikator(await endret('', xmp('n1')), 'n1')).toBe(true);
+    const annen = await endret('', xmp('n2'));
+    expect(harIdentifikator(annen, 'n2')).toBe(true);
+    expect(harIdentifikator(annen, 'n1')).toBe(false);
+    expect(harIdentifikator(await endret('', Buffer.from('<x/>')), 'n1')).toBe(false);
+  });
+
+  it('regnes som manglende når de siste metadataene er komprimert', async () => {
+    const pdf = await endret('/Filter/FlateDecode', deflateSync(xmp('n2')));
+    expect(harIdentifikator(pdf, 'n1')).toBe(false);
   });
 });
 

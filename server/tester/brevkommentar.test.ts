@@ -43,6 +43,7 @@ const bibliotek = (): Dokumentleverandoer => {
     finnMappe: async (m) => m.folder_id,
     opprettMappe: async () => null,
     finnDokument: async (_m, n) => navn.get(n) ?? null,
+    hentDokument: async () => null,
     lastOppDokument: async (_m, d) => {
       const id = randomUUID().replaceAll('-', '');
       navn.set(d.navn, id);

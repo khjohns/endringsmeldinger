@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Journalrad } from '../../kjerne/typer.ts';
 import { sql, transaksjon, type Kontekst, type Pool } from '../datalag.ts';
 import { opprettSak, skrivHendelse, type Kommando } from '../kommandoer.ts';
-import { avvisning, catendaBruker, opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { avvisning, catendaBruker, kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import {
   feilnummer,
   opprettKjoeretid,
@@ -36,7 +36,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
   let te: Kontekst;
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('skrivetidspunkt');
+    base = await kopierMigrertTestbase('skrivetidspunkt');
     const bruker = await catendaBruker(base.pool);
     await base.pool.request().batch(`
       INSERT koe.projects (id, name, organisasjon_id, is_active) VALUES (N'${P1}', N'P1', N'org', 1);

@@ -60,24 +60,26 @@ Tidspunkter er `datetime2(3)` i UTC med `SYSUTCDATETIME()`
 Brukerne til rollene (`CREATE USER … FROM EXTERNAL PROVIDER`) hører til
 utrullingen, ikke migrasjonene (A8 og A9 i #78).
 
-**Fra første ekte sak har skjemaet to trinn** ([DL-U16](../../docs/plans/vedtak.md#dl-u16)).
-En SQL Server-migrasjon legger da bare til og heter `ÅÅÅÅMMDDTTMMSS_navn_tillegg.sql`.
-Det som fjernes eller endres, slutter én utgivelse å bruke, og fjernes først i
-utgivelsen etter, i en fil som heter `…_fjerning.sql`. Forrige utgivelse starter
-mot en base med en nyere `_tillegg`-fil den ikke har (`vurder` i
-`server/migrering.ts`), så en tilbakerulling ett trinn trenger ingen
-gjenoppretting av basen. En nyere `_fjerning`-fil eller en umarkert fil stopper
-oppstarten, som før. En utgivelse med en `_fjerning`-fil kan derfor bare rulles
-tilbake ved å gjenopprette basen, så fjerningene legges i egne utgivelser uten
-annen endring ([oppdragsgiver 20.10](https://github.com/khjohns/endringsmeldinger/issues/1057#issuecomment-6297925264)). Migrasjonsvakten kontrollerer at en ny `_tillegg`-fil bare
-legger til, etter formene i `.github/scripts/tilleggsregel.py`, og avviser det
-den ikke kan avgjøre; fra versjonen i `FOERSTE_EKTE_SAK` i
-`.github/scripts/migrasjonsvakt.py` krever den at hver ny fil er markert.
-Konstanten settes i PR-en som tar basen i bruk for første ekte sak (#1091). At den
-forrige utgivelsen ikke lenger bruker det en `_fjerning`-fil fjerner, ser ikke
-vakten; det må reviewet kontrollere. Markeringen står i historikken, så den
-endres ikke for en anvendt fil. De eksisterende migrasjonene er ikke markert og
-berøres ikke.
+**Forrige utgivelse skal virke mot den nye basen**
+([DL-U16](../../docs/plans/vedtak.md#dl-u16) og [DL-U22](../../docs/plans/vedtak.md#dl-u22)).
+Kravet gjelder fra første ekte sak. Under en utrulling kjører den gamle versjonen mot den nye
+basen, og etter en tilbakerulling gjør den det til feilen er rettet.
+
+- **Det som fjernes eller endres, tar to utgivelser.** Løsningen slutter å bruke det i den
+  første, og det fjernes i den neste. En prosedyre kan endres på stedet når den gamle
+  versjonen fortsatt kan kalle den og lese svaret: en ny parameter har en standardverdi, og et
+  nytt felt i svaret kommer i tillegg til de gamle.
+- **CI prøver det.** Jobben «Forrige versjon mot den nye basen» bygger en base med
+  basegrenen, oppgraderer den med PR-en og kjører testene fra basegrenen mot den
+  (`scripts/ci/forrige_versjon.sh`). Den er ikke påkrevd. Er den rød, sier PR-en hvorfor. Den
+  finner bare det testene dekker, og bare testene som får basen fra malen, blir kjørt: se
+  `kopierMigrertTestbase`.
+- **Basen kan være én utgivelse nyere enn løsningen, ikke to.** `koe_migrering.historikk.forrige`
+  er versjonen basen sto på før migreringen. Serveren og runneren avviser en base som har fått
+  migrasjoner i to utrullinger etter den siste fila de har (`vurder` i `server/migrering.ts`).
+  En utrulling uten en ny migrasjon telles ikke. Slutter den første av de to utgivelsene å
+  bruke en prosedyre uten å ha en migrasjon, kan versjonen før den derfor starte mot basen der
+  prosedyren er fjernet, og feile. Tilbakerulling gjelder bare versjonen rett før.
 
 **Hver tabell i `koe` har en trigger mot endring** (`INSTEAD OF UPDATE, DELETE`
 som kaster 51001), utenom den lukkede listen `UTEN_TRIGGER` i

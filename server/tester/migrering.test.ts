@@ -190,6 +190,24 @@ describe('kontrollen mot historikken', () => {
     expect(vurder([anvendt(fil('20260101000000'))], []).funn).toHaveLength(1);
   });
 
+  it.each([
+    ['basen sto på den siste av filene', '20260102000000', []],
+    [
+      'basen sto på en nyere migrasjon',
+      '20260103000000',
+      ['20260104000000_a.sql er anvendt mer enn én utgivelse etter filene i mappa.'],
+    ],
+    [
+      'det ikke er kjent hvor basen sto',
+      null,
+      ['20260104000000_a.sql er anvendt, men finnes ikke i mappa.'],
+    ],
+  ])('en nyere migrasjon anvendt da %s (DL-U16)', (_, forrige, funn) => {
+    const [a, b, ny] = [fil('20260101000000'), fil('20260102000000'), fil('20260104000000')];
+    const historikk = [anvendt(a), anvendt(b), { ...anvendt(ny), forrige }];
+    expect(vurder(historikk, [a, b]).funn).toEqual(funn);
+  });
+
   it('avviser en ny fil foran en anvendt', () => {
     const [a, b] = [fil('20260101000000'), fil('20260102000000')];
     expect(vurder([anvendt(b)], [a, b]).funn).toEqual([
@@ -846,6 +864,28 @@ BEGIN TRANSACTION;`,
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(`${A}, sats 2`);
     expect(await historikk()).toEqual([]);
     expect(await tabeller()).toEqual([]);
+  });
+
+  it('basen kan være én utgivelse nyere enn filene, ikke to (DL-U16)', async () => {
+    const C = '20260103000000_c.sql';
+    const m = mappe({ [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);' });
+    const foerste = lesMigrasjoner(m);
+    await migrer(base.pool, foerste);
+    writeFileSync(join(m, B), 'CREATE TABLE dbo.prove_b (id int NOT NULL);');
+    const andre = lesMigrasjoner(m);
+    await migrer(base.pool, andre);
+    // En migrering til flytter ikke grensen, og heller ikke en som stoppet.
+    expect(await migrer(base.pool, andre)).toEqual([]);
+    const feiler = { ...andre[1], versjon: '20260103000000', filnavn: C, satser: ['SELECT 1/0;'] };
+    await expect(migrer(base.pool, [...andre, feiler])).rejects.toThrow('Ingenting er lagret');
+    expect(await migrer(base.pool, foerste)).toEqual([]);
+
+    writeFileSync(join(m, C), 'CREATE TABLE dbo.prove_c (id int NOT NULL);');
+    await migrer(base.pool, lesMigrasjoner(m));
+    expect(await migrer(base.pool, andre)).toEqual([]);
+    await expect(migrer(base.pool, foerste)).rejects.toThrow(
+      `${C} er anvendt mer enn én utgivelse etter filene i mappa.`
+    );
   });
 
   it('to runnere samtidig anvender hver fil én gang', async () => {

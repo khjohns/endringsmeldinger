@@ -82,6 +82,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     finnMappe: ingenLevering,
     opprettMappe: ingenLevering,
     finnDokument: ingenLevering,
+    hentDokument: ingenLevering,
     lastOppDokument: ingenLevering,
     dokumentreferanser: ingenLevering,
     opprettDokumentreferanse: ingenLevering,

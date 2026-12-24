@@ -11,7 +11,7 @@ import {
   avvisning,
   catendaBruker,
   iTransaksjon,
-  opprettMigrertTestbase,
+  kopierMigrertTestbase,
   settInn,
   type Foresp,
 } from './sqlserver_migrert.ts';
@@ -70,7 +70,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('kontraktsoversikt', { maks: 6 });
+    base = await kopierMigrertTestbase('kontraktsoversikt', { maks: 6 });
     drift = await opprettKjoeretid(base, { maks: 4, rolle: 'koe_driftsrolle' });
     kjoeretid = await opprettKjoeretid(base, { maks: 2 });
   }, 240_000);

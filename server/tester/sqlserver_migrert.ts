@@ -186,16 +186,33 @@ async function byggMalNaa(frist: number): Promise<{ fil: string; bygget: boolean
     if (await fullfoert(laas, fil)) return { fil, bygget: false };
     const mal = await opprettMigrertTestbase('mal', { maks: 1, frist });
     try {
-      await medGrense(laas, BYGGETID).batch(
+      await skrivMal(
+        laas,
+        mal,
+        fil,
         `IF APPLOCK_MODE('public', N'koe_testmal_${sum}', 'Session') <> 'Exclusive'
-             THROW 50000, N'Sesjonen har mistet låsen for malen; kopien skrives ikke.', 1;
-           BACKUP DATABASE [${mal.navn}] TO DISK = N'${fil}' WITH INIT, FORMAT, COPY_ONLY, CHECKSUM`
+             THROW 50000, N'Sesjonen har mistet låsen for malen; kopien skrives ikke.', 1;`
       );
     } finally {
       await mal.slett();
     }
     return { fil, bygget: true };
   });
+}
+
+const skrivMal = (pool: Pool, base: Testbase, fil: string, foerst = '') =>
+  medGrense(pool, BYGGETID).batch(
+    `${foerst} BACKUP DATABASE [${base.navn}] TO DISK = N'${fil}' WITH INIT, FORMAT, COPY_ONLY, CHECKSUM`
+  );
+
+/** Gjør `base` til malen med summen `sum`, også når `sum` er fra et annet tre (DL-U22). */
+export async function brukSomMal(base: Testbase, sum: string): Promise<void> {
+  const master = await kobleTilServer(0);
+  try {
+    await skrivMal(master, base, await malfil(master, sum));
+  } finally {
+    await master.close();
+  }
 }
 
 /**
@@ -234,8 +251,10 @@ export async function slettMalByggetEtter(startet: number): Promise<boolean> {
 /**
  * En migrert testbase gjenopprettet fra malen (`byggMal`), så filene migreres én
  * gang per sett av migrasjoner og ikke én gang per testfil, parallelt med de
- * andre (#887). Katalogen er malens, så tester av migreringen selv bruker
- * `opprettMigrertTestbase`.
+ * andre (#887). Når CI prøver forrige versjon mot den nye basen, er malen den nye
+ * basen (`scripts/ci/forrige_versjon.sh`). Tester av hvordan løsningen virker, bruker
+ * derfor denne. Tester av migreringen og av hva katalogen inneholder, bruker
+ * `opprettMigrertTestbase`, som bygger fra filene i sitt eget tre.
  */
 export async function kopierMigrertTestbase(
   navn: string,
