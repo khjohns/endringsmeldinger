@@ -1,18 +1,20 @@
 /** Et utkast som er sendt, er borte, også når svaret fra serveren ikke kom fram (resultat 4 i #3465). */
 import { expect, it, vi } from 'vitest';
-import type { Avsnitt } from '#kjerne/typer.ts';
+import type { Avsnitt, Journalrad } from '#kjerne/typer.ts';
 import { medGrunnlag, medVederlag } from '#lib/kjernesak/__tests__/provejournal.ts';
-import { erLagret } from '../utkastene';
+import { erLagret as erLagretMed, sendtBrevet, type SendtBrev } from '../utkastene';
 import { utkastvedlegg } from '../utkastvedlegg';
 
 const siste = medVederlag.at(-1)!;
-const sendt = {
-  versjon: medGrunnlag.at(-1)!.versjon,
-  tekst: (siste.data.brevtekst as Avsnitt[]).map((a) => a.laast),
-  type: 'krav',
-};
+const x = { valg: { tekst: 'Riving', vedlegg: [] } as never };
+const sendt = sendtBrevet(
+  x,
+  { avsnitt: siste.data.brevtekst as Avsnitt[], kommando: { type: 'krav' } },
+  medGrunnlag.at(-1)!.versjon
+);
+const erLagret = (brevet: SendtBrev, journal: Journalrad[]) => erLagretMed(x, brevet, journal);
 
-it('brevet er lagret når hendelsen rett etter har den samme teksten', () => {
+it('utkastet er sendt når hendelsen rett etter har den samme teksten', () => {
   expect(erLagret(sendt, medVederlag)).toBe(true);
 });
 
@@ -20,7 +22,8 @@ it.each([
   ['ingen hendelse er kommet til', sendt, medGrunnlag],
   ['hendelsen har en annen tekst', { ...sendt, tekst: ['Et annet brev.'] }, medVederlag],
   ['brevet ble sendt mot en annen versjon', { ...sendt, versjon: 0 }, medVederlag],
-])('brevet er ikke lagret når %s', (_naar, brevet, journal) => {
+  ['parten har endret utkastet etterpå', { ...sendt, valg: 'noe annet' }, medVederlag],
+])('utkastet står når %s', (_naar, brevet, journal) => {
   expect(erLagret(brevet, journal)).toBe(false);
 });
 

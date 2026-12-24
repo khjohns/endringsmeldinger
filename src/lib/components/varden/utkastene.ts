@@ -1,7 +1,7 @@
 /** Utkastene i saksvisningen: ett per skjema og det skjemaet gjelder (#3344). */
 
 import { laastTekstIAvsnittene } from '#kjerne/kommandoer/skriving.ts';
-import type { Avsnitt, Journalrad, Spor } from '#kjerne/typer.ts';
+import { KRAVSPOR, type Avsnitt, type Journalrad, type Spor } from '#kjerne/typer.ts';
 import type { Forholdssvarvalg } from './forholdssvar';
 import type { Fristkravvalg } from './fristkrav';
 import type { Fristsvarvalg } from './fristsvar';
@@ -15,26 +15,13 @@ import type {
   Versjonsvalg,
 } from './kommandoer';
 import type { Lagttilvalg } from './korrespondansen';
-import type { Paaberopelsesskjema } from './nysak';
+import {
+  erTomtPaaberopelsesskjema,
+  type Opplastingsstatus,
+  type Paaberopelsesskjema,
+} from './nysak';
 import type { Kravvalg } from './vederlagskrav';
 import type { Varslingsvalg } from './vederlagsvarsel';
-
-/** Brevet slik det ble sendt, mot saken i `versjon`. */
-export interface SendtBrev {
-  versjon: number;
-  tekst: string[];
-  /** Kommandoen, for skjemaene som har mer enn ett brev. */
-  type: string;
-}
-
-/** Brevet er lagret: hendelsen rett etter versjonen det ble sendt mot, har den samme teksten. */
-export function erLagret({ versjon, tekst }: SendtBrev, journal: readonly Journalrad[]): boolean {
-  const avsnitt = journal.find((r) => r.versjon === versjon + 1)?.data.brevtekst;
-  return (
-    Array.isArray(avsnitt) &&
-    JSON.stringify(laastTekstIAvsnittene(avsnitt as Avsnitt[])) === JSON.stringify(tekst)
-  );
-}
 
 /** Valgene i hvert skjema. */
 export interface Utkastvalg {
@@ -54,8 +41,11 @@ export interface Utkastvalg {
   varselbrevsvar: Varselbrevvalg;
   innlegg: Innleggsvalg;
   korrespondanse: Lagttilvalg;
+  /** Et utkast lagret i en annen form (`UTKASTFORMAT`). Bare tekstene brukes. */
+  eldre: object;
 }
 export type Art = keyof Utkastvalg;
+export type Skjemaart = Exclude<Art, 'eldre'>;
 
 /**
  * Ett utkast. Alt som er knyttet til det, viser til `id`: arbeidsflaten, historikken, kortet og
@@ -75,3 +65,66 @@ export interface UtkastAv<A extends Art> {
   sendes?: SendtBrev;
 }
 export type Utkast = { [A in Art]: UtkastAv<A> }[Art];
+
+/** Brevet slik det ble sendt, mot saken i `versjon`. */
+export interface SendtBrev {
+  versjon: number;
+  tekst: string[];
+  /** Kommandoen, for skjemaene som har mer enn ett brev. */
+  type: unknown;
+  /** Valgene brevet ble laget av. */
+  valg: string;
+}
+
+export const sendtBrevet = (
+  x: Pick<Utkast, 'valg'>,
+  k: { avsnitt: readonly Avsnitt[]; kommando: Record<string, unknown> },
+  versjon: number
+): SendtBrev => ({
+  versjon,
+  tekst: k.avsnitt.map((a) => a.laast),
+  type: k.kommando.type,
+  valg: JSON.stringify(x.valg),
+});
+
+/**
+ * Utkastet er sendt: hendelsen rett etter versjonen brevet ble sendt mot, har den samme teksten.
+ * Har parten endret utkastet etterpå, står det.
+ */
+export function erLagret(
+  x: Pick<Utkast, 'valg'>,
+  { versjon, tekst, valg }: SendtBrev,
+  journal: readonly Journalrad[]
+): boolean {
+  const avsnitt = journal.find((r) => r.versjon === versjon + 1)?.data.brevtekst;
+  return (
+    Array.isArray(avsnitt) &&
+    JSON.stringify(laastTekstIAvsnittene(avsnitt as Avsnitt[])) === JSON.stringify(tekst) &&
+    JSON.stringify(x.valg) === valg
+  );
+}
+
+/** En opplasting som var i gang da siden ble lukket, er avbrutt. */
+export function medTomOpplasting(x: Utkast): Utkast {
+  if (x.valg && 'opplasting' in x.valg)
+    x.valg.opplasting = { venter: [], feil: [] } satisfies Opplastingsstatus;
+  return x;
+}
+
+/** Utkastet fra en annen form, på siden det sto på. */
+export function eldreUtkast({ id, utkast }: { id: string; utkast: unknown }): Utkast {
+  const { spor, valg, lagtTil } = utkast as { spor?: Spor; valg?: unknown; lagtTil?: unknown };
+  return {
+    id,
+    art: 'eldre',
+    spor: KRAVSPOR.find((s) => s === spor) ?? 'forhold',
+    gjelder: '',
+    valg: { lagtTil, valg },
+  };
+}
+
+/** Et skjema parten ikke har fylt ut noe i, lagres ikke når saken åpner det av seg selv. */
+export const skalLagres = (x: Pick<Utkast, 'art' | 'valg'>): boolean =>
+  x.art !== 'eldre' &&
+  !!x.valg &&
+  !(x.art === 'paaberopelse' && erTomtPaaberopelsesskjema(x.valg as Paaberopelsesskjema));

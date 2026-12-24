@@ -1,9 +1,10 @@
 /**
  * Byggherrens påbegynte svar når totalentreprenøren har sendt et nytt krav. «Hele» gjelder det
- * beløpet eller de dagene byggherren så, så valget må tas på nytt når de er endret (U-9 i BF-55).
+ * beløpet eller de dagene byggherren så, og «godtar» den oppgjørsformen, så valget må tas på nytt når
+ * totalentreprenøren har endret dem (U-9 i BF-55).
  */
 
-import type { Krav, Kravspor } from '#kjerne/typer.ts';
+import type { Krav, Kravpost, Kravspor, Oppgjoersform } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kravetMedId } from '#lib/kjernesak/eldrekrav.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
@@ -18,36 +19,45 @@ export interface Svargrunnlag {
   kravetFoer?: string;
 }
 
-/** Beløpet eller dagene i kravet svaret ble påbegynt til, og nå. */
-export interface Endretkrav {
+/** En post i kravet slik den var da svaret ble påbegynt, og nå. */
+export interface Endretpost {
   /** Betegnelsen på kravposten, `null` for den særskilte vederlagsjusteringen, eller ID-en til fristen. */
   post: string | null;
-  foer: number | null;
-  naa: number | null;
+  /** `null` når posten er ny. */
+  foer: Krevd | null;
+  naa: Krevd;
+}
+/** Beløpet eller dagene totalentreprenøren krever, og oppgjørsformen for et beløp. */
+export interface Krevd {
+  tall: number | null;
+  form: Oppgjoersform | null;
 }
 
-const beloepene = (krav: Krav | null): Map<string | null, number | null> => {
-  const s = krav && innholdIVederlaget(krav).saerskilt.produktivitet;
-  return new Map<string | null, number | null>([
-    ...(krav ? kravposterI(krav).map((p) => [p.betegnelse, p.beloep ?? null] as const) : []),
-    ...(s ? [[null, s.beloep ?? null] as const] : []),
-  ]);
+type Postene = Map<string | null, Krevd>;
+const postene = {
+  vederlag: (krav: Krav): Postene => {
+    const s = innholdIVederlaget(krav).saerskilt.produktivitet;
+    const krevd = (p: Pick<Kravpost, 'beloep' | 'oppgjoersform'>): Krevd => ({
+      tall: p.beloep ?? null,
+      form: p.oppgjoersform,
+    });
+    return new Map([
+      ...kravposterI(krav).map((p) => [p.betegnelse, krevd(p)] as [string, Krevd]),
+      ...(s ? [[null, krevd(s)] as [null, Krevd]] : []),
+    ]);
+  },
+  frist: (krav: Krav): Postene =>
+    new Map(innholdIFristen(krav).frister.map((f) => [f.id, { tall: f.dager, form: null }])),
 };
-const dagene = (krav: Krav | null): Map<string | null, number | null> =>
-  new Map(krav ? innholdIFristen(krav).frister.map((f) => [f.id, f.dager]) : []);
 
-/** Postene i `naa` som er nye eller har et annet beløp eller andre dager enn i `foer`. */
-function endringene(foer: Map<string | null, number | null>, naa: typeof foer): Endretkrav[] {
-  return [...naa].flatMap(([post, n]) => {
-    const f = foer.get(post) ?? null;
-    return foer.has(post) && f === n ? [] : [{ post, foer: f, naa: n }];
+/** Postene i `naa` som er nye, eller som har et annet beløp, andre dager eller en annen form enn i `foer`. */
+function endringene(spor: Kravspor, foer: Krav | null, naa: Krav): Endretpost[] {
+  const sto: Postene = foer ? postene[spor](foer) : new Map();
+  return [...postene[spor](naa)].flatMap(([post, n]) => {
+    const f = sto.get(post) ?? null;
+    return f && f.tall === n.tall && f.form === n.form ? [] : [{ post, foer: f, naa: n }];
   });
 }
-
-const endringeneI = {
-  vederlag: (foer: Krav | null, naa: Krav | null) => endringene(beloepene(foer), beloepene(naa)),
-  frist: (foer: Krav | null, naa: Krav | null) => endringene(dagene(foer), dagene(naa)),
-};
 
 /** Postene som er endret siden svaret ble påbegynt, til skjemaet. */
 export const endretSidenSvaret = (
@@ -55,36 +65,36 @@ export const endretSidenSvaret = (
   spor: Kravspor,
   v: Svargrunnlag,
   krav: Krav
-): Endretkrav[] =>
-  v.kravetFoer ? endringeneI[spor](kravetMedId(u, spor, v.kravetFoer), krav) : [];
+): Endretpost[] => (v.kravetFoer ? endringene(spor, kravetMedId(u, spor, v.kravetFoer), krav) : []);
 
 /**
- * Svaret følger kravet som gjelder nå. «Hele» for en post som er endret, tas bort. Det byggherren
- * ellers har valgt og skrevet, står.
+ * Svaret følger kravet som gjelder nå. Valgene som gjelder det totalentreprenøren krevde, som «Hele»,
+ * tas bort for en post som er endret. Det byggherren ellers har valgt og skrevet, står.
  */
 function foelg(
   u: Utledning,
   spor: Kravspor,
   v: Svargrunnlag,
   krav: Krav | null,
-  velgPaaNytt: (post: string | null) => void
+  velgPaaNytt: (endret: Endretpost) => void
 ) {
   if (!krav || v.kravet === krav.id) return;
   if (v.kravet) {
     const foer = kravetMedId(u, spor, v.kravet);
-    for (const { post } of endringeneI[spor](foer, krav)) velgPaaNytt(post);
+    for (const endret of endringene(spor, foer, krav)) velgPaaNytt(endret);
     v.kravetFoer ??= v.kravet;
   }
   v.kravet = krav.id;
 }
 
 export const foelgVederlagskravet = (v: Svarvalg, u: Utledning, krav: Krav | null) =>
-  foelg(u, 'vederlag', v, krav, (post) => {
+  foelg(u, 'vederlag', v, krav, ({ post, foer, naa }) => {
     const valg = post === null ? v.saerskilt : v.poster[post];
     if (valg?.beloep === 'hele') valg.beloep = null;
+    if (valg?.form === 'godtar' && foer?.form !== naa.form) valg.form = null;
   });
 export const foelgFristkravet = (v: Fristsvarvalg, u: Utledning, krav: Krav | null) =>
-  foelg(u, 'frist', v, krav, (post) => {
+  foelg(u, 'frist', v, krav, ({ post }) => {
     const valg = post === null ? undefined : v.frister[post];
     if (valg?.dager === 'alle') valg.dager = null;
   });

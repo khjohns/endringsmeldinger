@@ -38,6 +38,8 @@
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
+  import Endretkrav from './Endretkrav.svelte';
+  import { endretSidenSvaret } from './oppdatertsvar';
   import Knapperad from './Knapperad.svelte';
   import Kortsvar from './Kortsvar.svelte';
   import Postliste from './Postliste.svelte';
@@ -157,6 +159,8 @@
   const sendt = $derived(lagtTil?.dato || null);
   const detSvaretGjelder = $derived(kravetSvaretGjelder(u, 'vederlag', sendt));
   const krav = $derived(detSvaretGjelder.krav ?? u.spor.vederlag.gjeldendeKrav!);
+  const endret = $derived(endretSidenSvaret(u, 'vederlag', valg, krav));
+  const endretPost = (post: string | null) => endret.find((x) => x.post === post);
   const paaDagen = $derived(sakenPaaDagen(u, sendt));
   const varseletForPosten = (p: Kravpost) => varseletForKravposten(paaDagen, krav, p.id) ?? krav.id;
   const varseletFoer = (u: Utledning, post: Kravpost) => varseletFoerIdag(u, post, sendt);
@@ -1061,6 +1065,7 @@
 
     <!-- Punktet for posten i brevet (LV-U78). -->
     {#snippet postvalgene(p: Kravpost)}
+      <Endretkrav endret={endretPost(p.betegnelse)} />
       {@render metodevalgene(p)}
       {@const v = valg.poster[p.betegnelse]}
       {#if v && stilt(lagene, 'vurdering', p.id)}
@@ -1197,6 +1202,7 @@
         <Subsidiaersetning
           vis={(saerskiltITide === false || !!s.tausOmVarselet) && innsigelsenRammer('34.1.3')}
         />
+        <Endretkrav endret={endretPost(null)} />
         <Gjelderhvis
           id={`${uid}-saerskilt-form-forutsetninger`}
           liste={formforutsetningeneISaerskilt}

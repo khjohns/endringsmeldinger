@@ -7,6 +7,7 @@
   import { resolve } from '$app/paths';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
   import { ENDRINGSORDREN, NYSAK } from '#lib/components/varden/tekster/index.ts';
+  import { utkastlager } from '#lib/components/varden/lagredeutkast.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
   import { sakskortet } from '#lib/kjernesak/endringsordre.ts';
   import type { Spor } from '#kjerne/typer.ts';
@@ -36,7 +37,8 @@
 
 <svelte:head><title>{kjernesak.saksbilde?.tittel ?? 'Sak'} — Termino</title></svelte:head>
 
-{#key prosjektId + ':' + sakId}
+<!-- Med brukeren, så utkastene til en annen bruker ikke blir stående på siden (#3465). -->
+{#key [prosjektId, sakId, page.data.user?.id].join(':')}
   <Vardensak
     {kjernesak}
     {spor}
@@ -51,5 +53,6 @@
     sakslenke={(annen) => resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: annen })}
     bruker={page.data.user}
     oppslag={sakskortet(prosjektId)}
+    utkastlager={(part) => utkastlager(page.data.user?.id, prosjektId, sakId, part)}
   />
 {/key}

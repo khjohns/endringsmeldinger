@@ -37,6 +37,7 @@ describe('svaret på vederlagskravet', () => {
     kravposter: [tilbud('Riving', 987000, p1), tilbud('Stillas', 10000, p2), tilbud('Rigg', 1)],
     ...saerskilt(6000),
   });
+  const fast = (tall: number) => ({ tall, form: 'tilbud' });
   function svaret() {
     const v = tomtSvar();
     foelgVederlagskravet(v, u(foer), gjeldende(foer, 'vederlag'));
@@ -59,10 +60,23 @@ describe('svaret på vederlagskravet', () => {
     ]);
     expect([v.poster.P1!.form, v.begrunnelser.P1]).toEqual(['godtar', 'Begrunnelsen.']);
     expect(endretSidenSvaret(u(naa), 'vederlag', v, gjeldende(naa, 'vederlag'))).toEqual([
-      { post: 'P1', foer: 100000, naa: 987000 },
-      { post: 'P3', foer: null, naa: 1 },
-      { post: null, foer: 5000, naa: 6000 },
+      { post: 'P1', foer: fast(100000), naa: fast(987000) },
+      { post: 'P3', foer: null, naa: fast(1) },
+      { post: null, foer: fast(5000), naa: fast(6000) },
     ]);
+  });
+
+  it('«Godkjent» for oppgjørsformen må velges på nytt når totalentreprenøren krever en annen form', () => {
+    const v = svaret();
+    const annenForm = krav(foer, 'vederlag', {
+      kravposter: [
+        { id: p1, beskrivelse: 'Riving', oppgjoersform: 'regningsarbeid' },
+        tilbud('Stillas', 10000, p2),
+      ],
+      ...saerskilt(5000),
+    });
+    foelgVederlagskravet(v, u(annenForm), gjeldende(annenForm, 'vederlag'));
+    expect([v.poster.P1!.form, v.poster.P2!.form]).toEqual([null, 'godtar']);
   });
 
   it('et valg byggherren har tatt etter endringen, står når saken lastes på nytt', () => {
@@ -113,6 +127,6 @@ it('alle dagene må velges på nytt for en frist med et nytt antall dager', () =
   foelgFristkravet(v, u(naa), gjeldende(naa, 'frist'));
   expect([v.frister[f1!]!.dager, v.frister[f2!]!.dager]).toEqual([null, 'alle']);
   expect(endretSidenSvaret(u(naa), 'frist', v, gjeldende(naa, 'frist'))).toEqual([
-    { post: f1, foer: 10, naa: 45 },
+    { post: f1, foer: { tall: 10, form: null }, naa: { tall: 45, form: null } },
   ]);
 });

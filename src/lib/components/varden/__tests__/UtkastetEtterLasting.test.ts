@@ -1,0 +1,218 @@
+/**
+ * Utkastene står i saken etter en ny lasting. Forventningene er de fem resultatene i #3465, U-9 i BF-55 og
+ * svar 2 i #3344. En ny lasting er en ny saksvisning mot den samme saken og nettleserlagringen.
+ */
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
+import { ApiError, NETTFEIL } from '#lib/api/client.ts';
+import { finnForloep, lagDemosak, type Demosak } from '#lib/kjernesak/demosak.ts';
+import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import type { Part, Spor } from '#kjerne/typer.ts';
+import { medVederlag, linje, MERKING, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
+import Vardensak from '../Vardensak.svelte';
+import { utkastlager } from '../lagredeutkast';
+import { HOVEDLINJER, LEGG_TIL, USENDT } from '../tekster';
+import { registrerOppsett } from './vardenOppsett.ts';
+
+registrerOppsett();
+beforeEach(() => localStorage.clear());
+
+type Kjernesak = ReturnType<typeof lagKjernesak>;
+type Oppsett = Parameters<typeof lagKjernesak>[0];
+
+async function aapne(oppsett: Oppsett, spor: Spor, bruker = 'bruker-a'): Promise<Kjernesak> {
+  cleanup();
+  const kjernesak = lagKjernesak(oppsett);
+  await kjernesak.last();
+  render(Vardensak, {
+    kjernesak,
+    spor,
+    utkastlager: (part: Part) => utkastlager(bruker, 'demo', 'sak-1', part),
+  });
+  await screen.findByRole('heading', { level: 1 });
+  return kjernesak;
+}
+const fraDemoen = (d: Demosak, part: Part, send: Oppsett['send'] = d.send): Oppsett => ({
+  sakId: d.sakId,
+  prosjektId: 'demo',
+  part,
+  hent: d.hent,
+  send,
+  lastOppVedlegg: (sak, fil) => d.lastOppVedlegg(sak, fil, 'demo'),
+  slettVedlegg: d.slettVedlegg,
+});
+const trykk = async (navn: string | RegExp) =>
+  fireEvent.click((await screen.findAllByRole('button', { name: navn }))[0]!);
+const skriv = (navn: string | RegExp, value: string) =>
+  fireEvent.input(screen.getByLabelText(navn), { target: { value } });
+const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio', { name: navn }));
+const FORTSETT = 'Fortsett utkastet';
+const harUtkast = () => screen.queryByRole('button', { name: FORTSETT }) !== null;
+
+async function fyllUtKravet() {
+  await trykk('Send krav om vederlagsjustering');
+  await skriv('Beskrivelse av posten', 'Riving');
+  await radio(/^Fast sum/);
+  await skriv('Beløpet du krever', '60 000');
+  await trykk('Ferdig');
+}
+async function sendBrevet() {
+  await trykk(HOVEDLINJER.seBrevet);
+  await fireEvent.click(
+    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+  );
+  await trykk('Send til byggherren');
+}
+const demoen = () => lagDemosak(finnForloep('BF-01')!, 'forholdet-er-godkjent', 'TE');
+
+describe('etter en ny lasting', () => {
+  it('står kravet med det totalentreprenøren har fylt ut', async () => {
+    const d = demoen();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await trykk(FORTSETT);
+    const krevd = screen.getByRole('region', { name: /Vederlagsjustering.*pkt\./ });
+    expect(within(krevd).getByRole('heading', { level: 4 })).toHaveTextContent(/Riving/);
+    expect(krevd).toHaveTextContent(/60\s000/);
+  });
+
+  it('står vedlegget som er lastet opp, og det slettes når utkastet forkastes', async () => {
+    const d = demoen();
+    const slettVedlegg = vi.fn(d.slettVedlegg);
+    const oppsett = { ...fraDemoen(d, 'TE'), slettVedlegg };
+    await aapne(oppsett, 'vederlag');
+    await trykk(LEGG_TIL.tittel);
+    await fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' })] },
+    });
+    await screen.findByText('eposten.pdf');
+    await aapne(oppsett, 'vederlag');
+    await trykk(FORTSETT);
+    expect(screen.getByText('eposten.pdf')).toBeVisible();
+    await trykk('Avbryt');
+    await waitFor(() => expect(slettVedlegg).toHaveBeenCalledOnce());
+    await aapne(oppsett, 'vederlag');
+    expect(harUtkast()).toBe(false);
+  });
+
+  it('ser en annen bruker i den samme nettleseren ikke utkastet, og det står for den som skrev det', async () => {
+    const d = demoen();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag', 'bruker-b');
+    expect(harUtkast()).toBe(false);
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    expect(harUtkast()).toBe(true);
+  });
+});
+
+describe('et utkast som er sendt, er borte', () => {
+  it('når brevet er sendt', async () => {
+    const d = demoen();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    await sendBrevet();
+    await screen.findByText('Brevet er sendt til byggherren.');
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    expect(harUtkast()).toBe(false);
+  });
+
+  it.each([
+    ['er borte når brevet ble lagret', true],
+    ['står når brevet ikke ble lagret', false],
+  ])('når svaret ikke kom fram: utkastet %s', async (_utfall, lagres) => {
+    const d = demoen();
+    const send: Oppsett['send'] = async (...a) => {
+      if (lagres) await d.send(...a);
+      throw new ApiError(0, NETTFEIL);
+    };
+    const kjernesak = await aapne(fraDemoen(d, 'TE', send), 'vederlag');
+    await fyllUtKravet();
+    await sendBrevet();
+    await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    expect(harUtkast()).toBe(!lagres);
+  });
+});
+
+describe('byggherrens svar når kravet er endret mens siden var lukket (U-9 i BF-55)', () => {
+  const post = kravposterI(utledJournal(medVederlag, KJERNE).spor.vederlag.gjeldendeKrav!)[0]!;
+  const nyttKrav = skrevet(medVederlag, 'TE', {
+    type: 'krav',
+    spor: 'vederlag',
+    innhold: {
+      kravposter: [
+        {
+          id: post.id,
+          beskrivelse: post.beskrivelse,
+          oppgjoersform: 'tilbud',
+          beloep: post.beloep! + 1000,
+        },
+      ],
+    },
+  });
+  const oppsett = (journal: typeof medVederlag): Oppsett => ({
+    sakId: 'sak-1',
+    prosjektId: 'demo',
+    part: 'BH',
+    hent: async () => ({
+      versjon: journal.at(-1)!.versjon,
+      part: 'BH',
+      visning: null as never,
+      journal: journal.map(linje),
+      leveringsoppdrag: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+    }),
+  });
+  const hele = () => screen.getByRole('radio', { name: /^Hele/ });
+
+  it('må byggherren velge «Hele» på nytt, og skjemaet sier hva som er endret', async () => {
+    await aapne(oppsett(medVederlag), 'vederlag');
+    await trykk('Svar på kravet');
+    await fireEvent.click(hele());
+    await aapne(oppsett(medVederlag), 'vederlag');
+    await trykk(FORTSETT);
+    expect(hele()).toBeChecked();
+    expect(screen.queryByText(/siden du begynte på svaret/)).toBeNull();
+
+    await aapne(oppsett(nyttKrav), 'vederlag');
+    await trykk(FORTSETT);
+    expect(hele()).not.toBeChecked();
+    expect(
+      screen.getByText(/^Totalentreprenøren har endret kravet fra .* siden du begynte på svaret\.$/)
+    ).toBeVisible();
+    await fireEvent.click(hele());
+    await aapne(oppsett(nyttKrav), 'vederlag');
+    await trykk(FORTSETT);
+    expect(hele()).toBeChecked();
+  });
+});
+
+it('et utkast fra et eldre skjema viser bare teksten, og kan forkastes (svar 2 i #3344)', async () => {
+  const d = demoen();
+  await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  await fyllUtKravet();
+  const noekkel = localStorage.key(0)!;
+  const lagret = JSON.parse(localStorage.getItem(noekkel)!);
+  localStorage.setItem(noekkel, JSON.stringify({ ...lagret, format: 0 }));
+
+  await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  expect(harUtkast()).toBe(false);
+  await trykk(USENDT.se);
+  expect(screen.getByText(/^Skjemaet er endret siden du begynte på utkastet/)).toBeVisible();
+  expect(screen.getByText('Riving')).toBeVisible();
+  expect(document.querySelector('main')).not.toHaveTextContent(/60\s000/);
+  await trykk('Forkast utkast');
+  await fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', { name: /^Forkast/ })
+  );
+  expect(localStorage.length).toBe(0);
+});

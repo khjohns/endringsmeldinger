@@ -27,7 +27,14 @@
     type Kjernesakkontekst,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { ENDRINGSORDRE, VARSELSPOR, type Krav, type Spor, type Svar } from '#kjerne/typer.ts';
+  import {
+    ENDRINGSORDRE,
+    VARSELSPOR,
+    type Krav,
+    type Part,
+    type Spor,
+    type Svar,
+  } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
@@ -120,6 +127,7 @@
   import Retting from './Retting.svelte';
   import Paaberopelsesversjon from './Paaberopelsesversjon.svelte';
   import {
+    kravetSvaretGjelder,
     tomtSvar,
     tomtVarselsvar,
     tomtVarslenesvar,
@@ -131,6 +139,20 @@
     type Versjonsvalg,
   } from './kommandoer';
   import { tekstene } from './usendt';
+  import type { Utkastlager } from './lagredeutkast';
+  import { foelgFristkravet, foelgVederlagskravet } from './oppdatertsvar';
+  import {
+    eldreUtkast,
+    erLagret,
+    medTomOpplasting,
+    sendtBrevet,
+    skalLagres,
+    type Art,
+    type Skjemaart,
+    type Utkast,
+    type UtkastAv,
+    type Utkastvalg,
+  } from './utkastene';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
@@ -191,8 +213,11 @@
     sakslenke,
     endringsordre,
     oppslag,
+    utkastlager,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Lageret for utkastene i nettleseren (#3465). Uten det står de bare i den åpne siden. */
+    utkastlager?: (part: Part) => Utkastlager<Utkast> | null;
     /** Koden til endringsordren som omfatter saken (EO-U49 punkt 68). */
     endringsordre?: string;
     /** Sporet saken åpner i. Uten det står saken i vederlaget, eller i forholdet etter opprettelsen. */
@@ -373,24 +398,7 @@
     varselbrevsvar: (): Varselbrevvalg => ({}),
     innlegg: (): Innleggsvalg => nyttInnlegg(),
     korrespondanse: (): Lagttilvalg => tomtLagtTil(valgt),
-  };
-  type Art = keyof typeof tommeUtkast;
-  /**
-   * Ett utkast. Alt som er knyttet til det, viser til `id`: arbeidsflaten, historikken, kortet og
-   * vedleggene. Er utkastet borte, er de det også.
-   */
-  type UtkastAv<A extends Art> = {
-    id: string;
-    art: A;
-    /** Siden utkastet står på. */
-    spor: Spor;
-    /** Det utkastet gjelder, når parten kan ha flere av skjemaet, som et varsel eller et brev. */
-    gjelder: string;
-    valg: ReturnType<(typeof tommeUtkast)[A]>;
-    /** Korrespondansen kravet eller svaret legges til fra (OV-U80, #3334). */
-    lagtTil?: Lagttilvalg;
-  };
-  type Utkast = { [A in Art]: UtkastAv<A> }[Art];
+  } satisfies { [A in Skjemaart]: () => Utkastvalg[A] };
   const svaretI = {
     forhold: 'forholdssvar',
     vederlag: 'vederlagssvar',
@@ -435,7 +443,7 @@
         (x.spor === s || I_SAKEN.includes(art))
     ) as UtkastAv<A> | undefined;
   const lagtTilI = (s: Spor) => utkastene.find((x) => x.spor === s && x.lagtTil);
-  function nytt<A extends Art>(art: A, start: Partial<UtkastAv<A>> = {}): UtkastAv<A> {
+  function nytt<A extends Skjemaart>(art: A, start: Partial<UtkastAv<A>> = {}): UtkastAv<A> {
     const valg = start.valg ?? tommeUtkast[art]();
     utkastene.unshift({
       gjelder: '',
@@ -452,6 +460,7 @@
     const endringen = finn('korrespondanse', x.id, x.spor);
     utkastene = utkastene.filter((y) => y.id !== x.id && y.id !== endringen?.id);
     for (const y of [x, endringen]) if (y) vedleggene.forkast(y.id);
+    if (x.art === 'eldre') lager?.fjern(x.id);
   }
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
   let usendtFlate = $state<HTMLElement | null>(null);
@@ -488,6 +497,11 @@
   function foelgSaken(x: Utkast) {
     if (erSvar(x)) oppdaterErstatter(x);
     if (!u) return;
+    const sendt = x.lagtTil?.korrespondanse.dato || null;
+    if (x.art === 'vederlagssvar')
+      foelgVederlagskravet(x.valg, u, kravetSvaretGjelder(u, 'vederlag', sendt).krav);
+    if (x.art === 'fristsvar')
+      foelgFristkravet(x.valg, u, kravetSvaretGjelder(u, 'frist', sendt).krav);
     if (x.art === 'vederlagskrav' && x.valg)
       x.valg = oppdatertVederlagskrav(
         x.valg,
@@ -528,6 +542,8 @@
   }
   function skjematittel(x: Utkast): string {
     switch (x.art) {
+      case 'eldre':
+        return USENDT.eldre;
       case 'forholdssvar':
       case 'vederlagssvar':
       case 'fristsvar':
@@ -876,19 +892,32 @@
     };
   });
 
+  /** Brevet kan bli lagret uten at svaret kommer fram, også når siden lastes på nytt imens. */
+  function sendingenStarter(k: Kontroll) {
+    sendes = k;
+    const x = utkastet(k.utkast);
+    if (x && u) x.sendes = sendtBrevet(x, k, u.versjon);
+  }
+
   /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
   function sendingenErFerdig(k: Kontroll) {
     sendes = null;
+    const x = utkastet(k.utkast);
+    if (x && !kjernesak.usikkertUtfall) x.sendes = undefined;
     const iBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (kjernesak.feil && !iBrevet) melding = { tekst: kjernesak.feil, art: 'feil' };
+  }
+
+  function brevetErSendt(x: Utkast, type: unknown) {
+    // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
+    if (x.art === 'fristkrav' && type === 'send_varsel') etterFristvarselet(x);
+    else fjern(x);
   }
 
   function sendt(k: Kontroll) {
     const x = utkastet(k.utkast);
     const fokusIKortet = !!document.activeElement?.closest('.utkastkort');
-    // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
-    if (x?.art === 'fristkrav' && k.kommando.type === 'send_varsel') etterFristvarselet(x);
-    else if (x) fjern(x);
+    if (x) brevetErSendt(x, k.kommando.type);
     const staarIBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (staarIBrevet) tilArbeid(LES, valgt, true);
     melding = {
@@ -952,7 +981,7 @@
     tilArbeid({ ...arbeid, ...brevet }, valgt, true);
   }
 
-  type Skjema<A extends Art> = {
+  type Skjema<A extends Skjemaart> = {
     /** Handlingsnøklene fra kjernen som åpner skjemaet. `handlinger.py` leser dem. */
     noekler: readonly string[];
     aapne?: (noekkel: string) => void;
@@ -1137,8 +1166,27 @@
       vises: (x) => varselsvaret(x) && !!u && !!varsleneIBrevet(u, kjernesak.tilbudte, x.gjelder),
       skjema: varselbrevsvar,
     },
-  } satisfies { [A in Art]: Skjema<A> };
-  const skjemalista: Skjema<Art>[] = Object.values(skjemaene) as never;
+  } satisfies { [A in Skjemaart]: Skjema<A> };
+  const skjemalista: Skjema<Skjemaart>[] = Object.values(skjemaene) as never;
+  let lager: Utkastlager<Utkast> | null = null;
+  let gjenopprettet = $state(false);
+  // Utkastene hentes når saken er lastet første gang, før skjemaet som åpnes av seg selv.
+  $effect.pre(() => {
+    const { journal, part } = kjernesak;
+    if (gjenopprettet || !u || !part) return;
+    untrack(() => {
+      lager = utkastlager?.(part) ?? null;
+      const lest = lager?.les() ?? [];
+      utkastene = lest.map((l) => (l.forstaatt ? medTomOpplasting(l.utkast) : eldreUtkast(l)));
+      for (const x of utkastene) vedleggene.gjenoppta(x);
+      for (const x of [...utkastene])
+        if (x.sendes && erLagret(x, x.sendes, journal)) brevetErSendt(x, x.sendes.type);
+      gjenopprettet = true;
+    });
+  });
+  $effect(() => {
+    if (gjenopprettet) lager?.lagre($state.snapshot(utkastene).filter(skalLagres) as Utkast[]);
+  });
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
   // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
   // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
@@ -1151,7 +1199,8 @@
       if (kjernesak.part !== 'TE' || arbeid.art !== 'les' || valgt !== startspor) return;
       if (saken?.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold'))
         return;
-      tilArbeid(tilUtkastet(nytt('paaberopelse', { spor: 'forhold' }).id), 'forhold', true);
+      const x = finn('paaberopelse', '', 'forhold') ?? nytt('paaberopelse', { spor: 'forhold' });
+      tilArbeid(tilUtkastet(x.id), 'forhold', true);
     });
   });
   // Saken kan endres mens skjemaet står åpent, og Tilbake åpner det uten `aapneUtkast`.
@@ -1165,7 +1214,7 @@
   });
   /** Skjemaet for utkastet kan åpnes nå. Ellers viser siden hvorfor det ikke kan sendes. */
   function kanAapnes(x: Utkast) {
-    return (skjemaene[x.art] as Skjema<Art>).vises(x);
+    return x.art !== 'eldre' && (skjemaene[x.art] as Skjema<Skjemaart>).vises(x);
   }
   const aktivt = $derived(aapent && kanAapnes(aapent) ? aapent : null);
   /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
@@ -1180,6 +1229,7 @@
   /** Årsaken til at utkastet ikke kan sendes, når saken viser den. */
   function aarsaken(x: Utkast): string {
     const T = USENDT.aarsak;
+    if (x.art === 'eldre') return T.skjemaet;
     if (!u?.forstaatt) return T.ikkeForstaatt;
     if (!kjernesak.kontraktAktiv) return T.inaktiv;
     // Et innlegg og et brev om en dato er ikke avhengige av kravet og svaret i sporet.
@@ -1373,7 +1423,7 @@
    * Nøkkelen `type:*` gjelder hver tilbudt handling av typen som viser til et element, som
    * nøklene i handlingsregisteret (#2003).
    */
-  const noeklene = (s: Skjema<Art>) =>
+  const noeklene = (s: Skjema<Skjemaart>) =>
     s.noekler.flatMap((n) =>
       n.endsWith(':*')
         ? kjernesak.tilbudte
@@ -2114,7 +2164,7 @@
           visTilbake={false}
           ontilbake={() => tilbakeTil(k.utkast)}
           sendes={sendes?.kommando === k.kommando}
-          onsending={(paagaar) => (paagaar ? (sendes = k) : sendingenErFerdig(k))}
+          onsending={(paagaar) => (paagaar ? sendingenStarter(k) : sendingenErFerdig(k))}
           onsendt={() => sendt(k)}
           onavvist={() => byggPaaNytt(k)}
           utdatert={k.versjon !== kjernesak.versjon}
@@ -2123,7 +2173,9 @@
         <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->
         {#each [aktivt] as x (x.id)}
           <div class="skjemaet" inert={erLaast(x)}>
-            {@render (skjemaene[x.art] as Skjema<Art>).skjema(u, x)}
+            {#if x.art !== 'eldre'}
+              {@render (skjemaene[x.art] as Skjema<Skjemaart>).skjema(u, x)}
+            {/if}
           </div>
         {/each}
       {:else if usendt}
