@@ -808,7 +808,7 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
     forstaatt(s);
   });
 
-  it('innsigelsen i svaret bare på varselet må byggherren ta stilling til for kravposten som viser til det, også når aksepten legges til senere (VS-U137 punkt 5)', () => {
+  it('forløp D i #3294: byggherren må ta stilling til innsigelsen i svaret bare på varselet for kravet som viser til det, også når aksepten legges til senere (VS-U137 punkt 5 og 6, E6)', () => {
     const { s, varsler } = medVarsler('34.4'); // 3. oktober
     const [varsel] = varsler;
     s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt')] }); // 4.
@@ -816,13 +816,19 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
     enDagTil(s);
     s.send('TE', kravet('34.4', [{ varsel }])); // 7.
     const [post] = idene(s);
-    const motKravposten = () =>
-      uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag').filter((i) => i.gjelder === post);
-    const innsigelsen = [{ gjelder: post, hjemmel: '34.4', dokument, gjortGjeldendeFor: [] }];
-    expect(motKravposten(), 'forutsetning').toEqual(innsigelsen);
+    const forKravposten = () => {
+      const p = sakenNaa(s.u());
+      const [staar, maa] = [
+        innsigelseneFoer(p, 'vederlag'),
+        uavklarteInnsigelser(p, 'vederlag'),
+      ].map((alle) => alle.filter((i) => i.gjelder === post).map((i) => i.dokument));
+      return { staar, maa };
+    };
+    const maaTaStilling = { staar: [], maa: [dokument] };
+    expect(forKravposten(), 'før aksepten').toEqual(maaTaStilling);
     s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
     expect(forstaatt(s).bortfall[varsel], 'forutsetning').toMatchObject({ art: 'aksept' });
-    expect(motKravposten()).toEqual(innsigelsen);
+    expect(forKravposten()).toEqual(maaTaStilling);
   });
 
   it('forespørselen etter punkt 33.6.2 faller bort med påberopelsen, så et nytt fristkrav svarer ikke på den', () => {

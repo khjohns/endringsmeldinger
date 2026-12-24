@@ -53,6 +53,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   // VS-U137 punkt 6: fristen for varselet begynner på nytt når påberopelsen er trukket.
   ['Avslutning', 'relasjon', 'art spor utsagn', [MED_FRISTEN]],
   ['Utledning', 'relasjon', 'bortfall', [MED_FRISTEN]],
+  ['Bortfall', 'relasjon', 'versjon', [MED_FRISTEN]],
   [`${MED_FRISTEN}(bortfall)`, 'relasjon', '*', [MED_FRISTEN]],
   // OV-U104: rekkefølgen for brevene fra løsningen samme dag er rekkefølgen i journalen.
   ['Avslutning', 'relasjon', 'dokument', [SENDT_ETTER]],

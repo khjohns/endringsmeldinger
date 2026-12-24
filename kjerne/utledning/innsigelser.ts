@@ -76,11 +76,16 @@ interface Vurderingen {
  * besvart uten kravposten, sier ikke hvilken kravpost det gjelder.
  */
 function medFristen({ saken: { bortfall } }: SakenPaaDagen, v: Varselet): VarseletOgFristen {
+  // Et krav kan være trukket for seg før påberopelsen (IM-55).
   const falt = bortfall[v.varsel];
-  const trekket = falt?.art === 'trekk' && falt.spor === 'forhold' ? falt.utsagn : '';
+  const trekket =
+    falt &&
+    Object.values(bortfall)
+      .filter((x) => x.art === 'trekk' && x.spor === 'forhold' && x.versjon >= falt.versjon)
+      .sort((a, b) => a.versjon - b.versjon)[0]?.utsagn;
   const fra = FRISTEN_REGNES_FRA[v.hjemmel];
   const punktet = fra === 'saken' ? fra : fra === 'varselet' ? v.varsel : (v.post ?? v.varsel);
-  return { ...v, fristenFra: `${trekket} ${punktet}` };
+  return { ...v, fristenFra: `${trekket ?? ''} ${punktet}` };
 }
 
 const sammeVarsel = (a: Varselet, b: Varselet): boolean =>
