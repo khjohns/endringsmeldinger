@@ -75,6 +75,13 @@ const RADER: Rad[] = [
   { nr: '52', brev: [[1101, 'TE', krev('K1', p('F', 10, '33.4:A'))], [1102, 'BH', om('33.4:A', 'i tide'), om('33.6.1:K1', 'for sent')], [1105, 'TE', krev('K2', p('F', 14, '33.4:A'))]], venter: (s) => [spm(s, 'F')], svaret: [['33.6.1:K2']] },
   { nr: '57', brev: [KP2, I, [1103, 'TE', aI('A')], K3], venter: (s) => [inns(s, 'P3'), spm(s, 'P3')], svaret: [[`${A} godtatt 1102`], []] },
   { nr: '58', brev: [K(), I, [1103, 'TE', aI('A')], [1104, 'BH', om('A', 'for sent')]], venter: (s) => [inns(s)], svaret: [[`${A} godtatt 1102+1104`]] },
+  { nr: '59', brev: [K(), I, [1103, 'TE', aI('A')], [1104, 'BH', om('A', 'i tide')], [1105, 'BH', om('A', 'for sent')]], venter: (s) => [inns(s), penger(s)], svaret: [[`${A} åpen 1102+1105`], [null, null]] },
+  { nr: '60', brev: [K(), I, [1103, 'TE', aI('A')], [1104, 'BH', om('A', 'ikke varslet')]], venter: (s) => [inns(s), penger(s)], svaret: [[`${A} åpen 1102+1104`], [null, null]] },
+  { nr: '61', brev: [K(100), [1110, 'BH', svar('K1', { P1: 80 })], [1112, 'TE', godtar(1)], [1115, 'BH', svar('K1', { P1: 100 })]], venter: (s) => [penger(s)], svaret: [[100, 100]] },
+  { nr: '62', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1102, 'BH', om('34.3.3:A', 'for sent')], [1103, 'TE', aI('34.3.3:A')], [1105, 'BH', svar('K1', { P1: 65 }, { P1: 25 })]], venter: (s) => [penger(s), inns(s)], svaret: [[65, null], ['34.3.3:A godtatt 1102']] },
+  { nr: '62, godtatt på nytt', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1102, 'BH', om('34.3.3:A', 'for sent')], [1103, 'TE', aI('34.3.3:A')], [1105, 'BH', svar('K1', { P1: 65 }, { P1: 25 })], [1106, 'TE', aI('34.3.3:A')]], venter: (s) => [penger(s)], svaret: [[65, 25]] },
+  { nr: '63', varsler: { A: 1020, B: 1025 }, brev: [[1101, 'TE', krev('K1', p('P1', 80, 'A', 'B'))], [1102, 'BH', om('A', 'for sent'), om('B', 'i tide'), svar('K1', { P1: 80 })], [1103, 'TE', aI('A')]], venter: (s) => [penger(s), s.sum], svaret: [[80, null], 0] },
+  { nr: '64', brev: [K(), [1120, 'BH', om('A', 'i tide')], [1120, 'TE', R]], venter: (s) => [spm(s)], svaret: [[A]] },
   { nr: '56', brev: [[1005, 'BH', { hva: 'avslår forholdet' }], [1007, 'TE', { hva: 'godtar avslaget på forholdet' }], [1009, 'BH', { hva: 'gir endringsordre' }], [1010, 'TE', P]], venter: (s) => [s.endringsordre], svaret: [true] },
 ];
 

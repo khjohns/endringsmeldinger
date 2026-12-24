@@ -40,21 +40,20 @@ export type Utsagn =
   | { hva: 'godtar beløpet'; svar: string; poster?: string[] }
   /** Sier uttrykkelig at de godtar det byggherren har sagt om varselet: at det kom for sent, eller at det ikke er varslet. */
   | { hva: 'godtar innsigelsen'; varsel: Varsel }
-  /** Sier at den opprinnelige datoen for et varselbrev var feil. */
+  /** Sier at den opprinnelige datoen for et av `Forloep.varselbrev` var feil. */
   | { hva: 'retter datoen'; brev: string; til: Dag }
-  /** Trekker påberopelsen av forholdet. Kravene i saken er da også trukket (et annet vedtak). */
+  /** Trekker påberopelsen av forholdet. Kravene i saken er da også trukket, uansett om byggherren har gitt en endringsordre (et annet vedtak). */
   | { hva: 'trekker påberopelsen' }
   | { hva: 'påberoper på nytt' }
-  /** Kravene i saken faller da også bort (et annet vedtak). */
+  /** Kravene i saken er da trukket, uansett om byggherren har gitt en endringsordre (et annet vedtak). */
   | { hva: 'godtar avslaget på forholdet' }
   /** Sier at byggherrens innsigelse mot varselet selv kom for sent. */
   | { hva: 'innsigelsen kom for sent'; varsel: Varsel }
   // Byggherren
   /**
    * Sier noe om et varsel. `poster` mangler når byggherren ikke har nevnt noen kravpost.
-   * `skriverFoelgen` er bare med for 34.4, når byggherren har skrevet at kravet er tapt eller begrenset.
    */
-  | { hva: 'om varselet'; varsel: Varsel; sier: 'for sent' | 'ikke varslet' | 'i tide'; poster?: string[]; skriverFoelgen?: true }
+  | { hva: 'om varselet'; varsel: Varsel; sier: 'for sent' | 'ikke varslet' | 'i tide'; poster?: string[] }
   /**
    * Svarer på beløpet i en versjon av kravet. `beloep` er det byggherren godtar når varselet kom i tide, for
    * hver kravpost brevet nevner. `hvisForSent` er det byggherren oppgir for det tilfellet at varselet kom for sent.

@@ -67,10 +67,9 @@ export const SETT: Sett[] = [
     start: { K1: krav('K1', post('P1', 60, '34.3.3', 'A', 'B'), post('P2', 40, '34.1.3', 'A'), post('P3', 30, '34.4', 'A')) },
     brev: {
       I3: BH(undefined, om('34.3.3:A', 'for sent')), I3b: BH(undefined, om('34.3.3:B', 'for sent')), I13: BH(undefined, om('34.1.3:A', 'for sent')), I4: BH(undefined, om('34.4:A', 'for sent')),
-      F4: BH(undefined, { ...om('34.4:A', 'for sent'), skriverFoelgen: true } as Utsagn),
       G: BH(undefined, svar('K1', { P1: 60, P2: 40, P3: 30 })), H: BH(undefined, svar('K1', { P1: 50, P2: 40, P3: 30 }, { P1: 25, P2: 10 })),
       HF: BH(undefined, svar('K1', { P1: 60, P2: 40, P3: 30 }, { P1: 25, P2: 0, P3: 5 }), om('34.3.3:A', 'for sent')), aH: TE(etter('H'), godtar('H')), aHF: TE(etter('HF'), godtar('HF')),
-      a3: TE(etter('I3', 'HF'), { hva: 'godtar innsigelsen', varsel: '34.3.3:A' }), a13: TE(etter('I13'), { hva: 'godtar innsigelsen', varsel: '34.1.3:A' }), a4: TE(etter('F4', 'I4'), { hva: 'godtar innsigelsen', varsel: '34.4:A' }),
+      a3: TE(etter('I3', 'HF'), { hva: 'godtar innsigelsen', varsel: '34.3.3:A' }), a13: TE(etter('I13'), { hva: 'godtar innsigelsen', varsel: '34.1.3:A' }),
       K2: krav('K2', post('P1', 60, '34.3.3', 'A', 'B'), post('P2', 40, '34.1.2', 'A')),
     },
   },
@@ -81,6 +80,20 @@ export const SETT: Sett[] = [
       I: BH(undefined, om('33.4:A', 'for sent')), O: BH(undefined, om('33.4:A', 'i tide')), D1: BH(undefined, om('33.6.1:K1', 'for sent')), O1: BH(undefined, om('33.6.1:K1', 'i tide')), D2: BH(etter('K2'), om('33.6.1:K2', 'for sent')),
       G: BH(undefined, svar('K1', { F: 10 })), G5: BH(undefined, svar('K1', { F: 10 }, { F: 5 }), om('33.6.1:K1', 'for sent')), G2: BH(etter('K2'), svar('K2', { F: 14 })), D: BH(etter('K2'), svar('K2', { F: 8 })),
       aD: TE(etter('D'), godtar('D')), aI: TE(etter('I'), { hva: 'godtar innsigelsen', varsel: '33.4:A' }), aD1: TE(etter('D1', 'G5'), { hva: 'godtar innsigelsen', varsel: '33.6.1:K1' }),
+    },
+  },
+  {
+    // Brevene i den første modellen (`proeve/rekkefoelgen.ts`): de samme 16, og de fem i den utvidede prøven.
+    navn: 'den første modellen', varselbrev: { A: { dag: 1 }, B: { dag: 5 } }, start: { K1: krav('K1', post('P1', 50, '34.1.2', 'A'), post('P2', 30, '34.1.2', 'B')) },
+    brev: {
+      K2: krav('K2', post('P1', 70, '34.1.2', 'A'), post('P2', 30, '34.1.2', 'B')), T: TE((f) => f.filter((x) => ['T', 'P'].includes(x)).at(-1) !== 'T', { hva: 'trekker påberopelsen' }), P: TE(etter('T', 'Af'), { hva: 'påberoper på nytt' }),
+      Af: TE(etter('V'), { hva: 'godtar avslaget på forholdet' }), Ag: TE(etter('G'), godtar('G')), Ad: TE(etter('D'), godtar('D')),
+      Adn: TE((f) => f.includes('D') && (f.includes('Ia') || f.includes('Gn')), godtar('D'), { hva: 'godtar innsigelsen', varsel: '34.1.2:A' }),
+      Ia: BH(undefined, om('34.1.2:A', 'for sent')), Ib: BH(undefined, om('34.1.2:B', 'for sent')), Oa: BH(etter('Ia', 'Gn'), om('34.1.2:A', 'i tide')),
+      G: BH(undefined, svar('K1', { P1: 50, P2: 30 })), Gn: BH(undefined, svar('K1', { P1: 50, P2: 30 }), om('34.1.2:A', 'for sent')), D: BH(undefined, svar('K1', { P1: 30, P2: 20 })),
+      G2: BH(etter('K2'), svar('K2', { P1: 70, P2: 30 })), E: BH(undefined, { hva: 'gir endringsordre' }), V: BH(undefined, { hva: 'avslår forholdet' }),
+      K3: krav('K3', post('P1', 50, '34.1.2', 'A'), post('P2', 30, '34.1.2', 'B'), post('P3', 20, '34.1.2', 'A')), K4: krav('K4', post('P1', 50, '34.1.2', 'A')),
+      G3: BH(etter('K3'), svar('K3', { P1: 50, P2: 30, P3: 20 })), G4: BH(etter('K4'), svar('K4', { P1: 50 })), R: TE(undefined, { hva: 'retter datoen', brev: 'A', til: 3 }),
     },
   },
 ];

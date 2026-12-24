@@ -72,7 +72,7 @@ TE er totalentreprenøren, BH er byggherren, og P1–P4 er kravposter. «Endret�
 | 45 | TE godtar 80 000 kr av 100 000 kr. BH svarer på nytt med 50 000 kr. | Partene er ikke enige. Det første svaret og godtakelsen vises. Løsningen avgjør ikke om BH er bundet. | 4, 5, 8 | KA-U88 punkt 13 |
 | 46 | TE krever 400 000 kr. BH sier at varselet kom for sent, og godtar 300 000 kr hvis det kom i tide. TE godtar 300 000 kr. | Enige om 300 000 kr hvis varselet kom i tide. Det er det samme når innsigelsen står i et annet brev. | 5 | KA-U88 punkt 7 og 9, endret |
 | 47 | Som over. TE sier at de også godtar at varselet kom for sent. | Avklart. Kravet er tapt, og summen er 0 kr. | 5, tabellen | KA-U88 punkt 7 |
-| 48 | Som over, men etter 34.3.3. BH har sagt at de måtte forstå en justering på 25 000 kr. | Avklart. Summen er 25 000 kr. Har BH ikke oppgitt et tall, er kravposten ikke avklart. | 5, tabellen | 96-30c, 137-17 |
+| 48 | Som over, men etter 34.3.3. BH har sagt at de måtte forstå en justering på 25 000 kr. | Avklart. Summen er 25 000 kr. Har BH ikke oppgitt et tall da, er kravposten ikke avklart. | 5, tabellen | 96-30c, 137-17 |
 | 49 | TE krever 65 000 kr. BH svarer at beløpet er riktig, men at det ikke er varslet. TE godtar beløpet. | Enige om 65 000 kr hvis varselet kom i tide. Ikke avklart. | 3, 5 | Endret siden utkast 8 |
 | 50 | Som over, men etter 34.4, og BH sier bare at varselet kom etter at arbeidet startet. | 65 000 kr er avklart når BH godtar beløpet. Merknaden vises. | 5, tabellen | 109L-2 |
 
@@ -93,3 +93,9 @@ TE er totalentreprenøren, BH er byggherren, og P1–P4 er kravposter. «Endret�
 | --- | --- | --- | --- | --- |
 | 57 | BH sier at varselet kom for sent, uten å nevne kravposter. TE godtar det. TE legger så til P3, som bygger på det samme varselet. | Innsigelsen gjelder P3 og er godtatt. Vil TE noe annet, må de si det, eller la P3 bygge på et annet varsel. | 4 | Ingen rad fra før |
 | 58 | Som over, men BH gjentar innsigelsen etter at TE har godtatt den. | Den er fortsatt godtatt. | 4 | Ingen rad fra før |
+| 59 | BH sier at varselet kom for sent, og TE godtar det. BH sier så at det kom i tide, og til slutt at det kom for sent likevel. | Innsigelsen er åpen. BH endret svaret, så TE må godta på nytt. | 4 | Ingen rad fra før |
+| 60 | BH sier at varselet kom for sent, og TE godtar det. BH sier så at det ikke er varslet. | Innsigelsen er åpen. | 4 | Ingen rad fra før |
+| 61 | TE krever 100 000 kr. BH godtar 80 000 kr, og TE godtar det. BH godtar så hele kravet. | Partene er enige om 100 000 kr. | 5 | Ingen rad fra før |
+| 62 | Kravet er etter 34.3.3. BH sier at varselet kom for sent, uten et tall. TE godtar det. BH oppgir så 25 000 kr for det tilfellet. | Ikke avklart før TE godtar de 25 000 kr. | 4, 5 | Ingen rad fra før |
+| 63 | P1 bygger på varsel A og B, begge etter 34.1.2. BH sier at bare A kom for sent, og TE godtar det. | P1 er ikke tapt, bare begrenset. Den er avklart når BH har oppgitt et beløp for det tilfellet, og TE har godtatt det. | 5 | Ingen rad fra før |
+| 64 | BH sier 20. november at varselet kom i tide. TE retter datoen for varselet samme dag. | Løsningen spør BH. | 7 | Ingen rad fra før |

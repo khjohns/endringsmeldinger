@@ -27,7 +27,7 @@ Nr. 8 kommer fra den uavhengige kontrollen av de 137 normene, og nr. 9 fra Codex
 
 | Nr. | Spørsmålet | Hva vedtaket gjør |
 | --- | --- | --- |
-| 10 | Må totalentreprenøren si fra når innsigelsen selv kom for sent? Punkt 5 nevner bare varsel og svar | Avgjør det ikke (prinsipp 8) |
+| 10 | Må totalentreprenøren si fra når innsigelsen selv kom for sent? Punkt 5 nevner bare varsel og svar | Avgjør det ikke (punkt 8 i modellen) |
 | 11 | Vernet i 33.6.2 når kravet øker fra 10 til 14 dager: Gjelder det alle dagene, eller bare de 10? | Løsningen viser regelen i 33.6.2. Den sperrer ikke, og avgjør ikke hvilke dager vernet gjelder. Ordlyden i 33.6.2 verner svaret på forespørselen og sier ikke noe om senere økninger. Tre lesninger er mulige (Fable, del 5) |
 | 12 | Et nytt hinder senere fra det samme forholdet (33.4). Er det et nytt varsel? | Avgjør det ikke. Raden sier at varselet gjelder forholdet |
 | 13 | Bestemmelsene som ikke står i tabellen | Se kontrollen under. Vedtaket sier nå at tabellen har varslene løsningen leser |
