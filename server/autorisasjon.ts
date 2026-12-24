@@ -141,7 +141,6 @@ interface Medlemskap {
   subjekt: string;
 }
 
-/** Synkroniseringen uten tidspunktet for hentingen, som blir her (#638 punkt 2). */
 export interface Prosjekttilgang {
   prosjektId: string;
   /** `app_users.id` for brukeren tilgangen er avgjort for. */
