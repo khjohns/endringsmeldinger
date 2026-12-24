@@ -7,6 +7,7 @@
  * Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
+import { bortfalletISporet } from '../utledning/bortfallet.ts';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { innholdIFristen } from '../spor/frist/format.ts';
@@ -25,7 +26,7 @@ import {
   standpunktetErSubsidiaert,
   venterPaaSvar,
 } from '../utledning/predikater.ts';
-import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
+import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -1765,7 +1766,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     s.rad('TE', utsagn(randomUUID(), 'trekk', vederlagskravId));
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.spor.vederlag.trukket).toBe(true);
+    expect(bortfalletISporet(u, 'vederlag')?.art).toBe('trekk');
   });
 
   it('en rad som trekker det nye første kravet, strider ikke (OV-U3)', () => {
@@ -1774,7 +1775,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     s.rad('TE', utsagn(randomUUID(), 'trekk', s.krav('frist')));
     const u = s.u();
     expect(u.forstaatt).toBe(true);
-    expect(u.spor.frist.trukket).toBe(true);
+    expect(bortfalletISporet(u, 'frist')?.art).toBe('trekk');
   });
 
   it('med et brev lagt til som dokumentasjon sier visningen også at saken har dokumentasjon som ikke er sendt herfra (OV-U10, OV-U86)', () => {

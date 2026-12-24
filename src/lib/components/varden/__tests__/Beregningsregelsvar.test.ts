@@ -180,11 +180,21 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     expect(screen.getByText('Ingen innsigelse.')).toBeInTheDocument();
     // #3338: kravposten og setningen beskriver knappen, som er lik for hver kravpost.
     expect(
-      screen.getByRole('button', { name: 'Varselet kom for sent' })
+      screen.getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
     ).toHaveAccessibleDescription(/^P1 .+ Ingen innsigelse\.$/);
     expect(kravpostvarselet('Ja')).toBeUndefined();
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
-    expect(screen.getByText('Du gjør gjeldende at varselet kom for sent.')).toBeInTheDocument();
+    await fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
+    expect(
+      screen.getByText(
+        'Du gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
+      )
+    ).toBeInTheDocument();
     await ferdig();
     await fireEvent.click(radio('Regningsarbeid'));
     await fireEvent.click(hovedvarselet('Ja'));
@@ -192,10 +202,14 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     expect(rutene(sendt[0]!)).toContain(IKKE_VARSLET);
   });
 
-  it('mener BH enhetspriser for regningsarbeidet, kan BH likevel gjøre gjeldende at varselet etter punkt 34.4 kom for sent (oppdragsgiver 23.11 i #2171, VS-U121)', async () => {
+  it('mener BH enhetspriser for regningsarbeidet, kan BH likevel gjøre gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt (oppdragsgiver 23.11 i #2171, LV-U109)', async () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio('Enhetspriser'));
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
+    await fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
     await ferdig();
     await fireEvent.click(radio('Regningsarbeid'));
     await fireEvent.click(hovedvarselet('Ja'));

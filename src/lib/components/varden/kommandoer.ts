@@ -45,6 +45,7 @@ import {
 } from '#kjerne/spor/vederlag/format.ts';
 import {
   innsigelseneSomStaar,
+  uavklarteForPostene,
   standpunktTilHovedvarseletFoer,
   varselhjemmelFor,
   type VarseletAlene,
@@ -82,6 +83,11 @@ export interface Postvalg {
    * leses med innsigelsen (VS-U77 punkt 9 og 12, VS-U80). Velges bare i et svar lagt til.
    */
   tausOmVarselet: boolean;
+  /**
+   * Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`varselspoersmaalet`,
+   * VS-U132 punkt 2 og 3).
+   */
+  varselspoersmaal?: string;
   /** Om BH godtar justeringen av enhetsprisene etter § 34.3.2 (KA-U68). */
   godtarJustering: boolean | null;
 }
@@ -156,7 +162,8 @@ export const tomtSvar = (): Svarvalg => ({
  * en innsigelse som står, gjentas når byggherren ikke har valgt noe (VS-U77 punkt 9), og etter
  * § 34.4 er «i tide» bare oppgivelsen av en innsigelse som står (VS-U63). Utgangspunktet lagres
  * ikke i valgene, så det følger ikke med til et annet varsel når kravposten skifter
- * oppgjørsform (VS-U77 punkt 14). Et svar lagt til, sendt `sendt`, leser innsigelsen på dagen og
+ * oppgjørsform (VS-U77 punkt 14). Er kravposten blant `uavklarte`, er «i tide» at innsigelsen ikke
+ * gjelder den (VS-U132 punkt 3). Et svar lagt til, sendt `sendt`, leser innsigelsen på dagen og
  * gjentar den ikke uten et valg: det kan si ingenting om varselet (`tausOmVarselet`, U-7 i BF-49).
  */
 export const varseletIValgene = (
@@ -164,11 +171,13 @@ export const varseletIValgene = (
   post: Kravpost,
   v: Postvalg,
   sendt: string | null = null,
-  innsigelsene = innsigelseneSomStaar(u, sendt)
+  innsigelsene = innsigelseneSomStaar(u, sendt),
+  uavklarte: ReadonlyMap<string, unknown> = uavklarteForPostene(u, sendt)
 ): boolean | null => {
   const staar = innsigelsenStaar(innsigelsene, post);
   if (sendt !== null && staar) return v.tausOmVarselet ? null : v.varsletITide;
-  return standpunktetIValget(v.varsletITide, staar, regelen(post) === 'regningsarbeid');
+  const bareOppgivelse = regelen(post) === 'regningsarbeid' && !uavklarte.has(post.id);
+  return standpunktetIValget(v.varsletITide, staar, bareOppgivelse);
 };
 
 /**
@@ -189,6 +198,34 @@ function standpunktetIValget(valgt: boolean | null, staar: boolean, etter344: bo
   if (valgt === null) return staar ? false : null;
   if (valgt === true && etter344 && !staar) return null;
   return valgt;
+}
+
+/**
+ * Varselet og spørsmålet byggherren svarer på for kravposten: om innsigelsen i et brev også gjelder
+ * den (VS-U132 punkt 2), om en innsigelse som står, gis opp, eller om varselet kom i tide.
+ */
+export const varselspoersmaalet = (
+  post: Kravpost,
+  varsel: string,
+  innsigelsene: ReturnType<typeof innsigelseneSomStaar>,
+  uavklarte: ReturnType<typeof uavklarteForPostene>
+): string => {
+  const uavklart = uavklarte.get(post.id);
+  const spoersmaalet = uavklart
+    ? `gjelder ${uavklart.dokument}`
+    : innsigelsenStaar(innsigelsene, post)
+      ? 'staar'
+      : 'i tide';
+  return `${varselhjemmelFor(post)} ${varsel} ${spoersmaalet}`;
+};
+
+/** Tømmer standpunktet til varselet når utkastet svarte på noe annet enn `spoersmaalet`. */
+export function foelgVarselspoersmaalet(v: Postvalg, spoersmaalet: string) {
+  if (v.varselspoersmaal !== undefined && v.varselspoersmaal !== spoersmaalet) {
+    v.varsletITide = null;
+    v.tausOmVarselet = false;
+  }
+  v.varselspoersmaal = spoersmaalet;
 }
 
 /** Valgene for kravposten med betegnelsen, eller en ubesvart post. */
@@ -278,12 +315,13 @@ function kravpostsvaret(
   p: Postvalg,
   u: Utledning,
   sendt: string | null,
-  innsigelsene: ReturnType<typeof innsigelseneSomStaar>
+  innsigelsene: ReturnType<typeof innsigelseneSomStaar>,
+  uavklarte: ReturnType<typeof uavklarteForPostene>
 ) {
   const beloep = beloepsvalget(p, post);
   const stilt = stiltIPosten(p, post);
   const varslet = stilt.includes('varslet_i_tide')
-    ? varseletIValgene(u, post, p, sendt, innsigelsene)
+    ? varseletIValgene(u, post, p, sendt, innsigelsene, uavklarte)
     : null;
   return definert({
     gjelder: post.id,
@@ -354,6 +392,7 @@ function vurderingene(
 ): Svarvurdering {
   const poster = kravposterI(krav);
   const saerskilt = produktivitetspostI(krav);
+  const uavklarte = uavklarteForPostene(u, sendt);
   const innsigelsenStaar =
     hovedvarselet && sendt === null && standpunktTilHovedvarseletFoer(u, sendt)?.iTide === false;
   return definert({
@@ -363,7 +402,7 @@ function vurderingene(
     ...(saerskilt ? saerskiltsvaret(v.saerskilt ?? tomtSaerskilt(), saerskilt) : {}),
     kravposter: poster.length
       ? poster.map((post) =>
-          kravpostsvaret(post, postvalget(v, post.betegnelse), u, sendt, innsigelsene)
+          kravpostsvaret(post, postvalget(v, post.betegnelse), u, sendt, innsigelsene, uavklarte)
         )
       : undefined,
   });
@@ -443,10 +482,15 @@ export const standpunktet = <A extends Standpunkt['art']>(
 /**
  * Valgene i skjemaet for et nytt svar, fylt ut med standpunktene i svaret det erstatter, så
  * byggherren endrer det byggherren vil (HF-U29). Svaret på varselet for kravposten fylles ut som
- * det ble sendt; en innsigelse som står, gjentas uansett (`varseletIValgene`). Begrunnelsene og
- * forbeholdet skrives på nytt.
+ * det ble sendt; en innsigelse som står, gjentas uansett (`varseletIValgene`). `gjelderIkke` er
+ * kravpostene svaret sa at innsigelsen for en annen ikke gjelder (VS-U132 punkt 3); der står valget
+ * tomt. Begrunnelsene og forbeholdet skrives på nytt.
  */
-export function valgFraSvaret(svar: Svar, krav: Krav): Svarvalg {
+export function valgFraSvaret(
+  svar: Svar,
+  krav: Krav,
+  gjelderIkke: ReadonlyMap<string, string>
+): Svarvalg {
   const finn = <A extends Standpunkt['art']>(
     art: A,
     hvis: (s: Extract<Standpunkt, { art: A }>) => boolean
@@ -466,7 +510,7 @@ export function valgFraSvaret(svar: Svar, krav: Krav): Svarvalg {
       beloep,
       delbeloep: beloep === 'deler' ? visKroner(godkjent) : '',
       kreverTilbud: !!form?.kreverTilbud,
-      varsletITide: hjemmel ? varselet(hjemmel, post.id) : null,
+      varsletITide: hjemmel && !gjelderIkke.has(post.id) ? varselet(hjemmel, post.id) : null,
       tausOmVarselet: false,
       godtarJustering: finn('justering', (s) => s.gjelder === post.id)?.godtar ?? null,
     };

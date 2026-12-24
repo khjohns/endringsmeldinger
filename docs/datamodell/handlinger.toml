@@ -147,10 +147,10 @@ navn = "Trekk av påberopelsen eller hele kravet"
 part = "TE"
 spor = ["forhold", "vederlag", "frist"]
 kilde = ["KA-U51", "OV-U115", "OV-U99"]
-finnes = "Ja. Avkall som lukker sporet."
+finnes = "Ja. Kravet, eller alle kravene når trekket gjelder påberopelsen, faller bort (OV-U144)."
 form = "Strukturert, egen. Trekk av en kravpost er en form av G3. Brevet sier hva som trekkes, og at det er et avkall."
 naar = "Nå. Ingen omvei."
-tilstander = "Åpner «trukket», som er sluttilstand."
+tilstander = "Åpner «trukket», til et nytt krav eller en ny påberopelse er sendt."
 status = "naa"
 noekler = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
 kommandoer = ["trekk"]
@@ -519,8 +519,8 @@ mangler = "Ingen."
 [[betegnelse]]
 noekkel = "trukket"
 nivaa = "spor"
-betydning = "TE har trukket. Sluttilstand."
-kilde = ["KA-U51", "OV-U97"]
+betydning = "TE har trukket og ikke sendt noe nytt."
+kilde = ["KA-U51", "OV-U97", "OV-U144"]
 status = "holder"
 
 [[betegnelse]]

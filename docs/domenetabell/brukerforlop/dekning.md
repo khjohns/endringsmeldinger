@@ -29,7 +29,7 @@ Formatet og arbeidsregelen står i [README](README.md).
 | [BF-47](BF-47.json) Byggherren ber om antall dager i fristforlengelsen | BH åpner fristforlengelsen der TE har påberopt forholdet og varslet etter punkt 33.4 uten dager, velger «Be om antall dager», kontrollerer brevet med forespørselen etter punkt 33.6.2 og eventuelt forbeholdet for innsigelsene byggherren alt har gjort gjeldende, og sender det. Begge partene ser forespørselen i tråden med datoen og veiledningen, og TE kan svare på den. | kjørbar | kjernen i minnet, testbasen, demoruta, varden | — | — | [BF-47.md](BF-47.md) |
 | [BF-48](BF-48.json) Totalentreprenøren oppgir når utgiftene etter punkt 34.1.3 ble kjent, og endrer datoen | TE oppgir datoen TE ble klar over at økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser ville påløpe, i det særskilte varselet etter punkt 34.1.3 annet ledd, i vederlagskravet når det gir varselet, eller i et særskilt varsel lagt til som korrespondanse. Senere supplerer eller endrer TE datoen i et eget brev med henvisning til varselet. Begge partene ser den siste og de tidligere datoene ved varselet, og BH ser datoen når BH tar stilling til om varselet kom i tide. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta | — | — | [BF-48.md](BF-48.md) |
 | [BF-48C](BF-48C.json) Totalentreprenøren legger til det særskilte varselet etter punkt 34.1.3 som korrespondanse, med datoen utgiftene ble kjent | TE har varslet særskilt justering etter punkt 34.1.3 annet ledd i en e-post utenfor løsningen, og e-posten oppga når TE ble klar over at økte utgifter ville påløpe. TE legger til varselet som korrespondanse og oppgir datoen fra e-posten. Begge partene ser datoen ved varselet som TEs siste opplysning, og vederlagskravet etter det har ikke datoen. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta | — | — | — |
-| [BF-48E](BF-48E.json) Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak | BH har avslått forholdet, og TE har godtatt svaret, så saken er lukket. TE oppgir datoen TE ble klar over at økte utgifter etter punkt 34.1.3 annet ledd ville påløpe, i et eget brev. Brevet godtas, saken står lukket, utfallet endres ikke, og BH kan ta stilling til datoen i et innlegg. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta | — | — | — |
+| [BF-48E](BF-48E.json) Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en avsluttet sak | BH har avslått forholdet, og TE har godtatt svaret, så saken er avsluttet. TE oppgir datoen TE ble klar over at økte utgifter etter punkt 34.1.3 annet ledd ville påløpe, i et eget brev. Brevet godtas, saken er fortsatt avsluttet, utfallet endres ikke, og BH kan ta stilling til datoen i et innlegg. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta | — | — | — |
 | [BF-49](BF-49.json) Partene legger til korrespondanse sendt utenfor løsningen | En part legger til i saken et brev, en e-post, et møtereferat eller et annet dokument partene har sendt hverandre utenfor løsningen, med typen, avsenderen, datoen, dokumentet og beskrivelsen, og sier hva det er etter kontrakten: dokumentasjon, varsel, krav, svar eller aksept. Avsenderen får samme virkning som om det var sendt fra løsningen, med datoen det ble sendt. BH legger til et svar på vederlaget som ikke sier noe om varselet der BHs innsigelse står, uten at svaret får innsigelsen som eget utsagn. | kjørbar | kjernen i minnet, testbasen, demoruta | #807, #2347, #818 | — | [BF-49.md](BF-49.md) |
 | [BF-50](BF-50.json) Totalentreprenøren retter datoen for et varsel eller et krav sendt utenfor løsningen | TE retter datoen for et varsel sendt utenfor løsningen og lagt til som korrespondanse, eller for et krav sendt utenfor løsningen og lagt til med kategorien krav, i et eget brev med henvisning til brevet. Den nye datoen gjelder straks som TEs siste opplysning, også når den er tidligere, uten BHs aksept. BH tar stilling til den nye datoen i et senere svar eller i et innlegg. Begge partene ser datoen som gjelder og de tidligere datoene. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta | #1309 | — | [BF-50.md](BF-50.md) |
 | [BF-51](BF-51.json) Vederlag og frist uten varsel eller krav fra totalentreprenøren | Byggherren har svart på påberopelsen av forholdet. Totalentreprenøren har ikke sendt eller lagt til et varsel eller krav om vederlagsjustering eller fristforlengelse. TE ser at sporene ikke har varsel eller krav, og sender det første varselet eller kravet som hovedvalg. BH ser i saken at TE ikke har sendt eller lagt til et varsel eller krav i sporet, uten at løsningen sier hva som er sendt utenfor den. Når kravene er avgjort og fristsporet fortsatt er tomt, kan TE sende det første fristkravet. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | — | — | [BF-51.md](BF-51.md) |
@@ -155,7 +155,7 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U18](../../plans/vedtak.md#gr-u18) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U22](../../plans/vedtak.md#gr-u22) | — | BF-05 start, BF-08 te-har-mottatt-svaret | BF-10 |
 | [GR-U23](../../plans/vedtak.md#gr-u23) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
-| [GR-U27](../../plans/vedtak.md#gr-u27) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-02A te-har-mottatt-svaret, BF-03 innlegg-etter-enigheten, BF-48 te-har-mottatt-svaret, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-51 fristsporet-er-tomt | BF-06, BF-10 |
+| [GR-U27](../../plans/vedtak.md#gr-u27) | — | BF-02A te-har-mottatt-svaret, BF-03 innlegg-etter-enigheten, BF-48 te-har-mottatt-svaret, BF-51 fristsporet-er-tomt | BF-06, BF-10 |
 | [GR-U28](../../plans/vedtak.md#gr-u28) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U31](../../plans/vedtak.md#gr-u31) | — | BF-05 start, BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | — |
 | [GR-U32](../../plans/vedtak.md#gr-u32) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-53 |
@@ -310,6 +310,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U105](../../plans/vedtak.md#lv-u105) | — | — | BF-54 |
 | [LV-U106](../../plans/vedtak.md#lv-u106) | — | — | BF-54 |
 | [LV-U107](../../plans/vedtak.md#lv-u107) | — | — | BF-55 |
+| [LV-U109](../../plans/vedtak.md#lv-u109) | — | — | BF-14 |
 | [LV-U110](../../plans/vedtak.md#lv-u110) | — | — | BF-58 |
 | [LV-U113](../../plans/vedtak.md#lv-u113) | — | — | BF-54 |
 | [LV-U114](../../plans/vedtak.md#lv-u114) | — | — | BF-54 |
@@ -436,7 +437,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U140](../../plans/vedtak.md#ov-u140) | — | — | BF-06 |
 | [OV-U142](../../plans/vedtak.md#ov-u142) | — | — | BF-58 |
 | [OV-U143](../../plans/vedtak.md#ov-u143) | — | — | BF-58 |
-| [OV-U144](../../plans/vedtak.md#ov-u144) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-10, BF-57 |
+| [OV-U144](../../plans/vedtak.md#ov-u144) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-08 te-har-mottatt-svaret, BF-48 te-har-mottatt-svaret, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak | BF-06, BF-10, BF-57 |
 | [OV-U145](../../plans/vedtak.md#ov-u145) | — | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | — |
 | [OV-U146](../../plans/vedtak.md#ov-u146) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-57 |
 | [OV-U147](../../plans/vedtak.md#ov-u147) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-57 |
@@ -504,7 +505,6 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U108](../../plans/vedtak.md#vs-u108) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [VS-U109](../../plans/vedtak.md#vs-u109) | — | BF-37 te-har-varslet | BF-14, BF-20 |
 | [VS-U110](../../plans/vedtak.md#vs-u110) | — | BF-37 te-har-varslet | BF-14, BF-20 |
-| [VS-U121](../../plans/vedtak.md#vs-u121) | — | — | BF-14 |
 | [VS-U122](../../plans/vedtak.md#vs-u122) | BF-50 te-har-lagt-til-varselet-og-kravet | — | — |
 | [VS-U123](../../plans/vedtak.md#vs-u123) | — | BF-05 start | BF-55 |
 | [VS-U124](../../plans/vedtak.md#vs-u124) | — | BF-05 start | BF-55 |

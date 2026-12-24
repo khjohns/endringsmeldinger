@@ -340,7 +340,7 @@ describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () 
 describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31)', () => {
   it('uten innsigelse er det ikke noe å sende, og skjemaet sier at byggherren ikke trenger å svare', async () => {
     const sendt = await svarskjemaet(medVarsel('34.4'));
-    // BF-14, «Byggherrens svar»: «Ingen innsigelse», med lenken «Varselet kom for sent» (S-16).
+    // BF-14, «Byggherrens svar»: «Ingen innsigelse», med en lenke til innsigelsen (S-16).
     expect(screen.getAllByText(/Ingen innsigelse\./).length).toBeGreaterThan(0);
     expect(screen.queryByRole('group', { name: /Justeringen/ })).toBeNull();
     await seBrevet();
@@ -350,10 +350,18 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31)
     ).toBeInTheDocument();
   });
 
-  it('«Varselet kom for sent» gir innsigelsen, ikke «ikke ble gitt» (VS-U77 punkt 31)', async () => {
+  it('lenken gir innsigelsen om at totalentreprenøren ikke varslet før arbeidet ble igangsatt (VS-U77 punkt 31, LV-U109)', async () => {
     const sendt = await svarskjemaet(medVarsel('34.4'));
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
-    expect(screen.getByText(/Du gjør gjeldende at varselet kom for sent\./)).toBeInTheDocument();
+    await fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
+    expect(
+      screen.getByText(
+        /Du gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt\./
+      )
+    ).toBeInTheDocument();
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { varslet_i_tide: false } }]);
@@ -377,7 +385,9 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31)
     const forrige = utledJournal(journal, KJERNE).spor.vederlag.svarPaaVarsler[0]!.id;
     const sendt = await svarskjemaet(journal);
     expect(
-      screen.getByText(/at varselet kom for sent\. Svaret gjentar innsigelsen\./)
+      screen.getByText(
+        /at totalentreprenøren ikke varslet før arbeidet ble igangsatt\. Svaret gjentar innsigelsen\./
+      )
     ).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
     await seBrevet();
@@ -453,7 +463,7 @@ describe('innsigelsen fra svaret på varselet i svaret på kravposten (VS-U77 pu
     });
     expect(
       await screen.findByText(
-        /Du har gjort gjeldende i .* at varselet ikke ble gitt eller kom for sent\./
+        /Du har gjort gjeldende i .* at totalentreprenøren ikke varslet før arbeidet ble igangsatt\./
       )
     ).toBeInTheDocument();
   });
@@ -1202,7 +1212,7 @@ describe('valgfri og mangler leses fra kjernen (#2821)', () => {
     expect(screen.queryByText('Velg om varselet ble gitt uten ugrunnet opphold.')).toBeNull();
     expect(
       screen.getByRole('link', {
-        name: 'Ingenting å sende. Varselet krever ikke svar. Gjør gjeldende at det kom for sent, eller forkast utkastet.',
+        name: 'Ingenting å sende. Varselet krever ikke svar. Gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, eller forkast utkastet.',
       })
     ).toBeInTheDocument();
   });

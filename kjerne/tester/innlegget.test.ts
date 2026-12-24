@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
-import { sporetErLukket } from '../utledning/predikater.ts';
+import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { innholdssummen, medKravpostIder } from './klient.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -164,13 +164,13 @@ describe('innlegget sperrer ingenting og godtas der bindende kommandoer avvises 
     const { s, brev } = medSvaret({ resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
     godtar(s, 'forhold');
     const foer = s.u();
-    expect(sporetErLukket(foer), 'forutsetning: saken er lukket').toBe(true);
+    expect(avsluttetAvTe(foer), 'forutsetning: saken er avsluttet').toBe(true);
     expect(s.avvist('TE', { type: 'trekk', spor: 'vederlag' }), 'kontrollsak').toBe(
       'FORHOLD_AVVIST'
     );
     s.send('TE', innlegg(brev.event_id, { tittel: 'Om avslaget av forholdet' }));
     s.send('BH', innlegg(brev.event_id));
-    expect(sporetErLukket(s.u())).toBe(true);
+    expect(avsluttetAvTe(s.u())).toBe(true);
     expect(s.u().spor).toEqual(foer.spor);
   });
 

@@ -109,17 +109,17 @@ export function valgFraKravet(krav: Krav | null): Fristkravvalg {
   };
 }
 
-/** Det TE fyller ut i kravet. Uten fristtabell velger skjemaet `annen` for en tom frist. */
+/** Fristen TE har valgt. Uten fristtabell velger skjemaet `annen` for en tom frist. */
+export const valgtFrist = (p: Fristpostvalg) => ({
+  frist: p.frist === 'annen' && !p.nummer && !p.navn ? null : p.frist,
+  nummer: p.nummer,
+  navn: p.navn,
+});
+
+/** Det TE fyller ut i kravet. */
 const utfyllingen = (v: Fristkravvalg) =>
   JSON.stringify([
-    v.frister.map((p) => [
-      p.id,
-      p.frist === 'annen' && !p.nummer && !p.navn ? null : p.frist,
-      p.nummer,
-      p.navn,
-      p.dager,
-      p.trukket,
-    ]),
+    v.frister.map((p) => [p.id, valgtFrist(p), p.dager, p.trukket]),
     v.bokstav,
     v.begrunnelse,
     v.grunnB,

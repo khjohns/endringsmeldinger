@@ -30,6 +30,7 @@ import { KONTROLLER_I_FORHOLDET } from '../spor/forhold/utledning.ts';
 import type {
   Bakover,
   Element,
+  FaltFoer,
   GjaldtVedSvaret,
   Henvisning,
   LestVarsel,
@@ -61,12 +62,21 @@ export const kontrollerI = (spor: Spor): Sporskontroller => iSporet(KONTROLLER, 
 
 /**
  * Kravversjonene i hvert spor er én kjede: den første erstatter ingenting, og hver
- * neste erstatter den forrige (KA-U2).
+ * neste erstatter den forrige (KA-U2). Etter at kravene i sporet er falt bort, begynner en ny kjede
+ * (OV-U144 punkt 3).
  */
-export function kontrollerKravkjedene(spor: Record<Spor, Sporutledning>, ugyldig: Ugyldig): void {
+export function kontrollerKravkjedene(
+  spor: Record<Spor, Sporutledning>,
+  faltFoer: FaltFoer,
+  ugyldig: Ugyldig
+): void {
   for (const n of SPOR) {
-    spor[n].krav.forEach((k, i) => {
-      const forrige = spor[n].krav[i - 1]?.id ?? null;
+    spor[n].krav.forEach((k, i, krav) => {
+      const forrige =
+        krav
+          .slice(0, i)
+          .filter((x) => !faltFoer(k.id, x.id))
+          .at(-1)?.id ?? null;
       if (k.erstatter !== forrige)
         ugyldig(k.id, 'kravversjonene i sporet er ikke én kjede der hver erstatter den forrige');
     });
@@ -81,6 +91,7 @@ export function kontrollerSvarene(
   varsler: readonly LestVarsel[],
   besvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
+  medBortfalt: Bakover,
   sendt: GjaldtVedSvaret,
   regler: Regelsett,
   ugyldig: Ugyldig
@@ -112,7 +123,18 @@ export function kontrollerSvarene(
       const ekstraStandpunkt =
         p.art === 'rettidighet' && p.hjemmel === '34.1.2' && varselet?.hjemmel !== p.hjemmel;
       if (!varselet || ekstraStandpunkt)
-        kontrollerStandpunktet(s, p, spor, varsler, besvart, bakover, sendt, regler, ugyldig);
+        kontrollerStandpunktet(
+          s,
+          p,
+          spor,
+          varsler,
+          besvart,
+          bakover,
+          medBortfalt,
+          sendt,
+          regler,
+          ugyldig
+        );
     }
     if (varselet) continue;
     const krav = alleKrav.get(s.gjelder);
@@ -178,6 +200,7 @@ function kontrollerStandpunktet(
   varsler: readonly LestVarsel[],
   besvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
+  medBortfalt: Bakover,
   sendt: GjaldtVedSvaret,
   regler: Regelsett,
   ugyldig: Ugyldig
@@ -209,7 +232,9 @@ function kontrollerStandpunktet(
   }
   // VS-U17, VS-U29: rettidigheten av svaret på en forespørsel gjelder kravet eller begrunnelsen som svarte.
   if (p.hjemmel === '33.6.2') {
-    if (!besvart.some((f) => f.svar === p.gjelder) || !bakover(s.id, p.gjelder))
+    // Kravet som svarte, kan være trukket: innsigelsen gjelder svaret på forespørselen (VS-U88 punkt 9).
+    const svarte = besvart.some((f) => f.svar === p.gjelder && bakover(s.id, f.foresporsel));
+    if (!svarte || !medBortfalt(s.id, p.gjelder))
       ugyldig(
         s.id,
         'påberopelsen etter § 33.6.2 viser ikke til et svar på en forespørsel før svaret'
@@ -256,17 +281,27 @@ function kontrollerStandpunktet(
  * svar, og hver revisjon erstatter det forrige. To første svar eller en forgrening gjør det tvetydig
  * hvilket svar som gjelder.
  */
-export function kontrollerSvarkjedene(spor: Record<Spor, Sporutledning>, ugyldig: Ugyldig): void {
+export function kontrollerSvarkjedene(
+  spor: Record<Spor, Sporutledning>,
+  bortfaltVed: (id: string) => string | undefined,
+  ugyldig: Ugyldig
+): void {
+  // OV-U144 punkt 3: svarene på det som er falt bort, er en egen kjede.
+  const kjeden = (s: Parameters<typeof svarkjeden>[0]) =>
+    `${svarkjeden(s)} ${bortfaltVed(s.gjelder) ?? ''}`;
   for (const n of SPOR) {
     // Kravpostvarslene fylles i sporet etter kontrollene, så varslene leses av svarene. Svarene
     // bare på varselet i en kravversjon er en egen kjede (VS-U96 punkt 38).
-    const varslene = new Set(spor[n].svarPaaVarsler.map(svarkjeden));
+    const varslene = new Set(spor[n].svarPaaVarsler.map(kjeden));
     const kjedene = [
-      ...spor[n].krav.map((k) => ({ gjelder: k.id, svarene: spor[n].svar })),
+      ...spor[n].krav.map((k) => ({
+        gjelder: kjeden({ spor: n, gjelder: k.id, bareVarselet: false }),
+        svarene: spor[n].svar,
+      })),
       ...[...varslene].map((v) => ({ gjelder: v, svarene: spor[n].svarPaaVarsler })),
     ];
     for (const { gjelder, svarene } of kjedene) {
-      const paaKravet = svarene.filter((s) => svarkjeden(s) === gjelder);
+      const paaKravet = svarene.filter((s) => kjeden(s) === gjelder);
       if (!paaKravet.length) continue;
       const foerste = paaKravet.filter((s) => s.erstatter === null);
       const kjede = new Set<string>();
@@ -395,10 +430,15 @@ export function kontrollerRettingene(
 }
 
 /** SK-12: høyst ett varsel per hjemmel, utenom § 34.3.3 og § 34.4 (VS-U48, VS-U52). */
-export function kontrollerVarslene(varsler: readonly LestVarsel[], ugyldig: Ugyldig): void {
+export function kontrollerVarslene(
+  varsler: readonly LestVarsel[],
+  faltFoer: FaltFoer,
+  ugyldig: Ugyldig
+): void {
   for (const hjemmel of Object.keys(VARSELSPOR) as Varselhjemmel[]) {
     if (erKravpostvarselhjemmel(hjemmel)) continue;
-    const andre = varsler.filter((v) => v.hjemmel === hjemmel)[1];
+    const varslene = varsler.filter((v) => v.hjemmel === hjemmel);
+    const andre = varslene.find((v, i) => varslene.slice(0, i).some((x) => !faltFoer(v.id, x.id)));
     if (andre) ugyldig(andre.id, `saken har to varsler etter § ${hjemmel} (SK-12)`);
   }
 }

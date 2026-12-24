@@ -11,9 +11,12 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     iKjedenTilVarslene,
+    innsigelsenGjelderIkke,
+    uavklarteForPostene,
     type VarseletIPosten,
     type VarsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
+  import type { Standpunkt } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
@@ -34,7 +37,7 @@
     varslenesvaret,
     type Varslenesvalg,
   } from './kommandoer';
-  import { brevMedUtsagn, brevet, standpunktene } from './lesing';
+  import { brevet, brevMedUtsagn, standpunktene, standpunktetMedBrevet } from './lesing';
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
@@ -48,6 +51,7 @@
     grunntekst,
     SKJEMA,
     VARSELSVARET,
+    gjelderIkkeTekst,
     innsigelsenOmVarselet,
     standpunkttekst,
   } from './tekster';
@@ -138,9 +142,19 @@
             l.standpunkt.gjelder === p.post.id
         )?.vilkaar ?? []);
 
-  /** Oppgivelsen gjengir ordene i innsigelsen etter § 34.4 (VS-U121, MM-U50). */
-  const harInnsigelsen = (post: string): boolean =>
-    varslene.poster.find((x) => x.post.id === post)?.foer?.iTide === false;
+  const uavklarte = $derived(uavklarteForPostene(u));
+  /** VS-U132 punkt 3: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
+  const standpunktteksten = (s: Standpunkt): string => {
+    const post =
+      s.art === 'rettidighet' && s.iTide
+        ? varslene.poster.find((p) => p.post.id === s.gjelder)?.post
+        : undefined;
+    const uavklart = post && uavklarte.get(post.id);
+    return uavklart
+      ? gjelderIkkeTekst(brevet(u, uavklart.dokument)!, post.betegnelse)
+      : standpunkttekst(s, true);
+  };
+
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
       if ('grunn' in l)
@@ -159,14 +173,7 @@
             : 'gjelder' in s
               ? s.gjelder
               : '',
-        tekst: standpunkttekst(
-          s,
-          true,
-          undefined,
-          undefined,
-          false,
-          s.art === 'rettidighet' && s.iTide && harInnsigelsen(s.gjelder)
-        ),
+        tekst: standpunktteksten(s),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,
@@ -185,15 +192,7 @@
       linjer: svar.length ? svar : [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
     };
   });
-  const hovedvarseletFoer = $derived(
-    varslene.hovedvarseletFoer
-      ? {
-          iTide: varslene.hovedvarseletFoer.iTide,
-          brev: brevet(u, varslene.hovedvarseletFoer.dokument),
-          ikkeGitt: false,
-        }
-      : null
-  );
+  const hovedvarseletFoer = $derived(standpunktetMedBrevet(u, varslene.hovedvarseletFoer));
   // Brevet har ett punkt per kravpost, med betegnelsen som nøkkel (`brevtekst.ts`).
   const postpunktene = $derived(
     varslene.poster.map((p) => {
@@ -249,12 +248,6 @@
       ]),
     ])
   );
-  const foerI = (p: VarseletIPosten) =>
-    p.foer && {
-      iTide: p.foer.iTide,
-      brev: brevet(u, p.foer.dokument),
-      ikkeGitt: !p.foer.iTide,
-    };
   const virkninger: string[] = [];
   const tittel = $derived(VARSELSVARET.tittel(postenITittelen(valg, varslene.poster)));
 </script>
@@ -297,7 +290,6 @@
             () => valg.hovedvarseletITide ?? null, (x) => (valg.hovedvarseletITide = x)
           }
           godtarJustering={null}
-          ikkeGitt={false}
           varselValgfri={valgfri(lag, 'hovedkrav_varslet_i_tide')}
           varselFeil={feil(`${uid}-hovedvarsel`)}
           justeringValgfri={true}
@@ -320,6 +312,8 @@
     {#each varslene.poster as p (p.post.id)}
       {@const id = `${uid}-${p.post.id}`}
       {@const v = postvarselvalget(valg, p.post.id)}
+      {@const foer = standpunktetMedBrevet(u, p.foer)}
+      {@const uavklart = uavklarte.get(p.post.id)}
       {@const varseletGjelderHvis = gjelderHvis(p, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(p, 'justering')}
       {#snippet vilkaaret(i: Innsigelsen)}
@@ -364,7 +358,18 @@
           justeringId={`${id}-justering`}
           overskrift={`${id}-sp`}
           hjemmel={p.hjemmel}
-          foer={foerI(p)}
+          foer={p.foer &&
+            foer && {
+              ...foer,
+              gjaldtIkke: innsigelsenGjelderIkke(u, p.foer.dokument).has(p.post.id)
+                ? p.post.betegnelse
+                : null,
+            }}
+          uavklart={uavklart && {
+            brev: brevet(u, uavklart.dokument)!,
+            kravposter: uavklart.kravposter,
+            post: p.post.betegnelse,
+          }}
           bind:varsletITide={
             () => v.varsletITide,
             (x) => (valg.poster = { ...valg.poster, [p.post.id]: { ...v, varsletITide: x } })
@@ -373,7 +378,6 @@
             () => v.godtarJustering,
             (x) => (valg.poster = { ...valg.poster, [p.post.id]: { ...v, godtarJustering: x } })
           }
-          ikkeGitt={false}
           varselValgfri={valgfri(lag, 'varslet_i_tide', p.post.id)}
           varselFeil={feil(`${id}-varsel`)}
           justeringValgfri={valgfri(lag, 'godtar_justering', p.post.id)}

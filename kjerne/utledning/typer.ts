@@ -98,6 +98,32 @@ export interface Enighet {
   grunnlag: Enighetsgrunnlag;
   /** Hendelsen som holder enighetsgrunnlaget: aksepten, eller svaret ved sammenfall. */
   holder: string;
+  /** Aksepten, eller `null` ved sammenfall. */
+  aksept: string | null;
+}
+
+/**
+ * Trekket av et krav eller av påberopelsen, eller aksepten av byggherrens avslag på forholdet, som
+ * noe i saken falt bort ved (OV-U144 punkt 2).
+ */
+export interface Avslutning {
+  utsagn: string;
+  dokument: string;
+  /** Dagen det ble sendt (OV-U98). */
+  sendt: string | null;
+  art: 'trekk' | 'aksept';
+  /** Sporet til kravet som er trukket, og forholdet for aksepten. */
+  spor: Spor;
+}
+
+/** Det et element falt bort ved, og saksversjonen det falt bort i. */
+export interface Bortfall extends Avslutning {
+  versjon: number;
+  /**
+   * Dagen elementet falt bort: dagen for trekket eller aksepten, og for påberopelsen og varselet før en
+   * aksept dagen forholdet ble påberopt eller varslet på nytt (OV-U144 punkt 3).
+   */
+  fra: string | null;
 }
 
 export interface Sporutledning {
@@ -126,8 +152,6 @@ export interface Sporutledning {
    * `enighet`.
    */
   enigheterOmEldreSvar: Enighet[];
-  /** TE har trukket kravet, eller forholdet som bærer det (GR-U5, SD-02). */
-  trukket: boolean;
   /**
    * De registrerte varslene i sporet, ett per hjemmel (SK-12): § 32.2 i forholdet (VS-U34),
    * § 33.4 i fristen, § 34.1.2 og § 34.1.3 i vederlaget (OV-U5, OV-U25).
@@ -138,6 +162,11 @@ export interface Sporutledning {
    * journalen. Saken kan ha flere (VS-U48, VS-U52); bare vederlaget har dem.
    */
   kravpostvarsler: LestVarsel[];
+  /**
+   * Varslene som falt bort før et nytt varsel etter samme bestemmelse også falt bort (OV-U144). Bare i
+   * `Utledning.bortfalt`, for ellers har saken høyst ett varsel per bestemmelse (SK-12).
+   */
+  tidligereVarsler: LestVarsel[];
   /**
    * Byggherrens svar på et varsel i vederlaget som står alene, i rekkefølgen i journalen.
    * `gjelder` er varselet (VS-U87 punkt 30–35, VS-U79). Svarene på hvert
@@ -255,12 +284,20 @@ export interface Utledning {
   datoerVedSvar: Record<string, DatoVedSvar[]>;
   /**
    * MM-U43 punkt 9: elementer i et registrert brev
-   * som strider mot en enighet eller mot at saken er lukket. Brevet bevares og
+   * som strider mot en enighet eller mot at saken er sperret. Brevet bevares og
    * vises, elementet har ingen virkning på utfallet, og ingenting sperres. Det er
    * appens vurdering, atskilt fra det parten sa (HF-U2, MM-U12 (opphevet av MM-U50)).
    */
   utenVirkning: { element: string; hendelse: string; grunn: string }[];
+  /** Sporene med det som står. Det som er falt bort, står i `bortfalt` (OV-U144). */
   spor: Record<Spor, Sporutledning>;
+  /**
+   * OV-U144 punkt 2: kravene, varslene og svarene som er falt bort, med enighetene om dem. Ingen regel
+   * regner et nytt krav eller svar av dem; visningen viser dem.
+   */
+  bortfalt: Record<Spor, Sporutledning>;
+  /** Trekket eller aksepten hvert element i `bortfalt` falt bort ved, etter ID-en. */
+  bortfall: Record<string, Bortfall>;
   /**
    * GR-U7: byggherren har godkjent forholdet uten virksom preklusjon etter
    * § 32.2, eller frafalt pålegget, etter brevet eller enigheten om det. Venter en ny
@@ -269,13 +306,14 @@ export interface Utledning {
    */
   forholdAvklart: boolean;
   /**
-   * HF-U35 punkt 9, HF-U37: TE har godtatt et svar på påberopelsen som avslår forholdet, også
-   * subsidiært til en påberopt preklusjon. Saken er lukket.
+   * HF-U35 punkt 9, HF-U37: TE har godtatt byggherrens avslag på forholdet, også subsidiært til en
+   * påberopt preklusjon, og byggherren har ikke svart noe annet enn avslag etterpå. Det sperrer ikke
+   * for nye brev (OV-U144).
    */
   forholdAvvist: boolean;
   /**
    * EO-U49 punkt 9 og 12: saken inngår i en endringsordre byggherren har sendt i en EO-sak, etter
-   * henvisningsraden i saken (#2998). Saken er lukket. Merket i visningen leses av denne, og ingen
+   * henvisningsraden i saken (#2998). Saken er sperret. Merket i visningen leses av denne, og ingen
    * regel leser merket (EO-U13).
    */
   inngaarIEndringsordre: InngaarIEndringsordre | null;
@@ -331,6 +369,11 @@ export type Henvisning = Utsagn<'foresporselssvar' | 'innlegg'>;
 export type Ugyldig = (id: string, grunn: string) => void;
 /** `fra` viser til `til` med lavere saksversjon. */
 export type Bakover = (fra: string, til: string) => boolean;
+/**
+ * `til` var falt bort før `fra` ble skrevet, eller falt bort med brevet `fra` står i, som når
+ * forholdet påberopes på nytt (OV-U144). For trekket og aksepten den falt bort ved, sto den.
+ */
+export type FaltFoer = (fra: string, til: string) => boolean;
 /** Dagen som gjaldt for varselet eller kravet `v` da svaret `svar` ble sendt (`datoEtterRettingene`). */
 export type GjaldtVedSvaret = (
   v: Pick<Krav, 'id' | 'dokument'>,
@@ -372,8 +415,11 @@ export interface Sporskontroller {
   leserDatoen: boolean;
   /** TE kan godta svaret i sporet som ellers kan godtas (`svarIkkeGodtatt`). */
   svaretKanGodtas(u: Utledning): boolean;
-  /** Lesereglene i 4.2 for utsagnene i saken som er sporets egne, som forespørselen i fristen. */
-  saken(s: Saksutsagn, bakover: Bakover, ugyldig: Ugyldig): void;
+  /**
+   * Lesereglene i 4.2 for utsagnene i saken som er sporets egne, som forespørselen i fristen. `stod` er
+   * `bakover` for det som ikke var falt bort (OV-U144).
+   */
+  saken(s: Saksutsagn, bakover: Bakover, stod: Bakover, ugyldig: Ugyldig): void;
 }
 
 /** Utsagnene i saken en kontroll i sporet (`Sporskontroller.saken`) kan lese. */

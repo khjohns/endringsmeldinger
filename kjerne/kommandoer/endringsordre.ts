@@ -6,6 +6,8 @@
  * (`henvisningsrad`). Postene og avslagene prøves i `poster.ts` (#2999 del 2).
  */
 
+import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
+import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
 import type { LestAnnenSak } from './bestridelse.ts';
 import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
 import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
@@ -50,7 +52,6 @@ import {
 import {
   forholdetErEnEndring,
   forholdetErIkkeBesvartEllerAvslaatt,
-  kanInngaaIEo,
 } from '../spor/forhold/utledning.ts';
 import {
   avvis,
@@ -253,18 +254,19 @@ function hindrer(
       ),
     };
   }
-  if (u.forholdAvvist)
-    return {
-      avvisning: avvis(
-        'FORHOLD_AVVIST',
-        `Totalentreprenøren har godtatt avslaget på forholdet i ${omtalt}, og saken er lukket.`
-      ),
-    };
-  if (u.spor.forhold.trukket)
+  // OV-U146 punkt 3.
+  if (paaberopelsenErTrukket(u))
     return {
       avvisning: avvis(
         'KRAV_TRUKKET',
-        `Totalentreprenøren har trukket forholdet i ${omtalt}, og saken er lukket.`
+        `Totalentreprenøren har trukket påberopelsen i ${omtalt}, og saken er avsluttet. Den kan tas med når den er åpen igjen.`
+      ),
+    };
+  if (avsluttetAvTe(u))
+    return {
+      avvisning: avvis(
+        'FORHOLD_AVVIST',
+        `Totalentreprenøren har godtatt avslaget på forholdet i ${omtalt}, og saken er avsluttet. Den kan tas med når den er åpen igjen.`
       ),
     };
   const krav = u.spor.forhold.gjeldendeKrav;

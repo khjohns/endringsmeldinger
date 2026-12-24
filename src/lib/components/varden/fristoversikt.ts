@@ -19,6 +19,7 @@ import {
   utregningIFristen,
 } from '#kjerne/spor/frist/format.ts';
 import type { Krav, Standpunkt, Svar } from '#kjerne/typer.ts';
+import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import { partstekstene } from './blanketten';
@@ -92,7 +93,7 @@ export function kravetOgSvaretIFristen(
   u: Utledning,
   alle: Brevet[]
 ): KravetOgSvaretIFristen | null {
-  const s = u.spor.frist;
+  const s = slikDenVises(u).spor.frist;
   const krav = s.gjeldendeKrav;
   if (!krav) return null;
   const brev = (id: string) => alle.find((b) => b.id === id) ?? null;
@@ -225,7 +226,7 @@ export function kravdagene(
   u: Utledning
 ): Map<string, { nummer: string | null; navn: string; dager: number }[]> {
   return new Map(
-    u.spor.frist.krav.map((k) => [
+    alleKravene(u, 'frist').map((k) => [
       k.dokument,
       innholdIFristen(k).frister.map((f) => ({
         nummer: f.nummer ?? null,

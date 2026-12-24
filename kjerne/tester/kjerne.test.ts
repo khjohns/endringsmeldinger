@@ -2411,7 +2411,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     });
     expect(grunner(journal), 'forutsetning: leseren forstår raden').toEqual([]);
     const etter = utledet(journal);
-    expect(etter.spor.forhold.trukket).toBe(false);
+    expect(etter.spor.forhold.krav, 'påberopelsen står').toHaveLength(1);
     expect(etter.ikkeVurderteBrev).toEqual([varselet.event_id]);
     expect(Object.keys(etter.spor.frist.varsler), 'varselet har fortsatt virkning (OV-U5)').toEqual(
       ['33.4']
