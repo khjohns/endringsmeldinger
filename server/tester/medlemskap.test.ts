@@ -265,20 +265,81 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
       expect(await aktive(p.id)).toEqual([fast.subjekt]);
     });
 
-    it('en liste med nyere merker, men et `hentet` som ikke har passert den lagrede, er uavklart og gjør ikke den lagrede fersk uten å gjøre medlemmet aktivt', async () => {
+    it('en liste med nyere merker skrives også når basens klokke har stått stille eller gått tilbake (#3421)', async () => {
       const p = await prosjekt();
       const [fast, tilbake] = [medlem(), medlem()];
       const hentet = sekunder(-5);
-      expect(await synk(p, [fast, tilbake], sekunder(-6))).toBe(true);
-      expect(await synk(p, [fast], hentet)).toBe(true);
-      for (const senere of [hentet, sekunder(-7)])
-        expect(
-          await synkMedMerker(p, [fast, tilbake], senere, await nyeHentemerker(kjoeretid.pool))
-        ).toEqual({ skrevet: false, uavklart: true, deaktivert: 0 });
-      expect((await synkrad(p.id)).synced_at.getTime()).toBe(hentet.getTime());
-      expect(await synk(p, [fast, tilbake], new Date(hentet.getTime() + 1))).toBe(true);
-      expect(await aktive(p.id)).toEqual([fast.subjekt, tilbake.subjekt].sort());
+      for (const senere of [hentet, hentet, sekunder(-7)]) {
+        expect(await synk(p, [fast], senere)).toBe(true);
+        expect(await aktive(p.id)).toEqual([fast.subjekt]);
+        expect(await synk(p, [fast, tilbake], senere)).toBe(true);
+        expect(await aktive(p.id)).toEqual([fast.subjekt, tilbake.subjekt].sort());
+      }
     });
+
+    // Merkene er tatt i rekkefølge: `foerFjerningen` begynner alltid først.
+    it.each<[string, (m: number[]) => [Hentemerker, Hentemerker], boolean]>([
+      [
+        'etter hverandre',
+        ([a, b, c, d]) => [
+          { foer: a, etter: b },
+          { foer: c, etter: d },
+        ],
+        false,
+      ],
+      [
+        'over hverandre',
+        ([a, b, c, d]) => [
+          { foer: a, etter: c },
+          { foer: b, etter: d },
+        ],
+        true,
+      ],
+      [
+        'den ene inne i den andre',
+        ([a, b, c, d]) => [
+          { foer: a, etter: d },
+          { foer: b, etter: c },
+        ],
+        true,
+      ],
+    ])(
+      'to hentinger %s med lik klokke: en liste fra før fjerningen gir ikke personen tilgangen tilbake (DL-U17 punkt 7, #3421)',
+      async (_, ordne, overlapper) => {
+        const hentet = sekunder(-5);
+        const [fast, fjernet] = [medlem(), medlem()];
+        const lag = async () => {
+          const p = await prosjekt();
+          expect(await synk(p, [fast, fjernet], hentet)).toBe(true);
+          const [foer, etter] = ordne([await merke(), await merke(), await merke(), await merke()]);
+          return {
+            p,
+            foerFjerningen: () => synkMedMerker(p, [fast, fjernet], hentet, foer),
+            etterFjerningen: () => synkMedMerker(p, [fast], hentet, etter),
+          };
+        };
+
+        const nyest = await lag();
+        expect((await nyest.etterFjerningen()).skrevet).toBe(true);
+        expect(await nyest.foerFjerningen()).toEqual({
+          skrevet: false,
+          uavklart: overlapper,
+          deaktivert: 0,
+        });
+        expect(await aktive(nyest.p.id)).toEqual([fast.subjekt]);
+
+        const eldst = await lag();
+        expect((await eldst.foerFjerningen()).skrevet).toBe(true);
+        expect(await eldst.etterFjerningen()).toEqual({
+          skrevet: !overlapper,
+          uavklart: overlapper,
+          deaktivert: overlapper ? 0 : 1,
+        });
+        // En uavklart liste hentes på nytt, og da er personen ute.
+        if (overlapper) expect(await synk(eldst.p, [fast], hentet)).toBe(true);
+        expect(await aktive(eldst.p.id)).toEqual([fast.subjekt]);
+      }
+    );
 
     it('synkroniseringen henter på nytt når en annen liste ble skrevet mens den hentet, så et medlem fjernet i Catenda blir inaktivt', async () => {
       const p = await prosjekt();
@@ -309,7 +370,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         skrevet: true,
         medlemmer: 1,
         deaktivert: 1,
-        hentet: expect.any(Date),
       });
       expect(await aktive(p.id)).toEqual([fast.subjekt]);
     });
@@ -1279,7 +1339,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         skrevet: true,
         medlemmer: 1,
         deaktivert: 0,
-        hentet: expect.any(Date),
       });
       expect(hentetFra).toEqual([p.catenda]);
       expect(await aktive(p.id)).toEqual([a.subjekt]);
@@ -1300,7 +1359,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         skrevet: true,
         medlemmer: 1,
         deaktivert: 1,
-        hentet: expect.any(Date),
       });
       // En liste hentet før den lagrede skrives ikke, og teller 0 (DL-U17 punkt 7).
       const eldreMerker = await nyeHentemerker(kjoeretid.pool);

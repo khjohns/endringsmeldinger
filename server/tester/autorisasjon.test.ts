@@ -36,11 +36,16 @@ import {
   type Kontraktstilgang,
   type Catenda,
 } from '../autorisasjon.ts';
-import { FORSOEK_VED_UAVKLART, type Medlem as Medlemsrad } from '../medlemskap.ts';
+import {
+  FORSOEK_VED_UAVKLART,
+  synkroniserMedlemskap,
+  type Medlem as Medlemsrad,
+} from '../medlemskap.ts';
 import {
   catendaBruker,
   iTransaksjon,
   kopierMigrertTestbase,
+  nyeHentemerker,
   settInn,
 } from './sqlserver_migrert.ts';
 import {
@@ -513,30 +518,64 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       expect(t.synkronisert).not.toHaveProperty('hentet');
     });
 
-    it('er listen i basen etter hentingen eldre enn hentingen, gir det 503 (#858 punkt 1)', async () => {
-      const p = await prosjekt({ liste: 'gammel' });
-      const m = await medlem(p);
-      const { catenda } = catendaMed({}, async () => [
-        { subjekt: m.subjekt, navn: '', rolle: 'member' },
-      ]);
-      let kallTilAlderen = 0;
-      const pool = medRundt(kjoeretid.pool, 'koe_api.medlemsliste_alder', async (kjoer) => {
-        const svar = await kjoer();
-        const rad = (svar as { recordset: { hentet: Date; alder_sekunder: number }[] })
-          .recordset[0];
-        if (++kallTilAlderen > 1 && rad)
-          Object.assign(rad, { hentet: new Date(0), alder_sekunder: 0 });
-        return svar;
-      });
-      const logg = vi.spyOn(console, 'error').mockImplementation(() => {});
-      try {
-        expect(await nektet(tilgang(m, p.id, { catenda, pool }))).toEqual({
-          status: 503,
-          error: 'ACCESS_UNAVAILABLE',
+    describe('når noe endres mellom skrivingen av listen og gjenlesingen', () => {
+      /** Kjører `endring` rett før alderen leses etter hentingen. */
+      const foerGjenlesingen = (endring: () => Promise<unknown>) => {
+        let kallTilAlderen = 0;
+        return medRundt(kjoeretid.pool, 'koe_api.medlemsliste_alder', async (kjoer) => {
+          if (++kallTilAlderen === 2) await endring();
+          return kjoer();
         });
-      } finally {
-        logg.mockRestore();
-      }
+      };
+      const oppsett = async () => {
+        const p = await prosjekt({ liste: 'gammel' });
+        const m = await medlem(p);
+        const rad = { subjekt: m.subjekt, navn: '', rolle: 'member' as const };
+        const { catenda } = catendaMed({}, async () => [rad]);
+        return { p, m, rad, catenda };
+      };
+
+      it.each([
+        ['med personen gir tilgang', true, 'member'],
+        ['uten personen gir 403', false, { status: 403, error: 'FORBIDDEN' }],
+      ] as const)(
+        'en nyere liste %s, også når basens klokke har gått tilbake (DL-U17 punkt 7, #3421)',
+        async (_, erMed, forventet) => {
+          const { p, m, rad, catenda } = await oppsett();
+          const pool = foerGjenlesingen(async () => {
+            const { skrevet } = await synkroniserMedlemskap(kjoeretid.pool, {
+              prosjekt: p.id,
+              catendaProsjekt: p.catenda,
+              hentet: new Date(Date.now() - 60_000),
+              merker: await nyeHentemerker(kjoeretid.pool),
+              medlemmer: erMed ? [rad] : [],
+            });
+            expect(skrevet).toBe(true);
+          });
+          const forsoek = tilgang(m, p.id, { catenda, pool });
+          expect(erMed ? (await forsoek).rolle : await nektet(forsoek)).toEqual(forventet);
+        }
+      );
+
+      it('endres koblingen, gir det 503 (DL-U17 punkt 9)', async () => {
+        const { p, m, catenda } = await oppsett();
+        const pool = foerGjenlesingen(() =>
+          r()
+            .input('p', sql.NVarChar(100), p.id)
+            .query(
+              'UPDATE koe.catenda_project_configs SET catenda_project_id = NEWID() WHERE internal_project_id = @p'
+            )
+        );
+        const logg = vi.spyOn(console, 'error').mockImplementation(() => {});
+        try {
+          expect(await nektet(tilgang(m, p.id, { catenda, pool }))).toEqual({
+            status: 503,
+            error: 'ACCESS_UNAVAILABLE',
+          });
+        } finally {
+          logg.mockRestore();
+        }
+      });
     });
 
     it('er listen fersk, følger ingen synkronisering tilgangen (#825 punkt 7)', async () => {
