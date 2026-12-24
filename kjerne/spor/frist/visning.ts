@@ -157,7 +157,10 @@ function fristeneIEnigheten(
   });
 }
 
-const utenId = <F extends MedId>({ id: _, ...f }: F): Omit<F, 'id'> => f;
+const utenId = <D>({ betegnelse, dager }: { betegnelse: string; dager: D }) => ({
+  betegnelse,
+  dager,
+});
 
 export function fristenISakslisten(u: Utledning): FristenISakslisten {
   const s = slikDenVises(u).spor.frist;
@@ -170,7 +173,10 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
     enighet:
       s.enighet && virkning
         ? {
-            frister: fristeneIEnigheten(u, s.enighet, sist).map(utenId),
+            frister: fristeneIEnigheten(u, s.enighet, sist).map((f) => ({
+              ...utenId(f),
+              ...(f.avslaatt && { avslaatt: f.avslaatt }),
+            })),
             virkning,
           }
         : null,
