@@ -2,6 +2,8 @@
 // Den er ikke en uavhengig lesning: Den er skrevet av økta som skrev teksten.
 import { type Brev, type Dag, type Forloep, type Leser, type PostSvar, type Svar, UAVKLART, type Utsagn, type Varsel } from './format.ts';
 
+/** Svarene på de to spørsmålene om beløpet, til bruk når rekkefølgen ikke er gitt. */
+type MedSvarene = PostSvar & { svarene: unknown };
 type Sagt = Utsagn & { dag: Dag; fraBrev: string };
 const FOELGEN: Record<string, 'tapt' | 'begrenset' | 'ingen'> = { '32.2': 'tapt', '33.4': 'tapt', '33.6.1': 'begrenset', '33.6.2': 'tapt', '34.1.2': 'tapt', '34.1.3': 'begrenset', '34.3.3': 'begrenset', '34.4': 'ingen' };
 const siste = <T>(x: T[]): T | undefined => x.at(-1);
@@ -57,7 +59,8 @@ function iRekkefoelge(brev: Brev[]): Svar {
     if (status.every(([, x]) => x.status === 'godtatt'))
       // Hele kravposten er tapt når innsigelsen mot hvert varsel etter en bestemmelse som gir tap, er godtatt.
       avklart = !status.length ? enige : status.some(([v]) => { const pkt = v.split(':')[0]; return FOELGEN[pkt] === 'tapt' && varsler.every((x) => !x.startsWith(`${pkt}:`) || x in innsigelser); }) ? 0 : enigeOm('hvisForSent');
-    poster[p.id] = { innsigelser, spoersmaal: spoersmaal.sort(), enigeHvisITide: enige, avklart };
+    const sistOppgitt = (['beloep', 'hvisForSent'] as const).map((t) => siste(svarene.filter((u) => u[t]?.[p.id] !== undefined))?.[t]![p.id] ?? null);
+    poster[p.id] = { innsigelser, spoersmaal: spoersmaal.sort(), enigeHvisITide: enige, avklart, svarene: sistOppgitt } as MedSvarene;
   }
   return { krav: krav.versjon, poster, sum: Object.values(poster).reduce((s, p) => s + ((p.avklart as number | null) ?? 0), 0), endringsordre };
 }
@@ -80,17 +83,22 @@ function rekkefoelger(brev: Brev[]): Brev[][] {
 }
 const ord = (x: unknown) => JSON.stringify(x);
 function slaaSammen(alle: Svar[]): Svar {
-  if (alle.length === 1) return alle[0];
+  for (const s of alle.length === 1 ? alle : []) { for (const p of Object.values(s.poster)) delete (p as Partial<MedSvarene>).svarene; return s; }
   const felles = <T, R>(x: T[], hvis: (v: T[]) => R): T | R => (x.every((v) => ord(v) === ord(x[0])) ? x[0] : hvis(x));
   const uavklart = () => UAVKLART;
   const krav = felles(alle.map((s) => s.krav), uavklart);
   if (krav === UAVKLART) return { krav, poster: {}, sum: 0, endringsordre: alle[0].endringsordre };
   const poster = Object.fromEntries(Object.keys(alle[0].poster).map((id): [string, PostSvar] => {
-    const p = alle.map((s) => s.poster[id]);
+    const p = alle.map((s) => s.poster[id]) as MedSvarene[];
+    const ulike = (g: (x: MedSvarene) => unknown) => p.some((x) => ord(g(x)) !== ord(g(p[0])));
     const varsler = [...new Set(p.flatMap((x) => Object.keys(x.innsigelser)))];
     return [id, {
       innsigelser: Object.fromEntries(varsler.map((v) => [v, felles(p.map((x) => (x.innsigelser as Record<string, { status: 'åpen'; datoer: Dag[] }>)[v] ?? null), () => ({ status: UAVKLART, datoer: UAVKLART }))])) as PostSvar['innsigelser'],
-      spoersmaal: felles(p.map((x) => x.spoersmaal), uavklart), enigeHvisITide: felles(p.map((x) => x.enigeHvisITide), uavklart), avklart: felles(p.map((x) => x.avklart), () => null),
+      // Løsningen spør også når svaret om varselet ikke er avklart.
+      spoersmaal: [...new Set([...p.flatMap((x) => x.spoersmaal as Varsel[]), ...varsler.filter((v) => ulike((x) => (x.innsigelser as Record<string, unknown>)[v] === undefined)) as Varsel[]])].sort(),
+      enigeHvisITide: felles(p.map((x) => x.enigeHvisITide), uavklart),
+      // Er ett av svarene om kravposten ikke avklart, er heller ikke kravposten det.
+      avklart: ulike((x) => [x.svarene, Object.entries(x.innsigelser).map(([v, i]) => [v, (i as { status: string }).status])]) ? null : felles(p.map((x) => x.avklart), () => null),
     }];
   }));
   return { krav, poster, sum: Object.values(poster).reduce((s, p) => s + ((p.avklart as number | null) ?? 0), 0), endringsordre: felles(alle.map((s) => s.endringsordre), uavklart) };
