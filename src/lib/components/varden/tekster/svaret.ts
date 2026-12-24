@@ -545,10 +545,9 @@ export const SVARET_UTENFOR = haerdet({
   forbeholdet: 'Brevet får et forbehold om at forholdet gir grunnlag for kravet.',
   visTil: 'Vis til et tidligere svar',
   fjern: 'Fjern henvisningen',
-  // U-9 i BF-08: feltene nevner brevet for gjeldende versjon. LV-U42: omtalen av registrert
-  // korrespondanse har alt datoen den ble sendt.
+  // U-9 i BF-08: feltene nevner brevet for gjeldende versjon.
   henvisningen: (b: Brevref & { sendt: string | null }) =>
-    `Vis til svaret du har gitt på påberopelsen i ${b.nummer === null && b.omtale ? b.omtale : `${brevref(b)} av ${dato(b.sendt ?? b.registrert)}`}.`,
+    `Vis til svaret du har gitt på påberopelsen i ${brevrefMedDatoen(b, b.sendt ?? b.registrert)}.`,
   henvisningenUten: 'Vis til svaret du har gitt på påberopelsen.',
   // U-9 i BF-08: et svar på en tidligere versjon er ikke et svar på gjeldende versjon.
   hjelpEldre: (gjeldende: Brevref, eldre: Brevref) =>

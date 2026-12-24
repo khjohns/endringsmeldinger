@@ -128,15 +128,13 @@ export const prosjektkobling = async (pool: Pool, prosjekt: string): Promise<str
   (await lesKobling(pool, prosjekt))?.catendaProsjekt ?? null;
 
 /**
- * Utfallet av en synkronisering: om listen ble skrevet, hvor mange den hadde, hvor
- * mange medlemskap den gjorde inaktive (0 når den ikke ble skrevet), og `hentet`,
- * basens klokke før den siste hentingen.
+ * Utfallet av en synkronisering: om listen ble skrevet, hvor mange den hadde, og hvor
+ * mange medlemskap den gjorde inaktive (0 når den ikke ble skrevet).
  */
 export interface Synkronisering {
   skrevet: boolean;
   medlemmer: number;
   deaktivert: number;
-  hentet: Date;
 }
 
 /**
@@ -183,7 +181,7 @@ export async function synkroniserKobling(
       merker: { foer: foer.merke, etter: etter.merke },
       medlemmer,
     });
-    if (!uavklart) return { ...utfall, medlemmer: medlemmer.length, hentet: foer.hentet };
+    if (!uavklart) return { ...utfall, medlemmer: medlemmer.length };
   }
   throw new UavklartRekkefoelge(
     'Medlemslisten ble hentet samtidig med en annen liste hver gang, og rekkefølgen er uavklart'

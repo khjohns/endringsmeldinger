@@ -344,6 +344,33 @@ azd env set BILDETAG <forrige commit>
 azd provision
 ```
 
+### Brevene som går tapt
+
+Kjør denne mot basen med feilen, som databaseeieren. Ingen andre kan kjøre den. Tidspunktet er
+det samme som i `az sql db restore`, i UTC og på den samme formen. En annen form avvises:
+
+```sql
+EXEC koe_drift.brev_etter_tidspunkt '2027-01-31T13:45:00';
+```
+
+Den endrer ingenting og viser ikke navn på personer, titler på saker eller innholdet i brevene.
+Svaret er to tabeller:
+
+1. **Brevene**, for alle kontraktene. `brev` er filnavnet i Catenda, og de fire `catenda_`-kolonnene
+   er stedet. `side` er parten som sendte brevet, `TE`
+   (totalentreprenøren) eller `BH` (byggherren).
+   - `gaar_tapt` er `kanskje` for et brev fra det siste minuttet før tidspunktet. Det kan være
+     lagret i basen etter tidspunktet. Kjør den samme spørringen mot kopien når den er laget. Et brev
+     som også står der, er ikke tapt.
+   - `levering` er `ikke levert` når løsningen ikke har fått bekreftet at brevet er kommet til Catenda.
+     Se likevel etter det der.
+   - `registrert brev` er et brev som er sendt utenfor løsningen og registrert med vedlegg. Bare
+     vedleggene ligger i Catenda.
+2. **Et antall per kontrakt**: brevene, brevene som ikke er levert, rettingene av registrerte brev
+   som ikke selv er et brev, og de nye sakene. Alle kontraktene er med, også de uten brev.
+
+Interne notater, utkast, vedlegg som ikke er sendt, og svar til godkjenning er ikke med.
+
 ### Gjenopprette basen
 
 Gjenopprettingen lager en ny base på samme tjener og overskriver ikke den gamle
