@@ -6,6 +6,14 @@ import { erRegistrert } from '../format/leser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
+import {
+  alleKravene,
+  harInnhold,
+  kravetErTrukketForSeg,
+  paaberopelsenErTrukket,
+  varsleneI,
+  varsletPaaNytt,
+} from './bortfallet.ts';
 import { svaretSomKanGodtas } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type { Utledning } from './typer.ts';
@@ -13,7 +21,7 @@ import type { Utledning } from './typer.ts';
 /**
  * Om enigheten i sporet har virkning (GR-U7, MM-U3 (opphevet av MM-U50)): `betinget` til vilkåret
  * er oppfylt, `virksom` når det er det, og `uten_virkning` når forholdet er
- * avvist ved enighet eller kravet er trukket (KA-U6). `null` uten enighet.
+ * avvist ved enighet. `null` uten enighet om et krav som står.
  */
 export function enighetensVirkning(
   u: Utledning,
@@ -21,8 +29,7 @@ export function enighetensVirkning(
 ): 'betinget' | 'virksom' | 'uten_virkning' | null {
   const e = u.spor[spor].enighet;
   if (!e) return null;
-  if (erKravspor(spor) && (forholdetErAvvistVedEnighet(u) || u.spor[spor].trukket))
-    return 'uten_virkning';
+  if (erKravspor(spor) && forholdetErAvvistVedEnighet(u)) return 'uten_virkning';
   return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
 }
 
@@ -35,11 +42,11 @@ export function enighetensVirkning(
  * en opplysning i visningen, og ingen regel sperrer etter det (MM-U34 punkt 12).
  */
 export function kraveneErAvgjort(u: Utledning): boolean {
-  const sendt = (n: Kravspor) => u.spor[n].krav.length > 0;
+  const staar = (n: Kravspor) => u.spor[n].krav.length > 0;
   return (
     u.forholdAvklart &&
-    KRAVSPOR.some(sendt) &&
-    KRAVSPOR.every((n) => !sendt(n) || u.spor[n].trukket || enighetensVirkning(u, n) === 'virksom')
+    KRAVSPOR.some((n) => staar(n) || kravetErTrukketForSeg(u, n)) &&
+    KRAVSPOR.every((n) => !staar(n) || enighetensVirkning(u, n) === 'virksom')
   );
 }
 
@@ -55,18 +62,27 @@ export function paaberopelseFor(
   svar: Pick<Svar, 'spor' | 'gjelder'> & { paaberopelse?: string | null },
   u: Utledning
 ): Krav | null | undefined {
-  if (!erKravspor(svar.spor)) return u.spor.forhold.krav.find((k) => k.id === svar.gjelder);
-  if (svar.paaberopelse) return u.spor.forhold.krav.find((k) => k.id === svar.paaberopelse);
+  const id = erKravspor(svar.spor) ? svar.paaberopelse : svar.gjelder;
+  // Svaret står med påberopelsen det ble regnet mot, også når den er falt bort (OV-U144).
+  if (id) return alleKravene(u, 'forhold').find((k) => k.id === id);
   return u.spor.forhold.gjeldendeKrav;
 }
 
 /**
- * Saken er lukket, og et svar eller en aksept i sporet avvises (`strid`): TE har godtatt et svar
- * som avslår forholdet (HF-U35 punkt 9, HF-U37), eller saken inngår i en endringsordre byggherren
- * har sendt (EO-U49 punkt 9 og 12). Et trukket forhold lukker hvert spor gjennom `trukket` (GR-U5).
+ * OV-U144 punkt 3: totalentreprenøren har godtatt avslaget på forholdet, og verken et krav eller et
+ * varsel i kravsporene sendt en senere dag står. Forholdet må da påberopes på nytt før et krav sendes fra
+ * løsningen, også når det er varslet på nytt etter punkt 32.2.
  */
-export const sporetErLukket = (u: Utledning): boolean =>
-  u.forholdAvvist || u.inngaarIEndringsordre !== null;
+export const maaPaaberopesPaaNytt = (u: Utledning): boolean =>
+  u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n]));
+
+/**
+ * OV-U144 punkt 2: totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet, og
+ * verken et krav eller et varsel sendt en senere dag står, heller ikke varselet etter punkt 32.2
+ * (OV-U147). Det sperrer ikke for nye brev.
+ */
+export const avsluttetAvTe = (u: Utledning): boolean =>
+  paaberopelsenErTrukket(u) || (maaPaaberopesPaaNytt(u) && !varsletPaaNytt(u));
 
 /**
  * Svaret er registrert korrespondanse. Beslutningsgrunnlaget er da appens vurdering
@@ -80,22 +96,39 @@ export function vurdertVedRegistreringen(u: Utledning, svarId: string): boolean 
 }
 
 /** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
-export const harVarsel = (u: Utledning, spor: Spor): boolean =>
-  Object.keys(u.spor[spor].varsler).length > 0 || u.spor[spor].kravpostvarsler.length > 0;
+export const harVarsel = (u: Utledning, spor: Spor): boolean => varsleneI(u.spor[spor]).length > 0;
 
 /**
- * Sporet har et krav byggherren ikke har svart på, kravet er ikke trukket, og saken er
- * ikke lukket, så et svar ville blitt godtatt (HF-U35 punkt 9). En ny påberopelsesversjon etter et
- * frafall venter på svar (GR-U23).
+ * MM-U34 punkt 20: byggherren kan la en endringsordre omfatte hele KOE-saken når
+ * forholdet er sendt, også uten registrert enighet. Unntatt er en avsluttet sak, til den er åpen
+ * igjen (OV-U146 punkt 3). En godtatt preklusjon hindrer ikke (HF-U35 punkt 10).
+ * Et frafall etter § 32.3 c hindrer ikke (GR-U28). En sak som alt inngår i en sendt
+ * endringsordre, kan ikke tas med (EO-U49 punkt 7 og 8).
  */
-export function venterPaaSvar(u: Utledning, spor: Spor): boolean {
-  const s = u.spor[spor];
-  return s.gjeldendeKrav !== null && s.gjeldendeSvar === null && !s.trukket && !sporetErLukket(u);
+export function kanInngaaIEo(u: Utledning): boolean {
+  return (
+    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && u.inngaarIEndringsordre === null
+  );
 }
 
 /**
- * MM-U24, KA-U92: svaret TE kan godta i sporet (`svaretSomKanGodtas`), står uten enighet, kravet er
- * ikke trukket, og sporet er ikke lukket, så TE kan fortsatt godta det, og svaret er et TE kan
+ * Sporet har et krav byggherren ikke har svart på, og saken inngår ikke i en endringsordre. En ny
+ * påberopelsesversjon etter et frafall venter på svar (GR-U23), men ikke når totalentreprenøren har
+ * godtatt avslaget på den forrige (KA-U92).
+ */
+export function venterPaaSvar(u: Utledning, spor: Spor): boolean {
+  const s = u.spor[spor];
+  return (
+    s.gjeldendeKrav !== null &&
+    s.gjeldendeSvar === null &&
+    !(spor === 'forhold' && u.forholdAvvist) &&
+    u.inngaarIEndringsordre === null
+  );
+}
+
+/**
+ * MM-U24, KA-U92: svaret TE kan godta i sporet (`svaretSomKanGodtas`), står uten enighet, og saken
+ * inngår ikke i en endringsordre, så TE kan fortsatt godta det, og svaret er et TE kan
  * godta (`Sporskontroller.svaretKanGodtas`).
  */
 export function svarIkkeGodtatt(u: Utledning, spor: Spor): boolean {
@@ -104,8 +137,7 @@ export function svarIkkeGodtatt(u: Utledning, spor: Spor): boolean {
   return (
     svaret !== null &&
     enighetenOm(s, svaret) === null &&
-    !s.trukket &&
-    !sporetErLukket(u) &&
+    u.inngaarIEndringsordre === null &&
     kontrollerI(spor).svaretKanGodtas(u)
   );
 }

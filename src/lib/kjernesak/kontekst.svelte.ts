@@ -100,6 +100,17 @@ export { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
 export { brevtraaden, type Brevtilstand, type BrevetISporet } from '#kjerne/utledning/visning.ts';
 /** Lukkingen nå og ved et sendt brev, for Varden (GR-U27, MM-U50). */
 export { avsluttetAvTe, avsluttetAvTeFoer } from '#kjerne/utledning/visning.ts';
+/** Kravet eller påberopelsen er trukket, og ikke noe nytt er sendt (GR-U25, OV-U144). */
+export { erTrukket } from '#kjerne/utledning/visning.ts';
+/** Utledningen med det som er falt bort der visningen viser det (OV-U144). Handlingene leser ikke den. */
+export {
+  alleKravene,
+  beggeDelene,
+  bortfalletISporet,
+  nesteIRekken,
+  slikDenVises,
+  varseletMedId,
+} from '#kjerne/utledning/visning.ts';
 
 /** Om TE kan anse byggherrens avslag som pålegg om forsering, for Varden (FO-U1, #2120). */
 export { forseringKanVelges } from '#kjerne/utledning/visning.ts';

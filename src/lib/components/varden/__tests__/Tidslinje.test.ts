@@ -89,6 +89,68 @@ describe('Tidslinje', () => {
     });
   });
 
+  it.each([
+    [
+      '34.3.3',
+      ['P1 Graving'],
+      'varselet etter punkt 34.3.3 kom for sent',
+      'For kravpost: P1 Graving',
+    ],
+    [
+      '34.4',
+      ['P1 Graving', 'P2 Spunting'],
+      'totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4)',
+      'For kravpostene: P1 Graving og P2 Spunting',
+    ],
+    [
+      '34.4',
+      [],
+      'totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4)',
+      'Arbeidet varselet gjelder: Arbeid ved akse D',
+    ],
+  ] as const)(
+    'innsigelsen etter punkt %s mot %j som ikke står mot noen kravpost, står med datoen, det den gjaldt og brevet (IV-32, LV-U109)',
+    (hjemmel, kravposter, ordene, gjaldt) => {
+      const brev = { id: 'brev-4', nummer: 4, registrert: '2026-10-20', sendt: null, art: 'svar' };
+      render(Tidslinje, {
+        brev: [],
+        datoer: [],
+        innsigelser: [
+          {
+            noekkel: 'i',
+            naar: '2026-10-20',
+            hjemmel,
+            kravposter: [...kravposter],
+            uavklartFor: null,
+            aarsaker: kravposter.length
+              ? [
+                  {
+                    art: 'annet_varsel',
+                    post: null,
+                    brev: { ...brev, id: 'b3', nummer: 3 } as unknown as Brevet,
+                  },
+                ]
+              : [
+                  {
+                    art: 'ingen_kravpost',
+                    post: null,
+                    brev: { ...brev, id: 'b6', nummer: 6 } as unknown as Brevet,
+                  },
+                ],
+            arbeid: 'Arbeid ved akse D',
+            brev: { ...brev, avsnitt: ['Tekst'] } as unknown as Brevet,
+          },
+        ],
+        onles: vi.fn(),
+      });
+      const raden = screen.getByRole('listitem');
+      expect(raden).toHaveTextContent(
+        `20. oktober 2026 Byggherren gjorde gjeldende i brev 4 at ${ordene} ${gjaldt} ${kravposter.length ? 'Kravposten viser nå til varselet i brev 3' : 'Ingen kravpost i kravet i brev 6 viser til varselet'}`
+      );
+      expect(screen.getByRole('button', { name: 'brev 4' })).toBeInTheDocument();
+    }
+  );
+
   it('en oppgitt dato står med parten skrevet fullt ut, ikke forkortelsen (språkfila, «Partene»)', () => {
     const d = {
       dato: '2026-10-01',
@@ -148,6 +210,7 @@ describe('Tidslinje', () => {
       svarPaaVarsler: [],
       varsler: {},
       kravpostvarsler: [],
+      tidligereVarsler: [],
       foresporsler: [],
     };
     const u = {
@@ -156,6 +219,7 @@ describe('Tidslinje', () => {
       sammeKorrespondanse: [],
       datoopplysninger: [],
       spor: { forhold: tomt, vederlag: tomt, frist: tomt },
+      bortfalt: { forhold: tomt, vederlag: tomt, frist: tomt },
     } as unknown as Utledning;
     const brev = brevene(u);
     expect(brev.map((b) => b.nummer)).toEqual([1, null, 2]);

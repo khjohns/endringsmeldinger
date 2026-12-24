@@ -271,6 +271,12 @@
     await fokuser(() => oppsummering);
   }
 
+  /** Lenken i brevkontrollen forsvinner med den, så fokus går til tittelen i skjemaet (#3301). */
+  function tilUtkastet() {
+    kontroll = null;
+    void fokuser(() => document.getElementById(id('utkast')));
+  }
+
   /** Brevet mot saken, med en programfeil i kjernen som `PROGRAMFEIL`, som `brevet` (#898). */
   function brevetISaken() {
     try {
@@ -357,7 +363,7 @@
 </script>
 
 {#if kontroll && valgt && tillegg}
-  {@render tillegg.kontroll(kontroll, utfylling(), () => (kontroll = null))}
+  {@render tillegg.kontroll(kontroll, utfylling(), tilUtkastet)}
 {:else if kontroll && valgt}
   <Brevkontroll
     kjernesak={sending}
@@ -368,7 +374,7 @@
     sendTekst={NYSAK.sendTekst}
     tilbakeTil={NYSAK.tilbakeTil}
     usikkert={NYSAK.usikkert}
-    ontilbake={() => (kontroll = null)}
+    ontilbake={tilUtkastet}
     onsendt={() => onsendt?.(sakId!)}
   />
 {:else}

@@ -5,12 +5,14 @@
  *
  * - INV-AVVIST-UENDRET: en avvist kommando endrer ikke journalen;
  * - INV-MM-5: en regelendring endrer ikke beslutningsgrunnlag eller enighetsgrunnlag;
- * - INV-MM-6: en aksept gir enighet i sporet den gjelder, og ingen andre;
+ * - INV-MM-6: en aksept gir enighet i sporet den gjelder, og ingen andre. Med
+ *   aksepten av avslaget på forholdet faller kravene bort, og enighetene om dem med (OV-U144);
  * - INV-GJENLESING: utledningen er den samme etter serialisering av journalen.
  */
 
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
+import { slikDenVises } from '../utledning/slikdenvises.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { SPOR } from '../typer.ts';
 import { minnebane } from './bane.ts';
@@ -73,8 +75,8 @@ describe('genererte forløp mot målmodellen', () => {
               (u.hendelser[0].data.utsagn as { gjelder: string }[])[0].gjelder
             );
           else
-            expect(etter.spor[s].enighet?.grunnlag, `INV-MM-6 ${hvor}`).toEqual(
-              foer.spor[s].enighet?.grunnlag
+            expect(slikDenVises(etter).spor[s].enighet?.grunnlag, `INV-MM-6 ${hvor}`).toEqual(
+              slikDenVises(foer).spor[s].enighet?.grunnlag
             );
         }
       }

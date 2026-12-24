@@ -26,6 +26,7 @@ import {
   kunnskapsdatoTekst,
   norskDato,
   tidligere,
+  gjelderAnnenKravpost,
   utelates,
   varseletIEtAnnetBrev,
   varseletFoer,
@@ -44,6 +45,7 @@ import {
 } from '../../frosset/byggeklosser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
+import type { InnsigelseFoer } from '../../frosset/standpunkt.ts';
 
 import {
   endringsteksten,
@@ -279,14 +281,15 @@ function leddIVederlaget(
   v: Standpunktsvirkning[],
   kravet: Krav | null | undefined,
   forKravposten: ReadonlySet<string>,
-  staar: readonly VarselIKravet[]
+  staar: readonly VarselIKravet[],
+  uavklart: readonly InnsigelseFoer[]
 ): Linjeledd[] {
   const virkning = (id: string) => virkningen(v, id);
   // VS-U81: innsigelsen etter § 34.3.3 fra et svar før, som svaret ikke sier noe om.
   const forSentFoer = (gjelder: string | undefined) =>
     staar.some((x) => x.hjemmel === '34.3.3' && x.gjelder === gjelder);
   if (svaretGjelderEtVarsel(svar)) {
-    const ledd = leddISvaretPaaVarselet(svar, virkning, forSentFoer);
+    const ledd = leddISvaretPaaVarselet(svar, virkning, forSentFoer, uavklart);
     if (staar.some((x) => x.hjemmel === '34.1.2'))
       ledd.unshift({ tekst: linjeordlyd.forSentFoer('34.1.2'), virkning: 1 });
     return ledd;
@@ -391,12 +394,14 @@ function leddIVederlaget(
 /**
  * Linjen for svaret på et varsel etter § 34.3.3 eller § 34.4 som står alene (VS-U79): standpunktet
  * til varselet og til justeringen. Etter § 34.4 er «i tide» oppgivelsen av innsigelsen (VS-U77
- * punkt 31).
+ * punkt 31). Er innsigelsen gjort gjeldende for en annen kravpost (`uavklart`), er «i tide» at den ikke
+ * gjelder denne (VS-U132 punkt 3).
  */
 function leddISvaretPaaVarselet(
   svar: Svarinnhold,
   virkning: (id: string) => Virkning,
-  forSentFoer: (gjelder: string | undefined) => boolean
+  forSentFoer: (gjelder: string | undefined) => boolean,
+  uavklart: readonly InnsigelseFoer[]
 ): Linjeledd[] {
   // VS-U96 punkt 38: svaret bare på varselet i kravet har standpunktene for hver kravpost, så
   // innsigelsen som står, leses for justeringen til hver post.
@@ -424,9 +429,11 @@ function leddISvaretPaaVarselet(
     if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
     const tekst = !s.iTide
       ? linjeordlyd.forSent(s.hjemmel)
-      : s.hjemmel === '34.4'
-        ? linjeordlyd.gittOpp(s.hjemmel)
-        : linjeordlyd.iTide(s.hjemmel);
+      : uavklart.some((x) => x.gjelder === s.gjelder && x.hjemmel === s.hjemmel)
+        ? linjeordlyd.gjelderIkke(s.hjemmel)
+        : s.hjemmel === '34.4'
+          ? linjeordlyd.gittOpp(s.hjemmel)
+          : linjeordlyd.iTide(s.hjemmel);
     return [{ tekst, virkning: virkning(s.id) }];
   });
 }
@@ -1120,7 +1127,7 @@ function standpunktsruten(
     ];
   if (x.art !== 'rettidighet')
     throw new KanIkkeUttrykkes(`standpunktet ${x.art} hører ikke til svaret på vederlaget`);
-  return varselruten(x, subsidiaert, sammenhengen);
+  return varselruten(x, navn, subsidiaert, sammenhengen);
 }
 
 function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
@@ -1147,23 +1154,35 @@ function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
   };
 }
 
-/** Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109). */
+/**
+ * Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109). `navn`
+ * er posten, eller `null` i svaret på et varsel som står alene.
+ */
 function varselruten(
   x: Rettidighet,
+  navn: string | null,
   subsidiaert: boolean,
   sammenhengen: Svarsammenhengen
 ): Blankettradrute[] {
   const { s, krav, b } = sammenhengen;
   const annet = varseletIEtAnnetBrev(x, s, b.t);
   const varselbrevet = annet === null ? null : b.brevetMed(annet);
+  const foer = b.innsigelsen(x);
+  if (x.iTide && foer && navn && erKravpostvarselhjemmel(x.hjemmel) && gjelderAnnenKravpost(x, b.t))
+    return [
+      felt(
+        standpunktsledd(...BLANKETT.innsigelsenGjelderIkke(foer, x.hjemmel, navn)),
+        x.hjemmel === '34.4' ? BLANKETT.varselFoerOppstart : BLANKETT.varselOmEnhetspriser,
+        `${bestemmelsen(x.hjemmel)}${x.hjemmel === '34.4' ? '' : BLANKETT.ledd['34.3.3']}`
+      ),
+    ];
   switch (x.hjemmel) {
     case '34.4': {
-      const foer = b.innsigelsen(x);
       return [
         felt(
           standpunktsledd(
             ...(x.iTide
-              ? BLANKETT.girOppIkkeVarslet(foer)
+              ? BLANKETT.girOppIkkeVarslet(foer, navn)
               : BLANKETT.ikkeVarslet(foer, varselbrevet))
           ),
           BLANKETT.varselFoerOppstart,
@@ -1175,7 +1194,8 @@ function varselruten(
       const tekst = b.rettidigheten(
         x,
         BLANKETT.varseletI('varselet', varselbrevet),
-        BLANKETT.foelgen['34.3.3'](derfor(subsidiaert))
+        BLANKETT.foelgen['34.3.3'](derfor(subsidiaert)),
+        navn ?? undefined
       );
       return tekst
         ? [
@@ -1488,7 +1508,7 @@ function varselsvaretISammendraget(
   { s, felles, b }: Svarsammenhengen,
   poster: readonly PostenIOversikten[]
 ): Blankettledd[] {
-  const { rettidigheten, justeringen, ingen } = BLANKETT.varselISammendraget;
+  const { rettidigheten, gjelderIkke, justeringen, ingen } = BLANKETT.varselISammendraget;
   const ordene = (standpunkter: readonly Standpunkt[]) => {
     const forSent = standpunkter.some(
       (x) => x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide
@@ -1498,7 +1518,11 @@ function varselsvaretISammendraget(
       if (x.art === 'justering')
         return [justeringen(x.godtar, x.godtar && vilkaarene.length ? b.hvis(vilkaarene) : null)];
       if (x.art !== 'rettidighet' || utelates(x, b.t)) return [];
-      return [rettidigheten(x.hjemmel, x.iTide)];
+      return [
+        x.iTide && gjelderAnnenKravpost(x, b.t)
+          ? gjelderIkke(x.hjemmel)
+          : rettidigheten(x.hjemmel, x.iTide),
+      ];
     });
   };
   const iPosten = (p: PostenIOversikten) => (x: Standpunkt) =>

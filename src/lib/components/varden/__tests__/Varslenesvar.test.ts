@@ -13,6 +13,7 @@ import { varsleneIVederlagskravet } from '#lib/kjernesak/vederlagskrav.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import { dokumenterI } from '#kjerne/format/leser.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import {
@@ -126,7 +127,11 @@ it('svaret bare på varselet i kravet kan ta stilling etter punkt 34.1.2 (VS-U10
     screen.getByText(/Varselet gjelder også som varsel om vederlagsjustering/)
   ).toBeInTheDocument();
   await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
-  await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
+  await fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+    })
+  );
   await seBrevet();
   expect(sendt[0]?.kommando).toMatchObject({
     type: 'brev',
@@ -163,7 +168,11 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     const journal = medVederlagskravet();
     const { id, poster } = kravet(journal);
     const sendt = await skjemaet(journal);
-    await fireEvent.click(posten('P1').getByRole('button', { name: 'Varselet kom for sent' }));
+    await fireEvent.click(
+      posten('P1').getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
     await fireEvent.click(
       posten('P2').getByRole('radio', {
         name: 'Nei, justeringen begrenses',
@@ -262,7 +271,7 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     const sendt = await skjemaet(besvart);
     expect(
       posten('P1').getByText(
-        /at varselet ikke ble gitt eller kom for sent\. Svaret gjentar innsigelsen\.$/
+        /at totalentreprenøren ikke varslet før arbeidet ble igangsatt\. Svaret gjentar innsigelsen\.$/
       )
     ).toBeInTheDocument();
     await seBrevet();
@@ -276,6 +285,49 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
       },
     });
     expect(() => skrevet(besvart, 'BH', kommandoen(sendt[0]!))).not.toThrow();
+  });
+
+  it('når innsigelsen for P1 ikke skal gjelde P2, sier skjemaet, brevet og den lagrede linja det samme (VS-U132 punkt 3)', async () => {
+    const journal = medVederlagskravet([JUSTERT, { ...JUSTERT, beskrivelse: 'Spunting' }]);
+    const { id, poster } = kravet(journal);
+    const besvart = skrevet(journal, 'BH', {
+      type: 'brev',
+      svar: [
+        {
+          spor: 'vederlag',
+          gjelder: id,
+          bare_varselet: true,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger: {
+            kravposter: [{ gjelder: poster[0], varslet_i_tide: false, godtar_justering: true }],
+          },
+          resultat: {},
+        },
+      ],
+    });
+    const sendt = await skjemaet(besvart);
+    const valget = posten('P2').getByRole('group', { name: 'Gjelder innsigelsen også P2?' });
+    expect(posten('P2').queryByRole('group', { name: /^Ble det varslet/ })).toBeNull();
+    await fireEvent.click(posten('P2').getByRole('radio', { name: 'Godtar justeringen' }));
+    await fireEvent.click(
+      within(valget).getByRole('radio', { name: 'Nei, innsigelsen gjelder ikke P2' })
+    );
+    await fireEvent.click(posten('P1').getByRole('radio', { name: 'Godtar justeringen' }));
+    const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
+    expect(punktene).toHaveTextContent(/Innsigelsen i brev \d+ gjelder ikke P2/);
+    expect(punktene).not.toHaveTextContent('kom i tide');
+    await seBrevet();
+    const u = utledJournal(skrevet(besvart, 'BH', kommandoen(sendt[0]!)), KJERNE);
+    const brevet = [...dokumenterI(u.journal)].at(-1)!;
+    const teksten = brevet.brevtekst!.map((a) => a.laast).join(' ');
+    const forP2 = teksten.slice(teksten.indexOf('Spunting'));
+    expect(forP2).toMatch(/mot varselet om justerte enhetspriser gjelder ikke P2\./);
+    expect(forP2).not.toContain('i tide');
+    const linje = u.spor.vederlag.svarPaaVarsler
+      .at(-1)!
+      .beslutningsgrunnlag.linje.replace(/\u00a0/g, ' ');
+    expect(linje).toContain('innsigelsen mot varselet etter punkt 34.3.3 gjelder ikke kravposten');
+    expect(linje).not.toContain('kom i tide');
   });
 });
 
@@ -324,7 +376,11 @@ describe('funnene fra /code-review av #2488', () => {
     expect(
       screen.getByRole('heading', { name: /^Svar på varslene i krav om vederlagsjustering/ })
     ).toBeInTheDocument();
-    await fireEvent.click(posten('P1').getByRole('button', { name: 'Varselet kom for sent' }));
+    await fireEvent.click(
+      posten('P1').getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
     expect(screen.queryByRole('heading', { name: /^Svar på varslene/ })).toBeNull();
     expect(screen.getByRole('heading', { name: /^Svar på varsel / })).toBeInTheDocument();
   });

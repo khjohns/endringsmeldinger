@@ -285,21 +285,29 @@
       "forslag": "A, steg 5a",
       "rader": ["GR-20", "VS-05"],
       "start": "forlop_a",
-      "steg": [
-        { "handling": "aksept", "spor": "forhold", "navn": "D7" }
-      ],
+      "steg": [{"handling": "aksept", "spor": "forhold", "navn": "D7"}],
       "kontroller": [
-        {
-          "etter": 0,
-          "rolle": "kontroll",
-          "kilde": ["KA-U6"],
-          "prov": { "handling": "trekk", "spor": "vederlag" },
-          "forventet": { "avvist": false }
-        },
+        { "etter": 0, "rolle": "kontroll", "kilde": ["KA-U6"], "prov": {"handling": "trekk", "spor": "vederlag"}, "forventet": {"avvist": false} },
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["GR-U7", "V-SK01", "KA-U1", "KA-U11", "GR-U27", "OV-U7", "AV-587", "OV-U4", "MM-U34", "MM-U41", "MM-U52", "MM-U55", "MM-U59", "MM-U51"],
+          "kilde": [
+            "GR-U7",
+            "KA-U1",
+            "KA-U11",
+            "OV-U7",
+            "AV-587",
+            "OV-U4",
+            "MM-U34",
+            "MM-U41",
+            "MM-U52",
+            "MM-U55",
+            "MM-U59",
+            "MM-U51",
+            "HF-U35",
+            "OV-U144",
+            "OV-U146"
+          ],
           "forventet": {
             "avvist": false,
             "forhold_avvist": true,
@@ -308,15 +316,26 @@
             "enighet.frist.virkning": "uten_virkning",
             "kan_inngaa_i_eo": false,
             "visning.status": "avsluttet_avslaatt",
-            "handlinger.TE": ["registrere_brev", "sende_innlegg", "korrigere:K-g1"],
-            "handlinger.BH": ["registrere_brev", "sende_innlegg"],
+            "handlinger.TE": [
+              "krav:forhold",
+              "trekke:forhold",
+              "registrere_brev",
+              "sende_innlegg",
+              "varsle:vederlag",
+              "varsle:frist",
+              "varsle:34.1.3",
+              "varsle:34.3.3",
+              "varsle:34.4",
+              "korrigere:K-g1"
+            ],
+            "handlinger.BH": ["revidere:forhold", "registrere_brev", "sende_innlegg"],
             "kravene_avgjort": false
           }
         },
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["V-SK01", "KA-U6"],
+          "kilde": ["KA-U6", "OV-U144"],
           "prov": { "handling": "trekk", "spor": "vederlag" },
           "forventet": { "avvist": true, "regel": "FORHOLD_AVVIST" }
         }
@@ -565,22 +584,11 @@
       "rader": ["GR-11"],
       "start": "krav_irreg",
       "steg": [
-        {
-          "handling": "brev",
-          "navn": "D4",
-          "svar": [
-            { "spor": "vederlag", "navn": "S-v1", "vurdering": "godkjent" }
-          ]
-        },
+        { "handling": "brev", "navn": "D4", "svar": [{"spor": "vederlag", "navn": "S-v1", "vurdering": "godkjent"}] },
         { "handling": "trekk", "spor": "forhold", "navn": "D5" }
       ],
       "kontroller": [
-        {
-          "etter": 1,
-          "rolle": "mal",
-          "kilde": ["GR-U7"],
-          "forventet": { "enighet.vederlag.kilde": "sammenfall" }
-        },
+        { "etter": 1, "rolle": "mal", "kilde": ["GR-U7"], "forventet": {"enighet.vederlag.kilde": "sammenfall"} },
         {
           "etter": 1,
           "rolle": "kontroll",
@@ -591,7 +599,7 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["GR-U5", "V-TRUKKET", "KA-U11", "GR-U27", "OV-U7", "AV-587", "OV-U4", "MM-U41", "MM-U52", "MM-U55", "MM-U59", "MM-U51", "MM-U68"],
+          "kilde": ["GR-U5", "KA-U11", "OV-U7", "AV-587", "OV-U4", "MM-U41", "MM-U52", "MM-U55", "MM-U59", "MM-U51", "MM-U68", "OV-U144"],
           "forventet": {
             "avvist": false,
             "nye_hendelser": 1,
@@ -604,7 +612,7 @@
             "kan_inngaa_i_eo": false,
             "visning.status": "avsluttet_trukket",
             "visning.etiketter.forhold": { "inneholder": ["trukket"], "mangler": ["paalegg_frafalt"] },
-            "handlinger.TE": ["registrere_brev", "sende_innlegg"],
+            "handlinger.TE": ["krav:forhold", "registrere_brev", "sende_innlegg"],
             "handlinger.BH": ["registrere_brev", "sende_innlegg"],
             "kravene_avgjort": false
           }
@@ -612,9 +620,9 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["V-TRUKKET", "GR-U5"],
+          "kilde": ["OV-U144"],
           "prov": { "handling": "krav", "spor": "frist", "dager": 25 },
-          "forventet": { "avvist": true, "regel": "KRAV_TRUKKET" }
+          "forventet": { "avvist": true, "regel": "PAABEROPELSE_IKKE_SENDT" }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
@@ -1521,7 +1529,7 @@
       "rader": ["KA-26"],
       "start": "krav_irreg",
       "steg": [
-        { "handling": "brev", "navn": "D4", "svar": [{ "spor": "vederlag", "navn": "S-v1", "vurdering": "godkjent" }] },
+        { "handling": "brev", "navn": "D4", "svar": [{"spor": "vederlag", "navn": "S-v1", "vurdering": "godkjent"}] },
         { "handling": "trekk", "spor": "vederlag", "navn": "D5" }
       ],
       "kontroller": [
@@ -1529,10 +1537,7 @@
           "etter": 1,
           "rolle": "mal",
           "kilde": ["GR-U7"],
-          "forventet": {
-            "enighet.vederlag.kilde": "sammenfall",
-            "handlinger.TE": { "inneholder": ["trekke:vederlag"] }
-          }
+          "forventet": { "enighet.vederlag.kilde": "sammenfall", "handlinger.TE": {"inneholder": ["trekke:vederlag"]} }
         },
         {
           "etter": 2,
@@ -1551,9 +1556,9 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["KA-U6", "V-TRUKKET"],
+          "kilde": ["OV-U144"],
           "prov": { "handling": "krav", "spor": "vederlag", "belop": 120000 },
-          "forventet": { "avvist": true, "regel": "KRAV_TRUKKET" }
+          "forventet": { "avvist": false }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
@@ -1770,15 +1775,7 @@
         {
           "handling": "brev",
           "navn": "D4",
-          "svar": [
-            {
-              "spor": "frist",
-              "navn": "S-f1",
-              "varsel_i_tide": true,
-              "spesifisering_i_tide": true,
-              "hindring": true
-            }
-          ]
+          "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "spesifisering_i_tide": true, "hindring": true}]
         },
         { "handling": "trekk", "spor": "vederlag", "navn": "D5" }
       ],
@@ -1792,7 +1789,7 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U34", "KA-U6", "KA-U11", "OV-U7", "AV-587", "OV-U3", "OV-U5", "OV-U4"],
+          "kilde": ["MM-U34", "KA-U6", "KA-U11", "OV-U7", "AV-587", "OV-U3", "OV-U5", "OV-U4", "OV-U144"],
           "forventet": {
             "avvist": false,
             "trukket.vederlag": true,
@@ -1800,7 +1797,24 @@
             "kravene_avgjort": true,
             "kan_inngaa_i_eo": true,
             "visning.status": "alle_krav_avgjort",
-            "handlinger.TE": ["krav:forhold", "trekke:forhold", "krav:frist", "trekke:frist", "registrere_brev", "sende_innlegg", "varsle:frist"],
+            "handlinger.TE": [
+              "krav:forhold",
+              "trekke:forhold",
+              "krav:vederlag",
+              "krav:frist",
+              "trekke:frist",
+              "registrere_brev",
+              "sende_innlegg",
+              "varsle:vederlag",
+              "sende_varsel:vederlag",
+              "varsle:frist",
+              "varsle:34.1.3",
+              "varsle:34.3.3",
+              "varsle:34.4",
+              "sende_varsel:34.1.3",
+              "sende_varsel:34.3.3",
+              "sende_varsel:34.4"
+            ],
             "handlinger.BH": ["revidere:forhold", "revidere:frist", "registrere_brev", "sende_innlegg"]
           }
         }
@@ -1863,24 +1877,33 @@
         { "handling": "trekk", "spor": "frist", "navn": "D5" }
       ],
       "kontroller": [
-        {
-          "etter": 3,
-          "rolle": "mal",
-          "kilde": ["KA-U11"],
-          "forventet": {
-            "kravene_avgjort": false,
-            "handlinger.TE": { "inneholder": ["trekke:frist"] }
-          }
-        },
+        { "etter": 3, "rolle": "mal", "kilde": ["KA-U11"], "forventet": {"kravene_avgjort": false, "handlinger.TE": {"inneholder": ["trekke:frist"]}} },
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U34", "KA-U11", "OV-U7", "AV-587", "OV-U4"],
+          "kilde": ["MM-U34", "KA-U11", "OV-U7", "AV-587", "OV-U4", "OV-U144"],
           "forventet": {
             "avvist": false,
             "kravene_avgjort": true,
             "kan_inngaa_i_eo": true,
-            "handlinger.TE": ["krav:forhold", "trekke:forhold", "registrere_brev", "sende_innlegg"],
+            "handlinger.TE": [
+              "krav:forhold",
+              "trekke:forhold",
+              "krav:vederlag",
+              "krav:frist",
+              "registrere_brev",
+              "sende_innlegg",
+              "varsle:vederlag",
+              "sende_varsel:vederlag",
+              "varsle:frist",
+              "sende_varsel:frist",
+              "varsle:34.1.3",
+              "varsle:34.3.3",
+              "varsle:34.4",
+              "sende_varsel:34.1.3",
+              "sende_varsel:34.3.3",
+              "sende_varsel:34.4"
+            ],
             "handlinger.BH": ["revidere:forhold", "registrere_brev", "sende_innlegg"]
           }
         },
@@ -3378,7 +3401,7 @@
         "KA-35"
       ],
       "start": "krav_irreg",
-      "forslag": "MM-U43 punkt 6 og GR-U27 (#326): en revisjon som åpner et godtatt avslag igjen, gjør saken ikke forstått",
+      "forslag": "OV-U146 punkt 2 (#326, #3324): en godkjenning av forholdet etter et godtatt avslag åpner saken igjen, også i en rad fra en annen skriver",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -3426,12 +3449,13 @@
           "rolle": "mal",
           "kilde": [
             "MM-U43",
-            "GR-U27",
-            "V-SK01"
+            "OV-U146"
           ],
           "forventet": {
-            "forstaatt": false,
-            "visning.journal.S-g2": "ikke_tolket"
+            "forstaatt": true,
+            "forhold_avvist": false,
+            "gjeldende_svar.forhold": "S-g2",
+            "kan_inngaa_i_eo": true
           }
         }
       ]
@@ -3682,7 +3706,7 @@
         "KA-35"
       ],
       "start": "krav_irreg",
-      "forslag": "MM-U43 punkt 6 og SK-01: en ny kravversjon etter at TE har godtatt avslaget av grunnlaget, gjør saken ikke forstått, også i et spor uten enighet",
+      "forslag": "OV-U144 punkt 1 og MM-U43 punkt 6: et krav fra en annen skriver etter at TE har godtatt avslaget på forholdet, er forstått og står, fordi bare en endringsordre sperrer",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -3722,7 +3746,7 @@
           "etter": 2,
           "rolle": "mal",
           "kilde": [
-            "V-SK01"
+            "HF-U35"
           ],
           "forventet": {
             "forhold_avvist": true,
@@ -3734,11 +3758,11 @@
           "rolle": "mal",
           "kilde": [
             "MM-U43",
-            "V-SK01"
+            "OV-U144"
           ],
           "forventet": {
-            "forstaatt": false,
-            "visning.journal.K-v2": "ikke_tolket"
+            "forstaatt": true,
+            "gjeldende_krav.vederlag": "K-v2"
           }
         }
       ]
@@ -3891,7 +3915,7 @@
         "KA-37"
       ],
       "start": "krav_irreg",
-      "forslag": "OV-U80 (som endrer OV-U4, #2011), GR-U5 og MM-U43 punkt 9: TEs kravversjon lagt til etter trekk strider mot trekket og får ingen virkning, og trekket står",
+      "forslag": "OV-U80 (som endrer OV-U4, #2011) og OV-U144: TEs krav lagt til etter trekket, og sendt etter det, er det gjeldende kravet i sporet",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -3915,16 +3939,13 @@
           "rolle": "mal",
           "kilde": [
             "OV-U80",
-            "GR-U5",
-            "MM-U43"
+            "OV-U144"
           ],
           "forventet": {
             "forstaatt": true,
-            "uten_virkning": [
-              "K-v2"
-            ],
-            "gjeldende_krav.vederlag": "K-v1",
-            "trukket.vederlag": true
+            "uten_virkning": [],
+            "gjeldende_krav.vederlag": "K-v2",
+            "trukket.vederlag": false
           }
         }
       ]
@@ -3935,7 +3956,7 @@
         "KA-35"
       ],
       "start": "krav_irreg",
-      "forslag": "MM-U43 punkt 6: en kravversjon etter trekk som ikke er registrert korrespondanse, gjør saken ikke forstått",
+      "forslag": "OV-U144 punkt 1 og MM-U43 punkt 6: et krav fra en annen skriver etter trekket er forstått og står",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -3957,11 +3978,12 @@
           "etter": 2,
           "rolle": "mal",
           "kilde": [
-            "MM-U43"
+            "MM-U43",
+            "OV-U144"
           ],
           "forventet": {
-            "forstaatt": false,
-            "visning.journal.K-v2": "ikke_tolket"
+            "forstaatt": true,
+            "gjeldende_krav.vederlag": "K-v2"
           }
         }
       ]
@@ -4761,11 +4783,12 @@
           "etter": 1,
           "rolle": "forutsetning",
           "kilde": [
-            "GR-U5"
+            "KA-U51",
+            "OV-U144"
           ],
           "forventet": {
             "trukket.vederlag": true,
-            "gjeldende_svar.vederlag": "S-v1",
+            "gjeldende_svar.vederlag": null,
             "forstaatt": true
           }
         },
@@ -5290,7 +5313,7 @@
         "KA-40"
       ],
       "start": "forlop_a_brev",
-      "forslag": "OV-U80 (som endrer OV-U4, #2011) og MM-U43 punkt 9, GR-U10 og KA-U7: byggherrens registrerte revisjon av et svar partene er enige om, etter at TE har trukket kravet, får ingen virkning, og enigheten står",
+      "forslag": "OV-U80 (som endrer OV-U4, #2011) og MM-U43 punkt 9, GR-U10 og KA-U7: byggherrens registrerte revisjon av et svar partene er enige om, etter at TE har trukket kravet, får ingen virkning, og enigheten vises med kravet som er falt bort",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -5324,15 +5347,17 @@
             "OV-U80",
             "GR-U10",
             "KA-U7",
-            "MM-U34"
+            "MM-U34",
+            "OV-U144"
           ],
           "forventet": {
             "uten_virkning": [
               "S-v2"
             ],
             "forstaatt": true,
-            "gjeldende_svar.vederlag": "S-v1",
-            "enighet.vederlag": "finnes"
+            "gjeldende_svar.vederlag": null,
+            "enighet.vederlag": "finnes",
+            "enighet.vederlag.virkning": "uten_virkning"
           }
         }
       ]
@@ -5343,7 +5368,7 @@
         "KA-40"
       ],
       "start": "krav_irreg",
-      "forslag": "OV-U80 (som endrer OV-U4, #2011), GR-U5 og MM-U43 punkt 9: TEs kravversjon lagt til i et trukket spor og byggherrens svar lagt til på den får ingen virkning, og saken er forstått",
+      "forslag": "OV-U80 (som endrer OV-U4, #2011) og OV-U144: TEs krav lagt til i et trukket spor, og sendt etter trekket, står, og byggherrens svar lagt til på det er det gjeldende svaret",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -5377,13 +5402,12 @@
           "rolle": "mal",
           "kilde": [
             "OV-U80",
-            "GR-U5"
+            "OV-U144"
           ],
           "forventet": {
             "forstaatt": true,
-            "uten_virkning": [
-              "K-v2"
-            ]
+            "uten_virkning": [],
+            "gjeldende_krav.vederlag": "K-v2"
           }
         },
         {
@@ -5391,15 +5415,12 @@
           "rolle": "mal",
           "kilde": [
             "OV-U80",
-            "MM-U43"
+            "OV-U144"
           ],
           "forventet": {
             "forstaatt": true,
-            "uten_virkning": [
-              "K-v2",
-              "S-v1"
-            ],
-            "gjeldende_svar.vederlag": null
+            "uten_virkning": [],
+            "gjeldende_svar.vederlag": "S-v1"
           }
         }
       ]
@@ -5410,7 +5431,7 @@
         "VS-06"
       ],
       "start": "krav_irreg",
-      "forslag": "VS-U16 og GR-U5: er fristkravet trukket, avvises varselet fra appen fordi sporet er lukket",
+      "forslag": "VS-U16 og OV-U144: er fristkravet trukket, og ikke noe nytt sendt, kan TE varsle på nytt fra løsningen, som i en ny sak",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -5429,13 +5450,12 @@
           "etter": 2,
           "rolle": "mal",
           "kilde": [
-            "GR-U5",
+            "OV-U144",
             "VS-U15"
           ],
           "forventet": {
-            "avvist": true,
-            "regel": "KRAV_TRUKKET",
-            "nye_hendelser": 0
+            "avvist": false,
+            "nye_hendelser": 1
           }
         }
       ]
@@ -5660,7 +5680,7 @@
         "GR-12"
       ],
       "start": null,
-      "forslag": "V-SD02 og V-TRUKKET: TE trekker grunnlaget før vederlag og frist er sendt, og kan ikke oppdatere det etterpå",
+      "forslag": "V-SD02 og OV-U144: TE trekker påberopelsen før vederlag og frist er sendt. Forholdet kan påberopes på nytt i saken, og først deretter kan TE sende krav",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -5728,7 +5748,7 @@
           "rolle": "mal",
           "kilde": [
             "V-SD02",
-            "GR-U5"
+            "OV-U144"
           ],
           "forventet": {
             "avvist": false,
@@ -5738,8 +5758,10 @@
             "trukket.frist": true,
             "visning.status": "avsluttet_trukket",
             "handlinger.TE": {
+              "inneholder": [
+                "krav:forhold"
+              ],
               "mangler": [
-                "krav:forhold",
                 "krav:vederlag",
                 "krav:frist",
                 "trekke:forhold"
@@ -5751,8 +5773,7 @@
           "etter": 2,
           "rolle": "mal",
           "kilde": [
-            "V-TRUKKET",
-            "V-SD02"
+            "OV-U144"
           ],
           "prov": {
             "handling": "krav",
@@ -5760,16 +5781,14 @@
             "underkategori": "irregulaer_endring"
           },
           "forventet": {
-            "avvist": true,
-            "regel": "KRAV_TRUKKET"
+            "avvist": false
           }
         },
         {
           "etter": 2,
           "rolle": "mal",
           "kilde": [
-            "V-SD02",
-            "V-TRUKKET"
+            "OV-U144"
           ],
           "prov": {
             "handling": "krav",
@@ -5778,7 +5797,7 @@
           },
           "forventet": {
             "avvist": true,
-            "regel": "KRAV_TRUKKET"
+            "regel": "PAABEROPELSE_IKKE_SENDT"
           }
         }
       ]
@@ -5789,7 +5808,7 @@
         "GR-10"
       ],
       "start": null,
-      "forslag": "V-SD02 og GR-U5: TE trekker grunnlaget når bare vederlaget er sendt",
+      "forslag": "V-SD02 og OV-U144: TE trekker påberopelsen når bare vederlaget er sendt",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -5859,7 +5878,7 @@
           "rolle": "mal",
           "kilde": [
             "V-SD02",
-            "GR-U5"
+            "OV-U144"
           ],
           "forventet": {
             "avvist": false,
@@ -5869,8 +5888,10 @@
             "trukket.frist": true,
             "visning.status": "avsluttet_trukket",
             "handlinger.TE": {
+              "inneholder": [
+                "krav:forhold"
+              ],
               "mangler": [
-                "krav:forhold",
                 "krav:vederlag",
                 "krav:frist",
                 "trekke:forhold"
@@ -5882,8 +5903,7 @@
           "etter": 3,
           "rolle": "mal",
           "kilde": [
-            "V-SD02",
-            "V-TRUKKET"
+            "OV-U144"
           ],
           "prov": {
             "handling": "krav",
@@ -5892,7 +5912,7 @@
           },
           "forventet": {
             "avvist": true,
-            "regel": "KRAV_TRUKKET"
+            "regel": "PAABEROPELSE_IKKE_SENDT"
           }
         }
       ]
@@ -5903,7 +5923,7 @@
         "KA-14"
       ],
       "start": "krav_irreg",
-      "forslag": "V-TRUKKET: TE kan ikke oppdatere et krav TE har trukket; kontrollsaken er den samme kravversjonen før trekket",
+      "forslag": "OV-U144: TE kan sende et nytt krav i sporet etter å ha trukket hele kravet",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -5932,7 +5952,7 @@
           "etter": 1,
           "rolle": "mal",
           "kilde": [
-            "V-TRUKKET"
+            "KA-U51"
           ],
           "forventet": {
             "avvist": false,
@@ -5945,7 +5965,7 @@
           "etter": 1,
           "rolle": "mal",
           "kilde": [
-            "V-TRUKKET"
+            "OV-U144"
           ],
           "prov": {
             "handling": "krav",
@@ -5953,8 +5973,7 @@
             "belop": 120000
           },
           "forventet": {
-            "avvist": true,
-            "regel": "KRAV_TRUKKET"
+            "avvist": false
           }
         }
       ]
@@ -12791,7 +12810,7 @@
     {"id": "F-3175-5", "forslag": "Et utsagn erstattes av en post uten beløp (eksempel 5 i #3175)", "rader": ["EO-30", "EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "KOE-3", "tittel": "Saken KOE-3"}, {"kode": "EO-14", "tittel": "Saken EO-14"}, {"kode": "EO-20", "tittel": "Saken EO-20"}, {"kode": "EO-25", "tittel": "Saken EO-25"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 50000}, {"belop": 180000}]}, {"handling": "utstede_endringsordre", "sak": "EO-14", "sakstittel": "Endringsordren EO-14", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V0", "beloep": 50000}, {"spor": "vederlag", "gjelder": ["K1-v#P2"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 180000}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 240000}]}, {"handling": "utstede_endringsordre", "sak": "EO-20", "sakstittel": "Endringsordren EO-20", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K2-v#P1"], "oppgjoersform": "tilbud", "navn": "V7", "beloep": 240000, "erstatter": ["V1"]}]}, {"handling": "krav", "sak": "KOE-3", "spor": "forhold", "navn": "K3-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-20", "utsagn": ["V7"]}}, {"handling": "krav", "sak": "KOE-3", "spor": "vederlag", "navn": "K3-v", "kravposter": [{"oppgjoersform": "regningsarbeid", "kostnadsoverslag": 300000}]}, {"handling": "utstede_endringsordre", "sak": "EO-25", "sakstittel": "Endringsordren EO-25", "omfatter": ["KOE-3"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K3-v#P1"], "oppgjoersform": "regningsarbeid", "navn": "V9", "erstatter": ["V7"]}]}], "kontroller": [{"etter": 3, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.summen_av_endringsordrene": 230000}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.uenigheten": 60000}}, {"etter": 6, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.summen_av_endringsordrene": 290000, "telling.telles.EO-14": 50000}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.summen_av_endringsordrene": 290000, "telling.summen_av_kravene": 0, "telling.bestridende": ["KOE-3"], "telling.uenigheten": 0, "telling.uenigheten_kan_ikke_regnes": 1}}, {"etter": 9, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 50000, "telling.telles.EO-20": 0, "telling.uenigheten_kan_ikke_regnes": 0, "telling.poster_uten_beloep": 1}}]},
     {"id": "F-3175-5c", "forslag": "Endringsordren i midten har en post med beløp og en uten (variant 5c i #3175)", "rader": ["EO-30", "EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "KOE-3", "tittel": "Saken KOE-3"}, {"kode": "EO-14", "tittel": "Saken EO-14"}, {"kode": "EO-20", "tittel": "Saken EO-20"}, {"kode": "EO-25", "tittel": "Saken EO-25"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 50000}, {"belop": 180000}]}, {"handling": "utstede_endringsordre", "sak": "EO-14", "sakstittel": "Endringsordren EO-14", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V0", "beloep": 50000}, {"spor": "vederlag", "gjelder": ["K1-v#P2"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 180000}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 240000}, {"oppgjoersform": "regningsarbeid"}]}, {"handling": "utstede_endringsordre", "sak": "EO-20", "sakstittel": "Endringsordren EO-20", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K2-v#P1"], "oppgjoersform": "tilbud", "navn": "V7", "beloep": 240000, "erstatter": ["V1"]}, {"spor": "vederlag", "gjelder": ["K2-v#P2"], "oppgjoersform": "regningsarbeid", "navn": "V8"}]}, {"handling": "krav", "sak": "KOE-3", "spor": "forhold", "navn": "K3-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-20", "utsagn": ["V7"]}}, {"handling": "krav", "sak": "KOE-3", "spor": "vederlag", "navn": "K3-v", "kravposter": [{"belop": 300000}]}, {"handling": "utstede_endringsordre", "sak": "EO-25", "sakstittel": "Endringsordren EO-25", "omfatter": ["KOE-3"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K3-v#P1"], "oppgjoersform": "tilbud", "navn": "V9", "beloep": 300000, "erstatter": ["V7"]}]}], "kontroller": [{"etter": 6, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 290000, "telling.telles.EO-20": 240000, "telling.poster_uten_beloep": 1}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 290000, "telling.summen_av_kravene": 0, "telling.uenigheten": 60000, "telling.uenigheten_kan_ikke_regnes": 0}}, {"etter": 9, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 350000, "telling.telles.EO-25": 300000, "telling.telles.EO-20": 0, "telling.poster_uten_beloep": 1}}]},
     {"id": "F-3175-6", "forslag": "To utsagn bestrides samlet, og det ene mangler beløp (eksempel 6 i #3175)", "rader": ["EO-30", "EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-6", "tittel": "Saken KOE-6"}, {"kode": "EO-16", "tittel": "Saken EO-16"}, {"kode": "EO-22", "tittel": "Saken EO-22"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 50000}, {"oppgjoersform": "regningsarbeid"}, {"belop": 30000}]}, {"handling": "utstede_endringsordre", "sak": "EO-16", "sakstittel": "Endringsordren EO-16", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V3", "beloep": 50000}, {"spor": "vederlag", "gjelder": ["K1-v#P2"], "oppgjoersform": "regningsarbeid", "navn": "V4"}, {"spor": "vederlag", "gjelder": ["K1-v#P3"], "oppgjoersform": "tilbud", "navn": "V5", "beloep": 30000}]}, {"handling": "krav", "sak": "KOE-6", "spor": "forhold", "navn": "K6-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-16", "utsagn": ["V3", "V4"]}}, {"handling": "krav", "sak": "KOE-6", "spor": "vederlag", "navn": "K6-v", "kravposter": [{"belop": 70000, "bestrider": "V3"}, {"belop": 50000, "bestrider": "V4"}]}, {"handling": "utstede_endringsordre", "sak": "EO-22", "sakstittel": "Endringsordren EO-22", "omfatter": ["KOE-6"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K6-v#P1", "K6-v#P2"], "oppgjoersform": "tilbud", "navn": "V9", "beloep": 110000, "erstatter": ["V3", "V4"]}]}], "kontroller": [{"etter": 3, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 80000, "telling.poster_uten_beloep": 1}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_kravene": 0, "telling.uenigheten": 0, "telling.uenigheten_kan_ikke_regnes": 1, "telling.summen_av_endringsordrene": 80000}}, {"etter": 6, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 140000, "telling.telles.EO-16": 30000, "telling.erstattet_av.V3": ["V9"], "telling.erstattet_av.V4": ["V9"], "telling.poster_uten_beloep": 0}}]},
-    {"id": "F-3175-7", "forslag": "Bestridelsen oppheves (eksempel 7 i #3175)", "rader": ["EO-30", "EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "KOE-3", "tittel": "Saken KOE-3"}, {"kode": "EO-14", "tittel": "Saken EO-14"}, {"kode": "EO-19", "tittel": "Saken EO-19"}, {"kode": "EO-20", "tittel": "Saken EO-20"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 180000}]}, {"handling": "krav", "sak": "KOE-17", "spor": "frist", "frister": [{"frist_id": 1, "dager": 20}], "navn": "K1-f"}, {"handling": "utstede_endringsordre", "sak": "EO-14", "sakstittel": "Endringsordren EO-14", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 180000}, {"spor": "frist", "gjelder": ["K1-f"], "frister": [{"frist_id": 1, "dager": 20}], "navn": "F1"}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1", "F1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 240000}]}, {"handling": "krav", "sak": "KOE-2", "spor": "frist", "frister": [{"frist_id": 1, "dager": 35}], "navn": "K2-f"}, {"handling": "trekk", "sak": "KOE-2", "spor": "vederlag", "navn": "T2"}, {"handling": "krav", "sak": "KOE-3", "spor": "forhold", "navn": "K3-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1"]}}, {"handling": "krav", "sak": "KOE-3", "spor": "vederlag", "navn": "K3-v", "kravposter": [{"belop": 220000}]}, {"handling": "brev", "sak": "KOE-2", "navn": "D2", "svar": [{"spor": "forhold", "navn": "S2-g", "resultat": "avslaatt"}]}, {"handling": "aksept", "sak": "KOE-2", "spor": "forhold", "navn": "A2"}, {"handling": "utstede_endringsordre", "sak": "EO-20", "sakstittel": "Endringsordren EO-20", "omfatter": ["KOE-3"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K3-v#P1"], "oppgjoersform": "tilbud", "navn": "V7", "beloep": 200000, "erstatter": ["V1"]}]}], "kontroller": [{"etter": 4, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.summen_av_endringsordrene": 180000, "telling.endringsordrer_med_frist": 1}}, {"etter": 7, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.uenigheten": 60000, "telling.fristkrav": 0, "telling.endringsordrer_med_frist": 1, "telling.bestridende": ["KOE-2"]}}, {"etter": 7, "rolle": "mal", "kilde": ["EO-U54", "EO-U55", "EO-U56"], "prov": {"handling": "krav", "sak": "KOE-3", "spor": "forhold", "navn": "K3-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1"]}}, "forventet": {"avvist": true, "regel": "UTSAGNET_ER_BESTRIDT"}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U54", "EO-U55", "EO-U56", "EO-U59"], "forventet": {"telling.uenigheten": 0}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v2", "kravposter": [{"belop": 240000}]}, "forventet": {"avvist": true, "regel": "KRAV_TRUKKET"}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U54", "EO-U55", "EO-U56", "EO-U59"], "forventet": {"telling.uenigheten": 40000, "telling.bestridende": ["KOE-2", "KOE-3"]}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K2-f"], "frister": [{"frist_id": 1, "dager": 25}], "navn": "F5", "erstatter": ["F1", "V1"]}]}, "forventet": {"avvist": true, "regel": "ERSTATTER_IKKE_BESTRIDT"}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U59", "EO-U73", "EO-U75"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K2-f"], "frister": [{"frist_id": 1, "dager": 25}], "navn": "F5"}]}, "forventet": {"avvist": false}}, {"etter": 6, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K2-v#P1"], "oppgjoersform": "tilbud", "navn": "V5", "beloep": 200000}]}, "forventet": {"avvist": true, "regel": "BESTRIDT_UTEN_ERSTATNING"}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": [], "oppgjoersform": "tilbud", "navn": "F5", "beloep": 0, "erstatter": ["F1"], "omtale": "Arbeidet byggherren pålegger."}], "avslag": [{"navn": "A5", "gjelder": "K2-f"}]}, "forventet": {"avvist": true, "regel": "FEIL_SPOR_FOR_ERSTATNINGEN"}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K2-f"], "frister": [{"frist_id": 1, "dager": 25}], "navn": "F5", "erstatter": ["F1"]}]}, "forventet": {"avvist": false}}, {"etter": 12, "rolle": "mal", "kilde": ["EO-U54", "EO-U55", "EO-U56", "EO-U59"], "forventet": {"telling.uenigheten": 40000, "telling.bestridende": ["KOE-3"], "telling.fristkrav": 0}}, {"etter": 13, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.summen_av_endringsordrene": 200000, "telling.telles.EO-14": 0, "telling.endringsordrer_med_frist": 1, "telling.bestridende": []}}]},
+    {"id": "F-3175-7", "forslag": "Bestridelsen oppheves (eksempel 7 i #3175)", "rader": ["EO-30", "EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "KOE-3", "tittel": "Saken KOE-3"}, {"kode": "EO-14", "tittel": "Saken EO-14"}, {"kode": "EO-19", "tittel": "Saken EO-19"}, {"kode": "EO-20", "tittel": "Saken EO-20"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 180000}]}, {"handling": "krav", "sak": "KOE-17", "spor": "frist", "frister": [{"frist_id": 1, "dager": 20}], "navn": "K1-f"}, {"handling": "utstede_endringsordre", "sak": "EO-14", "sakstittel": "Endringsordren EO-14", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 180000}, {"spor": "frist", "gjelder": ["K1-f"], "frister": [{"frist_id": 1, "dager": 20}], "navn": "F1"}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1", "F1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 240000}]}, {"handling": "krav", "sak": "KOE-2", "spor": "frist", "frister": [{"frist_id": 1, "dager": 35}], "navn": "K2-f"}, {"handling": "trekk", "sak": "KOE-2", "spor": "vederlag", "navn": "T2"}, {"handling": "krav", "sak": "KOE-3", "spor": "forhold", "navn": "K3-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1"]}}, {"handling": "krav", "sak": "KOE-3", "spor": "vederlag", "navn": "K3-v", "kravposter": [{"belop": 220000}]}, {"handling": "brev", "sak": "KOE-2", "navn": "D2", "svar": [{"spor": "forhold", "navn": "S2-g", "resultat": "avslaatt"}]}, {"handling": "aksept", "sak": "KOE-2", "spor": "forhold", "navn": "A2"}, {"handling": "utstede_endringsordre", "sak": "EO-20", "sakstittel": "Endringsordren EO-20", "omfatter": ["KOE-3"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K3-v#P1"], "oppgjoersform": "tilbud", "navn": "V7", "beloep": 200000, "erstatter": ["V1"]}]}], "kontroller": [{"etter": 4, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.summen_av_endringsordrene": 180000, "telling.endringsordrer_med_frist": 1}}, {"etter": 7, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.uenigheten": 60000, "telling.fristkrav": 0, "telling.endringsordrer_med_frist": 1, "telling.bestridende": ["KOE-2"]}}, {"etter": 7, "rolle": "mal", "kilde": ["EO-U54", "EO-U55", "EO-U56"], "prov": {"handling": "krav", "sak": "KOE-3", "spor": "forhold", "navn": "K3-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1"]}}, "forventet": {"avvist": true, "regel": "UTSAGNET_ER_BESTRIDT"}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U54", "EO-U55", "EO-U56", "EO-U59"], "forventet": {"telling.uenigheten": 0}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v2", "kravposter": [{"belop": 240000}]}, "forventet": {"avvist": true, "regel": "KRAVET_ER_TRUKKET"}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U54", "EO-U55", "EO-U56", "EO-U59"], "forventet": {"telling.uenigheten": 40000, "telling.bestridende": ["KOE-2", "KOE-3"]}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K2-f"], "frister": [{"frist_id": 1, "dager": 25}], "navn": "F5", "erstatter": ["F1", "V1"]}]}, "forventet": {"avvist": true, "regel": "ERSTATTER_IKKE_BESTRIDT"}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U59", "EO-U73", "EO-U75"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K2-f"], "frister": [{"frist_id": 1, "dager": 25}], "navn": "F5"}]}, "forventet": {"avvist": false}}, {"etter": 6, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K2-v#P1"], "oppgjoersform": "tilbud", "navn": "V5", "beloep": 200000}]}, "forventet": {"avvist": true, "regel": "BESTRIDT_UTEN_ERSTATNING"}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": [], "oppgjoersform": "tilbud", "navn": "F5", "beloep": 0, "erstatter": ["F1"], "omtale": "Arbeidet byggherren pålegger."}], "avslag": [{"navn": "A5", "gjelder": "K2-f"}]}, "forventet": {"avvist": true, "regel": "FEIL_SPOR_FOR_ERSTATNINGEN"}}, {"etter": 10, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-19", "sakstittel": "Endringsordren EO-19", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K2-f"], "frister": [{"frist_id": 1, "dager": 25}], "navn": "F5", "erstatter": ["F1"]}]}, "forventet": {"avvist": false}}, {"etter": 12, "rolle": "mal", "kilde": ["EO-U54", "EO-U55", "EO-U56", "EO-U59"], "forventet": {"telling.uenigheten": 40000, "telling.bestridende": ["KOE-3"], "telling.fristkrav": 0}}, {"etter": 13, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.summen_av_endringsordrene": 200000, "telling.telles.EO-14": 0, "telling.endringsordrer_med_frist": 1, "telling.bestridende": []}}]},
     {"id": "F-3175-8", "forslag": "Et fristkrav bestrider en post om fristen (eksempel 8 i #3175)", "rader": ["EO-30", "EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-14", "tittel": "Saken EO-14"}, {"kode": "EO-20", "tittel": "Saken EO-20"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "frist", "frister": [{"frist_id": 1, "dager": 40}], "navn": "K1-f"}, {"handling": "utstede_endringsordre", "sak": "EO-14", "sakstittel": "Endringsordren EO-14", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K1-f"], "frister": [{"frist_id": 1, "dager": 20}], "navn": "F1"}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["F1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "frist", "frister": [{"frist_id": 1, "dager": 40}], "navn": "K2-f"}, {"handling": "utstede_endringsordre", "sak": "EO-20", "sakstittel": "Endringsordren EO-20", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K2-f"], "frister": [{"frist_id": 1, "dager": 30}], "navn": "F7", "erstatter": ["F1"]}]}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["MM-U45"], "forventet": {"telling.fristkrav": 1, "telling.endringsordrer_med_frist": 0}}, {"etter": 3, "rolle": "mal", "kilde": ["MM-U45"], "forventet": {"telling.fristkrav": 0, "telling.endringsordrer_med_frist": 1}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.fristkrav": 0, "telling.endringsordrer_med_frist": 1, "telling.bestridende": ["KOE-2"]}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U54"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 10000}]}, "forventet": {"avvist": true, "regel": "KRAV_UTENFOR_BESTRIDELSEN"}}, {"etter": 6, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.fristkrav": 0, "telling.endringsordrer_med_frist": 1, "telling.erstattet_av.F1": ["F7"]}}]},
     {"id": "F-3175-8b", "forslag": "Et fristkrav bestrider en post om fristen (eksempel 8 i #3175)", "rader": ["EO-30", "EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-14", "tittel": "Saken EO-14"}, {"kode": "EO-20", "tittel": "Saken EO-20"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "frist", "frister": [{"frist_id": 1, "dager": 40}], "navn": "K1-f"}, {"handling": "utstede_endringsordre", "sak": "EO-14", "sakstittel": "Endringsordren EO-14", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K1-f"], "frister": [{"frist_id": 1, "dager": 20}], "navn": "F1"}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["F1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "frist", "frister": [{"frist_id": 1, "dager": 40}], "navn": "K2-f"}, {"handling": "utstede_endringsordre", "sak": "EO-20", "sakstittel": "Endringsordren EO-20", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "frist", "gjelder": ["K2-f"], "frister": [{"frist_id": 1, "dager": 0}], "navn": "F7", "erstatter": ["F1"]}]}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["MM-U45"], "forventet": {"telling.fristkrav": 1, "telling.endringsordrer_med_frist": 0}}, {"etter": 3, "rolle": "mal", "kilde": ["MM-U45"], "forventet": {"telling.fristkrav": 0, "telling.endringsordrer_med_frist": 1}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.fristkrav": 0, "telling.endringsordrer_med_frist": 1, "telling.bestridende": ["KOE-2"]}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U54"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 10000}]}, "forventet": {"avvist": true, "regel": "KRAV_UTENFOR_BESTRIDELSEN"}}, {"etter": 6, "rolle": "mal", "kilde": ["EO-U59"], "forventet": {"telling.fristkrav": 0, "telling.endringsordrer_med_frist": 0, "telling.erstattet_av.F1": ["F7"]}}]},
     {"id": "F-3175-9", "forslag": "En annen kjede tar endringsordren inn i summen igjen (eksempel 9 i #3175)", "rader": ["EO-30", "EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "KOE-5", "tittel": "Saken KOE-5"}, {"kode": "EO-14", "tittel": "Saken EO-14"}, {"kode": "EO-30", "tittel": "Saken EO-30"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 180000}, {"oppgjoersform": "regningsarbeid"}]}, {"handling": "utstede_endringsordre", "sak": "EO-14", "sakstittel": "Endringsordren EO-14", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 180000}, {"spor": "vederlag", "gjelder": ["K1-v#P2"], "oppgjoersform": "regningsarbeid", "navn": "V2"}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 300000}]}, {"handling": "krav", "sak": "KOE-5", "spor": "forhold", "navn": "K5-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-14", "utsagn": ["V2"]}}, {"handling": "krav", "sak": "KOE-5", "spor": "vederlag", "navn": "K5-v", "kravposter": [{"oppgjoersform": "regningsarbeid"}]}, {"handling": "utstede_endringsordre", "sak": "EO-30", "sakstittel": "Endringsordren EO-30", "omfatter": ["KOE-5"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K5-v#P1"], "oppgjoersform": "tilbud", "navn": "V9", "beloep": 40000, "erstatter": ["V2"]}]}], "kontroller": [{"etter": 5, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 180000, "telling.uenigheten": 120000, "telling.uenigheten_kan_ikke_regnes": 0}}, {"etter": 7, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 180000, "telling.summen_av_kravene": 0, "telling.uenigheten_kan_ikke_regnes": 1, "telling.uenigheten": 120000}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 220000, "telling.uenigheten": 120000, "telling.uenigheten_kan_ikke_regnes": 0, "telling.poster_uten_beloep": 0}}]},

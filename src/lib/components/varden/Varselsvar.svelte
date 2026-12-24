@@ -13,6 +13,7 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     iKjedenTil,
+    innsigelsenGjelderIkke,
     varseletFoerBrevet,
     type VarseletAlene,
   } from '#lib/kjernesak/vederlagskrav.ts';
@@ -37,7 +38,14 @@
     varseletISvaret,
     type Varselsvalg,
   } from './kommandoer';
-  import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
+  import {
+    brevMedUtsagn,
+    brevene,
+    brevet,
+    rettetDato,
+    standpunktene,
+    standpunktetMedBrevet,
+  } from './lesing';
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
@@ -48,6 +56,7 @@
     varseletRammer,
   } from './svarskjema';
   import {
+    gjelderIkkeTekst,
     grunntekst,
     HANDLINGENE,
     leselinjene,
@@ -96,23 +105,8 @@
   const rettet = $derived(rettetDato(u, varselet.id));
   // Brevet svaret gjelder: kravversjonen når kravet selv er varselet (VS-U96 punkt 38).
   const varselbrevet = $derived(brevMedUtsagn(u, varselet.kravversjon ?? varselet.id));
-  const foer = $derived(
-    varselet.foer && {
-      iTide: varselet.foer.iTide,
-      brev: brevet(u, varselet.foer.dokument),
-      // VS-U121: ordene i svaret på varselet.
-      ikkeGitt: false,
-    }
-  );
-  const hovedvarseletFoer = $derived(
-    varselet.hovedvarseletFoer
-      ? {
-          iTide: varselet.hovedvarseletFoer.iTide,
-          brev: brevet(u, varselet.hovedvarseletFoer.dokument),
-          ikkeGitt: false,
-        }
-      : null
-  );
+  const foer = $derived(standpunktetMedBrevet(u, varselet.foer));
+  const hovedvarseletFoer = $derived(standpunktetMedBrevet(u, varselet.hovedvarseletFoer));
   const utkast = $derived(varselsvaret(utenTekster(valg), varselet, kjernesak.regler));
   const nyttSvarI = (k: Record<string, unknown>) => {
     const etter = kjernesak.forhaandsvist(k);
@@ -180,8 +174,8 @@
       const s = l.standpunkt;
       const tekst =
         s.art === 'rettidighet' && s.hjemmel === hjemmel && oppgir
-          ? oppgivelsestekst(hjemmel, oppgir.brev!, true, undefined, oppgir.ikkeGitt)
-          : standpunkttekst(s, true, undefined, undefined, false, false);
+          ? oppgivelsestekst(hjemmel, oppgir.brev!, true)
+          : standpunkttekst(s, true);
       return {
         punkt: s.art === 'rettidighet' ? s.hjemmel : 'justering',
         tekst,
@@ -282,13 +276,16 @@
   });
 
   /** Svaret på kravposten, etter standpunktet før (MM-U50). */
-  const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) =>
-    leselinjene(
+  const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) => {
+    const annen = innsigelsenGjelderIkke(u, f.brev.id).get(p.id);
+    return leselinjene(
       f.linjer,
       p,
       VEDERLAGET.lagetVilkaar,
-      varseletFoerBrevet(u, p, f.brev.id)?.iTide === false
+      varseletFoerBrevet(u, p, f.brev.id)?.iTide === false,
+      annen ? gjelderIkkeTekst(brevet(u, annen)!, p.betegnelse) : null
     );
+  };
   // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
   const virkninger: string[] = [];
 </script>
@@ -410,7 +407,6 @@
         {foer}
         bind:varsletITide={valg.varsletITide}
         bind:godtarJustering={valg.godtarJustering}
-        ikkeGitt={false}
         {varselValgfri}
         varselFeil={feil(`${uid}-varsel`)}
         {justeringValgfri}
@@ -443,7 +439,6 @@
             () => valg.hovedvarseletITide ?? null, (x) => (valg.hovedvarseletITide = x)
           }
           godtarJustering={null}
-          ikkeGitt={false}
           varselValgfri={hovedvarselValgfri}
           varselFeil={feil(`${uid}-hovedvarsel`)}
           justeringValgfri={true}

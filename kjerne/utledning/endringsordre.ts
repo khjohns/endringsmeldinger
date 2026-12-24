@@ -54,13 +54,13 @@ export function postensNavn(
 
 /**
  * Kravene og kravpostene i KOE-en en endringsordre tar stilling til (EO-U49 punkt 69): kravpostene
- * og produktivitetsposten i vederlagskravet, og fristkravet, når kravet ikke er trukket, med de
+ * og produktivitetsposten i vederlagskravet, og fristkravet, med de
  * bestridte utsagnene hvert krav står mot (EO-U75).
  */
 export const gjeldendeKravene = (u: Utledning): Kravet[] =>
   KRAVSPOR.flatMap((n) => {
-    const { trukket, gjeldendeKrav } = u.spor[n];
-    return !trukket && gjeldendeKrav ? kraveneIVersjonen(u, gjeldendeKrav) : [];
+    const { gjeldendeKrav } = u.spor[n];
+    return gjeldendeKrav ? kraveneIVersjonen(u, gjeldendeKrav) : [];
   });
 
 /** Kravene i én versjon av kravet, med de bestridte utsagnene hvert av dem står mot (EO-U75). */

@@ -232,13 +232,18 @@ export class Blankettbygger {
   /**
    * Standpunktet om rettidighet, der `om` er det som kom for sent eller i tide, og `foelgen` er
    * leddsetningen byggherren gjør gjeldende, som «at kravet derfor er tapt» (BL-7). `null` når
-   * standpunktet ikke står i brevet (VS-U108).
+   * standpunktet ikke står i brevet (VS-U108). `post` er kravposten standpunktet gjelder.
    */
-  rettidigheten(p: Rettidighet, om: Setning, foelgen?: string): Blankettledd[] | null {
+  rettidigheten(
+    p: Rettidighet,
+    om: Setning,
+    foelgen?: string,
+    post?: string
+  ): Blankettledd[] | null {
     if (utelates(p, this.t)) return null;
     const foer = this.innsigelsen(p);
     if (!p.iTide) return standpunktsledd(...ORD.forSent(om, foer, foelgen));
-    return standpunktsledd(...(foer ? ORD.girOpp(foer, om) : ORD.gjoerIkkeGjeldende(om)));
+    return standpunktsledd(...(foer ? ORD.girOpp(foer, om, post) : ORD.gjoerIkkeGjeldende(om)));
   }
 
   /** «Kravet erstatter totalentreprenørens krav i brev 3 av <dato>.» (BL-24), eller ingenting. */

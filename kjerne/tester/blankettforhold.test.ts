@@ -810,7 +810,7 @@ describe('totalentreprenørens samlede brev (eksempel 10, BL-25)', () => {
         sisteKunnskapsdato: null,
         subsidiaer: { vederlag: [], frist: [] },
         avklartVedFrafall: false,
-        innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
+        innsigelseneFoer: { forhold: [], vederlag: [], frist: [], uavklart: [] },
         varselOgsaaEtter3412: undefined,
         kravpostvarsler: {},
         varseletISvaret: {},

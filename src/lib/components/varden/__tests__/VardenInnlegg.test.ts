@@ -4,6 +4,7 @@
  * ved kontrollpunktet der totalentreprenøren har mottatt svaret, som utgangspunktet i BF-03.
  * Forventningene har kilden i bestillingen BF-03 og vedtakene den viser til.
  */
+import { erTrukket } from '#lib/kjernesak/kontekst.svelte.ts';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
@@ -229,7 +230,7 @@ describe('innlegget etter et trekk (D-9 i BF-03, MM-U47 punkt 5)', () => {
       }),
     });
     await kjernesak.last();
-    expect(kjernesak.utledning!.spor.vederlag.trukket, 'forutsetning').toBe(true);
+    expect(erTrukket(kjernesak.utledning!, 'vederlag'), 'forutsetning').toBe(true);
     render(Vardensak, { kjernesak, spor: 'vederlag' });
     const vederlag = (
       await screen.findByText(/^Totalentreprenøren har sendt et innlegg /, { selector: '.st2' })
@@ -265,18 +266,17 @@ describe('innlegget fra byggherren (BF-03 steg 6–7)', () => {
     expect(kjernesak.utledning!.spor.vederlag.gjeldendeSvar).toEqual(svaret);
   });
 
-  it('U-10: etter et godtatt avslag tilbyr kjernen ikke et nytt svar, og teksten nevner det ikke (GR-U27, BF-02D)', async () => {
+  it('U-10: etter et godtatt avslag kan byggherren sende et nytt svar på forholdet, og teksten sier det (OV-U146 punkt 2, BF-02D)', async () => {
     const { kjernesak } = await aapneSaken('BH', 'BF-02D', 'saken-er-lukket', 'forhold');
-    expect(kjernesak.handlinger).not.toContain('revidere:forhold');
+    expect(kjernesak.handlinger).toContain('revidere:forhold');
     await skrivInnlegget('Om korrigeringen', 'Byggherren står ved svaret.');
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     await screen.findByRole('article', { name: /^Om korrigeringen i sak / });
     expect(
       screen.getByText(
-        'Et innlegg endrer ikke standpunktene i svaret, heller ikke når det sier at et varsel kom for sent.'
+        'Et innlegg endrer ikke standpunktene i svaret, heller ikke når det sier at et varsel kom for sent. Du sender et nytt svar hvis du vil endre standpunktene.'
       )
     ).toBeVisible();
-    expect(screen.queryByText(/sender du et nytt svar/)).toBeNull();
   });
 });
 
