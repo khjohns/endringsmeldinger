@@ -30,6 +30,7 @@ export {
 } from './felles';
 export {
   gjelderIkkeTekst,
+  postenEllerVarselet,
   grunntekst,
   leselinjene,
   oppgivelsestekst,
@@ -64,3 +65,4 @@ export * from './tidligeresvar';
 export * from './endringsordre';
 export * from './rapporten';
 export * from './feilsiden';
+export * from './usendt';

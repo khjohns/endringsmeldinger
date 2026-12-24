@@ -76,15 +76,15 @@ merge). Codex har heller ikke GitHub-tilgang og kan ikke skrive kommentarer i en
 
 ## Modellen
 
-Modellen og innsatsen for review er valgt av oppdragsgiver 23.12, for sparring 24.11.
-Standardinnsatsen i katalogen er `low`, så modellen og innsatsen settes alltid i kommandoen
+Modellen og innsatsen for review er valgt av oppdragsgiver 23.12, for sparring 24.11, og
+modellen for sparring om arkitektur 24.12. Standardinnsatsen i katalogen er `low`, så modellen og innsatsen settes alltid i kommandoen
 (`$MODELL` og `$INNSATS`).
 
 | Oppgave | Modell | Innsats |
 | --- | --- | --- |
 | Review | `gpt-6.3-astra` | `medium` |
 | Sparring | `gpt-6.2-sol` | `medium` |
-| Sparring om arkitektur og andre sammensatte spørsmål | `gpt-6.2-astra` | `high` |
+| Sparring om arkitektur og andre sammensatte spørsmål | `gpt-6.3-astra` | `high` |
 | Bygging | `gpt-6.2-sol` | `medium` |
 
 En nyere Sol eller Astra kan brukes når den står i `codex debug models`. Modellen og

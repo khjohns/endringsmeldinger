@@ -29,7 +29,7 @@ import {
  * brevteksten (HF-U2, VS-U3), med lagene i sporet flyttet ned med `forskyvning`, lagene
  * svaret på forholdet opptar foran sporet (OV-U32, OV-U33, svaret i #1199). `kravet` er
  * kravet svaret gjelder; med flere kravposter navngir linjen kravposten (KA-U57 (c) og (d)).
- * `uavklart` er innsigelsene byggherren må ta stilling til for en annen kravpost (VS-U132).
+ * `uavklart` er innsigelsene byggherren må ta stilling til for en annen kravpost (VS-U137 punkt 10).
  */
 export function beslutningslinje(
   svar: Svarinnhold,
@@ -125,7 +125,7 @@ export interface Sporslinje {
   /**
    * Leddene for standpunktene i sporet, etter grunnene. `forKravposten` er standpunktene om
    * varselet for en kravpost (KA-U64, VS-U56), og `staar` innsigelsene fra svarene før som
-   * svaret leses med (VS-U81). `uavklart` er innsigelsene for en annen kravpost (VS-U132).
+   * svaret leses med (VS-U81). `uavklart` er innsigelsene for en annen kravpost (VS-U137 punkt 10).
    */
   ledd(
     svar: Svarinnhold,

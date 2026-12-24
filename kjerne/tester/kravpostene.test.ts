@@ -1430,7 +1430,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       }
     );
 
-    it('innsigelsen etter punkt 34.3.3 står ikke mot en kravpost som ikke lenger har justerte enhetspriser (VS-U80, KA-U64)', () => {
+    it('innsigelsen etter punkt 34.3.3 står ikke mot en kravpost som ikke lenger har justerte enhetspriser (VS-U137 punkt 1, KA-U64)', () => {
       const s = sakMed(justert);
       s.send(
         'BH',
@@ -1438,9 +1438,8 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       );
       const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
       s.send('TE', krav([{ ...justert, justert: false, id: p2 }]));
-      const staar = standpunkteneTilVarslene(sakenNaa(s.u())).filter((x) => !x.iTide);
-      expect(staar, 'forutsetning: innsigelsen står for posten').toHaveLength(1);
-      s.send('BH', svaret(s, { P2: { aksepterer: true } }, staar));
+      expect(standpunkteneTilVarslene(sakenNaa(s.u()))).toEqual([]);
+      s.send('BH', svaret(s, { P2: { aksepterer: true } }));
       expect(gjeldende(s).utregning.resultat).toBe('godkjent');
       expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);
     });

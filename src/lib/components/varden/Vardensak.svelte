@@ -23,6 +23,7 @@
     akseptfristen,
     avsluttetAvTe,
     erTrukket,
+    IKKE_SENDT,
     type Kjernesakkontekst,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -42,11 +43,11 @@
     SVARTITTEL_PAA_VARSELET,
     UTSAGNSTITTEL,
     korrigeringstittel,
-    RETTINGSTITTEL,
   } from '#kjerne/frosset/brevtittel.ts';
   import {
     hjemmelenForVarselet,
     innsigelsenGjelderIkke,
+    uavklarteForPostene,
     varseletSvaretPaa,
     varsleneIBrevet,
     varsleneIVederlagskravet,
@@ -58,9 +59,9 @@
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
-  import Forkastutkast from './Forkastutkast.svelte';
   import Melding from './Melding.svelte';
   import Sporlesing from './Sporlesing.svelte';
+  import Usendtutkast from './Usendtutkast.svelte';
   import Vardenskall from './Vardenskall.svelte';
   import Catendalenke from './Catendalenke.svelte';
   import TilSakslisten from './TilSakslisten.svelte';
@@ -95,13 +96,14 @@
   } from './fristkrav';
   import {
     leggTilISaken,
+    skrevet,
     svaretLagtTilErstatter,
     tomKorrespondanse,
     tomtLagtTil,
     utenSkjemaet,
     type Lagttilvalg,
   } from './korrespondansen';
-  import { vedleggskart, type Kjernevedlegg, type Utfylling } from './nysak';
+  import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema, vedleggskart } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
   import Innlegg from './Innlegg.svelte';
@@ -112,7 +114,8 @@
     krav: new Set(['krav', 'svare_paa_foresporsel']),
   };
   import { type Kravvalg } from './vederlagskrav';
-  import { oppdatertFristkrav } from './oppdatertkrav';
+  import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
+  import { oppdatertFristkrav, oppdatertVederlagskrav } from './oppdatertkrav';
   import Korrigering from './Korrigering.svelte';
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Retting from './Retting.svelte';
@@ -125,11 +128,10 @@
     valgFraSvaret,
     type Innleggsvalg,
     type Korrigeringsvalg,
-    type Varselsvalg,
-    type Varslenesvalg,
     type Varselbrevvalg,
     type Versjonsvalg,
   } from './kommandoer';
+  import { tekstene } from './usendt';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
@@ -170,6 +172,7 @@
     SAKSLISTE,
     SPORNAVN,
     TRAADEN,
+    USENDT,
     VARSELSVARET,
     brevref,
     omtalenAvKorrespondansen,
@@ -236,32 +239,15 @@
     kvittering?: string;
     /** Handlingen kan ikke gjøres om, som trekket (`Brevkontroll`). */
     kanIkkeGjoeresOm?: boolean;
-    tilbake: Arbeid;
-    /** Sporet når brevet er svarutkastet i sporet, som tømmes når det er sendt. */
-    utkastet: Spor | null;
+    /** Utkastet brevet er laget av, eller `null` når det ikke har noe skjema. */
+    utkast: string | null;
     /** Sakens versjon da brevkontrollen ble åpnet. */
     versjon: number | null;
     /** Vedleggene kommandoen viser til, som kjernen trenger for brevet (VS-U53). */
     vedlegg?: ReadonlyMap<string, { vedlegg_id: string; filnavn: string; innhold_sha256: string }>;
   };
   type Kravspor = Exclude<Spor, 'forhold'>;
-  type Arbeid =
-    | { art: 'les' }
-    | { art: 'svar'; lagtTil?: true }
-    | { art: 'korrigering'; gjelder: string }
-    | { art: 'kunnskapsdato'; gjelder: string }
-    | { art: 'retting'; gjelder: string }
-    | { art: 'varselsvar'; gjelder: string }
-    | { art: 'nyversjon' }
-    | { art: 'paaberopelse' }
-    | { art: 'vederlagskrav'; lagtTil?: true }
-    | { art: 'vederlagsvarsel' }
-    | { art: 'fristkrav'; lagtTil?: true }
-    | { art: 'korrespondanse'; gjelder: string }
-    | { art: 'innlegg' }
-    | ({ art: 'kontroll' } & Kontroll);
-
-  type Skjemaarbeid = Exclude<Arbeid, { art: 'les' | 'kontroll' }>;
+  type Arbeid = { art: 'les' } | { art: 'utkast'; id: string } | ({ art: 'kontroll' } & Kontroll);
   type Visning = { spor: Spor; arbeid: Arbeid };
 
   // Saken slik den blir etter sendingen, uten saksnummer før den finnes (U-13 i BF-05, KT-U12).
@@ -292,124 +278,184 @@
   let arbeidsflate = $state<HTMLElement | null>(null);
   const historikk = arbeidshistorikk<Visning>(({ spor, arbeid: neste }) => {
     valgt = spor;
-    arbeid = neste;
+    arbeid = sendesEller(neste);
     melding = null;
     lukkKvittering();
-    if (neste.art !== 'les' && neste.art !== 'kontroll') void fokuserOverskriften();
+    if (arbeid.art === 'utkast') void fokuserOverskriften();
   });
+  const LES = { art: 'les' } as const;
+  const utkastet = (id: string | null) => utkastene.find((x) => x.id === id);
+  const tilUtkastet = (id: string | null): Arbeid =>
+    utkastet(id) ? { art: 'utkast', id: id! } : LES;
+  /** Historikken viser til utkastet, og har aldri brevet (#3352). */
+  const iHistorikken = (a: Arbeid) => (a.art === 'kontroll' ? tilUtkastet(a.utkast) : a);
+
+  /** Brevkontrollen for brevet som sendes nå. */
+  let sendes = $state.raw<Kontroll | null>(null);
+  /** Korrespondansen har ikke noe brev, så skjemaet står, uten å kunne endres, mens den legges til. */
+  let leggesTil = $state.raw<{ id: string; fra: Arbeid } | null>(null);
+  $effect.pre(() => {
+    const { sender } = kjernesak;
+    untrack(() => {
+      if (sender) {
+        leggesTil = sendes || !aapent ? null : { id: aapent.id, fra: arbeid };
+        return;
+      }
+      // Har parten gått ut av skjemaet, står feilen på siden, som for et brev.
+      if (kjernesak.feil && leggesTil && leggesTil.fra !== arbeid) {
+        melding = { tekst: kjernesak.feil, art: 'feil' };
+        void tick().then(() => {
+          if (fokusErTapt()) meldingen?.focus();
+        });
+      }
+      leggesTil = null;
+    });
+  });
+  /** Utkastet kan ikke endres før det er sendt eller lagt til (svaret 24.12 i #3344). */
+  const erLaast = (x: Utkast) => x.id === sendes?.utkast || x.id === leggesTil?.id;
+  const sendesEller = (a: Arbeid): Arbeid =>
+    sendes && a.art === 'utkast' && a.id === sendes.utkast ? { art: 'kontroll', ...sendes } : a;
 
   async function fokuserOverskriften() {
     await tick();
     arbeidsflate?.querySelector<HTMLElement>('form[aria-labelledby] h2[tabindex="-1"]')?.focus();
   }
 
-  /** Historikken har skjemaet, aldri brevet: brevkontrollen bygges bare fra utkastet slik det står (#3352). */
-  const iHistorikken = (a: Arbeid) => (a.art === 'kontroll' ? a.tilbake : a);
-
   function tilArbeid(neste: Arbeid, s = valgt, erstatt = false) {
     const forrige = { spor: valgt, arbeid: iHistorikken(arbeid) };
     lukkKvittering();
     valgt = s;
-    arbeid = neste;
-    historikk.lagre(forrige, { spor: s, arbeid: iHistorikken(arbeid) }, erstatt);
-    if (neste.art !== 'les' && neste.art !== 'kontroll') void fokuserOverskriften();
+    arbeid = sendesEller(neste);
+    historikk.lagre(forrige, { spor: s, arbeid: iHistorikken(neste) }, erstatt);
+    if (arbeid.art === 'utkast') void fokuserOverskriften();
   }
 
-  function tilbakeTil(neste: Arbeid) {
-    if (
-      !historikk.tilbake(
-        (v) => v.spor === valgt && utkastnoekkel(v.arbeid) === utkastnoekkel(neste)
-      )
-    )
-      tilArbeid(neste, valgt, true);
+  function tilKontroll(k: Omit<Kontroll, 'versjon'>) {
+    melding = null;
+    tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, ...k });
+  }
+
+  /** Til utkastet `id`, eller til siden for sporet når det ikke finnes. */
+  function tilbakeTil(id: string | null) {
+    const neste = tilUtkastet(id);
+    const idI = (a: Arbeid) => (a.art === 'utkast' ? utkastet(a.id)?.id : undefined);
+    const samme = (v: Visning) => v.spor === valgt && idI(v.arbeid) === idI(neste);
+    if (!historikk.tilbake(samme)) tilArbeid(neste, valgt, true);
   }
 
   /** Fra kravskjemaet til siden for sporet, der varselet sendes, og utkastet står (svar 1 A i #2697). */
   function tilSporet() {
     kjernesak.fjernFeil();
-    tilbakeTil({ art: 'les' });
+    tilbakeTil(null);
   }
 
   /**
-   * Det tomme utkastet i hvert skjema, med navnet skjemaet har i `skjemaene`. Utkastet står når
-   * parten går til brevkontrollen og tilbake: svaret også når BH velger et annet spor (BF-01 S-8),
-   * kravet om vederlagsjustering (BF-14), kravet om fristforlengelse (G-3 i BF-20), datoen og
-   * forklaringen i korrigeringen (U-3 i BF-02A) og teksten i den nye versjonen mens TE korrigerer
-   * datoen (U-2 i BF-10).
+   * Valgene et nytt utkast starter med, per skjema. Utkastet står når parten går til
+   * brevkontrollen og tilbake, og når parten velger et annet spor (BF-01 S-8).
    */
   const tommeUtkast = {
     forholdssvar: tomtForholdssvar,
     vederlagssvar: tomtSvar,
     fristsvar: tomtFristsvar,
     vederlagskrav: (): Kravvalg | null => null,
-    vederlagsvarsel: (): Varslingsvalg | null => null,
+    vederlagsvarsel: (): Varslingsvalg => ({ rader: [], utenfor: null, nye: 0 }),
     fristkrav: (): Fristkravvalg | null => null,
     korrigering: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     retting: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
-    nyversjon: (): Versjonsvalg | null => null,
-    paaberopelse: (): Utfylling | null => null,
-    // Ett utkast per varsel som står alene, med varselet som nøkkel (G-9 i BF-14).
-    varselsvar: (): Record<string, Varselsvalg> => ({}),
-    // Ett utkast per vederlagskrav for svaret bare på varslene i det (VS-U96 punkt 38).
-    varslenesvar: (): Record<string, Varslenesvalg> => ({}),
-    // Ett utkast per brev med flere varsler, med det første varselet som nøkkel (M-5 i BF-37).
-    varselbrevsvar: (): Record<string, Varselbrevvalg> => ({}),
-    innlegg: (): Innleggsvalg | null => null,
+    nyversjon: (): Versjonsvalg => ({
+      tekst: '',
+      vedlegg: [],
+      opplasting: { venter: [], feil: [] },
+    }),
+    paaberopelse: () => tomtPaaberopelsesskjema(),
+    varselsvar: tomtVarselsvar,
+    varslenesvar: tomtVarslenesvar,
+    varselbrevsvar: (): Varselbrevvalg => ({}),
+    innlegg: (): Innleggsvalg => nyttInnlegg(),
+    korrespondanse: (): Lagttilvalg => tomtLagtTil(valgt),
   };
-  type Utkastnavn = keyof typeof tommeUtkast;
-  type Utkastene = { [N in Utkastnavn]: ReturnType<(typeof tommeUtkast)[N]> };
-  const erUtkastnavn = (n: string): n is Utkastnavn => Object.hasOwn(tommeUtkast, n);
-  const alleTomme = () =>
-    Object.fromEntries(Object.entries(tommeUtkast).map(([n, tomt]) => [n, tomt()])) as Utkastene;
-  let utkastene = $state(alleTomme());
-  /** Utkastet er sendt eller forkastet. Det kan ha vedlegg brevet ikke fikk med, som i et varsel parten har angret. */
-  function tom<N extends Utkastnavn>(n: N) {
-    utkastene[n] = tommeUtkast[n]() as Utkastene[N];
-    vedleggene.rydd();
-  }
+  type Art = keyof typeof tommeUtkast;
+  /**
+   * Ett utkast. Alt som er knyttet til det, viser til `id`: arbeidsflaten, historikken, kortet og
+   * vedleggene. Er utkastet borte, er de det også.
+   */
+  type UtkastAv<A extends Art> = {
+    id: string;
+    art: A;
+    /** Siden utkastet står på. */
+    spor: Spor;
+    /** Det utkastet gjelder, når parten kan ha flere av skjemaet, som et varsel eller et brev. */
+    gjelder: string;
+    valg: ReturnType<(typeof tommeUtkast)[A]>;
+    /** Korrespondansen kravet eller svaret legges til fra (OV-U80, #3334). */
+    lagtTil?: Lagttilvalg;
+  };
+  type Utkast = { [A in Art]: UtkastAv<A> }[Art];
   const svaretI = {
     forhold: 'forholdssvar',
     vederlag: 'vederlagssvar',
     frist: 'fristsvar',
-  } as const satisfies Record<Spor, Utkastnavn>;
+  } as const satisfies Record<Spor, Art>;
   const kravetI = {
     vederlag: 'vederlagskrav',
     frist: 'fristkrav',
-  } as const satisfies Record<Kravspor, Utkastnavn>;
-  /** Utkastene til kravet og svaret. Partens egne og de som legges til (OV-U80), er hver for seg. */
-  type Skjemautkast = Pick<Utkastene, (typeof svaretI)[Spor] | (typeof kravetI)[Kravspor]>;
-  /** Kravet eller svaret som legges til, med korrespondansen det er bundet til (#3334). */
-  type Lagttil = {
-    kategori: 'krav' | 'svar';
-    valg: Lagttilvalg;
-    utkast: Skjemautkast;
-  };
-  /** Nøklene i `skjemaene`: ny korrespondanse, et svar gitt før (U-2 i BF-49), og en endring av den
-   * i `lagtTil`. Ellers er nøkkelen brevet som legges til på nytt (U-12). */
+  } as const satisfies Record<Kravspor, Art>;
+  type Svaret = Extract<Utkast, { art: (typeof svaretI)[Spor] }>;
+  const erSvar = (x: Utkast): x is Svaret => x.art === svaretI[x.spor];
+  const kategorien = (x: Utkast) => (erSvar(x) ? 'svar' : 'krav');
+  /** `gjelder` for ny korrespondanse og et svar gitt før (U-2 i BF-49). Ellers er det ID-en til kravet
+   * eller svaret korrespondansen endres for, eller til brevet som legges til på nytt (U-12). */
   const NY = 'ny';
   const SVARET_FOER = 'svaret-foer';
-  const ENDRES = 'endres';
-  // Hvert spor eier sine utkast av korrespondansen, og kravet eller svaret den går videre til, til
-  // de er lagt til eller forkastet.
-  const korrespondansene = $state<
-    Record<Spor, { skjemaene: Record<string, Lagttilvalg>; lagtTil: Lagttil | null }>
-  >({
-    forhold: { skjemaene: {}, lagtTil: null },
-    vederlag: { skjemaene: {}, lagtTil: null },
-    frist: { skjemaene: {}, lagtTil: null },
-  });
-  let utenPaaberopelse = $state<HTMLElement | null>(null);
-  const erLagtTil = (a: Arbeid) => 'lagtTil' in a && a.lagtTil === true;
-  /** Kravet eller svaret som legges til, når det er det skjemaet i arbeidsflaten viser. */
-  const aapentLagtTil = $derived(erLagtTil(arbeid) ? korrespondansene[valgt].lagtTil : null);
-  const korrespondansen = $derived(aapentLagtTil?.valg.korrespondanse ?? null);
-  const skjemautkast = $derived<Skjemautkast>(aapentLagtTil?.utkast ?? utkastene);
-  const utkastArbeid = $state<Record<Spor, Skjemaarbeid[]>>({
-    forhold: [],
-    vederlag: [],
-    frist: [],
-  });
+  const kanRegistrere = $derived(kjernesak.handlinger.includes('registrere_brev'));
+  /** Det utkastet er, i forklaringen på at det ikke kan sendes. Ellers er det et brev. */
+  const DET: Partial<Record<Art, keyof typeof USENDT.det>> = {
+    forholdssvar: 'svar',
+    vederlagssvar: 'svar',
+    fristsvar: 'svar',
+    varselsvar: 'svar',
+    varslenesvar: 'svar',
+    varselbrevsvar: 'svar',
+    vederlagskrav: 'krav',
+    fristkrav: 'krav',
+    vederlagsvarsel: 'varsel',
+    korrespondanse: 'korrespondanse',
+  };
+  // Ett i saken, på siden det sist ble åpnet fra.
+  const I_SAKEN: readonly Art[] = ['innlegg', 'korrigering', 'kunnskapsdato', 'retting'];
+
+  /** Det sist åpnede først. */
+  let utkastene = $state<Utkast[]>([]);
+  const finn = <A extends Art>(art: A, gjelder = '', s = valgt) =>
+    utkastene.find(
+      (x) =>
+        x.art === art &&
+        x.gjelder === gjelder &&
+        !x.lagtTil &&
+        (x.spor === s || I_SAKEN.includes(art))
+    ) as UtkastAv<A> | undefined;
+  const lagtTilI = (s: Spor) => utkastene.find((x) => x.spor === s && x.lagtTil);
+  function nytt<A extends Art>(art: A, start: Partial<UtkastAv<A>> = {}): UtkastAv<A> {
+    const valg = start.valg ?? tommeUtkast[art]();
+    utkastene.unshift({
+      gjelder: '',
+      spor: valgt,
+      ...start,
+      id: crypto.randomUUID(),
+      art,
+      valg,
+    } as Utkast);
+    return utkastene[0] as UtkastAv<A>;
+  }
+  /** Utkastet er sendt, lagt til eller forkastet. Korrespondansen som endres, følger det. */
+  function fjern(x: Utkast) {
+    const endringen = finn('korrespondanse', x.id, x.spor);
+    utkastene = utkastene.filter((y) => y.id !== x.id && y.id !== endringen?.id);
+    for (const y of [x, endringen]) if (y) vedleggene.forkast(y.id);
+  }
+  const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
+  let usendtFlate = $state<HTMLElement | null>(null);
   /** Kjernen tilbyr svaret på varselet `gjelder` eller et nytt svar på det (VS-U77 punkt 33). */
   const kanSvarePaaVarselet = (gjelder: string) =>
     kjernesak.handlinger.includes(`svare:${gjelder}`) ||
@@ -418,73 +464,45 @@
   const kanVarsleIVederlaget = $derived(
     Object.values(kanVarsle(kjernesak.handlinger)).some(Boolean)
   );
-  // Et utkast til svaret på et varsel en kravpost har tatt opp, eller til et varsel kjernen ikke
-  // lenger tilbyr, kan ikke sendes og teller ikke.
-  const harUtkast = (s: Spor) =>
-    utkastArbeid[s].some((a) =>
-      a.art === 'varselsvar'
-        ? kanSvarePaaVarselet(a.gjelder)
-        : a.art !== 'vederlagsvarsel' || kanVarsleIVederlaget
-    );
-  const harSvarutkast = (s: Spor) =>
-    utkastArbeid[s].some((utkast) => utkast.art === 'svar' && !erLagtTil(utkast));
+  /** Et utkast som ikke kan sendes lenger, står til parten forkaster det, når noe er valgt i det. */
+  const staar = (x: Utkast) =>
+    kanAapnes(x) || (x.art === 'paaberopelse' ? !erTomtPaaberopelsesskjema(x.valg) : !!x.valg);
+  const harUtkast = (s: Spor) => utkastene.some((x) => x.spor === s && staar(x));
+
+  /** `endre` får utkastet i skjemaet handlingen gjelder, når det kan endres. */
+  function aapneUtkast<X extends Utkast>(valgtUtkast: X, endre?: (x: X) => void) {
+    if (!erLaast(valgtUtkast)) {
+      endre?.(valgtUtkast);
+      foelgSaken(valgtUtkast);
+    }
+    // Er korrespondansen ikke ferdig endret, fortsetter parten der.
+    const x = (kanAapnes(valgtUtkast) && finn('korrespondanse', valgtUtkast.id)) || valgtUtkast;
+    x.spor = valgt;
+    utkastene = [x, ...utkastene.filter((y) => y.id !== x.id)];
+    tilArbeid({ art: 'utkast', id: x.id });
+  }
 
   /**
-   * Utkastet arbeidet står i: ett per skjema, ett per varsel for svaret på et varsel, ett per
-   * korrespondanse, og ett for kravet eller svaret som legges til.
+   * Utkastet følger svaret eller kravet som gjelder i sporet nå. Det parten har fylt ut, står
+   * (svarene på spørsmål 52 og 53 i #1065).
    */
-  const utkastnoekkel = (a: Arbeid) =>
-    a.art === 'varselsvar' || a.art === 'korrespondanse'
-      ? `${a.art}:${a.gjelder}`
-      : erLagtTil(a)
-        ? `${a.art}:lagt-til`
-        : a.art;
-
-  function aapneUtkast(neste: Skjemaarbeid) {
-    if (erLagtTil(neste) && korrespondansene[valgt].skjemaene[ENDRES])
-      // Endringen av korrespondansen er ikke ferdig, så parten fortsetter der.
-      return tilArbeid({ art: 'korrespondanse', gjelder: ENDRES });
-    if (neste.art === 'svar') oppdaterErstatter(valgt, erLagtTil(neste));
-    const n = utkastnoekkel(neste);
-    utkastArbeid[valgt] = [neste, ...utkastArbeid[valgt].filter((u) => utkastnoekkel(u) !== n)];
-    tilArbeid(neste);
+  function foelgSaken(x: Utkast) {
+    if (erSvar(x)) oppdaterErstatter(x);
+    if (!u) return;
+    if (x.art === 'vederlagskrav' && x.valg)
+      x.valg = oppdatertVederlagskrav(
+        x.valg,
+        u,
+        eldreKrav(u, 'vederlag', x.lagtTil?.korrespondanse.dato)
+      );
+    if (x.art === 'fristkrav' && x.valg)
+      x.valg = oppdatertFristkrav(x.valg, u, eldreKrav(u, 'frist', x.lagtTil?.korrespondanse.dato));
   }
 
-  /** Fjerner partens egne utkast med arten, eller bare det som gjelder `gjelder`. */
-  const fjernUtkast = (s: Spor, art: Arbeid['art'], gjelder?: string) =>
-    fjernUtkastene(
-      s,
-      (a) =>
-        a.art === art &&
-        !erLagtTil(a) &&
-        (gjelder === undefined || ('gjelder' in a && a.gjelder === gjelder))
-    );
-  /** Vedleggene i den åpne påberopelsen, også før forholdet er valgt og utkastet finnes. */
-  let paaberopelsesvedlegg = $state.raw<readonly Kjernevedlegg[]>([]);
   const vedleggene = utkastvedlegg(
     untrack(() => kjernesak),
-    () => [utkastene, korrespondansene, paaberopelsesvedlegg, u?.journal]
+    () => [utkastene, u?.journal]
   );
-  // Innlegget er ett i saken.
-  const vedleggsnoekkel = $derived(
-    arbeid.art === 'innlegg' ? 'innlegg' : `${valgt}:${utkastnoekkel(arbeid)}`
-  );
-  // Et nytt utkast med samme nøkkel får en ny grense.
-  let forkastede = $state(0);
-  const grense = $derived.by(() => {
-    void forkastede;
-    return vedleggene.grense(vedleggsnoekkel);
-  });
-  function forkastVedleggene() {
-    vedleggene.forkast(vedleggsnoekkel);
-    forkastede += 1;
-  }
-  function fjernUtkastene(s: Spor, treffer: (a: Arbeid) => boolean) {
-    utkastArbeid[s] = utkastArbeid[s].filter((utkast) => !treffer(utkast));
-    historikk.oppdater((v) =>
-      v.spor === s && treffer(v.arbeid) ? { spor: s, arbeid: { art: 'les' } } : v
-    );
-  }
 
   /** Sporet svaret på varselet `gjelder` står i, eller `null` når det ikke er et slikt varsel. */
   const varselsporet = (gjelder: string) => {
@@ -492,27 +510,12 @@
     return h ? VARSELSPOR[h] : u && varsleneIVederlagskravet(u, gjelder) ? 'vederlag' : null;
   };
 
-  /** Svaret på varselet `gjelder` er sendt eller forkastet. */
-  function tomtVarselsutkast(gjelder: string) {
-    delete utkastene.varselsvar[gjelder];
-    delete utkastene.varslenesvar[gjelder];
-    delete utkastene.varselbrevsvar[gjelder];
-    for (const s of ['vederlag', 'frist'] as const) fjernUtkast(s, 'varselsvar', gjelder);
-  }
-  function fjernSkjemautkast(s: Spor, n: Utkastnavn & Skjemaarbeid['art']) {
-    if (n === 'korrigering') {
-      for (const spor of ['forhold', 'vederlag', 'frist'] as const) fjernUtkast(spor, n);
-    } else fjernUtkast(s, n);
-  }
-  function utkasttittel(utkast: Skjemaarbeid) {
-    const { skjemaene, lagtTil } = korrespondansene[valgt];
-    const tittel = skjematittel(utkast);
-    if (utkast.art === 'korrespondanse') {
-      const omtale = omtalen(skjemaene[utkast.gjelder]);
-      return omtale ? LEGG_TIL.korrespondansetittel(tittel, omtale) : tittel;
-    }
-    const omtale = erLagtTil(utkast) ? omtalen(lagtTil?.valg) : null;
-    return omtale ? LEGG_TIL.utkasttittel(tittel, omtale) : tittel;
+  function utkasttittel(x: Utkast) {
+    const omtale = omtalen(x.art === 'korrespondanse' ? x.valg : x.lagtTil);
+    if (!omtale) return skjematittel(x);
+    return x.art === 'korrespondanse'
+      ? LEGG_TIL.korrespondansetittel(skjematittel(x), omtale)
+      : LEGG_TIL.utkasttittel(skjematittel(x), omtale);
   }
   /** Korrespondansen slik kortene og kvitteringene viser til den, når parten har fylt ut nok. */
   const omtalen = (v: Lagttilvalg | undefined) =>
@@ -520,57 +523,56 @@
       ? omtalenAvKorrespondansen(v.avsender, v.korrespondanse.type, v.korrespondanse.dato)
       : null;
   function korrespondansetittelen(gjelder: string) {
-    if (gjelder === ENDRES) return LEGG_TIL.endre;
+    if (utkastet(gjelder)) return LEGG_TIL.endre;
     if (gjelder === SVARET_FOER) return FORHOLDSSVAR.leggTilSvar;
     return gjelder === NY ? LEGG_TIL.tittel : LEGG_TIL.tittelPaaNytt;
   }
-  const skjematittel = (utkast: Skjemaarbeid) =>
-    ({
-      svar: SVARTITTEL[valgt],
-      korrigering: (() => {
-        const o =
-          utkast.art === 'korrigering' && u
-            ? datoopplysningene(u).find((x) => x.id === utkast.gjelder)
-            : undefined;
+  function skjematittel(x: Utkast): string {
+    switch (x.art) {
+      case 'forholdssvar':
+      case 'vederlagssvar':
+      case 'fristsvar':
+        return SVARTITTEL[x.spor];
+      case 'vederlagskrav':
+        return KRAVTITTEL.vederlag;
+      case 'fristkrav':
+        return KRAVTITTEL.frist;
+      case 'korrigering': {
+        const o = u && datoopplysningene(u).find((d) => d.id === x.gjelder);
         return o ? korrigeringstittel(o.hva) : FORHOLDET.korriger;
-      })(),
-      kunnskapsdato: UTSAGNSTITTEL.kunnskapsdato,
-      retting:
-        RETTINGSTITTEL[
-          (utkast.art === 'retting' && u && datorettingene(u, utkast.gjelder)?.det.art) || 'varsel'
-        ],
-      nyversjon: FORHOLDET.oppdater,
-      paaberopelse: NYSAK.iSaken.tittel,
-      vederlagskrav: KRAVTITTEL.vederlag,
-      vederlagsvarsel: utkastene.vederlagsvarsel?.utenfor
-        ? VEDERLAGSVARSEL.tittelRegistrert
-        : VEDERLAGSVARSEL.tittel,
-      fristkrav: KRAVTITTEL.frist,
-      korrespondanse:
-        utkast.art === 'korrespondanse' ? korrespondansetittelen(utkast.gjelder) : LEGG_TIL.tittel,
-      innlegg: utkastene.innlegg?.tittel.trim() || INNLEGGET.tittel,
-      varselsvar: varselsvartittel(utkast),
-    })[utkast.art];
-  function varselsvartittel(utkast: Skjemaarbeid) {
-    if (utkast.art !== 'varselsvar' || !u) return '';
-    const iBrevet = varsleneIBrevet(u, kjernesak.tilbudte, utkast.gjelder);
-    const brevet = iBrevet && brevMedUtsagn(u, utkast.gjelder);
-    if (brevet) return VARSELSVARET.svarPaaVarsleneI(brevet);
-    const h = hjemmelenForVarselet(u, utkast.gjelder);
-    const varslene = h ? null : varsleneIVederlagskravet(u, utkast.gjelder);
-    return h
-      ? SVARTITTEL_PAA_VARSELET[h]
-      : varslene
-        ? VARSELSVARET.tittel(
-            postenITittelen(
-              utkastene.varslenesvar[utkast.gjelder] ?? tomtVarslenesvar(),
-              varslene.poster
-            )
-          )
-        : '';
+      }
+      case 'kunnskapsdato':
+        return UTSAGNSTITTEL.kunnskapsdato;
+      case 'retting':
+        return RETTING.utkastet((u && datorettingene(u, x.gjelder)?.det) ?? null);
+      case 'nyversjon':
+        return FORHOLDET.oppdater;
+      case 'paaberopelse':
+        return NYSAK.iSaken.tittel;
+      case 'vederlagsvarsel':
+        return x.valg.utenfor ? VEDERLAGSVARSEL.tittelRegistrert : VEDERLAGSVARSEL.tittel;
+      case 'korrespondanse':
+        return korrespondansetittelen(x.gjelder);
+      case 'innlegg':
+        return x.valg.tittel.trim() || INNLEGGET.tittel;
+      case 'varselbrevsvar': {
+        const brevet = u && brevMedUtsagn(u, x.gjelder);
+        return brevet ? VARSELSVARET.svarPaaVarsleneI(brevet) : USENDT.svarPaaVarselet;
+      }
+      case 'varslenesvar': {
+        const varslene = u && varsleneIVederlagskravet(u, x.gjelder);
+        return varslene
+          ? VARSELSVARET.tittel(postenITittelen(x.valg, varslene.poster))
+          : USENDT.svarPaaVarselet;
+      }
+      case 'varselsvar': {
+        const h = u && hjemmelenForVarselet(u, x.gjelder);
+        return h ? SVARTITTEL_PAA_VARSELET[h] : USENDT.svarPaaVarselet;
+      }
+    }
   }
 
-  let melding = $state<{ tekst: string; art: 'sendt' | 'forkastet' | 'endret' } | null>(
+  let melding = $state<{ tekst: string; art: 'sendt' | 'forkastet' | 'endret' | 'feil' } | null>(
     untrack(() => (kvittering ? { tekst: kvittering, art: 'sendt' } : null))
   );
   let kvittert = $state<Brevet | null>(null);
@@ -604,12 +606,12 @@
         : null)
   );
   const uid = $props.id();
-  // Fokus flyttes til meldingen om den trukne påberopelsen når fokuset forsvant med skjemaet, ikke
+  // Fokus flyttes til forklaringen på at utkastet ikke kan sendes når fokuset forsvant med skjemaet, ikke
   // når brukeren velger sporet eller står et annet sted (#2104).
   let nyttSpor = false;
   $effect(() => {
-    if (!utenPaaberopelse) return;
-    if (fokusErTapt() && !nyttSpor) utenPaaberopelse.focus();
+    if (!usendtFlate) return;
+    if (fokusErTapt() && !nyttSpor) usendtFlate.focus();
   });
   /** Kvitteringen eller meldingen når den står, ellers overskriften på siden. */
   function fokuspunktet() {
@@ -759,56 +761,24 @@
     )
   );
 
-  // Svarutkastet i sporet er sendt eller forkastet.
-  function tomtUtkast(s: Spor) {
-    tom(svaretI[s]);
-    fjernUtkast(s, 'svar');
-  }
-  /** Kravet eller svaret i sporet er lagt til eller forkastet, og tar korrespondansen med seg. */
-  function tomtLagttil(s: Spor) {
-    korrespondansene[s].lagtTil = null;
-    fjernUtkastene(s, erLagtTil);
-    lukkKorrespondansen(ENDRES, s);
-  }
   function aapneKorrespondansen(gjelder: string, valg: Partial<Lagttilvalg> = {}) {
     // Et utkast som er i gang, står.
-    korrespondansene[valgt].skjemaene[gjelder] ??= { ...tomtLagtTil(valgt), ...valg };
-    aapneUtkast({ art: 'korrespondanse', gjelder });
-  }
-  function lukkKorrespondansen(gjelder: string, s = valgt) {
-    delete korrespondansene[s].skjemaene[gjelder];
-    vedleggene.rydd();
-    fjernUtkast(s, 'korrespondanse', gjelder);
+    aapneUtkast(
+      finn('korrespondanse', gjelder) ??
+        nytt('korrespondanse', { gjelder, valg: { ...tomtLagtTil(valgt), ...valg } })
+    );
   }
 
-  // Brevkontrollen for BHs svar i sporet, som svarer på gjeldende krav.
-  function tilSvarkontroll(s: Spor, k: TilBrevkontrollen) {
-    const krav = brev.find((b) => b.id === saken?.spor[s].gjeldendeKrav?.dokument);
-    melding = null;
-    tilArbeid({
-      art: 'kontroll',
-      versjon: kjernesak.versjon,
+  /** Brevkontrollen for BHs svar på det gjeldende kravet, eller på varselet som står alene (VS-U79). */
+  function tilSvarkontroll(x: Utkast, k: TilBrevkontrollen) {
+    const kravet = saken?.spor[x.spor].gjeldendeKrav?.dokument;
+    tilKontroll({
       ...k,
       sendTekst: BREVKONTROLL.sendSvaret,
       tilbakeTil: 'utkastet',
-      svarerPaa: krav ?? null,
-      tilbake: { art: 'svar' },
-      utkastet: s,
-    });
-  }
-
-  /** Brevkontrollen for BHs svar på varselet `gjelder` som står alene (VS-U79). */
-  function tilVarselsvarkontroll(gjelder: string, k: TilBrevkontrollen) {
-    melding = null;
-    tilArbeid({
-      art: 'kontroll',
-      versjon: kjernesak.versjon,
-      ...k,
-      sendTekst: BREVKONTROLL.sendSvaret,
-      tilbakeTil: 'utkastet',
-      svarerPaa: (u && brevMedUtsagn(u, gjelder)) ?? null,
-      tilbake: { art: 'varselsvar', gjelder },
-      utkastet: null,
+      svarerPaa:
+        (erSvar(x) ? brev.find((b) => b.id === kravet) : u && brevMedUtsagn(u, x.gjelder)) ?? null,
+      utkast: x.id,
     });
   }
 
@@ -824,22 +794,19 @@
 
   /**
    * Brevkontrollen for TEs krav i sporet, med forrige krav og svaret på det som relasjoner. Et brev
-   * med bare varsler, fra `skjema` for dem, er ikke en ny versjon av kravet (BF-37).
+   * med bare varsler er ikke en ny versjon av kravet (BF-37).
    */
   function tilKravkontroll(
-    s: Kravspor,
-    k: TilBrevkontrollen & Pick<Kontroll, 'vedlegg'>,
-    skjema: (typeof kravetI)[Kravspor] | 'vederlagsvarsel' = kravetI[s]
+    x: Extract<Utkast, { art: (typeof kravetI)[Kravspor] | 'vederlagsvarsel' }>,
+    k: TilBrevkontrollen & Pick<Kontroll, 'vedlegg'>
   ) {
-    const brevetMed = (x: Krav | Svar | null | undefined) =>
-      skjema === kravetI[s] ? brev.find((b) => b.id === x?.dokument) : undefined;
+    const s = x.spor;
+    const brevetMed = (y: Krav | Svar | null | undefined) =>
+      x.art === 'vederlagsvarsel' ? undefined : brev.find((b) => b.id === y?.dokument);
     // Et nytt krav etter et trekk er ikke en ny versjon av det som er falt bort (OV-U144 punkt 3).
     const kravet = brevetMed(u?.spor[s].gjeldendeKrav);
     const svaret = brevetMed(u?.spor[s].gjeldendeSvar);
-    melding = null;
-    tilArbeid({
-      art: 'kontroll',
-      versjon: kjernesak.versjon,
+    tilKontroll({
       ...k,
       sendTekst: KRAVSKJEMA.sendTekst,
       tilbakeTil: KRAVSKJEMA.tilbakeTil,
@@ -849,8 +816,7 @@
         ...(svaret ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }] : []),
       ],
       kvittering: KRAVSKJEMA.kvittering,
-      tilbake: { art: skjema },
-      utkastet: null,
+      utkast: x.id,
     });
   }
 
@@ -911,29 +877,31 @@
     };
   });
 
-  function sendt(k: Kontroll, s: Spor) {
-    if (k.utkastet) tomtUtkast(k.utkastet);
-    if (k.tilbake.art === 'varselsvar') tomtVarselsutkast(k.tilbake.gjelder);
+  /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
+  function sendingenErFerdig(k: Kontroll) {
+    sendes = null;
+    const iBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
+    if (kjernesak.feil && !iBrevet) melding = { tekst: kjernesak.feil, art: 'feil' };
+  }
+
+  function sendt(k: Kontroll) {
+    const x = utkastet(k.utkast);
+    const fokusIKortet = !!document.activeElement?.closest('.utkastkort');
     // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
-    else if (k.tilbake.art === 'fristkrav' && k.kommando.type === 'send_varsel')
-      etterFristvarselet();
-    else if (erUtkastnavn(k.tilbake.art)) {
-      tom(k.tilbake.art);
-      fjernSkjemautkast(s, k.tilbake.art);
-    }
-    // Tilbake i nettleseren viser skjemaet mens brevet sendes.
-    const staarIBrevet =
-      valgt === s &&
-      (arbeid.art === 'kontroll'
-        ? arbeid.kommando === k.kommando
-        : arbeid.art !== 'les' && utkastnoekkel(arbeid) === utkastnoekkel(k.tilbake));
-    if (staarIBrevet) tilArbeid({ art: 'les' }, s, true);
+    if (x?.art === 'fristkrav' && k.kommando.type === 'send_varsel') etterFristvarselet(x);
+    else if (x) fjern(x);
+    const staarIBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
+    if (staarIBrevet) tilArbeid(LES, valgt, true);
     melding = {
       tekst: k.kvittering ?? MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'),
       art: 'sendt',
     };
     const id = kjernesak.sistSendteHendelse;
     if (staarIBrevet && u && id) kvittert = brevet(u, id);
+    if (fokusIKortet)
+      void tick().then(() => {
+        if (fokusErTapt()) meldingen?.focus();
+      });
   }
 
   /** Tilbake til saken med kvitteringen `tekst`, som får fokus. */
@@ -943,29 +911,21 @@
     await fokuser(() => meldingen);
   }
 
-  /** Utkastet i skjemaet `n` er forkastet. Svarutkastet forkastes med `forkast`. */
-  function forkastUtkast(
-    n: Exclude<
-      Utkastnavn,
-      (typeof svaretI)[Spor] | 'varselsvar' | 'varslenesvar' | 'varselbrevsvar'
-    >
-  ) {
-    forkastVedleggene();
-    tom(n);
-    fjernSkjemautkast(valgt, n);
-    const tekst =
-      n === 'vederlagsvarsel'
-        ? MOTTATT.varseletForkastet
-        : n === 'vederlagskrav' || n === 'fristkrav'
-          ? MOTTATT.kravetForkastet
-          : MOTTATT.forkastet;
-    return forkastetISporet(tekst);
+  function forkast(x: Utkast) {
+    fjern(x);
+    const omtale = omtalen(x.lagtTil);
+    if (omtale) return forkastetISporet(LEGG_TIL.forkastet(kategorien(x), omtale));
+    if (x.lagtTil) return forkastetISporet(MOTTATT.forkastet);
+    if (x.art === 'vederlagsvarsel') return forkastetISporet(MOTTATT.varseletForkastet);
+    if (x.art === 'vederlagskrav' || x.art === 'fristkrav')
+      return forkastetISporet(MOTTATT.kravetForkastet);
+    return forkastetISporet(erSvar(x) ? MOTTATT.svaretForkastet : MOTTATT.forkastet);
   }
   /** Når et annet utkast står i sporet, sier meldingen hvilket som er forkastet, og hva som legges til. */
   function forkastetISporet(tekst: string) {
-    const { lagtTil } = korrespondansene[valgt];
-    const omtale = omtalen(lagtTil?.valg);
-    const staar = lagtTil && omtale ? ` ${LEGG_TIL.staar(lagtTil.kategori, omtale)}` : '';
+    const x = lagtTilI(valgt);
+    const omtale = omtalen(x?.lagtTil);
+    const staar = x && omtale ? ` ${LEGG_TIL.staar(kategorien(x), omtale)}` : '';
     return tilSaken(harUtkast(valgt) ? tekst + staar : MOTTATT.forkastet, 'forkastet');
   }
 
@@ -982,8 +942,8 @@
     if (arbeid.art !== 'kontroll' || arbeid.kommando !== k.kommando) return;
     if (kjernesak.versjon !== k.versjon) {
       kjernesak.fjernFeil();
-      tilArbeid(k.tilbake, valgt, true);
-      melding = { tekst: MOTTATT.sakenEndret, art: 'endret' };
+      tilArbeid(tilUtkastet(k.utkast), valgt, true);
+      melding = { tekst: usendt ? IKKE_SENDT : MOTTATT.sakenEndret, art: 'endret' };
       await fokuser(() => meldingen);
       return;
     }
@@ -993,70 +953,65 @@
     tilArbeid({ ...arbeid, ...brevet }, valgt, true);
   }
 
-  type Skjema = {
+  type Skjema<A extends Art> = {
     /** Handlingsnøklene fra kjernen som åpner skjemaet. `handlinger.py` leser dem. */
     noekler: readonly string[];
     aapne?: (noekkel: string) => void;
-    /** Skjemaet står i arbeidsflaten. Det første i `skjemaene` som står, vises. */
-    vises: (a: Arbeid) => boolean;
+    /** Skjemaet kan åpnes for utkastet nå. */
+    vises: (x: UtkastAv<A>) => boolean;
     /** Komponenten, i snippeten med samme navn som skjemaet. */
-    skjema: Snippet<[Utledning]>;
+    skjema: Snippet<[Utledning, UtkastAv<A>]>;
   };
-  /**
-   * Svaret i `spor` og det nye svaret som erstatter det gjeldende (HF-U29). `utkastet` leser
-   * svaret utkastet erstatter, og `fyll` fyller utkastet fra et svar, eller tomt. Med `ogsaa`
-   * vises skjemaet også når den gir `true`.
-   */
-  function svaretPaaKravet(
+  /** Svaret i `spor` og det nye svaret som erstatter det gjeldende (HF-U29), utfylt med `fra`. */
+  function svaretPaaKravet<A extends (typeof svaretI)[Spor]>(
     spor: Spor,
-    skjema: Snippet<[Utledning]>,
-    utkastet: { erstatter: () => string | undefined; fyll: (forrige: Svar | null) => void },
-    ogsaa: () => boolean = () => false
-  ): Omit<Skjema, 'noekler'> {
-    // Nøklene står i `skjemaene`, der vakten for handlingsregisteret leser dem.
+    art: A,
+    fra: (forrige: Svar) => UtkastAv<A>['valg']
+  ): Omit<Skjema<A>, 'noekler' | 'skjema'> {
     const noekler = [`svare:${spor}`, `revidere:${spor}`];
     return {
       aapne: (n) => {
-        const forrige = u?.spor[spor].gjeldendeSvar;
-        // Et påbegynt nytt svar på det gjeldende svaret står. Et annet utkast kan ikke sendes
-        // med handlingen, så skjemaet åpner med svaret det erstatter, eller tomt. Er et annet svar
-        // blitt gjeldende mens utkastet sto, erstatter utkastet det (`oppdaterErstatter`).
-        const erstatter = n === `revidere:${spor}` ? forrige?.id : undefined;
-        if (utkastet.erstatter() !== erstatter && !(erstatter && harSvarutkast(spor)))
-          utkastet.fyll(erstatter ? forrige! : null);
-        aapneUtkast({ art: 'svar' });
+        const forrige = n === `revidere:${spor}` ? u?.spor[spor].gjeldendeSvar : null;
+        aapneUtkast(
+          (finn(art) ?? nytt(art, forrige ? { valg: fra(forrige) } : {})) as Svaret,
+          (x) => {
+            // Et påbegynt nytt svar blir svaret på det nye kravet, med det byggherren har fylt ut.
+            if (!forrige) x.valg.erstatter = undefined;
+          }
+        );
       },
-      vises: (a) =>
-        a.art === 'svar' &&
-        valgt === spor &&
-        (ogsaa() ||
-          noekler.some((n) => kjernesak.handlinger.includes(n)) ||
-          (erLagtTil(a) && !!u?.spor[spor].gjeldendeKrav)),
-      skjema,
+      vises: (x) =>
+        noekler.some((n) => kjernesak.handlinger.includes(n)) ||
+        // Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`, #2104).
+        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !erTrukket(u, 'forhold')),
     };
   }
+  /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */
+  function aapneFor(art: 'korrigering' | 'kunnskapsdato' | 'retting', gjelder: string) {
+    melding = null;
+    aapneUtkast(finn(art, gjelder) ?? nytt(art, { gjelder }));
+  }
+  const varselsvaret = (x: { spor: Spor; gjelder: string }) =>
+    x.spor === varselsporet(x.gjelder) && kanSvarePaaVarselet(x.gjelder);
   /**
-   * Skjemaene i arbeidsflaten, med det tomme utkastet i `tommeUtkast`. Varden åpner dem fra «Det
-   * du kan gjøre nå», med hele nøkkelen fra kjernen. Bare en nøkkel her blir en knapp som åpner
-   * noe; resten sier at handlingen ikke er bygget (#1636, #1663).
+   * Skjemaene i arbeidsflaten, med arten utkastet har. Varden åpner dem fra «Det du kan gjøre nå»,
+   * med hele nøkkelen fra kjernen. Bare en nøkkel her blir en knapp som åpner noe; resten sier at
+   * handlingen ikke er bygget (#1636, #1663).
    */
   const skjemaene = {
     korrigering: {
       noekler: [],
-      vises: (a) => a.art === 'korrigering' && kanKorrigere(a.gjelder),
+      vises: (x) => kanKorrigere(x.gjelder),
       skjema: korrigering,
     },
     kunnskapsdato: {
       noekler: [],
-      vises: (a) =>
-        a.art === 'kunnskapsdato' &&
-        kjernesak.handlinger.includes(`oppgi_kunnskapsdato:${a.gjelder}`),
+      vises: (x) => kjernesak.handlinger.includes(`oppgi_kunnskapsdato:${x.gjelder}`),
       skjema: kunnskapsdato,
     },
     retting: {
       noekler: [],
-      vises: (a) =>
-        a.art === 'retting' && kjernesak.handlinger.includes(`rette_datoen:${a.gjelder}`),
+      vises: (x) => kjernesak.handlinger.includes(`rette_datoen:${x.gjelder}`),
       skjema: retting,
     },
     nyversjon: {
@@ -1064,56 +1019,38 @@
       // Uten påberopelse i saken er det den første, i skjemaet `paaberopelse` (#2680).
       aapne: () => {
         const krav = u?.spor.forhold.gjeldendeKrav;
-        if (u && krav) utkastene.nyversjon ??= nyttVersjonsutkast(u, krav.dokument);
-        aapneUtkast({ art: krav ? 'nyversjon' : 'paaberopelse' });
+        if (u && krav)
+          aapneUtkast(
+            finn('nyversjon') ?? nytt('nyversjon', { valg: nyttVersjonsutkast(u, krav.dokument) })
+          );
+        else aapneUtkast(finn('paaberopelse') ?? nytt('paaberopelse'));
       },
-      vises: (a) =>
-        a.art === 'nyversjon' &&
-        !!utkastene.nyversjon &&
-        valgt === 'forhold' &&
-        kjernesak.handlinger.includes('krav:forhold') &&
-        !!u?.spor.forhold.gjeldendeKrav,
+      vises: () => kjernesak.handlinger.includes('krav:forhold') && !!u?.spor.forhold.gjeldendeKrav,
       skjema: nyversjon,
     },
     paaberopelse: {
       noekler: [],
-      vises: (a) =>
-        a.art === 'paaberopelse' &&
-        valgt === 'forhold' &&
-        kjernesak.handlinger.includes('krav:forhold') &&
-        !u?.spor.forhold.gjeldendeKrav,
+      vises: () => kjernesak.handlinger.includes('krav:forhold') && !u?.spor.forhold.gjeldendeKrav,
       skjema: paaberopelse,
     },
     korrespondanse: {
       // OV-U79, OV-U80: korrespondanse parten har sendt utenfor løsningen (arbeidsvalget 16.11, #807).
       noekler: ['registrere_brev'],
       aapne: () => aapneKorrespondansen(NY),
-      vises: (a) => a.art === 'korrespondanse' && a.gjelder in korrespondansene[valgt].skjemaene,
+      vises: () => kanRegistrere,
       skjema: korrespondanse,
     },
     innlegg: {
       // OV-U97, MM-U47: innlegget i fritekst fra begge parter, fra hodet til tråden (BF-03).
       noekler: ['sende_innlegg'],
-      aapne: () => {
-        utkastene.innlegg ??= nyttInnlegg();
-        // Utkastet er ett i saken, og står på siden det sist ble åpnet fra.
-        for (const s of ['forhold', 'vederlag', 'frist'] as const)
-          if (s !== valgt) fjernUtkast(s, 'innlegg');
-        aapneUtkast({ art: 'innlegg' });
-      },
-      vises: (a) =>
-        a.art === 'innlegg' &&
-        !!utkastene.innlegg &&
-        kjernesak.handlinger.includes('sende_innlegg'),
+      aapne: () => aapneUtkast(finn('innlegg') ?? nytt('innlegg')),
+      vises: () => kjernesak.handlinger.includes('sende_innlegg'),
       skjema: innlegg,
     },
     vederlagskrav: {
       noekler: ['krav:vederlag'],
-      aapne: () => aapneUtkast({ art: 'vederlagskrav' }),
-      vises: (a) =>
-        a.art === 'vederlagskrav' &&
-        valgt === 'vederlag' &&
-        kjernesak.handlinger.includes('krav:vederlag'),
+      aapne: () => aapneUtkast(finn('vederlagskrav') ?? nytt('vederlagskrav')),
+      vises: () => kjernesak.handlinger.includes('krav:vederlag'),
       skjema: vederlagskrav,
     },
     vederlagsvarsel: {
@@ -1130,14 +1067,9 @@
       ],
       aapne: (n) => {
         const [type, hjemmel] = fraHandlingsnoekkel(n);
-        vederlagsvarsel(hjemmel, type === 'varsle');
-        aapneUtkast({ art: 'vederlagsvarsel' });
+        aapneVederlagsvarselet(hjemmel, type === 'varsle');
       },
-      vises: (a) =>
-        a.art === 'vederlagsvarsel' &&
-        valgt === 'vederlag' &&
-        !!utkastene.vederlagsvarsel &&
-        kanVarsleIVederlaget,
+      vises: () => kanVarsleIVederlaget,
       skjema: vederlagsvarselet,
     },
     fristkrav: {
@@ -1145,73 +1077,66 @@
       noekler: ['krav:frist', 'sende_varsel:frist', 'varsle:frist'],
       aapne: (n) =>
         n === 'krav:frist' ? fristskjema('krav') : fristskjema('varsel', n === 'varsle:frist'),
-      vises: (a) => a.art === 'fristkrav' && valgt === 'frist' && fristskjemaTilbudt(erLagtTil(a)),
+      vises: (x) => fristskjemaTilbudt(x),
       skjema: fristkrav,
     },
     forholdssvar: {
       // Det nye svaret har samme skjema som svaret, utfylt med det forrige (HF-U29, U-13 i BF-08).
       noekler: ['svare:forhold', 'revidere:forhold'],
-      ...svaretPaaKravet(
-        'forhold',
-        forholdssvar,
-        {
-          erstatter: () => utkastene.forholdssvar.erstatter,
-          fyll: (f) => (utkastene.forholdssvar = f ? valgFraForholdssvaret(f) : tomtForholdssvar()),
-        },
-        () => utenPaaberopelsen()
-      ),
+      ...svaretPaaKravet('forhold', 'forholdssvar', valgFraForholdssvaret),
+      skjema: forholdssvar,
     },
     // Det nye svaret på kravet har samme skjema som svaret (HF-U29, G-8 i BF-46).
     vederlagssvar: {
       noekler: ['svare:vederlag', 'revidere:vederlag'],
-      ...svaretPaaKravet('vederlag', vederlagssvar, {
-        erstatter: () => utkastene.vederlagssvar.erstatter,
-        fyll: (f) =>
-          (utkastene.vederlagssvar = f
-            ? valgFraSvaret(
-                f,
-                u!.spor.vederlag.gjeldendeKrav!,
-                innsigelsenGjelderIkke(u!, f.dokument)
-              )
-            : tomtSvar()),
-      }),
+      ...svaretPaaKravet('vederlag', 'vederlagssvar', (f) =>
+        valgFraSvaret(
+          f,
+          u!.spor.vederlag.gjeldendeKrav!,
+          new Set([
+            ...innsigelsenGjelderIkke(u!, f.dokument).keys(),
+            ...uavklarteForPostene(u!).keys(),
+          ])
+        )
+      ),
+      skjema: vederlagssvar,
     },
     fristsvar: {
       noekler: ['svare:frist', 'revidere:frist'],
-      ...svaretPaaKravet('frist', fristsvar, {
-        erstatter: () => utkastene.fristsvar.erstatter,
-        fyll: (f) =>
-          (utkastene.fristsvar = f
-            ? valgFraFristsvaret(f, u!.spor.frist.gjeldendeKrav!)
-            : tomtFristsvar()),
-      }),
+      ...svaretPaaKravet('frist', 'fristsvar', (f) =>
+        valgFraFristsvaret(f, u!.spor.frist.gjeldendeKrav!)
+      ),
+      skjema: fristsvar,
     },
     varselsvar: {
       // G-9 i BF-14, VS-U79, VS-U96 punkt 32: svaret på et varsel som står alene, og et nytt
       // svar på det, i sporet varselet står i.
       noekler: ['svare:*', 'revidere:*'],
       aapne: (n) => {
-        let gjelder = kjernesak.tilbudte.find((h) => h.noekkel === n)!.gjelder!;
+        const gjelder = kjernesak.tilbudte.find((h) => h.noekkel === n)!.gjelder!;
         // M-5 i BF-37: varslene i et brev med flere varsler besvares i ett svar.
-        const iBrevet = u && varsleneIBrevet(u, kjernesak.tilbudte, gjelder);
-        if (iBrevet) {
-          gjelder = iBrevet[0]!.id;
-          utkastene.varselbrevsvar[gjelder] ??= {};
-        }
+        const foerste = (u && varsleneIBrevet(u, kjernesak.tilbudte, gjelder))?.[0]?.id;
         // VS-U96 punkt 38: svaret bare på varslene i vederlagskravet `gjelder`.
-        else if (u && varsleneIVederlagskravet(u, gjelder))
-          utkastene.varslenesvar[gjelder] ??= tomtVarslenesvar();
-        else utkastene.varselsvar[gjelder] ??= tomtVarselsvar();
-        aapneUtkast({ art: 'varselsvar', gjelder });
+        const art = foerste
+          ? 'varselbrevsvar'
+          : u && varsleneIVederlagskravet(u, gjelder)
+            ? 'varslenesvar'
+            : 'varselsvar';
+        const det = foerste ?? gjelder;
+        aapneUtkast((finn(art, det) ?? nytt(art, { gjelder: det })) as Utkast);
       },
-      vises: (a) =>
-        a.art === 'varselsvar' &&
-        valgt === varselsporet(a.gjelder) &&
-        kanSvarePaaVarselet(a.gjelder),
+      vises: varselsvaret,
       skjema: varselsvar,
     },
-  } satisfies Record<string, Skjema>;
-  const skjemalista: Skjema[] = Object.values(skjemaene);
+    varslenesvar: { noekler: [], vises: varselsvaret, skjema: varslenesvar },
+    varselbrevsvar: {
+      noekler: [],
+      // Er ett av varslene besvart imens, har varslene ikke lenger ett felles svar.
+      vises: (x) => varselsvaret(x) && !!u && !!varsleneIBrevet(u, kjernesak.tilbudte, x.gjelder),
+      skjema: varselbrevsvar,
+    },
+  } satisfies { [A in Art]: Skjema<A> };
+  const skjemalista: Skjema<Art>[] = Object.values(skjemaene) as never;
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
   // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
   // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
@@ -1224,64 +1149,86 @@
       if (kjernesak.part !== 'TE' || arbeid.art !== 'les' || valgt !== startspor) return;
       if (saken?.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold'))
         return;
-      const neste = { art: 'paaberopelse' } as const;
-      utkastArbeid.forhold = [neste, ...utkastArbeid.forhold];
-      tilArbeid(neste, 'forhold', true);
+      tilArbeid(tilUtkastet(nytt('paaberopelse', { spor: 'forhold' }).id), 'forhold', true);
     });
   });
-  const aktivtSkjema = $derived(skjemalista.find((s) => s.vises(arbeid))?.skjema ?? null);
-  /** Et utkast vises på oversikten bare når skjemaet for det kan åpnes nå. */
-  const kanAapnes = (utkast: Skjemaarbeid) => skjemalista.some((s) => s.vises(utkast));
+  // Saken kan endres mens skjemaet står åpent, og Tilbake åpner det uten `aapneUtkast`.
+  $effect.pre(() => {
+    void u;
+    void sendes;
+    void leggesTil;
+    untrack(() => {
+      for (const x of utkastene) if (!erLaast(x)) foelgSaken(x);
+    });
+  });
+  /** Skjemaet for utkastet kan åpnes nå. Ellers viser siden hvorfor det ikke kan sendes. */
+  function kanAapnes(x: Utkast) {
+    return (skjemaene[x.art] as Skjema<Art>).vises(x);
+  }
+  const aktivt = $derived(aapent && kanAapnes(aapent) ? aapent : null);
   /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
   const utkasterekka = $derived.by(() => {
-    const fraKorrespondanse = (a: Skjemaarbeid) => a.art === 'korrespondanse' || erLagtTil(a);
-    const kort = utkastArbeid[valgt].filter(kanAapnes);
-    return [...kort.filter((a) => !fraKorrespondanse(a)), ...kort.filter(fraKorrespondanse)];
+    const fraKorrespondanse = (x: Utkast) => x.art === 'korrespondanse' || !!x.lagtTil;
+    const kort = utkastene.filter((x) => x.spor === valgt && staar(x));
+    return [...kort.filter((x) => !fraKorrespondanse(x)), ...kort.filter(fraKorrespondanse)];
   });
-  /**
-   * Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`), så utkastet står bare med
-   * valget om å forkaste det (#2104).
-   */
-  const utenPaaberopelsen = () =>
-    !!u &&
-    erTrukket(u, 'forhold') &&
-    (korrespondansene.forhold.lagtTil !== null || harSvarutkast('forhold'));
+  /** Fristutkastet har bare varselet etter punkt 33.4. Kravet TE har skrevet, står i det samme utkastet. */
+  const bareVarselet = (x: Utkast): x is UtkastAv<'fristkrav'> =>
+    x.art === 'fristkrav' && x.valg?.hva === 'varsel' && !x.lagtTil;
+  /** Årsaken til at utkastet ikke kan sendes, når saken viser den. */
+  function aarsaken(x: Utkast): string {
+    const T = USENDT.aarsak;
+    if (!u?.forstaatt) return T.ikkeForstaatt;
+    if (!kjernesak.kontraktAktiv) return T.inaktiv;
+    // Et innlegg og et brev om en dato er ikke avhengige av kravet og svaret i sporet.
+    if (I_SAKEN.includes(x.art)) return T.endret;
+    if (u.inngaarIEndringsordre) return T.endringsordre;
+    if (erTrukket(u, 'forhold')) return T.paaberopelsenTrukket;
+    if (avsluttetAvTe(u)) return T.avslagetGodtatt;
+    return kjernesak.part === 'BH' && erTrukket(u, x.spor) ? T.kravetTrukket : T.endret;
+  }
+  const usendt = $derived(
+    aapent && !aktivt && staar(aapent)
+      ? {
+          x: aapent,
+          forklaring: USENDT.forklaring(
+            aarsaken(aapent),
+            USENDT.det[bareVarselet(aapent) ? 'varsel' : (DET[aapent.art] ?? 'brev')],
+            !!aapent.lagtTil || aapent.art === 'korrespondanse'
+          ),
+        }
+      : null
+  );
   /**
    * Kravet eller svaret i korrespondansen fylles ut i skjemaet for det (OV-U80). Utkastet starter
    * uten partens eget, som står for seg (svaret på spørsmål 52 i #1065), så ingenting er forhåndsvalgt
    * fra det (U-7 i BF-49). Går parten tilbake til korrespondansen og videre, står det.
    */
-  function videreFraKorrespondansen(gjelder: string, kategori: 'krav' | 'svar') {
-    const her = korrespondansene[valgt];
-    const valg = her.skjemaene[gjelder];
-    if (!valg || !u) return;
-    const foer = gjelder === ENDRES ? her.lagtTil : null;
-    her.lagtTil =
-      foer?.kategori === kategori ? { ...foer, valg } : { kategori, valg, utkast: alleTomme() };
-    lukkKorrespondansen(gjelder);
+  function videreFraKorrespondansen(k: UtkastAv<'korrespondanse'>, kategori: 'krav' | 'svar') {
+    const s = k.spor;
+    const art = kategori === 'svar' || s === 'forhold' ? svaretI[s] : kravetI[s];
+    const lagtTil = $state.snapshot(k.valg) as Lagttilvalg;
+    fjern(k);
+    let x = lagtTilI(s);
+    if (x?.art === art) x.lagtTil = lagtTil;
+    else {
+      if (x) fjern(x);
+      x = nytt(art, { lagtTil }) as Utkast;
+    }
     // Svarskjemaet byggherren kom fra, er ikke et påbegynt svar når det er tomt.
-    if (gjelder === SVARET_FOER && erTomtForholdssvar(utkastene.forholdssvar))
-      tomtUtkast('forhold');
-    aapneUtkast(lagtTilArbeid(valgt, kategori));
+    const svaret = k.gjelder === SVARET_FOER && finn('forholdssvar');
+    if (svaret && erTomtForholdssvar(svaret.valg)) fjern(svaret);
+    aapneUtkast(x);
   }
-  const lagtTilArbeid = (s: Spor, kategori: 'krav' | 'svar'): Skjemaarbeid => ({
-    art: kategori === 'svar' || s === 'forhold' ? 'svar' : kravetI[s],
-    lagtTil: true,
-  });
   /**
    * Er byggherrens gjeldende svar et annet enn da svaret ble påbegynt, erstatter utkastet det når
    * kjernen tilbyr bare et nytt svar (HF-U29, OV-U98). Det byggherren har fylt ut, står.
    */
-  function oppdaterErstatter(s: Spor, lagtTil: boolean) {
-    const legges = lagtTil ? korrespondansene[s].lagtTil : null;
-    if (legges && u) {
-      const { dato } = legges.valg.korrespondanse;
-      legges.utkast[svaretI[s]].erstatter = svaretLagtTilErstatter(kjernesak, u, s, dato);
-    } else if (!lagtTil) {
-      const kan = (h: 'svare' | 'revidere') => kjernesak.handlinger.includes(`${h}:${s}`);
-      if (kan('revidere') && !kan('svare'))
-        utkastene[svaretI[s]].erstatter = u?.spor[s].gjeldendeSvar?.id;
-    }
+  function oppdaterErstatter({ lagtTil, valg, spor: s }: Svaret) {
+    const kan = (h: 'svare' | 'revidere') => kjernesak.handlinger.includes(`${h}:${s}`);
+    if (lagtTil && u)
+      valg.erstatter = svaretLagtTilErstatter(kjernesak, u, s, lagtTil.korrespondanse.dato);
+    else if (kan('revidere') && !kan('svare')) valg.erstatter = u?.spor[s].gjeldendeSvar?.id;
   }
   /**
    * D-13 og U-12 i BF-49: skjemaet for korrespondansen, utfylt fra dokumentasjonen `b` og med
@@ -1316,127 +1263,91 @@
     });
   }
   /** Tilbake til korrespondansen fra krav- eller svarskjemaet. Endringen gjelder når parten går videre. */
-  function tilKorrespondansen() {
-    const { skjemaene, lagtTil } = korrespondansene[valgt];
-    if (!lagtTil) return;
-    skjemaene[ENDRES] ??= $state.snapshot(lagtTil.valg);
-    tilbakeTil({ art: 'korrespondanse', gjelder: ENDRES });
+  function tilKorrespondansen(x: Utkast) {
+    const valg = $state.snapshot(x.lagtTil) as Lagttilvalg;
+    const k = finn('korrespondanse', x.id) ?? nytt('korrespondanse', { gjelder: x.id, valg });
+    tilbakeTil(k.id);
   }
   /** Tilbake til skjemaet korrespondansen ble åpnet fra, uten å legge den til. */
-  function avbrytKorrespondansen(gjelder: string) {
-    const { lagtTil } = korrespondansene[valgt];
-    forkastVedleggene();
-    lukkKorrespondansen(gjelder);
-    if (gjelder === ENDRES && lagtTil) tilbakeTil(lagtTilArbeid(valgt, lagtTil.kategori));
-    else tilbakeTil(harSvarutkast(valgt) ? { art: 'svar' } : { art: 'les' });
+  function avbrytKorrespondansen(k: Utkast) {
+    fjern(k);
+    tilbakeTil((utkastet(k.gjelder) ?? finn(svaretI[valgt]))?.id ?? null);
   }
   /**
    * U-9 i BF-49: korrespondansen kravet eller svaret i sporet legges til fra, lagt til som
    * dokumentasjon med merket «Skjemaet er ikke fylt ut» (D-12). Gir det som hindret, eller `null`.
    */
-  async function leggTilUtenSkjemaet(): Promise<string | null> {
-    const s = valgt;
-    const { lagtTil } = korrespondansene[s];
-    if (!lagtTil) return LEGG_TIL.ikkeLagtTilFeil;
-    const v = lagtTil.valg.korrespondanse;
+  async function leggTilUtenSkjemaet(x: Utkast): Promise<string | null> {
+    const v = x.lagtTil!.korrespondanse;
     const hindring = await leggTilISaken(
       kjernesak,
-      utenSkjemaet(v, s, lagtTil.kategori),
+      utenSkjemaet(v, x.spor, kategorien(x)),
       vedleggskart(v.vedlegg),
       LEGG_TIL.ikkeLagtTilFeil
     );
-    if (hindring) return hindring;
-    void lagtTilKvittering(LEGG_TIL.avbrudd.lagtTil, s);
-    return null;
+    if (!hindring) void lagtTilKvittering(x, LEGG_TIL.avbrudd.lagtTil);
+    return hindring;
   }
-  /** Kravet eller svaret, eller korrespondansen det er bundet til, er lagt til i sporet `s`. */
-  function lagtTilKvittering(tekst: string, s: Spor) {
-    const her = valgt === s && (erLagtTil(arbeid) || erKorrespondansen(ENDRES));
-    tomtLagttil(s);
+  const lagtTilProps = (x: Utkast) => ({
+    lagtTil: x.lagtTil?.korrespondanse ?? null,
+    onendre: () => tilKorrespondansen(x),
+    onavbrudd: () => leggTilUtenSkjemaet(x),
+    onlagttil: () => lagtTilKvittering(x, LEGG_TIL.lagtTil[kategorien(x)]),
+  });
+  /** Kravet, svaret eller korrespondansen `x` er lagt til, sammen med det den er bundet til. */
+  function lagtTilKvittering(x: Utkast, tekst: string) {
+    const lagt = utkastet(x.gjelder) ?? x;
+    const her = aapent?.id === x.id || aapent?.gjelder === lagt.id;
+    fjern(lagt);
     // Et varsel TE ikke har fylt ut, kan ikke sendes når kravet er varselet.
-    const varselet = utkastene.fristkrav?.hva === 'varsel' && !utkastene.fristkrav.utenfor;
-    if (s === 'frist' && varselet && !kjernesak.handlinger.includes('sende_varsel:frist'))
-      etterFristvarselet();
-    return kvitter(tekst, her);
-  }
-  const erKorrespondansen = (gjelder: string) =>
-    arbeid.art === 'korrespondanse' && arbeid.gjelder === gjelder;
-  /** Har parten gått til noe annet mens det ble lagt til, blir parten der og ser kvitteringen. */
-  function kvitter(tekst: string, tilbake: boolean) {
-    if (tilbake) return tilSaken(tekst, 'sendt');
+    const eget = finn('fristkrav', '', 'frist');
+    if (lagt.lagtTil && x.spor === 'frist' && eget?.valg?.hva === 'varsel' && !eget.valg.utenfor)
+      if (!kjernesak.handlinger.includes('sende_varsel:frist')) etterFristvarselet(eget);
+    // Har parten gått til noe annet imens, blir parten der og ser kvitteringen.
+    if (her) return tilSaken(tekst, 'sendt');
     melding = { tekst, art: 'sendt' };
-  }
-  // Parten kan bytte spor før serveren svarer, så sporet og korrespondansen er gitt når sendingen
-  // begynner, ikke når kvitteringen kommer.
-  const skjemaetErLagtTil = (s: Spor) => () =>
-    lagtTilKvittering(LEGG_TIL.lagtTil[korrespondansene[s].lagtTil?.kategori ?? 'krav'], s);
-  /** Korrespondansen er lagt til fra skjemaet for den, uten et eget skjema for kravet eller svaret. */
-  const korrespondansenErLagtTil =
-    (s: Spor, gjelder: string) => (k: keyof typeof LEGG_TIL.lagtTil) => {
-      const tekst = LEGG_TIL.lagtTil[k];
-      if (gjelder === ENDRES) return lagtTilKvittering(tekst, s);
-      const her = valgt === s && erKorrespondansen(gjelder);
-      lukkKorrespondansen(gjelder, s);
-      return kvitter(tekst, her);
-    };
-  /** Kravet eller svaret som legges til, er forkastet. Partens eget utkast står. */
-  function forkastLagtTil() {
-    const { lagtTil } = korrespondansene[valgt];
-    const omtale = omtalen(lagtTil?.valg);
-    forkastVedleggene();
-    tomtLagttil(valgt);
-    return forkastetISporet(
-      lagtTil && omtale ? LEGG_TIL.forkastet(lagtTil.kategori, omtale) : MOTTATT.forkastet
-    );
   }
   /**
    * Skjemaet for varslene i vederlaget alene (U-1 i BF-37), med en rad for `hjemmel` når skjemaet
-   * ikke har varselet, og som registrering når `registrer`. Utkastet er et annet enn utkastet til
-   * kravet, så hvert av dem står til det selv er sendt eller forkastet (#3228).
+   * ikke har varselet, og som registrering når `registrer` eller en registrering er påbegynt.
+   * Utkastet er et annet enn utkastet til kravet, så hvert av dem står til det selv er sendt eller
+   * forkastet (#3228).
    */
-  function vederlagsvarsel(hjemmel: Vederlagsvarselhjemmel, registrer: boolean) {
-    const forrige = utkastene.vederlagsvarsel;
-    if (!forrige?.rader.length) {
-      utkastene.vederlagsvarsel = startvarsling(hjemmel, registrer);
-      return;
-    }
-    const varsling = {
-      ...forrige,
-      utenfor: registrer ? (forrige.utenfor ?? tomKorrespondanse()) : null,
-    };
-    // Varselet TE åpnet fra handlingene, får en rad når skjemaet ikke har det.
-    const tilbudt = tilbudteHjemler(kjernesak.handlinger, registrer);
-    if (
-      !varsling.rader.some((r) => r.hjemmel === hjemmel) &&
-      hjemlerForRaden(varsling, null, tilbudt).includes(hjemmel)
-    )
-      varsling.rader = [...varsling.rader, nyVarselrad(varsling, hjemmel)];
-    utkastene.vederlagsvarsel = varsling;
+  function aapneVederlagsvarselet(hjemmel: Vederlagsvarselhjemmel, registrer: boolean) {
+    aapneUtkast(finn('vederlagsvarsel') ?? nytt('vederlagsvarsel'), (x) => {
+      if (!x.valg.rader.length) x.valg = startvarsling(hjemmel, registrer);
+      const v = x.valg;
+      v.utenfor = registrer ? (v.utenfor ?? tomKorrespondanse()) : skrevet(v.utenfor);
+      // Varselet TE åpnet fra handlingene, får en rad når skjemaet ikke har det.
+      const tilbudt = tilbudteHjemler(kjernesak.handlinger, v.utenfor !== null);
+      if (
+        !v.rader.some((r) => r.hjemmel === hjemmel) &&
+        hjemlerForRaden(v, null, tilbudt).includes(hjemmel)
+      )
+        v.rader = [...v.rader, nyVarselrad(v, hjemmel)];
+    });
   }
 
   /**
    * Varselet etter punkt 33.4 alene er sendt, registrert eller forkastet. Har TE skrevet i kravet,
-   * står utkastet til kravet, og ellers forkastes det. Svaret er `true` når kravet står.
+   * står kravet som et eget utkast, som gis tilbake.
    */
-  function etterFristvarselet(forkastet = false): boolean {
+  function etterFristvarselet(x: UtkastAv<'fristkrav'>, forkastet = false) {
     // Kravet kan være lagt til mens varselet sto.
-    const v = utkastene.fristkrav && u ? oppdatertFristkrav(utkastene.fristkrav, u) : null;
+    const v = x.valg && u ? oppdatertFristkrav(x.valg, u) : null;
     const kravet =
       v && u ? kravetEtterVarselet(v, u, forkastet ? (v.utenforIKravet ?? null) : null) : null;
-    if (kravet) {
-      utkastene.fristkrav = kravet;
-      vedleggene.rydd();
-      return true;
-    }
-    tom('fristkrav');
-    fjernUtkast('frist', 'fristkrav');
-    return false;
+    fjern(x);
+    return kravet && nytt('fristkrav', { spor: 'frist', valg: kravet });
   }
 
+  const forkastUtkastet = (x: Utkast) => (bareVarselet(x) ? forkastVarselet(x) : forkast(x));
+
   /** Varselet er forkastet. TE kommer tilbake til kravet når utkastet til det står (#3223). */
-  async function forkastVarselet() {
-    forkastVedleggene();
-    if (!etterFristvarselet(true)) return tilSaken(MOTTATT.forkastet, 'forkastet');
+  async function forkastVarselet(x: UtkastAv<'fristkrav'>) {
+    const kravet = etterFristvarselet(x, true);
+    if (!kravet) return tilSaken(MOTTATT.forkastet, 'forkastet');
+    tilArbeid({ art: 'utkast', id: kravet.id }, valgt, true);
     melding = { tekst: MOTTATT.varseletForkastet, art: 'forkastet' };
     await fokuser(() => meldingen);
   }
@@ -1446,11 +1357,11 @@
    * `sende_varsel:frist` registreres varselet (VS-U16).
    */
   function fristskjema(hva: Fristkravvalg['hva'], registrer = false) {
-    if (u) {
-      const v = utkastene.fristkrav ?? fristkravstart(u);
-      utkastene.fristkrav = hva === 'varsel' ? tilVarselet(v, registrer) : tilKravet(v);
-    }
-    aapneUtkast({ art: 'fristkrav' });
+    aapneUtkast(finn('fristkrav') ?? nytt('fristkrav'), (x) => {
+      if (!u) return;
+      const v = x.valg ?? fristkravstart(u);
+      x.valg = hva === 'varsel' ? tilVarselet(v, registrer) : tilKravet(v);
+    });
   }
   // U-11: svaret på forespørselen etter punkt 33.6.2 åpner skjemaet for kravet.
   const foresporselssvar = $derived(
@@ -1460,7 +1371,7 @@
    * Nøkkelen `type:*` gjelder hver tilbudt handling av typen som viser til et element, som
    * nøklene i handlingsregisteret (#2003).
    */
-  const noeklene = (s: Skjema) =>
+  const noeklene = (s: Skjema<Art>) =>
     s.noekler.flatMap((n) =>
       n.endsWith(':*')
         ? kjernesak.tilbudte
@@ -1475,8 +1386,8 @@
     else if (foresporselssvar.includes(n)) fristskjema('krav');
   }
   /** Fristskjemaet står åpent når kjernen tilbyr en av handlingene det åpnes fra. */
-  const fristskjemaTilbudt = (lagtTil: boolean) => {
-    const hva = (!lagtTil && utkastene.fristkrav?.hva) || 'krav';
+  const fristskjemaTilbudt = ({ lagtTil, valg }: UtkastAv<'fristkrav'>) => {
+    const hva = (!lagtTil && valg?.hva) || 'krav';
     return kjernesak.tilbudte.some((h) => h.spor === 'frist' && FRISTSKJEMAET[hva].has(h.type));
   };
 
@@ -1534,13 +1445,6 @@
       ),
     };
   }
-
-  function forkast() {
-    if (aapentLagtTil) return forkastLagtTil();
-    forkastVedleggene();
-    tomtUtkast(valgt);
-    return forkastetISporet(MOTTATT.svaretForkastet);
-  }
 </script>
 
 <!-- Skjemaene i `skjemaene`, med utkastet i `utkastene`. -->
@@ -1557,161 +1461,129 @@
   </Melding>
 {/snippet}
 
-{#snippet korrigering(u: Utledning)}
-  {#if arbeid.art === 'korrigering'}
-    {@const gjelder = arbeid.gjelder}
-    <Korrigering
-      {kjernesak}
-      {u}
-      {gjelder}
-      bind:valg={utkastene.korrigering}
-      onforkast={() => forkastUtkast('korrigering')}
-      onbrevkontroll={(k) => {
-        const viserTil = datoopplysningene(u).find((o) => o.id === gjelder)?.brev ?? null;
-        melding = null;
-        tilArbeid({
-          art: 'kontroll',
-          versjon: kjernesak.versjon,
-          ...k,
-          sendTekst: KORRIGERING.sendTekst,
-          tilbakeTil: KORRIGERING.tilbakeTil,
-          svarerPaa: viserTil,
-          henvisning: BREVKONTROLL.viserTil,
-          kvittering: KORRIGERING.kvittering(
-            (k.kommando.paalegg_mottatt ?? k.kommando.klar_over_forholdet) as string,
-            k.kommando.paalegg_mottatt ? 'paalegg_mottatt' : 'klar_over_forholdet',
-            avsluttetAvTe(u)
-          ),
-          tilbake: { art: 'korrigering', gjelder },
-          utkastet: null,
-        });
-      }}
-    />
-  {/if}
+{#snippet korrigering(u: Utledning, x: UtkastAv<'korrigering'>)}
+  {@const gjelder = x.gjelder}
+  <Korrigering
+    {kjernesak}
+    {u}
+    {gjelder}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      const viserTil = datoopplysningene(u).find((o) => o.id === gjelder)?.brev ?? null;
+      tilKontroll({
+        ...k,
+        sendTekst: KORRIGERING.sendTekst,
+        tilbakeTil: KORRIGERING.tilbakeTil,
+        svarerPaa: viserTil,
+        henvisning: BREVKONTROLL.viserTil,
+        kvittering: KORRIGERING.kvittering(
+          (k.kommando.paalegg_mottatt ?? k.kommando.klar_over_forholdet) as string,
+          k.kommando.paalegg_mottatt ? 'paalegg_mottatt' : 'klar_over_forholdet',
+          avsluttetAvTe(u)
+        ),
+        utkast: x.id,
+      });
+    }}
+  />
 {/snippet}
 
-{#snippet kunnskapsdato(u: Utledning)}
-  {#if arbeid.art === 'kunnskapsdato'}
-    {@const gjelder = arbeid.gjelder}
-    <Kunnskapsdato
-      {kjernesak}
-      {u}
-      {gjelder}
-      bind:valg={utkastene.kunnskapsdato}
-      onforkast={() => forkastUtkast('kunnskapsdato')}
-      onbrevkontroll={(k) => {
-        melding = null;
-        tilArbeid({
-          art: 'kontroll',
-          versjon: kjernesak.versjon,
-          ...k,
-          sendTekst: KUNNSKAPSDATO.sendTekst,
-          tilbakeTil: KUNNSKAPSDATO.tilbakeTil,
-          svarerPaa: brevMedUtsagn(u, gjelder),
-          henvisning: BREVKONTROLL.viserTil,
-          kvittering: KUNNSKAPSDATO.kvittering(
-            k.kommando.klar_over_utgiftene as string,
-            avsluttetAvTe(u)
-          ),
-          tilbake: { art: 'kunnskapsdato', gjelder },
-          utkastet: null,
-        });
-      }}
-    />
-  {/if}
+{#snippet kunnskapsdato(u: Utledning, x: UtkastAv<'kunnskapsdato'>)}
+  {@const gjelder = x.gjelder}
+  <Kunnskapsdato
+    {kjernesak}
+    {u}
+    {gjelder}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      tilKontroll({
+        ...k,
+        sendTekst: KUNNSKAPSDATO.sendTekst,
+        tilbakeTil: KUNNSKAPSDATO.tilbakeTil,
+        svarerPaa: brevMedUtsagn(u, gjelder),
+        henvisning: BREVKONTROLL.viserTil,
+        kvittering: KUNNSKAPSDATO.kvittering(
+          k.kommando.klar_over_utgiftene as string,
+          avsluttetAvTe(u)
+        ),
+        utkast: x.id,
+      });
+    }}
+  />
 {/snippet}
 
-{#snippet retting(u: Utledning)}
-  {#if arbeid.art === 'retting'}
-    {@const gjelder = arbeid.gjelder}
-    <Retting
-      {kjernesak}
-      {u}
-      {gjelder}
-      endringsordre={endringsordensKode}
-      bind:valg={utkastene.retting}
-      onforkast={() => forkastUtkast('retting')}
-      onbrevkontroll={(k) => {
-        melding = null;
-        tilArbeid({
-          art: 'kontroll',
-          versjon: kjernesak.versjon,
-          ...k,
-          sendTekst: RETTING.sendTekst,
-          tilbakeTil: RETTING.tilbakeTil,
-          svarerPaa: brevMedUtsagn(u, gjelder),
-          henvisning: BREVKONTROLL.viserTil,
-          kvittering: RETTING.kvittering(
-            datorettingene(u, gjelder)!.det,
-            k.kommando.dato as string,
-            avsluttetAvTe(u),
-            endringsordensKode
-          ),
-          tilbake: { art: 'retting', gjelder },
-          utkastet: null,
-        });
-      }}
-    />
-  {/if}
+{#snippet retting(u: Utledning, x: UtkastAv<'retting'>)}
+  {@const gjelder = x.gjelder}
+  <Retting
+    {kjernesak}
+    {u}
+    {gjelder}
+    endringsordre={endringsordensKode}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      tilKontroll({
+        ...k,
+        sendTekst: RETTING.sendTekst,
+        tilbakeTil: RETTING.tilbakeTil,
+        svarerPaa: brevMedUtsagn(u, gjelder),
+        henvisning: BREVKONTROLL.viserTil,
+        kvittering: RETTING.kvittering(
+          datorettingene(u, gjelder)!.det,
+          k.kommando.dato as string,
+          avsluttetAvTe(u),
+          endringsordensKode
+        ),
+        utkast: x.id,
+      });
+    }}
+  />
 {/snippet}
 
-{#snippet nyversjon(u: Utledning)}
-  {#if utkastene.nyversjon}
-    <Paaberopelsesversjon
-      {kjernesak}
-      {grense}
-      {u}
-      bind:valg={utkastene.nyversjon}
-      onforkast={() => forkastUtkast('nyversjon')}
-      onbrevkontroll={(k) => {
-        const svaret = brev.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument);
-        const kravet = brev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument);
-        melding = null;
-        tilArbeid({
-          art: 'kontroll',
-          versjon: kjernesak.versjon,
-          ...k,
-          sendTekst: NYVERSJON.sendTekst,
-          tilbakeTil: NYVERSJON.tilbakeTil,
-          svarerPaa: svaret ?? null,
-          henvisning: BREVKONTROLL.viserTil,
-          relasjoner: [
-            ...(kravet ? [forrigeBrev(NYVERSJON.forrigeBrevet(kravet), kravet)] : []),
-            ...(svaret
-              ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }]
-              : []),
-          ],
-          kvittering: NYVERSJON.kvittering,
-          tilbake: { art: 'nyversjon' },
-          utkastet: null,
-        });
-      }}
-    />
-  {/if}
+{#snippet nyversjon(u: Utledning, x: UtkastAv<'nyversjon'>)}
+  <Paaberopelsesversjon
+    {kjernesak}
+    grense={vedleggene.grense(x.id)}
+    {u}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      const svaret = brev.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument);
+      const kravet = brev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument);
+      tilKontroll({
+        ...k,
+        sendTekst: NYVERSJON.sendTekst,
+        tilbakeTil: NYVERSJON.tilbakeTil,
+        svarerPaa: svaret ?? null,
+        henvisning: BREVKONTROLL.viserTil,
+        relasjoner: [
+          ...(kravet ? [forrigeBrev(NYVERSJON.forrigeBrevet(kravet), kravet)] : []),
+          ...(svaret ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }] : []),
+        ],
+        kvittering: NYVERSJON.kvittering,
+        utkast: x.id,
+      });
+    }}
+  />
 {/snippet}
 
-{#snippet paaberopelse(u: Utledning)}
+{#snippet paaberopelse(u: Utledning, x: UtkastAv<'paaberopelse'>)}
   <NySak
-    utkast={utkastene.paaberopelse}
-    onendret={(utfylling) => (utkastene.paaberopelse = utfylling)}
-    onavbrutt={() => forkastUtkast('paaberopelse')}
-    vedleggForNySak={grense}
-    onvedlegg={(v) => (paaberopelsesvedlegg = v)}
+    bind:skjema={x.valg}
+    onavbrutt={() => forkast(x)}
+    vedleggForNySak={vedleggene.grense(x.id)}
     saken={{
       kjernesak,
       u,
       onbrevkontroll: (k) => {
-        melding = null;
-        tilArbeid({
-          art: 'kontroll',
-          versjon: kjernesak.versjon,
+        tilKontroll({
           ...k,
           sendTekst: NYSAK.sendTekst,
           tilbakeTil: NYSAK.tilbakeTil,
           svarerPaa: null,
           kvittering: NYSAK.kvittering,
-          tilbake: { art: 'paaberopelse' },
-          utkastet: null,
+          utkast: x.id,
         });
       },
     }}
@@ -1722,259 +1594,191 @@
   <Brevpanel brev={b} journal={kjernesak.journal} iRaden />
 {/snippet}
 
-{#snippet korrespondanse(u: Utledning)}
-  {#if arbeid.art === 'korrespondanse'}
-    {@const gjelder = arbeid.gjelder}
-    {@const { skjemaene, lagtTil } = korrespondansene[valgt]}
-    {#key gjelder}
-      <Korrespondanseskjema
-        {kjernesak}
-        {grense}
-        {u}
-        spor={valgt}
-        bind:valg={skjemaene[gjelder]}
-        iGang={gjelder !== ENDRES && lagtTil
-          ? { kategori: lagtTil.kategori, omtale: omtalen(lagtTil.valg) ?? '' }
-          : null}
-        oniGang={() => lagtTil && aapneUtkast(lagtTilArbeid(valgt, lagtTil.kategori))}
-        onneste={(k) => videreFraKorrespondansen(gjelder, k)}
-        onlagttil={korrespondansenErLagtTil(valgt, gjelder)}
-        onavbryt={() => avbrytKorrespondansen(gjelder)}
-      />
-    {/key}
-  {/if}
-{/snippet}
-
-{#snippet innlegg(u: Utledning)}
-  {#if utkastene.innlegg}
-    <Innlegg
-      {kjernesak}
-      {grense}
-      {u}
-      spor={valgt}
-      bind:valg={utkastene.innlegg}
-      virkninger={(b) => innleggetsVirkning(b).virkninger}
-      onforkast={() => forkastUtkast('innlegg')}
-      onbrevkontroll={({ viserTil, ...k }) => {
-        melding = null;
-        tilArbeid({
-          art: 'kontroll',
-          versjon: kjernesak.versjon,
-          ...k,
-          sendTekst: INNLEGGET.sendTil(kjernesak.part === 'TE' ? 'BH' : 'TE'),
-          tilbakeTil: INNLEGGET.tilbakeTil,
-          svarerPaa: viserTil,
-          henvisning: BREVKONTROLL.viserTil,
-          kvittering: innleggetsVirkning(viserTil).kvittering,
-          tilbake: { art: 'innlegg' },
-          utkastet: null,
-        });
-      }}
-    />
-  {/if}
-{/snippet}
-
-{#snippet vederlagskrav(u: Utledning)}
-  <Vederlagskrav
+{#snippet korrespondanse(u: Utledning, x: UtkastAv<'korrespondanse'>)}
+  {@const lagt = utkastet(x.gjelder) ? undefined : lagtTilI(x.spor)}
+  <Korrespondanseskjema
     {kjernesak}
-    {grense}
+    grense={vedleggene.grense(x.id)}
     {u}
-    lagtTil={korrespondansen}
-    onavbrudd={leggTilUtenSkjemaet}
-    onendre={tilKorrespondansen}
-    onlagttil={skjemaetErLagtTil(valgt)}
-    bind:valg={skjemautkast.vederlagskrav}
-    onforkast={() => (aapentLagtTil ? forkastLagtTil() : forkastUtkast('vederlagskrav'))}
-    onbrevkontroll={(k) => tilKravkontroll('vederlag', k)}
-    onkunnskapsdato={(gjelder) => {
-      melding = null;
-      aapneUtkast({ art: 'kunnskapsdato', gjelder });
+    spor={x.spor}
+    bind:valg={x.valg}
+    iGang={lagt ? { kategori: kategorien(lagt), omtale: omtalen(lagt.lagtTil) ?? '' } : null}
+    oniGang={() => lagt && aapneUtkast(lagt)}
+    onneste={(k) => videreFraKorrespondansen(x, k)}
+    onlagttil={(k) => lagtTilKvittering(x, LEGG_TIL.lagtTil[k])}
+    onavbryt={() => avbrytKorrespondansen(x)}
+  />
+{/snippet}
+
+{#snippet innlegg(u: Utledning, x: UtkastAv<'innlegg'>)}
+  <Innlegg
+    {kjernesak}
+    grense={vedleggene.grense(x.id)}
+    {u}
+    spor={valgt}
+    bind:valg={x.valg}
+    virkninger={(b) => innleggetsVirkning(b).virkninger}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={({ viserTil, ...k }) => {
+      tilKontroll({
+        ...k,
+        sendTekst: INNLEGGET.sendTil(kjernesak.part === 'TE' ? 'BH' : 'TE'),
+        tilbakeTil: INNLEGGET.tilbakeTil,
+        svarerPaa: viserTil,
+        henvisning: BREVKONTROLL.viserTil,
+        kvittering: innleggetsVirkning(viserTil).kvittering,
+        utkast: x.id,
+      });
     }}
   />
 {/snippet}
 
-{#snippet vederlagsvarselet(u: Utledning)}
-  {#if utkastene.vederlagsvarsel}
-    <Vederlagsvarsel
-      {kjernesak}
-      {grense}
-      {u}
-      bind:valg={utkastene.vederlagsvarsel}
-      onforkast={() => forkastUtkast('vederlagsvarsel')}
-      onbrevkontroll={(k) => tilKravkontroll('vederlag', k, 'vederlagsvarsel')}
-      onregistrert={() => {
-        tom('vederlagsvarsel');
-        fjernUtkast('vederlag', 'vederlagsvarsel');
-        return tilSaken(VEDERLAGSVARSEL.registrert, 'sendt');
-      }}
-      onkunnskapsdato={(gjelder) => {
-        melding = null;
-        aapneUtkast({ art: 'kunnskapsdato', gjelder });
-      }}
-    />
-  {/if}
+{#snippet vederlagskrav(u: Utledning, x: UtkastAv<'vederlagskrav'>)}
+  <Vederlagskrav
+    {kjernesak}
+    grense={vedleggene.grense(x.id)}
+    {u}
+    {...lagtTilProps(x)}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => tilKravkontroll(x, k)}
+    onkunnskapsdato={(gjelder) => aapneFor('kunnskapsdato', gjelder)}
+  />
 {/snippet}
 
-{#snippet fristkrav(u: Utledning)}
+{#snippet vederlagsvarselet(u: Utledning, x: UtkastAv<'vederlagsvarsel'>)}
+  <Vederlagsvarsel
+    {kjernesak}
+    grense={vedleggene.grense(x.id)}
+    {u}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => tilKravkontroll(x, k)}
+    onregistrert={() => {
+      fjern(x);
+      return tilSaken(VEDERLAGSVARSEL.registrert, 'sendt');
+    }}
+    onkunnskapsdato={(gjelder) => aapneFor('kunnskapsdato', gjelder)}
+  />
+{/snippet}
+
+{#snippet fristkrav(u: Utledning, x: UtkastAv<'fristkrav'>)}
   <!-- Feilene i varselet alene følger ikke med til kravet. -->
-  {#key skjemautkast.fristkrav?.hva ?? 'krav'}
+  {#key x.valg?.hva ?? 'krav'}
     <Fristkrav
       {kjernesak}
-      {grense}
+      grense={vedleggene.grense(x.id)}
       {u}
       {sakslenke}
       ontilSporet={tilSporet}
-      lagtTil={korrespondansen}
-      onavbrudd={leggTilUtenSkjemaet}
-      onendre={tilKorrespondansen}
-      onlagttil={skjemaetErLagtTil(valgt)}
-      bind:valg={skjemautkast.fristkrav}
-      onforkast={() =>
-        aapentLagtTil
-          ? forkastLagtTil()
-          : utkastene.fristkrav?.hva === 'varsel'
-            ? forkastVarselet()
-            : forkastUtkast('fristkrav')}
-      onbrevkontroll={(k) => tilKravkontroll('frist', k)}
+      {...lagtTilProps(x)}
+      bind:valg={x.valg}
+      onforkast={() => forkastUtkastet(x)}
+      onbrevkontroll={(k) => tilKravkontroll(x, k)}
       onregistrert={() => {
-        etterFristvarselet();
+        etterFristvarselet(x);
         return tilSaken(FRISTKRAV.registrert, 'sendt');
       }}
-      onrett={(gjelder) => {
-        melding = null;
-        aapneUtkast({ art: 'retting', gjelder });
-      }}
+      onrett={(gjelder) => aapneFor('retting', gjelder)}
     />
   {/key}
 {/snippet}
 
-{#snippet forholdssvar(u: Utledning)}
-  {#if utenPaaberopelsen()}
-    <div
-      class="uten-paaberopelse"
-      tabindex="-1"
-      aria-labelledby={`${uid}-uten-paaberopelse`}
-      bind:this={utenPaaberopelse}
-    >
-      <Melding art="info" levende={false} id={`${uid}-uten-paaberopelse`}
-        >{FORHOLDET.svaretUtenPaaberopelse(!!aapentLagtTil)}</Melding
-      >
-      <Forkastutkast tekst={FORHOLDET.forkastSvaret} onforkast={forkast} />
-    </div>
-  {:else}
-    <Forholdssvar
+{#snippet forholdssvar(u: Utledning, x: UtkastAv<'forholdssvar'>)}
+  <Forholdssvar
+    {kjernesak}
+    {u}
+    {...lagtTilProps(x)}
+    onleggtil={() =>
+      // Svaret parten har gitt før, er sendt av parten selv (U-2 i BF-49).
+      aapneKorrespondansen(SVARET_FOER, { avsender: kjernesak.part, kategori: 'svar' })}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => tilSvarkontroll(x, k)}
+  />
+{/snippet}
+
+{#snippet vederlagssvar(u: Utledning, x: UtkastAv<'vederlagssvar'>)}
+  <Vederlagssvar
+    {kjernesak}
+    {u}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => tilSvarkontroll(x, k)}
+    onforholdet={tilForholdet}
+    {...lagtTilProps(x)}
+  />
+{/snippet}
+
+{#snippet fristsvar(u: Utledning, x: UtkastAv<'fristsvar'>)}
+  <Fristsvar
+    {kjernesak}
+    {u}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => tilSvarkontroll(x, k)}
+    onforholdet={tilForholdet}
+    {...lagtTilProps(x)}
+  />
+{/snippet}
+
+{#snippet varselbrevsvar(u: Utledning, x: UtkastAv<'varselbrevsvar'>)}
+  {@const varslene = varsleneIBrevet(u, kjernesak.tilbudte, x.gjelder)}
+  {#if varslene}
+    <Varselbrevsvar
       {kjernesak}
       {u}
-      lagtTil={korrespondansen}
-      onendre={tilKorrespondansen}
-      onavbrudd={leggTilUtenSkjemaet}
-      onleggtil={() =>
-        // Svaret parten har gitt før, er sendt av parten selv (U-2 i BF-49).
-        aapneKorrespondansen(SVARET_FOER, { avsender: kjernesak.part, kategori: 'svar' })}
-      onlagttil={skjemaetErLagtTil(valgt)}
-      bind:valg={skjemautkast.forholdssvar}
-      onforkast={forkast}
-      onbrevkontroll={(k) => tilSvarkontroll('forhold', k)}
+      {varslene}
+      bind:valg={x.valg}
+      onforkast={() => forkast(x)}
+      onbrevkontroll={(k) => tilSvarkontroll(x, k)}
+      onforholdet={tilForholdet}
     />
   {/if}
 {/snippet}
 
-{#snippet vederlagssvar(u: Utledning)}
-  <Vederlagssvar
-    {kjernesak}
-    {u}
-    bind:valg={skjemautkast.vederlagssvar}
-    onforkast={forkast}
-    onbrevkontroll={(k) => tilSvarkontroll('vederlag', k)}
-    onforholdet={tilForholdet}
-    lagtTil={korrespondansen}
-    onendre={tilKorrespondansen}
-    onavbrudd={leggTilUtenSkjemaet}
-    onlagttil={skjemaetErLagtTil(valgt)}
-  />
+{#snippet varslenesvar(u: Utledning, x: UtkastAv<'varslenesvar'>)}
+  {@const varslene = varsleneIVederlagskravet(u, x.gjelder)}
+  {#if varslene}
+    <Varslenesvar
+      {kjernesak}
+      {u}
+      {varslene}
+      bind:valg={x.valg}
+      onforkast={() => forkast(x)}
+      onbrevkontroll={(k) => tilSvarkontroll(x, k)}
+      onforholdet={tilForholdet}
+    />
+  {/if}
 {/snippet}
 
-{#snippet fristsvar(u: Utledning)}
-  <Fristsvar
-    {kjernesak}
-    {u}
-    bind:valg={skjemautkast.fristsvar}
-    onforkast={forkast}
-    onbrevkontroll={(k) => tilSvarkontroll('frist', k)}
-    onforholdet={tilForholdet}
-    lagtTil={korrespondansen}
-    onendre={tilKorrespondansen}
-    onavbrudd={leggTilUtenSkjemaet}
-    onlagttil={skjemaetErLagtTil(valgt)}
-  />
-{/snippet}
-
-{#snippet varselsvar(u: Utledning)}
-  {#if arbeid.art === 'varselsvar'}
-    {@const gjelder = arbeid.gjelder}
-    {@const varselet = varseletSvaretPaa(u, gjelder)}
-    {@const varslene = varselet ? null : varsleneIVederlagskravet(u, gjelder)}
-    {@const iBrevet = varsleneIBrevet(u, kjernesak.tilbudte, gjelder)}
-    {#if iBrevet && utkastene.varselbrevsvar[gjelder]}
-      {#key gjelder}
-        <Varselbrevsvar
-          {kjernesak}
-          {u}
-          varslene={iBrevet}
-          bind:valg={utkastene.varselbrevsvar[gjelder]}
-          onforkast={() => {
-            tomtVarselsutkast(gjelder);
-            return tilSaken(MOTTATT.forkastet, 'forkastet');
-          }}
-          onbrevkontroll={(k) => tilVarselsvarkontroll(gjelder, k)}
-          onforholdet={tilForholdet}
-        />
-      {/key}
-    {:else if varslene && utkastene.varslenesvar[gjelder]}
-      {#key gjelder}
-        <Varslenesvar
-          {kjernesak}
-          {u}
-          {varslene}
-          bind:valg={utkastene.varslenesvar[gjelder]}
-          onforkast={() => {
-            tomtVarselsutkast(gjelder);
-            return tilSaken(MOTTATT.forkastet, 'forkastet');
-          }}
-          onbrevkontroll={(k) => tilVarselsvarkontroll(gjelder, k)}
-          onforholdet={tilForholdet}
-        />
-      {/key}
-    {:else if varselet && utkastene.varselsvar[gjelder]}
-      {#key gjelder}
-        <Varselsvar
-          {kjernesak}
-          {u}
-          {varselet}
-          bind:valg={utkastene.varselsvar[gjelder]}
-          onforkast={() => {
-            tomtVarselsutkast(gjelder);
-            return tilSaken(MOTTATT.forkastet, 'forkastet');
-          }}
-          onbrevkontroll={(k) => tilVarselsvarkontroll(gjelder, k)}
-          onforholdet={tilForholdet}
-          nyttSvarPaaKravet={kjernesak.handlinger.includes('revidere:vederlag')
-            ? () => aapne('revidere:vederlag')
-            : null}
-        />
-      {/key}
-    {/if}
+{#snippet varselsvar(u: Utledning, x: UtkastAv<'varselsvar'>)}
+  {@const varselet = varseletSvaretPaa(u, x.gjelder)}
+  {#if varselet}
+    <Varselsvar
+      {kjernesak}
+      {u}
+      {varselet}
+      bind:valg={x.valg}
+      onforkast={() => forkast(x)}
+      onbrevkontroll={(k) => tilSvarkontroll(x, k)}
+      onforholdet={tilForholdet}
+      nyttSvarPaaKravet={kjernesak.handlinger.includes('revidere:vederlag')
+        ? () => aapne('revidere:vederlag')
+        : null}
+    />
   {/if}
 {/snippet}
 
 {#snippet utkastkortene()}
-  {#each utkasterekka as utkast (utkastnoekkel(utkast))}
+  {#each utkasterekka as utkast (utkast.id)}
     <section class="utkastkort" aria-label={SAKEN.utkast}>
-      <h2 id={`${uid}-utkast-${utkastnoekkel(utkast)}`}>{utkasttittel(utkast)}</h2>
+      <h2 id={`${uid}-utkast-${utkast.id}`}>{utkasttittel(utkast)}</h2>
       <Knapp
-        variant="primaer"
-        aria-describedby={`${uid}-utkast-${utkastnoekkel(utkast)}`}
-        onclick={() => aapneUtkast(utkast)}>{SAKEN.fortsettUtkastet}</Knapp
+        variant={kanAapnes(utkast) ? 'primaer' : 'sekundaer'}
+        aria-describedby={`${uid}-utkast-${utkast.id}`}
+        onclick={() => aapneUtkast(utkast)}
+        >{kanAapnes(utkast) ? SAKEN.fortsettUtkastet : USENDT.se}</Knapp
       >
     </section>
   {/each}
@@ -2239,7 +2043,7 @@
         {#if ikkeOppdatert?.iKvitteringen}{@render ikkeOppdatertMelding(
             ikkeOppdatert
           )}{:else if melding && !kvittertBrev}<Melding
-            art={melding.art === 'endret' ? 'info' : 'kvittering'}
+            art={melding.art === 'endret' ? 'info' : melding.art === 'feil' ? 'feil' : 'kvittering'}
             levende={false}>{melding.tekst}</Melding
           >{/if}
       </div>
@@ -2253,17 +2057,17 @@
       {#if !kjernesak.kontraktAktiv}<div class="melding">
           <Melding art="info" levende={false}>{SAKEN.kontraktInaktiv}</Melding>
         </div>{/if}
-      {#if arbeid.art === 'kontroll' || (aktivtSkjema && arbeid.art !== 'korrespondanse')}
+      {#if arbeid.art === 'kontroll' || (aapent && (usendt || aapent.art !== 'korrespondanse'))}
         {@const kontroll = arbeid.art === 'kontroll' ? arbeid : null}
-        {@const neste = kontroll?.tilbake ?? { art: 'les' }}
-        {@const maal = kontroll ? kontroll.tilbakeTil : SAKSDELEN[valgt]}
+        {@const underSending = !!kontroll && sendes?.kommando === kontroll.kommando}
+        {@const maal = kontroll && !underSending ? kontroll.tilbakeTil : SAKSDELEN[valgt]}
         <p class="tilbake">
           <Tilbakelenke
             href={page.url?.href ?? '#'}
             onclick={(e) => {
               e.preventDefault();
               kjernesak.fjernFeil();
-              tilbakeTil(neste);
+              tilbakeTil(underSending ? null : (kontroll?.utkast ?? null));
             }}>{BREVKONTROLL.tilbake(maal)}</Tilbakelenke
           >
         </p>
@@ -2301,19 +2105,33 @@
         </Arbeidsflate>
       {:else if arbeid.art === 'kontroll'}
         {@const k = arbeid}
-        {@const s = valgt}
         <Brevkontroll
           {...k}
           {kjernesak}
           lesBrevet={sendtBrev}
           visTilbake={false}
-          ontilbake={() => tilbakeTil(k.tilbake)}
-          onsendt={() => sendt(k, s)}
+          ontilbake={() => tilbakeTil(k.utkast)}
+          sendes={sendes?.kommando === k.kommando}
+          onsending={(paagaar) => (paagaar ? (sendes = k) : sendingenErFerdig(k))}
+          onsendt={() => sendt(k)}
           onavvist={() => byggPaaNytt(k)}
+          utdatert={k.versjon !== kjernesak.versjon}
         />
-      {:else if aktivtSkjema}
-        <!-- Partens eget utkast og det som legges til, har samme skjema, men ikke samme tilstand. -->
-        {#key erLagtTil(arbeid)}{@render aktivtSkjema(u)}{/key}
+      {:else if aktivt}
+        <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->
+        {#each [aktivt] as x (x.id)}
+          <div class="skjemaet" inert={erLaast(x)}>
+            {@render (skjemaene[x.art] as Skjema<Art>).skjema(u, x)}
+          </div>
+        {/each}
+      {:else if usendt}
+        <Usendtutkast
+          tittel={utkasttittel(usendt.x)}
+          forklaring={usendt.forklaring}
+          tekstene={tekstene([usendt.x.lagtTil, usendt.x.valg])}
+          bind:element={usendtFlate}
+          onforkast={() => forkastUtkastet(usendt.x)}
+        />
       {:else}
         <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som
              omfatter saken, også sidene for vederlaget og fristen. -->
@@ -2335,18 +2153,9 @@
               : undefined}
             onspor={aapneSporet}
             {sakslenke}
-            onkorriger={(gjelder) => {
-              melding = null;
-              aapneUtkast({ art: 'korrigering', gjelder });
-            }}
-            onkunnskapsdato={(gjelder) => {
-              melding = null;
-              aapneUtkast({ art: 'kunnskapsdato', gjelder });
-            }}
-            onrett={(gjelder) => {
-              melding = null;
-              aapneUtkast({ art: 'retting', gjelder });
-            }}
+            onkorriger={(gjelder) => aapneFor('korrigering', gjelder)}
+            onkunnskapsdato={(gjelder) => aapneFor('kunnskapsdato', gjelder)}
+            onrett={(gjelder) => aapneFor('retting', gjelder)}
             skjemaene={skjemanoeklene}
             utkast={harUtkast(valgt) ? utkastkortene : undefined}
             onvelg={(n) => {
@@ -2359,46 +2168,34 @@
             }}
             onakseptbrev={(k) => {
               const svaret = brev.find((b) => b.id === saken!.spor[valgt].gjeldendeSvar?.dokument);
-              melding = null;
-              tilArbeid({
-                art: 'kontroll',
-                versjon: kjernesak.versjon,
+              tilKontroll({
                 ...k,
                 sendTekst: BREVKONTROLL.sendAksepten,
                 tilbakeTil: 'saken',
                 svarerPaa: svaret ?? null,
-                tilbake: { art: 'les' },
-                utkastet: null,
+                utkast: null,
               });
             }}
             ontrekkbrev={(k) => {
               // Trekket viser til det gjeldende kravet i sporet det trekker (KA-U22).
               const kravet = brev.find((b) => b.id === saken!.spor[valgt].gjeldendeKrav?.dokument);
-              melding = null;
-              tilArbeid({
-                art: 'kontroll',
-                versjon: kjernesak.versjon,
+              tilKontroll({
                 ...k,
                 sendTekst: BREVKONTROLL.sendAksepten,
                 tilbakeTil: 'saken',
                 svarerPaa: kravet ?? null,
                 henvisning: BREVKONTROLL.viserTil,
-                tilbake: { art: 'les' },
-                utkastet: null,
+                utkast: null,
               });
             }}
             onforesporselbrev={(k) => {
               // Forespørselen svarer ikke på et brev (U-2 i BF-47).
-              melding = null;
-              tilArbeid({
-                art: 'kontroll',
-                versjon: kjernesak.versjon,
+              tilKontroll({
                 ...k,
                 sendTekst: BREVKONTROLL.sendSvaret,
                 tilbakeTil: 'saken',
                 svarerPaa: null,
-                tilbake: { art: 'les' },
-                utkastet: null,
+                utkast: null,
               });
             }}
           />
@@ -2457,6 +2254,9 @@
   }
   .sporene .valg.utenhandling.tomt:hover {
     background: none;
+  }
+  .skjemaet {
+    display: contents;
   }
   .kode {
     color: var(--ink-3);
@@ -2848,19 +2648,9 @@
   .melding.tom {
     display: none;
   }
-  .uten-paaberopelse:focus {
-    outline: none;
-  }
-  .uten-paaberopelse {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-3);
-  }
   /* Bredden på midtpanelet følger kolonnene i Arbeidsflate og Brevkontroll (system.md,
      «Meldinger over arbeidet», #3313). */
   .melding,
-  .uten-paaberopelse,
   .arbeid > .knyttet {
     max-width: var(--midtpanel, 100%);
   }
@@ -2868,8 +2658,7 @@
     margin-bottom: var(--spacing-4);
   }
   /* Uten Arbeidsflate står meldingen rett på bakgrunnen, som i brevkontrollen. */
-  .arbeid:not(:has(:global(.sporlesing), :global(.skjemaflate)))
-    > :is(.melding, .uten-paaberopelse) {
+  .arbeid:not(:has(:global(.sporlesing), :global(.skjemaflate))) > :is(.melding, :global(.usendt)) {
     --meldingsflate: var(--surface);
   }
   .arbeid:has(:global(.kvittering)) {

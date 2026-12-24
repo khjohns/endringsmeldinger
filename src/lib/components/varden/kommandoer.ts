@@ -85,7 +85,7 @@ export interface Postvalg {
   tausOmVarselet: boolean;
   /**
    * Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`varselspoersmaalet`,
-   * VS-U132 punkt 2 og 3).
+   * VS-U137 punkt 10 og 12).
    */
   varselspoersmaal?: string;
   /** Om BH godtar justeringen av enhetsprisene etter § 34.3.2 (KA-U68). */
@@ -167,7 +167,7 @@ export const tomtSvar = (): Svarvalg => ({
  * § 34.4 er «i tide» bare oppgivelsen av en innsigelse som står (VS-U63). Utgangspunktet lagres
  * ikke i valgene, så det følger ikke med til et annet varsel når kravposten skifter
  * oppgjørsform (VS-U77 punkt 14). Er kravposten blant `uavklarte`, er «i tide» at innsigelsen ikke
- * gjelder den (VS-U132 punkt 3). Et svar lagt til, sendt `sendt`, leser innsigelsen på dagen og
+ * gjelder den (VS-U137 punkt 12). Et svar lagt til, sendt `sendt`, leser innsigelsen på dagen og
  * gjentar den ikke uten et valg: det kan si ingenting om varselet (`tausOmVarselet`, U-7 i BF-49).
  */
 export const varseletIValgene = (
@@ -206,7 +206,7 @@ function standpunktetIValget(valgt: boolean | null, staar: boolean, etter344: bo
 
 /**
  * Varselet og spørsmålet byggherren svarer på for kravposten: om innsigelsen i et brev også gjelder
- * den (VS-U132 punkt 2), om en innsigelse som står, gis opp, eller om varselet kom i tide.
+ * den (VS-U137 punkt 10), om en innsigelse som står, gis opp, eller om varselet kom i tide.
  */
 export const varselspoersmaalet = (
   post: Kravpost,
@@ -225,7 +225,7 @@ export const varselspoersmaalet = (
 
 /**
  * Tømmer standpunktet til varselet med `tomt` når utkastet svarte på noe annet enn `spoersmaalet`
- * (VS-U86 punkt 6–10, VS-U132).
+ * (VS-U86 punkt 6–10, VS-U137).
  */
 export function foelgVarselspoersmaalet<T extends { varselspoersmaal?: string }>(
   v: T,
@@ -491,14 +491,14 @@ export const standpunktet = <A extends Standpunkt['art']>(
 /**
  * Valgene i skjemaet for et nytt svar, fylt ut med standpunktene i svaret det erstatter, så
  * byggherren endrer det byggherren vil (HF-U29). Svaret på varselet for kravposten fylles ut som
- * det ble sendt; en innsigelse som står, gjentas uansett (`varseletIValgene`). `gjelderIkke` er
- * kravpostene svaret sa at innsigelsen for en annen ikke gjelder (VS-U132 punkt 3); der står valget
- * tomt. Begrunnelsene og forbeholdet skrives på nytt.
+ * det ble sendt; en innsigelse som står, gjentas uansett (`varseletIValgene`). Valget står tomt for
+ * kravpostene i `velgesPaaNytt`: dem svaret sa at innsigelsen for en annen ikke gjelder (VS-U137 punkt
+ * 12), og dem byggherren må ta stilling til (punkt 10). Begrunnelsene og forbeholdet skrives på nytt.
  */
 export function valgFraSvaret(
   svar: Svar,
   krav: Krav,
-  gjelderIkke: ReadonlyMap<string, string>
+  velgesPaaNytt: ReadonlySet<string>
 ): Svarvalg {
   const finn = <A extends Standpunkt['art']>(
     art: A,
@@ -519,7 +519,7 @@ export function valgFraSvaret(
       beloep,
       delbeloep: beloep === 'deler' ? visKroner(godkjent) : '',
       kreverTilbud: !!form?.kreverTilbud,
-      varsletITide: hjemmel && !gjelderIkke.has(post.id) ? varselet(hjemmel, post.id) : null,
+      varsletITide: hjemmel && !velgesPaaNytt.has(post.id) ? varselet(hjemmel, post.id) : null,
       tausOmVarselet: false,
       godtarJustering: finn('justering', (s) => s.gjelder === post.id)?.godtar ?? null,
     };

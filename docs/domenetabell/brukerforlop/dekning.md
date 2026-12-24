@@ -413,7 +413,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U101](../../plans/vedtak.md#ov-u101) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [OV-U102](../../plans/vedtak.md#ov-u102) | BF-49 bh-svarer-etter-det-eldre-kravet | BF-49 svaret-med-tidligere-dato | — |
 | [OV-U103](../../plans/vedtak.md#ov-u103) | BF-49 svaret-med-tidligere-dato | BF-49 svaret-med-tidligere-dato | — |
-| [OV-U104](../../plans/vedtak.md#ov-u104) | — | BF-47 te-har-mottatt-foresporselen, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 svaret-med-tidligere-dato | — |
+| [OV-U104](../../plans/vedtak.md#ov-u104) | — | BF-47 te-har-mottatt-foresporselen, BF-49 svaret-med-tidligere-dato | — |
 | [OV-U109](../../plans/vedtak.md#ov-u109) | — | BF-47 te-har-mottatt-foresporselen | — |
 | [OV-U111](../../plans/vedtak.md#ov-u111) | — | BF-47 te-har-mottatt-foresporselen | — |
 | [OV-U113](../../plans/vedtak.md#ov-u113) | — | BF-49 te-har-lagt-til-varselet | — |
@@ -485,8 +485,8 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U77](../../plans/vedtak.md#vs-u77) | BF-02A korrigeringen-er-sendt, BF-02D korrigeringen-er-sendt | BF-02A korrigeringen-er-sendt, BF-37 te-har-varslet, BF-49 te-har-lagt-til-varselet | — |
 | [VS-U78](../../plans/vedtak.md#vs-u78) | — | — | BF-14 |
 | [VS-U79](../../plans/vedtak.md#vs-u79) | — | — | BF-14 |
-| [VS-U80](../../plans/vedtak.md#vs-u80) | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 bh-har-svart-paa-kravet | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 bh-har-svart-paa-kravet | — |
-| [VS-U81](../../plans/vedtak.md#vs-u81) | BF-49 svaret-er-lagt-til | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 svaret-er-lagt-til | — |
+| [VS-U80](../../plans/vedtak.md#vs-u80) | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 bh-har-svart-paa-kravet | BF-49 bh-har-svart-paa-kravet | — |
+| [VS-U81](../../plans/vedtak.md#vs-u81) | BF-49 svaret-er-lagt-til | BF-49 svaret-er-lagt-til | — |
 | [VS-U82](../../plans/vedtak.md#vs-u82) | BF-48 te-har-mottatt-svaret, BF-48 datoen-er-oppgitt, BF-48 datoen-er-endret, BF-48C te-har-lagt-til-varselet, BF-48E datoen-er-oppgitt-i-en-lukket-sak | BF-48 te-skal-kreve-vederlaget, BF-48 te-har-mottatt-svaret, BF-48 datoen-er-oppgitt, BF-48 datoen-er-endret, BF-48C te-skal-legge-til-varselet, BF-48C te-har-lagt-til-varselet | — |
 | [VS-U83](../../plans/vedtak.md#vs-u83) | BF-48 te-skal-kreve-vederlaget, BF-48 te-har-mottatt-svaret, BF-48C te-skal-legge-til-varselet, BF-48E saken-er-lukket | BF-48 te-skal-kreve-vederlaget, BF-48C te-skal-legge-til-varselet | — |
 | [VS-U84](../../plans/vedtak.md#vs-u84) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak | BF-48 te-har-mottatt-svaret, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak | — |
@@ -512,4 +512,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U126](../../plans/vedtak.md#vs-u126) | — | BF-05 start | BF-55 |
 | [VS-U127](../../plans/vedtak.md#vs-u127) | — | — | BF-55 |
 | [VS-U129](../../plans/vedtak.md#vs-u129) | — | BF-05 start | — |
-| [VS-U131](../../plans/vedtak.md#vs-u131) | — | BF-49 bh-svarer-etter-det-eldre-kravet | — |
+| [VS-U137](../../plans/vedtak.md#vs-u137) | — | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 bh-svarer-etter-det-eldre-kravet | — |

@@ -419,7 +419,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
 
   it('skjemaet åpner med standpunktene i svaret det erstatter, og begrunnelsene skrives på nytt (prototypen `forholdssvar.html`: «Det forrige svaret er fylt ut, og du endrer det du vil»)', () => {
     expect(
-      valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Map())
+      valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Set())
     ).toEqual({
       ...foerste,
       erstatter: u.spor.vederlag.gjeldendeSvar!.id,
@@ -430,7 +430,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     const fylt = valgFraSvaret(
       u.spor.vederlag.gjeldendeSvar!,
       u.spor.vederlag.gjeldendeKrav!,
-      new Map()
+      new Set()
     );
     const endret = {
       ...fylt,
@@ -460,7 +460,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     const fylt = valgFraSvaret(
       u.spor.vederlag.gjeldendeSvar!,
       u.spor.vederlag.gjeldendeKrav!,
-      new Map()
+      new Set()
     );
     const kollega = somNyttSvar(
       vederlagssvaret(
@@ -524,7 +524,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
       valgFraSvaret(
         sendt.spor.vederlag.gjeldendeSvar!,
         sendt.spor.vederlag.gjeldendeKrav!,
-        new Map()
+        new Set()
       )
     ).toEqual({ ...svaret, erstatter: sendt.spor.vederlag.gjeldendeSvar!.id });
   });
@@ -576,7 +576,7 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
 
   it('et nytt svar åpner med svaret på posten slik det ble sendt (HF-U29)', () => {
     expect(
-      valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Map())
+      valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Set())
     ).toEqual({
       ...valgene,
       erstatter: u.spor.vederlag.gjeldendeSvar!.id,

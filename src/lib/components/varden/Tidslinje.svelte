@@ -58,7 +58,7 @@
     gjaldt?: { etikett: string; navn: string } | null;
     /** Hvorfor innsigelsen ikke står mot noen kravpost, med brevet det følger av. */
     aarsaker?: (Lenketekst & { brev: Brevet })[];
-    /** Kravpostene byggherren ikke har tatt stilling til innsigelsen for (VS-U132). */
+    /** Kravpostene byggherren ikke har tatt stilling til innsigelsen for (VS-U137 punkt 10). */
     uavklart?: string | null;
     /** Brevet kilden lenker til. */
     brev?: Brevet;

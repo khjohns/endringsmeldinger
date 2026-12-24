@@ -45,7 +45,6 @@ import type {
   Krav,
   Standpunkt,
   Standpunktsvirkning,
-  Svar,
   Utfall,
 } from '../../typer.ts';
 
@@ -464,28 +463,4 @@ export function foresporselsrelasjon(
   if (krav) return { art: 'svar', gjelder: krav };
   const begrunnelse = uten.filter((s) => s.svar !== null).at(-1)?.svar;
   return begrunnelse ? { art: 'begrunnelse', gjelder: begrunnelse } : null;
-}
-
-/**
- * Brevet med den første påberopelsen etter `hjemmel` mot varselet eller kravet `gjelder`, eller uansett
- * hvilket når `gjelder` er `null`, som ikke er gitt opp siden, i `svarene` i fristen med dagen hvert ble sendt, eller `undefined` (VS-U96 punkt 34,
- * VS-U88 punkt 9, samlevedtaket for varslene, versjon 4, punkt 6, 9 og 10). Svarene leses i
- * rekkefølgen de ble sendt, og svar fra samme dag i journalens rekkefølge. Innsamleren
- * (`innsigelseneFoer`) leser innsigelsen herfra, for kommandoen og brevteksten.
- */
-export function paaberopelsenSomStaar(
-  svarene: readonly { dag: string; s: Pick<Svar, 'dokument' | 'standpunkter'> }[],
-  hjemmel: '32.2' | '33.4' | '33.6.2' | '33.6.1',
-  gjelder: string | null
-): string | undefined {
-  let foerste: string | undefined;
-  for (const { s } of [...svarene].sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0)))
-    for (const q of s.standpunkter)
-      if (
-        (q.art === 'rettidighet' || q.art === 'spesifisering') &&
-        q.hjemmel === hjemmel &&
-        (gjelder === null || q.gjelder === gjelder)
-      )
-        foerste = q.iTide ? undefined : (foerste ?? s.dokument);
-  return foerste;
 }

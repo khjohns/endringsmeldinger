@@ -23,7 +23,7 @@ import {
 import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { kravpostvarsleneIKravet } from '../spor/vederlag/utledning.ts';
 import { sakenNaa, sakenPaaDagen } from './rettingen.ts';
-import { uavklarteInnsigelser } from './innsigelser.ts';
+import { type UavklartInnsigelse, uavklarteInnsigelser } from './innsigelser.ts';
 import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
 import { datoEtterRettingene } from './rettingen.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -280,7 +280,11 @@ export function avsluttetAvTeFoer(
 }
 
 /** Saken slik den var da brevet ble laget (MM-U50), eller `null` når dokumentet ikke er i saken. */
-function sakenFoerBrevet(u: Utledning, dokumentId: string, regler: Regelsett): Utledning | null {
+export function sakenFoerBrevet(
+  u: Utledning,
+  dokumentId: string,
+  regler: Regelsett = GJELDENDE_REGLER
+): Utledning | null {
   const plass = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokumentId);
   return plass === -1 ? null : utled(u.journal.slice(0, plass), regler);
 }
@@ -293,14 +297,14 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
 
 /**
  * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder
- * (VS-U132 punkt 3), med brevet innsigelsen står i, lest av saken slik den var da brevet ble laget
+ * (VS-U137 punkt 12), med innsigelsen, lest av saken slik den var da brevet ble laget
  * (MM-U50).
  */
 export function innsigelsenGjelderIkke(
   u: Utledning,
   dokument: string,
   regler: Regelsett = GJELDENDE_REGLER
-): ReadonlyMap<string, string> {
+): ReadonlyMap<string, UavklartInnsigelse> {
   const svar = vederlagssvaretIBrevet(u, dokument);
   const iTide = (svar?.standpunkter ?? []).flatMap((x) =>
     x.art === 'rettidighet' && x.iTide && erKravpostvarselhjemmel(x.hjemmel) ? [x.gjelder] : []
@@ -310,9 +314,9 @@ export function innsigelsenGjelderIkke(
   const brevet = [...dokumenterI(u.journal)].find((d) => d.id === dokument)!;
   const sendt = datoForDokumentet(brevet.opplysninger, 'sendt')?.dato ?? null;
   return new Map(
-    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), svar.gjelder)
+    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), 'vederlag', svar.gjelder)
       .filter((x) => iTide.includes(x.gjelder))
-      .map((x) => [x.gjelder, x.dokument])
+      .map((x) => [x.gjelder, x])
   );
 }
 

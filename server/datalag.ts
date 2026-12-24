@@ -16,10 +16,10 @@
  * Hjelperen bruker interne deler av `mssql` og `tedious` (#533): at
  * `ConnectionPool.acquire`/`release` gir ut forbindelsen fra `tedious`, at en
  * `Transaction` henter og gir tilbake forbindelsen gjennom forelderens
- * `acquire(requester, callback)`, `release` og `config`, lytteren `_abort` og
- * `_abortReason` og `_activeRequest` på transaksjonen, hendelsen
- * `rollbackTransaction`, `reset`, `close`, `hasError` og `databaseCollation` på
- * forbindelsen. Versjonen av `mssql` er låst
+ * `acquire(requester, callback)`, `release` og `config`, at den lytter på
+ * `rollbackTransaction` på forbindelsen fra BEGIN til COMMIT, og `reset`, `close`,
+ * `hasError` og `databaseCollation` på forbindelsen. Private felter på
+ * transaksjonen leses ikke (#3440). Versjonen av `mssql` er låst
  * i `package.json`, `tedious` i `package-lock.json`, og CI-jobben «SQL Server
  * (testbasen for datalaget)» kjører testene som vokter delene.
  */
@@ -114,7 +114,7 @@ export class TransaksjonAvbrutt extends Error {}
 
 /**
  * COMMIT ble ikke sendt: en forespørsel i arbeidet pågikk ennå da arbeidet var
- * ferdig, eller transaksjonen i `mssql` lytter ikke med `_abort` (#533). Forbindelsen
+ * ferdig, eller transaksjonen i `mssql` lytter ikke på forbindelsen (#533). Forbindelsen
  * er forkastet med transaksjonen åpen, og serveren ruller den tilbake. Utfallet er
  * kjent: transaksjonen er ikke committet.
  */
@@ -150,7 +150,7 @@ export interface Forbindelse {
   close(): void;
   on(hendelse: 'rollbackTransaction', lytter: () => void): void;
   removeListener(hendelse: 'rollbackTransaction', lytter: () => void): void;
-  listeners(hendelse: 'rollbackTransaction'): unknown[];
+  listeners(hendelse: 'rollbackTransaction'): (() => void)[];
   hasError?: boolean;
 }
 
@@ -400,13 +400,28 @@ function vranglaasoffer(feil: unknown): boolean {
 }
 
 /**
+ * Feilen som fikk serveren til å rulle tilbake `tx`. Kalles bare etter hendelsen `rollback`
+ * med `aborted`: da avviser `mssql` ROLLBACK med `EABORT` uten å sende noe, og
+ * `originalError` er årsaken.
+ */
+async function aarsakTilAvbrudd(tx: sql.Transaction): Promise<unknown> {
+  try {
+    await tx.rollback();
+  } catch (feil) {
+    return (feil as { originalError?: unknown }).originalError;
+  }
+  return undefined;
+}
+
+/**
  * Fanget arbeidet en vranglås og fikk en følgefeil fra `mssql` (`ENOTBEGUN`) på neste
  * forespørsel, er vranglåsen årsaken: den gis som `TransaksjonAvbrutt`, så
  * transaksjonen prøves på nytt.
  */
-function etterVranglaas(tx: sql.Transaction, feil: unknown): unknown {
-  const aarsak = (tx as unknown as { _abortReason?: unknown })._abortReason;
-  if (feilnummer(feil) === VRANGLAAS || feilnummer(aarsak) !== VRANGLAAS) return feil;
+async function etterVranglaas(tx: sql.Transaction, feil: unknown): Promise<unknown> {
+  if (feilnummer(feil) === VRANGLAAS) return feil;
+  const aarsak = await aarsakTilAvbrudd(tx);
+  if (feilnummer(aarsak) !== VRANGLAAS) return feil;
   return new TransaksjonAvbrutt('Serveren valgte transaksjonen som vranglåsoffer.', {
     cause: aarsak,
   });
@@ -473,11 +488,13 @@ async function iTransaksjon<T>(
   Object.defineProperty(tx, 'collation', { get: () => forbindelse.databaseCollation });
   let avbruttAvServeren = false;
   tx.on('rollback', (avbrutt: boolean) => (avbruttAvServeren ||= avbrutt));
+  const foerBegin = forbindelse.listeners('rollbackTransaction');
   try {
     await tx.begin();
   } catch (feil) {
     return { feil, avsluttet: false };
   }
+  const lytter = forbindelse.listeners('rollbackTransaction').find((l) => !foerBegin.includes(l));
   const foresp = () => new sql.Request(tx);
   let svar: T | Tilbakerulling<T>;
   try {
@@ -499,7 +516,7 @@ async function iTransaksjon<T>(
     svar = await arbeid(foresp);
   } catch (feil) {
     // Med XACT_ABORT har serveren alt rullet tilbake; kontrollen etter nullstillingen bekrefter det.
-    if (avbruttAvServeren) return { feil: etterVranglaas(tx, feil), avsluttet: true };
+    if (avbruttAvServeren) return { feil: await etterVranglaas(tx, feil), avsluttet: true };
     try {
       await tx.rollback();
       return { feil, avsluttet: true };
@@ -519,60 +536,49 @@ async function iTransaksjon<T>(
       return { tilbakerullet: svar.svar, avsluttet: false };
     }
   }
-  const avbrutt = (): Utfall<T> | null =>
+  const avbrutt = async (): Promise<Utfall<T> | null> =>
     avbruttAvServeren
       ? {
           feil: new TransaksjonAvbrutt('Serveren rullet tilbake transaksjonen før COMMIT.', {
-            cause: (tx as unknown as { _abortReason?: unknown })._abortReason,
+            cause: await aarsakTilAvbrudd(tx),
           }),
           avsluttet: true,
         }
       : null;
-  return avbrutt() ?? committ(tx, forbindelse, svar, avbrutt, frist);
+  return (await avbrutt()) ?? committ(tx, forbindelse, lytter, svar, avbrutt, frist);
 }
 
 /**
- * Ruller serveren tilbake under COMMIT, ville `_abort` i `mssql` nulle
+ * Ruller serveren tilbake under COMMIT, ville `lytter`, som `mssql` la på ved BEGIN, nulle
  * forbindelsen før callbacket til COMMIT bruker den, og `TypeError` når
  * prosessen mens løftet aldri avgjøres (#534). Under COMMIT lytter derfor
- * hjelperen selv på `rollbackTransaction` i stedet for `_abort`.
+ * hjelperen selv på `rollbackTransaction` i stedet.
  */
 async function committ<T>(
   tx: sql.Transaction,
   forbindelse: Forbindelse,
+  lytter: (() => void) | undefined,
   svar: T,
-  avbrutt: () => Utfall<T> | null,
+  avbrutt: () => Promise<Utfall<T> | null>,
   frist: Frist
 ): Promise<Utfall<T>> {
   // En forespørsel arbeidet ikke ventet på, låner forbindelsen først i neste runde
-  // av hendelsesløkka. Pågår den, ville COMMIT gått før den eller blitt avvist med
-  // EREQINPROG (#543 punkt 3).
+  // av hendelsesløkka. Uten pausen ville COMMIT gått før den (#543 punkt 3).
   await new Promise((ok) => setImmediate(ok));
   // Serveren kan ha rullet tilbake i samme runde (#894-1).
-  const iVentingen = avbrutt();
+  const iVentingen = await avbrutt();
   if (iVentingen) return iVentingen;
   if (frist.utloept) return { feil: undefined, avsluttet: false };
-  const { _abort: avbryt, _activeRequest: aktiv } = tx as unknown as {
-    _abort: () => void;
-    _activeRequest: unknown;
-  };
-  if (aktiv)
+  if (!lytter || !forbindelse.listeners('rollbackTransaction').includes(lytter))
     return {
       feil: new CommitIkkeSendt(
-        'En forespørsel pågikk da arbeidet var ferdig; COMMIT sendes ikke.'
-      ),
-      avsluttet: false,
-    };
-  if (!forbindelse.listeners('rollbackTransaction').includes(avbryt))
-    return {
-      feil: new CommitIkkeSendt(
-        'Transaksjonen i mssql lytter ikke med `_abort`; COMMIT sendes ikke.'
+        'Transaksjonen i mssql lytter ikke på rollbackTransaction; COMMIT sendes ikke.'
       ),
       avsluttet: false,
     };
   let rulletTilbake = false;
   const merk = () => (rulletTilbake = true);
-  forbindelse.removeListener('rollbackTransaction', avbryt);
+  forbindelse.removeListener('rollbackTransaction', lytter);
   forbindelse.on('rollbackTransaction', merk);
   frist.commitSendt = true;
   try {
@@ -585,6 +591,15 @@ async function committ<T>(
       };
     return { svar, avsluttet: true };
   } catch (feil) {
+    // `mssql` avviser COMMIT før den sendes når en forespørsel pågår.
+    if ((feil as { code?: unknown }).code === 'EREQINPROG')
+      return {
+        feil: new CommitIkkeSendt(
+          'En forespørsel pågikk da arbeidet var ferdig; COMMIT ble ikke sendt.',
+          { cause: feil }
+        ),
+        avsluttet: false,
+      };
     if (rulletTilbake)
       return {
         feil: new TransaksjonAvbrutt('Serveren rullet tilbake transaksjonen under COMMIT.', {

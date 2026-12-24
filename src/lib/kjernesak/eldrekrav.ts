@@ -40,7 +40,7 @@ export const utgangspunktet = (
 export const kravetMedId = (u: Utledning, spor: Kravspor, id: string | null): Krav | null =>
   alleKraveneMedEldre(u, spor).find((k) => k.id === id) ?? null;
 
-/** Vederlagskravene som står, og dem totalentreprenøren har trukket for seg (VS-U132). */
+/** Vederlagskravene som står, og dem totalentreprenøren har trukket for seg (VS-U137 punkt 22). */
 export const kraveneMedTrukne = (u: Utledning): Krav[] =>
   alleKravene(u, 'vederlag').filter(
     ({ id }) => !u.bortfall[id] || falletVedEgetTrekk(u, 'vederlag', id)

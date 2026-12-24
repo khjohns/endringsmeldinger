@@ -34,8 +34,7 @@ import {
   type FasteBeloep,
 } from './format.ts';
 import { etterBeregningsregel, type Beregningsregel, type Part, type Svar } from '../../typer.ts';
-import type { VarselIEtEldreKrav } from '../../frosset/standpunkt.ts';
-import { varslerIEldreKrav } from './utledning.ts';
+import { type VarselIEtEldreKrav, varslerIEldreKrav } from './utledning.ts';
 import { lagFraForholdet } from '../forhold/frysing.ts';
 
 /**

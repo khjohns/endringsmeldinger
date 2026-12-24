@@ -18,7 +18,18 @@ import { paaberopelseFor } from '../utledning/predikater.ts';
 import { visning } from '../utledning/visning.ts';
 import { SPOR, type Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { svar } from './brevsak.ts';
 import { kjoerBrukerforloep, kjoerbare, MAPPE } from './brukerforloep.ts';
+import {
+  gjeldende,
+  idene,
+  kravet,
+  lagtTil,
+  medVarsler,
+  svaretPaaKravet,
+  utenUtdypning,
+} from './innsigelsessak.ts';
 import { sakenPaaDagen } from '../utledning/rettingen.ts';
 
 interface Avvik {
@@ -106,10 +117,27 @@ const STARTJOURNALENE = (
   }
 ).forlop;
 
+/** En sak der byggherren svarer på forholdet, og et taust svar lagt til leses med innsigelsen i svaret før. */
+const MED_INNSIGELSEN = (() => {
+  const { s, varsler } = medVarsler('34.3.3');
+  const krav = s.u().spor.forhold.gjeldendeKrav!;
+  const v = { resultat: 'godkjent', grunnlag_varslet_i_tide: true };
+  const resultat = regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler);
+  s.send('BH', { type: 'brev', svar: [svar('forhold', krav.id, v, resultat)] });
+  s.send('TE', kravet('34.3.3', [{ varsel: varsler[0] }]));
+  s.send('BH', svaretPaaKravet(s, ['for sent']));
+  const nyVersjon = s.send('TE', kravet('34.3.3', [{ id: idene(s)[0] }]));
+  const dag = nyVersjon.tidsstempel.slice(0, 10);
+  const taust = svaretPaaKravet(s, ['ikke nevnt'], gjeldende(s), dag);
+  s.send('BH', lagtTil(utenUtdypning(taust), dag));
+  return { id: 'med innsigelsen', journal: s.journal };
+})();
+const JOURNALENE = [...STARTJOURNALENE, MED_INNSIGELSEN];
+
 describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM-U69, #2751)', () => {
-  it('de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene', () => {
+  it('de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene og i en sak der innsigelsen står', () => {
     const telling: Telling = { svar: 0, registrerte: 0, lestMed: 0 };
-    const avvik = STARTJOURNALENE.flatMap((f) =>
+    const avvik = JOURNALENE.flatMap((f) =>
       sammenlign(f.journal, telling).map((a) => ({ forloep: f.id, ...a }))
     );
     expect(avvik).toEqual([]);
@@ -127,7 +155,6 @@ describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM
       );
     }
     expect(avvik).toEqual([]);
-    expect(telling.lestMed, 'forutsetning: et svar ble lest med en innsigelse').toBeGreaterThan(0);
     expect(telling.registrerte, 'forutsetning: et registrert svar').toBeGreaterThan(0);
   }, 120_000);
 
@@ -140,15 +167,12 @@ describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM
 
 type Data = Record<string, unknown>;
 
-/** Startjournalen og raden med et svar på vederlaget som ble lest med en innsigelse. */
+/** Journalen og det siste svaret, som ble lest med en innsigelse. */
 function journalenMedLestMed(): { journal: Journalrad[]; svar: Data } {
-  for (const f of STARTJOURNALENE) {
-    const journal = structuredClone(f.journal);
-    for (const rad of journal)
-      for (const svar of (rad.data.svar ?? []) as Data[])
-        if ((svar.beslutningsgrunnlag as Data).innsigelser_lest_med) return { journal, svar };
-  }
-  throw new Error('Ingen startjournal har et svar som ble lest med en innsigelse.');
+  const journal = structuredClone(MED_INNSIGELSEN.journal);
+  const [svar] = journal.at(-1)!.data.svar as Data[];
+  expect((svar!.beslutningsgrunnlag as Data).innsigelser_lest_med, 'forutsetning').toHaveLength(1);
+  return { journal, svar: svar! };
 }
 
 const svarene = (journal: Journalrad[]) =>

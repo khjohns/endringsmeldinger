@@ -31,14 +31,7 @@ import type {
   Utsagn,
 } from '../../utledning/typer.ts';
 import { dagenSendt, dokumenterI, foerDagen } from '../../format/leser.ts';
-import {
-  datoEtterRettingene,
-  sakenNaa,
-  sakenPaaDagen,
-  type Retting,
-  type SakenPaaDagen,
-} from '../../utledning/rettingen.ts';
-import { type VarselIEtEldreKrav } from '../../frosset/standpunkt.ts';
+import { datoEtterRettingene, sakenNaa, type SakenPaaDagen } from '../../utledning/rettingen.ts';
 import {
   posteneStrider,
   trekketStrider,
@@ -385,6 +378,13 @@ function varsleneIKravversjonen(
   return ut;
 }
 
+/** OV-U120: kravposten `gjelder` har det eldre kravet i dokumentet `dokument` som varsel. */
+export interface VarselIEtEldreKrav {
+  gjelder: string;
+  hjemmel: Kravpostvarselhjemmel;
+  dokument: string;
+}
+
 /**
  * OV-U120: kravpostene som har et krav utenfor rekken som varsel, for hver kravversjon i rekken,
  * slik saken på dagen `p` har det (`kravpostvarsleneIKravet`, A2 i #2509).
@@ -403,25 +403,19 @@ export function varslerIEldreKrav(p: SakenPaaDagen<UtledningForVarslene>): Varse
 }
 
 /**
- * MM-U64: for hvert svar på vederlaget, de eldre kravene som var varselet da svaret ble
- * sendt. Alle kravene utenfor rekken i saken regnes med, og rettingene som står før svaret og er
- * sendt til og med dagen det ble sendt (som `gjaldtVedSvaret` i `utledning/utled.ts`, OV-U98,
- * OV-U104).
+ * Varselet for hver kravpost i kravet `k` som trenger et, slik saken på dagen `p` har det. Kravposten står
+ * i stedet når saken ikke har noe varsel for den.
  */
-export function varslerIEldreKravVedSvarene(u: Utledning): Record<string, VarselIEtEldreKrav[]> {
-  const ut: Record<string, VarselIEtEldreKrav[]> = {};
-  if (!u.spor.vederlag.kravUtenforRekken.length) return ut;
-  const foer: Retting[] = [];
-  for (const d of dokumenterI(u.journal)) {
-    for (const s of d.svar.filter((x) => x.spor === 'vederlag')) {
-      ut[s.id] = varslerIEldreKrav(
-        sakenPaaDagen({ ...u, rettinger: [...foer] }, dagenSendt({ id: s.id, dokument: d.id }, d))
-      );
-    }
-    foer.push(...u.rettinger.filter((r) => r.dokument === d.id));
-  }
-  return ut;
-}
+export const varsleneForKravpostene = (
+  p: SakenPaaDagen<UtledningForVarslene>,
+  k: Krav
+): { post: string; hjemmel: Kravpostvarselhjemmel; varsel: string }[] =>
+  kravposterI(k).flatMap((q) => {
+    const hjemmel = varselhjemmel(q);
+    return hjemmel
+      ? [{ post: q.id, hjemmel, varsel: varseletForKravposten(p, k, q.id) ?? q.id }]
+      : [];
+  });
 
 /**
  * Hvorfor en kravpost i den nye kravversjonen viser til et varsel den ikke kan vise til, eller
