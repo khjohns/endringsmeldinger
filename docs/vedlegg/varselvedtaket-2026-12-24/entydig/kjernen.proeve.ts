@@ -60,7 +60,7 @@ it('kjernen mot vedtaket', async () => {
     const s = SETT.find((x) => x.navn === navn)!;
     let kjoert = 0, ulike = 0, avviste = 0, hoppet = 0;
     const fra = Date.now();
-    for (let n = 1; n <= +LENGDE; n++) for (const { navn: forloep, f, f0 } of forloepene(s, n)) {
+    for (let n = 1; n <= +LENGDE; n++) for (const { navn: forloep, f, f0 } of forloepene(s, n, 1)) {
       if (f0.length !== n) continue;
       const k = kjernen(f, navn);
       if (!k) { hoppet++; continue; }

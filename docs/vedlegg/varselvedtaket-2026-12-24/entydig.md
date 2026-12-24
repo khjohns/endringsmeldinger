@@ -2,6 +2,8 @@
 
 24.12.2026, del 2 av [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8033818523). Forsøk, ikke vedtak. Skriptene ligger i [`entydig/`](entydig/README.md).
 
+**Modellen er bygget om etter dette** ([modellen.md](modellen.md)). Tallene for modellen og kravene under gjelder `461fe13`. Forskjellene står i modellen.md under «Det som er enklere enn før».
+
 ## Svaret
 
 **Nesten. For brev med ulik dato fant leserne til slutt ett hull, og det er rettet. Det som gjenstår, er brev fra samme dag.** Teksten gikk gjennom fire runder. Andelen forløp der minst én av leserne ikke fikk et svar, falt fra 31 % til 8 %, og de som svarte, svarte nesten alltid det samme.

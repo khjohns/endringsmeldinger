@@ -3,6 +3,8 @@ import { FASIT } from './fasit.ts';
 import { REGLENE, kort, lesMed } from './reglene.ts';
 
 const lik = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+/** D har ett ord for trukket og godtatt avslag. */
+const likt = (n: string, a: unknown, b: unknown) => (n === 'D' ? lik(JSON.stringify(a).replace('enige om avslaget', 'trukket'), JSON.stringify(b)) : lik(a, b));
 const feil: Record<string, string[]> = {};
 console.log(`| Nr. | Forløp | ${Object.keys(REGLENE).join(' | ')} |`);
 for (const r of FASIT) {
@@ -11,7 +13,7 @@ for (const r of FASIT) {
     const fasit = r.vedtak;
     // Er raden ikke vedtatt, står det modellen bør svare i `hypotesen`.
     if (n === 'B' && !fasit && !lik(svar, r.hypotesen)) (feil[n] ??= []).push(`${r.nr}`);
-    const ok = !fasit ? '·' : fasit.every((v) => lik(v, svar)) ? 'ja' : fasit.some((v) => lik(v, svar)) ? 'delvis' : 'NEI';
+    const ok = !fasit ? '·' : fasit.every((v) => likt(n, v, svar)) ? 'ja' : fasit.some((v) => likt(n, v, svar)) ? 'delvis' : 'NEI';
     if (ok === 'NEI' || ok === 'delvis') (feil[n] ??= []).push(`${r.nr}${ok === 'delvis' ? '*' : ''}`);
     if (n === 'hypotesen' && !lik(svar, r.hypotesen ?? r.vedtak![0])) console.log(`!! ${r.nr}: hypotesen skulle gitt ${JSON.stringify(r.hypotesen ?? r.vedtak)}, fikk ${JSON.stringify(svar)}`);
     return `${ok}${ok === 'ja' ? '' : ` ${JSON.stringify(svar)}`}`;

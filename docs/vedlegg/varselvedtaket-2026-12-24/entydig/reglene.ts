@@ -21,6 +21,15 @@ export const REGLENE: Record<string, { regel: Regel; les?: (s: Utsagn[]) => Utsa
     les: bareSiste,
     regel: (s, k, under) => { const v = paaberopelser(s), sist = v.filter((x) => x.dag === Math.max(...v.map((y) => y.dag))); return !sist.some((x) => x === under) || ['enige om avslaget', 'trukket'].includes(forholdet(s)); },
   },
+  /** Den enkleste: Å godta avslaget er det samme som å trekke påberopelsen. */
+  D: {
+    regel: frafaltDa,
+    les: (s) => s.map((u) => {
+      if (u.hva !== 'godtar' || !('forholdet' in u.om)) return u;
+      const v = paaberopelser(s).filter((x) => x.dag <= u.dag && !(x.hva === 'påberoper' && x.paaNytt && x.dag === u.dag)).sort((a, b) => b.dag - a.dag)[0];
+      return { hva: 'trekker', versjon: v.hva === 'påberoper' ? v.versjon : '', fra: u.fra, dag: u.dag, brev: u.brev } as Utsagn;
+    }),
+  },
 };
 export const lesMed = (n: string, s: Utsagn[]): Sak => sak((REGLENE[n].les ?? ((x) => x))(gyldige(s)), REGLENE[n].regel);
 export const kort = (x: Sak) => {

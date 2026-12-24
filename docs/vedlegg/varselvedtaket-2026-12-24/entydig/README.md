@@ -1,4 +1,4 @@
-# Prøven av om vedtaket er entydig
+# Prøven av modellen og av om vedtaket er entydig
 
 Resultatet står i [entydig.md](../entydig.md), og modellen med bevisene i [modellen.md](../modellen.md). Krever Node 22, uten bygging.
 
@@ -10,7 +10,12 @@ Resultatet står i [entydig.md](../entydig.md), og modellen med bevisene i [mode
 | --- | --- |
 | `format.ts`, `bestilling-leser.md` | Formatet og bestillingen leserne får, sammen med vedtaket |
 | `leser-a.ts`, `leser-b.ts` | De uavhengige lesningene fra siste runde |
-| `modellen.ts` | Modellen slik økta mener den. Ikke en uavhengig lesning |
+| `utsagn.ts`, `saken.ts` | Modellen for hele saken: de tre slagene utsagn, og definisjonene. Ikke en uavhengig lesning |
+| `modellen.ts` | Oversetter forløpene til leserne til utsagn, og svaret tilbake |
+| `fasit.ts`, `hele.ts`, `reglene.ts` | Fasiten for forholdet, trekk og lukking, kjørt med reglene A, B, C og D |
+| `egenskaper.ts` | Egenskapene for hele saken, på alle forløp med opptil fire brev |
+| `automat.ts` | Ett spørsmål om gangen som en automat |
+| `moteksempler.ts` | Moteksemplene fra Codex og bestillingen |
 | `forloep.ts`, `kjoer.ts`, `alle.sh` | Lager forløpene, sammenligner to lesninger og prøver kravene |
 | `eksempler.ts` | Radene i [eksemplene](../eksempler.md) |
 | `radene.ts`, `rader.jsonl`, `dagens-fasit.ts` | De 121 radene fra beslutningstabellene, mot dagens regler |
@@ -18,4 +23,4 @@ Resultatet står i [entydig.md](../entydig.md), og modellen med bevisene i [mode
 | `utfallet.ts` | Hvor ofte en kravpost ikke er avklart, og hvorfor |
 | `kjernen.ts`, `kjernen.proeve.ts`, `kjernen.config.ts` | De samme forløpene i dagens kjerne. Kommandoen står øverst i `kjernen.proeve.ts` |
 
-**Endres vedtaksteksten,** rettes `modellen.ts` og eksemplene, og nye lesere får bestillingen. En leser som har sett en eldre runde, er ikke uavhengig.
+**Endres vedtaksteksten,** rettes `saken.ts` og eksemplene, og nye lesere får bestillingen. En leser som har sett en eldre runde, er ikke uavhengig.
