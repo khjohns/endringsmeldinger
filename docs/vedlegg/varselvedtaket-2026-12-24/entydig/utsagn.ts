@@ -17,7 +17,7 @@ export type Spoersmaal =
 
 export type Sagt =
   // 1. Det totalentreprenøren legger fram, i versjoner
-  | { hva: 'påberoper'; versjon: string; /** Brevet sier at forholdet påberopes på nytt, og ikke bare at påberopelsen rettes eller utfylles. */ paaNytt?: true }
+  | { hva: 'påberoper'; versjon: string }
   | { hva: 'krever'; spor: Spor; versjon: string; poster: Post[]; /** Påberopelsen kravet er sendt under. Uten: den siste som var sendt da. */ under?: string }
   | { hva: 'trekker'; versjon: string }
   /** Sier at datoen for et brev som er brukt som varsel, var feil. */
@@ -25,11 +25,11 @@ export type Sagt =
   // 2. Byggherrens svar på ett spørsmål
   | { hva: 'svarer'; om: Spoersmaal; svar: Oppgjoer | 'krever tilbud' | 'ja' | 'nei' | 'frafaller' }
   // 3. Godtakelsen av ett bestemt svar. `svaret` er brevet svaret står i. Uten: det byggherren sist hadde sagt da.
-  | { hva: 'godtar'; om: Spoersmaal; svaret?: string }
+  | { hva: 'godtar'; om: Spoersmaal; svaret?: string; /** Den siste påberopelsen som gis opp når avslaget på forholdet godtas. */ oppgir?: string }
   // Endringsordren
   | { hva: 'gir endringsordre' };
 
-export type Utsagn = Sagt & { fra: 'TE' | 'BH'; dag: Dag; brev: string };
+export type Utsagn = Sagt & { fra: 'TE' | 'BH'; dag: Dag; brev: string; /** Brevet er sendt utenfor løsningen og lagt til. */ utenfor?: true };
 
 /** Det løsningen viser. */
 export interface Sak {
@@ -40,4 +40,12 @@ export interface Sak {
   aapen: boolean;
   endringsordre: boolean;
 }
-export type KravSvar = null | 'ikke avklart hvilken versjon' | { versjon: string; svar: number | null; /** Summen av de faste summene, når alle kravpostene er avklart. */ avklart: number | null; /** Kravpostene som er avklart uten et beløp. */ utenBeloep?: string[] };
+export type KravSvar = null | 'ikke avklart hvilken versjon' | {
+  versjon: string; svar: number | null;
+  /** Summen når alle kravpostene er avklart, og ellers `null`. */
+  avklart: number | null;
+  /** De faste summene som er avklart, lagt sammen, også når noe annet ikke er avklart. */
+  sum: number;
+  /** Kravpostene som er avklart uten et beløp, og de som ikke er avklart. */
+  utenBeloep: string[]; uavklart: string[];
+};

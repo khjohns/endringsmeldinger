@@ -20,5 +20,5 @@ for (const r of FASIT) {
   });
   console.log(`| ${r.nr} | ${r.navn} | ${celler.join(' | ')} |`);
 }
-if (feil.B?.join() !== '3*,4*,31*') { console.log(`FEIL: modellen (B) avviker i ${feil.B}`); process.exitCode = 1; }
+if (feil.B?.join() !== '2*,3*,4*,13*,19*,23*,31*,41*') { console.log(`FEIL: modellen (B) avviker i ${feil.B}`); process.exitCode = 1; }
 for (const n of Object.keys(REGLENE)) console.log(`${n}: avvik i ${feil[n]?.join(', ') ?? 'ingen'}  (* er rad der vedtakene selv gir to svar)`);

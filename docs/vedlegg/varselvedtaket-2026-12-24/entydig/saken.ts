@@ -19,7 +19,8 @@ export function gyldige(alle: Utsagn[]): Utsagn[] {
   const finnes = (versjon: string, dag: Dag) => (dagen.get(versjon) ?? Infinity) <= dag;
   return alle.filter((u) => {
     if ((u.fra === 'BH') !== ['svarer', 'gir endringsordre'].includes(u.hva)) return false;
-    if (u.hva === 'trekker') return finnes(u.versjon, u.dag);
+    // Et trekk i et brev sendt utenfor løsningen er dokumentasjon (OV-U123 punkt 3).
+    if (u.hva === 'trekker') return finnes(u.versjon, u.dag) && !u.utenfor;
     if (u.hva !== 'svarer') return true;
     return 'forholdet' in u.om ? finnes(u.om.forholdet, u.dag) : 'versjon' in u.om ? finnes(u.om.versjon, u.dag) : true;
   });
@@ -64,37 +65,36 @@ export function posten(s: Utsagn[], versjon: string, p: Post): PostNaa {
   return { innsigelser, enigeHvisITide: oppgjoeret([]), avklart: verdi === UAVKLART ? null : verdi, oppgitt: naa(svarene(s, { versjon, post: p.id, forutsetter: forSent })).sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : String(a) < String(b) ? -1 : 1)) };
 }
 
-/** Dagene totalentreprenøren ga opp forholdet: ved et trekk, eller ved å godta avslaget byggherren sto ved den dagen. */
-export interface Oppgitt { dag: Dag; trekk: boolean; avslaget?: Svar }
-/** Den siste påberopelsen. Flere fra samme dag sier det samme, og en ny går foran en utfylt. */
-const paaberopelsene = (s: Utsagn[], til = Infinity) => { const x = siste(slag(s, 'påberoper').filter((v) => v.dag <= til)), nye = x.filter((v) => v.paaNytt); return nye.length ? nye : x; };
+type Paaberopelse = Av<'påberoper'>;
+/** Totalentreprenøren ga opp forholdet: ved et trekk, eller ved å godta det siste avslaget mens byggherren sto ved det. `paaberopelser` er de siste som er gitt opp. */
+export interface Oppgitt { dag: Dag; trekk: boolean; paaberopelser: Paaberopelse[]; avslaget?: Svar }
+/** Den siste påberopelsen. Flere fra samme dag sier det samme. */
+const paaberopelsene = (s: Utsagn[], til = Infinity) => siste(slag(s, 'påberoper').filter((v) => v.dag <= til));
 const omForholdet = (s: Utsagn[]) => slag(s, 'svarer').filter((u) => 'forholdet' in u.om);
 export function oppgitt(s: Utsagn[]): Oppgitt[] {
-  const versjoner = slag(s, 'påberoper');
-  const dagen = (u: Svar) => versjoner.find((v) => v.versjon === (u.om as { forholdet: string }).forholdet)!.dag;
+  const versjoner = slag(s, 'påberoper'), til = (u: Svar) => (u.om as { forholdet: string }).forholdet, dagen = (u: Svar) => versjoner.find((v) => v.versjon === til(u))!.dag;
   return [
-    ...slag(s, 'trekker').filter((u) => versjoner.some((v) => v.versjon === u.versjon)).map((u) => ({ dag: u.dag, trekk: true })),
+    ...slag(s, 'trekker').flatMap((u) => { const paaberopelser = versjoner.filter((v) => v.versjon === u.versjon); return paaberopelser.length ? [{ dag: u.dag, trekk: true, paaberopelser }] : []; }),
     ...slag(s, 'godtar').flatMap((g) => {
       if (!('forholdet' in g.om)) return [];
       // Det siste avslaget, også når påberopelsen er utfylt etterpå (KA-U92).
       const da = omForholdet(s).filter((x) => x.dag <= g.dag), nyeste = Math.max(...da.map(dagen)), svar = da.filter((x) => dagen(x) === nyeste);
       const x = godtar(g, svar).find((y) => y.svar === 'nei' && gjelder(g.om, y.om) && staarVed(y, svar));
-      return x ? [{ dag: g.dag, trekk: false, avslaget: x }] : [];
+      // Sier ikke brevet hvilken påberopelse som er gitt opp, er det den siste som var sendt før den dagen, eller den avslaget gjelder.
+      return x ? [{ dag: g.dag, trekk: false, avslaget: x, paaberopelser: siste(versjoner.filter((v) => (g.oppgir ? v.versjon === g.oppgir : v.dag < g.dag || v.versjon === til(x)))) }] : [];
     }),
   ];
 }
-/** Om noe sendt under påberopelsen `v` dagen `dag` kom etter at forholdet ble gitt opp. Samme dag bare når brevet sier at forholdet påberopes på nytt. */
-const etter = (dag: Dag, v: Av<'påberoper'> | undefined, o: Oppgitt) => dag > o.dag || (dag === o.dag && v?.paaNytt === true && v.dag === o.dag);
+/** Om påberopelsen er med i det som er gitt opp: den som er nevnt, og alle til og med den dagen. En annen fra samme dag som brevet er bare med når den er nevnt. */
+export const gittOpp = (v: Paaberopelse, o: Oppgitt) => o.paaberopelser.some((x) => x.versjon === v.versjon || (v.dag <= x.dag && v.dag < o.dag));
 
 export function forholdet(s: Utsagn[]): Sak['forholdet'] {
-  const sistePaaberopelser = paaberopelsene(s), v = sistePaaberopelser[0];
-  if (!v) return 'ikke påberopt';
-  const gittOpp = oppgitt(s).filter((o) => !etter(v.dag, v, o));
-  if (gittOpp.some((o) => o.trekk)) return 'trukket';
-  // Etter et godtatt avslag trengs det ikke en ny påberopelse for at byggherren skal kunne svare på nytt (OV-U146 punkt 2).
-  const aksept = gittOpp.find((o) => omForholdet(s).every((y) => y.dag < o.avslaget!.dag || y.svar === 'nei'));
-  if (aksept) return 'enige om avslaget';
-  const sagt = naa(gittOpp.length ? omForholdet(s) : sistePaaberopelser.flatMap((x) => svarene(s, { forholdet: x.versjon })));
+  const sist = paaberopelsene(s), opp = oppgitt(s), staar = sist.filter((v) => !opp.some((o) => gittOpp(v, o)));
+  if (!sist.length) return 'ikke påberopt';
+  if (!staar.length && opp.some((o) => o.trekk && sist.some((v) => gittOpp(v, o)))) return 'trukket';
+  // Et godtatt avslag tar ikke bort påberopelsen, så byggherren kan fortsatt svare på den (OV-U146 punkt 2).
+  if (!staar.length && opp.some((o) => o.avslaget && sist.some((v) => gittOpp(v, o)) && staarVed(o.avslaget, omForholdet(s)))) return 'enige om avslaget';
+  const sagt = naa(staar.length ? staar.flatMap((v) => svarene(s, { forholdet: v.versjon })) : omForholdet(s));
   return sagt.length > 1 ? UAVKLART : sagt.length ? ({ ja: 'godkjent', nei: 'avslått', frafaller: 'frafalt' } as const)[sagt[0] as 'ja'] : 'venter på svar';
 }
 
@@ -103,15 +103,15 @@ export function forholdet(s: Utsagn[]): Sak['forholdet'] {
  * B: Kravposten er frafalt når totalentreprenøren ikke har sagt noe om den siden. De har sagt noe når de har sendt kravet, eller godtatt et svar på beløpet.
  * Er påberopelsen trukket, er det ikke noe beløp å svare på eller godta (OV-U146 punkt 2).
  */
-export type Regel = (s: Utsagn[], k: Av<'krever'>, under: Av<'påberoper'> | undefined, p: Post) => boolean;
+export type Regel = (s: Utsagn[], k: Av<'krever'>, under: Paaberopelse[], p: Post) => boolean;
 export const godtattDager = (s: Utsagn[], versjon: string, post: string) => slag(s, 'godtar').filter((g) => 'versjon' in g.om && g.om.versjon === versjon && g.om.post === post && godtar(g, svarene(s, g.om)).length).map((g) => g.dag);
-export const frafaltDa: Regel = (s, k, under, p) => oppgitt(s).some((o) => ![k.dag, ...(o.trekk ? [] : godtattDager(s, k.versjon, p.id))].some((d) => etter(d, under, o)));
+export const frafaltDa: Regel = (s, k, under, p) => oppgitt(s).some((o) => under.every((v) => gittOpp(v, o)) && [k.dag, ...(o.trekk ? [] : godtattDager(s, k.versjon, p.id))].every((d) => d <= o.dag));
 
 /** Kravet som står i sporet: den siste versjonen, når den ikke er trukket, med kravpostene som ikke er frafalt. */
 export function kravet(s: Utsagn[], spor: Spor, regel: Regel = frafaltDa): Av<'krever'> | null | Uavklart {
   const trukket = new Set(slag(s, 'trekker').map((u) => u.versjon));
   const staar = siste(slag(s, 'krever').filter((k) => k.spor === spor)).filter((k) => !trukket.has(k.versjon)).flatMap((k) => {
-    const under = slag(s, 'påberoper').find((v) => v.versjon === k.under) ?? paaberopelsene(s, k.dag)[0];
+    const under = k.under ? slag(s, 'påberoper').filter((v) => v.versjon === k.under) : paaberopelsene(s, k.dag);
     const poster = k.poster.filter((p) => !regel(s, k, under, p));
     return poster.length ? [{ ...k, poster }] : [];
   });
@@ -125,11 +125,11 @@ export function sak(alle: Utsagn[], regel: Regel = frafaltDa): Sak {
     if (k === UAVKLART) return 'ikke avklart hvilken versjon';
     if (!k) return null;
     const p = k.poster.map((y) => posten(s, k.versjon, y));
-    // Bare faste summer og dager er med i summen. Det andre står for seg.
-    const sum = (x: Verdi[]) => x.reduce<number>((a, b) => a + (typeof b === 'number' ? b : 0), 0);
-    const avklart = p.flatMap((y) => (y.avklart === null ? [] : [y.avklart])), svar = p.flatMap((y) => (y.oppgitt.length === 1 ? y.oppgitt : []));
-    const uten = k.poster.filter((_, i) => typeof p[i].avklart === 'string').map((y) => y.id);
-    return { versjon: k.versjon, svar: svar.length === p.length ? sum(svar) : null, avklart: avklart.length === p.length ? sum(avklart) : null, ...(uten.length ? { utenBeloep: uten } : {}) };
+    const ett = (x: Verdi[]) => (x.length === 1 ? x[0] : null), id = (hvilke: (y: PostNaa) => boolean) => k.poster.filter((_, i) => hvilke(p[i])).map((y) => y.id);
+    // Bare faste summer og dager er med i summene. Det andre står for seg.
+    const sum = (x: (Verdi | null)[]) => x.reduce<number>((a, b) => a + (typeof b === 'number' ? b : 0), 0);
+    const avtalt = sum(p.map((y) => y.avklart)), svar = p.map((y) => ett(y.oppgitt)), uavklart = id((y) => y.avklart === null);
+    return { versjon: k.versjon, svar: svar.includes(null) ? null : sum(svar), avklart: uavklart.length ? null : avtalt, sum: avtalt, utenBeloep: id((y) => typeof y.avklart === 'string'), uavklart };
   };
   const vederlag = spor('vederlag'), frist = spor('frist');
   // Åpen når noe står (OV-U147).
@@ -143,7 +143,7 @@ export function spoer(s: Utsagn[], k: Av<'krever'>, p: Post): Varsel[] {
   return p.varsler.filter((v) => {
     const svar = svarene(s, { varsel: v, post: p.id });
     const nytt = dager.filter((d, i) => i > 0 && versjoner.some((x) => x.dag === d && x.varsler.includes(v)) && versjoner.some((x) => x.dag === dager[i - 1] && !x.varsler.includes(v)));
-    const endret = [...nytt, ...slag(s, 'retter datoen').filter((u) => u.varselbrev === v.split(':')[1]).map((u) => u.dag), ...slag(s, 'påberoper').filter((u) => u.paaNytt).map((u) => u.dag)];
+    const endret = [...nytt, ...slag(s, 'retter datoen').filter((u) => u.varselbrev === v.split(':')[1]).map((u) => u.dag), ...slag(s, 'påberoper').filter((v) => oppgitt(s).some((o) => !gittOpp(v, o))).map((v) => v.dag)];
     return !svar.length || naa(svar).length > 1 || endret.some((d) => d > sisteDag(svar));
   }).sort();
 }

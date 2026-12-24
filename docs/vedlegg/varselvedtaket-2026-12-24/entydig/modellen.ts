@@ -25,7 +25,7 @@ export function somUtsagn(f: Forloep): Utsagn[] {
         case 'trekker kravet': return [{ hva: 'trekker', versjon: u.versjon }];
         // Trekket kom før en ny påberopelse fra samme dag.
         case 'trekker påberopelsen': return [{ hva: 'trekker', versjon: sist(b.dag - 1) }];
-        case 'påberoper på nytt': return [{ hva: 'påberoper', versjon: `X${b.id}`, paaNytt: true }];
+        case 'påberoper på nytt': return [{ hva: 'påberoper', versjon: `X${b.id}` }];
         case 'retter datoen': return [{ hva: 'retter datoen', varselbrev: u.brev }];
         case 'godtar beløpet': return beloepene(u.svar).filter((x) => u.poster?.includes(x.om.post) ?? true).map((x) => ({ hva: 'godtar', om: x.om, svaret: u.svar }));
         case 'godtar innsigelsen': return (u.poster ?? [undefined]).map((post) => ({ hva: 'godtar', om: { varsel: u.varsel, ...(post ? { post } : {}) }, ...(u.svar ? { svaret: u.svar } : {}) }));
