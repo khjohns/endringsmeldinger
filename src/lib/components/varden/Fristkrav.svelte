@@ -39,7 +39,7 @@
   import Varselveien from './Varselveien.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
   import { datoraden, varselsdatoene } from './varselsdatoene';
-  import Tidslinje from './Tidslinje.svelte';
+  import Skjematidslinje from './Skjematidslinje.svelte';
   import Valg from './Valg.svelte';
   import Knapperad from './Knapperad.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
@@ -72,7 +72,7 @@
   } from './fristoversikt';
   import { heleDager } from './fristsvar';
   import { vedleggskart, type VedleggForNySak } from './nysak';
-  import { brevMedUtsagn, brevene, datoerISporet, forholdetISaken, fristtabellen } from './lesing';
+  import { brevMedUtsagn, brevene, forholdetISaken, fristtabellen } from './lesing';
   import {
     HODET,
     FRISTKRAV,
@@ -84,6 +84,8 @@
     dato,
     kalenderdager,
     KRAVSKJEMA,
+    TIDSLINJE,
+    VEDERLAGSVARSEL,
   } from './tekster';
 
   let {
@@ -195,8 +197,6 @@
     !!varselet && !!onrett && kjernesak.handlinger.includes(`rette_datoen:${varselet.id}`)
   );
   const hindringPunkt = $derived(hindringenEtter(u.spor.forhold.gjeldendeKrav));
-  const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes('frist')));
-  const datoer = $derived(datoerISporet(u, 'frist'));
   const iDag = dagensDato();
   const klarOver = $derived(varselsdatoer.klarOver);
 
@@ -607,6 +607,41 @@
   }
 
   // Fristene i tidslinja med ny dato, i den rekkefølgen de får hvis kravet godtas (U-5, U-2).
+  // Datoene TE fyller ut, og dagen brevet sendes (U-10 og U-13 i BF-52).
+  const utfylt = $derived([
+    ...(utenfor?.dato
+      ? [
+          {
+            naar: utenfor.dato,
+            hva: TIDSLINJE.varsel('33.4'),
+            kilde: varsel ? VEDERLAGSVARSEL.oppgisIVarselet : KRAVSKJEMA.oppgisIKravet,
+          },
+        ]
+      : []),
+    ...(lagtTil
+      ? lagtTil.dato
+        ? [
+            {
+              naar: lagtTil.dato,
+              hva: KRAVSKJEMA.tidslinjeSendt,
+              kilde: KRAVSKJEMA.iDokumentetLagtTil,
+            },
+          ]
+        : []
+      : registreres || modus === 'ubesvart'
+        ? []
+        : [
+            {
+              naar: iDag,
+              hva: varsel
+                ? TIDSLINJE.varseletSendes
+                : bokstavB
+                  ? TIDSLINJE.svaretSendes
+                  : KRAVSKJEMA.tidslinjeSendes,
+              kilde: KRAVSKJEMA.naarDuSender,
+            },
+          ]),
+  ]);
   const fristeneITidslinja = $derived(
     tabell.flatMap((f) => {
       const d = fristdatoer.get(f.fristId);
@@ -920,7 +955,13 @@
     />
   {/snippet}
   {#snippet tidslinje()}
-    <Tidslinje brev={sporbrev} {datoer} frister={fristeneITidslinja} />
+    <Skjematidslinje
+      {u}
+      spor="frist"
+      regler={kjernesak.regler}
+      {utfylt}
+      frister={fristeneITidslinja}
+    />
   {/snippet}
 
   {#if kanVarsle && !varsel && ontilSporet}

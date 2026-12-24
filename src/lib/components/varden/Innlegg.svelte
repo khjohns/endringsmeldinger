@@ -14,13 +14,13 @@
   import Filvalg from './Filvalg.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
-  import Tidslinje from './Tidslinje.svelte';
+  import Skjematidslinje from './Skjematidslinje.svelte';
   import { innlegget, type Innleggsvalg } from './kommandoer';
-  import { brevene, datoerISporet, type Brevet } from './lesing';
+  import { brevene, type Brevet } from './lesing';
   import type { Mangel } from './mangler';
   import { vedleggskart, type VedleggForNySak } from './nysak';
   import { sendeflyt } from './sendeflyt.svelte';
-  import { HODET, INNLEGGET } from './tekster';
+  import { HODET, INNLEGGET, KRAVSKJEMA, TIDSLINJE, dagensDato } from './tekster';
 
   let {
     kjernesak,
@@ -55,7 +55,6 @@
   const valgene = $derived([...alle].reverse());
   const viserTil = $derived(alle.find((b) => b.id === valg.gjelder) ?? null);
   const sporene = $derived(viserTil?.spor.length ? viserTil.spor : [spor]);
-  const sporbrev = $derived(alle.filter((b) => b.spor.includes(spor)));
 
   let laster = $state(false);
   const vedlegg = $derived(vedleggskart(valg.vedlegg));
@@ -116,7 +115,15 @@
 >
   {#snippet panel()}{/snippet}
   {#snippet tidslinje()}
-    <Tidslinje brev={sporbrev} datoer={datoerISporet(u, spor)} aapen={false} />
+    <Skjematidslinje
+      {u}
+      {spor}
+      regler={kjernesak.regler}
+      utfylt={[
+        { naar: dagensDato(), hva: TIDSLINJE.innleggetSendes, kilde: KRAVSKJEMA.naarDuSender },
+      ]}
+      aapen={false}
+    />
   {/snippet}
 
   <div class="felter">

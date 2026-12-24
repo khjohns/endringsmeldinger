@@ -31,9 +31,10 @@
   import Oppdatersiden from './Oppdatersiden.svelte';
   import { fraLista, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
-  import Tidslinje from './Tidslinje.svelte';
+  import Skjematidslinje from './Skjematidslinje.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { brevene, datoerISporet } from './lesing';
+  import { fristlinjeneIKravet } from './fristoversikt';
+  import { fristtabellen } from './lesing';
   import {
     begrunnelsespunktene,
     kravbrevetI,
@@ -47,7 +48,16 @@
     type Postvelger,
     type Skjemapunkt,
   } from './svarskjema';
-  import { HODET, HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA, TIDLIGERE_SVAR } from './tekster';
+  import {
+    HODET,
+    HOVEDLINJER,
+    KRAVSKJEMA,
+    LEGG_TIL,
+    SKJEMA,
+    SVARSKJEMA,
+    TIDLIGERE_SVAR,
+    TIDSLINJE,
+  } from './tekster';
   import { lagtTil as kommandoenLagtTil, type Korrespondansevalg } from './korrespondansen';
   import Forbehold from './Forbehold.svelte';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
@@ -189,7 +199,6 @@
   } = $props();
   const uid = $props.id();
 
-  const alleBrev = $derived(brevene(u));
   const kravbrevet = $derived(svarerPaa ?? kravbrevetI(u, spor));
   // Svaret på gjeldende krav i sporet (system.md, «Det samme utenfor tråden»). Et svar på et varsel
   // og et svar lagt til oppgir brevet selv (`svarerPaa`), og står uten «gjeldende».
@@ -204,8 +213,25 @@
         : 'krav'
       : null
   );
-  const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes(spor)));
-  const datoer = $derived(datoerISporet(u, spor));
+  // U-13 og U-14 i BF-52: dagen svaret sendes, og fristene i kravet svaret gjelder.
+  const svaretsDato = $derived(
+    !lagtTil
+      ? [{ naar: dagensDato(), hva: TIDSLINJE.svaretSendes, kilde: KRAVSKJEMA.naarDuSender }]
+      : lagtTil.dato
+        ? [
+            {
+              naar: lagtTil.dato,
+              hva: TIDSLINJE.svaretBleSendt,
+              kilde: KRAVSKJEMA.iDokumentetLagtTil,
+            },
+          ]
+        : []
+  );
+  const fristene = $derived.by(() => {
+    const krav =
+      spor === 'frist' ? u.spor.frist.krav.find((k) => k.dokument === kravbrevet.id) : undefined;
+    return krav ? fristlinjeneIKravet(krav, fristtabellen(kjernesak)) : [];
+  });
 
   // Nummeret og tittelen står i raden kjernen ville skrevet (LV-U44, LV-U27), og punktene i
   // brevet kjernen lager uten tekstene.
@@ -503,7 +529,16 @@
       levende
     />
   {/snippet}
-  {#snippet tidslinje()}<Tidslinje brev={sporbrev} {datoer} />{/snippet}
+  {#snippet tidslinje()}
+    <Skjematidslinje
+      {u}
+      {spor}
+      regler={kjernesak.regler}
+      svaretSendt={lagtTil?.dato || null}
+      utfylt={svaretsDato}
+      frister={fristene}
+    />
+  {/snippet}
 
   {#if lagfeil}
     <div class="melding">

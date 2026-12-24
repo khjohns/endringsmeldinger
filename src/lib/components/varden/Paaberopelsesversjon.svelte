@@ -24,15 +24,15 @@
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
-  import Tidslinje from './Tidslinje.svelte';
+  import Skjematidslinje from './Skjematidslinje.svelte';
   import { nyVersjonAvPaaberopelsen, type Versjonsvalg } from './kommandoer';
   import { brevetVedSiden } from './medie.svelte';
-  import { brevene, datoerISporet } from './lesing';
+  import { brevene } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
   import { vedleggskart, type VedleggForNySak } from './nysak';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYSAK, NYVERSJON } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYSAK, NYVERSJON, dagensDato } from './tekster';
 
   let {
     kjernesak,
@@ -67,7 +67,6 @@
   const svarbrevet = $derived(finn(u.spor.forhold.gjeldendeSvar?.dokument));
   const enig = $derived(!!u.spor.forhold.enighet && !!svarbrevet);
 
-  const sporbrev = $derived(brev.filter((b) => b.spor.includes('forhold')));
   const lesbare = $derived(lesbareVedSkjemaet(u, ['forhold'], [kravbrev, svarbrevet]));
 
   // Brevene med en tidligere påberopelse som har vedlegg, for vedleggene følger ikke med (U-8).
@@ -194,7 +193,13 @@
       <div class="stoette kolonnegruppe">
         <!-- Panelet har bare stegviseren og stempelet, som står over arket under 1181 px. -->
         {#if !side.smal}<Panelramme stegene onkontroll={tilForhaandsvisningen} />{/if}
-        <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'forhold')} aapen={false} />
+        <Skjematidslinje
+          {u}
+          spor="forhold"
+          regler={kjernesak.regler}
+          utfylt={[{ naar: dagensDato(), hva: NYSAK.tidslinjeSendes, kilde: NYSAK.naarDuSender }]}
+          aapen={false}
+        />
       </div>
     {/if}
   {/snippet}

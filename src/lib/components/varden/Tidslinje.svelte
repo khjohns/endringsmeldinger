@@ -10,12 +10,14 @@
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
+  import type { Datolinje } from './tidslinjelinjene';
   import type { Innsigelseslinje, Varsellinje } from './varsellinjene';
   import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl, type Lenketekst } from './tekster';
 
   let {
-    brev,
-    datoer,
+    linjer = [],
+    brev = [],
+    datoer = [],
     utfylt = [],
     frister = [],
     varsler = [],
@@ -25,8 +27,10 @@
     aapen = true,
     fasteFrister = false,
   }: {
-    brev: Brevet[];
-    datoer: OppgittDato[];
+    /** Datoene i sakens brev ved siden av et skjema, som kortes ned når de er mange (U-10 i BF-52). */
+    linjer?: readonly Datolinje[];
+    brev?: Brevet[];
+    datoer?: OppgittDato[];
     /** Datoene i et brev som ennå ikke er sendt, med teksten skjemaet gir dem. */
     utfylt?: { naar: string; hva: string; kilde: string }[];
     /** Fristene i kontrakten i en egen gruppe (BF-20 U-5). */
@@ -62,6 +66,10 @@
     uavklart?: string | null;
     /** Brevet kilden lenker til. */
     brev?: Brevet;
+    /** Linjene under navnet i et skjema (U-11). */
+    tillegg?: readonly string[];
+    /** Står ikke når tidslinja er kortet ned (U-13). */
+    kanSkjules?: boolean;
   };
 
   const oppfoeringer = $derived<Oppfoering[]>(
@@ -85,6 +93,7 @@
             kilde: TIDSLINJE.oppgitt(d.oppgittAv, d.brev),
           })
         ),
+      ...linjer.map(({ hoved, ...l }): Oppfoering => ({ ...l, kanSkjules: !hoved })),
       ...utfylt.map((d, i): Oppfoering => ({ noekkel: `utfylt-${i}`, merke: 'oppgitt', ...d })),
       ...varsler.map(
         (v): Oppfoering => ({
@@ -126,6 +135,12 @@
       ),
     ].sort((a, b) => a.naar.localeCompare(b.naar))
   );
+  /** U-13: flest oppføringer tidslinja viser før den kortes ned. */
+  const FLEST = 10;
+  let visAlle = $state(false);
+  const noen = $derived(oppfoeringer.filter((o) => !o.kanSkjules));
+  const kanKortes = $derived(oppfoeringer.length > FLEST && noen.length < oppfoeringer.length);
+  const viste = $derived(kanKortes && !visAlle ? noen : oppfoeringer);
   const uid = $props.id();
   const fristene = $derived([...frister].sort((a, b) => a.naar.localeCompare(b.naar)));
 </script>
@@ -160,13 +175,17 @@
       <summary class="hode">
         <span class="tittel">{tittel}</span>
         {#if oppfoeringer.length}
-          <span class="antall">{TIDSLINJE.oppfoeringer(oppfoeringer.length)}</span>
+          <span class="antall"
+            >{viste.length < oppfoeringer.length
+              ? TIDSLINJE.noenAv(viste.length, oppfoeringer.length)
+              : TIDSLINJE.oppfoeringer(oppfoeringer.length)}</span
+          >
         {/if}
         <ChevronRight size={16} aria-hidden="true" />
       </summary>
       {#if oppfoeringer.length}
-        <ol class="liste">
-          {#each oppfoeringer as o (o.noekkel)}
+        <ol class="liste" id={`${uid}-liste`}>
+          {#each viste as o (o.noekkel)}
             <li class="rad">
               <span class="merke merke-{o.merke}" aria-hidden="true"></span>
               <div>
@@ -175,6 +194,7 @@
                   {#if typeof o.hva === 'string'}{o.hva}{:else}{@render medBrevet(o.hva)}{/if}
                 </p>
                 {#if o.arbeid}<p class="arbeid">{o.arbeid}</p>{/if}
+                {#each o.tillegg ?? [] as t (t)}<p class="arbeid">{t}</p>{/each}
                 {#if o.gjaldt}<p class="arbeid">{o.gjaldt.etikett} <em>{o.gjaldt.navn}</em></p>{/if}
                 {#each o.aarsaker ?? [] as a, nr (nr)}<p class="kilde">
                     {@render medBrevet(a)}
@@ -191,6 +211,16 @@
             </li>
           {/each}
         </ol>
+        {#if kanKortes}
+          <button
+            type="button"
+            class="brevlenke alle"
+            aria-expanded={visAlle}
+            aria-controls={`${uid}-liste`}
+            onclick={() => (visAlle = !visAlle)}
+            >{visAlle ? TIDSLINJE.visFaerre : TIDSLINJE.visAlle(oppfoeringer.length)}</button
+          >
+        {/if}
       {/if}
       {#if !fasteFrister}{@render fristliste()}{/if}
     </details>
@@ -325,6 +355,13 @@
   .brevlenke:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
+  }
+  /* På linje med teksten i oppføringene over. */
+  .alle {
+    display: block;
+    min-height: 24px;
+    margin: 0 0 var(--spacing-5) calc(12px + var(--spacing-3));
+    font-size: 14px;
   }
   /* På sporsiden og under panelet i skjemaet står tidslinja uten ramme, på aksen til innholdet over (#2911). */
   :global(.sporlesing) .liste,

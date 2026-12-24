@@ -592,6 +592,10 @@ export function sendtSammeDag(u: Utledning): Map<string, Brevet[]> {
   return ut;
 }
 
+/** Dagen brevet ble sendt, slik avsenderen oppga den, eller dagen det ble sendt herfra. */
+export const dagenSendt = (b: Brevet): string =>
+  kalenderdag(b.sendt ?? b.registrert) ?? kalenderdag(b.registrert)!;
+
 /** En dato en part har oppgitt i et brev, med brevet den står i. */
 export interface OppgittDato {
   dato: string;
