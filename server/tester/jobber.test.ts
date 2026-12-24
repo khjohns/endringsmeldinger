@@ -768,17 +768,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
       expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
     });
 
-    it('topicen for en annen sak, der noen har lagt inn lenken til saken, brukes ikke', async () => {
-      const annenSak = await opprettKjernesak(o);
-      expect(await kjoerMot()).toBe(true);
-      const andres = sakensTopicer(annenSak)[0];
-      const sakId = await opprettKjernesak(o);
-      andres.description += `\nSe også ${topicFra(sakId).description}`;
-      expect(await kjoerMot()).toBe(true);
-      const vaar = topicer.at(-1)!;
-      expect(vaar).not.toBe(andres);
-      expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
-    });
+    const adresse = (beskrivelse: string) => beskrivelse.slice(beskrivelse.indexOf('https://'));
+    it.each<[string, (sin: string, vaar: string) => string]>([
+      ['på en egen linje', (sin, vaar) => `${sin}\nSe også ${vaar}`],
+      [
+        'som en Markdown-lenke rett etter sin egen',
+        (sin, vaar) => `[A](${adresse(sin)})[B](${adresse(vaar)})`,
+      ],
+    ])(
+      'topicen for en annen sak, der noen har lagt inn lenken til saken %s, brukes ikke',
+      async (_n, beskrivelse) => {
+        const annenSak = await opprettKjernesak(o);
+        expect(await kjoerMot()).toBe(true);
+        const andres = sakensTopicer(annenSak)[0];
+        const sakId = await opprettKjernesak(o);
+        andres.description = beskrivelse(andres.description, topicFra(sakId).description);
+        expect(await kjoerMot()).toBe(true);
+        const vaar = topicer.at(-1)!;
+        expect(vaar).not.toBe(andres);
+        expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
+      }
+    );
 
     it('finnes flere topicer for saken, parkeres jobben med ID-ene og uten en ny topic', async () => {
       const sakId = await opprettKjernesak(o);
