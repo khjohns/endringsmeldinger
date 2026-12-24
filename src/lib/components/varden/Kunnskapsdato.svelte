@@ -12,15 +12,11 @@
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { UTSAGNSTITTEL } from '#kjerne/frosset/brevtittel.ts';
-  import { utkastetsHode } from './utkastetsHode';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
-  import { sendeflyt } from './sendeflyt.svelte';
   import Datobrev from './Datobrev.svelte';
-  import Sendeknapp from './Sendeknapp.svelte';
-  import Tidslinje from './Tidslinje.svelte';
   import { kunnskapsdatoen, type Korrigeringsvalg } from './kommandoer';
-  import { brevMedElement, brevene, datoerISporet, sisteKunnskapsdatoen } from './lesing';
+  import { brevMedElement, brevene, sisteKunnskapsdatoen } from './lesing';
   import { KUNNSKAPSDATO, OPPGITT, dagensDato } from './tekster';
 
   let {
@@ -43,7 +39,6 @@
   } = $props();
   /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
   const saken = $derived(slikDenVises(u));
-  const uid = $props.id();
 
   const siste = $derived(sisteKunnskapsdatoen(u));
   const varselbrevet = $derived(brevMedElement(u, gjelder)!);
@@ -52,13 +47,9 @@
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
   });
   const lukket = $derived(avsluttetAvTe(u));
-  const sporbrev = $derived(brevene(u).filter((b) => b.spor.includes('vederlag')));
 
   // Dagens dato i Oslo, som datofeltet ikke kan gå forbi (U-6).
   const idag = dagensDato();
-
-  const kommando = $derived(kunnskapsdatoen(valg, gjelder));
-  const hode = $derived(utkastetsHode(u, UTSAGNSTITTEL.kunnskapsdato));
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (U-6, MM-U32). Kjernen avviser det
   // samme med `DATOEN_ER_UENDRET` og `DATO_ETTER_BREVET`.
@@ -71,59 +62,14 @@
           ? KUNNSKAPSDATO.etterIdag(valg.dato, idag)
           : null
   );
-  const flyt = sendeflyt(() => kjernesak, `${uid}-hindring`);
-  const visDatofeil = $derived(flyt.forsoekt ? datofeil : null);
-
-  const gyldig = $derived(!!valg.dato && !datofeil);
-  const linjer = $derived(
-    gyldig
-      ? [
-          { tekst: KUNNSKAPSDATO.linjeNy(valg.dato), lag: null },
-          { tekst: KUNNSKAPSDATO.linjeTidligere(siste), lag: null },
-          ...(valg.forklaring.trim() ? [{ tekst: KUNNSKAPSDATO.linjeForklaring, lag: null }] : []),
-        ]
-      : []
-  );
-  const utfylt = $derived(
-    gyldig
-      ? [
-          {
-            naar: valg.dato,
-            hva: OPPGITT.klar_over_utgiftene,
-            kilde: KUNNSKAPSDATO.linjeNy(valg.dato),
-          },
-        ]
-      : []
-  );
-
-  function seBrevet() {
-    return flyt.send({
-      mangler: datofeil ? () => document.getElementById(`${uid}-dato`) : null,
-      kommando,
-      kanIkkeLages: KUNNSKAPSDATO.kanIkkeLages,
-      tilBrevkontrollen: (brevet) =>
-        onbrevkontroll({
-          kommando,
-          ...brevet,
-          virkninger: [KUNNSKAPSDATO.staar(lukket, svarbrevet)].filter((v) => v !== null),
-        }),
-    });
-  }
 </script>
-
-{#snippet sendeknapp()}
-  <Sendeknapp {flyt} onclick={seBrevet}>{KUNNSKAPSDATO.seBrevet}</Sendeknapp>
-{/snippet}
-{#snippet tidslinje()}
-  <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
-{/snippet}
 
 <Datobrev
   {kjernesak}
   {u}
-  id={uid}
-  {hode}
-  onsubmit={seBrevet}
+  spor="vederlag"
+  tittel={UTSAGNSTITTEL.kunnskapsdato}
+  tekster={KUNNSKAPSDATO}
   rader={[
     {
       dt: KUNNSKAPSDATO.gjelder,
@@ -133,18 +79,15 @@
     { dt: KUNNSKAPSDATO.sisteOpplysning, dd: KUNNSKAPSDATO.opplysningen(siste) },
   ]}
   virkninger={[KUNNSKAPSDATO.straks, ...(lukket ? [KUNNSKAPSDATO.lukket] : [])]}
-  dato={{
-    etikett: KUNNSKAPSDATO.etikett,
-    hjelp: KUNNSKAPSDATO.datoHjelp,
-    maks: idag,
-    feil: visDatofeil || null,
-  }}
-  bind:datoen={valg.dato}
-  forklaring={{ etikett: KUNNSKAPSDATO.forklaring, hjelp: KUNNSKAPSDATO.forklaringHjelp }}
-  bind:forklaringen={valg.forklaring}
-  panel={{ tittel: KUNNSKAPSDATO.panel, tom: KUNNSKAPSDATO.panelTom, linjer }}
-  {sendeknapp}
-  {tidslinje}
-  forkastTekst={KUNNSKAPSDATO.forkastTekst}
+  iBrevkontrollen={[KUNNSKAPSDATO.staar(lukket, svarbrevet)].filter((v) => v !== null)}
+  dato={{ etikett: KUNNSKAPSDATO.etikett, maks: idag, feil: datofeil }}
+  linjer={(dato) => [KUNNSKAPSDATO.linjeNy(dato), KUNNSKAPSDATO.linjeTidligere(siste)]}
+  iTidslinja={(dato) => ({
+    hva: OPPGITT.klar_over_utgiftene,
+    kilde: KUNNSKAPSDATO.linjeNy(dato),
+  })}
+  kommando={kunnskapsdatoen(valg, gjelder)}
+  bind:valg
+  {onbrevkontroll}
   {onforkast}
 />

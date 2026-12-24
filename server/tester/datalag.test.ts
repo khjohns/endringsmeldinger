@@ -298,9 +298,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('transaksjonshjelperen mot SQL Server (#4
     expect(feil).not.toBeInstanceOf(UsikkertUtfall);
   });
 
-  // Vakten mot en annen versjon av mssql (#533): uten `_abort` som lytter sendes
+  // Vakten mot en annen versjon av mssql (#533): uten lytteren sendes
   // ikke COMMIT, og forbindelsen forkastes med den åpne transaksjonen.
-  it('lytter ikke transaksjonen med _abort før COMMIT: ingenting lagres, og forbindelsen forkastes', async () => {
+  it('lytter ikke transaksjonen på forbindelsen før COMMIT: ingenting lagres, og forbindelsen forkastes', async () => {
     const id = randomUUID();
     let laant: Forbindelse | undefined;
     vedNesteLaan(pool, (f) => (laant = f));

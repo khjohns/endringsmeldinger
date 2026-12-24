@@ -791,7 +791,10 @@ try {
     return { TE: await hode(te), BH: await hode(bh) };
   }
 
-  const serverbane = (sak: string, sakskode: Sakskode, brevhode?: Bane['brevhode']): Bane => ({
+  /** En bane der stegene går gjennom serveren, som avviser et brev laget uten brevhodet (MM-U58). */
+  type BaneMedBrevhode = Bane & { brevhode: Bane['brevhode'] };
+
+  const serverbane = (sak: string, sakskode: Sakskode, brevhode: Bane['brevhode']): BaneMedBrevhode => ({
     sakId: sak,
     sakskode,
     brevhode,
@@ -825,7 +828,7 @@ try {
    * gjennom serveren som i `serverbane`, med klokka i basen. Radene før beviser derfor ikke
    * aktørstemplingen og tilgangen (G-9); det gjør de samme stegene i BF-45.
    */
-  async function tilbakedatertBane(server: Bane, start: string) {
+  async function tilbakedatertBane(server: BaneMedBrevhode, start: string) {
     const aktoerer: Partial<Record<Part, string>> = {};
     for (const [part, bruker] of [
       ['TE', BRUKERE.te],
@@ -851,9 +854,10 @@ try {
         console.log(`${FORLOEP!.id}: tiden_gaar, og stegene etter går gjennom serveren`);
       },
     };
-    const bane: Bane = {
+    const bane: BaneMedBrevhode = {
       sakId: server.sakId,
       sakskode: server.sakskode,
+      brevhode: server.brevhode,
       aktor: (part) => aktoerer[part]!,
       journal: () => server.journal(),
       async skriv(rader, forventet) {
@@ -928,6 +932,7 @@ try {
   const nySaksbane = (tittel: string) => {
     let sak: string | null = null;
     let kode: Sakskode | undefined;
+    let brevhode: Bane['brevhode'];
     const opprettet = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, 'TE');
     if (!opprettet.godtatt) throw new Error(`Opprettelsen ble avvist: ${opprettet.avvisning.melding}`);
     const foer: Journalrad[] = [
@@ -945,10 +950,13 @@ try {
         data: opprettet.data,
       },
     ];
-    const bane: Bane = {
+    const bane: BaneMedBrevhode = {
       sakId: 'ny-sak',
       get sakskode() {
         return kode;
+      },
+      get brevhode() {
+        return brevhode;
       },
       aktor: (part) => part.toLowerCase(),
       journal: async () => (sak ? lesJournal(sak) : foer),
@@ -956,7 +964,7 @@ try {
         throw new Error('Saksruta skriver bare gjennom skjemaet og kommandoene til TS-serveren');
       },
       async kommando(kommando, part, forventet) {
-        if (sak) return serverbane(sak, kode!).kommando!(kommando, part, forventet);
+        if (sak) return serverbane(sak, kode!, brevhode).kommando!(kommando, part, forventet);
         const k = kommando as { type: string; spor?: string; innhold: Record<string, unknown>; utdypning?: string };
         const felt = SKJEMAETS_FORHOLD[String(k.innhold?.underkategori)];
         if (part !== 'TE' || k.type !== 'krav' || k.spor !== 'forhold' || !felt)
@@ -985,6 +993,7 @@ try {
         await te.waitForURL(new RegExp(`/${katalog.prosjekt}/[0-9a-f-]{36}$`), { timeout: 30_000 });
         sak = new URL(te.url()).pathname.split('/').at(-1)!;
         kode = await sakskodeFor(sak);
+        brevhode = await brevhodeFor(sak);
         await te.getByText('Påberopelsen er sendt.').waitFor({ timeout: 30_000 });
         await te.getByRole('heading', { name: tittel, level: 1 }).waitFor();
         await te.screenshot({ path: join(UT, 'ny-sak-sendt.png'), fullPage: true });
