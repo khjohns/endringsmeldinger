@@ -23,6 +23,7 @@
     akseptfristen,
     avsluttetAvTe,
     erTrukket,
+    IKKE_SENDT,
     type Kjernesakkontekst,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -58,9 +59,9 @@
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
-  import Forkastutkast from './Forkastutkast.svelte';
   import Melding from './Melding.svelte';
   import Sporlesing from './Sporlesing.svelte';
+  import Usendtutkast from './Usendtutkast.svelte';
   import Vardenskall from './Vardenskall.svelte';
   import Catendalenke from './Catendalenke.svelte';
   import TilSakslisten from './TilSakslisten.svelte';
@@ -102,7 +103,7 @@
     utenSkjemaet,
     type Lagttilvalg,
   } from './korrespondansen';
-  import { tomtPaaberopelsesskjema, vedleggskart } from './nysak';
+  import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema, vedleggskart } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
   import Innlegg from './Innlegg.svelte';
@@ -130,6 +131,7 @@
     type Varselbrevvalg,
     type Versjonsvalg,
   } from './kommandoer';
+  import { tekstene } from './usendt';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
@@ -170,6 +172,7 @@
     SAKSLISTE,
     SPORNAVN,
     TRAADEN,
+    USENDT,
     VARSELSVARET,
     brevref,
     omtalenAvKorrespondansen,
@@ -405,6 +408,20 @@
    * eller svaret korrespondansen endres for, eller til brevet som legges til på nytt (U-12). */
   const NY = 'ny';
   const SVARET_FOER = 'svaret-foer';
+  const kanRegistrere = $derived(kjernesak.handlinger.includes('registrere_brev'));
+  /** Det utkastet er, i forklaringen på at det ikke kan sendes. Ellers er det et brev. */
+  const DET: Partial<Record<Art, keyof typeof USENDT.det>> = {
+    forholdssvar: 'svar',
+    vederlagssvar: 'svar',
+    fristsvar: 'svar',
+    varselsvar: 'svar',
+    varslenesvar: 'svar',
+    varselbrevsvar: 'svar',
+    vederlagskrav: 'krav',
+    fristkrav: 'krav',
+    vederlagsvarsel: 'varsel',
+    korrespondanse: 'korrespondanse',
+  };
   // Ett i saken, på siden det sist ble åpnet fra.
   const I_SAKEN: readonly Art[] = ['innlegg', 'korrigering', 'kunnskapsdato', 'retting'];
 
@@ -438,7 +455,7 @@
     for (const y of [x, endringen]) if (y) vedleggene.forkast(y.id);
   }
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
-  let utenPaaberopelse = $state<HTMLElement | null>(null);
+  let usendtFlate = $state<HTMLElement | null>(null);
   /** Kjernen tilbyr svaret på varselet `gjelder` eller et nytt svar på det (VS-U77 punkt 33). */
   const kanSvarePaaVarselet = (gjelder: string) =>
     kjernesak.handlinger.includes(`svare:${gjelder}`) ||
@@ -447,8 +464,10 @@
   const kanVarsleIVederlaget = $derived(
     Object.values(kanVarsle(kjernesak.handlinger)).some(Boolean)
   );
-  /** Bare et utkast skjemaet kan åpnes for nå, teller. */
-  const harUtkast = (s: Spor) => utkastene.some((x) => x.spor === s && kanAapnes(x));
+  /** Et utkast som ikke kan sendes lenger, står til parten forkaster det, når noe er valgt i det. */
+  const staar = (x: Utkast) =>
+    kanAapnes(x) || (x.art === 'paaberopelse' ? !erTomtPaaberopelsesskjema(x.valg) : !!x.valg);
+  const harUtkast = (s: Spor) => utkastene.some((x) => x.spor === s && staar(x));
 
   /** `endre` får utkastet i skjemaet handlingen gjelder, når det kan endres. */
   function aapneUtkast<X extends Utkast>(valgtUtkast: X, endre?: (x: X) => void) {
@@ -457,7 +476,7 @@
       foelgSaken(valgtUtkast);
     }
     // Er korrespondansen ikke ferdig endret, fortsetter parten der.
-    const x = finn('korrespondanse', valgtUtkast.id) ?? valgtUtkast;
+    const x = (kanAapnes(valgtUtkast) && finn('korrespondanse', valgtUtkast.id)) || valgtUtkast;
     x.spor = valgt;
     utkastene = [x, ...utkastene.filter((y) => y.id !== x.id)];
     tilArbeid({ art: 'utkast', id: x.id });
@@ -538,15 +557,17 @@
         return x.valg.tittel.trim() || INNLEGGET.tittel;
       case 'varselbrevsvar': {
         const brevet = u && brevMedUtsagn(u, x.gjelder);
-        return brevet ? VARSELSVARET.svarPaaVarsleneI(brevet) : '';
+        return brevet ? VARSELSVARET.svarPaaVarsleneI(brevet) : USENDT.svarPaaVarselet;
       }
       case 'varslenesvar': {
         const varslene = u && varsleneIVederlagskravet(u, x.gjelder);
-        return varslene ? VARSELSVARET.tittel(postenITittelen(x.valg, varslene.poster)) : '';
+        return varslene
+          ? VARSELSVARET.tittel(postenITittelen(x.valg, varslene.poster))
+          : USENDT.svarPaaVarselet;
       }
       case 'varselsvar': {
         const h = u && hjemmelenForVarselet(u, x.gjelder);
-        return h ? SVARTITTEL_PAA_VARSELET[h] : '';
+        return h ? SVARTITTEL_PAA_VARSELET[h] : USENDT.svarPaaVarselet;
       }
     }
   }
@@ -585,12 +606,12 @@
         : null)
   );
   const uid = $props.id();
-  // Fokus flyttes til meldingen om den trukne påberopelsen når fokuset forsvant med skjemaet, ikke
+  // Fokus flyttes til forklaringen på at utkastet ikke kan sendes når fokuset forsvant med skjemaet, ikke
   // når brukeren velger sporet eller står et annet sted (#2104).
   let nyttSpor = false;
   $effect(() => {
-    if (!utenPaaberopelse) return;
-    if (fokusErTapt() && !nyttSpor) utenPaaberopelse.focus();
+    if (!usendtFlate) return;
+    if (fokusErTapt() && !nyttSpor) usendtFlate.focus();
   });
   /** Kvitteringen eller meldingen når den står, ellers overskriften på siden. */
   function fokuspunktet() {
@@ -922,7 +943,7 @@
     if (kjernesak.versjon !== k.versjon) {
       kjernesak.fjernFeil();
       tilArbeid(tilUtkastet(k.utkast), valgt, true);
-      melding = { tekst: MOTTATT.sakenEndret, art: 'endret' };
+      melding = { tekst: usendt ? IKKE_SENDT : MOTTATT.sakenEndret, art: 'endret' };
       await fokuser(() => meldingen);
       return;
     }
@@ -961,8 +982,8 @@
       },
       vises: (x) =>
         noekler.some((n) => kjernesak.handlinger.includes(n)) ||
-        (!!x.lagtTil && !!u?.spor[spor].gjeldendeKrav) ||
-        (spor === 'forhold' && utenPaaberopelsen()),
+        // Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`, #2104).
+        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !erTrukket(u, 'forhold')),
     };
   }
   /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */
@@ -1016,7 +1037,7 @@
       // OV-U79, OV-U80: korrespondanse parten har sendt utenfor løsningen (arbeidsvalget 16.11, #807).
       noekler: ['registrere_brev'],
       aapne: () => aapneKorrespondansen(NY),
-      vises: () => true,
+      vises: () => kanRegistrere,
       skjema: korrespondanse,
     },
     innlegg: {
@@ -1140,7 +1161,7 @@
       for (const x of utkastene) if (!erLaast(x)) foelgSaken(x);
     });
   });
-  /** Et utkast vises bare når skjemaet for det kan åpnes nå. */
+  /** Skjemaet for utkastet kan åpnes nå. Ellers viser siden hvorfor det ikke kan sendes. */
   function kanAapnes(x: Utkast) {
     return (skjemaene[x.art] as Skjema<Art>).vises(x);
   }
@@ -1148,14 +1169,36 @@
   /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
   const utkasterekka = $derived.by(() => {
     const fraKorrespondanse = (x: Utkast) => x.art === 'korrespondanse' || !!x.lagtTil;
-    const kort = utkastene.filter((x) => x.spor === valgt && kanAapnes(x));
+    const kort = utkastene.filter((x) => x.spor === valgt && staar(x));
     return [...kort.filter((x) => !fraKorrespondanse(x)), ...kort.filter(fraKorrespondanse)];
   });
-  /**
-   * Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`), så utkastet står bare med
-   * valget om å forkaste det (#2104).
-   */
-  const utenPaaberopelsen = () => !!u && erTrukket(u, 'forhold');
+  /** Fristutkastet har bare varselet etter punkt 33.4. Kravet TE har skrevet, står i det samme utkastet. */
+  const bareVarselet = (x: Utkast): x is UtkastAv<'fristkrav'> =>
+    x.art === 'fristkrav' && x.valg?.hva === 'varsel' && !x.lagtTil;
+  /** Årsaken til at utkastet ikke kan sendes, når saken viser den. */
+  function aarsaken(x: Utkast): string {
+    const T = USENDT.aarsak;
+    if (!u?.forstaatt) return T.ikkeForstaatt;
+    if (!kjernesak.kontraktAktiv) return T.inaktiv;
+    // Et innlegg og et brev om en dato er ikke avhengige av kravet og svaret i sporet.
+    if (I_SAKEN.includes(x.art)) return T.endret;
+    if (u.inngaarIEndringsordre) return T.endringsordre;
+    if (erTrukket(u, 'forhold')) return T.paaberopelsenTrukket;
+    if (avsluttetAvTe(u)) return T.avslagetGodtatt;
+    return kjernesak.part === 'BH' && erTrukket(u, x.spor) ? T.kravetTrukket : T.endret;
+  }
+  const usendt = $derived(
+    aapent && !aktivt && staar(aapent)
+      ? {
+          x: aapent,
+          forklaring: USENDT.forklaring(
+            aarsaken(aapent),
+            USENDT.det[bareVarselet(aapent) ? 'varsel' : (DET[aapent.art] ?? 'brev')],
+            !!aapent.lagtTil || aapent.art === 'korrespondanse'
+          ),
+        }
+      : null
+  );
   /**
    * Kravet eller svaret i korrespondansen fylles ut i skjemaet for det (OV-U80). Utkastet starter
    * uten partens eget, som står for seg (svaret på spørsmål 52 i #1065), så ingenting er forhåndsvalgt
@@ -1297,6 +1340,8 @@
     fjern(x);
     return kravet && nytt('fristkrav', { spor: 'frist', valg: kravet });
   }
+
+  const forkastUtkastet = (x: Utkast) => (bareVarselet(x) ? forkastVarselet(x) : forkast(x));
 
   /** Varselet er forkastet. TE kommer tilbake til kravet når utkastet til det står (#3223). */
   async function forkastVarselet(x: UtkastAv<'fristkrav'>) {
@@ -1628,7 +1673,7 @@
       ontilSporet={tilSporet}
       {...lagtTilProps(x)}
       bind:valg={x.valg}
-      onforkast={() => (x.valg?.hva === 'varsel' && !x.lagtTil ? forkastVarselet(x) : forkast(x))}
+      onforkast={() => forkastUtkastet(x)}
       onbrevkontroll={(k) => tilKravkontroll(x, k)}
       onregistrert={() => {
         etterFristvarselet(x);
@@ -1640,31 +1685,17 @@
 {/snippet}
 
 {#snippet forholdssvar(u: Utledning, x: UtkastAv<'forholdssvar'>)}
-  {#if utenPaaberopelsen()}
-    <div
-      class="uten-paaberopelse"
-      tabindex="-1"
-      aria-labelledby={`${uid}-uten-paaberopelse`}
-      bind:this={utenPaaberopelse}
-    >
-      <Melding art="info" levende={false} id={`${uid}-uten-paaberopelse`}
-        >{FORHOLDET.svaretUtenPaaberopelse(!!x.lagtTil)}</Melding
-      >
-      <Forkastutkast tekst={FORHOLDET.forkastSvaret} onforkast={() => forkast(x)} />
-    </div>
-  {:else}
-    <Forholdssvar
-      {kjernesak}
-      {u}
-      {...lagtTilProps(x)}
-      onleggtil={() =>
-        // Svaret parten har gitt før, er sendt av parten selv (U-2 i BF-49).
-        aapneKorrespondansen(SVARET_FOER, { avsender: kjernesak.part, kategori: 'svar' })}
-      bind:valg={x.valg}
-      onforkast={() => forkast(x)}
-      onbrevkontroll={(k) => tilSvarkontroll(x, k)}
-    />
-  {/if}
+  <Forholdssvar
+    {kjernesak}
+    {u}
+    {...lagtTilProps(x)}
+    onleggtil={() =>
+      // Svaret parten har gitt før, er sendt av parten selv (U-2 i BF-49).
+      aapneKorrespondansen(SVARET_FOER, { avsender: kjernesak.part, kategori: 'svar' })}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => tilSvarkontroll(x, k)}
+  />
 {/snippet}
 
 {#snippet vederlagssvar(u: Utledning, x: UtkastAv<'vederlagssvar'>)}
@@ -1744,9 +1775,10 @@
     <section class="utkastkort" aria-label={SAKEN.utkast}>
       <h2 id={`${uid}-utkast-${utkast.id}`}>{utkasttittel(utkast)}</h2>
       <Knapp
-        variant="primaer"
+        variant={kanAapnes(utkast) ? 'primaer' : 'sekundaer'}
         aria-describedby={`${uid}-utkast-${utkast.id}`}
-        onclick={() => aapneUtkast(utkast)}>{SAKEN.fortsettUtkastet}</Knapp
+        onclick={() => aapneUtkast(utkast)}
+        >{kanAapnes(utkast) ? SAKEN.fortsettUtkastet : USENDT.se}</Knapp
       >
     </section>
   {/each}
@@ -2025,7 +2057,7 @@
       {#if !kjernesak.kontraktAktiv}<div class="melding">
           <Melding art="info" levende={false}>{SAKEN.kontraktInaktiv}</Melding>
         </div>{/if}
-      {#if arbeid.art === 'kontroll' || (aktivt && aktivt.art !== 'korrespondanse')}
+      {#if arbeid.art === 'kontroll' || (aapent && (usendt || aapent.art !== 'korrespondanse'))}
         {@const kontroll = arbeid.art === 'kontroll' ? arbeid : null}
         {@const underSending = !!kontroll && sendes?.kommando === kontroll.kommando}
         {@const maal = kontroll && !underSending ? kontroll.tilbakeTil : SAKSDELEN[valgt]}
@@ -2092,6 +2124,14 @@
             {@render (skjemaene[x.art] as Skjema<Art>).skjema(u, x)}
           </div>
         {/each}
+      {:else if usendt}
+        <Usendtutkast
+          tittel={utkasttittel(usendt.x)}
+          forklaring={usendt.forklaring}
+          tekstene={tekstene([usendt.x.lagtTil, usendt.x.valg])}
+          bind:element={usendtFlate}
+          onforkast={() => forkastUtkastet(usendt.x)}
+        />
       {:else}
         <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som
              omfatter saken, også sidene for vederlaget og fristen. -->
@@ -2608,19 +2648,9 @@
   .melding.tom {
     display: none;
   }
-  .uten-paaberopelse:focus {
-    outline: none;
-  }
-  .uten-paaberopelse {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--spacing-3);
-  }
   /* Bredden på midtpanelet følger kolonnene i Arbeidsflate og Brevkontroll (system.md,
      «Meldinger over arbeidet», #3313). */
   .melding,
-  .uten-paaberopelse,
   .arbeid > .knyttet {
     max-width: var(--midtpanel, 100%);
   }
@@ -2628,7 +2658,7 @@
     margin-bottom: var(--spacing-4);
   }
   /* Uten Arbeidsflate står meldingen rett på bakgrunnen, som i brevkontrollen. */
-  .arbeid:not(:has(:global(.sporlesing), :global(.skjemaflate))) > :is(.melding, .skjemaet) {
+  .arbeid:not(:has(:global(.sporlesing), :global(.skjemaflate))) > :is(.melding, :global(.usendt)) {
     --meldingsflate: var(--surface);
   }
   .arbeid:has(:global(.kvittering)) {
