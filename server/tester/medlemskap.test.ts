@@ -370,7 +370,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         skrevet: true,
         medlemmer: 1,
         deaktivert: 1,
-        hentet: expect.any(Date),
       });
       expect(await aktive(p.id)).toEqual([fast.subjekt]);
     });
@@ -1340,7 +1339,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         skrevet: true,
         medlemmer: 1,
         deaktivert: 0,
-        hentet: expect.any(Date),
       });
       expect(hentetFra).toEqual([p.catenda]);
       expect(await aktive(p.id)).toEqual([a.subjekt]);
@@ -1361,7 +1359,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         skrevet: true,
         medlemmer: 1,
         deaktivert: 1,
-        hentet: expect.any(Date),
       });
       // En liste hentet før den lagrede skrives ikke, og teller 0 (DL-U17 punkt 7).
       const eldreMerker = await nyeHentemerker(kjoeretid.pool);

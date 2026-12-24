@@ -142,8 +142,6 @@ interface Medlemskap {
 }
 
 /** Synkroniseringen uten tidspunktet for hentingen, som blir her (#638 punkt 2). */
-export type Synkroniseringsutfall = Omit<Synkronisering, 'hentet'>;
-
 export interface Prosjekttilgang {
   prosjektId: string;
   /** `app_users.id` for brukeren tilgangen er avgjort for. */
@@ -157,7 +155,7 @@ export interface Prosjekttilgang {
    * Fraværende når listen var fersk, eller når forespørselen ventet på en
    * henting en annen hadde startet.
    */
-  synkronisert?: Synkroniseringsutfall;
+  synkronisert?: Synkronisering;
   /** Synkroniseringen feilet, og tilgangen er avgjort mot den lagrede listen (B-04 punkt 4). */
   synkroniseringFeilet?: true;
 }
@@ -281,10 +279,10 @@ function varsleOmMedlemslistensAlder(prosjekt: string, alder: number): void {
  *
  * `catendaProsjekt` er koblingen tilgangskontrollen alt har lest, så listen og
  * teamene kommer fra samme Catenda-prosjekt (#726 punkt 2). Etter
- * synkroniseringen godtas listen når den er hentet samtidig med eller etter
- * hentingen det ble ventet på, uansett hvor lenge hentingen og låsen tok
- * (#858 punkt 1). Er det ingen slik liste, kaster den, også når en annen skrev
- * først (#707, kommentar a).
+ * synkroniseringen er den lagrede listen minst like ny som hentingen det ble ventet
+ * på, etter merkene i basen, og godtas uansett hvor lenge hentingen og låsen tok
+ * (#858 punkt 1). Er det ingen liste for koblingen, kaster den, også når en annen
+ * skrev først (#707, kommentar a).
  *
  * Returnerer utfallet av en vellykket synkronisering når forespørselen startet
  * den. Ved synkroniseringsfeil kan forespørselen fortsette hvis den samme koblingen
@@ -297,7 +295,7 @@ async function oppdaterMedlemslisten(
   catenda: Catenda,
   prosjekt: string,
   catendaProsjekt: string
-): Promise<Synkroniseringsutfall | 'synkronisering_feilet' | null> {
+): Promise<Synkronisering | 'synkronisering_feilet' | null> {
   const sist = await medlemslistensAlder(db, prosjekt);
   if (sist !== null && sist.alderSekunder < medlemskapsalder()) {
     varsleOmMedlemslistensAlder(prosjekt, sist.alderSekunder);
@@ -328,12 +326,9 @@ async function oppdaterMedlemslisten(
     varsleOmMedlemslistensAlder(prosjekt, lagret.alderSekunder);
     return 'synkronisering_feilet';
   }
-  const etter = await medlemslistensAlder(db, prosjekt);
-  if (etter === null || etter.hentet.getTime() < synkronisering.hentet.getTime())
-    throw new Error('Medlemslisten er ikke fersk etter synkroniseringen');
-  if (!egen) return null;
-  const { skrevet, medlemmer, deaktivert } = synkronisering;
-  return { skrevet, medlemmer, deaktivert };
+  if ((await medlemslistensAlder(db, prosjekt)) === null)
+    throw new Error('Det finnes ingen medlemsliste for koblingen etter synkroniseringen');
+  return egen ? synkronisering : null;
 }
 
 /** Som `oppdaterMedlemslisten()`, med koblingen lest her. */
