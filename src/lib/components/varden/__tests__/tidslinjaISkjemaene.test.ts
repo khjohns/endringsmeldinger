@@ -20,6 +20,7 @@ import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 import Skjematidslinje from '#lib/components/varden/Skjematidslinje.svelte';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
+import { fristlinjeneIKravet } from '#lib/components/varden/fristoversikt.ts';
 import { tidslinjelinjene } from '#lib/components/varden/tidslinjelinjene.ts';
 import { lagtTil, saken, varslet } from './skjemasak.ts';
 import { utkastgrensen } from './utkastgrensen.ts';
@@ -304,5 +305,48 @@ describe('tidslinja i en sak med mange brev (U-13)', () => {
     expect(gruppen.textContent!.replace(/\s+/g, ' ').trim()).toBe(
       '15. januar 2027 Akseptfrist for byggherrens svar Svaret i brev 12'
     );
+  });
+});
+
+describe('fristene i kravet i byggherrens skjema (U-14)', () => {
+  const krav = (journal: Journalrad[]) => forhold(journal).frist.gjeldendeKrav!;
+  const journal = skrevet(
+    paaberopt('svikt'),
+    'TE',
+    {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: [{ frist_id: 1, dager: 10 }] },
+      utdypning: 'Pelingen tar lengre tid.',
+    },
+    new Map(),
+    [{ fristId: 1, nummer: '1', navn: 'Overtakelse' }]
+  );
+  const tabell = (gjeldende: string | null) => ({
+    datoer: [
+      {
+        fristId: 1,
+        dato: '2027-08-16',
+        gjeldende,
+        dagmulktbelagt: true,
+        forlengelserIAndreSaker: [],
+      },
+    ],
+  });
+
+  it('fristen som gjelder står som dato, og det som er krevd på linja under', () => {
+    expect(fristlinjeneIKravet(krav(journal), tabell('2027-08-26'))).toMatchObject([
+      {
+        naar: '2027-08-26',
+        hva: '1 Overtakelse',
+        kilde: 'krevd forlenget 10 dager, til 5. september 2027',
+      },
+    ]);
+  });
+
+  it('en frist der datoen som gjelder er ukjent, og en frist som ikke er registrert, står ikke', () => {
+    expect(fristlinjeneIKravet(krav(journal), tabell(null))).toEqual([]);
+    const uregistrert = lagtTil(paaberopt('svikt'), KRAVET.frist, '2026-10-05');
+    expect(fristlinjeneIKravet(krav(uregistrert), tabell('2027-08-26'))).toEqual([]);
   });
 });
