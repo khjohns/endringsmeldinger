@@ -13472,8 +13472,8 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
 > 6. **Punkt 20, et eldre brev som legges til etter at partene er enige.** «Brevet vises bare (anbefalt)».
 >
 > Setningene i nr. 2 og 6 var vist som lesninger, men er ikke merket slik i punkt 15 og 20. De andre setningene merket
-> «lesning» er ikke bekreftet av disse svarene. Punkt 3, 5, 8 og 12 leses med [VS-U141](#vs-u141), og punkt 15
-> og 21 med [VS-U142](#vs-u142), som bekrefter første setning i punkt 15.
+> «lesning» er ikke bekreftet av disse svarene. Punkt 3, 5, 8 og 12 leses med [VS-U141](#vs-u141), punkt 11 med
+> [VS-U143](#vs-u143), og punkt 15 og 21 med [VS-U142](#vs-u142), som bekrefter første setning i punkt 15.
 
 ###### A. Hva innsigelsen gjelder
 
@@ -19720,13 +19720,89 @@ svar = '''
 Oppdragsgiver 24.12, ordrett: «Slik byggherren sa det (anbefalt)» ([8022276806](https://github.com/khjohns/endringsmeldinger/issues/3432#issuecomment-8022276806)).'''
 forhold = [{ art = "presiserer", vedtak = "vs-u137" }]
 folge = '''
-«Spørsmål 2» er lesning 2 i #3415: Gir byggherren opp innsigelsen når svaret selv legges til, er den gitt opp fra datoen svaret ble sendt. VS-U137 punkt 15 står, og første setning, som var en lesning, er bekreftet: Bekreftelsen er et eget utsagn med dagens dato. Gir byggherren opp innsigelsen når et eldre brev legges til, er også det et eget utsagn med dagens dato. **Ikke avgjort:** fra hvilken dato innsigelsen da er gitt opp, og partene eventuelt er enige. VS-U137 punkt 21 siste setning (en lesning) sier datoen det gjeldende svaret ble sendt, og Å-20 sier at rekkefølgen ikke har noe å si. Svaret gjaldt lagringen. Navnene på feltene og verdiene foreslås i #3432 og vises oppdragsgiver før merge. Bygges i #3432 og #3294.'''
+«Spørsmål 2» er lesning 2 i #3415: Gir byggherren opp innsigelsen når svaret selv legges til, er den gitt opp fra datoen svaret ble sendt. VS-U137 punkt 15 står, og første setning, som var en lesning, er bekreftet: Bekreftelsen er et eget utsagn med dagens dato. Gir byggherren opp innsigelsen når et eldre brev legges til, er også det et eget utsagn med dagens dato. **Ikke avgjort:** fra hvilken dato innsigelsen da er gitt opp, og partene eventuelt er enige. VS-U137 punkt 21 siste setning (en lesning) sier datoen det gjeldende svaret ble sendt, og Å-20 sier at rekkefølgen ikke har noe å si. Svaret gjaldt lagringen. Navnene på feltene og verdiene står i #3432 ([8022793704](https://github.com/khjohns/endringsmeldinger/issues/3432#issuecomment-8022793704)). Bygges i #3432 og #3294.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Slik byggherren sa det"
 tekst = '''
 Slik byggherren sa det. De tre lagres ulikt. Sier byggherren noe om innsigelsen når et brev legges til, lagres det som et eget utsagn med dagens dato, ikke som noe brevet sa. Unntak: spørsmål 2, når det er svaret selv som legges til.'''
 anbefalt = true
+
+[[gruppe.vedtak]]
+id = "VS-U143"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3432", "#3294"]
+klasse = "vedtak"
+designdel = "«Ett spørsmål mer, bare i dette tilfellet»"
+sporsmal = '''
+Stilt av orkestratoren 24.12. Ordlyden i spørsmålet er ikke lagret. Tilfellet, ordrett fra [8022793704](https://github.com/khjohns/endringsmeldinger/issues/3432#issuecomment-8022793704): «Datoen når svaret er lagt til, og det nye varselet kom etter innsigelsen». Eksempelet, ordrett: «Innsigelse 2. november, nytt krav 9. november, e-post 16. november, lagt til 20. november.»'''
+valgt = "Spør om det står i e-posten"
+svar = '''
+Oppdragsgiver 24.12, ordrett: «Spør om det står i e-posten (anbefalt)» ([8022793704](https://github.com/khjohns/endringsmeldinger/issues/3432#issuecomment-8022793704)).'''
+forhold = [{ art = "presiserer", vedtak = "vs-u137" }]
+folge = '''
+Presiserer VS-U137 punkt 11: Sier svaret selv at innsigelsen gjelder det nye varselet, gjelder datoen svaret ble sendt, og ellers datoen byggherren sier det. Eksempelet i vedtaksteksten er satt inn fra spørsmålet. Bygges i #3432 og #3294.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Spør om det står i e-posten"
+tekst = '''
+Innsigelse 2. november, nytt krav 9. november, e-post 16. november, lagt til 20. november: Spør om det står i e-posten. Ja gir 16. november, nei gir 20. november. Ett spørsmål mer, bare i dette tilfellet.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "VS-U144"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3446", "#3294"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt av orkestratoren 24.12. Ordlyden i spørsmålet er ikke lagret. Tilfellet i «Åpne spørsmål» i #3446, ordrett: «**Når P1 skifter bort og tilbake, og totalentreprenøren sier at det nye kravet er varselet.** Eksempel: P1 har justerte enhetspriser og viser til et varsel av 3. oktober. P1 blir regningsarbeid 5. oktober, og kravet er varselet for det. 9. oktober har P1 justerte enhetspriser igjen, og totalentreprenøren velger at kravet er varselet.»'''
+valgt = "Det totalentreprenøren velger"
+svar = '''
+Oppdragsgiver 24.12, ordrett: «Det totalentreprenøren velger (anbefalt)» ([8022793979](https://github.com/khjohns/endringsmeldinger/pull/3446#issuecomment-8022793979)).'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+Presiserer VS-U96 punkt 23. Tilfellet i vedtaksteksten er satt inn fra [8022793979](https://github.com/khjohns/endringsmeldinger/pull/3446#issuecomment-8022793979). Der står det også at svaret gjelder når P1 ikke viste til et eget varsel imellom. Bygges i #3446.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Det totalentreprenøren velger"
+tekst = '''
+P1 bytter bort og tilbake, og totalentreprenøren velger at det nye kravet er varselet: Det totalentreprenøren velger. Kravet av 9. oktober. Et feil valg kan rettes i en ny versjon av kravet (VS-U96 punkt 23).'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "VS-U145"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3446", "#3411"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt av orkestratoren 24.12. Ordlyden i spørsmålet er ikke lagret. Tilfellet i «Åpne spørsmål» i #3446, ordrett: «**Når et eldre krav legges til, og P1 viser til et varsel etter den andre bestemmelsen.** Eksempel: P1 har justerte enhetspriser 30. september og viser til et varsel etter punkt 34.3.3. I neste versjon er P1 regningsarbeid, og det kravet er varselet etter punkt 34.4. Så legges et krav av 26. september til, der P1 også er regningsarbeid.»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 24.12, ordrett: «Ja (anbefalt)» ([8022793979](https://github.com/khjohns/endringsmeldinger/pull/3446#issuecomment-8022793979)).'''
+forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+folge = '''
+OV-U120 er samlet i VS-U96, og vilkår 3 står i punkt 22: «den viser ikke til et varsel i noen kravversjon i sporet». Det gjelder et varsel etter den samme bestemmelsen som det eldre kravet ville vært varsel etter. Tilfellet i vedtaksteksten er satt inn fra [8022793979](https://github.com/khjohns/endringsmeldinger/pull/3446#issuecomment-8022793979). **Lest ut av svaret, og ikke oppdragsgivers ord:** Det samme gjelder den andre veien, når det eldre kravet har justerte enhetspriser og kravposten viste til et varsel etter punkt 34.4. Bygges i #3446.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+tekst = '''
+Et eldre krav med regningsarbeid legges til, og P1 viste senere til et varsel etter punkt 34.3.3: Ja, det eldre kravet er varselet etter punkt 34.4. Et varsel gjelder én bestemmelse, så varselet om enhetsprisene hindrer det ikke. Presiserer vilkår 3 i OV-U120.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Den senere versjonen"
+tekst = '''
+Den senere versjonen er varselet.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Som i dag"
+tekst = '''
+Som i dag.'''
+forkastet = true
 
 [[gruppe]]
 tittel = "Endringsordre og forsering"
