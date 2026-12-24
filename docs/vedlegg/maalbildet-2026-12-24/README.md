@@ -2,7 +2,7 @@
 
 Trinn 5 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 24.12.2026. En vurdering med prøvekode. Ingenting her er vedtatt, oppdragsgiver har ikke valgt modell, og ingen produksjonskode er endret. Kjernen er `main` på `a7ec08a`.
 
-**Del 1 er ferdig: Modell 2 holder, i en enklere form enn i trinn 4.** Del 2 og 3 gjenstår ([overleveringen](overlevering.md)).
+**Del 1 er ferdig: Modell 2 holder, i en enklere form enn i trinn 4.** Etterpå foreslo oppdragsgiver en annen hovedkandidat, som ikke er prøvd her ([overleveringen](overlevering.md)).
 
 | Fil | Hva |
 | --- | --- |

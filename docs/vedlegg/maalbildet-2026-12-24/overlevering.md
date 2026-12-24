@@ -1,6 +1,18 @@
 # Overlevering etter del 1
 
-Økta stoppet 24.12 fordi konteksten var på over 500 000 tokens, ikke fordi modellen ikke holdt. Neste økt tar del 2 og 3 i [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8047106730) på samme gren.
+Økta stoppet 24.12 fordi konteksten var på over 500 000 tokens, ikke fordi modellen ikke holdt. Neste økt arbeider på samme gren.
+
+## Bestillingen er endret
+
+**Hovedkandidaten er nå [én hovedlinje av aktive valg](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8048103720),** foreslått av oppdragsgiver. Neste økt tar del 1 i den bestillingen, og punkt 1–3 i [tillegget](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8047551806) gjelder hovedlinjen. Ikke reparer modell 2 videre. Ingenting om hovedlinjen er prøvd her.
+
+Svar fra oppdragsgiver 24.12, videresendt av orkestratoren:
+
+- **Modell 2:** «det ser lovende ut avventer til moteksempel er kjørt». Ikke valgt.
+- **To brev samme dag:** «ja til alt». Klokkeslettet avgjør når begge er sendt fra løsningen. Er minst ett lagt til, vises «ikke avklart». Hovedlinjen kan endre dette.
+- **Hvem spørres:** «ja, enig, den som skrev brevet avgjør om standpunktet står». Motparten får vite om brevet og kan svare, men ikke sette standpunktet til side med et «nei». Prøv også at motparten sender først.
+
+Fra modell 2 kan hovedlinjen trolig bruke `maal.ts` (forløpene og rekkefølgene), funnet om at et svar fra løsningen ikke kan være taust om et varsel der innsigelsen står, og forløpene i `forventninger.md` med **ny** fasit. Resten under gjelder modell 2.
 
 ## Start slik
 
@@ -32,9 +44,10 @@
 1. **C3b:** Byggherren avslår forholdet, subsidiært 300 000 kr. Totalentreprenøren godtar avslaget 7.10, og så 300 000 kr 8.10. Byggherren sier ja til forholdet 9.10. Kan beløpet godtas når byggherren oppga det *før* avslaget ble godtatt? Prøven sier ja. Svaret 24.12 gjaldt et beløp oppgitt etterpå. **Anbefaling:** ja, det er samme handling, og ellers må byggherren gjenta tallet.
 2. **C4:** Byggherren svarte bare på post B i en e-post. Skjemaet krever svar på alle postene i kravet, så e-posten kan ikke legges til som svar. Skal et svar lagt til kunne gjelde bare noen av postene? Det er uavhengig av modellen. **Anbefaling:** ja, med «ikke besvart» for resten, men i et eget issue.
 
-## Ikke begynt
+## Ikke begynt for modell 2
 
 - Tegningen og tabellen i del 2, og hvem som leser reglene om fristen i dag.
 - Vilkår 4, beskjeden til motparten med før og etter.
 - Hele del 3, og anbefalingen for #3482, #3456 og de andre issuene.
-- Kommentaren i #3462.
+
+**Kontrollene som ikke stopper** (punkt 2 i tillegget), for modell 2: Lesereglene i den sorterte lesingen telles bare. Det lagrede kontrolleres i rekkefølgen brevene ble lagt til, unntatt hva et brev erstatter, og hvilket varsel det gjelder. I det tredje brevsettet holdt 12 slike kontroller ikke, alle om hvilket varsel svaret gjelder. De telles per lesing, ikke per forløp.

@@ -11,7 +11,7 @@ En nøytral beskrivelse til den som skal prøve modellen. Den sier ikke hva økt
 3. Et brev gjelder brevet det viser til, også når noe nyere står i saken. Dagene avgjør bare hvilket krav og hvilket svar som er det siste.
 4. En innsigelse mot et varsel står til byggherren gir den opp eller totalentreprenøren godtar den.
 5. Godtar totalentreprenøren avslaget på forholdet, faller kravene bort. Totalentreprenøren kan ta opp ett av dem igjen ved å godta byggherrens siste svar på det.
-6. Er to brev fra samme dag, og minst ett er lagt til, leses saken i begge rekkefølgene. Gir de ulik sak, vises «ikke avklart». Oppdragsgiver har ikke svart på om det skal være slik.
+6. Er to brev fra samme dag, og minst ett er lagt til, leses saken i begge rekkefølgene. Gir de ulik sak, vises «ikke avklart». Er begge sendt fra løsningen, avgjør klokkeslettet.
 7. Et brev som er sendt fra løsningen, og en utsendt endringsordre, beholder innholdet sitt.
 8. Motparten får beskjed når et eldre brev endrer saken, med hvordan den var før og etter.
 
