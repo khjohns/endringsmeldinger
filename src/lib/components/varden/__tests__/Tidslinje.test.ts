@@ -6,14 +6,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import Tidslinje from '#lib/components/varden/Tidslinje.svelte';
-import { brevene, type Brevet } from '#lib/components/varden/lesing.ts';
-import type { Utledning } from '#kjerne/utledning/typer.ts';
+import type { Brevet } from '#lib/components/varden/lesing.ts';
 
 afterEach(cleanup);
 
 describe('Tidslinje', () => {
   it('uten oppføringer kan tidslinja ikke åpnes, og hodet sier at det ikke er noe ennå (#1391)', () => {
-    const { container } = render(Tidslinje, { brev: [], datoer: [] });
+    const { container } = render(Tidslinje);
     expect(container.querySelector('details, summary')).toBeNull();
     expect(screen.getByText('Ingen datoer eller brev ennå.')).toBeInTheDocument();
   });
@@ -32,7 +31,7 @@ describe('Tidslinje', () => {
       },
       spor: [],
     };
-    const { container } = render(Tidslinje, { brev: [], datoer: [d, { ...d }], aapen: true });
+    const { container } = render(Tidslinje, { datoer: [d, { ...d }], aapen: true });
     expect(container.querySelectorAll('li')).toHaveLength(2);
   });
 
@@ -56,8 +55,6 @@ describe('Tidslinje', () => {
 
     it('akseptfristen står utenfor de sammenlagte varslene på sporsiden', () => {
       const { container } = render(Tidslinje, {
-        brev: [],
-        datoer: [],
         aapen: false,
         fasteFrister: true,
         varsler: [varsel(null)],
@@ -78,13 +75,13 @@ describe('Tidslinje', () => {
 
     it('viser brevet uten å lukke det, også når det alt vises på smal skjerm (som lenken i datolinja i tråden)', async () => {
       const onles = vi.fn();
-      render(Tidslinje, { brev: [], datoer: [], varsler: [varsel(['Tekst'])], onles });
+      render(Tidslinje, { varsler: [varsel(['Tekst'])], onles });
       await fireEvent.click(screen.getByRole('button', { name: 'brev 5' }));
       expect(onles).toHaveBeenCalledWith('brev-5', true);
     });
 
     it('korrespondanse uten brevtekst kan ikke vises, og står uten lenke (OV-U80, D-3)', () => {
-      render(Tidslinje, { brev: [], datoer: [], varsler: [varsel(null)], onles: vi.fn() });
+      render(Tidslinje, { varsler: [varsel(null)], onles: vi.fn() });
       expect(screen.queryByRole('button', { name: 'brev 5' })).toBeNull();
       expect(screen.getByText(/brev 5/)).toBeInTheDocument();
     });
@@ -114,8 +111,6 @@ describe('Tidslinje', () => {
     (hjemmel, kravposter, ordene, gjaldt) => {
       const brev = { id: 'brev-4', nummer: 4, registrert: '2026-10-20', sendt: null, art: 'svar' };
       render(Tidslinje, {
-        brev: [],
-        datoer: [],
         innsigelser: [
           {
             noekkel: 'i',
@@ -166,131 +161,7 @@ describe('Tidslinje', () => {
       },
       spor: [],
     };
-    render(Tidslinje, { brev: [], datoer: [d], aapen: true });
+    render(Tidslinje, { datoer: [d], aapen: true });
     expect(screen.getByText('Oppgitt av totalentreprenøren i brev 5')).toBeInTheDocument();
-  });
-
-  it('LV-U44, LV-U45: brevet etter registrert korrespondanse får brevnummeret, ikke versjonen, og det registrerte brevet får ikke noe nummer', () => {
-    const dokument = (id: string, nummer: number | null, tittel: string | null, tid: string) => ({
-      art: 'dokument',
-      versjon: 0,
-      dokument: {
-        id,
-        avsender: 'TE',
-        registrert: tid,
-        spor: [],
-        krav: [],
-        svar: [],
-        utsagn: [],
-        opplysninger: [],
-        dokumentasjon: [],
-        brevnummer: nummer,
-        merking: nummer === null ? null : `K201-KOE-017-0${nummer}`,
-        deresRef: [],
-        korrespondansetype: null,
-        brevtittel: tittel,
-        brevtekst: tittel === null ? null : [{ laast: 'Teksten.' }],
-      },
-    });
-    const journal = [
-      {
-        ...dokument('brev-a', 1, 'Krav om endring i sak KOE-17', '2026-10-01T08:00:00Z'),
-        versjon: 2,
-      },
-      { ...dokument('registrert', null, null, '2026-10-02T08:00:00Z'), versjon: 3 },
-      {
-        ...dokument('brev-b', 2, 'Krav om vederlagsjustering i sak KOE-17', '2026-10-03T08:00:00Z'),
-        versjon: 4,
-      },
-    ];
-    const tomt = {
-      krav: [],
-      kravUtenforRekken: [],
-      svar: [],
-      svarUtenforRekken: [],
-      svarPaaVarsler: [],
-      varsler: {},
-      kravpostvarsler: [],
-      tidligereVarsler: [],
-      foresporsler: [],
-    };
-    const u = {
-      journal,
-      registrerteBrev: [],
-      sammeKorrespondanse: [],
-      datoopplysninger: [],
-      spor: { forhold: tomt, vederlag: tomt, frist: tomt },
-      bortfalt: { forhold: tomt, vederlag: tomt, frist: tomt },
-    } as unknown as Utledning;
-    const brev = brevene(u);
-    expect(brev.map((b) => b.nummer)).toEqual([1, null, 2]);
-
-    const { container } = render(Tidslinje, { brev, datoer: [], aapen: true });
-    const linjer = [...container.querySelectorAll('li')].map((li) => li.textContent ?? '');
-    expect(linjer[1]).toContain('Korrespondanse');
-    expect(linjer[1]).not.toMatch(/Brev \d/);
-    // LV-U44: kilden har brevets nummer i saken, ikke versjonen i journalen.
-    expect(linjer[2]).toContain('Brev 2 sendt av totalentreprenøren');
-    expect(container.textContent).not.toMatch(/Brev 4|K201-KOE-017-04/);
-  });
-
-  it('brevet står med hva det gjør, ikke merkingen og den frosne tittelen, og nummeret står i kilden (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11)', () => {
-    const brevet = (
-      id: string,
-      nummer: number,
-      avsender: 'TE' | 'BH',
-      art: Brevet['art'],
-      spor: Brevet['spor']
-    ): Brevet => ({
-      id,
-      nummer,
-      avsender,
-      lagtTilAv: avsender,
-      registrert: `2026-10-0${nummer}T08:00:00Z`,
-      sendt: null,
-      spor,
-      art,
-      viserTil: null,
-      forhold: null,
-      merking: `K201-KOE-017-0${nummer}`,
-      deresRef: [],
-      omtale: null,
-      brevtittel: 'Lang tittel i sak KOE-17',
-      avsnitt: null,
-      beskrivelse: null,
-      vedlegg: [],
-      varselhjemler: [],
-      svarPaaVarselet: {},
-      korrespondansetype: null,
-      sendemaate: null,
-      kategori: null,
-      ikkeFyltUt: null,
-      retter: null,
-      rettetAv: null,
-      ogsaaLagtTil: [],
-      sammeOppgittAv: [],
-      vistI: null,
-    });
-    const { container } = render(Tidslinje, {
-      brev: [
-        brevet('a', 1, 'TE', 'krav', ['forhold']),
-        brevet('b', 2, 'TE', 'krav', ['vederlag']),
-        brevet('c', 3, 'BH', 'svar', ['frist']),
-        brevet('d', 4, 'TE', 'trekk', ['forhold', 'vederlag']),
-      ],
-      datoer: [],
-      aapen: true,
-    });
-    const hva = [...container.querySelectorAll('.hva')].map((p) => p.textContent);
-    expect(hva).toEqual([
-      'Påberopelse av forholdet',
-      'Krav om vederlagsjustering',
-      'Svar på kravet om fristforlengelse',
-      'Trekk av påberopelsen',
-    ]);
-    expect(container.textContent).not.toMatch(/K201-KOE|Lang tittel/);
-    expect(container.querySelectorAll('.kilde')[2].textContent).toBe(
-      'Brev 3 sendt av byggherren kl.\u00a010.00'
-    );
   });
 });

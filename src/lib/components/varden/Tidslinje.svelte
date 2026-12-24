@@ -10,13 +10,12 @@
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
-  import { brevkilden, type Datolinje, type Utfyltlinje } from './tidslinjelinjene';
+  import type { Datolinje, Utfyltlinje } from './tidslinjelinjene';
   import type { Innsigelseslinje, Varsellinje } from './varsellinjene';
   import { OPPGITT, TIDSLINJE, VARSLENE, dato, type Lenketekst } from './tekster';
 
   let {
     linjer = [],
-    brev = [],
     datoer = [],
     utfylt = [],
     frister = [],
@@ -29,7 +28,7 @@
   }: {
     /** Datoene i sakens brev ved siden av et skjema, som kortes ned når de er mange (U-10 i BF-52). */
     linjer?: readonly Datolinje[];
-    brev?: Brevet[];
+    /** Datoene partene har oppgitt, på sidene for sporene. */
     datoer?: OppgittDato[];
     /** Datoene i et brev som ennå ikke er sendt, med teksten skjemaet gir dem. */
     utfylt?: Utfyltlinje[];
@@ -73,24 +72,15 @@
   const oppfoeringer = $derived<Oppfoering[]>(
     [
       // To parter kan oppgi samme dato i samme brev, så datoene skilles på plassen (#1393).
-      // Datoen avsenderen oppgir for registrert korrespondanse står én gang, på brevet (OV-U85).
-      ...datoer
-        .filter(
-          (d) =>
-            !(
-              d.hva === 'sendt' &&
-              brev.some((b) => b.id === d.brev.id && b.art === 'registrert' && b.sendt === d.dato)
-            )
-        )
-        .map(
-          (d, i): Oppfoering => ({
-            noekkel: `oppgitt-${i}`,
-            naar: d.dato,
-            merke: 'oppgitt',
-            hva: OPPGITT[d.hva],
-            kilde: TIDSLINJE.oppgitt(d.oppgittAv, d.brev),
-          })
-        ),
+      ...datoer.map(
+        (d, i): Oppfoering => ({
+          noekkel: `oppgitt-${i}`,
+          naar: d.dato,
+          merke: 'oppgitt',
+          hva: OPPGITT[d.hva],
+          kilde: TIDSLINJE.oppgitt(d.oppgittAv, d.brev),
+        })
+      ),
       ...linjer,
       ...utfylt.map((d, i): Oppfoering => ({ noekkel: `utfylt-${i}`, merke: 'oppgitt', ...d })),
       ...varsler.map(
@@ -116,15 +106,6 @@
             brev: a.brev,
           })),
           uavklart: i.uavklartFor && VARSLENE.uavklartInnsigelse(i.uavklartFor),
-        })
-      ),
-      ...brev.map(
-        (b): Oppfoering => ({
-          noekkel: b.id,
-          // Registrert korrespondanse står på datoen avsenderen oppgir (OV-U85, #1596).
-          naar: b.sendt ?? b.registrert,
-          hva: TIDSLINJE.hva(b),
-          ...brevkilden(b),
         })
       ),
     ].sort((a, b) => a.naar.localeCompare(b.naar))

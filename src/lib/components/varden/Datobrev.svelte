@@ -17,7 +17,7 @@
   import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
   import type { Korrigeringsvalg } from './kommandoer';
-  import { brevene, datoerISporet } from './lesing';
+  import { brevene } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
   import Datofelt from './Datofelt.svelte';
@@ -30,7 +30,8 @@
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
-  import Tidslinje from './Tidslinje.svelte';
+  import Skjematidslinje from './Skjematidslinje.svelte';
+  import { KRAVSKJEMA, TIDSLINJE, dagensDato } from './tekster';
   import Utkastkort from './Utkastkort.svelte';
   import { utkastetsHode } from './utkastetsHode';
 
@@ -79,8 +80,8 @@
     dato: { etikett: string; maks: string; feil: string | null };
     /** Hovedlinjene om en dato uten feil. */
     linjer: (dato: string) => string[];
-    /** Oppføringen i tidslinja for en dato uten feil. */
-    iTidslinja?: (dato: string) => { hva: string; kilde: string };
+    /** Navnet på datoen i tidslinja, der den står når den er uten feil. */
+    iTidslinja: string;
     kommando: Record<string, unknown>;
     /** Datoen er «2026-09-20», og tom før TE har skrevet den. */
     valg: Korrigeringsvalg;
@@ -94,9 +95,10 @@
       ? []
       : [...linjer(valg.dato), ...(valg.forklaring.trim() ? [tekster.linjeForklaring] : [])]
   );
-  const utfylt = $derived(
-    dato.feil || !iTidslinja ? [] : [{ naar: valg.dato, ...iTidslinja(valg.dato) }]
-  );
+  const utfylt = $derived([
+    ...(dato.feil ? [] : [{ naar: valg.dato, hva: iTidslinja, kilde: TIDSLINJE.nyDato }]),
+    { naar: dagensDato(), hva: TIDSLINJE.brevetSendes, kilde: KRAVSKJEMA.naarDuSender },
+  ]);
 
   function seBrevet() {
     return flyt.send({
@@ -220,11 +222,7 @@
           alternativer={false}
         />
       </Panelramme>
-      <Tidslinje
-        brev={brevene(u).filter((b) => b.spor.includes(spor))}
-        datoer={datoerISporet(u, spor)}
-        {utfylt}
-      />
+      <Skjematidslinje {u} {spor} regler={kjernesak.regler} {utfylt} gjelder={radbrev?.id} />
     {/if}
   {/snippet}
 </Arbeidsflate>

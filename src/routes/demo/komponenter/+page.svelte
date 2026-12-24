@@ -9,9 +9,10 @@
   import Brev from '#lib/components/varden/Brev.svelte';
   import Brevtyper from '#lib/components/varden/Brevtyper.svelte';
   import Knapp from '#lib/components/varden/Knapp.svelte';
+  import Skjematidslinje from '#lib/components/varden/Skjematidslinje.svelte';
   import Tidslinje from '#lib/components/varden/Tidslinje.svelte';
   import { tomPost, tomtSvar, type Svarvalg } from '#lib/components/varden/kommandoer.ts';
-  import { brevene, oppgitteDatoer, sendtBrevhode } from '#lib/components/varden/lesing.ts';
+  import { brevene, sendtBrevhode } from '#lib/components/varden/lesing.ts';
   import { SAKEN, SPORNAVN, brevtittel, dato } from '#lib/components/varden/tekster/index.ts';
   import Arbeid from './Arbeid.svelte';
   import { FORLOEPET, TILSTANDER, aapneSak } from './kjernesaker';
@@ -242,16 +243,16 @@
       <div class="tre">
         <div class="kort">
           <p class="etikett">Tom</p>
-          <Tidslinje brev={[]} datoer={[]} />
+          <Tidslinje />
         </div>
         {#if u}
           <div class="kort">
             <p class="etikett">Lukket</p>
-            <Tidslinje brev={alleBrev} datoer={oppgitteDatoer(u)} aapen={false} />
+            <Skjematidslinje {u} spor="vederlag" utfylt={[]} aapen={false} />
           </div>
           <div class="kort">
             <p class="etikett">Åpen</p>
-            <Tidslinje brev={alleBrev} datoer={oppgitteDatoer(u)} aapen />
+            <Skjematidslinje {u} spor="vederlag" utfylt={[]} />
           </div>
         {/if}
       </div>

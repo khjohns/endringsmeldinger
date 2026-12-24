@@ -80,7 +80,7 @@
   iBrevkontrollen={virkninger}
   dato={{ etikett: RETTING.etikett(r.det), maks: idag, feil: datofeil }}
   linjer={(dato) => [RETTING.linjeNy(dato), RETTING.linjeGjelder(gjeldende)]}
-  iTidslinja={() => ({ hva: RETTING.tidslinje(r.det), kilde: RETTING.tidslinjeKilde })}
+  iTidslinja={RETTING.tidslinje(r.det)}
   kommando={rettingen(valg, gjelder)}
   bind:valg
   {onbrevkontroll}

@@ -2812,6 +2812,68 @@ export const TESTSAKER: Record<string, Testsak> = {
       await kontrollerAxe(bh, 'den lange tidslinja');
     },
   },
+  'tidslinja-datoskjemaene': {
+    tittel: 'Leire under fundamentene i akse 6',
+    formaal:
+      '#3363: tidslinja ved siden av korrigeringen, rettingen og datoen etter punkt 34.1.3 (U-10 til U-12 i BF-52), med den nye datoen og dagen brevet sendes.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        navn: 'K-g1',
+        sendt: '2026-08-20',
+        dato: '2026-08-18',
+      },
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1', sendt: '2026-08-27' },
+      { handling: 'varsel', spor: 'vederlag', navn: 'V-v1', hjemmel: '34.1.3', sendt: '2026-08-28' },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }], sendt: '2026-09-04' },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      async function skjemaet(etikett: RegExp, dato: string, forventet: string[], fil: string) {
+        await te.getByLabel(etikett).fill(dato);
+        await tidslinjaHar(te, [...forventet, 'Den nye datoen i brevet', 'Brevet sendes']);
+        await bilderIToBredder(te, `${ut}/tidslinja-${fil}`);
+        await kontrollerAxe(te, `tidslinja i ${fil}`);
+      }
+      /** Åpner korrespondansen sendt `sendt` og handlingen ved datoen i den. */
+      async function handlingen(spor: string, sendt: string, navn: RegExp) {
+        await te.goto(saksrute.replace('spor=frist', `spor=${spor}`));
+        await te
+          .getByRole('listitem')
+          .filter({ hasText: `sendt ${sendt}` })
+          .locator('button.tittel')
+          .first()
+          .click({ timeout: 30_000 });
+        await te.getByRole('button', { name: navn }).first().click({ timeout: 30_000 });
+      }
+      await handlingen('forhold', '20. august 2026', /^Korriger når/);
+      await skjemaet(
+        /^Ny dato for når/,
+        '2026-08-15',
+        ['15. august 2026 Klar over forholdet', '18. august 2026 Klar over forholdet'],
+        'korrigeringen'
+      );
+
+      await handlingen('frist', '27. august 2026', /^Rett datoen/);
+      await skjemaet(
+        /^Ny dato for når/,
+        '2026-08-21',
+        ['21. august 2026 Varselet sendt', '27. august 2026 Varsel om fristforlengelse'],
+        'rettingen'
+      );
+
+      await handlingen('vederlag', '28. august 2026', /^Oppgi når utgiftene ble kjent/);
+      await skjemaet(
+        /^Når ble totalentreprenøren klar over/,
+        '2026-08-25',
+        ['25. august 2026 Klar over utgiftene ved produktivitetstap', 'Påberopelse av forholdet'],
+        'kunnskapsdatoen'
+      );
+    },
+  },
   'foerste-krav-varslet-frist': {
     tittel: 'Tegningene for fundamentene',
     formaal:

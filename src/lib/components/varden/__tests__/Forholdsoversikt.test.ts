@@ -14,7 +14,7 @@ import Forholdsoversikt from '#lib/components/varden/Forholdsoversikt.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import Tidslinje from '#lib/components/varden/Tidslinje.svelte';
+import Skjematidslinje from '#lib/components/varden/Skjematidslinje.svelte';
 import {
   brevForLinja,
   brevene,
@@ -524,7 +524,7 @@ describe('Siden for forholdet', () => {
 
   it('tidslinja har den registrerte korrespondansen på datoen avsenderen oppgir, med datoen den ble lagt til i kilden (OV-U85, #1596)', async () => {
     const u = await utledning([PAABEROPELSE, REGISTRERT]);
-    const { container } = render(Tidslinje, { brev: brevene(u), datoer: [] });
+    const { container } = render(Skjematidslinje, { u, spor: 'forhold', utfylt: [] });
     const linje = [...container.querySelectorAll('li')].find((li) =>
       li.textContent?.includes('Sendt ifølge byggherren')
     );
