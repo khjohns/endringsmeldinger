@@ -605,6 +605,27 @@ describe('svaret på noe som senere falt bort (#3448, OV-U143)', () => {
     );
   });
 
+  it('svaret på det første kravet får ikke merknaden om et krav, når et eldre krav er lagt til utenfor rekken etter det (OV-U102)', async () => {
+    const vederlag = (navn: string, sendt: string) => ({
+      handling: 'krav',
+      spor: 'vederlag',
+      navn,
+      sendt,
+      kravposter: [{ belop: 125000 }],
+    });
+    const { kjernesak } = await sakenMed({
+      ...forloepet(5),
+      steg: [...steg, vederlag('K-v3', '2026-09-20'), vederlag('K-v2', '2026-09-16')],
+    });
+    expect(kjernesak.utledning!.spor.vederlag.kravUtenforRekken).toHaveLength(1);
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await tilSvaret('2026-08-24');
+    await radio(/^Fast sum/);
+    await radio('Hele');
+    expect(await screen.findByText(LEGG_TIL.svarPaaBortfalt('vederlag'))).toBeInTheDocument();
+    expect(screen.queryByText(LEGG_TIL.kravUtenforRekken('vederlag'))).toBeNull();
+  });
+
   it('kontrollsak: for en e-post sendt etter aksepten er svar ikke en kategori', async () => {
     const { kjernesak } = await sakenMed(forloepet(4));
     render(Vardensak, { kjernesak, spor: 'vederlag' });

@@ -1,8 +1,8 @@
 <!--
   Det kjernen sier om et krav, et svar eller en aksept lagt til, før det legges til: kravet eller
   svaret blir ikke gjeldende fordi det er sendt før det siste (OV-U102, OV-U103), svaret gjelder noe
-  som er falt bort (OV-U143), og brevene det er sendt samme dag som (OV-U104). Lest av kjernens forhåndsvisning med kommandoen, ikke av en egen
-  regel i visningen.
+  som er falt bort (OV-U143), og brevene det er sendt samme dag som (OV-U104). Lest av kjernens
+  forhåndsvisning med kommandoen, ikke av en egen regel i visningen.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
@@ -42,8 +42,9 @@
     void vedlegg;
     return untrack(() => kjernesak.forhaandsvist(kommando, vedlegg));
   });
+  // `u` kan være saken slik den sto før, så kravet i kommandoen er det som ikke finnes i journalen.
   const kravUtenfor = $derived(
-    !!etter && etter.spor[spor].kravUtenforRekken.length > u.spor[spor].kravUtenforRekken.length
+    !!etter && etter.spor[spor].kravUtenforRekken.some((k) => !(k.id in u.elementer))
   );
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, spor));
   const svarUtenfor = $derived(
