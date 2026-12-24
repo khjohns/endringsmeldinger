@@ -30,6 +30,7 @@ import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import {
   datoForDokumentet,
   dokumenterI,
+  foerDagen,
   kalenderdag,
   manglerBrevhode,
 } from '#kjerne/format/leser.ts';
@@ -591,6 +592,17 @@ export function sendtSammeDag(u: Utledning): Map<string, Brevet[]> {
   }
   return ut;
 }
+
+/** Dagen brevet ble sendt, slik avsenderen oppga den, eller dagen det ble sendt herfra. */
+export const dagenSendt = (b: Brevet): string =>
+  kalenderdag(b.sendt ?? b.registrert) ?? kalenderdag(b.registrert)!;
+
+/** Brevet var sendt på dagen saken leses (OV-U98). Uten en dag leses hele saken. */
+export const sendtPaaDagen = (b: Brevet, dag: string | null): boolean =>
+  !foerDagen(dag, dagenSendt(b));
+
+/** Dokumentene i saken, i rekkefølgen i journalen. */
+export const dokumentene = (u: Pick<Utledning, 'journal'>) => [...dokumenterI(u.journal)];
 
 /** En dato en part har oppgitt i et brev, med brevet den står i. */
 export interface OppgittDato {

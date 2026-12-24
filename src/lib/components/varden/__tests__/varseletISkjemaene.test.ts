@@ -7,90 +7,21 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
-import type { Journalrad, Part } from '#kjerne/typer.ts';
+import type { Journalrad } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
-import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import {
-  MERKING,
-  SAK,
-  linje,
-  medGrunnlag,
-  opprettet,
-  skrevet,
-} from '#lib/kjernesak/__tests__/provejournal.ts';
+import { medGrunnlag, opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
+import { datorader, lagtTil, saken, varslet } from './skjemasak.ts';
 import { utkastgrensen } from './utkastgrensen.ts';
 
 afterEach(cleanup);
-
-async function saken(journal: Journalrad[], part: Part) {
-  const kjernesak = lagKjernesak({
-    sakId: SAK,
-    prosjektId: 'p-1',
-    part,
-    hent: async () => ({
-      versjon: journal.at(-1)!.versjon,
-      part,
-      visning: null as never,
-      journal: journal.map(linje),
-      leveringsoppdrag: [],
-      catenda_lenke: null,
-      sakskode: null,
-      kontraktsforkortelse: null,
-      kan_foreslaa_sakskode: false,
-      merking: MERKING,
-    }),
-    lastOppVedlegg: async (_, fil) => ({
-      vedlegg_id: '0a1b2c3d-0000-4000-8000-000000000001',
-      filnavn: fil.name,
-      innhold_sha256: 'a'.repeat(64),
-      stoerrelse: 1,
-    }),
-  });
-  await kjernesak.last();
-  return kjernesak;
-}
-
-/** Varselet eller kravet i `kommando`, sendt utenfor løsningen og lagt til som en e-post. */
-function lagtTil(journal: Journalrad[], kommando: Record<string, unknown>, sendt: string) {
-  const vedlegg = `v-${journal.length}`;
-  return skrevet(
-    journal,
-    'TE',
-    {
-      ...kommando,
-      korrespondansetype: 'e_post',
-      beskrivelse: 'Varsel',
-      sendt,
-      dokumentasjon: [vedlegg],
-    },
-    new Map([
-      [
-        vedlegg,
-        {
-          vedlegg_id: vedlegg,
-          filnavn: 'varsel.eml',
-          innhold_sha256: `${journal.length}`.padStart(64, '0'),
-        },
-      ],
-    ])
-  );
-}
-
-const varslet = (journal: Journalrad[], hjemmel: '33.4' | '34.1.2', sendt = '2026-10-05') =>
-  lagtTil(journal, { type: 'varsel', varsler: [{ hjemmel }] }, sendt);
-
-const datorader = () =>
-  [...document.querySelectorAll('.datorader .rad')].map((r) =>
-    r.textContent!.replace(/\s+/g, ' ').trim()
-  );
 
 const svikt = skrevet([opprettet], 'TE', {
   type: 'krav',

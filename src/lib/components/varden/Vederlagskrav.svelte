@@ -63,7 +63,8 @@
   import { punktetISyne } from './punktetisyne.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Oppgjoersfelt from './Oppgjoersfelt.svelte';
-  import Tidslinje from './Tidslinje.svelte';
+  import Skjematidslinje from './Skjematidslinje.svelte';
+  import { sendelinjen } from './tidslinjelinjene';
   import Valg from './Valg.svelte';
   import { beloepet } from './kommandoer';
   import { vedleggskart, type VedleggForNySak } from './nysak';
@@ -78,7 +79,6 @@
   import { eldreKrav, utgangspunktet } from '#lib/kjernesak/eldrekrav.ts';
   import {
     brevene,
-    datoerISporet,
     forholdetISaken,
     kunnskapsdatoTilbudt,
     sisteKunnskapsdatoen,
@@ -194,7 +194,6 @@
   const svarbrevet = $derived(eldre ? null : brevMed(u.spor.vederlag.gjeldendeSvar?.dokument));
   const paaberopelsen = $derived(brevMed(u.spor.forhold.gjeldendeKrav?.dokument));
   const forholdet = $derived(forholdetISaken(u));
-  const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes('vederlag')));
 
   const med = $derived(postene(v));
   const varslene = $derived(
@@ -804,9 +803,10 @@
           },
         ]
       : []),
-    lagtTil
-      ? { naar: sendesDato, hva: KRAVSKJEMA.tidslinjeSendt, kilde: KRAVSKJEMA.iDokumentetLagtTil }
-      : { naar: iDag, hva: KRAVSKJEMA.tidslinjeSendes, kilde: KRAVSKJEMA.naarDuSender },
+    ...sendelinjen(lagtTil, {
+      sendes: KRAVSKJEMA.tidslinjeSendes,
+      sendt: KRAVSKJEMA.tidslinjeSendt,
+    }),
   ]);
 
   function seBrevet() {
@@ -1351,7 +1351,7 @@
     </Kravpunkter>
   {/snippet}
   {#snippet tidslinje()}
-    <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
+    <Skjematidslinje {u} spor="vederlag" regler={kjernesak.regler} {utfylt} />
   {/snippet}
 
   <Spoersmaal
