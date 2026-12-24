@@ -24,6 +24,8 @@ export interface TidligereInnsigelse {
   /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
   annetVarsel: string | null;
   dokument: string;
+  /** Brevet med varselet innsigelsen ble gjort gjeldende mot. */
+  motBrevet: string | null;
   /** Dagen brevet ble sendt. */
   sendt: string;
   /** Navnet på kravpostene den er gjort gjeldende for. */
@@ -38,7 +40,17 @@ export const tidligereInnsigelser = (
   svaretGjelder?: string
 ): TidligereInnsigelse[] =>
   innsigelseneVedVarslene(u, spor, sendt, svaretGjelder).map(
-    ({ gjelder, hjemmel, utfall, iTideBetyr, dokument, dag, gjortGjeldendeFor, annetVarsel }) => ({
+    ({
+      gjelder,
+      hjemmel,
+      utfall,
+      iTideBetyr,
+      dokument,
+      dag,
+      gjortGjeldendeFor,
+      annetVarsel,
+      motBrevet,
+    }) => ({
       gjelder,
       kravpost: betegnelsenPaa(u, gjelder),
       hjemmel,
@@ -51,6 +63,7 @@ export const tidligereInnsigelser = (
           ? 'annen_kravpost'
           : 'varselet',
       dokument,
+      motBrevet,
       sendt: dag,
       kravposter: gjortGjeldendeFor.map((id) => navnetIBrevet(u, id, dokument)),
     })

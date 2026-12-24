@@ -203,14 +203,35 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     }
   );
 
+  // Ordlyden er godkjent av oppdragsgiver 24.12 (#3463). Etter punkt 34.4 nevner setningen ikke varselet.
   it.each([
-    ['34.3.3', 'P1', 'Svaret gjentar innsigelsen.'],
-    ['34.4', 'P1', 'Svaret gjentar innsigelsen.'],
-    ['34.3.3', 'P3', 'for P1 Arbeid 1.'],
-    ['34.4', 'P3', 'med P1 Arbeid 1 ble igangsatt.'],
+    [
+      '34.3.3',
+      'P1',
+      'varselet i brev 3 kom for sent for P2 Arbeid 2',
+      'varselet i brev 2 kom for sent. Svaret gjentar innsigelsen.',
+    ],
+    [
+      '34.3.3',
+      'P3',
+      'varselet i brev 3 kom for sent for P2 Arbeid 2',
+      'varselet i brev 2 kom for sent for P1 Arbeid 1.',
+    ],
+    [
+      '34.4',
+      'P1',
+      'totalentreprenøren ikke varslet før arbeidet med P2 Arbeid 2 ble igangsatt',
+      'totalentreprenøren ikke varslet før arbeidet ble igangsatt. Svaret gjentar innsigelsen.',
+    ],
+    [
+      '34.4',
+      'P3',
+      'totalentreprenøren ikke varslet før arbeidet med P2 Arbeid 2 ble igangsatt',
+      'totalentreprenøren ikke varslet før arbeidet med P1 Arbeid 1 ble igangsatt.',
+    ],
   ] as const)(
-    '§ %s, kravet har bare %s: innsigelsen for P2 vises sammen med den byggherren svarer på (VS-U137 punkt 5)',
-    async (hjemmel, post, slutten) => {
+    '§ %s, kravet har bare %s: innsigelsen for P2 vises sammen med den byggherren svarer på, med brevet varselet står i (VS-U137 punkt 5)',
+    async (hjemmel, post, forP2, denAndre) => {
       const f = forloep(hjemmel);
       f.krav({ P1: 'varselet', P2: 'annet varsel' });
       const dokument = f.svar({ P1: 'for sent', P2: 'for sent' });
@@ -219,12 +240,28 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       const u = await svarskjemaet({ s: f.s, dokument, dag }, hjemmel);
       const linjene = [...innsigelsene()[0]!.querySelectorAll('p')].map(tekst);
       expect(linjene).toHaveLength(2);
-      const brev = `gjeldende i brev ${brevet(u, dokument)!.nummer} av`;
-      for (const x of linjene) expect(x).toContain(brev);
-      expect(linjene[0]).toMatch(new RegExp(`P2 Arbeid 2.* Innsigelsen gjelder ikke ${post}\\.$`));
-      expect(linjene[1]!.endsWith(slutten)).toBe(true);
+      const du = `Du har gjort gjeldende i brev ${brevet(u, dokument)!.nummer} av ${Number(dag.slice(8))}. oktober 2026 at`;
+      expect(linjene).toEqual([
+        `${TITTELEN[hjemmel]}${du} ${forP2}. Innsigelsen gjelder ikke ${post}.`,
+        `${du} ${denAndre}`,
+      ]);
     }
   );
+
+  it('§ 33.4: innsigelsen fra før påberopelsen ble trukket og den nye nevner brevet hver sitt varsel står i (VS-U137 punkt 6)', async () => {
+    const { s, dokument, dag } = TILFELLENE['33.4'].vises!();
+    const nytt = svarer(s, 'frist', FELLES['33.4'].svar(s, false));
+    const u = await svarskjemaet({ s, dokument: nytt, dag }, '33.4');
+    const linjene = [...innsigelsene()[0]!.querySelectorAll('p')].map(tekst);
+    expect(linjene).toHaveLength(2);
+    const brevene = [dokument, nytt].map((d) => brevet(u, d)!.nummer);
+    const mot = linjene.map((x) =>
+      x.match(/i brev (\d+) av .* at varselet i brev (\d+) kom for sent\./)
+    );
+    expect(mot.map((m) => Number(m?.[1]))).toEqual(brevene);
+    expect(Number(mot[0]![2])).toBeLessThan(brevene[0]!);
+    expect(Number(mot[1]![2])).toBeGreaterThan(brevene[0]!);
+  });
 
   it('§ 33.4: står innsigelsen etter en e-post fra samme dag med «i tide», fylles ikke oppgivelsen ut i det neste svaret (OV-U104, VS-U137 punkt 3 og 14)', async () => {
     const { s, dokument, dag, nyVersjon } = forSent('33.4', true);

@@ -902,6 +902,21 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
     }
   );
 
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: etter et ja mot et annet varsel fra før innsigelsen har den fortsatt brevet med varselet den først gjaldt',
+    (hjemmel) => {
+      const f = forloep(hjemmel);
+      f.krav(med('P1'));
+      const dokument = f.svar({ P1: 'for sent' });
+      f.krav({ P1: 'annet varsel' });
+      f.svar({ P1: 'for sent' });
+      const u = f.s.u();
+      expect(
+        tidligereInnsigelser(sakenNaa(u), 'vederlag').map((x) => [x.dokument, x.motBrevet])
+      ).toEqual([[dokument, u.elementer[f.varsler[0]].hendelse]]);
+    }
+  );
+
   it.each(FELLESBESTEMMELSENE)(
     '§ %s: en innsigelse byggherren har gjentatt, vises med brevet og dagen den først ble gjort gjeldende',
     (hjemmel) => {

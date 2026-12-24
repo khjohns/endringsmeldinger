@@ -30,6 +30,15 @@ const IKKE_VARSLET = {
   etter: 'ble igangsatt',
 };
 
+/** Bestemmelsene der ordene for innsigelsen er at varselet kom for sent (`innsigelsesordene`). */
+const NEVNER_VARSELET: ReadonlySet<Innsigelseshjemmel> = new Set([
+  '32.2',
+  '33.4',
+  '34.1.2',
+  '34.1.3',
+  '34.3.3',
+]);
+
 /**
  * Innsigelsen mot varselet, etter «gjør gjeldende at» og «innsigelsen om at». `post` er kravposten
  * den gjelder, og `henvisning` tar med punktet i NS 8407.
@@ -141,15 +150,21 @@ export const SKJEMA = haerdet({
   ingenInnsigelseLikevel: 'Ingen innsigelse likevel',
   // VS-U77 punkt 9, 10, 30 og 31: innsigelsen mot varselet for kravposten står fra et tidligere svar.
   varselJustering: 'Varselet om justering av enhetsprisene (punkt 34.3.3).',
-  /** #3454: med navnet på kravpostene den gjaldt, når den ikke står. */
-  tidligereInnsigelse: (x: Innsigelsesvisning) => {
+  /**
+   * #3454: med navnet på kravpostene den gjaldt, når den ikke står. `medVarselet` tar med brevet varselet sto i,
+   * når innsigelser mot varsler i ulike brev står sammen.
+   */
+  tidligereInnsigelse: (x: Innsigelsesvisning, medVarselet: boolean) => {
     const du = `Du har gjort gjeldende i ${brevrefMedDatoen(x.brev, x.sendt)} at`;
     const kravposter = x.utfall === 'staar' ? '' : oppramset(x.kravposter);
-    if (!kravposter)
-      return { foer: `${du} ${innsigelsesordene(x.hjemmel)}.`, kravposter, etter: '' };
+    const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} kom for sent`;
+    if (!kravposter) {
+      const ordene = NEVNER_VARSELET.has(x.hjemmel) ? varselet : innsigelsesordene(x.hjemmel);
+      return { foer: `${du} ${ordene}.`, kravposter, etter: '' };
+    }
     return x.hjemmel === '34.4'
       ? { foer: `${du} ${IKKE_VARSLET.foer} med`, kravposter, etter: ` ${IKKE_VARSLET.etter}.` }
-      : { foer: `${du} varselet kom for sent for`, kravposter, etter: '.' };
+      : { foer: `${du} ${varselet} for`, kravposter, etter: '.' };
   },
   /** VS-U137 punkt 5: hvorfor innsigelsen ikke er fylt ut. For en kravpost sier spørsmålet det. */
   innsigelsenGjaldt: ({ utfall, hjemmel, iTideBetyr, kravpost }: Innsigelsesvisning) => {

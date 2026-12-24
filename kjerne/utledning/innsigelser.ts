@@ -322,6 +322,8 @@ export interface TidligereInnsigelse extends UavklartFoer {
   iTideBetyr: 'gir_opp' | 'gjelder_ikke' | null;
   /** Dagen brevet `dokument` ble sendt. */
   dag: string;
+  /** Brevet med varselet den ble gjort gjeldende mot i brevet `dokument`, eller `null` uten et varsel. */
+  motBrevet: string | null;
   /** Kravpostene den ble gjort gjeldende for i brevet `dokument` (MM-U50). */
   gjortGjeldendeFor: string[];
 }
@@ -350,6 +352,13 @@ export function tidligereInnsigelser(
       !iBruk.some((y) => sammeInnsigelse(x, y)) &&
       sagt.findIndex((y) => erInnsigelse(y) && sammeInnsigelse(x, y)) === i
   );
+  // Etter et ja mot et annet varsel er `gjort.varsel` et annet enn det brevet gjaldt (VS-U137 punkt 11).
+  const motBrevet = ({ varsel, post, hjemmel, foerst }: Uttalelsen): string | null => {
+    const mot =
+      p.saken.varsleneVedSvaret[foerst.s.id].find((x) => x.hjemmel === hjemmel && x.post === post)
+        ?.varsel ?? varsel;
+    return mot === post ? null : p.saken.elementer[mot].hendelse;
+  };
   const vist = (
     v: Varselet & { gjelder: string },
     gjort: Uttalelsen,
@@ -367,6 +376,7 @@ export function tidligereInnsigelser(
             ? null
             : 'gir_opp',
     dag: gjort.foerst.dag,
+    motBrevet: motBrevet(gjort),
     gjortGjeldendeFor: p.saken.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
       x.post !== null &&
       (sammeVarsel(x, gjort) || x.post === gjort.post) &&

@@ -4289,6 +4289,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       await kontrollerAxe(bh, 'to innsigelser, der den ene står');
       await bh.getByRole('button', { name: /^Svar.*P3/ }).click(vent);
       await bh.getByText('Innsigelsen gjelder ikke P3.').waitFor(vent);
+      // Panelet følger rullingen, så bildet av hele siden tas fra toppen.
+      await bh.evaluate(() => window.scrollTo(0, 0));
       await bilderIToBredder(bh, `${ut}/to-innsigelser-ta-stilling`);
       await kontrollerAxe(bh, 'to innsigelser, der byggherren må ta stilling til den ene');
       await bh.getByRole('radio', { name: 'Nei, innsigelsen gjelder ikke P3' }).check();

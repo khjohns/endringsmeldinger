@@ -21,13 +21,15 @@
     /** Det svaret gjør med innsigelsen som står. */
     svaret?: string;
   } = $props();
+
+  const medVarselet = $derived(new Set(innsigelsene.map((x) => x.motBrevet)).size > 1);
 </script>
 
 {#if innsigelsene.length}
   <div {id} class="innsigelsen">
     <!-- To innsigelser kan stå i samme brev, så brevet er ikke nøkkelen. -->
     {#each innsigelsene as x, i (i)}
-      {@const teksten = SKJEMA.tidligereInnsigelse(x)}
+      {@const teksten = SKJEMA.tidligereInnsigelse(x, medVarselet)}
       {@const paaSvaret = x.utfall === 'vises' ? undefined : svaret}
       <p aria-live={paaSvaret === undefined ? undefined : 'polite'}>
         {#if tittel && i === 0}<strong>{tittel}</strong>{/if}

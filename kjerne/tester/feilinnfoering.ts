@@ -13235,6 +13235,14 @@ const MUTASJONER: Mutasjon[] = [
       '§ 34.3.3: innsigelsen som ikke gjelder kravposten, vises også når en annen står eller må tas stilling til',
     ],
   },
+  {
+    id: 'F3454i',
+    feilklasse:
+      'innsigelsen vises med brevet for varselet byggherren sist svarte på, ikke det den først gjaldt (VS-U137 punkt 11)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['        ?.varsel ?? varsel;\n', '        ?.varsel && varsel;\n']],
+    mal: ['§ 34.3.3: etter et ja mot et annet varsel fra før innsigelsen'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
