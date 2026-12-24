@@ -13034,8 +13034,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/gjeldende.ts`,
     endringer: [["const sto = alleKravene(u, 'forhold')", 'const sto = u.spor.forhold.krav']],
     mal: [
-      'gir samme sak (OV-U143, SL-11) > vederlaget',
-      'gir samme sak (OV-U143, SL-11) > fristen',
+      'gir samme sak (OV-U143, SL-11) vederlaget',
+      'gir samme sak (OV-U143, SL-11) fristen',
       'tilbys i vederlag også når',
     ],
   },
@@ -13047,10 +13047,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ["const forholdet = beggeDelene(u, 'forhold');", 'const forholdet = [u.spor.forhold];'],
     ],
-    mal: [
-      'gir samme sak (OV-U143, SL-11) > vederlaget',
-      'gir samme sak (OV-U143, SL-11) > fristen',
-    ],
+    mal: ['gir samme sak (OV-U143, SL-11) vederlaget', 'gir samme sak (OV-U143, SL-11) fristen'],
   },
   {
     id: 'F3392c',
