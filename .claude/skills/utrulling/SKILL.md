@@ -191,15 +191,20 @@ SELECT h.id, h.mottatt, h.hendelsestype, JSON_VALUE(h.kropp, '$.issue.id') AS to
 enn rettingen tar, eller når det som er skrevet i basen, er feil.
 
 1. **Var jobben «Forrige versjon mot den nye basen» grønn i PR-ene som ble rullet ut?**
-   Bytt tilbake til den forrige versjonen av løsningen, ikke lenger. Er basen to utrullinger med
-   nye migrasjoner foran, starter ikke serveren. Basen blir stående, og ingen hendelser
+   Bytt tilbake til versjonen som kjørte rett før, aldri en eldre. En eldre versjon er ikke prøvd
+   mot basen. Den kan likevel starte, og feile for eksempel ved innlogging, når en av
+   utrullingene etter den var uten en ny migrasjon. Basen blir stående, og ingen hendelser
    går tapt. En sak med en ny type hendelse kan vises som ikke forstått. Start «Utrulling til
    Azure» på `main` med commiten du noterte, i feltet `commit`
    ([grensene for feltet](../../../infra/README.md#bytte-tilbake-til-den-forrige-versjonen-av-løsningen)).
 2. **Ellers:** gjenopprett basen til tidspunktet du noterte, og start den forrige versjonen.
    Alt som er skrevet etter tidspunktet, forsvinner fra løsningen.
 3. Gå gjennom «Etter» med den forrige commiten.
-4. Behold basen med feilen til årsaken er funnet. Den koster som en vanlig base til den slettes.
+4. **Neste utrulling etter at en ble rullet tilbake, eller stoppet etter migreringen:** Se om den
+   har en ny migrasjon. Har den det, kan ikke versjonen som kjører, starte på nytt når basen er
+   migrert, og du kan ikke gå tilbake til den. Kan den stoppede commiten rulles ut på nytt, gjør
+   det først. Ellers rull ut når ingen bruker løsningen, og rett en ny feil på `main`.
+5. Behold basen med feilen til årsaken er funnet. Den koster som en vanlig base til den slettes.
 
 En jobb som sto i kø ved tidspunktet, og som ble levert etterpå, står i kø igjen i den
 gjenopprettede basen. Se etter dobbel levering i Catenda.
