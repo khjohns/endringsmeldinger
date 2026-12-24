@@ -12,7 +12,6 @@
   import {
     iKjedenTilVarslene,
     innsigelsenGjelderIkke,
-    uavklarteForPostene,
     type VarseletIPosten,
     type VarsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
@@ -25,6 +24,8 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
+  import { uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
+  import { innsigelseneISkjemaet, innsigelseneVed } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     kravetIKortform,
@@ -143,6 +144,7 @@
         )?.vilkaar ?? []);
 
   const uavklarte = $derived(uavklarteForPostene(u));
+  const innsigelsene = $derived(innsigelseneISkjemaet(u, 'vederlag'));
   /** VS-U137 punkt 12: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
   const standpunktteksten = (s: Standpunkt): string => {
     const post =
@@ -286,6 +288,7 @@
           overskrift={`${uid}-sp-hovedvarsel`}
           hjemmel="34.1.2"
           foer={hovedvarseletFoer}
+          innsigelsene={innsigelseneVed(innsigelsene, '34.1.2')}
           bind:varsletITide={
             () => valg.hovedvarseletITide ?? null, (x) => (valg.hovedvarseletITide = x)
           }
@@ -313,7 +316,6 @@
       {@const id = `${uid}-${p.post.id}`}
       {@const v = postvarselvalget(valg, p.post.id)}
       {@const foer = standpunktetMedBrevet(u, p.foer)}
-      {@const uavklart = uavklarte.get(p.post.id)}
       {@const varseletGjelderHvis = gjelderHvis(p, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(p, 'justering')}
       {#snippet vilkaaret(i: Innsigelsen)}
@@ -365,11 +367,8 @@
                 ? p.post.betegnelse
                 : null,
             }}
-          uavklart={uavklart && {
-            ...uavklart,
-            brev: brevet(u, uavklart.dokument)!,
-            post: p.post.betegnelse,
-          }}
+          innsigelsene={innsigelseneVed(innsigelsene, p.hjemmel, p.post.id)}
+          post={p.post.betegnelse}
           bind:varsletITide={
             () => v.varsletITide,
             (x) => (valg.poster = { ...valg.poster, [p.post.id]: { ...v, varsletITide: x } })

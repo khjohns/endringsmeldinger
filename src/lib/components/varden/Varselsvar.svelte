@@ -27,6 +27,7 @@
   import Stoettekort from './Stoettekort.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
+  import { innsigelseneISkjemaet, innsigelseneVed } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     kravetIKortform,
@@ -106,6 +107,7 @@
   // Brevet svaret gjelder: kravversjonen når kravet selv er varselet (VS-U96 punkt 38).
   const varselbrevet = $derived(brevMedUtsagn(u, varselet.kravversjon ?? varselet.id));
   const foer = $derived(standpunktetMedBrevet(u, varselet.foer));
+  const innsigelsene = $derived(innsigelseneISkjemaet(u, spor, null, varselet.id));
   const hovedvarseletFoer = $derived(standpunktetMedBrevet(u, varselet.hovedvarseletFoer));
   const utkast = $derived(varselsvaret(utenTekster(valg), varselet, kjernesak.regler));
   const nyttSvarI = (k: Record<string, unknown>) => {
@@ -405,6 +407,7 @@
         overskrift={`${uid}-sp-varselet`}
         {hjemmel}
         {foer}
+        innsigelsene={innsigelseneVed(innsigelsene, hjemmel, varselet.id)}
         bind:varsletITide={valg.varsletITide}
         bind:godtarJustering={valg.godtarJustering}
         {varselValgfri}
@@ -435,6 +438,7 @@
           overskrift={`${uid}-sp-hovedvarsel`}
           hjemmel="34.1.2"
           foer={hovedvarseletFoer}
+          innsigelsene={innsigelseneVed(innsigelsene, '34.1.2')}
           bind:varsletITide={
             () => valg.hovedvarseletITide ?? null, (x) => (valg.hovedvarseletITide = x)
           }

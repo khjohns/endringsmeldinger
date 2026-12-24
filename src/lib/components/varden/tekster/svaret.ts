@@ -3,6 +3,7 @@ import { medBeskrivelsen, VARSELTITTEL_I_TRAADEN } from '#kjerne/frosset/ordlyd.
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { SVARTITTEL_PAA_VARSELET, svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
+import { erKravpostvarselhjemmel, type Innsigelseshjemmel } from '#kjerne/typer.ts';
 import type {
   Kravpost,
   Kravpostvarselhjemmel,
@@ -11,10 +12,11 @@ import type {
   Svar,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
-import type { InnsigelsenGjaldt } from '#lib/kjernesak/vederlagskrav.ts';
+import type { InnsigelsenGjaldt } from '#lib/kjernesak/innsigelser.ts';
 import type { Regel } from '../kommandoer';
+import type { Innsigelsesvisning } from '../innsigelser';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
+import { BREVSTEG, brevref, brevrefMedDatoen, brevrefStor, formnavn } from './felles';
 import { dato, kl, haerdet, oppramset } from './format';
 
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
@@ -33,12 +35,20 @@ const IKKE_VARSLET = {
  * den gjelder, og `henvisning` tar med punktet i NS 8407.
  */
 export const innsigelsesordene = (
-  hjemmel: SvarbarVarselhjemmel,
+  hjemmel: Innsigelseshjemmel,
   { post, henvisning = false }: { post?: string; henvisning?: boolean } = {}
-) =>
-  hjemmel === '34.4'
-    ? `${IKKE_VARSLET.foer}${post ? ` med ${post}` : ''} ${IKKE_VARSLET.etter}${henvisning ? ' (punkt 34.4)' : ''}`
-    : `varselet${henvisning ? ` etter punkt ${hjemmel}` : ''}${post ? ` for ${post}` : ''} kom for sent`;
+) => {
+  switch (hjemmel) {
+    case '34.4':
+      return `${IKKE_VARSLET.foer}${post ? ` med ${post}` : ''} ${IKKE_VARSLET.etter}${henvisning ? ' (punkt 34.4)' : ''}`;
+    case '33.6.1':
+      return 'kravet ble spesifisert for sent';
+    case '33.6.2':
+      return `svaret på forespørselen om dagene${henvisning ? ' etter punkt 33.6.2' : ''} kom for sent`;
+    default:
+      return `varselet${henvisning ? ` etter punkt ${hjemmel}` : ''}${post ? ` for ${post}` : ''} kom for sent`;
+  }
+};
 
 // Spørsmålet om varselet og nei-svaret med virkningen, per bestemmelse, i svaret på kravet og på
 // varselet som står alene (#3016, #3018, #3022).
@@ -141,23 +151,29 @@ export const SKJEMA = haerdet({
   ingenInnsigelseLikevel: 'Ingen innsigelse likevel',
   // VS-U77 punkt 9, 10, 30 og 31: innsigelsen mot varselet for kravposten står fra et tidligere svar.
   varselJustering: 'Varselet om justering av enhetsprisene (punkt 34.3.3).',
-  innsigelsenStaar: (b: Brevref, hjemmel: SvarbarVarselhjemmel) =>
-    `Du har gjort gjeldende i ${brevref(b)} at ${innsigelsesordene(hjemmel)}.`,
+  /** #3454: med navnet på kravpostene den gjaldt, når den ikke står. */
+  tidligereInnsigelse: (x: Innsigelsesvisning) => {
+    const du = `Du har gjort gjeldende i ${brevrefMedDatoen(x.brev, x.sendt)} at`;
+    const kravposter = x.utfall === 'staar' ? '' : oppramset(x.kravposter);
+    if (!kravposter)
+      return { foer: `${du} ${innsigelsesordene(x.hjemmel)}.`, kravposter, etter: '' };
+    return x.hjemmel === '34.4'
+      ? { foer: `${du} ${IKKE_VARSLET.foer} med`, kravposter, etter: ` ${IKKE_VARSLET.etter}.` }
+      : { foer: `${du} varselet kom for sent for`, kravposter, etter: '.' };
+  },
+  /** VS-U137 punkt 5: hvorfor innsigelsen ikke er fylt ut. For en kravpost sier spørsmålet det. */
+  innsigelsenGjaldt: ({ utfall, hjemmel }: Pick<Innsigelsesvisning, 'utfall' | 'hjemmel'>) => {
+    if (utfall === 'vises')
+      return `Innsigelsen gjelder ikke dette ${hjemmel === '33.6.1' ? 'kravet' : hjemmel === '33.6.2' ? 'svaret' : 'varselet'}.`;
+    if (utfall === 'staar' || erKravpostvarselhjemmel(hjemmel)) return '';
+    return `Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
+  },
   gjentarInnsigelsen: 'Svaret gjentar innsigelsen.',
   girOppInnsigelsen: 'Du gir opp innsigelsen.',
   girOppInnsigelsenKnapp: 'Gi opp innsigelsen',
   gjentaInnsigelsenKnapp: 'Gjenta innsigelsen',
   /** VS-U137 punkt 10 og 12: om innsigelsen for en annen kravpost også gjelder denne. */
   uavklart: {
-    /** Teksten før og etter navnet på kravpostene (`kravposter`), som er tom når bare varselet er besvart. */
-    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel, kravposter: string[]) => {
-      const du = `Du har gjort gjeldende i ${brevref(b)} at`;
-      if (!kravposter.length) return { foer: `${du} ${innsigelsesordene(hjemmel)}.`, etter: '' };
-      return hjemmel === '34.4'
-        ? { foer: `${du} ${IKKE_VARSLET.foer} med`, etter: ` ${IKKE_VARSLET.etter}.` }
-        : { foer: `${du} varselet kom for sent for`, etter: '.' };
-    },
-    kravposter: (navn: string[]) => oppramset(navn),
     spoersmaal: (post: string, gjaldt: InnsigelsenGjaldt) =>
       ({
         varselet: `Gjelder innsigelsen ${post}?`,
@@ -395,11 +411,6 @@ export const FRISTSVAR = haerdet({
   /** VS-U88 punkt 11: dagene for en frist i et svar lagt til, eller `undefined` når de ikke er oppgitt. */
   maatteForstaaIFristen: (n: number | undefined, frist: string) =>
     `${n === undefined ? 'antall dager er ikke oppgitt' : dager(n)} for ${frist}`,
-  /** VS-U96 punkt 9: innsigelsen fra et svar før på samme krav. */
-  innsigelsenStaar: (b: Brevref) =>
-    `Du har gjort gjeldende i ${brevref(b)} at kravet ble spesifisert for sent.`,
-  girOppInnsigelsen: (b: Brevref) =>
-    `Du gir opp innsigelsen i ${brevref(b)} om at kravet ble spesifisert for sent`,
   // Knapperaden for dagene (#3018). Leselinja og brevet har egne ord.
   alle: 'Alle',
   noen: 'Noen',

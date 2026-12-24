@@ -45,13 +45,13 @@ import {
 } from '#kjerne/spor/vederlag/format.ts';
 import {
   innsigelseneSomStaar,
-  uavklarteForPostene,
-  standpunktTilHovedvarseletFoer,
   varselhjemmelFor,
   type VarseletAlene,
   type VarseletIPosten,
   type VarsleneIVederlagskravet,
 } from '#lib/kjernesak/vederlagskrav.ts';
+import { tidligereInnsigelser, uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
+import { innsigelseneVed, medInnsigelsen } from './innsigelser';
 
 export type Beloepsvalg = 'hele' | 'deler' | 'ingenting';
 
@@ -225,16 +225,15 @@ export const varselspoersmaalet = (
 
 /**
  * Tømmer standpunktet til varselet med `tomt` når utkastet svarte på noe annet enn `spoersmaalet`
- * (VS-U86 punkt 6–10, VS-U137).
+ * (VS-U86 punkt 6–10, VS-U137). `felt` er feltet i utkastet med spørsmålet standpunktet svarte på.
  */
-export function foelgVarselspoersmaalet<T extends { varselspoersmaal?: string }>(
-  v: T,
-  spoersmaalet: string,
-  tomt: Partial<T>
-) {
-  if (v.varselspoersmaal !== undefined && v.varselspoersmaal !== spoersmaalet)
-    Object.assign(v, tomt);
-  v.varselspoersmaal = spoersmaalet;
+export function foelgVarselspoersmaalet<
+  T extends { [K in F]?: string },
+  F extends string = 'varselspoersmaal',
+>(v: T, spoersmaalet: string, tomt: Partial<T>, felt = 'varselspoersmaal' as F) {
+  const foer = v[felt];
+  if (foer === spoersmaalet) return;
+  Object.assign(v, foer === undefined ? {} : tomt, { [felt]: spoersmaalet });
 }
 
 /** Valgene for kravposten med betegnelsen, eller en ubesvart post. */
@@ -402,13 +401,18 @@ function vurderingene(
   const poster = kravposterI(krav);
   const saerskilt = produktivitetspostI(krav);
   const uavklarte = uavklarteForPostene(u, sendt);
-  const innsigelsenStaar =
-    hovedvarselet && sendt === null && standpunktTilHovedvarseletFoer(u, sendt)?.iTide === false;
+  const ved = tidligereInnsigelser(u, 'vederlag', sendt);
+  const iTide = (hjemmel: '34.1.2' | '34.1.3', valgt: boolean | null) =>
+    medInnsigelsen(valgt, innsigelseneVed(ved, hjemmel), sendt !== null);
+  const saerskiltvalget = v.saerskilt ?? tomtSaerskilt();
   return definert({
-    hovedkrav_varslet_i_tide: hovedvarselet
-      ? (v.iTide ?? (innsigelsenStaar ? false : undefined))
-      : undefined,
-    ...(saerskilt ? saerskiltsvaret(v.saerskilt ?? tomtSaerskilt(), saerskilt) : {}),
+    hovedkrav_varslet_i_tide: hovedvarselet ? (iTide('34.1.2', v.iTide) ?? undefined) : undefined,
+    ...(saerskilt
+      ? saerskiltsvaret(
+          { ...saerskiltvalget, varsletITide: iTide('34.1.3', saerskiltvalget.varsletITide) },
+          saerskilt
+        )
+      : {}),
     kravposter: poster.length
       ? poster.map((post) =>
           kravpostsvaret(post, postvalget(v, post.betegnelse), u, sendt, innsigelsene, uavklarte)
@@ -492,8 +496,7 @@ export const standpunktet = <A extends Standpunkt['art']>(
  * Valgene i skjemaet for et nytt svar, fylt ut med standpunktene i svaret det erstatter, så
  * byggherren endrer det byggherren vil (HF-U29). Svaret på varselet for kravposten fylles ut som
  * det ble sendt; en innsigelse som står, gjentas uansett (`varseletIValgene`). Valget står tomt for
- * kravpostene i `velgesPaaNytt`: dem svaret sa at innsigelsen for en annen ikke gjelder (VS-U137 punkt
- * 12), og dem byggherren må ta stilling til (punkt 10). Begrunnelsene og forbeholdet skrives på nytt.
+ * kravpostene og bestemmelsene i `velgesPaaNytt` (`varsleneSomVelgesPaaNytt`). Begrunnelsene og forbeholdet skrives på nytt.
  */
 export function valgFraSvaret(
   svar: Svar,
@@ -505,10 +508,12 @@ export function valgFraSvaret(
     hvis: (s: Extract<Standpunkt, { art: A }>) => boolean
   ) => standpunktet(svar, art, hvis);
   const varselet = (hjemmel: string, gjelder?: string) =>
-    finn(
-      'rettidighet',
-      (s) => s.hjemmel === hjemmel && (gjelder === undefined || s.gjelder === gjelder)
-    )?.iTide ?? null;
+    velgesPaaNytt.has(gjelder ?? hjemmel)
+      ? null
+      : (finn(
+          'rettidighet',
+          (s) => s.hjemmel === hjemmel && (gjelder === undefined || s.gjelder === gjelder)
+        )?.iTide ?? null);
   const postvalg = (post: Kravpost): Postvalg => {
     const form = finn('oppgjoersform', (s) => s.gjelder === post.id);
     const godkjent = finn('beloep', (s) => !s.saerskilt && s.gjelder === post.id)?.godkjent;
@@ -519,7 +524,7 @@ export function valgFraSvaret(
       beloep,
       delbeloep: beloep === 'deler' ? visKroner(godkjent) : '',
       kreverTilbud: !!form?.kreverTilbud,
-      varsletITide: hjemmel && !velgesPaaNytt.has(post.id) ? varselet(hjemmel, post.id) : null,
+      varsletITide: hjemmel ? varselet(hjemmel, post.id) : null,
       tausOmVarselet: false,
       godtarJustering: finn('justering', (s) => s.gjelder === post.id)?.godtar ?? null,
     };

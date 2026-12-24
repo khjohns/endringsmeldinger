@@ -3,23 +3,23 @@
   punkt 34.3.3, i svaret på kravposten og i svaret på et varsel som står alene (designdelen i
   VS-U77: samme svarskjema). Svaret på varselet etter punkt 33.4, 34.1.2 og 34.1.3 som står alene
   har samme spørsmål som for punkt 34.3.3 (VS-U87 punkt 32, VS-U96 punkt 32). Punkt 34.4 er en
-  setning med en lenke (`system.md`, «Normalsvaret er en setning, unntaket en lenke»), og en innsigelse fra et tidligere svar gjentas til byggherren
-  gir den opp (VS-U77 punkt 9, 10 og 12). I svaret på varselet står varselet og justeringen i
-  hvert sitt punkt i brevet (`vis`), med punktet som overskrift og spørsmålet kort. I et svar lagt
-  til gjentas ikke en innsigelse som står, uten et valg: svaret kan gjenta innsigelsen, gi den
-  opp eller ikke si noe om varselet (`taus`, U-7 i BF-49). Spørsmålet og valgene: #3022.
-  Er det ikke avklart om innsigelsen gjelder kravposten, tar byggherren stilling (`uavklart`, VS-U137
-  punkt 5 og 10).
+  setning med en lenke (`system.md`, «Normalsvaret er en setning, unntaket en lenke»). Byggherrens
+  tidligere innsigelse står over spørsmålet som i `Kortsvar` (#3454). I svaret på varselet står varselet og
+  justeringen i hvert sitt punkt i brevet (`vis`), med punktet som overskrift og spørsmålet kort.
+  Spørsmålet og valgene: #3022. Er det ikke avklart om innsigelsen gjelder kravposten, tar byggherren
+  stilling til det (VS-U137 punkt 5 og 10).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { SvarbarVarselhjemmel } from '#kjerne/typer.ts';
+  import { erKravpostvarselhjemmel, type SvarbarVarselhjemmel } from '#kjerne/typer.ts';
+  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
+  import type { Innsigelsesvisning } from './innsigelser';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
-  import { IKKE_OMTALT } from './Kortsvar.svelte';
+  import Kortsvar from './Kortsvar.svelte';
+  import TidligereInnsigelse from './TidligereInnsigelse.svelte';
   import Valg from './Valg.svelte';
   import type { Brevref } from './lesing';
-  import type { UavklartInnsigelse } from '#lib/kjernesak/vederlagskrav.ts';
   import { LEGG_TIL, SKJEMA, VARSELSVARET } from './tekster';
 
   let {
@@ -28,7 +28,8 @@
     overskrift,
     hjemmel,
     foer,
-    uavklart = null,
+    innsigelsene = [],
+    post = '',
     varsletITide = $bindable(null),
     godtarJustering = $bindable(null),
     taus = $bindable(false),
@@ -64,11 +65,10 @@
       brev: Brevref | null;
       gjaldtIkke?: string | null;
     } | null;
-    /**
-     * Brevet innsigelsen sto i først, navnet på kravpostene den er gjort gjeldende for, og betegnelsen
-     * på denne.
-     */
-    uavklart?: (Omit<UavklartInnsigelse, 'dokument'> & { brev: Brevref; post: string }) | null;
+    /** Byggherrens tidligere innsigelser ved varselet (`innsigelseneISkjemaet`). */
+    innsigelsene?: readonly Innsigelsesvisning[];
+    /** Betegnelsen på kravposten, for spørsmålet om innsigelsen gjelder den. */
+    post?: string;
     varsletITide: boolean | null;
     godtarJustering: boolean | null;
     /** Svaret lagt til sier ikke noe om varselet (U-7 i BF-49). */
@@ -94,9 +94,12 @@
     vis?: 'begge' | 'varselet' | 'justeringen';
   } = $props();
 
-  const staar = $derived(foer?.iTide === false);
+  const hindrer = $derived(innsigelsenSomHindrer(innsigelsene));
+  const uavklart = $derived(
+    hindrer?.utfall === 'ta_stilling' && erKravpostvarselhjemmel(hindrer.hjemmel) ? hindrer : null
+  );
   const sagtFoer = $derived(
-    foer?.brev
+    foer?.iTide && foer.brev
       ? foer.gjaldtIkke
         ? SKJEMA.uavklart.gjaldtIkke(foer.brev, foer.gjaldtIkke)
         : SKJEMA.varseletITideFoer(foer.brev)
@@ -117,72 +120,24 @@
   ];
 </script>
 
-{#snippet gjentarInnsigelsen()}
-  <!-- VS-U77 punkt 9, 10 og 12: svaret gjentar innsigelsen til byggherren gir den opp. -->
-  <div class="setning">
-    <p id={`${varselId}-standpunkt`} aria-live="polite">
-      {#if varselTittel}<strong>{varselTittel}</strong>{/if}
-      {#if foer?.brev}{SKJEMA.innsigelsenStaar(foer.brev, hjemmel)}{/if}
-      {varsletITide === true ? SKJEMA.girOppInnsigelsen : SKJEMA.gjentarInnsigelsen}
-    </p>
-    <Knapp
-      variant="lenke"
-      iFlukt
-      aria-describedby={beskrivelsen}
-      onclick={() => (varsletITide = varsletITide !== true)}
-      >{varsletITide === true
-        ? SKJEMA.gjentaInnsigelsenKnapp
-        : SKJEMA.girOppInnsigelsenKnapp}</Knapp
-    >
-  </div>
-{/snippet}
-
-{#snippet tauseValget()}
-  <!-- U-7 i BF-49: tre valg uten forhåndsvalg, og brevet innsigelsen sto i under nei-svaret (#3082). -->
-  <Knapperad
-    navn={varselId}
-    spoersmaal={varselvalget.spoersmaal}
-    feil={varselFeil}
-    hjelp={foer?.brev ? SKJEMA.innsigelsenStaar(foer.brev, hjemmel) : undefined}
-    beskrevetAv={beskrevetAvVarselet}
-    valg={[
-      { verdi: 'i_tide', tekst: SKJEMA.ja },
-      {
-        verdi: 'for_sent',
-        tekst: varselvalget.nei,
-        ...(foer?.brev ? { merke: LEGG_TIL.somI(foer.brev) } : {}),
-      },
-      IKKE_OMTALT,
-    ]}
-    bind:verdi={
-      () => (taus ? 'taus' : varsletITide === null ? null : varsletITide ? 'i_tide' : 'for_sent'),
-      (x) => {
-        taus = x === 'taus';
-        varsletITide = x === 'i_tide' ? true : x === 'for_sent' ? false : null;
-      }
-    }
+{#snippet uavklartValget(x: Innsigelsesvisning)}
+  <TidligereInnsigelse
+    id={`${varselId}-standpunkt`}
+    innsigelsene={[x]}
+    {overskrift}
+    tittel={varselTittel}
+    {lagtTil}
   />
-{/snippet}
-
-{#snippet uavklartValget(x: NonNullable<typeof uavklart>)}
-  {@const innsigelsen = SKJEMA.uavklart.innsigelsen(x.brev, hjemmel, x.kravposter)}
-  <div class="setning">
-    <p id={`${varselId}-innsigelsen`}>
-      {#if varselTittel}<strong>{varselTittel}</strong>{/if}
-      {innsigelsen.foer}
-      <em>{SKJEMA.uavklart.kravposter(x.kravposter)}</em>{innsigelsen.etter}
-    </p>
-  </div>
   <Valg
     navn={varselId}
-    spoersmaal={SKJEMA.uavklart.spoersmaal(x.post, x.gjaldt)}
+    spoersmaal={SKJEMA.uavklart.spoersmaal(post, x.gjaldt)}
     feil={varselFeil}
-    beskrevetAv={[`${varselId}-innsigelsen`, beskrevetAvVarselet].filter(Boolean).join(' ')}
+    beskrevetAv={[`${varselId}-standpunkt`, beskrevetAvVarselet].filter(Boolean).join(' ')}
     lett
     stablet
     valg={[
-      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(x.post, hjemmel) },
-      { verdi: 'nei', tekst: SKJEMA.uavklart.nei(x.post, x.gjaldt) },
+      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(post, hjemmel) },
+      { verdi: 'nei', tekst: SKJEMA.uavklart.nei(post, x.gjaldt) },
       ...(lagtTil ? [{ verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet }] : []),
     ]}
     bind:verdi={
@@ -195,16 +150,38 @@
   />
 {/snippet}
 
-{#snippet innsigelsenFraFoer()}
+{#snippet varselspoersmaalet()}
   {#if uavklart}{@render uavklartValget(uavklart)}
-  {:else if lagtTil}{@render tauseValget()}
-  {:else}{@render gjentarInnsigelsen()}{/if}
+  {:else}
+    <Kortsvar
+      navn={varselId}
+      spoersmaal={varselvalget.spoersmaal}
+      valg={[
+        { verdi: true, tekst: SKJEMA.ja },
+        { verdi: false, tekst: varselvalget.nei },
+      ]}
+      bind:verdi={varsletITide}
+      bind:taus
+      {lagtTil}
+      kanTie={lagtTil && !!hindrer}
+      {innsigelsene}
+      {overskrift}
+      tittel={varselTittel}
+      valgfri={varselValgfri && !hindrer}
+      hjelp={sagtFoer}
+      feil={varselFeil}
+      beskrevetAv={[ogsaa3412 ? `${varselId}-hjelp` : undefined, beskrevetAvVarselet]
+        .filter(Boolean)
+        .join(' ') || undefined}
+    />
+  {/if}
 {/snippet}
 
-{#if hjemmel === '34.4' && (uavklart || staar)}
-  {@render innsigelsenFraFoer()}
+{#if hjemmel === '34.4' && hindrer}
+  {@render varselspoersmaalet()}
   {@render etterVarselet?.()}
 {:else if hjemmel === '34.4'}
+  <TidligereInnsigelse id={`${varselId}-innsigelsen`} {innsigelsene} {overskrift} />
   <div class="setning">
     <p id={`${varselId}-standpunkt`} aria-live="polite">
       {#if varselTittel}<strong>{varselTittel}</strong>{/if}
@@ -225,23 +202,7 @@
     <div class="betinget">
       {@render foranVarselet?.()}
       {#if ogsaa3412}<p id={`${varselId}-hjelp`}>{VARSELSVARET.ogsaa3412}</p>{/if}
-      {#if uavklart || staar}
-        {@render innsigelsenFraFoer()}
-      {:else}
-        <Knapperad
-          navn={varselId}
-          spoersmaal={varselvalget.spoersmaal}
-          valgfri={varselValgfri}
-          feil={varselFeil}
-          hjelp={sagtFoer}
-          beskrevetAv={ogsaa3412 ? `${varselId}-hjelp` : beskrevetAvVarselet}
-          valg={[
-            { verdi: true, tekst: SKJEMA.ja },
-            { verdi: false, tekst: varselvalget.nei },
-          ]}
-          bind:verdi={varsletITide}
-        />
-      {/if}
+      {@render varselspoersmaalet()}
       {@render etterVarselet?.()}
     </div>
   {/if}

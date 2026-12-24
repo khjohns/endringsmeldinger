@@ -46,8 +46,6 @@
   } from '#kjerne/frosset/brevtittel.ts';
   import {
     hjemmelenForVarselet,
-    innsigelsenGjelderIkke,
-    uavklarteForPostene,
     varseletSvaretPaa,
     varsleneIBrevet,
     varsleneIVederlagskravet,
@@ -71,6 +69,7 @@
   import Varslenesvar from './Varslenesvar.svelte';
   import Varselbrevsvar from './Varselbrevsvar.svelte';
   import Fristsvar from './Fristsvar.svelte';
+  import { varsleneSomVelgesPaaNytt } from './innsigelser';
   import { tomtFristsvar, valgFraFristsvaret } from './fristsvar';
   import Forholdssvar from './Forholdssvar.svelte';
   import { erTomtForholdssvar, tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
@@ -1140,7 +1139,10 @@
         forholdssvar,
         {
           erstatter: () => utkastene.forholdssvar.erstatter,
-          fyll: (f) => (utkastene.forholdssvar = f ? valgFraForholdssvaret(f) : tomtForholdssvar()),
+          fyll: (f) =>
+            (utkastene.forholdssvar = f
+              ? valgFraForholdssvaret(f, varsleneSomVelgesPaaNytt(u!, 'forhold', f.dokument))
+              : tomtForholdssvar()),
         },
         () => utenPaaberopelsen()
       ),
@@ -1155,10 +1157,7 @@
             ? valgFraSvaret(
                 f,
                 u!.spor.vederlag.gjeldendeKrav!,
-                new Set([
-                  ...innsigelsenGjelderIkke(u!, f.dokument).keys(),
-                  ...uavklarteForPostene(u!).keys(),
-                ])
+                varsleneSomVelgesPaaNytt(u!, 'vederlag', f.dokument)
               )
             : tomtSvar()),
       }),
@@ -1169,7 +1168,11 @@
         erstatter: () => utkastene.fristsvar.erstatter,
         fyll: (f) =>
           (utkastene.fristsvar = f
-            ? valgFraFristsvaret(f, u!.spor.frist.gjeldendeKrav!)
+            ? valgFraFristsvaret(
+                f,
+                u!.spor.frist.gjeldendeKrav!,
+                varsleneSomVelgesPaaNytt(u!, 'frist', f.dokument)
+              )
             : tomtFristsvar()),
       }),
     },

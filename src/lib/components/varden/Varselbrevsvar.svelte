@@ -19,6 +19,7 @@
   import Svarskjema from './Svarskjema.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
+  import { innsigelseneISkjemaet, innsigelseneVed } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     harStandpunkt,
@@ -357,6 +358,7 @@
       {@const id = `${uid}-${v.id}`}
       {@const x = varselvalget(valg, v.id)}
       {@const foer = standpunktetMedBrevet(u, v.foer)}
+      {@const innsigelsene = innsigelseneISkjemaet(u, VARSELSPOR[v.hjemmel], null, v.id)}
       {@const hovedvarseletFoer = standpunktetMedBrevet(u, v.hovedvarseletFoer)}
       {@const varseletGjelderHvis = gjelderHvis(v, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(v, 'justering')}
@@ -424,6 +426,7 @@
             overskrift={`${id}-sp`}
             hjemmel="34.1.2"
             foer={hovedvarseletFoer}
+            innsigelsene={innsigelseneVed(innsigelsene, '34.1.2')}
             bind:varsletITide={
               () => x.hovedvarseletITide ?? null, (y) => oppdater(v.id, { hovedvarseletITide: y })
             }
@@ -446,6 +449,7 @@
           overskrift={`${id}-sp`}
           hjemmel={v.hjemmel}
           {foer}
+          innsigelsene={innsigelseneVed(innsigelsene, v.hjemmel, v.id)}
           bind:varsletITide={() => x.varsletITide, (y) => oppdater(v.id, { varsletITide: y })}
           bind:godtarJustering={
             () => x.godtarJustering, (y) => oppdater(v.id, { godtarJustering: y })

@@ -1,0 +1,91 @@
+/**
+ * Byggherrens tidligere innsigelser i svarskjemaene (#3454), lest av kjernen med én funksjon for alle
+ * bestemmelsene (`tidligereInnsigelser`).
+ */
+
+import { erKravpostvarselhjemmel, type Innsigelseshjemmel, type Spor } from '#kjerne/typer.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
+import {
+  innsigelsenSomHindrer,
+  tidligereInnsigelser,
+  type TidligereInnsigelse,
+} from '#lib/kjernesak/innsigelser.ts';
+import { innsigelsenGjelderIkke } from '#lib/kjernesak/vederlagskrav.ts';
+import { brevet, type Brevref } from './lesing';
+
+/** Innsigelsen med brevet den først sto i. */
+export interface Innsigelsesvisning extends TidligereInnsigelse {
+  brev: Brevref;
+}
+
+/** Innsigelsene i svarskjemaet, for et svar sendt `sendt` på kravet eller varselet `svaretGjelder`. */
+export const innsigelseneISkjemaet = (
+  u: Utledning,
+  spor: Spor,
+  sendt: string | null = null,
+  svaretGjelder?: string
+): Innsigelsesvisning[] =>
+  tidligereInnsigelser(u, spor, sendt, svaretGjelder).map((x) => ({
+    ...x,
+    brev: brevet(u, x.dokument)!,
+  }));
+
+/** Innsigelsene ved varselet etter `hjemmel`, for kravposten eller varselet `gjelder` når den er oppgitt. */
+export const innsigelseneVed = <T extends TidligereInnsigelse>(
+  innsigelsene: readonly T[],
+  hjemmel: Innsigelseshjemmel | null,
+  gjelder?: string
+): T[] =>
+  innsigelsene.filter(
+    (x) => x.hjemmel === hjemmel && (gjelder === undefined || x.gjelder === gjelder)
+  );
+
+/** Svaret gjentar innsigelsen som står, uten at byggherren velger noe (VS-U96 punkt 9 og 34). */
+export const gjentarInnsigelsen = (
+  innsigelsene: readonly Pick<TidligereInnsigelse, 'utfall'>[],
+  lagtTil: boolean
+): boolean => !lagtTil && innsigelsenSomHindrer(innsigelsene)?.utfall === 'staar';
+
+/** Standpunktet til varselet: det byggherren har valgt, og ellers innsigelsen svaret gjentar. */
+export const medInnsigelsen = (
+  valgt: boolean | null,
+  innsigelsene: readonly Pick<TidligereInnsigelse, 'utfall'>[],
+  lagtTil: boolean
+): boolean | null => valgt ?? (gjentarInnsigelsen(innsigelsene, lagtTil) ? false : null);
+
+/**
+ * Innsigelsen «i tide» gir opp. Må byggherren ta stilling til den for en kravpost, er «i tide» et nei, og den
+ * er ikke gitt opp (VS-U137 punkt 12).
+ */
+export function innsigelsenSomGisOpp<T extends Pick<TidligereInnsigelse, 'utfall' | 'hjemmel'>>(
+  iTide: boolean | null,
+  innsigelsene: readonly T[]
+): T | null {
+  const x = innsigelsenSomHindrer(innsigelsene);
+  if (iTide !== true || !x) return null;
+  return x.utfall === 'staar' || !erKravpostvarselhjemmel(x.hjemmel) ? x : null;
+}
+
+/**
+ * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: dem byggherren må
+ * ta stilling til (VS-U137 punkt 10), og kravpostene brevet sa at innsigelsen for en annen ikke gjelder (punkt 12).
+ */
+export const varsleneSomVelgesPaaNytt = (u: Utledning, spor: Spor, dokument: string): Set<string> =>
+  new Set([
+    ...(spor === 'vederlag' ? innsigelsenGjelderIkke(u, dokument).keys() : []),
+    ...tidligereInnsigelser(u, spor)
+      .filter((x) => x.utfall === 'ta_stilling')
+      .map((x) => (erKravpostvarselhjemmel(x.hjemmel) ? x.gjelder : x.hjemmel)),
+  ]);
+
+/**
+ * Spørsmålet om varselet `varsel` og innsigelsen byggherren svarer på, så et valg i utkastet ikke blir stående
+ * når det er et annet (`foelgVarselspoersmaalet`, VS-U137 punkt 10).
+ */
+export function varselspoersmaalet(
+  varsel: string | undefined,
+  innsigelsene: readonly Pick<TidligereInnsigelse, 'utfall' | 'dokument'>[]
+): string {
+  const x = innsigelsenSomHindrer(innsigelsene);
+  return `${varsel} ${x ? `${x.utfall} ${x.dokument}` : 'i tide'}`;
+}

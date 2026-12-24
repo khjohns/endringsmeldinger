@@ -977,7 +977,10 @@ describe('innsigelsen mot kravet om antall dager etter punkt 33.6.1 i et nytt sv
     );
     // Et nytt svar fra løsningen, fylt ut fra det tause svaret, har innsigelsen (VS-U96 punkt 9).
     cleanup();
-    await svarskjemaet(etter, reaktiv(valgFraFristsvaret(gjeldendeSvar!, gjeldendeKrav!)));
+    await svarskjemaet(
+      etter,
+      reaktiv(valgFraFristsvaret(gjeldendeSvar!, gjeldendeKrav!, new Set()))
+    );
     expect(svaret(SPESIFISERINGEN, 'Nei, dagene begrenses')).toBeChecked();
     expect(screen.getByText(STAAR)).toBeInTheDocument();
   });
