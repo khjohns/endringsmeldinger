@@ -13,27 +13,39 @@ Til [utkast 8](vedtaket.md), 24.12.2026. Ett valg, fire steder der anbefalingen 
 | **A. Den står** (utkast 7) | Enige om 80 000 kr. Brevet vises ved siden av | Ikke enige |
 | **B. Regnes på nytt** | Ikke enige | Det samme |
 | **C. Løsningen velger ikke** | Partene må avklare | Det samme |
-| **D. Hver for seg (anbefalt)** | Enige om beløpet. Varselet er ikke avklart, og enigheten er betinget | Det samme |
+| **D. Hver for seg (anbefalt)** | Enige om 80 000 kr hvis varselet kom i tide | Det samme |
 
 | A | B | C | D |
 | --- | --- | --- | --- |
 | ![Den står](skisser/a-den-staar.png) | ![Regnes på nytt](skisser/b-regnes-paa-nytt.png) | ![Løsningen velger ikke](skisser/c-loesningen-velger-ikke.png) | ![Hver for seg](skisser/d-hver-for-seg.png) |
 
-**Hvorfor D:** De samme brevene gir det samme svaret. Partene beholder det de er enige om, og bare varselet er åpent. Slik er det alt når forholdet ikke er avklart.
+**Hvorfor D:** De samme brevene gir det samme svaret. D bruker det subsidiære svaret byggherren alt kan gi: «Varselet kom for sent, men vi godtar 80 000 kr hvis det kom i tide.» E-posten og innsigelsen sier det samme i to brev.
 
 **Hva som avklarer det:** Byggherren gir innsigelsen opp, og 80 000 kr gjelder. Eller totalentreprenøren godtar den, og summen er 0 kr når kravet er tapt.
 
-**Sterkest mot D:** Med A er 80 000 kr avklart. Med D er de ikke lenger det når byggherren legger til et gammelt brev. Totalentreprenøren kan ha innrettet seg, eller mene at brevet aldri kom fram. Løsningen viser derfor dagen det ble lagt til.
+**Sterkest mot D:** 80 000 kr var avklart fra 23. november, og er det ikke lenger etter 5. desember. Totalentreprenøren kan ha innrettet seg i de tolv dagene, eller mene at brevet aldri kom fram. Løsningen viser derfor dagen brevet ble lagt til.
 
-**Prøvd:** Alle forløp med opptil fem brev, i alle rekkefølger. Med A betyr rekkefølgen noe i 28 054 av 51 901. I noen av dem viser A en avsluttet sak, selv om byggherren har gitt en endringsordre. Med B, C og D betyr den ikke noe, unntatt for brev fra samme dag. De vises begge.
+**Prøvd:** Med A betyr rekkefølgen noe i 28 054 av 51 901 forløp med opptil fem brev. Med B, C og D betyr den ikke noe, unntatt for brev fra samme dag. De vises begge.
 
-**Hvor sikker:** 85 % på at rekkefølgen ikke bør bety noe. 75 % på D framfor B og C.
+**Hvor sikker:** 85 % på at rekkefølgen ikke bør bety noe. 80 % på D framfor B og C.
 
-**Du har svart før:** «Den står» 22.12, 23.12 og 24.12. D beholder det for beløpet, men beløpet regnes ikke som avklart.
+**Du har svart før:** «Den står» 22.12, 23.12 og 24.12. D endrer det: 80 000 kr vises fortsatt, men er ikke avklart. 23.12 svarte du også at et krav som er lagt til ved en feil, kan rettes, så enigheten gjelder igjen (OV-U149). Det forutsetter at et brev som legges til, kan endre en enighet.
 
-**Følger av D:**
-- #3482 må endres før den merges. En endringsordre gitt 9. oktober må stå, også når e-posten legges til etter at totalentreprenøren har påberopt forholdet på nytt 10. oktober.
-- Partene vises også som enige om beløpet når byggherren i det samme svaret sier at varselet kom for sent, og at 80 000 kr er riktig hvis det kom i tide. I dag er det ikke en godkjenning (70 %).
+### Det samme valget i #3482
+
+**Eksempel:** Totalentreprenøren godtar 7. oktober at byggherren har avslått forholdet. 9. oktober godkjenner byggherren det likevel i en e-post. 10. oktober påberoper totalentreprenøren forholdet på nytt i løsningen. E-posten legges til 12. oktober.
+
+| | Løsningen viser |
+| --- | --- |
+| **#3482 i dag** | Godkjenningen gjelder den første påberopelsen. Den nye venter på svar, og byggherren kan avslå den |
+| **Med B, C eller D** | Endringsordren er gitt 9. oktober og står. Det er det samme når e-posten legges til før 10. oktober |
+
+Velger du D, må #3482 endres før den merges. Velger du A, kan tilfellet stå som det er.
+
+### Det som følger av D
+
+- **Svar i løsningen:** Sier byggherren «for sent, men 300 000 kr hvis det kom i tide» til et krav på 300 000 kr, viser løsningen også «enige om 300 000 kr hvis varselet kom i tide». I dag viser den ikke enighet. Det skal fortsatt ikke regnes som en godkjenning av kravet.
+- **Ny frist, endringsordre, oppgjør, summer og forsering** må bare bruke det som er avklart. I dag forlenges fristen også når partene er enige under forutsetning av at forholdet blir avklart (GR-U39). Det skal ikke gjelde når varselet er åpent.
 
 ## 2. Skal byggherren kunne si alt om varselet før svaret på kravet?
 
@@ -91,7 +103,8 @@ Hele lista står i [usikkert.md](usikkert.md).
 
 1. **Varselet etter et trekk (valg 3 A).** Byggherren kan ha innrettet seg etter trekket. Fable er 80 % sikker for løsningen, og 60 % på hva en domstol ville sagt.
 2. **«Ikke varslet» og fristen i punkt 5.** Må byggherren si det uten ugrunnet opphold? Løsningen avgjør det ikke. Med punkt 2 kan de si det med en gang.
-3. **Forståelsen av D.** «Enige om beløpet» kan leses som at det blir betalt. Det må prøves på brukere.
+3. **Forståelsen av D.** «Enige om 80 000 kr hvis varselet kom i tide» ble forstått av én ny leser. Den må prøves på brukere.
 4. **Totalentreprenøren velger feil varsel.** Da kan kravet se for sent ut. Brukerprøven må vise om det skjer.
-5. **Hvilken dato som teller** når innsigelsen utvides, eller gjelder det samme brevet etter en ny bestemmelse. Begge vises.
-6. **Føringen** er skrevet for utkast 7. Flere vedtak må endres med D, blant annet OV-U143, OV-U123 og KA-U88.
+5. **«Vi godtar» til et svar som sier «for sent, men 300 000 kr hvis det kom i tide».** Totalentreprenøren godtar da også innsigelsen, og summen er 0 kr (KA-U88 punkt 7). En ny leser mente at de også kunne ha ment 300 000 kr. Skjemaet må vise summen før de sender.
+6. **Hvilken dato som teller** når innsigelsen utvides, eller gjelder det samme brevet etter en ny bestemmelse. Begge vises.
+7. **Føringen** er skrevet for utkast 7. Flere vedtak må endres med D, blant annet OV-U143, OV-U123 og KA-U88.

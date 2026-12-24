@@ -50,11 +50,13 @@ Svarene fra oppdragsgiver:
 | 5.8–5.9 Bare avsenderen kan si hva et brev er | OV-U123 punkt 2 |
 | 5.10 Den første datoen | 96-6a og 137-11a |
 | 5.11 Begge datoene vises | C3. For en kravpost til: Codex 1. For det samme brevet etter to bestemmelser: Fable 7, svar 2. Etter at den er gitt opp: 96-6c |
-| 6.1–6.2 Beløpet og varselet hver for seg | **F8 (1)**. R. T: Punkt 5 gjelder varselet, og svarplikten i 33.7 og 34.3.3 gjelder kravet. Samme form som for forholdet: KA-U88 punkt 6 og 12, GR-U26. Endrer KA-U88 punkt 2, 10 og 11 for et svar der beløpet stemmer og varselet er omtvistet |
-| 6.3 Når innsigelsen er åpen | Gitt opp: VS-U137 svar 1.1. Godtatt i et svar som nevner den: KA-U88 punkt 7. Godtatt uttrykkelig: **F8 (3)**, endrer svar 1.4 for det tilfellet. Hvilken bekreftelse som teller (Codex 7 nr. 2, Fable 7 nr. 4), faller bort |
-| 6.4–6.5 Betinget enighet, og et forbehold virker likt | Som KA-U88 punkt 12. For «ikke varslet»: 34.1.2 og 33.4 |
-| 6.6–6.7 Summen | Tapt: 32.2, 33.4, 33.6.2 og 34.1.2. Byggherrens tall: 88-1, 89V-8 og 96-30c, etter 33.6.1, 34.1.3 og 34.3.3. Uten et tall: 137-17 for 34.1.3, **F8 (5)** for de andre. Codex 7 nr. 1 og Fable 7 nr. 2 |
-| 6.8 En senere innsigelse | T: En part går ikke fra en enighet ved et senere brev. MM-U50 |
+| 6.1 Svaret gjelder bare hvis varselet kom i tide | **F8 (1)**. R. T: Punkt 5 gjelder varselet, og svarplikten i 33.7 og 34.3.3 gjelder kravet. Det er samme innhold som et subsidiært svar (KA-U88 punkt 2 og 7) |
+| 6.2 Når innsigelsen er åpen | Gitt opp: VS-U137 svar 1.1. Godtatt uttrykkelig: **F8 (3)**, endrer svar 1.4 for det tilfellet. Hvilken bekreftelse som teller (Codex 7 nr. 2, Fable 7 nr. 4), faller bort |
+| 6.3 Et svar som nevner innsigelsen | KA-U88 punkt 7 og svar 1.3 fra 23.12 |
+| 6.4 Når partene er enige | KA-U88 punkt 10. «Slik det var da»: R |
+| 6.5–6.6 «Enige hvis», ikke avklart, og et forbehold | **F8 (1)**. Samme form som for forholdet: KA-U88 punkt 12 og GR-U26. For «ikke varslet»: 34.1.2 og 33.4. GR-U39 og VS-U88 punkt 15 gjelder bare når det er forholdet som er åpent |
+| 6.7–6.8 Summen | Tapt: 32.2, 33.4, 33.6.2 og 34.1.2. Byggherrens tall: 88-1, 89V-8 og 96-30c, etter 33.6.1, 34.1.3 og 34.3.3. Uten et tall: 137-17 for 34.1.3, **F8 (5)** for de andre. Codex 7 nr. 1 og Fable 7 nr. 2 |
+| 6.9 En senere innsigelse | T: En part går ikke fra en enighet ved et senere brev. MM-U50 |
 | 7.1–7.2 Vise, ikke avgjøre | 96-4a, 97-1, 97-6 og 64-c. NS 8407 oppgir ikke et antall dager, og har ingen regel om trekk. «Mangler»: 34.1.2 og 33.4 sier at kravet er tapt når det ikke er varslet innen fristen |
 | 7.3 Trekket vises, og at varselet er ubesvart | [Svaret på 3 og 4](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470). Punkt 5 tredje ledd. Løsningen vet ikke når fristen er ute |
 | 8.1 Like regler | Punkt 5 tredje ledd, 33.4, 33.6.1 og 34.3.3 |

@@ -4,14 +4,16 @@ Del 1 av [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462
 
 ## Svaret
 
-**Anbefaling: Rekkefølgen skal ikke bety noe. Løsningen viser enighet om beløpet og svaret på varselet hver for seg, og leser begge av hva som er sagt og når det ble sagt.** Det er svaret ditt på valg 4, brukt i begge rekkefølgene: Enigheten om beløpet står, innsigelsen vises ved siden av, og løsningen avgjør ikke om enigheten omfatter den.
+**Anbefaling: Rekkefølgen skal ikke bety noe. Svaret på beløpet og svaret på varselet leses hver for seg, av hva som er sagt og når det ble sagt.** Så lenge innsigelsen er åpen, viser løsningen «enige om 80 000 kr hvis varselet kom i tide».
+
+**Det er ikke et nytt begrep.** Det er det subsidiære svaret byggherren alt kan gi i løsningen: «Varselet kom for sent, men vi godtar 80 000 kr hvis det kom i tide.» E-posten og innsigelsen sier det samme, bare i to brev.
 
 **Eksempel:** Byggherren gjør innsigelse 2. november, og godtar 80 000 kr i en e-post 20. november uten å nevne den.
 
 | | Godtakelsen legges til først | Innsigelsen legges til først |
 | --- | --- | --- |
 | **Den står** (utkast 7) | Enige om 80 000 kr | Ikke enige |
-| **Hver for seg** (anbefalt) | Enige om beløpet, 80 000 kr. Varselet er åpent | Det samme |
+| **Hver for seg** (anbefalt) | Enige om 80 000 kr hvis varselet kom i tide | Det samme |
 
 **Hvor sikker:** 85 % på at rekkefølgen ikke bør bety noe. 75 % på at «hver for seg» er den beste måten å vise det på.
 
@@ -24,7 +26,7 @@ Del 1 av [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462
 | **Den står** (utkast 7, OV-U143) | Et resultat som er vist, endres ikke av et eldre brev | 2 488 av 6 409 med opptil fire brev, 28 054 av 51 901 med opptil fem |
 | **Regnes på nytt** | Resultatet følger av hva som er sagt og når. En innsigelse svaret ikke nevner, hindrer enighet | Ingen, når brevene har ulik dato |
 | **Løsningen velger ikke** | Som over, men løsningen sier «må avklares» i stedet for «ikke enighet» | Ingen, når brevene har ulik dato |
-| **Hver for seg** (den fjerde) | Beløpet og varselet er to spørsmål. Partene kan være enige om det ene og ikke om det andre | Ingen, når brevene har ulik dato |
+| **Hver for seg** (den fjerde) | Beløpet og varselet er to spørsmål. Så lenge varselet er åpent, gjelder svaret på beløpet bare hvis varselet kom i tide | Ingen, når brevene har ulik dato |
 
 **Antakelsen de tre første deler:** Partene er enten enige eller ikke enige. Da må ett eldre brev snu hele svaret, eller ikke bety noe. Beviset i #3462 gjelder dette ene svaret. Deles det i to, står det partene er enige om, og bare det nye spørsmålet er åpent.
 
@@ -61,7 +63,7 @@ Alle forskjellene i «Den står» er av få typer. Tallene er forløp med opptil
 
 I de ni har byggherren sagt «Den står» og senere lagt til et eldre brev som gir innsigelsen opp. Da har de sagt to ulike ting, og det siste gjelder. Spørsmålet om hvilken bekreftelse som teller, faller bort med den siste regelen. «Innsigelsen er gitt opp» i skjemaet kan fortsatt gi en annen dag, fordi den er gitt opp den dagen.
 
-**2. Spør løsningen byggherren når de legger til det eldre brevet?** Ja, når det finnes et svar som ikke nevner innsigelsen. Med «Den står» betyr svaret ingenting: Byggherren sier at innsigelsen står, og enigheten er likevel uendret. Med «Hver for seg» er varselet åpent til byggherren gir innsigelsen opp eller totalentreprenøren godtar den.
+**2. Spør løsningen byggherren når de legger til det eldre brevet?** Ja, når det finnes et svar som ikke nevner innsigelsen. Med «Den står» betyr svaret ingenting: Byggherren sier at innsigelsen står, og enigheten er likevel uendret. Med «Hver for seg» er kravet ikke avklart før byggherren gir innsigelsen opp eller totalentreprenøren godtar den.
 
 **3. De tre hullene i «Regnes på nytt»:**
 
@@ -79,15 +81,25 @@ I de ni har byggherren sagt «Den står» og senere lagt til et eldre brev som g
 - Den som legger til brevene i feil rekkefølge, taper uten å vite det. Over er det byggherren, og 80 000 kr.
 - Med de andre modellene er sluttresultatet det samme. En part kan fortsatt vente med et gammelt brev, og oppgi en gammel dato. Derfor må løsningen vise dagen brevet ble lagt til.
 
+## Det subsidiære svaret i dag
+
+| Byggherren sier | Det løsningen viser i dag | Med «Hver for seg» |
+| --- | --- | --- |
+| I ett svar: «For sent, men 300 000 kr hvis det kom i tide.» Kravet er 300 000 kr | Ikke enige. Svaret er avslått prinsipalt (KA-U88 punkt 2, `godkjennerHeleKravet`) | Enige om 300 000 kr hvis varselet kom i tide |
+| I to brev, der godtakelsen legges til først | Enige om 300 000 kr | Det samme |
+| I to brev, der innsigelsen legges til først | Ikke enige | Det samme |
+
+**I dag gir det samme innholdet to bilder.** Det første er nærmest riktig, fordi kravet er omtvistet. Men det sier ikke at beløpet er det samme. «Enige hvis» sier begge deler. Det skal ikke regnes som en godkjenning av kravet, så kjernen i KA-U88 punkt 2 står.
+
 ## Hva modellen «Hver for seg» trenger
 
 1. **Beløpet:** Partene er enige når svaret godtar hele beløpet, eller når totalentreprenøren godtar svaret.
 2. **Varselet:** Innsigelsen er åpen til byggherren gir den opp, eller totalentreprenøren godtar et svar der svaret eller aksepten nevner den.
-3. **Til da er enigheten om beløpet betinget.** Den er det alt i dag til forholdet er avklart (KA-U88 punkt 6 og 12, GR-U26).
+3. **Til da er kravet ikke avklart.** Det samme gjelder alt i dag til forholdet er avklart (KA-U88 punkt 6 og 12, GR-U26).
 4. **Samme dag:** Kan to brev fra samme dag gi ulikt svar, viser løsningen begge, og avgjør ikke hva som kom først. Det er allerede regelen for noen tilfeller (IM-28 og OV-U104). Uten den betyr rekkefølgen noe i 13 194 av de 51 901 forløpene.
 5. **Et brev avvises ikke fordi saken har endret seg.** Avvises brev uten virkning, som i dag (OV-U123 punkt 10 og 16), betyr rekkefølgen fortsatt noe i 467 av 6 409 forløp.
 
-Punkt 4 og 5 gjelder alle modellene som leser datoen.
+Punkt 4 og 5 gjelder alle modellene som leser datoen. Rettes datoen for et svar, kan den nye datoen også endre om innsigelsen kom før eller etter det. Det følger av regelen, men er ikke prøvd.
 
 ## Hva hver part ser og taper
 
@@ -96,15 +108,30 @@ Punkt 4 og 5 gjelder alle modellene som leser datoen.
 | Den står | Taper innsigelsen i visningen hvis de legger til godtakelsen først | Beholder enigheten. Taper en endringsordre som legges til for sent |
 | Regnes på nytt | Beholder innsigelsen | Ser enigheten forsvinne, også om beløpet |
 | Løsningen velger ikke | Ser at noe må avklares | Ser at noe må avklares, men ikke hva de er enige om |
-| Hver for seg | Beholder innsigelsen, men ikke retten til å gå fra beløpet | Beholder enigheten om beløpet. 80 000 kr er ikke avklart før varselet er det |
+| Hver for seg | Beholder innsigelsen | Ser at beløpet er riktig hvis varselet kom i tide. 80 000 kr som var avklart, er det ikke lenger |
+
+## Hva som bygger på at partene er enige
+
+**Regel: Alt som regner med pengene eller dagene, leser «avklart».** «Enige hvis» er bare til visningen. Lest i `kjerne/` og vedtakene.
+
+| Hva | Hva det leser i dag | Med «Hver for seg» |
+| --- | --- | --- |
+| **Ny frist** (`forlengelseneISaken` og `enighetenOmDagene`) | En betinget enighet om dager teller som avtalt (VS-U88 punkt 15, GR-U39) | **Må lese «avklart» når det er varselet som er åpent.** Ellers forlenges fristen med dager byggherren sier er tapt |
+| **Endringsordren** (`gjengirEnigheten`, EO-U52) | Dagene i enigheten | Må lese «avklart». Endringsordren er byggherrens eget utsagn, så beløpet i den gjelder uansett |
+| **Oppgjøret og summene** (`kraveneErAvgjort`, `telling.ts`) | Bare en enighet som har virkning | Riktig når en åpen innsigelse hindrer virkningen |
+| **Aksepten** (`forutsetninger.ts`, `aksepten.ts`) | Avvises når enigheten er registrert | Må lese «avklart», så totalentreprenøren kan godta innsigelsen senere |
+| **Godtatt avslag på et bestridt krav** (`bestridelsen.ts`) | Enighet om et avslag | Berøres ikke. Det er ikke noe innsigelsen kan ta bort |
+| **Forsering** (`forseringKanVelges`, FO-U1 og FO-U10) | At byggherren prinsipalt har avslått dager, og at det ikke er registrert enighet | Må lese «avklart». Ellers mister totalentreprenøren valget om å forsere når partene er «enige hvis», selv om byggherren sier at dagene er tapt |
+
+**Tryggest:** Kjernen registrerer ikke enighet så lenge innsigelsen er åpen, som i dag. «Enige hvis» er en etikett visningen lager av det subsidiære svaret. Da kan ingen av regnereglene lese den ved en feil. Fristen, endringsordren, summene og forseringen trenger da ingen endring.
 
 ## Hva det koster i koden
 
 | Modell | Koden |
 | --- | --- |
-| Den står | Minst nå. Enigheten fryses i svaret (`sammenfallet` i `kjerne/frosset/standpunkt.ts`). Hvert nytt tilfelle trenger en egen regel, som i #3482 |
-| Regnes på nytt | Mest. Det frosne sammenfallet kan ikke lenger leses, og enigheten må utledes hver gang |
-| Hver for seg | `sammenfallet` leser bare beløpet, og trenger ikke innsigelsene. `enighetensVirkning` har alt verdien `betinget`, og leser varselet i tillegg til forholdet. Teksten i visningen og reglene i OV-U123 punkt 14 til 17 må endres. Lest i koden, ikke prøvd |
+| Den står | Minst nå. Enigheten fryses i svaret når det legges til (`sammenfallet` i `kjerne/frosset/standpunkt.ts`). Hvert nytt tilfelle trenger en egen regel, som i #3482 |
+| Regnes på nytt | Middels. Enigheten må i tillegg lese om en innsigelse var åpen da svaret ble sendt (`settEnighetene`), og ikke bare det frosne |
+| Hver for seg | Som «Regnes på nytt», og en etikett i visningen. Aksepten må kunne gjelde innsigelsen alene. Reglene i OV-U123 punkt 14 til 17 må endres. Lest i koden, ikke prøvd |
 
 Formatet kan endres til den første reelle hendelsen er skrevet (B-17).
 
@@ -113,26 +140,28 @@ Formatet kan endres til den første reelle hendelsen er skrevet (B-17).
 | Når | Svaret | Med anbefalingen |
 | --- | --- | --- |
 | 22.12, OV-U143 | Et brev som legges til, endrer ikke et svar, en enighet, et trekk, en endringsordre eller en lukking som står | Endres. Det partene har sagt, står. Det løsningen har regnet ut, kan endres |
-| 23.12, svar 1.4 | Godtok totalentreprenøren uten at innsigelsen var nevnt, er det ikke registrert enighet. Partene avklarer | Står i innhold: Varselet er åpent. Men enigheten om beløpet vises |
-| 23.12, svar 1.5, og 24.12, valg 4 B | Enigheten står, og innsigelsen vises ved siden av | Står for beløpet, nå i begge rekkefølgene. Beløpet regnes ikke som avklart |
+| 23.12, svar 1.4 | Godtok totalentreprenøren uten at innsigelsen var nevnt, er det ikke registrert enighet. Partene avklarer | Står. Løsningen viser «enige hvis», og kravet er ikke avklart |
+| 23.12, svar 1.5, og 24.12, valg 4 B | Enigheten står, og innsigelsen vises ved siden av | Endres. 80 000 kr vises fortsatt, men er ikke avklart |
+| 23.12, OV-U149 | Et krav lagt til ved en feil kan rettes til dokumentasjon, og enigheten om 100 000 kr gjelder da igjen | Stemmer med anbefalingen. Svaret forutsetter at et krav som legges til, kan endre en enighet |
 
 **Svar 1.4 og 1.5 peker hver sin vei:** I 1.4 har totalentreprenøren uttrykkelig godtatt, og det blir ikke enighet. I 1.5 har ingen godtatt noe etter innsigelsen, og enigheten står. Forskjellen er bare hvilket brev som ble lagt til først.
 
 ## Det som taler mot
 
-- **Innrettelsen.** Et vist resultat er noe partene bygger på, og «Den står» verner det. Men NS 8407 knytter ingen virkning til hva en løsning viser, og punkt 5 regner fristen fra mottaket. Har totalentreprenøren innrettet seg, er det et argument mellom partene uansett hva løsningen viser.
+- **Innrettelsen.** 80 000 kr var avklart i visningen fra 23. november til 5. desember, og er det ikke lenger. Et vist resultat er noe partene bygger på, og «Den står» verner det. Men NS 8407 knytter ingen virkning til hva en løsning viser, og punkt 5 regner fristen fra mottaket. Har totalentreprenøren innrettet seg, er det et argument mellom partene uansett hva løsningen viser.
 - **Et brev som ikke er mottatt.** Byggherren kan legge til et brev totalentreprenøren aldri fikk. Løsningen avgjør ikke det, men viser dagen det ble lagt til.
-- **To spørsmål er vanskeligere å forstå enn ett.** «Enige om beløpet» kan leses som «dette blir betalt». Visningen må si at varselet er åpent på samme linje. Det bør prøves på en bruker.
+- **«Enige» kan leses som «dette blir betalt».** En ny leser mente at «enige om beløpet, 80 000 kr» kunne leses slik, og at «enige om 80 000 kr hvis varselet kom i tide» var tydeligere. Den siste er derfor valgt. Den passer også for fristen og for en begrensning. Én leser er ikke en brukerprøve.
 - **Byggherrens krav til kanalen.** Konkurransegrunnlaget krever byggherrens skjema og prosjekthotellet for varsler og krav. Er løsningen den avtalte kanalen, kan et brev utenfor den ha mindre vekt. Det gjelder formen, som løsningen ikke avgjør.
 
 ## Verifikasjon og grenser
 
 - **Kjørt:** [`proeve/rekkefoelgen.ts`](proeve/rekkefoelgen.ts) (alle forløpene, om lag 20 sekunder) og [`proeve/svaret-i-skjemaet.ts`](proeve/svaret-i-skjemaet.ts).
+- **Utvidet:** Med ny kravpost på det samme varselet, delvis trekk og rettet dato for varselet betyr rekkefølgen noe i 5 860 av 20 013 forløp med «Den står». For fristen, der hver ny versjon av dagene er et nytt varsel, er det 3 259 av 9 946. Begge er kjørt med opptil fire brev. Det kom ingen nye typer.
 - **Forløpene:** Saken har fra før en påberopelse, to varsler og ett krav med to kravposter. Så følger ett til fem av 16 slags brev, hvert høyst én gang, i alle gyldige datorekkefølger og alle rekkefølger de kan legges til i.
 - **Brev fra løsningen** er prøvd med opptil fire brev. Er alle sendt fra løsningen, betyr rekkefølgen aldri noe. Det trengs ett brev som er lagt til.
 - **At de tre modellene ikke avhenger av rekkefølgen når datoene er ulike,** følger av at de bare leser datoen. Det er beviset i #3462, og ikke et funn i prøven.
 - **Svaret i skjemaet** er prøvd med seks slags brev, opptil fire i hvert forløp, og én innsigelse.
 - **Et nytt svar etter en betinget enighet** erstatter det første i prøven, som i KA-U88 punkt 13. Om byggherren kan gå ned på et beløp partene er enige om, er ikke vurdert.
-- **Ikke med:** fristen, flere saker i én endringsordre, retting av en dato, delvis trekk, og en ny kravpost på det samme varselet.
+- **Ikke med:** svaret på forespørselen (33.6.2), flere saker i én endringsordre, retting av datoen for byggherrens svar, og en innsigelse som er avgrenset til noen av kravpostene.
 - **Antall forløp er ikke sannsynlighet.** Hvor ofte et eldre brev legges til sist, er ikke kjent.
 - **Reglene er skrevet fra vedtakene.** De er ikke sammenlignet med kjernen, forløp for forløp.

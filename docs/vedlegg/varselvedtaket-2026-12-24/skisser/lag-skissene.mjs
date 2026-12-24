@@ -37,8 +37,7 @@ h2{font-size:14px;font-weight:600;margin:22px 0 10px}
 `;
 const s = (slag, tittel, ...linjer) => `<div class="status ${slag}"><b>${tittel}</b>${linjer.map((l) => `<div>${l}</div>`).join('')}</div>`;
 const enig = s('enig', 'Partene er enige om 80 000 kr', 'Fra 20. november 2026');
-const beloepet = s('enig', 'Partene er enige om beløpet, 80 000 kr', 'Fra 20. november 2026. Enigheten får virkning når varselet er avklart.');
-const varselet = s('aapen', 'Varselet er ikke avklart', 'Byggherren har gjort gjeldende at det kom for sent. Kravet er tapt hvis det er riktig.');
+const enigeHvis = s('aapen', 'Partene er enige om 80 000 kr hvis varselet kom i tide', 'Byggherren har gjort gjeldende at det kom for sent. Kravet er tapt hvis det er riktig.');
 const vedSidenAv = s('ikke', 'Brevet av 2. november er lagt til senere', 'Der gjør byggherren gjeldende at varselet kom for sent.');
 const ikkeEnige = s('ikke', 'Partene er ikke enige', 'Byggherren har gjort gjeldende at varselet kom for sent.');
 const avklares = s('aapen', 'Partene må avklare hva som gjelder', 'Byggherren gjorde 2. november gjeldende at varselet kom for sent, og godtok 20. november 80 000 kr.');
@@ -47,7 +46,7 @@ const modeller = {
   'a-den-staar': { foerst: enig + vedSidenAv, motsatt: ikkeEnige, avklart: ['80 000 kr', '0 kr'] },
   'b-regnes-paa-nytt': { foerst: ikkeEnige, motsatt: null, avklart: ['0 kr'] },
   'c-loesningen-velger-ikke': { foerst: avklares, motsatt: null, avklart: ['0 kr'] },
-  'd-hver-for-seg': { foerst: beloepet + varselet, motsatt: null, avklart: ['0 kr'] },
+  'd-hver-for-seg': { foerst: enigeHvis, motsatt: null, avklart: ['0 kr'] },
 };
 const fast = (t) => t.replace(/(\d) (?=\d{3}\b|kr\b)/g, '$1\u00a0');
 const side = (m) => `<!doctype html><meta charset="utf-8"><style>${css}</style>

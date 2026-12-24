@@ -17,7 +17,9 @@ Rekkefølgen er prøvd for seg i [rekkefoelgen.md](rekkefoelgen.md).
 | Dagene øker to ganger (Codex 3) | Løst av raden for 33.6.2 | Fable har rett i at løsningen ikke regner. Raden sier nå at den heller ikke avgjør hvilke dager det gjelder |
 | «Innvendinger mot justeringen» i 34.3.3 (Fable) | Holder | Ordlyden gjelder kravet, og raden følger den |
 
-**Leserne:** To nye lesere fikk bare teksten, uten eksemplene. Den første fikk 14 spørsmål og den andre 11. Fasiten er eksemplene, og økta har vurdert svarene selv. Ingen svar var feil, men den første leseren var usikker på åtte. Etter det ble åtte setninger rettet. Den andre var bare usikker på sidespørsmål i fem av svarene. To setninger i prinsipp 3 og 4 er rettet etter den andre leseren, og er ikke prøvd på nytt.
+**Leserne:** To nye lesere fikk bare teksten, uten eksemplene. Den første fikk 14 spørsmål og den andre 11. Fasiten er eksemplene, og økta har vurdert svarene selv. Ingen svar var feil, men den første leseren var usikker på åtte. Etter det ble åtte setninger rettet. Den andre var bare usikker på sidespørsmål i fem av svarene.
+
+**Tredje leser, etter at prinsipp 6 ble skrevet om:** Leseren så først fire linjer fra skjermen uten teksten. «Enige om beløpet, 80 000 kr. Varselet er ikke avklart» kunne leses som at pengene var sikret. «Enige om 80 000 kr hvis varselet kom i tide» var tydeligere, også for dager og for en begrensning. Så svarte leseren på åtte spørsmål uten feil, og var usikker på ett: om «Vi godtar» til et subsidiært svar også godtar innsigelsen. Prinsipp 6 sier det nå rett ut. Tre setninger er rettet etter den leseren, og er ikke prøvd på nytt.
 
 **Ikke gjort:** Radene i `radene.ts` og `aapne-punkter.ts` er ikke kjørt mot utkast 8. De prøver enigheten slik den var i utkast 7.
 

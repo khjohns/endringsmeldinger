@@ -1,6 +1,6 @@
 // Alle forløpene med opptil fem brev, i alle rekkefølgene de kan legges til i (#3462, del 1). Forsøkskode.
 // Reglene er skrevet fra vedtaket.md, OV-U123, OV-U143, OV-U144 og OV-U146, og ikke fra kjernen.
-//   node rekkefoelgen.ts [lengde]      standard er 5
+//   node rekkefoelgen.ts [lengde] [grunn | utvidet | frist]      standard er 5 og grunn
 
 /** I saken fra før: påberopelsen, varsel A og B, og krav 1 på 80 med P1 (50, varsel A) og P2 (30, varsel B). */
 const BREV = {
@@ -20,9 +20,32 @@ const BREV = {
   G2: 'BH: godtar hele krav 2, nevner ikke varselet',
   E: 'BH: godkjenner forholdet (en endringsordre)',
   V: 'BH: avslår forholdet',
+  // Bare i den utvidede prøven og i fristen.
+  K3: 'TE: krav 3, ny P3 på 20 som bygger på varsel A (samlet 100)',
+  K4: 'TE: krav 4, trekker P2 (samlet 50)',
+  G3: 'BH: godtar hele krav 3, nevner ikke varselet',
+  G4: 'BH: godtar hele krav 4, nevner ikke varselet',
+  R: 'TE: retter datoen for varsel A',
+  Ib2: 'BH: dagene i krav 2 ble krevd for sent',
 } as const;
 type Brev = keyof typeof BREV;
-const alle = Object.keys(BREV) as Brev[];
+const GRUNN = (Object.keys(BREV) as Brev[]).slice(0, 16);
+/**
+ * Fristen: Varsel A er varselet om fristforlengelse (33.4), og B er dagene i krav 1 (33.6.1). Krav 2 er et nytt varsel om dager.
+ * Tallene er da dager, og kravet er delt på to frister.
+ */
+const SETT = {
+  grunn: { brev: GRUNN, frist: false },
+  utvidet: { brev: [...GRUNN, 'K3', 'K4', 'G3', 'G4', 'R'] as Brev[], frist: false },
+  frist: { brev: [...GRUNN, 'Ib2', 'R'] as Brev[], frist: true },
+};
+let sett: (typeof SETT)[keyof typeof SETT] = SETT.grunn;
+/** Varslene kravet bygger på. */
+const BYGGER_PAA = { 1: ['A', 'B'], 2: ['A', 'B'], 3: ['A', 'B'], 4: ['A'] } as const;
+type Kravnr = keyof typeof BYGGER_PAA;
+const KRAVET: Partial<Record<Brev, Kravnr>> = { K2: 2, K3: 3, K4: 4 };
+/** Kravet svaret viser til. */
+const PAA: Partial<Record<Brev, Brev>> = { G2: 'K2', G3: 'K3', G4: 'K4', Ib2: 'K2' };
 /** Svaret aksepten viser til. */
 const GODTAR: Partial<Record<Brev, Brev>> = { Ag: 'G', Ad: 'D', Adn: 'D', Af: 'V' };
 
@@ -30,20 +53,22 @@ type Varsel = 'A' | 'B';
 interface Enighet { om: Brev; sum: number; beloepFra: Brev; /** Innsigelser som sto, og som verken svaret eller aksepten nevner. */ aapne: Varsel[]; godtatt: Varsel[]; helFra: Brev | null }
 interface Sak {
   forholdet: 'venter' | 'avslått' | 'endringsordre' | 'avsluttet' | 'trukket'; forholdetAv: Brev | null;
-  krav: 1 | 2 | null; svar: Brev | null; innsigelser: Record<Varsel, Brev | null>; enighet: Enighet | null;
+  krav: Kravnr | null; svar: Brev | null; innsigelser: Record<Varsel, Brev | null>; enighet: Enighet | null;
+  /** Datoen for varsel A er rettet etter det byggherren sist sa om varselet, så løsningen spør (prinsipp 4). */
+  spoer: boolean;
 }
-const START: Sak = { forholdet: 'venter', forholdetAv: null, krav: 1, svar: null, innsigelser: { A: null, B: null }, enighet: null };
+const START: Sak = { forholdet: 'venter', forholdetAv: null, krav: 1, svar: null, innsigelser: { A: null, B: null }, enighet: null, spoer: false };
 /** Varslene med en innsigelse som står. Med «Den står» ses det bort fra en innsigelse som ble lagt til etter enigheten om svaret `om`. */
 const staar = (s: Sak, bortFra: readonly string[] = [], om?: Brev): Varsel[] =>
-  (['A', 'B'] as const).filter((v) => s.innsigelser[v] !== null && !bortFra.includes(`${s.innsigelser[v]} ${om}`));
+  (['A', 'B'] as const).filter((v) => s.innsigelser[v] !== null && (s.krav === null || (BYGGER_PAA[s.krav] as readonly Varsel[]).includes(v)) && !bortFra.includes(`${s.innsigelser[v]} ${om}`));
 const ferdig = (e: Enighet, brev: Brev): Enighet => ({ ...e, helFra: e.aapne.length ? null : (e.helFra ?? brev) });
 
 /** Hva ett utsagn gjør med saken, når utsagnene leses etter datoen. */
 function les(s: Sak, b: Brev, bortFra: readonly string[] | null = null): Sak {
-  const innsigelse = (v: Varsel): Sak => ({ ...s, innsigelser: { ...s.innsigelser, [v]: s.innsigelser[v] ?? b } });
-  const svar = (paa: 1 | 2, sum: number, alt: boolean, nevner: Varsel[]): Sak => {
+  const innsigelse = (v: Varsel): Sak => ({ ...s, spoer: v === 'A' ? false : s.spoer, innsigelser: { ...s.innsigelser, [v]: s.innsigelser[v] ?? b } });
+  const svar = (paa: Kravnr, sum: number, alt: boolean, nevner: Varsel[]): Sak => {
     let n = s;
-    for (const v of nevner) n = { ...n, innsigelser: { ...n.innsigelser, [v]: n.innsigelser[v] ?? b } };
+    for (const v of nevner) n = { ...n, spoer: v === 'A' ? false : n.spoer, innsigelser: { ...n.innsigelser, [v]: n.innsigelser[v] ?? b } };
     if (s.krav !== paa || s.enighet?.helFra) return n;
     // Et svar med en innsigelse er ikke uten forbehold. Uten: enighet om beløpet når svaret godtar alt.
     const aapne = staar(n, bortFra ?? [], b);
@@ -57,16 +82,22 @@ function les(s: Sak, b: Brev, bortFra: readonly string[] | null = null): Sak {
   };
   switch (b) {
     case 'Ia': return innsigelse('A');
-    case 'Ib': return innsigelse('B');
+    // I fristen er dagene i krav 2 et nytt varsel, så innsigelsen mot dagene i krav 1 gjelder ikke dem (33.6.1).
+    case 'Ib': return sett.frist && s.krav !== 1 ? s : innsigelse('B');
+    case 'Ib2': return s.krav === 2 ? innsigelse('B') : s;
+    case 'R': return s.innsigelser.A === null ? s : { ...s, spoer: true };
     case 'Oa': {
       const e = s.enighet && !s.enighet.helFra ? ferdig({ ...s.enighet, aapne: s.enighet.aapne.filter((v) => v !== 'A') }, b) : s.enighet;
-      return { ...s, innsigelser: { ...s.innsigelser, A: null }, enighet: e };
+      return { ...s, spoer: false, innsigelser: { ...s.innsigelser, A: null }, enighet: e };
     }
-    case 'K2': return s.krav === 1 ? { ...s, krav: 2, svar: null, enighet: null } : s;
+    case 'K2': case 'K3': case 'K4':
+      return s.krav === null ? s : { ...s, krav: KRAVET[b]!, svar: null, enighet: null, innsigelser: sett.frist ? { ...s.innsigelser, B: null } : s.innsigelser };
     case 'G': return svar(1, 80, true, []);
     case 'Gn': return svar(1, 80, true, ['A']);
     case 'D': return svar(1, 50, false, []);
     case 'G2': return svar(2, 100, true, []);
+    case 'G3': return svar(3, 100, true, []);
+    case 'G4': return svar(4, 50, true, []);
     case 'Ag': return godta(80, false);
     case 'Ad': return godta(50, false);
     case 'Adn': return godta(50, true);
@@ -94,17 +125,17 @@ function vis(s: Sak, m: Modell): string {
     : m === 'Løsningen velger ikke' ? `avklares: ${e.om} mot ${e.aapne}`
     : m === 'Hver for seg' ? `beløpet: enige om ${e.sum} fra ${e.beloepFra}; varselet: ${e.aapne} åpent`
     : `krav ${s.krav} uten enighet`;
-  return `${s.forholdet}${s.forholdet === 'venter' && s.forholdetAv ? ' (ny påberopelse)' : ''} | ${vederlag} | ${inns}`;
+  return `${s.forholdet}${s.forholdet === 'venter' && s.forholdetAv ? ' (ny påberopelse)' : ''} | ${vederlag} | ${inns}${s.spoer ? ' (spør)' : ''}`;
 }
 
-const INNSIGELSER: readonly Brev[] = ['Ia', 'Ib', 'Gn'];
+const INNSIGELSER: readonly Brev[] = ['Ia', 'Ib', 'Gn', 'Ib2'];
 /** Om brevene kan ha vært sendt i denne rekkefølgen: En aksept kommer etter svaret, en ny påberopelse etter at den første falt bort. */
 function gyldig(f: readonly Brev[]): boolean {
   const har = (b: Brev, i: number) => f.indexOf(b) >= 0 && f.indexOf(b) < i;
   return f.every((b, i) => {
     if (GODTAR[b] && !har(GODTAR[b]!, i)) return false;
     if (b === 'P') return har('T', i) || har('Af', i);
-    if (b === 'G2') return har('K2', i);
+    if (PAA[b]) return har(PAA[b]!, i);
     if (b === 'Oa') return har('Ia', i) || har('Gn', i);
     if (b === 'Adn') return INNSIGELSER.some((x) => har(x, i));
     return true;
@@ -113,7 +144,7 @@ function gyldig(f: readonly Brev[]): boolean {
 /** Et brev kan ikke legges til før det brevet det viser til: svaret aksepten godtar, innsigelsene den nevner, og kravet svaret gjelder. */
 const viserTil = (b: Brev, f: readonly Brev[]): Brev[] => [
   ...(GODTAR[b] ? [GODTAR[b]!] : []),
-  ...(b === 'G2' ? (['K2'] as const) : []),
+  ...(PAA[b] ? [PAA[b]!] : []),
   ...(b === 'Adn' ? INNSIGELSER.filter((x) => f.includes(x) && f.indexOf(x) < f.indexOf(b)) : []),
 ];
 
@@ -186,7 +217,7 @@ function hvemKanVelge(f: readonly Brev[], r: Forskjell): Set<string> {
 export function medAvvisninger(f: readonly Brev[]): Set<string> {
   const krever = f.map((b) => viserTil(b, f).reduce((m, x) => m | (1 << f.indexOf(x)), 0));
   const ut = new Set<string>();
-  const kan = (b: Brev) => !INNSIGELSER.includes(b) && b !== 'Oa';
+  const kan = (b: Brev) => !INNSIGELSER.includes(b) && b !== 'Oa' && b !== 'R';
   const gaa = (sett: number, virker: number) => {
     if (sett === (1 << f.length) - 1) return void ut.add(vis(f.reduce((s, b, i) => (virker & (1 << i) ? les(s, b) : s), START), 'Hver for seg'));
     for (let i = 0; i < f.length; i++) {
@@ -202,18 +233,19 @@ export function medAvvisninger(f: readonly Brev[]): Set<string> {
 const FIN = (f: readonly Brev[]) => f.join(' → ');
 export function* forloepene(lengde: number, f: Brev[] = []): Generator<Brev[]> {
   if (f.length && gyldig(f)) yield f;
-  if (f.length < lengde) for (const b of alle) if (!f.includes(b) && gyldig([...f, b])) yield* forloepene(lengde, [...f, b]);
+  if (f.length < lengde) for (const b of sett.brev) if (!f.includes(b) && gyldig([...f, b])) yield* forloepene(lengde, [...f, b]);
 }
 /** De korteste forløpene med forskjellen: Tas et brev bort, er forskjellen borte. */
 const minste = (funn: Map<string, Brev[]>) => [...funn.values()].filter((f) => f.every((_, i) => !funn.has(FIN(f.filter((_, j) => j !== i)))));
 
 /** Typene: hva som ble holdt fast, og hva slags eldre brev som ville endret det. */
-const slag = (b: Brev) => INNSIGELSER.includes(b) ? 'en eldre innsigelse' : b === 'K2' ? 'et eldre krav' : b === 'T' ? 'et eldre trekk' : b === 'P' ? 'en eldre påberopelse'
+const slag = (b: Brev) => INNSIGELSER.includes(b) ? 'en eldre innsigelse' : KRAVET[b] ? 'et eldre krav' : b === 'R' ? 'en eldre retting' : b === 'T' ? 'et eldre trekk' : b === 'P' ? 'en eldre påberopelse'
   : b === 'E' ? 'en eldre endringsordre' : b === 'V' ? 'et eldre avslag' : b === 'Af' ? 'en eldre aksept av avslaget' : b === 'Oa' ? 'et eldre brev som gir opp innsigelsen' : GODTAR[b] ? 'en eldre aksept' : 'et eldre svar på kravet';
 const typen = (h: string) => { const [hva, b] = h.split(' mot '); return `${hva} mot ${slag(b as Brev)}`; };
 
 if (import.meta.main) {
   const lengde = Number(process.argv[2] ?? 5);
+  sett = SETT[(process.argv[3] ?? 'grunn') as keyof typeof SETT];
   const antall = Array(lengde + 1).fill(0), rekker = Array(lengde + 1).fill(0);
   const denStaarFunn = new Map<string, Brev[]>(), holdtFunn = new Map<string, Forskjell>();
   const sammeDag: Record<string, Map<string, Brev[]>> = { 'Regnes på nytt': new Map(), 'Løsningen velger ikke': new Map(), 'Hver for seg': new Map() };

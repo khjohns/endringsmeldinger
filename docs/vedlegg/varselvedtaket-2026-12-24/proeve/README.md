@@ -12,6 +12,8 @@ Forsøkskode (#3462). Ikke en del av løsningen. `fasit.ts`, `rader.jsonl` og ra
 node radene.ts
 node aapne-punkter.ts
 node rekkefoelgen.ts 5
+node rekkefoelgen.ts 4 utvidet
+node rekkefoelgen.ts 4 frist
 node svaret-i-skjemaet.ts
 ```
 

@@ -1,6 +1,6 @@
 # Til føringen av vedtaket
 
-> **24.12:** Fila er skrevet for utkast 7. Med [utkast 8](vedtaket.md) må også OV-U143, OV-U123 punkt 14, 16 og 17, KA-U88 punkt 2, 10 og 11, og VS-U88 punkt 6 endres. Planen rettes når valgene i [framleggingen](framlegging-8.md) er tatt.
+> **24.12:** Fila er skrevet for utkast 7. Med [utkast 8](vedtaket.md) må også OV-U143, OV-U123 punkt 14, 16 og 17, KA-U88 punkt 10 og 11, GR-U39, og VS-U88 punkt 6 og 15 endres eller avgrenses. Planen rettes når valgene i [framleggingen](framlegging-8.md) er tatt.
 
 Utkast 7, 24.12.2026. Planen hører til [vedtaket](vedtaket.md), men er ikke en del av det. Ingenting her er ført eller bygget.
 
