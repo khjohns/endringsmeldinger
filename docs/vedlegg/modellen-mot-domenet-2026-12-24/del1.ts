@@ -1,5 +1,6 @@
 // Del 1: kjører setningene i setninger.ts mot modellen.   node del1.ts [-v]
-import { SETNINGER } from './setninger.ts';
+import { readFileSync } from 'node:fs';
+import { SETNINGER as FOERST, TILLEGG } from './setninger.ts';
 import { BH, godtar, krever, les, omBeloepet, omForholdet, omVarselet, paaberoper, paaberoperEndring, post, TE, trekker } from './modellen.ts';
 
 /**
@@ -9,6 +10,7 @@ import { BH, godtar, krever, les, omBeloepet, omForholdet, omVarselet, paaberope
 type Utfall = 'lik' | 'ulik' | 'utledbar' | 'ingen plass';
 type Proeve = { nr: number; les: () => unknown; ventet: unknown } | { nr: number; utfall: 'utledbar' | 'ingen plass'; hvorfor: string };
 
+const SETNINGER = [...FOERST, ...TILLEGG];
 const VED = (belop = 300_000, v = 'K1') => krever('vederlag', v, post('P', belop));
 const FRI = (dager = 20, v = 'D1') => krever('frist', v, post('D', dager, '33.4:D1', '33.6.1:D1'));
 const f = TE('2027-01-12', paaberoper()), k = TE('2027-01-20', VED()), d = TE('2027-01-22', FRI());
@@ -127,6 +129,14 @@ const PROEVER: Record<string, Proeve[]> = {
   ],
   S24: [{ nr: 0, les: () => s24().frist.sum, ventet: 0 }, { nr: 1, les: () => s24().frist.avklart, ventet: null }],
   S25: [{ nr: 0, les: () => s25().vederlag.sum, ventet: 200_000 }, { nr: 1, les: () => s25().vederlag.uenige, ventet: ['kran'] }, { nr: 2, les: () => s25().forholdet, ventet: 'godkjent' }],
+  S26: [{ nr: 0, les: () => les(f, k, BH('2027-02-01', omForholdet('ja'), kr(200_000)), TE('2027-02-10', godtarKr()), BH('2027-03-01', kr(100_000))).vederlag.enige, ventet: null }],
+  S27: [
+    {
+      nr: 0,
+      les: () => les(f, TE('2027-01-22', krever('frist', 'D1', post('slutt', 20), post('del', 10))), BH('2027-02-01', omForholdet('ja'), omBeloepet('D1', 'slutt', 20), omBeloepet('D1', 'del', 10))).frist.sum,
+      ventet: { slutt: 20, del: 10 },
+    },
+  ],
 };
 
 const verst: Utfall[] = ['ulik', 'ingen plass', 'utledbar', 'lik'];
@@ -148,4 +158,7 @@ for (const s of SETNINGER) {
   for (const [y, tekst] of linjer) if (y !== 'lik' || process.argv.includes('-v')) console.log(`   ${y}: ${tekst}`);
 }
 console.log(`\nDel 1: ${SETNINGER.length} setninger. ${verst.map((x) => `${x}: ${antall[x].length} (${antall[x].join(' ')})`).join('. ')}`);
-process.exitCode = antall.ulik.length ? 1 : 0;
+const kjente = Object.values(JSON.parse(readFileSync(new URL('./kjente-avvik.json', import.meta.url), 'utf8')).setninger as Record<string, { forloep: string[] }>).flatMap((x) => x.forloep);
+const nye = antall.ulik.filter((id) => !kjente.includes(id)), rettet = kjente.filter((id) => !antall.ulik.includes(id));
+console.log(`Nye avvik: ${nye.join(' ') || 'ingen'}. Rettet siden sist: ${rettet.join(' ') || 'ingen'}.`);
+process.exitCode = nye.length ? 1 : 0;

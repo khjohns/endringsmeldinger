@@ -1,0 +1,138 @@
+{
+  "setninger": {
+    "forsering": {
+      "hva": "Punkt 11: Det kan forseres for dagene byggherren har avslått, ikke for dem som ikke er avklart (33.8, FO-U10 punkt 1).",
+      "forloep": [
+        "S23"
+      ]
+    },
+    "beløpet hvis varselet kom i tide": {
+      "hva": "Byggherrens subsidiære dager vises ikke før partene er enige om dem (KA-09, FO-U10).",
+      "forloep": [
+        "S11"
+      ]
+    },
+    "flere frister": {
+      "hva": "Punkt 8 sier at et fristkrav er én kravpost. Et krav har dager for hver frist og ingen sum (KA-57).",
+      "forloep": [
+        "S27"
+      ]
+    }
+  },
+  "forløp": {
+    "frafallet": {
+      "hva": "GR-33: Forholdet er avklart ved frafallet også mens en ny påberopelse venter på svar (GR-U41 punkt 3, GR-U34 punkt 12). Skal rettes, eller spørres om.",
+      "forloep": {
+        "F-MM-G42": [
+          "steg 2: forhold_avklart ventet true, modellen false",
+          "steg 2: frafalt ventet true, modellen false",
+          "steg 2: enighet.vederlag.virkning ventet \"virksom\", modellen \"betinget\"",
+          "steg 3: kravene_avgjort ventet true, modellen false"
+        ]
+      }
+    },
+    "beløpet hvis varselet kom i tide": {
+      "hva": "Byggherrens svar vises ikke når det gjelder et annet tilfelle enn det som gjelder nå.",
+      "forloep": {
+        "F-MM-D": [
+          "steg 3: gjeldende_svar.frist ventet true, modellen false"
+        ],
+        "F-3222-1": [
+          "steg 2: gjeldende_svar.frist ventet true, modellen false"
+        ]
+      }
+    },
+    "uten et tall": {
+      "hva": "Avgjort 24.12: Uten et tall er det ikke enighet (før GR-U38, KA-18d).",
+      "forloep": {
+        "F-3222-2": [
+          "steg 3: enighet.frist ventet \"enige\", modellen \"ikke enige\""
+        ]
+      }
+    },
+    "enighet uten virkning": {
+      "hva": "Samme virkning. Enigheten er strøket, før var den «uten virkning» (GR-U34 punkt 12, KA-26).",
+      "forloep": {
+        "F-MM-A5a": [
+          "steg 1: enighet.vederlag.virkning ventet \"uten_virkning\", modellen \"ikke enige\"",
+          "steg 1: enighet.vederlag.utfall.beloep ventet 70000, modellen null",
+          "steg 1: enighet.frist.virkning ventet \"uten_virkning\", modellen \"ikke enige\""
+        ],
+        "F-MM-B2": [
+          "steg 2: enighet.vederlag.virkning ventet \"uten_virkning\", modellen \"ikke enige\""
+        ],
+        "F-MM-B3": [
+          "steg 2: enighet.vederlag.virkning ventet \"uten_virkning\", modellen \"ikke enige\""
+        ],
+        "F-MM-U20j": [
+          "steg 3: enighet.vederlag ventet \"enige\", modellen \"ikke enige\"",
+          "steg 3: enighet.vederlag.virkning ventet \"uten_virkning\", modellen \"ikke enige\""
+        ]
+      }
+    },
+    "subsidiært til nytt svar": {
+      "hva": "Samme virkning. Modellen sier «hvis forholdet gir rett» og «venter på svar», ikke «subsidiært» (GR-U1, GR-U34 punkt 14).",
+      "forloep": {
+        "F-MM-A5b": [
+          "steg 1: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-MM-S342": [
+          "steg 2: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\"",
+          "steg 3: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-MM-S342b": [
+          "steg 2: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-MM-G23": [
+          "steg 1: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\"",
+          "steg 1: subsidiaer_aarsaker.frist ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-MM-G24": [
+          "steg 2: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\"",
+          "steg 2: subsidiaer_aarsaker.frist ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-MM-G27": [
+          "steg 1: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\"",
+          "steg 1: subsidiaer_aarsaker.frist ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-MM-G28": [
+          "steg 6: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\"",
+          "steg 6: subsidiaer_aarsaker.frist ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-MM-G31": [
+          "steg 1: subsidiaer_aarsaker.vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-GR-01": [
+          "steg 4: er_subsidiaert_vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\"",
+          "steg 4: er_subsidiaert_frist ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-GR-04": [
+          "steg 4: er_subsidiaert_vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\"",
+          "steg 4: er_subsidiaert_frist ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-GR-05": [
+          "steg 4: er_subsidiaert_vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\"",
+          "steg 4: er_subsidiaert_frist ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-GR-08": [
+          "steg 3: er_subsidiaert_vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ],
+        "F-GR-21": [
+          "steg 4: er_subsidiaert_vederlag ventet \"subsidiært\", modellen \"ikke subsidiært\""
+        ]
+      }
+    },
+    "foreldet forventning": {
+      "hva": "Forventningen i bevis-saker.json er eldre enn vedtaket: KA-10 etter HF-U35 (saken er ikke avsluttet), og EO-03 etter OV-U3 (et spor uten krav hindrer ikke at kravene er avgjort).",
+      "forloep": {
+        "F-KA-10": [
+          "steg 7: grunnlag.status ventet \"enige om avslaget\", modellen \"godkjent\"",
+          "steg 7: overordnet_status ventet \"avsluttet\", modellen \"åpen\""
+        ],
+        "F-EO-03": [
+          "steg 2: overordnet_status ventet false, modellen true"
+        ]
+      }
+    }
+  }
+}

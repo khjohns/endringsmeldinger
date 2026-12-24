@@ -394,3 +394,33 @@ export const SETNINGER: Setning[] = [
     ],
   },
 ];
+
+/** Lagt til etter at modellen var lest: S26 fordi en innlagt feil ikke ble fanget, og S27 fra lesingen av reglene (KA-57). */
+export const TILLEGG: Setning[] = [
+  {
+    id: 'S26',
+    setning: 'Sier byggherren et nytt beløp etter at det forrige er godtatt, er ikke det nye godtatt.',
+    reaksjon: 'TE: «Jeg godtok 200 000, ikke 100 000.»',
+    kilde: ['KA-U88 punkt 13', 'MM-U50', 'HF-U36 punkt 8'],
+    forloep: [
+      paaberoper,
+      krever300,
+      BH('2027-02-01', 'sier ja til forholdet, og 200 000 kr'),
+      TE('2027-02-10', 'godtar beløpet på 200 000 kr'),
+      BH('2027-03-01', 'svarer 100 000 kr'),
+    ],
+    forventet: [{ spoersmaal: 'Er partene enige om 100 000 kr?', svar: 'nei' }],
+  },
+  {
+    id: 'S27',
+    setning: 'Dager for to frister legges ikke sammen.',
+    reaksjon: 'BH: «20 dager på sluttfristen og 10 på delfristen er ikke 30 dager.»',
+    kilde: ['KA-57', 'VS-U88 (KA-U74)'],
+    forloep: [
+      paaberoper,
+      TE('2027-01-22', 'krever 20 dager på sluttfristen og 10 dager på delfristen'),
+      BH('2027-02-01', 'sier ja til forholdet og til dagene'),
+    ],
+    forventet: [{ spoersmaal: 'Hvor mange dager er partene enige om?', svar: '20 for sluttfristen og 10 for delfristen' }],
+  },
+];

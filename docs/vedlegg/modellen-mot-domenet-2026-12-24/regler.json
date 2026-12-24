@@ -1,0 +1,455 @@
+{
+  "KA-01": {
+    "svar": "samme"
+  },
+  "KA-02": {
+    "svar": "samme",
+    "hvorfor": "Når brevene er sendt på ulike dager. Er begge sendt fra løsningen samme dag, svarer modellen «ikke avklart»."
+  },
+  "KA-03": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "KA-04": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "KA-05": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "KA-06": {
+    "svar": "samme"
+  },
+  "KA-07": {
+    "svar": "samme"
+  },
+  "KA-08a": {
+    "svar": "samme"
+  },
+  "KA-08b": {
+    "svar": "samme"
+  },
+  "KA-09": {
+    "svar": "annet, avgjort 24.12",
+    "hvorfor": "Aksepten gjaldt hele svaret. Nå må totalentreprenøren godta innsigelsen særskilt."
+  },
+  "KA-10": {
+    "svar": "annet, avgjort 24.12",
+    "hvorfor": "Som KA-09. Godtas innsigelsen etter 32.2, blir summen 0, men kravposten blir aldri avklart."
+  },
+  "KA-11": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-12": {
+    "svar": "samme",
+    "hvorfor": "Som KA-02."
+  },
+  "KA-13": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "KA-14": {
+    "svar": "samme"
+  },
+  "KA-15": {
+    "svar": "samme"
+  },
+  "KA-16": {
+    "svar": "ikke plass",
+    "hvorfor": "forespørselen etter 33.6.2 og vernet mot 33.6.1"
+  },
+  "KA-17": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-18a": {
+    "svar": "ikke plass",
+    "hvorfor": "forespørselen etter 33.6.2 og vernet mot 33.6.1"
+  },
+  "KA-18b": {
+    "svar": "samme"
+  },
+  "KA-18c": {
+    "svar": "samme"
+  },
+  "KA-18d": {
+    "svar": "annet, avgjort 24.12",
+    "hvorfor": "Uten et tall er det ikke lenger enighet."
+  },
+  "KA-19": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-20": {
+    "svar": "annet, avgjort 24.12",
+    "hvorfor": "Totalentreprenøren sier hvilket varsel kravet bygger på."
+  },
+  "KA-21": {
+    "svar": "samme"
+  },
+  "KA-22": {
+    "svar": "ikke plass",
+    "hvorfor": "regler som er endret etter at brevet ble sendt"
+  },
+  "KA-23": {
+    "svar": "ikke plass",
+    "hvorfor": "regler som er endret etter at brevet ble sendt"
+  },
+  "KA-24": {
+    "svar": "ikke plass",
+    "hvorfor": "en sak løsningen ikke forstår"
+  },
+  "KA-25": {
+    "svar": "ikke plass",
+    "hvorfor": "regler som er endret etter at brevet ble sendt"
+  },
+  "KA-26": {
+    "svar": "samme"
+  },
+  "KA-27": {
+    "svar": "samme"
+  },
+  "KA-28": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-29": {
+    "svar": "ikke plass",
+    "hvorfor": "«ingen krav»"
+  },
+  "KA-30": {
+    "svar": "ikke plass",
+    "hvorfor": "regler som er endret etter at brevet ble sendt"
+  },
+  "GR-01": {
+    "svar": "samme",
+    "hvorfor": "Samme virkning. Modellen sier «hvis forholdet gir rett», ikke «subsidiært til nytt svar»."
+  },
+  "GR-02": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "GR-03": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "GR-04": {
+    "svar": "samme",
+    "hvorfor": "Som GR-01."
+  },
+  "GR-05": {
+    "svar": "samme",
+    "hvorfor": "Som GR-01."
+  },
+  "GR-06": {
+    "svar": "samme"
+  },
+  "GR-07": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "GR-08": {
+    "svar": "samme"
+  },
+  "GR-09": {
+    "svar": "samme"
+  },
+  "GR-10": {
+    "svar": "samme"
+  },
+  "GR-11": {
+    "svar": "samme"
+  },
+  "GR-12": {
+    "svar": "samme"
+  },
+  "GR-13": {
+    "svar": "samme"
+  },
+  "GR-14": {
+    "svar": "samme"
+  },
+  "GR-15": {
+    "svar": "samme"
+  },
+  "GR-16": {
+    "svar": "samme"
+  },
+  "GR-17": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "GR-18": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "GR-19": {
+    "svar": "samme"
+  },
+  "GR-20": {
+    "svar": "samme"
+  },
+  "GR-21": {
+    "svar": "samme"
+  },
+  "GR-22": {
+    "svar": "samme"
+  },
+  "GR-23": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "GR-24": {
+    "svar": "samme"
+  },
+  "GR-25": {
+    "svar": "samme"
+  },
+  "GR-26": {
+    "svar": "samme"
+  },
+  "GR-27": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "GR-28": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "GR-29": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "EO-01": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "EO-02": {
+    "svar": "samme"
+  },
+  "EO-03": {
+    "svar": "samme"
+  },
+  "EO-04": {
+    "svar": "samme"
+  },
+  "EO-05": {
+    "svar": "samme"
+  },
+  "EO-06": {
+    "svar": "samme"
+  },
+  "EO-07": {
+    "svar": "samme"
+  },
+  "EO-09": {
+    "svar": "ikke plass",
+    "hvorfor": "flere saker: tilknytningen, bestridelsen og summen"
+  },
+  "EO-10": {
+    "svar": "ikke plass",
+    "hvorfor": "endringsordren: utkastet, postene og svaret på dem"
+  },
+  "EO-11": {
+    "svar": "ikke plass",
+    "hvorfor": "endringsordren: utkastet, postene og svaret på dem"
+  },
+  "EO-15": {
+    "svar": "ikke plass",
+    "hvorfor": "endringsordren: utkastet, postene og svaret på dem"
+  },
+  "EO-16": {
+    "svar": "ikke plass",
+    "hvorfor": "endringsordren: utkastet, postene og svaret på dem"
+  },
+  "EO-21": {
+    "svar": "ikke plass",
+    "hvorfor": "flere saker: tilknytningen, bestridelsen og summen"
+  },
+  "EO-22": {
+    "svar": "ikke plass",
+    "hvorfor": "flere saker: tilknytningen, bestridelsen og summen"
+  },
+  "EO-23": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "EO-24": {
+    "svar": "ikke plass",
+    "hvorfor": "flere saker: tilknytningen, bestridelsen og summen"
+  },
+  "EO-25": {
+    "svar": "samme"
+  },
+  "EO-26": {
+    "svar": "samme"
+  },
+  "EO-27": {
+    "svar": "samme"
+  },
+  "EO-28": {
+    "svar": "ikke plass",
+    "hvorfor": "flere saker: tilknytningen, bestridelsen og summen"
+  },
+  "EO-29": {
+    "svar": "ikke plass",
+    "hvorfor": "endringsordren: utkastet, postene og svaret på dem"
+  },
+  "GR-30": {
+    "svar": "samme",
+    "hvorfor": "Som GR-01."
+  },
+  "GR-31": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "GR-32": {
+    "svar": "ikke plass",
+    "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
+  },
+  "GR-33": {
+    "svar": "annet, ikke spurt",
+    "hvorfor": "Forholdet blir uavklart og summen 0 når en ny påberopelse sendes etter frafallet."
+  },
+  "GR-34": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "GR-35": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "GR-36": {
+    "svar": "samme"
+  },
+  "GR-37": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "GR-38": {
+    "svar": "samme"
+  },
+  "GR-39": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-31": {
+    "svar": "ikke plass",
+    "hvorfor": "«ingen krav»"
+  },
+  "KA-32": {
+    "svar": "ikke plass",
+    "hvorfor": "et registrert brev med noe løsningen ikke kan uttrykke"
+  },
+  "KA-33": {
+    "svar": "ikke plass",
+    "hvorfor": "et registrert brev med noe løsningen ikke kan uttrykke"
+  },
+  "KA-34": {
+    "svar": "ikke plass",
+    "hvorfor": "et registrert brev med noe løsningen ikke kan uttrykke"
+  },
+  "KA-35": {
+    "svar": "ikke plass",
+    "hvorfor": "en sak løsningen ikke forstår"
+  },
+  "KA-36": {
+    "svar": "samme"
+  },
+  "KA-37": {
+    "svar": "samme"
+  },
+  "KA-39": {
+    "svar": "ikke plass",
+    "hvorfor": "en sak løsningen ikke forstår"
+  },
+  "KA-40": {
+    "svar": "samme"
+  },
+  "KA-41": {
+    "svar": "samme"
+  },
+  "VS-01": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "VS-05": {
+    "svar": "samme"
+  },
+  "VS-06": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "VS-07": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "VS-08": {
+    "svar": "samme"
+  },
+  "VS-09": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "VS-10": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-42": {
+    "svar": "samme"
+  },
+  "KA-43": {
+    "svar": "samme"
+  },
+  "KA-44": {
+    "svar": "samme"
+  },
+  "KA-45": {
+    "svar": "samme"
+  },
+  "KA-46": {
+    "svar": "samme"
+  },
+  "KA-47": {
+    "svar": "samme",
+    "hvorfor": "Etter OV-U115: oppgjørsformen, uten et beløp."
+  },
+  "KA-48": {
+    "svar": "annet, avgjort 24.12",
+    "hvorfor": "Byggherren kan åpne et krav som var avklart."
+  },
+  "KA-49": {
+    "svar": "samme"
+  },
+  "KA-50": {
+    "svar": "annet, avgjort 24.12",
+    "hvorfor": "Saken leses etter dagen brevene ble sendt."
+  },
+  "KA-51": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-52": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-53": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-54": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-55": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-56": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-57": {
+    "svar": "annet, ikke spurt",
+    "hvorfor": "Punkt 8 sier at et fristkrav er én kravpost, og modellen legger sammen dager for ulike frister."
+  },
+  "KA-58": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-59": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-60": {
+    "svar": "bare skjema, tekst, tilgang eller sending"
+  },
+  "KA-61": {
+    "svar": "samme"
+  },
+  "EO-30": {
+    "svar": "ikke plass",
+    "hvorfor": "flere saker: tilknytningen, bestridelsen og summen"
+  },
+  "EO-31": {
+    "svar": "ikke plass",
+    "hvorfor": "flere saker: tilknytningen, bestridelsen og summen"
+  },
+  "EO-32": {
+    "svar": "ikke plass",
+    "hvorfor": "flere saker: tilknytningen, bestridelsen og summen"
+  }
+}
