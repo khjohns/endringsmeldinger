@@ -65,6 +65,12 @@ const UNNTAK: Record<string, { grunn: string; avvist: string[]; tillatt?: string
       'Brokeren svarer selv på tokenkallet, bare med client_credentials, og slipper det ikke gjennom.',
     avvist: ['POST /oauth2/token'],
   },
+  'C29 POST /oauth2/token': {
+    grunn:
+      'Brokeren svarer selv på tokenkallet til integrasjonen (client_credentials) med brokernøkkelen ' +
+      '(`tokenkall` i broker.ts), og sender det ikke videre til Catenda.',
+    avvist: ['POST /oauth2/token'],
+  },
   'C26 GET /v2/projects (sidevis)': {
     grunn:
       'Prosjektlisten hentes med brukerens token ved innloggingen i TS-serveren, som ikke går gjennom brokeren (#715). ' +

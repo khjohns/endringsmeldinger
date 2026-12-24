@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { teamhindring } from '#lib/api/client.ts';
   import { createQuery } from '@tanstack/svelte-query';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
@@ -26,6 +27,7 @@
   rapport={query.data ?? null}
   laster={query.isLoading}
   feil={query.isError}
+  teamhindring={teamhindring(query.error)}
   onproevIgjen={() => query.refetch()}
   hentExcel={() => hentRapportenSomExcel(prosjektId)}
   prosjektNavn={projectMeta.name}

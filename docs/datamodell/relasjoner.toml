@@ -101,6 +101,36 @@ funn = []
 belegg = "K 16.10: katalogen."
 
 [[relasjon]]
+fra = "koe.teamliste.prosjekt_id"
+til = "koe.projects.id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Prosjektet teamet er registrert i (DL-U21)."""
+funn = []
+belegg = "K 23.12: katalogen."
+
+[[relasjon]]
+fra = "koe.teamhenting.prosjekt_id"
+til = "koe.projects.id"
+art = "fremmednøkkel"
+antall = "én til én"
+beskrivelse = """
+Prosjektet lista over teamene hentes for (DL-U21)."""
+funn = []
+belegg = "K 23.12: katalogen."
+
+[[relasjon]]
+fra = ["koe.teammedlem.prosjekt_id", "koe.teammedlem.team_id"]
+til = ["koe.teamliste.prosjekt_id", "koe.teamliste.team_id"]
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Svaret fra Catenda medlemmet sto i (DL-U21)."""
+funn = []
+belegg = "K 23.12: katalogen."
+
+[[relasjon]]
 fra = "koe.catenda_contract_teams.internal_project_id"
 til = "koe.projects.id"
 art = "fremmednøkkel"
@@ -1096,6 +1126,10 @@ begrunnelse = "Boardet frosset da jobben ble lagt inn. Sammenliknes med koblinge
 [[uten_relasjon]]
 kolonne = "koe.jobb.lease"
 begrunnelse = "Leasen for forsøket som pågår. Blir forsøkets ID når utfallet lagres (invariant 7)."
+
+[[uten_relasjon]]
+kolonne = "koe.arbeidslease.lease"
+begrunnelse = "Leasen for den som gjør oppgaven nå (#3282). Den vises det ikke til andre steder."
 
 [[uten_relasjon]]
 kolonne = "koe.app_membership_sync.catenda_project_id"

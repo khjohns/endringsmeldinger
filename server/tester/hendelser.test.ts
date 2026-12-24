@@ -11,7 +11,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { catendaId, medlemslistensAlder } from '../autorisasjon.ts';
 import {
   CatendaUtilgjengelig,
@@ -48,7 +48,14 @@ import { lesJournal } from '../lager.ts';
 import { FORSOEK_VED_UAVKLART, hentemerke, synkroniserMedlemskap } from '../medlemskap.ts';
 import { avvisning, basensKlokkeEtter, nyeHentemerker } from './sqlserver_migrert.ts';
 import { mottaHendelse } from '../webhook.ts';
-import { catendaFra, lagOppsett, rydd, somJobbkjoerer, type Oppsett } from './testbase.ts';
+import {
+  catendaFra,
+  glemTeamlista,
+  lagOppsett,
+  rydd,
+  somJobbkjoerer,
+  type Oppsett,
+} from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const INTEGRASJONEN = randomUUID().replaceAll('-', '');
@@ -616,6 +623,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       { sak_id: foerste.sakId, catenda_board_id: board, catenda_topic_nummer: nummerFor(topic) },
     ]);
     // Kontrollsak: uten kvittering gir samme forfatter nå ingen side.
+    await glemTeamlista(o);
     const kontroll = await motta(kropp(randomUUID()));
     expect(await behandleEnHendelse(senere(2, utenTeam))).toBe(true);
     expect(await utfallFor(kontroll)).toEqual([expect.objectContaining({ utfall: 'ukjent_side' })]);
@@ -681,7 +689,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
         ];
       },
       teammedlemmer: async (c, team) => {
-        const medlemmer = await innboks.teammedlemmer(c, team);
+        const medlemmer = (await innboks.teammedlemmer(c, team))!;
         return team === catendaId(o.prosjekt.teTeam)
           ? new Set([...medlemmer, ...iTeTeamet])
           : medlemmer;
@@ -804,6 +812,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     expect(await behandleEnHendelse(alltidSamtidig)).toBe(true);
     expect(teller.hentinger).toBe(1 + FORSOEK_VED_UAVKLART);
     expect(await utfallFor(id)).toEqual([]);
+    expect(await uventedeForsoek(id)).toEqual([]);
     expect(await sakerForTopic(topic)).toEqual([]);
     expect(await behandleEnHendelse(senere(1, medNye))).toBe(true);
     expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
@@ -825,11 +834,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
 
   it('når Catenda ikke svarer, lagres ikke noe utfall, og et senere forsøk behandler hendelsen', async () => {
     const topic = randomUUID();
-    await mottaHendelse(
-      avh.datalag,
-      { id: randomUUID(), type: 'issue.created' },
-      JSON.stringify(kropp(topic))
-    );
+    const id = await motta(kropp(topic));
     const nede = {
       ...avh,
       innboks: {
@@ -839,8 +844,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
         },
       },
     };
+    await glemTeamlista(o);
     expect(await behandleEnHendelse(nede)).toBe(true);
+    expect(await uventedeForsoek(id)).toEqual([]);
     expect(await sakerForTopic(topic)).toEqual([]);
+    await glemTeamlista(o);
     expect(await behandleEnHendelse(senere(1))).toBe(true);
     expect(await sakerForTopic(topic)).toHaveLength(1);
     expect(await behandleEnHendelse(senere(2))).toBe(false);
@@ -863,7 +871,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       ...avh,
       innboks: {
         ...innboks,
-        teammedlemmer: async () => {
+        topic: async () => {
           throw feil();
         },
       },
@@ -921,7 +929,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       ...avh,
       innboks: {
         ...innboks,
-        teammedlemmer: async () => {
+        topic: async () => {
           throw new TransaksjonAvbrutt('rullet tilbake', { cause: feilFraBasen(547) });
         },
       },
@@ -1166,6 +1174,74 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([BH_KOMMENTAR]);
     const [id] = kommentarerPaa(topic).map((k) => k.id);
     for (const h of ider) expect(await kvitteringFor(h)).toEqual([{ kommentar_id: id }]);
+  });
+
+  /**
+   * To instanser av serveren. Den som leser kommentarene på topicen, venter til den andre har
+   * lest dem, eller til den andre ikke gjør det innen `ventetid`.
+   */
+  const toInstanser = async (ventetid = 400) => {
+    let lest = 0;
+    const instans = (): Jobbavhengigheter => ({
+      ...avh,
+      innboks: {
+        ...innboks,
+        kommentarer: async (b: string, t: string) => {
+          const funnet = await innboks.kommentarer(b, t);
+          lest++;
+          const frist = Date.now() + ventetid;
+          while (lest < 2 && Date.now() < frist) await new Promise((ok) => setTimeout(ok, 10));
+          return funnet;
+        },
+      },
+    });
+    await Promise.all([skrivEnKommentar(instans()), skrivEnKommentar(instans())]);
+  };
+
+  // Forventningen står i #3409 og #972: topicen får én kommentar for hvert utfall.
+  it.each([
+    { tilfelle: 'samme hendelse', antall: 1 },
+    { tilfelle: 'hver sin hendelse for samme topic', antall: 2 },
+  ])('#3409: to instanser med $tilfelle gir én kommentar på topicen', async ({ antall }) => {
+    await skrivKommentarene();
+    const topic = randomUUID();
+    const k = kropp(topic, { forfatter: catendaId(o.bh.subjekt) });
+    const ider: string[] = [];
+    for (let i = 0; i < antall; i++) ider.push(await motta(k));
+    while (await behandleEnHendelse(avh));
+    await toInstanser();
+    await skrivKommentarene();
+    expect(kommentarerPaa(topic).map((x) => x.tekst)).toEqual([BH_KOMMENTAR]);
+    const [skrevet] = kommentarerPaa(topic).map((x) => x.id);
+    for (const id of ider) expect(await kvitteringFor(id)).toEqual([{ kommentar_id: skrevet }]);
+  });
+
+  it('#3409: er leasen nesten ute når kommentarene er lest, skrives ingen kommentar, og et nytt forsøk skriver den', async () => {
+    await skrivKommentarene();
+    const topic = randomUUID();
+    const id = await motta(kropp(topic, { forfatter: catendaId(o.bh.subjekt) }));
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    const klokka = performance.now.bind(performance);
+    const klokke = vi.spyOn(performance, 'now');
+    try {
+      await skrivEnKommentar({
+        ...avh,
+        innboks: {
+          ...innboks,
+          kommentarer: async (b, t) => {
+            const lest = await innboks.kommentarer(b, t);
+            klokke.mockImplementation(() => klokka() + 81_000);
+            return lest;
+          },
+        },
+      });
+    } finally {
+      klokke.mockRestore();
+    }
+    expect(kommentarerPaa(topic)).toEqual([]);
+    expect(await forsoekFor(id, 'kommentar')).toBe(1);
+    await skrivKommentarene(senere(1));
+    expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([BH_KOMMENTAR]);
   });
 
   it('arbeidsvalget under OV-U127 i #819: en topic av typen forsering får kommentaren om at typen ikke kan behandles ennå', async () => {
