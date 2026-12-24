@@ -551,7 +551,7 @@ export const BLANKETTENS_ORDLYD = {
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
     `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
   ],
-  /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U132 punkt 3). */
+  /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U137 punkt 12). */
   girOpp: (foer: Blankettledd, om: Setning, post?: string): Setning => [
     'Byggherren gir opp innsigelsen i ',
     foer,

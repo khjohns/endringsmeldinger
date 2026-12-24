@@ -11,7 +11,6 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     iKjedenTilVarslene,
-    innsigelsenGjelderIkke,
     uavklarteForPostene,
     type VarseletIPosten,
     type VarsleneIVederlagskravet,
@@ -38,6 +37,7 @@
     type Varslenesvalg,
   } from './kommandoer';
   import { brevet, brevMedUtsagn, standpunktene, standpunktetMedBrevet } from './lesing';
+  import { innsigelsenGjaldtIkke } from './varsellinjene';
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
@@ -143,7 +143,7 @@
         )?.vilkaar ?? []);
 
   const uavklarte = $derived(uavklarteForPostene(u));
-  /** VS-U132 punkt 3: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
+  /** VS-U137 punkt 12: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
   const standpunktteksten = (s: Standpunkt): string => {
     const post =
       s.art === 'rettidighet' && s.iTide
@@ -151,7 +151,11 @@
         : undefined;
     const uavklart = post && uavklarte.get(post.id);
     return uavklart
-      ? gjelderIkkeTekst(brevet(u, uavklart.dokument)!, post.betegnelse)
+      ? gjelderIkkeTekst(
+          brevet(u, uavklart.dokument)!,
+          post.betegnelse,
+          uavklart.gjaldt === 'annet_varsel'
+        )
       : standpunkttekst(s, true);
   };
 
@@ -361,13 +365,12 @@
           foer={p.foer &&
             foer && {
               ...foer,
-              gjaldtIkke: innsigelsenGjelderIkke(u, p.foer.dokument).has(p.post.id)
-                ? p.post.betegnelse
-                : null,
+              gjaldtIkke: innsigelsenGjaldtIkke(u, p.foer.dokument, p.post),
             }}
           uavklart={uavklart && {
+            ...uavklart,
             brev: brevet(u, uavklart.dokument)!,
-            kravposter: uavklart.kravposter,
+            varselbrev: uavklart.annetVarsel ? brevet(u, uavklart.annetVarsel)! : null,
             post: p.post.betegnelse,
           }}
           bind:varsletITide={

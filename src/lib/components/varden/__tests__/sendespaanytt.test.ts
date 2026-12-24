@@ -93,7 +93,7 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
     }
   );
 
-  it('kravposten i det trukne kravet kan tas med igjen med samme betegnelse (VS-U132)', () => {
+  it('kravposten i det trukne kravet kan tas med igjen med samme betegnelse (VS-U137 punkt 22)', () => {
     const s = medPaaberopelsen('34.4');
     sendFraSkjemaet(s, '34.4');
     const [foer] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
@@ -347,7 +347,7 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
         ]);
       });
 
-      it('står for innsigelsen i svaret på kravet når bare en ny kravpost er med, også når byggherren etterpå svarte bare på varselet (IV-83, VS-U132 punkt 5)', () => {
+      it('står for innsigelsen i svaret på kravet når bare en ny kravpost er med, også når byggherren etterpå svarte bare på varselet (IV-83, VS-U137 punkt 5)', () => {
         const { s, paaVarselet, krav, send, svarPaaKravet, linjene, aarsakene } = medKravposter(
           '34.4',
           ['Graving']

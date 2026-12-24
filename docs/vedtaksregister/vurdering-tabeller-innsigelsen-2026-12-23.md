@@ -152,7 +152,7 @@ EP-34 står: Varselet er igjen det samme som byggherren gjorde innsigelse mot (I
 
 Radene i de eldre tabellene er ikke skrevet om. Kolonnen «Etter» gjelder.
 
-**IV-34 til IV-82: 11 av 49 rader endres.** De andre 38 står.
+**IV-34 til IV-83: 13 av 50 rader endres.** De andre 37 står.
 
 | Rad | Før | Etter |
 | --- | --- | --- |
@@ -165,8 +165,10 @@ Radene i de eldre tabellene er ikke skrevet om. Kolonnen «Etter» gjelder.
 | IV-54 | Svaret leses med innsigelsen for P1. Fyllingen er uavklart | Byggherren bekrefter eller gir opp for P1, og tar stilling til fyllingen, før e-posten legges til (IM-37) |
 | IV-65 | Gjelder verken P1 eller fyllingen | Må ta stilling til P1, som har et nytt varsel for samme arbeid (IM-08). For fyllingen vises den |
 | IV-75 | Må ta stilling til P3 på nytt etter enigheten | Byggherren har svart, og blir ikke spurt igjen |
+| IV-79 | Gjelder ingen av dem | Gjelder ikke P1, P2 og fyllingen. Må ta stilling til P4 (IM-07). Byggherren hadde bare svart på varselet, og svarte nei for hver kravpost. Innsigelsen er da ikke gitt opp for det den alt gjaldt (VS-U137 punkt 12). Lesning |
 | IV-80 | Står mot P2, fyllingen og P4 | Står mot P2 og fyllingen. Må ta stilling til P4 (IM-07) |
 | IV-81 | Åpen når byggherren bare nevner P1 | Ikke avklart for P2 (IM-70) |
+| IV-83 | Står mot den nye kravposten med datoen 26. oktober, og mot P2 med datoen 26. oktober. Mot P1 med datoen 20. oktober | Må ta stilling til den nye kravposten, med datoen 20. oktober (IM-07), og til P2, med datoen 26. oktober, fordi den ikke gjaldt P2 før (VS-U137 punkt 12). P1 som før. Lesning |
 
 **IV-01 til IV-33, SL-24 og SL-49:**
 
