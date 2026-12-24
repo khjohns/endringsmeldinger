@@ -1,5 +1,5 @@
 // Ett spørsmål om gangen som en automat, sammenlignet med `saken.ts` (#3462). Beviset for alle lengder står i `modellen.md`.
-//   node automat.ts [dager]
+//   node automat.ts [dager] [like]    Med «like» kan byggherren også si det samme to ganger samme dag.
 // En godtakelse kan vise til et bestemt brev. Tilstanden må derfor ha dagen byggherren begynte å stå ved det de sier nå.
 import { UAVKLART } from './format.ts';
 import { gyldige, posten } from './saken.ts';
@@ -11,8 +11,9 @@ interface Tilstand { verdi: string | null | 'to ulike'; fra: number; godtatt: bo
 interface Dagen { bh: string[]; viser?: number | 'sist' }
 const START: Tilstand = { verdi: null, fra: 0, godtatt: false };
 export function neste(t: Tilstand, d: Dagen, dag: number): Tilstand {
-  if (d.bh.length > 1) return { verdi: 'to ulike', fra: dag, godtatt: false };
-  const ny = d.bh.length === 1 && d.bh[0] !== t.verdi ? { verdi: d.bh[0], fra: dag, godtatt: false } : t;
+  const bh = [...new Set(d.bh)];
+  if (bh.length > 1) return { verdi: 'to ulike', fra: dag, godtatt: false };
+  const ny = bh.length === 1 && bh[0] !== t.verdi ? { verdi: bh[0], fra: dag, godtatt: false } : t;
   if (ny.verdi === null || ny.verdi === 'to ulike' || d.viser === undefined) return ny;
   return d.viser === 'sist' || d.viser >= ny.fra ? { ...ny, godtatt: true } : ny;
 }
@@ -29,7 +30,9 @@ const SPOERSMAAL: { navn: string; q: Spoersmaal; verdier: string[]; se: (p: Retu
     ventet: (t) => (t.verdi === '100' || (t.godtatt && t.verdi) ? +t.verdi! : null),
   },
 ];
-const delmengder = (x: string[]): string[][] => x.reduce<string[][]>((ut, v) => [...ut, ...ut.map((u) => [...u, v])], [[]]).filter((d) => d.length < 3);
+/** Ingen, ett eller to svar samme dag. */
+const like = process.argv[3] === 'like' ? 0 : 1;
+const dagene = (x: string[]): string[][] => [[], ...x.map((v) => [v]), ...x.flatMap((v, i) => x.slice(i + like).map((w) => [v, w]))];
 const lengde = +(process.argv[2] ?? 4);
 let feil = 0;
 for (const { navn, q, verdier, se, ventet } of SPOERSMAAL) {
@@ -39,7 +42,7 @@ for (const { navn, q, verdier, se, ventet } of SPOERSMAAL) {
     const fikk = se(posten(gyldige(s), 'K', { id: 'P', krevd: 100, varsler: [varsel] }));
     if (JSON.stringify(fikk) !== JSON.stringify(ventet(t)) && feil++ < 5) console.log(`  ${navn}: ${JSON.stringify(t)}: ventet ${JSON.stringify(ventet(t))}, fikk ${JSON.stringify(fikk)} etter ${JSON.stringify(s.slice(1).map((u) => [u.dag, u.hva, 'svar' in u ? u.svar : 'svaret' in u ? u.svaret : '']))}`);
     if (dag > lengde) return;
-    for (const bh of delmengder(verdier)) {
+    for (const bh of dagene(verdier)) {
       const sagt = bh.map((v, i): Utsagn => ({ hva: 'svarer', om: q, svar: navn === 'beløpet' ? +v : (v as 'ja'), fra: 'BH', dag, brev: `b${dag}${i}` }));
       // Ingen godtakelse, en uten henvisning, og en til hvert brev byggherren har sendt til og med denne dagen.
       const viser: (Utsagn | undefined | 'sist')[] = [undefined, 'sist', ...s.filter((u) => u.hva === 'svarer'), ...sagt];

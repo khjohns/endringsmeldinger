@@ -1,6 +1,6 @@
 // Oversetter forløpene i `format.ts` til utsagnene i `utsagn.ts` og svaret fra `saken.ts` tilbake (#3462). Reglene står i `saken.ts`.
 import { type Forloep, type Leser, type Svar, UAVKLART, type Varsel } from './format.ts';
-import { gyldige, kravet, posten, spoer } from './saken.ts';
+import { gyldige, kravet, posten, spoer, stryk } from './saken.ts';
 import type { Post, Sagt, Utsagn } from './utsagn.ts';
 
 export function somUtsagn(f: Forloep): Utsagn[] {
@@ -43,14 +43,14 @@ export function somUtsagn(f: Forloep): Utsagn[] {
 }
 
 export function les(f: Forloep): Svar {
-  const s = gyldige(somUtsagn(f)), k = kravet(s, 'vederlag'), endringsordre = s.some((u) => u.hva === 'gir endringsordre');
+  const alle = gyldige(somUtsagn(f)), s = stryk(alle), k = kravet(s, 'vederlag'), endringsordre = s.some((u) => u.hva === 'gir endringsordre');
   if (!k || k === UAVKLART) return { krav: k, poster: {}, sum: 0, endringsordre };
   const naa = k.poster.map((p) => [p, posten(s, k.versjon, p)] as const);
   // Formatet har bare faste summer og dager.
   const tall = (x: unknown) => x as number | null;
   return {
     krav: k.versjon, endringsordre, sum: naa.reduce((x, [, p]) => x + (tall(p.avklart) ?? 0), 0),
-    poster: Object.fromEntries(naa.map(([p, { innsigelser, enigeHvisITide, avklart, oppgitt }]) => [p.id, { innsigelser, spoersmaal: spoer(s, k, p), enigeHvisITide: tall(enigeHvisITide), oppgitt: oppgitt as number[], avklart: tall(avklart) }])),
+    poster: Object.fromEntries(naa.map(([p, { innsigelser, enigeHvisITide, avklart, oppgitt }]) => [p.id, { innsigelser, spoersmaal: spoer(alle, k, p), enigeHvisITide: tall(enigeHvisITide), oppgitt: oppgitt as number[], avklart: tall(avklart) }])),
   };
 }
 export const hull: Leser['hull'] = [];

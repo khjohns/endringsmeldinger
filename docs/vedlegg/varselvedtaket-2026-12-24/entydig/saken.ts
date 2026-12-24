@@ -23,14 +23,14 @@ export function gyldige(alle: Utsagn[]): Utsagn[] {
     if (u.hva === 'trekker') return finnes(u.versjon, u.dag) && !u.utenfor;
     if (u.hva !== 'svarer') return true;
     return 'forholdet' in u.om ? finnes(u.om.forholdet, u.dag) : 'versjon' in u.om ? finnes(u.om.versjon, u.dag) : true;
-  });
+  }).filter((u, _, s) => u.hva !== 'godtar' || s.some((x) => x.hva === 'svarer' && x.dag <= u.dag && (!u.svaret || x.brev === u.svaret) && (gjelder(x.om, u.om) || gjelder(u.om, x.om))));
 }
 
 const sammeMengde = (a: string[], b: string[]) => new Set(a).size === new Set(b).size && a.every((x) => b.includes(x));
-/** Om et utsagn gjelder spørsmålet. Et utsagn om et varsel uten kravpost gjelder alle. */
+/** Om et utsagn gjelder spørsmålet. Et utsagn om et varsel uten kravpost gjelder alle, og en oppgjørsform uten forutsetning gjelder uansett hva som kom for sent. */
 const gjelder = (om: Spoersmaal, q: Spoersmaal): boolean =>
   'varsel' in q ? 'varsel' in om && om.varsel === q.varsel && (om.post === undefined || om.post === q.post)
-  : 'versjon' in q ? 'versjon' in om && om.versjon === q.versjon && om.post === q.post && sammeMengde(om.forutsetter, q.forutsetter)
+  : 'versjon' in q ? 'versjon' in om && om.versjon === q.versjon && om.post === q.post && (!om.forutsetter || sammeMengde(om.forutsetter, q.forutsetter ?? []))
   : 'forholdet' in om && om.forholdet === q.forholdet;
 const svarene = (s: Utsagn[], q: Spoersmaal) => slag(s, 'svarer').filter((u) => gjelder(u.om, q));
 
@@ -42,7 +42,7 @@ const staarVed = (x: Svar, svar: Svar[]) => svar.every((y) => y.dag < x.dag || y
 const godtar = (g: Av<'godtar'>, svar: Svar[]) => { const da = svar.filter((x) => x.dag <= g.dag); return g.svaret ? da.filter((x) => x.brev === g.svaret) : siste(da); };
 const godtatt = (s: Utsagn[], q: Spoersmaal) => { const svar = svarene(s, q); return slag(s, 'godtar').some((g) => gjelder(g.om, q) && godtar(g, svar).some((x) => staarVed(x, svar))); };
 /** Verdien partene er enige om: byggherrens svar, når det er det som er krevd, eller når det er godtatt. */
-export function enig(s: Utsagn[], q: Spoersmaal, krevd: Verdi): Verdi | null | Uavklart {
+export function enig(s: Utsagn[], q: Spoersmaal, krevd: Verdi | null): Verdi | null | Uavklart {
   const sagt = naa(svarene(s, q));
   if (sagt.length !== 1) return sagt.length ? UAVKLART : null;
   return sagt[0] === krevd || godtatt(s, q) ? sagt[0] : null;
@@ -98,30 +98,50 @@ export function forholdet(s: Utsagn[]): Sak['forholdet'] {
   return sagt.length > 1 ? UAVKLART : sagt.length ? ({ ja: 'godkjent', nei: 'avslått', frafaller: 'frafalt' } as const)[sagt[0] as 'ja'] : 'venter på svar';
 }
 
+/** Hva som er strøket av det totalentreprenøren har sagt om en kravpost: kravet, og godtakelsene til og med en dag. */
+export interface Stroeket { krevd: boolean; godtatt: Dag }
+export type Regel = (s: Utsagn[], k: { dag: Dag }, under: Paaberopelse[], post?: { versjon: string; id: string }) => Stroeket;
 /**
- * Regelen for hvilke kravposter som ikke lenger står etter at forholdet er gitt opp. Den er den eneste koblingen mellom forholdet og kravene.
- * B: Kravposten er frafalt når totalentreprenøren ikke har sagt noe om den siden. De har sagt noe når de har sendt kravet, eller godtatt et svar på beløpet.
- * Er påberopelsen trukket, er det ikke noe beløp å svare på eller godta (OV-U146 punkt 2).
+ * Avkallet, den eneste koblingen mellom forholdet og kravene: Gir totalentreprenøren opp forholdet, er det de hadde krevd og godtatt av beløp til og med den dagen, strøket.
+ * Er påberopelsen trukket, er det heller ikke noe å godta etterpå (OV-U146 punkt 2).
  */
-export type Regel = (s: Utsagn[], k: Av<'krever'>, under: Paaberopelse[], p: Post) => boolean;
-export const godtattDager = (s: Utsagn[], versjon: string, post: string) => slag(s, 'godtar').filter((g) => 'versjon' in g.om && g.om.versjon === versjon && g.om.post === post && godtar(g, svarene(s, g.om)).length).map((g) => g.dag);
-export const frafaltDa: Regel = (s, k, under, p) => oppgitt(s).some((o) => under.every((v) => gittOpp(v, o)) && [k.dag, ...(o.trekk ? [] : godtattDager(s, k.versjon, p.id))].every((d) => d <= o.dag));
-
-/** Kravet som står i sporet: den siste versjonen, når den ikke er trukket, med kravpostene som ikke er frafalt. */
-export function kravet(s: Utsagn[], spor: Spor, regel: Regel = frafaltDa): Av<'krever'> | null | Uavklart {
-  const trukket = new Set(slag(s, 'trekker').map((u) => u.versjon));
-  const staar = siste(slag(s, 'krever').filter((k) => k.spor === spor)).filter((k) => !trukket.has(k.versjon)).flatMap((k) => {
-    const under = k.under ? slag(s, 'påberoper').filter((v) => v.versjon === k.under) : paaberopelsene(s, k.dag);
-    const poster = k.poster.filter((p) => !regel(s, k, under, p));
-    return poster.length ? [{ ...k, poster }] : [];
+export const avkallet: Regel = (s, k, under) => {
+  const til = Math.max(-Infinity, ...oppgitt(s).filter((o) => k.dag <= o.dag && under.every((v) => gittOpp(v, o))).map((o) => (o.trekk ? Infinity : o.dag)));
+  return { krevd: k.dag <= til, godtatt: til };
+};
+/** Filteret foran resten av modellen: utsagnene uten det totalentreprenøren har gitt fra seg. Det byggherren har sagt, og det som er sagt om varslene, står. */
+export function stryk(s: Utsagn[], regel: Regel = avkallet): Utsagn[] {
+  const trukket = new Set(slag(s, 'trekker').map((u) => u.versjon)), kravene = slag(s, 'krever');
+  const under = (u: { dag: Dag; under?: string }) => (u.under ? slag(s, 'påberoper').filter((v) => v.versjon === u.under) : paaberopelsene(s, u.dag));
+  const hva = (k: Av<'krever'>, id: string) => (trukket.has(k.versjon) ? { krevd: true, godtatt: Infinity } : regel(s, k, under(k), { versjon: k.versjon, id }));
+  const etterpaa = (k: Av<'krever'>, post: string, dag: Dag) => slag(s, 'godtar').some((g) => 'versjon' in g.om && g.om.versjon === k.versjon && g.om.post === post && g.dag > dag);
+  return s.flatMap((u): Utsagn[] => {
+    if (u.hva === 'krever') {
+      // Et trukket krav er fortsatt den siste versjonen, så en eldre ikke kommer tilbake. Et krav fra før avkallet er borte.
+      const poster = u.poster.flatMap((p) => { const x = hva(u, p.id); return !x.krevd ? [p] : etterpaa(u, p.id, x.godtatt) ? [{ ...p, krevd: null }] : []; });
+      return poster.length || u.poster.some((p) => hva(u, p.id).godtatt === Infinity) ? [{ ...u, poster }] : [];
+    }
+    if (u.hva === 'varsler') return regel(s, u, under(u)).krevd ? [] : [u];
+    if (u.hva !== 'godtar' || !('versjon' in u.om)) return [u];
+    const { versjon, post } = u.om, k = kravene.find((x) => x.versjon === versjon);
+    return k && u.dag <= hva(k, post).godtatt ? [] : [u];
   });
+}
+
+/** Kravet som står i sporet: den siste versjonen, når den ikke er trukket. */
+export function kravet(s: Utsagn[], spor: Spor): Av<'krever'> | null | Uavklart {
+  const staar = siste(slag(s, 'krever').filter((k) => k.spor === spor)).filter((k) => k.poster.length);
   return staar.length > 1 ? UAVKLART : (staar[0] ?? null);
 }
 
-export function sak(alle: Utsagn[], regel: Regel = frafaltDa): Sak {
-  const s = gyldige(alle), f = forholdet(s);
+export function sak(alle: Utsagn[], regel: Regel = avkallet): Sak {
+  const s = stryk(gyldige(alle), regel);
+  // En endringsordre som omfatter saken, er det som gjelder for den. Alt annet er dokumentasjon, også det som ble sagt før (punkt 31.3, OV-U144 punkt 1).
+  const ordren = siste(slag(s, 'gir endringsordre'))[0];
+  if (ordren) return { forholdet: 'avgjort i endringsordren', vederlag: null, frist: null, aapen: false, endringsordre: { vederlag: ordren.vederlag ?? null, frist: ordren.frist ?? null } };
+  const f = forholdet(s);
   const spor = (x: Spor): KravSvar => {
-    const k = kravet(s, x, regel);
+    const k = kravet(s, x);
     if (k === UAVKLART) return 'ikke avklart hvilken versjon';
     if (!k) return null;
     const p = k.poster.map((y) => posten(s, k.versjon, y));
@@ -129,11 +149,11 @@ export function sak(alle: Utsagn[], regel: Regel = frafaltDa): Sak {
     // Bare faste summer og dager er med i summene. Det andre står for seg.
     const sum = (x: (Verdi | null)[]) => x.reduce<number>((a, b) => a + (typeof b === 'number' ? b : 0), 0);
     const avtalt = sum(p.map((y) => y.avklart)), svar = p.map((y) => ett(y.oppgitt)), uavklart = id((y) => y.avklart === null);
-    return { versjon: k.versjon, svar: svar.includes(null) ? null : sum(svar), avklart: uavklart.length ? null : avtalt, sum: avtalt, utenBeloep: id((y) => typeof y.avklart === 'string'), uavklart };
+    return { versjon: k.versjon, krevd: Object.fromEntries(k.poster.map((y) => [y.id, y.krevd])), svar: svar.includes(null) ? null : sum(svar), avklart: uavklart.length ? null : avtalt, sum: avtalt, utenBeloep: id((y) => typeof y.avklart === 'string'), uavklart };
   };
   const vederlag = spor('vederlag'), frist = spor('frist');
-  // Åpen når noe står (OV-U147).
-  return { forholdet: f, vederlag, frist, aapen: vederlag !== null || frist !== null || !['ikke påberopt', 'trukket', 'enige om avslaget'].includes(f), endringsordre: slag(s, 'gir endringsordre').length > 0 };
+  // Åpen når noe står, også et varsel uten et krav (OV-U147).
+  return { forholdet: f, vederlag, frist, aapen: vederlag !== null || frist !== null || slag(s, 'varsler').length > 0 || !['ikke påberopt', 'trukket', 'enige om avslaget'].includes(f), endringsordre: null };
 }
 
 /** Varslene løsningen spør om: uten svar, med to ulike svar samme dag, eller der totalentreprenøren har endret noe etter svaret (punkt 7). */

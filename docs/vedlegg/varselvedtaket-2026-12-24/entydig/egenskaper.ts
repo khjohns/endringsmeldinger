@@ -36,7 +36,7 @@ export function* forloep(n: number, sammeDag: boolean): Generator<{ navn: string
   yield* rekke(START, '', 1, n);
 }
 
-const EGENSKAPER = {
+export const EGENSKAPER = {
   rekkefoelgen: 'rekkefølgen brevene legges til i, betyr noe',
   tilbake: 'et krav kommer tilbake uten et brev fra totalentreprenøren om det',
   bort: 'et krav blir borte med et brev fra byggherren',
@@ -47,6 +47,7 @@ const EGENSKAPER = {
   veien: 'saken kan ikke bli avklart',
   godta: 'totalentreprenøren kan ikke godta beløpet byggherren sier etter at avslaget er godtatt',
   enighet: 'en enighet blir borte når en godtakelse av avslaget fra før den legges til',
+  vaakner: 'noe totalentreprenøren krevde eller godtok før avkallet, betyr noe etterpå',
   skilt: 'svaret på forholdet endrer hva partene er enige om i kravet som står',
 };
 if (process.argv[1] === import.meta.filename) {
@@ -82,14 +83,21 @@ if (process.argv[1] === import.meta.filename) {
       if (sist && !s.some((u) => u.fra === 'BH' && u.dag === sist.dag && u.brev !== sist.brev) && !lik(les([...s, ...s.filter((u) => u.brev === sist.brev).map((u) => ({ ...u, dag: dag + 1, brev: 'igjen' }))]), x)) noter('igjen');
       let v = [...s, ...lag(s, 'nytt og krav', dag + 1, 90)!];
       v = [...v, ...lag(v, 'ja', dag + 2, 91)!, ...lag(v, '100', dag + 2, 91)!];
-      if (!lik(les(v).vederlag, { versjon: 'K90', svar: 100, avklart: 100, sum: 100, utenBeloep: [], uavklart: [] }) || les(v).forholdet !== 'godkjent') noter('veien');
+      if (!lik(les(v).vederlag, { versjon: 'K90', krevd: { P: 100 }, svar: 100, avklart: 100, sum: 100, utenBeloep: [], uavklart: [] }) || les(v).forholdet !== 'godkjent') noter('veien');
+      const avklart = (y: typeof x) => y.vederlag && typeof y.vederlag === 'object' && [y.vederlag.versjon, y.vederlag.avklart];
       // Det siste kravet, når verken det eller en påberopelse er trukket.
       const k = sisteAv(s, 'krever')!, trukket = s.some((u) => u.hva === 'trekker' && (u.versjon === k || u.versjon.startsWith('X'))), flere = s.filter((u) => u.hva === 'krever' && u.spor === 'vederlag' && u.dag === s.findLast((y) => y.hva === 'krever')!.dag).length > 1;
       const bhSiden = [...avslag, ...g], tilbud = [...bhSiden, ...lag(bhSiden, 'ja', dag + 3, 92)!, ...lag(bhSiden, '60', dag + 3, 92)!], ja = [...tilbud, ...lag(tilbud, 'godtar beløpet', dag + 4, 93)!];
-      if (!trukket && !flere && !lik(les(ja).vederlag, { versjon: k, svar: 60, avklart: 60, sum: 60, utenBeloep: [], uavklart: [] })) noter('godta');
+      if (!trukket && !flere && !lik(avklart(les(ja)), [k, 60])) noter('godta');
       if (!trukket && !flere) {
         const uten = [...avslag, ...tilbud.filter((u) => u.brev === 'b92'), ...ja.filter((u) => u.brev === 'b93')];
-        if (!lik(les([...uten, ...g]).vederlag, les(uten).vederlag)) noter('enighet');
+        if (!lik(avklart(les([...uten, ...g])), avklart(les(uten)))) noter('enighet');
+        // Hadde de krevd noe annet, sendt en versjon til og ikke godtatt noe før avkallet, er svaret det samme.
+        const foer = [...avslag, ...g], eldre = { ...krav('K99'), fra: 'TE', dag: dag + 1, brev: 'b99' } as Utsagn, annet = (y: Utsagn[]) => [...y, eldre].filter((u) => !(foer.includes(u) && u.hva === 'godtar' && 'versjon' in u.om)).map((u) => (foer.includes(u) && u.hva === 'krever' ? { ...u, poster: u.poster.map((p) => ({ ...p, krevd: 777 })) } : u));
+        for (const hale of [['100'], ['ja', '60'], ['ja', '60', 'godtar beløpet'], ['60', 'godtar beløpet', '100'], ['60', 'godtar beløpet', '100', '60']]) {
+          const y = hale.reduce((z, h, i) => [...z, ...lag(z, h, dag + 3 + i, 95 + i)!], foer);
+          if (!lik(les(y), les(annet(y)))) { noter('vaakner'); break; }
+        }
       }
       if (x.vederlag && typeof x.vederlag === 'object') for (const b of ['ja', 'nei', 'frafaller']) { const y = les(med(b)!).vederlag; if (y && !lik(y, x.vederlag)) noter('skilt'); }
     }

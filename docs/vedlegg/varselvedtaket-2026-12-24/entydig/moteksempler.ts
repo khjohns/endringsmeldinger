@@ -1,6 +1,8 @@
 // Moteksemplene fra bestillingen og fra Codex (#3462), kjørt mot en lesning.   node moteksempler.ts <leser> [<leser> …]
 // `venter` er svaret modellen skal gi. Den gamle modellen (`461fe13`) gir et annet svar der `gammel` står.
 import { type Brev, type Forloep, type Kravpost, type Leser, type Svar, UAVKLART, type Utsagn, type Varsel } from './format.ts';
+import { sak } from './saken.ts';
+import type { Sagt, Sak, Spoersmaal, Utsagn as Setning } from './utsagn.ts';
 
 const A = '34.1.2:A' as const;
 const p = (id: string, beloep: number, ...varsler: Varsel[]): Kravpost => ({ id, beloep, punkt: (varsler[0] ?? A).split(':')[0] as Kravpost['punkt'], varsler });
@@ -39,6 +41,34 @@ export const RADER: Rad[] = [
   { navn: 'Kravet trekkes, og et nytt sendes samme dag', hvor: 'beviset', brev: [K80, [2, 'TE', { hva: 'trekker kravet', versjon: 'K1' }], [2, 'TE', krev('K2', p('P1', 70, A))], [3, 'BH', svar('K2', { P1: 70 })]], se: (s) => [s.krav, s.sum], venter: ['K2', 70] },
   { navn: 'Innsigelse, godtakelse, i tide, innsigelse og godtakelse', hvor: 'beviset', brev: [K80, [2, 'BH', om(A, 'for sent')], [3, 'TE', godtarForSent(A)], [4, 'BH', om(A, 'i tide')], [5, 'BH', om(A, 'for sent')], [6, 'TE', godtarForSent(A)]], se: (s) => [status(s), avklart(s)], venter: [{ [A]: 'godtatt' }, { P1: 0 }] },
 ];
+
+// Moteksemplene for hele saken, kjørt mot `saken.ts`. Beløp i tusen kroner, dager som måned ganger 100 pluss dag.
+const til = (dag: number, fra: 'TE' | 'BH', ...s: Sagt[]) => ({ dag, fra, s });
+const oppgjoer = (post: string, forutsetter: Varsel[], versjon = 'K1') => ({ versjon, post, forutsetter });
+const sier = (om: Spoersmaal, svar: Extract<Sagt, { hva: 'svarer' }>['svar']): Sagt => ({ hva: 'svarer', om, svar }), godta = (om: Spoersmaal, svaret?: string): Sagt => ({ hva: 'godtar', om, ...(svaret ? { svaret } : {}) });
+const X1: Spoersmaal = { forholdet: 'X1' }, paaberoper = til(110, 'TE', { hva: 'påberoper', versjon: 'X1' });
+const SAER = '34.1.3:A' as const, DAGER = '33.6.1:F1' as const, sen = (varsel: Varsel): Spoersmaal => ({ varsel });
+const TRE = til(201, 'TE', { hva: 'krever', spor: 'vederlag', versjon: 'K1', poster: [{ id: 'P', krevd: 1000, varsler: [SAER] }, { id: 'Q', krevd: 100, varsler: [A] }] }, { hva: 'krever', spor: 'frist', versjon: 'F1', poster: [{ id: 'P', krevd: 100, varsler: [DAGER] }] });
+const EN = til(201, 'TE', { hva: 'krever', spor: 'vederlag', versjon: 'K1', poster: [{ id: 'P', krevd: 300, varsler: [A] }] }), AVKALL = [til(210, 'BH', sier(X1, 'nei')), til(220, 'TE', godta(X1))];
+const GODTATT = [paaberoper, EN, ...AVKALL, til(301, 'BH', sier(X1, 'ja'), sier(oppgjoer('P', []), 250)), til(302, 'TE', godta(oppgjoer('P', [])))];
+/** Codex sitt forløp på `bd75c36`, til byggherren gir opp innsigelsen. */
+const CODEX = [paaberoper, TRE, til(210, 'BH', sier(X1, 'nei'), sier(sen(SAER), 'nei'), sier(oppgjoer('P', [SAER]), 10), sier(oppgjoer('P', []), 900), sier(oppgjoer('Q', []), 100)), til(215, 'TE', godta(oppgjoer('P', []))), til(220, 'TE', godta(X1)), til(301, 'BH', sier(X1, 'ja')), til(302, 'TE', godta(sen(SAER)), godta(oppgjoer('P', [SAER]), 'b2'))];
+const kravet = (s: Sak, spor: 'vederlag' | 'frist' = 'vederlag') => { const k = s[spor]; return k && typeof k === 'object' ? [k.krevd, k.svar, k.avklart] : k; };
+const SAKER: { navn: string; brev: ReturnType<typeof til>[]; se: (s: Sak) => unknown; venter: unknown }[] = [
+  { navn: 'Den særskilte justeringen er avklart til 10 etter avkallet', brev: CODEX, se: (s) => [kravet(s), kravet(s, 'frist')], venter: [[{ P: null }, 10, 10], null] },
+  { navn: 'Byggherren gir opp innsigelsen. Enigheten om 900 fra før avkallet våkner ikke', brev: [...CODEX, til(303, 'BH', sier(sen(SAER), 'ja'))], se: (s) => [kravet(s), kravet(s, 'frist')], venter: [[{ P: null }, 900, null], null] },
+  { navn: '… og totalentreprenøren kan godta de 900', brev: [...CODEX, til(303, 'BH', sier(sen(SAER), 'ja')), til(304, 'TE', godta(oppgjoer('P', [])))], se: kravet, venter: [{ P: null }, 900, 900] },
+  { navn: 'Én dag blir ikke til 90 når innsigelsen etter 33.6.1 gis opp', brev: [paaberoper, TRE, til(210, 'BH', sier(X1, 'nei'), sier(sen(DAGER), 'nei'), sier(oppgjoer('P', [DAGER], 'F1'), 1), sier(oppgjoer('P', [], 'F1'), 90)), til(215, 'TE', godta(oppgjoer('P', [], 'F1'))), til(220, 'TE', godta(X1)), til(302, 'TE', godta(sen(DAGER)), godta(oppgjoer('P', [DAGER], 'F1'))), til(303, 'BH', sier(sen(DAGER), 'ja'))], se: (s) => kravet(s, 'frist'), venter: [{ P: null }, 90, null] },
+  { navn: 'Byggherren endrer 250 til 100. Kravet på 300 kommer ikke tilbake', brev: [...GODTATT, til(310, 'BH', sier(oppgjoer('P', []), 100))], se: kravet, venter: [{ P: null }, 100, null] },
+  { navn: '… og er ikke avklart når byggherren så sier 300, som var krevd før avkallet', brev: [...GODTATT, til(310, 'BH', sier(oppgjoer('P', []), 100)), til(311, 'BH', sier(oppgjoer('P', []), 300))], se: kravet, venter: [{ P: null }, 300, null] },
+  { navn: 'Et nytt avkall stryker også det som ble godtatt etter det første', brev: [...GODTATT, til(310, 'BH', sier(X1, 'nei')), til(312, 'TE', godta(X1)), til(320, 'BH', sier(X1, 'ja'))], se: (s) => [s.forholdet, s.vederlag], venter: ['godkjent', null] },
+  { navn: 'Et eldre krav, sendt før avkallet, legges til etter at 250 er godtatt', brev: [...GODTATT, til(212, 'TE', { hva: 'krever', spor: 'vederlag', versjon: 'K0', poster: [{ id: 'P', krevd: 400, varsler: [A] }] })], se: (s) => [s.vederlag && typeof s.vederlag === 'object' && s.vederlag.versjon, kravet(s)], venter: ['K1', [{ P: null }, 250, 250]] },
+  { navn: '… men er det siste kravet trukket, kommer ikke det forrige tilbake', brev: [paaberoper, EN, til(212, 'TE', { hva: 'krever', spor: 'vederlag', versjon: 'K2', poster: [{ id: 'P', krevd: 400, varsler: [A] }] }), til(215, 'TE', { hva: 'trekker', versjon: 'K2' })], se: kravet, venter: null },
+  { navn: 'En godtatt innsigelse gjelder varselet, og avkallet stryker den ikke', brev: [paaberoper, EN, til(210, 'BH', sier(X1, 'nei'), sier(sen(A), 'nei')), til(215, 'TE', godta(sen(A))), til(220, 'TE', godta(X1)), til(301, 'TE', { hva: 'påberoper', versjon: 'X2' }, { hva: 'krever', spor: 'vederlag', versjon: 'K2', poster: [{ id: 'P', krevd: 300, varsler: [A] }] })], se: kravet, venter: [{ P: 300 }, null, 0] },
+  { navn: 'Kravet trekkes. Et svar på det kan ikke godtas etterpå', brev: [paaberoper, EN, til(210, 'TE', { hva: 'trekker', versjon: 'K1' }), til(211, 'BH', sier(oppgjoer('P', []), 250)), til(212, 'TE', godta(oppgjoer('P', [])))], se: kravet, venter: null },
+  { navn: 'Endringsordren omfatter saken. Avslaget var godtatt i en eldre e-post', brev: [paaberoper, EN, til(210, 'BH', sier(X1, 'nei'), sier(oppgjoer('P', []), 250)), til(215, 'TE', godta(oppgjoer('P', []))), til(301, 'BH', { hva: 'gir endringsordre', vederlag: 250 }), til(220, 'TE', godta(X1))], se: (s) => [s.forholdet, s.endringsordre, s.aapen], venter: ['avgjort i endringsordren', { vederlag: 250, frist: null }, false] },
+  { navn: 'To like svar samme dag er ett svar', brev: [paaberoper, EN, til(202, 'BH', sier(oppgjoer('P', []), 60)), til(202, 'BH', sier(oppgjoer('P', []), 60)), til(203, 'TE', godta(oppgjoer('P', []), 'b2'))], se: kravet, venter: [{ P: 300 }, 60, 60] },
+];
 const ord = (x: unknown) => JSON.stringify(x);
 for (const fil of process.argv.slice(2)) {
   const leser = (await import(new URL(fil, `file://${process.cwd()}/`).href)) as Leser;
@@ -50,3 +80,11 @@ for (const fil of process.argv.slice(2)) {
   }
   console.log(`${fil}: ${ok} av ${RADER.length} moteksempler som ventet`);
 }
+let ok = 0;
+for (const r of SAKER) {
+  const s = r.brev.flatMap(({ dag, fra, s }, i) => s.map((x) => ({ ...x, dag, fra, brev: `b${i}` }) as Setning));
+  const fikk = [s, [...s].reverse()].map((x) => ord(r.se(sak(x))));
+  if (fikk.every((x) => x === ord(r.venter))) ok++; else console.log(`  (hele saken) ${r.navn}: venter ${ord(r.venter)}, fikk ${[...new Set(fikk)].join(' og ')}`);
+}
+console.log(`modellen.ts: ${ok} av ${SAKER.length} moteksempler for hele saken som ventet`);
+if (ok !== SAKER.length) process.exitCode = 1;

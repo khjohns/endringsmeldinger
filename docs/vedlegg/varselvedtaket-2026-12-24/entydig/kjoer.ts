@@ -107,7 +107,10 @@ for (const s of SETT) {
         const om = (sier: 'i tide' | 'for sent') => alle.map((varsel): Utsagn => ({ hva: 'om varselet', varsel, sier }));
         const krevd = Object.fromEntries(gjeldende.poster.map((p) => [p.id, p.beloep]));
         const ja = les(og({ fra: 'BH', utsagn: [...om('i tide'), { hva: 'svarer på beløpet', versjon: gjeldende.versjon, beloep: krevd }] }));
-        if (ja.sum !== Object.values(krevd).reduce((p, v) => p + v, 0)) brutt('kravet er ikke avklart når byggherren sier ja til alt');
+        // Er forholdet gitt opp samme dag som kravet eller senere, er det ikke lenger krevd noe å si ja til. Da må totalentreprenøren godta svaret.
+        const dagen = (hva: (u: Utsagn) => boolean) => Math.max(...f.brev.filter((v) => v.utsagn.some(hva)).map((v) => v.dag));
+        const stroeket = dagen((u) => u.hva === 'godtar avslaget på forholdet') >= dagen((u) => u === gjeldende);
+        if (!stroeket && ja.sum !== Object.values(krevd).reduce((p, v) => p + v, 0)) brutt('kravet er ikke avklart når byggherren sier ja til alt');
         const sent = les(og(
           { fra: 'BH', utsagn: [...om('for sent'), { hva: 'svarer på beløpet', versjon: gjeldende.versjon, beloep: Object.fromEntries(gjeldende.poster.map((p) => [p.id, 7])), hvisForSent: Object.fromEntries(gjeldende.poster.map((p) => [p.id, 5])), forutsetter: Object.fromEntries(gjeldende.poster.map((p) => [p.id, varsler(p).filter((v) => !v.startsWith('34.4'))])) }] },
           { fra: 'TE', utsagn: [...alle.map((varsel): Utsagn => ({ hva: 'godtar innsigelsen', varsel })), { hva: 'godtar beløpet', svar: 'ny0' }] },
