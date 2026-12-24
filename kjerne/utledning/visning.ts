@@ -310,7 +310,7 @@ export function innsigelsenGjelderIkke(
   const brevet = [...dokumenterI(u.journal)].find((d) => d.id === dokument)!;
   const sendt = datoForDokumentet(brevet.opplysninger, 'sendt')?.dato ?? null;
   return new Map(
-    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), svar.gjelder)
+    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), 'vederlag', svar.gjelder)
       .filter((x) => iTide.includes(x.gjelder))
       .map((x) => [x.gjelder, x.dokument])
   );

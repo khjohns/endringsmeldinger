@@ -24,7 +24,7 @@ import { erRegistrert, foerDagen, kalenderdag, oppgittDagSendt } from '../format
 import {
   kontrollerKunnskapsdatoene,
   opplysningerOmKunnskapsdatoen,
-  varseletForKravposten,
+  varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';
@@ -32,7 +32,6 @@ import { svarPaaForesporsler } from '../spor/frist/frysing.ts';
 import {
   type Dokument,
   type Domenehendelse,
-  erKravpostvarselhjemmel,
   type Krav,
   type Opplysning,
   type Part,
@@ -84,6 +83,7 @@ import type {
   Ugyldig,
   Utledning,
   Utsagn,
+  VarseletVedSvaret,
 } from './typer.ts';
 import {
   dagene,
@@ -151,6 +151,7 @@ export function ikkeForstaatt(
     kunnskapsdatoer: [],
     rettinger: [],
     datoerVedSvar: {},
+    varsleneVedSvaret: {},
     utenVirkning: [],
     spor: tommeSpor(),
     bortfalt: tommeSpor(),
@@ -569,19 +570,35 @@ function utledSporene(
       sendt(s)
     );
   };
+  const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
+    const krav = s.spor === 'vederlag' ? kravMedUten.get(s.gjelder) : undefined;
+    const iKravpostene = krav ? varsleneForKravpostene(sakenForSvaret(s), krav) : [];
+    const varslene = s.standpunkter.flatMap((p) =>
+      (p.art === 'rettidighet' || p.art === 'spesifisering') &&
+      !iKravpostene.some((v) => v.post === p.gjelder)
+        ? [{ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }]
+        : []
+    );
+    return [...iKravpostene, ...varslene].map((v) => ({
+      ...v,
+      sendt:
+        v.varsel in elementer
+          ? gjaldtVedSvaret({ id: v.varsel, dokument: elementer[v.varsel].hendelse }, s)
+          : null,
+    }));
+  };
+  const varsleneVedSvaret = Object.fromEntries(
+    [...svareneSomKontrolleres.values()].map((s) => [s.id, varsleneISvaret(s)])
+  );
   if (rettingene.length) {
     for (const s of svareneSomKontrolleres.values()) {
-      const krav = alleKrav.get(s.gjelder);
       const gjelder = new Set([
         s.gjelder,
-        ...s.standpunkter.flatMap((p) => {
-          if (p.art !== 'rettidighet') return [];
-          const varsel =
-            krav && s.spor === 'vederlag' && erKravpostvarselhjemmel(p.hjemmel)
-              ? varseletForKravposten(sakenForSvaret(s), krav, p.gjelder)
-              : undefined;
-          return [varsel ?? p.gjelder];
-        }),
+        ...varsleneVedSvaret[s.id]
+          .filter((v) =>
+            s.standpunkter.some((p) => 'gjelder' in p && p.gjelder === (v.post ?? v.varsel))
+          )
+          .map((v) => v.varsel),
       ]);
       for (const id of gjelder) {
         const siste = sisteRettingFor(rettingene, id);
@@ -608,6 +625,7 @@ function utledSporene(
     kunnskapsdatoer: kunnskapsopplysninger,
     rettinger: rettingene,
     datoerVedSvar,
+    varsleneVedSvaret,
     utenVirkning: [...uten].map(([element, x]) => ({ element, ...x })),
     opplysninger: opplysninger.map((o) => ({ opplysning: o })),
     spor: staar,

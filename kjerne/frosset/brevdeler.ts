@@ -10,7 +10,7 @@ import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
 import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN } from './ordlyd.ts';
-import { erKravspor, erVarselhjemmel } from '../typer.ts';
+import { erKravpostvarselhjemmel, erKravspor, erVarselhjemmel } from '../typer.ts';
 import type {
   BestridtUtsagn,
   Dokument,
@@ -376,6 +376,8 @@ export const gjelderAnnenKravpost = (
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   { saken }: Pick<Tekst, 'saken'>
 ): boolean =>
+  p.art === 'rettidighet' &&
+  erKravpostvarselhjemmel(p.hjemmel) &&
   saken.innsigelseneFoer.uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
 
 /**

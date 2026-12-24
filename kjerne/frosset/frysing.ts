@@ -43,18 +43,15 @@ export function beslutningsgrunnlag(
   lagtTil = false,
   uavklart: readonly InnsigelseFoer[] = []
 ): Beslutningsgrunnlag {
-  const staar = innsigelserSvaretLesesMed(
-    svar,
-    kravet,
-    foer,
-    lagtTil ? { paaberopelse, regler } : null
-  );
+  const medPaaberopelsen = lagtTil ? { paaberopelse, regler } : null;
+  const staar = innsigelserSvaretLesesMed(svar, kravet, foer, medPaaberopelsen);
   const v = virkninger(svar, paaberopelse, regler, forskyvning, staar);
   return {
     regelversjon: regler.versjon,
     virkninger: v,
     linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar, uavklart),
-    sammenfall: sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, uavklart),
+    sammenfall:
+      sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, uavklart, medPaaberopelsen),
     innsigelser_lest_med: staar,
     ...(svar.spor === 'forhold'
       ? { varslingsplikt: gjelderVarslingsplikten(paaberopelse, regler) }

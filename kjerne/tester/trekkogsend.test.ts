@@ -181,7 +181,7 @@ it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpos
   s.send('TE', kravet('34.3.3', [{ varsel }, { id: p1, varsel }]));
   expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag')).toEqual([]);
   // Innsigelsen etter § 34.3.3 gjaldt P2, og byggherren har ikke svart på P1 med den oppgjørsformen.
-  expect(uavklarteInnsigelser(sakenNaa(s.u()))).toEqual(
+  expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toEqual(
     idene(s).map((gjelder) => ({ gjelder, hjemmel: '34.3.3', dokument: brev, gjortGjeldendeFor }))
   );
 });
@@ -199,7 +199,7 @@ it('et svar om et annet varsel og en annen bestemmelse avklarer ikke innsigelsen
   s.send('BH', svaretPaaKravet(s, ['for sent']));
   s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], varsel }, p1]));
   expect(innsigelsene(s)[1]).toBe(brev);
-  expect(uavklarteInnsigelser(sakenNaa(s.u()))).toEqual([
+  expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toEqual([
     { gjelder: idene(s)[0], hjemmel: '34.3.3', dokument: brev, gjortGjeldendeFor: [p1.id] },
   ]);
 });
@@ -409,7 +409,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const p = sakenPaaDagen(u, dag);
       const lest = [
         ...innsigelseneFoer(p, 'vederlag'),
-        ...uavklarteInnsigelser(p).map((i) => ({ ...i, maaTaStilling: true })),
+        ...uavklarteInnsigelser(p, 'vederlag').map((i) => ({ ...i, maaTaStilling: true })),
       ].filter(
         (i) =>
           varslenes.has(i.gjelder) ||

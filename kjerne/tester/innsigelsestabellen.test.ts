@@ -215,7 +215,7 @@ function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     if (bareFasiten) return;
     const p = sakenNaa(s.u());
     expect(
-      forKravpostene(innsigelseneFoer(p, 'vederlag'), uavklarteInnsigelser(p)),
+      forKravpostene(innsigelseneFoer(p, 'vederlag'), uavklarteInnsigelser(p, 'vederlag')),
       'kjernen'
     ).toEqual(rad);
   };
@@ -659,12 +659,12 @@ describe.each(HJEMLER)('to svar samme dag, og ett er lagt til (§ %s, OV-U104)',
       );
       const p = () => sakenNaa(s.u());
       expect(
-        uavklarteInnsigelser(p()).map((i) => i.gjelder),
+        uavklarteInnsigelser(p(), 'vederlag').map((i) => i.gjelder),
         'forutsetning'
       ).toEqual([idene(s)[1]]);
       s.send('BH', svaretPaaKravet(s, ['for sent', sagt]));
       expect(dagenTil(s), 'forutsetning: samme dag').toBe(dag);
-      expect(uavklarteInnsigelser(p())).toEqual([]);
+      expect(uavklarteInnsigelser(p(), 'vederlag')).toEqual([]);
       expect(innsigelseneFoer(p(), 'vederlag').map((i) => i.gjelder)).toEqual(
         sagt === 'for sent' ? idene(s) : [p1]
       );

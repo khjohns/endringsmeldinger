@@ -13,6 +13,7 @@ import {
 } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import {
+  erKravpostvarselhjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
@@ -36,7 +37,6 @@ import {
   innsigelserUtenKravpost as innsigelseneUtenKravpost,
   type InnsigelseUtenKravpost,
   standpunkteneTilVarslene,
-  standpunktetTilFristvarselet,
   uavklarteInnsigelser,
   varseletGjelderOgsaa3412,
 } from '#kjerne/utledning/innsigelser.ts';
@@ -236,15 +236,15 @@ export const uavklarteForPostene = (
   sendt: string | null = null
 ): Map<string, UavklartInnsigelse> =>
   new Map(
-    uavklarteInnsigelser(sakenPaaDagen(u, sendt)).map(
-      ({ gjelder, dokument, gjortGjeldendeFor }) => [
+    uavklarteInnsigelser(sakenPaaDagen(u, sendt), 'vederlag')
+      .filter((x) => erKravpostvarselhjemmel(x.hjemmel))
+      .map(({ gjelder, dokument, gjortGjeldendeFor }) => [
         gjelder,
         {
           dokument,
           kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
         },
-      ]
-    )
+      ])
   );
 
 /**
@@ -442,7 +442,7 @@ export function varseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene 
       ? standpunktTilHovedvarseletFoer(u, null)
       : undefined,
     foer:
-      standpunkteneTilVarslene(sakenNaa(u)).find(
+      standpunkteneTilVarslene(sakenNaa(u), 'vederlag', v.id).find(
         (x) => x.gjelder === v.id && x.hjemmel === v.hjemmel
       ) ?? null,
     forrigeSvar: u.spor.vederlag.svarPaaVarsler.findLast((s) => s.gjelder === v.id)?.id ?? null,
@@ -483,7 +483,7 @@ export function varsleneIBrevet(
 
 /**
  * Varselet etter § 33.4 i fristen, med byggherrens standpunkt til det før et nytt svar, som kjernen
- * leser det (`standpunktetTilFristvarselet`, VS-U96 punkt 33 og 34, OV-U123): varselet som står
+ * leser det (`standpunkteneTilVarslene`, VS-U96 punkt 33 og 34, OV-U123): varselet som står
  * alene (punkt 32), eller varselet i kravversjonen `gjelder` når kravet selv er varselet (punkt 38).
  * `forrigeSvar` er det siste svaret i kjeden, som revisjonen erstatter (`kontrollerSvarkjedene`).
  */
@@ -497,7 +497,7 @@ function fristvarseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene | 
     .at(-1);
   return {
     ...v,
-    foer: standpunktetTilFristvarselet(p, v.id),
+    foer: standpunkteneTilVarslene(p, 'frist', v.id).find((x) => x.hjemmel === '33.4') ?? null,
     forrigeSvar: forrige?.id ?? null,
     arbeid: undefined,
     kravversjon: alene ? null : gjelder,

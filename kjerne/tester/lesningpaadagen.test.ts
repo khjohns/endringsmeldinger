@@ -50,7 +50,7 @@ const lesningen = (p: SakenPaaDagen, fantes: (id: string) => boolean) => ({
         .sort(),
     ])
   ) as Record<Spor, string[]>,
-  uavklart: uavklarteInnsigelser(p)
+  uavklart: uavklarteInnsigelser(p, 'vederlag')
     .filter((i) => fantes(i.gjelder))
     .map((i) => `${i.hjemmel} ${i.gjelder} ${i.dokument}`)
     .sort(),

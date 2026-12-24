@@ -63,7 +63,6 @@ import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import {
-  innsigelsenMotFristvarselet,
   NYTTELAST_I_FRISTEN,
   vurderingeneISvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
@@ -85,7 +84,6 @@ import {
   type Standpunkt,
   type Varselhjemmel,
   erKravspor,
-  utenGren,
 } from '../typer.ts';
 import { DATOEN_GJELDER, oppgittDato, kategori } from '../spor/forhold/format.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
@@ -285,10 +283,10 @@ export function utenInnsigelseAvvisning(
  * svarene i brevet samlet.
  */
 function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
-  const svarene: { spor: Spor; standpunkter: Standpunkt[] }[] = [];
+  const svarene: { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[] = [];
   const kontroll: Svarstandpunkter = (s, utregning, krav, paaberopelse) => {
     const standpunkter = svarstandpunkter(s, utregning, krav, paaberopelse);
-    if (!('spor' in krav)) svarene.push({ spor: s.spor, standpunkter });
+    if (!('spor' in krav)) svarene.push({ spor: s.spor, gjelder: s.gjelder, standpunkter });
     return standpunkter;
   };
   const utenInnsigelse = (p: SakenPaaDagen): Avvisning | null =>
@@ -310,18 +308,9 @@ export function sierNoeOmVarselet(
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
-  switch (spor) {
-    case 'frist':
-      return innsigelsenMotFristvarselet(p, st.gjelder) !== null;
-    case 'forhold':
-    case 'vederlag':
-      return [
-        ...innsigelseneFoer(p, 'vederlag', gjelder),
-        ...uavklarteInnsigelser(p, gjelder),
-      ].some((x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel);
-    default:
-      return utenGren(spor);
-  }
+  return [...innsigelseneFoer(p, spor, gjelder), ...uavklarteInnsigelser(p, spor, gjelder)].some(
+    (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
+  );
 }
 
 /**

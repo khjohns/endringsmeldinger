@@ -26,7 +26,7 @@ import {
 } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
-import { standpunktetTilFristvarselet } from '../utledning/innsigelser.ts';
+import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 
 const brev2 = 'brev 2 av 3. oktober 2026';
 const brev3 = 'brev 3 av 4. oktober 2026';
@@ -393,6 +393,9 @@ describe('forespørselen etter punkt 33.6.2 fastholder innsigelsen i svaret på 
 });
 
 describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123)', () => {
+  const standpunktet = (s: ReturnType<typeof sak>) =>
+    standpunkteneTilVarslene(sakenNaa(s.u()), 'frist').find((x) => x.hjemmel === '33.4');
+
   /** Et svar på varselet, lagt til og oppgitt sendt `sendt`, som revisjon av det siste svaret når det finnes. */
   function lagtTil(s: ReturnType<typeof sak>, varsel: string, iTide: boolean, sendt: string) {
     const forrige = s.u().spor.frist.svarPaaVarsler.at(-1);
@@ -411,7 +414,7 @@ describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar
     const { s, varsel } = medVarselet();
     lagtTil(s, varsel, false, '2026-10-04');
     const s2 = lagtTil(s, varsel, false, '2026-10-03');
-    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+    expect(standpunktet(s)).toMatchObject({
       iTide: false,
       dokument: s2,
     });
@@ -422,7 +425,7 @@ describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar
     lagtTil(s, varsel, false, '2026-10-03');
     const s2 = lagtTil(s, varsel, true, '2026-10-05');
     lagtTil(s, varsel, false, '2026-10-04');
-    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+    expect(standpunktet(s)).toMatchObject({
       iTide: true,
       dokument: s2,
     });
@@ -433,15 +436,15 @@ describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar
     lagtTil(s, varsel, false, '2026-10-03');
     lagtTil(s, varsel, true, '2026-10-05');
     const s3 = lagtTil(s, varsel, false, '2026-10-06');
-    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toEqual({
+    expect(standpunktet(s)).toMatchObject({
       iTide: false,
       dokument: s3,
     });
   });
 
   it('uten svar på varselet er det ikke noe standpunkt', () => {
-    const { s, varsel } = medVarselet();
-    expect(standpunktetTilFristvarselet(sakenNaa(s.u()), varsel)).toBeNull();
+    const { s } = medVarselet();
+    expect(standpunktet(s)).toBeUndefined();
   });
 });
 

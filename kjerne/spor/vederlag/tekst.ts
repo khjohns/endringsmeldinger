@@ -429,7 +429,8 @@ function leddISvaretPaaVarselet(
     if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
     const tekst = !s.iTide
       ? linjeordlyd.forSent(s.hjemmel)
-      : uavklart.some((x) => x.gjelder === s.gjelder && x.hjemmel === s.hjemmel)
+      : erKravpostvarselhjemmel(s.hjemmel) &&
+          uavklart.some((x) => x.gjelder === s.gjelder && x.hjemmel === s.hjemmel)
         ? linjeordlyd.gjelderIkke(s.hjemmel)
         : s.hjemmel === '34.4'
           ? linjeordlyd.gittOpp(s.hjemmel)

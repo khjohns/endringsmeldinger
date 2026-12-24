@@ -661,7 +661,7 @@ export function feilIVurderingeneBarePaaVarselet(
 ): Record<string, string> {
   const sendt = p.dag;
   const staar = innsigelseneFoer(p, 'vederlag', krav.id);
-  const uavklart = uavklarteInnsigelser(p, krav.id);
+  const uavklart = uavklarteInnsigelser(p, 'vederlag', krav.id);
   const v = s.vurderinger as Data;
   const ukjent = Object.keys(v).filter(
     (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
@@ -840,7 +840,7 @@ export function feilIVurderingenePaaVarselet(
   varselet: Svaretsvarsel<Vederlagsvarselhjemmel>,
   p: SakenPaaDagen
 ): Record<string, string> {
-  const tidligere = innsigelseneFoer(p, 'vederlag');
+  const tidligere = innsigelseneFoer(p, 'vederlag', varselet.id);
   const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel);
   const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, varselet.id, varselet.hjemmel);
   const v = s.vurderinger as Data;
@@ -884,7 +884,10 @@ const etter344 = (innsigelsene: readonly InnsigelseFoer[]): Set<string> =>
  * fordi byggherren må ta stilling til om den også gjelder kravposten.
  */
 const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
-  etter344([...innsigelseneFoer(p, 'vederlag', krav.id), ...uavklarteInnsigelser(p, krav.id)]);
+  etter344([
+    ...innsigelseneFoer(p, 'vederlag', krav.id),
+    ...uavklarteInnsigelser(p, 'vederlag', krav.id),
+  ]);
 
 /**
  * Det i svaret som strider mot byggherrens tidligere svar i vederlaget (`svarsperre`): en
@@ -895,7 +898,7 @@ const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
 function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null {
   const sendt = p.dag;
   const innsigelsene = innsigelseneFoer(p, 'vederlag', krav.id);
-  const uavklarte = uavklarteInnsigelser(p, krav.id);
+  const uavklarte = uavklarteInnsigelser(p, 'vederlag', krav.id);
   const iTide = etter344([...innsigelsene, ...uavklarte]);
   const noeklene = (liste: readonly InnsigelseFoer[]) =>
     new Set(liste.map((x) => `${x.hjemmel} ${x.gjelder}`));
@@ -1790,7 +1793,7 @@ export function lagIVederlaget(
     besvart,
     krav,
     regler,
-    p.dag === null ? uavklarteInnsigelser(p, krav.id) : []
+    p.dag === null ? uavklarteInnsigelser(p, 'vederlag', krav.id) : []
   );
   return {
     stilt,
