@@ -405,7 +405,17 @@ export async function behandleEnHendelse(avh: Jobbavhengigheter): Promise<boolea
     const rad = await nesteInnkommende(avh.datalag, avh.klokke?.());
     if (!rad) return false;
     return medLoggkontekst(
-      () => utfoerHendelse(avh, rad, foerEndring),
+      async () => {
+        try {
+          return await utfoerHendelse(avh, rad, foerEndring);
+        } catch (feil) {
+          if (!(feil instanceof TaptLease || feil instanceof UfornyetLease)) throw feil;
+          // Uten lease lagres ikke noe utfall. Forsøket lagres, så hendelsen venter (#963).
+          loggFeil('Hendelsen i innboksen prøves igjen senere', feil, 'warn');
+          await registrerForsoek(avh.datalag, rad.id, 'behandling', feilmelding(feil), false);
+          return true;
+        }
+      },
       { korrelasjons_id: rad.korrelasjons_id, innkommende_hendelse_id: rad.id },
       avh.logg
     );
@@ -427,7 +437,6 @@ async function utfoerHendelse(
       foerEndring
     );
   } catch (feil) {
-    // Uten lease registreres ingenting; en annen kan ha hendelsen.
     if (feil instanceof TaptLease) throw feil;
     // Etter et usikkert utfall kan saken være lagret; et nytt forsøk med samme kommando-ID
     // finner den i kvitteringen.
