@@ -6,7 +6,7 @@
   og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { innholdIForholdet, kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
+  import { kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
@@ -31,6 +31,7 @@
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
+  import { datoraden, varselsdatoene } from './varselsdatoene';
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
@@ -54,25 +55,17 @@
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
-  import {
-    brevMedElement,
-    brevene,
-    nyttSvarIUtkastet,
-    standpunktene,
-    underOverskriften,
-  } from './lesing';
+  import { brevene, nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
   import {
     begrunnelserForTemaene,
     kravbrevetI,
-    kravetSendt,
     manglene,
     medHenvisningen,
-    rettedeDatoer,
     stilt,
     ugyldig,
     utenforBrevet,
   } from './svarskjema';
-  import { brevref, dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
+  import { dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
 
   let {
     kjernesak,
@@ -126,44 +119,33 @@
   const R = SKJEMA.datorader;
   const datoene = $derived.by((): Datorad[] => {
     const { hovedkategori, underkategori } = kategori(krav);
-    const felt = oppgittDato(hovedkategori, underkategori);
-    const oppgitt = felt ? innholdIForholdet(krav).datoer[felt] : null;
+    const felt = oppgittDato(hovedkategori, underkategori) ?? undefined;
     const paaDagen = sakenPaaDagen(u, lagtTil?.dato || null);
-    const {
-      krav: rettetKrav,
-      varsel: rettetVarsel,
-      egetVarsel,
-    } = rettedeDatoer(paaDagen, krav.id, '32.2');
-    const varselbrevet = egetVarsel ? brevMedElement(u, egetVarsel) : null;
-    const varslet = rettetVarsel?.dato ?? (varselbrevet && kravetSendt(varselbrevet));
-    const sendt = rettetKrav?.dato ?? kravetSendt(kravbrevet);
+    const { klarOver, egetVarsel, varselet, kravet } = varselsdatoene(
+      paaDagen,
+      '32.2',
+      krav.id,
+      felt
+    );
+    const oppgitt = felt && klarOver;
+    const maaltTil = (varselet ?? kravet)?.dato;
     return [
-      ...(felt && oppgitt
-        ? [{ navn: OPPGITT[felt], verdi: dato(oppgitt), kilde: R.oppgittI(kravbrevet) }]
-        : []),
-      ...(varselbrevet && varslet
+      ...(oppgitt
         ? [
             {
-              navn: R.varslet,
-              verdi: dato(varslet),
-              kilde: rettetVarsel ? R.rettetI(rettetVarsel.brev) : brevref(varselbrevet),
+              navn: OPPGITT[felt],
+              verdi: dato(oppgitt.dato),
+              kilde: R.oppgittI(oppgitt.brev),
             },
           ]
         : []),
-      ...(sendt
+      ...datoraden(R.varslet, egetVarsel),
+      ...datoraden(egetVarsel ? FORHOLDSSVAR.paaberopelsenSendt : R.varslet, kravet),
+      ...(oppgitt && maaltTil
         ? [
             {
-              navn: varslet ? FORHOLDSSVAR.paaberopelsenSendt : R.varslet,
-              verdi: dato(sendt),
-              kilde: rettetKrav ? R.rettetI(rettetKrav.brev) : brevref(kravbrevet),
-            },
-          ]
-        : []),
-      ...(oppgitt && (varslet ?? sendt)
-        ? [
-            {
-              navn: varslet ? R.tidTilVarselet : R.tidBrukt,
-              verdi: R.kalenderdager(kalenderdager(oppgitt, (varslet ?? sendt)!)),
+              navn: egetVarsel ? R.tidTilVarselet : R.tidBrukt,
+              verdi: R.kalenderdager(kalenderdager(oppgitt.dato, maaltTil)),
               sum: true,
             },
           ]

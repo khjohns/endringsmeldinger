@@ -1013,14 +1013,7 @@
         tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
-        <Varseldatoer
-          {u}
-          spor="vederlag"
-          krav={krav.id}
-          sendt={SKJEMA.kravSendt}
-          svaretSendt={sendt}
-          rader
-        />
+        <Varseldatoer {u} spor="vederlag" krav={krav.id} svaretSendt={sendt} />
         <Gjelderhvis
           id={`${uid}-itide-forutsetninger`}
           liste={iPosten(grunnene)}

@@ -34,7 +34,6 @@
     arbeidetI,
     kravetErDetFoersteVarselet,
     regnesOgsaaEtter3412,
-    varseletFoerKravet,
     varslenePerKravpost,
     varsleneISaken,
     varsleneKravetKanViseTil,
@@ -43,6 +42,7 @@
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import Datorader from './Datorader.svelte';
+  import { datertMedBrev, varselsdatoene, type DatertMedBrev } from './varselsdatoene';
   import { kravetOgSvaret } from './vederlagsoversikt';
   import Brevskjema from './Brevskjema.svelte';
   import Knapp from './Knapp.svelte';
@@ -76,9 +76,7 @@
     brevene,
     datoerISporet,
     forholdetISaken,
-    klarOverForholdet,
     kunnskapsdatoTilbudt,
-    rettetDato,
     sisteKunnskapsdatoen,
     type Brevet,
     type Brevref,
@@ -211,14 +209,14 @@
   const varselPerPost = $derived(new Map(med.map((p, i) => [p.noekkel, varslene[i] ?? null])));
   const varselFor = (p: Kravpostvalg): Varselet | null => varselPerPost.get(p.noekkel) ?? null;
   // VS-U86 punkt 12: datoen etter § 34.1.3 står i kravet når kravet gir det særskilte varselet.
-  const saerskiltvarselet = $derived(varseletFoerKravet(u, '34.1.3'));
+  const saerskiltvarselet = $derived(varselsdatoene(sakenNaa(u), '34.1.3').varselet);
   // #2425: et krav lagt til, sendt før det registrerte varselet, gir varselet og kan ha datoen.
   const girSaerskilt = $derived(kravetErDetFoersteVarselet(u, lagtTil?.dato ?? null));
   // U-10 og D-7 i BF-48: datoen fra et annet brev står fast, med veien til det egne brevet. Kjernen
   // avviser datoen i kravet når den er oppgitt (`kunnskapsdatoISperren`).
   const sisteKunnskapsdato = $derived(sisteKunnskapsdatoen(u));
   const kanOppgiDatoen = $derived(girSaerskilt && !sisteKunnskapsdato);
-  const saerskiltI = $derived(girSaerskilt ? null : saerskiltvarselet);
+  const saerskiltI = $derived(girSaerskilt ? null : (saerskiltvarselet?.brev.id ?? null));
   const iDag = dagensDato();
   // #2699: et krav lagt til fra korrespondanse er sendt den dagen dokumentet ble sendt.
   const sendesDato = $derived(lagtTil?.dato || iDag);
@@ -544,14 +542,15 @@
     if (!b) return iKravet ? gisNaa : KRAVSKJEMA.gisIBrevet;
     return b.art === 'krav' ? KRAVSKJEMA.gittMedKravet(b) : KRAVSKJEMA.gittI(b);
   };
-  const klarOver = $derived(klarOverForholdet(u));
+  const varselsdatoer = $derived(varselsdatoene(sakenNaa(u), '34.1.2'));
+  const klarOver = $derived(varselsdatoer.klarOver);
   // OV-U15: gjelder saken en endring, krever ikke punkt 34.1.2 varsel, og et krav er da ikke varselet.
   // Et eget varsel i saken vises likevel.
   const kreverVederlagsvarsel = $derived(!varselEtter3412KrevesIkke(sakenNaa(u)));
   const vederlagsvarselet = $derived.by(() => {
-    if (kreverVederlagsvarsel) return varseletFoerKravet(u, '34.1.2');
+    if (kreverVederlagsvarsel) return varselsdatoer.varselet;
     const eget = u.spor.vederlag.varsler['34.1.2'];
-    return eget ? (u.elementer[eget.id]?.hendelse ?? null) : null;
+    return eget ? datertMedBrev(sakenNaa(u), eget.id) : null;
   });
   const harVederlagsvarsel = $derived(kreverVederlagsvarsel || vederlagsvarselet !== null);
   const kunnskapsdatoVarselet = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
@@ -676,15 +675,12 @@
       utenKravpost.length
   );
   // U-3 i BF-51: i det første kravet står datoen hvert varsel ble sendt, oppgitt eller rettet.
-  const sporvarslene = $derived(foerste ? varsleneISporet(u, 'vederlag') : []);
-  const sendtLinje = (x: (typeof sporvarslene)[number] | undefined): string | null => {
-    if (!x) return null;
-    const rettet = rettetDato(u, x.id);
-    if (rettet) return RETTING.iSvaret(rettet, 'varselet');
-    return x.sendt ? KRAVSKJEMA.sendtDato(x.sendt, x.oppgitt) : null;
+  const sendtLinje = (x: DatertMedBrev | null): string | null => {
+    if (!foerste || !x?.dato) return null;
+    if (x.rettetI) return RETTING.iSvaret({ dato: x.dato, brev: x.rettetI }, 'varselet');
+    const oppgitt = varsleneISporet(u, 'vederlag').some((y) => y.id === x.id && y.oppgitt);
+    return KRAVSKJEMA.sendtDato(x.dato, oppgitt);
   };
-  const sendtLinjeFor = (hjemmel: '34.1.2' | '34.1.3') =>
-    sendtLinje(sporvarslene.find((x) => x.hjemmel === hjemmel));
   const iBrevet = $derived(
     (kreverVederlagsvarsel && !vederlagsvarselet && !vederlagsvarseletErGitt ? 1 : 0) +
       (v.saerskilt && girSaerskilt && !gittFoer('34.1.3') ? 1 : 0) +
@@ -1527,10 +1523,10 @@
                       {@render registrertPaaRaden('34.1.2', vederlagsvalg)}
                     {/if}
                   {:else}
-                    <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
+                    <p>{varselI(vederlagsvarselet?.brev.id ?? null, vederlagsvarselet === null)}</p>
                   {/if}
-                  {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
-                    <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
+                  {#if sendtLinje(vederlagsvarselet)}
+                    <p class="dempet">{sendtLinje(vederlagsvarselet)}</p>
                   {/if}
                   <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
                   {#if vederlagsvarselet === null && klarOver && vederlagsvarselDato && klarOver.dato <= vederlagsvarselDato}
@@ -1582,8 +1578,10 @@
                 </div>
                 <div class="brevet">
                   <span class="visually-hidden">{varselkolonner[2]}:</span>
-                  <p>{varselI(saerskiltvarselet)}</p>
-                  {#if sendtLinjeFor('34.1.3')}<p class="dempet">{sendtLinjeFor('34.1.3')}</p>{/if}
+                  <p>{varselI(saerskiltvarselet.brev.id)}</p>
+                  {#if sendtLinje(saerskiltvarselet)}<p class="dempet">
+                      {sendtLinje(saerskiltvarselet)}
+                    </p>{/if}
                 </div>
               </li>
             {:else if v.saerskilt}
@@ -1696,8 +1694,8 @@
                 </div>
                 <div class="brevet">
                   <p>{varselI(x.dokument)}</p>
-                  {#if sendtLinje(sporvarslene.find((y) => y.id === x.id))}
-                    <p class="dempet">{sendtLinje(sporvarslene.find((y) => y.id === x.id))}</p>
+                  {#if sendtLinje(datertMedBrev(sakenNaa(u), x.id))}
+                    <p class="dempet">{sendtLinje(datertMedBrev(sakenNaa(u), x.id))}</p>
                   {/if}
                 </div>
               </li>

@@ -644,15 +644,6 @@ export const datoerISporet = (u: Utledning, spor: Spor) =>
     (d) => d.spor.includes(spor) || (spor === 'vederlag' && d.spor.includes('forhold'))
   );
 
-/** TEs siste opplysning om når TE ble klar over forholdet (`sisteDatoopplysning`, MM-U59 punkt 10). */
-export function klarOverForholdet(u: Utledning): OppgittDato | null {
-  const o = sisteDatoopplysning(u, 'klar_over_forholdet');
-  const b = o && brevene(u).find((x) => x.id === o.dokument);
-  return o && b
-    ? { dato: o.dato, hva: o.felt, oppgittAv: 'TE', brev: ref(b), spor: ['forhold'] }
-    : null;
-}
-
 /** TEs opplysning om datoen etter VS-U26, i påberopelsen eller en korrigering (MM-U59 punkt 10). */
 export interface Datoopplysningen {
   /** Påberopelsen eller korrigeringen med opplysningen, som handlingen `korrigere:<id>` viser til. */

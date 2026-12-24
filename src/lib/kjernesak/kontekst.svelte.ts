@@ -68,14 +68,14 @@ export { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
  * etter rettingene for et varsel i tidslinja (U-8 i BF-52).
  */
 import { sakenPaaDagen, type SakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
-import type { Utledning } from '#kjerne/utledning/typer.ts';
 export { datoEtterRettingene, sakenNaa } from '#kjerne/utledning/rettingen.ts';
 export { sakenPaaDagen, type SakenPaaDagen };
-/** Utledningen med rettingene sendt til og med dagen, for `rettetDato` i visningen. */
-export const medRettingenePaaDagen = (p: SakenPaaDagen): Utledning => ({
-  ...p.saken,
-  rettinger: [...p.rettinger],
-});
+/** G-10 i BF-52: datoene ved varselet, som skjemaene i Varden viser. */
+export {
+  datoeneVedVarselet,
+  utsagnetMedDatoen,
+  type DatertUtsagn,
+} from '#kjerne/utledning/visning.ts';
 /** G-2 i BF-49: feltene med tekst fra løsningen, som et krav og et svar lagt til ikke har (OV-U80). */
 export { KRAVTEKSTENE, SVARTEKSTENE } from '#kjerne/kommandoer/kommando.ts';
 

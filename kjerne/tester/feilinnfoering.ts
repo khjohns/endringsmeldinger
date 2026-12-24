@@ -13267,6 +13267,38 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['SL-34: varselet etter punkt 32.2'],
   },
+  {
+    id: 'F3375a',
+    feilklasse:
+      'et svar lagt til viser datoen fra en korrigering sendt etter svaret (OV-U98, G-10 i BF-52)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [
+      [
+        'o.felt === felt && !foerDagen(p.dag, datoenDetBleSendt(p.saken, o))',
+        'o.felt === felt && !foerDagen(null, datoenDetBleSendt(p.saken, o))',
+      ],
+    ],
+    mal: ['er for et brev lagt til den siste opplysningen sendt til og med dagen'],
+  },
+  {
+    id: 'F3375b',
+    feilklasse: 'skjemaet viser datoen for et annet varsel enn det første (VS-U86, VS-U98)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [
+      [
+        'utsagnetMedDatoen(p, varsel)',
+        'utsagnetMedDatoen(p, p.saken.spor.vederlag.varsler[hjemmel]?.id ?? varsel)',
+      ],
+    ],
+    mal: ['har varselet som ble sendt først, og kravet'],
+  },
+  {
+    id: 'F3375c',
+    feilklasse: 'et svar lagt til viser brevet med en retting sendt etter svaret (MM-U59 punkt 8)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [['sisteRettingFor(p.rettinger, id)', 'sisteRettingFor(p.saken.rettinger, id)']],
+    mal: ['har datoen etter rettingen og brevet med den'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
