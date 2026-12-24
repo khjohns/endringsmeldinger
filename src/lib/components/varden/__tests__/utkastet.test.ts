@@ -3,16 +3,15 @@
  * punkt 1, 3 og 5 i #1508). Utkastet er ingen sak (KT-U11).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { merkInnlogget } from '#lib/components/varden/lagredeutkast.ts';
-import {
-  handlingensIder,
-  nySakUtkast,
-  type LagretUtkast,
-} from '#lib/components/varden/utkastet.ts';
+import { merkInnlogget, merkUtlogget } from '#lib/components/varden/lagredeutkast.ts';
+import { nySakUtkast, type LagretUtkast } from '#lib/components/varden/utkastet.ts';
 import type { Utfylling } from '#lib/components/varden/nysak.ts';
 
 type Bruker = string | undefined;
-const lesUtkast = (bruker: Bruker, prosjekt: string) => nySakUtkast(bruker, prosjekt).les();
+const lesUtkast = (bruker: Bruker, prosjekt: string) => {
+  const lest = nySakUtkast(bruker, prosjekt).les();
+  return lest?.forstaatt ? lest.utkast : null;
+};
 /** Skjemaet leser utkastet før det lagrer. */
 function lagreUtkast(bruker: Bruker, prosjekt: string, x: LagretUtkast) {
   const utkastet = nySakUtkast(bruker, prosjekt);
@@ -116,19 +115,18 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
   });
 
-  it('et nytt forsøk fra en ny fane etter et usikkert utfall sender utkastets ID-er, så det ikke blir to saker (#418, #1526)', () => {
-    lagreUtkast('bruker-a', 'p1', utkast);
-    const nye = () => ({ sakId: 'ny-sak', kommandoId: 'ny-kommando' });
-    // Fanen med den ventende opprettelsen er lukket, så bare utkastet står.
-    expect(handlingensIder(null, lesUtkast('bruker-a', 'p1'), nye)).toEqual({
-      sakId: 'sak-1',
-      kommandoId: 'kommando-1',
-    });
-    const ventende = { sakId: 'sak-2', kommandoId: 'kommando-2', utkast: null };
-    expect(handlingensIder(ventende, lesUtkast('bruker-a', 'p1'), nye)).toEqual({
-      sakId: 'sak-2',
-      kommandoId: 'kommando-2',
-    });
-    expect(handlingensIder(null, null, nye)).toEqual(nye());
+  // Kilde: #1678 og svaret 24.12 i #3465: utkastet følger personen, og står når brukeren logger ut.
+  it('brevet som er sendt uten kjent utfall, vises bare for den som sendte det, og ikke etter utlogging', () => {
+    const sendt = { ...utkast, forsok: { sakId: 'sak-1', utkast: utfylling } as never };
+    lagreUtkast('bruker-a', 'p1', sendt);
+    expect(lesUtkast('bruker-a', 'p2')).toBeNull();
+    expect(lesUtkast(undefined, 'p1')).toBeNull();
+    merkUtlogget();
+    expect(lesUtkast('bruker-a', 'p1')).toBeNull();
+    merkInnlogget('bruker-b');
+    expect(lesUtkast('bruker-b', 'p1')).toBeNull();
+    expect(lesUtkast('bruker-a', 'p1')).toBeNull();
+    merkInnlogget('bruker-a');
+    expect(lesUtkast('bruker-a', 'p1')).toEqual(sendt);
   });
 });

@@ -11,7 +11,7 @@
 
   const prosjektId = $derived(page.params.prosjektId ?? '');
   const query = createCaseListQuery(() => prosjektId);
-  const utkast = $derived(nySakUtkast(page.data.user?.id, prosjektId).les());
+  const lest = $derived(nySakUtkast(page.data.user?.id, prosjektId).les());
   const projectMeta = $derived(projectToMeta(projectStore.current, prosjektId));
 </script>
 
@@ -33,6 +33,6 @@
   prosjekter={page.data.flereProsjekter ? resolve('/') : null}
   bruker={page.data.user}
   inaktiv={projectStore.current?.is_active === false}
-  utkast={utkast?.utfylling ?? null}
+  utkast={lest?.forstaatt ? lest.utkast.utfylling : null}
   endringsordrer={endringsordrerI(query.data?.saker ?? [])}
 />

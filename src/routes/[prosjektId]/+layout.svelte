@@ -21,5 +21,6 @@
 </script>
 
 <QueryClientProvider client={queryClient}>
-  {@render children()}
+  <!-- SvelteKit bruker ellers den samme siden, med teksten i skjemaet, i det andre prosjektet. -->
+  {#key data.project?.id}{@render children()}{/key}
 </QueryClientProvider>

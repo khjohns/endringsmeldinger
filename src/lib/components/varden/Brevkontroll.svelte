@@ -111,6 +111,7 @@
     sendes = false,
     ontilbake,
     onsending,
+    laast,
     onsendt,
     onavvist,
     utdatert = false,
@@ -145,6 +146,8 @@
     ontilbake: () => void;
     /** Sendingen har begynt (`true`) eller er ferdig, også når den feilet. */
     onsending?: (paagaar: boolean) => void;
+    /** Under meldingen om et gjenopptatt forsøk med usikkert utfall: veien ut når serveren ikke svarer klart. */
+    laast?: Snippet;
     onsendt: () => void;
     /**
      * Sendingen ble ikke lagret. Saken kan være lastet på nytt, så eieren lager brevet igjen
@@ -375,6 +378,7 @@
           {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
           {#if teamhindring}<p>{teamhindring}</p>{/if}
         </Melding>
+        {#if gjenopptar}{@render laast?.()}{/if}
       {:else if harSendt && kjernesak.feil && !kjernesak.sender}
         <Melding art="feil">
           <strong>{SENDEFEIL.tittel}</strong>

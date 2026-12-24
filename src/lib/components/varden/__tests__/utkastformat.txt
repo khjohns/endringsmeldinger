@@ -426,6 +426,7 @@ UtkastAv<"eldre">
   valg: object
 
 LagretUtkast
+  forsok?: NySak | undefined
   kommandoId: string
   sakId: string
   utfylling: Utfylling
@@ -437,3 +438,266 @@ Utfylling
   forhold: Forholdsvalg
   tittel: string
   vedlegg: [Kjernevedlegg]
+
+NySak
+  brev: ForhaandsvistBrev
+  kontrollertBrev?: Kontrollbrev | undefined
+  opprettelse: { type: "opprett_sak"; sakstittel: string; }
+  paaberopelse: Paaberopelse
+  sakId: string
+  utkast: Utfylling
+
+{ type: "opprett_sak"; sakstittel: string; }
+  sakstittel: string
+  type: "opprett_sak"
+
+Paaberopelse
+  dokumentasjon?: [string] | undefined
+  innhold: Record<string, unknown>
+  spor: "forhold"
+  type: "krav"
+  utdypning?: string | undefined
+
+ForhaandsvistBrev
+  blankettramme?: Blankettramme | undefined
+  brevhode?: Brevhode | undefined
+  brevtekst: [string]
+  brevtittel: null | string
+  deres_ref: [string]
+  inndeling: [Avsnittsinndeling]
+  ledetekster?: [null | string] | undefined
+  merking: null | string
+  rammetekst?: Rammetekst | undefined
+
+Brevhode
+  avsender: { navn: string | null; organisasjon: string | null; opplysninger?: Partsopplysninger | undefined; }
+  kontraktsnavn: null | string
+  kopi: [Kopimottaker]
+  mottaker: { navn: string | null; stilling: string | null; organisasjon: string | null; }
+  prosjektnavn: null | string
+  websak_saksnummer: null | string
+
+{ navn: string | null; organisasjon: string | null; opplysninger?: Partsopplysninger | undefined; }
+  navn: null | string
+  opplysninger?: Partsopplysninger | undefined
+  organisasjon: null | string
+
+Partsopplysninger
+  epost: null | string
+  forretningsadresse: Adresse | null
+  organisasjonsform: null | string
+  organisasjonsnummer: null | string
+  postadresse: Adresse | null
+  telefon: null | string
+
+Adresse
+  adresse: null | string
+  postnummer: null | string
+  poststed: null | string
+
+{ navn: string | null; stilling: string | null; organisasjon: string | null; }
+  navn: null | string
+  organisasjon: null | string
+  stilling: null | string
+
+Kopimottaker
+  navn: string
+  organisasjon: string
+
+Rammetekst
+  avsender: [Hodelinje]
+  dato: Referansefelt
+  deres: Referansefelt
+  hilsen: null | string
+  kopi: Referansefelt | null
+  mottaker: [Hodelinje]
+  prosjekt: null | string
+  underskrift: [string]
+  vaar: Referansefelt
+
+Hodelinje
+  dempet?: false | true | undefined
+  tekst: string
+
+Referansefelt
+  etikett: string
+  verdier: [string]
+
+Avsnittsinndeling
+  gjelder: string
+  oppbygning?: Blankett | undefined | { art: "avsnitt"; deler?: Avsnittsdel[] | undefined; } | { art: "tabell"; rader: string[][]; }
+  overskrift?: string | undefined
+  poster?: [string] | undefined
+  punkt?: string | undefined
+  utdypning?: string | undefined
+
+{ art: "avsnitt"; deler?: Avsnittsdel[] | undefined; }
+  art: "avsnitt"
+  deler?: [{ art: "kravpost"; betegnelse: string; fortsettelse?: string | undefined; } | { art: "lagslinje"; etikett: string; fortsettelse?: string | undefined; } | { art: "tekst"; tekst: string; }] | undefined
+
+{ art: "tekst"; tekst: string; }
+  art: "tekst"
+  tekst: string
+
+{ art: "lagslinje"; etikett: string; fortsettelse?: string | undefined; }
+  art: "lagslinje"
+  etikett: string
+  fortsettelse?: string | undefined
+
+{ art: "kravpost"; betegnelse: string; fortsettelse?: string | undefined; }
+  art: "kravpost"
+  betegnelse: string
+  fortsettelse?: string | undefined
+
+{ art: "tabell"; rader: string[][]; }
+  art: "tabell"
+  rader: [[string]]
+
+Blankett
+  art: "blankett"
+  del?: number | undefined
+  ruter: [{ art: "felt"; ledetekst?: string | undefined; tillegg?: string | undefined; tekst: Blankettledd[]; verdi?: Blankettledd[] | undefined; } | { art: "forutsetning"; tekst: Blankettledd[]; deler: number[]; } | { art: "post"; gjelder: "frist" | "kravpost"; rad: Blankettrad; } | { art: "tabell"; gjelder: "frist" | "kravpost" | "del"; kolonner: Blankettkolonne[]; rader: Blankettrad[]; sum?: Blankettcelle[] | undefined; fotnoter?: { merke: string; tekst: Blankettledd[]; }[] | undefined; } | { art: "tallrad"; ledetekst: string; vilkaar?: string | undefined; verdi: Blankettledd[]; } | { art: "utdypning"; ledetekst: string; tekster: Blankettutdypning[]; }]
+
+{ art: "felt"; ledetekst?: string | undefined; tillegg?: string | undefined; tekst: Blankettledd[]; verdi?: Blankettledd[] | undefined; }
+  art: "felt"
+  ledetekst?: string | undefined
+  tekst: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+  tillegg?: string | undefined
+  verdi?: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }] | undefined
+
+{ standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }
+  art: "tekst"
+  standpunkt?: true | undefined
+  tekst: string
+
+{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; }
+  art: "beloep"
+  beloep: number
+  standpunkt?: true | undefined
+  tekst: string
+
+{ standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; }
+  art: "dager"
+  dager: number
+  standpunkt?: true | undefined
+  tekst: string
+
+{ standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; }
+  art: "brevhenvisning"
+  erklaering?: "endrer" | "fastholder" | undefined
+  kilde: Kilde
+  standpunkt?: true | undefined
+  tekst: string
+
+Kilde
+  dokument: string
+  element?: string | undefined
+
+{ standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; }
+  art: "delhenvisning"
+  del: number
+  standpunkt?: true | undefined
+
+{ art: "tallrad"; ledetekst: string; vilkaar?: string | undefined; verdi: Blankettledd[]; }
+  art: "tallrad"
+  ledetekst: string
+  verdi: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+  vilkaar?: string | undefined
+
+{ art: "utdypning"; ledetekst: string; tekster: Blankettutdypning[]; }
+  art: "utdypning"
+  ledetekst: string
+  tekster: [Blankettutdypning]
+
+Blankettutdypning
+  navn?: string | undefined
+  noekkel: string
+  tekst: string
+
+{ art: "forutsetning"; tekst: Blankettledd[]; deler: number[]; }
+  art: "forutsetning"
+  deler: [number]
+  tekst: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+
+{ art: "post"; gjelder: "frist" | "kravpost"; rad: Blankettrad; }
+  art: "post"
+  gjelder: "frist" | "kravpost"
+  rad: Blankettrad
+
+Blankettrad
+  celler: [Blankettcelle]
+  noekkel: string
+  ruter?: [{ art: "felt"; ledetekst?: string | undefined; tillegg?: string | undefined; tekst: Blankettledd[]; verdi?: Blankettledd[] | undefined; } | { art: "tallrad"; ledetekst: string; vilkaar?: string | undefined; verdi: Blankettledd[]; } | { art: "utdypning"; ledetekst: string; tekster: Blankettutdypning[]; }] | undefined
+
+Blankettcelle
+  ledetekst?: string | undefined
+  merke?: string | undefined
+  tekst: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+  tillegg?: string | undefined
+
+{ art: "tabell"; gjelder: "frist" | "kravpost" | "del"; kolonner: Blankettkolonne[]; rader: Blankettrad[]; sum?: Blankettcelle[] | undefined; fotnoter?: { merke: string; tekst: Blankettledd[]; }[] | undefined; }
+  art: "tabell"
+  fotnoter?: [{ merke: string; tekst: Blankettledd[]; }] | undefined
+  gjelder: "del" | "frist" | "kravpost"
+  kolonner: [Blankettkolonne]
+  rader: [Blankettrad]
+  sum?: [Blankettcelle] | undefined
+
+Blankettkolonne
+  merke?: string | undefined
+  overskrift: string
+  vilkaar?: "fotnoten" | "overskriften" | undefined
+
+{ merke: string; tekst: Blankettledd[]; }
+  merke: string
+  tekst: [{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]
+
+Blankettramme
+  brev: Referansefelt
+  bunntekst: [string]
+  dato: Referansefelt
+  fra: Referansefelt
+  kontrakt: null | string
+  kopi: Referansefelt | null
+  merknad: null | string
+  prosjekt: null | string
+  sak: Referansefelt
+  til: Referansefelt
+  underskrift: { overskrift: string; navn: { etikett: string | null; navn: string; stilling: string | null; telefon: string | null; }[]; bekreftelse: string | null; }
+  vedlegg: Referansefelt | null
+  viser_til: [{ etikett: string; linjer: Blankettledd[][]; }]
+
+{ etikett: string; linjer: Blankettledd[][]; }
+  etikett: string
+  linjer: [[{ standpunkt?: true | undefined; } & { art: "beloep"; beloep: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "brevhenvisning"; tekst: string; kilde: Kilde; erklaering?: "fastholder" | "endrer" | undefined; } | { standpunkt?: true | undefined; } & { art: "dager"; dager: number; tekst: string; } | { standpunkt?: true | undefined; } & { art: "delhenvisning"; del: number; } | { standpunkt?: true | undefined; } & { art: "tekst"; tekst: string; }]]
+
+{ overskrift: string; navn: { etikett: string | null; navn: string; stilling: string | null; telefon: string | null; }[]; bekreftelse: string | null; }
+  bekreftelse: null | string
+  navn: [{ etikett: string | null; navn: string; stilling: string | null; telefon: string | null; }]
+  overskrift: string
+
+{ etikett: string | null; navn: string; stilling: string | null; telefon: string | null; }
+  etikett: null | string
+  navn: string
+  stilling: null | string
+  telefon: null | string
+
+Kontrollbrev
+  avsnitt: [Avsnitt]
+  blankettramme?: Blankettramme | undefined
+  brevhode?: Brevhode | undefined
+  deresRef: [string]
+  inndeling: [Avsnittsinndeling]
+  merking: null | string
+  rammetekst?: Rammetekst | undefined
+  tittel: null | string
+
+Avsnitt
+  gjelder: string
+  laast: string
+  ledetekst?: string | undefined
+  oppbygning?: Blankett | undefined | { art: "avsnitt"; deler?: Avsnittsdel[] | undefined; } | { art: "tabell"; rader: string[][]; }
+  overskrift?: string | undefined
+  poster?: [string] | undefined
+  punkt?: string | undefined
+  utdypning?: string | undefined

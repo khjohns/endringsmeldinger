@@ -59,7 +59,7 @@
     type VedleggForNySak,
     vedleggskart,
   } from './nysak';
-  import { NYSAK, dagensDato, haerdet, punkt } from './tekster';
+  import { NYSAK, USENDT, dagensDato, haerdet, punkt } from './tekster';
 
   let {
     sakId,
@@ -370,7 +370,11 @@
     usikkert={NYSAK.usikkert}
     ontilbake={tilUtkastet}
     onsendt={() => onsendt?.(sakId!)}
-  />
+  >
+    {#snippet laast()}
+      <Forkastutkast tekst={USENDT.forkast} onforkast={onavbrutt} />
+    {/snippet}
+  </Brevkontroll>
 {:else}
   <Arbeidsflate>
     {#snippet hoved()}
