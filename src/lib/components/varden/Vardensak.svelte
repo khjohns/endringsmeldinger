@@ -289,13 +289,26 @@
   /** Brevkontrollen for brevet som sendes nå. */
   let sendes = $state.raw<Kontroll | null>(null);
   /** Korrespondansen har ikke noe brev, så skjemaet står, uten å kunne endres, mens den legges til. */
-  let leggesTil = $state<string | null>(null);
+  let leggesTil = $state.raw<{ id: string; fra: Arbeid } | null>(null);
   $effect.pre(() => {
-    const id = kjernesak.sender ? untrack(() => (sendes ? null : (aapent?.id ?? null))) : null;
-    leggesTil = id;
+    const { sender } = kjernesak;
+    untrack(() => {
+      if (sender) {
+        leggesTil = sendes || !aapent ? null : { id: aapent.id, fra: arbeid };
+        return;
+      }
+      // Har parten gått ut av skjemaet, står feilen på siden, som for et brev.
+      if (kjernesak.feil && leggesTil && leggesTil.fra !== arbeid) {
+        melding = { tekst: kjernesak.feil, art: 'feil' };
+        void tick().then(() => {
+          if (fokusErTapt()) meldingen?.focus();
+        });
+      }
+      leggesTil = null;
+    });
   });
   /** Utkastet kan ikke endres før det er sendt eller lagt til (svaret 24.12 i #3344). */
-  const erLaast = (x: Utkast) => x.id === sendes?.utkast || x.id === leggesTil;
+  const erLaast = (x: Utkast) => x.id === sendes?.utkast || x.id === leggesTil?.id;
   const sendesEller = (a: Arbeid): Arbeid =>
     sendes && a.art === 'utkast' && a.id === sendes.utkast ? { art: 'kontroll', ...sendes } : a;
 

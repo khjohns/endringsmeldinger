@@ -199,6 +199,7 @@ describe('utkastet mens det sendes eller legges til (svaret 24.12 i #3344)', () 
     slipp(new Error('Nettet er nede.'));
     await waitFor(() => expect(sperret(beskrivelsen())).toBe(false));
     expect(beskrivelsen()).toHaveValue('Avklaringen.');
+    expect(document.querySelector('main > .melding')).toHaveTextContent(/lagret|sendt|lagt til/);
   });
 
   it('et annet utkast kan endres mens korrespondansen legges til', async () => {
