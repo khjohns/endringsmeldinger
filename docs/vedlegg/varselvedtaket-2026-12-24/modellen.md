@@ -243,7 +243,7 @@ En kravpost etter enhetspriser eller som regningsarbeid har ikke noe beløp, bar
 | 9 | Gjentar byggherren det siste de sa, endrer det ikke noe som er avklart. Et spørsmål løsningen har stilt, kan bli besvart | Bevist (5) og kjørt |
 | 10 | Et svar på en eldre versjon av kravet betyr ikke noe | Definisjon, og kjørt |
 | 11 | Det løsningen har vist, endres aldri av et eldre brev | **Kan ikke oppfylles sammen med krav 1.** Valgt bort |
-| 12 | Vedtaksteksten sier det samme som modellen | Kjørt for utkast 9 med to lesere ([entydig.md](entydig.md)). Teksten må rettes etter denne modellen |
+| 12 | Vedtaksteksten sier det samme som modellen | Kjørt for utkast 10 med to lesere ([entydig.md](entydig.md#runde-5-utkast-10)) |
 | 13 | Svarene er rettslig riktige | Ikke avklart. Modellen viser det ikke |
 | 14 | **Nytt.** Det kan alltid bli avklart: Sier byggherren ja til alt som er krevd, er det avklart. Godtar totalentreprenøren alt byggherren sier, er det også avklart | Bevist (4) og kjørt |
 | 15 | **Nytt.** En kravpost kommer aldri tilbake uten et senere brev fra totalentreprenøren om den, og et senere brev fra byggherren tar aldri bort et krav | Bevist (6) og kjørt |
@@ -454,16 +454,6 @@ Mangler et varsel som kravposten må bygge på, er kravet selv varselet. 32.2 gj
 | Trekk | Sendes fra løsningen | Dokumentasjon (OV-U123 punkt 3) |
 | Etter en endringsordre som omfatter saken | Ingenting unntatt innlegg og dokumentasjon (EO-U49 punkt 12) | Dokumentasjon, uansett dato (SL-15) |
 
-## Setningene i vedtaket som må endres
+## Forholdet til vedtaksteksten
 
-| Punkt | Nå | Må si |
-| --- | --- | --- |
-| 3, tredje spørsmål | «*Hva er beløpet hvis det kom for sent?*» | Byggherren sier hvilke innsigelser beløpet forutsetter. Det gjelder bare når det er nøyaktig de innsigelsene som er godtatt |
-| 4 | «Å godta noe er å godta det den andre hadde sagt da» | Legg til: Godtakelsen gjelder ett svar, som er gitt samme dag eller før. Den kan gjelde bare noen av kravpostene |
-| 4, samme dato | «Et svar regnes som gitt etter det det svarer på, og en godtakelse som gitt sist» | Kan strykes |
-| 4, samme dato | «vises begge, og verken svaret eller kravposten er avklart» | Vises begge, og det spørsmålet er ikke avklart. Det gjelder også i samme brev |
-| 5 | «Er innsigelsen godtatt, gjelder det beløpet hvis det kom for sent» | … gjelder beløpet som forutsetter nøyaktig de godtatte innsigelsene. Er det ikke oppgitt, er kravposten ikke avklart |
-| 8 | «Om forholdet er avklart, er et eget spørsmål» | Vis til regelen for når forholdet er gitt opp, hvis den vedtas sammen med dette |
-| 3 og 5 | «*Hva er beløpet …*» | Hvordan kravposten skal gjøres opp. Bare faste summer og dager er med i summen |
-| Tabellen, 34.4 | «Vil byggherren gjøre gjeldende en følge, svarer de på beløpet» | Strykes. En konkret innsigelse skrives i begrunnelsen (oppdragsgiver 24.12) |
-| Framlegging 9, punkt 6 | Anbefaler A | Anbefal B, og still spørsmålet over |
+[Utkast 10](vedtaket.md) sier det samme som modellen. Punkt 1 til 7 er mengden, svaret, godtakelsen, versjonene, avkallet og endringsordren. Punkt 8 til 12 er varslene. Om to nye lesere forstår det likt, står i [entydig.md](entydig.md#runde-5-utkast-10).

@@ -1,6 +1,17 @@
 # Det som fortsatt er usikkert
 
-Til utkast 9, 24.12.2026. Lista er sortert etter hva som kan endre et svar oppdragsgiver har gitt.
+Til utkast 10, 24.12.2026. Lista er sortert etter hva som kan endre et svar oppdragsgiver har gitt. **Avgjort 24.12 med alternativ A:** nr. 2b, 2d, 7 og 9 i del 1. De står der fordi innvendingene fortsatt er sanne.
+
+## 0. Nytt i utkast 10
+
+| Nr. | Det usikre | Det som taler mot | Hvor sikker |
+| --- | --- | --- | --- |
+| A | **Setningen i punkt 5.** Skal byggherrens svar gi et strøket krav tilbake? | Venter på oppdragsgiver. Begge utgavene er kjørt | 80 % på «Nei» |
+| B | **Byggherrens svar på kravet strykes også** når avslaget godtas. Sa de 200 000 kr subsidiært, må de si det igjen | Byggherren kan mene at de 200 000 kr fortsatt gjelder. Totalentreprenøren trenger da et brev til. Det følger OV-U146 punkt 2 | 85 % |
+| C | **Ingenting er krevd** når totalentreprenøren har godtatt et beløp etter avkallet, og byggherren så endrer det | Totalentreprenøren må sende et nytt krav for å holde på beløpet, og det kravet får en ny dato | 75 % |
+| D | **En godtatt innsigelse strykes ikke.** Påberoper totalentreprenøren forholdet på nytt med det samme varselet, er kravposten avklart til 0 kr med en gang | Totalentreprenøren kan mene at alt begynte på nytt. De kan vise til et annet varsel, eller byggherren kan gi opp innsigelsen | 80 % |
+| E | **Det gjentatte avslaget.** Godtar totalentreprenøren det første av to like avslag, gjelder det | I dag gjelder godtakelsen bare det siste svaret (OV-U123 punkt 16). Det andre avslaget kan ha en ny begrunnelse | 80 % |
+| F | **Oppgjørsformen er den samme uansett om varselet kom for sent** | Byggherren kan mene en annen form hvis varselet kom for sent. Da må de vente til innsigelsen er avgjort, eller skrive det i begrunnelsen | 80 % |
 
 ## 1. Kan endre et svar
 
