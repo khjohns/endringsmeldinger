@@ -61,8 +61,8 @@ export interface UtkastAv<A extends Art> {
   valg: Utkastvalg[A];
   /** Korrespondansen kravet eller svaret legges til fra (OV-U80, #3334). */
   lagtTil?: Lagttilvalg;
-  /** Den siste sendingen, til utfallet er kjent. */
-  sendes?: Sending;
+  /** Sendingene der utfallet ikke er kjent. */
+  sendes?: Sending[];
 }
 export type Utkast = { [A in Art]: UtkastAv<A> }[Art];
 

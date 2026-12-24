@@ -25,7 +25,7 @@
     erTrukket,
     IKKE_SENDT,
     type Kjernesakkontekst,
-    type Ventende,
+    USIKKERT,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
@@ -41,7 +41,7 @@
   import { page } from '$app/state';
   import { Pencil } from 'lucide-svelte';
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
-  import { onDestroy, tick, untrack, type Snippet } from 'svelte';
+  import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
   import { fokuser, fokusErTapt } from './mangler';
   import { brevTilKontrollen } from './sendeflyt.svelte';
@@ -147,7 +147,6 @@
     utenOpplasting,
     valgeneI,
     type Art,
-    type Sending,
     type Skjemaart,
     type Utkast,
     type UtkastAv,
@@ -318,26 +317,28 @@
   let sendes = $state.raw<Kontroll | null>(null);
   /** Korrespondansen har ikke noe brev, så skjemaet står, uten å kunne endres, mens den legges til. */
   let leggesTil = $state.raw<{ id: string; fra: Arbeid } | null>(null);
-  /** Utkastet som sendes, og sendingen før denne, når utfallet av den heller ikke er kjent. */
-  let sendingen: { id: string; foer?: Sending } | null = null;
+  /** Utkastet i brevkontrollen som sendes, og kommandoen. */
+  let sendingen: { utkast: string; kommandoId: string } | null = null;
   $effect.pre(() => {
     const { sender } = kjernesak;
     untrack(() => {
       if (sender) {
         leggesTil = sendes || !aapent ? null : { id: aapent.id, fra: arbeid };
         // Brevet kan bli lagret uten at svaret kommer fram, også når siden lastes på nytt imens.
-        const x = utkastet(sendes ? sendes.utkast : (leggesTil?.id ?? null));
+        const x = sendes && utkastet(sendes.utkast);
         const { forsoeket } = kjernesak;
-        if (x && forsoeket) {
-          sendingen = { id: x.id, foer: x.sendes };
-          x.sendes = { forsoek: forsoeket, valg: valgeneI(x) };
-        }
+        if (!x || !forsoeket) return;
+        const { kommandoId } = forsoeket;
+        sendingen = { utkast: x.id, kommandoId };
+        if (!x.sendes?.some((s) => s.forsoek.kommandoId === kommandoId))
+          x.sendes = [...(x.sendes ?? []), { forsoek: forsoeket, valg: valgeneI(x) }];
         return;
       }
-      // Serveren avviste sendingen. Utfallet av den før kan fortsatt være ukjent.
-      const avvist = sendingen && kjernesak.feil && !kjernesak.usikkertUtfall;
-      const x = avvist ? utkastet(sendingen!.id) : undefined;
-      if (x) x.sendes = sendingen!.foer;
+      if (sendingen && kjernesak.feil && !kjernesak.usikkertUtfall) {
+        const { utkast, kommandoId } = sendingen;
+        const x = utkastet(utkast);
+        if (x) utenSending(x, [kommandoId]);
+      }
       sendingen = null;
       // Har parten gått ut av skjemaet, står feilen på siden, som for et brev.
       if (kjernesak.feil && leggesTil && leggesTil.fra !== arbeid) {
@@ -373,9 +374,8 @@
 
   function tilKontroll(k: Omit<Kontroll, 'versjon'>) {
     melding = null;
-    // Er sendingen fra før siden ble lastet, ikke avklart, spørres det igjen før brevet sendes på nytt.
     const x = utkastet(k.utkast);
-    if (x) oppdater(x);
+    if (x && uavklarte(x).length) return void avklarFoerst(x.id, k);
     tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, ...k });
   }
 
@@ -480,13 +480,20 @@
   /** Utkastet er sendt, lagt til eller forkastet. Korrespondansen som endres, følger det. */
   function fjern(x: Utkast) {
     const endringen = finn('korrespondanse', x.id, x.spor);
-    utkastene = utkastene.filter((y) => y.id !== x.id && y.id !== endringen?.id);
-    for (const y of [x, endringen]) {
-      if (!y) continue;
-      vedleggene.forkast(y.id);
-      lager?.fjern(y.id);
+    for (const { id } of [x, endringen].filter((y) => y !== undefined)) {
+      if (lager && !lager.fjern(id)) {
+        merkEndret(id);
+        continue;
+      }
+      utkastene = utkastene.filter((y) => y.id !== id);
+      vedleggene.forkast(id);
     }
   }
+  /** Utkastene som er endret i en annen fane. De kan ikke endres her før siden er lastet på nytt. */
+  let endretIAnnenFane = $state<string[]>([]);
+  const merkEndret = (id: string) => {
+    if (!endretIAnnenFane.includes(id)) endretIAnnenFane.push(id);
+  };
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
   let usendtFlate = $state<HTMLElement | null>(null);
   /** Kjernen tilbyr svaret på varselet `gjelder` eller et nytt svar på det (VS-U77 punkt 33). */
@@ -521,7 +528,7 @@
    */
   function foelgSaken(x: Utkast) {
     if (!u) return;
-    const uendret = x.sendes?.valg === valgeneI(x);
+    const foer = valgeneI(x);
     if (erSvar(x)) oppdaterErstatter(x);
     const sendt = x.lagtTil?.korrespondanse.dato || null;
     if (x.art === 'vederlagssvar') foelgVederlagskravet(x.valg, u, sendt);
@@ -535,7 +542,7 @@
     if (x.art === 'fristkrav' && x.valg)
       x.valg = oppdatertFristkrav(x.valg, u, eldreKrav(u, 'frist', x.lagtTil?.korrespondanse.dato));
     // Tilpasningen er ikke noe parten har endret i brevet som er sendt.
-    if (x.sendes && uendret) x.sendes.valg = valgeneI(x);
+    for (const s of x.sendes ?? []) if (s.valg === foer) s.valg = valgeneI(x);
   }
 
   const vedleggene = utkastvedlegg(
@@ -920,8 +927,6 @@
 
   function sendingenStarter(k: Kontroll) {
     sendes = k;
-    const foer = utkastet(k.utkast)?.sendes?.forsoek;
-    if (foer?.versjon === kjernesak.versjon) kjernesak.gjenoppta(foer);
   }
 
   /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
@@ -937,31 +942,57 @@
     else fjern(x);
   }
 
+  /** Kommandoene i `avslaatt` er ikke lagret. */
+  function utenSending(x: Utkast, avslaatt: string[]) {
+    const resten = x.sendes?.filter((s) => !avslaatt.includes(s.forsoek.kommandoId));
+    x.sendes = resten?.length ? resten : undefined;
+  }
+  /** Sendingene uten kjent utfall der saken er endret siden, så serveren kan si om de er lagret. */
+  const uavklarte = (x: Utkast) =>
+    (x.sendes ?? []).filter((s) => !!u && s.forsoek.versjon < u.versjon);
   /**
-   * Utkastet følger saken. Er saken endret etter en sending uten kjent utfall, spørres serveren først.
-   * I siden der utfallet er usikkert, står utkastet til «Prøv igjen» har fått svar (#3466).
+   * Utkastet følger saken. Er en sending ikke avklart, spørres serveren først. I siden der utfallet
+   * er usikkert, står utkastet til «Prøv igjen» har fått svar (#3466).
    */
   function oppdater(x: Utkast) {
-    const { forsoek } = x.sendes ?? {};
-    if (!u || !forsoek || kjernesak.usikkertUtfall || u.versjon <= forsoek.versjon)
-      return foelgSaken(x);
-    if (!undersoekes.includes(x.id)) void undersoek(x.id, forsoek);
+    if (endretIAnnenFane.includes(x.id)) return;
+    if (kjernesak.usikkertUtfall || !uavklarte(x).length) return foelgSaken(x);
+    if (!undersoekes.includes(x.id)) void undersoek(x.id);
   }
-  async function undersoek(id: string, forsoek: Ventende) {
+  async function undersoek(id: string) {
     undersoekes.push(id);
-    const erSendt = await kjernesak.erSendt(forsoek);
+    // Parten kan ikke endre utkastet imens, men skjemaet tilpasser det til saken når det åpnes.
+    const valgene = valgeneI(utkastet(id)!);
+    let lagret: string | undefined;
+    const avslaatt: string[] = [];
+    for (const { forsoek } of $state.snapshot(uavklarte(utkastet(id)!))) {
+      const erSendt = await kjernesak.erSendt(forsoek);
+      if (erSendt) lagret = forsoek.kommandoId;
+      if (erSendt === false) avslaatt.push(forsoek.kommandoId);
+    }
     undersoekes = undersoekes.filter((y) => y !== id);
     const x = utkastet(id);
-    if (!x?.sendes) return;
-    if (erSendt === null) return foelgSaken(x);
-    const uendret = valgeneI(x) === x.sendes.valg;
-    x.sendes = undefined;
-    if (!erSendt || !uendret) return foelgSaken(x);
-    const aapnet = aapneId === id;
-    brevetErSendt(x, forsoek.kommando.type);
+    if (!x) return;
+    const sendt = x.sendes?.find((s) => s.forsoek.kommandoId === lagret);
+    if (sendt?.valg !== valgene) {
+      if (sendt) x.sendes = undefined;
+      else utenSending(x, avslaatt);
+      return foelgSaken(x);
+    }
+    const aapnet =
+      arbeid.art !== 'les' && (arbeid.art === 'utkast' ? arbeid.id : arbeid.utkast) === id;
+    brevetErSendt(x, sendt.forsoek.kommando.type);
     if (!aapnet) return;
     tilArbeid(LES, valgt, true);
     melding = { tekst: MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'), art: 'sendt' };
+  }
+  /** Brevet i `k` sendes ikke mens et tidligere brev fra det samme utkastet kan være lagret. */
+  async function avklarFoerst(id: string, k: Omit<Kontroll, 'versjon'>) {
+    await undersoek(id);
+    const x = utkastet(id);
+    if (!x) return;
+    if (uavklarte(x).length) melding = { tekst: USIKKERT, art: 'feil' };
+    else tilKontroll(k);
   }
 
   function sendt(k: Kontroll) {
@@ -1245,78 +1276,22 @@
       lager = nytt;
     });
   });
-  /** Utkastet i skjemaet eller brevkontrollen. */
-  const aapneId = $derived(
-    arbeid.art === 'utkast' ? arbeid.id : arbeid.art === 'kontroll' ? arbeid.utkast : null
-  );
-  /** Utkastene denne fanen har, og dem en annen fane har. Bare én fane om gangen endrer et utkast. */
-  let mine = $state<string[]>([]);
-  let andres = $state<string[]>([]);
-  const uten = (liste: string[], id: string) => liste.filter((y) => y !== id);
-  const lasterOpp = (x: Utkast) =>
-    x.art === 'paaberopelse' || x.art === 'nyversjon' ? x.valg.opplasting.venter.length > 0 : false;
-  const holdes = $derived(
-    utkastene
-      .filter((x) => {
-        const korrespondansen = aapent?.art === 'korrespondanse' && aapent.gjelder === x.id;
-        return x.id === aapneId || korrespondansen || erLaast(x) || lasterOpp(x);
-      })
-      .map((x) => x.id)
-      .join(' ')
-  );
-  const lagre = () =>
-    lager?.lagre(
-      ($state.snapshot(utkastene.filter(skalLagres)) as Utkast[]).map(utenOpplasting),
-      (id) => mine.includes(id)
-    );
-  /** Funksjonen som gir utkastet fra seg, for hvert utkast fanen har bedt om. */
-  const laasene: Record<string, () => void> = {};
-  $effect.pre(() => {
-    const idene = holdes ? holdes.split(' ') : [];
-    if (!lager) return;
-    const l = lager;
-    untrack(() => {
-      const ferdige = Object.keys(laasene).filter((id) => !idene.includes(id));
-      // Det som er endret nå, lagres før en annen fane kan få utkastet.
-      if (ferdige.length) lagre();
-      for (const id of ferdige) {
-        laasene[id]!();
-        delete laasene[id];
-        mine = uten(mine, id);
-        andres = uten(andres, id);
-      }
-      for (const id of idene) {
-        laasene[id] ??= l.hold(id, (min) => {
-          andres = min ? uten(andres, id) : [...andres, id];
-          if (!min) return;
-          const x = utkastet(id);
-          const nyere = l.nyere(id);
-          if (x && nyere) {
-            Object.assign(x, nyere);
-            oppdater(x);
-          }
-          mine = [...mine, id];
-        });
-      }
-    });
-  });
-  onDestroy(() => Object.values(laasene).forEach((giFraSeg) => giFraSeg()));
-  // Utkastene denne fanen ikke har åpne, følger de andre fanene.
   $effect(() =>
     lager?.foelg((id, utkast) => {
       const naa = utkastet(id);
-      if (naa && (erLaast(naa) || (utkast && mine.includes(id)))) return;
-      if (!utkast) {
-        utkastene = utkastene.filter((x) => x.id !== id);
-        return;
-      }
-      vedleggene.gjenoppta(utkast);
-      if (naa) Object.assign(naa, utkast);
-      else utkastene.push(utkast);
-      oppdater(utkastet(id)!);
+      if (utkast) {
+        merkEndret(id);
+        if (naa) return false;
+        vedleggene.gjenoppta(utkast);
+        utkastene.push(utkast);
+      } else if (naa && !erLaast(naa)) utkastene = utkastene.filter((x) => x.id !== id);
     })
   );
-  $effect(() => lagre());
+  $effect(() => {
+    const naa = $state.snapshot(utkastene.filter(skalLagres)) as Utkast[];
+    const ikkeLagret = lager?.lagre(naa.map(utenOpplasting)) ?? [];
+    untrack(() => ikkeLagret.forEach(merkEndret));
+  });
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
   // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
   // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
@@ -1346,7 +1321,7 @@
   function kanAapnes(x: Utkast) {
     return (
       x.art !== 'eldre' &&
-      !andres.includes(x.id) &&
+      !endretIAnnenFane.includes(x.id) &&
       (skjemaene[x.art] as Skjema<Skjemaart>).vises(x)
     );
   }
@@ -1379,7 +1354,7 @@
     aapent && !aktivt && staar(aapent)
       ? {
           x: aapent,
-          forklaring: andres.includes(aapent.id)
+          forklaring: endretIAnnenFane.includes(aapent.id)
             ? USENDT.annenFane
             : USENDT.forklaring(
                 aarsaken(aapent),
@@ -2320,7 +2295,9 @@
           forklaring={usendt.forklaring}
           tekstene={tekstene([usendt.x.lagtTil, usendt.x.valg])}
           bind:element={usendtFlate}
-          onforkast={andres.includes(usendt.x.id) ? undefined : () => forkastUtkastet(usendt.x)}
+          onforkast={endretIAnnenFane.includes(usendt.x.id)
+            ? undefined
+            : () => forkastUtkastet(usendt.x)}
         />
       {:else}
         <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som

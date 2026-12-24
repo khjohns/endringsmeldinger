@@ -41,7 +41,10 @@ export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
   let mitt: LagretUtkast | null = null;
   const lagre = (utkast: LagretUtkast) => {
     mitt = utkast;
-    lager?.lagre([{ id: NY_SAK, utkast }]);
+    if (!lager?.lagre([{ id: NY_SAK, utkast }]).length) return;
+    // Den andre fanen har lagret sitt. Det siste som er skrevet, får plassen.
+    lager.les();
+    lager.lagre([{ id: NY_SAK, utkast }]);
   };
   return {
     les(): LagretUtkast | null {

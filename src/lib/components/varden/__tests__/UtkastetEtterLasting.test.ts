@@ -2,7 +2,7 @@
  * Utkastene står i saken etter en ny lasting. Forventningene er de fem resultatene i #3465, U-9 i BF-55 og
  * svar 2 i #3344. En ny lasting er en ny saksvisning mot den samme saken og nettleserlagringen.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import { finnForloep, lagDemosak, type Demosak } from '#lib/kjernesak/demosak.ts';
@@ -112,89 +112,53 @@ describe('etter en ny lasting', () => {
 });
 
 describe('utkastet i to faner', () => {
-  /** Låsene i nettleseren. En lås som er opptatt, gis når `slipp` kalles. */
-  function medLaaser(opptatt: boolean) {
-    let gi = () => {};
-    let ledig = !opptatt;
-    vi.stubGlobal('navigator', {
-      ...navigator,
-      locks: {
-        request: async (
-          _n: string,
-          v: LockOptions,
-          faatt: (l: unknown) => Promise<void> | void
-        ) => {
-          if (ledig) return faatt({});
-          if (v.ifAvailable) return faatt(null);
-          await new Promise<void>((r) => (gi = r));
-          return faatt({});
-        },
-      },
-    });
-    return { slipp: () => ((ledig = true), gi()), ta: () => (ledig = false) };
-  }
-  const noekkelen = () =>
-    waitFor(() => {
-      const n = Object.keys(localStorage).find((x) => x.startsWith('sak:utkast:'));
-      expect(n).toBeDefined();
-      return n!;
-    });
-  const iDenAndre = (key: string, endre: (tekst: string) => string) => {
+  /** Det den andre fanen lagrer. */
+  function iDenAndre(endre: (tekst: string) => string, beskjed = true) {
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
     const newValue = endre(localStorage.getItem(key)!);
     localStorage.setItem(key, newValue);
-    dispatchEvent(new StorageEvent('storage', { key, newValue }));
-  };
-  afterEach(() => vi.unstubAllGlobals());
+    if (beskjed) dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  }
+  const medNyTekst = (t: string) => t.replaceAll('Riving', 'Riving av vegg');
 
-  it('endres bare i én av gangen, og står med det siste når den andre er ferdig', async () => {
-    const laasen = medLaaser(false);
+  it('kan ikke endres i den som ikke har det siste, og teksten der står på siden', async () => {
     const d = demoen();
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     await fyllUtKravet();
-    const key = await noekkelen();
-    cleanup();
-    laasen.ta();
+    iDenAndre(medNyTekst);
+    expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
+    expect(screen.getByText('Riving')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Forkast utkast' })).toBeNull();
+    expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/);
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     await trykk(FORTSETT);
-    expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Forkast utkast' })).toBeNull();
-    iDenAndre(key, (t) => t.replaceAll('Riving', 'Riving av vegg'));
-    expect(await screen.findByText('Riving av vegg')).toBeVisible();
-    laasen.slipp();
-    const krevd = await screen.findByRole('region', { name: /Vederlagsjustering.*pkt\./ });
-    expect(krevd).toHaveTextContent(/Riving av vegg/);
-    expect(screen.queryByText(USENDT.annenFane)).toBeNull();
+    expect(await screen.findAllByText(/Riving av vegg/)).not.toEqual([]);
+  });
+
+  it('står med det nye når brevet sendes fra den som ikke har det siste', async () => {
+    const d = demoen();
+    const kjernesak = await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    await trykk(HOVEDLINJER.seBrevet);
+    const kontrollert = await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    iDenAndre(medNyTekst, false);
+    await fireEvent.click(kontrollert);
+    await trykk('Send til byggherren');
+    await screen.findByText('Brevet er sendt til byggherren.');
+    expect(JSON.stringify(kjernesak.journal.at(-1)!.data)).not.toMatch(/Riving av vegg/);
+    expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/);
   });
 
   it('er borte når den andre har sendt eller forkastet det', async () => {
-    const laasen = medLaaser(false);
     const d = demoen();
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     await fyllUtKravet();
-    const key = await noekkelen();
-    cleanup();
-    laasen.ta();
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     expect(harUtkast()).toBe(true);
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
     localStorage.removeItem(key);
     dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
     await waitFor(() => expect(harUtkast()).toBe(false));
-  });
-
-  it('lagres ikke av fanen som ikke har det, når saken er endret der', async () => {
-    const laasen = medLaaser(false);
-    const d = demoen();
-    await aapne(fraDemoen(d, 'TE'), 'vederlag');
-    await fyllUtKravet();
-    const key = await noekkelen();
-    cleanup();
-    laasen.ta();
-    const kjernesak = await aapne(fraDemoen(d, 'TE'), 'vederlag');
-    const sto = localStorage.getItem(key);
-    await trykk(FORTSETT);
-    await kjernesak.last();
-    await new Promise((r) => setTimeout(r, 20));
-    expect(localStorage.getItem(key)).toBe(sto);
   });
 });
 
@@ -387,6 +351,35 @@ it('utkastet står med det nye når parten har endret det etter en sending som v
   await trykk(FORTSETT);
   await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/sendes/));
   expect(JSON.stringify(localStorage)).toMatch(/forbehold om omfanget/);
+});
+
+it('brevet sendes ikke på nytt mens serveren ikke svarer på om det er lagret', async () => {
+  const d = demoen();
+  const uteblir: Oppsett['send'] = async (...a) => {
+    await d.send(...a);
+    throw new ApiError(0, NETTFEIL);
+  };
+  const foerste = await aapne(fraDemoen(d, 'TE', uteblir), 'vederlag');
+  await fyllUtKravet();
+  await sendBrevet();
+  await waitFor(() => expect(foerste.feil).toMatch(/usikkert/));
+  let nede = true;
+  const ustabil: Oppsett['send'] = async (...a) => {
+    if (nede) throw new ApiError(0, NETTFEIL);
+    return d.send(...a);
+  };
+  const kjernesak = await aapne(fraDemoen(d, 'TE', ustabil), 'vederlag');
+  const versjonen = kjernesak.versjon;
+  await trykk(FORTSETT);
+  await trykk(HOVEDLINJER.seBrevet);
+  expect(await screen.findByText(/^Det er usikkert om brevet ble lagret/)).toBeVisible();
+  expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+  nede = false;
+  await trykk(HOVEDLINJER.seBrevet);
+  expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
+  expect(harUtkast()).toBe(false);
+  await kjernesak.last();
+  expect(kjernesak.versjon).toBe(versjonen);
 });
 
 describe('når det første forsøket ble lagret etter en ny lasting', () => {

@@ -149,22 +149,20 @@ describe('to faner', () => {
   });
 });
 
-it('en endring fra en annen fane som ikke er tatt inn, står når et annet utkast lagres', () => {
+it('et utkast som er endret i en annen fane, blir verken skrevet over eller fjernet', () => {
   lager(...HER).lagre([x('1', 'Riving'), x('2', 'Stillas')]);
   const [en, to] = [lager(...HER), lager(...HER)];
   en.les();
   to.les();
-  const slutt = en.foelg(() => false);
   to.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
-  const noekkel = Object.keys(localStorage).find((n) => n.endsWith(':1'))!;
-  melde(noekkel);
-  expect(en.nyere('1')).toEqual(x('1', 'Riving av vegg'));
-  expect(en.nyere('2')).toBeNull();
-  en.lagre([x('1', 'Riving'), x('2', 'Stillas i fire uker')]);
+  expect(en.lagre([x('1', 'Riving og bortkjøring'), x('2', 'Stillas i fire uker')])).toEqual(['1']);
+  expect(en.fjern('1')).toBe(false);
+  en.lagre([x('2', 'Stillas i fire uker')]);
   expect(lest(...HER)).toEqual(
     expect.arrayContaining([x('1', 'Riving av vegg'), x('2', 'Stillas i fire uker')])
   );
-  slutt();
+  expect(to.fjern('1')).toBe(true);
+  expect(lest(...HER)).toEqual([x('2', 'Stillas i fire uker')]);
 });
 
 it('etter utloggingen leses og lagres ingenting, og utkastene står til neste innlogging', () => {

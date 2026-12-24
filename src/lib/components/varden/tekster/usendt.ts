@@ -21,7 +21,7 @@ export const USENDT = haerdet({
   },
   forklaring: (aarsak: string, det: string, lagtTil: boolean) =>
     `${aarsak}, så ${det} kan ikke ${lagtTil ? 'legges til' : 'sendes'}. Utkastet står til du forkaster det.`,
-  annenFane: 'Utkastet er åpent i en annen fane. Lukk det der for å fortsette her.',
+  annenFane: 'Utkastet er endret i en annen fane. Last siden på nytt for å fortsette her.',
   teksten: 'Det du har skrevet',
   felt: {
     tittel: 'Tittel',

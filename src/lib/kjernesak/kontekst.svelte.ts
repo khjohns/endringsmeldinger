@@ -150,7 +150,7 @@ export interface Ventende {
 /** Innledningen når serveren har avvist brevet. Brevkontrollen skiller grunnen fra den. */
 export const IKKE_SENDT = 'Brevet ble ikke sendt.';
 
-const USIKKERT = usikkertUtfall('brevet ble lagret', 'det lagres ikke to ganger');
+export const USIKKERT = usikkertUtfall('brevet ble lagret', 'det lagres ikke to ganger');
 const IKKE_LASTET = 'Brevet er lagret, men saken kunne ikke lastes på nytt.';
 const KAN_VAERE_UTDATERT = 'Saken som vises, kan være utdatert, og den kunne ikke lastes på nytt.';
 
@@ -613,11 +613,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     return ventende && !sender ? sendBrev(ventende) : false;
   }
 
-  /** Sendingen fra før siden ble lastet, så det samme brevet sendes med samme ID. */
-  function gjenoppta(forsoek: Ventende) {
-    ventende = forsoek;
-  }
-
   /**
    * Om kommandoen er lagret, eller `null` når det ikke er kjent. Saken må ha en nyere versjon enn
    * kommandoen. Da skriver ikke serveren den: den svarer med kvitteringen, eller at saken er endret.
@@ -626,10 +621,18 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     if (!sak || sak.versjon <= f.versjon) return null;
     try {
       await send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId);
-      return true;
     } catch (e) {
-      return kanVaereLagret(e, true) ? null : false;
+      if (kanVaereLagret(e, true)) return null;
+      avklart(f);
+      return false;
     }
+    avklart(f);
+    return true;
+  }
+  function avklart(f: Ventende) {
+    if (ventende?.kommandoId !== f.kommandoId) return;
+    ventende = null;
+    feil = staaende();
   }
 
   async function sendBrev(forsoek: Ventende): Promise<boolean> {
@@ -827,7 +830,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get forsoeket() {
       return forsoeket;
     },
-    gjenoppta,
     erSendt,
     /**
      * Saken som vises, er utdatert: den kunne ikke lastes på nytt etter et lagret brev, eller

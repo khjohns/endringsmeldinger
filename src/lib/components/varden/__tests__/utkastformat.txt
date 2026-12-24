@@ -5,7 +5,7 @@ UtkastAv<"forholdssvar">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Forholdssvarvalg
 
@@ -72,7 +72,7 @@ UtkastAv<"vederlagssvar">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Svarvalg
 
@@ -116,7 +116,7 @@ UtkastAv<"fristsvar">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Fristsvarvalg
 
@@ -155,7 +155,7 @@ UtkastAv<"vederlagskrav">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Kravvalg | null
 
@@ -222,7 +222,7 @@ UtkastAv<"vederlagsvarsel">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Varslingsvalg
 
@@ -242,7 +242,7 @@ UtkastAv<"fristkrav">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Fristkravvalg | null
 
@@ -276,7 +276,7 @@ UtkastAv<"korrigering">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Korrigeringsvalg
 
@@ -289,7 +289,7 @@ UtkastAv<"kunnskapsdato">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Korrigeringsvalg
 
@@ -298,7 +298,7 @@ UtkastAv<"retting">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Korrigeringsvalg
 
@@ -307,7 +307,7 @@ UtkastAv<"nyversjon">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Versjonsvalg
 
@@ -325,7 +325,7 @@ UtkastAv<"paaberopelse">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Paaberopelsesskjema
 
@@ -347,7 +347,7 @@ UtkastAv<"varselsvar">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Varselsvalg
 
@@ -363,7 +363,7 @@ UtkastAv<"varslenesvar">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Varslenesvalg
 
@@ -385,7 +385,7 @@ UtkastAv<"varselbrevsvar">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Varselbrevvalg
 
@@ -397,7 +397,7 @@ UtkastAv<"innlegg">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Innleggsvalg
 
@@ -412,7 +412,7 @@ UtkastAv<"korrespondanse">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Lagttilvalg
 
@@ -421,7 +421,7 @@ UtkastAv<"eldre">
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
-  sendes?: Sending | undefined
+  sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: object
 
