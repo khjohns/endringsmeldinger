@@ -1,5 +1,8 @@
 // Reglene i vedtaket.md (#3462), skrevet fra teksten i utkastet og ikke fra kjernen eller fasiten. Forsøkskode.
-import type { Hendelse } from './fasit.ts';
+import type { Hendelse as Fra } from './fasit.ts';
+
+/** Datoen for et varsel er rettet. */
+export type Hendelse = Fra | { art: 'rettet dato'; dag: string; varsel: string };
 
 export interface Valg {
   /** Hva de lagrede radene mente da byggherren svarte «nei» for alle kravpostene: varselet kom i tide, eller hver er tatt ut. */
@@ -23,24 +26,38 @@ export function alternativet(hendelser: readonly Hendelse[], valg: Valg = {}): R
 
   const svaretPaa = (n: string) => svarene.get(n) ?? svarene.set(n, { varselet: null, poster: new Map(), foerste: null }).get(n)!;
 
-  /** Prinsipp 3 og 5: Byggherren svarer på varselet, og svaret gjelder alle kravpostene som bygger på det. */
-  const omVarselet = (n: string, sagt: Sagt) => {
+  /** Prinsipp 4: kravpostene byggherren har svart for, varslene med en rettet dato, og gjentakelsene som ikke nevner et unntak. */
+  const svartFor = new Map<string, Set<string>>();
+  const rettet = new Set<string>();
+  const uklare = new Set<string>();
+  const har = (n: string, poster: Iterable<string>) => {
+    const m = svartFor.get(n) ?? svartFor.set(n, new Set()).get(n)!;
+    for (const p of poster) { m.add(p); uklare.delete(`${n}|${p}`); }
+    rettet.delete(n);
+  };
+
+  /** Prinsipp 3: Byggherren svarer på varselet, og svaret gjelder alle kravpostene som bygger på det. */
+  const omVarselet = (n: string, sagt: Sagt, nevnt: readonly string[] = []) => {
     const s = svaretPaa(n);
+    const kjente = new Set(versjoner.flatMap((v) => v.bygger).filter((q) => noekkel(q.hjemmel, q.varsel) === n).map((q) => q.gjelder));
+    const unntatt = [...kjente].filter((p) => s.poster.get(p) === 'tatt ut');
+    har(n, kjente);
     if (sagt.sier === 'i tide') return void svarene.set(n, { varselet: sagt, poster: new Map(), foerste: null });
-    // Prinsipp 6: Innsigelsen har datoen da den først ble gjort mot varselet, unntatt for en kravpost som var tatt ut.
+    // Prinsipp 5: En innsigelse som gjentas, beholder den første datoen.
     s.foerste ??= sagt;
-    const kjente = versjoner.flatMap((v) => v.bygger).filter((q) => noekkel(q.hjemmel, q.varsel) === n).map((q) => q.gjelder);
-    for (const p of new Set(kjente)) {
-      const egen = s.poster.get(p);
-      if (egen === undefined || egen === 'tatt ut') s.poster.set(p, egen === 'tatt ut' ? sagt : s.foerste);
-    }
+    for (const p of kjente) if (!s.poster.has(p)) s.poster.set(p, s.foerste);
+    // En kravpost byggherren har holdt utenfor, er bare med når byggherren sier det.
+    for (const p of unntatt) nevnt.includes(p) ? s.poster.set(p, sagt) : uklare.add(`${n}|${p}`);
     s.varselet = s.foerste;
   };
 
   for (const h of sendt) {
     if (h.art === 'trekk') staar.delete(h.spor);
-    else if (h.art === 'trekk av påberopelsen') {
-      svarene = new Map(); versjoner = []; staar.clear();
+    else if (h.art === 'rettet dato') {
+      for (const n of svarene.keys()) if (n.split('|')[1].split('#')[0] === h.varsel) rettet.add(n);
+    } else if (h.art === 'trekk av påberopelsen') {
+      // Trekket er ikke et utsagn om varslene. Den nye påberopelsen sier hva den bygger på (prinsipp 2).
+      staar.clear();
     } else if (h.art === 'krav') {
       const k = staar.get(h.spor) ?? ++nr;
       staar.set(h.spor, k);
@@ -77,10 +94,11 @@ export function alternativet(hendelser: readonly Hendelse[], valg: Valg = {}): R
         if (!v.ja.length && !v.nei.length) continue;
         const sier = (x: Sagt['sier']): Sagt => ({ sier: x, brev: h.brev });
         if (!harKravposter(v.hjemmel)) omVarselet(n, sier(v.ja.length ? 'for sent' : 'i tide'));
-        else if (v.ja.length === v.alle.length) omVarselet(n, sier('for sent'));
+        else if (v.ja.length === v.alle.length) omVarselet(n, sier('for sent'), v.ja);
         else if (v.nei.length === v.alle.length && (valg.alleNei !== 'tatt ut' || !svarene.has(n))) omVarselet(n, sier('i tide'));
         else {
           const s = svaretPaa(n);
+          har(n, [...v.ja, ...v.nei]);
           for (const p of v.nei) s.poster.set(p, 'tatt ut');
           if (v.ja.length) s.foerste ??= sier('for sent');
           for (const p of v.ja) {
@@ -92,23 +110,38 @@ export function alternativet(hendelser: readonly Hendelse[], valg: Valg = {}): R
     }
   }
 
+  const staarFor = (n: string, p: string) => {
+    const s = svarene.get(n);
+    const egen = s?.poster.get(p);
+    return egen === 'tatt ut' ? null : (egen ?? (s?.varselet?.sier === 'for sent' && ![...s.poster.values()].includes('tatt ut') ? s.varselet : null));
+  };
   const naa = [...staar].map(([spor, k]) => versjoner.filter((v) => v.spor === spor && v.nr === k).at(-1)!);
-  return naa.flatMap((v) => v.bygger).map((q) => {
+  return naa.flatMap((v) => v.bygger.map((q) => {
     const n = noekkel(q.hjemmel, q.varsel);
     const s = svarene.get(n);
+    /** Innsigelsen kravposten hadde mot et varsel den ikke lenger bygger på. */
+    const flyttetFra = versjoner
+      .slice(0, versjoner.indexOf(v))
+      .flatMap((x) => x.bygger)
+      .filter((x) => x.hjemmel === q.hjemmel && x.gjelder === q.gjelder && !v.bygger.some((y) => y.gjelder === x.gjelder && y.varsel === x.varsel))
+      .map((x) => staarFor(noekkel(x.hjemmel, x.varsel), x.gjelder))
+      .find(Boolean);
     const utfall = (): string => {
       if (!s) {
         const eldre = [...svarene].some(([x, y]) => x.startsWith(`${q.hjemmel}|`) && (y.varselet?.sier === 'for sent' || [...y.poster.values()].some((p) => p !== 'tatt ut')));
         return eldre ? 'SPØR' : 'NYTT';
       }
+      // Prinsipp 4: Det går ikke fram hva byggherren har sagt om kravposten slik den står nå.
       const egen = s.poster.get(q.gjelder);
+      const foer = staarFor(n, q.gjelder)?.brev ?? s.foerste?.brev ?? s.varselet?.brev ?? '';
+      if (rettet.has(n) || uklare.has(`${n}|${q.gjelder}`)) return `SPØR ${foer}`;
+      if (flyttetFra && !svartFor.get(n)?.has(q.gjelder)) return `SPØR ${flyttetFra.brev}`;
       if (egen === 'tatt ut') return '-';
       if (egen) return `STÅR ${egen.brev}`;
       if (s.varselet?.sier === 'i tide' && !s.poster.size) return '-';
-      // Prinsipp 4: Innsigelsen gjaldt bare noen av kravpostene, eller varselet sier ikke hva det gjelder.
       const gaarFram = s.varselet && ![...s.poster.values()].includes('tatt ut') && (!harKravposter(q.hjemmel) || q.grunn);
-      return gaarFram ? `STÅR ${s.varselet!.brev}` : `SPØR ${s.varselet?.brev ?? ''}`.trim();
+      return gaarFram ? `STÅR ${s.varselet!.brev}` : `SPØR ${foer}`.trim();
     };
     return { ...q, utfall: utfall() };
-  });
+  }));
 }

@@ -1,6 +1,6 @@
 # Varsler og innsigelser
 
-Utkast 24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.**
+Utkast 2, 24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.**
 
 ## Hvorfor
 
@@ -12,21 +12,26 @@ En *innsigelse* er her byggherrens utsagn om at et varsel kom for sent. En *krav
 
 1. **Et varsel gjelder én ting etter én bestemmelse.** Tabellen sier hvilken ting. Gjelder ett brev to ting eller to bestemmelser, er det to varsler. Kravet er selv varselet når totalentreprenøren ikke har varslet før.
 
-2. **Totalentreprenøren sier hvilket varsel kravet bygger på,** i hver versjon og for hver kravpost. Skjemaet fyller ut det varselet totalentreprenøren sist viste til etter den samme bestemmelsen. Et eldre brev som legges til, blir varselet først når totalentreprenøren sier at kravet bygger på det. Rettes datoen for et varsel, er det fortsatt det samme varselet.
+2. **Totalentreprenøren sier hvilket varsel kravet bygger på,** i hver versjon og for hver kravpost. Kravposten kan bygge på flere varsler. Skjemaet fyller ut det totalentreprenøren sist viste til for kravposten etter den samme bestemmelsen. Et eldre brev som legges til, blir varselet først når totalentreprenøren sier at kravet bygger på det.
 
-3. **Byggherren svarer én gang på hvert varsel, og svaret følger varselet.** Byggherren sier at varselet kom i tide eller for sent. Svaret gjelder også i en ny versjon, når et trukket krav sendes på nytt, og for en ny kravpost som bygger på varselet, med unntaket i prinsipp 4. Byggherren kan si at innsigelsen ikke gjelder en kravpost, eller at det ikke er varslet for den. Et nytt varsel får sitt eget svar, og svaret på det gamle står.
+3. **Svaret følger varselet, og står til byggherren sier noe annet.** Byggherren sier at varselet kom i tide eller for sent, og kan si det før svaret på kravet eller senere. Svaret gjelder alle kravpostene som bygger på varselet, også i en ny versjon, og når et krav eller en påberopelse trekkes og sendes på nytt. Byggherren kan si at innsigelsen ikke gjelder en kravpost, eller at det ikke er varslet for den. Et brev som ikke nevner innsigelsen, endrer den ikke. Svaret på ett varsel endrer ikke svaret på et annet.
 
-4. **Går det ikke fram om innsigelsen gjelder en kravpost, svarer byggherren for den.** Det skjer når innsigelsen bare gjaldt noen av kravpostene, og når varselet til en ny kravpost ikke sier hva det gjelder. Løsningen spør om dette, og om hvert nytt varsel, før et svar på kravet sendes eller legges til.
+4. **Løsningen spør byggherren når det ikke går fram hva byggherren har sagt om varselet eller kravposten slik de står nå.** Det gjelder når
+   - kravet bygger på et nytt varsel
+   - innsigelsen bare gjelder noen av kravpostene, eller varselet ikke sier hva det gjelder, og byggherren ikke har nevnt kravposten
+   - innsigelsen gjentas uten å nevne en kravpost som er holdt utenfor
+   - totalentreprenøren lar en kravpost med en innsigelse bygge på et annet varsel
+   - datoen for varselet rettes. Det er fortsatt det samme varselet.
 
-5. **Det en part har sagt, står til parten sier noe annet.** Et svar som ikke nevner innsigelsen, endrer den ikke. Sier byggherren på nytt at varselet kom for sent, uten å unnta noen kravpost, gjelder det alle kravpostene som bygger på varselet.
+   Det byggherren har sagt om kravposten før, gjelder til byggherren har svart. Byggherren svarer før et svar på kravet sendes fra løsningen. Et brev kan legges til slik det ble sendt, uten at byggherren svarer.
 
-6. **Et utsagn har datoen da det ble sagt.** Det er datoen for brevet det står i. Står det ikke i et brev, er det dagen parten sier det i løsningen. Innsigelsen beholder den første datoen så lenge den gjelder det samme varselet. Den får en ny dato når den gjelder et annet varsel, eller når byggherren i mellomtiden har sagt noe annet om dette varselet, for alle kravpostene eller for denne. Har byggherren gjort innsigelse før, også mot et annet varsel, nevner brevet den datoen i tillegg.
+5. **Et utsagn har datoen da det ble sagt.** Det er dagen brevet ble sendt, slik parten oppgir den. Løsningen viser også når brevet ble lagt til. Står utsagnet ikke i et brev, er det dagen parten sier det i løsningen. En innsigelse som gjentas, beholder den første datoen. Den er ny når den gjelder et annet varsel, eller når byggherren har sagt at varselet kom i tide eller at innsigelsen ikke gjelder kravposten. Brevet viser også datoen for innsigelsen fra før.
 
-7. **Partene er enige når svaret godtar hele kravet og ingen innsigelse står, eller når totalentreprenøren godtar svaret med innsigelsen.** De er enige fra dagen det siste av dette ble sagt. Nevner verken svaret eller aksepten en innsigelse som står, er det uklart hva partene er enige om. Løsningen viser da brevene, og ikke enighet. Et brev som legges til etter at enigheten er registrert, endrer den ikke.
+6. **Løsningen viser enighet når svaret godtar hele kravet uten forbehold og ingen innsigelse står, eller når totalentreprenøren godtar svaret slik det står, også innsigelsen.** Enigheten er fra dagen det siste av dette ble sagt. Nevner verken svaret eller aksepten en innsigelse fra før, viser løsningen ikke enighet, men brevene og at innsigelsen er uavklart. Kommer en slik innsigelse først fram etter at enigheten er registrert, blir enigheten stående. Løsningen viser også da at innsigelsen er uavklart.
 
-8. **Løsningen viser hva partene har sagt, og hva følgen er hvis varselet kom for sent.** Den avgjør ikke om noe kom for sent, om varselet var tydelig nok, eller hva et brev betyr. Har byggherren ikke svart på varselet, viser løsningen det.
+7. **Løsningen viser hva partene har sagt, og hva følgen er hvis varselet kom for sent.** Den avgjør ikke om noe kom for sent, om varselet var tydelig nok, når et brev kom fram, eller hva et brev eller et trekk betyr. Har byggherren ikke svart på varselet, viser løsningen det.
 
-9. **Reglene er like for begge parter.** Når byggherren varsler, svarer totalentreprenøren. Totalentreprenøren må også si fra når byggherrens svar kom for sent.
+8. **Reglene er like for begge parter.** Når byggherren varsler, svarer totalentreprenøren. Totalentreprenøren må også si fra når et svar kontrakten krever, kom for sent. Totalentreprenøren kan si at selve innsigelsen kom for sent. Kontrakten sier ikke om det er nødvendig, og løsningen avgjør det ikke.
 
 ![Ett varsel, ett svar](varselet-og-svaret.svg)
 
@@ -38,21 +43,13 @@ Fristen er «uten ugrunnet opphold» der ikke noe annet står. Kolonnen «Må kr
 | --- | --- | --- | --- | --- | --- |
 | **32.2** Endring | Totalentreprenøren | Pålegget | Pålegget er mottatt | Ja. Ellers regnes pålegget som en endring (32.3) | Retten til å påberope pålegget som en endring er tapt |
 | **33.4** Frist | Begge | Forholdet som hindrer | Kontrakten sier det ikke | Nei, først når dagene er krevd | Kravet på fristforlengelse er tapt |
-| **33.6.1** Antall dager | Begge | Dagene i denne versjonen av kravet | Dagene kan beregnes | Ja, når dagene er begrunnet. Innvendinger som ikke er gjort i tide, er tapt (33.7) | Begrenset til dagene den andre måtte forstå |
-| **33.6.2** Svar på forespørselen | Totalentreprenøren | Forespørselen. Bare det første svaret er varselet | Forespørselen er mottatt | Ja, når svaret har dager (33.7) | Kravet på fristforlengelse er tapt |
+| **33.6.1** Antall dager | Begge | Dagene. Hver ny versjon av dem er et nytt varsel | Dagene kan beregnes | Ja, når dagene er begrunnet. Innvendinger mot dagene er tapt når de ikke gjøres i tide (33.7) | Begrenset til dagene den andre måtte forstå |
+| **33.6.2** Svar på forespørselen | Totalentreprenøren | Forespørselen. Varselet er det første svaret med dager eller med en begrunnelse for å vente | Forespørselen er mottatt. Den må ha opplysningene 33.6.2 krever | Ja, når svaret har dager (33.7). Byggherren kan ikke si at de dagene kom for sent etter 33.6.1 | Kravet på fristforlengelse er tapt |
 | **34.1.2** Vederlag | Totalentreprenøren. Ikke når saken gjelder en endring (34.1.1) | Forholdet | Totalentreprenøren ble eller burde blitt klar over forholdet | Nei | Kravet på vederlagsjustering er tapt |
 | **34.1.3** Særskilte utgifter | Totalentreprenøren | Hver type utgift | Totalentreprenøren ble eller burde blitt klar over at utgiftene ville komme | Nei | Retten til å kreve påløpte utgifter er tapt |
-| **34.3.3** Justert enhetspris | Begge | Grunnen til justeringen | Grunnlaget for justering foreligger | Ja, også uten en pris. Innvendinger som ikke er gjort i tide, er tapt | Begrenset til justeringen den andre måtte forstå |
-| **34.4** Regningsarbeid | Totalentreprenøren | Arbeidet | Før arbeidet settes i gang | Nei | Kontrakten sier ingen følge |
+| **34.3.3** Justert enhetspris | Begge | Grunnen til justeringen | Grunnlaget for justering foreligger | Ja, også uten en pris. Innvendinger mot justeringen er tapt når de ikke gjøres i tide | Begrenset til justeringen den andre måtte forstå |
+| **34.4** Regningsarbeid | Totalentreprenøren | Arbeidet | Før arbeidet settes i gang | Nei | Kontrakten sier ingen følge. Innsigelsen er bare en merknad og hindrer ikke enighet. Den er et forbehold først når byggherren skriver hvilken følge den har |
+
+**Sluttoppgjøret** føres utenfor løsningen. Punkt 5 gjelder ikke krav som kommer første gang der. Der må byggherren som hovedregel gjenta innsigelsene sine innen betalingsfristen, ellers er de tapt (39.2).
 
 **Kontrakten kan endre radene.** Løsningen bruker da raden slik kontrakten har den. I byggherrens konkurransegrunnlag gjelder 34.1.3 bare nedsatt produktivitet og forstyrrelser, og ikke rigg og drift. Kravene til formen i punkt 5 er også strengere.
-
-## Unntakene
-
-| Unntaket | Grunnen |
-| --- | --- |
-| Har totalentreprenøren svart på forespørselen med dager, kan ikke byggherren si at de dagene kom for sent etter 33.6.1. | Punkt 33.6.2 sier det. |
-| En forespørsel uten opplysningene 33.6.2 krever, gir ikke tap når totalentreprenøren ikke svarer. | Punkt 33.6.2 stiller krav til forespørselen. |
-| Regelen i punkt 5 gjelder ikke krav som kommer første gang i eller ved sluttoppgjøret. | Punkt 5 sier det. |
-| Trekker totalentreprenøren påberopelsen av forholdet, kan varslene fra før ikke brukes. Nye varsler får nye svar. | Totalentreprenøren har selv trukket det varslene bygger på. |
-| Etter 34.4 er innsigelsen bare en merknad. Den vises i brevet og saken, men hindrer verken svaret eller enigheten. | Kontrakten sier ingen følge, så det er ikke noe å tape. |

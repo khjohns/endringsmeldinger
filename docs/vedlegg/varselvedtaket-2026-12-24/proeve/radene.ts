@@ -94,7 +94,7 @@ for(const alleNei of (process.env.AVGR?['tatt ut']:['tatt ut','gitt opp']) as ('
 }
 // Datoen når byggherren svarer «for sent» på spørsmålet
 let ulikDato:string[]=[],likDato=0;
-for(const x of uten344){const a=dagens(x.ev);const alt=alternativet(x.ev,{alleNei:'tatt ut'});const s=alt.filter(r=>r.utfall==='SPØR'&&[...a].some(([k,v])=>k.startsWith(r.hjemmel+'|')&&v.startsWith('SPØR')&&(k.split('|')[1]===r.gjelder||!r.hjemmel.startsWith('34.3'))));
+for(const x of uten344){const a=dagens(x.ev);const alt=alternativet(x.ev,{alleNei:'tatt ut'});const s=alt.filter(r=>r.utfall.startsWith('SPØR')&&[...a].some(([k,v])=>k.startsWith(r.hjemmel+'|')&&v.startsWith('SPØR')&&(k.split('|')[1]===r.gjelder||!r.hjemmel.startsWith('34.3'))));
  if(!s.length)continue;const k=[...x.ev].reverse().find((h:any)=>h.art==='krav') as any;const siste=x.ev.map((h:any)=>h.dag).sort().at(-1)!;const ev=[...x.ev,{art:'svar',dag:siste+'z',lagtTil:false,brev:'NYTT SVAR',krav:k.id,uttalelser:s.map(r=>r.hjemmel==='34.3.3'?{hjemmel:r.hjemmel,post:r.gjelder,varsel:null,iTide:false}:{hjemmel:r.hjemmel,varsel:null,iTide:false,gjelder:r.gjelder===r.hjemmel?undefined:r.gjelder})} as any];
  try{const b=dagens(ev);const c=alternativet(ev,{alleNei:'tatt ut'});for(const r of s){const g=[...b].find(([k])=>k.startsWith(r.hjemmel+'|')&&(r.hjemmel!=='34.3.3'||k.split('|')[1]===r.gjelder))?.[1];const y=c.find(z=>z.hjemmel===r.hjemmel&&z.gjelder===r.gjelder)!.utfall;if(g===y)likDato++;else ulikDato.push(`${kort(x.navn).slice(0,110)}: ${kort(g??'-')} / ${kort(y)}`)}}catch(e){ulikDato.push('FEIL '+kort(x.navn)+String(e).slice(0,100))}}
 console.log(`\nDatoen etter et ja: lik ${likDato}, ulik ${ulikDato.length}`);ulikDato.forEach(z=>console.log('   ',z));

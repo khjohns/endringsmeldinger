@@ -1,4 +1,4 @@
-# Elleve forløp
+# Tjue forløp
 
 TE er totalentreprenøren og BH er byggherren. P1, P2 osv. er kravposter i et vederlagskrav.
 
@@ -19,9 +19,9 @@ TE er totalentreprenøren og BH er byggherren. P1, P2 osv. er kravposter i et ve
    c) BH sier i løsningen 20. februar at innsigelsen er gitt opp. Det står ikke i e-posten. Når er den gitt opp, og når er partene enige?
 5. **Et eldre brev etter enighet.** Partene er registrert som enige om 60 000 kr fra 5. mars. Ingen innsigelse var kjent. 1. april legger BH til et brev av 1. februar der BH sier at varselet kom for sent. Hva skjer med enigheten?
 6. **En rettet dato (33.4).** Løsningen viser at varselet ble sendt 1. september. BH sier 8. september at det kom i tide. 20. september retter TE datoen til 6. september.
-   a) Er det et nytt varsel som BH må svare på?
+   a) Er det et nytt varsel? Hva gjør løsningen, og hva skjer med svaret av 8. september så lenge?
    b) BH mener nå at varselet kom for sent, og sier det 24. september. Kan BH det, hvilken dato har innsigelsen, og avgjør løsningen om den kom i tide?
-7. **Først nei for P2, så innsigelse mot varselet (34.3.3).** BH sier 10. mai at varselet kom for sent for P1, men at innsigelsen ikke gjelder P2. 17. mai sender BH et brev bare om det samme varselet, og sier at det kom for sent. P2 er ikke nevnt. Gjelder innsigelsen P2, og med hvilken dato for P1 og P2?
+7. **Først nei for P2, så innsigelse mot varselet (34.3.3).** BH sier 10. mai at varselet kom for sent for P1, men at innsigelsen ikke gjelder P2. 17. mai sender BH et brev bare om det samme varselet, og sier at det kom for sent. P2 er ikke nevnt. Gjelder innsigelsen P2, og med hvilken dato gjelder den P1?
 8. **Forespørselen (33.6.2).** BH ber 1. oktober om antall dager, med opplysningene bestemmelsen krever. TE svarer 20. oktober med 10 dager. BH sier 27. oktober at svaret kom for sent. 10. november krever TE 14 dager i en ny versjon.
    a) Står innsigelsen av 27. oktober, eller må BH svare på nytt om svaret på forespørselen?
    b) Kan BH si at de 10 dagene fra 20. oktober kom for sent etter 33.6.1?
@@ -29,3 +29,14 @@ TE er totalentreprenøren og BH er byggherren. P1, P2 osv. er kravposter i et ve
 9. **Regningsarbeid (34.4).** Arbeidet starter 3. mai, og TE varsler 5. mai. BH godtar 40 000 kr av et krav på 40 000 kr i svaret 20. mai, og skriver i det samme svaret at varselet ikke kom før arbeidet startet. Er partene enige?
 10. **BH varsler (33.4).** BH varsler 1. juni at BH vil kreve fristforlengelse. TE mener varselet kom for sent. Hva må TE gjøre, og hva skjer hvis TE lar være? Sier løsningen når det er for sent å si fra?
 11. **P1 bytter varsel (34.3.3).** BH har sagt at varsel A kom for sent og at varsel B kom i tide. P1 bygget på A. I neste versjon sier TE at P1 bygger på B. Gjelder innsigelsen P1? Hva skjer med innsigelsen mot A, og hva hvis TE senere viser til A igjen?
+12. **P1 flyttes (34.3.3).** Varsel A mottas 1. februar, og BH sier 5. februar at det kom for sent. Varsel B mottas 1. mars, og BH sier 3. mars at det kom i tide. P1 på 160 000 kr bygger på A. 20. mars sender TE en ny versjon der P1 bygger på B. BH vil godta 160 000 kr i et svar fra løsningen 24. mars. Kan BH sende svaret uten å si noe om varselet for P1? Hva viser løsningen for P1 så lenge?
+13. **En sen innsigelse (34.1.2).** Varselet mottas 1. mars. BH sier først 20. april at det kom for sent. TE sier ingenting om at innsigelsen er sen. Regnes innsigelsen da som gjort i tide?
+14. **Påberopelsen trekkes (32.2).** TE varsler 22. februar om et pålegg som er mottatt 20. februar. BH svarer 1. mars at varselet kom for sent. 1. april trekker TE påberopelsen, og 10. april påberoper TE forholdet på nytt og sier at den bygger på varselet av 22. februar. Kan TE det? Står innsigelsen?
+15. **Rekkefølgen brevene legges til i.** BH gjør innsigelse i et brev av 2. mars. I et brev av 6. mars godtar BH hele kravet på 46 000 kr og nevner ikke innsigelsen.
+   a) Brevet av 2. mars legges til først. Hva viser løsningen når brevet av 6. mars også er lagt til?
+   b) Brevet av 6. mars legges til først, og enigheten registreres. Så legges brevet av 2. mars til. Hva viser løsningen?
+16. **Et taust brev legges til (34.3.3).** BH har før sagt at innsigelsen gjelder P1, og ikke sagt noe om P2, som bygger på det samme varselet. 14. september legger BH til et brev av 8. september som bare handler om prisen. Må BH svare for P2 for å legge til brevet? Sier BH samtidig at innsigelsen også gjelder P2, hvilken dato har det utsagnet?
+17. **En kvittering (33.6.2).** BH ber 1. november om antall dager. TE svarer 2. november: «Mottatt.» 4. november krever TE seks dager med begrunnelse. Hvilket brev er varselet?
+18. **Sluttoppgjøret.** BH har sagt 5. mars at varselet kom for sent, og innsigelsen står i løsningen. Sluttoppstillingen kommer 15. november og har kravet med. Er innsigelsen i behold hvis BH ikke gjør mer?
+19. **To grunner (34.3.3).** Et brev av 3. juli varsler om både endret mengde og endret adkomst. BH sier 5. juli bare at varselet om adkomsten kom for sent. 12. juli kommer P2, som bare bygger på mengden. Gjelder innsigelsen P2? Hva hvis P2 bygger på begge grunnene?
+20. **Svar bare på varselet (33.6.2).** BH ber 1. oktober om antall dager, med opplysningene bestemmelsen krever. TE svarer 20. november med en begrunnelse for at dagene ikke kan beregnes ennå. BH mener det kom for sent. Må BH vente til kravet med dager kommer, eller kan BH si det nå? Hva hvis BH venter?

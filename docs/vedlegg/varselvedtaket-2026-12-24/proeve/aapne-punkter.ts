@@ -1,6 +1,5 @@
 // De fem punktene som ikke var prøvd med alternativ C, og oppgavene over regningsarbeid (#3462). Forsøkskode.
-import { alternativet, type Rad } from './utkastet.ts';
-import type { Hendelse } from './fasit.ts';
+import { alternativet, type Hendelse, type Rad } from './utkastet.ts';
 
 type Ting =
   | { h: Hendelse; beloep?: number; godkjenner?: number }
@@ -9,31 +8,38 @@ type Ting =
 /** Når det ble kjent i løsningen, og hva som ble sagt. Datoen for utsagnet står i `dag`. */
 type Steg = [registrert: string, ting: Ting];
 const dagen = (t: Ting) => ('h' in t ? t.h.dag : t.dag);
-const staar = (r: Rad[]) => r.filter((x) => x.utfall.startsWith('STÅR'));
+/** Innsigelsene som står, og dem byggherren er spurt om. */
+const staar = (r: Rad[]) => r.filter((x) => /^(STÅR|SPØR)/.test(x.utfall));
 
-/** Prinsipp 7. Enigheten fastsettes når den blir kjent, og et brev som legges til senere, endrer den ikke. */
+const UAVKLART = 'Innsigelsen er ikke nevnt og er uavklart';
+/** Prinsipp 6. En enighet som er registrert, blir stående. Opplysningen om innsigelsen er den samme uansett rekkefølge. */
 function enigheten(steg: Steg[]): string {
-  let kjent: Ting[] = [];
-  let merknad = 'Ikke enige';
-  for (const [registrert] of new Map(steg.map((s) => [s[0], s]))) {
-    kjent = steg.filter((s) => s[0] <= registrert).map((s) => s[1]).sort((a, b) => (dagen(a) < dagen(b) ? -1 : dagen(a) > dagen(b) ? 1 : 0));
-    let krav = NaN, godkjent = NaN;
-    merknad = 'Ikke enige';
-    for (let i = 0; i < kjent.length; i++) {
+  let registrert: string | null = null;
+  let vist = 'Ikke enighet';
+  for (const naa of new Set(steg.map((s) => s[0]))) {
+    const kjent = steg.filter((s) => s[0] <= naa).map((s) => s[1]).sort((a, b) => (dagen(a) < dagen(b) ? -1 : dagen(a) > dagen(b) ? 1 : 0));
+    let krav = NaN, godkjent = NaN, nevnt = true;
+    let enige: string | null = null;
+    let uavklart = false;
+    for (let i = 0; i < kjent.length && !enige; i++) {
       const t = kjent[i];
-      const saken = alternativet(kjent.slice(0, i + 1).flatMap((x) => ('h' in x ? [x.h] : [])));
+      const aapne = staar(alternativet(kjent.slice(0, i + 1).flatMap((x) => ('h' in x ? [x.h] : []))));
       if ('aksept' in t) {
-        const brevet = kjent.find((x) => 'h' in x && x.h.art === 'svar' && x.h.brev === t.aksept) as { h: Hendelse & { art: 'svar' } };
-        const nevnt = brevet.h.uttalelser.length > 0;
-        if (staar(saken).length && !nevnt && !t.medInnsigelsen) { merknad = 'Uklart: vis brevene, ikke enighet'; continue; }
-        return `Enige fra ${t.dag} om svaret slik det står, ${godkjent}${staar(saken).length ? `, med innsigelsen for ${staar(saken).map((x) => x.gjelder).join(' og ')}` : ', uten innsigelse'}`;
+        if (aapne.length && !nevnt && !t.medInnsigelsen) { uavklart = true; continue; }
+        const med = aapne.filter((x) => x.utfall.startsWith('STÅR')).map((x) => x.gjelder).join(' og ');
+        enige = `Enighet fra ${t.dag} om svaret slik det står, ${godkjent}${med && `, med innsigelsen for ${med}`}`;
+        uavklart = false;
+      } else {
+        if (t.beloep !== undefined) krav = t.beloep;
+        if (t.godkjenner !== undefined && t.h.art === 'svar') { godkjent = t.godkjenner; nevnt = t.h.uttalelser.length > 0; }
+        uavklart = aapne.length > 0 && !nevnt && !Number.isNaN(godkjent);
+        if (t.h.art === 'svar' && godkjent === krav && !aapne.length) enige = `Enighet fra ${t.h.dag} om ${godkjent}`;
       }
-      if (t.beloep !== undefined) krav = t.beloep;
-      if (t.godkjenner !== undefined) godkjent = t.godkjenner;
-      if (t.h.art === 'svar' && godkjent === krav && !staar(saken).length) return `Enige fra ${t.h.dag} om ${godkjent}`;
     }
+    registrert ??= enige;
+    vist = `${registrert ?? 'Ikke enighet'}${uavklart ? `. ${UAVKLART}` : ''}`;
   }
-  return merknad;
+  return vist;
 }
 
 const krav = (dag: string, id: string, poster: [string, string, string?][], hjemmel: '34.3.3' | '34.4' = '34.3.3'): Hendelse =>
@@ -52,20 +58,20 @@ const start: Steg[] = [
 const epost = (godkjenner = 80, uttalelser: any[] = []): Steg => ['11-23', { h: svar('11-20', 'e-post', 'K1', uttalelser), godkjenner }];
 
 const forloep: [string, Steg[], string][] = [
-  ['1a. E-posten godkjenner alt og nevner ikke varselet (IM-21)', [...start, epost()], 'Ikke enige'],
-  ['1b. … og totalentreprenøren godtar 24.11 med innsigelsen (IM-26)', [...start, epost(), ['11-24', { aksept: 'e-post', dag: '11-24', medInnsigelsen: true }]], 'Enige fra 11-24 om svaret slik det står, 80, med innsigelsen for 34.1.2'],
-  ['1c. … totalentreprenøren godtok i en e-post 21.11 som ikke nevner den (IM-27)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }]], 'Uklart: vis brevene, ikke enighet'],
-  ['1d. … og byggherren gir den opp i et nytt svar 1.12 (IM-29)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }], ['12-01', { h: svar('12-01', 'brev 5', null, [om('i tide')]) }]], 'Enige fra 12-01 om 80'],
-  ['1e. Løsningen kjenner ingen innsigelse (IM-31)', [start[0], epost()], 'Enige fra 11-20 om 80'],
-  ['1f. … og et brev av 2.11 med en innsigelse legges til 5.12 (IM-32)', [start[0], epost(), ['12-05', start[1][1]]], 'Enige fra 11-20 om 80'],
-  ['5a. E-posten sier selv at innsigelsen er gitt opp (IM-24)', [...start, epost(80, [{ hjemmel: '34.1.2', varsel: null, iTide: true }])], 'Enige fra 11-20 om 80'],
-  ['5b. Byggherren sier det først i løsningen 23.11 (IM-23, endret)', [...start, epost(), ['11-23', { h: svar('11-23', 'sagt i løsningen', null, [om('i tide')]) }]], 'Enige fra 11-23 om 80'],
-  ['5c. Kravet er på 100. Et brev av 2.11 legges til 25.11, og innsigelsen gis opp (IM-33)', [['11-01', { h: vederlagskrav('11-01', 'K1', 'V1'), beloep: 100 }], epost(), ['11-25', start[1][1]], ['11-25', { h: svar('11-25', 'sagt i løsningen', null, [om('i tide')]) }]], 'Ikke enige'],
+  ['1a. E-posten godkjenner alt og nevner ikke varselet (IM-21)', [...start, epost()], 'Ikke enighet. Innsigelsen er ikke nevnt og er uavklart'],
+  ['1b. … og totalentreprenøren godtar 24.11 med innsigelsen (IM-26)', [...start, epost(), ['11-24', { aksept: 'e-post', dag: '11-24', medInnsigelsen: true }]], 'Enighet fra 11-24 om svaret slik det står, 80, med innsigelsen for 34.1.2'],
+  ['1c. … totalentreprenøren godtok i en e-post 21.11 som ikke nevner den (IM-27)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }]], 'Ikke enighet. Innsigelsen er ikke nevnt og er uavklart'],
+  ['1d. … og byggherren gir den opp i et nytt svar 1.12 (IM-29)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }], ['12-01', { h: svar('12-01', 'brev 5', null, [om('i tide')]) }]], 'Enighet fra 12-01 om 80'],
+  ['1e. Løsningen kjenner ingen innsigelse (IM-31)', [start[0], epost()], 'Enighet fra 11-20 om 80'],
+  ['1f. … og et brev av 2.11 med en innsigelse legges til 5.12 (IM-32)', [start[0], epost(), ['12-05', start[1][1]]], 'Enighet fra 11-20 om 80. Innsigelsen er ikke nevnt og er uavklart'],
+  ['5a. E-posten sier selv at innsigelsen er gitt opp (IM-24)', [...start, epost(80, [{ hjemmel: '34.1.2', varsel: null, iTide: true }])], 'Enighet fra 11-20 om 80'],
+  ['5b. Byggherren sier det først i løsningen 23.11 (IM-23, endret)', [...start, epost(), ['11-23', { h: svar('11-23', 'sagt i løsningen', null, [om('i tide')]) }]], 'Enighet fra 11-23 om 80'],
+  ['5c. Kravet er på 100. Et brev av 2.11 legges til 25.11, og innsigelsen gis opp (IM-33)', [['11-01', { h: vederlagskrav('11-01', 'K1', 'V1'), beloep: 100 }], epost(), ['11-25', start[1][1]], ['11-25', { h: svar('11-25', 'sagt i løsningen', null, [om('i tide')]) }]], 'Ikke enighet'],
 ];
 const toPoster = krav('11-01', 'K1', [['P1', 'V1', 'stein'], ['P2', 'V1', 'stein']]);
 forloep.push(['2. E-posten nevner bare P1 og godtas 21.11. Byggherren svarer for P2 23.11 (IM-70 og IM-72)',
   [['11-01', { h: toPoster, beloep: 80 }], epost(80, [post('P1', 'for sent')]), ['11-23', { aksept: 'e-post', dag: '11-21' }], ['11-23', { h: svar('11-23', 'sagt i løsningen', 'K1', [post('P2', 'for sent')]) }]],
-  'Enige fra 11-21 om svaret slik det står, 80, med innsigelsen for P1']);
+  'Enighet fra 11-21 om svaret slik det står, 80, med innsigelsen for P1']);
 
 let feil = 0;
 const proev = (navn: string, fikk: string, ventet: string) => { if (fikk !== ventet) feil++; console.log(`${fikk === ventet ? 'ok  ' : 'FEIL'} ${navn}\n       ${fikk}${fikk === ventet ? '' : `\n       ventet: ${ventet}`}`); };
@@ -73,18 +79,40 @@ for (const [navn, steg, ventet] of forloep) proev(navn, enigheten(steg), ventet)
 
 const utfall = (h: Hendelse[]) => alternativet(h).map((r) => `${r.gjelder}: ${r.utfall}`).join(', ');
 const nevnt = [toPoster, svar('11-20', 'e-post', 'K1', [post('P1', 'for sent')])];
-proev('2b. E-posten nevner bare P1: P2 må besvares med en gang', utfall(nevnt), 'P1: STÅR e-post, P2: SPØR');
+proev('2b. E-posten nevner bare P1: løsningen spør om P2', utfall(nevnt), 'P1: STÅR e-post, P2: SPØR e-post');
 const etterNei = [krav('10-16', 'K1', [['P1', 'V1#g', 'g'], ['P2', 'V1#g', 'g']]), svar('10-20', 'brev 20.10', 'K1', [post('P1', 'for sent'), post('P2', 'ikke')])];
 const helt = [...etterNei, svar('10-26', 'brev 26.10', null, [{ hjemmel: '34.3.3', varsel: 'V1#g', iTide: false }])];
-proev('4. Innsigelse mot varselet etter et nei for P2, og en ny P3 (IV-83)', utfall([...helt, krav('11-02', 'K2', [['P1', 'V1#g', 'g'], ['P2', 'V1#g', 'g'], ['P3', 'V1#g', 'g']])]), 'P1: STÅR brev 20.10, P2: STÅR brev 26.10, P3: STÅR brev 20.10');
+proev('4. Innsigelse mot varselet etter et nei for P2, og en ny P3 (IV-83)', utfall([...helt, krav('11-02', 'K2', [['P1', 'V1#g', 'g'], ['P2', 'V1#g', 'g'], ['P3', 'V1#g', 'g']])]), 'P1: STÅR brev 20.10, P2: SPØR brev 20.10, P3: SPØR brev 20.10');
 
-// 3. Datoen for varselet rettes etter svaret. Rettingen er ikke et nytt varsel, så bare datoen på varselet endres.
-for (const rettet of ['09-20', '10-14']) {
-  const saken = (d: string) => [{ art: 'varsel', dag: d, id: 'V1' } as Hendelse, vederlagskrav('10-15', 'K1', 'V1'), svar('10-20', 'brev 2', 'K1', [{ hjemmel: '34.1.2', varsel: null, iTide: false }])];
-  proev(`3. Datoen for varselet rettes fra 1.10 til ${rettet}`, utfall(saken(rettet)), utfall(saken('10-01')));
-}
-const iTide = [vederlagskrav('10-15', 'K1', 'V1'), svar('10-20', 'brev 2', 'K1', [{ hjemmel: '34.1.2', varsel: null, iTide: true }])];
-proev('3b. «I tide», datoen rettes, og byggherren sier 1.11 at det likevel kom for sent', utfall([...iTide, svar('11-01', 'brev 4', null, [om('for sent')])]), '34.1.2: STÅR brev 4');
+// 3. Datoen for varselet rettes etter svaret. Løsningen spør, og svaret fra før vises så lenge.
+const rettet: Hendelse = { art: 'rettet dato', dag: '10-25', varsel: 'V1' };
+const enSak = (iTide: boolean): Hendelse[] => [vederlagskrav('10-15', 'K1', 'V1'), svar('10-20', 'brev 2', 'K1', [{ hjemmel: '34.1.2', varsel: null, iTide }])];
+proev('3a. For sent, og datoen rettes', utfall([...enSak(false), rettet]), '34.1.2: SPØR brev 2');
+proev('3b. … byggherren sier at innsigelsen står', utfall([...enSak(false), rettet, svar('11-01', 'brev 4', null, [om('for sent')])]), '34.1.2: STÅR brev 2');
+proev('3c. I tide, datoen rettes, og byggherren sier for sent 1.11', utfall([...enSak(true), rettet, svar('11-01', 'brev 4', null, [om('for sent')])]), '34.1.2: STÅR brev 4');
+
+// Funnene fra Codex og Fable.
+const E = '34.3.3';
+const aOgB = [krav('02-01', 'K1', [['P1', 'A', 'stein']]), svar('02-05', 'brev om A', 'K1', [post('P1', 'for sent')]), svar('03-03', 'brev om B', null, [{ hjemmel: E, varsel: 'B#stein', iTide: true }])];
+const flyttet = [...aOgB, krav('03-20', 'K2', [['P1', 'B', 'stein']])];
+proev('Fable 1. P1 flyttes fra A (for sent) til B (i tide)', utfall(flyttet), 'P1: SPØR brev om A');
+proev('… og byggherren sier at B kom i tide også for P1', utfall([...flyttet, svar('03-24', 'brev 6', 'K2', [post('P1', 'ikke')])]), 'P1: -');
+proev('… og P1 flyttes tilbake til A', utfall([...flyttet, svar('03-24', 'brev 6', 'K2', [post('P1', 'ikke')]), krav('04-01', 'K3', [['P1', 'A', 'stein']])]), 'P1: STÅR brev om A');
+const tilbake = (varsel: string): Hendelse[] => [vederlagskrav('02-22', 'K1', 'V1'), svar('03-01', 'brev 2', 'K1', [{ hjemmel: '34.1.2', varsel: null, iTide: false }]), { art: 'trekk av påberopelsen', dag: '04-01' }, vederlagskrav('04-10', 'K2', varsel)];
+proev('Fable 3 og Codex 6. Ny påberopelse med det gamle varselet', utfall(tilbake('V1')), '34.1.2: STÅR brev 2');
+proev('… og med et nytt varsel', utfall(tilbake('K2')), '34.1.2: SPØR');
+proev('Codex 2. Innsigelsen gjentas uten å nevne P2, og P3 er ny', utfall([...helt, krav('11-02', 'K2', [['P1', 'V1#g', 'g'], ['P2', 'V1#g', 'g'], ['P3', 'V1#g', 'g']]), svar('11-05', 'brev 5.11', 'K2', [post('P1', 'for sent'), post('P2', 'ikke'), post('P3', 'for sent')])]), 'P1: STÅR brev 20.10, P2: -, P3: STÅR brev 20.10');
+proev('Codex 5. To grunner i ett brev, innsigelse bare mot adkomsten, og P2 bygger på mengden', utfall([krav('07-03', 'K1', [['P1', 'B', 'adkomst']]), svar('07-05', 'brev 2', 'K1', [post('P1', 'for sent')]), krav('07-12', 'K2', [['P1', 'B', 'adkomst'], ['P2', 'B', 'mengde']])]), 'P1: STÅR brev 2, P2: SPØR');
+const begge = [krav('07-03', 'K1', [['P1', 'B', 'adkomst'], ['P1', 'B', 'mengde']]), svar('07-05', 'brev 2', null, [{ hjemmel: E, varsel: 'B#adkomst', iTide: false }, { hjemmel: E, varsel: 'B#mengde', iTide: true }])];
+proev('… og P1 bygger på begge grunnene', utfall(begge), 'P1: STÅR brev 2, P1: -');
+// Alt samtidig: to grunner, en avgrenset innsigelse, en rettet dato og en flytting.
+const alt: Hendelse[] = [
+  krav('07-03', 'K1', [['P1', 'V1', 'stein'], ['P2', 'V1', 'stein'], ['P3', 'V1', 'vinter']]),
+  svar('07-05', 'brev 2', 'K1', [post('P1', 'for sent'), post('P2', 'ikke'), post('P3', 'ikke')]),
+  svar('07-06', 'brev 3', null, [{ hjemmel: E, varsel: 'V2#stein', iTide: true }]),
+];
+proev('Samtidig 1. Avgrenset innsigelse, P1 flyttes til V2, og P4 er ny på stein', utfall([...alt, krav('07-12', 'K2', [['P1', 'V2', 'stein'], ['P2', 'V1', 'stein'], ['P3', 'V1', 'vinter'], ['P4', 'V1', 'stein']])]), 'P1: SPØR brev 2, P2: -, P3: -, P4: SPØR brev 2');
+proev('Samtidig 2. … og datoen for V1 rettes', utfall([...alt, krav('07-12', 'K2', [['P1', 'V2', 'stein'], ['P2', 'V1', 'stein'], ['P3', 'V1', 'vinter'], ['P4', 'V1', 'stein']]), { art: 'rettet dato', dag: '07-14', varsel: 'V1' }]), 'P1: SPØR brev 2, P2: SPØR brev 2, P3: SPØR brev 2, P4: SPØR brev 2');
 
 // Senere: ukeoppgavene etter punkt 30.3.1, der den andre kommer for sent, og byggherrens kontroll av den tredje.
 const oppgaver = (dag: string, ...uker: string[]): Hendelse => ({ art: 'krav', spor: 'vederlag', dag, id: `K${dag}`, poster: [], felles: uker.map((u) => ({ hjemmel: '30.3.1' as any, varsel: `oppgave ${u}`, gjelder: `uke ${u}` })) });
