@@ -381,6 +381,142 @@ export const TESTSAKER: Record<string, Testsak> = {
       await kontroller('BH  oppgjørsformen i det egne svaret', await fastSum().isChecked(), true);
     },
   },
+  utkastlisten: {
+    tittel: 'Endret peleplan',
+    formaal: '#3344, #3352: utkastene i saken i den ekte saksruta.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren påla oss å endre peleplanen i byggemøtet.',
+      },
+      { handling: 'varsel', spor: 'frist', sendt: dagenIOslo(-6), navn: 'V1' },
+      { handling: 'krav', spor: 'vederlag', belop: 100000, sendt: dagenIOslo(-3), navn: 'K-v1' },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      const mellomlageret = mellomlageretFor(te, saksrute);
+      const pdf = (name: string) => ({
+        name,
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+      });
+      const krev = (ok: boolean, hva: string) => {
+        if (!ok) throw new Error(`FEIL: ${hva}`);
+        console.log(`OK  ${hva}`);
+      };
+      const knapp = (name: string | RegExp) => te.getByRole('button', { name });
+      const panelet = te.getByRole('navigation', { name: 'Forholdet og kravene i saken' });
+      const spor = (name: RegExp) => panelet.getByRole('button', { name }).click();
+      const tekst = te.getByRole('textbox', { name: 'Tekst' });
+      const avkrysset = te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+      const nyDato = te.getByLabel(/^Ny dato/);
+      const rettingen = async () => {
+await te.getByRole('list', { name: /^Brevene/ }).waitFor();
+        const titler = te.getByRole('list', { name: /^Brevene/ }).locator('button.tittel');
+        for (let i = 0; i < (await titler.count()); i++) {
+          if (await knapp(/^Rett datoen/).count()) break;
+          await titler.nth(i).click();
+          await te.waitForTimeout(150);
+        }
+        await knapp(/^Rett datoen/).first().click();
+        await nyDato.waitFor();
+      };
+
+      te.setDefaultTimeout(10_000);
+      // To rettinger av dato.
+      await te.goto(`${saksrute.split('?')[0]}?spor=frist`);
+      await te.getByRole('heading', { name: /^Fristforlengelse/, level: 2 }).waitFor();
+      await rettingen();
+      const d = dagenIOslo(-4).split('-').reverse().join('.');
+      await nyDato.fill(await nyDato.getAttribute('type') === 'date' ? dagenIOslo(-4) : d);
+      const foerste = await nyDato.inputValue();
+      await spor(/^Vederlagsjustering/);
+      await rettingen();
+      krev((await nyDato.inputValue()) === '', 'rettingen av datoen for kravet starter tom');
+      await te.screenshot({ path: `${ut}/to-rettinger-vederlag.png` });
+      await spor(/^Fristforlengelse/);
+      await knapp('Fortsett utkastet').first().click();
+      krev((await nyDato.inputValue()) === foerste, 'rettingen av varseldatoen står');
+      await te.screenshot({ path: `${ut}/to-rettinger-frist.png` });
+
+      // Tilbake i nettleseren.
+      await spor(/^Vederlagsjustering/);
+      await knapp('Send innlegg').click();
+      await te.getByRole('textbox', { name: 'Tittel' }).fill('Møtet');
+      await tekst.fill('GAMMEL TEKST');
+      await te.locator('input[type=file]').setInputFiles([pdf('Innlegget.pdf')]);
+      await knapp('Fjern Innlegget.pdf').waitFor({ timeout: 30_000 });
+      await knapp('Se brevet før sending').first().click();
+      await avkrysset.waitFor();
+      await spor(/^Vederlagsjustering/);
+      await te.screenshot({ path: `${ut}/utkastkortene.png` });
+      await te
+        .getByRole('region', { name: 'Utkast' })
+        .filter({ hasText: 'Møtet' })
+        .getByRole('button', { name: 'Fortsett utkastet' })
+        .click();
+      await tekst.fill('NY TEKST');
+      for (let i = 0; i < 2; i++) {
+        await te.goBack();
+        await te.waitForTimeout(300);
+        krev(!(await te.getByText('GAMMEL TEKST').count()), `Tilbake ${i + 1} viser ikke den eldre teksten`);
+      }
+      krev((await tekst.inputValue()) === 'NY TEKST', 'Tilbake viser utkastet slik det står');
+
+      // Vedleggene i to utkast.
+      await spor(/^(Forholdet|Endringer|.*rregul)/).catch(() => spor(/orhold/));
+      await knapp('Oppdater påberopelse').first().click();
+      await te.locator('input[type=file]').setInputFiles([pdf('Versjonen.pdf')]);
+      await knapp('Fjern Versjonen.pdf').waitFor({ timeout: 30_000 });
+      await mellomlageret('med to utkast', ['Innlegget.pdf', 'Versjonen.pdf']);
+      await slettingerFor(te)(1, async () => {
+        await knapp('Forkast utkast').first().click();
+        await te.getByRole('dialog').getByRole('button', { name: 'Forkast utkast' }).click();
+      });
+      await mellomlageret('etter at det ene er forkastet', ['Innlegget.pdf']);
+
+      // Utkastet er låst mens brevet sendes.
+      let forsinkelse = 5000;
+      await te.route('**/kommandoer', async (r: Side) => {
+        await new Promise((f) => setTimeout(f, forsinkelse));
+        await r.continue();
+      });
+      const sender = te.getByRole('button', { name: /Sender/ });
+      await spor(/^Vederlagsjustering/);
+      await knapp('Fortsett utkastet').first().click();
+      await tekst.waitFor();
+      await knapp('Se brevet før sending').first().click();
+      await avkrysset.check();
+      await te.getByText('NY TEKST').first().waitFor();
+      await knapp('Send til byggherren').click();
+      await te.goBack();
+      await sender.waitFor();
+      krev((await tekst.count()) === 0, 'Tilbake viser brevet mens det sendes, ikke skjemaet');
+      await te.screenshot({ path: `${ut}/sender.png` });
+      await spor(/^Fristforlengelse/);
+      krev((await sender.count()) === 0, 'et annet spor kan åpnes mens brevet sendes');
+      await te.getByText(/Brevet er sendt til byggherren|er sendt til byggherren/).first().waitFor({ timeout: 15_000 });
+      await te.screenshot({ path: `${ut}/sendt-annet-spor.png` });
+      await spor(/^Vederlagsjustering/);
+      krev(!(await te.getByRole('region', { name: 'Utkast' }).filter({ hasText: 'Møtet' }).count()), 'innlegget er sendt, og utkastet er borte');
+      await mellomlageret('etter sendingen', []);
+      forsinkelse = 0;
+      // Rettingen av datoen for kravet sendes, og den andre rettingen står.
+      await knapp('Fortsett utkastet').first().click();
+      await nyDato.fill(dagenIOslo(-2));
+      await knapp('Se brevet før sending').first().click();
+      await avkrysset.check();
+      await te.screenshot({ path: `${ut}/rettingen-brevet.png`, fullPage: true });
+      await knapp(/^Send (til|rett|brev)/).click();
+      await knapp('Tilbake til saken').waitFor();
+      await spor(/^Fristforlengelse/);
+      await knapp('Fortsett utkastet').first().click();
+      krev((await nyDato.inputValue()) === foerste, 'den andre rettingen står etter sendingen');
+    },
+  },
   'vedlegg-ny-versjon': {
     tittel: 'Pålagt flytting av heissjakten',
     formaal:
