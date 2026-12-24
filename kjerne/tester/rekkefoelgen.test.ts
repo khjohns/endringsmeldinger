@@ -312,4 +312,24 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
     expect(paaberopelsen(10)?.id).toBe(id['påberopt på nytt']);
     expect(paaberopelsen(9)?.id).toBe(alleKrav(s, 'forhold')[0].id);
   });
+
+  it.each([
+    ['samme dag som den nye påberopelsen, er rekkefølgen ukjent', 10, true],
+    ['dagen før den nye påberopelsen, er rekkefølgen kjent', 9, false],
+  ])('sendt %s (OV-U104)', (_navn, dag, ukjent) => {
+    const s = sakenFoer();
+    const svaretPaaKravet: Brev = {
+      part: 'BH',
+      dag,
+      kommando: (sak, id) => svaretPaaVederlaget(sak, id['andre krav'], dag),
+    };
+    const { id } = leggTil(s, { ...I_VEDERLAGET, svaret: svaretPaaKravet }, [
+      ...foerSvaret,
+      'påberopt på nytt',
+      'svaret',
+    ]);
+    const paret = { element: id['svaret'], med: id['påberopt på nytt'] };
+    if (ukjent) expect(s.u().sendtSammeDag).toContainEqual(paret);
+    else expect(s.u().sendtSammeDag).not.toContainEqual(paret);
+  });
 });

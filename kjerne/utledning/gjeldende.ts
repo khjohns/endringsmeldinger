@@ -103,12 +103,15 @@ export function kravversjonenPaaDagen({ saken: u, dag }: SakenPaaDagen, spor: Sp
 /**
  * OV-U98, OV-U144: påberopelsen et svar på vederlag eller frist sendt på dagen regnes mot. Den som
  * sto på dagen, også når den senere falt bort fordi forholdet ble påberopt på nytt (#3392). Uten dag
- * er det den gjeldende.
+ * er det den gjeldende. `samme` får hver påberopelse sendt samme dag (OV-U104).
  */
-export function paaberopelsenPaaDagen({ saken: u, dag }: SakenPaaDagen): Krav | null {
+export function paaberopelsenPaaDagen(
+  { saken: u, dag }: SakenPaaDagen,
+  samme: (paaberopelse: string) => void = () => {}
+): Krav | null {
   if (dag === null) return u.spor.forhold.gjeldendeKrav;
   const sto = alleKravene(u, 'forhold').filter((k) => stoPaaDagen(u.bortfall[k.id], dag));
-  return sto.filter((_, i) => gjaldtIKjeden(u, sto, i, dag, () => {})).at(-1) ?? null;
+  return sto.filter((_, i) => gjaldtIKjeden(u, sto, i, dag, samme)).at(-1) ?? null;
 }
 
 /**

@@ -13300,6 +13300,14 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [[' && stoPaaDagen(falt.get(paaberopelse), sendt(s))', '']],
     mal: ['er ikke forstått når det viser til påberopelsen før den nye'],
   },
+  {
+    id: 'F3392d',
+    feilklasse:
+      'saken sier ikke at rekkefølgen er ukjent når svaret er sendt samme dag som påberopelsen (OV-U104)',
+    fil: `${K}/utledning/registreringen.ts`,
+    endringer: [['paaberopelsenPaaDagen(sakenPaaDagen(u, sendt), medSvaret);', 'void 0;']],
+    mal: ['samme dag som den nye påberopelsen, er rekkefølgen ukjent'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

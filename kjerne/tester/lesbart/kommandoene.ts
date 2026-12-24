@@ -494,6 +494,7 @@ export const KOMMANDOENE: Lesbar[] = [
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
+      'utledning/registreringen.ts:registreringenStrider',
     ],
   ],
   [
