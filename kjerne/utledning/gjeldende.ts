@@ -10,6 +10,7 @@ import { avslaarForholdet } from '../spor/forhold/utledning.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Utledning } from './typer.ts';
+import { senere } from './etterdagen.ts';
 
 /** Svarene på kravet som ikke er erstattet. Flere enn ett er en tvetydig relasjon. */
 export function ikkeErstattet(svar: Svar[], kravId: string): Svar[] {
@@ -56,7 +57,7 @@ export function kravversjoneneKravetProevesMot(
   samme: (med: string) => void = () => {}
 ): { tidligere: readonly Krav[]; andre: readonly Krav[] } {
   const { krav, kravUtenforRekken } = u.spor[spor];
-  const falt = kraveneI(u.bortfalt[spor]);
+  const falt = [...kraveneI(u.bortfalt[spor]), ...senere.krav.filter((k) => k.spor === spor)];
   if (!sendtFoerSisteKrav(u, spor, dag))
     return { tidligere: krav, andre: [...falt, ...kravUtenforRekken] };
   const foer: { k: Krav; sendt: string }[] = [];

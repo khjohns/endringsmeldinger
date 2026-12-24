@@ -27,13 +27,16 @@ import {
   varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
 import {
-  etterDagen,
-  iModus,
-  leserRelasjonene,
+  erLagtTil,
+  flytter,
+  iRekkefoelge,
   medNyVurdering,
-  toKlokker,
   medRelasjonene,
   modus,
+  sendtDaBrevetBleSendt,
+  senere,
+  tell,
+  vurdererPaaNytt,
 } from './etterdagen.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';
@@ -187,11 +190,28 @@ export function ikkeForstaatt(
  * saken ikke forstått, og i et registrert brev får elementet ingen virkning.
  */
 export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regelsett): Utledning {
-  if (toKlokker() && modus() !== 'dagen') {
-    const kontrollert = iModus('av', () => utledKravOmEndringsordre(lagret, regler));
-    if (!kontrollert.forstaatt) return kontrollert;
+  let journal = [...iRekkefoelge(lagret)];
+  // a: hvert svar som er lagt til, vurderes av det som var sendt den dagen. Rekkefølgen er journalens.
+  if (modus() === 'a')
+    journal = journal.map((h) => {
+      if (!erLagtTil(h) || !h.dokument.svar.length) return h;
+      const foer = utledSaken(sendtDaBrevetBleSendt(lagret, h.dokument), regler);
+      return { ...h, dokument: medNyVurdering(h.dokument, foer, regler) };
+    });
+  const ut = utledSaken(journal, regler);
+  if (flytter()) {
+    // Visningen, låsingen og rettingene leser journalen slik den er lagret.
+    const { brev, samme, feil } = registreringer(lagret);
+    if (feil.length) return ikkeForstaatt(lagret, regler, [...ut.begrensninger, ...feil]);
+    ut.journal = lagret;
+    ut.versjon = lagret.at(-1)?.versjon ?? 0;
+    ut.registrerteBrev = brev;
+    ut.sammeKorrespondanse = samme;
   }
-  const journal = [...etterDagen(lagret)];
+  return ut;
+}
+
+function utledSaken(journal: Domenehendelse[], regler: Regelsett): Utledning {
   const uten = new Map<string, { hendelse: string; grunn: string }>();
   const utenforRekken = new Set<string>();
   const avslutninger: Avslutning[] = [];
@@ -209,11 +229,14 @@ export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regel
     // hvert dokument som kan endre utfallet. Kostnaden er målt i #400.
     const foer = utledSporene(journal.slice(0, i), regler, uten, utenforRekken, falt);
     if (!foer.forstaatt) break;
-    if (leserRelasjonene())
-      journal[i] = h = {
-        ...h,
-        dokument: medNyVurdering(medRelasjonene(h.dokument, foer), foer, regler),
-      };
+    if (flytter()) {
+      let dokument = medRelasjonene(h.dokument, foer);
+      if (vurdererPaaNytt()) dokument = medNyVurdering(dokument, foer, regler);
+      journal[i] = h = { ...h, dokument };
+      senere.krav = journal
+        .slice(i + 1)
+        .flatMap((x) => (x.art === 'dokument' ? x.dokument.krav : []));
+    }
     const registrert = erRegistrert(h.dokument.opplysninger);
     const dokumentasjon = dokumentasjonIBrevet(h.dokument);
     const samme = (element: string, med: string) => {
@@ -222,8 +245,8 @@ export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regel
     };
     const stridene = strid(h.dokument, foer, uten, samme);
     for (const x of stridene) {
-      if (!registrert && toKlokker()) continue;
-      if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
+      if (!registrert && flytter()) tell(`leseren: ${x.grunn}`);
+      else if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
       else if (dokumentasjon.has(x.element)) continue;
       else if (x.utenforRekken) utenforRekken.add(x.element);
       else uten.set(x.element, { hendelse: h.id, grunn: x.grunn });
@@ -247,14 +270,6 @@ export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regel
     ut.forstaatt
   );
   if (ut.forstaatt) ut.sendtSammeDag = sendtSammeDag;
-  if (modus() !== 'av') {
-    // Visningen og låsingen leser fortsatt journalen slik den er lagret.
-    const { brev, samme } = registreringer(lagret);
-    ut.journal = lagret;
-    ut.versjon = lagret.at(-1)?.versjon ?? 0;
-    ut.registrerteBrev = brev;
-    ut.sammeKorrespondanse = samme;
-  }
   return ut;
 }
 
@@ -421,8 +436,14 @@ function utledSporene(
     ...SPOR.flatMap((n) => spor[n].svarPaaVarsler).map((s) => [s.id, s] as const),
   ]);
   const alleKrav = new Map(SPOR.flatMap((n) => spor[n].krav).map((k) => [k.id, k]));
-  const ugyldig: Ugyldig = (id, grunn) =>
-    !toKlokker() && begrensninger.push({ hendelse: plass.get(id)?.hendelse ?? id, grunn });
+  const fraLoesningen = new Set(
+    journal.flatMap((h) => (h.art === 'dokument' && !erLagtTil(h) ? [h.id] : []))
+  );
+  const ugyldig: Ugyldig = (id, grunn) => {
+    const hendelse = plass.get(id)?.hendelse ?? id;
+    if (flytter() && fraLoesningen.has(hendelse)) return tell(`kontrollene: ${grunn}`);
+    begrensninger.push({ hendelse, grunn });
+  };
   const bakover: Bakover = (fra, til) =>
     (plass.get(til)?.versjon ?? Infinity) < (plass.get(fra)?.versjon ?? -Infinity);
   const faltFoer: FaltFoer = (fra, til) => {
@@ -551,7 +572,7 @@ function utledSporene(
     ugyldig
   );
 
-  if (modus() === 'av') begrensninger.push(...registreringer(journal).feil);
+  if (!flytter()) begrensninger.push(...registreringer(journal).feil);
   if (begrensninger.length) return ikkeForstaatt(journal, regler, begrensninger);
 
   const datoopplysninger = opplysningerOmDatoen(journal, spor.forhold.krav, korrigeringer);

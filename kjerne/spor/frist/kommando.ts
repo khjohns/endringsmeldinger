@@ -8,6 +8,7 @@ import { standpunkterISvaret } from '../../format/leser.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
+import { senere } from '../../utledning/etterdagen.ts';
 import { kravversjoneneKravetProevesMot } from '../../utledning/gjeldende.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
@@ -512,7 +513,10 @@ function fristeneSomLagres(
   u: Utledning,
   kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>
 ): Record<string, unknown> {
-  const { eier } = fristeneISporet(u.spor.frist.krav, alleKraveneMedEldre(u, 'frist'));
+  const { eier } = fristeneISporet(u.spor.frist.krav, [
+    ...senere.krav.filter((k) => k.spor === 'frist'),
+    ...alleKraveneMedEldre(u, 'frist'),
+  ]);
   const frister = (innhold.frister as Record<string, unknown>[]).map((p) => {
     const id = (p.id as string | undefined) ?? eier.get(fristnoekkel(p)) ?? kontekst.nyId();
     const f = registrertFrist(p.frist_id, kontekst.kontraktsfrister);

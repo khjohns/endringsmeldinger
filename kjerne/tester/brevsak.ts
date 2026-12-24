@@ -254,6 +254,8 @@ export function sak(
     u,
     krav,
     endreForkortelse,
+    /** PRØVE (#3425): dagen det neste brevet sendes eller legges til. */
+    settDagen: (ny: number) => void (dag = ny),
   };
 }
 

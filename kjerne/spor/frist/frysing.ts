@@ -464,3 +464,23 @@ export function foresporselsrelasjon(
   const begrunnelse = uten.filter((s) => s.svar !== null).at(-1)?.svar;
   return begrunnelse ? { art: 'begrunnelse', gjelder: begrunnelse } : null;
 }
+
+/** PRØVE (#3425): utregningen i et svar som er lagt til, regnet på nytt av standpunktene i brevet. */
+export function nyUtregningIFristen(
+  s: { standpunkter: readonly Standpunkt[] },
+  krav: Krav,
+  paaberopelse: Krav | null,
+  staar: readonly VarselIKravet[],
+  regler: Regelsett
+) {
+  const standpunkter = [...s.standpunkter];
+  const krevd = innholdIFristen(krav).frister.map((f) => f.dager);
+  const innhold = { spor: 'frist' as const, standpunkter, utregning: {} };
+  const lestMed = innsigelserSomTies(tausOmVarselet(innhold, krav, true), staar, () => true);
+  const virkninger = virkningerIForholdetOgFristen(innhold, paaberopelse, regler, 0, lestMed);
+  return {
+    frister: standpunkter
+      .filter((d) => d.art === 'dager')
+      .map((d, i) => regnUtFristen(d, krevd[i]!, standpunkter, virkninger, lestMed)),
+  };
+}

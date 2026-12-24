@@ -6,6 +6,7 @@
  * besvart (OV-U32, OV-U33, arbeidsvalget S1-A og S2-A i #1400, 30.10).
  */
 
+import { senere } from '../../utledning/etterdagen.ts';
 import { alleKraveneMedEldre, beggeDelene, varseletMedId } from '../../utledning/bortfallet.ts';
 import { liste } from '../../frosset/ordlyd.ts';
 import { kroner } from '../../frosset/tekst.ts';
@@ -1035,7 +1036,10 @@ function medKravposter(
 ): Record<string, unknown> {
   if (!innhold.kravposter) return innhold;
   // OV-U119.
-  const tidligere = alleKraveneMedEldre(u, 'vederlag');
+  const tidligere = [
+    ...senere.krav.filter((k) => k.spor === 'vederlag'),
+    ...alleKraveneMedEldre(u, 'vederlag'),
+  ];
   const betegnelsen = new Map(
     tidligere.flatMap((k) => kravposterI(k)).map((p) => [p.id, p.betegnelse])
   );

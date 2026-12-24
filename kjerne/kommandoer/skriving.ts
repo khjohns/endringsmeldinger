@@ -10,7 +10,7 @@ import { alleKravene, paaberopesPaaNytt } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
-import { modus, sendtTilOgMed } from '../utledning/etterdagen.ts';
+import { flytter, radeneFoer, senere } from '../utledning/etterdagen.ts';
 import { innsigelseneISporene } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning, sakenForKommandoen } from './avvisning.ts';
@@ -848,11 +848,24 @@ function skriv(
   // Saken kan være delt med de andre radene i handlingen (`handlingen`).
   const lestSak = saken(journal);
   const lest = [...lestSak.lest];
-  const dagen = erRegistrering(k) ? kalenderdag(k.sendt) : null;
-  const u =
-    modus() === 'dagen' && dagen !== null
-      ? utled(sendtTilOgMed([...lestSak.lest], dagen), kjerne.regler)
-      : lestSak.u;
+  let { u } = lestSak;
+  senere.krav = [];
+  if (flytter() && erRegistrering(k)) {
+    // Prøven (#3425): brevet prøves mot saken der det hører hjemme.
+    const svar = k.type === 'brev' || k.type === 'revisjon' ? [k.svar].flat() : [];
+    const rader = radeneFoer([...lestSak.lest], {
+      dag: kalenderdag(k.sendt),
+      aksept: k.type === 'aksept',
+      svar: svar.length > 0,
+      gjelder: k.type === 'aksept' ? k.svar : (svar[0]?.gjelder ?? null),
+    });
+    const foerBrevet = new Set(rader.map((h) => h.id));
+    u = utled(rader, kjerne.regler);
+    if (!u.forstaatt && process.env.VIS) console.log('PREFIKS', u.begrensninger.map((b) => b.grunn));
+    senere.krav = lestSak.lest.flatMap((h) =>
+      h.art === 'dokument' && !foerBrevet.has(h.id) ? h.dokument.krav : []
+    );
+  }
   const paaDagen = sakenForKommandoen(u, k);
   const tidspunkt = kontekst.tidspunkt();
   const bygde: Bygde = new Map();

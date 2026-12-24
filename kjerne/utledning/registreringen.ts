@@ -21,7 +21,6 @@ import {
   erKravspor,
 } from '../typer.ts';
 import { sakenPaaDagen } from './rettingen.ts';
-import { modus } from './etterdagen.ts';
 import { akseptenStrider } from './aksepten.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import {
@@ -387,8 +386,6 @@ function kravetStrider(k: Krav, u: Utledning, d: Dokument, samme: SammeDag): str
     erRegistrert(d.opplysninger) ? dagenSendt(k, d) : null,
     (med) => samme(k.id, med)
   );
-  // Prøven (#3425): at kravet har med alle kravpostene fra før, er et krav til det som sendes.
-  if (modus() === 'dagen') return null;
   const poster = kontrollerI(k.spor).kravet(k, tidligere, andre);
   return poster ? `en kravversjon som ${poster}` : null;
 }
