@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 836" width="390" height="836" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
+<title id="tittel">Ett varsel, ett svar</title>
+<desc id="beskrivelse">To varsler med hvert sitt svar. Byggherren svarer på varsel A at det kom for sent. Svaret gjelder P1 og en ny kravpost P2 som bygger på varsel A. Varsel B får et nytt svar, og det gjelder P3. Under står når byggherren må svare for P2, og når svaret står.</desc>
+<rect width="390" height="836" fill="#fff"/>
+<text x="16" y="28" font-size="20" fill="#16202c" font-weight="700" text-anchor="start">Ett varsel, ett svar</text>
+<text x="16" y="50" font-size="15" fill="#4c5663" text-anchor="start">Svaret følger varselet til hver kravpost</text>
+<text x="16" y="68" font-size="15" fill="#4c5663" text-anchor="start">som bygger på det.</text>
+<text x="16" y="100" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Det første varselet</text>
+<text x="203" y="100" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Et nytt varsel</text>
+<rect x="16" y="112" width="171" height="64" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="136" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Varsel A</text>
+<text x="28" y="158" font-size="15" fill="#16202c" text-anchor="start">mottas</text>
+<rect x="203" y="112" width="171" height="64" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="215" y="136" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Varsel B</text>
+<text x="215" y="158" font-size="15" fill="#16202c" text-anchor="start">mottas</text>
+<path d="M36 176V213" stroke="#2f3b48" stroke-width="1.5" fill="none"/><path d="M31 212L36 220L41 212Z" fill="#2f3b48"/>
+<text x="48" y="203" font-size="13" fill="#4c5663" text-anchor="start">Fristen i punkt 5</text>
+<path d="M223 176V213" stroke="#2f3b48" stroke-width="1.5" fill="none"/><path d="M218 212L223 220L228 212Z" fill="#2f3b48"/>
+<text x="235" y="203" font-size="13" fill="#4c5663" text-anchor="start">Fristen i punkt 5</text>
+<rect x="16" y="220" width="171" height="88" rx="6" fill="#fdf0dc" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="244" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Byggherrens svar</text>
+<text x="28" y="266" font-size="15" fill="#16202c" text-anchor="start">«Kom for sent»</text>
+<text x="28" y="290" font-size="13" fill="#4c5663" text-anchor="start">Datoen for svaret</text>
+<rect x="203" y="220" width="171" height="88" rx="6" fill="#fdf0dc" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="215" y="244" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Et nytt svar</text>
+<text x="215" y="266" font-size="15" fill="#16202c" text-anchor="start">I tide eller for sent</text>
+<text x="215" y="290" font-size="13" fill="#4c5663" text-anchor="start">Datoen for det nye</text>
+<path d="M36 308V339" stroke="#2f3b48" stroke-width="1.5" fill="none"/><path d="M31 338L36 346L41 338Z" fill="#2f3b48"/>
+<path d="M223 308V339" stroke="#2f3b48" stroke-width="1.5" fill="none"/><path d="M218 338L223 346L228 338Z" fill="#2f3b48"/>
+<text x="48" y="332" font-size="13" fill="#4c5663" text-anchor="start">følger varselet</text>
+<text x="235" y="332" font-size="13" fill="#4c5663" text-anchor="start">følger varselet</text>
+<rect x="16" y="346" width="171" height="62" rx="6" fill="#f4f5f7" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="370" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">P1 bygger på A</text>
+<text x="28" y="392" font-size="15" fill="#16202c" text-anchor="start">Innsigelsen gjelder</text>
+<rect x="203" y="346" width="171" height="62" rx="6" fill="#f4f5f7" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="215" y="370" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">P3 bygger på B</text>
+<text x="215" y="392" font-size="15" fill="#16202c" text-anchor="start">Svaret på B gjelder</text>
+<rect x="16" y="418" width="171" height="62" rx="6" fill="#f4f5f7" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="442" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ny P2 bygger på A</text>
+<text x="28" y="464" font-size="15" fill="#16202c" text-anchor="start">Innsigelsen gjelder</text>
+<text x="16" y="516" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Byggherren må svare for P2 når</text>
+<circle cx="21" cy="535" r="2.5" fill="#16202c"/>
+<text x="32" y="540" font-size="15" fill="#16202c" text-anchor="start">innsigelsen bare gjaldt noen av</text>
+<text x="32" y="560" font-size="15" fill="#16202c" text-anchor="start">kravpostene, eller</text>
+<circle cx="21" cy="579" r="2.5" fill="#16202c"/>
+<text x="32" y="584" font-size="15" fill="#16202c" text-anchor="start">varsel A ikke sier hva det gjelder</text>
+<text x="16" y="622" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Svaret står når</text>
+<circle cx="21" cy="641" r="2.5" fill="#16202c"/>
+<text x="32" y="646" font-size="15" fill="#16202c" text-anchor="start">kravet kommer i en ny versjon</text>
+<circle cx="21" cy="665" r="2.5" fill="#16202c"/>
+<text x="32" y="670" font-size="15" fill="#16202c" text-anchor="start">kravet trekkes og sendes på nytt</text>
+<circle cx="21" cy="689" r="2.5" fill="#16202c"/>
+<text x="32" y="694" font-size="15" fill="#16202c" text-anchor="start">datoen for varselet rettes</text>
+<circle cx="21" cy="713" r="2.5" fill="#16202c"/>
+<text x="32" y="718" font-size="15" fill="#16202c" text-anchor="start">et svar ikke nevner innsigelsen</text>
+<rect x="16" y="754" width="16" height="14" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="40" y="766" font-size="13" fill="#4c5663" text-anchor="start">Totalentreprenøren varsler</text>
+<rect x="16" y="778" width="16" height="14" rx="6" fill="#fdf0dc" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="40" y="790" font-size="13" fill="#4c5663" text-anchor="start">Byggherren svarer</text>
+<rect x="16" y="802" width="16" height="14" rx="6" fill="#f4f5f7" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="40" y="814" font-size="13" fill="#4c5663" text-anchor="start">Kravpost i kravet</text>
+</svg>
