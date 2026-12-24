@@ -5,6 +5,7 @@
 
 import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import type { Fristresultat } from '../../regler/typer.ts';
+import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag.ts';
 import { lageneISvaret, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
@@ -41,10 +42,15 @@ export interface Fristdager {
   dager: number;
 }
 
-/** Én frist i enigheten. `dager` er `null` når det første laget i svaret ikke har tall (VS-U88 punkt 11). */
+/** Én frist i enigheten. `dager` er også `null` når det første laget i svaret ikke har tall (VS-U88 punkt 11). */
 export interface FristIEnigheten {
   betegnelse: string;
   dager: number | null;
+  /**
+   * Bare når enigheten er at kravet om fristen er avslått i en KOE som bestrider dager: postene som
+   * står som før (EO-U73 ledd 1). `dager` er da `null`.
+   */
+  avslaatt?: PostMedDager[];
 }
 
 /** ID-en fristen har i alle kravversjonene, også når navnet er rettet (KA-U79). */
@@ -135,20 +141,23 @@ const fristeneIKravet = (krav: Krav): (Fristdager & MedId)[] =>
     dager: f.dager,
   }));
 
-const fristeneIEnigheten = (
+function fristeneIEnigheten(
+  u: Utledning,
   enighet: EnighetIRapporten['enighet'],
   sist: ReadonlyMap<string, FristIKravet>
-): (FristIEnigheten & MedId)[] =>
-  (enighet.grunnlag.utfall.frister ?? []).map((f) => ({
-    id: f.gjelder,
-    betegnelse: betegnelseFor(sist, f.gjelder),
-    dager: f.dager ?? null,
-  }));
+): (FristIEnigheten & MedId)[] {
+  const avslagene = fristavslagene(u, enighet);
+  return (enighet.grunnlag.utfall.frister ?? []).map((f) => {
+    const avslaatt = avslagene.get(f.gjelder);
+    return {
+      id: f.gjelder,
+      betegnelse: betegnelseFor(sist, f.gjelder),
+      ...(avslaatt ? { dager: null, avslaatt } : { dager: f.dager ?? null }),
+    };
+  });
+}
 
-const utenId = <D>({ betegnelse, dager }: { betegnelse: string; dager: D }) => ({
-  betegnelse,
-  dager,
-});
+const utenId = <F extends MedId>({ id: _, ...f }: F): Omit<F, 'id'> => f;
 
 export function fristenISakslisten(u: Utledning): FristenISakslisten {
   const s = slikDenVises(u).spor.frist;
@@ -161,7 +170,7 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
     enighet:
       s.enighet && virkning
         ? {
-            frister: fristeneIEnigheten(s.enighet, sist).map(utenId),
+            frister: fristeneIEnigheten(u, s.enighet, sist).map(utenId),
             virkning,
           }
         : null,
@@ -229,7 +238,7 @@ export function fristenIRapporten(
     svar: fristsvaretIRapporten(u, sist),
     enigheter: enigheter.map(({ enighet, virkning, kravet }) => ({
       virkning,
-      frister: fristeneIEnigheten(enighet, fristeneISporet([kravet], []).sist).map((f) => ({
+      frister: fristeneIEnigheten(u, enighet, fristeneISporet([kravet], []).sist).map((f) => ({
         ...f,
         siste_betegnelse: betegnelseFor(sist, f.id),
       })),

@@ -11798,6 +11798,27 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['enigheten om en eldre kravversjon har fristen med navnet'],
   },
   {
+    id: 'F3308a',
+    feilklasse: 'enigheten er 0 kr når avslaget mot en bestridt post er godtatt (EO-U73 ledd 1)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['avslaget?.heleKravet ? null : ', '']],
+    mal: ['RT-03: posten står på 180 000 kr', 'RT-17: fradraget på 100 000 kr står'],
+  },
+  {
+    id: 'F3308b',
+    feilklasse: 'enigheten er 0 dager når avslaget mot dagene er godtatt (EO-U73 ledd 1)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['avslaatt ? { dager: null, avslaatt } : ', '']],
+    mal: ['RT-32: dagene står på 20 dager'],
+  },
+  {
+    id: 'F3308c',
+    feilklasse: 'et avslag mot én av to poster leses som avslag på hele kravet (EO-U75)',
+    fil: `${K}/utledning/godtattavslag.ts`,
+    endringer: [['avslaatt.length === perPost.length', 'true']],
+    mal: ['EO-U75: bare posten med avslått krav står som før'],
+  },
+  {
     id: 'F3098j',
     feilklasse: 'en enighet uten fast beløp står med 0 kr i stedet for ukjent (MM-U45 punkt 2)',
     fil: `${K}/spor/vederlag/visning.ts`,
@@ -11903,8 +11924,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/visning.ts`,
     endringer: [
       [
-        '    id: f.gjelder,\n    betegnelse: betegnelseFor(sist, f.gjelder),\n    dager:',
-        '    id: betegnelseFor(sist, f.gjelder),\n    betegnelse: betegnelseFor(sist, f.gjelder),\n    dager:',
+        'id: f.gjelder,\n      betegnelse: betegnelseFor(sist, f.gjelder),\n      ...(avslaatt',
+        'id: betegnelseFor(sist, f.gjelder),\n      betegnelse: betegnelseFor(sist, f.gjelder),\n      ...(avslaatt',
       ],
     ],
     mal: ['enigheten om en eldre kravversjon har fristen med navnet den hadde da'],

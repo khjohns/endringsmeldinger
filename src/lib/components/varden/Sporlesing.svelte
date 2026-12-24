@@ -42,6 +42,7 @@
   import Tomtspor from './Tomtspor.svelte';
   import Varselblokk from './Varselblokk.svelte';
   import Vederlagsoversikt from './Vederlagsoversikt.svelte';
+  import { vederlagetIAksepten } from './akseptvirkning';
   import { aksepten, foresporselen, trekket as trekkingen } from './kommandoer';
   import { fokuser } from './mangler';
   import { sendeflyt, type Sendesteg } from './sendeflyt.svelte';
@@ -57,7 +58,6 @@
     handlingerISporet,
     innleggSomViserTil,
     paaberopteVarsler,
-    kravposterUtenFastBeloep,
     datolinjene,
     kunnskapsdatoTilbudt,
     leveringene,
@@ -595,13 +595,7 @@
     const oversittet = kjernesak.akseptfristenAkseptenOversitter(kommando, spor);
     return [
       ...paaberopt.map((hjemmel) => STILLING.omfatter(hjemmel, spor)),
-      ...(enighet?.grunnlag.utfall.beloep !== undefined
-        ? STILLING.beloepet(
-            enighet.grunnlag.utfall.beloep,
-            kravposterUtenFastBeloep(enighet.grunnlag.utfall, saken.spor[spor].krav),
-            svarbrevet
-          )
-        : []),
+      ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
       ...(svaret && fristerUtenDager(svaret).length
         ? [STILLING.utenDager(svarbrevet, fristnavnUtenDager(svaret, saken.spor[spor].krav))]
         : []),

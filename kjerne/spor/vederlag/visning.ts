@@ -3,6 +3,7 @@
  * varselet etter § 34.1.2. `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
+import { vederlagsavslaget, type PostMedBeloep } from '../../utledning/godtattavslag.ts';
 import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
@@ -172,7 +173,18 @@ export interface VederlagetISakslisten {
    * `uten_fast_beloep` er betegnelsene på kravpostene uten fast beløp i det første laget, som
    * `beloep` ikke regner med (OV-U73, svar 6 A i #1663).
    */
-  enighet: { beloep: number | null; uten_fast_beloep: string[]; virkning: Enighetsvirkning } | null;
+  enighet: (BeloepeneIEnigheten & { virkning: Enighetsvirkning }) | null;
+}
+
+/** Det partene er enige om i vederlaget. */
+export interface BeloepeneIEnigheten {
+  beloep: number | null;
+  uten_fast_beloep: string[];
+  /**
+   * Bare når kravet mot det bestridte i en endringsordre er avslått: postene som står som før
+   * (EO-U73 ledd 1). `beloep` er `null` når hele kravet er avslått.
+   */
+  avslaatt?: PostMedBeloep[];
 }
 
 const beloepene = (b: FasteBeloep): Beloepene => ({
@@ -196,13 +208,19 @@ function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar']
   };
 }
 
-const beloepeneIEnigheten = (
-  { grunnlag: { utfall } }: EnighetIRapporten['enighet'],
+function beloepeneIEnigheten(
+  u: Utledning,
+  enighet: EnighetIRapporten['enighet'],
   krav: Utledning['spor']['vederlag']['krav']
-) => ({
-  beloep: utfall.beloep ?? null,
-  uten_fast_beloep: posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav),
-});
+): BeloepeneIEnigheten {
+  const { utfall } = enighet.grunnlag;
+  const avslaget = vederlagsavslaget(u, enighet);
+  return {
+    beloep: avslaget?.heleKravet ? null : (utfall.beloep ?? null),
+    uten_fast_beloep: posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav),
+    ...(avslaget && { avslaatt: avslaget.staar }),
+  };
+}
 
 export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
   const s = slikDenVises(u).spor.vederlag;
@@ -213,7 +231,7 @@ export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
     enighet:
       s.enighet && virkning
         ? {
-            ...beloepeneIEnigheten(s.enighet, s.krav),
+            ...beloepeneIEnigheten(u, s.enighet, s.krav),
             virkning,
           }
         : null,
@@ -237,11 +255,7 @@ export interface VederlagetIRapporten {
    * De registrerte enighetene, om det gjeldende svaret først. `virkning` er `null` for en enighet om
    * et eldre svar, der løsningen ikke avgjør om den står (OV-U110).
    */
-  enigheter: {
-    virkning: Enighetsvirkning | null;
-    beloep: number | null;
-    uten_fast_beloep: string[];
-  }[];
+  enigheter: (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null })[];
 }
 
 /** Beløpene postene i svaret har i ett lag: summen av de faste, og antallet uten fast beløp. */
@@ -283,7 +297,7 @@ export function vederlagetIRapporten(
     svar: vederlagssvaretIRapporten(u),
     enigheter: enigheter.map(({ enighet, virkning, svar, kravet }) => ({
       virkning,
-      ...beloepeneIEnigheten(enighet, [kravet]),
+      ...beloepeneIEnigheten(u, enighet, [kravet]),
       // MM-U45 punkt 2: utfallet har 0 når ingen av postene har et fast beløp.
       ...(beloepeneILaget(svar, 0).beloep === null ? { beloep: null } : {}),
     })),

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { enighetsveien } from '../kommandoer/handlinger.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { rapporten, type Rapporten } from '../utledning/rapport.ts';
+import { sakslinjen } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
@@ -794,6 +795,138 @@ describe('et fradrag bak to avslag (EO-U63)', () => {
     ];
     expect(await avvistAv(steg)).toBeNull();
     expect(await foerOgEtter(steg)).toMatchObject({ oppgjoeret: 20_000, forskjellen: 120_000 });
+  });
+});
+
+describe('enigheten i rapporten og sakslisten når avslaget er godtatt (EO-U73 ledd 1, #3308)', () => {
+  /** Enigheten om sporet i KOE-2: de i rapporten og den i linja i sakslisten. */
+  async function enighetene(steg: readonly Handling[], spor: 'vederlag' | 'frist') {
+    const k = await kjoert(steg);
+    const u = utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE);
+    return {
+      rapporten: koe2(await rapportFor(steg))[spor].enigheter,
+      sakslisten: sakslinjen(u)[spor].enighet,
+    };
+  }
+  const enige = (foer: Handling[], svar: Data): Handling[] => [
+    ...foer,
+    svaret(svar),
+    aksepten(svar.spor as string),
+  ];
+  const avslaatt = { spor: 'vederlag', vurdering: 'avslaatt' };
+  const blirNull = { spor: 'vederlag', vurdering: 'delvis', godkjent_belop: 0, blir_null: true };
+  const v1 = { navn: 'V1', endringsordre: 'EO-1', beloep: 180_000 };
+  const f1 = { navn: 'F1', endringsordre: 'EO-1', dager: 20 };
+  const staarSomFoer = (staar?: Data[]) => (staar ? { avslaatt: staar } : {});
+
+  it.each([
+    ['RT-03: posten står på 180 000 kr', enige(posten180(), avslaatt), null, [v1]],
+    ['RT-08: posten blir 0 kr', enige(posten180(), blirNull), 0, undefined],
+    [
+      'RT-17: fradraget på 100 000 kr står',
+      enige(fradraget100(40_000), avslaatt),
+      null,
+      [{ ...v1, beloep: -100_000 }],
+    ],
+    [
+      'RT-30: posten på regningsarbeid står uten beløp',
+      enige(
+        bestridt(
+          post('V1', null, { oppgjoersform: 'regningsarbeid' }),
+          kravet(2, [{ belop: 90_000 }])
+        ),
+        avslaatt
+      ),
+      null,
+      [{ ...v1, beloep: null }],
+    ],
+  ])('%s', async (_, steg, beloep, staar) => {
+    const { rapporten: enigheter, sakslisten } = await enighetene(steg, 'vederlag');
+    const enigheten = { virkning: 'virksom', beloep, uten_fast_beloep: [], ...staarSomFoer(staar) };
+    expect(enigheter).toEqual([enigheten]);
+    expect(sakslisten).toEqual(enigheten);
+  });
+
+  it('EO-U75: bare posten med avslått krav står som før når svaret godkjenner et beløp for den andre', async () => {
+    const steg = enige(
+      [
+        endringsordren(1, [], [post('V1', 180_000), post('V2', 50_000)]),
+        bestridelsen(2, 1, ['V1', 'V2']),
+        kravet(2, [
+          { belop: 300_000, bestrider: 'V1' },
+          { belop: 90_000, bestrider: 'V2' },
+        ]),
+      ],
+      {
+        spor: 'vederlag',
+        kravposter: [
+          { post: 'P1', vurdering: 'avslaatt' },
+          { post: 'P2', vurdering: 'delvis', godkjent_belop: 70_000 },
+        ],
+      }
+    );
+    const { rapporten: enigheter } = await enighetene(steg, 'vederlag');
+    expect(enigheter).toEqual([
+      { virkning: 'virksom', beloep: 70_000, uten_fast_beloep: [], avslaatt: [v1] },
+    ]);
+  });
+
+  it('MM-U50 og D-8: enigheten om avslaget står også når byggherren har sendt et nytt svar', async () => {
+    const steg = [
+      ...enige(posten180(), avslaatt),
+      {
+        handling: 'revisjon',
+        sak: 'KOE-2',
+        spor: 'vederlag',
+        navn: 'S3',
+        vurdering: 'delvis',
+        godkjent_belop: 240_000,
+      } as Handling,
+    ];
+    const { rapporten: enigheter } = await enighetene(steg, 'vederlag');
+    expect(enigheter).toEqual([
+      { virkning: null, beloep: null, uten_fast_beloep: [], avslaatt: [v1] },
+    ]);
+  });
+
+  it('en KOE som ikke bestrider noe, har enighet om 0 kr når avslaget er godtatt', async () => {
+    const steg: Handling[] = [
+      {
+        handling: 'krav',
+        sak: 'KOE-2',
+        spor: 'forhold',
+        navn: 'K2-g',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+      },
+      kravet(2, [{ belop: 300_000 }]),
+      {
+        ...svaret(avslaatt),
+        svar: [
+          { spor: 'forhold', navn: 'S2-g', resultat: 'godkjent', varslet_i_tide: true },
+          { navn: 'S2-x', ...avslaatt },
+        ],
+      },
+      aksepten('vederlag'),
+    ];
+    const { rapporten: enigheter } = await enighetene(steg, 'vederlag');
+    expect(enigheter).toEqual([{ virkning: 'virksom', beloep: 0, uten_fast_beloep: [] }]);
+  });
+
+  it.each([
+    ['RT-32: dagene står på 20 dager', {}, null, [f1]],
+    ['RT-08: fristforlengelsen blir 0 dager', { blir_null: true }, 0, undefined],
+  ])('%s', async (_, mer, dager, staar) => {
+    const steg = enige(dagene20(40), fristsvaret({ dager: 0, ...mer }));
+    const { rapporten: enigheter, sakslisten } = await enighetene(steg, 'frist');
+    const frist = { betegnelse: expect.any(String), dager, ...staarSomFoer(staar) };
+    expect(enigheter).toEqual([
+      {
+        virkning: 'virksom',
+        frister: [{ ...frist, id: expect.any(String), siste_betegnelse: expect.any(String) }],
+      },
+    ]);
+    expect(sakslisten).toEqual({ virkning: 'virksom', frister: [frist] });
   });
 });
 

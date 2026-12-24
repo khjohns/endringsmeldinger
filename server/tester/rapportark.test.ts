@@ -9,6 +9,7 @@ import { minnebane } from '../../kjerne/tester/bane.ts';
 import { sakskodeFra } from '../../kjerne/tester/brukerforloep.ts';
 import { kjoer, MAALMODELL } from '../../kjerne/tester/kjoerer.ts';
 import type { Handling } from '../../kjerne/tester/klient.ts';
+import { kroner } from '../../kjerne/frosset/tekst.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 
 import type { Rapportsvaret } from '../../src/lib/kontroll/rapport.ts';
@@ -279,6 +280,75 @@ describe('Excel-fila for rapporten (#3099)', () => {
         x['Kravet sendt'] === null ? null : 'sendt',
       ]);
   }
+
+  it('et godtatt avslag på kravet mot en post i en endringsordre har ingen 0, men posten eller dagene som står (EO-U73 ledd 1, #3308)', async () => {
+    const enige = async (post: Record<string, unknown>, krav: Handling, svar: Handling) => {
+      const r = await rapportFor([
+        {
+          handling: 'utstede_endringsordre',
+          sak: 'EO-1',
+          sakstittel: 'Endringsordren',
+          omfatter: [],
+          beskrivelse: 'Endringen byggherren pålegger.',
+          poster: [{ gjelder: [], omtale: 'Arbeidet i posten.', ...post }],
+        },
+        {
+          ...kravet('KOE-2', [])[0]!,
+          underkategori: 'endringsordre',
+          bestrider: { sak: 'EO-1', utsagn: [post.navn] },
+        },
+        krav,
+        {
+          handling: 'brev',
+          sak: 'KOE-2',
+          svar: [{ navn: 's0', spor: 'forhold', resultat: 'godkjent' }, svar],
+        },
+        { handling: 'aksept', sak: 'KOE-2', spor: post.spor, svar: 's1' },
+      ]);
+      const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find(
+        (x) => x['Om enigheten'] !== null
+      )!;
+      return [
+        'Registrert enighet (kr eks. mva.)',
+        'Registrert enighet (dager)',
+        'Ukjent i enigheten',
+        'Om enigheten',
+      ].map((k) => rad[k]);
+    };
+    expect(
+      await enige(
+        { spor: 'vederlag', oppgjoersform: 'tilbud', navn: 'V1', beloep: 180_000 },
+        {
+          handling: 'krav',
+          sak: 'KOE-2',
+          spor: 'vederlag',
+          navn: 'v',
+          kravposter: [{ belop: 300_000 }],
+        },
+        { navn: 's1', spor: 'vederlag', vurdering: 'avslaatt' } as unknown as Handling
+      )
+    ).toEqual([null, null, null, `Avslaget godtatt; V1 i EO-1 står på ${kroner(180_000)} som før`]);
+    expect(
+      await enige(
+        { spor: 'frist', navn: 'F1', frister: [{ frist_id: 1, dager: 20 }] },
+        {
+          handling: 'krav',
+          sak: 'KOE-2',
+          spor: 'frist',
+          navn: 'f',
+          frister: [{ frist_id: 1, dager: 40 }],
+        },
+        {
+          navn: 's1',
+          spor: 'frist',
+          varsel_i_tide: true,
+          spesifisering_i_tide: true,
+          hindring: true,
+          dager: 0,
+        } as unknown as Handling
+      )
+    ).toEqual([null, null, null, 'Avslaget godtatt; F1 i EO-1 står på 20 dager som før']);
+  });
 
   it('en frist med navnet rettet i en ny kravversjon har én rad med kravet og enigheten (KA-U79, MM-U50)', async () => {
     expect(

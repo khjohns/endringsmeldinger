@@ -112,6 +112,9 @@ export const STILLING = haerdet({
     `Akseptfristen i byggherrens svar var ${dato(frist)}. Brevet sier at aksepten er sendt etter fristen.`,
   beloep: (beloep: number, b: Brevref) =>
     `Partene er enige om en vederlagsjustering på ${kroner(beloep)} hvis du godtar svaret i ${brevref(b)}.`,
+  /** EO-U73 ledd 1: hele kravet mot postene i en endringsordre er avslått. */
+  avslaget: (b: Brevref) =>
+    `Partene er enige om at kravet er avslått hvis du godtar svaret i ${brevref(b)}.`,
   /**
    * Beløpet i enigheten, og kravpostene uten fast beløp prinsipalt, som beløpet ikke regner med
    * (OV-U73, svar 6 A i #1663). Uten noe fast beløp står bare kravpostene, ikke 0 kr.

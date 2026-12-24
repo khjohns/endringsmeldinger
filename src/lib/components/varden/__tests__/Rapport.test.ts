@@ -45,13 +45,17 @@ const raden = (kode: string) => {
   return [...rad.children].map((c) => rent([...c.childNodes].map((n) => n.textContent).join(' ')));
 };
 /** Cellen som tekst: verdien og linjene i hver verdi. */
-function cellen(kode: string, kolonne: Kolonne, valg: Kolonnevalg = 'alle') {
-  const v = rapportvisning(rapport);
-  const rad = v.grupper.flatMap((g) => g.rader).find((r) => r.kode === kode)!;
-  return v
-    .celle(rad, kolonne, valg)
-    .map((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)].map(rent));
-}
+const cellerFor =
+  (r: typeof rapport, kode: string) =>
+  (kolonne: Kolonne, valg: Kolonnevalg = 'alle') => {
+    const v = rapportvisning(r);
+    const rad = v.grupper.flatMap((g) => g.rader).find((x) => x.kode === kode)!;
+    return v
+      .celle(rad, kolonne, valg)
+      .map((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)].map(rent));
+  };
+const cellen = (kode: string, kolonne: Kolonne, valg?: Kolonnevalg) =>
+  cellerFor(rapport, kode)(kolonne, valg);
 
 describe('rapportsiden (BF-53)', () => {
   it('nøkkeltallene er summene fra kjernen, og uenigheten legges ikke til dem (U-2, U-15, D-10, D-11)', () => {
@@ -143,6 +147,44 @@ describe('rapportsiden (BF-53)', () => {
     expect(cellen('KOE-8', 'svarVederlag')).toEqual([['Avslått', 'Subsidiært 860 000 kr']]);
     expect(cellen('KOE-8', 'svarFrist')).toEqual([['Avslått', 'Subsidiært 6 dager']]);
     expect(cellen('KOE-4', 'krevdFrist').map(([dager]) => dager)).toEqual(['15 dager', '5 dager']);
+  });
+
+  it('enigheten om et avslag mot en post i en endringsordre viser posten som står, og ikke 0 kr eller 0 dager (EO-U73 ledd 1, #3308)', () => {
+    const enighet = { virkning: 'virksom' as const, uten_fast_beloep: [] };
+    const v1 = { navn: 'V1', endringsordre: 'EO-14' };
+    const rad = rapport.koene.find(
+      (k) => k.sak_id === rapport.saker.find((x) => x.kode === 'koe' && x.loepenummer === 5)!.sak_id
+    )!;
+    const med = (over: Partial<typeof rad>) =>
+      cellerFor(
+        { ...rapport, koene: rapport.koene.map((k) => (k === rad ? { ...k, ...over } : k)) },
+        'KOE-5'
+      );
+    const vederlag = (e: object) =>
+      med({ vederlag: { ...rad.vederlag, enigheter: [{ ...enighet, beloep: null, ...e }] } })(
+        'enighetVederlag'
+      );
+    expect(vederlag({ avslaatt: [{ ...v1, beloep: 180_000 }] })).toEqual([
+      ['Avslaget godtatt', 'V1 i EO-14 står på 180 000 kr som før'],
+    ]);
+    expect(vederlag({ avslaatt: [{ ...v1, beloep: null }] })).toEqual([
+      ['Avslaget godtatt', 'V1 i EO-14 står som før'],
+    ]);
+    expect(vederlag({ avslaatt: [] }), 'det bestridte er et avslag uten post').toEqual([
+      ['Avslaget godtatt'],
+    ]);
+    expect(vederlag({ beloep: 70_000, avslaatt: [{ ...v1, beloep: 180_000 }] })).toEqual([
+      ['70 000 kr', 'Avslaget godtatt: V1 i EO-14 står på 180 000 kr som før'],
+    ]);
+    expect(vederlag({ beloep: 0 }), 'posten skal bli 0 kr').toEqual([['0 kr']]);
+
+    const navn = { id: 'x', betegnelse: 'Overtakelse', siste_betegnelse: 'Overtakelse' };
+    const frister = [{ ...navn, dager: null, avslaatt: [{ ...v1, navn: 'F1', dager: 20 }] }];
+    expect(
+      med({
+        frist: { ...rad.frist, krav: null, svar: null, enigheter: [{ ...enighet, frister }] },
+      })('enighetFrist')
+    ).toEqual([['Avslaget godtatt', 'F1 i EO-14 står på 20 dager som før']]);
   });
 
   it('dager byggherren ikke har oppgitt, vises som ukjent og ikke som avslått eller 0 (VS-U88 punkt 11)', () => {

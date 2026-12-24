@@ -16,11 +16,13 @@ import type {
 import type { Part, Spor } from '#kjerne/typer.ts';
 import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import {
+  AVSLAGET_GODTATT,
   bestridtOmVederlaget,
   forholdssvaret,
   omEnigheten,
   RESULTAT,
   saksmerke,
+  staarSomFoer,
   STILLINGENE,
   SVAR_IKKE_REGISTRERT,
   type Rapportsvaret,
@@ -357,9 +359,18 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   const enighetVederlag = ({ vederlag }: Koerad): Verdi[] =>
     vederlag.enigheter.map((e) => {
       const { tekst, uten } = beloepet(e.beloep, e.uten_fast_beloep.length, T.beloepMangler);
+      const staar = e.avslaatt?.map((p) =>
+        staarSomFoer(p, p.beloep === null ? null : kroner(p.beloep))
+      );
+      if (staar && e.beloep === null && !uten)
+        return { tekst: AVSLAGET_GODTATT, linjer: linjer(...staar, ...omEnigheten([e])) };
       return {
         tekst,
-        linjer: linjer(e.beloep === null ? null : uten, ...omEnigheten([e])),
+        linjer: linjer(
+          e.beloep === null ? null : uten,
+          ...(staar ?? []).map((s) => `${AVSLAGET_GODTATT}: ${s}`),
+          ...omEnigheten([e])
+        ),
       };
     });
 
@@ -400,9 +411,10 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   const enighetFrist = (koe: Koerad): Verdi[] =>
     koe.frist.enigheter.flatMap((e) =>
       e.frister.map((f, i) => ({
-        tekst: f.dager === null ? T.dagerMangler : T.dager(f.dager),
+        tekst: f.avslaatt ? AVSLAGET_GODTATT : f.dager === null ? T.dagerMangler : T.dager(f.dager),
         linjer: linjer(
           medNavn(koe) && f.betegnelse,
+          ...(f.avslaatt ?? []).map((p) => staarSomFoer(p, T.dager(p.dager))),
           ...(i === e.frister.length - 1 ? omEnigheten([e]) : [])
         ),
       }))
