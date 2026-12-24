@@ -23,7 +23,12 @@ export const USENDT = haerdet({
     forklaring: 'Forklaring',
     forbehold: 'Forbehold',
     arbeid: 'Arbeidet varselet gjelder',
+    frist: 'Frist',
+    endringsordre: 'Endringsordre',
+    dokument: 'Dokument',
   },
+  /** Tittelen når varselet svaret gjaldt, er falt bort. */
+  svarPaaVarselet: 'Svar på varselet',
   se: 'Se utkastet',
   forkast: 'Det du har fylt ut, slettes. Det kan ikke gjøres om.',
 });

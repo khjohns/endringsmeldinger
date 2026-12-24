@@ -512,15 +512,17 @@
         return x.valg.tittel.trim() || INNLEGGET.tittel;
       case 'varselbrevsvar': {
         const brevet = u && brevMedUtsagn(u, x.gjelder);
-        return brevet ? VARSELSVARET.svarPaaVarsleneI(brevet) : '';
+        return brevet ? VARSELSVARET.svarPaaVarsleneI(brevet) : USENDT.svarPaaVarselet;
       }
       case 'varslenesvar': {
         const varslene = u && varsleneIVederlagskravet(u, x.gjelder);
-        return varslene ? VARSELSVARET.tittel(postenITittelen(x.valg, varslene.poster)) : '';
+        return varslene
+          ? VARSELSVARET.tittel(postenITittelen(x.valg, varslene.poster))
+          : USENDT.svarPaaVarselet;
       }
       case 'varselsvar': {
         const h = u && hjemmelenForVarselet(u, x.gjelder);
-        return h ? SVARTITTEL_PAA_VARSELET[h] : '';
+        return h ? SVARTITTEL_PAA_VARSELET[h] : USENDT.svarPaaVarselet;
       }
     }
   }
@@ -896,7 +898,7 @@
     if (kjernesak.versjon !== k.versjon) {
       kjernesak.fjernFeil();
       tilArbeid(tilUtkastet(k.utkast), valgt, true);
-      melding = { tekst: aktivt ? MOTTATT.sakenEndret : IKKE_SENDT, art: 'endret' };
+      melding = { tekst: usendt ? IKKE_SENDT : MOTTATT.sakenEndret, art: 'endret' };
       await fokuser(() => meldingen);
       return;
     }
@@ -1106,6 +1108,9 @@
     const kort = utkastene.filter((x) => x.spor === valgt && staar(x));
     return [...kort.filter((x) => !fraKorrespondanse(x)), ...kort.filter(fraKorrespondanse)];
   });
+  /** Fristutkastet har bare varselet etter punkt 33.4. Kravet TE har skrevet, står i det samme utkastet. */
+  const bareVarselet = (x: Utkast): x is UtkastAv<'fristkrav'> =>
+    x.art === 'fristkrav' && x.valg?.hva === 'varsel' && !x.lagtTil;
   /** Årsaken til at utkastet ikke kan sendes, når saken viser den. */
   function aarsaken(x: Utkast): string {
     const T = USENDT.aarsak;
@@ -1124,7 +1129,7 @@
           x: aapent,
           forklaring: USENDT.forklaring(
             aarsaken(aapent),
-            USENDT.det[DET[aapent.art] ?? 'brev'],
+            USENDT.det[bareVarselet(aapent) ? 'varsel' : (DET[aapent.art] ?? 'brev')],
             !!aapent.lagtTil
           ),
         }
@@ -1270,6 +1275,8 @@
     fjern(x);
     return kravet && nytt('fristkrav', { spor: 'frist', valg: kravet });
   }
+
+  const forkastUtkastet = (x: Utkast) => (bareVarselet(x) ? forkastVarselet(x) : forkast(x));
 
   /** Varselet er forkastet. TE kommer tilbake til kravet når utkastet til det står (#3223). */
   async function forkastVarselet(x: UtkastAv<'fristkrav'>) {
@@ -1604,7 +1611,7 @@
       ontilSporet={tilSporet}
       {...lagtTilProps(x)}
       bind:valg={x.valg}
-      onforkast={() => (x.valg?.hva === 'varsel' && !x.lagtTil ? forkastVarselet(x) : forkast(x))}
+      onforkast={() => forkastUtkastet(x)}
       onbrevkontroll={(k) => tilKravkontroll(x, k)}
       onregistrert={() => {
         etterFristvarselet(x);
@@ -2058,7 +2065,7 @@
           forklaring={usendt.forklaring}
           tekstene={tekstene([usendt.x.lagtTil, usendt.x.valg])}
           bind:element={usendtFlate}
-          onforkast={() => forkast(usendt.x)}
+          onforkast={() => forkastUtkastet(usendt.x)}
         />
       {:else}
         <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som
