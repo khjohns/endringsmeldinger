@@ -1,0 +1,23 @@
+import { it } from 'vitest';
+import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
+import { kjoer } from './fire.ts';
+import type { Brev } from './fireforloep.ts';
+import { les } from './leddles.ts';
+const b = (navn: string, dag: number, art: Brev['art'], spor: Brev['spor'], gjelder: string | null, rest: Partial<Brev> = {}): Brev =>
+  ({ navn, dag, art, spor, gjelder, utenfor: true, part: art === 'svar' ? 'BH' : 'TE', ...rest });
+it('svaret mister virkningen', () => {
+  for (const spor of ['frist'] as const) for (const via of [false, true]) for (const slutt of [false, true]) {
+    const u0 = { utenfor: !via };
+    const brev = [
+      b('krav 20', 3, 'krav', spor, null, { tall: 20, ...u0 }), b('ja', 5, 'svar', 'forhold', 'start', { resultat: 'godkjent', ...u0 }),
+      b('for sent', 5, 'svar', spor, 'krav 20', { tall: 20, varselet: 'for sent', ...u0 }),
+      b('krav 25', 4, 'krav', spor, null, { tall: 25 }),
+      ...(slutt ? [b('hele', 10, 'svar', spor, 'krav 25', { tall: 25, varselet: 'taust' })] : []),
+    ];
+    try {
+      const r = kjoer(brev, brev.map((x) => x.navn)), u = r.s.u(), l = les('', u, spor), p = sakenNaa(u);
+      process.stdout.write(`\n### svaret ${via ? 'fra løsningen' : 'lagt til'}${slutt ? ', og så taust ja til 25' : ''}: nå ${l.naa} hvis [${l.hvis}] ${l.ledd} [${l.vises}] | avvist ${r.avvist} | innsigelser ${innsigelseneFoer(p, spor).map((x) => x.hjemmel)} | uavklart ${uavklarteInnsigelser(p, spor).map((x) => x.hjemmel)} | uten virkning ${JSON.stringify(u.utenVirkning.map((x) => x.grunn))}\n`);
+    } catch (e) { process.stdout.write(`\n### ${(e as Error).message.slice(0, 200)}\n`); }
+  }
+});

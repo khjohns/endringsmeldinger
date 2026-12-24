@@ -1,0 +1,105 @@
+/** Flere kravposter og flere frister (#3462). Det eldre brevet endrer bare én post eller én frist. Datoene er i oktober. */
+import { randomUUID } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { lesJournal } from '../format/leser.ts';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { utled } from '../sakstyper/register.ts';
+import { innholdIFristen } from '../spor/frist/format.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import type { Krav } from '../typer.ts';
+import { kraveneI } from '../utledning/bortfallet.ts';
+import { paaberopelsenPaaDagen } from '../utledning/gjeldende.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { sakenPaaDagen } from '../utledning/rettingen.ts';
+import { KJERNE } from '../versjon.ts';
+import { SOM_BREV } from './brevet.ts';
+import { type Data, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { les } from './leddles.ts';
+
+const utgaven = (await import('../utledning/etterdagen.ts').catch(() => null)) as any;
+type Tall = Record<string, number>;
+interface B { navn: string; dag: number; hva: 'krav' | 'svar' | 'ja' | 'godtar'; spor?: 'vederlag' | 'frist'; gjelder?: string; tall?: Tall; trekker?: string[]; prod?: [number, boolean]; varsel?: boolean; dager?: 'i tide' | 'for sent' | 'taust' }
+interface F { id: string; tekst: string; spor: 'vederlag' | 'frist'; ventet: string; brev: B[] }
+const K = (navn: string, dag: number, spor: 'vederlag' | 'frist', tall: Tall, rest: Partial<B> = {}): B => ({ navn, dag, hva: 'krav', spor, tall, ...rest });
+const S = (navn: string, dag: number, spor: 'vederlag' | 'frist', gjelder: string, tall: Tall, rest: Partial<B> = {}): B => ({ navn, dag, hva: 'svar', spor, gjelder, tall, ...rest });
+const JA: B = { navn: 'ja', dag: 5, hva: 'ja' };
+
+const FLERE: F[] = [
+  { id: 'P01', tekst: 'Eldre svar som bare endrer P2', spor: 'vederlag', ventet: 'P1 100000, P2 150000', brev: [K('krav', 3, 'vederlag', { P1: 100000, P2: 200000 }), JA, S('svar', 9, 'vederlag', 'krav', { P1: 100000, P2: 150000 }), S('eldre', 6, 'vederlag', 'krav', { P1: 100000, P2: 50000 })] },
+  { id: 'P02', tekst: 'Eldre krav der bare P2 er høyere, sendt etter det første og før svaret', spor: 'vederlag', ventet: 'kravet P1 100000, P2 300000 venter på svar', brev: [K('krav', 3, 'vederlag', { P1: 100000, P2: 200000 }), JA, S('svar', 9, 'vederlag', 'krav', { P1: 100000, P2: 200000 }), K('eldre', 6, 'vederlag', { P1: 100000, P2: 300000 })] },
+  { id: 'P03', tekst: 'Eldre krav tar med P3, som ikke er med i det siste kravet', spor: 'vederlag', ventet: 'P1 100000, P2 200000. P3 er ikke krevd i det siste kravet', brev: [K('krav', 3, 'vederlag', { P1: 100000, P2: 200000 }), JA, K('siste', 8, 'vederlag', { P1: 100000, P2: 200000 }), S('svar', 9, 'vederlag', 'siste', { P1: 100000, P2: 200000 }), K('eldre', 6, 'vederlag', { P1: 100000, P2: 200000, P3: 70000 })] },
+  { id: 'P04', tekst: 'Eldre krav der P2 er trukket, og det siste tar med bare P1', spor: 'vederlag', ventet: 'P1 90000', brev: [K('krav', 3, 'vederlag', { P1: 100000, P2: 200000 }), JA, K('siste', 8, 'vederlag', { P1: 90000 }, { trekker: ['P2'] }), S('svar', 9, 'vederlag', 'siste', { P1: 90000 }), K('eldre', 6, 'vederlag', { P1: 100000, P2: 150000 })] },
+  { id: 'P05', tekst: 'Eldre godtakelse av et svar der bare P2 senere ble endret', spor: 'vederlag', ventet: 'P1 100000, P2 80000, ikke godtatt', brev: [K('krav', 3, 'vederlag', { P1: 100000, P2: 200000 }), JA, S('svar', 5, 'vederlag', 'krav', { P1: 100000, P2: 150000 }), S('nytt', 9, 'vederlag', 'krav', { P1: 100000, P2: 80000 }), { navn: 'godtar', dag: 6, hva: 'godtar', spor: 'vederlag', gjelder: 'svar' }] },
+  { id: 'T01', tekst: 'Eldre svar som bare endrer delfristen', spor: 'frist', ventet: 'Ferdig 10, Delfrist 5', brev: [K('krav', 3, 'frist', { Ferdig: 10, Delfrist: 5 }), JA, S('svar', 9, 'frist', 'krav', { Ferdig: 10, Delfrist: 5 }), S('eldre', 6, 'frist', 'krav', { Ferdig: 10, Delfrist: 0 })] },
+  { id: 'T02', tekst: 'Eldre innsigelse om at dagene kom for sent, mens det siste svaret er taust og endrer bare delfristen', spor: 'frist', ventet: 'nå Ferdig 5, Delfrist 5. Hvis i tide 10 og 5', brev: [K('krav', 3, 'frist', { Ferdig: 10, Delfrist: 5 }), JA, S('svar', 9, 'frist', 'krav', { Ferdig: 10, Delfrist: 5 }, { dager: 'taust' }), S('eldre', 6, 'frist', 'krav', { Ferdig: 10, Delfrist: 0 }, { dager: 'for sent' })] },
+  { id: 'T03', tekst: 'Eldre krav der bare delfristen er flere dager', spor: 'frist', ventet: 'kravet Ferdig 10, Delfrist 8 venter på svar', brev: [K('krav', 3, 'frist', { Ferdig: 10, Delfrist: 5 }), JA, S('svar', 9, 'frist', 'krav', { Ferdig: 10, Delfrist: 5 }), K('eldre', 6, 'frist', { Ferdig: 10, Delfrist: 8 })] },
+];
+const dato = (d: number) => `2026-10-${String(d).padStart(2, '0')}`;
+
+function kjoer(f: F, rekke: string[]) {
+  const s = sak(); const id: Record<string, string> = {}, avvist: string[] = [], poster: Record<string, string> = {}, frister: Record<string, string> = {};
+  s.settDagen(2);
+  const start = s.send('TE', PAABEROPELSE, true); id.start = (start.data.krav as Data[])[0]!.id as string;
+  s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] }, true);
+  s.settDagen(30);
+  for (const n of rekke) {
+    const b = f.brev.find((x) => x.navn === n)!;
+    if (b.gjelder && !id[b.gjelder]) { avvist.push(`${n}: gjelder et avvist brev`); continue; }
+    const lagt = { ...SOM_BREV, sendt: dato(b.dag), dokumentasjon: [randomUUID()] };
+    const forsoek: Data[] = [];
+    if (b.hva === 'krav') {
+      if (b.spor === 'vederlag') {
+        const lag = (medId: boolean) => ({ kravposter: Object.entries(b.tall!).map(([p, beloep]) => ({ ...(medId && poster[p] ? { id: poster[p] } : { betegnelse: p }), beskrivelse: `Post ${p}`, oppgjoersform: 'tilbud', beloep })), ...(b.trekker ? { trekker: b.trekker.map((p) => poster[p]) } : {}) });
+        forsoek.push(...[true, false].map((x) => ({ type: 'krav', spor: 'vederlag', innhold: lag(x) })));
+      } else forsoek.push(...[true, false].map((x) => ({ type: 'krav', spor: 'frist', innhold: { frister: Object.entries(b.tall!).map(([navn, dager]) => ({ ...(x && frister[navn] ? { id: frister[navn] } : { navn }), dager })) } })));
+    } else if (b.hva === 'godtar') forsoek.push({ type: 'aksept', spor: b.spor, svar: id[b.gjelder!], regelversjon: KJERNE.regler.versjon });
+    else {
+      const spor = b.hva === 'ja' ? 'forhold' : b.spor!;
+      const gjelder = b.hva === 'ja' ? id.start! : id[b.gjelder!]!;
+      let u = s.u();
+      if (utgaven?.flytter()) u = utled(utgaven.radeneFoer([...lesJournal(s.journal, KJERNE.leserformat)], { dag: dato(b.dag), aksept: false, svar: true, gjelder }), KJERNE.regler);
+      const krav = [...kraveneI(u.bortfalt[spor]), ...kraveneI(u.spor[spor])].find((k: Krav) => k.id === gjelder)!;
+      if (!krav) { avvist.push(`${n}: fant ikke kravet`); continue; }
+      const p = sakenPaaDagen(u, dato(b.dag));
+      const v: Data = b.hva === 'ja' ? { resultat: 'godkjent', grunnlag_varslet_i_tide: true }
+        : spor === 'vederlag' ? { kravposter: kravposterI(krav).map((x: any) => { const t = b.tall![x.betegnelse]!; return { gjelder: x.id, aksepterer: true, ...(t === x.beloep ? { vurdering: 'godkjent' } : t ? { vurdering: 'delvis', godkjent_beloep: t } : { vurdering: 'avslaatt' }) }; }) }
+        : { frist_varsel_ok: true, vilkar_oppfylt: true, ...(b.dager === 'taust' ? {} : { spesifisert_krav_ok: b.dager !== 'for sent' }), frister: innholdIFristen(krav).frister.map((x: any) => ({ dager: b.tall![x.navn], ...(b.dager === 'for sent' ? { dager_maatte_forstaa: Math.min(5, b.tall![x.navn]!) } : {}) })) };
+      try {
+        const r = regnUtSvar(spor, v, { krav, paaberopelse: spor === 'forhold' ? krav : paaberopelsenPaaDagen(p), staar: spor === 'forhold' ? [] : innsigelseneFoer(p, spor), lagtTil: true } as never, KJERNE.regler);
+        const nytt = svar(spor, krav.id, v, r as never, null);
+        const paa = [...u.spor[spor].svar, ...u.spor[spor].svarUtenforRekken, ...s.u().spor[spor].svar].filter((x: any) => x.gjelder === krav.id).reverse();
+        forsoek.push({ type: 'brev', svar: [nytt] }, ...paa.map((x: any) => ({ type: 'revisjon', erstatter: x.id, svar: nytt })));
+      } catch (e) { avvist.push(`${n}: ${(e as Error).message.slice(0, 90)}`); continue; }
+    }
+    let feil = '', rad: any = null;
+    for (const c of forsoek) { const l = s.journal.length; try { rad = s.send(b.hva === 'svar' || b.hva === 'ja' ? 'BH' : 'TE', { ...c, ...lagt }, true); break; } catch (e) { s.journal.length = l; feil ||= /"regel":"(\w+)"/.exec((e as Error).message)?.[1] ?? (e as Error).message.slice(0, 160); } }
+    if (!rad) { avvist.push(`${n}: ${feil}`); continue; }
+    id[n] = (rad.data.krav?.[0] ?? rad.data.svar?.[0] ?? rad.data.utsagn?.[0]).id;
+    if (b.hva === 'krav') { const u = s.u(); const alle = [...kraveneI(u.spor[b.spor!]), ...kraveneI(u.bortfalt[b.spor!])].filter((k: Krav) => k.id === id[n]); for (const k of alle) { if (b.spor === 'vederlag') for (const x of kravposterI(k)) poster[x.betegnelse] = x.id; else for (const x of innholdIFristen(k).frister as any[]) frister[x.navn] = x.id; } }
+  }
+  const u = s.u();
+  if (!u.forstaatt) return { svar: `IKKE FORSTÅTT ${u.begrensninger[0]!.grunn.slice(0, 120)}`, avvist };
+  const l = les('', u, f.spor) as any;
+  const navn = Object.entries(id).find(([, x]) => x === u.spor[f.spor].gjeldendeKrav?.id)?.[0];
+  return { svar: `${navn}: nå ${JSON.stringify(l.naa)} hvis ${JSON.stringify(l.hvis)} ${l.ledd} [${l.vises}]`, avvist };
+}
+function rekkene(brev: B[]): string[][] {
+  const ut: string[][] = [];
+  const gaa = (r: string[], rest: B[]) => { if (!rest.length) return void ut.push(r); for (const x of rest) if (!x.gjelder || r.includes(x.gjelder)) gaa([...r, x.navn], rest.filter((y) => y !== x)); };
+  gaa([], brev); return ut;
+}
+it('flere', () => {
+  const ut: string[] = [];
+  for (const f of FLERE) {
+    ut.push(`## ${f.id} ${f.tekst}. Ventet: ${f.ventet}`);
+    const trygt = (r: string[]) => { try { return kjoer(f, r); } catch (e) { return { svar: `FEIL ${(e as Error).message.slice(0, 160)}`, avvist: [] as string[] }; } };
+    const i = trygt([...f.brev].sort((a, b) => a.dag - b.dag).map((b) => b.navn)), sist = trygt(f.brev.map((b) => b.navn));
+    ut.push(`   i rekkefølge: ${i.svar} avvist ${i.avvist}`, `   sist:         ${sist.svar} avvist ${sist.avvist}`);
+    const tell = new Map<string, { n: number; eks: string[] }>(); let av = 0;
+    for (const r of rekkene(f.brev)) { const x = trygt(r); if (x.avvist.length) av++; const k = x.svar, t = tell.get(k) ?? { n: 0, eks: r }; t.n++; tell.set(k, t); }
+    ut.push(`   alle: lik rekkefølgen de ble sendt i ${tell.get(i.svar)?.n ?? 0} av ${[...tell.values()].reduce((a, x) => a + x.n, 0)}, med avvist brev i ${av}`);
+    for (const [k, t] of tell) if (k !== i.svar) ut.push(`     ${t.n}x ${k} (${t.eks.join(' > ')})`);
+  }
+  writeFileSync(process.env.UT4!, ut.join('\n'));
+}, 60000);

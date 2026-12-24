@@ -1,0 +1,35 @@
+import { randomUUID } from 'node:crypto';
+import { it } from 'vitest';
+import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { KJERNE } from '../versjon.ts';
+import { SOM_BREV } from './brevet.ts';
+import { type Data, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { les } from './leddles.ts';
+const lagt = (sendt: string) => ({ sendt, ...SOM_BREV, dokumentasjon: [randomUUID()] });
+const krav = (dager: number, dag: string) => ({ type: 'krav', spor: 'frist', innhold: { frister: [{ navn: 'Sluttfristen', dager }] }, ...lagt(dag) });
+const svaret = (s: any, k: any, v0: Data, dag: string) => {
+  const u = s.u(), v = medFristen(v0);
+  const r = regnUtSvar('frist', v, { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav, staar: innsigelseneFoer(sakenPaaDagen(u, dag), 'frist'), lagtTil: true } as never, KJERNE.regler);
+  return { type: 'brev', ...lagt(dag), svar: [svar('frist', k.id, v, r as never, null)] };
+};
+/** Kravet på 25 dager er sendt 30.9 som det første, og byggherren svarer 2.10 på det første at dagene kom for sent. */
+it('uavklart', () => {
+  for (const [hva, rekke] of [['krav 25 lagt til etter svaret', 'etter'], ['krav 25 lagt til før svaret', 'foer']] as const) for (const dag of ['2026-09-30', '2026-10-03']) {
+    const s = sak(); let ut = '';
+    try {
+      s.send('TE', PAABEROPELSE);
+      s.send('TE', { type: 'varsel', varsler: [{ hjemmel: '33.4' }], ...lagt('2026-09-28') });
+      s.send('TE', krav(20, '2026-09-30'));
+      const k1 = s.u().spor.frist.gjeldendeKrav!;
+      const sv = () => s.send('BH', svaret(s, k1, { frist_varsel_ok: true, spesifisert_krav_ok: false, dager_maatte_forstaa: 5, vilkar_oppfylt: true, dager: 20 }, '2026-10-02'));
+      if (rekke === 'etter') { sv(); s.send('TE', krav(25, dag)); } else { s.send('TE', krav(25, dag)); sv(); }
+      const p = sakenPaaDagen(s.u(), '2026-10-04');
+      ut += `foer ${JSON.stringify(innsigelseneFoer(p, 'frist').map((x) => x.hjemmel))} uavklart ${JSON.stringify(uavklarteInnsigelser(p, 'frist').map((x) => x.hjemmel))} `;
+      s.send('BH', svaret(s, s.u().spor.frist.gjeldendeKrav!, { frist_varsel_ok: true, vilkar_oppfylt: true, dager: 25 }, '2026-10-04'));
+      const l = les('', s.u(), 'frist'); ut += `nå ${l.naa} hvis ${l.hvis} ${l.ledd} ${l.vises}; uten virkning ${JSON.stringify(s.u().utenVirkning.map((x) => x.grunn))}; uavklart nå ${uavklarteInnsigelser(sakenNaa(s.u()), 'frist').length}`;
+    } catch (e) { ut += (e as Error).message.slice(0, 220); }
+    process.stdout.write(`\n### krav 25 sendt ${dag}, ${hva}: ${ut}\n`);
+  }
+});

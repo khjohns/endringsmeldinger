@@ -1,66 +1,17 @@
 # Røde kjernetester i modell 2
 
-341 av 5 076 var røde med utgave d i målingen. De som står igjen etter endringene i `modell-2.diff`, er sortert ved å lese testnavnet og feilen. Bare noen er lest helt ut. «utenfor rekken» er et begrep i dagens kjerne for et brev som er lagt til etter et nyere.
+341 var røde med utgave d i målingen, på dagens kjerne. De som står igjen etter endringene i `modell-2.diff`, er sortert etter testnavnet og feilen. De ni uavklarte i den første sorteringen er lest helt ut. En stikkprøve på ti av dem som gjelder rekkefølgen, viste at to var feil sortert: De gjelder merkingen av brev fra samme dag. Alle sju av den typen er flyttet til «Ekte feil».
 
-## Vakt mot prøvekode i kjernen: 12
+## Ekte feil i modellen slik den er prøvd: 8
 
-- `arkitektur.test.ts` kjernen er ren kode (B-14) tester/ledd-for-ledd.test.ts importerer ingenting utenfor kjernen
-- `arkitektur.test.ts` kjernen er ren kode (B-14) tester/moteksemplene.proeve.test.ts importerer ingenting utenfor kjernen
-- `arkitektur.test.ts` kjernen er ren kode (B-14) tester/rekkefoelgenproeve.test.ts importerer ingenting utenfor kjernen
-- `arkitektur.test.ts` kjernen er ren kode (B-14) tester/rekkefoelgenproeve.ts importerer ingenting utenfor kjernen
-- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) LESBART har ingen sted som ikke leser feltene
-- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) kommandoer/skriving.ts
-- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) spor/frist/frysing.ts
-- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) spor/frist/kommando.ts
-- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) spor/vederlag/kommando.ts
-- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) utledning/etterdagen.ts
-- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) utledning/gjeldende.ts
-- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) utledning/utled.ts
-
-## Prøvekoden mangler noe: 42
-
-- `blanketten.test.ts` henvisningene til andre brev har en kilde i saken (BL-20, #3168) parten fastholder og endrer bare sitt eget standpunkt (BL-19)
-- `blankettforhold.test.ts` forholdet i brevene om vederlaget og fristen innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust (BH)
-- `blankettforhold.test.ts` forholdet i brevene om vederlaget og fristen innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust (TE)
-- `bortfallet.test.ts` aksepten av avslaget er lagt til i ettertid (OV-U144 punkt 4, OV-U146 punkt 1) et krav lagt til etter aksepten. SL-10: sendt før aksepten, er kravet registrert og falt bort
-- `bortfallet.test.ts` trekket (OV-U144 punkt 2 og 3, OV-U123 punkt 3) et krav lagt til etter trekket av påberopelsen: sendt før trekket, er kravet registrert og falt bort (DT-08, SL-10)
-- `brukerforloep.test.ts` brukerforløpene i minnet BF-49
-- `brukerforloep.test.ts` brukerforløpene i minnet en omstart gir samme journal, med samme ID-er og tidsstempler
-- `brukerforloep.test.ts` brukerforløpene i minnet journalen ved et kontrollpunkt er begynnelsen av hele journalen
-- `brukerforloep.test.ts` vakttestene for brukerforløpene dekningsoversikten og startjournalene stemmer med forløpsfilene
-- `brukerforloep.test.ts` vakttestene for brukerforløpene startjournalene har den faste regelversjonen, ikke kjernens (#2294)
-- `fristvarselsvar.test.ts` byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123) #2763 1: innsigelsen gitt opp i S2 og gjentatt i en revisjon oppgitt sendt før S2, er gitt opp, og «i tide» står med S2
-- `fristvarselsvar.test.ts` byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123) #2763 1: innsigelsen gjentatt i en revisjon oppgitt sendt før svaret den erstatter, står med revisjonen, som ble sendt først
-- `henvisningen.test.ts` leseren og utledningen av henvisningen (MM-U2) en henvisning etter at påberopelsen er besvart, gjør saken ikke forstått
-- `henvisningen.test.ts` leseren og utledningen av henvisningen (MM-U2) en henvisning som gjelder en annen versjon enn påberopelsen svaret regnes mot, gjør saken ikke forstått
-- `henvisningen.test.ts` leseren og utledningen av henvisningen (MM-U2) en henvisning som gjelder noe annet enn en påberopelse, gjør saken ikke forstått
-- `innsamlingen.test.ts` innsigelsen når svarene legges til i en annen rekkefølge enn de ble sendt (VS-U111, VS-U112) VS-U111: et nytt svar lagt til med en dag før svaret det erstatter, etter punkt 33.4: brevet viser til innsigelsen i brevet sendt først
-- `innsamlingen.test.ts` innsigelsen når svarene legges til i en annen rekkefølge enn de ble sendt (VS-U111, VS-U112) VS-U111: et nytt svar lagt til med en dag før svaret det erstatter, etter punkt 34.1.2: brevet viser til innsigelsen i brevet sendt først
-- `journalsett.test.ts` de faste journalene (#1058) 3280.jsonl: utledningen sier det samme om sakene som før (ellers: journalsett.ts --les-paa-nytt, og si i PR-en hvilke saker som leses annerledes og hvorfor)
-- `journalsett.test.ts` en endret regel gjør ikke en gammel sak uforståelig (MM-U60 punkt 1 og 2, #3434) når punkt 32.2 krever aldri varsel
-- `journalsettformene.test.ts` formene i de faste journalene (#1058) hver form kjernen skriver nå, står i en fast journal (ellers: journalsett.ts --legg-til <issuenummer>)
-- `kravdatoen.test.ts` kravet lagt til mot datoen i påberopelsen (VS-U122) kravet kontrolleres mot datoen etter korrigeringen av påberopelsen (MM-U59 punkt 10)
-- `kravdatoen.test.ts` påberopelsen lagt til mot datoen den selv oppgir (#2926, VS-U58, VS-U117) en nyere versjon av påberopelsen lagt til avvises før datoen etter korrigeringen, og påberopelsen tilbys ikke den dagen
-- `kravpostene.test.ts` kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, #1663) en lagret kravversjon som gir P1 en annen betegnelse, gjør saken ikke forstått (MM-U2)
-- `kravpostene.test.ts` svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U68, KA-U69, KA-U71, OV-U115 punkt 5, #1663) VS-U63: en innsigelse etter punkt 34.4 i et svar lagt til utenfor rekken står, også når et svar fra løsningen sendt senere ikke sier noe (VS-U77 punkt 12, OV-U103)
-- `kravpostene.test.ts` svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U68, KA-U69, KA-U71, OV-U115 punkt 5, #1663) VS-U63: gjentar et svar lagt til innsigelsen etter punkt 34.4 og gir et annet sendt samme dag den opp, er rekkefølgen ukjent, og innsigelsen kan gis opp (OV-U104)
-- `kravpostene.test.ts` svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U68, KA-U69, KA-U71, OV-U115 punkt 5, #1663) et lagret svar med et beløp for en kravpost etter en beregningsregel er ikke forstått, også uten standpunktet til oppgjørsformen (OV-U115 punkt 5)
-- `kunnskapsdatoen.test.ts` totalentreprenørens siste opplysning når datoen står i flere brev (VS-U85, D-7 i BF-48) datoen i kravet står når et varsel lagt til senere blir det første varselet, og det egne brevet viser da til det varselet (VS-U85, VS-U86 punkt 9)
-- `kunnskapsdatoen.test.ts` totalentreprenørens siste opplysning når datoen står i flere brev (VS-U85, D-7 i BF-48) et varsel lagt til etter at datoen er oppgitt, kan ha datoen det oppga, men endrer ikke den siste opplysningen
-- `lestmed.test.ts` merknaden om endrede regler leser innsigelsene svaret ble lest med (MM-U69, #2751) de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i brukerforløpene
-- `registrering.test.ts` et svar lagt til fryses med svaret på forholdet utenfor rekken som var gjeldende da det ble sendt (OV-U98, OV-U103, arbeidsvalget 16.11 i #2090) #342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen det viser til
-- `registrering.test.ts` et svar sendt før byggherrens gjeldende svar på kravversjonen står utenfor rekken (OV-U103) kommandoen godtar et svar sendt før det gjeldende med revisjonsskjemaet, uten erstatter
-- `registrering.test.ts` leseren godtar bare et svar regnet mot en påberopelse i rekken (#2764 rad 8) et svar regnet mot en påberopelse utenfor rekken gjør saken ikke forstått (#342, OV-U102)
-- `rekkefoelgen.test.ts` svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392, OV-U143) er ikke forstått når det viser til påberopelsen før den nye og er sendt etter den (MM-U2)
-- `revisjonen.test.ts` et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17, GR-U20, #510) hver grunn i kontrollen mot journalen før brevet (MM-U43 punkt 6, #669) en aksept av et svar med registrert enighet (GR-U8)
-- `revisjonen.test.ts` et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17, GR-U20, #510) hver grunn i kontrollen mot journalen før brevet (MM-U43 punkt 6, #669) en aksept av et svar på et krav som er falt bort (MM-U43, OV-U144)
-- `revisjonen.test.ts` et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17, GR-U20, #510) hver grunn i kontrollen mot journalen før brevet (MM-U43 punkt 6, #669) en revisjon av et svar uten virkning (MM-U43 punkt 6)
-- `revisjonen.test.ts` et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17, GR-U20, #510) hver grunn i kontrollen mot journalen før brevet (MM-U43 punkt 6, #669) et innlegg som viser til svaret uten virkning i stedet for brevet, viser ikke til noe det kan gjelde (MM-U47 punkt 2, MM-U43 punkt 6)
-- `sammekorrespondanse.test.ts` henvisningen i varselet i kravskjemaet (OV-U131, #2609) varselet etter punkt 33.4 i fristkravet viser til byggherrens registrering, og tråden viser korrespondansen én gang (OV-U131, OV-U132)
-- `sammekorrespondanse.test.ts` henvisningen i varselet i kravskjemaet (OV-U131, #2609) varselet for en kravpost i vederlagskravet viser til byggherrens registrering (OV-U131, OV-U132)
-- `sammekorrespondanse.test.ts` hva henvisningen virker på (OV-U132) avsenderen retter sin registrering med valget (OV-U99 punkt 2): henvisningen gjelder den siste i kjeden, og motpartens regnes ikke lenger med
-- `sammekorrespondanse.test.ts` hva henvisningen virker på (OV-U132) når avsenderens registrering har virkning, regnes motpartens ikke lenger blant korrespondansen løsningen ikke vurderer; kontrollsak: uten henvisningen regnes den med
-- `svaret.test.ts` svaret (LV-U4 punkt 4 og 5, GR-U14) MM-U2, KA-U74: et lest fristsvar med dagene for en annen frist enn i kravet gjør saken ikke forstått
+- `kjerne.test.ts` opplysningen om § 31.3 i registrert korrespondanse en endringsordre lagt til som svar på et krav sendt før det siste, får ingen virkning (OV-U12, OV-U98, OV-U102)
+- `svaret.test.ts` protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46) OV-U104, OV-U102: et krav utenfor rekken sendt samme dag som det egne varselet etter § 33.4, står i sendtSammeDag med det
+- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et eldre krav med samme dato som varselet etter punkt 34.1.3 merkes
+- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et eldre krav med samme dato som varselet etter punkt 34.3.3 merkes
+- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et eldre krav med samme dato som varselet etter punkt 34.4 merkes
+- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et varsel etter punkt 34.1.3 lagt til med samme dato som et eldre krav merkes
+- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et varsel etter punkt 34.3.3 lagt til med samme dato som et eldre krav merkes
+- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et varsel etter punkt 34.4 lagt til med samme dato som et eldre krav merkes
 
 ## Vedtatt regel om et eldre brev, som modellen endrer (OV-U143, OV-U146 punkt 1): 4
 
@@ -69,7 +20,7 @@
 - `bortfallet.test.ts` saken er åpen så lenge noe står (OV-U147) var det nye avslaget alt sendt da aksepten av det forrige ble lagt til, faller ingen krav bort (OV-U146 punkt 1)
 - `innsigelsesregelen.test.ts` en e-post om et krav på 80 000 kr legges til (IM-23 til IM-32) IM-32 (lesning 6): et eldre brev med innsigelsen legges til etter enigheten, og enigheten står
 
-## Testen bygger på at et eldre krav eller svar står «utenfor rekken»: 69
+## Testen fastsetter dagens regel om rekkefølge: 67
 
 - `eldrekrav.test.ts` en frist som er registrert etter et brev (OV-U118, KA-U79) et brev sendt før fristen ble registrert, kan angi den med navnet
 - `eldrekrav.test.ts` en påberopelse sendt før den siste (OV-U121, OV-U122) kontrollsak: når opplysningen er korrigert til en dato før brevet, tas det imot (OV-U122)
@@ -127,28 +78,71 @@
 - `eldrekravsomvarsel.test.ts` svaret på varselet etter innsigelsen i svaret på kravposten uten registrert varsel (#2886) kontrollsak: svaret på V som sier at varselet kom for sent, godtas
 - `eldrekravsomvarsel.test.ts` svaret på varselet etter innsigelsen i svaret på kravposten uten registrert varsel (#2886) svaret bare på varselet i K1 kan ikke gi opp innsigelsen, fordi byggherren har svart på P1 (VS-U96 punkt 33)
 - `eldrekravsomvarsel.test.ts` svaret på varselet etter innsigelsen i svaret på kravposten uten registrert varsel (#2886) svaret på V kan ikke gi opp innsigelsen i svaret på P1, fordi den ikke gjelder V (VS-U63)
+- `foresporselen.test.ts` forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U29, LV-U18) OV-U109, MM-U50 punkt 1: et krav sendt før forespørselen, lagt til etter svaret på kravet som besvarte den, gir ingen virkning etter § 33.6.2 i et svar skrevet etterpå
 - `forloep.test.ts` forløp A–E i minnet F-MM-OV-U118
 - `kravmotfradrag.test.ts` byggherren ba om tilbud i et svar sendt før det gjeldende, og kravposten kan ha fast sum (EO-U69, OV-U103)
 - `registrering.test.ts` et svar i rekken erstattes også av et svar utenfor rekken sendt etter det (OV-U98, OV-U103) en aksept av det første svaret, sendt etter svaret utenfor rekken, får ingen virkning
 - `registrering.test.ts` et svar sendt før byggherrens gjeldende svar på kravversjonen står utenfor rekken (OV-U103) et første svar sendt før det gjeldende står utenfor rekken, og det gjeldende svaret står
-- `svaret.test.ts` protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46) OV-U104, OV-U102: et krav utenfor rekken sendt samme dag som det egne varselet etter § 33.4, står i sendtSammeDag med det
-- `svaret.test.ts` protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46) OV-U32, OV-U103: et vederlagssvar lagt til leser svaret på forholdet i samme brev, også når det står utenfor rekken
-- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et eldre krav med samme dato som varselet etter punkt 34.1.3 merkes
-- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et eldre krav med samme dato som varselet etter punkt 34.3.3 merkes
-- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et eldre krav med samme dato som varselet etter punkt 34.4 merkes
-- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et varsel etter punkt 34.1.3 lagt til med samme dato som et eldre krav merkes
-- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et varsel etter punkt 34.3.3 lagt til med samme dato som et eldre krav merkes
-- `varsel3412.test.ts` datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104) et varsel etter punkt 34.4 lagt til med samme dato som et eldre krav merkes
-- `varselforkravposten.test.ts` en kravpost som skifter oppgjørsform er et eldre krav ikke varselet når en senere kravversjon viser til et varsel etter samme bestemmelse (OV-U120 vilkår 3)
-
-## Uavklart: ikke sikkert om det er testen eller modellen: 9
-
-- `foresporselen.test.ts` forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U29, LV-U18) OV-U109, MM-U50 punkt 1: et krav sendt før forespørselen, lagt til etter svaret på kravet som besvarte den, gir ingen virkning etter § 33.6.2 i et svar skrevet etterpå
-- `foresporselen.test.ts` forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U29, LV-U18) OV-U109: et fristkrav lagt til, sendt før forespørselen, godtas uten å svare på den, og forespørselen er ikke ubesvart
-- `foresporselen.test.ts` forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U29, LV-U18) OV-U111: etter et krav sendt før forespørselen sperrer løsningen ikke påberopelsen etter punkt 33.6.1 mot kravet som svarte på den
 - `rettingogsvaret.test.ts` vederlagskravet lagt til som det første varselet etter § 34.1.3 (VS-U86 punkt 9) fastholder dagens atferd, som er et spørsmål til oppdragsgiver: et krav sendt 29.9 leses mot en retting sendt senere, og avvises
-- `taustomvarselet.test.ts` svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96 punkt 2, 9 og 12, VS-U119, #3222) en ny kravversjon er et nytt varsel om dagene, også fra samme dag, så byggherren må ta stilling, og et svar lagt til gir ikke enighet før det (VS-U137 punkt 2 og 5)
-- `varselsvar.test.ts` innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 står mot svaret på kravet (VS-U87 punkt 9, 10, 12 og 34, #2429) gjaldt to kravversjoner samme dag, leses et svar lagt til på den første med innsigelsen i svaret på den andre, som gjelder det samme varselet (VS-U137 punkt 1 og 5)
+- `svaret.test.ts` protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46) OV-U32, OV-U103: et vederlagssvar lagt til leser svaret på forholdet i samme brev, også når det står utenfor rekken
+- `varselforkravposten.test.ts` en kravpost som skifter oppgjørsform er et eldre krav ikke varselet når en senere kravversjon viser til et varsel etter samme bestemmelse (OV-U120 vilkår 3)
 - `varslene.test.ts` kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #1663 del 2) en kravpost i en ny versjon kan gjenta varselet, og et feil valg rettes til et annet varsel uten å åpne tidsrommet for svaret igjen (KA-U56, VS-U96 punkt 23 og 33)
 - `varslene.test.ts` kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #1663 del 2) har saken flere varsler før det første kravet, viser kravet til det TE velger, ikke det første (VS-U50)
 - `varslene.test.ts` varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, VS-U55, VS-U87 punkt 23, #1663) saken kan ha flere varsler etter punkt 34.3.3 og 34.4, sendt og registrert, før og etter kravet, men fortsatt bare ett etter punkt 34.1.3 (VS-U48, VS-U52, SK-12)
+
+## Prøvekoden mangler noe: 43
+
+- `blanketten.test.ts` henvisningene til andre brev har en kilde i saken (BL-20, #3168) parten fastholder og endrer bare sitt eget standpunkt (BL-19)
+- `blankettforhold.test.ts` forholdet i brevene om vederlaget og fristen innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust (BH)
+- `blankettforhold.test.ts` forholdet i brevene om vederlaget og fristen innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust (TE)
+- `bortfallet.test.ts` aksepten av avslaget er lagt til i ettertid (OV-U144 punkt 4, OV-U146 punkt 1) et krav lagt til etter aksepten. SL-10: sendt før aksepten, er kravet registrert og falt bort
+- `bortfallet.test.ts` trekket (OV-U144 punkt 2 og 3, OV-U123 punkt 3) et krav lagt til etter trekket av påberopelsen: sendt før trekket, er kravet registrert og falt bort (DT-08, SL-10)
+- `brukerforloep.test.ts` brukerforløpene i minnet BF-49
+- `brukerforloep.test.ts` brukerforløpene i minnet en omstart gir samme journal, med samme ID-er og tidsstempler
+- `brukerforloep.test.ts` brukerforløpene i minnet journalen ved et kontrollpunkt er begynnelsen av hele journalen
+- `brukerforloep.test.ts` vakttestene for brukerforløpene dekningsoversikten og startjournalene stemmer med forløpsfilene
+- `brukerforloep.test.ts` vakttestene for brukerforløpene startjournalene har den faste regelversjonen, ikke kjernens (#2294)
+- `fristvarselsvar.test.ts` byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123) #2763 1: innsigelsen gitt opp i S2 og gjentatt i en revisjon oppgitt sendt før S2, er gitt opp, og «i tide» står med S2
+- `fristvarselsvar.test.ts` byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123) #2763 1: innsigelsen gjentatt i en revisjon oppgitt sendt før svaret den erstatter, står med revisjonen, som ble sendt først
+- `henvisningen.test.ts` leseren og utledningen av henvisningen (MM-U2) en henvisning etter at påberopelsen er besvart, gjør saken ikke forstått
+- `henvisningen.test.ts` leseren og utledningen av henvisningen (MM-U2) en henvisning som gjelder en annen versjon enn påberopelsen svaret regnes mot, gjør saken ikke forstått
+- `henvisningen.test.ts` leseren og utledningen av henvisningen (MM-U2) en henvisning som gjelder noe annet enn en påberopelse, gjør saken ikke forstått
+- `innsamlingen.test.ts` innsigelsen når svarene legges til i en annen rekkefølge enn de ble sendt (VS-U111, VS-U112) VS-U111: et nytt svar lagt til med en dag før svaret det erstatter, etter punkt 33.4: brevet viser til innsigelsen i brevet sendt først
+- `innsamlingen.test.ts` innsigelsen når svarene legges til i en annen rekkefølge enn de ble sendt (VS-U111, VS-U112) VS-U111: et nytt svar lagt til med en dag før svaret det erstatter, etter punkt 34.1.2: brevet viser til innsigelsen i brevet sendt først
+- `journalsett.test.ts` de faste journalene (#1058) 3280.jsonl: utledningen sier det samme om sakene som før (ellers: journalsett.ts --les-paa-nytt, og si i PR-en hvilke saker som leses annerledes og hvorfor)
+- `journalsett.test.ts` en endret regel gjør ikke en gammel sak uforståelig (MM-U60 punkt 1 og 2, #3434) når punkt 32.2 krever aldri varsel
+- `journalsettformene.test.ts` formene i de faste journalene (#1058) hver form kjernen skriver nå, står i en fast journal (ellers: journalsett.ts --legg-til <issuenummer>)
+- `kravdatoen.test.ts` kravet lagt til mot datoen i påberopelsen (VS-U122) kravet kontrolleres mot datoen etter korrigeringen av påberopelsen (MM-U59 punkt 10)
+- `kravdatoen.test.ts` påberopelsen lagt til mot datoen den selv oppgir (#2926, VS-U58, VS-U117) en nyere versjon av påberopelsen lagt til avvises før datoen etter korrigeringen, og påberopelsen tilbys ikke den dagen
+- `kravpostene.test.ts` kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, #1663) en lagret kravversjon som gir P1 en annen betegnelse, gjør saken ikke forstått (MM-U2)
+- `kravpostene.test.ts` svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U68, KA-U69, KA-U71, OV-U115 punkt 5, #1663) VS-U63: en innsigelse etter punkt 34.4 i et svar lagt til utenfor rekken står, også når et svar fra løsningen sendt senere ikke sier noe (VS-U77 punkt 12, OV-U103)
+- `kravpostene.test.ts` svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U68, KA-U69, KA-U71, OV-U115 punkt 5, #1663) VS-U63: gjentar et svar lagt til innsigelsen etter punkt 34.4 og gir et annet sendt samme dag den opp, er rekkefølgen ukjent, og innsigelsen kan gis opp (OV-U104)
+- `kravpostene.test.ts` svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U68, KA-U69, KA-U71, OV-U115 punkt 5, #1663) et lagret svar med et beløp for en kravpost etter en beregningsregel er ikke forstått, også uten standpunktet til oppgjørsformen (OV-U115 punkt 5)
+- `kunnskapsdatoen.test.ts` totalentreprenørens siste opplysning når datoen står i flere brev (VS-U85, D-7 i BF-48) datoen i kravet står når et varsel lagt til senere blir det første varselet, og det egne brevet viser da til det varselet (VS-U85, VS-U86 punkt 9)
+- `kunnskapsdatoen.test.ts` totalentreprenørens siste opplysning når datoen står i flere brev (VS-U85, D-7 i BF-48) et varsel lagt til etter at datoen er oppgitt, kan ha datoen det oppga, men endrer ikke den siste opplysningen
+- `lestmed.test.ts` merknaden om endrede regler leser innsigelsene svaret ble lest med (MM-U69, #2751) de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i brukerforløpene
+- `registrering.test.ts` et svar lagt til fryses med svaret på forholdet utenfor rekken som var gjeldende da det ble sendt (OV-U98, OV-U103, arbeidsvalget 16.11 i #2090) #342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen det viser til
+- `registrering.test.ts` et svar sendt før byggherrens gjeldende svar på kravversjonen står utenfor rekken (OV-U103) kommandoen godtar et svar sendt før det gjeldende med revisjonsskjemaet, uten erstatter
+- `registrering.test.ts` leseren godtar bare et svar regnet mot en påberopelse i rekken (#2764 rad 8) et svar regnet mot en påberopelse utenfor rekken gjør saken ikke forstått (#342, OV-U102)
+- `rekkefoelgen.test.ts` svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392, OV-U143) er ikke forstått når det viser til påberopelsen før den nye og er sendt etter den (MM-U2)
+- `revisjonen.test.ts` et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17, GR-U20, #510) hver grunn i kontrollen mot journalen før brevet (MM-U43 punkt 6, #669) en aksept av et svar med registrert enighet (GR-U8)
+- `revisjonen.test.ts` et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17, GR-U20, #510) hver grunn i kontrollen mot journalen før brevet (MM-U43 punkt 6, #669) en aksept av et svar på et krav som er falt bort (MM-U43, OV-U144)
+- `revisjonen.test.ts` et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17, GR-U20, #510) hver grunn i kontrollen mot journalen før brevet (MM-U43 punkt 6, #669) en revisjon av et svar uten virkning (MM-U43 punkt 6)
+- `revisjonen.test.ts` et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17, GR-U20, #510) hver grunn i kontrollen mot journalen før brevet (MM-U43 punkt 6, #669) et innlegg som viser til svaret uten virkning i stedet for brevet, viser ikke til noe det kan gjelde (MM-U47 punkt 2, MM-U43 punkt 6)
+- `sammekorrespondanse.test.ts` henvisningen i varselet i kravskjemaet (OV-U131, #2609) varselet etter punkt 33.4 i fristkravet viser til byggherrens registrering, og tråden viser korrespondansen én gang (OV-U131, OV-U132)
+- `sammekorrespondanse.test.ts` henvisningen i varselet i kravskjemaet (OV-U131, #2609) varselet for en kravpost i vederlagskravet viser til byggherrens registrering (OV-U131, OV-U132)
+- `sammekorrespondanse.test.ts` hva henvisningen virker på (OV-U132) avsenderen retter sin registrering med valget (OV-U99 punkt 2): henvisningen gjelder den siste i kjeden, og motpartens regnes ikke lenger med
+- `sammekorrespondanse.test.ts` hva henvisningen virker på (OV-U132) når avsenderens registrering har virkning, regnes motpartens ikke lenger blant korrespondansen løsningen ikke vurderer; kontrollsak: uten henvisningen regnes den med
+- `svaret.test.ts` svaret (LV-U4 punkt 4 og 5, GR-U14) MM-U2, KA-U74: et lest fristsvar med dagene for en annen frist enn i kravet gjør saken ikke forstått
+- `varselsvar.test.ts` innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 står mot svaret på kravet (VS-U87 punkt 9, 10, 12 og 34, #2429) gjaldt to kravversjoner samme dag, leses et svar lagt til på den første med innsigelsen i svaret på den andre, som gjelder det samme varselet (VS-U137 punkt 1 og 5)
+
+## Vakt mot prøvekode i kjernen: 8
+
+- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) LESBART har ingen sted som ikke leser feltene
+- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) kommandoer/skriving.ts
+- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) spor/frist/frysing.ts
+- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) spor/frist/kommando.ts
+- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) spor/vederlag/kommando.ts
+- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) utledning/etterdagen.ts
+- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) utledning/gjeldende.ts
+- `arkitektur.test.ts` reglene leser bare det LESBART tillater (#308, #329) utledning/utled.ts

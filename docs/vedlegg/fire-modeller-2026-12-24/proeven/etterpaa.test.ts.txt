@@ -1,0 +1,28 @@
+import { it } from 'vitest';
+import { KJERNE } from '../versjon.ts';
+import { kjoer } from './fire.ts';
+import type { Brev } from './fireforloep.ts';
+import { les } from './leddles.ts';
+const b = (navn: string, dag: number, art: Brev['art'], spor: Brev['spor'], gjelder: string | null, rest: Partial<Brev> = {}): Brev =>
+  ({ navn, dag, art, spor, gjelder, utenfor: false, part: art === 'svar' ? 'BH' : 'TE', ...rest });
+const k = (n: string, d: number, tall: number) => b(n, d, 'krav', 'vederlag', null, { tall }), sv = (n: string, d: number, g: string, tall: number, r = {}) => b(n, d, 'svar', 'vederlag', g, { tall, ...r });
+const G = (n: string, d: number, resultat: 'avslått' | 'godkjent', r = {}) => b(n, d, 'svar', 'forhold', 'start', { resultat, ...r });
+const foer = [k('krav', 3, 500000), G('avslag', 5, 'avslått'), sv('subs', 5, 'krav', 300000)];
+const sist = b('godtar avslaget', 8, 'aksept', 'forhold', 'avslag', { utenfor: true });
+const F: Record<string, Brev[]> = {
+  'ja og 500 000': [...foer, G('ja', 12, 'godkjent'), sv('nytt', 12, 'krav', 500000), sist],
+  'ja og 250 000': [...foer, G('ja', 12, 'godkjent'), sv('nytt', 12, 'krav', 250000), sist],
+  'bare 250 000': [...foer, sv('nytt', 12, 'krav', 250000), sist],
+};
+it('etterpaa', () => {
+  const vis = (hva: string, r: any) => { const u = r.s.u(), l = les('', u, 'vederlag'); process.stdout.write(`\n### ${hva} | forstått ${u.forstaatt} | krav ${!!u.spor.vederlag.gjeldendeKrav} nå ${l.naa} hvis [${l.hvis}] [${l.vises}] enighet ${JSON.stringify(u.spor.vederlag.enighet?.grunnlag.utfall ?? null)} | svar synlig ${JSON.stringify([...u.bortfalt.vederlag.svar, ...u.bortfalt.vederlag.svarUtenforRekken].length)} | forhold ${u.spor.forhold.gjeldendeSvar?.beslutningsgrunnlag.linje.slice(0, 60)}\n`); };
+  for (const [hva, brev] of Object.entries(F)) {
+    const r = kjoer(brev, brev.map((x) => x.navn)); r.s.settDagen(20); vis(hva, r);
+    if (r.avvist.length) process.stdout.write(`\n### ${hva} avvist ${r.avvist}\n`);
+    for (const [navn, svaret] of [['godtar det nye', 'nytt'], ['godtar det gamle', 'subs']] as const) {
+      const n = r.s.journal.length;
+      try { r.s.send('TE', { type: 'aksept', spor: 'vederlag', svar: r.id[svaret], regelversjon: KJERNE.regler.versjon }, true); vis(`  ${hva}: ${navn}`, r); } catch (e) { process.stdout.write(`\n###   ${hva}: ${navn}: ${(e as Error).message.slice(0, 220)}\n`); }
+      r.s.journal.length = n;
+    }
+  }
+});

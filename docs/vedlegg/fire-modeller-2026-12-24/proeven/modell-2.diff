@@ -37,10 +37,33 @@ index 7d7ecda..82eed2b 100644
    const tidspunkt = kontekst.tidspunkt();
    const bygde: Bygde = new Map();
 diff --git a/kjerne/spor/frist/frysing.ts b/kjerne/spor/frist/frysing.ts
-index bf395ff..7afff8c 100644
+index bf395ff..6c6d20e 100644
 --- a/kjerne/spor/frist/frysing.ts
 +++ b/kjerne/spor/frist/frysing.ts
-@@ -464,3 +464,23 @@ export function foresporselsrelasjon(
+@@ -411,6 +411,7 @@ export function svarPaaForesporsler(
+   dokumenter: Iterable<Pick<Dokument, 'id' | 'registrert' | 'krav' | 'utsagn' | 'opplysninger'>>
+ ): ForesporselOgSvar[] {
+   const ut: ForesporselOgSvar[] = [];
++  const foer: { id: string; dag: string }[] = [];
+   const ubesvart = (gjelder: string | undefined) =>
+     ut.find((x) => x.foresporsel === gjelder && x.svar === null);
+   for (const d of dokumenter) {
+@@ -434,11 +435,14 @@ export function svarPaaForesporsler(
+       if (f) Object.assign(f, { svar: krav.id, medKrav: true });
+       if (krav.gjelder !== undefined) continue;
+       const dag = dagenSendt({ id: krav.id, dokument: d.id }, d);
++      if (dag !== null) foer.push({ id: krav.id, dag });
+       for (const x of ut)
+         if (x.kravFoer === null && dag !== null && x.sendt !== null && dag < x.sendt)
+           x.kravFoer = krav.id;
+     }
+   }
++  // Prøven (#3462): kravet kan også stå foran forespørselen når brevene leses etter dagen.
++  for (const x of ut) x.kravFoer ??= foer.find((k) => x.sendt !== null && k.dag < x.sendt)?.id ?? null;
+   return ut;
+ }
+ 
+@@ -464,3 +468,23 @@ export function foresporselsrelasjon(
    const begrunnelse = uten.filter((s) => s.svar !== null).at(-1)?.svar;
    return begrunnelse ? { art: 'begrunnelse', gjelder: begrunnelse } : null;
  }
@@ -328,14 +351,15 @@ index 80d1734..b2aa1f6 100644
      return { tidligere: krav, andre: [...falt, ...kravUtenforRekken] };
    const foer: { k: Krav; sendt: string }[] = [];
 diff --git a/kjerne/utledning/utled.ts b/kjerne/utledning/utled.ts
-index 2a8285f..211c004 100644
+index 2a8285f..ce97c8d 100644
 --- a/kjerne/utledning/utled.ts
 +++ b/kjerne/utledning/utled.ts
-@@ -26,6 +26,20 @@ import {
+@@ -26,6 +26,21 @@ import {
    opplysningerOmKunnskapsdatoen,
    varsleneForKravpostene,
  } from '../spor/vederlag/utledning.ts';
 +import {
++  dagen,
 +  erLagtTil,
 +  flyttet,
 +  flytter,
@@ -352,7 +376,7 @@ index 2a8285f..211c004 100644
  import type { Regelsett } from '../regler/regelsett.ts';
  import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';
  import { svarPaaForesporsler } from '../spor/frist/frysing.ts';
-@@ -177,7 +191,38 @@ export function ikkeForstaatt(
+@@ -177,7 +192,45 @@ export function ikkeForstaatt(
   * (MM-U43 punkt 6 og 9, `strid`): en strid i en hendelse som ikke er et registrert brev, gjør
   * saken ikke forstått, og i et registrert brev får elementet ingen virkning.
   */
@@ -388,11 +412,18 @@ index 2a8285f..211c004 100644
 +  return ut;
 +}
 +
++/** Kravversjonen svaret gjelder, var sendt da svaret ble sendt. */
++const kravetVarSendt = (d: Dokument, svar: string, journal: Domenehendelse[]): boolean => {
++  const gjelder = d.svar.find((s) => s.id === svar)?.gjelder;
++  const krav = journal.find((h) => h.art === 'dokument' && h.dokument.krav.some((k) => k.id === gjelder));
++  return krav?.art === 'dokument' && dagen(krav.dokument) <= dagen(d);
++};
++
 +function utledSaken(journal: Domenehendelse[], regler: Regelsett): Utledning {
    const uten = new Map<string, { hendelse: string; grunn: string }>();
    const utenforRekken = new Set<string>();
    const avslutninger: Avslutning[] = [];
-@@ -185,8 +230,9 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
+@@ -185,8 +238,9 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
    const sendtSammeDag: Utledning['sendtSammeDag'] = [];
    const konflikter: Utledning['begrensninger'] = [];
    const dokumenter: Dokument[] = [];
@@ -404,7 +435,7 @@ index 2a8285f..211c004 100644
      const kan = kanStride(h.dokument);
      dokumenter.push(h.dokument);
      if (!kan) continue;
-@@ -194,6 +240,14 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
+@@ -194,6 +248,14 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
      // hvert dokument som kan endre utfallet. Kostnaden er målt i #400.
      const foer = utledSporene(journal.slice(0, i), regler, uten, utenforRekken, falt);
      if (!foer.forstaatt) break;
@@ -419,17 +450,19 @@ index 2a8285f..211c004 100644
      const registrert = erRegistrert(h.dokument.opplysninger);
      const dokumentasjon = dokumentasjonIBrevet(h.dokument);
      const samme = (element: string, med: string) => {
-@@ -202,7 +256,8 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
+@@ -202,7 +264,10 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
      };
      const stridene = strid(h.dokument, foer, uten, samme);
      for (const x of stridene) {
 -      if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
++      // Prøven (#3462): byggherren svarte på versjonen de kjente til. Svaret er ikke det gjeldende, men står.
++      if (flytter() && x.grunn.startsWith('et svar på en kravversjon som ikke var gjeldende') && kravetVarSendt(h.dokument, x.element, journal)) continue;
 +      if (!registrert && flytter()) tell(`leseren: ${x.grunn}`);
 +      else if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
        else if (dokumentasjon.has(x.element)) continue;
        else if (x.utenforRekken) utenforRekken.add(x.element);
        else uten.set(x.element, { hendelse: h.id, grunn: x.grunn });
-@@ -392,8 +447,14 @@ function utledSporene(
+@@ -392,8 +457,14 @@ function utledSporene(
      ...SPOR.flatMap((n) => spor[n].svarPaaVarsler).map((s) => [s.id, s] as const),
    ]);
    const alleKrav = new Map(SPOR.flatMap((n) => spor[n].krav).map((k) => [k.id, k]));
@@ -446,7 +479,7 @@ index 2a8285f..211c004 100644
    const bakover: Bakover = (fra, til) =>
      (plass.get(til)?.versjon ?? Infinity) < (plass.get(fra)?.versjon ?? -Infinity);
    const faltFoer: FaltFoer = (fra, til) => {
-@@ -522,7 +583,7 @@ function utledSporene(
+@@ -522,7 +593,7 @@ function utledSporene(
      ugyldig
    );
  

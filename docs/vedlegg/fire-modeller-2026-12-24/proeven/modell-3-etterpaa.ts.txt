@@ -1,0 +1,5 @@
+import { modellen } from './oversett.ts';
+const b = (navn: string, dag: number, art: string, spor: string, gjelder: string | null, rest = {}) => ({ navn, dag, art, spor, gjelder, utenfor: true, part: art === 'svar' ? 'BH' : 'TE', ...rest });
+const k = b('krav', 3, 'krav', 'vederlag', null, { tall: 500000 }), a = b('avslag', 5, 'svar', 'forhold', 'start', { resultat: 'avslått' }), g = b('godtar avslaget', 8, 'aksept', 'forhold', 'avslag');
+const ja = b('ja', 12, 'svar', 'forhold', 'start', { resultat: 'godkjent' }), s = (n: number) => b('nytt', 12, 'svar', 'vederlag', 'krav', { tall: n }), gb = b('godtar beløpet', 20, 'aksept', 'vederlag', 'nytt');
+for (const [n, x] of Object.entries({ 'ja og 500 000': [k, a, g, ja, s(500000), gb], 'ja og 250 000': [k, a, g, ja, s(250000), gb], 'bare 250 000': [k, a, g, s(250000), gb] })) { const r = modellen(x as never); console.log(n, JSON.stringify({ v: r.vederlag, f: r.forhold })); }

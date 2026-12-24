@@ -26,3 +26,11 @@ I `fireforloep.ts` er datoene flyttet til oktober, i samme rekkefølge. D06 er k
 1. Et brev som ikke svarer på noe, leses tidligst etter den første påberopelsen.
 2. Står brevene alt i rekkefølgen de ble sendt, leses saken som i dag.
 3. Hva byggherren kjente til da et svar ble sendt, leses av rekkefølgen brevene ble lagt til.
+4. En forespørsel etter punkt 33.6.2 har et krav før seg også når kravet leses først.
+5. Et svar på en kravversjon som var erstattet da svaret ble sendt, står. I dag får det ingen virkning (OV-U98).
+
+4 og 5 kom i den andre runden. De andre prøvene er kjørt på nytt etterpå, med likt resultat, og det tredje brevsettet på tre av åtte deler.
+
+## Den andre runden
+
+`flere.test.ts` har åtte forløp med flere kravposter og frister. Forventningene står i fila, men ble ikke pushet før kjøringen. Én av dem var feil: I T02 skal svaret ikke ha et tall prinsipalt (VS-U119). `etterpaa.test.ts` prøver om totalentreprenøren kan godta beløpet etter at kravet er falt bort, og `svaretmister.test.ts` om en innsigelse forsvinner når et eldre krav legges til. `varselet344.test.ts` gjelder teksten i det neste kravbrevet.

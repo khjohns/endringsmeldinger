@@ -1,0 +1,71 @@
+== modell 0
+## P01 Eldre svar som bare endrer P2. Ventet: P1 100000, P2 150000
+   i rekkefølge: krav: nå {"P1":100000,"P2":150000} hvis []  [godkjent] avvist 
+   sist:         krav: nå {"P1":100000,"P2":150000} hvis []  [godkjent] avvist 
+   alle: lik rekkefølgen de ble sendt i 8 av 8, med avvist brev i 0
+## P02 Eldre krav der bare P2 er høyere, sendt etter det første og før svaret. Ventet: kravet P1 100000, P2 300000 venter på svar
+   i rekkefølge: eldre: nå null hvis []  [venter på svar] avvist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+   sist:         eldre: nå null hvis []  [venter på svar] avvist 
+   alle: lik rekkefølgen de ble sendt i 12 av 12, med avvist brev i 8
+## P03 Eldre krav tar med P3, som ikke er med i det siste kravet. Ventet: P1 100000, P2 200000. P3 er ikke krevd i det siste kravet
+   i rekkefølge: eldre: nå null hvis []  [venter på svar] avvist siste: KRAVPOSTENE,svar: gjelder et avvist brev
+   sist:         siste: nå {"P1":100000,"P2":200000} hvis []  [sammenfall] avvist 
+   alle: lik rekkefølgen de ble sendt i 20 av 60, med avvist brev i 20
+     40x siste: nå {"P1":100000,"P2":200000} hvis []  [sammenfall] (krav > ja > siste > svar > eldre)
+## P04 Eldre krav der P2 er trukket, og det siste tar med bare P1. Ventet: P1 90000
+   i rekkefølge: siste: nå 90000 hvis []  [sammenfall] avvist 
+   sist:         siste: nå 90000 hvis []  [sammenfall] avvist 
+   alle: lik rekkefølgen de ble sendt i 30 av 60, med avvist brev i 30
+     30x eldre: nå null hvis []  [venter på svar] (ja > siste > krav > svar > eldre)
+## P05 Eldre godtakelse av et svar der bare P2 senere ble endret. Ventet: P1 100000, P2 80000, ikke godtatt
+   i rekkefølge: krav: nå {"P1":100000,"P2":80000} hvis []  [godkjent] avvist 
+   sist:         krav: nå {"P1":100000,"P2":80000} hvis []  [godkjent] avvist 
+   alle: lik rekkefølgen de ble sendt i 15 av 15, med avvist brev i 0
+## T01 Eldre svar som bare endrer delfristen. Ventet: Ferdig 10, Delfrist 5
+   i rekkefølge: krav: nå {"Ferdig":10,"Delfrist":5} hvis []  [sammenfall] avvist 
+   sist:         krav: nå {"Ferdig":10,"Delfrist":5} hvis []  [sammenfall] avvist 
+   alle: lik rekkefølgen de ble sendt i 8 av 8, med avvist brev i 0
+## T02 Eldre innsigelse om at dagene kom for sent, mens det siste svaret er taust og endrer bare delfristen. Ventet: nå Ferdig 5, Delfrist 5. Hvis i tide 10 og 5
+   i rekkefølge: krav: nå {} hvis [{"Ferdig":10,"Delfrist":5}] 33.6.1 [subsidiært] avvist 
+   sist:         krav: nå {"Ferdig":10,"Delfrist":5} hvis []  [sammenfall] avvist 
+   alle: lik rekkefølgen de ble sendt i 4 av 8, med avvist brev i 0
+     4x krav: nå {"Ferdig":10,"Delfrist":5} hvis []  [sammenfall] (krav > ja > svar > eldre)
+## T03 Eldre krav der bare delfristen er flere dager. Ventet: kravet Ferdig 10, Delfrist 8 venter på svar
+   i rekkefølge: eldre: nå null hvis []  [venter på svar] avvist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+   sist:         eldre: nå null hvis []  [venter på svar] avvist 
+   alle: lik rekkefølgen de ble sendt i 12 av 12, med avvist brev i 8
+== modell 2
+## P01 Eldre svar som bare endrer P2. Ventet: P1 100000, P2 150000
+   i rekkefølge: krav: nå {"P1":100000,"P2":150000} hvis []  [godkjent] avvist 
+   sist:         krav: nå {"P1":100000,"P2":150000} hvis []  [godkjent] avvist 
+   alle: lik rekkefølgen de ble sendt i 8 av 8, med avvist brev i 0
+## P02 Eldre krav der bare P2 er høyere, sendt etter det første og før svaret. Ventet: kravet P1 100000, P2 300000 venter på svar
+   i rekkefølge: eldre: nå null hvis []  [venter på svar] avvist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+   sist:         eldre: nå null hvis []  [venter på svar] avvist 
+   alle: lik rekkefølgen de ble sendt i 12 av 12, med avvist brev i 2
+## P03 Eldre krav tar med P3, som ikke er med i det siste kravet. Ventet: P1 100000, P2 200000. P3 er ikke krevd i det siste kravet
+   i rekkefølge: eldre: nå null hvis []  [venter på svar] avvist siste: KRAVPOSTENE,svar: gjelder et avvist brev
+   sist:         siste: nå {"P1":100000,"P2":200000} hvis []  [sammenfall] avvist eldre: Kjernen forstår ikke dokumentet den selv skriver: svaret viser til et krav som ikke står før det i sporet
+   alle: lik rekkefølgen de ble sendt i 40 av 60, med avvist brev i 60
+     20x siste: nå {"P1":100000,"P2":200000} hvis []  [sammenfall] (krav > ja > siste > svar > eldre)
+## P04 Eldre krav der P2 er trukket, og det siste tar med bare P1. Ventet: P1 90000
+   i rekkefølge: siste: nå 90000 hvis []  [sammenfall] avvist 
+   sist:         siste: nå 90000 hvis []  [sammenfall] avvist 
+   alle: lik rekkefølgen de ble sendt i 30 av 60, med avvist brev i 30
+     30x eldre: nå null hvis []  [venter på svar] (ja > siste > krav > svar > eldre)
+## P05 Eldre godtakelse av et svar der bare P2 senere ble endret. Ventet: P1 100000, P2 80000, ikke godtatt
+   i rekkefølge: krav: nå {"P1":100000,"P2":80000} hvis []  [godkjent] avvist 
+   sist:         krav: nå {"P1":100000,"P2":80000} hvis []  [godkjent] avvist 
+   alle: lik rekkefølgen de ble sendt i 15 av 15, med avvist brev i 0
+## T01 Eldre svar som bare endrer delfristen. Ventet: Ferdig 10, Delfrist 5
+   i rekkefølge: krav: nå {"Ferdig":10,"Delfrist":5} hvis []  [sammenfall] avvist 
+   sist:         krav: nå {"Ferdig":10,"Delfrist":5} hvis []  [sammenfall] avvist 
+   alle: lik rekkefølgen de ble sendt i 8 av 8, med avvist brev i 0
+## T02 Eldre innsigelse om at dagene kom for sent, mens det siste svaret er taust og endrer bare delfristen. Ventet: nå Ferdig 5, Delfrist 5. Hvis i tide 10 og 5
+   i rekkefølge: krav: nå {} hvis [{"Ferdig":10,"Delfrist":5}] 33.6.1 [subsidiært] avvist 
+   sist:         krav: nå {} hvis [{"Ferdig":10,"Delfrist":5}] 33.6.1 [subsidiært] avvist 
+   alle: lik rekkefølgen de ble sendt i 8 av 8, med avvist brev i 0
+## T03 Eldre krav der bare delfristen er flere dager. Ventet: kravet Ferdig 10, Delfrist 8 venter på svar
+   i rekkefølge: eldre: nå null hvis []  [venter på svar] avvist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+   sist:         eldre: nå null hvis []  [venter på svar] avvist 
+   alle: lik rekkefølgen de ble sendt i 12 av 12, med avvist brev i 2

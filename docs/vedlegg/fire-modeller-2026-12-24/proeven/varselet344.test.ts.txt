@@ -1,0 +1,26 @@
+/** K2 (26.9) har P1 som regningsarbeid. K1 (30.9) har fast sum. K4 sendes fra løsningen med regningsarbeid. Hva er varselet for P1 i K4? */
+import { randomUUID } from 'node:crypto';
+import { it } from 'vitest';
+import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { SOM_BREV } from './brevet.ts';
+import { type Data, laast, PAABEROPELSE, sak } from './brevsak.ts';
+const P1 = (form: string, beloep?: number) => ({ betegnelse: 'P1', beskrivelse: 'Riving', oppgjoersform: form, ...(beloep ? { beloep } : {}) });
+const krav = (post: Data, sendt?: string) => ({ type: 'krav', spor: 'vederlag', innhold: { kravposter: [post] }, ...(sendt ? { sendt, ...SOM_BREV, dokumentasjon: [randomUUID()] } : {}) });
+it('varselet', () => {
+  for (const mellom of ['tilbud', 'regningsarbeid']) for (const rekke of [['K2', 'K1'], ['K1', 'K2']]) {
+    let ut = '';
+    try {
+      const s = sak(); s.send('TE', PAABEROPELSE);
+      const k = { K1: krav(P1(mellom, mellom === 'tilbud' ? 50000 : undefined), '2026-09-30'), K2: krav(P1('regningsarbeid'), '2026-09-26') } as Record<string, Data>;
+      const id: Record<string, string> = {};
+      for (const n of rekke) id[n] = ((s.send('TE', k[n]!).data.krav as Data[])[0]!.id) as string;
+      const rad = s.send('TE', krav(P1('regningsarbeid')));
+      const k4 = s.u().spor.vederlag.gjeldendeKrav!; id.K4 = k4.id;
+      const v = varseletForKravposten(sakenNaa(s.u()), k4, kravposterI(k4)[0]!.id);
+      ut = `${Object.entries(id).find(([, x]) => x === v)?.[0] ?? v} | ${laast(rad).join(' ').replace(/\s+/g, ' ').match(/Vederlagsjustering (.{0,170})/)?.[1]}`;
+    } catch (e) { ut = (e as Error).message.slice(0, 200); }
+    process.stdout.write(`\n### K1 ${mellom}, lagt til ${rekke}: varselet er ${ut}\n`);
+  }
+});

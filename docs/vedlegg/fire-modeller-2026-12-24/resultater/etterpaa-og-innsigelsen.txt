@@ -1,0 +1,22 @@
+== modell 2
+### svaret lagt til: nå null hvis []  [venter på svar] | avvist  | innsigelser 33.4 | uavklart  | uten virkning []
+### svaret lagt til, og så taust ja til 25: nå 0 hvis [25] 33.4 [subsidiært] | avvist  | innsigelser 33.4 | uavklart  | uten virkning []
+### svaret fra løsningen: nå null hvis []  [venter på svar] | avvist  | innsigelser 33.4 | uavklart  | uten virkning []
+### svaret fra løsningen, og så taust ja til 25: nå 0 hvis [25] 33.4 [subsidiært] | avvist  | innsigelser 33.4 | uavklart  | uten virkning []
+### krav 25 sendt 2026-09-30, krav 25 lagt til etter svaret: foer [] uavklart ["33.6.1"] nå null hvis 25  godkjent; uten virkning []; uavklart nå 1
+### krav 25 sendt 2026-10-03, krav 25 lagt til etter svaret: foer [] uavklart ["33.6.1"] nå null hvis 25  godkjent; uten virkning []; uavklart nå 1
+### krav 25 sendt 2026-09-30, krav 25 lagt til før svaret: Forutsetning: kommandoen ble avvist: {"regel":"IKKE_GJELDENDE_PAA_SENDEDATOEN","melding":"Brevet kan ikke legges til med virkning: et svar på en kravversjon som ikke var gjeldende da svaret ble sendt."}
+### krav 25 sendt 2026-10-03, krav 25 lagt til før svaret: foer [] uavklart ["33.6.1"] nå null hvis 25  godkjent; uten virkning []; uavklart nå 1
+### ja og 500 000 | forstått true | krav false nå null hvis [] [] enighet null | svar synlig 2 | forhold Byggherrens standpunkt: godkjent.
+###   ja og 500 000: godtar det nye: Forutsetning: kommandoen ble avvist: {"regel":"FORHOLD_AVVIST","melding":"Totalentreprenøren har godtatt avslaget på forholdet, så kravet om vederlagsjustering er falt bort."}
+###   ja og 500 000: godtar det gamle: Forutsetning: kommandoen ble avvist: {"regel":"FORHOLD_AVVIST","melding":"Totalentreprenøren har godtatt avslaget på forholdet, så kravet om vederlagsjustering er falt bort."}
+### ja og 250 000 | forstått true | krav false nå null hvis [] [] enighet null | svar synlig 2 | forhold Byggherrens standpunkt: godkjent.
+###   ja og 250 000: godtar det nye: Forutsetning: kommandoen ble avvist: {"regel":"FORHOLD_AVVIST","melding":"Totalentreprenøren har godtatt avslaget på forholdet, så kravet om vederlagsjustering er falt bort."}
+###   ja og 250 000: godtar det gamle: Forutsetning: kommandoen ble avvist: {"regel":"FORHOLD_AVVIST","melding":"Totalentreprenøren har godtatt avslaget på forholdet, så kravet om vederlagsjustering er falt bort."}
+### bare 250 000 | forstått true | krav false nå bortfalt hvis [] [subsidiært] enighet null | svar synlig 2 | forhold Byggherrens standpunkt: avslått.
+###   bare 250 000: godtar det nye: Forutsetning: kommandoen ble avvist: {"regel":"FORHOLD_AVVIST","melding":"Totalentreprenøren har godtatt avslaget på forholdet, så kravet om vederlagsjustering er falt bort."}
+###   bare 250 000: godtar det gamle: Forutsetning: kommandoen ble avvist: {"regel":"FORHOLD_AVVIST","melding":"Totalentreprenøren har godtatt avslaget på forholdet, så kravet om vederlagsjustering er falt bort."}
+== modell 3, godtakelsen etterpå
+ja og 500 000 {"v":{"krav":"krav","svart":500000,"enige":500000},"f":{"krav":"start","svar":"godkjent","avslagetGodtatt":false}}
+ja og 250 000 {"v":{"krav":"krav","svart":250000,"enige":250000},"f":{"krav":"start","svar":"godkjent","avslagetGodtatt":false}}
+bare 250 000 {"v":{"krav":"krav","svart":250000,"enige":null},"f":{"krav":"start","svar":"avslått","avslagetGodtatt":true}}
