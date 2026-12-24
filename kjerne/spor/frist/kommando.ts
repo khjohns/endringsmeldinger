@@ -221,23 +221,6 @@ export function fristvarseletIKravet(
   return v !== undefined && v !== sporet.varsler['33.4']?.id ? { id: v, hjemmel: '33.4' } : null;
 }
 
-/** Byggherrens innsigelse i fristen etter `hjemmel` som står mot et nytt svar på kravet `krav`, eller `null`. */
-const innsigelsenIFristenMot = (
-  p: SakenPaaDagen,
-  hjemmel: '33.4' | '33.6.1',
-  krav?: string
-): { gjelder: string; dokument: string } | null => {
-  const x = innsigelseneFoer(p, 'frist', krav).find((i) => i.hjemmel === hjemmel);
-  return x ? { gjelder: x.gjelder, dokument: x.dokument } : null;
-};
-
-/** Innsigelsen mot varselet etter § 33.4, med brevet den først ble gjort gjeldende i. */
-export const innsigelsenMotFristvarselet = (p: SakenPaaDagen) => innsigelsenIFristenMot(p, '33.4');
-
-/** Brevet med innsigelsen mot dagene i kravversjonen `krav` (§ 33.6.1), eller `null`. */
-export const innsigelsenMotDagene = (p: SakenPaaDagen, krav: string): string | null =>
-  innsigelsenIFristenMot(p, '33.6.1', krav)?.dokument ?? null;
-
 /**
  * VS-U96 punkt 32 og 33: det som hindrer byggherrens svar på varselet `gjelder` etter § 33.4, eller
  * et nytt svar som erstatter det forrige (`hva`). Et svar lagt til prøves mot byggherrens svar på
@@ -340,9 +323,8 @@ function spoersmaaletFor(s: Standpunkt): Fristspoersmaal | null {
  * Vurderingene i utkastet med hvert ubesvart spørsmål regelsettet krever svar på
  * (`paakrevdeSpoersmaal`), besvart uten innsigelse (S1-A), spørsmålene som var ubesvart (#1925,
  * KA-U78) og spørsmålene regelsettet stiller. Et svar lagt til kan la være å si noe om varselet, og
- * leses da med innsigelsen som står (VS-U119). Står
- * byggherrens innsigelse mot varselet etter § 33.4 eller mot dagene etter § 33.6.1 før svaret, er
- * spørsmålet besvart med innsigelsen (`innsigelsenMotFristvarselet`, `innsigelsenMotDagene`).
+ * leses da med innsigelsen som står (VS-U119). Står en innsigelse fra før, er spørsmålet besvart med den
+ * (`innsigelseneFoer`).
  */
 function utfylt(v: Svarutkast['vurderinger'], p: SakenPaaDagen, krav: Krav) {
   const u = p.saken;
@@ -360,12 +342,11 @@ function utfylt(v: Svarutkast['vurderinger'], p: SakenPaaDagen, krav: Krav) {
   );
   const utfylt: Record<string, unknown> = { ...v };
   if (!ikkeSvar || !mangler(v.foresporsel_svar_ok)) delete utfylt.begrunnelse_ikke_svar;
-  for (const felt of ubesvart) utfylt[felt] = true;
-  // VS-U96 punkt 34.
-  if (ubesvart.has('frist_varsel_ok') && innsigelsenMotFristvarselet(p))
-    utfylt.frist_varsel_ok = false;
-  if (ubesvart.has('spesifisert_krav_ok') && innsigelsenMotDagene(p, krav.id))
-    utfylt.spesifisert_krav_ok = false;
+  // Innsigelsen som står, besvarer spørsmålet (VS-U137 punkt 14).
+  const staar = innsigelseneFoer(p, 'frist', krav.id).map(({ hjemmel }) =>
+    fristspoersmaalForPunkt(hjemmel === '33.6.1' ? 'spesifisering' : hjemmel)
+  );
+  for (const felt of ubesvart) utfylt[felt] = !staar.includes(felt);
   if (utfylt.spesifisert_krav_ok === false && Array.isArray(v.frister))
     utfylt.frister = v.frister.map((r: unknown) =>
       r !== null &&

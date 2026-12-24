@@ -342,7 +342,10 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
   };
   const regning = { oppgjoersform: 'regningsarbeid' };
   const justert = { oppgjoersform: 'enhetspriser', justert: true };
-  const varselet = () => document.querySelector('[id$="-varsel-P1-standpunkt"]')?.textContent;
+  const varselet = () =>
+    document
+      .querySelector('[id$="-varsel-P1-standpunkt"]')
+      ?.textContent.replace(/[^\S\u00a0]+/g, ' ');
   const punktene = () =>
     screen.getByRole('region', { name: 'Punktene i brevet' }).textContent ?? '';
   const postvurderingen = (sendt: TilBrevkontrollen[]) =>
@@ -353,7 +356,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
     expect(varselet()).toContain(
-      'Du har gjort gjeldende i brev 3 at totalentreprenøren ikke varslet før arbeidet ble igangsatt. Svaret gjentar innsigelsen.'
+      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at totalentreprenøren ikke varslet før arbeidet ble igangsatt. Svaret gjentar innsigelsen.'
     );
     expect(screen.queryByText('Ingen innsigelse.')).toBeNull();
     await radio(/^Regningsarbeid, krevd/);
@@ -397,7 +400,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
       })
     ).toBeNull();
     expect(varselet()).toContain(
-      'Du har gjort gjeldende i brev 3 at varselet kom for sent. Svaret gjentar innsigelsen.'
+      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at varselet kom for sent. Svaret gjentar innsigelsen.'
     );
     await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
     await radio(/^Enhetspriser, krevd/);
@@ -499,7 +502,7 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U137 punkt 10 og 12
       await aapneP2();
       const gruppen = screen.getByRole('group', { name: 'Gjelder innsigelsen også P2?' });
       expect(gruppen).toHaveAccessibleDescription(
-        expect.stringContaining(`Du har gjort gjeldende i brev 4 at ${ordene}.`)
+        expect.stringContaining(`Du har gjort gjeldende i brev 4 av 16. oktober 2026 at ${ordene}.`)
       );
       const valgene = within(gruppen).getAllByRole('radio');
       expect(valgene.map((x) => x.closest('label')!.textContent!.trim())).toEqual([
@@ -937,7 +940,7 @@ describe('svaret etter en innsigelse mot varselet etter punkt 34.1.2 i et tidlig
     });
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     expect(document.querySelector('[id$="-itide-standpunkt"]')?.textContent).toMatch(
-      /Du har gjort gjeldende i brev \d+ at varselet/
+      /Du har gjort gjeldende i brev \d+ av .+ at varselet/
     );
   });
 });
