@@ -9,10 +9,8 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { handlinger } from '#kjerne/kommandoer/handlinger.ts';
-import {
-  fristeneIKravetStrider,
-  innsigelsenMotFristvarselet,
-} from '#kjerne/spor/frist/kommando.ts';
+import { fristeneIKravetStrider } from '#kjerne/spor/frist/kommando.ts';
+import { innsigelsenMotFristvarselet } from '#kjerne/tester/innsigelsestilfeller.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
 import {
   type Data,

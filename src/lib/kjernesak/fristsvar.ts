@@ -29,8 +29,5 @@ export { fristnoekkel } from '#kjerne/spor/frist/utledning.ts';
 export const innsigelseneIFristen = (u: Utledning, sendt: string | null) =>
   innsigelseneFoer(sakenPaaDagen(u, sendt), 'frist');
 
-/** VS-U96 punkt 34, slik kjernen leser det. */
-export { innsigelsenMotDagene, innsigelsenMotFristvarselet } from '#kjerne/spor/frist/kommando.ts';
-
 /** KA-U76 og KA-U79, med fristen avvisningen gjelder, slik kjernen leser det. */
 export { fristeneIKravetStrider } from '#kjerne/spor/frist/kommando.ts';

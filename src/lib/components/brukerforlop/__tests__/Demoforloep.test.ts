@@ -365,11 +365,12 @@ describe('demoruta for brukerforløpet BF-46', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
     // Svaret i brev 4: varselet og spesifiseringen kom for sent, og fremdriften er hindret. Dagene
-    // prøves i `fristsvaret.test.ts`. Innsigelsen mot varselet står og gjentas (VS-U96 punkt 34).
-    expect(
-      screen.getByText(/^Du har gjort gjeldende i brev.4 at varselet kom for sent/).textContent
-    ).toMatch(/Svaret gjentar innsigelsen\.$/);
-    expect(screen.getByRole('radio', { name: 'Nei, dagene begrenses' })).toBeChecked();
+    // prøves i `fristsvaret.test.ts`. Innsigelsene står og gjentas (VS-U96 punkt 34, #3454).
+    for (const ordene of ['varselet kom for sent', 'kravet ble spesifisert for sent'])
+      expect(
+        screen.getByText(new RegExp(`^Du har gjort gjeldende i brev.4 av .* at ${ordene}`))
+          .textContent
+      ).toMatch(/Svaret gjentar innsigelsen\.$/);
     expect(
       within(screen.getByRole('group', { name: 'Er fremdriften hindret av forholdet?' })).getByRole(
         'radio',

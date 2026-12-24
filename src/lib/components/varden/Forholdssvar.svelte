@@ -6,7 +6,7 @@
   og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { innholdIForholdet, kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
+  import { kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import { innsigelseneFoerSvaret } from '#lib/kjernesak/forholdssvar.ts';
@@ -19,6 +19,7 @@
   import {
     kravversjonenPaaDagen,
     sakenPaaDagen,
+    varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
@@ -27,10 +28,17 @@
     svaretLagtTilErstatter,
     type Korrespondansevalg,
   } from './korrespondansen';
-  import { somNyttSvar } from './kommandoer';
+  import { foelgVarselspoersmaalet, somNyttSvar } from './kommandoer';
+  import {
+    gjentarInnsigelsen,
+    innsigelseneISkjemaet,
+    innsigelsespoersmaalet,
+    varselsvalget,
+  } from './innsigelser';
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
+  import { datoradene, varselsdatoene } from './varselsdatoene';
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
@@ -54,25 +62,16 @@
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
-  import {
-    brevMedElement,
-    brevene,
-    nyttSvarIUtkastet,
-    standpunktene,
-    underOverskriften,
-  } from './lesing';
+  import { brevMedElement, nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
   import {
     begrunnelserForTemaene,
-    kravbrevetI,
-    kravetSendt,
     manglene,
     medHenvisningen,
-    rettedeDatoer,
     stilt,
     ugyldig,
     utenforBrevet,
   } from './svarskjema';
-  import { brevref, dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
+  import { FORHOLDSSVAR, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
 
   let {
     kjernesak,
@@ -114,62 +113,42 @@
   // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneFoerSvaret`).
   const innsigelsene = $derived(innsigelseneFoerSvaret(u, lagtTil?.dato || null));
   const innsigelsenFoer = $derived(lagtTil ? innsigelsene.forhold : []);
+  const motVarselet = $derived(innsigelseneISkjemaet(u, 'forhold', lagtTil?.dato || null));
+  $effect.pre(() =>
+    foelgVarselspoersmaalet(
+      valg,
+      innsigelsespoersmaalet(
+        varseletFoerBrevet(sakenPaaDagen(u, lagtTil?.dato || null), '32.2'),
+        motVarselet
+      ),
+      { forSent: null, tausOmVarselet: false }
+    )
+  );
+  const motsatt = (x: boolean | null) => (x === null ? null : !x);
+  // Innsigelsen som står, gjentas uten et valg (VS-U137 punkt 14). Utgangspunktet står ikke i `valg`.
+  const varselet = $derived(varselsvalget(motVarselet, '32.2', motsatt(valg.forSent), !!lagtTil));
+  const forSent = $derived(motsatt(varselet.iTide));
+  const medStandpunktet = $derived({ ...valg, forSent });
   // GR-U41 punkt 2: frafallet står ikke når svaret leses med innsigelsen etter § 32.2.
   const kanFrafalleMedValget = () =>
-    kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0));
+    kanFrafalle(f, forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0));
   const frafallMulig = $derived(kanFrafalleMedValget());
 
   // U-3: datoen TE oppgir, sendingen av påberopelsen og dagene mellom. Partene avgjør om varselet
   // kom i tide.
-  const kravbrevet = $derived(
-    brevene(u).find((b) => b.id === krav.dokument) ?? kravbrevetI(u, 'forhold')
-  );
   const R = SKJEMA.datorader;
   const datoene = $derived.by((): Datorad[] => {
     const { hovedkategori, underkategori } = kategori(krav);
     const felt = oppgittDato(hovedkategori, underkategori);
-    const oppgitt = felt ? innholdIForholdet(krav).datoer[felt] : null;
-    const paaDagen = sakenPaaDagen(u, lagtTil?.dato || null);
-    const {
-      krav: rettetKrav,
-      varsel: rettetVarsel,
-      egetVarsel,
-    } = rettedeDatoer(paaDagen, krav.id, '32.2');
-    const varselbrevet = egetVarsel ? brevMedElement(u, egetVarsel) : null;
-    const varslet = rettetVarsel?.dato ?? (varselbrevet && kravetSendt(varselbrevet));
-    const sendt = rettetKrav?.dato ?? kravetSendt(kravbrevet);
-    return [
-      ...(felt && oppgitt
-        ? [{ navn: OPPGITT[felt], verdi: dato(oppgitt), kilde: R.oppgittI(kravbrevet) }]
-        : []),
-      ...(varselbrevet && varslet
-        ? [
-            {
-              navn: R.varslet,
-              verdi: dato(varslet),
-              kilde: rettetVarsel ? R.rettetI(rettetVarsel.brev) : brevref(varselbrevet),
-            },
-          ]
-        : []),
-      ...(sendt
-        ? [
-            {
-              navn: varslet ? FORHOLDSSVAR.paaberopelsenSendt : R.varslet,
-              verdi: dato(sendt),
-              kilde: rettetKrav ? R.rettetI(rettetKrav.brev) : brevref(kravbrevet),
-            },
-          ]
-        : []),
-      ...(oppgitt && (varslet ?? sendt)
-        ? [
-            {
-              navn: varslet ? R.tidTilVarselet : R.tidBrukt,
-              verdi: R.kalenderdager(kalenderdager(oppgitt, (varslet ?? sendt)!)),
-              sum: true,
-            },
-          ]
-        : []),
-    ];
+    return datoradene(
+      varselsdatoene(sakenPaaDagen(u, lagtTil?.dato || null), '32.2', krav.id, felt),
+      {
+        klarOver: felt ? OPPGITT[felt] : '',
+        kravet: FORHOLDSSVAR.paaberopelsenSendt,
+        kravetSomVarsel: R.varslet,
+        tidTilKravet: R.tidBrukt,
+      }
+    );
   });
   const varseltittelen = medHenvisningen(FORHOLDSSVAR.varselTittel);
   const hjemmelen = $derived(
@@ -188,15 +167,14 @@
     // D-3, D-4 og forventet resultat 2 i #3082: endrer svaret om varselet om «Enig» blir en
     // endringsordre, gjelder svaret noe annet, og byggherren velger på nytt.
     const r = valg.resultat;
-    if (r && tilfellet(r, f, eo(r, x)) !== tilfellet(r, f, eo(r, valg.forSent)))
-      valg.resultat = null;
+    if (r && tilfellet(r, f, eo(r, x)) !== tilfellet(r, f, eo(r, forSent))) valg.resultat = null;
     valg.forSent = x;
     if (valg.resultat === 'paalegg_frafalt' && !kanFrafalleMedValget()) valg.resultat = null;
   }
   const valgene = $derived(
     f.resultater
       .filter((r) => r !== 'paalegg_frafalt' || frafallMulig)
-      .map((r) => svarknappen(r, f, eo(r, valg.forSent)))
+      .map((r) => svarknappen(r, f, eo(r, forSent)))
   );
   const frafallMangler = $derived.by(() => {
     if (!f.varslingsplikt) return null;
@@ -208,7 +186,7 @@
   // tekstfelt (#1925).
   const utkast = $derived(
     forholdssvaret(
-      { forSent: valg.forSent, resultat: valg.resultat, begrunnelser: {}, forbehold: '' },
+      { forSent, resultat: valg.resultat, begrunnelser: {}, forbehold: '' },
       u,
       kjernesak.regler,
       [],
@@ -221,7 +199,7 @@
   // U-13 i BF-49, OV-U6: valget står bare i et svar lagt til som kjernen leser som en endringsordre
   // etter § 31.3 (`svaretBlirEndringsordre`), og følger med bare da.
   const kanVaereEndringsordre = $derived(
-    !!lagtTil && blirEndringsordren(valg, krav, kjernesak.regler, innsigelsene, true)
+    !!lagtTil && blirEndringsordren(medStandpunktet, krav, kjernesak.regler, innsigelsene, true)
   );
   // Et svar lagt til etter byggherrens gjeldende svar er et nytt svar på det (HF-U29).
   const erstatter = $derived(
@@ -279,7 +257,7 @@
               {
                 punkt: s.hjemmel,
                 tekst: s.iTide
-                  ? FORHOLDSSVAR.linjeVarselIkkeForSent
+                  ? (varselet.oppgivelse ?? FORHOLDSSVAR.linjeVarselIkkeForSent)
                   : FORHOLDSSVAR.linjeVarselForSent,
                 lag: l.lag,
                 vilkaar: l.vilkaar,
@@ -308,14 +286,16 @@
         const tekst = varsel
           ? valg.tausOmVarselet
             ? LEGG_TIL.tausOmVarselet
-            : valg.forSent === null
+            : forSent === null
               ? null
-              : valg.forSent
-                ? FORHOLDSSVAR.varselJa
-                : FORHOLDSSVAR.varselNei
+              : forSent
+                ? gjentarInnsigelsen(motVarselet, !!lagtTil)
+                  ? SKJEMA.komForSent
+                  : FORHOLDSSVAR.varselJa
+                : (varselet.oppgivelse ?? FORHOLDSSVAR.varselNei)
           : valg.resultat === null
             ? null
-            : svarteksten(valg.resultat, f, eo(valg.resultat, valg.forSent));
+            : svarteksten(valg.resultat, f, eo(valg.resultat, forSent));
         const fraBrevet = linjer.filter((l) => l.punkt === p.punkt);
         return {
           ...p,
@@ -344,14 +324,14 @@
     return FORHOLDSSVAR.virkningSubsidiaertAvslag;
   });
 
-  const kreves = $derived(begrunnelsenKreves(f, valg));
+  const kreves = $derived(begrunnelsenKreves(f, medStandpunktet));
   const mangler = $derived(
     manglene(uid, [
       {
         felt: 'varsel',
         post: null,
         tekst:
-          varseletStilt && valg.forSent === null && !valg.tausOmVarselet
+          varseletStilt && forSent === null && !valg.tausOmVarselet
             ? FORHOLDSSVAR.manglerVarsel
             : null,
       },
@@ -380,10 +360,11 @@
   {u}
   spor="forhold"
   utkast={tilBrevet}
-  medTekstene={(punktene) => somSendt(forholdssvaret(valg, u, kjernesak.regler, punktene, krav)!)}
+  medTekstene={(punktene) =>
+    somSendt(forholdssvaret(medStandpunktet, u, kjernesak.regler, punktene, krav)!)}
   {lagtTil}
   {onavbrudd}
-  svarerPaa={lagtTil ? kravbrevet : null}
+  svarerPaa={lagtTil ? brevMedElement(u, krav.id) : null}
   {onendre}
   {onlagttil}
   bind:tekster={valg}
@@ -409,17 +390,19 @@
           navn={`${uid}-varsel`}
           spoersmaal={FORHOLDSSVAR.varselSpoersmaal}
           valg={[
-            { verdi: true, tekst: FORHOLDSSVAR.varselJa },
-            { verdi: false, tekst: FORHOLDSSVAR.varselNei },
+            { verdi: false, tekst: FORHOLDSSVAR.varselJa },
+            { verdi: true, tekst: FORHOLDSSVAR.varselNei },
           ]}
-          bind:verdi={() => valg.forSent, velgForSent}
+          bind:verdi={() => motsatt(valg.forSent), (iTide) => velgForSent(motsatt(iTide))}
           bind:taus={() => !!valg.tausOmVarselet, (x) => (valg.tausOmVarselet = x)}
           lagtTil={!!lagtTil}
+          innsigelsene={motVarselet}
+          overskrift={`${uid}-sp-varsel`}
           feil={feil(`${uid}-varsel`)}
         />
         <!-- Den eneste forutsetningen i forholdet er innsigelsen etter punkt 32.2 (`ForutsetningIForholdet`). -->
         <Subsidiaersetning
-          vis={forutsetninger.length > 0 && (valg.forSent === true || !!valg.tausOmVarselet)}
+          vis={forutsetninger.length > 0 && (forSent === true || !!valg.tausOmVarselet)}
         />
         {@render begrunnelse('32.2')}
       </Spoersmaal>

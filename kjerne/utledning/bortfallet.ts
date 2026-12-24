@@ -236,6 +236,10 @@ export const svareneI = (s: Sporutledning): Svar[] => [...s.svar, ...s.svarUtenf
 export const alleKraveneMedEldre = (u: Utledning, spor: Spor): Krav[] =>
   beggeDelene(u, spor).flatMap(kraveneI);
 
+/** OV-U144: det med bortfallet `falt` sto på dagen `dag`, eller står nå uten dag. */
+export const stoPaaDagen = (falt: Pick<Bortfall, 'fra'> | undefined, dag: string | null): boolean =>
+  falt === undefined || foerDagen(dag, falt.fra);
+
 /** Varselet i sporet med id-en, også når det er falt bort: et krav som står, kan vise til det. */
 export const varseletMedId = (u: Utledning, spor: Spor, id: string): LestVarsel | undefined =>
   beggeDelene(u, spor)

@@ -30,6 +30,7 @@ import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import {
   datoForDokumentet,
   dokumenterI,
+  foerDagen,
   kalenderdag,
   manglerBrevhode,
 } from '#kjerne/format/leser.ts';
@@ -592,6 +593,17 @@ export function sendtSammeDag(u: Utledning): Map<string, Brevet[]> {
   return ut;
 }
 
+/** Dagen brevet ble sendt, slik avsenderen oppga den, eller dagen det ble sendt herfra. */
+export const dagenSendt = (b: Brevet): string =>
+  kalenderdag(b.sendt ?? b.registrert) ?? kalenderdag(b.registrert)!;
+
+/** Brevet var sendt på dagen saken leses (OV-U98). Uten en dag leses hele saken. */
+export const sendtPaaDagen = (b: Brevet, dag: string | null): boolean =>
+  !foerDagen(dag, dagenSendt(b));
+
+/** Dokumentene i saken, i rekkefølgen i journalen. */
+export const dokumentene = (u: Pick<Utledning, 'journal'>) => [...dokumenterI(u.journal)];
+
 /** En dato en part har oppgitt i et brev, med brevet den står i. */
 export interface OppgittDato {
   dato: string;
@@ -643,15 +655,6 @@ export const datoerISporet = (u: Utledning, spor: Spor) =>
   oppgitteDatoer(u).filter(
     (d) => d.spor.includes(spor) || (spor === 'vederlag' && d.spor.includes('forhold'))
   );
-
-/** TEs siste opplysning om når TE ble klar over forholdet (`sisteDatoopplysning`, MM-U59 punkt 10). */
-export function klarOverForholdet(u: Utledning): OppgittDato | null {
-  const o = sisteDatoopplysning(u, 'klar_over_forholdet');
-  const b = o && brevene(u).find((x) => x.id === o.dokument);
-  return o && b
-    ? { dato: o.dato, hva: o.felt, oppgittAv: 'TE', brev: ref(b), spor: ['forhold'] }
-    : null;
-}
 
 /** TEs opplysning om datoen etter VS-U26, i påberopelsen eller en korrigering (MM-U59 punkt 10). */
 export interface Datoopplysningen {
@@ -843,15 +846,6 @@ function lesDatorettingene(u: Utledning, gjelder: string): Datorettingene | null
     ],
   };
 }
-
-/**
- * Datoen som gjelder for varselet eller kravet `gjelder`, med brevet den kommer fra, når den er
- * rettet, ellers `null` (U-6, U-10).
- */
-export const rettetDato = (u: Utledning, gjelder: string): Rettetdato | null => {
-  const d = datorettingene(u, gjelder)?.datoene.at(-1);
-  return d?.retting ? d : null;
-};
 
 /**
  * Datoene under hvert brev i tråden (U-5 i BF-50): ved brevet med varselet eller kravet hvert

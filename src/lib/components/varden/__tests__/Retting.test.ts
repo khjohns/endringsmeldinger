@@ -269,14 +269,15 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
       minnebane({ sakstittel: 'Peleplanen' })
     );
     const u = await k.utledning();
-    const sendt = (d: string) => `Kravet ble sendt ${d}.`;
-    const linja = 'Datoen for varselet er 10. oktober 2026, rettet i brev 3.';
-    render(Varseldatoer, { u, spor: 'frist', sendt });
-    expect(screen.getByText(linja)).toBeTruthy();
+    const krav = u.spor.frist.gjeldendeKrav!.id;
+    const varslet = () => screen.getByText('Varslet').closest('.rad') as HTMLElement;
+    render(Varseldatoer, { u, spor: 'frist', krav });
+    expect(within(varslet()).getByText('10. oktober 2026')).toBeTruthy();
+    expect(within(varslet()).getByText('rettet i brev 3')).toBeTruthy();
     cleanup();
-    render(Varseldatoer, { u, spor: 'frist', sendt, svaretSendt: '2026-10-20' });
-    expect(screen.queryByText(linja)).toBeNull();
-    expect(screen.queryByText(/Datoen for varselet er/)).toBeNull();
+    render(Varseldatoer, { u, spor: 'frist', krav, svaretSendt: '2026-10-20' });
+    expect(within(varslet()).queryByText('10. oktober 2026')).toBeNull();
+    expect(within(varslet()).queryByText(/^rettet i/)).toBeNull();
   });
 
   it('som rader har en rettet varseldato en egen rad, og kravet står som «Kravet sendt» (#3016)', async () => {
@@ -286,7 +287,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
       minnebane({ sakstittel: 'Peleplanen' })
     );
     const u = await k.utledning();
-    render(Varseldatoer, { u, spor: 'frist', sendt: (d: string) => d, rader: true });
+    render(Varseldatoer, { u, spor: 'frist', krav: u.spor.frist.gjeldendeKrav!.id });
     const rader = [...document.querySelectorAll('.rad')].map((r) =>
       r.textContent!.replace(/\s+/g, ' ').trim()
     );
@@ -303,7 +304,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
       minnebane({ sakstittel: 'Operatunnelen' })
     );
     const u = await k.utledning();
-    render(Varseldatoer, { u, spor: 'frist', sendt: (d: string) => d, rader: true });
+    render(Varseldatoer, { u, spor: 'frist', krav: u.spor.frist.gjeldendeKrav!.id });
     const rader = [...document.querySelectorAll('.rad')].map((r) =>
       r.textContent!.replace(/\s+/g, ' ').trim()
     );

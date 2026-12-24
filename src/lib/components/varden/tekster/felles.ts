@@ -68,6 +68,12 @@ export const brevtittel = (b: { art?: Brevet['art']; brevtittel: string | null }
 export const brevref = (b: Brevref) =>
   b.nummer !== null ? `brev ${b.nummer}` : (b.omtale ?? `brevet registrert ${dato(b.registrert)}`);
 
+/** Brevet med dagen det ble sendt: «brev 3 av 2. november 2026». Omtalen har datoen selv (LV-U45). */
+export const brevrefMedDatoen = (b: Brevref, sendt: string) =>
+  b.nummer === null && b.omtale
+    ? b.omtale
+    : `${b.nummer === null ? 'brevet' : brevref(b)} av ${dato(sendt)}`;
+
 /**
  * Henvisningen med avsenderen: «brev 3 fra TE». Omtalen av registrert korrespondanse nevner
  * parten selv (LV-U45), så den står ikke to ganger.
