@@ -1,0 +1,10 @@
+const { sak } = await import(process.argv[2] + '/saken.ts');
+const u = (fra:string,dag:number,brev:string,...s:any[]) => s.map((x)=>({...x,fra,dag,brev}));
+const start = [...u('TE',110,'b0',{hva:'påberoper',versjon:'X1'}), ...u('TE',201,'b1',{hva:'krever',spor:'vederlag',versjon:'K1',poster:[{id:'P',krevd:300,varsler:['34.1.2:K1']}]}), ...u('BH',210,'b2',{hva:'svarer',om:{forholdet:'X1'},svar:'nei'}), ...u('TE',220,'b3',{hva:'godtar',om:{forholdet:'X1'}})];
+const ja={hva:'svarer',om:{forholdet:'X1'},svar:'ja'}, nei={...ja,svar:'nei'}, bel={hva:'svarer',om:{versjon:'K1',post:'P',forutsetter:[]},svar:250}, godtar={hva:'godtar',om:{versjon:'K1',post:'P',forutsetter:[]}};
+const vis=(n:string,b:any[])=>{const s=sak(b);console.log('\n'+n+'\n  forholdet:',s.forholdet,'| åpen:',s.aapen,'| vederlag:',JSON.stringify(s.vederlag))};
+vis('1. Bare 250 (forholdet ikke nevnt)',[...start,...u('BH',301,'b4',bel)]);
+vis('2. Bare 250, og TE godtar 250',[...start,...u('BH',301,'b4',bel),...u('TE',302,'b5',godtar)]);
+vis('3. Fortsatt nei, men 250 subsidiært, og TE godtar 250',[...start,...u('BH',301,'b4',nei,bel),...u('TE',302,'b5',godtar)]);
+vis('4. Ja til forholdet og 250, og TE godtar 250',[...start,...u('BH',301,'b4',ja,bel),...u('TE',302,'b5',godtar)]);
+vis('5. Som 2, og BH sier ja til forholdet 1.4',[...start,...u('BH',301,'b4',bel),...u('TE',302,'b5',godtar),...u('BH',401,'b6',ja)]);
