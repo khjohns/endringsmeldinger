@@ -12,6 +12,7 @@ const NAVN: Record<string, string | undefined> = {
   tittel: USENDT.felt.tittel,
   tekst: USENDT.felt.tekst,
   beskrivelse: USENDT.felt.beskrivelse,
+  pns: USENDT.felt.pns,
   begrunnelse: USENDT.felt.begrunnelse,
   begrunnelser: USENDT.felt.begrunnelse,
   grunnB: USENDT.felt.begrunnelse,

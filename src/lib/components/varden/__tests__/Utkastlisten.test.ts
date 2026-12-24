@@ -25,6 +25,7 @@ const forloepet = (forloep: string, punkt: string, part: Part) =>
 /** Åpner saken, og gir funksjonen som sender en kommando fra en annen økt og laster saken på nytt. */
 async function aapneSaken(start: Journalrad[], part: Part, spor: Spor) {
   let journal = start;
+  let aktiv = true;
   const kjernesak = lagKjernesak({
     sakId: 'sak-1',
     prosjektId: 'demo',
@@ -40,14 +41,21 @@ async function aapneSaken(start: Journalrad[], part: Part, spor: Spor) {
       kontraktsforkortelse: null,
       kan_foreslaa_sakskode: false,
       merking: MERKING,
+      kontrakt_aktiv: aktiv,
     }),
   });
   await kjernesak.last();
   render(Vardensak, { kjernesak, spor });
-  return async (fra: Part, kommando: unknown) => {
+  const imens = async (fra: Part, kommando: unknown) => {
     journal = skrevet(journal, fra, kommando);
     await kjernesak.last();
   };
+  return Object.assign(imens, {
+    kontraktenBlirInaktiv: async () => {
+      aktiv = false;
+      await kjernesak.last();
+    },
+  });
 }
 const panelet = () =>
   within(screen.getByRole('navigation', { name: 'Forholdet og kravene i saken' }));
@@ -251,5 +259,21 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
     );
     await fireEvent.click(screen.getByRole('button', { name: /^Send/ }));
     expect(await screen.findByText(MOTTATT.sakenEndret)).toBeVisible();
+  });
+
+  it('korrespondansen når kontrakten er blitt inaktiv (DL-U17)', async () => {
+    const saken = await aapneSaken(medGrunnlag, 'BH', 'forhold');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
+    await fireEvent.input(screen.getByRole('textbox', { name: /^Kort beskrivelse/ }), {
+      target: { value: 'E-posten.' },
+    });
+    await saken.kontraktenBlirInaktiv();
+    expect(
+      await screen.findByText(
+        'Kontrakten er inaktiv, så korrespondansen kan ikke legges til. Utkastet står til du forkaster det.'
+      )
+    ).toBeVisible();
+    expect(screen.getByRole('definition')).toHaveTextContent('E-posten.');
+    expect(screen.getByRole('link', { name: /^Tilbake til/ })).toBeVisible();
   });
 });

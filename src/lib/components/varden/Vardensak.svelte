@@ -407,6 +407,7 @@
    * eller svaret korrespondansen endres for, eller til brevet som legges til på nytt (U-12). */
   const NY = 'ny';
   const SVARET_FOER = 'svaret-foer';
+  const kanRegistrere = $derived(kjernesak.handlinger.includes('registrere_brev'));
   /** Det utkastet er, i forklaringen på at det ikke kan sendes. Ellers er det et brev. */
   const DET: Partial<Record<Art, keyof typeof USENDT.det>> = {
     forholdssvar: 'svar',
@@ -418,6 +419,7 @@
     vederlagskrav: 'krav',
     fristkrav: 'krav',
     vederlagsvarsel: 'varsel',
+    korrespondanse: 'korrespondanse',
   };
   // Ett i saken, på siden det sist ble åpnet fra.
   const I_SAKEN: readonly Art[] = ['innlegg', 'korrigering', 'kunnskapsdato', 'retting'];
@@ -473,7 +475,7 @@
       foelgSaken(valgtUtkast);
     }
     // Er korrespondansen ikke ferdig endret, fortsetter parten der.
-    const x = finn('korrespondanse', valgtUtkast.id) ?? valgtUtkast;
+    const x = (kanAapnes(valgtUtkast) && finn('korrespondanse', valgtUtkast.id)) || valgtUtkast;
     x.spor = valgt;
     utkastene = [x, ...utkastene.filter((y) => y.id !== x.id)];
     tilArbeid({ art: 'utkast', id: x.id });
@@ -979,7 +981,7 @@
       vises: (x) =>
         noekler.some((n) => kjernesak.handlinger.includes(n)) ||
         // Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`, #2104).
-        (!!x.lagtTil && !!u?.spor[spor].gjeldendeKrav && !erTrukket(u, 'forhold')),
+        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !erTrukket(u, 'forhold')),
     };
   }
   /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */
@@ -1033,7 +1035,7 @@
       // OV-U79, OV-U80: korrespondanse parten har sendt utenfor løsningen (arbeidsvalget 16.11, #807).
       noekler: ['registrere_brev'],
       aapne: () => aapneKorrespondansen(NY),
-      vises: () => true,
+      vises: () => kanRegistrere,
       skjema: korrespondanse,
     },
     innlegg: {
@@ -1183,7 +1185,7 @@
           forklaring: USENDT.forklaring(
             aarsaken(aapent),
             USENDT.det[bareVarselet(aapent) ? 'varsel' : (DET[aapent.art] ?? 'brev')],
-            !!aapent.lagtTil
+            !!aapent.lagtTil || aapent.art === 'korrespondanse'
           ),
         }
       : null
@@ -2048,7 +2050,7 @@
       {#if !kjernesak.kontraktAktiv}<div class="melding">
           <Melding art="info" levende={false}>{SAKEN.kontraktInaktiv}</Melding>
         </div>{/if}
-      {#if arbeid.art === 'kontroll' || (aapent && aapent.art !== 'korrespondanse')}
+      {#if arbeid.art === 'kontroll' || (aapent && (usendt || aapent.art !== 'korrespondanse'))}
         {@const kontroll = arbeid.art === 'kontroll' ? arbeid : null}
         {@const underSending = !!kontroll && sendes?.kommando === kontroll.kommando}
         {@const maal = kontroll && !underSending ? kontroll.tilbakeTil : SAKSDELEN[valgt]}

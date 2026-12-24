@@ -705,6 +705,17 @@ describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
     expect(await screen.findByText(KAN_IKKE('legges til'))).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Forkast utkast' })).toBeTruthy();
   });
+
+  it('«Se utkastet» viser svaret også når parten var i gang med å endre korrespondansen', async () => {
+    const { trekk } = await saken();
+    await leggTil();
+    await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.endre }));
+    await tilVederlaget();
+    await trekk();
+    await tilForholdet();
+    await fireEvent.click((await screen.findAllByRole('button', { name: 'Se utkastet' })).at(-1)!);
+    expect(await screen.findByText(KAN_IKKE('legges til'))).toBeTruthy();
+  });
 });
 
 describe('vederlagskravet lagt til, sendt før det registrerte varselet etter punkt 34.1.3 (#2425)', () => {

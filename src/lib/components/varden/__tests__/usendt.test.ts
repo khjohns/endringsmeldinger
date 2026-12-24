@@ -29,8 +29,13 @@ it('begrunnelsen per punkt og forbeholdet i et svar', () => {
 
 it('kravpostene i et krav, uten nøkler, beløp og datoer', () => {
   const v = valgFraKravet(null);
-  v.poster = [{ ...nyKravpost(v), form: 'tilbud', beloep: '10 000', beskrivelse: 'Riving' }];
-  expect(tekstene(v)).toEqual([{ navn: 'Beskrivelse', tekst: 'Riving' }]);
+  v.poster = [
+    { ...nyKravpost(v), form: 'tilbud', beloep: '10 000', beskrivelse: 'Riving', pns: '02.1' },
+  ];
+  expect(tekstene(v)).toEqual([
+    { navn: 'Beskrivelse', tekst: 'Riving' },
+    { navn: 'PNS', tekst: '02.1' },
+  ]);
 });
 
 it('beskrivelsen av korrespondansen svaret legges til fra, og ingenting i et tomt utkast', () => {
