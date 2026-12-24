@@ -82,6 +82,10 @@ export interface SendtBrev {
 const tekstenI = (avsnitt: readonly Avsnitt[]) =>
   JSON.stringify(avsnitt.map((a) => [a.laast, a.utdypning ?? null]));
 
+/** Valgene brevet lages av. En opplasting som feilet, er ikke med i brevet. */
+const valgeneI = (x: Pick<Utkast, 'valg'>) =>
+  JSON.stringify(x.valg, (felt, v: unknown) => (felt === 'opplasting' ? undefined : v));
+
 export const sendtBrevet = (
   x: Pick<Utkast, 'valg'>,
   k: { avsnitt: readonly Avsnitt[]; kommando: Record<string, unknown> },
@@ -90,7 +94,7 @@ export const sendtBrevet = (
   versjon,
   tekst: tekstenI(k.avsnitt),
   type: k.kommando.type,
-  valg: JSON.stringify(x.valg),
+  valg: valgeneI(x),
 });
 
 /**
@@ -104,13 +108,20 @@ export function erLagret(
 ): boolean {
   const rad = journal.find((r) => r.versjon === versjon + 1);
   const avsnitt = rad && brevtekstI(rad);
-  return !!avsnitt && tekstenI(avsnitt) === tekst && JSON.stringify(x.valg) === valg;
+  return !!avsnitt && tekstenI(avsnitt) === tekst && valgeneI(x) === valg;
 }
 
-/** En opplasting som var i gang da siden ble lukket, er avbrutt. */
-export function medTomOpplasting(x: Utkast): Utkast {
+/** Opplastingen går i den åpne fanen, og lagres ikke med utkastet. */
+export function utenOpplasting(x: Utkast): Utkast {
   if (x.valg && 'opplasting' in x.valg)
     x.valg.opplasting = { venter: [], feil: [] } satisfies Opplastingsstatus;
+  return x;
+}
+
+/** Utkastet fra en annen fane, med opplastingen som går i denne. */
+export function medOpplastingen(x: Utkast, her: Utkast): Utkast {
+  if (x.valg && 'opplasting' in x.valg && her.valg && 'opplasting' in her.valg)
+    x.valg.opplasting = her.valg.opplasting;
   return x;
 }
 

@@ -18,6 +18,16 @@ it('utkastet er sendt når hendelsen rett etter har den samme teksten', () => {
   expect(erLagret(sendt, medVederlag)).toBe(true);
 });
 
+it('utkastet er sendt også når en opplasting feilet i skjemaet', () => {
+  const valg = (feil: string[]) => ({ tekst: 'Riving', opplasting: { venter: [], feil } }) as never;
+  const brevet = sendtBrevet(
+    { valg: valg(['Filen er for stor.']) },
+    { avsnitt: siste.data.brevtekst as Avsnitt[], kommando: { type: 'krav' } },
+    medGrunnlag.at(-1)!.versjon
+  );
+  expect(erLagretMed({ valg: valg([]) }, brevet, medVederlag)).toBe(true);
+});
+
 it.each([
   ['ingen hendelse er kommet til', sendt, medGrunnlag],
   [

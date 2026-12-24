@@ -143,9 +143,10 @@
   import {
     eldreUtkast,
     erLagret,
-    medTomOpplasting,
+    medOpplastingen,
     sendtBrevet,
     skalLagres,
+    utenOpplasting,
     type Art,
     type SendtBrev,
     type Skjemaart,
@@ -496,12 +497,14 @@
     tilArbeid({ art: 'utkast', id: x.id });
   }
 
+  /** Den andre fanen har en nyere sak. Skjemaet kan ikke endres før saken er hentet her også. */
+  const foelgerNyereSak = (x: Utkast) => !!u && (x.saksversjon ?? 0) > u.versjon;
   /**
    * Utkastet følger svaret eller kravet som gjelder i sporet nå. Det parten har fylt ut, står
    * (svarene på spørsmål 52 og 53 i #1065). Et utkast som følger en nyere sak i en annen fane, står.
    */
   function foelgSaken(x: Utkast) {
-    if (!u || (x.saksversjon ?? 0) > u.versjon) return;
+    if (!u || foelgerNyereSak(x)) return;
     x.saksversjon = u.versjon;
     if (erSvar(x)) oppdaterErstatter(x);
     const sendt = x.lagtTil?.korrespondanse.dato || null;
@@ -917,7 +920,7 @@
         kjernesak.fjernFeil();
         return sendt(k);
       }
-      x.sendes = undefined;
+      x.sendes = sendtFoer;
     }
     const iBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (kjernesak.feil && !iBrevet) melding = { tekst: kjernesak.feil, art: 'feil' };
@@ -1199,7 +1202,7 @@
       for (const x of [...utkastene]) {
         vedleggene.gjenoppta(x);
         try {
-          oppdater(medTomOpplasting(x));
+          oppdater(utenOpplasting(x));
         } catch (e) {
           // Et utkast med ødelagt innhold hindrer ikke resten av saken.
           console.error(e);
@@ -1224,14 +1227,15 @@
       }
       if (naa && document.hasFocus()) return;
       vedleggene.gjenoppta(utkast);
-      // Opplastingen går i den andre fanen.
-      medTomOpplasting(utkast);
-      if (naa) Object.assign(naa, utkast);
+      if (naa) Object.assign(naa, medOpplastingen(utkast, naa));
       else utkastene.push(utkast);
+      if (foelgerNyereSak(utkast)) void kjernesak.last();
       oppdater(utkastet(id)!);
     })
   );
-  $effect(() => lager?.lagre($state.snapshot(utkastene.filter(skalLagres)) as Utkast[]));
+  $effect(() =>
+    lager?.lagre(($state.snapshot(utkastene.filter(skalLagres)) as Utkast[]).map(utenOpplasting))
+  );
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
   // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
   // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
@@ -2219,7 +2223,7 @@
       {:else if aktivt}
         <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->
         {#each [aktivt] as x (x.id)}
-          <div class="skjemaet" inert={erLaast(x)}>
+          <div class="skjemaet" inert={erLaast(x) || foelgerNyereSak(x)}>
             {@render (skjemaene[x.art] as Skjema<Skjemaart>).skjema(u, x)}
           </div>
         {/each}
