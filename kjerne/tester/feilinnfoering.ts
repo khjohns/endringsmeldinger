@@ -13094,6 +13094,45 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['      if (sine.length > foer) return;\n', '']],
     mal: ['linjen nevner innsigelsen etter punkt 34.3.3 ved kravposten'],
   },
+  {
+    id: 'F3375a',
+    feilklasse:
+      'et svar lagt til viser datoen fra en korrigering sendt etter svaret (OV-U98, G-10 i BF-52)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [
+      [
+        '!foerDagen(p.dag, datoenDetBleSendt(p.saken, o))',
+        '!foerDagen(null, datoenDetBleSendt(p.saken, o))',
+      ],
+    ],
+    mal: ['er for et brev lagt til den siste opplysningen sendt til og med dagen'],
+  },
+  {
+    id: 'F3375b',
+    feilklasse: 'skjemaet viser datoen for et annet varsel enn det første (VS-U86, VS-U98)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [
+      [
+        'utsagnetMedDatoen(p, varsel)',
+        'utsagnetMedDatoen(p, p.saken.spor.vederlag.varsler[hjemmel]?.id ?? varsel)',
+      ],
+    ],
+    mal: ['har varselet som ble sendt først, og kravet'],
+  },
+  {
+    id: 'F3375c',
+    feilklasse: 'et svar lagt til viser brevet med en retting sendt etter svaret (MM-U59 punkt 8)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [['sisteRettingFor(p.rettinger, id)', 'sisteRettingFor(p.saken.rettinger, id)']],
+    mal: ['har datoen etter rettingen og brevet med den'],
+  },
+  {
+    id: 'F3375d',
+    feilklasse: 'kravet vises som varselet etter punkt 34.1.2 i en sak om en endring (OV-U15)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [["hjemmel === '34.1.2' && varselEtter3412KrevesIkke(p)", 'false']],
+    mal: ['er bare et eget varsel når saken gjelder en endring'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

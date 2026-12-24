@@ -644,15 +644,6 @@ export const datoerISporet = (u: Utledning, spor: Spor) =>
     (d) => d.spor.includes(spor) || (spor === 'vederlag' && d.spor.includes('forhold'))
   );
 
-/** TEs siste opplysning om når TE ble klar over forholdet (`sisteDatoopplysning`, MM-U59 punkt 10). */
-export function klarOverForholdet(u: Utledning): OppgittDato | null {
-  const o = sisteDatoopplysning(u, 'klar_over_forholdet');
-  const b = o && brevene(u).find((x) => x.id === o.dokument);
-  return o && b
-    ? { dato: o.dato, hva: o.felt, oppgittAv: 'TE', brev: ref(b), spor: ['forhold'] }
-    : null;
-}
-
 /** TEs opplysning om datoen etter VS-U26, i påberopelsen eller en korrigering (MM-U59 punkt 10). */
 export interface Datoopplysningen {
   /** Påberopelsen eller korrigeringen med opplysningen, som handlingen `korrigere:<id>` viser til. */
@@ -843,15 +834,6 @@ function lesDatorettingene(u: Utledning, gjelder: string): Datorettingene | null
     ],
   };
 }
-
-/**
- * Datoen som gjelder for varselet eller kravet `gjelder`, med brevet den kommer fra, når den er
- * rettet, ellers `null` (U-6, U-10).
- */
-export const rettetDato = (u: Utledning, gjelder: string): Rettetdato | null => {
-  const d = datorettingene(u, gjelder)?.datoene.at(-1);
-  return d?.retting ? d : null;
-};
 
 /**
  * Datoene under hvert brev i tråden (U-5 i BF-50): ved brevet med varselet eller kravet hvert

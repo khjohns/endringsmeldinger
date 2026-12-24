@@ -949,7 +949,7 @@
         {@const justeringen = forutsetningene(p, 'justering')}
         {#snippet foranVarselet()}
           {@const eldre = varseletIEldreKrav(p)}
-          {#if eldre}<Datoer linjer={[{ tekst: eldre }]} />{/if}
+          {#if eldre}<Datoer tekst={eldre} />{/if}
           <Gjelderhvis
             id={`${uid}-varsel-${p.betegnelse}-forutsetninger`}
             liste={varselet}
@@ -1015,14 +1015,7 @@
         tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
-        <Varseldatoer
-          {u}
-          spor="vederlag"
-          krav={krav.id}
-          sendt={SKJEMA.kravSendt}
-          svaretSendt={sendt}
-          rader
-        />
+        <Varseldatoer {u} spor="vederlag" krav={krav.id} svaretSendt={sendt} />
         <Gjelderhvis
           id={`${uid}-itide-forutsetninger`}
           liste={iPosten(grunnene)}

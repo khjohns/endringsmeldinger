@@ -81,16 +81,6 @@ export const SKJEMA = haerdet({
   // Standpunktet til varselet i leselinja og panelet før brevet kan lages (#3021).
   komITide: 'Kom i tide',
   komForSent: 'Kom for sent',
-  klarOver: (d: string, b: Brevref) =>
-    `Totalentreprenøren oppgir at totalentreprenøren ble klar over forholdet ${dato(d)} (${brevref(b)}).`,
-  // For registrert korrespondanse har omtalen datoen totalentreprenøren oppgir, og avstanden regnes til den
-  // (LV-U45, #1596).
-  kravSendt: (d: string, b: Brevref) =>
-    b.omtale && b.art === 'registrert'
-      ? `Kravet om vederlagsjustering står i ${b.omtale}.`
-      : `Kravet om vederlagsjustering ble sendt ${dato(d)} (${brevref(b)}).`,
-  avstand: (dager: number) =>
-    `${dager} kalenderdager fra datoen totalentreprenøren oppgir til kravet ble sendt.`,
   // Varselet etter punkt 34.1.2 og 34.1.3 annet ledd i svaret på vederlagskravet, og etter punkt
   // 33.4 i svaret på fristkravet: vilkåret i spørsmålet og virkningen i svaret (#3016, #3018).
   varsletUtenOpphold: UTEN_OPPHOLD,
@@ -351,10 +341,6 @@ export const VARSELSVARET = haerdet({
  * står i `SKJEMA`.
  */
 export const FRISTSVAR = haerdet({
-  kravSendt: (d: string, b: Brevref) =>
-    b.omtale && b.art === 'registrert'
-      ? `Kravet om fristforlengelse står i ${b.omtale}.`
-      : `Kravet om fristforlengelse ble sendt ${dato(d)} (${brevref(b)}).`,
   foresporselSpoersmaal: 'Kom svaret på forespørselen om dagene i tide?',
   foresporselITide: 'Svarte i tide',
   foresporselForSent: 'Svarte for sent',

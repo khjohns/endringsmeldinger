@@ -108,6 +108,7 @@ export {
   slikDenVises,
   varseletMedId,
 };
+export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './varselsdatoene.ts';
 
 export type Statuskode =
   | 'kan_ikke_utledes'

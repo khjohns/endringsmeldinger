@@ -10,7 +10,8 @@
   import { SVARTITTEL_PAA_VARSELET } from '#kjerne/frosset/brevtittel.ts';
   import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-  import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sakenNaa, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { datertMedBrev, rettingslinja } from './varselsdatoene';
   import {
     iKjedenTil,
     innsigelsenGjelderIkke,
@@ -38,14 +39,7 @@
     varseletISvaret,
     type Varselsvalg,
   } from './kommandoer';
-  import {
-    brevMedUtsagn,
-    brevene,
-    brevet,
-    rettetDato,
-    standpunktene,
-    standpunktetMedBrevet,
-  } from './lesing';
+  import { brevMedUtsagn, brevene, brevet, standpunktene, standpunktetMedBrevet } from './lesing';
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
@@ -60,7 +54,6 @@
     grunntekst,
     HANDLINGENE,
     leselinjene,
-    RETTING,
     SKJEMA,
     SVARSKJEMA,
     VARSELSVARET,
@@ -102,7 +95,7 @@
   const hjemmel = $derived(varselet.hjemmel);
   const spor = $derived(VARSELSPOR[hjemmel]);
   // U-6 i BF-50: datoen som gjelder for varselet etter en retting, med brevet den kommer fra.
-  const rettet = $derived(rettetDato(u, varselet.id));
+  const rettet = $derived(rettingslinja(datertMedBrev(sakenNaa(u), varselet.id)));
   // Brevet svaret gjelder: kravversjonen når kravet selv er varselet (VS-U96 punkt 38).
   const varselbrevet = $derived(brevMedUtsagn(u, varselet.kravversjon ?? varselet.id));
   const foer = $derived(standpunktetMedBrevet(u, varselet.foer));
@@ -379,7 +372,7 @@
       {/if}
     {/snippet}
     {#snippet foranVarselet()}
-      {#if rettet}<p class="rettet">{RETTING.iSvaret(rettet, 'varselet')}</p>{/if}
+      {#if rettet}<p class="rettet">{rettet}</p>{/if}
       <Gjelderhvis
         id={`${uid}-varsel-forutsetninger`}
         liste={varseletGjelderHvis}

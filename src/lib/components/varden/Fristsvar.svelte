@@ -757,14 +757,7 @@
         tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
-        <Varseldatoer
-          {u}
-          spor="frist"
-          krav={krav.id}
-          sendt={FRISTSVAR.kravSendt}
-          svaretSendt={sendt}
-          rader
-        />
+        <Varseldatoer {u} spor="frist" krav={krav.id} svaretSendt={sendt} />
         <Gjelderhvis id={`${uid}-varsel-forutsetninger`} liste={grunnene} punkt={forutsetning} />
         {#if innsigelsen}
           <Varselstandpunkt
