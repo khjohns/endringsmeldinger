@@ -3517,7 +3517,7 @@
     {
       "id": "GR-30",
       "tilfelle": "Byggherren har svart på grunnlaget og vederlaget. TE sender en ny grunnlagsversjon, og et svar på den forrige grunnlagsversjonen lagres etter den.",
-      "forventet": "Svaret på vederlaget viser til grunnlagsversjonen det ble regnet mot. Mens den nye grunnlagsversjonen venter på svar, er vederlaget subsidiært etter grunnlagssvaret som sist gjaldt: gjeldende svar på den seneste besvarte versjonen i kravkjeden, fra og med versjonen svaret ble regnet mot, også når det svaret er revidert eller lagret sent. Er grunnlaget besvart igjen etter den versjonen, går subsidiariteten ikke tilbake til et eldre grunnlagssvar når TE sender enda en versjon. Rekkefølgen i journalen avgjør ikke hvilket grunnlagssvar som gjelder. Svarer byggherren på den nye grunnlagsversjonen, gjelder det svaret.",
+      "forventet": "Svaret på vederlaget viser til grunnlagsversjonen det ble regnet mot. Mens den nye grunnlagsversjonen venter på svar, er vederlaget subsidiært etter grunnlagssvaret som sist gjaldt: gjeldende svar på den seneste besvarte versjonen i kravkjeden, fra og med versjonen svaret ble regnet mot, også når det svaret er revidert eller lagret sent. Er grunnlaget besvart igjen etter den versjonen, går subsidiariteten ikke tilbake til et eldre grunnlagssvar når TE sender enda en versjon. Det gjelder også når påberopelsen svaret ble regnet mot, er falt bort og grunnlaget er påberopt på nytt. Et krav som er falt bort, følger ikke svaret på en påberopelse sendt etterpå. Rekkefølgen i journalen avgjør ikke hvilket grunnlagssvar som gjelder. Svarer byggherren på den nye grunnlagsversjonen, gjelder det svaret.",
       "bh_standpunkt": "Standpunktene i svaret på grunnlaget.",
       "rettslig_virkning": "Om svaret på vederlaget er subsidiært, er en relasjon mellom brevene som utledes ved lesing og lagres ikke.",
       "rettidighet": "—",
@@ -3525,11 +3525,14 @@
       "kilder": [
         "HF-U1",
         "GR-U1",
-        "GR-U4"
+        "GR-U4",
+        "GR-U34",
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/utledning/utled.ts#utledSporene",
+        "kjerne/utledning/utfylling.ts#settSubsidiaer",
         "kjerne/utledning/gjeldende.ts#ikkeErstattet",
         "kjerne/spor/forhold/frysing.ts#grunnerFraForholdet"
       ]
