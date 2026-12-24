@@ -1383,8 +1383,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     const klokka = performance.now.bind(performance);
     const klokke = vi.spyOn(performance, 'now');
     try {
-      await expect(
-        behandleEnHendelse(
+      expect(
+        await behandleEnHendelse(
           senere(FORSOEK, {
             ...avh,
             innboks: {
@@ -1396,11 +1396,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
             },
           })
         )
-      ).rejects.toThrow('Leasen er ikke fornyet');
+      ).toBe(true);
     } finally {
       klokke.mockRestore();
     }
     expect(await utfallFor(id)).toEqual([]);
+    // Forsøket er lagret, så hendelsen venter og stenger ikke innboksen for de andre (#963).
+    expect(await forsoekFor(id)).toBe(FORSOEK);
+    expect(await behandleEnHendelse(avh)).toBe(false);
     expect(await behandleEnHendelse(senere(FORSOEK))).toBe(true);
     expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
   });
