@@ -3,7 +3,12 @@
  * bestemmelsene (`tidligereInnsigelser`).
  */
 
-import { erKravpostvarselhjemmel, type Innsigelseshjemmel, type Spor } from '#kjerne/typer.ts';
+import {
+  erKravpostvarselhjemmel,
+  type Innsigelseshjemmel,
+  type Spor,
+  type Standpunkt,
+} from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   innsigelsenSomHindrer,
@@ -63,6 +68,17 @@ export function innsigelsenSomGisOpp<T extends TidligereInnsigelse>(
 ): T | null {
   const x = innsigelsenSomHindrer(innsigelsene);
   return iTide === true && x?.iTideBetyr === 'gir_opp' ? x : null;
+}
+
+/** Linjen i «Punktene i brevet» når standpunktet gir opp en innsigelse (VS-U137 punkt 12), ellers `null`. */
+export function oppgivelsen(
+  s: Standpunkt,
+  innsigelsene: readonly Innsigelsesvisning[]
+): string | null {
+  if (s.art !== 'rettidighet') return null;
+  const gjelder = erKravpostvarselhjemmel(s.hjemmel) ? s.gjelder : undefined;
+  const x = innsigelsenSomGisOpp(s.iTide, innsigelseneVed(innsigelsene, s.hjemmel, gjelder));
+  return x && oppgivelsestekst(s.hjemmel, x.brev, true);
 }
 
 /**

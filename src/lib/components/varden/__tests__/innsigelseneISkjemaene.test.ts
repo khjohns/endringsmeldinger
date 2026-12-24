@@ -203,6 +203,29 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     }
   );
 
+  it.each([
+    ['34.3.3', 'P1', 'Svaret gjentar innsigelsen.'],
+    ['34.4', 'P1', 'Svaret gjentar innsigelsen.'],
+    ['34.3.3', 'P3', 'for P1 Arbeid 1.'],
+    ['34.4', 'P3', 'med P1 Arbeid 1 ble igangsatt.'],
+  ] as const)(
+    '§ %s, kravet har bare %s: innsigelsen for P2 vises sammen med den byggherren svarer på (VS-U137 punkt 5)',
+    async (hjemmel, post, slutten) => {
+      const f = forloep(hjemmel);
+      f.krav({ P1: 'varselet', P2: 'annet varsel' });
+      const dokument = f.svar({ P1: 'for sent', P2: 'for sent' });
+      const dag = dagenTil(f.s);
+      f.krav({ [post]: 'varselet' });
+      const u = await svarskjemaet({ s: f.s, dokument, dag }, hjemmel);
+      const linjene = [...innsigelsene()[0]!.querySelectorAll('p')].map(tekst);
+      expect(linjene).toHaveLength(2);
+      const brev = `gjeldende i brev ${brevet(u, dokument)!.nummer} av`;
+      for (const x of linjene) expect(x).toContain(brev);
+      expect(linjene[0]).toMatch(new RegExp(`P2 Arbeid 2.* Innsigelsen gjelder ikke ${post}\\.$`));
+      expect(linjene[1]!.endsWith(slutten)).toBe(true);
+    }
+  );
+
   it('§ 33.4: står innsigelsen etter en e-post fra samme dag med «i tide», fylles ikke oppgivelsen ut i det neste svaret (OV-U104, VS-U137 punkt 3 og 14)', async () => {
     const { s, dokument, dag, nyVersjon } = forSent('33.4', true);
     nyVersjon();

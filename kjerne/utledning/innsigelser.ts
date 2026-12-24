@@ -334,8 +334,8 @@ const sammeInnsigelse = (a: Uttalelsen, b: Uttalelsen): boolean =>
   sammeVarsel(a, b) && a.foerst.s.dokument === b.foerst.s.dokument;
 
 /**
- * Innsigelsene ved hvert varsel et nytt svar tar stilling til, for alle bestemmelsene: den som står eller
- * byggherren må ta stilling til, og ellers dem etter samme bestemmelse som ikke gjelder noe varsel i svaret.
+ * Innsigelsene ved hvert varsel et nytt svar tar stilling til, for alle bestemmelsene: dem etter samme
+ * bestemmelse som ikke gjelder noe varsel i svaret, og til slutt den som står eller byggherren må ta stilling til.
  */
 export function tidligereInnsigelser(
   paaDagen: SakenPaaDagen,
@@ -381,11 +381,13 @@ export function tidligereInnsigelser(
         : p.saken.elementer[v.varsel].hendelse,
   });
   return varslene.flatMap((v) => {
-    if (v.vurdert) return [vist(v, v.vurdert.innsigelsen, v.vurdert.utfall)];
     const her = medFristen(p, v);
-    return utenVarsel
-      .filter((x) => x.hjemmel === v.hjemmel && !sammeVarsel(x, her) && !sammeFrist(x, her))
-      .map((x) => vist(v, x, 'vises'));
+    return [
+      ...utenVarsel
+        .filter((x) => x.hjemmel === v.hjemmel && !sammeVarsel(x, her) && !sammeFrist(x, her))
+        .map((x) => vist(v, x, 'vises')),
+      ...(v.vurdert ? [vist(v, v.vurdert.innsigelsen, v.vurdert.utfall)] : []),
+    ];
   });
 }
 

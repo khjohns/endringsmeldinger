@@ -27,7 +27,7 @@
   import Stoettekort from './Stoettekort.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
-  import { innsigelseneISkjemaet, innsigelseneVed } from './innsigelser';
+  import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     kravetIKortform,
@@ -67,7 +67,6 @@
     VARSELSVARET,
     VEDERLAGET,
     innsigelsenOmVarselet,
-    oppgivelsestekst,
     standpunkttekst,
   } from './tekster';
 
@@ -160,7 +159,6 @@
         )?.vilkaar ?? []);
   const varseletGjelderHvis = $derived(gjelderHvis('rettidighet'));
   const justeringenGjelderHvis = $derived(gjelderHvis('justering'));
-  const oppgir = $derived(iTide === true && foer?.iTide === false && foer.brev ? foer : null);
 
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
@@ -174,13 +172,9 @@
           heller: l.heller,
         };
       const s = l.standpunkt;
-      const tekst =
-        s.art === 'rettidighet' && s.hjemmel === hjemmel && oppgir
-          ? oppgivelsestekst(hjemmel, oppgir.brev!, true)
-          : standpunkttekst(s, true);
       return {
         punkt: s.art === 'rettidighet' ? s.hjemmel : 'justering',
-        tekst,
+        tekst: oppgivelsen(s, innsigelsene) ?? standpunkttekst(s, true),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,

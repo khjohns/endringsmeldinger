@@ -28,11 +28,12 @@
     <!-- To innsigelser kan stå i samme brev, så brevet er ikke nøkkelen. -->
     {#each innsigelsene as x, i (i)}
       {@const teksten = SKJEMA.tidligereInnsigelse(x)}
-      <p aria-live={svaret === undefined ? undefined : 'polite'}>
+      {@const paaSvaret = x.utfall === 'vises' ? undefined : svaret}
+      <p aria-live={paaSvaret === undefined ? undefined : 'polite'}>
         {#if tittel && i === 0}<strong>{tittel}</strong>{/if}
         {teksten.foer}
         {#if teksten.kravposter}<em>{teksten.kravposter}</em>{/if}{teksten.etter}
-        {svaret ?? SKJEMA.innsigelsenGjaldt(x)}
+        {paaSvaret ?? SKJEMA.innsigelsenGjaldt(x)}
       </p>
     {/each}
   </div>

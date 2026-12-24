@@ -24,7 +24,7 @@
   import Svarskjema from './Svarskjema.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
   import { uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
-  import { innsigelseneISkjemaet, innsigelseneVed } from './innsigelser';
+  import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     kravetIKortform,
@@ -158,7 +158,7 @@
           post.betegnelse,
           uavklart.gjaldt === 'annet_varsel'
         )
-      : standpunkttekst(s, true);
+      : (oppgivelsen(s, innsigelsene) ?? standpunkttekst(s, true));
   };
 
   const linjer = $derived(

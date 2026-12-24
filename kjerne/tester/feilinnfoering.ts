@@ -13014,6 +13014,16 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['§ 33.4: «i tide» gir opp innsigelsen bare når kjernen gjør det'],
   },
+  {
+    id: 'F3454h',
+    feilklasse:
+      'innsigelsen som ikke gjelder kravposten, vises ikke når en annen står eller må tas stilling til (VS-U137 punkt 5)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['      ...utenVarsel\n', '      ...(v.vurdert ? [] : utenVarsel)\n']],
+    mal: [
+      '§ 34.3.3: innsigelsen som ikke gjelder kravposten, vises også når en annen står eller må tas stilling til',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

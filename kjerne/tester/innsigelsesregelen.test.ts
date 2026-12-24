@@ -876,6 +876,32 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
     }
   );
 
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: innsigelsen som ikke gjelder kravposten, vises også når en annen står eller må tas stilling til',
+    (hjemmel) => {
+      for (const [andre, utfall] of [
+        ['P1', 'staar'],
+        ['P3', 'ta_stilling'],
+      ] as const) {
+        const f = forloep(hjemmel);
+        f.krav({ P1: 'varselet', P2: 'annet varsel' });
+        f.svar({ P1: 'for sent', P2: 'for sent' });
+        f.krav({ [andre]: 'varselet' });
+        const innsigelsene = tidligereInnsigelser(sakenNaa(f.s.u()), 'vederlag');
+        expect(
+          innsigelsene.map((x) => [
+            x.utfall,
+            x.gjortGjeldendeFor.map(f.navnet),
+            f.navnet(x.gjelder),
+          ])
+        ).toEqual([
+          ['vises', ['P2'], andre],
+          [utfall, ['P1'], andre],
+        ]);
+      }
+    }
+  );
+
   it.each(FELLESBESTEMMELSENE)(
     '§ %s: en innsigelse byggherren har gjentatt, vises med brevet og dagen den først ble gjort gjeldende',
     (hjemmel) => {

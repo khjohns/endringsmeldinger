@@ -741,7 +741,7 @@ export const varseletIPosten = (v: Varslenesvalg, p: VarseletIPosten): boolean |
   standpunktetIValget(
     postvarselvalget(v, p.post.id).varsletITide,
     p.foer?.iTide === false,
-    p.hjemmel === '34.4'
+    p.hjemmel === '34.4' && !p.uavklart
   );
 
 const justeringIPosten = (v: Varslenesvalg, p: VarseletIPosten): boolean | null =>

@@ -499,6 +499,8 @@ export interface VarseletIPosten {
   hjemmel: Kravpostvarselhjemmel;
   /** Byggherrens siste standpunkt til varselet for posten, slik kjernen leser det. */
   foer: StandpunktTilVarselet | null;
+  /** Byggherren må ta stilling til om en innsigelse gjelder posten (VS-U137 punkt 10). */
+  uavklart: boolean;
 }
 
 /** Varslene i vederlagskravet byggherren kan svare bare på (`varsleneIVederlagskravet`). */
@@ -534,6 +536,7 @@ export function varsleneIVederlagskravet(
   const krav = u.spor.vederlag.krav.find((k) => k.id === gjelder);
   if (!v || !('poster' in v) || !krav) return null;
   const foer = standpunkteneTilVarslene(sakenNaa(u));
+  const uavklarte = uavklarteInnsigelser(sakenNaa(u), 'vederlag');
   const poster = kravposterI(krav).flatMap((post) => {
     const p = v.poster.find((x) => x.id === post.id);
     return p
@@ -542,6 +545,7 @@ export function varsleneIVederlagskravet(
             post,
             hjemmel: p.hjemmel,
             foer: foer.find((x) => x.gjelder === post.id && x.hjemmel === p.hjemmel) ?? null,
+            uavklart: uavklarte.some((x) => x.gjelder === post.id && x.hjemmel === p.hjemmel),
           },
         ]
       : [];

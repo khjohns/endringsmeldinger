@@ -119,7 +119,7 @@
 </script>
 
 {#snippet uavklartValget(x: Innsigelsesvisning)}
-  <TidligereInnsigelse id={`${varselId}-standpunkt`} innsigelsene={[x]} tittel={varselTittel} />
+  <TidligereInnsigelse id={`${varselId}-standpunkt`} {innsigelsene} tittel={varselTittel} />
   <Valg
     navn={varselId}
     spoersmaal={SKJEMA.uavklart.spoersmaal(post, x.gjaldt, x.varselbrev)}
