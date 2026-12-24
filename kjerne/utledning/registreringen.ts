@@ -26,6 +26,7 @@ import { datoenDetBleSendt } from './dagene.ts';
 import {
   kravversjoneneKravetProevesMot,
   kravversjonenGjaldt,
+  paaberopelsenPaaDagen,
   sendtFoerGjeldendeSvar,
   sendtFoerSisteKrav,
   svaretKunneGodtas,
@@ -336,6 +337,8 @@ function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Stri
     const krav = [...kjede, ...kravUtenforRekken].find((k) => k.id === s.gjelder);
     const sendt = dag(s.id);
     const medSvaret = (med: string) => samme(s.id, med);
+    // OV-U104: dagen sammenliknes med påberopelsen svaret regnes mot.
+    if (erKravspor(s.spor)) paaberopelsenPaaDagen(sakenPaaDagen(u, sendt), medSvaret);
     // OV-U32, OV-U104: dagen sammenliknes med svarene på forholdet lagene regnes fra (#2057).
     // Med svaret på forholdet i samme brev regnes lagene fra det, uten å sammenlikne dagene (OV-U32).
     if (erKravspor(s.spor) && !forholdIBrevet)

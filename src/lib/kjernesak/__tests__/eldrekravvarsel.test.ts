@@ -11,18 +11,20 @@ import type { Handling } from '#kjerne/tester/klient.ts';
 import { dagklokke } from '#kjerne/tester/testmiljoe.ts';
 import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { kravversjoneneKravetProevesMot } from '#kjerne/utledning/gjeldende.ts';
+import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import {
   varseletFoerKravet,
+  varseletForKravposten,
   varslenePerKravpost,
   varsleneKravetKanViseTil,
 } from '#lib/kjernesak/vederlagskrav.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { varsleneIBrevene } from '#lib/components/varden/vederlagsoversikt.ts';
-import { KLAR_OVER, PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
+import { KLAR_OVER, PAABEROPELSE, sak, vederlagskrav } from '#kjerne/tester/brevsak.ts';
 
 it.each(['34.1.3', '34.3.3', '34.4'] as const)(
   'et tidligere varsel etter punkt %s vises med brevet som varslet etter punkt 34.1.2 (VS-U98)',
@@ -152,6 +154,34 @@ describe('varselet skjemaet viser når et eldre krav er rettet (MM-U63, OV-U120,
     }
   });
 
+  it('rettes kravet som viser til varselet, til etter det neste kravet, viser skjemaet varselet det nye kravet får (VS-U115, #3411)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', {
+      type: 'varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Riving' }],
+      sendt: '2026-09-25',
+      ...SOM_BREV,
+      dokumentasjon: [crypto.randomUUID()],
+    });
+    const varsel = s.u().spor.vederlag.kravpostvarsler[0]!.id;
+    const foerste = lagtTil('2026-09-26', 'regningsarbeid');
+    const [post] = foerste.innhold.kravposter;
+    const k1 = kravet(
+      s.send('TE', {
+        ...foerste,
+        innhold: { kravposter: [{ ...post, varsel: { art: 'gitt', varsel } }] },
+      })
+    );
+    s.send('TE', lagtTil('2026-09-28', 'regningsarbeid'));
+    s.send('TE', { type: 'retting', gjelder: k1, dato: '2026-09-30' });
+    expect(iSkjemaet(s.u())).toMatchObject({ art: 'foer', varsel });
+    s.send('TE', vederlagskrav([{ ...p1(s.u()), beskrivelse: 'Riving' }]));
+    const u = s.u();
+    const krav = u.spor.vederlag.gjeldendeKrav!;
+    expect(varseletForKravposten(sakenNaa(u), krav, p1(u).id), 'det nye kravet').toBe(varsel);
+  });
+
   it('kontrollsak: uten rettingen er K2 varselet', () => {
     const { s, k2 } = medEldreKrav();
     expect(iSkjemaet(s.u())).toMatchObject({ art: 'gitt', varsel: k2 });
@@ -196,4 +226,67 @@ describe('datolinja ved brevet med det eldre kravet (#3109)', () => {
     const u = await saken([medP1('regningsarbeid')], false);
     expect([...varsleneIBrevene(u, brevene(u)).values()].flat()).not.toContain('34.4');
   });
+});
+
+describe('varselet skjemaet viser for en kravpost som hadde oppgjørsformen før (VS-U96 punkt 22 og 23, #3411)', () => {
+  const FORMEN = {
+    '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },
+    '34.4': { oppgjoersform: 'regningsarbeid' },
+  } as const;
+  /** P1 viser til et eget varsel etter punkt `hjemmel` i det første kravet. */
+  function medEgetVarsel(hjemmel: keyof typeof FORMEN) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: 'Riving' }] });
+    const varsel = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
+    const krev = (form: keyof typeof FORMEN, rest: Record<string, unknown> = {}) =>
+      s.send(
+        'TE',
+        vederlagskrav([{ betegnelse: 'P1', beskrivelse: 'Riving', ...FORMEN[form], ...rest }])
+      );
+    krev(hjemmel, { varsel: { art: 'gitt', varsel } });
+    const iSkjemaet = (form: keyof typeof FORMEN) => {
+      const u = s.u();
+      const { id } = kravposterI(u.spor.vederlag.gjeldendeKrav!)[0]!;
+      return varslenePerKravpost(
+        u,
+        u.spor.vederlag.krav,
+        [{ id, ...FORMEN[form] }],
+        null,
+        '2026-10-30'
+      )[0];
+    };
+    return { s, varsel, krev, iSkjemaet };
+  }
+
+  it('er kravet som rettet valget av varsel', () => {
+    const { s, krev, iSkjemaet } = medEgetVarsel('34.4');
+    krev('34.4', { varsel: { art: 'kravet' } });
+    const rettet = s.u().spor.vederlag.gjeldendeKrav!.dokument;
+    expect(iSkjemaet('34.4')).toEqual({
+      art: 'foer',
+      hjemmel: '34.4',
+      krav: rettet,
+      varsel: null,
+    });
+  });
+
+  it.each([
+    ['34.3.3', '34.4'],
+    ['34.4', '34.3.3'],
+  ] as const)(
+    'er varselet etter punkt %s når P1 har vært etter punkt %s imellom',
+    (hjemmel, andre) => {
+      const { s, varsel, krev, iSkjemaet } = medEgetVarsel(hjemmel);
+      expect(iSkjemaet(andre)).toMatchObject({ art: 'kravet', hjemmel: andre });
+      krev(andre);
+      expect(iSkjemaet(hjemmel)).toMatchObject({ art: 'foer', hjemmel, varsel });
+      expect(iSkjemaet(andre)).toEqual({
+        art: 'foer',
+        hjemmel: andre,
+        krav: s.u().spor.vederlag.gjeldendeKrav!.dokument,
+        varsel: null,
+      });
+    }
+  );
 });

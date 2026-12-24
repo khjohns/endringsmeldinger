@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import type { Regelsett } from '../regler/regelsett.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -34,4 +35,26 @@ describe('de faste journalene (#1058)', () => {
       expect(lesningeneI(fil)).toEqual(lagretLesning(fil));
     }
   );
+});
+
+describe('en endret regel gjør ikke en gammel sak uforståelig (MM-U60 punkt 1 og 2, #3434)', () => {
+  const svarene = (u: ReturnType<typeof utledJournal>) =>
+    Object.values(u.svar).map((s) => [s.svar.id, s.virkninger]);
+
+  it.each<[string, Omit<Partial<Regelsett>, 'versjon'>]>([
+    ['punkt 32.2 krever aldri varsel', { gjelderVarslingsplikten: () => false }],
+    ['punkt 32.2 krever alltid varsel', { gjelderVarslingsplikten: () => true }],
+    ['ingen svar på forholdet er gyldige', { gyldigeForholdsresultater: () => [] }],
+    ['punkt 34.1.2 krever aldri varsel', { gjelderVarslingspliktenForVederlag: () => false }],
+    ['punkt 34.1.2 krever alltid varsel', { gjelderVarslingspliktenForVederlag: () => true }],
+  ])('når %s', (_navn, endret) => {
+    const regler = { ...KJERNE.regler, ...endret, versjon: KJERNE.regler.versjon + 1 };
+    for (const [navn, { saker }] of FORLOEPENE)
+      for (const journal of Object.values(saker)) {
+        const u = utledJournal(journal, { ...KJERNE, regler });
+        expect(u.begrensninger, navn).toEqual([]);
+        expect(svarene(u), navn).toEqual(svarene(utledJournal(journal, KJERNE)));
+        expect(visning(u, regler).journal.every((j) => j.tolket)).toBe(true);
+      }
+  });
 });

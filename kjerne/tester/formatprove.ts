@@ -65,6 +65,10 @@ export function avvikFraFormatet(rad: Journalrad): string[] {
     avvik.push(...feilI(rammetekst, RAMMETEKST, '$.rammetekst'));
   else if (rammetekst !== undefined)
     avvik.push('ordene rundt brevteksten står uten et brev fra løsningen i format 3');
+  // #3426: linjen sier hva byggherren har svart.
+  for (const s of (data.svar ?? []) as { beslutningsgrunnlag?: { linje?: string } }[])
+    if (/: *\.$/.test(s.beslutningsgrunnlag?.linje ?? ''))
+      avvik.push('linjen for byggherrens standpunkt er tom');
   if (rad.format !== FORMAT) avvik.push(`${rad.event_type}: format ${String(rad.format)}`);
   if (rad.refererer_til_event_id !== null) avvik.push(`${rad.event_type}: referstoid er satt`);
   return avvik;

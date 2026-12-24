@@ -5,7 +5,7 @@
 
 import { foerDagen } from '../format/leser.ts';
 import { type Krav, type Spor, SPOR, type Svar } from '../typer.ts';
-import { beggeDelene, varsleneI } from './bortfallet.ts';
+import { beggeDelene, stoPaaDagen, varsleneI } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import type { LestVarsel } from './typer.ts';
@@ -19,7 +19,7 @@ import { delSporene } from './utfylling.ts';
 export function slikDenSto(p: SakenPaaDagen): SakenPaaDagen {
   const { saken: u, dag } = p;
   const alt = Object.entries(u.bortfall);
-  const falt = new Map(alt.filter(([, a]) => dag === null || !foerDagen(dag, a.fra)));
+  const falt = new Map(alt.filter(([, a]) => !stoPaaDagen(a, dag)));
   if (falt.size === alt.length) return p;
 
   const varSendt = (x: Krav | Svar | LestVarsel) => !foerDagen(dag, datoenDetBleSendt(u, x));

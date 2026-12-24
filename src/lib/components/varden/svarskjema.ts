@@ -8,13 +8,8 @@ import type { Innsigelsen } from './svarlagene';
 import { medHardeMellomrom, punkteneMedBegrunnelse } from '#kjerne/frosset/tekst.ts';
 import type { Tema } from '#kjerne/frosset/brevdeler.ts';
 import type { Avsnitt, Spor } from '#kjerne/typer.ts';
-import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/typer.ts';
-import {
-  medRettingenePaaDagen,
-  varseletFoerBrevet,
-  type SakenPaaDagen,
-} from '#lib/kjernesak/kontekst.svelte.ts';
-import { brevet, rettetDato, utenNummeret, type Brevet } from './lesing';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
+import { brevet, utenNummeret, type Brevet } from './lesing';
 import type { Mangel } from './mangler';
 import { SKJEMA } from './tekster';
 
@@ -246,28 +241,3 @@ export const begrunnelsespunktene = (avsnitt: readonly Avsnitt[]): Begrunnelsesp
 /** Brevet med gjeldende krav i sporet, som svaret gjelder. */
 export const kravbrevetI = (u: Utledning, spor: Spor): Brevet =>
   brevet(u, u.spor[spor].gjeldendeKrav!.dokument)!;
-
-/**
- * Datoen kravet ble sendt: for registrert korrespondanse datoen TE oppgir, ikke når brevet ble
- * registrert (LV-U45, OV-U85, #1596). `null` når TE ikke har oppgitt den.
- */
-export const kravetSendt = (b: Brevet): string | null =>
-  b.sendt ?? (b.art === 'registrert' ? null : b.registrert);
-
-/**
- * Datoene som er rettet for kravet og for varselet etter `hjemmel`, slik svaret leser dem på
- * `paaDagen`. Er varselet kravet selv, er det ikke med en gang til (U-6 i BF-50, MM-U63).
- * `egetVarsel` er varselet når det ikke er kravet, også uten en rettet dato.
- */
-export function rettedeDatoer(
-  paaDagen: SakenPaaDagen,
-  kravId: string | undefined,
-  hjemmel: Enkeltvarselhjemmel
-) {
-  const medDatoene = medRettingenePaaDagen(paaDagen);
-  const krav = kravId ? rettetDato(medDatoene, kravId) : null;
-  const varselet = varseletFoerBrevet(paaDagen, hjemmel);
-  const egetVarsel = varselet !== kravId ? varselet : undefined;
-  const varsel = egetVarsel ? rettetDato(medDatoene, egetVarsel) : null;
-  return { krav, varsel, egetVarsel };
-}

@@ -10,12 +10,14 @@
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
+  import { brevkilden, type Datolinje, type Utfyltlinje } from './tidslinjelinjene';
   import type { Innsigelseslinje, Varsellinje } from './varsellinjene';
-  import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl, type Lenketekst } from './tekster';
+  import { OPPGITT, TIDSLINJE, VARSLENE, dato, type Lenketekst } from './tekster';
 
   let {
-    brev,
-    datoer,
+    linjer = [],
+    brev = [],
+    datoer = [],
     utfylt = [],
     frister = [],
     varsler = [],
@@ -25,10 +27,12 @@
     aapen = true,
     fasteFrister = false,
   }: {
-    brev: Brevet[];
-    datoer: OppgittDato[];
+    /** Datoene i sakens brev ved siden av et skjema, som kortes ned når de er mange (U-10 i BF-52). */
+    linjer?: readonly Datolinje[];
+    brev?: Brevet[];
+    datoer?: OppgittDato[];
     /** Datoene i et brev som ennå ikke er sendt, med teksten skjemaet gir dem. */
-    utfylt?: { naar: string; hva: string; kilde: string }[];
+    utfylt?: Utfyltlinje[];
     /** Fristene i kontrakten i en egen gruppe (BF-20 U-5). */
     frister?: { noekkel: string; naar: string; hva: string; kilde: string; krevd: boolean }[];
     /** Varslene som er gitt, med brevet (U-3 i BF-52). */
@@ -52,8 +56,6 @@
     /** Hva som skjedde, med brevet i setningen for en innsigelse. */
     hva: string | (Lenketekst & { brev: Brevet });
     kilde?: string;
-    /** Arbeidet et varsel gjelder, under navnet. */
-    arbeid?: string | null;
     /** Det en innsigelse gjaldt da den ble fremsatt. */
     gjaldt?: { etikett: string; navn: string } | null;
     /** Hvorfor innsigelsen ikke står mot noen kravpost, med brevet det følger av. */
@@ -62,6 +64,10 @@
     uavklart?: string | null;
     /** Brevet kilden lenker til. */
     brev?: Brevet;
+    /** Linjene under navnet: arbeidet et varsel gjelder, og i et skjema det U-11 og U-12 sier. */
+    tillegg?: readonly string[];
+    /** Står ikke når tidslinja er kortet ned (U-13). */
+    kanSkjules?: boolean;
   };
 
   const oppfoeringer = $derived<Oppfoering[]>(
@@ -85,6 +91,7 @@
             kilde: TIDSLINJE.oppgitt(d.oppgittAv, d.brev),
           })
         ),
+      ...linjer,
       ...utfylt.map((d, i): Oppfoering => ({ noekkel: `utfylt-${i}`, merke: 'oppgitt', ...d })),
       ...varsler.map(
         (v): Oppfoering => ({
@@ -92,7 +99,7 @@
           naar: v.naar,
           merke: v.gitt === 'lagt_til' ? 'registrert' : 'sendt',
           hva: VARSLENE.navn(v.hjemmel),
-          arbeid: v.arbeid,
+          tillegg: v.arbeid ? [v.arbeid] : [],
           kilde: VARSLENE.gittI(v.hjemmel, v.gitt),
           brev: v.brev,
         })
@@ -116,16 +123,18 @@
           noekkel: b.id,
           // Registrert korrespondanse står på datoen avsenderen oppgir (OV-U85, #1596).
           naar: b.sendt ?? b.registrert,
-          merke: b.art === 'registrert' ? 'registrert' : 'sendt',
           hva: TIDSLINJE.hva(b),
-          kilde:
-            b.art === 'registrert'
-              ? TIDSLINJE.registrert(b.lagtTilAv, b.registrert)
-              : `${TIDSLINJE.sendt(b.avsender, b)} ${kl(b.registrert)}`,
+          ...brevkilden(b),
         })
       ),
     ].sort((a, b) => a.naar.localeCompare(b.naar))
   );
+  /** U-13: flest oppføringer tidslinja viser før den kortes ned. */
+  const FLEST = 10;
+  let visAlle = $state(false);
+  const noen = $derived(oppfoeringer.filter((o) => !o.kanSkjules));
+  const kanKortes = $derived(oppfoeringer.length > FLEST && noen.length < oppfoeringer.length);
+  const viste = $derived(kanKortes && !visAlle ? noen : oppfoeringer);
   const uid = $props.id();
   const fristene = $derived([...frister].sort((a, b) => a.naar.localeCompare(b.naar)));
 </script>
@@ -160,13 +169,17 @@
       <summary class="hode">
         <span class="tittel">{tittel}</span>
         {#if oppfoeringer.length}
-          <span class="antall">{TIDSLINJE.oppfoeringer(oppfoeringer.length)}</span>
+          <span class="antall"
+            >{viste.length < oppfoeringer.length
+              ? TIDSLINJE.noenAv(viste.length, oppfoeringer.length)
+              : TIDSLINJE.oppfoeringer(oppfoeringer.length)}</span
+          >
         {/if}
         <ChevronRight size={16} aria-hidden="true" />
       </summary>
       {#if oppfoeringer.length}
-        <ol class="liste">
-          {#each oppfoeringer as o (o.noekkel)}
+        <ol class="liste" id={`${uid}-liste`}>
+          {#each viste as o (o.noekkel)}
             <li class="rad">
               <span class="merke merke-{o.merke}" aria-hidden="true"></span>
               <div>
@@ -174,7 +187,7 @@
                 <p class="hva">
                   {#if typeof o.hva === 'string'}{o.hva}{:else}{@render medBrevet(o.hva)}{/if}
                 </p>
-                {#if o.arbeid}<p class="arbeid">{o.arbeid}</p>{/if}
+                {#each o.tillegg ?? [] as t (t)}<p class="arbeid">{t}</p>{/each}
                 {#if o.gjaldt}<p class="arbeid">{o.gjaldt.etikett} <em>{o.gjaldt.navn}</em></p>{/if}
                 {#each o.aarsaker ?? [] as a, nr (nr)}<p class="kilde">
                     {@render medBrevet(a)}
@@ -191,6 +204,16 @@
             </li>
           {/each}
         </ol>
+        {#if kanKortes}
+          <button
+            type="button"
+            class="brevlenke alle"
+            aria-expanded={visAlle}
+            aria-controls={`${uid}-liste`}
+            onclick={() => (visAlle = !visAlle)}
+            >{visAlle ? TIDSLINJE.visFaerre : TIDSLINJE.visAlle(oppfoeringer.length)}</button
+          >
+        {/if}
       {/if}
       {#if !fasteFrister}{@render fristliste()}{/if}
     </details>
@@ -325,6 +348,13 @@
   .brevlenke:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
+  }
+  /* På linje med teksten i oppføringene over. */
+  .alle {
+    display: block;
+    min-height: 24px;
+    margin: 0 0 var(--spacing-5) calc(12px + var(--spacing-3));
+    font-size: 14px;
   }
   /* På sporsiden og under panelet i skjemaet står tidslinja uten ramme, på aksen til innholdet over (#2911). */
   :global(.sporlesing) .liste,

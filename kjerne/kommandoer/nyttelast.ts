@@ -44,7 +44,7 @@ import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
 
 import { datoenSomGjelder } from '../utledning/dagene.ts';
 import {
-  kravversjonenPaaDagen,
+  paaberopelsenPaaDagen,
   sendtFoerGjeldendeSvar,
   varselEtter3412KrevesIkke,
   svaretSomKanGodtas,
@@ -180,7 +180,7 @@ function kontrollerSvar(
       'ALLEREDE_SVART',
       'Kravversjonen har alt et svar som ble sendt samme dag eller tidligere.'
     );
-  const paaberopelse = erKravspor(s.spor) ? kravversjonenPaaDagen(p, 'forhold') : null;
+  const paaberopelse = erKravspor(s.spor) ? paaberopelsenPaaDagen(p) : null;
   if (erKravspor(s.spor) && !paaberopelse)
     return avvis('PAABEROPELSE_IKKE_SENDT', 'Påberopelsen var ikke sendt da svaret ble sendt.');
   if (s.regelversjon !== regler.versjon)

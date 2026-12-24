@@ -8,6 +8,7 @@ import { sakensKode } from '../kjerne/format/brevet.ts';
 import { kalenderdag } from '../kjerne/format/leser.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { dager, PARTEN, stor } from '../kjerne/frosset/ordlyd.ts';
+import { kroner } from '../kjerne/frosset/tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Underkategori } from '../kjerne/regler/typer.ts';
 import { FORHOLDENES_NAVN } from '../kjerne/spor/forhold/ordlyd.ts';
@@ -22,6 +23,7 @@ import type {
   Vederlagspostrad,
 } from '../kjerne/utledning/rapport.ts';
 import {
+  AVSLAGET_GODTATT,
   bestridtOmVederlaget,
   forholdssvaret,
   GRUPPENES_NAVN,
@@ -31,6 +33,7 @@ import {
   RAPPORTENS_SUMMER,
   RESULTAT,
   saksmerke,
+  bleStaaende,
   STILLINGENE,
   SLIK_FOERES_POSTENE,
   SLIK_LESES_SUMMENE,
@@ -132,6 +135,10 @@ function fristlaget(lag: Fristlaget | null | undefined): Svarcellene {
   };
 }
 
+/** Avslaget totalentreprenøren har godtatt, med postene som står (EO-U73 ledd 1). */
+const omAvslaget = (staar: string[] | undefined): string[] =>
+  staar ? [AVSLAGET_GODTATT, ...staar] : [];
+
 /** Utsagnet i en endringsordre med koden til saken: «EO-2 V1», eller «EO-2, avslag». */
 type Navngi = (u: Utsagnsnavn) => string;
 
@@ -169,7 +176,14 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
       dager: null,
       ukjent: antallUten(e.uten_fast_beloep.length),
     })),
-    om_enigheten: omEnigheten(v.enigheter),
+    om_enigheten: [
+      ...v.enigheter.flatMap((e) =>
+        omAvslaget(
+          e.avslaatt?.map((p) => bleStaaende(p, p.beloep === null ? null : kroner(p.beloep)))
+        )
+      ),
+      ...omEnigheten(v.enigheter),
+    ],
     bestrider: utsagn,
     uenighet: regnet.length
       ? tilTall(regnet.reduce((sum, d) => sum + beloep(d)!, NULL_OERE))
@@ -217,12 +231,16 @@ function fristradene(koe: Koerad): Kravraden[] {
       },
       svar: fristlaget(svar.get(id)?.prinsipalt),
       subsidiaert: fristlaget(svar.get(id)?.subsidiaert),
-      enigheter: enige.map(({ dager }) => ({
+      enigheter: enige.map(({ dager, avslaatt }) => ({
         kroner: null,
         dager,
-        ukjent: dager === null ? UKJENT : null,
+        ukjent: dager === null && !avslaatt ? UKJENT : null,
       })),
-      om_enigheten: [...omEnigheten(enige), ...[...gamleNavn].map((b) => `Fristen het «${b}»`)],
+      om_enigheten: [
+        ...enige.flatMap((e) => omAvslaget(e.avslaatt?.map((p) => bleStaaende(p, dager(p.dager))))),
+        ...omEnigheten(enige),
+        ...[...gamleNavn].map((b) => `Fristen het «${b}»`),
+      ],
       bestrider: (koe.bestrider?.utsagn ?? []).filter((x) => !vederlaget.has(x.id)),
       uenighet: null,
       ukjent_uenighet: null,

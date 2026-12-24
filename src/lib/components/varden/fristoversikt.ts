@@ -24,6 +24,8 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import { partstekstene } from './blanketten';
 import { svaretPaaGjeldende, type Brevet, type Fristtabellen } from './lesing';
+import { TIDSLINJE } from './tekster';
+import type { Fristlinje } from './varsellinjene';
 import { lageneISvaret, medForbehold, utenLag, type Svarlaget } from './svarlagene';
 
 /** Dagene i et lag for én frist. */
@@ -254,3 +256,24 @@ export function fristnavnUtenDager(svar: Svar, krav: readonly Krav[]): string[] 
     ? []
     : frister.flatMap((f) => (uten.has(f.id) ? [betegnelsen(f)] : []));
 }
+
+/**
+ * U-14: fristene i kravet i byggherrens skjema, med fristen som gjelder som dato og det som er krevd
+ * under. En frist som ikke er registrert, eller der fristen som gjelder er ukjent, står ikke.
+ */
+export const fristlinjeneIKravet = (krav: Krav, tabell: Fristtabellen): Fristlinje[] =>
+  innholdIFristen(krav).frister.flatMap((f) => {
+    const gjeldende = f.frist_id === undefined ? null : gjeldendeFrist(f.frist_id, tabell);
+    const ny = nyFrist(gjeldende, f.dager);
+    return gjeldende?.art === 'kjent' && ny
+      ? [
+          {
+            noekkel: f.id,
+            naar: gjeldende.dato,
+            hva: betegnelsen(f),
+            kilde: TIDSLINJE.krevdForlenget(f.dager, ny),
+            krevd: false,
+          },
+        ]
+      : [];
+  });

@@ -64,6 +64,11 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
   [arbeidsøkt-skillen, «Neste PR i en rekke …»](../arbeidsokt/SKILL.md) når PR-en under er
   merget. Merge-økta gjør det når eieren har stoppet, etter regelen for push til en annen
   økts gren under (#2672).
+- **En samle-PR.** Er tre eller flere godkjente PR-er klare samtidig, kan de merges i én
+  samle-PR med én CI-kjøring (oppdragsgiver 24.12, #1065). Hodene flettes inn med
+  merge-commits, så GitHub regner hver PR som merget. En stablet PR får `main` som base
+  først. Rører samlingen kjernen, må feilinnføringene være grønne på samle-PR-en.
+  Beskrivelsen lister PR-ene og konfliktene som er løst.
 - **Før en push til en annen økts gren** leser merge-økta statusen til økta som eier
   PR-en med `get_session` (#2635). En kollisjon krever at eieren skriver til grenen.
   - **Eieren arbeider** (`status_bucket` er `working`, eller turen er ikke avsluttet):
