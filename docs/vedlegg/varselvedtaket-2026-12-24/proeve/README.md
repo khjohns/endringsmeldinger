@@ -11,6 +11,8 @@ Forsøkskode (#3462). Ikke en del av løsningen. `fasit.ts`, `rader.jsonl` og ra
 ```bash
 node radene.ts
 node aapne-punkter.ts
+node rekkefoelgen.ts 5
+node svaret-i-skjemaet.ts
 ```
 
 «Tatt ut» og «gitt opp» i `radene.ts` er to lesninger av de lagrede radene, som ikke skiller mellom de to.
