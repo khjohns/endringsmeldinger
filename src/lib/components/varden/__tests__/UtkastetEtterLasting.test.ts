@@ -226,48 +226,17 @@ describe('når et utkast i saken er endret i en annen fane', () => {
     expect(slettVedlegg).not.toHaveBeenCalled();
   });
 
-  describe('og parten kommer tilbake til denne', () => {
-    const reload = vi.fn();
-    beforeEach(() => {
-      reload.mockClear();
-      vi.stubGlobal('location', { ...location, reload });
-      return () => vi.unstubAllGlobals();
-    });
-
-    it('lastes siden på nytt når utkastet er åpent', async () => {
-      await aapne(fraDemoen(demoen(), 'TE'), 'vederlag');
-      await fyllUtKravet();
-      dispatchEvent(new Event('focus'));
-      expect(reload).not.toHaveBeenCalled();
-      endretDer();
-      await screen.findByText(USENDT.annenFane);
-      dispatchEvent(new Event('focus'));
-      expect(reload).toHaveBeenCalledOnce();
-    });
-
-    it('står siden når parten bare leser saken', async () => {
-      const d = demoen();
-      await aapne(fraDemoen(d, 'TE'), 'vederlag');
-      await fyllUtKravet();
-      await aapne(fraDemoen(d, 'TE'), 'vederlag');
-      endretDer();
-      dispatchEvent(new Event('focus'));
-      expect(reload).not.toHaveBeenCalled();
-    });
-
-    it('står siden mens brevet sendes', async () => {
-      const d = demoen();
-      const { send, ferdig } = forsinket(d);
-      const kjernesak = await aapne(fraDemoen(d, 'TE', send), 'vederlag');
-      await fyllUtKravet();
-      await sendBrevet();
-      await waitFor(() => expect(kjernesak.sender).toBe(true));
-      endretDer();
-      dispatchEvent(new Event('focus'));
-      expect(reload).not.toHaveBeenCalled();
-      ferdig();
-      expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
-    });
+  it('kan kravet fortsatt trekkes herfra, for trekket er ikke et utkast', async () => {
+    const d = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', 'TE');
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await trykk('Oppdater kravet');
+    await waitFor(() => expect(noekkelen()).toBeDefined());
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    const key = noekkelen();
+    localStorage.setItem(key, localStorage.getItem(key)!.replace('"endret":', '"endret":1'));
+    melde(key);
+    await trykk(/^Trekk kravet/);
+    await waitFor(() => expect(kontrollert()).not.toBeNull());
   });
 });
 

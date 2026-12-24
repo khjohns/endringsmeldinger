@@ -1284,21 +1284,15 @@
     const naa = $state.snapshot(utkastene.filter(skalLagres)) as Utkast[];
     untrack(() => lageret?.lagre(naa.map(utenOpplasting)));
   });
-  // Brevet kan ikke sendes herfra lenger. En sending som er i gang, fullføres.
+  // Brevet fra et utkast kan ikke sendes herfra lenger. En sending som er i gang, fullføres.
   $effect.pre(() => {
-    if (!foreldet || sendes || arbeid.art !== 'kontroll') return;
+    if (!foreldet || sendes || arbeid.art !== 'kontroll' || !arbeid.utkast) return;
     const { utkast } = arbeid;
     untrack(() => {
       tilArbeid(tilUtkastet(utkast), valgt, true);
       if (kjernesak.feil) melding = { tekst: kjernesak.feil, art: 'feil' };
     });
   });
-  /** Kommer parten tilbake til fanen med et utkast åpent, hentes det siste uten at parten ber om det. */
-  function hentDetSiste() {
-    if (!foreldet || !aapent || document.hidden) return;
-    if (kjernesak.sender || kjernesak.usikkertUtfall || erUnderveis(aapent)) return;
-    location.reload();
-  }
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
   // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
   // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
@@ -1618,9 +1612,6 @@
     };
   }
 </script>
-
-<svelte:window onfocus={hentDetSiste} />
-<svelte:document onvisibilitychange={hentDetSiste} />
 
 <!-- Skjemaene i `skjemaene`, med utkastet i `utkastene`. -->
 {#snippet ikkeOppdatertMelding(m: NonNullable<typeof ikkeOppdatert>)}
