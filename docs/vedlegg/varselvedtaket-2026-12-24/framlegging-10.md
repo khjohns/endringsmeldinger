@@ -27,6 +27,8 @@ De fem valgene står slik du svarte. For regningsarbeid (34.4) er «for sent» a
 | **Et beløp sier hvilke innsigelser det forutsetter** | Byggherren sier 100 000 kr hvis varselet kom i tide, og 30 000 kr hvis det kom for sent. Bare ett av beløpene gjelder om gangen | 90 % |
 | **Oppgjørsformen svares én gang** | Mener byggherren at det skal være regningsarbeid, gjelder det også om varselet kom for sent | 80 % |
 
+**Følger også med:** Byggherren avslår forholdet 10. februar og gjentar det samme avslaget 15. februar. Totalentreprenøren godtar det første avslaget 20. februar. Anbefalingen er at godtakelsen gjelder, fordi byggherren ikke har sagt noe annet i mellomtiden. I dag gjelder en godtakelse som legges til, bare det siste svaret (OV-U123 punkt 16). Sterkest mot: Det andre avslaget kan ha en ny begrunnelse som totalentreprenøren ikke har tatt stilling til. 80 % sikker.
+
 **Ingen muligheter er tatt bort.** Totalentreprenøren kan fortsatt påberope forholdet på nytt etter et trekk eller et godtatt avslag, og sende et trukket krav på nytt. Byggherren kan fortsatt ombestemme seg. Noe er blitt lettere: Etter et godtatt avslag kan totalentreprenøren godta et nytt beløp fra byggherren uten å sende kravet på nytt.
 
 **Én ting kan koste et brev til:** Legges den gamle godtakelsen til sist, står kravet i dag når byggherren har svart på det. Svarer du nei på spørsmålet over, må totalentreprenøren sende det på nytt eller godta byggherrens beløp.

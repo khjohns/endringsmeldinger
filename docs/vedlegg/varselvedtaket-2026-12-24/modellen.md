@@ -87,11 +87,14 @@ Codex fant at 10 000 kr kunne bli til 900 000 kr, fordi en godtakelse fra før a
 | Byggherren sier så 300 000 kr, det som var krevd før avkallet | Ikke avklart før det godtas. Det samme gjelder om de går tilbake til 250 000 kr, som ellers når et svar er endret |
 | Et eldre krav fra før avkallet legges til etter at 250 000 kr er godtatt | **Nytt hull, rettet.** Det eldre kravet ble den siste versjonen, og enigheten forsvant. Nå er det strøket før noen spør hvilken versjon som er den siste |
 | En godtatt innsigelse mot et varsel | **Strykes ikke.** Den gjelder varselet og er noe totalentreprenøren har gitt fra seg, ikke noe de har. Ble den strøket, kunne en totalentreprenør som angret, godta avslaget, påberope forholdet på nytt og få innsigelsen åpnet igjen |
+| Byggherren sier et beløp samme dag som avslaget godtas | Strøket. Det må sies igjen, som et krav fra samme dag (SL-08) |
+| Byggherren *godkjenner forholdet* samme dag som avslaget godtas | Avkallet virker ikke. Byggherren sto ikke lenger ved avslaget, så det var ikke noe å godta. Kravet står |
+| To kravposter og en frist, og bare én av dem godtas etterpå | De andre er fortsatt strøket |
 | Trekk av bare kravet | Et svar på det kan ikke godtas etterpå, og det forrige kravet kommer ikke tilbake |
 
 **Bevist:** Det som er krevd, svart og godtatt om kravene til og med dag d, finnes ikke i mengden de andre definisjonene leser. Ingen av dem kan derfor gi det tilbake, uansett hva partene sier senere. Beviset trenger ikke vite hva definisjonene er. Prøven bytter ut det som var krevd, fjerner svarene og godtakelsene, legger til en versjon fra før avkallet, og får det samme svaret (kjørt, 24 277 forløp).
 
-**Kjørt med koden fra kryssprøven:** Modellen er enig med målingen i flere forløp enn før (11 827 mot 11 821 om vederlag, og 22 704 mot 22 692 om frist). De andre tallene er de samme. Formen med og uten vilkåret fra kryssprøven gir nå det samme i alle forløpene. To av delene (det målingen utelot, og hva kjernen gjør) kunne ikke kjøres, for de leser navn i koden som er borte.
+**Kjørt med koden fra kryssprøven** (reglene den sammenligner med, er skrevet om til den nye formen): Modellen er enig med målingen i flere forløp enn før (11 827 mot 11 821 om vederlag, og 22 704 mot 22 692 om frist), og resten av de tallene er de samme. I de 30 korte forløpene der et beløp godtas etter avkallet, er kjernen i dag uenig med modellen i 12. Før var det alle 30.
 
 **Et valg vi tok:** Når byggherren endrer et beløp som ble godtatt etter avkallet, kunne vi sagt at 250 000 kr er krevd. Det trenger en regel til, om at å godta er å kreve. Vi valgte det enkleste. 75 % sikker. Det koster at totalentreprenøren må sende et nytt krav hvis de vil holde på de 250 000 kr.
 
@@ -399,7 +402,7 @@ De fire andre fra den første listen er ikke lenger egne regler. **Valgene er ik
 | Kravene for varslene og beløpene | 310 256 forløp med opptil fire brev, sju sett | Alle holder |
 | Egenskapene for hele saken | 24 277 forløp: opptil tre brev med samme dag, og fire med hver sin | Tolv av tolv holder med B |
 | Ett spørsmål om gangen | 1 782 684 forløp på opptil fire dager, og 139 319 på opptil tre der byggherren også sier det samme to ganger samme dag | Ingen avvik |
-| Eksemplene, moteksemplene og de 121 radene fra beslutningstabellene | 62, 36 og 121 | 62, 36 og 101 som ventet. De 20 radene er forklart i [entydig.md](entydig.md) |
+| Eksemplene, moteksemplene og de 121 radene fra beslutningstabellene | 62, 41 og 121 | 62, 41 og 101 som ventet. De 20 radene er forklart i [entydig.md](entydig.md) |
 | Innlagte feil | 52 | Alle fanges |
 
 **Ikke med:** 32.2 som varsel for forholdet i de kjørte forløpene, 33.6.2, forsering, flere saker, byggherren som krever, og at et varsel ikke kan være besvart før det er sendt. Den samme økta har skrevet fasiten, modellen og prøven. Codex har kontrollert rad 1 til 29 i fasiten mot vedtakene med sin egen fasit, og 22 av dem kan sammenlignes. Rad 30 til 44 og oppgjøret er ikke kontrollert av andre.
