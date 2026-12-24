@@ -189,7 +189,7 @@ describe('nytt svar fylt ut fra svaret det erstatter (`valgFraFristsvaret`)', ()
       journal,
       etter,
       svar,
-      valg: valgFraFristsvaret(svar, etter.spor.frist.gjeldendeKrav!),
+      valg: valgFraFristsvaret(svar, etter.spor.frist.gjeldendeKrav!, new Set()),
     };
   };
 

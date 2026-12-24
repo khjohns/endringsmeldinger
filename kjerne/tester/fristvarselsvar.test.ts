@@ -11,7 +11,6 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { KJERNE } from '../versjon.ts';
 import { lagForUtkastet, lagForVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
-import { innsigelsenMotFristvarselet } from '../spor/frist/kommando.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import {
@@ -27,6 +26,7 @@ import {
 import { SOM_BREV } from './brevet.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
+import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
 const brev2 = 'brev 2 av 3. oktober 2026';
 const brev3 = 'brev 3 av 4. oktober 2026';
