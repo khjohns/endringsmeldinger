@@ -36,6 +36,8 @@ export interface Fristvalg {
 export interface Fristsvarvalg {
   /** Varselet etter punkt 33.4. */
   varselITide: boolean | null;
+  /** Varselet og spørsmålet `varselITide` og `taus.varsel` svarer på (`foelgVarselspoersmaalet`). */
+  varselspoersmaal?: string;
   /** Svaret på forespørselen etter punkt 33.6.2, når svaret har et standpunkt til det. */
   foresporselITide: boolean | null;
   /**
@@ -179,7 +181,7 @@ export function fristsvaret(
   const { krav, paaberopelse } = kravetSvaretGjelder(u, 'frist', sendt);
   if (!krav) return null;
   const foresporsel = foresporselenISvaret(u);
-  const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u);
+  const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u, krav);
   return svarbrevet(
     'frist',
     krav,

@@ -4,12 +4,14 @@
  * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
-import { erRegistrert, foerDagen } from '../../format/leser.ts';
+import { erRegistrert } from '../../format/leser.ts';
 import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
+import { enighetenOm } from '../../utledning/aksepten.ts';
 import type {
   Bakover,
   Datoopplysning,
   Element,
+  Enighet,
   Sporskontroller,
   Sporutledning,
   Svarberegning,
@@ -28,9 +30,6 @@ import type {
 } from '../../typer.ts';
 import { innholdIForholdet, oppgittDato } from './format.ts';
 import { blirEndringsordre, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
-
-/** Dagen et krav, et svar eller en aksept ble sendt (`dagene`). */
-type Dagen = (x: Pick<Svar, 'id' | 'dokument'>) => string | null;
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_FORHOLDET = {
@@ -158,49 +157,61 @@ export const avslaarForholdet = (s: Svar): boolean =>
 
 /**
  * Svaret på forholdet TE har godtatt med virkning nå, eller `null`: det gjeldende svaret, eller
- * byggherrens siste avslag når aksepten ikke er sendt før den nye versjonen av påberopelsen
- * (KA-U92). En enighet om et svar byggherren senere har erstattet, gjelder ikke det nye (OV-U112).
+ * byggherrens siste avslag, også etter en ny versjon av påberopelsen (KA-U92). En enighet om et
+ * svar byggherren senere har erstattet, gjelder ikke det nye (OV-U112).
  */
-function godtattForholdssvar(
-  { gjeldendeKrav, gjeldendeSvar, sisteSvar, enighet, enigheterOmEldreSvar }: Sporutledning,
-  dokumenter: Map<string, Dokument>,
-  dagen: Dagen
-): Svar | null {
-  if (gjeldendeSvar) return enighet?.grunnlag.kilde === 'aksept' ? gjeldendeSvar : null;
-  if (!sisteSvar || !gjeldendeKrav || !avslaarForholdet(sisteSvar)) return null;
-  const eldre = enigheterOmEldreSvar.find((e) => e.grunnlag.svar === sisteSvar.id);
-  if (!eldre) return null;
-  const aksepten = dokumenter
-    .get(eldre.holder)!
-    .utsagn.find((x) => x.art === 'aksept' && x.gjelder === sisteSvar.id);
-  if (!aksepten) return null;
-  const sendt = dagen({ id: aksepten.id, dokument: eldre.holder });
-  return foerDagen(sendt, dagen(gjeldendeKrav)) ? null : sisteSvar;
+function godtattForholdssvar(forhold: Sporutledning): Svar | null {
+  const { gjeldendeSvar, sisteSvar } = forhold;
+  if (!sisteSvar || !(gjeldendeSvar || avslaarForholdet(sisteSvar))) return null;
+  return enighetenOm(forhold, sisteSvar)?.aksept ? sisteSvar : null;
 }
 
 /**
- * Virkningen av svaret på forholdet: om forholdet er avklart, avvist eller frafalt, om TE har
+ * Enigheten der TE har godtatt avslaget på forholdet (HF-U35 punkt 9, KA-U92), eller `null`. Avslår byggherren
+ * forholdet igjen etter aksepten, er forholdet fortsatt avvist, til byggherren godkjenner det eller
+ * frafaller pålegget (OV-U147). Var det nye avslaget alt i saken da aksepten ble lagt til, gjelder
+ * aksepten ikke det (OV-U146 punkt 1). `dokumenter` er i rekkefølgen i journalen.
+ */
+export function godtattAvslag(
+  forhold: Sporutledning,
+  dokumenter: Map<string, Dokument>
+): Enighet | null {
+  const rekkefoelgen = [...dokumenter.keys()];
+  let neste: Svar | null = null;
+  for (const svar of [...forhold.svar].reverse()) {
+    if (!avslaarForholdet(svar)) return null;
+    const enighet = enighetenOm(forhold, svar);
+    if (enighet?.aksept)
+      return !neste || rekkefoelgen.indexOf(enighet.holder) < rekkefoelgen.indexOf(neste.dokument)
+        ? enighet
+        : null;
+    neste = svar;
+  }
+  return null;
+}
+
+/**
+ * Virkningen av svaret på forholdet (`alleSvar` er også svarene som er falt bort): om forholdet er avklart, avvist eller frafalt, om TE har
  * godtatt en påberopt preklusjon, og om svaret er en endringsordre.
  */
 export function forholdssvaretsVirkning(
   spor: Record<Spor, Sporutledning>,
+  alleSvar: readonly Svar[],
   svar: Record<string, Svarberegning>,
-  dokumenter: Map<string, Dokument>,
-  dagen: Dagen
+  dokumenter: Map<string, Dokument>
 ): Pick<
   Utledning,
   'forholdAvklart' | 'forholdAvvist' | 'preklusjonGodtatt' | 'endringsordre' | 'frafalt'
 > {
   const gSvar = spor.forhold.gjeldendeSvar;
   const gBrev = gSvar ? svar[gSvar.id] : null;
-  const godtatt = godtattForholdssvar(spor.forhold, dokumenter, dagen);
+  const godtatt = godtattForholdssvar(spor.forhold);
   // GR-U23: venter en ny påberopelsesversjon på svar etter et frafall, er forholdet avklart
   // ved frafallet til byggherren svarer. Det siste svaret leses, så et frafall byggherren
   // senere har revidert til avslag, avklarer ikke (MM-U34 punkt 7). Et registrert svar har
   // samme virkning som et svar sendt fra løsningen (OV-U80, OV-U98).
   const { sisteSvar } = spor.forhold;
   const venterEtterFrafall =
-    !spor.forhold.trukket &&
     gSvar === null &&
     spor.forhold.gjeldendeKrav !== null &&
     sisteSvar !== null &&
@@ -210,11 +221,8 @@ export function forholdssvaretsVirkning(
     // enighet om det (KA-U10, MM-U11, MM-U50).
     forholdAvklart:
       venterEtterFrafall ||
-      (!spor.forhold.trukket &&
-        gBrev !== null &&
-        forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag)),
-    // HF-U35 punkt 9, KA-U92.
-    forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),
+      (gBrev !== null && forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag)),
+    forholdAvvist: godtattAvslag(spor.forhold, dokumenter) !== null,
     // HF-U35 punkt 10 (svar 6 B), MM-U13: TE har godtatt et svar som prinsipalt påberoper
     // preklusjon etter § 32.2.
     preklusjonGodtatt:
@@ -223,8 +231,8 @@ export function forholdssvaretsVirkning(
     // ikke på nytt (MM-U9), og det avhenger ikke av om brevet sier noe om varslingen.
     // § 31.3: et brev sendt i appen oppfyller den, fordi appen lager brevet (#310). En
     // registrert endringsordre gir ingen egen virkning (OV-U6).
-    // EO-U12: en ny påberopelsesversjon eller et nytt svar tar ikke bort endringsordren.
-    endringsordre: spor.forhold.svar.some(
+    // EO-U12, KA-U93: en ny påberopelse eller et nytt svar tar ikke bort endringsordren.
+    endringsordre: alleSvar.some(
       (svaret) =>
         blirEndringsordre(svaret.beslutningsgrunnlag) &&
         !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)
@@ -247,28 +255,10 @@ export const trekkAvPaaberopelsenErSperret = (u: Utledning): boolean => u.endrin
 
 /**
  * GR-U7, GR-U34 punkt 12: TE har godtatt et svar som avslår forholdet eller påberoper
- * preklusjon, så en enighet om vederlag eller frist har ingen virkning. Bare et godtatt
- * avslag lukker saken (HF-U35 punkt 9 og 10, HF-U37).
+ * preklusjon, så en enighet om vederlag eller frist har ingen virkning.
  */
 export const forholdetErAvvistVedEnighet = (u: Utledning): boolean =>
   u.forholdAvvist || u.preklusjonGodtatt;
-
-/**
- * MM-U34 punkt 20: byggherren kan la en endringsordre omfatte hele KOE-saken når
- * forholdet er sendt, også uten registrert enighet. Unntatt er en sak som er lukket
- * etter HF-U35 punkt 9, fordi TE har godtatt et svar som avslår forholdet (HF-U37), eller
- * har trukket forholdet. En godtatt preklusjon hindrer ikke (HF-U35 punkt 10).
- * Et frafall etter § 32.3 c hindrer ikke (GR-U28). En sak som alt inngår i en sendt
- * endringsordre, kan ikke tas med (EO-U49 punkt 7 og 8).
- */
-export function kanInngaaIEo(u: Utledning): boolean {
-  return (
-    u.spor.forhold.gjeldendeKrav !== null &&
-    !u.forholdAvvist &&
-    !u.spor.forhold.trukket &&
-    u.inngaarIEndringsordre === null
-  );
-}
 
 /**
  * EO-U49 punkt 19: forholdet i saken er ikke besvart, eller det gjeldende svaret avslår det. Da

@@ -26,7 +26,11 @@
   } from '#lib/kjernesak/fristsvar.ts';
   import type { Forutsetning } from '#kjerne/spor/frist/kommando.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { sakenPaaDagen, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    sakenPaaDagen,
+    varseletFoerBrevet,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
@@ -62,7 +66,7 @@
     nyttSvarIUtkastet,
     standpunktene,
   } from './lesing';
-  import { kravetSvaretGjelder, somNyttSvar } from './kommandoer';
+  import { foelgVarselspoersmaalet, kravetSvaretGjelder, somNyttSvar } from './kommandoer';
   import { forhaandsvistSvar, type Korrespondansevalg } from './korrespondansen';
   import {
     begrunnelserForTemaene,
@@ -136,7 +140,7 @@
   // VS-U17, VS-U29: svaret tar stilling til forespørselen når kjernen leser en.
   const foresporselen = $derived(foresporselenISvaret(u) !== null);
   // VS-U95: bare i svaret på det første kravet etter begrunnelsen etter § 33.6.2 annet ledd b.
-  const ikkeSvarKanVelges = $derived(begrunnelsenKanAvvisesSomSvar(u));
+  const ikkeSvarKanVelges = $derived(begrunnelsenKanAvvisesSomSvar(u, krav));
   const begrunnelsesbrevet = $derived.by(() => {
     const f = foresporselenISvaret(u);
     return ikkeSvarKanVelges && f ? brevMedUtsagn(u, f.gjelder) : null;
@@ -180,6 +184,13 @@
     !!lagtTil && stilles && iTide === null && !taus;
   // VS-U96 punkt 34. Utgangspunktet står ikke i `valg`, så det faller bort med innsigelsen.
   const innsigelsen = $derived(innsigelsenMotFristvarselet(sakenPaaDagen(u, sendt)));
+  $effect.pre(() =>
+    foelgVarselspoersmaalet(
+      valg,
+      `${varseletFoerBrevet(sakenPaaDagen(u, sendt), '33.4')} ${!!innsigelsen}`,
+      { varselITide: null, taus: { ...valg.taus, varsel: false } }
+    )
+  );
   const innsigelsesbrevet = $derived(innsigelsen && brevet(u, innsigelsen.dokument));
   // VS-U119: et svar lagt til gjentar ikke innsigelsen uten et valg.
   const varselITide = $derived(valg.varselITide ?? (innsigelsen && !lagtTil ? false : null));
@@ -761,12 +772,11 @@
             justeringId={`${uid}-justering`}
             overskrift={`${uid}-sp-varsel`}
             hjemmel="33.4"
-            foer={{ iTide: false, brev: innsigelsesbrevet, ikkeGitt: false }}
+            foer={{ iTide: false, brev: innsigelsesbrevet }}
             bind:varsletITide={valg.varselITide}
             bind:taus={valg.taus.varsel}
             lagtTil={!!lagtTil}
             godtarJustering={null}
-            ikkeGitt={false}
             justeringValgfri
             vis="varselet"
           />

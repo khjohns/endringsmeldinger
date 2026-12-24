@@ -792,10 +792,28 @@ export function kontrollerInnsigelsenSomStaar(
 }
 
 /**
+ * VS-U132 punkt 2: et svar på kravet fra løsningen sier om innsigelsen mot varselet, som er gjort gjeldende
+ * for en annen kravpost, også gjelder denne. `uavklart` er at byggherren må ta stilling. Feilen står på
+ * `<navn>.varslet_i_tide`.
+ */
+export function kontrollerInnsigelsenForAnnenKravpost(
+  navn: string,
+  p: { varslet_i_tide?: unknown },
+  uavklart: boolean
+): void {
+  if (uavklart && p.varslet_i_tide == null)
+    throw new UgyldigVurdering({
+      [`${navn}.varslet_i_tide`]:
+        'mangler: byggherren har gjort gjeldende for en annen kravpost at det samme varselet kom for sent, så svaret må si om innsigelsen også gjelder denne',
+    });
+}
+
+/**
  * VS-U63 (VS-U77 punkt 31): for varselet etter § 34.4 tilbys ikke «i tide». Byggherren kan bare
  * gi opp innsigelsen mot varselet for kravposten (VS-U121), og
- * `varslet_i_tide: true` er da oppgivelsen. `innsigelsenStaar` er at byggherrens siste
- * standpunkt til varselet for posten før svaret gjorde den gjeldende. Kontrollen leser saken og
+ * `varslet_i_tide: true` er da oppgivelsen, eller at innsigelsen for en annen kravpost ikke gjelder denne
+ * (VS-U132 punkt 3). `innsigelsenStaar` er at byggherrens siste standpunkt til varselet for posten før
+ * svaret gjorde den gjeldende, eller at byggherren må ta stilling. Kontrollen leser saken og
  * gjøres av kommandoen, ikke av utregningen (`kontrollerOppgjoersformen`). Feilen står på
  * `<navn>.varslet_i_tide`.
  */

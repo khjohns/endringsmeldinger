@@ -13,16 +13,16 @@ import { avslaattOmFristen, gruppen } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
 /**
- * Gruppene der totalentreprenøren har trukket kravet (EO-U56, EO-U59 regel 6): sporet er trukket,
+ * Gruppene der totalentreprenøren har trukket kravet (EO-U56, EO-U59 regel 6): kravet er falt bort,
  * eller en tidligere versjon av vederlagskravet hadde kravposter eller den særskilte
  * vederlagsjusteringen, og den gjeldende har dem ikke. «Ingen krav» er ikke med i første versjon
  * (OV-U7).
  */
 function trukkedeGrupper(u: Utledning): Set<Bestridelsesgruppe> {
   const trukket = new Set<Bestridelsesgruppe>();
-  if (u.spor.frist.trukket) trukket.add('frist');
+  if (u.bortfalt.frist.krav.length) trukket.add('frist');
   const v = u.spor.vederlag;
-  if (v.trukket) {
+  if (u.bortfalt.vederlag.krav.length) {
     trukket.add('vederlagsjustering');
     trukket.add('produktivitet');
     return trukket;
@@ -39,10 +39,10 @@ function trukkedeGrupper(u: Utledning): Set<Bestridelsesgruppe> {
 /**
  * Gruppene bestridelsen er opphevet i (EO-U56, EO-U59 regel 6): alle når totalentreprenøren har
  * trukket påberopelsen eller godtatt avslaget på forholdet, og ellers gruppene der kravet er
- * trukket.
+ * trukket. Bestridelsen virker ikke igjen når saken tas opp igjen (EO-U59 regel 6).
  */
 export function opphevedeGrupper(u: Utledning): Set<Bestridelsesgruppe> {
-  if (u.spor.forhold.trukket || u.forholdAvvist)
+  if (u.bortfalt.forhold.krav.length || u.forholdAvvist)
     return new Set(['vederlagsjustering', 'produktivitet', 'frist']);
   return trukkedeGrupper(u);
 }

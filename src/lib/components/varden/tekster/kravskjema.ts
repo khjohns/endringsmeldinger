@@ -7,7 +7,7 @@ import { BREVSTEG, GRENSEN_FOR_VEDLEGG, brevref, brevrefStor } from './felles';
 import { dato, punkt, haerdet, oppramset } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
-import { SKJEMA, VARSELNAVNET } from './svaret';
+import { innsigelsesordene, SKJEMA, VARSELNAVNET } from './svaret';
 
 const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 const IKKE_VALGT = 'Ikke valgt ennå.';
@@ -211,8 +211,8 @@ export const KRAVSKJEMA = haerdet({
   /** Hva brevet vil si om varselet for posten (U-7 i BF-37, VS-U87 punkt 23). */
   brevetSierKravet: (post: string, antall: number) =>
     `Brevet sier at varselet for ${post} gis i dette brevet. ${antall === 1 ? 'Varselet i saken gjelder' : 'Varslene i saken gjelder'} ikke ${post}.`,
-  brevetSierGitt: (post: string, b: Brevref) =>
-    `Brevet sier at varselet for ${post} ble gitt i ${brevref(b)}. Gjør byggherren gjeldende i svaret på det varselet at det kom for sent, står det bare mot kravpostene som gjelder varselet.`,
+  brevetSierGitt: (post: string, b: Brevref, hjemmel: string) =>
+    `Brevet sier at varselet for ${post} ble gitt i ${brevref(b)}. Gjør byggherren gjeldende i svaret på det varselet at ${hjemmel === '34.4' ? innsigelsesordene(hjemmel) : 'det kom for sent'}, står det bare mot kravpostene som gjelder varselet.`,
   ikkeValgt: IKKE_VALGT,
   nrIBrevet: (tekst: string, n: number, hjemmel: string) =>
     `${tekst}, varsel ${n} etter ${punkt(hjemmel)} i brevet`,

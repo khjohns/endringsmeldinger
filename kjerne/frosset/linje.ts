@@ -12,6 +12,7 @@ import {
 import { LINJEN_I_FORHOLDET } from '../spor/forhold/tekst.ts';
 import { LINJEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { LINJEN_I_FRISTEN } from '../spor/frist/tekst.ts';
+import type { InnsigelseFoer } from './standpunkt.ts';
 import { iLagene } from './tekst.ts';
 import { LINJENS_ORDLYD, medHardeMellomrom } from './ordlyd.ts';
 import {
@@ -28,6 +29,7 @@ import {
  * brevteksten (HF-U2, VS-U3), med lagene i sporet flyttet ned med `forskyvning`, lagene
  * svaret på forholdet opptar foran sporet (OV-U32, OV-U33, svaret i #1199). `kravet` er
  * kravet svaret gjelder; med flere kravposter navngir linjen kravposten (KA-U57 (c) og (d)).
+ * `uavklart` er innsigelsene byggherren må ta stilling til for en annen kravpost (VS-U132).
  */
 export function beslutningslinje(
   svar: Svarinnhold,
@@ -35,7 +37,8 @@ export function beslutningslinje(
   paaberopelse: Krav | null | undefined,
   forskyvning: number,
   kravet: Krav | null | undefined,
-  staar: readonly VarselIKravet[]
+  staar: readonly VarselIKravet[],
+  uavklart: readonly InnsigelseFoer[]
 ): string {
   // Et upåvirket standpunkt eller et uten virkning er ingen grunn (OV-U32, HF-U2).
   // Et standpunkt om rettidighet som er et eget ledd i sporet, er ingen grunn (VS-U5).
@@ -73,7 +76,7 @@ export function beslutningslinje(
           tekst: LINJENS_ORDLYD.sentFoer(hjemmel),
           virkning: lag,
         }))),
-    ...iSporet(LINJE, svar.spor).ledd(svar, v, kravet, forKravposten, staar),
+    ...iSporet(LINJE, svar.spor).ledd(svar, v, kravet, forKravposten, staar, uavklart),
   ];
   // OV-U32, OV-U33: etiketten følger det fryste laget, én gang for hvert lag og bare når svaret
   // har mer enn ett lag. Et upåvirket standpunkt står uten etikett. Som i brevteksten.
@@ -122,13 +125,14 @@ export interface Sporslinje {
   /**
    * Leddene for standpunktene i sporet, etter grunnene. `forKravposten` er standpunktene om
    * varselet for en kravpost (KA-U64, VS-U56), og `staar` innsigelsene fra svarene før som
-   * svaret leses med (VS-U81).
+   * svaret leses med (VS-U81). `uavklart` er innsigelsene for en annen kravpost (VS-U132).
    */
   ledd(
     svar: Svarinnhold,
     v: Standpunktsvirkning[],
     kravet: Krav | null | undefined,
     forKravposten: ReadonlySet<string>,
-    staar: readonly VarselIKravet[]
+    staar: readonly VarselIKravet[],
+    uavklart: readonly InnsigelseFoer[]
   ): Linjeledd[];
 }

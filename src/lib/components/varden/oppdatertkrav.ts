@@ -6,9 +6,16 @@
 
 import type { Krav, Kravspor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
-import { valgFraKravet as fristeneFra, type Fristkravvalg, type Fristpostvalg } from './fristkrav';
+import { kravetMedId, utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import {
+  nyFristpost,
+  valgtFrist,
+  valgFraKravet as fristeneFra,
+  type Fristkravvalg,
+  type Fristpostvalg,
+} from './fristkrav';
+import {
+  nyKravpost,
   SAERSKILT,
   valgFraKravet as postene,
   type Kravpostvalg,
@@ -78,7 +85,8 @@ const oppgjoeret = ({ form, beloep, anslag, overslag, justert }: Kravpostvalg) =
 const utfylt = (p: Kravpostvalg) => [p.beskrivelse, p.pns, oppgjoeret(p), p.varsel];
 
 function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
-  const uroertSaerskilt = !v.trekkerSaerskilt && lik(v.saerskilt, foer.saerskilt);
+  // Uten trekk er en post som mangler, ikke valgt bort: kravet den sto i, er falt bort.
+  const egenSaerskilt = v.saerskilt !== null && !lik(v.saerskilt, foer.saerskilt);
   return {
     ...v,
     poster: postrekka(v.poster, foer.poster, naa.poster, {
@@ -92,19 +100,14 @@ function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
         ...flett(oppgjoeret(p), f && oppgjoeret(f), oppgjoeret(n)),
       }),
     }),
-    saerskilt: uroertSaerskilt ? naa.saerskilt : v.saerskilt,
+    saerskilt: egenSaerskilt || v.trekkerSaerskilt ? v.saerskilt : naa.saerskilt,
     trekkerSaerskilt: v.trekkerSaerskilt && naa.saerskilt !== null,
     // Den tomme posten i `naa` har en nøkkel fra telleren.
     nye: Math.max(v.nye, naa.nye),
   };
 }
 
-/** Uten fristtabell velger skjemaet `annen` for en tom frist. */
-const fristen = (p: Fristpostvalg) => ({
-  frist: p.frist === 'annen' && !p.nummer && !p.navn ? null : p.frist,
-  nummer: p.nummer,
-  navn: p.navn,
-});
+const utfyltFrist = (p: Fristpostvalg) => [valgtFrist(p), p.dager];
 
 const sammeFrist = (a: Fristpostvalg, b: Fristpostvalg) => {
   if (a.frist !== 'annen' || b.frist !== 'annen') return a.frist !== null && a.frist === b.frist;
@@ -115,11 +118,11 @@ const sammeFrist = (a: Fristpostvalg, b: Fristpostvalg) => {
 const fristkravet = (v: Fristkravvalg, foer: Fristkravvalg, naa: Fristkravvalg): Fristkravvalg => ({
   ...v,
   frister: postrekka(v.frister, foer.frister, naa.frister, {
-    roert: (p, f) => !f || !lik([fristen(p), p.dager], [fristen(f), f.dager]),
+    roert: (p, f) => !f || !lik(utfyltFrist(p), utfyltFrist(f)),
     sammen: (p, f, n) => ({
       ...p,
       id: n.id,
-      ...(p.id === null ? fristen(n) : flett(fristen(p), f && fristen(f), fristen(n))),
+      ...(p.id === null ? valgtFrist(n) : flett(valgtFrist(p), f && valgtFrist(f), valgtFrist(n))),
       dager: p.id === null && !p.dager.trim() ? n.dager : flett(p.dager, f?.dager, n.dager),
     }),
     sammeNye: sammeFrist,
@@ -137,15 +140,18 @@ function oppdater<V extends Kravgrunnlag>(
   eldre: Eldrekrav | null,
   fra: (krav: Krav | null) => V,
   flettet: (v: V, foer: V, naa: V) => V,
-  idene: (v: V) => string[]
+  idene: (v: V) => string[],
+  utenTrekkene: (v: V, nyttKrav: boolean) => V
 ): V {
   const naa = utgangspunktet(u, spor, eldre);
-  // Er kravet trukket uten et nytt, står utkastet.
-  if ((naa?.id ?? null) === v.bygger || (!naa && !eldre)) return v;
-  const { krav, kravUtenforRekken } = u.spor[spor];
-  const foer = [...krav, ...kravUtenforRekken].find((k) => k.id === v.bygger) ?? null;
+  if ((naa?.id ?? null) === v.bygger) return v;
+  // Er kravet falt bort (OV-U144), er det ikke noe å trekke en post fra. Uten et nytt krav står
+  // resten av utkastet.
+  const egne = v.bygger !== null && u.bortfall[v.bygger] ? utenTrekkene(v, naa !== null) : v;
+  if (!naa && !eldre) return egne;
+  const foer = kravetMedId(u, spor, v.bygger);
   const [foerValg, naaValg] = [fra(foer), fra(naa)];
-  const ny = flettet(v, foerValg, naaValg);
+  const ny = flettet(egne, foerValg, naaValg);
   const fraFoer = [...idene(foerValg), ...(v.staar ?? [])];
   return {
     ...ny,
@@ -155,19 +161,55 @@ function oppdater<V extends Kravgrunnlag>(
   };
 }
 
+/** Postene TE ikke har trukket. En tom post trengs ikke når det nye kravet har poster. */
+const staarIgjen = <P extends { id: string | null; trukket: boolean }>(
+  poster: readonly P[],
+  nyttKrav: boolean,
+  erTom: (p: P) => boolean
+): P[] => poster.filter((p) => !p.trukket && !(nyttKrav && p.id === null && erTom(p)));
+
 const idene = (poster: readonly { id: string | null }[]) =>
   poster.flatMap((p) => (p.id === null ? [] : [p.id]));
 
+/** Kravposten skjemaet åpner med eller TE har lagt til, uten at noe er fylt ut. */
+export const erTomKravpost = (v: Kravvalg, p: Kravpostvalg): boolean =>
+  p.id === null && lik(utfylt(p), utfylt(nyKravpost({ ...v })));
+
 export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekrav | null = null) =>
-  oppdater(v, u, 'vederlag', eldre, postene, vederlaget, (x) => [
-    ...idene(x.poster),
-    ...(x.saerskilt ? [SAERSKILT] : []),
-  ]);
+  oppdater(
+    v,
+    u,
+    'vederlag',
+    eldre,
+    postene,
+    vederlaget,
+    (x) => [...idene(x.poster), ...(x.saerskilt ? [SAERSKILT] : [])],
+    (x, nyttKrav) => {
+      const poster = staarIgjen(x.poster, nyttKrav, (p) => erTomKravpost(x, p));
+      const ny = { ...x, poster, trekkerSaerskilt: false };
+      if (!poster.length && !x.saerskilt && !nyttKrav) ny.poster.push(nyKravpost(ny));
+      return ny;
+    }
+  );
 export const oppdatertFristkrav = (
   v: Fristkravvalg,
   u: Utledning,
   eldre: Eldrekrav | null = null
-) => oppdater(v, u, 'frist', eldre, fristeneFra, fristkravet, (x) => idene(x.frister));
+) =>
+  oppdater(
+    v,
+    u,
+    'frist',
+    eldre,
+    fristeneFra,
+    fristkravet,
+    (x) => idene(x.frister),
+    (x, nyttKrav) => {
+      const tom = utfyltFrist(nyFristpost());
+      const frister = staarIgjen(x.frister, nyttKrav, (p) => lik(utfyltFrist(p), tom));
+      return { ...x, frister: frister.length || nyttKrav ? frister : [nyFristpost()] };
+    }
+  );
 
 /** TE har fjernet posten. Tas den med igjen, står den ikke lenger fordi TE har endret den. */
 export function fjernetFraUtkastet(v: Kravgrunnlag, id: string | null) {

@@ -34,7 +34,7 @@ import {
   manglerBrevhode,
 } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
-import { fasteBeloepIKravet, kravposterI, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
+import { fasteBeloepIKravet, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import type {
@@ -58,17 +58,22 @@ import type {
 } from '#kjerne/typer.ts';
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
-import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
-import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
-import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,
   detSomRettes,
   elementenesSpor,
+  type Kjernesakkontekst,
   sakenPaaDagen,
   sisteDatoopplysning,
-  type Kjernesakkontekst,
+  alleKravene,
+  beggeDelene,
+  nesteIRekken,
+  slikDenVises,
+  varseletMedId,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
+import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
+import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Snippet } from 'svelte';
@@ -227,7 +232,7 @@ const brevenePerUtledning = new WeakMap<Utledning, Brevet[]>();
  * påberopelsen i sporet, ellers `null`. Kortene under tråden viser bare et slikt svar (#3107).
  */
 export function svaretPaaGjeldende(u: Utledning, spor: Spor): Svar | null {
-  const s = u.spor[spor];
+  const s = slikDenVises(u).spor[spor];
   return s.gjeldendeSvar && s.gjeldendeSvar.gjelder === s.gjeldendeKrav?.id
     ? s.gjeldendeSvar
     : null;
@@ -262,7 +267,9 @@ function lesBrevene(u: Utledning): Brevet[] {
   const spor = elementenesSpor(u);
   // Innlegget hører til sporene til brevet det viser til, som står før det i journalen (G-7 i BF-03).
   const brevetsSpor = new Map<string, Spor[]>();
-  const varselsvar = new Set(SPOR.flatMap((s) => u.spor[s].svarPaaVarsler.map((x) => x.id)));
+  const varselsvar = new Set(
+    SPOR.flatMap((n) => beggeDelene(u, n)).flatMap((s) => s.svarPaaVarsler.map((x) => x.id))
+  );
   const dokumentene = new Map(
     u.journal.flatMap((h) => (h.art === 'dokument' ? [[h.dokument.id, h.dokument] as const] : []))
   );
@@ -455,13 +462,15 @@ export function enighetsparet(deler: readonly BrevetISporet[], spor: Spor): Enig
  * `oppdatertI` i kjernens `brevtraaden`.
  */
 function oppfoelgingeneISporet(u: Utledning, spor: Spor, brev: Map<string, Brevet>) {
-  const krav = u.spor[spor].krav;
   const vist = (id: string) => brev.get(id)?.vistI ?? id;
-  return krav.slice(0, -1).flatMap((k, i) => {
-    const dokument = vist(k.dokument);
-    const neste = brev.get(vist(krav[i + 1].dokument));
-    return neste && dokument !== neste.id ? [{ dokument, neste }] : [];
-  });
+  return beggeDelene(u, spor).flatMap(({ krav }) =>
+    krav.flatMap((k, i) => {
+      const dokument = vist(k.dokument);
+      const oppfoelgingen = nesteIRekken(u, krav, i);
+      const neste = oppfoelgingen && brev.get(vist(oppfoelgingen.dokument));
+      return neste && dokument !== neste.id ? [{ dokument, neste }] : [];
+    })
+  );
 }
 
 export function oppfoelgingene(u: Utledning, alle: Brevet[]): Map<string, Brevref> {
@@ -470,7 +479,7 @@ export function oppfoelgingene(u: Utledning, alle: Brevet[]): Map<string, Brevre
   // Et brev med et krav som gjelder i et annet spor, er ikke fulgt opp som helhet.
   const gjelder = new Set(
     SPORENE.flatMap((s) => {
-      const id = u.spor[s].gjeldendeKrav?.dokument;
+      const id = slikDenVises(u).spor[s].gjeldendeKrav?.dokument;
       return id ? [brev.get(id)?.vistI ?? id] : [];
     })
   );
@@ -494,6 +503,12 @@ const ref = ({ id, nummer, registrert, omtale, art }: Brevref): Brevref => ({
 
 /** Brevet med dokumentet `id`. */
 export const brevet = (u: Utledning, id: string) => brevene(u).find((b) => b.id === id) ?? null;
+
+/** Byggherrens standpunkt til varselet fra et svar før, med brevet det står i. */
+export const standpunktetMedBrevet = (
+  u: Utledning,
+  foer: { iTide: boolean; dokument: string } | null | undefined
+) => (foer ? { iTide: foer.iTide, brev: brevet(u, foer.dokument) } : null);
 
 const elementenePerUtledning = new WeakMap<Utledning, Map<string, Brevet>>();
 
@@ -814,7 +829,7 @@ function lesDatorettingene(u: Utledning, gjelder: string): Datorettingene | null
             hjemmel: d.hjemmel,
             arbeid:
               brev.varselhjemler.filter((h) => h === d.hjemmel).length > 1
-                ? u.spor.vederlag.kravpostvarsler.find((v) => v.id === gjelder)?.arbeid
+                ? varseletMedId(u, 'vederlag', gjelder)?.arbeid
                 : undefined,
           }
         : { art: 'krav', spor: d.element.spor },
@@ -1007,7 +1022,7 @@ export const innleggSomViserTil = (brev: Brevet[], id: string): Brevet[] =>
  * Uten krav, eller med en kode lista ikke har, er begge `null`.
  */
 export function forholdetISaken(u: Utledning): { navn: string; gruppe: string } | null {
-  const f = forholdet(innholdIForholdet(u.spor.forhold.gjeldendeKrav).underkategori);
+  const f = forholdet(innholdIForholdet(slikDenVises(u).spor.forhold.gjeldendeKrav).underkategori);
   const g = f && FORHOLDSGRUPPER.find((x) => x.forhold.some((y) => y.kode === f.kode));
   return f && g ? { navn: f.navn, gruppe: g.navn } : null;
 }
@@ -1196,7 +1211,7 @@ export interface Brevinnholdet {
 
 /** Det som avgjør kontraktens ord for byggherrens standpunkt til forholdet i svaret. */
 function forholdsordeneISvaret(svar: Svar, u: Utledning): Forholdsordene {
-  const krav = u.spor.forhold.krav.find((k) => k.id === svar.gjelder);
+  const krav = alleKravene(u, 'forhold').find((k) => k.id === svar.gjelder);
   if (!krav) throw new Error(`Påberopelsen ${svar.gjelder} som svaret gjelder, er ikke i saken`);
   return forholdsordene(svar.beslutningsgrunnlag, krav);
 }
@@ -1212,7 +1227,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
       .flatMap(partstekstene)
       .flatMap((t) => t.tekst.trim() || [])
       .join('\n\n') || null;
-  const kravbrev = new Map(u.spor.forhold.krav.map((k) => [k.id, brev.get(k.dokument)]));
+  const kravbrev = new Map(alleKravene(u, 'forhold').map((k) => [k.id, brev.get(k.dokument)]));
   const opplysningene = datoopplysningene(u);
   const iBrevet = (dokument: string) =>
     opplysningene.findLast((o) => o.brev.id === dokument) ?? null;
@@ -1221,7 +1236,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
   const korrigertSenere = (o: Datoopplysningen) =>
     opplysningene.slice(opplysningene.indexOf(o) + 1).some((x) => x.hva === o.hva && x.korrigering);
   const ut = new Map<string, Brevinnholdet>();
-  for (const k of u.spor.forhold.krav) {
+  for (const k of alleKravene(u, 'forhold')) {
     const innhold = innholdIForholdet(k);
     const kode = innhold.underkategori;
     const o = iBrevet(k.dokument);
@@ -1248,7 +1263,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
       sisteOpplysningVedSvaret: null,
       standpunkter: [],
     });
-  for (const s of u.spor.forhold.svar) {
+  for (const s of beggeDelene(u, 'forhold').flatMap((x) => x.svar)) {
     const ordene = forholdsordeneISvaret(s, u);
     const daSvaretBleSendt = opplysningene.find((o) => o.id === u.svar[s.id]?.datoopplysning);
     ut.set(s.dokument, {
@@ -1346,7 +1361,7 @@ const lagraden = (l: Lagraden): Lagraden => ({
 
 export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): TilknyttetKrav {
   const alle = brevene(u);
-  const s = u.spor[spor];
+  const s = slikDenVises(u).spor[spor];
   const krav = s.gjeldendeKrav;
   const kravbrev = krav && brevet(u, krav.dokument);
   const grunner = s.subsidiaer;
@@ -1421,26 +1436,23 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
  * Innsigelsene mot varslene som aksepten av svaret omfatter, hver én gang (D-1 i BF-03, MM-U34
  * punkt 16, K-1 i #1290): de svaret gjør gjeldende, og de fra et tidligere svar som svaret ikke
  * sier noe om og leses med, slik brevet er frosset (`innsigelser_lest_med`, VS-U96 punkt 9 og 12,
- * MM-U50). `ikkeGitt` er at innsigelsen etter § 34.4 gjelder en kravpost i `krav`. Den sier at
- * varselet ikke ble gitt eller kom for sent (VS-U121). Innsigelsen etter § 33.6.1 er med når svaret
- * ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11).
+ * MM-U50). Innsigelsen etter § 33.6.1 er med når svaret ikke oppgir dagene byggherren måtte forstå
+ * (VS-U88 punkt 11).
  */
 export function paaberopteVarsler(
-  svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>,
-  krav: readonly Krav[]
-): { hjemmel: string; ikkeGitt: boolean }[] {
-  const varslene = new Map<string, { hjemmel: string; ikkeGitt: boolean }>();
+  svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>
+): string[] {
   const egne = svar.standpunkter.flatMap((s) =>
     (s.art === 'rettidighet' && !s.iTide) ||
     (s.art === 'spesifisering' && s.maatteForstaa?.some((m) => m.dager === undefined))
       ? [s]
       : []
   );
-  for (const { hjemmel, gjelder } of [...egne, ...svar.beslutningsgrunnlag.innsigelser_lest_med]) {
-    const ikkeGitt = hjemmel === '34.4' && krav.flatMap(kravposterI).some((p) => p.id === gjelder);
-    varslene.set(`${hjemmel} ${ikkeGitt}`, { hjemmel, ikkeGitt });
-  }
-  return [...varslene.values()];
+  return [
+    ...new Set(
+      [...egne, ...svar.beslutningsgrunnlag.innsigelser_lest_med].map(({ hjemmel }) => hjemmel)
+    ),
+  ];
 }
 
 /**

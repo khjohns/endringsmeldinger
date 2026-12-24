@@ -6,6 +6,7 @@
  * ID, og relasjonene står som `gjelder` og `erstatter` (4.2).
  */
 
+import { alleKravene, paaberopesPaaNytt } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
@@ -31,7 +32,7 @@ import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { frys } from '../frosset/frysing.ts';
-import type { InnsigelseFoer } from '../frosset/standpunkt.ts';
+import type { InnsigelseneISporene } from '../frosset/standpunkt.ts';
 import { standpunkter, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
 import {
   forbeholdetBestrider,
@@ -282,7 +283,7 @@ function frysSvarene(
   p: SakenPaaDagen,
   paaberopelse: (s: Data) => Krav | null | undefined,
   kravet: (s: Data) => Krav | undefined,
-  foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
+  foer: InnsigelseneISporene,
   kjerne: Kjerne,
   lagtTil: boolean
 ): void {
@@ -299,16 +300,26 @@ function frysSvarene(
     const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
     const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
     s.beslutningsgrunnlag = lagret(
-      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor], lagtTil)
+      frys(
+        s,
+        paaberopelse(s),
+        kjerne.regler,
+        forskyvning,
+        kravet(s),
+        foer[s.spor as Spor],
+        lagtTil,
+        foer.uavklart
+      )
     );
   }
 }
 
 /** Innsigelsene for et dokument uten svar. */
-const INGEN_INNSIGELSER: Record<Spor, readonly InnsigelseFoer[]> = {
+const INGEN_INNSIGELSER: InnsigelseneISporene = {
   forhold: [],
   vederlag: [],
   frist: [],
+  uavklart: [],
 };
 
 /**
@@ -319,7 +330,7 @@ function frosneSvar(
   svarene: Data[],
   p: SakenPaaDagen,
   kjerne: Kjerne,
-  foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
+  foer: InnsigelseneISporene,
   lagtTil: boolean
 ): Data[] {
   const u = p.saken;
@@ -335,7 +346,7 @@ function frosneSvar(
         },
         u
       ),
-    (s) => u.spor[s.spor as Spor].krav.find((k) => k.id === s.gjelder),
+    (s) => alleKravene(u, s.spor as Spor).find((k) => k.id === s.gjelder),
     foer,
     kjerne,
     lagtTil
@@ -495,14 +506,17 @@ function dokument(
   utdypninger: Utdypninger,
   bygde: Bygde,
   bundne: Vedlegg[],
-  innsigelser: Readonly<Record<Spor, readonly InnsigelseFoer[]>>
+  innsigelser: InnsigelseneISporene
 ): Data {
   const nyId = kontekst.nyId;
   const { saken: u, dag: sendt } = p;
   switch (k.type) {
     case 'krav': {
       // OV-U102: et krav lagt til, sendt før det siste, står utenfor rekken og erstatter ikke det.
-      const forrige = sendtFoerSisteKrav(u, k.spor, sendt) ? null : u.spor[k.spor].gjeldendeKrav;
+      // OV-U144 punkt 3: en påberopelse på nytt etter aksepten av avslaget erstatter heller ikke den før.
+      const paaNytt = k.spor === 'forhold' && paaberopesPaaNytt(p);
+      const forrige =
+        paaNytt || sendtFoerSisteKrav(u, k.spor, sendt) ? null : u.spor[k.spor].gjeldendeKrav;
       const id = nyId();
       if (k.utdypning !== undefined || k.utdypninger || k.forbehold !== undefined)
         utdypninger.set(id, {
@@ -1345,7 +1359,7 @@ function avvikIBrevhodet(vist: Brevhode | undefined, laget: Brevhode | undefined
 /** U-3 i BF-50: om rettingen gjelder et varsel eller et krav, for tittelen. */
 /** #1635: sporet til kravet trekket gjelder, for brevtittelen. */
 function trukket(u: Utledning, gjelder: string): Spor {
-  const spor = SPOR.find((s) => u.spor[s].krav.some((k) => k.id === gjelder));
+  const spor = SPOR.find((s) => alleKravene(u, s).some((k) => k.id === gjelder));
   if (!spor) throw new Skrivefeil(`Trekket viser til ${gjelder}, som ikke er et krav i saken.`);
   return spor;
 }
@@ -1368,7 +1382,7 @@ function brevtekstFor(
   u: Utledning,
   kjerne: Kjerne,
   utdypninger: Utdypninger,
-  innsigelser: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
+  innsigelser: InnsigelseneISporene,
   {
     sakskode,
     bestridelsen: bestridt,

@@ -5,6 +5,7 @@
   svaret er subsidiært til forholdet (vedtaket 05.10). «Åpne» fører til kravet.
 -->
 <script lang="ts">
+  import { erTrukket, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -37,6 +38,8 @@
     /** Uten den står kravene uten lenke, som i komponentdemoen. */
     onspor?: (spor: Spor) => void;
   } = $props();
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(slikDenVises(u));
   const uid = $props.id();
 
   const kravene = $derived(
@@ -59,7 +62,7 @@
     })
   );
   const forholdssvaret = $derived.by(() => {
-    const s = u.spor.forhold.gjeldendeSvar;
+    const s = saken.spor.forhold.gjeldendeSvar;
     const b = s && brevet(u, s.dokument);
     const rader = s && brevinnholdene(u).get(s.dokument)?.standpunkter;
     return rader && b ? { rader, brev: b } : null;
@@ -240,7 +243,7 @@
     {:else}
       <!-- KA-U51 punkt 4. -->
       <p class="tomt">
-        {u.spor.forhold.trukket ? FORHOLDET.ingenKravTrukket : FORHOLDET.ingenKrav}
+        {erTrukket(u, 'forhold') ? FORHOLDET.ingenKravTrukket : FORHOLDET.ingenKrav}
       </p>
     {/if}
   </Fold>

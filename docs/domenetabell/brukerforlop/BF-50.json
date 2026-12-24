@@ -5,7 +5,7 @@
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "TE påberoper forholdet i brev 1, med datoen pålegget ble mottatt, 01.10.2026. TE legger til et varsel om fristforlengelse sendt med e-post 14.10.2026 og et vederlagskrav sendt med e-post 20.10.2026. Stegene går gjennom variant A, B, C og D, og fristkravet sendes fra løsningen etter variant B. Byggherren avslår forholdet, totalentreprenøren godtar svaret, og saken er lukket i variant E. Variant F er prøvd ved det første kontrollpunktet."
+    "beskrivelse": "TE påberoper forholdet i brev 1, med datoen pålegget ble mottatt, 01.10.2026. TE legger til et varsel om fristforlengelse sendt med e-post 14.10.2026 og et vederlagskrav sendt med e-post 20.10.2026. Stegene går gjennom variant A, B, C og D, og fristkravet sendes fra løsningen etter variant B. Byggherren avslår forholdet, totalentreprenøren godtar svaret, og saken er avsluttet i variant E. Variant F er prøvd ved det første kontrollpunktet."
   },
   "bestilling": "BF-50.md",
   "venter_paa": [
@@ -46,6 +46,11 @@
       "dato": "2026-12-03",
       "forhold": "#2624",
       "hva": "U-5 viser datoen som gjelder først med brevet den kommer fra, deretter tidligere rettinger. Den opprinnelige datoen står i linja om brevet."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "#3324",
+      "hva": "Saken i variant E er avsluttet uten å være sperret (OV-U144)."
     }
   ],
   "steg": [
@@ -727,14 +732,14 @@
     {
       "id": "datoen-er-rettet-i-en-lukket-sak",
       "etter": 25,
-      "beskrivelse": "Variant E: saken er lukket etter GR-U27, og TE har rettet varseldatoen til 09.10.2026.",
+      "beskrivelse": "Variant E: saken er avsluttet etter OV-U144, og TE har rettet varseldatoen til 09.10.2026.",
       "kontroller": [
         {
           "rolle": "mal",
           "kilde": [
             "MM-U59",
             "EO-U49",
-            "GR-U27"
+            "OV-U144"
           ],
           "forventet": {
             "forhold_avvist": true,
@@ -744,7 +749,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE ser at rettingen godtas i en lukket sak, og at utfallet ikke endres.",
+          "tekst": "TE ser at rettingen godtas i en avsluttet sak, og at utfallet ikke endres.",
           "kilde": [
             "MM-U59",
             "EO-U49"

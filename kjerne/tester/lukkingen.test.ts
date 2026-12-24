@@ -9,18 +9,14 @@
  *   med i en endringsordre (HF-U35 punkt 10, MM-U62).
  */
 
+import { enighetenVises } from '../utledning/slikdenvises.ts';
 import { describe, expect, it } from 'vitest';
 import { dokumenterI } from '../format/leser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
+import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
-import { enighetensVirkning, sporetErLukket } from '../utledning/predikater.ts';
-import {
-  avsluttetAvTe,
-  avsluttetAvTeFoer,
-  forseringKanVelges,
-  saksbetegnelse,
-} from '../utledning/visning.ts';
+import { avsluttetAvTe, enighetensVirkning } from '../utledning/predikater.ts';
+import { avsluttetAvTeFoer, forseringKanVelges, saksbetegnelse } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { finn, somForloep } from './brukerforloep.ts';
@@ -89,7 +85,7 @@ describe('TE godtar et svar som påberoper at forholdet er varslet for sent (HF-
     expect(u.spor.forhold.enighet, 'forutsetning: aksepten er registrert').not.toBeNull();
     expect(u.preklusjonGodtatt).toBe(true);
     expect(u.forholdAvvist).toBe(false);
-    expect(sporetErLukket(u)).toBe(false);
+    expect(avsluttetAvTe(u)).toBe(false);
     expect(saksbetegnelse(u)).toBeNull();
     // MM-U62 E5, HF-U37: EO-U49 punkt 8 sperrer ikke.
     expect(kanInngaaIEo(u)).toBe(true);
@@ -109,10 +105,11 @@ describe('TE godtar et svar som påberoper at forholdet er varslet for sent (HF-
     const u = s.u();
     expect(u.forholdAvvist).toBe(true);
     expect(u.preklusjonGodtatt).toBe(true);
-    expect(sporetErLukket(u)).toBe(true);
+    expect(avsluttetAvTe(u)).toBe(true);
     expect(saksbetegnelse(u)).toBe('avslaget_paa_forholdet_godtatt');
     expect(kanInngaaIEo(u)).toBe(false);
-    expect(enighetensVirkning(u, 'vederlag')).toBe('uten_virkning');
+    expect(u.spor.vederlag.enighet, 'enigheten faller bort med kravet').toBeNull();
+    expect(enighetenVises(u, 'vederlag')).toBe('uten_virkning');
     expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })?.regel).toBe('FORHOLD_AVVIST');
   });
 

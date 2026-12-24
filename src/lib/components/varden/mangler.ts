@@ -6,6 +6,10 @@ export async function fokuser(element: () => HTMLElement | null | undefined) {
   element()?.focus();
 }
 
+/** Det som hadde fokus, er borte fra siden (WCAG 2.4.3). */
+export const fokusErTapt = () =>
+  !document.activeElement || document.activeElement === document.body;
+
 /** Det valgte i en gruppe, ellers det første feltet, ellers elementet selv. */
 export const iGruppen = (el: HTMLElement | null) =>
   el?.querySelector<HTMLElement>('input:checked') ?? el?.querySelector<HTMLElement>('input') ?? el;

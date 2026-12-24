@@ -26,10 +26,7 @@ import { laast } from './brevsak.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
-import {
-  utenRegistrertVarselForPosten,
-  varseletForKravposten,
-} from '../spor/vederlag/utledning.ts';
+import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 
 interface LagtTil {
   utfall: Utfall;
@@ -488,10 +485,6 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       varseletForP1(u),
       'løsningen har ikke registrert noe varsel for P1 (OV-U120 vilkår 3)'
     ).toBeUndefined();
-    // Skjemaet skiller mellom et varsel som er registrert, og et som ikke er det (VS-U121).
-    const krav = u!.spor.vederlag.gjeldendeKrav!;
-    const p1 = kravposterI(krav).find((p) => p.betegnelse === 'P1')!;
-    expect(utenRegistrertVarselForPosten(u!, krav, p1.id)).toBe(true);
     expect(brevteksten(etter[2]!)).toContain(`${IKKE_VARSLET}.`);
   });
 
@@ -507,7 +500,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       },
     ]);
     expect(brevteksten(etter[3]!)).toMatch(
-      /Byggherren gir opp innsigelsen i brev 5 av 28\. september 2026 mot varselet før oppstart av regningsarbeidet\./
+      /Byggherren gir opp innsigelsen i brev 5 av 28\. september 2026 mot varselet før oppstart av regningsarbeidet for P1\./
     );
   });
 
@@ -531,7 +524,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     expect(varseletForP1(u), 'det eldre kravet tar bort varselet for P1').toBeUndefined();
     const tekst = brevteksten(etter[3]!);
     expect(tekst).toMatch(
-      /Byggherren gir opp innsigelsen i brev 5 av 27\. september 2026 mot varselet før oppstart av regningsarbeidet\./
+      /Byggherren gir opp innsigelsen i brev 5 av 27\. september 2026 mot varselet før oppstart av regningsarbeidet for P1\./
     );
     expect(tekst).not.toContain(IKKE_VARSLET);
   });

@@ -26,8 +26,8 @@ export function akseptenStrider(
   utenVirkning: (id: string | null) => boolean
 ): string | null {
   const sporet = svaret?.spor;
-  if (sporet && u.spor[sporet].trukket)
-    return 'en aksept av et svar i et spor etter at kravet er trukket (MM-U43, GR-U5)';
+  if (svaret && u.bortfall[svaret.gjelder])
+    return 'en aksept av et svar på et krav etter at det er falt bort (OV-U144)';
   // GR-U9 også for et frafall i et svar som ikke lenger er gjeldende (#2022 punkt 3).
   if (svaret?.spor === 'forhold' && frafaller(svaret)) return 'en aksept av et frafall (GR-U9)';
   if (sporet && u.spor[sporet].enighet && u.spor[sporet].gjeldendeSvar?.id === gjelder)

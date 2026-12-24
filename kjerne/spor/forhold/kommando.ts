@@ -4,6 +4,11 @@
  * står i `regler/forhold.ts`.
  */
 
+import {
+  alleKravene,
+  paaberopelsenErTrukket,
+  paaberopesPaaNytt,
+} from '../../utledning/bortfallet.ts';
 import { etikett } from '../../frosset/ordlyd.ts';
 import { standpunkterISvaret } from '../../format/leser.ts';
 import { innsigelserSvaretLesesMed, virkninger } from '../../frosset/standpunkt.ts';
@@ -124,8 +129,10 @@ function kategorisperre(
   u: Utledning,
   sendt: string | null
 ): Avvisning | null {
-  if (k.spor !== 'forhold' || !u.spor.forhold.gjeldendeKrav) return null;
-  const forrige = innholdIForholdet(u.spor.forhold.gjeldendeKrav);
+  // OV-U144 punkt 3: også når påberopelsen er falt bort, fordi forholdet i saken er det samme.
+  const siste = alleKravene(u, 'forhold').at(-1);
+  if (k.spor !== 'forhold' || !siste) return null;
+  const forrige = innholdIForholdet(siste);
   // OV-U121.
   const eldre = sendtFoerSisteKrav(u, 'forhold', sendt);
   const somDokumentasjon =
@@ -164,7 +171,9 @@ function datosperre(
   const felt = oppgittDato(k.innhold.hovedkategori, k.innhold.underkategori);
   if (felt === null) return null;
   const siste = sisteDatoopplysning(u, felt);
-  if (siste === null) return sendtFoerEgenDato(k, felt, sendt);
+  // OV-U144 punkt 3: påberopes forholdet på nytt, oppgis datoen på nytt.
+  if (siste === null || paaberopelsenErTrukket(u) || paaberopesPaaNytt({ saken: u, dag: sendt }))
+    return sendtFoerEgenDato(k, felt, sendt);
   if (sendtFoerSisteKrav(u, 'forhold', sendt)) {
     const opplysningen = kalenderdag(siste.dato);
     return opplysningen !== null && foerDagen(sendt, opplysningen)
@@ -244,6 +253,8 @@ export function varseletEtter322(sendt: string, u: Utledning, regler: Regelsett)
       'VARSLINGSPLIKT_GJELDER_IKKE',
       'Varslingsplikten etter punkt 32.2 gjelder ikke forholdet som er påberopt, så det er ikke noe varsel etter punkt 32.2 å registrere.'
     );
+  // OV-U144 punkt 3: varselet etter aksepten av avslaget gjelder ikke påberopelsen før den.
+  if (paaberopesPaaNytt({ saken: u, dag: kalenderdag(sendt) })) return null;
   // OV-U102: et krav utenfor rekken kan gi datoen påberopelsen først ble sendt. Punkt 19 i
   // samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder etter en retting.
   const dagen = (k: Pick<Krav, 'id' | 'dokument'>) => datoenSomGjelder(u, k);
@@ -277,11 +288,11 @@ export const NYTTELAST_I_FORHOLDET = {
 /**
  * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): TE korrigerer sin siste
  * opplysning om datoen kategorien har, med henvisning til brevet med den. Brevet godtas også i et
- * spor med enighet, når kravene er avgjort og i en sak lukket etter GR-U27 (MM-U51), men ikke
+ * spor med enighet, når kravene er avgjort og i en avsluttet sak (MM-U51), men ikke
  * etter at totalentreprenøren har trukket påberopelsen (MM-U68).
  */
 export function korrigering(gjelder: string, u: Utledning): Avvisning | null {
-  if (u.spor.forhold.trukket)
+  if (paaberopelsenErTrukket(u))
     return avvis(
       'KRAV_TRUKKET',
       'Totalentreprenøren har trukket påberopelsen, så datoen kan ikke korrigeres.'

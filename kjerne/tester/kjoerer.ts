@@ -5,6 +5,8 @@
  * målet meldes gjennom `paastand`. Et avvist steg skal la journalen stå uendret.
  */
 
+import { enighetenVises, slikDenVises } from '../utledning/slikdenvises.ts';
+import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { AssertionError } from 'node:assert';
 import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { type: 'json' };
 import { handlinger } from '../kommandoer/handlinger.ts';
@@ -27,9 +29,9 @@ import {
   type Utfall,
 } from '../kommandoer/skriving.ts';
 import { datoenSomGjelder } from '../utledning/dagene.ts';
-import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
+import { kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
+import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forseringKanVelges, visning } from '../utledning/visning.ts';
 import type { Bane } from './bane.ts';
@@ -802,7 +804,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
         null
       );
     case 'enighet': {
-      const e = u.spor[hale[0] as 'forhold'].enighet;
+      const e = slikDenVises(u).spor[hale[0] as 'forhold'].enighet;
       if (hale.length === 1 || e === null) return e === null ? null : 'finnes';
       const felt = hale[1];
       // KA-U74: dagene står per frist, og bevis-sakene har én frist.
@@ -812,7 +814,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       if (felt === 'virkning' && hale.length === 3)
         return e.grunnlag.virkninger.find((p) => p.art === hale[2])?.virkning ?? null;
       if (felt === 'svar' || felt === 'kilde' || felt === 'regelversjon') return e.grunnlag[felt];
-      if (felt === 'virkning') return enighetensVirkning(u, hale[0] as 'forhold');
+      if (felt === 'virkning') return enighetenVises(u, hale[0] as 'forhold');
       return e[felt as 'holder'];
     }
     // OV-U110: svarene med en registrert enighet som ikke er det gjeldende svaret.
@@ -863,7 +865,9 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     case 'inngaar_i_endringsordre':
       return u.inngaarIEndringsordre !== null;
     case 'trukket':
-      return u.spor[hale[0] as 'forhold'].trukket;
+      return (
+        paaberopelsenErTrukket(u) || bortfalletISporet(u, hale[0] as 'forhold')?.art === 'trekk'
+      );
     case 'varsel':
       // Varselet i sporet: § 33.4 i fristen, § 34.1.2 i vederlaget.
       return hale[0] === 'frist'
@@ -883,9 +887,9 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder for
     // varselet eller kravet etter TEs rettinger (`datoenSomGjelder`).
     case 'dato_som_gjelder': {
-      const e = SPOR.flatMap((spor) => varsleneOgKraveneI(u.spor[spor])).find(
-        (x) => x.id === id(hale[0])
-      );
+      const e = SPOR.flatMap((spor) =>
+        [u.spor[spor], u.bortfalt[spor]].flatMap(varsleneOgKraveneI)
+      ).find((x) => x.id === id(hale[0]));
       return e ? datoenSomGjelder(u, e) : null;
     }
     case 'dato_ved_svar': {
