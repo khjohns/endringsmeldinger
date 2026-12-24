@@ -8,7 +8,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
   import Tidslinje from './Tidslinje.svelte';
-  import { akseptfristlinjen, tidslinjelinjene } from './tidslinjelinjene';
+  import { akseptfristlinjen, tidslinjelinjene, type Utfyltlinje } from './tidslinjelinjene';
   import type { Fristlinje } from './varsellinjene';
 
   let {
@@ -27,7 +27,7 @@
     /** Dagen et svar lagt til oppgir at det ble sendt. Saken leses slik den var den dagen (G-10). */
     svaretSendt?: string | null;
     /** Datoene parten fyller ut, og dagen brevet sendes. */
-    utfylt: { naar: string; hva: string; kilde: string }[];
+    utfylt: Utfyltlinje[];
     /** Fristene i kontrakten. Akseptfristen kommer i tillegg (U-14). */
     frister?: Fristlinje[];
     aapen?: boolean;

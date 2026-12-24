@@ -40,6 +40,7 @@
   import Datorader, { type Datorad } from './Datorader.svelte';
   import { datoraden, varselsdatoene } from './varselsdatoene';
   import Skjematidslinje from './Skjematidslinje.svelte';
+  import { sendelinjen } from './tidslinjelinjene';
   import Valg from './Valg.svelte';
   import Knapperad from './Knapperad.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
@@ -85,6 +86,7 @@
     kalenderdager,
     KRAVSKJEMA,
     TIDSLINJE,
+    VARSLENE,
     VEDERLAGSVARSEL,
   } from './tekster';
 
@@ -606,42 +608,29 @@
     await fokuser(() => document.getElementById(id(`endre-${nye[0]!.noekkel}`)));
   }
 
-  // Fristene i tidslinja med ny dato, i den rekkefølgen de får hvis kravet godtas (U-5, U-2).
   // Datoene TE fyller ut, og dagen brevet sendes (U-10 og U-13 i BF-52).
   const utfylt = $derived([
     ...(utenfor?.dato
       ? [
           {
             naar: utenfor.dato,
-            hva: TIDSLINJE.varsel('33.4'),
+            hva: VARSLENE.navn('33.4'),
             kilde: varsel ? VEDERLAGSVARSEL.oppgisIVarselet : KRAVSKJEMA.oppgisIKravet,
           },
         ]
       : []),
-    ...(lagtTil
-      ? lagtTil.dato
-        ? [
-            {
-              naar: lagtTil.dato,
-              hva: KRAVSKJEMA.tidslinjeSendt,
-              kilde: KRAVSKJEMA.iDokumentetLagtTil,
-            },
-          ]
-        : []
-      : registreres || modus === 'ubesvart'
-        ? []
-        : [
-            {
-              naar: iDag,
-              hva: varsel
-                ? TIDSLINJE.varseletSendes
-                : bokstavB
-                  ? TIDSLINJE.svaretSendes
-                  : KRAVSKJEMA.tidslinjeSendes,
-              kilde: KRAVSKJEMA.naarDuSender,
-            },
-          ]),
+    ...(!lagtTil && (registreres || modus === 'ubesvart')
+      ? []
+      : sendelinjen(lagtTil, {
+          sendes: varsel
+            ? TIDSLINJE.varseletSendes
+            : bokstavB
+              ? TIDSLINJE.svaretSendes
+              : KRAVSKJEMA.tidslinjeSendes,
+          sendt: KRAVSKJEMA.tidslinjeSendt,
+        })),
   ]);
+  // Fristene i tidslinja med ny dato, i den rekkefølgen de får hvis kravet godtas (U-5, U-2).
   const fristeneITidslinja = $derived(
     tabell.flatMap((f) => {
       const d = fristdatoer.get(f.fristId);

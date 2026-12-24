@@ -32,6 +32,7 @@
   import { fraLista, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Skjematidslinje from './Skjematidslinje.svelte';
+  import { sendelinjen } from './tidslinjelinjene';
   import Tekstomraade from './Tekstomraade.svelte';
   import { fristlinjeneIKravet } from './fristoversikt';
   import { fristtabellen } from './lesing';
@@ -51,7 +52,6 @@
   import {
     HODET,
     HOVEDLINJER,
-    KRAVSKJEMA,
     LEGG_TIL,
     SKJEMA,
     SVARSKJEMA,
@@ -215,17 +215,7 @@
   );
   // U-13 og U-14 i BF-52: dagen svaret sendes, og fristene i kravet svaret gjelder.
   const svaretsDato = $derived(
-    !lagtTil
-      ? [{ naar: dagensDato(), hva: TIDSLINJE.svaretSendes, kilde: KRAVSKJEMA.naarDuSender }]
-      : lagtTil.dato
-        ? [
-            {
-              naar: lagtTil.dato,
-              hva: TIDSLINJE.svaretBleSendt,
-              kilde: KRAVSKJEMA.iDokumentetLagtTil,
-            },
-          ]
-        : []
+    sendelinjen(lagtTil, { sendes: TIDSLINJE.svaretSendes, sendt: TIDSLINJE.svaretBleSendt })
   );
   const fristene = $derived.by(() => {
     const krav =

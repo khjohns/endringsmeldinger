@@ -1,9 +1,9 @@
 import { PARTEN } from '#kjerne/frosset/brevdeler.ts';
 import { dager } from '#lib/kjernesak/endringsordre.ts';
-import type { Part, Spor, Varselhjemmel } from '#kjerne/typer.ts';
+import type { Part, Spor } from '#kjerne/typer.ts';
 import type { Brevet, Brevref } from '../lesing';
 import { FORHOLDET } from './forholdet';
-import { KRAVET, SAKSDELEN, VARSELNAVN, brevref, brevrefStor, brevtittel } from './felles';
+import { KRAVET, SAKSDELEN, brevref, brevrefStor, brevtittel } from './felles';
 import { dato, haerdet, liten, oppramset } from './format';
 import { KRAVSKJEMA } from './kravskjema';
 
@@ -42,8 +42,7 @@ export const TIDSLINJE = haerdet({
   sendt: (part: Part, b: Brevref) => `${brevrefStor(b)} sendt av ${PARTEN[part]}`,
   registrert: (part: Part, lagtTil: string) =>
     `Sendt ifølge ${PARTEN[part]}. Lagt til ${dato(lagtTil)}`,
-  /** U-11: navnet på et varsel, og varselet et krav, en påberopelse eller et varsel også er. */
-  varsel: (hjemmel: Varselhjemmel) => VARSELNAVN[hjemmel],
+  /** U-11: varselet et krav, en påberopelse eller et varsel også er. */
   medVarsel: (navnene: readonly string[]) => `Med ${oppramset(navnene.map(liten))}`,
   /** U-12: datoen som gjelder, brevet den står i, og det som sto før. */
   endret: (b: Brevref, forrige: { dato: string; brev: Brevref }) =>

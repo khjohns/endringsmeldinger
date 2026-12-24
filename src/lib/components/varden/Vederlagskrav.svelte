@@ -64,6 +64,7 @@
   import Linjefelt from './Linjefelt.svelte';
   import Oppgjoersfelt from './Oppgjoersfelt.svelte';
   import Skjematidslinje from './Skjematidslinje.svelte';
+  import { sendelinjen } from './tidslinjelinjene';
   import Valg from './Valg.svelte';
   import { beloepet } from './kommandoer';
   import { vedleggskart, type VedleggForNySak } from './nysak';
@@ -793,9 +794,10 @@
           },
         ]
       : []),
-    lagtTil
-      ? { naar: sendesDato, hva: KRAVSKJEMA.tidslinjeSendt, kilde: KRAVSKJEMA.iDokumentetLagtTil }
-      : { naar: iDag, hva: KRAVSKJEMA.tidslinjeSendes, kilde: KRAVSKJEMA.naarDuSender },
+    ...sendelinjen(lagtTil, {
+      sendes: KRAVSKJEMA.tidslinjeSendes,
+      sendt: KRAVSKJEMA.tidslinjeSendt,
+    }),
   ]);
 
   function seBrevet() {

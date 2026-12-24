@@ -4,11 +4,11 @@
  * G-10), på dagen for et svar lagt til. Modulen avgjør ingenting selv.
  */
 
+import { dokumenterI, foerDagen } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { OppgittDatofelt, Spor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
-  akseptfristen,
   datoeneVedVarselet,
   utsagnetMedDatoen,
   type SakenPaaDagen,
@@ -22,7 +22,7 @@ import {
   type Brevet,
   type Brevref,
 } from './lesing';
-import { OPPGITT, TIDSLINJE, kl } from './tekster';
+import { KRAVSKJEMA, OPPGITT, TIDSLINJE, VARSLENE, dagensDato, kl } from './tekster';
 import {
   akseptfristene,
   varsellinjeneIForholdet,
@@ -40,9 +40,35 @@ export interface Datolinje {
   /** Varselet brevet også er, trekket av kravet eller beskrivelsen av korrespondansen (U-11, U-12). */
   tillegg: string[];
   kilde: string;
-  /** Datoen står også når tidslinja er kortet ned (U-13). */
-  hoved: boolean;
+  /** Står ikke når tidslinja er kortet ned (U-13). */
+  kanSkjules: boolean;
 }
+
+/** En dato parten fyller ut i skjemaet, eller dagen brevet sendes. */
+export type Utfyltlinje = Pick<Datolinje, 'naar' | 'hva' | 'kilde'>;
+
+/**
+ * Dagen brevet sendes, eller dagen dokumentet parten legger til ble sendt. Er den ikke fylt ut, står
+ * ingen linje.
+ */
+export function sendelinjen(
+  lagtTil: { dato: string } | null | undefined,
+  navn: { sendes: string; sendt: string }
+): Utfyltlinje[] {
+  if (!lagtTil) return [{ naar: dagensDato(), hva: navn.sendes, kilde: KRAVSKJEMA.naarDuSender }];
+  return lagtTil.dato
+    ? [{ naar: lagtTil.dato, hva: navn.sendt, kilde: KRAVSKJEMA.iDokumentetLagtTil }]
+    : [];
+}
+
+/** Merket og kilden for et brev i tidslinja. */
+export const brevkilden = (b: Brevet): Pick<Datolinje, 'merke' | 'kilde'> =>
+  b.art === 'registrert'
+    ? { merke: 'registrert', kilde: TIDSLINJE.registrert(b.lagtTilAv, b.registrert) }
+    : { merke: 'sendt', kilde: `${TIDSLINJE.sendt(b.avsender, b)} ${kl(b.registrert)}` };
+
+/** Brevet var sendt på dagen saken leses (OV-U98). */
+const sendtPaaDagen = (p: SakenPaaDagen, b: Brevet) => !foerDagen(p.dag, dagenSendt(b));
 
 /** Et varsel eller et krav i brevet, med datoen som gjaldt på dagen. */
 interface Element {
@@ -68,7 +94,7 @@ function oppgitteLinjer(p: SakenPaaDagen, spor: Spor): Datolinje[] {
             kilde: o.forrige
               ? TIDSLINJE.endret(o.brev, o.forrige)
               : TIDSLINJE.oppgitt('TE', o.brev),
-            hoved: true,
+            kanSkjules: false,
           },
         ]
       : [];
@@ -95,11 +121,11 @@ const artenAv = (b: Brevet): Brevet['art'] =>
 /** Kravene og varslene i brevet, også i motpartens registrering av samme korrespondanse (OV-U132). */
 function elementeneI(p: SakenPaaDagen, b: Brevet): Element[] {
   const ider = new Set([b.id, ...b.ogsaaLagtTil.map((o) => o.id)]);
-  return p.saken.journal.flatMap((h) => {
-    if (h.art !== 'dokument' || !ider.has(h.dokument.id)) return [];
-    const varslene = h.dokument.utsagn.filter((x) => x.art === 'varsel');
+  return [...dokumenterI(p.saken.journal)].flatMap((d) => {
+    if (!ider.has(d.id)) return [];
+    const varslene = d.utsagn.filter((x) => x.art === 'varsel');
     return [
-      ...h.dokument.krav.map((k) => ({ id: k.id, hjemmel: null })),
+      ...d.krav.map((k) => ({ id: k.id, hjemmel: null })),
       ...varslene.map((v) => ({ id: v.id, hjemmel: v.hjemmel })),
     ].map((e) => ({ ...e, dato: utsagnetMedDatoen(p, e.id)?.dato ?? dagenSendt(b) }));
   });
@@ -116,7 +142,7 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
     (b) =>
       b.vistI === null &&
       (b.spor.includes(spor) || b.spor.includes('forhold')) &&
-      (p.dag === null || dagenSendt(b) <= p.dag)
+      sendtPaaDagen(p, b)
   );
   const varslene = [
     ...varsellinjeneIForholdet(u, alle, regler),
@@ -141,13 +167,7 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
 
   return vist.flatMap((b): Datolinje[] => {
     const art = artenAv(b);
-    const felles = {
-      merke: b.art === 'registrert' ? ('registrert' as const) : ('sendt' as const),
-      kilde:
-        b.art === 'registrert'
-          ? TIDSLINJE.registrert(b.lagtTilAv, b.registrert)
-          : `${TIDSLINJE.sendt(b.avsender, b)} ${kl(b.registrert)}`,
-    };
+    const felles = brevkilden(b);
     const perDato = Map.groupBy(elementeneI(p, b), (e) => e.dato);
     if (!perDato.size)
       return [
@@ -157,7 +177,7 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
           naar: dagenSendt(b),
           hva: TIDSLINJE.hva({ ...b, art }),
           tillegg: b.beskrivelse && art === 'registrert' ? [b.beskrivelse] : [],
-          hoved: hovedbrev.has(b.id),
+          kanSkjules: !hovedbrev.has(b.id),
         },
       ];
     return [...perDato].map(([naar, elementer]) => {
@@ -167,12 +187,12 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
       const hva = kravene.length
         ? TIDSLINJE.hva({ ...b, art: 'krav' })
         : hjemler.length === 1
-          ? TIDSLINJE.varsel(hjemler[0]!)
+          ? VARSLENE.navn(hjemler[0]!)
           : TIDSLINJE.hva({ ...b, art: 'varsel', varselhjemler: hjemler });
       // Varslene navnet ikke sier, som varselet kravet også er.
       const ogsaa = [...new Set([...hjemler, ...varsler.map((v) => v.hjemmel)])]
-        .map((h) => TIDSLINJE.varsel(h))
-        .filter((navn, i, navnene) => navn !== hva && navnene.indexOf(navn) === i);
+        .map((h) => VARSLENE.navn(h))
+        .filter((navn) => navn !== hva);
       const trekket = kravene.map((k) => trukketI(k.id)).find((t) => t);
       const rettet = elementer
         .map((e) => datorettingene(u, e.id)?.datoene ?? [])
@@ -187,7 +207,7 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
           ...(ogsaa.length ? [TIDSLINJE.medVarsel(ogsaa)] : []),
           ...(trekket ? [TIDSLINJE.trukket(trekket)] : []),
         ],
-        hoved: hjemler.length > 0 || varsler.length > 0 || hovedbrev.has(b.id),
+        kanSkjules: !hjemler.length && !varsler.length && !hovedbrev.has(b.id),
       };
     });
   });
@@ -204,9 +224,9 @@ export const tidslinjelinjene = (p: SakenPaaDagen, spor: Spor, regler?: Regelset
  */
 export function akseptfristlinjen(p: SakenPaaDagen, spor: Spor): Fristlinje[] {
   if (spor === 'forhold') return [];
-  const alle = brevene(p.saken);
-  const svaret = alle.find((b) => b.id === akseptfristen(p.saken, spor)?.brev);
-  return svaret && (p.dag === null || dagenSendt(svaret) <= p.dag)
-    ? akseptfristene(p.saken, [spor], alle)
-    : [];
+  return akseptfristene(
+    p.saken,
+    [spor],
+    brevene(p.saken).filter((b) => sendtPaaDagen(p, b))
+  );
 }
