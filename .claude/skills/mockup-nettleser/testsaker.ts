@@ -104,11 +104,12 @@ async function bilderIToBredder(side: Side, sti: string) {
 
 /** Tidslinja ved siden av skjemaet har tekstene i `forventet`. */
 async function tidslinjaHar(side: Side, forventet: string[]) {
-  const tidslinja = side.locator('.stoette details').filter({ hasText: 'Varsler og datoer' }).first();
+  const tidslinja = side.getByRole('region', { name: 'Tidslinje', exact: true }).first();
   await tidslinja.waitFor({ timeout: 30_000 });
-  if ((await tidslinja.getAttribute('open')) === null)
+  const listen = tidslinja.locator('details');
+  if (!(await listen.evaluate((d: { open: boolean }) => d.open)))
     await tidslinja.locator('summary').click();
-  const teksten = (await tidslinja.locator('xpath=..').innerText()).replace(/\s+/g, ' ');
+  const teksten = (await tidslinja.innerText()).replace(/\s+/g, ' ');
   console.log(`tidslinja: ${teksten}`);
   for (const f of forventet)
     if (!teksten.includes(f)) throw new Error(`Tidslinja mangler «${f}»: ${teksten}`);
