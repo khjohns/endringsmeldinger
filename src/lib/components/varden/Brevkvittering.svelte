@@ -36,7 +36,7 @@
     <Sendtstempel sendt={brev.registrert} />
   </div>
   <!-- Sakskonteksten henter leveringen mens brevet venter på den, og endringen leses opp (#2856). -->
-  <div role="status" aria-live="polite" data-leveringen>
+  <div role="status" aria-live="polite" data-leveringen tabindex="-1">
     {#if levering?.stanset}
       <!-- Meldingen sier selv at brevet er sendt, så bare resten av kvitteringen står. -->
       <Stansetlevering
@@ -71,6 +71,10 @@
     max-width: var(--varden-ark);
     display: grid;
     gap: var(--spacing-3);
+  }
+
+  [data-leveringen]:focus {
+    outline: none;
   }
 
   .tilbake {
