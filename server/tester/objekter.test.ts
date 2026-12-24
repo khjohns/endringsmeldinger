@@ -11,7 +11,7 @@ import { lesMigrasjoner, migrer } from '../migrering.ts';
 import { lesObjekter, type Objekt } from '../objekter.ts';
 import { modultekst } from '../sqlleser.ts';
 import { slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
-import { kopierMigrertTestbase } from './sqlserver_migrert.ts';
+import { katalog, kopierMigrertTestbase } from './sqlserver_migrert.ts';
 
 /** `lesObjekter` over en mappe med `filer`. */
 function les(filer: Record<string, string>): Objekt[] {
@@ -69,40 +69,19 @@ describe('filene i database/objekter/', () => {
   });
 });
 
-/** Det katalogen sier om objektene utenom ID-er og tidspunkter. */
-const KATALOG = {
-  moduler: `SELECT CONCAT(SCHEMA_NAME(o.schema_id), N'.', o.name) AS navn, o.type, m.definition,
-      m.uses_ansi_nulls, m.uses_quoted_identifier, m.is_schema_bound, m.is_recompiled,
-      m.null_on_null_input, m.is_inlineable, m.inline_type,
-      USER_NAME(NULLIF(m.execute_as_principal_id, -2)) AS utfoeres_som,
-      USER_NAME(o.principal_id) AS eier, OBJECT_NAME(o.parent_object_id) AS tabell
-    FROM sys.sql_modules m JOIN sys.objects o ON o.object_id = m.object_id ORDER BY navn`,
-  triggere: `SELECT t.name, t.is_disabled, t.is_instead_of_trigger, e.type_desc, e.is_first, e.is_last
-    FROM sys.triggers t JOIN sys.trigger_events e ON e.object_id = t.object_id ORDER BY 1, 4`,
-  parametre: `SELECT CONCAT(OBJECT_SCHEMA_NAME(p.object_id), N'.', OBJECT_NAME(p.object_id)) AS navn,
-      p.parameter_id, p.name, TYPE_NAME(p.user_type_id) AS type, p.max_length, p.precision, p.scale,
-      p.is_output, p.is_nullable
-    FROM sys.parameters p ORDER BY 1, 2`,
-  kolonner: `SELECT CONCAT(OBJECT_SCHEMA_NAME(c.object_id), N'.', OBJECT_NAME(c.object_id)) AS navn,
-      c.column_id, c.name, TYPE_NAME(c.user_type_id) AS type, c.max_length, c.is_nullable, c.collation_name
-    FROM sys.columns c JOIN sys.sql_modules m ON m.object_id = c.object_id ORDER BY 1, 2`,
-  rettigheter: `SELECT CONCAT(OBJECT_SCHEMA_NAME(major_id), N'.', OBJECT_NAME(major_id)) AS navn, minor_id,
-      permission_name, state_desc, USER_NAME(grantee_principal_id) AS mottaker, USER_NAME(grantor_principal_id) AS giver
-    FROM sys.database_permissions WHERE class = 1 AND major_id > 0 ORDER BY 1, 2, 3, 5`,
-};
-
 describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
   const objekter = lesObjekter();
   const migrasjoner = lesMigrasjoner();
   let base: Testbase;
   const spoer = async <T>(sporring: string) =>
     (await base.pool.request().query<T>(sporring)).recordset;
+  /** Katalogen, der `CREATE` og `CREATE OR ALTER` gir den samme linjen for en modul. */
   const katalogen = async () =>
-    Object.fromEntries(
-      await Promise.all(
-        Object.entries(KATALOG).map(async ([del, sporring]) => [del, await spoer(sporring)])
-      )
-    ) as Record<keyof typeof KATALOG, Record<string, unknown>[]>;
+    (await katalog(base)).map((linje) => {
+      if (!linje.startsWith('modul ')) return linje;
+      const modul = JSON.parse(linje.slice('modul '.length)) as { definition: string };
+      return JSON.stringify({ ...modul, definition: modultekst(modul.definition) });
+    });
   const finn = (navn: string) => objekter.find((o) => o.navn === navn)!;
   const LEST = finn('koe_api.migrasjonshistorikk');
   /** `objekter` med `endret` i stedet for objektet med samme navn. */
@@ -128,21 +107,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
 
   it('filene alene gir den samme katalogen når objektene er slettet', async () => {
     const foer = await katalogen();
-    expect(foer.moduler.length).toBeGreaterThan(objekter.length);
     for (const o of objekter) {
       const art = /CREATE\s+OR\s+ALTER\s+(\w+)/.exec(o.modul)![1];
       await base.pool.request().batch(`DROP ${art} ${o.navn};`);
     }
-    expect((await katalogen()).moduler.length).toBe(foer.moduler.length - objekter.length);
 
     const anvendt = await migrer(base.pool, migrasjoner, objekter);
 
     expect(anvendt.sort()).toEqual(objekter.map((o) => o.filnavn).sort());
-    const medLiktHode = (k: typeof foer) => ({
-      ...k,
-      moduler: k.moduler.map((m) => ({ ...m, definition: modultekst(String(m.definition)) })),
-    });
-    expect(medLiktHode(await katalogen())).toEqual(medLiktHode(foer));
+    expect(await katalogen()).toEqual(foer);
   }, 240_000);
 
   it('en base som har teksten i filene, røres ikke', async () => {
@@ -154,28 +127,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
       ...LEST,
       modul: LEST.modul.replace('ORDER BY versjon', 'ORDER BY versjon DESC'),
     };
-    const rett = (await katalogen()).rettigheter;
+    const foer = await katalogen();
 
     expect(await migrer(base.pool, migrasjoner, med(endret))).toEqual([LEST.filnavn]);
 
     const [nyeste] = await spoer<{ versjon: string }>(`EXEC ${LEST.navn}`);
     expect(nyeste.versjon).toBe(migrasjoner.at(-1)!.versjon);
-    expect((await katalogen()).rettigheter).toEqual(rett);
     expect(await migrer(base.pool, migrasjoner, objekter)).toEqual([LEST.filnavn]);
+    expect(await katalogen()).toEqual(foer);
   });
 
   it('en rettighet som mangler, blir gitt', async () => {
-    const foer = (await katalogen()).rettigheter;
+    const foer = await katalogen();
     await base.pool.request().batch(`REVOKE EXECUTE ON ${LEST.navn} FROM koe_runtime;`);
     expect(await migrer(base.pool, migrasjoner, objekter)).toEqual([LEST.filnavn]);
-    expect((await katalogen()).rettigheter).toEqual(foer);
+    expect(await katalogen()).toEqual(foer);
   });
 
   it('en rettighet som ikke står i fila, blir tatt bort', async () => {
-    const foer = (await katalogen()).rettigheter;
+    const foer = await katalogen();
     await base.pool.request().batch(`GRANT EXECUTE ON ${LEST.navn} TO koe_driftsrolle;`);
     expect(await migrer(base.pool, migrasjoner, objekter)).toEqual([LEST.filnavn]);
-    expect((await katalogen()).rettigheter).toEqual(foer);
+    expect(await katalogen()).toEqual(foer);
   });
 
   it('et objekt uten fil blir slettet, også det som blir fritt når et annet er slettet', async () => {

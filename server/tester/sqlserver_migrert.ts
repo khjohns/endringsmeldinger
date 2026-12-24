@@ -305,7 +305,8 @@ const KATALOG: Record<string, string> = {
                          COL_NAME(ic.object_id, ic.column_id) AS kolonne
                     FROM sys.index_columns ic JOIN sys.indexes i ON i.object_id = ic.object_id AND i.index_id = ic.index_id
                     JOIN sys.objects o ON o.object_id = ic.object_id WHERE o.is_ms_shipped = 0`,
-  modul: `SELECT OBJECT_SCHEMA_NAME(object_id) AS skjema, OBJECT_NAME(object_id) AS navn, definition
+  modul: `SELECT OBJECT_SCHEMA_NAME(object_id) AS skjema, OBJECT_NAME(object_id) AS navn, definition,
+                 uses_ansi_nulls, uses_quoted_identifier
             FROM sys.sql_modules WHERE OBJECTPROPERTY(object_id, 'IsMSShipped') = 0`,
   trigger: `SELECT OBJECT_SCHEMA_NAME(t.parent_id) AS skjema, OBJECT_NAME(t.parent_id) AS tabell, t.name,
                    t.is_instead_of_trigger, t.is_disabled, e.type_desc AS hendelse
