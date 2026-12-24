@@ -95,13 +95,14 @@
   } from './fristkrav';
   import {
     leggTilISaken,
+    skrevet,
     svaretLagtTilErstatter,
     tomKorrespondanse,
     tomtLagtTil,
     utenSkjemaet,
     type Lagttilvalg,
   } from './korrespondansen';
-  import { vedleggskart, type Kjernevedlegg, type Utfylling } from './nysak';
+  import { tomtPaaberopelsesskjema, vedleggskart } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
   import Innlegg from './Innlegg.svelte';
@@ -112,7 +113,8 @@
     krav: new Set(['krav', 'svare_paa_foresporsel']),
   };
   import { type Kravvalg } from './vederlagskrav';
-  import { oppdatertFristkrav } from './oppdatertkrav';
+  import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
+  import { oppdatertFristkrav, oppdatertVederlagskrav } from './oppdatertkrav';
   import Korrigering from './Korrigering.svelte';
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Retting from './Retting.svelte';
@@ -289,7 +291,14 @@
 
   /** Brevkontrollen for brevet som sendes nå. */
   let sendes = $state.raw<Kontroll | null>(null);
-  /** Utkastet til brevet som sendes, kan ikke endres før sendingen er ferdig (#3352). */
+  /** Korrespondansen har ikke noe brev, så skjemaet står, uten å kunne endres, mens den legges til. */
+  let leggesTil = $state<string | null>(null);
+  $effect.pre(() => {
+    const id = kjernesak.sender ? untrack(() => (sendes ? null : (aapent?.id ?? null))) : null;
+    leggesTil = id;
+  });
+  /** Utkastet kan ikke endres før det er sendt eller lagt til (svaret 24.12 i #3344). */
+  const erLaast = (x: Utkast) => x.id === sendes?.utkast || x.id === leggesTil;
   const sendesEller = (a: Arbeid): Arbeid =>
     sendes && a.art === 'utkast' && a.id === sendes.utkast ? { art: 'kontroll', ...sendes } : a;
 
@@ -345,7 +354,7 @@
       vedlegg: [],
       opplasting: { venter: [], feil: [] },
     }),
-    paaberopelse: (): Utfylling | null => null,
+    paaberopelse: () => tomtPaaberopelsesskjema(),
     varselsvar: tomtVarselsvar,
     varslenesvar: tomtVarslenesvar,
     varselbrevsvar: (): Varselbrevvalg => ({}),
@@ -440,23 +449,43 @@
     Object.values(kanVarsle(kjernesak.handlinger)).some(Boolean)
   );
   /** Et utkast som ikke kan sendes lenger, står til parten forkaster det, når noe er valgt i det. */
-  const staar = (x: Utkast) => kanAapnes(x) || !!x.valg;
+  const staar = (x: Utkast) =>
+    kanAapnes(x) || (!!x.valg && JSON.stringify(x.valg) !== JSON.stringify(tommeUtkast[x.art]()));
   const harUtkast = (s: Spor) => utkastene.some((x) => x.spor === s && staar(x));
 
-  function aapneUtkast(valgtUtkast: Utkast) {
+  /** `endre` får utkastet i skjemaet handlingen gjelder, når det kan endres. */
+  function aapneUtkast<X extends Utkast>(valgtUtkast: X, endre?: (x: X) => void) {
+    if (!erLaast(valgtUtkast)) {
+      endre?.(valgtUtkast);
+      foelgSaken(valgtUtkast);
+    }
     // Er korrespondansen ikke ferdig endret, fortsetter parten der.
     const x = finn('korrespondanse', valgtUtkast.id) ?? valgtUtkast;
-    if (erSvar(x)) oppdaterErstatter(x);
     x.spor = valgt;
     utkastene = [x, ...utkastene.filter((y) => y.id !== x.id)];
     tilArbeid({ art: 'utkast', id: x.id });
   }
 
-  /** Vedleggene i den åpne påberopelsen, også før forholdet er valgt og utkastet finnes. */
-  let paaberopelsesvedlegg = $state.raw<readonly Kjernevedlegg[]>([]);
+  /**
+   * Utkastet følger svaret eller kravet som gjelder i sporet nå. Det parten har fylt ut, står
+   * (svarene på spørsmål 52 og 53 i #1065).
+   */
+  function foelgSaken(x: Utkast) {
+    if (erSvar(x)) oppdaterErstatter(x);
+    if (!u) return;
+    if (x.art === 'vederlagskrav' && x.valg)
+      x.valg = oppdatertVederlagskrav(
+        x.valg,
+        u,
+        eldreKrav(u, 'vederlag', x.lagtTil?.korrespondanse.dato)
+      );
+    if (x.art === 'fristkrav' && x.valg)
+      x.valg = oppdatertFristkrav(x.valg, u, eldreKrav(u, 'frist', x.lagtTil?.korrespondanse.dato));
+  }
+
   const vedleggene = utkastvedlegg(
     untrack(() => kjernesak),
-    () => [utkastene, paaberopelsesvedlegg, u?.journal]
+    () => [utkastene, u?.journal]
   );
 
   /** Sporet svaret på varselet `gjelder` står i, eller `null` når det ikke er et slikt varsel. */
@@ -927,10 +956,13 @@
     return {
       aapne: (n) => {
         const forrige = n === `revidere:${spor}` ? u?.spor[spor].gjeldendeSvar : null;
-        const x = finn(art) ?? nytt(art, forrige ? { valg: fra(forrige) } : {});
-        // Et påbegynt nytt svar kan ikke sendes som det første svaret.
-        if (!forrige && x.valg.erstatter) x.valg = tommeUtkast[art]() as typeof x.valg;
-        aapneUtkast(x as Utkast);
+        aapneUtkast(
+          (finn(art) ?? nytt(art, forrige ? { valg: fra(forrige) } : {})) as Svaret,
+          (x) => {
+            // Et påbegynt nytt svar kan ikke sendes som det første svaret.
+            if (!forrige && x.valg.erstatter) x.valg = tommeUtkast[art]();
+          }
+        );
       },
       vises: (x) =>
         noekler.some((n) => kjernesak.handlinger.includes(n)) ||
@@ -1019,7 +1051,7 @@
       ],
       aapne: (n) => {
         const [type, hjemmel] = fraHandlingsnoekkel(n);
-        aapneUtkast(vederlagsvarsel(hjemmel, type === 'varsle'));
+        aapneVederlagsvarselet(hjemmel, type === 'varsle');
       },
       vises: () => kanVarsleIVederlaget,
       skjema: vederlagsvarselet,
@@ -1095,6 +1127,18 @@
       if (saken?.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold'))
         return;
       tilArbeid(tilUtkastet(nytt('paaberopelse', { spor: 'forhold' }).id), 'forhold', true);
+    });
+  });
+  // Saken kan endres mens skjemaet står åpent, og Tilbake åpner det uten `aapneUtkast`.
+  $effect.pre(() => {
+    void u;
+    void sendes;
+    void leggesTil;
+    untrack(() => {
+      for (const x of utkastene) if (!erLaast(x)) foelgSaken(x);
+      // Brevet er laget mot saken slik den var.
+      if (arbeid.art === 'kontroll' && !kjernesak.sender && !kjernesak.venterPaa(arbeid.kommando))
+        if (arbeid.versjon !== kjernesak.versjon) void byggPaaNytt(arbeid);
     });
   });
   /** Skjemaet for utkastet kan åpnes nå. Ellers viser siden hvorfor det ikke kan sendes. */
@@ -1245,22 +1289,23 @@
   }
   /**
    * Skjemaet for varslene i vederlaget alene (U-1 i BF-37), med en rad for `hjemmel` når skjemaet
-   * ikke har varselet, og som registrering når `registrer`. Utkastet er et annet enn utkastet til
-   * kravet, så hvert av dem står til det selv er sendt eller forkastet (#3228).
+   * ikke har varselet, og som registrering når `registrer` eller en registrering er påbegynt.
+   * Utkastet er et annet enn utkastet til kravet, så hvert av dem står til det selv er sendt eller
+   * forkastet (#3228).
    */
-  function vederlagsvarsel(hjemmel: Vederlagsvarselhjemmel, registrer: boolean) {
-    const x = finn('vederlagsvarsel') ?? nytt('vederlagsvarsel');
-    if (!x.valg.rader.length) x.valg = startvarsling(hjemmel, registrer);
-    const v = x.valg;
-    v.utenfor = registrer ? (v.utenfor ?? tomKorrespondanse()) : null;
-    // Varselet TE åpnet fra handlingene, får en rad når skjemaet ikke har det.
-    const tilbudt = tilbudteHjemler(kjernesak.handlinger, registrer);
-    if (
-      !v.rader.some((r) => r.hjemmel === hjemmel) &&
-      hjemlerForRaden(v, null, tilbudt).includes(hjemmel)
-    )
-      v.rader = [...v.rader, nyVarselrad(v, hjemmel)];
-    return x;
+  function aapneVederlagsvarselet(hjemmel: Vederlagsvarselhjemmel, registrer: boolean) {
+    aapneUtkast(finn('vederlagsvarsel') ?? nytt('vederlagsvarsel'), (x) => {
+      if (!x.valg.rader.length) x.valg = startvarsling(hjemmel, registrer);
+      const v = x.valg;
+      v.utenfor = registrer ? (v.utenfor ?? tomKorrespondanse()) : skrevet(v.utenfor);
+      // Varselet TE åpnet fra handlingene, får en rad når skjemaet ikke har det.
+      const tilbudt = tilbudteHjemler(kjernesak.handlinger, v.utenfor !== null);
+      if (
+        !v.rader.some((r) => r.hjemmel === hjemmel) &&
+        hjemlerForRaden(v, null, tilbudt).includes(hjemmel)
+      )
+        v.rader = [...v.rader, nyVarselrad(v, hjemmel)];
+    });
   }
 
   /**
@@ -1292,12 +1337,11 @@
    * `sende_varsel:frist` registreres varselet (VS-U16).
    */
   function fristskjema(hva: Fristkravvalg['hva'], registrer = false) {
-    const x = finn('fristkrav') ?? nytt('fristkrav');
-    if (u) {
+    aapneUtkast(finn('fristkrav') ?? nytt('fristkrav'), (x) => {
+      if (!u) return;
       const v = x.valg ?? fristkravstart(u);
       x.valg = hva === 'varsel' ? tilVarselet(v, registrer) : tilKravet(v);
-    }
-    aapneUtkast(x);
+    });
   }
   // U-11: svaret på forespørselen etter punkt 33.6.2 åpner skjemaet for kravet.
   const foresporselssvar = $derived(
@@ -1506,11 +1550,9 @@
 
 {#snippet paaberopelse(u: Utledning, x: UtkastAv<'paaberopelse'>)}
   <NySak
-    utkast={x.valg}
-    onendret={(utfylling) => (x.valg = utfylling)}
+    bind:skjema={x.valg}
     onavbrutt={() => forkast(x)}
     vedleggForNySak={vedleggene.grense(x.id)}
-    onvedlegg={(v) => (paaberopelsesvedlegg = v)}
     saken={{
       kjernesak,
       u,
@@ -2057,7 +2099,9 @@
       {:else if aktivt}
         <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->
         {#each [aktivt] as x (x.id)}
-          {@render (skjemaene[x.art] as Skjema<Art>).skjema(u, x)}
+          <div class="skjemaet" inert={erLaast(x)}>
+            {@render (skjemaene[x.art] as Skjema<Art>).skjema(u, x)}
+          </div>
         {/each}
       {:else if usendt}
         <Usendtutkast
@@ -2189,6 +2233,9 @@
   }
   .sporene .valg.utenhandling.tomt:hover {
     background: none;
+  }
+  .skjemaet {
+    display: contents;
   }
   .kode {
     color: var(--ink-3);

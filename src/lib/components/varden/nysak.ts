@@ -194,6 +194,24 @@ export interface Utfylling {
   vedlegg: Kjernevedlegg[];
 }
 
+/** Skjemaet mens det fylles ut, også før forholdet er valgt. */
+export interface Paaberopelsesskjema extends Omit<Utfylling, 'forhold'> {
+  forhold: Forholdsvalg | null;
+  /** Statusen for filvalget, som står når TE forlater skjemaet. */
+  opplasting: Opplastingsstatus;
+}
+
+export const tomtPaaberopelsesskjema = (start: Partial<Utfylling> = {}): Paaberopelsesskjema => ({
+  forhold: null,
+  tittel: '',
+  beskrivelse: '',
+  dato: '',
+  endringsordre: '',
+  vedlegg: [],
+  ...start,
+  opplasting: { venter: [], feil: [] },
+});
+
 /** Kommandoene for utfyllingen. Tittelen er sakstittelen (avgjørelse 2 i #666, G-3). */
 export function kommandoene(u: Utfylling, kjerne: Kjerne) {
   const kategori = kategoriFor(u.forhold);
