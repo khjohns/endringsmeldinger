@@ -545,6 +545,91 @@ export const TESTSAKER: Record<string, Testsak> = {
       }
     },
   },
+  'svar-paa-bortfalt': {
+    tittel: 'Omlagt drensledning',
+    formaal:
+      '#3448 (OV-U143): byggherren legger til et svar på et vederlagskrav som falt bort med aksepten av avslaget, og en godkjenning av den første påberopelsen etter at forholdet er påberopt på nytt.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        dato: '2026-08-15',
+        navn: 'K-g1',
+        sendt: '2026-08-20',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        sendt: '2026-08-22',
+        kravposter: [{ belop: 125000 }],
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        sendt: '2026-08-25',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }],
+      },
+      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        dato: '2026-08-15',
+        navn: 'K-g2',
+        sendt: '2026-09-15',
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const skjemaet = async (spor: string, dato: string) => {
+        await bh.goto(saksrute.replace('spor=vederlag', `spor=${spor}`));
+        await bh.getByRole('button', { name: 'Legg til korrespondanse' }).first().click(vent);
+        await bh.getByRole('radio', { name: 'E-post', exact: true }).check(vent);
+        await bh.getByRole('radio', { name: 'Byggherren' }).check();
+        await bh.getByLabel('Datoen det ble sendt').fill(dato);
+        await bh.locator('input[type=file]').setInputFiles({
+          name: 'svaret.pdf',
+          mimeType: 'application/pdf',
+          buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+        });
+        await bh.getByText('svaret.pdf').waitFor(vent);
+        await bh.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Svaret i e-posten.');
+        await bh.getByRole('radio', { name: 'Svar', exact: true }).check();
+        await bh.getByRole('button', { name: 'Gå videre' }).first().click();
+      };
+      const leggTil = async (merknad: RegExp, fil: string) => {
+        await bh.getByText(merknad).waitFor(vent);
+        await bilderIToBredder(bh, `${ut}/${fil}-skjemaet`);
+        await kontrollerAxe(bh, fil);
+        const svaret = bh.waitForResponse(
+          (r: { url: () => string; request: () => { method: () => string } }) =>
+            r.url().includes('/kommandoer') && r.request().method() === 'POST'
+        );
+        await bh.getByRole('button', { name: 'Legg til svaret' }).first().click();
+        const status = (await svaret).status();
+        if (status !== 201) throw new Error(`${fil}: serveren svarte ${status}`);
+        console.log(`${fil}: lagt til (201)`);
+        await bh.getByRole('list', { name: /^Brevene/ }).waitFor(vent);
+        await bilderIToBredder(bh, `${ut}/${fil}-lagt-til`);
+      };
+      await skjemaet('vederlag', '2026-08-24');
+      await bh.getByRole('radio', { name: /^Fast sum/ }).check(vent);
+      await bh.getByRole('radio', { name: 'Hele', exact: true }).check();
+      await leggTil(/^Svaret gjelder et krav som ikke står i saken lenger/, 'svar-paa-bortfalt-krav');
+      await skjemaet('forhold', '2026-09-10');
+      await bh.getByRole('radio', { name: 'Nei', exact: true }).check(vent);
+      await bh.getByRole('radio', { name: /^Enig/ }).check();
+      await leggTil(
+        /^Svaret gjelder en påberopelse som ikke står i saken lenger/,
+        'svar-paa-bortfalt-paaberopelse'
+      );
+    },
+  },
   'varselet-kreves-ikke': {
     tittel: 'Endret fundamentering i akse 5',
     formaal:
