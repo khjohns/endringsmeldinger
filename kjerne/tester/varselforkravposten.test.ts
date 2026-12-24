@@ -249,4 +249,11 @@ describe('en kravpost som skifter oppgjørsform', () => {
     krev(s, '34.4', { art: 'kravet' });
     expect(gjelderNaa(s)).toBe(k2.id);
   });
+
+  it('er kravet som rettet valget, varselet også når neste versjon ikke sier noe om varselet (VS-U96 punkt 23)', () => {
+    const { s } = foersteKrav('34.4', 'eget varsel');
+    const { krav: k2 } = krev(s, '34.4', { art: 'kravet' });
+    krev(s, '34.4');
+    expect(gjelderNaa(s)).toBe(k2.id);
+  });
 });

@@ -7380,10 +7380,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2456c',
     feilklasse:
-      'kravposten uten valg i den besvarte versjonen regnes ikke med valget i den forrige, så svaret på varselet kan gis etter svaret på kravet (VS-U96 punkt 23 og 33, #2456)',
+      'kravposten uten valg i den siste versjonen regnes ikke med valget i den forrige (VS-U96 punkt 23, #2456, #3411)',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [['rekkenTil(p.saken, k).reverse()', '[k]']],
-    mal: ['der kravposten beholder varselet fra den forrige uten valg'],
+    mal: ['er kravet som rettet valget, varselet også når neste versjon ikke sier noe om varselet'],
   },
   {
     id: 'F2456d',
