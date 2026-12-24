@@ -298,6 +298,18 @@ describe('regelen (IM-01 til IM-09)', () => {
     expect(uavklarte.map((x) => x.gjortGjeldendeFor.map(f.navnet))).toEqual([['P1']]);
   });
 
+  it('byggherren sa at innsigelsen for P1 også gjelder et annet varsel, og spørsmålet for P2 med det varselet viser til P1 (VS-U137 punkt 11)', () => {
+    const f = forloep('34.4');
+    f.krav(med('P1'));
+    const brev = f.svar({ P1: 'for sent' });
+    f.krav({ P1: 'annet varsel' });
+    f.svar({ P1: 'for sent' });
+    f.krav({ P1: 'uendret', P2: 'annet varsel' });
+    f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
+    const uavklarte = uavklarteInnsigelser(sakenNaa(f.s.u()), 'vederlag');
+    expect(uavklarte.map((x) => x.gjortGjeldendeFor.map(f.navnet))).toEqual([['P1']]);
+  });
+
   it('byggherren har sagt i et svar bare på varselet at det kom i tide, og standpunktet vises for kravposten (VS-U96 punkt 8)', () => {
     const f = forloep('34.3.3');
     const dokument = f.svarPaaVarselet('i tide');

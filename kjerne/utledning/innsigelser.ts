@@ -333,7 +333,7 @@ export function uavklarteInnsigelser(
         ...innsigelsen(v, v.vurdert),
         gjortGjeldendeFor: p.saken.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
           x.post !== null &&
-          sammeVarsel(x, gjort) &&
+          (sammeVarsel(x, gjort) || x.post === gjort.post) &&
           standpunktetTil(gjort.foerst.s, x)?.iTide === false
             ? [x.post]
             : []

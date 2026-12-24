@@ -12887,7 +12887,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        `          sammeVarsel(x, gjort) &&
+        `          (sammeVarsel(x, gjort) || x.post === gjort.post) &&
 `,
         `          x.hjemmel === gjort.hjemmel &&
 `,
@@ -12923,6 +12923,14 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['IM-47: er svaret sendt fra løsningen samme dag'],
+  },
+  {
+    id: 'F3294ac',
+    feilklasse:
+      'spørsmålet viser ikke til kravposten når innsigelsen for den også er sagt å gjelde et annet varsel (VS-U137 punkt 11)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['(sammeVarsel(x, gjort) || x.post === gjort.post)', 'sammeVarsel(x, gjort)']],
+    mal: ['byggherren sa at innsigelsen for P1 også gjelder et annet varsel'],
   },
 ];
 /** En kopi av arbeidstreet. */
