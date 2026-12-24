@@ -83,6 +83,11 @@ export interface Postvalg {
    * leses med innsigelsen (VS-U77 punkt 9 og 12, VS-U80). Velges bare i et svar lagt til.
    */
   tausOmVarselet: boolean;
+  /**
+   * Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`varselspoersmaalet`,
+   * VS-U132 punkt 2 og 3).
+   */
+  varselspoersmaal?: string;
   /** Om BH godtar justeringen av enhetsprisene etter § 34.3.2 (KA-U68). */
   godtarJustering: boolean | null;
 }
@@ -193,6 +198,34 @@ function standpunktetIValget(valgt: boolean | null, staar: boolean, etter344: bo
   if (valgt === null) return staar ? false : null;
   if (valgt === true && etter344 && !staar) return null;
   return valgt;
+}
+
+/**
+ * Varselet og spørsmålet byggherren svarer på for kravposten: om innsigelsen i et brev også gjelder
+ * den (VS-U132 punkt 2), om en innsigelse som står, gis opp, eller om varselet kom i tide.
+ */
+export const varselspoersmaalet = (
+  post: Kravpost,
+  varsel: string,
+  innsigelsene: ReturnType<typeof innsigelseneSomStaar>,
+  uavklarte: ReturnType<typeof uavklarteForPostene>
+): string => {
+  const uavklart = uavklarte.get(post.id);
+  const spoersmaalet = uavklart
+    ? `gjelder ${uavklart.dokument}`
+    : innsigelsenStaar(innsigelsene, post)
+      ? 'staar'
+      : 'i tide';
+  return `${varselhjemmelFor(post)} ${varsel} ${spoersmaalet}`;
+};
+
+/** Tømmer standpunktet til varselet når utkastet svarte på noe annet enn `spoersmaalet`. */
+export function foelgVarselspoersmaalet(v: Postvalg, spoersmaalet: string) {
+  if (v.varselspoersmaal !== undefined && v.varselspoersmaal !== spoersmaalet) {
+    v.varsletITide = null;
+    v.tausOmVarselet = false;
+  }
+  v.varselspoersmaal = spoersmaalet;
 }
 
 /** Valgene for kravposten med betegnelsen, eller en ubesvart post. */

@@ -7,6 +7,7 @@
 
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { tick } from 'svelte';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
@@ -16,12 +17,16 @@ import { uavklarteForPostene, varseletSvaretPaa } from '#lib/kjernesak/vederlags
 import {
   HJEMLER,
   type Hjemmel,
+  gjeldende,
   idene,
   kravet,
+  lagtTil,
   medVarsler,
   type Sak,
   type Standpunkt,
   svaretPaaKravet,
+  TREKKET,
+  utenUtdypning,
 } from '#kjerne/tester/innsigelsessak.ts';
 import type { TilBrevkontrollen } from '../Brevkontroll.svelte';
 import type { Korrespondansevalg } from '../korrespondansen';
@@ -317,3 +322,88 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     });
   });
 });
+
+describe.each(HJEMLER)(
+  'utkastet når kravet er endret, etter punkt %s (VS-U132 punkt 2 og 3)',
+  (hjemmel) => {
+    /** Innsigelsen mot det første varselet gjelder P1, og P2 er ny med varselet `nr`. */
+    function medToVarsler(nr: 0 | 1) {
+      const { s, varsler } = medVarsler(hjemmel, 2);
+      s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+      s.send('BH', svaretPaaKravet(s, ['for sent']));
+      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0]! }, { varsel: varsler[nr] }]));
+      return { s, varsler };
+    }
+    /** Siden for vederlaget med svarutkastet der `navn` er valgt for P2. */
+    async function utkastet(s: Sak, navn: string | RegExp) {
+      const kjernesak = await kjernesaken(s, 'BH');
+      render(Vardensak, { kjernesak, spor: 'vederlag' });
+      await fireEvent.click(await screen.findByRole('button', { name: /^Svar på kravet/ }));
+      await fireEvent.click(await screen.findByRole('button', { name: /^Svar på P2/ }));
+      await velg(navn);
+      return kjernesak;
+    }
+    const velg = (navn: string | RegExp) =>
+      fireEvent.click(
+        [
+          ...screen.queryAllByRole('radio', { name: navn }),
+          ...screen.queryAllByRole('button', { name: navn }),
+        ].at(-1)!
+      );
+    const uendret = (s: Sak) => idene(s).map((id) => ({ id }));
+    const valgte = () =>
+      within(valget())
+        .getAllByRole<HTMLInputElement>('radio')
+        .filter((x) => x.checked)
+        .map((x) => tekst(x.closest('label')!));
+
+    // Etter punkt 34.4 er innsigelsen det eneste byggherren kan velge mot et varsel uten innsigelse.
+    const motDetAndre = hjemmel === '34.4' ? /varslet ikke|ikke varslet/i : 'Ja';
+
+    it('er valget tomt når P2 viser til et annet varsel i en ny kravversjon', async () => {
+      const { s, varsler } = medToVarsler(1);
+      const kjernesak = await utkastet(s, motDetAndre);
+      const [p1, p2] = idene(s);
+      s.send('TE', kravet(hjemmel, [{ id: p1! }, { id: p2!, varsel: varsler[0]! }]));
+      await kjernesak.last();
+      await vi.waitFor(() => expect(valgte()).toEqual([]));
+    });
+
+    it('er valget tomt når et svar lagt til gjør innsigelse for P1 mot det samme varselet', async () => {
+      const { s, varsler } = medVarsler(hjemmel);
+      s.send('TE', kravet(hjemmel, [{ varsel: varsler[0]! }]));
+      const foerste = gjeldende(s);
+      const dag = s.journal.at(-1)!.tidsstempel.slice(0, 10);
+      s.send('TE', kravet(hjemmel, [...uendret(s), { varsel: varsler[0]! }]));
+      const kjernesak = await utkastet(s, motDetAndre);
+      const svaret = utenUtdypning(svaretPaaKravet(s, ['for sent'], foerste, dag));
+      s.send('BH', lagtTil(svaret, dag));
+      await kjernesak.last();
+      await vi.waitFor(() => expect(valgte()).toEqual([]));
+    });
+
+    // Kravpostene får nye betegnelser etter et trekk.
+    it('er valget tomt når kravet er trukket og sendt på nytt', async () => {
+      const { s, varsler } = medToVarsler(1);
+      const kjernesak = await utkastet(s, motDetAndre);
+      s.send('TE', TREKKET);
+      s.send('TE', kravet(hjemmel, [{ varsel: varsler[1]! }, { varsel: varsler[0]! }]));
+      await kjernesak.last();
+      await fireEvent.click(await screen.findByRole('button', { name: /^Svar på P4/ }));
+      const ny = screen.getByRole('group', { name: 'Gjelder innsigelsen også P4?' });
+      for (const x of within(ny).getAllByRole('radio')) expect(x).not.toBeChecked();
+    });
+
+    it.each([
+      ['ja', () => ORDENE[hjemmel].ja],
+      ['nei', () => NEI],
+    ])('beholdes «%s» i en ny kravversjon med det samme varselet', async (_, navn) => {
+      const { s } = medToVarsler(0);
+      const kjernesak = await utkastet(s, navn());
+      s.send('TE', kravet(hjemmel, uendret(s)));
+      await kjernesak.last();
+      await tick();
+      expect(valgte()).toEqual([navn()]);
+    });
+  }
+);

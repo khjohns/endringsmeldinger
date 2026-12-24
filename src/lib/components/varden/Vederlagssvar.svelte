@@ -55,6 +55,7 @@
   import {
     beloepsvalget,
     etterRegel,
+    foelgVarselspoersmaalet,
     innsigelsenStaar,
     kravetSvaretGjelder,
     kravetIKortform,
@@ -65,6 +66,7 @@
     tomtSaerskilt,
     tomtSvar,
     varseletIValgene,
+    varselspoersmaalet,
     vederlagssvaret,
     type Beloepsvalg,
     type Formvalg,
@@ -225,7 +227,13 @@
   let postliste = $state<Postliste<Kravpost> | null>(null);
   // Valgene for hver kravpost i gjeldende krav finnes før skjemaet tegnes, også når kravet er nytt.
   $effect.pre(() => {
-    for (const p of poster) valg.poster[p.betegnelse] ??= tomPost();
+    for (const p of poster) {
+      valg.poster[p.betegnelse] ??= tomPost();
+      foelgVarselspoersmaalet(
+        valg.poster[p.betegnelse]!,
+        varselspoersmaalet(p, varseletForPosten(p), innsigelsene, uavklarte)
+      );
+    }
     if (harPost) valg.saerskilt ??= tomtSaerskilt();
   });
   function godkjennAlleFormer() {
