@@ -1045,7 +1045,12 @@
       skjema: varselsvar,
     },
     varslenesvar: { noekler: [], vises: varselsvaret, skjema: varslenesvar },
-    varselbrevsvar: { noekler: [], vises: varselsvaret, skjema: varselbrevsvar },
+    varselbrevsvar: {
+      noekler: [],
+      // Er ett av varslene besvart imens, har varslene ikke lenger ett felles svar.
+      vises: (x) => varselsvaret(x) && !!u && !!varsleneIBrevet(u, kjernesak.tilbudte, x.gjelder),
+      skjema: varselbrevsvar,
+    },
   } satisfies { [A in Art]: Skjema<A> };
   const skjemalista: Skjema<Art>[] = Object.values(skjemaene) as never;
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
