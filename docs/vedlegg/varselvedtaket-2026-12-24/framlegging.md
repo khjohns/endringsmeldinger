@@ -1,5 +1,7 @@
 # Framleggingen: varsler og innsigelser
 
+**Erstattet av [den endelige framleggingen](framlegging-endelig.md).** Fila viser spørsmålene slik de ble stilt til utkast 4, og svarene.
+
 Utkast 4, 24.12.2026. Lest mot NS 8407 av Fable og sparret med Codex til og med utkast 3. Rettspraksis og teori er ikke lest. Datoene i eksemplene er i 2027.
 
 **Ett vedtak i stedet for om lag 45 poster:** [åtte prinsipper, én tegning og én tabell](vedtaket.md). Kjernen er svaret ditt: Svaret følger varselet.

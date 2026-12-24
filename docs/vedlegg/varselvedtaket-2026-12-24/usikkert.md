@@ -1,6 +1,6 @@
 # Det som fortsatt er usikkert
 
-Til utkast 6, 24.12.2026. Lista er sortert etter hva som kan endre et svar oppdragsgiver har gitt. Ingenting av dette hindrer at teksten leses av Codex nå.
+Til utkast 7, 24.12.2026. Lista er sortert etter hva som kan endre et svar oppdragsgiver har gitt.
 
 ## 1. Kan endre et svar
 
@@ -12,28 +12,29 @@ Til utkast 6, 24.12.2026. Lista er sortert etter hva som kan endre et svar oppdr
 | 4 | **1 A.** Totalentreprenøren sier hvilket varsel kravet bygger på | Velger de feil, kan kravet se for sent ut selv om de varslet i tide. I dag finner løsningen det eldste selv (VS-U98). Skjemaet skal foreslå det eldste, men forslaget kan overses | At totalentreprenører velger feil i brukerprøven |
 | 5 | **«Ja C», punkt 5.** Byggherren svarer for P2 med en gang | Med 2a gjelder det også når brevet bare handler om prisen. Byggherren må da ta stilling til noe brevet ikke nevner | Oppdragsgivers syn på akkurat dette tilfellet |
 | 6 | **Utvidet innsigelse.** Sier byggherren 5. februar at innsigelsen gjelder P1, og 12. februar at den også gjelder P2, vises begge datoene | Teksten sier ikke hvilken som teller. Fable mener den første når P2 er ny. Codex mener den andre når P2 var kjent. Fristen i punkt 5 løper fra varselet, ikke fra kravposten | Et ønske om at løsningen skal si hvilken som gjelder |
-| 7 | **34.4 er bare en merknad** | Partene kan bli registrert som enige selv om byggherren har skrevet at varselet kom for sent. Byggherren må selv skrive hvilken følge det har | At byggherren mener merknaden alltid er et forbehold |
-| 8 | **VS-U109 og VS-U110.** Løsningen tilbyr ikke et svar bare på varselet når byggherren verken har noe å innvende eller har gjort innsigelse før | **Vedtaket sier noe annet:** Etter prinsipp 3 kan byggherren si at varselet kom i tide, også før svaret på kravet. Eksempel: Et varsel mottas 10. januar, og byggherren vil bekrefte 15. januar at det kom i tide. Enklest er at VS-U109 og VS-U110 oppheves. Da faller en særregel bort. Mot: Byggherren trenger ikke si det, og kan gi fra seg en innsigelse for tidlig | Oppdragsgiver må velge. Skal VS-U109 stå, må prinsipp 3 rettes |
+| 7 | **34.4 er bare en merknad** | Partene kan bli registrert som enige selv om byggherren har skrevet at varselet kom for sent. Byggherren må selv skrive hvilken følge det har. Alternativet oppdragsgiver valgte, sa at merknaden ikke stopper enigheten | At byggherren mener merknaden alltid er et forbehold |
+| 8 | **VS-U109 og VS-U110, 7.12.** Løsningen tilbyr ikke et svar som bare sier at varselet kom i tide | Totalentreprenøren får ikke vite tidlig at varselet er godtatt. Utkast 7 følger svaret | At partene savner det i brukerprøven |
+| 9 | **Svar 1.4, 23.12.** En aksept før byggherren har bekreftet innsigelsen, gir ikke enighet | Aksepten kan uttrykkelig godta innsigelsen. Da kan partene være bundet fra den dagen, selv om løsningen ikke viser enighet. Totalentreprenøren må godta en gang til. Utkast 7 følger svaret | At det skjer ofte at partene avtaler dette på e-post |
 
-Nr. 8 kommer fra den uavhengige kontrollen av de 137 normene. De andre treffene er rettet i [føringen](foeringen.md#kontrollen-av-fordelingen).
+Nr. 8 kommer fra den uavhengige kontrollen av de 137 normene, og nr. 9 fra Codex. De andre treffene er rettet i [føringen](foeringen.md#kontrollen-av-fordelingen).
 
 ## 2. Kontrakten er åpen, eller vedtaket dekker det ikke
 
 | Nr. | Spørsmålet | Hva vedtaket gjør |
 | --- | --- | --- |
-| 9 | Må totalentreprenøren si fra når innsigelsen selv kom for sent? Punkt 5 nevner bare varsel og svar | Avgjør det ikke (prinsipp 8) |
-| 10 | Vernet i 33.6.2 når kravet øker fra 10 til 14 dager: Gjelder det alle dagene, eller bare de 10? | Sier «de dagene», altså de 10. Flere lesere har vært i tvil her |
-| 11 | Et nytt hinder senere fra det samme forholdet (33.4). Er det et nytt varsel? | Avgjør det ikke. Raden sier at varselet gjelder forholdet |
-| 12 | Bestemmelsene som ikke står i tabellen | Se kontrollen under. Vedtaket sier nå at tabellen har varslene løsningen leser |
-| 13 | Rettspraksis og teori er ikke lest | Gjelder særlig nr. 1, 3 og 6 |
+| 10 | Må totalentreprenøren si fra når innsigelsen selv kom for sent? Punkt 5 nevner bare varsel og svar | Avgjør det ikke (prinsipp 8) |
+| 11 | Vernet i 33.6.2 når kravet øker fra 10 til 14 dager: Gjelder det alle dagene, eller bare de 10? | Byggherren kan si at de 4 nye dagene ble krevd for sent, og løsningen avgjør ikke om de er tapt. Ordlyden i 33.6.2 verner svaret på forespørselen og sier ikke noe om senere økninger. Tre lesninger er mulige (Fable, del 5) |
+| 12 | Et nytt hinder senere fra det samme forholdet (33.4). Er det et nytt varsel? | Avgjør det ikke. Raden sier at varselet gjelder forholdet |
+| 13 | Bestemmelsene som ikke står i tabellen | Se kontrollen under. Vedtaket sier nå at tabellen har varslene løsningen leser |
+| 14 | Rettspraksis og teori er ikke lest | Gjelder særlig nr. 1, 3 og 6 |
 
 ## 3. Føringen og byggingen
 
 | Nr. | Det usikre |
 | --- | --- |
-| 14 | `main` sier én ting og koden en annen til trinn 4 er bygget ([føringen, del 8](foeringen.md#8-det-sterkeste-mot-planen)) |
-| 15 | 89 poster oppheves. En regel som bare står i en gammel post, kan falle bort uten at noen ser det |
-| 16 | Valg 3 er ikke prøvd i kjernen, bare i prøvekoden |
+| 15 | `main` sier én ting og koden en annen til trinn 4 er bygget ([føringen, del 8](foeringen.md#8-det-sterkeste-mot-planen)) |
+| 16 | 89 poster oppheves. En regel som bare står i en gammel post, kan falle bort uten at noen ser det |
+| 17 | Valg 3 er ikke prøvd i kjernen, bare i prøvekoden |
 
 ## Forslaget til brevet om trekket
 

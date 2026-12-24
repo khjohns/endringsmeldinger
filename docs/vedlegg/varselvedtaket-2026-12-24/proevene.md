@@ -267,3 +267,28 @@ Kjørt med [`radene.ts`](proeve/radene.ts): 121 forløp uten 34.4, med 109 rader
 - Rettspraksis og teori er ikke lest.
 - Kildelista for utkast 4 er ikke kontrollert av andre. Fable leste den for utkast 1.
 - Codex og Fable har ikke sett utkast 6.
+
+## Funnene fra Codex om utkast 6
+
+[Kommentaren](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028559833). Prøvd mot svarene, registeret og NS 8407 før de ble rettet i utkast 7.
+
+| Funn | Må det stå i vedtaket? | Utfall |
+| --- | --- | --- |
+| 1. Bare en del av justeringen er rammet | Ja, i raden for 34.3.3 | **Holder.** Følgen gjelder den ene grunnen. To setninger faller ut av den lille posten |
+| 2. En merknad etter 34.4 blir en innsigelse etter 34.1.2 | Nei, det følger av prinsipp 1 | **Holder for ordlyden.** «To varsler med hvert sitt svar», og raden for 34.1.2 sier «et brev med et varsel» |
+| 3. Et svar på feil varsel lukker spørsmålet | Ja, to ord | **Holder.** «Både varselet og kravposten» i prinsipp 4 |
+| 4. Den som legger til brevet, avgjør enigheten | Ja | **Holder.** OV-U123 punkt 2 står, men teksten sa det ikke. Prinsipp 5: Bare avsenderen kan si at et brev er et svar, og sier om utsagnet står i brevet (2b) |
+| 5. «Ikke varslet» gir innsigelsen ny dato | Ja, som en rettet formulering | **Holder.** Innsigelsen er ny bare når den er gitt opp, eller byggherren har sagt «i tide» (96-6c) |
+| 6. Enighet om svaret og enighet om betaling | Ja, én setning | **Holder for teksten, ikke for løsningen.** Summen er i dag det byggherren godkjenner prinsipalt, her 0 kr (IM-26, `prinsipaltIVederlaget`). «Ikke varslet» finnes ikke i svaret ennå, og skal regnes på samme måte |
+| 7. En tidlig aksept gir enighet | Ja | **Holder.** Teksten avvek fra svar 1.4 fra 23.12. Den følger nå svaret. Det er ikke et valg |
+| 8. De fire ekstra dagene | Ja, i raden for 33.6.2 | **Holder.** Vernet i 33.6.2 gjelder dagene i svaret. For flere dager kan byggherren gjøre innsigelse, og løsningen avgjør ikke følgen |
+| Uklarheten: ett eller flere varsler fylles ut | Ja, ett ord | **Holder.** «Varslene» i prinsipp 2 |
+
+**Én setning løser funn 2 og 3, men ikke 5.** Funn 2 og 3 gjelder hvilket varsel svaret hører til. Funn 5 gjelder to utsagn om det samme varselet.
+
+## Leserne av utkast 7
+
+- **Leser 1** svarte på 14 forløp. Fire kunne leses på to måter eller manglet svar: aksepten før bekreftelsen, summen ved enighet, datoen når avsenderen sier hva som står i brevet, og om byggherren kan svare «i tide» med en gang. Prinsipp 3, 5 og 6 er rettet.
+- **Leser 2** prøvde de rettede setningene på sju forløp og svarte riktig på seks. En innsigelse som utvides etter aksepten, kunne leses på to måter. Prinsipp 6 sier nå «sto det da». «Ikke varslet» og setningen om det eldre brevet er også gjort klarere.
+- **De tre siste rettingene er ikke prøvd på en leser.**
+- **Prøvekoden:** `aapne-punkter.ts` har 56 kontroller og 0 feil. `radene.ts` gir 81 av 121 forløp likt med dagens fasit, som før. Prøvekoden regner ikke ut summen, og prøver ikke funn 1, 4 og 8.

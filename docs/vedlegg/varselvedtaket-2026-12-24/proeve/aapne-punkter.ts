@@ -3,7 +3,7 @@ import { alternativet, type Hendelse, type Rad } from './utkastet.ts';
 
 type Ting =
   | { h: Hendelse; beloep?: number; godkjenner?: number }
-  /** `medInnsigelsen`: Aksepten sier at den også gjelder innsigelsen. Et svar som selv nevner den, er nok. */
+  /** `medInnsigelsen`: Aksepten nevner innsigelsen. Det gir ikke enighet når svaret ikke nevner den og byggherren ikke har bekreftet den (svar 1.4, 23.12). */
   | { aksept: string; dag: string; medInnsigelsen?: boolean; iLoesningen?: boolean };
 /** Når det ble kjent i løsningen, og hva som ble sagt. Datoen for utsagnet står i `dag`. */
 type Steg = [registrert: string, ting: Ting];
@@ -22,13 +22,15 @@ function enigheten(steg: Steg[], variant: 'A' | 'B' = 'B'): string {
     let nevnte: string[] = [];
     let enige: string | null = null;
     let uavklart = false;
+    /** En aksept som ikke gir enighet før innsigelsen er gitt opp (prinsipp 6). */
+    let venter: Extract<Ting, { aksept: string }> | null = null;
     for (let i = 0; i < kjent.length && !enige; i++) {
       const t = kjent[i];
       const aapne = staar(alternativet(kjent.slice(0, i + 1).flatMap((x) => ('h' in x ? [x.h] : []))));
       // Hver innsigelse som står, må være nevnt.
       const unevnt = aapne.some((x) => !nevnte.includes(x.gjelder));
       if ('aksept' in t) {
-        if (unevnt && !t.medInnsigelsen) { uavklart = true; continue; }
+        if (unevnt) { uavklart = true; venter = t; continue; }
         const med = aapne.filter((x) => x.utfall.startsWith('STÅR')).map((x) => x.gjelder).join(' og ');
         enige = `Enighet fra ${t.dag} om svaret slik det står, ${godkjent}${med && `, med innsigelsen for ${med}`}`;
         if (t.iLoesningen) staaende ??= enige;
@@ -42,6 +44,8 @@ function enigheten(steg: Steg[], variant: 'A' | 'B' = 'B'): string {
         }
         uavklart = !Number.isNaN(godkjent) && aapne.some((x) => !nevnte.includes(x.gjelder));
         if (t.h.art === 'svar' && godkjent === krav && !aapne.length) enige = `Enighet fra ${t.h.dag} om ${godkjent}`;
+        else if (t.h.art === 'svar' && venter && !aapne.length) enige = `Enighet fra ${t.h.dag} om svaret slik det står, ${godkjent}`;
+        if (t.h.art === 'krav') venter = null;
       }
     }
     if (variant === 'B') staaende ??= enige;
@@ -74,7 +78,9 @@ const forloep: [string, Steg[], string][] = [
   ['1a2. Byggherren legger den til og svarer at innsigelsen står (IM-21)', [...start, epost(), denStaar], 'Ikke enighet'],
   ['1a3. … og totalentreprenøren godtar svaret 24.11 (IM-26)', [...start, epost(), denStaar, ['11-24', { aksept: 'e-post', dag: '11-24' }]], 'Enighet fra 11-24 om svaret slik det står, 80, med innsigelsen for 34.1.2'],
   ['1a4. … men totalentreprenøren godtok alt 21.11 uten å nevne den (IM-27)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }], denStaar], 'Ikke enighet'],
-  ['1b. … og totalentreprenøren godtar 24.11 med innsigelsen (IM-26)', [...start, epost(), ['11-24', { aksept: 'e-post', dag: '11-24', medInnsigelsen: true }]], 'Enighet fra 11-24 om svaret slik det står, 80, med innsigelsen for 34.1.2'],
+  ['1b. … og aksepten av 21.11 nevner innsigelsen (IM-27, Codex 7)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21', medInnsigelsen: true }], denStaar], 'Ikke enighet'],
+  ['1b2. … og totalentreprenøren godtar på nytt 24.11', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21', medInnsigelsen: true }], denStaar, ['11-24', { aksept: 'e-post', dag: '11-24', iLoesningen: true }]], 'Enighet fra 11-24 om svaret slik det står, 80, med innsigelsen for 34.1.2'],
+  ['1b3. Kravet er på 100, e-posten godtar 80, aksepten er fra 21.11, og innsigelsen gis opp 1.12', [['11-01', { h: vederlagskrav('11-01', 'K1', 'V1'), beloep: 100 }], start[1], epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }], ['12-01', { h: svar('12-01', 'brev 5', null, [om('i tide')]) }]], 'Enighet fra 12-01 om svaret slik det står, 80'],
   ['1c. … totalentreprenøren godtok i en e-post 21.11 som ikke nevner den (IM-27)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }]], 'Ikke enighet. Innsigelsen vises'],
   ['1d. … og byggherren gir den opp i et nytt svar 1.12 (IM-29)', [...start, epost(), ['11-23', { aksept: 'e-post', dag: '11-21' }], ['12-01', { h: svar('12-01', 'brev 5', null, [om('i tide')]) }]], 'Enighet fra 12-01 om 80'],
   ['1e. Løsningen kjenner ingen innsigelse (IM-31)', [start[0], epost()], 'Enighet fra 11-20 om 80'],
@@ -170,4 +176,13 @@ const uke = [oppgaver('10-10', '1', '2'), svar('10-12', 'brev 2', 'K10-10', [{ h
 proev('Senere: tre ukeoppgaver, den andre for sent', utfall(uke), 'uke 1: -, uke 2: STÅR brev 2, uke 3: SPØR');
 const kontroll: Hendelse[] = [{ art: 'krav', spor: 'forhold', dag: '11-10', id: 'kontrollen', poster: [], felles: [{ hjemmel: '30.3.2' as any, varsel: 'kontroll 3', gjelder: 'uke 3' }] }, svar('11-12', 'totalentreprenørens brev', null, [{ hjemmel: '30.3.2', varsel: 'kontroll 3', iTide: false }])];
 proev('Senere: byggherren kontrollerer den tredje for sent, og totalentreprenøren sier fra', utfall(kontroll), 'uke 3: STÅR totalentreprenørens brev');
+
+// Utkast 7: funnene fra Codex om utkast 6.
+const beggeVarsler = [krav('03-01', 'K1', [['P1', 'A', 'g'], ['P1', 'B', 'g']]), svar('03-05', 'brev 2', null, [{ hjemmel: E, varsel: 'A#g', iTide: false }, { hjemmel: E, varsel: 'B#g', iTide: true }])];
+proev('Utkast 6, funn 3. P1 bygger på A og B, datoen for A rettes, og byggherren svarer bare om B', utfall([...beggeVarsler, { art: 'rettet dato', dag: '04-04', varsel: 'A' }, svar('04-05', 'brev 3', null, [{ hjemmel: E, varsel: 'B#g', post: 'P1', iTide: true }])]), 'P1: SPØR brev 2, P1: -');
+const etter344 = [krav('10-01', 'K1', [['P1', 'V1', undefined]], '34.4'), svar('10-02', 'brev 2', 'K1', [{ hjemmel: '34.4', post: 'P1', varsel: null, iTide: false }]), vederlagskrav('10-10', 'K2', 'V1')];
+// NYTT: Byggherren har ikke svart på varselet etter denne bestemmelsen, og ingen innsigelse gjelder.
+proev('Utkast 6, funn 2. Merknaden etter 34.4 følger ikke med til 34.1.2', utfall(etter344), '34.1.2: NYTT');
+proev('Utkast 6, funn 5. Innsigelsen gjentas uten å være gitt opp', utfall([vederlagskrav('02-22', 'K1', 'V1'), svar('03-01', 'brev 2', null, [om('for sent')]), svar('04-15', 'brev 4', null, [om('for sent')])]), '34.1.2: STÅR brev 2');
+proev('… og etter at byggherren har sagt «i tide»', utfall([vederlagskrav('02-22', 'K1', 'V1'), svar('03-01', 'brev 2', null, [om('for sent')]), svar('03-10', 'brev 3', null, [om('i tide')]), svar('04-15', 'brev 4', null, [om('for sent')])]), '34.1.2: STÅR brev 4');
 console.log(`\n${feil} feil`);
