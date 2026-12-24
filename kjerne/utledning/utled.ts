@@ -437,15 +437,21 @@ function utledSporene(
   const stod: Bakover = (fra, til) => {
     if (!bakover(fra, til)) return false;
     const svaret = svareneSomKontrolleres.get(fra);
-    if (!svaret || !erRegistrert(dokumentet.get(svaret.dokument)!.opplysninger))
-      return !faltFoer(fra, til);
+    if (!svaret) return !faltFoer(fra, til);
+    const brevet = dokumentet.get(svaret.dokument)!;
+    if (!erRegistrert(brevet.opplysninger)) return !faltFoer(fra, til);
     const dag = sendt(svaret);
     if (faltFoer(fra, svaret.gjelder))
       return (
         kunneBesvares(falt.get(til), dag) &&
         !foerDagen(dag, sendt({ id: til, dokument: elementer[til].hendelse }))
       );
-    return !faltFoer(fra, til) || (til === svaret.paaberopelse && stoPaaDagen(falt.get(til), dag));
+    if (!faltFoer(fra, til)) return true;
+    if (til !== svaret.paaberopelse) return false;
+    // Svarer brevet også på påberopelsen, regnes svaret mot den, og den kunne besvares den dagen.
+    return brevet.svar.some((s) => s.gjelder === til)
+      ? kunneBesvares(falt.get(til), dag)
+      : stoPaaDagen(falt.get(til), dag);
   };
   const rettingene: Retting[] = rettinger.map((x) => ({
     id: x.id,

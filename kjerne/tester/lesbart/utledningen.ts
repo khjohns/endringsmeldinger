@@ -109,12 +109,17 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/slikdensto.ts',
     'relasjon',
     'sakenDaSvaretBleSendt',
-    [
-      'kommandoer/avvisning.ts:sakenForKommandoen',
-      'kommandoer/handlinger.ts:tilbudteLagtTil.saken',
-      'kommandoer/lag.ts:lagForUtkastet',
-    ],
+    ['kommandoer/handlinger.ts:tilbudteLagtTil.saken', 'kommandoer/lag.ts:lagForUtkastet'],
   ],
+  [
+    'utledning/slikdensto.ts',
+    'relasjon',
+    'sakenDaSvareneBleSendt',
+    ['kommandoer/avvisning.ts:sakenForKommandoen'],
+  ],
+  ['Svaretgjelder', 'kommando', 'spor gjelder bare_varselet', [SLIK_DEN_STO]],
+  // Sporene brevet svarer på noe som står i, er uendret (#3448).
+  ['Utledning', 'relasjon', 'bortfalt', [SLIK_DEN_STO]],
   ['utledning/gjeldende.ts', 'relasjon', 'kravversjonenPaaDagen kjedenPaaDagen', [SLIK_DEN_STO]],
   // OV-U123 punkt 15 og 16: et eldre krav lagt til etter at kravene falt bort.
   [
@@ -124,7 +129,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     [KJEDEN_PAA_DAGEN, SLIK_DEN_STO, 'utledning/utled.ts:utledSporene'],
   ],
   ['utledning/typer.ts:Element', 'relasjon', 'hendelse', ['utledning/utled.ts:utledSporene.stod']],
-  ['Svarutkast', 'kommando', 'bare_varselet', ['kommandoer/avvisning.ts:sakenForKommandoen']],
   // OV-U104: et svar lagt til, sendt samme dag som trekket eller aksepten kravet falt bort ved.
   ['Utledning', 'relasjon', 'bortfall', ['utledning/registreringen.ts:registreringenStrider']],
   ['Utledning.bortfall', 'relasjon', '*', ['utledning/registreringen.ts:registreringenStrider']],

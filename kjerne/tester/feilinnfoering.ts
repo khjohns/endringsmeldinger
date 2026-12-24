@@ -12332,7 +12332,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav kontrolleres mot varslene som står nå, ikke mot dem som sto da det ble sendt (OV-U144 punkt 4)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [['    return !faltFoer(fra, til);', '    return !falt.has(til);']],
+    endringer: [
+      ['    if (!svaret) return !faltFoer(fra, til);', '    if (!svaret) return !falt.has(til);'],
+    ],
     mal: ['kravet viser til et varsel som falt bort da aksepten ble lagt til senere'],
   },
   {
@@ -13058,7 +13060,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar et svar mot en påberopelse som var falt bort da svaret ble sendt (MM-U2)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [[' && stoPaaDagen(falt.get(til), dag));', ');']],
+    endringer: [[': stoPaaDagen(falt.get(til), dag);', ': true;']],
     mal: ['er ikke forstått når det viser til påberopelsen før den nye'],
   },
   {
@@ -13074,7 +13076,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar lagt til prøves mot det som står nå, ikke det som sto da svaret ble sendt (OV-U143, OV-U123 punkt 16)',
     fil: `${K}/kommandoer/avvisning.ts`,
-    endringer: [['[k.svar].flat().filter((s) => !s.bare_varselet)', '[]']],
+    endringer: [['sakenDaSvareneBleSendt(p, [k.svar].flat())', 'p']],
     mal: [
       'er registrert og falt bort med kravet i vederlag',
       'er registrert og falt bort med kravet i frist',
@@ -13162,6 +13164,22 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/slikdensto.ts`,
     endringer: [['bortfalte.flatMap((k) => etterI(p, k))', 'etterI(p, bortfalte[0]!)']],
     mal: ['leses likt i begge rekkefølger (vederlag, forhold)'],
+  },
+  {
+    id: 'F3448k',
+    feilklasse:
+      'et svar på et nytt krav i samme brev som et svar på et bortfalt krav leser det gamle kravet i sporet, så brevet ikke kan skrives (OV-U123 punkt 13)',
+    fil: `${K}/utledning/slikdensto.ts`,
+    endringer: [['!bortfalte.some((k) => k.spor === n)', 'false']],
+    mal: ['leser varselet i det nye fristkravet'],
+  },
+  {
+    id: 'F3448l',
+    feilklasse:
+      'et brev med svar på den første påberopelsen og et krav sendt etter den nye, samme dag, kan ikke skrives (OV-U123 punkt 13)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['brevet.svar.some((s) => s.gjelder === til)', 'false']],
+    mal: ['svar på den første påberopelsen og et krav etter den nye, sendt samme dag, godtas'],
   },
   {
     id: 'F3434a',

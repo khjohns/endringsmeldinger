@@ -84,10 +84,7 @@ export function handlingsnoekler(k: Kommando, p: SakenPaaDagen): Handlingsnoekke
 export function sakenForKommandoen(u: Utledning, k: Kommando): SakenPaaDagen {
   const p = sakenPaaDagen(u, erRegistrering(k) ? kalenderdag(k.sendt) : null);
   if (k.type !== 'brev' && k.type !== 'revisjon') return p;
-  return sakenDaSvareneBleSendt(
-    p,
-    [k.svar].flat().filter((s) => !s.bare_varselet)
-  );
+  return sakenDaSvareneBleSendt(p, [k.svar].flat());
 }
 
 export function avvisning(

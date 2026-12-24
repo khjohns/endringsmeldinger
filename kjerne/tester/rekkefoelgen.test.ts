@@ -598,19 +598,19 @@ describe('byggherrens godkjenning av den første påberopelsen (tilfelle 2 i #34
 });
 
 describe('kommandoen og leseren leser samme sak når kravene er byttet ut (#3448, OV-U123 punkt 13–16)', () => {
-  const BYTTET = {
+  const byttet = {
     vederlag: { kravet: vederlagskravet(125000), svarPaa: svaretPaaVederlaget },
     frist: { kravet: fristkravet, svarPaa: svaretPaaFristen },
   };
   const kravBrevet = (spor: Kravspor, dag: number): Brev => ({
     part: 'TE',
     dag,
-    kommando: BYTTET[spor].kravet,
+    kommando: byttet[spor].kravet,
   });
   const svarBrevet = (spor: Kravspor, navnet: string, dag: number): Brev => ({
     part: 'BH',
     dag,
-    kommando: (s, id) => BYTTET[spor].svarPaa(s, id[navnet], dag),
+    kommando: (s, id) => byttet[spor].svarPaa(s, id[navnet], dag),
   });
   /** Kravet `A` er sendt 5. oktober, og trekket 13. oktober. */
   const trukket = (spor: Kravspor, brevene: Record<string, Brev>) => {
@@ -629,7 +629,7 @@ describe('kommandoen og leseren leser samme sak når kravene er byttet ut (#3448
         svaret: svarBrevet(spor, 'ny', 13),
       };
       const { s } = trukket(spor, brevene);
-      s.send('TE', { ...BYTTET[spor].kravet(s), ...(spor === 'frist' ? FRISTKRAV : {}) });
+      s.send('TE', { ...byttet[spor].kravet(s), ...(spor === 'frist' ? FRISTKRAV : {}) });
       const id = { ny: s.u().spor[spor].gjeldendeKrav!.id };
       const legg = () => leggTil(s, brevene, ['svaret'], id);
       expect(legg).not.toThrow();
@@ -703,4 +703,67 @@ describe('kommandoen og leseren leser samme sak når kravene er byttet ut (#3448
       expect(s.u().bortfalt.forhold.svar.map((x) => x.gjelder)).toContain(forste.id);
     }
   );
+
+  it('et brev med svar på det gamle vederlagskravet og det nye fristkravet leser varselet i det nye fristkravet (MM-U2)', () => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, { V: kravBrevet('vederlag', 5), F: kravBrevet('frist', 5) }, [
+      'V',
+      'F',
+    ]);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' }, true);
+    s.send('TE', { type: 'trekk', spor: 'frist' }, true);
+    s.send('TE', utenFelt(FRISTKRAV, 'varsel'), true);
+    const ny = s.u().spor.frist.gjeldendeKrav!.id;
+    const kommando = () => ({
+      type: 'brev',
+      svar: [
+        ...(svaretPaaVederlaget(s, id['V']!, 13).svar as Data[]),
+        ...(svaretPaaFristen(s, ny, 13).svar as Data[]),
+      ],
+    });
+    const legg = () => leggTil(s, { brevet: { part: 'BH', dag: 13, kommando } }, ['brevet']);
+    expect(legg).not.toThrow();
+    expect(s.u().spor.frist.gjeldendeSvar?.gjelder).toBe(ny);
+    expect(s.u().bortfalt.vederlag.svar.map((x) => x.gjelder)).toEqual([id['V']]);
+  });
+
+  it('et brev med svar på den første påberopelsen og et krav etter den nye, sendt samme dag, godtas', () => {
+    const s = sakenFoer();
+    const forste = s.u().spor.forhold.gjeldendeKrav!;
+    s.send('TE', { type: 'trekk', spor: 'forhold' }, true);
+    s.send('TE', PAABEROPELSE, true);
+    s.send('TE', vederlagskravet(125000)(s), true);
+    const kravet = s.u().spor.vederlag.gjeldendeKrav!;
+    const avslag = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
+    const vurderinger = {
+      kravposter: kravposterI(kravet).map((p) => ({
+        gjelder: p.id,
+        vurdering: 'delvis',
+        godkjent_beloep: 20000,
+        aksepterer: true,
+      })),
+    };
+    const kommando = () => ({
+      type: 'brev',
+      svar: [
+        ...(svaret(s, 'forhold', forste, avslag, 13).svar as Data[]),
+        svar(
+          'vederlag',
+          kravet.id,
+          vurderinger,
+          regnUtSvar(
+            'vederlag',
+            vurderinger,
+            { krav: kravet, paaberopelse: forste },
+            KJERNE.regler
+          ),
+          null
+        ),
+      ],
+    });
+    const legg = () => leggTil(s, { brevet: { part: 'BH', dag: 13, kommando } }, ['brevet']);
+    expect(legg).not.toThrow();
+    expect(s.u().spor.vederlag.gjeldendeSvar?.gjelder).toBe(kravet.id);
+    expect(venterPaaSvar(s.u(), 'forhold')).toBe(true);
+  });
 });
