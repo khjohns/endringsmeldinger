@@ -12841,7 +12841,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3294u',
     feilklasse: 'spørsmålet sier ikke at kravposten viser til et annet varsel (VS-U137 punkt 5)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['annetVarsel: gjort.varsel !== v.varsel,', 'annetVarsel: false,']],
+    endringer: [['gjort.varsel === v.varsel || v.varsel === v.post', 'gjort !== null']],
     mal: ['gjør en retting av datoen et annet brev til det første varselet'],
   },
 
@@ -12931,6 +12931,14 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['(sammeVarsel(x, gjort) || x.post === gjort.post)', 'sammeVarsel(x, gjort)']],
     mal: ['byggherren sa at innsigelsen for P1 også gjelder et annet varsel'],
+  },
+  {
+    id: 'F3294ad',
+    feilklasse:
+      'brevet sier at innsigelsen ikke gjelder P1, når den bare ikke gjelder varselet P1 viser til nå (VS-U137 punkt 12)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [[' && x.annetVarsel !== null', ' && false']],
+    mal: ['P1 viser til et annet varsel etter § 34.4, og byggherren svarer nei'],
   },
 ];
 /** En kopi av arbeidstreet. */

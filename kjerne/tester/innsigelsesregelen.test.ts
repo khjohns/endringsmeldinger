@@ -958,6 +958,25 @@ describe('forløp C, E og F i #3294', () => {
     }
   );
 
+  it.each([
+    ['34.3.3', 'varselet om justerte enhetspriser'],
+    ['34.4', 'varselet før oppstart av regningsarbeidet'],
+  ] as const)(
+    'P1 viser til et annet varsel etter § %s, og byggherren svarer nei. Brevet sier at innsigelsen ikke gjelder det varselet (VS-U137 punkt 12, svaret 24.12 i #3424)',
+    (hjemmel, mot) => {
+      const f = forloep(hjemmel);
+      f.krav(med('P1'));
+      f.svar({ P1: 'for sent' });
+      f.krav({ P1: 'annet varsel' });
+      f.svar({ P1: 'i tide' });
+      expect(brevet(f)).toMatch(
+        new RegExp(
+          `Byggherrens innsigelse i brev .* mot ${mot} gjelder ikke varselet P1 viser til nå\\.`
+        )
+      );
+    }
+  );
+
   /** Kravet er selv varselet for P1 og P2, og byggherren har svart bare på varselet for P1. */
   const bareVarselet = () => {
     const f = forloep('34.3.3');

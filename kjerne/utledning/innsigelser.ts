@@ -9,6 +9,7 @@ import type {
   InnsigelseFoer,
   InnsigelseneISporene,
   StandpunktTilVarselet,
+  UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
@@ -311,15 +312,13 @@ export const innsigelseneFoer = (
   );
 
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
-export interface TidligereInnsigelse extends InnsigelseFoer {
+export interface TidligereInnsigelse extends UavklartFoer {
   /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */
   utfall: Vurderingen['utfall'] | 'vises';
   /** Dagen brevet `dokument` ble sendt. */
   dag: string;
   /** Kravpostene den ble gjort gjeldende for i brevet `dokument` (MM-U50). */
   gjortGjeldendeFor: string[];
-  /** Kravet eller kravposten viser til et annet varsel enn det innsigelsen gjelder. */
-  annetVarsel: boolean;
 }
 
 /** Innsigelsen byggherren ikke har gitt opp. */
@@ -361,7 +360,11 @@ export function tidligereInnsigelser(
         ? [x.post]
         : []
     ),
-    annetVarsel: gjort.varsel !== v.varsel,
+    // Uten et varsel står kravposten i stedet (`varsleneForKravpostene`).
+    annetVarsel:
+      gjort.varsel === v.varsel || v.varsel === v.post
+        ? null
+        : p.saken.elementer[v.varsel].hendelse,
   });
   return varslene.flatMap((v) => {
     if (v.vurdert) return [vist(v, v.vurdert.innsigelsen, v.vurdert.utfall)];

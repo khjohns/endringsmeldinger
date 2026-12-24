@@ -39,6 +39,7 @@
     type Varslenesvalg,
   } from './kommandoer';
   import { brevet, brevMedUtsagn, standpunktene, standpunktetMedBrevet } from './lesing';
+  import { innsigelsenGjaldtIkke } from './varsellinjene';
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
@@ -153,7 +154,11 @@
         : undefined;
     const uavklart = post && uavklarte.get(post.id);
     return uavklart
-      ? gjelderIkkeTekst(brevet(u, uavklart.dokument)!, post.betegnelse)
+      ? gjelderIkkeTekst(
+          brevet(u, uavklart.dokument)!,
+          post.betegnelse,
+          uavklart.gjaldt === 'annet_varsel'
+        )
       : standpunkttekst(s, true);
   };
 
@@ -363,9 +368,7 @@
           foer={p.foer &&
             foer && {
               ...foer,
-              gjaldtIkke: innsigelsenGjelderIkke(u, p.foer.dokument).has(p.post.id)
-                ? p.post.betegnelse
-                : null,
+              gjaldtIkke: innsigelsenGjaldtIkke(u, p.foer.dokument, p.post),
             }}
           innsigelsene={innsigelseneVed(innsigelsene, p.hjemmel, p.post.id)}
           post={p.post.betegnelse}

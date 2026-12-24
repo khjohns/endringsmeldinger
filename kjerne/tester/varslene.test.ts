@@ -1514,9 +1514,10 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
       s.send('TE', { type: 'retting', gjelder: varselet(s), dato: '2026-09-27' });
       expect(innsigelsene(s)).toEqual([]);
       const uavklart = uavklarteInnsigelser(sakenNaa(s.u()), 'forhold');
+      const annetVarsel = s.u().elementer[varselet(s)].hendelse;
       return {
         uavklart,
-        ventet: [{ ...innsigelse, gjelder: varselet(s), gjortGjeldendeFor: [], annetVarsel: true }],
+        ventet: [{ ...innsigelse, gjelder: varselet(s), gjortGjeldendeFor: [], annetVarsel }],
       };
     };
     const { uavklart, ventet } = etterRettingen(false);

@@ -58,7 +58,7 @@
     hjemmel: SvarbarVarselhjemmel;
     /**
      * Byggherrens siste standpunkt til varselet før svaret, med brevet det står i. `gjaldtIkke` er
-     * betegnelsen på kravposten når brevet sa at innsigelsen for en annen ikke gjelder den (VS-U137 punkt 12).
+     * det brevet sa at innsigelsen ikke gjelder (`postenEllerVarselet`, VS-U137 punkt 12).
      */
     foer: {
       iTide: boolean;
@@ -130,13 +130,13 @@
   />
   <Valg
     navn={varselId}
-    spoersmaal={SKJEMA.uavklart.spoersmaal(post, x.gjaldt)}
+    spoersmaal={SKJEMA.uavklart.spoersmaal(post, x.gjaldt, x.varselbrev)}
     feil={varselFeil}
     beskrevetAv={[`${varselId}-standpunkt`, beskrevetAvVarselet].filter(Boolean).join(' ')}
     lett
     stablet
     valg={[
-      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(post, hjemmel) },
+      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(post, hjemmel, x.gjaldt) },
       { verdi: 'nei', tekst: SKJEMA.uavklart.nei(post, x.gjaldt) },
       ...(lagtTil ? [{ verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet }] : []),
     ]}

@@ -3773,7 +3773,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.goto(saksrute);
       await bh.getByRole('main').getByRole('button', { name: /^Svar på kravet/ }).first().click(vent);
       const poster = [
-        { nr: 'P1', form: /^Regningsarbeid, krevd/, spoersmaal: 'Gjelder innsigelsen også varselet P1 viser til nå?' },
+        { nr: 'P1', form: /^Regningsarbeid, krevd/, spoersmaal: 'Gjelder innsigelsen også varselet i brev 5, som P1 viser til nå?' },
         { nr: 'P2', form: /^Enhetspriser, krevd/, spoersmaal: 'Gjelder innsigelsen P2?' },
         { nr: 'P3', form: /^Regningsarbeid, krevd/, spoersmaal: 'Gjelder innsigelsen P3?' },
       ];
@@ -3785,7 +3785,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       }
       await kontrollerAxe(bh, 'spørsmålene om innsigelsen');
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
-      await bh.getByText('P1: Velg om innsigelsen gjelder kravposten.').first().waitFor();
+      await bh.getByText('P1: Velg om innsigelsen gjelder varselet.').first().waitFor();
       await bilde('feilmeldingen');
     },
   },

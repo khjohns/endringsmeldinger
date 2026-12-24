@@ -74,12 +74,18 @@ export interface InnsigelseFoer {
   dokument: string;
 }
 
+/** En innsigelse byggherren må ta stilling til om gjelder varselet eller kravposten `gjelder`. */
+export interface UavklartFoer extends InnsigelseFoer {
+  /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
+  annetVarsel: string | null;
+}
+
 /**
  * Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`), og `uavklart`: innsigelsene byggherren
  * må ta stilling til om også gjelder en annen kravpost (`uavklarteInnsigelser`, VS-U137 punkt 10).
  */
 export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
-  readonly uavklart: readonly InnsigelseFoer[];
+  readonly uavklart: readonly UavklartFoer[];
 }
 
 /** Innsigelsene for et dokument uten svar. */

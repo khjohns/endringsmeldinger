@@ -89,6 +89,7 @@
     standpunktene,
     standpunktetMedBrevet,
   } from './lesing';
+  import { innsigelsenGjaldtIkke } from './varsellinjene';
   import { forhaandsvistSvar, type Korrespondansevalg } from './korrespondansen';
   import {
     type Skjemalinje,
@@ -380,7 +381,9 @@
   /** VS-U137 punkt 12: svaret sier at innsigelsen for en annen kravpost ikke gjelder denne. */
   const gjelderIkke = (post: Kravpost): string | null => {
     const x = uavklarte.get(post.id);
-    return x ? gjelderIkkeTekst(brevet(u, x.dokument)!, post.betegnelse) : null;
+    return x
+      ? gjelderIkkeTekst(brevet(u, x.dokument)!, post.betegnelse, x.gjaldt === 'annet_varsel')
+      : null;
   };
   const standpunktteksten = (s: Standpunkt): string => {
     const post = postenFor(s);
@@ -690,7 +693,7 @@
             post: p.id,
             tekst: i(
               ubesvart(lagene, 'varslet_i_tide', p.id)
-                ? SKJEMA.uavklart.mangler
+                ? SKJEMA.uavklart.mangler(uavklarte.get(p.id)?.gjaldt)
                 : lagtTil &&
                     stilt(lagene, 'varslet_i_tide', p.id) &&
                     (innsigelsenStaar(innsigelsene, p) || uavklarte.has(p.id)) &&
@@ -1000,7 +1003,7 @@
           hjemmel={regel === 'regningsarbeid' ? '34.4' : '34.3.3'}
           foer={foer && {
             ...standpunktetMedBrevet(u, foer)!,
-            gjaldtIkke: innsigelsenGjelderIkke(u, foer.dokument).has(p.id) ? p.betegnelse : null,
+            gjaldtIkke: innsigelsenGjaldtIkke(u, foer.dokument, p),
           }}
           innsigelsene={innsigelseneVed(innsigelseneVist, varselhjemmelFor(p), p.id)}
           post={p.betegnelse}

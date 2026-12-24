@@ -19,6 +19,8 @@ export interface TidligereInnsigelse {
   gjelder: string;
   utfall: InnsigelsenIKjernen['utfall'];
   gjaldt: InnsigelsenGjaldt;
+  /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
+  annetVarsel: string | null;
   dokument: string;
   /** Dagen brevet ble sendt. */
   sendt: string;
@@ -38,9 +40,10 @@ export const tidligereInnsigelser = (
       gjelder,
       hjemmel,
       utfall,
+      annetVarsel,
       gjaldt: annetVarsel
         ? 'annet_varsel'
-        : gjortGjeldendeFor.length
+        : gjortGjeldendeFor.length && !gjortGjeldendeFor.includes(gjelder)
           ? 'annen_kravpost'
           : 'varselet',
       dokument,

@@ -199,7 +199,7 @@ it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpos
       hjemmel: '34.3.3',
       dokument: brev,
       gjortGjeldendeFor,
-      annetVarsel: false,
+      annetVarsel: null,
     }))
   );
 });
@@ -223,7 +223,7 @@ it('et svar om et annet varsel og en annen bestemmelse avklarer ikke innsigelsen
       hjemmel: '34.3.3',
       dokument: brev,
       gjortGjeldendeFor: [p1.id],
-      annetVarsel: false,
+      annetVarsel: null,
     },
   ]);
 });

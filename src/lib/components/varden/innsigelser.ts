@@ -13,9 +13,10 @@ import {
 import { innsigelsenGjelderIkke } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevet, type Brevref } from './lesing';
 
-/** Innsigelsen med brevet den først sto i. */
+/** Innsigelsen med brevet den først sto i, og brevet med varselet som gjelder nå, når det er et annet. */
 export interface Innsigelsesvisning extends TidligereInnsigelse {
   brev: Brevref;
+  varselbrev: Brevref | null;
 }
 
 /** Innsigelsene i svarskjemaet, for et svar sendt `sendt` på kravet eller varselet `svaretGjelder`. */
@@ -28,6 +29,7 @@ export const innsigelseneISkjemaet = (
   tidligereInnsigelser(u, spor, sendt, svaretGjelder).map((x) => ({
     ...x,
     brev: brevet(u, x.dokument)!,
+    varselbrev: x.annetVarsel ? brevet(u, x.annetVarsel) : null,
   }));
 
 /** Innsigelsene ved varselet etter `hjemmel`, for kravposten eller varselet `gjelder` når den er oppgitt. */

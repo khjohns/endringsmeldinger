@@ -37,6 +37,7 @@ import {
   innsigelserUtenKravpost as innsigelseneUtenKravpost,
   type InnsigelseUtenKravpost,
   standpunkteneTilVarslene,
+  uavklarteInnsigelser,
   varseletGjelderOgsaa3412,
 } from '#kjerne/utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
@@ -251,7 +252,7 @@ const gjelderIkkePerUtledning = new WeakMap<
 export function innsigelsenGjelderIkke(
   u: Utledning,
   dokument: string
-): ReadonlyMap<string, string> {
+): ReturnType<typeof innsigelsenGjelderIkkeIBrevet> {
   const brevene = gjelderIkkePerUtledning.get(u) ?? new Map();
   gjelderIkkePerUtledning.set(u, brevene);
   const lest = brevene.get(dokument) ?? innsigelsenGjelderIkkeIBrevet(u, dokument);
@@ -313,6 +314,7 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
     const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
     const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+    const uavklarte = uavklarteInnsigelser(sakenNaa(u), 'vederlag');
     const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
     const kravposter = (gjaldtVarselet ? [] : poster)
       .map((id) => kravpostenIBrevet(u, id, i.dokument))
@@ -329,7 +331,10 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
       gittOppFor: viserTil.flatMap(({ post, gittOppI }) =>
         gittOppI === null ? [] : { betegnelse: betegnelsen(post), dokument: gittOppI }
       ),
-      uavklartFor: uavklartFor.map(betegnelsen),
+      uavklartFor: uavklartFor.map((id) => ({
+        post: betegnelsen(id),
+        annetVarsel: uavklarte.some((x) => x.gjelder === id && x.annetVarsel !== null),
+      })),
     };
   });
 
