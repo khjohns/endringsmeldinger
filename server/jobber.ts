@@ -74,6 +74,7 @@ import {
   UgjengivbartBrev,
   vedleggsnavn,
 } from './levering.ts';
+import { harIdentifikator } from './pdfa.ts';
 import { sha256 } from './sjekksum.ts';
 import { TeamtilhoerighetUkjent } from './teamliste.ts';
 
@@ -720,10 +721,14 @@ async function saksmappen(
  * brev har ikke noe dokument, bare vedlegg (LV-U11). Til slutt kvitterer
  * `koe_api.kvitter_levering` leveringen som fullført.
  *
- * PDF-en av brevet lagres før opplastingen, og det er den lagrede som lastes opp. Har
+ * PDF-en av brevet lagres før brevet søkes opp i Catenda, og det er den lagrede som lastes opp. Har
  * et tidligere forsøk lagret den, lages ingen ny (#371 del 2, #795 punkt 4). Hvert steg
  * avstemmes først, mot navnet i biblioteket og mot referansene på topicen, så et forsøk
  * etter en omstart eller et tapt svar ikke lager et dokument eller en referanse til.
+ *
+ * En fil med navnet til brevet er brevet bare når den har dokumentnøkkelen i metadataene. Er
+ * den en annen eller mangler, stopper leveringen, og filen blir stående (oppdragsgiver 24.12,
+ * #3437). Et vedlegg er partens egen fil og kjennes igjen på ID-en i navnet (`vedleggsnavn`).
  */
 async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leveringslager) {
   const oppdrag = JSON.parse(jobb.oppdrag!) as Record<string, unknown>;
@@ -751,10 +756,19 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
     await lager.foerEndring();
     return catenda.opprettDokumentreferanse(board, topic, dokumentId);
   };
-  const dokument = async (navn: string, innhold: () => Promise<Uint8Array>) => {
+  const dokument = async (navn: string, innhold: () => Promise<Uint8Array>, noekkel?: string) => {
     const iMappen = await maal();
     return finnEllerLag(
-      () => catenda.finnDokument(iMappen, navn),
+      async () => {
+        const id = await catenda.finnDokument(iMappen, navn);
+        if (id === null || noekkel === undefined) return id;
+        const funnet = await catenda.hentDokument(iMappen, id);
+        if (!funnet || !harIdentifikator(funnet, noekkel))
+          throw new UgjennomfoerbarJobb(
+            'En annen fil i mappen for saken har samme navn som brevet'
+          );
+        return id;
+      },
       async () => {
         const lest = await innhold();
         await lager.foerEndring();
@@ -792,12 +806,11 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
   }
   let dokumentId = jobb.dokument_id;
   if (!dokumentId) {
-    dokumentId = await dokument(
-      dokumentnavn(oppdrag, jobb.dokumentnoekkel!),
-      async () =>
-        (await lager.lagret()) ??
-        (await lager.lagre((await brevdokument(oppdrag, jobb.dokumentnoekkel!)).innhold))
-    );
+    // Lagres også når brevet alt ligger i mappen, så nedlastingen gir samme fil siden (MM-U50).
+    const pdf =
+      (await lager.lagret()) ??
+      (await lager.lagre((await brevdokument(oppdrag, jobb.dokumentnoekkel!)).innhold));
+    dokumentId = await dokument(dokumentnavn(oppdrag), async () => pdf, jobb.dokumentnoekkel!);
     await lager.kvitter('koe_api.kvitter_dokument', {
       dokument_id: [sql.NVarChar(100), dokumentId],
     });

@@ -110,7 +110,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('nedlasting av et sendt brev som PDF', ()
         'x-content-type-options': 'nosniff',
         'cache-control': 'no-store',
       });
-      const navn = dokumentnavn(o1.innhold, o1.dokumentnoekkel);
+      const navn = dokumentnavn(o1.innhold);
       expect(svar.hoder['content-disposition']).toBe(
         `attachment; filename="${navn}"; filename*=UTF-8''${navn}`
       );
@@ -230,9 +230,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('nedlasting av et sendt brev som PDF', ()
       const svar = await lastNed(bruker, kravet.event_id);
       expect(svar.status).toBe(200);
       expect(Buffer.compare(svar.kropp as Buffer, lagret)).toBe(0);
-      expect(svar.hoder['content-disposition']).toContain(
-        dokumentnavn(kravet.innhold, kravet.dokumentnoekkel)
-      );
+      expect(svar.hoder['content-disposition']).toContain(dokumentnavn(kravet.innhold));
     }
   });
 });
