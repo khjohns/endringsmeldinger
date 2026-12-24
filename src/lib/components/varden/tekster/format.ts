@@ -108,3 +108,6 @@ export function initialer(navn: string): string {
   const forbokstav = (o: string) => [...o][0].toLocaleUpperCase('nb-NO');
   return ord.length === 1 ? forbokstav(ord[0]) : forbokstav(ord[0]) + forbokstav(ord.at(-1)!);
 }
+
+/** Et ledd som ikke deles over to linjer. */
+export const samlet = (tekst: string) => tekst.replaceAll(' ', '\u00a0');

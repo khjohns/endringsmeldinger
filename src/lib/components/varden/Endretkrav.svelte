@@ -6,7 +6,8 @@
   import type { Endretpost } from './oppdatertsvar';
   import { ENDRET_KRAV } from './tekster';
 
-  let { endret }: { endret: Endretpost | undefined } = $props();
+  let { endringene, post }: { endringene: readonly Endretpost[]; post: string | null } = $props();
+  const endret = $derived(endringene.find((x) => x.post === post));
 </script>
 
 {#if endret}

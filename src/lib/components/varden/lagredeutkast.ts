@@ -23,7 +23,7 @@ interface Lagret {
   utkast: unknown;
 }
 
-export type LestUtkast<T> =
+type LestUtkast<T> =
   | { forstaatt: true; utkast: T }
   /** Fra en annen form. Bare tekstene kan vises. */
   | { forstaatt: false; id: string; utkast: unknown };

@@ -1,5 +1,6 @@
 /** Utkastene i saksvisningen: ett per skjema og det skjemaet gjelder (#3344). */
 
+import { brevtekstI } from '#kjerne/format/leser.ts';
 import { KRAVSPOR, type Avsnitt, type Journalrad, type Spor } from '#kjerne/typer.ts';
 import type { Forholdssvarvalg } from './forholdssvar';
 import type { Fristkravvalg } from './fristkrav';
@@ -99,12 +100,9 @@ export function erLagret(
   { versjon, tekst, valg }: SendtBrev,
   journal: readonly Journalrad[]
 ): boolean {
-  const avsnitt = journal.find((r) => r.versjon === versjon + 1)?.data.brevtekst;
-  return (
-    Array.isArray(avsnitt) &&
-    tekstenI(avsnitt as Avsnitt[]) === tekst &&
-    JSON.stringify(x.valg) === valg
-  );
+  const rad = journal.find((r) => r.versjon === versjon + 1);
+  const avsnitt = rad && brevtekstI(rad);
+  return !!avsnitt && tekstenI(avsnitt) === tekst && JSON.stringify(x.valg) === valg;
 }
 
 /** En opplasting som var i gang da siden ble lukket, er avbrutt. */

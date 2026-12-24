@@ -127,7 +127,6 @@
   import Retting from './Retting.svelte';
   import Paaberopelsesversjon from './Paaberopelsesversjon.svelte';
   import {
-    kravetSvaretGjelder,
     tomtSvar,
     tomtVarselsvar,
     tomtVarslenesvar,
@@ -455,12 +454,17 @@
     } as Utkast);
     return utkastene[0] as UtkastAv<A>;
   }
+  /** `undefined` til utkastene er hentet, og `null` uten et lager. */
+  let lager = $state.raw<Utkastlager<Utkast> | null | undefined>();
   /** Utkastet er sendt, lagt til eller forkastet. Korrespondansen som endres, følger det. */
   function fjern(x: Utkast) {
     const endringen = finn('korrespondanse', x.id, x.spor);
     utkastene = utkastene.filter((y) => y.id !== x.id && y.id !== endringen?.id);
-    for (const y of [x, endringen]) if (y) vedleggene.forkast(y.id);
-    if (x.art === 'eldre') lager?.fjern(x.id);
+    for (const y of [x, endringen]) {
+      if (!y) continue;
+      vedleggene.forkast(y.id);
+      lager?.fjern(y.id);
+    }
   }
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
   let usendtFlate = $state<HTMLElement | null>(null);
@@ -498,10 +502,8 @@
     if (erSvar(x)) oppdaterErstatter(x);
     if (!u) return;
     const sendt = x.lagtTil?.korrespondanse.dato || null;
-    if (x.art === 'vederlagssvar')
-      foelgVederlagskravet(x.valg, u, kravetSvaretGjelder(u, 'vederlag', sendt).krav);
-    if (x.art === 'fristsvar')
-      foelgFristkravet(x.valg, u, kravetSvaretGjelder(u, 'frist', sendt).krav);
+    if (x.art === 'vederlagssvar') foelgVederlagskravet(x.valg, u, sendt);
+    if (x.art === 'fristsvar') foelgFristkravet(x.valg, u, sendt);
     if (x.art === 'vederlagskrav' && x.valg)
       x.valg = oppdatertVederlagskrav(
         x.valg,
@@ -1168,39 +1170,46 @@
     },
   } satisfies { [A in Skjemaart]: Skjema<A> };
   const skjemalista: Skjema<Skjemaart>[] = Object.values(skjemaene) as never;
-  let lager: Utkastlager<Utkast> | null = null;
-  let gjenopprettet = $state(false);
   // Utkastene hentes når saken er lastet første gang, før skjemaet som åpnes av seg selv.
   $effect.pre(() => {
     const { journal, part } = kjernesak;
-    if (gjenopprettet || !u || !part) return;
+    if (lager !== undefined || !u || !part) return;
     untrack(() => {
-      lager = utkastlager?.(part) ?? null;
-      const lest = lager?.les() ?? [];
-      utkastene = lest.map((l) => (l.forstaatt ? l.utkast : eldreUtkast(l)));
+      const nytt = utkastlager?.(part) ?? null;
+      utkastene = (nytt?.les() ?? []).map((l) => (l.forstaatt ? l.utkast : eldreUtkast(l)));
       for (const x of [...utkastene]) {
         vedleggene.gjenoppta(x);
-        if (x.sendes && erLagret(x, x.sendes, journal)) brevetErSendt(x, x.sendes.type);
-        else medTomOpplasting(x);
+        try {
+          if (x.sendes && erLagret(x, x.sendes, journal)) brevetErSendt(x, x.sendes.type);
+          else foelgSaken(medTomOpplasting(x));
+        } catch (e) {
+          // Et utkast med ødelagt innhold hindrer ikke resten av saken.
+          console.error(e);
+          utkastene = utkastene.map((y) =>
+            y.id === x.id ? eldreUtkast({ id: x.id, utkast: x }) : y
+          );
+        }
       }
-      gjenopprettet = true;
+      lager = nytt;
     });
   });
-  // Det samme utkastet kan være åpent i to faner. Det siste som er skrevet, gjelder i begge.
-  $effect(() => {
-    if (!gjenopprettet) return;
-    return lager?.foelg((id, utkast) => {
+  // Det samme utkastet kan være åpent i to faner. Det siste som er skrevet, gjelder i begge, og
+  // fanen parten skriver i, får ikke en eldre tekst tilbake.
+  $effect(() =>
+    lager?.foelg((id, utkast) => {
       const naa = utkastet(id);
       if (naa && erLaast(naa)) return;
-      if (!utkast) utkastene = utkastene.filter((x) => x.id !== id);
-      else if (naa) Object.assign(naa, medTomOpplasting(utkast));
-      else utkastene.push(medTomOpplasting(utkast));
-      if (utkast) vedleggene.gjenoppta(utkast);
-    });
-  });
-  $effect(() => {
-    if (gjenopprettet) lager?.lagre($state.snapshot(utkastene).filter(skalLagres) as Utkast[]);
-  });
+      if (!utkast) {
+        utkastene = utkastene.filter((x) => x.id !== id);
+        return;
+      }
+      if (naa && document.hasFocus()) return;
+      vedleggene.gjenoppta(utkast);
+      if (naa) Object.assign(naa, utkast);
+      else utkastene.push(utkast);
+    })
+  );
+  $effect(() => lager?.lagre($state.snapshot(utkastene.filter(skalLagres)) as Utkast[]));
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
   // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
   // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
@@ -1230,7 +1239,9 @@
   function kanAapnes(x: Utkast) {
     return x.art !== 'eldre' && (skjemaene[x.art] as Skjema<Skjemaart>).vises(x);
   }
-  const aktivt = $derived(aapent && kanAapnes(aapent) ? aapent : null);
+  const aktivt = $derived(
+    aapent && kanAapnes(aapent) ? (aapent as Exclude<Utkast, { art: 'eldre' }>) : null
+  );
   /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
   const utkasterekka = $derived.by(() => {
     const fraKorrespondanse = (x: Utkast) => x.art === 'korrespondanse' || !!x.lagtTil;
@@ -2187,9 +2198,7 @@
         <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->
         {#each [aktivt] as x (x.id)}
           <div class="skjemaet" inert={erLaast(x)}>
-            {#if x.art !== 'eldre'}
-              {@render (skjemaene[x.art] as Skjema<Skjemaart>).skjema(u, x)}
-            {/if}
+            {@render (skjemaene[x.art] as Skjema<Skjemaart>).skjema(u, x)}
           </div>
         {/each}
       {:else if usendt}

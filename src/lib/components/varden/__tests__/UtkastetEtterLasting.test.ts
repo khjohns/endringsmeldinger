@@ -119,11 +119,65 @@ it('utkastet som er åpent i to faner, får det som er skrevet i den andre', asy
   const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
   const newValue = localStorage.getItem(key)!.replaceAll('Riving', 'Riving av vegg');
   localStorage.setItem(key, newValue);
+  // Fanen parten skriver i, får ikke teksten fra den andre.
+  const harFokus = vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+  dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  await new Promise((ferdig) => setTimeout(ferdig, 20));
+  expect(screen.queryAllByText(/Riving av vegg/)).toEqual([]);
+  harFokus.mockReturnValue(false);
   dispatchEvent(new StorageEvent('storage', { key, newValue }));
   expect(await screen.findAllByText(/Riving av vegg/)).not.toEqual([]);
   localStorage.removeItem(key);
   dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
   await waitFor(() => expect(screen.queryAllByText(/Riving av vegg/)).toEqual([]));
+});
+
+it('vedlegget slettes ikke når et utkast forkastes i en fane og et annet utkast i den andre fanen har det', async () => {
+  const d = demoen();
+  const slettVedlegg = vi.fn(d.slettVedlegg);
+  await aapne({ ...fraDemoen(d, 'TE'), slettVedlegg }, 'vederlag');
+  await trykk(LEGG_TIL.tittel);
+  await fireEvent.change(document.querySelector('input[type=file]')!, {
+    target: { files: [new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' })] },
+  });
+  await screen.findByText('eposten.pdf');
+  const key = await waitFor(() => {
+    const n = Object.keys(localStorage).find((x) => x.startsWith('sak:utkast:'));
+    expect(localStorage.getItem(n!)).toMatch(/eposten/);
+    return n!;
+  });
+  // Den andre fanen har gått videre fra korrespondansen til et annet utkast med det samme vedlegget.
+  const lagret = JSON.parse(localStorage.getItem(key)!);
+  const id = crypto.randomUUID();
+  const annen = key.replace(lagret.utkast.id, id);
+  const newValue = JSON.stringify({
+    ...lagret,
+    utkast: { ...lagret.utkast, id, gjelder: 'annet' },
+  });
+  localStorage.setItem(annen, newValue);
+  dispatchEvent(new StorageEvent('storage', { key: annen, newValue }));
+  await trykk('Avbryt');
+  await new Promise((r) => setTimeout(r, 50));
+  expect(slettVedlegg).not.toHaveBeenCalled();
+});
+
+it('et utkast med ødelagt innhold hindrer ikke saken i å åpne', async () => {
+  const d = demoen();
+  await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  await fyllUtKravet();
+  const noekkel = await waitFor(() => {
+    const n = Object.keys(localStorage).find((x) => x.startsWith('sak:utkast:'));
+    expect(n).toBeDefined();
+    return n!;
+  });
+  const lagret = JSON.parse(localStorage.getItem(noekkel)!);
+  localStorage.setItem(
+    noekkel,
+    JSON.stringify({ ...lagret, utkast: { ...lagret.utkast, valg: 'ødelagt' } })
+  );
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  expect(await screen.findByRole('button', { name: USENDT.se })).toBeVisible();
 });
 
 describe('et utkast som er sendt, er borte', () => {

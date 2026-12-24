@@ -734,7 +734,7 @@
         {/if}
         {@const dagforutsetninger = forDagene(f.id)}
         <div class="betinget">
-          <Endretkrav endret={endret.find((x) => x.post === f.id)} />
+          <Endretkrav endringene={endret} post={f.id} />
           <Gjelderhvis
             id={`${uid}-dager-${f.id}-forutsetninger`}
             liste={dagforutsetninger}
