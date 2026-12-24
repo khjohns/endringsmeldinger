@@ -36,7 +36,7 @@
   },
   "KA-10": {
     "svar": "annet, avgjort 24.12",
-    "hvorfor": "Som KA-09. Godtas innsigelsen etter 32.2, blir summen 0, men kravposten blir aldri avklart."
+    "hvorfor": "Som KA-09."
   },
   "KA-11": {
     "svar": "bare skjema, tekst, tilgang eller sending"
@@ -298,8 +298,8 @@
     "hvorfor": "enigheten eller frafallet som vises ved siden av det som gjelder nå"
   },
   "GR-33": {
-    "svar": "annet, ikke spurt",
-    "hvorfor": "Forholdet blir uavklart og summen 0 når en ny påberopelse sendes etter frafallet."
+    "svar": "samme",
+    "hvorfor": "Rettet i 9a6d3ff."
   },
   "GR-34": {
     "svar": "bare skjema, tekst, tilgang eller sending"

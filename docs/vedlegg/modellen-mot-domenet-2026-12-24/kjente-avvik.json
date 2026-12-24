@@ -1,11 +1,5 @@
 {
   "setninger": {
-    "forsering": {
-      "hva": "Punkt 11: Det kan forseres for dagene byggherren har avslått, ikke for dem som ikke er avklart (33.8, FO-U10 punkt 1).",
-      "forloep": [
-        "S23"
-      ]
-    },
     "beløpet hvis varselet kom i tide": {
       "hva": "Byggherrens subsidiære dager vises ikke før partene er enige om dem (KA-09, FO-U10).",
       "forloep": [
@@ -17,26 +11,18 @@
       "forloep": [
         "S27"
       ]
+    },
+    "ikke hindret": {
+      "hva": "«0 dager fordi fremdriften ikke ble hindret, subsidiært 10» (33.1) blir to svar på det samme, og blir aldri avklart, heller ikke når det godtas. Mangler i modellen.",
+      "forloep": [
+        "S28"
+      ]
     }
   },
   "forløp": {
-    "frafallet": {
-      "hva": "GR-33: Forholdet er avklart ved frafallet også mens en ny påberopelse venter på svar (GR-U41 punkt 3, GR-U34 punkt 12). Skal rettes, eller spørres om.",
-      "forloep": {
-        "F-MM-G42": [
-          "steg 2: forhold_avklart ventet true, modellen false",
-          "steg 2: frafalt ventet true, modellen false",
-          "steg 2: enighet.vederlag.virkning ventet \"virksom\", modellen \"betinget\"",
-          "steg 3: kravene_avgjort ventet true, modellen false"
-        ]
-      }
-    },
     "beløpet hvis varselet kom i tide": {
       "hva": "Byggherrens svar vises ikke når det gjelder et annet tilfelle enn det som gjelder nå.",
       "forloep": {
-        "F-MM-D": [
-          "steg 3: gjeldende_svar.frist ventet true, modellen false"
-        ],
         "F-3222-1": [
           "steg 2: gjeldende_svar.frist ventet true, modellen false"
         ]
@@ -131,6 +117,14 @@
         ],
         "F-EO-03": [
           "steg 2: overordnet_status ventet false, modellen true"
+        ]
+      }
+    },
+    "etiketten etter et frafall": {
+      "hva": "Samme virkning fra 9a6d3ff. Modellen sier «venter på svar», og ikke at pålegget er frafalt (GR-33).",
+      "forloep": {
+        "F-MM-G42": [
+          "steg 2: frafalt ventet true, modellen false"
         ]
       }
     }

@@ -18,8 +18,6 @@ const kr = (belop: number, v = 'K1') => omBeloepet(v, 'P', belop);
 const dager = (n: number) => omBeloepet('D1', 'D', n);
 const godtarKr = (v = 'K1') => godtar({ versjon: v, post: 'P' });
 const venter = (nr: number): Proeve => ({ nr, utfall: 'utledbar', hvorfor: 'modellen sier ikke hvem saken venter på' });
-/** Dagene det kan forseres for, slik punkt 11 i vedtaksteksten sier det: «forsering bruker bare det som er avklart». Modellen har ikke forsering. */
-const forsering = (x: Record<string, any>) => x.frist.krevd.D - x.frist.sum;
 const betinget = (x: Record<string, any>) => `enige om ${x.vederlag.enige}${x.vederlag.avklart === null ? ', betinget av forholdet' : ' uten betingelse'}`;
 /** Det løsningen kan si om pengene. Er det likt for et subsidiært og et prinsipalt beløp, skiller modellen dem ikke. `girRett` er med fra utkast 10. */
 const sporet = (x: Record<string, unknown>) => JSON.stringify([x.girRett, x.vederlag]);
@@ -50,7 +48,8 @@ const s18 = () => les(f, k, d, BH('2027-02-01', omForholdet('ja')), TE('2027-02-
 const s19 = () => les(f, k, d, BH('2027-02-01', omForholdet('nei'), kr(200_000), dager(10)), TE('2027-02-10', trekker('F1')));
 const s20 = () => les(f, k, BH('2027-02-01', omForholdet('frafaller'), kr(120_000)));
 const s21 = () => les(f, k, BH('2027-02-01', { hva: 'gir endringsordre', vederlag: 250_000 }));
-const s23 = () => les(f, d, BH('2027-02-01', omForholdet('nei'), dager(20)));
+// Modellen har bare varsler som forutsetninger, så begge tallene er svar på det samme spørsmålet.
+const s28 = [f, d, BH('2027-02-01', omForholdet('ja'), omVarselet('33.4:D1', 'ja'), omVarselet('33.6.1:D1', 'ja'), dager(0), dager(10))];
 const s24 = () => les(f, d, BH('2027-02-01', omForholdet('nei'), dager(10)));
 const s25 = () => les(f, TE('2027-01-20', krever('vederlag', 'K1', post('grunn', 200_000), post('kran', 100_000))), BH('2027-02-01', omForholdet('ja'), omBeloepet('K1', 'grunn', 200_000), omBeloepet('K1', 'kran', 0)));
 
@@ -122,11 +121,8 @@ const PROEVER: Record<string, Proeve[]> = {
     { nr: 3, utfall: 'ingen plass', hvorfor: 'totalentreprenøren kan ikke godta eller bestride en post i endringsordren' },
   ],
   S22: [0, 1, 2].map((nr) => ({ nr, utfall: 'ingen plass', hvorfor: 'modellen har én sak; bestridelsen av en post i en annen sak finnes ikke' })),
-  S23: [
-    { nr: 0, les: () => forsering(s23()), ventet: 20 },
-    { nr: 1, les: () => forsering(les(f, d, BH('2027-02-01', omForholdet('ja'), omVarselet('33.4:D1', 'ja'), dager(5)))), ventet: 15 },
-    { nr: 2, les: () => forsering(les(f, d, BH('2027-02-01', omForholdet('ja'), omVarselet('33.4:D1', 'ja'), dager(5)), TE('2027-02-10', godtar({ versjon: 'D1', post: 'D' })))), ventet: 0 },
-  ],
+  // Til og med d8f97cd sa vedtaksteksten at forsering bruker det som er avklart. Det ga 20 og 15 i stedet for 15 og 0.
+  S23: [0, 1, 2].map((nr) => ({ nr, utfall: 'ingen plass', hvorfor: 'forsering finnes ikke i modellen eller i vedtaksteksten' })),
   S24: [{ nr: 0, les: () => s24().frist.sum, ventet: 0 }, { nr: 1, les: () => s24().frist.avklart, ventet: null }],
   S25: [{ nr: 0, les: () => s25().vederlag.sum, ventet: 200_000 }, { nr: 1, les: () => s25().vederlag.uenige, ventet: ['kran'] }, { nr: 2, les: () => s25().forholdet, ventet: 'godkjent' }],
   S26: [{ nr: 0, les: () => les(f, k, BH('2027-02-01', omForholdet('ja'), kr(200_000)), TE('2027-02-10', godtarKr()), BH('2027-03-01', kr(100_000))).vederlag.enige, ventet: null }],
@@ -136,6 +132,10 @@ const PROEVER: Record<string, Proeve[]> = {
       les: () => les(f, TE('2027-01-22', krever('frist', 'D1', post('slutt', 20), post('del', 10))), BH('2027-02-01', omForholdet('ja'), omBeloepet('D1', 'slutt', 20), omBeloepet('D1', 'del', 10))).frist.sum,
       ventet: { slutt: 20, del: 10 },
     },
+  ],
+  S28: [
+    { nr: 0, les: () => les(...s28).frist.svar, ventet: 0 },
+    { nr: 1, les: () => les(...s28, TE('2027-02-10', godtar({ versjon: 'D1', post: 'D' }))).frist.avklart, ventet: 0 },
   ],
 };
 

@@ -395,7 +395,7 @@ export const SETNINGER: Setning[] = [
   },
 ];
 
-/** Lagt til etter at modellen var lest: S26 fordi en innlagt feil ikke ble fanget, og S27 fra lesingen av reglene (KA-57). */
+/** Lagt til etter at modellen var lest: S26 fordi en innlagt feil ikke ble fanget, S27 fra lesingen av reglene (KA-57), og S28 fra bevis-sakene uten plass i modellen (33.1). */
 export const TILLEGG: Setning[] = [
   {
     id: 'S26',
@@ -422,5 +422,21 @@ export const TILLEGG: Setning[] = [
       BH('2027-02-01', 'sier ja til forholdet og til dagene'),
     ],
     forventet: [{ spoersmaal: 'Hvor mange dager er partene enige om?', svar: '20 for sluttfristen og 10 for delfristen' }],
+  },
+  {
+    id: 'S28',
+    setning: 'Byggherren kan si 0 dager fordi arbeidet ikke ble forsinket, og et antall dager hvis det likevel ble det.',
+    reaksjon: 'BH: «Det forsinket dere ikke. Og om det gjorde det, var det høyst 10 dager.»',
+    kilde: ['NS 8407 punkt 33.1', 'VS-U88 punkt 17', 'EO-26', 'KA-U88 punkt 7'],
+    forloep: [
+      paaberoper,
+      krever20,
+      BH('2027-02-01', 'sier ja til forholdet, men 0 dager fordi fremdriften ikke ble hindret, subsidiært 10 dager'),
+      TE('2027-02-10', 'godtar svaret'),
+    ],
+    forventet: [
+      { spoersmaal: 'Hvor mange dager har byggherren gitt før svaret godtas?', svar: '0, og 10 subsidiært' },
+      { spoersmaal: 'Hvor mange dager er partene enige om etterpå?', svar: '0' },
+    ],
   },
 ];
