@@ -19742,7 +19742,7 @@ svar = '''
 Oppdragsgiver 24.12, ordrett: «Spør om det står i e-posten (anbefalt)» ([8022793704](https://github.com/khjohns/endringsmeldinger/issues/3432#issuecomment-8022793704)).'''
 forhold = [{ art = "presiserer", vedtak = "vs-u137" }]
 folge = '''
-Presiserer VS-U137 punkt 11: Sier svaret selv at innsigelsen gjelder det nye varselet, gjelder datoen svaret ble sendt, og ellers datoen byggherren sier det. Eksempelet i vedtaksteksten er satt inn fra spørsmålet. Bygges i #3432 og #3294.'''
+Presiserer VS-U137 punkt 11: Sier svaret selv at innsigelsen gjelder det nye varselet, gjelder datoen svaret ble sendt, og ellers datoen byggherren sier det. Ved ja er det svaret selv som sier det, så det VS-U142 sier om et eget utsagn med dagens dato, gjelder bare ved nei. Eksempelet i vedtaksteksten er satt inn fra spørsmålet. Bygges i #3432 og #3294.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Spør om det står i e-posten"
@@ -19761,9 +19761,9 @@ Stilt av orkestratoren 24.12. Ordlyden i spørsmålet er ikke lagret. Tilfellet 
 valgt = "Det totalentreprenøren velger"
 svar = '''
 Oppdragsgiver 24.12, ordrett: «Det totalentreprenøren velger (anbefalt)» ([8022793979](https://github.com/khjohns/endringsmeldinger/pull/3446#issuecomment-8022793979)).'''
-forhold = [{ art = "presiserer", vedtak = "vs-u96" }]
+forhold = [{ art = "endrer", vedtak = "vs-u96" }, { art = "presiserer", vedtak = "vs-u96" }]
 folge = '''
-Presiserer VS-U96 punkt 23. Tilfellet i vedtaksteksten er satt inn fra [8022793979](https://github.com/khjohns/endringsmeldinger/pull/3446#issuecomment-8022793979). Der står det også at svaret gjelder når P1 ikke viste til et eget varsel imellom. Bygges i #3446.'''
+Endrer VS-U96 punkt 22, som sier at kravet er varselet når kravposten ikke hadde oppgjørsformen i en tidligere versjon: Totalentreprenøren kan velge at kravet er varselet også når kravposten hadde den før og har byttet tilbake. Presiserer valget i punkt 23. Tilfellet i vedtaksteksten er satt inn fra [8022793979](https://github.com/khjohns/endringsmeldinger/pull/3446#issuecomment-8022793979). **Fra orkestratoren, og ikke oppdragsgivers ord:** Svaret gjelder også når P1 ikke viste til et eget varsel imellom, som i eksempelet i spørsmålet. **Lest ut av vedtakene:** Står en innsigelse mot det forrige varselet etter punkt 34.3.3, og grunnen er den samme, må byggherren ta stilling (VS-U137 punkt 5). Grunnen oppgis i kravet (VS-U135). **Ikke avgjort:** om det samme gjelder når P1 bytter fra regningsarbeid og tilbake, for eksempelet gjelder justerte enhetspriser. Bygges i #3446.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Det totalentreprenøren velger"
