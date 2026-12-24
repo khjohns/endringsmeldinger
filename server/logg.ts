@@ -65,8 +65,6 @@ type Loggfelter = {
   filer?: string[];
   /** Filnavnet som ble behandlet da migreringen stoppet (#2683). */
   feilet_fil?: string;
-  /** Filnavnet der historikkraden feilet og utfallet ikke kunne leses (#2683). */
-  uvisst_fil?: string;
   /** Tjeneren og basen migreringen går til, og de som rulles ut (#3335). */
   tjener?: string;
   base?: string;

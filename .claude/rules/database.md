@@ -12,13 +12,36 @@ Datalaget bygges mot SQL Server ([DL-U1](../../docs/plans/vedtak.md#dl-u1)).
 Python-stien, Supabase-lagrene og migrasjonene for PostgreSQL er slettet (#49).
 Supabase-prosjektene brukes ikke; endre dem ikke, og les ikke saksdata der.
 
-**Katalogen i testbasen er kilden for skjemaet.** En prosedyre, funksjon eller
-trigger kan være definert på nytt i en senere fil med `CREATE OR ALTER` eller
-`ALTER`. Spør derfor katalogen i en base bygget fra migrasjonene, og les ikke
-kjøretidstilstanden ut av filene. Å utlede den fra migrasjonsfiler er den
-dokumenterte årsaken til flere feilklassifiserte funn.
+**Katalogen i testbasen er kilden for skjemaet.** Teksten til en prosedyre eller
+trigger står i `database/objekter/`. Tabellene, policyen og funksjonene noe er
+bundet til, kan være endret i flere migrasjoner. Spør derfor katalogen i en base
+bygget fra filene, og les ikke kjøretidstilstanden ut av migrasjonene. Å utlede den
+fra migrasjonsfiler er den dokumenterte årsaken til flere feilklassifiserte funn.
 
-**Skjemaet endres bare gjennom en migrasjonsfil i `database/migrasjoner/`, aldri
+**Prosedyrene, triggerne, visningen og funksjonene har én fil hver i
+`database/objekter/`** ([DL-U22](../../docs/plans/vedtak.md#dl-u22)), med navnet
+`<skjema>.<navn>.sql`. Formen på fila står i `server/objekter.ts`.
+
+- **En endring gjøres i fila**, uten en ny migrasjon. Etter migrasjonene legger
+  runneren inn det som er ulikt teksten i katalogen.
+- **Et nytt objekt er en ny fil**, med `GRANT EXECUTE` til rollen etter `GO`.
+- **Et objekt fjernes ved å slette fila**, og en rettighet ved å slette linjen. Runneren
+  sletter et objekt uten fil når ingenting er bundet til det, og tar bort `EXECUTE` fra en
+  rolle som ikke står i fila.
+- **En migrasjon kan ikke bruke et nytt eller endret objekt**, fordi objektene kommer
+  etter den. Må et objekt bort mens tabellen endres, bruker migrasjonen
+  `DROP … IF EXISTS`, og runneren lager det igjen.
+- **En funksjon radsikkerheten, en `CHECK` eller en annen funksjon er bundet til, har
+  ingen fil.** SQL Server avviser `CREATE OR ALTER` på den, så den endres i en migrasjon.
+  Blir en funksjon med fil bundet til noe, slettes fila i den samme PR-en.
+
+`server/tester/objekter.test.ts` krever at hvert objekt i basen har en fil eller er
+bundet, og migrasjonsvakten avviser en ny migrasjon som definerer en prosedyre, en
+trigger eller et annet objekt med fil.
+Serveren kontrollerer ikke objektene ved oppstart, bare historikken. Utrullingen
+stopper når migreringen feiler, før bildene byttes.
+
+**Skjemaet endres ellers bare gjennom en migrasjonsfil i `database/migrasjoner/`, aldri
 med DDL rett mot en base eller med et verktøy som stempler sin egen versjon.**
 Versjonen i basen skal være versjonen i filnavnet (DA-03).
 
@@ -26,7 +49,8 @@ Versjonen i basen skal være versjonen i filnavnet (DA-03).
 runneren i `server/migrering.ts`**
 (#53, arbeidsvalget 16.10). Filnavnet er `ÅÅÅÅMMDDTTMMSS_navn.sql`; prefikset er
 versjonen, og filnavnrekkefølgen er rekkefølgen. Fila deles på linjer med bare
-`GO`, og hver fil anvendes i én transaksjon. `koe_migrering.historikk` lagrer
+`GO`. Alle nye filer og objektene anvendes i én transaksjon, så en migrering som
+stopper, lar basen stå som før. `koe_migrering.historikk` lagrer
 versjonen og sha256 av hele fila, og runneren nekter å kjøre når en anvendt fil
 er endret, fjernet eller får en ny fil foran seg. Historikktabellen er det eneste
 runneren lager selv. Testbasene bygges fra filene med `opprettMigrertTestbase` i

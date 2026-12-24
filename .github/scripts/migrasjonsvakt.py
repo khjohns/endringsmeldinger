@@ -12,6 +12,9 @@ Vakten sammenlikner derfor HEAD med BASE i git, for hver mappe i MAPPER:
 - ingen to filer i HEAD har samme versjon;
 - en ny fil i database/migrasjoner/ som heter …_tillegg.sql, bare legger til
   (DL-U16, formene står i tilleggsregel.py);
+- en ny fil definerer ikke en prosedyre eller trigger, eller et annet objekt som har
+  en fil i database/objekter/. Etter migrasjonene gir runneren basen teksten i filene
+  der og sletter det som ikke har fil og ikke er bundet (DL-U22);
 - fra FOERSTE_EKTE_SAK heter hver ny fil i database/migrasjoner/ …_tillegg.sql
   eller …_fjerning.sql (DL-U16, `.claude/rules/database.md`).
 
@@ -29,6 +32,12 @@ import tilleggsregel
 
 MAPPER = ("database/migrasjoner",)
 FILNAVN = re.compile(r"^(\d{14})_[a-z0-9_]+\.sql$")
+OBJEKTER = "database/objekter"
+DEFINISJON = re.compile(
+    r"\b(?:CREATE(?:\s+OR\s+ALTER)?|ALTER)\s+(PROC(?:EDURE)?|FUNCTION|TRIGGER|VIEW)\s+([\w.\[\]]+)",
+    re.IGNORECASE,
+)
+KOMMENTAR = re.compile(r"/\*.*?\*/|--[^\n]*", re.DOTALL)
 # Den siste versjonen i database/migrasjoner/ før første ekte sak. None til den
 # er satt; da kontrolleres bare filene som er markert …_tillegg.sql (#1091).
 FOERSTE_EKTE_SAK: str | None = None
@@ -55,15 +64,33 @@ def gyldig_tidspunkt(versjon: str) -> bool:
     return True
 
 
+def innhold(mappe: str, navn: str) -> str:
+    return subprocess.run(
+        ["git", "show", f"HEAD:{mappe}/{navn}"], check=True, capture_output=True, text=True,
+    ).stdout
+
+
+def objekter_med_fil(mappe: str, navn: str) -> list[str]:
+    """Objektene den nye fila `navn` definerer, som skal stå i sin egen fil. Noe kan være
+    bundet til en funksjon eller visning, men ikke til en prosedyre eller trigger."""
+    med_fil = filer("HEAD", OBJEKTER)
+    definert = {
+        (re.sub(r"[\[\]]", "", n).lower(), art.upper())
+        for art, n in DEFINISJON.findall(KOMMENTAR.sub(" ", innhold(mappe, navn)))
+    }
+    return [
+        f"{mappe}/{navn} definerer {objekt}. Skriv det i {OBJEKTER}/{objekt}.sql i stedet."
+        for objekt, art in sorted(definert)
+        if art not in ("FUNCTION", "VIEW") or f"{objekt}.sql" in med_fil
+    ]
+
+
 def to_trinn(mappe: str, navn: str, versjon: str) -> list[str]:
     """Det i den nye fila `navn` som bryter regelen om to trinn (DL-U16)."""
     if navn.endswith("_tillegg.sql"):
-        tekst = subprocess.run(
-            ["git", "show", f"HEAD:{mappe}/{navn}"], check=True, capture_output=True, text=True,
-        ).stdout
         return [
             f"{mappe}/{navn} er markert som bare tillegg, men har {grunn}."
-            for grunn in tilleggsregel.kontroller(tekst)
+            for grunn in tilleggsregel.kontroller(innhold(mappe, navn))
         ]
     if FOERSTE_EKTE_SAK and versjon > FOERSTE_EKTE_SAK and not navn.endswith("_fjerning.sql"):
         return [(
@@ -98,6 +125,7 @@ def kontroller(base: str, mappe: str) -> list[str]:
         if not gyldig_tidspunkt(versjon):
             funn.append(f"{mappe}/{navn}: {versjon} er ikke et gyldig tidspunkt.")
         funn.extend(to_trinn(mappe, navn, versjon))
+        funn.extend(objekter_med_fil(mappe, navn))
         if versjon <= hoyeste:
             funn.append(
                 f"{mappe}/{navn} er ny, men versjonen {versjon} er ikke høyere enn "

@@ -66,6 +66,40 @@ def test_ny_migrasjon_etter_de_mergede_passerer(repo):
     assert svar.returncode == 0, svar.stdout + svar.stderr
 
 
+@pytest.mark.parametrize("sats", [
+    "CREATE OR ALTER PROCEDURE koe_api.skriv AS SELECT 1;",
+    "SELECT 1;\nGO\nalter proc [koe_api].[skriv] as select 1;",
+])
+def test_ny_migrasjon_som_definerer_et_objekt_med_fil_feiler(repo, sats):
+    sti, base = repo
+    objekt = "database/objekter/koe_api.skriv.sql"
+    _skriv(sti, {objekt: "CREATE OR ALTER PROCEDURE koe_api.skriv AS SELECT 1;\n", f"{MSSQL}/20261020120000_d.sql": sats})
+    _feiler_med(_kjor(sti, base), f"20261020120000_d.sql definerer koe_api.skriv. Skriv det i {objekt} i stedet.")
+
+
+@pytest.mark.parametrize("sats", [
+    "CREATE TRIGGER koe.t_uforanderlig ON koe.t INSTEAD OF UPDATE, DELETE AS THROW 51001, N'x', 1;",
+    "CREATE PROCEDURE koe.t_uforanderlig AS SELECT 1;",
+    "/* Kontroll */ CREATE /* a */ PROCEDURE koe.t_uforanderlig AS SELECT 1;",
+])
+def test_ny_migrasjon_med_en_trigger_eller_prosedyre_uten_fil_feiler(repo, sats):
+    """Runneren sletter objektet, fordi det ikke har fil og ingenting er bundet til det."""
+    sti, base = repo
+    _skriv(sti, {f"{MSSQL}/20261020120000_d.sql": f"CREATE TABLE koe.t (n int);\nGO\n{sats}\n"})
+    _feiler_med(_kjor(sti, base), "Skriv det i database/objekter/koe.t_uforanderlig.sql i stedet.")
+
+
+def test_ny_migrasjon_som_sletter_et_objekt_eller_definerer_en_funksjon_uten_fil_passerer(repo):
+    sti, base = repo
+    _skriv(sti, {
+        "database/objekter/koe_api.skriv.sql": "CREATE OR ALTER PROCEDURE koe_api.skriv AS SELECT 1;\n",
+        f"{MSSQL}/20261020120000_d.sql":
+            "DROP PROCEDURE koe_api.skriv;\nGO\nCREATE FUNCTION koe_sikkerhet.regel() RETURNS int AS BEGIN RETURN 1 END;\n",
+    })
+    svar = _kjor(sti, base)
+    assert svar.returncode == 0, svar.stdout + svar.stderr
+
+
 def test_ingen_endring_i_migrasjonene_passerer(repo):
     sti, base = repo
     _skriv(sti, {"README.md": "x\n"})

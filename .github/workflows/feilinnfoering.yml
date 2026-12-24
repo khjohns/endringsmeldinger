@@ -75,7 +75,7 @@ jobs:
             src/lib/kontroll
             docs/domenetabell
             docs/datamodell/kjernehendelser.toml
-            database/migrasjoner
+            database
             scripts/testbase/docker_sqlserver.sh
             scripts/ci/hent_bilde.sh
             .github/workflows/feilinnfoering.yml
