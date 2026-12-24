@@ -84,6 +84,8 @@ export const brevrefFra = (b: Brevref, part: Part) =>
 /** Henvisningen som begynner en linje: «Brev 3», eller «Brevet registrert …» uten nummer. */
 export const brevrefStor = (b: Brevref) => stor(brevref(b));
 
+export const brevrefMedDatoenStor = (b: Brevref, sendt: string) => stor(brevrefMedDatoen(b, sendt));
+
 /**
  * Overskriften for brevet: «K201-KOE-017-03 · tittelen» med merkingen (LV-U44), og bare
  * tittelen for et brev uten merking.
