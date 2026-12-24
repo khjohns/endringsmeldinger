@@ -39,7 +39,7 @@ export type Utsagn =
   /** Godtar beløpene i svaret, for alle kravpostene svaret har et beløp for, eller bare for `poster`. */
   | { hva: 'godtar beløpet'; svar: string; poster?: string[] }
   /** Sier uttrykkelig at de godtar det byggherren har sagt om varselet: at det kom for sent, eller at det ikke er varslet. */
-  | { hva: 'godtar innsigelsen'; varsel: Varsel }
+  | { hva: 'godtar innsigelsen'; varsel: Varsel; /** Brevet med innsigelsen. Uten: det byggherren sist hadde sagt da. */ svar?: string; poster?: string[] }
   /** Sier at den opprinnelige datoen for et av `Forloep.varselbrev` var feil. */
   | { hva: 'retter datoen'; brev: string; til: Dag }
   /** Trekker påberopelsen av forholdet. Kravene i saken er da også trukket, uansett om byggherren har gitt en endringsordre (et annet vedtak). */
@@ -57,8 +57,9 @@ export type Utsagn =
   /**
    * Svarer på beløpet i en versjon av kravet. `beloep` er det byggherren godtar når varselet kom i tide, for
    * hver kravpost brevet nevner. `hvisForSent` er det byggherren oppgir for det tilfellet at varselet kom for sent.
+   * `forutsetter` sier for hver kravpost hvilke varsler det er. Det mangler i brevene leserne fikk.
    */
-  | { hva: 'svarer på beløpet'; versjon: string; beloep: Record<string, number>; hvisForSent?: Record<string, number> }
+  | { hva: 'svarer på beløpet'; versjon: string; beloep: Record<string, number>; hvisForSent?: Record<string, number>; forutsetter?: Record<string, Varsel[]> }
   | { hva: 'avslår forholdet' }
   | { hva: 'gir endringsordre' };
 
@@ -103,6 +104,8 @@ export interface PostSvar {
   spoersmaal: Varsel[] | Uavklart | Ukjent;
   /** Beløpet partene er enige om hvis varselet kom i tide, uansett om det er en innsigelse. `null` når de ikke er enige. */
   enigeHvisITide: number | null | Uavklart | Ukjent;
+  /** Beløpene byggherren sier nå, i det tilfellet som gjelder. To når de har sagt to ulike samme dag. Leserne har det ikke med. */
+  oppgitt?: number[];
   /** Beløpet kravposten er avklart til. `null` når den ikke er avklart, uansett grunn. */
   avklart: number | null | Ukjent;
 }

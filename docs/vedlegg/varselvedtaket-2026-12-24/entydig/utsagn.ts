@@ -18,10 +18,12 @@ export type Sagt =
   | { hva: 'påberoper'; versjon: string; /** Brevet sier at forholdet påberopes på nytt, og ikke bare at påberopelsen rettes eller utfylles. */ paaNytt?: true }
   | { hva: 'krever'; spor: Spor; versjon: string; poster: Post[]; /** Påberopelsen kravet er sendt under. Uten: den siste som var sendt da. */ under?: string }
   | { hva: 'trekker'; versjon: string }
+  /** Sier at datoen for et brev som er brukt som varsel, var feil. */
+  | { hva: 'retter datoen'; varselbrev: string }
   // 2. Byggherrens svar på ett spørsmål
   | { hva: 'svarer'; om: Spoersmaal; svar: number | 'ja' | 'nei' | 'frafaller' }
-  // 3. Godtakelsen av ett bestemt svar. Uten `brev`: det byggherren sist hadde sagt da.
-  | { hva: 'godtar'; om: Spoersmaal; brev?: string }
+  // 3. Godtakelsen av ett bestemt svar. `svaret` er brevet svaret står i. Uten: det byggherren sist hadde sagt da.
+  | { hva: 'godtar'; om: Spoersmaal; svaret?: string }
   // Endringsordren
   | { hva: 'gir endringsordre' };
 

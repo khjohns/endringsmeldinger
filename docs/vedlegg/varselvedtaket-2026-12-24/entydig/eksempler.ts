@@ -1,12 +1,12 @@
 // Radene i eksempler.md som forløp, kjørt mot lesningene.   node eksempler.ts <leser> [<leser> …]
-import { type Brev, type Forloep, type Kravpost, type Leser, type Svar, UAVKLART, type Utsagn } from './format.ts';
+import { type Brev, type Forloep, type Kravpost, type Leser, type Svar, UAVKLART, type Utsagn, type Varsel } from './format.ts';
 
 /** Dager: måneden ganger 100 pluss dagen, så 1102 er 2. november. */
 type Rad = { nr: string; varsler?: Record<string, number>; brev: [dag: number, fra: 'TE' | 'BH', ...Utsagn[]][]; venter: (s: Svar) => unknown[]; svaret: unknown[] };
 const p = (id: string, beloep: number, ...varsler: string[]): Kravpost => { const v = varsler.map((x) => (x.includes(':') ? x : `34.1.2:${x}`)); return { id, beloep, punkt: v[0].split(':')[0] as Kravpost['punkt'], varsler: v as Kravpost['varsler'] }; };
 const krev = (versjon: string, ...poster: Kravpost[]): Utsagn => ({ hva: 'krever', versjon, poster });
 const om = (v: string, sier: 'for sent' | 'ikke varslet' | 'i tide', ...poster: string[]) => ({ hva: 'om varselet', varsel: v.includes(':') ? v : `34.1.2:${v}`, sier, ...(poster.length ? { poster } : {}) }) as Utsagn;
-const svar = (versjon: string, beloep: Record<string, number>, hvisForSent?: Record<string, number>) => ({ hva: 'svarer på beløpet', versjon, beloep, ...(hvisForSent ? { hvisForSent } : {}) }) as Utsagn;
+const svar = (versjon: string, beloep: Record<string, number>, hvisForSent?: Record<string, number>, ...forutsetter: Varsel[]) => ({ hva: 'svarer på beløpet', versjon, beloep, ...(hvisForSent ? { hvisForSent, forutsetter: { P1: forutsetter } } : {}) }) as Utsagn;
 const aI = (v: string) => ({ hva: 'godtar innsigelsen', varsel: v.includes(':') ? v : `34.1.2:${v}` }) as Utsagn;
 /** Svaret i forløpet er id-en til brevet: `b` og nummeret i lista. */
 const godtar = (nr: number): Utsagn => ({ hva: 'godtar beløpet', svar: `b${nr}` });
@@ -34,7 +34,7 @@ const RADER: Rad[] = [
   { nr: '10', brev: [K(), I, [1109, 'TE', krev('K2', p('P1', 80, 'A', '34.1.2:K2'))]], venter: (s) => [inns(s), spm(s)], svaret: [[`${A} åpen 1102`], ['34.1.2:K2']] },
   { nr: '11', brev: [K(), I, [1109, 'TE', krev('K2', p('P1', 80, 'A', '34.1.2:K2'))], [1116, 'BH', om('K2', 'for sent')]], venter: (s) => [inns(s), spm(s)], svaret: [[`${A} åpen 1102`, '34.1.2:K2 åpen 1116'], []] },
   { nr: '12', brev: [K(), I, [1109, 'TE', krev('K2', p('P1', 80, 'A', '34.1.2:K2'))], [1116, 'BH', om('K2', 'i tide')]], venter: (s) => [inns(s), spm(s)], svaret: [[`${A} åpen 1102`], []] },
-  { nr: '13', varsler: { A: 1020, B: 1025 }, brev: [[1101, 'TE', krev('K1', p('P1', 100, '34.3.3:A', '34.3.3:B'))], [1110, 'BH', om('34.3.3:B', 'for sent'), om('34.3.3:A', 'i tide'), svar('K1', { P1: 100 }, { P1: 70 })]], venter: (s) => [inns(s), penger(s)], svaret: [['34.3.3:B åpen 1110'], [100, null]] },
+  { nr: '13', varsler: { A: 1020, B: 1025 }, brev: [[1101, 'TE', krev('K1', p('P1', 100, '34.3.3:A', '34.3.3:B'))], [1110, 'BH', om('34.3.3:B', 'for sent'), om('34.3.3:A', 'i tide'), svar('K1', { P1: 100 }, { P1: 70 }, '34.3.3:B')]], venter: (s) => [inns(s), penger(s)], svaret: [['34.3.3:B åpen 1110'], [100, null]] },
   { nr: '15', varsler: { A: 1020, B: 1025 }, brev: [[1101, 'TE', krev('K1', p('P1', 80, 'A', 'B'))], [1102, 'BH', om('A', 'i tide'), om('B', 'i tide')], [1105, 'TE', R], [1110, 'BH', om('B', 'i tide', 'P1')]], venter: (s) => [spm(s)], svaret: [[A]] },
   { nr: '16', varsler: { A: 1020, B: 1025 }, brev: [[1101, 'TE', krev('K1', p('P1', 160, 'A'), p('P2', 40, 'B'))], [1102, 'BH', om('A', 'for sent'), om('B', 'i tide')], [1110, 'TE', krev('K2', p('P1', 160, 'B'), p('P2', 40, 'B'))]], venter: (s) => [inns(s), spm(s), inns(s, 'P2'), penger(s)], svaret: [[], [B], [], [null, null]] },
   { nr: '16, BH har svart', varsler: { A: 1020, B: 1025 }, brev: [[1101, 'TE', krev('K1', p('P1', 160, 'A'), p('P2', 40, 'B'))], [1102, 'BH', om('A', 'for sent'), om('B', 'i tide')], [1110, 'TE', krev('K2', p('P1', 160, 'B'), p('P2', 40, 'B'))], [1112, 'BH', om('B', 'i tide', 'P1')]], venter: (s) => [inns(s), spm(s)], svaret: [[], []] },
@@ -67,7 +67,7 @@ const RADER: Rad[] = [
   { nr: '45', brev: [K(100), [1110, 'BH', svar('K1', { P1: 80 })], [1112, 'TE', godtar(1)], [1115, 'BH', svar('K1', { P1: 50 })]], venter: (s) => [penger(s)], svaret: [[null, null]] },
   { nr: '46', brev: [K(400), [1105, 'BH', om('A', 'for sent'), svar('K1', { P1: 300 })], [1108, 'TE', godtar(1)]], venter: (s) => [penger(s), inns(s)], svaret: [[300, null], [`${A} åpen 1105`]] },
   { nr: '47', brev: [K(400), [1105, 'BH', om('A', 'for sent'), svar('K1', { P1: 300 })], [1108, 'TE', godtar(1), aI('A')]], venter: (s) => [penger(s), s.sum], svaret: [[300, 0], 0] },
-  { nr: '48', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1105, 'BH', om('34.3.3:A', 'for sent'), svar('K1', { P1: 65 }, { P1: 25 })], [1108, 'TE', aI('34.3.3:A'), godtar(1)]], venter: (s) => [penger(s), s.sum], svaret: [[65, 25], 25] },
+  { nr: '48', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1105, 'BH', om('34.3.3:A', 'for sent'), svar('K1', { P1: 65 }, { P1: 25 }, '34.3.3:A')], [1108, 'TE', aI('34.3.3:A'), godtar(1)]], venter: (s) => [penger(s), s.sum], svaret: [[65, 25], 25] },
   { nr: '48, uten tall', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1105, 'BH', om('34.3.3:A', 'for sent'), svar('K1', { P1: 65 })], [1108, 'TE', aI('34.3.3:A')]], venter: (s) => [penger(s), s.sum], svaret: [[65, null], 0] },
   { nr: '49', brev: [K(65), [1103, 'BH', om('A', 'ikke varslet'), svar('K1', { P1: 65 })], [1105, 'TE', godtar(1)]], venter: (s) => [penger(s), inns(s)], svaret: [[65, null], [`${A} åpen 1103`]] },
   { nr: '50', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.4:A'))], [1103, 'BH', om('34.4:A', 'for sent'), svar('K1', { P1: 65 })]], venter: (s) => [penger(s), inns(s)], svaret: [[65, 65], []] },
@@ -78,8 +78,8 @@ const RADER: Rad[] = [
   { nr: '59', brev: [K(), I, [1103, 'TE', aI('A')], [1104, 'BH', om('A', 'i tide')], [1105, 'BH', om('A', 'for sent')]], venter: (s) => [inns(s), penger(s)], svaret: [[`${A} åpen 1102+1105`], [null, null]] },
   { nr: '60', brev: [K(), I, [1103, 'TE', aI('A')], [1104, 'BH', om('A', 'ikke varslet')]], venter: (s) => [inns(s), penger(s)], svaret: [[`${A} godtatt 1102+1104`], [null, 0]] },
   { nr: '61', brev: [K(100), [1110, 'BH', svar('K1', { P1: 80 })], [1112, 'TE', godtar(1)], [1115, 'BH', svar('K1', { P1: 100 })]], venter: (s) => [penger(s)], svaret: [[100, 100]] },
-  { nr: '62', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1102, 'BH', om('34.3.3:A', 'for sent')], [1103, 'TE', aI('34.3.3:A')], [1105, 'BH', svar('K1', { P1: 65 }, { P1: 25 })]], venter: (s) => [penger(s), inns(s)], svaret: [[65, null], ['34.3.3:A godtatt 1102']] },
-  { nr: '62, godtatt på nytt', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1102, 'BH', om('34.3.3:A', 'for sent')], [1103, 'TE', aI('34.3.3:A')], [1105, 'BH', svar('K1', { P1: 65 }, { P1: 25 })], [1106, 'TE', godtar(3)]], venter: (s) => [penger(s)], svaret: [[65, 25]] },
+  { nr: '62', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1102, 'BH', om('34.3.3:A', 'for sent')], [1103, 'TE', aI('34.3.3:A')], [1105, 'BH', svar('K1', { P1: 65 }, { P1: 25 }, '34.3.3:A')]], venter: (s) => [penger(s), inns(s)], svaret: [[65, null], ['34.3.3:A godtatt 1102']] },
+  { nr: '62, godtatt på nytt', brev: [[1101, 'TE', krev('K1', p('P1', 65, '34.3.3:A'))], [1102, 'BH', om('34.3.3:A', 'for sent')], [1103, 'TE', aI('34.3.3:A')], [1105, 'BH', svar('K1', { P1: 65 }, { P1: 25 }, '34.3.3:A')], [1106, 'TE', godtar(3)]], venter: (s) => [penger(s)], svaret: [[65, 25]] },
   { nr: '63', varsler: { A: 1020, B: 1025 }, brev: [[1101, 'TE', krev('K1', p('P1', 80, 'A', 'B'))], [1102, 'BH', om('A', 'for sent'), om('B', 'i tide'), svar('K1', { P1: 80 })], [1103, 'TE', aI('A')]], venter: (s) => [penger(s), s.sum], svaret: [[80, null], 0] },
   { nr: '64', brev: [K(), [1120, 'BH', om('A', 'i tide')], [1120, 'TE', R]], venter: (s) => [spm(s)], svaret: [[]] },
   { nr: '65', brev: [K(), [1120, 'BH', om('A', 'for sent')], [1120, 'TE', aI('A')]], venter: (s) => [inns(s), penger(s)], svaret: [[`${A} godtatt 1120`], [null, 0]] },

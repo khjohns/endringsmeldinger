@@ -7,7 +7,7 @@ export interface Sett { navn: string; varselbrev: Forloep['varselbrev']; start: 
 const post = (id: string, beloep: number, punkt: Punkt, ...varsler: string[]): Kravpost => ({ id, beloep, punkt, varsler: varsler.map((v) => (v.includes(':') ? v : `${punkt}:${v}`) as Varsel) });
 const krav = (versjon: string, ...poster: Kravpost[]): Mal => ({ fra: 'TE', utsagn: [{ hva: 'krever', versjon, poster }] });
 const om = (varsel: string, sier: 'for sent' | 'ikke varslet' | 'i tide', ...poster: string[]): Utsagn => ({ hva: 'om varselet', varsel: varsel as Varsel, sier, ...(poster.length ? { poster } : {}) });
-const svar = (versjon: string, beloep: Record<string, number>, hvisForSent?: Record<string, number>): Utsagn => ({ hva: 'svarer på beløpet', versjon, beloep, ...(hvisForSent ? { hvisForSent } : {}) });
+const svar = (versjon: string, beloep: Record<string, number>, hvisForSent?: Record<string, number>, forutsetter?: Record<string, string[]>): Utsagn => ({ hva: 'svarer på beløpet', versjon, beloep, ...(hvisForSent ? { hvisForSent, forutsetter: forutsetter as Record<string, Varsel[]> } : {}) });
 const BH = (kan: Mal['kan'], ...utsagn: Utsagn[]): Mal => ({ fra: 'BH', utsagn, kan });
 const TE = (kan: Mal['kan'], ...utsagn: Utsagn[]): Mal => ({ fra: 'TE', utsagn, kan });
 const etter = (...en: string[]) => (f: string[]) => en.some((x) => f.includes(x));
@@ -67,8 +67,8 @@ export const SETT: Sett[] = [
     start: { K1: krav('K1', post('P1', 60, '34.3.3', 'A', 'B'), post('P2', 40, '34.1.3', 'A'), post('P3', 30, '34.4', 'A')) },
     brev: {
       I3: BH(undefined, om('34.3.3:A', 'for sent')), I3b: BH(undefined, om('34.3.3:B', 'for sent')), I13: BH(undefined, om('34.1.3:A', 'for sent')), I4: BH(undefined, om('34.4:A', 'for sent')),
-      G: BH(undefined, svar('K1', { P1: 60, P2: 40, P3: 30 })), H: BH(undefined, svar('K1', { P1: 50, P2: 40, P3: 30 }, { P1: 25, P2: 10 })),
-      HF: BH(undefined, svar('K1', { P1: 60, P2: 40, P3: 30 }, { P1: 25, P2: 0, P3: 5 }), om('34.3.3:A', 'for sent')), aH: TE(etter('H'), godtar('H')), aHF: TE(etter('HF'), godtar('HF')),
+      G: BH(undefined, svar('K1', { P1: 60, P2: 40, P3: 30 })), H: BH(undefined, svar('K1', { P1: 50, P2: 40, P3: 30 }, { P1: 25, P2: 10 }, { P1: ['34.3.3:A'], P2: ['34.1.3:A'] })),
+      HF: BH(undefined, svar('K1', { P1: 60, P2: 40, P3: 30 }, { P1: 25, P2: 0, P3: 5 }, { P1: ['34.3.3:A'], P2: ['34.1.3:A'], P3: ['34.4:A'] }), om('34.3.3:A', 'for sent')), aH: TE(etter('H'), godtar('H')), aHF: TE(etter('HF'), godtar('HF')),
       a3: TE(etter('I3', 'HF'), { hva: 'godtar innsigelsen', varsel: '34.3.3:A' }), a13: TE(etter('I13'), { hva: 'godtar innsigelsen', varsel: '34.1.3:A' }),
       K2: krav('K2', post('P1', 60, '34.3.3', 'A', 'B'), post('P2', 40, '34.1.2', 'A')),
     },
@@ -78,7 +78,7 @@ export const SETT: Sett[] = [
     brev: {
       K2: krav('K2', post('F', 14, '33.4', 'A')), K3: krav('K3', post('F', 10, '33.4', 'A')),
       I: BH(undefined, om('33.4:A', 'for sent')), O: BH(undefined, om('33.4:A', 'i tide')), D1: BH(undefined, om('33.6.1:K1', 'for sent')), O1: BH(undefined, om('33.6.1:K1', 'i tide')), D2: BH(etter('K2'), om('33.6.1:K2', 'for sent')),
-      G: BH(undefined, svar('K1', { F: 10 })), G5: BH(undefined, svar('K1', { F: 10 }, { F: 5 }), om('33.6.1:K1', 'for sent')), G2: BH(etter('K2'), svar('K2', { F: 14 })), D: BH(etter('K2'), svar('K2', { F: 8 })),
+      G: BH(undefined, svar('K1', { F: 10 })), G5: BH(undefined, svar('K1', { F: 10 }, { F: 5 }, { F: ['33.6.1:K1'] }), om('33.6.1:K1', 'for sent')), G2: BH(etter('K2'), svar('K2', { F: 14 })), D: BH(etter('K2'), svar('K2', { F: 8 })),
       aD: TE(etter('D'), godtar('D')), aI: TE(etter('I'), { hva: 'godtar innsigelsen', varsel: '33.4:A' }), aD1: TE(etter('D1', 'G5'), { hva: 'godtar innsigelsen', varsel: '33.6.1:K1' }),
     },
   },
@@ -99,23 +99,24 @@ export const SETT: Sett[] = [
 ];
 
 const STARTDAG = 10;
-/** Alle rekkefølgene av opptil `n` brev, og for hver alle måtene å la brev som følger hverandre, være fra samme dag. */
-export function* forloepene(s: Sett, n: number): Generator<{ navn: string; f: Forloep; f0: string[]; dager: number[] }> {
+/** Alle rekkefølgene av opptil `n` brev, der det samme slags brev kan komme `ganger` ganger (en versjon av kravet bare én gang), og for hver alle måtene å la brev som følger hverandre, være fra samme dag. */
+export function* forloepene(s: Sett, n: number, ganger = 2): Generator<{ navn: string; f: Forloep; f0: string[]; dager: number[] }> {
   const id = Object.keys(s.brev);
   const start = Object.entries(s.start).map(([k, m]): Brev => ({ id: k, fra: m.fra, dag: STARTDAG, iLoesningen: true, utsagn: m.utsagn }));
+  const kan = (x: string, foer: string[]) => foer.filter((y) => y === x).length < (s.brev[x].utsagn.some((u) => u.hva === 'krever') ? 1 : ganger) && (s.brev[x].kan?.(foer) ?? true);
   function* rekke(valgt: string[], dager: number[]): Generator<{ navn: string; f: Forloep; f0: string[]; dager: number[] }> {
     if (valgt.length) yield { navn: valgt.map((x, i) => (i && dager[i] === dager[i - 1] ? '=' : ' ') + x).join('').trim(), f: bygg(s, start, valgt, dager), f0: valgt, dager };
     if (valgt.length === n) return;
     for (const x of id) {
-      if (valgt.includes(x) || !(s.brev[x].kan?.(valgt) ?? true)) continue;
-      const forrige = dager.at(-1) ?? STARTDAG;
+      if (!kan(x, valgt)) continue;
+      const forrige = dager.at(-1) ?? STARTDAG, sist = valgt.at(-1), foer = valgt.slice(0, -1);
       yield* rekke([...valgt, x], [...dager, forrige + 1]);
-      // Samme dag: bare én rekkefølge av de to, og bare når begge rekkefølger er mulige.
-      if (valgt.length && (id.indexOf(x) > id.indexOf(valgt.at(-1)!) || !(s.brev[x].kan?.(valgt.slice(0, -1)) ?? true))) yield* rekke([...valgt, x], [...dager, forrige]);
+      // Samme dag: bare én av de to rekkefølgene når begge er mulige.
+      if (sist && x !== sist && (id.indexOf(x) > id.indexOf(sist) || !kan(x, foer) || !kan(sist, [...foer, x]))) yield* rekke([...valgt, x], [...dager, forrige]);
     }
   }
   yield* rekke([], []);
 }
 export function bygg(s: Sett, start: Brev[], valgt: string[], dager: number[], lagtTil?: number[]): Forloep {
-  return { varselbrev: s.varselbrev, brev: [...start, ...valgt.map((x, i): Brev => ({ id: x, fra: s.brev[x].fra, dag: dager[i], iLoesningen: false, lagtTil: lagtTil?.[i] ?? 100 + i, utsagn: s.brev[x].utsagn }))] };
+  return { varselbrev: s.varselbrev, brev: [...start, ...valgt.map((x, i): Brev => ({ id: `${x}${"'".repeat(valgt.slice(0, i).filter((y) => y === x).length)}`, fra: s.brev[x].fra, dag: dager[i], iLoesningen: false, lagtTil: lagtTil?.[i] ?? 100 + i, utsagn: s.brev[x].utsagn }))] };
 }

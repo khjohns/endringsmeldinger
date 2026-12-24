@@ -1,0 +1,22 @@
+// Fasiten kjørt mot modellen med hver av de fire reglene for kravene når forholdet er gitt opp.   node hele.ts
+import { FASIT } from './fasit.ts';
+import { REGLENE, kort, lesMed } from './reglene.ts';
+
+const lik = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const feil: Record<string, string[]> = {};
+console.log(`| Nr. | Forløp | ${Object.keys(REGLENE).join(' | ')} |`);
+for (const r of FASIT) {
+  const celler = Object.keys(REGLENE).map((n) => {
+    const svar = kort(lesMed(n, r.brev));
+    const fasit = r.vedtak;
+    // Er raden ikke vedtatt, står det modellen bør svare i `hypotesen`.
+    if (n === 'B' && !fasit && !lik(svar, r.hypotesen)) (feil[n] ??= []).push(`${r.nr}`);
+    const ok = !fasit ? '·' : fasit.every((v) => lik(v, svar)) ? 'ja' : fasit.some((v) => lik(v, svar)) ? 'delvis' : 'NEI';
+    if (ok === 'NEI' || ok === 'delvis') (feil[n] ??= []).push(`${r.nr}${ok === 'delvis' ? '*' : ''}`);
+    if (n === 'hypotesen' && !lik(svar, r.hypotesen ?? r.vedtak![0])) console.log(`!! ${r.nr}: hypotesen skulle gitt ${JSON.stringify(r.hypotesen ?? r.vedtak)}, fikk ${JSON.stringify(svar)}`);
+    return `${ok}${ok === 'ja' ? '' : ` ${JSON.stringify(svar)}`}`;
+  });
+  console.log(`| ${r.nr} | ${r.navn} | ${celler.join(' | ')} |`);
+}
+if (feil.B?.join() !== '3*,4*') { console.log(`FEIL: modellen (B) avviker i ${feil.B}`); process.exitCode = 1; }
+for (const n of Object.keys(REGLENE)) console.log(`${n}: avvik i ${feil[n]?.join(', ') ?? 'ingen'}  (* er rad der vedtakene selv gir to svar)`);

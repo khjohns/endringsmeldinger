@@ -17,7 +17,7 @@ const F = (versjon: string, beloep: number): Sagt => ({ hva: 'krever', spor: 'fr
 const trekker = (versjon: string): Sagt => ({ hva: 'trekker', versjon });
 const om = (versjon: string, svar: 'ja' | 'nei' | 'frafaller'): Sagt => ({ hva: 'svarer', om: { forholdet: versjon }, svar });
 const svar = (versjon: string, beloep: number): Sagt => ({ hva: 'svarer', om: { versjon, post: 'P', forutsetter: [] }, svar: beloep });
-const godtarNei = (versjon: string, brev?: string): Sagt => ({ hva: 'godtar', om: { forholdet: versjon }, ...(brev ? { brev } : {}) });
+const godtarNei = (versjon: string, svaret?: string): Sagt => ({ hva: 'godtar', om: { forholdet: versjon }, ...(svaret ? { svaret } : {}) });
 const godtar = (versjon: string): Sagt => ({ hva: 'godtar', om: { versjon, post: 'P', forutsetter: [] } });
 const avBH = (s: Sagt) => s.hva === 'svarer' || s.hva === 'gir endringsordre';
 /** Hvert brev får id-en `b` og nummeret i lista. */
