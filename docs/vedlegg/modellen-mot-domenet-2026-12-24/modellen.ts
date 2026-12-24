@@ -36,4 +36,13 @@ export const omVarselet = (varsel: string, svar: 'ja' | 'nei', p?: string): Utsa
 export const omBeloepet = (versjon: string, p: string, svar: Oppgjoer, ...forutsetter: string[]): Utsagn => ({ hva: 'svarer', om: { versjon, post: p, ...(typeof svar === 'number' ? { forutsetter } : {}) }, svar });
 export const godtar = (om: Utsagn): Utsagn => ({ hva: 'godtar', om });
 
-export const les = (...brev: Brev[]) => modellen.sak(utsagnene(brev));
+/** Påberopelsen med varselet etter 32.2 i. */
+export const paaberoperEndring = (versjon = 'F1'): Utsagn => ({ hva: 'påberoper', versjon, varsler: [`32.2:${versjon}`] });
+
+/** Svaret fra modellen, med navnene fra de eldre utkastene byttet til dem i utkast 10. */
+export const les = (...brev: Brev[]) => {
+  const x = modellen.sak(utsagnene(brev));
+  const spor = (y: Utsagn | string | null) =>
+    y && typeof y === 'object' ? { ...y, enige: 'enige' in y ? y.enige : y.avklart, uenige: y.uenige ?? y.uavklart } : y;
+  return { ...x, vederlag: spor(x.vederlag), frist: spor(x.frist) } as Utsagn;
+};
