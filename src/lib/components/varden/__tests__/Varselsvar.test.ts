@@ -461,11 +461,10 @@ describe('innsigelsen fra svaret på varselet i svaret på kravposten (VS-U77 pu
       onbrevkontroll: () => {},
       onforkast: () => {},
     });
-    expect(
-      await screen.findByText(
-        /Du har gjort gjeldende i .* at totalentreprenøren ikke varslet før arbeidet ble igangsatt\./
-      )
-    ).toBeInTheDocument();
+    expect(await screen.findByText(/^Du har gjort gjeldende i brev/)).toHaveTextContent(
+      /at totalentreprenøren ikke varslet før arbeidet ble igangsatt\.$/
+    );
+    expect(screen.getByRole('group', { name: 'Gjelder innsigelsen P1?' })).toBeInTheDocument();
   });
 });
 

@@ -20,7 +20,7 @@ import {
   type Forholdstilfelle,
 } from '#kjerne/spor/forhold/tekst.ts';
 import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
-import type { InnsigelseFoer } from '#kjerne/frosset/standpunkt.ts';
+import type { InnsigelseneISporene } from '#kjerne/frosset/standpunkt.ts';
 import type { Krav, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { definert, svarbrevet } from './kommandoer';
@@ -152,7 +152,7 @@ export const blirEndringsordren = (
   v: Pick<Forholdssvarvalg, 'forSent' | 'resultat'>,
   krav: Krav,
   regler: Regelsett,
-  foer: readonly InnsigelseFoer[],
+  foer: InnsigelseneISporene,
   lagtTil: boolean
 ): boolean =>
   svaretBlirEndringsordre(

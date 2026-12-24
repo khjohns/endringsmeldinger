@@ -32,7 +32,7 @@ import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { frys } from '../frosset/frysing.ts';
-import type { InnsigelseneISporene } from '../frosset/standpunkt.ts';
+import { INGEN_INNSIGELSER, type InnsigelseneISporene } from '../frosset/standpunkt.ts';
 import { standpunkter, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
 import {
   forbeholdetBestrider,
@@ -290,7 +290,7 @@ function frysSvarene(
   const g = svarene.find((s) => s.spor === 'forhold');
   let iBrevet: number | null = null;
   if (g) {
-    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0, kravet(g), foer.forhold, lagtTil);
+    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0, kravet(g), foer, lagtTil);
     g.beslutningsgrunnlag = lagret(frosset);
     const innhold = { spor: 'forhold' as const, standpunkter: standpunkterISvaret('forhold', g) };
     iBrevet = lagFraForholdet({ ...innhold, utregning: {} }, frosset);
@@ -300,27 +300,10 @@ function frysSvarene(
     const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
     const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
     s.beslutningsgrunnlag = lagret(
-      frys(
-        s,
-        paaberopelse(s),
-        kjerne.regler,
-        forskyvning,
-        kravet(s),
-        foer[s.spor as Spor],
-        lagtTil,
-        foer.uavklart
-      )
+      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer, lagtTil)
     );
   }
 }
-
-/** Innsigelsene for et dokument uten svar. */
-const INGEN_INNSIGELSER: InnsigelseneISporene = {
-  forhold: [],
-  vederlag: [],
-  frist: [],
-  uavklart: [],
-};
 
 /**
  * Svarene i et brev eller en revisjon, med brevet frosset i hvert. `foer` er innsigelsene før

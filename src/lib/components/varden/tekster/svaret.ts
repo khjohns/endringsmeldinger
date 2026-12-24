@@ -11,6 +11,7 @@ import type {
   Svar,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
+import type { InnsigelsenGjaldt } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Regel } from '../kommandoer';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
@@ -146,23 +147,32 @@ export const SKJEMA = haerdet({
   girOppInnsigelsen: 'Du gir opp innsigelsen.',
   girOppInnsigelsenKnapp: 'Gi opp innsigelsen',
   gjentaInnsigelsenKnapp: 'Gjenta innsigelsen',
-  /** VS-U132 punkt 2 og 3: om innsigelsen for en annen kravpost også gjelder denne. */
+  /** VS-U137 punkt 10 og 12: om innsigelsen for en annen kravpost også gjelder denne. */
   uavklart: {
-    /** Teksten før og etter navnet på kravpostene (`kravposter`). */
-    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel) => {
+    /** Teksten før og etter navnet på kravpostene (`kravposter`), som er tom når bare varselet er besvart. */
+    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel, kravposter: string[]) => {
       const du = `Du har gjort gjeldende i ${brevref(b)} at`;
+      if (!kravposter.length) return { foer: `${du} ${innsigelsesordene(hjemmel)}.`, etter: '' };
       return hjemmel === '34.4'
         ? { foer: `${du} ${IKKE_VARSLET.foer} med`, etter: ` ${IKKE_VARSLET.etter}.` }
         : { foer: `${du} varselet kom for sent for`, etter: '.' };
     },
     kravposter: (navn: string[]) => oppramset(navn),
-    spoersmaal: (post: string) => `Gjelder innsigelsen også ${post}?`,
-    ja: (post: string, hjemmel: SvarbarVarselhjemmel) =>
+    /** `varselbrev` er brevet med varselet kravposten viser til nå, når det er et annet enn før. */
+    spoersmaal: (post: string, gjaldt: InnsigelsenGjaldt, varselbrev: Brevref | null) =>
+      varselbrev
+        ? `Gjelder innsigelsen også varselet i ${brevref(varselbrev)}, som ${post} viser til nå?`
+        : `Gjelder innsigelsen ${gjaldt === 'annen_kravpost' ? 'også ' : ''}${post}?`,
+    ja: (post: string, hjemmel: SvarbarVarselhjemmel, gjaldt: InnsigelsenGjaldt) =>
       hjemmel === '34.4'
         ? `Ja, totalentreprenøren varslet ikke før arbeidet med ${post} ble igangsatt`
-        : `Ja, varselet kom for sent for ${post}`,
-    nei: (post: string) => `Nei, innsigelsen gjelder ikke ${post}`,
-    mangler: 'Velg om innsigelsen også gjelder kravposten.',
+        : gjaldt === 'annet_varsel'
+          ? 'Ja, dette varselet kom også for sent'
+          : `Ja, varselet kom for sent for ${post}`,
+    nei: (post: string, gjaldt: InnsigelsenGjaldt) =>
+      `Nei, innsigelsen gjelder ikke ${gjaldt === 'annet_varsel' ? 'dette varselet' : post}`,
+    mangler: (gjaldt: InnsigelsenGjaldt | undefined) =>
+      `Velg om innsigelsen gjelder ${gjaldt === 'annet_varsel' ? 'varselet' : 'kravposten'}.`,
     /** Svaret i et tidligere brev, når byggherren svarer på nytt. */
     gjaldtIkke: (b: Brevref, post: string) =>
       `Du har svart i ${brevref(b)} at innsigelsen ikke gjelder ${post}.`,

@@ -61,9 +61,12 @@ import { kravSomVarsler, varsleneOgsaaEtter3412 } from '../utledning/varslene.ts
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import {
-  innsigelsenMotFristvarselet,
+  innsigelseneFoer,
+  innsigelserAaSvarePaa,
+  innsigelseneISporene,
+} from '../utledning/innsigelser.ts';
+import {
   NYTTELAST_I_FRISTEN,
   vurderingeneISvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
@@ -85,7 +88,6 @@ import {
   type Standpunkt,
   type Varselhjemmel,
   erKravspor,
-  utenGren,
 } from '../typer.ts';
 import { DATOEN_GJELDER, oppgittDato, kategori } from '../spor/forhold/format.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
@@ -267,7 +269,7 @@ function kontrollerSvaretPaaVarselet(
  * predikatet, terskelen og teksten har ett hjem (#2821).
  */
 export function utenInnsigelseAvvisning(
-  svarene: readonly { spor: Spor; gjelder?: string; standpunkter: Standpunkt[] }[],
+  svarene: readonly { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[],
   p: SakenPaaDagen
 ): Avvisning | null {
   return svarene.length &&
@@ -285,10 +287,10 @@ export function utenInnsigelseAvvisning(
  * svarene i brevet samlet.
  */
 function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
-  const svarene: { spor: Spor; standpunkter: Standpunkt[] }[] = [];
+  const svarene: { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[] = [];
   const kontroll: Svarstandpunkter = (s, utregning, krav, paaberopelse) => {
     const standpunkter = svarstandpunkter(s, utregning, krav, paaberopelse);
-    if (!('spor' in krav)) svarene.push({ spor: s.spor, standpunkter });
+    if (!('spor' in krav)) svarene.push({ spor: s.spor, gjelder: s.gjelder, standpunkter });
     return standpunkter;
   };
   const utenInnsigelse = (p: SakenPaaDagen): Avvisning | null =>
@@ -304,24 +306,15 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
  */
 export function sierNoeOmVarselet(
   st: Standpunkt,
-  { spor, gjelder }: { spor: Spor; gjelder?: string },
+  { spor, gjelder }: { spor: Spor; gjelder: string },
   p: SakenPaaDagen
 ): boolean {
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
-  switch (spor) {
-    case 'frist':
-      return innsigelsenMotFristvarselet(p, st.gjelder) !== null;
-    case 'forhold':
-    case 'vederlag':
-      return [
-        ...innsigelseneFoer(p, 'vederlag', gjelder),
-        ...uavklarteInnsigelser(p, gjelder),
-      ].some((x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel);
-    default:
-      return utenGren(spor);
-  }
+  return innsigelserAaSvarePaa(p, spor, gjelder).some(
+    (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
+  );
 }
 
 /**
@@ -846,7 +839,7 @@ function endringsordren(
       'Endringsordren kan ikke legges til som svar på et krav som står som dokumentasjon. Totalentreprenøren må ha sendt kravet fra løsningen eller lagt det til som krav. Brevet kan legges til som dokumentasjon.'
     );
   const krav = u.spor.forhold.krav.find((x) => x.id === s.gjelder);
-  const foer = innsigelseneFoer(p, 'forhold');
+  const foer = innsigelseneISporene(p, svar);
   if (krav && !svaretBlirEndringsordre(s.vurderinger, kategori(krav), regler, foer, p.dag !== null))
     return avvis(
       'UGYLDIG_VURDERING',

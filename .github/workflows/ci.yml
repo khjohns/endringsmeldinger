@@ -91,6 +91,17 @@ jobs:
       - name: Hent nginx-bildet til ruteren
         run: scripts/ci/hent_ruterbilde.sh
 
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/verapdf
+          key: verapdf-${{ hashFiles('scripts/ci/hent_verapdf.sh') }}
+
+      # server/tester/verapdf.test.ts hoppes over uten VERAPDF_JAR (#3318).
+      - name: Hent veraPDF
+        run: |
+          jar="$(scripts/ci/hent_verapdf.sh)"
+          echo "VERAPDF_JAR=$jar" >> "$GITHUB_ENV"
+
       - name: Kjør TS-serverens tester mot SQL Server
         run: npx vitest run server/ sprakprove/
 
@@ -111,24 +122,10 @@ jobs:
 
       - run: npm ci
 
-      # `npm test` kjører også server/-prosjektet, så ruter-testen trenger bildet her
-      # (#2608).
-      - name: Hent nginx-bildet til ruteren
-        run: scripts/ci/hent_ruterbilde.sh
-
-      - uses: actions/cache@v4
-        with:
-          path: ~/.cache/verapdf
-          key: verapdf-${{ hashFiles('scripts/ci/hent_verapdf.sh') }}
-
-      # server/tester/verapdf.test.ts hoppes over uten VERAPDF_JAR (#3318).
-      - name: Hent veraPDF
-        run: |
-          jar="$(scripts/ci/hent_verapdf.sh)"
-          echo "VERAPDF_JAR=$jar" >> "$GITHUB_ENV"
-
+      # server/ og sprakprove/ kjører i SQL Server-jobben (#3438). Utvalget sier hva som
+      # ikke er med, så et nytt prosjekt eller en ny mappe kommer med her.
       - name: Kjør testene
-        run: npm test
+        run: npx vitest run --project '!server' --exclude 'sprakprove/**'
 
   statisk:
     name: Lint og typesjekk

@@ -11,6 +11,7 @@ import type {
   Domenehendelse,
   Enighetsgrunnlag,
   IkkeFyltUt,
+  Innsigelseshjemmel,
   Krav,
   Kravpostvarselhjemmel,
   OppgittDatofelt,
@@ -26,6 +27,17 @@ import type {
 import type { Retting } from './rettingen.ts';
 
 export type LestVarsel = Extract<Utsagnet, { art: 'varsel' }>;
+/** Et varsel byggherren tar stilling til, eller et krav eller en begrunnelse som regnes som varselet. */
+export interface Varselet {
+  hjemmel: Innsigelseshjemmel;
+  /** Kravposten som viser til varselet, eller `null` når standpunktet gjelder varselet selv. */
+  post: string | null;
+  varsel: string;
+}
+export interface VarseletVedSvaret extends Varselet {
+  /** Dagen varselet ble sendt, etter rettingene før svaret. */
+  sendt: string | null;
+}
 /** Hjemlene saken har høyst ett varsel etter (SK-12). */
 export type Enkeltvarselhjemmel = Exclude<Varselhjemmel, Kravpostvarselhjemmel>;
 
@@ -280,6 +292,8 @@ export interface Utledning {
    * som gjelder, står i `datoenSomGjelder`.
    */
   rettinger: Retting[];
+  /** Varslene hvert svar tar stilling til, slik saken var da svaret ble sendt (VS-U137 punkt 13). */
+  varsleneVedSvaret: Record<string, VarseletVedSvaret[]>;
   /** U-7 i BF-50: dato og kilde ved svarbrevet, når datoen ble rettet etter svaret. */
   datoerVedSvar: Record<string, DatoVedSvar[]>;
   /**

@@ -79,18 +79,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'preklusjonPaaberopt',
     ['spor/forhold/utledning.ts:forholdssvaretsVirkning'],
   ],
-  // VS-U96 punkt 34: byggherrens innsigelse mot varselet etter § 33.4 som står, likt i skjemaet og
-  // brevteksten.
-  [
-    'spor/frist/frysing.ts',
-    'relasjon',
-    'paaberopelsenSomStaar',
-    [
-      'utledning/innsigelser.ts:innsigelseneFoer',
-      'utledning/innsigelser.ts:innsigelsenIForholdet',
-      'utledning/innsigelser.ts:standpunktetTilFristvarselet',
-    ],
-  ],
   // MM-U43 punkt 8: sammenfallet stemmer med standpunktene i samme frosne brev.
   [
     'frosset/standpunkt.ts',
@@ -168,12 +156,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/vederlag/format.ts',
     'predikat',
     'varselhjemmel',
-    [
-      'spor/vederlag/kommando.ts',
-      'spor/vederlag/utledning.ts',
-      'spor/vederlag/frysing.ts',
-      'utledning/innsigelser.ts:henvisningeneI',
-    ],
+    ['spor/vederlag/kommando.ts', 'spor/vederlag/utledning.ts', 'spor/vederlag/frysing.ts'],
   ],
   // KA-U57 (d), KA-U54: hjemmelen i standpunktet til oppgjørsformen etter TEs oppgjørsform.
   [
@@ -292,16 +275,7 @@ export const UTREGNINGEN: Lesbar[] = [
   ['Bygde', 'relasjon', 'paaberopelse', ['kommandoer/skriving.ts:svar']],
   ['spor/forhold/format.ts:kategori', 'utsagn', 'hovedkategori underkategori'],
   // OV-U23, OV-U115 punkt 19: kravet har kravposter i vederlagsjusteringen.
-  [
-    'spor/vederlag/format.ts',
-    'regelsett',
-    'kravposterI',
-    [
-      'spor/vederlag/frysing.ts',
-      'utledning/innsigelser.ts:henvisningeneI',
-      'utledning/innsigelser.ts:lestFor',
-    ],
-  ],
+  ['spor/vederlag/format.ts', 'regelsett', 'kravposterI', ['spor/vederlag/frysing.ts']],
   [
     'Svarvurdering',
     'utsagn',
@@ -436,7 +410,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'utsagn',
     'varslet_i_tide hovedkrav_varslet_i_tide',
   ],
-  // VS-U132 punkt 2.
+  // VS-U137 punkt 10.
   [
     'regler/vederlag.ts',
     'regelsett',
@@ -450,7 +424,6 @@ export const UTREGNINGEN: Lesbar[] = [
     ['regler/vederlag.ts:kontrollerInnsigelsenForAnnenKravpost'],
   ],
   ['utledning/innsigelser.ts:tilOgMedDagen', 'relasjon', 'dag'],
-  ['spor/frist/frysing.ts:paaberopelsenSomStaar', 'relasjon', 's dag'],
   // VS-U79: varselet svaret på et varsel gjelder, og dagen kravene ble sendt.
   [
     'spor/vederlag/kommando.ts',
@@ -581,15 +554,8 @@ export const UTREGNINGEN: Lesbar[] = [
     // VS-U79: tittelen på svaret på varselet.
     ['spor/vederlag/frysing.ts', 'spor/vederlag/tekst.ts', 'frosset/brevtittel.ts'],
   ],
-  // VS-U77 punkt 8–12: byggherrens siste standpunkt til varselet for en kravpost.
-  ['StandpunktTilVarselet', 'relasjon', 'gjelder hjemmel iTide dokument'],
   // OV-U104: brevene lagt til, som gjør rekkefølgen samme dag ukjent.
-  [
-    'Dokument',
-    'relasjon',
-    'id',
-    ['utledning/innsigelser.ts:tilOgMedDagen', 'utledning/innsigelser.ts:lesStandpunktene'],
-  ],
+  ['Dokument', 'relasjon', 'id', ['utledning/innsigelser.ts:tilOgMedDagen']],
   ['regler/svarkontroll.ts:kontrollerForholdet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],
   // D-7, #2035: når svaret på forholdet må ha en begrunnelse, og punktene den kan stå i.
   ['regler/forhold.ts:begrunnelseskravet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],

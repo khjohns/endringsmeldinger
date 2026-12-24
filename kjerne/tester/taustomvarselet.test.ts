@@ -18,7 +18,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import { stilteSpoersmaal, ubesvarteSpoersmaal, type Vederlagssvar } from '../regler/vederlag.ts';
 import { enighetenOmDagene, forlengelseneISaken } from '../spor/frist/utledning.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import { forseringKanVelges, senkningen } from '../utledning/visning.ts';
 import type { Standpunkt } from '../typer.ts';
@@ -342,9 +342,8 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
     expect(lagene(s)).toEqual([[20]]);
   });
 
-  it('innsigelsen gjelder kravversjonen den ble gjort gjeldende mot, også når begge er fra samme dag (VS-U96 punkt 6 og 9)', () => {
+  it('en ny kravversjon er et nytt varsel om dagene, også fra samme dag, så byggherren må ta stilling, og et svar lagt til gir ikke enighet før det (VS-U137 punkt 2 og 5)', () => {
     const s = medInnsigelsen();
-    const foerste = s.u().spor.frist.gjeldendeKrav!.id;
     s.send('TE', {
       type: 'krav',
       spor: 'frist',
@@ -352,12 +351,13 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
       ...lagtTil('2026-09-30'),
     });
     const p = sakenPaaDagen(s.u(), SENDT);
-    expect(innsigelseneFoer(p, 'frist').map((x) => [x.hjemmel, x.gjelder])).toEqual([
-      ['33.6.1', foerste],
+    expect(innsigelseneFoer(p, 'frist')).toEqual([]);
+    expect(uavklarteInnsigelser(p, 'frist').map((x) => [x.hjemmel, x.gjelder])).toEqual([
+      ['33.6.1', s.u().spor.frist.gjeldendeKrav!.id],
     ]);
-    expect(s.u().spor.frist.gjeldendeKrav!.id).not.toBe(foerste);
     s.send('BH', fristsvaret(s, { ...taust, dager: 25 }, SENDT));
     expect(lagene(s)).toEqual([[25]]);
+    expect(s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.sammenfall).toBe(false);
   });
 });
 

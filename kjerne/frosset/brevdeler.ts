@@ -10,7 +10,7 @@ import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
 import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN } from './ordlyd.ts';
-import { erKravspor, erVarselhjemmel } from '../typer.ts';
+import { erKravpostvarselhjemmel, erKravspor, erVarselhjemmel } from '../typer.ts';
 import type {
   BestridtUtsagn,
   Dokument,
@@ -29,7 +29,7 @@ import type {
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
 import type { Sporsblankett } from './blankettdeler.ts';
-import type { InnsigelseneISporene } from './standpunkt.ts';
+import type { InnsigelseFoer, InnsigelseneISporene, UavklartFoer } from './standpunkt.ts';
 
 /**
  * Saken slik den var før brevet: sakens kode (LV-U44, S3 i #1497) og sakstittelen (KA-U22), gjeldende
@@ -369,14 +369,25 @@ export function innsigelsenFoer(
 }
 
 /**
- * VS-U132 punkt 3: standpunktet `p` sier om innsigelsen for en annen kravpost også gjelder denne, så «i
+ * VS-U137 punkt 12: standpunktet `p` sier om innsigelsen for en annen kravpost også gjelder denne, så «i
  * tide» er ikke at byggherren gir den opp.
  */
 export const gjelderAnnenKravpost = (
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  { saken }: Pick<Tekst, 'saken'>
+  uavklart: readonly InnsigelseFoer[]
 ): boolean =>
-  saken.innsigelseneFoer.uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
+  p.art === 'rettidighet' &&
+  erKravpostvarselhjemmel(p.hjemmel) &&
+  uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
+
+/** Kravposten i standpunktet `p` viser til et annet varsel enn det innsigelsen i `uavklart` gjelder. */
+export const gjelderAnnetVarsel = (
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  uavklart: readonly UavklartFoer[]
+): boolean =>
+  uavklart.some(
+    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && x.annetVarsel !== null
+  );
 
 /**
  * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har

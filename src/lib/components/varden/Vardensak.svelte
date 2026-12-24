@@ -46,6 +46,7 @@
   import {
     hjemmelenForVarselet,
     innsigelsenGjelderIkke,
+    uavklarteForPostene,
     varseletSvaretPaa,
     varsleneIBrevet,
     varsleneIVederlagskravet,
@@ -1068,7 +1069,14 @@
     vederlagssvar: {
       noekler: ['svare:vederlag', 'revidere:vederlag'],
       ...svaretPaaKravet('vederlag', 'vederlagssvar', (f) =>
-        valgFraSvaret(f, u!.spor.vederlag.gjeldendeKrav!, innsigelsenGjelderIkke(u!, f.dokument))
+        valgFraSvaret(
+          f,
+          u!.spor.vederlag.gjeldendeKrav!,
+          new Set([
+            ...innsigelsenGjelderIkke(u!, f.dokument).keys(),
+            ...uavklarteForPostene(u!).keys(),
+          ])
+        )
       ),
       skjema: vederlagssvar,
     },

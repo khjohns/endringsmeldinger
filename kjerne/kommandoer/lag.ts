@@ -140,7 +140,10 @@ export function lagForVarselsvaret(
     : [];
   const utenInnsigelse =
     lagrede.length > 0 && !Object.keys(feil).length
-      ? utenInnsigelseAvvisning([{ spor: utkast.spor, standpunkter: lagrede }], p)
+      ? utenInnsigelseAvvisning(
+          [{ spor: utkast.spor, gjelder: varselet.id, standpunkter: lagrede }],
+          p
+        )
       : null;
 
   const erUbesvart = (spoersmaal: Varselspoersmaal): boolean =>

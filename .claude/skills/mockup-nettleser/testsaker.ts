@@ -3597,7 +3597,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'innsigelsen-ny-kravpost': {
     tittel: 'Graving og spunting i akse D',
     formaal:
-      '#3324: byggherren gjør gjeldende at varselet for P1 kom for sent, og P2 er ny med det samme varselet (IV-58). Skjemaet spør om innsigelsen også gjelder P2, byggherren svarer nei, og brevet sier det (VS-U132).',
+      '#3324: byggherren gjør gjeldende at varselet for P1 kom for sent, og P2 er ny med det samme varselet (IV-58). Skjemaet spør om innsigelsen også gjelder P2, byggherren svarer nei, og brevet sier det (VS-U137 punkt 12).',
     spor: 'vederlag',
     steg: [
       {
@@ -3655,7 +3655,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await linja(te, 'linja-te');
       await te.getByText(/Byggherren har ikke tatt stilling til om innsigelsen også gjelder P2/).waitFor();
 
-      // Svaret i en e-post som legges til, kan være taust om varselet (VS-U132 punkt 4). Det legges ikke til.
+      // Svaret i en e-post som legges til, kan være taust om varselet (VS-U137 punkt 8). Det legges ikke til.
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click(vent);
       await bh.getByRole('radio', { name: 'E-post' }).check();
@@ -3687,7 +3687,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilde(bh, 'spoersmaalet');
       await kontrollerAxe(bh, 'spørsmålet om innsigelsen');
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
-      await bh.getByText('P2: Velg om innsigelsen også gjelder kravposten.').first().waitFor();
+      await bh.getByText('P2: Velg om innsigelsen gjelder kravposten.').first().waitFor();
       await bilde(bh, 'feilmeldingen');
       await valget.getByRole('radio', { name: /^Ja/ }).check();
       await bilde(bh, 'ja');
@@ -3706,10 +3706,93 @@ export const TESTSAKER: Record<string, Testsak> = {
       await linja(te, 'etter-svaret-te');
     },
   },
+  'innsigelsen-tar-stilling': {
+    tittel: 'Pumping, boring og stein ved kum 4',
+    formaal:
+      '#3294: byggherren må ta stilling til en innsigelse for tre kravposter (VS-U137 punkt 5). P1 viser til et annet varsel (IM-42), og for P2 og P3 har byggherren bare svart på varselet etter punkt 34.3.3 og 34.4 (IV-43).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Kum 4 er flyttet.',
+      },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.4', arbeid: 'Pumping ved kum 4', navn: 'V-1' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid', varsel: 'V-1' }],
+        navn: 'K-v1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            kravposter: [{ post: 'P1', aksepterer: true, varslet_i_tide: false }],
+            utdypning: 'Varselet kom etter at pumpingen var i gang.',
+          },
+        ],
+      },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.4', arbeid: 'Pumping dag og natt ved kum 4', navn: 'V-2' },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.3.3', arbeid: 'Graving i stein', navn: 'V-3' },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.4', arbeid: 'Boring', navn: 'V-4' },
+      {
+        handling: 'brev',
+        navn: 'D8',
+        svar: [
+          { spor: 'vederlag', navn: 'S-V-3', gjelder: 'V-3#varsel', varslet_i_tide: false, godtar_justering: true, utdypning: 'Steinen var kjent fra 1. oktober.' },
+        ],
+      },
+      {
+        handling: 'brev',
+        navn: 'D9',
+        svar: [
+          { spor: 'vederlag', navn: 'S-V-4', gjelder: 'V-4#varsel', varslet_i_tide: false, utdypning: 'Varselet kom etter at boringen var i gang.' },
+        ],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [
+          { post: 'P1', beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid', varsel: 'V-2' },
+          { beskrivelse: 'Graving i stein', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-3' },
+          { beskrivelse: 'Boring', oppgjoersform: 'regningsarbeid', varsel: 'V-4' },
+        ],
+        navn: 'K-v2',
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const bilde = (navn: string) => bh.screenshot({ path: `${ut}/tar-stilling-${navn}.png`, fullPage: true });
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: /^Svar på kravet/ }).first().click(vent);
+      const poster = [
+        { nr: 'P1', form: /^Regningsarbeid, krevd/, spoersmaal: 'Gjelder innsigelsen også varselet i brev 5, som P1 viser til nå?' },
+        { nr: 'P2', form: /^Enhetspriser, krevd/, spoersmaal: 'Gjelder innsigelsen P2?' },
+        { nr: 'P3', form: /^Regningsarbeid, krevd/, spoersmaal: 'Gjelder innsigelsen P3?' },
+      ];
+      for (const { nr, form, spoersmaal } of poster) {
+        if (nr !== 'P1') await bh.getByRole('button', { name: new RegExp(`^Svar på ${nr}`) }).click();
+        await bh.getByRole('radio', { name: form }).last().check(vent);
+        await bh.getByRole('group', { name: spoersmaal }).waitFor(vent);
+        await bilde(nr);
+      }
+      await kontrollerAxe(bh, 'spørsmålene om innsigelsen');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByText('P1: Velg om innsigelsen gjelder varselet.').first().waitFor();
+      await bilde('feilmeldingen');
+    },
+  },
   'innsigelsen-ikke-for-p2': {
     tittel: 'Graving og spunting i akse D',
     formaal:
-      '#3324: kravet er selv varselet for P1 og P2 etter punkt 34.3.3. Byggherren svarer bare på varselet at det kom for sent for P1, og i et nytt svar at innsigelsen ikke gjelder P2. Skjemaet og brevet sier det samme (VS-U132 punkt 3).',
+      '#3324: kravet er selv varselet for P1 og P2 etter punkt 34.3.3. Byggherren svarer bare på varselet at det kom for sent for P1, og i et nytt svar at innsigelsen ikke gjelder P2. Skjemaet og brevet sier det samme (VS-U137 punkt 12).',
     spor: 'vederlag',
     steg: [
       {
