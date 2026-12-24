@@ -284,6 +284,6 @@ describe('utkastet kan ikke endres mens brevet sendes (svaret 24.12 i #3344, pun
     (await screen.findByRole('button', { name: 'Fortsett utkastet' })).focus();
     ferdig();
     const kvitteringen = await screen.findByText(/er sendt til/);
-    await vi.waitFor(() => expect(document.activeElement).toContainElement(kvitteringen));
+    await vi.waitFor(() => expect(kvitteringen.closest('[tabindex="-1"]')).toHaveFocus());
   });
 });
