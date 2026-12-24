@@ -3,9 +3,10 @@
  * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md`). Dagen et brev ble sendt,
  * avgjør hva det gjelder.
  *
- * To rekkefølger er vedtatt å gi ulik sak, og prøves derfor ikke mot hverandre: et svar lagt til leses
- * med det løsningen kjente ved registreringen (MM-U60 punkt 19), og et krav byggherren alt har svart på en
- * senere dag, står når aksepten legges til (OV-U146 punkt 1).
+ * Noen rekkefølger er vedtatt å gi ulik sak, og prøves derfor ikke mot hverandre: et svar lagt til leses
+ * med det løsningen kjente ved registreringen (MM-U60 punkt 19), et krav byggherren alt har svart på en
+ * senere dag, står når aksepten legges til (OV-U146 punkt 1), og et krav eller en påberopelse sendt før
+ * den siste i saken, blir ikke gjeldende når den legges til (OV-U123 punkt 14 og 15).
  */
 
 import { randomUUID } from 'node:crypto';
