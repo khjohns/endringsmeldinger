@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Et eldre brev legges til, skisse</title>
-<!-- Skisse v1 for #3462: to eksempler, hvert i to modeller (A og B), så modellen kan velges. Hver tilstand
+<!-- Skisse v2 for #3462: to eksempler, hvert i to modeller (A og B), så modellen kan velges. Hver tilstand
      er et anker. data-spor viser til reglene i kommentar 8049431964 (A-1 til A-8) og reglene i modellen.md
      på 94bb830 (B-1 til B-8). Teksten er forslag, og eksemplene er oppdiktet. Ingenting sendes eller lagres. -->
 <style>
@@ -254,14 +254,14 @@ const TEKST = {
     tittel: 'Vil du sende et nytt brev om kravet?',
     lagtTil: `Kravet på ${K6} er lagt til`,
     sak: [`Kravet ble sendt 4. oktober 2026. Byggherren svarte 12. oktober 2026 på kravet på ${K5}.`, `Et nytt brev krever ${K6} og viser til e-posten av 4. oktober 2026.`],
-    ikkeLenger: `Kravet på ${K6} står ikke lenger`,
+    frafalt: `Kravet på ${K6} er trukket`,
   },
   a2: {
     merke: ['Byggherren skrev i en e-post av 6. oktober 2026 at varselet kom for sent.', 'E-posten ble lagt til 20. oktober 2026. Beløpet her bygger på brev 3, der byggherren svarte at varselet kom i tide.'],
     tittel: 'Vil du sende et nytt svar på kravet?',
     lagtTil: 'E-posten om varselet er lagt til',
     sak: [`Byggherren skrev 6. oktober 2026 at varselet kom for sent. Byggherren svarte 12. oktober 2026 at varselet kom i tide, og godkjente ${K5}.`, 'Et nytt svar sier at varselet kom for sent, og viser til e-posten av 6. oktober 2026.', 'Tidspunktet for varselet kan ha betydning for kravet. Det er partene som tar stilling til det.'],
-    ikkeLenger: 'Innsigelsen står ikke lenger',
+    frafalt: 'Innsigelsen er frafalt',
   },
   ikkeNaa: ['E-posten står i saken også når du velger «Ikke nå», og beløpet får et merke.', 'Den kan ha betydning for partene uten et nytt brev. Du får spørsmålet igjen neste gang du sender noe i saken.'],
   b1: {
@@ -305,7 +305,7 @@ const FOER = {
 };
 const UTFALL = {
   a1: { ...FOER[1], merke: TEKST.a1.merke, ved: 'krav', sp: 'A-2 · A-3' },
-  a2: { ...FOER[2], merke: TEKST.a2.merke, ved: 'svar', sp: 'A-2 · A-3 · A-7' },
+  a2: { ...FOER[2], merke: TEKST.a2.merke, ved: 'svar', sp: 'A-2 · A-3' },
   b1: { kilde: 'E-post av 4. oktober 2026', krav: K6, kravandel: 100, svar: { ikke: 1 }, merke: TEKST.b1.merke, ved: 'krav', sp: 'B-2 · B-3' },
   b2: { ...FOER[2], merke: TEKST.b2.merke, ved: 'svar', sp: 'B-2 · B-4' },
   sendt1: { kilde: 'Brev 4 av 20. oktober 2026', krav: K6, kravandel: 100, svar: { ikke: 1 }, tidligere: `Byggherren godkjente ${K4} i brev 3 av 12. oktober 2026. Brev 3 er svar på kravet på ${K5} i brev 2.` },
@@ -360,7 +360,7 @@ const sporsmal = (n) => {
   const t = TEKST[`a${n}`], a = `a${n}`;
   return ramme(n === 1 ? TE : BH, flate(`${status(t.lagtTil)}
   <div class="sporsmal"${spor('A-4')}><h2>${t.tittel}</h2>${t.sak.map((x) => `<p>${x}</p>`).join('')}
-  <div class="knapper">${knapp('Send et nytt brev', `${a}-nytt-brev`)}${knapp('Ikke nå', `${a}-ikke-naa-${n === 1 ? 'te' : 'bh'}`, ' sek')}${knapp(t.ikkeLenger, `${a}-ikke-lenger-${n === 1 ? 'te' : 'bh'}`, ' sek')}</div>
+  <div class="knapper">${knapp('Send et nytt brev', `${a}-nytt-brev`)}${knapp('Ikke nå', `${a}-ikke-naa-${n === 1 ? 'te' : 'bh'}`, ' sek')}${knapp(t.frafalt, `${a}-frafalt-${n === 1 ? 'te' : 'bh'}`, ' sek')}</div>
   <div class="hjelp">${TEKST.ikkeNaa.map((x) => `<div>${x}</div>`).join('')}</div></div>`, ARK[`epost${n}`]));
 };
 const nyttBrev = (n) => ramme(n === 1 ? TE : BH, flate(`<h2>${n === 1 ? 'Oppdatert krav om vederlagsjustering' : SVAR}</h2>
@@ -387,8 +387,8 @@ const ikkeNaaA = (n, p) => {
     : B.e2(p === TE ? ' · <b>ulest</b>' : '', { merke: 3 });
   return side(p, k, [nyI, ...foerTraad[n]], ARK[`epost${n}`]);
 };
-const ikkeLenger = (n, p) => side(p, kort(FOER[n]), [
-  n === 1 ? B.e1(' · kravet står ikke lenger ifølge totalentreprenøren', { sp: 'A-4' }) : B.e2(' · innsigelsen står ikke lenger ifølge byggherren', { sp: 'A-4' }), ...foerTraad[n]], ARK[`epost${n}`]);
+const frafalt = (n, p) => side(p, kort(FOER[n]), [
+  n === 1 ? B.e1(' · trukket 20. okt. 2026', { sp: 'A-4' }) : B.e2(' · innsigelsen frafalt 20. okt. 2026', { sp: 'A-4' }), ...foerTraad[n]], ARK[`epost${n}`]);
 const sendt = (n, p) => {
   const eier = (n === 1) === (p === TE);
   const rader = n === 1
@@ -419,7 +419,7 @@ const sammenlign = (n) => {
   const a = TEKST[`a${n}`], b = TEKST[`b${n}`], den = n === 1 ? TE : BH, mot = n === 1 ? BH : TE;
   return `<main class="sml"><h1 class="sr">Sammenligningen av A og B</h1><h2>Eksempel ${n}</h2><ul class="fakta">${FAKTA[n].map(([d, t]) => `<li><b>${d}</b><span>${t}</span></li>`).join('')}</ul>
   <section class="rad"><h3>Saken før, for begge parter</h3><div class="hel">${kort(FOER[n])[1]}</div></section>
-  ${rad(`${stor(den)} legger til e-posten`, boks(a.tittel, a.sak, ['Send et nytt brev', 'Ikke nå', a.ikkeLenger]), boks(b.tittel, b.sak, [b.knapp]))}
+  ${rad(`${stor(den)} legger til e-posten`, boks(a.tittel, a.sak, ['Send et nytt brev', 'Ikke nå', a.frafalt]), boks(b.tittel, b.sak, [b.knapp]))}
   ${rad('Saken etterpå, for begge parter', `<p>Etter «Ikke nå»</p>${begge(kort(UTFALL[`a${n}`]))}`, `<p>Etter «${b.knapp}»</p>${begge(kort(UTFALL[`b${n}`]))}`)}
   ${rad(`${stor(mot)} ser også`,
     n === 1 ? boks(`Kravet på ${K6} venter på svar`, ['Det står ved e-posten i brevtråden.'], ['Svar på kravet']) : boks('E-posten er ulest', ['Den står i brevtråden.']),
@@ -444,7 +444,7 @@ const TILSTANDER = {
     const li = (id, t) => `<li><a class="lenke" href="#${id}">${t}</a></li>`;
     const eks = (n) => {
       const d = n === 1 ? 'te' : 'bh', m = n === 1 ? 'bh' : 'te', D = n === 1 ? TE : BH, M = n === 1 ? BH : TE;
-      return `<section><h3>Eksempel ${n}</h3><ul class="fakta">${FAKTA[n].map(([x, t]) => `<li><b>${x}</b> ${t}</li>`).join('')}</ul><ul>${li(`sammenlign-${n}`, `Eksempel ${n}: A og B side om side`)}${li(`foer${n}-${d}`, `Eksempel ${n}: saken før, ${D}`)}${li(`foer${n}-${m}`, `Eksempel ${n}: saken før, ${M}`)}${li(`a${n}-sporsmal`, `Eksempel ${n} i A: e-posten legges til`)}${li(`a${n}-ikke-naa-${m}`, `Eksempel ${n} i A: etter «Ikke nå», ${M}`)}${li(`a${n}-sendt-${m}`, `Eksempel ${n} i A: etter et nytt brev, ${M}`)}${li(`a${n}-ikke-lenger-${m}`, `Eksempel ${n} i A: etter «${TEKST[`a${n}`].ikkeLenger}», ${M}`)}${li(`b${n}-beskjed`, `Eksempel ${n} i B: e-posten legges til`)}${li(`b${n}-etter-${m}`, `Eksempel ${n} i B: saken etterpå, ${M}`)}</ul></section>`;
+      return `<section><h3>Eksempel ${n}</h3><ul class="fakta">${FAKTA[n].map(([x, t]) => `<li><b>${x}</b> ${t}</li>`).join('')}</ul><ul>${li(`sammenlign-${n}`, `Eksempel ${n}: A og B side om side`)}${li(`foer${n}-${d}`, `Eksempel ${n}: saken før, ${D}`)}${li(`foer${n}-${m}`, `Eksempel ${n}: saken før, ${M}`)}${li(`a${n}-sporsmal`, `Eksempel ${n} i A: e-posten legges til`)}${li(`a${n}-ikke-naa-${m}`, `Eksempel ${n} i A: etter «Ikke nå», ${M}`)}${li(`a${n}-sendt-${m}`, `Eksempel ${n} i A: etter et nytt brev, ${M}`)}${li(`a${n}-frafalt-${m}`, `Eksempel ${n} i A: etter «${TEKST[`a${n}`].frafalt}», ${M}`)}${li(`b${n}-beskjed`, `Eksempel ${n} i B: e-posten legges til`)}${li(`b${n}-etter-${m}`, `Eksempel ${n} i B: saken etterpå, ${M}`)}</ul></section>`;
     };
     return `<main class="bred"><h1 class="sr">Skissen</h1><h2>Et eldre brev legges til i saken</h2><p>To eksempler, hvert i to modeller. I A følger beløpet brevene i den rekkefølgen partene har brukt dem i saken. I B følger beløpet dagen brevene ble sendt.</p>
     <p><a class="lenke" href="#merket">De to utformingene av merket</a> &nbsp; <a class="lenke" href="#sakslisten">Merket i sakslisten og endringsordren</a></p><div class="veier">${eks(1)}${eks(2)}</div></main>`;
@@ -460,7 +460,7 @@ for (const n of [1, 2]) {
   TILSTANDER[`a${n}-nytt-brev`] = [`Eksempel ${n} · A · det nye brevet`, () => nyttBrev(n)];
   par(`a${n}-sendt`, `Eksempel ${n} · A · etter et nytt brev`, sendt);
   par(`a${n}-ikke-naa`, `Eksempel ${n} · A · etter «Ikke nå»`, ikkeNaaA);
-  par(`a${n}-ikke-lenger`, `Eksempel ${n} · A · etter «${TEKST[`a${n}`].ikkeLenger}»`, ikkeLenger);
+  par(`a${n}-frafalt`, `Eksempel ${n} · A · etter «${TEKST[`a${n}`].frafalt}»`, frafalt);
   TILSTANDER[`b${n}-beskjed`] = [`Eksempel ${n} · B · beskjeden`, () => beskjedB(n)];
   par(`b${n}-etter`, `Eksempel ${n} · B · etterpå`, etterB);
 }
