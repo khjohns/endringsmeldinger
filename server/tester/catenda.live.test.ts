@@ -340,7 +340,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       const sakId = randomUUID();
       const topics = topicoppretter(integrasjon);
       const beskrivelse = `Saken i Termino: https://app.example.no/p/${sakId}/kjerne`;
-      expect(await topics.finnTopic(board, sakId, beskrivelse)).toBeNull();
+      expect(await topics.finnTopic(board, sakId)).toBeNull();
       const tittel = `${PREFIKS}${randomUUID()}`;
       const ny = await lag(`topic ${tittel}`, () =>
         topics.opprettTopic(board, {
@@ -352,7 +352,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         hva: `topic ${tittel}`,
         sti: `/opencde/bcf/3.0/projects/${board}/topics/${ny.guid}`,
       });
-      expect(await topics.finnTopic(board, sakId, beskrivelse)).toEqual(ny);
+      expect(await topics.finnTopic(board, sakId)).toEqual(ny);
     });
 
     // topic-api-openapi.yaml, schema `comment`: `author`. Catenda setter den til `email` fra

@@ -93,11 +93,10 @@ const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 export const LEASETID_S = 120;
 const FORNYELSE_MS = (LEASETID_S * 1000) / 3;
 /**
- * Så mye av leasen som må være igjen før en endring i Catenda: ett kall (15 s) og litt
- * til. Feiler fornyelsen forbigående så lenge at mindre er igjen, regnet fra da den siste
- * vellykkede fornyelsen ble sendt, kan en annen kjører ha hentet jobben (#926).
+ * Så mye av leasen på kommentarene som må være igjen før kommentaren skrives: tokenet kan måtte
+ * fornyes først, så det er opptil to kall (15 s hver) og litt til (#3409).
  */
-const RESTTID_FOER_ENDRING_MS = 20_000;
+const RESTTID_FOER_KOMMENTAR_MS = 40_000;
 /**
  * Pausen før feilen registreres på nytt. En flytting i Azure SQL varer gjerne i sekunder, og
  * leasen holder lenge nok (#877 p15, #926).
@@ -146,15 +145,6 @@ export interface Jobbavhengigheter {
 /** Jobben kan ikke gjøres av denne kjøreren. Forsøket kan ha bedt Catenda om endringer før. */
 class UgjennomfoerbarJobb extends Error {}
 
-/** Fornyelsen fant at leasen ikke gjelder lenger (54001), så forsøket skriver ikke mer (#926). */
-class TaptLease extends Error {}
-
-/**
- * Fornyelsen har feilet forbigående så lenge at leasen kan være ute før neste endring i
- * Catenda (#926). Leasen kan fortsatt gjelde, så forsøket registreres som feilet.
- */
-class UfornyetLease extends Error {}
-
 const LEASEN_GJELDER_IKKE = 54001;
 /** Boardet med utfallet er verken prosjektets topicboard eller boardet i sakens topickobling (`registrer_behandling`, #972 punkt 8). */
 const ANNET_BOARD = 54003;
@@ -201,7 +191,6 @@ function forbigaaende(feil: unknown): boolean {
   const varig = feil instanceof CatendaAvvisning || feil instanceof VarigCatendaavvik;
   return (
     (feil instanceof CatendaUtilgjengelig && !varig) ||
-    feil instanceof UfornyetLease ||
     forbigaaendeISql(feil) ||
     ikkeCommittet(feil)
   );
@@ -229,7 +218,7 @@ function forbigaaendeISql(feil: unknown): boolean {
 /**
  * Meldingene fra catenda.ts, levering.ts og kjøreren har ingen svarkropp eller token. De
  * kan ha en ID fra Catenda, som GUID-en til en referanse med bare trygge tegn i
- * `VarigCatendaavvik` (#895); andre feil lagres ikke. Bare Catenda, basen og fornyelsen av leasen (`UfornyetLease`) kan svikte
+ * `VarigCatendaavvik` (#895); andre feil lagres ikke. Bare Catenda og basen kan svikte
  * forbigående (#795 punkt 1). Et tapt svar fra Catenda er også forbigående: neste forsøk finner
  * det som ble laget (#876 punkt 4, #3436). En annen feil går ikke over av seg selv og parkeres
  * (#783 punkt 2): som avvist når forsøket ikke har bedt Catenda om noen endring, ellers som
@@ -240,7 +229,6 @@ function forbigaaendeISql(feil: unknown): boolean {
 function utfallAv(feil: unknown, endringBedt: boolean): { utfall: Utfall; melding: string } {
   const kjent =
     feil instanceof CatendaUtilgjengelig ||
-    feil instanceof UfornyetLease ||
     feil instanceof UgjennomfoerbarJobb ||
     feil instanceof UgjengivbartBrev;
   const melding = kjent ? feil.message : 'Uventet feil i jobben';
@@ -253,15 +241,13 @@ function utfallAv(feil: unknown, endringBedt: boolean): { utfall: Utfall; meldin
  * En feil i basen kastes; løkka logger den og prøver igjen ved neste runde.
  */
 export async function kjoerEnJobb(avh: Jobbavhengigheter): Promise<boolean> {
-  // Før kallet, så leasen regnes fra et tidspunkt basen ikke har gitt den før.
-  const hentet = performance.now();
   const svar = await utenKontekst(avh.datalag)
     .input('leasetid_sekunder', sql.Int, LEASETID_S)
     .execute<Jobbrad>('koe_api.hent_jobb');
   const jobb = svar.recordset[0];
   if (!jobb) return false;
   return medLoggkontekst(
-    () => utfoerJobb(avh, jobb, hentet),
+    () => utfoerJobb(avh, jobb),
     {
       korrelasjons_id: jobb.korrelasjons_id,
       aktor_id: jobb.aktor_id,
@@ -272,7 +258,7 @@ export async function kjoerEnJobb(avh: Jobbavhengigheter): Promise<boolean> {
   );
 }
 
-async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number): Promise<boolean> {
+async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad): Promise<boolean> {
   const lease = () => utenKontekst(avh.datalag).input('lease', sql.UniqueIdentifier, jobb.lease);
   const kvitter: Kvitter = async (prosedyre, parametre) => {
     const foresp = lease();
@@ -288,33 +274,16 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
       throw feil;
     }
   };
-  let leasenTapt = false;
-  let fornyet = hentet;
-  const foerEndring = () => {
-    if (leasenTapt) throw new TaptLease('Leasen gjelder ikke lenger');
-    if (performance.now() - fornyet > LEASETID_S * 1000 - RESTTID_FOER_ENDRING_MS)
-      throw new UfornyetLease('Leasen er ikke fornyet, og kan være ute før endringen');
-  };
-  const forny = () => {
-    const sendt = performance.now();
-    lease()
-      .input('leasetid_sekunder', sql.Int, LEASETID_S)
-      .execute('koe_api.forny_lease')
-      .then(() => {
-        fornyet = Math.max(fornyet, sendt);
-      })
-      .catch((feil) => {
-        if (feilnummer(feil) === LEASEN_GJELDER_IKKE) leasenTapt = true;
-        loggFeil('Jobben fikk ikke fornyet leasen', feil, 'warn');
-      });
+  const forny = async () => {
+    await lease().input('leasetid_sekunder', sql.Int, LEASETID_S).execute('koe_api.forny_lease');
   };
   const gjoer = async () => {
     switch (jobb.jobbtype) {
       case 'catenda_topic':
-        await lagTopic(avh, jobb, { kvitter, foerEndring });
+        await lagTopic(avh, jobb, { kvitter, foerEndring: forny });
         break;
       case 'levering':
-        await lever(avh.dokumenter, jobb, leveringslager(lease, { kvitter, foerEndring }));
+        await lever(avh.dokumenter, jobb, leveringslager(lease, { kvitter, foerEndring: forny }));
         loggInfo('Jobben leverte brevet og vedleggene til topicen', undefined);
         break;
       default:
@@ -324,14 +293,17 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
   const flagg = { endringBedt: false };
 
   try {
-    const fornyelse = setInterval(forny, FORNYELSE_MS);
+    const fornyelse = setInterval(
+      () => forny().catch((feil) => loggFeil('Jobben fikk ikke fornyet leasen', feil, 'warn')),
+      FORNYELSE_MS
+    );
     try {
       await medEndringsflagg(flagg, gjoer);
     } finally {
       clearInterval(fornyelse);
     }
   } catch (feil) {
-    if (feil instanceof TaptLease || feilnummer(feil) === LEASEN_GJELDER_IKKE) {
+    if (feilnummer(feil) === LEASEN_GJELDER_IKKE) {
       // Uten lease kan ikke forsøket registreres; `hent_jobb` avgjør jobben når leasen er ute.
       loggFeil('Jobben mistet leasen og stoppet før neste endring i Catenda', feil, 'error');
       return true;
@@ -508,7 +480,7 @@ async function medKommentarleasen(
   if (!lease) return false;
   try {
     return await arbeid(() => {
-      if (performance.now() - hentet > LEASETID_S * 1000 - 2 * RESTTID_FOER_ENDRING_MS)
+      if (performance.now() - hentet > LEASETID_S * 1000 - RESTTID_FOER_KOMMENTAR_MS)
         throw new Error('Leasen på kommentarene er nesten ute');
     });
   } finally {
@@ -634,8 +606,11 @@ interface Vedleggsrad {
 /** Det hver jobb trenger av leasen til forsøket. */
 interface Forsoek {
   kvitter: Kvitter;
-  /** Kaster når leasen ikke gjelder lenger, før hver endring i Catenda. */
-  foerEndring: () => void;
+  /**
+   * Fornyer leasen rett før hver endring i Catenda, så basen avgjør om den fortsatt gjelder, og den
+   * varer lenger enn kallet og tokenet det kan trenge (#926, #3436).
+   */
+  foerEndring: () => Promise<void>;
 }
 
 /** Det leveringen leser og skriver i basen, med leasen til forsøket. */
@@ -676,8 +651,8 @@ function leveringslager(lease: () => sql.Request, forsoek: Forsoek): Leveringsla
 async function lagTopic(avh: Jobbavhengigheter, jobb: Jobbrad, forsoek: Forsoek) {
   const board = jobb.catenda_board_id!;
   const beskrivelse = `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`;
-  const funnet = await avh.catenda.finnTopic(board, jobb.sak_id, beskrivelse);
-  if (!funnet) forsoek.foerEndring();
+  const funnet = await avh.catenda.finnTopic(board, jobb.sak_id);
+  if (!funnet) await forsoek.foerEndring();
   const topic =
     funnet ?? (await avh.catenda.opprettTopic(board, { tittel: jobb.tittel!, beskrivelse }));
   await forsoek.kvitter('koe_api.kvitter_topic', {
@@ -728,7 +703,7 @@ async function saksmappen(
     folder_id: await finnEllerLag(
       () => catenda.finnMappe(forelder, navn),
       async () => {
-        lager.foerEndring();
+        await lager.foerEndring();
         return utenomEndringsflagget(() => catenda.opprettMappe(forelder, navn));
       },
       'Mappen finnes, men ble ikke funnet'
@@ -777,17 +752,17 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
     const id = sammenlignbarDokumentId(dokumentId);
     const funnet = referanser.find((r) => r.dokumentId === id);
     if (funnet) return funnet.id;
-    lager.foerEndring();
+    await lager.foerEndring();
     return catenda.opprettDokumentreferanse(board, topic, dokumentId);
   };
   const dokument = async (navn: string, innhold: () => Promise<Uint8Array>) => {
     const iMappen = await maal();
     return finnEllerLag(
       () => catenda.finnDokument(iMappen, navn),
-      // Innholdet leses med leasen, så basen gir 54001 når leasen er tapt etter kontrollen.
       async () => {
-        lager.foerEndring();
-        return catenda.lastOppDokument(iMappen, { navn, innhold: await innhold() });
+        const lest = await innhold();
+        await lager.foerEndring();
+        return catenda.lastOppDokument(iMappen, { navn, innhold: lest });
       },
       'Dokumentet finnes, men ble ikke funnet'
     );
