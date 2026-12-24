@@ -14,7 +14,7 @@
 | To av 24 deler av forløpene med fire brev | 3 209 av 3 209 | 4 380 av 4 381 |
 | Det tredje brevsettet, sett B, begge sporene | 1 962 av 1 968 | 2 032 av 2 038 |
 
-De seks i hver av de siste er det samme tilfellet: et krav sendt etter at avslaget var godtatt. Begge modellene virker altså. Valget avhenger av hva partene ser og må gjøre.
+De seks i hver av de siste er av samme slag: et krav sendt etter at avslaget var godtatt. Begge modellene virker altså. Valget avhenger av hva partene ser og må gjøre.
 
 ## De navngitte forløpene
 
