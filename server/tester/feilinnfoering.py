@@ -311,7 +311,7 @@ FEILINNFOERINGER = [
      "KONTRAKTSFORKORTELSE_MANGLER"),
     ("S75", "hodet viser ikke merkingen som Vår ref. (LV-U27, #1497)", "server/levering.ts",
      "const vaarRef = `Vår ref.: ${brev.merking}`;", "const vaarRef = 'Vår ref.:';",
-     "merkingen som navn og dokumentnøkkelen i metadataene"),
+     "gjengir en tekst over flere sider tro, med hodet først"),
     ("S76", "leseinngangen sier at nummeret ikke er tildelt etter sakens første brev (LV-U46, #1497)",
      "server/saker.ts",
      "  { success: true, kode, loepenummer, tildelt, ...brevgrunnlag, klokka_i_basen: klokkaIBasen },",
