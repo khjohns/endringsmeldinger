@@ -746,7 +746,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'subsidiariteten leses av gjeldende påberopelsesversjon, ikke av den svaret ble regnet mot (#342, GR-U1)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['p.id === sisteSvar.paaberopelse', 'p.id === forholdet.gjeldendeKrav?.id']],
+    endringer: [['p.id === svaret.paaberopelse', 'p.id === forholdet.gjeldendeKrav?.id']],
     mal: [
       'F-MM-S342',
       'svarer byggherren på forholdet etter svaret på kravet, følger svaret det også mens en ny versjon venter på svar (GR-U34 punkt 12)',
@@ -12520,9 +12520,19 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav uten svar er subsidiært til svaret på en tidligere versjon av påberopelsen (GR-U34 punkt 14, #3450)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['sisteSvar.paaberopelse) : -1;', 'sisteSvar.paaberopelse) : 0;']],
+    endringer: [['svaret.paaberopelse) : -1;', 'svaret.paaberopelse) : 0;']],
     mal: [
       'et krav uten svar er ikke subsidiært til svaret på en tidligere versjon av den nye påberopelsen',
+    ],
+  },
+  {
+    id: 'F3450e',
+    feilklasse:
+      'et nytt krav uten svar er subsidiært etter svaret på et krav som falt bort før det (OV-U144 punkt 3, #3450)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [['krav && iSammeRekke(sisteSvar.gjelder, krav.id) ?', 'krav ?']],
+    mal: [
+      'et nytt krav trukket uten svar er ikke subsidiært etter svaret på et krav trukket før det, når den nye påberopelsen venter på svar',
     ],
   },
   {

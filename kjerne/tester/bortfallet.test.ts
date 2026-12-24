@@ -1108,6 +1108,29 @@ describe('svaret er subsidiært når påberopelsen det ble regnet mot, er falt b
     expect(visning(s.u(), KJERNE.regler).spor.vederlag.etiketter).not.toContain('subsidiaert');
   });
 
+  it.each([
+    ['er godkjent', true],
+    ['venter på svar', false],
+  ])(
+    'et nytt krav trukket uten svar er ikke subsidiært etter svaret på et krav trukket før det, når den nye påberopelsen %s',
+    (_navn, godkjent) => {
+      const s = sakMedKrav();
+      const svarene = [
+        svaretPaaForholdet(s, 'avslaatt'),
+        svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0]),
+      ];
+      s.send('BH', { type: 'brev', svar: svarene });
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      expect(s.u().bortfalt.vederlag.subsidiaer, 'kontrollsak').toEqual(['avslaatt']);
+      s.send('TE', PAABEROPELSE);
+      if (godkjent) besvar(s, 'godkjent');
+      s.send('TE', vederlagskravet(300000));
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      expect(s.u().bortfalt.vederlag.krav, 'forutsetning').toHaveLength(2);
+      expect(s.u().bortfalt.vederlag.subsidiaer).toEqual([]);
+    }
+  );
+
   it.each(['dagen etter aksepten', 'samme dag som aksepten', 'før aksepten er lagt til'])(
     'et krav som falt bort med avslaget, følger ikke svaret på påberopelsen sendt %s',
     (naar) => {

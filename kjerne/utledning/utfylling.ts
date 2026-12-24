@@ -259,21 +259,25 @@ export function settEnighetene(
  * GR-U34 punkt 12 og 14, #342, #3450: svaret i sporet er subsidiært til det siste svaret på
  * forholdet, fra og med påberopelsen det ble regnet mot. Venter en ny påberopelse på svar, gjelder
  * svaret på den forrige, også når den er falt bort (OV-U144). Et krav uten svar leses mot den siste
- * påberopelsen alene. `forholdet` er hele rekken, både det som står, og det som er falt bort. Det
- * leses av `paaberopelse` og rekken, ikke av rekkefølgen i journalen. `faltBortFoer` sier at kravet
- * var falt bort da påberopelsen ble sendt, så den gjelder ikke kravet.
+ * påberopelsen alene, og et spor uten krav har ingen grunner.
+ *
+ * `forholdet` er hele rekken, både det som står, og det som er falt bort. Det leses av
+ * `paaberopelse` og rekken, ikke av rekkefølgen i journalen. `faltBortFoer` sier at kravet var falt
+ * bort da påberopelsen ble sendt, så den gjelder ikke kravet. `iSammeRekke` sier at to krav står,
+ * eller falt bort ved det samme: svaret på et krav i en tidligere rekke gjelder ikke det nye.
  */
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
   forholdet: Sporutledning,
   svar: Record<string, Svarberegning>,
-  faltBortFoer: (paaberopelse: Krav, krav: string) => boolean
+  faltBortFoer: (paaberopelse: Krav, krav: string) => boolean,
+  iSammeRekke: (krav: string, annet: string) => boolean
 ): void {
   for (const n of KRAVSPOR) {
-    const { sisteSvar, gjeldendeKrav } = spor[n];
-    const krav = sisteSvar?.gjelder ?? gjeldendeKrav?.id;
-    const rekken = forholdet.krav.filter((p) => !krav || !faltBortFoer(p, krav));
-    const fra = sisteSvar ? rekken.findIndex((p) => p.id === sisteSvar.paaberopelse) : -1;
+    const { sisteSvar, gjeldendeKrav: krav } = spor[n];
+    const svaret = sisteSvar && krav && iSammeRekke(sisteSvar.gjelder, krav.id) ? sisteSvar : null;
+    const rekken = krav ? forholdet.krav.filter((p) => !faltBortFoer(p, krav.id)) : [];
+    const fra = svaret ? rekken.findIndex((p) => p.id === svaret.paaberopelse) : -1;
     const kilde = sisteSvaret(rekken.slice(fra), forholdet.svar);
     spor[n].subsidiaer = kilde
       ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)

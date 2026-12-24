@@ -69,6 +69,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],
   // GR-U34 punkt 12: svaret følger ikke en påberopelse sendt etter at kravet falt bort (#3450).
   ['Bortfall', 'relasjon', 'fra', ['utledning/utled.ts:utledSporene.faltBortFoer']],
+  // OV-U144 punkt 3: kravene som falt bort ved det samme trekket eller den samme aksepten (#3450).
+  ['Avslutning', 'relasjon', 'utsagn', ['utledning/utled.ts:utledSporene.iSammeRekke']],
   ['Sporelement', 'relasjon', 'id dokument spor', [BORTFALLET]],
   ['Sporelement', 'utsagn', 'erKrav', [BORTFALLET]],
   // Et nytt krav regnes ikke av det som er falt bort: betegnelsene og fristene brukes ikke på nytt

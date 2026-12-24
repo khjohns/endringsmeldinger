@@ -554,6 +554,8 @@ function utledSporene(
     if (fra === undefined) return false;
     return foerDagen(fra, sendt(p)) || (fra === sendt(p) && faltFoer(p.id, krav));
   };
+  const iSammeRekke = (krav: string, annet: string) =>
+    falt.get(krav)?.utsagn === falt.get(annet)?.utsagn;
   // OV-U144: det som står, og det som er falt bort, hver for seg.
   const { staar, bortfalt } = delSporene(spor, falt, varsler, besvart);
   for (const sporene of [staar, bortfalt]) {
@@ -563,7 +565,7 @@ function utledSporene(
       (id) => plass.get(id)!.hendelse,
       (id) => plass.get(id)!.versjon
     );
-    settSubsidiaer(sporene, spor.forhold, svar, faltBortFoer);
+    settSubsidiaer(sporene, spor.forhold, svar, faltBortFoer, iSammeRekke);
   }
   const datoerVedSvar: Utledning['datoerVedSvar'] = {};
   // A3 i #2509: saken slik den var da svaret ble sendt, med kravene og rettingene før det.
