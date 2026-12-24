@@ -25,7 +25,7 @@ Start ikke før hver linje er i orden. Noter det som er merket **noter**.
 | Les hvor langt tilbake basen kan gjenopprettes | En dato før i dag | Stopp. Du har ingen vei tilbake |
 | Les bildene som kjører. **Noter** commiten og den aktive revisjonen | Samme commit på begge bildene | Stopp, og finn ut hva som kjører |
 | List migrasjonene mellom den commiten og den nye. **Noter** antallet | Filene du venter | Feil commit. Finn den riktige |
-| Se om alle filene heter `…_tillegg.sql` | Ja: løsningen kan byttes tilbake alene | Nei: veien tilbake krever at basen gjenopprettes, og innlogging og sending kan feile i noen minutter |
+| Se om jobben «Forrige versjon mot den nye basen» er grønn i hver PR som rulles ut | Ja: løsningen kan byttes tilbake alene | Nei: veien tilbake kan kreve at basen gjenopprettes, og innlogging og sending kan feile i noen minutter |
 | Se etter filer som kan stoppe på data som finnes: `UNIQUE`, `CHECK`, `NOT NULL` og `THROW` utenfor prosedyrene. Lag en lesespørring for hver, og kjør den mot basen | Ingen treff | Rett opplysningene med driftsskriptet fra versjonen som kjører, før utrullingen |
 | Finn PR-en som sist ble merget til `main` | Grønn CI på PR-en. CI kjører ikke på `main` etterpå | Vent til feilen er rettet |
 | Les «Hva kan gå galt» og det som ikke er kontrollert, i PR-ene som rulles ut. **Noter** det som gjelder utrullingen | Du vet hva som kan stoppe eller vente, og hva som skal måles etterpå. «Det som gjelder neste utrulling» under er lest | Spør den som laget PR-en, eller oppdragsgiver |
@@ -41,7 +41,7 @@ steget står det hvor mange linjer som er holdt tilbake. Det er normalt.
 | --- | --- |
 | 1. «SUCCESS: Environment refresh completed» | Se «Når det stopper», rad 1 |
 | 2. «Anvender migrasjonene fra» commiten du ruller ut | Rad 1 |
-| 3. «Migreringen er fullført», med antallet og filene fra listen din | Rad 2 og 3. Ikke avbryt kjøringen mens basen migreres |
+| 3. «Migreringen er fullført», med filene fra listen din og prosedyrene som er endret eller slettet | Rad 2 og 3. Ikke avbryt kjøringen mens basen migreres |
 | 4. «Bygger koe-web» og «Bygger koe-server», eller «finnes». Dette tar noen minutter | Rad 4 |
 | 5. «Creating/Updating resources» | Rad 5 |
 | 6. «SUCCESS: Your application was provisioned», eller «There are no changes to provision» når alt var rullet ut | Rad 5 |
@@ -179,7 +179,7 @@ SELECT h.id, h.mottatt, h.hendelsestype, JSON_VALUE(h.kropp, '$.issue.id') AS to
 | --- | --- | --- | --- |
 | 1 | Før migreringen: innlogging, en variabel, `BILDETAG` eller feil base | Ingenting | Rett oppsettet, og start på nytt |
 | 2 | Migreringen sier «er anvendt, men finnes ikke i mappa» eller «er endret» | Ingenting | Du ruller ut feil commit. Finn den riktige |
-| 3 | Migreringen stoppet på en fil | Filene før den er anvendt. `feilet_fil` er fila den stoppet på. Står det `uvisst_fil`, kan den fila også være anvendt, og historikken i basen viser det. Den gamle versjonen kjører, men innlogging og sending kan feile | Forbigående feil, som et brudd i forbindelsen: start på nytt. Data som ikke passer, eller noe som er lagret uten historikkrad: gjenopprett basen, rett årsaken, og start på nytt |
+| 3 | Migreringen stoppet | Ingenting, når det står «Ingenting er lagret». Den gamle versjonen kjører som før. `feilet_fil` er fila den stoppet på | Et brudd i forbindelsen, eller «Svaret på COMMIT gikk tapt»: start på nytt. Det som er lagret, hoppes over. Data som ikke passer: rett årsaken, og start på nytt. «Er lagret uten historikkraden»: gjenopprett basen, rett fila, og start på nytt |
 | 4 | Byggingen av bildene | Alle filene er anvendt. Den gamle versjonen kjører | Start på nytt. Filene som er anvendt, hoppes over |
 | 5 | Bicep | Som rad 4 | Start på nytt. Feiler det igjen, les feilen i Azure, under «Deployments» i ressursgruppen |
 | 6 | Den nye versjonen starter ikke | Alle filene er anvendt | Les loggen fra serveren. «Serveren kan ikke bruke basen» har grunnen under `hindringer`. Rett på `main` og rull ut, eller gå tilbake |
@@ -190,24 +190,29 @@ SELECT h.id, h.mottatt, h.hendelsestype, JSON_VALUE(h.kropp, '$.issue.id') AS to
 Å rette feilen på `main` og rulle ut på nytt er førstevalget. Gå tilbake når det haster mer
 enn rettingen tar, eller når det som er skrevet i basen, er feil.
 
-1. **Er alle filene etter den forrige versjonen `…_tillegg.sql`, eller er det ingen nye filer?**
-   Bytt tilbake til den forrige versjonen av løsningen. Basen blir stående, og ingen hendelser
+1. **Var jobben «Forrige versjon mot den nye basen» grønn i PR-ene som ble rullet ut?**
+   Bytt tilbake til versjonen som kjørte rett før, aldri en eldre. En eldre versjon er ikke prøvd
+   mot basen. Den kan likevel starte, og feile for eksempel ved innlogging, når en av
+   utrullingene etter den var uten en ny migrasjon. Basen blir stående, og ingen hendelser
    går tapt. En sak med en ny type hendelse kan vises som ikke forstått. Start «Utrulling til
    Azure» på `main` med commiten du noterte, i feltet `commit`
    ([grensene for feltet](../../../infra/README.md#bytte-tilbake-til-den-forrige-versjonen-av-løsningen)).
 2. **Ellers:** gjenopprett basen til tidspunktet du noterte, og start den forrige versjonen.
    Alt som er skrevet etter tidspunktet, forsvinner fra løsningen.
 3. Gå gjennom «Etter» med den forrige commiten.
-4. Behold basen med feilen til årsaken er funnet. Den koster som en vanlig base til den slettes.
+4. **Neste utrulling etter at en ble rullet tilbake, eller stoppet etter migreringen:** Se om den
+   har en ny migrasjon. Har den det, kan ikke versjonen som kjører, starte på nytt når basen er
+   migrert, og du kan ikke gå tilbake til den. Kan den stoppede commiten rulles ut på nytt, gjør
+   det først. Ellers rull ut når ingen bruker løsningen, og rett en ny feil på `main`.
+5. Behold basen med feilen til årsaken er funnet. Den koster som en vanlig base til den slettes.
 
 En jobb som sto i kø ved tidspunktet, og som ble levert etterpå, står i kø igjen i den
 gjenopprettede basen. Se etter dobbel levering i Catenda.
 
 ## Etter den første reelle hendelsen
 
-- Hver ny migrasjon heter `…_tillegg.sql` eller `…_fjerning.sql`
-  ([DL-U16](../../../docs/plans/vedtak.md#dl-u16)). Punkt 1 over er da veien tilbake, unntatt
-  for en utgivelse med en `…_fjerning.sql`.
+- Den forrige versjonen skal virke mot den nye basen
+  ([DL-U16](../../../docs/plans/vedtak.md#dl-u16)). Punkt 1 over er da veien tilbake.
 - **En gjenoppretting kan slette brev partene har sendt.** Catenda og e-posten har dem fortsatt,
   og brevene gjelder mellom partene uansett hva løsningen viser.
 - **Oppdragsgiver avgjør om basen gjenopprettes**, etter å ha sett hvilke brev som går tapt
@@ -239,7 +244,7 @@ Skriv datoen og tiden gjenopprettingen tok, i tabellen under.
 
 | Del | Status |
 | --- | --- |
-| Migreringen og serveren avviser en base med nyere filer uten `_tillegg` | Prøvd i testbasen i skyøkta 23.12.2026 |
+| Migreringen og serveren godtar en base som er én utrulling foran, og avviser en som er to foran | Prøvd i testbasen i skyøkta 24.12.2026 |
 | Den gamle versjonen starter mot en base på sin egen versjon | Prøvd i testbasen i skyøkta 23.12.2026 |
 | Utrulling fra GitHub | Kjørt i testmiljøet 21.12.2026 |
 | Loggen uten navn og ID-er | Prøvd med oppdiktede verdier 23.12.2026. Ikke kjørt i GitHub |
