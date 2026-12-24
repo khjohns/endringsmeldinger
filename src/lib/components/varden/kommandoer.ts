@@ -103,6 +103,8 @@ export interface Saerskiltvalg {
   varsletITide: boolean | null;
   /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.3 (#2825). */
   tausOmVarselet?: boolean;
+  /** Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`foelgVarselspoersmaalet`). */
+  varselspoersmaal?: string;
   /** Teksten BH skrev i feltet for beløpet etter begrensningen, lest med `lesKroner`. */
   begrenset: string;
   beloep: Beloepsvalg | null;
@@ -117,6 +119,8 @@ export interface Svarvalg {
   iTide: boolean | null;
   /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.2. `iTide` er da `null`. */
   tausOmHovedvarselet?: boolean;
+  /** Varselet og spørsmålet `iTide` og `tausOmHovedvarselet` svarer på (`foelgVarselspoersmaalet`). */
+  varselspoersmaal?: string;
   poster: Record<string, Postvalg>;
   /** Svaret på posten etter § 34.1.3 annet ledd. Sendes bare når kravet har posten. */
   saerskilt?: Saerskiltvalg;
@@ -219,12 +223,17 @@ export const varselspoersmaalet = (
   return `${varselhjemmelFor(post)} ${varsel} ${spoersmaalet}`;
 };
 
-/** Tømmer standpunktet til varselet når utkastet svarte på noe annet enn `spoersmaalet`. */
-export function foelgVarselspoersmaalet(v: Postvalg, spoersmaalet: string) {
-  if (v.varselspoersmaal !== undefined && v.varselspoersmaal !== spoersmaalet) {
-    v.varsletITide = null;
-    v.tausOmVarselet = false;
-  }
+/**
+ * Tømmer standpunktet til varselet med `tomt` når utkastet svarte på noe annet enn `spoersmaalet`
+ * (VS-U86 punkt 6–10, VS-U132).
+ */
+export function foelgVarselspoersmaalet<T extends { varselspoersmaal?: string }>(
+  v: T,
+  spoersmaalet: string,
+  tomt: Partial<T>
+) {
+  if (v.varselspoersmaal !== undefined && v.varselspoersmaal !== spoersmaalet)
+    Object.assign(v, tomt);
   v.varselspoersmaal = spoersmaalet;
 }
 

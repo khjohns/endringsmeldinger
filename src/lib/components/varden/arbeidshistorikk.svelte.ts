@@ -5,7 +5,7 @@ import { SvelteMap } from 'svelte/reactivity';
 
 type Steg<T> = { visning: T; forrige: string | undefined };
 
-/** Nettleseren lagrer bare en nøkkel. Selve utkastet og brevkontrollen står i saksvisningen. */
+/** Nettleseren lagrer bare en nøkkel. Selve utkastet står i saksvisningen. */
 export function arbeidshistorikk<T>(vis: (visning: T) => void) {
   const trinn = new SvelteMap<string, Steg<T>>();
   const sesjon = crypto.randomUUID();
