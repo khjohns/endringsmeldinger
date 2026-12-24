@@ -55,6 +55,7 @@ import {
   somJobbkjoerer,
   startServer,
 } from './testbase.ts';
+import { harIdentifikator } from '../pdfa.ts';
 import { sha256 } from '../sjekksum.ts';
 import { svarMedPoster } from './blankettbrev.ts';
 
@@ -90,6 +91,10 @@ class FalskCatenda implements Dokumentleverandoer {
     this.foer.finnDokument?.();
     const dokument = this.bibliotek.get(navn);
     return dokument?.maal.folder_id === maal.folder_id ? dokument.id : null;
+  }
+  async hentDokument(_maal: Dokumentmaal, id: string) {
+    this.foer.hentDokument?.();
+    return [...this.bibliotek.values()].find((d) => d.id === id)!.innhold;
   }
   async finnMappe(maal: Dokumentmaal, navn: string) {
     this.foer.finnMappe?.();
@@ -346,7 +351,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
     expect(catenda.opplastinger).toBe(0);
   });
 
-  it('L2: kjøreren laster opp brevet med merkingen og dokumentnøkkelen i navnet, setter referansen og kvitterer hver operasjon (B-03, LV-U44)', async () => {
+  it('L2: kjøreren laster opp brevet med merkingen som navn og dokumentnøkkelen i metadataene, setter referansen og kvitterer hver operasjon (B-03, LV-U44, #3437)', async () => {
     const sakId = await sakMedBrev();
     const leser = { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const };
     expect((await lesSaken(o.datalag.kjoeretid.pool, leser, sakId)).oppdrag[0].levert).toBeNull();
@@ -361,8 +366,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
     const brev = journal.at(-1)!;
     const oppdrag = oppdragene.find((x) => x.event_id === brev.event_id)!;
     // Sakens første brev, med løpenummeret saken fikk i prosjektet (LV-U44, LV-U48).
-    const merking = /^K201-KOE-\d{3}-01/.exec(navn)?.[0];
-    expect(navn).toBe(`${merking}-${brev.event_id}.pdf`);
+    const merking = /^(K201-KOE-\d{3}-01)\.pdf$/.exec(navn)?.[1];
+    expect(merking, navn).toBeDefined();
+    expect(harIdentifikator(dokument.innhold, brev.event_id)).toBe(true);
     const { brevtekst } = oppdrag.innhold.brev as { brevtekst: Avsnitt[] };
     expect(gjengirTro(lesBrevPdf(dokument.innhold), brevtekst)).toBe(true);
     expect(lesBrevPdf(dokument.innhold)).toMatch(new RegExp(`\\nBrev\\n${merking}\\n`));
@@ -518,20 +524,151 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
 
   it('L4: et dokument som alt finnes med navnet (409), slås opp i stedet for å lastes opp igjen', async () => {
     const sakId = await sakMedBrev();
-    // Dokumentet finnes ikke ved første oppslag, men opplastingen møter det.
-    const opprinnelig = catenda.finnDokument.bind(catenda);
-    let foersteOppslag = true;
-    catenda.finnDokument = async (maal, navn) => {
-      if (foersteOppslag) {
-        foersteOppslag = false;
-        catenda.bibliotek.set(navn, { id: 'finnes1234', innhold: new Uint8Array(), maal });
-        return null;
-      }
-      return opprinnelig(maal, navn);
+    // En annen instans laster opp brevet mellom oppslaget og opplastingen.
+    const opprinnelig = catenda.lastOppDokument.bind(catenda);
+    catenda.lastOppDokument = async (maal, brevet) => {
+      catenda.bibliotek.set(brevet.navn, { id: 'finnes1234', innhold: brevet.innhold, maal });
+      return opprinnelig(maal, brevet);
     };
     expect(await kjoer()).toBe(true);
     expect(catenda.opplastinger).toBe(0);
     expect((await kvitteringene(sakId))[0]).toMatchObject({ catenda_id: 'finnes1234' });
+  });
+
+  // Kilde: oppdragsgiver 24.12 (#3437): er ID-en i filen en annen, eller mangler den, stopper
+  // leveringen og sier fra, og filen overskrives ikke. LV-U16: brevet vises som stanset.
+  describe('L14: en annen fil med navnet til brevet (#3437)', () => {
+    const annetBrev = async () => {
+      const annen = await sakMedBrev();
+      await kjoer();
+      expect((await leveringen(annen))[0].tilstand).toBe('utfoert');
+      const [[navn, { innhold }]] = [...catenda.bibliotek];
+      catenda.bibliotek.delete(navn);
+      catenda.opplastinger = 0;
+      return innhold;
+    };
+    const utenId = async () =>
+      brevpdf.skrivBrevPdf('Brevet.', 'K201-KOE-001-01.pdf', new Date(0), 'TE');
+    const stansetSak = async (sakId: string, innhold: Uint8Array | null) => {
+      expect(await forsoekene(sakId)).toEqual([
+        ['avvist', 'En annen fil i mappen for saken har samme navn som brevet'],
+      ]);
+      expect((await leveringen(sakId))[0].tilstand).toBe('parkert');
+      expect(await kvitteringene(sakId)).toEqual([]);
+      expect(catenda.opplastinger).toBe(0);
+      expect(catenda.nyeReferanser).toBe(0);
+      expect([...catenda.bibliotek.values()].map((d) => d.innhold)).toEqual([innhold]);
+      const leser = { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const };
+      const { oppdrag } = await lesSaken(o.datalag.kjoeretid.pool, leser, sakId);
+      expect(oppdrag.map((x) => x.stanset)).toEqual([true]);
+    };
+
+    it.each<[string, () => Promise<Uint8Array | null>]>([
+      ['et annet brev', annetBrev],
+      ['en PDF uten ID', utenId],
+      ['en fil som ikke er en PDF', async () => new TextEncoder().encode('hei')],
+      ['en fil som er større enn et brev kan være', async () => null],
+    ])('%s i mappen stopper leveringen, og filen blir stående', async (_n, lag) => {
+      const innhold = await lag();
+      catenda.nyeReferanser = 0;
+      const sakId = await sakMedBrev();
+      // Filen ligger i mappen før det første oppslaget.
+      const finn = catenda.finnDokument.bind(catenda);
+      let navnet = '';
+      catenda.finnDokument = async (maal, navn) => {
+        navnet = navn;
+        if (!catenda.bibliotek.has(navn))
+          catenda.bibliotek.set(navn, { id: 'fremmed', innhold: innhold!, maal });
+        return finn(maal, navn);
+      };
+      expect(await kjoer()).toBe(true);
+      await stansetSak(sakId, innhold);
+
+      // Kontrollsak: når filen er flyttet og driften starter jobben på nytt, leveres brevet.
+      catenda.finnDokument = finn;
+      catenda.bibliotek.delete(navnet);
+      await startPaaNytt(sakId);
+      expect(await kjoer()).toBe(true);
+      expect((await leveringen(sakId))[0].tilstand).toBe('utfoert');
+      expect(catenda.opplastinger).toBe(1);
+    });
+
+    it('en annen fil som kommer mellom oppslaget og opplastingen (409), stopper leveringen', async () => {
+      const innhold = await utenId();
+      const sakId = await sakMedBrev();
+      const lastOpp = catenda.lastOppDokument.bind(catenda);
+      catenda.lastOppDokument = async (maal, brevet) => {
+        catenda.bibliotek.set(brevet.navn, { id: 'fremmed', innhold, maal });
+        return lastOpp(maal, brevet);
+      };
+      expect(await kjoer()).toBe(true);
+      await stansetSak(sakId, innhold);
+    });
+
+    // Kilde: MM-U50 og arbeidsvalget 08.12 i #2765: nedlastingen gir PDF-en som er lagret for
+    // oppdraget, også når en bruker har lagt det nedlastede brevet i mappen før leveringen.
+    it('et brev som alt ligger i mappen ved første forsøk, kvitteres, og PDF-en lagres', async () => {
+      const sakId = await sakMedBrev();
+      const leser = { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const };
+      const [{ innhold, dokumentnoekkel }] = (
+        await lesSaken(o.datalag.kjoeretid.pool, leser, sakId)
+      ).oppdrag;
+      const nedlastet = await brevdokument(innhold, dokumentnoekkel);
+      const finn = catenda.finnDokument.bind(catenda);
+      catenda.finnDokument = async (maal, navn) => {
+        catenda.bibliotek.set(navn, { id: 'lagtinn', innhold: nedlastet.innhold, maal });
+        return finn(maal, navn);
+      };
+      expect(await kjoer()).toBe(true);
+      expect((await leveringen(sakId))[0].tilstand).toBe('utfoert');
+      expect(catenda.opplastinger).toBe(0);
+      expect(await brevdokumentene(sakId)).toEqual([
+        { pdf_sha256: sha256(nedlastet.innhold), pdf: new Uint8Array(nedlastet.innhold) },
+      ]);
+    });
+
+    it('svarer ikke Catenda når filen hentes, prøves leveringen igjen', async () => {
+      const sakId = await sakMedBrev();
+      const nyeForsoek = forsoeksloggen(sakId);
+      catenda.etter.lastOppDokument = () => {
+        throw new UsikkertCatendautfall('Catenda svarte ikke');
+      };
+      expect(await kjoer()).toBe(true);
+      expect(await nyeForsoek()).toEqual([['feilet', 'Catenda svarte ikke']]);
+      catenda.etter = {};
+      catenda.foer.hentDokument = () => {
+        throw new CatendaUtilgjengelig('Catenda svarte ikke');
+      };
+      await provIgjenNaa(sakId);
+      expect(await kjoer()).toBe(true);
+      expect((await leveringen(sakId))[0].tilstand).toBe('venter');
+      expect(await nyeForsoek()).toEqual([['feilet', 'Catenda svarte ikke']]);
+      catenda.foer = {};
+      await provIgjenNaa(sakId);
+      expect(await kjoer()).toBe(true);
+      expect(await nyeForsoek()).toEqual([['utfoert', null]]);
+      expect(catenda.opplastinger).toBe(1);
+    });
+
+    // Et brev kvittert før #3437 heter merkingen og dokumentnøkkelen, og har ingen ID i filen.
+    it('et brev som er lastet opp og kvittert med det gamle navnet, får bare referansen', async () => {
+      const sakId = await sakMedBrev();
+      catenda.foer.opprettDokumentreferanse = () => {
+        throw new CatendaUtilgjengelig('Catenda svarte med feil');
+      };
+      expect(await kjoer()).toBe(true);
+      const [[navn, dokument]] = [...catenda.bibliotek];
+      const gammelt = navn.replace('.pdf', `-${randomUUID()}.pdf`);
+      catenda.bibliotek = new Map([[gammelt, { ...dokument, innhold: await utenId() }]]);
+      catenda.foer = {};
+      await provIgjenNaa(sakId);
+      expect(await kjoer()).toBe(true);
+      expect((await leveringen(sakId))[0].tilstand).toBe('utfoert');
+      expect([...catenda.bibliotek.keys()]).toEqual([gammelt]);
+      expect([...catenda.referanser.values()].flat().map((r) => r.dokumentId)).toEqual([
+        dokument.id,
+      ]);
+    });
   });
 
   // Kilde: oppdragsgiver 19.10 og 20.10 (#764, #921): avvist når Catenda ikke er endret.
@@ -1499,6 +1636,7 @@ describe('kjøreren og en jobbtype den ikke kjenner (#778)', () => {
           finnMappe: ikkeKall,
           opprettMappe: ikkeKall,
           finnDokument: ikkeKall,
+          hentDokument: ikkeKall,
           lastOppDokument: ikkeKall,
           dokumentreferanser: ikkeKall,
           opprettDokumentreferanse: ikkeKall,
@@ -1574,6 +1712,7 @@ describe('kjøreren og feil fra basen (#795)', () => {
         finnMappe: ikkeKall,
         opprettMappe: ikkeKall,
         finnDokument: ikkeKall,
+        hentDokument: ikkeKall,
         lastOppDokument: ikkeKall,
         dokumentreferanser: ikkeKall,
         opprettDokumentreferanse: ikkeKall,
@@ -1670,6 +1809,7 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
           finnMappe: async () => null,
           opprettMappe: async () => randomUUID(),
           finnDokument: async () => null,
+          hentDokument: async () => null,
           lastOppDokument: async () => null,
           dokumentreferanser: async () => [],
           opprettDokumentreferanse: async () => 'referanse',

@@ -20464,7 +20464,7 @@
                 },
                 "beslutningsgrunnlag": {
                   "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: .",
+                  "linje": "Byggherrens standpunkt: subsidiært beregningsregelen for P1 godtatt (punkt 34.3), justeringen av enhetsprisene for P1 godtatt (punkt 34.3.2), beregningsregelen for P2 godtatt (punkt 34.3), justeringen av enhetsprisene for P2 godtatt (punkt 34.3.2).",
                   "sammenfall": false,
                   "virkninger": [
                     {
@@ -20568,7 +20568,7 @@
                 },
                 "beslutningsgrunnlag": {
                   "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: .",
+                  "linje": "Byggherrens standpunkt: subsidiært beregningsregelen godtatt (punkt 34.3), justeringen av enhetsprisene godtatt (punkt 34.3.2).",
                   "sammenfall": true,
                   "virkninger": [
                     {
@@ -20958,7 +20958,7 @@
                 },
                 "beslutningsgrunnlag": {
                   "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: varselet etter punkt 34.3.3 for P2 kom for sent.",
+                  "linje": "Byggherrens standpunkt: beregningsregelen for P1 godtatt (punkt 34.3), justeringen av enhetsprisene for P1 godtatt (punkt 34.3.2), varselet etter punkt 34.3.3 for P2 kom for sent.",
                   "sammenfall": false,
                   "virkninger": [
                     {

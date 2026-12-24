@@ -70,7 +70,7 @@ export async function brevSomPdf(
   try {
     const lagret = await lagretBrevdokument(datalag, kontekst, o.id);
     dokument = lagret
-      ? { navn: dokumentnavn(o.innhold, o.dokumentnoekkel), innhold: lagret }
+      ? { navn: dokumentnavn(o.innhold), innhold: lagret }
       : await brevdokument(o.innhold, o.dokumentnoekkel);
   } catch (feil) {
     if (feil instanceof UgjengivbartBrev)

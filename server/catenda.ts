@@ -24,10 +24,24 @@ export const CATENDA = 'https://api.catenda.com';
 const SIDESTOERRELSE = 100;
 const MAKS_SIDER = 1000;
 const SIKKERHETSMARGIN_MS = 300_000;
+/** Et brev er tekst og er langt mindre. Grensen hindrer at en annens fil fyller minnet (#3437). */
+export const STOERSTE_BREV = 20 * 1024 * 1024;
 
 /** Kroppen i et svar som avvises, leses ikke, og forbindelsen frigjøres. */
 async function forkastKropp(svar: Response): Promise<void> {
   await svar.body?.cancel().catch(() => {});
+}
+
+/** Kroppen, eller `null` når den er større enn `maks`. Resten leses da ikke. */
+async function lesFil(svar: Response, maks: number): Promise<Uint8Array | null> {
+  const biter: Uint8Array[] = [];
+  let lengde = 0;
+  for await (const bit of svar.body ?? []) {
+    lengde += bit.byteLength;
+    if (lengde > maks) return null;
+    biter.push(bit);
+  }
+  return Buffer.concat(biter);
 }
 
 /** Verdien når den er en streng, ellers den tomme strengen. */
@@ -203,6 +217,8 @@ async function forespoersel(
     /** En fil som endring, med hodene Catenda krever for den. */
     fil?: { innhold: Uint8Array; hoder: Record<string, string> };
     parametre?: Record<string, string>;
+    /** Svaret er en fil på høyst så mange byte, og gis som `lesFil` gir den. */
+    maksFil?: number;
   } = {}
 ): Promise<unknown> {
   const adresse = new URL((oppsett.grunnadresse ?? CATENDA) + sti);
@@ -211,7 +227,10 @@ async function forespoersel(
   }
   // Catenda overser en OData-parameter med `%24` i navnet (levende prøve 23.12, #3382).
   adresse.search = adresse.search.replace(/([?&])%24/g, '$1$');
-  const hoder: Record<string, string> = { Accept: 'application/json' };
+  const somFil = valg.maksFil !== undefined;
+  const hoder: Record<string, string> = {
+    Accept: somFil ? 'application/octet-stream' : 'application/json',
+  };
   if (valg.token) hoder.Authorization = `Bearer ${valg.token}`;
   let kropp: BodyInit | undefined;
   if (valg.fil) {
@@ -254,7 +273,7 @@ async function forespoersel(
   }
   if (svar.status === 204) return null;
   try {
-    return await svar.json();
+    return await (somFil ? lesFil(svar, valg.maksFil!) : svar.json());
   } catch {
     if (endring) throw new UsikkertCatendautfall('Catenda svarte med et ugyldig svar');
     throw new CatendaUtilgjengelig('Catenda svarte med feil');
@@ -758,6 +777,13 @@ export class CatendaOAuth {
     const treff = await this.#finnElement(maal, maal.folder_id ?? 'root', navn, token, () => true);
     if (treff.length > 1) throw new VarigCatendaavvik('Flere dokumenter har samme navn');
     return treff.length ? lestId(treff[0].id) : null;
+  }
+
+  /** Innholdet i dokumentet, eller `null` når det er større enn et brev kan være (#3437). */
+  async hentDokument(maal: Dokumentmaal, id: string, token: string): Promise<Uint8Array | null> {
+    const sti = `${dokumentsti(maal)}/${encodeURIComponent(id)}`;
+    const valg = { token, maksFil: STOERSTE_BREV };
+    return (await forespoersel(this.#oppsett, 'GET', sti, valg)) as Uint8Array | null;
   }
 
   /**
@@ -1398,6 +1424,7 @@ export interface Topicoppretter {
  */
 export interface Dokumentleverandoer {
   finnDokument(maal: Dokumentmaal, navn: string): Promise<string | null>;
+  hentDokument(maal: Dokumentmaal, id: string): Promise<Uint8Array | null>;
   lastOppDokument(maal: Dokumentmaal, dokument: Brevdokument): Promise<string | null>;
   finnMappe(maal: Dokumentmaal, navn: string): Promise<string | null>;
   opprettMappe(maal: Dokumentmaal, navn: string): Promise<string | null>;
@@ -1410,6 +1437,7 @@ export function dokumentleverandoer(catenda: Integrasjon): Dokumentleverandoer {
   return {
     finnDokument: (maal, navn) =>
       medToken(catenda, (t) => catenda.oauth.finnDokument(maal, navn, t)),
+    hentDokument: (maal, id) => medToken(catenda, (t) => catenda.oauth.hentDokument(maal, id, t)),
     lastOppDokument: (maal, dokument) =>
       medToken(catenda, (t) => catenda.oauth.lastOppDokument(maal, dokument, t)),
     finnMappe: (maal, navn) => medToken(catenda, (t) => catenda.oauth.finnMappe(maal, navn, t)),

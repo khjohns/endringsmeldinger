@@ -37,7 +37,7 @@ import {
   type Medlem,
 } from '../medlemskap.ts';
 import { catendaId, medlemslistensAlder } from '../autorisasjon.ts';
-import { basensKlokkeEtter, nyeHentemerker, opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { basensKlokkeEtter, nyeHentemerker, kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import {
   feilnummer,
   opprettKjoeretid,
@@ -77,7 +77,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('medlemskap', { maks: 24 });
+    base = await kopierMigrertTestbase('medlemskap', { maks: 24 });
     kjoeretid = await opprettKjoeretid(base, { maks: 12 });
     const foer = Date.now();
     const naa = await basensKlokke(base.pool);

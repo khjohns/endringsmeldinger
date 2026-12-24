@@ -26,7 +26,7 @@ import {
 } from '../kommandoer.ts';
 import { lesRelasjoner, type Oppdragsrad } from '../lager.ts';
 import { sjekksum } from '../sjekksum.ts';
-import { catendaBruker, opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { catendaBruker, kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import { feilnummer, opprettKjoeretid, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
 const P1 = 'henvisning-p1';
@@ -48,7 +48,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
   let p2: Opprettelseskontekst;
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('henvisning');
+    base = await kopierMigrertTestbase('henvisning');
     for (const navn of Object.keys(b) as (keyof typeof b)[])
       b[navn] = await catendaBruker(base.pool);
     const medlem = (p: string, u: string) =>

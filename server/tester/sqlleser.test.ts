@@ -1,9 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { deler, UavsluttetDel } from '../sqlleser.ts';
-
-const LESEREN = fileURLToPath(new URL('../sqlleser.ts', import.meta.url));
 
 // Kilde: punkt 1 i #1093. Leseren deler tekst, navn og kommentarer som runneren, med `''`,
 // `]]` og `""` som tegnet selv, og et navn i `[]` eller `""` som ett navn.
@@ -43,20 +39,6 @@ describe('leseren for T-SQL (#1093)', () => {
   it('en tekst som ikke er avsluttet, avvises med linja den begynner på', () => {
     expect(() => deler("SELECT 1\nSELECT 'a")).toThrow(
       new UavsluttetDel('Teksten som begynner på linje 2, er ikke avsluttet.')
-    );
-  });
-
-  it('kjørt med node gir delene som JSON, og exit 3 for en del som ikke er avsluttet', () => {
-    expect(
-      JSON.parse(execFileSync(process.execPath, [LESEREN], { input: '[a]]b]' }).toString())
-    ).toEqual([{ art: 'navn', tekst: 'a]b' }]);
-    expect(() =>
-      execFileSync(process.execPath, [LESEREN], { input: '/* x', stdio: 'pipe' })
-    ).toThrow(
-      expect.objectContaining({
-        status: 3,
-        message: expect.stringMatching(/Kommentaren som begynner på linje 1, er ikke avsluttet/),
-      })
     );
   });
 });

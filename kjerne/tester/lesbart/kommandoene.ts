@@ -487,12 +487,21 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/gjeldende.ts',
     'relasjon',
-    'kravversjonenPaaDagen',
+    'paaberopelsenPaaDagen',
     [
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
+      'kommandoer/handlinger.ts:kravversjonGjaldt',
+      'utledning/registreringen.ts:registreringenStrider',
+    ],
+  ],
+  [
+    'utledning/gjeldende.ts',
+    'relasjon',
+    'kravversjonenPaaDagen',
+    [
       'utledning/innsigelser.ts:varsleneSvaretGjelder',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
     ],
@@ -1031,7 +1040,7 @@ export const KOMMANDOENE: Lesbar[] = [
       // VS-U81: utregningen og lagene i utkastet leser innsigelsene som frysingen.
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
-      'spor/frist/kommando.ts:innsigelsenIFristenMot',
+      'spor/frist/kommando.ts:utfylt',
       // VS-U119: lagene i utkastet for et svar lagt til på forholdet.
       'spor/forhold/kommando.ts:lagIForholdet',
     ],
@@ -1042,11 +1051,10 @@ export const KOMMANDOENE: Lesbar[] = [
     'gjelder hjemmel dokument',
     [
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
-      'spor/frist/kommando.ts:innsigelsenIFristenMot',
+      'spor/frist/kommando.ts:utfylt',
       'spor/vederlag/kommando.ts',
     ],
   ],
-  ['spor/frist/kommando.ts:innsigelsenIFristenMot', 'relasjon', 'dokument'],
   [
     'kommandoer/nyttelast.ts',
     'predikat',

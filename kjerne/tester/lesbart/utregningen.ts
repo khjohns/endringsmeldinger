@@ -29,7 +29,6 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/forhold/kommando.ts:lagIForholdet',
       'spor/forhold/kommando.ts:varseletEtter322',
       'utledning/utled.ts:utledSporene',
-      'utledning/kontroller.ts:kontrollerStandpunktet',
       'frosset/frysing.ts:beslutningsgrunnlag',
       'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
       'spor/vederlag/frysing.ts',

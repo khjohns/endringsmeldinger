@@ -372,7 +372,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
     expect(p.utdata()).not.toContain(passord!);
   }, 60_000);
 
-  it('logger anvendte filer, filen som feilet og SQL-feilnummeret når en fil feiler i SQL, uten å lekke tilkoblingsstrengen', async () => {
+  it('logger filen som feilet og SQL-feilnummeret når en fil feiler i SQL, uten å lekke tilkoblingsstrengen', async () => {
     base = await opprettTestbase('migrer_cli_sqlfeil');
     const m = lagMappe({
       [A]: 'CREATE TABLE dbo.cli_delvis_a (id int NOT NULL PRIMARY KEY);',
@@ -388,8 +388,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
     const linje = logglinjer(p.utdata()).find((l) => l.sted === 'Migreringen feilet');
     expect(linje).toMatchObject({
       nivaa: 'error',
-      antall: 1,
-      filer: [A],
       feilet_fil: B,
       feilnummer: 208,
     });

@@ -1,0 +1,335 @@
+/**
+ * De samme brevene lagt til i ulik rekkefølge gir samme sak (OV-U143, og SL-11 i
+ * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md`). Dagen et brev ble sendt,
+ * avgjør hva det gjelder.
+ *
+ * Noen rekkefølger er vedtatt å gi ulik sak, og prøves derfor ikke mot hverandre: et svar lagt til leses
+ * med det løsningen kjente ved registreringen (MM-U60 punkt 19), et krav byggherren alt har svart på en
+ * senere dag, står når aksepten legges til (OV-U146 punkt 1), og et krav eller en påberopelse sendt før
+ * den siste i saken, blir ikke gjeldende når den legges til (OV-U123 punkt 14 og 15).
+ */
+
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { utledJournal } from '../kommandoer/skriving.ts';
+import { tilbudteLagtTil } from '../kommandoer/handlinger.ts';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { type Krav, type Kravspor, SPOR, type Spor } from '../typer.ts';
+import { kraveneI, svareneI, varsleneI } from '../utledning/bortfallet.ts';
+import { paaberopelsenPaaDagen } from '../utledning/gjeldende.ts';
+import { avsluttetAvTe } from '../utledning/predikater.ts';
+import { sakenPaaDagen } from '../utledning/rettingen.ts';
+import { KJERNE } from '../versjon.ts';
+import { SOM_BREV } from './brevet.ts';
+import {
+  type Data,
+  FRISTKRAV,
+  INNLEGGET,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  tilbud,
+  utenFelt,
+} from './brevsak.ts';
+
+type Sak = ReturnType<typeof sak>;
+/** ID-en til kravet, svaret eller aksepten i hvert brev som er lagt til, etter navnet på brevet. */
+type Ider = Record<string, string>;
+
+interface Brev {
+  part: 'TE' | 'BH';
+  /** Dagen i oktober brevet ble sendt. */
+  dag: number;
+  /** Brevene som må stå i saken før dette legges til. */
+  etter?: readonly string[];
+  kommando: (s: Sak, id: Ider) => Data;
+}
+
+const dato = (dag: number) => `2026-10-${String(dag).padStart(2, '0')}`;
+const alleKrav = (s: Sak, spor: Spor): Krav[] => {
+  const u = s.u();
+  return [...kraveneI(u.bortfalt[spor]), ...kraveneI(u.spor[spor])];
+};
+
+const vederlagskravet =
+  (beloep: number) =>
+  (s: Sak): Data => {
+    const gjeldende = s.u().spor.vederlag.gjeldendeKrav;
+    const [post] = tilbud(beloep).kravposter as Data[];
+    const ny = utenFelt(post, 'betegnelse');
+    const kravposter = gjeldende ? kravposterI(gjeldende).map(({ id }) => ({ id, ...ny })) : [ny];
+    return { type: 'krav', spor: 'vederlag', innhold: { kravposter } };
+  };
+
+const svaret = (s: Sak, spor: Spor, krav: Krav, vurderinger: Data, dag: number): Data => {
+  const paaberopelse =
+    spor === 'forhold' ? krav : paaberopelsenPaaDagen(sakenPaaDagen(s.u(), dato(dag)));
+  const utregning = regnUtSvar(spor, vurderinger, { krav, paaberopelse }, KJERNE.regler);
+  return { type: 'brev', svar: [svar(spor, krav.id, vurderinger, utregning, null)] };
+};
+
+const svaretPaaVederlaget = (s: Sak, krav: string, dag: number): Data => {
+  const kravet = alleKrav(s, 'vederlag').find((k) => k.id === krav)!;
+  const vurdering = { vurdering: 'delvis', godkjent_beloep: 20000, aksepterer: true };
+  const kravposter = kravposterI(kravet).map((p) => ({ gjelder: p.id, ...vurdering }));
+  return svaret(s, 'vederlag', kravet, { kravposter }, dag);
+};
+
+const svaretPaaFristen = (s: Sak, krav: string, dag: number): Data => {
+  const kravet = alleKrav(s, 'frist').find((k) => k.id === krav)!;
+  const vurderinger = medFristen({
+    frist_varsel_ok: true,
+    spesifisert_krav_ok: true,
+    vilkar_oppfylt: true,
+    dager: 10,
+  });
+  return svaret(s, 'frist', kravet, vurderinger, dag);
+};
+
+const aksepten = (spor: Spor, svaret: string): Data => ({
+  type: 'aksept',
+  spor,
+  svar: svaret,
+  regelversjon: KJERNE.regler.versjon,
+});
+
+const fristkravet = (): Data => ({ type: 'krav', spor: 'frist', innhold: FRISTKRAV.innhold });
+
+const avslaget: Brev = {
+  part: 'BH',
+  dag: 5,
+  kommando: (s) => {
+    const vurderinger = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
+    return svaret(s, 'forhold', alleKrav(s, 'forhold')[0], vurderinger, 5);
+  },
+};
+const akseptenAvAvslaget: Brev = {
+  part: 'TE',
+  dag: 6,
+  etter: ['avslaget'],
+  kommando: (_s, id) => aksepten('forhold', id['avslaget']),
+};
+const paaberoptPaaNytt: Brev = {
+  part: 'TE',
+  dag: 10,
+  kommando: () => utenFelt(PAABEROPELSE, 'utdypning'),
+};
+
+const I_VEDERLAGET: Record<string, Brev> = {
+  'første krav': { part: 'TE', dag: 3, kommando: vederlagskravet(125000) },
+  avslaget,
+  'aksepten av avslaget': akseptenAvAvslaget,
+  'andre krav': { part: 'TE', dag: 7, etter: ['første krav'], kommando: vederlagskravet(50000) },
+  'svaret på andre krav': {
+    part: 'BH',
+    dag: 8,
+    etter: ['andre krav', 'avslaget'],
+    kommando: (s, id) => svaretPaaVederlaget(s, id['andre krav'], 8),
+  },
+  'aksepten av beløpet': {
+    part: 'TE',
+    dag: 9,
+    etter: ['svaret på andre krav'],
+    kommando: (_s, id) => aksepten('vederlag', id['svaret på andre krav']),
+  },
+  'påberopt på nytt': paaberoptPaaNytt,
+};
+
+const I_FRISTEN: Record<string, Brev> = {
+  'første krav': { part: 'TE', dag: 3, kommando: fristkravet },
+  avslaget,
+  'aksepten av avslaget': akseptenAvAvslaget,
+  'andre krav': { part: 'TE', dag: 7, etter: ['første krav'], kommando: fristkravet },
+  'svaret på andre krav': {
+    part: 'BH',
+    dag: 8,
+    etter: ['andre krav', 'aksepten av avslaget'],
+    kommando: (s, id) => svaretPaaFristen(s, id['andre krav'], 8),
+  },
+  'påberopt på nytt': paaberoptPaaNytt,
+};
+
+/** Rekkefølgene brevene kan legges til i. */
+function rekkefoelgene(brevene: Record<string, Brev>, lagtTil: string[] = []): string[][] {
+  const igjen = Object.keys(brevene).filter((n) => !lagtTil.includes(n));
+  if (!igjen.length) return [lagtTil];
+  return igjen
+    .filter((n) => (brevene[n].etter ?? []).every((e) => lagtTil.includes(e)))
+    .flatMap((n) => rekkefoelgene(brevene, [...lagtTil, n]));
+}
+
+/** Påberopelsen er sendt fra løsningen 2. oktober, og de andre brevene er sendt og ikke lagt til. */
+function sakenFoer(): Sak {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const [, paaberopelsen] = s.journal;
+  for (let dag = 3; dag <= 12; dag++)
+    s.send('TE', { ...INNLEGGET, gjelder: paaberopelsen.event_id });
+  return s;
+}
+
+/** Legger til brevene, og gir navnene på radene og på kravet, svaret eller aksepten i hver. */
+function leggTil(s: Sak, brevene: Record<string, Brev>, rekken: readonly string[]) {
+  const id: Ider = {};
+  const navn = new Map<string, string>();
+  for (const n of rekken) {
+    const { part, dag, kommando } = brevene[n];
+    const brevet = {
+      ...kommando(s, id),
+      ...SOM_BREV,
+      sendt: dato(dag),
+      dokumentasjon: [randomUUID()],
+    };
+    expect(s.avvisning(part, brevet), `${n} i ${rekken.join(', ')}`).toBeNull();
+    const rad = s.send(part, brevet, true);
+    const data = rad.data as Record<'krav' | 'svar' | 'utsagn', { id: string }[] | undefined>;
+    id[n] = (data.krav?.[0] ?? data.svar?.[0] ?? data.utsagn?.[0])!.id;
+    navn.set(rad.event_id, n).set(id[n], n);
+  }
+  return { id, navn };
+}
+
+/** Det saken sier, med navnene på brevene i stedet for ID-ene. */
+function saken(s: Sak, navn: ReadonlyMap<string, string>) {
+  const u = s.u();
+  expect(u.begrensninger).toEqual([]);
+  const brevet = (x: { dokument: string } | null | undefined) =>
+    x ? (navn.get(x.dokument) ?? 'påberopelsen') : null;
+  const navnet = (id: string | null | undefined) => (id ? (navn.get(id) ?? 'påberopelsen') : null);
+  const elementene = (del: typeof u.spor.forhold) =>
+    [...kraveneI(del), ...svareneI(del), ...del.svarPaaVarsler, ...varsleneI(del)]
+      .map(brevet)
+      .sort();
+  return {
+    forholdAvvist: u.forholdAvvist,
+    forholdAvklart: u.forholdAvklart,
+    avsluttet: avsluttetAvTe(u),
+    utenVirkning: u.utenVirkning.map((x) => navnet(x.element)).sort(),
+    sporene: SPOR.map((n) => ({
+      staar: elementene(u.spor[n]),
+      bortfalt: elementene(u.bortfalt[n]),
+      gjeldendeKrav: brevet(u.spor[n].gjeldendeKrav),
+      gjeldendeSvar: brevet(u.spor[n].gjeldendeSvar),
+      sisteSvar: brevet(u.spor[n].sisteSvar),
+      enighet: navnet(u.spor[n].enighet?.grunnlag.svar),
+      subsidiaer: u.spor[n].subsidiaer,
+    })),
+    bortfallet: Object.entries(u.bortfall)
+      .map(([id, b]) => `${navnet(id)} ${b.art} ${b.fra}`)
+      .sort(),
+    svarene: Object.values(u.svar)
+      .map(({ svar, virkninger }) => ({
+        svaret: brevet(svar),
+        paaberopelse: navnet(svar.paaberopelse),
+        linje: svar.beslutningsgrunnlag.linje,
+        virkninger: virkninger.map((v) => v.virkning),
+      }))
+      .sort((a, b) => a.svaret!.localeCompare(b.svaret!)),
+  };
+}
+
+function lagtTilI(brevene: Record<string, Brev>, rekken: readonly string[]) {
+  const s = sakenFoer();
+  const { navn } = leggTil(s, brevene, rekken);
+  return saken(s, navn);
+}
+
+describe('de samme brevene lagt til i ulik rekkefølge gir samme sak (OV-U143, SL-11)', () => {
+  it.each([
+    ['vederlaget', 'vederlag', I_VEDERLAGET],
+    ['fristen', 'frist', I_FRISTEN],
+  ] as const)(
+    '%s',
+    (_navn, spor, brevene) => {
+      const etterDagen = Object.keys(brevene).sort((a, b) => brevene[a].dag - brevene[b].dag);
+      const fasit = lagtTilI(brevene, etterDagen);
+      // SL-11 og OV-U144 punkt 2 og 3: kravet sendt etter aksepten står med svaret, og det før er falt bort.
+      expect(fasit.sporene[SPOR.indexOf(spor)]).toMatchObject({
+        bortfalt: ['første krav'],
+        gjeldendeKrav: 'andre krav',
+        gjeldendeSvar: 'svaret på andre krav',
+      });
+      // MM-U60 punkt 1: svaret er regnet mot påberopelsen og avslaget som sto da det ble sendt.
+      expect(fasit.svarene).toContainEqual(
+        expect.objectContaining({
+          svaret: 'svaret på andre krav',
+          paaberopelse: 'påberopelsen',
+          linje: expect.stringContaining('subsidiært'),
+        })
+      );
+      const rekkene = rekkefoelgene(brevene);
+      expect(rekkene.length).toBeGreaterThan(20);
+      for (const rekken of rekkene)
+        expect(lagtTilI(brevene, rekken), rekken.join(', ')).toEqual(fasit);
+    },
+    60_000
+  );
+});
+
+describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392, OV-U143)', () => {
+  const foerSvaret = ['første krav', 'avslaget', 'aksepten av avslaget', 'andre krav'];
+  const tilbudt = (s: Sak, spor: Kravspor, dag: number) =>
+    tilbudteLagtTil(s.u(), 'BH', dato(dag), 'BH', KJERNE.regler).some(
+      (h) => h.type === 'svare' && h.spor === spor
+    );
+
+  it.each([
+    ['vederlag', I_VEDERLAGET],
+    ['frist', I_FRISTEN],
+  ] as const)('tilbys i %s også når forholdet alt er påberopt på nytt', (spor, brevene) => {
+    const s = sakenFoer();
+    leggTil(s, brevene, [...foerSvaret, 'påberopt på nytt']);
+    expect(tilbudt(s, spor, 8)).toBe(true);
+    // Kontrollsak: kravet var ikke sendt ennå.
+    expect(tilbudt(s, spor, 6)).toBe(false);
+  });
+
+  it('er ikke forstått når det viser til påberopelsen før den nye og er sendt etter den (MM-U2)', () => {
+    const s = sakenFoer();
+    leggTil(s, I_VEDERLAGET, [...foerSvaret, 'påberopt på nytt', 'svaret på andre krav']);
+    const svaret = s.journal.at(-1)!;
+    const grunnene = (opplysninger: unknown[]) => {
+      const rad = { ...svaret, data: { ...svaret.data, opplysninger } };
+      return utledJournal([...s.journal.slice(0, -1), rad], KJERNE).begrensninger.map(
+        (b) => b.grunn
+      );
+    };
+    const opplysningene = svaret.data.opplysninger as Data[];
+    expect(grunnene(opplysningene), 'kontrollsak').toEqual([]);
+    const grunn = 'svaret viser ikke til en grunnlagsversjon før det';
+    const sendtSenere = opplysningene.map((o) =>
+      o.hva === 'sendt' ? { ...o, dato: dato(11) } : o
+    );
+    expect(grunnene(sendtSenere)).toContain(grunn);
+  });
+
+  it('regnes mot den nye påberopelsen når det er sendt samme dag som den (OV-U104)', () => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, I_VEDERLAGET, [...foerSvaret, 'påberopt på nytt']);
+    const paaberopelsen = (dag: number) => paaberopelsenPaaDagen(sakenPaaDagen(s.u(), dato(dag)));
+    expect(paaberopelsen(10)?.id).toBe(id['påberopt på nytt']);
+    expect(paaberopelsen(9)?.id).toBe(alleKrav(s, 'forhold')[0].id);
+  });
+
+  it.each([
+    ['samme dag som den nye påberopelsen, er rekkefølgen ukjent', 10, true],
+    ['dagen før den nye påberopelsen, er rekkefølgen kjent', 9, false],
+  ])('sendt %s (OV-U104)', (_navn, dag, ukjent) => {
+    const s = sakenFoer();
+    const svaretPaaKravet: Brev = {
+      part: 'BH',
+      dag,
+      kommando: (sak, id) => svaretPaaVederlaget(sak, id['andre krav'], dag),
+    };
+    const { id } = leggTil(s, { ...I_VEDERLAGET, svaret: svaretPaaKravet }, [
+      ...foerSvaret,
+      'påberopt på nytt',
+      'svaret',
+    ]);
+    const paret = { element: id['svaret'], med: id['påberopt på nytt'] };
+    if (ukjent) expect(s.u().sendtSammeDag).toContainEqual(paret);
+    else expect(s.u().sendtSammeDag).not.toContainEqual(paret);
+  });
+});

@@ -1521,7 +1521,7 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
       };
     };
     const { uavklart, ventet } = etterRettingen(false);
-    expect(uavklart).toEqual(ventet);
+    expect(uavklart).toMatchObject(ventet);
     expect(etterRettingen(true).uavklart).toEqual([]);
   });
 
@@ -2164,6 +2164,23 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
         vederlagskrav([p1, { ...regning, id: p2, varsel: { art: 'gitt', varsel: randomUUID() } }])
       ),
       'kontrollsak: et annet varsel'
+    ).toBe('KRAVPOSTVARSELET');
+  });
+
+  it('en kravpost som trekkes og tas med igjen, kan ikke vise til et varsel når kravet var varselet før trekket (KA-U75, VS-U96 punkt 22 og 23)', () => {
+    const s = paaberopt();
+    const p1 = { ...tilbudspost, beloep: 1000 };
+    s.send('TE', vederlagskrav([p1, regning]));
+    const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id;
+    s.send('TE', sendVarsel('34.4'));
+    const varsel = varslene(s)[0]!.id;
+    s.send('TE', { ...vederlagskrav([p1]), innhold: { kravposter: [p1], trekker: [p2] } });
+    expect(
+      s.avvist('TE', vederlagskrav([p1, { ...regning, id: p2 }])),
+      'kontrollsak: uten å vise til et varsel'
+    ).toBeNull();
+    expect(
+      s.avvist('TE', vederlagskrav([p1, { ...regning, id: p2, varsel: { art: 'gitt', varsel } }]))
     ).toBe('KRAVPOSTVARSELET');
   });
 

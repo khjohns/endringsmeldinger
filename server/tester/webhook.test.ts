@@ -22,7 +22,7 @@ import {
   type Webhook,
 } from '../webhook.ts';
 import { medLoggkontekst } from '../logg.ts';
-import { avvisning, opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { avvisning, kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import {
   opprettKjoeretid,
   slettAlle,
@@ -241,7 +241,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('webhooken fra Catenda i SQL Server', () 
     ).recordset;
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('webhook', { maks: 8 });
+    base = await kopierMigrertTestbase('webhook', { maks: 8 });
     kjoeretid = await opprettKjoeretid(base, { maks: 8 });
     lukket = await opprettKjoeretid(base, { maks: 1 });
     await lukket.pool.close();

@@ -164,6 +164,30 @@ it('VS-U110: et nytt svar med «Kom i tide» sendes når innsigelsen etter punkt
   });
 });
 
+it('panelet sier at svaret gir opp innsigelsen etter punkt 34.1.2, også når det særskilte varselet kom for sent (#3454, VS-U100, VS-U137 punkt 12)', async () => {
+  const journal = medVarselOmVederlaget('34.1.3');
+  const besvart = skrevet(journal, 'BH', {
+    type: 'brev',
+    svar: [
+      {
+        spor: 'vederlag',
+        gjelder: varselI(journal),
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger: { hovedkrav_varslet_i_tide: false, varslet_i_tide: true },
+        resultat: {},
+      },
+    ],
+  });
+  await svarskjemaet(besvart);
+  const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
+  expect(panelet).not.toHaveTextContent('Du gir opp innsigelsen');
+  await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
+  await radio('Nei, påløpte utgifter er tapt');
+  expect(panelet).toHaveTextContent(
+    /Du gir opp innsigelsen i brev \d+ om at varselet etter punkt 34.1.2 kom for sent/
+  );
+});
+
 describe('informasjonsflaten i svaret på varselet mens forholdet er ubesvart (GR-U44, U-9 i BF-08)', () => {
   it('«Gå til forholdet» i flaten åpner forholdet (Gemini-reviewet)', async () => {
     const tilForholdet = vi.fn();
@@ -1016,7 +1040,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     });
     await fristskjemaet(brev4);
     expect(
-      screen.getByText(/^Du har gjort gjeldende i brev 3 at varselet kom for sent\./)
+      screen.getByText(/^Du har gjort gjeldende i brev 3 av .+ at varselet kom for sent\./)
     ).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
     expect(screen.getAllByText(/gir opp innsigelsen i brev 3 /).length).toBeGreaterThan(0);

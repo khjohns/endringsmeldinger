@@ -92,9 +92,9 @@ gjør tre ting i denne rekkefølgen, og stopper utrullingen når ett av dem feil
 
 Deretter ruller Bicep ut en ny revisjon av Container App-en. Basen migreres altså før den
 nye koden tar over, og den gamle revisjonen kjører mot den nye basen mens bildene bygges.
-Bare en fil som heter `…_tillegg.sql`, er kontrollert for å tåle det
-([`database.md`](../.claude/rules/database.md)). Med andre filer kan innlogging og sending
-feile til den nye revisjonen kjører, og den gamle starter ikke på nytt.
+Jobben «Forrige versjon mot den nye basen» i CI prøver om den tåler det
+([`database.md`](../.claude/rules/database.md)). Er den rød, kan innlogging og sending feile
+til den nye revisjonen kjører.
 Sjekklisten for en utrulling står i [skillen `utrulling`](../.claude/skills/utrulling/SKILL.md).
 `azd deploy` brukes ikke, fordi bildene og taggen står i `main.bicep`.
 `azd provision --preview` viser hva som endres. Kjør den med `FORHAANDSVISNING=1`
@@ -281,6 +281,8 @@ az sql db show --name <base> --server <tjener> --resource-group <ressursgruppe> 
 date -u +%Y-%m-%dT%H:%M:%S
 # Migrasjonene mellom versjonen som kjører, og den nye
 git diff --name-only --diff-filter=A <commit som kjører> <ny commit> -- database/migrasjoner
+# Prosedyrene, funksjonene og triggerne som er endret mellom dem
+git diff --name-only <commit som kjører> <ny commit> -- database/objekter
 # Loggen fra serveren i den nyeste revisjonen
 az containerapp logs show --name <app> --resource-group <ressursgruppe> --container serveren --tail 100
 ```
@@ -303,9 +305,20 @@ SELECT m.name FROM sys.database_role_members r
 
 ### Bytte tilbake til den forrige versjonen av løsningen
 
-Det går bare når basen passer til den forrige versjonen: når hver migrasjon etter den heter
-`…_tillegg.sql`, eller når basen er gjenopprettet. Ellers avviser migreringen utrullingen, og
-serveren starter ikke.
+**Gå bare tilbake til versjonen som kjørte rett før.** En eldre versjon er ikke prøvd mot basen.
+Den stoppes når basen har fått migrasjoner i to utrullinger etter den, men ikke når en av
+utrullingene var uten en ny migrasjon. Da kan den starte og feile, for eksempel ved innlogging.
+Skal en eldre versjon kjøre, må basen gjenopprettes.
+
+Se også at jobben «Forrige versjon mot den nye basen» er grønn i PR-ene som ble rullet ut.
+
+**Har en utrulling med en ny migrasjon stoppet etter migreringen, eller er den rullet tilbake,**
+teller den likevel. Får neste utrulling også en ny migrasjon, er basen to foran versjonen som
+kjører. Den kan da ikke starte på nytt eller rulles ut igjen, og en feil rettes med en ny
+versjon. Kan den stoppede commiten rulles ut på nytt først, gjelder det ikke.
+
+Har basen en migrasjon den forrige versjonen ikke har, blir prosedyrene stående som i den nye.
+Er bare prosedyrene endret, får basen tilbake teksten fra den forrige versjonen.
 
 Kjør «Utrulling til Azure» fra Actions med «Run workflow» på `main`, og lim inn den forrige
 commiten i feltet `commit` (#3361). Feltet tar en full SHA på 40 tegn for en commit som har vært
@@ -362,7 +375,9 @@ Navnet på basen står i `main.bicep`, så kopien får navnet til basen den erst
 
 5. Start versjonen som passer til basen. Kjører den forrige versjonen fortsatt som nyeste
    revisjon, fordi utrullingen stoppet før Bicep, aktiveres den igjen. Ellers brukes
-   «Bytte tilbake til den forrige versjonen av løsningen».
+   «Bytte tilbake til den forrige versjonen av løsningen». Skal en versjon kjøre som er nyere enn
+   tidspunktet basen er gjenopprettet til, rulles den ut på nytt, så migreringen kjøres. Serveren
+   ser ikke selv om prosedyrene i basen er eldre.
 
    ```sh
    az containerapp revision activate --name <app> --resource-group <ressursgruppe> --revision <forrige revisjon>
