@@ -21,6 +21,7 @@ import {
   type Paaberopelsesskjema,
 } from './nysak';
 import type { Kravvalg } from './vederlagskrav';
+import { vedleggeneI } from './utkastvedlegg';
 import type { Varslingsvalg } from './vederlagsvarsel';
 
 /** Valgene i hvert skjema. */
@@ -77,38 +78,49 @@ export interface SendtBrev {
   type: unknown;
   /** Valgene brevet ble laget av. */
   valg: string;
+  /** Vedleggene kommandoen viser til. */
+  vedlegg: string[];
 }
 
 const tekstenI = (avsnitt: readonly Avsnitt[]) =>
   JSON.stringify(avsnitt.map((a) => [a.laast, a.utdypning ?? null]));
 
 /** Valgene brevet lages av. En opplasting som feilet, er ikke med i brevet. */
-const valgeneI = (x: Pick<Utkast, 'valg'>) =>
+export const valgeneI = (x: Pick<Utkast, 'valg'>) =>
   JSON.stringify(x.valg, (felt, v: unknown) => (felt === 'opplasting' ? undefined : v));
 
 export const sendtBrevet = (
   x: Pick<Utkast, 'valg'>,
-  k: { avsnitt: readonly Avsnitt[]; kommando: Record<string, unknown> },
+  k: {
+    avsnitt: readonly Avsnitt[];
+    kommando: Record<string, unknown>;
+    vedlegg?: ReadonlyMap<string, unknown>;
+  },
   versjon: number
 ): SendtBrev => ({
   versjon,
   tekst: tekstenI(k.avsnitt),
   type: k.kommando.type,
   valg: valgeneI(x),
+  vedlegg: [...(k.vedlegg?.keys() ?? [])].filter((id) => JSON.stringify(k.kommando).includes(id)),
 });
 
 /**
- * Utkastet er sendt: hendelsen rett etter versjonen brevet ble sendt mot, har den samme teksten.
+ * Utkastet er sendt: det første brevet etter versjonen det ble sendt mot, har den samme teksten og
+ * vedleggene. Et varsel gitt før, registreres i raden foran brevet (VS-U53).
  * Har parten endret utkastet etterpå, står det.
  */
 export function erLagret(
   x: Pick<Utkast, 'valg'>,
-  { versjon, tekst, valg }: SendtBrev,
+  { versjon, tekst, valg, vedlegg }: SendtBrev,
   journal: readonly Journalrad[]
 ): boolean {
-  const rad = journal.find((r) => r.versjon === versjon + 1);
-  const avsnitt = rad && brevtekstI(rad);
-  return !!avsnitt && tekstenI(avsnitt) === tekst && valgeneI(x) === valg;
+  const nye = journal.filter((r) => r.versjon > versjon);
+  const nr = nye.findIndex((r) => r.data.brevtekst !== undefined);
+  const avsnitt = nr >= 0 ? brevtekstI(nye[nr]!) : null;
+  if (!avsnitt || tekstenI(avsnitt) !== tekst || valgeneI(x) !== valg) return false;
+  const sendte = vedleggeneI(nye.slice(0, nr + 1).map((r) => r.data));
+  return vedlegg.every((id) => sendte.has(id));
 }
 
 /** Opplastingen går i den åpne fanen, og lagres ikke med utkastet. */

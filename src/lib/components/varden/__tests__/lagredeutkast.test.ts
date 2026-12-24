@@ -3,7 +3,13 @@
  * utkast i CLAUDE.md: fail-closed når brukeren, prosjektet eller siden er ukjent.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { foelgInnlogget, merkInnlogget, UTKASTFORMAT, utkastlager } from '../lagredeutkast';
+import {
+  foelgInnlogget,
+  merkInnlogget,
+  merkUtlogget,
+  UTKASTFORMAT,
+  utkastlager,
+} from '../lagredeutkast';
 
 interface Utkast {
   id: string;
@@ -143,6 +149,33 @@ describe('to faner', () => {
   });
 });
 
+it('en endring fra en annen fane som ikke er tatt inn, står når et annet utkast lagres', () => {
+  lager(...HER).lagre([x('1', 'Riving'), x('2', 'Stillas')]);
+  const [en, to] = [lager(...HER), lager(...HER)];
+  en.les();
+  to.les();
+  const slutt = en.foelg(() => false);
+  to.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
+  const noekkel = Object.keys(localStorage).find((n) => n.endsWith(':1'))!;
+  melde(noekkel);
+  expect(en.nyere('1')).toEqual(x('1', 'Riving av vegg'));
+  expect(en.nyere('2')).toBeNull();
+  en.lagre([x('1', 'Riving'), x('2', 'Stillas i fire uker')]);
+  expect(lest(...HER)).toEqual(
+    expect.arrayContaining([x('1', 'Riving av vegg'), x('2', 'Stillas i fire uker')])
+  );
+  slutt();
+});
+
+it('etter utloggingen leses og lagres ingenting, og utkastene står til neste innlogging', () => {
+  const l = lager(...HER);
+  l.lagre([x('1', 'Riving')]);
+  merkUtlogget();
+  l.lagre([x('1', 'Riving av vegg')]);
+  expect(l.les()).toEqual([]);
+  expect(lest(...HER)).toEqual([x('1', 'Riving')]);
+});
+
 it('uten tilgang til lagringen virker skjemaet som før', () => {
   const l = lager(...HER);
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
@@ -152,7 +185,7 @@ it('uten tilgang til lagringen virker skjemaet som før', () => {
   expect(l.les()).toEqual([]);
 });
 
-it('fanen til den forrige brukeren får beskjed når en annen logger inn, og bare da', () => {
+it('fanen til brukeren får beskjed når brukeren logger ut eller en annen logger inn, og bare da', () => {
   const annen = vi.fn();
   const slutt = foelgInnlogget('bruker-a', annen);
   const loggInn = (bruker: string) => {
@@ -161,12 +194,13 @@ it('fanen til den forrige brukeren får beskjed når en annen logger inn, og bar
   };
   loggInn('bruker-a');
   melde('sak:utkast:x');
-  localStorage.clear();
-  melde('sak:innlogget');
   expect(annen).not.toHaveBeenCalled();
   loggInn('bruker-b');
   expect(annen).toHaveBeenCalledOnce();
+  merkUtlogget();
+  melde('sak:innlogget');
+  expect(annen).toHaveBeenCalledTimes(2);
   slutt();
   loggInn('bruker-c');
-  expect(annen).toHaveBeenCalledOnce();
+  expect(annen).toHaveBeenCalledTimes(2);
 });

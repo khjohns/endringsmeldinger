@@ -16,12 +16,7 @@
     lagreVentende,
     lesVentende,
   } from '#lib/components/varden/ventende.ts';
-  import {
-    fjernUtkast,
-    handlingensIder,
-    lagreUtkast,
-    lesUtkast,
-  } from '#lib/components/varden/utkastet.ts';
+  import { handlingensIder, nySakUtkast } from '#lib/components/varden/utkastet.ts';
   import {
     hentSaksmerkingForNySak,
     lastOppVedleggForNySak,
@@ -32,6 +27,7 @@
   import { kanVaereLagret } from '#lib/kjernesak/forsoek.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 
+  const { data } = $props();
   const prosjektId = $derived(page.params.prosjektId ?? '');
   // Det ventende utkastet følger den innloggede (#1678).
   const brukerId = $derived(page.data.user?.id);
@@ -39,7 +35,8 @@
   // kommando-ID-en gjelder handlingen, også etter ny innlasting når utfallet var usikkert
   // (#418, #1526 punkt 1), og når skjemaet åpnes fra utkastet i en ny fane (#1508).
   const ventende = $derived(lesVentende(brukerId, prosjektId));
-  const lagret = $derived(lesUtkast(brukerId, prosjektId));
+  const utkastet = $derived(data.part === 'TE' ? nySakUtkast(brukerId, prosjektId) : null);
+  const lagret = $derived(utkastet?.les() ?? null);
   const { sakId, kommandoId } = $derived(
     handlingensIder(ventende, lagret, () => ({
       sakId: crypto.randomUUID(),
@@ -52,7 +49,7 @@
     try {
       const svar = await sendNySak(prosjektId, kommandoId)(nySak);
       fjernVentende(brukerId, prosjektId);
-      fjernUtkast(brukerId, prosjektId);
+      utkastet?.fjern();
       return svar;
     } catch (feil) {
       const utfall = kanVaereLagret(feil, gjentak) ? 'usikkert' : 'avvist';
@@ -60,6 +57,14 @@
       throw feil;
     }
   });
+  // Er påberopelsen sendt eller forkastet i en annen fane, er det ikke noe å fylle ut her. Et forsøk
+  // herfra med usikkert utfall står.
+  $effect(() =>
+    utkastet?.naarDetErBorte(() => {
+      if (!lesVentende(brukerId, prosjektId)?.forsok)
+        goto(resolve('/[prosjektId]', { prosjektId }));
+    })
+  );
   const vedleggForNySak: VedleggForNySak = $derived({
     lastOpp: (fil) => lastOppVedleggForNySak(fil, prosjektId),
     slett: (vedleggId) => slettVedleggForNySak(vedleggId, prosjektId),
@@ -90,11 +95,10 @@
           goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
             state: { nySakSendt: true },
           })}
-        onendret={(utfylling) =>
-          lagreUtkast(brukerId, prosjektId, { sakId, kommandoId, utfylling })}
+        onendret={(utfylling) => utkastet?.lagre({ sakId, kommandoId, utfylling })}
         onavbrutt={() => {
           fjernVentende(brukerId, prosjektId);
-          fjernUtkast(brukerId, prosjektId);
+          utkastet?.fjern();
           goto(resolve('/[prosjektId]', { prosjektId }));
         }}
       />

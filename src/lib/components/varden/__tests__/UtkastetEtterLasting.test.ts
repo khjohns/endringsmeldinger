@@ -214,6 +214,65 @@ it('en opplasting går i sin egen fane, også når utkastet er åpent i en annen
   await waitFor(() => expect(localStorage.getItem(key)).toMatch(/eposten/));
 });
 
+describe('når utkastet endres i en annen fane mens brevkontrollen er åpen', () => {
+  async function medBrevkontrollen() {
+    const d = demoen();
+    const kjernesak = await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    await trykk(HOVEDLINJER.seBrevet);
+    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    const endre = () => {
+      const newValue = localStorage.getItem(key)!.replaceAll('Riving', 'Riving av vegg');
+      localStorage.setItem(key, newValue);
+      dispatchEvent(new StorageEvent('storage', { key, newValue }));
+    };
+    return { kjernesak, endre };
+  }
+
+  it('går totalentreprenøren tilbake til skjemaet med det nye', async () => {
+    const { endre } = await medBrevkontrollen();
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    endre();
+    const krevd = await screen.findByRole('region', { name: /Vederlagsjustering.*pkt\./ });
+    expect(krevd).toHaveTextContent(/Riving av vegg/);
+  });
+
+  it('står det nye som et utkast når brevet er sendt fra fanen som hadde fokus', async () => {
+    const { kjernesak, endre } = await medBrevkontrollen();
+    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+    endre();
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await trykk('Send til byggherren');
+    await screen.findByText('Brevet er sendt til byggherren.');
+    expect(JSON.stringify(kjernesak.journal.at(-1)!.data)).not.toMatch(/Riving av vegg/);
+    await waitFor(() => expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/));
+    await trykk('Tilbake til saken');
+    expect(harUtkast()).toBe(true);
+  });
+});
+
+it('utkastet følger ikke med når parten får den andre kontraktssiden i den åpne siden', async () => {
+  const d = demoen();
+  let part: Part = 'TE';
+  const hent: Oppsett['hent'] = async (...a) => ({ ...(await d.hent!(...a)), part });
+  const kjernesak = await aapne({ ...fraDemoen(d, 'TE'), part: undefined, hent }, 'vederlag');
+  await fyllUtKravet();
+  await trykk(HOVEDLINJER.seBrevet);
+  await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+  part = 'BH';
+  await kjernesak.last();
+  expect(kjernesak.part).toBe('BH');
+  await waitFor(() =>
+    expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull()
+  );
+  expect(screen.queryAllByText(/Riving/)).toEqual([]);
+  expect(harUtkast()).toBe(false);
+  part = 'TE';
+  await kjernesak.last();
+  await waitFor(() => expect(harUtkast()).toBe(true));
+});
+
 describe('et utkast som er sendt, er borte', () => {
   it('når brevet er sendt', async () => {
     const d = demoen();
@@ -222,6 +281,35 @@ describe('et utkast som er sendt, er borte', () => {
     await sendBrevet();
     await screen.findByText('Brevet er sendt til byggherren.');
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    expect(harUtkast()).toBe(false);
+  });
+
+  it('når kravet med et varsel gitt før er lagret, men svaret ikke kom fram (VS-U53)', async () => {
+    const d = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', 'TE');
+    const uteblir: Oppsett['send'] = async (...a) => {
+      await d.send(...a);
+      throw new ApiError(0, NETTFEIL);
+    };
+    const kjernesak = await aapne(fraDemoen(d, 'TE', uteblir), 'vederlag');
+    const foer = kjernesak.versjon!;
+    await trykk('Oppdater kravet');
+    await trykk('Legg til kravpost');
+    await skriv('Beskrivelse av posten', 'Tetting');
+    await radio(/^Enhetspriser/);
+    await radio('Justerte');
+    await trykk('Ferdig');
+    await trykk('Varselet er gitt før');
+    await radio('E-post');
+    await skriv('Datoen det ble sendt', '2026-09-28');
+    await skriv('Kort beskrivelse av varselet', 'Varsel om justerte enhetspriser.');
+    await fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' })] },
+    });
+    await screen.findByText('varsel.pdf');
+    await sendBrevet();
+    await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+    const paaNytt = await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    expect(paaNytt.versjon).toBe(foer + 2);
     expect(harUtkast()).toBe(false);
   });
 

@@ -2,15 +2,20 @@
  * TEs påbegynte påberopelse lagres i nettleseren per bruker og prosjekt (svaret 2A i #1450,
  * punkt 1, 3 og 5 i #1508). Utkastet er ingen sak (KT-U11).
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { merkInnlogget } from '#lib/components/varden/lagredeutkast.ts';
 import {
-  fjernUtkast,
   handlingensIder,
-  lagreUtkast,
-  lesUtkast,
+  nySakUtkast,
+  type LagretUtkast,
 } from '#lib/components/varden/utkastet.ts';
 import type { Utfylling } from '#lib/components/varden/nysak.ts';
+
+type Bruker = string | undefined;
+const lesUtkast = (bruker: Bruker, prosjekt: string) => nySakUtkast(bruker, prosjekt).les();
+const lagreUtkast = (bruker: Bruker, prosjekt: string, x: LagretUtkast) =>
+  nySakUtkast(bruker, prosjekt).lagre(x);
+const fjernUtkast = (bruker: Bruker, prosjekt: string) => nySakUtkast(bruker, prosjekt).fjern();
 
 beforeEach(() => merkInnlogget('bruker-a'));
 afterEach(() => localStorage.clear());
@@ -44,6 +49,23 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
     lagreUtkast(undefined, 'p1', utkast);
     expect(localStorage.length).toBe(1);
     expect(lesUtkast(undefined, 'p1')).toBeNull();
+  });
+
+  it('kommer ikke tilbake fra et skjema som er åpent i en annen fane når påberopelsen er sendt', () => {
+    lagreUtkast('bruker-a', 'p1', utkast);
+    const annenFane = nySakUtkast('bruker-a', 'p1');
+    annenFane.les();
+    const erBorte = vi.fn();
+    const slutt = annenFane.naarDetErBorte(erBorte);
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    dispatchEvent(new StorageEvent('storage', { key, newValue: localStorage.getItem(key) }));
+    expect(erBorte).not.toHaveBeenCalled();
+    fjernUtkast('bruker-a', 'p1');
+    annenFane.lagre({ ...utkast, utfylling: { ...utfylling, tittel: 'Teglforblending' } });
+    expect(lesUtkast('bruker-a', 'p1')).toBeNull();
+    dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
+    expect(erBorte).toHaveBeenCalledOnce();
+    slutt?.();
   });
 
   it('fjernes når påberopelsen er sendt eller utkastet forkastes (punkt 3)', () => {

@@ -10,7 +10,7 @@ import type { VedleggForNySak } from './nysak';
 import { MOTTATT } from './tekster';
 
 /** ID-ene til vedleggene i `verdi`, uansett hvor de står. */
-function vedleggeneI(verdi: unknown, funnet = new Set<string>()): Set<string> {
+export function vedleggeneI(verdi: unknown, funnet = new Set<string>()): Set<string> {
   if (typeof verdi !== 'object' || verdi === null) return funnet;
   if ('vedlegg_id' in verdi && typeof verdi.vedlegg_id === 'string') funnet.add(verdi.vedlegg_id);
   for (const x of Object.values(verdi)) vedleggeneI(x, funnet);

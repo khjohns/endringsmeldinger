@@ -1,3 +1,4 @@
+import { merkUtlogget } from '#lib/components/varden/lagredeutkast.ts';
 import { API_BASE_URL, apiFetch, ApiError, clearCsrfToken } from './client';
 
 export interface AuthUser {
@@ -30,5 +31,6 @@ export async function logout(): Promise<void> {
   } catch {
     // Uten tilgang til lagringen er ingenting lagret der.
   }
+  merkUtlogget();
   window.location.replace('/login');
 }

@@ -60,6 +60,7 @@ SendtBrev
   tekst: string
   type: unknown
   valg: string
+  vedlegg: [string]
   versjon: number
 
 UtkastAv<"vederlagssvar">

@@ -28,6 +28,20 @@ it('utkastet er sendt også når en opplasting feilet i skjemaet', () => {
   expect(erLagretMed({ valg: valg([]) }, brevet, medVederlag)).toBe(true);
 });
 
+it('utkastet er sendt når et varsel gitt før er registrert i raden foran brevet (VS-U53)', () => {
+  const dokumentet = { ...siste, data: { dokumentasjon: [{ vedlegg_id: 'v-1' }] } };
+  const kravet = { ...siste, versjon: siste.versjon + 1 };
+  const brevet = { ...sendt, vedlegg: ['v-1'] };
+  const journalen = [...medGrunnlag, dokumentet, kravet] as Journalrad[];
+  expect(erLagret(brevet, journalen)).toBe(true);
+});
+
+it('utkastet står når en kollega har sendt et brev med den samme teksten og et annet vedlegg', () => {
+  const kollegaens = { ...siste, data: { ...siste.data, dokumentasjon: [{ vedlegg_id: 'v-2' }] } };
+  const mitt = { ...sendt, vedlegg: ['v-1'] };
+  expect(erLagret(mitt, [...medGrunnlag, kollegaens] as Journalrad[])).toBe(false);
+});
+
 it.each([
   ['ingen hendelse er kommet til', sendt, medGrunnlag],
   [

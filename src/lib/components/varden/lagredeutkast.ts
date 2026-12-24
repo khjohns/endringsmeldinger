@@ -39,9 +39,12 @@ export interface Utkastlager<T extends { id: string }> {
   behold(id: string): void;
   /**
    * Kaller `naar` med et utkast som er endret i en annen fane, eller `null` når det er borte der.
-   * Gir funksjonen som slutter å følge med.
+   * Svarer den `false`, er endringen ikke tatt inn, og `lagre` skriver ikke over den før parten
+   * endrer utkastet her. Gir funksjonen som slutter å følge med.
    */
-  foelg(naar: (id: string, utkast: T | null) => void): () => void;
+  foelg(naar: (id: string, utkast: T | null) => false | void): () => void;
+  /** Utkastet slik en annen fane har lagret det, når endringen ikke er tatt inn her. */
+  nyere(id: string): T | null;
 }
 
 const UTKAST = 'sak:utkast:';
@@ -59,13 +62,22 @@ export function merkInnlogget(brukerId: string) {
   }
 }
 
+/** Brukeren har logget ut. Utkastene står, men ingen fane leser eller lagrer dem. */
+export function merkUtlogget() {
+  try {
+    localStorage.removeItem(INNLOGGET);
+  } catch {
+    // Uten tilgang til lagringen er ingenting lagret der.
+  }
+}
+
 /**
- * Kaller `naar` når en annen enn `brukerId` logger inn i en annen fane. Fanen har da utkastet til
- * `brukerId` på skjermen, men sesjonen til den andre. Gir funksjonen som slutter å følge med.
+ * Kaller `naar` når `brukerId` logger ut, eller en annen logger inn, i en annen fane. Fanen har da
+ * fortsatt utkastet til `brukerId` på skjermen. Gir funksjonen som slutter å følge med.
  */
 export function foelgInnlogget(brukerId: string, naar: () => void): () => void {
   const endret = ({ key, newValue }: StorageEvent) => {
-    if (key === INNLOGGET && newValue !== null && newValue !== brukerId) naar();
+    if (key === INNLOGGET && newValue !== brukerId) naar();
   };
   addEventListener('storage', endret);
   return () => removeEventListener('storage', endret);
@@ -135,7 +147,7 @@ export function utkastlager<T extends { id: string }>(
     }
   }
 
-  function foelg(naar: (id: string, utkast: T | null) => void) {
+  function foelg(naar: (id: string, utkast: T | null) => false | void) {
     const endret = ({ key, newValue }: StorageEvent) => {
       if (!key?.startsWith(prefiks)) return;
       const id = key.slice(prefiks.length);
@@ -145,14 +157,24 @@ export function utkastlager<T extends { id: string }>(
       }
       const lagret = tolk(newValue);
       if (lagret?.format !== UTKASTFORMAT || !erInnlogget()) return;
-      sist.set(id, JSON.stringify(lagret.utkast));
-      naar(id, lagret.utkast as T);
+      const tekst = JSON.stringify(lagret.utkast);
+      if (naar(id, lagret.utkast as T) !== false) sist.set(id, tekst);
     };
     addEventListener('storage', endret);
     return () => removeEventListener('storage', endret);
   }
 
-  return { les, lagre, fjern, behold: (id) => void sist.delete(id), foelg };
+  function nyere(id: string): T | null {
+    try {
+      const lagret = tolk(localStorage.getItem(prefiks + id));
+      if (!sist.has(id) || lagret?.format !== UTKASTFORMAT || !erInnlogget()) return null;
+      return JSON.stringify(lagret.utkast) === sist.get(id) ? null : (lagret.utkast as T);
+    } catch {
+      return null;
+    }
+  }
+
+  return { les, lagre, fjern, behold: (id) => void sist.delete(id), foelg, nyere };
 }
 
 function tolk(tekst: string | null): Lagret | null {
