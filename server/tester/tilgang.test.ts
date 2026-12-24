@@ -910,6 +910,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.vedlegg_i_levering',
         'koe_api.vedleggsinnhold',
         'koe_drift.antall_brev_ikke_levert',
+        'koe_drift.brev_etter_tidspunkt',
       ]);
     });
 
