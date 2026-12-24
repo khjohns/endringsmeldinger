@@ -453,7 +453,7 @@ async function utfoerHendelse(
       );
       return true;
     } else {
-      await registrerUventetFeil(avh.datalag, rad, sted, feil);
+      await registrerUventetFeil(avh.datalag, rad, sted, feil, foerEndring);
       return true;
     }
   }
@@ -464,7 +464,7 @@ async function utfoerHendelse(
     // Koblingen er endret etter oppslaget. Et nytt forsøk slår opp prosjektet på nytt.
     if (feilnummer(feil) !== ANNET_BOARD) {
       if (forbigaaende(feil) || feil instanceof TaptLease) throw feil;
-      await registrerUventetFeil(avh.datalag, rad, sted, feil);
+      await registrerUventetFeil(avh.datalag, rad, sted, feil, foerEndring);
       return true;
     }
     loggFeil('Hendelsen i innboksen prøves igjen senere', feil, 'warn');
@@ -480,9 +480,11 @@ async function registrerUventetFeil(
   datalag: Pool,
   rad: Innkommende,
   sted: Partial<Behandling>,
-  feil: unknown
+  feil: unknown,
+  foerEndring: () => void
 ) {
   loggFeil('Hendelsen i innboksen feilet uventet', feil, 'warn');
+  foerEndring();
   const utfall = await registrerBehandling(datalag, rad, {
     ...sted,
     utfall: 'feilet',
