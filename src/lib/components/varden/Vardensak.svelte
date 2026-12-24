@@ -1117,9 +1117,6 @@
     void leggesTil;
     untrack(() => {
       for (const x of utkastene) if (!erLaast(x)) foelgSaken(x);
-      // Brevet er laget mot saken slik den var.
-      if (arbeid.art === 'kontroll' && !kjernesak.sender && !kjernesak.venterPaa(arbeid.kommando))
-        if (arbeid.versjon !== kjernesak.versjon) void byggPaaNytt(arbeid);
     });
   });
   /** Et utkast vises bare når skjemaet for det kan åpnes nå. */
@@ -2065,6 +2062,7 @@
           onsending={(paagaar) => (paagaar ? (sendes = k) : sendingenErFerdig(k))}
           onsendt={() => sendt(k)}
           onavvist={() => byggPaaNytt(k)}
+          utdatert={k.versjon !== kjernesak.versjon}
         />
       {:else if aktivt}
         <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->

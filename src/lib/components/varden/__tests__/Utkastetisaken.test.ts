@@ -145,6 +145,8 @@ describe('utkastet som står åpent når saken endres', () => {
     await trykk(HOVEDLINJER.seBrevet);
     await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
     await endre(medHoeyereKrav);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await trykk('Send til byggherren');
     await screen.findByText(MOTTATT.sakenEndret);
     expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
     expect(document.querySelector('form')!.textContent!.replace(/\s/g, ' ')).toContain('300 000');
