@@ -1,0 +1,55 @@
+{
+  "id": "BF-92",
+  "tittel": "Omlegging av kummene",
+  "brukerhistorie": "Prøve for #3486.",
+  "status": "kjørbar",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Prøve for #3486."
+  },
+  "steg": [
+    {
+      "handling": "krav",
+      "spor": "forhold",
+      "hovedkategori": "endring",
+      "underkategori": "irregulaer_endring",
+      "dato": "2026-10-01",
+      "navn": "K-g1",
+      "utdypning": "Byggherren påla ny plassering av kummene 1. oktober 2026."
+    },
+    {
+      "handling": "krav",
+      "spor": "vederlag",
+      "belop": 50000,
+      "navn": "K-v1"
+    },
+    {
+      "handling": "krav",
+      "spor": "frist",
+      "navn": "K-f1",
+      "frister": [
+        {
+          "frist_id": 1,
+          "dager": 20
+        }
+      ],
+      "utdypning": "Omleggingen av kummene stanser grunnarbeidet i 20 dager."
+    }
+  ],
+  "kontrollpunkter": [
+    {
+      "id": "svar",
+      "part": "BH",
+      "etter": 3,
+      "beskrivelse": "Forholdet er ikke besvart",
+      "kontroller": [],
+      "forstaaelse": []
+    }
+  ],
+  "bevis_saker": [],
+  "visninger": [
+    "demoruta",
+    "varden"
+  ],
+  "endringer": []
+}

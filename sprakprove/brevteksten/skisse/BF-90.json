@@ -1,0 +1,76 @@
+{
+  "id": "BF-90",
+  "tittel": "Omlegging av kummene",
+  "brukerhistorie": "Prøve for #3486.",
+  "status": "kjørbar",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Prøve for #3486."
+  },
+  "steg": [
+    {
+      "handling": "krav",
+      "spor": "forhold",
+      "hovedkategori": "endring",
+      "underkategori": "irregulaer_endring",
+      "dato": "2026-10-01",
+      "navn": "K-g1",
+      "utdypning": "Byggherren påla ny plassering av kummene 1. oktober 2026."
+    },
+    {
+      "handling": "krav",
+      "spor": "vederlag",
+      "belop": 50000,
+      "navn": "K-v1"
+    },
+    {
+      "handling": "krav",
+      "spor": "frist",
+      "navn": "K-f1",
+      "frister": [
+        {
+          "frist_id": 1,
+          "dager": 20
+        }
+      ],
+      "utdypning": "Omleggingen av kummene stanser grunnarbeidet i 20 dager."
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-05"
+    },
+    {
+      "handling": "brev",
+      "navn": "D4",
+      "svar": [
+        {
+          "spor": "forhold",
+          "navn": "S-g1",
+          "resultat": "avslaatt",
+          "varslet_i_tide": false,
+          "utdypning": "Plasseringen følger av tegning K-102. Varselet kom fire dager etter pålegget."
+        }
+      ]
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-06"
+    }
+  ],
+  "kontrollpunkter": [
+    {
+      "id": "svar",
+      "part": "BH",
+      "etter": 6,
+      "beskrivelse": "BH skal svare på fristkravet",
+      "kontroller": [],
+      "forstaaelse": []
+    }
+  ],
+  "bevis_saker": [],
+  "visninger": [
+    "demoruta",
+    "varden"
+  ],
+  "endringer": []
+}
