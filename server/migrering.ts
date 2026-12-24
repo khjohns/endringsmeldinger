@@ -492,6 +492,21 @@ async function anvendObjekter(
   ).recordset)
     mottakere.set(navn, [...(mottakere.get(navn) ?? []), mottaker]);
   const endret: string[] = [];
+  const medFil = new Set(objekter.map((o) => o.navn));
+  // Et objekt kan først slettes når det som er bundet til det, er slettet.
+  const slettUtenFil = async (): Promise<void> => {
+    for (;;) {
+      const uten = (await ubundne()).filter((r) => !medFil.has(r.navn));
+      if (!uten.length) return;
+      for (const { navn, art } of uten) {
+        await kjoerSatser(egen, runnerens, `${navn}.sql`, [`DROP ${art} ${navn};`]);
+        endret.push(`${navn}.sql`);
+      }
+    }
+  };
+  // Først, fordi en tabell bare kan ha én INSTEAD OF-trigger for hver handling, og til slutt,
+  // fordi den nye teksten kan ha løst en binding.
+  await slettUtenFil();
   for (const o of objekter) {
     const har = mottakere.get(o.navn) ?? [];
     const skal = o.mottakere.map((m) => `[${m}]`);
@@ -504,16 +519,8 @@ async function anvendObjekter(
     await kjoerSatser(egen, runnerens, o.filnavn, satser);
     endret.push(o.filnavn);
   }
-  // Et objekt kan først slettes når det som er bundet til det, er slettet.
-  const medFil = new Set(objekter.map((o) => o.navn));
-  for (;;) {
-    const uten = (await ubundne()).filter((r) => !medFil.has(r.navn));
-    if (!uten.length) return endret;
-    for (const { navn, art } of uten) {
-      await kjoerSatser(egen, runnerens, `${navn}.sql`, [`DROP ${art} ${navn};`]);
-      endret.push(`${navn}.sql`);
-    }
-  }
+  await slettUtenFil();
+  return endret;
 }
 
 /**
@@ -560,14 +567,15 @@ async function anvend(
   } catch (feil) {
     // COMMIT kan ha nådd basen selv om svaret gikk tapt (#928 p2).
     const svar = await committet(egen, runnerens);
-    if (!svar)
+    // Uten `cause`, så `migrer.ts` logger meldingen.
+    if (svar === undefined)
       throw new MigreringAvvist(
-        `COMMIT: ${somSetning(feil)} ` +
-          (svar === undefined
-            ? 'Om migreringen er lagret, kunne ikke leses. Kjør den på nytt. Det som er lagret, hoppes over.'
-            : 'Ingenting er lagret.'),
-        { cause: feil }
+        'Svaret på COMMIT gikk tapt. Om migreringen er lagret, kunne ikke leses. Kjør den på nytt. Det som er lagret, hoppes over.'
       );
+    if (!svar)
+      throw new MigreringAvvist(`COMMIT: ${somSetning(feil)} Ingenting er lagret.`, {
+        cause: feil,
+      });
   }
   return kjoert;
 }

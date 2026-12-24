@@ -192,6 +192,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
     expect(await katalogen()).toEqual(foer);
   });
 
+  it('en trigger som får et nytt navn, erstatter den gamle', async () => {
+    const gammel = finn('koe.hendelse_uforanderlig');
+    const navn = 'koe.hendelse_ny';
+    const ny = {
+      ...gammel,
+      navn,
+      filnavn: `${navn}.sql`,
+      modul: gammel.modul.replace(gammel.navn, navn),
+    };
+    const nye = objekter.map((o) => (o === gammel ? ny : o));
+    expect(await migrer(base.pool, migrasjoner, nye)).toEqual([gammel.filnavn, ny.filnavn]);
+    expect(await migrer(base.pool, migrasjoner, objekter)).toEqual([ny.filnavn, gammel.filnavn]);
+  });
+
   it('feiler én fil, er ingen av dem anvendt, heller ikke migrasjonen, og filen er nevnt', async () => {
     const foer = await katalogen();
     const lest = { ...LEST, modul: LEST.modul.replace('ORDER BY versjon', '') };

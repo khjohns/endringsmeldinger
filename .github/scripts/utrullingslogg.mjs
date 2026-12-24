@@ -40,7 +40,7 @@ const SETNINGER = new RegExp(
     'Ingenting er lagret\\.',
     'Fila committet runnerens transaksjon, så det som er gjort før COMMIT, er lagret uten historikkraden for fila\\.',
     'Tilstanden etter feilen kunne ikke leses, så det som er gjort før en COMMIT i fila, kan være lagret\\.',
-    'Om migreringen er lagret, kunne ikke leses\\. Kjør den på nytt\\. Det som er lagret, hoppes over\\.',
+    'Svaret på COMMIT gikk tapt\\. Om migreringen er lagret, kunne ikke leses\\. Kjør den på nytt\\. Det som er lagret, hoppes over\\.',
   ].join('|'),
   'g'
 );

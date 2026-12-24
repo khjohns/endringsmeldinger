@@ -89,6 +89,15 @@ def test_fila_migreringen_stoppet_paa_vises_uten_det_basen_svarte():
     }
 
 
+def test_et_ukjent_utfall_av_commit_vises():
+    aarsak = (
+        "Svaret på COMMIT gikk tapt. Om migreringen er lagret, kunne ikke leses. "
+        "Kjør den på nytt. Det som er lagret, hoppes over."
+    )
+    assert aarsak in (ROT / "server" / "migrering.ts").read_text(encoding="utf-8")
+    assert json.loads(_filtrer(_post("Migreringen ble avvist", aarsak=aarsak)))["aarsak"] == aarsak
+
+
 def test_filene_til_objektene_vises_som_migrasjonene():
     ut = _filtrer(_post("Migreringen er fullført", antall=2, filer=[FIL, OBJEKT, f"{GRUPPE}.sql"]))
     assert json.loads(ut) == {"sted": "Migreringen er fullført", "antall": 2, "filer": [FIL, OBJEKT]}

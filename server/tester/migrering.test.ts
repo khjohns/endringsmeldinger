@@ -788,6 +788,17 @@ BEGIN TRANSACTION;`,
     expect(await tabeller()).toEqual([]);
   });
 
+  it('brytes forbindelsen under COMMIT, sier avvisningen at utfallet ikke er kjent (#3435)', async () => {
+    // Forbindelsen har ikke tilstanden etter NOEXEC, som når den er brutt.
+    commitFeiler('COMMIT; SET NOEXEC ON;');
+    const m = mappe({ [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);' });
+    const feil = await migrer(base.pool, lesMigrasjoner(m)).catch((f: unknown) => f);
+    expect(feil).toBeInstanceOf(MigreringAvvist);
+    expect((feil as Error).message).toMatch(/^Svaret på COMMIT gikk tapt\. .* Kjør den på nytt\./);
+    // `migrer.ts` logger bare meldingen når feilen ikke har en årsak utenfra.
+    expect((feil as Error).cause).toBeUndefined();
+  });
+
   it('lagrer versjonen, filnavnet og sha256 av hele fila', async () => {
     const m = mappe({ [A]: '-- en kommentar\nCREATE TABLE dbo.prove_a (id int NOT NULL);' });
     const [fil] = lesMigrasjoner(m);
