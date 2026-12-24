@@ -24,13 +24,11 @@ import {
 import { FRYSING_I_FORHOLDET } from '../spor/forhold/frysing.ts';
 import { FRYSING_I_VEDERLAGET } from '../spor/vederlag/frysing.ts';
 import { FRYSING_I_FRISTEN } from '../spor/frist/frysing.ts';
-import { erKravpostvarselhjemmel, erVederlagsvarselhjemmel } from '../typer.ts';
 import type {
   Enighetsgrunnlag,
   Innsigelseshjemmel,
   Kravpostvarselhjemmel,
   Krav,
-  Kravpost,
   Spor,
   Standpunkt,
   Standpunktsvirkning,
@@ -79,6 +77,14 @@ export interface InnsigelseFoer {
   dokument: string;
 }
 
+/**
+ * Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`), og `uavklart`: innsigelsene byggherren
+ * må ta stilling til om også gjelder en annen kravpost (`uavklarteInnsigelser`, VS-U132 punkt 2).
+ */
+export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
+  readonly uavklart: readonly InnsigelseFoer[];
+}
+
 /** OV-U120: kravposten `gjelder` har det eldre kravet i dokumentet `dokument` som varsel. */
 export interface VarselIEtEldreKrav {
   gjelder: string;
@@ -111,67 +117,6 @@ export function utenStandpunkterForanEldreKrav<T extends Pick<Svar, 'dokument' |
   return s.standpunkter.some(gjelderIkke)
     ? { ...s, standpunkter: s.standpunkter.filter((p) => !gjelderIkke(p)) }
     : s;
-}
-
-/**
- * Byggherrens siste standpunkt til varselet etter § 34.3.3 eller § 34.4 for hver kravpost, og til
- * varselet etter § 34.1.2 og § 34.1.3, i `svarene`: svarene på vederlaget med virkning, med dagen
- * hvert ble sendt, om brevet er lagt til og om svaret gjelder et varsel som står alene. Svarene
- * leses i rekkefølgen de ble sendt (VS-U87 punkt 8–12, 30–34, OV-U103–OV-U105). `dokument` er
- * brevet innsigelsen først ble gjort gjeldende i (punkt 6). Et standpunkt i svaret på et varsel som
- * står alene, gjelder varselet og hver kravpost i `poster` som viser til det (punkt 34, VS-U79).
- * Etter § 34.1.2 og § 34.1.3 leses bare en innsigelse som først står i svaret på varselet (punkt
- * 34), eller i et svar på kravversjonen det nye svaret gjelder (`paaKravet`, punkt 9 og 10, #3207).
- * Om den også står mot en senere kravversjon, er ikke avgjort (E11). Kommandoen og brevteksten
- * leser dem herfra.
- */
-export function sisteStandpunktTilVarslene(
-  svarene: {
-    s: Pick<Svar, 'dokument' | 'standpunkter'>;
-    dag: string;
-    lagtTil: boolean;
-    paaVarselet: boolean;
-    paaKravet: boolean;
-  }[],
-  poster: readonly Pick<Kravpost, 'id' | 'varsel'>[]
-): StandpunktTilVarselet[] {
-  const siste = new Map<string, StandpunktTilVarselet & { dag: string; lagtTil: boolean }>();
-  const sendt = [...svarene].sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
-  for (const { s, dag, lagtTil, paaVarselet, paaKravet } of sendt)
-    for (const p of s.standpunkter) {
-      if (p.art !== 'rettidighet' || !erVederlagsvarselhjemmel(p.hjemmel)) continue;
-      const kravpost = erKravpostvarselhjemmel(p.hjemmel);
-      const gjelder = [
-        p.gjelder,
-        ...(kravpost
-          ? poster.flatMap((x) =>
-              x.varsel?.art === 'gitt' && x.varsel.varsel === p.gjelder ? [x.id] : []
-            )
-          : []),
-      ];
-      for (const g of gjelder) {
-        const noekkel = `${p.hjemmel} ${g}`;
-        const foer = siste.get(noekkel);
-        if (foer && !foer.iTide && foer.dag === dag && (foer.lagtTil || lagtTil)) continue;
-        // VS-U77 punkt 6.
-        const gjentatt = foer && !foer.iTide && !p.iTide;
-        if (!kravpost && !paaVarselet && !paaKravet && !p.iTide && !gjentatt) continue;
-        siste.set(noekkel, {
-          gjelder: g,
-          hjemmel: p.hjemmel,
-          iTide: p.iTide,
-          dokument: gjentatt ? foer.dokument : s.dokument,
-          dag,
-          lagtTil,
-        });
-      }
-    }
-  return [...siste.values()].map(({ gjelder, hjemmel, iTide, dokument }) => ({
-    gjelder,
-    hjemmel,
-    iTide,
-    dokument,
-  }));
 }
 
 /**
@@ -251,6 +196,18 @@ export function innsigelserSvaretLesesMed(
       h !== '33.6.1' &&
       hjemmelenGjelder(h, lagtTil.paaberopelse, lagtTil.regler)
   );
+}
+
+/**
+ * VS-U132 punkt 4: svaret sier ikke noe om varselet for en kravpost byggherren må ta stilling til
+ * (`uavklart`), så den er fortsatt ikke avklart.
+ */
+export function tierOmUavklart(
+  svar: Svarinnhold,
+  krav: Krav | null | undefined,
+  uavklart: readonly InnsigelseFoer[]
+): boolean {
+  return innsigelserSvaretLesesMed(svar, krav, uavklart).length > 0;
 }
 
 /**

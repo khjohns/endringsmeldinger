@@ -17,6 +17,7 @@
  * `omstarter.json`. Etter første ekte sak avviser vakten det.
  */
 
+import { bortfalletISporet } from '../utledning/bortfallet.ts';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -177,7 +178,7 @@ export function lesningen(u: Utledning): Record<string, unknown> {
             krav: u.spor[n].gjeldendeKrav?.id,
             svar: u.spor[n].gjeldendeSvar?.id,
             enighet: u.spor[n].enighet?.holder,
-            trukket: u.spor[n].trukket,
+            bortfalt: bortfalletISporet(u, n)?.art,
           }),
         ])
       ),

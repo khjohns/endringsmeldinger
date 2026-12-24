@@ -229,7 +229,11 @@ describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikk
   /** Kommandoen skjemaet bygger for et nytt svar uten valg om varselet, som `Vederlagssvar`. */
   const ubesvart = (sendt: string | null, s: Sak) => {
     const u = s.u();
-    const valg = valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!);
+    const valg = valgFraSvaret(
+      u.spor.vederlag.gjeldendeSvar!,
+      u.spor.vederlag.gjeldendeKrav!,
+      new Map()
+    );
     valg.poster.P1 = { ...valg.poster.P1!, varsletITide: null };
     const brev = vederlagssvaret(valg, u, KJERNE.regler, [], sendt)!;
     return somNyttSvar(brev, valg.erstatter) as unknown as { type: 'revisjon'; svar: Data };

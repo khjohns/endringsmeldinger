@@ -14,12 +14,30 @@ import type {
 import type { Regel } from '../kommandoer';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
-import { dato, kl, haerdet } from './format';
+import { dato, kl, haerdet, oppramset } from './format';
 
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
 export const innsigelsenOmVarselet = haerdet(
   (hjemmel: string) => `innsigelsen om at varselet etter punkt ${hjemmel} kom for sent`
 );
+
+// LV-U109: innsigelsen mot varselet etter punkt 34.4 med ordene brevet har.
+const IKKE_VARSLET = {
+  foer: 'totalentreprenøren ikke varslet før arbeidet',
+  etter: 'ble igangsatt',
+};
+
+/**
+ * Innsigelsen mot varselet, etter «gjør gjeldende at» og «innsigelsen om at». `post` er kravposten
+ * den gjelder, og `henvisning` tar med punktet i NS 8407.
+ */
+export const innsigelsesordene = (
+  hjemmel: SvarbarVarselhjemmel,
+  { post, henvisning = false }: { post?: string; henvisning?: boolean } = {}
+) =>
+  hjemmel === '34.4'
+    ? `${IKKE_VARSLET.foer}${post ? ` med ${post}` : ''} ${IKKE_VARSLET.etter}${henvisning ? ' (punkt 34.4)' : ''}`
+    : `varselet${henvisning ? ` etter punkt ${hjemmel}` : ''}${post ? ` for ${post}` : ''} kom for sent`;
 
 // Spørsmålet om varselet og nei-svaret med virkningen, per bestemmelse, i svaret på kravet og på
 // varselet som står alene (#3016, #3018, #3022).
@@ -116,21 +134,39 @@ export const SKJEMA = haerdet({
   // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
   varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
   ingenInnsigelse: 'Ingen innsigelse.',
-  ikkeGittEllerForSent: 'Du gjør gjeldende at varselet ikke ble gitt eller kom for sent.',
-  gjoerGjeldendeVarsel: 'Varselet ble ikke gitt eller kom for sent',
-  // Svaret på varselet som står alene (VS-U77 punkt 31, S-16), og på kravposten med et registrert
-  // varsel (VS-U121).
-  varseletKomForSent: 'Du gjør gjeldende at varselet kom for sent.',
-  gjoerGjeldendeForSent: 'Varselet kom for sent',
+  gjoerGjeldende: (hjemmel: SvarbarVarselhjemmel) =>
+    `Du gjør gjeldende at ${innsigelsesordene(hjemmel)}.`,
+  ikkeVarsletKnapp: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
   ingenInnsigelseLikevel: 'Ingen innsigelse likevel',
   // VS-U77 punkt 9, 10, 30 og 31: innsigelsen mot varselet for kravposten står fra et tidligere svar.
   varselJustering: 'Varselet om justering av enhetsprisene (punkt 34.3.3).',
-  innsigelsenStaar: (b: Brevref, hjemmel: SvarbarVarselhjemmel, ikkeGitt = true) =>
-    `Du har gjort gjeldende i ${brevref(b)} at varselet ${innsigelsesordene(hjemmel, ikkeGitt)}.`,
+  innsigelsenStaar: (b: Brevref, hjemmel: SvarbarVarselhjemmel) =>
+    `Du har gjort gjeldende i ${brevref(b)} at ${innsigelsesordene(hjemmel)}.`,
   gjentarInnsigelsen: 'Svaret gjentar innsigelsen.',
   girOppInnsigelsen: 'Du gir opp innsigelsen.',
   girOppInnsigelsenKnapp: 'Gi opp innsigelsen',
   gjentaInnsigelsenKnapp: 'Gjenta innsigelsen',
+  /** VS-U132 punkt 2 og 3: om innsigelsen for en annen kravpost også gjelder denne. */
+  uavklart: {
+    /** Teksten før og etter navnet på kravpostene (`kravposter`). */
+    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel) => {
+      const du = `Du har gjort gjeldende i ${brevref(b)} at`;
+      return hjemmel === '34.4'
+        ? { foer: `${du} ${IKKE_VARSLET.foer} med`, etter: ` ${IKKE_VARSLET.etter}.` }
+        : { foer: `${du} varselet kom for sent for`, etter: '.' };
+    },
+    kravposter: (navn: string[]) => oppramset(navn),
+    spoersmaal: (post: string) => `Gjelder innsigelsen også ${post}?`,
+    ja: (post: string, hjemmel: SvarbarVarselhjemmel) =>
+      hjemmel === '34.4'
+        ? `Ja, totalentreprenøren varslet ikke før arbeidet med ${post} ble igangsatt`
+        : `Ja, varselet kom for sent for ${post}`,
+    nei: (post: string) => `Nei, innsigelsen gjelder ikke ${post}`,
+    mangler: 'Velg om innsigelsen også gjelder kravposten.',
+    /** Svaret i et tidligere brev, når byggherren svarer på nytt. */
+    gjaldtIkke: (b: Brevref, post: string) =>
+      `Du har svart i ${brevref(b)} at innsigelsen ikke gjelder ${post}.`,
+  },
   // VS-U77 punkt 8 og 30: «i tide» står mot senere kravversjoner.
   varseletITideFoer: (b: Brevref) => `Du har godkjent i ${brevref(b)} at varselet kom i tide.`,
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',
@@ -240,13 +276,6 @@ export const VARSELNAVNET = {
 } as const satisfies Record<SvarbarVarselhjemmel, string>;
 
 /**
- * Ordene for innsigelsen mot varselet, med `ikkeGitt` når innsigelsen etter § 34.4 sier at
- * varselet «ikke ble gitt eller kom for sent», som kjernen leser det (VS-U121).
- */
-export const innsigelsesordene = (hjemmel: SvarbarVarselhjemmel, ikkeGitt = true) =>
-  hjemmel === '34.4' && ikkeGitt ? 'ikke ble gitt eller kom for sent' : 'kom for sent';
-
-/**
  * Svaret på et varsel som står alene, i vederlaget (G-9 i BF-14, VS-U79, VS-U87 punkt 32) og i
  * fristen (VS-U96 punkt 32).
  */
@@ -255,9 +284,8 @@ export const VARSELSVARET = haerdet({
   ogsaa3412: 'Varselet gjelder også som varsel om vederlagsjustering etter punkt 34.1.2.',
   // #2359: ordene brevet bruker (`TEMAENE_I_SVARET_PAA_VARSELET` i `kjerne/frosset/brevtekst.ts`).
   justeringen: 'Justering av enhetsprisene (punkt 34.3.2)',
-  // VS-U77 punkt 31: uten innsigelse trenger byggherren ikke svare.
-  manglerInnsigelse:
-    'Ingenting å sende. Varselet krever ikke svar. Gjør gjeldende at det kom for sent, eller forkast utkastet.',
+  // VS-U77 punkt 31: uten innsigelse etter punkt 34.4 trenger byggherren ikke svare.
+  manglerInnsigelse: `Ingenting å sende. Varselet krever ikke svar. Gjør gjeldende at ${innsigelsesordene('34.4')}, eller forkast utkastet.`,
   // VS-U110: et svar som bare sier at varselet kom i tide, sendes ikke.
   utenInnsigelse:
     'Ingenting å sende. Byggherren trenger ikke svare når varselet kom i tide. Gjør gjeldende at det kom for sent, eller forkast utkastet.',

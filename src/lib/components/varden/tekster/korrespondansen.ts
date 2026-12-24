@@ -1,11 +1,18 @@
 import { liste, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
-import type { Korrespondansetype, Part, Sendemaate, Spor } from '#kjerne/typer.ts';
+import type {
+  Korrespondansetype,
+  Kravpostvarselhjemmel,
+  Part,
+  Sendemaate,
+  Spor,
+} from '#kjerne/typer.ts';
 import type { Brevet, Brevref, Rettingen } from '../lesing';
 import { GRENSEN_FOR_VEDLEGG, SPORNAVN, VARSELNAVN, brevref, brevrefStor } from './felles';
 import type { Korrespondansehva, Korrespondansekategori } from './typer';
 import { dato, haerdet } from './format';
 import { RETTING } from './retting';
+import { innsigelsesordene } from './svaret';
 
 const KORRESPONDANSEORD: Record<
   Korrespondansehva,
@@ -223,8 +230,8 @@ export const LEGG_TIL = haerdet({
   tausOmSpesifiseringen: 'Svaret sier ikke noe om spesifiseringen',
   tausOmForesporselen: 'Svaret sier ikke noe om forespørselen',
   svaretOmVarseletMangler: 'Velg hva svaret sier om varselet.',
-  forSentSomFoer: (b: Brevref, post?: string) =>
-    `Byggherren har gjort gjeldende at varselet${post ? ` for ${post}` : ''} kom for sent (${brevref(b)}).`,
+  forSentSomFoer: (b: Brevref, hjemmel: Kravpostvarselhjemmel, post?: string) =>
+    `Byggherren har gjort gjeldende at ${innsigelsesordene(hjemmel, { post })} (${brevref(b)}).`,
   /** U-15 i BF-49, OV-U120: et eldre krav er varselet for kravposten. */
   // Språkfila, «Varselet i kravet»: hvor varselet ble gitt, ikke at kravet er varselet.
   varseletErEldreKrav: (

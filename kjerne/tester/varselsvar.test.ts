@@ -533,7 +533,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
       )
     );
     expect(laast(s.journal.at(-1)!)[1]).toContain(
-      `Varsel før oppstart punkt\u00a034.4 Byggherren gir opp innsigelsen i ${BREV_3} mot varselet før oppstart av regningsarbeidet.`
+      `Varsel før oppstart punkt\u00a034.4 Byggherren gir opp innsigelsen i ${BREV_3} mot varselet før oppstart av regningsarbeidet for P1.`
     );
   });
 });
@@ -949,7 +949,7 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     expect(avvisningen(true), 'kontrollsak: varselet kom i tide').toBeNull();
   });
 
-  it('gjaldt to kravversjoner samme dag, leses et svar lagt til på den første ikke med innsigelsen i svaret på den andre (E11 i VS-U96, OV-U104, #3207)', () => {
+  it('gjaldt to kravversjoner samme dag, leses et svar lagt til på den første ikke med innsigelsen i svaret på den andre, som bare står mot senere versjoner (VS-U130, #3207)', () => {
     const s = medInnsigelsen('34.1.2', false);
     const foerste = s.krav('vederlag');
     const kravet = (beloep: number) => ({
@@ -968,12 +968,13 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     expect(paa(foerste)).toBeNull();
   });
 
-  it('en innsigelse som først står i svaret på kravet, leses ikke som innsigelsen i svaret på varselet (E11 i VS-U87)', () => {
+  it('en innsigelse som først står i svaret på kravet, gis opp i svaret på den neste versjonen, og brevet sier det (VS-U130, VS-U108)', () => {
     const s = medInnsigelsen('34.1.2', false);
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', false)));
+    const { brevnummer } = s.journal.at(-1)!.data as { brevnummer: number };
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(130000) });
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', true)));
-    expect(brevet(s)).not.toContain('gir opp innsigelsen');
+    expect(brevet(s)).toContain(`Byggherren gir opp innsigelsen i brev ${brevnummer} av`);
   });
 });
 

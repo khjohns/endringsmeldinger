@@ -493,8 +493,9 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
-      // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt.
-      'spor/vederlag/utledning.ts:standpunkteneISvarene',
+      // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt. IV-31: posten i det
+      // nye kravet som viser til det samme varselet.
+      'utledning/innsigelser.ts:lestFor',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
     ],
   ],
@@ -772,6 +773,13 @@ export const KOMMANDOENE: Lesbar[] = [
   // VS-U77 punkt 9 og 12, OV-U115 punkt 25: et svar som ikke sier noe om varselet der
   // innsigelsen står, gir ikke sammenfall (#2316).
   ['frosset/standpunkt.ts', 'frosset', 'sammenfallet', ['frosset/frysing.ts:beslutningsgrunnlag']],
+  // VS-U132 punkt 4: heller ikke når byggherren må ta stilling for en kravpost og svaret tier.
+  [
+    'frosset/standpunkt.ts',
+    'relasjon',
+    'tierOmUavklart',
+    ['frosset/frysing.ts:beslutningsgrunnlag'],
+  ],
   // VS-U80, VS-U81: innsigelsene fra svarene før som svaret leses med, når brevet fryses og i
   // lagene i utkastet.
   [
@@ -993,6 +1001,19 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:iBrevet',
     ],
   ],
+  // VS-U132 punkt 2: innsigelsene byggherren må ta stilling til for en annen kravpost.
+  [
+    'utledning/innsigelser.ts',
+    'relasjon',
+    'uavklarteInnsigelser',
+    [
+      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
+      'spor/vederlag/kommando.ts:kanSvareITide',
+      'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
+      'spor/vederlag/kommando.ts:lagIVederlaget',
+      'kommandoer/nyttelast.ts:sierNoeOmVarselet',
+    ],
+  ],
   [
     'utledning/innsigelser.ts',
     'relasjon',
@@ -1001,7 +1022,7 @@ export const KOMMANDOENE: Lesbar[] = [
       // Leserne i kommandoen før flyttingen til utledningen (VS-U81).
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
-      'spor/vederlag/kommando.ts:innsigelseneEtter344',
+      'spor/vederlag/kommando.ts:kanSvareITide',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
       'spor/vederlag/kommando.ts:lagIVederlaget',
       // VS-U81: utregningen og lagene i utkastet leser innsigelsene som frysingen.
@@ -1546,9 +1567,10 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/forhold/utledning.ts',
     'predikat',
-    'kanInngaaIEo forholdetErEnEndring forholdetErIkkeBesvartEllerAvslaatt',
+    'forholdetErEnEndring forholdetErIkkeBesvartEllerAvslaatt',
     ['kommandoer/endringsordre.ts:hindrer'],
   ],
+  ['utledning/predikater.ts', 'predikat', 'kanInngaaIEo', ['kommandoer/endringsordre.ts:hindrer']],
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', ['kommandoer/endringsordre.ts:hindrer']],
   ['InngaarIEndringsordre', 'relasjon', 'sak', ['kommandoer/endringsordre.ts:hindrer']],
   ['Utledning', 'predikat', 'begrensninger', ['kommandoer/endringsordre.ts:utstedelse']],

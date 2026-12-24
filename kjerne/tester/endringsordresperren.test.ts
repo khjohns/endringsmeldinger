@@ -9,9 +9,9 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
-import { sporetErLukket, venterPaaSvar } from '../utledning/predikater.ts';
-import { avsluttetAvTe, kravetStaar } from '../utledning/visning.ts';
+import { kanInngaaIEo } from '../utledning/predikater.ts';
+import { avsluttetAvTe, venterPaaSvar } from '../utledning/predikater.ts';
+import { kravetStaar } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import { medKravpostIder } from './klient.ts';
@@ -91,7 +91,6 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U49 punkt 9 og 12, 
       hendelse: EO_BREV,
       henvisning: rad.event_id,
     });
-    expect(sporetErLukket(u)).toBe(true);
     // EO-U49 punkt 9: det er byggherrens endringsordre som lukker, ikke totalentreprenøren.
     expect(avsluttetAvTe(u)).toBe(false);
   });
@@ -99,7 +98,6 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U49 punkt 9 og 12, 
   it('kontrollsak: uten henvisningsraden er saken åpen og kan tas med i en endringsordre', () => {
     const u = besvartSak().u();
     expect(u.inngaarIEndringsordre).toBeNull();
-    expect(sporetErLukket(u)).toBe(false);
     expect(kanInngaaIEo(u)).toBe(true);
     expect(venterPaaSvar(u, 'forhold')).toBe(true);
   });
@@ -145,7 +143,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U49 punkt 9 og 12, 
     s.send('TE', innlegg);
     s.send('BH', innlegg);
     expect(s.u().forstaatt).toBe(true);
-    expect(sporetErLukket(s.u())).toBe(true);
+    expect(s.u().inngaarIEndringsordre).not.toBeNull();
   });
 
   it('EO-U49 punkt 12: en aksept lagt til etter endringsordren står uten virkning, og saken er forstått (MM-U43 punkt 9)', () => {
@@ -199,7 +197,6 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U49 punkt 9 og 12, 
     const u = s.u();
     expect(u.endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
     expect(u.inngaarIEndringsordre).toBeNull();
-    expect(sporetErLukket(u)).toBe(false);
     expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })).toBeNull();
   });
 });

@@ -321,7 +321,7 @@ describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228
     expect(utkastet(VARSELET)).toBeUndefined();
   });
 
-  it('trekkes kravet, så varselet ikke kan sendes, har sporet ikke merket for et utkast som ikke kan åpnes', async () => {
+  it('trekkes kravet, står utkastet til varselet, fordi det kan sendes på nytt i sporet (OV-U144)', async () => {
     await skrivBegge();
     await sendKravet();
     const sporet = () => knapp(/^Vederlagsjustering/);
@@ -332,7 +332,22 @@ describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228
     );
     await fireEvent.click(knapp('Send til byggherren'));
     await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+    expect(utkastet(VARSELET)).toBeDefined();
+    expect(within(sporet()).queryAllByText('Utkast').length).toBeGreaterThan(0);
+  });
+
+  it('trekkes saken, så varselet ikke kan sendes, har sporet ikke merket for et utkast som ikke kan åpnes', async () => {
+    await skrivBegge();
+    await sendKravet();
+    await fireEvent.click(knapp(/^Forholdet|Forholdet/));
+    await fireEvent.click(await screen.findByRole('button', { name: /^Trekk saken/ }));
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(knapp('Send til byggherren'));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+    await fireEvent.click(knapp(/^Vederlagsjustering/));
     expect(utkastet(VARSELET)).toBeUndefined();
-    expect(within(sporet()).queryAllByText('Utkast')).toEqual([]);
+    expect(within(knapp(/^Vederlagsjustering/)).queryAllByText('Utkast')).toEqual([]);
   });
 });

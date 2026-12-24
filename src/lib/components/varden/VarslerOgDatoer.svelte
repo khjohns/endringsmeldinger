@@ -13,6 +13,7 @@
   import {
     akseptfristene,
     datoeneITidslinja,
+    innsigelseslinjene,
     varsellinjeneIFristen,
     varsellinjeneISaken,
     varsellinjeneIVederlaget,
@@ -40,6 +41,7 @@
         ? varsellinjeneIFristen(u, alle)
         : varsellinjeneIVederlaget(u, alle)
   );
+  const innsigelser = $derived(spor === 'frist' ? [] : innsigelseslinjene(u, alle));
   const datoer = $derived(
     datoeneITidslinja(u, spor === 'forhold' ? ['forhold', 'vederlag', 'frist'] : [spor])
   );
@@ -48,7 +50,7 @@
   );
 </script>
 
-{#if varsler.length || datoer.length || frister.length}
+{#if varsler.length || innsigelser.length || datoer.length || frister.length}
   <Tidslinje
     aapen={false}
     fasteFrister
@@ -57,6 +59,7 @@
     {datoer}
     {frister}
     {varsler}
+    {innsigelser}
     {onles}
   />
 {/if}

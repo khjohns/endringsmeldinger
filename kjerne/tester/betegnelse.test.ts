@@ -6,6 +6,7 @@
  * avslått, vederlaget vurdert subsidiært.
  */
 
+import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { forhaandsvis, forhaandsvistBrev, utledJournal, vurder } from '../kommandoer/skriving.ts';
@@ -13,7 +14,6 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { enighetensVirkning, harVarsel } from '../utledning/predikater.ts';
 import {
-  avsluttetAvTe,
   BETEGNELSER,
   betegnelse,
   ingenVarselEllerKrav,

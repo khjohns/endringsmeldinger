@@ -9,6 +9,7 @@ import {
   varslerSendtTilOgMed,
   kravpostvarslene,
   varslerIEldreKrav,
+  varseletForKravposten,
 } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import {
@@ -20,11 +21,23 @@ import {
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
+import {
+  alleKraveneMedEldre,
+  innsigelsenGjelderIkke as innsigelsenGjelderIkkeIBrevet,
+  kraveneI,
+  slikDenVises,
+  varseletMedId,
+  vederlagssvaretIBrevet,
+} from '#kjerne/utledning/visning.ts';
+import { varseletForKunnskapsdatoen } from '#kjerne/spor/vederlag/kommando.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
 import {
+  innsigelserUtenKravpost as innsigelseneUtenKravpost,
+  type InnsigelseUtenKravpost,
   standpunkteneTilVarslene,
   standpunktetTilFristvarselet,
+  uavklarteInnsigelser,
   varseletGjelderOgsaa3412,
 } from '#kjerne/utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
@@ -35,10 +48,7 @@ import { svaretsVarsel } from '#kjerne/kommandoer/standpunkter.ts';
 
 /** Om vederlagskravet sendt dagen `sendt` gir det særskilte varselet etter § 34.1.3 (#2425). */
 export { kravetErDetFoersteVarselet } from '#kjerne/spor/vederlag/kommando.ts';
-export {
-  utenRegistrertVarselForPosten,
-  varseletForKravposten,
-} from '#kjerne/spor/vederlag/utledning.ts';
+export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
 /** MM-U71: opplysningen om kunnskapsdatoen et nytt svar leses med, slik kjernen leser den. */
 export { kunnskapsdatoenPaaDagen } from '#kjerne/utledning/dagene.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
@@ -112,8 +122,8 @@ export function varslenePerKravpost(
 
 /** Brevet med varselet: et registrert varsel, eller et krav utenfor rekken (OV-U120). */
 const dokumentet = (u: Utledning, varsel: string) =>
-  u.spor.vederlag.kravpostvarsler.find((v) => v.id === varsel)?.dokument ??
-  u.spor.vederlag.kravUtenforRekken.find((k) => k.id === varsel)?.dokument ??
+  varseletMedId(u, 'vederlag', varsel)?.dokument ??
+  slikDenVises(u).spor.vederlag.kravUtenforRekken.find((k) => k.id === varsel)?.dokument ??
   varsel;
 
 /** Et varsel etter § 34.3.3 eller § 34.4 i saken, med brevet det står i. */
@@ -125,7 +135,7 @@ export interface Kravpostvarsel {
   arbeid?: string;
 }
 
-/** Varslene etter § 34.3.3 og § 34.4 i saken, i rekkefølgen i journalen (VS-U48, VS-U52). */
+/** Varslene etter § 34.3.3 og § 34.4 et krav kan vise til, i rekkefølgen i journalen (VS-U48, VS-U52). */
 export const varsleneISaken = (u: Utledning): Kravpostvarsel[] =>
   u.spor.vederlag.kravpostvarsler.flatMap((v) =>
     v.hjemmel === '34.3.3' || v.hjemmel === '34.4'
@@ -135,7 +145,7 @@ export const varsleneISaken = (u: Utledning): Kravpostvarsel[] =>
 
 /** Arbeidet varselet `id` etter § 34.3.3 eller § 34.4 gjelder (VS-U87 punkt 27), eller `undefined`. */
 export const arbeidetI = (u: Utledning, id: string): string | undefined =>
-  u.spor.vederlag.kravpostvarsler.find((v) => v.id === id)?.arbeid;
+  varseletMedId(u, 'vederlag', id)?.arbeid;
 
 /**
  * VS-U114: varslene i saken et krav kan vise til. For et krav lagt til, sendt dagen `sendt`, bare
@@ -151,15 +161,12 @@ export function varsleneKravetKanViseTil(
 }
 
 /**
- * Varslene i saken som ingen kravpost i et krav viser til, så skjemaet kan si at saken har dem
+ * Varslene i saken som ingen kravpost i et krav som står, viser til, så skjemaet kan si at saken har dem
  * (U-12 i BF-14, oppdragsgiver 09.11) og spørre hvilket varsel en kravpost gjelder (VS-U87
  * punkt 23), blant dem et krav sendt dagen `sendt` kan vise til (`varsleneKravetKanViseTil`).
  */
 export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): Kravpostvarsel[] {
-  const { krav, kravUtenforRekken } = u.spor.vederlag;
-  const brukt = new Set(
-    [...krav, ...kravUtenforRekken].flatMap(kravposterI).map(varseletPostenViserTil)
-  );
+  const brukt = new Set(kraveneI(u.spor.vederlag).flatMap(kravposterI).map(varseletPostenViserTil));
   return varsleneKravetKanViseTil(u, sendt).filter((v) => !brukt.has(v.id));
 }
 
@@ -216,6 +223,137 @@ export const varseletFoer = (
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
   standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
 
+/** Innsigelsen byggherren må ta stilling til om også gjelder kravposten (VS-U132 punkt 2). */
+export interface UavklartInnsigelse {
+  dokument: string;
+  /** Navnet på kravpostene den er gjort gjeldende for. */
+  kravposter: string[];
+}
+
+/** `UavklartInnsigelse` for hver kravpost den gjelder, for et svar sendt `sendt` (`innsigelseneSomStaar`). */
+export const uavklarteForPostene = (
+  u: Utledning,
+  sendt: string | null = null
+): Map<string, UavklartInnsigelse> =>
+  new Map(
+    uavklarteInnsigelser(sakenPaaDagen(u, sendt)).map(
+      ({ gjelder, dokument, gjortGjeldendeFor }) => [
+        gjelder,
+        {
+          dokument,
+          kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
+        },
+      ]
+    )
+  );
+
+/**
+ * Kravposten `id` slik den sto i kravet svaret i brevet `dokument` gjaldt, eller i den siste
+ * kravversjonen med den når byggherren først senere sa at innsigelsen også gjelder den.
+ */
+function kravpostenIBrevet(u: Utledning, id: string, dokument: string): Kravpost {
+  const svaret = vederlagssvaretIBrevet(u, dokument);
+  const kravene = alleKraveneMedEldre(u, 'vederlag');
+  const posten = (k: Krav | undefined) => k && kravposterI(k).find((p) => p.id === id);
+  return (
+    posten(kravene.find((k) => k.id === svaret?.gjelder)) ??
+    posten(kravene.findLast((k) => !!posten(k)))!
+  );
+}
+
+const navnet = (p: Kravpost) => `${p.betegnelse} ${p.beskrivelse}`;
+
+const gjelderIkkePerUtledning = new WeakMap<
+  Utledning,
+  Map<string, ReturnType<typeof innsigelsenGjelderIkkeIBrevet>>
+>();
+
+/** `innsigelsenGjelderIkke` i kjernen, lest én gang per brev, fordi hver kravpost slår opp i den. */
+export function innsigelsenGjelderIkke(
+  u: Utledning,
+  dokument: string
+): ReadonlyMap<string, string> {
+  const brevene = gjelderIkkePerUtledning.get(u) ?? new Map();
+  gjelderIkkePerUtledning.set(u, brevene);
+  const lest = brevene.get(dokument) ?? innsigelsenGjelderIkkeIBrevet(u, dokument);
+  brevene.set(dokument, lest);
+  return lest;
+}
+
+/** Hvorfor en innsigelse ikke står mot kravposten den gjaldt, med brevet det følger av. */
+export interface Aarsaken {
+  art:
+    | 'fjernet'
+    | 'ikke_med'
+    | 'annet_varsel'
+    | 'annen_oppgjoersform'
+    | 'ingen_kravpost'
+    | 'gitt_opp'
+    | 'gitt_opp_i_flere_brev';
+  dokument: string;
+}
+
+/**
+ * Det som har skjedd med kravposten `id` i det gjeldende kravet, eller `null` når den fortsatt viser
+ * til varselet. Kravposten er fjernet i en ny versjon av kravet, eller ikke med i et nytt krav etter
+ * et trekk.
+ */
+function aarsaken(
+  u: Utledning,
+  id: string,
+  { hjemmel, varsel }: Pick<InnsigelseUtenKravpost, 'hjemmel' | 'varsel'>
+): Aarsaken | null {
+  const { krav } = u.spor.vederlag;
+  const gjeldendeKrav = u.spor.vederlag.gjeldendeKrav!;
+  const naa = kravposterI(gjeldendeKrav).find((p) => p.id === id);
+  if (!naa) {
+    const siste = krav.findLastIndex((k) => kravposterI(k).some((p) => p.id === id));
+    const { dokument } = krav[siste + 1];
+    return { art: siste < 0 ? 'ikke_med' : 'fjernet', dokument };
+  }
+  if (varselhjemmel(naa) !== hjemmel) {
+    const siste = krav.findLastIndex((k) =>
+      kravposterI(k).some((p) => p.id === id && varselhjemmel(p) === hjemmel)
+    );
+    return { art: 'annen_oppgjoersform', dokument: krav[siste + 1].dokument };
+  }
+  const gjelder = varseletForKravposten(sakenNaa(u), gjeldendeKrav, id);
+  if (gjelder === undefined || gjelder === varsel) return null;
+  const somKrav = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === gjelder);
+  return { art: 'annet_varsel', dokument: somKrav?.dokument ?? dokumentet(u, gjelder) };
+}
+
+/**
+ * Innsigelsene som ikke står mot noen kravpost, og dem byggherren må ta stilling til for en annen
+ * kravpost, for tidslinja (VS-U131, VS-U132), med kravpostene de er gjort gjeldende for
+ * (`kravpostenIBrevet`), og det som har skjedd med dem.
+ */
+export const innsigelserUtenKravpost = (u: Utledning) =>
+  innsigelseneUtenKravpost(sakenNaa(u)).flatMap(({ poster, viserTil, uavklartFor, ...i }) => {
+    // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
+    const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
+    const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
+    const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+    const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
+    const kravposter = (gjaldtVarselet ? [] : poster)
+      .map((id) => kravpostenIBrevet(u, id, i.dokument))
+      .map((p) => ({
+        betegnelse: p.betegnelse,
+        navn: navnet(p),
+        aarsak: aarsaken(u, p.id, i),
+      }));
+    // Innsigelsen mot varselet er vist der en annen innsigelse mot det samme varselet står.
+    if (!kravposter.length && viserTil.some((x) => x.gittOppI === null)) return [];
+    return {
+      ...i,
+      kravposter,
+      gittOppFor: viserTil.flatMap(({ post, gittOppI }) =>
+        gittOppI === null ? [] : { betegnelse: betegnelsen(post), dokument: gittOppI }
+      ),
+      uavklartFor: uavklartFor.map(betegnelsen),
+    };
+  });
+
 /** U-15 i BF-49, OV-U120: kravpostene et eldre krav er varselet for, med brevet og datoen. */
 export { varseleneIEldreKrav } from '#kjerne/spor/vederlag/visning.ts';
 
@@ -225,7 +363,7 @@ export { varseleneIEldreKrav } from '#kjerne/spor/vederlag/visning.ts';
  * kjernen), eller `null`.
  */
 export const foersteVarsel3413 = (u: Utledning): string | null =>
-  foersteVarselFoerBrevet(sakenNaa(u), '34.1.3') ?? null;
+  varseletForKunnskapsdatoen(u) ?? null;
 
 /**
  * Byggherrens standpunkt til varselet for kravposten slik det sto før brevet `dokument`, som

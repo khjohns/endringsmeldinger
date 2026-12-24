@@ -327,6 +327,7 @@ To trekk, og hvilket varsel en kravpost viser til:
 | IV-73 | Som IV-72, men kravet trekkes før byggherren har svart på det. P1 og P2 er tatt med, og begge viser til kravet av 16. oktober | Står mot P1, med datoen 18. oktober. Gjelder ikke P2 | VS-U132 punkt 1 og 5, VS-U133 ([Å-15](#å-15)). Lesning |
 | IV-82 | Som IV-72. I svaret på kravet 20. oktober sier byggherren at varselet også kom for sent for P2 | Står mot P1 med datoen 18. oktober, og mot P2 med datoen 20. oktober | VS-U133, VS-U96 punkt 6 og 22. Lesning |
 | IV-81 | Som IV-72, men P1 og P2 har justerte enhetspriser, og kravet er varselet etter punkt 34.3.3 | Sier byggherren at innsigelsen bare gjelder P1, står den mot P1 med datoen 18. oktober, og gjelder ikke P2. Ellers gjelder den alle kravpostene med samme grunn. Nevner byggherren bare P1, er det åpent i [EP-28](vurdering-tabeller-enhetsprisene-2026-12-23.md#åpne-rader) | VS-U134, [Å-16](#å-16) |
+| IV-83 | Som IV-35, men byggherren svarer også 26. oktober, bare på varselet, at det kom for sent. P1 og P2 kommer med i neste versjon | Står mot den nye kravposten, med datoen 26. oktober. Den av 20. oktober vises til P1 er med. Så står den mot P1 med datoen 20. oktober, og mot P2 med datoen 26. oktober | VS-U132 punkt 2, 3 og 5, VS-U96 punkt 6 og 34. Lesning |
 
 Når noe er avklart før:
 
@@ -434,5 +435,6 @@ samme utfallet i IV-34 til IV-71, og den andre i alle radene til IV-77 unntatt I
 (Å-15). En tredje leste
 de rettede setningene mot åtte av radene, med det samme utfallet. En fjerde
 kontrollerte IV-34 til IV-71 og tegningen mot vedtakene. IV-78 til IV-82 kom til etter kontrollene.
+IV-83 er ført 23.12 mens regelen ble bygget (#3324), og er ikke kontrollert av andre enn orkestratoren.
 Kjernen er ikke prøvd. En ny kravpost som viser til et eldre krav som er lagt til (VS-U131), og tilfellet der
 bare den særskilte posten trekkes og tas med igjen, er ikke dekket.

@@ -917,7 +917,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     const rad = s.send('BH', oppgivelse());
     // VS-U77 punkt 10: brevet sier hvilken innsigelse som gis opp.
     expect(brevet(rad)).toContain(
-      'Varsel før oppstart punkt 34.4 Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 mot varselet før oppstart av regningsarbeidet.'
+      'Varsel før oppstart punkt 34.4 Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 mot varselet før oppstart av regningsarbeidet for P2.'
     );
     // VS-U77 punkt 31: innsigelsen er gitt opp, så det er ingen å gi opp igjen.
     expect(s.avvisning('BH', oppgivelse())?.melding ?? '', 'etter oppgivelsen').toContain(
@@ -937,7 +937,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
     });
     expect(brevet(rad)).toContain(
-      'Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 mot varselet før oppstart av regningsarbeidet.'
+      'Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 mot varselet før oppstart av regningsarbeidet for P2.'
     );
   });
 
@@ -964,7 +964,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       svar: svaret(s, { P2: { aksepterer: true, varslet_i_tide: true } }).svar[0],
     });
     expect(brevet(rad)).toContain(
-      'Byggherren gir opp innsigelsen i byggherrens brev av 5. oktober 2026 mot varselet før oppstart av regningsarbeidet.'
+      'Byggherren gir opp innsigelsen i byggherrens brev av 5. oktober 2026 mot varselet før oppstart av regningsarbeidet for P2.'
     );
   });
 
@@ -1540,7 +1540,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       });
       s.send('BH', svaret(s, med(false)));
       expect(brevet(s.send('BH', revisjon(s, med(true))))).toContain(
-        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 og gjør ikke gjeldende at varselet kom for sent.'
+        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 for P2 og gjør ikke gjeldende at varselet kom for sent.'
       );
       // Kontrollsak: uten en innsigelse fra før står standpunktet om varselet ikke i brevet (VS-U108).
       const t = sakMed(justert);

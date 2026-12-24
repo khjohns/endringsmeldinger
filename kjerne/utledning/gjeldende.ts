@@ -3,6 +3,7 @@
  * mot (OV-U98, OV-U102–OV-U104), og svaret en aksept kan gjelde (KA-U92).
  */
 
+import { kraveneI } from './bortfallet.ts';
 import { foerDagen } from '../format/leser.ts';
 import type { Krav, Spor, Svar } from '../typer.ts';
 import { avslaarForholdet } from '../spor/forhold/utledning.ts';
@@ -43,9 +44,10 @@ export function sendtFoerSisteKrav(
 
 /**
  * OV-U118, OV-U119: kravversjonene i sporet et krav sendt på dagen `dag` prøves mot (`tidligere`), i
- * rekkefølgen de ble sendt, og resten (`andre`). For et krav sendt før det siste er `tidligere` de
- * sendt til og med `dag`, også utenfor rekken (OV-U104); ellers er det rekken. Kommandoen og
- * `kravetStrider` leser regelen herfra. `samme` får hver kravversjon sendt samme dag.
+ * rekkefølgen de ble sendt, og resten (`andre`), også de som er falt bort (OV-U144). For et krav
+ * sendt før det siste er `tidligere` de sendt til og med `dag`, også utenfor rekken (OV-U104);
+ * ellers er det rekken. Kommandoen og `kravetStrider` leser regelen herfra. `samme` får hver
+ * kravversjon sendt samme dag.
  */
 export function kravversjoneneKravetProevesMot(
   u: Utledning,
@@ -54,9 +56,11 @@ export function kravversjoneneKravetProevesMot(
   samme: (med: string) => void = () => {}
 ): { tidligere: readonly Krav[]; andre: readonly Krav[] } {
   const { krav, kravUtenforRekken } = u.spor[spor];
-  if (!sendtFoerSisteKrav(u, spor, dag)) return { tidligere: krav, andre: kravUtenforRekken };
+  const falt = kraveneI(u.bortfalt[spor]);
+  if (!sendtFoerSisteKrav(u, spor, dag))
+    return { tidligere: krav, andre: [...falt, ...kravUtenforRekken] };
   const foer: { k: Krav; sendt: string }[] = [];
-  const andre: Krav[] = [];
+  const andre: Krav[] = [...falt];
   for (const k of [...krav, ...kravUtenforRekken]) {
     const sendt = datoenDetBleSendt(u, k);
     if (sendt !== null && !foerDagen(dag, sendt, () => samme(k.id))) foer.push({ k, sendt });
