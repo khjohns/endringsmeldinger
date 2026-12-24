@@ -95,7 +95,9 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     expect(virkningen.textContent).toMatch(
       /Trekket er et avkall på hele kravet, også det byggherren har godkjent\./
     );
-    expect(virkningen.textContent).toMatch(/kravet kan ikke tas opp igjen\./);
+    expect(virkningen.textContent).toMatch(/Trekket kan ikke gjøres om\./);
+    // Et nytt krav kan sendes etter trekket (OV-U144 punkt 3).
+    expect(document.body.textContent).not.toMatch(/tas opp igjen/);
     expect(document.body.textContent).toMatch(/Trekket er avkall på dette kravet/);
     await sendBrevet('Send til byggherren');
     await tilbakeTilSaken();
