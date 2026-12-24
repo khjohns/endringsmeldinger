@@ -1086,35 +1086,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     }
   });
 
-  // #2858, del C (punkt 1 i kartleggingen i #2800): ventetiden mellom forsøk står i tre
-  // moduler. Testen fastholder at uttrykket og enheten er like, med tellingen byttet ut; den sier ikke
-  // at ventetiden er riktig. En ny modul med ventetiden gjør testen rød.
-  it('ventetiden mellom forsøk er samme uttrykk i avslutt_forsoek, neste_innkommende, neste_kommentar og neste_brevkommentar', async () => {
-    const svar = await o.datalag.base.pool.request().query<{ navn: string; definisjon: string }>(
-      `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn,
-              definition AS definisjon
-         FROM sys.sql_modules WHERE definition LIKE N'%POWER(2,%'`
+  // Kilde: #3436 resultat 3.
+  it('ventetiden mellom forsøk regnes bare i koe.neste_forsoek_etter', async () => {
+    const { recordset } = await o.datalag.base.pool.request().query<{ navn: string }>(
+      `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn
+         FROM sys.sql_modules WHERE definition LIKE N'%POWER(%' ORDER BY navn`
     );
-    const uttrykk = Object.fromEntries(
-      svar.recordset.map((r) => [
-        r.navn,
-        [
-          ...r.definisjon.matchAll(
-            /DATEADD\((\w+), (-?)IIF\(([\w.@]+) >= (\d+), (\d+), (\d+) \* POWER\(2, \3 - 1\)\)/g
-          ),
-        ].map(
-          (m) =>
-            `DATEADD(${m[1]}, ${m[2]}IIF(antall >= ${m[4]}, ${m[5]}, ${m[6]} * POWER(2, antall - 1))`
-        ),
-      ])
+    expect(recordset.map((r) => r.navn)).toEqual(['koe.neste_forsoek_etter']);
+    const ventetider = await o.datalag.base.pool.request().query<{ s: number }>(
+      `SELECT DATEDIFF(second, '2026-12-24', koe.neste_forsoek_etter(CAST(value AS int), '2026-12-24')) AS s
+         FROM OPENJSON(N'[1,2,7,8,24]') ORDER BY CAST([key] AS int)`
     );
-    // Jobben legger ventetiden til nå; innboksen og kommentarene trekker den fra siste forsøk.
-    const VENTETIDEN = 'IIF(antall >= 8, 3600, 30 * POWER(2, antall - 1))';
-    expect(uttrykk).toEqual({
-      'koe_api.avslutt_forsoek': [`DATEADD(second, ${VENTETIDEN}`],
-      'koe_api.neste_brevkommentar': [`DATEADD(second, -${VENTETIDEN}`],
-      'koe_api.neste_innkommende': [`DATEADD(second, -${VENTETIDEN}`],
-      'koe_api.neste_kommentar': [`DATEADD(second, -${VENTETIDEN}`],
-    });
+    expect(ventetider.recordset.map((r) => r.s)).toEqual([30, 60, 1920, 3600, 3600]);
   });
 });

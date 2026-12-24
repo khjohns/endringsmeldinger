@@ -5,10 +5,10 @@
  * `vekk()` etter en ny sak eller et brev korter ventetiden, men det er pollingen som sikrer
  * at jobben blir gjort. Løkka krever en instans som alltid kjører (B-07, B-12).
  *
- * Jobbene er topicen for en ny sak og leveringen av et brev med vedleggene (L-1b, #371;
- * V-3, #790). `koe_api.hent_jobb` henter leveringen først når saken har topicen
- * (LV-U9). Etter jobbene behandler løkka hendelsene i innboksen fra webhooken
- * (`server/hendelser.ts`, #819).
+ * Jobbene er topicen for en ny sak, leveringen av et brev med vedleggene (L-1b, #371; V-3, #790)
+ * og kommentaren om brevet (#1444). `koe_api.hent_jobb` henter leveringen først når saken har
+ * topicen (LV-U9), og kommentaren når brevet er levert. Etter jobbene behandler løkka hendelsene i
+ * innboksen fra webhooken (`server/hendelser.ts`, #819).
  * Bare en gyldig lease kvitterer (invariant 7). Et tapt svar, en kvittering som feilet, eller en
  * lease som gikk ut, gir et nytt forsøk, fordi hvert steg ser etter det som alt finnes i Catenda
  * (#3436). En feil som ikke går over, og det siste av forsøkene i `koe_api.avslutt_forsoek`,
@@ -60,13 +60,7 @@ import {
   type Innkommende,
 } from './hendelser.ts';
 import { PRODUKTNAVN } from './catendatekst.ts';
-import {
-  brevkommentartekst,
-  kvitterBrevkommentar,
-  nesteBrevkommentar,
-  registrerBrevkommentarForsoek,
-  type Brevkommentarrad,
-} from './brevkommentar.ts';
+import { brevkommentartekst } from './brevkommentar.ts';
 import { fornyArbeidslease, slippArbeidslease, taInnbokslease } from './arbeidslease.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { startLoekke, type Loekke } from './loekke.ts';
@@ -126,6 +120,8 @@ interface Jobbrad {
   /** Sakens kode fra et oppdrag i saken, når saken har fått kode (#3027). */
   sakens_kode: string | null;
   dokument_id: string | null;
+  /** Kommentarene som er kvittert for andre brev i saken, som JSON. */
+  kvitterte_kommentarer: string | null;
 }
 
 export interface Jobbavhengigheter {
@@ -332,6 +328,10 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
       case 'levering':
         await lever(avh.dokumenter, jobb, leveringslager(lease, { kvitter, foerEndring }));
         loggInfo('Jobben leverte brevet og vedleggene til topicen', undefined);
+        break;
+      case 'brevkommentar':
+        await kommenterBrevet(avh, jobb, { kvitter, foerEndring });
+        loggInfo('Jobben skrev kommentaren om brevet på topicen', undefined);
         break;
       default:
         throw new UgjennomfoerbarJobb(`Jobbtypen ${jobb.jobbtype} er ukjent for kjøreren`);
@@ -573,56 +573,6 @@ async function utfoerKommentar(
   return true;
 }
 
-/**
- * Skriver kommentaren for det eldste brevet som skal ha en, og kvitterer den (#1444, #1175), som
- * `skrivEnKommentar`: kommentarene på topicen leses først, og har integrasjonen skrevet teksten
- * der alt, kvitteres den kommentaren. Uten oppslagene for innboksen skrives ingen.
- */
-export async function skrivEnBrevkommentar(avh: Jobbavhengigheter): Promise<boolean> {
-  if (!avh.innboks) return false;
-  return medInnboksleasen(avh.datalag, async (foerEndring) => {
-    const rad = await nesteBrevkommentar(avh.datalag, avh.klokke?.());
-    if (!rad) return false;
-    return medLoggkontekst(
-      () => utfoerBrevkommentar(avh, rad, foerEndring),
-      { prosjekt_id: rad.prosjekt_id },
-      avh.logg
-    );
-  });
-}
-
-async function utfoerBrevkommentar(
-  avh: Jobbavhengigheter,
-  rad: Brevkommentarrad,
-  foerEndring: () => void
-) {
-  try {
-    const dokument =
-      rad.dokument_id && avh.dokumentlenke
-        ? avh.dokumentlenke({ ...rad, dokument_id: rad.dokument_id })
-        : null;
-    const tekst = brevkommentartekst(
-      rad.innhold,
-      avh.saksadresse(rad.prosjekt_id, rad.sak_id),
-      dokument
-    );
-    const id = await skrivEnGang(
-      avh.innboks!,
-      rad.catenda_board_id,
-      rad.catenda_topic_id,
-      tekst,
-      foerEndring,
-      rad.kvitterte
-    );
-    await kvitterBrevkommentar(avh.datalag, rad.id, id);
-    loggInfo('Kommentaren for brevet er skrevet', undefined);
-  } catch (feil) {
-    loggFeil('Kommentaren for brevet prøves igjen senere', feil, 'warn');
-    await registrerBrevkommentarForsoek(avh.datalag, rad.id, feilmelding(feil));
-  }
-  return true;
-}
-
 type Kvitter = (
   prosedyre: string,
   parametre: Record<
@@ -678,6 +628,34 @@ function leveringslager(lease: () => sql.Request, forsoek: Forsoek): Leveringsla
       return rad ? new Uint8Array(rad.innhold) : null;
     },
   };
+}
+
+/**
+ * Skriver kommentaren om brevet på topicen (#1444, #1175), eller kvitterer den et tidligere forsøk
+ * skrev.
+ */
+async function kommenterBrevet(avh: Jobbavhengigheter, jobb: Jobbrad, forsoek: Forsoek) {
+  if (!avh.innboks) throw new UgjennomfoerbarJobb('Kjøreren har ikke tilgang til kommentarene');
+  const oppdrag = JSON.parse(jobb.oppdrag!) as Record<string, unknown> & { maal: Dokumentmaal };
+  const tekst = brevkommentartekst(
+    oppdrag,
+    avh.saksadresse(jobb.prosjekt_id, jobb.sak_id),
+    jobb.dokument_id && avh.dokumentlenke
+      ? avh.dokumentlenke({ ...oppdrag.maal, dokument_id: jobb.dokument_id })
+      : null
+  );
+  const kvitterte = JSON.parse(jobb.kvitterte_kommentarer ?? '[]') as { catenda_id: string }[];
+  const id = await skrivEnGang(
+    avh.innboks,
+    jobb.topic_board_id!,
+    jobb.topic_id!,
+    tekst,
+    forsoek.foerEndring,
+    new Set(kvitterte.map((k) => k.catenda_id))
+  );
+  await forsoek.kvitter('koe_api.kvitter_brevkommentar', {
+    kommentar_id: [sql.NVarChar(100), id],
+  });
 }
 
 /** Topicen for saken: den et tidligere forsøk laget (#3382), eller en ny. */
@@ -853,7 +831,6 @@ export function startJobbkjoerer(avh: Jobbavhengigheter, intervallMs = POLLEINTE
         while (!stoppet() && (await kjoerEnJobb(avh)));
         while (!stoppet() && (await behandleEnHendelse(avh)));
         while (!stoppet() && (await skrivEnKommentar(avh)));
-        while (!stoppet() && (await skrivEnBrevkommentar(avh)));
       } catch (feil) {
         loggFeil('Jobbkjøreren feilet', feil, 'error');
       }

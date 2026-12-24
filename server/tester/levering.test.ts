@@ -158,14 +158,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
 
   const somKjoerer = <T>(setning: string, parametre: Record<string, unknown> = {}) =>
     somJobbkjoerer<T>(o, setning, parametre);
-  const kjoer = (topic = { guid: `topic-${randomUUID()}`, nummer: null as number | null }) =>
-    kjoerEnJobb({
+  /** Jobbene for kommentarene prøves i `brevkommentar.test.ts` og hentes ikke her. */
+  const utenKommentarene = () =>
+    somKjoerer(
+      `UPDATE koe.jobb SET tilstand = N'parkert' WHERE jobbtype = N'brevkommentar' AND tilstand = N'venter'`
+    );
+  const kjoer = async (
+    topic = { guid: `topic-${randomUUID()}`, nummer: null as number | null }
+  ) => {
+    await utenKommentarene();
+    return kjoerEnJobb({
       datalag: o.datalag.kjoeretid.pool,
       catenda: { finnTopic: async () => null, opprettTopic: async () => topic },
       dokumenter: catenda,
       saksadresse: () => 'x',
       logg,
     });
+  };
   const leveringen = async (sakId: string) =>
     (
       await somKjoerer<{
@@ -225,13 +234,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
         { sak: sakId }
       )
     ).recordset.map((d) => ({ pdf_sha256: d.pdf_sha256, pdf: new Uint8Array(d.pdf) }));
-  const hentLease = async () =>
-    (
-      await o.datalag.kjoeretid.pool
-        .request()
-        .input('leasetid_sekunder', sql.Int, LEASETID_S)
-        .execute<{ lease: string }>('koe_api.hent_jobb')
-    ).recordset[0].lease;
+  const hentLease = async () => {
+    await utenKommentarene();
+    const svar = await o.datalag.kjoeretid.pool
+      .request()
+      .input('leasetid_sekunder', sql.Int, LEASETID_S)
+      .execute<{ lease: string }>('koe_api.hent_jobb');
+    return svar.recordset[0].lease;
+  };
   const lagre = (lease: string, pdf: Uint8Array, sum = sha256(pdf)) =>
     o.datalag.kjoeretid.pool
       .request()
@@ -1199,12 +1209,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
 
   it('L7: kvitteringen krever en gyldig lease, og referansen krever kvittert dokument', async () => {
     const sakId = await sakMedBrev();
-    const [{ lease }] = (
-      await o.datalag.kjoeretid.pool
-        .request()
-        .input('leasetid_sekunder', sql.Int, LEASETID_S)
-        .execute<{ lease: string }>('koe_api.hent_jobb')
-    ).recordset;
+    const lease = await hentLease();
     const kvitter = (prosedyre: string, felt: string, l: string) => {
       const r = o.datalag.kjoeretid.pool
         .request()

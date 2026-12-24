@@ -184,7 +184,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         sak_id: s.sak_id,
         event_id: e.event_id,
         dokumentnoekkel: e.event_id,
-        innhold: '{}',
+        // Triggeren legger inn jobben for kommentaren, som krever Catenda-prosjektet i målet.
+        innhold: JSON.stringify({ maal: { catenda_project_id: randomUUID() } }),
         innhold_sha256: 'a'.repeat(64),
       });
       await settInn(r, 'kjernebuffer', {
@@ -819,7 +820,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.medlemsliste_alder',
         'GRANT EXECUTE koe_api.migrasjonshistorikk',
         'GRANT EXECUTE koe_api.motta_hendelse',
-        'GRANT EXECUTE koe_api.neste_brevkommentar',
         'GRANT EXECUTE koe_api.neste_innkommende',
         'GRANT EXECUTE koe_api.neste_kommentar',
         'GRANT EXECUTE koe_api.neste_teamliste',
@@ -830,7 +830,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.prosjektkobling',
         'GRANT EXECUTE koe_api.prosjektmedlemskap',
         'GRANT EXECUTE koe_api.registrer_behandling',
-        'GRANT EXECUTE koe_api.registrer_brevkommentar_forsoek',
         'GRANT EXECUTE koe_api.registrer_godkjenningshandling',
         'GRANT EXECUTE koe_api.registrer_innkommende_forsoek',
         'GRANT EXECUTE koe_api.registrer_jobbfeil',
@@ -899,11 +898,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.kvitter_topic',
         'koe_api.kvitter_vedlegg',
         'koe_api.lagre_brevdokument',
-        'koe_api.neste_brevkommentar',
         'koe_api.neste_innkommende',
         'koe_api.neste_kommentar',
         'koe_api.registrer_behandling',
-        'koe_api.registrer_brevkommentar_forsoek',
         'koe_api.registrer_innkommende_forsoek',
         'koe_api.registrer_jobbfeil',
         'koe_api.start_innkommende_paa_nytt',

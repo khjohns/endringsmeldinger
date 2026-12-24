@@ -7,14 +7,16 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
 import {
+  CatendaAvvisning,
+  CatendaUtilgjengelig,
   dokumentlenkeFraMiljoe,
   UsikkertCatendautfall,
   type Dokumentleverandoer,
   type Innboksoppslag,
   type Kommentar,
 } from '../catenda.ts';
-import { kjoerEnJobb, skrivEnBrevkommentar, type Jobbavhengigheter } from '../jobber.ts';
-import { brevkommentartekst, kvitterBrevkommentar } from '../brevkommentar.ts';
+import { kjoerEnJobb, type Jobbavhengigheter } from '../jobber.ts';
+import { brevkommentartekst } from '../brevkommentar.ts';
 import type { Loggmottaker } from '../logg.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
@@ -84,11 +86,24 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     logg,
     ...ekstra,
   });
-  /** Om ti minutter, etter ventetiden for de første forsøkene. */
-  const senere = () => new Date(Date.now() + 10 * 60_000);
-  const skrivAlle = async (fra = avh()) => {
-    while (await skrivEnBrevkommentar(fra));
+  const kjoerAlle = async (fra = avh()) => {
+    while (await kjoerEnJobb(fra));
   };
+  const kommentarjobben = async (sakId: string) =>
+    (
+      await somJobbkjoerer<{ tilstand: string; antall_forsoek: number }>(
+        o,
+        `SELECT tilstand, antall_forsoek FROM koe.jobb
+          WHERE sak_id = @sak AND jobbtype = N'brevkommentar'`,
+        { sak: sakId }
+      )
+    ).recordset;
+  const provIgjenNaa = (sakId: string) =>
+    somJobbkjoerer(
+      o,
+      'UPDATE koe.jobb SET neste_forsoek = DATETRUNC(millisecond, SYSUTCDATETIME()) WHERE sak_id = @sak',
+      { sak: sakId }
+    );
   const topicFor = async (sakId: string) =>
     (
       await somJobbkjoerer<{ catenda_topic_id: string }>(
@@ -97,25 +112,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
         { sak: sakId }
       )
     ).recordset[0].catenda_topic_id;
-  /** Kvitteringene for brevene i saken. Oppdragene leses som kjøreren, fordi filteret gjelder eieren. */
-  const kvitteringene = async (sakId: string) => {
-    const ider = (
-      await somJobbkjoerer<{ id: string }>(
+  /** Kvitteringene for kommentarene om brevene i saken. */
+  const kvitteringene = async (sakId: string) =>
+    (
+      await somJobbkjoerer<{ kommentar_id: string }>(
         o,
-        'SELECT LOWER(CONVERT(nvarchar(36), id)) AS id FROM koe.leveringsoppdrag WHERE sak_id = @sak',
+        `SELECT k.catenda_id AS kommentar_id FROM koe.leveringskvittering k
+           JOIN koe.leveringsoppdrag l ON l.id = k.leveringsoppdrag_id
+          WHERE l.sak_id = @sak AND k.operasjon = N'kommentar'`,
         { sak: sakId }
       )
-    ).recordset.map((r) => r.id);
-    return (
-      await o.datalag.base.pool
-        .request()
-        .input('ider', JSON.stringify(ider))
-        .query<{ kommentar_id: string }>(
-          `SELECT kommentar_id FROM koe.brevkommentar
-            WHERE leveringsoppdrag_id IN (SELECT CAST(value AS uniqueidentifier) FROM OPENJSON(@ider))`
-        )
     ).recordset;
-  };
   const oppdraget = async (sakId: string) =>
     JSON.parse(
       (
@@ -161,44 +168,52 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
   });
   beforeAll(async () => {
     await registrerVarsel(oppvarmet, 2, '33.4');
-    while (await kjoerEnJobb(avh()));
-    await skrivAlle();
+    await kjoerAlle();
   });
   afterAll(async () => {
     await server?.stopp();
     if (o) await rydd(o);
   });
 
+  /** Kjører alt utenom kommentaren, som står klar. */
+  const leverBrevet = async (sakId: string) => {
+    await kjoerAlle(
+      avh({
+        innboks: innboks(async () => {
+          throw new CatendaUtilgjengelig('Catenda svarte ikke');
+        }),
+      })
+    );
+    await provIgjenNaa(sakId);
+  };
+
   it('#3409: to instanser samtidig gir én kommentar for brevet', async () => {
     const { sakId, topic } = await sakMedBrev();
-    while (await kjoerEnJobb(avh()));
-    let lest = 0;
-    const instans = () =>
-      avh({
-        innboks: {
-          ...innboks(),
-          kommentarer: async (_b: string, t: string) => {
-            const funnet = kommentarerPaa(t);
-            lest++;
-            const frist = Date.now() + 400;
-            while (lest < 2 && Date.now() < frist) await new Promise((ok) => setTimeout(ok, 10));
-            return funnet;
-          },
+    await leverBrevet(sakId);
+    let annen: boolean | undefined;
+    const foerste = avh({
+      innboks: {
+        ...innboks(),
+        kommentarer: async (_b: string, t: string) => {
+          const funnet = kommentarerPaa(t);
+          annen = await kjoerEnJobb(avh());
+          return funnet;
         },
-      });
-    await Promise.all([skrivEnBrevkommentar(instans()), skrivEnBrevkommentar(instans())]);
-    await skrivAlle();
+      },
+    });
+    expect(await kjoerEnJobb(foerste)).toBe(true);
+    expect(annen).toBe(false);
     expect(kommentarerPaa(topic)).toHaveLength(1);
     expect(await kvitteringene(sakId)).toEqual([{ kommentar_id: kommentarerPaa(topic)[0].id }]);
   });
 
   it('brevet får én kommentar med tittelen som lenke til dokumentet, avsenderen og saken som lenke, først når leveringen er utført (K1 i #1444)', async () => {
     const { sakId, topic } = await sakMedBrev();
-    await skrivAlle();
+    // Leveringen først: kommentaren er ikke klar før den er utført.
+    expect(await kjoerEnJobb(avh())).toBe(true);
     expect(kommentarerPaa(topic)).toEqual([]);
 
-    while (await kjoerEnJobb(avh()));
-    await skrivAlle();
+    await kjoerAlle();
     const [kommentar, ...flere] = kommentarerPaa(topic);
     expect(flere).toEqual([]);
     // Formen i eksempelet i #1444, med lenkene etter svaret K1 17.12.
@@ -216,7 +231,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     expect(resten).toEqual([]);
     expect(await kvitteringene(sakId)).toEqual([{ kommentar_id: kommentar.id }]);
 
-    await skrivAlle(avh({ klokke: senere }));
+    await provIgjenNaa(sakId);
+    expect(await kjoerEnJobb(avh())).toBe(false);
     expect(kommentarerPaa(topic)).toHaveLength(1);
   });
 
@@ -256,8 +272,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     const { sakId, topic } = await sakMedBrev();
     await registrerVarsel(sakId, 2, '33.4');
     await registrerVarsel(sakId, 3, '34.1.2');
-    while (await kjoerEnJobb(avh()));
-    await skrivAlle();
+    await kjoerAlle();
     // Brevet fra løsningen og de to registreringene.
     const kommentarene = kommentarerPaa(topic).filter((k) => k.tekst.startsWith('**Lagt til'));
     expect(kommentarene).toHaveLength(2);
@@ -270,42 +285,48 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
         .map((k) => k.id)
         .sort()
     );
+  });
 
-    // To kjørere som finner samme kommentar samtidig, kan ikke kvittere den for to brev: et
-    // brev uten kvittering får ikke kvitteringen til en av registreringene.
-    const annen = await sakMedBrev();
-    const [utenKvittering] = (
-      await somJobbkjoerer<{ id: string }>(
-        o,
-        'SELECT LOWER(CONVERT(nvarchar(36), id)) AS id FROM koe.leveringsoppdrag WHERE sak_id = @sak',
-        { sak: annen.sakId }
-      )
-    ).recordset;
-    await expect(
-      kvitterBrevkommentar(o.datalag.kjoeretid.pool, utenKvittering.id, kommentarene[0].id)
-    ).rejects.toThrow(/brevkommentar_en_per_kommentar/);
-    while (await kjoerEnJobb(avh()));
+  // Kilde: #3436 resultat 3: to jobber i samme sak kvitterer ikke den samme kommentaren.
+  it('kommentarene om to brev i samme sak skrives én om gangen', async () => {
+    const { sakId, topic } = await sakMedBrev();
+    await registrerVarsel(sakId, 2, '33.4');
+    await leverBrevet(sakId);
+    let annen: boolean | undefined;
+    const foerste = avh({
+      innboks: innboks(async (b, t, tekst) => {
+        annen = await kjoerEnJobb(avh());
+        return skriv(b, t, tekst);
+      }),
+    });
+    expect(await kjoerEnJobb(foerste)).toBe(true);
+    expect(annen).toBe(false);
+    await kjoerAlle();
+    expect(kommentarerPaa(topic)).toHaveLength(2);
+    expect(await kvitteringene(sakId)).toHaveLength(2);
   });
 
   it('et tapt svar etter at kommentaren er skrevet, gir ingen kommentar til ved neste forsøk', async () => {
     const { sakId, topic } = await sakMedBrev();
-    while (await kjoerEnJobb(avh()));
-    const tapt = avh({
-      innboks: innboks(async (b, t, tekst) => {
-        await skriv(b, t, tekst);
-        throw new UsikkertCatendautfall('tapt svar');
-      }),
-    });
-    await skrivAlle(tapt);
-    expect(await kvitteringene(sakId)).toEqual([]);
-    // Brevet venter etter forsøket.
-    await skrivAlle();
+    await kjoerAlle(
+      avh({
+        innboks: innboks(async (b, t, tekst) => {
+          await skriv(b, t, tekst);
+          throw new UsikkertCatendautfall('tapt svar');
+        }),
+      })
+    );
+    expect(await kommentarjobben(sakId)).toEqual([{ tilstand: 'venter', antall_forsoek: 1 }]);
+    // Jobben venter etter forsøket.
+    await kjoerAlle();
     expect(await kvitteringene(sakId)).toEqual([]);
 
-    await skrivAlle(avh({ klokke: senere }));
+    await provIgjenNaa(sakId);
+    await kjoerAlle();
     const [kommentar, ...flere] = kommentarerPaa(topic);
     expect(flere).toEqual([]);
     expect(await kvitteringene(sakId)).toEqual([{ kommentar_id: kommentar.id }]);
+    expect((await kommentarjobben(sakId))[0].tilstand).toBe('utfoert');
   });
 
   it('en levering som er parkert, gir ingen kommentar', async () => {
@@ -315,37 +336,29 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
       `UPDATE koe.jobb SET tilstand = N'parkert' WHERE sak_id = @sak AND jobbtype = N'levering'`,
       { sak: sakId }
     );
-    await skrivAlle(avh({ klokke: senere }));
+    await kjoerAlle();
     expect(kommentarerPaa(topic)).toEqual([]);
-    expect(await kvitteringene(sakId)).toEqual([]);
+    expect(await kommentarjobben(sakId)).toEqual([{ tilstand: 'venter', antall_forsoek: 0 }]);
   });
 
-  it('et brev skrevet før migrasjonen for kommentarene ble anvendt, får ingen kommentar', async () => {
-    const { topic } = await sakMedBrev();
-    while (await kjoerEnJobb(avh()));
-    const anvendt = async (verdi: string) =>
-      o.datalag.base.pool
-        .request()
-        .input('verdi', verdi)
-        .query(
-          `UPDATE koe_migrering.historikk SET anvendt = CAST(@verdi AS datetime2(3))
-            WHERE versjon = '20261217100000'`
-        );
-    const foer = (
-      await o.datalag.base.pool.request().query<{
-        anvendt: Date;
-      }>(`SELECT anvendt FROM koe_migrering.historikk WHERE versjon = '20261217100000'`)
-    ).recordset[0].anvendt.toISOString();
-    await anvendt('9999-01-01');
-    try {
-      await skrivAlle(avh({ klokke: senere }));
-      expect(kommentarerPaa(topic)).toEqual([]);
-    } finally {
-      await anvendt(foer);
-    }
-    // Kontrollsak: med datoen fra migrasjonen får brevet kommentaren.
-    await skrivAlle(avh({ klokke: senere }));
-    expect(kommentarerPaa(topic)).toHaveLength(1);
+  // Kilde: LV-U94 gjelder leveringen av brevet. Kommentaren er ikke kanalen brevet sendes på (OV-U123).
+  it('en kommentar Catenda avviser, parkeres, og brevet vises fortsatt som levert', async () => {
+    const { sakId } = await sakMedBrev();
+    await kjoerAlle(
+      avh({
+        innboks: innboks(async () => {
+          throw new CatendaAvvisning(403);
+        }),
+      })
+    );
+    expect(await kommentarjobben(sakId)).toEqual([{ tilstand: 'parkert', antall_forsoek: 1 }]);
+    const svar = await kall(server.url, `/api/kjerne/saker/${sakId}`, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+    });
+    expect((svar.kropp as { leveringsoppdrag: unknown[] }).leveringsoppdrag).toEqual([
+      expect.objectContaining({ levert: expect.any(String), stanset: false }),
+    ]);
   });
 });
 
