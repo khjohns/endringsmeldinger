@@ -11,9 +11,9 @@
 | Runde | Teksten | Leser | «Teksten sier det ikke» | Ulikt svar |
 | --- | --- | --- | --- | --- |
 | 5 | `94cdfe446` | A | 451 | 457 |
-| 5 | `94cdfe446` | B | 646 | 100 (og 4 565 der prøvedataene manglet varselet etter 33.6.1) |
+| 5 | `94cdfe446` | B | 646 | Om lag 100 (og 4 565 der prøvedataene manglet varselet etter 33.6.1) |
 | 6 | `2e02643e6` | A | 47 | 33 |
-| 6 | `2e02643e6` | B | <!-- B6 --> | |
+| 6 | `2e02643e6` | B | 2 | 402 |
 
 **Leserne fant de samme hullene i runde 5, hver for seg.** De hadde tre felles årsaker, og alle ble tettet ved å ta bort en regel:
 
@@ -22,6 +22,8 @@
 | Trekk og godtatt avslag var skrevet hver for seg | Totalentreprenøren trekker påberopelsen 10. mars og krever på nytt 12. mars. Står kravet? | Ett prinsipp: Et svar på noe som er trukket, gjelder ikke. Det som sies senere, gjelder |
 | Hvilken påberopelse et krav hører til, og hvilken som er gitt opp | To påberopelser, og avslaget på den første godtas | Alle som var sendt før den dagen, er gitt opp. Et krav hører ikke lenger til en påberopelse |
 | Tapt mot avklart | Dagene er tapt etter 33.4, men innsigelsen etter 33.6.1 er åpen | En tapt kravpost er null, uansett hva annet som er åpent |
+
+**Leser B i runde 6** er uenig i 1,6 % av sakene, og nesten alt er ett tilfelle: Byggherren sier at varselet kom for sent *for P1*, og totalentreprenøren godtar det uten å nevne en kravpost. B leser innsigelsen som fortsatt åpen (362 saker). Leser A og modellen leser den som godtatt. Punkt 3 sier nå at det gjelder det siste svaret for hver kravpost. Resten er de samme stedene som leser A fant.
 
 **Etter runde 6** er det gjort fire korte presiseringer i punkt 3 og 6. I tillegg er tre avvik fra prøven mot domenet rettet: frafallet, varselet etter 32.2 og hva summene bruker. **Ingen nye lesere har prøvd dem.** Det som gjenstår, er mest to ting sagt samme dag.
 
