@@ -216,6 +216,19 @@ describe('skjemaene for et brev med én dato (#3363)', () => {
     ]);
   });
 
+  it('kravet rettingen gjelder, står når tidslinja er kortet ned, også når det verken er det første eller det siste (U-13)', async () => {
+    const dager = ['08', '09', '10', '11', '12', '13', '14', '15'];
+    const journal = dager.reduce(
+      (j, d) => lagtTil(j, KRAVET.frist, `2026-10-${d}`),
+      varslet(paaberopt('svikt'), '33.4', '2026-10-06')
+    );
+    const kravet = forhold(journal).frist.krav[3]!.id;
+    await skjemaet(Retting, journal, 'TE', null, kravet);
+    expect(tidslinja()).toHaveTextContent('7 av 12 oppføringer');
+    expect(oppfoeringene().join()).toContain('11. oktober 2026 Krav om fristforlengelse');
+    expect(oppfoeringene().join()).not.toContain('10. oktober 2026');
+  });
+
   it('datoen etter punkt 34.1.3 står med navnet sitt, sammen med forholdet og varselet (U-10)', async () => {
     const journal = lagtTil(
       paaberopt('svikt'),

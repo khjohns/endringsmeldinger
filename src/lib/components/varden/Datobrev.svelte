@@ -222,7 +222,7 @@
           alternativer={false}
         />
       </Panelramme>
-      <Skjematidslinje {u} {spor} regler={kjernesak.regler} {utfylt} />
+      <Skjematidslinje {u} {spor} regler={kjernesak.regler} {utfylt} gjelder={radbrev?.id} />
     {/if}
   {/snippet}
 </Arbeidsflate>

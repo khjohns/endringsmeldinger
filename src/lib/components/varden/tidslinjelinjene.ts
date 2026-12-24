@@ -137,7 +137,12 @@ function elementeneI(p: SakenPaaDagen, b: Brevet): Element[] {
  * Linjene for brevene i forholdet og sporet. Et brev har én linje, og én til når bare noen av varslene
  * i det har fått en rettet dato.
  */
-function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinje[] {
+function brevlinjene(
+  p: SakenPaaDagen,
+  spor: Spor,
+  regler?: Regelsett,
+  gjelder?: string
+): Datolinje[] {
   const u: Utledning = p.dag === null ? p.saken : { ...p.saken, rettinger: [...p.rettinger] };
   const alle = brevene(u);
   const vist = alle.filter(
@@ -151,17 +156,19 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
     ...(spor === 'frist' ? varsellinjeneIFristen(u, alle) : []),
     ...(spor === 'vederlag' ? varsellinjeneIVederlaget(u, alle) : []),
   ];
-  // U-13: det første og det siste kravet, det siste svaret og det siste trekket, i forholdet og i kravet.
+  // U-13: brevet skjemaet gjelder, og det første og det siste kravet, det siste svaret og det siste
+  // trekket, i forholdet og i kravet.
   const siste = (art: Brevet['art'], s: Spor) =>
     vist.findLast((b) => artenAv(b) === art && b.spor.includes(s))?.id;
-  const hovedbrev = new Set(
-    (['forhold', spor] as const).flatMap((s) => [
+  const hovedbrev = new Set([
+    gjelder,
+    ...(['forhold', spor] as const).flatMap((s) => [
       u.spor[s].krav[0]?.dokument,
       siste('krav', s),
       siste('svar', s),
       siste('trekk', s),
-    ])
-  );
+    ]),
+  ]);
   const trukketI = (id: string) => {
     const trekket = u.bortfall[id];
     return trekket?.art === 'trekk' ? vist.find((b) => b.id === trekket.dokument) : undefined;
@@ -219,9 +226,17 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
   });
 }
 
-/** Linjene for forholdet og sporet på dagen. Samme dag står de oppgitte datoene først. */
-export const tidslinjelinjene = (p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinje[] =>
-  [...oppgitteLinjer(p, spor), ...brevlinjene(p, spor, regler)].sort((a, b) =>
+/**
+ * Linjene for forholdet og sporet på dagen. Samme dag står de oppgitte datoene først. `gjelder` er
+ * brevet skjemaet gjelder, som ikke skjules (U-13).
+ */
+export const tidslinjelinjene = (
+  p: SakenPaaDagen,
+  spor: Spor,
+  regler?: Regelsett,
+  gjelder?: string
+): Datolinje[] =>
+  [...oppgitteLinjer(p, spor), ...brevlinjene(p, spor, regler, gjelder)].sort((a, b) =>
     a.naar.localeCompare(b.naar)
   );
 
