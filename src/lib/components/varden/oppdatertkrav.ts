@@ -32,6 +32,16 @@ export interface Kravgrunnlag {
   staar?: string[];
 }
 
+/** Det kravpostene og fristene i utkastet har felles. */
+export interface Utkastpost {
+  /** Nøkkelen i skjemaet, som står når posten får ID. */
+  noekkel: string;
+  id: string | null;
+  trukket: boolean;
+  /** TE la til posten selv, før den sto i et krav. */
+  egen?: boolean;
+}
+
 const lik = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** `egen` når TE har endret verdien siden `foer`, ellers `naa`. */
@@ -39,48 +49,60 @@ const flett = <T>(egen: T, foer: T | undefined, naa: T): T =>
   foer !== undefined && lik(egen, foer) ? naa : egen;
 
 /**
- * Postene i `egne` med verdiene fra `naa` der TE ikke har rørt dem. En post TE har endret, står
- * også når det nye kravet ikke har den: den tas da med igjen med samme betegnelse (KA-U75).
- * `foer` har den tomme posten skjemaet åpner med, uten ID, i det første kravet.
+ * Postene i `egne` med verdiene fra `naa` der TE ikke har rørt dem. En post TE har skrevet eller
+ * endret, står også når det nye kravet ikke har den: den tas da med igjen med samme betegnelse
+ * (KA-U75). `foer` har den tomme posten skjemaet åpner med, uten ID, i det første kravet.
+ *
+ * Hver post i det nye kravet er den samme som høyst én i utkastet. En post uten ID kjennes igjen
+ * slik den sto i brevet, som kan være lagret uten at TE fikk vite det (#3466).
  */
-function postrekka<P extends { id: string | null; trukket: boolean }>(
+function postrekka<P extends Utkastpost>(
   egne: readonly P[],
   foer: readonly P[],
   naa: readonly P[],
   {
+    iBrevet = [],
+    tom,
     roert,
     sammen,
     sammeNye,
   }: {
+    iBrevet: readonly P[] | undefined;
+    tom: P;
     roert: (p: P, foer: P | undefined) => boolean;
     sammen: (p: P, foer: P | undefined, naa: P) => P;
-    /**
-     * Posten TE har lagt til selv, er den samme som posten i det nye kravet, som når kravet er
-     * lagret uten at TE fikk vite det (#3466).
-     */
+    /** Posten TE har lagt til selv, er den samme som posten i det nye kravet. */
     sammeNye: (p: P, naa: P) => boolean;
   }
 ): P[] {
   const foerDen = (p: P) => foer.find((f) => f.id === p.id);
-  // Hver post i det nye kravet er den samme som høyst én i utkastet.
   const egen = new Map<P, P>();
-  for (const p of egne) {
-    const like = naa.filter(
-      (n) => n.id !== null && !egen.has(n) && (p.id === null ? sammeNye(p, n) : p.id === n.id)
-    );
-    const n = like.find((x) => !roert(p, x)) ?? like[0];
-    if (n) egen.set(n, p);
+  function koble(erSamme: (p: P, n: P) => boolean) {
+    const koblet = new Set(egen.values());
+    for (const p of egne) {
+      const n = koblet.has(p) ? null : naa.find((x) => x.id && !egen.has(x) && erSamme(p, x));
+      if (n) egen.set(n, p);
+    }
   }
+  const sendt = (p: P) => iBrevet.find((x) => x.noekkel === p.noekkel) ?? p;
+  koble((p, n) => p.id === n.id);
+  koble((p, n) => !p.id && sammeNye(sendt(p), n) && !roert(sendt(p), n));
+  koble((p, n) => !p.id && sammeNye(sendt(p), n));
+
   const iNaa = new Set(egen.values());
   const staar = egne.filter(
-    (p) => !iNaa.has(p) && !(p.trukket && p.id) && (roert(p, foerDen(p)) || (!p.id && !foerDen(p)))
+    (p) =>
+      !iNaa.has(p) &&
+      !(p.trukket && p.id) &&
+      (p.egen || roert(p, foerDen(p)) || (!p.id && !foerDen(p)))
   );
   return [
     ...naa.flatMap((n) => {
       const p = egen.get(n);
       // Den tomme posten står bare når ingen andre gjør det.
       if (n.id === null) return staar.length ? [] : [n];
-      return p ? sammen(p, foerDen(p), n) : [n];
+      if (!p) return [n];
+      return p.id ? sammen(p, foerDen(p), n) : { ...sammen(p, tom, n), egen: true };
     }),
     ...staar,
   ];
@@ -105,6 +127,8 @@ function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
   return {
     ...v,
     poster: postrekka(v.poster, foer.poster, naa.poster, {
+      iBrevet: v.iBrevet,
+      tom: nyKravpost({ ...v }),
       roert: (p, f) => !f || !lik(utfylt(p), utfylt(f)),
       sammen: (p, f, n) => ({
         ...p,
@@ -135,12 +159,14 @@ const sammeFrist = (a: Fristpostvalg, b: Fristpostvalg) => {
 const fristkravet = (v: Fristkravvalg, foer: Fristkravvalg, naa: Fristkravvalg): Fristkravvalg => ({
   ...v,
   frister: postrekka(v.frister, foer.frister, naa.frister, {
+    iBrevet: v.iBrevet,
+    tom: nyFristpost(),
     roert: (p, f) => !f || !lik(utfyltFrist(p), utfyltFrist(f)),
     sammen: (p, f, n) => ({
       ...p,
       id: n.id,
-      ...(p.id === null ? valgtFrist(n) : flett(valgtFrist(p), f && valgtFrist(f), valgtFrist(n))),
-      dager: p.id === null && !p.dager.trim() ? n.dager : flett(p.dager, f?.dager, n.dager),
+      ...flett(valgtFrist(p), f && valgtFrist(f), valgtFrist(n)),
+      dager: flett(p.dager, f?.dager, n.dager),
     }),
     sammeNye: sammeFrist,
   }),
@@ -178,12 +204,19 @@ function oppdater<V extends Kravgrunnlag>(
   };
 }
 
-/** Postene TE ikke har trukket. En tom post trengs ikke når det nye kravet har poster. */
-const staarIgjen = <P extends { id: string | null; trukket: boolean }>(
+/**
+ * Postene TE ikke har trukket fra et krav som er falt bort. En tom post trengs ikke når det nye
+ * kravet har poster.
+ */
+const staarIgjen = <P extends Utkastpost>(
   poster: readonly P[],
   nyttKrav: boolean,
   erTom: (p: P) => boolean
-): P[] => poster.filter((p) => !p.trukket && !(nyttKrav && p.id === null && erTom(p)));
+): P[] =>
+  poster
+    .filter((p) => !p.trukket && !(nyttKrav && p.id === null && erTom(p)))
+    // Uendret følger den det neste kravet som resten av kravet den sto i.
+    .map((p) => ({ ...p, egen: undefined }));
 
 const idene = (poster: readonly { id: string | null }[]) =>
   poster.flatMap((p) => (p.id === null ? [] : [p.id]));

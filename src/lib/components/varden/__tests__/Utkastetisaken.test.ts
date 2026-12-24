@@ -209,7 +209,10 @@ describe('utkastet som står åpent når saken endres', () => {
 });
 
 describe('utkastet når brevet er lagret, men svaret ikke kom fram', () => {
-  it('kravet har det samme beløpet som i brevet når saken er lastet på nytt (#3466)', async () => {
+  it.each([
+    ['uendret', null],
+    ['med en ny beskrivelse', 'Riving av vegg'],
+  ])('kravposten står én gang når saken er lastet på nytt, %s (#3466)', async (_navn, ny) => {
     const kjernesak = await medUsikkertUtfall('BF-01', 'forholdet-er-godkjent', 'TE', 'vederlag');
     await trykk('Send krav om vederlagsjustering');
     const skriv = (navn: string, value: string) =>
@@ -226,9 +229,20 @@ describe('utkastet når brevet er lagret, men svaret ikke kom fram', () => {
     await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
     await tilSporet(/^Vederlagsjustering/);
     await trykk(FORTSETT);
+    if (ny) {
+      await trykk(/^Endre P1/);
+      await skriv('Beskrivelse av posten', ny);
+      await trykk('Ferdig');
+    }
     await kjernesak.last();
     const krevd = screen.getByRole('region', { name: /Vederlagsjustering.*pkt\./ });
-    expect(within(krevd).getAllByRole('heading', { level: 4 })).toHaveLength(1);
+    await waitFor(() =>
+      expect(
+        within(krevd)
+          .getAllByRole('heading', { level: 4 })
+          .map((x) => x.textContent!.trim().replace(/\s+/g, ' '))
+      ).toEqual([`P1 ${ny ?? 'Riving'}`])
+    );
     expect(krevd.textContent).not.toMatch(/120\s000/);
   });
 });

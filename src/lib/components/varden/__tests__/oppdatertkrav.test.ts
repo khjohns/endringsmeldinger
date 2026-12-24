@@ -176,6 +176,67 @@ describe('det påbegynte vederlagskravet', () => {
       ]);
     });
 
+    it('også når TE har endret beskrivelsen og PNS etterpå, og fjernet en lik post', () => {
+      const { v, j, idene } = lagret(
+        { beskrivelse: 'Riving', beloep: visKroner(60000) },
+        { beskrivelse: 'Riving', beloep: visKroner(40000) }
+      );
+      v.iBrevet = structuredClone(v.poster);
+      Object.assign(v.poster[1]!, { beskrivelse: 'Riving av vegg', pns: '02', beloep: '45 000' });
+      v.poster.splice(0, 1);
+      expect(postene(oppdatertVederlagskrav(v, u(j)))).toEqual([
+        [idene[0], 'Riving', '60 000'],
+        [idene[1], 'Riving av vegg', '45 000'],
+      ]);
+    });
+
+    it('og en ny post tar ikke ID-en til en post TE har tatt med igjen', () => {
+      const uten1 = vederlag(foer, [tilbud('Stillas', 10000, p2)], { trekker: [p1] });
+      const v = vederlagsvalg(u(uten1));
+      egen(v, { beskrivelse: 'Riving', beloep: '5 000' });
+      v.poster.push({ ...vederlagsvalg(u(foer)).poster[0]! });
+      const naa = vederlag(uten1, [tilbud('Stillas', 10000, p2), tilbud('Riving', 60000, p1)]);
+      const ny = oppdatertVederlagskrav(v, u(naa));
+      expect(postene(ny)).toEqual([
+        [p2, 'Stillas', '10 000'],
+        [p1, 'Riving', '60 000'],
+        [null, 'Riving', '5 000'],
+      ]);
+    });
+
+    it('og beløpet i kravet kommer med når TE bare har skrevet beskrivelsen', () => {
+      const v = vederlagsvalg(u(foer));
+      egen(v, { beskrivelse: 'Pumping', form: null });
+      const naa = vederlag(foer, [
+        tilbud('Riving', 60000, p1),
+        tilbud('Stillas', 10000, p2),
+        tilbud('Pumping', 5000),
+      ]);
+      const ny = oppdatertVederlagskrav(v, u(naa)).poster;
+      expect(ny.map((p) => [p.beskrivelse, p.form])).toEqual([
+        ['Riving', 'tilbud'],
+        ['Stillas', 'tilbud'],
+        ['Pumping', 'tilbud'],
+      ]);
+      expect(ny[2]!.beloep).toBe(visKroner(5000));
+    });
+
+    it('og posten TE har skrevet, står når det neste kravet ikke har den (svaret på spørsmål 53)', () => {
+      const { v, j, idene } = lagret(
+        { beskrivelse: 'Riving', beloep: visKroner(60000) },
+        { beskrivelse: 'Stillas', beloep: visKroner(10000) }
+      );
+      const etter = oppdatertVederlagskrav(v, u(j));
+      const naa = vederlag(j, [tilbud('Stillas', 10000, idene[1])], { trekker: [idene[0]] });
+      expect(postene(oppdatertVederlagskrav(etter, u(naa)))).toEqual([
+        [idene[1], 'Stillas', '10 000'],
+        [idene[0], 'Riving', '60 000'],
+      ]);
+      // Er hele kravet falt bort, følger den uendrede posten det nye kravet (OV-U144 punkt 3).
+      const nytt = vederlag(trekk(j, 'vederlag'), [tilbud('Riving', 60000)]);
+      expect(postene(oppdatertVederlagskrav(etter, u(nytt))).map((p) => p[1])).toEqual(['Riving']);
+    });
+
     it('og en egen post med en annen beskrivelse eller PNS står ved siden av dem', () => {
       const { v, j, idene } = lagret({ beskrivelse: 'Riving', beloep: '60 000', pns: '02' });
       egen(v, { beskrivelse: 'Pumping', beloep: '60 000', pns: '02' });
@@ -425,5 +486,16 @@ describe('det påbegynte fristkravet', () => {
     const f3 = innholdIFristen(u(naa).spor.frist.gjeldendeKrav!).frister[2]!.id;
     expect(fristene(ny)[2]).toEqual([f3, 'Prøvedrift', '8']);
     expect(ny.frister).toHaveLength(3);
+  });
+
+  it('er kravet lagret uten at TE fikk vite det, står fristen én gang med navnet TE har endret etterpå (#3466)', () => {
+    const v = fristvalg(u(medGrunnlag));
+    Object.assign(v.frister[0]!, { frist: 'annen', navn: 'Prøvedrift', dager: '8' });
+    v.begrunnelse = 'Min begrunnelse.';
+    const j = skrevet(medGrunnlag, 'TE', fristkravet(v) as Parameters<typeof skrevet>[2]);
+    v.iBrevet = structuredClone(v.frister);
+    v.frister[0]!.navn = 'Prøvedrift av anlegget';
+    const id = innholdIFristen(u(j).spor.frist.gjeldendeKrav!).frister[0]!.id;
+    expect(fristene(oppdatertFristkrav(v, u(j)))).toEqual([[id, 'Prøvedrift av anlegget', '8']]);
   });
 });

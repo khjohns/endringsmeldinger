@@ -177,6 +177,9 @@
   const eldre = $derived(eldreKrav(u, 'vederlag', lagtTil?.dato));
   // svelte-ignore state_referenced_locally
   valg = valg === null ? startvalg(u, eldre) : oppdatertVederlagskrav(valg, u, eldre);
+  // Brevet kan være lagret bare når utfallet av sendingen er usikkert (#3466).
+  // svelte-ignore state_referenced_locally
+  if (!kjernesak.usikkertUtfall) untrack(() => (valg!.iBrevet = undefined));
   const v = $derived(valg!);
 
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
@@ -808,6 +811,7 @@
   ]);
 
   function seBrevet() {
+    if (!mangler.length) v.iBrevet = $state.snapshot(v.poster);
     return flyt.send({
       mangler: mangler.length ? () => oppsummering : null,
       lagtTil: kommandoLagtTil
