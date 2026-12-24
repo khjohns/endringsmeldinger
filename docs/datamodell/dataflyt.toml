@@ -650,8 +650,8 @@ Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typ
 beskrivelse = """
 Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med
 sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i
-`koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke
-basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). Først ser jobben
+`koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Går svaret eller
+kvitteringen tapt, prøves jobben igjen (#3436). Først ser jobben
 etter en topic fra et tidligere forsøk: den integrasjonen har laget, med en beskrivelse
 som begynner med lenken til saken. Finnes den, kvitteres den. Finnes flere, eller svarer ikke Catenda, lages
 ingen (#3382)."""

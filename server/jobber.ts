@@ -9,8 +9,10 @@
  * V-3, #790). `koe_api.hent_jobb` henter leveringen først når saken har topicen
  * (LV-U9). Etter jobbene behandler løkka hendelsene i innboksen fra webhooken
  * (`server/hendelser.ts`, #819).
- * Bare en gyldig lease kvitterer (invariant 7). Et usikkert eller varig avvist
- * utfall parkeres og logges, og driften starter jobben på nytt med `koe_api.start_jobb_paa_nytt`
+ * Bare en gyldig lease kvitterer (invariant 7). Et tapt svar, en kvittering som feilet, eller en
+ * lease som gikk ut, gir et nytt forsøk, fordi hvert steg ser etter det som alt finnes i Catenda
+ * (#3436). En feil som ikke går over, og det siste av forsøkene i `koe_api.avslutt_forsoek`,
+ * parkerer jobben, og driften starter den på nytt med `koe_api.start_jobb_paa_nytt`
  * (svaret «Driften» 18.10, #371). Prosedyrene for løkka kjører som
  * `koe_jobbkjoerer` i basen, fordi løkka ikke har noen aktør i konteksten
  * (`database/migrasjoner/20261018100000_jobber.sql`).
@@ -24,7 +26,6 @@ import {
   medEndringsflagg,
   utenomEndringsflagget,
   sammenlignbarDokumentId,
-  UsikkertCatendautfall,
   VarigCatendaavvik,
   type Dokumentlenke,
   type Dokumentleverandoer,
@@ -85,10 +86,9 @@ import { TeamtilhoerighetUkjent } from './teamliste.ts';
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 /**
- * Leveringen fornyer leasen hver tredjedel av leasetiden så lenge den pågår, fordi et oppslag
- * i biblioteket blar side for side og ikke har noen øvre tid (#877 p16). Leasen holder da
- * om én fornyelse på rad feiler, ikke to. Topicen fornyer den ikke, og lages bare når nok av
- * leasen er igjen etter oppslaget (#3382).
+ * Jobben fornyer leasen hver tredjedel av leasetiden så lenge den pågår, fordi et oppslag i
+ * Catenda blar side for side og ikke har noen øvre tid (#877 p16). Leasen holder da om én
+ * fornyelse på rad feiler, ikke to.
  */
 export const LEASETID_S = 120;
 const FORNYELSE_MS = (LEASETID_S * 1000) / 3;
@@ -99,8 +99,8 @@ const FORNYELSE_MS = (LEASETID_S * 1000) / 3;
  */
 const RESTTID_FOER_ENDRING_MS = 20_000;
 /**
- * Pausen før feilen registreres eller topicen kvitteres på nytt. En flytting i Azure SQL varer
- * gjerne i sekunder, og leasen holder lenge nok (#877 p15, #926, #3378).
+ * Pausen før feilen registreres på nytt. En flytting i Azure SQL varer gjerne i sekunder, og
+ * leasen holder lenge nok (#877 p15, #926).
  */
 export const PAUSE_FOER_NY_REGISTRERING_MS = 5_000;
 const POLLEINTERVALL_MS = 10_000;
@@ -145,9 +145,6 @@ export interface Jobbavhengigheter {
 
 /** Jobben kan ikke gjøres av denne kjøreren. Forsøket kan ha bedt Catenda om endringer før. */
 class UgjennomfoerbarJobb extends Error {}
-
-/** En kvittering som ble avvist etter at endringen i Catenda er gjort. */
-class AvvistKvittering extends Error {}
 
 /** Fornyelsen fant at leasen ikke gjelder lenger (54001), så forsøket skriver ikke mer (#926). */
 class TaptLease extends Error {}
@@ -233,27 +230,20 @@ function forbigaaendeISql(feil: unknown): boolean {
  * Meldingene fra catenda.ts, levering.ts og kjøreren har ingen svarkropp eller token. De
  * kan ha en ID fra Catenda, som GUID-en til en referanse med bare trygge tegn i
  * `VarigCatendaavvik` (#895); andre feil lagres ikke. Bare Catenda, basen og fornyelsen av leasen (`UfornyetLease`) kan svikte
- * forbigående (#795 punkt 1). Et tapt svar fra Catenda parkeres som usikkert, utenom i et
- * forsøk som `avstemmes`: der finner neste forsøk det som ble laget, og jobben prøves igjen
- * (#876 punkt 4). En annen feil går ikke over av seg selv og parkeres (#783 punkt 2): som
- * avvist når forsøket ikke har bedt Catenda om noen endring, ellers som usikker, fordi den
- * kan komme etter en endring i Catenda (#813 punkt 5). Det samme gjelder et varig avvik
- * eller en avvisning fra Catenda og en jobb som ikke kan gjøres (#876, #921): avvist bare
- * når Catenda ikke er endret (oppdragsgiver 19.10 og 20.10).
+ * forbigående (#795 punkt 1). Et tapt svar fra Catenda er også forbigående: neste forsøk finner
+ * det som ble laget (#876 punkt 4, #3436). En annen feil går ikke over av seg selv og parkeres
+ * (#783 punkt 2): som avvist når forsøket ikke har bedt Catenda om noen endring, ellers som
+ * usikker, fordi den kan komme etter en endring i Catenda (#813 punkt 5). Det samme gjelder et
+ * varig avvik eller en avvisning fra Catenda og en jobb som ikke kan gjøres (#876, #921): avvist
+ * bare når Catenda ikke er endret (oppdragsgiver 19.10 og 20.10).
  */
-function utfallAv(
-  feil: unknown,
-  endringBedt: boolean,
-  avstemmes: boolean
-): { utfall: Utfall; melding: string } {
+function utfallAv(feil: unknown, endringBedt: boolean): { utfall: Utfall; melding: string } {
   const kjent =
     feil instanceof CatendaUtilgjengelig ||
     feil instanceof UfornyetLease ||
     feil instanceof UgjennomfoerbarJobb ||
     feil instanceof UgjengivbartBrev;
   const melding = kjent ? feil.message : 'Uventet feil i jobben';
-  if (feil instanceof UsikkertCatendautfall)
-    return { utfall: avstemmes ? 'feilet' : 'usikkert', melding };
   if (forbigaaende(feil)) return { utfall: 'feilet', melding };
   return { utfall: endringBedt ? 'usikkert' : 'avvist', melding };
 }
@@ -284,136 +274,66 @@ export async function kjoerEnJobb(avh: Jobbavhengigheter): Promise<boolean> {
 
 async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number): Promise<boolean> {
   const lease = () => utenKontekst(avh.datalag).input('lease', sql.UniqueIdentifier, jobb.lease);
-  const leasenGjelder = (omMs = 0) => performance.now() + omMs - hentet < LEASETID_S * 1000;
-  // Et tapt svar for en levering prøves igjen av seg selv; for en topic starter driften jobben på nytt.
-  const avstemmes = jobb.jobbtype === 'levering';
-  /**
-   * Kalleren sier om steget avstemmes. Da prøves en forbigående feil igjen som `feilet`. Ellers
-   * sendes den samme kvitteringen på nytt til leasen er ute (#3378).
-   */
-  const kvittering =
-    (stegetAvstemmes: boolean): Kvitter =>
-    async (prosedyre, parametre) => {
-      const catendaSvar = {
+  const kvitter: Kvitter = async (prosedyre, parametre) => {
+    const foresp = lease();
+    for (const [navn, [type, verdi]] of Object.entries(parametre)) foresp.input(navn, type, verdi);
+    try {
+      await foresp.execute(prosedyre);
+    } catch (feil) {
+      loggFeil('Jobben fikk svar fra Catenda, men kvitteringen feilet', feil, 'warn', {
         catenda_svar: Object.fromEntries(
           Object.entries(parametre).map(([navn, [, verdi]]) => [navn, verdi])
         ),
-      };
-      for (let kanVaereLagret = false; ; kanVaereLagret = true) {
-        try {
-          const foresp = lease();
-          for (const [navn, [type, verdi]] of Object.entries(parametre))
-            foresp.input(navn, type, verdi);
-          await foresp.execute(prosedyre);
-          return;
-        } catch (feil) {
-          const gaarOver = forbigaaendeISql(feil);
-          if (stegetAvstemmes && gaarOver) throw feil;
-          // Før leasen er ute, er det bare en lagret kvittering som avslutter den.
-          if (kanVaereLagret && feilnummer(feil) === LEASEN_GJELDER_IKKE && leasenGjelder()) return;
-          if (!gaarOver || !leasenGjelder(PAUSE_FOER_NY_REGISTRERING_MS)) {
-            // Endringen finnes i Catenda uten kvittering; neste henting parkerer jobben som usikker.
-            loggFeil(
-              'Jobben fikk svar fra Catenda, men kvitteringen ble avvist',
-              feil,
-              'error',
-              catendaSvar
-            );
-            throw new AvvistKvittering('Kvitteringen ble avvist', { cause: feil });
-          }
-          loggFeil('Kvitteringen feilet og sendes på nytt', feil, 'warn', catendaSvar);
-          await pause(PAUSE_FOER_NY_REGISTRERING_MS);
-        }
-      }
-    };
+      });
+      throw feil;
+    }
+  };
+  let leasenTapt = false;
+  let fornyet = hentet;
+  const foerEndring = () => {
+    if (leasenTapt) throw new TaptLease('Leasen gjelder ikke lenger');
+    if (performance.now() - fornyet > LEASETID_S * 1000 - RESTTID_FOER_ENDRING_MS)
+      throw new UfornyetLease('Leasen er ikke fornyet, og kan være ute før endringen');
+  };
+  const forny = () => {
+    const sendt = performance.now();
+    lease()
+      .input('leasetid_sekunder', sql.Int, LEASETID_S)
+      .execute('koe_api.forny_lease')
+      .then(() => {
+        fornyet = Math.max(fornyet, sendt);
+      })
+      .catch((feil) => {
+        if (feilnummer(feil) === LEASEN_GJELDER_IKKE) leasenTapt = true;
+        loggFeil('Jobben fikk ikke fornyet leasen', feil, 'warn');
+      });
+  };
+  const gjoer = () => {
+    switch (jobb.jobbtype) {
+      case 'catenda_topic':
+        return lagTopic(avh, jobb, { kvitter, foerEndring });
+      case 'levering':
+        return lever(avh.dokumenter, jobb, leveringslager(lease, { kvitter, foerEndring }));
+      default:
+        throw new UgjennomfoerbarJobb(`Jobbtypen ${jobb.jobbtype} er ukjent for kjøreren`);
+    }
+  };
   const flagg = { endringBedt: false };
 
   try {
-    if (jobb.jobbtype === 'catenda_topic') {
-      const board = jobb.catenda_board_id!;
-      const beskrivelse = `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`;
-      // Et tidligere forsøk kan ha laget topicen uten at basen fikk vite det (#3382).
-      const funnet = await avh.catenda.finnTopic(board, jobb.sak_id, beskrivelse);
-      // Tokenet kan måtte fornyes først, så det er opptil to kall før kvitteringen.
-      if (!funnet && !leasenGjelder(2 * RESTTID_FOER_ENDRING_MS))
-        throw new UfornyetLease('Leasen kan være ute før topicen er laget');
-      const topic =
-        funnet ??
-        (await medEndringsflagg(flagg, () =>
-          avh.catenda.opprettTopic(board, { tittel: jobb.tittel!, beskrivelse })
-        ));
-      // Samme form som topicene fra webhooken, så den unike begrensningen gjelder begge (#819).
-      const topicId = uuidMedBindestreker(topic.guid) ?? topic.guid;
-      await kvittering(false)('koe_api.kvitter_topic', {
-        topic_id: [sql.NVarChar(100), topicId],
-        topic_nummer: [sql.Int, topic.nummer],
-      });
-      loggInfo(
-        funnet
-          ? 'Jobben fant topicen for saken fra et tidligere forsøk'
-          : 'Jobben laget topicen for saken',
-        undefined
-      );
-    } else if (jobb.jobbtype === 'levering') {
-      let leasenTapt = false;
-      let fornyet = hentet;
-      const brevPdf = async (pdf: Uint8Array | null) => {
-        const lagret = await lease()
-          .input('pdf', sql.VarBinary(sql.MAX), pdf && Buffer.from(pdf))
-          .input('pdf_sha256', sql.NVarChar(64), pdf && sha256(pdf))
-          .execute<{ pdf: Buffer }>('koe_api.lagre_brevdokument');
-        const rad = lagret.recordset[0];
-        return rad ? new Uint8Array(rad.pdf) : null;
-      };
-      const lager: Leveringslager = {
-        lagret: () => brevPdf(null),
-        lagre: async (pdf) => (await brevPdf(pdf))!,
-        vedlegg: async () =>
-          (await lease().execute<Vedleggsrad>('koe_api.vedlegg_i_levering')).recordset,
-        async vedleggsinnhold(vedleggId) {
-          const svar = await lease()
-            .input('vedlegg_id', sql.UniqueIdentifier, vedleggId)
-            .execute<{ innhold: Buffer }>('koe_api.vedleggsinnhold');
-          const rad = svar.recordset[0];
-          return rad ? new Uint8Array(rad.innhold) : null;
-        },
-        kvitter: kvittering(true),
-        foerEndring() {
-          if (leasenTapt) throw new TaptLease('Leasen gjelder ikke lenger');
-          if (performance.now() - fornyet > LEASETID_S * 1000 - RESTTID_FOER_ENDRING_MS)
-            throw new UfornyetLease('Leasen er ikke fornyet, og kan være ute før endringen');
-        },
-      };
-      const fornyelse = setInterval(() => {
-        const sendt = performance.now();
-        lease()
-          .input('leasetid_sekunder', sql.Int, LEASETID_S)
-          .execute('koe_api.forny_lease')
-          .then(() => {
-            fornyet = Math.max(fornyet, sendt);
-          })
-          .catch((feil) => {
-            if (feilnummer(feil) === LEASEN_GJELDER_IKKE) leasenTapt = true;
-            loggFeil('Jobben fikk ikke fornyet leasen', feil, 'warn');
-          });
-      }, FORNYELSE_MS);
-      try {
-        await medEndringsflagg(flagg, () => lever(avh.dokumenter, jobb, lager));
-      } finally {
-        clearInterval(fornyelse);
-      }
-      loggInfo('Jobben leverte brevet og vedleggene til topicen', undefined);
-    } else {
-      throw new UgjennomfoerbarJobb(`Jobbtypen ${jobb.jobbtype} er ukjent for kjøreren`);
+    const fornyelse = setInterval(forny, FORNYELSE_MS);
+    try {
+      await medEndringsflagg(flagg, async () => gjoer());
+    } finally {
+      clearInterval(fornyelse);
     }
   } catch (feil) {
-    if (feil instanceof AvvistKvittering) throw feil.cause;
     if (feil instanceof TaptLease || feilnummer(feil) === LEASEN_GJELDER_IKKE) {
       // Uten lease kan ikke forsøket registreres; `hent_jobb` avgjør jobben når leasen er ute.
       loggFeil('Jobben mistet leasen og stoppet før neste endring i Catenda', feil, 'error');
       return true;
     }
-    const { utfall, melding } = utfallAv(feil, flagg.endringBedt, avstemmes);
+    const { utfall, melding } = utfallAv(feil, flagg.endringBedt);
     if (feil instanceof CatendaOppsettfeil)
       loggFeil('Jobben venter på at driften retter oppsettet mot Catenda', feil, 'error');
     // Om en jobb som feilet, prøves igjen, avgjør registreringen; loggen etter den sier det.
@@ -432,7 +352,7 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
         loggFeil('Jobben mistet leasen før feilen ble registrert', feilIBasen, 'error');
         return true;
       }
-      // Går leasen ut uten registrering, parkerer `hent_jobb` jobben som usikker (#877 p15).
+      // Går leasen ut uten registrering, gir `hent_jobb` jobben et nytt forsøk (#877 p15, #3436).
       if (!forbigaaendeISql(feilIBasen)) throw feilIBasen;
       loggFeil('Jobben fikk ikke registrert feilen og prøver igjen', feilIBasen, 'warn');
       await pause(PAUSE_FOER_NY_REGISTRERING_MS);
@@ -444,7 +364,7 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
         return true;
       }
     }
-    // Basen parkerer en levering etter et fast antall forsøk (svar A 11.11 i #1791).
+    // Basen parkerer jobben etter et fast antall forsøk (svar A 11.11 i #1791, #3436).
     if (utfall === 'feilet' && registrert.recordset[0]?.tilstand === 'parkert')
       loggFeil('Jobben har brukt opp forsøkene og er parkert', feil, 'error');
     else if (utfall === 'feilet') loggInfo('Jobben prøves igjen', undefined);
@@ -714,16 +634,66 @@ interface Vedleggsrad {
   referanse_id: string | null;
 }
 
+/** Det hver jobb trenger av leasen til forsøket. */
+interface Forsoek {
+  kvitter: Kvitter;
+  /** Kaster når leasen ikke gjelder lenger, før hver endring i Catenda. */
+  foerEndring: () => void;
+}
+
 /** Det leveringen leser og skriver i basen, med leasen til forsøket. */
-interface Leveringslager {
+interface Leveringslager extends Forsoek {
   lagret: () => Promise<Uint8Array | null>;
   lagre: (pdf: Uint8Array) => Promise<Uint8Array>;
   vedlegg: () => Promise<Vedleggsrad[]>;
   /** `null` når innholdet er slettet etter kvitteringen (LV-U12). */
   vedleggsinnhold: (vedleggId: string) => Promise<Uint8Array | null>;
-  kvitter: Kvitter;
-  /** Kaster når leasen ikke gjelder lenger, før hver endring i Catenda. */
-  foerEndring: () => void;
+}
+
+function leveringslager(lease: () => sql.Request, forsoek: Forsoek): Leveringslager {
+  const brevPdf = async (pdf: Uint8Array | null) => {
+    const lagret = await lease()
+      .input('pdf', sql.VarBinary(sql.MAX), pdf && Buffer.from(pdf))
+      .input('pdf_sha256', sql.NVarChar(64), pdf && sha256(pdf))
+      .execute<{ pdf: Buffer }>('koe_api.lagre_brevdokument');
+    const rad = lagret.recordset[0];
+    return rad ? new Uint8Array(rad.pdf) : null;
+  };
+  return {
+    ...forsoek,
+    lagret: () => brevPdf(null),
+    lagre: async (pdf) => (await brevPdf(pdf))!,
+    vedlegg: async () =>
+      (await lease().execute<Vedleggsrad>('koe_api.vedlegg_i_levering')).recordset,
+    async vedleggsinnhold(vedleggId) {
+      const svar = await lease()
+        .input('vedlegg_id', sql.UniqueIdentifier, vedleggId)
+        .execute<{ innhold: Buffer }>('koe_api.vedleggsinnhold');
+      const rad = svar.recordset[0];
+      return rad ? new Uint8Array(rad.innhold) : null;
+    },
+  };
+}
+
+/** Topicen for saken: den et tidligere forsøk laget (#3382), eller en ny. */
+async function lagTopic(avh: Jobbavhengigheter, jobb: Jobbrad, forsoek: Forsoek) {
+  const board = jobb.catenda_board_id!;
+  const beskrivelse = `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`;
+  const funnet = await avh.catenda.finnTopic(board, jobb.sak_id, beskrivelse);
+  if (!funnet) forsoek.foerEndring();
+  const topic =
+    funnet ?? (await avh.catenda.opprettTopic(board, { tittel: jobb.tittel!, beskrivelse }));
+  await forsoek.kvitter('koe_api.kvitter_topic', {
+    // Samme form som topicene fra webhooken, så den unike begrensningen gjelder begge (#819).
+    topic_id: [sql.NVarChar(100), uuidMedBindestreker(topic.guid) ?? topic.guid],
+    topic_nummer: [sql.Int, topic.nummer],
+  });
+  loggInfo(
+    funnet
+      ? 'Jobben fant topicen for saken fra et tidligere forsøk'
+      : 'Jobben laget topicen for saken',
+    undefined
+  );
 }
 
 /**
@@ -867,6 +837,7 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
   await lager.kvitter('koe_api.kvitter_levering', {
     referanse_id: [sql.NVarChar(100), await referanse(dokumentId)],
   });
+  loggInfo('Jobben leverte brevet og vedleggene til topicen', undefined);
 }
 
 /** Starter løkka: alle klare jobber, deretter en pause på `intervallMs` eller til `vekk()`. */
