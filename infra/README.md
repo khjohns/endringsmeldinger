@@ -281,6 +281,8 @@ az sql db show --name <base> --server <tjener> --resource-group <ressursgruppe> 
 date -u +%Y-%m-%dT%H:%M:%S
 # Migrasjonene mellom versjonen som kjører, og den nye
 git diff --name-only --diff-filter=A <commit som kjører> <ny commit> -- database/migrasjoner
+# Prosedyrene, funksjonene og triggerne som er endret mellom dem
+git diff --name-only <commit som kjører> <ny commit> -- database/objekter
 # Loggen fra serveren i den nyeste revisjonen
 az containerapp logs show --name <app> --resource-group <ressursgruppe> --container serveren --tail 100
 ```
@@ -306,6 +308,9 @@ SELECT m.name FROM sys.database_role_members r
 Det går bare når basen passer til den forrige versjonen: når hver migrasjon etter den heter
 `…_tillegg.sql`, eller når basen er gjenopprettet. Ellers avviser migreringen utrullingen, og
 serveren starter ikke.
+
+Har basen en migrasjon den forrige versjonen ikke har, blir prosedyrene stående som i den nye.
+Er bare prosedyrene endret, får basen tilbake teksten fra den forrige versjonen.
 
 Kjør «Utrulling til Azure» fra Actions med «Run workflow» på `main`, og lim inn den forrige
 commiten i feltet `commit` (#3361). Feltet tar en full SHA på 40 tegn for en commit som har vært
@@ -362,7 +367,9 @@ Navnet på basen står i `main.bicep`, så kopien får navnet til basen den erst
 
 5. Start versjonen som passer til basen. Kjører den forrige versjonen fortsatt som nyeste
    revisjon, fordi utrullingen stoppet før Bicep, aktiveres den igjen. Ellers brukes
-   «Bytte tilbake til den forrige versjonen av løsningen».
+   «Bytte tilbake til den forrige versjonen av løsningen». Skal en versjon kjøre som er nyere enn
+   tidspunktet basen er gjenopprettet til, rulles den ut på nytt, så migreringen kjøres. Serveren
+   ser ikke selv om prosedyrene i basen er eldre.
 
    ```sh
    az containerapp revision activate --name <app> --resource-group <ressursgruppe> --revision <forrige revisjon>

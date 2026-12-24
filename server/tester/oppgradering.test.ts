@@ -32,6 +32,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hentemerke } from '../medlemskap.ts';
 import { lesMigrasjoner, migrer } from '../migrering.ts';
+import { lesObjekter } from '../objekter.ts';
 import { avvisning, katalog, opprettMigrertTestbase } from './sqlserver_migrert.ts';
 import { opprettTestbase, slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
@@ -123,7 +124,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
       `DELETE a FROM koe.app_membership_absences a JOIN koe.app_users u ON u.id = a.user_id
         WHERE u.name = N'Fra Entra i bruk'`
     );
-    anvendt.push(...(await migrer(oppgradert.pool, filer)));
+    anvendt.push(...(await migrer(oppgradert.pool, filer, lesObjekter())));
   }, 480_000);
   afterAll(async () => {
     await slettAlle(oppgradert, fraTom);
@@ -134,7 +135,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
       .filter((f) => f.versjon >= GRENSE)
       .map((f) => f.versjon);
     expect(forventet[0]).toBe(GRENSE);
-    expect(anvendt).toEqual(forventet);
+    // Basen får også de objektene som er endret siden migrasjonene.
+    expect(anvendt.filter((a) => !a.endsWith('.sql'))).toEqual(forventet);
   });
 
   it('gir samme katalog som en base bygget fra tom', async () => {

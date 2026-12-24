@@ -6,6 +6,7 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { lesKontraktsoversikt } from '../kontraktsoversikt.ts';
 import { lesMigrasjoner, migrer } from '../migrering.ts';
+import { lesObjekter } from '../objekter.ts';
 import {
   avvisning,
   catendaBruker,
@@ -448,7 +449,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgraderingen til oversikten', () => {
       active: 1,
     });
     await lagreSaker(base.pool, a!, 2, undefined, fraFoer);
-    await migrer(base.pool, filer);
+    await migrer(base.pool, filer, lesObjekter());
     await lagreSaker(base.pool, a!, 1);
 
     const antall = (await lesKontraktsoversikt(base.pool)).map((k) => [k.prosjekt, k.antallSaker]);
