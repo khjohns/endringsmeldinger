@@ -476,12 +476,23 @@ describe('et svar på et krav som senere falt bort (tilfelle 1 i #3448, OV-U143,
 
   it('står utenfor rekken når byggherren svarte igjen før kravet falt bort (OV-U103)', () => {
     const s = sakenFoer();
+    const revisjonen: Brev = {
+      ...SVARET_PAA_FOERSTE(svaretPaaVederlaget),
+      dag: 5,
+      kommando: (sak, id) => {
+        const [nytt] = svaretPaaVederlaget(sak, id['første krav'], 5).svar as Data[];
+        return { type: 'revisjon', erstatter: id['svaret 3. oktober'], svar: nytt };
+      },
+    };
     const brevene = {
       ...SVART_I_VEDERLAGET,
-      'svaret 5. oktober': { ...SVARET_PAA_FOERSTE(svaretPaaVederlaget), dag: 5 },
+      'svaret 3. oktober': { ...SVARET_PAA_FOERSTE(svaretPaaVederlaget), dag: 3 },
+      'svaret 5. oktober': revisjonen,
     };
+    // Det siste er sendt mellom de to svarene.
     const { navn } = leggTil(s, brevene, [
       'første krav',
+      'svaret 3. oktober',
       'svaret 5. oktober',
       'avslaget',
       'aksepten av avslaget',
