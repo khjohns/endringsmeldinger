@@ -1994,6 +1994,73 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/avbrudd-lagt-til-bh.png`, fullPage: true });
     },
   },
+  'svar-foer-ny-paaberopelse': {
+    tittel: 'Omlegging av drensledningen',
+    formaal:
+      '#3392: byggherrens svar på et krav, sendt mellom aksepten av avslaget og den nye påberopelsen, legges til når forholdet alt er påberopt på nytt (OV-U143, SL-11).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        sendt: '2026-08-20',
+        dato: '2026-08-15',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        sendt: '2026-08-25',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }],
+      },
+      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        sendt: '2026-09-05',
+        kravposter: [{ belop: 50000 }],
+      },
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g2',
+        sendt: '2026-09-15',
+        dato: '2026-08-15',
+      },
+    ],
+    // BH legger til e-posten 10.09, etter at forholdet er påberopt på nytt 15.09.
+    async iNettleseren({ bh, saksrute, ut }) {
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
+      await bh.getByRole('radio', { name: 'Byggherren' }).check();
+      await bh.getByLabel('Datoen det ble sendt').fill('2026-09-10');
+      await bh.locator('input[type=file]').setInputFiles({
+        name: 'svaret.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+      });
+      await bh.getByText('svaret.pdf').waitFor({ timeout: 30_000 });
+      await bh.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Svar på vederlagskravet');
+      await bh.getByRole('radio', { name: 'Svar', exact: true }).check();
+      await bh.screenshot({ path: `${ut}/svar-foer-ny-paaberopelse-kategori-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Gå videre' }).click();
+      await bh.getByRole('button', { name: 'Legg til svaret' }).first().waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/svar-foer-ny-paaberopelse-skjema-bh.png`, fullPage: true });
+      // Laget og avslaget på forholdet er de som gjaldt 10.09.
+      await bh.getByText('Du har avslått forholdet i byggherrens brev av 25. august 2026').first().waitFor();
+      await bh.getByRole('radio', { name: /^Fast sum/ }).check();
+      await bh.getByRole('radio', { name: 'Hele' }).check();
+      await bh.getByRole('button', { name: 'Legg til svaret' }).first().click();
+      await bh.getByText('Svaret er lagt til.').waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/svar-foer-ny-paaberopelse-lagt-til-bh.png`, fullPage: true });
+    },
+  },
   'to-kravposter-i-senere-lag': {
     tittel: 'Spunt og peler i akse D',
     formaal:

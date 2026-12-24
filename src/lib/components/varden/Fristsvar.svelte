@@ -320,7 +320,7 @@
     innsigelse: Exclude<Forutsetning, { grunn: unknown }>['innsigelse']
   ) => rammerSvarUnder(lagene, erInnsigelsen(innsigelse));
   const grunnlagsbrev = $derived.by(() => {
-    const g = u.spor.forhold.gjeldendeSvar;
+    const g = paaDagen.forholdssvaret;
     return g ? brevet(u, g.dokument) : null;
   });
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'frist'));

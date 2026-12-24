@@ -106,7 +106,7 @@ import {
 import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import {
   kravversjoneneKravetProevesMot,
-  kravversjonenPaaDagen,
+  paaberopelsenPaaDagen,
   varselEtter3412KrevesIkke,
 } from '../../utledning/gjeldende.ts';
 import {
@@ -1782,7 +1782,7 @@ export function lagIVederlaget(
     liste.filter(({ s }) => 'gjelder' in s && s.gjelder === gjelder).map(({ lag }) => lag);
   const iDenSaerskilte = (navn: string) =>
     formene.filter(({ s }) => 'saerskilt' in s && s.saerskilt === navn).map(({ lag }) => lag);
-  const { hovedkategori } = kategori(kravversjonenPaaDagen(p, 'forhold'));
+  const { hovedkategori } = kategori(paaberopelsenPaaDagen(p));
   const besvart = utkast.vurderinger;
   // VS-U119: et svar lagt til (`p.dag`) kan la være å si noe om varselet for hele kravet.
   const svaret = svaretFraVurderingene(

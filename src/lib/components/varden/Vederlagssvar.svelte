@@ -150,9 +150,8 @@
 
   // D-7 i BF-49: et svar lagt til gjelder kravversjonen og leses med innsigelsene på dagen.
   const sendt = $derived(lagtTil?.dato || null);
-  const krav = $derived(
-    kravetSvaretGjelder(u, 'vederlag', sendt).krav ?? u.spor.vederlag.gjeldendeKrav!
-  );
+  const detSvaretGjelder = $derived(kravetSvaretGjelder(u, 'vederlag', sendt));
+  const krav = $derived(detSvaretGjelder.krav ?? u.spor.vederlag.gjeldendeKrav!);
   const paaDagen = $derived(sakenPaaDagen(u, sendt));
   const varseletForPosten = (p: Kravpost) => varseletForKravposten(paaDagen, krav, p.id) ?? krav.id;
   const varseletFoer = (u: Utledning, post: Kravpost) => varseletFoerIdag(u, post, sendt);
@@ -346,7 +345,7 @@
     rammerSvarUnder(lagene, (f) => 'oppgjoersform' in f, blant);
   const avviserFormen = (v: { form: Formvalg | null }) => v.form !== null && v.form !== 'godtar';
   const grunnlagsbrev = $derived.by(() => {
-    const g = u.spor.forhold.gjeldendeSvar;
+    const g = detSvaretGjelder.forholdssvaret;
     return g ? brevet(u, g.dokument) : null;
   });
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'vederlag'));
@@ -539,7 +538,7 @@
   // Punktene i brevet skjemaet har spørsmål for: varselet etter § 34.1.2 og ett per kravpost
   // (LV-U78).
   const svartemaene = $derived(
-    svarpunkteneIVederlaget(krav, u.spor.forhold.gjeldendeKrav, kjernesak.regler).flatMap((t) =>
+    svarpunkteneIVederlaget(krav, detSvaretGjelder.paaberopelse, kjernesak.regler).flatMap((t) =>
       t.punkt === '34.1.2' ||
       (t.punkt === SAERSKILT && harPost) ||
       poster.some((p) => p.betegnelse === t.punkt)
