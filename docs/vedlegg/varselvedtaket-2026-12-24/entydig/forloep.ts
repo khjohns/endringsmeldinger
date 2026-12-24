@@ -56,7 +56,7 @@ export const SETT: Sett[] = [
   {
     navn: 'påberopelsen', varselbrev: { A: { dag: 1 } }, start: { K1: krav('K1', post('P1', 60, '34.1.2', 'A')) },
     brev: {
-      T: TE((f) => !f.includes('T'), { hva: 'trekker påberopelsen' }), P: TE(etter('T', 'aV'), { hva: 'påberoper på nytt' }), KP: krav('KP', post('P1', 60, '34.1.2', 'A')),
+      T: TE((f) => !f.includes('T'), { hva: 'trekker påberopelsen' }), P: TE(etter('T', 'aV'), { hva: 'påberoper på nytt' }), KP: { ...krav('KP', post('P1', 60, '34.1.2', 'A')), kan: (f) => !['T', 'aV'].includes(f.filter((x) => ['T', 'aV', 'P'].includes(x)).at(-1) ?? '') },
       V: BH(undefined, { hva: 'avslår forholdet' }), aV: TE(etter('V'), { hva: 'godtar avslaget på forholdet' }), E: BH(undefined, { hva: 'gir endringsordre' }),
       I: BH(undefined, om('34.1.2:A', 'for sent')), N: BH(undefined, om('34.1.2:A', 'ikke varslet')), O: BH(undefined, om('34.1.2:A', 'i tide')),
       G: BH(undefined, svar('K1', { P1: 60 })), GP: BH(etter('KP'), svar('KP', { P1: 60 })), aI: TE(etter('I', 'N'), { hva: 'godtar innsigelsen', varsel: '34.1.2:A' }),

@@ -42,9 +42,10 @@ export type Utsagn =
   | { hva: 'godtar innsigelsen'; varsel: Varsel }
   /** Sier at den opprinnelige datoen for et varselbrev var feil. */
   | { hva: 'retter datoen'; brev: string; til: Dag }
-  /** Trekker påberopelsen av forholdet. Kravene i saken er da også trukket (det følger av et annet vedtak). */
+  /** Trekker påberopelsen av forholdet. Kravene i saken er da også trukket (et annet vedtak). */
   | { hva: 'trekker påberopelsen' }
   | { hva: 'påberoper på nytt' }
+  /** Kravene i saken faller da også bort (et annet vedtak). */
   | { hva: 'godtar avslaget på forholdet' }
   /** Sier at byggherrens innsigelse mot varselet selv kom for sent. */
   | { hva: 'innsigelsen kom for sent'; varsel: Varsel }
@@ -69,7 +70,7 @@ export interface Brev {
   /** `false`: Brevet ble sendt utenfor løsningen og er lagt til av avsenderen dagen `lagtTil`. */
   iLoesningen: boolean;
   lagtTil?: Dag;
-  /** Alt brevet sier. Rekkefølgen i lista betyr ikke noe. */
+  /** Alt brevet sier. Rekkefølgen i lista betyr ikke noe. Et brev som viser til et annet brev, ble sendt etter det, også når dagen er den samme. */
   utsagn: Utsagn[];
 }
 
@@ -96,7 +97,7 @@ export interface PostSvar {
   /**
    * Innsigelsene som gjelder kravposten nå, også en totalentreprenøren har godtatt. En innsigelse byggherren har
    * gitt opp, er ikke med. En merknad som ikke er en innsigelse, er ikke med.
-   * Nøkkelen er varselet. `datoer` er datoene innsigelsen mot det varselet er sagt for denne kravposten, stigende.
+   * Nøkkelen er varselet. Er det `UAVKLART` om det i det hele tatt er en innsigelse, skrives det som `status` og som `datoer`. `datoer` er datoene innsigelsen mot det varselet er sagt for denne kravposten, stigende.
    */
   innsigelser: Record<string, { status: 'åpen' | 'godtatt' | Uavklart | Ukjent; datoer: Dag[] | Uavklart | Ukjent }> | Uavklart | Ukjent;
   /** Varslene løsningen spør byggherren om for kravposten, sortert. */

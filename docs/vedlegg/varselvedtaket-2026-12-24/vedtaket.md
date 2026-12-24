@@ -6,27 +6,34 @@ Utkast 9, 24.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issue
 
 Et krav kan tapes eller bli begrenset når varselet kommer for sent. Den andre parten må da si fra skriftlig og uten ugrunnet opphold etter å ha mottatt varselet. Ellers regnes varselet som gitt i tide (punkt 5). **Fristen løper fra hvert varsel. Derfor svarer byggherren på varselet, og ikke på saken, brevet eller beløpet.**
 
-En *innsigelse* er byggherrens utsagn om at et varsel mangler eller kom for sent, og at kravet derfor er tapt eller begrenset. En *kravpost* er en del av vederlagskravet. Et krav uten kravposter leses som én kravpost, også kravet på fristforlengelse. *Beløpet* er da antall dager. «Punkt» er et punkt i NS 8407.
+En *kravpost* er en del av vederlagskravet. Et krav uten kravposter leses som én kravpost, også kravet på fristforlengelse. *Beløpet* er da antall dager. «Punkt» er et punkt i NS 8407.
 
-## Prinsippene
+## Modellen
 
-1. **Et varsel gjelder én ting etter én bestemmelse.** Gjelder et brev to ting, eller brukes det etter to bestemmelser, er det to varsler med hvert sitt svar. Totalentreprenøren sier i hver versjon av kravet hvilke varsler hver kravpost bygger på, og skjemaet fyller ut dem fra forrige versjon. Viser totalentreprenøren ikke til et varsel, er kravet selv varselet.
+1. **Saken er det partene har sagt.** Hvert utsagn har en avsender og en dato, og gjelder noe bestemt. Datoen er dagen avsenderen oppgir at brevet ble sendt, og ellers dagen det blir sagt i løsningen. Bare avsenderen kan si at et brev er et varsel, et krav eller et svar. Ellers er det dokumentasjon.
 
-2. **Et svar gjelder det det svarer på, og står til den som ga det, sier noe annet.** Innsigelsen gjelder varselet. Byggherrens svar på beløpet gjelder den versjonen av kravet. Det totalentreprenøren godtar, er det svaret eller den innsigelsen de viser til. Et brev som ikke nevner et tidligere svar, endrer det ikke.
+2. **Et varsel gjelder én ting etter én bestemmelse.** Gjelder et brev to ting, eller brukes det etter to bestemmelser, er det to varsler. Totalentreprenøren sier i hver versjon av kravet hvilke varsler hver kravpost bygger på. Viser de ikke til noe varsel, er kravet selv varselet.
 
-3. **Byggherren sier om varselet kom i tide, også før svaret på kravet.** Uten avgrensning gjelder det alle kravpostene som bygger på varselet, også nye, i en ny versjon og etter et trekk. Er det avgrenset, gjelder det bare kravpostene byggherren nevner. Lar totalentreprenøren en kravpost bygge på andre varsler, følger innsigelsen også med kravposten til byggherren har svart om de nye varslene for den.
+3. **Det er to spørsmål om hver kravpost.**
+   - *Kom varselet i tide?* Spørsmålet gjelder ett varsel. Svaret følger varselet til nye versjoner av kravet, også etter et trekk. Sier byggherren at varselet mangler eller kom for sent, er det en *innsigelse*.
+   - *Hva er beløpet?* Spørsmålet gjelder én versjon av kravet. En ny versjon må besvares på nytt.
 
-4. **Løsningen spør byggherren når svaret om et varsel mangler for en kravpost, eller når noe svaret bygget på, er endret:** varslene kravposten bygger på, datoen for varselet, eller at påberopelsen er trukket og sendt på nytt. Svaret fra før gjelder så lenge. Byggherren må svare før de sender et svar på kravet i løsningen. Legger de til et brev, kan varselet være ubesvart.
+4. **Det siste en part selv har sagt om et spørsmål, gjelder.** Den andre parten kan ikke endre det, og et brev som ikke nevner spørsmålet, endrer det ikke. Byggherren kan svare om varselet når som helst, også før svaret på kravet. Nevner byggherren ingen kravposter, gjelder svaret alle som bygger på varselet, også nye. Å godta noe er å godta det den andre hadde sagt da. Har utsagn samme dato, og betyr rekkefølgen noe, vises begge, og det er ikke avklart hva som gjelder.
 
-5. **Et utsagn har datoen da det ble sagt.** I et brev er det dagen avsenderen oppgir at det ble sendt. Ellers er det dagen det blir sagt i løsningen. **Det løsningen viser, følger av hva som er sagt og når, og aldri av når brevet ble lagt til.** Den dagen vises også. Har en part sagt to ulike ting om det samme på samme dag, vises begge, og det er ikke avklart hva som gjelder. En innsigelse som er sagt flere ganger, vises med alle datoene. Bare avsenderen kan si at et brev er et varsel, et krav eller et svar. Ellers er det dokumentasjon.
+5. **En kravpost er avklart når partene er enige om beløpet, og ingen innsigelse mot varslene den bygger på, er åpen.**
+   - Partene er enige om beløpet når byggherren har godtatt det som er krevd, eller totalentreprenøren har godtatt byggherrens beløp.
+   - Innsigelsen er åpen til byggherren sier at varselet kom i tide, eller totalentreprenøren sier at de godtar innsigelsen. Å godta beløpet er ikke å godta innsigelsen.
+   - Er innsigelsen godtatt, er partene enige om null når kravet er tapt etter tabellen. Er kravet bare begrenset, er de enige om beløpet byggherren har oppgitt for det tilfellet.
 
-6. **En kravpost er avklart når partene er enige om beløpet, og ingen innsigelse mot varslene er åpen.** De er enige når byggherren godtar det som er krevd, eller når totalentreprenøren godtar byggherrens beløp. Innsigelsen er åpen til byggherren sier at varselet kom i tide, eller totalentreprenøren sier at de godtar innsigelsen. Å godta beløpet er ikke å godta innsigelsen. Er innsigelsen godtatt, er partene enige om null når kravet er tapt, og ellers om beløpet byggherren har oppgitt for det tilfellet. **Bare det som er avklart, regnes som avtalt i frister, summer, endringsordrer og forsering.** Er de enige om beløpet mens innsigelsen er åpen, vises «enige om beløpet hvis varselet kom i tide». Om forholdet er avklart, er et eget spørsmål.
+6. **Alt annet regnes ut av dette.** Bare det som er avklart, regnes som avtalt i summer, frister, endringsordrer og forsering. Er partene enige om beløpet mens en innsigelse er åpen, vises «enige om beløpet hvis varselet kom i tide». Hva løsningen viste før, og når et brev ble lagt til, endrer ikke svaret. Er noe ikke lenger avklart når et brev er lagt til, sier løsningen fra om det og hvilket brev det gjelder.
 
-7. **Løsningen viser hva partene har sagt, og hva følgen er etter tabellen.** Den avgjør ikke om noe kom for sent, hvilken dato som teller, om form eller innhold var godt nok, når et brev kom fram, om en part er bundet, eller hva et brev eller et trekk betyr.
+7. **Løsningen spør byggherren** når svaret om et varsel mangler for en kravpost, og når totalentreprenøren har endret noe svaret bygget på: varslene kravposten bygger på, datoen for varselet, eller påberopelsen, når den er trukket og sendt på nytt. Byggherren må svare før de sender et svar på kravet i løsningen. Legger de til et brev, kan spørsmålet stå åpent. Spørsmålet endrer ikke om noe er avklart.
 
-8. **Reglene er like når byggherren varsler.** Totalentreprenøren må også si fra når et svar kontrakten krever, kom for sent, og kan si det om selve innsigelsen. Det vises, og innsigelsen er fortsatt åpen.
+8. **Løsningen avgjør ikke det partene er uenige om:** om noe kom for sent, hvilken dato som teller, om form eller innhold var godt nok, når et brev kom fram, om en part er bundet, eller hva et brev eller et trekk betyr. Alle datoene en innsigelse er sagt, vises. Totalentreprenøren kan si at byggherrens svar eller innsigelse selv kom for sent. Det vises. Om forholdet er avklart, er et eget spørsmål.
 
-[Eksemplene](eksempler.md) viser hvordan prinsippene brukes. Strider et eksempel mot et prinsipp, rettes eksemplet.
+Reglene er like når byggherren varsler.
+
+[Eksemplene](eksempler.md) viser hvordan modellen brukes. Strider et eksempel mot modellen, rettes eksemplet.
 
 ![Ett varsel, ett svar](varselet-og-svaret.svg)
 

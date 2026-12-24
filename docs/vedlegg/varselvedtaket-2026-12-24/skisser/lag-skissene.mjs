@@ -37,30 +37,38 @@ h2{font-size:14px;font-weight:600;margin:22px 0 10px}
 `;
 const s = (slag, tittel, ...linjer) => `<div class="status ${slag}"><b>${tittel}</b>${linjer.map((l) => `<div>${l}</div>`).join('')}</div>`;
 const enig = s('enig', 'Partene er enige om 80 000 kr', 'Fra 20. november 2026');
-const enigeHvis = s('aapen', 'Partene er enige om 80 000 kr hvis varselet kom i tide', 'Byggherren har gjort gjeldende at det kom for sent. Kravet er tapt hvis det er riktig.');
 const vedSidenAv = s('ikke', 'Brevet av 2. november er lagt til senere', 'Der gjør byggherren gjeldende at varselet kom for sent.');
 const ikkeEnige = s('ikke', 'Partene er ikke enige', 'Byggherren har gjort gjeldende at varselet kom for sent.');
 const avklares = s('aapen', 'Partene må avklare hva som gjelder', 'Byggherren gjorde 2. november gjeldende at varselet kom for sent, og godtok 20. november 80 000 kr.');
 
+const enigeHvis = s('aapen', 'Partene er enige om 80 000 kr hvis varselet kom i tide', 'Byggherren har gjort gjeldende at det kom for sent. Kravet er ikke avklart.');
+const avklartFoer = s('enig', 'Avklart: 80 000 kr', 'Fra 12. november 2026');
+const brev = (dag, tekst, liten) => `<div class="brev"><b>${dag}</b>${tekst}${liten ? `<div class="liten">${liten}</div>` : ''}</div>`;
+
+const deTo = [['2. november 2026', 'Byggherren: Varselet kom for sent', 'Lagt til 5. desember 2026'], ['20. november 2026', 'Byggherren godtar 80 000 kr', 'Lagt til 23. november 2026']];
 const modeller = {
-  'a-den-staar': { foerst: enig + vedSidenAv, motsatt: ikkeEnige, avklart: ['80 000 kr', '0 kr'] },
-  'b-regnes-paa-nytt': { foerst: ikkeEnige, motsatt: null, avklart: ['0 kr'] },
-  'c-loesningen-velger-ikke': { foerst: avklares, motsatt: null, avklart: ['0 kr'] },
-  'd-hver-for-seg': { foerst: enigeHvis, motsatt: null, avklart: ['0 kr'] },
+  'a-den-staar': { foerst: enig + vedSidenAv, motsatt: ikkeEnige, avklart: ['80 000 kr', '0 kr'], brev: deTo },
+  'b-regnes-paa-nytt': { foerst: ikkeEnige, motsatt: null, avklart: ['0 kr'], brev: deTo },
+  'c-loesningen-velger-ikke': { foerst: avklares, motsatt: null, avklart: ['0 kr'], brev: deTo },
+  'd-hver-for-seg': { foerst: enigeHvis, motsatt: null, avklart: ['0 kr'], brev: deTo },
+  // Utkast 9: Totalentreprenøren har gitt opp 20 000 kr, og innsigelsen kommer etterpå (prinsipp 2 og 6).
+  'e-gitt-opp-20000': {
+    foerst: enigeHvis, avklart: ['0 kr'], krevd: '100 000 kr', kravdag: 'Totalentreprenøren krever 100 000 kr',
+    brev: [['10. november 2026', 'Byggherren godtar 80 000 kr'], ['12. november 2026', 'Totalentreprenøren godtar 80 000 kr'], ['5. desember 2026', 'Byggherren: Varselet kom for sent', '34 dager etter varselet']],
+    under: `<h2>Fram til 5. desember</h2>${avklartFoer}`,
+  },
 };
 const fast = (t) => t.replace(/(\d) (?=\d{3}\b|kr\b)/g, '$1\u00a0');
 const side = (m) => `<!doctype html><meta charset="utf-8"><style>${css}</style>
 <div class="topp"><p>←&nbsp; Saker &nbsp;&nbsp; KOE-7</p><b>Leire under fundamentene i akse 4</b>
 <div class="faner"><span>Forholdet</span><span class="paa">Vederlaget</span><span>Fristen</span></div></div>
 <main><h1>Vederlagsjustering</h1>${m.foerst}
-<div class="kort"><div class="rad"><span>Krevd</span><span>80 000 kr</span></div>
+<div class="kort"><div class="rad"><span>Krevd</span><span>${m.krevd ?? '80 000 kr'}</span></div>
 <div class="rad"><span>Godtatt av byggherren</span><span>80 000 kr</span></div>
 <div class="rad"><span>Avklart</span><span>${m.avklart[0]}</span></div></div>
 <h2>Brevene</h2>
-<div class="brev"><b>1. november 2026</b>Totalentreprenøren krever 80 000 kr</div>
-<div class="brev"><b>2. november 2026</b>Byggherren: Varselet kom for sent<div class="liten">Lagt til 5. desember 2026</div></div>
-<div class="brev" style="padding-bottom:0"><b>20. november 2026</b>Byggherren godtar 80 000 kr<div class="liten">Lagt til 23. november 2026</div></div></main>
-<div class="motsatt"><h2>Når brevet av 2. november legges til først</h2>${m.motsatt ?? s('ikke', 'Det samme')}
+${brev('1. november 2026', m.kravdag ?? 'Totalentreprenøren krever 80 000 kr')}${m.brev.map((x) => brev(...x)).join('')}</main>
+<div class="motsatt">${m.under ?? `<h2>Når brevet av 2. november legges til først</h2>${m.motsatt ?? s('ikke', 'Det samme')}`}
 ${m.motsatt ? `<div class="kort" style="background:#fff;margin-top:8px"><div class="rad"><span>Avklart</span><span>${m.avklart[1]}</span></div></div>` : ''}</div>`;
 
 const { chromium } = createRequire(import.meta.url)('playwright');
