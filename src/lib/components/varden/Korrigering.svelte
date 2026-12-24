@@ -13,7 +13,7 @@
   import Datobrev from './Datobrev.svelte';
   import { korrigeringen, type Korrigeringsvalg } from './kommandoer';
   import { brevene, datoopplysningene } from './lesing';
-  import { FORHOLDET, KORRIGERING, dagensDato } from './tekster';
+  import { FORHOLDET, KORRIGERING, OPPGITT, dagensDato } from './tekster';
 
   let {
     kjernesak,
@@ -78,6 +78,7 @@
     KORRIGERING.linjeNy(opplysningen.hva, dato),
     KORRIGERING.linjeTidligere(opplysningen),
   ]}
+  iTidslinja={OPPGITT[opplysningen.hva]}
   kommando={korrigeringen(valg, opplysningen)}
   bind:valg
   {onbrevkontroll}

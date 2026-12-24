@@ -82,10 +82,7 @@
   iBrevkontrollen={[KUNNSKAPSDATO.staar(lukket, svarbrevet)].filter((v) => v !== null)}
   dato={{ etikett: KUNNSKAPSDATO.etikett, maks: idag, feil: datofeil }}
   linjer={(dato) => [KUNNSKAPSDATO.linjeNy(dato), KUNNSKAPSDATO.linjeTidligere(siste)]}
-  iTidslinja={(dato) => ({
-    hva: OPPGITT.klar_over_utgiftene,
-    kilde: KUNNSKAPSDATO.linjeNy(dato),
-  })}
+  iTidslinja={OPPGITT.klar_over_utgiftene}
   kommando={kunnskapsdatoen(valg, gjelder)}
   bind:valg
   {onbrevkontroll}

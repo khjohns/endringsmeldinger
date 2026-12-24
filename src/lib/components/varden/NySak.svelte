@@ -568,7 +568,7 @@
         style:--panelhoeyde={`${plass.hoeyder[0] ?? 0}px`}
         bind:this={linja}
       >
-        <Tidslinje brev={[]} datoer={[]} utfylt={tidslinja} />
+        <Tidslinje utfylt={tidslinja} />
       </div>
     {/snippet}
   </Arbeidsflate>

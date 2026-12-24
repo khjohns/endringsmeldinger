@@ -55,7 +55,6 @@
     aapen={false}
     fasteFrister
     tittel={VARSLENE.tittel}
-    brev={[]}
     {datoer}
     {frister}
     {varsler}

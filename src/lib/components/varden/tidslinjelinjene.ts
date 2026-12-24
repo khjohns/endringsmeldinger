@@ -63,7 +63,7 @@ export function sendelinjen(
 }
 
 /** Merket og kilden for et brev i tidslinja. */
-export const brevkilden = (b: Brevet): Pick<Datolinje, 'merke' | 'kilde'> =>
+const brevkilden = (b: Brevet): Pick<Datolinje, 'merke' | 'kilde'> =>
   b.art === 'registrert'
     ? { merke: 'registrert', kilde: TIDSLINJE.registrert(b.lagtTilAv, b.registrert) }
     : { merke: 'sendt', kilde: `${TIDSLINJE.sendt(b.avsender, b)} ${kl(b.registrert)}` };
