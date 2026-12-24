@@ -47,7 +47,7 @@ export const EGENSKAPER = {
   veien: 'saken kan ikke bli avklart',
   godta: 'totalentreprenøren kan ikke godta beløpet byggherren sier etter at avslaget er godtatt',
   enighet: 'en enighet blir borte når en godtakelse av avslaget fra før den legges til',
-  vaakner: 'noe totalentreprenøren krevde eller godtok før avkallet, betyr noe etterpå',
+  vaakner: 'noe som ble krevd, svart eller godtatt om et krav før avkallet, betyr noe etterpå',
   skilt: 'svaret på forholdet endrer hva partene er enige om i kravet som står',
 };
 if (process.argv[1] === import.meta.filename) {
@@ -92,8 +92,8 @@ if (process.argv[1] === import.meta.filename) {
       if (!trukket && !flere) {
         const uten = [...avslag, ...tilbud.filter((u) => u.brev === 'b92'), ...ja.filter((u) => u.brev === 'b93')];
         if (!lik(avklart(les([...uten, ...g])), avklart(les(uten)))) noter('enighet');
-        // Hadde de krevd noe annet, sendt en versjon til og ikke godtatt noe før avkallet, er svaret det samme.
-        const foer = [...avslag, ...g], eldre = { ...krav('K99'), fra: 'TE', dag: dag + 1, brev: 'b99' } as Utsagn, annet = (y: Utsagn[]) => [...y, eldre].filter((u) => !(foer.includes(u) && u.hva === 'godtar' && 'versjon' in u.om)).map((u) => (foer.includes(u) && u.hva === 'krever' ? { ...u, poster: u.poster.map((p) => ({ ...p, krevd: 777 })) } : u));
+        // Hadde de krevd noe annet, sendt en versjon til, og hadde ingen svart på noe krav før avkallet, er svaret det samme.
+        const foer = [...avslag, ...g], eldre = { ...krav('K99'), fra: 'TE', dag: dag + 1, brev: 'b99' } as Utsagn, annet = (y: Utsagn[]) => [...y, eldre].filter((u) => !(foer.includes(u) && (u.hva === 'godtar' || u.hva === 'svarer') && 'versjon' in u.om)).map((u) => (foer.includes(u) && u.hva === 'krever' ? { ...u, poster: u.poster.map((p) => ({ ...p, krevd: 777 })) } : u));
         for (const hale of [['100'], ['ja', '60'], ['ja', '60', 'godtar beløpet'], ['60', 'godtar beløpet', '100'], ['60', 'godtar beløpet', '100', '60']]) {
           const y = hale.reduce((z, h, i) => [...z, ...lag(z, h, dag + 3 + i, 95 + i)!], foer);
           if (!lik(les(y), les(annet(y)))) { noter('vaakner'); break; }

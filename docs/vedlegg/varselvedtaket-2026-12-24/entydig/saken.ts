@@ -17,14 +17,16 @@ const siste = <T extends { dag: Dag }>(x: T[]) => x.filter((u) => u.dag === sist
 export function gyldige(alle: Utsagn[]): Utsagn[] {
   const dagen = new Map(alle.flatMap((u) => (u.fra === 'TE' && (u.hva === 'krever' || u.hva === 'påberoper') ? [[u.versjon, u.dag] as const] : [])));
   const finnes = (versjon: string, dag: Dag) => (dagen.get(versjon) ?? Infinity) <= dag;
-  return alle.filter((u) => {
+  return medSvaret(alle.filter((u) => {
     if ((u.fra === 'BH') !== ['svarer', 'gir endringsordre'].includes(u.hva)) return false;
     // Et trekk i et brev sendt utenfor løsningen er dokumentasjon (OV-U123 punkt 3).
     if (u.hva === 'trekker') return finnes(u.versjon, u.dag) && !u.utenfor;
     if (u.hva !== 'svarer') return true;
     return 'forholdet' in u.om ? finnes(u.om.forholdet, u.dag) : 'versjon' in u.om ? finnes(u.om.versjon, u.dag) : true;
-  }).filter((u, _, s) => u.hva !== 'godtar' || s.some((x) => x.hva === 'svarer' && x.dag <= u.dag && (!u.svaret || x.brev === u.svaret) && (gjelder(x.om, u.om) || gjelder(u.om, x.om))));
+  }));
 }
+/** Uten godtakelsene av et svar som ikke er gitt, eller som er strøket. */
+const medSvaret = (s: Utsagn[]) => s.filter((u) => u.hva !== 'godtar' || s.some((x) => x.hva === 'svarer' && x.dag <= u.dag && (!u.svaret || x.brev === u.svaret) && (gjelder(x.om, u.om) || gjelder(u.om, x.om))));
 
 const sammeMengde = (a: string[], b: string[]) => new Set(a).size === new Set(b).size && a.every((x) => b.includes(x));
 /** Om et utsagn gjelder spørsmålet. Et utsagn om et varsel uten kravpost gjelder alle, og en oppgjørsform uten forutsetning gjelder uansett hva som kom for sent. */
@@ -98,33 +100,28 @@ export function forholdet(s: Utsagn[]): Sak['forholdet'] {
   return sagt.length > 1 ? UAVKLART : sagt.length ? ({ ja: 'godkjent', nei: 'avslått', frafaller: 'frafalt' } as const)[sagt[0] as 'ja'] : 'venter på svar';
 }
 
-/** Hva som er strøket av det totalentreprenøren har sagt om en kravpost: kravet, og godtakelsene til og med en dag. */
-export interface Stroeket { krevd: boolean; godtatt: Dag }
-export type Regel = (s: Utsagn[], k: { dag: Dag }, under: Paaberopelse[], post?: { versjon: string; id: string }) => Stroeket;
+export type Regel = (s: Utsagn[], k: Av<'krever'> | Av<'varsler'>, under: Paaberopelse[]) => { /** Kravet er strøket. */ krevd: boolean; /** Svarene på det er strøket til og med dagen. */ svart: Dag };
 /**
- * Avkallet, den eneste koblingen mellom forholdet og kravene: Gir totalentreprenøren opp forholdet, er det de hadde krevd og godtatt av beløp til og med den dagen, strøket.
- * Er påberopelsen trukket, er det heller ikke noe å godta etterpå (OV-U146 punkt 2).
+ * Avkallet, den eneste koblingen mellom forholdet og kravene: Gir totalentreprenøren opp forholdet, er kravene og svarene på dem strøket til og med den dagen.
+ * Er påberopelsen trukket, er det ikke noe å svare på etterpå heller (OV-U146 punkt 2).
  */
 export const avkallet: Regel = (s, k, under) => {
-  const til = Math.max(-Infinity, ...oppgitt(s).filter((o) => k.dag <= o.dag && under.every((v) => gittOpp(v, o))).map((o) => (o.trekk ? Infinity : o.dag)));
-  return { krevd: k.dag <= til, godtatt: til };
+  const svart = Math.max(-Infinity, ...oppgitt(s).filter((o) => k.dag <= o.dag && under.every((v) => gittOpp(v, o))).map((o) => (o.trekk ? Infinity : o.dag)));
+  return { krevd: k.dag <= svart, svart };
 };
-/** Filteret foran resten av modellen: utsagnene uten det totalentreprenøren har gitt fra seg. Det byggherren har sagt, og det som er sagt om varslene, står. */
+/** Filteret foran resten av modellen: utsagnene uten det som er strøket. En godtakelse faller bort med svaret den gjelder. Det som er sagt om varslene, står. */
 export function stryk(s: Utsagn[], regel: Regel = avkallet): Utsagn[] {
-  const trukket = new Set(slag(s, 'trekker').map((u) => u.versjon)), kravene = slag(s, 'krever');
-  const under = (u: { dag: Dag; under?: string }) => (u.under ? slag(s, 'påberoper').filter((v) => v.versjon === u.under) : paaberopelsene(s, u.dag));
-  const hva = (k: Av<'krever'>, id: string) => (trukket.has(k.versjon) ? { krevd: true, godtatt: Infinity } : regel(s, k, under(k), { versjon: k.versjon, id }));
-  const etterpaa = (k: Av<'krever'>, post: string, dag: Dag) => slag(s, 'godtar').some((g) => 'versjon' in g.om && g.om.versjon === k.versjon && g.om.post === post && g.dag > dag);
-  return s.flatMap((u): Utsagn[] => {
-    if (u.hva === 'krever') {
-      // Et trukket krav er fortsatt den siste versjonen, så en eldre ikke kommer tilbake. Et krav fra før avkallet er borte.
-      const poster = u.poster.flatMap((p) => { const x = hva(u, p.id); return !x.krevd ? [p] : etterpaa(u, p.id, x.godtatt) ? [{ ...p, krevd: null }] : []; });
-      return poster.length || u.poster.some((p) => hva(u, p.id).godtatt === Infinity) ? [{ ...u, poster }] : [];
-    }
-    if (u.hva === 'varsler') return regel(s, u, under(u)).krevd ? [] : [u];
-    if (u.hva !== 'godtar' || !('versjon' in u.om)) return [u];
-    const { versjon, post } = u.om, k = kravene.find((x) => x.versjon === versjon);
-    return k && u.dag <= hva(k, post).godtatt ? [] : [u];
+  const trukket = new Set(slag(s, 'trekker').map((u) => u.versjon));
+  const under = (u: Av<'krever'> | Av<'varsler'>) => ('under' in u && u.under ? slag(s, 'påberoper').filter((v) => v.versjon === u.under) : paaberopelsene(s, u.dag));
+  const hva = new Map(slag(s, 'krever').map((k) => [k.versjon, trukket.has(k.versjon) ? { krevd: true, svart: Infinity } : regel(s, k, under(k))]));
+  const igjen = medSvaret(s.filter((u) => !(u.hva === 'svarer' && 'versjon' in u.om && u.dag <= hva.get(u.om.versjon)!.svart) && !(u.hva === 'varsler' && regel(s, u, under(u)).krevd)));
+  const godtatt = (versjon: string, post: string) => slag(igjen, 'godtar').some((g) => 'versjon' in g.om && g.om.versjon === versjon && g.om.post === post);
+  return igjen.flatMap((u): Utsagn[] => {
+    const x = u.hva === 'krever' && hva.get(u.versjon)!;
+    if (u.hva !== 'krever' || !x || !x.krevd) return [u];
+    const poster = u.poster.filter((p) => godtatt(u.versjon, p.id)).map((p) => ({ ...p, krevd: null }));
+    // Et trukket krav er fortsatt den siste versjonen, så den forrige ikke kommer tilbake. Et krav fra før avkallet er borte.
+    return poster.length || x.svart === Infinity ? [{ ...u, poster }] : [];
   });
 }
 
