@@ -36,3 +36,16 @@ TE er totalentreprenøren og BH er byggherren. «Fra løsningen» betyr at breve
     a) Hvor mange ganger spørres TE, og om hva? b) Anbefaler løsningen et svar?
 16. TE krever 500 000 kr 3.10, og BH godkjenner 400 000 kr fra løsningen 12.10. TE legger til en e-post fra BH, sendt 15.10, der BH godkjente 450 000 kr.
     a) Hva er utfallet? b) Hva må til for at e-posten endrer det?
+
+## Lagt til etter første runde
+
+17. Som forløp 2: BH har godkjent 500 000 kr 12.10, lagt til e-posten fra 6.10 om at varselet kom for sent, og svart «ikke nå». 20.10 sender BH et nytt svar fra løsningen, med samme beløp. De svarer igjen «ikke nå» om e-posten, og svaret nevner den ikke.
+    a) Hva er utfallet? b) Hva skjer med merket?
+18. P1 på 100 000 kr bygger på to varsler, ett etter 34.1.2 og ett etter 34.1.3. BH mener at begge kom for sent. De sier 0 kr hvis begge innsigelsene står, 40 000 kr hvis bare den etter 34.1.3 står, og 100 000 kr hvis begge varslene kom i tide. Så frafaller BH innsigelsen etter 34.1.2.
+    a) Hva er utfallet? b) Hva hvis BH ikke hadde oppgitt 40 000 kr?
+19. TE krever 500 000 kr 3.10, og BH godkjenner 400 000 kr fra løsningen 12.10. TE legger til en e-post fra 4.10 med et krav på 600 000 kr, og sier så at det kravet er trukket. BH sender likevel et svar på det, med 450 000 kr.
+    a) Er kravet på 600 000 kr med igjen? b) Hva med merket?
+20. BH har avslått forholdet. For P1 på 100 000 kr (34.1.3) sier de at varselet kom for sent, og at P1 er 30 000 kr hvis det står. TE godtar innsigelsen og 30 000 kr, men ikke avslaget på forholdet.
+    a) Hva vises? b) Er beløpet med i summen?
+21. BH har svart fra løsningen at varselet for P1 (34.1.3) kom for sent, uten å avgrense det. TE sender en ny versjon av kravet med P1 på 120 000 kr og en ny P2 på 30 000 kr, og begge bygger på det samme varselet.
+    a) Er kravpostene besvart? b) Gjelder innsigelsen P1 og P2?

@@ -20,3 +20,15 @@ Skrevet 24.12.2026, før teksten i utkast 11 ble prøvd på en leser. Den rettes
 | 14 | a) Begge venter på svar. b) Godkjenningen vises med datoen | Punkt 4 i utkast 10, «Nytt krav» i bildet på tvers |
 | 15 | a) Én gang, etter den siste. Det spørres om P1 og om fristen. b) Nei | R5 |
 | 16 | a) 400 000 kr av 500 000 kr. b) BH må selv si at brevet er et svar | Punkt 1 i utkast 10, OV-U123 punkt 2 |
+
+## Forløp 17–21
+
+Skrevet etter den første runden og før teksten ble rettet. De prøver stedene der kontrollen fant at to punkter kunne gi ulikt svar.
+
+| Nr. | Fasit | Kilde |
+| --- | --- | --- |
+| 17 | a) 500 000 kr godkjent. b) Det står | Svar 3 i 8049937908 |
+| 18 | a) 40 000 kr hvis innsigelsen etter 34.1.3 står, og 100 000 kr hvis varselet kom i tide. b) Beløpet er ubesvart for det tilfellet at innsigelsen står | Punkt 10 i utkast 10, feil 6 i 8043994867 |
+| 19 | a) Nei. b) Det er borte | 8037954883, R5 |
+| 20 | a) 30 000 kr godtatt, hvis forholdet gir rett. b) Nei | Merknaden i 8037954883 |
+| 21 | a) Nei, begge venter på svar om beløpet. b) Ja, begge | Punkt 4 og 10 i utkast 10, svar 1 i 8025553244 |
