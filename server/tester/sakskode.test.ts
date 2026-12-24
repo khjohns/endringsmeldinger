@@ -572,22 +572,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         return loepenummer;
       };
 
+    const kontekst = (): Kontekst => ({
+      aktor: o.te.id,
+      prosjekt: o.prosjekt.id,
+      side: 'TE',
+      team: catendaId(o.prosjekt.teTeam)!,
+    });
+
     /** Kjører `arbeid` i en transaksjon og gir svaret og antallet ganger det ble kjørt. */
     const iTransaksjonen = async (arbeid: Avsnitt) => {
       let kall = 0;
-      const svar = await transaksjon(
-        o.datalag.kjoeretid.pool,
-        {
-          aktor: o.te.id,
-          prosjekt: o.prosjekt.id,
-          side: 'TE',
-          team: catendaId(o.prosjekt.teTeam)!,
-        },
-        (f) => {
-          kall++;
-          return arbeid(f);
-        }
-      );
+      const svar = await transaksjon(o.datalag.kjoeretid.pool, kontekst(), (f) => {
+        kall++;
+        return arbeid(f);
+      });
       ferdige++;
       return { svar, kall };
     };
@@ -621,6 +619,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       );
       expect(utfall.map((u) => u.kall)).toEqual([1, 1, 1]);
       expect(utfall.map((u) => u.svar).sort()).toEqual([1, 2, 3]);
+    });
+
+    // Kilde: LV-U46. Brevkontrollen viser nummeret saken har, også når brevet lagres imens.
+    it('sakskoden for saken leses mens det første brevet i den lagres: svaret er nummeret saken fikk', async () => {
+      const sak = await opprettKjernesak(o);
+      let lest: Promise<unknown> | undefined;
+      await iTransaksjonen(async (f) => {
+        const loepenummer = await neste(sak)(f);
+        lest = transaksjon(
+          o.datalag.kjoeretid.pool,
+          kontekst(),
+          async (g) =>
+            (await g().input('sak_id', sql.NVarChar(36), sak).execute('koe_api.sakskode')).recordset
+        );
+        await venter(1);
+        await skrivI(f, sak, 1, { brev: true, loepenummer });
+        return loepenummer;
+      });
+      expect(await lest).toEqual([{ kode: 'koe', loepenummer: 1, tildelt: true }]);
     });
 
     it('en EO-sak venter ikke på to KOE-saker, ingen blir vranglåsoffer, og hver kode har sin egen rekke', async () => {

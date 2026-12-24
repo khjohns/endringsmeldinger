@@ -4,7 +4,8 @@
 -- numre fra før venter den andre på slutten av området. Den tredje, som kommer etter at det
 -- første nummeret er skrevet, venter på raden. Når den første er ferdig, har de hver sin lås og
 -- venter på den andre sin (1205). Låsen er på samme sted som før, så låserekkefølgen er
--- uendret. Prosedyrene er ellers ordrett som i `20261215110000_sakstype_og_kodeliste.sql` og
+-- uendret. `sakskode` ser også etter om saken selv fikk koden mens den ventet, ellers viste
+-- brevkontrollen neste nummer i stedet for sakens. Prosedyrene er ellers ordrett som i `20261215110000_sakstype_og_kodeliste.sql` og
 -- `20261223120000_journallaasen.sql`.
 
 -- Det neste løpenummeret for koden i prosjektet. Låsen holdes til transaksjonen er ferdig, så
@@ -37,23 +38,25 @@ BEGIN
           @side nvarchar(4000) = TRY_CAST(SESSION_CONTEXT(N'koe_side') AS nvarchar(4000));
   IF @prosjekt IS NULL OR @side IS NULL OR @side NOT IN (N'TE', N'BH')
     THROW 51403, N'Ingen tilgang', 1;
-  IF EXISTS (SELECT 1 FROM koe.sak_kode WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt)
-    SELECT kode, loepenummer, CAST(1 AS bit) AS tildelt
-      FROM koe.sak_kode
-     WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt;
-  ELSE
+  DECLARE @kode nvarchar(3), @neste int;
+  IF NOT EXISTS (SELECT 1 FROM koe.sak_kode WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt)
   BEGIN
     DECLARE @lagret nvarchar(40) =
       (SELECT sakstype FROM koe.sak_metadata WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt);
     IF @lagret IS NULL AND @sakstype IS NULL
       THROW 51403, N'Ukjent sak', 1;
-    DECLARE @kode nvarchar(3) = (SELECT kode FROM koe.sakstype WHERE sakstype = ISNULL(@lagret, @sakstype));
+    SET @kode = (SELECT kode FROM koe.sakstype WHERE sakstype = ISNULL(@lagret, @sakstype));
     IF @kode IS NULL
       THROW 51422, N'Sakstypen har ingen kode i koe.sakstype', 1;
-    DECLARE @neste int;
     EXEC koe.neste_loepenummer @prosjekt, @kode, @neste OUTPUT;
-    SELECT @kode AS kode, @neste AS loepenummer, CAST(0 AS bit) AS tildelt;
   END
+  -- Leses etter låsen: saken kan ha fått koden mens det ble ventet.
+  IF EXISTS (SELECT 1 FROM koe.sak_kode WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt)
+    SELECT kode, loepenummer, CAST(1 AS bit) AS tildelt
+      FROM koe.sak_kode
+     WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt;
+  ELSE
+    SELECT @kode AS kode, @neste AS loepenummer, CAST(0 AS bit) AS tildelt;
 END
 GO
 
