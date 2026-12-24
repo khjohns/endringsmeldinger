@@ -17,6 +17,7 @@ FILTER = ROT / ".github" / "scripts" / "utrullingslogg.mjs"
 ARBEIDSFLYT = (ROT / ".github" / "workflows" / "utrulling.yml").read_text()
 SHA = "a" * 40
 FIL = "20270101120000_proeve.sql"
+OBJEKT = "koe_api.opprett_sak.sql"
 SKJULTE = ("Oppdiktet-Abonnement", "11111111-2222-3333-4444-555555555555", "abc123xyz", "gruppe-x", "kontrakt-x")
 NAVN, ID, SUFFIKS, GRUPPE, KONTRAKT = SKJULTE
 
@@ -86,6 +87,11 @@ def test_fila_migreringen_stoppet_paa_vises_uten_det_basen_svarte():
         "sted": "Migreringen ble avvist", "antall": 1, "filer": [FIL], "feilet_fil": FIL,
         "aarsak": "Ingenting fra fila er lagret.",
     }
+
+
+def test_filene_til_objektene_vises_som_migrasjonene():
+    ut = _filtrer(_post("Migreringen er fullført", antall=2, filer=[FIL, OBJEKT, f"{GRUPPE}.sql"]))
+    assert json.loads(ut) == {"sted": "Migreringen er fullført", "antall": 2, "filer": [FIL, OBJEKT]}
 
 
 def test_feilnummeret_fra_basen_og_uvisst_fil_vises():

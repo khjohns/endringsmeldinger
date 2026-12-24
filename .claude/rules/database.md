@@ -12,13 +12,33 @@ Datalaget bygges mot SQL Server ([DL-U1](../../docs/plans/vedtak.md#dl-u1)).
 Python-stien, Supabase-lagrene og migrasjonene for PostgreSQL er slettet (#49).
 Supabase-prosjektene brukes ikke; endre dem ikke, og les ikke saksdata der.
 
-**Katalogen i testbasen er kilden for skjemaet.** En prosedyre, funksjon eller
-trigger kan være definert på nytt i en senere fil med `CREATE OR ALTER` eller
-`ALTER`. Spør derfor katalogen i en base bygget fra migrasjonene, og les ikke
-kjøretidstilstanden ut av filene. Å utlede den fra migrasjonsfiler er den
-dokumenterte årsaken til flere feilklassifiserte funn.
+**Katalogen i testbasen er kilden for skjemaet.** Teksten til en prosedyre eller
+trigger står i `database/objekter/`. Tabellene, policyen og funksjonene noe er
+bundet til, kan være endret i flere migrasjoner. Spør derfor katalogen i en base
+bygget fra filene, og les ikke kjøretidstilstanden ut av migrasjonene. Å utlede den
+fra migrasjonsfiler er den dokumenterte årsaken til flere feilklassifiserte funn.
 
-**Skjemaet endres bare gjennom en migrasjonsfil i `database/migrasjoner/`, aldri
+**Prosedyrene, triggerne, visningen og funksjonene har én fil hver i
+`database/objekter/`** ([DL-U22](../../docs/plans/vedtak.md#dl-u22)), med navnet
+`<skjema>.<navn>.sql`. Formen på fila står i `server/objekter.ts`.
+
+- **En endring gjøres i fila**, uten en ny migrasjon. Etter migrasjonene legger
+  runneren inn det som er ulikt teksten i katalogen, alt i én transaksjon.
+- **Et nytt objekt er en ny fil**, med `GRANT EXECUTE` til rollen etter `GO`.
+- **Et objekt som fjernes**, får `DROP` i en migrasjon, og fila slettes. En rettighet
+  som tas bort, får `REVOKE` i en migrasjon, og linjen i fila slettes.
+- **En migrasjon kan ikke bruke et nytt eller endret objekt**, fordi objektene kommer
+  etter den.
+- **En funksjon radsikkerheten, en `CHECK` eller en annen funksjon er bundet til, har
+  ingen fil.** SQL Server avviser `CREATE OR ALTER` på den, så den endres i en migrasjon.
+  Blir en funksjon med fil bundet til noe, slettes fila i den samme PR-en.
+
+`server/tester/objekter.test.ts` krever at hvert objekt i basen har en fil eller er
+bundet, og migrasjonsvakten avviser en ny migrasjon som definerer et objekt med fil.
+Serveren kontrollerer ikke objektene ved oppstart, bare historikken. Utrullingen
+stopper når migreringen feiler, før bildene byttes.
+
+**Skjemaet endres ellers bare gjennom en migrasjonsfil i `database/migrasjoner/`, aldri
 med DDL rett mot en base eller med et verktøy som stempler sin egen versjon.**
 Versjonen i basen skal være versjonen i filnavnet (DA-03).
 

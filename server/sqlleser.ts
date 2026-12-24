@@ -80,6 +80,14 @@ export function skann(
   return t;
 }
 
+const MODULHODE = /^((?:\s|--[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)*)CREATE(?:\s+OR\s+ALTER)?\s+/i;
+
+/**
+ * Teksten til en prosedyre, funksjon, trigger eller visning, slik at teksten i fila og den i
+ * `sys.sql_modules` kan sammenliknes. SQL Server lagrer `CREATE OR ALTER` som `CREATE`.
+ */
+export const modultekst = (tekst: string): string => tekst.replace(MODULHODE, '$1CREATE ').trim();
+
 const BESKRIVELSE = {
   tekst: 'Teksten',
   navn: 'Navnet i hakeparentes',

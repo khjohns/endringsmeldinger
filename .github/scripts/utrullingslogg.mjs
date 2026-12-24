@@ -3,7 +3,7 @@
 // svarer, vises ikke. Antallet linjer som er holdt tilbake, står til slutt.
 import { createInterface } from 'node:readline';
 
-const FIL = String.raw`\d{14}_[a-z0-9_]+\.sql`;
+const FIL = String.raw`(?:\d{14}_|koe[a-z_]*\.)[a-z0-9_]+\.sql`;
 const HEL_FIL = new RegExp(`^${FIL}$`);
 
 /** Mønsteret for hele linjen, og det som vises når det ikke er linjen selv. */

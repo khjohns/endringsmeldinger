@@ -21,6 +21,9 @@
  * `dbo` i ettertid ville fjernet rettighetene på objektene i dem. Hvem som er
  * databaseeier, hører til utrullingen (A8 og A9 i #78).
  *
+ * Etter migrasjonene får prosedyrene, funksjonene og triggerne teksten i
+ * `database/objekter/` (`anvendObjekter`, DL-U22).
+ *
  * Historikktabellen er runnerens bokføring og lages av runneren selv; alt annet
  * i skjemaet kommer fra filene (`.claude/rules/database.md`).
  */
@@ -31,7 +34,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sql from 'mssql';
 import { reservasjon, type Forbindelse } from './datalag.ts';
-import { skann, uavsluttet, type Tilstand } from './sqlleser.ts';
+import type { Objekt } from './objekter.ts';
+import { modultekst, skann, uavsluttet, type Tilstand } from './sqlleser.ts';
 import { sha256 } from './sjekksum.ts';
 
 export const MIGRASJONSMAPPE = fileURLToPath(new URL('../database/migrasjoner/', import.meta.url));
@@ -71,7 +75,7 @@ export interface Anvendt {
 }
 
 export interface Migreringsdetaljer {
-  /** Versjonene som ble anvendt i denne kjøringen før avvisningen (#2683). */
+  /** Det som ble anvendt i denne kjøringen før avvisningen (#2683), som svaret fra `migrer`. */
   anvendt?: readonly string[];
   /** Versjonen der historikkraden feilet og utfallet ikke kunne leses (#928, #2683). */
   uvisst?: string;
@@ -133,6 +137,23 @@ function ordne(filer: Migrasjon[]): Migrasjon[] {
 }
 
 /**
+ * Innholdet og satsene i en SQL-fil. En fil med UTF-8-BOM eller en `GO`-linje `delPaaGo`
+ * ikke deler på, avvises med filnavnet.
+ */
+export function lesSqlfil(mappe: string, filnavn: string): { innhold: Buffer; satser: string[] } {
+  const innhold = readFileSync(join(mappe, filnavn));
+  if (innhold.subarray(0, 3).equals(BOM))
+    throw new MigreringAvvist(`${filnavn} begynner med UTF-8-BOM. Lagre fila uten.`);
+  try {
+    return { innhold, satser: delPaaGo(innhold.toString('utf8')) };
+  } catch (feil) {
+    if (feil instanceof MigreringAvvist)
+      throw new MigreringAvvist(`${filnavn}: ${somSetning(feil)}`, { cause: feil, fil: filnavn });
+    throw feil;
+  }
+}
+
+/**
  * Migrasjonene i `mappe`, sortert på versjon. En fil med en annen endelse eller
  * et annet navn enn formen, eller med UTF-8-BOM, avvises.
  */
@@ -145,20 +166,7 @@ export function lesMigrasjoner(mappe = MIGRASJONSMAPPE): Migrasjon[] {
         );
       const treff = FILNAVN.exec(filnavn);
       if (!treff) throw new MigreringAvvist(`${filnavn} har ikke formen ÅÅÅÅMMDDTTMMSS_navn.sql.`);
-      const innhold = readFileSync(join(mappe, filnavn));
-      if (innhold.subarray(0, 3).equals(BOM))
-        throw new MigreringAvvist(`${filnavn} begynner med UTF-8-BOM. Lagre fila uten.`);
-      let satser: string[];
-      try {
-        satser = delPaaGo(innhold.toString('utf8'));
-      } catch (feil) {
-        if (feil instanceof MigreringAvvist)
-          throw new MigreringAvvist(`${filnavn}: ${somSetning(feil)}`, {
-            cause: feil,
-            fil: filnavn,
-          });
-        throw feil;
-      }
+      const { innhold, satser } = lesSqlfil(mappe, filnavn);
       return {
         versjon: treff[1],
         filnavn,
@@ -385,6 +393,80 @@ async function iFila<T>(
   }
 }
 
+/** Åpner runnerens transaksjon og gir tilstanden i den. */
+async function begynn(egen: sql.ConnectionPool): Promise<Forbindelsestilstand> {
+  await egen.request().batch('BEGIN TRANSACTION; CREATE TABLE #koe_migrering (i int);');
+  const runnerens = await tilstand(egen);
+  if (runnerens.laas !== 'Exclusive')
+    throw new MigreringAvvist('Forbindelsen har ikke lenger applåsen for migreringen.');
+  return runnerens;
+}
+
+async function lesHistorikk(egen: sql.ConnectionPool): Promise<Anvendt[]> {
+  await egen.request().batch(HISTORIKK);
+  return (
+    await egen
+      .request()
+      .query<Anvendt>(
+        'SELECT versjon, filnavn, sha256 FROM koe_migrering.historikk ORDER BY versjon'
+      )
+  ).recordset;
+}
+
+/**
+ * Kjører satsene i `fil` i runnerens transaksjon. En sats som avslutter transaksjonen
+ * eller endrer sesjonen for det som kommer etter, avvises.
+ */
+async function kjoerSatser(
+  egen: sql.ConnectionPool,
+  runnerens: Forbindelsestilstand,
+  fil: string,
+  satser: string[]
+): Promise<void> {
+  for (const [i, sats] of satser.entries()) {
+    const sted = `${fil}, sats ${i + 1}`;
+    await iFila(egen, runnerens, sted, fil, () => egen.request().batch(sats));
+    const etter = await iFila(egen, runnerens, sted, fil, () => tilstand(egen));
+    if (etter.id !== runnerens.id || etter.nivaa !== runnerens.nivaa)
+      throw new MigreringAvvist(
+        `${sted}: satsen avsluttet eller åpnet en transaksjon (@@TRANCOUNT ${etter.nivaa}). ` +
+          'Runneren anvender hver fil i sin egen transaksjon.' +
+          (await lagret(egen, runnerens)),
+        { fil }
+      );
+    if (!etter.merket)
+      throw new MigreringAvvist(
+        `${sted}: satsen slettet #koe_migrering, som runneren ser om fila committet med.` +
+          (await lagret(egen, runnerens)),
+        { fil }
+      );
+    const endret = Object.entries(SESJONSVALG)
+      .filter(([, bit]) => (etter.valg & bit) !== (runnerens.valg & bit))
+      .map(([navn]) => navn);
+    if (endret.length)
+      throw new MigreringAvvist(
+        `${sted}: satsen endret ${endret.join(' og ')}, som gjelder resten av sesjonen.` +
+          (await lagret(egen, runnerens)),
+        { fil }
+      );
+    // Etter `USE` ville resten av fila og historikkraden kjørt i en annen base (#928 p1).
+    if (etter.base !== runnerens.base)
+      throw new MigreringAvvist(
+        `${sted}: satsen byttet basen fra ${runnerens.base} til ${etter.base}.` +
+          (await lagret(egen, runnerens)),
+        { fil }
+      );
+    // Per sats, så verken resten av fila, historikkraden eller de neste filene
+    // kjøres som en annen enn `EIER` (#866 punkt 2).
+    if (etter.bruker !== EIER)
+      throw new MigreringAvvist(
+        `${sted}: satsen byttet identiteten fra ${EIER} til ${etter.bruker}.` +
+          (await lagret(egen, runnerens)),
+        { fil }
+      );
+  }
+}
+
 /**
  * Anvender den første fila som ikke er anvendt, i én transaksjon med
  * historikkraden, og returnerer versjonen, eller `undefined` når alle er anvendt.
@@ -396,18 +478,8 @@ async function anvendNeste(
   filer: Migrasjon[],
   utfall: (versjon: string, committet: boolean | undefined) => void
 ): Promise<string | undefined> {
-  await egen.request().batch('BEGIN TRANSACTION; CREATE TABLE #koe_migrering (i int);');
-  const runnerens = await tilstand(egen);
-  if (runnerens.laas !== 'Exclusive')
-    throw new MigreringAvvist('Forbindelsen har ikke lenger applåsen for migreringen.');
-  await egen.request().batch(HISTORIKK);
-  const anvendt = (
-    await egen
-      .request()
-      .query<Anvendt>(
-        'SELECT versjon, filnavn, sha256 FROM koe_migrering.historikk ORDER BY versjon'
-      )
-  ).recordset;
+  const runnerens = await begynn(egen);
+  const anvendt = await lesHistorikk(egen);
   const { funn, nye } = vurder(anvendt, filer);
   if (funn.length) throw new MigreringAvvist(funn.join(' '));
   const [neste] = nye;
@@ -415,48 +487,7 @@ async function anvendNeste(
     await egen.request().batch('DROP TABLE #koe_migrering; COMMIT;');
     return undefined;
   }
-  for (const [i, sats] of neste.satser.entries()) {
-    const sted = `${neste.filnavn}, sats ${i + 1}`;
-    await iFila(egen, runnerens, sted, neste.filnavn, () => egen.request().batch(sats));
-    const etter = await iFila(egen, runnerens, sted, neste.filnavn, () => tilstand(egen));
-    if (etter.id !== runnerens.id || etter.nivaa !== runnerens.nivaa)
-      throw new MigreringAvvist(
-        `${sted}: satsen avsluttet eller åpnet en transaksjon (@@TRANCOUNT ${etter.nivaa}). ` +
-          'Runneren anvender hver fil i sin egen transaksjon.' +
-          (await lagret(egen, runnerens)),
-        { fil: neste.filnavn }
-      );
-    if (!etter.merket)
-      throw new MigreringAvvist(
-        `${sted}: satsen slettet #koe_migrering, som runneren ser om fila committet med.` +
-          (await lagret(egen, runnerens)),
-        { fil: neste.filnavn }
-      );
-    const endret = Object.entries(SESJONSVALG)
-      .filter(([, bit]) => (etter.valg & bit) !== (runnerens.valg & bit))
-      .map(([navn]) => navn);
-    if (endret.length)
-      throw new MigreringAvvist(
-        `${sted}: satsen endret ${endret.join(' og ')}, som gjelder resten av sesjonen.` +
-          (await lagret(egen, runnerens)),
-        { fil: neste.filnavn }
-      );
-    // Etter `USE` ville resten av fila og historikkraden kjørt i en annen base (#928 p1).
-    if (etter.base !== runnerens.base)
-      throw new MigreringAvvist(
-        `${sted}: satsen byttet basen fra ${runnerens.base} til ${etter.base}.` +
-          (await lagret(egen, runnerens)),
-        { fil: neste.filnavn }
-      );
-    // Per sats, så verken resten av fila, historikkraden eller de neste filene
-    // kjøres som en annen enn `EIER` (#866 punkt 2).
-    if (etter.bruker !== EIER)
-      throw new MigreringAvvist(
-        `${sted}: satsen byttet identiteten fra ${EIER} til ${etter.bruker}.` +
-          (await lagret(egen, runnerens)),
-        { fil: neste.filnavn }
-      );
-  }
+  await kjoerSatser(egen, runnerens, neste.filnavn, neste.satser);
   try {
     await egen
       .request()
@@ -507,14 +538,62 @@ async function anvendNeste(
   return neste.versjon;
 }
 
+/**
+ * Gir prosedyrene, funksjonene, triggerne og visningene teksten og rettighetene i filene
+ * i `database/objekter/`, i én transaksjon, og returnerer filnavnene som ble anvendt.
+ * Det som alt er likt i katalogen, røres ikke, så planene i basen beholdes.
+ *
+ * Har basen en migrasjon som ikke er i mappa, er basen nyere enn filene. Da anvendes
+ * ingenting: Forrige versjon skal virke mot objektene i den nye (DL-U22), og den gamle
+ * teksten er ikke prøvd mot de nye tabellene.
+ */
+async function anvendObjekter(
+  egen: sql.ConnectionPool,
+  filer: Migrasjon[],
+  objekter: Objekt[]
+): Promise<string[]> {
+  const runnerens = await begynn(egen);
+  const iMappa = new Set(filer.map((f) => f.versjon));
+  const kjoert: string[] = [];
+  if ((await lesHistorikk(egen)).every((a) => iMappa.has(a.versjon))) {
+    const katalog = new Map(
+      (
+        await egen.request().query<{ navn: string; tekst: string; mottakere: string | null }>(
+          `SELECT CONCAT(SCHEMA_NAME(o.schema_id), N'.', o.name) AS navn, m.definition AS tekst,
+                  (SELECT STRING_AGG(USER_NAME(p.grantee_principal_id), N',')
+                     FROM sys.database_permissions AS p
+                    WHERE p.class = 1 AND p.major_id = o.object_id AND p.state = 'G'
+                      AND p.permission_name = N'EXECUTE') AS mottakere
+             FROM sys.sql_modules AS m
+             JOIN sys.objects AS o ON o.object_id = m.object_id`
+        )
+      ).recordset.map((r) => [r.navn, r])
+    );
+    for (const o of objekter) {
+      const i = katalog.get(o.navn);
+      const har = new Set(i?.mottakere?.split(','));
+      const satser = [
+        ...(i && modultekst(i.tekst) === modultekst(o.modul) ? [] : [o.modul]),
+        ...o.mottakere.filter((m) => !har.has(m)).map((m) => `GRANT EXECUTE ON ${o.navn} TO ${m};`),
+      ];
+      if (!satser.length) continue;
+      await kjoerSatser(egen, runnerens, o.filnavn, satser);
+      kjoert.push(o.filnavn);
+    }
+  }
+  await egen.request().batch('DROP TABLE #koe_migrering; COMMIT;');
+  return kjoert;
+}
+
 interface Utlaan {
   acquire(requester: unknown): Promise<Forbindelse>;
   release(forbindelse: Forbindelse): void;
 }
 
 /**
- * Anvender filene som ikke er anvendt, én transaksjon per fil, og returnerer
- * versjonene som ble anvendt. Avviker historikken fra filene, anvendes ingenting.
+ * Anvender filene som ikke er anvendt, én transaksjon per fil, og så `objekter`. Returnerer
+ * det som ble anvendt: versjonene til migrasjonene og filnavnene til objektene. Avviker
+ * historikken fra filene, anvendes ingenting.
  * Hver feil etter at filene er ordnet, også fra tilkoblingen, kommer som
  * `MigreringAvvist` med filene som er anvendt i denne kjøringen.
  *
@@ -525,7 +604,11 @@ interface Utlaan {
  * lukker forbindelsen. Har en sats byttet identiteten, eller faller forbindelsen
  * ut, gjør serveren det samme når forbindelsen lukkes.
  */
-export async function migrer(pool: sql.ConnectionPool, filer: Migrasjon[]): Promise<string[]> {
+export async function migrer(
+  pool: sql.ConnectionPool,
+  filer: Migrasjon[],
+  objekter: Objekt[] = []
+): Promise<string[]> {
   filer = ordne(filer);
   const egenPool = new sql.ConnectionPool(egenKonfig(pool));
   let forbindelse: Forbindelse | undefined;
@@ -548,9 +631,11 @@ export async function migrer(pool: sql.ConnectionPool, filer: Migrasjon[]): Prom
           if (committet) kjoert.push(v);
           else if (committet === undefined) uvisst = v;
         });
-        if (versjon === undefined) return kjoert;
+        if (versjon === undefined) break;
         kjoert.push(versjon);
       }
+      if (objekter.length) kjoert.push(...(await anvendObjekter(egen, filer, objekter)));
+      return kjoert;
     } finally {
       // Identiteten leses her, ikke av feilen: en sats kan bytte den og feile, eller
       // feile en annen kontroll først. Uten `EIER` ruller serveren tilbake og

@@ -80,7 +80,7 @@ Hver tabell i appens databaser, og data som ligger utenfor dem. Feltene og typen
 | Relasjoner | Nøkler: primærnøkkel (id). Vises til fra: koe.app_identities.user_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_absences.user_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.user_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_sessions.user_id (fremmednøkkel, ON DELETE NO ACTION); koe.brevlesing.aktor_id (uten fremmednøkkel); koe.godkjenningshandling.aktor_id (fremmednøkkel, ON DELETE NO ACTION); koe.godkjenningspakke.aktor_id (fremmednøkkel, ON DELETE NO ACTION); koe.godkjenningssteg.godkjenner_id (fremmednøkkel, ON DELETE NO ACTION); koe.hendelse.aktor_id (fremmednøkkel, ON DELETE NO ACTION); koe.jobb.logg_aktor_id (uten fremmednøkkel); koe.kvittering.aktor_id (uten fremmednøkkel); koe.notat.aktor_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.created_by (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.aktor_id (uten fremmednøkkel); koe.tilgangslogg.beroert_bruker_id (uten fremmednøkkel); koe.vedlegg.lastet_opp_av (fremmednøkkel, ON DELETE NO ACTION); koe.vedlegg_uten_sak.lastet_opp_av (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. `id` er aktøren i journalen. |
 | Personopplysninger | Navn. E-posten lagres ikke (#3372). |
-| Skrives av | database/migrasjoner/20261223180000_fjern_epost.sql (`koe.resolve_identity`, innført i `20261016090100_identitet.sql`); database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, som skriver gjennom prosedyren over) |
+| Skrives av | `koe.resolve_identity`; `koe_api.synkroniser_medlemskap`, som skriver gjennom prosedyren over |
 | Funn | — |
 | Belegg | L 16.10: migrasjonen og søk i `server/`. L 18.10: `20261019160000_aktornavn.sql`. K 18.10: `server/tester/aktornavn.test.ts` mot testbasen. |
 
@@ -97,7 +97,7 @@ Identitetene til en bruker, unike på leverandør, issuer og subjekt. Leverandø
 | Relasjoner | Nøkler: primærnøkkel (id); unik (provider, issuer, subject). Viser til: user_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.app_identities_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Subjektet identifiserer en person. |
-| Skrives av | database/migrasjoner/20261223180000_fjern_epost.sql (`koe.resolve_identity`, innført i `20261016090100_identitet.sql`); database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, som skriver gjennom prosedyren over) |
+| Skrives av | `koe.resolve_identity`; `koe_api.synkroniser_medlemskap`, som skriver gjennom prosedyren over |
 | Funn | — |
 | Belegg | L 16.10: migrasjonen og søk i `server/`. |
 
@@ -114,7 +114,7 @@ Entreprisekontraktene (BF-54, D-1). `id` er prosjektgrensen i alle tabellene med
 | Relasjoner | Nøkler: primærnøkkel (id). Viser til: samleprosjekt_id → koe.samleprosjekt.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.app_membership_absences.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_sync.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_contract_teams.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_project_configs.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.dagmulktsats.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsfrist.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktssum.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_brev.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.saksantall.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.teamhenting.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.teamliste.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.prosjekt_id (uten fremmednøkkel); koe.vedlegg_uten_sak.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.webhookstatus.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`); database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.rett_prosjektnavn`, kalt fra `server/registrering.ts`); database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (`koe_drift.sett_kontrakt_aktiv`); database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.flytt_kontrakt`) |
+| Skrives av | `koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`; `koe_drift.rett_prosjektnavn`, kalt fra `server/registrering.ts`; `koe_drift.sett_kontrakt_aktiv`; `koe_drift.flytt_kontrakt` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`. K 22.12: `server/tester/kontraktsstatus.test.ts`. |
 
@@ -131,7 +131,7 @@ Prosjektene som samler entreprisekontraktene (#3244, BF-54), med prosjektnummere
 | Relasjoner | Nøkler: primærnøkkel (id); unik (nummernoekkel). Vises til fra: koe.projects.samleprosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Drift fører opplysningene. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_samleprosjekt` og `koe_drift.rett_samleprosjekt`) |
+| Skrives av | `koe_drift.registrer_samleprosjekt` og `koe_drift.rett_samleprosjekt` |
 | Funn | — |
 | Belegg | K 22.12: `server/tester/samleprosjekt.test.ts`. |
 
@@ -148,7 +148,7 @@ Medlemskapet i et prosjekt, fra Catenda. Leserollen er `viewer_override`. `serve
 | Relasjoner | Nøkler: primærnøkkel (project_id, user_id); unik (project_id, catenda_subject). Viser til: project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION); user_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ikke kontrollert |
 | Personopplysninger | Visningsnavn. E-posten lagres ikke (#3372). |
-| Skrives av | database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, innført i `20261016150000_deaktivering.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`); database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql (`koe_api.sett_leserolle`, kalt fra `server/prosjekter.ts`) |
+| Skrives av | `koe_api.synkroniser_medlemskap`, kalt fra `server/medlemskap.ts`; `koe_api.deaktiver_ved_innlogging`, kalt fra `server/medlemskap.ts`; triggeren `koe.catenda_project_configs_kobling_endret`; `koe_api.sett_leserolle`, kalt fra `server/prosjekter.ts` |
 | Funn | — |
 | Belegg | L 17.10: migrasjonen og søk i `server/`. K 17.10: `server/tester/medlemskap.test.ts` (DL-U10). |
 
@@ -165,7 +165,7 @@ Kontraktssiden (TE eller BH) for hvert Catenda-team i et prosjekt. Teamet har `c
 | Relasjoner | Nøkler: primærnøkkel (internal_project_id, team_id). Viser til: internal_project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.godkjenningspakke.aktor_team_id (uten fremmednøkkel); koe.hendelse.aktor_team_id (uten fremmednøkkel); koe.notat.aktor_team_id (uten fremmednøkkel); koe.vedlegg.lastet_opp_team (uten fremmednøkkel); koe.vedlegg_uten_sak.lastet_opp_team (uten fremmednøkkel). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.skriv_kontraktsteam`, kalt fra `server/registrering.ts` gjennom `sett_kontraktsteam`, `registrer_kontrakt` og `rett_kobling`); database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.skriv_kobling`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt` og `rett_kobling`) |
+| Skrives av | `koe_drift.skriv_kontraktsteam`, kalt fra `server/registrering.ts` gjennom `sett_kontraktsteam`, `registrer_kontrakt` og `rett_kobling`; `koe_drift.skriv_kobling`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt` og `rett_kobling` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`. |
 
@@ -182,7 +182,7 @@ Koblingen mellom prosjektet i appen og Catenda-prosjektet, og om den er aktiv (a
 | Relasjoner | Nøkler: primærnøkkel (internal_project_id); unik (catenda_project_id). Viser til: internal_project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.skriv_kobling`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt` og `rett_kobling`) |
+| Skrives av | `koe_drift.skriv_kobling`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt` og `rett_kobling` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/jobber.test.ts` og `server/tester/registrering.test.ts`. |
 
@@ -199,7 +199,7 @@ Prosjektene der innloggingens liste over brukerens Catenda-prosjekter viste at b
 | Relasjoner | Nøkler: primærnøkkel (project_id, user_id). Viser til: project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION); user_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, ved en ny innlogging |
 | Personopplysninger | Knyttet til en bruker gjennom `user_id`, med prosjektene brukeren ikke er med i og tidspunktene for innloggingene (`observed_at`, `updated_at`). |
-| Skrives av | database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`) |
+| Skrives av | `koe_api.deaktiver_ved_innlogging`, kalt fra `server/medlemskap.ts`; `koe_api.synkroniser_medlemskap`, kalt fra `server/medlemskap.ts` |
 | Funn | — |
 | Belegg | L 16.10: migrasjonen og `server/tester/medlemskap.test.ts`. |
 
@@ -216,7 +216,7 @@ Når medlemslisten for prosjektet sist ble hentet, og fra hvilket Catenda-prosje
 | Relasjoner | Nøkler: primærnøkkel (project_id). Viser til: project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, ved en ny synkronisering |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
+| Skrives av | `koe_api.synkroniser_medlemskap`, kalt fra `server/medlemskap.ts`; triggeren `koe.catenda_project_configs_kobling_endret` |
 | Funn | — |
 | Belegg | L 17.10: migrasjonen og `server/tester/medlemskap.test.ts`. K 17.10: DL-U10 i samme test. |
 
@@ -233,7 +233,7 @@ Saksregisteret: saken, prosjektet og sakstypen. En trigger avviser endring og sl
 | Relasjoner | Nøkler: primærnøkkel (sak_id); unik (sak_id, prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION); created_by → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.godkjenningspakke.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.hendelse.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.innkommende_behandling.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.jobb.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.kjernebuffer.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.notat.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.sak_aapen.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.sak_catenda_topic.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.sakrelasjon.(fra_sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedlegg.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | `created_by` peker på en bruker. |
-| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`) |
+| Skrives av | `koe_api.opprett_sak`, kalt fra `server/kommandoer.ts` |
 | Funn | — |
 | Belegg | L 16.10: migrasjonene og `server/kommandoer.ts`. K 16.10: `server/tester/kommandoer.test.ts`. L 20.10: `20261020180000_saksliste.sql`. K 20.10: `server/tester/saksliste.test.ts` mot testbasen. |
 
@@ -250,7 +250,7 @@ Sakens kode fra `koe.kodeliste` og løpenummeret for koden i prosjektet (LV-U88 
 | Relasjoner | Nøkler: primærnøkkel (sak_id); unik (prosjekt_id, kode, loepenummer). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION); kode → koe.kodeliste.kode (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.sak_kode_sak_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Nummeret står i de sendte brevene. |
 | Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts`) |
+| Skrives av | `koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts` |
 | Funn | — |
 | Belegg | L 04.11: `database/migrasjoner/20261104100000_sakskode.sql`. K 04.11: `server/tester/sakskode.test.ts` mot testbasen. L 07.12: `database/migrasjoner/20261207100000_sakskode_etter_oppretteren.sql`. K 07.12: de samme testene. L 15.12: `database/migrasjoner/20261215110000_sakstype_og_kodeliste.sql`. K 15.12: de samme testene. L 24.12: `database/migrasjoner/20261224100000_loepenummerlaas.sql`. K 24.12: de samme testene. |
 
@@ -318,7 +318,7 @@ Relasjonsprojeksjonen etter B-01 (a) (#2998): én rad per henvisningsrad (`henvi
 | Relasjoner | Nøkler: primærnøkkel (event_id); unik indeks (sak_id) WHERE ([art]=N'inngaar_i_endringsordre'). Viser til: (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); (fra_sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); art → koe.relasjonsart.art (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.sakrelasjon_event_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, fra journalen gjennom `koe.sakrelasjon_fra_journalen`. |
 | Personopplysninger | Nei. |
-| Skrives av | koe_api.skriv_hendelse (database/migrasjoner/20261224100000_loepenummerlaas.sql) |
+| Skrives av | `koe_api.skriv_hendelse` |
 | Funn | — |
 | Belegg | L 16.12: `database/migrasjoner/20261216100000_henvisning_fra_sak.sql`. K 16.12: `server/tester/henvisning.test.ts` mot testbasen. |
 
@@ -335,7 +335,7 @@ Journalen: ett dokument per brev, med teksten og brevhodet slik de ble sendt (LV
 | Relasjoner | Nøkler: primærnøkkel (event_id); unik (event_id, sak_id, prosjekt_id); unik (sak_id, versjon). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); aktor_team_id → koe.catenda_contract_teams.team_id (uten fremmednøkkel); refererer_til_event_id → koe.hendelse.event_id (uten fremmednøkkel). Vises til fra: koe.brevlesing.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.kvittering.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringsoppdrag.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.notat.refererer_til_event_id (uten fremmednøkkel); koe.sakrelasjon.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedlegg.(bundet_av_event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Journalen er kilden alt annet regnes fra. |
 | Personopplysninger | `aktor_id` peker på en bruker. Brevhodet fryser navnene på avsenderen, mottakeren og kopimottakerne (LV-U88). Fritekst i `data` kan også inneholde personopplysninger. |
-| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`); database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`); server/kommandoer.ts |
+| Skrives av | `koe_api.opprett_sak`; `koe_api.skriv_hendelse`; server/kommandoer.ts |
 | Funn | — |
 | Belegg | L 16.10: migrasjonene og `server/kommandoer.ts`. K 16.10: `server/tester/kommandoer.test.ts`. L 20.10: `20261020180000_saksliste.sql`. K 20.10: `server/tester/saksliste.test.ts` mot testbasen. |
 
@@ -369,7 +369,7 @@ Personlig lesestatus for brev fra motparten (#2561). Lesingen står utenfor jour
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, sak_id, aktor_id, event_id). Viser til: aktor_id → koe.app_users.id (uten fremmednøkkel); (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | `aktor_id` peker på personen som åpnet brevet. Uten aktivt medlemskap er raden utilgjengelig. |
-| Skrives av | database/migrasjoner/20261201100000_brevlesing_tillegg.sql (`koe_api.les_brev`); server/brev.ts |
+| Skrives av | `koe_api.les_brev`; server/brev.ts |
 | Funn | — |
 | Belegg | L 01.12: migrasjonen og `server/brev.ts`. |
 
@@ -386,7 +386,7 @@ Jobbene jobbkjøreren gjør etter commit (B-07, arbeidsvalget 18.10 i #741). En 
 | Relasjoner | Nøkler: primærnøkkel (jobb_id); unik indeks (lease) WHERE ([lease] IS NOT NULL); unik indeks (leveringsoppdrag_id, jobbtype) WHERE ([leveringsoppdrag_id] IS NOT NULL); unik indeks (sak_id) WHERE ([jobbtype]=N'catenda_topic'). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); siste_forsoek → koe.jobbforsoek.forsoek_id (fremmednøkkel, ON DELETE NO ACTION); (leveringsoppdrag_id, prosjekt_id) → koe.leveringsoppdrag.(id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); logg_aktor_id → koe.app_users.id (uten fremmednøkkel). Vises til fra: koe.jobbforsoek.jobb_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Sakstittelen kan inneholde personopplysninger. |
-| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.avslutt_forsoek`, innført i `20261018100000_jobber.sql`, kalt fra prosedyrene som avslutter forsøket); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.hent_jobb`, innført i `20261018100000_jobber.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261020121000_oppretter_tid_og_oppdragsnoekkel.sql (driftsverktøyet `koe_api.start_jobb_paa_nytt`, innført i `20261018100000_jobber.sql`); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (triggeren `koe.leveringsoppdrag_levering`, innført i `20261018120000_levering.sql`, ved skrivingen av hendelsen); database/migrasjoner/20261020060000_vedleggslevering_innstramming.sql (`koe_api.forny_lease`, kalt fra `server/jobber.ts`); database/migrasjoner/20261114200000_topicnummer.sql (`koe_api.kvitter_topic`, som avslutter forsøket, kalt fra `server/jobber.ts`); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, som avslutter forsøket, kalt fra `server/jobber.ts`); database/migrasjoner/20261116120000_leveringen_parkeres_etter_forsoek.sql (`koe_api.registrer_jobbfeil`, innført i `20261018100000_jobber.sql`, som avslutter forsøket, kalt fra `server/jobber.ts`) |
+| Skrives av | `koe_api.opprett_sak`, kalt fra `server/kommandoer.ts`; `koe_api.avslutt_forsoek`, kalt fra prosedyrene som avslutter forsøket; `koe_api.hent_jobb`, kalt fra `server/jobber.ts`; driftsverktøyet `koe_api.start_jobb_paa_nytt`; triggeren `koe.leveringsoppdrag_levering`, ved skrivingen av hendelsen; `koe_api.forny_lease`, kalt fra `server/jobber.ts`; `koe_api.kvitter_topic`, som avslutter forsøket, kalt fra `server/jobber.ts`; `koe_api.kvitter_levering`, som avslutter forsøket, kalt fra `server/jobber.ts`; `koe_api.registrer_jobbfeil`, som avslutter forsøket, kalt fra `server/jobber.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/jobber.test.ts`. |
 
@@ -403,7 +403,7 @@ Hvert forsøk, hver feil, hver kvittering og hver omstart av en jobb for seg (LV
 | Relasjoner | Nøkler: primærnøkkel (forsoek_id). Viser til: jobb_id → koe.jobb.jobb_id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.brevdokument.forsoek_id (uten fremmednøkkel); koe.jobb.siste_forsoek (fremmednøkkel, ON DELETE NO ACTION); koe.leveringskvittering.forsoek_id (uten fremmednøkkel); koe.vedleggskvittering.forsoek_id (uten fremmednøkkel). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Innloggingen til den i driften som startet en jobb på nytt. |
-| Skrives av | database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.avslutt_forsoek`, innført i `20261018100000_jobber.sql`, kalt fra prosedyrene som avslutter forsøket); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.hent_jobb`); database/migrasjoner/20261020121000_oppretter_tid_og_oppdragsnoekkel.sql (driftsverktøyet `koe_api.start_jobb_paa_nytt`, innført i `20261018100000_jobber.sql`); database/migrasjoner/20261116120000_leveringen_parkeres_etter_forsoek.sql (`koe_api.registrer_jobbfeil`, innført i `20261018100000_jobber.sql`, som avslutter forsøket); database/migrasjoner/20261114200000_topicnummer.sql (`koe_api.kvitter_topic`, innført i `20261018100000_jobber.sql`, som avslutter forsøket); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, innført i `20261018120000_levering.sql`, som avslutter forsøket) |
+| Skrives av | `koe_api.avslutt_forsoek`, kalt fra prosedyrene som avslutter forsøket; `koe_api.hent_jobb`; driftsverktøyet `koe_api.start_jobb_paa_nytt`; `koe_api.registrer_jobbfeil`, som avslutter forsøket; `koe_api.kvitter_topic`, som avslutter forsøket; `koe_api.kvitter_levering`, som avslutter forsøket |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/jobber.test.ts`. |
 
@@ -420,7 +420,7 @@ Leveringsoppdraget for et brev (LV-U1, B-03), frosset i samme transaksjon som br
 | Relasjoner | Nøkler: primærnøkkel (id); unik (dokumentnoekkel); unik (event_id); unik (id, prosjekt_id). Viser til: (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.brevdokument.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.jobb.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringskvittering.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedleggskvittering.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Innholdet er brevet og kan inneholde personopplysninger. |
-| Skrives av | database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`) |
+| Skrives av | `koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts` |
 | Funn | — |
 | Belegg | L 16.10: migrasjonene og `server/kommandoer.ts`. K 16.10: `server/tester/kommandoer.test.ts`. |
 
@@ -437,7 +437,7 @@ Kvitteringen per kommando (invariant 4, #418): kommando-ID-en klienten gir, summ
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, aktor_id, kommando_id); unik (event_id). Viser til: aktor_id → koe.app_users.id (uten fremmednøkkel); (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.(kvittering_prosjekt_id, kvittering_aktor_id, kvittering_kommando_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Aktørens `app_users.id`. |
-| Skrives av | database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`); database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, kalt fra `server/kommandoer.ts`) |
+| Skrives av | `koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts`; `koe_api.opprett_sak`, kalt fra `server/kommandoer.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen og `server/kommandoer.ts`. K 18.10: `server/tester/kommandoer.test.ts`. |
 
@@ -454,7 +454,7 @@ PDF-en av brevet i et leveringsoppdrag (#371 del 2, merknaden 12.10): bytene og 
 | Relasjoner | Nøkler: primærnøkkel (leveringsoppdrag_id). Viser til: (leveringsoppdrag_id, prosjekt_id) → koe.leveringsoppdrag.(id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); forsoek_id → koe.jobbforsoek.forsoek_id (uten fremmednøkkel). Vises til fra: koe.toemmingsvern.brevdokument_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Det er PDF-en som ble levert. |
 | Personopplysninger | Brevteksten kan ha navn på personer i prosjektet. |
-| Skrives av | database/migrasjoner/20261020020000_vedleggslevering.sql (`koe_api.lagre_brevdokument`, innført i `20261018140000_brevdokument.sql`, kalt fra `server/jobber.ts`) |
+| Skrives av | `koe_api.lagre_brevdokument`, kalt fra `server/jobber.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/levering.test.ts`. |
 
@@ -471,7 +471,7 @@ Mellomlageret for vedlegg (V-1, del av #790): filen, filnavnet, størrelsen og S
 | Relasjoner | Nøkler: primærnøkkel (vedlegg_id). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); lastet_opp_av → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); (bundet_av_event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); lastet_opp_team → koe.catenda_contract_teams.team_id (uten fremmednøkkel). Vises til fra: koe.toemmingsvern.vedlegg_id (fremmednøkkel, ON DELETE NO ACTION); koe.vedleggskvittering.vedlegg_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Før levering finnes filen bare her. |
 | Personopplysninger | Filen og filnavnet kan ha navn på personer i prosjektet. |
-| Skrives av | database/migrasjoner/20261020200000_kontekst_full_lengde.sql (`koe_api.lagre_vedlegg`, innført i `20261018193000_vedlegg.sql`, kalt fra `server/vedlegg.ts`); database/migrasjoner/20261102130000_vedlegg_foer_saken.sql (`koe_api.slett_vedlegg`, innført i `20261018193000_vedlegg.sql`, kalt fra `server/vedlegg.ts`); database/migrasjoner/20261102130000_vedlegg_foer_saken.sql (`koe_api.flytt_vedlegg_til_sak`, kalt fra `server/kommandoer.ts`); database/migrasjoner/20261020200000_kontekst_full_lengde.sql (`koe_api.bind_vedlegg`, innført i `20261019170000_vedleggsbinding.sql`, kalt fra `server/kommandoer.ts`); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_vedlegg`, innført i `20261020020000_vedleggslevering.sql`, kalt fra `server/jobber.ts`) |
+| Skrives av | `koe_api.lagre_vedlegg`, kalt fra `server/vedlegg.ts`; `koe_api.slett_vedlegg`, kalt fra `server/vedlegg.ts`; `koe_api.flytt_vedlegg_til_sak`, kalt fra `server/kommandoer.ts`; `koe_api.bind_vedlegg`, kalt fra `server/kommandoer.ts`; `koe_api.kvitter_vedlegg`, kalt fra `server/jobber.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene. K 18.10: `server/tester/vedlegg.test.ts`. |
 
@@ -488,7 +488,7 @@ Vedleggene TE laster opp før saken finnes (#1037, svar 1 i #1487): filen, filna
 | Relasjoner | Nøkler: primærnøkkel (vedlegg_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION); lastet_opp_av → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); lastet_opp_team → koe.catenda_contract_teams.team_id (uten fremmednøkkel). |
 | Kan bygges opp igjen | nei. Filen finnes bare her til saken opprettes. |
 | Personopplysninger | Filen og filnavnet kan ha navn på personer i prosjektet. |
-| Skrives av | database/migrasjoner/20261102130000_vedlegg_foer_saken.sql (`koe_api.lagre_vedlegg_uten_sak`, kalt fra `server/vedlegg.ts`); database/migrasjoner/20261102130000_vedlegg_foer_saken.sql (`koe_api.slett_vedlegg_uten_sak`, kalt fra `server/vedlegg.ts`); database/migrasjoner/20261102130000_vedlegg_foer_saken.sql (`koe_api.flytt_vedlegg_til_sak`, kalt fra `server/kommandoer.ts`) |
+| Skrives av | `koe_api.lagre_vedlegg_uten_sak`, kalt fra `server/vedlegg.ts`; `koe_api.slett_vedlegg_uten_sak`, kalt fra `server/vedlegg.ts`; `koe_api.flytt_vedlegg_til_sak`, kalt fra `server/kommandoer.ts` |
 | Funn | — |
 | Belegg | L 02.11: migrasjonen. K 02.11: `server/tester/ny_sak.test.ts`. |
 
@@ -505,7 +505,7 @@ Fristtabellen fra kontrakten (GFK-U29, #721): fristens ID i prosjektet, kontrakt
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, frist_id); unik (prosjekt_id, navn); unik indeks (prosjekt_id, nummer) WHERE ([nummer] IS NOT NULL). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
 | Personopplysninger | Ingen. |
-| Skrives av | database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql (`koe_drift.sett_kontraktsfrist`, kalt fra `server/registrering.ts`); database/migrasjoner/20261113100000_kontraktsfrister.sql (`koe_drift.fjern_kontraktsfrist`, kalt fra `server/registrering.ts`) |
+| Skrives av | `koe_drift.sett_kontraktsfrist`, kalt fra `server/registrering.ts`; `koe_drift.fjern_kontraktsfrist`, kalt fra `server/registrering.ts` |
 | Funn | — |
 | Belegg | L 22.12: migrasjonen. K 22.12: `server/tester/registrering.test.ts` og `server/tester/kontraktsfrister.test.ts`. |
 
@@ -522,7 +522,7 @@ Satsen for dagmulkten i kontrakten, én rad for overtakelsesfristene og én for 
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, fristtype). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
 | Personopplysninger | Ingen. |
-| Skrives av | database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql (`koe_drift.sett_dagmulktsatser`, kalt fra `server/registrering.ts`) |
+| Skrives av | `koe_drift.sett_dagmulktsatser`, kalt fra `server/registrering.ts` |
 | Funn | — |
 | Belegg | L 22.12: migrasjonen. K 22.12: `server/tester/registrering.test.ts`, `server/tester/kontraktsfrister.test.ts` og `server/tester/dagmulkt_oppgradering.test.ts`. |
 
@@ -539,7 +539,7 @@ Kontraktssummen i prosjektet, som promillen for overtakelsesfristene regnes av (
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
 | Personopplysninger | Ingen. |
-| Skrives av | database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.sett_kontraktssum`, kalt fra `server/registrering.ts`) |
+| Skrives av | `koe_drift.sett_kontraktssum`, kalt fra `server/registrering.ts` |
 | Funn | — |
 | Belegg | L 13.11: migrasjonen. K 13.11: `server/tester/registrering.test.ts` og `server/tester/kontraktsfrister.test.ts`. |
 
@@ -556,7 +556,7 @@ Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og kontrakts
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id); unik (kontraktsforkortelse). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.kopimottaker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.partsopplysninger.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
 | Personopplysninger | Representantenes navn og stillinger. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet. |
-| Skrives av | database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.sett_kontraktsparter`, kalt fra `server/registrering.ts`) |
+| Skrives av | `koe_drift.sett_kontraktsparter`, kalt fra `server/registrering.ts` |
 | Funn | — |
 | Belegg | L 30.10: migrasjonen. K 30.10: `server/tester/registrering.test.ts` og `server/tester/prosjekter.test.ts`. L 04.11: `20261104100000_sakskode.sql`. K 04.11: de samme testene. |
 
@@ -573,7 +573,7 @@ Navnene på byggherren og totalentreprenøren i prosjektet (#1398), og kontrakts
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, side, plass). Viser til: prosjekt_id → koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Drift fører listen. |
 | Personopplysninger | Kopimottakernes navn og organisasjoner. |
-| Skrives av | database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.sett_kontraktsparter`, innført i `20261129100000_brevhode.sql`) |
+| Skrives av | `koe_drift.sett_kontraktsparter` |
 | Funn | — |
 | Belegg | Migrasjonen og `server/tester/registrering.test.ts`. |
 
@@ -590,7 +590,7 @@ Opplysningene om en kontraktspart i prosjektet, etter feltene i Enhetsregisteret
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, side). Viser til: prosjekt_id → koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Drift fører opplysningene. |
 | Personopplysninger | E-post og telefon kan høre til en person. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet og adressen. |
-| Skrives av | database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.sett_kontraktsparter`) |
+| Skrives av | `koe_drift.sett_kontraktsparter` |
 | Funn | — |
 | Belegg | Migrasjonen og `server/tester/registrering.test.ts`. |
 
@@ -607,7 +607,7 @@ Et svar fra byggherren til intern godkjenning (S-1a, #818): brevet, grunnlaget f
 | Relasjoner | Nøkler: primærnøkkel (pakke_id); unik (pakke_id, prosjekt_id, aktor_team_id); unik indeks (forrige_pakke_id) WHERE ([forrige_pakke_id] IS NOT NULL). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); forrige_pakke_id → koe.godkjenningspakke.pakke_id (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); aktor_team_id → koe.catenda_contract_teams.team_id (uten fremmednøkkel). Vises til fra: koe.godkjenningshandling.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION); koe.godkjenningssteg.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. |
 | Personopplysninger | Saksbehandleren (`aktor_id`) og innholdet i svaret. |
-| Skrives av | database/migrasjoner/20261223170000_fjern_hr_og_entra.sql (`koe_api.lag_godkjenningspakke`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`) |
+| Skrives av | `koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 
@@ -624,7 +624,7 @@ Godkjenneren saksbehandleren valgte da pakken ble laget (GFK-U34 punkt 3), i ste
 | Relasjoner | Nøkler: primærnøkkel (pakke_id, steg); unik (pakke_id, godkjenner_id). Viser til: (pakke_id, prosjekt_id, aktor_team_id) → koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION); godkjenner_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.godkjenningshandling.(pakke_id, steg) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. |
 | Personopplysninger | Godkjennerne (`godkjenner_id`). |
-| Skrives av | database/migrasjoner/20261223170000_fjern_hr_og_entra.sql (`koe_api.lag_godkjenningspakke`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`) |
+| Skrives av | `koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 
@@ -641,7 +641,7 @@ Hver godkjenning, retur og trekking av en pakke, i rekkefølge. En godkjenning k
 | Relasjoner | Nøkler: primærnøkkel (pakke_id, loepenr); unik indeks (pakke_id) WHERE ([handling]<>N'godkjent'); unik indeks (pakke_id, steg) WHERE ([handling]=N'godkjent'). Viser til: (pakke_id, prosjekt_id, aktor_team_id) → koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION); (pakke_id, steg) → koe.godkjenningssteg.(pakke_id, steg) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.(godkjenningshandling_pakke_id, godkjenningshandling_loepenr) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. |
 | Personopplysninger | Den som handlet (`aktor_id`) og begrunnelsen for en retur. |
-| Skrives av | database/migrasjoner/20261223170000_fjern_hr_og_entra.sql (`koe_api.registrer_godkjenningshandling`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`) |
+| Skrives av | `koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. K 15.11: `server/tester/godkjenner.test.ts` over HTTP. |
 
@@ -658,7 +658,7 @@ Kvitteringen for hver obligatoriske operasjon i leveringen av et brev (#371 del 
 | Relasjoner | Nøkler: primærnøkkel (leveringsoppdrag_id, operasjon). Viser til: (leveringsoppdrag_id, prosjekt_id) → koe.leveringsoppdrag.(id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); (leveringsoppdrag_id, forutsetning) → koe.leveringskvittering.(leveringsoppdrag_id, operasjon) (fremmednøkkel, ON DELETE NO ACTION); forsoek_id → koe.jobbforsoek.forsoek_id (uten fremmednøkkel). Vises til fra: koe.toemmingsvern.(leveringskvittering_oppdrag_id, leveringskvittering_operasjon) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_dokument`, innført i `20261018120000_levering.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, innført i `20261018120000_levering.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.kvitter_brevkommentar`, kalt fra `server/jobber.ts`) |
+| Skrives av | `koe_api.kvitter_dokument`, kalt fra `server/jobber.ts`; `koe_api.kvitter_levering`, kalt fra `server/jobber.ts`; `koe_api.kvitter_brevkommentar`, kalt fra `server/jobber.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/levering.test.ts`. |
 
@@ -675,7 +675,7 @@ Kvitteringen for hver operasjon i leveringen av et vedlegg (V-3, del av #790, in
 | Relasjoner | Nøkler: primærnøkkel (vedlegg_id, operasjon). Viser til: vedlegg_id → koe.vedlegg.vedlegg_id (fremmednøkkel, ON DELETE NO ACTION); (vedlegg_id, forutsetning) → koe.vedleggskvittering.(vedlegg_id, operasjon) (fremmednøkkel, ON DELETE NO ACTION); (leveringsoppdrag_id, prosjekt_id) → koe.leveringsoppdrag.(id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); forsoek_id → koe.jobbforsoek.forsoek_id (uten fremmednøkkel). Vises til fra: koe.toemmingsvern.(vedleggskvittering_vedlegg_id, vedleggskvittering_operasjon) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_vedlegg`, innført i `20261020020000_vedleggslevering.sql`, kalt fra `server/jobber.ts`) |
+| Skrives av | `koe_api.kvitter_vedlegg`, kalt fra `server/jobber.ts` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. L 13.12: `database/migrasjoner/20261213100000_leverte_vedlegg.sql`. K 18.10: `server/tester/levering.test.ts`. K 13.12: `server/tester/godkjenner.test.ts`. |
 
@@ -692,7 +692,7 @@ Sakens topic i Catenda, med boardet og topicens løpenummer i prosjektet (`bimsy
 | Relasjoner | Nøkler: primærnøkkel (sak_id); unik (catenda_topic_id). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.sak_catenda_topic_sak_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261114200000_topicnummer.sql (`koe_api.kvitter_topic`, innført i `20261018100000_jobber.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261211100000_topicboardet.sql (`koe_api.koble_topic`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `opprett_sak`, som prøver boardet med `koe.topicboard_godtatt`) |
+| Skrives av | `koe_api.kvitter_topic`, kalt fra `server/jobber.ts`; `koe_api.koble_topic`, kalt fra `opprett_sak`, som prøver boardet med `koe.topicboard_godtatt` |
 | Funn | — |
 | Belegg | L 17.10: `database/migrasjoner/20261017233000_leveringsmaal.sql`. K 18.10: `server/tester/jobber.test.ts`. |
 
@@ -709,7 +709,7 @@ Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres med kilde
 | Relasjoner | Nøkler: primærnøkkel (id); unik indeks (kilde, hendelse_id). Viser til: opprinnelig_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.innkommende_behandling.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); koe.innkommende_forsoek.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); koe.toemmingsvern.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. Navnet og e-postadressen til forfatteren i Catenda fjernes før lagringen (#940). |
-| Skrives av | database/migrasjoner/20261119180000_korrelasjon_i_driftsloggen.sql (`koe_api.motta_hendelse`, kalt fra `server/webhook.ts`); database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.start_innkommende_paa_nytt`, kalt av driften) |
+| Skrives av | `koe_api.motta_hendelse`, kalt fra `server/webhook.ts`; `koe_api.start_innkommende_paa_nytt`, kalt av driften |
 | Funn | INT-01, INT-02 |
 | Belegg | L 19.10: migrasjonen. K 19.10 og 22.12: `server/tester/webhook.test.ts`. |
 
@@ -726,7 +726,7 @@ Utfallet for hver hendelse i innboksen, én rad når behandlingen er ferdig (W-1
 | Relasjoner | Nøkler: primærnøkkel (innkommende_hendelse_id). Viser til: innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION); (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.innkommende_behandling_id (fremmednøkkel, ON DELETE NO ACTION); koe.topic_kommentar.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. `melding` er en fast feiltekst fra serveren, for `tittel_kan_ikke_vises` med tegnene fra topicens tittel. |
-| Skrives av | database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`) |
+| Skrives av | `koe_api.registrer_behandling`, kalt fra `server/jobber.ts` |
 | Funn | — |
 | Belegg | L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`, `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql` og `server/hendelser.ts`. L 23.10: `database/migrasjoner/20261023120000_behandlingens_board.sql`. L 23.12: `database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql`. |
 
@@ -743,7 +743,7 @@ Forsøkene uten utfall for en hendelse i innboksen (W-1b.2, #819), med steget: `
 | Relasjoner | Nøkler: primærnøkkel (id). Viser til: innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.innkommende_forsoek_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. `melding` er feilklassen og meldingen fra Catenda eller basen, uten saksdata. |
-| Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`); database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`) |
+| Skrives av | `koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`; `koe_api.registrer_behandling`, kalt fra `server/jobber.ts` |
 | Funn | — |
 | Belegg | L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`. |
 
@@ -760,7 +760,7 @@ Kvitteringen for kommentaren løkka skrev tilbake på topicen i Catenda (W-1b.2,
 | Relasjoner | Nøkler: primærnøkkel (innkommende_hendelse_id). Viser til: innkommende_hendelse_id → koe.innkommende_behandling.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.topic_kommentar_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.kvitter_kommentar`, kalt fra `server/jobber.ts`) |
+| Skrives av | `koe_api.kvitter_kommentar`, kalt fra `server/jobber.ts` |
 | Funn | — |
 | Belegg | L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`. |
 
@@ -777,7 +777,7 @@ Kontraktene med minst ett sendt brev fra løsningen. Radsikkerheten skjuler brev
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.prosjekt_med_brev_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, i en migrasjon som leser brevene med radsikkerheten av. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222170000_kontraktsforkortelse.sql (triggeren `koe.hendelse_prosjekt_med_brev`) |
+| Skrives av | triggeren `koe.hendelse_prosjekt_med_brev` |
 | Funn | — |
 | Belegg | K 22.12: `server/tester/kontraktsforkortelse.test.ts`. |
 
@@ -794,7 +794,7 @@ Prosjektene som har minst én sak. Radsikkerheten skjuler sakene også for eiere
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.prosjekt_med_saker_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei; sakene kan ikke leses uten kontekst. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261019140000_registrering.sql (triggeren `koe.sak_metadata_prosjekt_med_saker`) |
+| Skrives av | triggeren `koe.sak_metadata_prosjekt_med_saker` |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/registrering.test.ts`. |
 
@@ -811,7 +811,7 @@ Om saken er åpen, for antallet drift ser før en kontrakt gjøres inaktiv (DL-U
 | Relasjoner | Nøkler: primærnøkkel (sak_id). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, fra journalen med kjernen. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (triggeren `koe.sak_metadata_aapen`); database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`) |
+| Skrives av | triggeren `koe.sak_metadata_aapen`; `koe_api.skriv_hendelse` |
 | Funn | — |
 | Belegg | K 22.12: `server/tester/kontraktsstatus.test.ts`. |
 
@@ -828,7 +828,7 @@ Hvor mange saker hver kontrakt har. En kontrakt uten saker har ingen rad. Radsik
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, i en migrasjon som teller sakene med radsikkerheten av. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222120000_kontraktsoversikt.sql (triggeren `koe.sak_metadata_saksantall`) |
+| Skrives av | triggeren `koe.sak_metadata_saksantall` |
 | Funn | — |
 | Belegg | K 22.12: `server/tester/kontraktsoversikt.test.ts`. |
 
@@ -845,7 +845,7 @@ Når Catenda sist svarte for hvert av kontraktsteamene, med hentemerkene fra `ko
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, team_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.teammedlem.(prosjekt_id, team_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, ved en ny henting |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
+| Skrives av | `koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`; triggeren `koe.catenda_project_configs_kobling_endret` |
 | Funn | — |
 | Belegg | K 23.12: `server/tester/teamliste.test.ts`. |
 
@@ -862,7 +862,7 @@ Hvem som er i hvert kontraktsteam etter det siste svaret fra Catenda (DL-U21, #3
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, team_id, subjekt). Viser til: (prosjekt_id, team_id) → koe.teamliste.(prosjekt_id, team_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, ved en ny henting |
 | Personopplysninger | Catenda-ID-en til personen, som knyttes til brukeren gjennom `koe.app_identities`. Også for en som ikke har logget inn. ID-en slettes når personen ikke lenger er i teamet. |
-| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
+| Skrives av | `koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`; triggeren `koe.catenda_project_configs_kobling_endret` |
 | Funn | — |
 | Belegg | K 23.12: `server/tester/teamliste.test.ts`. |
 
@@ -879,7 +879,7 @@ Når lista over teamene i prosjektet sist ble forsøkt hentet, om noen av teamen
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, ved en ny henting |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
+| Skrives av | `koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`; triggeren `koe.catenda_project_configs_kobling_endret` |
 | Funn | — |
 | Belegg | K 23.12: `server/tester/teamliste.test.ts`. |
 
@@ -896,7 +896,7 @@ Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serv
 | Relasjoner | Nøkler: primærnøkkel (oppgave); unik (lease). Ingen relasjoner til andre tabeller. |
 | Kan bygges opp igjen | ja. En tapt lease gjør at oppgaven kan tas på nytt. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`); database/migrasjoner/20261224130000_innbokslease.sql (`koe.ta_arbeidslease` og `koe_api.forny_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`) |
+| Skrives av | `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`; `koe.ta_arbeidslease` og `koe_api.forny_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts` |
 | Funn | — |
 | Belegg | K 23.12: `server/tester/teamliste.test.ts`, `server/tester/hendelser.test.ts` og `server/tester/brevkommentar.test.ts`. |
 
@@ -913,7 +913,7 @@ Om webhookene for nye og endrede saker var på plass og slått på i Catenda-pro
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, ved å lese webhookene på nytt. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222140000_webhookstatus.sql (`koe_drift.sett_webhookstatus`, kalt fra `server/registrering.ts`) |
+| Skrives av | `koe_drift.sett_webhookstatus`, kalt fra `server/registrering.ts` |
 | Funn | — |
 | Belegg | K 22.12: `server/tester/catendavalg.test.ts` og `server/tester/kontraktsoversikt.test.ts`. |
 
@@ -930,7 +930,7 @@ Tidspunktet basen ga for skrivingen i en transaksjon, med økt-ID-en som nøkkel
 | Relasjoner | Nøkler: primærnøkkel (oekt). Ingen relasjoner til andre tabeller. |
 | Kan bygges opp igjen | ja. Raden brukes bare i transaksjonen som førte den. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261016170000_kommandoform.sql (`koe_api.skrivetidspunkt`); database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`) |
+| Skrives av | `koe_api.skrivetidspunkt`; `koe_api.skriv_hendelse` |
 | Funn | — |
 | Belegg | L 16.10: migrasjonen. K 16.10: `server/tester/kommandoer.test.ts`. K 18.10: `server/tester/skrivetidspunkt.test.ts` (grensen på 30 sekunder). |
 
@@ -981,7 +981,7 @@ Innloggingssesjoner. Lagrer SHA-256 av sesjonstokenet, CSRF-tokenet og når sesj
 | Relasjoner | Nøkler: primærnøkkel (token_hash). Viser til: user_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei, men tapet betyr bare at brukerne må logge inn igjen. |
 | Personopplysninger | Knyttet til en bruker gjennom `user_id`, med når sesjonen ble opprettet (`created_at`), sist ble brukt (`sist_brukt`) og når den utløper (`expires_at`). |
-| Skrives av | database/migrasjoner/20261016190000_sesjon.sql (`koe_api.rydd_utloepte`); database/migrasjoner/20261223170000_fjern_hr_og_entra.sql (`koe_api.opprett_sesjon`, innført i `20261016190000_sesjon.sql`); database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.les_sesjon`, innført i `20261016190000_sesjon.sql`); database/migrasjoner/20261127100000_sesjonens_varighet.sql (triggeren `koe.app_project_memberships_tilbakekall`); database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_api.slett_sesjon`, innført i `20261016190000_sesjon.sql`) |
+| Skrives av | `koe_api.rydd_utloepte`; `koe_api.opprett_sesjon`; `koe_api.les_sesjon`; triggeren `koe.app_project_memberships_tilbakekall`; `koe_api.slett_sesjon` |
 | Funn | — |
 | Belegg | L 16.10: migrasjonene i `skrivere`. K 16.10: `server/tester/sesjon.test.ts`, med plantesten for oppslaget på tokenhashen (#700). K 27.11: `server/tester/sesjon.test.ts` og `server/tester/sesjonens_varighet.test.ts` for levetiden, tidsavbruddet og tilbakekallingen (#1806). K 15.12: `server/tester/sesjon.test.ts` for siste bruk mot tidsavbruddet som gjelder nå (#2499). |
 
@@ -998,7 +998,7 @@ Påbegynte innlogginger mot Catenda (OAuth). Lagrer SHA-256 av staten og av nett
 | Relasjoner | Nøkler: primærnøkkel (state_hash). Ingen relasjoner til andre tabeller. |
 | Kan bygges opp igjen | nei, men radene er kortlevde. |
 | Personopplysninger | Ingen kjente; bare hasher og en returadresse. |
-| Skrives av | database/migrasjoner/20261016190000_sesjon.sql (`koe_api.opprett_innloggingsforsoek`, `koe_api.rydd_utloepte`); database/migrasjoner/20261016233000_hashparametre.sql (`koe_api.bruk_innloggingsforsoek`, innført i `20261016190000_sesjon.sql`) |
+| Skrives av | `koe_api.opprett_innloggingsforsoek`, `koe_api.rydd_utloepte`; `koe_api.bruk_innloggingsforsoek` |
 | Funn | — |
 | Belegg | L 16.10: de to migrasjonene i `skrivere`. K 16.10: `server/tester/sesjon.test.ts`, med plantesten for oppslaget på statehashen (#700). |
 
@@ -1015,7 +1015,7 @@ Tilgangshendelser med basens UTC-klokke, utfall, fast avslagsgrunn, serverens ko
 | Relasjoner | Nøkler: primærnøkkel (id). Viser til: aktor_id → koe.app_users.id (uten fremmednøkkel); beroert_bruker_id → koe.app_users.id (uten fremmednøkkel); prosjekt_id → koe.projects.id (uten fremmednøkkel). Vises til fra: koe.toemmingsvern.tilgangslogg_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Bruker-ID-er, verifisert leverandørsubjekt ved avslag og SQL-innlogging ved driftsendringer. |
-| Skrives av | database/migrasjoner/20261119210000_tilgangslogg.sql (`koe.skriv_tilgangslogg` og `koe.catenda_project_configs_tilgangslogg`); database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (triggeren `koe.projects_tilgangslogg`); database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`) |
+| Skrives av | `koe.skriv_tilgangslogg` og `koe.catenda_project_configs_tilgangslogg`; triggeren `koe.projects_tilgangslogg`; `koe_api.deaktiver_ved_innlogging` |
 | Funn | OBS-01, OBS-02 |
 | Belegg | K 19.11: katalogen og server/tester/tilgangslogg.test.ts. K 22.12: `server/tester/kontraktsstatus.test.ts`. |
 

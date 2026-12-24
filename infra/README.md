@@ -279,8 +279,8 @@ az containerapp revision list --name <app> --resource-group <ressursgruppe> --al
 az sql db show --name <base> --server <tjener> --resource-group <ressursgruppe> --query earliestRestoreDate --output tsv
 # Klokka i UTC. I PowerShell: (Get-Date).ToUniversalTime().ToString("s")
 date -u +%Y-%m-%dT%H:%M:%S
-# Migrasjonene mellom versjonen som kjører, og den nye
-git diff --name-only --diff-filter=A <commit som kjører> <ny commit> -- database/migrasjoner
+# Migrasjonene og objektene som er endret mellom versjonen som kjører, og den nye
+git diff --name-only <commit som kjører> <ny commit> -- database
 # Loggen fra serveren i den nyeste revisjonen
 az containerapp logs show --name <app> --resource-group <ressursgruppe> --container serveren --tail 100
 ```

@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { opprettPool, sql, UkryptertForbindelse, type Pool } from './datalag.ts';
 import { loggAdvarsel, loggFeil, loggInfo } from './logg.ts';
 import { lesMigrasjoner, MIGRASJONSMAPPE, migrer, MigreringAvvist } from './migrering.ts';
+import { lesObjekter } from './objekter.ts';
 
 /**
  * Finner den første feilen i årsakskjeden som kommer utenfra runneren (driver,
@@ -95,9 +96,9 @@ function erBasenSomRullesUt(konfig: sql.config, miljoe: NodeJS.ProcessEnv): bool
 }
 
 /**
- * Leser migrasjonene i mappen i `argv` (eller `MIGRASJONSMAPPE`), kobler til basen i
- * `KOE_MIGRERING_TILKOBLING` og anvender filene som ikke er anvendt. Returnerer
- * 0 når basen er oppdatert, ellers 1.
+ * Leser migrasjonene og objektene i `database/`, kobler til basen i
+ * `KOE_MIGRERING_TILKOBLING` og anvender det basen ikke har. Med en mappe i `argv` leses
+ * bare migrasjonene i den. Returnerer 0 når basen er oppdatert, ellers 1.
  */
 export async function kjoerMigrering(
   miljoe: NodeJS.ProcessEnv = process.env,
@@ -118,8 +119,10 @@ export async function kjoerMigrering(
 
   const mappe = mapper[0] ?? MIGRASJONSMAPPE;
   let filer;
+  let objekter;
   try {
     filer = lesMigrasjoner(mappe);
+    objekter = mapper[0] === undefined ? lesObjekter() : [];
   } catch (feil) {
     if (feil instanceof MigreringAvvist && eksternAarsak(feil) === undefined) {
       loggAdvarsel('Migrasjonsfilene ble avvist', {
@@ -146,7 +149,7 @@ export async function kjoerMigrering(
   try {
     pool = await opprettPool(konfig, { maks: 1, miljoe });
     pool.on('error', (feil) => loggFeil('Forbindelsen til SQL Server ble brutt', feil));
-    const versjoner = await migrer(pool, filer);
+    const versjoner = await migrer(pool, filer, objekter);
     const anvendt = versjoner.map((v) => filnavnPerVersjon.get(v) ?? v);
     loggInfo('Migreringen er fullført', { antall: anvendt.length, filer: anvendt });
     return 0;
