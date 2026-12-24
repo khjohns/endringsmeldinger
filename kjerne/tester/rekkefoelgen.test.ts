@@ -250,6 +250,8 @@ describe('de samme brevene lagt til i ulik rekkefølge gir samme sak (OV-U143, S
         bortfalt: ['første krav'],
         gjeldendeKrav: 'andre krav',
         gjeldendeSvar: 'svaret på andre krav',
+        // GR-U34 punkt 14: den nye påberopelsen venter på svar (#3450).
+        subsidiaer: ['avslaatt'],
       });
       // MM-U60 punkt 1: svaret er regnet mot påberopelsen og avslaget som sto da det ble sendt.
       expect(fasit.svarene).toContainEqual(

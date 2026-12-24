@@ -11,6 +11,7 @@ import {
   type Domenehendelse,
   erKravpostvarselhjemmel,
   erVarselhjemmel,
+  type Krav,
   KRAVSPOR,
   type Spor,
   SPOR,
@@ -255,27 +256,29 @@ export function settEnighetene(
 }
 
 /**
- * GR-U1, GR-U26, #342: svaret i sporet er subsidiært til gjeldende svar på
- * forholdet. Venter forholdet på svar på en ny versjon, forblir det subsidiært
- * til svaret på påberopelsen som sist gjaldt: svaret på den seneste besvarte versjonen i
- * kravkjeden, fra og med versjonen det ble regnet mot, også når det svaret er
- * revidert. Relasjonen leses av `påberopelse` og kravkjeden, ikke av rekkefølgen. Et krav kan være
- * falt bort når påberopelsen svaret gjaldt, står (`staaende`, OV-U144).
+ * GR-U34 punkt 12 og 14, #342, #3450: svaret i sporet er subsidiært til det siste svaret på
+ * forholdet, fra og med påberopelsen det ble regnet mot. Venter en ny påberopelse på svar, gjelder
+ * svaret på den forrige, også når den er falt bort (OV-U144). Et krav uten svar leses mot den siste
+ * påberopelsen alene, og et spor uten krav har ingen grunner.
+ *
+ * `forholdet` er hele rekken, både det som står, og det som er falt bort. Det leses av
+ * `paaberopelse` og rekken, ikke av rekkefølgen i journalen. `faltBortFoer` sier at kravet var falt
+ * bort da påberopelsen ble sendt, så den gjelder ikke kravet. `iSammeRekke` sier at to krav står,
+ * eller falt bort ved det samme: svaret på et krav i en tidligere rekke gjelder ikke det nye.
  */
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
-  staaende: Sporutledning,
-  svar: Record<string, Svarberegning>
+  forholdet: Sporutledning,
+  svar: Record<string, Svarberegning>,
+  faltBortFoer: (paaberopelse: Krav, krav: string) => boolean,
+  iSammeRekke: (krav: string, annet: string) => boolean
 ): void {
   for (const n of KRAVSPOR) {
-    const { sisteSvar } = spor[n];
-    const gjaldtDetStaaende = staaende.krav.some((k) => k.id === sisteSvar?.paaberopelse);
-    const forhold = gjaldtDetStaaende || !spor.forhold.krav.length ? staaende : spor.forhold;
-    const gSvar = forhold.gjeldendeSvar;
-    const paaberopelseskjede = forhold.krav;
-    const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);
-    const kilde =
-      gSvar ?? (fra < 0 ? null : sisteSvaret(paaberopelseskjede.slice(fra), forhold.svar));
+    const { sisteSvar, gjeldendeKrav: krav } = spor[n];
+    const svaret = sisteSvar && krav && iSammeRekke(sisteSvar.gjelder, krav.id) ? sisteSvar : null;
+    const rekken = krav ? forholdet.krav.filter((p) => !faltBortFoer(p, krav.id)) : [];
+    const fra = svaret ? rekken.findIndex((p) => p.id === svaret.paaberopelse) : -1;
+    const kilde = sisteSvaret(rekken.slice(fra), forholdet.svar);
     spor[n].subsidiaer = kilde
       ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
       : [];
