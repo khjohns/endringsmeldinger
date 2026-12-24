@@ -31,7 +31,7 @@
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
-  import { datoraden, varselsdatoene } from './varselsdatoene';
+  import { datoradene, varselsdatoene } from './varselsdatoene';
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
@@ -55,17 +55,16 @@
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
-  import { brevene, nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
+  import { brevMedElement, nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
   import {
     begrunnelserForTemaene,
-    kravbrevetI,
     manglene,
     medHenvisningen,
     stilt,
     ugyldig,
     utenforBrevet,
   } from './svarskjema';
-  import { dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
+  import { FORHOLDSSVAR, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
 
   let {
     kjernesak,
@@ -113,44 +112,19 @@
 
   // U-3: datoen TE oppgir, sendingen av påberopelsen og dagene mellom. Partene avgjør om varselet
   // kom i tide.
-  const kravbrevet = $derived(
-    brevene(u).find((b) => b.id === krav.dokument) ?? kravbrevetI(u, 'forhold')
-  );
   const R = SKJEMA.datorader;
   const datoene = $derived.by((): Datorad[] => {
     const { hovedkategori, underkategori } = kategori(krav);
-    const felt = oppgittDato(hovedkategori, underkategori) ?? undefined;
-    const paaDagen = sakenPaaDagen(u, lagtTil?.dato || null);
-    const { klarOver, egetVarsel, varselet, kravet } = varselsdatoene(
-      paaDagen,
-      '32.2',
-      krav.id,
-      felt
+    const felt = oppgittDato(hovedkategori, underkategori);
+    return datoradene(
+      varselsdatoene(sakenPaaDagen(u, lagtTil?.dato || null), '32.2', krav.id, felt),
+      {
+        klarOver: felt ? OPPGITT[felt] : '',
+        kravet: FORHOLDSSVAR.paaberopelsenSendt,
+        kravetSomVarsel: R.varslet,
+        tidTilKravet: R.tidBrukt,
+      }
     );
-    const oppgitt = felt && klarOver;
-    const maaltTil = (varselet ?? kravet)?.dato;
-    return [
-      ...(oppgitt
-        ? [
-            {
-              navn: OPPGITT[felt],
-              verdi: dato(oppgitt.dato),
-              kilde: R.oppgittI(oppgitt.brev),
-            },
-          ]
-        : []),
-      ...datoraden(R.varslet, egetVarsel),
-      ...datoraden(egetVarsel ? FORHOLDSSVAR.paaberopelsenSendt : R.varslet, kravet),
-      ...(oppgitt && maaltTil
-        ? [
-            {
-              navn: egetVarsel ? R.tidTilVarselet : R.tidBrukt,
-              verdi: R.kalenderdager(kalenderdager(oppgitt.dato, maaltTil)),
-              sum: true,
-            },
-          ]
-        : []),
-    ];
   });
   const varseltittelen = medHenvisningen(FORHOLDSSVAR.varselTittel);
   const hjemmelen = $derived(
@@ -364,7 +338,7 @@
   medTekstene={(punktene) => somSendt(forholdssvaret(valg, u, kjernesak.regler, punktene, krav)!)}
   {lagtTil}
   {onavbrudd}
-  svarerPaa={lagtTil ? kravbrevet : null}
+  svarerPaa={lagtTil ? brevMedElement(u, krav.id) : null}
   {onendre}
   {onlagttil}
   bind:tekster={valg}

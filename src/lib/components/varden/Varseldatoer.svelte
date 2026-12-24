@@ -7,10 +7,16 @@
 <script lang="ts">
   import { sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { datertMedBrev, datoraden, varselsdatoene } from './varselsdatoene';
+  import {
+    datertMedBrev,
+    datoraden,
+    datoradene,
+    rettingslinja,
+    varselsdatoene,
+  } from './varselsdatoene';
   import Datoer from './Datoer.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
-  import { RETTING, SKJEMA, dato, kalenderdager } from './tekster';
+  import { SKJEMA } from './tekster';
 
   type Kravet = {
     spor: 'vederlag' | 'frist';
@@ -54,50 +60,25 @@
 
   const paaDagen = $derived(sakenPaaDagen(u, svaretSendt));
   const varselet = $derived(gjelder ? datertMedBrev(paaDagen, gjelder) : null);
-  const rettet = $derived(
-    varselet?.dato && varselet.rettetI ? { dato: varselet.dato, brev: varselet.rettetI } : null
-  );
+  const rettet = $derived(rettingslinja(varselet));
 
   const radene = $derived.by((): Datorad[] => {
     if (!krav)
       return rader
         ? [...foerst, ...(medDatoen || rettet ? datoraden(R.varslet, varselet) : [])]
         : [];
-    const tilKravet = spor === 'frist';
-    const {
-      klarOver,
-      egetVarsel,
-      varselet: foerste,
-      kravet,
-    } = varselsdatoene(paaDagen, tilKravet ? '33.4' : '34.1.2', krav);
-    const maaltTil = (foerste ?? kravet)?.dato;
-    return [
-      ...(klarOver
-        ? [
-            {
-              navn: R.klarOverForholdet,
-              verdi: dato(klarOver.dato),
-              kilde: R.oppgittI(klarOver.brev),
-            },
-          ]
-        : []),
-      ...datoraden(R.varslet, egetVarsel),
-      ...datoraden(egetVarsel || tilKravet ? R.kravetSendt : R.varslet, kravet),
-      ...(klarOver && maaltTil
-        ? [
-            {
-              navn: egetVarsel ? R.tidTilVarselet : tilKravet ? R.tidTilKravet : R.tidBrukt,
-              verdi: R.kalenderdager(kalenderdager(klarOver.dato, maaltTil)),
-              sum: true,
-            },
-          ]
-        : []),
-    ];
+    const frist = spor === 'frist';
+    return datoradene(varselsdatoene(paaDagen, frist ? '33.4' : '34.1.2', krav), {
+      klarOver: R.klarOverForholdet,
+      kravet: R.kravetSendt,
+      kravetSomVarsel: frist ? R.kravetSendt : R.varslet,
+      tidTilKravet: frist ? R.tidTilKravet : R.tidBrukt,
+    });
   });
 </script>
 
 {#if radene.length}
   <Datorader rader={radene} {id} />
 {:else if rettet && !rader}
-  <Datoer linjer={[{ tekst: RETTING.iSvaret(rettet, 'varselet') }]} />
+  <Datoer tekst={rettet} />
 {/if}

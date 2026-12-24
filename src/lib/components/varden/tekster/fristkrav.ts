@@ -31,7 +31,7 @@ export const FRISTKRAV = haerdet({
   gittFoer: 'Varselet er gitt før',
   gittFoerHjelp: 'Brevet sier når varselet ble gitt. Dokumentet du varslet i, legges ved.',
   likevel: 'Gi varselet i dette brevet',
-  /** Kilden i raden for datoen TE ble klar over forholdet (`klarOverForholdet`). */
+  /** Kilden i raden for datoen TE ble klar over forholdet. */
   oppgittI: (b: Brevref) => `oppgitt i ${brevref(b)}`,
   // U-11: svaret på forespørselen etter punkt 33.6.2 (VS-U17, VS-U19).
   // #2485: dagene regnes fra datoen brevet ble sendt, og et brev lagt til har også datoen det ble

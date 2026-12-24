@@ -13274,8 +13274,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/varselsdatoene.ts`,
     endringer: [
       [
-        'o.felt === felt && !foerDagen(p.dag, datoenDetBleSendt(p.saken, o))',
-        'o.felt === felt && !foerDagen(null, datoenDetBleSendt(p.saken, o))',
+        '!foerDagen(p.dag, datoenDetBleSendt(p.saken, o))',
+        '!foerDagen(null, datoenDetBleSendt(p.saken, o))',
       ],
     ],
     mal: ['er for et brev lagt til den siste opplysningen sendt til og med dagen'],
@@ -13298,6 +13298,13 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/varselsdatoene.ts`,
     endringer: [['sisteRettingFor(p.rettinger, id)', 'sisteRettingFor(p.saken.rettinger, id)']],
     mal: ['har datoen etter rettingen og brevet med den'],
+  },
+  {
+    id: 'F3375d',
+    feilklasse: 'kravet vises som varselet etter punkt 34.1.2 i en sak om en endring (OV-U15)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [["hjemmel === '34.1.2' && varselEtter3412KrevesIkke(p)", 'false']],
+    mal: ['er bare et eget varsel når saken gjelder en endring'],
   },
 ];
 /** En kopi av arbeidstreet. */
