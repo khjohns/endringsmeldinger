@@ -12847,7 +12847,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3294u',
     feilklasse: 'spørsmålet sier ikke at kravposten viser til et annet varsel (VS-U137 punkt 5)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['annetVarsel: varsel !== v.varsel,', 'annetVarsel: false,']],
+    endringer: [['annetVarsel: gjort.varsel !== v.varsel,', 'annetVarsel: false,']],
     mal: ['gjør en retting av datoen et annet brev til det første varselet'],
   },
 
