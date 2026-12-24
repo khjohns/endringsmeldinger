@@ -1,6 +1,37 @@
 # Prøvene av utkastet
 
-**Utkast 3 står først.** Prøvene av utkast 1 og 2 står under. Radene og de fem punktene er kjørt på nytt for utkast 3, og tallene er de nye.
+**Utkast 4 står først.** Prøvene av de tidligere utkastene står under, med tallene fra da. Prøvekoden er den for utkast 4.
+
+## Utkast 4: andre runde fra Fable og Codex
+
+[Fable](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8026834633) og [Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8026864164) leste utkast 3.
+
+| Funn | Utfall | Hva som ble gjort, og grunnen |
+| --- | --- | --- |
+| Fable A og Codex 2. Flytting i to steg | Holder | Løsningen spør når totalentreprenøren endrer hvilke varsler kravposten bygger på |
+| Fable B og Codex 5. Hvem svaret på en rettet dato gjelder | Holder | Bare et svar som nevner kravposten, svarer på spørsmålet |
+| Fable, del 5. Vernet i 33.6.2 | Holder | Det følger dagene fra svaret, også i en senere versjon. For flere dager er kontrakten åpen |
+| Codex 1. En avgrenset innsigelse får virkning bakover | Holder | Utvidelsen har sin egen dato |
+| Codex 3. To gamle svar samtidig | Holder | Bare innsigelsen gjelder til byggherren har svart. Svarene står på hvert sitt varsel |
+| Codex 4. Tilbakeflytting | Holder | Teksten og tegningen sier nå det samme: Løsningen spør, og innsigelsen gjelder så lenge |
+| Codex 6. To brev samme dag | **Avvist** | OV-U123 punkt 13 regner i hele dager, og punkt 14 lar rekkefølgen brevene ble lagt til i, avgjøre. **Forløpet kan fortsatt gi datoen 2. november i stedet for 4. november**, men regelen hører til OV-U123 |
+| Codex 7. Aksept av én av to innsigelser | Holder | «Alle innsigelsene som står» |
+| Codex 8. To datoer for enigheten | Holder | Spørsmål 4 i framleggingen |
+
+**Avvist: ett varsel per kravpost.** Forslaget ville løst Fable A og Codex 2 og 3. Men VS-U134 sier at byggherren kan ta stilling for hver grunn, og i EP-11 har P2 både stein og vinterarbeid. Totalentreprenøren måtte delt den samme mengden på to kravposter. VS-U69 er eldre.
+
+**Radene:** **81 av 121 forløp gir samme svar som i dag** (82 ved den andre lesningen av «nei»), mot 93 for utkast 3. Tolv forløp til får en ny dato fordi utvidelsen til en kravpost har sin egen dato. De andre nye avvikene er at løsningen spør ved tilbakeflytting (EP-34, IM-76, IV-06 og IV-76). `aapne-punkter.ts` har 39 kontroller uten avvik.
+
+**Leseren:** Én ny leser fikk den endelige teksten og tre nye forløp (21–23), og svarte riktig på 34 av 34, uten noen «usikker». Leseren mente at to ting fortsatt kan leses på to måter: om et generelt svar opphever en avgrensning (forløp 7), og «innsigelsen fra før» mot «svaret følger varselet» (forløp 11, 12 og 21). I 2b mente leseren at løsningen også spør. Prøvekoden spør ikke, for bestemmelsen var en annen i mellomtiden.
+
+| Forløp | Fasiten | Kilden |
+| --- | --- | --- |
+| 5 og 15b (endret i utkast 4) | Løsningen regner enigheten på nytt. Innsigelsen er uavklart, og løsningen viser ikke enighet | Spørsmål 4 i framleggingen, alternativ A |
+| 11 (tillegg) | Løsningen spør også når P1 flyttes tilbake til A. Innsigelsen gjelder så lenge | Prinsipp 4 |
+| 21 | Ja, og innsigelsen gjelder så lenge | Fable A, Codex 2 |
+| 22 | Nei. Innsigelsen mot A er uavklart | Codex 7 |
+| 23 | Enigheten står, og innsigelsen vises som uavklart | Spørsmål 4, alternativ A |
+
 
 ## Utkast 3: kan det bli enklere?
 
@@ -17,7 +48,7 @@
 | --- | --- | --- | --- |
 | 7 | 31 av 31 | Ingen | En kravpost som flyttes tilbake, og rekkefølgen på setningene i prinsipp 4 |
 | 8 | 31 av 31 | Ingen | Unntaket i prinsipp 3 nevnte bare en *ny* kravpost, og ikke en som sto i kravet uten å bli nevnt. Hva som gjelder til byggherren har svart, sies nå rett ut |
-| 9, den endelige teksten | 31 av 31 | Ingen | Ingenting. Teksten er den leseren fikk |
+| 9, teksten i utkast 3 | 31 av 31 | Ingen | Ingenting. Teksten er den leseren fikk |
 
 **Det leseren av den endelige teksten fortsatt kunne lese på to måter:** unntakene i prinsipp 3 mot hovedregelen foran dem, «i tide» for det nye varselet når en kravpost er flyttet, og om vernet i 33.6.2 gjelder de 10 dagene når de inngår i et krav på 14. Det siste er åpent etter kontrakten. Leseren svarte riktig på forløpene.
 
@@ -166,5 +197,5 @@ Kjørt med [`radene.ts`](proeve/radene.ts): 121 forløp uten 34.4, med 109 rader
 - Kjernen er ikke endret eller kjørt. Bare fasiten i testene er sammenlignet.
 - De andre radene, blant annet dem for 34.4, er ikke kjørt.
 - Rettspraksis og teori er ikke lest.
-- Kildelista for utkast 3 er ikke kontrollert av andre. Fable leste den for utkast 1.
-- Codex og Fable har ikke sett utkast 2 eller 3.
+- Kildelista for utkast 4 er ikke kontrollert av andre. Fable leste den for utkast 1.
+- Codex og Fable har ikke sett utkast 4.

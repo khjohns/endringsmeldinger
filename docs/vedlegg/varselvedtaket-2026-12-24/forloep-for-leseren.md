@@ -1,4 +1,4 @@
-# Tjue forløp
+# Tjuetre forløp
 
 TE er totalentreprenøren og BH er byggherren. P1, P2 osv. er kravposter i et vederlagskrav.
 
@@ -40,3 +40,6 @@ TE er totalentreprenøren og BH er byggherren. P1, P2 osv. er kravposter i et ve
 18. **Sluttoppgjøret.** BH har sagt 5. mars at varselet kom for sent, og innsigelsen står i løsningen. Sluttoppstillingen kommer 15. november og har kravet med. Er innsigelsen i behold hvis BH ikke gjør mer?
 19. **To grunner (34.3.3).** Et brev av 3. juli varsler om både endret mengde og endret adkomst. BH sier 5. juli bare at varselet om adkomsten kom for sent. 12. juli kommer P2, som bare bygger på mengden. Gjelder innsigelsen P2? Hva hvis P2 bygger på begge grunnene?
 20. **Svar bare på varselet (33.6.2).** BH ber 1. oktober om antall dager, med opplysningene bestemmelsen krever. TE svarer 20. november med en begrunnelse for at dagene ikke kan beregnes ennå. BH mener det kom for sent. Må BH vente til kravet med dager kommer, eller kan BH si det nå? Hva hvis BH venter?
+21. **To steg (34.3.3).** BH sier 5. februar at varsel A kom for sent, og 3. mars at varsel B kom i tide. P1 bygger på A. 19. mars lar TE P1 bygge på både A og B. 20. mars tar TE bort A. BH har ikke nevnt P1 siden 5. februar. Spør løsningen BH, og gjelder innsigelsen for P1 så lenge?
+22. **To innsigelser (34.3.3).** BH har gjort innsigelse mot varsel A for P1 og mot varsel B for P2. BH godtar så hele kravet i en e-post som bare nevner innsigelsen mot B. TE godtar e-posten med «vi godtar». Viser løsningen enighet?
+23. **Godtatt i løsningen.** BH godtar 80 000 kr av et krav på 100 000 kr. Ingen innsigelse er kjent. TE godtar svaret i løsningen 24. november. 5. desember legger BH til et brev av 2. november med en innsigelse. Hva viser løsningen?
