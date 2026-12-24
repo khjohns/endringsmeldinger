@@ -11,11 +11,13 @@ import type { Handling } from '#kjerne/tester/klient.ts';
 import { dagklokke } from '#kjerne/tester/testmiljoe.ts';
 import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { kravversjoneneKravetProevesMot } from '#kjerne/utledning/gjeldende.ts';
+import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import {
   varseletFoerKravet,
+  varseletForKravposten,
   varslenePerKravpost,
   varsleneKravetKanViseTil,
 } from '#lib/kjernesak/vederlagskrav.ts';
@@ -150,6 +152,34 @@ describe('varselet skjemaet viser når et eldre krav er rettet (MM-U63, OV-U120,
       const [v] = varslenePerKravpost(u, u.spor.vederlag.krav, [p1(u)], null, '2026-10-05');
       expect(v, dato).toMatchObject({ art });
     }
+  });
+
+  it('rettes kravet som viser til varselet, til etter det neste kravet, viser skjemaet varselet det nye kravet får (VS-U115, #3411)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', {
+      type: 'varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Riving' }],
+      sendt: '2026-09-25',
+      ...SOM_BREV,
+      dokumentasjon: [crypto.randomUUID()],
+    });
+    const varsel = s.u().spor.vederlag.kravpostvarsler[0]!.id;
+    const foerste = lagtTil('2026-09-26', 'regningsarbeid');
+    const [post] = foerste.innhold.kravposter;
+    const k1 = kravet(
+      s.send('TE', {
+        ...foerste,
+        innhold: { kravposter: [{ ...post, varsel: { art: 'gitt', varsel } }] },
+      })
+    );
+    s.send('TE', lagtTil('2026-09-28', 'regningsarbeid'));
+    s.send('TE', { type: 'retting', gjelder: k1, dato: '2026-09-30' });
+    expect(iSkjemaet(s.u())).toMatchObject({ art: 'foer', varsel });
+    s.send('TE', vederlagskrav([{ ...p1(s.u()), beskrivelse: 'Riving' }]));
+    const u = s.u();
+    const krav = u.spor.vederlag.gjeldendeKrav!;
+    expect(varseletForKravposten(sakenNaa(u), krav, p1(u).id), 'det nye kravet').toBe(varsel);
   });
 
   it('kontrollsak: uten rettingen er K2 varselet', () => {

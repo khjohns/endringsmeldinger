@@ -6,6 +6,7 @@
 import { kravposterI, varseletPostenViserTil } from '#kjerne/spor/vederlag/format.ts';
 import {
   eldreKravFoer,
+  sisteKravMedPosten,
   varslerSendtTilOgMed,
   kravpostvarslene,
   varseletForKravposten,
@@ -102,9 +103,7 @@ export function varslenePerKravpost(
     if (v?.art === 'gitt')
       return { art: 'gitt', hjemmel, varsel: v.varsel, dokument: dokumentet(u, v.varsel) };
     // Posten hadde oppgjørsformen før, så varselet er det som gjelder for den siste versjonen med den.
-    const siste = krav.findLast((k) =>
-      kravposterI(k).some((q) => q.id === p.id && varselhjemmel(q) === hjemmel)
-    );
+    const siste = sisteKravMedPosten(sakenPaaDagen(u, sendt), krav, p.id, hjemmel);
     if (!siste) return null;
     const varsel = varseletForKravposten(sakenPaaDagen(u, sendt), siste, p.id);
     const iKravet = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === varsel);

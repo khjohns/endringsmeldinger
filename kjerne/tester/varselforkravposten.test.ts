@@ -219,6 +219,43 @@ describe('en kravpost som skifter oppgjørsform', () => {
     }
   );
 
+  /** Hva kravposten sier om varselet i versjonen imellom, der den har den andre bestemmelsen. */
+  const imellom: Valg[] = ['eget varsel', 'kravet', 'ikke valgt'];
+  it.each(
+    skiftene.flatMap(([fra, til]) =>
+      (['eget varsel', 'kravet'] as const).flatMap((foerst) =>
+        imellom.map((valg) => ({ fra, til, foerst, valg }))
+      )
+    )
+  )(
+    'er det nye kravet varselet etter punkt $fra når totalentreprenøren velger det etter en versjon med punkt $til («$foerst», så «$valg», #3411)',
+    ({ fra, til, foerst, valg }) => {
+      const { s } = foersteKrav(fra, foerst);
+      const andre = valg === 'eget varsel' ? varsle(s, til) : undefined;
+      krev(
+        s,
+        til,
+        andre ? { art: 'gitt', varsel: andre } : valg === 'kravet' ? { art: 'kravet' } : undefined
+      );
+      const rad = s.send(
+        'TE',
+        vederlagskrav([
+          { betegnelse: 'P1', beskrivelse: 'Riving', ...former[fra], varsel: { art: 'kravet' } },
+        ])
+      );
+      const k3 = kravet(rad);
+      expect(gjelderNaa(s)).toBe(k3);
+      expect(laast(rad).join(' ')).toMatch(
+        fra === '34.4'
+          ? /Totalentreprenøren varsler at arbeidet i P1 utføres som regningsarbeid/
+          : /Totalentreprenøren varsler krav om justering av enhetsprisene for P1/
+      );
+      expect(iVisningen(s)).toContain(k3);
+      krev(s, fra, { art: 'kravet' });
+      expect(gjelderNaa(s), 'gjentas valget, er det første av de to kravene varselet').toBe(k3);
+    }
+  );
+
   it.each(skiftene)(
     'har kravposten fortsatt varselet etter punkt %s når det går en versjon med fast sum imellom',
     (fra) => {
@@ -270,7 +307,28 @@ describe('en kravpost som skifter oppgjørsform', () => {
     expect(iVisningen(s)).toContain(k2.id);
   });
 
-  it('er den første kravversjonen etter rettingen av datoen varselet i den, og den som viser til et varsel, har det varselet (VS-U115)', () => {
+  it('er et eldre krav varselet etter punkt 34.4 når P1 har vist til et varsel etter punkt 34.3.3 (VS-U96 punkt 2, OV-U120 vilkår 3, #3411)', () => {
+    const { s, k1, varselet } = foersteKrav('34.3.3', 'eget varsel');
+    const { krav: k2 } = krev(s, '34.4');
+    expect(gjelderNaa(s)).toBe(k2.id);
+    const eldre = kravet(s.send('TE', lagtTil('2026-09-26', 'regningsarbeid')));
+    expect(gjelderNaa(s)).toBe(eldre);
+    expect(iVisningen(s)).toEqual([eldre]);
+    expect(varseletForKravposten(sakenNaa(s.u()), k1, posten(s))).toBe(varselet);
+  });
+
+  it('er et eldre krav ikke varselet når en senere kravversjon viser til et varsel etter samme bestemmelse (OV-U120 vilkår 3)', () => {
+    const { s, k1 } = foersteKrav('34.4', 'kravet');
+    const varsel = varsle(s, '34.4');
+    krev(s, '34.4', { art: 'gitt', varsel });
+    const eldre = kravet(s.send('TE', lagtTil('2026-09-26', 'regningsarbeid')));
+    expect(varseletForKravposten(sakenNaa(s.u()), k1, posten(s))).toBe(k1.id);
+    expect(gjelderNaa(s)).toBe(varsel);
+    expect(iVisningen(s)).not.toContain(eldre);
+  });
+
+  /** K1 viser til et varsel for P1, og K2 har P1 uten valg. Kravene er lagt til. */
+  function medToKravLagtTil() {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', {
@@ -285,6 +343,22 @@ describe('en kravpost som skifter oppgjørsform', () => {
     const medVarselet = { ...P1('regningsarbeid'), varsel: { art: 'gitt', varsel } };
     const k1 = kravet(s.send('TE', { ...foerste, innhold: { kravposter: [medVarselet] } }));
     const k2 = kravet(s.send('TE', lagtTil('2026-09-28', 'regningsarbeid')));
+    return { s, varsel, k1, k2 };
+  }
+
+  it('åpner ikke en retting av datoen tidsrommet for svaret på varselet igjen (VS-U96 punkt 33, VS-U137 punkt 13)', () => {
+    const { s, varsel, k1, k2 } = medToKravLagtTil();
+    const hindret = () => hindrerSvaretPaaVarselet(sakenNaa(s.u()), varsel, 'Svaret')?.regel;
+    expect(hindret(), 'kontrollsak: før svaret på kravet').toBeUndefined();
+    s.send('BH', forSent(s));
+    expect(hindret()).toBe('KRAVET_ER_BESVART');
+    rett(s, k1, '2026-09-30');
+    expect(gjelderNaa(s), 'Forutsetning: K2 er nå selv varselet').toBe(k2);
+    expect(hindret()).toBe('KRAVET_ER_BESVART');
+  });
+
+  it('er den første kravversjonen etter rettingen av datoen varselet i den, og den som viser til et varsel, har det varselet (VS-U115)', () => {
+    const { s, varsel, k1, k2 } = medToKravLagtTil();
     expect(gjelderNaa(s)).toBe(varsel);
     rett(s, k1, '2026-09-30');
     const kravversjonen = (id: string) => s.u().spor.vederlag.krav.find((k) => k.id === id)!;
