@@ -20,7 +20,10 @@ import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
 import Korrespondanseskjema from '#lib/components/varden/Korrespondanseskjema.svelte';
 import { utkastgrensen } from './utkastgrensen.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
-import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
+import {
+  type Korrespondansevalg,
+  svaretLagtTilErstatter,
+} from '#lib/components/varden/korrespondansen.ts';
 import { FORHOLDSSVAR, LEGG_TIL, SAKEN, SKJEMA } from '#lib/components/varden/tekster/index.ts';
 
 async function saken(punkt: string, part: Part) {
@@ -659,5 +662,39 @@ describe('svaret på noe som senere falt bort (#3448, OV-U143)', () => {
       erstatter: svaret!.id,
       svar: { spor: 'forhold', gjelder: svaret!.gjelder },
     });
+  });
+
+  it('et nytt svar på fristkravet som er trukket, erstatter svaret på det, også når varselet står ubesvart (HF-U29)', async () => {
+    const { kjernesak, sendt } = await sakenMed({
+      ...forloepet(1),
+      steg: [
+        steg[0]!,
+        { handling: 'varsel', spor: 'frist', navn: 'V-f1', sendt: '2026-08-21' },
+        { handling: 'krav', spor: 'frist', dager: 20, navn: 'K-f1', sendt: '2026-08-22' },
+        {
+          handling: 'brev',
+          navn: 'D3',
+          sendt: '2026-08-25',
+          svar: [
+            {
+              spor: 'frist',
+              navn: 'S-f1',
+              varsel_i_tide: true,
+              spesifisering_i_tide: true,
+              hindring: true,
+              dager: 5,
+            },
+          ],
+        },
+        { handling: 'trekk', spor: 'frist', navn: 'D4' },
+      ],
+    });
+    const u = kjernesak.utledning!;
+    const [svaret] = u.bortfalt.frist.svar;
+    expect(u.spor.frist.varsler['33.4']).toBeDefined();
+    const trekket = u.bortfall[svaret!.gjelder]!.fra!;
+    for (const dato of ['2026-08-27', trekket])
+      expect(svaretLagtTilErstatter(kjernesak, u, 'frist', dato), dato).toBe(svaret!.id);
+    expect(sendt).toEqual([]);
   });
 });

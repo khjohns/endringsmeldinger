@@ -246,7 +246,8 @@ export function svaretLagtTilErstatter(
   dato: string
 ): string | undefined {
   const tilbudt = kjernesak.tilbudteLagtTil(dato, kjernesak.part);
-  const i = (type: string) => tilbudt.some((h) => h.type === type && h.spor === spor);
+  // Nøkkelen med sporet gjelder kravet. Et svar på et varsel har ID-en til varselet i nøkkelen.
+  const i = (type: string) => tilbudt.some((h) => h.noekkel === `${type}:${spor}`);
   return !i('svare') && i('revidere')
     ? sakenForSvaret(u, spor, { korrespondanse: { dato } }).spor[spor].gjeldendeSvar?.id
     : undefined;
