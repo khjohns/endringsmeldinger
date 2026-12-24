@@ -26,6 +26,15 @@ import {
   opplysningerOmKunnskapsdatoen,
   varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
+import {
+  etterDagen,
+  iModus,
+  leserRelasjonene,
+  medNyVurdering,
+  toKlokker,
+  medRelasjonene,
+  modus,
+} from './etterdagen.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';
 import { svarPaaForesporsler } from '../spor/frist/frysing.ts';
@@ -177,7 +186,12 @@ export function ikkeForstaatt(
  * (MM-U43 punkt 6 og 9, `strid`): en strid i en hendelse som ikke er et registrert brev, gjør
  * saken ikke forstått, og i et registrert brev får elementet ingen virkning.
  */
-export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Regelsett): Utledning {
+export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regelsett): Utledning {
+  if (toKlokker() && modus() !== 'dagen') {
+    const kontrollert = iModus('av', () => utledKravOmEndringsordre(lagret, regler));
+    if (!kontrollert.forstaatt) return kontrollert;
+  }
+  const journal = [...etterDagen(lagret)];
   const uten = new Map<string, { hendelse: string; grunn: string }>();
   const utenforRekken = new Set<string>();
   const avslutninger: Avslutning[] = [];
@@ -185,8 +199,9 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
   const sendtSammeDag: Utledning['sendtSammeDag'] = [];
   const konflikter: Utledning['begrensninger'] = [];
   const dokumenter: Dokument[] = [];
-  for (const [i, h] of journal.entries()) {
-    if (h.art !== 'dokument') continue;
+  for (const [i, rad] of journal.entries()) {
+    if (rad.art !== 'dokument') continue;
+    let h = rad;
     const kan = kanStride(h.dokument);
     dokumenter.push(h.dokument);
     if (!kan) continue;
@@ -194,6 +209,11 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
     // hvert dokument som kan endre utfallet. Kostnaden er målt i #400.
     const foer = utledSporene(journal.slice(0, i), regler, uten, utenforRekken, falt);
     if (!foer.forstaatt) break;
+    if (leserRelasjonene())
+      journal[i] = h = {
+        ...h,
+        dokument: medNyVurdering(medRelasjonene(h.dokument, foer), foer, regler),
+      };
     const registrert = erRegistrert(h.dokument.opplysninger);
     const dokumentasjon = dokumentasjonIBrevet(h.dokument);
     const samme = (element: string, med: string) => {
@@ -202,6 +222,7 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
     };
     const stridene = strid(h.dokument, foer, uten, samme);
     for (const x of stridene) {
+      if (!registrert && toKlokker()) continue;
       if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
       else if (dokumentasjon.has(x.element)) continue;
       else if (x.utenforRekken) utenforRekken.add(x.element);
@@ -226,6 +247,14 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
     ut.forstaatt
   );
   if (ut.forstaatt) ut.sendtSammeDag = sendtSammeDag;
+  if (modus() !== 'av') {
+    // Visningen og låsingen leser fortsatt journalen slik den er lagret.
+    const { brev, samme } = registreringer(lagret);
+    ut.journal = lagret;
+    ut.versjon = lagret.at(-1)?.versjon ?? 0;
+    ut.registrerteBrev = brev;
+    ut.sammeKorrespondanse = samme;
+  }
   return ut;
 }
 
@@ -393,7 +422,7 @@ function utledSporene(
   ]);
   const alleKrav = new Map(SPOR.flatMap((n) => spor[n].krav).map((k) => [k.id, k]));
   const ugyldig: Ugyldig = (id, grunn) =>
-    begrensninger.push({ hendelse: plass.get(id)?.hendelse ?? id, grunn });
+    !toKlokker() && begrensninger.push({ hendelse: plass.get(id)?.hendelse ?? id, grunn });
   const bakover: Bakover = (fra, til) =>
     (plass.get(til)?.versjon ?? Infinity) < (plass.get(fra)?.versjon ?? -Infinity);
   const faltFoer: FaltFoer = (fra, til) => {
@@ -522,7 +551,7 @@ function utledSporene(
     ugyldig
   );
 
-  begrensninger.push(...registreringer(journal).feil);
+  if (modus() === 'av') begrensninger.push(...registreringer(journal).feil);
   if (begrensninger.length) return ikkeForstaatt(journal, regler, begrensninger);
 
   const datoopplysninger = opplysningerOmDatoen(journal, spor.forhold.krav, korrigeringer);

@@ -10,6 +10,7 @@ import { alleKravene, paaberopesPaaNytt } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
+import { modus, sendtTilOgMed } from '../utledning/etterdagen.ts';
 import { innsigelseneISporene } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning, sakenForKommandoen } from './avvisning.ts';
@@ -847,7 +848,11 @@ function skriv(
   // Saken kan være delt med de andre radene i handlingen (`handlingen`).
   const lestSak = saken(journal);
   const lest = [...lestSak.lest];
-  const { u } = lestSak;
+  const dagen = erRegistrering(k) ? kalenderdag(k.sendt) : null;
+  const u =
+    modus() === 'dagen' && dagen !== null
+      ? utled(sendtTilOgMed([...lestSak.lest], dagen), kjerne.regler)
+      : lestSak.u;
   const paaDagen = sakenForKommandoen(u, k);
   const tidspunkt = kontekst.tidspunkt();
   const bygde: Bygde = new Map();
