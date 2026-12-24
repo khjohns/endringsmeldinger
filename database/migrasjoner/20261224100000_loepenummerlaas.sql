@@ -9,14 +9,13 @@
 
 -- Det neste løpenummeret for koden i prosjektet. Låsen holdes til transaksjonen er ferdig, så
 -- rekken ikke får hull (LV-U46). Nummeret leses i en egen setning etter låsen, så skrivingen
--- det ble ventet på, er med. Navnet på låsen skiller store og små bokstaver, og ID-en i tabellen
--- gjør det ikke.
+-- det ble ventet på, er med.
 CREATE PROCEDURE koe.neste_loepenummer @prosjekt nvarchar(100), @kode nvarchar(3), @neste int OUTPUT
 AS
 BEGIN
   SET NOCOUNT ON;
   SET XACT_ABORT ON;
-  DECLARE @ressurs nvarchar(255) = CONCAT(N'koe.loepenummer:', LOWER(@prosjekt), N':', @kode), @laas int;
+  DECLARE @ressurs nvarchar(255) = CONCAT(N'koe.loepenummer:', @prosjekt, N':', @kode), @laas int;
   EXEC @laas = sp_getapplock @Resource = @ressurs, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
   IF @laas < 0
     THROW 51407, N'Fikk ikke låsen på løpenumrene', 1;
