@@ -56,6 +56,34 @@ function enigheten(steg: Steg[], variant: 'A' | 'B' = 'B'): string {
   return vist;
 }
 
+/** Prinsipp 6 i utkast 8: Alt leses etter datoen, og en åpen innsigelse gir «enige hvis varselet kom i tide». */
+function utkast8(steg: Steg[]): string {
+  const sagt = steg.map((s) => s[1]).sort((a, b) => (dagen(a) < dagen(b) ? -1 : dagen(a) > dagen(b) ? 1 : 0));
+  let krav = NaN, godkjent = NaN, nevnte: string[] = [], siste: string[] = [];
+  let enige: { sum: number; fra: string; aapne: string[]; godtatt: string[] } | null = null;
+  for (let i = 0; i < sagt.length; i++) {
+    const t = sagt[i];
+    siste = staar(alternativet(sagt.slice(0, i + 1).flatMap((x) => ('h' in x ? [x.h] : [])))).map((x) => x.gjelder);
+    if (enige?.aapne.length) {
+      enige.aapne = enige.aapne.filter((x) => siste.includes(x));
+      if (!enige.aapne.length) enige.fra = dagen(t);
+    }
+    if ('aksept' in t) {
+      if (Number.isNaN(godkjent) || (enige && !enige.aapne.length)) continue;
+      const godtatt = siste.filter((x) => t.medInnsigelsen || nevnte.includes(x));
+      enige = { sum: godkjent, fra: t.dag, aapne: siste.filter((x) => !godtatt.includes(x)), godtatt };
+      continue;
+    }
+    if (t.beloep !== undefined) krav = t.beloep;
+    if (t.h.art !== 'svar' || t.godkjenner === undefined) continue;
+    godkjent = t.godkjenner;
+    nevnte = t.h.uttalelser.map((u) => u.post ?? u.gjelder ?? u.hjemmel);
+    if (godkjent === krav && !enige) enige = { sum: godkjent, fra: t.h.dag, aapne: siste, godtatt: [] };
+  }
+  if (!enige) return 'Ikke enighet';
+  return `${enige.aapne.length ? `Enige om ${enige.sum} hvis varselet kom i tide` : `Avklart fra ${enige.fra}, ${enige.sum}`}${enige.godtatt.length ? `, og innsigelsen for ${enige.godtatt.join(' og ')} er godtatt` : ''}`;
+}
+
 const krav = (dag: string, id: string, poster: [string, string, string?][], hjemmel: '34.3.3' | '34.4' = '34.3.3'): Hendelse =>
   ({ art: 'krav', spor: 'vederlag', dag, id, poster: poster.map(([p, varsel, grunn]) => ({ id: p, hjemmel, valg: { varsel }, grunn })) });
 const vederlagskrav = (dag: string, id: string, varsel: string): Hendelse =>
@@ -97,6 +125,10 @@ forloep.push(['2. E-posten nevner bare P1 og godtas 21.11. Byggherren svarer for
 
 let feil = 0;
 const proev = (navn: string, fikk: string, ventet: string) => { if (fikk !== ventet) feil++; console.log(`${fikk === ventet ? 'ok  ' : 'FEIL'} ${navn}\n       ${fikk}${fikk === ventet ? '' : `\n       ventet: ${ventet}`}`); };
+if (process.argv[2] === 'utkast8') {
+  for (const [navn, steg, ventet] of forloep) console.log(`${navn}\n    7: ${ventet}\n    8: ${utkast8(steg)}`);
+  process.exit(0);
+}
 for (const [navn, steg, ventet] of forloep) proev(navn, enigheten(steg), ventet);
 
 const utfall = (h: Hendelse[]) => alternativet(h).map((r) => `${r.gjelder}: ${r.utfall}`).join(', ');

@@ -123,7 +123,7 @@ Punkt 4 og 5 gjelder alle modellene som leser datoen. Rettes datoen for et svar,
 | **Godtatt avslag på et bestridt krav** (`bestridelsen.ts`) | Enighet om et avslag | Berøres ikke. Det er ikke noe innsigelsen kan ta bort |
 | **Forsering** (`forseringKanVelges`, FO-U1 og FO-U10) | At byggherren prinsipalt har avslått dager, og at det ikke er registrert enighet | Må lese «avklart». Ellers mister totalentreprenøren valget om å forsere når partene er «enige hvis», selv om byggherren sier at dagene er tapt |
 
-**Tryggest:** Kjernen registrerer ikke enighet så lenge innsigelsen er åpen, som i dag. «Enige hvis» er en etikett visningen lager av det subsidiære svaret. Da kan ingen av regnereglene lese den ved en feil. Fristen, endringsordren, summene og forseringen trenger da ingen endring.
+**Mer om dette, og det som må bygges,** står i [det-som-bygger-paa-enighet.md](det-som-bygger-paa-enighet.md). Kjernen gir i dag det riktige bildet når alt står i ett svar, og når innsigelsen legges til først.
 
 ## Hva det koster i koden
 
@@ -131,7 +131,7 @@ Punkt 4 og 5 gjelder alle modellene som leser datoen. Rettes datoen for et svar,
 | --- | --- |
 | Den står | Minst nå. Enigheten fryses i svaret når det legges til (`sammenfallet` i `kjerne/frosset/standpunkt.ts`). Hvert nytt tilfelle trenger en egen regel, som i #3482 |
 | Regnes på nytt | Middels. Enigheten må i tillegg lese om en innsigelse var åpen da svaret ble sendt (`settEnighetene`), og ikke bare det frosne |
-| Hver for seg | Som «Regnes på nytt», og en etikett i visningen. Aksepten må kunne gjelde innsigelsen alene. Reglene i OV-U123 punkt 14 til 17 må endres. Lest i koden, ikke prøvd |
+| Hver for seg | Som «Regnes på nytt», og en etikett i visningen. Innsigelsene et svar leses med, og utregningen, må regnes av datoene når svaret er lagt til. Aksepten må kunne gjelde innsigelsen alene. Reglene i OV-U123 punkt 14 til 17 må endres. Lest i koden, ikke prøvd |
 
 Formatet kan endres til den første reelle hendelsen er skrevet (B-17).
 

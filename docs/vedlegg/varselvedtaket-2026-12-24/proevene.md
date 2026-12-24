@@ -21,7 +21,7 @@ Rekkefølgen er prøvd for seg i [rekkefoelgen.md](rekkefoelgen.md).
 
 **Tredje leser, etter at prinsipp 6 ble skrevet om:** Leseren så først fire linjer fra skjermen uten teksten. «Enige om beløpet, 80 000 kr. Varselet er ikke avklart» kunne leses som at pengene var sikret. «Enige om 80 000 kr hvis varselet kom i tide» var tydeligere, også for dager og for en begrensning. Så svarte leseren på åtte spørsmål uten feil, og var usikker på ett: om «Vi godtar» til et subsidiært svar også godtar innsigelsen. Prinsipp 6 sier det nå rett ut. Tre setninger er rettet etter den leseren, og er ikke prøvd på nytt.
 
-**Ikke gjort:** Radene i `radene.ts` og `aapne-punkter.ts` er ikke kjørt mot utkast 8. De prøver enigheten slik den var i utkast 7.
+**Radene:** Ingen av de 121 radene får et annet svar enn med utkast 7, og ni av de 16 forløpene om enighet gjør det ([lista](det-som-bygger-paa-enighet.md#2-prøvene)).
 
 ## Utkast 6: de nye svarene på valg 3 og 4
 

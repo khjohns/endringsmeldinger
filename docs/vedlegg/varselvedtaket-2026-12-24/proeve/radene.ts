@@ -98,3 +98,17 @@ for(const x of uten344){const a=dagens(x.ev);const alt=alternativet(x.ev,{alleNe
  if(!s.length)continue;const k=[...x.ev].reverse().find((h:any)=>h.art==='krav') as any;const siste=x.ev.map((h:any)=>h.dag).sort().at(-1)!;const ev=[...x.ev,{art:'svar',dag:siste+'z',lagtTil:false,brev:'NYTT SVAR',krav:k.id,uttalelser:s.map(r=>r.hjemmel==='34.3.3'?{hjemmel:r.hjemmel,post:r.gjelder,varsel:null,iTide:false}:{hjemmel:r.hjemmel,varsel:null,iTide:false,gjelder:r.gjelder===r.hjemmel?undefined:r.gjelder})} as any];
  try{const b=dagens(ev);const c=alternativet(ev,{alleNei:'tatt ut'});for(const r of s){const g=[...b].find(([k])=>k.startsWith(r.hjemmel+'|')&&(r.hjemmel!=='34.3.3'||k.split('|')[1]===r.gjelder))?.[1];const y=c.find(z=>z.hjemmel===r.hjemmel&&z.gjelder===r.gjelder)!.utfall;if(g===y)likDato++;else ulikDato.push(`${kort(x.navn).slice(0,110)}: ${kort(g??'-')} / ${kort(y)}`)}}catch(e){ulikDato.push('FEIL '+kort(x.navn)+String(e).slice(0,100))}}
 console.log(`\nDatoen etter et ja: lik ${likDato}, ulik ${ulikDato.length}`);ulikDato.forEach(z=>console.log('   ',z));
+
+// Utkast 8, prinsipp 5: Radene der byggherren har gjort innsigelse mot det samme brevet etter to bestemmelser. Begge datoene vises da.
+if (process.argv[2] === 'utkast8') {
+  const funn = alle.flatMap((x) => {
+    const sett = new Map<string, Set<string>>();
+    for (const i of F(x.ev, null)) {
+      const brevet = skillGrunn(i.varsel);
+      (sett.get(brevet) ?? sett.set(brevet, new Set()).get(brevet)!).add(i.hjemmel);
+    }
+    return [...sett.values()].some((h) => h.size > 1) ? [x.navn] : [];
+  });
+  console.log(`\nUtkast 8: ${funn.length} av ${alle.length} forløp har det samme brevet etter to bestemmelser`);
+  for (const n of funn) console.log(`    ${n}`);
+}

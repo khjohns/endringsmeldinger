@@ -46,6 +46,7 @@ Velger du D, må #3482 endres før den merges. Velger du A, kan tilfellet stå s
 
 - **Svar i løsningen:** Sier byggherren «for sent, men 300 000 kr hvis det kom i tide» til et krav på 300 000 kr, viser løsningen også «enige om 300 000 kr hvis varselet kom i tide». I dag viser den ikke enighet. Det skal fortsatt ikke regnes som en godkjenning av kravet.
 - **Ny frist, endringsordre, oppgjør, summer og forsering** må bare bruke det som er avklart. I dag forlenges fristen også når partene er enige under forutsetning av at forholdet blir avklart (GR-U39). Det skal ikke gjelde når varselet er åpent.
+- **Mer endres på skjermen enn beløpet.** Legger byggherren til det gamle brevet, går dagene ut av den nye fristen, kravene er ikke lenger avgjort, og totalentreprenøren får velge å forsere. Slik er det alt når innsigelsen legges til først ([oversikten](det-som-bygger-paa-enighet.md)). Løsningen bør si fra når det skjer.
 
 ## 2. Skal byggherren kunne si alt om varselet før svaret på kravet?
 
