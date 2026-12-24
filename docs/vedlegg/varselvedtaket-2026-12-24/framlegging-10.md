@@ -44,6 +44,8 @@ Godkjenner byggherren forholdet senere, er de 250 000 kr avklart uten et nytt br
 
 ## Hva prøven viser
 
-<!-- fylles ut etter runde 5 -->
+- **To uavhengige lesere** skrev reglene som kode, bare ut fra teksten. I den siste runden er leser A og modellen enige i 99,7 % av 24 769 saker. Mest av resten er to ting sagt samme dag ([entydig.md](entydig.md#runde-5-og-6-utkast-10)).
+- **Modellen** gir det ventede svaret i 64 forløp vi har lest ut av vedtakene, og 61 innlagte feil blir fanget ([modellen.md](modellen.md#kjørt-og-hvor-langt)).
+- **Prøven viser ikke** at reglene er rettslig riktige. Merknaden din fant en feil ingen av prøvene hadde funnet. Derfor kjøres modellen nå også mot de vedtatte bevis-sakene. **Vent med det endelige svaret til det er ferdig.**
 
 Det som fortsatt er usikkert, står i [usikkert.md](usikkert.md).

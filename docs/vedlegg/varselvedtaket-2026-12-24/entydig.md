@@ -4,7 +4,28 @@
 
 **Modellen er bygget om etter dette** ([modellen.md](modellen.md)). Tallene for modellen og kravene under gjelder `461fe13`. Forskjellene står i modellen.md under «Det som er enklere enn før».
 
-## Svaret
+## Runde 5 og 6: utkast 10
+
+**Teksten er nesten entydig, også for hele saken.** Lesere og format er nye, for utkast 10 har også forholdet, kravene, trekk og endringsordren. Den ene leseren er en ny økt av Claude (A), og den andre er Codex (B). Tallene er mot modellen, for om lag 24 760 saker med opptil tre brev.
+
+| Runde | Teksten | Leser | «Teksten sier det ikke» | Ulikt svar |
+| --- | --- | --- | --- | --- |
+| 5 | `94cdfe446` | A | 451 | 457 |
+| 5 | `94cdfe446` | B | 646 | 100 (og 4 565 der prøvedataene manglet varselet etter 33.6.1) |
+| 6 | `2e02643e6` | A | 47 | 33 |
+| 6 | `2e02643e6` | B | <!-- B6 --> | |
+
+**Leserne fant de samme hullene i runde 5, hver for seg.** De hadde tre felles årsaker, og alle ble tettet ved å ta bort en regel:
+
+| Årsaken | Eksempel | Rettet med |
+| --- | --- | --- |
+| Trekk og godtatt avslag var skrevet hver for seg | Totalentreprenøren trekker påberopelsen 10. mars og krever på nytt 12. mars. Står kravet? | Ett prinsipp: Et svar på noe som er trukket, gjelder ikke. Det som sies senere, gjelder |
+| Hvilken påberopelse et krav hører til, og hvilken som er gitt opp | To påberopelser, og avslaget på den første godtas | Alle som var sendt før den dagen, er gitt opp. Et krav hører ikke lenger til en påberopelse |
+| Tapt mot avklart | Dagene er tapt etter 33.4, men innsigelsen etter 33.6.1 er åpen | En tapt kravpost er null, uansett hva annet som er åpent |
+
+**Etter runde 6** er det gjort fire korte presiseringer i punkt 3 og 6. I tillegg er tre avvik fra prøven mot domenet rettet: frafallet, varselet etter 32.2 og hva summene bruker. **Ingen nye lesere har prøvd dem.** Det som gjenstår, er mest to ting sagt samme dag.
+
+## Svaret for utkast 9
 
 **Nesten. For brev med ulik dato fant leserne til slutt ett hull, og det er rettet. Det som gjenstår, er brev fra samme dag.** Teksten gikk gjennom fire runder. Andelen forløp der minst én av leserne ikke fikk et svar, falt fra 31 % til 8 %, og de som svarte, svarte nesten alltid det samme.
 
