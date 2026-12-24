@@ -57,7 +57,7 @@ const CODEX = [paaberoper, TRE, til(210, 'BH', sier(X1, 'nei'), sier(sen(SAER), 
 const GJENTATT = CODEX.map((x) => (x.dag === 301 ? til(301, 'BH', ...x.s, sier(oppgjoer('P', [SAER]), 10), sier(oppgjoer('P', []), 900)) : x.dag === 302 ? til(302, 'TE', godta(sen(SAER)), godta(oppgjoer('P', [SAER]))) : x));
 const DAGENE = [sier(oppgjoer('P', [DAGER], 'F1'), 1), sier(oppgjoer('P', [], 'F1'), 90)];
 const kravet = (s: Sak, spor: 'vederlag' | 'frist' = 'vederlag') => { const k = s[spor]; return k && typeof k === 'object' ? [k.krevd, k.svar, k.avklart] : k; };
-const SAKER: { navn: string; brev: ReturnType<typeof til>[]; se: (s: Sak) => unknown; venter: unknown }[] = [
+export const SAKER: { navn: string; brev: ReturnType<typeof til>[]; se: (s: Sak) => unknown; venter: unknown }[] = [
   { navn: 'Beløpene er sagt før avkallet, så det er ikke noe å godta etterpå', brev: [...CODEX, til(303, 'BH', sier(sen(SAER), 'ja'))], se: (s) => [s.vederlag, s.frist], venter: [null, null] },
   { navn: 'Byggherren gjentar beløpene etter avkallet, og de 10 godtas', brev: GJENTATT, se: (s) => [kravet(s), s.frist], venter: [[{ P: null }, 10, 10], null] },
   { navn: '… og gir så opp innsigelsen. Enigheten om 900 fra før avkallet våkner ikke', brev: [...GJENTATT, til(303, 'BH', sier(sen(SAER), 'ja'))], se: kravet, venter: [{ P: null }, 900, null] },
@@ -76,21 +76,23 @@ const SAKER: { navn: string; brev: ReturnType<typeof til>[]; se: (s: Sak) => unk
   { navn: 'To like svar samme dag er ett svar', brev: [paaberoper, EN, til(202, 'BH', sier(oppgjoer('P', []), 60)), til(202, 'BH', sier(oppgjoer('P', []), 60)), til(203, 'TE', godta(oppgjoer('P', []), 'b2'))], se: kravet, venter: [{ P: 300 }, 60, 60] },
 ];
 const ord = (x: unknown) => JSON.stringify(x);
-for (const fil of process.argv.slice(2)) {
-  const leser = (await import(new URL(fil, `file://${process.cwd()}/`).href)) as Leser;
-  let ok = 0;
-  for (const r of RADER) {
-    const f: Forloep = { varselbrev: { A: { dag: 0 }, B: { dag: 0 } }, brev: r.brev.map(([dag, fra, ...utsagn], i): Brev => ({ id: `b${i}`, fra, dag, iLoesningen: true, utsagn })) };
-    const fikk = r.se(leser.les(f));
-    if (ord(fikk) === ord(r.venter)) ok++; else console.log(`  (${r.hvor}) ${r.navn}: venter ${ord(r.venter)}, fikk ${ord(fikk)}`);
+if (process.argv[1] === import.meta.filename) {
+  for (const fil of process.argv.slice(2)) {
+    const leser = (await import(new URL(fil, `file://${process.cwd()}/`).href)) as Leser;
+    let ok = 0;
+    for (const r of RADER) {
+      const f: Forloep = { varselbrev: { A: { dag: 0 }, B: { dag: 0 } }, brev: r.brev.map(([dag, fra, ...utsagn], i): Brev => ({ id: `b${i}`, fra, dag, iLoesningen: true, utsagn })) };
+      const fikk = r.se(leser.les(f));
+      if (ord(fikk) === ord(r.venter)) ok++; else console.log(`  (${r.hvor}) ${r.navn}: venter ${ord(r.venter)}, fikk ${ord(fikk)}`);
+    }
+    console.log(`${fil}: ${ok} av ${RADER.length} moteksempler som ventet`);
   }
-  console.log(`${fil}: ${ok} av ${RADER.length} moteksempler som ventet`);
+  let ok = 0;
+  for (const r of SAKER) {
+    const s = r.brev.flatMap(({ dag, fra, s }, i) => s.map((x) => ({ ...x, dag, fra, brev: `b${i}` }) as Setning));
+    const fikk = [s, [...s].reverse()].map((x) => ord(r.se(sak(x))));
+    if (fikk.every((x) => x === ord(r.venter))) ok++; else console.log(`  (hele saken) ${r.navn}: venter ${ord(r.venter)}, fikk ${[...new Set(fikk)].join(' og ')}`);
+  }
+  console.log(`modellen.ts: ${ok} av ${SAKER.length} moteksempler for hele saken som ventet`);
+  if (ok !== SAKER.length) process.exitCode = 1;
 }
-let ok = 0;
-for (const r of SAKER) {
-  const s = r.brev.flatMap(({ dag, fra, s }, i) => s.map((x) => ({ ...x, dag, fra, brev: `b${i}` }) as Setning));
-  const fikk = [s, [...s].reverse()].map((x) => ord(r.se(sak(x))));
-  if (fikk.every((x) => x === ord(r.venter))) ok++; else console.log(`  (hele saken) ${r.navn}: venter ${ord(r.venter)}, fikk ${[...new Set(fikk)].join(' og ')}`);
-}
-console.log(`modellen.ts: ${ok} av ${SAKER.length} moteksempler for hele saken som ventet`);
-if (ok !== SAKER.length) process.exitCode = 1;

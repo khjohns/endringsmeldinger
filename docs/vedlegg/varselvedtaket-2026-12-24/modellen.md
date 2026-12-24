@@ -77,7 +77,7 @@ Codex fant at 10 000 kr kunne bli til 900 000 kr, fordi en godtakelse fra før a
 
 **Forslaget i bestillingen** var å stryke det totalentreprenøren hadde sagt: kravene og godtakelsene. Det holdt mot Codex, men **kryssprøven veltet det**: Byggherren avslår forholdet og sier 200 000 kr subsidiært. Totalentreprenøren godtar avslaget, og dagen etter de 200 000 kr. Da sto kravposten igjen, uten at byggherren hadde sagt noe nytt. Det strider mot OV-U146 punkt 2, og mot grunnen til den: En eldre subsidiær godkjenning skal ikke plutselig virke.
 
-**Rettingen gjorde regelen kortere.** Byggherrens svar på kravet strykes også. Da trengs ingen egen regel for godtakelsene, for det er ikke noe igjen de kan gjelde. Den som svarer nei til et tilbud, kan ikke godta det dagen etter. Vi fikk ikke denne formen til å velte. Den svarer slik på det vi skulle prøve:
+**Rettingen gjorde regelen kortere.** Byggherrens svar på kravet strykes også. Da trengs ingen egen regel for godtakelsene, for det er ikke noe igjen de kan gjelde. Vi leser det slik at den som godtar avslaget, også svarer på det subsidiære beløpet. Løsningen avgjør ikke om byggherren likevel er bundet. Vi fikk ikke denne formen til å velte. Den svarer slik på det vi skulle prøve:
 
 | Forsøket | Utfallet (kjørt i [`moteksempler.ts`](entydig/moteksempler.ts)) |
 | --- | --- |
@@ -91,7 +91,7 @@ Codex fant at 10 000 kr kunne bli til 900 000 kr, fordi en godtakelse fra før a
 
 **Bevist:** Det som er krevd, svart og godtatt om kravene til og med dag d, finnes ikke i mengden de andre definisjonene leser. Ingen av dem kan derfor gi det tilbake, uansett hva partene sier senere. Beviset trenger ikke vite hva definisjonene er. Prøven bytter ut det som var krevd, fjerner svarene og godtakelsene, legger til en versjon fra før avkallet, og får det samme svaret (kjørt, 24 277 forløp).
 
-**Prøvd av en annen økt:** Kjørt mot kryssprøven er modellen enig med målingen i flere forløp enn før (11 827 mot 11 821 om vederlag, og 22 704 mot 22 692 om frist), og ingen av de andre svarene er dårligere. Formen med og uten vilkåret fra kryssprøven gir nå det samme i alle forløpene. To av delene (det målingen utelot, og hva kjernen gjør) kunne ikke kjøres, for de leser navn i koden som er borte.
+**Kjørt med koden fra kryssprøven:** Modellen er enig med målingen i flere forløp enn før (11 827 mot 11 821 om vederlag, og 22 704 mot 22 692 om frist). De andre tallene er de samme. Formen med og uten vilkåret fra kryssprøven gir nå det samme i alle forløpene. To av delene (det målingen utelot, og hva kjernen gjør) kunne ikke kjøres, for de leser navn i koden som er borte.
 
 **Et valg vi tok:** Når byggherren endrer et beløp som ble godtatt etter avkallet, kunne vi sagt at 250 000 kr er krevd. Det trenger en regel til, om at å godta er å kreve. Vi valgte det enkleste. 75 % sikker. Det koster at totalentreprenøren må sende et nytt krav hvis de vil holde på de 250 000 kr.
 
