@@ -501,7 +501,7 @@ først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny; da g
 nytt forsøk etter et tapt svar én kommentar. Forfatteren må være integrasjonens
 e-post, så en annen kan ikke hindre kommentaren ved å skrive teksten først. Uten
 e-post kvitteres ingen kommentar, og kommentaren skrives på nytt (#972). Bare instansen med
-leasen `kommentarer` i `koe.arbeidslease` leser og skriver dem (#3409). Kommentaren skrives på boardet topicen ble slått opp på, med
+leasen `innboksen` i `koe.arbeidslease` leser og skriver dem (#3409). Kommentaren skrives på boardet topicen ble slått opp på, med
 integrasjonens token. Kvitteringen står i `koe.topic_kommentar`. Feiler et steg,
 lagres forsøket i `koe.innkommende_forsoek`, og utfallet venter før neste forsøk."""
 funn = []
@@ -567,26 +567,25 @@ id = "C27"
 navn = "Kommentaren på sakens topic for et brev, fra jobbkjøreren i TS-serveren"
 retning = "ut"
 utloses_av = """
-Løkka i jobbkjøreren, etter kommentarene fra innboksen: `skrivEnBrevkommentar` i
-`server/jobber.ts` tar det eldste leveringsoppdraget med `koe_api.neste_brevkommentar`:
-saken har en topic, leveringen er utført eller brevet har ingen levering, brevet har ingen
-kvittering og venter ikke etter et forsøk (#1444, #1175)."""
+Jobben `brevkommentar`: `kommenterBrevet` i `server/jobber.ts`. Triggeren
+`koe.leveringsoppdrag_levering` legger den inn med brevet, og `koe_api.hent_jobb` henter den når
+saken har en topic og leveringen er utført, eller brevet ikke har noe å levere (#1444, #1175)."""
 beskrivelse = """
 Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når. Tittelen
 er en lenke til dokumentet i biblioteket, og omtalen av saken en lenke til saken (K1 i
 #1444). Den lages av leveringsoppdraget og dokumentet i `koe.leveringskvittering`. Kommentarene på topicen leses først, og
-har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Bare instansen med leasen
-`kommentarer` i `koe.arbeidslease` leser og skriver dem (#3409). Kvitteringen står i `koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og
-brevet venter før neste forsøk."""
+har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Kommentarene i en sak skrives én
+om gangen. Kvitteringen er raden `kommentar` i `koe.leveringskvittering`, og et forsøk som feiler,
+prøves igjen som de andre jobbene (#3436)."""
 funn = []
-belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`."
+belegg = "L 24.12: `database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql`, `server/brevkommentar.ts` og `server/jobber.ts`."
 
 [[flyt.steg]]
 fra = "catenda:bruker"
 til = ["appen"]
 endepunkt = "GET /v2/user"
 kode = [
-    "server/jobber.ts:skrivEnBrevkommentar",
+    "server/jobber.ts:kommenterBrevet",
     "server/catenda.ts:innboksintegrasjon",
     "server/catenda.ts:CatendaOAuth",
 ]
@@ -597,7 +596,7 @@ fra = "catenda:kommentar"
 til = ["appen"]
 endepunkt = "GET /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/comments"
 kode = [
-    "server/jobber.ts:skrivEnBrevkommentar",
+    "server/jobber.ts:kommenterBrevet",
     "server/catenda.ts:innboksintegrasjon",
     "server/catenda.ts:CatendaOAuth",
 ]
@@ -610,7 +609,7 @@ fra = "koe.leveringsoppdrag"
 til = ["catenda:kommentar"]
 endepunkt = "POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/comments"
 kode = [
-    "server/jobber.ts:skrivEnBrevkommentar",
+    "server/jobber.ts:kommenterBrevet",
     "server/catenda.ts:innboksintegrasjon",
     "server/catenda.ts:CatendaOAuth",
 ]
@@ -618,23 +617,12 @@ data = "Kommentaren for brevet (`comment`), bare når integrasjonen ikke har skr
 
 [[flyt.steg]]
 fra = "catenda:kommentar"
-til = ["koe.brevkommentar"]
+til = ["koe.leveringskvittering"]
 endepunkt = "Svaret fra Catenda"
 kode = [
-    "server/jobber.ts:skrivEnBrevkommentar",
-    "server/brevkommentar.ts:kvitterBrevkommentar",
+    "server/jobber.ts:kommenterBrevet",
 ]
 data = "ID-en til kommentaren i Catenda, funnet eller skrevet."
-
-[[flyt.steg]]
-fra = "catenda:kommentar"
-til = ["koe.brevkommentar_forsoek"]
-endepunkt = "Svaret fra Catenda, eller at det mangler"
-kode = [
-    "server/jobber.ts:skrivEnBrevkommentar",
-    "server/brevkommentar.ts:registrerBrevkommentarForsoek",
-]
-data = "Feilklassen med meldingen, når Catenda eller basen ikke svarte."
 
 # ---------------------------------------------------------------------------
 # Jobbene i TS-serveren
@@ -650,8 +638,8 @@ Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typ
 beskrivelse = """
 Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med
 sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i
-`koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke
-basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). Først ser jobben
+`koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Går svaret eller
+kvitteringen tapt, prøves jobben igjen (#3436). Først ser jobben
 etter en topic fra et tidligere forsøk: den integrasjonen har laget, med en beskrivelse
 som begynner med lenken til saken. Finnes den, kvitteres den. Finnes flere, eller svarer ikke Catenda, lages
 ingen (#3382)."""

@@ -35,6 +35,7 @@ import {
   CatendaOAuth,
   CatendaUtilgjengelig,
   dokumentleverandoer,
+  innboksintegrasjon,
   topicoppretter,
   grunnadresse,
   sammenlignbarDokumentId,
@@ -340,7 +341,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       const sakId = randomUUID();
       const topics = topicoppretter(integrasjon);
       const beskrivelse = `Saken i Termino: https://app.example.no/p/${sakId}/kjerne`;
-      expect(await topics.finnTopic(board, sakId, beskrivelse)).toBeNull();
+      expect(await topics.finnTopic(board, sakId)).toBeNull();
       const tittel = `${PREFIKS}${randomUUID()}`;
       const ny = await lag(`topic ${tittel}`, () =>
         topics.opprettTopic(board, {
@@ -352,7 +353,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         hva: `topic ${tittel}`,
         sti: `/opencde/bcf/3.0/projects/${board}/topics/${ny.guid}`,
       });
-      expect(await topics.finnTopic(board, sakId, beskrivelse)).toEqual(ny);
+      expect(await topics.finnTopic(board, sakId)).toEqual(ny);
     });
 
     // topic-api-openapi.yaml, schema `comment`: `author`. Catenda setter den til `email` fra
@@ -605,7 +606,8 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         kjoerEnJobb({
           datalag: o.datalag.kjoeretid.pool,
           ...medPrefiks(),
-          saksadresse: () => 'live-test (#902)',
+          innboks: innboksintegrasjon(integrasjon),
+          saksadresse: () => 'https://app.example.no/live-test',
           logg,
         });
 
@@ -683,6 +685,20 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         ).recordset;
         expect(forsoek).toEqual([{ utfall: 'utfoert', tilstand: 'utfoert' }]);
         expect(oppdrag.find((x) => x.event_id === brev.event_id)?.levert).not.toBeNull();
+
+        // Kommentaren om brevet er en egen jobb (#3436).
+        expect(await kjoer(), meldinger.join('\n')).toBe(true);
+        const [{ kommentar }] = (
+          await somKjoerer<{ kommentar: string }>(
+            `SELECT k.catenda_id AS kommentar FROM koe.leveringskvittering k
+               JOIN koe.leveringsoppdrag o ON o.id = k.leveringsoppdrag_id
+              WHERE o.sak_id = @sak AND k.operasjon = N'kommentar'`,
+            { sak: sakId }
+          )
+        ).recordset;
+        expect((await oauth.kommentarer(board, topicId, token)).map((k) => k.id)).toEqual([
+          kommentar,
+        ]);
         expect(await kjoer()).toBe(false);
       }, 120_000);
 
@@ -718,6 +734,9 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
               type: 'varsel',
               varsler: [{ hjemmel: '33.4' }],
               sendt: '2026-10-01',
+              korrespondansetype: 'brev',
+              sendemaate: 'post',
+              beskrivelse: 'Brevet ble sendt utenfor løsningen.',
               dokumentasjon: [vedleggId],
             },
           },
@@ -760,7 +779,25 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
           )
         ).recordset;
         expect(forsoek.at(-1)).toEqual({ utfall: 'utfoert', tilstand: 'utfoert' });
+        // Kommentaren om registreringen. `kjoer` er sann også når jobben feiler.
+        expect(await kjoer(), meldinger.join('\n')).toBe(true);
         expect(await kjoer()).toBe(false);
+        const kommentarer = (
+          await somKjoerer<{ tilstand: string; catenda_id: string | null }>(
+            `SELECT j.tilstand, k.catenda_id FROM koe.jobb j
+               LEFT JOIN koe.leveringskvittering k
+                 ON k.leveringsoppdrag_id = j.leveringsoppdrag_id AND k.operasjon = N'kommentar'
+              WHERE j.sak_id = @sak AND j.jobbtype = N'brevkommentar'`,
+            { sak }
+          )
+        ).recordset;
+        const skrevet = (await oauth.kommentarer(board, paa, token)).map((k) => k.id);
+        // Brevet fra C1 og registreringen har hver sin.
+        expect(new Set(kommentarer.map((k) => k.catenda_id)).size, meldinger.join('\n')).toBe(2);
+        for (const { tilstand, catenda_id } of kommentarer) {
+          expect(tilstand, meldinger.join('\n')).toBe('utfoert');
+          expect(skrevet).toContain(catenda_id);
+        }
       }, 120_000);
     });
   });
