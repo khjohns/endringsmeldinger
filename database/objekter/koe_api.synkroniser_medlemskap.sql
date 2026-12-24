@@ -47,20 +47,14 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM koe.catenda_project_configs WITH (HOLDLOCK)
                   WHERE internal_project_id = @prosjekt AND catenda_project_id = @catenda_prosjekt AND is_active = 1)
     THROW 52040, N'Prosjektet er ikke koblet til dette Catenda-prosjektet', 1;
-  DECLARE @lagret_foer bigint, @lagret_etter bigint, @lagret_hentet datetime2(3);
-  SELECT @lagret_foer = hentemerke_foer, @lagret_etter = hentemerke_etter, @lagret_hentet = synced_at
+  DECLARE @lagret_foer bigint, @lagret_etter bigint;
+  SELECT @lagret_foer = hentemerke_foer, @lagret_etter = hentemerke_etter
     FROM koe.app_membership_sync WHERE project_id = @prosjekt;
   IF @lagret_etter IS NOT NULL AND @hentemerke_foer <= @lagret_etter
   BEGIN
     IF @hentemerke_etter >= @lagret_foer
        AND NOT (@hentemerke_foer = @lagret_foer AND @hentemerke_etter = @lagret_etter)
       SET @uavklart = 1;
-    COMMIT;
-    RETURN;
-  END
-  IF @lagret_hentet >= @hentet
-  BEGIN
-    SET @uavklart = 1;
     COMMIT;
     RETURN;
   END
