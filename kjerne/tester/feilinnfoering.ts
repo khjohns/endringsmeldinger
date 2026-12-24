@@ -13078,6 +13078,22 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['der innsigelsen mot det første varselet er frosset uten virkning'],
   },
+  {
+    id: 'F3426a',
+    feilklasse:
+      'linjen er tom når svaret godtar beregningsregelen for en kravpost uten beløp (OV-U115 punkt 5, #3426)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['      if (sine.length > foer) return;', '      return;']],
+    mal: ['linjen sier hva byggherren har godtatt for en kravpost uten beløp: regningsarbeid'],
+  },
+  {
+    id: 'F3426b',
+    feilklasse:
+      'linjen sier at beregningsregelen er godtatt for en kravpost der byggherren gjør gjeldende at varselet kom for sent (#3426)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['      if (sine.length > foer) return;\n', '']],
+    mal: ['linjen nevner innsigelsen etter punkt 34.3.3 ved kravposten'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
