@@ -5,7 +5,7 @@
  */
 
 import type { Hovedkategori } from '../../../kjerne/regler/typer.ts';
-import type { Sakskode } from '../../../kjerne/typer.ts';
+import type { Sakskode, StaaendePost } from '../../../kjerne/typer.ts';
 import type {
   Koerad,
   Rapporten,
@@ -72,6 +72,18 @@ export const omEnigheten = (
     ({ virkning }) =>
       (virkning === null ? 'Gjelder et tidligere svar' : OM_ENIGHETEN[virkning]) ?? []
   );
+
+/** Enigheten når kravet mot en post i en endringsordre er avslått, i stedet for 0 kr eller 0 dager. */
+export const AVSLAGET_GODTATT = 'Avslaget godtatt';
+/**
+ * En post avslaget lot stå (EO-U73 ledd 1), med beløpet eller dagene den hadde da. Teksten er i
+ * fortid, fordi posten kan være erstattet etterpå (MM-U50).
+ */
+export const bleStaaende = (
+  { navn, endringsordre, frist }: Pick<StaaendePost, 'navn' | 'endringsordre'> & { frist?: string },
+  verdi: string | null
+): string =>
+  `${navn} i ${endringsordre} ble stående ${verdi === null ? 'uten beløp' : `på ${verdi}`}${frist ? ` for ${frist}` : ''}`;
 
 /** Merket når totalentreprenøren har trukket påberopelsen eller godtatt avslaget (MM-U45 punkt 8). */
 const SAKSMERKENE: Partial<Record<Saksbetegnelse, string>> = {
