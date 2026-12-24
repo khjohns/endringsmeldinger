@@ -466,7 +466,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSLINJENS_ORDLYD',
     'brevtekst',
-    'saerskilt justeringenEllers begrenset tilbudetIkkeAkseptert beregningsregelenIkkeGodtatt forSent forSentFoer iTide gittOpp justeringBestridt justering avslaatt godkjent',
+    'saerskilt justeringenEllers begrenset tilbudetIkkeAkseptert beregningsregelenIkkeGodtatt forSent forSentFoer iTide gittOpp gjelderIkke justeringBestridt justering avslaatt godkjent',
     ['spor/vederlag/tekst.ts'],
   ],
   ['Sporslinje', 'brevtekst', 'grunner egetLedd ledd', ['frosset/linje.ts']],
@@ -835,12 +835,35 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtittel.ts'],
   ],
   ['LINJENS_ORDLYD', 'brevtekst', 'sent sentFoer etikettert linje', ['frosset/linje.ts']],
-  ['Saken', 'relasjon', 'innsigelseneFoer', ['frosset/brevdeler.ts:innsigelsenFoer']],
+  [
+    'Saken',
+    'relasjon',
+    'innsigelseneFoer',
+    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
+  ],
+  // VS-U132: innsigelsen for en annen kravpost, som brevet sier om også gjelder denne.
+  [
+    'InnsigelseneISporene',
+    'relasjon',
+    'uavklart',
+    [
+      'frosset/brevdeler.ts:innsigelsenFoer',
+      'frosset/brevdeler.ts:gjelderAnnenKravpost',
+      'kommandoer/skriving.ts:frysSvarene',
+    ],
+  ],
   [
     'InnsigelseFoer',
     'relasjon',
     'gjelder hjemmel dokument',
-    ['frosset/brevdeler.ts:innsigelsenFoer'],
+    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
+  ],
+  // VS-U132 punkt 3: linja sier at innsigelsen for en annen kravpost ikke gjelder denne.
+  [
+    'InnsigelseFoer',
+    'relasjon',
+    'gjelder hjemmel',
+    ['spor/vederlag/tekst.ts:leddISvaretPaaVarselet'],
   ],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   [

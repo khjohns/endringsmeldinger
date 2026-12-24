@@ -61,7 +61,7 @@ import { kravSomVarsler, varsleneOgsaaEtter3412 } from '../utledning/varslene.ts
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import {
   innsigelsenMotFristvarselet,
   NYTTELAST_I_FRISTEN,
@@ -315,9 +315,10 @@ export function sierNoeOmVarselet(
       return innsigelsenMotFristvarselet(p, st.gjelder) !== null;
     case 'forhold':
     case 'vederlag':
-      return innsigelseneFoer(p, 'vederlag', gjelder).some(
-        (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
-      );
+      return [
+        ...innsigelseneFoer(p, 'vederlag', gjelder),
+        ...uavklarteInnsigelser(p, gjelder),
+      ].some((x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel);
     default:
       return utenGren(spor);
   }

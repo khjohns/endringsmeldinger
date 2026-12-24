@@ -97,7 +97,6 @@ export const DOKUMENTENE: Lesbar[] = [
       'spor/vederlag/utledning.ts:kravpostvarseletStrider',
       'spor/vederlag/utledning.ts:sammeValg',
       'spor/vederlag/utledning.ts:valgetRettes',
-      'frosset/standpunkt.ts:sisteStandpunktTilVarslene',
       'spor/vederlag/kommando.ts:varselvalgetMangler',
       // VS-U96 punkt 23 og 33: uten valg i versjonen står valget i den forrige.
       'spor/vederlag/utledning.ts:varseletPostenGjelder',
@@ -113,7 +112,6 @@ export const DOKUMENTENE: Lesbar[] = [
       'spor/vederlag/format.ts:varseletPostenViserTil',
       'spor/vederlag/utledning.ts:sammeValg',
       'spor/vederlag/utledning.ts:kravpostvarseletStrider',
-      'frosset/standpunkt.ts:sisteStandpunktTilVarslene',
     ],
   ],
   [

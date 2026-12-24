@@ -7,19 +7,21 @@
 import { gjelderVarslingsplikten } from '#kjerne/frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Krav, Kravspor, Spor, Varselhjemmel } from '#kjerne/typer.ts';
-import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   akseptfristen,
-  datoEtterRettingene,
   datoenSomGjelder,
+  datoEtterRettingene,
   sakenNaa,
+  slikDenVises,
+  type VarseletErGitt,
   varseletFoerBrevet,
   varsleneISporet,
   varsleneIVederlaget,
-  type VarseletErGitt,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import { innsigelserUtenKravpost, type Aarsaken } from '#lib/kjernesak/vederlagskrav.ts';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
-import { VARSLENE } from './tekster';
+import { VARSLENE, oppramset } from './tekster';
 
 /** En linje i tidslinja: et varsel som er gitt, med brevet (U-3 i BF-52). */
 export interface Varsellinje {
@@ -59,6 +61,72 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
   });
 }
 
+/** Årsaken for én kravpost, med betegnelsen når innsigelsen gjaldt flere. */
+export interface Aarsakslinje {
+  art: Aarsaken['art'];
+  post: string | null;
+  brev: Brevet;
+}
+
+/**
+ * Linja for en innsigelse som ikke står mot noen kravpost (VS-U131), eller som byggherren må ta stilling
+ * til om også gjelder en annen kravpost (VS-U132).
+ */
+export interface Innsigelseslinje {
+  noekkel: string;
+  naar: string;
+  hjemmel: '34.3.3' | '34.4';
+  /** Navnet på kravpostene den gjaldt da den ble fremsatt. Tom når den bare gjaldt varselet. */
+  kravposter: string[];
+  /** Hvorfor den ikke står mot noen kravpost, med brevet det følger av. */
+  aarsaker: Aarsakslinje[];
+  /** Kravpostene i kravet byggherren ikke har tatt stilling til innsigelsen for, eller `null`. */
+  uavklartFor: string | null;
+  /** Arbeidet varselet gjelder. */
+  arbeid: string | null;
+  brev: Brevet;
+}
+
+/** Linjene for innsigelsene fra `innsigelserUtenKravpost`. */
+export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsigelseslinje[] {
+  const varslene = varsleneIVederlaget(u);
+  const kravet = alle.find((b) => b.id === u.spor.vederlag.gjeldendeKrav?.dokument);
+  return innsigelserUtenKravpost(u).flatMap((i) => {
+    const { hjemmel, varsel, dokument, kravposter, gittOppFor, uavklartFor } = i;
+    const brev = alle.find((b) => b.id === dokument);
+    if (!brev) return [];
+    const aarsaker = kravposter.flatMap(({ betegnelse, aarsak }): Aarsakslinje[] => {
+      const b = aarsak && alle.find((x) => x.id === aarsak.dokument);
+      return b
+        ? [{ art: aarsak.art, post: kravposter.length > 1 ? betegnelse : null, brev: b }]
+        : [];
+    });
+    if (!kravposter.length && kravet && !gittOppFor.length)
+      aarsaker.push({ art: 'ingen_kravpost', post: null, brev: kravet });
+    if (!kravposter.length) {
+      const brevene = [...Map.groupBy(gittOppFor, (p) => p.dokument)];
+      for (const [nr, [id, poster]] of brevene.entries()) {
+        const b = alle.find((x) => x.id === id);
+        const post = oppramset(poster.map((p) => p.betegnelse));
+        const art = nr < brevene.length - 1 ? 'gitt_opp_i_flere_brev' : 'gitt_opp';
+        if (b) aarsaker.push({ art, post, brev: b });
+      }
+    }
+    return [
+      {
+        noekkel: `innsigelse:${hjemmel}:${varsel}:${dokument}`,
+        naar: brev.sendt ?? brev.registrert,
+        hjemmel,
+        kravposter: kravposter.map((p) => p.navn),
+        aarsaker,
+        uavklartFor: uavklartFor.length ? oppramset(uavklartFor) : null,
+        arbeid: varslene.find((v) => v.id === varsel && v.hjemmel === hjemmel)?.arbeid ?? null,
+        brev,
+      },
+    ];
+  });
+}
+
 /** Kravet i sporet med ID-en, i rekken eller utenfor den. */
 const kravet = (s: { krav: readonly Krav[]; kravUtenforRekken: readonly Krav[] }, id?: string) =>
   [...s.krav, ...s.kravUtenforRekken].find((x) => x.id === id);
@@ -72,7 +140,7 @@ export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) 
  * det er varselet etter punkt 33.4 (`varseletFoerBrevet`, VS-U20).
  */
 export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Varsellinje[] {
-  const s = u.spor.frist;
+  const saken = slikDenVises(u);
   const egne = varsleneISporet(u, 'frist').map(
     (v): Varselet => ({
       ...v,
@@ -80,7 +148,7 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
       sendt: datoEtterRettingene(u.rettinger, v.id, v.sendt),
     })
   );
-  const k = kravet(s, varseletFoerBrevet(sakenNaa(u), '33.4'));
+  const k = kravet(saken.spor.frist, varseletFoerBrevet(sakenNaa(saken), '33.4'));
   const iKravet: Varselet[] = k
     ? [
         {
@@ -107,8 +175,9 @@ function varsellinjeneIForholdet(
   alle: readonly Brevet[],
   regler: Regelsett = GJELDENDE_REGLER
 ): Varsellinje[] {
-  const s = u.spor.forhold;
-  const id = varseletFoerBrevet(sakenNaa(u), '32.2');
+  const saken = slikDenVises(u);
+  const s = saken.spor.forhold;
+  const id = varseletFoerBrevet(sakenNaa(saken), '32.2');
   const registrert = s.varsler['32.2'];
   const k = kravet(s, id);
   // Som i fristen står varselet lagt til alltid, og påberopelsen når den er varselet.

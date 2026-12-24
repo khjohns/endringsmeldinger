@@ -263,11 +263,10 @@ export function dokumentasjonIBrevet(d: Dokument): Set<string> {
 
 /**
  * MM-U43 punkt 6: elementene i dokumentet som ikke kan forstås i samsvar med journalen før
- * det og vedtakene om enighet og lukking: en ny kravversjon i et trukket spor (GR-U5), et
- * svar eller en aksept i et trukket spor,
+ * det og vedtakene om enighet og endringsordren: noe som endrer utfallet når saken inngår i en
+ * sendt endringsordre (OV-U144 punkt 1), et svar på et krav som er falt bort, eller en aksept av det,
  * en aksept av et frafall (GR-U9) eller av et svar med registrert enighet
- * (GR-U8), noe som endrer utfallet etter at TE har godtatt et svar som avslår forholdet
- * (HF-U35 punkt 9, HF-U37), og det som viser til et element uten virkning.
+ * (GR-U8), og det som viser til et element uten virkning.
  * Kontrollen gjelder bare disse vedtakene, ikke vilkårene for å sende, så en strengere
  * forutsetning senere gjør ikke et eldre brev uforstått.
  */
@@ -291,16 +290,11 @@ export function strid(
   ];
 }
 
-/**
- * Hvorfor det som kan endre utfallet, avvises: saken er lukket etter HF-U35 punkt 9, eller den
- * inngår i en sendt endringsordre (EO-U49 punkt 12).
- */
-const lukket = (u: Utledning): string | null =>
-  u.forholdAvvist
-    ? 'totalentreprenøren har godtatt svaret på påberopelsen, som avslår forholdet (HF-U35 punkt 9)'
-    : u.inngaarIEndringsordre
-      ? 'saken inngår i en endringsordre byggherren har sendt (EO-U49 punkt 12)'
-      : null;
+/** OV-U144 punkt 1: det som kan endre utfallet, avvises når saken inngår i en sendt endringsordre. */
+const sperret = (u: Utledning): string | null =>
+  u.inngaarIEndringsordre
+    ? 'saken inngår i en endringsordre byggherren har sendt (EO-U49 punkt 12)'
+    : null;
 
 /** OV-U104: elementet ble sammenliknet med `med`, sendt samme dag. */
 type SammeDag = (element: string, med: string) => void;
@@ -381,9 +375,8 @@ function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Stri
  * kravversjonene på dagen det ble sendt (`kravversjoneneKravetProevesMot`).
  */
 function kravetStrider(k: Krav, u: Utledning, d: Dokument, samme: SammeDag): string | null {
-  const l = lukket(u);
+  const l = sperret(u);
   if (l) return `en kravversjon etter at ${l}`;
-  if (u.spor[k.spor].trukket) return 'en kravversjon etter at kravet er trukket (GR-U5)';
   const { tidligere, andre } = kravversjoneneKravetProevesMot(
     u,
     k.spor,
@@ -400,10 +393,10 @@ function svaretStrider(
   u: Utledning,
   utenVirkning: (id: string | null) => boolean
 ): string | null {
-  const l = lukket(u);
+  const l = sperret(u);
   if (l) return `et svar etter at ${l}`;
   if (utenVirkning(s.erstatter)) return 'svaret viser til et element uten virkning';
-  if (u.spor[s.spor].trukket) return 'et svar på et krav etter at det er trukket (MM-U43, GR-U5)';
+  if (u.bortfall[s.gjelder]) return 'et svar på et krav etter at det er falt bort (OV-U144)';
   return null;
 }
 
@@ -418,7 +411,7 @@ function utsagnetStrider(
   const gjelder = 'gjelder' in x && typeof x.gjelder === 'string' ? x.gjelder : null;
   /** Svaret en aksept gjelder, også et svar utenfor rekken (OV-U103). */
   const svaret = x.art === 'aksept' ? u.svar[x.gjelder]?.svar : undefined;
-  const l = lukket(u);
+  const l = sperret(u);
   if (l) return `${x.art} etter at ${l}`;
   if (utenVirkning(gjelder)) return `${x.art} viser til et element uten virkning`;
   return akseptenStrider(svaret, gjelder, u, utenVirkning);

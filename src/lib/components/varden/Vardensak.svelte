@@ -22,7 +22,9 @@
   import {
     akseptfristen,
     avsluttetAvTe,
+    erTrukket,
     type Kjernesakkontekst,
+    slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { ENDRINGSORDRE, VARSELSPOR, type Krav, type Spor, type Svar } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -32,7 +34,7 @@
   import { arbeidshistorikk } from './arbeidshistorikk.svelte';
   import { tick, untrack, type Snippet } from 'svelte';
   import { medietreff } from './medie.svelte';
-  import { fokuser } from './mangler';
+  import { fokuser, fokusErTapt } from './mangler';
   import { brevTilKontrollen } from './sendeflyt.svelte';
   import {
     KRAVTITTEL,
@@ -44,6 +46,7 @@
   } from '#kjerne/frosset/brevtittel.ts';
   import {
     hjemmelenForVarselet,
+    innsigelsenGjelderIkke,
     varseletSvaretPaa,
     varsleneIBrevet,
     varsleneIVederlagskravet,
@@ -288,12 +291,6 @@
   let arbeid = $state<Arbeid>({ art: 'les' });
   let arbeidsflate = $state<HTMLElement | null>(null);
   const historikk = arbeidshistorikk<Visning>(({ spor, arbeid: neste }) => {
-    if (arbeid.art === 'kontroll' && neste.art !== 'kontroll') {
-      const kontrollen = arbeid;
-      historikk.oppdater((v) =>
-        v.arbeid === kontrollen ? { spor: v.spor, arbeid: kontrollen.tilbake } : v
-      );
-    }
     valgt = spor;
     arbeid = neste;
     melding = null;
@@ -306,12 +303,15 @@
     arbeidsflate?.querySelector<HTMLElement>('form[aria-labelledby] h2[tabindex="-1"]')?.focus();
   }
 
+  /** Historikken har skjemaet, aldri brevet: brevkontrollen bygges bare fra utkastet slik det står (#3352). */
+  const iHistorikken = (a: Arbeid) => (a.art === 'kontroll' ? a.tilbake : a);
+
   function tilArbeid(neste: Arbeid, s = valgt, erstatt = false) {
-    const forrige = { spor: valgt, arbeid };
+    const forrige = { spor: valgt, arbeid: iHistorikken(arbeid) };
     lukkKvittering();
     valgt = s;
     arbeid = neste;
-    historikk.lagre(forrige, { spor: s, arbeid }, erstatt);
+    historikk.lagre(forrige, { spor: s, arbeid: iHistorikken(arbeid) }, erstatt);
     if (neste.art !== 'les' && neste.art !== 'kontroll') void fokuserOverskriften();
   }
 
@@ -482,10 +482,7 @@
   function fjernUtkastene(s: Spor, treffer: (a: Arbeid) => boolean) {
     utkastArbeid[s] = utkastArbeid[s].filter((utkast) => !treffer(utkast));
     historikk.oppdater((v) =>
-      v.spor === s &&
-      (treffer(v.arbeid) || (v.arbeid.art === 'kontroll' && treffer(v.arbeid.tilbake)))
-        ? { spor: s, arbeid: { art: 'les' } }
-        : v
+      v.spor === s && treffer(v.arbeid) ? { spor: s, arbeid: { art: 'les' } } : v
     );
   }
 
@@ -590,6 +587,8 @@
   let sistForsoekt = $state<string | null>(null);
 
   const u = $derived(kjernesak.utledning);
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(u && slikDenVises(u));
   const levering = $derived(leveringene(kjernesak.sak?.leveringsoppdrag ?? []));
   const erEndringsordre = $derived(
     !!u?.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE)
@@ -610,8 +609,34 @@
   let nyttSpor = false;
   $effect(() => {
     if (!utenPaaberopelse) return;
-    const tapt = !document.activeElement || document.activeElement === document.body;
-    if (tapt && !nyttSpor) utenPaaberopelse.focus();
+    if (fokusErTapt() && !nyttSpor) utenPaaberopelse.focus();
+  });
+  /** Kvitteringen eller meldingen når den står, ellers overskriften på siden. */
+  function fokuspunktet() {
+    if (kvittertBrev) return arbeidsflate?.querySelector<HTMLElement>('[data-leveringen]');
+    if (melding) return meldingen;
+    // Endringsordren har ingen overskrift som kan få fokus fra før.
+    const overskrift =
+      arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]') ??
+      arbeidsflate?.querySelector<HTMLElement>('h2');
+    if (overskrift) overskrift.tabIndex = -1;
+    return overskrift;
+  }
+  // Alle veiene ut av et skjema, brevkontrollen og kvitteringen fjerner det som hadde fokus, også
+  // Tilbake i nettleseren (#3301). Har brukeren flyttet fokus, blir det der. En ny sak kommer hit
+  // med kvitteringen fra skjemaet på en annen side.
+  let skalUt = untrack(() => !!kvittering);
+  $effect(() => {
+    if (arbeid.art !== 'les') {
+      skalUt = true;
+      return;
+    }
+    const kvitteringenStaar = !!kvittertBrev;
+    if (!skalUt || !arbeidsflate) return;
+    skalUt = kvitteringenStaar;
+    untrack(() => {
+      if (fokusErTapt()) fokuspunktet()?.focus();
+    });
   });
   const brev = $derived(u ? brevene(u) : []);
   // Forholdet heter det TE påberoper i sporlista, som i sporhodet (OV-U78).
@@ -661,12 +686,12 @@
     // Ved «Enige» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved
     // sammenfall, svaret og aksepten ved aksept (KA-U1, `Enighet` i kjernen).
     const enigeI = (s: Spor): Brevet[] => {
-      const e = u?.spor[s].enighet;
+      const e = saken?.spor[s].enighet;
       if (!u || !e) return [];
       const svaret = brevMedElement(u, e.grunnlag.svar);
       const foer =
         e.grunnlag.kilde === 'sammenfall'
-          ? u.spor[s].gjeldendeKrav && brevMedElement(u, u.spor[s].gjeldendeKrav.id)
+          ? saken!.spor[s].gjeldendeKrav && brevMedElement(u, saken!.spor[s].gjeldendeKrav.id)
           : svaret;
       const holder = u.journal.find((h) => h.id === e.holder);
       const etter =
@@ -687,7 +712,7 @@
         ? brevForLinja(
             brev.filter((x) => x.art !== 'innlegg'),
             s,
-            u.spor[s].trukket
+            erTrukket(u, s)
           )
         : undefined;
       const sist = brev.filter((x) => x.spor.includes(s)).at(-1);
@@ -758,7 +783,7 @@
 
   // Brevkontrollen for BHs svar i sporet, som svarer på gjeldende krav.
   function tilSvarkontroll(s: Spor, k: TilBrevkontrollen) {
-    const krav = brev.find((b) => b.id === u?.spor[s].gjeldendeKrav?.dokument);
+    const krav = brev.find((b) => b.id === saken?.spor[s].gjeldendeKrav?.dokument);
     melding = null;
     tilArbeid({
       art: 'kontroll',
@@ -808,6 +833,7 @@
   ) {
     const brevetMed = (x: Krav | Svar | null | undefined) =>
       skjema === kravetI[s] ? brev.find((b) => b.id === x?.dokument) : undefined;
+    // Et nytt krav etter et trekk er ikke en ny versjon av det som er falt bort (OV-U144 punkt 3).
     const kravet = brevetMed(u?.spor[s].gjeldendeKrav);
     const svaret = brevetMed(u?.spor[s].gjeldendeSvar);
     melding = null;
@@ -853,16 +879,7 @@
     }
     // Knappen forsvinner når saken er hentet. Har brukeren flyttet fokus imens, blir det der.
     await tick();
-    if (!hentet || (document.activeElement && document.activeElement !== document.body)) return;
-    await fokuser(() => {
-      if (melding && !kvittertBrev) return meldingen;
-      // Kvitteringen og endringsordren har ingen overskrift som kan få fokus fra før.
-      const overskrift =
-        arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]') ??
-        arbeidsflate?.querySelector<HTMLElement>('h2');
-      if (overskrift) overskrift.tabIndex = -1;
-      return overskrift;
-    });
+    if (hentet && fokusErTapt()) await fokuser(fokuspunktet);
   }
 
   /**
@@ -904,16 +921,19 @@
       tom(k.tilbake.art);
       fjernSkjemautkast(s, k.tilbake.art);
     }
-    fjernUtkast(s, 'kontroll');
-    const sammeBrevkontroll =
-      valgt === s && arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
-    if (sammeBrevkontroll) tilArbeid({ art: 'les' }, s, true);
+    // Tilbake i nettleseren viser skjemaet mens brevet sendes.
+    const staarIBrevet =
+      valgt === s &&
+      (arbeid.art === 'kontroll'
+        ? arbeid.kommando === k.kommando
+        : arbeid.art !== 'les' && utkastnoekkel(arbeid) === utkastnoekkel(k.tilbake));
+    if (staarIBrevet) tilArbeid({ art: 'les' }, s, true);
     melding = {
       tekst: k.kvittering ?? MOTTATT.sendtTil(kjernesak.part === 'TE' ? 'BH' : 'TE'),
       art: 'sendt',
     };
     const id = kjernesak.sistSendteHendelse;
-    if (sammeBrevkontroll && u && id) kvittert = brevet(u, id);
+    if (staarIBrevet && u && id) kvittert = brevet(u, id);
   }
 
   /** Tilbake til saken med kvitteringen `tekst`, som får fokus. */
@@ -1148,7 +1168,11 @@
         erstatter: () => utkastene.vederlagssvar.erstatter,
         fyll: (f) =>
           (utkastene.vederlagssvar = f
-            ? valgFraSvaret(f, u!.spor.vederlag.gjeldendeKrav!)
+            ? valgFraSvaret(
+                f,
+                u!.spor.vederlag.gjeldendeKrav!,
+                innsigelsenGjelderIkke(u!, f.dokument)
+              )
             : tomtSvar()),
       }),
     },
@@ -1198,7 +1222,8 @@
     foersteVisningVurdert = true;
     untrack(() => {
       if (kjernesak.part !== 'TE' || arbeid.art !== 'les' || valgt !== startspor) return;
-      if (u.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold')) return;
+      if (saken?.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold'))
+        return;
       const neste = { art: 'paaberopelse' } as const;
       utkastArbeid.forhold = [neste, ...utkastArbeid.forhold];
       tilArbeid(neste, 'forhold', true);
@@ -1218,7 +1243,8 @@
    * valget om å forkaste det (#2104).
    */
   const utenPaaberopelsen = () =>
-    !!u?.spor.forhold.trukket &&
+    !!u &&
+    erTrukket(u, 'forhold') &&
     (korrespondansene.forhold.lagtTil !== null || harSvarutkast('forhold'));
   /**
    * Kravet eller svaret i korrespondansen fylles ut i skjemaet for det (OV-U80). Utkastet starter
@@ -2332,7 +2358,7 @@
               leggTilPaaNytt(u, b);
             }}
             onakseptbrev={(k) => {
-              const svaret = brev.find((b) => b.id === u.spor[valgt].gjeldendeSvar?.dokument);
+              const svaret = brev.find((b) => b.id === saken!.spor[valgt].gjeldendeSvar?.dokument);
               melding = null;
               tilArbeid({
                 art: 'kontroll',
@@ -2347,7 +2373,7 @@
             }}
             ontrekkbrev={(k) => {
               // Trekket viser til det gjeldende kravet i sporet det trekker (KA-U22).
-              const kravet = brev.find((b) => b.id === u.spor[valgt].gjeldendeKrav?.dokument);
+              const kravet = brev.find((b) => b.id === saken!.spor[valgt].gjeldendeKrav?.dokument);
               melding = null;
               tilArbeid({
                 art: 'kontroll',
@@ -2455,6 +2481,10 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1.3;
+  }
+  .knyttet-overskrift:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
   .knyttet ul {
     display: grid;

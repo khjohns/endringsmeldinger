@@ -20,7 +20,7 @@ import {
   tomKorrespondanse,
   type Korrespondansevalg,
 } from './korrespondansen';
-import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
+import { kraveneMedTrukne, utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { KRAVSKJEMA, KUNNSKAPSDATO } from './tekster';
 import type { Mangel } from './mangler';
 import type { Kravgrunnlag } from './oppdatertkrav';
@@ -198,8 +198,8 @@ export function valgFraKravet(krav: Krav | null): Kravvalg {
 }
 
 /**
- * Kravpostene i tidligere versjoner som ikke står i gjeldende krav, så TE kan ta dem med igjen
- * med samme betegnelse (KA-U75, D-18). Den siste versjonen posten sto i, gjelder.
+ * Kravpostene i tidligere versjoner og i trukne krav som ikke står i gjeldende krav, så TE kan ta dem med igjen
+ * med samme betegnelse (KA-U75, VS-U132, D-18). Den siste versjonen posten sto i, gjelder.
  */
 export function trukneKravposter(u: Utledning): Kravpost[] {
   const gjeldende = new Set(
@@ -207,7 +207,7 @@ export function trukneKravposter(u: Utledning): Kravpost[] {
       (p) => p.id
     )
   );
-  return sistePerPost(u.spor.vederlag.krav).filter((p) => !gjeldende.has(p.id));
+  return sistePerPost(kraveneMedTrukne(u)).filter((p) => !gjeldende.has(p.id));
 }
 
 /** Kravpostene i kravversjonene, hver som den sto i den siste versjonen den er med i. */

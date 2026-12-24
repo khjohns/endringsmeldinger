@@ -309,7 +309,8 @@ describe('Varden med brukerforløpet BF-01', () => {
 
       await fireEvent.click(screen.getByRole('button', { name: SAKEN.proevIgjen }));
       await vi.waitFor(() => expect(screen.queryByText(SAKEN.lastefeil)).toBeNull());
-      await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('H2'));
+      // #3301: fokus går til kvitteringen, som i en sak som ble hentet med en gang.
+      await vi.waitFor(() => expect(document.querySelector('[data-leveringen]')).toHaveFocus());
     }
   );
 

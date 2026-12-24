@@ -4,6 +4,7 @@
  * er kjernens utregning (B-13). Fristdagene verdsettes per frist med satsen og datoen i
  * fristtabellen (`server/kontraktsfrister.ts`).
  */
+import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
 import { regnUtSvar } from '../kjerne/frosset/utregning.ts';
 import { innholdIFristen } from '../kjerne/spor/frist/format.ts';
 import { foresporselForFristsvar } from '../kjerne/spor/frist/utledning.ts';
@@ -17,8 +18,8 @@ import { krevdSamlet } from '../kjerne/spor/vederlag/format.ts';
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { beloep, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Regelsett } from '../kjerne/regler/regelsett.ts';
-import { KRAVSPOR, type Fristrad, type Krav } from '../kjerne/typer.ts';
-import type { Sporutledning, Utledning } from '../kjerne/utledning/typer.ts';
+import { type Spor, KRAVSPOR, type Fristrad, type Krav } from '../kjerne/typer.ts';
+import type { Utledning } from '../kjerne/utledning/typer.ts';
 
 /**
  * Verdien brevet gir byggherren ansvar for, i kroner. `beloep` er `null` når noe i
@@ -203,7 +204,7 @@ export function fullmaktsverdi(
       if (besvart.has(spor)) continue;
       // OV-U23: vederlagskravet er justeringen ellers og posten etter § 34.1.3 annet ledd.
       const kravlinjer: Fristverdi[] = [];
-      const v = kravverdi(u.spor[spor], (k) =>
+      const v = kravverdi(u, spor, (k) =>
         spor === 'vederlag'
           ? tilTall(krevdSamlet(k))
           : innholdIFristen(k).frister.reduce(
@@ -286,8 +287,9 @@ export async function lesFristgrunnlaget(
   return fristgrunnlaget(tabell, { tattMed, ikkeTattMed }, ikkeForstaatt);
 }
 
-function kravverdi(sp: Sporutledning, verdi: (krav: Krav) => number): number | null {
-  if (sp.trukket) return 0;
-  if (!sp.gjeldendeKrav) return null;
-  return verdi(sp.gjeldendeKrav);
+function kravverdi(u: Utledning, spor: Spor, verdi: (krav: Krav) => number): number | null {
+  // OV-U144: et krav som er falt bort, har verdien 0.
+  if (bortfalletISporet(u, spor)) return 0;
+  const { gjeldendeKrav } = u.spor[spor];
+  return gjeldendeKrav && verdi(gjeldendeKrav);
 }
