@@ -364,12 +364,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/frysing.ts`,
     endringer: [
       [
-        `  return beslutningsgrunnlag(
-    innhold,
-    paaberopelse,`,
-        `  return beslutningsgrunnlag(
-    innhold,
-    undefined,`,
+        'return beslutningsgrunnlag(innhold, paaberopelse, regler,',
+        'return beslutningsgrunnlag(innhold, undefined, regler,',
       ],
     ],
     mal: ['registrert korrespondanse fryses med kategorien', 'F-MM-C', 'F-MM-G18'],
@@ -6067,7 +6063,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar som ikke sier noe om varselet etter § 34.4, gir opp innsigelsen (VS-U77 punkt 9 og 12, #2278)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['of svarene.entries()) {', 'of [...svarene.entries()].slice(-1)) {']],
+    endringer: [['of svarene) {', 'of svarene.slice(-1)) {']],
     mal: [
       'VS-U63: et svar lagt til som ikke sier noe om varselet etter punkt 34.4, gir ikke opp innsigelsen',
     ],
@@ -6704,7 +6700,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2011s',
     feilklasse:
-      'vilkår 3 i OV-U120 prøves ikke mot kravversjonene i rekken etter den som ellers er varselet, så innsigelsen faller bort',
+      'vilkår 3 i OV-U120 prøves ikke mot kravversjonene i rekken etter den som ellers er varselet',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
@@ -6712,7 +6708,7 @@ const MUTASJONER: Mutasjon[] = [
         'if (e && false) continue;',
       ],
     ],
-    mal: ['viser P1 i en senere kravversjon til et varsel'],
+    mal: ['får P1 justerte enhetspriser i en senere kravversjon'],
   },
   {
     id: 'F2011t',
@@ -9535,7 +9531,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         'const { sendt } = lestPaaDagen(sakenNaa(u));',
-        'const { sendt } = lestPaaDagen(sakenPaaDagen(u, dag));',
+        'const { sendt } = lestPaaDagen({ ...sakenNaa(u), dag });',
       ],
     ],
     mal: ['V rettet til 24.9 i et brev sendt etter 25.9: et krav sendt 25.9 kan vise til V'],

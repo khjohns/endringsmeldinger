@@ -637,6 +637,9 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     expect(u?.begrensninger).toEqual([]);
     expect(standpunkteneTilVarslene(sakenNaa(u!))).toEqual([]);
     expect(uavklarteInnsigelser(sakenNaa(u!), 'vederlag')).toEqual([]);
+    expect(varseleneIEldreKrav(sakenNaa(u!)), 'brevet er ikke varselet (OV-U120 vilkår 3)').toEqual(
+      []
+    );
   });
 
   it('kontrollsak: har brevet P1 med fast sum, står innsigelsen (OV-U120 vilkår 1, VS-U80)', async () => {
