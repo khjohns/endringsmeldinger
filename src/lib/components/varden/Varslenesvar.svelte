@@ -366,8 +366,8 @@
                 : null,
             }}
           uavklart={uavklart && {
+            ...uavklart,
             brev: brevet(u, uavklart.dokument)!,
-            kravposter: uavklart.kravposter,
             post: p.post.betegnelse,
           }}
           bind:varsletITide={

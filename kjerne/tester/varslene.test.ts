@@ -27,7 +27,7 @@ import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { venterPaaSvar } from '../utledning/predikater.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { varsleneIVederlaget, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -1483,7 +1483,7 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
     expect(innsigelsene(s)).toEqual([{ gjelder: varselet(s), hjemmel: '32.2', dokument: foerste }]);
   });
 
-  it('et svar lagt til som ikke sier noe om varselet, leses med innsigelsen mot det nye varselet, og med ingen når den er gitt opp (#1600, VS-U96 punkt 9, VS-U119)', () => {
+  it('et svar lagt til som ikke sier noe om et eldre varsel, leses uten innsigelsen, og gir ikke enighet før byggherren har tatt stilling (VS-U137 punkt 5)', () => {
     const lestMed = (gittOpp: boolean) => {
       const s = medInnsigelseOgVarsel();
       if (gittOpp) s.send('BH', revisjonen(s, true));
@@ -1493,15 +1493,14 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
       expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
       return {
         lestMed: u.spor.forhold.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med,
-        varselet: varselet(s),
+        sammenfall: u.spor.forhold.gjeldendeSvar!.beslutningsgrunnlag.sammenfall,
       };
     };
-    const staar = lestMed(false);
-    expect(staar.lestMed).toEqual([{ gjelder: staar.varselet, hjemmel: '32.2' }]);
-    expect(lestMed(true).lestMed).toEqual([]);
+    expect(lestMed(false)).toEqual({ lestMed: [], sammenfall: false });
+    expect(lestMed(true), 'kontrollsak: gitt opp').toEqual({ lestMed: [], sammenfall: true });
   });
 
-  it('gjør en retting av datoen et annet brev til det første varselet, står innsigelsen mot det, og en innsigelse som er gitt opp, er fortsatt gitt opp (#1600, VS-U96 punkt 6 og 13)', () => {
+  it('gjør en retting av datoen et annet brev til det første varselet, må byggherren ta stilling, og en innsigelse som er gitt opp, er fortsatt gitt opp (VS-U137 punkt 5, 6 og 12)', () => {
     const etterRettingen = (gittOpp: boolean) => {
       const s = medPaaberopelse();
       s.send('TE', registrering('2026-09-30'));
@@ -1513,11 +1512,13 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
       expect(innsigelsene(s), 'kontrollsak').toEqual([{ ...innsigelse, gjelder: eldre }]);
       if (gittOpp) s.send('BH', revisjonen(s, true));
       s.send('TE', { type: 'retting', gjelder: varselet(s), dato: '2026-09-27' });
-      return { naa: innsigelsene(s), staar: [{ ...innsigelse, gjelder: varselet(s) }] };
+      expect(innsigelsene(s)).toEqual([]);
+      const uavklart = uavklarteInnsigelser(sakenNaa(s.u()), 'forhold');
+      return { uavklart, ventet: [{ ...innsigelse, gjelder: varselet(s), gjortGjeldendeFor: [] }] };
     };
-    const staar = etterRettingen(false);
-    expect(staar.naa).toEqual(staar.staar);
-    expect(etterRettingen(true).naa).toEqual([]);
+    const { uavklart, ventet } = etterRettingen(false);
+    expect(uavklart).toEqual(ventet);
+    expect(etterRettingen(true).uavklart).toEqual([]);
   });
 
   it('et svar lagt til gjelder det egne varselet (VS-U86 punkt 10, OV-U98)', () => {
@@ -2374,7 +2375,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     ['et annet varsel', true],
     ['det samme varselet', false],
   ])(
-    'viser kravposten i en ny versjon til %s, følger innsigelsen etter punkt 34.4 bare med når varselet er det samme (VS-U96 punkt 7 og 23, #3207)',
+    'viser kravposten i en ny versjon til %s, må byggherren ta stilling bare når varselet er et annet, og brevet med ja viser til innsigelsen (VS-U137 punkt 5 og 11)',
     (_, annet) => {
       const s = paaberopt();
       s.send('TE', sendVarsel('34.4'));
@@ -2398,9 +2399,10 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       s.send('TE', kravet(foerste!));
       s.send('BH', forSent());
       s.send('TE', kravet(annet ? andre! : foerste!, 'P1'));
+      expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toHaveLength(annet ? 1 : 0);
       const tekst = laast(s.send('BH', forSent())).join(' ');
       expect(tekst).toContain('ikke varslet før arbeidet ble igangsatt');
-      expect(tekst.includes('jf. innsigelsen i')).toBe(!annet);
+      expect(tekst).toContain('jf. innsigelsen i');
     }
   );
 

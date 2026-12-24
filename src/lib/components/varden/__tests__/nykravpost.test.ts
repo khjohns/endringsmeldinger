@@ -161,7 +161,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(valget()).toHaveAccessibleDescription(
-      expect.stringContaining('P2: Velg om innsigelsen også gjelder kravposten.')
+      expect.stringContaining('P2: Velg om innsigelsen gjelder kravposten.')
     );
   });
 
@@ -392,6 +392,19 @@ describe.each(HJEMLER)(
       await fireEvent.click(await screen.findByRole('button', { name: /^Svar på P4/ }));
       const ny = screen.getByRole('group', { name: 'Gjelder innsigelsen også P4?' });
       for (const x of within(ny).getAllByRole('radio')) expect(x).not.toBeChecked();
+    });
+
+    it('viser P1 til et annet varsel, gjelder spørsmålet det varselet (IM-42, IM-59)', async () => {
+      const { s, varsler } = medToVarsler(1);
+      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0]!, varsel: varsler[1]! }, uendret(s)[1]!]));
+      await utkastet(s, motDetAndre);
+      await fireEvent.click(await screen.findByRole('button', { name: /^Svar på P1/ }));
+      const gruppe = screen.getByRole('group', {
+        name: 'Gjelder innsigelsen også varselet P1 viser til nå?',
+      });
+      expect(
+        within(gruppe).getByRole('radio', { name: 'Nei, innsigelsen gjelder ikke dette varselet' })
+      ).not.toBeChecked();
     });
 
     it.each([

@@ -10,7 +10,7 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import type { Krav, Kravspor, Spor } from '../typer.ts';
 import { paaberopelsenErTrukket, varseletMedId } from '../utledning/bortfallet.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import { avsluttetAvTe, kanInngaaIEo, venterPaaSvar } from '../utledning/predikater.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
@@ -808,7 +808,7 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
     forstaatt(s);
   });
 
-  it('innsigelsen i svaret bare på varselet står mot kravet som viser til det, også når aksepten legges til senere (VS-U96 punkt 6 og 34)', () => {
+  it('innsigelsen i svaret bare på varselet må byggherren ta stilling til for kravposten som viser til det, også når aksepten legges til senere (VS-U137 punkt 5)', () => {
     const { s, varsler } = medVarsler('34.4'); // 3. oktober
     const [varsel] = varsler;
     s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt')] }); // 4.
@@ -817,8 +817,8 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
     s.send('TE', kravet('34.4', [{ varsel }])); // 7.
     const [post] = idene(s);
     const motKravposten = () =>
-      innsigelseneFoer(sakenNaa(s.u()), 'vederlag').filter((i) => i.gjelder === post);
-    const innsigelsen = [{ gjelder: post, hjemmel: '34.4', dokument }];
+      uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag').filter((i) => i.gjelder === post);
+    const innsigelsen = [{ gjelder: post, hjemmel: '34.4', dokument, gjortGjeldendeFor: [] }];
     expect(motKravposten(), 'forutsetning').toEqual(innsigelsen);
     s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
     expect(forstaatt(s).bortfall[varsel], 'forutsetning').toMatchObject({ art: 'aksept' });

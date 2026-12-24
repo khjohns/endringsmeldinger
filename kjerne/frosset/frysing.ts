@@ -13,7 +13,8 @@ import {
   sammenfallet,
   tierOmUavklart,
   virkninger,
-  type InnsigelseFoer,
+  INGEN_INNSIGELSER,
+  type InnsigelseneISporene,
 } from './standpunkt.ts';
 import { gjelderVarslingsplikten, type Svarinnhold, type Svarvurdering } from './byggeklosser.ts';
 import { beslutningslinje } from './linje.ts';
@@ -39,19 +40,19 @@ export function beslutningsgrunnlag(
   regler: Regelsett,
   forskyvning: number,
   kravet?: Krav | null,
-  foer: readonly InnsigelseFoer[] = [],
-  lagtTil = false,
-  uavklart: readonly InnsigelseFoer[] = []
+  foer: InnsigelseneISporene = INGEN_INNSIGELSER,
+  lagtTil = false
 ): Beslutningsgrunnlag {
   const medPaaberopelsen = lagtTil ? { paaberopelse, regler } : null;
-  const staar = innsigelserSvaretLesesMed(svar, kravet, foer, medPaaberopelsen);
+  const staar = innsigelserSvaretLesesMed(svar, kravet, foer[svar.spor], medPaaberopelsen);
   const v = virkninger(svar, paaberopelse, regler, forskyvning, staar);
   return {
     regelversjon: regler.versjon,
     virkninger: v,
-    linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar, uavklart),
+    linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar, foer.uavklart),
     sammenfall:
-      sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, uavklart, medPaaberopelsen),
+      sammenfallet(svar, v, staar) &&
+      !tierOmUavklart(svar, kravet, foer.uavklart, medPaaberopelsen),
     innsigelser_lest_med: staar,
     ...(svar.spor === 'forhold'
       ? { varslingsplikt: gjelderVarslingsplikten(paaberopelse, regler) }
@@ -73,9 +74,8 @@ export function frys(
   regler: Regelsett,
   forskyvning: number,
   kravet?: Krav | null,
-  foer: readonly InnsigelseFoer[] = [],
-  lagtTil = false,
-  uavklart: readonly InnsigelseFoer[] = []
+  foer: InnsigelseneISporene = INGEN_INNSIGELSER,
+  lagtTil = false
 ) {
   const spor = svar.spor as Spor;
   const innhold = {
@@ -83,16 +83,7 @@ export function frys(
     standpunkter: standpunkterISvaret(spor, svar),
     utregning: (svar.utregning ?? {}) as Data,
   };
-  return beslutningsgrunnlag(
-    innhold,
-    paaberopelse,
-    regler,
-    forskyvning,
-    kravet,
-    foer,
-    lagtTil,
-    uavklart
-  );
+  return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, foer, lagtTil);
 }
 
 /**
@@ -109,7 +100,7 @@ export function svaretBlirEndringsordre(
   vurderinger: Svarvurdering,
   kategori: { hovedkategori?: string | null; underkategori?: string | null },
   regler: Regelsett,
-  foer: readonly InnsigelseFoer[],
+  foer: InnsigelseneISporene,
   lagtTil: boolean
 ): boolean {
   const krav: Krav = {

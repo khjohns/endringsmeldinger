@@ -2,13 +2,10 @@
  * Det byggherrens svar på forholdet leser av saken før svaret, gjennom lesepunktet.
  */
 
-import { innsigelseneFoer } from '#kjerne/utledning/innsigelser.ts';
+import { innsigelseneISporene } from '#kjerne/utledning/innsigelser.ts';
 import { sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 
-/**
- * Byggherrens innsigelser etter § 32.2 før et svar sendt `sendt`, som et svar lagt til leses med
- * (VS-U119, VS-U96 punkt 9), slik kjernen leser dem.
- */
-export const innsigelseneIForholdet = (u: Utledning, sendt: string | null) =>
-  innsigelseneFoer(sakenPaaDagen(u, sendt), 'forhold');
+/** Innsigelsene i saken før et svar på forholdet sendt `sendt`, slik kjernen leser dem. */
+export const innsigelseneFoerSvaret = (u: Utledning, sendt: string | null) =>
+  innsigelseneISporene(sakenPaaDagen(u, sendt), []);

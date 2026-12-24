@@ -510,7 +510,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
     }
   );
 
-  it('svaret på kravposten etter punkt 34.4 kan gi opp innsigelsen i svaret på varselet (punkt 31 og 34)', () => {
+  it('svaret på kravposten etter punkt 34.4 kan si at innsigelsen i svaret på varselet ikke gjelder den (VS-U137 punkt 5 og 12)', () => {
     const { s, varsel } = medVarsel('34.4');
     s.send('BH', brev(varsel, { varslet_i_tide: false }));
     s.send(
@@ -533,7 +533,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
       )
     );
     expect(laast(s.journal.at(-1)!)[1]).toContain(
-      `Varsel før oppstart punkt\u00a034.4 Byggherren gir opp innsigelsen i ${BREV_3} mot varselet før oppstart av regningsarbeidet for P1.`
+      `Varsel før oppstart punkt\u00a034.4 Byggherrens innsigelse i ${BREV_3} mot varselet før oppstart av regningsarbeidet gjelder ikke P1.`
     );
   });
 });
@@ -949,7 +949,7 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     expect(avvisningen(true), 'kontrollsak: varselet kom i tide').toBeNull();
   });
 
-  it('gjaldt to kravversjoner samme dag, leses et svar lagt til på den første ikke med innsigelsen i svaret på den andre, som bare står mot senere versjoner (VS-U130, #3207)', () => {
+  it('gjaldt to kravversjoner samme dag, leses et svar lagt til på den første med innsigelsen i svaret på den andre, som gjelder det samme varselet (VS-U137 punkt 1 og 5)', () => {
     const s = medInnsigelsen('34.1.2', false);
     const foerste = s.krav('vederlag');
     const kravet = (beloep: number) => ({
@@ -965,7 +965,7 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     const vurderinger = utenFelt(taust.vurderinger as Data, 'hovedkrav_varslet_i_tide');
     const paa = (gjelder: string) =>
       s.avvisning('BH', lagtTil(dagenForSvaret, [{ ...taust, gjelder, vurderinger }]));
-    expect(paa(foerste)).toBeNull();
+    expect(paa(foerste)?.melding).toBe('Serveren regner ut resultat=avslaatt, godkjent_beloep=0.');
   });
 
   it('en innsigelse som først står i svaret på kravet, gis opp i svaret på den neste versjonen, og brevet sier det (VS-U130, VS-U108)', () => {

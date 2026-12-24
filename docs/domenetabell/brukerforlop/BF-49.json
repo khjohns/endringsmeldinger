@@ -446,11 +446,9 @@
           ]
         },
         {
-          "tekst": "For kravposten med varselet har BH tre valg uten forhåndsvalg: at varselet kom for sent, at det kom i tide, og «Svaret sier ikke noe om varselet». Valget viser brevet innsigelsen sto i (U-7).",
+          "tekst": "BH ser innsigelsen med brevet den sto i, og tar stilling til om den gjelder kravposten, uten forhåndsvalg (U-7).",
           "kilde": [
-            "VS-U80",
-            "VS-U81",
-            "OV-U104",
+            "VS-U137",
             "LV-U42"
           ]
         }
@@ -670,7 +668,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "BH ser ved P1 i svarskjemaet og i tråden at varselet er det eldre kravet, med brevet omtalt med parten, typen og datoen og datoen det ble sendt. Innsigelsen fra brev 4 gjelder varselet for den andre kravposten. Den står ved brevet den sto i, ikke ved P1 (U-15).",
+          "tekst": "BH ser ved P1 i svarskjemaet og i tråden at varselet er det eldre kravet, med brevet omtalt med parten, typen og datoen og datoen det ble sendt. Innsigelsen fra brev 4 gjelder varselet for den andre kravposten, og BH tar stilling til den der, ikke ved P1 (U-15).",
           "kilde": [
             "VS-U131",
             "OV-U120",

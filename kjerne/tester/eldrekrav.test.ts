@@ -23,7 +23,7 @@ import { KJERNE } from '../versjon.ts';
 import type { Utfall } from '../kommandoer/skriving.ts';
 import type { Journalrad, Krav } from '../typer.ts';
 import { laast } from './brevsak.ts';
-import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
+import { standpunkteneTilVarslene, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
@@ -504,7 +504,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     );
   });
 
-  it('oppgivelsen viser til brevet innsigelsen ble gjort gjeldende i, også når varselet for P1 ikke er registrert lenger (MM-U50, LV-U109)', async () => {
+  it('svarer byggherren nei etter at varselet for P1 ikke er registrert lenger, gjelder innsigelsen ikke P1, og brevet viser til brevet den sto i (VS-U137 punkt 5 og 12)', async () => {
     const { etter, u } = await leggTil(
       [{ ...varselet, hjemmel: '34.3.3', sendt: '2026-09-19' }],
       medP1('enhetspriser', { justert: true, varsel: 'V' }),
@@ -524,7 +524,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     expect(varseletForP1(u), 'det eldre kravet tar bort varselet for P1').toBeUndefined();
     const tekst = brevteksten(etter[3]!);
     expect(tekst).toMatch(
-      /Byggherren gir opp innsigelsen i brev 5 av 27\. september 2026 mot varselet før oppstart av regningsarbeidet for P1\./
+      /Byggherrens innsigelse i brev 5 av 27\. september 2026 mot varselet før oppstart av regningsarbeidet gjelder ikke P1\./
     );
     expect(tekst).not.toContain(IKKE_VARSLET);
   });
@@ -581,7 +581,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       : [];
   };
 
-  it('innsigelsen i et svar før brevet ble lagt til, følger ikke med til det eldre kravet (OV-U120 andre ledd)', async () => {
+  it('innsigelsen i et svar før brevet ble lagt til, må byggherren ta stilling til når det eldre kravet blir varselet (VS-U137 punkt 5 og 6)', async () => {
     const { utfall, u, journal } = await leggTil(
       [medP1('regningsarbeid'), svaretForSent],
       medP1('regningsarbeid'),
@@ -589,6 +589,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     );
     expect(u?.begrensninger).toEqual([]);
     expect(forSent(u)).toEqual([]);
+    expect(uavklarteInnsigelser(sakenNaa(u!), 'vederlag')).toHaveLength(1);
     // Svaret står med virkningen det hadde, slik saken var da brevet ble lagt til.
     const lagtTil = kravetIRaden(utfall, u).dokument;
     const raden = journal.findIndex((r) => r.event_id === lagtTil);
@@ -603,16 +604,14 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     kravposter: [{ post: 'P1', varslet_i_tide: false }],
   };
 
-  it('et svar etter brevet viser ikke til innsigelsen før det (OV-U120 andre ledd)', async () => {
+  it('sier byggherren i et svar etter brevet at innsigelsen gjelder det eldre kravet, viser svaret til den (VS-U137 punkt 11)', async () => {
     const { etter } = await leggTil(
       [medP1('regningsarbeid'), svaretForSent],
       medP1('regningsarbeid'),
       '2026-09-21',
       [nyttSvar]
     );
-    const tekst = brevteksten(etter[0]!);
-    expect(tekst).toContain(`${IKKE_VARSLET}.`);
-    expect(tekst).not.toContain('jf. innsigelsen');
+    expect(brevteksten(etter[0]!)).toContain(`${IKKE_VARSLET}, jf. innsigelsen i `);
   });
 
   it('kontrollsak: har brevet P1 med fast sum, viser svaret til innsigelsen (VS-U77 punkt 6)', async () => {
@@ -625,7 +624,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     expect(brevteksten(etter[0]!)).toContain(`${IKKE_VARSLET}, jf. innsigelsen i `);
   });
 
-  it('viser P1 i en senere kravversjon til et varsel, står innsigelsen (OV-U120 vilkår 3)', async () => {
+  it('får P1 justerte enhetspriser i en senere kravversjon, gjelder innsigelsen etter punkt 34.4 ikke varselet etter punkt 34.3.3 (VS-U137 punkt 1)', async () => {
     const { u } = await leggTil(
       [medP1('regningsarbeid'), svaretForSent],
       medP1('regningsarbeid'),
@@ -636,18 +635,8 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       ]
     );
     expect(u?.begrensninger).toEqual([]);
-    expect(forSent(u)).toHaveLength(1);
-  });
-
-  it('med journalen kuttet foran det eldre kravet, som skjemaet leser et brev, står innsigelsen (VS-U81, MM-U50)', async () => {
-    const { utfall, u } = await leggTil(
-      [medP1('regningsarbeid'), svaretForSent],
-      medP1('regningsarbeid'),
-      '2026-09-21'
-    );
-    const lagtTil = kravetIRaden(utfall, u).dokument;
-    const i = u!.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === lagtTil);
-    expect(forSent({ ...u!, journal: u!.journal.slice(0, i) })).toHaveLength(1);
+    expect(standpunkteneTilVarslene(sakenNaa(u!))).toEqual([]);
+    expect(uavklarteInnsigelser(sakenNaa(u!), 'vederlag')).toEqual([]);
   });
 
   it('kontrollsak: har brevet P1 med fast sum, står innsigelsen (OV-U120 vilkår 1, VS-U80)', async () => {

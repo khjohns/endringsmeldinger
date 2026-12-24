@@ -8,8 +8,8 @@
   hvert sitt punkt i brevet (`vis`), med punktet som overskrift og spørsmålet kort. I et svar lagt
   til gjentas ikke en innsigelse som står, uten et valg: svaret kan gjenta innsigelsen, gi den
   opp eller ikke si noe om varselet (`taus`, U-7 i BF-49). Spørsmålet og valgene: #3022.
-  Er innsigelsen gjort gjeldende mot det samme varselet for en annen kravpost, tar byggherren stilling
-  til om den også gjelder denne (`uavklart`, VS-U132 punkt 2 til 4).
+  Er det ikke avklart om innsigelsen gjelder kravposten, tar byggherren stilling (`uavklart`, VS-U137
+  punkt 5 og 10).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -19,6 +19,7 @@
   import { IKKE_OMTALT } from './Kortsvar.svelte';
   import Valg from './Valg.svelte';
   import type { Brevref } from './lesing';
+  import type { UavklartInnsigelse } from '#lib/kjernesak/vederlagskrav.ts';
   import { LEGG_TIL, SKJEMA, VARSELSVARET } from './tekster';
 
   let {
@@ -67,7 +68,7 @@
      * Brevet innsigelsen sto i først, navnet på kravpostene den er gjort gjeldende for, og betegnelsen
      * på denne.
      */
-    uavklart?: { brev: Brevref; kravposter: string[]; post: string } | null;
+    uavklart?: (Omit<UavklartInnsigelse, 'dokument'> & { brev: Brevref; post: string }) | null;
     varsletITide: boolean | null;
     godtarJustering: boolean | null;
     /** Svaret lagt til sier ikke noe om varselet (U-7 i BF-49). */
@@ -164,7 +165,7 @@
 {/snippet}
 
 {#snippet uavklartValget(x: NonNullable<typeof uavklart>)}
-  {@const innsigelsen = SKJEMA.uavklart.innsigelsen(x.brev, hjemmel)}
+  {@const innsigelsen = SKJEMA.uavklart.innsigelsen(x.brev, hjemmel, x.gjaldt)}
   <div class="setning">
     <p id={`${varselId}-innsigelsen`}>
       {#if varselTittel}<strong>{varselTittel}</strong>{/if}
@@ -174,14 +175,14 @@
   </div>
   <Valg
     navn={varselId}
-    spoersmaal={SKJEMA.uavklart.spoersmaal(x.post)}
+    spoersmaal={SKJEMA.uavklart.spoersmaal(x.post, x.gjaldt)}
     feil={varselFeil}
     beskrevetAv={[`${varselId}-innsigelsen`, beskrevetAvVarselet].filter(Boolean).join(' ')}
     lett
     stablet
     valg={[
       { verdi: 'ja', tekst: SKJEMA.uavklart.ja(x.post, hjemmel) },
-      { verdi: 'nei', tekst: SKJEMA.uavklart.nei(x.post) },
+      { verdi: 'nei', tekst: SKJEMA.uavklart.nei(x.post, x.gjaldt) },
       ...(lagtTil ? [{ verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet }] : []),
     ]}
     bind:verdi={

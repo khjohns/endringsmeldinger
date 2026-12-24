@@ -82,6 +82,14 @@ export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly Inn
   readonly uavklart: readonly InnsigelseFoer[];
 }
 
+/** Innsigelsene for et dokument uten svar. */
+export const INGEN_INNSIGELSER: InnsigelseneISporene = {
+  forhold: [],
+  vederlag: [],
+  frist: [],
+  uavklart: [],
+};
+
 /**
  * Et standpunkt i første lag avviser kravet uavhengig av beløpet eller dagene: en preklusjon
  * eller «ingen hindring». En begrensning etter § 33.6.1 eller § 34.1.3 avviser aldri hele kravet

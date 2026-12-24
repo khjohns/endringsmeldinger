@@ -280,7 +280,11 @@ export function avsluttetAvTeFoer(
 }
 
 /** Saken slik den var da brevet ble laget (MM-U50), eller `null` når dokumentet ikke er i saken. */
-function sakenFoerBrevet(u: Utledning, dokumentId: string, regler: Regelsett): Utledning | null {
+export function sakenFoerBrevet(
+  u: Utledning,
+  dokumentId: string,
+  regler: Regelsett = GJELDENDE_REGLER
+): Utledning | null {
   const plass = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokumentId);
   return plass === -1 ? null : utled(u.journal.slice(0, plass), regler);
 }

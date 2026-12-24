@@ -11,6 +11,7 @@ import type {
   Svar,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
+import type { InnsigelsenGjaldt } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Regel } from '../kommandoer';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
@@ -148,21 +149,28 @@ export const SKJEMA = haerdet({
   gjentaInnsigelsenKnapp: 'Gjenta innsigelsen',
   /** VS-U132 punkt 2 og 3: om innsigelsen for en annen kravpost også gjelder denne. */
   uavklart: {
-    /** Teksten før og etter navnet på kravpostene (`kravposter`). */
-    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel) => {
+    /** Teksten før og etter navnet på kravpostene (`kravposter`), som er tom når bare varselet er besvart. */
+    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel, gjaldt: InnsigelsenGjaldt) => {
       const du = `Du har gjort gjeldende i ${brevref(b)} at`;
+      if (gjaldt === 'varselet') return { foer: `${du} ${innsigelsesordene(hjemmel)}.`, etter: '' };
       return hjemmel === '34.4'
         ? { foer: `${du} ${IKKE_VARSLET.foer} med`, etter: ` ${IKKE_VARSLET.etter}.` }
         : { foer: `${du} varselet kom for sent for`, etter: '.' };
     },
     kravposter: (navn: string[]) => oppramset(navn),
-    spoersmaal: (post: string) => `Gjelder innsigelsen også ${post}?`,
+    spoersmaal: (post: string, gjaldt: InnsigelsenGjaldt) =>
+      ({
+        varselet: `Gjelder innsigelsen ${post}?`,
+        annet_varsel: `Gjelder innsigelsen også varselet ${post} viser til nå?`,
+        annen_kravpost: `Gjelder innsigelsen også ${post}?`,
+      })[gjaldt],
     ja: (post: string, hjemmel: SvarbarVarselhjemmel) =>
       hjemmel === '34.4'
         ? `Ja, totalentreprenøren varslet ikke før arbeidet med ${post} ble igangsatt`
         : `Ja, varselet kom for sent for ${post}`,
-    nei: (post: string) => `Nei, innsigelsen gjelder ikke ${post}`,
-    mangler: 'Velg om innsigelsen også gjelder kravposten.',
+    nei: (post: string, gjaldt: InnsigelsenGjaldt) =>
+      `Nei, innsigelsen gjelder ikke ${gjaldt === 'annet_varsel' ? 'dette varselet' : post}`,
+    mangler: 'Velg om innsigelsen gjelder kravposten.',
     /** Svaret i et tidligere brev, når byggherren svarer på nytt. */
     gjaldtIkke: (b: Brevref, post: string) =>
       `Du har svart i ${brevref(b)} at innsigelsen ikke gjelder ${post}.`,

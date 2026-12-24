@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varslerIEldreKrav } from '../spor/vederlag/utledning.ts';
-import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
+import { standpunkteneTilVarslene, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { kjoer } from './kjoerer.ts';
@@ -256,7 +256,7 @@ describe('hva som var gjeldende, leser datoen som gjaldt den dagen kravet ble se
  * krav til varselet (MM-U64, VS-U96 punkt 37). Forløpet bruker prefikset `krav_irreg`:
  * kravet fra løsningen 24.09 (steg 1) har P1 som regningsarbeid, og steg n skrives 23.09 + n dager.
  */
-describe('påberopelsen står også mot det eldre kravet som er varselet etter rettingen (MM-U64)', () => {
+describe('byggherren må ta stilling når et eldre krav er varselet etter rettingen (VS-U137 punkt 5 og 6)', () => {
   const regningsarbeid = (h: Data = {}): Handling => ({
     handling: 'krav',
     spor: 'vederlag',
@@ -303,31 +303,34 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
   }
   const staar = (u: Utledning) =>
     standpunkteneTilVarslene(sakenNaa(u)).filter((x) => x.hjemmel === '34.4' && !x.iTide);
+  const uavklarte = (u: Utledning, dag: string | null = null) =>
+    uavklarteInnsigelser(sakenPaaDagen(u, dag), 'vederlag');
+  const maaTaStilling = (u: Utledning) => {
+    expect(staar(u)).toEqual([]);
+    expect(uavklarte(u)).toHaveLength(1);
+  };
   const varselet = (u: Utledning) => varslerIEldreKrav(sakenNaa(u)).map((v) => v.dokument);
   const brevetMed = (u: Utledning, i: number) => u.spor.vederlag.kravUtenforRekken[i]!.dokument;
 
-  it('påberopelsen etter K2 står også mot K3 når K2 rettes til en dag etter K3', async () => {
+  it('innsigelsen etter K2 må byggherren ta stilling til når K2 rettes til en dag etter K3', async () => {
     const u = await saken([regningsarbeid(), k2, forSent(), k3, retting('K2', '2026-09-22')]);
     expect(varselet(u), 'Forutsetning: K3 er varselet etter rettingen').toEqual([brevetMed(u, 1)]);
-    expect(staar(u)).toHaveLength(1);
+    maaTaStilling(u);
   });
 
-  it('et nytt svar fra løsningen viser til påberopelsen etter K2 også når K3 er varselet etter rettingen', async () => {
+  it('sier byggherren at innsigelsen etter K2 gjelder K3, viser svaret til den (VS-U137 punkt 11)', async () => {
     await saken([regningsarbeid(), k2, forSent(), k3, retting('K2', '2026-09-22'), nyttSvar]);
     expect(sisteTekst).toContain('jf. innsigelsen');
   });
 
-  it('kontrollsak: det nye svaret viser ikke til en påberopelse før K2 ble lagt til (VS-U96 punkt 37)', async () => {
+  it('sier byggherren at innsigelsen før K2 ble lagt til, gjelder K3, viser svaret til den (VS-U137 punkt 11)', async () => {
     await saken([regningsarbeid(), forSent(), k2, k3, retting('K2', '2026-09-22'), nyttSvar]);
-    expect(sisteTekst).toContain(
-      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
-    );
-    expect(sisteTekst).not.toContain('jf. innsigelsen');
+    expect(sisteTekst).toContain('jf. innsigelsen');
   });
 
-  it('kontrollsak: en påberopelse før K2 ble lagt til, følger ikke med til K3 (VS-U96 punkt 37)', async () => {
+  it('innsigelsen før K2 ble lagt til, må byggherren ta stilling til når K3 er varselet', async () => {
     const u = await saken([regningsarbeid(), forSent(), k2, k3, retting('K2', '2026-09-22')]);
-    expect(staar(u)).toEqual([]);
+    maaTaStilling(u);
   });
 
   it('kontrollsak: rettes K2 og K3 til en dag etter kravet, står påberopelsen før dem igjen mot kravet', async () => {
@@ -357,6 +360,7 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
         (x) => x.hjemmel === '34.4' && !x.iTide
       )
     ).toEqual([]);
+    expect(uavklarte(u, '2026-09-27')).toHaveLength(1);
     expect(
       standpunkteneTilVarslene(sakenPaaDagen(u, '2026-09-29')).filter(
         (x) => x.hjemmel === '34.4' && !x.iTide
@@ -365,7 +369,7 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
     ).toHaveLength(1);
   });
 
-  it('med journalen kuttet foran et senere krav som viser til et varsel for P1, faller påberopelsen før K2 bort som da (VS-U81)', async () => {
+  it('innsigelsen før K2 må byggherren ta stilling til, også når et senere krav viser til et varsel for P1', async () => {
     const v: Handling = {
       handling: 'varsel',
       spor: 'vederlag',
@@ -380,12 +384,13 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
       sendt: '2026-09-19',
     } satisfies Handling;
     const u = await saken([regningsarbeid(), forSent(), k2, k3, v, k5]);
-    expect(staar(u), 'Forutsetning: med K5 er ikke noe eldre krav varselet').toHaveLength(1);
-    expect(staar(await saken([regningsarbeid(), forSent(), k2, k3, v]))).toEqual([]);
+    expect(varselet(u), 'Forutsetning: med K5 er ikke noe eldre krav varselet').toEqual([]);
+    maaTaStilling(u);
+    maaTaStilling(await saken([regningsarbeid(), forSent(), k2, k3, v]));
   });
 
   // k2 rettes 26.09. Svaret lagt til står etter rettingen i saken, og k3 legges til etter svaret.
-  it('et svar lagt til, sendt dagen før rettingen, står mot K2 som var varselet den dagen (OV-U98)', async () => {
+  it('innsigelsen i et svar lagt til, sendt dagen før rettingen, sto mot K2 (OV-U98), og byggherren må ta stilling når K3 er varselet', async () => {
     const u = await saken([
       regningsarbeid(),
       k2,
@@ -393,10 +398,10 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
       forSent({ sendt: '2026-09-25' }),
       k3,
     ]);
-    expect(staar(u)).toHaveLength(1);
+    maaTaStilling(u);
   });
 
-  it('kontrollsak: et svar lagt til, sendt samme dag som rettingen, regner den med, og følger ikke med til K3 (OV-U104)', async () => {
+  it('kontrollsak: et svar lagt til, sendt samme dag som rettingen, regner den med (OV-U104), og byggherren må ta stilling når K3 er varselet', async () => {
     const u = await saken([
       regningsarbeid(),
       k2,
@@ -404,12 +409,12 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
       forSent({ sendt: '2026-09-26' }),
       k3,
     ]);
-    expect(staar(u)).toEqual([]);
+    maaTaStilling(u);
   });
 
   it('kontrollsak: et svar fra løsningen etter rettingen regner den med etter rekkefølgen i saken', async () => {
     const u = await saken([regningsarbeid(), k2, retting('K2', '2026-09-22'), forSent(), k3]);
-    expect(staar(u)).toEqual([]);
+    maaTaStilling(u);
   });
 });
 

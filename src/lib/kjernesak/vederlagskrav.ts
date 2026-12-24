@@ -26,6 +26,7 @@ import {
   alleKraveneMedEldre,
   innsigelsenGjelderIkke as innsigelsenGjelderIkkeIBrevet,
   kraveneI,
+  sakenFoerBrevet,
   slikDenVises,
   varseletMedId,
   vederlagssvaretIBrevet,
@@ -223,8 +224,12 @@ export const varseletFoer = (
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
   standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
 
-/** Innsigelsen byggherren må ta stilling til om også gjelder kravposten (VS-U132 punkt 2). */
+/** Det innsigelsen gjaldt: bare varselet, kravposten med et annet varsel, eller en annen kravpost. */
+export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
+
+/** Innsigelsen byggherren må ta stilling til om gjelder kravposten (VS-U137 punkt 5). */
 export interface UavklartInnsigelse {
+  gjaldt: InnsigelsenGjaldt;
   dokument: string;
   /** Navnet på kravpostene den er gjort gjeldende for. */
   kravposter: string[];
@@ -242,6 +247,11 @@ export const uavklarteForPostene = (
         gjelder,
         {
           dokument,
+          gjaldt: !gjortGjeldendeFor.length
+            ? 'varselet'
+            : gjortGjeldendeFor.includes(gjelder)
+              ? 'annet_varsel'
+              : 'annen_kravpost',
           kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
         },
       ])
@@ -367,17 +377,16 @@ export const foersteVarsel3413 = (u: Utledning): string | null =>
 
 /**
  * Byggherrens standpunkt til varselet for kravposten slik det sto før brevet `dokument`, som
- * brevet leste det (MM-U50). Journalen kuttes foran brevet, så svar fra samme dag leses i
- * journalens rekkefølge, som i `standpunkteneTilVarslene`.
+ * brevet leste det (MM-U50).
  */
 export function varseletFoerBrevet(
   u: Utledning,
   post: Kravpost,
   dokument: string
 ): StandpunktTilVarselet | null {
-  const i = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokument);
-  if (i < 0) throw new Error(`Brevet ${dokument} er ikke i saken`);
-  return varseletFoer({ ...u, journal: u.journal.slice(0, i) }, post);
+  const foer = sakenFoerBrevet(u, dokument);
+  if (!foer) throw new Error(`Brevet ${dokument} er ikke i saken`);
+  return varseletFoer(foer, post);
 }
 
 /**

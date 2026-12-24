@@ -970,8 +970,8 @@
             gjaldtIkke: innsigelsenGjelderIkke(u, foer.dokument).has(p.id) ? p.betegnelse : null,
           }}
           uavklart={uavklart && {
+            ...uavklart,
             brev: brevet(u, uavklart.dokument)!,
-            kravposter: uavklart.kravposter,
             post: p.betegnelse,
           }}
           bind:varsletITide={v.varsletITide}

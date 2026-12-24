@@ -20441,7 +20441,7 @@
                   }
                 ],
                 "utregning": {
-                  "resultat": "delvis_godkjent",
+                  "resultat": "godkjent",
                   "godkjent_beloep": 0,
                   "poster": [
                     {
@@ -20449,9 +20449,6 @@
                       "lag": [
                         {
                           "lag": 1
-                        },
-                        {
-                          "lag": 2
                         }
                       ]
                     },
@@ -20460,19 +20457,14 @@
                       "lag": [
                         {
                           "lag": 1
-                        },
-                        {
-                          "lag": 2
                         }
                       ]
                     }
-                  ],
-                  "subsidiaert_resultat": "delvis_godkjent",
-                  "subsidiaert_godkjent_beloep": 0
+                  ]
                 },
                 "beslutningsgrunnlag": {
                   "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: subsidiært varselet etter punkt 34.3.3 for P2 kom for sent, som gjort gjeldende i et tidligere svar.",
+                  "linje": "Byggherrens standpunkt: .",
                   "sammenfall": false,
                   "virkninger": [
                     {
@@ -20493,17 +20485,11 @@
                     },
                     {
                       "standpunkt": "996bfbf3-0000-4000-8000-00000000003e",
-                      "lag": 2
+                      "lag": 1
                     },
                     {
                       "standpunkt": "996bfbf3-0000-4000-8000-00000000003f",
-                      "lag": 2
-                    }
-                  ],
-                  "innsigelser_lest_med": [
-                    {
-                      "gjelder": "996bfbf3-0000-4000-8000-00000000002f",
-                      "hjemmel": "34.3.3"
+                      "lag": 1
                     }
                   ]
                 }
