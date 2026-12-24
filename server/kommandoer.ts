@@ -135,8 +135,8 @@ export class InngaarAlleredeIEndringsordre extends Error {}
 export class LaasIkkeGitt extends Error {}
 
 /**
- * `sp_getapplock` avviste kallet (-999, 51407). Låsen ble aldri tatt, og
- * transaksjonen er rullet tilbake, så utfallet er sikkert: ingenting er lagret (#816).
+ * `sp_getapplock` avviste kallet (-999), eller låsen på løpenumrene ble ikke gitt (#3359),
+ * begge 51407. Transaksjonen er rullet tilbake, så utfallet er sikkert: ingenting er lagret (#816).
  */
 export class LaasFeilet extends Error {}
 
