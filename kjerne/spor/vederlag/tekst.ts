@@ -27,6 +27,7 @@ import {
   norskDato,
   tidligere,
   gjelderAnnenKravpost,
+  gjelderAnnetVarsel,
   utelates,
   varseletIEtAnnetBrev,
   varseletFoer,
@@ -1177,7 +1178,14 @@ function varselruten(
   )
     return [
       felt(
-        standpunktsledd(...BLANKETT.innsigelsenGjelderIkke(foer, x.hjemmel, navn)),
+        standpunktsledd(
+          ...BLANKETT.innsigelsenGjelderIkke(
+            foer,
+            x.hjemmel,
+            navn,
+            gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart)
+          )
+        ),
         x.hjemmel === '34.4' ? BLANKETT.varselFoerOppstart : BLANKETT.varselOmEnhetspriser,
         `${bestemmelsen(x.hjemmel)}${x.hjemmel === '34.4' ? '' : BLANKETT.ledd['34.3.3']}`
       ),
@@ -1526,7 +1534,7 @@ function varselsvaretISammendraget(
       if (x.art !== 'rettidighet' || utelates(x, b.t)) return [];
       return [
         x.iTide && gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
-          ? gjelderIkke(x.hjemmel)
+          ? gjelderIkke(x.hjemmel, gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart))
           : rettidigheten(x.hjemmel, x.iTide),
       ];
     });

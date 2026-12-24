@@ -276,8 +276,13 @@ export const oppgivelsestekst = haerdet(
   (hjemmel: SvarbarVarselhjemmel, brev: Brevref, du: boolean, post?: string) =>
     `${du ? 'Du' : stor(PARTEN.BH)} gir opp innsigelsen i ${brevref(brev)} om at ${innsigelsesordene(hjemmel, { post, henvisning: !du || hjemmel !== '34.4' })}`
 );
-/** VS-U137 punkt 12: innsigelsen fra `brev` for en annen kravpost gjelder ikke `post`. */
+/** Det en innsigelse gjelder eller ikke gjelder: `post`, eller et annet varsel enn før. */
+export const postenEllerVarselet = (post: string, annetVarsel: boolean): string =>
+  annetVarsel ? `varselet ${post} viser til nå` : post;
+
+/** VS-U137 punkt 12: innsigelsen fra `brev` gjelder ikke `post`, eller varselet den viser til nå. */
 export const gjelderIkkeTekst = haerdet(
-  (brev: Brevref, post: string) => `Innsigelsen i ${brevref(brev)} gjelder ikke ${post}`
+  (brev: Brevref, post: string, annetVarsel: boolean) =>
+    `Innsigelsen i ${brevref(brev)} gjelder ikke ${postenEllerVarselet(post, annetVarsel)}`
 );
 export const standpunkttekst = haerdet(standpunkttekstMedVanligeMellomrom);
