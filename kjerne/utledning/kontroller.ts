@@ -7,10 +7,9 @@
 import { erRegistrert } from '../format/leser.ts';
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
-import type { Regelsett } from '../regler/regelsett.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { sammenfallStemmer } from '../frosset/standpunkt.ts';
-import { hjemmelenGjelder, iSporet } from '../frosset/byggeklosser.ts';
+import { iSporet } from '../frosset/byggeklosser.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
   type Dokument,
@@ -93,7 +92,6 @@ export function kontrollerSvarene(
   bakover: Bakover,
   medBortfalt: Bakover,
   sendt: GjaldtVedSvaret,
-  regler: Regelsett,
   ugyldig: Ugyldig
 ): void {
   for (const s of alleSvar.values()) {
@@ -123,18 +121,7 @@ export function kontrollerSvarene(
       const ekstraStandpunkt =
         p.art === 'rettidighet' && p.hjemmel === '34.1.2' && varselet?.hjemmel !== p.hjemmel;
       if (!varselet || ekstraStandpunkt)
-        kontrollerStandpunktet(
-          s,
-          p,
-          spor,
-          varsler,
-          besvart,
-          bakover,
-          medBortfalt,
-          sendt,
-          regler,
-          ugyldig
-        );
+        kontrollerStandpunktet(s, p, spor, varsler, besvart, bakover, medBortfalt, sendt, ugyldig);
     }
     if (varselet) continue;
     const krav = alleKrav.get(s.gjelder);
@@ -192,6 +179,15 @@ function kontrollerSvarPaaVarselet(
     ugyldig(s.id, 'svaret på et varsel faller ikke sammen med et krav');
 }
 
+/**
+ * Varslingsplikten etter punkt 34.1.2 gjaldt kravet da svaret ble gitt, lest av virkningen som er frosset i
+ * svaret, ikke av dagens regler (MM-U60 punkt 2). En innsigelse fryses uten virkning når plikten ikke
+ * gjaldt. Sier svaret at varselet kom i tide, spurte skjemaet om det, så plikten gjaldt.
+ */
+const varslingspliktenGjaldt = (s: Svar, p: Extract<Standpunkt, { art: 'rettidighet' }>): boolean =>
+  p.iTide ||
+  s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning';
+
 /** Spesifiseringen og rettidigheten i svaret `s` viser til det de kan gjelde. */
 function kontrollerStandpunktet(
   s: Svar,
@@ -202,7 +198,6 @@ function kontrollerStandpunktet(
   bakover: Bakover,
   medBortfalt: Bakover,
   sendt: GjaldtVedSvaret,
-  regler: Regelsett,
   ugyldig: Ugyldig
 ): void {
   // HF-U1, VS-U4: spesifiseringen gjelder kravversjonen svaret gjelder.
@@ -223,12 +218,9 @@ function kontrollerStandpunktet(
   if (p.art !== 'rettidighet') return;
   const ekstraVarselsvar =
     p.hjemmel === '34.1.2' && (s.bareVarselet || varsler.some((v) => v.id === s.gjelder));
-  if (ekstraVarselsvar) {
-    const paaberopelse = spor.forhold.krav.find((k) => k.id === s.paaberopelse);
-    if (p.gjelder !== s.gjelder || !hjemmelenGjelder('34.1.2', paaberopelse, regler)) {
-      ugyldig(s.id, 'standpunktet etter punkt 34.1.2 gjelder ikke varselet svaret gjelder');
-      return;
-    }
+  if (ekstraVarselsvar && p.gjelder !== s.gjelder) {
+    ugyldig(s.id, 'standpunktet etter punkt 34.1.2 gjelder ikke varselet svaret gjelder');
+    return;
   }
   // VS-U17, VS-U29: rettidigheten av svaret på en forespørsel gjelder kravet eller begrunnelsen som svarte.
   if (p.hjemmel === '33.6.2') {
@@ -250,12 +242,7 @@ function kontrollerStandpunktet(
     const foer = (v: string) => bakover(s.id, v);
     const krav = kravSomVarsler(p.hjemmel, spor[n], foer);
     const andreVarsler =
-      p.hjemmel === '34.1.2' &&
-      hjemmelenGjelder(
-        '34.1.2',
-        spor.forhold.krav.find((k) => k.id === s.paaberopelse),
-        regler
-      )
+      p.hjemmel === '34.1.2' && varslingspliktenGjaldt(s, p)
         ? varsler.filter((v) => varslerOgsaaEtter3412(v.hjemmel))
         : [];
     const dagen = (v: Pick<Krav, 'id' | 'dokument'>) => sendt(v, s);

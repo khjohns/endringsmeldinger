@@ -13267,6 +13267,16 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['SL-34: varselet etter punkt 32.2'],
   },
+  {
+    id: 'F3434a',
+    feilklasse:
+      'leseren regner med at punkt 34.1.2 gjaldt, også når innsigelsen er frosset uten virkning (MM-U2, MM-U60 punkt 2)',
+    fil: `${K}/utledning/kontroller.ts`,
+    endringer: [
+      ["p.hjemmel === '34.1.2' && varslingspliktenGjaldt(s, p)", "p.hjemmel === '34.1.2'"],
+    ],
+    mal: ['der innsigelsen mot det første varselet er frosset uten virkning'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

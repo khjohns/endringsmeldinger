@@ -474,7 +474,6 @@ function utledSporene(
     stod,
     bakover,
     gjaldtVedSvaret,
-    regler,
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
