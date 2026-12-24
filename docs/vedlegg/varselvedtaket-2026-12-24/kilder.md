@@ -28,7 +28,7 @@ Svarene fra oppdragsgiver:
 | 1.2 To ting eller to bestemmelser er to varsler | C6 for to grunner, også når en kravpost bygger på begge (VS-U135, EP-11). T for to bestemmelser, 96-2 |
 | 1.3 Kravet er selv varselet når totalentreprenøren ikke viser til et annet | 96-22a og 148-f. At et eldre brev ikke er varselet av seg selv: C7 og **Ny** (1) |
 | 2.1 Totalentreprenøren sier varselet | C7 for kravpostene. **Ny** (1) for de andre bestemmelsene |
-| 2.2 Skjemaet fyller ut | C7. «Etter den samme bestemmelsen» følger av 1.1 |
+| 2.2 Skjemaet fyller ut | C7. Var den første versjonen selv varselet, fylles den ut: 86-8b og 86-10c. «Etter den samme bestemmelsen» følger av 1.1 |
 | 3.1–3.2 Byggherren svarer på varselet, og svaret står | C1, 137-3a, punkt 5 tredje ledd. Før svaret på kravet: 96-33a og VS-U138. For begrunnelsen etter 33.6.2: **Ny**, endrer 88-8 |
 | 3.3 Kravpostene svaret gjelder | C1, 148-a og 148-i. Etter et trekk av påberopelsen: [svaret på 3 og 4](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470) |
 | 3.4 Avgrensning, eller ikke varslet | C1 og VS-U134. Trekket: [svaret på 3 og 4](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470) |

@@ -22,7 +22,9 @@
 | Hele teksten, 30 forløp | 41 av 43 | Forløp 27: om en innsigelse i brevet som legges til, er med. Forløp 29: hvilken dato som teller for P2. I tillegg sa teksten ikke tydelig om et rent «vi godtar» omfatter innsigelsen, og hva «ikke varslet» er |
 | Ny leser, de åtte forløpene som ble berørt | 13 av 13 | At en innsigelse fra før står når byggherren svarer «ikke varslet» |
 
-**Ikke prøvd på en leser:** den siste rettingen, setningen om hvilke varsler tabellen har, «formen eller innholdet» i prinsipp 7, og at setningen om flere grunner er strøket fordi den følger av prinsipp 1.
+**Funnet etter leserne:** Etter ordlyden kunne en ny kravversjon bli et nytt varsel når den første versjonen selv var varselet. Prinsipp 2 sier nå «varselet kravposten sist bygde på». Prøvekoden regnet det alt slik.
+
+**Ikke prøvd på en leser:** den rettingen, rettingen av «ikke varslet», setningen om hvilke varsler tabellen har, «formen eller innholdet» i prinsipp 7, og at setningen om flere grunner er strøket fordi den følger av prinsipp 1.
 
 | Forløp | Fasiten | Kilden |
 | --- | --- | --- |

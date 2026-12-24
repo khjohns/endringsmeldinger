@@ -12,7 +12,7 @@ En *innsigelse* er her byggherrens utsagn om at et varsel kom for sent. En *krav
 
 1. **Et varsel gjelder én ting etter én bestemmelse.** Gjelder ett brev to ting eller to bestemmelser, er det to varsler. Kravet er selv varselet når totalentreprenøren ikke viser til et annet.
 
-2. **Totalentreprenøren sier hvilket varsel kravet bygger på,** i hver versjon og for hver kravpost. Skjemaet fyller ut det totalentreprenøren sist viste til for kravposten etter den samme bestemmelsen.
+2. **Totalentreprenøren sier hvilket varsel kravet bygger på,** i hver versjon og for hver kravpost. Skjemaet fyller ut varselet kravposten sist bygde på etter den samme bestemmelsen.
 
 3. **Svaret følger varselet, og står til byggherren sier noe annet.** Byggherren sier at varselet kom i tide eller for sent, og kan si det før svaret på kravet. Svaret gjelder kravpostene som bygger på varselet, også nye, i en ny versjon og etter et trekk. Byggherren kan si at innsigelsen bare gjelder noen av kravpostene, eller at det ikke er varslet, for eksempel fordi trekket av påberopelsen også gjaldt varselet. Det er et forbehold, ikke en innsigelse, og en innsigelse fra før står. Er svaret avgrenset, eller går det ikke fram hva varselet gjelder, gjelder svaret bare kravpostene byggherren har nevnt, til byggherren nevner flere. Et brev som ikke nevner innsigelsen, endrer den ikke.
 
