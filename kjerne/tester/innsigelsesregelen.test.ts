@@ -917,6 +917,31 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
     }
   );
 
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: etter to ja for en kravpost som ikke sto i det første svaret, har innsigelsen brevet med varselet det svaret gjaldt',
+    (hjemmel) => {
+      const f = forloep(hjemmel);
+      f.krav(med('P1'));
+      const dokument = f.svar({ P1: 'for sent' });
+      f.krav(med('P1', 'P2'));
+      f.svar({ P1: 'for sent', P2: 'for sent' });
+      f.krav({ P1: 'varselet', P2: 'annet varsel' });
+      f.svar({ P1: 'for sent', P2: 'for sent' });
+      const u = f.s.u();
+      const brevet = u.elementer[f.varsler[0]].hendelse;
+      expect(
+        tidligereInnsigelser(sakenNaa(u), 'vederlag').map((x) => [
+          f.navnet(x.gjelder),
+          x.dokument,
+          x.motBrevet,
+        ])
+      ).toEqual([
+        ['P1', dokument, brevet],
+        ['P2', dokument, brevet],
+      ]);
+    }
+  );
+
   it.each(FELLESBESTEMMELSENE)(
     '§ %s: en innsigelse byggherren har gjentatt, vises med brevet og dagen den først ble gjort gjeldende',
     (hjemmel) => {

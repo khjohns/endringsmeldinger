@@ -13240,8 +13240,11 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innsigelsen vises med brevet for varselet byggherren sist svarte på, ikke det den først gjaldt (VS-U137 punkt 11)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['        ?.varsel ?? varsel;\n', '        ?.varsel && varsel;\n']],
-    mal: ['§ 34.3.3: etter et ja mot et annet varsel fra før innsigelsen'],
+    endringer: [['foerst, mot, sier:', 'foerst, sier:']],
+    mal: [
+      '§ 34.3.3: etter et ja mot et annet varsel fra før innsigelsen',
+      '§ 34.4: etter to ja for en kravpost som ikke sto i det første svaret',
+    ],
   },
 ];
 /** En kopi av arbeidstreet. */

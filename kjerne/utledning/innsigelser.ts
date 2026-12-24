@@ -70,6 +70,8 @@ interface Uttalelsen extends VarseletOgFristen {
   sier: 'for_sent' | 'i_tide' | 'gjelder_ikke' | 'uavklart';
   /** Svaret det først ble sagt i. */
   foerst: SvaretIRekken;
+  /** Varselet svaret `foerst` gjaldt. Et ja mot et annet varsel endrer det ikke. */
+  mot: string;
   /** Svaret det sist ble sagt i. */
   sist: SvaretIRekken;
 }
@@ -177,7 +179,7 @@ function uttalelsen(
   const { s, dag, lagtTil } = svaret;
   const standpunktet = standpunktetTil(s, v);
   const vurdert = vurderingen(foer, v);
-  const her = { ...v, foerst: svaret, sist: svaret };
+  const her = { ...v, foerst: svaret, mot: v.varsel, sist: svaret };
   if (!standpunktet) {
     return !vurdert && !sagtOm(foer, v) && avgrensetTilAndre(v, forSent)
       ? { ...her, sier: 'gjelder_ikke' }
@@ -188,9 +190,10 @@ function uttalelsen(
       return null;
     return { ...her, foerst: sagtITide(foer, v)?.foerst ?? svaret, sier: 'i_tide' };
   }
-  const foerst = vurdert?.innsigelsen.foerst;
-  const bevares = foerst && !(vurdert.utfall === 'ta_stilling' && gittEtter(p, v, foerst));
-  return { ...her, foerst: bevares ? foerst : svaret, sier: 'for_sent' };
+  const bevares =
+    vurdert && !(vurdert.utfall === 'ta_stilling' && gittEtter(p, v, vurdert.innsigelsen.foerst));
+  const { foerst, mot } = bevares ? vurdert.innsigelsen : her;
+  return { ...her, foerst, mot, sier: 'for_sent' };
 }
 
 /** Uttalelsen `ny` erstatter `x`: den siste gjelder (VS-U137 punkt 4). */
@@ -241,6 +244,7 @@ function detSomErSagt(p: SakenPaaDagen, spor: Spor): Uttalelsen[] {
       ...x,
       sier,
       foerst: svaret,
+      mot: x.varsel,
       sist: svaret,
     });
     const foer = sagt
@@ -352,13 +356,6 @@ export function tidligereInnsigelser(
       !iBruk.some((y) => sammeInnsigelse(x, y)) &&
       sagt.findIndex((y) => erInnsigelse(y) && sammeInnsigelse(x, y)) === i
   );
-  // Etter et ja mot et annet varsel er `gjort.varsel` et annet enn det brevet gjaldt (VS-U137 punkt 11).
-  const motBrevet = ({ varsel, post, hjemmel, foerst }: Uttalelsen): string | null => {
-    const mot =
-      p.saken.varsleneVedSvaret[foerst.s.id].find((x) => x.hjemmel === hjemmel && x.post === post)
-        ?.varsel ?? varsel;
-    return mot === post ? null : p.saken.elementer[mot].hendelse;
-  };
   const vist = (
     v: Varselet & { gjelder: string },
     gjort: Uttalelsen,
@@ -376,7 +373,7 @@ export function tidligereInnsigelser(
             ? null
             : 'gir_opp',
     dag: gjort.foerst.dag,
-    motBrevet: motBrevet(gjort),
+    motBrevet: gjort.mot === gjort.post ? null : p.saken.elementer[gjort.mot].hendelse,
     gjortGjeldendeFor: p.saken.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
       x.post !== null &&
       (sammeVarsel(x, gjort) || x.post === gjort.post) &&
