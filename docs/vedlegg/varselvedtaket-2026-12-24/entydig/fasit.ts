@@ -12,11 +12,13 @@ export interface Rad {
   merknad?: string;
 }
 const X = (versjon: string, paaNytt?: true): Sagt => ({ hva: 'påberoper', versjon, ...(paaNytt ? { paaNytt } : {}) });
-const K = (versjon: string, beloep: number): Sagt => ({ hva: 'krever', spor: 'vederlag', versjon, poster: [{ id: 'P', beloep, varsler: [`34.1.2:${versjon}`] }] });
-const F = (versjon: string, beloep: number): Sagt => ({ hva: 'krever', spor: 'frist', versjon, poster: [{ id: 'P', beloep, varsler: [`33.4:${versjon}`] }] });
+const K = (versjon: string, beloep: number): Sagt => ({ hva: 'krever', spor: 'vederlag', versjon, poster: [{ id: 'P', krevd: beloep, varsler: [`34.1.2:${versjon}`] }] });
+const F = (versjon: string, beloep: number): Sagt => ({ hva: 'krever', spor: 'frist', versjon, poster: [{ id: 'P', krevd: beloep, varsler: [`33.4:${versjon}`] }] });
 const trekker = (versjon: string): Sagt => ({ hva: 'trekker', versjon });
 const om = (versjon: string, svar: 'ja' | 'nei' | 'frafaller'): Sagt => ({ hva: 'svarer', om: { forholdet: versjon }, svar });
 const svar = (versjon: string, beloep: number): Sagt => ({ hva: 'svarer', om: { versjon, post: 'P', forutsetter: [] }, svar: beloep });
+const TO_POSTER: Sagt = { hva: 'krever', spor: 'vederlag', versjon: 'K1', poster: [{ id: 'P', krevd: 200, varsler: ['34.1.2:K1'] }, { id: 'Q', krevd: 100, varsler: ['34.1.2:K1'] }] };
+const svarQ = (versjon: string, beloep: number): Sagt => ({ hva: 'svarer', om: { versjon, post: 'Q', forutsetter: [] }, svar: beloep });
 const godtarNei = (versjon: string, svaret?: string): Sagt => ({ hva: 'godtar', om: { forholdet: versjon }, ...(svaret ? { svaret } : {}) });
 const godtar = (versjon: string): Sagt => ({ hva: 'godtar', om: { versjon, post: 'P', forutsetter: [] } });
 const avBH = (s: Sagt) => s.hva === 'svarer' || s.hva === 'gir endringsordre';
@@ -55,5 +57,14 @@ export const FASIT: Rad[] = [
   { nr: 26, navn: 'Kravet etter aksepten trekkes', kilde: 'OV-U147, SL-28', brev: brev([110, X('X1')], [210, om('X1', 'nei')], [220, godtarNei('X1')], [301, K('K1', 300)], [310, trekker('K1')]), vedtak: [LUKKET] },
   { nr: 27, navn: 'Totalentreprenøren angrer samme dag', kilde: 'ikke vedtatt. SL-08 gjelder et krav uten en ny påberopelse', brev: brev(...AKSEPT, [220, X('X2', true), K('K2', 300)]), vedtak: null, hypotesen: ['venter på svar', ['K2', null, null], true] },
   { nr: 28, navn: 'Byggherren godtar kravet', kilde: 'KA-U88 punkt 1', brev: brev([110, X('X1')], [201, K('K1', 300)], [205, om('X1', 'ja'), svar('K1', 300)]), vedtak: [['godkjent', ['K1', 300, 300], true]] },
+  // Rad 30 til 37 prøver B: hva skjer med det partene sier etter at avslaget er godtatt? Skrevet før modellen ble endret.
+  { nr: 30, navn: 'Totalentreprenøren godtar byggherrens beløp etter aksepten', kilde: 'ikke vedtatt', brev: brev(...AKSEPT, [301, om('X1', 'ja'), svar('K1', 250)], [305, godtar('K1')]), vedtak: null, hypotesen: ['godkjent', ['K1', 250, 250], true], merknad: 'Det siste totalentreprenøren selv har sagt om kravet, er at de godtar 250' },
+  { nr: 31, navn: 'Byggherren godtar hele kravet etter aksepten', kilde: 'OV-U146 punkt 1 og 2', brev: brev(...AKSEPT, [301, om('X1', 'ja'), svar('K1', 300)]), vedtak: [['godkjent', ['K1', 300, 300], true], ['godkjent', null, true]], merknad: 'Som rad 3' },
+  { nr: 32, navn: 'Et beløp fra før aksepten godtas etter byggherrens ja', kilde: 'ikke vedtatt', brev: brev([110, X('X1')], [201, K('K1', 300)], [210, om('X1', 'nei'), svar('K1', 200)], [220, godtarNei('X1')], [301, om('X1', 'ja')], [302, godtar('K1')]), vedtak: null, hypotesen: ['godkjent', ['K1', 200, 200], true], merknad: 'Byggherren har ikke sagt noe annet enn 200' },
+  { nr: 33, navn: 'Beløpet og avslaget godtas samme dag', kilde: 'OV-U144 punkt 2, som SL-08', brev: brev([110, X('X1')], [201, K('K1', 300)], [210, om('X1', 'nei'), svar('K1', 200)], [220, godtarNei('X1'), godtar('K1')]), vedtak: [LUKKET] },
+  { nr: 34, navn: 'Beløpet godtas etter aksepten, uten at byggherren har sagt ja til forholdet', kilde: 'ikke vedtatt', brev: brev(...AKSEPT, [301, svar('K1', 250)], [302, godtar('K1')]), vedtak: null, hypotesen: ['enige om avslaget', ['K1', 250, 250], true], merknad: 'Som rad 5: Kravet står, men forholdet er fortsatt avslått' },
+  { nr: 35, navn: 'Bare den ene kravposten godtas etter aksepten', kilde: 'ikke vedtatt', brev: brev([110, X('X1')], [201, TO_POSTER], [210, om('X1', 'nei')], [220, godtarNei('X1')], [301, om('X1', 'ja'), svar('K1', 150), svarQ('K1', 50)], [302, godtar('K1')]), vedtak: null, hypotesen: ['godkjent', ['K1', 150, 150], true], merknad: 'Den andre kravposten er ikke nevnt av totalentreprenøren og er fortsatt frafalt' },
+  { nr: 36, navn: 'Et svar på det gamle kravet godtas etter et nytt krav', kilde: 'KA-U88 punkt 8', brev: brev(...AKSEPT, [301, X('X2', true), K('K2', 280)], [302, svar('K1', 250)], [303, godtar('K1')]), vedtak: [['venter på svar', ['K2', null, null], true]] },
+  { nr: 37, navn: 'Beløpet godtas, og så trekkes påberopelsen', kilde: 'KA-U51 punkt 3 og 4', brev: brev([110, X('X1')], [201, K('K1', 300)], [205, om('X1', 'ja'), svar('K1', 250)], [206, godtar('K1')], [310, trekker('X1')]), vedtak: [['trukket', null, false]] },
   { nr: 29, navn: 'Totalentreprenøren godtar svaret', kilde: 'KA-U88 punkt 6 og 7', brev: brev([110, X('X1')], [201, K('K1', 300), F('F1', 20)], [205, om('X1', 'nei'), svar('K1', 250)], [206, godtar('K1')]), vedtak: [['avslått', ['K1', 250, 250], true, ['F1', null, null]]] },
 ];

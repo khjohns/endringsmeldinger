@@ -2,7 +2,9 @@
 import type { Dag, Varsel } from './format.ts';
 
 export type Spor = 'vederlag' | 'frist';
-export interface Post { id: string; beloep: number; /** Varslene kravposten bygger på. */ varsler: Varsel[] }
+/** Hvordan en kravpost gjøres opp. Et tall er en fast sum eller dager. Etter en beregningsregel er det ikke noe beløp (OV-U115 punkt 2 og 5). */
+export type Oppgjoer = number | 'enhetspriser' | 'justerte enhetspriser' | 'regningsarbeid';
+export interface Post { id: string; krevd: Oppgjoer; /** En opplysning. Ingen definisjon leser den (OV-U115 punkt 19). */ anslag?: number; /** Varslene kravposten bygger på. */ varsler: Varsel[] }
 
 /** Spørsmålet et svar og en godtakelse gjelder. */
 export type Spoersmaal =
@@ -10,7 +12,7 @@ export type Spoersmaal =
   | { forholdet: string }
   /** Kom varselet i tide? Uten `post`: for alle kravpostene som bygger på det, også nye. */
   | { varsel: Varsel; post?: string }
-  /** Hva er beløpet når nøyaktig varslene i `forutsetter` kom for sent? Tom liste: når alle kom i tide. */
+  /** Hvordan skal kravposten gjøres opp når nøyaktig varslene i `forutsetter` kom for sent? Tom liste: når alle kom i tide. */
   | { versjon: string; post: string; forutsetter: Varsel[] };
 
 export type Sagt =
@@ -21,7 +23,7 @@ export type Sagt =
   /** Sier at datoen for et brev som er brukt som varsel, var feil. */
   | { hva: 'retter datoen'; varselbrev: string }
   // 2. Byggherrens svar på ett spørsmål
-  | { hva: 'svarer'; om: Spoersmaal; svar: number | 'ja' | 'nei' | 'frafaller' }
+  | { hva: 'svarer'; om: Spoersmaal; svar: Oppgjoer | 'krever tilbud' | 'ja' | 'nei' | 'frafaller' }
   // 3. Godtakelsen av ett bestemt svar. `svaret` er brevet svaret står i. Uten: det byggherren sist hadde sagt da.
   | { hva: 'godtar'; om: Spoersmaal; svaret?: string }
   // Endringsordren
@@ -38,4 +40,4 @@ export interface Sak {
   aapen: boolean;
   endringsordre: boolean;
 }
-export type KravSvar = null | 'ikke avklart hvilken versjon' | { versjon: string; svar: number | null; avklart: number | null };
+export type KravSvar = null | 'ikke avklart hvilken versjon' | { versjon: string; svar: number | null; /** Summen av de faste summene, når alle kravpostene er avklart. */ avklart: number | null; /** Kravpostene som er avklart uten et beløp. */ utenBeloep?: string[] };
