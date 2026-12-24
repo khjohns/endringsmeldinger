@@ -335,7 +335,7 @@ function aarsaken(
 
 /**
  * Innsigelsene som ikke står mot noen kravpost, og dem byggherren må ta stilling til for en annen
- * kravpost, for tidslinja (VS-U131, VS-U132), med kravpostene de er gjort gjeldende for
+ * kravpost, for tidslinja (VS-U137 punkt 5), med kravpostene de er gjort gjeldende for
  * (`kravpostenIBrevet`), og det som har skjedd med dem.
  */
 export const innsigelserUtenKravpost = (u: Utledning) =>

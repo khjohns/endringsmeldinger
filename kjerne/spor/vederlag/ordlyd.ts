@@ -88,7 +88,7 @@ export const VEDERLAGSLINJENS_ORDLYD = {
     `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} kom for sent${SOM_FOER}`,
   iTide: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom i tide`,
   gittOpp: (hjemmel: Hjemmel) => `innsigelsen mot ${SENT_I_LINJEN[hjemmel]} gitt opp`,
-  /** VS-U132 punkt 3. */
+  /** VS-U137 punkt 12. */
   gjelderIkke: (hjemmel: Hjemmel) =>
     `innsigelsen mot ${SENT_I_LINJEN[hjemmel]} gjelder ikke kravposten`,
   justeringBestridt: (post?: string) =>
@@ -327,7 +327,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     ...(foer ? [' i ', foer] : []),
     ` mot varselet før oppstart av regningsarbeidet${post === null ? '' : ` for ${post}`}.`,
   ],
-  /** VS-U132 punkt 3: innsigelsen er gjort gjeldende for en annen kravpost, og er ikke gitt opp for den. */
+  /** VS-U137 punkt 12: innsigelsen er gjort gjeldende for en annen kravpost, og er ikke gitt opp for den. */
   innsigelsenGjelderIkke: (
     foer: Blankettledd,
     hjemmel: Kravpostvarselhjemmel,
@@ -372,7 +372,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
         : hjemmel === '34.4'
           ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
           : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} kom for sent.`,
-    /** VS-U132 punkt 3. */
+    /** VS-U137 punkt 12. */
     gjelderIkke: (hjemmel: Hjemmel) =>
       `Byggherrens innsigelse etter punkt ${hjemmel} gjelder ikke kravposten.`,
     justeringen: (godtar: boolean, hvis: string | null) =>

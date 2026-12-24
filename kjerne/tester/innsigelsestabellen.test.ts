@@ -129,10 +129,9 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.gir({ P2: IKKE, P3: { staar: nytt } });
   });
 
-  it('IV-50 og IV-51: e-posten legges ikke til før byggherren har tatt stilling til P3. Med et nei er partene enige', () => {
+  it('IV-50 og IV-51: byggherren svarer nei for P3 i e-posten, og partene er enige', () => {
     const { f } = trukket();
     f.krav(med('P2', 'P3'));
-    expect(f.hindrerEpost({}), 'uten svar for P3').not.toBeNull();
     f.svar({ P3: 'i tide' }, true);
     f.gir({ P2: IKKE, P3: IKKE });
     expect(f.enighet()).toBe(true);
@@ -164,19 +163,17 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     }
   );
 
-  it('IV-53: e-posten gjentar innsigelsen for P1, og legges ikke til før byggherren har tatt stilling til P3', () => {
+  it('IV-53: e-posten gjentar innsigelsen for P1 og svarer nei for P3', () => {
     const { f, staar } = trukket();
     f.krav(med('P1', 'P2', 'P3'));
-    expect(f.hindrerEpost({ P1: 'for sent' }), 'uten svar for P3').not.toBeNull();
     f.svar({ P1: 'for sent', P3: 'i tide' }, true);
     expect(f.enighet()).toBe(false);
     f.gir({ P1: staar, P2: IKKE, P3: IKKE });
   });
 
-  it('IV-54: e-posten legges ikke til før byggherren har tatt stilling til fyllingen', () => {
+  it('IV-54: e-posten som svarer nei for fyllingen, legges til', () => {
     const { f } = trukket();
     f.krav(med('P1', 'P2', 'fylling'));
-    expect(f.hindrerEpost({ P1: 'for sent' }), 'uten svar for fyllingen').not.toBeNull();
     expect(f.hindrerEpost({ P1: 'for sent', fylling: 'i tide' })).toBeNull();
   });
 
@@ -330,25 +327,25 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.gir({ P2: IKKE, P3: maa });
   });
 
-  // Raden mangler i kolonnen «Etter». P1 følger VS-U137 punkt 4, og P2 og spuntingen punkt 5 og 10 (E6).
-  // Uklart 2: om spørsmålet viser innsigelsen fra 20. eller 26. oktober. Testen prøver ikke datoen.
-  it('IV-83: byggherren svarer også bare på varselet etter trekket, og må ta stilling til spuntingen og P2 (VS-U137 punkt 5 og 10)', () => {
-    const { f, staar } = trukket();
-    f.svarPaaVarselet();
-    const maa = { maaTaStilling: expect.any(String) };
+  // Raden mangler i kolonnen «Etter». P1 følger VS-U137 punkt 4, spuntingen punkt 5 og P2 punkt 12.
+  it('IV-83: byggherren svarer også bare på varselet etter trekket, og må ta stilling til spuntingen med den første datoen og P2 med den nye', () => {
+    const { f, staar, maa } = trukket();
+    const nytt = f.svarPaaVarselet();
     f.krav(med('spunting'));
     f.gir({ spunting: maa });
     f.krav(med('spunting', 'P1', 'P2'));
-    f.gir({ spunting: maa, P1: staar, P2: maa });
+    f.gir({ spunting: maa, P1: staar, P2: { maaTaStilling: nytt } });
+    f.svar({ P1: 'for sent', spunting: 'for sent', P2: 'for sent' });
+    f.gir({ spunting: staar, P1: staar, P2: { staar: nytt } });
   });
 
-  it('IV-79: innsigelsen i svaret bare på varselet er gitt opp for alle kravpostene', () => {
+  it('IV-79: byggherren svarer nei for alle kravpostene, og må ta stilling til P4 med det samme varselet (VS-U137 punkt 5 og 12)', () => {
     const f = forloep(hjemmel);
-    f.svarPaaVarselet();
+    const brev = f.svarPaaVarselet();
     f.krav(med('P1', 'P2', 'fylling'));
     f.svar({ P1: 'i tide', P2: 'i tide', fylling: 'i tide' });
     f.krav(med('P1', 'P2', 'fylling', 'P4'));
-    f.gir({ P1: IKKE, P2: IKKE, fylling: IKKE, P4: IKKE });
+    f.gir({ P1: IKKE, P2: IKKE, fylling: IKKE, P4: { maaTaStilling: brev } });
   });
 
   it('IV-80: innsigelsen i svaret bare på varselet er gitt opp bare for P1, og byggherren må ta stilling til P4 (IM-07)', () => {
@@ -462,18 +459,6 @@ describe.each(HJEMLER)(
     );
   }
 );
-
-// Uklart 1: VS-U137 punkt 7 gjelder bare punkt 34.4, og punkt 8 bare et svar som er lagt til. Enten må
-// byggherren ta stilling til P2, fordi grunnen er ukjent (punkt 2 og 5), eller så gjelder innsigelsen ikke
-// P2, som i IV-34. Testen prøver bare det begge lesningene gir.
-it('uklart 1: byggherren svarer fra løsningen etter § 34.3.3 og nevner bare P1. Innsigelsen står mot P1, og ikke av seg selv mot P2', () => {
-  const f = forloep('34.3.3');
-  f.krav(med('P1', 'P2'));
-  const dokument = f.svar({ P1: 'for sent' });
-  f.krav(med('P1', 'P2'));
-  const staar = innsigelseneFoer(sakenNaa(f.s.u()), 'vederlag');
-  expect(staar.map((i) => [f.navnet(i.gjelder), i.dokument])).toEqual([['P1', dokument]]);
-});
 
 it('IV-81: innsigelsen etter § 34.3.3 sto i svaret bare på varselet i kravet, for P1. For P2 er den ikke avklart (IM-70)', () => {
   const kravetErVarselet = () => {

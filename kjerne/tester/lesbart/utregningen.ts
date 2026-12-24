@@ -410,7 +410,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'utsagn',
     'varslet_i_tide hovedkrav_varslet_i_tide',
   ],
-  // VS-U132 punkt 2.
+  // VS-U137 punkt 10.
   [
     'regler/vederlag.ts',
     'regelsett',

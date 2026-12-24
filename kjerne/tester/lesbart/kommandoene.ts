@@ -771,7 +771,7 @@ export const KOMMANDOENE: Lesbar[] = [
   // VS-U77 punkt 9 og 12, OV-U115 punkt 25: et svar som ikke sier noe om varselet der
   // innsigelsen står, gir ikke sammenfall (#2316).
   ['frosset/standpunkt.ts', 'frosset', 'sammenfallet', ['frosset/frysing.ts:beslutningsgrunnlag']],
-  // VS-U132 punkt 4: heller ikke når byggherren må ta stilling for en kravpost og svaret tier.
+  // VS-U137 punkt 8: heller ikke når byggherren må ta stilling for en kravpost og svaret tier.
   [
     'frosset/standpunkt.ts',
     'relasjon',

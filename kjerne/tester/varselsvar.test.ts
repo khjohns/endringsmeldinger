@@ -968,7 +968,7 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     expect(paa(foerste)?.melding).toBe('Serveren regner ut resultat=avslaatt, godkjent_beloep=0.');
   });
 
-  it('en innsigelse som først står i svaret på kravet, gis opp i svaret på den neste versjonen, og brevet sier det (VS-U130, VS-U108)', () => {
+  it('en innsigelse som først står i svaret på kravet, gis opp i svaret på den neste versjonen, og brevet sier det (VS-U137 punkt 3, VS-U108)', () => {
     const s = medInnsigelsen('34.1.2', false);
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', false)));
     const { brevnummer } = s.journal.at(-1)!.data as { brevnummer: number };

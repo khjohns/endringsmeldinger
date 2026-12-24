@@ -1,7 +1,7 @@
 /**
  * Hvilket eldre krav som er varselet for en kravpost, lest i brevet, kommandoen, utledningen og
  * visningen (#2766). Kildene for hva som er riktig, er VS-U96 punkt 22, 23 og 38 (som samler
- * OV-U120), VS-U113, VS-U114, MM-U50, MM-U63 og MM-U64, og arbeidsvalgene A1, A2 og A3 i #2509.
+ * OV-U120), VS-U113, VS-U114, MM-U50, MM-U63 og VS-U137, og arbeidsvalgene A1, A2 og A3 i #2509.
  *
  * Testene prøver riktig utfall, og hver kontrollsak skiller seg bare i ett felt. Punkt 3 og 4 følger
  * VS-U113 og VS-U114. Testene med «fastholder» fastholder dagens utfall.
@@ -158,7 +158,7 @@ describe('punkt 1 i #2766: rekkefølgen mellom de eldre kravene etter en retting
   });
 });
 
-describe('punkt 1 i #2766: et eldre krav lagt til etter kravet (A1 og A2 i #2509, MM-U64)', () => {
+describe('punkt 1 i #2766: et eldre krav lagt til etter kravet (A1 og A2 i #2509, VS-U137 punkt 6)', () => {
   /** K1 lagt til med P1 til fast sum, K4 fra løsningen med P1 som regningsarbeid, så K2 lagt til. */
   function medEldreKravEtterKravet() {
     const s = sak();
@@ -179,7 +179,7 @@ describe('punkt 1 i #2766: et eldre krav lagt til etter kravet (A1 og A2 i #2509
     expect(u.spor.vederlag.gjeldendeKrav!.id).toBe(k4);
   });
 
-  it('utledningen, visningen og `varseletForKravposten` har K2 som varselet nå (A2, MM-U64)', () => {
+  it('utledningen, visningen og `varseletForKravposten` har K2 som varselet nå (A2, VS-U137 punkt 6)', () => {
     const { s, k2, k4 } = medEldreKravEtterKravet();
     const u = s.u();
     expect(iEldreKrav(u)).toEqual([dokumentet(u, k2)]);

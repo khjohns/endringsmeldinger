@@ -369,7 +369,7 @@ export function innsigelsenFoer(
 }
 
 /**
- * VS-U132 punkt 3: standpunktet `p` sier om innsigelsen for en annen kravpost også gjelder denne, så «i
+ * VS-U137 punkt 12: standpunktet `p` sier om innsigelsen for en annen kravpost også gjelder denne, så «i
  * tide» er ikke at byggherren gir den opp.
  */
 export const gjelderAnnenKravpost = (

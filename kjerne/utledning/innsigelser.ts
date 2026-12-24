@@ -59,7 +59,8 @@ interface VarseletOgFristen extends Varselet {
 
 /** Det siste byggherren har sagt om et varsel, for kravposten når varselet er for en. */
 interface Uttalelsen extends VarseletOgFristen {
-  sier: 'for_sent' | 'i_tide' | 'gjelder_ikke';
+  /** `uavklart`: innsigelsen er gjort mot varselet etter at byggherren sa at den ikke gjaldt kravposten. */
+  sier: 'for_sent' | 'i_tide' | 'gjelder_ikke' | 'uavklart';
   /** Svaret det først ble sagt i, med datoen og plassen til det. */
   foerst: { dokument: string; dag: string; nr: number };
   /** Svaret det sist ble sagt i. */
@@ -104,8 +105,15 @@ const gjelderHverKravpost = (v: Varselet): boolean =>
  */
 function vurderingen(sagt: readonly Uttalelsen[], v: VarseletOgFristen): Vurderingen | null {
   const omVarselet = sagt.find((x) => sammeVarsel(x, v) && sammeFrist(x, v));
-  if (omVarselet)
-    return omVarselet.sier === 'for_sent' ? { utfall: 'staar', innsigelsen: omVarselet } : null;
+  switch (omVarselet?.sier) {
+    case 'for_sent':
+      return { utfall: 'staar', innsigelsen: omVarselet };
+    case 'uavklart':
+      return { utfall: 'ta_stilling', innsigelsen: omVarselet };
+    case 'i_tide':
+    case 'gjelder_ikke':
+      return null;
+  }
   const [innsigelsen] = sagt
     .filter((x) => x.sier === 'for_sent' && (sammeVarsel(x, v) || sammeFrist(x, v)))
     .sort((a, b) => a.foerst.nr - b.foerst.nr);
@@ -115,17 +123,10 @@ function vurderingen(sagt: readonly Uttalelsen[], v: VarseletOgFristen): Vurderi
 
 /**
  * Svaret sier ikke noe om varselet for kravposten `v`, men gjør innsigelse mot det for en annen. Da gjelder
- * den ikke `v` (VS-U137 punkt 7). Etter § 34.3.3 er det bare avklart i et svar på kravet fra løsningen, der
- * byggherren velger omfanget (punkt 8).
+ * den ikke `v` (VS-U137 punkt 7).
  */
-const avgrensetTilAndre = (
-  { s, lagtTil }: SvaretFoer,
-  v: Varselet,
-  forSent: readonly Varselet[]
-): boolean =>
-  v.post !== null &&
-  forSent.some((x) => sammeVarsel(x, v)) &&
-  (v.hjemmel === '34.4' || !(lagtTil || s.bareVarselet));
+const avgrensetTilAndre = (v: Varselet, forSent: readonly Varselet[]): boolean =>
+  v.hjemmel === '34.4' && forSent.some((x) => sammeVarsel(x, v));
 
 /** Standpunktet til varselet `v` i svaret. */
 const standpunktetTil = (s: Svar, v: Varselet) =>
@@ -135,6 +136,12 @@ const standpunktetTil = (s: Svar, v: Varselet) =>
       x.hjemmel === v.hjemmel &&
       x.gjelder === (v.post ?? v.varsel)
   ) as { iTide: boolean } | undefined;
+
+const brevet = ({ s, dag }: Pick<SvaretFoer, 's' | 'dag'>, nr: number): Uttalelsen['foerst'] => ({
+  dokument: s.dokument,
+  dag,
+  nr,
+});
 
 /** Det svaret sier om varselet `v`, lest mot det byggherren hadde sagt før, eller `null`. */
 function uttalelsen(
@@ -147,10 +154,10 @@ function uttalelsen(
   const { s, dag, lagtTil } = svaret;
   const standpunktet = standpunktetTil(s, v);
   const vurdert = vurderingen(foer, v);
-  const her = { ...v, foerst: { dokument: s.dokument, dag, nr }, sist: svaret };
+  const her = { ...v, foerst: brevet({ s, dag }, nr), sist: svaret };
   if (!standpunktet) {
     const sagt = foer.some((x) => sammeVarsel(x, v) && sammeFrist(x, v));
-    return !vurdert && !sagt && avgrensetTilAndre(svaret, v, forSent)
+    return !vurdert && !sagt && avgrensetTilAndre(v, forSent)
       ? { ...her, sier: 'gjelder_ikke' }
       : null;
   }
@@ -168,13 +175,19 @@ function uttalelsen(
 }
 
 /** Uttalelsen `ny` erstatter `x`: den siste gjelder (VS-U137 punkt 4). */
-const erstatter = (ny: Uttalelsen, x: Uttalelsen): boolean => {
-  if (sammeVarsel(ny, x) && ny.post === x.post) return true;
-  if (ny.post !== null) return false;
-  return ny.sier === 'i_tide'
-    ? sammeVarsel(ny, x) || sammeFrist(ny, x)
-    : sammeVarsel(ny, x) && x.sier !== 'for_sent';
-};
+const erstatter = (ny: Uttalelsen, x: Uttalelsen): boolean =>
+  (sammeVarsel(ny, x) && ny.post === x.post) ||
+  (ny.post === null && ny.sier === 'i_tide' && (sammeVarsel(ny, x) || sammeFrist(ny, x)));
+
+/**
+ * Innsigelsen `ny` er gjort mot varselet etter at byggherren sa at den ikke gjaldt kravposten i `x`. For den
+ * er den fremsatt på nytt (VS-U137 punkt 12).
+ */
+const fremsettesPaaNytt = (ny: Uttalelsen, x: Uttalelsen): boolean =>
+  ny.post === null &&
+  ny.sier === 'for_sent' &&
+  sammeVarsel(ny, x) &&
+  (x.sier === 'i_tide' || x.sier === 'gjelder_ikke');
 
 /**
  * Det siste byggherren har sagt om hvert varsel i sporet, i svarene med virkning sendt til og med dagen, i rekkefølgen
@@ -193,7 +206,14 @@ function detSomErSagt(p: SakenPaaDagen, spor: Spor): Uttalelsen[] {
     }));
     const forSent = varslene.filter((v) => standpunktetTil(svaret.s, v)?.iTide === false);
     const nye = varslene.flatMap((v) => uttalelsen(svaret, nr, v, sagt, forSent) ?? []);
-    sagt = [...sagt.filter((x) => !nye.some((ny) => erstatter(ny, x))), ...nye];
+    const staar = sagt
+      .filter((x) => !nye.some((ny) => erstatter(ny, x)))
+      .map((x) =>
+        nye.some((ny) => fremsettesPaaNytt(ny, x))
+          ? { ...x, sier: 'uavklart' as const, foerst: brevet(svaret, nr), sist: svaret }
+          : x
+      );
+    sagt = [...staar, ...nye];
   }
   return sagt;
 }
@@ -354,7 +374,9 @@ export function innsigelserUtenKravpost(paaDagen: SakenPaaDagen): InnsigelseUten
   if (!kravet) return [];
   const { sagt, varslene } = lest(paaDagen, 'vederlag', kravet.id);
   const iKravet = varslene.filter((v) => v.post !== null);
-  const forSent = sagt.filter((x) => x.sier === 'for_sent' && erKravpostvarselhjemmel(x.hjemmel));
+  const forSent = sagt.filter(
+    (x) => (x.sier === 'for_sent' || x.sier === 'uavklart') && erKravpostvarselhjemmel(x.hjemmel)
+  );
   const sammeInnsigelse = (x: Uttalelsen) =>
     forSent.filter((y) => sammeVarsel(x, y) && x.foerst.dokument === y.foerst.dokument);
   return forSent.flatMap((x) => {
@@ -372,7 +394,7 @@ export function innsigelserUtenKravpost(paaDagen: SakenPaaDagen): InnsigelseUten
         hjemmel: hjemmel as Kravpostvarselhjemmel,
         varsel,
         dokument: foerst.dokument,
-        poster: uttalelsene.flatMap((y) => y.post ?? []),
+        poster: uttalelsene.flatMap((y) => (y.sier === 'for_sent' ? (y.post ?? []) : [])),
         viserTil: iKravet
           .filter((v) => sammeVarsel(v, x))
           .map((v) => {

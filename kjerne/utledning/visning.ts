@@ -297,7 +297,7 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
 
 /**
  * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder
- * (VS-U132 punkt 3), med brevet innsigelsen står i, lest av saken slik den var da brevet ble laget
+ * (VS-U137 punkt 12), med brevet innsigelsen står i, lest av saken slik den var da brevet ble laget
  * (MM-U50).
  */
 export function innsigelsenGjelderIkke(

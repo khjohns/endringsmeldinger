@@ -69,8 +69,8 @@ export interface Aarsakslinje {
 }
 
 /**
- * Linja for en innsigelse som ikke står mot noen kravpost (VS-U131), eller som byggherren må ta stilling
- * til om også gjelder en annen kravpost (VS-U132).
+ * Linja for en innsigelse som ikke står mot noen kravpost (VS-U137 punkt 5), eller som byggherren må ta stilling
+ * til om også gjelder en annen kravpost (VS-U137 punkt 10).
  */
 export interface Innsigelseslinje {
   noekkel: string;

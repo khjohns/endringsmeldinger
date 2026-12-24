@@ -864,7 +864,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'gjelder hjemmel dokument',
     ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
   ],
-  // VS-U132 punkt 3: linja sier at innsigelsen for en annen kravpost ikke gjelder denne.
+  // VS-U137 punkt 12: linja sier at innsigelsen for en annen kravpost ikke gjelder denne.
   [
     'InnsigelseFoer',
     'relasjon',

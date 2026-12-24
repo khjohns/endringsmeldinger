@@ -276,7 +276,7 @@ export const oppgivelsestekst = haerdet(
   (hjemmel: SvarbarVarselhjemmel, brev: Brevref, du: boolean, post?: string) =>
     `${du ? 'Du' : stor(PARTEN.BH)} gir opp innsigelsen i ${brevref(brev)} om at ${innsigelsesordene(hjemmel, { post, henvisning: !du || hjemmel !== '34.4' })}`
 );
-/** VS-U132 punkt 3: innsigelsen fra `brev` for en annen kravpost gjelder ikke `post`. */
+/** VS-U137 punkt 12: innsigelsen fra `brev` for en annen kravpost gjelder ikke `post`. */
 export const gjelderIkkeTekst = haerdet(
   (brev: Brevref, post: string) => `Innsigelsen i ${brevref(brev)} gjelder ikke ${post}`
 );

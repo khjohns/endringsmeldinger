@@ -143,7 +143,7 @@
         )?.vilkaar ?? []);
 
   const uavklarte = $derived(uavklarteForPostene(u));
-  /** VS-U132 punkt 3: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
+  /** VS-U137 punkt 12: «i tide» sier at innsigelsen for en annen kravpost ikke gjelder denne. */
   const standpunktteksten = (s: Standpunkt): string => {
     const post =
       s.art === 'rettidighet' && s.iTide

@@ -880,7 +880,7 @@ const etter344 = (innsigelsene: readonly InnsigelseFoer[]): Set<string> =>
   new Set(innsigelsene.flatMap((x) => (x.hjemmel === '34.4' ? [x.gjelder] : [])));
 
 /**
- * VS-U63, VS-U132 punkt 3: kravpostene svaret kan si «i tide» for etter § 34.4, fordi innsigelsen står, eller
+ * VS-U63, VS-U137 punkt 12: kravpostene svaret kan si «i tide» for etter § 34.4, fordi innsigelsen står, eller
  * fordi byggherren må ta stilling til om den også gjelder kravposten.
  */
 const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
@@ -893,7 +893,7 @@ const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
  * Det i svaret som strider mot byggherrens tidligere svar i vederlaget (`svarsperre`): en
  * oppgivelse etter § 34.4 uten en innsigelse å gi opp (VS-U63), og et svar fra løsningen som ikke
  * sier noe om varselet der innsigelsen står (VS-U80), eller der byggherren må ta stilling til om den
- * også gjelder kravposten (VS-U132 punkt 2).
+ * også gjelder kravposten (VS-U137 punkt 10).
  */
 function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null {
   const sendt = p.dag;
@@ -1529,7 +1529,7 @@ const iSaerskilt = (
  * Spørsmålene regelen stiller i utkastet (`stilteSpoersmaal` og `stiltIKravposten`, #2279), og de
  * som er påkrevd og ubesvart (`ubesvarteSpoersmaal` og `ubesvartIKravposten`, #2025): varselet
  * etter § 34.1.2 først, så postene i kravets rekkefølge og posten etter § 34.1.3 annet ledd. For
- * kravpostene i `uavklart` er svaret om varselet påkrevd (VS-U132 punkt 2).
+ * kravpostene i `uavklart` er svaret om varselet påkrevd (VS-U137 punkt 10).
  */
 function spoersmaaleneIVederlaget(
   svaret: Vederlagssvar,

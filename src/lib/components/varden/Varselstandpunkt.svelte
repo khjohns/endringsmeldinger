@@ -57,7 +57,7 @@
     hjemmel: SvarbarVarselhjemmel;
     /**
      * Byggherrens siste standpunkt til varselet før svaret, med brevet det står i. `gjaldtIkke` er
-     * betegnelsen på kravposten når brevet sa at innsigelsen for en annen ikke gjelder den (VS-U132 punkt 3).
+     * betegnelsen på kravposten når brevet sa at innsigelsen for en annen ikke gjelder den (VS-U137 punkt 12).
      */
     foer: {
       iTide: boolean;

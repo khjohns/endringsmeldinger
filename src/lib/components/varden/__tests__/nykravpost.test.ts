@@ -1,6 +1,6 @@
 /**
  * Byggherren har gjort innsigelse mot varselet for P1, og en ny kravpost viser til det samme varselet
- * (VS-U132, VS-U133, #3324). Skjemaet spør om innsigelsen også gjelder den, og svaret, visningen av svaret og
+ * (VS-U137 punkt 5, 7 og 22, #3324). Skjemaet spør om innsigelsen også gjelder den, og svaret, visningen av svaret og
  * linja i «Varsler og datoer» sier det byggherren har svart. Radene er IV-34 til IV-83 i
  * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md`.
  */
@@ -178,7 +178,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     });
   });
 
-  it('svaret «nei» sier i brevet at innsigelsen ikke gjelder P2, og ikke at den er gitt opp (VS-U132 punkt 3)', async () => {
+  it('svaret «nei» sier i brevet at innsigelsen ikke gjelder P2, og ikke at den er gitt opp (VS-U137 punkt 12)', async () => {
     const { s } = medNyKravpost(hjemmel);
     const { sendt } = await svarskjemaet(s, hjemmel);
     await radio(NEI);
@@ -189,7 +189,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     expect(brevteksten(s)).toMatch(/Byggherrens innsigelse i .* gjelder ikke P2/);
   });
 
-  it('i et svar som legges til, kan byggherren si at svaret ikke sier noe om varselet (VS-U132 punkt 4)', async () => {
+  it('i et svar som legges til, kan byggherren si at svaret ikke sier noe om varselet (VS-U137 punkt 8)', async () => {
     const { s } = medNyKravpost(hjemmel);
     await svarskjemaet(s, hjemmel, true);
     const [ja, nei, taus] = within(valget()).getAllByRole('radio');
@@ -231,7 +231,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
       ).toBeInTheDocument();
   });
 
-  it('i et nytt svar på det samme kravet er det svart én gang at innsigelsen ikke gjelder P2 (VS-U132 punkt 2 og 3)', async () => {
+  it('i et nytt svar på det samme kravet er det svart én gang at innsigelsen ikke gjelder P2 (VS-U137 punkt 10 og 12)', async () => {
     const { s, svarer } = medNyKravpost(hjemmel);
     svarer('for sent', 'i tide');
     const kjernesak = await kjernesaken(s, 'BH');
@@ -324,7 +324,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
 });
 
 describe.each(HJEMLER)(
-  'utkastet når kravet er endret, etter punkt %s (VS-U132 punkt 2 og 3)',
+  'utkastet når kravet er endret, etter punkt %s (VS-U137 punkt 10 og 12)',
   (hjemmel) => {
     /** Innsigelsen mot det første varselet gjelder P1, og P2 er ny med varselet `nr`. */
     function medToVarsler(nr: 0 | 1) {

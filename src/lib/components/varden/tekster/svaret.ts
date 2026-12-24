@@ -147,7 +147,7 @@ export const SKJEMA = haerdet({
   girOppInnsigelsen: 'Du gir opp innsigelsen.',
   girOppInnsigelsenKnapp: 'Gi opp innsigelsen',
   gjentaInnsigelsenKnapp: 'Gjenta innsigelsen',
-  /** VS-U132 punkt 2 og 3: om innsigelsen for en annen kravpost også gjelder denne. */
+  /** VS-U137 punkt 10 og 12: om innsigelsen for en annen kravpost også gjelder denne. */
   uavklart: {
     /** Teksten før og etter navnet på kravpostene (`kravposter`), som er tom når bare varselet er besvart. */
     innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel, gjaldt: InnsigelsenGjaldt) => {

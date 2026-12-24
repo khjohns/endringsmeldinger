@@ -395,7 +395,7 @@ function leddIVederlaget(
  * Linjen for svaret på et varsel etter § 34.3.3 eller § 34.4 som står alene (VS-U79): standpunktet
  * til varselet og til justeringen. Etter § 34.4 er «i tide» oppgivelsen av innsigelsen (VS-U77
  * punkt 31). Er innsigelsen gjort gjeldende for en annen kravpost (`uavklart`), er «i tide» at den ikke
- * gjelder denne (VS-U132 punkt 3).
+ * gjelder denne (VS-U137 punkt 12).
  */
 function leddISvaretPaaVarselet(
   svar: Svarinnhold,

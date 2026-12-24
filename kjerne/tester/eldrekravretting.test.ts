@@ -253,7 +253,7 @@ describe('hva som var gjeldende, leser datoen som gjaldt den dagen kravet ble se
 
 /**
  * Byggherrens påberopelse av at varselet for P1 kom for sent, når en retting gjør et annet eldre
- * krav til varselet (MM-U64, VS-U96 punkt 37). Forløpet bruker prefikset `krav_irreg`:
+ * krav til varselet (VS-U137 punkt 6). Forløpet bruker prefikset `krav_irreg`:
  * kravet fra løsningen 24.09 (steg 1) har P1 som regningsarbeid, og steg n skrives 23.09 + n dager.
  */
 describe('byggherren må ta stilling når et eldre krav er varselet etter rettingen (VS-U137 punkt 5 og 6)', () => {

@@ -278,13 +278,19 @@ describe('regelen (IM-01 til IM-09)', () => {
     expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
 
-  it('IM-71: en ny e-post legges ikke til før byggherren har tatt stilling til P2 (VS-U137 punkt 10)', () => {
+  it('IM-71: en ny e-post som svarer ja for P2, legges til (VS-U137 punkt 10)', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1', 'P2'));
     f.svar({ P1: 'for sent' }, true);
     f.krav(med('P1', 'P2'));
-    expect(f.hindrerEpost({ P1: 'for sent' })).not.toBeNull();
     expect(f.hindrerEpost({ P1: 'for sent', P2: 'for sent' })).toBeNull();
+  });
+
+  it('IM-07: etter § 34.3.3 nevner svaret fra løsningen bare P1, og byggherren må ta stilling til P2 (VS-U137 punkt 5)', () => {
+    const f = forloep('34.3.3');
+    f.krav(med('P1', 'P2'));
+    const brev = f.svar({ P1: 'for sent' });
+    f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
   });
 
   it('IM-07: etter § 34.4 er P2 en ny kravpost med det samme varselet, og byggherren må ta stilling', () => {
@@ -347,6 +353,28 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
       f.s.send('TE', trekk(FELLES[hjemmel].spor));
       f.s.send('TE', FELLES[hjemmel].krav);
       expect(f.gir()).toEqual({ maaTaStilling: f.dokument });
+    }
+  );
+
+  it.each(['33.4', '34.1.2', '34.1.3'] as const)(
+    'IM-49: en e-post som godkjenner det nye kravet, og ikke sier noe om varselet etter § %s, gir ikke enighet før byggherren har tatt stilling (VS-U137 punkt 18)',
+    (hjemmel) => {
+      const { spor, krav, svar: vurderingene } = FELLES[hjemmel];
+      const omVarselet = {
+        '33.4': 'frist_varsel_ok',
+        '34.1.2': 'hovedkrav_varslet_i_tide',
+        '34.1.3': 'produktivitet_varslet_i_tide',
+      }[hjemmel];
+      const girEnighet = (tier: boolean) => {
+        const { s } = forSent(hjemmel);
+        s.send('TE', trekk(spor));
+        s.send('TE', krav);
+        const v = vurderingene(s, true);
+        s.send('BH', svaret(s, spor, tier ? utenFelt(v, omVarselet) : v, dagenTil(s)));
+        return s.u().spor[spor].enighet !== null;
+      };
+      expect(girEnighet(false), 'forutsetning: kom det i tide, er partene enige').toBe(true);
+      expect(girEnighet(true)).toBe(false);
     }
   );
 

@@ -360,7 +360,7 @@
     const foer = varseletFoer(u, post);
     return foer?.iTide === false ? foer : null;
   };
-  /** VS-U132 punkt 3: svaret sier at innsigelsen for en annen kravpost ikke gjelder denne. */
+  /** VS-U137 punkt 12: svaret sier at innsigelsen for en annen kravpost ikke gjelder denne. */
   const gjelderIkke = (post: Kravpost): string | null => {
     const x = uavklarte.get(post.id);
     return x ? gjelderIkkeTekst(brevet(u, x.dokument)!, post.betegnelse) : null;

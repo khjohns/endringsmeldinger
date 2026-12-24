@@ -74,13 +74,10 @@ export interface Innsigelse {
   /** Byggherren må si om innsigelsen gjelder (VS-U137 punkt 5, 8 og 10). */
   maaTaStilling?: true;
   /**
-   * VS-U137 og tabellen avgjør ikke utfallet, eller hvilket brev det regnes fra. De tilfeldige forløpene
-   * prøver ikke det:
-   * - `dato`: flere innsigelser kan være den byggherren må ta stilling til.
-   * - `utfall`: kravposten fikk et annet varsel før byggherren hadde tatt stilling til den, eller
-   *   byggherren har svart nei for bare noen av kravpostene som har vist til varselet.
+   * Innsigelser mot flere varsler kan være den byggherren må ta stilling til. VS-U137 avgjør ikke hvilket
+   * brev det regnes fra, og de tilfeldige forløpene prøver det ikke.
    */
-  uklart?: 'dato' | 'utfall';
+  uklarDato?: true;
 }
 
 /** Det byggherren kan ta stilling til i én kravversjon, med varselet og det fristen regnes fra. */
@@ -104,7 +101,7 @@ interface Versjon {
 
 interface Fremsatt {
   brev: string;
-  uklart?: Innsigelse['uklart'];
+  uklarDato?: true;
   /** Rekkefølgen brevene ble sendt i. */
   plass: number;
 }
@@ -204,36 +201,22 @@ export function innsigelseneEtterVedtakene(
     `${q.hjemmel} ${q.emne} ${q.varsel}`;
   const eget = (hjemmel: Hjemmel, emne: string | null, varsel: string) =>
     standpunkter.find((s) => s.hjemmel === hjemmel && s.emne === emne && s.varsel === varsel);
-  const hattVarselet = (hjemmel: Hjemmel, emne: string, varsel: string) =>
-    versjoner.some((v) =>
-      v.varslede.some((q) => q.hjemmel === hjemmel && q.emne === emne && q.varsel === varsel)
-    );
   /** Innsigelsen i et svar bare på varselet, sendt etter at byggherren tok stilling til kravposten. */
   const senereOmVarselet = (q: Varslet) => {
     const s = eget(q.hjemmel, null, q.varsel);
     return s?.innsigelse && s.plass > ikkeSpurt.get(noekkel(q))! ? s : null;
   };
-  /** Innsigelsen gjelder kravposten med det forrige varselet, eller byggherren har ikke avklart det. */
-  const gjelderKravposten = (s: Standpunkt, q: Varslet) =>
-    s.emne === q.emne ||
-    (hattVarselet(q.hjemmel, q.emne, s.varsel) &&
-      !eget(q.hjemmel, q.emne, s.varsel) &&
-      !ikkeSpurt.has(noekkel({ ...q, varsel: s.varsel })));
-
-  const fraFlereBrev = (av: readonly Standpunkt[]) =>
-    new Set(av.map((s) => s.innsigelse!.brev)).size > 1 ? 'dato' : undefined;
-
   /** Punkt 3 til 8. `null` når innsigelsen ikke gjelder, eller bare vises. */
   const utfallet = (q: Varslet): Utfall | null => {
-    const gir = (
-      av: readonly Standpunkt[],
-      maa: boolean,
-      uklart?: Innsigelse['uklart']
-    ): Utfall => {
+    const gir = (av: readonly Standpunkt[], maa: boolean): Utfall => {
       const s = [...av].sort((a, b) => a.innsigelse!.plass - b.innsigelse!.plass)[0];
       const { dag, lagtTil } = s;
+      const uklarDato =
+        maa &&
+        av.some((x) => x.varsel !== q.varsel) &&
+        new Set(av.map((x) => x.innsigelse!.brev)).size > 1;
       return {
-        innsigelse: uklart ? { ...s.innsigelse!, uklart } : s.innsigelse!,
+        innsigelse: { ...s.innsigelse!, ...(uklarDato && { uklarDato }) },
         maa,
         dag,
         lagtTil,
@@ -252,26 +235,19 @@ export function innsigelseneEtterVedtakene(
     const motEtAnnet = staaende.filter((s) => {
       if (s.varsel === q.varsel) return false;
       const fra = regnesFra(s, q);
-      return fra === 'det samme' || (fra === 'ukjent' && gjelderKravposten(s, q));
+      // IM-08 og IM-09: er det ukjent, gjelder det en kravpost byggherren har gjort innsigelse for.
+      return fra === 'det samme' || (fra === 'ukjent' && s.emne === q.emne);
     });
     if (motVarselet.length) {
       const staar = motVarselet.filter(
         (s) => regnesFra(s, q) === 'det samme' && !s.uavklartForAndre
       );
       if (staar.length) return gir(staar, false);
-      const sagtNeiForNoen = standpunkter.some(
-        (s) => s.hjemmel === q.hjemmel && s.varsel === q.varsel && s.emne && !s.innsigelse
-      );
-      const bareOmVarselet = motVarselet.every((s) => s.emne === null);
-      if (erKravposthjemmel(q.hjemmel) && bareOmVarselet && sagtNeiForNoen)
-        return gir(motVarselet, true, 'utfall');
-      return gir(motVarselet, true, fraFlereBrev([...motVarselet, ...motEtAnnet]));
+      return gir([...motVarselet, ...motEtAnnet], true);
     }
     // Byggherren har sagt i et svar bare på varselet at det kom i tide.
     if (eget(q.hjemmel, null, q.varsel)) return null;
-    if (!motEtAnnet.length) return null;
-    const avklart = motEtAnnet.some((s) => regnesFra(s, q) === 'det samme' || s.emne === q.emne);
-    return gir(motEtAnnet, true, avklart ? fraFlereBrev(motEtAnnet) : 'utfall');
+    return motEtAnnet.length ? gir(motEtAnnet, true) : null;
   };
 
   type Om = Pick<Standpunkt, 'hjemmel' | 'emne' | 'varsel' | 'grunn' | 'uavklartForAndre'>;
@@ -364,15 +340,6 @@ export function innsigelseneEtterVedtakene(
         !svar.bareVarselet || versjoner.some((v) => v.id === q.varsel && v.poster.includes(q.emne));
       if (stoIBrevet) ikkeSpurt.set(noekkel(q), plass);
     }
-    // VS-U96 punkt 10 og 33: den er gitt opp når den er det for hver kravpost som har vist til varselet.
-    for (const { hjemmel, varsel } of gittOpp) {
-      const motVarselet = eget(hjemmel, null, varsel);
-      const postene = til.flatMap((v) =>
-        v.varslede.filter((q) => q.hjemmel === hjemmel && q.varsel === varsel).map((q) => q.emne)
-      );
-      if (postene.every((x) => eget(hjemmel, x, varsel)?.innsigelse === null) && motVarselet)
-        motVarselet.innsigelse = null;
-    }
   };
 
   sendt.forEach((h, plass) => {
@@ -445,8 +412,13 @@ export function innsigelseneEtterVedtakene(
       const x = utfallet(q);
       if (!x) return [];
       const gjelder = erKravposthjemmel(q.hjemmel) ? q.emne : q.varsel;
-      const { brev, uklart } = x.innsigelse;
-      const rad: Innsigelse = { hjemmel: q.hjemmel, gjelder, brev, ...(uklart ? { uklart } : {}) };
+      const { brev, uklarDato } = x.innsigelse;
+      const rad: Innsigelse = {
+        hjemmel: q.hjemmel,
+        gjelder,
+        brev,
+        ...(uklarDato && { uklarDato }),
+      };
       return [x.maa ? { ...rad, maaTaStilling: true } : rad];
     });
 }

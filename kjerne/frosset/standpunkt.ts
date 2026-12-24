@@ -76,7 +76,7 @@ export interface InnsigelseFoer {
 
 /**
  * Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`), og `uavklart`: innsigelsene byggherren
- * må ta stilling til om også gjelder en annen kravpost (`uavklarteInnsigelser`, VS-U132 punkt 2).
+ * må ta stilling til om også gjelder en annen kravpost (`uavklarteInnsigelser`, VS-U137 punkt 10).
  */
 export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
   readonly uavklart: readonly InnsigelseFoer[];
@@ -170,7 +170,7 @@ export function innsigelserSvaretLesesMed(
 }
 
 /**
- * VS-U132 punkt 4: svaret sier ikke noe om varselet for en kravpost byggherren må ta stilling til
+ * VS-U137 punkt 8: svaret sier ikke noe om varselet for en kravpost byggherren må ta stilling til
  * (`uavklart`), så den er fortsatt ikke avklart.
  */
 export function tierOmUavklart(

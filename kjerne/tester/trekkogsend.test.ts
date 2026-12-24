@@ -66,15 +66,12 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     expect(utfallene(s)).toEqual([{ staar: brev }]);
   });
 
-  // Uklart 3: byggherren har ikke svart for kravposten før den fikk et annet varsel. Enten må byggherren ta
-  // stilling, fordi innsigelsen ikke er avklart for den (VS-U137 punkt 5), eller så vises den bare, som i
-  // IV-25. Testen prøver bare det begge lesningene gir.
-  it('uklart 3: i svaret bare på varselet står den ikke av seg selv når posten retter valget til et annet varsel (IV-25)', () => {
+  it('sto den i svaret bare på varselet, gjelder den ikke P1 når P1 viser til et annet varsel før byggherren har tatt stilling (IV-25, IM-09)', () => {
     const { s, varsler } = medVarsler(hjemmel, 2);
     s.send('BH', svaretPaaVarselet(hjemmel, varsler[0], 'for sent'));
     s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
     s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
-    expect(innsigelsene(s)).toEqual([null]);
+    expect(utfallene(s)).toEqual([null]);
   });
 
   it('kommer ikke tilbake etter et trekk når byggherren har gitt den opp, heller ikke i en ny versjon (VS-U137 punkt 3)', () => {
@@ -162,12 +159,12 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
       expect(utfallene(s)).toEqual([staar, maa, null]);
     });
 
-    it('er den gitt opp for alle kravpostene, står den ikke mot en ny kravpost, heller ikke uten et trekk (VS-U137 punkt 3, IV-79)', () => {
-      const { s, varsel } = foerst();
+    it('svarer byggherren nei for den eneste kravposten, må byggherren ta stilling til en ny, også uten et trekk (VS-U137 punkt 5 og 12, IV-79)', () => {
+      const { s, varsel, brev } = foerst();
       s.send('TE', kravet(hjemmel, [{ varsel }]));
       s.send('BH', svaretPaaKravet(s, ['i tide']));
       s.send('TE', kravet(hjemmel, [{ id: idene(s)[0] }, { varsel }]));
-      expect(innsigelsene(s)).toEqual([null, null]);
+      expect(utfallene(s)).toEqual([null, { maaTaStilling: brev }]);
     });
 
     it('er den gitt opp for en ny kravpost, står den fortsatt mot P1, som ikke er tatt med (VS-U137 punkt 12)', () => {
@@ -448,8 +445,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
         );
         for (const id of new Set([...kjernen.keys(), ...vedtakene.keys()])) {
           const [k, v] = [kjernen.get(id), vedtakene.get(id)];
-          if (v?.uklart === 'utfall') continue;
-          const likt = k?.brev === v?.brev || (k && v?.uklart === 'dato');
+          const likt = k?.brev === v?.brev || (k && v?.uklarDato);
           if (likt && !!k?.maaTaStilling === !!v?.maaTaStilling) continue;
           const utfall = utfallet(k, v);
           const klasse = `§ ${hjemmel} ${lesning}: ${utfall}` as const;
@@ -563,7 +559,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const skal = om.krav && !om.bareVarselet ? forventet(om, lagtTilDagen) : null;
       if (skal && avvist?.regel === 'UGYLDIG_VURDERING' && skal.kanSendes === true)
         avvikISvaret('avvist uten grunn', avvist.melding);
-      if (skal && !avvist && skal.kanSendes === false)
+      if (skal && !avvist && skal.kanSendes === false && !lagtTilDagen)
         avvikISvaret('tatt imot uten at byggherren tok stilling');
       if (avvist) return;
       const rad = s.send('BH', brevet, n(3) === 0);
@@ -596,7 +592,8 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
      * Om svaret på kravet kan sendes, og om det gir enighet uten aksept: ikke når det tier om et varsel
      * der innsigelsen står eller byggherren må ta stilling (VS-U137 punkt 3, 10, 14 og 18). Etter § 34.4
      * kan byggherren bare gi opp en innsigelse (punkt 3). `null` når et svar som legges til, tier om en
-     * innsigelse som står: bekreftelsen er ikke bygget ennå (punkt 14 til 16).
+     * innsigelse som står: bekreftelsen er ikke bygget ennå (punkt 14 til 16). Et svar som legges til og ikke
+     * tar stilling, avvises heller ikke ennå (punkt 10, #3294).
      */
     const forventet = (
       { krav, uttalelser }: Pick<Svaret, 'krav' | 'uttalelser'>,
@@ -690,12 +687,6 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const sendtDag = dagen(s.journal.find((r) => r.event_id === krav.dokument)!);
       const dag = n(3) === 0 && !revisjon ? sendtDag : null;
       const x = poster.map(standpunkt);
-      // Uklart 1: et svar fra løsningen etter § 34.3.3 som bare nevner noen av kravpostene, prøves ikke her.
-      const etter3433 = (i: number) => poster[i].hjemmel === '34.3.3';
-      if (dag === null && x.some((sagt, i) => etter3433(i) && sagt === 'for sent'))
-        x.forEach((sagt, i) => {
-          if (etter3433(i) && sagt === 'ikke nevnt') x[i] = 'i tide';
-        });
       const hoved = standpunkt();
       const omSaerskilt = harSaerskilt ? standpunkt() : 'ikke nevnt';
       const v: Data = {
@@ -754,7 +745,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const valg = n(staarKravet ? 14 : 6);
       if (valg === 0) svarPaaVarselet();
       else if (!staarKravet) {
-        // Kravpostene fra de trukne kravene kan tas med igjen, og nye kan komme til (VS-U132).
+        // Kravpostene fra de trukne kravene kan tas med igjen, og nye kan komme til (VS-U137 punkt 22).
         const igjen = [...kjente.values()]
           .filter(() => n(2))
           .map((q) =>

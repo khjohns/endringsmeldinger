@@ -32,7 +32,7 @@ type Data = Record<string, unknown>;
  * ikke sier noe om, og virkningen fryses med svaret (VS-U81). `lagtTil` er et svar lagt til, som
  * også leses med innsigelsen mot varselet for hele kravet (VS-U119). `uavklart` er innsigelsene byggherren
  * må ta stilling til for en annen kravpost. Tier svaret om en av dem, godkjenner det ikke hele kravet
- * (VS-U132 punkt 4).
+ * (VS-U137 punkt 8).
  */
 export function beslutningsgrunnlag(
   svar: Svarinnhold,
