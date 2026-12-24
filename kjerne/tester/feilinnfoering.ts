@@ -12332,9 +12332,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav kontrolleres mot varslene som står nå, ikke mot dem som sto da det ble sendt (OV-U144 punkt 4)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      ['    if (!faltFoer(fra, til)) return true;', '    if (!falt.has(til)) return true;'],
-    ],
+    endringer: [['    return !faltFoer(fra, til);', '    return !falt.has(til);']],
     mal: ['kravet viser til et varsel som falt bort da aksepten ble lagt til senere'],
   },
   {
@@ -13065,9 +13063,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar et svar mot en påberopelse som var falt bort da svaret ble sendt (MM-U2)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      ['return !!lagtTil && kunneBesvares(falt.get(til), sendt(svaret));', 'return !!lagtTil;'],
-    ],
+    endringer: [[' && stoPaaDagen(falt.get(til), dag));', ');']],
     mal: ['er ikke forstått når det viser til påberopelsen før den nye'],
   },
   {
@@ -13139,6 +13135,30 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/registreringen.ts`,
     endringer: [['() => medSvaret(falt.utsagn)', '() => {}']],
     mal: ['sendt samme dag som aksepten, melder saken at rekkefølgen er ukjent'],
+  },
+  {
+    id: 'F3448g',
+    feilklasse:
+      'leseren kontrollerer et svar på et nytt krav mot det som falt bort samme dag, så saken ikke blir forstått (OV-U123 punkt 13)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['    if (faltFoer(fra, svaret.gjelder))\n', '    if (true)\n']],
+    mal: ['et svar på den nye påberopelsen, sendt samme dag som den, er gjeldende svar'],
+  },
+  {
+    id: 'F3448h',
+    feilklasse:
+      'et eldre krav lagt til etter trekket er det gjeldende kravet for et svar sendt senere (OV-U123 punkt 15 og 16)',
+    fil: `${K}/utledning/dagene.ts`,
+    endringer: [["(sendt(a) ?? '').localeCompare(sendt(b) ?? '')", '0']],
+    mal: ['et eldre krav er lagt til etter trekket (vederlag)'],
+  },
+  {
+    id: 'F3448i',
+    feilklasse:
+      'et nytt svar på den første påberopelsen, sendt samme dag som den nye, avvises (OV-U123 punkt 13)',
+    fil: `${K}/utledning/slikdensto.ts`,
+    endringer: [['etterI(p, krav)', '[]']],
+    mal: ['sendt samme dag som den nye påberopelsen, er den fortsatt et svar på den første'],
   },
   {
     id: 'F3434a',

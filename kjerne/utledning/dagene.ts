@@ -40,6 +40,15 @@ export function datoenDetBleSendt(
   throw new Error(`${utsagn.id} står ikke i et dokument i journalen.`);
 }
 
+/**
+ * Kravene i rekkefølgen de ble sendt (`sendt`). Et krav lagt til etter at kravene i sporet falt bort,
+ * kan være sendt før dem og står etter dem i journalen (OV-U123 punkt 15).
+ */
+export const iRekkefoelgenSendt = (
+  krav: readonly Krav[],
+  sendt: (k: Krav) => string | null
+): Krav[] => [...krav].sort((a, b) => (sendt(a) ?? '').localeCompare(sendt(b) ?? ''));
+
 /** Datoen som gjaldt for varselet eller kravet på dagen, etter rettingene sendt til og med den. */
 export const datoenPaaDagen = (
   p: SakenPaaDagen<Pick<Utledning, 'journal' | 'rettinger'>>,

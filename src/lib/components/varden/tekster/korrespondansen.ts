@@ -213,7 +213,9 @@ export const LEGG_TIL = haerdet({
     'Svaret er sendt før byggherrens gjeldende svar på kravet. Det blir ikke gjeldende og erstatter ikke det nyere svaret.',
   /** OV-U143, OV-U123 punkt 16. */
   svarPaaBortfalt: (spor: Spor) =>
-    `Svaret gjelder ${spor === 'forhold' ? 'en påberopelse' : 'et krav'} som ikke står i saken lenger. Det vises med datoen det ble sendt, og endrer ikke det som står i saken nå.`,
+    spor === 'forhold'
+      ? 'Svaret gjelder en påberopelse som ikke står i saken lenger. Det vises med datoen det ble sendt, og er ikke et svar på en ny påberopelse.'
+      : 'Svaret gjelder et krav som ikke står i saken lenger. Det vises med datoen det ble sendt, og er ikke et svar på et nytt krav.',
   /** U-10 og U-11 i BF-49: kategorien og merket ved korrespondansen i tråden. */
   merke: {
     dokumentasjon: 'Dokumentasjon',

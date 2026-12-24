@@ -115,7 +115,15 @@ export const UTLEDNINGEN: Lesbar[] = [
       'kommandoer/lag.ts:lagForUtkastet',
     ],
   ],
-  ['utledning/gjeldende.ts', 'relasjon', 'kravversjonenPaaDagen', [SLIK_DEN_STO]],
+  ['utledning/gjeldende.ts', 'relasjon', 'kravversjonenPaaDagen kjedenPaaDagen', [SLIK_DEN_STO]],
+  // OV-U123 punkt 15 og 16: et eldre krav lagt til etter at kravene falt bort.
+  [
+    'utledning/dagene.ts',
+    'relasjon',
+    'iRekkefoelgenSendt',
+    [KJEDEN_PAA_DAGEN, SLIK_DEN_STO, 'utledning/utled.ts:utledSporene'],
+  ],
+  ['utledning/typer.ts:Element', 'relasjon', 'hendelse', ['utledning/utled.ts:utledSporene.stod']],
   ['Svarutkast', 'kommando', 'bare_varselet', ['kommandoer/avvisning.ts:sakenForKommandoen']],
   // OV-U104: et svar lagt til, sendt samme dag som trekket eller aksepten kravet falt bort ved.
   ['Utledning', 'relasjon', 'bortfall', ['utledning/registreringen.ts:registreringenStrider']],
@@ -151,7 +159,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['spor/forhold/utledning.ts', 'predikat', 'avslaarForholdet', [BORTFALLET]],
   ['spor/forhold/utledning.ts', 'relasjon', 'godtattAvslag', [AKSEPTEN]],
   [`${TRUKKET_FOR_SEG}(bortfall)`, 'relasjon', '*', [TRUKKET_FOR_SEG]],
-  [BORTFALLET, 'relasjon', 'stoPaaDagen', [SLIK_DEN_STO]],
+  [BORTFALLET, 'relasjon', 'stoPaaDagen', [SLIK_DEN_STO, 'utledning/utled.ts:utledSporene.stod']],
   [BORTFALLET, 'relasjon', 'svareneI kraveneI', [INNSIGELSENE]],
   ['format/leser.ts', 'kontekst', 'dagenSendt', [BORTFALLET]],
   ['utledning/dagene.ts', 'relasjon', 'datoenDetBleSendt', [BORTFALLET, SLIK_DEN_STO]],

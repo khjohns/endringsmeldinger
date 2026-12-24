@@ -49,7 +49,14 @@ import {
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
 import { kontrollerAksepter } from './aksepten.ts';
-import { avslutningeneI, bortfalletVed, kunneBesvares, svaretGjelder } from './bortfallet.ts';
+import { iRekkefoelgenSendt } from './dagene.ts';
+import {
+  avslutningeneI,
+  bortfalletVed,
+  kunneBesvares,
+  stoPaaDagen,
+  svaretGjelder,
+} from './bortfallet.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -424,14 +431,21 @@ function utledSporene(
     return oppgitt === undefined ? kalenderdag(d.registrert) : oppgitt;
   };
   // OV-U144: et brev kontrolleres mot det som sto da det ble skrevet, også når noe av det senere
-  // falt bort, og ikke mot det som var falt bort før det. Et svar lagt til kontrolleres mot det som
-  // sto da det ble sendt (OV-U123 punkt 16, OV-U143).
+  // falt bort, og ikke mot det som var falt bort før det. Et svar lagt til på et krav som er falt
+  // bort, kontrolleres mot det som var sendt og sto da svaret ble sendt, som i kommandoen
+  // (`sakenDaSvaretBleSendt`), og ellers er bare påberopelsen den fra dagen (OV-U123 punkt 16).
   const stod: Bakover = (fra, til) => {
     if (!bakover(fra, til)) return false;
-    if (!faltFoer(fra, til)) return true;
     const svaret = svareneSomKontrolleres.get(fra);
-    const lagtTil = svaret && erRegistrert(dokumentet.get(svaret.dokument)!.opplysninger);
-    return !!lagtTil && kunneBesvares(falt.get(til), sendt(svaret));
+    if (!svaret || !erRegistrert(dokumentet.get(svaret.dokument)!.opplysninger))
+      return !faltFoer(fra, til);
+    const dag = sendt(svaret);
+    if (faltFoer(fra, svaret.gjelder))
+      return (
+        kunneBesvares(falt.get(til), dag) &&
+        !foerDagen(dag, sendt({ id: til, dokument: elementer[til].hendelse }))
+      );
+    return !faltFoer(fra, til) || (til === svaret.paaberopelse && stoPaaDagen(falt.get(til), dag));
   };
   const rettingene: Retting[] = rettinger.map((x) => ({
     id: x.id,
@@ -477,7 +491,9 @@ function utledSporene(
   kontrollerSvarene(
     svareneSomKontrolleres,
     alleKrav,
-    spor,
+    Object.fromEntries(
+      SPOR.map((n) => [n, { ...spor[n], krav: iRekkefoelgenSendt(spor[n].krav, sendt) }])
+    ) as Record<Spor, Sporutledning>,
     varsler,
     besvart,
     stod,

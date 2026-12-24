@@ -6,8 +6,8 @@
 import { foerDagen } from '../format/leser.ts';
 import { type Krav, type Spor, SPOR, type Svar } from '../typer.ts';
 import { alleKravene, beggeDelene, kunneBesvares, stoPaaDagen, varsleneI } from './bortfallet.ts';
-import { datoenDetBleSendt } from './dagene.ts';
-import { kravversjonenPaaDagen } from './gjeldende.ts';
+import { datoenDetBleSendt, iRekkefoelgenSendt } from './dagene.ts';
+import { kjedenPaaDagen, kravversjonenPaaDagen } from './gjeldende.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import type { Bortfall, LestVarsel } from './typer.ts';
 import { delSporene } from './utfylling.ts';
@@ -29,7 +29,7 @@ export function slikDenSto(p: SakenPaaDagen): SakenPaaDagen {
  * OV-U123 punkt 16, OV-U143: saken et svar lagt til prøves mot. Er kravversjonen det svarer på
  * (`gjelder`, ellers den som var gjeldende på dagen), falt bort senere, er det saken slik den sto
  * før det, ellers `p` selv. Byggherrens senere svar er med, for et svar sendt før dem står utenfor
- * rekken (OV-U103).
+ * rekken (OV-U103). Kravversjonene etter den er ikke med, heller ikke når de er sendt samme dag.
  */
 export function sakenDaSvaretBleSendt(
   p: SakenPaaDagen,
@@ -45,9 +45,16 @@ export function sakenDaSvaretBleSendt(
     ? medDetSomSto(
         p,
         (a) => kunneBesvares(a, p.dag),
-        () => true
+        () => true,
+        etterI(p, krav)
       )
     : p;
+}
+
+/** Kravversjonene etter `krav` i sporet på dagen. */
+function etterI({ saken, dag }: SakenPaaDagen, krav: Krav): Krav[] {
+  const kjede = dag === null ? [] : kjedenPaaDagen(saken, krav.spor, dag);
+  return kjede.slice(kjede.findIndex((k) => k.id === krav.id) + 1);
 }
 
 const varSendt = ({ saken, dag }: SakenPaaDagen, x: Krav | Svar | LestVarsel): boolean =>
@@ -57,7 +64,8 @@ const varSendt = ({ saken, dag }: SakenPaaDagen, x: Krav | Svar | LestVarsel): b
 function medDetSomSto(
   p: SakenPaaDagen,
   sto: (falt: Bortfall) => boolean,
-  medSvaret: (s: Svar) => boolean
+  medSvaret: (s: Svar) => boolean,
+  uten: readonly Krav[] = []
 ): SakenPaaDagen {
   const { saken: u, dag } = p;
   const alt = Object.entries(u.bortfall);
@@ -70,7 +78,10 @@ function medDetSomSto(
     const delene = beggeDelene(u, n);
     alle[n] = {
       ...u.spor[n],
-      krav: delene.flatMap((s) => s.krav).filter(sendt),
+      krav: iRekkefoelgenSendt(
+        delene.flatMap((s) => s.krav).filter((k) => sendt(k) && !uten.includes(k)),
+        (k) => datoenDetBleSendt(u, k)
+      ),
       kravUtenforRekken: delene.flatMap((s) => s.kravUtenforRekken).filter(sendt),
       svar: delene.flatMap((s) => s.svar).filter(medSvaret),
       svarUtenforRekken: delene.flatMap((s) => s.svarUtenforRekken).filter(medSvaret),

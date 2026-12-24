@@ -8,7 +8,7 @@ import { foerDagen } from '../format/leser.ts';
 import type { Krav, Spor, Svar } from '../typer.ts';
 import { avslaarForholdet } from '../spor/forhold/utledning.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
-import { datoenDetBleSendt } from './dagene.ts';
+import { datoenDetBleSendt, iRekkefoelgenSendt } from './dagene.ts';
 import type { Utledning } from './typer.ts';
 
 /** Svarene på kravet som ikke er erstattet. Flere enn ett er en tvetydig relasjon. */
@@ -194,8 +194,11 @@ export function kravversjonenGjaldt(
 }
 
 /** Kravversjonene i rekken i sporet, uten dem som var falt bort før dagen (`kunneBesvares`). */
-const kjedenPaaDagen = (u: Utledning, spor: Spor, dag: string): Krav[] =>
-  alleKravene(u, spor).filter((k) => kunneBesvares(u.bortfall[k.id], dag));
+export const kjedenPaaDagen = (u: Utledning, spor: Spor, dag: string): Krav[] =>
+  iRekkefoelgenSendt(
+    alleKravene(u, spor).filter((k) => kunneBesvares(u.bortfall[k.id], dag)),
+    (k) => datoenDetBleSendt(u, k)
+  );
 
 /** Kravversjon nummer `i` i `kjede` var sendt på dagen, og den neste var ikke sendt før den. */
 function gjaldtIKjeden(

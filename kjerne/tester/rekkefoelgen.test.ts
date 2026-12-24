@@ -576,6 +576,14 @@ describe('byggherrens godkjenning av den første påberopelsen (tilfelle 2 i #34
     expect(s.avvisning('BH', brevet)?.regel).toBe('INGEN_SVAR');
   });
 
+  it('sendt samme dag som den nye påberopelsen, er den fortsatt et svar på den første', () => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, brevene(10), foerGodkjenningen);
+    leggTil(s, brevene(10), ['godkjenningen'], id);
+    expect(venterPaaSvar(s.u(), 'forhold')).toBe(true);
+    expect(s.u().bortfalt.forhold.svar).toHaveLength(2);
+  });
+
   it('sendt før påberopelsen ble trukket, er den registrert og falt bort (SL-26, OV-U146 punkt 2)', () => {
     const s = sakenFoer();
     const { id } = leggTil(s, brevene(9), ['avslaget']);
@@ -587,4 +595,82 @@ describe('byggherrens godkjenning av den første påberopelsen (tilfelle 2 i #34
     expect(u.bortfalt.forhold.svar).toHaveLength(2);
     expect(u.spor.forhold.svar).toEqual([]);
   });
+});
+
+describe('kommandoen og leseren leser samme sak når kravene er byttet ut (#3448, OV-U123 punkt 13–16)', () => {
+  const BYTTET = {
+    vederlag: { kravet: vederlagskravet(125000), svarPaa: svaretPaaVederlaget },
+    frist: { kravet: fristkravet, svarPaa: svaretPaaFristen },
+  };
+  const kravBrevet = (spor: Kravspor, dag: number): Brev => ({
+    part: 'TE',
+    dag,
+    kommando: BYTTET[spor].kravet,
+  });
+  const svarBrevet = (spor: Kravspor, navnet: string, dag: number): Brev => ({
+    part: 'BH',
+    dag,
+    kommando: (s, id) => BYTTET[spor].svarPaa(s, id[navnet], dag),
+  });
+  /** Kravet `A` er sendt 5. oktober, og trekket 13. oktober. */
+  const trukket = (spor: Kravspor, brevene: Record<string, Brev>) => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, brevene, ['A']);
+    s.send('TE', { type: 'trekk', spor }, true);
+    return { s, id };
+  };
+
+  it.each(['vederlag', 'frist'] as const)(
+    'et svar på det nye kravet, sendt samme dag som det gamle falt bort, er gjeldende svar (%s)',
+    (spor) => {
+      const brevene = {
+        A: kravBrevet(spor, 5),
+        ny: kravBrevet(spor, 13),
+        svaret: svarBrevet(spor, 'ny', 13),
+      };
+      const { s } = trukket(spor, brevene);
+      s.send('TE', { ...BYTTET[spor].kravet(s), ...(spor === 'frist' ? FRISTKRAV : {}) });
+      const id = { ny: s.u().spor[spor].gjeldendeKrav!.id };
+      const legg = () => leggTil(s, brevene, ['svaret'], id);
+      expect(legg).not.toThrow();
+      expect(s.u().spor[spor].gjeldendeSvar?.gjelder).toBe(id.ny);
+    }
+  );
+
+  it('et svar på den nye påberopelsen, sendt samme dag som den, er gjeldende svar', () => {
+    const s = sakenFoer();
+    leggTil(s, I_VEDERLAGET, ['avslaget', 'aksepten av avslaget']);
+    s.send('TE', PAABEROPELSE, true);
+    const ny = s.u().spor.forhold.gjeldendeKrav!;
+    const svaretPaaNy: Brev = {
+      part: 'BH',
+      dag: 13,
+      kommando: (sak) =>
+        svaret(sak, 'forhold', ny, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }, 13),
+    };
+    expect(() => leggTil(s, { svaretPaaNy }, ['svaretPaaNy'])).not.toThrow();
+    expect(s.u().spor.forhold.gjeldendeSvar?.gjelder).toBe(ny.id);
+  });
+
+  it.each(['vederlag', 'frist'] as const)(
+    'et svar gjelder kravet som var gjeldende på dagen, også når et eldre krav er lagt til etter trekket (%s)',
+    (spor) => {
+      const brevene = {
+        A: kravBrevet(spor, 5),
+        B: kravBrevet(spor, 3),
+        'på A': svarBrevet(spor, 'A', 6),
+        'på B': svarBrevet(spor, 'B', 4),
+      };
+      const { s, id: a } = trukket(spor, brevene);
+      const { id: b } = leggTil(s, brevene, ['B'], a);
+      const legg = () => leggTil(s, brevene, ['på A', 'på B'], b);
+      expect(legg).not.toThrow();
+      expect(
+        s
+          .u()
+          .bortfalt[spor].svar.map((x) => x.gjelder)
+          .sort()
+      ).toEqual([b['A'], b['B']].sort());
+    }
+  );
 });
