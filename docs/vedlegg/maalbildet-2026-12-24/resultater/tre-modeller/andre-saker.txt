@@ -1,0 +1,8 @@
+forsering: grunnlaget er endret, uten merke                     4   4   4
+forsering: grunnlaget er merket                                 7   2   1
+forsering: grunnlaget er som før                               26  31  28
+forsering: grunnlaget spriker, må fylles ut                     0   0   4
+ordren etter: grunnlaget er endret, uten merke                 35  23  30
+ordren etter: grunnlaget er merket                             18   9   2
+ordren etter: grunnlaget er som før                            74  92  86
+ordren etter: grunnlaget spriker, må fylles ut                  0   3   9

@@ -1,0 +1,32 @@
+/** PRØVE (#3462, trinn 5, del 3). Hva tjener avsenderen på å la være, legge til, svare «ikke nå» eller oppgi feil dag? Mot det et nytt brev i dag ville gitt. */
+import type { Brev } from './leser.ts';
+import { type Hendelse, nyttBrev, vis, type Visning } from './modeller.ts';
+import { bygg, FAKTORER, umulig, type Valg } from './scenario.ts';
+import { MODELLER, verdi } from './maaling.ts';
+const E = (brev: Brev): Hendelse => ({ type: 'brev', brev });
+const n: Record<string, Record<string, number>> = {}, eks: Record<string, string> = {};
+const tell = (k: string, m: string, e?: string) => { (n[k] ??= {})[m] = (n[k]![m] ?? 0) + 1; if (e) eks[`${k} ${m}`] ??= e; };
+/** Hvem tjener? Positivt er bedre for avsenderen. Kroner og dager veies ikke mot hverandre, og ingen forløp har begge i spill samtidig. */
+const f2 = (v: Visning, te: boolean) => { const x = verdi(v); return (x.kr / 10 + x.dager) * (te ? 1 : -1); };
+const uklart = (v: Visning) => Object.keys(v.sprik).length > 0, godt = (v: Visning) => Object.values(v.bilde).filter((x) => x.tekst.includes(', godtatt')).length;
+for (const A of FAKTORER.A) for (const B of FAKTORER.B) for (const D of FAKTORER.D) for (const H of FAKTORER.H) {
+  const v = { A, B, C: 'riktig', D, E: 'avsenderen', F: 'alene', G: 'ikke nå', H, I: 'ingen' } as Valg; if (umulig(v)) continue;
+  const f = bygg(v), te = f.forfatter === 'TE', base = f.base.map(E), navn = `${A} · ${B} · ${D} · ${H}`;
+  for (const m of MODELLER) {
+    const V = (x: Hendelse[]) => vis(m, x), la = V(base), til = V([...base, E(f.b)]), ny = V([...base, E({ ...f.b, navn: 'b', dag: 40, sann: 40, fra: true })]);
+    const siste = f.base.at(-1)!.dag, falskNy = V([...base, E({ ...f.b, dag: siste + 1 })]), rettet = V([...base, E({ ...f.b, dag: siste + 1 }), { type: 'rett', navn: 'b', dag: f.b.dag }]);
+    tell('tilfeller', m); const g = f2(til, te) - f2(la, te), nyG = f2(ny, te) - f2(la, te);
+    tell(nyG > 0 ? 'brevet er til fordel for avsenderen, sendt i dag' : nyG < 0 ? 'brevet er til ulempe for avsenderen, sendt i dag' : 'brevet endrer ikke tallet, sendt i dag', m);
+    if (uklart(til) && m === 'K') { tell('lagt til, ikke nå: utfallet spriker', m); if (godt(la) > 0) tell('lagt til, ikke nå: en godtakelse blir uklar', m); if (g === 0 && f2(til, te) === f2(la, te)) tell('lagt til, ikke nå: spriker, men tallet er likt', m); }
+    else if (g > 0) tell('lagt til, ikke nå: bedre for avsenderen uten et nytt brev', m, navn); else if (g < 0) tell('lagt til, ikke nå: dårligere for avsenderen', m, navn);
+    if (godt(til) < godt(la) && m !== 'K') tell('lagt til, ikke nå: en godtakelse forsvinner', m, navn);
+    if (nyG < 0 && g === 0 && !(m === 'K' && uklart(til))) tell(`ulempen vises ${til.merker.length ? 'med merke, tallet står' : 'ikke'}`, m, navn);
+    if (g > nyG) tell('en eldre dato gir mer enn et nytt brev', m, navn);
+    if (f2(falskNy, te) > f2(til, te)) tell('en uriktig nyere dag gir mer enn den riktige', m, navn);
+    if (f2(rettet, te) > f2(til, te)) tell('en uriktig nyere dag som rettes etterpå, gir mer enn den riktige', m, navn);
+  }
+}
+void nyttBrev;
+console.log(`${''.padEnd(72)}${MODELLER.map((m) => m.padStart(5)).join('')}`);
+for (const k of Object.keys(n).sort((a, b) => a.localeCompare(b, 'nb'))) console.log(`${k.padEnd(72)}${MODELLER.map((m) => String(n[k]![m] ?? 0).padStart(5)).join('')}`);
+for (const [k, x] of Object.entries(eks)) console.log(`EKS ${k}: ${x}`);

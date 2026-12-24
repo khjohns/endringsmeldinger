@@ -1,0 +1,11 @@
+# inntil 4 brev etter påberopelsen, del 0/1 
+                                                                               H      M2       K
+2 brev på en gang, alle svarer                                              1889    1889    1889
+3 brev på en gang, alle svarer                                              1889    1889    1889
+alt fra løsningen, i rekkefølge                                             2124    2124    2124
+ett eldre brev lagt til sist                                                5350    5350    5350
+ett eldre brev lagt til sist: avsenderen spørres                             830       0     602
+ett eldre brev lagt til sist: etter «står» ulikt modell 2                     40       0       0
+ett eldre brev lagt til sist: merket eller spriker                           830       0     628
+ett eldre brev lagt til sist: utfallet endres                               1212    1840    1840
+EKS ett eldre brev lagt til sist: etter «står» ulikt modell 2 H: 2:TE påberopelse/forhold | 6:BH svar/forholdavslått→p | 8:TE aksept/forhold→b2 | 4:TE krav{"A":500} (lagt til)

@@ -1,0 +1,18 @@
+import { bilde, les, tekst, type Brev } from './leser.ts';
+import { vis, nyttBrev, type Hendelse } from './modeller.ts';
+const B = (navn: string, dag: number, x: Partial<Brev>, fra = true): Hendelse => ({ type: 'brev', brev: { navn, dag, sann: dag, fra, part: 'TE', gjelder: null, art: 'krav', spor: 'vederlag', ...x } as Brev });
+const start = [B('p', 2, { art: 'påberopelse', spor: 'forhold' })];
+const proev: Record<string, Hendelse[]> = {
+  'fork1 (D01)': [...start, B('k', 3, { spor: 'frist', tall: { F1: 20 } }), B('s', 12, { part: 'BH', art: 'svar', spor: 'frist', gjelder: 'k', tall: { F1: 10 } }, false), B('i', 6, { part: 'BH', art: 'svar', spor: 'frist', gjelder: 'k', varsler: { '33.4': false } }, false)],
+  'fork2 (C2b)': [...start, B('k', 3, { tall: { A: 500 } }), B('s', 5, { part: 'BH', art: 'svar', gjelder: 'k', tall: { A: 300 } }), B('g', 7, { art: 'aksept', gjelder: 's' }), B('b', 6, { part: 'BH', art: 'svar', gjelder: 'k', tall: { A: 100 } }, false)],
+  'fork3 (D03)': [...start, B('k', 3, { tall: { A: 500 } }), B('n', 5, { part: 'BH', art: 'svar', spor: 'forhold', gjelder: 'p', resultat: 'avslått' }), B('s', 5, { part: 'BH', art: 'svar', gjelder: 'k', tall: { A: 300 } }), B('j', 15, { part: 'BH', art: 'svar', spor: 'forhold', gjelder: 'p', resultat: 'godkjent' }), B('g', 8, { art: 'aksept', spor: 'forhold', gjelder: 'n' }, false)],
+  'fork4 (V3e)': [...start, B('k', 3, { spor: 'frist', tall: { F1: 20 } }), B('s', 6, { part: 'BH', art: 'svar', spor: 'frist', gjelder: 'k', tall: { F1: 20 }, varsler: { '33.4': false } }), B('k2', 4, { spor: 'frist', tall: { F1: 25 } }, false)],
+  'J8': [...start, B('k', 3, { tall: { A: 500 } }), B('s', 12, { part: 'BH', art: 'svar', gjelder: 'k', tall: { A: 500 }, varsler: { '34.1.2': true } }), B('i', 6, { part: 'BH', art: 'svar', gjelder: 'k', varsler: { '34.1.2': false } }, false)],
+  'C4 ulike poster': [...start, B('k', 3, { tall: { A: 400, B: 200 } }), B('s', 9, { part: 'BH', art: 'svar', gjelder: 'k', tall: { A: 400 } }, false), B('t', 7, { part: 'BH', art: 'svar', gjelder: 'k', tall: { B: 150 } }, false)],
+  'V1c rettet dato': [...start, B('k', 3, { tall: { A: 500 } }), B('s1', 5, { part: 'BH', art: 'svar', gjelder: 'k', tall: { A: 300 } }), B('s2', 9, { part: 'BH', art: 'svar', gjelder: 'k', tall: { A: 100 } }), B('g', 10, { art: 'aksept', gjelder: 's2' }), { type: 'rett', navn: 's1', dag: 11 }],
+};
+for (const [n, h] of Object.entries(proev)) {
+  console.log(`\n## ${n}`);
+  for (const m of ['H', 'M2', 'K'] as const) { const v = vis(m, h); console.log(`${m}: ${tekst(v.bilde)}${Object.keys(v.sprik).length ? ` || SPRIK ${JSON.stringify(v.sprik)}` : ''}${v.merker.length ? ` || MERKE ${v.merker.map((x) => `${x.emne}: ${x.brev} ${x.sier}`).join('; ')}` : ''}${v.beskjeder.length ? ` || BESKJED ${v.beskjeder.map((x) => x.emner)}` : ''}`);
+    if (v.spoersmaal.length) console.log(`   etter «står»: ${tekst(vis(m, [...h, ...v.spoersmaal.map((q) => ({ type: 'brev' as const, brev: q.nytt }))]).bilde)} sprik ${Object.keys(vis(m, [...h, ...v.spoersmaal.map((q) => ({ type: 'brev' as const, brev: q.nytt }))]).sprik)}`); }
+}

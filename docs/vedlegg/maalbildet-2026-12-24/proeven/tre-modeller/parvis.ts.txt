@@ -1,0 +1,25 @@
+/** Kjører de parvise forløpene. node --experimental-strip-types parvis.ts <startverdi> [bokstav] [alt] */
+import { regler } from './modeller.ts';
+import { kjoer, MODELLER } from './maaling.ts';
+import { parvis } from './scenario.ts';
+const [, , fro = '3462', maate = '', alt = ''] = process.argv; if (maate === 'bokstav') { regler.perPost = false; regler.generell = false; regler.rettet = false; regler.forespoersel = false; } if (maate === 'uten den generelle') regler.generell = false; if (maate === 'setning 8') regler.rettet = false;
+const { rader, umulige } = parvis(Number(fro));
+const n: Record<string, Record<string, number>> = {}; const tell = (k: string, m: string) => { (n[k] ??= {})[m] = (n[k]![m] ?? 0) + 1; }; const eks: string[] = [], skader: string[] = [];
+let nr = 0;
+for (const v of rader) { nr++; for (const m of MODELLER) {
+  const r = kjoer(v, m); tell('forløp', m);
+  const verst = (l: { dom: string }[]) => ['stille', 'bare beskjed', 'merket', 'ukjent for løsningen'].find((d) => l.some((x) => x.dom === d)) ?? 'taler ikke mot noe';
+  const o = v.I === 'ordren før' ? '1 stengt sak' : '1 åpen sak'; tell(`${o}, rett etter: ${verst(r.mot1)}`, m); tell(`${o}, etter svaret: ${verst(r.mot2)}`, m);
+  tell(`2 motparten uten nytt brev: ${r.skade}`, m); tell(`2 avsenderen beholder et bedre tall: ${r.beholder}`, m);
+  if (v.I !== 'ordren før') tell(`3 handlinger, «${v.G}»: ${r.handlinger ?? 'ikke avklart'}`, m);
+  if (v.F === 'mens skjemaet er åpent') tell(`4 skjemaet som var åpent: ${r.skjema}`, m); for (const b of new Set(r.brevet)) tell(`4 det nye brevet: ${b}`, m);
+  tell(`5 summen: ${r.sum}`, m);
+  if (r.skade !== 'nei') skader.push(`${m.padEnd(2)} ${r.skade.padEnd(17)} ${v.A} · ${v.C} · ${v.D} · ${v.I}`);
+  const feil = [...r.mot1.map((x) => ['t1', x] as const), ...r.mot2.map((x) => ['t2', x] as const)].filter(([, x]) => x.dom === 'stille' || (alt && x.dom !== 'merket'));
+  if (feil.length || (r.handlinger === null && v.G !== 'ikke nå' && v.I !== 'ordren før') || r.beholder === 'ja, stille') eks.push(`#${nr} ${m} ${Object.values(v).join(' · ')}\n     ${feil.map(([t, x]) => `${t} ${x.dom}: ${x.u.b.navn} ${x.u.emne} «${x.u.sier}»`).join('; ')} beholder ${r.beholder}, handlinger ${r.handlinger}\n     før ${JSON.stringify(Object.fromEntries(Object.entries(r.foer.bilde).map(([k, x]) => [k, x.tekst])))}\n     t1  ${JSON.stringify(Object.fromEntries(Object.entries(r.t1.bilde).map(([k, x]) => [k, x.tekst])))} merker ${JSON.stringify(r.t1.merker)} sprik ${JSON.stringify(r.t1.sprik)}\n     t2  ${JSON.stringify(Object.fromEntries(Object.entries(r.t2.bilde).map(([k, x]) => [k, x.tekst])))} merker ${JSON.stringify(r.t2.merker)}`);
+} }
+console.log(`# ${rader.length} forløp, startverdi ${fro}${maate ? `, ${maate}` : ''}. ${umulige.length} umulige par`);
+console.log(`${''.padEnd(62)}${MODELLER.map((m) => m.padStart(5)).join('')}`);
+for (const k of Object.keys(n).sort((a, b) => a.localeCompare(b, 'nb'))) console.log(`${k.padEnd(62)}${MODELLER.map((m) => String(n[k]![m] ?? 0).padStart(5)).join('')}`);
+if (alt === 'skade') for (const x of skader.sort()) console.log(x);
+if (alt !== 'tall') { console.log(''); for (const e of eks) console.log(e); }

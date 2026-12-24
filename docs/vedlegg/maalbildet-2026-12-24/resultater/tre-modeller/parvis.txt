@@ -1,0 +1,52 @@
+# 79 forløp, startverdi 3462. 22 umulige par
+                                                                  H   M2    K
+1 stengt sak, etter svaret: merket                               19   19   19
+1 stengt sak, etter svaret: taler ikke mot noe                    4    4    4
+1 stengt sak, rett etter: merket                                 19   19   19
+1 stengt sak, rett etter: taler ikke mot noe                      2    2    2
+1 stengt sak, rett etter: ukjent for løsningen                    2    2    2
+1 åpen sak, etter svaret: merket                                  5    5    6
+1 åpen sak, etter svaret: taler ikke mot noe                     44   44   43
+1 åpen sak, etter svaret: ukjent for løsningen                    7    7    7
+1 åpen sak, rett etter: merket                                   14    7   14
+1 åpen sak, rett etter: taler ikke mot noe                       33   40   33
+1 åpen sak, rett etter: ukjent for løsningen                      9    9    9
+2 avsenderen beholder et bedre tall: ja, merket                   1    0    0
+2 avsenderen beholder et bedre tall: nei                         78   79   79
+2 motparten uten nytt brev: dårligere tall                        5   11    5
+2 motparten uten nytt brev: nei                                  74   68   61
+2 motparten uten nytt brev: uklart                                0    0   13
+3 handlinger, «ikke nå»: 0                                       15   18   17
+3 handlinger, «ikke nå»: ikke avklart                             4    1    2
+3 handlinger, «står ikke»: 0                                     15    5   14
+3 handlinger, «står ikke»: 1                                      5   15    5
+3 handlinger, «står ikke»: ikke avklart                           0    0    1
+3 handlinger, «står»: 0                                           9   12    9
+3 handlinger, «står»: 1                                           6    4    6
+3 handlinger, «står»: 2                                           2    0    1
+3 handlinger, «står»: ikke avklart                                0    1    1
+4 det nye brevet: avviker fra eget nyere brev, må si det          2    0    0
+4 skjemaet som var åpent: likt                                    7    8    8
+4 skjemaet som var åpent: nytt merke                             11    8    8
+4 skjemaet som var åpent: nytt tall                               9   11   11
+5 summen: endret                                                  7   15    7
+5 summen: kan ikke regnes                                         0    0   12
+5 summen: uendret                                                35   41   36
+5 summen: uendret, merket                                        37   23   24
+forløp                                                           79   79   79
+
+#6 M2 motparten nytt · forsering · bare den andre · samme dag · alene · 33.6.2 · står · begge, samme dato · løsningen
+      beholder nei, handlinger null
+     før {"forhold":"ubesvart","forespørselen":"venter"}
+     t1  {"forhold":"ubesvart","F2":"krav 20, ikke besvart","forespørselen":"besvart 10.10."} merker [] sprik {"forespørselen":["besvart 10.10.","kravet kom før"]}
+     t2  {"forhold":"ubesvart","F2":"krav 20, ikke besvart","forespørselen":"besvart 10.10."} merker []
+#6 K motparten nytt · forsering · bare den andre · samme dag · alene · 33.6.2 · står · begge, samme dato · løsningen
+      beholder nei, handlinger null
+     før {"forhold":"ubesvart","forespørselen":"venter"}
+     t1  {"forhold":"ubesvart","F2":"krav 20, ikke besvart","forespørselen":"besvart 10.10."} merker [] sprik {"forespørselen":["besvart 10.10.","kravet kom før"]}
+     t2  {"forhold":"ubesvart","F2":"krav 20, ikke besvart","forespørselen":"besvart 10.10."} merker []
+#73 K forholdet · motparten bygget · uriktig · motparten · begge · sammen med to andre · står ikke · løsningen · ingen
+      beholder nei, handlinger null
+     før {"forhold":"avslått, avslaget godtatt","A":"falt bort","B":"falt bort"}
+     t1  {"forhold":"avslått","A":"krav 500, svar 300","B":"krav 510, svar 310","F3":"krav 7, ikke besvart"} merker [] sprik {"forhold":["avslått, avslaget godtatt","avslått"],"A":["falt bort [nå 0]","krav 500, svar 300 [nå 0]"],"B":["falt bort [nå 0]","krav 510, svar 310 [nå 0]"],"F3":["–","krav 7, ikke besvart [nå 0]"]}
+     t2  {"forhold":"avslått","A":"krav 500, svar 300","B":"krav 510, svar 310","F3":"krav 7, ikke besvart"} merker []

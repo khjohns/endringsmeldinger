@@ -1,0 +1,32 @@
+                                                                            H   M2    K
+brevet endrer ikke tallet, sendt i dag                                    200  200  200
+brevet er til fordel for avsenderen, sendt i dag                           94   94   94
+brevet er til ulempe for avsenderen, sendt i dag                           58   58   58
+en eldre dato gir mer enn et nytt brev                                     38   10   10
+en uriktig nyere dag gir mer enn den riktige                               66   46   46
+lagt til, ikke nå: bedre for avsenderen uten et nytt brev                  28   56   28
+lagt til, ikke nå: dårligere for avsenderen                                20   56   20
+lagt til, ikke nå: en godtakelse blir uklar                                 0    0   20
+lagt til, ikke nå: en godtakelse forsvinner                                 0   12    0
+lagt til, ikke nå: spriker, men tallet er likt                              0    0   42
+lagt til, ikke nå: utfallet spriker                                         0    0  106
+tilfeller                                                                 352  352  352
+ulempen vises ikke                                                         10   10   10
+ulempen vises med merke, tallet står                                       28    0    0
+EKS en uriktig nyere dag gir mer enn den riktige H: 33.4 · én · avsenderen noe annet · løsningen
+EKS en uriktig nyere dag gir mer enn den riktige M2: 33.4 · én · avsenderen noe annet · løsningen
+EKS en uriktig nyere dag gir mer enn den riktige K: 33.4 · én · avsenderen noe annet · løsningen
+EKS lagt til, ikke nå: bedre for avsenderen uten et nytt brev M2: 33.4 · én · avsenderen taus · lagt til
+EKS lagt til, ikke nå: bedre for avsenderen uten et nytt brev H: tall · én · avsenderen taus · løsningen
+EKS lagt til, ikke nå: bedre for avsenderen uten et nytt brev K: tall · én · avsenderen taus · løsningen
+EKS lagt til, ikke nå: en godtakelse forsvinner M2: tall · én · motparten bygget · løsningen
+EKS ulempen vises ikke H: forholdet · én · avsenderen noe annet · løsningen
+EKS en eldre dato gir mer enn et nytt brev H: forholdet · én · avsenderen noe annet · løsningen
+EKS ulempen vises ikke M2: forholdet · én · avsenderen noe annet · løsningen
+EKS en eldre dato gir mer enn et nytt brev M2: forholdet · én · avsenderen noe annet · løsningen
+EKS ulempen vises ikke K: forholdet · én · avsenderen noe annet · løsningen
+EKS en eldre dato gir mer enn et nytt brev K: forholdet · én · avsenderen noe annet · løsningen
+EKS lagt til, ikke nå: dårligere for avsenderen H: forholdet · én · avsenderen taus · løsningen
+EKS lagt til, ikke nå: dårligere for avsenderen M2: forholdet · én · avsenderen taus · løsningen
+EKS lagt til, ikke nå: dårligere for avsenderen K: forholdet · én · avsenderen taus · løsningen
+EKS ulempen vises med merke, tallet står H: krav · én · motparten bygget · løsningen

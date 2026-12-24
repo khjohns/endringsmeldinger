@@ -1,0 +1,7 @@
+352 tilfeller
+  30  per post, ikke per spor: utfallet blir et annet  (34.1.3 · bare den andre · avsenderen taus · lagt til)
+  30  per post, ikke per spor: med regelen likt modell 2  (34.1.3 · bare den andre · avsenderen taus · lagt til)
+  18  forespørselen er ikke et nyere krav: utfallet blir et annet  (33.6.2 · én · avsenderen taus · løsningen)
+  18  forespørselen er ikke et nyere krav: med regelen likt modell 2  (33.6.2 · én · avsenderen taus · løsningen)
+  20  et krav ved siden av er ikke besvart, og hovedlinjen viser bare merket  (krav · én · motparten bygget · løsningen)
+  20  … og byggherren kan svare på det  (krav · én · motparten bygget · løsningen)

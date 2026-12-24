@@ -1,0 +1,187 @@
+# 81 forløp, startverdi 1. 22 umulige par
+                                                                  H   M2    K
+1 stengt sak, etter svaret: merket                               15   15   15
+1 stengt sak, etter svaret: taler ikke mot noe                    6    6    6
+1 stengt sak, etter svaret: ukjent for løsningen                  3    3    3
+1 stengt sak, rett etter: merket                                 15   15   15
+1 stengt sak, rett etter: taler ikke mot noe                      6    6    6
+1 stengt sak, rett etter: ukjent for løsningen                    3    3    3
+1 åpen sak, etter svaret: merket                                 11    8   12
+1 åpen sak, etter svaret: taler ikke mot noe                     40   43   39
+1 åpen sak, etter svaret: ukjent for løsningen                    6    6    6
+1 åpen sak, rett etter: merket                                   17    8   17
+1 åpen sak, rett etter: taler ikke mot noe                       29   38   29
+1 åpen sak, rett etter: ukjent for løsningen                     11   11   11
+2 avsenderen beholder et bedre tall: ja, merket                   2    0    0
+2 avsenderen beholder et bedre tall: ja, stille                   1    0    0
+2 avsenderen beholder et bedre tall: nei                         78   81   81
+2 motparten uten nytt brev: dårligere tall                        2    6    2
+2 motparten uten nytt brev: nei                                  79   75   64
+2 motparten uten nytt brev: uklart                                0    0   15
+3 handlinger, «ikke nå»: 0                                        8   17   10
+3 handlinger, «ikke nå»: ikke avklart                            11    2    9
+3 handlinger, «står ikke»: 0                                     15    8   16
+3 handlinger, «står ikke»: 1                                      4   11    3
+3 handlinger, «står»: 0                                          10   14   10
+3 handlinger, «står»: 1                                           8    5    7
+3 handlinger, «står»: 2                                           1    0    0
+3 handlinger, «står»: ikke avklart                                0    0    2
+4 det nye brevet: nytt krav, byggherrens svar må gis på nytt      1    0    1
+4 skjemaet som var åpent: likt                                    9   12   11
+4 skjemaet som var åpent: nytt merke                             17    6    7
+4 skjemaet som var åpent: nytt tall                               7   15   15
+5 summen: endret                                                  4   15    4
+5 summen: kan ikke regnes                                         0    0   16
+5 summen: uendret                                                41   50   44
+5 summen: uendret, merket                                        36   16   17
+forløp                                                           81   81   81
+# 80 forløp, startverdi 2. 22 umulige par
+                                                                  H   M2    K
+1 stengt sak, etter svaret: merket                               12   12   12
+1 stengt sak, etter svaret: taler ikke mot noe                    4    4    4
+1 stengt sak, etter svaret: ukjent for løsningen                  2    2    2
+1 stengt sak, rett etter: merket                                 12   12   12
+1 stengt sak, rett etter: taler ikke mot noe                      1    1    1
+1 stengt sak, rett etter: ukjent for løsningen                    5    5    5
+1 åpen sak, etter svaret: merket                                  8    7    9
+1 åpen sak, etter svaret: taler ikke mot noe                     47   48   46
+1 åpen sak, etter svaret: ukjent for løsningen                    7    7    7
+1 åpen sak, rett etter: merket                                   18    8   18
+1 åpen sak, rett etter: taler ikke mot noe                       32   42   32
+1 åpen sak, rett etter: ukjent for løsningen                     12   12   12
+2 avsenderen beholder et bedre tall: ja, merket                   1    0    0
+2 avsenderen beholder et bedre tall: nei                         79   80   80
+2 motparten uten nytt brev: dårligere tall                        6   14    6
+2 motparten uten nytt brev: mistet godtakelse                     1    1    1
+2 motparten uten nytt brev: nei                                  73   65   56
+2 motparten uten nytt brev: uklart                                0    0   17
+3 handlinger, «ikke nå»: 0                                       14   20   15
+3 handlinger, «ikke nå»: ikke avklart                             8    2    7
+3 handlinger, «står ikke»: 0                                     16    9   16
+3 handlinger, «står ikke»: 1                                      5   12    5
+3 handlinger, «står»: 0                                           7   12    7
+3 handlinger, «står»: 1                                           9    6    8
+3 handlinger, «står»: 2                                           3    0    2
+3 handlinger, «står»: ikke avklart                                0    1    2
+4 det nye brevet: avviker fra eget nyere brev, må si det          2    0    0
+4 det nye brevet: nytt krav, byggherrens svar må gis på nytt      1    0    1
+4 skjemaet som var åpent: likt                                    6    7    7
+4 skjemaet som var åpent: nytt merke                             13    2    2
+4 skjemaet som var åpent: nytt tall                               6   16   16
+5 summen: endret                                                  7   19    7
+5 summen: kan ikke regnes                                         0    0   18
+5 summen: uendret                                                41   47   42
+5 summen: uendret, merket                                        32   14   13
+forløp                                                           80   80   80
+# 81 forløp, startverdi 3. 22 umulige par
+                                                                  H   M2    K
+1 stengt sak, etter svaret: merket                               15   15   15
+1 stengt sak, etter svaret: taler ikke mot noe                    7    7    7
+1 stengt sak, etter svaret: ukjent for løsningen                  1    1    1
+1 stengt sak, rett etter: merket                                 15   15   15
+1 stengt sak, rett etter: taler ikke mot noe                      5    5    5
+1 stengt sak, rett etter: ukjent for løsningen                    3    3    3
+1 åpen sak, etter svaret: merket                                  6    6    7
+1 åpen sak, etter svaret: taler ikke mot noe                     45   45   44
+1 åpen sak, etter svaret: ukjent for løsningen                    7    7    7
+1 åpen sak, rett etter: merket                                   14    5   14
+1 åpen sak, rett etter: taler ikke mot noe                       33   42   33
+1 åpen sak, rett etter: ukjent for løsningen                     11   11   11
+2 avsenderen beholder et bedre tall: ja, merket                   1    0    0
+2 avsenderen beholder et bedre tall: nei                         80   81   81
+2 motparten uten nytt brev: dårligere tall                        6   11    6
+2 motparten uten nytt brev: nei                                  75   70   60
+2 motparten uten nytt brev: uklart                                0    0   15
+3 handlinger, «ikke nå»: 0                                       11   16   12
+3 handlinger, «ikke nå»: ikke avklart                             7    2    6
+3 handlinger, «står ikke»: 0                                     15    7   14
+3 handlinger, «står ikke»: 1                                      3   11    4
+3 handlinger, «står»: 0                                           8   16   11
+3 handlinger, «står»: 1                                          14    5    9
+3 handlinger, «står»: ikke avklart                                0    1    2
+4 det nye brevet: avviker fra eget nyere brev, må si det          3    0    0
+4 det nye brevet: nytt krav, byggherrens svar må gis på nytt      1    0    1
+4 skjemaet som var åpent: likt                                    4    8    6
+4 skjemaet som var åpent: nytt merke                             13    4    6
+4 skjemaet som var åpent: nytt tall                              10   15   15
+5 summen: endret                                                 11   19   11
+5 summen: kan ikke regnes                                         0    0   16
+5 summen: uendret                                                34   46   37
+5 summen: uendret, merket                                        36   16   17
+forløp                                                           81   81   81
+# 78 forløp, startverdi 4. 22 umulige par
+                                                                  H   M2    K
+1 stengt sak, etter svaret: merket                               19   19   19
+1 stengt sak, etter svaret: taler ikke mot noe                    3    3    3
+1 stengt sak, etter svaret: ukjent for løsningen                  4    4    4
+1 stengt sak, rett etter: merket                                 19   19   19
+1 stengt sak, rett etter: taler ikke mot noe                      3    3    3
+1 stengt sak, rett etter: ukjent for løsningen                    4    4    4
+1 åpen sak, etter svaret: merket                                  3    4    4
+1 åpen sak, etter svaret: taler ikke mot noe                     43   42   42
+1 åpen sak, etter svaret: ukjent for løsningen                    6    6    6
+1 åpen sak, rett etter: merket                                   14    6   15
+1 åpen sak, rett etter: taler ikke mot noe                       30   38   29
+1 åpen sak, rett etter: ukjent for løsningen                      8    8    8
+2 avsenderen beholder et bedre tall: ja, merket                   1    0    0
+2 avsenderen beholder et bedre tall: nei                         77   78   78
+2 motparten uten nytt brev: dårligere tall                        5    9    5
+2 motparten uten nytt brev: nei                                  73   69   59
+2 motparten uten nytt brev: uklart                                0    0   14
+3 handlinger, «ikke nå»: 0                                       11   13   11
+3 handlinger, «ikke nå»: ikke avklart                             3    1    3
+3 handlinger, «står ikke»: 0                                     12    9   13
+3 handlinger, «står ikke»: 1                                      7    9    6
+3 handlinger, «står ikke»: 2                                      0    1    0
+3 handlinger, «står»: 0                                          10   16   11
+3 handlinger, «står»: 1                                           9    2    7
+3 handlinger, «står»: ikke avklart                                0    1    1
+4 det nye brevet: avviker fra eget nyere brev, må si det          1    0    0
+4 det nye brevet: nytt krav, byggherrens svar må gis på nytt      1    0    1
+4 skjemaet som var åpent: likt                                    8   10    9
+4 skjemaet som var åpent: nytt merke                             11    6    7
+4 skjemaet som var åpent: nytt tall                               6    9    9
+5 summen: endret                                                  6   12    6
+5 summen: kan ikke regnes                                         0    0   15
+5 summen: uendret                                                34   45   36
+5 summen: uendret, merket                                        38   21   21
+forløp                                                           78   78   78
+# 80 forløp, startverdi 5. 22 umulige par
+                                                                  H   M2    K
+1 stengt sak, etter svaret: merket                               14   14   14
+1 stengt sak, etter svaret: taler ikke mot noe                    4    4    4
+1 stengt sak, etter svaret: ukjent for løsningen                  1    1    1
+1 stengt sak, rett etter: merket                                 14   14   14
+1 stengt sak, rett etter: taler ikke mot noe                      4    4    4
+1 stengt sak, rett etter: ukjent for løsningen                    1    1    1
+1 åpen sak, etter svaret: merket                                  9    7   12
+1 åpen sak, etter svaret: taler ikke mot noe                     46   48   43
+1 åpen sak, etter svaret: ukjent for løsningen                    6    6    6
+1 åpen sak, rett etter: merket                                   16    7   16
+1 åpen sak, rett etter: taler ikke mot noe                       34   43   34
+1 åpen sak, rett etter: ukjent for løsningen                     11   11   11
+2 avsenderen beholder et bedre tall: ja, merket                   1    0    0
+2 avsenderen beholder et bedre tall: ja, stille                   1    0    0
+2 avsenderen beholder et bedre tall: nei                         78   80   80
+2 motparten uten nytt brev: dårligere tall                        3   11    3
+2 motparten uten nytt brev: nei                                  77   69   64
+2 motparten uten nytt brev: uklart                                0    0   13
+3 handlinger, «ikke nå»: 0                                       12   18   12
+3 handlinger, «ikke nå»: ikke avklart                             6    0    6
+3 handlinger, «står ikke»: 0                                     20    8   21
+3 handlinger, «står ikke»: 1                                      5   16    4
+3 handlinger, «står ikke»: 2                                      0    1    0
+3 handlinger, «står»: 0                                           7   11    7
+3 handlinger, «står»: 1                                           8    6    5
+3 handlinger, «står»: 2                                           3    0    2
+3 handlinger, «står»: ikke avklart                                0    1    4
+4 det nye brevet: avviker fra eget nyere brev, må si det          2    0    0
+4 det nye brevet: nytt krav, byggherrens svar må gis på nytt      0    0    1
+4 skjemaet som var åpent: likt                                   10   11   10
+4 skjemaet som var åpent: nytt merke                             10    4    5
+4 skjemaet som var åpent: nytt tall                              11   16   16
+5 summen: endret                                                  7   19    7
+5 summen: kan ikke regnes                                         0    0   14
+5 summen: uendret                                                40   44   41
+5 summen: uendret, merket                                        33   17   18
+forløp                                                           80   80   80

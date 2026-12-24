@@ -1,0 +1,123 @@
+/** PRØVE (#3462, trinn 5, del 3). Faktorene fra tre-modeller.md, de umulige parene og forløpet for hver kombinasjon. */
+import type { Brev, Spor } from './leser.ts';
+export const FAKTORER = {
+  A: ['33.4', '34.1.2', '32.2', '34.1.3', '34.3.3', '34.4', 'tall', 'form', 'forholdet', '33.6.2', 'krav', 'kravform', 'godtakelse', 'avslaget godtatt', 'trekk'],
+  B: ['én', 'begge', 'bare den andre'],
+  C: ['riktig', 'samme dag', 'uriktig', 'rettet til eldre', 'rettet til nyere'],
+  D: ['avsenderen noe annet', 'avsenderen taus', 'motparten bygget', 'motparten nytt', 'ingenting nyere'],
+  E: ['avsenderen', 'motparten', 'begge, samme dato', 'begge, ulik dato'],
+  F: ['alene', 'mens skjemaet er åpent', 'sammen med to andre'],
+  G: ['står', 'står ikke', 'ikke nå'],
+  H: ['løsningen', 'lagt til'],
+  I: ['ingen', 'ordren før', 'ordren etter', 'forsering'],
+} as const;
+export type Navn = keyof typeof FAKTORER;
+export type Valg = { [K in Navn]: (typeof FAKTORER)[K][number] };
+export const TEBREV = ['33.6.2', 'krav', 'kravform', 'godtakelse', 'avslaget godtatt', 'trekk'];
+const FRIST = ['33.4', '33.6.2'];
+const HELE = ['33.4', '34.1.2', '32.2', 'forholdet', 'avslaget godtatt'], EN = ['34.1.3', '34.3.3', '34.4'];
+export function umulig(v: Partial<Valg>): boolean {
+  const { A, B, C, D, H, I } = v;
+  if (A && B) { if (HELE.includes(A) && B === 'bare den andre') return true; if (EN.includes(A) && B === 'begge') return true; }
+  if (C && D === 'ingenting nyere' && ['samme dag', 'rettet til eldre', 'rettet til nyere'].includes(C)) return true;
+  if (A === '33.6.2' && D === 'ingenting nyere') return true;
+  if (A && /^3[234]\./.test(A) && A !== '33.6.2' && D === 'avsenderen taus' && H === 'løsningen') return true;
+  if (A && I === 'forsering' && ![...FRIST, '32.2', 'forholdet', 'avslaget godtatt'].includes(A)) return true;
+  return false;
+}
+export interface Forloep { base: Brev[]; b: Brev; rettFra: number | null; forfatter: 'TE' | 'BH'; motpart: 'TE' | 'BH'; andre: Brev[] }
+export function bygg(v: Valg): Forloep {
+  const te = TEBREV.includes(v.A), forfatter = te ? 'TE' : 'BH', motpart = te ? 'BH' : 'TE';
+  const frist = FRIST.includes(v.A), spor: Spor = frist ? 'frist' : 'vederlag', to = v.B !== 'én';
+  const P1 = frist ? 'F1' : v.A === '34.1.3' ? 'P' : ['34.3.3', '34.4'].includes(v.A) ? 'E' : 'A', P2 = frist ? 'F2' : 'B';
+  // «Bare den andre»: det nyere gjelder den første posten når det er lagt til, og begge når det er sendt fra løsningen.
+  const alle = to ? [P1, P2] : [P1], iB = v.B === 'bare den andre' ? (EN.includes(v.A) ? [P1] : [P2]) : alle;
+  const nye = v.B === 'bare den andre' && v.H === 'lagt til' ? alle.filter((p) => !iB.includes(p)) : alle;
+  const M = (ps: string[], t: number) => Object.fromEntries(ps.map((p, i) => [p, t + i * 10]));
+  const b = (navn: string, dag: number, x: Partial<Brev>, fra = true): Brev => ({ navn, dag, sann: dag, fra, part: 'TE', art: 'krav', spor, gjelder: null, ...x });
+  const BH = (navn: string, dag: number, x: Partial<Brev>, fra = true) => b(navn, dag, { part: 'BH', art: 'svar', ...x }, fra);
+  const ny = v.H === 'løsningen', base: Brev[] = [b('p', 2, { art: 'påberopelse', spor: 'forhold' })];
+  const formen = v.A === 'form' || v.A === 'kravform';
+  if (v.A !== '33.6.2') base.push(b('k', 3, { tall: M(alle, 500), ...(formen ? { form: Object.fromEntries(alle.map((p) => [p, 'fast sum'])) } : {}) }));
+  if (v.I === 'forsering' && !frist) base.push(b('kf', 3, { spor: 'frist', tall: { F1: 20 } }), BH('sf', 5, { spor: 'frist', gjelder: 'kf', tall: { F1: 0 }, varsler: { '33.4': true } }));
+  const varsel = /^3[234]\./.test(v.A) && !te;
+  const svar = (navn: string, dag: number, t: number, ps: string[], fra: boolean, iTide?: boolean): Brev =>
+    BH(navn, dag, { gjelder: 'k', tall: M(ps, t), ...(varsel && iTide !== undefined ? { varsler: { [v.A]: iTide } } : {}), ...(formen ? { formOk: Object.fromEntries(ps.map((p) => [p, true])) } : {}) }, fra);
+  let x: Brev; const D = v.D, S = 12;
+  if (varsel) {
+    x = BH('b', 6, { gjelder: 'varselet', varsler: { [v.A]: false } }, false);
+    // Fra løsningen sier svaret noe om varselet. Utenfor er det taust når ikke noe annet står.
+    if (D === 'avsenderen noe annet') base.push(svar('n', S, 400, nye, ny, true));
+    else if (D === 'avsenderen taus') base.push(svar('n', S, 400, nye, ny));
+    else if (D === 'motparten bygget') base.push(svar('n', S, 400, nye, ny, ny ? true : undefined), b('m', 14, { art: 'aksept', gjelder: 'n' }, ny));
+    else if (D === 'motparten nytt') base.push(b('m', S, { tall: M(nye, 600) }, ny));
+  } else if (v.A === 'tall' || v.A === 'form') {
+    x = BH('b', 6, { gjelder: 'k', tall: M(iB, 100), ...(formen ? { formOk: Object.fromEntries(iB.map((p) => [p, false])) } : {}) }, false);
+    base.push(svar('s', 5, 300, alle, true));
+    if (D === 'avsenderen noe annet') base.push(svar('n', S, 400, nye, ny));
+    else if (D === 'avsenderen taus') base.push(BH('n', S, { spor: 'forhold', gjelder: 'p', resultat: 'godkjent' }, ny));
+    else if (D === 'motparten bygget') base.push(b('m', S, { art: 'aksept', gjelder: 's' }, ny));
+    else if (D === 'motparten nytt') base.push(b('m', S, { tall: M(nye, 600) }, ny));
+  } else if (v.A === 'forholdet') {
+    x = BH('b', 6, { spor: 'forhold', gjelder: 'p', resultat: 'godkjent' }, false);
+    base.push(BH('f', 5, { spor: 'forhold', gjelder: 'p', resultat: 'avslått' }), svar('s', 5, 300, alle, true));
+    if (D === 'avsenderen noe annet') base.push(BH('n', S, { spor: 'forhold', gjelder: 'p', resultat: 'avslått' }, ny));
+    else if (D === 'avsenderen taus') base.push(svar('n', S, 400, alle, ny));
+    else if (D === 'motparten bygget') base.push(b('m', S, { art: 'aksept', spor: 'forhold', gjelder: 'f' }, ny));
+    else if (D === 'motparten nytt') base.push(b('m', S, { tall: M(alle, 600) }, ny));
+  } else if (v.A === '33.6.2') {
+    x = b('b', 8, { tall: M(iB, 20) }, false);
+    base.push(BH('q', 10, { art: 'forespørsel' }));
+    if (D === 'avsenderen noe annet') base.push(b('n', S, { tall: M(alle, 15) }, ny));
+    else if (D === 'avsenderen taus') base.push(b('n', S, { spor: 'vederlag', tall: { A: 500 } }, ny));
+    else if (D === 'motparten bygget') base.push(BH('m', 25, { gjelder: 'varselet', varsler: { '33.6.2': false } }, ny));
+  } else if (v.A === 'krav' || v.A === 'kravform') {
+    x = b('b', 4, { tall: M(iB, 600), ...(formen ? { form: Object.fromEntries(iB.map((p) => [p, 'regning'])) } : {}) }, false);
+    if (D === 'avsenderen noe annet') base.push(b('n', S, { tall: M(nye, 450), ...(formen ? { form: Object.fromEntries(nye.map((p) => [p, 'fast sum'])) } : {}) }, ny));
+    else if (D === 'avsenderen taus') base.push(b('n', S, { spor: frist ? 'vederlag' : 'frist', tall: frist ? { A: 500 } : { F1: 10 } }, ny));
+    else if (D === 'motparten bygget') base.push(svar('m', S, 400, nye, ny));
+    else if (D === 'motparten nytt') base.push(svar('m', S, 0, nye, ny));
+  } else {
+    base.push(svar('s', 5, 300, alle, true));
+    if (v.A === 'avslaget godtatt') base.push(BH('f', 5, { spor: 'forhold', gjelder: 'p', resultat: 'avslått' }));
+    x = v.A === 'godtakelse' ? b('b', 8, { art: 'aksept', gjelder: 's' }, false) : v.A === 'trekk' ? b('b', 8, { art: 'trekk', gjelder: 'k' }, false) : b('b', 8, { art: 'aksept', spor: 'forhold', gjelder: 'f' }, false);
+    if (D === 'avsenderen noe annet') base.push(v.A === 'trekk' ? b('n', S, { art: 'aksept', gjelder: 's' }, ny) : b('n', S, { tall: M(alle, 450) }, ny));
+    else if (D === 'avsenderen taus') base.push(b('n', S, { spor: 'frist', tall: { F2: 10 } }, ny));
+    else if (D === 'motparten bygget') base.push(v.A === 'avslaget godtatt' ? BH('m', S, { spor: 'forhold', gjelder: 'p', resultat: 'godkjent' }, ny) : svar('m', S, 300, nye, ny));
+    else if (D === 'motparten nytt') base.push(svar('m', S, 100, nye, ny));
+  }
+  let rettFra: number | null = null; const nyest = base.at(-1)!;
+  if (v.C === 'samme dag') x.dag = x.sann = nyest.dag;
+  else if (v.C === 'uriktig') x.sann = x.dag; // Saken kan ikke se at dagen er uriktig. Gevinsten måles i misbruk.ts.
+  else if (v.C === 'rettet til eldre') rettFra = nyest.dag + 1;
+  else if (v.C === 'rettet til nyere') { rettFra = x.dag; x.dag = x.sann = nyest.dag + 1; }
+  // To andre brev som legges til samtidig, ett fra hver part, om noe annet enn det eldre brevet.
+  const andre = v.F === 'sammen med to andre' ? [BH('o1', 7, { spor: 'forhold', gjelder: 'p', resultat: v.A === 'forholdet' ? 'avslått' : 'godkjent' }, false), b('o2', 4, { spor: frist ? 'vederlag' : 'frist', tall: frist ? { C: 50 } : { F3: 7 } }, false)] : [];
+  if (v.I === 'forsering') andre.length = Math.min(andre.length, 2);
+  return { base, b: x, rettFra, forfatter, motpart, andre };
+}
+/** Parvis dekning: grådig, med fast startverdi, til hvert mulig par er med. */
+export function parvis(fro: number): { rader: Valg[]; umulige: string[] } {
+  let z = fro; const rnd = () => ((z = (z * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const navn = Object.keys(FAKTORER) as Navn[], igjen = new Set<string>();
+  const n = (a: Navn, x: string, b: Navn, y: string) => `${a}=${x} × ${b}=${y}`;
+  for (let i = 0; i < navn.length; i++) for (let j = i + 1; j < navn.length; j++) for (const x of FAKTORER[navn[i]!]) for (const y of FAKTORER[navn[j]!]) igjen.add(n(navn[i]!, x, navn[j]!, y));
+  const umulige = [...igjen].filter((p) => { const [a, b] = p.split(' × ').map((q) => q.split('=')) as [string, string][]; return umulig({ [a![0]!]: a![1], [b![0]!]: b![1] } as Partial<Valg>); });
+  umulige.forEach((p) => igjen.delete(p));
+  const parene = (v: Partial<Valg>) => { const u: string[] = []; for (let i = 0; i < navn.length; i++) for (let j = i + 1; j < navn.length; j++) if (v[navn[i]!] && v[navn[j]!]) u.push(n(navn[i]!, v[navn[i]!]!, navn[j]!, v[navn[j]!]!)); return u; };
+  const rader: Valg[] = [];
+  while (igjen.size) {
+    let best: Valg | null = null, poeng = 0; const maal = [...igjen][Math.floor(rnd() * igjen.size)]!;
+    for (let t = 0; t < 60; t++) {
+      const v = Object.fromEntries(maal.split(' × ').map((q) => q.split('='))) as Partial<Valg>;
+      for (const k of [...navn].sort(() => rnd() - 0.5)) { if (v[k]) continue;
+        const mulige = FAKTORER[k].filter((x) => !umulig({ ...v, [k]: x } as Partial<Valg>)); if (!mulige.length) break;
+        const p = mulige.map((x) => parene({ ...v, [k]: x } as Partial<Valg>).filter((q) => igjen.has(q)).length), m = Math.max(...p);
+        const l = mulige.filter((_, i) => p[i] === m); (v as Record<string, string>)[k] = l[Math.floor(rnd() * l.length)]!; }
+      if (navn.some((k) => !v[k])) continue; const p = parene(v).filter((q) => igjen.has(q)).length; if (p > poeng) { poeng = p; best = v as Valg; }
+    }
+    if (!best) { umulige.push(`${maal} (bare sammen med en tredje verdi)`); igjen.delete(maal); continue; }
+    rader.push(best); parene(best).forEach((p) => igjen.delete(p));
+  }
+  return { rader, umulige };
+}

@@ -1,0 +1,25 @@
+/** PRØVE (#3462, trinn 5, del 3). Standpunktene i brevene, og hvilke parten ikke selv har gått fra. Leser ingen modell og ingen utledning. */
+import type { Brev } from './leser.ts';
+export interface Utsagn { b: Brev; emne: string; sier: string; stemmer: (t: string) => boolean }
+/** Standpunktene i et brev, og hvilke av dem parten ikke selv har gått fra. Leser ingen modell. */
+export function aktuelle(brev: readonly Brev[]): Utsagn[] {
+  const ute = new Set(brev.filter((b) => b.art === 'utgår').map((b) => b.gjelder));
+  const r = [...brev].filter((b) => !ute.has(b.navn) && b.art !== 'utgår' && b.art !== 'ordre').map((b, i) => ({ b, i })).sort((x, y) => x.b.sann - y.b.sann || x.i - y.i).map((x) => x.b);
+  const ut: Utsagn[] = [], finn = (n: string | null) => brev.find((x) => x.navn === n);
+  r.forEach((b, i) => {
+    const etter = r.slice(i + 1), post = (x: Brev, p: string): boolean => (x.art === 'aksept' || x.art === 'trekk') && x.spor !== 'forhold' ? post({ ...finn(x.gjelder)!, art: 'krav' } as Brev, p) : x.tall?.[p] !== undefined;
+    const avslag = (x: Brev) => x.spor === 'forhold' && x.art === 'aksept';
+    const nyttKrav = (p: string) => etter.some((x) => x.part === 'TE' && ((x.art === 'krav' && post(x, p)) || (x.art === 'trekk' && post(x, p)) || avslag(x)));
+    if (b.art === 'svar' && b.spor === 'forhold') { if (!etter.some((x) => (x.part === 'BH' && x.spor === 'forhold') || x.art === 'påberopelse')) ut.push({ b, emne: 'forhold', sier: b.resultat!, stemmer: (t) => t.startsWith(b.resultat!) }); }
+    else if (b.art === 'svar') {
+      for (const [v, it] of Object.entries(b.varsler ?? {})) if (!etter.some((x) => x.varsler?.[v] !== undefined)) ut.push({ b, emne: v, sier: it ? 'i tide' : 'for sent', stemmer: (t) => t.startsWith(it ? 'i tide' : 'for sent') });
+      for (const [p, t0] of Object.entries(b.tall ?? {})) if (!etter.some((x) => x.part === 'BH' && x.art === 'svar' && post(x, p)) && !nyttKrav(p)) ut.push({ b, emne: p, sier: `svar ${t0}`, stemmer: (t) => t.includes(`svar ${t0}`) || t.startsWith('falt bort') });
+    } else if (b.art === 'krav') { for (const [p, t0] of Object.entries(b.tall!)) if (!nyttKrav(p) && !etter.some((x) => x.art === 'aksept' && x.part === 'TE' && post(x, p))) ut.push({ b, emne: p, sier: `krav ${t0}`, stemmer: (t) => t.startsWith(`krav ${t0}`) }); }
+    else if (avslag(b)) { for (const p of new Set(r.slice(0, i).flatMap((x) => (x.art === 'krav' ? Object.keys(x.tall!) : [])))) if (!etter.some((x) => x.part === 'TE' && (x.art === 'krav' || x.art === 'aksept') && post(x, p))) ut.push({ b, emne: p, sier: 'avslaget godtatt', stemmer: (t) => t.startsWith('falt bort') }); }
+    else if (b.art === 'trekk' || b.art === 'aksept') for (const p of Object.keys(finn(b.gjelder)?.tall ?? {})) {
+      const t0 = finn(b.gjelder)!.tall![p];
+      if (!nyttKrav(p) && !etter.some((x) => (x.part === 'TE' && x.art === 'aksept' && post(x, p)) || (b.art === 'aksept' && x.part === 'BH' && x.art === 'svar' && post(x, p)))) ut.push({ b, emne: p, sier: b.art === 'trekk' ? 'trukket' : `godtok ${t0}`, stemmer: (t) => (b.art === 'trekk' ? t.startsWith('falt bort') : t.includes(`svar ${t0}`) && t.includes('godtatt')) });
+    }
+  });
+  return ut;
+}

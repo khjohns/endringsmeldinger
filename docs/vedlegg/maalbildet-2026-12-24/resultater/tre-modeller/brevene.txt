@@ -1,0 +1,52 @@
+
+## 33.4, avsenderen taus, lagt til
+Brevene: 2.10 TE påberopelse · 3.10 TE krav {"F1":500} · 12.10 BH svar {"F1":400} · 6.10 BH svar {"33.4":false}
+H saken: F1: krav 500, svar 400 [nå 400]
+    (!) Byggherrens brev av 6. oktober sier «for sent» og er ikke regnet med.
+    nytt brev fra byggherren: «for sent». Sagt første gang i brev av 6. oktober.
+M2 saken: F1: krav 500, svar 400 [nå 0]
+K saken: F1: spriker, krav 500, svar 400 [nå 400] eller krav 500, svar 400 [nå 0]
+    nytt brev fra byggherren: «for sent». Sagt første gang i brev av 6. oktober.
+
+## 34.1.2, avsenderen noe annet, løsningen
+Brevene: 2.10 TE påberopelse · 3.10 TE krav {"A":500} · 12.10 BH svar {"A":400} {"34.1.2":true} · 6.10 BH svar {"34.1.2":false}
+H saken: A: krav 500, svar 400 [nå 400]
+    (!) Byggherrens brev av 6. oktober sier «for sent» og er ikke regnet med.
+    nytt brev fra byggherren: «for sent». Sagt første gang i brev av 6. oktober. I brevet av 12. oktober skrev byggherren at varselet kom i tide.
+M2 saken: A: krav 500, svar 400 [nå 400]
+K saken: A: krav 500, svar 400 [nå 400]
+
+## tall, motparten bygget, løsningen
+Brevene: 2.10 TE påberopelse · 3.10 TE krav {"A":500} · 5.10 BH svar {"A":300} · 12.10 TE aksept · 6.10 BH svar {"A":100}
+H saken: A: krav 500, svar 300, godtatt [nå 300]
+    (!) Byggherrens brev av 6. oktober sier «svar 100» og er ikke regnet med.
+    nytt brev fra byggherren: «svar 100». Sagt første gang i brev av 6. oktober.
+M2 saken: A: krav 500, svar 100 [nå 100]
+    (!) Totalentreprenørens brev av 12. oktober sier «godtok 300» og er ikke regnet med.
+K saken: A: spriker, krav 500, svar 300, godtatt [nå 300] eller krav 500, svar 100 [nå 100]
+    nytt brev fra byggherren: «svar 100». Sagt første gang i brev av 6. oktober.
+
+## krav, motparten bygget, løsningen
+Brevene: 2.10 TE påberopelse · 3.10 TE krav {"A":500} · 12.10 BH svar {"A":400} · 4.10 TE krav {"A":600}
+H saken: A: krav 500, svar 400 [nå 400]
+    (!) Totalentreprenørens brev av 4. oktober sier «krav 600» og er ikke regnet med.
+    nytt brev fra totalentreprenøren: «krav 600». Sagt første gang i brev av 4. oktober.
+M2 saken: A: krav 600, ikke besvart [nå 0]
+    (!) Byggherrens brev av 12. oktober sier «svar 400» og er ikke regnet med.
+K saken: A: spriker, krav 500, svar 400 [nå 400] eller krav 600, ikke besvart [nå 0]
+    nytt brev fra totalentreprenøren: «krav 600». Sagt første gang i brev av 4. oktober.
+
+## avslaget godtatt, motparten bygget, løsningen
+Brevene: 2.10 TE påberopelse · 3.10 TE krav {"A":500} · 5.10 BH svar {"A":300} · 5.10 BH svar avslått · 12.10 BH svar godkjent · 8.10 TE aksept
+H saken: A: krav 500, svar 300 [nå 300]
+    (!) Totalentreprenørens brev av 8. oktober sier «falt bort» og er ikke regnet med.
+    nytt brev fra totalentreprenøren: «falt bort». Sagt første gang i brev av 8. oktober.
+M2 saken: A: falt bort [nå 0]
+K saken: A: spriker, krav 500, svar 300 [nå 300] eller falt bort [nå 0]
+    nytt brev fra totalentreprenøren: «falt bort». Sagt første gang i brev av 8. oktober.
+
+## 33.6.2, motparten bygget, løsningen
+Brevene: 2.10 TE påberopelse · 10.10 BH forespørsel · 25.10 BH svar {"33.6.2":false} · 8.10 TE krav {"F1":20}
+H saken: F1: krav 20, ikke besvart [nå 0]
+M2 saken: F1: krav 20, ikke besvart [nå 0]
+K saken: F1: krav 20, ikke besvart [nå 0]

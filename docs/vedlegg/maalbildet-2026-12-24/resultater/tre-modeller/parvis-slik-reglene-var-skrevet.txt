@@ -1,0 +1,202 @@
+# 79 forløp, startverdi 3462, bokstav. 22 umulige par
+                                                                  H   M2    K
+1 stengt sak, etter svaret: bare beskjed                          0    2    0
+1 stengt sak, etter svaret: merket                               18    0   18
+1 stengt sak, etter svaret: stille                                1   17    1
+1 stengt sak, etter svaret: taler ikke mot noe                    4    4    4
+1 stengt sak, rett etter: bare beskjed                            0    2    0
+1 stengt sak, rett etter: merket                                 18    0   18
+1 stengt sak, rett etter: stille                                  1   17    1
+1 stengt sak, rett etter: taler ikke mot noe                      2    2    2
+1 stengt sak, rett etter: ukjent for løsningen                    2    2    2
+1 åpen sak, etter svaret: bare beskjed                            0    2    0
+1 åpen sak, etter svaret: merket                                  6    1    6
+1 åpen sak, etter svaret: stille                                  3    2    4
+1 åpen sak, etter svaret: taler ikke mot noe                     40   44   39
+1 åpen sak, etter svaret: ukjent for løsningen                    7    7    7
+1 åpen sak, rett etter: bare beskjed                              0    3    0
+1 åpen sak, rett etter: merket                                   17    2   16
+1 åpen sak, rett etter: stille                                    3    2    4
+1 åpen sak, rett etter: taler ikke mot noe                       27   40   27
+1 åpen sak, rett etter: ukjent for løsningen                      9    9    9
+2 avsenderen beholder et bedre tall: ja, merket                   2    0    0
+2 avsenderen beholder et bedre tall: nei                         77   79   79
+2 motparten uten nytt brev: dårligere tall                        7   11    6
+2 motparten uten nytt brev: nei                                  72   68   58
+2 motparten uten nytt brev: uklart                                0    0   15
+3 handlinger, «ikke nå»: 0                                       13   18   13
+3 handlinger, «ikke nå»: ikke avklart                             6    1    6
+3 handlinger, «står ikke»: 0                                     15    5   14
+3 handlinger, «står ikke»: 1                                      5   15    5
+3 handlinger, «står ikke»: ikke avklart                           0    0    1
+3 handlinger, «står»: 0                                           7   12    8
+3 handlinger, «står»: 1                                           7    4    5
+3 handlinger, «står»: 2                                           3    0    3
+3 handlinger, «står»: ikke avklart                                0    1    1
+4 det nye brevet: avviker fra eget nyere brev, må si det          1    0    0
+4 det nye brevet: ingenting å gjenta                              2    0    2
+4 det nye brevet: nytt krav, byggherrens svar må gis på nytt      0    0    2
+4 skjemaet som var åpent: likt                                    9   15    9
+4 skjemaet som var åpent: nytt merke                             11    1    7
+4 skjemaet som var åpent: nytt tall                               7   11   11
+5 summen: endret                                                 10   15    8
+5 summen: kan ikke regnes                                         0    0   17
+5 summen: uendret                                                33   64   34
+5 summen: uendret, merket                                        36    0   20
+forløp                                                           79   79   79
+
+#2 M2 rettet til nyere · motparten bygget · 34.3.3 · mens skjemaet er åpent · løsningen · én · står ikke · ordren før · begge, samme dato
+     t1 stille: b 34.3.3 «for sent»; t2 stille: b 34.3.3 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"E\":400}"}
+     t1  {"ordren":"endringsordre {\"E\":400}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"E\":400}"} merker []
+#4 K avslaget godtatt · motparten bygget · lagt til · sammen med to andre · uriktig · én · begge, ulik dato · ikke nå · forsering
+     t1 stille: b A «avslaget godtatt»; t1 stille: b F1 «avslaget godtatt»; t2 stille: b A «avslaget godtatt»; t2 stille: b F1 «avslaget godtatt» beholder nei, handlinger null
+     før {"forhold":"godkjent","A":"krav 500, svar 300","F1":"krav 20, svar 0","33.4":"i tide"}
+     t1  {"forhold":"godkjent","A":"krav 500, svar 300","F1":"krav 20, svar 0","F3":"krav 7, ikke besvart","33.4":"i tide"} merker [] sprik {"F3":["–","krav 7, ikke besvart [nå 0]"]}
+     t2  {"forhold":"godkjent","A":"krav 500, svar 300","F1":"krav 20, svar 0","F3":"krav 7, ikke besvart","33.4":"i tide"} merker []
+#6 M2 motparten nytt · forsering · bare den andre · samme dag · alene · 33.6.2 · står · begge, samme dato · løsningen
+      beholder nei, handlinger null
+     før {"forhold":"ubesvart","forespørselen":"venter"}
+     t1  {"forhold":"ubesvart","F2":"krav 20, ikke besvart","forespørselen":"besvart 10.10."} merker [] sprik {"forespørselen":["besvart 10.10.","kravet kom før"]}
+     t2  {"forhold":"ubesvart","F2":"krav 20, ikke besvart","forespørselen":"besvart 10.10."} merker []
+#6 K motparten nytt · forsering · bare den andre · samme dag · alene · 33.6.2 · står · begge, samme dato · løsningen
+      beholder nei, handlinger null
+     før {"forhold":"ubesvart","forespørselen":"venter"}
+     t1  {"forhold":"ubesvart","F2":"krav 20, ikke besvart","forespørselen":"besvart 10.10."} merker [] sprik {"forespørselen":["venter","besvart 10.10.","kravet kom før"],"F2":["–","krav 20, ikke besvart [nå 0]"]}
+     t2  {"forhold":"ubesvart","F2":"krav 20, ikke besvart","forespørselen":"besvart 10.10."} merker []
+#8 M2 én · rettet til eldre · alene · lagt til · trekk · står · ordren før · avsenderen taus · begge, ulik dato
+     t1 stille: b A «trukket»; t2 stille: b A «trukket» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":300,\"F2\":0}"}
+     t1  {"ordren":"endringsordre {\"A\":300,\"F2\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":300,\"F2\":0}"} merker []
+#9 M2 33.6.2 · én · riktig · løsningen · sammen med to andre · avsenderen noe annet · motparten · ordren før · ikke nå
+     t1 stille: o2 C «krav 50»; t1 stille: o1 forhold «godkjent»; t2 stille: o2 C «krav 50»; t2 stille: o1 forhold «godkjent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"F1\":0}"}
+     t1  {"ordren":"endringsordre {\"F1\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"F1\":0}"} merker []
+#14 M2 uriktig · motparten · ikke nå · ordren før · bare den andre · lagt til · ingenting nyere · godtakelse · sammen med to andre
+     t1 stille: o2 F3 «krav 7»; t1 stille: o1 forhold «godkjent»; t2 stille: o2 F3 «krav 7»; t2 stille: o1 forhold «godkjent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":300,\"B\":310}"}
+     t1  {"ordren":"endringsordre {\"A\":300,\"B\":310}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":300,\"B\":310}"} merker []
+#20 M2 forholdet · avsenderen noe annet · løsningen · avsenderen · ordren før · står ikke · begge · samme dag · alene
+     t1 stille: b forhold «godkjent»; t2 stille: b forhold «godkjent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":0,\"B\":0}"}
+     t1  {"ordren":"endringsordre {\"A\":0,\"B\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":0,\"B\":0}"} merker []
+#22 M2 34.1.3 · står · ordren før · løsningen · begge, ulik dato · én · rettet til nyere · motparten nytt · alene
+     t1 stille: b 34.1.3 «for sent»; t2 stille: b 34.1.3 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"P\":0}"}
+     t1  {"ordren":"endringsordre {\"P\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"P\":0}"} merker []
+#26 M2 avslaget godtatt · ordren før · begge · ikke nå · rettet til eldre · alene · avsenderen taus · avsenderen · løsningen
+     t1 stille: b A «avslaget godtatt»; t1 stille: b B «avslaget godtatt»; t2 stille: b A «avslaget godtatt»; t2 stille: b B «avslaget godtatt» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":0,\"B\":0,\"F2\":0}"}
+     t1  {"ordren":"endringsordre {\"A\":0,\"B\":0,\"F2\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":0,\"B\":0,\"F2\":0}"} merker []
+#31 M2 ingenting nyere · avsenderen · riktig · 34.4 · ordren før · løsningen · alene · ikke nå · én
+     t1 stille: b 34.4 «for sent»; t2 stille: b 34.4 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"E\":0}"}
+     t1  {"ordren":"endringsordre {\"E\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"E\":0}"} merker []
+#33 H form · rettet til nyere · mens skjemaet er åpent · én · motparten nytt · ordren før · lagt til · avsenderen · står
+     t1 stille: b A «svar 100»; t2 stille: b A «svar 100» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":0}"}
+     t1  {"ordren":"endringsordre {\"A\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":0}"} merker []
+#33 K form · rettet til nyere · mens skjemaet er åpent · én · motparten nytt · ordren før · lagt til · avsenderen · står
+     t1 stille: b A «svar 100»; t2 stille: b A «svar 100» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":0}"}
+     t1  {"ordren":"endringsordre {\"A\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":0}"} merker []
+#40 M2 34.1.2 · ingenting nyere · uriktig · én · ordren før · mens skjemaet er åpent · lagt til · begge, ulik dato · står
+     t1 stille: b 34.1.2 «for sent»; t2 stille: b 34.1.2 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":0}"}
+     t1  {"ordren":"endringsordre {\"A\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":0}"} merker []
+#45 M2 34.3.3 · uriktig · mens skjemaet er åpent · bare den andre · står · avsenderen · motparten nytt · ordren før · løsningen
+     t1 stille: b 34.3.3 «for sent»; t2 stille: b 34.3.3 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"E\":0,\"B\":0}"}
+     t1  {"ordren":"endringsordre {\"E\":0,\"B\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"E\":0,\"B\":0}"} merker []
+#47 H godtakelse · står ikke · begge · motparten nytt · avsenderen · ingen · løsningen · rettet til nyere · alene
+     t1 stille: b A «godtok 300»; t1 stille: b B «godtok 310»; t2 stille: b A «godtok 300»; t2 stille: b B «godtok 310» beholder nei, handlinger 0
+     før {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"}
+     t1  {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"} merker [] sprik {}
+     t2  {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"} merker []
+#47 M2 godtakelse · står ikke · begge · motparten nytt · avsenderen · ingen · løsningen · rettet til nyere · alene
+     t1 stille: b A «godtok 300»; t1 stille: b B «godtok 310»; t2 stille: b A «godtok 300»; t2 stille: b B «godtok 310» beholder nei, handlinger 0
+     før {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"}
+     t1  {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"} merker [] sprik {}
+     t2  {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"} merker []
+#47 K godtakelse · står ikke · begge · motparten nytt · avsenderen · ingen · løsningen · rettet til nyere · alene
+     t1 stille: b A «godtok 300»; t1 stille: b B «godtok 310»; t2 stille: b A «godtok 300»; t2 stille: b B «godtok 310» beholder nei, handlinger 0
+     før {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"}
+     t1  {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"} merker [] sprik {}
+     t2  {"forhold":"ubesvart","A":"krav 500, svar 100","B":"krav 510, svar 110"} merker []
+#49 M2 trekk · uriktig · motparten · står · sammen med to andre · ordren før · bare den andre · ingenting nyere · lagt til
+     t1 stille: o2 F3 «krav 7»; t1 stille: o1 forhold «godkjent»; t2 stille: o2 F3 «krav 7»; t2 stille: o1 forhold «godkjent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":300,\"B\":310}"}
+     t1  {"ordren":"endringsordre {\"A\":300,\"B\":310}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":300,\"B\":310}"} merker []
+#55 H godtakelse · samme dag · motparten bygget · mens skjemaet er åpent · løsningen · én · står · begge, ulik dato · ordren etter
+     t1 stille: b A «godtok 300»; t2 stille: b A «godtok 300» beholder nei, handlinger 0
+     før {"forhold":"ubesvart","A":"krav 500, svar 300"}
+     t1  {"forhold":"ubesvart","A":"krav 500, svar 300"} merker [] sprik {}
+     t2  {"forhold":"ubesvart","A":"krav 500, svar 300"} merker []
+#55 M2 godtakelse · samme dag · motparten bygget · mens skjemaet er åpent · løsningen · én · står · begge, ulik dato · ordren etter
+     t1 stille: b A «godtok 300»; t2 stille: b A «godtok 300» beholder nei, handlinger 0
+     før {"forhold":"ubesvart","A":"krav 500, svar 300"}
+     t1  {"forhold":"ubesvart","A":"krav 500, svar 300"} merker [] sprik {}
+     t2  {"forhold":"ubesvart","A":"krav 500, svar 300"} merker []
+#55 K godtakelse · samme dag · motparten bygget · mens skjemaet er åpent · løsningen · én · står · begge, ulik dato · ordren etter
+     t1 stille: b A «godtok 300»; t2 stille: b A «godtok 300» beholder nei, handlinger 0
+     før {"forhold":"ubesvart","A":"krav 500, svar 300"}
+     t1  {"forhold":"ubesvart","A":"krav 500, svar 300"} merker [] sprik {}
+     t2  {"forhold":"ubesvart","A":"krav 500, svar 300"} merker []
+#57 M2 34.1.2 · begge, samme dato · én · løsningen · alene · riktig · motparten nytt · ikke nå · ordren før
+     t1 stille: b 34.1.2 «for sent»; t2 stille: b 34.1.2 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":0}"}
+     t1  {"ordren":"endringsordre {\"A\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":0}"} merker []
+#60 M2 tall · motparten bygget · én · mens skjemaet er åpent · begge, samme dato · løsningen · ikke nå · rettet til nyere · ordren før
+     t1 stille: b A «svar 100»; t2 stille: b A «svar 100» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":300}"}
+     t1  {"ordren":"endringsordre {\"A\":300}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":300}"} merker []
+#63 M2 kravform · ikke nå · ordren før · alene · lagt til · begge · samme dag · avsenderen taus · begge, ulik dato
+     t1 stille: b A «krav 600»; t1 stille: b B «krav 610»; t2 stille: b A «krav 600»; t2 stille: b B «krav 610» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"A\":0,\"B\":0,\"F1\":0}"}
+     t1  {"ordren":"endringsordre {\"A\":0,\"B\":0,\"F1\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"A\":0,\"B\":0,\"F1\":0}"} merker []
+#64 M2 34.4 · uriktig · én · avsenderen · står · avsenderen taus · ordren før · lagt til · alene
+     t1 stille: b 34.4 «for sent»; t2 stille: b 34.4 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"E\":400}"}
+     t1  {"ordren":"endringsordre {\"E\":400}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"E\":400}"} merker []
+#71 H kravform · rettet til eldre · lagt til · ordren etter · motparten bygget · sammen med to andre · begge · står ikke · begge, samme dato
+     t1 stille: m A «svar 400»; t1 stille: m B «svar 410»; t2 stille: m A «svar 400»; t2 stille: m B «svar 410» beholder nei, handlinger 0
+     før {"forhold":"ubesvart","A":"krav 500, svar 400, formen godtatt","B":"krav 510, svar 410, formen godtatt"}
+     t1  {"forhold":"godkjent","A":"krav 600 regning, ikke besvart","B":"krav 610 regning, ikke besvart","F3":"krav 7, ikke besvart"} merker [] sprik {}
+     t2  {"forhold":"godkjent","A":"krav 600 regning, ikke besvart","B":"krav 610 regning, ikke besvart","F3":"krav 7, ikke besvart"} merker []
+#71 K kravform · rettet til eldre · lagt til · ordren etter · motparten bygget · sammen med to andre · begge · står ikke · begge, samme dato
+     t1 stille: m A «svar 400»; t1 stille: m B «svar 410»; t2 stille: m A «svar 400»; t2 stille: m B «svar 410» beholder nei, handlinger 0
+     før {"forhold":"ubesvart","A":"krav 500, svar 400, formen godtatt","B":"krav 510, svar 410, formen godtatt"}
+     t1  {"forhold":"godkjent","A":"krav 600 regning, ikke besvart","B":"krav 610 regning, ikke besvart","F3":"krav 7, ikke besvart"} merker [] sprik {}
+     t2  {"forhold":"godkjent","A":"krav 600 regning, ikke besvart","B":"krav 610 regning, ikke besvart","F3":"krav 7, ikke besvart"} merker []
+#72 M2 34.1.3 · samme dag · står ikke · ordren før · bare den andre · lagt til · begge, samme dato · avsenderen taus · mens skjemaet er åpent
+     t1 stille: b 34.1.3 «for sent»; t2 stille: b 34.1.3 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"P\":0,\"B\":400}"}
+     t1  {"ordren":"endringsordre {\"P\":0,\"B\":400}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"P\":0,\"B\":400}"} merker []
+#73 K forholdet · motparten bygget · uriktig · motparten · begge · sammen med to andre · står ikke · løsningen · ingen
+      beholder nei, handlinger null
+     før {"forhold":"avslått, avslaget godtatt","A":"falt bort","B":"falt bort"}
+     t1  {"forhold":"avslått","A":"krav 500, svar 300","B":"krav 510, svar 310","F3":"krav 7, ikke besvart"} merker [] sprik {"forhold":["avslått, avslaget godtatt","avslått"],"A":["falt bort [nå 0]","krav 500, svar 300 [nå 0]"],"B":["falt bort [nå 0]","krav 510, svar 310 [nå 0]"],"F3":["–","krav 7, ikke besvart [nå 0]"]}
+     t2  {"forhold":"avslått","A":"krav 500, svar 300","B":"krav 510, svar 310","F3":"krav 7, ikke besvart"} merker []
+#77 M2 34.1.3 · ingenting nyere · ordren før · ikke nå · løsningen · én · alene · avsenderen · riktig
+     t1 stille: b 34.1.3 «for sent»; t2 stille: b 34.1.3 «for sent» beholder nei, handlinger 0
+     før {"ordren":"endringsordre {\"P\":0}"}
+     t1  {"ordren":"endringsordre {\"P\":0}"} merker [] sprik {}
+     t2  {"ordren":"endringsordre {\"P\":0}"} merker []

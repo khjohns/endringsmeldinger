@@ -1,0 +1,17 @@
+/** PRØVE (#3462, trinn 5, del 3). Hva hver regel som er funnet på underveis, retter i hovedlinjen. Alle innhold, poster, det nyere og kanalene, riktig dato, avsenderen legger til. */
+import type { Brev } from './leser.ts'; import { regler, vis, type Hendelse } from './modeller.ts'; import { bygg, FAKTORER, umulig, type Valg } from './scenario.ts';
+const E = (brev: Brev): Hendelse => ({ type: 'brev', brev }); let n = 0, ubesvart = 0; const t: Record<string, number> = {}, eks: Record<string, string> = {}; const tell = (k: string, e: string) => { t[k] = (t[k] ?? 0) + 1; eks[k] ??= e; };
+for (const A of FAKTORER.A) for (const B of FAKTORER.B) for (const D of FAKTORER.D) for (const H of FAKTORER.H) {
+  const v = { A, B, C: 'riktig', D, E: 'avsenderen', F: 'alene', G: 'ikke nå', H, I: 'ingen' } as Valg; if (umulig(v)) continue; n++;
+  const f = bygg(v), h = [...f.base, f.b].map(E), navn = `${A} · ${B} · ${D} · ${H}`, m2 = vis('M2', h), T = (x: { tekst: string } | undefined) => x?.tekst ?? '–';
+  const full = vis('H', h);
+  for (const [k, regel] of [['per post, ikke per spor', 'perPost'], ['forespørselen er ikke et nyere krav', 'forespoersel']] as const) {
+    regler[regel] = false; const uten = vis('H', h); regler[regel] = true;
+    const ulik = Object.keys({ ...uten.bilde, ...full.bilde }).filter((e) => T(uten.bilde[e]) !== T(full.bilde[e])); if (ulik.length) { tell(`${k}: utfallet blir et annet`, navn); if (ulik.every((e) => T(full.bilde[e]) === T(m2.bilde[e]))) tell(`${k}: med regelen likt modell 2`, navn); }
+  }
+  const venter = Object.keys(m2.bilde).filter((e) => T(m2.bilde[e]).includes('ikke besvart') && !T(full.bilde[e]).includes('ikke besvart'));
+  if (venter.length) { ubesvart++; tell(`et krav ved siden av er ikke besvart, og hovedlinjen viser ${full.merker.some((x) => venter.includes(x.emne)) ? 'bare merket' : 'ingenting'}`, navn);
+    // Byggherren kan svare på kravet ved siden av. Da går det inn.
+    const svar: Brev = { navn: 'z', part: 'BH', spor: f.b.spor, art: 'svar', gjelder: 'b', dag: 45, sann: 45, fra: true, tall: Object.fromEntries(Object.keys(f.b.tall!).map((p) => [p, 555])) }; if (venter.every((e) => T(vis('H', [...h, E(svar)]).bilde[e]).includes('555'))) tell('… og byggherren kan svare på det', navn); }
+}
+console.log(`${n} tilfeller`); for (const [k, x] of Object.entries(t)) console.log(`${String(x).padStart(4)}  ${k}  (${eks[k]})`);
