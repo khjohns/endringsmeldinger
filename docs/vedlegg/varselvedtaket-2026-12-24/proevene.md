@@ -35,6 +35,8 @@ Bare prinsipp 4 og én setning i prinsipp 6 er endret.
 | 26 | Om innsigelsen mot varsel A står. Varsel B kan være ubesvart | VS-U119, VS-U137 punkt 16 |
 | 27 | Ja | Å-20, IM-33 |
 
+**Funnet etterpå:** Legger totalentreprenøren til byggherrens brev, står det som dokumentasjon til byggherren velger at det er et svar (OV-U123 punkt 2). Fasiten til 24c, og kontroll 1a i `aapne-punkter.ts`, regner det som et svar med en uavklart innsigelse. Utfallet er det samme, ingen enighet, men «uavklart» trengs da neppe. Forslaget står i [føringen, del 4](foeringen.md#4-det-oppdragsgiver-må-se).
+
 ## Utkast 4: andre runde fra Fable og Codex
 
 [Fable](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8026834633) og [Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8026864164) leste utkast 3.

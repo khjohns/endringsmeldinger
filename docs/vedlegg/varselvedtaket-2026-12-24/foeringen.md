@@ -1,6 +1,6 @@
 # Til føringen av vedtaket
 
-Utkast 5, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en del av det. Ingenting her er ført eller bygget.
+Utkast 5, 24.12.2026. Planen hører til [vedtaket](vedtaket.md), men er ikke en del av det. Ingenting her er ført eller bygget.
 
 ## 1. Kan dette gjøres enklere?
 
@@ -34,29 +34,56 @@ Utkast 5, 24.12.2026. Listene hører til [vedtaket](vedtaket.md), men er ikke en
 
 ## 2. Postene
 
-**Oppheves,** når normene som flyttes, har fått et nytt hjem:
+Kontrollert 24.12 mot registeret og hver av de 137 normene. Et forsøk med den nye posten i en kopi av registeret ga tallene under.
 
-- VS-U86 og VS-U96, og tilleggene fra VS-U98 til VS-U129 som står i normene.md
-- VS-U89, VS-U95 og VS-U132 til VS-U141 (VS-U141 er ikke merget, og bør ikke føres for seg)
-- OV-U120, OV-U148 og MM-U64
+**Svaret kort: Nesten ingenting må flyttes. Men 90 poster må oppheves, ikke 39.**
 
-**Oppheves delvis:** varselreglene i VS-U88 (punkt 8 og 9), VS-U97 (punkt 1, 2 og 4 til 9), OV-U89 og OV-U115 (punkt 11, 23 og 25), og det LV-U98 og LV-U109 sier om følgen av 34.4.
+### Hva som oppheves
 
-**Normene som gjenstår,** flyttes slik [normene.md](normene.md) sier i kolonnen «Forslag»:
+| Gruppe | Antall | Poster |
+| --- | --- | --- |
+| Varselpostene | 39 | VS-U86, VS-U89, VS-U96, VS-U98 til VS-U101, VS-U103 til VS-U107, VS-U109 til VS-U121, VS-U128, VS-U130 til VS-U135, VS-U137 til VS-U140, OV-U120, OV-U148 og MM-U64 |
+| Eldre poster som bare er samlet i dem | 51 | VS-U1, 9, 11, 14, 20, 24, 25, 26, 35, 48–55, 57, 61–65, 67–75, 77, 78, 80, 81, 87, 91 og 92. HF-U4, 6 og 11. LV-U10, 21 og 57. OV-U7, 24, 29, 34, 41 og 105 |
 
-| Nytt hjem | Normer |
+**Hvorfor de 51 må med:** Registeret regner en samlet post som gjeldende når samlevedtaket er opphevet. Opphever vi bare de 39, gjelder VS-U87 og de andre igjen, med regler fra oktober og november.
+
+**Disse sto på lista før, men blir stående:** VS-U90, VS-U95, VS-U102, VS-U108, VS-U122, VS-U123 til VS-U127, VS-U129, VS-U136 og LV-U119. De handler om brevene, sendingen, prisen eller et annet utsagn enn innsigelsen.
+
+**Oppheves delvis,** med forholdet «endrer» fra det nye vedtaket:
+
+| Post | Det som ikke gjelder lenger |
 | --- | --- |
-| Brukerforløpet | 31, mest fra VS-U96 og VS-U137 |
-| OV-U123, brev utenfor løsningen | 26 |
-| LV-U84, LV-U85 og LV-U87, brevene | 28 |
-| VS-U97, som blir vedtaket om passivitet og frister, med VS-U90 | 4 |
-| MM-U59 og VS-U58, datoene | 11 |
-| OV-U89, KT-U8 og hendelsesformatet | 14 |
-| Andre vedtak, med høyst fem hver | 23 |
+| VS-U88 punkt 8 | Byggherren må vente med å si at svaret på forespørselen kom for sent |
+| OV-U115 punkt 11, 23 og 25 | Innsigelsen gjelder én kravpost, og 34.4 hindrer enighet |
+| LV-U98 punkt 2 | Følgen av 34.4 |
+| MM-U59, OV-U123 og MM-U63, der de sier «det første varselet løsningen kjenner» | Les: varselet kravet bygger på |
 
-Til sammen 137. Tallene er en opptelling av kolonnen, og noen av normene står alt i det nye hjemmet. De 22 normene som bare står i feltet «Følge», må leses særskilt.
+### Hvor de 137 normene går
 
-**Står uendret:** Grensen for å svare bare på varselet (til byggherren har svart på kravet, 96-33b) er praktisk og flyttes til brukerforløpet. Punkt 97-5 sier at løsningen bare viser utsagnet etter 33.7 og 34.3.3 annet ledd. Tabellen sier hva kontrakten bestemmer der, og endrer ikke hva løsningen viser.
+| Utfall | Antall | Hvilke |
+| --- | --- | --- |
+| **Står alt** i en post som ikke oppheves. Ingenting føres | 72 | De andre |
+| **Utgår,** følger av prinsippene, kontrakten eller en annen post | 26 | 96-3a, 96-9a, 96-11, 96-12e, 96-20b, 96-24c, 96-25a, 96-25c, 96-26b til d, 96-b3 til b5, 96-b9, 96-b10, 86-9b, 86-10c, 94, 101, 137-10b, 137-13b, 137-14a, 137-14b, 137-16a og 137-e |
+| **Er design.** Oppheves uten et nytt vedtak. Brukerforløpet tar det som trengs, når visningen bygges | 36 | 86-2, 86-12, 86-12a, 86-13a, 86-d, 96-21a, 96-23c, 96-23h, 96-25b, 96-27b til d, 96-29, 96-39b, 96-b7, 96-b11, 96-b12, 96-d1 til d6, 100-b, 106-a, 109-a, 110-a til c, 135-d, 135-e, 135-h, 137-16b, 137-18a, 137-d og 148-g |
+| **Trengs, og mister hjemmet sitt** | 3 | 117, 118U og 137-22a |
+
+Tre normer til trengs, men står verken i utkastet eller i en post som blir stående: 86-1, 134-e og 134-h. Lista regnet dem som en del av tabellen.
+
+**De seks blir fem setninger i én liten post,** med ordene fra svarene som finnes:
+
+1. Totalentreprenøren oppgir i påberopelsen når pålegget ble mottatt, eller når totalentreprenøren ble klar over forholdet. Det gjelder ikke når forholdet er en endringsordre. (VS-U86)
+2. Et varsel etter 34.3.3 eller 34.4 kan ikke være sendt før den datoen. (VS-U117 og VS-U118. VS-U58 sier det for de andre)
+3. Et vederlagskrav som sendes på nytt, kan ta med kravposter fra et tidligere krav med samme betegnelse. (VS-U132)
+4. Bygger en justert enhetspris på flere grunner, kan byggherren ta stilling til hver av dem. (VS-U134)
+5. Innsigelsen mot én grunn gjør bare den delen av justeringen subsidiær. (VS-U134)
+
+**Ingen norm flyttes til OV-U123.** Den gamle lista flyttet 26 dit. Posten er alt på 51 000 tegn og har 24 tillegg, så vi hadde bare flyttet problemet.
+
+### Det som må vises oppdragsgiver
+
+**P2 når et brev legges til:** Har byggherren gjort innsigelse for P1, må de også svare for P2 på det samme varselet, også når brevet bare handler om prisen.
+
+Ellers fant jeg ingen norm som utgår og endrer et svar uten at det står i framleggingen. **Gjennomgangen er min egen.** Den kontrolleres av en subagent i PR 2.
 
 ## 3. Lagringen før den første reelle hendelsen (B-17)
 
@@ -69,38 +96,88 @@ Til sammen 137. Tallene er en opptelling av kolonnen, og noen av normene står a
 | At det ikke er varslet for kravposten | **Mangler.** Trenger en egen verdi. Tas med i #3432 eller #3413 |
 | Varselet kravet bygger på, i hver versjon og for hver bestemmelse | #3347 krever valget bare i to tilfeller. **Må utvides** |
 | Grunnen til justeringen | Dekket av #3413 |
-| Om totalentreprenøren har godtatt i løsningen, eller aksepten er lagt til | Avgjør om enigheten regnes på nytt (spørsmål 4). Må kontrolleres i formatet |
-| Hvilken dato varselet hadde da byggherren svarte | **Mangler.** Trengs for å se at datoen er rettet etterpå, hvis det ikke leses av rekkefølgen i journalen |
-| Om aksepten også gjelder innsigelsen | **Mangler** for en aksept som legges til. Trenger et issue |
-| Kontraktens verdier i tabellen | **Mangler.** Trenger et issue. Ingen verdi trengs i hendelsene |
+| Om totalentreprenøren har godtatt i løsningen, eller aksepten er lagt til | Kommandoen skiller dem alt (OV-U98). Prøves i trinn 2 |
+| Hvilken dato varselet hadde da byggherren svarte | Trolig ikke nødvendig: Rettingen er en egen hendelse, så rekkefølgen i journalen viser det. Prøves i trinn 2 |
+| Om aksepten også gjelder innsigelsen | **Mangler** for en aksept som legges til. Må lagres før B-17, og tas med i #3432 |
+| Kontraktens verdier i tabellen | Lagres ikke i hendelsene. Trenger ikke et issue nå |
 
 ## 4. Det oppdragsgiver må se
 
-Fire spørsmål og fem valg står i [framleggingen](framlegging.md), med [svarene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687).
+Fire spørsmål og fem valg står i [framleggingen](framlegging.md), med [svarene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687). Punktet i del 2 kommer i tillegg, og forslaget under hvis det følges.
 
-## 5. Koden, PR-ene og issuene
+**Forslag til en enklere prinsipp 6:** Innsigelsen kan nesten aldri bli uavklart etter svaret på 2a. Legger byggherren til et svar, må de svare om innsigelsen. Legger totalentreprenøren det til, står det som dokumentasjon uten virkning (OV-U123 punkt 2). Da kan disse to setningene gå ut: «Er en innsigelse fra før verken nevnt i svaret, da svaret ble lagt til, eller i aksepten, er den uavklart. Løsningen viser det, og ikke enighet.» Utfallet blir det samme: En innsigelse som står, og som totalentreprenøren ikke har godtatt, hindrer enighet. Den siste setningen slutter da med «og innsigelsen vises ved siden av».
 
-| Hvor | Hva |
+## 5. Føringen: to PR-er
+
+| PR | Innhold | Hva `main` sier etterpå |
+| --- | --- | --- |
+| **1. Vakten** | Kontrollene i del 6 og tellelista under, med tester. Ingen vedtak endres | De gamle reglene, uendret |
+| **2. Vedtaket** | Den nye posten med teksten, tabellen og tegningen, posten med de fem setningene, de 90 opphevelsene og endringene i del 2. Merket øverst i de fire tabellfilene med IM-, IV-, EP- og SL-radene: «Vedtaket gjelder ved motstrid» | Én regel: den nye |
+
+**PR 2 kan ikke deles.** Kommer vedtaket før opphevelsene, står det to regler. Kommer opphevelsene først, står det ingen. Den endrer bare registeret, vedtaksfila, tellelista og merket i tabellfilene. Brukerforløpene rettes i byggeissuet som endrer visningen.
+
+**Følge i det nye vedtaket** får en liste over stedene i OV-U123, MM-U59, MM-U60, HF-U36, VS-U88, VS-U97 og OV-U115 som viser til et punkt i VS-U86 eller VS-U96, med prinsippet som gjelder i stedet. Vedtakstekst skrives ikke om, så de henvisningene kan ikke rettes der de står.
+
+### Henvisningene i koden
+
+I forsøket feilet `vedtakshenvisninger.py` på **2 319 henvisninger til 75 opphevede poster i 249 filer**: 712 i koden, 1 172 i testene, 199 i bevis-sakene og 236 i brukerforløpene og designdokumentet.
+
+| Måte | Vurdering |
 | --- | --- |
-| `kjerne/utledning/innsigelser.ts` | `FRISTEN_REGNES_FRA`, `avgrensetTilAndre` og `erGittOpp` kan falle bort. Oppslaget blir varselet og kravposten |
-| `sakenForSvaret` og `varseletForKravposten` | Trengs ikke for saker der svaret og kravet lagrer varselet |
-| #3446 | Retter en feil som finnes i dag. Letingen den samler, faller bort senere. Orkestratoren avgjør om den merges før ombyggingen |
-| #3456 | Venter. VS-U138 følger av prinsipp 3. «Glemt varsel» blir den samme handlingen som i prinsipp 2 |
-| #3463 | Visningen av innsigelsen kan stå. «Vises bare» faller bort for et nytt varsel, og teksten når byggherren gir den opp, må skille varselet fra kravposten |
-| #3294, PR 2 | Bekreftelsen står (svaret på 2a). Bestillingen må skrives om for datoen (2b) og for svaret som totalentreprenøren legger til |
-| #3432 | Utvides etter del 3 |
-| #3413 | Fortsetter. Skjemaet spør for P2 i det samme svaret. En egen verdi for «ikke varslet» |
-| #3347 | Utvides etter spørsmål 1: hver versjon sier varselet. Sperren etter et trekk av påberopelsen (SL-44 og SL-45) faller bort etter spørsmål 3 |
-| Radene IM, IV og EP | Fasiten rettes for radene som er merket «endret» i [eksemplene](eksempler.md), og IV-radene for 34.4 utgår eller skrives om |
+| Skrive om alle med en gang | Nei. Koden følger den gamle regelen, så en henvisning til den nye ville vært feil |
+| `KJENTE_AVVIK`, én rad for hver fil og ID | Nei. Flere hundre rader, og en fil som flyttes, gir feil |
+| **Én rad for hver opphevet ID, med antallet og byggeissuet** | **Ja.** 75 rader. Antallet kan bare gå ned. En ny henvisning til en opphevet post feiler |
 
-## 6. Det som skal hindre at vedtaket vokser
+Hver bygge-PR retter henvisningene i koden den endrer, og senker tallet. Når raden er null, fjernes den. **#3462 lukkes når lista er tom.**
 
-En vakt i `docs/verktoy/vedtaksregister.py` kan kontrollere dette, og feile i CI:
+**I tillegg i registeret:** 12 poster har den bindende setningen i en post som oppheves (`bindende_i`), og 38 poster har et forhold til en av dem. De første rettes i PR 2. De andre føres i lista over kjente forhold, som i dag.
 
-1. **Lengden.** Teksten er høyst 8 000 tegn. I dag gir verktøyet bare et varsel ved 30 000.
-2. **Ingen tillegg.** En post kan ikke endre, presisere eller snevre inn dette vedtaket. Den må erstatte teksten.
-3. **Ingen tilfeller.** Teksten har ingen datoer, beløp, kravpostnumre som P1, eller ID-er som IM-41.
-4. **Ingen egen del med unntak.** En særregel står i raden for bestemmelsen, med punktet i NS 8407. Uten et punkt er den ikke en særregel.
-5. **Én rad per bestemmelse.** Testen sammenligner radene i tabellen med bestemmelsene i kjernen.
+## 6. Vakten
 
-**Arbeidsregelen for et nytt spørsmål:** Svarer et prinsipp på det, føres det som en rad i eksemplene, ikke som et vedtak. Gjør det ikke det, er spørsmålet til oppdragsgiver hvilket prinsipp som skal endres.
+En post kan ha feltet `laast = true`. Det nye vedtaket og posten med de fem setningene får det. Vakten feiler i CI når:
+
+1. teksten er over 8 000 tegn (den er 7 000 nå). For den lille posten er grensen 1 000
+2. en annen post presiserer, utvider, snevrer inn eller endrer den. Den kan bare oppheves av en ny utgave
+3. teksten har en dato, et beløp, et kravpostnummer som P1 eller en ID som IM-41
+4. tabellen ikke har én rad for hver bestemmelse kjernen kjenner
+
+Kontrollen «ingen egen del med unntak» er tatt ut. En vakt kan ikke lese hva som er et unntak, og lengden holder.
+
+**Arbeidsregelen for et nytt spørsmål** føres i vedtaksskillen: Svarer et prinsipp på det, blir det en rad i eksemplene. Gjør det ikke det, er spørsmålet hvilket prinsipp som skal endres.
+
+## 7. Byggingen
+
+Hvert trinn er én PR, kan merges for seg og lar løsningen virke. **Trinn 2 og 3 endrer formatet og må være ferdige før den første reelle hendelsen (B-17).** De endrer ingen regler. Resten bør også være ferdig før, for ellers fryser sendte brev en virkning etter de gamle reglene.
+
+| Trinn | Hva | Issue |
+| --- | --- | --- |
+| **0** | #3446 merges nå. Den retter en feil som finnes i dag, og er ferdig. Letingen den samler, faller bort i trinn 4 | #3446 |
+| **1. Minst** | 34.4 er bare en merknad. Særreglene fjernes, og merknaden hindrer ikke enighet | **Nytt** |
+| **2** | Svaret lagrer varselet, hva byggherren sa, hvilke kravposter det gjelder, og om det ble sagt i brevet eller skjemaet | #3432, utvides |
+| **3** | Kravet lagrer varselet det bygger på, for hver bestemmelse og kravpost i hver versjon, med grunnen etter 34.3.3 | #3347, utvides. Grunnen tas fra #3413 |
+| **4. Størst** | Regelen byttes: Oppslaget blir varselet og kravposten. Letingen bakover, `FRISTEN_REGNES_FRA`, `avgrensetTilAndre` og `erGittOpp` fjernes. Skjemaet spør etter prinsipp 4 | #3294, ny bestilling |
+| **5** | Enigheten regnes på nytt når et eldre brev legges til, unntatt når totalentreprenøren har godtatt i løsningen | **Nytt** |
+| **6** | Byggherren kan svare bare på varselet, også etter 33.6.2 | #3456, tilpasses |
+| **7** | Skjemaet spør om hver grunn, og enhetsprisen vises | #3413, det som er igjen |
+
+**Endringer i andre issues**
+
+| Issue | Endring |
+| --- | --- |
+| #3432 | Svaret fra 24.12 om datoen er erstattet av 2b: Byggherren sier om det står i brevet. Verdien `staar` trengs (2a). «Ikke varslet for kravposten» får en egen verdi |
+| #3347 | Hver versjon sier varselet, ikke bare i to tilfeller. Forventet resultat 3 (SL-44 og SL-45) snus, fordi varselet kan brukes etter et trekk |
+| #3294 | Bestillingen for PR 2 erstattes. Fasiten er vedtaket og eksemplene. 40 av de 121 prøvde forløpene får et nytt svar |
+| #3463 | Visningen kan stå. Den har konflikt med `main` og må tilpasses i trinn 4 |
+| #2764 | To rader løses i trinn 4: svarene til og med dagen, og om svaret er et svar på et varsel. Resten venter til etter første ekte sak |
+| #2714 | Reglene er de samme for byggherrens varsel (prinsipp 8). Ingen ny modell. Formatet i trinn 2 og 3 må tåle at byggherren varsler. Etter første ekte sak |
+
+**Trenger ikke et issue nå:** Kontraktens egne rader. Løsningen har bare én kontrakt, og verdiene lagres ikke i hendelsene.
+
+## 8. Det sterkeste mot planen
+
+1. **`main` sier én ting og koden en annen, fram til trinn 5 er ferdig.** Testene prøver da regler som er opphevet, og tellelista slår av kontrollen for 2 319 henvisninger. En økt kan rette koden etter vedtaket på feil sted, eller følge en gammel test. Derfor bør trinn 1 til 5 gjøres samlet, og andre PR-er om varsler vente.
+2. **Vi kan vente med PR 2 til koden er klar.** Da er vedtakene og koden alltid enige. Jeg anbefaler det ikke: Byggeøktene trenger teksten på `main`, og nye spørsmål ville fortsatt gitt nye tillegg til VS-U96.
+3. **90 opphevelser er mye å kontrollere.** En regel som bare står i en gammel post, kan falle bort uten at noen ser det. Kontrollen i PR 2 og prøvene i trinn 4 må fange det.
+4. **Vakten kan flytte veksten.** Nye regler kan havne i eksemplene eller i brevvedtakene. Eksemplene sier derfor at de aldri er en norm.
+
+**Kan planen gjøres enklere?** Dette er tatt bort: flyttingen av 134 normer, en egen PR for brukerforløpene, og ett issue for kontraktens rader. PR 2 kunne vært mindre uten de 51 eldre postene, men da måtte registeret endret hva «samlet» betyr, og det berører andre temaer.
