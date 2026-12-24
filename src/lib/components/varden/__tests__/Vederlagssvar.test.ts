@@ -981,17 +981,22 @@ describe('datoen for varselet når kravposten skifter oppgjørsform (VS-U96 punk
     krev(post);
     return journal;
   }
-  const varslet = () => document.body.textContent!.match(/Varslet\s*\d+\. \w+ 2026/g);
+  /** Teksten i skjemaet uten tidslinja, som viser varselet uansett oppgjørsform (U-10 i BF-52). */
+  const skjemateksten = () => {
+    const kopien = document.body.cloneNode(true) as HTMLElement;
+    kopien.querySelector('section[aria-label="Tidslinje"]')!.remove();
+    return kopien.textContent!;
+  };
 
   it('kontrollsak: med samme oppgjørsform står datoen for varselet kravposten viser til', async () => {
     await svarskjemaet(medRettetVarsel(REGNINGSARBEID));
     await radio(/^Regningsarbeid/);
-    expect(document.body.textContent).toContain('9. oktober 2026');
+    expect(skjemateksten()).toMatch(/Varslet\s*9\. oktober 2026/);
   });
 
   it('skifter P1 til justerte enhetspriser, står ikke datoen for varselet før oppstart', async () => {
     await svarskjemaet(medRettetVarsel(JUSTERT));
-    expect(varslet()).toBeNull();
-    expect(document.body.textContent).not.toContain('9. oktober 2026');
+    expect(skjemateksten()).not.toMatch(/Varslet\s*\d+\. \w+ 2026/);
+    expect(skjemateksten()).not.toContain('9. oktober 2026');
   });
 });
