@@ -56,10 +56,10 @@
       throw feil;
     }
   });
-  // Er påberopelsen sendt eller forkastet i en annen fane, er det ikke noe å fylle ut her. Et forsøk
-  // herfra med usikkert utfall står.
+  // Er påberopelsen endret, sendt eller forkastet i en annen fane, fortsetter parten fra sakslisten. Et
+  // forsøk herfra med usikkert utfall står.
   $effect(() =>
-    utkastet.naarDetErBorte(sakId, () => {
+    utkastet.foelg(() => {
       if (!lesVentende(brukerId, prosjektId)?.forsok)
         goto(resolve('/[prosjektId]', { prosjektId }));
     })

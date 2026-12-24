@@ -13,8 +13,12 @@ import type { Utfylling } from '#lib/components/varden/nysak.ts';
 
 type Bruker = string | undefined;
 const lesUtkast = (bruker: Bruker, prosjekt: string) => nySakUtkast(bruker, prosjekt).les();
-const lagreUtkast = (bruker: Bruker, prosjekt: string, x: LagretUtkast) =>
-  nySakUtkast(bruker, prosjekt).lagre(x);
+/** Skjemaet leser utkastet før det lagrer. */
+function lagreUtkast(bruker: Bruker, prosjekt: string, x: LagretUtkast) {
+  const utkastet = nySakUtkast(bruker, prosjekt);
+  utkastet.les();
+  utkastet.lagre(x);
+}
 const fjernUtkast = (bruker: Bruker, prosjekt: string) =>
   nySakUtkast(bruker, prosjekt).fjern('sak-1');
 
@@ -56,48 +60,38 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
     lagreUtkast('bruker-a', 'p1', utkast);
     const annenFane = nySakUtkast('bruker-a', 'p1');
     annenFane.les();
-    const erBorte = vi.fn();
-    const slutt = annenFane.naarDetErBorte('sak-1', erBorte);
+    const naar = vi.fn();
+    const slutt = annenFane.foelg(naar);
     const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
-    dispatchEvent(new StorageEvent('storage', { key, newValue: localStorage.getItem(key) }));
-    expect(erBorte).not.toHaveBeenCalled();
+    dispatchEvent(new StorageEvent('storage', { key }));
+    expect(naar).not.toHaveBeenCalled();
     fjernUtkast('bruker-a', 'p1');
+    dispatchEvent(new StorageEvent('storage', { key }));
+    expect(naar).toHaveBeenCalledOnce();
     annenFane.lagre({ ...utkast, utfylling: { ...utfylling, tittel: 'Teglforblending' } });
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
-    dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
-    expect(erBorte).toHaveBeenCalledOnce();
     slutt?.();
   });
 
-  it('står når en annen fane sender eller forkaster påberopelsen i en annen sak', async () => {
+  it('skrives ikke over av et annet skjema som er åpent i en annen fane', () => {
     const [en, to] = [nySakUtkast('bruker-a', 'p1'), nySakUtkast('bruker-a', 'p1')];
-    const denAndre = { ...utkast, sakId: 'sak-2' };
+    en.les();
+    to.les();
     en.lagre(utkast);
-    to.lagre(denAndre);
-    en.fjern('sak-1');
-    expect(lesUtkast('bruker-a', 'p1')).toEqual(denAndre);
-
-    en.lagre({ ...utkast, kommandoId: 'kommando-2' });
-    const erBorte = vi.fn();
-    const slutt = to.naarDetErBorte('sak-2', erBorte);
-    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
-    const oldValue = localStorage.getItem(key);
-    en.fjern('sak-1');
-    dispatchEvent(new StorageEvent('storage', { key, oldValue, newValue: null }));
-    await Promise.resolve();
-    expect(erBorte).not.toHaveBeenCalled();
-    expect(lesUtkast('bruker-a', 'p1')).toEqual(denAndre);
-    slutt?.();
+    to.lagre({ ...utkast, sakId: 'sak-2' });
+    to.fjern('sak-2');
+    expect(lesUtkast('bruker-a', 'p1')).toEqual(utkast);
   });
 
   it('fjernes når påberopelsen er sendt eller utkastet forkastes (punkt 3)', () => {
     lagreUtkast('bruker-a', 'p1', utkast);
     merkInnlogget('bruker-b');
     lagreUtkast('bruker-b', 'p1', utkast);
-    fjernUtkast('bruker-a', 'p1');
-    expect(lesUtkast('bruker-b', 'p1')).toEqual(utkast);
     merkInnlogget('bruker-a');
+    fjernUtkast('bruker-a', 'p1');
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
+    merkInnlogget('bruker-b');
+    expect(lesUtkast('bruker-b', 'p1')).toEqual(utkast);
   });
 
   it('et utkast med et forhold skjemaet ikke kjenner, i en eldre form eller som ikke kan leses, åpnes ikke', () => {

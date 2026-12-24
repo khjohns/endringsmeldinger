@@ -3,8 +3,8 @@
  * bruker det samme lageret for utkastet til en ny sak (#1508).
  *
  * Et utkast er skjermet: nøkkelen har brukeren, prosjektet, saken og kontraktssiden, og uten alle
- * fire lagres og leses ingenting. Hvert utkast har sin egen nøkkel, så to faner ikke skriver over
- * utkastene til hverandre. De står til de er sendt eller forkastet, også når brukeren logger ut
+ * fire lagres og leses ingenting. Er et utkast i saken endret i en annen fane, skriver og sletter ikke
+ * denne fanen noe før utkastene er lest på nytt. De står til de er sendt eller forkastet, også når brukeren logger ut
  * (oppdragsgiver 24.12 i #3465).
  */
 
@@ -31,21 +31,16 @@ type LestUtkast<T> =
 export interface Utkastlager<T extends { id: string }> {
   /** Utkastene som er lagret, det sist endrede først. */
   les(): LestUtkast<T>[];
-  /**
-   * Lagrer det som er endret, og fjerner det som ikke er med lenger. Et utkast som er endret i en
-   * annen fane siden denne leste det, blir stående. Gir ID-ene til dem som ikke ble lagret.
-   */
-  lagre(utkastene: readonly T[]): string[];
-  /** Fjerner utkastet, og gir `false` når det står fordi det er endret i en annen fane. */
-  fjern(id: string): boolean;
+  /** Lagrer det som er endret, og fjerner det som ikke er med lenger. */
+  lagre(utkastene: readonly T[]): void;
+  fjern(id: string): void;
   /** Utkastet står lagret til `fjern` kalles, også når det ikke er med i `lagre`. */
   behold(id: string): void;
   /**
-   * Kaller `naar` med et utkast som er endret i en annen fane, eller `null` når det er borte der.
-   * `foer` er det som sto der. Svarer den `false`, er endringen ikke tatt inn her. Gir funksjonen
-   * som slutter å følge med.
+   * Kaller `naar` når et utkast i saken er endret, sendt eller forkastet i en annen fane. Etter det
+   * gjør `lagre` og `fjern` ingenting. Gir funksjonen som slutter å følge med.
    */
-  foelg(naar: (id: string, utkast: T | null, foer: T | null) => false | void): () => void;
+  foelg(naar: () => void): () => void;
 }
 
 const UTKAST = 'sak:utkast:';
@@ -93,90 +88,92 @@ export function utkastlager<T extends { id: string }>(
 ): Utkastlager<T> | null {
   if (!brukerId || !prosjektId || !sakId || !part) return null;
   const prefiks = `${UTKAST}${[brukerId, prosjektId, sakId, part].map(encodeURIComponent).join(':')}:`;
-  /** Utkastene slik denne fanen sist leste eller skrev dem. */
+  /** Alt som er lagret i saken, slik denne fanen sist leste eller skrev det. */
   const sist = new Map<string, string>();
+  const beholdes = new Set<string>();
+  let foreldet = false;
+  let varsle: (() => void) | undefined;
 
   const erInnlogget = () => localStorage.getItem(INNLOGGET) === brukerId;
+  const lagrede = () =>
+    Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
+      .filter((n): n is string => !!n?.startsWith(prefiks))
+      .map((n) => [n.slice(prefiks.length), localStorage.getItem(n) ?? ''] as const);
+
+  function erForeldet(): boolean {
+    if (foreldet) return true;
+    const naa = lagrede();
+    foreldet = naa.length !== sist.size || naa.some(([id, tekst]) => sist.get(id) !== tekst);
+    if (foreldet) varsle?.();
+    return foreldet;
+  }
 
   function les(): LestUtkast<T>[] {
     try {
       if (!erInnlogget()) return [];
-      const noeklene = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i));
-      return noeklene
-        .filter((n): n is string => !!n?.startsWith(prefiks))
-        .flatMap((n) => {
-          const lagret = tolk(localStorage.getItem(n));
-          return lagret ? [{ id: n.slice(prefiks.length), ...lagret }] : [];
+      foreldet = false;
+      sist.clear();
+      beholdes.clear();
+      return lagrede()
+        .flatMap(([id, tekst]) => {
+          sist.set(id, tekst);
+          const lagret = tolk(tekst);
+          if (lagret?.format !== UTKASTFORMAT) beholdes.add(id);
+          return lagret ? [{ id, ...lagret }] : [];
         })
         .sort((a, b) => b.endret - a.endret)
-        .map(({ id, format, utkast }) => {
-          if (format !== UTKASTFORMAT) return { forstaatt: false, id, utkast };
-          sist.set(id, JSON.stringify(utkast));
-          return { forstaatt: true, utkast: utkast as T };
-        });
+        .map(({ id, format, utkast }) =>
+          format === UTKASTFORMAT
+            ? { forstaatt: true, utkast: utkast as T }
+            : { forstaatt: false, id, utkast }
+        );
     } catch {
       return [];
     }
   }
 
-  /** En annen fane har skrevet i utkastet siden denne leste det. */
-  function erEndret(id: string): boolean {
-    const lagret = tolk(localStorage.getItem(prefiks + id));
-    return !!lagret && sist.has(id) && JSON.stringify(lagret.utkast) !== sist.get(id);
-  }
-
-  function fjern(id: string): boolean {
+  function fjern(id: string) {
     try {
-      if (erEndret(id)) return false;
+      if (erForeldet()) return;
       localStorage.removeItem(prefiks + id);
+      sist.delete(id);
+      beholdes.delete(id);
     } catch {
       // Uten tilgang til lagringen er ingenting lagret der.
     }
-    sist.delete(id);
-    return true;
   }
 
-  function lagre(utkastene: readonly T[]): string[] {
-    const staar = new Set(utkastene.map((x) => x.id));
-    for (const id of [...sist.keys()]) if (!staar.has(id)) fjern(id);
-    return utkastene.flatMap((utkast) => {
-      const tekst = JSON.stringify(utkast);
-      const forrige = sist.get(utkast.id);
-      if (forrige === tekst) return [];
-      try {
-        if (!erInnlogget()) return [];
-        // Sendt eller forkastet i en annen fane.
-        if (forrige !== undefined && localStorage.getItem(prefiks + utkast.id) === null) return [];
-        if (erEndret(utkast.id)) return [utkast.id];
+  function lagre(utkastene: readonly T[]) {
+    try {
+      if (!erInnlogget() || erForeldet()) return;
+      const staar = new Set(utkastene.map((x) => x.id));
+      for (const id of [...sist.keys()]) if (!staar.has(id) && !beholdes.has(id)) fjern(id);
+      for (const utkast of utkastene) {
+        const forrige = tolk(sist.get(utkast.id) ?? null)?.utkast;
+        if (JSON.stringify(forrige) === JSON.stringify(utkast)) continue;
         const lagret: Lagret = { format: UTKASTFORMAT, endret: Date.now(), utkast };
-        localStorage.setItem(prefiks + utkast.id, JSON.stringify(lagret));
+        const tekst = JSON.stringify(lagret);
+        localStorage.setItem(prefiks + utkast.id, tekst);
         sist.set(utkast.id, tekst);
-      } catch {
-        // Uten lagringen står utkastet bare i den åpne siden.
       }
-      return [];
-    });
+    } catch {
+      // Uten lagringen står utkastet bare i den åpne siden.
+    }
   }
 
-  function foelg(naar: Parameters<Utkastlager<T>['foelg']>[0]) {
-    const endret = ({ key, newValue, oldValue }: StorageEvent) => {
-      if (!key?.startsWith(prefiks)) return;
-      const id = key.slice(prefiks.length);
-      const foer = (tolk(oldValue)?.utkast ?? null) as T | null;
-      if (newValue === null) {
-        if (sist.has(id) && naar(id, null, foer) === false) sist.delete(id);
-        return;
-      }
-      const lagret = tolk(newValue);
-      if (lagret?.format !== UTKASTFORMAT || !erInnlogget()) return;
-      const tekst = JSON.stringify(lagret.utkast);
-      if (naar(id, lagret.utkast as T, foer) !== false) sist.set(id, tekst);
+  function foelg(naar: () => void) {
+    varsle = naar;
+    const endret = ({ key }: StorageEvent) => {
+      if (key?.startsWith(prefiks) && erInnlogget()) erForeldet();
     };
     addEventListener('storage', endret);
-    return () => removeEventListener('storage', endret);
+    return () => {
+      varsle = undefined;
+      removeEventListener('storage', endret);
+    };
   }
 
-  return { les, lagre, fjern, behold: (id) => void sist.delete(id), foelg };
+  return { les, lagre, fjern, behold: (id) => void beholdes.add(id), foelg };
 }
 
 function tolk(tekst: string | null): Lagret | null {

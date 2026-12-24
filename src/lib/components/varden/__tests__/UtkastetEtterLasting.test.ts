@@ -111,84 +111,164 @@ describe('etter en ny lasting', () => {
   });
 });
 
-describe('utkastet i to faner', () => {
-  /** Det den andre fanen lagrer. */
-  function iDenAndre(endre: (tekst: string) => string, beskjed = true) {
-    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
-    const newValue = endre(localStorage.getItem(key)!);
-    localStorage.setItem(key, newValue);
-    if (beskjed) dispatchEvent(new StorageEvent('storage', { key, newValue }));
+describe('når et utkast i saken er endret i en annen fane', () => {
+  const noekkelen = () => Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+  const melde = (key: string) => dispatchEvent(new StorageEvent('storage', { key }));
+  /** Den andre fanen har skrevet i utkastet. */
+  function endretDer() {
+    const key = noekkelen();
+    localStorage.setItem(key, localStorage.getItem(key)!.replaceAll('Riving', 'Riving av vegg'));
+    melde(key);
   }
-  const medNyTekst = (t: string) => t.replaceAll('Riving', 'Riving av vegg');
+  const kontrollert = () => screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+  const forsinket = (d: Demosak) => {
+    let ferdig: (feil?: Error) => void = () => {};
+    const send: Oppsett['send'] = async (...a) => {
+      const feil = await new Promise<Error | undefined>((r) => (ferdig = r));
+      if (feil) throw feil;
+      return d.send(...a);
+    };
+    return { send, ferdig: (feil?: Error) => ferdig(feil) };
+  };
 
-  it('kan ikke endres i den som ikke har det siste, og teksten der står på siden', async () => {
+  it('kan det ikke endres her, og teksten som sto her, vises', async () => {
     const d = demoen();
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     await fyllUtKravet();
-    iDenAndre(medNyTekst);
+    endretDer();
     expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
     expect(screen.getByText('Riving')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Forkast utkast' })).toBeNull();
-    expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/);
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     await trykk(FORTSETT);
     expect(await screen.findAllByText(/Riving av vegg/)).not.toEqual([]);
   });
 
-  it('står med det nye når brevet sendes fra den som ikke har det siste', async () => {
+  it('kan heller ikke et nytt utkast begynnes her', async () => {
     const d = demoen();
-    const kjernesak = await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    const foer = localStorage.length;
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    endretDer();
+    await trykk(LEGG_TIL.tittel);
+    expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
+    expect(document.querySelector('input[type=file]')).toBeNull();
+    expect(localStorage.length).toBe(foer);
+  });
+
+  it('sendes ikke brevet fra brevkontrollen her', async () => {
+    const d = demoen();
+    const send = vi.fn(d.send);
+    await aapne(fraDemoen(d, 'TE', send), 'vederlag');
     await fyllUtKravet();
     await trykk(HOVEDLINJER.seBrevet);
-    const kontrollert = await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
-    iDenAndre(medNyTekst, false);
-    await fireEvent.click(kontrollert);
-    await trykk('Send til byggherren');
-    await screen.findByText('Brevet er sendt til byggherren.');
-    expect(JSON.stringify(kjernesak.journal.at(-1)!.data)).not.toMatch(/Riving av vegg/);
-    expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/);
+    await waitFor(() => expect(kontrollert()).not.toBeNull());
+    endretDer();
+    expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
+    expect(kontrollert()).toBeNull();
+    expect(send).not.toHaveBeenCalled();
   });
 
-  it('er borte når den andre har sendt eller forkastet det', async () => {
+  it('fullføres en sending som er i gang, og teksten fra den andre fanen står', async () => {
     const d = demoen();
-    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    const { send, ferdig } = forsinket(d);
+    const kjernesak = await aapne(fraDemoen(d, 'TE', send), 'vederlag');
     await fyllUtKravet();
-    await aapne(fraDemoen(d, 'TE'), 'vederlag');
-    expect(harUtkast()).toBe(true);
-    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
-    localStorage.removeItem(key);
-    dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
-    await waitFor(() => expect(harUtkast()).toBe(false));
+    await sendBrevet();
+    await waitFor(() => expect(kjernesak.sender).toBe(true));
+    endretDer();
+    ferdig();
+    expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
+    expect(localStorage.getItem(noekkelen())).toMatch(/Riving av vegg/);
   });
-});
 
-it('vedlegget slettes ikke når et utkast forkastes i en fane og et annet utkast i den andre fanen har det', async () => {
-  const d = demoen();
-  const slettVedlegg = vi.fn(d.slettVedlegg);
-  await aapne({ ...fraDemoen(d, 'TE'), slettVedlegg }, 'vederlag');
-  await trykk(LEGG_TIL.tittel);
-  await fireEvent.change(document.querySelector('input[type=file]')!, {
-    target: { files: [new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' })] },
+  it('kan ikke brevet sendes på nytt herfra når sendingen feilet', async () => {
+    const d = demoen();
+    const { send, ferdig } = forsinket(d);
+    const kjernesak = await aapne(fraDemoen(d, 'TE', send), 'vederlag');
+    await fyllUtKravet();
+    await sendBrevet();
+    await waitFor(() => expect(kjernesak.sender).toBe(true));
+    endretDer();
+    ferdig(new ApiError(403, 'Ingen tilgang.'));
+    expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
+    expect(kontrollert()).toBeNull();
+    expect(screen.getByText(kjernesak.feil!)).toBeVisible();
   });
-  await screen.findByText('eposten.pdf');
-  const key = await waitFor(() => {
-    const n = Object.keys(localStorage).find((x) => x.startsWith('sak:utkast:'));
-    expect(localStorage.getItem(n!)).toMatch(/eposten/);
-    return n!;
+
+  it('slettes ikke vedlegg herfra', async () => {
+    const d = demoen();
+    const slettVedlegg = vi.fn(d.slettVedlegg);
+    const { send, ferdig } = forsinket(d);
+    const oppsett = { ...fraDemoen(d, 'TE', send), slettVedlegg };
+    await aapne(oppsett, 'vederlag');
+    await trykk(LEGG_TIL.tittel);
+    await fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' })] },
+    });
+    await screen.findByText('eposten.pdf');
+    await waitFor(() => expect(localStorage.getItem(noekkelen())).toMatch(/eposten/));
+    const korrespondansen = noekkelen();
+    const kjernesak = await aapne(oppsett, 'vederlag');
+    await fyllUtKravet();
+    await sendBrevet();
+    await waitFor(() => expect(kjernesak.sender).toBe(true));
+    // Den andre fanen har gått videre fra korrespondansen til et annet utkast med vedlegget.
+    const lagret = localStorage.getItem(korrespondansen)!;
+    const { id } = JSON.parse(lagret).utkast;
+    localStorage.removeItem(korrespondansen);
+    localStorage.setItem(korrespondansen.replace(id, 'ny'), lagret.replaceAll(id, 'ny'));
+    melde(korrespondansen);
+    ferdig();
+    await screen.findByText('Brevet er sendt til byggherren.');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(slettVedlegg).not.toHaveBeenCalled();
   });
-  // Den andre fanen har gått videre fra korrespondansen til et annet utkast med det samme vedlegget.
-  const lagret = JSON.parse(localStorage.getItem(key)!);
-  const id = crypto.randomUUID();
-  const annen = key.replace(lagret.utkast.id, id);
-  const newValue = JSON.stringify({
-    ...lagret,
-    utkast: { ...lagret.utkast, id, gjelder: 'annet' },
+
+  describe('og parten kommer tilbake til denne', () => {
+    const reload = vi.fn();
+    beforeEach(() => {
+      reload.mockClear();
+      vi.stubGlobal('location', { ...location, reload });
+      return () => vi.unstubAllGlobals();
+    });
+
+    it('lastes siden på nytt når utkastet er åpent', async () => {
+      await aapne(fraDemoen(demoen(), 'TE'), 'vederlag');
+      await fyllUtKravet();
+      dispatchEvent(new Event('focus'));
+      expect(reload).not.toHaveBeenCalled();
+      endretDer();
+      await screen.findByText(USENDT.annenFane);
+      dispatchEvent(new Event('focus'));
+      expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it('står siden når parten bare leser saken', async () => {
+      const d = demoen();
+      await aapne(fraDemoen(d, 'TE'), 'vederlag');
+      await fyllUtKravet();
+      await aapne(fraDemoen(d, 'TE'), 'vederlag');
+      endretDer();
+      dispatchEvent(new Event('focus'));
+      expect(reload).not.toHaveBeenCalled();
+    });
+
+    it('står siden mens brevet sendes', async () => {
+      const d = demoen();
+      const { send, ferdig } = forsinket(d);
+      const kjernesak = await aapne(fraDemoen(d, 'TE', send), 'vederlag');
+      await fyllUtKravet();
+      await sendBrevet();
+      await waitFor(() => expect(kjernesak.sender).toBe(true));
+      endretDer();
+      dispatchEvent(new Event('focus'));
+      expect(reload).not.toHaveBeenCalled();
+      ferdig();
+      expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
+    });
   });
-  localStorage.setItem(annen, newValue);
-  dispatchEvent(new StorageEvent('storage', { key: annen, newValue }));
-  await trykk('Avbryt');
-  await new Promise((r) => setTimeout(r, 50));
-  expect(slettVedlegg).not.toHaveBeenCalled();
 });
 
 it('et utkast med ødelagt innhold hindrer ikke saken i å åpne', async () => {

@@ -111,58 +111,66 @@ it('har en annen bruker logget inn i en ny fane, lagres ikke det som skrives i d
   expect(lest(...HER)).toEqual([x('1', 'Riving')]);
 });
 
-describe('to faner', () => {
-  it('får det som er skrevet eller fjernet i den andre, så ingen tekst skrives over', () => {
-    const [en, to] = [lager(...HER), lager(...HER)];
-    en.lagre([x('1', 'Riving')]);
-    to.les();
-    const naar = vi.fn();
-    const slutt = to.foelg(naar);
-    en.lagre([x('1', 'Riving av vegg')]);
-    const n = noekkelen();
-    melde(n);
-    expect(naar).toHaveBeenLastCalledWith('1', x('1', 'Riving av vegg'), null);
-    en.lagre([]);
-    melde(n);
-    expect(naar).toHaveBeenLastCalledWith('1', null, null);
-    slutt();
-    melde(n);
-    expect(naar).toHaveBeenCalledTimes(2);
-  });
-
-  it('skriver ikke over utkastene til hverandre', () => {
-    const [en, to] = [lager(...HER), lager(...HER)];
-    en.lagre([x('1', 'Riving')]);
-    to.lagre([x('2', 'Stillas')]);
-    en.lagre([x('1', 'Riving av vegg')]);
-    expect(lest(...HER)).toHaveLength(2);
-  });
-
-  it('et utkast som er sendt i den ene, kommer ikke tilbake når det endres i den andre', () => {
-    lager(...HER).lagre([x('1', 'Riving')]);
+describe('er et utkast i saken endret i en annen fane', () => {
+  /** To faner med de samme utkastene, der `to` ikke har det siste. */
+  function toFaner() {
+    lager(...HER).lagre([x('1', 'Riving'), x('2', 'Stillas')]);
     const [en, to] = [lager(...HER), lager(...HER)];
     en.les();
     to.les();
-    en.lagre([]);
-    to.lagre([x('1', 'Riving av vegg')]);
-    expect(lest(...HER)).toEqual([]);
-  });
-});
+    return { en, to };
+  }
 
-it('et utkast som er endret i en annen fane, blir verken skrevet over eller fjernet', () => {
-  lager(...HER).lagre([x('1', 'Riving'), x('2', 'Stillas')]);
-  const [en, to] = [lager(...HER), lager(...HER)];
-  en.les();
-  to.les();
-  to.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
-  expect(en.lagre([x('1', 'Riving og bortkjøring'), x('2', 'Stillas i fire uker')])).toEqual(['1']);
-  expect(en.fjern('1')).toBe(false);
-  en.lagre([x('2', 'Stillas i fire uker')]);
-  expect(lest(...HER)).toEqual(
-    expect.arrayContaining([x('1', 'Riving av vegg'), x('2', 'Stillas i fire uker')])
-  );
-  expect(to.fjern('1')).toBe(true);
-  expect(lest(...HER)).toEqual([x('2', 'Stillas i fire uker')]);
+  it('skriver og sletter ikke denne fanen noe i saken, heller ikke de andre utkastene', () => {
+    const { en, to } = toFaner();
+    en.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
+    to.lagre([x('1', 'Riving'), x('2', 'Stillas i fire uker'), x('3', 'Tetting')]);
+    to.lagre([]);
+    to.fjern('2');
+    expect(lest(...HER)).toHaveLength(2);
+    expect(lest(...HER)).toEqual(
+      expect.arrayContaining([x('1', 'Riving av vegg'), x('2', 'Stillas')])
+    );
+  });
+
+  it('kommer ikke et utkast som er sendt eller forkastet der, tilbake herfra', () => {
+    const { en, to } = toFaner();
+    en.fjern('1');
+    to.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
+    expect(lest(...HER)).toEqual([x('2', 'Stillas')]);
+  });
+
+  it('gjelder det også et nytt utkast der', () => {
+    const { en, to } = toFaner();
+    en.lagre([x('1', 'Riving'), x('2', 'Stillas'), x('3', 'Tetting')]);
+    to.fjern('1');
+    expect(lest(...HER)).toHaveLength(3);
+  });
+
+  it('lagrer denne fanen igjen når utkastene er lest på nytt', () => {
+    const { en, to } = toFaner();
+    en.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
+    to.lagre([]);
+    to.les();
+    to.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas i fire uker')]);
+    expect(lest(...HER)).toContainEqual(x('2', 'Stillas i fire uker'));
+  });
+
+  it('får fanen beskjed én gang, men ikke om en annen sak', () => {
+    const { en, to } = toFaner();
+    const naar = vi.fn();
+    const slutt = to.foelg(naar);
+    const annenSak = lager('bruker-a', 'p1', 'sak-2', 'TE');
+    annenSak.lagre([x('9', 'En annen sak')]);
+    Object.keys(localStorage).forEach(melde);
+    expect(naar).not.toHaveBeenCalled();
+    en.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
+    Object.keys(localStorage).forEach(melde);
+    en.fjern('1');
+    Object.keys(localStorage).forEach(melde);
+    expect(naar).toHaveBeenCalledOnce();
+    slutt();
+  });
 });
 
 it('etter utloggingen leses og lagres ingenting, og utkastene står til neste innlogging', () => {

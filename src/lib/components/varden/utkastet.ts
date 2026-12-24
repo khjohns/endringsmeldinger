@@ -27,9 +27,8 @@ const kjenner = ({ utfylling }: LagretUtkast) =>
 
 /**
  * Utkastet til en ny sak, i lageret for utkastene i en sak (#3465), der saken er den som ikke finnes
- * ennå. Skjemaet bruker det samme mens det er åpent, så et utkast som er sendt i en annen fane, ikke
- * lagres igjen. Det er plass til ett, så to faner kan ha hver sin sak. Den ene fjerner ikke utkastet
- * til den andre.
+ * ennå. Det er plass til ett. Skjemaet bruker det samme lageret mens det er åpent, så regelen om en
+ * annen fane gjelder også her.
  */
 export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
   const lager = utkastlager<{ id: string; utkast: LagretUtkast }>(
@@ -38,34 +37,19 @@ export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
     NY_SAK,
     'TE'
   );
-  let mitt: LagretUtkast | null = null;
-  const lagre = (utkast: LagretUtkast) => {
-    mitt = utkast;
-    if (!lager?.lagre([{ id: NY_SAK, utkast }]).length) return;
-    // Den andre fanen har lagret sitt. Det siste som er skrevet, får plassen.
-    lager.les();
-    lager.lagre([{ id: NY_SAK, utkast }]);
-  };
   return {
     les(): LagretUtkast | null {
       const lest = lager?.les()[0];
       return lest?.forstaatt && kjenner(lest.utkast.utkast) ? lest.utkast.utkast : null;
     },
-    lagre,
-    /** Fjerner utkastet til saken `sakId`. */
+    lagre: (utkast: LagretUtkast) => lager?.lagre([{ id: NY_SAK, utkast }]),
+    /** Fjerner utkastet til saken `sakId`, også når det er endret i en annen fane. */
     fjern(sakId: string) {
       const lest = lager?.les()[0];
       if (!lest?.forstaatt || lest.utkast.utkast.sakId === sakId) lager?.fjern(NY_SAK);
     },
-    /** Kaller `naar` når utkastet til saken `sakId` er sendt eller forkastet i en annen fane. */
-    naarDetErBorte: (sakId: string, naar: () => void) =>
-      lager?.foelg((_id, utkast, foer) => {
-        if (utkast) return false;
-        if (!foer || foer.utkast.sakId === sakId) return naar();
-        // Utkastet til den andre saken er borte, og det er plass til dette igjen.
-        if (mitt) queueMicrotask(() => mitt && lagre(mitt));
-        return false;
-      }),
+    /** Kaller `naar` når utkastet er endret, sendt eller forkastet i en annen fane. */
+    foelg: (naar: () => void) => lager?.foelg(naar),
   };
 }
 

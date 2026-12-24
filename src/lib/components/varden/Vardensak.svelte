@@ -350,9 +350,16 @@
       leggesTil = null;
     });
   });
-  /** Utkastet kan ikke endres før det er sendt eller lagt til (svaret 24.12 i #3344). */
-  const erLaast = (x: Utkast) =>
+  /**
+   * Et utkast i saken er endret, sendt eller forkastet i en annen fane. Ingen av utkastene kan endres,
+   * sendes eller forkastes her før siden er lastet på nytt.
+   */
+  let foreldet = $state(false);
+  /** Utkastet sendes, legges til eller blir undersøkt nå. */
+  const erUnderveis = (x: Utkast) =>
     x.id === sendes?.utkast || x.id === leggesTil?.id || undersoekes.includes(x.id);
+  /** Utkastet kan ikke endres før det er sendt eller lagt til (svaret 24.12 i #3344). */
+  const erLaast = (x: Utkast) => foreldet || erUnderveis(x);
   /** Utkastene der serveren spørres om brevet er lagret. */
   let undersoekes = $state<string[]>([]);
   const sendesEller = (a: Arbeid): Arbeid =>
@@ -481,19 +488,12 @@
   function fjern(x: Utkast) {
     const endringen = finn('korrespondanse', x.id, x.spor);
     for (const { id } of [x, endringen].filter((y) => y !== undefined)) {
-      if (lager && !lager.fjern(id)) {
-        merkEndret(id);
-        continue;
-      }
+      lager?.fjern(id);
       utkastene = utkastene.filter((y) => y.id !== id);
-      vedleggene.forkast(id);
+      // Et utkast i den andre fanen kan bruke vedleggene.
+      if (!foreldet) vedleggene.forkast(id);
     }
   }
-  /** Utkastene som er endret i en annen fane. De kan ikke endres her før siden er lastet på nytt. */
-  let endretIAnnenFane = $state<string[]>([]);
-  const merkEndret = (id: string) => {
-    if (!endretIAnnenFane.includes(id)) endretIAnnenFane.push(id);
-  };
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
   let usendtFlate = $state<HTMLElement | null>(null);
   /** Kjernen tilbyr svaret på varselet `gjelder` eller et nytt svar på det (VS-U77 punkt 33). */
@@ -955,7 +955,6 @@
    * er usikkert, står utkastet til «Prøv igjen» har fått svar (#3466).
    */
   function oppdater(x: Utkast) {
-    if (endretIAnnenFane.includes(x.id)) return;
     if (kjernesak.usikkertUtfall || !uavklarte(x).length) return foelgSaken(x);
     if (!undersoekes.includes(x.id)) void undersoek(x.id);
   }
@@ -1275,25 +1274,31 @@
           );
         }
       }
+      foreldet = false;
       lager = nytt;
     });
   });
-  $effect(() =>
-    lager?.foelg((id, utkast) => {
-      const naa = utkastet(id);
-      if (utkast) {
-        merkEndret(id);
-        if (naa) return false;
-        vedleggene.gjenoppta(utkast);
-        utkastene.push(utkast);
-      } else if (naa && !erLaast(naa)) utkastene = utkastene.filter((x) => x.id !== id);
-    })
-  );
+  $effect(() => lager?.foelg(() => (foreldet = true)));
   $effect(() => {
+    const lageret = lager;
     const naa = $state.snapshot(utkastene.filter(skalLagres)) as Utkast[];
-    const ikkeLagret = lager?.lagre(naa.map(utenOpplasting)) ?? [];
-    untrack(() => ikkeLagret.forEach(merkEndret));
+    untrack(() => lageret?.lagre(naa.map(utenOpplasting)));
   });
+  // Brevet kan ikke sendes herfra lenger. En sending som er i gang, fullføres.
+  $effect.pre(() => {
+    if (!foreldet || sendes || arbeid.art !== 'kontroll') return;
+    const { utkast } = arbeid;
+    untrack(() => {
+      tilArbeid(tilUtkastet(utkast), valgt, true);
+      if (kjernesak.feil) melding = { tekst: kjernesak.feil, art: 'feil' };
+    });
+  });
+  /** Kommer parten tilbake til fanen med et utkast åpent, hentes det siste uten at parten ber om det. */
+  function hentDetSiste() {
+    if (!foreldet || !aapent || document.hidden) return;
+    if (kjernesak.sender || kjernesak.usikkertUtfall || erUnderveis(aapent)) return;
+    location.reload();
+  }
   // #2680: totalentreprenøren som åpner en sak uten påberopelse, som en sak fra en topic, får
   // skjemaet for den. Det avgjøres én gang, når saken er lastet, og ikke etter at leseren har
   // valgt et annet spor. Skjemaet erstatter oversikten i historikken.
@@ -1323,7 +1328,7 @@
   function kanAapnes(x: Utkast) {
     return (
       x.art !== 'eldre' &&
-      !endretIAnnenFane.includes(x.id) &&
+      (!foreldet || erUnderveis(x)) &&
       (skjemaene[x.art] as Skjema<Skjemaart>).vises(x)
     );
   }
@@ -1353,10 +1358,10 @@
     return kjernesak.part === 'BH' && erTrukket(u, x.spor) ? T.kravetTrukket : T.endret;
   }
   const usendt = $derived(
-    aapent && !aktivt && staar(aapent)
+    aapent && !aktivt && (foreldet || staar(aapent))
       ? {
           x: aapent,
-          forklaring: endretIAnnenFane.includes(aapent.id)
+          forklaring: foreldet
             ? USENDT.annenFane
             : USENDT.forklaring(
                 aarsaken(aapent),
@@ -1613,6 +1618,9 @@
     };
   }
 </script>
+
+<svelte:window onfocus={hentDetSiste} />
+<svelte:document onvisibilitychange={hentDetSiste} />
 
 <!-- Skjemaene i `skjemaene`, med utkastet i `utkastene`. -->
 {#snippet ikkeOppdatertMelding(m: NonNullable<typeof ikkeOppdatert>)}
@@ -2297,9 +2305,7 @@
           forklaring={usendt.forklaring}
           tekstene={tekstene([usendt.x.lagtTil, usendt.x.valg])}
           bind:element={usendtFlate}
-          onforkast={endretIAnnenFane.includes(usendt.x.id)
-            ? undefined
-            : () => forkastUtkastet(usendt.x)}
+          onforkast={foreldet ? undefined : () => forkastUtkastet(usendt.x)}
         />
       {:else}
         <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som
