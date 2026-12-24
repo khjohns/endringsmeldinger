@@ -354,18 +354,13 @@ const etterDatoen = (l: ReturnType<typeof lestPaaDagen>, krav: readonly Krav[]):
     .map(({ x }) => x);
 
 /**
- * Den siste kravversjonen i `krav` der kravposten `post` har varselhjemmelen `hjemmel`, etter datoen
- * som gjelder på dagen `p` (VS-U115). Et nytt krav uten valg får varselet fra den (`varseletForKravposten`).
+ * Kravversjonene i `krav` etter datoen som gjelder på dagen `p` (VS-U115). Brevet og skjemaet for et
+ * nytt krav leser dem i denne rekkefølgen, som saken gjør når kravet er sendt.
  */
-export const sisteKravMedPosten = (
+export const kravEtterDatoen = (
   p: SakenPaaDagen<UtledningForVarslene>,
-  krav: readonly Krav[],
-  post: string,
-  hjemmel: Kravpostvarselhjemmel
-): Krav | undefined =>
-  etterDatoen(lestPaaDagen(p), krav)
-    .filter((k) => postenMed(k, post, hjemmel))
-    .at(-1);
+  krav: readonly Krav[]
+): Krav[] => etterDatoen(lestPaaDagen(p), krav);
 
 function varsleneIKravversjonen(
   l: ReturnType<typeof lestPaaDagen>,

@@ -6635,12 +6635,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet for en kravversjon fra løsningen leser bare rekken, så kravet sier at det er varselet for en kravpost et eldre krav er varselet for (OV-U120, VS-U49)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'kravpostvarslene(k, u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));',
-        'kravpostvarslene(k, u.spor.vederlag.krav, []);',
-      ],
-    ],
+    endringer: [['    eldreKravFoer(sakenNaa(u), dag)\n  );', '    []\n  );']],
     mal: [
       'har brevet P1 med regningsarbeid, sier den neste versjonen at varselet ble gitt i brevet',
     ],
@@ -8126,10 +8121,7 @@ const MUTASJONER: Mutasjon[] = [
       'brevet med et krav fra løsningen regner et eldre krav rettet til samme dag som sendt før kravet (OV-U104, A1 i #2509)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      [
-        'u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));',
-        'u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), null));',
-      ],
+      ['    eldreKravFoer(sakenNaa(u), dag)\n  );', '    eldreKravFoer(sakenNaa(u), null)\n  );'],
     ],
     mal: ['er K2 rettet til dagen kravet sendes, er kravet selv varselet i brevet og i saken'],
   },
@@ -13003,6 +12995,16 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['åpner ikke en retting av datoen tidsrommet for svaret på varselet igjen'],
+  },
+  {
+    id: 'F3411h',
+    feilklasse:
+      'brevet leser kravversjonene i en annen rekkefølge enn saken når en dato er rettet (VS-U115, #3411)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      ['    kravEtterDatoen(sakenNaa(u), u.spor.vederlag.krav),', '    u.spor.vederlag.krav,'],
+    ],
+    mal: ['leser brevet for det nye kravet den samme forrige versjonen som saken'],
   },
   {
     id: 'F3411f',

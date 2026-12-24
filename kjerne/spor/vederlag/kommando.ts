@@ -71,6 +71,7 @@ import {
   kravposteneStrider,
   saerskiltStrider,
   eldreKravFoer,
+  kravEtterDatoen,
   varslerSendtTilOgMed,
   kravpostvarseletStrider,
   kravpostvarslene,
@@ -1272,7 +1273,11 @@ const kravpostvarslerIBrevet = (
   u: Utledning,
   dag: string
 ): Record<string, Kravpostvarselet> =>
-  kravpostvarslene(k, u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));
+  kravpostvarslene(
+    k,
+    kravEtterDatoen(sakenNaa(u), u.spor.vederlag.krav),
+    eldreKravFoer(sakenNaa(u), dag)
+  );
 
 /**
  * Et vedlegg ved et krav sendt fra løsningen som alt ligger ved et varsel for en kravpost i saken

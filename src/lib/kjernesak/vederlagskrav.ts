@@ -6,7 +6,7 @@
 import { kravposterI, varseletPostenViserTil } from '#kjerne/spor/vederlag/format.ts';
 import {
   eldreKravFoer,
-  sisteKravMedPosten,
+  kravEtterDatoen,
   varslerSendtTilOgMed,
   kravpostvarslene,
   varseletForKravposten,
@@ -89,8 +89,10 @@ export function varslenePerKravpost(
   // Uten `varsel` sier kjernen om kravet ville vært varselet, før TE oppgir noe for posten.
   // Kravene sendt før leses som kommandoen og brevet leser dem: på dagen et krav lagt til ble
   // sendt, og nå for et krav fra løsningen, som sendes dagen `iDag` (OV-U104, A1 i #2509).
-  const eldreKrav = eldreKravFoer(sakenPaaDagen(u, sendt), sendt ?? iDag);
-  const etter = kravpostvarslene({ innhold: { kravposter: lest } }, krav, eldreKrav);
+  const paaDagen = sakenPaaDagen(u, sendt);
+  const eldreKrav = eldreKravFoer(paaDagen, sendt ?? iDag);
+  const rekken = kravEtterDatoen(paaDagen, krav);
+  const etter = kravpostvarslene({ innhold: { kravposter: lest } }, rekken, eldreKrav);
   const ubrukte = varslerUtenKravpost(u, sendt);
   return lest.map((p) => {
     const hjemmel = varselhjemmel(p);
@@ -103,9 +105,11 @@ export function varslenePerKravpost(
     if (v?.art === 'gitt')
       return { art: 'gitt', hjemmel, varsel: v.varsel, dokument: dokumentet(u, v.varsel) };
     // Posten hadde oppgjørsformen før, så varselet er det som gjelder for den siste versjonen med den.
-    const siste = sisteKravMedPosten(sakenPaaDagen(u, sendt), krav, p.id, hjemmel);
+    const siste = rekken.findLast((k) =>
+      kravposterI(k).some((q) => q.id === p.id && varselhjemmel(q) === hjemmel)
+    );
     if (!siste) return null;
-    const varsel = varseletForKravposten(sakenPaaDagen(u, sendt), siste, p.id);
+    const varsel = varseletForKravposten(paaDagen, siste, p.id);
     const iKravet = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === varsel);
     return {
       art: 'foer',

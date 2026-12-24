@@ -346,6 +346,35 @@ describe('en kravpost som skifter oppgjørsform', () => {
     return { s, varsel, k1, k2 };
   }
 
+  it('leser brevet for det nye kravet den samme forrige versjonen som saken når en dato er rettet (VS-U96 punkt 23, VS-U115)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const med = (sendt: string, post: Data) =>
+      kravet(
+        s.send('TE', {
+          ...lagtTil(sendt, 'regningsarbeid'),
+          innhold: { kravposter: [{ ...P1('regningsarbeid'), ...post }] },
+        })
+      );
+    const valgt = { varsel: { art: 'kravet' } };
+    const k1 = med('2026-09-26', valgt);
+    med('2026-09-28', former['34.3.3']);
+    rett(s, k1, '2026-09-30');
+    const nyttKrav = () => {
+      const rad = s.send(
+        'TE',
+        vederlagskrav([{ betegnelse: 'P1', beskrivelse: 'Riving', ...former['34.4'], ...valgt }])
+      );
+      return { id: kravet(rad), brevet: laast(rad).join(' ') };
+    };
+    const { id, brevet } = nyttKrav();
+    expect(gjelderNaa(s), 'valget gjentar valget i K1').toBe(k1);
+    expect(brevet).not.toContain('varsler at arbeidet i P1 utføres som regningsarbeid');
+    // Kontrollsak: rettes K1 tilbake, er K2 den forrige versjonen, og det nye kravet er varselet.
+    rett(s, k1, '2026-09-26');
+    expect(gjelderNaa(s)).toBe(id);
+  });
+
   it('åpner ikke en retting av datoen tidsrommet for svaret på varselet igjen (VS-U96 punkt 33, VS-U137 punkt 13)', () => {
     const { s, varsel, k1, k2 } = medToKravLagtTil();
     const hindret = () => hindrerSvaretPaaVarselet(sakenNaa(s.u()), varsel, 'Svaret')?.regel;

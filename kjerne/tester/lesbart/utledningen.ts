@@ -586,6 +586,13 @@ export const UTLEDNINGEN: Lesbar[] = [
       FOR_KRAVPOSTEN,
     ],
   ],
+  // VS-U115: kravversjonene etter datoen som gjelder, for varslene i brevet med et nytt krav.
+  [
+    'spor/vederlag/utledning.ts',
+    'relasjon',
+    'kravEtterDatoen',
+    ['spor/vederlag/kommando.ts:kravpostvarslerIBrevet'],
+  ],
   // VS-U114: varslene et krav kan vise til, sendt samme dag eller før det.
   [
     'spor/vederlag/utledning.ts',
