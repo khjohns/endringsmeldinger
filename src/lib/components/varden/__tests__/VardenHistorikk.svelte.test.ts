@@ -246,4 +246,44 @@ describe('utkastet kan ikke endres mens brevet sendes (svaret 24.12 i #3344, pun
     await skriv('Tekst', 'NY TEKST');
     expect(screen.getByRole('textbox', { name: 'Tekst' })).toHaveValue('NY TEKST');
   });
+
+  it('feiler sendingen mens parten er på en annen side, står feilen der, og brevet sendes med samme utkast', async () => {
+    const { vent, feil } = sendingen();
+    await innleggTilKontrollen(vent);
+    await send('Send til byggherren');
+    await tilSporet(/^Fristforlengelse/);
+    feil(new Error('Serveren svarte ikke.'));
+    expect(
+      await screen.findByText(/^Brevet ble ikke sendt|^Det er usikkert om brevet/)
+    ).toBeVisible();
+    await tilSporet(/^Vederlagsjustering/);
+    await trykk('Fortsett utkastet');
+    expect(screen.getByRole('textbox', { name: 'Tekst' })).toHaveValue('GAMMEL TEKST');
+  });
+
+  it('brevkontrollen for et annet brev sier ikke «Sender …»', async () => {
+    const { vent, ferdig } = sendingen();
+    await innleggTilKontrollen(vent);
+    await send('Send til byggherren');
+    await tilSporet(/^Vederlagsjustering/);
+    await trykk('Oppdater kravet');
+    await fireEvent.click(await screen.findByRole('button', { name: /^Forbehold/ }));
+    await skriv(/Forbehold/, 'FORBEHOLDET');
+    await trykk('Se brevet før sending');
+    expect(await screen.findByRole('button', { name: 'Send til byggherren' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Sender/ })).toBeNull();
+    ferdig();
+    expect(await screen.findByText(/er sendt til/)).toBeVisible();
+  });
+
+  it('kvitteringen får fokus når kortet for brevet hadde det', async () => {
+    const { vent, ferdig } = sendingen();
+    await innleggTilKontrollen(vent);
+    await send('Send til byggherren');
+    await tilSporet(/^Vederlagsjustering/);
+    (await screen.findByRole('button', { name: 'Fortsett utkastet' })).focus();
+    ferdig();
+    const kvitteringen = await screen.findByText(/er sendt til/);
+    await vi.waitFor(() => expect(document.activeElement).toContainElement(kvitteringen));
+  });
 });

@@ -357,7 +357,7 @@
       <div class="sendeknapp" bind:this={sendeknapp}>
         <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
           <Send size={16} aria-hidden="true" />
-          {kjernesak.sender
+          {kjernesak.sender && harSendt
             ? BREVKONTROLL.sender
             : proevIgjen
               ? USIKKERT_UTFALL.proevIgjen

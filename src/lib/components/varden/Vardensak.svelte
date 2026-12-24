@@ -42,7 +42,6 @@
     SVARTITTEL_PAA_VARSELET,
     UTSAGNSTITTEL,
     korrigeringstittel,
-    RETTINGSTITTEL,
   } from '#kjerne/frosset/brevtittel.ts';
   import {
     hjemmelenForVarselet,
@@ -484,7 +483,7 @@
       case 'kunnskapsdato':
         return UTSAGNSTITTEL.kunnskapsdato;
       case 'retting':
-        return RETTINGSTITTEL[(u && datorettingene(u, x.gjelder)?.det.art) || 'varsel'];
+        return RETTING.utkastet((u && datorettingene(u, x.gjelder)?.det) ?? null);
       case 'nyversjon':
         return FORHOLDET.oppdater;
       case 'paaberopelse':
@@ -510,7 +509,7 @@
     }
   }
 
-  let melding = $state<{ tekst: string; art: 'sendt' | 'forkastet' | 'endret' } | null>(
+  let melding = $state<{ tekst: string; art: 'sendt' | 'forkastet' | 'endret' | 'feil' } | null>(
     untrack(() => (kvittering ? { tekst: kvittering, art: 'sendt' } : null))
   );
   let kvittert = $state<Brevet | null>(null);
@@ -815,8 +814,16 @@
     };
   });
 
+  /** Feilet sendingen, står feilen i brevkontrollen. Har parten gått ut av den, står den på siden. */
+  function sendingenErFerdig(k: Kontroll) {
+    sendes = null;
+    const iBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
+    if (kjernesak.feil && !iBrevet) melding = { tekst: kjernesak.feil, art: 'feil' };
+  }
+
   function sendt(k: Kontroll) {
     const x = utkastet(k.utkast);
+    const fokusIKortet = !!document.activeElement?.closest('.utkastkort');
     // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
     if (x?.art === 'fristkrav' && k.kommando.type === 'send_varsel') etterFristvarselet(x);
     else if (x) fjern(x);
@@ -828,6 +835,10 @@
     };
     const id = kjernesak.sistSendteHendelse;
     if (staarIBrevet && u && id) kvittert = brevet(u, id);
+    if (fokusIKortet)
+      void tick().then(() => {
+        if (fokusErTapt()) meldingen?.focus();
+      });
   }
 
   /** Tilbake til saken med kvitteringen `tekst`, som får fokus. */
@@ -1941,7 +1952,7 @@
         {#if ikkeOppdatert?.iKvitteringen}{@render ikkeOppdatertMelding(
             ikkeOppdatert
           )}{:else if melding && !kvittertBrev}<Melding
-            art={melding.art === 'endret' ? 'info' : 'kvittering'}
+            art={melding.art === 'endret' ? 'info' : melding.art === 'feil' ? 'feil' : 'kvittering'}
             levende={false}>{melding.tekst}</Melding
           >{/if}
       </div>
@@ -2010,7 +2021,7 @@
           visTilbake={false}
           ontilbake={() => tilbakeTil(k.utkast)}
           sendes={sendes?.kommando === k.kommando}
-          onsending={(paagaar) => (sendes = paagaar ? k : null)}
+          onsending={(paagaar) => (paagaar ? (sendes = k) : sendingenErFerdig(k))}
           onsendt={() => sendt(k)}
           onavvist={() => byggPaaNytt(k)}
         />

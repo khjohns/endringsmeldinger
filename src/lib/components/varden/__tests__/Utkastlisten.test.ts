@@ -61,6 +61,10 @@ it('rettingen av datoen for kravet starter tom når datoen for varselet er påbe
   await aapneSaken(forloepet('BF-50', 'te-har-lagt-til-varselet-og-kravet', 'TE'), 'TE', 'frist');
   await aapneRettingen();
   await fireEvent.input(screen.getByLabelText(/^Ny dato/), { target: { value: '2026-10-16' } });
+  await tilSporet(/^Fristforlengelse/);
+  expect(screen.getByRole('region', { name: 'Utkast' })).toHaveTextContent(
+    /Sendedatoen for varselet etter punkt\s33\.4/
+  );
   await tilSporet(/^Vederlagsjustering/);
   await aapneRettingen();
   expect(screen.getByLabelText(/^Ny dato/)).toHaveValue('');

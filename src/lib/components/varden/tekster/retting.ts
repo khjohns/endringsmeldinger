@@ -1,8 +1,8 @@
 import { liste, stor } from '#kjerne/frosset/brevdeler.ts';
-import { medBeskrivelsen } from '#kjerne/frosset/ordlyd.ts';
+import { medBeskrivelsen, RETTINGSTITTEL } from '#kjerne/frosset/ordlyd.ts';
 import type { Brevref, Datorettingene, Rettetdato } from '../lesing';
 import { brevref, KRAVET, VARSELNAVN } from './felles';
-import { dato, haerdet } from './format';
+import { dato, haerdet, punkt } from './format';
 
 /**
  * TEs retting av datoen for et varsel eller et krav lagt til som korrespondanse, i tråden, i
@@ -26,6 +26,11 @@ export const RETTING = haerdet({
   // Tråden (U-1, U-5).
   rett: 'Rett datoen',
   rettNavn: (d: Det) => `Rett datoen for ${hva(d)}`,
+  /** Kortet for utkastet. To varsler i samme spor kan ha hvert sitt (#3352). */
+  utkastet: (d: Det | null) =>
+    d?.art === 'varsel'
+      ? `${RETTINGSTITTEL.varsel} etter ${punkt(d.hjemmel)}${medBeskrivelsen(d.hjemmel, d.arbeid || undefined)}`
+      : RETTINGSTITTEL.krav,
   /** Foran datoen, som står uthevet etter teksten. */
   gjelder: (d: Det, flere: boolean) => {
     if (d.art === 'krav')
