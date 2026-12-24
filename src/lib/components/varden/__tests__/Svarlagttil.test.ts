@@ -465,7 +465,7 @@ async function sakenMed(forloep: Forloep) {
       vedlegg_id: '00000000-0000-4000-8000-000000003448',
       filnavn: 'eposten.pdf',
       stoerrelse: 8,
-      sha256: 'a'.repeat(64),
+      innhold_sha256: 'a'.repeat(64),
     }),
   });
   await kjernesak.last();
