@@ -455,7 +455,7 @@ Catenda-prosjektet og sakstittelen frosset (KT-U3, invariant 6). En sak fra en
 topic i innboksen får ingen jobb; den kobles til topicen (W-1b.1, #819). Et brev med tekst
 fra appen får jobben `levering` for leveringsoppdraget, lagt inn av triggeren
 `koe.leveringsoppdrag_levering` (#371). Triggeren legger også inn jobben `brevkommentar`, som
-skriver kommentaren om brevet på sakens topic når brevet er levert (#1444, #3436). Jobben har en
+skriver kommentaren om brevet på sakens topic når brevet er levert (#1444, #3436), utenom for et oppdrag uten Catenda-prosjekt. Jobben har en
 lease mens den gjøres, og tilstanden `venter`, `utfoert` eller `parkert`. En utløpt
 lease gir et nytt forsøk, og jobben parkeres etter 24 forsøk som feilet (#3436). Bare
 kjøreveien, `koe_jobbkjoerer`, endrer jobbene og ser dem i alle prosjekter.
