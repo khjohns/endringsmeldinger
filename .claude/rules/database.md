@@ -77,7 +77,9 @@ basen, og etter en tilbakerulling gjør den det til feilen er rettet.
 - **Basen kan være én utgivelse nyere enn løsningen, ikke to.** `koe_migrering.historikk.forrige`
   er versjonen basen sto på før migreringen. Serveren og runneren avviser en base som har fått
   migrasjoner i to utrullinger etter den siste fila de har (`vurder` i `server/migrering.ts`).
-  En utrulling uten en ny migrasjon telles ikke.
+  En utrulling uten en ny migrasjon telles ikke. Slutter den første av de to utgivelsene å
+  bruke en prosedyre uten å ha en migrasjon, kan versjonen før den derfor starte mot basen der
+  prosedyren er fjernet, og feile. Tilbakerulling gjelder bare versjonen rett før.
 
 **Hver tabell i `koe` har en trigger mot endring** (`INSTEAD OF UPDATE, DELETE`
 som kaster 51001), utenom den lukkede listen `UTEN_TRIGGER` i

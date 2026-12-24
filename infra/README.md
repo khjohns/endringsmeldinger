@@ -305,9 +305,12 @@ SELECT m.name FROM sys.database_role_members r
 
 ### Bytte tilbake til den forrige versjonen av løsningen
 
-Det går når basen er høyst én utrulling med nye migrasjoner foran, eller når basen er
-gjenopprettet. Ellers avviser migreringen utrullingen, og serveren starter ikke. Se også at
-jobben «Forrige versjon mot den nye basen» er grønn i PR-ene som ble rullet ut.
+**Gå bare tilbake til versjonen som kjørte rett før.** En eldre versjon er ikke prøvd mot basen.
+Den stoppes når basen har fått migrasjoner i to utrullinger etter den, men ikke når en av
+utrullingene var uten en ny migrasjon. Da kan den starte og feile, for eksempel ved innlogging.
+Skal en eldre versjon kjøre, må basen gjenopprettes.
+
+Se også at jobben «Forrige versjon mot den nye basen» er grønn i PR-ene som ble rullet ut.
 
 **Har en utrulling med en ny migrasjon stoppet etter migreringen, eller er den rullet tilbake,**
 teller den likevel. Får neste utrulling også en ny migrasjon, er basen to foran versjonen som
