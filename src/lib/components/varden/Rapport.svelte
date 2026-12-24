@@ -40,9 +40,10 @@
   import { oppramset, RAPPORTEN } from './tekster';
 
   let {
-    rapport,
+    rapport: lastet,
     laster = false,
     feil = false,
+    teamhindring = null,
     onproevIgjen,
     hentExcel,
     prosjektNavn,
@@ -57,6 +58,8 @@
     rapport: Rapportsvaret | null;
     laster?: boolean;
     feil?: boolean;
+    /** Forklaringen når lista over teamene hindrer tilgangen (DL-U21). */
+    teamhindring?: string | null;
     onproevIgjen?: () => unknown;
     /** `null` i demoen, som ikke har serveren som lager fila. */
     hentExcel: (() => Promise<Blob>) | null;
@@ -73,6 +76,9 @@
     /** Saken leseren kommer tilbake fra (U-5). */
     tilbakeTil?: string | null;
   } = $props();
+
+  // Spørringen beholder den forrige rapporten når en ny henting feiler (DL-U21 punkt 2).
+  const rapport = $derived(teamhindring ? null : lastet);
 
   const smal = medietreff('(max-width: 799px)');
   // Lista på smal skjerm har ingen stolpe.
@@ -331,7 +337,7 @@
     {:else if feil}
       <Lastefeil
         tittel={RAPPORTEN.lastefeil}
-        forklaring={RAPPORTEN.lastefeilBeklager}
+        forklaring={teamhindring ?? RAPPORTEN.lastefeilBeklager}
         {onproevIgjen}
       />
     {:else if laster}

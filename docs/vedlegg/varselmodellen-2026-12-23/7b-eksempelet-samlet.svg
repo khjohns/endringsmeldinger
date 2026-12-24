@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1614" width="720" height="1614" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>7b. Eksempelet samlet</title>
+<rect width="720" height="1614" fill="#fff"/>
+<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">7b. Eksempelet samlet</text>
+<text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Fjellet fra oktober til desember. Streken går fra</text>
+<text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">fristen til varselet.</text>
+<path d="M34 177l13 13l-13 13l-13 -13z" fill="#fff" stroke="#16202c" stroke-width="4"/>
+<text x="60" y="199" font-size="25" fill="#16202c" text-anchor="start">Fristen starter</text>
+<circle cx="364" cy="190" r="13" fill="#2b568c"/>
+<text x="390" y="199" font-size="25" fill="#16202c" text-anchor="start">Varslet i tide</text>
+<circle cx="34" cy="232" r="10" fill="#fff" stroke="#b3261e" stroke-width="6"/>
+<text x="60" y="241" font-size="25" fill="#16202c" text-anchor="start">Varslet for sent</text>
+<path d="M353 221l22 22M375 221l-22 22" stroke="#b3261e" stroke-width="6"/>
+<text x="390" y="241" font-size="25" fill="#16202c" text-anchor="start">Byggherren innvender</text>
+<text x="73.33333333333334" y="292" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">Hele</text>
+<text x="73.33333333333334" y="319" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">kravet</text>
+<text x="73.33333333333334" y="350" font-size="21" fill="#5b6470" text-anchor="middle">pkt. 34.1.2</text>
+<text x="188.0" y="292" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">Reg-</text>
+<text x="188.0" y="319" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">ning</text>
+<text x="188.0" y="350" font-size="21" fill="#5b6470" text-anchor="middle">pkt. 34.4</text>
+<text x="302.6666666666667" y="292" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">Enhets-</text>
+<text x="302.6666666666667" y="319" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">pris</text>
+<text x="302.6666666666667" y="350" font-size="21" fill="#5b6470" text-anchor="middle">pkt. 34.3.3</text>
+<text x="417.33333333333337" y="292" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">Sær-</text>
+<text x="417.33333333333337" y="319" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">skilt</text>
+<text x="417.33333333333337" y="350" font-size="21" fill="#5b6470" text-anchor="middle">pkt. 34.1.3</text>
+<text x="532.0" y="292" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">Frist-</text>
+<text x="532.0" y="319" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">varsel</text>
+<text x="532.0" y="350" font-size="21" fill="#5b6470" text-anchor="middle">pkt. 33.4</text>
+<text x="646.6666666666667" y="292" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">Da-</text>
+<text x="646.6666666666667" y="319" font-size="23" fill="#16202c" font-weight="700" text-anchor="middle">gene</text>
+<text x="646.6666666666667" y="350" font-size="21" fill="#5b6470" text-anchor="middle">pkt. 33.6.1</text>
+<rect x="16" y="366" width="688" height="84" rx="6" fill="#fff" stroke="#c3cbd3" stroke-width="1.5" stroke-dasharray="8 6"/>
+<rect x="16" y="456" width="688" height="84" rx="6" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
+<rect x="16" y="546" width="688" height="84" rx="6" fill="#fff" stroke="#c3cbd3" stroke-width="1.5" stroke-dasharray="8 6"/>
+<rect x="16" y="636" width="688" height="84" rx="6" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
+<rect x="16" y="726" width="688" height="84" rx="6" fill="#fff" stroke="#c3cbd3" stroke-width="1.5" stroke-dasharray="8 6"/>
+<rect x="16" y="816" width="688" height="84" rx="6" fill="#fff" stroke="#c3cbd3" stroke-width="1.5" stroke-dasharray="8 6"/>
+<rect x="16" y="906" width="688" height="84" rx="6" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
+<rect x="16" y="996" width="688" height="115" rx="6" fill="#fbf1d9" stroke="#c3cbd3" stroke-width="1.5"/>
+<rect x="16" y="1117" width="688" height="84" rx="6" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
+<rect x="16" y="1207" width="688" height="84" rx="6" fill="#fbf1d9" stroke="#c3cbd3" stroke-width="1.5"/>
+<rect x="16" y="1297" width="688" height="84" rx="6" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
+<rect x="16" y="1387" width="688" height="84" rx="6" fill="#fbf1d9" stroke="#c3cbd3" stroke-width="1.5"/>
+<line x1="73" y1="424" x2="73" y2="514" stroke="#2b568c" stroke-width="6"/>
+<path d="M73 409l15 15l-15 15l-15 -15z" fill="#fff" stroke="#16202c" stroke-width="4"/>
+<circle cx="73" cy="514" r="15" fill="#2b568c"/>
+<line x1="532" y1="424" x2="532" y2="514" stroke="#2b568c" stroke-width="6"/>
+<path d="M532 409l15 15l-15 15l-15 -15z" fill="#fff" stroke="#16202c" stroke-width="4"/>
+<circle cx="532" cy="514" r="15" fill="#2b568c"/>
+<line x1="303" y1="604" x2="303" y2="964" stroke="#b3261e" stroke-width="6" stroke-dasharray="5 8"/>
+<path d="M303 589l15 15l-15 15l-15 -15z" fill="#fff" stroke="#16202c" stroke-width="4"/>
+<circle cx="303" cy="964" r="12" fill="#fff" stroke="#b3261e" stroke-width="7"/>
+<path d="M291 1073l24 24M315 1073l-24 24" stroke="#b3261e" stroke-width="7"/>
+<line x1="188" y1="694" x2="188" y2="784" stroke="#2b568c" stroke-width="6"/>
+<circle cx="188" cy="694" r="15" fill="#2b568c"/>
+<path d="M188 769l15 15l-15 15l-15 -15z" fill="#fff" stroke="#16202c" stroke-width="4"/>
+<line x1="417" y1="874" x2="417" y2="1175" stroke="#b3261e" stroke-width="6" stroke-dasharray="5 8"/>
+<path d="M417 859l15 15l-15 15l-15 -15z" fill="#fff" stroke="#16202c" stroke-width="4"/>
+<circle cx="417" cy="1175" r="12" fill="#fff" stroke="#b3261e" stroke-width="7"/>
+<path d="M405 1253l24 24M429 1253l-24 24" stroke="#b3261e" stroke-width="7"/>
+<line x1="647" y1="1085" x2="647" y2="1355" stroke="#b3261e" stroke-width="6" stroke-dasharray="5 8"/>
+<path d="M647 1070l15 15l-15 15l-15 -15z" fill="#fff" stroke="#16202c" stroke-width="4"/>
+<circle cx="647" cy="1355" r="12" fill="#fff" stroke="#b3261e" stroke-width="7"/>
+<path d="M635 1433l24 24M659 1433l-24 24" stroke="#b3261e" stroke-width="7"/>
+<text x="28" y="396" font-size="25" fill="#16202c" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">1. okt</text>
+<text x="110" y="396" font-size="25" fill="#16202c" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Fjellet oppdages</text>
+<text x="28" y="486" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">5. okt</text>
+<text x="110" y="486" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Varsel om vederlag og frist</text>
+<text x="28" y="576" font-size="25" fill="#16202c" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">8. okt</text>
+<text x="110" y="576" font-size="25" fill="#16202c" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Stein i massen</text>
+<text x="28" y="666" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">12. okt</text>
+<text x="125" y="666" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Varsel om pigging</text>
+<text x="28" y="756" font-size="25" fill="#16202c" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">15. okt</text>
+<text x="125" y="756" font-size="25" fill="#16202c" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Piggingen starter</text>
+<text x="28" y="846" font-size="25" fill="#16202c" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">20. okt</text>
+<text x="125" y="846" font-size="25" fill="#16202c" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Arbeidslaget mister tid</text>
+<text x="28" y="936" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">26. okt</text>
+<text x="125" y="936" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Krav om vederlag, med ny pris for graving</text>
+<text x="28" y="1026" font-size="25" fill="#16202c" stroke="#fbf1d9" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">2. nov</text>
+<text x="117" y="1026" font-size="25" fill="#16202c" stroke="#fbf1d9" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Svar: prisen er varslet for sent. Dagene kan nå</text>
+<text x="28" y="1057" font-size="25" fill="#16202c" stroke="#fbf1d9" stroke-width="9" stroke-linejoin="round" paint-order="stroke">beregnes</text>
+<text x="28" y="1147" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">16. nov</text>
+<text x="132" y="1147" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Ny versjon: tapt tid er ny, spunten trekkes</text>
+<text x="28" y="1237" font-size="25" fill="#16202c" stroke="#fbf1d9" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">20. nov</text>
+<text x="132" y="1237" font-size="25" fill="#16202c" stroke="#fbf1d9" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Svar: tapt tid er varslet for sent</text>
+<text x="28" y="1327" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">23. nov</text>
+<text x="132" y="1327" font-size="25" fill="#16202c" stroke="#e4edf8" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Krav om 10 dager</text>
+<text x="28" y="1417" font-size="25" fill="#16202c" stroke="#fbf1d9" stroke-width="9" stroke-linejoin="round" paint-order="stroke" font-weight="700">30. nov</text>
+<text x="132" y="1417" font-size="25" fill="#16202c" stroke="#fbf1d9" stroke-width="9" stroke-linejoin="round" paint-order="stroke">Svar: dagene kom for sent</text>
+<text x="24" y="1511" font-size="27" fill="#5b6470" text-anchor="start">For regning viser ruten når fristen går ut.</text>
+<text x="24" y="1546" font-size="27" fill="#5b6470" text-anchor="start">Varselet må komme før den. Hva som er for sent,</text>
+<text x="24" y="1581" font-size="27" fill="#5b6470" text-anchor="start">er tenkt.</text>
+</svg>

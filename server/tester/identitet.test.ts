@@ -146,6 +146,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       'koe_api.catenda_identitet',
       'koe_api.deaktiver_ved_innlogging',
       'koe_api.synkroniser_medlemskap',
+      'koe_api.teamtilhoerighet',
     ]);
     const FORM =
       /(@?\w+) IS NULL OR DATALENGTH\(\1\) <> 64\s+OR \1 COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%\[\^0-9a-f\]%'/;
@@ -155,7 +156,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       ].map((t) => t[1]);
       expect(issuere.length, navn).toBeGreaterThan(0);
       expect(new Set(issuere), navn).toEqual(new Set([CATENDA]));
-      expect(definisjon, navn).toMatch(FORM);
+      // Den leser det lagrede subjektet til aktøren og tar ikke imot noe subjekt (DL-U21).
+      if (navn !== 'koe_api.teamtilhoerighet') expect(definisjon, navn).toMatch(FORM);
     }
   });
 
@@ -302,6 +304,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
         'koe.sak_metadata.prosjekt_id',
         'koe.sakrelasjon.prosjekt_id',
         'koe.saksantall.prosjekt_id',
+        'koe.teamhenting.prosjekt_id',
+        'koe.teamliste.prosjekt_id',
+        'koe.teammedlem.prosjekt_id',
         'koe.tilgangslogg.prosjekt_id',
         'koe.vedlegg.prosjekt_id',
         'koe.vedlegg_uten_sak.prosjekt_id',
@@ -334,6 +339,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       'koe.app_project_memberships.deactivated_at',
       'koe.app_sessions.expires_at',
       'koe.app_sessions.sist_brukt',
+      'koe.arbeidslease.utloeper',
       'koe.hendelse.tidsstempel',
       'koe.jobb.lease_startet',
       'koe.jobb.lease_utloeper',
@@ -343,6 +349,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       'koe.samleprosjekt.oekonomi_hentet',
       'koe.skrivetidspunkt.innlogget',
       'koe.skrivetidspunkt.tidspunkt',
+      'koe.teamhenting.forsoekt',
+      'koe.teamliste.hentet',
     ];
 
     it('hvert tidspunkt er datetime2(3), og en standard er SYSUTCDATETIME() kuttet til millisekunder (DL-U3, #778 punkt 7)', async () => {
