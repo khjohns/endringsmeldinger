@@ -8,7 +8,7 @@ gjelder ved motstrid.** Testen viser til ID-en i raden.
 
 **Kildene:** «Svar 1.2» er punkt 2 i svaret på spørsmål 1, og «Svar 2 A» er alternativ A på spørsmål 2. «Lesning» betyr at raden er lest ut av
 svarene og vedtakene, og ikke er oppdragsgivers ord. «Bekreftet 24.12» betyr at raden var en lesning som oppdragsgiver har bekreftet
-([svarene](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8022276112), i merknaden 24.12 i [VS-U137](../plans/vedtak.md#samlevedtak-innsigelsen)). Radene er ikke kjørt, for regelen er
+([VS-U141](../plans/vedtak.md#vs-u141) punkt 1 til 6). Radene er ikke kjørt, for regelen er
 ikke bygget.
 
 ![Den nye regelen](../vedlegg/varselmodellen-2026-12-23/7c-den-nye-regelen.svg)
@@ -37,7 +37,7 @@ passer, gjelder.
 | IM-02 | Byggherren har sagt at innsigelsen gjelder kravet eller kravposten med dette varselet | Det samme | – | Står | VS-U132 punkt 3 |
 | IM-03 | Byggherren har sagt at den ikke gjelder kravet eller kravposten med dette varselet, eller har avgrenset den til andre | Det samme | – | Gjelder ikke | VS-U132 punkt 3, VS-U134 |
 | IM-04 | Punkt 34.4: Kravposten sto i kravet med dette varselet, og byggherren gjorde bare innsigelse for en annen kravpost | Det samme | – | Gjelder ikke | VS-U133 |
-| IM-05 | Punkt 34.3.3: Et svar som er lagt til, nevner bare en annen kravpost, og sier ikke at innsigelsen er avgrenset til den. Det samme gjelder et svar fra løsningen når begge kravpostene sto i kravet | Det samme | – | Må ta stilling | Svar 6 A. Svar fra løsningen: VS-U141. At kravposten sto i kravet: lesning |
+| IM-05 | Punkt 34.3.3: Et svar som er lagt til, nevner bare en annen kravpost, og sier ikke at innsigelsen er avgrenset til den. Det samme gjelder et svar fra løsningen når begge kravpostene sto i kravet | Det samme | – | Må ta stilling | Svar 6 A. Svar fra løsningen: VS-U141 punkt 8. At kravposten sto i kravet: lesning |
 | IM-06 | Ellers | Det samme | Det samme | Står | Svar 1.1 |
 | IM-07 | Ellers | Det samme | Nytt, eller løsningen vet det ikke | Må ta stilling | Svar 2 A |
 | IM-08 | Ellers | Nytt | Det samme, eller ukjent for en kravpost innsigelsen gjelder | Må ta stilling | Svar 2 A. «Ukjent»: lesning |
@@ -63,7 +63,7 @@ byggherren 80 000 kr i en e-post som ikke nevner varselet. Den legges til 23. no
 | ID | Hva som skjer | Resultat | Kilde |
 | --- | --- | --- | --- |
 | IM-20 | Byggherren åpner skjemaet | «Innsigelsen fra 2. november står» er fylt ut. Valget «Svaret sier ikke noe om varselet» finnes ikke | Svar 1.2. Valget: lesning |
-| IM-21 | Byggherren bekrefter | Prinsipalt 0 kr, subsidiært 80 000 kr. Ikke enighet. Bekreftelsen er byggherrens utsagn 23. november, viser til 2. november og står ikke som noe e-posten sa | Svar 1.1 og 1.2. Lagringen: VS-U142 |
+| IM-21 | Byggherren bekrefter | Prinsipalt 0 kr, subsidiært 80 000 kr. Ikke enighet. Bekreftelsen er byggherrens utsagn 23. november, viser til 2. november og står ikke som noe e-posten sa | Svar 1.1 og 1.2. Lagringen: VS-U141 punkt 10 |
 | IM-22 | Som IM-21, men e-posten godkjenner 50 000 kr | Prinsipalt 0 kr, subsidiært 50 000 kr. Ikke enighet | Svar 1.1 |
 | IM-23 | Byggherren gir opp innsigelsen | 80 000 kr er godkjent, og partene er enige fra 20. november, da e-posten ble sendt | Svar 1.2, OV-U115 punkt 25, VS-U96 punkt 12 |
 | IM-24 | E-posten sier selv at innsigelsen er gitt opp | Som IM-23 | VS-U96 punkt 12 |
