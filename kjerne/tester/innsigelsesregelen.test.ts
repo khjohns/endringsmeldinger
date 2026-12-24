@@ -14,10 +14,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { regnUtSvar } from '../frosset/utregning.ts';
-import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
+import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import type { Spor } from '../typer.ts';
+import type { Innsigelseshjemmel } from '../typer.ts';
 import {
   innsigelseneFoer,
   innsigelserUtenKravpost,
@@ -28,196 +27,29 @@ import {
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
-import {
-  type Data,
-  FRISTKRAV,
-  laast,
-  medFristen,
-  PAABEROPELSE,
-  sak,
-  svar,
-  utenFelt,
-} from './brevsak.ts';
-import {
-  type Hendelse,
-  type Hjemmel,
-  innsigelseneEtterVedtakene,
-  type Innsigelse,
-} from './innsigelsesfasit.ts';
+import { type Data, laast, PAABEROPELSE, sak, utenFelt } from './brevsak.ts';
+import { type Hendelse, innsigelseneEtterVedtakene, type Innsigelse } from './innsigelsesfasit.ts';
 import { dagenTil, forloep, IKKE, med, somNyttSvar } from './innsigelsesforloep.ts';
+import { idene, innlegget, kravet, lagtTil, type Sak, SVIKT } from './innsigelsessak.ts';
 import {
-  idene,
-  innlegget,
-  kravet,
-  lagtTil,
-  type Sak,
-  SVIKT,
-  utenUtdypning,
-} from './innsigelsessak.ts';
-
-const FRISTKRAVET = utenFelt(FRISTKRAV, 'varsel');
-const fristkrav = (dager: number): Data => ({
-  ...FRISTKRAVET,
-  innhold: { frister: [{ navn: 'Sluttfristen', dager }] },
-});
-const fastSum = (beloep: number): Data => ({
-  type: 'krav',
-  spor: 'vederlag',
-  innhold: {
-    kravposter: [{ betegnelse: 'P1', beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep }],
-  },
-});
-const produktivitet = (beloep: number): Data => ({
-  type: 'krav',
-  spor: 'vederlag',
-  innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } } },
-});
-const trekk = (spor: Spor): Data => ({ type: 'trekk', spor });
-const FORESPORSELEN = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
-
-/** Svaret på det gjeldende kravet i sporet, fra løsningen eller i en e-post sendt `sendt`. */
-function svaret(s: Sak, spor: Spor, vurderinger: Data, sendt: string | null = null): Data {
-  const u = s.u();
-  const krav = u.spor[spor].gjeldendeKrav!;
-  const v = spor === 'frist' ? medFristen(vurderinger) : vurderinger;
-  const resultat = regnUtSvar(
-    spor,
-    v,
-    {
-      krav,
-      paaberopelse: spor === 'forhold' ? krav : u.spor.forhold.gjeldendeKrav,
-      staar: innsigelseneFoer(sakenPaaDagen(u, sendt), spor, krav.id),
-      lagtTil: sendt !== null,
-      ...(spor === 'frist' ? { foresporsel: foresporselForFristsvar(u) } : {}),
-    },
-    KJERNE.regler
-  ) as Data;
-  const brev: Data = { type: 'brev', svar: [svar(spor, krav.id, v, resultat)] };
-  if (sendt === null) return somNyttSvar(s, brev, spor);
-  return lagtTil(utenUtdypning(brev), sendt);
-}
-const svarer = (s: Sak, spor: Spor, vurderinger: Data) =>
-  s.send('BH', svaret(s, spor, vurderinger)).event_id;
-
-const vederlaget = (s: Sak, rest: Data, hoved?: boolean): Data => ({
-  ...(hoved === undefined ? {} : { hovedkrav_varslet_i_tide: hoved }),
-  kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => ({
-    gjelder: p.id,
-    vurdering: 'godkjent',
-    aksepterer: true,
-    ...rest,
-  })),
-});
-const nedsattProduktivitet = (iTide: boolean): Data => ({
-  hovedkrav_varslet_i_tide: true,
-  produktivitet_vurdering: 'godkjent',
-  produktivitet_aksepterer: true,
-  produktivitet_varslet_i_tide: iTide,
-  ...(iTide ? {} : { produktivitet_begrenset_beloep: 10000 }),
-});
-const fristen = (rest: Data): Data => ({
-  frist_varsel_ok: true,
-  spesifisert_krav_ok: true,
-  vilkar_oppfylt: true,
-  dager: 20,
-  ...rest,
-});
-
-type Utfall = 'gjelder ikke' | { staar: string } | { maaTaStilling: string };
-/** Hva innsigelsen etter `hjemmel` gir for et nytt svar på det gjeldende kravet i sporet. */
-function utfallet(s: Sak, spor: Spor, hjemmel: Hjemmel): Utfall {
-  const p = sakenNaa(s.u());
-  const krav = s.u().spor[spor].gjeldendeKrav!.id;
-  const etter = (alle: readonly { hjemmel: string; dokument: string }[]) =>
-    alle.filter((i) => i.hjemmel === hjemmel).map((i) => i.dokument);
-  const staar = etter(innsigelseneFoer(p, spor, krav));
-  const maa = etter(uavklarteInnsigelser(p, spor, krav));
-  expect(staar.length + maa.length, 'høyst ett utfall').toBeLessThanOrEqual(1);
-  if (staar.length) return { staar: staar[0] };
-  return maa.length ? { maaTaStilling: maa[0] } : 'gjelder ikke';
-}
+  fastSum,
+  FELLES,
+  FELLESBESTEMMELSENE,
+  FORESPORSELEN,
+  forSent,
+  fristen,
+  fristkrav,
+  svarer,
+  svaret,
+  TILFELLENE,
+  tilfellene,
+  trekk,
+  utfallet,
+  vederlaget,
+} from './innsigelsestilfeller.ts';
 
 const DATOEN = (dag: string) => `${Number(dag.slice(8))}. oktober 2026`;
 const teksten = (s: Sak) => laast(s.journal.at(-1)!).join(' ');
-
-/** Bestemmelsene med ett varsel for hele kravet, med kravet, en ny versjon av det og svaret på det. */
-const FELLES = {
-  '32.2': {
-    spor: 'forhold',
-    foerst: [],
-    krav: PAABEROPELSE,
-    nyVersjon: { ...PAABEROPELSE, utdypning: 'Byggherren har også pålagt andre peler.' },
-    svar: (_: Sak, iTide: boolean): Data => ({
-      resultat: 'godkjent',
-      grunnlag_varslet_i_tide: iTide,
-    }),
-  },
-  '33.4': {
-    spor: 'frist',
-    foerst: [['TE', PAABEROPELSE]],
-    krav: fristkrav(20),
-    nyVersjon: fristkrav(25),
-    svar: (_: Sak, iTide: boolean): Data => fristen({ frist_varsel_ok: iTide }),
-  },
-  '33.6.2': {
-    spor: 'frist',
-    foerst: [
-      ['TE', PAABEROPELSE],
-      ['BH', FORESPORSELEN],
-    ],
-    krav: fristkrav(20),
-    nyVersjon: fristkrav(25),
-    svar: (_: Sak, iTide: boolean): Data => ({
-      frist_varsel_ok: true,
-      foresporsel_svar_ok: iTide,
-      vilkar_oppfylt: true,
-      dager: 20,
-    }),
-  },
-  '34.1.2': {
-    spor: 'vederlag',
-    foerst: [['TE', SVIKT]],
-    krav: fastSum(80000),
-    nyVersjon: fastSum(90000),
-    svar: (s: Sak, iTide: boolean): Data => vederlaget(s, {}, iTide),
-  },
-  '34.1.3': {
-    spor: 'vederlag',
-    foerst: [['TE', SVIKT]],
-    krav: produktivitet(40000),
-    nyVersjon: produktivitet(60000),
-    svar: (_: Sak, iTide: boolean): Data => nedsattProduktivitet(iTide),
-  },
-} as const satisfies Record<
-  string,
-  {
-    spor: Spor;
-    foerst: readonly (readonly ['TE' | 'BH', Data])[];
-    krav: Data;
-    nyVersjon: Data;
-    svar: (s: Sak, iTide: boolean) => Data;
-  }
->;
-type Fellesbestemmelse = keyof typeof FELLES;
-const FELLESBESTEMMELSENE = Object.keys(FELLES) as Fellesbestemmelse[];
-
-/** Kravet er selv varselet, og byggherren har svart at det kom for sent. */
-function forSent(hjemmel: Fellesbestemmelse) {
-  const x = FELLES[hjemmel];
-  const s = sak();
-  for (const [part, kommando] of x.foerst) s.send(part, kommando);
-  s.send('TE', x.krav);
-  const dokument = svarer(s, x.spor, x.svar(s, false));
-  return {
-    s,
-    dokument,
-    dag: dagenTil(s),
-    nyVersjon: () => s.send('TE', x.nyVersjon),
-    svarer: (iTide: boolean) => svarer(s, x.spor, x.svar(s, iTide)),
-    svaret: (iTide: boolean) => svaret(s, x.spor, x.svar(s, iTide)),
-    gir: () => utfallet(s, x.spor, hjemmel),
-  };
-}
 
 describe('regelen (IM-01 til IM-09)', () => {
   it.each(FELLESBESTEMMELSENE)(
@@ -1020,97 +852,69 @@ describe('forløp C, E og F i #3294', () => {
 });
 
 describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#3454, VS-U137 punkt 5, 10 og 14)', () => {
-  const vist = (s: Sak, spor: Spor, hjemmel: string) =>
-    tidligereInnsigelser(sakenNaa(s.u()), spor)
+  const vist = (s: Sak, hjemmel: Innsigelseshjemmel) =>
+    tidligereInnsigelser(sakenNaa(s.u()), TILFELLENE[hjemmel].spor)
       .filter((x) => x.hjemmel === hjemmel)
       .map(({ utfall, dokument, dag }) => ({ utfall, dokument, dag }));
-  /** Innsigelsen mot dagene i det første fristkravet. */
-  const motDagene = () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', fristkrav(20));
-    const dokument = svarer(
-      s,
-      'frist',
-      fristen({ spesifisert_krav_ok: false, dager_maatte_forstaa: 4, dager: 20 })
-    );
-    return { s, dokument, dag: dagenTil(s) };
-  };
-  const nyPaaberopelse = (s: Sak, hjemmel: Fellesbestemmelse) => {
-    s.send('TE', trekk('forhold'));
-    for (const [part, kommando] of FELLES[hjemmel].foerst) s.send(part, kommando);
-    s.send('TE', FELLES[hjemmel].krav);
-  };
 
-  it.each(FELLESBESTEMMELSENE)('§ %s: den som står, med brevet og dagen', (hjemmel) => {
-    const f = forSent(hjemmel);
-    f.nyVersjon();
-    expect(vist(f.s, FELLES[hjemmel].spor, hjemmel)).toEqual([
-      { utfall: 'staar', dokument: f.dokument, dag: f.dag },
-    ]);
-  });
-  it('§ 33.6.1: den som står mot dagene i det samme kravet', () => {
-    const { s, dokument, dag } = motDagene();
-    expect(vist(s, 'frist', '33.6.1')).toEqual([{ utfall: 'staar', dokument, dag }]);
-  });
-
-  it.each(['33.4', '34.1.2', '34.1.3'] as const)(
-    '§ %s: byggherren må ta stilling når kravet er trukket og sendt på nytt',
-    (hjemmel) => {
-      const f = forSent(hjemmel);
-      f.s.send('TE', trekk(FELLES[hjemmel].spor));
-      f.s.send('TE', FELLES[hjemmel].krav);
-      expect(vist(f.s, FELLES[hjemmel].spor, hjemmel)).toEqual([
-        { utfall: 'ta_stilling', dokument: f.dokument, dag: f.dag },
-      ]);
-    }
-  );
-  it('§ 33.6.1: byggherren må ta stilling til dagene i en ny versjon', () => {
-    const { s, dokument, dag } = motDagene();
-    s.send('TE', fristkrav(25));
-    expect(vist(s, 'frist', '33.6.1')).toEqual([{ utfall: 'ta_stilling', dokument, dag }]);
-  });
-
-  // Etter § 33.6.2 kan forespørselen ikke sendes på nytt når dagene er krevd (`FRISTKRAV_SENDT`).
-  it.each(['32.2', '33.4', '34.1.2', '34.1.3'] as const)(
-    '§ %s: den vises når påberopelsen er trukket og forholdet påberopt på nytt (IM-55)',
-    (hjemmel) => {
-      const f = forSent(hjemmel);
-      nyPaaberopelse(f.s, hjemmel);
-      expect(f.gir()).toBe('gjelder ikke');
-      expect(vist(f.s, FELLES[hjemmel].spor, hjemmel)).toEqual([
-        { utfall: 'vises', dokument: f.dokument, dag: f.dag },
-      ]);
-    }
-  );
-  it('§ 33.6.1: den vises når påberopelsen er trukket og forholdet påberopt på nytt (IM-55)', () => {
-    const { s, dokument, dag } = motDagene();
-    nyPaaberopelse(s, '33.4');
-    expect(vist(s, 'frist', '33.6.1')).toEqual([{ utfall: 'vises', dokument, dag }]);
+  it.each(tilfellene())('§ $hjemmel, $utfall: brevet og dagen', ({ hjemmel, utfall, saken }) => {
+    const { s, dokument, dag } = saken();
+    expect(vist(s, hjemmel)).toEqual([{ utfall, dokument, dag }]);
   });
 
   it.each(['34.3.3', '34.4'] as const)(
-    '§ %s: den står for P1, må tas stilling til for P2 med det samme varselet og vises for P3 med et annet når den ikke lenger gjelder noen kravpost',
+    '§ %s: den står for P1, må tas stilling til for P2 med det samme varselet og vises ikke for P3 med et annet',
     (hjemmel) => {
       const f = forloep(hjemmel);
-      const utfall = () => vist(f.s, 'vederlag', hjemmel).map((x) => x.utfall);
+      const utfall = () => vist(f.s, hjemmel).map((x) => x.utfall);
       f.krav(med('P1'));
-      const dokument = f.svar({ P1: 'for sent' });
-      expect(utfall()).toEqual(['staar']);
+      f.svar({ P1: 'for sent' });
       f.krav(med('P1', 'P2'));
       expect(utfall()).toEqual(['staar', 'ta_stilling']);
       f.krav({ P1: 'varselet', P3: 'annet varsel' });
-      expect(utfall(), 'den gjelder P1, og vises ikke for P3 i tillegg').toEqual(['staar']);
-      f.krav({ P3: 'annet varsel' });
-      expect(vist(f.s, 'vederlag', hjemmel)).toMatchObject([{ utfall: 'vises', dokument }]);
+      expect(utfall()).toEqual(['staar']);
+    }
+  );
+
+  it.each(FELLESBESTEMMELSENE)(
+    '§ %s: en innsigelse byggherren har gjentatt, vises med brevet og dagen den først ble gjort gjeldende',
+    (hjemmel) => {
+      const f = forSent(hjemmel);
+      f.nyVersjon();
+      f.svarer(false);
+      expect(vist(f.s, hjemmel)).toEqual([{ utfall: 'staar', dokument: f.dokument, dag: f.dag }]);
     }
   );
 
   it.each(FELLESBESTEMMELSENE)('§ %s: en innsigelse som er gitt opp, vises ikke', (hjemmel) => {
     const f = forSent(hjemmel);
     f.svarer(true);
-    expect(vist(f.s, FELLES[hjemmel].spor, hjemmel)).toEqual([]);
+    expect(vist(f.s, hjemmel)).toEqual([]);
+    // Et godkjent forhold uten innsigelse er en endringsordre, og kan ikke trekkes (`FORHOLD_ER_ENDRINGSORDRE`).
+    if (hjemmel === '32.2' || hjemmel === '33.6.2') return;
+    f.s.send('TE', trekk('forhold'));
+    for (const [part, kommando] of FELLES[hjemmel].foerst) f.s.send(part, kommando);
+    f.s.send('TE', FELLES[hjemmel].krav);
+    expect(vist(f.s, hjemmel), 'påberopelsen er trukket og sendt på nytt').toEqual([]);
   });
+
+  it.each(['33.4', '33.6.1', '33.6.2'] as const)(
+    '§ %s: et utkast uten svar på spørsmålet leses med innsigelsen som står',
+    (hjemmel) => {
+      const { s } = TILFELLENE[hjemmel].staar!();
+      const utkast = {
+        spor: 'frist' as const,
+        gjelder: s.u().spor.frist.gjeldendeKrav!.id,
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger: { frister: [{}] },
+        resultat: {},
+      };
+      const { standpunkter } = lagForUtkastet(utkast, sakenNaa(s.u()), KJERNE.regler);
+      expect(standpunkter.find((x) => x.art === 'dager')!.forutsetninger).toEqual([
+        { innsigelse: hjemmel },
+      ]);
+    }
+  );
 });
 
 describe('fasiten alene, til kjernen kjenner grunnen (#3413) og flere særskilte poster', () => {

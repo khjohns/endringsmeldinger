@@ -181,10 +181,15 @@
   {@render varselspoersmaalet()}
   {@render etterVarselet?.()}
 {:else if hjemmel === '34.4'}
-  <TidligereInnsigelse id={`${varselId}-innsigelsen`} {innsigelsene} {overskrift} />
+  <TidligereInnsigelse
+    id={`${varselId}-innsigelsen`}
+    {innsigelsene}
+    {overskrift}
+    tittel={varselTittel}
+  />
   <div class="setning">
     <p id={`${varselId}-standpunkt`} aria-live="polite">
-      {#if varselTittel}<strong>{varselTittel}</strong>{/if}
+      {#if varselTittel && !innsigelsene.length}<strong>{varselTittel}</strong>{/if}
       {varsletITide === false ? SKJEMA.gjoerGjeldende(hjemmel) : SKJEMA.ingenInnsigelse}
     </p>
     <Knapp

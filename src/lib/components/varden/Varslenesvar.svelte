@@ -11,7 +11,6 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     iKjedenTilVarslene,
-    innsigelsenGjelderIkke,
     type VarseletIPosten,
     type VarsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';

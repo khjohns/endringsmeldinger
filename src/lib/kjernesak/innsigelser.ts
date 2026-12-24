@@ -4,9 +4,8 @@
  */
 
 import { erKravpostvarselhjemmel, type Innsigelseshjemmel, type Spor } from '#kjerne/typer.ts';
-import { tidligereInnsigelser as innsigelseneVedVarslene } from '#kjerne/utledning/innsigelser.ts';
 import type { TidligereInnsigelse as InnsigelsenIKjernen } from '#kjerne/utledning/innsigelser.ts';
-import { sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
+import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { navnetIBrevet } from './vederlagskrav.ts';
 
@@ -35,7 +34,7 @@ export const tidligereInnsigelser = (
   sendt: string | null = null,
   svaretGjelder?: string
 ): TidligereInnsigelse[] =>
-  innsigelseneVedVarslene(sakenPaaDagen(u, sendt), spor, svaretGjelder).map(
+  innsigelseneVedVarslene(u, spor, sendt, svaretGjelder).map(
     ({ gjelder, hjemmel, utfall, dokument, dag, gjortGjeldendeFor, annetVarsel }) => ({
       gjelder,
       hjemmel,

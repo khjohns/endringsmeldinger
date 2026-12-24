@@ -7668,7 +7668,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svarutkastet på kravet om fristforlengelse regner det ubesvarte spørsmålet om varselet som uten innsigelse, også når innsigelsen står (VS-U96 punkt 34, #2456)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['    utfylt.frist_varsel_ok = false;', '    utfylt.frist_varsel_ok = true;']],
+    endringer: [['utfylt[felt] = !staar.includes(felt);', 'utfylt[felt] = true;']],
     mal: ['svarutkastet gjentar innsigelsen som utgangspunkt'],
   },
   {
@@ -12886,12 +12886,7 @@ const MUTASJONER: Mutasjon[] = [
       'spørsmålet viser til en kravpost innsigelsen mot et annet varsel gjaldt (VS-U137 punkt 1)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      [
-        `          (sammeVarsel(x, gjort) || x.post === gjort.post) &&
-`,
-        `          x.hjemmel === gjort.hjemmel &&
-`,
-      ],
+      ['(sammeVarsel(x, gjort) || x.post === gjort.post)', 'x.hjemmel === gjort.hjemmel'],
     ],
     mal: ['byggherren gjorde innsigelse mot to varsler i samme brev'],
   },
@@ -12939,6 +12934,75 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevdeler.ts`,
     endringer: [[' && x.annetVarsel !== null', ' && false']],
     mal: ['P1 viser til et annet varsel etter § 34.4, og byggherren svarer nei'],
+  },
+  {
+    id: 'F3454a',
+    feilklasse:
+      'svarskjemaet viser ikke en innsigelse som ikke gjelder varselet (VS-U137 punkt 5 og 6)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        '.filter((x) => x.hjemmel === v.hjemmel && !sammeVarsel(x, her)',
+        '.filter((x) => x === null && !sammeVarsel(x, her)',
+      ],
+    ],
+    mal: ['§ 33.4, vises: brevet og dagen', '§ 34.4, vises: brevet og dagen'],
+  },
+  {
+    id: 'F3454b',
+    feilklasse:
+      'innsigelsen byggherren må ta stilling til, fylles ut som om den står (VS-U137 punkt 10)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        '[vist(v, v.vurdert.innsigelsen, v.vurdert.utfall)]',
+        "[vist(v, v.vurdert.innsigelsen, 'staar')]",
+      ],
+    ],
+    mal: ['§ 33.4, ta_stilling: brevet og dagen', '§ 33.6.1, ta_stilling: brevet og dagen'],
+  },
+  {
+    id: 'F3454c',
+    feilklasse:
+      'innsigelsen vises med dagen den sist ble gjentatt, ikke dagen den først ble gjort gjeldende (VS-U137 punkt 11)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['    dag: gjort.foerst.dag,', '    dag: gjort.sist.dag,']],
+    mal: ['§ 32.2: en innsigelse byggherren har gjentatt'],
+  },
+  {
+    id: 'F3454d',
+    feilklasse:
+      'en innsigelse byggherren har gitt opp, vises i svarskjemaet etter et trekk (VS-U137 punkt 3)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      ['      erInnsigelse(x) &&\n      !iBruk', '      !iBruk'],
+      [
+        'sagt.findIndex((y) => erInnsigelse(y) && sammeInnsigelse(x, y))',
+        'sagt.findIndex((y) => sammeInnsigelse(x, y))',
+      ],
+    ],
+    mal: ['§ 33.4: en innsigelse som er gitt opp, vises ikke'],
+  },
+  {
+    id: 'F3454e',
+    feilklasse:
+      'innsigelsen som står for P1, vises også ved en kravpost med et annet varsel (VS-U137 punkt 5)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['      !iBruk.some((y) => sammeInnsigelse(x, y)) &&\n', '']],
+    mal: ['§ 34.3.3: den står for P1'],
+  },
+  {
+    id: 'F3454f',
+    feilklasse:
+      'utkastet til svar på fristkravet leses uten innsigelsen etter punkt 33.6.1 når spørsmålet er ubesvart (VS-U137 punkt 14)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [
+      [
+        "fristspoersmaalForPunkt(hjemmel === '33.6.1' ? 'spesifisering' : hjemmel)",
+        'fristspoersmaalForPunkt(hjemmel)',
+      ],
+    ],
+    mal: ['§ 33.6.1: et utkast uten svar på spørsmålet'],
   },
 ];
 /** En kopi av arbeidstreet. */

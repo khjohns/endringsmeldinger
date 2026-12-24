@@ -23,7 +23,11 @@ import {
 import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { kravpostvarsleneIKravet } from '../spor/vederlag/utledning.ts';
 import { sakenNaa, sakenPaaDagen } from './rettingen.ts';
-import { type TidligereInnsigelse, uavklarteInnsigelser } from './innsigelser.ts';
+import {
+  type TidligereInnsigelse,
+  tidligereInnsigelser,
+  uavklarteInnsigelser,
+} from './innsigelser.ts';
 import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
 import { datoEtterRettingene } from './rettingen.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -294,6 +298,17 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
   beggeDelene(u, 'vederlag')
     .flatMap((s) => [...svareneI(s), ...s.svarPaaVarsler])
     .find((s) => s.dokument === dokument);
+
+/**
+ * Byggherrens tidligere innsigelser ved varslene et svar sendt `sendt` tar stilling til (`tidligereInnsigelser`),
+ * på kravet eller varselet `svaretGjelder`, eller det gjeldende kravet. `null` er et svar fra løsningen.
+ */
+export const innsigelseneVedVarslene = (
+  u: Utledning,
+  spor: Spor,
+  sendt: string | null = null,
+  svaretGjelder?: string
+): TidligereInnsigelse[] => tidligereInnsigelser(sakenPaaDagen(u, sendt), spor, svaretGjelder);
 
 /**
  * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder

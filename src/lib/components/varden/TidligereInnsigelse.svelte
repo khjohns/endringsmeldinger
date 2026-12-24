@@ -44,9 +44,8 @@
         {@const teksten = SKJEMA.tidligereInnsigelse(x)}
         <p aria-live={gjentas ? 'polite' : undefined}>
           {#if tittel && i === 0}<strong>{tittel}</strong>{/if}
-          <!-- prettier-ignore -->
-          {teksten.foer}{#if teksten.kravposter}{' '}<em>{teksten.kravposter}</em
-            >{/if}{teksten.etter}
+          {teksten.foer}
+          {#if teksten.kravposter}<em>{teksten.kravposter}</em>{/if}{teksten.etter}
           {#if gjentas}
             {#if iTide === true}{SKJEMA.girOppInnsigelsen}
             {:else if medLenken || iTide === false}{SKJEMA.gjentarInnsigelsen}{/if}

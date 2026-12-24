@@ -1,0 +1,176 @@
+/**
+ * Byggherrens tidligere innsigelse i svarskjemaene, for hver bestemmelse og hvert utfall (#3454, VS-U137 punkt 5,
+ * 6, 10, 12 og 14). Tilfellene er de samme som testene for kjernen bruker (`innsigelsestilfeller.ts`).
+ */
+
+import '@testing-library/jest-dom/vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { Component } from 'svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { dokumenterI } from '#kjerne/format/leser.ts';
+import { TILFELLENE, tilfellene, type Tilfellet } from '#kjerne/tester/innsigelsestilfeller.ts';
+import { erKravpostvarselhjemmel, type Innsigelseshjemmel } from '#kjerne/typer.ts';
+import Forholdssvar from '../Forholdssvar.svelte';
+import { valgFraForholdssvaret } from '../forholdssvar';
+import Fristsvar from '../Fristsvar.svelte';
+import { valgFraFristsvaret } from '../fristsvar';
+import { varsleneSomVelgesPaaNytt } from '../innsigelser';
+import { valgFraSvaret } from '../kommandoer';
+import { brevet } from '../lesing';
+import { reaktiv } from './reaktiv.svelte.ts';
+import Vederlagssvar from '../Vederlagssvar.svelte';
+
+afterEach(cleanup);
+
+/** Skjemaet for svaret, tomt eller fylt ut fra svaret med innsigelsen. */
+async function svarskjemaet({ s, dokument }: Tilfellet, hjemmel: Innsigelseshjemmel, fylt = false) {
+  const kjernesak = lagKjernesak({
+    sakId: SAK,
+    prosjektId: 'p-1',
+    part: 'BH',
+    hent: async () => ({
+      versjon: s.journal.at(-1)!.versjon,
+      part: 'BH',
+      visning: null as never,
+      journal: s.journal.map(linje),
+      leveringsoppdrag: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+    }),
+  });
+  await kjernesak.last();
+  const u = kjernesak.utledning!;
+  const { spor } = TILFELLENE[hjemmel];
+  const svaret = [...dokumenterI(u.journal)].find((d) => d.id === dokument)!.svar[0]!;
+  const paaNytt = varsleneSomVelgesPaaNytt(u, spor, dokument);
+  const krav = u.spor[spor].gjeldendeKrav!;
+  const [Skjema, valg] = {
+    forhold: () => [Forholdssvar, valgFraForholdssvaret(svaret, paaNytt)] as const,
+    frist: () => [Fristsvar, valgFraFristsvaret(svaret, krav, paaNytt)] as const,
+    vederlag: () => [Vederlagssvar, valgFraSvaret(svaret, krav, paaNytt)] as const,
+  }[spor]();
+  render(Skjema as Component<Record<string, unknown>>, {
+    kjernesak,
+    u,
+    onbrevkontroll: () => {},
+    onforkast: () => {},
+    ...(fylt ? { valg: reaktiv({ ...valg, erstatter: undefined }) } : {}),
+  });
+  return u;
+}
+
+const tekst = (el: Element) => el.textContent!.replace(/\s+/g, ' ').trim();
+const innsigelsene = () => [...document.querySelectorAll('.innsigelsen .teksten')];
+/** Knapperaden eller valgene som innsigelsen beskriver, eller `null` når spørsmålet ikke står. */
+const spoersmaalet = () =>
+  document.querySelector<HTMLElement>(
+    `fieldset[aria-describedby~="${innsigelsene()[0]!.id}"], [role=group][aria-describedby~="${innsigelsene()[0]!.id}"]`
+  );
+const punktene = () => tekst(screen.getByRole('region', { name: 'Punktene i brevet' }));
+/** Panelet viser standpunktet til varselet for en kravpost når resten av posten er besvart. */
+async function svarerPaaResten(hjemmel: Innsigelseshjemmel) {
+  if (!erKravpostvarselhjemmel(hjemmel)) return;
+  await fireEvent.click(screen.getByRole('radio', { name: /krevd/ }));
+  if (hjemmel === '34.3.3')
+    await fireEvent.click(screen.getByRole('radio', { name: 'Godtar justeringen' }));
+}
+const GIR_OPP = 'Du gir opp innsigelsen.';
+
+/** Innsigelsen med ordene for bestemmelsen, og for kravposten når den ikke står. */
+const ORDENE: Record<Innsigelseshjemmel, (kravposten: boolean) => string> = {
+  '32.2': () => 'varselet kom for sent',
+  '33.4': () => 'varselet kom for sent',
+  '33.6.1': () => 'kravet ble spesifisert for sent',
+  '33.6.2': () => 'svaret på forespørselen om dagene kom for sent',
+  '34.1.2': () => 'varselet kom for sent',
+  '34.1.3': () => 'varselet kom for sent',
+  '34.3.3': (kravposten) => `varselet kom for sent${kravposten ? ' for P1 Arbeid 1' : ''}`,
+  '34.4': (kravposten) =>
+    `totalentreprenøren ikke varslet før arbeidet${kravposten ? ' med P1 Arbeid 1' : ''} ble igangsatt`,
+};
+const TITTELEN: Partial<Record<Innsigelseshjemmel, string>> = {
+  '34.3.3': 'Varselet om justering av enhetsprisene (punkt 34.3.3). ',
+  '34.4': 'Varselet før regningsarbeidet settes i gang (punkt 34.4). ',
+};
+const ETTER = (hjemmel: Innsigelseshjemmel, utfall: string) => {
+  const kravet = hjemmel === '33.6.1';
+  if (utfall === 'staar') return ' Svaret gjentar innsigelsen.';
+  if (utfall === 'vises')
+    return ` Innsigelsen gjelder ikke dette ${kravet ? 'kravet' : 'varselet'}.`;
+  if (erKravpostvarselhjemmel(hjemmel)) return '';
+  return ` Innsigelsen gjaldt et ${kravet ? 'tidligere krav' : 'annet varsel'}.`;
+};
+
+describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
+  it.each(tilfellene())(
+    '§ $hjemmel, $utfall: skjemaet viser brevet, datoen og hva innsigelsen gjaldt, én gang',
+    async ({ hjemmel, utfall, saken }) => {
+      const f = saken();
+      const u = await svarskjemaet(f, hjemmel);
+      expect(innsigelsene().map(tekst)).toEqual([
+        `${TITTELEN[hjemmel] ?? ''}Du har gjort gjeldende i brev ${brevet(u, f.dokument)!.nummer} av ` +
+          `${Number(f.dag.slice(8))}. oktober 2026 at ${ORDENE[hjemmel](utfall !== 'staar')}.` +
+          ETTER(hjemmel, utfall),
+      ]);
+    }
+  );
+
+  describe.each([
+    ['tomt', false],
+    ['fylt ut fra svaret med innsigelsen', true],
+  ] as const)('skjemaet er %s', (_, fylt) => {
+    it.each(tilfellene().filter((x) => x.utfall === 'staar'))(
+      '§ $hjemmel: innsigelsen som står, gjentas uten et spørsmål, og kan gis opp og gjentas',
+      async ({ hjemmel, saken }) => {
+        const f = saken();
+        const u = await svarskjemaet(f, hjemmel, fylt);
+        await svarerPaaResten(hjemmel);
+        const brev = `Du gir opp innsigelsen i brev ${brevet(u, f.dokument)!.nummer} om at`;
+        expect(spoersmaalet()).toBeNull();
+        expect(punktene()).not.toContain(brev);
+        await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
+        expect(tekst(innsigelsene()[0]!)).toMatch(new RegExp(`${GIR_OPP}$`));
+        expect(punktene()).toContain(brev);
+        await fireEvent.click(screen.getByRole('button', { name: 'Gjenta innsigelsen' }));
+        expect(tekst(innsigelsene()[0]!)).toMatch(/Svaret gjentar innsigelsen\.$/);
+        expect(punktene()).not.toContain(brev);
+      }
+    );
+
+    it.each(tilfellene().filter((x) => x.utfall === 'ta_stilling'))(
+      '§ $hjemmel: ingenting er valgt når byggherren må ta stilling',
+      async ({ hjemmel, saken }) => {
+        await svarskjemaet(saken(), hjemmel, fylt);
+        const valgene = within(spoersmaalet()!).getAllByRole('radio');
+        expect(valgene).toHaveLength(2);
+        for (const x of valgene) expect(x).not.toBeChecked();
+      }
+    );
+  });
+
+  // Et «i tide» gir opp innsigelsen byggherren må ta stilling til, men for en kravpost er det et nei (punkt 12).
+  it.each(
+    tilfellene().filter(
+      (x) => x.utfall !== 'staar' && !(x.hjemmel === '34.4' && x.utfall === 'vises')
+    )
+  )(
+    '§ $hjemmel, $utfall: skjemaet sier om «i tide» gir opp innsigelsen',
+    async ({ hjemmel, utfall, saken }) => {
+      await svarskjemaet(saken(), hjemmel);
+      await svarerPaaResten(hjemmel);
+      const girOpp = utfall === 'ta_stilling' && !erKravpostvarselhjemmel(hjemmel);
+      await fireEvent.click(
+        within(spoersmaalet()!).getByRole('radio', {
+          name: hjemmel === '32.2' ? 'Nei' : /^(Ja|Nei, innsigelsen gjelder ikke P2)$/,
+        })
+      );
+      expect(!!screen.queryByText(GIR_OPP)).toBe(girOpp);
+      expect(punktene().includes('Du gir opp innsigelsen i brev')).toBe(girOpp);
+    }
+  );
+});

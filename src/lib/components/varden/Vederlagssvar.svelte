@@ -26,7 +26,6 @@
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import {
     innsigelseneSomStaar,
-    innsigelsenGjelderIkke,
     varseleneIEldreKrav,
     varseletFoer as varseletFoerIdag,
     varseletForKravposten,
@@ -622,7 +621,11 @@
                         ? [LEGG_TIL.tausOmVarselet]
                         : hovedvarseletITide === null
                           ? []
-                          : [hovedvarseletITide ? SKJEMA.komITide : SKJEMA.komForSent]
+                          : [
+                              hovedvarseletITide
+                                ? (oppgivelsen('34.1.2', true) ?? SKJEMA.komITide)
+                                : SKJEMA.komForSent,
+                            ]
                       : post
                         ? leselinje(post)
                         : []
