@@ -932,9 +932,13 @@
     else fjern(x);
   }
 
-  /** Utkastet er borte når brevet står i saken, og følger ellers saken. */
+  /**
+   * Utkastet er borte når brevet står i saken, og følger ellers saken. I siden der utfallet er
+   * usikkert, står det til «Prøv igjen» har fått svar (#3466).
+   */
   function oppdater(x: Utkast) {
-    if (x.sendes && erLagret(x, x.sendes, kjernesak.journal)) brevetErSendt(x, x.sendes.type);
+    if (x.sendes && !kjernesak.usikkertUtfall && erLagret(x, x.sendes, kjernesak.journal))
+      brevetErSendt(x, x.sendes.type);
     else foelgSaken(x);
   }
 
