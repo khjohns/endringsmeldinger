@@ -109,6 +109,9 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
     const lagret = JSON.parse(localStorage.getItem(noekkel)!);
     localStorage.setItem(noekkel, JSON.stringify({ ...lagret, format: 0 }));
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
+    const utenForhold = { ...lagret.utkast, utkast: { ...utkast, utfylling: {} } };
+    localStorage.setItem(noekkel, JSON.stringify({ ...lagret, utkast: utenForhold }));
+    expect(lesUtkast('bruker-a', 'p1')).toBeNull();
     localStorage.setItem(noekkel, '{');
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
   });

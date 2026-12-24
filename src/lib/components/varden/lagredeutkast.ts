@@ -20,12 +20,14 @@ interface Lagret {
   format: number;
   /** Når utkastet sist ble endret, i millisekunder, for rekkefølgen. */
   endret: number;
+  /** Viser at løsningen skrev utkastet slik det står. Den hindrer feil, og er ikke et vern mot parten selv. */
+  sum: number;
   utkast: unknown;
 }
 
 type LestUtkast<T> =
   | { forstaatt: true; utkast: T }
-  /** Fra en annen form. Bare tekstene kan vises. */
+  /** Fra en annen form, eller ødelagt. Bare tekstene kan vises. */
   | { forstaatt: false; id: string; utkast: unknown };
 
 export interface Utkastlager<T extends { id: string }> {
@@ -51,16 +53,29 @@ export interface Utkastlager<T extends { id: string }> {
 
 const UTKAST = 'sak:utkast:';
 const INNLOGGET = 'sak:innlogget';
+/** Brukeren denne fanen er lastet for. */
+let fanensBruker: string | null = null;
 
 /**
  * Brukeren som sist logget inn i nettleseren. Logger en annen inn i en ny fane, lagrer og leser de
  * åpne fanene ikke lenger utkast for den forrige.
  */
 export function merkInnlogget(brukerId: string) {
+  fanensBruker = brukerId;
   try {
     localStorage.setItem(INNLOGGET, brukerId);
   } catch {
     // Uten tilgang til lagringen er ingenting lagret der.
+  }
+}
+
+/** En annen har logget inn i en annen fane, så sesjonen er ikke lenger til brukeren denne fanen viser. */
+export function annenErInnlogget(): boolean {
+  try {
+    const innlogget = localStorage.getItem(INNLOGGET);
+    return !!fanensBruker && !!innlogget && innlogget !== fanensBruker;
+  } catch {
+    return false;
   }
 }
 
@@ -125,17 +140,15 @@ export function utkastlager<T extends { id: string }>(
       sist.clear();
       beholdes.clear();
       return lagrede()
-        .flatMap(([id, tekst]) => {
+        .map(([id, tekst]) => {
           sist.set(id, tekst);
-          const lagret = tolk(tekst);
-          if (lagret?.format !== UTKASTFORMAT) beholdes.add(id);
-          return lagret ? [{ id, ...lagret }] : [];
+          const { endret, utkast, forstaatt } = tolk(id, tekst);
+          if (!forstaatt) beholdes.add(id);
+          return { id, endret, utkast, forstaatt };
         })
         .sort((a, b) => b.endret - a.endret)
-        .map(({ id, format, utkast }) =>
-          format === UTKASTFORMAT
-            ? { forstaatt: true, utkast: utkast as T }
-            : { forstaatt: false, id, utkast }
+        .map(({ id, utkast, forstaatt }) =>
+          forstaatt ? { forstaatt, utkast: utkast as T } : { forstaatt, id, utkast }
         );
     } catch {
       return [];
@@ -159,10 +172,10 @@ export function utkastlager<T extends { id: string }>(
       const staar = new Set(utkastene.map((x) => x.id));
       for (const id of [...sist.keys()]) if (!staar.has(id) && !beholdes.has(id)) fjern(id);
       for (const utkast of utkastene) {
-        const forrige = tolk(sist.get(utkast.id) ?? null)?.utkast;
-        if (JSON.stringify(forrige) === JSON.stringify(utkast)) continue;
-        const lagret: Lagret = { format: UTKASTFORMAT, endret: Date.now(), utkast };
-        const tekst = JSON.stringify(lagret);
+        const forrige = sist.get(utkast.id);
+        if (forrige && JSON.stringify(tolk(utkast.id, forrige).utkast) === JSON.stringify(utkast))
+          continue;
+        const tekst = lagretTekst(utkast);
         localStorage.setItem(prefiks + utkast.id, tekst);
         sist.set(utkast.id, tekst);
       }
@@ -186,13 +199,38 @@ export function utkastlager<T extends { id: string }>(
   return { les, lagre, fjern, behold: (id) => void beholdes.add(id), erForeldet, foelg };
 }
 
-function tolk(tekst: string | null): Lagret | null {
+function summen(utkast: unknown): number {
+  let sum = 0;
+  for (const tegn of JSON.stringify(utkast)) sum = (Math.imul(sum, 31) + tegn.codePointAt(0)!) | 0;
+  return sum;
+}
+
+/** Utkastet slik det står i lagringen. */
+export function lagretTekst(utkast: { id: string }): string {
+  const lagret: Lagret = {
+    format: UTKASTFORMAT,
+    endret: Date.now(),
+    sum: summen(utkast),
+    utkast,
+  };
+  return JSON.stringify(lagret);
+}
+
+/** Det som er lagret med nøkkelen `id`, og om løsningen skrev det i formen skjemaene har nå. */
+function tolk(id: string, tekst: string) {
+  let lagret: Partial<Lagret> | null = null;
   try {
-    const lagret = JSON.parse(tekst ?? 'null') as Partial<Lagret> | null;
-    return typeof lagret?.utkast === 'object' && lagret.utkast !== null
-      ? { format: lagret.format ?? 0, endret: Number(lagret.endret) || 0, utkast: lagret.utkast }
-      : null;
+    lagret = JSON.parse(tekst) as Partial<Lagret> | null;
   } catch {
-    return null;
+    // Kortet for utkastet vises uten tekst.
   }
+  const { format, endret, sum, utkast } = lagret ?? {};
+  if (typeof utkast !== 'object' || utkast === null)
+    return { endret: 0, utkast: {}, forstaatt: false as const };
+  return {
+    endret: Number(endret) || 0,
+    utkast,
+    forstaatt:
+      format === UTKASTFORMAT && (utkast as { id?: unknown }).id === id && sum === summen(utkast),
+  };
 }

@@ -13,7 +13,7 @@ import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Vardensak from '../Vardensak.svelte';
-import { merkInnlogget, utkastlager } from '../lagredeutkast';
+import { lagretTekst, merkInnlogget, utkastlager } from '../lagredeutkast';
 import { HOVEDLINJER, LEGG_TIL, USENDT } from '../tekster';
 import { registrerOppsett } from './vardenOppsett.ts';
 
@@ -67,6 +67,12 @@ async function sendBrevet() {
   );
   await trykk('Send til byggherren');
 }
+/** Utkastet med nøkkelen `key` slik en annen fane skriver det. */
+const skrivDer = (key: string, endre: (tekst: string) => string) =>
+  localStorage.setItem(
+    key,
+    lagretTekst(JSON.parse(endre(JSON.stringify(JSON.parse(localStorage.getItem(key)!).utkast))))
+  );
 const demoen = () => lagDemosak(finnForloep('BF-01')!, 'forholdet-er-godkjent', 'TE');
 
 describe('etter en ny lasting', () => {
@@ -117,7 +123,7 @@ describe('når et utkast i saken er endret i en annen fane', () => {
   /** Den andre fanen har skrevet i utkastet. */
   function endretDer() {
     const key = noekkelen();
-    localStorage.setItem(key, localStorage.getItem(key)!.replaceAll('Riving', 'Riving av vegg'));
+    skrivDer(key, (t) => t.replaceAll('Riving', 'Riving av vegg'));
     melde(key);
   }
   const kontrollert = () => screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
@@ -246,7 +252,7 @@ describe('når et utkast i saken er endret i en annen fane', () => {
       await radio(/^Dokumentasjon/);
       await trykk(/^Legg til i saken|^Legg til$/);
       await waitFor(() => expect(kjernesak.sender).toBe(true));
-      localStorage.setItem(kravet, localStorage.getItem(kravet)!.replaceAll('Riving', 'Rydding'));
+      skrivDer(kravet, (t) => t.replaceAll('Riving', 'Rydding'));
       melde(kravet);
       return { kjernesak, ferdig };
     }
@@ -288,10 +294,7 @@ describe('når et utkast i saken er endret i en annen fane', () => {
       await trykk('Send varsel om fristforlengelse');
       await sendBrevet();
       await waitFor(() => expect(kjernesak.sender).toBe(true));
-      localStorage.setItem(
-        vederlaget,
-        localStorage.getItem(vederlaget)!.replace('Riving', 'Rydding')
-      );
+      skrivDer(vederlaget, (t) => t.replaceAll('Riving', 'Rydding'));
       if (beskjed) melde(vederlaget);
       ferdig();
       await waitFor(() => expect(kjernesak.sender).toBe(false));
@@ -319,25 +322,41 @@ describe('når et utkast i saken er endret i en annen fane', () => {
   });
 });
 
-it('et utkast med ødelagt innhold hindrer ikke saken i å åpne', async () => {
-  const d = demoen();
-  await aapne(fraDemoen(d, 'TE'), 'vederlag');
-  await fyllUtKravet();
-  const noekkel = await waitFor(() => {
-    const n = Object.keys(localStorage).find((x) => x.startsWith('sak:utkast:'));
-    expect(n).toBeDefined();
-    return n!;
+describe('ødelagt innhold i lagringen hindrer ikke saken i å åpne, og vises som et tidligere utkast', () => {
+  type Lagret = { utkast: Record<string, unknown> };
+  const endret = (felt: object) => (tekst: string) => {
+    const lagret = JSON.parse(tekst) as Lagret;
+    return JSON.stringify({ ...lagret, utkast: { ...lagret.utkast, ...felt } });
+  };
+  it.each<[string, Spor, (tekst: string) => string]>([
+    ['valg som ikke er et skjema', 'vederlag', endret({ valg: 'ødelagt' })],
+    ['valg uten feltene i skjemaet', 'vederlag', endret({ valg: {} })],
+    ['et ukjent skjema', 'vederlag', endret({ art: 'finnes_ikke' })],
+    ['ID-en til et annet utkast', 'vederlag', endret({ id: 'en-annen' })],
+    ['tekst som ikke lar seg lese', 'forhold', () => '{"format":1,'],
+  ])('%s', async (_hva, spor, oedelegg) => {
+    const d = demoen();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    localStorage.setItem(key, oedelegg(localStorage.getItem(key)!));
+    for (let lasting = 1; lasting <= 2; lasting++) {
+      await aapne(fraDemoen(d, 'TE'), spor);
+      expect(await screen.findByRole('button', { name: USENDT.se })).toBeVisible();
+      expect(harUtkast()).toBe(false);
+    }
   });
-  const lagret = JSON.parse(localStorage.getItem(noekkel)!);
-  localStorage.setItem(
-    noekkel,
-    JSON.stringify({ ...lagret, utkast: { ...lagret.utkast, valg: 'ødelagt' } })
-  );
-  vi.spyOn(console, 'error').mockImplementation(() => {});
-  for (let lasting = 1; lasting <= 2; lasting++) {
+
+  it('en kopi av utkastet med en annen nøkkel', async () => {
+    const d = demoen();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    localStorage.setItem(key.replace(/[^:]+$/, 'kopi'), localStorage.getItem(key)!);
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
     expect(await screen.findByRole('button', { name: USENDT.se })).toBeVisible();
-  }
+    expect(harUtkast()).toBe(true);
+  });
 });
 
 it('en opplasting som går, lagres ikke med utkastet', async () => {
@@ -474,7 +493,7 @@ it('utkastet står med det nye når parten har endret det etter en sending som v
   const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
   const lagret = JSON.parse(localStorage.getItem(key)!);
   lagret.utkast.valg.forbehold = 'Vi tar forbehold om omfanget.';
-  localStorage.setItem(key, JSON.stringify(lagret));
+  localStorage.setItem(key, lagretTekst(lagret.utkast));
   await aapne(fraDemoen(d, 'TE'), 'vederlag');
   await trykk(FORTSETT);
   await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/sendes/));

@@ -4,6 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  annenErInnlogget,
   foelgInnlogget,
   merkInnlogget,
   merkUtlogget,
@@ -96,8 +97,19 @@ describe('et utkast løsningen ikke forstår', () => {
   it('som ikke lar seg lese, hindrer ikke de andre', () => {
     lager(...HER).lagre([x('1', 'Riving'), x('2', 'Stillas')]);
     localStorage.setItem(noekkelen(), '{"format":1,');
-    expect(lest(...HER)).toHaveLength(1);
+    const les = lager(...HER).les();
+    expect(les.filter((l) => l.forstaatt)).toHaveLength(1);
+    expect(les.filter((l) => !l.forstaatt)).toHaveLength(1);
   });
+});
+
+it('en annen bruker er innlogget når noen andre har logget inn i en annen fane, og bare da', () => {
+  merkInnlogget('bruker-a');
+  expect(annenErInnlogget()).toBe(false);
+  localStorage.setItem('sak:innlogget', 'bruker-b');
+  expect(annenErInnlogget()).toBe(true);
+  merkInnlogget('bruker-b');
+  expect(annenErInnlogget()).toBe(false);
 });
 
 const noekkelen = () => Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
