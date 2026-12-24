@@ -860,6 +860,12 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   ny sak (oppdragsgiver 17.12 i #3075). Skjemaet for ny sak har en egen tittel og tekst i
   dialogen og de samme knappene (designvalget 17.11 i #2119). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
   (PR 1650, #1925, #2119).
+- **Utkastene i en sak ligger i én liste** (oppdragsgiver 24.12, #3344). Hvert utkast har sin egen ID, som skjemaet,
+  kortet, vedleggene, brevkontrollen og nettleserhistorikken viser til
+  ([modell C i vurderingen](https://github.com/khjohns/endringsmeldinger/issues/3344#issuecomment-8010283015)).
+  Listen lagres i nettleseren.
+- **Et utkast som ikke lenger kan sendes**, står med grunnen til at det ikke kan sendes, og «Forkast utkast». Teksten
+  kan kopieres (oppdragsgiver 24.12, #3344).
 - **Utkastet er brevet mens det skrives** (oppdragsgiver 17.11, #2163, prototypen
   [utkastet-som-brev.html](../docs/design/prototyper/utkastet-som-brev.html)). Det gule er
   krympet til stempelet «Utkast · ikke sendt» i panelet, og arket har stiplet

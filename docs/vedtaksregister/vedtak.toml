@@ -13451,6 +13451,27 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
 *Lesning* betyr at setningen er lest ut av svarene og vedtakene, og ikke er oppdragsgivers ord.
 «Innsigelsen» er byggherrens innsigelse i et svar om at et varsel kom for sent, det VS-U96 kaller påberopelsen.
 
+> **Merknad 24.12:** Oppdragsgiver har bekreftet seks av lesningene. Kilden for dem er nå svarene
+> ([8022276112](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8022276112) og
+> [8022414290](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8022414290)),
+> og ikke «lesning». Svarene er ordrett:
+>
+> 1. **Punkt 11, datoen når varselet kom etter innsigelsen.** Eksempelet etter punkt 33.6.1: innsigelse
+>    2. november, nytt krav 9. november og svar 16. november. «16. november (anbefalt)». Brevet viser også til
+>    innsigelsen av 2. november.
+> 2. **Punkt 15, datoen når innsigelsen gis opp** i en e-post av 20. november som legges til 23. november.
+>    «20. november (anbefalt)».
+> 3. **Punkt 2 og 5, regningsarbeid etter et svar bare på varselet (punkt 34.4).** «Byggherren tar stilling
+>    (anbefalt)», for hver kravpost, også den første.
+> 4. **Punkt 2 og 5, en ny kravpost med samme grunn og et nytt varsel (punkt 34.3.3).** «Byggherren tar stilling
+>    (anbefalt)».
+> 5. **Punkt 5 og 6, etter et trekk.** «Ja (anbefalt)», med «Samme varsel: Innsigelsen står og er fylt ut på
+>    forhånd. Nytt varsel: Byggherren ser den samme innsigelsen og tar stilling.»
+> 6. **Punkt 20, et eldre brev som legges til etter at partene er enige.** «Brevet vises bare (anbefalt)».
+>
+> De andre setningene merket «lesning» er ikke bekreftet av disse svarene. Punkt 8 og 12 er presisert av
+> [VS-U141](#vs-u141), og punkt 15 og 21 leses med [VS-U142](#vs-u142).
+
 ###### A. Hva innsigelsen gjelder
 
 1. Innsigelsen gjelder et varsel og det fristen for varselet regnes fra. Den gjelder én bestemmelse, og
@@ -19509,7 +19530,7 @@ forhold = [
   { art = "presiserer", vedtak = "mm-u63" },
 ]
 folge = '''
-Teksten står under tabellen, i [Samlevedtaket for innsigelsen mot et varsel](#samlevedtak-innsigelsen). **Endrer innholdet** i VS-U119, VS-U120, VS-U128, VS-U130, VS-U131, VS-U132 og MM-U64, og de gjelder ikke der de sier noe annet (E1 til E6 og E12). VS-U133 står, og VS-U132 punkt 1 er tatt med uendret. Overtar VS-U96 punkt 7, 9, 12, 34 og 37 for innsigelsen (E8), og endrer OV-U148 (d) (E9), OV-U123 punkt 16 og KA-U88 punkt 10 (E10). Presiserer når det blir enighet uten aksept, i OV-U115 punkt 25, KA-U88 punkt 11 og GR-U38 (E11). Punkt 33.6.2 står i [VS-U140](#vs-u140). Snevrer inn VS-U134 (E13). **Forholdene fra de samlede postene er ført videre:** OV-U89 punkt 8 for en innsigelse uten beløp (VS-U120), OV-U123 punkt 15 for et eldre brev og VS-U86 for det første varselet (VS-U128), VS-U108 for et nei, OV-U115 punkt 21 og OV-U144 punkt 3 for kravposter som tas med igjen, og VS-U96 punkt 8 om at «i tide» følger kravposten (VS-U132), og MM-U63 for en rettet dato (MM-U64). Postene er samlet og ikke opphevet i denne omgangen. Etter svar 4 A i #1534 skal forholdet være «opphever» når innholdet endres. Det føres i #3294. Svaret på spørsmål 5 i framleggingen er A, og har ingen egen post: Det følger av VS-U89, VS-U90 og VS-U97 punkt 5. Det føres i #3417. **Lest ut av svarene, og ikke oppdragsgivers ord,** er setningene merket «lesning». [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md) og [tegningen](../vedlegg/varselmodellen-2026-12-23/7c-den-nye-regelen.svg) viser tilfellene. Teksten i samlevedtaket gjelder ved motstrid. Bygges i #3294.'''
+Teksten står under tabellen, i [Samlevedtaket for innsigelsen mot et varsel](#samlevedtak-innsigelsen). **Endrer innholdet** i VS-U119, VS-U120, VS-U128, VS-U130, VS-U131, VS-U132 og MM-U64, og de gjelder ikke der de sier noe annet (E1 til E6 og E12). VS-U133 står, og VS-U132 punkt 1 er tatt med uendret. Overtar VS-U96 punkt 7, 9, 12, 34 og 37 for innsigelsen (E8), og endrer OV-U148 (d) (E9), OV-U123 punkt 16 og KA-U88 punkt 10 (E10). Presiserer når det blir enighet uten aksept, i OV-U115 punkt 25, KA-U88 punkt 11 og GR-U38 (E11). Punkt 33.6.2 står i [VS-U140](#vs-u140). Snevrer inn VS-U134 (E13). **Forholdene fra de samlede postene er ført videre:** OV-U89 punkt 8 for en innsigelse uten beløp (VS-U120), OV-U123 punkt 15 for et eldre brev og VS-U86 for det første varselet (VS-U128), VS-U108 for et nei, OV-U115 punkt 21 og OV-U144 punkt 3 for kravposter som tas med igjen, og VS-U96 punkt 8 om at «i tide» følger kravposten (VS-U132), og MM-U63 for en rettet dato (MM-U64). Postene er samlet og ikke opphevet i denne omgangen. Etter svar 4 A i #1534 skal forholdet være «opphever» når innholdet endres. Det føres i #3294. Svaret på spørsmål 5 i framleggingen er A, og har ingen egen post: Det følger av VS-U89, VS-U90 og VS-U97 punkt 5. Det føres i #3417. **Lest ut av svarene, og ikke oppdragsgivers ord,** er setningene merket «lesning», unntatt de seks oppdragsgiver bekreftet 24.12. De står i merknaden 24.12 i samlevedtaket. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md) og [tegningen](../vedlegg/varselmodellen-2026-12-23/7c-den-nye-regelen.svg) viser tilfellene. Teksten i samlevedtaket gjelder ved motstrid. Bygges i #3294.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "1 rettet, 2 A, 6 A, Å-20 A, Å-21 A"
@@ -19634,7 +19655,7 @@ svar = '''
 Oppdragsgiver 23.12, ordrett: «A. Argumentet mot: avhjelpes ved at blankettene viser til opprinnelig innsigelse, hvis BH svarer på siste krav»'''
 forhold = [{ art = "presiserer", vedtak = "vs-u88" }]
 folge = '''
-Gjelder innsigelsen etter punkt 33.6.2 om at svaret på forespørselen kom for sent. Presiserer VS-U88 punkt 9, som bare nevner begrunnelsen: Regelen gjelder også når et fristkrav med dager var svaret, og når det kravet er trukket. **Fra svaret:** Svarer byggherren på det nye kravet, viser brevet til brevet innsigelsen først sto i. **Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord:** (a) Det første svaret på forespørselen er varselet, enten det er et krav med dager eller en begrunnelse uten dager, og et senere fristkrav er ikke et nytt svar på den forespørselen. Er det sendt en forespørsel til utenfor løsningen, er det ikke avgjort hva som gjelder. (b) Det samme gjelder når kravet bare kommer i ny versjon. (c) Et svar som legges til og ikke nevner innsigelsen, følger [VS-U137](#vs-u137) punkt 14. **Ulikt punkt 33.6.1 og 34.1.2:** Kommer dagene på nytt, eller er det nye vederlagskravet selv varselet, må byggherren ta stilling (VS-U137 punkt 5). [IM-52 og IM-58](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md#forloepene) viser tilfellene. Bygges i #3324.'''
+Gjelder innsigelsen etter punkt 33.6.2 om at svaret på forespørselen kom for sent. Presiserer VS-U88 punkt 9, som bare nevner begrunnelsen: Regelen gjelder også når et fristkrav med dager var svaret, og når det kravet er trukket. **Fra svaret:** Svarer byggherren på det nye kravet, viser brevet til brevet innsigelsen først sto i. **Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord:** (a) Det første svaret på forespørselen er varselet, enten det er et krav med dager eller en begrunnelse uten dager, og et senere fristkrav er ikke et nytt svar på den forespørselen. Er det sendt en forespørsel til utenfor løsningen, er det ikke avgjort hva som gjelder. (b) Det samme gjelder når kravet bare kommer i ny versjon. (c) Et svar som legges til og ikke nevner innsigelsen, følger [VS-U137](#vs-u137) punkt 14. **Ulikt punkt 33.6.1 og 34.1.2:** Kommer dagene på nytt, eller er det nye vederlagskravet selv varselet, må byggherren ta stilling (VS-U137 punkt 5). Oppdragsgiver bekreftet det 24.12 ([8022414290](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8022414290)). [IM-52 og IM-58](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md#forloepene) viser tilfellene. Bygges i #3324.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -19647,6 +19668,58 @@ navn = "B"
 tekst = '''
 Innsigelsen faller bort med kravet, og byggherren må gjøre den gjeldende på nytt. Da kan totalentreprenøren bli kvitt innsigelsen ved å trekke kravet og sende det igjen, hvis byggherren glemmer den.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U141"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3424", "#3294"]
+klasse = "vedtak"
+designdel = "setningen «Innsigelsen i brev 4 gjelder ikke varselet P1 viser til nå.»"
+sporsmal = '''
+Tre spørsmål, stilt av orkestratoren 24.12. Ordlyden i spørsmålene er ikke lagret. Tilfellene er gjengitt fra [8022276453](https://github.com/khjohns/endringsmeldinger/pull/3424#issuecomment-8022276453) og «Åpne spørsmål» i #3424.
+
+**1. IV-79**, ordrett fra #3424: «Er innsigelsen gitt opp for varselet når byggherren uttrykkelig har gitt den opp for hver kravpost?» Eksempelet, ordrett: «14. oktober svarer byggherren bare på varselet, at det kom for sent. 20. oktober kommer P1, og 26. oktober svarer byggherren ja. 2. november gir byggherren den opp for P1. 9. november kommer P4 med det samme varselet.»
+
+**2. Punkt 34.3.3.** Eksempelet, ordrett fra #3424: «P1 og P2 viser til varselet av 12. oktober. 20. oktober sier byggherren at det kom for sent for P1, og ikke noe om P2.» Svaret er sendt fra løsningen.
+
+**3. «Nei» når P1 viser til et annet varsel.** Eksempelet, ordrett fra #3424: «Brev 4 sa at varselet for P1 kom for sent, og så viser P1 til et annet varsel.»'''
+valgt = "De tre anbefalte"
+svar = '''
+Oppdragsgiver 24.12, ordrett ([8022276453](https://github.com/khjohns/endringsmeldinger/pull/3424#issuecomment-8022276453)). Til 1: «Nei, spør om P4 (anbefalt)». Til 2: «Byggherren tar stilling (anbefalt)». Til 3: «Gjelder ikke det nye varselet (anbefalt)».
+
+Valgt samlet: De tre anbefalte.'''
+forhold = [{ art = "presiserer", vedtak = "vs-u137" }, { art = "snevrer inn", vedtak = "vs-u134" }]
+folge = '''
+**Svar 1** presiserer VS-U137 punkt 3 og 12. **Svar 2** gjelder punkt 8, som bare nevner et svar som er lagt til: Byggherren tar stilling til P2 også når svaret er sendt fra løsningen. Det snevrer inn VS-U134, der innsigelsen gjelder alle kravpostene som bygger på grunnen. **Svar 3** gjelder punkt 12, når kravposten innsigelsen alt gjaldt, viser til et annet varsel. IV-79 står i [tabellen](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md#iv-radene). Bygges i #3294.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "De tre anbefalte"
+tekst = '''
+1. Innsigelsen er gitt opp for P1, som er den eneste kravposten, og så kommer P4 med det samme varselet: Nei, spør om P4. 2. Punkt 34.3.3, svaret fra løsningen nevner bare P1: Byggherren tar stilling. 3. «Nei» når P1 viser til et annet varsel: Gjelder ikke det nye varselet, altså «Innsigelsen i brev 4 gjelder ikke varselet P1 viser til nå.»'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "VS-U142"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3432", "#3294"]
+klasse = "vedtak"
+beslutningsdel = "«De tre lagres ulikt»"
+sporsmal = '''
+Stilt av orkestratoren 24.12, om hvordan byggherrens utsagn om innsigelsen skal lagres. Ordlyden i spørsmålet er ikke lagret. Bakgrunnen står i #3432, ordrett: «Det lagrede svaret skal si det samme som brevet. I dag lagres noen standpunkter slik utregningen trenger dem, og ikke slik byggherren sa dem.» De tre utsagnene, ordrett: «Varselet kom i tide», «Innsigelsen gis opp» og «Innsigelsen gjelder ikke kravposten».'''
+valgt = "Slik byggherren sa det"
+svar = '''
+Oppdragsgiver 24.12, ordrett: «Slik byggherren sa det (anbefalt)» ([8022276806](https://github.com/khjohns/endringsmeldinger/issues/3432#issuecomment-8022276806)).'''
+forhold = [{ art = "endrer", vedtak = "vs-u137" }]
+folge = '''
+«Spørsmål 2» er lesning 2 i #3415: Gir byggherren opp innsigelsen når svaret selv legges til, er den gitt opp fra datoen svaret ble sendt. VS-U137 punkt 15 står, og første setning, som var en lesning, er bekreftet: Bekreftelsen er et eget utsagn med dagens dato. **Endrer VS-U137 punkt 21 siste setning** (en lesning): Gir byggherren opp innsigelsen når et eldre brev legges til, er det et eget utsagn med dagens dato, som bekreftelsen, og ikke fra datoen det gjeldende svaret ble sendt. Navnene på feltene og verdiene foreslås i #3432 og vises oppdragsgiver før merge. Bygges i #3432 og #3294.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Slik byggherren sa det"
+tekst = '''
+Slik byggherren sa det. De tre lagres ulikt. Sier byggherren noe om innsigelsen når et brev legges til, lagres det som et eget utsagn med dagens dato, ikke som noe brevet sa. Unntak: spørsmål 2, når det er svaret selv som legges til.'''
+anbefalt = true
 
 [[gruppe]]
 tittel = "Endringsordre og forsering"
@@ -48425,6 +48498,42 @@ Bare lesing. Koster: Fristen kan fortsatt gå tapt.'''
 forkastet = true
 
 [[gruppe.vedtak]]
+id = "DL-U22"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3435"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt av orkestratoren 24.12. Spørsmålet i #3435, ordrett: «Skal DL-U16 endres fra «bare legge til» til «forrige utgivelse virker mot den nye basen», kontrollert ved at CI kjører testene fra forrige utgivelse mot den?» Alternativene i #3435, ordrett:
+- «**A, anbefalt:** Ja. Prosedyrene får én fil hver med gjeldende tekst. De 117 migrasjonene slås sammen til én startfil før første ekte sak.»
+- «**B:** Bare godta `CREATE OR ALTER` når parametrene er de samme. Da ville 13 av 36 gått, og vakten sier ikke om svaret fra prosedyren er endret.»
+- «**C:** Som i dag.»'''
+valgt = "Forrige versjon må virke"
+svar = '''
+Oppdragsgiver 24.12, ordrett: «Forrige versjon må virke (anbefalt)» ([8021852695](https://github.com/khjohns/endringsmeldinger/issues/3435#issuecomment-8021852695)).'''
+forhold = [{ art = "endrer", vedtak = "dl-u16" }]
+folge = '''
+Endrer DL-U16: Kravet er at forrige versjon av løsningen virker mot den nye basen, og ikke at en migrasjon bare legger til. «En mindre lettelse» er alternativ B i #3435, å godta en endret prosedyre bare når parametrene er de samme. Bygges i #3435.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Forrige versjon må virke"
+tekst = '''
+Forrige versjon må virke. CI prøver forrige versjon av løsningen mot den nye basen. Prosedyrene får én fil hver, og de 117 migrasjonene slås sammen før første ekte sak. Svakhet: Prøven finner bare det testene dekker.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "En mindre lettelse"
+tekst = '''
+En mindre lettelse.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Som i dag"
+tekst = '''
+Som i dag.'''
+forkastet = true
+
+[[gruppe.vedtak]]
 id = "EO-U70"
 dato = 2026-12-22
 hvem = "oppdragsgiver"
@@ -48797,6 +48906,33 @@ forkastet = true
 navn = "C"
 tekst = '''
 Korrespondansen legges til straks, og registreringsbrevet sendes når det er godkjent. Til da har saken ingen kode.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U121"
+dato = 2026-12-24
+hvem = "oppdragsgiver"
+kilde = ["#3437"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt av orkestratoren 24.12, som spørsmål 1 i #3437, ordrett: «Skal navnet på dokumentet i Catenda bare være merkingen, uten ID-en til hendelsen bak? Endres det senere, får brevene i Catenda to former.»'''
+valgt = "Bare merkingen"
+svar = '''
+Oppdragsgiver 24.12, ordrett: «Bare merkingen (anbefalt)» ([8021853395](https://github.com/khjohns/endringsmeldinger/issues/3437#issuecomment-8021853395)).'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+folge = '''
+Presiserer LV-U88 punkt 8. **Hvor ID-en lagres, er ikke avgjort her.** Oppdragsgiver spurte 24.12, ordrett: «Kan ID ligge i metadata på PDF i stedet?» Forslaget om å kontrollere ID-en i metadataene står i [8021866556](https://github.com/khjohns/endringsmeldinger/issues/3437#issuecomment-8021866556). Bygges i #3437.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Bare merkingen"
+tekst = '''
+Bare merkingen. K201-KOE-005-03.pdf. Lett å lese og finne igjen. ID-en må da lagres et annet sted, så løsningen kjenner igjen brevet ved et nytt forsøk.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Merkingen og ID-en"
+tekst = '''
+Merkingen og ID-en.'''
 forkastet = true
 
 [[gruppe.vedtak]]
