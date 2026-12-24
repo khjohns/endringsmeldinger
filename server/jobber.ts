@@ -67,6 +67,7 @@ import {
   type Brevkommentarrad,
 } from './brevkommentar.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
+import { startLoekke, type Loekke } from './loekke.ts';
 import { ryddUtloepte } from './sesjon.ts';
 import { MedlemskapetLaast, UavklartRekkefoelge } from './medlemskap.ts';
 import {
@@ -78,6 +79,7 @@ import {
   vedleggsnavn,
 } from './levering.ts';
 import { sha256 } from './sjekksum.ts';
+import { TeamtilhoerighetUkjent } from './teamliste.ts';
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -493,6 +495,7 @@ async function utfoerHendelse(avh: Jobbavhengigheter, rad: Innkommende): Promise
       feil instanceof UsikkertUtfall ||
       feil instanceof LaasIkkeGitt ||
       feil instanceof LaasFeilet ||
+      feil instanceof TeamtilhoerighetUkjent ||
       feil instanceof MedlemskapetLaast ||
       feil instanceof UavklartRekkefoelge
     ) {
@@ -821,74 +824,34 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
   });
 }
 
-export interface Jobbkjoerer {
-  /** Kjører neste runde straks, for eksempel etter en ny sak eller et brev. */
-  vekk(): void;
-  /** Stopper etter runden som pågår. */
-  stopp(): Promise<void>;
-}
-
 /** Starter løkka: alle klare jobber, deretter en pause på `intervallMs` eller til `vekk()`. */
-export function startJobbkjoerer(
-  avh: Jobbavhengigheter,
-  intervallMs = POLLEINTERVALL_MS
-): Jobbkjoerer {
-  let stoppet = false;
-  let vekker: (() => void) | null = null;
-  let vekket = false;
+export function startJobbkjoerer(avh: Jobbavhengigheter, intervallMs = POLLEINTERVALL_MS): Loekke {
   let nesteRydding = 0;
-  const vent = () =>
-    new Promise<void>((ok) => {
-      if (vekket || stoppet) return ok();
-      const tidtaker = setTimeout(ok, intervallMs);
-      vekker = () => {
-        clearTimeout(tidtaker);
-        ok();
-      };
-    }).finally(() => {
-      vekker = null;
-      vekket = false;
-    });
-  // Linjene fra løkka selv får kjørerens egen korrelasjons-ID.
-  const loekke = medLoggkontekst(
-    async () => {
-      while (!stoppet) {
-        try {
-          while (!stoppet && (await kjoerEnJobb(avh)));
-          while (!stoppet && (await behandleEnHendelse(avh)));
-          while (!stoppet && (await skrivEnKommentar(avh)));
-          while (!stoppet && (await skrivEnBrevkommentar(avh)));
-        } catch (feil) {
-          loggFeil('Jobbkjøreren feilet', feil, 'error');
-        }
-        if (!stoppet && Date.now() >= nesteRydding) {
-          nesteRydding = Date.now() + RYDDEINTERVALL_MS;
-          await medLoggkontekst(async () => {
-            try {
-              const { sesjoner, forsoek } = await ryddUtloepte(avh.datalag);
-              loggInfo('Utløpte sesjoner og innloggingsforsøk er slettet', {
-                antall: sesjoner + forsoek,
-              });
-            } catch (feil) {
-              loggFeil('Utløpte sesjoner og innloggingsforsøk ble ikke slettet', feil, 'error');
-            }
-          });
-        }
-        await vent();
+  return startLoekke(
+    async (stoppet) => {
+      try {
+        while (!stoppet() && (await kjoerEnJobb(avh)));
+        while (!stoppet() && (await behandleEnHendelse(avh)));
+        while (!stoppet() && (await skrivEnKommentar(avh)));
+        while (!stoppet() && (await skrivEnBrevkommentar(avh)));
+      } catch (feil) {
+        loggFeil('Jobbkjøreren feilet', feil, 'error');
+      }
+      if (!stoppet() && Date.now() >= nesteRydding) {
+        nesteRydding = Date.now() + RYDDEINTERVALL_MS;
+        await medLoggkontekst(async () => {
+          try {
+            const { sesjoner, forsoek } = await ryddUtloepte(avh.datalag);
+            loggInfo('Utløpte sesjoner og innloggingsforsøk er slettet', {
+              antall: sesjoner + forsoek,
+            });
+          } catch (feil) {
+            loggFeil('Utløpte sesjoner og innloggingsforsøk ble ikke slettet', feil, 'error');
+          }
+        });
       }
     },
-    {},
+    intervallMs,
     avh.logg
   );
-  return {
-    vekk() {
-      vekket = true;
-      vekker?.();
-    },
-    async stopp() {
-      stoppet = true;
-      vekker?.();
-      await loekke;
-    },
-  };
 }

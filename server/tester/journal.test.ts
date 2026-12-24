@@ -56,6 +56,10 @@ const UTEN_TRIGGER: Record<string, string> = {
     'Innloggingen flytter tidspunktet fram, og en liste som skrives, sletter radene hentet før den (DL-U9).',
   app_membership_sync:
     'Hver synkronisering skriver over når listen ble hentet (DL-U7); bare den siste gjelder.',
+  teamliste: 'Hvert svar fra Catenda skriver over det forrige; bare det siste gjelder (DL-U21).',
+  teammedlem: 'Medlemmene følger det siste svaret fra Catenda (DL-U21).',
+  teamhenting: 'Hver henting av lista over teamene skriver over den forrige (DL-U21).',
+  arbeidslease: 'Leasen slettes når oppgaven er gjort, og tas på nytt når den er ute (#3282).',
   brevlesing: 'Personlig lesestatus utenfor journalen (#2561).',
   notat: 'Notatet er ikke et kontraktsvarsel og kan endres og slettes (MS-05).',
   vedlegg:

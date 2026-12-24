@@ -147,7 +147,7 @@ leserolle (#820)."""
 fra_catenda = "Ja, medlemslisten i Catenda."
 kan_gjenoppbygges = "ikke kontrollert"
 personopplysninger = "Visningsnavn. E-posten lagres ikke (#3372)."
-skrivere = ["database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, innført i `20261016150000_deaktivering.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)", "database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql (`koe_api.sett_leserolle`, kalt fra `server/prosjekter.ts`)"]
+skrivere = ["database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, innført i `20261016150000_deaktivering.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)", "database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql (`koe_api.sett_leserolle`, kalt fra `server/prosjekter.ts`)"]
 funn = []
 belegg = "L 17.10: migrasjonen og søk i `server/`. K 17.10: `server/tester/medlemskap.test.ts` (DL-U10)."
 
@@ -158,9 +158,9 @@ type = ["grunndata"]
 status = "uavklart"
 beskrivelse = """
 Kontraktssiden (TE eller BH) for hvert Catenda-team i et prosjekt. Teamet har
-`catenda_id()`-formen, som `aktor_team_id` i journalen. `server/autorisasjon.ts`
-leser prosjektets kontraktsteam med `koe_api.kontraktsteam`, bare for en aktør
-med aktivt medlemskap uten leserollen (#658)."""
+`catenda_id()`-formen, som `aktor_team_id` i journalen. `server/teamliste.ts`
+leser prosjektets kontraktsteam med `koe_api.teamtilhoerighet`, for en part bare med
+aktivt medlemskap uten leserollen (#658)."""
 lagres_fra = """
 Driften setter teamene med skriptet `server/driftsskript.ts`, som kontrollerer
 dem mot Catenda-prosjektet og kaller `koe_drift.sett_kontraktsteam`, eller ved
@@ -261,7 +261,7 @@ lagres_fra = "`koe_api.synkroniser_medlemskap`, kalt fra `server/medlemskap.ts`,
 fra_catenda = "Delvis. Tidspunktet er når hentingen fra Catenda begynte."
 kan_gjenoppbygges = "ja, ved en ny synkronisering"
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)"]
+skrivere = ["database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)"]
 funn = []
 belegg = "L 17.10: migrasjonen og `server/tester/medlemskap.test.ts`. K 17.10: DL-U10 i samme test."
 
@@ -1043,6 +1043,78 @@ personopplysninger = "Ingen kjente."
 skrivere = ["database/migrasjoner/20261222120000_kontraktsoversikt.sql (triggeren `koe.sak_metadata_saksantall`)"]
 funn = []
 belegg = "K 22.12: `server/tester/kontraktsoversikt.test.ts`."
+
+[[tabell]]
+navn = "koe.teamliste"
+lagring = "SQL Server"
+type = ["grunndata"]
+status = "i bruk"
+beskrivelse = """
+Når Catenda sist svarte for hvert av kontraktsteamene, med hentemerkene fra
+`koe.hentemerke` før og etter hentingen (DL-U21, #3282). Svarene for teamene hentes hver
+for seg, og lista er like gammel som det eldste. Et eldre svar skriver ikke over et nyere.
+Er lista eldre enn 72 timer, er partene stengt ute. Endres koblingen til
+Catenda-prosjektet, slettes radene."""
+lagres_fra = "`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts` hvert femte minutt, og når en forespørsel trenger en nyere liste. Triggeren `koe.catenda_project_configs_kobling_endret` sletter radene."
+fra_catenda = "Delvis. Teamet og tidspunktet for svaret; medlemmene står i `koe.teammedlem`."
+kan_gjenoppbygges = "ja, ved en ny henting"
+personopplysninger = "Ingen kjente."
+skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`)", "database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)"]
+funn = []
+belegg = "K 23.12: `server/tester/teamliste.test.ts`."
+
+[[tabell]]
+navn = "koe.teammedlem"
+lagring = "SQL Server"
+type = ["grunndata"]
+status = "i bruk"
+beskrivelse = """
+Hvem som er i hvert kontraktsteam etter det siste svaret fra Catenda (DL-U21, #3282).
+`koe_api.teamtilhoerighet` avgjør av den hvilket team og hvilken side aktøren er på.
+Tilgangen krever fortsatt aktivt medlemskap i prosjektet. En godkjenner som står i et
+team for totalentreprenøren, avvises også uten medlemskap."""
+lagres_fra = "`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`. Triggeren `koe.catenda_project_configs_kobling_endret` sletter radene når koblingen endres."
+fra_catenda = "Ja"
+kan_gjenoppbygges = "ja, ved en ny henting"
+personopplysninger = "Catenda-ID-en til personen, som knyttes til brukeren gjennom `koe.app_identities`. Også for en som ikke har logget inn. ID-en slettes når personen ikke lenger er i teamet."
+skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`)", "database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)"]
+funn = []
+belegg = "K 23.12: `server/tester/teamliste.test.ts`."
+
+[[tabell]]
+navn = "koe.teamhenting"
+lagring = "SQL Server"
+type = ["teknisk"]
+status = "i bruk"
+beskrivelse = """
+Når lista over teamene i prosjektet sist ble forsøkt hentet, om noen av teamene manglet
+svar, og om alle har svart siden koblingen til Catenda-prosjektet ble satt (DL-U21, #3282).
+Før det gjelder ikke lista. En henting som begynte før koblingen ble endret, skrives ikke
+(DL-U17 punkt 9)."""
+lagres_fra = "`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`, og triggeren `koe.catenda_project_configs_kobling_endret`."
+fra_catenda = "Delvis. Om Catenda svarte for alle teamene."
+kan_gjenoppbygges = "ja, ved en ny henting"
+personopplysninger = "Ingen kjente."
+skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`)", "database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)"]
+funn = []
+belegg = "K 23.12: `server/tester/teamliste.test.ts`."
+
+[[tabell]]
+navn = "koe.arbeidslease"
+lagring = "SQL Server"
+type = ["teknisk"]
+status = "i bruk"
+beskrivelse = """
+Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør
+den samme (#3282). `oppgave` er `teamliste:` og prosjektet. Er leasen ute, kan en annen
+instans ta oppgaven."""
+lagres_fra = "`koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort."
+fra_catenda = "Nei"
+kan_gjenoppbygges = "ja. En tapt lease gjør at oppgaven kan tas på nytt."
+personopplysninger = "Ingen kjente."
+skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts`)"]
+funn = []
+belegg = "K 23.12: `server/tester/teamliste.test.ts`."
 
 [[tabell]]
 navn = "koe.webhookstatus"
