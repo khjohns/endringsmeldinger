@@ -3905,6 +3905,114 @@ export const TESTSAKER: Record<string, Testsak> = {
       for (const ja of await bh.getByRole('radio', { name: /^(Ja|Nei, kravet er tapt)/ }).all()) await ja.check();
     },
   }),
+  'innsigelsen-to-i-samme-spoersmaal': {
+    tittel: 'Graving og sprengning i akse D',
+    formaal:
+      '#3454: innsigelsen for P2, som er trukket, vises sammen med den som står for P1, og den byggherren må ta stilling til for P3 (VS-U137 punkt 5).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Fundamentet i akse D er flyttet.',
+      },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.3.3', arbeid: 'Graving i stein', navn: 'V-1' },
+      { handling: 'varsel', spor: 'vederlag', hjemmel: '34.3.3', arbeid: 'Sprengning', navn: 'V-2' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-1' },
+          { beskrivelse: 'Sprengning', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-2' },
+        ],
+      },
+      {
+        handling: 'brev',
+        navn: 'D-svar',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            utdypning: 'Varslene kom etter at arbeidet var i gang.',
+            kravposter: ['P1', 'P2'].map((post) => ({
+              post,
+              aksepterer: true,
+              varslet_i_tide: false,
+              godtar_justering: true,
+            })),
+          },
+        ],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v2',
+        kravposter: [
+          { post: 'P1', beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-1' },
+          { beskrivelse: 'Bortkjøring', oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-1' },
+        ],
+        trekker: ['P2'],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: /^Svar på kravet/ }).first().click(vent);
+      await bh.getByText('Innsigelsen gjelder ikke P1.').waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/to-innsigelser-staar`);
+      await kontrollerAxe(bh, 'to innsigelser, der den ene står');
+      await bh.getByRole('button', { name: /^Svar.*P3/ }).click(vent);
+      await bh.getByText('Innsigelsen gjelder ikke P3.').waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/to-innsigelser-ta-stilling`);
+      await kontrollerAxe(bh, 'to innsigelser, der byggherren må ta stilling til den ene');
+      await bh.getByRole('radio', { name: 'Nei, innsigelsen gjelder ikke P3' }).check();
+    },
+  },
+  'innsigelsen-saerskilt-varsel': {
+    tittel: 'Tegningene for fundamentet i akse D',
+    formaal:
+      '#3454: byggherren gir opp innsigelsen etter punkt 34.1.2 i et nytt svar på det særskilte varselet, og panelet sier det med brevet innsigelsen sto i (VS-U100, VS-U137 punkt 12).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Tegningene for fundamentet i akse D er endret.',
+      },
+      { handling: 'varsel', spor: 'vederlag', varsler: [{ hjemmel: '34.1.3' }], navn: 'V-1' },
+      {
+        handling: 'brev',
+        navn: 'D-svar',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            gjelder: 'V-1#varsel',
+            hovedkrav_varslet_i_tide: false,
+            varslet_i_tide: true,
+            utdypning: 'Endringen var kjent fra 1. september.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: /svar på varselet/i }).first().click(vent);
+      await bh.getByRole('button', { name: 'Gi opp innsigelsen' }).click(vent);
+      await bh.getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' }).check();
+      await bh.getByRole('region', { name: 'Punktene i brevet' }).getByText(/Du gir opp innsigelsen i brev/).waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/saerskilt-varsel-gitt-opp`);
+      await kontrollerAxe(bh, 'oppgivelsen i svaret på det særskilte varselet');
+    },
+  },
   'innsigelsen-ikke-for-p2': {
     tittel: 'Graving og spunting i akse D',
     formaal:
