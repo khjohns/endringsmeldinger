@@ -15,12 +15,16 @@ import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
+import Korrigering from '#lib/components/varden/Korrigering.svelte';
+import Kunnskapsdato from '#lib/components/varden/Kunnskapsdato.svelte';
+import Retting from '#lib/components/varden/Retting.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 import Skjematidslinje from '#lib/components/varden/Skjematidslinje.svelte';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import { fristlinjeneIKravet } from '#lib/components/varden/fristoversikt.ts';
+import { datoopplysningene } from '#lib/components/varden/lesing.ts';
 import { tidslinjelinjene } from '#lib/components/varden/tidslinjelinjene.ts';
 import { lagtTil, saken, varslet } from './skjemasak.ts';
 import { utkastgrensen } from './utkastgrensen.ts';
@@ -84,7 +88,8 @@ async function skjemaet(
   skjema: unknown,
   journal: Journalrad[],
   part: 'TE' | 'BH',
-  svaretSendt: string | null = null
+  svaretSendt: string | null = null,
+  gjelder?: string
 ) {
   const kjernesak = await saken(journal, part);
   render(
@@ -96,6 +101,7 @@ async function skjemaet(
       onbrevkontroll: () => {},
       onforkast: () => {},
       onregistrert: () => {},
+      gjelder,
       lagtTil: svaretSendt
         ? {
             type: 'e_post',
@@ -161,7 +167,102 @@ describe('hver dato i en tabell i skjemaet står også i tidslinja (aksepten i #
   });
 });
 
+describe('skjemaene for et brev med én dato (#3363)', () => {
+  const skriv = (verdi: string) =>
+    fireEvent.input(screen.getByLabelText(/^Ny dato|^Når ble/), { target: { value: verdi } });
+  const SENDES = expect.stringMatching(/ Brevet sendes I dag når du sender$/);
+  const sisteOpplysning = (journal: Journalrad[]) =>
+    datoopplysningene(utledJournal(journal, KJERNE)).at(-1)!.id;
+
+  it('korrigeringen viser datoene i forholdet, og den nye datoen ved siden av den som gjelder (U-10, U-12)', async () => {
+    const journal = medRettinger('frist');
+    await skjemaet(Korrigering, journal, 'TE', null, sisteOpplysning(journal));
+    const foer = oppfoeringene();
+    expect(foer).toEqual([
+      expect.stringMatching(/^24\. september 2026 Klar over forholdet Oppgitt i brev 1\. I /),
+      expect.stringMatching(/^2\. oktober 2026 Påberopelse av forholdet /),
+      expect.stringMatching(/ Korrigering av datoen totalentreprenøren ble klar over forholdet /),
+      SENDES,
+    ]);
+    await skriv('2026-09-26');
+    expect(oppfoeringene()).toEqual([
+      foer[0],
+      '26. september 2026 Klar over forholdet Den nye datoen i brevet',
+      ...foer.slice(1),
+    ]);
+  });
+
+  it('korrigeringen av datoen pålegget ble mottatt, bruker navnet på den datoen', async () => {
+    const journal = paaberopt('endring');
+    await skjemaet(Korrigering, journal, 'TE', null, sisteOpplysning(journal));
+    await skriv('2026-09-26');
+    expect(oppfoeringene()[0]).toBe('26. september 2026 Pålegget mottatt Den nye datoen i brevet');
+  });
+
+  it('rettingen viser også påberopelsen og kravet, og varselet med datoen som gjelder (U-10–U-12)', async () => {
+    const journal = medRettinger('frist');
+    const varselet = forhold(journal).frist.varsler['33.4']!.id;
+    await skjemaet(Retting, journal, 'TE', null, varselet);
+    await skriv('2026-10-07');
+    expect(oppfoeringene()).toEqual([
+      expect.stringMatching(/^24\. september 2026 Klar over forholdet /),
+      expect.stringMatching(/^2\. oktober 2026 Påberopelse av forholdet /),
+      '5. oktober 2026 Varsel om fristforlengelse Datoen er rettet i brev 2. Før sto det 6. oktober 2026',
+      '7. oktober 2026 Varselet sendt Den nye datoen i brevet',
+      expect.stringMatching(/^8\. oktober 2026 Krav om fristforlengelse /),
+      expect.stringMatching(/ Korrigering av datoen /),
+      expect.stringMatching(/ Retting av datoen for varselet /),
+      SENDES,
+    ]);
+  });
+
+  it('kravet rettingen gjelder, står når tidslinja er kortet ned, også når det verken er det første eller det siste (U-13)', async () => {
+    const dager = ['08', '09', '10', '11', '12', '13', '14', '15'];
+    const journal = dager.reduce(
+      (j, d) => lagtTil(j, KRAVET.frist, `2026-10-${d}`),
+      varslet(paaberopt('svikt'), '33.4', '2026-10-06')
+    );
+    const kravet = forhold(journal).frist.krav[3]!.id;
+    await skjemaet(Retting, journal, 'TE', null, kravet);
+    expect(tidslinja()).toHaveTextContent('7 av 12 oppføringer');
+    expect(oppfoeringene().join()).toContain('11. oktober 2026 Krav om fristforlengelse');
+    expect(oppfoeringene().join()).not.toContain('10. oktober 2026');
+  });
+
+  it('datoen etter punkt 34.1.3 står med navnet sitt, sammen med forholdet og varselet (U-10)', async () => {
+    const journal = lagtTil(
+      paaberopt('svikt'),
+      { type: 'varsel', varsler: [{ hjemmel: '34.1.3' }] },
+      '2026-10-06'
+    );
+    const [rad] = utledJournal(journal, KJERNE).journal.slice(-1);
+    const varselet = (rad as { dokument: { utsagn: { id: string }[] } }).dokument.utsagn[0]!.id;
+    await skjemaet(Kunnskapsdato, journal, 'TE', null, varselet);
+    await skriv('2026-10-04');
+    expect(oppfoeringene()).toEqual([
+      expect.stringMatching(/^29\. september 2026 Klar over forholdet /),
+      expect.stringMatching(/^2\. oktober 2026 Påberopelse av forholdet /),
+      '4. oktober 2026 Klar over utgiftene ved produktivitetstap Den nye datoen i brevet',
+      expect.stringMatching(/^6\. oktober 2026 Varsel /),
+      SENDES,
+    ]);
+  });
+});
+
 describe('oppføringene i tidslinja', () => {
+  it('registrert korrespondanse har ikke brevnummer, og brevet etter den har nummeret i saken, ikke versjonen i journalen (LV-U44, LV-U45)', () => {
+    const u = utledJournal(korrigert(paaberopt('svikt'), 'klar_over_forholdet'), KJERNE);
+    const [, lagt, brevet] = tidslinjelinjene(sakenNaa(u), 'forhold');
+    expect(lagt!.kilde).toMatch(/^Sendt ifølge totalentreprenøren\. Lagt til /);
+    expect(brevet!.kilde).toMatch(/^Brev 1 sendt av totalentreprenøren kl\.\u00a0\d\d\.\d\d$/);
+  });
+
+  it('et trekk står med hva det gjør, ikke tittelen i brevet (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11)', () => {
+    const trukket = skrevet(paaberopt('svikt'), 'TE', { type: 'trekk', spor: 'forhold' });
+    const linjer = tidslinjelinjene(sakenNaa(utledJournal(trukket, KJERNE)), 'forhold');
+    expect(linjer.at(-1)!.hva).toBe('Trekk av påberopelsen');
+  });
+
   it('viser påberopelsen, varselet med navnet sitt og kravet, og hver dato én gang med det som sto før (U-10–U-12)', async () => {
     await skjemaet(Fristsvar, medRettinger('frist'), 'BH');
     const rader = oppfoeringene();

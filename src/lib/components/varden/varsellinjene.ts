@@ -253,9 +253,6 @@ export function akseptfristene(
   });
 }
 
-/**
- * Datoene partene har oppgitt i sporene (U-3 og U-9 i BF-52). Datoen et dokument lagt til ble
- * sendt, står ved varselet eller brevet, ikke som egen linje.
- */
+/** Datoene partene har oppgitt i sporene (U-3 og U-9 i BF-52). */
 export const datoeneITidslinja = (u: Utledning, sporene: readonly Spor[]): OppgittDato[] =>
-  oppgitteDatoer(u).filter((d) => d.hva !== 'sendt' && d.spor.some((s) => sporene.includes(s)));
+  oppgitteDatoer(u).filter((d) => d.spor.some((s) => sporene.includes(s)));

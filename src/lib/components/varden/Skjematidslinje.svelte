@@ -18,6 +18,7 @@
     svaretSendt = null,
     utfylt,
     frister = [],
+    gjelder,
     aapen = true,
   }: {
     u: Utledning;
@@ -30,6 +31,8 @@
     utfylt: Utfyltlinje[];
     /** Fristene i kontrakten. Akseptfristen kommer i tillegg (U-14). */
     frister?: Fristlinje[];
+    /** Brevet skjemaet gjelder, som står også når tidslinja er kortet ned (U-13). */
+    gjelder?: string;
     aapen?: boolean;
   } = $props();
 
@@ -37,7 +40,7 @@
 </script>
 
 <Tidslinje
-  linjer={tidslinjelinjene(paaDagen, spor, regler)}
+  linjer={tidslinjelinjene(paaDagen, spor, regler, gjelder)}
   {utfylt}
   frister={[...frister, ...akseptfristlinjen(paaDagen, spor)]}
   {aapen}

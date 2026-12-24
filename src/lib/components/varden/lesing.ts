@@ -607,7 +607,7 @@ export const dokumentene = (u: Pick<Utledning, 'journal'>) => [...dokumenterI(u.
 /** En dato en part har oppgitt i et brev, med brevet den står i. */
 export interface OppgittDato {
   dato: string;
-  hva: 'paalegg_mottatt' | 'klar_over_forholdet' | 'klar_over_utgiftene' | 'sendt' | 'mottatt';
+  hva: 'paalegg_mottatt' | 'klar_over_forholdet' | 'klar_over_utgiftene' | 'mottatt';
   oppgittAv: Part;
   brev: Brevref;
   spor: Spor[];
@@ -617,7 +617,8 @@ export interface OppgittDato {
  * Datoene partene har oppgitt: når TE mottok pålegget eller ble klar over forholdet
  * (påberopelsen og korrigeringene, `datoopplysninger` i utledningen, MM-U59 punkt 10), når TE
  * ble klar over at utgiftene etter § 34.1.3 ville påløpe (`kunnskapsdatoer`, VS-U86) og når et
- * dokument ble sendt eller mottatt (opplysningene). Løsningen vurderer dem ikke (MM-U12, MM-U50).
+ * dokument ble mottatt (opplysningene). Dagen et dokument lagt til ble sendt, står ved varselet eller
+ * brevet. Løsningen vurderer dem ikke (MM-U12, MM-U50).
  */
 export function oppgitteDatoer(u: Utledning): OppgittDato[] {
   const brev = new Map(brevene(u).map((b) => [b.id, b]));
@@ -640,21 +641,11 @@ export function oppgitteDatoer(u: Utledning): OppgittDato[] {
   }
   for (const { opplysning: o } of u.opplysninger) {
     const b = brev.get(o.dokument);
-    if ((o.hva === 'sendt' || o.hva === 'mottatt') && b)
+    if (o.hva === 'mottatt' && b)
       ut.push({ dato: o.dato, hva: o.hva, oppgittAv: o.oppgittAv, brev: ref(b), spor: b.spor });
   }
   return ut;
 }
-
-/**
- * Datoene som hører til sporet: de oppgitt i sporet, og i vederlaget også datoen i
- * grunnlagskravet, som varselet etter § 34.1.2 regnes fra. Lesingen og svarskjemaet viser de
- * samme (#1393).
- */
-export const datoerISporet = (u: Utledning, spor: Spor) =>
-  oppgitteDatoer(u).filter(
-    (d) => d.spor.includes(spor) || (spor === 'vederlag' && d.spor.includes('forhold'))
-  );
 
 /** TEs opplysning om datoen etter VS-U26, i påberopelsen eller en korrigering (MM-U59 punkt 10). */
 export interface Datoopplysningen {

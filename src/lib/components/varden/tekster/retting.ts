@@ -88,7 +88,6 @@ export const RETTING = haerdet({
   linjeGjelder: (d: Rettetdato) => `Oppgitt før: ${dato(d.dato)}`,
   linjeForklaring: 'Forklaringen din står under datoen',
   tidslinje: (d: Det) => (d.art === 'varsel' ? 'Varselet sendt' : 'Kravet sendt'),
-  tidslinjeKilde: 'Den nye datoen i rettingen',
   seBrevet: 'Se brevet før sending',
   sendTekst: 'Send brevet til byggherren',
   tilbakeTil: 'utkastet',

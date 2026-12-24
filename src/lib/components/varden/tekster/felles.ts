@@ -91,7 +91,7 @@ export const brevrefStor = (b: Brevref) => stor(brevref(b));
 export const brevhode = (b: Pick<Brevet, 'merking' | 'art' | 'brevtittel'>) =>
   b.merking === null ? brevtittel(b) : `${b.merking} · ${brevtittel(b)}`;
 
-export const OPPGITT: Record<OppgittDato['hva'], string> = haerdet({
+export const OPPGITT: Record<OppgittDato['hva'] | 'sendt', string> = haerdet({
   paalegg_mottatt: 'Pålegget mottatt',
   klar_over_forholdet: 'Klar over forholdet',
   klar_over_utgiftene: 'Klar over utgiftene ved produktivitetstap',

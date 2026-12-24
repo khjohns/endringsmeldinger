@@ -66,6 +66,9 @@ export const TIDSLINJE = haerdet({
   svaretSendes: 'Svaret sendes',
   svaretBleSendt: 'Svaret ble sendt',
   innleggetSendes: 'Innlegget sendes',
+  brevetSendes: 'Brevet sendes',
+  /** Datoen i et brev som bare oppgir den (`Datobrev`). */
+  nyDato: 'Den nye datoen i brevet',
   tom: 'Ingen datoer eller brev ennå.',
   fristene: 'Fristene i kontrakten',
 });
