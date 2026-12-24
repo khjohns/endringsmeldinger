@@ -53,7 +53,7 @@ for (const s of SETT) {
       const hvem = `${'AB'[l]}: `;
       const tall = Object.values(x.poster).map((p) => p.avklart);
       if (typeof x.sum === 'number' && tall.every((v) => v === null || typeof v === 'number') && tall.reduce<number>((p, v) => p + ((v as number) ?? 0), 0) !== x.sum) noter(krav, `${hvem}summen er ikke kravpostene lagt sammen`, `${s.navn}: ${navn}`);
-      for (const p of Object.values(x.poster)) if (typeof p.innsigelser !== 'string' && Object.values(p.innsigelser).some((v) => v.status === 'åpen') && typeof p.avklart === 'number') noter(krav, `${hvem}avklart med en åpen innsigelse`, `${s.navn}: ${navn}`);
+      for (const p of Object.values(x.poster)) if (typeof p.innsigelser !== 'string' && Object.values(p.innsigelser).some((v) => v.status === 'åpen') && typeof p.avklart === 'number' && !(p.avklart === 0 && Object.values(p.innsigelser).some((v) => v.status === 'godtatt'))) noter(krav, `${hvem}avklart med en åpen innsigelse`, `${s.navn}: ${navn}`);
       if (l === 1 && filA === filB) return;
       const les = [a, b][l].les;
       const uten = (bort: (u: Utsagn) => boolean): Forloep => ({ ...f, brev: f.brev.map((v) => ({ ...v, utsagn: v.utsagn.filter((u) => !bort(u)) })) });

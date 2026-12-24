@@ -12,6 +12,7 @@ const SETT = ['enighet', 'versjoner', 'varsler', 'påberopelsen', 'følgene', 'f
 const FEIL: [navn: string, fanges: string, fra: string, til: string][] = [
   // Varslene og beløpene
   ['En åpen innsigelse hindrer ikke at kravposten er avklart', 'avklart med en åpen innsigelse', "some((i) => i.status !== 'godtatt') ? null", 'some(() => false) ? null'],
+  ['En åpen innsigelse hindrer at en tapt kravpost er avklart', 'moteksempler: ', "const verdi = tapt ? 0 : Object.values(innsigelser).some((i) => i.status !== 'godtatt') ? null :", "const verdi = Object.values(innsigelser).some((i) => i.status !== 'godtatt') ? null : tapt ? 0 :"],
   ['Av to utsagn fra samme dag gjelder det siste i lista', 'rekkefølgen brevene legges til i, betyr noe', 'x.filter((u) => u.dag === sisteDag(x));', 'x.filter((u) => u.dag === sisteDag(x)).slice(-1);'],
   ['Et beløp i samme brev som en innsigelse er ikke en godtakelse', 'ett eller to brev samme dag gir ulikt svar', 'const sagt = naa(svarene(s, q));', "const sagt = naa(svarene(s, q).filter((x) => 'varsel' in q || !slag(s, 'svarer').some((u) => 'varsel' in u.om && u.brev === x.brev)));"],
   ['En innsigelse hindrer at partene er enige om beløpet', 'det som er sagt om varselet, endrer beløpet partene er enige om', 'const sagt = naa(svarene(s, q));', "const sagt = slag(s, 'svarer').some((u) => 'varsel' in u.om && u.svar === 'nei') ? [] : naa(svarene(s, q));"],
@@ -22,7 +23,7 @@ const FEIL: [navn: string, fanges: string, fra: string, til: string][] = [
   ['Et svar på en eldre versjon gjelder også den nye', 'et svar på en eldre versjon betyr noe', 'om.versjon === q.versjon && om.post', 'om.post'],
   ['En godtakelse faller bort når byggherren gjentar svaret', 'det samme sagt én gang til gir et annet svar', 'y.dag < x.dag || y.svar === x.svar)', 'y.dag < x.dag || (y.dag === x.dag && y.svar === x.svar))'],
   ['Modellen svarer alltid «ikke avklart»', 'kravet er ikke avklart når byggherren sier ja til alt', 'avklart: verdi === UAVKLART ? null : verdi,', 'avklart: null,'],
-  ['Et beløp som forutsetter en innsigelse, er aldri avklart', 'kravet er ikke avklart når totalentreprenøren godtar alt byggherren sier', 'tapt ? 0 : oppgjoeret(forSent)', 'tapt ? 0 : forSent.length ? null : oppgjoeret(forSent)'],
+  ['Et beløp som forutsetter en innsigelse, er aldri avklart', 'kravet er ikke avklart når totalentreprenøren godtar alt byggherren sier', '? null : oppgjoeret(forSent);', '? null : forSent.length ? null : oppgjoeret(forSent);'],
   ['En godtakelse står når byggherren endrer svaret', 'eksempler: ', 'y.dag < x.dag || y.svar === x.svar)', 'true)'],
   ['Et varsel som er rettet, gir ikke et spørsmål', 'eksempler: ', "u.varselbrev === v.split(':')[1])", 'false)'],
   ['Følgen er null også når kravet bare er begrenset', 'eksempler: ', "'34.3.3': 'begrenset'", "'34.3.3': 'tapt'"],
@@ -34,28 +35,34 @@ const FEIL: [navn: string, fanges: string, fra: string, til: string][] = [
   ['En godtakelse gjelder det byggherren sier nå, uansett hvilket svar den viser til', 'automat: ', 'return g.svaret ? da.filter((x) => x.brev === g.svaret) : siste(da);', 'return siste(da);'],
   // Forholdet, trekk og lukking
   ['Godtakelsen virker bare så lenge byggherren står ved avslaget', 'et krav kommer tilbake uten et brev fra totalentreprenøren om det', 'omForholdet(s).filter((x) => x.dag <= g.dag)', 'omForholdet(s)'],
-  ['Kravet faller bort når byggherren avslår forholdet', 'et krav blir borte med et brev fra byggherren', 'return { krevd: k.dag <= svart, svart };', "return { krevd: k.dag <= svart || omForholdet(s).some((u) => u.svar === 'nei'), svart };"],
-  ['Kravet står når avslaget godtas', 'et krav står når totalentreprenøren nettopp har godtatt avslaget', 'k.dag <= o.dag && under.every((v) => gittOpp(v, o))', 'o.trekk && k.dag <= o.dag && under.every((v) => gittOpp(v, o))'],
-  ['Kravet står når påberopelsen trekkes', 'noe står når påberopelsen nettopp er trukket', 'k.dag <= o.dag && under.every((v) => gittOpp(v, o))', '!o.trekk && k.dag <= o.dag && under.every((v) => gittOpp(v, o))'],
-  ['Et krav sendt etter godtakelsen faller også bort', 'fasiten: ', 'return { krevd: k.dag <= svart, svart };', 'return { krevd: oppgitt(s).length > 0, svart };'],
-  ['Kravet faller bort når påberopelsen utfylles', 'fasiten: ', 'return { krevd: k.dag <= svart, svart };', 'return { krevd: k.dag <= svart || !under.some((v) => paaberopelsene(s).includes(v)), svart };'],
-  ['En ny påberopelse samme dag som godtakelsen er også gitt opp', 'fasiten: ', "v.dag < g.dag || v.versjon === til(x)", 'v.dag <= g.dag'],
-  ['En utfylt påberopelse er ikke gitt opp når avslaget på den første godtas', 'fasiten: ', "v.dag < g.dag || v.versjon === til(x)", 'v.versjon === til(x)'],
-  ['Den nye påberopelsen er gitt opp sammen med den gamle', 'fasiten: ', 'x.versjon === v.versjon || (v.dag <= x.dag && v.dag < o.dag)', 'true'],
-  ['Den gamle påberopelsen står når den nye trekkes', 'fasiten: ', 'x.versjon === v.versjon || (v.dag <= x.dag && v.dag < o.dag)', 'x.versjon === v.versjon'],
+  ['Kravet faller bort når byggherren avslår forholdet', 'et krav blir borte med et brev fra byggherren', '  Math.max(-Infinity, ...oppgitt(s)', "  Math.max(-Infinity, ...omForholdet(s).filter((y) => y.svar === 'nei' && y.dag >= u.dag).map((y) => y.dag), ...oppgitt(s)"],
+  ['Kravet står når avslaget godtas', 'et krav står når totalentreprenøren nettopp har godtatt avslaget', 'oppgitt(s).filter((o) => u.dag < o.dag ||', 'oppgitt(s).filter((o) => o.trekk).filter((o) => u.dag < o.dag ||'],
+  ['Kravet står når påberopelsen trekkes', 'noe står når påberopelsen nettopp er trukket', 'oppgitt(s).filter((o) => u.dag < o.dag ||', 'oppgitt(s).filter((o) => !o.trekk).filter((o) => u.dag < o.dag ||'],
+  ['Et krav sendt etter godtakelsen faller også bort', 'fasiten: ', 'oppgitt(s).filter((o) => u.dag < o.dag ||', 'oppgitt(s).filter((o) => true ||'],
+  ['Kravet faller bort når påberopelsen utfylles', 'fasiten: ', '  Math.max(-Infinity, ...oppgitt(s)', '  Math.max(-Infinity, ...paaberopelsene(s).filter((v) => v.dag > u.dag).map((v) => v.dag), ...oppgitt(s)'],
+  ['En ny påberopelse samme dag som godtakelsen er også gitt opp', 'fasiten: ', 'v.versjon === o.gjelder || v.dag < o.dag;', 'v.dag <= o.dag;'],
+  ['En utfylt påberopelse er ikke gitt opp når avslaget på den første godtas', 'fasiten: ', 'v.versjon === o.gjelder || v.dag < o.dag;', 'v.versjon === o.gjelder;'],
+  ['Den nye påberopelsen er gitt opp sammen med den gamle', 'fasiten: ', 'v.versjon === o.gjelder || v.dag < o.dag;', 'true;'],
+  ['Et krav fra samme dag som en ny påberopelse faller bort', 'fasiten: ', '(u.dag === o.dag && !slag(s, \'påberoper\').some((v) => v.dag === o.dag && !gittOpp(v, o)))', 'u.dag === o.dag'],
+  ['Av to påberopelser fra samme dag gjelder den første', 'fasiten: ', '  if (staar.length > 1) return UAVKLART;\n', ''],
   ['Et ja etter godtakelsen åpner ikke saken', 'fasiten: ', '&& staarVed(o.avslaget, omForholdet(s))', ''],
   ['Et ja åpner også en trukket påberopelse', 'fasiten: ', "gittOpp(v, o)))) return 'trukket';", "gittOpp(v, o)))) return omForholdet(s).some((y) => y.svar === 'ja') ? 'godkjent' : 'trukket';"],
   ['Godtakelsen virker selv om byggherren alt hadde sagt ja', 'fasiten: ', '&& gjelder(g.om, y.om) && staarVed(y, svar))', '&& gjelder(g.om, y.om))'],
   ['Et trekk i en e-post virker', 'fasiten: ', ' && !u.utenfor', ''],
   ['Totalentreprenøren kan ikke godta et beløp etter at avslaget er godtatt', 'en enighet blir borte når en godtakelse av avslaget fra før den legges til', '(o.trekk ? Infinity : o.dag)', 'Infinity'],
   ['Et beløp kan godtas etter at påberopelsen er trukket', 'fasiten: ', '(o.trekk ? Infinity : o.dag)', 'o.dag'],
-  ['Et beløp kan godtas etter at kravet er trukket', 'moteksempler: ', '{ krevd: true, svart: Infinity }', '{ krevd: true, svart: -Infinity }'],
-  ['Avkallet stryker ikke svarene fra før det', 'moteksempler: ', 'return { krevd: k.dag <= svart, svart };', 'return { krevd: k.dag <= svart, svart: svart === Infinity ? svart : -Infinity };'],
+  ['Et beløp kan godtas etter at kravet er trukket', 'moteksempler: ', 'trukket.has(k.versjon) ? Infinity', "trukket.has(k.versjon) ? slag(s, 'trekker').find((x) => x.versjon === k.versjon)!.dag"],
+  ['Avkallet stryker ikke svarene fra før det', 'moteksempler: ', "!(u.hva === 'svarer' && 'versjon' in u.om && u.dag <= til.get(u.om.versjon)!)", "!(u.hva === 'svarer' && 'versjon' in u.om && til.get(u.om.versjon) === Infinity)"],
   ['Kravet kommer tilbake når et beløp godtas etter avkallet', 'noe som ble krevd, svart eller godtatt om et krav før avkallet, betyr noe etterpå', '.map((p) => ({ ...p, krevd: null }))', ''],
-  ['Det siste kravet teller også når det er fra før avkallet', 'moteksempler: ', 'return poster.length || x.svart === Infinity ?', 'return true ?'],
-  ['Det forrige kravet kommer tilbake når det siste trekkes', 'moteksempler: ', 'return poster.length || x.svart === Infinity ?', 'return poster.length ?'],
+  ['Det siste kravet teller også når det er fra før avkallet', 'moteksempler: ', 'return poster.length || til.get(u.versjon) === Infinity ?', 'return true ?'],
+  ['Det forrige kravet kommer tilbake når det siste trekkes', 'moteksempler: ', 'return poster.length || til.get(u.versjon) === Infinity ?', 'return poster.length ?'],
   ['Avkallet stryker også godtatte innsigelser', 'moteksempler: ', 's.filter((u) => !(u.hva === \'svarer\'', 's.filter((u) => !(u.hva === \'godtar\' && \'varsel\' in u.om && oppgitt(s).some((o) => u.dag <= o.dag)) && !(u.hva === \'svarer\''],
-  ['Et varsel fra før avkallet holder saken åpen', 'fasiten: ', " && !(u.hva === 'varsler' && regel(s, u, under(u)).krevd)", ''],
+  ['Et varsel fra før avkallet holder saken åpen', 'fasiten: ', " && !(u.hva === 'varsler' && u.dag <= stroeketTil(s, u))", ''],
+  ['Et beløp er avklart selv om forholdet er omstridt', 'fasiten: ', "avklart = rett === 'ja'", 'avklart = true'],
+  ['Et godtatt beløp etter avkallet åpner saken', 'et subsidiært svar som godtas etter avkallet, åpner saken eller blir avklart', 'Object.values(k.krevd).some((y) => y !== null)', 'true'],
+  ['Dagene regnes med i fristen når partene er enige om avslaget', 'fasiten: ', "iFristen: rett === 'nei' ? 0 : enige", 'iFristen: enige'],
+  ['Dagene regnes ikke med mens forholdet er omstridt', 'fasiten: ', "iFristen: rett === 'nei' ? 0 : enige", "iFristen: rett === 'ja' ? enige : 0"],
+  ['En innsigelse etter 32.2 hindrer ikke at forholdet er avklart', 'fasiten: ', "includes(f) && !innsigelser.length ? 'ja'", "includes(f) ? 'ja'"],
   ['Et varsel uten et krav holder ikke saken åpen', 'fasiten: ', " || slag(s, 'varsler').length > 0", ''],
   ['Endringsordren er bare et flagg ved siden av kravene', 'fasiten: ', 'if (ordren) return', 'if (ordren && !oppgitt(s).length) return'],
   ['Godtas én kravpost, står hele kravet igjen', 'fasiten: ', 'g.om.versjon === versjon && g.om.post === post', 'g.om.versjon === versjon'],
@@ -78,7 +85,7 @@ async function proev([navn, fanges, fra, til]: (typeof FEIL)[number], nr: number
   const PROEVER: Record<string, [string, ...string[]]> = { 'eksempler: ': ['eksempler.ts', 'modellen.ts'], 'moteksempler: ': ['moteksempler.ts', 'modellen.ts'], 'fasiten: ': ['hele.ts'], 'oppgjøret: ': ['oppgjoeret.ts'], 'automat: ': ['automat.ts', '3'] };
   const valgt = PROEVER[fanges];
   const ut = valgt ? (await node(sted, ...valgt)).replace(fanges === 'fasiten: ' ? /^(?=FEIL)/gm : /^ {2}(?=\S)/gm, fanges)
-    : EGENSKAPER.has(fanges) ? await node(sted, 'egenskaper.ts', '2', '2', 'B')
+    : EGENSKAPER.has(fanges) ? await node(sted, 'egenskaper.ts', '2', '2')
     : (await Promise.all(SETT.map((x) => node(sted, 'kjoer.ts', 'modellen.ts', 'modellen.ts', `${lengde}`, x)))).join('\n');
   rmSync(sted, { recursive: true });
   if (ut.includes('KRASJ')) return `FEIL I KJØRINGEN: ${navn}: ${ut.slice(ut.indexOf('KRASJ'), ut.indexOf('KRASJ') + 300)}`;

@@ -12,16 +12,16 @@ Et krav kan tapes eller bli begrenset når varselet kommer for sent. Den andre p
 2. **Det siste en part selv har sagt om et spørsmål, gjelder.** Den andre parten kan ikke endre det, og et brev som ikke nevner spørsmålet, endrer det ikke. Har parten sagt to ulike ting om det samme dag, vises begge, og spørsmålet er ikke avklart.
    *Eksempel:* Byggherren svarer 60 000 kr 10. november og 80 000 kr 15. november. 80 000 kr gjelder.
 
-3. **Totalentreprenøren godtar ett bestemt svar.** Svaret er gitt samme dag eller før. Sier brevet ikke hvilket, er det det siste byggherren hadde sagt da. Godtakelsen gjelder så lenge byggherren ikke har sagt noe annet etter det svaret. Ellers må det godtas på nytt.
-   *Eksempel:* Totalentreprenøren godtar 80 000 kr 16. november. Byggherren svarer 70 000 kr 20. november. Da er ikke noe godtatt.
+3. **Totalentreprenøren godtar ett bestemt svar,** gitt samme dag eller før. Sier brevet ikke hvilket, er det det siste byggherren hadde sagt da. Godtakelsen gjelder det samme som svaret, og så lenge byggherren ikke har sagt noe annet samme dag eller senere enn svaret. Da må det nye svaret godtas.
+   *Eksempel:* Byggherren svarer 80 000 kr 15. november, og totalentreprenøren godtar det 16. november. Byggherren svarer 70 000 kr 20. november. Da er ikke noe godtatt.
 
-4. **Den siste versjonen gjelder,** både av påberopelsen, kravet på vederlag og kravet på frist. En ny versjon må besvares på nytt. Er det siste kravet trukket, er det ikke noe krav. Er to versjoner sendt samme dag, er det ikke avklart hvilken som gjelder.
+4. **Den siste versjonen gjelder,** både av påberopelsen, kravet på vederlag og kravet på frist. En ny versjon må besvares på nytt. Er det siste kravet trukket, er det ikke noe krav, og et svar på noe som er trukket, gjelder ikke. Står to versjoner fra samme dag, er det ikke avklart hvilken som gjelder.
    *Eksempel:* Byggherren godtar 100 000 kr 10. november. Totalentreprenøren krever 120 000 kr 12. november. Kravet venter på svar.
 
-5. **Når totalentreprenøren trekker påberopelsen eller godtar avslaget på forholdet, er kravene og svarene på dem strøket til og med den dagen.** Det gjelder også om byggherren senere godkjenner forholdet. Er avslaget godtatt, gjelder det partene sier senere. **[Setningen som venter på svar, se under.]** Er påberopelsen trukket, er det ikke noe å svare på før forholdet er påberopt på nytt.
-   *Eksempel:* Totalentreprenøren krever 300 000 kr 1. februar. Byggherren avslår forholdet 10. februar, og totalentreprenøren godtar avslaget 20. februar. 1. mars godkjenner byggherren likevel forholdet og 250 000 kr.
+5. **Når totalentreprenøren trekker påberopelsen eller godtar byggherrens siste avslag på forholdet, er kravene og svarene på dem strøket til og med den dagen.** De regnes ikke med lenger, heller ikke om byggherren senere godkjenner forholdet. Det som sies senere, gjelder. En kravpost som er strøket, står igjen bare når totalentreprenøren krever den på nytt, eller godtar et svar på den som byggherren har gitt etter den dagen.
+   *Eksempel:* Totalentreprenøren krever 300 000 kr 1. februar. Byggherren avslår forholdet 10. februar, og totalentreprenøren godtar avslaget 20. februar. 1. mars godkjenner byggherren likevel forholdet og 250 000 kr. De 300 000 kr er strøket. Totalentreprenøren kan godta 250 000 kr eller kreve på nytt.
 
-   *Hvilken påberopelse:* Den brevet nevner, og alle før den. Nevner det ingen, er det den siste som var sendt før den dagen. Et krav hører til den siste påberopelsen som var sendt da, og strykes sammen med den.
+   *Hvilken påberopelse:* Den brevet gjelder, og alle som var sendt før den dagen. Er avslaget godtatt, er partene enige om avslaget for dem alle til byggherren svarer noe annet. Påberopes forholdet på nytt samme dag, står den nye påberopelsen og kravene fra den dagen.
 
 6. **En endringsordre som omfatter saken, er det som gjelder for den.** Alt annet er dokumentasjon, uansett dato. Er totalentreprenøren uenig, tar de det opp i en ny sak.
    *Eksempel:* Endringsordren på 250 000 kr er sendt 1. mars. 5. mars legges det til en e-post fra 20. februar der totalentreprenøren godtar avslaget. Endringsordren står.
@@ -29,35 +29,31 @@ Et krav kan tapes eller bli begrenset når varselet kommer for sent. Den andre p
 7. **Løsningen avgjør ikke det partene er uenige om,** for eksempel om noe kom for sent, om innholdet var godt nok, når et brev kom fram, eller om en part er bundet. Hva som kan *sendes* fra løsningen, er et eget spørsmål. Et brev som er sendt, betyr det det sier.
    *Eksempel:* Totalentreprenøren skriver 7. desember at innsigelsen av 5. desember kom for sent. Det vises, men innsigelsen er fortsatt åpen.
 
-### Setningen i punkt 5
-
-| | Setningen | I eksemplet |
-| --- | --- | --- |
-| **Nei:** Byggherrens svar gir ikke kravet tilbake (anbefalt) | «Kravet står igjen bare når totalentreprenøren sender det på nytt, eller for de kravpostene der de godtar et svar byggherren har gitt etter den dagen.» | De 300 000 kr er strøket. Totalentreprenøren kan godta 250 000 kr eller kreve på nytt |
-| **Ja:** Svaret gir det tilbake | «Svarer byggherren på kravet en senere dag, er det krevd igjen.» | De 300 000 kr er krevd, og byggherren har svart 250 000 kr |
-
-## B. Varslene
+## B. Varslene, og når noe er avklart
 
 8. **Et varsel er et brev og en bestemmelse.** Brukes det samme brevet etter to bestemmelser, er det to varsler. Totalentreprenøren sier i hver versjon av kravet hvilke varsler hver kravpost bygger på. Viser de ikke til et varsel etter en bestemmelse som krever det, er den versjonen av kravet selv varselet. Et krav på fristforlengelse er én kravpost, og beløpet er dagene.
    *Eksempel:* Kravet på 100 000 kr 1. november viser til e-posten 5. oktober. E-posten er varselet.
 
 9. **Byggherren svarer på to spørsmål om hver kravpost.**
-   - *Kom varselet i tide?* Er svaret at det kom for sent eller mangler, er det en *innsigelse*. Svaret følger varselet til nye versjoner av kravet, også når kravet eller påberopelsen er trukket. Nevner byggherren ingen kravpost, gjelder det alle som bygger på varselet, også nye.
+   - *Kom varselet i tide?* Er svaret at det kom for sent eller mangler, er det en *innsigelse*. Svaret følger varselet til nye versjoner av kravet, også etter punkt 5 og når kravet er trukket. Nevner byggherren ingen kravpost, gjelder det alle som bygger på varselet, også nye.
    - *Hvordan skal den gjøres opp?* Svaret er et beløp eller en oppgjørsform, for eksempel regningsarbeid. Med et beløp sier byggherren hvilke innsigelser det forutsetter, og beløpet gjelder bare når det er nøyaktig de innsigelsene som står. En oppgjørsform gjelder uansett.
 
    *Eksempel:* Særskilte utgifter på 100 000 kr. Byggherren svarer 10. november at varselet kom for sent. De sier 100 000 kr hvis det kom i tide, og 30 000 kr hvis innsigelsen står.
 
-10. **En kravpost er avklart når ingen innsigelse er åpen, og partene er enige om oppgjøret.**
-    - Innsigelsen er åpen til byggherren gir den opp eller totalentreprenøren godtar den. Å godta beløpet er ikke å godta innsigelsen.
-    - Partene er enige når svaret er det som er krevd, eller når det er godtatt.
-    - Er hele kravposten tapt etter tabellen, er den avklart til null når innsigelsen er godtatt. Bygger den på flere varsler etter samme bestemmelse, må innsigelsen mot alle være godtatt.
+10. **En kravpost er avklart når alt den bygger på, er avklart: forholdet, varslene og oppgjøret.**
+    - *Forholdet* er avklart når byggherren har godkjent det eller frafalt pålegget, uten en innsigelse mot varselet etter 32.2.
+    - *Varslene* er avklart når ingen innsigelse er åpen. En innsigelse er åpen til byggherren gir den opp eller totalentreprenøren godtar den. Å godta beløpet er ikke å godta innsigelsen.
+    - *Oppgjøret* er avklart når svaret er det som er krevd, eller når det er godtatt.
 
-    *Eksempel:* Totalentreprenøren godtar innsigelsen i punkt 9 og de 30 000 kr 12. november. Kravposten er avklart til 30 000 kr. Godtar de bare 100 000 kr, er partene enige om 100 000 kr hvis varselet kom i tide.
+    Er partene enige om oppgjøret mens noe annet er åpent, vises det som «enige hvis». **Et beløp er derfor alltid svaret hvis forholdet gir rett,** til byggherren har godkjent forholdet.
+    *Eksempel:* Byggherren avslår forholdet og sier 250 000 kr. Totalentreprenøren godtar 250 000 kr. Partene er enige om 250 000 kr hvis forholdet gir rett. Beløpet er ikke avklart. Godkjenner byggherren forholdet, er 250 000 kr avklart.
 
-11. **Hver kravpost avklares for seg, og alt annet regnes ut av det.** Summer, frister, endringsordrer og forsering bruker bare beløp som er avklart. Kravposter som er avklart uten et beløp, vises for seg.
+    *Tapt:* En kravpost som er tapt etter tabellen, er avklart til null når innsigelsen er godtatt, uansett hva annet som er åpent. Bygger den på flere varsler etter samme bestemmelse, må innsigelsen mot alle være godtatt.
+
+11. **Hver kravpost avklares for seg, og alt annet regnes ut av det.** Summer, frister, endringsordrer og forsering bruker bare det som er avklart. Unntaket er dager partene er enige om: De regnes med i fristen også mens de er uenige om forholdet (GR-U39), men ikke når de er enige om at forholdet ikke gir rett til noe. Kravposter som er avklart uten et beløp, vises for seg.
     *Eksempel:* P1 på 60 000 kr er avklart, P2 på 40 000 kr har en åpen innsigelse, og P3 er avklart som regningsarbeid. Summen er 60 000 kr.
 
-12. **Løsningen spør byggherren om et varsel når svaret mangler eller ikke er avklart.** Den spør også når totalentreprenøren etter svaret har latt kravposten bygge på et varsel den ikke bygde på sist, rettet datoen for varselet eller påberopt forholdet på nytt etter punkt 5. Byggherren må svare før de sender et svar på kravet i løsningen.
+12. **Løsningen spør byggherren om et varsel når svaret mangler eller ikke er avklart.** Den spør også når totalentreprenøren en senere dag enn svaret har rettet datoen for varselet, påberopt forholdet på nytt etter punkt 5, eller latt kravposten bygge på et varsel den ikke bygde på sist den var med. Byggherren må svare før de sender et svar på kravet i løsningen. Et varsel uten svar er ikke en innsigelse.
     *Eksempel:* Byggherren sa 10. november at e-posten 5. oktober kom i tide. 15. november retter totalentreprenøren datoen til 20. oktober. Svaret står, og løsningen spør på nytt.
 
 Reglene er like når byggherren varsler.

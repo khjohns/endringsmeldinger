@@ -34,12 +34,14 @@ const RADER: { nr: string; navn: string; kilde: string; brev: Sagt[][]; P: Oppgj
   { nr: 'O19', navn: '… og byggherren har ikke svart på den ene', kilde: 'oppdragsgiver 24.12: Hver kravpost avklares for seg. Endrer punkt 25', brev: [[krever(P(100), { ...P('enhetspriser'), id: 'Q', anslag: 200 }, { ...P('regningsarbeid'), id: 'R', anslag: 300 })], [svar(100), svar('regningsarbeid', 'R')]], P: 100, sum: 100, uten: ['R'], uavklart: ['Q'] },
   { nr: 'O20', navn: 'Byggherren mener enhetspriser, og det godtas mens innsigelsen er åpen. Så godtas også innsigelsen', kilde: 'punkt 23, som O11', brev: [[krever(P('regningsarbeid', S))], [nei(S), svar('enhetspriser')], [godtar()], [godtarNei(S)]], P: 'enhetspriser', sum: 0, uten: ['P'] },
 ];
+/** Forholdet er godkjent, så det partene er enige om, er avklart. */
+const GODKJENT: Utsagn[] = [{ hva: 'påberoper', versjon: 'X', fra: 'TE', dag: 0, brev: 'X' }, { hva: 'svarer', om: { forholdet: 'X' }, svar: 'ja', fra: 'BH', dag: 0, brev: 'Y' }];
 let feil = 0;
 for (const r of RADER) {
-  const s = stryk(gyldige(r.brev.flatMap((b, i) => b.map((x) => ({ ...x, fra: x.hva === 'svarer' ? 'BH' : 'TE', dag: i + 1, brev: `b${i}` }) as Utsagn))));
+  const s = stryk(gyldige([...GODKJENT, ...r.brev.flatMap((b, i) => b.map((x) => ({ ...x, fra: x.hva === 'svarer' ? 'BH' : 'TE', dag: i + 1, brev: `b${i}` }) as Utsagn))]));
   const k = kravet(s, 'vederlag'), v = sak(s).vederlag;
   const felt = v && typeof v === 'object' ? v : null;
-  const fikk = [k && typeof k === 'object' ? posten(s, 'K1', k.poster[0]).avklart : 'ikke noe krav', r.sum === undefined ? null : felt?.sum, r.uten && felt?.utenBeloep, r.uavklart && felt?.uavklart];
+  const fikk = [k && typeof k === 'object' ? posten(s, 'K1', k.poster[0]).avklart : 'ikke noe krav', r.sum === undefined ? null : felt?.sum, r.uten && felt?.utenBeloep, r.uavklart && felt?.uenige];
   const venter = [r.P, r.sum ?? null, r.uten, r.uavklart];
   if (JSON.stringify(fikk) !== JSON.stringify(venter)) { feil++; console.log(`  ${r.nr} ${r.navn}: venter ${JSON.stringify(venter)}, fikk ${JSON.stringify(fikk)}`); }
 }

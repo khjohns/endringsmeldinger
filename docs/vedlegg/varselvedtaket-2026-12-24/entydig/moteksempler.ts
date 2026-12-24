@@ -38,6 +38,7 @@ export const RADER: Rad[] = [
   { navn: 'Kravet viser ikke til et varsel (`[]`), og innsigelsen gjelder kravet selv', hvor: 'koden', brev: [[1, 'TE', krev('K1', { id: 'P1', beloep: 80, punkt: '34.1.2', varsler: [] })], [2, 'BH', om('34.1.2:K1', 'for sent')]], se: status, venter: { '34.1.2:K1': 'åpen' } },
   { navn: '«For sent» etter 34.4 er en merknad', hvor: 'definisjonen', brev: [[1, 'TE', krev('K1', p('P1', 80, '34.4:A'))], [2, 'BH', om('34.4:A', 'for sent'), svar('K1', { P1: 80 })]], se: (s) => [status(s), avklart(s)], venter: [{}, { P1: 80 }] },
   { navn: 'Varselet etter 33.4 er godtatt som for sent, og dagene etter 33.6.1 kom i tide', hvor: 'definisjonen', brev: [[1, 'TE', krev('K1', p('P1', 10, '33.4:A'))], [2, 'BH', om('33.4:A', 'for sent'), om('33.6.1:K1', 'i tide')], [3, 'TE', godtarForSent('33.4:A')]], se: avklart, venter: { P1: 0 } },
+  { navn: 'Dagene er tapt etter 33.4, og innsigelsen etter 33.6.1 er åpen. Kravet er null uansett', hvor: 'definisjonen', brev: [[1, 'TE', krev('K1', p('P1', 10, '33.4:A'))], [2, 'BH', om('33.4:A', 'for sent'), om('33.6.1:K1', 'for sent'), svar('K1', { P1: 10 })], [3, 'TE', godtarForSent('33.4:A')]], se: avklart, venter: { P1: 0 } },
   { navn: 'Kravet trekkes, og et nytt sendes samme dag', hvor: 'beviset', brev: [K80, [2, 'TE', { hva: 'trekker kravet', versjon: 'K1' }], [2, 'TE', krev('K2', p('P1', 70, A))], [3, 'BH', svar('K2', { P1: 70 })]], se: (s) => [s.krav, s.sum], venter: ['K2', 70] },
   { navn: 'Innsigelse, godtakelse, i tide, innsigelse og godtakelse', hvor: 'beviset', brev: [K80, [2, 'BH', om(A, 'for sent')], [3, 'TE', godtarForSent(A)], [4, 'BH', om(A, 'i tide')], [5, 'BH', om(A, 'for sent')], [6, 'TE', godtarForSent(A)]], se: (s) => [status(s), avklart(s)], venter: [{ [A]: 'godtatt' }, { P1: 0 }] },
 ];
@@ -56,7 +57,9 @@ const CODEX = [paaberoper, TRE, til(210, 'BH', sier(X1, 'nei'), sier(sen(SAER), 
 /** Som over, men byggherren gjentar beløpene etter avkallet. */
 const GJENTATT = CODEX.map((x) => (x.dag === 301 ? til(301, 'BH', ...x.s, sier(oppgjoer('P', [SAER]), 10), sier(oppgjoer('P', []), 900)) : x.dag === 302 ? til(302, 'TE', godta(sen(SAER)), godta(oppgjoer('P', [SAER]))) : x));
 const DAGENE = [sier(oppgjoer('P', [DAGER], 'F1'), 1), sier(oppgjoer('P', [], 'F1'), 90)];
-const kravet = (s: Sak, spor: 'vederlag' | 'frist' = 'vederlag') => { const k = s[spor]; return k && typeof k === 'object' ? [k.krevd, k.svar, k.avklart] : k; };
+const kravet = (s: Sak, spor: 'vederlag' | 'frist' = 'vederlag') => { const k = s[spor]; return k && typeof k === 'object' ? [k.krevd, k.svar, k.enige] : k; };
+/** Om forholdet gir rett, det partene er enige om, det som er avklart, summen, og om saken er åpen. */
+const virkning = (s: Sak) => { const k = s.vederlag; return k && typeof k === 'object' ? [s.girRett, k.enige, k.avklart, k.sum, s.aapen] : k; };
 export const SAKER: { navn: string; brev: ReturnType<typeof til>[]; se: (s: Sak) => unknown; venter: unknown }[] = [
   { navn: 'Beløpene er sagt før avkallet, så det er ikke noe å godta etterpå', brev: [...CODEX, til(303, 'BH', sier(sen(SAER), 'ja'))], se: (s) => [s.vederlag, s.frist], venter: [null, null] },
   { navn: 'Byggherren gjentar beløpene etter avkallet, og de 10 godtas', brev: GJENTATT, se: (s) => [kravet(s), s.frist], venter: [[{ P: null }, 10, 10], null] },
@@ -78,6 +81,10 @@ export const SAKER: { navn: string; brev: ReturnType<typeof til>[]; se: (s: Sak)
   { navn: 'To kravposter og en frist. Bare Q godtas etter avkallet, så P og fristen er fortsatt strøket', brev: [paaberoper, TRE, ...AVKALL, til(301, 'BH', sier(X1, 'ja'), sier(oppgjoer('P', []), 500), sier(oppgjoer('Q', []), 60), sier(oppgjoer('P', [], 'F1'), 30)), til(302, 'TE', godta(oppgjoer('Q', [])))], se: (s) => [kravet(s), s.frist], venter: [[{ Q: null }, 60, 60], null] },
   { navn: 'Bare fristen godtas etter avkallet, så hele vederlagskravet er fortsatt strøket', brev: [paaberoper, TRE, ...AVKALL, til(301, 'BH', sier(X1, 'ja'), sier(oppgjoer('P', []), 500), sier(oppgjoer('P', [], 'F1'), 30)), til(302, 'TE', godta(oppgjoer('P', [], 'F1')))], se: (s) => [s.vederlag, kravet(s, 'frist')], venter: [null, [{ P: null }, 30, 30]] },
   { navn: 'Endringsordren omfatter saken. Avslaget var godtatt i en eldre e-post', brev: [paaberoper, EN, til(210, 'BH', sier(X1, 'nei'), sier(oppgjoer('P', []), 250)), til(215, 'TE', godta(oppgjoer('P', []))), til(301, 'BH', { hva: 'gir endringsordre', vederlag: 250 }), til(220, 'TE', godta(X1))], se: (s) => [s.forholdet, s.endringsordre, s.aapen], venter: ['avgjort i endringsordren', { vederlag: 250, frist: null }, false] },
+  { navn: 'Bare 250 etter avkallet, uten ja til forholdet. Det godtas, men er ikke avklart, og saken er avsluttet', brev: [paaberoper, EN, ...AVKALL, til(301, 'BH', sier(oppgjoer('P', []), 250)), til(302, 'TE', godta(oppgjoer('P', [])))], se: virkning, venter: ['nei', 250, null, 0, false] },
+  { navn: 'Fortsatt nei, men 250 subsidiært, og det godtas', brev: [paaberoper, EN, ...AVKALL, til(301, 'BH', sier(X1, 'nei'), sier(oppgjoer('P', []), 250)), til(302, 'TE', godta(oppgjoer('P', [])))], se: virkning, venter: ['nei', 250, null, 0, false] },
+  { navn: '… og byggherren godkjenner så forholdet. De 250 er avklart uten et nytt brev om beløpet', brev: [paaberoper, EN, ...AVKALL, til(301, 'BH', sier(X1, 'nei'), sier(oppgjoer('P', []), 250)), til(302, 'TE', godta(oppgjoer('P', []))), til(310, 'BH', sier(X1, 'ja'))], se: virkning, venter: ['ja', 250, 250, 250, true] },
+  { navn: 'Ja til forholdet og 250, og det godtas', brev: GODTATT, se: virkning, venter: ['ja', 250, 250, 250, true] },
   { navn: 'To like svar samme dag er ett svar', brev: [paaberoper, EN, til(202, 'BH', sier(oppgjoer('P', []), 60)), til(202, 'BH', sier(oppgjoer('P', []), 60)), til(203, 'TE', godta(oppgjoer('P', []), 'b2'))], se: kravet, venter: [{ P: 300 }, 60, 60] },
 ];
 const ord = (x: unknown) => JSON.stringify(x);

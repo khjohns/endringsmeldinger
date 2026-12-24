@@ -1,5 +1,5 @@
 // Sammenligner to lesninger på alle sakene: fasiten, moteksemplene, forløpene for hele saken og settene for varslene (#3462).
-//   node sammenlign.ts <a> <b> [lengde]
+//   node sammenlign.ts <a> <b> [lengde]    GRUPPER=<antall> og VIS=1 viser flere grupper og brevene.
 import { FASIT } from '../fasit.ts';
 import { forloep } from '../egenskaper.ts';
 import { SETT, forloepene } from '../forloep.ts';
@@ -17,7 +17,12 @@ function* saker(): Generator<[string, string, Utsagn[]]> {
   for (const r of FASIT) if (!r.brev.some((u) => u.utenfor || u.hva === 'varsler')) yield ['fasiten', `rad ${r.nr} ${r.navn}`, rent(r.brev as Setning[])];
   for (const r of SAKER) yield ['moteksemplene', r.navn, rent(r.brev.flatMap(({ dag, fra, s }, i) => s.map((x) => ({ ...x, dag, fra, brev: `b${i}` }))) as Setning[])];
   for (const { navn, s } of forloep(3, true)) yield ['hele saken', navn, rent(s as Setning[])];
-  for (const sett of SETT) for (const { navn, f } of forloepene(sett, +lengde)) yield [sett.navn, navn, rent(somUtsagn(f) as Setning[])];
+  // Settene for varslene har ikke noe svar på forholdet. Byggherren godkjenner det i annethvert forløp, så både det som er avklart og «enige hvis» blir prøvd.
+  let n = 0;
+  for (const sett of SETT) for (const { navn, f } of forloepene(sett, +lengde)) {
+    const s = rent(somUtsagn(f) as Setning[]);
+    yield [sett.navn, navn, n++ % 2 ? s : [...s, { hva: 'svarer', om: { forholdet: 'X0' }, svar: 'ja', fra: 'BH', dag: 0, brev: 'ja0' }]];
+  }
 }
 /** Alle feltene som er ulike, med stien uten navnene på kravposter og varsler. */
 const ord = (x: unknown): string => (x && typeof x === 'object' && !Array.isArray(x) ? `{${Object.entries(x).sort(([p], [q]) => (p < q ? -1 : 1)).map(([k, v]) => `${k}:${ord(v)}`)}}` : JSON.stringify(x) ?? 'mangler');

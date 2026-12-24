@@ -1,6 +1,6 @@
-// Egenskapene for forholdet, trekk og lukking, prøvd på alle forløp med brevene under, for hver av reglene A, B og C (#3462).
-//   node egenskaper.ts [lengde med samme dag] [lengde med hver sin dag] [regel …]
-import { REGLENE, lesMed } from './reglene.ts';
+// Egenskapene for forholdet, trekk og lukking, prøvd på alle forløp med brevene under (#3462).
+//   node egenskaper.ts [lengde med samme dag] [lengde med hver sin dag]
+import { sak as les } from './saken.ts';
 import type { Sagt, Utsagn } from './utsagn.ts';
 
 type Lager = (foer: Utsagn[], nr: number) => Sagt[] | null;
@@ -48,12 +48,12 @@ export const EGENSKAPER = {
   godta: 'totalentreprenøren kan ikke godta beløpet byggherren sier etter at avslaget er godtatt',
   enighet: 'en enighet blir borte når en godtakelse av avslaget fra før den legges til',
   vaakner: 'noe som ble krevd, svart eller godtatt om et krav før avkallet, betyr noe etterpå',
+  aapner: 'et subsidiært svar som godtas etter avkallet, åpner saken eller blir avklart',
   skilt: 'svaret på forholdet endrer hva partene er enige om i kravet som står',
 };
 if (process.argv[1] === import.meta.filename) {
-  const [, , samme = '4', hver = '4', ...bare] = process.argv;
-  for (const regel of bare.length ? bare : ['A', 'B', 'B uten godtakelsen', 'C']) {
-    const les = (s: Utsagn[]) => lesMed(regel, s);
+  const [, , samme = '4', hver = '4'] = process.argv;
+  {
     const brutt = new Map<string, { antall: number; korteste: string }>();
     let antall = 0;
     for (const { navn, s, dag } of (function* () { yield* forloep(+samme, true); if (+hver > +samme) for (const x of forloep(+hver, false)) if (x.dag - 1 > +samme) yield x; })()) {
@@ -83,8 +83,8 @@ if (process.argv[1] === import.meta.filename) {
       if (sist && !s.some((u) => u.fra === 'BH' && u.dag === sist.dag && u.brev !== sist.brev) && !lik(les([...s, ...s.filter((u) => u.brev === sist.brev).map((u) => ({ ...u, dag: dag + 1, brev: 'igjen' }))]), x)) noter('igjen');
       let v = [...s, ...lag(s, 'nytt og krav', dag + 1, 90)!];
       v = [...v, ...lag(v, 'ja', dag + 2, 91)!, ...lag(v, '100', dag + 2, 91)!];
-      if (!lik(les(v).vederlag, { versjon: 'K90', krevd: { P: 100 }, svar: 100, avklart: 100, sum: 100, utenBeloep: [], uavklart: [] }) || les(v).forholdet !== 'godkjent') noter('veien');
-      const avklart = (y: typeof x) => y.vederlag && typeof y.vederlag === 'object' && [y.vederlag.versjon, y.vederlag.avklart];
+      if (!lik(les(v).vederlag, { versjon: 'K90', krevd: { P: 100 }, svar: 100, enige: 100, avklart: 100, sum: 100, utenBeloep: [], uenige: [] }) || les(v).forholdet !== 'godkjent') noter('veien');
+      const avklart = (y: typeof x) => y.vederlag && typeof y.vederlag === 'object' && [y.vederlag.versjon, y.vederlag.enige];
       // Det siste kravet, når verken det eller en påberopelse er trukket.
       const k = sisteAv(s, 'krever')!, trukket = s.some((u) => u.hva === 'trekker' && (u.versjon === k || u.versjon.startsWith('X'))), flere = s.filter((u) => u.hva === 'krever' && u.spor === 'vederlag' && u.dag === s.findLast((y) => y.hva === 'krever')!.dag).length > 1;
       const bhSiden = [...avslag, ...g], tilbud = [...bhSiden, ...lag(bhSiden, 'ja', dag + 3, 92)!, ...lag(bhSiden, '60', dag + 3, 92)!], ja = [...tilbud, ...lag(tilbud, 'godtar beløpet', dag + 4, 93)!];
@@ -99,9 +99,13 @@ if (process.argv[1] === import.meta.filename) {
           if (!lik(les(y), les(annet(y)))) { noter('vaakner'); break; }
         }
       }
-      if (x.vederlag && typeof x.vederlag === 'object') for (const b of ['ja', 'nei', 'frafaller']) { const y = les(med(b)!).vederlag; if (y && !lik(y, x.vederlag)) noter('skilt'); }
+      const uten = (y: typeof x) => y.vederlag && typeof y.vederlag === 'object' ? { ...y.vederlag, avklart: 0, sum: 0 } : y.vederlag;
+      if (x.vederlag) for (const b of ['ja', 'nei', 'frafaller']) { const y = les(med(b)!); if (y.vederlag && !lik(uten(y), uten(x))) noter('skilt'); }
+      // Et subsidiært svar som godtas etter avkallet, gir verken et avklart beløp eller en åpen sak.
+      const subsidiaert = [...avslag, ...g, ...lag([...avslag, ...g], 'nei og 60', dag + 3, 94)!], enig = les([...subsidiaert, ...lag(subsidiaert, 'godtar beløpet', dag + 4, 95)!]);
+      if (enig.aapen || (enig.vederlag && typeof enig.vederlag === 'object' && (enig.vederlag.avklart !== null || enig.vederlag.sum))) noter('aapner');
     }
-    console.log(`${regel}: ${antall} forløp, ${brutt.size} av ${Object.keys(EGENSKAPER).length} egenskaper brytes`);
+    console.log(`modellen: ${antall} forløp, ${brutt.size} av ${Object.keys(EGENSKAPER).length} egenskaper brytes`);
     for (const [n, b] of brutt) console.log(`  ${b.antall} | ${EGENSKAPER[n as 'bort']} |${b.korteste}`);
   }
 }

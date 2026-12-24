@@ -18,8 +18,8 @@ export type Spoersmaal =
 
 export type Sagt =
   // 1. Det totalentreprenøren legger fram, i versjoner
-  | { hva: 'påberoper'; versjon: string }
-  | { hva: 'krever'; spor: Spor; versjon: string; poster: Post[]; /** Påberopelsen kravet er sendt under. Uten: den siste som var sendt da. */ under?: string }
+  | { hva: 'påberoper'; versjon: string; /** Varslene etter 32.2 når forholdet påberopes som en endring. */ varsler?: Varsel[] }
+  | { hva: 'krever'; spor: Spor; versjon: string; poster: Post[] }
   | { hva: 'trekker'; versjon: string }
   /** Et varsel sendt uten et krav. */
   | { hva: 'varsler'; varsel: Varsel }
@@ -28,7 +28,7 @@ export type Sagt =
   // 2. Byggherrens svar på ett spørsmål
   | { hva: 'svarer'; om: Spoersmaal; svar: Oppgjoer | 'krever tilbud' | 'ja' | 'nei' | 'frafaller' }
   // 3. Godtakelsen av ett bestemt svar. `svaret` er brevet svaret står i. Uten: det byggherren sist hadde sagt da.
-  | { hva: 'godtar'; om: Spoersmaal; svaret?: string; /** Den siste påberopelsen som gis opp når avslaget på forholdet godtas. */ oppgir?: string }
+  | { hva: 'godtar'; om: Spoersmaal; svaret?: string; /** Påberopelsen brevet nevner når avslaget på forholdet godtas. */ oppgir?: string }
   // Endringsordren
   | { hva: 'gir endringsordre'; vederlag?: number; frist?: number };
 
@@ -37,7 +37,9 @@ export type Utsagn = Sagt & { fra: 'TE' | 'BH'; dag: Dag; brev: string; /** Brev
 /** Det løsningen viser. */
 export interface Sak {
   forholdet: 'ikke påberopt' | 'trukket' | 'venter på svar' | 'godkjent' | 'avslått' | 'frafalt' | 'enige om avslaget' | 'ikke avklart hva som gjelder' | 'avgjort i endringsordren';
-  /** Kravet som står i hvert spor, byggherrens siste beløp for det tilfellet som gjelder, og beløpet som er avklart. */
+  /** Om forholdet gir rett til noe. `null` når endringsordren gjelder. */
+  girRett: 'ja' | 'nei' | 'ikke avklart hva som gjelder' | null;
+  /** Kravet som står i hvert spor, byggherrens siste beløp for det tilfellet som gjelder, og det partene er enige om. */
   vederlag: KravSvar;
   frist: KravSvar;
   aapen: boolean;
@@ -46,10 +48,14 @@ export interface Sak {
 }
 export type KravSvar = null | 'ikke avklart hvilken versjon' | {
   versjon: string; /** Det som er krevd for hver kravpost. `null`: Totalentreprenøren har bare godtatt et svar etter avkallet. */ krevd: Record<string, Oppgjoer | null>; svar: number | null;
-  /** Summen når alle kravpostene er avklart, og ellers `null`. */
+  /** Summen når partene er enige om alle kravpostene, hvis forholdet gir rett. Ellers `null`. */
+  enige: number | null;
+  /** Det samme når forholdet også er avklart. */
   avklart: number | null;
   /** De faste summene som er avklart, lagt sammen, også når noe annet ikke er avklart. */
   sum: number;
-  /** Kravpostene som er avklart uten et beløp, og de som ikke er avklart. */
-  utenBeloep: string[]; uavklart: string[];
+  /** Dagene som regnes med i fristen. Bare i fristsporet. */
+  iFristen?: number;
+  /** Kravpostene partene er enige om uten et beløp, og de som partene ikke er enige om. */
+  utenBeloep: string[]; uenige: string[];
 };
