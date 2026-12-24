@@ -1,5 +1,5 @@
 import type { Brevref } from '../lesing';
-import { brevref } from './felles';
+import { brevref, brevrefMedDatoen } from './felles';
 import { dato, haerdet } from './format';
 
 /**
@@ -64,7 +64,7 @@ export const KUNNSKAPSDATO = haerdet({
 
   // Skjemaet for det egne brevet (U-5, U-6).
   gjelder: 'Gjelder',
-  varselet: (b: Brevref) => `Varselet etter punkt 34.1.3 i ${brevref(b)} av ${dato(b.registrert)}`,
+  varselet: (b: Brevref) => `Varselet etter punkt 34.1.3 i ${brevrefMedDatoen(b, b.registrert)}`,
   sisteOpplysning: 'Sist oppgitt',
   opplysningen: (o: Opplysningen | null) =>
     o ? `${dato(o.dato)}, i ${brevref(o.brev)}` : 'Ikke oppgitt',
