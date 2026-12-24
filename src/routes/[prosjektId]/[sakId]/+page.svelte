@@ -7,6 +7,7 @@
   import { resolve } from '$app/paths';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
   import { ENDRINGSORDREN, NYSAK } from '#lib/components/varden/tekster/index.ts';
+  import { bliMensDetSendes } from '#lib/components/varden/sendingigang.svelte.ts';
   import { utkastlager } from '#lib/components/varden/lagredeutkast.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
   import { sakskortet } from '#lib/kjernesak/endringsordre.ts';
@@ -20,6 +21,8 @@
   $effect(() => {
     if (sakId) void kjernesak.last();
   });
+
+  bliMensDetSendes(() => kjernesak.sender);
 
   // `?spor=` tar også imot de gamle navnene på sporet for forholdet.
   const SPORENE: Record<string, Spor> = {

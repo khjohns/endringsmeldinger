@@ -3,8 +3,8 @@
  * bruker det samme lageret for utkastet til en ny sak (#1508).
  *
  * Et utkast er skjermet: nøkkelen har brukeren, prosjektet, saken og kontraktssiden, og uten alle
- * fire lagres og leses ingenting. Er et utkast i saken endret i en annen fane, skriver og sletter ikke
- * denne fanen noe før utkastene er lest på nytt. De står til de er sendt eller forkastet, også når brukeren logger ut
+ * fire lagres og leses ingenting. Er et utkast i saken endret i en annen fane, skriver ikke
+ * denne fanen noe før utkastene er lest på nytt. Bare utkastet den alt sendte, fjernes. De står til de er sendt eller forkastet, også når brukeren logger ut
  * (oppdragsgiver 24.12 i #3465).
  */
 
@@ -33,12 +33,16 @@ export interface Utkastlager<T extends { id: string }> {
   les(): LestUtkast<T>[];
   /** Lagrer det som er endret, og fjerner det som ikke er med lenger. */
   lagre(utkastene: readonly T[]): void;
+  /**
+   * Fjerner utkastet når det står slik denne fanen sist leste eller skrev det, også når et annet
+   * utkast er endret i en annen fane.
+   */
   fjern(id: string): void;
   /** Utkastet står lagret til `fjern` kalles, også når det ikke er med i `lagre`. */
   behold(id: string): void;
   /**
    * Kaller `naar` når et utkast i saken er endret, sendt eller forkastet i en annen fane. Etter det
-   * gjør `lagre` og `fjern` ingenting. Gir funksjonen som slutter å følge med.
+   * gjør `lagre` ingenting. Gir funksjonen som slutter å følge med.
    */
   foelg(naar: () => void): () => void;
 }
@@ -134,7 +138,7 @@ export function utkastlager<T extends { id: string }>(
 
   function fjern(id: string) {
     try {
-      if (erForeldet()) return;
+      if ((localStorage.getItem(prefiks + id) ?? undefined) !== sist.get(id)) return;
       localStorage.removeItem(prefiks + id);
       sist.delete(id);
       beholdes.delete(id);

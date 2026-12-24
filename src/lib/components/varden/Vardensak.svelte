@@ -340,8 +340,8 @@
         if (x) utenSending(x, [kommandoId]);
       }
       sendingen = null;
-      // Har parten gått ut av skjemaet, står feilen på siden, som for et brev.
-      if (kjernesak.feil && leggesTil && leggesTil.fra !== arbeid) {
+      // Har parten gått ut av skjemaet, eller vises det ikke lenger, står feilen på siden, som for et brev.
+      if (kjernesak.feil && leggesTil && (foreldet || leggesTil.fra !== arbeid)) {
         melding = { tekst: kjernesak.feil, art: 'feil' };
         void tick().then(() => {
           if (fokusErTapt()) meldingen?.focus();
@@ -490,8 +490,7 @@
     for (const { id } of [x, endringen].filter((y) => y !== undefined)) {
       lager?.fjern(id);
       utkastene = utkastene.filter((y) => y.id !== id);
-      // Et utkast i den andre fanen kan bruke vedleggene.
-      if (!foreldet) vedleggene.forkast(id);
+      vedleggene.forkast(id);
     }
   }
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);

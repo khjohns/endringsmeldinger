@@ -8,6 +8,7 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import NySak from '#lib/components/varden/NySak.svelte';
+  import Usendtutkast from '#lib/components/varden/Usendtutkast.svelte';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
   import { type SendNySak, type VedleggForNySak } from '#lib/components/varden/nysak.ts';
   import {
@@ -16,6 +17,9 @@
     lagreVentende,
     lesVentende,
   } from '#lib/components/varden/ventende.ts';
+  import { bliMensDetSendes } from '#lib/components/varden/sendingigang.svelte.ts';
+  import { NYSAK, USENDT } from '#lib/components/varden/tekster/index.ts';
+  import { tekstene } from '#lib/components/varden/usendt.ts';
   import { handlingensIder, nySakUtkast } from '#lib/components/varden/utkastet.ts';
   import {
     hentSaksmerkingForNySak,
@@ -42,24 +46,42 @@
       kommandoId: nyKommandoId(),
     }))
   );
+  /** Utkastet er endret, sendt eller forkastet i en annen fane. */
+  let foreldet = false;
+  /** Påberopelsen som ble avvist etter at utkastet var endret i en annen fane. */
+  let avvist = $state.raw<{ hvorfor: string; utfylling: unknown } | null>(null);
+  let sender = $state(false);
+  bliMensDetSendes(() => sender);
   const send: SendNySak = $derived(async (nySak) => {
+    sender = true;
     const gjentak = !!lesVentende(brukerId, prosjektId)?.forsok;
     lagreVentende(brukerId, prosjektId, { sakId, kommandoId, forsok: nySak });
     try {
       const svar = await sendNySak(prosjektId, kommandoId)(nySak);
       fjernVentende(brukerId, prosjektId);
-      utkastet.fjern(sakId);
+      utkastet.fjern();
       return svar;
     } catch (feil) {
       const utfall = kanVaereLagret(feil, gjentak) ? 'usikkert' : 'avvist';
       etterFeiletForsoek(brukerId, prosjektId, { sakId, kommandoId, forsok: nySak }, utfall);
+      if (foreldet && utfall === 'avvist') {
+        // Etter en ny lasting er det utkastet fra den andre fanen som gjelder.
+        fjernVentende(brukerId, prosjektId);
+        avvist = {
+          hvorfor: feil instanceof Error ? feil.message : String(feil),
+          utfylling: nySak.utkast,
+        };
+      }
       throw feil;
+    } finally {
+      sender = false;
     }
   });
   // Er påberopelsen endret, sendt eller forkastet i en annen fane, fortsetter parten fra sakslisten. Et
   // forsøk herfra med usikkert utfall står.
   $effect(() =>
     utkastet.foelg(() => {
+      foreldet = true;
       if (!lesVentende(brukerId, prosjektId)?.forsok)
         goto(resolve('/[prosjektId]', { prosjektId }));
     })
@@ -82,25 +104,33 @@
     bruker={page.data.user}
   >
     {#snippet nySak(onpanel)}
-      <NySak
-        {onpanel}
-        {sakId}
-        {send}
-        hentMerking={() => hentSaksmerkingForNySak(prosjektId)}
-        {vedleggForNySak}
-        utkast={ventende?.utkast ?? lagret?.utfylling ?? null}
-        gjenoppta={ventende?.forsok ?? null}
-        onsendt={(s) =>
-          goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
-            state: { nySakSendt: true },
-          })}
-        onendret={(utfylling) => utkastet.lagre({ sakId, kommandoId, utfylling })}
-        onavbrutt={() => {
-          fjernVentende(brukerId, prosjektId);
-          utkastet.fjern(sakId);
-          goto(resolve('/[prosjektId]', { prosjektId }));
-        }}
-      />
+      {#if avvist}
+        <Usendtutkast
+          tittel={NYSAK.tittel}
+          forklaring={`${avvist.hvorfor} ${USENDT.annenFane}`}
+          tekstene={tekstene(avvist.utfylling)}
+        />
+      {:else}
+        <NySak
+          {onpanel}
+          {sakId}
+          {send}
+          hentMerking={() => hentSaksmerkingForNySak(prosjektId)}
+          {vedleggForNySak}
+          utkast={ventende?.utkast ?? lagret?.utfylling ?? null}
+          gjenoppta={ventende?.forsok ?? null}
+          onsendt={(s) =>
+            goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
+              state: { nySakSendt: true },
+            })}
+          onendret={(utfylling) => utkastet.lagre({ sakId, kommandoId, utfylling })}
+          onavbrutt={() => {
+            fjernVentende(brukerId, prosjektId);
+            utkastet.fjern();
+            goto(resolve('/[prosjektId]', { prosjektId }));
+          }}
+        />
+      {/if}
     {/snippet}
   </Vardensak>
 {/key}

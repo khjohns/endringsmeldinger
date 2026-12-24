@@ -226,6 +226,48 @@ describe('når et utkast i saken er endret i en annen fane', () => {
     expect(slettVedlegg).not.toHaveBeenCalled();
   });
 
+  describe('mens korrespondansen legges til herfra', () => {
+    async function leggesTil() {
+      const d = demoen();
+      const { send, ferdig } = forsinket(d);
+      await aapne(fraDemoen(d, 'TE'), 'vederlag');
+      await fyllUtKravet();
+      const kravet = noekkelen();
+      const kjernesak = await aapne(fraDemoen(d, 'TE', send), 'vederlag');
+      await trykk(LEGG_TIL.tittel);
+      await radio('E-post');
+      await radio('Totalentreprenøren');
+      await skriv('Datoen det ble sendt', '2026-09-28');
+      await fireEvent.change(document.querySelector('input[type=file]')!, {
+        target: { files: [new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' })] },
+      });
+      await screen.findByText('eposten.pdf');
+      await skriv(/Kort beskrivelse/, 'E-posten om rivingen.');
+      await radio(/^Dokumentasjon/);
+      await trykk(/^Legg til i saken|^Legg til$/);
+      await waitFor(() => expect(kjernesak.sender).toBe(true));
+      localStorage.setItem(kravet, localStorage.getItem(kravet)!.replaceAll('Riving', 'Rydding'));
+      melde(kravet);
+      return { kjernesak, ferdig };
+    }
+
+    it('er utkastet til den borte når den er lagt til, og kravet fra den andre fanen står', async () => {
+      const { kjernesak, ferdig } = await leggesTil();
+      ferdig();
+      await waitFor(() => expect(kjernesak.sender).toBe(false));
+      await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/rivingen/));
+      expect(JSON.stringify(localStorage)).toMatch(/Rydding/);
+    });
+
+    it('vises feilen når den ikke ble lagt til', async () => {
+      const { kjernesak, ferdig } = await leggesTil();
+      ferdig(new ApiError(403, 'Ingen tilgang.'));
+      expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
+      expect(screen.getByText(kjernesak.feil!)).toBeVisible();
+      expect(screen.getByText('E-posten om rivingen.')).toBeVisible();
+    });
+  });
+
   it('kan kravet fortsatt trekkes herfra, for trekket er ikke et utkast', async () => {
     const d = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', 'TE');
     await aapne(fraDemoen(d, 'TE'), 'vederlag');

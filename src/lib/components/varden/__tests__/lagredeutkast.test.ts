@@ -121,16 +121,24 @@ describe('er et utkast i saken endret i en annen fane', () => {
     return { en, to };
   }
 
-  it('skriver og sletter ikke denne fanen noe i saken, heller ikke de andre utkastene', () => {
+  it('skriver ikke denne fanen noe i saken, heller ikke de andre utkastene', () => {
     const { en, to } = toFaner();
     en.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
     to.lagre([x('1', 'Riving'), x('2', 'Stillas i fire uker'), x('3', 'Tetting')]);
     to.lagre([]);
-    to.fjern('2');
+    to.fjern('1');
     expect(lest(...HER)).toHaveLength(2);
     expect(lest(...HER)).toEqual(
       expect.arrayContaining([x('1', 'Riving av vegg'), x('2', 'Stillas')])
     );
+  });
+
+  it('fjerner denne fanen utkastet den sendte, når det ikke er endret', () => {
+    const { en, to } = toFaner();
+    en.lagre([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
+    to.lagre([x('1', 'Riving'), x('2', 'Stillas')]);
+    to.fjern('2');
+    expect(lest(...HER)).toEqual([x('1', 'Riving av vegg')]);
   });
 
   it('kommer ikke et utkast som er sendt eller forkastet der, tilbake herfra', () => {
@@ -143,7 +151,7 @@ describe('er et utkast i saken endret i en annen fane', () => {
   it('gjelder det også et nytt utkast der', () => {
     const { en, to } = toFaner();
     en.lagre([x('1', 'Riving'), x('2', 'Stillas'), x('3', 'Tetting')]);
-    to.fjern('1');
+    to.lagre([]);
     expect(lest(...HER)).toHaveLength(3);
   });
 

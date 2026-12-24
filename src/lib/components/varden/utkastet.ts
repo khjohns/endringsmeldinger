@@ -43,11 +43,7 @@ export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
       return lest?.forstaatt && kjenner(lest.utkast.utkast) ? lest.utkast.utkast : null;
     },
     lagre: (utkast: LagretUtkast) => lager?.lagre([{ id: NY_SAK, utkast }]),
-    /** Fjerner utkastet til saken `sakId`, også når det er endret i en annen fane. */
-    fjern(sakId: string) {
-      const lest = lager?.les()[0];
-      if (!lest?.forstaatt || lest.utkast.utkast.sakId === sakId) lager?.fjern(NY_SAK);
-    },
+    fjern: () => lager?.fjern(NY_SAK),
     /** Kaller `naar` når utkastet er endret, sendt eller forkastet i en annen fane. */
     foelg: (naar: () => void) => lager?.foelg(naar),
   };

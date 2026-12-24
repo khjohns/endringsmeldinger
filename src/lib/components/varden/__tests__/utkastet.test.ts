@@ -19,8 +19,11 @@ function lagreUtkast(bruker: Bruker, prosjekt: string, x: LagretUtkast) {
   utkastet.les();
   utkastet.lagre(x);
 }
-const fjernUtkast = (bruker: Bruker, prosjekt: string) =>
-  nySakUtkast(bruker, prosjekt).fjern('sak-1');
+function fjernUtkast(bruker: Bruker, prosjekt: string) {
+  const utkastet = nySakUtkast(bruker, prosjekt);
+  utkastet.les();
+  utkastet.fjern();
+}
 
 beforeEach(() => merkInnlogget('bruker-a'));
 afterEach(() => localStorage.clear());
@@ -79,7 +82,7 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
     to.les();
     en.lagre(utkast);
     to.lagre({ ...utkast, sakId: 'sak-2' });
-    to.fjern('sak-2');
+    to.fjern();
     expect(lesUtkast('bruker-a', 'p1')).toEqual(utkast);
   });
 
