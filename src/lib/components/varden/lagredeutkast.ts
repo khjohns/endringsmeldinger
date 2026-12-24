@@ -40,6 +40,8 @@ export interface Utkastlager<T extends { id: string }> {
   fjern(id: string): void;
   /** Utkastet står lagret til `fjern` kalles, også når det ikke er med i `lagre`. */
   behold(id: string): void;
+  /** Et utkast i saken er endret, sendt eller forkastet i en annen fane, også før fanen får beskjed. */
+  erForeldet(): boolean;
   /**
    * Kaller `naar` når et utkast i saken er endret, sendt eller forkastet i en annen fane. Etter det
    * gjør `lagre` ingenting. Gir funksjonen som slutter å følge med.
@@ -106,8 +108,12 @@ export function utkastlager<T extends { id: string }>(
 
   function erForeldet(): boolean {
     if (foreldet) return true;
-    const naa = lagrede();
-    foreldet = naa.length !== sist.size || naa.some(([id, tekst]) => sist.get(id) !== tekst);
+    try {
+      const naa = lagrede();
+      foreldet = naa.length !== sist.size || naa.some(([id, tekst]) => sist.get(id) !== tekst);
+    } catch {
+      // Uten tilgang til lagringen er ingenting lagret der.
+    }
     if (foreldet) varsle?.();
     return foreldet;
   }
@@ -177,7 +183,7 @@ export function utkastlager<T extends { id: string }>(
     };
   }
 
-  return { les, lagre, fjern, behold: (id) => void beholdes.add(id), foelg };
+  return { les, lagre, fjern, behold: (id) => void beholdes.add(id), erForeldet, foelg };
 }
 
 function tolk(tekst: string | null): Lagret | null {

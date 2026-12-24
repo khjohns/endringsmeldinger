@@ -268,36 +268,42 @@ describe('når et utkast i saken er endret i en annen fane', () => {
     });
   });
 
-  it('står kravet om fristforlengelse når varselet i det samme utkastet blir sendt herfra', async () => {
-    const d = lagDemosak(finnForloep('BF-51')!, 'sporene-er-tomme', 'TE');
-    await aapne(fraDemoen(d, 'TE'), 'vederlag');
-    await fyllUtKravet();
-    const vederlaget = noekkelen();
-    const { send, ferdig } = forsinket(d);
-    const kjernesak = await aapne(fraDemoen(d, 'TE', send), 'frist');
-    await trykk('Send krav om fristforlengelse');
-    await fireEvent.input(await screen.findByLabelText('Antall dager du krever'), {
-      target: { value: '12' },
-    });
-    await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
-    await trykk('Send varsel om fristforlengelse');
-    await sendBrevet();
-    await waitFor(() => expect(kjernesak.sender).toBe(true));
-    localStorage.setItem(
-      vederlaget,
-      localStorage.getItem(vederlaget)!.replace('Riving', 'Rydding')
-    );
-    melde(vederlaget);
-    ferdig();
-    await waitFor(() => expect(kjernesak.sender).toBe(false));
-    await aapne(fraDemoen(d, 'TE'), 'frist');
-    await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/sendes/));
-    await trykk(FORTSETT);
-    expect(
-      await screen.findByRole('heading', { level: 2, name: /^Krav om fristforlengelse/ })
-    ).toBeVisible();
-    expect(screen.getByLabelText('Antall dager du krever')).toHaveValue('12');
-  });
+  it.each([
+    ['etter', true],
+    ['før', false],
+  ])(
+    'står kravet om fristforlengelse når varselet er sendt herfra %s beskjeden fra den andre fanen',
+    async (_naar, beskjed) => {
+      const d = lagDemosak(finnForloep('BF-51')!, 'sporene-er-tomme', 'TE');
+      await aapne(fraDemoen(d, 'TE'), 'vederlag');
+      await fyllUtKravet();
+      const vederlaget = noekkelen();
+      const { send, ferdig } = forsinket(d);
+      const kjernesak = await aapne(fraDemoen(d, 'TE', send), 'frist');
+      await trykk('Send krav om fristforlengelse');
+      await fireEvent.input(await screen.findByLabelText('Antall dager du krever'), {
+        target: { value: '12' },
+      });
+      await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+      await trykk('Send varsel om fristforlengelse');
+      await sendBrevet();
+      await waitFor(() => expect(kjernesak.sender).toBe(true));
+      localStorage.setItem(
+        vederlaget,
+        localStorage.getItem(vederlaget)!.replace('Riving', 'Rydding')
+      );
+      if (beskjed) melde(vederlaget);
+      ferdig();
+      await waitFor(() => expect(kjernesak.sender).toBe(false));
+      await aapne(fraDemoen(d, 'TE'), 'frist');
+      await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/sendes/));
+      await trykk(FORTSETT);
+      expect(
+        await screen.findByRole('heading', { level: 2, name: /^Krav om fristforlengelse/ })
+      ).toBeVisible();
+      expect(screen.getByLabelText('Antall dager du krever')).toHaveValue('12');
+    }
+  );
 
   it('kan kravet fortsatt trekkes herfra, for trekket er ikke et utkast', async () => {
     const d = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', 'TE');

@@ -98,7 +98,7 @@
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
-    /** Skjemaet i utkastet til kalleren, som også har det før forholdet er valgt. Med `saken`. */
+    /** Skjemaet i utkastet til kalleren, som også har det før forholdet er valgt. */
     skjema?: Paaberopelsesskjema;
     /**
      * Tittelen, forholdet og kontraktsforkortelsen hver gang de endres, til panelet til venstre

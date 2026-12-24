@@ -1503,7 +1503,7 @@
     const kravet =
       v && u ? kravetEtterVarselet(v, u, forkastet ? (v.utenforIKravet ?? null) : null) : null;
     // Kravet lagres ikke herfra når et utkast er endret i en annen fane, så det som er lagret, står.
-    if (kravet && foreldet) utkastene = utkastene.filter((y) => y.id !== x.id);
+    if (kravet && lager?.erForeldet()) utkastene = utkastene.filter((y) => y.id !== x.id);
     else fjern(x);
     return kravet && nytt('fristkrav', { spor: 'frist', valg: kravet });
   }

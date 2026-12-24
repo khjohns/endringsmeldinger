@@ -20,6 +20,7 @@
   import { bliMensDetSendes } from '#lib/components/varden/sendingigang.svelte.ts';
   import { NYSAK, USENDT } from '#lib/components/varden/tekster/index.ts';
   import { tekstene } from '#lib/components/varden/usendt.ts';
+  import { tomtPaaberopelsesskjema } from '#lib/components/varden/nysak.ts';
   import { handlingensIder, nySakUtkast } from '#lib/components/varden/utkastet.ts';
   import {
     hentSaksmerkingForNySak,
@@ -48,8 +49,20 @@
   );
   /** Utkastet er endret, sendt eller forkastet i en annen fane. */
   let foreldet = false;
-  /** Påberopelsen som ble avvist etter at utkastet var endret i en annen fane. */
-  let avvist = $state.raw<{ hvorfor: string; utfylling: unknown } | null>(null);
+  /**
+   * Skjemaet slik det står, også før forholdet er valgt og det lagres. Det lagrede utkastet er nyere enn
+   * utfyllingen fra et avvist forsøk.
+   */
+  let skjema = $derived.by(() => {
+    const s = $state(
+      tomtPaaberopelsesskjema(
+        ventende?.forsok?.utkast ?? lagret?.utfylling ?? ventende?.utkast ?? {}
+      )
+    );
+    return s;
+  });
+  /** Teksten som ikke er lagret i utkastet fra den andre fanen, og hvorfor den ikke ble sendt. */
+  let ulagret = $state.raw<{ hvorfor: string; utfylling: unknown } | null>(null);
   let sender = $state(false);
   bliMensDetSendes(() => sender);
   const send: SendNySak = $derived(async (nySak) => {
@@ -67,8 +80,8 @@
       if (foreldet && utfall === 'avvist') {
         // Etter en ny lasting er det utkastet fra den andre fanen som gjelder.
         fjernVentende(brukerId, prosjektId);
-        avvist = {
-          hvorfor: feil instanceof Error ? feil.message : String(feil),
+        ulagret = {
+          hvorfor: feil instanceof Error ? `${feil.message} ` : `${feil} `,
           utfylling: nySak.utkast,
         };
       }
@@ -78,12 +91,14 @@
     }
   });
   // Er påberopelsen endret, sendt eller forkastet i en annen fane, fortsetter parten fra sakslisten. Et
-  // forsøk herfra med usikkert utfall står.
+  // forsøk herfra med usikkert utfall står, og det gjør også tekst som ikke er lagret.
   $effect(() =>
     utkastet.foelg(() => {
       foreldet = true;
-      if (!lesVentende(brukerId, prosjektId)?.forsok)
-        goto(resolve('/[prosjektId]', { prosjektId }));
+      if (lesVentende(brukerId, prosjektId)?.forsok) return;
+      const utfylling = $state.snapshot(skjema);
+      if (!utfylling.forhold && tekstene(utfylling).length) ulagret = { hvorfor: '', utfylling };
+      else goto(resolve('/[prosjektId]', { prosjektId }));
     })
   );
   const vedleggForNySak: VedleggForNySak = $derived({
@@ -104,11 +119,11 @@
     bruker={page.data.user}
   >
     {#snippet nySak(onpanel)}
-      {#if avvist}
+      {#if ulagret}
         <Usendtutkast
           tittel={NYSAK.tittel}
-          forklaring={`${avvist.hvorfor} ${USENDT.annenFane}`}
-          tekstene={tekstene(avvist.utfylling)}
+          forklaring={ulagret.hvorfor + USENDT.annenFane}
+          tekstene={tekstene(ulagret.utfylling)}
         />
       {:else}
         <NySak
@@ -117,7 +132,7 @@
           {send}
           hentMerking={() => hentSaksmerkingForNySak(prosjektId)}
           {vedleggForNySak}
-          utkast={ventende?.utkast ?? lagret?.utfylling ?? null}
+          bind:skjema
           gjenoppta={ventende?.forsok ?? null}
           onsendt={(s) =>
             goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
