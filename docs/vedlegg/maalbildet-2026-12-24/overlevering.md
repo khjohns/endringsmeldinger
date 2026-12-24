@@ -1,5 +1,7 @@
 # Overlevering etter del 1
 
+**Hovedlinjen er prøvd etterpå.** Se [resultatet](hovedlinjen-resultat.md). Del 2 og 3 venter på at oppdragsgiver velger modell. Resten er skrevet før den prøven.
+
 Økta stoppet 24.12 fordi konteksten var på over 500 000 tokens, ikke fordi modellen ikke holdt. Neste økt arbeider på samme gren.
 
 ## Bestillingen er endret

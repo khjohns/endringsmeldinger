@@ -2,12 +2,15 @@
 
 Trinn 5 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 24.12.2026. En vurdering med prøvekode. Ingenting her er vedtatt, oppdragsgiver har ikke valgt modell, og ingen produksjonskode er endret. Kjernen er `main` på `a7ec08a`.
 
-**Del 1 er ferdig: Modell 2 holder, i en enklere form enn i trinn 4.** Etterpå foreslo oppdragsgiver en annen hovedkandidat, som ikke er prøvd her ([overleveringen](overlevering.md)).
+**Del 1 er ferdig: Modell 2 holder, i en enklere form enn i trinn 4.** Etterpå foreslo oppdragsgiver en annen hovedkandidat. Den er prøvd likt med modell 2 i [resultatet for hovedlinjen](hovedlinjen-resultat.md). Resten av denne fila gjelder modell 2.
 
 | Fil | Hva |
 | --- | --- |
 | [`forventninger.md`](forventninger.md) | Forventningene. Pushet i `98b5a9a`, før noe ble kjørt, og ikke endret etterpå |
 | [`modellen.md`](modellen.md) | Nøytral beskrivelse av modellen, til den som prøver den etterpå |
+| [`hovedlinjen.md`](hovedlinjen.md) og [forventningene](forventninger-hovedlinjen.md) | Regelen for hovedlinjen, pushet i `cc83acb` før noe ble kjørt. Rettelsene står nederst |
+| [`hovedlinjen-resultat.md`](hovedlinjen-resultat.md) | Hovedlinjen mot modell 2 |
+| [`til-sparring.md`](til-sparring.md) | Nøytral beskrivelse av begge, uten anbefaling |
 | `proeven/` | Endringene i kjernen og testene |
 | `resultater/` | Utskriftene, for dagens kjerne og modell 2 |
 

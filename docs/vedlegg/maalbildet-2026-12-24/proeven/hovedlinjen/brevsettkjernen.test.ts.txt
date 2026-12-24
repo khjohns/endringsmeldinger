@@ -1,0 +1,35 @@
+/** PRØVE (#3462, trinn 5). De korte forløpene i kjernen, mot den felles leseren. MAATE: dagens, modell2 eller hovedlinjen. */
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { type Brev, les, START, sortert } from './leser.ts';
+import { leggTil, type Linje, svarStaar } from './hovedlinjen.ts';
+import { les as leddene } from './leddles.ts';
+import { kjoer } from './rekkefoelgenproeve.ts';
+const V = '33.4', UT = process.env.UT!, H = process.env.MAATE === 'hovedlinjen';
+import { readFileSync } from 'node:fs';
+const gammel = (b: Brev, utenfor: boolean) => ({ ...b, utenfor, ...(b.spor === 'frist' && b.art === 'svar' ? { varselet: b.varsler?.[V] === undefined ? 'taust' : b.varsler[V] ? 'i tide' : 'for sent' } : {}) }) as never;
+function fasit(l: readonly Brev[], spor: 'vederlag' | 'frist'): string {
+  const s = les(l), t = s[spor], inn = !!t.svar && !t.bort && t.innsigelser.size > 0;
+  return `p ${s.p.navn} f ${s.fsvar?.navn ?? '-'}${s.avslagGodtatt ? ' godtatt' : ''} | ${!t.krav ? 'ikke noe' : t.bort ? 'bort' : `${t.krav.navn} svar ${t.svar?.navn ?? '-'}${inn ? ' innsigelse' : ''}${t.godtatt && !inn && t.svar!.tall !== t.krav.tall ? ' godtatt' : ''}`}`;
+}
+function kjernen(l: readonly Brev[], spor: 'vederlag' | 'frist'): string {
+  const r = kjoer(l.map((b) => gammel(b, (b as any).utenfor && !b.navn.includes('*'))), l.map((b) => b.navn));
+  if ('avvist' in r) return `AVVIST ${r.avvist.slice(0, 70)}`;
+  const u = r.u, navn = (x?: string | null) => Object.entries(r.id).find(([, i]) => i === x)?.[0] ?? '-', t = u.spor[spor], x = leddene('', u, spor);
+  const krav = t.gjeldendeKrav, svar = t.gjeldendeSvar, inn = !!svar && x.ledd.includes(V), brev = l.find((b) => b.navn === navn(svar?.id)), k = l.find((b) => b.navn === navn(krav?.id));
+  const bort = !krav && u.bortfalt[spor].krav.length > 0, trukket = x.vises.includes('trukket');
+  return `p ${navn(u.spor.forhold.gjeldendeKrav?.id)} f ${navn(u.spor.forhold.gjeldendeSvar?.id)}${u.forholdAvvist ? ' godtatt' : ''} | ${bort || trukket ? 'bort' : !krav ? 'ikke noe' : `${navn(krav.id)} svar ${navn(svar?.id)}${inn ? ' innsigelse' : ''}${x.vises.includes('godtatt') && !inn && brev?.tall !== k?.tall ? ' godtatt' : ''}`}`;
+}
+it('sett B', () => {
+  const n: Record<string, number> = {}, eks: string[] = []; const tell = (k: string) => (n[k] = (n[k] ?? 0) + 1);
+  const D = Number(process.env.DEL ?? 0);
+  for (const f of (JSON.parse(readFileSync(process.env.SETT!, 'utf8')) as any[]).filter((x) => x.sett === 'B').filter((_, i) => i % 2 === D)) {
+    const brev = f.brev.map((b: any): Brev => ({ ...b, varsler: b.varselet && b.varselet !== 'taust' ? { [V]: b.varselet === 'i tide' } : {} }));
+    const proev = (hva: string, l: Brev[], mot: Brev[]) => { for (const spor of ['vederlag', 'frist'] as const) { let k: string; try { k = kjernen(l, spor); } catch (e) { k = `KASTET ${(e as Error).message.slice(0, 60)}`; } const m = fasit(mot, spor); const avv = /^(AVVIST|KASTET)/.test(k); tell(`${hva}: ${k === m ? 'likt' : avv ? k : 'ULIKT'}`); if (k !== m && !avv && eks.length < 8) eks.push(`${f.id} ${spor} ${l.map((b) => b.navn).join(' | ')}\n   leser ${m}\n   kjerne ${k}`); if (k !== m) return false; } return true; };
+    if (!proev('i rekkefølge', sortert(brev), sortert(brev)) ) continue;
+    for (const rekke of f.rekker) { const r: Brev[] = rekke.map((x: string) => brev.find((b: Brev) => b.navn === x)!); if (!r.some((x, i) => r.slice(0, i).some((y) => y.dag > x.dag))) continue;
+      if (!H) { proev('annen rekkefølge', r, sortert(brev)); continue; }
+      let l: Linje = { linje: [], ved: [] }; for (const x of r) l = leggTil(l, x, 'B'); proev('hovedlinjen', l.linje, l.linje); }
+  }
+  writeFileSync(UT, Object.entries(n).sort().map(([k, v]) => `${String(v).padStart(6)}  ${k}`).join('\n') + '\n' + eks.join('\n') + '\n');
+}, 300000);

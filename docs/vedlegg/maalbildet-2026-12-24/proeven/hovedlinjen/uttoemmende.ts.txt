@@ -1,0 +1,143 @@
+/**
+ * PRØVE (#3462, trinn 5). Alle forløp fra tell.ts (tillegget til bestillingen) i alle rekkefølger de kan legges til i.
+ *   node --experimental-strip-types uttoemmende.ts <oppsett> <maks brev>
+ */
+import { type Brev, les, type Spor, START, sortert, vist } from './leser.ts';
+import { type Lesning, leggTil, type Linje, spoersmaalene, svarStaar } from './hovedlinjen.ts';
+interface Oppsett { spor: Spor[]; varsler: Partial<Record<Spor, string[]>>; sammeDag?: boolean; ordre?: boolean }
+const OPPSETT: Record<string, Oppsett> = {
+  'ett spor': { spor: ['frist'], varsler: { frist: ['33.4'] } },
+  'to spor': { spor: ['vederlag', 'frist'], varsler: { frist: ['33.4'] } },
+  // To innsigelser i samme spor er også det to kravposter med hver sin innsigelse gir.
+  'to varsler': { spor: ['frist'], varsler: { frist: ['A', 'B'] } },
+  'ordren': { spor: ['frist'], varsler: { frist: ['33.4'] }, ordre: true },
+  'samme dag': { spor: ['frist'], varsler: { frist: ['33.4'] }, sammeDag: true },
+};
+const [, , navn = 'ett spor', maksTekst = '4', del = '0/1'] = process.argv; const [d1, d2] = del.split('/').map(Number) as [number, number]; let nr = 0;
+const o = OPPSETT[navn]!, maks = Number(maksTekst);
+const valg = (n: string[]): Record<string, boolean>[] => n.reduce<Record<string, boolean>[]>((u, v) => u.flatMap((x) => [x, { ...x, [v]: false }, { ...x, [v]: true }]), [{}]);
+export function neste(h: readonly Brev[], dag: number, nr: number): Brev[] {
+  const ut: Brev[] = []; const b = (x: Partial<Brev>) => ut.push({ navn: `b${nr}`, dag, part: 'TE', gjelder: null, ...x } as Brev);
+  b({ art: 'påberopelse', spor: 'forhold' });
+  for (const s of o.spor) for (const tall of [30, 40]) b({ art: 'krav', spor: s, tall });
+  for (const p of h.filter((x) => x.art === 'påberopelse')) for (const resultat of ['avslått', 'godkjent'] as const) b({ part: 'BH', art: 'svar', spor: 'forhold', gjelder: p.navn, resultat });
+  for (const k of h.filter((x) => x.art === 'krav')) {
+    for (const tall of [k.tall!, 10]) for (const varsler of valg(o.varsler[k.spor as Spor] ?? [])) b({ part: 'BH', art: 'svar', spor: k.spor, gjelder: k.navn, tall, varsler });
+    b({ art: 'trekk', spor: k.spor, gjelder: k.navn });
+  }
+  for (const s of h.filter((x) => x.art === 'svar')) b({ art: 'aksept', spor: s.spor, gjelder: s.navn });
+  if (o.ordre && h.some((x) => x.art === 'krav')) b({ part: 'BH', art: 'ordre', spor: 'forhold', tall: 7 });
+  return ut;
+}
+function rekkene(brev: Brev[]): Brev[][] {
+  const ut: Brev[][] = [];
+  const gaa = (r: Brev[], rest: Brev[]) => {
+    if (!rest.length) return void ut.push(r);
+    for (const x of rest) if (!x.gjelder || x.gjelder === 'start' || r.some((y) => y.navn === x.gjelder)) gaa([...r, x], rest.filter((y) => y !== x));
+  };
+  gaa([], brev);
+  // Endringsordren og det som er sendt etter den, kommer fra løsningen, så rekkefølgen mellom dem er gitt.
+  return ut;
+}
+const n: Record<string, number> = {}; const tell = (k: string, x = 1) => (n[k] = (n[k] ?? 0) + x);
+const eks: Record<string, string> = {}; const eksempel = (k: string, f: () => string) => (eks[k] ??= f());
+const kort = (b: Brev) => `${b.dag}:${b.art === 'svar' ? (b.spor === 'forhold' ? b.resultat : `svar ${b.tall}${JSON.stringify(b.varsler)}→${b.gjelder}`) : `${b.art}${b.tall ?? ''}${b.gjelder ? `→${b.gjelder}` : ''}`}/${b.spor[0]}`;
+const LES: Lesning[] = ['A', 'B', 'C'];
+const maksSp: Record<string, number> = {};
+
+/** Om noe som alt sto i saken, ble et annet. Å fylle et tomt felt (ikke noe krav, ikke besvart) teller ikke. */
+function endrer(a: Brev[], b: Brev[]): boolean {
+  const x = les(a), y = les(b); if (x.ordre) return false;
+  if ((x.fsvar && x.fsvar !== y.fsvar) || (x.avslagGodtatt && !y.avslagGodtatt) || x.p !== y.p && x.p !== START) return true;
+  return (['vederlag', 'frist'] as const).some((n) => { const s = x[n], t = y[n];
+    return !!s.krav && (s.krav !== t.krav || s.bort !== t.bort || (s.svar !== null && s.svar !== t.svar) || (s.godtatt && !t.godtatt) || (s.svar !== null && [...s.innsigelser].sort().join() !== [...t.innsigelser].sort().join())); });
+}
+function proev(rekke: Brev[]) {
+  tell('rekkefølger');
+  const sene = rekke.filter((b, i) => rekke.slice(0, i).some((x) => x.dag > b.dag)).length;
+  if (!sene) return;
+  tell('med eldre brev');
+  const enkelt = sene === 1 && rekke.slice(0, -1).some((x) => x.dag > rekke.at(-1)!.dag);
+  if (enkelt) tell('ett eldre brev, sist');
+  // Modell 2: hva som skjer hver gang et eldre brev legges til
+  let bygget = false;
+  for (let i = 1; i < rekke.length; i++) {
+    const b = rekke[i]!, foer = rekke.slice(0, i);
+    if (!foer.some((x) => x.dag > b.dag)) continue;
+    const endret = endrer(sortert(foer), sortert([...foer, b]));
+    if (endret && foer.some((x) => x.dag > b.dag && x.part !== b.part)) bygget = true;
+  }
+  if (bygget) { tell('U6 modell 2: noe som sto, ble endret etter at motparten hadde sendt noe nyere'); if (enkelt) tell('U6 modell 2: ett eldre brev sist, endret noe som sto'); }
+  const m2 = vist(les(sortert(rekke)));
+  for (const L of LES) {
+    let h: Linje = { linje: [], ved: [] };
+    let endretStille = false;
+    for (const [i, b] of rekke.entries()) {
+      const foer = h; h = leggTil(h, b, L);
+      if (rekke.slice(0, i).some((x) => x.dag > b.dag && x.part !== b.part) && endrer(foer.linje, h.linje)) endretStille = true;
+    }
+    if (endretStille) { tell(`U6 ${L}: noe som sto, ble endret etter at motparten hadde sendt noe nyere`); if (enkelt) tell(`U6 ${L}: ett eldre brev sist, endret noe som sto`); eksempel(`U6 ${L}`, () => rekke.map(kort).join(' | ')); }
+    tell(`${L}: brev ved siden av`, h.ved.length);
+    const naa = vist(les(h.linje)), ulik = naa !== m2;
+    if (ulik) { tell(`U1 ${L}: ulik modell 2 straks`); if (enkelt) tell(`U1 ${L}: ulik, ett eldre brev sist`); }
+    if (ulik && !h.ved.length) { tell(`U2 ${L}: sluppet inn feil`); eksempel(`U2 ${L}`, () => `${rekke.map(kort).join(' | ')} => M2 ${m2} // H ${naa}`); }
+    if (L === 'A') continue;
+    if (enkelt && ulik && L === 'B') { const x = rekke.at(-1)!; tell(`   ulik når det eldre brevet er: ${x.art === 'svar' ? `svar ${x.spor === 'forhold' ? 'på forholdet' : Object.values(x.varsler ?? {}).length ? 'med innsigelse/frafall' : 'med tall'}` : x.art === 'aksept' ? `aksept ${x.spor === 'forhold' ? 'av svaret på forholdet' : 'av tall'}` : x.art}`); }
+    const slag = new Set<string>(); let ant = 0;
+    const r1 = svarStaar(svarStaar(h, 'TE', 50, (q) => { ant = Math.max(ant, q.length); q.forEach((x) => slag.add(x.om)); }), 'BH', 51, (q) => { ant = Math.max(ant, q.length); q.forEach((x) => slag.add(x.om)); });
+    const r2 = svarStaar(svarStaar(h, 'BH', 50), 'TE', 51);
+    slag.forEach((x) => tell(`U7 ${L}: spørsmål om ${x}`)); maksSp[L] = Math.max(maksSp[L] ?? 0, ant);
+    const e1 = vist(les(r1.linje)), e2 = vist(les(r2.linje));
+    if (enkelt && L === 'B' && ant) motpartenFoerst(h, m2);
+    if (h.ved.length) tell(`${L}: noe ved siden av`);
+    if (h.ved.length && !ulik && !ant) tell(`${L}: ved siden av, men betyr ingenting`);
+    if (!ulik && ant) { tell(`${L}: spørres selv om modellene er like`); eksempel(`${L} spørres unødig`, () => `${rekke.map(kort).join(' | ')} => ${m2}`); }
+    if (ulik && !ant) { tell(`U3 ${L}: ulik, og ingen spørres`); eksempel(`U3 ${L}`, () => `${rekke.map(kort).join(' | ')} => M2 ${m2} // H ${naa}`); }
+    if (e1 !== m2) { tell(`U4 ${L}: ulik modell 2 etter «står»`); const a = h.ved.map((b) => `${b.art}/${b.spor}`).sort().join('+'); if (L === 'B' && enkelt) { tell(`   U4 ett eldre brev: ${a}`); eksempel(`U4 ${a}`, () => `${rekke.map(kort).join(' | ')} => M2 ${m2} // H ${e1}`); } }
+    if (e1 !== e2) { tell(`U4 ${L}: utfallet avhenger av hvem som svarer først`); eksempel(`${L} hvem først`, () => `${rekke.map(kort).join(' | ')} => TE først ${e1} // BH først ${e2}`); }
+  }
+}
+/** U5: motparten sender noe fra løsningen før den som skrev det eldre brevet, er spurt. */
+function motpartenFoerst(h: Linje, m2: string) {
+  const eier = h.ved[0]!.part, mot = eier === 'TE' ? 'BH' : 'TE', s = les(h.linje);
+  tell('U5 tilstander der noen skal spørres');
+  const kan = [...neste([START, ...h.linje], 50, 50), { navn: 'b50', dag: 50, part: 'BH', art: 'ordre', spor: 'forhold', gjelder: null, tall: 7 } as Brev]
+    .filter((x) => x.part === mot && (x.art === 'svar' ? x.gjelder === s.p.navn || (x.gjelder === s.frist.krav?.navn && Object.keys(x.varsler ?? {}).length === (o.varsler.frist ?? []).length) || x.gjelder === s.vederlag.krav?.navn : x.art === 'aksept' ? [s.fsvar?.navn, s.vederlag.svar?.navn, s.frist.svar?.navn].includes(x.gjelder!) : x.art === 'trekk' ? x.gjelder === s.frist.krav?.navn || x.gjelder === s.vederlag.krav?.navn : true));
+  for (const x of kan) {
+    const h1 = { linje: [...h.linje, x], ved: h.ved }; tell('U5 motpartens brev');
+    const q = spoersmaalene(h1, eier, 51); const slagX = x.art === 'svar' ? `svar ${x.spor === 'forhold' ? 'på forholdet' : 'på kravet'}` : x.art === 'aksept' ? `godtakelse av ${x.spor === 'forhold' ? 'svaret på forholdet' : 'tallet'}` : x.art;
+    const naa = vist(les(h1.linje)), forst = vist(les(svarStaar(h1, eier, 51).linje)), etter = vist(les([...svarStaar(h, eier, 49).linje, x]));
+    if (!q.length && naa !== etter) { tell(`U5 spørsmålet er borte, og saken er en annen, etter ${slagX}`); eksempel(`U5 borte ${slagX}`, () => `${h.linje.map(kort).join(' | ')} // ved siden av ${h.ved.map(kort)} // motparten ${kort(x)} => ${naa} // ellers ${etter}`); }
+    else if (forst !== etter) { tell(`U5 spørres fortsatt, men saken blir en annen, etter ${slagX}`); eksempel(`U5 annen ${slagX}`, () => `${h.linje.map(kort).join(' | ')} // ved siden av ${h.ved.map(kort)} // motparten ${kort(x)} => ${forst} // ellers ${etter}`); }
+    else tell('U5 likt uansett hvem som sender først');
+  }
+}
+// To brev kan ha samme dag i oppsettet «samme dag»; da er alle dagfordelinger med.
+const t0 = Date.now();
+let lag: Brev[][] = [[]];
+for (let i = 1; i <= maks; i++) {
+  const nytt: Brev[][] = [];
+  for (const h of lag) {
+    if (h.some((x) => x.art === 'ordre')) continue;
+    const dager = o.sammeDag && h.length ? [h.at(-1)!.dag, h.at(-1)!.dag + 1] : [(h.at(-1)?.dag ?? 2) + 1];
+    for (const dag of dager) for (const b of neste([START, ...h], dag, i)) {
+      const g = [...h, b]; if (i < maks) nytt.push(g); if (nr++ % d2 !== d1) continue; tell('forløp');
+      if (i < 2) continue;
+      if (o.sammeDag) sammeDagen(g); else for (const r of rekkene(g)) { const io = r.findIndex((x) => x.art === 'ordre'); if (io >= 0 && r.slice(io).some((x) => x.dag > r[io]!.dag)) continue; proev(r); }
+    }
+  }
+  lag = nytt;
+}
+/** U8: modell 2 leser brev fra samme dag i alle rekkefølger, og viser «ikke avklart» når saken blir ulik. */
+function sammeDagen(g: Brev[]) {
+  if (!g.some((b, i) => i && g[i - 1]!.dag === b.dag)) return;
+  tell('U8 forløp med to brev samme dag');
+  const perm = rekkene(g).filter((r) => r.every((b, i) => !i || r[i - 1]!.dag <= b.dag));
+  const ulike = new Set(perm.map((r) => vist(les(r))));
+  if (perm.length > 1) tell('U8 rekkefølgen er ikke gitt av henvisningene');
+  if (ulike.size > 1) { tell('U8 modell 2: ikke avklart'); const par = g.flatMap((b, i) => (i && g[i - 1]!.dag === b.dag && b.gjelder !== g[i - 1]!.navn ? [[g[i - 1]!, b].map((x) => `${x.art}/${x.spor}`).sort().join(' og ')] : [])); if (par.length === 1) tell(`   U8 ${par[0]}`); }
+}
+console.log(`# ${navn}, inntil ${maks} brev, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+for (const [k, v] of Object.entries(n).sort(([a], [b]) => a.localeCompare(b, 'nb'))) console.log(`${String(v).padStart(9)}  ${k}`);
+console.log('flest spørsmål i ett skjema', JSON.stringify(maksSp));
+for (const [k, v] of Object.entries(eks)) console.log(`EKS ${k}: ${v}`);

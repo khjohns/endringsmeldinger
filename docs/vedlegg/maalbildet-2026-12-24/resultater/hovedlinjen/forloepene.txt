@@ -1,0 +1,105 @@
+D01
+  modell 2:   forhold godkjent | v – | f 20: nå 0 hvis 10 [33.4]
+  hovedlinje: forhold godkjent | v – | f 20: nå 10  | ved siden av: e
+  spørres:    innsigelsen (frist)
+  etterpå:    som modell 2
+D02a
+  modell 2:   forhold godkjent | v – | f 10: nå 10
+  hovedlinje: det samme  | ved siden av: e
+  spørres:    ingenting
+  etterpå:    som modell 2
+D02b
+  modell 2:   forhold godkjent | v – | f 10: nå 0 hvis 10 [33.4]
+  hovedlinje: det samme
+  spørres:    ingenting
+  etterpå:    som modell 2
+D03
+  modell 2:   forhold godkjent | v falt bort (svar 300) | f –
+  hovedlinje: forhold godkjent | v 500: nå 300 | f –  | ved siden av: g
+  spørres:    kravet er gitt opp (forhold)
+  etterpå:    som modell 2
+D04
+  modell 2:   forhold godkjent | v 500: nå 300 | f 10 venter
+  hovedlinje: det samme
+  spørres:    ingenting
+  etterpå:    som modell 2
+D05
+  modell 2:   forhold ubesvart | v 200 venter | f –
+  hovedlinje: det samme  | ved siden av: t
+  spørres:    ingenting
+  etterpå:    som modell 2
+D06
+  modell 2:   forhold godkjent | v 500: nå 300 | f –
+  hovedlinje: det samme  | ved siden av: 400
+  spørres:    ingenting
+  etterpå:    som modell 2
+D06 steg 4
+  modell 2:   forhold godkjent | v 500: nå 400 | f –
+  hovedlinje: det samme
+  spørres:    ingenting
+  etterpå:    som modell 2
+D08
+  modell 2:   endringsordre 10
+  hovedlinje: det samme  | ved siden av: e
+  spørres:    ingenting
+  etterpå:    som modell 2
+D09
+  modell 2:   forhold godkjent | v 500: nå 100 | f –
+  hovedlinje: det samme  | ved siden av: g
+  spørres:    ingenting
+  etterpå:    som modell 2
+D10
+  modell 2:   forhold godkjent | v – | f 30: nå 15
+  hovedlinje: forhold godkjent | v – | f 30: nå 0 hvis 15 [33.4]  | ved siden av: e
+  spørres:    innsigelsen (frist)
+  etterpå:    som modell 2
+C1
+  modell 2:   forhold godkjent | v 500: nå 300 | f 20: nå 0 hvis 10 [33.4]
+  hovedlinje: forhold godkjent | v 500: nå 300 | f 20: nå 10  | ved siden av: ev,ef
+  spørres:    innsigelsen (frist)
+  etterpå:    som modell 2
+C2a
+  modell 2:   forhold godkjent | v 500: nå 300 godtatt | f –
+  hovedlinje: det samme  | ved siden av: 100
+  spørres:    ingenting
+  etterpå:    som modell 2
+C2b
+  modell 2:   forhold godkjent | v 500: nå 100 | f –
+  hovedlinje: forhold godkjent | v 500: nå 300 godtatt | f –  | ved siden av: 100
+  spørres:    tallet i svaret (vederlag)
+  etterpå:    som modell 2
+C3b
+  modell 2:   forhold godkjent | v 500: nå 300 godtatt | f falt bort (svar 8)
+  hovedlinje: forhold godkjent | v 500: nå 300 godtatt | f 10: nå 8  | ved siden av: gnei
+  spørres:    kravet er gitt opp (forhold)
+  etterpå:    som modell 2
+V1d
+  modell 2:   forhold godkjent | v 500 venter | f 10 venter
+  hovedlinje: forhold avslått (avslaget godtatt) | v falt bort | f falt bort  | ved siden av: ja
+  spørres:    svaret på forholdet (forhold)
+  etterpå:    forhold godkjent | v falt bort | f falt bort
+V1e
+  modell 2:   forhold godkjent | v falt bort | f falt bort
+  hovedlinje: det samme
+  spørres:    ingenting
+  etterpå:    som modell 2
+V2a
+  modell 2:   forhold godkjent | v falt bort (svar 500) | f falt bort (svar 8)
+  hovedlinje: forhold godkjent | v 500: nå 500 | f 10: nå 8  | ved siden av: g
+  spørres:    kravet er gitt opp (forhold), kravet er gitt opp (forhold)
+  etterpå:    som modell 2
+V3a svaret sist
+  modell 2:   forhold godkjent | v – | f 25: nå 0 hvis 25 [33.4]
+  hovedlinje: det samme
+  spørres:    ingenting
+  etterpå:    som modell 2
+V3b
+  modell 2:   forhold godkjent | v – | f 20: nå 0 hvis 20 [33.4]
+  hovedlinje: det samme  | ved siden av: k25
+  spørres:    ingenting
+  etterpå:    som modell 2
+V3e
+  modell 2:   forhold godkjent | v – | f 25 venter [33.4]
+  hovedlinje: forhold godkjent | v – | f 20: nå 0 hvis 20 [33.4]  | ved siden av: k25
+  spørres:    kravet (frist)
+  etterpå:    som modell 2

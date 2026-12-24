@@ -1,0 +1,27 @@
+diff --git a/kjerne/kommandoer/skriving.ts b/kjerne/kommandoer/skriving.ts
+index 7d7ecda..7b121bf 100644
+--- a/kjerne/kommandoer/skriving.ts
++++ b/kjerne/kommandoer/skriving.ts
+@@ -848,6 +848,22 @@ function skriv(
+   const lestSak = saken(journal);
+   const lest = [...lestSak.lest];
+   const { u } = lestSak;
++  // PRØVE (#3462), hovedlinjen, lesning B: et brev eldre enn noe om det samme på hovedlinjen står ved siden av.
++  if (erRegistrering(k) && ['krav', 'brev', 'revisjon', 'aksept'].includes(k.type)) {
++    const sendt = kalenderdag(k.sendt);
++    const spor = new Set<string>(k.type === 'brev' || k.type === 'revisjon' ? [k.svar].flat().map((s) => s.spor) : [(k as { spor: string }).spor]);
++    const avslaget = k.type === 'aksept' && spor.has('forhold');
++    const nyere = sendt !== null && lest.some((h) => {
++      if (h.art !== 'dokument') return false;
++      const d = h.dokument;
++      const deler = [...d.krav.map((x) => x.spor), ...d.svar.map((x) => x.spor), ...d.utsagn.filter((x) => x.art === 'aksept').map((x) => (x as unknown as { spor: string }).spor)] as string[];
++      if (!deler.length) return false;
++      const dag = kalenderdag(datoForDokumentet(d.opplysninger, 'sendt')?.dato ?? d.registrert);
++      const aksept = d.utsagn.some((x) => x.art === 'aksept' && (x as unknown as { spor: string }).spor === 'forhold');
++      return dag !== null && dag > sendt && (avslaget || aksept || deler.some((x) => spor.has(x)));
++    });
++    if (nyere) return { godtatt: false, feil: 'REGELBRUDD', avvisning: avvis('IKKE_GJELDENDE_PAA_SENDEDATOEN', UTEN_VIRKNING_MELDING('VED_SIDEN_AV')) };
++  }
+   const paaDagen = sakenForKommandoen(u, k);
+   const tidspunkt = kontekst.tidspunkt();
+   const bygde: Bygde = new Map();

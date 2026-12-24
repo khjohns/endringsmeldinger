@@ -1,0 +1,71 @@
+# ett spor, inntil 5 brev, alle tolv delene lagt sammen
+     1030     U4 ett eldre brev: aksept/forhold
+      288     U4 ett eldre brev: aksept/frist
+      668     U4 ett eldre brev: krav/frist
+      396     U4 ett eldre brev: påberopelse/forhold
+      384     U4 ett eldre brev: svar/forhold
+      536     U4 ett eldre brev: svar/frist
+      548     U4 ett eldre brev: trekk/frist
+     2048     ulik når det eldre brevet er: aksept av svaret på forholdet
+      432     ulik når det eldre brevet er: aksept av tall
+    23760     ulik når det eldre brevet er: krav
+     8828     ulik når det eldre brevet er: påberopelse
+    23992     ulik når det eldre brevet er: svar med innsigelse/frafall
+     5548     ulik når det eldre brevet er: svar med tall
+     2722     ulik når det eldre brevet er: svar på forholdet
+     8508     ulik når det eldre brevet er: trekk
+  9878858  A: brev ved siden av
+  6656544  B: brev ved siden av
+  3970074  B: noe ved siden av
+    17170  B: spørres selv om modellene er like
+  2663292  B: ved siden av, men betyr ingenting
+  1699715  C: brev ved siden av
+  1449362  C: noe ved siden av
+     1196  C: spørres selv om modellene er like
+  1356070  C: ved siden av, men betyr ingenting
+  2809410  U1 A: ulik modell 2 straks
+   141556  U1 A: ulik, ett eldre brev sist
+  1291256  U1 B: ulik modell 2 straks
+    75838  U1 B: ulik, ett eldre brev sist
+    92096  U1 C: ulik modell 2 straks
+     6358  U1 C: ulik, ett eldre brev sist
+     1644  U2 B: sluppet inn feil
+    14400  U3 B: ulik, og ingen spørres
+     6808  U3 C: ulik, og ingen spørres
+   133106  U4 B: ulik modell 2 etter «står»
+    19340  U4 B: utfallet avhenger av hvem som svarer først
+    34526  U4 C: ulik modell 2 etter «står»
+      192  U4 C: utfallet avhenger av hvem som svarer først
+   436682  U5 likt uansett hvem som sender først
+   439726  U5 motpartens brev
+      120  U5 spørres fortsatt, men saken blir en annen, etter godtakelse av svaret på forholdet
+     1188  U5 spørres fortsatt, men saken blir en annen, etter godtakelse av tallet
+     1544  U5 spørsmålet er borte, og saken er en annen, etter svar på forholdet
+      192  U5 spørsmålet er borte, og saken er en annen, etter svar på kravet
+    74946  U5 tilstander der noen skal spørres
+    14024  U6 B: ett eldre brev sist, endret noe som sto
+   411744  U6 B: noe som sto, ble endret etter at motparten hadde sendt noe nyere
+    59898  U6 C: ett eldre brev sist, endret noe som sto
+  1282656  U6 C: noe som sto, ble endret etter at motparten hadde sendt noe nyere
+    62410  U6 modell 2: ett eldre brev sist, endret noe som sto
+  1301726  U6 modell 2: noe som sto, ble endret etter at motparten hadde sendt noe nyere
+      720  U7 B: spørsmål om godtakelsen
+    29350  U7 B: spørsmål om godtakelsen av avslaget
+   326888  U7 B: spørsmål om innsigelsen
+   400554  U7 B: spørsmål om kravet
+   156628  U7 B: spørsmål om kravet er gitt opp
+   293236  U7 B: spørsmål om påberopelsen
+    35652  U7 B: spørsmål om svaret på forholdet
+   170988  U7 B: spørsmål om tallet i svaret
+      288  U7 C: spørsmål om godtakelsen
+    15912  U7 C: spørsmål om godtakelsen av avslaget
+    31072  U7 C: spørsmål om innsigelsen
+     4406  U7 C: spørsmål om kravet
+     8046  U7 C: spørsmål om kravet er gitt opp
+     3652  U7 C: spørsmål om påberopelsen
+     3236  U7 C: spørsmål om svaret på forholdet
+    20016  U7 C: spørsmål om tallet i svaret
+   357238  ett eldre brev, sist
+   142197  forløp
+  4686606  med eldre brev
+  4828798  rekkefølger

@@ -1,0 +1,24 @@
+# samme dag, inntil 4 brev, 0 s
+      136     U8 aksept/forhold og krav/frist
+       12     U8 aksept/forhold og påberopelse/forhold
+       50     U8 aksept/forhold og svar/forhold
+       12     U8 aksept/forhold og svar/frist
+       24     U8 aksept/frist og krav/frist
+      144     U8 aksept/frist og svar/frist
+       72     U8 aksept/frist og trekk/frist
+     2358     U8 krav/frist og krav/frist
+        2     U8 krav/frist og påberopelse/forhold
+       30     U8 krav/frist og svar/forhold
+      712     U8 krav/frist og svar/frist
+      112     U8 krav/frist og trekk/frist
+      106     U8 påberopelse/forhold og påberopelse/forhold
+       32     U8 påberopelse/forhold og svar/forhold
+      386     U8 svar/forhold og svar/forhold
+       12     U8 svar/forhold og svar/frist
+     2284     U8 svar/frist og svar/frist
+       24     U8 svar/frist og trekk/frist
+    63191  forløp
+    54999  U8 forløp med to brev samme dag
+    15879  U8 modell 2: ikke avklart
+    48535  U8 rekkefølgen er ikke gitt av henvisningene
+flest spørsmål i ett skjema {}

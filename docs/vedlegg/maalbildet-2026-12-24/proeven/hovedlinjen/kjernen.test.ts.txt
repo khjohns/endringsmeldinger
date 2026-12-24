@@ -1,0 +1,63 @@
+/** PRØVE (#3462, trinn 5). De korte forløpene i kjernen, mot den felles leseren. MAATE: dagens, modell2 eller hovedlinjen. */
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { type Brev, les, START, sortert } from './leser.ts';
+import { leggTil, type Linje, svarStaar } from './hovedlinjen.ts';
+import { les as leddene } from './leddles.ts';
+import { kjoer } from './rekkefoelgenproeve.ts';
+const MAATE = process.env.MAATE!, MAKS = Number(process.env.MAKS ?? 3), HVER = Number(process.env.HVER ?? 1), UT = process.env.UT!;
+const V = '33.4';
+function neste(h: readonly Brev[], dag: number, nr: number): Brev[] {
+  const ut: Brev[] = []; const b = (x: Partial<Brev>) => ut.push({ navn: `b${nr}`, dag, part: 'TE', gjelder: null, ...x } as Brev);
+  b({ art: 'påberopelse', spor: 'forhold' });
+  for (const tall of [30, 40]) b({ art: 'krav', spor: 'frist', tall });
+  for (const p of h.filter((x) => x.art === 'påberopelse')) for (const resultat of ['avslått', 'godkjent'] as const) b({ part: 'BH', art: 'svar', spor: 'forhold', gjelder: p.navn, resultat });
+  for (const k of h.filter((x) => x.art === 'krav')) {
+    for (const tall of [k.tall!, 10]) for (const varsler of [{}, { [V]: false }, { [V]: true }]) b({ part: 'BH', art: 'svar', spor: 'frist', gjelder: k.navn, tall, varsler: varsler as Record<string, boolean> });
+    // Et trekk kan ikke legges til i kjernen (OV-U123 punkt 3), så det er ikke med her.
+  }
+  for (const s of h.filter((x) => x.art === 'svar')) b({ art: 'aksept', spor: s.spor, gjelder: s.navn });
+  return ut;
+}
+const rekkene = (brev: Brev[]) => { const ut: Brev[][] = []; const g = (r: Brev[], x: Brev[]) => { if (!x.length) return void ut.push(r); for (const b of x) if (!b.gjelder || b.gjelder === 'start' || r.some((y) => y.navn === b.gjelder)) g([...r, b], x.filter((y) => y !== b)); }; g([], brev); return ut; };
+const gammel = (b: Brev, utenfor: boolean) => ({ ...b, utenfor, ...(b.spor === 'frist' && b.art === 'svar' ? { varselet: b.varsler?.[V] === undefined ? 'taust' : b.varsler[V] ? 'i tide' : 'for sent' } : {}) }) as never;
+function fasit(l: readonly Brev[]): string {
+  const s = les(l), t = s.frist, inn = !!t.svar && !t.bort && t.innsigelser.size > 0;
+  return `p ${s.p.navn} f ${s.fsvar?.navn ?? '-'}${s.avslagGodtatt ? ' godtatt' : ''} | ${!t.krav ? 'ikke noe' : t.bort ? 'bort' : `${t.krav.navn} svar ${t.svar?.navn ?? '-'}${inn ? ' innsigelse' : ''}${t.godtatt && !inn && t.svar!.tall !== t.krav.tall ? ' godtatt' : ''}`}`;
+}
+function kjernen(l: readonly Brev[], utenfor = true): string {
+  const r = kjoer(l.map((b) => gammel(b, utenfor && !b.navn.includes('*'))), l.map((b) => b.navn));
+  if ('avvist' in r) return `AVVIST ${r.avvist.slice(0, 70)}`;
+  const u = r.u, navn = (x?: string | null) => Object.entries(r.id).find(([, i]) => i === x)?.[0] ?? '-', t = u.spor.frist, x = leddene('', u, 'frist');
+  const krav = t.gjeldendeKrav, svar = t.gjeldendeSvar, inn = !!svar && x.ledd.includes(V), brev = l.find((b) => b.navn === navn(svar?.id)), k = l.find((b) => b.navn === navn(krav?.id));
+  const bort = !krav && u.bortfalt.frist.krav.length > 0, trukket = x.vises.includes('trukket');
+  return `p ${navn(u.spor.forhold.gjeldendeKrav?.id)} f ${navn(u.spor.forhold.gjeldendeSvar?.id)}${u.forholdAvvist ? ' godtatt' : ''} | ${bort || trukket ? 'bort' : !krav ? 'ikke noe' : `${navn(krav.id)} svar ${navn(svar?.id)}${inn ? ' innsigelse' : ''}${x.vises.includes('godtatt') && !inn && brev?.tall !== k?.tall ? ' godtatt' : ''}`}`;
+}
+it('de korte forløpene', () => {
+  const n: Record<string, number> = {}, eks: Record<string, string[]> = {}; const tell = (k: string, e?: string) => { n[k] = (n[k] ?? 0) + 1; if (e) { const x = (eks[k] ??= []); if (x.length < 6) x.push(e); } };
+  const kort = (l: readonly Brev[]) => l.map((b) => `${b.navn}@${b.dag} ${b.art === 'svar' ? (b.resultat ?? `${b.tall}${b.varsler?.[V] === undefined ? '' : b.varsler[V] ? ' i tide' : ' for sent'}`) : b.art}${b.gjelder ? `→${b.gjelder}` : ''}`).join(' | ');
+  let lag: Brev[][] = [[]], nr = 0;
+  for (let i = 1; i <= MAKS; i++) {
+    const nytt: Brev[][] = [];
+    for (const h of lag) for (const b of neste([START, ...h], i + 2, i)) {
+      const g = [...h, b]; if (i < MAKS) nytt.push(g); if (i < MAKS && process.env.BARESISTE) continue;
+      if (i === MAKS && nr++ % HVER !== Number(process.env.DEL ?? 0)) continue;
+      let iRekke: string; try { iRekke = kjernen(g); } catch (e) { iRekke = `KASTET ${(e as Error).message.slice(0, 80)}`; }
+      tell('forløp');
+      if (/^(AVVIST|KASTET)/.test(iRekke)) { tell(`i rekkefølge: ${iRekke}`); if (MAATE !== 'modell2') continue; }
+      else tell(iRekke === fasit(g) ? 'i rekkefølge: likt leseren' : 'i rekkefølge: ULIKT leseren', iRekke === fasit(g) ? undefined : `${kort(g)}\n      leser ${fasit(g)}\n      kjerne ${iRekke}`);
+      if (iRekke !== fasit(g) && MAATE !== 'modell2') continue;
+      for (const r of rekkene(g).slice(1)) {
+        if (!r.some((x, j) => r.slice(0, j).some((y) => y.dag > x.dag))) continue;
+        const proev = (hva: string, l: readonly Brev[]) => { let k: string; try { k = kjernen(l); } catch (e) { k = `KASTET ${(e as Error).message.slice(0, 80)}`; } const f = fasit(l === r ? sortert(g) : l); tell(`${hva}: ${k === f ? 'likt' : /^(AVVIST|KASTET)/.test(k) ? k.slice(0, 90) : 'ULIKT'}`, k === f ? undefined : `${kort(l)}\n      leser ${f}\n      kjerne ${k}`); };
+        if (MAATE !== 'hovedlinjen') { proev(iRekke === fasit(g) ? 'annen rekkefølge' : 'annen rekkefølge, avvist også i rekkefølge', r); continue; }
+        let l: Linje = { linje: [], ved: [] }; for (const x of r) l = leggTil(l, x, 'B');
+        proev('hovedlinjen', l.linje);
+        const e = svarStaar(svarStaar(l, 'TE', 20), 'BH', 21).linje; if (e.length > l.linje.length) { if (e.some((x) => x.gjelder === 'bare varselet')) tell('etter «står»: svar bare på varselet, ikke kjørt'); else proev('etter «står»', e); }
+      }
+    }
+    lag = nytt;
+  }
+  writeFileSync(UT, `# ${MAATE}, inntil ${MAKS} brev, hvert ${HVER}. forløp i det siste laget\n`);
+  for (const [k, v] of Object.entries(n).sort()) { appendFileSync(UT, `${String(v).padStart(7)}  ${k}\n`); for (const x of eks[k] ?? []) appendFileSync(UT, `    ${x}\n`); }
+}, 3000000);

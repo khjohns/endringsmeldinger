@@ -1,0 +1,43 @@
+/** De navngitte forløpene i den felles leseren. */
+import { les, sortert, vist, type Brev } from './leser.ts';
+import { leggTil, spoersmaalene, svarStaar, type Linje } from './hovedlinjen.ts';
+let n = 0;
+const k = (navn: string, dag: number, spor: any, tall: number): Brev => ({ navn, dag, part: 'TE', art: 'krav', spor, gjelder: null, tall });
+const s = (navn: string, dag: number, spor: any, gjelder: string, tall: number, varsler?: any): Brev => ({ navn, dag, part: 'BH', art: 'svar', spor, gjelder, tall, varsler });
+const f = (navn: string, dag: number, ja: boolean, gjelder = 'start'): Brev => ({ navn, dag, part: 'BH', art: 'svar', spor: 'forhold', gjelder, resultat: ja ? 'godkjent' : 'avslått' });
+const g = (navn: string, dag: number, spor: any, gjelder: string): Brev => ({ navn, dag, part: 'TE', art: 'aksept', spor, gjelder });
+const V = '33.4';
+const FL: Record<string, Brev[]> = {
+  D01: [k('k', 3, 'frist', 20), f('ja', 18, true), s('s', 18, 'frist', 'k', 10), s('e', 8, 'frist', 'k', 0, { [V]: false })],
+  D02a: [k('k', 3, 'frist', 10), f('ja', 11, true), s('s', 11, 'frist', 'k', 10, { [V]: true }), s('e', 8, 'frist', 'k', 10, { [V]: false })],
+  D02b: [k('k', 3, 'frist', 10), f('ja', 11, true), s('s', 11, 'frist', 'k', 10, { [V]: true }), s('e', 14, 'frist', 'k', 10, { [V]: false })],
+  D03: [k('k', 3, 'vederlag', 500), f('nei', 8, false), s('s', 8, 'vederlag', 'k', 300), f('ja', 18, true), g('g', 11, 'forhold', 'nei')],
+  D04: [k('k', 11, 'vederlag', 500), f('ja', 14, true), s('s', 14, 'vederlag', 'k', 300), k('kf', 6, 'frist', 10)],
+  D05: [k('k', 3, 'vederlag', 500), k('k2', 14, 'vederlag', 200), { navn: 't', dag: 8, part: 'TE', art: 'trekk', spor: 'vederlag', gjelder: 'k' }],
+  D06: [k('k', 3, 'vederlag', 500), f('ja', 8, true), s('300', 8, 'vederlag', 'k', 300), s('400', 5, 'vederlag', 'k', 400)],
+  'D06 steg 4': [k('k', 3, 'vederlag', 500), f('ja', 8, true), s('300', 8, 'vederlag', 'k', 300), s('400', 15, 'vederlag', 'k', 400)],
+  D08: [k('k', 3, 'frist', 10), f('ja', 8, true), s('s', 8, 'frist', 'k', 10), { navn: 'eo', dag: 14, part: 'BH', art: 'ordre', spor: 'forhold', gjelder: null, tall: 10 }, s('e', 5, 'frist', 'k', 10, { [V]: false })],
+  D09: [k('k', 3, 'vederlag', 500), f('ja', 8, true), s('300', 8, 'vederlag', 'k', 300), s('100', 18, 'vederlag', 'k', 100), g('g', 11, 'vederlag', '300')],
+  D10: [k('k', 3, 'frist', 20), f('ja', 6, true), s('s', 6, 'frist', 'k', 10, { [V]: false }), k('k30', 11, 'frist', 30), s('s15', 15, 'frist', 'k30', 15), s('e', 8, 'frist', 'k', 10, { [V]: true })],
+  C1: [k('kv', 3, 'vederlag', 500), k('kf', 3, 'frist', 20), f('ja', 10, true), s('sv', 10, 'vederlag', 'kv', 300, { '34.1.2': true }), s('sf', 10, 'frist', 'kf', 10), s('ev', 5, 'vederlag', 'kv', 100, { '34.1.2': false }), s('ef', 5, 'frist', 'kf', 4, { [V]: false })],
+  C2a: [k('k', 3, 'vederlag', 500), f('ja', 5, true), s('300', 5, 'vederlag', 'k', 300), g('g', 7, 'vederlag', '300'), s('100', 4, 'vederlag', 'k', 100)],
+  C2b: [k('k', 3, 'vederlag', 500), f('ja', 5, true), s('300', 5, 'vederlag', 'k', 300), g('g', 7, 'vederlag', '300'), s('100', 6, 'vederlag', 'k', 100)],
+  C3b: [k('kv', 3, 'vederlag', 500), k('kf', 3, 'frist', 10), f('nei', 5, false), s('sv', 5, 'vederlag', 'kv', 300), s('sf', 5, 'frist', 'kf', 8, { [V]: true }), g('g300', 8, 'vederlag', 'sv'), f('ja', 9, true), g('gnei', 7, 'forhold', 'nei')],
+  V1d: [k('kv', 3, 'vederlag', 500), k('kf', 3, 'frist', 10), f('nei', 5, false), g('g', 7, 'forhold', 'nei'), f('ja', 6, true)],
+  V1e: [k('kv', 3, 'vederlag', 500), k('kf', 3, 'frist', 10), f('nei', 5, false), g('g', 7, 'forhold', 'nei'), f('ja', 9, true)],
+  V2a: [k('kv', 3, 'vederlag', 500), k('kf', 3, 'frist', 10), f('nei', 5, false), s('sv', 5, 'vederlag', 'kv', 300), s('sf', 5, 'frist', 'kf', 8), f('ja', 12, true), s('sv2', 12, 'vederlag', 'kv', 500), g('g', 8, 'forhold', 'nei')],
+  'V3a svaret sist': [k('k20', 3, 'frist', 20), f('ja', 6, true), s('s', 6, 'frist', 'k20', 20, { [V]: false }), k('k25', 4, 'frist', 25), s('hele', 10, 'frist', 'k25', 25)],
+  V3b: [k('k20', 3, 'frist', 20), f('ja', 6, true), s('s', 6, 'frist', 'k20', 20, { [V]: false }), k('k25', 2, 'frist', 25)],
+  V3e: [k('k20', 3, 'frist', 20), f('ja', 6, true), s('s', 6, 'frist', 'k20', 20, { [V]: false }), k('k25', 4, 'frist', 25)],
+};
+for (const [navn, brev] of Object.entries(FL)) {
+  const m2 = vist(les(sortert(brev)));
+  let h: Linje = { linje: [], ved: [] };
+  for (const b of brev) h = leggTil(h, b, 'B');
+  const straks = vist(les(h.linje));
+  const hvem = h.ved[0]?.part ?? 'BH';
+  const q = spoersmaalene(h, hvem, 25);
+  let h2 = h; for (const p of ['TE', 'BH'] as const) h2 = svarStaar(h2, p, 25);
+  const etter = vist(les(h2.linje));
+  console.log(`${navn}\n  modell 2:   ${m2}\n  hovedlinje: ${straks === m2 ? 'det samme' : straks}${h.ved.length ? `  | ved siden av: ${h.ved.map((b) => b.navn)}` : ''}\n  spørres:    ${q.map((x) => `${x.om} (${x.brev.spor})`).join(', ') || 'ingenting'}\n  etterpå:    ${etter === m2 ? 'som modell 2' : etter}`);
+}

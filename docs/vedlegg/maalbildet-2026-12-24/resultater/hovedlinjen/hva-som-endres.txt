@@ -1,0 +1,30 @@
+# ett spor, inntil 4 brev, ett eldre brev lagt til sist: hva som sto, og ble et annet
+    15006  ett eldre brev, sist
+       72  HVA hovedlinjen:   en innsigelse
+      288  HVA hovedlinjen:   et svar på kravet
+      252  HVA hovedlinjen:   kravet
+      132  HVA hovedlinjen:   om kravet står
+      384  HVA hovedlinjen:   svaret på forholdet
+      972  HVA hovedlinjen: noe som sto, endret
+      120  HVA modell 2:   en godtakelse
+      368  HVA modell 2:   en innsigelse
+     1224  HVA modell 2:   et svar på kravet
+     1192  HVA modell 2:   kravet
+      714  HVA modell 2:   om kravet står
+      912  HVA modell 2:   svaret på forholdet
+     3226  HVA modell 2: noe som sto, endret
+# to spor, inntil 4 brev, ett eldre brev lagt til sist: hva som sto, og ble et annet
+    33558  ett eldre brev, sist
+      120  HVA hovedlinjen:   en innsigelse
+      560  HVA hovedlinjen:   et svar på kravet
+     1208  HVA hovedlinjen:   kravet
+      624  HVA hovedlinjen:   om kravet står
+      768  HVA hovedlinjen:   svaret på forholdet
+     2960  HVA hovedlinjen: noe som sto, endret
+      144  HVA modell 2:   en godtakelse
+      480  HVA modell 2:   en innsigelse
+     1968  HVA modell 2:   et svar på kravet
+     2784  HVA modell 2:   kravet
+     1652  HVA modell 2:   om kravet står
+     1668  HVA modell 2:   svaret på forholdet
+     6560  HVA modell 2: noe som sto, endret

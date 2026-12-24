@@ -1,0 +1,76 @@
+/** PRØVE (#3462, trinn 5). Hovedlinjen etter hovedlinjen.md: hva som står på linja og ved siden av, og hva skjemaet spør om. */
+import { type Brev, les, sortert, type Spor, vist } from './leser.ts';
+export type Lesning = 'A' | 'B' | 'C';
+export interface Linje { linje: Brev[]; ved: Brev[] }
+
+/** Lesning B: samme spor, og en godtakelse av avslaget mot kravene, begge veier. */
+const omDetSamme = (b: Brev, l: Brev) =>
+  l.art === 'ordre' || b.spor === l.spor || (b.spor === 'forhold' && b.art === 'aksept') || (l.spor === 'forhold' && l.art === 'aksept');
+
+export function eldre(b: Brev, linje: readonly Brev[], lesning: Lesning): boolean {
+  const nyere = linje.filter((l) => l.dag > b.dag);
+  if (!nyere.length) return false;
+  if (lesning === 'A') return true;
+  if (lesning === 'B') return nyere.some((l) => omDetSamme(b, l));
+  return nyere.some((l) => l.art === 'ordre') || vist(les([...linje, b])) !== vist(les(sortert([...linje, b])));
+}
+/** Setning 2 og 7. Et brev som går inn fordi et nyere svarer på det, leses der datoen sier, ikke rett før svaret. */
+export function leggTil(h: Linje, b: Brev, lesning: Lesning): Linje {
+  if (eldre(b, h.linje, lesning)) return { linje: h.linje, ved: [...h.ved, b] };
+  let linje = h.linje, ved = h.ved;
+  for (let m = b.gjelder; m; ) {
+    const x = ved.find((y) => y.navn === m);
+    if (!x) break;
+    const i = linje.findIndex((y) => y.dag > x.dag);
+    linje = i < 0 ? [...linje, x] : [...linje.slice(0, i), x, ...linje.slice(i)];
+    ved = ved.filter((y) => y !== x); m = x.gjelder;
+  }
+  return { linje: lesning === 'C' ? sortert([...linje, b]) : [...linje, b], ved };
+}
+export interface Spoersmaal { om: 'innsigelsen' | 'tallet i svaret' | 'svaret på forholdet' | 'kravet' | 'kravet er gitt opp' | 'godtakelsen' | 'godtakelsen av avslaget' | 'påberopelsen'; brev: Brev; staar: Brev }
+
+/** Setning 4: standpunktene i et brev ved siden av som avsenderen ikke har sagt noe nyere om på linja, og som ville endret saken. */
+export function spoersmaalene(h: Linje, part: 'TE' | 'BH', dag: number): Spoersmaal[] {
+  const ut: Spoersmaal[] = [];
+  const s = les(h.linje), naa = vist(s);
+  if (s.ordre) return ut;
+  const med = (navn: string | null) => [...h.linje, ...h.ved].find((x) => x.navn === navn);
+  for (const b of h.ved.filter((x) => x.part === part)) {
+    const nyere = (f: (l: Brev) => boolean) => [...h.linje, ...h.ved].some((l) => l !== b && l.part === part && l.dag > b.dag && f(l));
+    const spoer = (om: Spoersmaal['om'], x: Partial<Brev>) => {
+      const staar = { ...b, varsler: undefined, tall: undefined, ...x, navn: `${b.navn}*${ut.length}`, dag } as Brev;
+      if (vist(les([...h.linje, staar])) !== naa) ut.push({ om, brev: b, staar });
+    };
+    if (b.spor === 'forhold') {
+      if (b.art === 'påberopelse') { if (!nyere((l) => l.art === 'påberopelse')) spoer('påberopelsen', {}); }
+      else if (b.art === 'svar') { if (!nyere((l) => l.art === 'svar' && l.gjelder === b.gjelder)) spoer('svaret på forholdet', {}); }
+      else if (s.fsvar?.navn === b.gjelder) spoer('godtakelsen av avslaget', {});
+      else if (med(b.gjelder)?.resultat === 'avslått')
+        for (const spor of ['vederlag', 'frist'] as const) {
+          const k = s[spor].krav;
+          if (k && k.dag <= b.dag && !nyere((l) => l.spor === spor)) spoer('kravet er gitt opp', { art: 'trekk', spor, gjelder: k.navn });
+        }
+      continue;
+    }
+    const spor = b.spor as Spor, t = s[spor];
+    if (b.art === 'krav') { if (!nyere((l) => (l.spor === spor && l.art === 'krav') || (l.spor === 'forhold' && l.art === 'aksept' && s.avslagGodtatt))) spoer('kravet', { tall: b.tall }); }
+    else if (b.art === 'trekk') { if (!nyere((l) => l.spor === spor && l.gjelder !== null)) spoer('kravet er gitt opp', {}); }
+    else if (b.art === 'aksept') { if (!nyere((l) => l.spor === spor)) spoer('godtakelsen', {}); }
+    else {
+      // Alt fra det samme svaret står i ett nytt brev, så tallet og innsigelsen ikke blir to svar.
+      const varsler = Object.fromEntries(Object.entries(b.varsler ?? {}).filter(([v, iTide]) => t.innsigelser.has(v) === iTide && !nyere((l) => l.spor === spor && l.varsler?.[v] !== undefined)));
+      const tallet = t.krav?.navn === b.gjelder && !nyere((l) => l.art === 'svar' && l.gjelder === b.gjelder);
+      const x: Partial<Brev> = { varsler, ...(tallet ? { tall: b.tall } : t.svar ? { gjelder: t.krav!.navn, tall: t.svar.tall } : { gjelder: 'bare varselet' }) };
+      if (Object.keys(varsler).length) spoer('innsigelsen', x);
+      if (tallet) spoer('tallet i svaret', x);
+    }
+  }
+  return ut;
+}
+/** Parten sender et brev og svarer «står» på alt skjemaet spør om. */
+export function svarStaar(h: Linje, part: 'TE' | 'BH', dag: number, teller?: (q: Spoersmaal[]) => void): Linje {
+  const q = spoersmaalene(h, part, dag);
+  teller?.(q);
+  const nye = q.filter((x, i) => !(x.om === 'tallet i svaret' && q[i - 1]?.brev === x.brev)).sort((a, b) => a.brev.dag - b.brev.dag);
+  return { linje: [...h.linje, ...nye.map((x) => x.staar)], ved: h.ved.filter((b) => b.part !== part) };
+}

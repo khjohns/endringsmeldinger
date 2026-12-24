@@ -1,0 +1,57 @@
+/**
+ * PRØVE (#3462, trinn 5). Én leser for begge modellene. Den leser en liste brev i den rekkefølgen den får.
+ * Modell 2 gir den brevene sortert etter dagen, hovedlinjen gir den i sin egen rekkefølge.
+ * Kildene er grunnstrukturen («paa-tvers.png»), svar A om det frafalte kravet og forventninger.md.
+ */
+export type Spor = 'vederlag' | 'frist';
+export interface Brev {
+  navn: string; dag: number; part: 'TE' | 'BH';
+  art: 'påberopelse' | 'krav' | 'svar' | 'aksept' | 'trekk' | 'ordre';
+  spor: 'forhold' | Spor; gjelder: string | null; tall?: number; resultat?: 'avslått' | 'godkjent';
+  /** Det byggherren sier om hvert varsel. Et varsel som ikke er nevnt, er byggherren taus om. */
+  varsler?: Record<string, boolean>;
+}
+export const START: Brev = { navn: 'start', dag: 2, part: 'TE', art: 'påberopelse', spor: 'forhold', gjelder: null };
+export interface Sporet { krav: Brev | null; bort: boolean; svar: Brev | null; godtatt: boolean; innsigelser: Set<string>; svarene: Map<string, Brev> }
+export interface Sak { p: Brev; fsvar: Brev | null; avslagGodtatt: boolean; vederlag: Sporet; frist: Sporet; ordre: Brev | null }
+const tomt = (): Sporet => ({ krav: null, bort: false, svar: null, godtatt: false, innsigelser: new Set(), svarene: new Map() });
+
+export function les(brevene: readonly Brev[]): Sak {
+  const s: Sak = { p: START, fsvar: null, avslagGodtatt: false, vederlag: tomt(), frist: tomt(), ordre: null };
+  for (const b of brevene) {
+    if (s.ordre) break; // Endringsordren stenger saken.
+    if (b.art === 'ordre') { s.ordre = b; continue; }
+    if (b.spor === 'forhold') {
+      if (b.art === 'påberopelse') { s.p = b; s.fsvar = null; s.avslagGodtatt = false; }
+      else if (b.art === 'svar') { if (b.gjelder === s.p.navn) { s.fsvar = b; s.avslagGodtatt = false; } }
+      else if (s.fsvar?.navn === b.gjelder && s.fsvar.resultat === 'avslått') {
+        s.avslagGodtatt = true;
+        for (const t of [s.vederlag, s.frist]) if (t.krav) { t.bort = true; t.godtatt = false; }
+      }
+      continue;
+    }
+    const t = s[b.spor];
+    if (b.art === 'krav') { t.krav = b; t.bort = false; t.svar = null; t.godtatt = false; }
+    else if (b.art === 'svar') {
+      t.svarene.set(b.gjelder!, b);
+      if (t.krav?.navn === b.gjelder) { t.svar = b; t.godtatt = false; }
+      for (const [v, iTide] of Object.entries(b.varsler ?? {})) iTide ? t.innsigelser.delete(v) : t.innsigelser.add(v);
+    } else if (b.art === 'trekk') { if (t.krav?.navn === b.gjelder) { t.bort = true; t.godtatt = false; } }
+    // Godtakelsen gjelder svaret den viser til. Er det byggherrens siste svar på det siste kravet, står kravet, også etter et bortfall.
+    else if (t.svar?.navn === b.gjelder) { t.godtatt = true; t.bort = false; }
+  }
+  return s;
+}
+/** Det partene ser i saken. */
+export function vist(s: Sak): string {
+  if (s.ordre) return `endringsordre ${s.ordre.tall}`;
+  const spor = (t: Sporet) => {
+    if (!t.krav) return '–';
+    if (t.bort) return `falt bort${t.svar ? ` (svar ${t.svar.tall})` : ''}`;
+    const inn = [...t.innsigelser].sort().join('+');
+    if (!t.svar) return `${t.krav.tall} venter${inn ? ` [${inn}]` : ''}`;
+    return `${t.krav.tall}: ${inn ? `nå 0 hvis ${t.svar.tall} [${inn}]` : `nå ${t.svar.tall}`}${t.godtatt ? ' godtatt' : ''}`;
+  };
+  return `forhold ${s.p === START ? '' : 'nytt '}${s.fsvar?.resultat ?? 'ubesvart'}${s.avslagGodtatt ? ' (avslaget godtatt)' : ''} | v ${spor(s.vederlag)} | f ${spor(s.frist)}`;
+}
+export const sortert = (b: readonly Brev[]) => [...b].sort((x, y) => x.dag - y.dag);

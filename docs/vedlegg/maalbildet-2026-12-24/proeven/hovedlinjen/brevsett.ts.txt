@@ -1,0 +1,27 @@
+/** Det tredje brevsettet (#3425) i den felles leseren. A: alt lagt til. B: gjennom løsningen, ett eller to brev lagt til senere. */
+import { readFileSync } from 'node:fs';
+import { type Brev, les, sortert, vist } from './leser.ts';
+import { leggTil, type Lesning, type Linje, spoersmaalene, svarStaar } from './hovedlinjen.ts';
+const alle = JSON.parse(readFileSync(new URL('../f/brevsett-3.json', import.meta.url), 'utf8')) as any[];
+const n: Record<string, Record<string, number>> = {}; const eks: string[] = [];
+for (const f of alle.filter((x) => x.sett !== 'C')) {
+  const brev = f.brev.map((b: any): Brev => ({ ...b, varsler: b.varselet && b.varselet !== 'taust' ? { '33.4': b.varselet === 'i tide' } : {} }));
+  const t = (n[f.sett] ??= {}); const tell = (k: string, x = 1) => (t[k] = (t[k] ?? 0) + x); tell('forløp');
+  const ulikt = new Set<string>();
+  for (const rekke of f.rekker) {
+    const r = rekke.map((x: string) => brev.find((b: Brev) => b.navn === x)!);
+    if (!r.some((x: Brev, i: number) => r.slice(0, i).some((y: Brev) => y.dag > x.dag))) continue;
+    tell('rekkefølger med et eldre brev'); const m2 = vist(les(sortert(brev)));
+    for (const L of ['B', 'C'] as Lesning[]) {
+      let h: Linje = { linje: [], ved: [] }; for (const b of r) h = leggTil(h, b, L);
+      const naa = vist(les(h.linje)); if (naa !== m2) { tell(`${L}: ulik straks`); ulikt.add(L); }
+      if (h.ved.length) tell(`${L}: noe ved siden av`);
+      const q = [...spoersmaalene(h, 'TE', 50), ...spoersmaalene(h, 'BH', 50)]; if (q.length) tell(`${L}: noen spørres`); q.forEach((x) => tell(`${L}: om ${x.om}`));
+      const e = vist(les(svarStaar(svarStaar(h, 'TE', 50), 'BH', 51).linje)); if (e !== m2) { tell(`${L}: ulik etter «står»`); if (L === 'B' && f.sett === 'B' && eks.length < 14) eks.push(`${f.id} ${r.map((b: Brev) => `${b.navn}${b.gjelder ? `→${b.gjelder}` : ''}`).join(' | ')}\n   M2 ${m2}\n   H  ${naa}\n   H etter ${e}`); }
+      if (naa !== m2 && !q.length) tell(`${L}: ulik, ingen spørres`);
+    }
+  }
+  for (const L of ulikt) tell(`${L}: forløp med minst én ulik`);
+}
+for (const [s, t] of Object.entries(n)) { console.log(`# sett ${s}`); for (const [k, v] of Object.entries(t).sort()) console.log(String(v).padStart(6), k); }
+console.log(eks.join('\n'));

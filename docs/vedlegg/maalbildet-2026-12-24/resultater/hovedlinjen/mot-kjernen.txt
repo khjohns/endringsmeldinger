@@ -1,0 +1,132 @@
+=== k-h3
+# hovedlinjen, inntil 3 brev, hvert 1. forløp i det siste laget
+      4  etter «står»: AVVIST frist krav: FORHOLD_AVVIST
+     12  etter «står»: likt
+     16  etter «står»: svar bare på varselet, ikke kjørt
+    503  forløp
+    976  hovedlinjen: likt
+     20  i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      4  i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+     30  i rekkefølge: AVVIST forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      4  i rekkefølge: AVVIST forhold svar: INGEN_SVAR
+      4  i rekkefølge: AVVIST frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+     24  i rekkefølge: AVVIST frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      2  i rekkefølge: ULIKT leseren
+    415  i rekkefølge: likt leseren
+=== k-m3
+# modell2, inntil 3 brev, hvert 1. forløp i det siste laget
+      8  annen rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+      6  annen rekkefølge: ULIKT
+   1194  annen rekkefølge: likt
+    503  forløp
+      2  i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+     12  i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+      3  i rekkefølge: ULIKT leseren
+    486  i rekkefølge: likt leseren
+=== k-dag3
+# dagens, inntil 3 brev, hvert 1. forløp i det siste laget
+      2  annen rekkefølge: AVVIST forhold svar: FEIL_KRAVREFERANSE
+      8  annen rekkefølge: AVVIST forhold svar: INGEN_SVAR
+     24  annen rekkefølge: AVVIST frist svar: FEIL_KRAVREFERANSE
+      8  annen rekkefølge: ULIKT
+    934  annen rekkefølge: likt
+    503  forløp
+     20  i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      4  i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+     30  i rekkefølge: AVVIST forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      4  i rekkefølge: AVVIST forhold svar: INGEN_SVAR
+      4  i rekkefølge: AVVIST frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+     24  i rekkefølge: AVVIST frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      2  i rekkefølge: ULIKT leseren
+    415  i rekkefølge: likt leseren
+=== k-h4-0
+# hovedlinjen, inntil 4 brev, hvert 24. forløp i det siste laget
+      2  etter «står»: AVVIST frist svar: FORHOLD_AVVIST
+     47  etter «står»: likt
+     49  etter «står»: svar bare på varselet, ikke kjørt
+    264  forløp
+   1569  hovedlinjen: likt
+     15  i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      4  i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+      1  i rekkefølge: AVVIST forhold svar: FEIL_SVARREFERANSE
+     21  i rekkefølge: AVVIST forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      2  i rekkefølge: AVVIST forhold svar: INGEN_SVAR
+      7  i rekkefølge: AVVIST frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      7  i rekkefølge: AVVIST frist svar: ALLEREDE_SVART
+      1  i rekkefølge: AVVIST frist svar: FORHOLD_AVVIST
+     33  i rekkefølge: AVVIST frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      5  i rekkefølge: AVVIST frist svar: INGEN_SVAR
+    168  i rekkefølge: likt leseren
+=== k-h4-7
+# hovedlinjen, inntil 4 brev, hvert 24. forløp i det siste laget
+      2  etter «står»: AVVIST frist svar: FORHOLD_AVVIST
+      2  etter «står»: KASTET frist_varsel_ok: mangler (punkt 33.4)
+     57  etter «står»: likt
+     60  etter «står»: svar bare på varselet, ikke kjørt
+    263  forløp
+   1640  hovedlinjen: likt
+     11  i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      5  i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+     20  i rekkefølge: AVVIST forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      3  i rekkefølge: AVVIST forhold svar: INGEN_SVAR
+      7  i rekkefølge: AVVIST frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      5  i rekkefølge: AVVIST frist svar: ALLEREDE_SVART
+     34  i rekkefølge: AVVIST frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      2  i rekkefølge: AVVIST frist svar: INGEN_SVAR
+    176  i rekkefølge: likt leseren
+=== k-m4-0
+# modell2, inntil 4 brev, hvert 24. forløp i det siste laget
+     12  annen rekkefølge, avvist også i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+     42  annen rekkefølge, avvist også i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+     34  annen rekkefølge, avvist også i rekkefølge: AVVIST frist svar: ALLEREDE_SVART
+     26  annen rekkefølge, avvist også i rekkefølge: ULIKT
+    143  annen rekkefølge, avvist også i rekkefølge: likt
+   2207  annen rekkefølge: likt
+    264  forløp
+      4  i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+      9  i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+     17  i rekkefølge: AVVIST frist svar: ALLEREDE_SVART
+      1  i rekkefølge: ULIKT leseren
+    233  i rekkefølge: likt leseren
+=== k-m4-7
+# modell2, inntil 4 brev, hvert 24. forløp i det siste laget
+      9  annen rekkefølge, avvist også i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+     76  annen rekkefølge, avvist også i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+     28  annen rekkefølge, avvist også i rekkefølge: AVVIST frist svar: ALLEREDE_SVART
+     13  annen rekkefølge, avvist også i rekkefølge: ULIKT
+    206  annen rekkefølge, avvist også i rekkefølge: likt
+      1  annen rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+   2173  annen rekkefølge: likt
+    263  forløp
+      3  i rekkefølge: AVVIST forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN
+     13  i rekkefølge: AVVIST forhold svar: ALLEREDE_SVART
+     14  i rekkefølge: AVVIST frist svar: ALLEREDE_SVART
+    233  i rekkefølge: likt leseren
+=== bk-h-0
+     3  hovedlinjen: AVVIST frist krav: FORHOLD_AVVIST
+   946  hovedlinjen: likt
+     8  i rekkefølge: AVVIST frist krav: FORHOLD_AVVIST
+     6  i rekkefølge: AVVIST frist svar: FORHOLD_AVVIST
+     6  i rekkefølge: AVVIST vederlag krav: FORHOLD_AVVIST
+     4  i rekkefølge: AVVIST vederlag svar: FORHOLD_AVVIST
+   452  i rekkefølge: likt
+=== bk-h-1
+     3  hovedlinjen: AVVIST vederlag krav: FORHOLD_AVVIST
+  1016  hovedlinjen: likt
+     5  i rekkefølge: AVVIST frist krav: FORHOLD_AVVIST
+     8  i rekkefølge: AVVIST frist svar: FORHOLD_AVVIST
+     7  i rekkefølge: AVVIST vederlag krav: FORHOLD_AVVIST
+     5  i rekkefølge: AVVIST vederlag svar: FORHOLD_AVVIST
+   450  i rekkefølge: likt
+=== bk-m-0
+     3  annen rekkefølge: AVVIST frist krav: FORHOLD_AVVIST
+   968  annen rekkefølge: likt
+    10  i rekkefølge: AVVIST frist krav: FORHOLD_AVVIST
+     8  i rekkefølge: AVVIST vederlag krav: FORHOLD_AVVIST
+   464  i rekkefølge: likt
+=== bk-m-1
+     3  annen rekkefølge: AVVIST vederlag krav: FORHOLD_AVVIST
+  1064  annen rekkefølge: likt
+     5  i rekkefølge: AVVIST frist krav: FORHOLD_AVVIST
+     8  i rekkefølge: AVVIST vederlag krav: FORHOLD_AVVIST
+   474  i rekkefølge: likt

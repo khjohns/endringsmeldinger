@@ -20,3 +20,12 @@ Skrevet 24.12.2026, før noe om hovedlinjen ble kjørt (#3462). Den er min utfyl
 | **A** | det siste brevet i saken |
 | **B** | det siste brevet i samme spor. Brev om forholdet sammenlignes også med kravene når de får dem til å falle bort, og omvendt |
 | **C** | et brev der rekkefølgen har noe å si: Saken blir en annen om brevet leses sist enn om det leses der datoen sier |
+
+## Rettet etter kjøringen
+
+- **Setning 7:** Brevet som går inn, leses der datoen sier, og ikke rett før svaret. Ellers erstatter det noe nyere.
+- **Setning 4:** Skjemaet spør om hvert krav for seg når brevet godtar avslaget på forholdet.
+- **Setning 10:** Merknaden vises bare når avsenderen har noe å svare på.
+- **Ny:** Når brevet legges til, tilbyr løsningen å sende det nye brevet med en gang.
+
+Begrunnelsen står i [resultatet](hovedlinjen-resultat.md).
