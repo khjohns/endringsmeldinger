@@ -367,7 +367,9 @@ Navnet på basen står i `main.bicep`, så kopien får navnet til basen den erst
 
 5. Start versjonen som passer til basen. Kjører den forrige versjonen fortsatt som nyeste
    revisjon, fordi utrullingen stoppet før Bicep, aktiveres den igjen. Ellers brukes
-   «Bytte tilbake til den forrige versjonen av løsningen».
+   «Bytte tilbake til den forrige versjonen av løsningen». Skal en versjon kjøre som er nyere enn
+   tidspunktet basen er gjenopprettet til, rulles den ut på nytt, så migreringen kjøres. Serveren
+   ser ikke selv om prosedyrene i basen er eldre.
 
    ```sh
    az containerapp revision activate --name <app> --resource-group <ressursgruppe> --revision <forrige revisjon>

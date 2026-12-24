@@ -12,8 +12,9 @@ Vakten sammenlikner derfor HEAD med BASE i git, for hver mappe i MAPPER:
 - ingen to filer i HEAD har samme versjon;
 - en ny fil i database/migrasjoner/ som heter …_tillegg.sql, bare legger til
   (DL-U16, formene står i tilleggsregel.py);
-- en ny fil definerer ikke et objekt som har en fil i database/objekter/, fordi
-  runneren gir basen teksten i den fila etter migrasjonene (DL-U22);
+- en ny fil definerer ikke en prosedyre eller trigger, eller et annet objekt som har
+  en fil i database/objekter/. Etter migrasjonene gir runneren basen teksten i filene
+  der og sletter det som ikke har fil og ikke er bundet (DL-U22);
 - fra FOERSTE_EKTE_SAK heter hver ny fil i database/migrasjoner/ …_tillegg.sql
   eller …_fjerning.sql (DL-U16, `.claude/rules/database.md`).
 
@@ -33,7 +34,7 @@ MAPPER = ("database/migrasjoner",)
 FILNAVN = re.compile(r"^(\d{14})_[a-z0-9_]+\.sql$")
 OBJEKTER = "database/objekter"
 DEFINISJON = re.compile(
-    r"^\s*(?:CREATE(?:\s+OR\s+ALTER)?|ALTER)\s+(?:PROC(?:EDURE)?|FUNCTION|TRIGGER|VIEW)\s+([\w.\[\]]+)",
+    r"^\s*(?:CREATE(?:\s+OR\s+ALTER)?|ALTER)\s+(PROC(?:EDURE)?|FUNCTION|TRIGGER|VIEW)\s+([\w.\[\]]+)",
     re.MULTILINE | re.IGNORECASE,
 )
 # Den siste versjonen i database/migrasjoner/ før første ekte sak. None til den
@@ -69,13 +70,17 @@ def innhold(mappe: str, navn: str) -> str:
 
 
 def objekter_med_fil(mappe: str, navn: str) -> list[str]:
-    """Objektene den nye fila `navn` definerer, som har sin egen fil."""
+    """Objektene den nye fila `navn` definerer, som skal stå i sin egen fil. Noe kan være
+    bundet til en funksjon eller visning, men ikke til en prosedyre eller trigger."""
     med_fil = filer("HEAD", OBJEKTER)
-    definert = {re.sub(r"[\[\]]", "", n).lower() for n in DEFINISJON.findall(innhold(mappe, navn))}
+    definert = {
+        (re.sub(r"[\[\]]", "", n).lower(), art.upper())
+        for art, n in DEFINISJON.findall(innhold(mappe, navn))
+    }
     return [
-        f"{mappe}/{navn} definerer {objekt}. Endre {OBJEKTER}/{objekt}.sql i stedet."
-        for objekt in sorted(definert)
-        if f"{objekt}.sql" in med_fil
+        f"{mappe}/{navn} definerer {objekt}. Skriv det i {OBJEKTER}/{objekt}.sql i stedet."
+        for objekt, art in sorted(definert)
+        if art not in ("FUNCTION", "VIEW") or f"{objekt}.sql" in med_fil
     ]
 
 

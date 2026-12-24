@@ -36,7 +36,8 @@ fra migrasjonsfiler er den dokumenterte årsaken til flere feilklassifiserte fun
   Blir en funksjon med fil bundet til noe, slettes fila i den samme PR-en.
 
 `server/tester/objekter.test.ts` krever at hvert objekt i basen har en fil eller er
-bundet, og migrasjonsvakten avviser en ny migrasjon som definerer et objekt med fil.
+bundet, og migrasjonsvakten avviser en ny migrasjon som definerer en prosedyre, en
+trigger eller et annet objekt med fil.
 Serveren kontrollerer ikke objektene ved oppstart, bare historikken. Utrullingen
 stopper når migreringen feiler, før bildene byttes.
 
