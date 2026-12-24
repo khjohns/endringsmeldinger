@@ -1,0 +1,14 @@
+--- a/kjerne/utledning/bortfallet.ts
++++ b/kjerne/utledning/bortfallet.ts
+@@ -182,9 +182,9 @@
+     return [...svareneI(s), ...s.svarPaaVarsler];
+   });
+   for (const a of nye) {
+-    const besvartSenere = (id: string) => svarene.some((s) => svaretGjelder(s, id) && senere(a, s));
++    const _besvartSenere = (id: string) => svarene.some((s) => svaretGjelder(s, id) && senere(a, s));
+     for (const e of saken)
+-      if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) bort(e.id, a);
++      if (omfatter(a, e) && !senere(a, e)) bort(e.id, a);
+     for (const f of a.spor === 'forhold' ? u.spor.frist.foresporsler : [])
+       if (!foerDagen(a.sendt, f.sendt)) bort(f.foresporsel, a);
+   }

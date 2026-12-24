@@ -1,0 +1,632 @@
+Modellen på bd75c36
+┌─────────┬────────┬────────┬───────┬────────┬──────┬──────────────────┬──────────────────┬──────────────────────┬───────────────────────┐
+│ (index) │ forløp │ svarer │ enige │ uenige │ åpne │ åpne, samme svar │ åpne, ulikt svar │ modellen er uavklart │ ulikt i en rekkefølge │
+├─────────┼────────┼────────┼───────┼────────┼──────┼──────────────────┼──────────────────┼──────────────────────┼───────────────────────┤
+│ A       │ 1500   │ 1411   │ 1411  │ 0      │ 89   │ 89               │ 0                │ 0                    │ 0                     │
+│ B       │ 1500   │ 1426   │ 1396  │ 30     │ 74   │ 74               │ 0                │ 0                    │ 0                     │
+│ C       │ 600    │ 352    │ 350   │ 2      │ 248  │ 107              │ 141              │ 137                  │ 0                     │
+└─────────┴────────┴────────┴───────┴────────┴──────┴──────────────────┴──────────────────┴──────────────────────┴───────────────────────┘
+34  C åpen (to ulike utsagn samme dag): forhold.svar
+    1-C12
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      3: forhold: avslått 3/2 → start
+      5: frist: krav 5/3 (105)
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+    1-C32
+      3: frist: krav 3/0 (103)
+      3: forhold: godkjent 3/1 → start
+      3: vederlag: krav 3/2 (103000)
+      3: forhold: avslått 3/3 → start
+      5: frist: svar 5/4 → frist: krav 3/0 (25) [i tide]
+      5: vederlag: svar 5/5 → vederlag: krav 3/2 (25000)
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+30  B svarer: bortfalt
+    1-B22
+      3: forhold: godkjent 3 → start
+      6: frist: krav 6 (106)
+      7: frist: krav 7 (107)
+      10: frist: krav 10 (110)
+      12: forhold: avslått 12 → start
+      14: frist: trekk 14 → frist: krav 10
+      bortfalt: målingen ["frist: krav 10","frist: krav 6","frist: krav 7"], modellen ["frist: krav 10"]
+    1-B27
+      3: frist: krav 3 (103)
+      6: frist: krav 6 (106)
+      7: vederlag: krav 7 (107000)
+      8: forhold: avslått 8 → start
+      11: frist: trekk 11 → frist: krav 6
+      bortfalt: målingen ["frist: krav 3","frist: krav 6"], modellen ["frist: krav 6"]
+26  C åpen (to ulike utsagn samme dag): vederlag.krav
+    1-C20
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      5: vederlag: krav 5/2 (105000)
+      5: vederlag: krav 5/3 (105000)
+      vederlag.krav: målingen "vederlag: krav 5/3", modellen "ikke avklart"
+    1-C69
+      3: vederlag: krav 3/0 (103000)
+      4: forhold: godkjent 4/1 → start
+      4: vederlag: krav 4/2 (104000)
+      4: vederlag: krav 4/3 (104000)
+      vederlag.krav: målingen "vederlag: krav 4/3", modellen "ikke avklart"
+20  C åpen (to ulike utsagn samme dag): frist.krav
+    1-C14
+      3: vederlag: krav 3/0 (103000)
+      4: vederlag: svar 4/1 → vederlag: krav 3/0 (24000)
+      4: vederlag: svar 4/2 → vederlag: krav 3/0 (103000)
+      4: frist: krav 4/3 (104)
+      4: frist: krav 4/4 (104)
+      5: vederlag: krav 5/5 (105000)
+      frist.krav: målingen "frist: krav 4/4", modellen "ikke avklart"
+    1-C16
+      3: forhold: godkjent 3/0 → start
+      4: frist: krav 4/1 (104)
+      4: frist: krav 4/2 (104)
+      4: vederlag: krav 4/3 (104000)
+      5: vederlag: krav 5/4 (105000)
+      5: forhold: avslått 5/5 → start
+      frist.krav: målingen "frist: krav 4/2", modellen "ikke avklart"
+8  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart
+    1-C45
+      3: vederlag: krav 3/0 (103000)
+      3: vederlag: krav 3/1 (103000)
+      5: forhold: godkjent 5/2 → start
+      5: vederlag: svar 5/3 → vederlag: krav 3/1 (25000)
+      6: frist: krav 6/4 (106)
+      7: frist: svar 7/5 → frist: krav 6/4 (27) [for sent]
+      vederlag.krav: målingen "vederlag: krav 3/1", modellen "ikke avklart"
+      vederlag.svart: målingen 25000, modellen null
+    1-C170
+      3: frist: krav 3/0 (103)
+      5: vederlag: krav 5/1 (105000)
+      5: forhold: avslått 5/2 → start
+      5: vederlag: krav 5/3 (105000)
+      6: vederlag: svar 6/4 → vederlag: krav 5/3 (26000)
+      6: vederlag: svar 6/5 → vederlag: krav 5/3 (26000)
+      vederlag.krav: målingen "vederlag: krav 5/3", modellen "ikke avklart"
+      vederlag.svart: målingen 26000, modellen null
+6  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, vederlag.enige
+    1-C22
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      3: vederlag: krav 3/2 (103000)
+      3: frist: krav 3/3 (103)
+      3: vederlag: svar 3/4 → vederlag: krav 3/2 (103000)
+      vederlag.krav: målingen "vederlag: krav 3/2", modellen "ikke avklart"
+      vederlag.svart: målingen 103000, modellen null
+      vederlag.enige: målingen 103000, modellen null
+    1-C56
+      3: forhold: avslått 3/0 → start
+      5: vederlag: krav 5/1 (105000)
+      5: vederlag: krav 5/2 (105000)
+      6: forhold: godkjent 6/3 → start
+      7: vederlag: svar 7/4 → vederlag: krav 5/2 (105000)
+      vederlag.krav: målingen "vederlag: krav 5/2", modellen "ikke avklart"
+      vederlag.svart: målingen 105000, modellen null
+      vederlag.enige: målingen 105000, modellen null
+4  C åpen (to ulike utsagn samme dag): frist.krav, frist.svart
+    1-C171
+      3: forhold: avslått 3/0 → start
+      5: frist: krav 5/1 (105)
+      5: frist: svar 5/2 → frist: krav 5/1 (25) [i tide]
+      5: frist: krav 5/3 (105)
+      7: frist: svar 7/4 → frist: krav 5/3 (27) [taust]
+      frist.krav: målingen "frist: krav 5/3", modellen "ikke avklart"
+      frist.svart: målingen 27, modellen null
+    2-C88
+      3: frist: krav 3/0 (103)
+      5: frist: krav 5/1 (105)
+      5: vederlag: krav 5/2 (105000)
+      5: forhold: godkjent 5/3 → start
+      5: frist: krav 5/4 (105)
+      5: frist: svar 5/5 → frist: krav 5/4 (25) [taust]
+      frist.krav: målingen "frist: krav 5/4", modellen "ikke avklart"
+      frist.svart: målingen 25, modellen null
+4  C åpen (to ulike utsagn samme dag): frist.svart, frist.enige
+    1-C181
+      3: frist: krav 3/0 (103)
+      5: frist: svar 5/1 → frist: krav 3/0 (25) [i tide]
+      5: frist: svar 5/2 → frist: krav 3/0 (103) [i tide]
+      5: forhold: godkjent 5/3 → start
+      frist.svart: målingen 103, modellen "ikke avklart"
+      frist.enige: målingen 103, modellen null
+    2-C109
+      3: frist: krav 3/0 (103)
+      5: frist: svar 5/1 → frist: krav 3/0 (25) [i tide]
+      5: frist: aksept 5/2 → frist: svar 5/1
+      5: frist: svar 5/3 → frist: krav 3/0 (103) [i tide]
+      6: vederlag: krav 6/4 (106000)
+      frist.svart: målingen 103, modellen "ikke avklart"
+      frist.enige: målingen 103, modellen null
+4  C åpen (to ulike utsagn samme dag): vederlag.svart, vederlag.enige
+    2-C25
+      3: vederlag: krav 3/0 (103000)
+      5: vederlag: svar 5/1 → vederlag: krav 3/0 (25000)
+      5: vederlag: svar 5/2 → vederlag: krav 3/0 (103000)
+      7: forhold: avslått 7/3 → start
+      7: frist: krav 7/4 (107)
+      vederlag.svart: målingen 103000, modellen "ikke avklart"
+      vederlag.enige: målingen 103000, modellen null
+    2-C143
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      4: vederlag: svar 4/2 → vederlag: krav 3/1 (24000)
+      4: vederlag: svar 4/3 → vederlag: krav 3/1 (103000)
+      vederlag.svart: målingen 103000, modellen "ikke avklart"
+      vederlag.enige: målingen 103000, modellen null
+3  C åpen (to ulike utsagn samme dag): frist.krav, frist.svart, innsigelse
+    1-C123
+      3: forhold: godkjent 3/0 → start
+      5: frist: krav 5/1 (105)
+      5: frist: krav 5/2 (105)
+      5: frist: svar 5/3 → frist: krav 5/2 (105) [for sent]
+      frist.krav: målingen "frist: krav 5/2", modellen "ikke avklart"
+      frist.svart: målingen 105, modellen null
+      innsigelse: målingen "åpen", modellen null
+    2-C79
+      3: frist: krav 3/0 (103)
+      3: frist: krav 3/1 (103)
+      4: frist: svar 4/2 → frist: krav 3/1 (24) [for sent]
+      6: forhold: godkjent 6/3 → start
+      6: frist: svar 6/4 → frist: krav 3/1 (26) [taust]
+      frist.krav: målingen "frist: krav 3/1", modellen "ikke avklart"
+      frist.svart: målingen 26, modellen null
+      innsigelse: målingen "åpen", modellen null
+3  C åpen (to ulike utsagn samme dag): frist.krav, frist.svart, frist.enige
+    2-C132
+      3: frist: krav 3/0 (103)
+      3: frist: krav 3/1 (103)
+      3: frist: svar 3/2 → frist: krav 3/1 (103) [taust]
+      3: vederlag: krav 3/3 (103000)
+      5: forhold: avslått 5/4 → start
+      7: vederlag: svar 7/5 → vederlag: krav 3/3 (27000)
+      frist.krav: målingen "frist: krav 3/1", modellen "ikke avklart"
+      frist.svart: målingen 103, modellen null
+      frist.enige: målingen 103, modellen null
+    2-C144
+      3: frist: krav 3/0 (103)
+      3: frist: krav 3/1 (103)
+      4: frist: svar 4/2 → frist: krav 3/1 (103) [i tide]
+      6: forhold: godkjent 6/3 → start
+      8: vederlag: krav 8/4 (108000)
+      frist.krav: målingen "frist: krav 3/1", modellen "ikke avklart"
+      frist.svart: målingen 103, modellen null
+      frist.enige: målingen 103, modellen null
+2  C åpen (to ulike utsagn samme dag): frist.enige
+    1-C75
+      3: frist: krav 3/0 (103)
+      5: frist: svar 5/1 → frist: krav 3/0 (25) [taust]
+      5: frist: aksept 5/2 → frist: svar 5/1
+      5: forhold: godkjent 5/3 → start
+      5: frist: svar 5/4 → frist: krav 3/0 (25) [i tide]
+      frist.enige: målingen null, modellen 25
+    2-C130
+      3: vederlag: krav 3/0 (103000)
+      3: frist: krav 3/1 (103)
+      3: frist: svar 3/2 → frist: krav 3/1 (23) [taust]
+      3: forhold: avslått 3/3 → start
+      3: frist: aksept 3/4 → frist: svar 3/2
+      3: frist: svar 3/5 → frist: krav 3/1 (23) [taust]
+      frist.enige: målingen null, modellen 23
+2  C åpen (to ulike utsagn samme dag): frist.krav, forhold.svar
+    1-C101
+      3: forhold: godkjent 3/0 → start
+      4: frist: krav 4/1 (104)
+      4: forhold: avslått 4/2 → start
+      4: frist: krav 4/3 (104)
+      4: forhold: godkjent 4/4 → start
+      frist.krav: målingen "frist: krav 4/3", modellen "ikke avklart"
+      forhold.svar: målingen "godkjent", modellen "ikke avklart hva som gjelder"
+    3-C120
+      3: frist: krav 3/0 (103)
+      3: forhold: avslått 3/1 → start
+      3: forhold: godkjent 3/2 → start
+      3: frist: krav 3/3 (103)
+      frist.krav: målingen "frist: krav 3/3", modellen "ikke avklart"
+      forhold.svar: målingen "godkjent", modellen "ikke avklart hva som gjelder"
+2  C åpen (to ulike utsagn samme dag): frist.krav, innsigelse
+    1-C129
+      3: frist: krav 3/0 (103)
+      3: frist: krav 3/1 (103)
+      3: frist: svar 3/2 → frist: krav 3/1 (103) [for sent]
+      3: frist: krav 3/3 (103)
+      frist.krav: målingen "frist: krav 3/3", modellen "ikke avklart"
+      innsigelse: målingen "åpen", modellen null
+    3-C106
+      3: forhold: godkjent 3/0 → start
+      3: frist: krav 3/1 (103)
+      3: frist: svar 3/2 → frist: krav 3/1 (103) [for sent]
+      4: frist: krav 4/3 (104)
+      4: frist: krav 4/4 (104)
+      frist.krav: målingen "frist: krav 4/4", modellen "ikke avklart"
+      innsigelse: målingen "åpen", modellen null
+2  C åpen (to ulike utsagn samme dag): forhold.svar, forhold.avslagetGodtatt
+    1-C137
+      3: forhold: godkjent 3/0 → start
+      3: forhold: avslått 3/1 → start
+      3: forhold: godkjent 3/2 → start
+      3: forhold: avslått 3/3 → start
+      3: forhold: aksept 3/4 → forhold: avslått 3/3
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+      forhold.avslagetGodtatt: målingen true, modellen false
+    3-C108
+      3: forhold: godkjent 3/0 → start
+      3: forhold: avslått 3/1 → start
+      3: forhold: aksept 3/2 → forhold: avslått 3/1
+      4: frist: krav 4/3 (104)
+      4: vederlag: krav 4/4 (104000)
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+      forhold.avslagetGodtatt: målingen true, modellen false
+2  C åpen (to ulike utsagn samme dag): vederlag.krav, frist.krav
+    1-C185
+      3: vederlag: krav 3/0 (103000)
+      3: frist: krav 3/1 (103)
+      3: vederlag: svar 3/2 → vederlag: krav 3/0 (103000)
+      3: frist: krav 3/3 (103)
+      3: vederlag: krav 3/4 (103000)
+      vederlag.krav: målingen "vederlag: krav 3/4", modellen "ikke avklart"
+      frist.krav: målingen "frist: krav 3/3", modellen "ikke avklart"
+    2-C172
+      3: forhold: avslått 3/0 → start
+      4: vederlag: krav 4/1 (104000)
+      4: vederlag: krav 4/2 (104000)
+      4: frist: krav 4/3 (104)
+      4: frist: krav 4/4 (104)
+      vederlag.krav: målingen "vederlag: krav 4/2", modellen "ikke avklart"
+      frist.krav: målingen "frist: krav 4/4", modellen "ikke avklart"
+2  C åpen (to ulike utsagn samme dag; byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): vederlag.krav, vederlag.svart, bortfalt, forhold.svar, forhold.avslagetGodtatt
+    2-C20
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      3: vederlag: svar 3/2 → vederlag: krav 3/1 (23000)
+      3: forhold: avslått 3/3 → start
+      3: forhold: aksept 3/4 → forhold: avslått 3/3
+      vederlag.krav: målingen null, modellen "vederlag: krav 3/1"
+      vederlag.svart: målingen null, modellen 23000
+      bortfalt: målingen ["vederlag: krav 3/1"], modellen []
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+      forhold.avslagetGodtatt: målingen true, modellen false
+    2-C200
+      3: forhold: godkjent 3/0 → start
+      3: forhold: avslått 3/1 → start
+      3: vederlag: krav 3/2 (103000)
+      4: forhold: aksept 4/3 → forhold: avslått 3/1
+      6: vederlag: svar 6/4 → vederlag: krav 3/2 (26000)
+      vederlag.krav: målingen null, modellen "vederlag: krav 3/2"
+      vederlag.svart: målingen null, modellen 26000
+      bortfalt: målingen ["vederlag: krav 3/2"], modellen []
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+      forhold.avslagetGodtatt: målingen true, modellen false
+2  C åpen (to ulike utsagn samme dag): vederlag.krav, forhold.svar
+    2-C84
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      3: vederlag: krav 3/2 (103000)
+      3: forhold: avslått 3/3 → start
+      vederlag.krav: målingen "vederlag: krav 3/2", modellen "ikke avklart"
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+    3-C76
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      3: vederlag: svar 3/2 → vederlag: krav 3/1 (103000)
+      3: forhold: avslått 3/3 → start
+      3: vederlag: krav 3/4 (103000)
+      vederlag.krav: målingen "vederlag: krav 3/4", modellen "ikke avklart"
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+2  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, forhold.svar
+    2-C133
+      3: frist: krav 3/0 (103)
+      5: vederlag: krav 5/1 (105000)
+      5: vederlag: krav 5/2 (105000)
+      7: forhold: avslått 7/3 → start
+      7: vederlag: svar 7/4 → vederlag: krav 5/2 (27000)
+      7: forhold: godkjent 7/5 → start
+      vederlag.krav: målingen "vederlag: krav 5/2", modellen "ikke avklart"
+      vederlag.svart: målingen 27000, modellen null
+      forhold.svar: målingen "godkjent", modellen "ikke avklart hva som gjelder"
+    3-C142
+      3: forhold: avslått 3/0 → start
+      3: forhold: godkjent 3/1 → start
+      3: vederlag: krav 3/2 (103000)
+      3: vederlag: svar 3/3 → vederlag: krav 3/2 (103000)
+      3: vederlag: krav 3/4 (103000)
+      5: vederlag: svar 5/5 → vederlag: krav 3/4 (25000)
+      vederlag.krav: målingen "vederlag: krav 3/4", modellen "ikke avklart"
+      vederlag.svart: målingen 25000, modellen null
+      forhold.svar: målingen "godkjent", modellen "ikke avklart hva som gjelder"
+2  C åpen (to ulike utsagn samme dag): innsigelse
+    2-C141
+      3: vederlag: krav 3/0 (103000)
+      5: frist: krav 5/1 (105)
+      5: frist: svar 5/2 → frist: krav 5/1 (25) [i tide]
+      5: frist: svar 5/3 → frist: krav 5/1 (25) [for sent]
+      7: vederlag: svar 7/4 → vederlag: krav 3/0 (103000)
+      innsigelse: målingen "åpen", modellen "ikke avklart hva som gjelder"
+    3-C46
+      3: frist: krav 3/0 (103)
+      3: frist: svar 3/1 → frist: krav 3/0 (23) [i tide]
+      5: frist: krav 5/2 (105)
+      5: frist: svar 5/3 → frist: krav 5/2 (25) [for sent]
+      5: frist: svar 5/4 → frist: krav 5/2 (25) [i tide]
+      5: forhold: avslått 5/5 → start
+      innsigelse: målingen null, modellen "ikke avklart hva som gjelder"
+1  C åpen (to ulike utsagn samme dag; beløpet er godtatt mens innsigelsen er åpen (utkast 9 endrer dagens regel)): vederlag.krav
+    1-C39
+      3: vederlag: krav 3/0 (103000)
+      3: frist: krav 3/1 (103)
+      3: frist: svar 3/2 → frist: krav 3/1 (23) [for sent]
+      3: frist: aksept 3/3 → frist: svar 3/2
+      3: vederlag: krav 3/4 (103000)
+      3: forhold: godkjent 3/5 → start
+      vederlag.krav: målingen "vederlag: krav 3/4", modellen "ikke avklart"
+1  C åpen (to ulike utsagn samme dag; beløpet er godtatt mens innsigelsen er åpen (utkast 9 endrer dagens regel)): forhold.svar
+    1-C149
+      3: frist: krav 3/0 (103)
+      4: frist: svar 4/1 → frist: krav 3/0 (24) [for sent]
+      4: frist: aksept 4/2 → frist: svar 4/1
+      6: forhold: godkjent 6/3 → start
+      6: forhold: avslått 6/4 → start
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+1  C svarer: bortfalt
+    1-C150
+      3: forhold: avslått 3/0 → start
+      4: frist: krav 4/1 (104)
+      6: forhold: aksept 6/2 → forhold: avslått 3/0
+      6: forhold: påberopelse 6/3
+      8: frist: krav 8/4 (108)
+      bortfalt: målingen [], modellen ["frist: krav 4/1"]
+1  C åpen (to ulike utsagn samme dag): frist.svart
+    1-C195
+      3: frist: krav 3/0 (103)
+      4: vederlag: krav 4/1 (104000)
+      4: frist: krav 4/2 (104)
+      5: frist: svar 5/3 → frist: krav 4/2 (25) [for sent]
+      5: vederlag: svar 5/4 → vederlag: krav 4/1 (25000)
+      5: frist: svar 5/5 → frist: krav 4/2 (104) [taust]
+      frist.svart: målingen 104, modellen "ikke avklart"
+1  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, frist.krav, bortfalt, forhold.svar, forhold.avslagetGodtatt
+    2-C30
+      3: forhold: godkjent 3/0 → start
+      3: forhold: avslått 3/1 → start
+      4: vederlag: krav 4/2 (104000)
+      6: vederlag: svar 6/3 → vederlag: krav 4/2 (26000)
+      6: frist: krav 6/4 (106)
+      8: forhold: aksept 8/5 → forhold: avslått 3/1
+      vederlag.krav: målingen null, modellen "vederlag: krav 4/2"
+      vederlag.svart: målingen null, modellen 26000
+      frist.krav: målingen null, modellen "frist: krav 6/4"
+      bortfalt: målingen ["frist: krav 6/4","vederlag: krav 4/2"], modellen []
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+      forhold.avslagetGodtatt: målingen true, modellen false
+1  C åpen (to ulike utsagn samme dag; byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): vederlag.krav, vederlag.svart, vederlag.enige, bortfalt
+    2-C44
+      3: forhold: godkjent 3/0 → start
+      3: forhold: avslått 3/1 → start
+      5: forhold: aksept 5/2 → forhold: avslått 3/1
+      5: vederlag: krav 5/3 (105000)
+      6: vederlag: svar 6/4 → vederlag: krav 5/3 (105000)
+      7: forhold: påberopelse 7/5
+      vederlag.krav: målingen null, modellen "vederlag: krav 5/3"
+      vederlag.svart: målingen null, modellen 105000
+      vederlag.enige: målingen null, modellen 105000
+      bortfalt: målingen ["vederlag: krav 5/3"], modellen []
+1  C åpen (to ulike utsagn samme dag; byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): frist.krav, frist.svart, frist.enige, bortfalt
+    2-C66
+      3: forhold: godkjent 3/0 → start
+      3: forhold: avslått 3/1 → start
+      3: frist: krav 3/2 (103)
+      3: forhold: aksept 3/3 → forhold: avslått 3/1
+      3: frist: svar 3/4 → frist: krav 3/2 (103) [taust]
+      4: forhold: godkjent 4/5 → start
+      frist.krav: målingen null, modellen "frist: krav 3/2"
+      frist.svart: målingen null, modellen 103
+      frist.enige: målingen null, modellen 103
+      bortfalt: målingen ["frist: krav 3/2"], modellen []
+1  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, bortfalt, forhold.svar, forhold.avslagetGodtatt
+    2-C151
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      3: vederlag: svar 3/2 → vederlag: krav 3/1 (23000)
+      3: forhold: avslått 3/3 → start
+      4: forhold: aksept 4/4 → forhold: avslått 3/3
+      vederlag.krav: målingen null, modellen "vederlag: krav 3/1"
+      vederlag.svart: målingen null, modellen 23000
+      bortfalt: målingen ["vederlag: krav 3/1"], modellen []
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+      forhold.avslagetGodtatt: målingen true, modellen false
+1  C åpen (to ulike utsagn samme dag): frist.svart, innsigelse
+    2-C159
+      3: vederlag: krav 3/0 (103000)
+      3: frist: krav 3/1 (103)
+      5: frist: svar 5/2 → frist: krav 3/1 (25) [i tide]
+      5: frist: svar 5/3 → frist: krav 3/1 (103) [for sent]
+      frist.svart: målingen 103, modellen "ikke avklart"
+      innsigelse: målingen "åpen", modellen "ikke avklart hva som gjelder"
+1  C åpen (to ulike utsagn samme dag): forhold.krav, forhold.svar
+    2-C164
+      3: forhold: avslått 3/0 → start
+      4: vederlag: krav 4/1 (104000)
+      6: forhold: påberopelse 6/2
+      6: forhold: avslått 6/3 → forhold: påberopelse 6/2
+      6: forhold: påberopelse 6/4
+      8: vederlag: krav 8/5 (108000)
+      forhold.krav: målingen "forhold: påberopelse 6/4", modellen "ikke avklart"
+      forhold.svar: målingen null, modellen "avslått"
+1  C svarer: vederlag.krav, vederlag.svart, vederlag.enige, bortfalt
+    3-C98
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      4: vederlag: svar 4/2 → vederlag: krav 3/1 (103000)
+      4: forhold: avslått 4/3 → start
+      6: forhold: aksept 6/4 → forhold: avslått 4/3
+      6: forhold: påberopelse 6/5
+      vederlag.krav: målingen "vederlag: krav 3/1", modellen null
+      vederlag.svart: målingen 103000, modellen null
+      vederlag.enige: målingen 103000, modellen null
+      bortfalt: målingen [], modellen ["vederlag: krav 3/1"]
+1  C åpen (to ulike utsagn samme dag; byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): vederlag.krav, vederlag.svart, vederlag.enige, bortfalt, forhold.svar, forhold.avslagetGodtatt
+    3-C147
+      3: forhold: avslått 3/0 → start
+      3: forhold: godkjent 3/1 → start
+      3: forhold: avslått 3/2 → start
+      3: vederlag: krav 3/3 (103000)
+      4: forhold: aksept 4/4 → forhold: avslått 3/2
+      6: vederlag: svar 6/5 → vederlag: krav 3/3 (103000)
+      vederlag.krav: målingen null, modellen "vederlag: krav 3/3"
+      vederlag.svart: målingen null, modellen 103000
+      vederlag.enige: målingen null, modellen 103000
+      bortfalt: målingen ["vederlag: krav 3/3"], modellen []
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+      forhold.avslagetGodtatt: målingen true, modellen false
+1  C åpen (to ulike utsagn samme dag): vederlag.krav, vederlag.svart, vederlag.enige, forhold.svar
+    3-C183
+      3: forhold: godkjent 3/0 → start
+      3: vederlag: krav 3/1 (103000)
+      3: vederlag: krav 3/2 (103000)
+      3: vederlag: svar 3/3 → vederlag: krav 3/2 (103000)
+      3: forhold: avslått 3/4 → start
+      vederlag.krav: målingen "vederlag: krav 3/2", modellen "ikke avklart"
+      vederlag.svart: målingen 103000, modellen null
+      vederlag.enige: målingen 103000, modellen null
+      forhold.svar: målingen "avslått", modellen "ikke avklart hva som gjelder"
+
+┌────────────────────────────────────────────────────────────────────────────────────────────┬────────┬──────────────────────────────┬───────────────────────┐
+│ (index)                                                                                    │ forløp │ samme som regel B i målingen │ A og B gir ulikt svar │
+├────────────────────────────────────────────────────────────────────────────────────────────┼────────┼──────────────────────────────┼───────────────────────┤
+│ A: byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)                       │ 71     │ 71                           │ 71                    │
+│ A: beløpet er godtatt mens innsigelsen er åpen (utkast 9 endrer dagens regel)              │ 17     │ 17                           │ 0                     │
+│ A: om innsigelsen følger varselet etter at kravet falt bort (utkast 9 endrer dagens regel) │ 1      │ 1                            │ 0                     │
+│ B: byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)                       │ 67     │ 67                           │ 67                    │
+│ B: beløpet er godtatt mens innsigelsen er åpen (utkast 9 endrer dagens regel)              │ 7      │ 7                            │ 0                     │
+└────────────────────────────────────────────────────────────────────────────────────────────┴────────┴──────────────────────────────┴───────────────────────┘
+{
+  alle: 3000,
+  'A og B gir ulikt svar': 143,
+  'av dem der målingen svarer': 5,
+  'svaret på selve kravet holder det i live': 107,
+  'B med og uten kravet om et nytt svar': 0
+}
+
+{
+  lengde: 5,
+  spor: 'vederlag',
+  'forløp': 13758,
+  enige: 11821,
+  uenige: 1733,
+  'åpne': 204,
+  'åpne med samme svar': 154
+}
+{
+  'avslaget godtas etter en ny versjon av påberopelsen (KA-U92)': 448,
+  'trekk når kravet har flere versjoner': 1030,
+  annet: 43,
+  'godtakelsen gjelder et avslag byggherren har gjentatt (OV-U123 punkt 16)': 152,
+  'et nytt avslag etter godtakelsen (SL-37)': 60
+}
+516  svarer: bortfalt
+      K3(103)  K4(104)  T5→K4
+      bortfalt: målingen ["K3","K4"], modellen ["K4"]
+400  svarer: vederlag.krav, bortfalt
+      K3(103)  K4(104)  T5→K3
+      vederlag.krav: målingen null, modellen "K4"
+      bortfalt: målingen ["K3","K4"], modellen ["K3"]
+251  svarer: forhold.svar, forhold.avslagetGodtatt
+      P3  NEI4→start  G5→NEI4
+      forhold.svar: målingen null, modellen "avslått"
+      forhold.avslagetGodtatt: målingen false, modellen true
+181  svarer: forhold.avslagetGodtatt
+      NEI3→start  NEI4→start  G5→NEI3
+      forhold.avslagetGodtatt: målingen false, modellen true
+90  svarer: vederlag.krav, bortfalt, forhold.svar, forhold.avslagetGodtatt
+      P3  K4(104)  NEI5→start  G6→NEI5
+      vederlag.krav: målingen "K4", modellen null
+      bortfalt: målingen [], modellen ["K4"]
+      forhold.svar: målingen null, modellen "avslått"
+      forhold.avslagetGodtatt: målingen false, modellen true
+75  svarer: vederlag.krav, vederlag.svart, vederlag.enige, bortfalt
+      K3(103)  K4(104)  T5→K3  S6→K4(104)
+      vederlag.krav: målingen null, modellen "K4"
+      vederlag.svart: målingen null, modellen 104
+      vederlag.enige: målingen null, modellen 104
+      bortfalt: målingen ["K3","K4"], modellen ["K3"]
+63  svarer: vederlag.krav, vederlag.svart, bortfalt
+      K3(103)  K4(104)  T5→K3  S6→K4(26)
+      vederlag.krav: målingen null, modellen "K4"
+      vederlag.svart: målingen null, modellen 26
+      bortfalt: målingen ["K3","K4"], modellen ["K3"]
+47  svarer: forhold.svar
+      P3  NEI4→start  G5→NEI4  JA6→start
+      forhold.svar: målingen null, modellen "godkjent"
+46  åpen (byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): forhold.avslagetGodtatt
+      K3(103)  NEI4→start  G5→NEI4  NEI6→start
+      forhold.avslagetGodtatt: målingen false, modellen true
+41  svarer: vederlag.krav, bortfalt, forhold.avslagetGodtatt
+      K3(103)  NEI4→start  NEI5→start  G6→NEI4
+      vederlag.krav: målingen "K3", modellen null
+      bortfalt: målingen [], modellen ["K3"]
+      forhold.avslagetGodtatt: målingen false, modellen true
+18  svarer: vederlag.krav, vederlag.svart, bortfalt, forhold.svar, forhold.avslagetGodtatt
+      P3  K4(104)  NEI5→start  S6→K4(26)  G7→NEI5
+      vederlag.krav: målingen "K4", modellen null
+      vederlag.svart: målingen 26, modellen null
+      bortfalt: målingen [], modellen ["K4"]
+      forhold.svar: målingen null, modellen "avslått"
+      forhold.avslagetGodtatt: målingen false, modellen true
+18  svarer: vederlag.krav, vederlag.svart, vederlag.enige, bortfalt, forhold.svar, forhold.avslagetGodtatt
+      P3  K4(104)  NEI5→start  S6→K4(104)  G7→NEI5
+      vederlag.krav: målingen "K4", modellen null
+      vederlag.svart: målingen 104, modellen null
+      vederlag.enige: målingen 104, modellen null
+      bortfalt: målingen [], modellen ["K4"]
+      forhold.svar: målingen null, modellen "avslått"
+      forhold.avslagetGodtatt: målingen false, modellen true
+9  svarer: vederlag.krav, vederlag.svart, bortfalt, forhold.avslagetGodtatt
+      K3(103)  NEI4→start  NEI5→start  S6→K3(26)  G7→NEI4
+      vederlag.krav: målingen "K3", modellen null
+      vederlag.svart: målingen 26, modellen null
+      bortfalt: målingen [], modellen ["K3"]
+      forhold.avslagetGodtatt: målingen false, modellen true
+9  svarer: vederlag.krav, vederlag.svart, vederlag.enige, bortfalt, forhold.avslagetGodtatt
+      K3(103)  NEI4→start  NEI5→start  S6→K3(103)  G7→NEI4
+      vederlag.krav: målingen "K3", modellen null
+      vederlag.svart: målingen 103, modellen null
+      vederlag.enige: målingen 103, modellen null
+      bortfalt: målingen [], modellen ["K3"]
+      forhold.avslagetGodtatt: målingen false, modellen true
+6  svarer: bortfalt, forhold.svar, forhold.avslagetGodtatt
+      P3  K4(104)  NEI5→start  G6→NEI5  K7(107)
+      bortfalt: målingen [], modellen ["K4"]
+      forhold.svar: målingen null, modellen "avslått"
+      forhold.avslagetGodtatt: målingen false, modellen true
+6  svarer: vederlag.krav, bortfalt, forhold.svar
+      P3  K4(104)  NEI5→start  G6→NEI5  JA7→start
+      vederlag.krav: målingen "K4", modellen null
+      bortfalt: målingen [], modellen ["K4"]
+      forhold.svar: målingen null, modellen "godkjent"
+4  åpen (byggherren svarte etter at avslaget var godtatt (OV-U146 punkt 1)): vederlag.krav, vederlag.svart, vederlag.enige, bortfalt
+      K3(103)  NEI4→start  G5→NEI4  S6→K3(26)  G7→S6
+      vederlag.krav: målingen null, modellen "K3"
+      vederlag.svart: målingen null, modellen 26
+      vederlag.enige: målingen null, modellen 26
+      bortfalt: målingen ["K3"], modellen []
+3  svarer: bortfalt, forhold.avslagetGodtatt
+      K3(103)  NEI4→start  NEI5→start  G6→NEI4  K7(107)
+      bortfalt: målingen [], modellen ["K3"]
+      forhold.avslagetGodtatt: målingen false, modellen true
+{
+  lengde: 5,
+  spor: 'frist',
+  'forløp': 26098,
+  enige: 22692,
+  uenige: 2695,
+  'åpne': 711,
+  'åpne med samme svar': 643
+}
+{
+  'avslaget godtas etter en ny versjon av påberopelsen (KA-U92)': 488,
+  'trekk når kravet har flere versjoner': 1920,
+  annet: 49,
+  'godtakelsen gjelder et avslag byggherren har gjentatt (OV-U123 punkt 16)': 172,
+  'et nytt avslag etter godtakelsen (SL-37)': 66
+}

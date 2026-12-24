@@ -1,0 +1,23 @@
+[{"id":"A1","sett":"A","brev":[
+{"navn":"K3","dag":3,"part":"TE","art":"krav","spor":"frist","gjelder":null,"tall":30,"utenfor":true},
+{"navn":"S5","dag":5,"part":"BH","art":"svar","spor":"frist","gjelder":"K3","tall":20,"varselet":"for sent","utenfor":true},
+{"navn":"K8","dag":8,"part":"TE","art":"krav","spor":"frist","gjelder":null,"tall":40,"utenfor":true},
+{"navn":"S10","dag":10,"part":"BH","art":"svar","spor":"frist","gjelder":"K8","tall":40,"varselet":"taust","utenfor":true}],
+"rekker":[["K3","S5","K8","S10"],["K8","K3","S5","S10"],["K8","S10","K3","S5"]]},
+{"id":"A2","sett":"A","brev":[
+{"navn":"K3","dag":3,"part":"TE","art":"krav","spor":"frist","gjelder":null,"tall":103,"utenfor":true},
+{"navn":"S4","dag":4,"part":"BH","art":"svar","spor":"frist","gjelder":"K3","tall":24,"varselet":"for sent","utenfor":true},
+{"navn":"S5","dag":5,"part":"BH","art":"svar","spor":"frist","gjelder":"K3","tall":25,"varselet":"i tide","utenfor":true},
+{"navn":"K8","dag":8,"part":"TE","art":"krav","spor":"frist","gjelder":null,"tall":108,"utenfor":true}],
+"rekker":[["K3","S4","S5","K8"],["K3","K8","S4","S5"]]},
+{"id":"A3","sett":"A","brev":[
+{"navn":"K3","dag":3,"part":"TE","art":"krav","spor":"frist","gjelder":null,"tall":103,"utenfor":true},
+{"navn":"S4","dag":4,"part":"BH","art":"svar","spor":"frist","gjelder":"K3","tall":24,"varselet":"for sent","utenfor":true},
+{"navn":"S5","dag":5,"part":"BH","art":"svar","spor":"frist","gjelder":"K3","tall":103,"varselet":"taust","utenfor":true}],
+"rekker":[["K3","S4","S5"],["K3","S5","S4"]]},
+{"id":"A4","sett":"A","brev":[
+{"navn":"K3","dag":3,"part":"TE","art":"krav","spor":"frist","gjelder":null,"tall":103,"utenfor":true},
+{"navn":"S4","dag":4,"part":"BH","art":"svar","spor":"frist","gjelder":"K3","tall":24,"varselet":"for sent","utenfor":true},
+{"navn":"S5","dag":5,"part":"BH","art":"svar","spor":"frist","gjelder":"K3","tall":25,"varselet":"i tide","utenfor":true},
+{"navn":"S6","dag":6,"part":"BH","art":"svar","spor":"frist","gjelder":"K3","tall":103,"varselet":"taust","utenfor":true}],
+"rekker":[["K3","S4","S5","S6"],["K3","S4","S6","S5"],["K3","S6","S5","S4"]]}]

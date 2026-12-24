@@ -1,0 +1,1230 @@
+A av {"forløp":1500,"umulig i riktig rekkefølge":0,"avvist":369,"feil sak":123,"feil sak uten avvisning":94,"feil visning":286,"feil i riktig rekkefølge":18,"OV-U146 punkt 1":67,"KA-U88 punkt 7":16,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":43,"ingen av reglene, avvist":32,"bortfall":69,"beløp":55,"enighet":31,"innsigelse":34,"forholdet":11}
+korte k4f av {"forløp":1382,"umulig i riktig rekkefølge":0,"avvist":487,"feil sak":136,"feil sak uten avvisning":68,"feil visning":132,"feil i riktig rekkefølge":66,"OV-U146 punkt 1":10,"KA-U88 punkt 7":18,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":108,"ingen av reglene, avvist":74,"bortfall":22,"beløp":8,"enighet":48,"innsigelse":65,"forholdet":16}
+korte k4v av {"forløp":1190,"umulig i riktig rekkefølge":0,"avvist":615,"feil sak":81,"feil sak uten avvisning":62,"feil visning":82,"feil i riktig rekkefølge":47,"OV-U146 punkt 1":6,"KA-U88 punkt 7":0,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":75,"ingen av reglene, avvist":45,"bortfall":18,"beløp":4,"enighet":2,"innsigelse":0,"forholdet":71}
+B av {"forløp":1500,"umulig i riktig rekkefølge":127,"avvist":96,"feil sak":22,"feil sak uten avvisning":15,"feil visning":6,"feil i riktig rekkefølge":12,"OV-U146 punkt 1":7,"KA-U88 punkt 7":7,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":8,"ingen av reglene, avvist":7,"bortfall":12,"beløp":0,"enighet":7,"innsigelse":2,"forholdet":1}
+A e2 {"forløp":1500,"umulig i riktig rekkefølge":0,"avvist":282,"feil sak":92,"feil sak uten avvisning":67,"feil visning":286,"feil i riktig rekkefølge":18,"OV-U146 punkt 1":49,"KA-U88 punkt 7":16,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":29,"ingen av reglene, avvist":28,"bortfall":49,"beløp":49,"enighet":30,"innsigelse":31,"forholdet":0}
+korte k4f e2 {"forløp":1382,"umulig i riktig rekkefølge":0,"avvist":459,"feil sak":129,"feil sak uten avvisning":66,"feil visning":132,"feil i riktig rekkefølge":66,"OV-U146 punkt 1":8,"KA-U88 punkt 7":18,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":103,"ingen av reglene, avvist":73,"bortfall":21,"beløp":8,"enighet":48,"innsigelse":64,"forholdet":12}
+korte k4v e2 {"forløp":1190,"umulig i riktig rekkefølge":0,"avvist":563,"feil sak":61,"feil sak uten avvisning":52,"feil visning":82,"feil i riktig rekkefølge":47,"OV-U146 punkt 1":4,"KA-U88 punkt 7":0,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":57,"ingen av reglene, avvist":41,"bortfall":17,"beløp":4,"enighet":2,"innsigelse":0,"forholdet":53}
+B e2 {"forløp":1500,"umulig i riktig rekkefølge":127,"avvist":13,"feil sak":12,"feil sak uten avvisning":7,"feil visning":6,"feil i riktig rekkefølge":12,"OV-U146 punkt 1":0,"KA-U88 punkt 7":7,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":5,"ingen av reglene, avvist":5,"bortfall":5,"beløp":0,"enighet":7,"innsigelse":0,"forholdet":0}
+A pr3482 {"forløp":1500,"umulig i riktig rekkefølge":0,"avvist":324,"feil sak":123,"feil sak uten avvisning":94,"feil visning":286,"feil i riktig rekkefølge":18,"OV-U146 punkt 1":67,"KA-U88 punkt 7":16,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":43,"ingen av reglene, avvist":32,"bortfall":69,"beløp":55,"enighet":31,"innsigelse":34,"forholdet":11}
+korte k4f pr3482 {"forløp":1382,"umulig i riktig rekkefølge":0,"avvist":475,"feil sak":136,"feil sak uten avvisning":68,"feil visning":132,"feil i riktig rekkefølge":66,"OV-U146 punkt 1":10,"KA-U88 punkt 7":18,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":108,"ingen av reglene, avvist":74,"bortfall":22,"beløp":8,"enighet":48,"innsigelse":65,"forholdet":16}
+korte k4v pr3482 {"forløp":1190,"umulig i riktig rekkefølge":0,"avvist":609,"feil sak":81,"feil sak uten avvisning":62,"feil visning":82,"feil i riktig rekkefølge":47,"OV-U146 punkt 1":6,"KA-U88 punkt 7":0,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":75,"ingen av reglene, avvist":45,"bortfall":18,"beløp":4,"enighet":2,"innsigelse":0,"forholdet":71}
+B pr3482 {"forløp":1500,"umulig i riktig rekkefølge":127,"avvist":40,"feil sak":21,"feil sak uten avvisning":15,"feil visning":6,"feil i riktig rekkefølge":12,"OV-U146 punkt 1":7,"KA-U88 punkt 7":7,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":7,"ingen av reglene, avvist":6,"bortfall":12,"beløp":0,"enighet":7,"innsigelse":1,"forholdet":1}
+
+Ulike saker etter rekkefølgen, uten at noe er avvist:
+A av 28 der byggherren svarte etter godtakelsen: 25
+korte k4f av 30 der byggherren svarte etter godtakelsen: 6
+korte k4v av 24 der byggherren svarte etter godtakelsen: 21
+B av 8 der byggherren svarte etter godtakelsen: 7
+A e2 1 der byggherren svarte etter godtakelsen: 0
+korte k4f e2 30 der byggherren svarte etter godtakelsen: 0
+korte k4v e2 8 der byggherren svarte etter godtakelsen: 0
+A pr3482 28 der byggherren svarte etter godtakelsen: 25
+korte k4f pr3482 30 der byggherren svarte etter godtakelsen: 6
+korte k4v pr3482 24 der byggherren svarte etter godtakelsen: 21
+B pr3482 8 der byggherren svarte etter godtakelsen: 7
+
+=== A av
+26  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        1-A21: frist: krav 5(105) | forhold: godkjent 6→start | frist: krav 3(103) | vederlag: krav 7(107000) | frist: svar 4→frist: krav 3(24)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+23  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        1-A32: vederlag: krav 3(103000) | vederlag: svar 7→vederlag: krav 3(27000) | vederlag: svar 9→vederlag: krav 3(29000) | forhold: avslått 5→start | forhold: aksept 6→forhold: avslått 5
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 29000, modellen null
+16  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-A152: vederlag: krav 3(103000) | frist: krav 4(104) | frist: svar 5→frist: krav 4(25)[for sent] | frist: aksept 8→frist: svar 5 | vederlag: svar 11→vederlag: krav 3(31000)
+        frist.enige: kjernen 0, modellen null
+9  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        1-A28: forhold: avslått 3→start | frist: krav 6(106) | forhold: godkjent 11→start | forhold: aksept 10→forhold: avslått 3 | frist: krav 7(107) | frist: svar 8→frist: krav 7(28)[i tide]
+        frist.krav: kjernen "frist: krav 7", modellen null; frist.svart: kjernen 28, modellen null
+9  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        1-A136: vederlag: krav 3(103000) | vederlag: svar 9→vederlag: krav 3(103000) | forhold: påberopelse 7 | forhold: avslått 4→start | forhold: aksept 6→forhold: avslått 4
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null
+7  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen
+        1-A30: frist: krav 8(108) | vederlag: krav 3(103000) | forhold: godkjent 7→start | forhold: avslått 4→start | forhold: aksept 6→forhold: avslått 4
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null
+7  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-A86: forhold: avslått 4→start | frist: krav 3(103) | frist: svar 9→frist: krav 3(29)[for sent] | frist: svar 7→frist: krav 3(27)[i tide] | forhold: aksept 6→forhold: avslått 4
+        frist.krav: kjernen "frist: krav 3", modellen null; frist.svart: kjernen 29, modellen null; innsigelse: kjernen "åpen", modellen null
+7  [ingen av reglene] godtatt: forhold.avslagetGodtatt true ≠ false
+        1-A146: frist: krav 10(110) | forhold: påberopelse 7 | forhold: avslått 15→forhold: påberopelse 7 | frist: svar 12→frist: krav 10(32)[taust] | forhold: avslått 3→start | forhold: aksept 6→forhold: avslått 3
+        forhold.avslagetGodtatt: kjernen true, modellen false
+5  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        1-A277: vederlag: krav 8(108000) | frist: krav 3(103) | frist: svar 7→frist: krav 3(103)[i tide] | forhold: avslått 4→start | forhold: aksept 5→forhold: avslått 4
+        frist.krav: kjernen "frist: krav 3", modellen null; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+3  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, frist.krav et krav ≠ ingen
+        1-A185: frist: krav 4(104) | vederlag: krav 5(105000) | forhold: godkjent 9→start | forhold: avslått 3→start | forhold: aksept 8→forhold: avslått 3
+        vederlag.krav: kjernen "vederlag: krav 5", modellen null; frist.krav: kjernen "frist: krav 4", modellen null
+2  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse ingen ≠ åpen
+        1-A198: frist: krav 3(103) | frist: krav 11(111) | forhold: godkjent 5→start | frist: svar 8→frist: krav 3(28)[i tide] | frist: svar 9→frist: krav 3(29)[for sent] | forhold: avslått 4→start
+        innsigelse: kjernen null, modellen "åpen"
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen
+        1-A292: frist: krav 3(103) | forhold: godkjent 4→start | forhold: godkjent 11→start | forhold: avslått 5→start | forhold: aksept 8→forhold: avslått 5
+        frist.krav: kjernen "frist: krav 3", modellen null
+2  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        2-A58: forhold: påberopelse 6 | frist: krav 3(103) | forhold: avslått 8→forhold: påberopelse 6 | forhold: avslått 5→start | forhold: aksept 10→forhold: avslått 8
+        forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        2-A416: frist: krav 9(109) | forhold: avslått 6→start | vederlag: krav 3(103000) | vederlag: svar 12→vederlag: krav 3(32000) | forhold: aksept 10→forhold: avslått 6 | frist: svar 11→frist: krav 9(31)[i tide]
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 32000, modellen null
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        2-A416: frist: krav 9(109) | frist: svar 11→frist: krav 9(31)[i tide] | vederlag: krav 3(103000) | vederlag: svar 12→vederlag: krav 3(32000) | forhold: avslått 6→start | forhold: aksept 10→forhold: avslått 6
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 32000, modellen null; frist.krav: kjernen "frist: krav 9", modellen null; frist.svart: kjernen 31, modellen null
+1  [ingen av reglene] godtatt: innsigelse ingen ≠ åpen
+        1-A161: frist: krav 3(103) | frist: svar 4→frist: krav 3(24)[for sent] | forhold: avslått 7→start | frist: aksept 8→frist: svar 4 | forhold: aksept 11→forhold: avslått 7 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): innsigelse ingen ≠ åpen
+        1-A161: forhold: avslått 7→start | frist: krav 3(103) | forhold: aksept 11→forhold: avslått 7 | frist: svar 4→frist: krav 3(24)[for sent] | frist: aksept 8→frist: svar 4 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, forhold.avslagetGodtatt true ≠ false
+        1-A211: vederlag: krav 4(104000) | forhold: påberopelse 8 | vederlag: svar 14→vederlag: krav 4(34000) | forhold: godkjent 11→forhold: påberopelse 8 | forhold: avslått 3→start | forhold: aksept 6→forhold: avslått 3
+        vederlag.krav: kjernen "vederlag: krav 4", modellen null; vederlag.svart: kjernen 34000, modellen null; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): vederlag.krav et krav ≠ ingen
+        1-A248: forhold: godkjent 3→start | vederlag: krav 6(106000) | forhold: påberopelse 9 | forhold: avslått 5→start | forhold: aksept 7→forhold: avslått 5
+        vederlag.krav: kjernen "vederlag: krav 6", modellen null
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen
+        1-A299: frist: krav 3(103) | frist: svar 5→frist: krav 3(25)[for sent] | frist: svar 6→frist: krav 3(26)[taust] | vederlag: krav 9(109000) | frist: aksept 10→frist: svar 6
+        frist.enige: kjernen 0, modellen null
+1  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse åpen ≠ ingen
+        1-A417: frist: krav 3(103) | frist: krav 8(108) | frist: svar 4→frist: krav 3(24)[for sent] | frist: svar 5→frist: krav 3(25)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): frist.krav et krav ≠ ingen
+        2-A219: frist: krav 6(106) | vederlag: krav 10(110000) | forhold: påberopelse 12 | forhold: godkjent 3→start | forhold: avslått 7→start | forhold: aksept 8→forhold: avslått 7
+        frist.krav: kjernen "frist: krav 6", modellen null
+1  [ingen av reglene] avvist (forhold påberopelse: KASTET Kjernen forstår ikke dokumentet den selv skriver: kravversjonene i sporet er ikke én kjede der hver erstatter den forrige): forhold.krav en påberopelse ≠ en påberopelse, forhold.svar avslått ≠ ingen, forhold.avslagetGodtatt true ≠ false
+        2-A368: forhold: påberopelse 8 | forhold: avslått 11→forhold: påberopelse 8 | forhold: avslått 3→start | forhold: aksept 5→forhold: avslått 3 | forhold: påberopelse 12
+        forhold.krav: kjernen "forhold: påberopelse 8", modellen "forhold: påberopelse 12"; forhold.svar: kjernen "avslått", modellen null; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [OV-U146 punkt 1] avvist (frist svar: FORHOLD_AVVIST): vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        3-A225: vederlag: krav 9(109000) | vederlag: svar 13→vederlag: krav 9(33000) | forhold: avslått 3→start | forhold: aksept 11→forhold: avslått 3 | frist: krav 6(106) | frist: svar 10→frist: krav 6(30)[i tide]
+        vederlag.krav: kjernen "vederlag: krav 9", modellen null; vederlag.svart: kjernen 33000, modellen null
+
+=== korte k4f av
+56  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        k4f-A341: K4(104) | K3(103) | P5 | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+29  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): innsigelse ingen ≠ åpen
+        k4f-A341: K3(103) | K4(104) | P5 | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+25  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen
+        k4f-A661: K3(103) | JA4→start | S6→K3(103)[taust] | S5→K3(25)[for sent]
+        frist.enige: kjernen 103, modellen null
+17  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        k4f-A565: K3(103) | NEI4→start | S5→K3(25)[for sent] | G6→S5
+        frist.enige: kjernen 0, modellen null
+9  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse ingen ≠ åpen
+        k4f-A414: K3(103) | S5→K3(25)[i tide] | K4(104) | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+8  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått
+        k4f-A61: K4(104) | NEI5→start | P3 | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"
+4  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        k4f-A605: K3(103) | NEI4→start | S6→K3(26)[i tide] | G5→NEI4
+        frist.krav: kjernen "K3", modellen null; frist.svart: kjernen 26, modellen null
+3  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen, forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4f-A61: P3 | K4(104) | NEI5→start | G6→NEI5
+        frist.krav: kjernen "K4", modellen null; forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse åpen ≠ ingen
+        k4f-A401: K3(103) | S5→K3(25)[for sent] | K4(104) | S6→K3(26)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+3  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K4(104) | K3(103) | S6→K3(26)[for sent] | S5→K4(104)[taust]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+3  [ingen av reglene] godtatt: frist.krav ingen ≠ et krav
+        k4f-A554: K3(103) | NEI4→start | G6→NEI4 | JA5→start
+        frist.krav: kjernen null, modellen "K3"
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4f-A543: K3(103) | NEI4→start | NEI5→start | G6→NEI4
+        frist.krav: kjernen "K3", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): innsigelse åpen ≠ ingen
+        k4f-A457: K3(103) | K4(104) | S6→K3(26)[i tide] | S5→K4(25)[for sent]
+        innsigelse: kjernen "åpen", modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        k4f-A1165: NEI3→start | K4(104) | S6→K4(26)[for sent] | G5→NEI3
+        frist.krav: kjernen "K4", modellen null; frist.svart: kjernen 26, modellen null; innsigelse: kjernen "åpen", modellen null
+2  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): innsigelse ingen ≠ åpen
+        k4f-A470: K3(103) | K4(104) | S5→K4(25)[i tide] | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+2  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K3(103) | K4(104) | S6→K3(26)[for sent] | S5→K4(104)[taust]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+2  [ingen av reglene] godtatt: frist.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4f-A602: K3(103) | NEI4→start | NEI6→start | G5→NEI4
+        frist.krav: kjernen "K3", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] avvist (frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen
+        k4f-A782: K3(103) | S5→K3(103)[taust] | S4→K3(24)[for sent] | G6→S4
+        frist.enige: kjernen 103, modellen null
+2  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        k4f-A1254: NEI3→start | NEI5→start | G4→NEI3 | K6(106)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen
+        k4f-A603: K3(103) | NEI4→start | JA6→start | G5→NEI4
+        frist.krav: kjernen "K3", modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        k4f-A607: K3(103) | NEI4→start | S6→K3(103)[taust] | G5→NEI4
+        frist.krav: kjernen "K3", modellen null; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4f-A161: P3 | NEI4→start | G5→NEI4 | K6(106)
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): innsigelse åpen ≠ ingen
+        k4f-A457: K3(103) | K4(104) | S5→K4(25)[for sent] | S6→K3(26)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse åpen ≠ ingen
+        k4f-A457: K4(104) | K3(103) | S6→K3(26)[i tide] | S5→K4(25)[for sent]
+        innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen
+        k4f-A1249: NEI3→start | G4→NEI3 | K5(105) | G6→NEI3
+        frist.krav: kjernen "K5", modellen null
+1  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K3(103) | K4(104) | S5→K4(104)[taust] | S6→K3(26)[for sent]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: frist.enige ingen ≠ et tall
+        k4f-A759: K3(103) | S4→K3(24)[for sent] | S6→K3(103)[taust] | S5→K3(25)[i tide]
+        frist.enige: kjernen null, modellen 103
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4f-A1227: NEI3→start | NEI4→start | G5→NEI3 | K6(106)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [KA-U88 punkt 7] avvist (frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen
+        k4f-A792: K3(103) | S4→K3(24)[for sent] | G5→S4 | G6→S4
+        frist.enige: kjernen 0, modellen null
+
+=== korte k4v av
+26  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått
+        k4v-A33: NEI5→start | P3 | P4 | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"
+12  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A33: P3 | P4 | NEI5→start | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+12  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        k4v-A1013: NEI3→start | NEI5→start | G4→NEI3 | K6(106)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+10  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4v-A945: NEI3→start | NEI4→start | G5→NEI3
+        forhold.avslagetGodtatt: kjernen false, modellen true
+9  [ingen av reglene] godtatt: forhold.avslagetGodtatt true ≠ false
+        k4v-A829: P4 | JA6→P4 | NEI3→start | G5→NEI3
+        forhold.avslagetGodtatt: kjernen true, modellen false
+6  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A813: NEI3→start | P4 | NEI5→start | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+5  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): forhold.svar ingen ≠ avslått
+        k4v-A825: NEI3→start | P4 | G5→NEI3 | NEI6→start
+        forhold.svar: kjernen null, modellen "avslått"
+4  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått
+        k4v-A825: P4 | NEI6→start | NEI3→start | G5→NEI3
+        forhold.svar: kjernen null, modellen "avslått"
+4  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A917: NEI3→start | NEI4→start | P5 | G6→NEI3
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen, forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A113: P3 | K4(104) | NEI5→start | G6→NEI5
+        vederlag.krav: kjernen "K4", modellen null; forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4v-A873: NEI3→start | K4(104) | NEI5→start | G6→NEI3
+        vederlag.krav: kjernen "K4", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): forhold.avslagetGodtatt true ≠ false
+        k4v-A965: NEI3→start | P5 | JA4→start | G6→NEI3
+        forhold.avslagetGodtatt: kjernen true, modellen false
+3  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav
+        k4v-A973: NEI3→start | K5(105) | G6→NEI3 | JA4→start
+        vederlag.krav: kjernen null, modellen "K5"
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått
+        k4v-A827: NEI3→start | P4 | G5→NEI3 | G6→NEI3
+        forhold.svar: kjernen null, modellen "avslått"
+2  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): forhold.svar ingen ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A221: NEI4→start | P3 | G5→NEI4 | JA6→start
+        forhold.svar: kjernen null, modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: forhold.svar ingen ≠ godkjent
+        k4v-A221: NEI4→start | G5→NEI4 | JA6→start | P3
+        forhold.svar: kjernen null, modellen "godkjent"
+2  [ingen av reglene] avvist (forhold svar: FEIL_KRAVREFERANSE): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A281: P5 | P3 | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4v-A605: K3(103) | NEI4→start | NEI6→start | G5→NEI4
+        vederlag.krav: kjernen "K3", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A825: NEI3→start | NEI6→start | P4 | G5→NEI3
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen
+        k4v-A889: NEI3→start | K4(104) | JA6→start | G5→NEI3
+        vederlag.krav: kjernen "K4", modellen null
+2  [ingen av reglene] avvist (forhold svar: ALLEREDE_SVART): forhold.svar avslått ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A310: P3 | NEI4→P3 | JA5→start | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar avslått ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A310: P3 | JA5→start | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: forhold.svar avslått ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A310: JA5→start | P3 | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        k4v-A607: K3(103) | NEI4→start | S6→K3(26) | G5→NEI4
+        vederlag.krav: kjernen "K3", modellen null; vederlag.svart: kjernen 26, modellen null
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        k4v-A608: K3(103) | NEI4→start | S6→K3(103) | G5→NEI4
+        vederlag.krav: kjernen "K3", modellen null; vederlag.svart: kjernen 103, modellen null; vederlag.enige: kjernen 103, modellen null
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ godkjent
+        k4v-A221: P3 | NEI4→start | G5→NEI4 | JA6→start
+        forhold.svar: kjernen null, modellen "godkjent"
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4v-A222: P3 | NEI4→start | G5→NEI4 | NEI6→P3
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A826: P4 | JA6→start | NEI3→start | G5→NEI3
+        forhold.svar: kjernen null, modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt true ≠ false
+        k4v-A819: P4 | JA5→start | NEI3→start | G6→NEI3
+        forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen
+        k4v-A1008: NEI3→start | G4→NEI3 | K5(105) | G6→NEI3
+        vederlag.krav: kjernen "K5", modellen null
+
+=== B av
+7  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-B421: vederlag: krav 3(103000) (løsningen) | frist: krav 4(104) (løsningen) | forhold: godkjent 7→start (løsningen) | frist: svar 10→frist: krav 4(30)[taust] | frist: svar 11→frist: krav 4(31)[for sent] (løsningen) | frist: aksept 13→frist: svar 11 (løsningen)
+        frist.enige: kjernen 0, modellen null
+4  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen
+        2-B93: forhold: avslått 3→start (løsningen) | forhold: godkjent 9→start (løsningen) | vederlag: krav 5(105000) | forhold: aksept 8→forhold: avslått 3
+        vederlag.krav: kjernen "vederlag: krav 5", modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen
+        1-B222: forhold: avslått 6→start (løsningen) | forhold: påberopelse 10 (løsningen) | forhold: godkjent 11→forhold: påberopelse 10 (løsningen) | forhold: aksept 9→forhold: avslått 6 | frist: krav 3(103)
+        frist.krav: kjernen "frist: krav 3", modellen null
+2  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav
+        2-B175: forhold: godkjent 3→start (løsningen) | vederlag: krav 4(104000) (løsningen) | forhold: avslått 5→start (løsningen) | forhold: aksept 6→forhold: avslått 5 (løsningen) | vederlag: svar 7→vederlag: krav 4(27000) | vederlag: krav 10(110000) (løsningen)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 10"
+2  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): frist.krav ingen ≠ et krav
+        2-B179: vederlag: krav 3(103000) (løsningen) | forhold: avslått 6→start (løsningen) | forhold: aksept 7→forhold: avslått 6 (løsningen) | vederlag: svar 8→vederlag: krav 3(28000) | frist: krav 9(109) (løsningen)
+        frist.krav: kjernen null, modellen "frist: krav 9"
+1  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse åpen ≠ ingen
+        1-B274: frist: krav 3(103) | frist: svar 6→frist: krav 3(26)[for sent] (løsningen) | frist: krav 10(110) (løsningen) | frist: svar 8→frist: krav 3(28)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+1  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, frist.krav et krav ≠ ingen
+        1-B425: frist: krav 3(103) (løsningen) | vederlag: krav 5(105000) (løsningen) | forhold: avslått 7→start (løsningen) | forhold: godkjent 11→start (løsningen) | forhold: aksept 10→forhold: avslått 7
+        vederlag.krav: kjernen "vederlag: krav 5", modellen null; frist.krav: kjernen "frist: krav 3", modellen null
+1  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        2-B157: forhold: påberopelse 4 (løsningen) | forhold: avslått 7→forhold: påberopelse 4 (løsningen) | forhold: avslått 3→start | frist: krav 10(110) (løsningen) | forhold: aksept 11→forhold: avslått 7 (løsningen)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        2-B497: frist: krav 3(103) (løsningen) | frist: trekk 6→frist: krav 3 (løsningen) | forhold: avslått 9→start (løsningen) | frist: krav 8(108) | vederlag: krav 10(110000) (løsningen) | frist: svar 4→frist: krav 3(24)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] avvist (frist svar: KRAV_TRUKKET): innsigelse ingen ≠ åpen
+        2-B497: frist: krav 3(103) (løsningen) | frist: trekk 6→frist: krav 3 (løsningen) | forhold: avslått 9→start (løsningen) | vederlag: krav 10(110000) (løsningen) | frist: svar 4→frist: krav 3(24)[for sent] | frist: krav 8(108)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): frist.krav ingen ≠ et krav
+        3-B53: forhold: avslått 3→start (løsningen) | frist: krav 4(104) (løsningen) | frist: svar 6→frist: krav 4(26)[i tide] (løsningen) | forhold: aksept 7→forhold: avslått 3 (løsningen) | frist: svar 8→frist: krav 4(104)[i tide] | frist: krav 9(109) (løsningen)
+        frist.krav: kjernen null, modellen "frist: krav 9"
+
+39  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart
+        1-C20: forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | vederlag: krav 5/2(105000) | vederlag: krav 5/3(105000)
+        vederlag.krav: kjernen "vederlag: krav 5/3", modellen "ikke avklart"
+36  [ingen av reglene] godtatt: forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        1-C12: forhold: avslått 3/2→start | frist: krav 5/3(105) | vederlag: krav 3/1(103000) | forhold: godkjent 3/0→start
+        forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+31  [ingen av reglene] godtatt: forhold.svar avslått ≠ ikke avklart hva som gjelder
+        1-C12: forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | forhold: avslått 3/2→start | frist: krav 5/3(105)
+        forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+24  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart
+        1-C14: vederlag: krav 3/0(103000) | vederlag: svar 4/1→vederlag: krav 3/0(24000) | vederlag: svar 4/2→vederlag: krav 3/0(103000) | frist: krav 4/3(104) | frist: krav 4/4(104) | vederlag: krav 5/5(105000)
+        frist.krav: kjernen "frist: krav 4/4", modellen "ikke avklart"
+10  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        1-C22: forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | vederlag: krav 3/2(103000) | frist: krav 3/3(103) | vederlag: svar 3/4→vederlag: krav 3/2(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/2", modellen "ikke avklart"; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null
+10  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen
+        1-C45: vederlag: krav 3/0(103000) | vederlag: krav 3/1(103000) | forhold: godkjent 5/2→start | vederlag: svar 5/3→vederlag: krav 3/1(25000) | frist: krav 6/4(106) | frist: svar 7/5→frist: krav 6/4(27)[for sent]
+        vederlag.krav: kjernen "vederlag: krav 3/1", modellen "ikke avklart"; vederlag.svart: kjernen 25000, modellen null
+10  [ingen av reglene] avvist (vederlag svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ikke avklart
+        1-C45: vederlag: krav 3/1(103000) | frist: krav 6/4(106) | vederlag: krav 3/0(103000) | vederlag: svar 5/3→vederlag: krav 3/1(25000) | frist: svar 7/5→frist: krav 6/4(27)[for sent] | forhold: godkjent 5/2→start
+        vederlag.krav: kjernen "vederlag: krav 3/0", modellen "ikke avklart"
+9  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-C1: forhold: godkjent 3/0→start | frist: krav 5/1(105) | frist: svar 5/2→frist: krav 5/1(25)[i tide] | frist: svar 7/3→frist: krav 5/1(27)[for sent] | frist: aksept 7/4→frist: svar 7/3
+        frist.enige: kjernen 0, modellen null
+8  [ingen av reglene] godtatt: forhold.avslagetGodtatt true ≠ false
+        1-C44: forhold: påberopelse 4/4 | forhold: godkjent 4/5→forhold: påberopelse 4/4 | forhold: avslått 3/0→start | forhold: aksept 4/1→forhold: avslått 3/0 | vederlag: krav 4/2(104000) | frist: krav 4/3(104)
+        forhold.avslagetGodtatt: kjernen true, modellen false
+6  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen
+        1-C27: frist: krav 3/2(103) | vederlag: krav 7/4(107000) | frist: krav 3/0(103) | vederlag: krav 5/3(105000) | frist: svar 3/1→frist: krav 3/0(23)[i tide]
+        frist.krav: kjernen "frist: krav 3/0", modellen "ikke avklart"; frist.svart: kjernen 23, modellen null
+5  [ingen av reglene] godtatt: frist.enige ingen ≠ et tall
+        1-C75: frist: krav 3/0(103) | frist: svar 5/1→frist: krav 3/0(25)[taust] | frist: aksept 5/2→frist: svar 5/1 | forhold: godkjent 5/3→start | frist: svar 5/4→frist: krav 3/0(25)[i tide]
+        frist.enige: kjernen null, modellen 25
+5  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ikke avklart
+        2-C79: forhold: godkjent 6/3→start | frist: krav 3/1(103) | frist: svar 6/4→frist: krav 3/1(26)[taust] | frist: krav 3/0(103) | frist: svar 4/2→frist: krav 3/1(24)[for sent]
+        frist.krav: kjernen "frist: krav 3/0", modellen "ikke avklart"
+4  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        1-C47: forhold: avslått 10/4→start | vederlag: krav 3/0(103000) | frist: krav 10/5(110) | frist: krav 5/1(105) | frist: svar 7/2→frist: krav 5/1(27)[for sent] | frist: svar 8/3→frist: krav 5/1(105)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+4  [ingen av reglene] godtatt: forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        1-C103: forhold: godkjent 3/2→start | frist: krav 4/3(104) | vederlag: krav 5/4(105000) | forhold: avslått 3/0→start | forhold: aksept 3/1→forhold: avslått 3/0
+        forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+4  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-C123: forhold: godkjent 3/0→start | frist: krav 5/1(105) | frist: krav 5/2(105) | frist: svar 5/3→frist: krav 5/2(105)[for sent]
+        frist.krav: kjernen "frist: krav 5/2", modellen "ikke avklart"; frist.svart: kjernen 105, modellen null; innsigelse: kjernen "åpen", modellen null
+4  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, innsigelse åpen ≠ ingen
+        1-C123: frist: krav 5/2(105) | frist: svar 5/3→frist: krav 5/2(105)[for sent] | forhold: godkjent 3/0→start | frist: krav 5/1(105)
+        frist.krav: kjernen "frist: krav 5/1", modellen "ikke avklart"; innsigelse: kjernen "åpen", modellen null
+4  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        1-C128: forhold: påberopelse 6/4 | vederlag: krav 3/1(103000) | vederlag: svar 6/3→vederlag: krav 3/1(26000) | forhold: avslått 3/0→start | forhold: aksept 4/2→forhold: avslått 3/0
+        vederlag.krav: kjernen "vederlag: krav 3/1", modellen null; vederlag.svart: kjernen 26000, modellen null
+4  [ingen av reglene] godtatt: frist.svart et tall ≠ ikke avklart, frist.enige et tall ≠ ingen
+        1-C181: frist: krav 3/0(103) | frist: svar 5/1→frist: krav 3/0(25)[i tide] | frist: svar 5/2→frist: krav 3/0(103)[i tide] | forhold: godkjent 5/3→start
+        frist.svart: kjernen 103, modellen "ikke avklart"; frist.enige: kjernen 103, modellen null
+4  [ingen av reglene] godtatt: frist.svart et tall ≠ ikke avklart
+        1-C181: forhold: godkjent 5/3→start | frist: krav 3/0(103) | frist: svar 5/2→frist: krav 3/0(103)[i tide] | frist: svar 5/1→frist: krav 3/0(25)[i tide]
+        frist.svart: kjernen 25, modellen "ikke avklart"
+4  [ingen av reglene] godtatt: vederlag.svart et tall ≠ ikke avklart, vederlag.enige et tall ≠ ingen
+        2-C25: vederlag: krav 3/0(103000) | vederlag: svar 5/1→vederlag: krav 3/0(25000) | vederlag: svar 5/2→vederlag: krav 3/0(103000) | forhold: avslått 7/3→start | frist: krav 7/4(107)
+        vederlag.svart: kjernen 103000, modellen "ikke avklart"; vederlag.enige: kjernen 103000, modellen null
+4  [ingen av reglene] godtatt: vederlag.svart et tall ≠ ikke avklart
+        2-C25: vederlag: krav 3/0(103000) | forhold: avslått 7/3→start | frist: krav 7/4(107) | vederlag: svar 5/2→vederlag: krav 3/0(103000) | vederlag: svar 5/1→vederlag: krav 3/0(25000)
+        vederlag.svart: kjernen 25000, modellen "ikke avklart"
+4  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        2-C84: forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | vederlag: krav 3/2(103000) | forhold: avslått 3/3→start
+        vederlag.krav: kjernen "vederlag: krav 3/2", modellen "ikke avklart"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+4  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        2-C84: forhold: avslått 3/3→start | vederlag: krav 3/1(103000) | forhold: godkjent 3/0→start | vederlag: krav 3/2(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/2", modellen "ikke avklart"; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+3  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, frist.krav ingen ≠ et krav
+        1-C44: forhold: avslått 3/0→start | forhold: aksept 4/1→forhold: avslått 3/0 | vederlag: krav 4/2(104000) | frist: krav 4/3(104) | forhold: påberopelse 4/4 | forhold: godkjent 4/5→forhold: påberopelse 4/4
+        vederlag.krav: kjernen null, modellen "vederlag: krav 4/2"; frist.krav: kjernen null, modellen "frist: krav 4/3"
+3  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        2-C20: forhold: godkjent 3/0→start | forhold: avslått 3/3→start | vederlag: krav 3/1(103000) | forhold: aksept 3/4→forhold: avslått 3/3 | vederlag: svar 3/2→vederlag: krav 3/1(23000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/1"; vederlag.svart: kjernen null, modellen 23000; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        2-C30: forhold: avslått 3/1→start | vederlag: krav 4/2(104000) | frist: krav 6/4(106) | forhold: godkjent 3/0→start | vederlag: svar 6/3→vederlag: krav 4/2(26000) | forhold: aksept 8/5→forhold: avslått 3/1
+        forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+3  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        2-C132: frist: krav 3/0(103) | frist: krav 3/1(103) | frist: svar 3/2→frist: krav 3/1(103)[taust] | vederlag: krav 3/3(103000) | forhold: avslått 5/4→start | vederlag: svar 7/5→vederlag: krav 3/3(27000)
+        frist.krav: kjernen "frist: krav 3/1", modellen "ikke avklart"; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+2  [ingen av reglene] godtatt: frist.krav ingen ≠ et krav
+        1-C17: frist: krav 3/0(103) | forhold: avslått 4/1→start | forhold: aksept 6/2→forhold: avslått 4/1 | forhold: godkjent 6/3→start
+        frist.krav: kjernen null, modellen "frist: krav 3/0"
+2  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, frist.krav ingen ≠ et krav, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        1-C42: vederlag: krav 3/0(103000) | frist: krav 4/1(104) | forhold: avslått 6/2→start | forhold: aksept 6/3→forhold: avslått 6/2 | forhold: godkjent 6/4→start
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; frist.krav: kjernen null, modellen "frist: krav 4/1"; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+2  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, frist.krav ingen ≠ et krav, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        1-C42: forhold: godkjent 6/4→start | forhold: avslått 6/2→start | frist: krav 4/1(104) | forhold: aksept 6/3→forhold: avslått 6/2 | vederlag: krav 3/0(103000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; frist.krav: kjernen null, modellen "frist: krav 4/1"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        1-C50: forhold: avslått 3/4→start | forhold: godkjent 3/3→start | forhold: avslått 3/0→start | vederlag: krav 3/1(103000) | forhold: aksept 3/2→forhold: avslått 3/0
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/1"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        1-C101: forhold: godkjent 3/0→start | frist: krav 4/1(104) | forhold: avslått 4/2→start | frist: krav 4/3(104) | forhold: godkjent 4/4→start
+        frist.krav: kjernen "frist: krav 4/3", modellen "ikke avklart"; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+2  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        1-C101: forhold: godkjent 4/4→start | forhold: godkjent 3/0→start | frist: krav 4/3(104) | forhold: avslått 4/2→start | frist: krav 4/1(104)
+        frist.krav: kjernen "frist: krav 4/1", modellen "ikke avklart"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+2  [ingen av reglene] avvist (vederlag svar: INGEN_SVAR): vederlag.krav et krav ≠ ikke avklart
+        1-C170: forhold: avslått 5/2→start | vederlag: krav 5/3(105000) | vederlag: svar 6/5→vederlag: krav 5/3(26000) | vederlag: krav 5/1(105000) | frist: krav 3/0(103) | vederlag: svar 6/4→vederlag: krav 5/3(26000)
+        vederlag.krav: kjernen "vederlag: krav 5/1", modellen "ikke avklart"
+2  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, frist.krav et krav ≠ ikke avklart
+        1-C185: vederlag: krav 3/0(103000) | frist: krav 3/1(103) | vederlag: svar 3/2→vederlag: krav 3/0(103000) | frist: krav 3/3(103) | vederlag: krav 3/4(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/4", modellen "ikke avklart"; frist.krav: kjernen "frist: krav 3/3", modellen "ikke avklart"
+2  [ingen av reglene] godtatt: frist.krav ingen ≠ et krav, forhold.avslagetGodtatt true ≠ false
+        1-C186: forhold: avslått 3/0→start | forhold: aksept 5/1→forhold: avslått 3/0 | frist: krav 5/2(105) | forhold: påberopelse 5/3 | forhold: avslått 7/4→forhold: påberopelse 5/3
+        frist.krav: kjernen null, modellen "frist: krav 5/2"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        2-C20: forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | vederlag: svar 3/2→vederlag: krav 3/1(23000) | forhold: avslått 3/3→start | forhold: aksept 3/4→forhold: avslått 3/3
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/1"; vederlag.svart: kjernen null, modellen 23000; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): frist.krav ingen ≠ et krav, frist.svart ingen ≠ et tall, frist.enige ingen ≠ et tall
+        2-C66: forhold: godkjent 3/0→start | forhold: avslått 3/1→start | frist: krav 3/2(103) | forhold: aksept 3/3→forhold: avslått 3/1 | frist: svar 3/4→frist: krav 3/2(103)[taust] | forhold: godkjent 4/5→start
+        frist.krav: kjernen null, modellen "frist: krav 3/2"; frist.svart: kjernen null, modellen 103; frist.enige: kjernen null, modellen 103
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen
+        2-C69: forhold: godkjent 6/4→start | frist: krav 4/1(104) | frist: krav 5/2(105) | forhold: avslått 3/0→start | forhold: aksept 5/3→forhold: avslått 3/0
+        frist.krav: kjernen "frist: krav 5/2", modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        2-C110: frist: krav 3/0(103) | vederlag: krav 4/3(104000) | frist: svar 4/4→frist: krav 3/0(24)[i tide] | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1 | vederlag: svar 5/5→vederlag: krav 4/3(25000)
+        frist.krav: kjernen "frist: krav 3/0", modellen null; frist.svart: kjernen 24, modellen null
+2  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        2-C133: frist: krav 3/0(103) | vederlag: krav 5/1(105000) | vederlag: krav 5/2(105000) | forhold: avslått 7/3→start | vederlag: svar 7/4→vederlag: krav 5/2(27000) | forhold: godkjent 7/5→start
+        vederlag.krav: kjernen "vederlag: krav 5/2", modellen "ikke avklart"; vederlag.svart: kjernen 27000, modellen null; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+2  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): vederlag.krav et krav ≠ ikke avklart
+        2-C137: forhold: påberopelse 7/4 | forhold: godkjent 3/2→start | forhold: avslått 5/3→start | vederlag: krav 3/1(103000) | vederlag: krav 3/0(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/0", modellen "ikke avklart"
+2  [ingen av reglene] godtatt: innsigelse åpen ≠ ikke avklart hva som gjelder
+        2-C141: vederlag: krav 3/0(103000) | frist: krav 5/1(105) | frist: svar 5/2→frist: krav 5/1(25)[i tide] | frist: svar 5/3→frist: krav 5/1(25)[for sent] | vederlag: svar 7/4→vederlag: krav 3/0(103000)
+        innsigelse: kjernen "åpen", modellen "ikke avklart hva som gjelder"
+2  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        2-C151: forhold: avslått 3/3→start | forhold: aksept 4/4→forhold: avslått 3/3 | forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | vederlag: svar 3/2→vederlag: krav 3/1(23000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/1"; vederlag.svart: kjernen null, modellen 23000; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+2  [ingen av reglene] avvist (frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige ingen ≠ et tall
+        2-C183: forhold: avslått 3/0→start | frist: krav 3/1(103) | frist: svar 3/3→frist: krav 3/1(23)[taust] | frist: svar 3/2→frist: krav 3/1(23)[i tide] | frist: aksept 4/4→frist: svar 3/3
+        frist.enige: kjernen null, modellen 23
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        3-C1: frist: krav 3/1(103) | frist: svar 5/3→frist: krav 3/1(103)[i tide] | forhold: avslått 3/0→start | forhold: aksept 3/2→forhold: avslått 3/0
+        frist.krav: kjernen "frist: krav 3/1", modellen null; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+2  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        3-C76: vederlag: krav 3/4(103000) | forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | forhold: avslått 3/3→start | vederlag: svar 3/2→vederlag: krav 3/1(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/1", modellen "ikke avklart"; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+2  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        3-C76: forhold: avslått 3/3→start | vederlag: krav 3/4(103000) | forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | vederlag: svar 3/2→vederlag: krav 3/1(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/1", modellen "ikke avklart"; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] avvist (vederlag svar: INGEN_SVAR): frist.krav et krav ≠ ikke avklart
+        1-C14: frist: krav 4/3(104) | vederlag: krav 3/0(103000) | vederlag: krav 5/5(105000) | vederlag: svar 4/2→vederlag: krav 3/0(103000) | vederlag: svar 4/1→vederlag: krav 3/0(24000) | frist: krav 4/4(104)
+        frist.krav: kjernen "frist: krav 4/4", modellen "ikke avklart"
+1  [ingen av reglene] avvist (vederlag svar: FEIL_KRAVREFERANSE): frist.krav et krav ≠ ikke avklart
+        1-C14: vederlag: krav 5/5(105000) | frist: krav 4/4(104) | vederlag: krav 3/0(103000) | vederlag: svar 4/2→vederlag: krav 3/0(103000) | frist: krav 4/3(104) | vederlag: svar 4/1→vederlag: krav 3/0(24000)
+        frist.krav: kjernen "frist: krav 4/3", modellen "ikke avklart"
+1  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, frist.enige et tall ≠ ingen
+        1-C39: vederlag: krav 3/0(103000) | frist: krav 3/1(103) | frist: svar 3/2→frist: krav 3/1(23)[for sent] | frist: aksept 3/3→frist: svar 3/2 | vederlag: krav 3/4(103000) | forhold: godkjent 3/5→start
+        vederlag.krav: kjernen "vederlag: krav 3/4", modellen "ikke avklart"; frist.enige: kjernen 0, modellen null
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        1-C50: forhold: avslått 3/0→start | vederlag: krav 3/1(103000) | forhold: aksept 3/2→forhold: avslått 3/0 | forhold: godkjent 3/3→start | forhold: avslått 3/4→start
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/1"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav
+        1-C110: vederlag: krav 3/0(103000) | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1 | forhold: godkjent 3/3→start | forhold: avslått 5/4→start | frist: krav 7/5(107)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, forhold.avslagetGodtatt true ≠ false
+        1-C110: forhold: godkjent 3/3→start | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1 | frist: krav 7/5(107) | forhold: avslått 5/4→start | vederlag: krav 3/0(103000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        1-C149: frist: krav 3/0(103) | frist: svar 4/1→frist: krav 3/0(24)[for sent] | frist: aksept 4/2→frist: svar 4/1 | forhold: godkjent 6/3→start | forhold: avslått 6/4→start
+        frist.enige: kjernen 0, modellen null; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        1-C149: forhold: avslått 6/4→start | frist: krav 3/0(103) | frist: svar 4/1→frist: krav 3/0(24)[for sent] | frist: aksept 4/2→frist: svar 4/1 | forhold: godkjent 6/3→start
+        frist.enige: kjernen 0, modellen null; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen
+        1-C171: forhold: avslått 3/0→start | frist: krav 5/3(105) | frist: krav 5/1(105) | frist: svar 7/4→frist: krav 5/3(27)[taust] | frist: svar 5/2→frist: krav 5/1(25)[i tide]
+        frist.krav: kjernen "frist: krav 5/1", modellen "ikke avklart"; frist.svart: kjernen 25, modellen null
+1  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen
+        1-C171: forhold: avslått 3/0→start | frist: krav 5/3(105) | frist: krav 5/1(105) | frist: svar 5/2→frist: krav 5/1(25)[i tide] | frist: svar 7/4→frist: krav 5/3(27)[taust]
+        frist.krav: kjernen "frist: krav 5/1", modellen "ikke avklart"; frist.svart: kjernen 25, modellen null
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, vederlag.enige ingen ≠ et tall, forhold.avslagetGodtatt true ≠ false
+        1-C172: vederlag: krav 3/0(103000) | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1 | vederlag: svar 3/3→vederlag: krav 3/0(103000) | forhold: påberopelse 3/4
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; vederlag.svart: kjernen null, modellen 103000; vederlag.enige: kjernen null, modellen 103000; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, vederlag.enige ingen ≠ et tall, forhold.avslagetGodtatt true ≠ false
+        1-C172: forhold: påberopelse 3/4 | vederlag: krav 3/0(103000) | vederlag: svar 3/3→vederlag: krav 3/0(103000) | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; vederlag.svart: kjernen null, modellen 103000; vederlag.enige: kjernen null, modellen 103000; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen, frist.krav et krav ≠ ikke avklart
+        1-C185: vederlag: krav 3/4(103000) | vederlag: krav 3/0(103000) | vederlag: svar 3/2→vederlag: krav 3/0(103000) | frist: krav 3/1(103) | frist: krav 3/3(103)
+        vederlag.krav: kjernen "vederlag: krav 3/0", modellen "ikke avklart"; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null; frist.krav: kjernen "frist: krav 3/3", modellen "ikke avklart"
+1  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-C188: vederlag: krav 5/1(105000) | frist: krav 3/0(103) | vederlag: svar 8/5→vederlag: krav 5/1(28000) | frist: svar 8/4→frist: krav 3/0(103)[for sent] | forhold: avslått 7/2→start | forhold: aksept 7/3→forhold: avslått 7/2
+        vederlag.krav: kjernen "vederlag: krav 5/1", modellen null; vederlag.svart: kjernen 28000, modellen null; frist.krav: kjernen "frist: krav 3/0", modellen null; frist.svart: kjernen 103, modellen null; innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        1-C188: vederlag: krav 5/1(105000) | vederlag: svar 8/5→vederlag: krav 5/1(28000) | forhold: avslått 7/2→start | forhold: aksept 7/3→forhold: avslått 7/2 | frist: krav 3/0(103) | frist: svar 8/4→frist: krav 3/0(103)[for sent]
+        vederlag.krav: kjernen "vederlag: krav 5/1", modellen null; vederlag.svart: kjernen 28000, modellen null
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-C188: frist: krav 3/0(103) | frist: svar 8/4→frist: krav 3/0(103)[for sent] | forhold: avslått 7/2→start | forhold: aksept 7/3→forhold: avslått 7/2 | vederlag: krav 5/1(105000) | vederlag: svar 8/5→vederlag: krav 5/1(28000)
+        frist.krav: kjernen "frist: krav 3/0", modellen null; frist.svart: kjernen 103, modellen null; innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] godtatt: innsigelse ingen ≠ åpen
+        1-C191: forhold: avslått 3/0→start | frist: krav 3/1(103) | frist: svar 3/2→frist: krav 3/1(23)[for sent] | forhold: aksept 3/3→forhold: avslått 3/0 | frist: krav 4/4(104)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): innsigelse ingen ≠ åpen
+        1-C191: forhold: avslått 3/0→start | forhold: aksept 3/3→forhold: avslått 3/0 | frist: krav 3/1(103) | frist: svar 3/2→frist: krav 3/1(23)[for sent] | frist: krav 4/4(104)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, frist.krav ingen ≠ et krav, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        2-C30: forhold: godkjent 3/0→start | forhold: avslått 3/1→start | vederlag: krav 4/2(104000) | vederlag: svar 6/3→vederlag: krav 4/2(26000) | frist: krav 6/4(106) | forhold: aksept 8/5→forhold: avslått 3/1
+        vederlag.krav: kjernen null, modellen "vederlag: krav 4/2"; vederlag.svart: kjernen null, modellen 26000; frist.krav: kjernen null, modellen "frist: krav 6/4"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, frist.krav ingen ≠ et krav, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        2-C30: forhold: avslått 3/1→start | forhold: aksept 8/5→forhold: avslått 3/1 | vederlag: krav 4/2(104000) | vederlag: svar 6/3→vederlag: krav 4/2(26000) | forhold: godkjent 3/0→start | frist: krav 6/4(106)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 4/2"; vederlag.svart: kjernen null, modellen 26000; frist.krav: kjernen null, modellen "frist: krav 6/4"; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, frist.krav ingen ≠ et krav, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        2-C30: forhold: godkjent 3/0→start | frist: krav 6/4(106) | vederlag: krav 4/2(104000) | forhold: avslått 3/1→start | forhold: aksept 8/5→forhold: avslått 3/1 | vederlag: svar 6/3→vederlag: krav 4/2(26000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 4/2"; vederlag.svart: kjernen null, modellen 26000; frist.krav: kjernen null, modellen "frist: krav 6/4"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        2-C40: forhold: påberopelse 3/1 | forhold: avslått 5/3→forhold: påberopelse 3/1 | forhold: avslått 3/0→start | vederlag: krav 5/2(105000) | forhold: aksept 5/4→forhold: avslått 5/3
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, vederlag.enige ingen ≠ et tall
+        2-C44: forhold: godkjent 3/0→start | forhold: avslått 3/1→start | forhold: aksept 5/2→forhold: avslått 3/1 | vederlag: krav 5/3(105000) | vederlag: svar 6/4→vederlag: krav 5/3(105000) | forhold: påberopelse 7/5
+        vederlag.krav: kjernen null, modellen "vederlag: krav 5/3"; vederlag.svart: kjernen null, modellen 105000; vederlag.enige: kjernen null, modellen 105000
+1  [ingen av reglene] avvist (forhold svar: FEIL_KRAVREFERANSE): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, vederlag.enige ingen ≠ et tall
+        2-C44: forhold: avslått 3/1→start | forhold: aksept 5/2→forhold: avslått 3/1 | vederlag: krav 5/3(105000) | forhold: påberopelse 7/5 | forhold: godkjent 3/0→start | vederlag: svar 6/4→vederlag: krav 5/3(105000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 5/3"; vederlag.svart: kjernen null, modellen 105000; vederlag.enige: kjernen null, modellen 105000
+1  [ingen av reglene] avvist (vederlag svar: FEIL_KRAVREFERANSE): vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen
+        2-C89: vederlag: krav 4/2(104000) | forhold: godkjent 5/4→start | vederlag: krav 4/3(104000) | vederlag: svar 7/5→vederlag: krav 4/3(27000) | vederlag: krav 3/0(103000) | vederlag: svar 3/1→vederlag: krav 3/0(103000)
+        vederlag.krav: kjernen "vederlag: krav 4/3", modellen "ikke avklart"; vederlag.svart: kjernen 27000, modellen null
+1  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): frist.krav et krav ≠ ikke avklart
+        2-C114: frist: krav 3/0(103) | forhold: avslått 3/4→start | forhold: påberopelse 3/5 | frist: krav 3/3(103) | forhold: godkjent 3/1→start | frist: krav 3/2(103)
+        frist.krav: kjernen "frist: krav 3/2", modellen "ikke avklart"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, frist.krav ingen ≠ et krav, forhold.avslagetGodtatt true ≠ false
+        2-C120: vederlag: krav 3/0(103000) | forhold: godkjent 5/1→start | forhold: avslått 5/2→start | forhold: aksept 5/3→forhold: avslått 5/2 | forhold: påberopelse 5/4 | frist: krav 5/5(105)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; frist.krav: kjernen null, modellen "frist: krav 5/5"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): vederlag.krav ingen ≠ et krav, frist.krav ingen ≠ et krav, forhold.avslagetGodtatt true ≠ false
+        2-C120: forhold: påberopelse 5/4 | frist: krav 5/5(105) | forhold: avslått 5/2→start | forhold: aksept 5/3→forhold: avslått 5/2 | forhold: godkjent 5/1→start | vederlag: krav 3/0(103000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; frist.krav: kjernen null, modellen "frist: krav 5/5"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (vederlag svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ikke avklart, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        2-C133: frist: krav 3/0(103) | forhold: avslått 7/3→start | forhold: godkjent 7/5→start | vederlag: krav 5/2(105000) | vederlag: krav 5/1(105000) | vederlag: svar 7/4→vederlag: krav 5/2(27000)
+        vederlag.krav: kjernen "vederlag: krav 5/1", modellen "ikke avklart"; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        2-C149: forhold: avslått 3/0→start | forhold: påberopelse 3/1 | forhold: avslått 4/2→forhold: påberopelse 3/1 | forhold: aksept 4/3→forhold: avslått 4/2 | vederlag: krav 4/4(104000) | forhold: godkjent 4/5→forhold: påberopelse 3/1
+        vederlag.krav: kjernen null, modellen "vederlag: krav 4/4"; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: frist.svart et tall ≠ ikke avklart, innsigelse åpen ≠ ikke avklart hva som gjelder
+        2-C159: vederlag: krav 3/0(103000) | frist: krav 3/1(103) | frist: svar 5/2→frist: krav 3/1(25)[i tide] | frist: svar 5/3→frist: krav 3/1(103)[for sent]
+        frist.svart: kjernen 103, modellen "ikke avklart"; innsigelse: kjernen "åpen", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): frist.krav ingen ≠ et krav, forhold.avslagetGodtatt true ≠ false
+        2-C161: frist: krav 3/3(103) | forhold: påberopelse 3/4 | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1 | forhold: godkjent 3/0→start
+        frist.krav: kjernen null, modellen "frist: krav 3/3"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] godtatt: forhold.krav en påberopelse ≠ ikke avklart, forhold.svar ingen ≠ avslått
+        2-C164: forhold: avslått 3/0→start | vederlag: krav 4/1(104000) | forhold: påberopelse 6/2 | forhold: avslått 6/3→forhold: påberopelse 6/2 | forhold: påberopelse 6/4 | vederlag: krav 8/5(108000)
+        forhold.krav: kjernen "forhold: påberopelse 6/4", modellen "ikke avklart"; forhold.svar: kjernen null, modellen "avslått"
+1  [ingen av reglene] godtatt: forhold.krav en påberopelse ≠ ikke avklart
+        2-C164: forhold: avslått 3/0→start | forhold: påberopelse 6/4 | vederlag: krav 8/5(108000) | vederlag: krav 4/1(104000) | forhold: påberopelse 6/2 | forhold: avslått 6/3→forhold: påberopelse 6/2
+        forhold.krav: kjernen "forhold: påberopelse 6/2", modellen "ikke avklart"
+1  [ingen av reglene] godtatt: frist.krav ingen ≠ et krav, frist.svart ingen ≠ et tall, frist.enige ingen ≠ et tall
+        2-C186: forhold: avslått 3/0→start | frist: krav 5/1(105) | frist: svar 5/2→frist: krav 5/1(105)[taust] | forhold: aksept 7/3→forhold: avslått 3/0 | forhold: godkjent 7/4→start | vederlag: krav 8/5(108000)
+        frist.krav: kjernen null, modellen "frist: krav 5/1"; frist.svart: kjernen null, modellen 105; frist.enige: kjernen null, modellen 105
+1  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse åpen ≠ ikke avklart hva som gjelder
+        3-C46: frist: krav 5/2(105) | frist: svar 5/3→frist: krav 5/2(25)[for sent] | frist: svar 5/4→frist: krav 5/2(25)[i tide] | forhold: avslått 5/5→start | frist: krav 3/0(103) | frist: svar 3/1→frist: krav 3/0(23)[i tide]
+        innsigelse: kjernen "åpen", modellen "ikke avklart hva som gjelder"
+1  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen
+        3-C90: forhold: godkjent 4/3→start | forhold: avslått 3/0→start | frist: krav 4/4(104) | forhold: aksept 3/1→forhold: avslått 3/0 | vederlag: krav 3/2(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/2", modellen null
+1  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): forhold.svar avslått ≠ ikke avklart hva som gjelder
+        3-C94: frist: krav 7/5(107) | vederlag: krav 3/1(103000) | frist: krav 4/3(104) | forhold: godkjent 3/2→start | forhold: avslått 3/0→start | frist: svar 6/4→frist: krav 4/3(26)[taust]
+        forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): forhold.avslagetGodtatt true ≠ false
+        3-C98: forhold: påberopelse 6/5 | forhold: avslått 4/3→start | forhold: godkjent 3/0→start | forhold: aksept 6/4→forhold: avslått 4/3 | vederlag: krav 3/1(103000) | vederlag: svar 4/2→vederlag: krav 3/1(103000)
+        forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        3-C98: forhold: påberopelse 6/5 | forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | forhold: avslått 4/3→start | vederlag: svar 4/2→vederlag: krav 3/1(103000) | forhold: aksept 6/4→forhold: avslått 4/3
+        vederlag.krav: kjernen "vederlag: krav 3/1", modellen null; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null
+1  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): frist.krav et krav ≠ ikke avklart
+        3-C106: frist: krav 4/3(104) | frist: krav 3/1(103) | forhold: godkjent 3/0→start | frist: svar 3/2→frist: krav 3/1(103)[for sent] | frist: krav 4/4(104)
+        frist.krav: kjernen "frist: krav 4/4", modellen "ikke avklart"
+1  [ingen av reglene] avvist (vederlag aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ikke avklart
+        3-C118: vederlag: krav 3/2(103000) | vederlag: svar 5/3→vederlag: krav 3/2(25000) | vederlag: krav 3/1(103000) | vederlag: aksept 7/4→vederlag: svar 5/3 | frist: krav 3/0(103)
+        vederlag.krav: kjernen "vederlag: krav 3/1", modellen "ikke avklart"
+1  [ingen av reglene] avvist (forhold svar: ALLEREDE_SVART): frist.krav et krav ≠ ikke avklart
+        3-C125: forhold: påberopelse 3/1 | frist: krav 3/2(103) | forhold: avslått 3/5→forhold: påberopelse 3/1 | vederlag: krav 3/4(103000) | forhold: avslått 3/0→start | frist: krav 3/3(103)
+        frist.krav: kjernen "frist: krav 3/3", modellen "ikke avklart"
+1  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        3-C142: forhold: godkjent 3/1→start | vederlag: krav 3/2(103000) | vederlag: krav 3/4(103000) | vederlag: svar 5/5→vederlag: krav 3/4(25000) | forhold: avslått 3/0→start | vederlag: svar 3/3→vederlag: krav 3/2(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/4", modellen "ikke avklart"; vederlag.svart: kjernen 25000, modellen null; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, vederlag.enige ingen ≠ et tall, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        3-C147: forhold: avslått 3/0→start | forhold: godkjent 3/1→start | forhold: avslått 3/2→start | vederlag: krav 3/3(103000) | forhold: aksept 4/4→forhold: avslått 3/2 | vederlag: svar 6/5→vederlag: krav 3/3(103000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/3"; vederlag.svart: kjernen null, modellen 103000; vederlag.enige: kjernen null, modellen 103000; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar avslått ≠ ikke avklart hva som gjelder
+        3-C147: forhold: avslått 3/2→start | vederlag: krav 3/3(103000) | vederlag: svar 6/5→vederlag: krav 3/3(103000) | forhold: godkjent 3/1→start | forhold: avslått 3/0→start | forhold: aksept 4/4→forhold: avslått 3/2
+        forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, vederlag.enige ingen ≠ et tall, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        3-C147: forhold: avslått 3/0→start | forhold: avslått 3/2→start | forhold: aksept 4/4→forhold: avslått 3/2 | forhold: godkjent 3/1→start | vederlag: krav 3/3(103000) | vederlag: svar 6/5→vederlag: krav 3/3(103000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/3"; vederlag.svart: kjernen null, modellen 103000; vederlag.enige: kjernen null, modellen 103000; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [KA-U88 punkt 7] avvist (frist svar: FEIL_KRAVREFERANSE): frist.enige et tall ≠ ingen
+        3-C175: frist: krav 4/2(104) | frist: svar 6/3→frist: krav 4/2(26)[for sent] | frist: aksept 7/4→frist: svar 6/3 | frist: krav 3/0(103) | frist: svar 4/1→frist: krav 3/0(24)[for sent]
+        frist.enige: kjernen 0, modellen null
+1  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse åpen ≠ ingen
+        3-C189: vederlag: krav 3/1(103000) | frist: krav 3/0(103) | frist: svar 3/2→frist: krav 3/0(23)[for sent] | frist: krav 7/4(107) | frist: svar 5/3→frist: krav 3/0(25)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+
+=== A e2
+26  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        1-A21: frist: krav 5(105) | forhold: godkjent 6→start | frist: krav 3(103) | vederlag: krav 7(107000) | frist: svar 4→frist: krav 3(24)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+23  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        1-A32: vederlag: krav 3(103000) | vederlag: svar 7→vederlag: krav 3(27000) | vederlag: svar 9→vederlag: krav 3(29000) | forhold: avslått 5→start | forhold: aksept 6→forhold: avslått 5
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 29000, modellen null
+16  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-A152: vederlag: krav 3(103000) | frist: krav 4(104) | frist: svar 5→frist: krav 4(25)[for sent] | frist: aksept 8→frist: svar 5 | vederlag: svar 11→vederlag: krav 3(31000)
+        frist.enige: kjernen 0, modellen null
+9  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        1-A136: vederlag: krav 3(103000) | vederlag: svar 9→vederlag: krav 3(103000) | forhold: påberopelse 7 | forhold: avslått 4→start | forhold: aksept 6→forhold: avslått 4
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null
+6  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        1-A433: forhold: avslått 3→start | frist: krav 6(106) | frist: svar 11→frist: krav 6(31)[i tide] | forhold: aksept 9→forhold: avslått 3
+        frist.krav: kjernen "frist: krav 6", modellen null; frist.svart: kjernen 31, modellen null
+5  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-A86: forhold: avslått 4→start | frist: krav 3(103) | frist: svar 9→frist: krav 3(29)[for sent] | frist: svar 7→frist: krav 3(27)[i tide] | forhold: aksept 6→forhold: avslått 4
+        frist.krav: kjernen "frist: krav 3", modellen null; frist.svart: kjernen 29, modellen null; innsigelse: kjernen "åpen", modellen null
+4  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        1-A277: vederlag: krav 8(108000) | frist: krav 3(103) | frist: svar 7→frist: krav 3(103)[i tide] | forhold: avslått 4→start | forhold: aksept 5→forhold: avslått 4
+        frist.krav: kjernen "frist: krav 3", modellen null; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+2  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        2-A416: frist: krav 9(109) | forhold: avslått 6→start | vederlag: krav 3(103000) | vederlag: svar 12→vederlag: krav 3(32000) | forhold: aksept 10→forhold: avslått 6 | frist: svar 11→frist: krav 9(31)[i tide]
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 32000, modellen null
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        2-A416: frist: krav 9(109) | frist: svar 11→frist: krav 9(31)[i tide] | vederlag: krav 3(103000) | vederlag: svar 12→vederlag: krav 3(32000) | forhold: avslått 6→start | forhold: aksept 10→forhold: avslått 6
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 32000, modellen null; frist.krav: kjernen "frist: krav 9", modellen null; frist.svart: kjernen 31, modellen null
+1  [ingen av reglene] godtatt: innsigelse ingen ≠ åpen
+        1-A161: frist: krav 3(103) | frist: svar 4→frist: krav 3(24)[for sent] | forhold: avslått 7→start | frist: aksept 8→frist: svar 4 | forhold: aksept 11→forhold: avslått 7 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] avvist (frist aksept: FORHOLD_AVVIST): innsigelse ingen ≠ åpen
+        1-A161: forhold: avslått 7→start | frist: krav 3(103) | forhold: aksept 11→forhold: avslått 7 | frist: svar 4→frist: krav 3(24)[for sent] | frist: aksept 8→frist: svar 4 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen
+        1-A299: frist: krav 3(103) | frist: svar 5→frist: krav 3(25)[for sent] | frist: svar 6→frist: krav 3(26)[taust] | vederlag: krav 9(109000) | frist: aksept 10→frist: svar 6
+        frist.enige: kjernen 0, modellen null
+
+=== korte k4f e2
+56  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        k4f-A341: K4(104) | K3(103) | P5 | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+29  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): innsigelse ingen ≠ åpen
+        k4f-A341: K3(103) | K4(104) | P5 | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+25  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen
+        k4f-A661: K3(103) | JA4→start | S6→K3(103)[taust] | S5→K3(25)[for sent]
+        frist.enige: kjernen 103, modellen null
+17  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        k4f-A565: K3(103) | NEI4→start | S5→K3(25)[for sent] | G6→S5
+        frist.enige: kjernen 0, modellen null
+8  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått
+        k4f-A61: K4(104) | NEI5→start | G6→NEI5 | P3
+        forhold.svar: kjernen null, modellen "avslått"
+6  [ingen av reglene] godtatt: frist.krav et krav ≠ ingen, forhold.svar ingen ≠ avslått
+        k4f-A61: K4(104) | NEI5→start | P3 | G6→NEI5
+        frist.krav: kjernen "K4", modellen null; forhold.svar: kjernen null, modellen "avslått"
+4  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        k4f-A605: K3(103) | NEI4→start | S6→K3(26)[i tide] | G5→NEI4
+        frist.krav: kjernen "K3", modellen null; frist.svart: kjernen 26, modellen null
+4  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        k4f-A543: K3(103) | NEI4→start | G6→NEI4 | NEI5→start
+        forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen, forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4f-A61: P3 | K4(104) | NEI5→start | G6→NEI5
+        frist.krav: kjernen "K4", modellen null; forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): innsigelse åpen ≠ ingen
+        k4f-A401: K3(103) | S5→K3(25)[for sent] | K4(104) | S6→K3(26)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+3  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K4(104) | K3(103) | S6→K3(26)[for sent] | S5→K4(104)[taust]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+3  [ingen av reglene] godtatt: frist.krav ingen ≠ et krav
+        k4f-A554: K3(103) | NEI4→start | G6→NEI4 | JA5→start
+        frist.krav: kjernen null, modellen "K3"
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4f-A543: K3(103) | NEI4→start | NEI5→start | G6→NEI4
+        frist.krav: kjernen "K3", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        k4f-A1165: NEI3→start | K4(104) | S6→K4(26)[for sent] | G5→NEI3
+        frist.krav: kjernen "K4", modellen null; frist.svart: kjernen 26, modellen null; innsigelse: kjernen "åpen", modellen null
+2  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): innsigelse ingen ≠ åpen
+        k4f-A470: K3(103) | K4(104) | S5→K4(25)[i tide] | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+2  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K3(103) | K4(104) | S6→K3(26)[for sent] | S5→K4(104)[taust]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+2  [ingen av reglene] avvist (frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen
+        k4f-A782: K3(103) | S5→K3(103)[taust] | S4→K3(24)[for sent] | G6→S4
+        frist.enige: kjernen 103, modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        k4f-A607: K3(103) | NEI4→start | S6→K3(103)[taust] | G5→NEI4
+        frist.krav: kjernen "K3", modellen null; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4f-A161: P3 | NEI4→start | G5→NEI4 | K6(106)
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): innsigelse åpen ≠ ingen
+        k4f-A457: K3(103) | K4(104) | S5→K4(25)[for sent] | S6→K3(26)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse åpen ≠ ingen
+        k4f-A457: K4(104) | K3(103) | S6→K3(26)[i tide] | S5→K4(25)[for sent]
+        innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen
+        k4f-A1249: NEI3→start | G4→NEI3 | K5(105) | G6→NEI3
+        frist.krav: kjernen "K5", modellen null
+1  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K3(103) | K4(104) | S5→K4(104)[taust] | S6→K3(26)[for sent]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: frist.enige ingen ≠ et tall
+        k4f-A759: K3(103) | S4→K3(24)[for sent] | S6→K3(103)[taust] | S5→K3(25)[i tide]
+        frist.enige: kjernen null, modellen 103
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4f-A1227: NEI3→start | NEI4→start | G5→NEI3 | K6(106)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [KA-U88 punkt 7] avvist (frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen
+        k4f-A792: K3(103) | S4→K3(24)[for sent] | G5→S4 | G6→S4
+        frist.enige: kjernen 0, modellen null
+
+=== korte k4v e2
+23  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått
+        k4v-A33: NEI5→start | P3 | P4 | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"
+12  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A33: P3 | P4 | NEI5→start | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+11  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        k4v-A301: NEI5→start | P3 | NEI4→P3 | G6→NEI4
+        forhold.avslagetGodtatt: kjernen false, modellen true
+9  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4v-A945: NEI3→start | NEI4→start | G5→NEI3
+        forhold.avslagetGodtatt: kjernen false, modellen true
+6  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ingen, forhold.svar ingen ≠ avslått
+        k4v-A113: K4(104) | NEI5→start | P3 | G6→NEI5
+        vederlag.krav: kjernen "K4", modellen null; forhold.svar: kjernen null, modellen "avslått"
+6  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått
+        k4v-A825: NEI3→start | P4 | G5→NEI3 | NEI6→start
+        forhold.svar: kjernen null, modellen "avslått"
+4  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A917: NEI3→start | NEI4→start | P5 | G6→NEI3
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+4  [ingen av reglene] godtatt: forhold.avslagetGodtatt true ≠ false
+        k4v-A218: NEI4→start | P3 | P6 | G5→NEI4
+        forhold.avslagetGodtatt: kjernen true, modellen false
+3  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen, forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A113: P3 | K4(104) | NEI5→start | G6→NEI5
+        vederlag.krav: kjernen "K4", modellen null; forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4v-A873: NEI3→start | K4(104) | NEI5→start | G6→NEI3
+        vederlag.krav: kjernen "K4", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A917: NEI3→start | P5 | G6→NEI3 | NEI4→start
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav
+        k4v-A973: NEI3→start | K5(105) | G6→NEI3 | JA4→start
+        vederlag.krav: kjernen null, modellen "K5"
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått
+        k4v-A827: NEI3→start | P4 | G5→NEI3 | G6→NEI3
+        forhold.svar: kjernen null, modellen "avslått"
+2  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A221: NEI4→start | P3 | G5→NEI4 | JA6→start
+        forhold.svar: kjernen null, modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: forhold.svar ingen ≠ godkjent
+        k4v-A221: NEI4→start | G5→NEI4 | JA6→start | P3
+        forhold.svar: kjernen null, modellen "godkjent"
+2  [ingen av reglene] avvist (forhold svar: FEIL_KRAVREFERANSE): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A281: P5 | P3 | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] avvist (forhold svar: ALLEREDE_SVART): forhold.svar avslått ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A310: P3 | NEI4→P3 | JA5→start | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar avslått ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A310: P3 | JA5→start | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: forhold.svar avslått ≠ godkjent
+        k4v-A310: JA5→start | P3 | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"
+2  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt true ≠ false
+        k4v-A199: NEI4→start | P3 | JA5→start | G6→NEI4
+        forhold.avslagetGodtatt: kjernen true, modellen false
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        k4v-A607: K3(103) | NEI4→start | S6→K3(26) | G5→NEI4
+        vederlag.krav: kjernen "K3", modellen null; vederlag.svart: kjernen 26, modellen null
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        k4v-A608: K3(103) | NEI4→start | S6→K3(103) | G5→NEI4
+        vederlag.krav: kjernen "K3", modellen null; vederlag.svart: kjernen 103, modellen null; vederlag.enige: kjernen 103, modellen null
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ godkjent
+        k4v-A221: P3 | NEI4→start | G5→NEI4 | JA6→start
+        forhold.svar: kjernen null, modellen "godkjent"
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4v-A222: P3 | NEI4→start | G5→NEI4 | NEI6→P3
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen
+        k4v-A1008: NEI3→start | G4→NEI3 | K5(105) | G6→NEI3
+        vederlag.krav: kjernen "K5", modellen null
+
+=== B e2
+7  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-B421: vederlag: krav 3(103000) (løsningen) | frist: krav 4(104) (løsningen) | forhold: godkjent 7→start (løsningen) | frist: svar 10→frist: krav 4(30)[taust] | frist: svar 11→frist: krav 4(31)[for sent] (løsningen) | frist: aksept 13→frist: svar 11 (løsningen)
+        frist.enige: kjernen 0, modellen null
+2  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav
+        2-B175: forhold: godkjent 3→start (løsningen) | vederlag: krav 4(104000) (løsningen) | forhold: avslått 5→start (løsningen) | forhold: aksept 6→forhold: avslått 5 (løsningen) | vederlag: svar 7→vederlag: krav 4(27000) | vederlag: krav 10(110000) (løsningen)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 10"
+2  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): frist.krav ingen ≠ et krav
+        2-B179: vederlag: krav 3(103000) (løsningen) | forhold: avslått 6→start (løsningen) | forhold: aksept 7→forhold: avslått 6 (løsningen) | vederlag: svar 8→vederlag: krav 3(28000) | frist: krav 9(109) (løsningen)
+        frist.krav: kjernen null, modellen "frist: krav 9"
+1  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): frist.krav ingen ≠ et krav
+        3-B53: forhold: avslått 3→start (løsningen) | frist: krav 4(104) (løsningen) | frist: svar 6→frist: krav 4(26)[i tide] (løsningen) | forhold: aksept 7→forhold: avslått 3 (løsningen) | frist: svar 8→frist: krav 4(104)[i tide] | frist: krav 9(109) (løsningen)
+        frist.krav: kjernen null, modellen "frist: krav 9"
+
+=== A pr3482
+26  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        1-A21: frist: krav 5(105) | forhold: godkjent 6→start | frist: krav 3(103) | vederlag: krav 7(107000) | frist: svar 4→frist: krav 3(24)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+23  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        1-A32: vederlag: krav 3(103000) | vederlag: svar 7→vederlag: krav 3(27000) | vederlag: svar 9→vederlag: krav 3(29000) | forhold: avslått 5→start | forhold: aksept 6→forhold: avslått 5
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 29000, modellen null
+16  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-A152: vederlag: krav 3(103000) | frist: krav 4(104) | frist: svar 5→frist: krav 4(25)[for sent] | frist: aksept 8→frist: svar 5 | vederlag: svar 11→vederlag: krav 3(31000)
+        frist.enige: kjernen 0, modellen null
+9  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        1-A28: forhold: avslått 3→start | frist: krav 6(106) | forhold: godkjent 11→start | forhold: aksept 10→forhold: avslått 3 | frist: krav 7(107) | frist: svar 8→frist: krav 7(28)[i tide]
+        frist.krav: kjernen "frist: krav 7", modellen null; frist.svart: kjernen 28, modellen null
+9  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        1-A136: vederlag: krav 3(103000) | vederlag: svar 9→vederlag: krav 3(103000) | forhold: påberopelse 7 | forhold: avslått 4→start | forhold: aksept 6→forhold: avslått 4
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null
+7  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen
+        1-A30: frist: krav 8(108) | vederlag: krav 3(103000) | forhold: godkjent 7→start | forhold: avslått 4→start | forhold: aksept 6→forhold: avslått 4
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null
+7  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-A86: forhold: avslått 4→start | frist: krav 3(103) | frist: svar 9→frist: krav 3(29)[for sent] | frist: svar 7→frist: krav 3(27)[i tide] | forhold: aksept 6→forhold: avslått 4
+        frist.krav: kjernen "frist: krav 3", modellen null; frist.svart: kjernen 29, modellen null; innsigelse: kjernen "åpen", modellen null
+7  [ingen av reglene] godtatt: forhold.avslagetGodtatt true ≠ false
+        1-A146: frist: krav 10(110) | forhold: påberopelse 7 | forhold: avslått 15→forhold: påberopelse 7 | frist: svar 12→frist: krav 10(32)[taust] | forhold: avslått 3→start | forhold: aksept 6→forhold: avslått 3
+        forhold.avslagetGodtatt: kjernen true, modellen false
+5  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        1-A277: vederlag: krav 8(108000) | frist: krav 3(103) | frist: svar 7→frist: krav 3(103)[i tide] | forhold: avslått 4→start | forhold: aksept 5→forhold: avslått 4
+        frist.krav: kjernen "frist: krav 3", modellen null; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+3  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, frist.krav et krav ≠ ingen
+        1-A185: frist: krav 4(104) | vederlag: krav 5(105000) | forhold: godkjent 9→start | forhold: avslått 3→start | forhold: aksept 8→forhold: avslått 3
+        vederlag.krav: kjernen "vederlag: krav 5", modellen null; frist.krav: kjernen "frist: krav 4", modellen null
+2  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse ingen ≠ åpen
+        1-A198: frist: krav 3(103) | frist: krav 11(111) | forhold: godkjent 5→start | frist: svar 8→frist: krav 3(28)[i tide] | frist: svar 9→frist: krav 3(29)[for sent] | forhold: avslått 4→start
+        innsigelse: kjernen null, modellen "åpen"
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen
+        1-A292: frist: krav 3(103) | forhold: godkjent 4→start | forhold: godkjent 11→start | forhold: avslått 5→start | forhold: aksept 8→forhold: avslått 5
+        frist.krav: kjernen "frist: krav 3", modellen null
+2  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        2-A58: forhold: påberopelse 6 | frist: krav 3(103) | forhold: avslått 8→forhold: påberopelse 6 | forhold: avslått 5→start | forhold: aksept 10→forhold: avslått 8
+        forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        2-A416: frist: krav 9(109) | forhold: avslått 6→start | vederlag: krav 3(103000) | vederlag: svar 12→vederlag: krav 3(32000) | forhold: aksept 10→forhold: avslått 6 | frist: svar 11→frist: krav 9(31)[i tide]
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 32000, modellen null
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        2-A416: frist: krav 9(109) | frist: svar 11→frist: krav 9(31)[i tide] | vederlag: krav 3(103000) | vederlag: svar 12→vederlag: krav 3(32000) | forhold: avslått 6→start | forhold: aksept 10→forhold: avslått 6
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 32000, modellen null; frist.krav: kjernen "frist: krav 9", modellen null; frist.svart: kjernen 31, modellen null
+1  [ingen av reglene] godtatt: innsigelse ingen ≠ åpen
+        1-A161: frist: krav 3(103) | frist: svar 4→frist: krav 3(24)[for sent] | forhold: avslått 7→start | frist: aksept 8→frist: svar 4 | forhold: aksept 11→forhold: avslått 7 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] avvist (frist aksept: FORHOLD_AVVIST): innsigelse ingen ≠ åpen
+        1-A161: forhold: avslått 7→start | frist: krav 3(103) | forhold: aksept 11→forhold: avslått 7 | frist: svar 4→frist: krav 3(24)[for sent] | frist: aksept 8→frist: svar 4 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, forhold.avslagetGodtatt true ≠ false
+        1-A211: vederlag: krav 4(104000) | forhold: påberopelse 8 | vederlag: svar 14→vederlag: krav 4(34000) | forhold: godkjent 11→forhold: påberopelse 8 | forhold: avslått 3→start | forhold: aksept 6→forhold: avslått 3
+        vederlag.krav: kjernen "vederlag: krav 4", modellen null; vederlag.svart: kjernen 34000, modellen null; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): vederlag.krav et krav ≠ ingen
+        1-A248: forhold: godkjent 3→start | vederlag: krav 6(106000) | forhold: påberopelse 9 | forhold: avslått 5→start | forhold: aksept 7→forhold: avslått 5
+        vederlag.krav: kjernen "vederlag: krav 6", modellen null
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen
+        1-A299: frist: krav 3(103) | frist: svar 5→frist: krav 3(25)[for sent] | frist: svar 6→frist: krav 3(26)[taust] | vederlag: krav 9(109000) | frist: aksept 10→frist: svar 6
+        frist.enige: kjernen 0, modellen null
+1  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse åpen ≠ ingen
+        1-A417: frist: krav 3(103) | frist: krav 8(108) | frist: svar 4→frist: krav 3(24)[for sent] | frist: svar 5→frist: krav 3(25)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): frist.krav et krav ≠ ingen
+        2-A219: frist: krav 6(106) | vederlag: krav 10(110000) | forhold: påberopelse 12 | forhold: godkjent 3→start | forhold: avslått 7→start | forhold: aksept 8→forhold: avslått 7
+        frist.krav: kjernen "frist: krav 6", modellen null
+1  [ingen av reglene] avvist (forhold påberopelse: KASTET Kjernen forstår ikke dokumentet den selv skriver: kravversjonene i sporet er ikke én kjede der hver erstatter den forrige): forhold.krav en påberopelse ≠ en påberopelse, forhold.svar avslått ≠ ingen, forhold.avslagetGodtatt true ≠ false
+        2-A368: forhold: påberopelse 8 | forhold: avslått 11→forhold: påberopelse 8 | forhold: avslått 3→start | forhold: aksept 5→forhold: avslått 3 | forhold: påberopelse 12
+        forhold.krav: kjernen "forhold: påberopelse 8", modellen "forhold: påberopelse 12"; forhold.svar: kjernen "avslått", modellen null; forhold.avslagetGodtatt: kjernen true, modellen false
+
+=== korte k4f pr3482
+56  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        k4f-A341: K4(104) | K3(103) | P5 | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+29  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): innsigelse ingen ≠ åpen
+        k4f-A341: K3(103) | K4(104) | P5 | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+25  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen
+        k4f-A661: K3(103) | JA4→start | S6→K3(103)[taust] | S5→K3(25)[for sent]
+        frist.enige: kjernen 103, modellen null
+17  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        k4f-A565: K3(103) | NEI4→start | S5→K3(25)[for sent] | G6→S5
+        frist.enige: kjernen 0, modellen null
+9  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse ingen ≠ åpen
+        k4f-A414: K3(103) | S5→K3(25)[i tide] | K4(104) | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+8  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått
+        k4f-A61: K4(104) | NEI5→start | P3 | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"
+4  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        k4f-A605: K3(103) | NEI4→start | S6→K3(26)[i tide] | G5→NEI4
+        frist.krav: kjernen "K3", modellen null; frist.svart: kjernen 26, modellen null
+3  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen, forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4f-A61: P3 | K4(104) | NEI5→start | G6→NEI5
+        frist.krav: kjernen "K4", modellen null; forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse åpen ≠ ingen
+        k4f-A401: K3(103) | S5→K3(25)[for sent] | K4(104) | S6→K3(26)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+3  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K4(104) | K3(103) | S6→K3(26)[for sent] | S5→K4(104)[taust]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+3  [ingen av reglene] godtatt: frist.krav ingen ≠ et krav
+        k4f-A554: K3(103) | NEI4→start | G6→NEI4 | JA5→start
+        frist.krav: kjernen null, modellen "K3"
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4f-A543: K3(103) | NEI4→start | NEI5→start | G6→NEI4
+        frist.krav: kjernen "K3", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): innsigelse åpen ≠ ingen
+        k4f-A457: K3(103) | K4(104) | S6→K3(26)[i tide] | S5→K4(25)[for sent]
+        innsigelse: kjernen "åpen", modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        k4f-A1165: NEI3→start | K4(104) | S6→K4(26)[for sent] | G5→NEI3
+        frist.krav: kjernen "K4", modellen null; frist.svart: kjernen 26, modellen null; innsigelse: kjernen "åpen", modellen null
+2  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): innsigelse ingen ≠ åpen
+        k4f-A470: K3(103) | K4(104) | S5→K4(25)[i tide] | S6→K3(26)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+2  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K3(103) | K4(104) | S6→K3(26)[for sent] | S5→K4(104)[taust]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+2  [ingen av reglene] godtatt: frist.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4f-A602: K3(103) | NEI4→start | NEI6→start | G5→NEI4
+        frist.krav: kjernen "K3", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] avvist (frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen
+        k4f-A782: K3(103) | S5→K3(103)[taust] | S4→K3(24)[for sent] | G6→S4
+        frist.enige: kjernen 103, modellen null
+2  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        k4f-A1254: NEI3→start | NEI5→start | G4→NEI3 | K6(106)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen
+        k4f-A603: K3(103) | NEI4→start | JA6→start | G5→NEI4
+        frist.krav: kjernen "K3", modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        k4f-A607: K3(103) | NEI4→start | S6→K3(103)[taust] | G5→NEI4
+        frist.krav: kjernen "K3", modellen null; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4f-A161: P3 | NEI4→start | G5→NEI4 | K6(106)
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): innsigelse åpen ≠ ingen
+        k4f-A457: K3(103) | K4(104) | S5→K4(25)[for sent] | S6→K3(26)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse åpen ≠ ingen
+        k4f-A457: K4(104) | K3(103) | S6→K3(26)[i tide] | S5→K4(25)[for sent]
+        innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ingen
+        k4f-A1249: NEI3→start | G4→NEI3 | K5(105) | G6→NEI3
+        frist.krav: kjernen "K5", modellen null
+1  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): frist.enige et tall ≠ ingen, innsigelse ingen ≠ åpen
+        k4f-A498: K3(103) | K4(104) | S5→K4(104)[taust] | S6→K3(26)[for sent]
+        frist.enige: kjernen 104, modellen null; innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: frist.enige ingen ≠ et tall
+        k4f-A759: K3(103) | S4→K3(24)[for sent] | S6→K3(103)[taust] | S5→K3(25)[i tide]
+        frist.enige: kjernen null, modellen 103
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4f-A1227: NEI3→start | NEI4→start | G5→NEI3 | K6(106)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [KA-U88 punkt 7] avvist (frist aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.enige et tall ≠ ingen
+        k4f-A792: K3(103) | S4→K3(24)[for sent] | G5→S4 | G6→S4
+        frist.enige: kjernen 0, modellen null
+
+=== korte k4v pr3482
+26  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått
+        k4v-A33: NEI5→start | P3 | P4 | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"
+12  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A33: P3 | P4 | NEI5→start | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+12  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        k4v-A1013: NEI3→start | NEI5→start | G4→NEI3 | K6(106)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+10  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4v-A945: NEI3→start | NEI4→start | G5→NEI3
+        forhold.avslagetGodtatt: kjernen false, modellen true
+9  [ingen av reglene] godtatt: forhold.avslagetGodtatt true ≠ false
+        k4v-A829: P4 | JA6→P4 | NEI3→start | G5→NEI3
+        forhold.avslagetGodtatt: kjernen true, modellen false
+6  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A813: NEI3→start | P4 | NEI5→start | G6→NEI5
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+5  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): forhold.svar ingen ≠ avslått
+        k4v-A825: NEI3→start | P4 | G5→NEI3 | NEI6→start
+        forhold.svar: kjernen null, modellen "avslått"
+4  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått
+        k4v-A825: P4 | NEI6→start | NEI3→start | G5→NEI3
+        forhold.svar: kjernen null, modellen "avslått"
+4  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A917: NEI3→start | NEI4→start | P5 | G6→NEI3
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen, forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A113: P3 | K4(104) | NEI5→start | G6→NEI5
+        vederlag.krav: kjernen "K4", modellen null; forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4v-A873: NEI3→start | K4(104) | NEI5→start | G6→NEI3
+        vederlag.krav: kjernen "K4", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+3  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): forhold.avslagetGodtatt true ≠ false
+        k4v-A965: NEI3→start | P5 | JA4→start | G6→NEI3
+        forhold.avslagetGodtatt: kjernen true, modellen false
+3  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav
+        k4v-A973: NEI3→start | K5(105) | G6→NEI3 | JA4→start
+        vederlag.krav: kjernen null, modellen "K5"
+3  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ avslått
+        k4v-A827: NEI3→start | P4 | G5→NEI3 | G6→NEI3
+        forhold.svar: kjernen null, modellen "avslått"
+2  [ingen av reglene] avvist (forhold svar: INGEN_SVAR): forhold.svar ingen ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A221: NEI4→start | P3 | G5→NEI4 | JA6→start
+        forhold.svar: kjernen null, modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: forhold.svar ingen ≠ godkjent
+        k4v-A221: NEI4→start | G5→NEI4 | JA6→start | P3
+        forhold.svar: kjernen null, modellen "godkjent"
+2  [ingen av reglene] avvist (forhold svar: FEIL_KRAVREFERANSE): forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A281: P5 | P3 | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ingen, forhold.avslagetGodtatt false ≠ true
+        k4v-A605: K3(103) | NEI4→start | NEI6→start | G5→NEI4
+        vederlag.krav: kjernen "K3", modellen null; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [ingen av reglene] godtatt: forhold.svar ingen ≠ avslått, forhold.avslagetGodtatt false ≠ true
+        k4v-A825: NEI3→start | NEI6→start | P4 | G5→NEI3
+        forhold.svar: kjernen null, modellen "avslått"; forhold.avslagetGodtatt: kjernen false, modellen true
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen
+        k4v-A889: NEI3→start | K4(104) | JA6→start | G5→NEI3
+        vederlag.krav: kjernen "K4", modellen null
+2  [ingen av reglene] avvist (forhold svar: ALLEREDE_SVART): forhold.svar avslått ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A310: P3 | NEI4→P3 | JA5→start | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar avslått ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A310: P3 | JA5→start | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: forhold.svar avslått ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A310: JA5→start | P3 | NEI4→P3 | G6→NEI4
+        forhold.svar: kjernen "avslått", modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        k4v-A607: K3(103) | NEI4→start | S6→K3(26) | G5→NEI4
+        vederlag.krav: kjernen "K3", modellen null; vederlag.svart: kjernen 26, modellen null
+2  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        k4v-A608: K3(103) | NEI4→start | S6→K3(103) | G5→NEI4
+        vederlag.krav: kjernen "K3", modellen null; vederlag.svart: kjernen 103, modellen null; vederlag.enige: kjernen 103, modellen null
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ godkjent
+        k4v-A221: P3 | NEI4→start | G5→NEI4 | JA6→start
+        forhold.svar: kjernen null, modellen "godkjent"
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt false ≠ true
+        k4v-A222: P3 | NEI4→start | G5→NEI4 | NEI6→P3
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.svar ingen ≠ godkjent, forhold.avslagetGodtatt true ≠ false
+        k4v-A826: P4 | JA6→start | NEI3→start | G5→NEI3
+        forhold.svar: kjernen null, modellen "godkjent"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): forhold.avslagetGodtatt true ≠ false
+        k4v-A819: P4 | JA5→start | NEI3→start | G6→NEI3
+        forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] avvist (forhold aksept: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ingen
+        k4v-A1008: NEI3→start | G4→NEI3 | K5(105) | G6→NEI3
+        vederlag.krav: kjernen "K5", modellen null
+
+=== B pr3482
+7  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-B421: vederlag: krav 3(103000) (løsningen) | frist: krav 4(104) (løsningen) | forhold: godkjent 7→start (løsningen) | frist: svar 10→frist: krav 4(30)[taust] | frist: svar 11→frist: krav 4(31)[for sent] (løsningen) | frist: aksept 13→frist: svar 11 (løsningen)
+        frist.enige: kjernen 0, modellen null
+4  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen
+        2-B93: forhold: avslått 3→start (løsningen) | forhold: godkjent 9→start (løsningen) | vederlag: krav 5(105000) | forhold: aksept 8→forhold: avslått 3
+        vederlag.krav: kjernen "vederlag: krav 5", modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen
+        1-B222: forhold: avslått 6→start (løsningen) | forhold: påberopelse 10 (løsningen) | forhold: godkjent 11→forhold: påberopelse 10 (løsningen) | forhold: aksept 9→forhold: avslått 6 | frist: krav 3(103)
+        frist.krav: kjernen "frist: krav 3", modellen null
+2  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): vederlag.krav ingen ≠ et krav
+        2-B175: forhold: godkjent 3→start (løsningen) | vederlag: krav 4(104000) (løsningen) | forhold: avslått 5→start (løsningen) | forhold: aksept 6→forhold: avslått 5 (løsningen) | vederlag: svar 7→vederlag: krav 4(27000) | vederlag: krav 10(110000) (løsningen)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 10"
+2  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): frist.krav ingen ≠ et krav
+        2-B179: vederlag: krav 3(103000) (løsningen) | forhold: avslått 6→start (løsningen) | forhold: aksept 7→forhold: avslått 6 (løsningen) | vederlag: svar 8→vederlag: krav 3(28000) | frist: krav 9(109) (løsningen)
+        frist.krav: kjernen null, modellen "frist: krav 9"
+1  [ingen av reglene] avvist (frist svar: INGEN_SVAR): innsigelse åpen ≠ ingen
+        1-B274: frist: krav 3(103) | frist: svar 6→frist: krav 3(26)[for sent] (løsningen) | frist: krav 10(110) (løsningen) | frist: svar 8→frist: krav 3(28)[i tide]
+        innsigelse: kjernen "åpen", modellen null
+1  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, frist.krav et krav ≠ ingen
+        1-B425: frist: krav 3(103) (løsningen) | vederlag: krav 5(105000) (løsningen) | forhold: avslått 7→start (løsningen) | forhold: godkjent 11→start (løsningen) | forhold: aksept 10→forhold: avslått 7
+        vederlag.krav: kjernen "vederlag: krav 5", modellen null; frist.krav: kjernen "frist: krav 3", modellen null
+1  [ingen av reglene] godtatt: forhold.avslagetGodtatt false ≠ true
+        2-B157: forhold: påberopelse 4 (løsningen) | forhold: avslått 7→forhold: påberopelse 4 (løsningen) | forhold: avslått 3→start | frist: krav 10(110) (løsningen) | forhold: aksept 11→forhold: avslått 7 (løsningen)
+        forhold.avslagetGodtatt: kjernen false, modellen true
+1  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): frist.krav ingen ≠ et krav
+        3-B53: forhold: avslått 3→start (løsningen) | frist: krav 4(104) (løsningen) | frist: svar 6→frist: krav 4(26)[i tide] (løsningen) | forhold: aksept 7→forhold: avslått 3 (løsningen) | frist: svar 8→frist: krav 4(104)[i tide] | frist: krav 9(109) (løsningen)
+        frist.krav: kjernen null, modellen "frist: krav 9"
+
+16  [ingen av reglene] godtatt: forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        1-C12: forhold: avslått 3/2→start | frist: krav 5/3(105) | vederlag: krav 3/1(103000) | forhold: godkjent 3/0→start
+        forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+14  [ingen av reglene] godtatt: forhold.svar avslått ≠ ikke avklart hva som gjelder
+        1-C12: forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | forhold: avslått 3/2→start | frist: krav 5/3(105)
+        forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+13  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart
+        1-C20: forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | vederlag: krav 5/2(105000) | vederlag: krav 5/3(105000)
+        vederlag.krav: kjernen "vederlag: krav 5/3", modellen "ikke avklart"
+10  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart
+        1-C14: vederlag: krav 3/0(103000) | vederlag: svar 4/1→vederlag: krav 3/0(24000) | vederlag: svar 4/2→vederlag: krav 3/0(103000) | frist: krav 4/3(104) | frist: krav 4/4(104) | vederlag: krav 5/5(105000)
+        frist.krav: kjernen "frist: krav 4/4", modellen "ikke avklart"
+4  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-C1: forhold: godkjent 3/0→start | frist: krav 5/1(105) | frist: svar 5/2→frist: krav 5/1(25)[i tide] | frist: svar 7/3→frist: krav 5/1(27)[for sent] | frist: aksept 7/4→frist: svar 7/3
+        frist.enige: kjernen 0, modellen null
+4  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        1-C22: forhold: godkjent 3/0→start | vederlag: krav 3/1(103000) | vederlag: krav 3/2(103000) | frist: krav 3/3(103) | vederlag: svar 3/4→vederlag: krav 3/2(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/2", modellen "ikke avklart"; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null
+4  [ingen av reglene] godtatt: forhold.avslagetGodtatt true ≠ false
+        1-C44: forhold: påberopelse 4/4 | forhold: godkjent 4/5→forhold: påberopelse 4/4 | forhold: avslått 3/0→start | forhold: aksept 4/1→forhold: avslått 3/0 | vederlag: krav 4/2(104000) | frist: krav 4/3(104)
+        forhold.avslagetGodtatt: kjernen true, modellen false
+4  [ingen av reglene] avvist (vederlag svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): vederlag.krav et krav ≠ ikke avklart
+        1-C45: vederlag: krav 3/1(103000) | frist: krav 6/4(106) | vederlag: krav 3/0(103000) | vederlag: svar 5/3→vederlag: krav 3/1(25000) | frist: svar 7/5→frist: krav 6/4(27)[for sent] | forhold: godkjent 5/2→start
+        vederlag.krav: kjernen "vederlag: krav 3/0", modellen "ikke avklart"
+3  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen
+        1-C45: vederlag: krav 3/0(103000) | vederlag: krav 3/1(103000) | forhold: godkjent 5/2→start | vederlag: svar 5/3→vederlag: krav 3/1(25000) | frist: krav 6/4(106) | frist: svar 7/5→frist: krav 6/4(27)[for sent]
+        vederlag.krav: kjernen "vederlag: krav 3/1", modellen "ikke avklart"; vederlag.svart: kjernen 25000, modellen null
+3  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        1-C47: forhold: avslått 10/4→start | vederlag: krav 3/0(103000) | frist: krav 10/5(110) | frist: krav 5/1(105) | frist: svar 7/2→frist: krav 5/1(27)[for sent] | frist: svar 8/3→frist: krav 5/1(105)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+2  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen
+        1-C27: frist: krav 3/2(103) | vederlag: krav 7/4(107000) | frist: krav 3/0(103) | vederlag: krav 5/3(105000) | frist: svar 3/1→frist: krav 3/0(23)[i tide]
+        frist.krav: kjernen "frist: krav 3/0", modellen "ikke avklart"; frist.svart: kjernen 23, modellen null
+2  [ingen av reglene] godtatt: forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        1-C103: forhold: godkjent 3/2→start | frist: krav 4/3(104) | vederlag: krav 5/4(105000) | forhold: avslått 3/0→start | forhold: aksept 3/1→forhold: avslått 3/0
+        forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+2  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-C123: forhold: godkjent 3/0→start | frist: krav 5/1(105) | frist: krav 5/2(105) | frist: svar 5/3→frist: krav 5/2(105)[for sent]
+        frist.krav: kjernen "frist: krav 5/2", modellen "ikke avklart"; frist.svart: kjernen 105, modellen null; innsigelse: kjernen "åpen", modellen null
+2  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, innsigelse åpen ≠ ingen
+        1-C123: frist: krav 5/2(105) | frist: svar 5/3→frist: krav 5/2(105)[for sent] | forhold: godkjent 3/0→start | frist: krav 5/1(105)
+        frist.krav: kjernen "frist: krav 5/1", modellen "ikke avklart"; innsigelse: kjernen "åpen", modellen null
+2  [ingen av reglene] godtatt: frist.svart et tall ≠ ikke avklart
+        1-C181: forhold: godkjent 5/3→start | frist: krav 3/0(103) | frist: svar 5/2→frist: krav 3/0(103)[i tide] | frist: svar 5/1→frist: krav 3/0(25)[i tide]
+        frist.svart: kjernen 25, modellen "ikke avklart"
+1  [ingen av reglene] avvist (vederlag svar: INGEN_SVAR): frist.krav et krav ≠ ikke avklart
+        1-C14: frist: krav 4/3(104) | vederlag: krav 3/0(103000) | vederlag: krav 5/5(105000) | vederlag: svar 4/2→vederlag: krav 3/0(103000) | vederlag: svar 4/1→vederlag: krav 3/0(24000) | frist: krav 4/4(104)
+        frist.krav: kjernen "frist: krav 4/4", modellen "ikke avklart"
+1  [ingen av reglene] avvist (vederlag svar: FEIL_KRAVREFERANSE): frist.krav et krav ≠ ikke avklart
+        1-C14: vederlag: krav 5/5(105000) | frist: krav 4/4(104) | vederlag: krav 3/0(103000) | vederlag: svar 4/2→vederlag: krav 3/0(103000) | frist: krav 4/3(104) | vederlag: svar 4/1→vederlag: krav 3/0(24000)
+        frist.krav: kjernen "frist: krav 4/3", modellen "ikke avklart"
+1  [ingen av reglene] godtatt: frist.krav ingen ≠ et krav
+        1-C17: frist: krav 3/0(103) | forhold: avslått 4/1→start | forhold: aksept 6/2→forhold: avslått 4/1 | forhold: godkjent 6/3→start
+        frist.krav: kjernen null, modellen "frist: krav 3/0"
+1  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, frist.enige et tall ≠ ingen
+        1-C39: vederlag: krav 3/0(103000) | frist: krav 3/1(103) | frist: svar 3/2→frist: krav 3/1(23)[for sent] | frist: aksept 3/3→frist: svar 3/2 | vederlag: krav 3/4(103000) | forhold: godkjent 3/5→start
+        vederlag.krav: kjernen "vederlag: krav 3/4", modellen "ikke avklart"; frist.enige: kjernen 0, modellen null
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, frist.krav ingen ≠ et krav, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        1-C42: vederlag: krav 3/0(103000) | frist: krav 4/1(104) | forhold: avslått 6/2→start | forhold: aksept 6/3→forhold: avslått 6/2 | forhold: godkjent 6/4→start
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; frist.krav: kjernen null, modellen "frist: krav 4/1"; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, frist.krav ingen ≠ et krav, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        1-C42: forhold: godkjent 6/4→start | forhold: avslått 6/2→start | frist: krav 4/1(104) | forhold: aksept 6/3→forhold: avslått 6/2 | vederlag: krav 3/0(103000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; frist.krav: kjernen null, modellen "frist: krav 4/1"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, frist.krav ingen ≠ et krav
+        1-C44: forhold: avslått 3/0→start | forhold: aksept 4/1→forhold: avslått 3/0 | vederlag: krav 4/2(104000) | frist: krav 4/3(104) | forhold: påberopelse 4/4 | forhold: godkjent 4/5→forhold: påberopelse 4/4
+        vederlag.krav: kjernen null, modellen "vederlag: krav 4/2"; frist.krav: kjernen null, modellen "frist: krav 4/3"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        1-C50: forhold: avslått 3/0→start | vederlag: krav 3/1(103000) | forhold: aksept 3/2→forhold: avslått 3/0 | forhold: godkjent 3/3→start | forhold: avslått 3/4→start
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/1"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, forhold.svar avslått ≠ ikke avklart hva som gjelder, forhold.avslagetGodtatt true ≠ false
+        1-C50: forhold: avslått 3/4→start | forhold: godkjent 3/3→start | forhold: avslått 3/0→start | vederlag: krav 3/1(103000) | forhold: aksept 3/2→forhold: avslått 3/0
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/1"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] godtatt: frist.enige ingen ≠ et tall
+        1-C75: frist: krav 3/0(103) | frist: svar 5/1→frist: krav 3/0(25)[taust] | frist: aksept 5/2→frist: svar 5/1 | forhold: godkjent 5/3→start | frist: svar 5/4→frist: krav 3/0(25)[i tide]
+        frist.enige: kjernen null, modellen 25
+1  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        1-C101: forhold: godkjent 3/0→start | frist: krav 4/1(104) | forhold: avslått 4/2→start | frist: krav 4/3(104) | forhold: godkjent 4/4→start
+        frist.krav: kjernen "frist: krav 4/3", modellen "ikke avklart"; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: frist.krav et krav ≠ ikke avklart, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        1-C101: forhold: godkjent 4/4→start | forhold: godkjent 3/0→start | frist: krav 4/3(104) | forhold: avslått 4/2→start | frist: krav 4/1(104)
+        frist.krav: kjernen "frist: krav 4/1", modellen "ikke avklart"; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav
+        1-C110: vederlag: krav 3/0(103000) | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1 | forhold: godkjent 3/3→start | forhold: avslått 5/4→start | frist: krav 7/5(107)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, forhold.avslagetGodtatt true ≠ false
+        1-C110: forhold: godkjent 3/3→start | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1 | frist: krav 7/5(107) | forhold: avslått 5/4→start | vederlag: krav 3/0(103000)
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        1-C128: forhold: påberopelse 6/4 | vederlag: krav 3/1(103000) | vederlag: svar 6/3→vederlag: krav 3/1(26000) | forhold: avslått 3/0→start | forhold: aksept 4/2→forhold: avslått 3/0
+        vederlag.krav: kjernen "vederlag: krav 3/1", modellen null; vederlag.svart: kjernen 26000, modellen null
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen, forhold.svar avslått ≠ ikke avklart hva som gjelder
+        1-C149: frist: krav 3/0(103) | frist: svar 4/1→frist: krav 3/0(24)[for sent] | frist: aksept 4/2→frist: svar 4/1 | forhold: godkjent 6/3→start | forhold: avslått 6/4→start
+        frist.enige: kjernen 0, modellen null; forhold.svar: kjernen "avslått", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen, forhold.svar godkjent ≠ ikke avklart hva som gjelder
+        1-C149: forhold: avslått 6/4→start | frist: krav 3/0(103) | frist: svar 4/1→frist: krav 3/0(24)[for sent] | frist: aksept 4/2→frist: svar 4/1 | forhold: godkjent 6/3→start
+        frist.enige: kjernen 0, modellen null; forhold.svar: kjernen "godkjent", modellen "ikke avklart hva som gjelder"
+1  [ingen av reglene] avvist (vederlag svar: INGEN_SVAR): vederlag.krav et krav ≠ ikke avklart
+        1-C170: forhold: avslått 5/2→start | vederlag: krav 5/3(105000) | vederlag: svar 6/5→vederlag: krav 5/3(26000) | vederlag: krav 5/1(105000) | frist: krav 3/0(103) | vederlag: svar 6/4→vederlag: krav 5/3(26000)
+        vederlag.krav: kjernen "vederlag: krav 5/1", modellen "ikke avklart"
+1  [ingen av reglene] avvist (frist svar: IKKE_GJELDENDE_PAA_SENDEDATOEN): frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen
+        1-C171: forhold: avslått 3/0→start | frist: krav 5/3(105) | frist: krav 5/1(105) | frist: svar 7/4→frist: krav 5/3(27)[taust] | frist: svar 5/2→frist: krav 5/1(25)[i tide]
+        frist.krav: kjernen "frist: krav 5/1", modellen "ikke avklart"; frist.svart: kjernen 25, modellen null
+1  [ingen av reglene] avvist (frist svar: ALLEREDE_SVART): frist.krav et krav ≠ ikke avklart, frist.svart et tall ≠ ingen
+        1-C171: forhold: avslått 3/0→start | frist: krav 5/3(105) | frist: krav 5/1(105) | frist: svar 5/2→frist: krav 5/1(25)[i tide] | frist: svar 7/4→frist: krav 5/3(27)[taust]
+        frist.krav: kjernen "frist: krav 5/1", modellen "ikke avklart"; frist.svart: kjernen 25, modellen null
+1  [ingen av reglene] godtatt: vederlag.krav ingen ≠ et krav, vederlag.svart ingen ≠ et tall, vederlag.enige ingen ≠ et tall, forhold.avslagetGodtatt true ≠ false
+        1-C172: vederlag: krav 3/0(103000) | forhold: avslått 3/1→start | forhold: aksept 3/2→forhold: avslått 3/1 | vederlag: svar 3/3→vederlag: krav 3/0(103000) | forhold: påberopelse 3/4
+        vederlag.krav: kjernen null, modellen "vederlag: krav 3/0"; vederlag.svart: kjernen null, modellen 103000; vederlag.enige: kjernen null, modellen 103000; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [ingen av reglene] godtatt: frist.svart et tall ≠ ikke avklart, frist.enige et tall ≠ ingen
+        1-C181: frist: krav 3/0(103) | frist: svar 5/1→frist: krav 3/0(25)[i tide] | frist: svar 5/2→frist: krav 3/0(103)[i tide] | forhold: godkjent 5/3→start
+        frist.svart: kjernen 103, modellen "ikke avklart"; frist.enige: kjernen 103, modellen null
+1  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, frist.krav et krav ≠ ikke avklart
+        1-C185: vederlag: krav 3/0(103000) | frist: krav 3/1(103) | vederlag: svar 3/2→vederlag: krav 3/0(103000) | frist: krav 3/3(103) | vederlag: krav 3/4(103000)
+        vederlag.krav: kjernen "vederlag: krav 3/4", modellen "ikke avklart"; frist.krav: kjernen "frist: krav 3/3", modellen "ikke avklart"
+1  [ingen av reglene] godtatt: vederlag.krav et krav ≠ ikke avklart, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen, frist.krav et krav ≠ ikke avklart
+        1-C185: vederlag: krav 3/4(103000) | vederlag: krav 3/0(103000) | vederlag: svar 3/2→vederlag: krav 3/0(103000) | frist: krav 3/1(103) | frist: krav 3/3(103)
+        vederlag.krav: kjernen "vederlag: krav 3/0", modellen "ikke avklart"; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null; frist.krav: kjernen "frist: krav 3/3", modellen "ikke avklart"
+1  [ingen av reglene] godtatt: frist.krav ingen ≠ et krav, forhold.avslagetGodtatt true ≠ false
+        1-C186: forhold: avslått 3/0→start | forhold: aksept 5/1→forhold: avslått 3/0 | frist: krav 5/2(105) | forhold: påberopelse 5/3 | forhold: avslått 7/4→forhold: påberopelse 5/3
+        frist.krav: kjernen null, modellen "frist: krav 5/2"; forhold.avslagetGodtatt: kjernen true, modellen false
+1  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-C188: vederlag: krav 5/1(105000) | frist: krav 3/0(103) | vederlag: svar 8/5→vederlag: krav 5/1(28000) | frist: svar 8/4→frist: krav 3/0(103)[for sent] | forhold: avslått 7/2→start | forhold: aksept 7/3→forhold: avslått 7/2
+        vederlag.krav: kjernen "vederlag: krav 5/1", modellen null; vederlag.svart: kjernen 28000, modellen null; frist.krav: kjernen "frist: krav 3/0", modellen null; frist.svart: kjernen 103, modellen null; innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] avvist (frist svar: FORHOLD_AVVIST): vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        1-C188: vederlag: krav 5/1(105000) | vederlag: svar 8/5→vederlag: krav 5/1(28000) | forhold: avslått 7/2→start | forhold: aksept 7/3→forhold: avslått 7/2 | frist: krav 3/0(103) | frist: svar 8/4→frist: krav 3/0(103)[for sent]
+        vederlag.krav: kjernen "vederlag: krav 5/1", modellen null; vederlag.svart: kjernen 28000, modellen null
+1  [ingen av reglene] avvist (vederlag svar: FORHOLD_AVVIST): frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-C188: frist: krav 3/0(103) | frist: svar 8/4→frist: krav 3/0(103)[for sent] | forhold: avslått 7/2→start | forhold: aksept 7/3→forhold: avslått 7/2 | vederlag: krav 5/1(105000) | vederlag: svar 8/5→vederlag: krav 5/1(28000)
+        frist.krav: kjernen "frist: krav 3/0", modellen null; frist.svart: kjernen 103, modellen null; innsigelse: kjernen "åpen", modellen null
+1  [ingen av reglene] godtatt: innsigelse ingen ≠ åpen
+        1-C191: forhold: avslått 3/0→start | frist: krav 3/1(103) | frist: svar 3/2→frist: krav 3/1(23)[for sent] | forhold: aksept 3/3→forhold: avslått 3/0 | frist: krav 4/4(104)
+        innsigelse: kjernen null, modellen "åpen"

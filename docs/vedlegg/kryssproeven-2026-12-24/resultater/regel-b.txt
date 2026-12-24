@@ -1,0 +1,64 @@
+A e3 {"forløp":500,"umulig i riktig rekkefølge":0,"avvist":93,"feil sak":19,"feil sak uten avvisning":11,"feil visning":110,"feil i riktig rekkefølge":8,"OV-U146 punkt 1":0,"KA-U88 punkt 7":6,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":13,"ingen av reglene, avvist":9,"bortfall":0,"beløp":0,"enighet":7,"innsigelse":12,"forholdet":0}
+B e3 {"forløp":500,"umulig i riktig rekkefølge":45,"avvist":4,"feil sak":2,"feil sak uten avvisning":2,"feil visning":2,"feil i riktig rekkefølge":2,"OV-U146 punkt 1":0,"KA-U88 punkt 7":2,"OV-U146 punkt 1 og KA-U88 punkt 7":0,"ingen av reglene":0,"ingen av reglene, avvist":0,"bortfall":0,"beløp":0,"enighet":2,"innsigelse":0,"forholdet":0}
+
+Ulike saker etter rekkefølgen, uten at noe er avvist:
+A e3 4 der byggherren svarte etter godtakelsen: 3
+
+=== A e2
+9  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        1-A21: frist: krav 5(105) | forhold: godkjent 6→start | frist: krav 3(103) | vederlag: krav 7(107000) | frist: svar 4→frist: krav 3(24)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+9  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen
+        1-A32: vederlag: krav 3(103000) | vederlag: svar 7→vederlag: krav 3(27000) | vederlag: svar 9→vederlag: krav 3(29000) | forhold: avslått 5→start | forhold: aksept 6→forhold: avslått 5
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 29000, modellen null
+6  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-A152: vederlag: krav 3(103000) | frist: krav 4(104) | frist: svar 5→frist: krav 4(25)[for sent] | frist: aksept 8→frist: svar 5 | vederlag: svar 11→vederlag: krav 3(31000)
+        frist.enige: kjernen 0, modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, innsigelse åpen ≠ ingen
+        1-A86: forhold: avslått 4→start | frist: krav 3(103) | frist: svar 9→frist: krav 3(29)[for sent] | frist: svar 7→frist: krav 3(27)[i tide] | forhold: aksept 6→forhold: avslått 4
+        frist.krav: kjernen "frist: krav 3", modellen null; frist.svart: kjernen 29, modellen null; innsigelse: kjernen "åpen", modellen null
+2  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen, frist.enige et tall ≠ ingen
+        1-A277: vederlag: krav 8(108000) | frist: krav 3(103) | frist: svar 7→frist: krav 3(103)[i tide] | forhold: avslått 4→start | forhold: aksept 5→forhold: avslått 4
+        frist.krav: kjernen "frist: krav 3", modellen null; frist.svart: kjernen 103, modellen null; frist.enige: kjernen 103, modellen null
+1  [OV-U146 punkt 1] godtatt: vederlag.krav et krav ≠ ingen, vederlag.svart et tall ≠ ingen, vederlag.enige et tall ≠ ingen
+        1-A136: vederlag: krav 3(103000) | vederlag: svar 9→vederlag: krav 3(103000) | forhold: påberopelse 7 | forhold: avslått 4→start | forhold: aksept 6→forhold: avslått 4
+        vederlag.krav: kjernen "vederlag: krav 3", modellen null; vederlag.svart: kjernen 103000, modellen null; vederlag.enige: kjernen 103000, modellen null
+1  [ingen av reglene] godtatt: innsigelse ingen ≠ åpen
+        1-A161: frist: krav 3(103) | frist: svar 4→frist: krav 3(24)[for sent] | forhold: avslått 7→start | frist: aksept 8→frist: svar 4 | forhold: aksept 11→forhold: avslått 7 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] avvist (frist aksept: FORHOLD_AVVIST): innsigelse ingen ≠ åpen
+        1-A161: forhold: avslått 7→start | frist: krav 3(103) | forhold: aksept 11→forhold: avslått 7 | frist: svar 4→frist: krav 3(24)[for sent] | frist: aksept 8→frist: svar 4 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen
+        1-A299: frist: krav 3(103) | frist: svar 5→frist: krav 3(25)[for sent] | frist: svar 6→frist: krav 3(26)[taust] | vederlag: krav 9(109000) | frist: aksept 10→frist: svar 6
+        frist.enige: kjernen 0, modellen null
+1  [OV-U146 punkt 1] godtatt: frist.krav et krav ≠ ingen, frist.svart et tall ≠ ingen
+        1-A433: forhold: avslått 3→start | frist: krav 6(106) | frist: svar 11→frist: krav 6(31)[i tide] | forhold: aksept 9→forhold: avslått 3
+        frist.krav: kjernen "frist: krav 6", modellen null; frist.svart: kjernen 31, modellen null
+
+=== B e2
+2  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-B421: vederlag: krav 3(103000) (løsningen) | frist: krav 4(104) (løsningen) | forhold: godkjent 7→start (løsningen) | frist: svar 10→frist: krav 4(30)[taust] | frist: svar 11→frist: krav 4(31)[for sent] (løsningen) | frist: aksept 13→frist: svar 11 (løsningen)
+        frist.enige: kjernen 0, modellen null
+
+=== A e3
+9  [ingen av reglene] avvist (frist svar: FEIL_KRAVREFERANSE): innsigelse ingen ≠ åpen
+        1-A21: frist: krav 5(105) | forhold: godkjent 6→start | frist: krav 3(103) | vederlag: krav 7(107000) | frist: svar 4→frist: krav 3(24)[for sent]
+        innsigelse: kjernen null, modellen "åpen"
+6  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-A201: frist: krav 3(103) | frist: svar 6→frist: krav 3(26)[i tide] | frist: svar 7→frist: krav 3(27)[for sent] | frist: aksept 8→frist: svar 7 | forhold: godkjent 10→start | vederlag: krav 12(112000)
+        frist.enige: kjernen 0, modellen null
+4  [ingen av reglene] godtatt: innsigelse ingen ≠ åpen
+        1-A161: frist: krav 3(103) | frist: svar 4→frist: krav 3(24)[for sent] | forhold: avslått 7→start | frist: aksept 8→frist: svar 4 | forhold: aksept 11→forhold: avslått 7 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] avvist (frist aksept: FORHOLD_AVVIST): innsigelse ingen ≠ åpen
+        1-A161: forhold: avslått 7→start | frist: krav 3(103) | forhold: aksept 11→forhold: avslått 7 | frist: svar 4→frist: krav 3(24)[for sent] | frist: aksept 8→frist: svar 4 | frist: krav 12(112)
+        innsigelse: kjernen null, modellen "åpen"
+1  [ingen av reglene] godtatt: frist.enige et tall ≠ ingen
+        1-A299: frist: krav 3(103) | frist: svar 5→frist: krav 3(25)[for sent] | frist: svar 6→frist: krav 3(26)[taust] | vederlag: krav 9(109000) | frist: aksept 10→frist: svar 6
+        frist.enige: kjernen 0, modellen null
+
+=== B e3
+2  [KA-U88 punkt 7] godtatt: frist.enige et tall ≠ ingen
+        1-B421: vederlag: krav 3(103000) (løsningen) | frist: krav 4(104) (løsningen) | forhold: godkjent 7→start (løsningen) | frist: svar 10→frist: krav 4(30)[taust] | frist: svar 11→frist: krav 4(31)[for sent] (løsningen) | frist: aksept 13→frist: svar 11 (løsningen)
+        frist.enige: kjernen 0, modellen null
