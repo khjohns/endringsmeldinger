@@ -252,7 +252,7 @@ describe('når utkastet endres i en annen fane mens brevkontrollen er åpen', ()
   });
 
   it('står det nye også når det første forsøket ble avvist mens det ble skrevet', async () => {
-    let avvis = (_feil: Error) => {};
+    let avvis: (feil: Error) => void = () => {};
     let forsoek = 0;
     const { endre } = await medBrevkontrollen((d) => async (...a) => {
       if (++forsoek === 1) await new Promise((_, nei) => (avvis = nei));
