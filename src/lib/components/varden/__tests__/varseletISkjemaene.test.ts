@@ -6,7 +6,7 @@
 
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import type { Journalrad, Part } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
@@ -46,6 +46,12 @@ async function saken(journal: Journalrad[], part: Part) {
       kontraktsforkortelse: null,
       kan_foreslaa_sakskode: false,
       merking: MERKING,
+    }),
+    lastOppVedlegg: async (_, fil) => ({
+      vedlegg_id: '0a1b2c3d-0000-4000-8000-000000000001',
+      filnavn: fil.name,
+      innhold_sha256: 'a'.repeat(64),
+      stoerrelse: 1,
     }),
   });
   await kjernesak.last();
@@ -404,7 +410,7 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
         { type: 'varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }] },
         sendt
       );
-    async function raden(journal: Journalrad[]) {
+    async function aapne(journal: Journalrad[]) {
       const kjernesak = await saken(journal, 'TE');
       render(Vederlagskrav, {
         kjernesak,
@@ -413,11 +419,15 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
         onbrevkontroll: () => {},
         onforkast: () => {},
       });
-      const navnet = screen.getByRole('heading', { name: 'Varsel om vederlagsjustering' });
-      return [...navnet.closest('li')!.querySelectorAll('.brevet p')].map((p) =>
-        p.textContent!.trim()
-      );
     }
+    async function raden(journal: Journalrad[]) {
+      await aapne(journal);
+      return linjene('Varsel om vederlagsjustering');
+    }
+    const linjene = (navn: string) =>
+      [
+        ...screen.getByRole('heading', { name: navn }).closest('li')!.querySelectorAll('.brevet p'),
+      ].map((p) => p.textContent!.trim());
 
     it('varselet etter punkt 34.4 er varselet også når et eget varsel etter punkt 34.1.2 er sendt senere, og datoen er dets (VS-U98)', async () => {
       const journal = varslet(regningsvarsel(svikt, '2026-10-03'), '34.1.2', '2026-10-07');
@@ -448,6 +458,85 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
       expect(await raden(journal)).toEqual([
         expect.stringMatching(/^Gitt i totalentreprenørens e-post av 3\. oktober/),
         'Sendt 3. oktober 2026 (datoen er oppgitt).',
+      ]);
+    });
+
+    const SAKENE = [
+      ['svikt', svikt],
+      ['endring', medGrunnlag],
+    ] as const;
+
+    it.each(SAKENE)(
+      'datoen for det særskilte varselet står også etter at den særskilte posten er lagt til, i en sak om %s (U-3 i BF-51)',
+      async (_, sak) => {
+        await aapne(
+          lagtTil(sak, { type: 'varsel', varsler: [{ hjemmel: '34.1.3' }] }, '2026-10-03')
+        );
+        const datoen = 'Sendt 3. oktober 2026 (datoen er oppgitt).';
+        expect(linjene('Varsel om særskilt vederlagsjustering')).toContain(datoen);
+        await fireEvent.click(
+          screen.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' })
+        );
+        expect(linjene('Varsel om særskilt vederlagsjustering')).toContain(datoen);
+      }
+    );
+
+    it.each(SAKENE)(
+      'velger totalentreprenøren varselet for en kravpost, står den rettede datoen ved posten, i en sak om %s (U-3 i BF-51, MM-U63)',
+      async (_, sak) => {
+        const foer = regningsvarsel(sak, '2026-10-03');
+        const varselet = utledJournal(foer, KJERNE).spor.vederlag.kravpostvarsler[0]!.id;
+        await aapne(rettet(foer, varselet, '2026-10-02'));
+        const datoen = expect.stringMatching(
+          /^Datoen for varselet er 2\. oktober 2026, rettet i brev \d\.$/
+        );
+        const navnet = 'Varsel før regningsarbeidet settes i gang';
+        expect(linjene(navnet)).toContainEqual(datoen);
+        await fireEvent.input(screen.getByLabelText('Beskrivelse av posten'), {
+          target: { value: 'Pumping' },
+        });
+        await fireEvent.click(screen.getByRole('radio', { name: /^Regningsarbeid/ }));
+        await fireEvent.click(screen.getByRole('radio', { name: /e-post av 3\. oktober/ }));
+        expect(linjene(navnet)).toContainEqual(datoen);
+      }
+    );
+
+    /** Kravpost P1 med regningsarbeid, og varselet for den gitt i et møtereferat med datoen. */
+    async function regningsarbeidVarslet(datoen: string) {
+      await fireEvent.input(screen.getByLabelText('Beskrivelse av posten'), {
+        target: { value: 'Pumping' },
+      });
+      await fireEvent.click(screen.getByRole('radio', { name: /^Regningsarbeid/ }));
+      const raden = screen
+        .getByRole('heading', { name: 'Varsel før regningsarbeidet settes i gang' })
+        .closest('li')!;
+      await fireEvent.click(within(raden).getByRole('button', { name: 'Varselet er gitt før' }));
+      await fireEvent.click(screen.getByRole('radio', { name: 'Møtereferat' }));
+      await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
+        target: { value: datoen },
+      });
+      await fireEvent.change(document.querySelector('input[type=file]')!, {
+        target: { files: [new File(['x'], 'referat.pdf', { type: 'application/pdf' })] },
+      });
+      await screen.findByText('referat.pdf');
+      await waitFor(() => expect(screen.queryByText(/^Laster opp/)).toBeNull());
+    }
+
+    it('oppgir totalentreprenøren et tidligere varsel etter punkt 34.4 i kravet, er det varselet på raden, også når saken har et eget varsel (VS-U98)', async () => {
+      await aapne(varslet(svikt, '34.1.2', '2026-10-07'));
+      await regningsarbeidVarslet('2026-10-03');
+      expect(linjene('Varsel om vederlagsjustering')).toEqual([
+        'Gitt i møtereferatet av 3. oktober 2026.',
+        'Varselet for P1 regnes også som varsel om vederlagsjustering.',
+      ]);
+    });
+
+    it('kontrollsak: er dokumentet oppgitt i kravet senere enn det egne varselet, står det egne varselet (VS-U98)', async () => {
+      await aapne(varslet(svikt, '34.1.2', '2026-10-07'));
+      await regningsarbeidVarslet('2026-10-08');
+      expect(linjene('Varsel om vederlagsjustering')).toEqual([
+        expect.stringMatching(/^Gitt i totalentreprenørens e-post av 7\. oktober/),
+        'Sendt 7. oktober 2026 (datoen er oppgitt).',
       ]);
     });
   });
