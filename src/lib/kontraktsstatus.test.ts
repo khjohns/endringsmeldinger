@@ -1,11 +1,17 @@
 import { isRedirect } from '@sveltejs/kit';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchCaseList } from '#lib/api/cases.ts';
 import { load as nyEndringsordre } from '../routes/[prosjektId]/endringsordre/+page.ts';
 import { load as nySak } from '../routes/[prosjektId]/ny/+page.ts';
 
+vi.mock('#lib/api/cases.ts', () => ({ fetchCaseList: vi.fn() }));
+const somPart = (part: 'TE' | 'BH' | null) =>
+  vi.mocked(fetchCaseList).mockResolvedValue({ part } as never);
+beforeEach(() => void somPart('TE'));
+
 const kjor = async (load: typeof nySak | typeof nyEndringsordre, project: unknown) => {
   try {
-    await load({ parent: async () => ({ project }) } as never);
+    await load({ parent: async () => ({ project }), params: { prosjektId: 'p1' } } as never);
     return null;
   } catch (feil) {
     if (!isRedirect(feil)) throw feil;
@@ -25,5 +31,20 @@ describe.each([
   it('åpnes når kontrakten er aktiv, eller når prosjektet ikke er hentet', async () => {
     expect(await kjor(load, { id: 'p1', is_active: true })).toBeNull();
     expect(await kjor(load, null)).toBeNull();
+  });
+});
+
+// Kilde: sikkerhetsinvarianten om utkast i CLAUDE.md, #3465.
+describe('skjemaet for en ny sak, der totalentreprenørens utkast vises,', () => {
+  const aktiv = { id: 'p1', is_active: true };
+
+  it.each(['BH', null] as const)('åpnes ikke når kontraktssiden er %s', async (part) => {
+    somPart(part);
+    expect(await kjor(nySak, aktiv)).toBe('/p1');
+  });
+
+  it('åpnes ikke når kontraktssiden ikke kan hentes', async () => {
+    vi.mocked(fetchCaseList).mockRejectedValue(new Error('Nettet er nede.'));
+    expect(await kjor(nySak, aktiv)).toBe('/p1');
   });
 });

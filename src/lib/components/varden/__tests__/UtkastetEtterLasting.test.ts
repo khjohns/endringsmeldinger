@@ -215,9 +215,9 @@ it('en opplasting går i sin egen fane, også når utkastet er åpent i en annen
 });
 
 describe('når utkastet endres i en annen fane mens brevkontrollen er åpen', () => {
-  async function medBrevkontrollen() {
+  async function medBrevkontrollen(lagSend = (d: Demosak): Oppsett['send'] => d.send) {
     const d = demoen();
-    const kjernesak = await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    const kjernesak = await aapne(fraDemoen(d, 'TE', lagSend(d)), 'vederlag');
     await fyllUtKravet();
     await trykk(HOVEDLINJER.seBrevet);
     await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
@@ -249,6 +249,51 @@ describe('når utkastet endres i en annen fane mens brevkontrollen er åpen', ()
     await waitFor(() => expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/));
     await trykk('Tilbake til saken');
     expect(harUtkast()).toBe(true);
+  });
+
+  it('står det nye også når det første forsøket ble avvist mens det ble skrevet', async () => {
+    let avvis = (_feil: Error) => {};
+    let forsoek = 0;
+    const { endre } = await medBrevkontrollen((d) => async (...a) => {
+      if (++forsoek === 1) await new Promise((_, nei) => (avvis = nei));
+      return d.send!(...a);
+    });
+    const send = async () => {
+      await fireEvent.click(
+        await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+      );
+      await trykk('Send til byggherren');
+    };
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    await send();
+    endre();
+    avvis(new ApiError(403, 'Ingen tilgang.'));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Send til byggherren' })).toBeEnabled()
+    );
+    const kontrollert = screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    if (!(kontrollert as HTMLInputElement).checked) await fireEvent.click(kontrollert);
+    await trykk('Send til byggherren');
+    await screen.findByText('Brevet er sendt til byggherren.');
+    await trykk('Tilbake til saken');
+    expect(harUtkast()).toBe(true);
+    expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/);
+  });
+
+  it('kommer det nye med til skjemaet når utfallet av sendingen er usikkert', async () => {
+    const { kjernesak, endre } = await medBrevkontrollen(() => async () => {
+      throw new ApiError(0, NETTFEIL);
+    });
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await trykk('Send til byggherren');
+    await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+    endre();
+    expect(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeVisible();
+    await fireEvent.click(screen.getByRole('button', { name: /^Vederlagsjustering/ }));
+    await trykk(FORTSETT);
+    const krevd = await screen.findByRole('region', { name: /Vederlagsjustering.*pkt\./ });
+    expect(krevd).toHaveTextContent(/Riving av vegg/);
   });
 });
 

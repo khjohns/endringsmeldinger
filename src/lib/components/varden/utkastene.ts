@@ -1,6 +1,6 @@
 /** Utkastene i saksvisningen: ett per skjema og det skjemaet gjelder (#3344). */
 
-import { brevtekstI } from '#kjerne/format/leser.ts';
+import { brevFraRad } from '#lib/kjernesak/brevtekst.ts';
 import { KRAVSPOR, type Avsnitt, type Journalrad, type Spor } from '#kjerne/typer.ts';
 import type { Forholdssvarvalg } from './forholdssvar';
 import type { Fristkravvalg } from './fristkrav';
@@ -90,8 +90,9 @@ export const valgeneI = (x: Pick<Utkast, 'valg'>) =>
   JSON.stringify(x.valg, (felt, v: unknown) => (felt === 'opplasting' ? undefined : v));
 
 export const sendtBrevet = (
-  x: Pick<Utkast, 'valg'>,
   k: {
+    /** Valgene brevet ble laget av. */
+    valg: string;
     avsnitt: readonly Avsnitt[];
     kommando: Record<string, unknown>;
     vedlegg?: ReadonlyMap<string, unknown>;
@@ -101,7 +102,7 @@ export const sendtBrevet = (
   versjon,
   tekst: tekstenI(k.avsnitt),
   type: k.kommando.type,
-  valg: valgeneI(x),
+  valg: k.valg,
   vedlegg: [...(k.vedlegg?.keys() ?? [])].filter((id) => JSON.stringify(k.kommando).includes(id)),
 });
 
@@ -117,7 +118,7 @@ export function erLagret(
 ): boolean {
   const nye = journal.filter((r) => r.versjon > versjon);
   const nr = nye.findIndex((r) => r.data.brevtekst !== undefined);
-  const avsnitt = nr >= 0 ? brevtekstI(nye[nr]!) : null;
+  const avsnitt = nr >= 0 ? brevFraRad(nye[nr]!).avsnitt : null;
   if (!avsnitt || tekstenI(avsnitt) !== tekst || valgeneI(x) !== valg) return false;
   const sendte = vedleggeneI(nye.slice(0, nr + 1).map((r) => r.data));
   return vedlegg.every((id) => sendte.has(id));

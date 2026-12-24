@@ -28,7 +28,8 @@ const kjenner = ({ utfylling }: LagretUtkast) =>
 /**
  * Utkastet til en ny sak, i lageret for utkastene i en sak (#3465), der saken er den som ikke finnes
  * ennå. Skjemaet bruker det samme mens det er åpent, så et utkast som er sendt i en annen fane, ikke
- * lagres igjen.
+ * lagres igjen. Det er plass til ett, så to faner kan ha hver sin sak. Den ene fjerner ikke utkastet
+ * til den andre.
  */
 export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
   const lager = utkastlager<{ id: string; utkast: LagretUtkast }>(
@@ -37,18 +38,30 @@ export function nySakUtkast(brukerId: string | undefined, prosjektId: string) {
     NY_SAK,
     'TE'
   );
+  let mitt: LagretUtkast | null = null;
+  const lagre = (utkast: LagretUtkast) => {
+    mitt = utkast;
+    lager?.lagre([{ id: NY_SAK, utkast }]);
+  };
   return {
     les(): LagretUtkast | null {
       const lest = lager?.les()[0];
       return lest?.forstaatt && kjenner(lest.utkast.utkast) ? lest.utkast.utkast : null;
     },
-    lagre: (utkast: LagretUtkast) => lager?.lagre([{ id: NY_SAK, utkast }]),
-    fjern: () => lager?.fjern(NY_SAK),
-    /** Kaller `naar` når utkastet er sendt eller forkastet i en annen fane. */
-    naarDetErBorte: (naar: () => void) =>
-      lager?.foelg((_id, utkast) => {
+    lagre,
+    /** Fjerner utkastet til saken `sakId`. */
+    fjern(sakId: string) {
+      const lest = lager?.les()[0];
+      if (!lest?.forstaatt || lest.utkast.utkast.sakId === sakId) lager?.fjern(NY_SAK);
+    },
+    /** Kaller `naar` når utkastet til saken `sakId` er sendt eller forkastet i en annen fane. */
+    naarDetErBorte: (sakId: string, naar: () => void) =>
+      lager?.foelg((_id, utkast, foer) => {
         if (utkast) return false;
-        naar();
+        if (!foer || foer.utkast.sakId === sakId) return naar();
+        // Utkastet til den andre saken er borte, og det er plass til dette igjen.
+        if (mitt) queueMicrotask(() => mitt && lagre(mitt));
+        return false;
       }),
   };
 }

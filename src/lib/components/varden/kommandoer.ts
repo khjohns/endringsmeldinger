@@ -5,7 +5,7 @@
  * avviser kommandoen med sin egen melding før brevet vises.
  */
 
-import type { Svargrunnlag } from './oppdatertsvar';
+import type { Krevd, Postene, Svargrunnlag } from './oppdatertsvar';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { hjemmelenGjelder, type Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
 import { UgyldigBeloep } from '#kjerne/regler/beloep.ts';
@@ -377,6 +377,17 @@ const spoerOmHovedvarselet = (
   regler: Regelsett,
   paaberopelse = u.spor.forhold.gjeldendeKrav
 ): boolean => hjemmelenGjelder('34.1.2', paaberopelse, regler);
+
+/** Beløpet og oppgjørsformen totalentreprenøren krever for hver kravpost, og den særskilte under `null`. */
+export function vederlagspostene(krav: Krav): Postene {
+  const krevd = (p: Pick<Kravpost, 'beloep' | 'oppgjoersform'>): Krevd => ({
+    tall: p.beloep ?? null,
+    form: p.oppgjoersform,
+  });
+  const poster: Postene = new Map(kravposterI(krav).map((p) => [p.betegnelse, krevd(p)]));
+  const saerskilt = produktivitetspostI(krav);
+  return saerskilt ? poster.set(null, krevd(saerskilt)) : poster;
+}
 
 /**
  * Kravversjonen svaret gjelder, og påberopelsen og svaret på forholdet det regnes med: de gjeldende

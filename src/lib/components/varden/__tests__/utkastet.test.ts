@@ -15,7 +15,8 @@ type Bruker = string | undefined;
 const lesUtkast = (bruker: Bruker, prosjekt: string) => nySakUtkast(bruker, prosjekt).les();
 const lagreUtkast = (bruker: Bruker, prosjekt: string, x: LagretUtkast) =>
   nySakUtkast(bruker, prosjekt).lagre(x);
-const fjernUtkast = (bruker: Bruker, prosjekt: string) => nySakUtkast(bruker, prosjekt).fjern();
+const fjernUtkast = (bruker: Bruker, prosjekt: string) =>
+  nySakUtkast(bruker, prosjekt).fjern('sak-1');
 
 beforeEach(() => merkInnlogget('bruker-a'));
 afterEach(() => localStorage.clear());
@@ -56,7 +57,7 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
     const annenFane = nySakUtkast('bruker-a', 'p1');
     annenFane.les();
     const erBorte = vi.fn();
-    const slutt = annenFane.naarDetErBorte(erBorte);
+    const slutt = annenFane.naarDetErBorte('sak-1', erBorte);
     const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
     dispatchEvent(new StorageEvent('storage', { key, newValue: localStorage.getItem(key) }));
     expect(erBorte).not.toHaveBeenCalled();
@@ -65,6 +66,27 @@ describe('utkastet til påberopelsen i nettleseren (#1508)', () => {
     expect(lesUtkast('bruker-a', 'p1')).toBeNull();
     dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
     expect(erBorte).toHaveBeenCalledOnce();
+    slutt?.();
+  });
+
+  it('står når en annen fane sender eller forkaster påberopelsen i en annen sak', async () => {
+    const [en, to] = [nySakUtkast('bruker-a', 'p1'), nySakUtkast('bruker-a', 'p1')];
+    const denAndre = { ...utkast, sakId: 'sak-2' };
+    en.lagre(utkast);
+    to.lagre(denAndre);
+    en.fjern('sak-1');
+    expect(lesUtkast('bruker-a', 'p1')).toEqual(denAndre);
+
+    en.lagre({ ...utkast, kommandoId: 'kommando-2' });
+    const erBorte = vi.fn();
+    const slutt = to.naarDetErBorte('sak-2', erBorte);
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    const oldValue = localStorage.getItem(key);
+    en.fjern('sak-1');
+    dispatchEvent(new StorageEvent('storage', { key, oldValue, newValue: null }));
+    await Promise.resolve();
+    expect(erBorte).not.toHaveBeenCalled();
+    expect(lesUtkast('bruker-a', 'p1')).toEqual(denAndre);
     slutt?.();
   });
 

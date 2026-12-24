@@ -4,7 +4,7 @@
  * kravet, og dagene for hver frist (KA-U74, KA-U80).
  */
 
-import type { Svargrunnlag } from './oppdatertsvar';
+import type { Postene, Svargrunnlag } from './oppdatertsvar';
 import type { Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
@@ -259,3 +259,7 @@ export function iBrevetsRekkefoelge<T extends string>(
   let neste = 0;
   return punkter.map((p) => (plass(p) === null ? p : iBrevet[neste++]!));
 }
+
+/** Dagene totalentreprenøren krever for hver frist. */
+export const fristpostene = (krav: Krav): Postene =>
+  new Map(innholdIFristen(krav).frister.map((f) => [f.id, { tall: f.dager, form: null }]));

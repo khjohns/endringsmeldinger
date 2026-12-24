@@ -121,10 +121,10 @@ describe('to faner', () => {
     en.lagre([x('1', 'Riving av vegg')]);
     const n = noekkelen();
     melde(n);
-    expect(naar).toHaveBeenLastCalledWith('1', x('1', 'Riving av vegg'));
+    expect(naar).toHaveBeenLastCalledWith('1', x('1', 'Riving av vegg'), null);
     en.lagre([]);
     melde(n);
-    expect(naar).toHaveBeenLastCalledWith('1', null);
+    expect(naar).toHaveBeenLastCalledWith('1', null, null);
     slutt();
     melde(n);
     expect(naar).toHaveBeenCalledTimes(2);

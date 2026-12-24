@@ -39,10 +39,10 @@ export interface Utkastlager<T extends { id: string }> {
   behold(id: string): void;
   /**
    * Kaller `naar` med et utkast som er endret i en annen fane, eller `null` når det er borte der.
-   * Svarer den `false`, er endringen ikke tatt inn, og `lagre` skriver ikke over den før parten
-   * endrer utkastet her. Gir funksjonen som slutter å følge med.
+   * `foer` er det som sto der. Svarer den `false`, er endringen ikke tatt inn, og `lagre` skriver
+   * ikke over den før parten endrer utkastet her. Gir funksjonen som slutter å følge med.
    */
-  foelg(naar: (id: string, utkast: T | null) => false | void): () => void;
+  foelg(naar: (id: string, utkast: T | null, foer: T | null) => false | void): () => void;
   /** Utkastet slik en annen fane har lagret det, når endringen ikke er tatt inn her. */
   nyere(id: string): T | null;
 }
@@ -147,18 +147,19 @@ export function utkastlager<T extends { id: string }>(
     }
   }
 
-  function foelg(naar: (id: string, utkast: T | null) => false | void) {
-    const endret = ({ key, newValue }: StorageEvent) => {
+  function foelg(naar: Parameters<Utkastlager<T>['foelg']>[0]) {
+    const endret = ({ key, newValue, oldValue }: StorageEvent) => {
       if (!key?.startsWith(prefiks)) return;
       const id = key.slice(prefiks.length);
+      const foer = (tolk(oldValue)?.utkast ?? null) as T | null;
       if (newValue === null) {
-        if (sist.has(id)) naar(id, null);
+        if (sist.has(id) && naar(id, null, foer) === false) sist.delete(id);
         return;
       }
       const lagret = tolk(newValue);
       if (lagret?.format !== UTKASTFORMAT || !erInnlogget()) return;
       const tekst = JSON.stringify(lagret.utkast);
-      if (naar(id, lagret.utkast as T) !== false) sist.set(id, tekst);
+      if (naar(id, lagret.utkast as T, foer) !== false) sist.set(id, tekst);
     };
     addEventListener('storage', endret);
     return () => removeEventListener('storage', endret);

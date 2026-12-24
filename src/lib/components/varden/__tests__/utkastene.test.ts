@@ -2,14 +2,13 @@
 import { expect, it, vi } from 'vitest';
 import type { Avsnitt, Journalrad } from '#kjerne/typer.ts';
 import { medGrunnlag, medVederlag } from '#lib/kjernesak/__tests__/provejournal.ts';
-import { erLagret as erLagretMed, sendtBrevet, type SendtBrev } from '../utkastene';
+import { erLagret as erLagretMed, sendtBrevet, valgeneI, type SendtBrev } from '../utkastene';
 import { utkastvedlegg } from '../utkastvedlegg';
 
 const siste = medVederlag.at(-1)!;
 const x = { valg: { tekst: 'Riving', vedlegg: [] } as never };
 const sendt = sendtBrevet(
-  x,
-  { avsnitt: siste.data.brevtekst as Avsnitt[], kommando: { type: 'krav' } },
+  { valg: valgeneI(x), avsnitt: siste.data.brevtekst as Avsnitt[], kommando: { type: 'krav' } },
   medGrunnlag.at(-1)!.versjon
 );
 const erLagret = (brevet: SendtBrev, journal: Journalrad[]) => erLagretMed(x, brevet, journal);
@@ -21,8 +20,11 @@ it('utkastet er sendt når hendelsen rett etter har den samme teksten', () => {
 it('utkastet er sendt også når en opplasting feilet i skjemaet', () => {
   const valg = (feil: string[]) => ({ tekst: 'Riving', opplasting: { venter: [], feil } }) as never;
   const brevet = sendtBrevet(
-    { valg: valg(['Filen er for stor.']) },
-    { avsnitt: siste.data.brevtekst as Avsnitt[], kommando: { type: 'krav' } },
+    {
+      valg: valgeneI({ valg: valg(['Filen er for stor.']) }),
+      avsnitt: siste.data.brevtekst as Avsnitt[],
+      kommando: { type: 'krav' },
+    },
     medGrunnlag.at(-1)!.versjon
   );
   expect(erLagretMed({ valg: valg([]) }, brevet, medVederlag)).toBe(true);
@@ -47,8 +49,8 @@ it.each([
   [
     'en kollega har sendt et brev med en annen tekst fra parten',
     sendtBrevet(
-      x,
       {
+        valg: valgeneI(x),
         avsnitt: (siste.data.brevtekst as Avsnitt[]).map((a) => ({
           ...a,
           utdypning: 'Min tekst.',

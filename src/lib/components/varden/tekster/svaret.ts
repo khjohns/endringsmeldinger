@@ -15,9 +15,10 @@ import type {
 import type { InnsigelsenGjaldt } from '#lib/kjernesak/innsigelser.ts';
 import type { Regel } from '../kommandoer';
 import type { Innsigelsesvisning } from '../innsigelser';
+import type { Endretpost } from '../oppdatertsvar';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefMedDatoen, brevrefStor, formnavn } from './felles';
-import { dato, kl, haerdet, oppramset } from './format';
+import { dato, kl, haerdet, oppramset, samlet } from './format';
 
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
 export const innsigelsenOmVarselet = haerdet(
@@ -568,3 +569,16 @@ export const SVARET_UTENFOR = haerdet({
 
 /** Titlene i tråden på et brev med ett varsel om vederlagsjustering (#3092), for datolinja (#3109). */
 export const VARSELTITLENE_I_TRAADEN = VARSELTITTEL_I_TRAADEN;
+
+/** Det totalentreprenøren har endret i kravposten eller fristen (U-9 i BF-55). */
+export const ENDRET_KRAV = haerdet(({ foer, naa }: Endretpost): string => {
+  const siden = 'siden du begynte på svaret.';
+  if (!foer)
+    return `Totalentreprenøren har lagt til ${naa.form ? 'kravposten' : 'fristen'} ${siden}`;
+  const tall = (n: number | null) => (naa.form ? kroner(n ?? 0) : samlet(dager(n ?? 0)));
+  const endringen =
+    foer.form !== naa.form
+      ? `oppgjørsformen fra ${formnavn(foer.form)} til ${formnavn(naa.form)}`
+      : `kravet fra ${tall(foer.tall)} til ${tall(naa.tall)}`;
+  return `Totalentreprenøren har endret ${endringen} ${siden} Se over svaret.`;
+});

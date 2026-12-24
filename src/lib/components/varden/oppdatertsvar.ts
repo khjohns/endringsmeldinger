@@ -4,13 +4,11 @@
  * totalentreprenøren har endret dem (U-9 i BF-55).
  */
 
-import type { Krav, Kravpost, Kravspor, Oppgjoersform } from '#kjerne/typer.ts';
+import type { Krav, Kravspor, Oppgjoersform } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kravetMedId } from '#lib/kjernesak/eldrekrav.ts';
-import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
-import { kravposterI, produktivitetspostI } from '#kjerne/spor/vederlag/format.ts';
-import type { Fristsvarvalg } from './fristsvar';
-import { kravetSvaretGjelder, type Svarvalg } from './kommandoer';
+import { fristpostene, type Fristsvarvalg } from './fristsvar';
+import { kravetSvaretGjelder, vederlagspostene, type Svarvalg } from './kommandoer';
 
 /** Kravversjonen valgene i svaret gjelder. */
 export interface Svargrunnlag {
@@ -28,25 +26,13 @@ export interface Endretpost {
   naa: Krevd;
 }
 /** Beløpet eller dagene totalentreprenøren krever, og oppgjørsformen for et beløp. */
-interface Krevd {
+export interface Krevd {
   tall: number | null;
   form: Oppgjoersform | null;
 }
 
-type Postene = Map<string | null, Krevd>;
-const postene = {
-  vederlag: (krav: Krav): Postene => {
-    const krevd = (p: Pick<Kravpost, 'beloep' | 'oppgjoersform'>): Krevd => ({
-      tall: p.beloep ?? null,
-      form: p.oppgjoersform,
-    });
-    const poster: Postene = new Map(kravposterI(krav).map((p) => [p.betegnelse, krevd(p)]));
-    const saerskilt = produktivitetspostI(krav);
-    return saerskilt ? poster.set(null, krevd(saerskilt)) : poster;
-  },
-  frist: (krav: Krav): Postene =>
-    new Map(innholdIFristen(krav).frister.map((f) => [f.id, { tall: f.dager, form: null }])),
-};
+export type Postene = Map<string | null, Krevd>;
+const postene = { vederlag: vederlagspostene, frist: fristpostene };
 
 /** Postene i `naa` som er nye, eller som har et annet beløp, andre dager eller en annen form enn i `foer`. */
 function endringene(spor: Kravspor, foer: Krav | null, naa: Krav): Endretpost[] {

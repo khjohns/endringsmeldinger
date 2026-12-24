@@ -62,7 +62,6 @@ export * from './tomtspor';
 export * from './varslene';
 export * from './innlegget';
 export * from './tidligeresvar';
-export * from './endretkrav';
 export * from './endringsordre';
 export * from './rapporten';
 export * from './feilsiden';

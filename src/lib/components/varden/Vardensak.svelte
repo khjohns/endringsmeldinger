@@ -267,6 +267,8 @@
     kanIkkeGjoeresOm?: boolean;
     /** Utkastet brevet er laget av, eller `null` når det ikke har noe skjema. */
     utkast: string | null;
+    /** Valgene i utkastet da brevet ble laget. */
+    valg: string;
     /** Sakens versjon da brevkontrollen ble åpnet. */
     versjon: number | null;
     /** Vedleggene kommandoen viser til, som kjernen trenger for brevet (VS-U53). */
@@ -356,9 +358,11 @@
     if (arbeid.art === 'utkast') void fokuserOverskriften();
   }
 
-  function tilKontroll(k: Omit<Kontroll, 'versjon'>) {
+  function tilKontroll(k: Omit<Kontroll, 'versjon' | 'valg'>) {
     melding = null;
-    tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, ...k });
+    const x = utkastet(k.utkast);
+    const valg = x ? valgeneI(x) : '';
+    tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, valg, ...k });
   }
 
   /** Til utkastet `id`, eller til siden for sporet når det ikke finnes. */
@@ -922,7 +926,7 @@
     // «Prøv igjen» sender det samme brevet, også når utkastet er endret siden.
     const igjen = kjernesak.venterPaa(k.kommando) && x?.sendes?.versjon === k.versjon;
     if (!x || !u) return;
-    const brevet = igjen ? x.sendes : sendtBrevet(x, k, u.versjon);
+    const brevet = igjen ? x.sendes : sendtBrevet(k, u.versjon);
     taInnNyere(x);
     x.sendes = brevet;
   }
@@ -971,7 +975,7 @@
   function sendt(k: Kontroll) {
     const x = utkastet(k.utkast);
     const fokusIKortet = !!document.activeElement?.closest('.utkastkort');
-    if (x) brevetErSendt(x, k.kommando.type, sendtNaa?.valg ?? valgeneI(x));
+    if (x) brevetErSendt(x, k.kommando.type, sendtNaa?.valg ?? k.valg);
     const staarIBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (staarIBrevet) tilArbeid(LES, valgt, true);
     melding = {
@@ -1261,7 +1265,9 @@
       }
       const iBrevet = arbeid.art === 'kontroll' && arbeid.utkast === id;
       const aapnet = iBrevet || (arbeid.art === 'utkast' && arbeid.id === id);
-      if (naa && aapnet && (document.hasFocus() || kjernesak.usikkertUtfall)) return false;
+      if (naa && aapnet && document.hasFocus()) return false;
+      // «Prøv igjen» står i brevkontrollen. Endringen tas inn når parten går til skjemaet.
+      if (iBrevet && kjernesak.usikkertUtfall) return false;
       // Brevet i brevkontrollen er laget av det parten hadde skrevet før.
       if (naa && iBrevet && valgeneI(naa) !== valgeneI(utkast))
         tilArbeid(tilUtkastet(id), valgt, true);
@@ -1272,6 +1278,11 @@
       oppdater(utkastet(id)!);
     })
   );
+  $effect.pre(() => {
+    if (arbeid.art !== 'utkast') return;
+    const x = utkastet(arbeid.id);
+    if (x) untrack(() => taInnNyere(x));
+  });
   $effect(() =>
     lager?.lagre(($state.snapshot(utkastene.filter(skalLagres)) as Utkast[]).map(utenOpplasting))
   );

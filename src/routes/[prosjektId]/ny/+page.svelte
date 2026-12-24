@@ -27,7 +27,6 @@
   import { kanVaereLagret } from '#lib/kjernesak/forsoek.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 
-  const { data } = $props();
   const prosjektId = $derived(page.params.prosjektId ?? '');
   // Det ventende utkastet følger den innloggede (#1678).
   const brukerId = $derived(page.data.user?.id);
@@ -35,8 +34,8 @@
   // kommando-ID-en gjelder handlingen, også etter ny innlasting når utfallet var usikkert
   // (#418, #1526 punkt 1), og når skjemaet åpnes fra utkastet i en ny fane (#1508).
   const ventende = $derived(lesVentende(brukerId, prosjektId));
-  const utkastet = $derived(data.part === 'TE' ? nySakUtkast(brukerId, prosjektId) : null);
-  const lagret = $derived(utkastet?.les() ?? null);
+  const utkastet = $derived(nySakUtkast(brukerId, prosjektId));
+  const lagret = $derived(utkastet.les());
   const { sakId, kommandoId } = $derived(
     handlingensIder(ventende, lagret, () => ({
       sakId: crypto.randomUUID(),
@@ -49,7 +48,7 @@
     try {
       const svar = await sendNySak(prosjektId, kommandoId)(nySak);
       fjernVentende(brukerId, prosjektId);
-      utkastet?.fjern();
+      utkastet.fjern(sakId);
       return svar;
     } catch (feil) {
       const utfall = kanVaereLagret(feil, gjentak) ? 'usikkert' : 'avvist';
@@ -60,7 +59,7 @@
   // Er påberopelsen sendt eller forkastet i en annen fane, er det ikke noe å fylle ut her. Et forsøk
   // herfra med usikkert utfall står.
   $effect(() =>
-    utkastet?.naarDetErBorte(() => {
+    utkastet.naarDetErBorte(sakId, () => {
       if (!lesVentende(brukerId, prosjektId)?.forsok)
         goto(resolve('/[prosjektId]', { prosjektId }));
     })
@@ -95,10 +94,10 @@
           goto(resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: s }), {
             state: { nySakSendt: true },
           })}
-        onendret={(utfylling) => utkastet?.lagre({ sakId, kommandoId, utfylling })}
+        onendret={(utfylling) => utkastet.lagre({ sakId, kommandoId, utfylling })}
         onavbrutt={() => {
           fjernVentende(brukerId, prosjektId);
-          utkastet?.fjern();
+          utkastet.fjern(sakId);
           goto(resolve('/[prosjektId]', { prosjektId }));
         }}
       />
