@@ -260,7 +260,9 @@ export function settEnighetene(
  * til svaret på påberopelsen som sist gjaldt: svaret på den seneste besvarte versjonen i
  * kravkjeden, fra og med versjonen det ble regnet mot, også når det svaret er
  * revidert. Relasjonen leses av `påberopelse` og kravkjeden, ikke av rekkefølgen. Et krav kan være
- * falt bort når påberopelsen svaret gjaldt, står (`staaende`, OV-U144).
+ * falt bort når påberopelsen svaret gjaldt, står (`staaende`, OV-U144). Er påberopelsen svaret ble
+ * regnet mot, falt bort og ingen senere besvart, gjelder forholdssvaret brevet ble sendt med
+ * (`Svarberegning.forholdssvaret`, MM-U60 punkt 1, #3450).
  */
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
@@ -271,13 +273,15 @@ export function settSubsidiaer(
     const { sisteSvar } = spor[n];
     const gjaldtDetStaaende = staaende.krav.some((k) => k.id === sisteSvar?.paaberopelse);
     const forhold = gjaldtDetStaaende || !spor.forhold.krav.length ? staaende : spor.forhold;
-    const gSvar = forhold.gjeldendeSvar;
     const paaberopelseskjede = forhold.krav;
     const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);
     const kilde =
-      gSvar ?? (fra < 0 ? null : sisteSvaret(paaberopelseskjede.slice(fra), forhold.svar));
+      forhold.gjeldendeSvar?.id ??
+      (sisteSvar &&
+        (sisteSvaret(paaberopelseskjede.slice(Math.max(fra, 0)), forhold.svar)?.id ??
+          svar[sisteSvar.id].forholdssvaret));
     spor[n].subsidiaer = kilde
-      ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
+      ? grunnerFraForholdet(svar[kilde].svar, svar[kilde].svar.beslutningsgrunnlag)
       : [];
   }
 }

@@ -752,7 +752,9 @@ const MUTASJONER: Mutasjon[] = [
         '    const fra = paaberopelseskjede.findIndex((k) => k.id === (sisteSvar && spor.forhold.gjeldendeKrav?.id));',
       ],
     ],
-    mal: ['F-MM-S342'],
+    mal: [
+      'svarer byggherren på forholdet etter svaret på kravet, følger svaret det også mens en ny versjon venter på svar (GR-U34 punkt 12)',
+    ],
   },
   {
     id: 'F65',
@@ -822,7 +824,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'subsidiariteten går tilbake til svaret på versjonen det ble regnet mot, når forholdet er besvart igjen (GR-U1, GR-U4)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['paaberopelseskjede.slice(fra)', 'paaberopelseskjede.slice(fra, fra + 1)']],
+    endringer: [
+      [
+        'paaberopelseskjede.slice(Math.max(fra, 0))',
+        'paaberopelseskjede.slice(Math.max(fra, 0), fra + 1)',
+      ],
+    ],
     mal: ['F-MM-S342b'],
   },
   {
@@ -12473,6 +12480,48 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utfylling.ts`,
     endringer: [['gjaldtDetStaaende || !spor.forhold.krav.length', '!spor.forhold.krav.length']],
     mal: ['et trukket krav er ikke subsidiært når byggherren godkjente den nye påberopelsen'],
+  },
+  {
+    id: 'F3450a',
+    feilklasse:
+      'svaret er ikke subsidiært når påberopelsen det ble regnet mot, er falt bort (MM-U60 punkt 1, #3450)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [['svar[sisteSvar.id].forholdssvaret)', 'null)']],
+    mal: [
+      'mens den nye påberopelsen venter på svar: forholdet var avslått',
+      'mens den nye påberopelsen venter på svar: forholdet var avslått, og varselet kom for sent',
+      'aksepten sier at totalentreprenøren ikke er enig i standpunktet til forholdet, til det er godkjent',
+      'forsering kan velges fordi forholdet er avslått, til byggherren godkjenner den nye påberopelsen',
+    ],
+  },
+  {
+    id: 'F3450b',
+    feilklasse:
+      'svaret går tilbake til avslaget det ble sendt med, når den nye påberopelsen er besvart og en ny versjon venter på svar (GR-U34 punkt 14, #3450)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [
+      [
+        'paaberopelseskjede.slice(Math.max(fra, 0))',
+        '(fra < 0 ? [] : paaberopelseskjede.slice(fra))',
+      ],
+    ],
+    mal: [
+      'avslår byggherren den nye påberopelsen, er svaret fortsatt subsidiært, også mens en ny versjon venter på svar',
+      'godkjenner byggherren den nye påberopelsen, er svaret ikke subsidiært, heller ikke mens en ny versjon venter på svar',
+    ],
+  },
+  {
+    id: 'F3450c',
+    feilklasse:
+      'et krav uten svar er subsidiært til svaret på en tidligere versjon av påberopelsen (GR-U34 punkt 14, #3450)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [
+      ['      (sisteSvar &&\n        (sisteSvaret(', '      (true &&\n        (sisteSvaret('],
+      ['svar[sisteSvar.id].forholdssvaret)', "svar[sisteSvar?.id ?? '']?.forholdssvaret)"],
+    ],
+    mal: [
+      'et krav uten svar er ikke subsidiært til svaret på en tidligere versjon av den nye påberopelsen',
+    ],
   },
   {
     id: 'F3324ai',

@@ -529,6 +529,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Utledning', 'relasjon', 'svar', SVARET_MED_ID],
   ['Utledning.svar', 'relasjon', '*', SVARET_MED_ID],
   ['Svarberegning', 'relasjon', 'svar'],
+  // MM-U60 punkt 1: svaret på forholdet brevet ble sendt med, når påberopelsen er falt bort (#3450).
+  ['Svarberegning', 'relasjon', 'forholdssvaret', ['utledning/utfylling.ts:settSubsidiaer']],
   ['Enighet', 'predikat', 'grunnlag'],
   ['Enighetsgrunnlag', 'predikat', 'vilkaar'],
   ['utledning/utled.ts', 'predikat', 'utledKravOmEndringsordre', ['sakstyper/register.ts']],

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger, tilbudteLagtTil } from '../kommandoer/handlinger.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import type { Krav, Kravspor, Spor } from '../typer.ts';
+import { KRAVSPOR, type Krav, type Kravspor, type Spor } from '../typer.ts';
 import { paaberopelsenErTrukket, varseletMedId } from '../utledning/bortfallet.ts';
 import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
@@ -976,5 +976,125 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
       `2026-10-${String(dag).padStart(2, '0')}`
     );
     expect(s.avvisning('TE', varselet(dag + 1))).toMatchObject({ regel: 'VARSEL_REGISTRERT' });
+  });
+});
+
+describe('svaret er subsidiært når påberopelsen det ble regnet mot, er falt bort (MM-U60 punkt 1, GR-U34 punkt 12 og 14, #3450)', () => {
+  const TI_DAGER = {
+    frist_varsel_ok: true,
+    spesifisert_krav_ok: true,
+    vilkar_oppfylt: true,
+    dager: 10,
+  };
+
+  /**
+   * Avslaget 5. oktober er godtatt 6. oktober. Kravene er sendt på nytt etter det, og byggherren
+   * svarer på dem subsidiært. Så påberopes forholdet på nytt.
+   */
+  function paaberoptEtterSvaret(iTide = true, fristen: Data = TI_DAGER): Sak {
+    const s = sakMedKrav();
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt', iTide)] });
+    enDagTil(s);
+    s.send('TE', vederlagskravet(300000));
+    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0]),
+        svaretPaaKravet(s, 'frist', fristen),
+      ],
+    });
+    for (const n of KRAVSPOR)
+      expect(s.u().spor[n].gjeldendeSvar!.beslutningsgrunnlag.linje, 'forutsetning').toContain(
+        'subsidiært'
+      );
+    s.send('TE', PAABEROPELSE);
+    expect(s.u().bortfalt.forhold.krav, 'forutsetning').toHaveLength(1);
+    return s;
+  }
+  const grunnene = (s: Sak) => KRAVSPOR.map((n) => s.u().spor[n].subsidiaer);
+  const besvar = (s: Sak, resultat: 'avslaatt' | 'godkjent', iTide = true) =>
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, resultat, iTide)] });
+
+  it.each([
+    ['avslått', true, ['avslaatt']],
+    ['avslått, og varselet kom for sent', false, ['prekludert', 'avslaatt']],
+  ] as const)(
+    'mens den nye påberopelsen venter på svar: forholdet var %s',
+    (_navn, iTide, ventet) => {
+      const s = paaberoptEtterSvaret(iTide);
+      expect(grunnene(s)).toEqual([ventet, ventet]);
+      const vist = visning(s.u(), KJERNE.regler).spor;
+      for (const n of KRAVSPOR) expect(vist[n].etiketter, n).toContain('subsidiaert');
+    }
+  );
+
+  it('avslår byggherren den nye påberopelsen, er svaret fortsatt subsidiært, også mens en ny versjon venter på svar', () => {
+    const s = paaberoptEtterSvaret(false);
+    besvar(s, 'avslaatt');
+    expect(grunnene(s)).toEqual([['avslaatt'], ['avslaatt']]);
+    s.send('TE', PAABEROPELSE);
+    expect(grunnene(s), 'etter avslaget som sist gjaldt').toEqual([['avslaatt'], ['avslaatt']]);
+  });
+
+  it('godkjenner byggherren den nye påberopelsen, er svaret ikke subsidiært, heller ikke mens en ny versjon venter på svar', () => {
+    const s = paaberoptEtterSvaret();
+    besvar(s, 'godkjent');
+    expect(grunnene(s)).toEqual([[], []]);
+    s.send('TE', PAABEROPELSE);
+    expect(grunnene(s)).toEqual([[], []]);
+    expect(visning(s.u(), KJERNE.regler).spor.vederlag.etiketter).not.toContain('subsidiaert');
+  });
+
+  it.each([
+    ['avslaatt', 'godkjent', []],
+    [null, 'avslaatt', ['avslaatt']],
+  ] as const)(
+    'svarer byggherren på forholdet etter svaret på kravet, følger svaret det også mens en ny versjon venter på svar (GR-U34 punkt 12): %s, så %s',
+    (foerst, etterpaa, ventet) => {
+      const s = sakMedKrav();
+      if (foerst) besvar(s, foerst);
+      s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0])] });
+      const erstatter = s.u().spor.forhold.gjeldendeSvar?.id;
+      if (erstatter)
+        s.send('BH', { type: 'revisjon', erstatter, svar: svaretPaaForholdet(s, etterpaa) });
+      else besvar(s, etterpaa);
+      s.send('TE', PAABEROPELSE);
+      expect(s.u().spor.vederlag.subsidiaer).toEqual(ventet);
+    }
+  );
+
+  it('et krav uten svar er ikke subsidiært til svaret på en tidligere versjon av den nye påberopelsen (GR-U34 punkt 14)', () => {
+    const s = medGodtattAvslag();
+    s.send('TE', PAABEROPELSE);
+    besvar(s, 'avslaatt');
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', vederlagskravet(50000));
+    expect(s.u().spor.vederlag.subsidiaer).toEqual([]);
+  });
+
+  it('forsering kan velges fordi forholdet er avslått, til byggherren godkjenner den nye påberopelsen (FO-U10 punkt 1)', () => {
+    // Alle dagene er godkjent i begge lagene, så bare avslaget på forholdet avslår dager prinsipalt.
+    const s = paaberoptEtterSvaret(true, {
+      frist_varsel_ok: true,
+      spesifisert_krav_ok: false,
+      vilkar_oppfylt: true,
+      dager_maatte_forstaa: 20,
+      dager: 20,
+    });
+    expect(forseringKanVelges(s.u())).toBe(true);
+    besvar(s, 'godkjent');
+    expect(forseringKanVelges(s.u()), 'kontrollsak').toBe(false);
+  });
+
+  it('aksepten sier at totalentreprenøren ikke er enig i standpunktet til forholdet, til det er godkjent (LV-U84 punkt 17)', () => {
+    const forbeholdet = 'men ikke i byggherrens standpunkt til forholdet';
+    const s = paaberoptEtterSvaret();
+    expect(JSON.stringify(s.send('TE', aksepten(s, 'frist')))).toContain(forbeholdet);
+    besvar(s, 'godkjent');
+    expect(JSON.stringify(s.send('TE', aksepten(s, 'vederlag'))), 'kontrollsak').not.toContain(
+      forbeholdet
+    );
   });
 });
