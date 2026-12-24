@@ -29446,7 +29446,7 @@ valgt = "A"
 svar = '''
 Spørsmål 5 (avsenderens stilling): A. «For BH hentes stillingen fra HR-dataene. For TE oppgir hver bruker sin stilling selv. Mangler stillingen, står bare navnet.»'''
 folge = '''
-Spørsmålet ble stilt med spørsmålsverktøyet med alternativtekstene ordrett fra kartleggingen på #1173 (kommentaren 6707023086). Svaret står ordrett på #1173 (kommentaren 6710695205). Bygges i #1173.'''
+Spørsmålet ble stilt med spørsmålsverktøyet med alternativtekstene ordrett fra kartleggingen på #1173 (kommentaren 6707023086). Svaret står ordrett på #1173 (kommentaren 6710695205). Første setning, om stillingen fra HR-dataene, gjelder ikke lenger (GFK-U34 E4). Bygges i #1173.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -37960,6 +37960,11 @@ Oppdragsgiver 04.12, ordrett. Spørsmål 1–4: «A, A, B, A». Spørsmål 5–9
 forhold = [
   { art = "opphever", vedtak = "gfk-u30" },
   { art = "opphever", vedtak = "gfk-u5" },
+  { art = "opphever", vedtak = "gfk-u6" },
+  { art = "opphever", vedtak = "gfk-u10" },
+  { art = "opphever", vedtak = "gfk-u12" },
+  { art = "opphever", vedtak = "gfk-u13" },
+  { art = "opphever", vedtak = "gfk-u15" },
   { art = "endrer", vedtak = "gfk-u29" },
   { art = "endrer", vedtak = "gfk-u31" },
   { art = "endrer", vedtak = "eo-u39" },
