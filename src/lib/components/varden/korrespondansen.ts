@@ -75,6 +75,10 @@ export const tomKorrespondanse = (): Korrespondansevalg => ({
 export const erTomKorrespondanse = (v: Korrespondansevalg) =>
   v.type === null && v.sendemaate === null && !v.dato && !v.vedlegg.length && !v.beskrivelse.trim();
 
+/** Det parten har fylt ut, eller `null` når feltene er tomme. */
+export const skrevet = (v: Korrespondansevalg | null | undefined) =>
+  v && !erTomKorrespondanse(v) ? v : null;
+
 /**
  * Det som mangler, felt for felt, med meldingen ved feltet. `dokument: false` når dokumentet
  * ikke kan legges ved ennå (skjemaet for ny sak, #1488).

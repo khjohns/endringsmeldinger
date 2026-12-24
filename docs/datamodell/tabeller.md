@@ -49,8 +49,6 @@ Hver tabell i appens databaser, og data som ligger utenfor dem. Feltene og typen
 | [`koe.innkommende_behandling`](#koeinnkommende_behandling) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.innkommende_forsoek`](#koeinnkommende_forsoek) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.topic_kommentar`](#koetopic_kommentar) | SQL Server | teknisk | i bruk | Nei | Nei |
-| [`koe.brevkommentar_forsoek`](#koebrevkommentar_forsoek) | SQL Server | teknisk | i bruk | Nei | Nei |
-| [`koe.brevkommentar`](#koebrevkommentar) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.prosjekt_med_brev`](#koeprosjekt_med_brev) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.prosjekt_med_saker`](#koeprosjekt_med_saker) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.sak_aapen`](#koesak_aapen) | SQL Server | avledet | i bruk | Nei | Nei |
@@ -377,18 +375,18 @@ Personlig lesestatus for brev fra motparten (#2561). Lesingen står utenfor jour
 
 ### `koe.jobb`
 
-Jobbene jobbkjøreren gjør etter commit (B-07, arbeidsvalget 18.10 i #741). En sak fra appen får jobben `catenda_topic` i samme transaksjon, med boardet, Catenda-prosjektet og sakstittelen frosset (KT-U3, invariant 6). En sak fra en topic i innboksen får ingen jobb; den kobles til topicen (W-1b.1, #819). Et brev med tekst fra appen får jobben `levering` for leveringsoppdraget, lagt inn av triggeren `koe.leveringsoppdrag_levering` (#371). Jobben har en lease mens den gjøres, og tilstanden `venter`, `utfoert` eller `parkert`. Bare kjøreveien, `koe_jobbkjoerer`, endrer jobbene og ser dem i alle prosjekter. Kjøretiden har ingen rett på tabellen, men lesingen av saken får leveringene som er stanset, fra `koe_api.stansede_leveringer`, under samme lesefilter som leveringsoppdraget (#1046). Driftsloggen leser `korrelasjons_id` og `logg_aktor_id` for å knytte jobben til forespørselen som opprettet den (#1805).
+Jobbene jobbkjøreren gjør etter commit (B-07, arbeidsvalget 18.10 i #741). En sak fra appen får jobben `catenda_topic` i samme transaksjon, med boardet, Catenda-prosjektet og sakstittelen frosset (KT-U3, invariant 6). En sak fra en topic i innboksen får ingen jobb; den kobles til topicen (W-1b.1, #819). Et brev med tekst fra appen får jobben `levering` for leveringsoppdraget, lagt inn av triggeren `koe.leveringsoppdrag_levering` (#371). Triggeren legger også inn jobben `brevkommentar`, som skriver kommentaren om brevet på sakens topic når brevet er levert (#1444, #3436), utenom for et oppdrag uten Catenda-prosjekt. Jobben har en lease mens den gjøres, og tilstanden `venter`, `utfoert` eller `parkert`. En utløpt lease gir et nytt forsøk, og jobben parkeres etter 24 forsøk som feilet (#3436). Bare kjøreveien, `koe_jobbkjoerer`, endrer jobbene og ser dem i alle prosjekter. Kjøretiden har ingen rett på tabellen, men lesingen av saken får leveringene som er stanset, fra `koe_api.stansede_leveringer`, under samme lesefilter som leveringsoppdraget (#1046). Driftsloggen leser `korrelasjons_id` og `logg_aktor_id` for å knytte jobben til forespørselen som opprettet den (#1805).
 
 | Felt | Innhold |
 | --- | --- |
 | Type | teknisk |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe_api.opprett_sak` og triggeren `koe.leveringsoppdrag_levering`, og endres av `koe_api.hent_jobb`, `koe_api.kvitter_topic`, `koe_api.kvitter_levering`, `koe_api.registrer_jobbfeil` og driftsverktøyet `koe_api.start_jobb_paa_nytt`. |
+| Hvor fra appen lagres og redigeres | `koe_api.opprett_sak` og triggeren `koe.leveringsoppdrag_levering`, og endres av `koe_api.hent_jobb`, `koe_api.kvitter_topic`, `koe_api.kvitter_levering`, `koe_api.kvitter_brevkommentar`, `koe_api.registrer_jobbfeil` og driftsverktøyet `koe_api.start_jobb_paa_nytt`. |
 | Data fra Catenda | Delvis. ID-ene til Catenda-prosjektet og boardet. Dataflyt: til Catenda i C24 (arket Dataflyt). |
-| Relasjoner | Nøkler: primærnøkkel (jobb_id); unik indeks (lease) WHERE ([lease] IS NOT NULL); unik indeks (leveringsoppdrag_id) WHERE ([leveringsoppdrag_id] IS NOT NULL); unik indeks (sak_id) WHERE ([jobbtype]=N'catenda_topic'). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); siste_forsoek → koe.jobbforsoek.forsoek_id (fremmednøkkel, ON DELETE NO ACTION); (leveringsoppdrag_id, prosjekt_id) → koe.leveringsoppdrag.(id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); logg_aktor_id → koe.app_users.id (uten fremmednøkkel). Vises til fra: koe.jobbforsoek.jobb_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (jobb_id); unik indeks (lease) WHERE ([lease] IS NOT NULL); unik indeks (leveringsoppdrag_id, jobbtype) WHERE ([leveringsoppdrag_id] IS NOT NULL); unik indeks (sak_id) WHERE ([jobbtype]=N'catenda_topic'). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); siste_forsoek → koe.jobbforsoek.forsoek_id (fremmednøkkel, ON DELETE NO ACTION); (leveringsoppdrag_id, prosjekt_id) → koe.leveringsoppdrag.(id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); logg_aktor_id → koe.app_users.id (uten fremmednøkkel). Vises til fra: koe.jobbforsoek.jobb_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Sakstittelen kan inneholde personopplysninger. |
-| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`); database/migrasjoner/20261221100000_saksmappen.sql (`koe_api.hent_jobb`, innført i `20261018100000_jobber.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261020121000_oppretter_tid_og_oppdragsnoekkel.sql (driftsverktøyet `koe_api.start_jobb_paa_nytt`, innført i `20261018100000_jobber.sql`); database/migrasjoner/20261020060000_vedleggslevering_innstramming.sql (triggeren `koe.leveringsoppdrag_levering`, innført i `20261018120000_levering.sql`, ved skrivingen av hendelsen); database/migrasjoner/20261020060000_vedleggslevering_innstramming.sql (`koe_api.forny_lease`, kalt fra `server/jobber.ts`); database/migrasjoner/20261114200000_topicnummer.sql (`koe_api.kvitter_topic`, som avslutter forsøket, kalt fra `server/jobber.ts`); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, som avslutter forsøket, kalt fra `server/jobber.ts`); database/migrasjoner/20261116120000_leveringen_parkeres_etter_forsoek.sql (`koe_api.registrer_jobbfeil`, innført i `20261018100000_jobber.sql`, som avslutter forsøket gjennom `koe_api.avslutt_forsoek` og parkerer en levering etter 24 forsøk, kalt fra `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.avslutt_forsoek`, innført i `20261018100000_jobber.sql`, kalt fra prosedyrene som avslutter forsøket); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.hent_jobb`, innført i `20261018100000_jobber.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261020121000_oppretter_tid_og_oppdragsnoekkel.sql (driftsverktøyet `koe_api.start_jobb_paa_nytt`, innført i `20261018100000_jobber.sql`); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (triggeren `koe.leveringsoppdrag_levering`, innført i `20261018120000_levering.sql`, ved skrivingen av hendelsen); database/migrasjoner/20261020060000_vedleggslevering_innstramming.sql (`koe_api.forny_lease`, kalt fra `server/jobber.ts`); database/migrasjoner/20261114200000_topicnummer.sql (`koe_api.kvitter_topic`, som avslutter forsøket, kalt fra `server/jobber.ts`); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, som avslutter forsøket, kalt fra `server/jobber.ts`); database/migrasjoner/20261116120000_leveringen_parkeres_etter_forsoek.sql (`koe_api.registrer_jobbfeil`, innført i `20261018100000_jobber.sql`, som avslutter forsøket, kalt fra `server/jobber.ts`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/jobber.test.ts`. |
 
@@ -405,7 +403,7 @@ Hvert forsøk, hver feil, hver kvittering og hver omstart av en jobb for seg (LV
 | Relasjoner | Nøkler: primærnøkkel (forsoek_id). Viser til: jobb_id → koe.jobb.jobb_id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.brevdokument.forsoek_id (uten fremmednøkkel); koe.jobb.siste_forsoek (fremmednøkkel, ON DELETE NO ACTION); koe.leveringskvittering.forsoek_id (uten fremmednøkkel); koe.vedleggskvittering.forsoek_id (uten fremmednøkkel). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Innloggingen til den i driften som startet en jobb på nytt. |
-| Skrives av | database/migrasjoner/20261221100000_saksmappen.sql (`koe_api.hent_jobb`); database/migrasjoner/20261020121000_oppretter_tid_og_oppdragsnoekkel.sql (driftsverktøyet `koe_api.start_jobb_paa_nytt`, innført i `20261018100000_jobber.sql`); database/migrasjoner/20261116120000_leveringen_parkeres_etter_forsoek.sql (`koe_api.registrer_jobbfeil`, innført i `20261018100000_jobber.sql`, gjennom `koe_api.avslutt_forsoek`); database/migrasjoner/20261114200000_topicnummer.sql (`koe_api.kvitter_topic`, innført i `20261018100000_jobber.sql`, som avslutter forsøket); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, innført i `20261018120000_levering.sql`, som avslutter forsøket) |
+| Skrives av | database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.avslutt_forsoek`, innført i `20261018100000_jobber.sql`, kalt fra prosedyrene som avslutter forsøket); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.hent_jobb`); database/migrasjoner/20261020121000_oppretter_tid_og_oppdragsnoekkel.sql (driftsverktøyet `koe_api.start_jobb_paa_nytt`, innført i `20261018100000_jobber.sql`); database/migrasjoner/20261116120000_leveringen_parkeres_etter_forsoek.sql (`koe_api.registrer_jobbfeil`, innført i `20261018100000_jobber.sql`, som avslutter forsøket); database/migrasjoner/20261114200000_topicnummer.sql (`koe_api.kvitter_topic`, innført i `20261018100000_jobber.sql`, som avslutter forsøket); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, innført i `20261018120000_levering.sql`, som avslutter forsøket) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/jobber.test.ts`. |
 
@@ -419,7 +417,7 @@ Leveringsoppdraget for et brev (LV-U1, B-03), frosset i samme transaksjon som br
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | `koe_api.skriv_hendelse`, med brevet `dokument_registrert` i samme transaksjon, kalt fra `skrivHendelse` i `server/kommandoer.ts`, fra `POST /api/kjerne/saker/<sak_id>/kommandoer` (#661). |
 | Data fra Catenda | Nei, men oppdraget gjelder en levering til Catenda. Dataflyt: til Catenda i C27, C25 (arket Dataflyt). |
-| Relasjoner | Nøkler: primærnøkkel (id); unik (dokumentnoekkel); unik (event_id); unik (id, prosjekt_id). Viser til: (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.brevdokument.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.brevkommentar.leveringsoppdrag_id (fremmednøkkel, ON DELETE NO ACTION); koe.brevkommentar_forsoek.leveringsoppdrag_id (fremmednøkkel, ON DELETE NO ACTION); koe.jobb.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringskvittering.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedleggskvittering.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (id); unik (dokumentnoekkel); unik (event_id); unik (id, prosjekt_id). Viser til: (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.brevdokument.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.jobb.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringskvittering.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedleggskvittering.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Innholdet er brevet og kan inneholde personopplysninger. |
 | Skrives av | database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`) |
@@ -649,18 +647,18 @@ Hver godkjenning, retur og trekking av en pakke, i rekkefølge. En godkjenning k
 
 ### `koe.leveringskvittering`
 
-Kvitteringen for hver obligatoriske operasjon i leveringen av et brev (#371 del 1, invariant 7): `dokument` når dokumentet ligger i biblioteket, og `dokumentreferanse` når referansen står på topicen. Brevet er levert når begge radene finnes (B-03, arbeidsvalget 18.10 i #371). Et registrert brev har ingen rader (LV-U11); vedleggene kvitteres i `koe.vedleggskvittering`. Raden har leasen og ID-en Catenda ga, og endres ikke. Bare kjøreveien, `koe_jobbkjoerer`, kan legge inn en rad. Kjøretiden leser tidspunktet for `dokumentreferanse` som «levert» i visningen av saken (`lesOppdrag` i `server/lager.ts`, #764).
+Kvitteringen for hver obligatoriske operasjon i leveringen av et brev (#371 del 1, invariant 7): `dokument` når dokumentet ligger i biblioteket, og `dokumentreferanse` når referansen står på topicen. Brevet er levert når begge radene finnes (B-03, arbeidsvalget 18.10 i #371). Et registrert brev har ingen dokumentrader (LV-U11); vedleggene kvitteres i `koe.vedleggskvittering`. `kommentar` er kvitteringen for kommentaren om brevet på sakens topic (#1444, #3436), og den sier ikke om brevet er levert. Raden har leasen og ID-en Catenda ga, og endres ikke. Bare kjøreveien, `koe_jobbkjoerer`, kan legge inn en rad. Kjøretiden leser tidspunktet for `dokumentreferanse` som «levert» i visningen av saken (`lesOppdrag` i `server/lager.ts`, #764).
 
 | Felt | Innhold |
 | --- | --- |
 | Type | transaksjon |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe_api.kvitter_dokument` og `koe_api.kvitter_levering`, kalt av jobbkjøreren i `server/jobber.ts`. |
-| Data fra Catenda | Ja, ID-ene er Catendas. Dataflyt: fra Catenda i C25 (arket Dataflyt). |
+| Hvor fra appen lagres og redigeres | `koe_api.kvitter_dokument`, `koe_api.kvitter_levering` og `koe_api.kvitter_brevkommentar`, kalt av jobbkjøreren i `server/jobber.ts`. |
+| Data fra Catenda | Ja, ID-ene er Catendas. Dataflyt: fra Catenda i C27, C25 (arket Dataflyt). |
 | Relasjoner | Nøkler: primærnøkkel (leveringsoppdrag_id, operasjon). Viser til: (leveringsoppdrag_id, prosjekt_id) → koe.leveringsoppdrag.(id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); (leveringsoppdrag_id, forutsetning) → koe.leveringskvittering.(leveringsoppdrag_id, operasjon) (fremmednøkkel, ON DELETE NO ACTION); forsoek_id → koe.jobbforsoek.forsoek_id (uten fremmednøkkel). Vises til fra: koe.toemmingsvern.(leveringskvittering_oppdrag_id, leveringskvittering_operasjon) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_dokument`, innført i `20261018120000_levering.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, innført i `20261018120000_levering.sql`, kalt fra `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_dokument`, innført i `20261018120000_levering.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql (`koe_api.kvitter_levering`, innført i `20261018120000_levering.sql`, kalt fra `server/jobber.ts`); database/migrasjoner/20261224140000_brevkommentar_som_jobb.sql (`koe_api.kvitter_brevkommentar`, kalt fra `server/jobber.ts`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/levering.test.ts`. |
 
@@ -700,7 +698,7 @@ Sakens topic i Catenda, med boardet og topicens løpenummer i prosjektet (`bimsy
 
 ### `koe.innkommende_hendelse`
 
-Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres med kilden, `event.id` og `event.type` før svaret 200, og samme ID fra samme kilde lagres én gang (INT-02). Av kroppen lagres bare hendelsen og ID-ene til topicen, boardet og Catenda-prosjektet, etter listen `LAGREDE_FELT` i `server/webhook.ts` (#940). Prosjektet og saken er ikke avgjort ved mottaket, så tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen rett på den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes. Hendelsene behandles av `server/hendelser.ts`, og utfallet står i `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene til forespørselen som først la hendelsen i innboksen (#1805). Starter driften en hendelse med utfallet `feilet` på nytt, legger `koe_api.start_innkommende_paa_nytt` den inn en gang til: `opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til innloggingen (#3407). `koe_api.registrer_behandling` gjør det samme når saken er opprettet, men en annen kjører alt har lagret `feilet`.
+Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres med kilden, `event.id` og `event.type` før svaret 200, og samme ID fra samme kilde lagres én gang (INT-02). Av kroppen lagres bare hendelsen og ID-ene til topicen, boardet og Catenda-prosjektet, etter listen `LAGREDE_FELT` i `server/webhook.ts` (#940). Prosjektet og saken er ikke avgjort ved mottaket, så tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen rett på den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes. Hendelsene behandles av `server/hendelser.ts`, og utfallet står i `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene til forespørselen som først la hendelsen i innboksen (#1805). Starter driften en hendelse med utfallet `feilet` på nytt, legger `koe_api.start_innkommende_paa_nytt` den inn en gang til: `opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til innloggingen (#3407).
 
 | Felt | Innhold |
 | --- | --- |
@@ -728,7 +726,7 @@ Utfallet for hver hendelse i innboksen, én rad når behandlingen er ferdig (W-1
 | Relasjoner | Nøkler: primærnøkkel (innkommende_hendelse_id). Viser til: innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION); (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.innkommende_behandling_id (fremmednøkkel, ON DELETE NO ACTION); koe.topic_kommentar.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. `melding` er en fast feiltekst fra serveren, for `tittel_kan_ikke_vises` med tegnene fra topicens tittel. |
-| Skrives av | database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`) |
 | Funn | — |
 | Belegg | L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`, `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql` og `server/hendelser.ts`. L 23.10: `database/migrasjoner/20261023120000_behandlingens_board.sql`. L 23.12: `database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql`. |
 
@@ -745,7 +743,7 @@ Forsøkene uten utfall for en hendelse i innboksen (W-1b.2, #819), med steget: `
 | Relasjoner | Nøkler: primærnøkkel (id). Viser til: innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.innkommende_forsoek_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. `melding` er feilklassen og meldingen fra Catenda eller basen, uten saksdata. |
-| Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`); database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`); database/migrasjoner/20261224130000_innbokslease.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`) |
 | Funn | — |
 | Belegg | L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`. |
 
@@ -765,40 +763,6 @@ Kvitteringen for kommentaren løkka skrev tilbake på topicen i Catenda (W-1b.2,
 | Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.kvitter_kommentar`, kalt fra `server/jobber.ts`) |
 | Funn | — |
 | Belegg | L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`. |
-
-### `koe.brevkommentar_forsoek`
-
-Forsøkene uten utfall på kommentaren på sakens topic for et brev (#1444, #1175). Et forsøk lagres når Catenda eller basen ikke svarte. Brevet venter da før neste forsøk, lenger for hvert forsøk (30 s, dobbelt for hvert, høyst en time), og `koe_api.neste_brevkommentar` hopper over det så lenge. Kjøretiden har ingen rett på tabellen og skriver med `koe_api.registrer_brevkommentar_forsoek`. Raden kan ikke endres eller slettes.
-
-| Felt | Innhold |
-| --- | --- |
-| Type | teknisk |
-| Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe_api.registrer_brevkommentar_forsoek`, kalt av `skrivEnBrevkommentar` i `server/jobber.ts`. |
-| Data fra Catenda | Delvis. `melding` kan være feilmeldingen fra Catenda. Dataflyt: fra Catenda i C27 (arket Dataflyt). |
-| Relasjoner | Nøkler: primærnøkkel (id). Viser til: leveringsoppdrag_id → koe.leveringsoppdrag.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.brevkommentar_forsoek_id (fremmednøkkel, ON DELETE NO ACTION). |
-| Kan bygges opp igjen | nei |
-| Personopplysninger | Nei. `melding` er feilklassen og meldingen fra Catenda eller basen, uten saksdata. |
-| Skrives av | database/migrasjoner/20261217100000_brevkommentar.sql (`koe_api.registrer_brevkommentar_forsoek`, kalt fra `server/jobber.ts`) |
-| Funn | — |
-| Belegg | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`. |
-
-### `koe.brevkommentar`
-
-Kvitteringen for kommentaren løkka skrev på sakens topic i Catenda for et brev (#1444, #1175), én rad per leveringsoppdrag. Kommentaren skrives når leveringen er utført, eller når brevet ikke har noe å levere, og saken har en topic. Brev skrevet før migrasjonen ble anvendt, får ingen. Kommentarene på topicen leses først, og står teksten der alt, kvitteres den, så samme tekst skrives én gang. Kjøretiden har ingen rett på tabellen og skriver med `koe_api.kvitter_brevkommentar`. Raden kan ikke endres eller slettes.
-
-| Felt | Innhold |
-| --- | --- |
-| Type | teknisk |
-| Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe_api.kvitter_brevkommentar`, kalt av `skrivEnBrevkommentar` i `server/jobber.ts` etter at kommentaren er funnet eller skrevet i Catenda. |
-| Data fra Catenda | Ja, ID-en til kommentaren er Catendas. Dataflyt: fra Catenda i C27 (arket Dataflyt). |
-| Relasjoner | Nøkler: primærnøkkel (leveringsoppdrag_id); unik (kommentar_id). Viser til: leveringsoppdrag_id → koe.leveringsoppdrag.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.brevkommentar_id (fremmednøkkel, ON DELETE NO ACTION). |
-| Kan bygges opp igjen | nei |
-| Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261217100000_brevkommentar.sql (`koe_api.kvitter_brevkommentar`, kalt fra `server/jobber.ts`) |
-| Funn | — |
-| Belegg | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`. |
 
 ### `koe.prosjekt_med_brev`
 
@@ -921,18 +885,18 @@ Når lista over teamene i prosjektet sist ble forsøkt hentet, om noen av teamen
 
 ### `koe.arbeidslease`
 
-Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `kommentarer` for alle kommentarene i Catenda. Er leasen ute, kan en annen instans ta oppgaven.
+Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `innboksen` for hendelsene i innboksen og kommentarene i Catenda (#3436). Er leasen ute, kan en annen instans ta oppgaven.
 
 | Felt | Innhold |
 | --- | --- |
 | Type | teknisk |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste` og `koe_api.ta_kommentarlease`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort. |
+| Hvor fra appen lagres og redigeres | `koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste` og `koe_api.ta_innbokslease`. `koe_api.forny_arbeidslease` forlenger leasen, og `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort. |
 | Data fra Catenda | Nei Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (oppgave); unik (lease). Ingen relasjoner til andre tabeller. |
 | Kan bygges opp igjen | ja. En tapt lease gjør at oppgaven kan tas på nytt. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`) |
+| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`); database/migrasjoner/20261224130000_innbokslease.sql (`koe.ta_arbeidslease` og `koe_api.forny_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`) |
 | Funn | — |
 | Belegg | K 23.12: `server/tester/teamliste.test.ts`, `server/tester/hendelser.test.ts` og `server/tester/brevkommentar.test.ts`. |
 
@@ -980,7 +944,7 @@ Vernet mot TRUNCATE for de uforanderlige tabellene ingen annen fremmednøkkel vi
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | Ingen. Migrasjonen lager tabellen, og skranken avviser hver rad. |
 | Data fra Catenda | Nei Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: ingen. Viser til: app_identities_id → koe.app_identities.id (fremmednøkkel, ON DELETE NO ACTION); brevdokument_id → koe.brevdokument.leveringsoppdrag_id (fremmednøkkel, ON DELETE NO ACTION); (godkjenningshandling_pakke_id, godkjenningshandling_loepenr) → koe.godkjenningshandling.(pakke_id, loepenr) (fremmednøkkel, ON DELETE NO ACTION); (kvittering_prosjekt_id, kvittering_aktor_id, kvittering_kommando_id) → koe.kvittering.(prosjekt_id, aktor_id, kommando_id) (fremmednøkkel, ON DELETE NO ACTION); (leveringskvittering_oppdrag_id, leveringskvittering_operasjon) → koe.leveringskvittering.(leveringsoppdrag_id, operasjon) (fremmednøkkel, ON DELETE NO ACTION); innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION); innkommende_behandling_id → koe.innkommende_behandling.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); innkommende_forsoek_id → koe.innkommende_forsoek.id (fremmednøkkel, ON DELETE NO ACTION); topic_kommentar_id → koe.topic_kommentar.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); prosjekt_med_brev_id → koe.prosjekt_med_brev.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); prosjekt_med_saker_id → koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); sak_catenda_topic_sak_id → koe.sak_catenda_topic.sak_id (fremmednøkkel, ON DELETE NO ACTION); vedlegg_id → koe.vedlegg.vedlegg_id (fremmednøkkel, ON DELETE NO ACTION); (vedleggskvittering_vedlegg_id, vedleggskvittering_operasjon) → koe.vedleggskvittering.(vedlegg_id, operasjon) (fremmednøkkel, ON DELETE NO ACTION); brevkommentar_forsoek_id → koe.brevkommentar_forsoek.id (fremmednøkkel, ON DELETE NO ACTION); brevkommentar_id → koe.brevkommentar.leveringsoppdrag_id (fremmednøkkel, ON DELETE NO ACTION); sak_kode_sak_id → koe.sak_kode.sak_id (fremmednøkkel, ON DELETE NO ACTION); sakstype_sakstype → koe.sakstype.sakstype (fremmednøkkel, ON DELETE NO ACTION); sakrelasjon_event_id → koe.sakrelasjon.event_id (fremmednøkkel, ON DELETE NO ACTION); tilgangslogg_id → koe.tilgangslogg.id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: ingen. Viser til: app_identities_id → koe.app_identities.id (fremmednøkkel, ON DELETE NO ACTION); brevdokument_id → koe.brevdokument.leveringsoppdrag_id (fremmednøkkel, ON DELETE NO ACTION); (godkjenningshandling_pakke_id, godkjenningshandling_loepenr) → koe.godkjenningshandling.(pakke_id, loepenr) (fremmednøkkel, ON DELETE NO ACTION); (kvittering_prosjekt_id, kvittering_aktor_id, kvittering_kommando_id) → koe.kvittering.(prosjekt_id, aktor_id, kommando_id) (fremmednøkkel, ON DELETE NO ACTION); (leveringskvittering_oppdrag_id, leveringskvittering_operasjon) → koe.leveringskvittering.(leveringsoppdrag_id, operasjon) (fremmednøkkel, ON DELETE NO ACTION); innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION); innkommende_behandling_id → koe.innkommende_behandling.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); innkommende_forsoek_id → koe.innkommende_forsoek.id (fremmednøkkel, ON DELETE NO ACTION); topic_kommentar_id → koe.topic_kommentar.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); prosjekt_med_brev_id → koe.prosjekt_med_brev.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); prosjekt_med_saker_id → koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); sak_catenda_topic_sak_id → koe.sak_catenda_topic.sak_id (fremmednøkkel, ON DELETE NO ACTION); vedlegg_id → koe.vedlegg.vedlegg_id (fremmednøkkel, ON DELETE NO ACTION); (vedleggskvittering_vedlegg_id, vedleggskvittering_operasjon) → koe.vedleggskvittering.(vedlegg_id, operasjon) (fremmednøkkel, ON DELETE NO ACTION); sak_kode_sak_id → koe.sak_kode.sak_id (fremmednøkkel, ON DELETE NO ACTION); sakstype_sakstype → koe.sakstype.sakstype (fremmednøkkel, ON DELETE NO ACTION); sakrelasjon_event_id → koe.sakrelasjon.event_id (fremmednøkkel, ON DELETE NO ACTION); tilgangslogg_id → koe.tilgangslogg.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja. Tabellen har ingen rader. |
 | Personopplysninger | Nei. |
 | Skrives av | database/migrasjoner/20261020011000_toemmingsvern.sql (lager tabellen; `toemmingsvern_tom` avviser hver rad); database/migrasjoner/20261020021000_vedleggskvittering_vern.sql (legger til fremmednøkkelen til vedleggskvitteringene); database/migrasjoner/20261020130000_innkommende_behandling.sql (legger til fremmednøkkelen til utfallene i innboksen); database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (legger til fremmednøklene til forsøkene i innboksen og kommentarkvitteringene); database/migrasjoner/20261104100000_sakskode.sql (legger til fremmednøkkelen til sakens kode); database/migrasjoner/20261119210000_tilgangslogg.sql (legger til fremmednøkkelen til tilgangsloggen); database/migrasjoner/20261215110000_sakstype_og_kodeliste.sql (legger til fremmednøkkelen til sakstypene) |

@@ -55,10 +55,5 @@ export function arbeidshistorikk<T>(vis: (visning: T) => void) {
     return true;
   }
 
-  function oppdater(endre: (visning: T) => T) {
-    if (rot) rot = endre(rot);
-    for (const steg of trinn.values()) steg.visning = endre(steg.visning);
-  }
-
-  return { lagre, tilbake, oppdater };
+  return { lagre, tilbake };
 }

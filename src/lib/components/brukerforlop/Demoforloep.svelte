@@ -7,6 +7,7 @@
    * G-12 og G-11 i BF-46. Et forløp med flere saker (#3057) åpner saken i `sak`, og «Knyttet til»
    * lenker til de andre sakene i forløpet med `sakslenke`.
    */
+  import type { Component, ComponentProps } from 'svelte';
   import { ChevronRight } from 'lucide-svelte';
   import NySak from '#lib/components/varden/NySak.svelte';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -46,7 +47,7 @@
     sakslenke?: (sakId: string) => string;
     /** Siden «Saker» fører til, over sakstittelen. */
     saksliste?: string;
-    Skjema?: typeof NySak;
+    Skjema?: typeof NySak | Component<ComponentProps<typeof NySak>>;
     panel?: boolean;
     onpunkt: (punkt: string) => void;
     /** Kalles med saken hver gang forløpet starter, så en test kan lese journalen. */
