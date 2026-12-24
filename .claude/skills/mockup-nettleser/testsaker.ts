@@ -517,6 +517,53 @@ await te.getByRole('list', { name: /^Brevene/ }).waitFor();
       krev((await nyDato.inputValue()) === foerste, 'den andre rettingen står etter sendingen');
     },
   },
+  usendt: {
+    tittel: 'Endret peleplan',
+    formaal: '#3344: et utkast som ikke kan sendes lenger.',
+    spor: 'vederlag',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren påla oss å endre peleplanen i byggemøtet.' },
+      { handling: 'krav', spor: 'vederlag', belop: 100000, navn: 'K-v1' },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      te.setDefaultTimeout(10_000);
+      bh.setDefaultTimeout(10_000);
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på kravet' }).click();
+      await bh.getByRole('radio', { name: 'Ja', exact: true }).first().check({ timeout: 3000 }).catch(() => {});
+      await bh.getByRole('radio', { name: /^Fast sum/ }).check();
+      await bh.getByRole('radio', { name: 'Deler', exact: true }).check();
+      await bh.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill('60 000');
+      for (const t of await bh.getByRole('textbox').all())
+        if ((await t.evaluate((e: HTMLElement) => e.tagName)) === 'TEXTAREA') await t.fill('Omfanget er mindre enn kravet legger til grunn.\n\nByggherren viser til referatet fra byggemøtet.');
+      await bh.getByRole('button', { name: /^Forbehold/ }).click();
+      await bh.getByRole('textbox', { name: /Forbehold/ }).fill('Byggherren tar forbehold om omfanget.');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.screenshot({ path: `${ut}/dbg.png`, fullPage: true });
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: /^Trekk kravet/ }).click();
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await te.getByRole('button', { name: 'Send til byggherren' }).click();
+      await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor();
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren' }).click();
+      await bh.getByText(/har trukket kravet, så svaret kan ikke sendes/).waitFor();
+      await bh.waitForTimeout(400);
+      await bh.screenshot({ path: `${ut}/usendt-etter-sendingen.png`, fullPage: true });
+      await bh.getByRole('link', { name: 'Tilbake til vederlagsjusteringen' }).click();
+      await bh.getByRole('button', { name: 'Se utkastet' }).waitFor();
+      await bh.screenshot({ path: `${ut}/usendt-kortet.png` });
+      await bh.getByRole('button', { name: 'Se utkastet' }).click();
+      await kontrollerAxe(bh, 'utkastet som ikke kan sendes');
+      await bh.screenshot({ path: `${ut}/usendt.png` });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/usendt-390.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Forkast utkast' }).click();
+      await bh.getByRole('dialog').getByRole('button', { name: 'Forkast utkast' }).click();
+      await bh.getByText(/er forkastet/).waitFor();
+      console.log('OK  forkastet');
+    },
+  },
   'vedlegg-ny-versjon': {
     tittel: 'Pålagt flytting av heissjakten',
     formaal:
