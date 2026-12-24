@@ -190,10 +190,10 @@ function uttalelsen(
       return null;
     return { ...her, foerst: sagtITide(foer, v)?.foerst ?? svaret, sier: 'i_tide' };
   }
-  const bevares =
-    vurdert && !(vurdert.utfall === 'ta_stilling' && gittEtter(p, v, vurdert.innsigelsen.foerst));
-  const { foerst, mot } = bevares ? vurdert.innsigelsen : her;
-  return { ...her, foerst, mot, sier: 'for_sent' };
+  const foerst = vurdert?.innsigelsen.foerst;
+  const bevares = foerst && !(vurdert.utfall === 'ta_stilling' && gittEtter(p, v, foerst));
+  const mot = bevares ? vurdert.innsigelsen.mot : v.varsel;
+  return { ...her, foerst: bevares ? foerst : svaret, mot, sier: 'for_sent' };
 }
 
 /** Uttalelsen `ny` erstatter `x`: den siste gjelder (VS-U137 punkt 4). */
