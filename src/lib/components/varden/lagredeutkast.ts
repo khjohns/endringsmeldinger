@@ -53,7 +53,7 @@ export interface Utkastlager<T extends { id: string }> {
 
 const UTKAST = 'sak:utkast:';
 const INNLOGGET = 'sak:innlogget';
-/** Brukeren denne fanen er lastet for. */
+/** Brukeren siden i denne fanen vises for. */
 let fanensBruker: string | null = null;
 
 /**
