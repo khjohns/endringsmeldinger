@@ -11,7 +11,7 @@ import { lesMigrasjoner, migrer } from '../migrering.ts';
 import { lesObjekter, type Objekt } from '../objekter.ts';
 import { modultekst } from '../sqlleser.ts';
 import { slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
-import { katalog, kopierMigrertTestbase } from './sqlserver_migrert.ts';
+import { katalog, opprettMigrertTestbase } from './sqlserver_migrert.ts';
 
 /** `lesObjekter` over en mappe med `filer`. */
 function les(filer: Record<string, string>): Objekt[] {
@@ -88,7 +88,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
   const med = (endret: Objekt) => objekter.map((o) => (o.navn === endret.navn ? endret : o));
 
   beforeAll(async () => {
-    base = await kopierMigrertTestbase('objekter', { maks: 4 });
+    base = await opprettMigrertTestbase('objekter', { maks: 4 });
   }, 480_000);
   afterAll(async () => {
     if (base) await slettAlle(base);
