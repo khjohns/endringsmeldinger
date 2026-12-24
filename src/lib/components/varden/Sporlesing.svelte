@@ -354,7 +354,7 @@
               : FRISTEN.trekk
             : svaret
               ? HANDLINGENE.virkning.trekkKravetEtterSvar
-              : HANDLINGENE.virkning.trekkKravet,
+              : null,
     },
     svare_paa_foresporsel: {
       tekst: () => FRISTEN.svarPaaForesporsel,
