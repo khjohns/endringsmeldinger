@@ -201,8 +201,9 @@ endringsordre og forsering.
   - Frafall: avklart grunnlag uten enighet. TE kan ikke godta det, og BH kan
     revidere det.
   - Godtatt avslag: kravene faller bort, og saken vises som avsluttet. Det sperrer ikke for nye
-    brev, og TE kan påberope forholdet på nytt ([OV-U144](plans/vedtak.md#ov-u144) punkt 2 og
-    3).
+    brev, og TE kan påberope forholdet på nytt
+    ([OV-U144](plans/vedtak.md#ov-u144) punkt 2 og 3). Saken er også åpen igjen når byggherren
+    godkjenner forholdet eller frafaller pålegget (OV-U146 punkt 2, OV-U147).
 - **Appen avgjør ikke:** om et brev fra registrert korrespondanse oppfyller
   § 31.3. Det oppgir registratoren (GR-U13).
 - **Appen:** *utlede* ([VS-U3](plans/vedtak.md#vs-u3)). For brev fra appen sørger appen
@@ -219,8 +220,8 @@ endringsordre og forsering.
   [GR-U8](plans/vedtak.md#gr-u8).
   B-13 «frafalt» (24.09, merknaden 04.10), med underkategoriene fra
   [GR-U18](plans/vedtak.md#gr-u18): der pålegget er
-  byggherrens eget. #235: frafall kan ikke stå i samme svar som en påberopelse av preklusjon; i
-  et senere svar kan det (GR-U41 punkt 2). SK-01 og
+  byggherrens eget. #235: frafall kan ikke stå i samme svar som en påberopelse av preklusjon.
+  Etter frafallet kan byggherren påberope den i et nytt svar (GR-U41 punkt 2). SK-01 og
   #213 (05.10). [MM-U13](plans/vedtak.md#mm-u13)
   (merknaden 10.10: bygget).
 - **Kjernen i dag:** bygget. `GRUNNLAGSRESULTATER`, `gyldigeResultater` og `erByggherrensPaalegg` i
@@ -246,7 +247,7 @@ endringsordre og forsering.
 - **Appen avgjør ikke:** om BH svarte i tide, og om pålegget dermed anses som
   en endring.
 - **Appen:** fristen og bestemmelsen vises som veiledning. Løsningen tolker ikke
-  innlegget, og det sperrer ikke byggherrens svar ([VS-U97](plans/vedtak.md#vs-u97) punkt 8).
+  innlegget, og det sperrer ikke byggherrens svar (VS-U90).
 - **Vedtak:** [VS-U90](plans/vedtak.md#vs-u90). [VS-U94](plans/vedtak.md#vs-u94).
   [VS-U97](plans/vedtak.md#vs-u97). [GR-U11](plans/vedtak.md#gr-u11):
   passivitetsregelen følger henvisningen til § 32.2.
