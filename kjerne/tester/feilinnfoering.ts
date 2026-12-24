@@ -4731,7 +4731,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         'hattFoer(p, hjemmel, tidligere) && sistI(tidligere, p.id)?.varsel === undefined',
-        'hattFoer(p, hjemmel, tidligere) && !sammeValg(sistI(tidligere, p.id), p)',
+        'hattFoer(p, hjemmel, tidligere) && varseletPostenViserTil(sistI(tidligere, p.id) ?? {}) !== varseletPostenViserTil(p)',
       ],
     ],
     mal: [
@@ -6692,10 +6692,7 @@ const MUTASJONER: Mutasjon[] = [
       'vilkår 3 i OV-U120 prøves ikke mot kravversjonene i rekken etter den som ellers er varselet',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
-      [
-        'if (e && [...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id))) continue;',
-        'if (e && false) continue;',
-      ],
+      ['!e || ![...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id));', 'true;'],
     ],
     mal: ['får P1 justerte enhetspriser i en senere kravversjon'],
   },
@@ -7382,7 +7379,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravposten uten valg i den siste versjonen regnes ikke med valget i den forrige (VS-U96 punkt 23, #2456, #3411)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['rekkenTil(p.saken, k).reverse()', '[k]']],
+    endringer: [['...versjonene.slice(0, til).reverse()', '...versjonene.slice(til - 1, til)']],
     mal: ['er kravet som rettet valget, varselet også når neste versjon ikke sier noe om varselet'],
   },
   {
@@ -8186,8 +8183,8 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['er første versjon varselet for posten i den neste'],
     endringer: [
       [
-        "return v?.art === 'gitt' ? v.varsel : v && x.id;",
-        "return v?.art === 'gitt' ? v.varsel : v && k.id;",
+        "if (v) return v.art === 'gitt' ? v.varsel : x.id;",
+        "if (v) return v.art === 'gitt' ? v.varsel : k.id;",
       ],
     ],
   },
@@ -9476,7 +9473,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'varselet for kravposten er det gamle varselet når en senere kravversjon retter valget til at kravet er varselet (VS-U87 punkt 23 sjette setning)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [[' ?? varseletGittI(x);', ';']],
+    endringer: [['slice(0, til).reverse()', 'slice(0, til)']],
     mal: ['K2 som retter valget til at kravet er varselet, er varselet for P1'],
   },
   {
@@ -12936,14 +12933,35 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        'const valget = postenMed(x, post, hjemmel);',
-        'const valget = kravposterI(x).find((y) => y.id === post);',
+        '.filter((x) => postenMed(x, post, hjemmel));',
+        '.filter((x) => kravposterI(x).some((y) => y.id === post));',
       ],
     ],
     mal: [
-      'er det nye kravet varselet etter punkt 34.4 når varselet etter punkt 34.3.3 var «eget varsel»',
-      'er det nye kravet varselet etter punkt 34.3.3 når varselet etter punkt 34.4 var «kravet»',
+      'har kravposten igjen varselet etter punkt 34.3.3 når den skifter til punkt 34.4 og tilbake',
+      'har kravposten igjen varselet etter punkt 34.4 når den skifter til punkt 34.3.3 og tilbake',
     ],
+  },
+  {
+    id: 'F3411b',
+    feilklasse:
+      'et eldre krav som legges til, tar bort valget om at kravet er varselet (VS-U96 punkt 22 og 23, OV-U120 vilkår 3, #3411)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [["    else if (p.varsel) ut[p.id] = { art: 'kravet' };\n", '']],
+    mal: ['står valget om at kravet er varselet, når et eldre krav med P1 legges til'],
+  },
+  {
+    id: 'F3411c',
+    feilklasse:
+      'kravposten i en versjon som er sendt etter en annen etter rettingen, har ikke varselet den viser til (VS-U96 punkt 23, VS-U115, #3411)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        'varseletPostenViserTil(p) !== varseletPostenViserTil(sistI(tidligere, p.id) ?? {});',
+        'sistI(tidligere, p.id)?.varsel !== undefined &&\n  varseletPostenViserTil(p) !== varseletPostenViserTil(sistI(tidligere, p.id) ?? {});',
+      ],
+    ],
+    mal: ['er den første kravversjonen etter rettingen av datoen varselet i den'],
   },
 ];
 /** En kopi av arbeidstreet. */
