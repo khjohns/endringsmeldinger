@@ -399,7 +399,25 @@ const endres: Forloep[] = [
   },
 ];
 
-export const forloepene: Forloep[] = [...enkelt, ...par, ...endres];
+/** Lagt til etter at kjernen og modellen var åpnet: det første fordi en feilinnføring ikke ble oppdaget, det andre etter lesing av kjernen. */
+const tillegg: Forloep[] = [
+  {
+    id: 'T01',
+    navn: 'Pålegget er en endring, men varselet kom for sent',
+    steg: ['1.4 TE varsler et pålegg som endring og krever fast sum 500 000 kr', '10.4 BH: varselet kom for sent (32.2). Ellers er pålegget en endring. Subsidiært 500 000 kr', '20.4 BH gir opp innsigelsen'],
+    sjekk: [s(2, 'vederlag', { naa: 0, hvis: [sub(500000, '32.2')], vises: ['sammenfall', 'under forutsetning'] }), s(3, 'vederlag', { naa: 500000, vises: ['sammenfall'] })],
+    kilde: `${L}, ledd 1 «Pålegg»`,
+  },
+  {
+    id: 'T02',
+    navn: 'En del er godkjent, og forholdet er ikke besvart',
+    steg: ['1.4 TE varsler et pålegg som endring, og krever fast sum 500 000 kr og 10 dager', '10.4 BH godkjenner 300 000 kr og 5 dager, og svarer ikke på forholdet'],
+    sjekk: [s(2, 'vederlag', { naa: null, hvis: [sub(300000, 'forholdet')], ventet: 'vises ikke som godkjent uten forutsetning' }), s(2, 'saken', { ventet: 'de 5 dagene flytter ikke fristen' })],
+    kilde: `${L}, innledningen; ${T}, «Endringsordren»`,
+  },
+];
+
+export const forloepene: Forloep[] = [...enkelt, ...par, ...endres, ...tillegg];
 
 export const sporsmaal: [string, string][] = [
   ["S1", "Byggherren godkjenner 10 dager uten innsigelser, og sier senere at varselet kom for sent. Sammenfallet vises fortsatt. Er byggherrens svar nå 0 dager og subsidiært 10, eller står de 10 dagene fordi de kom først i tid? «Byggherrens siste svar gjelder» og «først i tid» trekker hver sin vei (N03)."],

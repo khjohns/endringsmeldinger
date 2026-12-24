@@ -1,0 +1,299 @@
+/**
+ * Forløpene i docs/vedlegg/ledd-for-ledd-2026-12-24/forloep.ts kjørt i kjernen (#3462).
+ * Ligger i vedlegget som `.txt`. Legges i `kjerne/tester/` og kjøres med `--silent=false`.
+ */
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { expect, it, vi } from 'vitest';
+import { forloepene, type Sjekk, type Verdi } from '../../docs/vedlegg/ledd-for-ledd-2026-12-24/forloep.ts';
+import { innholdIFristen } from '../spor/frist/format.ts';
+import { forlengelseneISaken, forlengelseneISakene } from '../spor/frist/utledning.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import type { Kravspor } from '../typer.ts';
+import { enighetensVirkning, venterPaaSvar } from '../utledning/predikater.ts';
+import { slikDenVises, visesSomBortfalt } from '../utledning/slikdenvises.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { KJERNE } from '../versjon.ts';
+import { utledJournal } from '../kommandoer/skriving.ts';
+import { betegnelse, enighetene, erTrukket, forseringKanVelges, sakslinjen } from '../utledning/visning.ts';
+import { minnebane } from './bane.ts';
+import { Kjoering, kjoer, lesTellingen } from './kjoerer.ts';
+import type { Handling } from './klient.ts';
+
+type D = Record<string, any>;
+/** Handlingene i kjøreren har ikke standpunktet til svaret på forespørselen, så det legges til her. */
+vi.mock('./klient.ts', async (original) => {
+  const m = await original<typeof import('./klient.ts')>();
+  const { regnUtSvar } = await import('../frosset/utregning.ts');
+  const { foresporselForFristsvar } = await import('../spor/frist/utledning.ts');
+  const { sakenPaaDagen } = await import('../utledning/rettingen.ts');
+  const { innsigelseneFoer } = await import('../utledning/innsigelser.ts');
+  return {
+    ...m,
+    kommandoFor: (h: D, u: any, regler: any, navn: any) => {
+      const k = m.kommandoFor(h as never, u, regler, navn) as D;
+      const ut = (h.svar ? [k.svar].flat() : [k.svar]) as D[];
+      ([h.svar ?? h].flat() as D[]).forEach((s, i) => {
+        if (s?.foresporsel_i_tide === undefined) return;
+        const krav = u.spor.frist.gjeldendeKrav;
+        ut[i].vurderinger.foresporsel_svar_ok = s.foresporsel_i_tide;
+        ut[i].resultat = regnUtSvar('frist', ut[i].vurderinger, { krav, paaberopelse: u.spor.forhold.gjeldendeKrav, foresporsel: foresporselForFristsvar(u), staar: innsigelseneFoer(sakenPaaDagen(u, null), 'frist'), lagtTil: false } as never, regler);
+      });
+      return k as never;
+    },
+  };
+});
+const UT = process.env.LEDD_UT;
+if (UT) writeFileSync(UT, '');
+
+// --- Handlingene ---------------------------------------------------------------------------
+let n = 0;
+const navn = (x: string) => `${x}${++n}`;
+const forhold = (hovedkategori: string, underkategori: string): Handling => { paalegg = hovedkategori === 'endring'; return { handling: 'krav', spor: 'forhold', hovedkategori, underkategori, navn: navn('G') }; };
+let paalegg = true;
+const PAALEGG = () => forhold('endring', 'irregulaer_endring');
+const SVIKT = () => forhold(...SVIKTEN);
+const SVIKTEN: [string, string] = ['svikt', 'prosjektering'];
+const penger = (belop: number): Handling => ({ handling: 'krav', spor: 'vederlag', kravposter: [{ belop }], navn: navn('KV') });
+const pengerIgjen = (belop: number): Handling => ({ handling: 'krav', spor: 'vederlag', kravposter: [{ post: 'P1', belop }], navn: navn('KV') });
+const form = (oppgjoersform: string, rest: D = {}): Handling => ({ handling: 'krav', spor: 'vederlag', kravposter: [{ oppgjoersform, ...rest }], navn: navn('KV') });
+const dager = (d: number): Handling => ({ handling: 'krav', spor: 'frist', dager: d, navn: navn('KT') });
+const bh = (...svar: D[]): Handling => ({ handling: 'brev', navn: navn('D'), svar });
+const F = (resultat: string, iTide = true): D => ({ spor: 'forhold', navn: navn('SF'), resultat, ...(paalegg ? { varslet_i_tide: iTide } : {}) });
+const JA = () => F('godkjent'), NEI = () => F('avslaatt');
+/** Ved svikt og andre forhold tar svaret stilling til varselet etter 34.1.2. */
+const sviktITide = () => (paalegg ? {} : { varslet_i_tide: true });
+const V = (godkjent: number, krevd: number, rest: D = {}): D => ({ spor: 'vederlag', navn: navn('SV'), kravposter: [{ post: 'P1', vurdering: godkjent === krevd ? 'godkjent' : godkjent ? 'delvis' : 'avslaatt', godkjent_belop: godkjent, metode_akseptert: true,  }], ...sviktITide(), ...rest });
+const VM = (post: D, rest: D = {}): D => ({ spor: 'vederlag', navn: navn('SV'), kravposter: [{ post: 'P1', ...post }], ...sviktITide(), ...rest });
+const T = (d: number, rest: D = {}): D => ({ spor: 'frist', navn: navn('ST'), varsel_i_tide: true, spesifisering_i_tide: true, hindring: true, dager: d, ...rest });
+const ny = (s: D): Handling => ({ ...s, handling: 'revisjon', dokument: navn('D') } as Handling);
+const godtar = (spor: string): Handling => ({ handling: 'aksept', spor, navn: navn('A') });
+const trekker = (spor: string): Handling => ({ handling: 'trekk', spor, navn: navn('TR') });
+const FVARSEL = (): Handling => ({ handling: 'varsel', spor: 'frist', navn: navn('W') });
+const SPOER = (): Handling => ({ handling: 'foresporsel', navn: 'FO' });
+/** Kjøreren står på 20.9.2026 til `til` flytter den. */
+const til = (dag: string): Handling => ({ handling: 'tiden_gaar', til: `2026-09-${dag}` });
+const FORSENT = { varslet_i_tide: false }, VFORSENT = { varsel_i_tide: false }, UHINDRET = { hindring: false };
+const DFORSENT = (maatte_forstaa: number) => ({ spesifisering_i_tide: false, maatte_forstaa });
+const PROD = (begrenset: number, full: number, krevd = 200000, iTide = false) => ({ produktivitet: { vurdering: full === krevd ? 'godkjent' : 'delvis', godkjent_belop: full, varslet_i_tide: iTide, ...(iTide ? {} : { begrenset_belop: begrenset }) } });
+const bareProd = (p: D | number): Handling => ({ handling: 'krav', spor: 'vederlag', produktivitet: p, navn: navn('KV') });
+const VP = (p: D): D => ({ spor: 'vederlag', navn: navn('SV'), kravposter: [], ...p });
+
+/** Forløpene: ett sett handlinger for hvert sjekkpunkt. */
+const par = (start: () => Handling[], svar: () => D[], ...videre: (() => Handling[])[]): Record<number, () => Handling[]> => {
+  const foer = () => [...start(), bh(...svar())];
+  return Object.fromEntries([[0, foer], ...videre.map((v, i) => [i + 1, () => [...foer(), ...v()]] as const)]);
+};
+type Tilfelle = { sjekk: (() => Handling[])[] };
+const alle = (r: Record<number, () => Handling[]>): Tilfelle => ({ sjekk: Object.values(r) });
+const gjenta = (f: () => Handling[], ganger = 2): Tilfelle => ({ sjekk: Array(ganger).fill(f) });
+const tre = (f: (x: number) => Handling[], ganger = 2): Tilfelle => ({ sjekk: Array.from({ length: ganger }, (_, i) => () => f(i)) });
+const JAF = () => [ny(JA())];
+const GV = () => [godtar('vederlag')], GT = () => [godtar('frist')], GF = () => [godtar('forhold')];
+
+const svikt500 = () => [SVIKT(), penger(500000)];
+const paalegg500 = () => [PAALEGG(), penger(500000)];
+const svikt20 = () => [SVIKT(), dager(20)];
+const paaleggProd = () => [PAALEGG(), bareProd(200000)];
+const spurt = () => [SVIKT(), FVARSEL(), SPOER(), dager(20)];
+const spurtB = () => [SVIKT(), FVARSEL(), SPOER(), { handling: 'foresporselssvar', gjelder: 'FO#foresporsel', navn: 'FS' } as Handling, dager(20)];
+const E6 = { foresporsel_i_tide: false, spesifisering_i_tide: undefined };
+
+const KJERNEN: Record<string, Tilfelle> = {
+  E01: gjenta(() => [PAALEGG(), penger(500000), dager(10), bh(JA(), V(500000, 500000), T(10))]),
+  E02: alle(par(paalegg500, () => [F('avslaatt', false), V(300000, 500000)], () => [ny(NEI())], () => [ny(NEI()), ny(JA())])),
+  E04: gjenta(() => [SVIKT(), penger(500000), dager(10), bh(JA(), V(500000, 500000, FORSENT), T(10))]),
+  E05: gjenta(() => [forhold('andre_forhold', 'annet_forhold'), penger(100000), bh(JA(), V(60000, 100000))], 1),
+  E07: alle(par(() => [PAALEGG(), penger(80000)], () => [NEI(), V(80000, 80000)], () => [ny(F('paalegg_frafalt'))])),
+  E09: gjenta(() => [PAALEGG(), form('regningsarbeid', { varsel: 'kravet' }), bh(JA(), VM({ metode_akseptert: true, varslet_i_tide: false }))], 1),
+  E10: gjenta(() => [PAALEGG(), form('enhetspriser'), bh(JA(), VM({ metode_akseptert: true }))], 1),
+  E11: gjenta(() => [PAALEGG(), form('enhetspriser', { justert: true, varsel: 'kravet' }), bh(JA(), VM({ metode_akseptert: true, varslet_i_tide: false, godtar_justering: true }))], 1),
+  E12: tre((paa3412) => [PAALEGG(), { ...penger(400000), produktivitet: 200000 }, bh(JA(), V(400000, 400000, { ...PROD(50000, 200000), ...(paa3412 ? FORSENT : {}) }))]),
+  E15: alle(par(() => [PAALEGG(), { handling: 'krav', spor: 'vederlag', kravposter: [{ belop: 100000 }, { belop: 200000 }, { oppgjoersform: 'enhetspriser' }], navn: 'KV' }], () => [JA(), { spor: 'vederlag', navn: 'SV', kravposter: [{ post: 'P1', vurdering: 'godkjent', godkjent_belop: 100000 }, { post: 'P2', vurdering: 'delvis', godkjent_belop: 150000 }, { post: 'P3', metode_akseptert: true }] }], GV)),
+  E16: alle(par(() => [SVIKT(), { handling: 'krav', spor: 'frist', frister: [{ navn: 'ferdig', dager: 10 }, { navn: 'delfrist', dager: 5 }], navn: 'KT' }], () => [JA(), T(0, { frister: [{ dager: 10 }, { dager: 0 }] })], GT)),
+  E17: { sjekk: [0, 0, 1].map((x) => () => [PAALEGG(), penger(250000), dager(10), bh(V(250000, 250000), T(10)), ...(x ? [bh(NEI())] : [])]) },
+  E18: gjenta(() => [PAALEGG(), form('enhetspriser', { justert: true, varsel: 'kravet' }), dager(10)], 3),
+  E19: gjenta(() => [SVIKT(), dager(20), bh(JA(), T(5))], 1),
+  V1x2: alle(par(svikt500, () => [NEI(), V(300000, 500000, FORSENT)], JAF, GV)),
+  V1x3: alle(par(paaleggProd, () => [NEI(), VP(PROD(50000, 200000))], JAF, GV)),
+  V1x4: alle(par(() => [PAALEGG(), form('enhetspriser')], () => [NEI(), VM({ metode_akseptert: false, oensket_metode: 'regningsarbeid' })], JAF, GV)),
+  V1x5: alle(par(paalegg500, () => [NEI(), V(300000, 500000)], JAF, GV, GF)),
+  V2x3: alle(par(() => [SVIKT(), { ...penger(400000), produktivitet: 200000 }], () => [JA(), V(300000, 400000, { ...FORSENT, ...PROD(50000, 200000) })], () => [ny(V(300000, 400000, { varslet_i_tide: true, ...PROD(50000, 200000) }))], GV)),
+  V2x4: alle(par(() => [SVIKT(), form('enhetspriser')], () => [JA(), VM({ metode_akseptert: false, oensket_metode: 'regningsarbeid' }, FORSENT)], () => [ny(VM({ metode_akseptert: false, oensket_metode: 'regningsarbeid' }, { varslet_i_tide: true }))], GV)),
+  V2x5: alle(par(svikt500, () => [JA(), V(300000, 500000, FORSENT)], () => [ny(V(300000, 500000, { varslet_i_tide: true }))], GV)),
+  V3x4: alle(par(() => [PAALEGG(), bareProd({ oppgjoersform: 'enhetspriser' })], () => [JA(), VP({ produktivitet: { metode_akseptert: false, oensket_metode: 'regningsarbeid', varslet_i_tide: false } })], () => [ny(VP({ produktivitet: { metode_akseptert: false, oensket_metode: 'regningsarbeid', varslet_i_tide: true } }))], GV)),
+  V3x5: alle(par(paaleggProd, () => [JA(), VP(PROD(50000, 120000))], () => [ny(VP(PROD(0, 120000, 200000, true)))], GV)),
+  V4x5: alle(par(paalegg500, () => [JA(), VM({ metode_akseptert: false, oensket_metode: 'enhetspriser' })], () => [ny(V(300000, 500000))], GV)),
+  F1x2: alle(par(svikt20, () => [NEI(), T(10, VFORSENT)], JAF, GT)),
+  F1x3: alle(par(spurt, () => [NEI(), T(10, E6)], JAF, GT)),
+  F1x4: alle(par(svikt20, () => [NEI(), T(10, UHINDRET)], JAF, GT)),
+  F1x5: alle(par(svikt20, () => [NEI(), T(20, DFORSENT(5))], JAF, GT)),
+  F1x6: alle(par(svikt20, () => [NEI(), T(10)], JAF, GT, GF)),
+  F2x3: alle(par(spurt, () => [JA(), T(10, { ...VFORSENT, ...E6 })], () => [ny(T(10, E6))], GT)),
+  F2x4: alle(par(svikt20, () => [JA(), T(10, { ...VFORSENT, ...UHINDRET })], () => [ny(T(10, UHINDRET))], GT)),
+  F2x5: alle(par(svikt20, () => [JA(), T(20, { ...VFORSENT, ...DFORSENT(5) })], () => [ny(T(20, DFORSENT(5)))], GT)),
+  F2x6: alle(par(svikt20, () => [JA(), T(10, VFORSENT)], () => [ny(T(10))], GT)),
+  F3x4: alle(par(spurt, () => [JA(), T(10, { ...E6, ...UHINDRET })], () => [ny(T(10, { foresporsel_i_tide: true, spesifisering_i_tide: undefined, ...UHINDRET }))], GT)),
+  F3x5: alle(par(spurtB, () => [JA(), T(20, { foresporsel_i_tide: false, ...DFORSENT(5) })], () => [ny(T(20, { foresporsel_i_tide: true, ...DFORSENT(5) }))], GT)),
+  F3x6: alle(par(spurt, () => [JA(), T(10, E6)], () => [ny(T(10, { foresporsel_i_tide: true, spesifisering_i_tide: undefined }))], GT)),
+  F4x5: alle(par(svikt20, () => [JA(), T(20, { ...UHINDRET, ...DFORSENT(5) })], () => [ny(T(20, DFORSENT(5)))], GT)),
+  F4x6: alle(par(svikt20, () => [JA(), T(10, UHINDRET)], () => [ny(T(10))], GT)),
+  F5x6: alle(par(svikt20, () => [JA(), T(10, DFORSENT(5))], () => [ny(T(10))], GT)),
+  N01: gjenta(() => [PAALEGG(), penger(300000), bh(JA(), V(300000, 300000)), pengerIgjen(450000)], 1),
+  N02: gjenta(() => [PAALEGG(), penger(500000), bh(JA(), V(300000, 500000)), godtar('vederlag'), ny(V(200000, 500000))], 1),
+  N03: gjenta(() => [SVIKT(), dager(10), bh(JA(), T(10)), ny(T(10, VFORSENT))], 1),
+  N04: { sjekk: [0, 1].map((x) => () => [SVIKT(), dager(20), bh(JA(), T(10, VFORSENT)), til('22'), dager(30), til('25'), { ...bh(T(15, { varsel_i_tide: undefined })), sendt: '2026-09-24' }, ...(x ? [ny(T(15))] : [])]) },
+  N06: gjenta(() => [PAALEGG(), penger(500000), til('26'), bh(JA(), V(300000, 500000)), til('28'), { ...bh(V(100000, 500000)), sendt: '2026-09-23' }], 1),
+  N09: gjenta(() => [PAALEGG(), penger(500000), dager(10), bh(JA(), V(300000, 500000), T(10)), trekker('vederlag')]),
+  N10: gjenta(() => [PAALEGG(), { handling: 'krav', spor: 'vederlag', kravposter: [{ belop: 100000 }, { belop: 200000 }], navn: 'KV' }, { handling: 'krav', spor: 'frist', frister: [{ navn: 'ferdig', dager: 10 }, { navn: 'delfrist', dager: 5 }], navn: 'KT' }, { handling: 'krav', spor: 'vederlag', kravposter: [{ post: 'P1', belop: 100000 }], trekker: ['P2'], navn: 'KV2' }, { handling: 'krav', spor: 'frist', frister: [{ erstatter: 'ferdig', navn: 'ferdig', dager: 10 }], trekker: ['delfrist'], navn: 'KT2' }, bh(JA(), V(100000, 100000), T(10))]),
+  N11: { sjekk: [0, 0, 1].map((x) => () => [PAALEGG(), penger(500000), dager(10), bh(NEI(), V(500000, 500000), T(10)), godtar('forhold'), ...(x ? [PAALEGG()] : [])]) },
+  N12: { sjekk: [0, 1].map((x) => () => [SVIKT(), penger(250000), bh(JA(), V(250000, 250000)), ...(x ? [ny(NEI())] : [])]) },
+  T01: alle(par(paalegg500, () => [F('godkjent', false), V(500000, 500000)], JAF)),
+  T02: gjenta(() => [PAALEGG(), penger(500000), dager1(10), bh(V(300000, 500000), T(5))]),
+  N13: gjenta(() => [SVIKT(), penger(250000), bh(JA(), V(0, 250000)), godtar('vederlag')]),
+};
+
+// --- Lesingen ------------------------------------------------------------------------------
+const POSTNAVN: Record<string, Record<string, string>> = {
+  E12: { P1: 'arbeidet' }, V2x3: { P1: 'arbeidet' }, E15: { P1: 'A', P2: 'B', P3: 'C' }, N10: { P1: 'A' },
+};
+interface Lest { naa: Verdi | null; hvis: Verdi[]; ledd: string[]; vises: string[]; raa: unknown }
+
+function les(id: string, u0: Utledning, spor: Kravspor): Lest {
+  const u = slikDenVises(u0);
+  const s = u.spor[spor];
+  const bortfalt = visesSomBortfalt(u0, spor);
+  const krav = s.gjeldendeKrav;
+  const svar = s.gjeldendeSvar;
+  const vises: string[] = [];
+  const virkning = enighetensVirkning(u0, spor);
+  if (erTrukket(u0, spor)) vises.push('trukket');
+  if (venterPaaSvar(u0, spor)) vises.push('venter på svar');
+  const ledd: string[] = [];
+  const g = u0.spor.forhold.gjeldendeSvar;
+  const b = betegnelse(u0, spor);
+  if (!svar || !krav) return { naa: null, hvis: [], ledd, vises, raa: { b, bortfalt } };
+  if (s.subsidiaer.length) ledd.push(...s.subsidiaer.map((x) => (x === 'avslaatt' ? 'forholdet' : '32.2')));
+  const st = svar.standpunkter as D[];
+  const lest = (svar.beslutningsgrunnlag as D).innsigelser_lest_med ?? [];
+  for (const x of st) if (x.iTide === false) ledd.push(x.hjemmel);
+  for (const x of st) if (x.art === 'hindring' && !x.oppfylt) ledd.push('hindringen');
+  for (const x of lest) ledd.push(x.hjemmel ?? JSON.stringify(x));
+  const r = svar.utregning as D;
+  // Lagene per post eller frist, med navnet forløpet bruker.
+  const rader: [string, Verdi[]][] = [];
+  if (spor === 'frist') {
+    const f = innholdIFristen(krav).frister;
+    for (const x of r.frister) rader.push([f.find((y) => y.id === x.gjelder)!.navn as string, x.lag.map((l: D) => l.dager)]);
+  } else {
+    const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
+    const vist = st.filter((x) => x.art === 'oppgjoersform');
+    for (const o of vist) {
+      const p = o.saerskilt ? null : poster.get(o.gjelder);
+      const navnet = o.saerskilt ?? POSTNAVN[id]?.[p!.betegnelse] ?? p!.betegnelse;
+      const rad = (r.poster ?? []).find((x: D) => (o.saerskilt ? x.saerskilt === o.saerskilt : x.gjelder === o.gjelder));
+      const formen = (o.saerskilt ? (krav.innhold as D).saerskilt?.[o.saerskilt]?.oppgjoersform : p!.oppgjoersform) as string;
+      const verdi: Verdi[] = rad?.lag?.length && rad.lag.some((l: D) => 'beloep' in l) ? rad.lag.map((l: D) => l.beloep) : [`${o.aksepterer ? formen : (o.oensket ?? o.oensketOppgjoersform ?? JSON.stringify(o))}`];
+      rader.push([navnet, verdi]);
+    }
+  }
+  const dyp = Math.max(1, ...rader.map(([, v]) => v.length));
+  const lag = Array.from({ length: dyp }, (_, i) => Object.fromEntries(rader.map(([k, v]) => [k, v[Math.min(i, v.length - 1)]])));
+  const flat = (o: Record<string, Verdi>): Verdi => (rader.length === 1 ? Object.values(o)[0] : (o as Verdi));
+  const foerst = s.subsidiaer.length > 0;
+  if (virkning) {
+    vises.push(s.enighet!.grunnlag.kilde === 'sammenfall' ? 'sammenfall' : 'godtatt');
+    if (virkning === 'betinget') vises.push('under forutsetning');
+    if (virkning === 'uten_virkning') vises.push('uten virkning');
+  } else if (foerst || dyp > 1 || ledd.length) vises.push('subsidiært');
+  else vises.push('godkjent');
+  // Etter en enighet er det bare det første laget som står, og utfallet i enigheten er kontrollen.
+  const staar = virkning ? lag.slice(0, 1) : lag;
+  const utfall = s.enighet?.grunnlag.utfall as D | undefined;
+  const sum = (o: Record<string, Verdi>) => Object.values(o).reduce((a: number, x) => a + (typeof x === 'number' ? x : 0), 0);
+  const avvik = virkning && spor === 'vederlag' && utfall?.beloep !== undefined && utfall.beloep !== sum(lag[0]) ? `UTFALLET ${utfall.beloep}` : undefined;
+  const avvikFrist = virkning && spor === 'frist' && sum(Object.fromEntries((utfall!.frister as D[]).map((x) => [x.gjelder, x.dager]))) !== sum(lag[0]) ? `UTFALLET ${JSON.stringify(utfall)}` : undefined;
+  return {
+    naa: bortfalt ? 'bortfalt' : foerst ? 0 : virkning === 'betinget' || !g ? null : flat(lag[0]),
+    hvis: bortfalt ? [] : (foerst || !g || virkning === 'betinget' ? staar : staar.slice(1)).map(flat).filter((x) => !(virkning && x === 0)),
+    ledd, vises,
+    raa: { b, linje: (svar.beslutningsgrunnlag as D).linje, eldre: s.enigheterOmEldreSvar.length, avvik: avvik ?? avvikFrist },
+  };
+}
+
+/** De forløpene som trenger flere saker, eller der svaret ikke er et tall. */
+const kjoer1 = async (steg: Handling[], saker: { kode: string; tittel: string }[] = []) =>
+  kjoer({ id: 'x', rader: [], start: null, steg, kontroller: [], saker } as never, minnebane({ sakstittel: 'a' }), { saker: saker.map((s) => minnebane({ sakskode: kodeFra(s.kode), sakstittel: s.tittel, tom: s.kode.startsWith('EO') })) });
+const kodeFra = (k: string) => ({ kode: k.split('-')[0].toLowerCase(), loepenummer: Number(k.split('-')[1]) }) as never;
+const forsoek = async (steg: Handling[], saker: { kode: string; tittel: string }[] = [], etter?: (k: Kjoering, u: Utledning) => unknown) => {
+  try {
+    const k = await kjoer1(steg, saker);
+    const u = await k.utledning();
+    return etter ? await etter(k, u) : 'TATT IMOT';
+  } catch (e) { return `AVVIST ${(e as Error).message.slice(0, 260)}`; }
+};
+const kort = (u: Utledning, spor: Kravspor = 'frist') => { const l = les('', u, spor); return { naa: l.naa, hvis: l.hvis, ledd: l.ledd, vises: l.vises, ...(l.raa as D) }; };
+const EO1 = [{ kode: 'EO-14', tittel: 'EO-14' }];
+const eo = (poster: D[], omfatter = ['KOE-17']): Handling => ({ handling: 'utstede_endringsordre', sak: 'EO-14', sakstittel: 'EO-14', omfatter, beskrivelse: 'Endringen.', poster });
+const dager1 = (d: number): Handling => ({ handling: 'krav', spor: 'frist', frister: [{ frist_id: 1, dager: d }], navn: 'KT' });
+const lengde = (_: Kjoering, u: Utledning) => forlengelseneISaken(u, new Set());
+it('de andre', async () => {
+  const ut: [string, unknown][] = [];
+  const p = async (id: string, ...a: Parameters<typeof forsoek>) => void ut.push([id, await forsoek(...a)]);
+  await p('E06 force majeure', [{ ...forhold('force_majeure', 'x'), underkategori: undefined } as never]);
+  await p('E13 besvart forespørsel, 33.6.1', [...spurt(), bh(F('godkjent'), T(20, { foresporsel_i_tide: true, ...DFORSENT(5) }))]);
+  await p('E14 ubesvart forespørsel', [SVIKT(), FVARSEL(), SPOER()], [], (_, u) => ({ b: betegnelse(u, 'frist'), f: u.spor.frist.foresporsler }));
+  await p('E14 BH svarer uten krav', [SVIKT(), FVARSEL(), SPOER(), bh(T(0, { foresporsel_i_tide: false, spesifisering_i_tide: undefined }))]);
+  await p('E19 TEs innsigelse', [SVIKT(), dager(20), { ...bh(F('godkjent'), T(5)), navn: 'DX' }, { handling: 'innlegg', part: 'TE', gjelder: 'DX', navn: 'I1' } as Handling], [], (_, u) => kort(u));
+  await p('N01 eldre sammenfall', [PAALEGG(), penger(300000), bh(JA(), V(300000, 300000)), pengerIgjen(450000)], [], (_, u) => enighetene(u, 'vederlag').map((e) => [e.virkning, e.enighet.grunnlag.kilde, e.enighet.grunnlag.utfall]));
+  await p('N01 etter nytt svar', [PAALEGG(), penger(300000), bh(JA(), V(300000, 300000)), pengerIgjen(450000), bh(V(400000, 450000))], [], (_, u) => [kort(u, 'vederlag'), enighetene(u, 'vederlag').map((e) => [e.virkning, e.enighet.grunnlag.kilde, e.enighet.grunnlag.utfall])]);
+  await p('N05', [SVIKT(), { handling: 'varsel', spor: 'frist', navn: 'W' }, { handling: 'brev', navn: 'D3', svar: [{ spor: 'frist', navn: 'SW', gjelder: 'W#varsel', varslet_i_tide: false }] } as Handling, dager(20), til('26'), bh(JA()), { ...bh(T(20, { varsel_i_tide: undefined })), sendt: '2026-09-25' }], [], (_, u) => kort(u));
+  await p('N05 fra løsningen, taus', [SVIKT(), { handling: 'varsel', spor: 'frist', navn: 'W' }, { handling: 'brev', navn: 'D3', svar: [{ spor: 'frist', navn: 'SW', gjelder: 'W#varsel', varslet_i_tide: false }] } as Handling, dager(20), bh(JA(), T(20, { varsel_i_tide: undefined }))], [], (_, u) => kort(u));
+  await p('N07', [PAALEGG(), { handling: 'tiden_gaar', til: '2026-09-28' }, penger(500000), bh(JA(), V(500000, 500000)), { ...penger(400000), sendt: '2026-09-25' }], [], (_, u) => kort(u, 'vederlag'));
+  await p('N08', [SVIKT(), dager(20), til('28'), bh(JA()), { ...bh(T(10, { varsel_i_tide: undefined })), sendt: '2026-09-27' }, { ...bh(T(0, VFORSENT)), sendt: '2026-09-23' }], [], (_, u) => ({ ...kort(u), utenfor: u.spor.frist.svarUtenforRekken.length }));
+  await p('N08 lagt til i rekkefølge', [SVIKT(), dager(20), til('28'), { ...bh(T(0, VFORSENT)), sendt: '2026-09-23' }, bh(JA()), { ...ny(T(10, { varsel_i_tide: undefined })), sendt: '2026-09-27' }], [], (_, u) => ({ ...kort(u), utenfor: u.spor.frist.svarUtenforRekken.length }));
+  await p('N08 det siste svaret sier «i tide»', [SVIKT(), dager(20), til('28'), bh(JA(), T(10)), { ...bh(T(0, VFORSENT)), sendt: '2026-09-25' }], [], (_, u) => ({ ...kort(u), utenfor: u.spor.frist.svarUtenforRekken.length }));
+  await p('X01/2 sammenfall før endringsordre', [SVIKT(), dager1(10), bh(JA(), T(10))], [], lengde);
+  await p('X01/3 etter endringsordre', [SVIKT(), dager1(10), bh(JA(), T(10)), eo([{ spor: 'frist', gjelder: ['KT'], frister: [{ frist_id: 1, dager: 10 }], navn: 'F1' }])], EO1, async (k, u) => ({ inngaar: !!u.inngaarIEndringsordre, saken: lengde(k, u), alle: await alleSakene(k) }));
+  await p('X01/4 nytt krav', [SVIKT(), dager1(10), bh(JA(), T(10)), eo([{ spor: 'frist', gjelder: ['KT'], frister: [{ frist_id: 1, dager: 10 }], navn: 'F1' }]), dager1(15)], EO1);
+  await p('X01/4 nytt svar', [SVIKT(), dager1(10), bh(JA(), T(5)), eo([{ spor: 'frist', gjelder: ['KT'], frister: [{ frist_id: 1, dager: 5 }], navn: 'F1' }]), ny(T(6))], EO1);
+  await p('X01/3 endringsordre uten en enighet å gjengi', [SVIKT(), dager1(20), bh(JA(), T(5)), eo([{ spor: 'frist', gjelder: ['KT'], frister: [{ frist_id: 1, dager: 5 }], navn: 'F1' }])], EO1, async (k) => alleSakene(k));
+  await p('X02 dager under forutsetning', [SVIKT(), dager1(10), bh(NEI(), T(10))], [], lengde);
+  await p('X02b delvis, forholdet avslått', [SVIKT(), dager1(10), bh(NEI(), T(5))], [], lengde);
+  await p('X02c delvis, forholdet ubesvart', [SVIKT(), dager1(10), bh(T(5))], [], (k, u) => [lengde(k, u), kort(u), JSON.stringify(sakslinjen(u).frist)]);
+  await p('X02d delvis kr, forholdet ubesvart', [PAALEGG(), penger(500000), bh(V(300000, 500000))], [], (k, u) => [kort(u, 'vederlag'), JSON.stringify(sakslinjen(u).vederlag)]);
+  await p('X04', [eo([{ spor: 'vederlag', gjelder: [], omtale: 'x', oppgjoersform: 'tilbud', navn: 'V1', beloep: 300000 }], []), { handling: 'krav', spor: 'forhold', navn: 'K1-g', underkategori: 'endringsordre', bestrider: { sak: 'EO-14', utsagn: ['V1'] } } as Handling, penger(500000)], EO1, async (k) => { const t = await k.telling(); return [lesTellingen('telling.uenigheten', t, k), lesTellingen('telling.summen_av_kravene', t, k)]; });
+  await p('X04/3', [eo([{ spor: 'vederlag', gjelder: [], omtale: 'x', oppgjoersform: 'tilbud', navn: 'V1', beloep: 300000 }], []), { handling: 'krav', spor: 'forhold', navn: 'K1-g', underkategori: 'endringsordre', bestrider: { sak: 'EO-14', utsagn: ['V1'] } } as Handling, penger(500000), { ...F('godkjent'), varslet_i_tide: true, handling: 'brev', navn: 'DZ', svar: [{ ...F('godkjent'), varslet_i_tide: false }] } as Handling], EO1);
+  await p('X05', [SVIKT(), dager(20), bh(JA(), T(5))], [], (_, u) => ({ forseringKanVelges: forseringKanVelges(u) }));
+  await p('X06', [SVIKT(), dager(20), { handling: 'krav', spor: 'vederlag', kravposter: [], navn: 'KV', rigg: 1 } as Handling]);
+  await p('E17/X02 kr og dager når totalentreprenøren har godtatt', [PAALEGG(), penger(500000), dager1(10), bh(V(300000, 500000), T(5)), godtar('vederlag'), godtar('frist')], [], (k, u) => [kort(u, 'vederlag'), kort(u), lengde(k, u)]);
+  await p('N11/4 kravene etter ny påberopelse', [PAALEGG(), penger(500000), dager(10), bh(NEI(), V(500000, 500000), T(10)), godtar('forhold'), til('25'), PAALEGG()], [], (_, u) => ({ v: u.spor.vederlag.gjeldendeKrav?.id ?? null, f: u.spor.frist.gjeldendeKrav?.id ?? null, b: betegnelse(u, 'vederlag') }));
+  await p('V4x5/2 på linja i sakslisten', KJERNEN.V4x5.sjekk[0](), [], (_, u) => sakslinjen(u).vederlag.svar);
+  await p('E10 på linja i sakslisten', KJERNEN.E10.sjekk[0](), [], (_, u) => [sakslinjen(u).vederlag.svar, sakslinjen(u).vederlag.enighet]);
+  for (const [a, b] of ut) console.log(`## ${a}\n   ${JSON.stringify(b)}`);
+});
+const alleSakene = async (k: Kjoering) => {
+  const alt = [];
+  for (const [kode, bane] of (k as unknown as { saker: Map<string, { journal(): Promise<never[]> }> }).saker) alt.push({ sakId: kode, u: utledJournal(await bane.journal(), KJERNE) });
+  return forlengelseneISakene(alt);
+};
+
+it.each(forloepene.filter((f) => KJERNEN[f.id]))('$id $navn', async (f) => {
+  for (const [i, sjekk] of f.sjekk.entries()) {
+    const lag = KJERNEN[f.id].sjekk[i];
+    if (!lag) { skriv(f.id, sjekk, 'IKKE LAGT INN'); continue; }
+    n = 0;
+    let u: Utledning;
+    try {
+      const k = await kjoer({ id: f.id, rader: [], start: null, steg: lag(), kontroller: [] } as never, minnebane({}));
+      u = await k.utledning();
+    } catch (e) { skriv(f.id, sjekk, `AVVIST ${(e as Error).message}`); continue; }
+    if (sjekk.spor === 'saken' || sjekk.spor === 'forholdet') {
+      skriv(f.id, sjekk, { b: betegnelse(u, 'forhold'), venter: venterPaaSvar(u, 'forhold'), avklart: u.forholdAvklart, forsering: forseringKanVelges(u), forlengelser: forlengelseneISaken(u, new Set()) });
+    } else skriv(f.id, sjekk, les(f.id, u, sjekk.spor));
+  }
+  expect(true).toBe(true);
+});
+function skriv(id: string, s: Sjekk, r: unknown) {
+  if (UT) appendFileSync(UT, `${JSON.stringify({ id, ...s, fikk: r })}\n`);
+}
+void Kjoering;

@@ -1,10 +1,10 @@
 # Forløpene ledd for ledd
 
-Skrevet 24.12 av bildene og svarene i #3462, før kjernen og modellen ble åpnet. Fila lages av [`forloep.ts`](forloep.ts) med [`skriv.ts`](skriv.ts).
+Skrevet 24.12 av bildene og svarene i #3462, før kjernen og modellen ble åpnet. T01 og T02 er lagt til etterpå. Fila lages av [`forloep.ts`](forloep.ts) med [`skriv.ts`](skriv.ts).
 
 TE er totalentreprenøren og BH er byggherren. Datoene er i 2027. «Nå» er det som gjelder uten forutsetning etter byggherrens siste svar. «Hvis» er det som gjelder når leddene over holder.
 
-Det er 60 forløp. V1x2 betyr at ledd 1 og ledd 2 for vederlaget er omstridt samtidig, og F det samme for fristen.
+Det er 62 forløp. V1x2 betyr at ledd 1 og ledd 2 for vederlaget er omstridt samtidig, og F det samme for fristen.
 
 ## E01: Pålegg, alt godkjent
 
@@ -734,6 +734,27 @@ Kilde: leddene.png, «Nei til dager kan gi penger»: ikke bygget; svaret «enig�
 - **Etter steg 2, vederlag:** nå rigg: 100 000 kr; vises som godkjent i en del; beløpet regnes av dagene.
 
 Kilde: leddene.png, «Dager gir penger»: ikke bygget.
+
+## T01: Pålegget er en endring, men varselet kom for sent
+
+1. 1.4 TE varsler et pålegg som endring og krever fast sum 500 000 kr
+2. 10.4 BH: varselet kom for sent (32.2). Ellers er pålegget en endring. Subsidiært 500 000 kr
+3. 20.4 BH gir opp innsigelsen
+
+- **Etter steg 2, vederlag:** nå 0 kr; 500 000 kr hvis varselet eller svaret etter 32.2 kom i tide; vises som sammenfall, under forutsetning.
+- **Etter steg 3, vederlag:** nå 500 000 kr; vises som sammenfall.
+
+Kilde: leddene.png, ledd 1 «Pålegg».
+
+## T02: En del er godkjent, og forholdet er ikke besvart
+
+1. 1.4 TE varsler et pålegg som endring, og krever fast sum 500 000 kr og 10 dager
+2. 10.4 BH godkjenner 300 000 kr og 5 dager, og svarer ikke på forholdet
+
+- **Etter steg 2, vederlag:** nå ikke noe uten forutsetning; 300 000 kr hvis forholdet gir rett; vises ikke som godkjent uten forutsetning.
+- **Etter steg 2, saken:** de 5 dagene flytter ikke fristen.
+
+Kilde: leddene.png, innledningen; paa-tvers.png, «Endringsordren».
 
 ## Spørsmål fasiten ikke svarer på
 
