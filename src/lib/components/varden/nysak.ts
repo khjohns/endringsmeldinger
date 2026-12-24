@@ -212,6 +212,10 @@ export const tomtPaaberopelsesskjema = (start: Partial<Utfylling> = {}): Paabero
   opplasting: { venter: [], feil: [] },
 });
 
+/** TE har ikke valgt, skrevet eller lagt ved noe. */
+export const erTomtPaaberopelsesskjema = (s: Paaberopelsesskjema) =>
+  !s.forhold && !s.vedlegg.length && !(s.beskrivelse + s.dato + s.endringsordre).trim();
+
 /** Kommandoene for utfyllingen. Tittelen er sakstittelen (avgjørelse 2 i #666, G-3). */
 export function kommandoene(u: Utfylling, kjerne: Kjerne) {
   const kategori = kategoriFor(u.forhold);

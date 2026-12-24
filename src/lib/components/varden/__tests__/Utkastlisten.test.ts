@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import { MERKING, linje, medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import {
+  MERKING,
+  linje,
+  medGrunnlag,
+  opprettet,
+  skrevet,
+} from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { Journalrad, Part, Spor } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
@@ -165,5 +171,39 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
     expect(
       screen.getByText(/^Saken er endret siden du begynte på utkastet, så svaret kan ikke sendes\./)
     ).toBeVisible();
+  });
+
+  const paaberopelsen = {
+    type: 'krav',
+    spor: 'forhold',
+    innhold: {
+      hovedkategori: 'endring',
+      underkategori: 'irregulaer_endring',
+      paalegg_mottatt: '2026-10-01',
+    },
+    utdypning: 'BH påla ny peling.',
+  };
+
+  it('den første påberopelsen parten har skrevet i, når en kollega har sendt den', async () => {
+    const imens = await aapneSaken([opprettet], 'TE', 'forhold');
+    await fireEvent.input(await screen.findByRole('textbox', { name: /^Beskrivelse/ }), {
+      target: { value: 'Pålegget om peling.' },
+    });
+    await imens('TE', paaberopelsen);
+    expect(
+      await screen.findByText(
+        /^Saken er endret siden du begynte på utkastet, så brevet kan ikke sendes\./
+      )
+    ).toBeVisible();
+    expect(screen.getByRole('definition')).toHaveTextContent('Pålegget om peling.');
+  });
+
+  it('skjemaet for den første påberopelsen står ikke når det er tomt og en kollega har sendt den', async () => {
+    const imens = await aapneSaken([opprettet], 'TE', 'forhold');
+    await screen.findByRole('textbox', { name: /^Beskrivelse/ });
+    await imens('TE', paaberopelsen);
+    await vi.waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
+    expect(screen.queryByText(/kan ikke sendes/)).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Utkast' })).toBeNull();
   });
 });

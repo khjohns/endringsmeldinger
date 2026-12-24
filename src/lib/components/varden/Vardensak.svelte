@@ -102,7 +102,7 @@
     utenSkjemaet,
     type Lagttilvalg,
   } from './korrespondansen';
-  import { tomtPaaberopelsesskjema, vedleggskart } from './nysak';
+  import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema, vedleggskart } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
   import Innlegg from './Innlegg.svelte';
@@ -463,7 +463,7 @@
   );
   /** Et utkast som ikke kan sendes lenger, står til parten forkaster det, når noe er valgt i det. */
   const staar = (x: Utkast) =>
-    kanAapnes(x) || (!!x.valg && JSON.stringify(x.valg) !== JSON.stringify(tommeUtkast[x.art]()));
+    kanAapnes(x) || (x.art === 'paaberopelse' ? !erTomtPaaberopelsesskjema(x.valg) : !!x.valg);
   const harUtkast = (s: Spor) => utkastene.some((x) => x.spor === s && staar(x));
 
   /** `endre` får utkastet i skjemaet handlingen gjelder, når det kan endres. */
@@ -1178,7 +1178,7 @@
     return kjernesak.part === 'BH' && erTrukket(u, x.spor) ? T.kravetTrukket : T.endret;
   }
   const usendt = $derived(
-    aapent && !aktivt
+    aapent && !aktivt && staar(aapent)
       ? {
           x: aapent,
           forklaring: USENDT.forklaring(
