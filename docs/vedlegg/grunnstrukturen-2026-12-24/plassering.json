@@ -1,0 +1,1900 @@
+[
+ {
+  "id": "KA-01",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Byggherrens svar gjelder den kravversjonen det svarer på.",
+  "kilde": "regler.json: V-B13"
+ },
+ {
+  "id": "KA-02",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "En ny kravversjon gjør at det forrige svaret ikke lenger kan godtas.",
+  "kilde": "regler.json: V-KRAVVERSJON, V-SK02-SK03, KA-U1"
+ },
+ {
+  "id": "KA-03",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "En ny versjon etter full godkjenning må besvares på nytt, og sammenfallet bevares og vises.",
+  "kilde": "regler.json: KA-U52, MM-U34, GR-U7, KA-U6"
+ },
+ {
+  "id": "KA-04",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "En ny versjon etter at svaret er godtatt må besvares på nytt, og aksepten bevares og vises.",
+  "kilde": "regler.json: MM-U34, KA-U52, KA-U1"
+ },
+ {
+  "id": "KA-05",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "En ny versjon etter et godtatt avslag må besvares på nytt, og aksepten bevares og vises.",
+  "kilde": "regler.json: KA-U52, MM-U34, KA-U1"
+ },
+ {
+  "id": "KA-06",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "En ny versjon med samme verdier må også besvares på nytt.",
+  "kilde": "regler.json: V-KRAVVERSJON, V-SK02-SK03, KA-U1"
+ },
+ {
+  "id": "KA-07",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Totalentreprenøren kan ikke godta et svar på en eldre kravversjon.",
+  "kilde": "regler.json: KA-U1, V-SK02-SK03"
+ },
+ {
+  "id": "KA-08a",
+  "ledd": "Hva et tall er",
+  "ogsaa": [],
+  "virkning": "Et godtatt avslag gir 0 i sporet.",
+  "kilde": "regler.json: V-TFR01, KA-U1, AV-1791"
+ },
+ {
+  "id": "KA-08b",
+  "ledd": "Hva et tall er",
+  "ogsaa": [],
+  "virkning": "Et godtatt delvis svar gir byggherrens beløp.",
+  "kilde": "regler.json: KA-U5, HF-U9, KA-U1, AV-1791"
+ },
+ {
+  "id": "KA-09",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Et godtatt svar om for sent varsel gir 0 dager, og de subsidiære dagene gjelder ikke.",
+  "kilde": "regler.json: KA-U1, NS-33.4-2, V-B13-PREKLUSJON, V-TFR01, NS-5-3"
+ },
+ {
+  "id": "KA-10",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Hva aksepten gir ved innsigelse etter 32.2, avhenger av om forholdet subsidiært er avslått eller godkjent.",
+  "kilde": "regler.json: HF-U35, HF-U37, KA-U1, NS-32.2-1, OV-U144, OV-U146"
+ },
+ {
+  "id": "KA-11",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Raden sier at et godtatt svar ikke kan revideres. Strider mot GR-23 og MM-U34.",
+  "kilde": "regler.json: V-SK02-SK03"
+ },
+ {
+  "id": "KA-12",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Et svar som ikke er godtatt, kan revideres.",
+  "kilde": "regler.json: HF-U5, V-SK02-SK03, V-B13"
+ },
+ {
+  "id": "KA-13",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "En ny versjon tas imot etter aksept, og den tidligere aksepten bevares og vises.",
+  "kilde": "regler.json: MM-U34, KA-U52, KA-U1"
+ },
+ {
+  "id": "KA-14",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Etter et trekk av hele kravet i et spor kan et nytt krav sendes i samme sak.",
+  "kilde": "regler.json: OV-U144"
+ },
+ {
+  "id": "KA-15",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Et særskilt varsel er ikke en kravversjon.",
+  "kilde": "regler.json: KA-U2, AV-1791"
+ },
+ {
+  "id": "KA-16",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Forespørselen etter 33.6.2 er ikke en kravversjon.",
+  "kilde": "regler.json: KA-U2, NS-33.6.2-1, AV-1791"
+ },
+ {
+  "id": "KA-17",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Raden sier at ingen ny versjon tas imot når kravene er avgjort. Kilden KA-U3 er opphevet.",
+  "kilde": "regler.json: KA-U3, HF-U9, KA-U11"
+ },
+ {
+  "id": "KA-18a",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [],
+  "virkning": "Er dagene svar på forespørselen, kan byggherren ikke bruke 33.6.1.",
+  "kilde": "regler.json: KA-U4, V-API-NULL, NS-33.6.2-4, AV-1791"
+ },
+ {
+  "id": "KA-18b",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [],
+  "virkning": "Byggherren sier at dagene kom i tide.",
+  "kilde": "regler.json: KA-U4, NS-33.6.1, NS-5-3"
+ },
+ {
+  "id": "KA-18c",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [],
+  "virkning": "Byggherren sier at dagene kom for sent: først dagene byggherren måtte forstå, så resten subsidiært.",
+  "kilde": "regler.json: KA-U4, NS-33.6.1, NS-5-3, NS-33.7-2, V-B13"
+ },
+ {
+  "id": "KA-18d",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [
+   "På tvers: taushet og punkt 5",
+   "Hva et tall er"
+  ],
+  "virkning": "Et svar lagt til kan stå med innsigelse mot dagene uten tall, og gir da ikke sammenfall.",
+  "kilde": "regler.json: NS-33.6.1, VS-U88, VS-U96, GR-U38, FO-U10"
+ },
+ {
+  "id": "KA-19",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Datoen for et registrert varsel settes én gang.",
+  "kilde": "regler.json: V-SK12, MM-U1, HF-U1"
+ },
+ {
+  "id": "KA-20",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Et eldre varsel som registreres senere, endrer ikke svaret som gjaldt det første kjente varselet.",
+  "kilde": "regler.json: MM-U1, V-SK12, KA-U1, OV-U5, VS-U20"
+ },
+ {
+  "id": "KA-21",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [],
+  "virkning": "Byggherren kan bestride at et varsel ble mottatt i et innlegg uten virkning.",
+  "kilde": "regler.json: MM-U47, MM-U48, GR-U27"
+ },
+ {
+  "id": "KA-22",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Et godtatt svar beholder virkningen etter en regelendring.",
+  "kilde": "regler.json: MM-U3, MM-U50, KA-U1, HF-U35"
+ },
+ {
+  "id": "KA-23",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Et sendt svar beholder virkningen etter en regelendring.",
+  "kilde": "regler.json: MM-U9, KA-U10, MM-U50, MM-U3, V-B13-REGELVERSJON, GR-U4, HF-U5"
+ },
+ {
+  "id": "KA-24",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "En hendelse kjernen ikke kan tolke, stopper alle bindende kommandoer.",
+  "kilde": "regler.json: MM-U2, MM-U14"
+ },
+ {
+  "id": "KA-25",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Hva et tall er",
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Sammenfall om tall er betinget til forholdet er avklart, også etter en regelendring.",
+  "kilde": "regler.json: MM-U9, GR-U7, GR-U10, GR-U4"
+ },
+ {
+  "id": "KA-26",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Et fullt godkjent vederlagskrav kan trekkes, og sammenfallet får da ingen virkning.",
+  "kilde": "regler.json: KA-U6, V-SK02-SK03"
+ },
+ {
+  "id": "KA-27",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Et eldre varsel gir ingen ny preklusjon når byggherren har sagt i tide.",
+  "kilde": "regler.json: MM-U8, MM-U50, MM-U1"
+ },
+ {
+  "id": "KA-28",
+  "ledd": "Hva et tall er",
+  "ogsaa": [],
+  "virkning": "Et krav på 0 kr eller 0 dager avvises.",
+  "kilde": "regler.json: KA-U8"
+ },
+ {
+  "id": "KA-29",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "«Ingen krav» teller som trukket når kravene er avgjort.",
+  "kilde": "regler.json: KA-U12, KA-U11, KA-U8, MM-U2, KA-U2, KA-U15, OV-U7"
+ },
+ {
+  "id": "KA-30",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [],
+  "virkning": "Et svar lagt til gjelder når kravversjonen var gjeldende på sendedatoen.",
+  "kilde": "regler.json: MM-U17, MM-U50, MM-U9, MM-U12, GR-U12, OV-U6, OV-U80, OV-U98"
+ },
+ {
+  "id": "GR-01",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Etter ny påberopelse forblir svarene på vederlag og frist subsidiære.",
+  "kilde": "regler.json: GR-U1, KA-U92, GR-U22"
+ },
+ {
+  "id": "GR-02",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Typen forhold kan ikke endres i en ny versjon. Et annet forhold krever en ny sak.",
+  "kilde": "regler.json: GR-U22, MM-U18, MM-U43, GR-U1, V-B13-GRUNNLAG-AVSLATT, NS-31.3-1, NS-32.2-1, GR-U11, MM-U34"
+ },
+ {
+  "id": "GR-03",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Et svar som ikke avslår forholdet, kan ikke godtas etter en ny versjon.",
+  "kilde": "regler.json: KA-U92, KA-U52, GR-U1"
+ },
+ {
+  "id": "GR-04",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Som GR-01 etter avslag. Avslaget kan fortsatt godtas.",
+  "kilde": "regler.json: GR-U1, KA-U92"
+ },
+ {
+  "id": "GR-05",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Som GR-01 etter en innsigelse etter 32.2.",
+  "kilde": "regler.json: GR-U1, KA-U92, NS-32.2-1"
+ },
+ {
+  "id": "GR-06",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Godtar totalentreprenøren avslaget på forholdet, faller kravene bort og saken avsluttes.",
+  "kilde": "regler.json: KA-U92, HF-U35, KA-U52, OV-U144"
+ },
+ {
+  "id": "GR-07",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "En ny versjon av et godkjent forhold må besvares på nytt.",
+  "kilde": "regler.json: GR-U10, GR-U1, MM-U34"
+ },
+ {
+  "id": "GR-08",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Et svar på vederlaget før svaret på forholdet får et forbehold, og blir subsidiært ved avslag.",
+  "kilde": "regler.json: GR-U26, GR-U4, V-B13-GRUNNLAG-AVSLATT, GR-U1"
+ },
+ {
+  "id": "GR-09",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Trekk av påberopelsen trekker også sporene som ikke er sendt.",
+  "kilde": "regler.json: V-SD02, OV-U144"
+ },
+ {
+  "id": "GR-10",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Trekk av påberopelsen trekker vederlaget og fristen.",
+  "kilde": "regler.json: V-SD02, GR-U5, OV-U144"
+ },
+ {
+  "id": "GR-11",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Trekk av påberopelsen tar med et godkjent vederlag.",
+  "kilde": "regler.json: GR-U5, OV-U144"
+ },
+ {
+  "id": "GR-12",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Forholdet kan påberopes på nytt etter et trekk.",
+  "kilde": "regler.json: OV-U144, V-SD02"
+ },
+ {
+  "id": "GR-13",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Frafall av pålegget er et eget utfall, ikke et trekk.",
+  "kilde": "regler.json: V-FRAFALT, NS-32.3-1c"
+ },
+ {
+  "id": "GR-14",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Etter frafall er svarene på vederlag og frist prinsipale.",
+  "kilde": "regler.json: GR-U3, GR-U28, V-235, NS-32.3-1c, EO-U34, EO-U38, EO-U49"
+ },
+ {
+  "id": "GR-15",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Etter frafall kan kravene avgjøres ved godtatte avslag.",
+  "kilde": "regler.json: GR-U3, GR-U28, V-FRAFALT, V-TFR01"
+ },
+ {
+  "id": "GR-16",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Etter frafall er forholdet avklart, og krav kan fortsatt sendes.",
+  "kilde": "regler.json: V-FRAFALT, V-TFR05, NS-32.3-1c, GR-U7, KA-U11"
+ },
+ {
+  "id": "GR-17",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Frafall kan ikke kombineres med innsigelse etter 32.2.",
+  "kilde": "regler.json: V-235, NS-32.3-1c, NS-32.2-1"
+ },
+ {
+  "id": "GR-18",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Frafall gjelder bare byggherrens eget pålegg, og typen forhold kan ikke endres.",
+  "kilde": "regler.json: GR-U22, MM-U18, MM-U43, GR-U18, V-B13-FRAFALL, NS-32.1, NS-32.3-1c"
+ },
+ {
+  "id": "GR-19",
+  "ledd": "Hva et tall er",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Et godtatt beløp har ikke virkning så lenge forholdet er avslått.",
+  "kilde": "regler.json: GR-U7, KA-U1, MM-U34"
+ },
+ {
+  "id": "GR-20",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Et godtatt avslag på forholdet gjør at et godtatt beløp ikke får virkning.",
+  "kilde": "regler.json: GR-U7, KA-U1"
+ },
+ {
+  "id": "GR-21",
+  "ledd": "Hva et tall er",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Et godtatt beløp får virkning når forholdet godkjennes.",
+  "kilde": "regler.json: GR-U7, MM-U18, MM-U43, GR-U22, KA-U5, HF-U9"
+ },
+ {
+  "id": "GR-22",
+  "ledd": "Hva et tall er",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Et beløp godtatt før svaret på forholdet får virkning når forholdet er avklart.",
+  "kilde": "regler.json: GR-U7, KA-U5, HF-U9, GR-U10, KA-U11"
+ },
+ {
+  "id": "GR-23",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Byggherren kan revidere et godtatt vederlagssvar, og aksepten bevares.",
+  "kilde": "regler.json: GR-U7, GR-U4, MM-U34"
+ },
+ {
+  "id": "GR-24",
+  "ledd": "Hva et tall er",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Full godkjenning av dagene gir sammenfall under forutsetning til forholdet er godkjent.",
+  "kilde": "regler.json: GR-U7"
+ },
+ {
+  "id": "GR-25",
+  "ledd": "Hva et tall er",
+  "ogsaa": [],
+  "virkning": "Et svar som godkjenner alt, kan ikke godtas i tillegg.",
+  "kilde": "regler.json: GR-U7, GR-U8"
+ },
+ {
+  "id": "GR-26",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Et frafall kan ikke godtas, bare revideres.",
+  "kilde": "regler.json: GR-U9, GR-U3"
+ },
+ {
+  "id": "GR-27",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Et godkjent forhold er sammenfall og kan likevel revideres eller få en ny versjon.",
+  "kilde": "regler.json: GR-U10, MM-U34, EO-U12"
+ },
+ {
+  "id": "GR-28",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Påberopelsen kan ikke trekkes når godkjenningen er en endringsordre.",
+  "kilde": "regler.json: KA-U13, EO-U12, GR-U10, GR-U11, KA-U6, MM-U9, GR-U12, GR-U13, KA-U14, OV-U6, OV-U80, OV-U98"
+ },
+ {
+  "id": "GR-29",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "En registrert godkjenning gir sammenfall, men er ikke en endringsordre i saken.",
+  "kilde": "regler.json: GR-U12, GR-U10, KA-U13, KA-U6, GR-U5, MM-U9, GR-U13, KA-U14, MM-U12, MM-U50, OV-U6, OV-U4, OV-U13, OV-U80, OV-U98"
+ },
+ {
+  "id": "GR-30",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon",
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Svaret på vederlag og frist følger det siste svaret på forholdet, ikke rekkefølgen i journalen.",
+  "kilde": "regler.json: HF-U1, GR-U1, GR-U4, GR-U34, OV-U144"
+ },
+ {
+  "id": "GR-31",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Et frafall kan revideres, også til avslag eller innsigelse etter 32.2.",
+  "kilde": "regler.json: MM-U34, GR-U9, GR-U17, NS-32.3-1c, MM-U12, MM-U50, MM-U18, MM-U43, MM-U19, OV-U80, OV-U98"
+ },
+ {
+  "id": "GR-32",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Etter frafall kan en ny versjon få et hvilket som helst svar.",
+  "kilde": "regler.json: MM-U34, GR-U20, GR-U17, GR-U22, HF-U8, MM-U12, MM-U50, MM-U19, MM-U43, OV-U80, OV-U98"
+ },
+ {
+  "id": "GR-33",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Forholdet er avklart etter frafall også mens en ny versjon venter.",
+  "kilde": "regler.json: MM-U34, GR-U23, GR-U20, GR-U7, OV-U3, GR-U28, GR-U17, MM-U12, MM-U50, GR-U1, OV-U80, OV-U98"
+ },
+ {
+  "id": "GR-34",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Varselet etter 32.2 må ha en beskrivelse av pålegget.",
+  "kilde": "regler.json: GR-U15"
+ },
+ {
+  "id": "GR-35",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Bare skjema/tekst/tilgang"
+  ],
+  "virkning": "En godkjenning som er endringsordre, må si hva endringen går ut på.",
+  "kilde": "regler.json: GR-U14, GR-U15, GR-U12, GR-U13"
+ },
+ {
+  "id": "GR-36",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Totalentreprenøren kan rette datoen, og svaret beholder virkningen.",
+  "kilde": "regler.json: MM-U41, MM-U52, MM-U55, MM-U59, MM-U51, VS-U26, VS-U9, LV-U35, LV-U53, GR-U27, MM-U12, MM-U50"
+ },
+ {
+  "id": "GR-37",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "En ny versjon kan ikke ha en annen dato enn den siste opplysningen.",
+  "kilde": "regler.json: MM-U41, MM-U52, MM-U55, MM-U59, LV-U56, VS-U26, LV-U53"
+ },
+ {
+  "id": "GR-38",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [],
+  "virkning": "Datoen for et varsel eller krav lagt til kan rettes, også til en tidligere dato.",
+  "kilde": "regler.json: MM-U59, MM-U63, LV-U83, VS-U58, VS-U86, OV-U98, OV-U123, EO-U49, GR-U27, MM-U50, KA-U16"
+ },
+ {
+  "id": "GR-39",
+  "ledd": "Hva et tall er",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Svar på vederlag eller frist før svaret på forholdet får et forbehold i brevet.",
+  "kilde": "regler.json: OV-U45, GR-U34, GR-U43"
+ },
+ {
+  "id": "EO-01",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "En endringsordre hører til i en egen sak, ikke i KOE-saken.",
+  "kilde": "regler.json: EO-U34, EO-U38, EO-U49, V-B02-3, V-EO-KOE, AV-1791"
+ },
+ {
+  "id": "EO-02",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren kan omfatte en sak før vederlag og frist er sendt.",
+  "kilde": "regler.json: MM-U34, EO-U12, V-TFR05, AV-1791"
+ },
+ {
+  "id": "EO-03",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren kan omfatte en sak før fristen er sendt.",
+  "kilde": "regler.json: MM-U34, EO-U12, V-TFR05, AV-1791"
+ },
+ {
+  "id": "EO-04",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren kan omfatte en sak med trukne krav.",
+  "kilde": "regler.json: MM-U34, EO-U12"
+ },
+ {
+  "id": "EO-05",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren kan omfatte en sak med et godtatt avslag på fristen.",
+  "kilde": "regler.json: V-TFR01, MM-U34, EO-U12, AV-1791"
+ },
+ {
+  "id": "EO-06",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren kan omfatte en sak med et godtatt delvis svar.",
+  "kilde": "regler.json: MM-U34, EO-U12, AV-1791"
+ },
+ {
+  "id": "EO-07",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren kan omfatte en sak uten sammenfall eller aksept i alle spor.",
+  "kilde": "regler.json: MM-U34, EO-U12, AV-1791"
+ },
+ {
+  "id": "EO-09",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "En sak inngår i høyst én endringsordre.",
+  "kilde": "regler.json: EO-U34, EO-U38, EO-U49, V-TFR02, AV-1791"
+ },
+ {
+  "id": "EO-10",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren begynner som utkast.",
+  "kilde": "regler.json: V-TFR02, AV-1791"
+ },
+ {
+  "id": "EO-11",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "En utstedt endringsordre venter på svar.",
+  "kilde": "regler.json: V-TFR02, AV-1791"
+ },
+ {
+  "id": "EO-15",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Et utsagn kan ikke godtas før endringsordren er utstedt.",
+  "kilde": "regler.json: V-TFR02, EO-U34, EO-U38, EO-U49, AV-1791"
+ },
+ {
+  "id": "EO-16",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren utstedes én gang.",
+  "kilde": "regler.json: EO-U34, EO-U38, EO-U49, AV-1791"
+ },
+ {
+  "id": "EO-21",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Saker kan ikke legges til etter utstedelsen.",
+  "kilde": "regler.json: EO-U34, EO-U38, EO-U49, AV-1791"
+ },
+ {
+  "id": "EO-22",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Saker kan ikke fjernes etter utstedelsen.",
+  "kilde": "regler.json: EO-U34, EO-U38, EO-U49, AV-1791"
+ },
+ {
+  "id": "EO-23",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "En endringsordre kan ikke opprettes i KOE-saken.",
+  "kilde": "regler.json: V-EO-KOE, EO-U34, EO-U38, EO-U49, AV-1791"
+ },
+ {
+  "id": "EO-24",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Sakene i utkastet følger med i utstedelsen.",
+  "kilde": "regler.json: EO-U34, EO-U38, EO-U49, AV-1791"
+ },
+ {
+  "id": "EO-25",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "En sak med trukket vederlag og sammenfall om fristen kan inngå.",
+  "kilde": "regler.json: KA-U11, KA-U6, MM-U34"
+ },
+ {
+  "id": "EO-26",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "En sak der begge avslagene er godtatt, kan inngå.",
+  "kilde": "regler.json: KA-U11, MM-U34"
+ },
+ {
+  "id": "EO-27",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "En endringsordre som omfatter saken, stopper nye krav, svar, aksepter og trekk.",
+  "kilde": "regler.json: EO-U49, MM-U45"
+ },
+ {
+  "id": "EO-28",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "En endringsordre omfatter ingen, én eller flere hele saker.",
+  "kilde": "regler.json: EO-U49"
+ },
+ {
+  "id": "EO-29",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Endringsordren må ta stilling til hvert krav og hver kravpost.",
+  "kilde": "regler.json: EO-U49"
+ },
+ {
+  "id": "KA-31",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Når «ingen krav» kan sendes.",
+  "kilde": "regler.json: KA-U12, KA-U15, KA-U17, KA-U22, OV-U7"
+ },
+ {
+  "id": "KA-32",
+  "ledd": "Hva et tall er",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Et merket brev stopper aksept og endringsordre til det er avklart.",
+  "kilde": "regler.json: KA-U26, KA-U45, KA-U16, KA-U20, KA-U28, MM-U12, MM-U50, MM-U7, MM-U18, MM-U43, MM-U19, OV-U6, OV-U7, OV-U4"
+ },
+ {
+  "id": "KA-33",
+  "ledd": "Hva et tall er",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Avsenderen kan avklare merkingen.",
+  "kilde": "regler.json: KA-U20, MM-U12, MM-U50, KA-U28, KA-U45, KA-U26, MM-U20, MM-U43, MM-U18, OV-U7"
+ },
+ {
+  "id": "KA-34",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Merkingen stopper ikke et trekk.",
+  "kilde": "regler.json: OV-U7, OV-U4, KA-U22, KA-U27, KA-U30, KA-U45, KA-U20"
+ },
+ {
+  "id": "KA-35",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Bygger på leddene"
+  ],
+  "virkning": "En hendelse som strider mot aksepten, bortfallet eller endringsordren, gjør saken ikke forstått.",
+  "kilde": "regler.json: MM-U18, MM-U43, MM-U2, GR-U10, GR-U9, KA-U11, MM-U34, OV-U144, OV-U146"
+ },
+ {
+  "id": "KA-36",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "En revisjon sendt før kravversjonen får ingen virkning.",
+  "kilde": "regler.json: MM-U18, MM-U43, GR-U10, KA-U7, MM-U34, MM-U12, MM-U50, OV-U80, OV-U98"
+ },
+ {
+  "id": "KA-37",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Et eget krav lagt til gjelder etter sendedatoen, også etter trekk.",
+  "kilde": "regler.json: MM-U19, MM-U43, MM-U18, KA-U7, MM-U34, KA-U11, GR-U9, GR-U8, OV-U80, OV-U98, OV-U144"
+ },
+ {
+  "id": "KA-39",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Et svar eller en aksept etter trekk gjør saken ikke forstått.",
+  "kilde": "regler.json: MM-U20, MM-U43, MM-U18, MM-U2, GR-U5, KA-U12, OV-U144"
+ },
+ {
+  "id": "KA-40",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "En aksept eller et sammenfall lagt til etter trekk får ingen virkning.",
+  "kilde": "regler.json: MM-U19, MM-U43, MM-U20, KA-U14, GR-U9, GR-U10, OV-U80, OV-U98"
+ },
+ {
+  "id": "KA-41",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Et avslag eller frafall lagt til etter trekk får ingen virkning.",
+  "kilde": "regler.json: MM-U19, MM-U43, MM-U20, KA-U14, GR-U9, OV-U80, OV-U98"
+ },
+ {
+  "id": "VS-01",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [],
+  "virkning": "Egen innsigelse etter punkt 5 og påberopt passivitet sendes som innlegg uten virkning.",
+  "kilde": "regler.json: VS-U89, VS-U90, VS-U94, VS-U9, MM-U48"
+ },
+ {
+  "id": "VS-05",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Bygger på leddene"
+  ],
+  "virkning": "Bare en endringsordre stopper nye brev. Et godtatt avslag på forholdet krever ny påberopelse.",
+  "kilde": "regler.json: MM-U34, KA-U11, MM-U7, OV-U144"
+ },
+ {
+  "id": "VS-06",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet etter 33.4 er et eget brev uten dager, før fristkravet.",
+  "kilde": "regler.json: VS-U15, MM-U1, V-SK12, MM-U8, MM-U50, VS-U16"
+ },
+ {
+  "id": "VS-07",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet etter 34.1.2 er et eget brev uten beløp, og er uten virkning ved en endring.",
+  "kilde": "regler.json: OV-U5, VS-U15, VS-U16, VS-U20, V-SK12, KA-U2, OV-U15, LV-U19"
+ },
+ {
+  "id": "VS-08",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "En kravpost viser til varselet etter 34.3.3 eller 34.4.",
+  "kilde": "regler.json: VS-U49, VS-U50, VS-U54, VS-U55"
+ },
+ {
+  "id": "VS-09",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "Bare skjema/tekst/tilgang"
+  ],
+  "virkning": "Et dokument utenfor løsningen kan være varselet for en kravpost.",
+  "kilde": "regler.json: VS-U52, VS-U50, VS-U51, VS-U54"
+ },
+ {
+  "id": "VS-10",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "Bare skjema/tekst/tilgang"
+  ],
+  "virkning": "Et dokument utenfor løsningen kan være varselet etter 34.1.2 eller 34.1.3.",
+  "kilde": "regler.json: VS-U34, VS-U96, VS-U98, VS-U125, OV-U123"
+ },
+ {
+  "id": "KA-42",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [
+   "På tvers: taushet og punkt 5"
+  ],
+  "virkning": "En senere begrunnelse er et innlegg og endrer ikke svaret.",
+  "kilde": "regler.json: KA-U46, MM-U47, MM-U48"
+ },
+ {
+  "id": "KA-43",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "En senere begrunnelse utenfor løsningen er dokumentasjon.",
+  "kilde": "regler.json: KA-U46, OV-U4, MM-U2"
+ },
+ {
+  "id": "KA-44",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "En senere begrunnelse kan sendes når kravene er avgjort.",
+  "kilde": "regler.json: KA-U46, KA-U11, MM-U47"
+ },
+ {
+  "id": "KA-45",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "Datoen for en senere begrunnelse kontrolleres ikke mot svaret.",
+  "kilde": "regler.json: KA-U46, OV-U4"
+ },
+ {
+  "id": "KA-46",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Innsigelsen etter 34.1.2 gir 0 kr prinsipalt og beløpet subsidiært, og gjelder ikke en endring.",
+  "kilde": "regler.json: KA-U4, HF-U1, VS-U3, V-B13-PREKLUSJON, GR-U7, GR-U10, AV-479, NS-34.1.2-2, OV-U5"
+ },
+ {
+  "id": "KA-47",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [],
+  "virkning": "Aksepterer byggherren ikke tilbudet, oppgir byggherren enhetspriser eller regningsarbeid.",
+  "kilde": "regler.json: KA-U4, MM-U12, MM-U50, GR-U7, GR-U10, AV-479, NS-34.2.2-1"
+ },
+ {
+  "id": "KA-48",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Byggherren kan senere si for sent selv om byggherren har sagt i tide.",
+  "kilde": "regler.json: MM-U34, HF-U4, HF-U8, HF-U1, AV-498, MM-U12, MM-U50, OV-U80, OV-U98"
+ },
+ {
+  "id": "KA-49",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "En revisjon kan senke det byggherren har godkjent.",
+  "kilde": "regler.json: MM-U34, HF-U5, HF-U21, HF-U8, MM-U12, MM-U50, HF-U29, HF-U30, HF-U31, HF-U32, HF-U33, OV-U80, OV-U98"
+ },
+ {
+  "id": "KA-50",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [],
+  "virkning": "Et brev lagt til virker etter datoen det ble sendt.",
+  "kilde": "regler.json: OV-U5, OV-U6, GR-U22, GR-U10, OV-U80, OV-U98, OV-U102, OV-U103, OV-U104"
+ },
+ {
+  "id": "KA-51",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "Brevet må stemme med forhåndsvisningen.",
+  "kilde": "regler.json: MM-U58, LV-U2"
+ },
+ {
+  "id": "KA-52",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "En feil registrering kan rettes av den som registrerte.",
+  "kilde": "regler.json: OV-U17, OV-U4, OV-U20"
+ },
+ {
+  "id": "KA-53",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "Et brev registrert i feil sak kan tas ut.",
+  "kilde": "regler.json: OV-U18, OV-U19, OV-U20, OV-U4"
+ },
+ {
+  "id": "KA-54",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "«Delvis» må være mer enn 0 kr og mindre enn det krevde.",
+  "kilde": "regler.json: KA-U42, KA-U9, OV-U59, KA-U4"
+ },
+ {
+  "id": "KA-55",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Hver kravpost må tas med eller trekkes i en ny versjon.",
+  "kilde": "regler.json: KA-U56, KA-U75, KA-U53, OV-U115"
+ },
+ {
+  "id": "KA-56",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [],
+  "virkning": "Byggherren svarer på hver kravpost, og en beregningsregel får ikke beløp.",
+  "kilde": "regler.json: KA-U59, OV-U115"
+ },
+ {
+  "id": "KA-57",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Kravet har dager for hver frist, og hver frist må tas med eller trekkes.",
+  "kilde": "regler.json: KA-U74, KA-U76, KA-U79, GFK-U23"
+ },
+ {
+  "id": "KA-58",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Den særskilte posten må tas med eller trekkes i en ny versjon.",
+  "kilde": "regler.json: KA-U83, KA-U22"
+ },
+ {
+  "id": "KA-59",
+  "ledd": "Hva et tall er",
+  "ogsaa": [],
+  "virkning": "Akseptfristen er en opplysning uten virkning.",
+  "kilde": "regler.json: HF-U23, GR-U7"
+ },
+ {
+  "id": "KA-60",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Et eldre krav lagt til prøves mot kravene sendt før det.",
+  "kilde": "regler.json: OV-U98, OV-U102, OV-U104, OV-U118, OV-U119, OV-U120, OV-U121, OV-U122, VS-U137"
+ },
+ {
+  "id": "KA-61",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "Et innlegg endrer ingen standpunkter.",
+  "kilde": "regler.json: OV-U97, MM-U47, MM-U44, MM-U56, GR-U27"
+ },
+ {
+  "id": "EO-30",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "Vederlag 3 Hvor mye",
+   "Frist 4 Dager"
+  ],
+  "virkning": "Et utsagn i en endringsordre bestrides i en ny KOE, og kravet måles mot det som står.",
+  "kilde": "regler.json: EO-U54, EO-U55, EO-U56, EO-U58, EO-U59, EO-U49, GR-U40, EO-U62, EO-U65, EO-U66, EO-U68, EO-U69, EO-U70, EO-U73, EO-U74, EO-U75, KA-U88, OV-U143"
+ },
+ {
+  "id": "EO-31",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "En ny endringsordre erstatter eller lar stå det som er bestridt.",
+  "kilde": "regler.json: EO-U49, EO-U57, EO-U59, EO-U60, EO-U61, GFK-U38, EO-U63, EO-U72, EO-U73, EO-U75"
+ },
+ {
+  "id": "EO-32",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "Hva et tall er"
+  ],
+  "virkning": "Summene teller det som ikke er erstattet, og differansene som kan regnes.",
+  "kilde": "regler.json: EO-U59, EO-U60, MM-U45, EO-U64, EO-U73, EO-U74"
+ },
+ {
+  "id": "32.1 og 32.2",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Pålegg uten endringsordre må varsles, ellers tapes retten til å påberope endringen.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "32.3 første ledd a–c",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Byggherren utsteder endringsordre, avslår eller frafaller pålegget.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "32.3 annet ledd",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Svarer byggherren ikke i tide, anses pålegget som en endring.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "32.3 tredje ledd",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Avslaget skal begrunnes.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "32 trekk og ny versjon",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Trekk av påberopelsen tar med alle krav.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "33.1",
+  "ledd": "Frist 3 Forsinket",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Fremdriften må være hindret som følge av forholdet.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "33.3",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Frist 3 Forsinket",
+   "Vederlag 3 Hvor mye"
+  ],
+  "virkning": "Force majeure gir dager for hindringen, men ikke vederlag som følge av fristforlengelsen.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "33.4",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Fristkravet tapes uten varsel i tide.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "33.6.1",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [],
+  "virkning": "Sene dager begrenser kravet til det motparten måtte forstå.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "33.6.2",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [
+   "På tvers: taushet og punkt 5"
+  ],
+  "virkning": "Svarer totalentreprenøren ikke på forespørselen, tapes kravet. Dager i svaret avskjærer 33.6.1.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "33.7",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Frist 4 Dager"
+  ],
+  "virkning": "Byggherrens innsigelser tapes uten svar i tide på et begrunnet krav med dager.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "33.8",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "Frist 4 Dager"
+  ],
+  "virkning": "Et uberettiget avslag på fristen kan anses som pålegg om forsering.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "34.1.1",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "En endring gir vederlag uten varsel etter 34.1.2.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "34.1.2",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Krav for svikt og andre forhold tapes uten varsel i tide.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "34.1.3",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "Vederlag 3 Hvor mye"
+  ],
+  "virkning": "Sent særskilt varsel rammer bare påløpte utgifter.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "34.2.1 og 34.2.2",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [],
+  "virkning": "Akseptert tilbud går foran enhetspriser og regningsarbeid.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "34.3",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [
+   "Vederlag 2 Varselet",
+   "På tvers: taushet og punkt 5"
+  ],
+  "virkning": "Enhetspriser brukes når de er anvendelige, og kan justeres etter varsel.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "34.4",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Regningsarbeid uten anvendelige enhetspriser, og fradrag etter besparelsen.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "35.2",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Totalentreprenøren må reise søksmål innen fristen etter overtakelsen, ellers tapes kravet.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "5 tredje ledd",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [],
+  "virkning": "Den som ikke sier fra i tide om et sent varsel eller svar, mister innsigelsen.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "31.3",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Formen på endringsordren, og plikten til å utføre.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "Endringsordre etter frafall",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Endringsordren omfatter hele saken også etter frafall.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "Kravversjon, aksept og enighet",
+  "ledd": "Hva et tall er",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Når tallene er godtatt eller i sammenfall, og når de har virkning.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "Brevteksten",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [],
+  "virkning": "Teksten i brevene.",
+  "kilde": "paragrafmatrise-koe-eo-forsering.md"
+ },
+ {
+  "id": "9, 32.1 a–c",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Hvem som ga pålegget, og hvordan, avgjør om 32.2 gjelder.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "14.4, 14.6, 15.2, 21.4, 24.2.2 og 26.3",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Bestemmelser som selv viser til 32.2 (listen er fra GR-U11).",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "22, 23.1, 23.2 og 23.3",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Hvem som har risikoen for grunnen og medvirkningen, avgjør om forholdet gir rett til noe.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "24.1 og 24.2",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Avtalt risikoovergang kan fjerne retten.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "25.1.2 og 25.2",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: taushet og punkt 5"
+  ],
+  "virkning": "Sent varsel gir byggherren et erstatningskrav, ikke tap av kravet.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "25.3",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [],
+  "virkning": "Byggherren skal svare på varselet etter 25.1.2 og 25.2.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "31.1",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "En mengdeendring er bare en endring når avviket er vesentlig, og byggherrens rett til å pålegge har en ramme.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "31.2",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "Frist 4 Dager"
+  ],
+  "virkning": "Byggherren kan pålegge at fristen fastholdes.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "33.2",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [
+   "Frist 3 Forsinket",
+   "Frist 4 Dager"
+  ],
+  "virkning": "Byggherren kan også kreve fristforlengelse.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "33.5",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [
+   "Bygger på leddene"
+  ],
+  "virkning": "Dagene skal svare til virkningen, også av tidligere varslede forhold, og partene skal begrense følgene.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "34.2.2 annet ledd",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [],
+  "virkning": "Eget varsel når reglene om regningsarbeid ikke passer for nedsatt produktivitet.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "34.2.2 tredje ledd",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [],
+  "virkning": "Totalentreprenøren skal begrense virkningene.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "34.5",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [],
+  "virkning": "Avbestillingserstatning til en kontraktsmedhjelper kan kreves dekket.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "30.1",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [],
+  "virkning": "Bare nødvendige kostnader med påslag dekkes.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "30.2",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [],
+  "virkning": "Betalingen kan holdes tilbake til overslaget foreligger.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "30.3.1",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [
+   "På tvers: taushet og punkt 5"
+  ],
+  "virkning": "Uten oppgaver dekkes bare det byggherren måtte forstå.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "30.3.2",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 3 Hvor mye"
+  ],
+  "virkning": "Oppgavene legges til grunn uten varsel om feil innen 14 dager, med unntak.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "35.1",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Arbeidet skal utføres selv om partene er uenige.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "39.2",
+  "ledd": "På tvers: tid og rekkefølge",
+  "ogsaa": [
+   "På tvers: taushet og punkt 5"
+  ],
+  "virkning": "Byggherren må gjenta innsigelsene ved sluttoppgjøret.",
+  "kilde": "NS_8407.md, ikke egen rad i matrisen"
+ },
+ {
+  "id": "Del II B.2.4 (punkt 5)",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [],
+  "virkning": "Krav til skriftlighet og kanal for varslene.",
+  "kilde": "Konkurransegrunnlag_Del_II_NS_8407.md"
+ },
+ {
+  "id": "Del II B.2.11 (24.1)",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Et alternativ legger risikoen for prosjekteringen på totalentreprenøren.",
+  "kilde": "Konkurransegrunnlag_Del_II_NS_8407.md"
+ },
+ {
+  "id": "Del II B.2.15 (31.1)",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Et annet tak for endringer kan være avtalt.",
+  "kilde": "Konkurransegrunnlag_Del_II_NS_8407.md"
+ },
+ {
+  "id": "Del II B.2.16 (34.1.3)",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "Vederlag 3 Hvor mye",
+   "Frist 4 Dager"
+  ],
+  "virkning": "Rigg og drift trenger ikke særskilt varsel og regnes av formler, blant annet av forlengelsen.",
+  "kilde": "Konkurransegrunnlag_Del_II_NS_8407.md"
+ },
+ {
+  "id": "Del II B.2.17 (35.2)",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [],
+  "virkning": "Oppmann før overtakelsen er tatt ut.",
+  "kilde": "Konkurransegrunnlag_Del_II_NS_8407.md"
+ },
+ {
+  "id": "VM-EP-01",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet om justering skal gis når grunnen foreligger.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-EP-02",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet gjelder grunnen til justeringen.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-EP-03",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Sent varsel begrenser justeringen til det motparten måtte forstå.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-EP-04",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Innsigelsen mot varselet gjelder kravpostene som bygger på grunnen.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-EP-05",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 3 Hvor mye"
+  ],
+  "virkning": "Uten svar i tide tapes innsigelsene mot justeringen.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-EP-06",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet regnes også som varsel etter 34.1.2, unntatt ved en endring.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-EP-07",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "En ny grunn kan varsles i en ny versjon.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-RA-01",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet må komme før regningsarbeidet starter.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-RA-02",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet gjelder arbeidet.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-RA-03",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Kontrakten nevner ingen følge av et sent varsel.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-RA-04",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Hvilke kravposter innsigelsen gjelder.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-RA-05",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 3 Hvor mye"
+  ],
+  "virkning": "Ingen svarplikt på varselet, men 14 dager for oppgavene.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-RA-06",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet regnes også som varsel etter 34.1.2, unntatt ved en endring.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-RA-07",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "På tvers: trekk og ny versjon"
+  ],
+  "virkning": "Hvilket varsel som gjelder når oppgjørsformen skifter.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-VJ-01",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Fristen regnes fra totalentreprenøren ble eller burde blitt klar over forholdet.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-VJ-02",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet gjelder alt vederlag for svikt og andre forhold, ikke endringer.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-VJ-03",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Sent varsel gir 0 kr prinsipalt og beløpet subsidiært.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-VJ-04",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Innsigelsen må fremsettes i tide og står i nye versjoner.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-VJ-05",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Ingen svarplikt på varselet.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-VJ-06",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Tre andre varsler regnes også som dette.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-VJ-07",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "På tvers: taushet og punkt 5"
+  ],
+  "virkning": "Etter et trekk står innsigelsen når kravet viser til samme varsel.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-SK-01",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Fristen regnes fra det er klart at utgifter vil påløpe.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-SK-02",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet gjelder bare nedsatt produktivitet og forstyrrelser etter Del II.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-SK-03",
+  "ledd": "Vederlag 3 Hvor mye",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Bare påløpte utgifter tapes.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-SK-04",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Innsigelsen står i ny versjon.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-SK-05",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Ingen svarplikt på varselet.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-SK-06",
+  "ledd": "Vederlag 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Varselet regnes også som 34.1.2 ved svikt, men ikke omvendt.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-FO-01",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Fristen regnes fra pålegget er mottatt.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-FO-02",
+  "ledd": "1 Forholdet",
+  "ogsaa": [
+   "Vederlag 2 Varselet"
+  ],
+  "virkning": "Er forholdet en endring, trengs ikke varselet etter 34.1.2.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-FO-03",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Sent varsel gir tap av retten til å påberope endringen.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-FO-04",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Innsigelsen står i ny versjon.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-FO-04 trekket",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [
+   "På tvers: taushet og punkt 5"
+  ],
+  "virkning": "Etter et trekk er en ny påberopelse et nytt varsel.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-FO-05",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "1 Forholdet"
+  ],
+  "virkning": "Uten svar i tide anses pålegget som en endring.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-FO-06",
+  "ledd": "1 Forholdet",
+  "ogsaa": [],
+  "virkning": "Varselet etter 25.1.2 gir erstatning og ikke tap.",
+  "kilde": "tabell.md"
+ },
+ {
+  "id": "VM-FR-01 varselet",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Bestemmelsen sier ikke når fristen begynner.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-01 dagene",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Dagene skal oppgis når omfanget kan beregnes.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-01 forespørselen",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [
+   "På tvers: tid og rekkefølge"
+  ],
+  "virkning": "Fristen for svaret regnes fra forespørselen er mottatt.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-02",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [
+   "Frist 4 Dager"
+  ],
+  "virkning": "33.4 gjelder retten, og 33.6 gjelder dagene.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-03 varselet",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Sent varsel gir 0 dager prinsipalt.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-03 dagene",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [],
+  "virkning": "Sene dager gir det motparten måtte forstå prinsipalt.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-03 forespørselen",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [],
+  "virkning": "Uten svar på forespørselen tapes kravet.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-04 varselet",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Frist 2 Varselet"
+  ],
+  "virkning": "Innsigelsen står i ny versjon.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-04 dagene",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Frist 4 Dager"
+  ],
+  "virkning": "Innsigelsen mot dagene faller bort i ny versjon. Ikke vedtatt.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-04 forespørselen",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Frist 4 Dager"
+  ],
+  "virkning": "Innsigelsen etter forespørselen står i ny versjon.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-05 varselet",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Frist 2 Varselet"
+  ],
+  "virkning": "Ingen svarplikt på varselet.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-05 kravet",
+  "ledd": "På tvers: taushet og punkt 5",
+  "ogsaa": [
+   "Frist 4 Dager"
+  ],
+  "virkning": "Uten svar i tide tapes innsigelsene.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-06 samme brev",
+  "ledd": "Bare skjema/tekst/tilgang",
+  "ogsaa": [
+   "Frist 2 Varselet"
+  ],
+  "virkning": "Flere varsler kan stå i samme brev.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-06 kravet som varsel",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Det første fristkravet er varselet når det ikke finnes et annet.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-06 andre punkter",
+  "ledd": "Bygger på leddene",
+  "ogsaa": [
+   "Vederlag 3 Hvor mye"
+  ],
+  "virkning": "Rigg og drift regnes av forlengelsen, og forsering varsles for seg.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-07 byggherrens krav",
+  "ledd": "Frist 2 Varselet",
+  "ogsaa": [],
+  "virkning": "Byggherren kan også kreve fristforlengelse.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-07 ny forespørsel",
+  "ledd": "Frist 4 Dager",
+  "ogsaa": [],
+  "virkning": "Hvor mange forespørsler som kan sendes.",
+  "kilde": "fristen.md"
+ },
+ {
+  "id": "VM-FR-07 trekket",
+  "ledd": "På tvers: trekk og ny versjon",
+  "ogsaa": [],
+  "virkning": "Etter et trekk er det nok å sende et nytt krav.",
+  "kilde": "fristen.md"
+ }
+]
