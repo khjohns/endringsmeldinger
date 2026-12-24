@@ -14,8 +14,8 @@ BEGIN
     THROW 52110, N'Tidspunktet er ikke i UTC på formen 2027-01-31T13:45:00', 1;
   IF @etter > SYSUTCDATETIME()
     THROW 52111, N'Tidspunktet er etter klokka i basen, som går i UTC', 1;
-  -- En transaksjon får stå åpen i 30 sekunder (`TRANSAKSJONSFRIST_MS`). Et brev fra det siste
-  -- minuttet før tidspunktet kan derfor være lagret etter det.
+  -- COMMIT sendes senest 30 sekunder etter at transaksjonen begynte (`TRANSAKSJONSFRIST_MS`). Et
+  -- brev fra det siste minuttet før tidspunktet kan derfor være lagret etter det.
   DECLARE @fra datetime2(3) = DATEADD(second, -60, @etter);
 
   DECLARE @brev TABLE (

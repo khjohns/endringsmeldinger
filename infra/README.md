@@ -360,7 +360,8 @@ Svaret er to tabeller:
    er stedet. `side` er parten som sendte brevet, `TE`
    (totalentreprenøren) eller `BH` (byggherren).
    - `gaar_tapt` er `kanskje` for et brev fra det siste minuttet før tidspunktet. Det kan være
-     lagret i basen etter tidspunktet. Se etter det i den gjenopprettede basen.
+     lagret i basen etter tidspunktet. Kjør den samme spørringen mot kopien når den er laget. Et brev
+     som også står der, er ikke tapt.
    - `levering` er `ikke levert` når løsningen ikke har fått bekreftet at brevet er kommet til Catenda.
      Se likevel etter det der.
    - `registrert brev` er et brev som er sendt utenfor løsningen og registrert med vedlegg. Bare
