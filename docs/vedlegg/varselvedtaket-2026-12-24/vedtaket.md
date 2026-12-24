@@ -33,7 +33,7 @@ En *kravpost* er en del av vederlagskravet. Et krav uten kravposter leses som é
 
 6. **Alt annet regnes ut av dette.** Bare kravposter som er avklart, regnes som avtalt i summer, frister, endringsordrer og forsering. Er partene enige om beløpet mens en innsigelse er åpen, vises «enige om beløpet hvis varselet kom i tide». Når et brev ble lagt til, betyr ikke noe. Er noe ikke lenger avklart etterpå, sier løsningen fra og viser brevet.
 
-7. **Løsningen spør byggherren om et varsel når svaret mangler eller ikke er avklart for en kravpost.** Den spør også når totalentreprenøren etter svaret har lagt varselet til en kravpost fra før, rettet datoen for varselet eller påberopt forholdet på nytt. Byggherren må svare før de sender et svar på kravet i løsningen. Legger de til et brev, kan spørsmålet stå åpent.
+7. **Løsningen spør byggherren om et varsel når svaret mangler eller ikke er avklart for en kravpost.** Den spør også når totalentreprenøren etter svaret har latt en kravpost bygge på et varsel den ikke bygde på sist den var med, rettet datoen for varselet eller påberopt forholdet på nytt. Byggherren må svare før de sender et svar på kravet i løsningen. Legger de til et brev, kan spørsmålet stå åpent.
 
 8. **Løsningen avgjør ikke det partene er uenige om,** for eksempel om noe kom for sent, om form eller innhold var godt nok, når et brev kom fram, eller om en part er bundet. Alle datoene en innsigelse er sagt, vises. Totalentreprenøren kan si at svaret eller innsigelsen selv kom for sent. Det vises, men endrer ikke svarene. Om forholdet er avklart, er et eget spørsmål, også når innsigelsen gjelder varselet etter 32.2.
 

@@ -50,7 +50,9 @@ function iRekkefoelge(brev: Brev[]): Svar {
         innsigelser[v] = { status: enig ? 'godtatt' : 'åpen', datoer: [...new Set(om.filter((x) => nei(x.u)).map((x) => x.u.dag))] };
       }
       const brevet = v.split(':')[1];
-      const nyttFor = versjoner.findLast((x, n) => byggerPaa(x.u, p.id)?.includes(v) && n > 0 && byggerPaa(versjoner[n - 1].u, p.id)?.includes(v) === false)?.u.dag ?? -1;
+      // Når totalentreprenøren sist lot kravposten bygge på et varsel den ikke bygde på sist den var med.
+      const postens = versjoner.map((x) => ({ dag: x.u.dag, varsler: byggerPaa(x.u, p.id) })).filter((x) => x.varsler);
+      const nyttFor = postens.findLast((x, n) => n > 0 && x.varsler!.includes(v) && !postens[n - 1].varsler!.includes(v))?.dag ?? -1;
       const endret = Math.max(nyttFor, sagt.findLast((u) => (u.hva === 'retter datoen' && u.brev === brevet) || u.hva === 'påberoper på nytt')?.dag ?? -1);
       if (!sist || endret > sist.u.dag) spoersmaal.push(v);
     }
