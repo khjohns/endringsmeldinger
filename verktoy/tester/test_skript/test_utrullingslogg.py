@@ -77,15 +77,15 @@ def test_fila_migreringen_stoppet_paa_vises_uten_det_basen_svarte():
         + "\n"
         + _post(
             "Migreringen ble avvist",
-            antall=1, filer=[FIL], feilet_fil=FIL,
-            aarsak=f"{FIL}, sats 1: Rett fristene i {KONTRAKT}. Ingenting fra fila er lagret. Anvendt i denne kjøringen: ingen.",
+            feilet_fil=FIL,
+            aarsak=f"{FIL}, sats 1: Rett fristene i {KONTRAKT}. Ingenting er lagret.",
         )
         + "\n"
     )
     _uten_skjulte(ut)
     assert json.loads(ut.splitlines()[1]) == {
-        "sted": "Migreringen ble avvist", "antall": 1, "filer": [FIL], "feilet_fil": FIL,
-        "aarsak": "Ingenting fra fila er lagret.",
+        "sted": "Migreringen ble avvist", "feilet_fil": FIL,
+        "aarsak": "Ingenting er lagret.",
     }
 
 
@@ -94,13 +94,13 @@ def test_filene_til_objektene_vises_som_migrasjonene():
     assert json.loads(ut) == {"sted": "Migreringen er fullført", "antall": 2, "filer": [FIL, OBJEKT]}
 
 
-def test_feilnummeret_fra_basen_og_uvisst_fil_vises():
-    ut = _filtrer(_post("Migreringen feilet", uvisst_fil=FIL, feilnummer=1505, kallstakk=[GRUPPE]))
-    assert json.loads(ut) == {"sted": "Migreringen feilet", "uvisst_fil": FIL, "feilnummer": 1505}
+def test_feilnummeret_fra_basen_og_fila_vises():
+    ut = _filtrer(_post("Migreringen feilet", feilet_fil=FIL, feilnummer=1505, kallstakk=[GRUPPE]))
+    assert json.loads(ut) == {"sted": "Migreringen feilet", "feilet_fil": FIL, "feilnummer": 1505}
 
 
 def test_feil_commit_vises_med_filene_som_mangler():
-    ut = _filtrer(_post("Migreringen ble avvist", aarsak=f"{FIL} er anvendt, men finnes ikke i mappa. Anvendt i denne kjøringen: ingen."))
+    ut = _filtrer(_post("Migreringen ble avvist", aarsak=f"{FIL} er anvendt, men finnes ikke i mappa."))
     assert json.loads(ut)["aarsak"] == f"{FIL} er anvendt, men finnes ikke i mappa."
 
 

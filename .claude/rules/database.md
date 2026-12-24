@@ -23,12 +23,14 @@ fra migrasjonsfiler er den dokumenterte årsaken til flere feilklassifiserte fun
 `<skjema>.<navn>.sql`. Formen på fila står i `server/objekter.ts`.
 
 - **En endring gjøres i fila**, uten en ny migrasjon. Etter migrasjonene legger
-  runneren inn det som er ulikt teksten i katalogen, alt i én transaksjon.
+  runneren inn det som er ulikt teksten i katalogen.
 - **Et nytt objekt er en ny fil**, med `GRANT EXECUTE` til rollen etter `GO`.
-- **Et objekt som fjernes**, får `DROP` i en migrasjon, og fila slettes. En rettighet
-  som tas bort, får `REVOKE` i en migrasjon, og linjen i fila slettes.
+- **Et objekt fjernes ved å slette fila**, og en rettighet ved å slette linjen. Runneren
+  sletter et objekt uten fil når ingenting er bundet til det, og tar bort `EXECUTE` fra en
+  rolle som ikke står i fila.
 - **En migrasjon kan ikke bruke et nytt eller endret objekt**, fordi objektene kommer
-  etter den.
+  etter den. Må et objekt bort mens tabellen endres, bruker migrasjonen
+  `DROP … IF EXISTS`, og runneren lager det igjen.
 - **En funksjon radsikkerheten, en `CHECK` eller en annen funksjon er bundet til, har
   ingen fil.** SQL Server avviser `CREATE OR ALTER` på den, så den endres i en migrasjon.
   Blir en funksjon med fil bundet til noe, slettes fila i den samme PR-en.
@@ -46,7 +48,8 @@ Versjonen i basen skal være versjonen i filnavnet (DA-03).
 runneren i `server/migrering.ts`**
 (#53, arbeidsvalget 16.10). Filnavnet er `ÅÅÅÅMMDDTTMMSS_navn.sql`; prefikset er
 versjonen, og filnavnrekkefølgen er rekkefølgen. Fila deles på linjer med bare
-`GO`, og hver fil anvendes i én transaksjon. `koe_migrering.historikk` lagrer
+`GO`. Alle nye filer og objektene anvendes i én transaksjon, så en migrering som
+stopper, lar basen stå som før. `koe_migrering.historikk` lagrer
 versjonen og sha256 av hele fila, og runneren nekter å kjøre når en anvendt fil
 er endret, fjernet eller får en ny fil foran seg. Historikktabellen er det eneste
 runneren lager selv. Testbasene bygges fra filene med `opprettMigrertTestbase` i

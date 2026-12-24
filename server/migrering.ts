@@ -3,10 +3,13 @@
  *
  * Filene i `database/migrasjoner/` heter `ÅÅÅÅMMDDTTMMSS_navn.sql`. Prefikset er
  * versjonen, og filnavnrekkefølgen er rekkefølgen de anvendes i. Hver fil deles
- * på linjer med bare `GO` utenfor tekster og kommentarer og anvendes i én
- * transaksjon, sammen med raden i `koe_migrering.historikk`, som lagrer
- * versjonen og sha256 av hele fila. En fil som avslutter transaksjonen selv,
- * avvises før raden skrives.
+ * på linjer med bare `GO` utenfor tekster og kommentarer. `koe_migrering.historikk`
+ * lagrer versjonen og sha256 av hele fila.
+ *
+ * Etter migrasjonene får basen prosedyrene, funksjonene, triggerne og visningene i
+ * `database/objekter/` (`anvendObjekter`, DL-U22). Alt anvendes i én transaksjon, så en
+ * migrering som stopper, lar basen stå som før (#3435). En fil som avslutter
+ * transaksjonen selv, avvises.
  *
  * Runneren nekter å anvende noe når en anvendt fil er endret (også bare i en
  * kommentar), mangler, eller når en ny fil har lavere versjon enn en anvendt.
@@ -20,9 +23,6 @@
  * `koe_drift` til tabellene og predikatene holder (#567). Å gi skjemaene eieren
  * `dbo` i ettertid ville fjernet rettighetene på objektene i dem. Hvem som er
  * databaseeier, hører til utrullingen (A8 og A9 i #78).
- *
- * Etter migrasjonene får prosedyrene, funksjonene og triggerne teksten i
- * `database/objekter/` (`anvendObjekter`, DL-U22).
  *
  * Historikktabellen er runnerens bokføring og lages av runneren selv; alt annet
  * i skjemaet kommer fra filene (`.claude/rules/database.md`).
@@ -74,25 +74,13 @@ export interface Anvendt {
   sha256: string;
 }
 
-export interface Migreringsdetaljer {
-  /** Det som ble anvendt i denne kjøringen før avvisningen (#2683), som svaret fra `migrer`. */
-  anvendt?: readonly string[];
-  /** Versjonen der historikkraden feilet og utfallet ikke kunne leses (#928, #2683). */
-  uvisst?: string;
-  /** Filnavnet som ble behandlet da avvisningen skjedde (#2683). */
-  fil?: string;
-}
-
 export class MigreringAvvist extends Error {
   override name = 'MigreringAvvist';
-  readonly anvendt?: readonly string[];
-  readonly uvisst?: string;
+  /** Filnavnet som ble behandlet da avvisningen skjedde (#2683). */
   readonly fil?: string;
 
-  constructor(melding: string, valg?: ErrorOptions & Migreringsdetaljer) {
+  constructor(melding: string, valg?: ErrorOptions & { fil?: string }) {
     super(melding, valg);
-    if (valg?.anvendt !== undefined) this.anvendt = [...valg.anvendt];
-    if (valg?.uvisst !== undefined) this.uvisst = valg.uvisst;
     if (valg?.fil !== undefined) this.fil = valg.fil;
   }
 }
@@ -297,7 +285,7 @@ interface Forbindelsestilstand {
   id: string;
   nivaa: number;
   laas: string | null;
-  /** `#koe_migrering` finnes. Runneren lager den i sin transaksjon og sletter den før COMMIT. */
+  /** `#koe_migrering` finnes. Runneren lager den i sin transaksjon. */
   merket: boolean;
   /** `USER_NAME()`: en sats med `EXECUTE AS` uten `REVERT` bytter den for resten av sesjonen. */
   bruker: string;
@@ -308,10 +296,9 @@ interface Forbindelsestilstand {
 }
 
 /**
- * Valgene i `@@OPTIONS` som avgjør om runnerens COMMIT og tilbakerulling gjelder fila:
- * med `IMPLICIT_TRANSACTIONS` åpner neste setning en transaksjon som COMMIT med
- * historikkraden ikke avslutter, og uten `XACT_ABORT` kan en feil etterlate fila halvt
- * gjort og committet.
+ * Valgene i `@@OPTIONS` som avgjør om runnerens COMMIT og tilbakerulling gjelder alt:
+ * med `IMPLICIT_TRANSACTIONS` åpner neste setning en transaksjon COMMIT ikke avslutter,
+ * og uten `XACT_ABORT` kan en feil etterlate en sats halvt gjort og committet.
  */
 const SESJONSVALG = { IMPLICIT_TRANSACTIONS: 2, XACT_ABORT: 16384 };
 
@@ -360,19 +347,29 @@ export function somSetning(feil: unknown): string {
 }
 
 /**
- * Hva som er lagret når runnerens transaksjon ikke lenger er åpen. Finnes merket
- * da, ble transaksjonen committet av fila, ikke rullet tilbake.
+ * Om runnerens transaksjon er committet når den ikke lenger er åpen, eller `undefined` når
+ * tilstanden ikke kan leses. Finnes merket da, er den committet, ikke rullet tilbake.
  */
-async function lagret(egen: sql.ConnectionPool, runnerens: Forbindelsestilstand): Promise<string> {
-  let etter: Forbindelsestilstand;
+async function committet(
+  egen: sql.ConnectionPool,
+  runnerens: Forbindelsestilstand
+): Promise<boolean | undefined> {
   try {
-    etter = await tilstand(egen);
+    const etter = await tilstand(egen);
+    return etter.id !== runnerens.id && etter.merket;
   } catch {
-    return ' Tilstanden etter feilen kunne ikke leses, så det fila gjorde før en COMMIT, kan være lagret.';
+    return undefined;
   }
-  if (etter.id !== runnerens.id && etter.merket)
-    return ' Fila committet runnerens transaksjon, så det den gjorde før COMMIT, er lagret uten historikkrad.';
-  return ' Ingenting fra fila er lagret.';
+}
+
+/** Hva som er lagret når en fil feiler. */
+async function lagret(egen: sql.ConnectionPool, runnerens: Forbindelsestilstand): Promise<string> {
+  const svar = await committet(egen, runnerens);
+  if (svar === undefined)
+    return ' Tilstanden etter feilen kunne ikke leses, så det som er gjort før en COMMIT i fila, kan være lagret.';
+  return svar
+    ? ' Fila committet runnerens transaksjon, så det som er gjort før COMMIT, er lagret uten historikkraden for fila.'
+    : ' Ingenting er lagret.';
 }
 
 /** `kall`, med en feil fra det gjort om til en avvisning med `sted` og det som er lagret. */
@@ -391,15 +388,6 @@ async function iFila<T>(
       fil,
     });
   }
-}
-
-/** Åpner runnerens transaksjon og gir tilstanden i den. */
-async function begynn(egen: sql.ConnectionPool): Promise<Forbindelsestilstand> {
-  await egen.request().batch('BEGIN TRANSACTION; CREATE TABLE #koe_migrering (i int);');
-  const runnerens = await tilstand(egen);
-  if (runnerens.laas !== 'Exclusive')
-    throw new MigreringAvvist('Forbindelsen har ikke lenger applåsen for migreringen.');
-  return runnerens;
 }
 
 async function lesHistorikk(egen: sql.ConnectionPool): Promise<Anvendt[]> {
@@ -430,7 +418,7 @@ async function kjoerSatser(
     if (etter.id !== runnerens.id || etter.nivaa !== runnerens.nivaa)
       throw new MigreringAvvist(
         `${sted}: satsen avsluttet eller åpnet en transaksjon (@@TRANCOUNT ${etter.nivaa}). ` +
-          'Runneren anvender hver fil i sin egen transaksjon.' +
+          'Runneren anvender alt i én transaksjon.' +
           (await lagret(egen, runnerens)),
         { fil }
       );
@@ -467,124 +455,120 @@ async function kjoerSatser(
   }
 }
 
+/** Objektene som ikke er bundet, så `CREATE OR ALTER` og `DROP` virker på dem. */
+const UBUNDNE = `
+  SELECT CONCAT(SCHEMA_NAME(o.schema_id), N'.', o.name) AS navn, m.definition AS tekst,
+         CASE o.type WHEN 'P' THEN 'PROCEDURE' WHEN 'TR' THEN 'TRIGGER' WHEN 'V' THEN 'VIEW'
+                     ELSE 'FUNCTION' END AS art
+    FROM sys.sql_modules AS m
+    JOIN sys.objects AS o ON o.object_id = m.object_id
+   WHERE SCHEMA_NAME(o.schema_id) LIKE N'koe%'
+     AND NOT EXISTS (SELECT 1 FROM sys.sql_expression_dependencies AS d
+                      WHERE d.referenced_id = o.object_id AND d.is_schema_bound_reference = 1)`;
+
+const RETTIGHETER = `
+  SELECT CONCAT(OBJECT_SCHEMA_NAME(major_id), N'.', OBJECT_NAME(major_id)) AS navn,
+         QUOTENAME(USER_NAME(grantee_principal_id)) AS mottaker
+    FROM sys.database_permissions
+   WHERE class = 1 AND major_id > 0 AND state = 'G' AND permission_name = N'EXECUTE'`;
+
 /**
- * Anvender den første fila som ikke er anvendt, i én transaksjon med
- * historikkraden, og returnerer versjonen, eller `undefined` når alle er anvendt.
- * Feiler satsen med historikkraden, gir `utfall` om fila er committet, eller
- * `undefined` når det ikke kunne leses.
+ * Gir basen objektene i `database/objekter/`, i runnerens transaksjon, og returnerer
+ * filnavnene til dem som ble endret eller slettet. Teksten og mottakerne av `EXECUTE` blir
+ * de i fila, og et objekt uten fil slettes når ingenting er bundet til det. Det som alt er
+ * likt i katalogen, røres ikke, så planene i basen beholdes.
  */
-async function anvendNeste(
+async function anvendObjekter(
   egen: sql.ConnectionPool,
-  filer: Migrasjon[],
-  utfall: (versjon: string, committet: boolean | undefined) => void
-): Promise<string | undefined> {
-  const runnerens = await begynn(egen);
-  const anvendt = await lesHistorikk(egen);
-  const { funn, nye } = vurder(anvendt, filer);
-  if (funn.length) throw new MigreringAvvist(funn.join(' '));
-  const [neste] = nye;
-  if (!neste) {
-    await egen.request().batch('DROP TABLE #koe_migrering; COMMIT;');
-    return undefined;
+  runnerens: Forbindelsestilstand,
+  objekter: Objekt[]
+): Promise<string[]> {
+  type Rad = { navn: string; tekst: string; art: string };
+  const ubundne = async () => (await egen.request().query<Rad>(UBUNDNE)).recordset;
+  const tekster = new Map((await ubundne()).map((r) => [r.navn, r.tekst]));
+  const mottakere = new Map<string, string[]>();
+  for (const { navn, mottaker } of (
+    await egen.request().query<{ navn: string; mottaker: string }>(RETTIGHETER)
+  ).recordset)
+    mottakere.set(navn, [...(mottakere.get(navn) ?? []), mottaker]);
+  const endret: string[] = [];
+  for (const o of objekter) {
+    const har = mottakere.get(o.navn) ?? [];
+    const skal = o.mottakere.map((m) => `[${m}]`);
+    const satser = [
+      ...(modultekst(tekster.get(o.navn) ?? '') === modultekst(o.modul) ? [] : [o.modul]),
+      ...skal.filter((m) => !har.includes(m)).map((m) => `GRANT EXECUTE ON ${o.navn} TO ${m};`),
+      ...har.filter((m) => !skal.includes(m)).map((m) => `REVOKE EXECUTE ON ${o.navn} FROM ${m};`),
+    ];
+    if (!satser.length) continue;
+    await kjoerSatser(egen, runnerens, o.filnavn, satser);
+    endret.push(o.filnavn);
   }
-  await kjoerSatser(egen, runnerens, neste.filnavn, neste.satser);
-  try {
-    await egen
-      .request()
-      .input('versjon', sql.Char(14), neste.versjon)
-      .input('filnavn', sql.NVarChar(260), neste.filnavn)
-      .input('sha256', sql.Char(64), neste.sha256)
-      .batch(
-        // Ikke alle feil avbryter satsen, heller ikke med XACT_ABORT, så uten
-        // CATCH kunne COMMIT kjøres etter en feil (#884).
-        `BEGIN TRY
-             DROP TABLE #koe_migrering;
-             INSERT koe_migrering.historikk (versjon, filnavn, sha256) VALUES (@versjon, @filnavn, @sha256);
-             COMMIT;
-           END TRY
-           BEGIN CATCH
-             IF @@TRANCOUNT > 0 ROLLBACK;
-             THROW;
-           END CATCH;`
-      );
-  } catch (feil) {
-    // Nådde COMMIT basen, men ikke svaret runneren, er fila anvendt. Er
-    // transaksjonen fortsatt åpen, er raden sesjonens egen og ikke committet, så
-    // den rulles tilbake før raden leses (#928 p2). Kan raden ikke leses, er det uvisst.
-    const committet = await egen
-      .request()
-      .input('versjon', sql.Char(14), neste.versjon)
-      // `batch`, ikke `query`: i `sp_executesql` gir ROLLBACK feilen 266.
-      .batch<{ n: number }>(
-        `IF @@TRANCOUNT > 0 ROLLBACK;
-         SELECT COUNT(*) AS n FROM koe_migrering.historikk WHERE versjon = @versjon;`
-      )
-      .then(
-        (svar) => (svar.recordset[0]?.n ?? 0) > 0,
-        () => undefined
-      );
-    utfall(neste.versjon, committet);
-    const lagret =
-      committet === undefined
-        ? ''
-        : committet
-          ? ' Fila og historikkraden er committet.'
-          : ' Ingenting fra fila er lagret.';
-    throw new MigreringAvvist(`${neste.filnavn}, historikkraden: ${somSetning(feil)}${lagret}`, {
-      cause: feil,
-      fil: neste.filnavn,
-    });
+  // Et objekt kan først slettes når det som er bundet til det, er slettet.
+  const medFil = new Set(objekter.map((o) => o.navn));
+  for (;;) {
+    const uten = (await ubundne()).filter((r) => !medFil.has(r.navn));
+    if (!uten.length) return endret;
+    for (const { navn, art } of uten) {
+      await kjoerSatser(egen, runnerens, `${navn}.sql`, [`DROP ${art} ${navn};`]);
+      endret.push(`${navn}.sql`);
+    }
   }
-  return neste.versjon;
 }
 
 /**
- * Gir prosedyrene, funksjonene, triggerne og visningene teksten og rettighetene i filene
- * i `database/objekter/`, i én transaksjon, og returnerer filnavnene som ble anvendt.
- * Det som alt er likt i katalogen, røres ikke, så planene i basen beholdes.
+ * Anvender det basen ikke har, i én transaksjon, og returnerer versjonene til
+ * migrasjonene og filnavnene til objektene.
  *
- * Har basen en migrasjon som ikke er i mappa, er basen nyere enn filene. Da anvendes
- * ingenting: Forrige versjon skal virke mot objektene i den nye (DL-U22), og den gamle
- * teksten er ikke prøvd mot de nye tabellene. Er bare objektene endret siden den forrige
- * versjonen, går de tilbake til teksten i den når den rulles ut igjen.
+ * Har basen en migrasjon som ikke er i mappa, er basen nyere enn filene. Da røres ikke
+ * objektene: Forrige versjon skal virke mot dem i den nye (DL-U22), og den gamle teksten er
+ * ikke prøvd mot de nye tabellene. Er bare objektene endret siden den forrige versjonen, går
+ * de tilbake til teksten i den når den rulles ut igjen.
  */
-async function anvendObjekter(
+async function anvend(
   egen: sql.ConnectionPool,
   filer: Migrasjon[],
   objekter: Objekt[]
 ): Promise<string[]> {
-  const runnerens = await begynn(egen);
-  const iMappa = new Set(filer.map((f) => f.versjon));
-  const kjoert: string[] = [];
-  if (!(await lesHistorikk(egen)).every((a) => iMappa.has(a.versjon)))
-    loggInfo('Basen har nyere migrasjoner enn filene, så prosedyrene i basen er ikke endret');
-  else {
-    const katalog = new Map(
-      (
-        await egen.request().query<{ navn: string; tekst: string; mottakere: string | null }>(
-          `SELECT CONCAT(SCHEMA_NAME(o.schema_id), N'.', o.name) AS navn, m.definition AS tekst,
-                  (SELECT STRING_AGG(USER_NAME(p.grantee_principal_id), N',')
-                     FROM sys.database_permissions AS p
-                    WHERE p.class = 1 AND p.major_id = o.object_id AND p.state = 'G'
-                      AND p.permission_name = N'EXECUTE') AS mottakere
-             FROM sys.sql_modules AS m
-             JOIN sys.objects AS o ON o.object_id = m.object_id`
+  await egen.request().batch('BEGIN TRANSACTION; CREATE TABLE #koe_migrering (i int);');
+  const runnerens = await tilstand(egen);
+  if (runnerens.laas !== 'Exclusive')
+    throw new MigreringAvvist('Forbindelsen har ikke lenger applåsen for migreringen.');
+  const anvendt = await lesHistorikk(egen);
+  const { funn, nye } = vurder(anvendt, filer);
+  if (funn.length) throw new MigreringAvvist(funn.join(' '));
+  for (const { versjon, filnavn, sha256: sum, satser } of nye) {
+    await kjoerSatser(egen, runnerens, filnavn, satser);
+    await iFila(egen, runnerens, `${filnavn}, historikkraden`, filnavn, () =>
+      egen
+        .request()
+        .input('versjon', sql.Char(14), versjon)
+        .input('filnavn', sql.NVarChar(260), filnavn)
+        .input('sha256', sql.Char(64), sum)
+        .batch(
+          'INSERT koe_migrering.historikk (versjon, filnavn, sha256) VALUES (@versjon, @filnavn, @sha256);'
         )
-      ).recordset.map((r) => [r.navn, r])
     );
-    for (const o of objekter) {
-      const i = katalog.get(o.navn);
-      const har = new Set(i?.mottakere?.split(','));
-      const satser = [
-        ...(i && modultekst(i.tekst) === modultekst(o.modul) ? [] : [o.modul]),
-        ...o.mottakere.filter((m) => !har.has(m)).map((m) => `GRANT EXECUTE ON ${o.navn} TO ${m};`),
-      ];
-      if (!satser.length) continue;
-      await kjoerSatser(egen, runnerens, o.filnavn, satser);
-      kjoert.push(o.filnavn);
-    }
   }
-  await egen.request().batch('DROP TABLE #koe_migrering; COMMIT;');
+  const kjoert = nye.map((f) => f.versjon);
+  const iMappa = new Set(filer.map((f) => f.versjon));
+  if (!anvendt.every((a) => iMappa.has(a.versjon)))
+    loggInfo('Basen har nyere migrasjoner enn filene, så prosedyrene i basen er ikke endret');
+  else if (objekter.length) kjoert.push(...(await anvendObjekter(egen, runnerens, objekter)));
+  try {
+    await egen.request().batch('COMMIT;');
+  } catch (feil) {
+    // COMMIT kan ha nådd basen selv om svaret gikk tapt (#928 p2).
+    const svar = await committet(egen, runnerens);
+    if (!svar)
+      throw new MigreringAvvist(
+        `COMMIT: ${somSetning(feil)} ` +
+          (svar === undefined
+            ? 'Om migreringen er lagret, kunne ikke leses. Kjør den på nytt. Det som er lagret, hoppes over.'
+            : 'Ingenting er lagret.'),
+        { cause: feil }
+      );
+  }
   return kjoert;
 }
 
@@ -594,11 +578,10 @@ interface Utlaan {
 }
 
 /**
- * Anvender filene som ikke er anvendt, én transaksjon per fil, og så `objekter`. Returnerer
- * det som ble anvendt: versjonene til migrasjonene og filnavnene til objektene. Avviker
- * historikken fra filene, anvendes ingenting.
- * Hver feil etter at filene er ordnet, også fra tilkoblingen, kommer som
- * `MigreringAvvist` med filene som er anvendt i denne kjøringen.
+ * Anvender migrasjonene som ikke er anvendt, og så `objekter`, i én transaksjon. Returnerer
+ * det som ble anvendt: versjonene til migrasjonene og filnavnene til objektene. Uten
+ * `objekter` røres bare migrasjonene. Hver feil etter at filene er ordnet, også fra
+ * tilkoblingen, kommer som `MigreringAvvist`.
  *
  * Runneren holder én egen forbindelse med poolens konfigurasjon, ikke en
  * `mssql`-transaksjon: en `ROLLBACK` i en fil får da ikke `mssql` til å gi
@@ -615,9 +598,6 @@ export async function migrer(
   filer = ordne(filer);
   const egenPool = new sql.ConnectionPool(egenKonfig(pool));
   let forbindelse: Forbindelse | undefined;
-  const kjoert: string[] = [];
-  // Fila med historikkraden som feilet, men som kan være lagret likevel.
-  let uvisst: string | undefined;
   // Runneren rydder bare en forbindelse som har tatt applåsen og fortsatt er `EIER`.
   let laast = false;
   try {
@@ -629,16 +609,7 @@ export async function migrer(
       await kontrollerIdentitet(egen);
       await laas(egen);
       laast = true;
-      for (;;) {
-        const versjon = await anvendNeste(egen, filer, (v, committet) => {
-          if (committet) kjoert.push(v);
-          else if (committet === undefined) uvisst = v;
-        });
-        if (versjon === undefined) break;
-        kjoert.push(versjon);
-      }
-      if (objekter.length) kjoert.push(...(await anvendObjekter(egen, filer, objekter)));
-      return kjoert;
+      return await anvend(egen, filer, objekter);
     } finally {
       // Identiteten leses her, ikke av feilen: en sats kan bytte den og feile, eller
       // feile en annen kontroll først. Uten `EIER` ruller serveren tilbake og
@@ -661,23 +632,11 @@ export async function migrer(
           });
     }
   } catch (feil) {
-    const anvendt =
-      ` Anvendt i denne kjøringen: ${kjoert.join(', ') || 'ingen'}.` +
-      (uvisst
-        ? ` ${uvisst} kan også være anvendt; koe_migrering.historikk viser om den er det.`
-        : '');
-    const detaljer: Migreringsdetaljer = {
-      anvendt: kjoert,
-      ...(uvisst !== undefined ? { uvisst } : {}),
-      ...(feil instanceof MigreringAvvist && feil.fil !== undefined ? { fil: feil.fil } : {}),
-    };
-    if (feil instanceof MigreringAvvist)
-      throw new MigreringAvvist(`${somSetning(feil)}${anvendt}`, { cause: feil, ...detaljer });
+    if (feil instanceof MigreringAvvist) throw feil;
     // En feil utenfor en fil, som at forbindelsen ikke kommer i gang eller er
-    // brutt før neste fil (#641, #866 punkt 3).
-    throw new MigreringAvvist(`Migreringen stoppet utenfor en fil: ${somSetning(feil)}${anvendt}`, {
+    // brutt mellom to filer (#641, #866 punkt 3).
+    throw new MigreringAvvist(`Migreringen stoppet utenfor en fil: ${somSetning(feil)}`, {
       cause: feil,
-      ...detaljer,
     });
   } finally {
     // Poolen lukker forbindelsen når den selv lukkes.

@@ -37,9 +37,10 @@ const SETNINGER = new RegExp(
     `${FIL} er anvendt og bare legger til, men finnes ikke i mappa og kommer foran \\d{14}\\.`,
     'Fikk ikke applåsen for migreringen på \\d+ s\\.',
     'ikke som databaseeieren dbo\\.',
-    'Ingenting fra fila er lagret\\.',
-    'Fila committet runnerens transaksjon, så det den gjorde før COMMIT, er lagret uten historikkrad\\.',
-    'Tilstanden etter feilen kunne ikke leses, så det fila gjorde før en COMMIT, kan være lagret\\.',
+    'Ingenting er lagret\\.',
+    'Fila committet runnerens transaksjon, så det som er gjort før COMMIT, er lagret uten historikkraden for fila\\.',
+    'Tilstanden etter feilen kunne ikke leses, så det som er gjort før en COMMIT i fila, kan være lagret\\.',
+    'Om migreringen er lagret, kunne ikke leses\\. Kjør den på nytt\\. Det som er lagret, hoppes over\\.',
   ].join('|'),
   'g'
 );
@@ -55,7 +56,7 @@ function fraServeren(post) {
   if (typeof post.sted === 'string') vist.sted = post.sted;
   if (Number.isInteger(post.antall)) vist.antall = post.antall;
   if (Array.isArray(post.filer)) vist.filer = post.filer.filter(fil);
-  for (const felt of ['feilet_fil', 'uvisst_fil']) if (fil(post[felt])) vist[felt] = post[felt];
+  if (fil(post.feilet_fil)) vist.feilet_fil = post.feilet_fil;
   if (Number.isInteger(post.feilnummer)) vist.feilnummer = post.feilnummer;
   if (/^[A-Z][A-Z0-9_]{0,39}$/.test(post.feilkode)) vist.feilkode = post.feilkode;
   const aarsak = String(post.aarsak ?? '').match(SETNINGER);

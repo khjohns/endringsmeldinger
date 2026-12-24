@@ -15,8 +15,8 @@
  * eksempel Entra-brukeren lokalt, en brukertilordnet Managed Identity i Azure
  * (`AZURE_CLIENT_ID`) eller den fødererte identiteten i GitHub Actions.
  *
- * Verktøyet skriver ut filene som ble anvendt som strukturert logg (også når
- * kjøringen stopper på en senere fil), og avslutter med kode 1 når oppsettet
+ * Verktøyet skriver ut filene som ble anvendt som strukturert logg, eller fila
+ * kjøringen stoppet på, og avslutter med kode 1 når oppsettet
  * mangler, en fil avvises, tilkoblingen feiler eller er ukryptert utenfor
  * `APP_ENV=development` (#1807). Tilkoblingsstrengen,
  * passord og token skrives aldri til loggen.
@@ -44,17 +44,6 @@ function eksternAarsak(feil: unknown): unknown {
     gjeldende = gjeldende.cause;
   }
   return undefined;
-}
-
-function migreringsfelter(feil: MigreringAvvist, filnavnPerVersjon: Map<string, string>) {
-  const anvendt = feil.anvendt?.map((v) => filnavnPerVersjon.get(v) ?? v);
-  const uvisstFil =
-    feil.uvisst !== undefined ? (filnavnPerVersjon.get(feil.uvisst) ?? feil.uvisst) : undefined;
-  return {
-    ...(anvendt !== undefined ? { antall: anvendt.length, filer: anvendt } : {}),
-    ...(feil.fil !== undefined ? { feilet_fil: feil.fil } : {}),
-    ...(uvisstFil !== undefined ? { uvisst_fil: uvisstFil } : {}),
-  };
 }
 
 const STANDARDPORT = 1433;
@@ -159,7 +148,7 @@ export async function kjoerMigrering(
         hindringer: feil.innstillinger,
       });
     } else if (feil instanceof MigreringAvvist) {
-      const felter = migreringsfelter(feil, filnavnPerVersjon);
+      const felter = feil.fil !== undefined ? { feilet_fil: feil.fil } : {};
       const ekstern = eksternAarsak(feil);
       if (ekstern === undefined) {
         loggAdvarsel('Migreringen ble avvist', { aarsak: feil.message, ...felter });

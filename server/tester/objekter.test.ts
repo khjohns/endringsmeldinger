@@ -171,14 +171,45 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
     expect((await katalogen()).rettigheter).toEqual(foer);
   });
 
-  it('feiler én fil, er ingen av dem anvendt, og filen er nevnt', async () => {
+  it('en rettighet som ikke står i fila, blir tatt bort', async () => {
+    const foer = (await katalogen()).rettigheter;
+    await base.pool.request().batch(`GRANT EXECUTE ON ${LEST.navn} TO koe_driftsrolle;`);
+    expect(await migrer(base.pool, migrasjoner, objekter)).toEqual([LEST.filnavn]);
+    expect((await katalogen()).rettigheter).toEqual(foer);
+  });
+
+  it('et objekt uten fil blir slettet, også det som blir fritt når et annet er slettet', async () => {
+    const foer = await katalogen();
+    for (const sats of [
+      'CREATE FUNCTION koe.prove_b() RETURNS TABLE WITH SCHEMABINDING AS RETURN SELECT 1 AS n;',
+      'CREATE FUNCTION koe.prove_a() RETURNS TABLE WITH SCHEMABINDING AS RETURN SELECT n FROM koe.prove_b();',
+    ])
+      await base.pool.request().batch(sats);
+    expect(await migrer(base.pool, migrasjoner, objekter)).toEqual([
+      'koe.prove_a.sql',
+      'koe.prove_b.sql',
+    ]);
+    expect(await katalogen()).toEqual(foer);
+  });
+
+  it('feiler én fil, er ingen av dem anvendt, heller ikke migrasjonen, og filen er nevnt', async () => {
     const foer = await katalogen();
     const lest = { ...LEST, modul: LEST.modul.replace('ORDER BY versjon', '') };
     const feil = { ...finn('koe_drift.kontraktsoversikt'), modul: 'CREATE OR ALTER PROCEDURE' };
-    await expect(migrer(base.pool, migrasjoner, [lest, feil])).rejects.toThrow(
-      `${feil.filnavn}, sats 1:`
+    const ny = {
+      versjon: '20980101000000',
+      filnavn: '20980101000000_ny.sql',
+      sha256: '0'.repeat(64),
+      satser: ['CREATE TABLE koe.prove (n int);'],
+    };
+    await expect(migrer(base.pool, [...migrasjoner, ny], [lest, feil])).rejects.toThrow(
+      new RegExp(`^${feil.filnavn}, sats 1: .* Ingenting er lagret\\.$`)
     );
     expect(await katalogen()).toEqual(foer);
+    expect(await spoer(`SELECT OBJECT_ID(N'koe.prove') AS id`)).toEqual([{ id: null }]);
+    expect((await spoer<{ versjon: string }>(`EXEC ${LEST.navn}`)).at(-1)!.versjon).toBe(
+      migrasjoner.at(-1)!.versjon
+    );
   });
 
   it('en eldre versjon legger ikke sin tekst i en base med en nyere migrasjon (DL-U22)', async () => {
