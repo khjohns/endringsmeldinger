@@ -23,12 +23,10 @@ import { vedleggskart } from './nysak';
 import { FRISTKRAV } from './tekster';
 import type { Mangel } from './mangler';
 import type { Krav } from '#kjerne/typer.ts';
-import type { Kravgrunnlag } from './oppdatertkrav';
+import type { Kravgrunnlag, Utkastpost } from './oppdatertkrav';
 
 /** Én frist i kravet, som TE har fylt den ut. */
-export interface Fristpostvalg {
-  /** Nøkkelen i skjemaet, så ID-ene i feltene står når rekkefølgen endres. */
-  noekkel: string;
+export interface Fristpostvalg extends Utkastpost {
   /** Fristens `id` i sporet, når den sto i forrige versjon. */
   id: string | null;
   /** Fristen i fristtabellen, `'annen'` for en frist som ikke er registrert, eller `null` før valget. */
@@ -56,6 +54,8 @@ export interface Fristkravvalg extends Kravgrunnlag {
    */
   bokstav: 'a' | 'b' | null;
   frister: Fristpostvalg[];
+  /** Fristene slik de sto i brevet TE sist åpnet eller sendte. Sendes ikke. */
+  iBrevet?: Fristpostvalg[];
   /** Begrunnelsen, som kjernen krever (`BEGRUNNELSE_MANGLER`). */
   begrunnelse: string;
   /** Begrunnelsen etter punkt 33.6.2 annet ledd b. */
