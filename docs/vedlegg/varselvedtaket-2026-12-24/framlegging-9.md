@@ -117,7 +117,13 @@ Byggherren skriver 3. oktober at varselet kom for sent, og avslår forholdet 7. 
 
 ## Hva prøven viser
 
-RESULTAT
+To uavhengige lesere, Claude og Codex, skrev reglene som kode bare fra vedtaket. Teksten er rettet etter hver runde ([rapporten](entydig.md)).
+
+- **Hull:** I første runde manglet teksten et svar i 31 % av forløpene for minst én leser. I den fjerde var det 8 %. Det som gjenstår, er brev fra samme dag.
+- **Ulikt svar:** 39 av 224 480 forløp i siste runde, alle med to ting sagt samme dag.
+- **Radene:** 101 av 121 gir samme svar som i dag. For utkast 8 var det 81.
+- **Matematikken:** At rekkefølgen ikke betyr noe, og at summen stemmer, følger av hvordan modellen er bygget. [Bevisene](modellen.md) er korte, og Codex skal vurdere dem for seg.
+- **Prøven viser ikke** at reglene er rettslig riktige. To lesere kan også ta feil på samme måte.
 
 ## Forslaget om utfallet
 

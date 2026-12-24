@@ -4,7 +4,18 @@
 
 ## Svaret
 
-RUNDE4
+**Nesten. For brev med ulik dato fant leserne til slutt ett hull, og det er rettet. Det som gjenstår, er brev fra samme dag.** Teksten gikk gjennom fire runder. Andelen forløp der minst én av leserne ikke fikk et svar, falt fra 31 % til 8 %, og de som svarte, svarte nesten alltid det samme.
+
+**To ting er ikke prøvd av nye lesere:** Den siste presiseringen i punkt 7, som kom etter runde 4, og det som gjenstår under.
+
+### Det som gjenstår
+
+| Hullet | Forslag |
+| --- | --- |
+| To versjoner av kravet fra samme dag. Punkt 4 snakker om svar på spørsmål, og ikke om selve kravet | En setning i punkt 4: Da er det ikke avklart hvilken versjon som gjelder, og ingen kravpost er avklart. Modellen gjør det alt |
+| Totalentreprenøren retter datoen samme dag som byggherren svarer om varselet. Spør løsningen? | Punkt 4 sier nei, fordi svaret regnes som gitt etterpå. Codex mener at punkt 7 kan leses som ja. Betyr bare noe for om løsningen spør |
+| Kravet sendes og påberopelsen trekkes samme dag | Hører til vedtaket om trekk |
+| Byggherren sier to ulike ting samme dag, og totalentreprenøren godtar | Ikke avklart er trygt. Leserne er uenige i om lag 100 forløp |
 
 ## Slik er det prøvd
 
@@ -16,8 +27,8 @@ To lesere fikk bare [vedtaket](vedtaket.md) og et format, og skrev reglene som k
 | --- | --- | --- | --- | --- |
 | 1 | `8f6bfad` | 168 490 | 51 800 (31 %) | 53 |
 | 2 | `addfb1e` | 224 480 | 47 792 (21 %) | 992 |
-R3
-R4
+| 3 | `97a6f49` | 224 480 | 23 367 (10 %) | 127 |
+| 4 | `02c94c6` | 224 480 | 16 872 (8 %) | 39 |
 
 Forløpene har opptil fire brev etter det første kravet. Tallene er antall forløp prøven har laget, og sier ikke hvor ofte noe skjer i praksis. Fra runde 2 er brevene fra den første modellen med.
 
@@ -45,7 +56,9 @@ Tretten krav står i [modellen.md](modellen.md#kravene), med status. De som kan 
 
 ## Eksemplene og de 121 radene
 
-EKSEMPLER
+**Eksemplene:** 62 forløp er kjørt mot begge. Leser A gir samme svar i alle, og leser B i 61. Den siste er nr. 64, rettingen samme dag. Radene som bare handler om skjemaet, teksten eller 33.6.2, er ikke kjørt.
+
+**Fem brev:** Leser A og modellen er også sammenlignet for 1 045 907 forløp med opptil fem brev. 50 393 gir «teksten sier det ikke», og 14 et ulikt svar. Gruppene er ikke gått gjennom.
 
 **Radene:** 101 av 121 gir samme svar som i dag. For utkast 8 var det 81. De andre (noen finnes i to utgaver og er talt én gang):
 
