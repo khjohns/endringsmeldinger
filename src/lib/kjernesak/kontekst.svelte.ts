@@ -112,6 +112,9 @@ export {
   varseletMedId,
 } from '#kjerne/utledning/visning.ts';
 
+/** Postene som står når enigheten er at kravet mot dem er avslått, for akseptskjemaet (EO-U73 ledd 1). */
+export { vederlagsavslaget } from '#kjerne/utledning/visning.ts';
+
 /** Om TE kan anse byggherrens avslag som pålegg om forsering, for Varden (FO-U1, #2120). */
 export { forseringKanVelges } from '#kjerne/utledning/visning.ts';
 

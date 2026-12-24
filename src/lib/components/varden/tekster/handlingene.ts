@@ -115,6 +115,8 @@ export const STILLING = haerdet({
   /** EO-U73 ledd 1: hele kravet mot postene i en endringsordre er avslått. */
   avslaget: (b: Brevref) =>
     `Partene er enige om at kravet er avslått hvis du godtar svaret i ${brevref(b)}.`,
+  staarSomFoer: (p: { navn: string; endringsordre: string; beloep: number | null }) =>
+    `${p.navn} i ${p.endringsordre} står ${p.beloep === null ? 'uten beløp' : `på ${kroner(p.beloep)}`} som før.`,
   /**
    * Beløpet i enigheten, og kravpostene uten fast beløp prinsipalt, som beløpet ikke regner med
    * (OV-U73, svar 6 A i #1663). Uten noe fast beløp står bare kravpostene, ikke 0 kr.

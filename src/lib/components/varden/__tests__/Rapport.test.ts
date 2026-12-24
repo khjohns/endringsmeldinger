@@ -165,16 +165,16 @@ describe('rapportsiden (BF-53)', () => {
         'enighetVederlag'
       );
     expect(vederlag({ avslaatt: [{ ...v1, beloep: 180_000 }] })).toEqual([
-      ['Avslaget godtatt', 'V1 i EO-14 står på 180 000 kr som før'],
+      ['Avslaget godtatt', 'V1 i EO-14 ble stående på 180 000 kr'],
     ]);
     expect(vederlag({ avslaatt: [{ ...v1, beloep: null }] })).toEqual([
-      ['Avslaget godtatt', 'V1 i EO-14 står som før'],
+      ['Avslaget godtatt', 'V1 i EO-14 ble stående uten beløp'],
     ]);
     expect(vederlag({ avslaatt: [] }), 'det bestridte er et avslag uten post').toEqual([
       ['Avslaget godtatt'],
     ]);
     expect(vederlag({ beloep: 70_000, avslaatt: [{ ...v1, beloep: 180_000 }] })).toEqual([
-      ['70 000 kr', 'Avslaget godtatt: V1 i EO-14 står på 180 000 kr som før'],
+      ['70 000 kr', 'Avslaget godtatt: V1 i EO-14 ble stående på 180 000 kr'],
     ]);
     expect(vederlag({ beloep: 0 }), 'posten skal bli 0 kr').toEqual([['0 kr']]);
 
@@ -184,7 +184,7 @@ describe('rapportsiden (BF-53)', () => {
       med({
         frist: { ...rad.frist, krav: null, svar: null, enigheter: [{ ...enighet, frister }] },
       })('enighetFrist')
-    ).toEqual([['Avslaget godtatt', 'F1 i EO-14 står på 20 dager som før']]);
+    ).toEqual([['Avslaget godtatt', 'F1 i EO-14 ble stående på 20 dager']]);
   });
 
   it('dager byggherren ikke har oppgitt, vises som ukjent og ikke som avslått eller 0 (VS-U88 punkt 11)', () => {

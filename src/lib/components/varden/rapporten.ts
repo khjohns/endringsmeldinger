@@ -22,7 +22,7 @@ import {
   omEnigheten,
   RESULTAT,
   saksmerke,
-  staarSomFoer,
+  bleStaaende,
   STILLINGENE,
   SVAR_IKKE_REGISTRERT,
   type Rapportsvaret,
@@ -360,7 +360,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     vederlag.enigheter.map((e) => {
       const { tekst, uten } = beloepet(e.beloep, e.uten_fast_beloep.length, T.beloepMangler);
       const staar = e.avslaatt?.map((p) =>
-        staarSomFoer(p, p.beloep === null ? null : kroner(p.beloep))
+        bleStaaende(p, p.beloep === null ? null : kroner(p.beloep))
       );
       if (staar && e.beloep === null && !uten)
         return { tekst: AVSLAGET_GODTATT, linjer: linjer(...staar, ...omEnigheten([e])) };
@@ -414,7 +414,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
         tekst: f.avslaatt ? AVSLAGET_GODTATT : f.dager === null ? T.dagerMangler : T.dager(f.dager),
         linjer: linjer(
           medNavn(koe) && f.betegnelse,
-          ...(f.avslaatt ?? []).map((p) => staarSomFoer(p, T.dager(p.dager))),
+          ...(f.avslaatt ?? []).map((p) => bleStaaende(p, T.dager(p.dager))),
           ...(i === e.frister.length - 1 ? omEnigheten([e]) : [])
         ),
       }))

@@ -1,10 +1,8 @@
 /** Det totalentreprenøren blir enig i om vederlaget, lest av enigheten kjernen gir før aksepten sendes. */
 
-import { kroner } from '#kjerne/innganger/endringsordre.ts';
 import type { Krav } from '#kjerne/typer.ts';
 import type { Enighet, Utledning } from '#kjerne/utledning/typer.ts';
-import { vederlagsavslaget } from '#kjerne/utledning/visning.ts';
-import { staarSomFoer } from '#lib/kontroll/rapport.ts';
+import { vederlagsavslaget } from '#lib/kjernesak/kontekst.svelte.ts';
 import { kravposterUtenFastBeloep, type Brevet } from './lesing';
 import { STILLING } from './tekster';
 
@@ -22,9 +20,7 @@ export function vederlagetIAksepten(
   if (enighet?.grunnlag.utfall.beloep === undefined) return [];
   const { utfall } = enighet.grunnlag;
   const avslaget = vederlagsavslaget(u, enighet);
-  const staar = (avslaget?.staar ?? []).map(
-    (p) => `${staarSomFoer(p, p.beloep === null ? null : kroner(p.beloep))}.`
-  );
+  const staar = (avslaget?.staar ?? []).map((p) => STILLING.staarSomFoer(p));
   return [
     ...(avslaget?.heleKravet
       ? [STILLING.avslaget(svarbrevet)]

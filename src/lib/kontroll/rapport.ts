@@ -75,11 +75,15 @@ export const omEnigheten = (
 
 /** Enigheten når kravet mot en post i en endringsordre er avslått, i stedet for 0 kr eller 0 dager. */
 export const AVSLAGET_GODTATT = 'Avslaget godtatt';
-/** En post avslaget lot stå (EO-U73 ledd 1), med beløpet eller dagene når den har det. */
-export const staarSomFoer = (
+/**
+ * En post avslaget lot stå (EO-U73 ledd 1), med beløpet eller dagene den hadde da. Teksten er i
+ * fortid, fordi posten kan være erstattet etterpå (MM-U50).
+ */
+export const bleStaaende = (
   { navn, endringsordre }: Pick<StaaendePost, 'navn' | 'endringsordre'>,
   verdi: string | null
-): string => `${navn} i ${endringsordre} står ${verdi === null ? '' : `på ${verdi} `}som før`;
+): string =>
+  `${navn} i ${endringsordre} ble stående ${verdi === null ? 'uten beløp' : `på ${verdi}`}`;
 
 /** Merket når totalentreprenøren har trukket påberopelsen eller godtatt avslaget (MM-U45 punkt 8). */
 const SAKSMERKENE: Partial<Record<Saksbetegnelse, string>> = {

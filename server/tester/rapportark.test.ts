@@ -327,7 +327,7 @@ describe('Excel-fila for rapporten (#3099)', () => {
         },
         { navn: 's1', spor: 'vederlag', vurdering: 'avslaatt' } as unknown as Handling
       )
-    ).toEqual([null, null, null, `Avslaget godtatt; V1 i EO-1 står på ${kroner(180_000)} som før`]);
+    ).toEqual([null, null, null, `Avslaget godtatt; V1 i EO-1 ble stående på ${kroner(180_000)}`]);
     expect(
       await enige(
         { spor: 'frist', navn: 'F1', frister: [{ frist_id: 1, dager: 20 }] },
@@ -347,7 +347,7 @@ describe('Excel-fila for rapporten (#3099)', () => {
           dager: 0,
         } as unknown as Handling
       )
-    ).toEqual([null, null, null, 'Avslaget godtatt; F1 i EO-1 står på 20 dager som før']);
+    ).toEqual([null, null, null, 'Avslaget godtatt; F1 i EO-1 ble stående på 20 dager']);
   });
 
   it('en frist med navnet rettet i en ny kravversjon har én rad med kravet og enigheten (KA-U79, MM-U50)', async () => {

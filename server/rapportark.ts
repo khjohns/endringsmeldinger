@@ -33,7 +33,7 @@ import {
   RAPPORTENS_SUMMER,
   RESULTAT,
   saksmerke,
-  staarSomFoer,
+  bleStaaende,
   STILLINGENE,
   SLIK_FOERES_POSTENE,
   SLIK_LESES_SUMMENE,
@@ -179,7 +179,7 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     om_enigheten: [
       ...v.enigheter.flatMap((e) =>
         omAvslaget(
-          e.avslaatt?.map((p) => staarSomFoer(p, p.beloep === null ? null : kroner(p.beloep)))
+          e.avslaatt?.map((p) => bleStaaende(p, p.beloep === null ? null : kroner(p.beloep)))
         )
       ),
       ...omEnigheten(v.enigheter),
@@ -237,9 +237,7 @@ function fristradene(koe: Koerad): Kravraden[] {
         ukjent: dager === null && !avslaatt ? UKJENT : null,
       })),
       om_enigheten: [
-        ...enige.flatMap((e) =>
-          omAvslaget(e.avslaatt?.map((p) => staarSomFoer(p, dager(p.dager))))
-        ),
+        ...enige.flatMap((e) => omAvslaget(e.avslaatt?.map((p) => bleStaaende(p, dager(p.dager))))),
         ...omEnigheten(enige),
         ...[...gamleNavn].map((b) => `Fristen het «${b}»`),
       ],
