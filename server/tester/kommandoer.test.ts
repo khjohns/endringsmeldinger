@@ -44,7 +44,7 @@ import {
   avvisning,
   avvisningMedMelding,
   catendaBruker,
-  opprettMigrertTestbase,
+  kopierMigrertTestbase,
 } from './sqlserver_migrert.ts';
 import { feilnummer, opprettKjoeretid, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
@@ -83,7 +83,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
   let te: Opprettelseskontekst;
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('kommandoer');
+    base = await kopierMigrertTestbase('kommandoer');
     for (const navn of Object.keys(b) as (keyof typeof b)[])
       b[navn] = await catendaBruker(base.pool);
     const medlem = (p: string, u: string, leser = 0) =>

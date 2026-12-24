@@ -12,9 +12,8 @@
  * transaksjonen selv, avvises.
  *
  * Runneren nekter å anvende noe når en anvendt fil er endret (også bare i en
- * kommentar), mangler, eller når en ny fil har lavere versjon enn en anvendt.
- * En anvendt fil som mangler, er likevel godtatt når den bare legger til og
- * kommer etter hver fil i mappa (DL-U16, `vurder`).
+ * kommentar), mangler, eller når en ny fil har lavere versjon enn en anvendt. Den
+ * forrige utgivelsen kan likevel brukes mot basen (DL-U16, DL-U22, `vurder`).
  * Én applås i basen, eid av runnerens sesjon, gjør at to runnere ikke anvender
  * samme fil.
  *
@@ -41,12 +40,6 @@ import { sha256 } from './sjekksum.ts';
 export const MIGRASJONSMAPPE = fileURLToPath(new URL('../database/migrasjoner/', import.meta.url));
 
 const FILNAVN = /^(\d{14})_[a-z0-9_]+\.sql$/;
-/**
- * Markeringen for en migrasjon som bare legger til (DL-U16). En eldre server kan
- * starte mot en base der den er anvendt; at fila bare legger til, kontrollerer
- * `.github/scripts/tilleggsregel.py` i CI.
- */
-export const BARE_TILLEGG = /^\d{14}_(?:[a-z0-9_]*_)?tillegg\.sql$/;
 // `\r` er med for en `GO`-linje som slutter på en enslig CR (#577).
 const GO = /^[ \t\r]*GO[ \t\r]*(?:--[^\n]*)?$/i;
 /** `GO` fulgt av noe annet enn et navn, som `GO 5`, `GO;` og `GO` med en blokkommentar. */
@@ -72,6 +65,8 @@ export interface Anvendt {
   versjon: string;
   filnavn: string;
   sha256: string;
+  /** Den høyeste versjonen i basen før migreringen som anvendte fila. */
+  forrige?: string | null;
 }
 
 export class MigreringAvvist extends Error {
@@ -171,9 +166,9 @@ export function lesMigrasjoner(mappe = MIGRASJONSMAPPE): Migrasjon[] {
  * Tom `funn` betyr at de anvendte filene er uendret og at de nye kommer etter dem.
  * En fil som ikke er anvendt, står enten i `funn` eller i `nye`.
  *
- * En anvendt migrasjon som ikke finnes i mappa, er ikke et funn når den er
- * markert med `BARE_TILLEGG` og kommer etter hver fil i mappa: da har basen
- * bare fått noe lagt til siden filene, og forrige utgivelse kan bruke den (DL-U16).
+ * En anvendt migrasjon som ikke finnes i mappa, er ikke et funn når basen er én
+ * utgivelse nyere enn filene: da kommer den etter hver fil i mappa, og basen sto på en av
+ * filene da den ble anvendt. CI prøver at den forrige utgivelsen virker mot basen (DL-U22).
  */
 export function vurder(
   anvendt: Anvendt[],
@@ -185,12 +180,10 @@ export function vurder(
   for (const a of anvendt) {
     const fil = perVersjon.get(a.versjon);
     if (!fil) {
-      if (!BARE_TILLEGG.test(a.filnavn))
+      if (a.versjon < sisteFil || !a.forrige)
         funn.push(`${a.filnavn} er anvendt, men finnes ikke i mappa.`);
-      else if (a.versjon < sisteFil)
-        funn.push(
-          `${a.filnavn} er anvendt og bare legger til, men finnes ikke i mappa og kommer foran ${sisteFil}.`
-        );
+      else if (a.forrige > sisteFil)
+        funn.push(`${a.filnavn} er anvendt mer enn én utgivelse etter filene i mappa.`);
     } else if (fil.sha256 !== a.sha256 || fil.filnavn !== a.filnavn)
       funn.push(`${a.filnavn} er endret etter at den ble anvendt.`);
   }
@@ -217,7 +210,11 @@ IF OBJECT_ID(N'koe_migrering.historikk', N'U') IS NULL
     sha256 char(64) NOT NULL,
     anvendt datetime2(3) NOT NULL
       CONSTRAINT historikk_anvendt DEFAULT DATETRUNC(millisecond, SYSUTCDATETIME())
-  );`;
+  );
+IF COL_LENGTH(N'koe_migrering.historikk', N'forrige') IS NULL
+  ALTER TABLE koe_migrering.historikk ADD forrige char(14) NULL
+    CONSTRAINT historikk_forrige_tegnklasse
+      CHECK (NOT forrige COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%');`;
 
 /**
  * Tidsgrensen `mssql` gir forespørslene med `config`, i ms, der 0 er uten grense:
@@ -396,7 +393,7 @@ async function lesHistorikk(egen: sql.ConnectionPool): Promise<Anvendt[]> {
     await egen
       .request()
       .query<Anvendt>(
-        'SELECT versjon, filnavn, sha256 FROM koe_migrering.historikk ORDER BY versjon'
+        'SELECT versjon, filnavn, sha256, forrige FROM koe_migrering.historikk ORDER BY versjon'
       )
   ).recordset;
 }
@@ -544,6 +541,7 @@ async function anvend(
   const anvendt = await lesHistorikk(egen);
   const { funn, nye } = vurder(anvendt, filer);
   if (funn.length) throw new MigreringAvvist(funn.join(' '));
+  const forrige = anvendt.at(-1)?.versjon ?? null;
   for (const { versjon, filnavn, sha256: sum, satser } of nye) {
     await kjoerSatser(egen, runnerens, filnavn, satser);
     await iFila(egen, runnerens, `${filnavn}, historikkraden`, filnavn, () =>
@@ -552,8 +550,9 @@ async function anvend(
         .input('versjon', sql.Char(14), versjon)
         .input('filnavn', sql.NVarChar(260), filnavn)
         .input('sha256', sql.Char(64), sum)
+        .input('forrige', sql.Char(14), forrige)
         .batch(
-          'INSERT koe_migrering.historikk (versjon, filnavn, sha256) VALUES (@versjon, @filnavn, @sha256);'
+          'INSERT koe_migrering.historikk (versjon, filnavn, sha256, forrige) VALUES (@versjon, @filnavn, @sha256, @forrige);'
         )
     );
   }

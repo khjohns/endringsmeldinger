@@ -10,13 +10,9 @@ Vakten sammenlikner derfor HEAD med BASE i git, for hver mappe i MAPPER:
   versjon som er høyere enn hver versjon i BASE, ellers ville runneren nekte å
   anvende den på en base som har den høyeste;
 - ingen to filer i HEAD har samme versjon;
-- en ny fil i database/migrasjoner/ som heter …_tillegg.sql, bare legger til
-  (DL-U16, formene står i tilleggsregel.py);
 - en ny fil definerer ikke en prosedyre eller trigger, eller et annet objekt som har
   en fil i database/objekter/. Etter migrasjonene gir runneren basen teksten i filene
-  der og sletter det som ikke har fil og ikke er bundet (DL-U22);
-- fra FOERSTE_EKTE_SAK heter hver ny fil i database/migrasjoner/ …_tillegg.sql
-  eller …_fjerning.sql (DL-U16, `.claude/rules/database.md`).
+  der og sletter det som ikke har fil og ikke er bundet (DL-U22).
 
 Lokalt: python3 .github/scripts/migrasjonsvakt.py <BASE>, der BASE er tuppen
 av basegrenen uten endringene som skal prøves. Hvordan CI velger BASE, står i
@@ -28,8 +24,6 @@ import subprocess
 import sys
 from datetime import datetime
 
-import tilleggsregel
-
 MAPPER = ("database/migrasjoner",)
 FILNAVN = re.compile(r"^(\d{14})_[a-z0-9_]+\.sql$")
 OBJEKTER = "database/objekter"
@@ -37,9 +31,6 @@ DEFINISJON = re.compile(
     r"^\s*(?:CREATE(?:\s+OR\s+ALTER)?|ALTER)\s+(PROC(?:EDURE)?|FUNCTION|TRIGGER|VIEW)\s+([\w.\[\]]+)",
     re.MULTILINE | re.IGNORECASE,
 )
-# Den siste versjonen i database/migrasjoner/ før første ekte sak. None til den
-# er satt; da kontrolleres bare filene som er markert …_tillegg.sql (#1091).
-FOERSTE_EKTE_SAK: str | None = None
 
 
 def filer(ref: str, mappe: str) -> dict[str, str]:
@@ -84,21 +75,6 @@ def objekter_med_fil(mappe: str, navn: str) -> list[str]:
     ]
 
 
-def to_trinn(mappe: str, navn: str, versjon: str) -> list[str]:
-    """Det i den nye fila `navn` som bryter regelen om to trinn (DL-U16)."""
-    if navn.endswith("_tillegg.sql"):
-        return [
-            f"{mappe}/{navn} er markert som bare tillegg, men har {grunn}."
-            for grunn in tilleggsregel.kontroller(innhold(mappe, navn))
-        ]
-    if FOERSTE_EKTE_SAK and versjon > FOERSTE_EKTE_SAK and not navn.endswith("_fjerning.sql"):
-        return [(
-            f"{mappe}/{navn} kommer etter første ekte sak og skal hete …_tillegg.sql eller "
-            "…_fjerning.sql (DL-U16)."
-        )]
-    return []
-
-
 def kontroller(base: str, mappe: str) -> list[str]:
     for_ = filer(base, mappe)
     etter = filer("HEAD", mappe)
@@ -123,7 +99,6 @@ def kontroller(base: str, mappe: str) -> list[str]:
         versjoner.setdefault(versjon, []).append(navn)
         if not gyldig_tidspunkt(versjon):
             funn.append(f"{mappe}/{navn}: {versjon} er ikke et gyldig tidspunkt.")
-        funn.extend(to_trinn(mappe, navn, versjon))
         funn.extend(objekter_med_fil(mappe, navn))
         if versjon <= hoyeste:
             funn.append(

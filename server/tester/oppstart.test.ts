@@ -12,7 +12,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { lesMigrasjoner, type Anvendt, type Migrasjon } from '../migrering.ts';
 import { hindringer, migrasjonsavvik, rollebrudd, type Rollesvar } from '../oppstart.ts';
-import { opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import {
   opprettKjoeretid,
   slettAlle,
@@ -56,43 +56,19 @@ describe('migrasjonsavvik', () => {
     ]);
   });
 
-  it('en nyere anvendt migrasjon som bare legger til, er ingen hindring; en som ikke er markert, er det (DL-U16)', () => {
-    const [a, b] = ['20260101000000', '20260102000000'].map(fil);
-    const tillegg = {
-      versjon: '20260103000000',
-      filnavn: '20260103000000_ny_tillegg.sql',
-      sha256: 'b'.repeat(64),
-    };
-    const fjerning = { ...tillegg, filnavn: '20260103000000_ny_fjerning.sql' };
-    expect(migrasjonsavvik([anvendt(a), anvendt(b), tillegg], [a, b])).toEqual([]);
-    const bareMarkering = { ...tillegg, filnavn: '20260103000000_tillegg.sql' };
-    expect(migrasjonsavvik([anvendt(a), anvendt(b), bareMarkering], [a, b])).toEqual([]);
-    expect(migrasjonsavvik([anvendt(a), anvendt(b), fjerning], [a, b])).toEqual([
-      `${fjerning.filnavn} er anvendt, men finnes ikke i mappa.`,
+  it('en anvendt migrasjon mappa ikke har, stopper når den kommer foran en fil i mappa (DL-U16)', () => {
+    const [a, b, c] = ['20260101000000', '20260102000000', '20260103000000'].map(fil);
+    const mangler = { ...anvendt(b), forrige: a.versjon };
+    expect(migrasjonsavvik([anvendt(a), mangler, anvendt(c)], [a, c])).toEqual([
+      `${b.filnavn} er anvendt, men finnes ikke i mappa.`,
     ]);
   });
 
-  it('en anvendt migrasjon med bare tillegg som mappa ikke har, stopper når den kommer foran en fil i mappa (DL-U16)', () => {
-    const [a, c] = ['20260101000000', '20260103000000'].map(fil);
-    const tillegg = {
-      versjon: '20260102000000',
-      filnavn: '20260102000000_ny_tillegg.sql',
-      sha256: 'b'.repeat(64),
-    };
-    expect(migrasjonsavvik([anvendt(a), tillegg, anvendt(c)], [a, c])).toEqual([
-      `${tillegg.filnavn} er anvendt og bare legger til, men finnes ikke i mappa og kommer foran ${c.versjon}.`,
-    ]);
-  });
-
-  it('en fil som ikke er anvendt og kommer foran en anvendt migrasjon med bare tillegg, stopper (DL-U16)', () => {
-    const [a, b] = ['20260101000000', '20260102000000'].map(fil);
-    const tillegg = {
-      versjon: '20260103000000',
-      filnavn: '20260103000000_ny_tillegg.sql',
-      sha256: 'b'.repeat(64),
-    };
-    expect(migrasjonsavvik([anvendt(a), tillegg], [a, b])).toEqual([
-      `${b.filnavn} er ikke anvendt og kommer foran ${tillegg.versjon}, som er anvendt.`,
+  it('en fil som ikke er anvendt, stopper når den kommer foran en nyere migrasjon mappa ikke har (DL-U16)', () => {
+    const [a, b, c] = ['20260101000000', '20260102000000', '20260103000000'].map(fil);
+    const nyere = { ...anvendt(c), forrige: a.versjon };
+    expect(migrasjonsavvik([anvendt(a), nyere], [a, b])).toEqual([
+      `${b.filnavn} er ikke anvendt og kommer foran ${c.versjon}, som er anvendt.`,
     ]);
   });
 
@@ -154,7 +130,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hindringene mot en migrert base', () => 
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('oppstart');
+    base = await kopierMigrertTestbase('oppstart');
     kjoeretid = await opprettKjoeretid(base, { maks: 1 });
   }, 240_000);
   afterAll(() => slettAlle(kjoeretid, base), 60_000);
@@ -261,15 +237,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hindringene mot en migrert base', () => 
   );
 
   it.each([
-    ['bare legger til, kan forrige utgivelse starte', '29991231235958_ny_tillegg.sql', []],
+    ['én utgivelse nyere, kan serveren starte', () => lesMigrasjoner().at(-1)!.versjon, []],
     [
-      'ikke er markert som tillegg, stopper oppstarten',
-      '29991231235958_ny.sql',
-      ['29991231235958_ny.sql er anvendt, men finnes ikke i mappa.'],
+      'to utgivelser nyere, stopper oppstarten',
+      () => '29991231235957',
+      ['29991231235958_ny.sql er anvendt mer enn én utgivelse etter filene i mappa.'],
     ],
-  ])('når basen har en nyere migrasjon som %s (DL-U16)', async (_, filnavn, forventet) => {
-    const rad = `INSERT koe_migrering.historikk (versjon, filnavn, sha256)
-        VALUES (N'29991231235958', N'${filnavn}', REPLICATE(N'a', 64));`;
+  ])('når basen er %s (DL-U16)', async (_, forrige, forventet) => {
+    const rad = `INSERT koe_migrering.historikk (versjon, filnavn, sha256, forrige)
+        VALUES (N'29991231235958', N'29991231235958_ny.sql', REPLICATE(N'a', 64), N'${forrige()}');`;
     await base.pool.request().batch(rad);
     try {
       expect(await hindringer(kjoeretid.pool, lesMigrasjoner())).toEqual(forventet);

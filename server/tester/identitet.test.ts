@@ -10,7 +10,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CATENDA } from '../catenda.ts';
-import { opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { kopierMigrertTestbase } from './sqlserver_migrert.ts';
 import { feilnummer, sql, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
 const IKKE_NORMALISERT = 52022;
@@ -23,7 +23,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
   let base: Testbase;
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('identitet', { maks: 24 });
+    base = await kopierMigrertTestbase('identitet', { maks: 24 });
     await base.pool.request().batch(`
       CREATE USER koe_runtime_prove WITHOUT LOGIN;
       ALTER ROLE koe_runtime ADD MEMBER koe_runtime_prove;`);

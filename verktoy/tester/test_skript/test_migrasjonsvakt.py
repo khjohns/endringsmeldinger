@@ -163,17 +163,3 @@ def test_ny_fil_med_feil_form_feiler(repo):
     sti, base = repo
     _skriv(sti, {f"{MSSQL}/20261020120000-D.sql": "SELECT 1;\n"})
     _feiler_med(_kjor(sti, base), "har ikke formen ÅÅÅÅMMDDTTMMSS_navn.sql")
-
-
-def test_ny_tilleggsmigrasjon_som_bare_legger_til_passerer(repo):
-    sti, base = repo
-    _skriv(sti, {f"{MSSQL}/20261020120000_d_tillegg.sql": "CREATE TABLE d (x int);\n"})
-    svar = _kjor(sti, base)
-    assert svar.returncode == 0, svar.stdout + svar.stderr
-
-
-def test_ny_tilleggsmigrasjon_som_fjerner_feiler(repo):
-    """DL-U16: en fil markert …_tillegg.sql kan være anvendt når forrige utgivelse starter."""
-    sti, base = repo
-    _skriv(sti, {f"{MSSQL}/20261020120000_d_tillegg.sql": "DROP TABLE b;\n"})
-    _feiler_med(_kjor(sti, base), f"{MSSQL}/20261020120000_d_tillegg.sql er markert som bare tillegg, men har DROP")

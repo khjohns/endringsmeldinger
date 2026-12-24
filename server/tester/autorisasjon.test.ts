@@ -40,7 +40,7 @@ import { FORSOEK_VED_UAVKLART, type Medlem as Medlemsrad } from '../medlemskap.t
 import {
   catendaBruker,
   iTransaksjon,
-  opprettMigrertTestbase,
+  kopierMigrertTestbase,
   settInn,
 } from './sqlserver_migrert.ts';
 import {
@@ -126,7 +126,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('autorisasjon', { maks: 8 });
+    base = await kopierMigrertTestbase('autorisasjon', { maks: 8 });
     kjoeretid = await opprettKjoeretid(base, { maks: 4 });
   }, 240_000);
   afterAll(() => slettAlle(kjoeretid, base), 60_000);

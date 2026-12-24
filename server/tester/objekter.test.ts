@@ -11,7 +11,7 @@ import { lesMigrasjoner, migrer } from '../migrering.ts';
 import { lesObjekter, type Objekt } from '../objekter.ts';
 import { modultekst } from '../sqlleser.ts';
 import { slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
-import { katalog, kopierMigrertTestbase } from './sqlserver_migrert.ts';
+import { katalog, opprettMigrertTestbase } from './sqlserver_migrert.ts';
 
 /** `lesObjekter` over en mappe med `filer`. */
 function les(filer: Record<string, string>): Objekt[] {
@@ -88,7 +88,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
   const med = (endret: Objekt) => objekter.map((o) => (o.navn === endret.navn ? endret : o));
 
   beforeAll(async () => {
-    base = await kopierMigrertTestbase('objekter', { maks: 4 });
+    base = await opprettMigrertTestbase('objekter', { maks: 4 });
   }, 480_000);
   afterAll(async () => {
     if (base) await slettAlle(base);
@@ -201,8 +201,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('objektene i basen', () => {
 
   it('en eldre versjon legger ikke sin tekst i en base med en nyere migrasjon (DL-U22)', async () => {
     await base.pool.request().query(
-      `INSERT koe_migrering.historikk (versjon, filnavn, sha256)
-       VALUES ('20990101000000', N'20990101000000_senere_tillegg.sql', REPLICATE('0', 64))`
+      `INSERT koe_migrering.historikk (versjon, filnavn, sha256, forrige)
+       VALUES ('20990101000000', N'20990101000000_senere.sql', REPLICATE('0', 64), '${migrasjoner.at(-1)!.versjon}')`
     );
     const eldre = { ...LEST, modul: LEST.modul.replace('ORDER BY versjon', '') };
     expect(await migrer(base.pool, migrasjoner, med(eldre))).toEqual([]);

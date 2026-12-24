@@ -181,7 +181,7 @@ def test_et_navn_etter_ordet_code_vises_ikke():
 @pytest.mark.parametrize(
     ("aarsak", "vist"),
     [
-        (f"{FIL} er anvendt og bare legger til, men finnes ikke i mappa og kommer foran 20270102120000.", None),
+        (f"{FIL} er anvendt mer enn én utgivelse etter filene i mappa.", None),
         ("Migreringen stoppet utenfor en fil: Fikk ikke applåsen for migreringen på 60 s.", "Fikk ikke applåsen for migreringen på 60 s."),
         (f"Runneren kjøres som {GRUPPE}, ikke som databaseeieren dbo.", "ikke som databaseeieren dbo."),
     ],
