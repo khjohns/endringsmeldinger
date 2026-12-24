@@ -128,8 +128,8 @@ export interface Jobbavhengigheter {
   datalag: Pool;
   catenda: Topicoppretter;
   dokumenter: Dokumentleverandoer;
-  /** Oppslagene for behandlingen av innboksen (W-1b.1, #819). Uten dem behandles den ikke. */
-  innboks?: Innboksoppslag;
+  /** Oppslagene for innboksen (W-1b.1, #819) og kommentarene på topicen. */
+  innboks: Innboksoppslag;
   /** Lenken til et brev i biblioteket i Catenda, for kommentaren (K1 i #1444). Uten den lenker ikke tittelen. */
   dokumentlenke?: Dokumentlenke;
   /** Adressen til saken i appen, for beskrivelsen i topicen (#741 punkt 15). */
@@ -321,16 +321,17 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
   const forny = () =>
     lease().input('leasetid_sekunder', sql.Int, LEASETID_S).execute('koe_api.forny_lease');
   const gjoer = async (foerEndring: () => void) => {
+    const forsoek = { kvitter, foerEndring };
     switch (jobb.jobbtype) {
       case 'catenda_topic':
-        await lagTopic(avh, jobb, { kvitter, foerEndring });
+        await lagTopic(avh, jobb, forsoek);
         break;
       case 'levering':
-        await lever(avh.dokumenter, jobb, leveringslager(lease, { kvitter, foerEndring }));
+        await lever(avh.dokumenter, jobb, leveringslager(lease, forsoek));
         loggInfo('Jobben leverte brevet og vedleggene til topicen', undefined);
         break;
       case 'brevkommentar':
-        await kommenterBrevet(avh, jobb, { kvitter, foerEndring });
+        await kommenterBrevet(avh, jobb, forsoek);
         loggInfo('Jobben skrev kommentaren om brevet på topicen', undefined);
         break;
       default:
@@ -400,7 +401,6 @@ export const FORSOEK_UTEN_TOPIC = 10;
  * `koe_api.start_innkommende_paa_nytt`.
  */
 export async function behandleEnHendelse(avh: Jobbavhengigheter): Promise<boolean> {
-  if (!avh.innboks) return false;
   return medInnboksleasen(avh.datalag, async () => {
     const rad = await nesteInnkommende(avh.datalag, avh.klokke?.());
     if (!rad) return false;
@@ -416,7 +416,7 @@ async function utfoerHendelse(avh: Jobbavhengigheter, rad: Innkommende): Promise
   let behandling: Behandling;
   const sted: Partial<Behandling> = {};
   try {
-    behandling = await behandle({ datalag: avh.datalag, catenda: avh.innboks! }, rad, sted);
+    behandling = await behandle({ datalag: avh.datalag, catenda: avh.innboks }, rad, sted);
   } catch (feil) {
     // Etter et usikkert utfall kan saken være lagret; et nytt forsøk med samme kommando-ID
     // finner den i kvitteringen.
@@ -487,13 +487,11 @@ const feilmelding = (feil: unknown) =>
 
 /**
  * Skriver kommentaren for det eldste utfallet som skal ha en, og kvitterer den (W-1b.2,
- * #819). Sann når et utfall ble prøvd. Kommentarene på topicen leses først, og har
- * integrasjonen skrevet teksten der alt, kvitteres den kommentaren (#972). Da gir et nytt forsøk etter et tapt svar, eller to
- * hendelser for samme topic og utfall, én kommentar. Feiler et steg, lagres forsøket, og
- * utfallet venter før neste forsøk, som i `behandleEnHendelse`.
+ * #819). Sann når et utfall ble prøvd. To hendelser for samme topic og utfall gir én kommentar
+ * (`skrivEnGang`). Feiler et steg, lagres forsøket, og utfallet venter før neste forsøk, som i
+ * `behandleEnHendelse`.
  */
 export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean> {
-  if (!avh.innboks) return false;
   return medInnboksleasen(avh.datalag, async (foerEndring) => {
     const rad = await nesteKommentar(avh.datalag, avh.klokke?.());
     if (!rad) return false;
@@ -558,7 +556,7 @@ async function utfoerKommentar(
   try {
     if (!tekst) throw new Error(`Utfallet ${rad.utfall} har ingen kommentar`);
     const id = await skrivEnGang(
-      avh.innboks!,
+      avh.innboks,
       rad.catenda_board_id,
       rad.catenda_topic_id,
       tekst,
@@ -635,7 +633,6 @@ function leveringslager(lease: () => sql.Request, forsoek: Forsoek): Leveringsla
  * skrev.
  */
 async function kommenterBrevet(avh: Jobbavhengigheter, jobb: Jobbrad, forsoek: Forsoek) {
-  if (!avh.innboks) throw new UgjennomfoerbarJobb('Kjøreren har ikke tilgang til kommentarene');
   const oppdrag = JSON.parse(jobb.oppdrag!) as Record<string, unknown> & { maal: Dokumentmaal };
   const tekst = brevkommentartekst(
     oppdrag,

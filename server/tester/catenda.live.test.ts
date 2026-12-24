@@ -35,6 +35,7 @@ import {
   CatendaOAuth,
   CatendaUtilgjengelig,
   dokumentleverandoer,
+  innboksintegrasjon,
   topicoppretter,
   grunnadresse,
   sammenlignbarDokumentId,
@@ -605,7 +606,8 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         kjoerEnJobb({
           datalag: o.datalag.kjoeretid.pool,
           ...medPrefiks(),
-          saksadresse: () => 'live-test (#902)',
+          innboks: innboksintegrasjon(integrasjon),
+          saksadresse: () => 'https://app.example.no/live-test',
           logg,
         });
 
@@ -683,6 +685,20 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         ).recordset;
         expect(forsoek).toEqual([{ utfall: 'utfoert', tilstand: 'utfoert' }]);
         expect(oppdrag.find((x) => x.event_id === brev.event_id)?.levert).not.toBeNull();
+
+        // Kommentaren om brevet er en egen jobb (#3436).
+        expect(await kjoer(), meldinger.join('\n')).toBe(true);
+        const [{ kommentar }] = (
+          await somKjoerer<{ kommentar: string }>(
+            `SELECT k.catenda_id AS kommentar FROM koe.leveringskvittering k
+               JOIN koe.leveringsoppdrag o ON o.id = k.leveringsoppdrag_id
+              WHERE o.sak_id = @sak AND k.operasjon = N'kommentar'`,
+            { sak: sakId }
+          )
+        ).recordset;
+        expect((await oauth.kommentarer(board, topicId, token)).map((k) => k.id)).toEqual([
+          kommentar,
+        ]);
         expect(await kjoer()).toBe(false);
       }, 120_000);
 
@@ -760,6 +776,8 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
           )
         ).recordset;
         expect(forsoek.at(-1)).toEqual({ utfall: 'utfoert', tilstand: 'utfoert' });
+        // Kommentaren om registreringen.
+        expect(await kjoer(), meldinger.join('\n')).toBe(true);
         expect(await kjoer()).toBe(false);
       }, 120_000);
     });

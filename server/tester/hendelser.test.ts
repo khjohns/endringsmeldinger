@@ -1889,16 +1889,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       await settBoard(board);
     }
   });
-
-  it('uten oppslagene for innboksen behandler løkka den ikke', async () => {
-    await mottaHendelse(
-      avh.datalag,
-      { id: randomUUID(), type: 'issue.created' },
-      JSON.stringify(kropp(randomUUID()))
-    );
-    expect(await behandleEnHendelse({ ...avh, innboks: undefined })).toBe(false);
-    expect(await behandleEnHendelse(avh)).toBe(true);
-  });
 });
 
 describe('tegnITittelen (#1138)', () => {

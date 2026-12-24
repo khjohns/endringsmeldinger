@@ -18,6 +18,7 @@ import {
   VarigCatendaavvik,
   type Brevdokument,
   type Dokumentleverandoer,
+  type Innboksoppslag,
   type Dokumentmaal,
   type Topicoppretter,
 } from '../catenda.ts';
@@ -171,6 +172,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
       datalag: o.datalag.kjoeretid.pool,
       catenda: { finnTopic: async () => null, opprettTopic: async () => topic },
       dokumenter: catenda,
+      innboks: {} as Innboksoppslag,
       saksadresse: () => 'x',
       logg,
     });
@@ -1492,6 +1494,7 @@ describe('kjøreren og en jobbtype den ikke kjenner (#778)', () => {
       await kjoerEnJobb({
         datalag,
         catenda: { finnTopic: ikkeKall, opprettTopic: ikkeKall },
+        innboks: {} as Innboksoppslag,
         dokumenter: {
           finnMappe: ikkeKall,
           opprettMappe: ikkeKall,
@@ -1566,6 +1569,7 @@ describe('kjøreren og feil fra basen (#795)', () => {
     await kjoerEnJobb({
       datalag,
       catenda: { finnTopic: ikkeKall, opprettTopic: ikkeKall },
+      innboks: {} as Innboksoppslag,
       dokumenter: {
         finnMappe: ikkeKall,
         opprettMappe: ikkeKall,
@@ -1671,6 +1675,7 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
           opprettDokumentreferanse: async () => 'referanse',
           ...tillegg.dokumenter,
         },
+        innboks: {} as Innboksoppslag,
         saksadresse: () => 'x',
         logg: { info() {}, warn() {}, error() {} },
       });

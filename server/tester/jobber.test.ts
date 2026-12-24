@@ -19,6 +19,7 @@ import {
   merkEndring,
   topicoppretter,
   UsikkertCatendautfall,
+  type Innboksoppslag,
   type NyTopic,
 } from '../catenda.ts';
 import { transaksjon } from '../datalag.ts';
@@ -144,6 +145,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         },
       },
       dokumenter: utenDokumenter,
+      innboks: {} as Innboksoppslag,
       saksadresse: (p, s) => `https://app.example.no/${p}/${s}/kjerne`,
       logg: mottaker,
     });
@@ -665,6 +667,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         datalag,
         catenda,
         dokumenter: utenDokumenter,
+        innboks: {} as Innboksoppslag,
         saksadresse: (p, s) => `https://app.example.no/${p}/${s}/kjerne`,
         logg,
       });
@@ -1022,6 +1025,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
           opprettTopic: async () => ({ guid: 'ubrukt', nummer: TOPICNUMMER }),
         },
         dokumenter: utenDokumenter,
+        innboks: {} as Innboksoppslag,
         saksadresse: () => 'x',
         logg: {
           ...logg,
@@ -1071,6 +1075,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
           opprettTopic: async () => ({ guid: await svar(), nummer: TOPICNUMMER }),
         },
         dokumenter: utenDokumenter,
+        innboks: {} as Innboksoppslag,
         saksadresse: () => 'x',
         logg,
       },

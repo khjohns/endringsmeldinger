@@ -209,10 +209,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
 
   it('brevet får én kommentar med tittelen som lenke til dokumentet, avsenderen og saken som lenke, først når leveringen er utført (K1 i #1444)', async () => {
     const { sakId, topic } = await sakMedBrev();
-    // Leveringen først: kommentaren er ikke klar før den er utført.
-    expect(await kjoerEnJobb(avh())).toBe(true);
+    await somJobbkjoerer(
+      o,
+      `UPDATE koe.jobb SET neste_forsoek = DATEADD(hour, 1, SYSUTCDATETIME())
+        WHERE sak_id = @sak AND jobbtype = N'levering'`,
+      { sak: sakId }
+    );
+    expect(await kjoerEnJobb(avh())).toBe(false);
     expect(kommentarerPaa(topic)).toEqual([]);
 
+    await provIgjenNaa(sakId);
     await kjoerAlle();
     const [kommentar, ...flere] = kommentarerPaa(topic);
     expect(flere).toEqual([]);
