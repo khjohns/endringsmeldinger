@@ -3,7 +3,7 @@
  * utkast i CLAUDE.md: fail-closed når brukeren, prosjektet eller siden er ukjent.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { merkInnlogget, UTKASTFORMAT, utkastlager } from '../lagredeutkast';
+import { foelgInnlogget, merkInnlogget, UTKASTFORMAT, utkastlager } from '../lagredeutkast';
 
 interface Utkast {
   id: string;
@@ -150,4 +150,23 @@ it('uten tilgang til lagringen virker skjemaet som før', () => {
   });
   expect(() => l.lagre([x('1', 'Riving')])).not.toThrow();
   expect(l.les()).toEqual([]);
+});
+
+it('fanen til den forrige brukeren får beskjed når en annen logger inn, og bare da', () => {
+  const annen = vi.fn();
+  const slutt = foelgInnlogget('bruker-a', annen);
+  const loggInn = (bruker: string) => {
+    merkInnlogget(bruker);
+    melde('sak:innlogget');
+  };
+  loggInn('bruker-a');
+  melde('sak:utkast:x');
+  localStorage.clear();
+  melde('sak:innlogget');
+  expect(annen).not.toHaveBeenCalled();
+  loggInn('bruker-b');
+  expect(annen).toHaveBeenCalledOnce();
+  slutt();
+  loggInn('bruker-c');
+  expect(annen).toHaveBeenCalledOnce();
 });

@@ -61,6 +61,8 @@ export interface UtkastAv<A extends Art> {
   valg: Utkastvalg[A];
   /** Korrespondansen kravet eller svaret legges til fra (OV-U80, #3334). */
   lagtTil?: Lagttilvalg;
+  /** Saken utkastet sist fulgte. En fane med en eldre sak endrer det ikke. */
+  saksversjon?: number;
   /** Brevet som er sendt uten at utfallet er kjent. */
   sendes?: SendtBrev;
 }

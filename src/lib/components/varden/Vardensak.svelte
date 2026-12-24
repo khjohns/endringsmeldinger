@@ -147,6 +147,7 @@
     sendtBrevet,
     skalLagres,
     type Art,
+    type SendtBrev,
     type Skjemaart,
     type Utkast,
     type UtkastAv,
@@ -451,6 +452,7 @@
       id: crypto.randomUUID(),
       art,
       valg,
+      saksversjon: u?.versjon,
     } as Utkast);
     return utkastene[0] as UtkastAv<A>;
   }
@@ -496,11 +498,12 @@
 
   /**
    * Utkastet følger svaret eller kravet som gjelder i sporet nå. Det parten har fylt ut, står
-   * (svarene på spørsmål 52 og 53 i #1065).
+   * (svarene på spørsmål 52 og 53 i #1065). Et utkast som følger en nyere sak i en annen fane, står.
    */
   function foelgSaken(x: Utkast) {
+    if (!u || (x.saksversjon ?? 0) > u.versjon) return;
+    x.saksversjon = u.versjon;
     if (erSvar(x)) oppdaterErstatter(x);
-    if (!u) return;
     const sendt = x.lagtTil?.korrespondanse.dato || null;
     if (x.art === 'vederlagssvar') foelgVederlagskravet(x.valg, u, sendt);
     if (x.art === 'fristsvar') foelgFristkravet(x.valg, u, sendt);
@@ -894,10 +897,13 @@
     };
   });
 
+  /** Brevet i utkastet, sendt før uten at utfallet ble kjent. */
+  let sendtFoer: SendtBrev | undefined;
   /** Brevet kan bli lagret uten at svaret kommer fram, også når siden lastes på nytt imens. */
   function sendingenStarter(k: Kontroll) {
     sendes = k;
     const x = utkastet(k.utkast);
+    sendtFoer = x?.sendes;
     if (x && u) x.sendes = sendtBrevet(x, k, u.versjon);
   }
 
@@ -905,7 +911,14 @@
   function sendingenErFerdig(k: Kontroll) {
     sendes = null;
     const x = utkastet(k.utkast);
-    if (x && !kjernesak.usikkertUtfall) x.sendes = undefined;
+    if (x && !kjernesak.usikkertUtfall) {
+      // Avvist fordi det første forsøket ble lagret likevel.
+      if (kjernesak.feil && sendtFoer && erLagret(x, sendtFoer, kjernesak.journal)) {
+        kjernesak.fjernFeil();
+        return sendt(k);
+      }
+      x.sendes = undefined;
+    }
     const iBrevet = arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (kjernesak.feil && !iBrevet) melding = { tekst: kjernesak.feil, art: 'feil' };
   }
@@ -914,6 +927,12 @@
     // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
     if (x.art === 'fristkrav' && type === 'send_varsel') etterFristvarselet(x);
     else fjern(x);
+  }
+
+  /** Utkastet er borte når brevet står i saken, og følger ellers saken. */
+  function oppdater(x: Utkast) {
+    if (x.sendes && erLagret(x, x.sendes, kjernesak.journal)) brevetErSendt(x, x.sendes.type);
+    else foelgSaken(x);
   }
 
   function sendt(k: Kontroll) {
@@ -1172,7 +1191,7 @@
   const skjemalista: Skjema<Skjemaart>[] = Object.values(skjemaene) as never;
   // Utkastene hentes når saken er lastet første gang, før skjemaet som åpnes av seg selv.
   $effect.pre(() => {
-    const { journal, part } = kjernesak;
+    const { part } = kjernesak;
     if (lager !== undefined || !u || !part) return;
     untrack(() => {
       const nytt = utkastlager?.(part) ?? null;
@@ -1180,8 +1199,7 @@
       for (const x of [...utkastene]) {
         vedleggene.gjenoppta(x);
         try {
-          if (x.sendes && erLagret(x, x.sendes, journal)) brevetErSendt(x, x.sendes.type);
-          else foelgSaken(medTomOpplasting(x));
+          oppdater(medTomOpplasting(x));
         } catch (e) {
           // Et utkast med ødelagt innhold hindrer ikke resten av saken.
           console.error(e);
@@ -1210,6 +1228,7 @@
       medTomOpplasting(utkast);
       if (naa) Object.assign(naa, utkast);
       else utkastene.push(utkast);
+      oppdater(utkastet(id)!);
     })
   );
   $effect(() => lager?.lagre($state.snapshot(utkastene.filter(skalLagres)) as Utkast[]));
@@ -1235,7 +1254,7 @@
     void sendes;
     void leggesTil;
     untrack(() => {
-      for (const x of utkastene) if (!erLaast(x)) foelgSaken(x);
+      for (const x of [...utkastene]) if (!erLaast(x)) oppdater(x);
     });
   });
   /** Skjemaet for utkastet kan åpnes nå. Ellers viser siden hvorfor det ikke kan sendes. */

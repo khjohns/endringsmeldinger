@@ -59,6 +59,18 @@ export function merkInnlogget(brukerId: string) {
   }
 }
 
+/**
+ * Kaller `naar` når en annen enn `brukerId` logger inn i en annen fane. Fanen har da utkastet til
+ * `brukerId` på skjermen, men sesjonen til den andre. Gir funksjonen som slutter å følge med.
+ */
+export function foelgInnlogget(brukerId: string, naar: () => void): () => void {
+  const endret = ({ key, newValue }: StorageEvent) => {
+    if (key === INNLOGGET && newValue !== null && newValue !== brukerId) naar();
+  };
+  addEventListener('storage', endret);
+  return () => removeEventListener('storage', endret);
+}
+
 /** Lageret for brukeren i saken, eller `null` når det ikke er kjent hvem eller hvor det er. */
 export function utkastlager<T extends { id: string }>(
   brukerId: string | null | undefined,

@@ -230,6 +230,45 @@ describe('et utkast som er sendt, er borte', () => {
   });
 });
 
+it('kravet sendes ikke på nytt når det første forsøket ble lagret etter en ny lasting', async () => {
+  const d = demoen();
+  let lagreDetFoerste = async () => {};
+  const uteblir: Oppsett['send'] = async (...a) => {
+    lagreDetFoerste = async () => void (await d.send(...a));
+    throw new ApiError(0, NETTFEIL);
+  };
+  const foerste = await aapne(fraDemoen(d, 'TE', uteblir), 'vederlag');
+  await fyllUtKravet();
+  await sendBrevet();
+  await waitFor(() => expect(foerste.feil).toMatch(/usikkert/));
+  const kjernesak = await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  await trykk(FORTSETT);
+  await lagreDetFoerste();
+  const versjonen = kjernesak.versjon! + 1;
+  await sendBrevet();
+  expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
+  expect(harUtkast()).toBe(false);
+  expect(kjernesak.versjon).toBe(versjonen);
+});
+
+it('utkastet er borte når saken hentes på nytt med brevet i', async () => {
+  const d = demoen();
+  let lagreDetFoerste = async () => {};
+  const uteblir: Oppsett['send'] = async (...a) => {
+    lagreDetFoerste = async () => void (await d.send(...a));
+    throw new ApiError(0, NETTFEIL);
+  };
+  const foerste = await aapne(fraDemoen(d, 'TE', uteblir), 'vederlag');
+  await fyllUtKravet();
+  await sendBrevet();
+  await waitFor(() => expect(foerste.feil).toMatch(/usikkert/));
+  const kjernesak = await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  expect(harUtkast()).toBe(true);
+  await lagreDetFoerste();
+  await kjernesak.last();
+  await waitFor(() => expect(harUtkast()).toBe(false));
+});
+
 describe('byggherrens svar når kravet er endret mens siden var lukket (U-9 i BF-55)', () => {
   const post = kravposterI(utledJournal(medVederlag, KJERNE).spor.vederlag.gjeldendeKrav!)[0]!;
   const nyttKrav = skrevet(medVederlag, 'TE', {
@@ -286,6 +325,43 @@ describe('byggherrens svar når kravet er endret mens siden var lukket (U-9 i BF
     await aapne(oppsett(nyttKrav), 'vederlag');
     await trykk(FORTSETT);
     expect(hele()).toBeChecked();
+  });
+
+  /** Utkastet slik fanen med `journal` lagrer det når byggherren velger «Hele». */
+  async function heleIFanenMed(journal: typeof medVederlag) {
+    localStorage.clear();
+    await aapne(oppsett(journal), 'vederlag');
+    await trykk('Svar på kravet');
+    await fireEvent.click(hele());
+    return waitFor(() => {
+      const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+      const newValue = localStorage.getItem(key)!;
+      expect(newValue).toMatch(/"beloep":"hele"/);
+      return { key, newValue };
+    });
+  }
+
+  it('må byggherren velge «Hele» på nytt når det er valgt i en fane med det gamle kravet', async () => {
+    const fraGammelFane = await heleIFanenMed(medVederlag);
+    await aapne(oppsett(nyttKrav), 'vederlag');
+    await trykk(FORTSETT);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    dispatchEvent(new StorageEvent('storage', fraGammelFane));
+    await waitFor(() => expect(localStorage.getItem(fraGammelFane.key)).not.toMatch(/"hele"/));
+    expect(hele()).not.toBeChecked();
+    expect(screen.getByText(/siden du begynte på svaret/)).toBeVisible();
+  });
+
+  it('en fane med det gamle kravet endrer ikke svaret på det nye', async () => {
+    const fraNyFane = await heleIFanenMed(nyttKrav);
+    localStorage.clear();
+    await aapne(oppsett(medVederlag), 'vederlag');
+    localStorage.setItem(fraNyFane.key, fraNyFane.newValue);
+    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    dispatchEvent(new StorageEvent('storage', fraNyFane));
+    await waitFor(() => expect(harUtkast()).toBe(true));
+    await new Promise((ferdig) => setTimeout(ferdig, 20));
+    expect(localStorage.getItem(fraNyFane.key)).toBe(fraNyFane.newValue);
   });
 });
 
