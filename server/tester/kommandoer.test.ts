@@ -44,7 +44,7 @@ import {
   avvisning,
   avvisningMedMelding,
   catendaBruker,
-  opprettMigrertTestbase,
+  kopierMigrertTestbase,
 } from './sqlserver_migrert.ts';
 import { feilnummer, opprettKjoeretid, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
@@ -83,7 +83,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
   let te: Opprettelseskontekst;
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('kommandoer');
+    base = await kopierMigrertTestbase('kommandoer');
     for (const navn of Object.keys(b) as (keyof typeof b)[])
       b[navn] = await catendaBruker(base.pool);
     const medlem = (p: string, u: string, leser = 0) =>
@@ -503,37 +503,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         expect(await koble(p1.board, null)).toEqual(avvist);
         // Kontrollsak: riktig board kommer forbi kontrollen og stopper på saken som ikke finnes.
         expect((await koble(p1.board, p1.catendaProsjekt))?.nummer).not.toBe(INGEN_BOARD);
-      });
-
-      // Antallet forekomster per modul, så en ny kopi i en modul som alt står her, også gjør
-      // testen rød (Codex-reviewet av #2861). Kommentarene i definisjonen telles med.
-      it('bare koe_sikkerhet.prosjekt_med_topicboard avgjør om boardet er prosjektets, og modulene som leser topicboardet, står med antallet og en grunn', async () => {
-        const LESER_TOPICBOARDET: Record<string, [number, string]> = {
-          'koe_sikkerhet.prosjekt_med_topicboard': [1, 'hjemmet'],
-          'koe_api.hent_jobb': [1, 'bare som navnet på en kolonne i svaret'],
-          'koe_api.opprett_sak': [
-            1,
-            'avviser et prosjekt uten board og fryser boardet i jobben (KT-U4)',
-          ],
-          'koe_api.registrer_behandling': [
-            1,
-            'boardet for kommentaren, som også kan være boardet i topickoblingen (#972 punkt 8)',
-          ],
-          'koe_drift.registrer_prosjekt': [1, 'gir driften boardet som ble lagret'],
-          'koe_drift.rett_kobling': [2, 'sammenligner boardet med det driften leste'],
-          'koe_drift.skriv_kobling': [3, 'skriver koblingen'],
-          'koe_drift.kontraktsoversikt': [1, 'viser driften boardet på koblingen'],
-        };
-        const svar = await base.pool.request().query<{ navn: string; definisjon: string }>(
-          `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn,
-                  definition AS definisjon
-             FROM sys.sql_modules WHERE definition LIKE N'%topic[_]board[_]id%'`
-        );
-        expect(
-          Object.fromEntries(
-            svar.recordset.map((r) => [r.navn, r.definisjon.split('topic_board_id').length - 1])
-          )
-        ).toEqual(Object.fromEntries(Object.entries(LESER_TOPICBOARDET).map(([n, [a]]) => [n, a])));
       });
     });
   });

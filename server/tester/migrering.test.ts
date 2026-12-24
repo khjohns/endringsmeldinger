@@ -190,6 +190,24 @@ describe('kontrollen mot historikken', () => {
     expect(vurder([anvendt(fil('20260101000000'))], []).funn).toHaveLength(1);
   });
 
+  it.each([
+    ['basen sto på den siste av filene', '20260102000000', []],
+    [
+      'basen sto på en nyere migrasjon',
+      '20260103000000',
+      ['20260104000000_a.sql er anvendt mer enn én utgivelse etter filene i mappa.'],
+    ],
+    [
+      'det ikke er kjent hvor basen sto',
+      null,
+      ['20260104000000_a.sql er anvendt, men finnes ikke i mappa.'],
+    ],
+  ])('en nyere migrasjon anvendt da %s (DL-U16)', (_, forrige, funn) => {
+    const [a, b, ny] = [fil('20260101000000'), fil('20260102000000'), fil('20260104000000')];
+    const historikk = [anvendt(a), anvendt(b), { ...anvendt(ny), forrige }];
+    expect(vurder(historikk, [a, b]).funn).toEqual(funn);
+  });
+
   it('avviser en ny fil foran en anvendt', () => {
     const [a, b] = [fil('20260101000000'), fil('20260102000000')];
     expect(vurder([anvendt(b)], [a, b]).funn).toEqual([
@@ -418,8 +436,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('runneren mot SQL Server', () => {
     expect(feil).toBeInstanceOf(MigreringAvvist);
     expect((feil as Error).message).toBe(
       `${A}, sats 1: satsen avsluttet eller åpnet en transaksjon (@@TRANCOUNT 1). ` +
-        'Runneren anvender hver fil i sin egen transaksjon. Ingenting fra fila er lagret. ' +
-        'Anvendt i denne kjøringen: ingen.'
+        'Runneren anvender alt i én transaksjon. Ingenting er lagret.'
     );
     expect(await aapneTransaksjoner()).toBe(0);
     expect(await tabeller()).toEqual([]);
@@ -432,7 +449,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('runneren mot SQL Server', () => {
       [B]: 'CREATE TABLE dbo.prove_b (id int NOT NULL);',
     });
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-      /^20260101000000_a\.sql, sats 1: .*Fila committet runnerens transaksjon, så det den gjorde før COMMIT, er lagret uten historikkrad\. Anvendt i denne kjøringen: ingen\.$/
+      /^20260101000000_a\.sql, sats 1: .*Fila committet runnerens transaksjon, så det som er gjort før COMMIT, er lagret uten historikkraden for fila\.$/
     );
     expect(await tabeller()).toEqual(['prove_a']);
     expect(await historikk()).toEqual([]);
@@ -441,7 +458,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('runneren mot SQL Server', () => {
   it('sier at ingenting er lagret når en sats feiler uten COMMIT', async () => {
     const m = mappe({ [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);\nSELECT 1/0;' });
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-      /^20260101000000_a\.sql, sats 1: .*\. Ingenting fra fila er lagret\. Anvendt i denne kjøringen: ingen\.$/
+      /^20260101000000_a\.sql, sats 1: .*\. Ingenting er lagret\.$/
     );
     expect(await tabeller()).toEqual([]);
   });
@@ -519,7 +536,7 @@ BEGIN TRANSACTION;`,
       try {
         const m = mappe({ [A]: 'CREATE SCHEMA prove_s;' });
         await expect(migrer(identitet.pool, lesMigrasjoner(m))).rejects.toThrow(
-          /^Runneren kjøres som koe_kjoeretid_[0-9a-f]{8}, ikke som databaseeieren dbo\. Anvendt i denne kjøringen: ingen\.$/
+          /^Runneren kjøres som koe_kjoeretid_[0-9a-f]{8}, ikke som databaseeieren dbo\.$/
         );
         const svar = await base.pool
           .request()
@@ -548,7 +565,7 @@ BEGIN TRANSACTION;`,
     const feil = await migrer(base.pool, lesMigrasjoner(m)).catch((f: unknown) => f);
     expect(feil).toBeInstanceOf(MigreringAvvist);
     expect((feil as Error).message).toMatch(
-      /^20260101000000_a\.sql, sats 2: Uncommittable transaction .*\. Ingenting fra fila er lagret\. Anvendt i denne kjøringen: ingen\.$/
+      /^20260101000000_a\.sql, sats 2: Uncommittable transaction .*\. Ingenting er lagret\.$/
     );
     expect(await aapneTransaksjoner()).toBe(0);
     expect(await tabeller()).toEqual([]);
@@ -579,9 +596,7 @@ BEGIN TRANSACTION;`,
       await base.pool.request().batch(`KILL ${sesjon};`);
       const feil = await kjoering;
       expect(feil).toBeInstanceOf(MigreringAvvist);
-      expect((feil as Error).message).toMatch(
-        /^Migreringen stoppet utenfor en fil: .*\. Anvendt i denne kjøringen: ingen\.$/
-      );
+      expect((feil as Error).message).toMatch(/^Migreringen stoppet utenfor en fil: .*\.$/);
       expect((feil as Error).cause).toBeDefined();
     } finally {
       await holder.rollback().catch(() => undefined);
@@ -596,21 +611,19 @@ BEGIN TRANSACTION;`,
       (f: unknown) => f
     );
     expect(feil).toBeInstanceOf(MigreringAvvist);
-    expect((feil as Error).message).toMatch(
-      /^Migreringen stoppet utenfor en fil: ELOGIN: .*\. Anvendt i denne kjøringen: ingen\.$/
-    );
+    expect((feil as Error).message).toMatch(/^Migreringen stoppet utenfor en fil: ELOGIN: .*\.$/);
   }, 30_000);
 
-  it('en avvisning fra en fil sier hvilke filer kjøringen alt har anvendt (#866 punkt 4)', async () => {
+  it('feiler en fil, er heller ikke filene foran den anvendt (#3435)', async () => {
     const m = mappe({
       [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);',
       [B]: 'CREATE TABLE dbo.prove_b (id int NOT NULL);\nSELECT 1/0;',
     });
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-      /^20260102000000_b\.sql, sats 1: .*\. Ingenting fra fila er lagret\. Anvendt i denne kjøringen: 20260101000000\.$/
+      /^20260102000000_b\.sql, sats 1: .*\. Ingenting er lagret\.$/
     );
-    expect(await historikk()).toEqual(['20260101000000']);
-    expect(await tabeller()).toEqual(['prove_a']);
+    expect(await historikk()).toEqual([]);
+    expect(await tabeller()).toEqual([]);
   });
 
   // I db_owner kunne de andre kontrollene etter satsen gått gjennom som prove_bruker.
@@ -628,7 +641,7 @@ BEGIN TRANSACTION;`,
         [B]: 'CREATE TABLE dbo.prove_b (id int NOT NULL);',
       });
       await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-        /^20260101000000_a\.sql, sats 2: satsen byttet identiteten fra dbo til prove_bruker\. Ingenting fra fila er lagret\. Anvendt i denne kjøringen: ingen\.$/
+        /^20260101000000_a\.sql, sats 2: satsen byttet identiteten fra dbo til prove_bruker\. Ingenting er lagret\.$/
       );
       // Runneren rydder ikke en forbindelse med en annen identitet (#885 punkt 6).
       expect(feillogg.mock.calls.map((k) => String(k[0]))).not.toContainEqual(
@@ -663,7 +676,7 @@ BEGIN TRANSACTION;`,
     const feil = await migrer(base.pool, lesMigrasjoner(m)).catch((f: unknown) => f);
     expect(feil).toBeInstanceOf(MigreringAvvist);
     expect((feil as Error).message).toMatch(
-      /^20260101000000_a\.sql, sats 1: Forbindelsen svarte uten tilstanden, så den kunne ikke leses\. Tilstanden etter feilen kunne ikke leses.* Anvendt i denne kjøringen: ingen\.$/
+      /^20260101000000_a\.sql, sats 1: Forbindelsen svarte uten tilstanden, så den kunne ikke leses\. Tilstanden etter feilen kunne ikke leses.*$/
     );
     expect((feil as Error).message).not.toMatch(/TypeError|Cannot read/);
     expect(await historikk()).toEqual([]);
@@ -676,7 +689,7 @@ BEGIN TRANSACTION;`,
       [B]: 'CREATE TABLE dbo.prove_b (id int NOT NULL);',
     });
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-      /^20260101000000_a\.sql, sats 1: satsen slettet #koe_migrering, .*\. Ingenting fra fila er lagret\. Anvendt i denne kjøringen: ingen\.$/
+      /^20260101000000_a\.sql, sats 1: satsen slettet #koe_migrering, .*\. Ingenting er lagret\.$/
     );
     expect(await historikk()).toEqual([]);
     expect(await tabeller()).toEqual([]);
@@ -689,7 +702,7 @@ BEGIN TRANSACTION;`,
       [B]: 'CREATE TABLE dbo.prove_b (id int NOT NULL);',
     });
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-      /^20260101000000_a\.sql, historikkraden: .*historikk_pk.*\. Ingenting fra fila er lagret\. Anvendt i denne kjøringen: ingen\.$/
+      /^20260101000000_a\.sql, historikkraden: .*historikk_pk.*\. Ingenting er lagret\.$/
     );
     expect(await historikk()).toEqual([]);
     expect(await tabeller()).toEqual([]);
@@ -705,7 +718,7 @@ BEGIN TRANSACTION;`,
       ].join('\n'),
     });
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-      /^20260101000000_a\.sql, historikkraden: stoppet\. Ingenting fra fila er lagret\. Anvendt i denne kjøringen: ingen\.$/
+      /^20260101000000_a\.sql, historikkraden: stoppet\. Ingenting er lagret\.$/
     );
     expect(await historikk()).toEqual([]);
     expect(await tabeller()).toEqual([]);
@@ -721,7 +734,7 @@ BEGIN TRANSACTION;`,
     const feil = await migrer(base.pool, lesMigrasjoner(m)).catch((f: unknown) => f);
     expect(feil).toBeInstanceOf(MigreringAvvist);
     expect((feil as Error).message).toBe(
-      `20260101000000_a.sql, sats 2: satsen byttet basen fra ${base.navn} til master. Ingenting fra fila er lagret. Anvendt i denne kjøringen: ingen.`
+      `20260101000000_a.sql, sats 2: satsen byttet basen fra ${base.navn} til master. Ingenting er lagret.`
     );
     expect(feillogg.mock.calls.map((k) => String(k[0]))).not.toContainEqual(
       expect.stringContaining('applåsen kunne ikke ryddes')
@@ -744,18 +757,15 @@ BEGIN TRANSACTION;`,
     });
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
       new RegExp(
-        `^20260101000000_a\\.sql, sats 1: satsen endret ${valg}, som gjelder resten av sesjonen\\. Ingenting fra fila er lagret\\. Anvendt i denne kjøringen: ingen\\.$`
+        `^20260101000000_a\\.sql, sats 1: satsen endret ${valg}, som gjelder resten av sesjonen\\. Ingenting er lagret\\.$`
       )
     );
     expect(await historikk()).toEqual([]);
     expect(await tabeller()).toEqual([]);
   });
 
-  /**
-   * Lar satsen med historikkraden kjøre med `endre` på teksten og gjør så svaret
-   * om til en feil, som når svaret går tapt etter at satsen har kjørt.
-   */
-  function historikkradenFeiler(endre: (tekst: string) => string): void {
+  /** Kjører `sats` i stedet for COMMIT, og gjør svaret om til en feil. */
+  function commitFeiler(sats: string): void {
     const opprinnelig = sql.Request.prototype.batch as (
       this: sql.Request,
       tekst: string
@@ -764,38 +774,47 @@ BEGIN TRANSACTION;`,
       this: sql.Request,
       tekst: string
     ) {
-      if (!tekst.includes('INSERT koe_migrering.historikk')) return opprinnelig.call(this, tekst);
-      return opprinnelig.call(this, endre(tekst)).then(() => {
+      if (tekst !== 'COMMIT;') return opprinnelig.call(this, tekst);
+      return opprinnelig.call(this, sats).then(() => {
         throw new Error('svaret gikk tapt');
       });
     } as typeof sql.Request.prototype.batch);
     onTestFinished(() => spion.mockRestore());
   }
 
-  it('en fil der COMMIT med historikkraden nådde basen, men ikke svaret, står som anvendt i denne kjøringen (#928 p2)', async () => {
-    historikkradenFeiler((tekst) => tekst);
+  it('nådde COMMIT basen, men ikke svaret, er migreringen fullført (#928 p2)', async () => {
+    commitFeiler('COMMIT;');
     const m = mappe({
       [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);',
       [B]: 'CREATE TABLE dbo.prove_b (id int NOT NULL);',
     });
-    await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-      /^20260101000000_a\.sql, historikkraden: svaret gikk tapt\. Fila og historikkraden er committet\. Anvendt i denne kjøringen: 20260101000000\.$/
-    );
-    expect(await historikk()).toEqual(['20260101000000']);
-    expect(await tabeller()).toEqual(['prove_a']);
+    expect(await migrer(base.pool, lesMigrasjoner(m))).toEqual([
+      '20260101000000',
+      '20260102000000',
+    ]);
+    expect(await historikk()).toEqual(['20260101000000', '20260102000000']);
+    expect(await tabeller()).toEqual(['prove_a', 'prove_b']);
   });
 
-  it('en historikkrad som ikke er committet når satsen feiler, rulles tilbake og gjør ikke fila mulig anvendt (#928 p2)', async () => {
-    historikkradenFeiler((tekst) => tekst.replace('COMMIT;', ''));
-    const m = mappe({
-      [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);',
-      [B]: 'CREATE TABLE dbo.prove_b (id int NOT NULL);',
-    });
+  it('nådde COMMIT ikke basen, avvises migreringen, og ingenting er lagret (#928 p2)', async () => {
+    commitFeiler('SELECT 1;');
+    const m = mappe({ [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);' });
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(
-      /^20260101000000_a\.sql, historikkraden: svaret gikk tapt\. Ingenting fra fila er lagret\. Anvendt i denne kjøringen: ingen\.$/
+      /^COMMIT: svaret gikk tapt\. Ingenting er lagret\.$/
     );
     expect(await historikk()).toEqual([]);
     expect(await tabeller()).toEqual([]);
+  });
+
+  it('brytes forbindelsen under COMMIT, sier avvisningen at utfallet ikke er kjent (#3435)', async () => {
+    // Forbindelsen har ikke tilstanden etter NOEXEC, som når den er brutt.
+    commitFeiler('COMMIT; SET NOEXEC ON;');
+    const m = mappe({ [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);' });
+    const feil = await migrer(base.pool, lesMigrasjoner(m)).catch((f: unknown) => f);
+    expect(feil).toBeInstanceOf(MigreringAvvist);
+    expect((feil as Error).message).toMatch(/^Svaret på COMMIT gikk tapt\. .* Kjør den på nytt\./);
+    // `migrer.ts` logger bare meldingen når feilen ikke har en årsak utenfra.
+    expect((feil as Error).cause).toBeUndefined();
   });
 
   it('lagrer versjonen, filnavnet og sha256 av hele fila', async () => {
@@ -845,6 +864,28 @@ BEGIN TRANSACTION;`,
     await expect(migrer(base.pool, lesMigrasjoner(m))).rejects.toThrow(`${A}, sats 2`);
     expect(await historikk()).toEqual([]);
     expect(await tabeller()).toEqual([]);
+  });
+
+  it('basen kan være én utgivelse nyere enn filene, ikke to (DL-U16)', async () => {
+    const C = '20260103000000_c.sql';
+    const m = mappe({ [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);' });
+    const foerste = lesMigrasjoner(m);
+    await migrer(base.pool, foerste);
+    writeFileSync(join(m, B), 'CREATE TABLE dbo.prove_b (id int NOT NULL);');
+    const andre = lesMigrasjoner(m);
+    await migrer(base.pool, andre);
+    // En migrering til flytter ikke grensen, og heller ikke en som stoppet.
+    expect(await migrer(base.pool, andre)).toEqual([]);
+    const feiler = { ...andre[1], versjon: '20260103000000', filnavn: C, satser: ['SELECT 1/0;'] };
+    await expect(migrer(base.pool, [...andre, feiler])).rejects.toThrow('Ingenting er lagret');
+    expect(await migrer(base.pool, foerste)).toEqual([]);
+
+    writeFileSync(join(m, C), 'CREATE TABLE dbo.prove_c (id int NOT NULL);');
+    await migrer(base.pool, lesMigrasjoner(m));
+    expect(await migrer(base.pool, andre)).toEqual([]);
+    await expect(migrer(base.pool, foerste)).rejects.toThrow(
+      `${C} er anvendt mer enn én utgivelse etter filene i mappa.`
+    );
   });
 
   it('to runnere samtidig anvender hver fil én gang', async () => {

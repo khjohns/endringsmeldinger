@@ -26,7 +26,7 @@ import {
 } from '../registrering.ts';
 import { webhookadresseFraMiljoe, WEBHOOKRUTER } from '../webhook.ts';
 import { opprettKjoeretid, slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
-import { opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { kopierMigrertTestbase } from './sqlserver_migrert.ts';
 
 const STI = 'hemmelig-sti-som-aldri-skal-vises-0123456789';
 const MILJOE = { AUTH_FRONTEND_URL: 'https://termino.example', WEBHOOK_SECRET_PATH: STI };
@@ -465,7 +465,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('catendavalg', { maks: 4 });
+    base = await kopierMigrertTestbase('catendavalg', { maks: 4 });
     drift = await opprettKjoeretid(base, { maks: 4, rolle: 'koe_driftsrolle' });
     kjoeretid = await opprettKjoeretid(base, { maks: 1 });
   }, 240_000);

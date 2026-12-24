@@ -8,7 +8,7 @@ HEAD med BASE i git:
 - hver <issuenummer>.jsonl i BASE finnes i HEAD med samme innhold, byte for byte;
 - unntaket er en PR som legger en ny linje til i omstarter.json, med datoen, issuet
   og grunnen. Da er settet laget på nytt, og sakene i det gamle blir ikke lenger lest;
-- etter første ekte sak (FOERSTE_EKTE_SAK i migrasjonsvakt.py) er det ikke noe unntak.
+- etter første ekte sak (FOERSTE_EKTE_SAK) er det ikke noe unntak.
 
 Lesningen (<issuenummer>.lesning.json) kan endres. Diffen viser sakene som leses
 annerledes.
@@ -25,6 +25,8 @@ import migrasjonsvakt
 MAPPE = "docs/domenetabell/journalsett"
 OMSTARTER = f"{MAPPE}/omstarter.json"
 FELT = {"dato", "issue", "grunn"}
+# Den siste versjonen i database/migrasjoner/ før første ekte sak. None til den er satt (#1091).
+FOERSTE_EKTE_SAK: str | None = None
 
 
 def omstartene(ref: str) -> list[dict]:
@@ -46,7 +48,7 @@ def kontroller(base: str) -> list[str]:
     endret = [navn for navn, blob in foer.items() if naa.get(navn) != blob]
     if not endret:
         return feil
-    if migrasjonsvakt.FOERSTE_EKTE_SAK:
+    if FOERSTE_EKTE_SAK:
         feil += [f"{MAPPE}/{navn} er endret eller fjernet etter første ekte sak." for navn in endret]
     elif len(nye) <= len(gamle):
         feil += [

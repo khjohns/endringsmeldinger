@@ -8,6 +8,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Fristtype } from '../kontraktsfrister.ts';
 import { lesMigrasjoner, migrer } from '../migrering.ts';
+import { lesObjekter } from '../objekter.ts';
 import { lesFristtabell } from '../registrering.ts';
 import { opprettTestbase, slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
 
@@ -108,7 +109,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('dagmulkten flyttes til kontrakten', () =
   }, 120_000);
 
   it('hver frist har samme dagmulkt som før, og typen satsen gjelder', async () => {
-    await migrer(base.pool, lesMigrasjoner());
+    await migrer(base.pool, lesMigrasjoner(), lesObjekter());
     for (const [prosjekt, frister] of Object.entries(KONTRAKTENE)) {
       const tabell = await lesFristtabell(base.pool, prosjekt);
       expect(

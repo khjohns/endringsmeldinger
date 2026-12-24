@@ -105,6 +105,59 @@ jobs:
       - name: Kjør TS-serverens tester mot SQL Server
         run: npx vitest run server/ sprakprove/
 
+  # DL-U22: under en utrulling, og etter en tilbakerulling, kjører forrige versjon mot den
+  # nye basen. Forrige versjon er basegrenen (forelderen til flettecommiten) til første
+  # ekte sak, og siste utrulling etter den (#1091). Jobben er ikke påkrevd.
+  forrige_versjon:
+    name: Forrige versjon mot den nye basen
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HUSKY: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Rører PR-en basen eller prøven?
+        id: roerer
+        run: |
+          filer="$(git diff --name-only HEAD^1 HEAD -- database server/migrering.ts \
+            server/objekter.ts scripts/ci/forrige_versjon.sh scripts/ci/forrige_mal.ts)"
+          if [[ -n "$filer" ]]; then
+            echo "kjoer=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo 'Ikke kjørt: PR-en rører ikke basen eller prøven.' | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.roerer.outputs.kjoer
+        with:
+          node-version: '22'
+          cache: npm
+
+      - if: steps.roerer.outputs.kjoer
+        run: npm ci
+
+      - name: Start SQL Server
+        if: steps.roerer.outputs.kjoer
+        run: |
+          scripts/testbase/docker_sqlserver.sh start > /dev/null
+          tilkobling="$(scripts/testbase/docker_sqlserver.sh tilkobling)"
+          passord="${tilkobling#*Password=}"
+          echo "::add-mask::${passord%%;*}"
+          echo "KOE_SQLSERVER_TILKOBLING=$tilkobling" >> "$GITHUB_ENV"
+
+      # ruter.test.ts og innlogging.test.ts starter nginx (#2608).
+      - name: Hent nginx-bildet til ruteren
+        if: steps.roerer.outputs.kjoer
+        run: scripts/ci/hent_ruterbilde.sh
+
+      - name: Kjør testene fra forrige versjon
+        if: steps.roerer.outputs.kjoer
+        run: scripts/ci/forrige_versjon.sh HEAD^1
+
   frontend:
     name: Frontend (vitest)
     if: ${{ !github.event.pull_request.draft }}
