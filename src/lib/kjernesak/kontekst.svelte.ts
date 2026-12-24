@@ -70,6 +70,8 @@ export { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
 import { sakenPaaDagen, type SakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
 export { datoEtterRettingene, sakenNaa } from '#kjerne/utledning/rettingen.ts';
 export { sakenPaaDagen, type SakenPaaDagen };
+/** Saken et svar lagt til prøves mot, også når kravet senere falt bort (OV-U143, #3448). */
+export { sakenDaSvaretBleSendt } from '#kjerne/utledning/slikdensto.ts';
 /** G-10 i BF-52: datoene ved varselet, som skjemaene i Varden viser. */
 export {
   datoeneVedVarselet,

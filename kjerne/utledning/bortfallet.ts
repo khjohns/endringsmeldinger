@@ -240,6 +240,16 @@ export const alleKraveneMedEldre = (u: Utledning, spor: Spor): Krav[] =>
 export const stoPaaDagen = (falt: Pick<Bortfall, 'fra'> | undefined, dag: string | null): boolean =>
   falt === undefined || foerDagen(dag, falt.fra);
 
+/**
+ * OV-U123 punkt 13 og 16: det med bortfallet `falt` kunne besvares i et brev lagt til, sendt på dagen
+ * `dag`. Falt det bort samme dag, er rekkefølgen ukjent, og brevet er ikke sendt etterpå. Et brev fra
+ * løsningen (`dag` er `null`) er sendt etter bortfallet.
+ */
+export const kunneBesvares = (
+  falt: Pick<Bortfall, 'fra'> | undefined,
+  dag: string | null
+): boolean => falt === undefined || (dag !== null && !foerDagen(falt.fra, dag));
+
 /** Varselet i sporet med id-en, også når det er falt bort: et krav som står, kan vise til det. */
 export const varseletMedId = (u: Utledning, spor: Spor, id: string): LestVarsel | undefined =>
   beggeDelene(u, spor)

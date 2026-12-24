@@ -26,6 +26,7 @@ import { standpunkterISvaret } from '../format/leser.ts';
 import { utenInnsigelseAvvisning } from './nyttelast.ts';
 import type { Spor, SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
 import type { SakenPaaDagen } from '../utledning/rettingen.ts';
+import { sakenDaSvaretBleSendt } from '../utledning/slikdensto.ts';
 import type { Svarutkast } from './kommando.ts';
 import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
 
@@ -69,7 +70,7 @@ export function lagForUtkastet(
   regler: Regelsett
 ): LagIForholdet | LagIVederlaget | LagIFristen {
   const lag = iSporet(LAG, utkast.spor);
-  return lag(utkast, p, regler);
+  return lag(utkast, sakenDaSvaretBleSendt(p, utkast.spor, utkast.gjelder), regler);
 }
 
 /** Spørsmålene i svaret på et varsel som står alene. */

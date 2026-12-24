@@ -5170,6 +5170,103 @@
       ]
     },
     {
+      "id": "F-MM-U20l",
+      "rader": [
+        "KA-40"
+      ],
+      "start": "krav_irreg",
+      "forslag": "OV-U143 og OV-U123 punkt 16: byggherrens svar på et krav, sendt før totalentreprenøren trakk kravet og lagt til etterpå, er registrert og falt bort med kravet",
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        {
+          "handling": "tiden_gaar",
+          "til": "2026-09-25"
+        },
+        {
+          "handling": "trekk",
+          "spor": "vederlag",
+          "navn": "D4"
+        },
+        {
+          "handling": "rad",
+          "part": "BH",
+          "spor": "vederlag",
+          "navn": "S-v1",
+          "dokument": "D5",
+          "gjelder": "K-v1",
+          "vurdering": "avslaatt",
+          "sendt": "2026-09-22"
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": [
+            "OV-U143",
+            "OV-U123"
+          ],
+          "forventet": {
+            "forstaatt": true,
+            "uten_virkning": [],
+            "gjeldende_svar.vederlag": null,
+            "enighet.vederlag": null,
+            "trukket.vederlag": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "F-MM-U20m",
+      "rader": [
+        "KA-40"
+      ],
+      "start": "krav_irreg",
+      "forslag": "OV-U143, OV-U123 punkt 16 og OV-U146 punkt 2: byggherrens godkjenning av forholdet, sendt før totalentreprenøren trakk påberopelsen og lagt til etterpå, er registrert og falt bort med påberopelsen",
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        {
+          "handling": "tiden_gaar",
+          "til": "2026-09-25"
+        },
+        {
+          "handling": "trekk",
+          "spor": "forhold",
+          "navn": "D4"
+        },
+        {
+          "handling": "rad",
+          "part": "BH",
+          "spor": "forhold",
+          "navn": "S-g1",
+          "dokument": "D5",
+          "gjelder": "K-g1",
+          "resultat": "godkjent",
+          "varslet_i_tide": true,
+          "sendt": "2026-09-22",
+          "endringsordre": true
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": [
+            "OV-U143",
+            "OV-U123",
+            "OV-U146"
+          ],
+          "forventet": {
+            "forstaatt": true,
+            "uten_virkning": [],
+            "gjeldende_svar.forhold": null,
+            "endringsordre": "nei",
+            "trukket.forhold": true
+          }
+        }
+      ]
+    },
+    {
       "id": "F-MM-U20g",
       "rader": [
         "KA-41"

@@ -35,7 +35,7 @@ const FALT_BORT = [
   'utledning/registreringen.ts:svaretStrider',
 ];
 const BORTFALLET = 'utledning/bortfallet.ts';
-const PAABEROPELSEN_PAA_DAGEN = 'utledning/gjeldende.ts:paaberopelsenPaaDagen';
+const KJEDEN_PAA_DAGEN = 'utledning/gjeldende.ts:kjedenPaaDagen';
 const AKSEPTEN = `${BORTFALLET}:akseptenAvAvslaget`;
 const SENDT_ETTER = `${BORTFALLET}:sendtEtter`;
 
@@ -90,15 +90,37 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'bortfall',
     // OV-U144 punkt 3: det før aksepten faller bort når forholdet er tatt opp igjen.
+    [...FALT_BORT, `${BORTFALLET}:tattOppIgjen`, TRUKKET_FOR_SEG, SLIK_DEN_STO, KJEDEN_PAA_DAGEN],
+  ],
+  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, KJEDEN_PAA_DAGEN, SLIK_DEN_STO]],
+  // OV-U123 punkt 16, OV-U143: et svar lagt til prøves mot det som sto da det ble sendt.
+  [
+    BORTFALLET,
+    'relasjon',
+    'kunneBesvares',
     [
-      ...FALT_BORT,
-      `${BORTFALLET}:tattOppIgjen`,
-      TRUKKET_FOR_SEG,
+      KJEDEN_PAA_DAGEN,
       SLIK_DEN_STO,
-      PAABEROPELSEN_PAA_DAGEN,
+      'utledning/registreringen.ts:svaretStrider',
+      'utledning/utled.ts:utledSporene.stod',
     ],
   ],
-  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, PAABEROPELSEN_PAA_DAGEN]],
+  [
+    'utledning/slikdensto.ts',
+    'relasjon',
+    'sakenDaSvaretBleSendt',
+    [
+      'kommandoer/avvisning.ts:sakenForKommandoen',
+      'kommandoer/handlinger.ts:tilbudteLagtTil.saken',
+      'kommandoer/lag.ts:lagForUtkastet',
+    ],
+  ],
+  ['utledning/gjeldende.ts', 'relasjon', 'kravversjonenPaaDagen', [SLIK_DEN_STO]],
+  ['Svarutkast', 'kommando', 'bare_varselet', ['kommandoer/avvisning.ts:sakenForKommandoen']],
+  // OV-U104: et svar lagt til, sendt samme dag som trekket eller aksepten kravet falt bort ved.
+  ['Utledning', 'relasjon', 'bortfall', ['utledning/registreringen.ts:registreringenStrider']],
+  ['Utledning.bortfall', 'relasjon', '*', ['utledning/registreringen.ts:registreringenStrider']],
+  ['Avslutning', 'relasjon', 'utsagn sendt', ['utledning/registreringen.ts:registreringenStrider']],
   ['spor/vederlag/kommando.ts:besvarteVederlagskrav', 'relasjon', 'krav svar'],
   // VS-U137 punkt 13: varslene slik saken var da svaret ble sendt.
   ['Utledning', 'relasjon', 'varsleneVedSvaret', [INNSIGELSENE, SPERREN_FOR_VARSELSVARET]],
@@ -129,12 +151,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['spor/forhold/utledning.ts', 'predikat', 'avslaarForholdet', [BORTFALLET]],
   ['spor/forhold/utledning.ts', 'relasjon', 'godtattAvslag', [AKSEPTEN]],
   [`${TRUKKET_FOR_SEG}(bortfall)`, 'relasjon', '*', [TRUKKET_FOR_SEG]],
-  [
-    BORTFALLET,
-    'relasjon',
-    'stoPaaDagen',
-    [PAABEROPELSEN_PAA_DAGEN, SLIK_DEN_STO, 'utledning/utled.ts:utledSporene.paaberopelsenSto'],
-  ],
+  [BORTFALLET, 'relasjon', 'stoPaaDagen', [SLIK_DEN_STO]],
   [BORTFALLET, 'relasjon', 'svareneI kraveneI', [INNSIGELSENE]],
   ['format/leser.ts', 'kontekst', 'dagenSendt', [BORTFALLET]],
   ['utledning/dagene.ts', 'relasjon', 'datoenDetBleSendt', [BORTFALLET, SLIK_DEN_STO]],
@@ -165,9 +182,11 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/frist/kommando.ts',
       'spor/vederlag/kommando.ts',
       'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
-      PAABEROPELSEN_PAA_DAGEN,
+      KJEDEN_PAA_DAGEN,
+      'utledning/gjeldende.ts:sendtFoerGjeldendeSvar',
       'utledning/gjeldende.ts:svaretPaaForholdetPaaDagen',
       'utledning/predikater.ts',
+      'utledning/registreringen.ts:registreringenStrider',
       'utledning/telling.ts:stillingen',
     ],
   ],

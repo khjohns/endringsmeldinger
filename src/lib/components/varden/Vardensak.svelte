@@ -97,6 +97,7 @@
   import {
     leggTilISaken,
     skrevet,
+    sakenForSvaret,
     svaretLagtTilErstatter,
     tomKorrespondanse,
     tomtLagtTil,
@@ -982,8 +983,11 @@
       },
       vises: (x) =>
         noekler.some((n) => kjernesak.handlinger.includes(n)) ||
-        // Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`, #2104).
-        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !erTrukket(u, 'forhold')),
+        // OV-U143: kjernen avgjør om svaret kan legges til med datoen det ble sendt.
+        (!!x.lagtTil &&
+          kjernesak
+            .tilbudteLagtTil(x.lagtTil.korrespondanse.dato, kjernesak.part)
+            .some((h) => noekler.includes(h.noekkel))),
     };
   }
   /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */
@@ -1687,7 +1691,7 @@
 {#snippet forholdssvar(u: Utledning, x: UtkastAv<'forholdssvar'>)}
   <Forholdssvar
     {kjernesak}
-    {u}
+    u={sakenForSvaret(u, 'forhold', x.lagtTil)}
     {...lagtTilProps(x)}
     onleggtil={() =>
       // Svaret parten har gitt før, er sendt av parten selv (U-2 i BF-49).
@@ -1701,7 +1705,7 @@
 {#snippet vederlagssvar(u: Utledning, x: UtkastAv<'vederlagssvar'>)}
   <Vederlagssvar
     {kjernesak}
-    {u}
+    u={sakenForSvaret(u, 'vederlag', x.lagtTil)}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilSvarkontroll(x, k)}
@@ -1713,7 +1717,7 @@
 {#snippet fristsvar(u: Utledning, x: UtkastAv<'fristsvar'>)}
   <Fristsvar
     {kjernesak}
-    {u}
+    u={sakenForSvaret(u, 'frist', x.lagtTil)}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilSvarkontroll(x, k)}

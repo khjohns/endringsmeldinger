@@ -49,7 +49,7 @@ import {
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
 import { kontrollerAksepter } from './aksepten.ts';
-import { avslutningeneI, bortfalletVed, stoPaaDagen, svaretGjelder } from './bortfallet.ts';
+import { avslutningeneI, bortfalletVed, kunneBesvares, svaretGjelder } from './bortfallet.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -400,9 +400,6 @@ function utledSporene(
     const b = falt.get(til);
     return !!b && b.utsagn !== fra && b.versjon <= (plass.get(fra)?.versjon ?? -Infinity);
   };
-  // OV-U144: et brev kontrolleres mot det som sto da det ble skrevet, også når noe av det senere
-  // falt bort, og ikke mot det som var falt bort før det.
-  const stod: Bakover = (fra, til) => bakover(fra, til) && !faltFoer(fra, til);
   for (const id of dobbelt) ugyldig(id, 'to elementer i saken har samme ID');
   const dokumenter = new Map(
     journal.flatMap((h) => (h.art === 'dokument' ? [[h.id, h.dokument] as const] : []))
@@ -425,6 +422,16 @@ function utledSporene(
     if (!d) return null;
     const oppgitt = oppgittDagSendt(v, d.opplysninger);
     return oppgitt === undefined ? kalenderdag(d.registrert) : oppgitt;
+  };
+  // OV-U144: et brev kontrolleres mot det som sto da det ble skrevet, også når noe av det senere
+  // falt bort, og ikke mot det som var falt bort før det. Et svar lagt til kontrolleres mot det som
+  // sto da det ble sendt (OV-U123 punkt 16, OV-U143).
+  const stod: Bakover = (fra, til) => {
+    if (!bakover(fra, til)) return false;
+    if (!faltFoer(fra, til)) return true;
+    const svaret = svareneSomKontrolleres.get(fra);
+    const lagtTil = svaret && erRegistrert(dokumentet.get(svaret.dokument)!.opplysninger);
+    return !!lagtTil && kunneBesvares(falt.get(til), sendt(svaret));
   };
   const rettingene: Retting[] = rettinger.map((x) => ({
     id: x.id,
@@ -467,14 +474,6 @@ function utledSporene(
       sendtFoerKravet
     );
   }
-  // OV-U143: et svar lagt til regnes mot påberopelsen som sto da det ble sendt (`paaberopelsenPaaDagen`).
-  const paaberopelsenSto: Bakover = (svar, paaberopelse) => {
-    const s = svareneSomKontrolleres.get(svar);
-    return (
-      stod(svar, paaberopelse) ||
-      (!!s && bakover(svar, paaberopelse) && stoPaaDagen(falt.get(paaberopelse), sendt(s)))
-    );
-  };
   kontrollerSvarene(
     svareneSomKontrolleres,
     alleKrav,
@@ -483,7 +482,6 @@ function utledSporene(
     besvart,
     stod,
     bakover,
-    paaberopelsenSto,
     gjaldtVedSvaret,
     ugyldig
   );

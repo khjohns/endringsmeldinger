@@ -5,10 +5,11 @@
 
 import { foerDagen } from '../format/leser.ts';
 import { type Krav, type Spor, SPOR, type Svar } from '../typer.ts';
-import { beggeDelene, stoPaaDagen, varsleneI } from './bortfallet.ts';
+import { alleKravene, beggeDelene, kunneBesvares, stoPaaDagen, varsleneI } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
+import { kravversjonenPaaDagen } from './gjeldende.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
-import type { LestVarsel } from './typer.ts';
+import type { Bortfall, LestVarsel } from './typer.ts';
 import { delSporene } from './utfylling.ts';
 
 /**
@@ -17,25 +18,66 @@ import { delSporene } from './utfylling.ts';
  * bort etter dagen, er det `p` selv, også uten dag.
  */
 export function slikDenSto(p: SakenPaaDagen): SakenPaaDagen {
+  return medDetSomSto(
+    p,
+    (a) => stoPaaDagen(a, p.dag),
+    (s) => varSendt(p, s)
+  );
+}
+
+/**
+ * OV-U123 punkt 16, OV-U143: saken et svar lagt til prøves mot. Er kravversjonen det svarer på
+ * (`gjelder`, ellers den som var gjeldende på dagen), falt bort senere, er det saken slik den sto
+ * før det, ellers `p` selv. Byggherrens senere svar er med, for et svar sendt før dem står utenfor
+ * rekken (OV-U103).
+ */
+export function sakenDaSvaretBleSendt(
+  p: SakenPaaDagen,
+  spor: Spor,
+  gjelder?: string
+): SakenPaaDagen {
+  const krav =
+    gjelder === undefined
+      ? kravversjonenPaaDagen(p, spor)
+      : alleKravene(p.saken, spor).find((k) => k.id === gjelder);
+  const falt = krav && p.saken.bortfall[krav.id];
+  return falt && kunneBesvares(falt, p.dag)
+    ? medDetSomSto(
+        p,
+        (a) => kunneBesvares(a, p.dag),
+        () => true
+      )
+    : p;
+}
+
+const varSendt = ({ saken, dag }: SakenPaaDagen, x: Krav | Svar | LestVarsel): boolean =>
+  !foerDagen(dag, datoenDetBleSendt(saken, x));
+
+/** Saken der det som falt bort og `sto`, står, med svarene `medSvaret` gir. */
+function medDetSomSto(
+  p: SakenPaaDagen,
+  sto: (falt: Bortfall) => boolean,
+  medSvaret: (s: Svar) => boolean
+): SakenPaaDagen {
   const { saken: u, dag } = p;
   const alt = Object.entries(u.bortfall);
-  const falt = new Map(alt.filter(([, a]) => !stoPaaDagen(a, dag)));
+  const falt = new Map(alt.filter(([, a]) => !sto(a)));
   if (falt.size === alt.length) return p;
 
-  const varSendt = (x: Krav | Svar | LestVarsel) => !foerDagen(dag, datoenDetBleSendt(u, x));
+  const sendt = (x: Krav | LestVarsel) => varSendt(p, x);
   const alle = { ...u.spor };
   for (const n of SPOR) {
     const delene = beggeDelene(u, n);
     alle[n] = {
       ...u.spor[n],
-      krav: delene.flatMap((s) => s.krav).filter(varSendt),
-      kravUtenforRekken: delene.flatMap((s) => s.kravUtenforRekken).filter(varSendt),
-      svar: delene.flatMap((s) => s.svar).filter(varSendt),
-      svarUtenforRekken: delene.flatMap((s) => s.svarUtenforRekken).filter(varSendt),
-      svarPaaVarsler: delene.flatMap((s) => s.svarPaaVarsler).filter(varSendt),
+      krav: delene.flatMap((s) => s.krav).filter(sendt),
+      kravUtenforRekken: delene.flatMap((s) => s.kravUtenforRekken).filter(sendt),
+      svar: delene.flatMap((s) => s.svar).filter(medSvaret),
+      svarUtenforRekken: delene.flatMap((s) => s.svarUtenforRekken).filter(medSvaret),
+      svarPaaVarsler: delene.flatMap((s) => s.svarPaaVarsler).filter(medSvaret),
     };
   }
-  const varslene = SPOR.flatMap((n: Spor) => beggeDelene(u, n).flatMap(varsleneI)).filter(varSendt);
+  const varslene = SPOR.flatMap((n: Spor) => beggeDelene(u, n).flatMap(varsleneI)).filter(sendt);
   const foresporslene = beggeDelene(u, 'frist')
     .flatMap((s) => s.foresporsler)
     .filter((f) => !foerDagen(dag, f.sendt));

@@ -16,9 +16,9 @@ import { tilbudteLagtTil } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { type Krav, type Kravspor, SPOR, type Spor } from '../typer.ts';
-import { kraveneI, svareneI, varsleneI } from '../utledning/bortfallet.ts';
+import { kraveneI, paaberopelsenErTrukket, svareneI, varsleneI } from '../utledning/bortfallet.ts';
 import { paaberopelsenPaaDagen } from '../utledning/gjeldende.ts';
-import { avsluttetAvTe } from '../utledning/predikater.ts';
+import { avsluttetAvTe, venterPaaSvar } from '../utledning/predikater.ts';
 import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -137,6 +137,14 @@ const I_VEDERLAGET: Record<string, Brev> = {
   'påberopt på nytt': paaberoptPaaNytt,
 };
 
+/** Svaret på det første kravet er sendt før aksepten av avslaget. */
+const SVARET_PAA_FOERSTE = (svarPaa: typeof svaretPaaVederlaget): Brev => ({
+  part: 'BH',
+  dag: 4,
+  etter: ['første krav'],
+  kommando: (s, id) => svarPaa(s, id['første krav'], 4),
+});
+
 const I_FRISTEN: Record<string, Brev> = {
   'første krav': { part: 'TE', dag: 3, kommando: fristkravet },
   avslaget,
@@ -150,6 +158,19 @@ const I_FRISTEN: Record<string, Brev> = {
   },
   'påberopt på nytt': paaberoptPaaNytt,
 };
+
+const medSvarPaaFoerste = (
+  brevene: Record<string, Brev>,
+  svarPaa: typeof svaretPaaVederlaget
+): Record<string, Brev> => ({
+  'første krav': brevene['første krav'],
+  'svaret på første krav': SVARET_PAA_FOERSTE(svarPaa),
+  avslaget,
+  'aksepten av avslaget': akseptenAvAvslaget,
+  'andre krav': brevene['andre krav'],
+});
+const SVART_I_VEDERLAGET = medSvarPaaFoerste(I_VEDERLAGET, svaretPaaVederlaget);
+const SVART_I_FRISTEN = medSvarPaaFoerste(I_FRISTEN, svaretPaaFristen);
 
 /** Rekkefølgene brevene kan legges til i. */
 function rekkefoelgene(brevene: Record<string, Brev>, lagtTil: string[] = []): string[][] {
@@ -171,8 +192,13 @@ function sakenFoer(): Sak {
 }
 
 /** Legger til brevene, og gir navnene på radene og på kravet, svaret eller aksepten i hver. */
-function leggTil(s: Sak, brevene: Record<string, Brev>, rekken: readonly string[]) {
-  const id: Ider = {};
+function leggTil(
+  s: Sak,
+  brevene: Record<string, Brev>,
+  rekken: readonly string[],
+  tidligere: Ider = {}
+) {
+  const id: Ider = { ...tidligere };
   const navn = new Map<string, string>();
   for (const n of rekken) {
     const { part, dag, kommando } = brevene[n];
@@ -282,8 +308,8 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
     const s = sakenFoer();
     leggTil(s, brevene, [...foerSvaret, 'påberopt på nytt']);
     expect(tilbudt(s, spor, 8)).toBe(true);
-    // Kontrollsak: kravet var ikke sendt ennå.
-    expect(tilbudt(s, spor, 6)).toBe(false);
+    // Kontrollsak: ingen krav var sendt ennå.
+    expect(tilbudt(s, spor, 2)).toBe(false);
   });
 
   it('er ikke forstått når det viser til påberopelsen før den nye og er sendt etter den (MM-U2)', () => {
@@ -331,5 +357,223 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
     const paret = { element: id['svaret'], med: id['påberopt på nytt'] };
     if (ukjent) expect(s.u().sendtSammeDag).toContainEqual(paret);
     else expect(s.u().sendtSammeDag).not.toContainEqual(paret);
+  });
+});
+
+describe('et svar på et krav som senere falt bort (tilfelle 1 i #3448, OV-U143, OV-U123 punkt 16)', () => {
+  const foerSvaret = ['første krav', 'avslaget', 'aksepten av avslaget'];
+  const sporene = [
+    ['vederlag', SVART_I_VEDERLAGET, svaretPaaVederlaget],
+    ['frist', SVART_I_FRISTEN, svaretPaaFristen],
+  ] as const;
+
+  it.each(sporene)(
+    'er registrert og falt bort med kravet i %s, uansett når det legges til',
+    (spor, brevene) => {
+      const etterDagen = Object.keys(brevene).sort((a, b) => brevene[a].dag - brevene[b].dag);
+      const fasit = lagtTilI(brevene, etterDagen);
+      expect(fasit.forholdAvvist).toBe(true);
+      expect(fasit.utenVirkning).toEqual([]);
+      expect(fasit.sporene[SPOR.indexOf(spor)]).toMatchObject({
+        staar: ['andre krav'],
+        bortfalt: ['første krav', 'svaret på første krav'],
+        gjeldendeKrav: 'andre krav',
+        gjeldendeSvar: null,
+      });
+      const rekkene = rekkefoelgene(brevene);
+      expect(rekkene.length).toBeGreaterThan(10);
+      for (const rekken of rekkene)
+        expect(lagtTilI(brevene, rekken), rekken.join(', ')).toEqual(fasit);
+    },
+    60_000
+  );
+
+  it.each(sporene)('endrer ikke det som står i en avsluttet sak (%s)', (spor, brevene) => {
+    const s = sakenFoer();
+    const { id, navn } = leggTil(s, brevene, foerSvaret);
+    const foer = saken(s, navn);
+    expect(foer.avsluttet, 'forutsetning').toBe(true);
+    const svaret = leggTil(s, brevene, ['svaret på første krav'], id);
+    const etter = saken(s, new Map([...navn, ...svaret.navn]));
+    expect(etter).toMatchObject({
+      forholdAvvist: foer.forholdAvvist,
+      forholdAvklart: foer.forholdAvklart,
+      avsluttet: true,
+      bortfallet: foer.bortfallet,
+    });
+    const del = (x: typeof foer) => x.sporene[SPOR.indexOf(spor)];
+    expect(del(etter).staar).toEqual(del(foer).staar);
+    expect(del(etter).bortfalt).toEqual(['første krav', 'svaret på første krav']);
+  });
+
+  it.each(sporene)('tilbys til og med dagen kravet falt bort (%s)', (spor, brevene) => {
+    const s = sakenFoer();
+    leggTil(s, brevene, foerSvaret);
+    const tilbudt = (dag: number) =>
+      tilbudteLagtTil(s.u(), 'BH', dato(dag), 'BH', KJERNE.regler).some(
+        (h) => h.type === 'svare' && h.spor === spor
+      );
+    expect([2, 3, 4, 6, 7].map(tilbudt)).toEqual([false, true, true, true, false]);
+  });
+
+  it.each(sporene)(
+    'godtas samme dag og avvises når det er sendt senere (%s)',
+    (_navn, brevene, svarPaa) => {
+      const s = sakenFoer();
+      const { id } = leggTil(s, brevene, foerSvaret);
+      const sendt = (dag: number) =>
+        s.avvisning('BH', {
+          ...svarPaa(s, id['første krav'], dag),
+          ...SOM_BREV,
+          sendt: dato(dag),
+          dokumentasjon: [randomUUID()],
+        })?.regel ?? null;
+      expect(sendt(6), 'samme dag, så rekkefølgen er ukjent (OV-U123 punkt 13)').toBeNull();
+      expect(sendt(7), 'kontrollsak: sendt etter aksepten (KA-40)').toBe('FORHOLD_AVVIST');
+    }
+  );
+
+  it('sendt samme dag som aksepten, melder saken at rekkefølgen er ukjent (OV-U104)', () => {
+    const s = sakenFoer();
+    const sammeDag = {
+      ...SVART_I_VEDERLAGET,
+      svaret: { ...SVARET_PAA_FOERSTE(svaretPaaVederlaget), dag: 6 },
+    };
+    const { id } = leggTil(s, sammeDag, [...foerSvaret, 'svaret']);
+    expect(s.u().sendtSammeDag).toContainEqual({
+      element: id['svaret'],
+      med: id['aksepten av avslaget'],
+    });
+  });
+
+  it('kontrollsak: et svar fra løsningen på kravet som er falt bort, avvises', () => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, SVART_I_VEDERLAGET, foerSvaret);
+    const svaret = svaretPaaVederlaget(s, id['første krav'], 12);
+    expect(s.avvisning('BH', svaret)?.regel).toBe('FORHOLD_AVVIST');
+  });
+
+  it('er ikke forstått når det står etter bortfallet i et brev fra løsningen (MM-U43 punkt 6)', () => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, SVART_I_VEDERLAGET, ['første krav', 'avslaget']);
+    s.send('BH', svaretPaaVederlaget(s, id['første krav'], 12));
+    const svaret = s.journal.at(-1)!;
+    leggTil(s, SVART_I_VEDERLAGET, ['aksepten av avslaget'], id);
+    const aksepten = s.journal.at(-1)!;
+    const grunnene = (rader: typeof s.journal) =>
+      utledJournal(rader, KJERNE).begrensninger.map((b) => b.grunn);
+    expect(grunnene(s.journal), 'kontrollsak').toEqual([]);
+    const plass = s.journal.indexOf(svaret);
+    const byttet = s.journal.map((rad, i) =>
+      i === plass
+        ? { ...aksepten, versjon: rad.versjon }
+        : i === s.journal.length - 1
+          ? { ...svaret, versjon: rad.versjon }
+          : rad
+    );
+    expect(grunnene(byttet)).toContain('et svar på et krav etter at det er falt bort (OV-U144)');
+  });
+
+  it('står utenfor rekken når byggherren svarte igjen før kravet falt bort (OV-U103)', () => {
+    const s = sakenFoer();
+    const brevene = {
+      ...SVART_I_VEDERLAGET,
+      'svaret 5. oktober': { ...SVARET_PAA_FOERSTE(svaretPaaVederlaget), dag: 5 },
+    };
+    const { navn } = leggTil(s, brevene, [
+      'første krav',
+      'svaret 5. oktober',
+      'avslaget',
+      'aksepten av avslaget',
+      'svaret på første krav',
+    ]);
+    const { gjeldendeSvar, svarUtenforRekken } = s.u().bortfalt.vederlag;
+    expect(navn.get(gjeldendeSvar!.id)).toBe('svaret 5. oktober');
+    expect(svarUtenforRekken.map((x) => navn.get(x.id))).toEqual(['svaret på første krav']);
+  });
+
+  it('er registrert og falt bort også når totalentreprenøren trakk bare kravet', () => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, SVART_I_VEDERLAGET, ['første krav']);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    leggTil(s, SVART_I_VEDERLAGET, ['svaret på første krav'], id);
+    const { spor, bortfalt } = s.u();
+    expect(spor.vederlag.svar).toEqual([]);
+    expect(bortfalt.vederlag.svar.map((x) => x.gjelder)).toEqual([id['første krav']]);
+  });
+});
+
+describe('byggherrens godkjenning av den første påberopelsen (tilfelle 2 i #3448, OV-U143)', () => {
+  const godkjenningen = (dag: number): Brev => ({
+    part: 'BH',
+    dag,
+    kommando: (s, id) => {
+      const vurderinger = { resultat: 'godkjent', grunnlag_varslet_i_tide: true };
+      const [foerste] = alleKrav(s, 'forhold');
+      const [nytt] = svaret(s, 'forhold', foerste, vurderinger, dag).svar as Data[];
+      return { type: 'revisjon', erstatter: id['avslaget'], svar: nytt };
+    },
+  });
+  const brevene = (dag: number) => ({ ...I_VEDERLAGET, godkjenningen: godkjenningen(dag) });
+  const foerGodkjenningen = ['avslaget', 'aksepten av avslaget', 'påberopt på nytt'];
+
+  it('er et svar på den, og den nye påberopelsen venter fortsatt på svar', () => {
+    const s = sakenFoer();
+    const { navn, id } = leggTil(s, brevene(9), foerGodkjenningen);
+    const foer = saken(s, navn);
+    const svaret = leggTil(s, brevene(9), ['godkjenningen'], id);
+    const etter = saken(s, new Map([...navn, ...svaret.navn]));
+    expect(etter.sporene[0]).toEqual({
+      ...foer.sporene[0],
+      staar: ['påberopt på nytt'],
+      bortfalt: ['avslaget', 'godkjenningen', 'påberopelsen'],
+      gjeldendeKrav: 'påberopt på nytt',
+      gjeldendeSvar: null,
+    });
+    expect(etter).toMatchObject({
+      forholdAvklart: false,
+      forholdAvvist: foer.forholdAvvist,
+      avsluttet: foer.avsluttet,
+      bortfallet: foer.bortfallet,
+      utenVirkning: [],
+    });
+    expect(venterPaaSvar(s.u(), 'forhold')).toBe(true);
+    expect(s.u().svar[svaret.id['godkjenningen']].svar.erstatter).toBe(id['avslaget']);
+  });
+
+  it('tilbys som et nytt svar for dagen før den nye påberopelsen, og ikke for dagen etter', () => {
+    const s = sakenFoer();
+    leggTil(s, brevene(9), foerGodkjenningen);
+    const tilbudt = (dag: number) =>
+      tilbudteLagtTil(s.u(), 'BH', dato(dag), 'BH', KJERNE.regler)
+        .filter((h) => h.spor === 'forhold' && (h.type === 'svare' || h.type === 'revidere'))
+        .map((h) => h.type);
+    expect(tilbudt(9)).toEqual(['revidere']);
+    // Den nye påberopelsen er ikke besvart.
+    expect(tilbudt(11)).toEqual(['svare']);
+  });
+
+  it('kontrollsak: sendt etter den nye påberopelsen, godtas den ikke som et svar på den første', () => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, brevene(11), foerGodkjenningen);
+    const brevet = {
+      ...brevene(11).godkjenningen.kommando(s, id),
+      ...SOM_BREV,
+      sendt: dato(11),
+      dokumentasjon: [randomUUID()],
+    };
+    expect(s.avvisning('BH', brevet)?.regel).toBe('INGEN_SVAR');
+  });
+
+  it('sendt før påberopelsen ble trukket, er den registrert og falt bort (SL-26, OV-U146 punkt 2)', () => {
+    const s = sakenFoer();
+    const { id } = leggTil(s, brevene(9), ['avslaget']);
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    leggTil(s, brevene(9), ['godkjenningen'], id);
+    const u = s.u();
+    expect(paaberopelsenErTrukket(u)).toBe(true);
+    expect(u.forholdAvklart).toBe(false);
+    expect(u.bortfalt.forhold.svar).toHaveLength(2);
+    expect(u.spor.forhold.svar).toEqual([]);
   });
 });

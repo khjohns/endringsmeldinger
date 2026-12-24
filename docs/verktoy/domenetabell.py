@@ -92,7 +92,7 @@ HANDLINGER = {
 # hendelse fra en annen skriver, og `henvisning` er henvisningsraden fra en handling i en annen
 # sak (#2998, #2999); ingen av dem er en kommando.
 MAALMODELL_HANDLINGER = {
-    "krav", "brev", "revisjon", "aksept", "trekk", "varsel", "regelendring", "rad", "henvisning",
+    "krav", "brev", "revisjon", "aksept", "trekk", "varsel", "regelendring", "rad", "henvisning", "tiden_gaar",
     "registrert_brev", "ikke_i_saken", "korrigering", "innlegg", "retting",
     # #2999: byggherrens utstedelse av en endringsordre som omfatter saken, bare prøvd i en kontroll.
     "utstedelse",

@@ -39,6 +39,7 @@ import {
 } from '../typer.ts';
 import { varsleneOgKraveneI } from './rettingen.ts';
 import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
+import { sakenDaSvaretBleSendt } from '../utledning/slikdensto.ts';
 
 /**
  * En tilbudt handling med nøkkelen og det den gjelder, så visningen ikke deler nøkkelen
@@ -201,11 +202,16 @@ export function tilbudteLagtTil(
           { type: 'varsle', spor: 'forhold', hjemmel: '32.2' },
         ]
       : [{ type: 'registrere_brev' }];
+  /** Saken svaret på kravet i sporet prøves mot, som i `sakenForKommandoen`. */
+  const saken = (h: Handlingsnoekkel) =>
+    (h.type === 'svare' || h.type === 'revidere') && 'spor' in h
+      ? sakenDaSvaretBleSendt(paaDagen, h.spor)
+      : paaDagen;
   return kandidatene
     .map((h) => handling(h, sporTil))
     .filter(
       (h, i) =>
-        forutsetninger(kandidatene[i]!, part, paaDagen) === null &&
+        forutsetninger(kandidatene[i]!, part, saken(kandidatene[i]!)) === null &&
         (h.type !== 'varsle' || varseletsDato(h.hjemmel!, sendt, u, regler) === null) &&
         (h.type !== 'krav' || !kravFoerPaaberopelsen) &&
         (h.type !== 'godta' || svarSomKanGodtas(u, h.spor!, sendt)) &&

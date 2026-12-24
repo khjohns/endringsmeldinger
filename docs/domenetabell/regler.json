@@ -3961,7 +3961,7 @@
     {
       "id": "KA-40",
       "tilfelle": "En part registrerer et brev sendt utenfor appen med TEs aksept, etter trekket, av et svar i sporet, eller et svar fra byggherren med sammenfall på et krav etter at TE har trukket det. Trekket kan gjelde sporet eller grunnlaget.",
-      "forventet": "Saken er forstått. Aksepten og svaret strider mot journalen og står uten virkning ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98), MM-U43 punkt 9): sporet har ingen enighet, og en godkjenning av et trukket grunnlag er ikke en endringsordre i saken. Det gjelder også en revisjon av et svar partene er enige om, og et svar som viser til en registrert kravversjon uten virkning.",
+      "forventet": "Saken er forstått. Aksepten og svaret strider mot journalen og står uten virkning ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98), MM-U43 punkt 9): sporet har ingen enighet, og en godkjenning av et trukket grunnlag er ikke en endringsordre i saken. Det gjelder også en revisjon av et svar partene er enige om, og et svar som viser til en registrert kravversjon uten virkning. Er svaret sendt før trekket eller samme dag, gjaldt kravet da det ble sendt. Da er svaret registrert med datoen og falt bort med kravet, også når det legges til etterpå ([OV-U143](../plans/vedtak.md#ov-u143), [OV-U123](../plans/vedtak.md#ov-u123) punkt 13 og 16).",
       "bh_standpunkt": "Brevet slik det ble sendt.",
       "rettslig_virkning": "Et trekk er bare TEs avkall på eget krav. Appen sier ikke at brevet ikke er en endringsordre, bare at godkjenningen er uten virkning i saken.",
       "rettidighet": "—",
@@ -3974,7 +3974,9 @@
         "GR-U9",
         "GR-U10",
         "OV-U80",
-        "OV-U98"
+        "OV-U98",
+        "OV-U123",
+        "OV-U143"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [

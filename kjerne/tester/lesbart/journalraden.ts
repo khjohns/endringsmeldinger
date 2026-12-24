@@ -307,6 +307,8 @@ export const JOURNALRADEN: Lesbar[] = [
   ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/utfylling.ts:dagene']],
   // OV-U118: dagen et krav lagt til ble sendt, for kravversjonene det prøves mot.
   ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/registreringen.ts:kravetStrider']],
+  // OV-U123 punkt 16: dagen et svar lagt til ble sendt, for om kravet var falt bort.
+  ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/registreringen.ts:svaretStrider']],
   [
     'utledning/utfylling.ts:dagene',
     'relasjon',

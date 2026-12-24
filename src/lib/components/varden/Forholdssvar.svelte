@@ -286,7 +286,8 @@
   );
   // U-7 og D-5: hva svaret gjør, lest av kjernens utledning av utkastet.
   const virkning = $derived.by(() => {
-    if (!nyttSvar) return null;
+    // Et svar på en påberopelse som er falt bort, endrer ikke saken (`LEGG_TIL.svarPaaBortfalt`).
+    if (!nyttSvar || etter?.bortfall[nyttSvar.gjelder]) return null;
     if (endringsordre) return FORHOLDSSVAR.virkningEndringsordre;
     if (etter?.frafalt) return FORHOLDSSVAR.virkningFrafall;
     if (etter?.forholdAvklart) return FORHOLDSSVAR.virkningEnighet;

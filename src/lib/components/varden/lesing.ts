@@ -545,8 +545,11 @@ export const svareneISporet = (u: Utledning, spor: Spor) => [
  */
 export function nyttSvarIUtkastet(u: Utledning, etter: Utledning | null, spor: Spor) {
   if (!etter) return null;
-  const kjent = new Set(svareneISporet(u, spor).map((x) => x.id));
-  return svareneISporet(etter, spor).find((x) => !kjent.has(x.id)) ?? null;
+  // Også et svar som er falt bort med kravet det gjelder (OV-U143).
+  const svarene = (saken: Utledning) =>
+    beggeDelene(saken, spor).flatMap((s) => [...s.svar, ...s.svarUtenforRekken]);
+  const kjent = new Set(svarene(u).map((x) => x.id));
+  return svarene(etter).find((x) => !kjent.has(x.id)) ?? null;
 }
 
 /**

@@ -3,7 +3,7 @@
  * mot (OV-U98, OV-U102–OV-U104), og svaret en aksept kan gjelde (KA-U92).
  */
 
-import { alleKravene, beggeDelene, kraveneI, stoPaaDagen } from './bortfallet.ts';
+import { alleKravene, beggeDelene, kraveneI, kunneBesvares } from './bortfallet.ts';
 import { foerDagen } from '../format/leser.ts';
 import type { Krav, Spor, Svar } from '../typer.ts';
 import { avslaarForholdet } from '../spor/forhold/utledning.ts';
@@ -82,7 +82,10 @@ export function sendtFoerGjeldendeSvar(
   dag: string | null,
   samme: (gjeldende: string) => void = () => {}
 ): boolean {
-  const [gjeldende] = ikkeErstattet(u.spor[spor].svar, krav);
+  const [gjeldende] = ikkeErstattet(
+    beggeDelene(u, spor).flatMap((s) => s.svar),
+    krav
+  );
   return (
     gjeldende !== undefined &&
     foerDagen(dag, datoenDetBleSendt(u, gjeldende), () => samme(gjeldende.id))
@@ -90,29 +93,26 @@ export function sendtFoerGjeldendeSvar(
 }
 
 /**
- * OV-U98: kravversjonen i rekken som var gjeldende på dagen, etter `kravversjonenGjaldt`, og
- * den siste av dem når to var det samme dag (OV-U104). Uten dag, for et brev fra løsningen, er det
- * den gjeldende kravversjonen. En kravversjon som er falt bort, er ikke med, fordi den ikke kan
- * besvares. Påberopelsen et svar i et kravspor regnes mot, er `paaberopelsenPaaDagen`.
+ * OV-U98, OV-U143: kravversjonen i rekken som var gjeldende på dagen, etter `kravversjonenGjaldt`,
+ * også når den senere falt bort, og den siste av dem når to var det samme dag (OV-U104). Uten dag,
+ * for et brev fra løsningen, er det den gjeldende kravversjonen. `samme` får hver kravversjon sendt
+ * samme dag (OV-U104).
  */
-export function kravversjonenPaaDagen({ saken: u, dag }: SakenPaaDagen, spor: Spor): Krav | null {
+export function kravversjonenPaaDagen(
+  { saken: u, dag }: SakenPaaDagen,
+  spor: Spor,
+  samme: (med: string) => void = () => {}
+): Krav | null {
   if (dag === null) return u.spor[spor].gjeldendeKrav;
-  return u.spor[spor].krav.filter((k) => kravversjonenGjaldt(u, k, dag, () => {})).at(-1) ?? null;
+  const kjede = kjedenPaaDagen(u, spor, dag);
+  return kjede.filter((_, i) => gjaldtIKjeden(u, kjede, i, dag, samme)).at(-1) ?? null;
 }
 
-/**
- * OV-U98, OV-U144: påberopelsen et svar på vederlag eller frist sendt på dagen regnes mot. Den som
- * sto på dagen, også når den senere falt bort fordi forholdet ble påberopt på nytt (#3392). Uten dag
- * er det den gjeldende. `samme` får hver påberopelse sendt samme dag (OV-U104).
- */
-export function paaberopelsenPaaDagen(
-  { saken: u, dag }: SakenPaaDagen,
-  samme: (paaberopelse: string) => void = () => {}
-): Krav | null {
-  if (dag === null) return u.spor.forhold.gjeldendeKrav;
-  const sto = alleKravene(u, 'forhold').filter((k) => stoPaaDagen(u.bortfall[k.id], dag));
-  return sto.filter((_, i) => gjaldtIKjeden(u, sto, i, dag, samme)).at(-1) ?? null;
-}
+/** Påberopelsen et svar på vederlag eller frist sendt på dagen regnes mot (OV-U98, #3392). */
+export const paaberopelsenPaaDagen = (
+  p: SakenPaaDagen,
+  samme?: (paaberopelse: string) => void
+): Krav | null => kravversjonenPaaDagen(p, 'forhold', samme);
 
 /**
  * OV-U89 punkt 13: saken gjelder en endring i påberopelsen som gjaldt på dagen, eller den
@@ -188,10 +188,14 @@ export function kravversjonenGjaldt(
   dag: string,
   samme: (med: string) => void
 ): boolean {
-  const kjede = u.spor[k.spor].krav;
+  const kjede = kjedenPaaDagen(u, k.spor, dag);
   const i = kjede.findIndex((x) => x.id === k.id);
   return i >= 0 && gjaldtIKjeden(u, kjede, i, dag, samme);
 }
+
+/** Kravversjonene i rekken i sporet, uten dem som var falt bort før dagen (`kunneBesvares`). */
+const kjedenPaaDagen = (u: Utledning, spor: Spor, dag: string): Krav[] =>
+  alleKravene(u, spor).filter((k) => kunneBesvares(u.bortfall[k.id], dag));
 
 /** Kravversjon nummer `i` i `kjede` var sendt på dagen, og den neste var ikke sendt før den. */
 function gjaldtIKjeden(

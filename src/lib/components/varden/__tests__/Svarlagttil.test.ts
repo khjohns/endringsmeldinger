@@ -435,6 +435,43 @@ describe('kravet om forholdet lagt til (D-5, G-8)', () => {
   });
 });
 
+/** Saken med stegene, i minnet, sett av byggherren. */
+async function sakenMed(forloep: Forloep) {
+  const bane = minnebane({ sakstittel: 'Drensledningen' });
+  await kjoer(forloep, bane);
+  const journal = await bane.journal();
+  const sendt: Record<string, unknown>[] = [];
+  const kjernesak = lagKjernesak({
+    sakId: bane.sakId,
+    prosjektId: 'p-1',
+    part: 'BH',
+    hent: async () => ({
+      versjon: journal.at(-1)!.versjon,
+      part: 'BH',
+      visning: null as never,
+      journal: journal.map(linje),
+      leveringsoppdrag: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+    }),
+    send: async (...a: unknown[]) => {
+      sendt.push(a[3] as Record<string, unknown>);
+      return { utfall: 'bekreftet', versjon: journal.at(-1)!.versjon } as never;
+    },
+    lastOppVedlegg: async () => ({
+      vedlegg_id: '00000000-0000-4000-8000-000000003448',
+      filnavn: 'eposten.pdf',
+      stoerrelse: 8,
+      sha256: 'a'.repeat(64),
+    }),
+  });
+  await kjernesak.last();
+  return { kjernesak, sendt };
+}
+
 describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392, OV-U143)', () => {
   const paaberopelsen = {
     handling: 'krav',
@@ -475,27 +512,7 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
     ['vederlaget', 'vederlag'],
     ['fristen', 'frist'],
   ])('skjemaet for %s viser avslaget som gjaldt da svaret ble sendt', async (_navn, spor) => {
-    const bane = minnebane({ sakstittel: 'Drensledningen' });
-    await kjoer(forloep, bane);
-    const journal = await bane.journal();
-    const kjernesak = lagKjernesak({
-      sakId: bane.sakId,
-      prosjektId: 'p-1',
-      part: 'BH',
-      hent: async () => ({
-        versjon: journal.at(-1)!.versjon,
-        part: 'BH',
-        visning: null as never,
-        journal: journal.map(linje),
-        leveringsoppdrag: [],
-        catenda_lenke: null,
-        sakskode: null,
-        kontraktsforkortelse: null,
-        kan_foreslaa_sakskode: false,
-        merking: MERKING,
-      }),
-    });
-    await kjernesak.last();
+    const { kjernesak } = await sakenMed(forloep);
     const egenskapene = {
       kjernesak,
       u: kjernesak.utledning!,
@@ -513,5 +530,113 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
     else render(Fristsvar, egenskapene);
     const avslaget = 'Du har avslått forholdet i byggherrens brev av 25. august 2026';
     expect(screen.getAllByText(avslaget, { exact: false })[0]).toBeInTheDocument();
+  });
+});
+
+describe('svaret på noe som senere falt bort (#3448, OV-U143)', () => {
+  const paaberopelsen = {
+    handling: 'krav',
+    spor: 'forhold',
+    hovedkategori: 'endring',
+    underkategori: 'irregulaer_endring',
+    dato: '2026-08-15',
+  };
+  const avslag = [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }];
+  const steg = [
+    { ...paaberopelsen, navn: 'K-g1', sendt: '2026-08-20' },
+    {
+      handling: 'krav',
+      spor: 'vederlag',
+      navn: 'K-v1',
+      sendt: '2026-08-22',
+      kravposter: [{ belop: 125000 }],
+    },
+    { handling: 'brev', navn: 'D2', sendt: '2026-08-25', svar: avslag },
+    { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
+    { ...paaberopelsen, navn: 'K-g2', sendt: '2026-09-15' },
+  ];
+  const forloepet = (antall: number): Forloep => ({
+    id: 'svar-paa-bortfalt',
+    rader: [],
+    start: null,
+    kontroller: [],
+    steg: steg.slice(0, antall),
+  });
+
+  /** Fyller ut byggherrens e-post sendt `dato` som svar, og går videre til svarskjemaet. */
+  async function eposten(dato: string) {
+    await fireEvent.click(await screen.findByRole('button', { name: LEGG_TIL.tittel }));
+    await radio('E-post');
+    await radio('Byggherren');
+    await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
+      target: { value: dato },
+    });
+    const fil = new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' });
+    await fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [fil] },
+    });
+    await screen.findByText('eposten.pdf');
+    await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
+      target: { value: 'Svar i e-post' },
+    });
+  }
+
+  const tilSvaret = async (dato: string) => {
+    await eposten(dato);
+    await radio(LEGG_TIL.merke.svar);
+    await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.gaaVidere }));
+  };
+
+  it('svaret på vederlagskravet fra før aksepten fylles ut mot kravet, og skjemaet sier at kravet ikke står lenger', async () => {
+    const { kjernesak, sendt } = await sakenMed(forloepet(4));
+    const krav = kjernesak.utledning!.bortfalt.vederlag.krav[0]!.id;
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await tilSvaret('2026-08-24');
+    await radio(/^Fast sum/);
+    await radio('Hele');
+    expect(await screen.findByText(LEGG_TIL.svarPaaBortfalt('vederlag'))).toBeInTheDocument();
+    await leggTil();
+    await vi.waitFor(() =>
+      expect(sendt.at(-1)).toMatchObject({
+        type: 'brev',
+        sendt: '2026-08-24',
+        svar: [{ spor: 'vederlag', gjelder: krav }],
+      })
+    );
+  });
+
+  it('kontrollsak: for en e-post sendt etter aksepten er svar ikke en kategori', async () => {
+    const { kjernesak } = await sakenMed(forloepet(4));
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await eposten('2026-09-02');
+    expect(screen.queryByRole('radio', { name: LEGG_TIL.merke.svar })).toBeNull();
+    // Med datoen før aksepten er den der.
+    await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
+      target: { value: '2026-08-24' },
+    });
+    expect(screen.getByRole('radio', { name: LEGG_TIL.merke.svar })).toBeInTheDocument();
+  });
+
+  it('godkjenningen av den første påberopelsen erstatter avslaget på den, og skjemaet sier ikke at forholdet blir avklart', async () => {
+    const { kjernesak, sendt } = await sakenMed(forloepet(5));
+    const [svaret] = kjernesak.utledning!.bortfalt.forhold.svar;
+    render(Vardensak, { kjernesak, spor: 'forhold' });
+    await tilSvaret('2026-09-10');
+    await radio('Nei');
+    await radio(/^Enig/);
+    expect(await screen.findByText(LEGG_TIL.svarPaaBortfalt('forhold'))).toBeInTheDocument();
+    for (const virkningen of [
+      FORHOLDSSVAR.virkningEndringsordre,
+      FORHOLDSSVAR.virkningEnighet,
+      FORHOLDSSVAR.virkningSubsidiaertAvslag,
+    ])
+      expect(screen.queryByText(virkningen)).toBeNull();
+    await leggTil();
+    await vi.waitFor(() => expect(sendt).toHaveLength(1));
+    expect(sendt.at(-1)).toMatchObject({
+      type: 'revisjon',
+      erstatter: svaret!.id,
+      svar: { spor: 'forhold', gjelder: svaret!.gjelder },
+    });
   });
 });

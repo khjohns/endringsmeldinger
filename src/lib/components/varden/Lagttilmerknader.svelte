@@ -1,16 +1,16 @@
 <!--
   Det kjernen sier om et krav, et svar eller en aksept lagt til, før det legges til: kravet eller
-  svaret blir ikke gjeldende fordi det er sendt før det siste (OV-U102, OV-U103), og brevene det er
-  sendt samme dag som (OV-U104). Lest av kjernens forhåndsvisning med kommandoen, ikke av en egen
+  svaret blir ikke gjeldende fordi det er sendt før det siste (OV-U102, OV-U103), svaret gjelder noe
+  som er falt bort (OV-U143), og brevene det er sendt samme dag som (OV-U104). Lest av kjernens forhåndsvisning med kommandoen, ikke av en egen
   regel i visningen.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { beggeDelene, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Melding from './Melding.svelte';
-  import { sendtSammeDagSom } from './lesing';
+  import { nyttSvarIUtkastet, sendtSammeDagSom } from './lesing';
   import type { vedleggskart } from './nysak';
   import { LEGG_TIL } from './tekster';
 
@@ -45,13 +45,18 @@
   const kravUtenfor = $derived(
     !!etter && etter.spor[spor].kravUtenforRekken.length > u.spor[spor].kravUtenforRekken.length
   );
+  const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, spor));
   const svarUtenfor = $derived(
-    !!etter && etter.spor[spor].svarUtenforRekken.length > u.spor[spor].svarUtenforRekken.length
+    !!etter &&
+      !!nyttSvar &&
+      beggeDelene(etter, spor).some((s) => s.svarUtenforRekken.includes(nyttSvar))
   );
+  const svarPaaBortfalt = $derived(!!nyttSvar && !!etter?.bortfall[nyttSvar.gjelder]);
   const sammeDag = $derived(etter ? sendtSammeDagSom(u, etter) : []);
   const merknadene = $derived([
     ...(kravUtenfor ? [LEGG_TIL.kravUtenforRekken(spor)] : []),
     ...(svarUtenfor ? [LEGG_TIL.svarUtenforRekken] : []),
+    ...(svarPaaBortfalt ? [LEGG_TIL.svarPaaBortfalt(spor)] : []),
     ...(sammeDag.length ? [LEGG_TIL.sammeDag(sammeDag)] : []),
   ]);
 </script>

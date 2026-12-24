@@ -22,6 +22,7 @@ import {
 } from '../typer.ts';
 import { sakenPaaDagen } from './rettingen.ts';
 import { akseptenStrider } from './aksepten.ts';
+import { alleKraveneMedEldre, kunneBesvares } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import {
   kravversjoneneKravetProevesMot,
@@ -285,7 +286,7 @@ export function strid(
     grunn ? [{ element, grunn }] : [];
   return [
     ...d.krav.flatMap((k) => med(k.id, kravetStrider(k, u, d, samme))),
-    ...d.svar.flatMap((s) => med(s.id, svaretStrider(s, u, utenVirkning))),
+    ...d.svar.flatMap((s) => med(s.id, svaretStrider(s, u, d, utenVirkning))),
     ...d.utsagn.flatMap((x) => med(x.id, utsagnetStrider(x, u, utenVirkning))),
     ...(erRegistrert(d.opplysninger) ? registreringenStrider(d, u, samme) : []),
   ];
@@ -333,10 +334,12 @@ function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Stri
   }
   const forholdIBrevet = d.svar.some((x) => x.spor === 'forhold');
   for (const s of d.svar) {
-    const { krav: kjede, kravUtenforRekken } = u.spor[s.spor];
-    const krav = [...kjede, ...kravUtenforRekken].find((k) => k.id === s.gjelder);
+    const krav = alleKraveneMedEldre(u, s.spor).find((k) => k.id === s.gjelder);
     const sendt = dag(s.id);
     const medSvaret = (med: string) => samme(s.id, med);
+    // OV-U104: dagen sammenliknes med trekket eller aksepten kravet falt bort ved.
+    const falt = u.bortfall[s.gjelder];
+    if (falt) foerDagen(falt.sendt, sendt, () => medSvaret(falt.utsagn));
     // OV-U104: dagen sammenliknes med påberopelsen svaret regnes mot.
     if (erKravspor(s.spor)) paaberopelsenPaaDagen(sakenPaaDagen(u, sendt), medSvaret);
     // OV-U32, OV-U104: dagen sammenliknes med svarene på forholdet lagene regnes fra (#2057).
@@ -394,12 +397,14 @@ function kravetStrider(k: Krav, u: Utledning, d: Dokument, samme: SammeDag): str
 function svaretStrider(
   s: Svar,
   u: Utledning,
+  d: Dokument,
   utenVirkning: (id: string | null) => boolean
 ): string | null {
   const l = sperret(u);
   if (l) return `et svar etter at ${l}`;
   if (utenVirkning(s.erstatter)) return 'svaret viser til et element uten virkning';
-  if (u.bortfall[s.gjelder]) return 'et svar på et krav etter at det er falt bort (OV-U144)';
+  if (!kunneBesvares(u.bortfall[s.gjelder], erRegistrert(d.opplysninger) ? dagenSendt(s, d) : null))
+    return 'et svar på et krav etter at det er falt bort (OV-U144)';
   return null;
 }
 

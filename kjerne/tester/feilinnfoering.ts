@@ -1042,10 +1042,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F135',
     feilklasse:
-      'et svar på et krav som er falt bort, lagt til i ettertid, er ikke en strid (MM-U43 punkt 6, OV-U144)',
+      'et svar på et krav som er falt bort, i en rad som ikke er registrert, er ikke en strid (MM-U43 punkt 6, OV-U144)',
     fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['  if (u.bortfall[s.gjelder]) return', '  if (false) return']],
-    mal: ['F-MM-U20f', 'F-MM-U20g', 'F-MM-U20h'],
+    endringer: [
+      [
+        '  if (!kunneBesvares(u.bortfall[s.gjelder],',
+        '  if (false && !kunneBesvares(u.bortfall[s.gjelder],',
+      ],
+    ],
+    mal: ['er ikke forstått når det står etter bortfallet i et brev fra løsningen'],
   },
   {
     id: 'F136',
@@ -2533,7 +2538,11 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et svar på et krav utenfor rekken prøves ikke mot sendedatoen (OV-U98, OV-U102)',
     fil: `${K}/utledning/registreringen.ts`,
     endringer: [
-      ['    const krav = [...kjede, ...kravUtenforRekken].find(', '    const krav = kjede.find('],
+      [
+        'const krav = alleKraveneMedEldre(u, s.spor).find(',
+        'const krav = alleKravene(u, s.spor).find(',
+      ],
+      ['import { alleKraveneMedEldre, kunneBesvares }', 'import { alleKravene, kunneBesvares }'],
     ],
     mal: ['en endringsordre lagt til som svar på et krav sendt før det siste, får ingen virkning'],
   },
@@ -12324,10 +12333,7 @@ const MUTASJONER: Mutasjon[] = [
       'et krav kontrolleres mot varslene som står nå, ikke mot dem som sto da det ble sendt (OV-U144 punkt 4)',
     fil: `${K}/utledning/utled.ts`,
     endringer: [
-      [
-        'const stod: Bakover = (fra, til) => bakover(fra, til) && !faltFoer(fra, til);',
-        'const stod: Bakover = (fra, til) => bakover(fra, til) && !falt.has(til);',
-      ],
+      ['    if (!faltFoer(fra, til)) return true;', '    if (!falt.has(til)) return true;'],
     ],
     mal: ['kravet viser til et varsel som falt bort da aksepten ble lagt til senere'],
   },
@@ -13032,7 +13038,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar lagt til regnes bare mot en påberopelse som står nå, ikke den som sto på dagen (OV-U143)',
     fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [["const sto = alleKravene(u, 'forhold')", 'const sto = u.spor.forhold.krav']],
+    endringer: [
+      [
+        '  alleKravene(u, spor).filter((k) => kunneBesvares(',
+        '  u.spor[spor].krav.filter((k) => kunneBesvares(',
+      ],
+    ],
     mal: [
       'gir samme sak (OV-U143, SL-11) vederlaget',
       'gir samme sak (OV-U143, SL-11) fristen',
@@ -13054,7 +13065,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'leseren godtar et svar mot en påberopelse som var falt bort da svaret ble sendt (MM-U2)',
     fil: `${K}/utledning/utled.ts`,
-    endringer: [[' && stoPaaDagen(falt.get(paaberopelse), sendt(s))', '']],
+    endringer: [
+      ['return !!lagtTil && kunneBesvares(falt.get(til), sendt(svaret));', 'return !!lagtTil;'],
+    ],
     mal: ['er ikke forstått når det viser til påberopelsen før den nye'],
   },
   {
@@ -13064,6 +13077,68 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/registreringen.ts`,
     endringer: [['paaberopelsenPaaDagen(sakenPaaDagen(u, sendt), medSvaret);', 'void 0;']],
     mal: ['samme dag som den nye påberopelsen, er rekkefølgen ukjent'],
+  },
+  {
+    id: 'F3448a',
+    feilklasse:
+      'et svar lagt til prøves mot det som står nå, ikke det som sto da svaret ble sendt (OV-U143, OV-U123 punkt 16)',
+    fil: `${K}/kommandoer/avvisning.ts`,
+    endringer: [['sakenDaSvaretBleSendt(saken, s.spor, s.gjelder)', 'saken']],
+    mal: [
+      'er registrert og falt bort med kravet i vederlag',
+      'er registrert og falt bort med kravet i frist',
+      'er et svar på den, og den nye påberopelsen venter fortsatt på svar',
+    ],
+  },
+  {
+    id: 'F3448b',
+    feilklasse:
+      'et svar på et krav som senere falt bort, tilbys ikke når korrespondansen legges til (INV-MM-1)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['? sakenDaSvaretBleSendt(paaDagen, h.spor)', '? paaDagen']],
+    mal: [
+      'tilbys til og med dagen kravet falt bort (vederlag)',
+      'tilbys som et nytt svar for dagen før den nye påberopelsen',
+    ],
+  },
+  {
+    id: 'F3448c',
+    feilklasse:
+      'et svar sendt samme dag som aksepten eller trekket, avvises (OV-U123 punkt 13 og 16)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [['!foerDagen(falt.fra, dag));', 'foerDagen(dag, falt.fra));']],
+    mal: ['godtas samme dag og avvises når det er sendt senere (vederlag)'],
+  },
+  {
+    id: 'F3448d',
+    feilklasse:
+      'et svar sendt etter at kravet falt bort, eller fra løsningen, prøves mot kravet slik det sto (KA-40)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [['falt === undefined || (dag !== null && !foerDagen(falt.fra, dag));', 'true;']],
+    mal: [
+      'tilbys til og med dagen kravet falt bort (vederlag)',
+      'godtas samme dag og avvises når det er sendt senere (vederlag)',
+      'kontrollsak: et svar fra løsningen på kravet som er falt bort',
+      'F-MM-U20f',
+      'F-MM-U20g',
+      'F-MM-U20h',
+    ],
+  },
+  {
+    id: 'F3448e',
+    feilklasse:
+      'et svar på et krav som er falt bort, erstatter byggherrens senere svar på det (OV-U103)',
+    fil: `${K}/utledning/slikdensto.ts`,
+    endringer: [['() => true', '(s) => varSendt(p, s)']],
+    mal: ['står utenfor rekken når byggherren svarte igjen før kravet falt bort'],
+  },
+  {
+    id: 'F3448f',
+    feilklasse:
+      'saken sier ikke at rekkefølgen er ukjent når svaret er sendt samme dag som kravet falt bort (OV-U104)',
+    fil: `${K}/utledning/registreringen.ts`,
+    endringer: [['() => medSvaret(falt.utsagn)', '() => {}']],
+    mal: ['sendt samme dag som aksepten, melder saken at rekkefølgen er ukjent'],
   },
   {
     id: 'F3434a',

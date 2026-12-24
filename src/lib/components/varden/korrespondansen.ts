@@ -16,6 +16,8 @@ import type {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   KRAVTEKSTENE,
+  sakenDaSvaretBleSendt,
+  sakenPaaDagen,
   SVARTEKSTENE,
   svaretKunneGodtas,
   type Kjernesakkontekst,
@@ -221,6 +223,19 @@ export const tomtLagtTil = (spor: Spor): Lagttilvalg => ({
 });
 
 /**
+ * Saken et svar i sporet prøves mot: for et svar lagt til, det som sto da det ble sendt, også når
+ * kravet senere falt bort (OV-U143), og ellers saken nå. Kommandoen leser det samme i kjernen.
+ */
+export const sakenForSvaret = (
+  u: Utledning,
+  spor: Spor,
+  lagtTil: { korrespondanse: Pick<Korrespondansevalg, 'dato'> } | null | undefined
+): Utledning =>
+  lagtTil?.korrespondanse.dato
+    ? sakenDaSvaretBleSendt(sakenPaaDagen(u, lagtTil.korrespondanse.dato), spor).saken
+    : u;
+
+/**
  * Svaret et svar lagt til i sporet, sendt `dato`, erstatter: byggherrens gjeldende svar når kjernen
  * tilbyr bare et nytt svar på det for datoen (HF-U29, OV-U98), ellers ingen.
  */
@@ -232,7 +247,9 @@ export function svaretLagtTilErstatter(
 ): string | undefined {
   const tilbudt = kjernesak.tilbudteLagtTil(dato, kjernesak.part);
   const i = (type: string) => tilbudt.some((h) => h.type === type && h.spor === spor);
-  return !i('svare') && i('revidere') ? u.spor[spor].gjeldendeSvar?.id : undefined;
+  return !i('svare') && i('revidere')
+    ? sakenForSvaret(u, spor, { korrespondanse: { dato } }).spor[spor].gjeldendeSvar?.id
+    : undefined;
 }
 
 /**
