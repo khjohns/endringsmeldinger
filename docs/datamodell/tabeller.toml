@@ -293,7 +293,7 @@ beskrivelse = """
 Sakens kode fra `koe.kodeliste` og løpenummeret for koden i prosjektet (LV-U88 punkt 7,
 arbeidsvalget N2 04.11 i #1497). Raden skrives én gang, når sakens første brev fra
 løsningen skrives (LV-U46): koden følger sakstypen gjennom `koe.sakstype` (#2996), og nummeret er det
-neste for koden i prosjektet, kontrollert under lås, så rekken ikke får hull. Et
+neste for koden i prosjektet, kontrollert under låsen i `koe.neste_loepenummer`, så rekken ikke får hull. Et
 registrert brev gir ikke saken en kode, og til det første brevet er sendt, har saken
 ingen rad (LV-U47). «KOE-17» lagres ikke, men settes sammen når det vises. En trigger
 avviser endring og sletting. Sakslisten leser koden gjennom `koe_api.saksliste`.
@@ -303,9 +303,9 @@ lagres_fra = "`koe_api.skriv_hendelse` for sakens første brev fra løsningen, m
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Nummeret står i de sendte brevene."
 personopplysninger = "Nei."
-skrivere = ["database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts`)"]
+skrivere = ["database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts`)"]
 funn = []
-belegg = "L 04.11: `database/migrasjoner/20261104100000_sakskode.sql`. K 04.11: `server/tester/sakskode.test.ts` mot testbasen. L 07.12: `database/migrasjoner/20261207100000_sakskode_etter_oppretteren.sql`. K 07.12: de samme testene. L 15.12: `database/migrasjoner/20261215110000_sakstype_og_kodeliste.sql`. K 15.12: de samme testene."
+belegg = "L 04.11: `database/migrasjoner/20261104100000_sakskode.sql`. K 04.11: `server/tester/sakskode.test.ts` mot testbasen. L 07.12: `database/migrasjoner/20261207100000_sakskode_etter_oppretteren.sql`. K 07.12: de samme testene. L 15.12: `database/migrasjoner/20261215110000_sakstype_og_kodeliste.sql`. K 15.12: de samme testene. L 24.12: `database/migrasjoner/20261224100000_loepenummerlaas.sql`. K 24.12: de samme testene."
 
 [[tabell]]
 navn = "koe.kodeliste"
@@ -383,7 +383,7 @@ lagres_fra = "`koe_api.skriv_hendelse`, i samme kall som henvisningsraden."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "ja, fra journalen gjennom `koe.sakrelasjon_fra_journalen`."
 personopplysninger = "Nei."
-skrivere = ["koe_api.skriv_hendelse (database/migrasjoner/20261223120000_journallaasen.sql)"]
+skrivere = ["koe_api.skriv_hendelse (database/migrasjoner/20261224100000_loepenummerlaas.sql)"]
 funn = []
 belegg = "L 16.12: `database/migrasjoner/20261216100000_henvisning_fra_sak.sql`. K 16.12: `server/tester/henvisning.test.ts` mot testbasen."
 
@@ -407,7 +407,7 @@ personopplysninger = """
 kopimottakerne (LV-U88). Fritekst i `data` kan også inneholde personopplysninger."""
 skrivere = [
     "database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`)",
-    "database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`)",
+    "database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`)",
     "server/kommandoer.ts",
 ]
 funn = []
@@ -500,7 +500,7 @@ lagres_fra = "`koe_api.skriv_hendelse`, med brevet `dokument_registrert` i samme
 fra_catenda = "Nei, men oppdraget gjelder en levering til Catenda."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Innholdet er brevet og kan inneholde personopplysninger."
-skrivere = ["database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`)"]
+skrivere = ["database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`)"]
 funn = []
 belegg = "L 16.10: migrasjonene og `server/kommandoer.ts`. K 16.10: `server/tester/kommandoer.test.ts`."
 
@@ -519,7 +519,7 @@ lagres_fra = "`koe_api.skriv_hendelse` og `koe_api.opprett_sak`, og leses av `ko
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Aktørens `app_users.id`."
-skrivere = ["database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`)", "database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, kalt fra `server/kommandoer.ts`)"]
+skrivere = ["database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`)", "database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, kalt fra `server/kommandoer.ts`)"]
 funn = []
 belegg = "L 18.10: migrasjonen og `server/kommandoer.ts`. K 18.10: `server/tester/kommandoer.test.ts`."
 
@@ -1023,7 +1023,7 @@ lagres_fra = "Triggeren `koe.sak_metadata_aapen` når saken opprettes, og `koe_a
 fra_catenda = "Nei."
 kan_gjenoppbygges = "ja, fra journalen med kjernen."
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (triggeren `koe.sak_metadata_aapen`)", "database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`)"]
+skrivere = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (triggeren `koe.sak_metadata_aapen`)", "database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`)"]
 funn = []
 belegg = "K 22.12: `server/tester/kontraktsstatus.test.ts`."
 
@@ -1156,7 +1156,7 @@ tidspunkt. Tabellen har høyst én rad per økt-ID."""
 fra_catenda = "Nei"
 kan_gjenoppbygges = "ja. Raden brukes bare i transaksjonen som førte den."
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261016170000_kommandoform.sql (`koe_api.skrivetidspunkt`)", "database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`)"]
+skrivere = ["database/migrasjoner/20261016170000_kommandoform.sql (`koe_api.skrivetidspunkt`)", "database/migrasjoner/20261224100000_loepenummerlaas.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`)"]
 funn = []
 belegg = "L 16.10: migrasjonen. K 16.10: `server/tester/kommandoer.test.ts`. K 18.10: `server/tester/skrivetidspunkt.test.ts` (grensen på 30 sekunder)."
 
