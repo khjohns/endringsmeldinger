@@ -1,0 +1,95 @@
+av | 1 eldre kravversjon etter svar fra løsningen | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: 
+    svaret gjelder fortsatt kravet på 100 000: true, beløpet i svaret: Byggherrens standpunkt: godkjent med 80 000 kr.
+av | 2 krav fra før endringsordren | INNGAAR_I_ENDRINGSORDRE
+av | 3 svar på et trukket krav | AVVIST vederlag svar: FEIL_KRAVREFERANSE | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: krav 100
+av | 4 før innsigelsen, svaret fra løsningen | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":20}]}, vurderingen: Byggherrens standpunkt: godkjent med 20 dager for frist Sluttfristen.
+av | 4 før innsigelsen, svaret lagt til | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":20}]}, vurderingen: Byggherrens standpunkt: godkjent med 20 dager for frist Sluttfristen.
+av | 5 to svar samme dag, 80 sist | {"krav":"krav 100","krevd":100000,"svart":80000,"enige":null} avslag godtatt: false bortfalt: 
+av | 5 to svar samme dag, 60 sist | {"krav":"krav 100","krevd":100000,"svart":60000,"enige":null} avslag godtatt: false bortfalt: 
+av | 6 aksept av et erstattet svar, med eldre dato | {"krav":"krav 100","krevd":100000,"svart":40000,"enige":null} avslag godtatt: false bortfalt: 
+    enighet om det eldre svaret: [80000]
+av | 7 svar etter godtatt avslag, svaret sist | AVVIST vederlag svar: FORHOLD_AVVIST | {"krav":null,"krevd":null,"svart":null,"enige":null} avslag godtatt: true bortfalt: krav 100
+av | 7 svar etter godtatt avslag, aksepten sist | {"krav":"krav 100","krevd":100000,"svart":80000,"enige":null} avslag godtatt: true bortfalt: 
+av | 8 innsigelse i svar på forrige versjon, i rekkefølge | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+av | 8 innsigelse i svar på forrige versjon, lagt til før det siste svaret | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+av | 8 innsigelse i svar på forrige versjon, lagt til sist | {"krav":"ny versjon","krevd":40,"svart":40,"enige":40} avslag godtatt: false bortfalt: 
+av | 9 som 8, men det første kravet legges til etter det nye | AVVIST frist svar: FEIL_KRAVREFERANSE | {"krav":"ny versjon","krevd":40,"svart":40,"enige":40} avslag godtatt: false bortfalt: 
+av | 9 innsigelsen lagt til som svar bare på varselet | godtatt
+a | 1 eldre kravversjon etter svar fra løsningen | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: 
+    svaret gjelder fortsatt kravet på 100 000: true, beløpet i svaret: Byggherrens standpunkt: godkjent med 80 000 kr.
+a | 2 krav fra før endringsordren | INNGAAR_I_ENDRINGSORDRE
+a | 3 svar på et trukket krav | AVVIST vederlag svar: FEIL_KRAVREFERANSE | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: krav 100
+a | 4 før innsigelsen, svaret fra løsningen | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":20}]}, vurderingen: Byggherrens standpunkt: godkjent med 20 dager for frist Sluttfristen.
+a | 4 før innsigelsen, svaret lagt til | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":0}]}, vurderingen: Byggherrens standpunkt: prinsipalt varselet etter punkt 33.4 kom for sent, som gjort gjeldende i et tidligere svar, subsidiært fremdriften er hindret av forholdet (punkt 33.1), ingen innsigelse om at kravet ble spesifisert for sent (punkt 33.6.1), godkjent med 20 dager for frist Sluttfristen.
+a | 5 to svar samme dag, 80 sist | {"krav":"krav 100","krevd":100000,"svart":80000,"enige":null} avslag godtatt: false bortfalt: 
+a | 5 to svar samme dag, 60 sist | {"krav":"krav 100","krevd":100000,"svart":60000,"enige":null} avslag godtatt: false bortfalt: 
+a | 6 aksept av et erstattet svar, med eldre dato | {"krav":"krav 100","krevd":100000,"svart":40000,"enige":null} avslag godtatt: false bortfalt: 
+    enighet om det eldre svaret: [80000]
+a | 7 svar etter godtatt avslag, svaret sist | AVVIST vederlag svar: FORHOLD_AVVIST | {"krav":null,"krevd":null,"svart":null,"enige":null} avslag godtatt: true bortfalt: krav 100
+a | 7 svar etter godtatt avslag, aksepten sist | {"krav":"krav 100","krevd":100000,"svart":80000,"enige":null} avslag godtatt: true bortfalt: 
+a | 8 innsigelse i svar på forrige versjon, i rekkefølge | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+a | 8 innsigelse i svar på forrige versjon, lagt til før det siste svaret | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+a | 8 innsigelse i svar på forrige versjon, lagt til sist | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+a | 9 som 8, men det første kravet legges til etter det nye | AVVIST frist svar: FEIL_KRAVREFERANSE | {"krav":"ny versjon","krevd":40,"svart":40,"enige":40} avslag godtatt: false bortfalt: 
+a | 9 innsigelsen lagt til som svar bare på varselet | godtatt
+b | 1 eldre kravversjon etter svar fra løsningen | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: 
+    svaret gjelder fortsatt kravet på 100 000: true, beløpet i svaret: Byggherrens standpunkt: godkjent med 80 000 kr.
+b | 2 krav fra før endringsordren | INNGAAR_I_ENDRINGSORDRE
+b | 3 svar på et trukket krav | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: krav 100
+b | 4 før innsigelsen, svaret fra løsningen | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":20}]}, vurderingen: Byggherrens standpunkt: godkjent med 20 dager for frist Sluttfristen.
+b | 4 før innsigelsen, svaret lagt til | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":0}]}, vurderingen: Byggherrens standpunkt: prinsipalt varselet etter punkt 33.4 kom for sent, som gjort gjeldende i et tidligere svar, subsidiært fremdriften er hindret av forholdet (punkt 33.1), ingen innsigelse om at kravet ble spesifisert for sent (punkt 33.6.1), godkjent med 20 dager for frist Sluttfristen.
+b | 5 to svar samme dag, 80 sist | {"krav":"krav 100","krevd":100000,"svart":80000,"enige":null} avslag godtatt: false bortfalt: 
+b | 5 to svar samme dag, 60 sist | {"krav":"krav 100","krevd":100000,"svart":60000,"enige":null} avslag godtatt: false bortfalt: 
+b | 6 aksept av et erstattet svar, med eldre dato | {"krav":"krav 100","krevd":100000,"svart":40000,"enige":null} avslag godtatt: false bortfalt: 
+    enighet om det eldre svaret: [80000]
+b | 7 svar etter godtatt avslag, svaret sist | AVVIST vederlag svar: FORHOLD_AVVIST | {"krav":null,"krevd":null,"svart":null,"enige":null} avslag godtatt: true bortfalt: krav 100
+b | 7 svar etter godtatt avslag, aksepten sist | {"krav":null,"krevd":null,"svart":null,"enige":null} avslag godtatt: true bortfalt: krav 100
+b | 8 innsigelse i svar på forrige versjon, i rekkefølge | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+b | 8 innsigelse i svar på forrige versjon, lagt til før det siste svaret | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+b | 8 innsigelse i svar på forrige versjon, lagt til sist | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+b | 9 som 8, men det første kravet legges til etter det nye | AVVIST frist svar: FEIL_KRAVREFERANSE | {"krav":"ny versjon","krevd":40,"svart":40,"enige":40} avslag godtatt: false bortfalt: 
+b | 9 innsigelsen lagt til som svar bare på varselet | godtatt
+c | 1 eldre kravversjon etter svar fra løsningen | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: 
+    svaret gjelder fortsatt kravet på 100 000: true, beløpet i svaret: Byggherrens standpunkt: godkjent med 80 000 kr.
+c | 2 krav fra før endringsordren | INNGAAR_I_ENDRINGSORDRE
+c | 3 svar på et trukket krav | AVVIST vederlag svar: FEIL_KRAVREFERANSE | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: krav 100
+c | 4 før innsigelsen, svaret fra løsningen | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":20}]}, vurderingen: Byggherrens standpunkt: godkjent med 20 dager for frist Sluttfristen.
+c | 4 før innsigelsen, svaret lagt til | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":20}]}, vurderingen: Byggherrens standpunkt: godkjent med 20 dager for frist Sluttfristen.
+c | 5 to svar samme dag, 80 sist | {"krav":"krav 100","krevd":100000,"svart":80000,"enige":null} avslag godtatt: false bortfalt: 
+c | 5 to svar samme dag, 60 sist | {"krav":"krav 100","krevd":100000,"svart":60000,"enige":null} avslag godtatt: false bortfalt: 
+c | 6 aksept av et erstattet svar, med eldre dato | {"krav":"krav 100","krevd":100000,"svart":40000,"enige":null} avslag godtatt: false bortfalt: 
+    enighet om det eldre svaret: [80000]
+c | 7 svar etter godtatt avslag, svaret sist | AVVIST vederlag svar: FORHOLD_AVVIST | {"krav":null,"krevd":null,"svart":null,"enige":null} avslag godtatt: true bortfalt: krav 100
+c | 7 svar etter godtatt avslag, aksepten sist | {"krav":"krav 100","krevd":100000,"svart":80000,"enige":null} avslag godtatt: true bortfalt: 
+c | 8 innsigelse i svar på forrige versjon, i rekkefølge | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+c | 8 innsigelse i svar på forrige versjon, lagt til før det siste svaret | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+c | 8 innsigelse i svar på forrige versjon, lagt til sist | {"krav":"ny versjon","krevd":40,"svart":40,"enige":40} avslag godtatt: false bortfalt: 
+c | 9 som 8, men det første kravet legges til etter det nye | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+c | 9 innsigelsen lagt til som svar bare på varselet | godtatt
+d | 1 eldre kravversjon etter svar fra løsningen | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: 
+    svaret gjelder fortsatt kravet på 100 000: true, beløpet i svaret: Byggherrens standpunkt: godkjent med 80 000 kr.
+d | 2 krav fra før endringsordren | INNGAAR_I_ENDRINGSORDRE
+d | 3 svar på et trukket krav | {"krav":"krav 150","krevd":150000,"svart":null,"enige":null} avslag godtatt: false bortfalt: krav 100
+d | 4 før innsigelsen, svaret fra løsningen | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":20}]}, vurderingen: Byggherrens standpunkt: godkjent med 20 dager for frist Sluttfristen.
+d | 4 før innsigelsen, svaret lagt til | {"krav":"fristkrav","krevd":30,"svart":20,"enige":20} avslag godtatt: false bortfalt: 
+    etter innsigelsen av 4. oktober:  enighet {"frister":[{"gjelder":"#","dager":0}]}, vurderingen: Byggherrens standpunkt: prinsipalt varselet etter punkt 33.4 kom for sent, som gjort gjeldende i et tidligere svar, subsidiært fremdriften er hindret av forholdet (punkt 33.1), ingen innsigelse om at kravet ble spesifisert for sent (punkt 33.6.1), godkjent med 20 dager for frist Sluttfristen.
+d | 5 to svar samme dag, 80 sist | {"krav":"krav 100","krevd":100000,"svart":80000,"enige":null} avslag godtatt: false bortfalt: 
+d | 5 to svar samme dag, 60 sist | {"krav":"krav 100","krevd":100000,"svart":60000,"enige":null} avslag godtatt: false bortfalt: 
+d | 6 aksept av et erstattet svar, med eldre dato | {"krav":"krav 100","krevd":100000,"svart":40000,"enige":null} avslag godtatt: false bortfalt: 
+    enighet om det eldre svaret: [80000]
+d | 7 svar etter godtatt avslag, svaret sist | AVVIST vederlag svar: FORHOLD_AVVIST | {"krav":null,"krevd":null,"svart":null,"enige":null} avslag godtatt: true bortfalt: krav 100
+d | 7 svar etter godtatt avslag, aksepten sist | {"krav":null,"krevd":null,"svart":null,"enige":null} avslag godtatt: true bortfalt: krav 100
+d | 8 innsigelse i svar på forrige versjon, i rekkefølge | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+d | 8 innsigelse i svar på forrige versjon, lagt til før det siste svaret | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+d | 8 innsigelse i svar på forrige versjon, lagt til sist | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+d | 9 som 8, men det første kravet legges til etter det nye | {"krav":"ny versjon","krevd":40,"svart":40,"enige":null} avslag godtatt: false bortfalt: 
+d | 9 innsigelsen lagt til som svar bare på varselet | godtatt

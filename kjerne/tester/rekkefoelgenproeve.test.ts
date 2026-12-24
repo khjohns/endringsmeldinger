@@ -25,9 +25,9 @@ function feilene(lest: Lest, f: ReturnType<typeof fasiten>, innsigelse: boolean)
 
 it('forløpene mot fasiten', () => {
   const [del, av] = (process.env.DEL ?? '0/1').split('/').map(Number) as [number, number];
-  const alle = (JSON.parse(readFileSync('docs/vedlegg/rekkefoelgen-2026-12-24/brevsett.json', 'utf8')) as Forloep[])
+  const alle = (JSON.parse(readFileSync(process.env.BREVSETT ?? 'docs/vedlegg/rekkefoelgen-2026-12-24/brevsett.json', 'utf8')) as Forloep[])
     .filter((f) => f.sett === (process.env.SETT ?? 'A'))
-    .filter((_, i) => i % av === del);
+    .filter((f, i) => i % av === del && (!process.env.KUN || process.env.KUN.split(',').includes(f.id)));
   const ut = alle.map((f) => {
     const fasit = fasiten(f.brev);
     return {

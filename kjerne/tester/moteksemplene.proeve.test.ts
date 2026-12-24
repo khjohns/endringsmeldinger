@@ -85,5 +85,15 @@ it('moteksemplene', () => {
   proev('8 innsigelse i svar på forrige versjon, i rekkefølge', aatte, undefined, 'frist');
   proev('8 innsigelse i svar på forrige versjon, lagt til før det siste svaret', aatte, ['fristkrav', 'ny versjon', 'svar med innsigelse', 'hele kravet'], 'frist');
   proev('8 innsigelse i svar på forrige versjon, lagt til sist', aatte, ['fristkrav', 'ny versjon', 'hele kravet', 'svar med innsigelse'], 'frist');
+  const ni = [aatte[0]!, aatte[1]!, aatte[2]!, aatte[3]!];
+  const r9 = ['ny versjon', 'fristkrav', 'svar med innsigelse', 'hele kravet'];
+  proev('9 som 8, men det første kravet legges til etter det nye', ni, r9, 'frist');
+  // Byggherren kan i stedet legge innsigelsen til som et svar bare på varselet.
+  const uten = kjoer([aatte[0]!, aatte[2]!], ['ny versjon', 'fristkrav']);
+  if ('s' in uten) {
+    uten.s.settDagen(30);
+    const innsigelse = { type: 'brev', svar: [svaret('frist', uten.u.spor.frist.varsler['33.4']!.id, { varslet_i_tide: false }, {}, null)], ...SOM_BREV, sendt: '2026-10-05', dokumentasjon: [randomUUID()] };
+    linjer.push(`${process.env.KJERNEMODUS ?? 'av'} | 9 innsigelsen lagt til som svar bare på varselet | ${uten.s.avvist('BH', innsigelse) ?? 'godtatt'}`);
+  }
   process.stdout.write(`\n${linjer.join('\n')}\n`);
 });

@@ -16,7 +16,8 @@ export interface Forloep {
   rekker: string[][];
 }
 
-let froe = 34250;
+/** Et annet frø gir nye brevsett: `node brevsett.ts 99 nye.json`. */
+let froe = Number(process.argv[2] ?? 34250);
 const tilf = () => {
   froe = (froe + 0x6d2b79f5) | 0;
   let t = Math.imul(froe ^ (froe >>> 15), 1 | froe);
@@ -124,7 +125,7 @@ export function brevsettene(antall: Record<Forloep['sett'], number>): Forloep[] 
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const alle = brevsettene({ A: 500, B: 500, C: 200 });
-  writeFileSync(new URL('brevsett.json', import.meta.url), `[\n${alle.map((f) => JSON.stringify(f)).join(',\n')}\n]\n`);
+  writeFileSync(process.argv[3] ?? new URL('brevsett.json', import.meta.url), `[\n${alle.map((f) => JSON.stringify(f)).join(',\n')}\n]\n`);
   const { fasiten } = await import('./fasit.ts');
   for (const s of ['A', 'B', 'C']) {
     const i = alle.filter((f) => f.sett === s);

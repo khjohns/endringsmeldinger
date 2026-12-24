@@ -36,3 +36,19 @@ Slike kontroller telles og skrives ut av `tell.py -v`. Kontrollene av brev som e
 
 Leseren av resultatet ble rettet én gang etter første kjøring: Merkelappen «subsidiært» sammenlignes ikke når byggherren
 har gjort en innsigelse, fordi teksten da bruker ordet om innsigelsen. Fasiten er ikke endret etter at utgavene ble kjørt.
+
+## Den lille rettingen (e2)
+
+`liten-retting.diff` legges på #3482 (`31491ea` flettet inn i `696a69d`). `e0` i resultatene er den samme uten endringen i
+`godtattAvslag`. e0 ble laget etter å ha sett det første settet, og e2 etter å ha sett det andre. Det tredje settet er laget
+etterpå og er ikke brukt til å rette noe. Frøene er 34250, 991 og 992 (`node brevsett.ts <frø> <fil>`).
+
+## Årsakene
+
+`aarsakene.ts` tar bort én mulig årsak fra forløpene som avviker i dag, og `aarsakene.py` teller hva som står igjen. T1–T3 tar bort like
+mange tilfeldige brev, for færre brev gir også færre avvik.
+
+## Feilinnføringene
+
+m1: et eldre krav blir gjeldende. m2: et krav sendt etter aksepten faller også bort. m3: enigheten gjelder også etter en ny
+versjon av kravet. m1 og m2 gir mange feil i andre rekkefølger, og m3 i den riktige rekkefølgen, så målingen fanger alle tre.
