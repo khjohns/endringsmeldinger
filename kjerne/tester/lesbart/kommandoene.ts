@@ -493,9 +493,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
-      // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt. IV-31: posten i det
-      // nye kravet som viser til det samme varselet.
-      'utledning/innsigelser.ts:lestFor',
+      'utledning/innsigelser.ts:varsleneSvaretGjelder',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
     ],
   ],
@@ -997,11 +995,12 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/skriving.ts:skriv',
       'kommandoer/skriving.ts:frysBrev',
+      'kommandoer/nyttelast.ts:endringsordren',
       // VS-U108, #2736: om standpunktet i utkastet står i brevet, med innsigelsene som skrivingen.
       'kommandoer/utkastlag.ts:iBrevet',
     ],
   ],
-  // VS-U132 punkt 2: innsigelsene byggherren må ta stilling til for en annen kravpost.
+  // VS-U137 punkt 10: innsigelsene byggherren må ta stilling til.
   [
     'utledning/innsigelser.ts',
     'relasjon',
@@ -1030,14 +1029,9 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // VS-U110: en påberopelse før, som svaret på varselet gir opp.
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
-      // VS-U96 punkt 34: innsigelsen mot varselet etter § 33.4.
-      'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
-      // VS-U96 punkt 9: innsigelsen mot antall dager etter § 33.6.1.
-      'spor/frist/kommando.ts:innsigelsenMotDagene',
+      'spor/frist/kommando.ts:innsigelsenIFristenMot',
       // VS-U119: lagene i utkastet for et svar lagt til på forholdet.
       'spor/forhold/kommando.ts:lagIForholdet',
-      // VS-U119: endringsordren lagt til leses med innsigelsen, som når brevet skrives.
-      'kommandoer/nyttelast.ts:endringsordren',
     ],
   ],
   [
@@ -1046,18 +1040,11 @@ export const KOMMANDOENE: Lesbar[] = [
     'gjelder hjemmel dokument',
     [
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
-      'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
-      'spor/frist/kommando.ts:innsigelsenMotDagene',
+      'spor/frist/kommando.ts:innsigelsenIFristenMot',
       'spor/vederlag/kommando.ts',
     ],
   ],
-  // VS-U110: innsigelsen mot varselet etter § 33.4 før, som svaret på varselet gir opp.
-  [
-    'spor/frist/kommando.ts',
-    'relasjon',
-    'innsigelsenMotFristvarselet',
-    ['kommandoer/nyttelast.ts:sierNoeOmVarselet'],
-  ],
+  ['spor/frist/kommando.ts:innsigelsenIFristenMot', 'relasjon', 'dokument'],
   [
     'kommandoer/nyttelast.ts',
     'predikat',

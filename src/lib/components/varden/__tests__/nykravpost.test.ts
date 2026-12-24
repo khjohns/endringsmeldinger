@@ -395,11 +395,14 @@ describe.each(HJEMLER)(
     });
 
     it('viser P1 til et annet varsel, gjelder spørsmålet det varselet (IM-42, IM-59)', async () => {
-      const { s, varsler } = medToVarsler(1);
-      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0]!, varsel: varsler[1]! }, uendret(s)[1]!]));
-      await utkastet(s, motDetAndre);
-      await fireEvent.click(await screen.findByRole('button', { name: /^Svar på P1/ }));
-      const gruppe = screen.getByRole('group', {
+      const { s, varsler } = medVarsler(hjemmel, 2);
+      s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+      s.send('BH', svaretPaaKravet(s, ['for sent']));
+      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0]!, varsel: varsler[1]! }]));
+      const kjernesak = await kjernesaken(s, 'BH');
+      render(Vardensak, { kjernesak, spor: 'vederlag' });
+      await fireEvent.click(await screen.findByRole('button', { name: /^Svar på kravet/ }));
+      const gruppe = await screen.findByRole('group', {
         name: 'Gjelder innsigelsen også varselet P1 viser til nå?',
       });
       expect(
