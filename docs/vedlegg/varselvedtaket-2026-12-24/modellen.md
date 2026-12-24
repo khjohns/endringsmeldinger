@@ -182,7 +182,7 @@ Den nye tilstanden avhenger altså bare av den forrige og av den nye dagen. Hver
 
 ## Punktene fra Codex og bestillingen
 
-Alle er kjørt i [`moteksempler.ts`](entydig/moteksempler.ts). Den gamle modellen gir et annet svar i 10 av 20.
+De som er et forløp, er kjørt i [`moteksempler.ts`](entydig/moteksempler.ts). Den gamle modellen gir et annet svar i 10 av 20.
 
 | Punktet | Hva det er | Utfallet |
 | --- | --- | --- |
