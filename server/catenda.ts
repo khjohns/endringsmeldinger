@@ -712,28 +712,28 @@ export class CatendaOAuth {
   }
 
   /**
-   * Topicen `forfatter` har laget på boardet med en beskrivelse som begynner med `beskrivelse`,
-   * eller `null` (#3382). `soek` er et ord i beskrivelsen. Catenda søker også i tittelen og
-   * andres topicer (levende prøve 23.12), og en topic for en annen sak kan ha fått lenken, så
-   * treffene prøves her.
+   * Topicen `forfatter` har laget på boardet med saks-ID-en i den første lenken i beskrivelsen,
+   * eller `null` (#3382). Domenet i lenken prøves ikke, for det kan være endret siden topicen ble
+   * laget. Catenda søker også i tittelen og andres topicer (levende prøve 23.12), og en topic for
+   * en annen sak kan ha fått lenken i tillegg til sin egen, så treffene prøves her.
    *
    * @throws VarigCatendaavvik når flere topicer passer, eller et treff mangler forfatteren
    */
   async finnTopic(
     boardId: string,
-    soek: string,
-    beskrivelse: string,
+    sakId: string,
     forfatter: string,
     token: string
   ): Promise<LagetTopic | null> {
     const rader = await this.samling(
       `${boardsti(boardId)}/topics`,
       token,
-      { $search: soek },
+      { $search: sakId },
       ETTER_ODATA
     );
     const treff = rader.filter((rad) => {
-      if (!tekst(rad.description).startsWith(beskrivelse)) return false;
+      if (!/https?:\/\/[^\s()[\]<>]+/.exec(tekst(rad.description))?.[0].includes(`/${sakId}`))
+        return false;
       const laget = topicforfatter(rad);
       if (!laget) throw new VarigCatendaavvik('En topic med lenken til saken mangler forfatter');
       return laget === forfatter;
@@ -1375,9 +1375,9 @@ function husketEgenBruker(catenda: Integrasjon): () => Promise<EgenBruker> {
 export function topicoppretter(catenda: Integrasjon): Topicoppretter {
   const egenBruker = husketEgenBruker(catenda);
   return {
-    async finnTopic(boardId, sakId, beskrivelse) {
+    async finnTopic(boardId, sakId) {
       const { id } = await egenBruker();
-      return medToken(catenda, (t) => catenda.oauth.finnTopic(boardId, sakId, beskrivelse, id, t));
+      return medToken(catenda, (t) => catenda.oauth.finnTopic(boardId, sakId, id, t));
     },
     opprettTopic: (boardId, topic) =>
       medToken(catenda, (t) => catenda.oauth.opprettTopic(boardId, topic, t)),
@@ -1386,8 +1386,8 @@ export function topicoppretter(catenda: Integrasjon): Topicoppretter {
 
 /** `opprettTopic` endrer noe i Catenda og kaller `merkEndring` før forespørselen sendes. */
 export interface Topicoppretter {
-  /** Topicen integrasjonen har laget på boardet med beskrivelsen, som har saks-ID-en, eller null. */
-  finnTopic(boardId: string, sakId: string, beskrivelse: string): Promise<LagetTopic | null>;
+  /** Topicen integrasjonen har laget på boardet med lenken til saken, eller null. */
+  finnTopic(boardId: string, sakId: string): Promise<LagetTopic | null>;
   opprettTopic(boardId: string, topic: NyTopic): Promise<LagetTopic>;
 }
 
