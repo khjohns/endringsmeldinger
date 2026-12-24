@@ -305,9 +305,9 @@ SELECT m.name FROM sys.database_role_members r
 
 ### Bytte tilbake til den forrige versjonen av løsningen
 
-Det går bare når basen passer til den forrige versjonen: når hver migrasjon etter den heter
-`…_tillegg.sql`, eller når basen er gjenopprettet. Ellers avviser migreringen utrullingen, og
-serveren starter ikke.
+Det går når basen er høyst én utrulling med nye migrasjoner foran, eller når basen er
+gjenopprettet. Ellers avviser migreringen utrullingen, og serveren starter ikke. Se også at
+jobben «Forrige versjon mot den nye basen» er grønn i PR-ene som ble rullet ut.
 
 Har basen en migrasjon den forrige versjonen ikke har, blir prosedyrene stående som i den nye.
 Er bare prosedyrene endret, får basen tilbake teksten fra den forrige versjonen.
