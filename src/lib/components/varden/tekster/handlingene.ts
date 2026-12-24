@@ -41,16 +41,14 @@ export const HANDLINGENE = haerdet({
   revidertKrav: 'Oppdater kravet',
   /**
    * Linja under handlingen i lista, bare der et vedtak krever den: virkningen av et
-   * trekk (GR-U5, GR-U25, KA-U22). Ellers står virkningen i skjemaet og i «Når du sender».
+   * trekk (GR-U5, GR-U25). Ellers står virkningen i skjemaet og i «Når du sender».
    */
   virkning: {
     // T-6 i BF-08.
     trekkForholdet:
       'Trekker også kravene om vederlag og frist, med det byggherren har godkjent. Saken avsluttes.',
-    trekkKravet: 'Kravet kan ikke tas opp igjen.',
     /** Etter byggherrens svar gir trekket også avkall på det byggherren har godkjent (prototypen v3). */
-    trekkKravetEtterSvar:
-      'Du gir avkall på hele kravet, også det byggherren har godkjent. Kravet kan ikke tas opp igjen.',
+    trekkKravetEtterSvar: 'Du gir avkall på hele kravet, også det byggherren har godkjent.',
   },
 });
 
@@ -78,9 +76,7 @@ export const TREKKET = haerdet({
   avkallForholdet: 'Trekket er et avkall på alle kravene i saken.',
   /** KA-U51 og T-6 i BF-08. */
   endelig: (forholdet: boolean) =>
-    forholdet
-      ? 'Trekket kan ikke gjøres om, og saken avsluttes.'
-      : 'Trekket kan ikke gjøres om, og kravet kan ikke tas opp igjen.',
+    forholdet ? 'Trekket kan ikke gjøres om, og saken avsluttes.' : 'Trekket kan ikke gjøres om.',
 });
 
 /** Byggherrens forespørsel etter punkt 33.6.2 i brevkontrollen (U-4 og U-6 i BF-47). */

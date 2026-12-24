@@ -189,8 +189,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       );
       // Kvitteringen gjelder påberopelsen, så kommando-ID-en har én (#418).
       expect(kvitteringer).toEqual([{ kommando_id: k.kommando_id, event_id: svar.kropp.event_id }]);
-      // Topicen lages av jobben, og brevet leveres etter den (KT-U3, LV-U9).
-      expect(jobber.map((j) => j.jobbtype).sort()).toEqual(['catenda_topic', 'levering']);
+      // Topicen lages av jobben, brevet leveres etter den, og så skrives kommentaren (KT-U3, LV-U9, #1444).
+      expect(jobber.map((j) => j.jobbtype).sort()).toEqual([
+        'brevkommentar',
+        'catenda_topic',
+        'levering',
+      ]);
       expect(jobber.find((j) => j.jobbtype === 'catenda_topic')?.tittel).toBe(TITTEL);
     });
 

@@ -11,7 +11,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId, medlemslistensAlder } from '../autorisasjon.ts';
 import {
   CatendaUtilgjengelig,
@@ -21,6 +21,7 @@ import {
   type Kommentar,
   type Topic,
 } from '../catenda.ts';
+import { fornyArbeidslease, slippArbeidslease, taInnbokslease } from '../arbeidslease.ts';
 import {
   behandleEnHendelse,
   FORSOEK_UTEN_TOPIC,
@@ -268,6 +269,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     for (const [navn, verdi] of Object.entries(parametre)) r.input(navn, verdi);
     return r.query<T>(setning);
   };
+
+  const loepUtInnboksleasen = () =>
+    somEier('UPDATE koe.arbeidslease SET utloeper = DATEADD(second, -1, SYSUTCDATETIME())', {});
 
   const sakerForTopic = async (topic: string) =>
     (
@@ -1216,28 +1220,22 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     for (const id of ider) expect(await kvitteringFor(id)).toEqual([{ kommentar_id: skrevet }]);
   });
 
-  it('#3409: er leasen nesten ute når kommentarene er lest, skrives ingen kommentar, og et nytt forsøk skriver den', async () => {
+  it('#3409: er leasen ute når kommentarene er lest, skrives ingen kommentar, og et nytt forsøk skriver den', async () => {
     await skrivKommentarene();
     const topic = randomUUID();
     const id = await motta(kropp(topic, { forfatter: catendaId(o.bh.subjekt) }));
     expect(await behandleEnHendelse(avh)).toBe(true);
-    const klokka = performance.now.bind(performance);
-    const klokke = vi.spyOn(performance, 'now');
-    try {
-      await skrivEnKommentar({
-        ...avh,
-        innboks: {
-          ...innboks,
-          kommentarer: async (b, t) => {
-            const lest = await innboks.kommentarer(b, t);
-            klokke.mockImplementation(() => klokka() + 81_000);
-            return lest;
-          },
+    await skrivEnKommentar({
+      ...avh,
+      innboks: {
+        ...innboks,
+        kommentarer: async (b, t) => {
+          const lest = await innboks.kommentarer(b, t);
+          await loepUtInnboksleasen();
+          return lest;
         },
-      });
-    } finally {
-      klokke.mockRestore();
-    }
+      },
+    });
     expect(kommentarerPaa(topic)).toEqual([]);
     expect(await forsoekFor(id, 'kommentar')).toBe(1);
     await skrivKommentarene(senere(1));
@@ -1346,31 +1344,126 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     ]);
   });
 
-  // Kilde: KT-U12 punkt 4. To kjørere samtidig, som under et revisjonsbytte (Codex-reviewet av #3408).
-  it('#3407: lagrer en annen kjører feilet mens saken opprettes, får topicen likevel kommentaren med lenken til saken', async () => {
+  // Kilde: #3436 resultat 2 og KT-U12 punkt 4. To instanser kjører samtidig under et revisjonsbytte.
+  it('#3436: behandler en instans hendelsen, venter den andre, og topicen får én sak og én kommentar', async () => {
     const topic = randomUUID();
     const id = await motta(kropp(topic));
-    for (let i = 1; i < FORSOEK; i++) await behandleEnHendelse(senere(i, medFeil()));
-    const samtidig = {
+    let annen: boolean | undefined;
+    const foerste = {
       ...avh,
       innboks: {
         ...innboks,
         medlemmer: async (p: string) => {
-          await registrerBehandling(avh.datalag, { id } as Innkommende, { utfall: 'feilet' });
+          annen = await behandleEnHendelse(avh);
           return innboks.medlemmer(p);
         },
       },
     };
-    expect(await behandleEnHendelse(senere(FORSOEK, samtidig))).toBe(true);
-    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'feilet' })]);
-    expect(await sakerForTopic(topic)).toHaveLength(1);
-    expect(await behandleEnHendelse(avh)).toBe(true);
-    expect(await behandleEnHendelse(senere(100))).toBe(false);
+    expect(await behandleEnHendelse(foerste)).toBe(true);
+    expect(annen).toBe(false);
+    expect(await behandleEnHendelse(avh)).toBe(false);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
     await skrivKommentarene();
     expect(await sakerForTopic(topic)).toHaveLength(1);
     expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
       expect.stringMatching(SAKEN_ER_OPPRETTET),
     ]);
+  });
+
+  // Kilde: invariant 7 i hovedplanen: bare en gyldig lease skriver. Uten kontrollen kunne `feilet`
+  // fra forsøk 24 stå over saken en annen instans oppretter (#3407).
+  it('#3436: er leasen ute når det siste forsøket feiler uventet, lagres ikke utfallet feilet', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    for (let i = 1; i < FORSOEK; i++) await behandleEnHendelse(senere(i, medFeil()));
+    expect(
+      await behandleEnHendelse(
+        senere(FORSOEK, {
+          ...avh,
+          innboks: {
+            ...innboks,
+            topic: async () => {
+              await loepUtInnboksleasen();
+              throw new Error('uventet');
+            },
+          },
+        })
+      )
+    ).toBe(true);
+    expect(await utfallFor(id)).toEqual([]);
+    // Forsøket er lagret, så hendelsen venter og stenger ikke innboksen for de andre (#963).
+    expect(await forsoekFor(id)).toBe(FORSOEK);
+    expect(await behandleEnHendelse(avh)).toBe(false);
+    expect(await behandleEnHendelse(senere(FORSOEK))).toBe(true);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
+  });
+
+  it('#3436: er leasen ute før saken lagres, lagres den ikke, og neste forsøk gir saken', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    await behandleEnHendelse({
+      ...avh,
+      innboks: {
+        ...innboks,
+        medlemmer: async (p) => {
+          await loepUtInnboksleasen();
+          return innboks.medlemmer(p);
+        },
+      },
+    });
+    expect(await sakerForTopic(topic)).toEqual([]);
+    expect(await utfallFor(id)).toEqual([]);
+    expect(await behandleEnHendelse(senere(1))).toBe(true);
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
+  });
+
+  it('#3436: leasen på innboksen forlenges fra nå, og en utløpt eller sluppet lease fornyes ikke', async () => {
+    const LEASEN_GJELDER_IKKE = 54001;
+    const lease = (await taInnbokslease(avh.datalag, 60))!;
+    try {
+      expect(await taInnbokslease(avh.datalag, 60)).toBeNull();
+      await fornyArbeidslease(avh.datalag, lease, 600);
+      const { recordset } = await somEier<{ igjen: number }>(
+        'SELECT DATEDIFF(second, SYSUTCDATETIME(), utloeper) AS igjen FROM koe.arbeidslease WHERE lease = @l',
+        { l: lease }
+      );
+      expect(recordset[0].igjen).toBeGreaterThan(590);
+      await somEier(
+        'UPDATE koe.arbeidslease SET utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE lease = @l',
+        { l: lease }
+      );
+      expect(await avvisning(fornyArbeidslease(avh.datalag, lease, 600))).toBe(LEASEN_GJELDER_IKKE);
+    } finally {
+      await slippArbeidslease(avh.datalag, lease);
+    }
+    expect(await avvisning(fornyArbeidslease(avh.datalag, lease, 600))).toBe(LEASEN_GJELDER_IKKE);
+  });
+
+  // Kilde: #3436 resultat 2: én instans har innboksen om gangen.
+  it('#3436: fornyes leasen på innboksen idet den går ut, får ingen annen den', async () => {
+    const lease = (await taInnbokslease(avh.datalag, 1))!;
+    const fornyelse = o.datalag.base.pool.transaction();
+    await fornyelse.begin();
+    let annen: Promise<string | null>;
+    try {
+      await fornyelse
+        .request()
+        .input('lease', sql.UniqueIdentifier, lease)
+        .input('leasetid_sekunder', sql.Int, 600)
+        .execute('koe_api.forny_arbeidslease');
+      await new Promise((ok) => setTimeout(ok, 1_100));
+      annen = taInnbokslease(avh.datalag, 60);
+      await new Promise((ok) => setTimeout(ok, 300));
+    } finally {
+      await fornyelse.commit();
+    }
+    try {
+      expect(await annen).toBeNull();
+      await fornyArbeidslease(avh.datalag, lease, 60);
+    } finally {
+      await somEier('DELETE koe.arbeidslease', {});
+    }
   });
 
   // Kilde: svar A 23.12 i #3407 gjelder en topic som ikke ble en sak.
@@ -1865,16 +1958,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     } finally {
       await settBoard(board);
     }
-  });
-
-  it('uten oppslagene for innboksen behandler løkka den ikke', async () => {
-    await mottaHendelse(
-      avh.datalag,
-      { id: randomUUID(), type: 'issue.created' },
-      JSON.stringify(kropp(randomUUID()))
-    );
-    expect(await behandleEnHendelse({ ...avh, innboks: undefined })).toBe(false);
-    expect(await behandleEnHendelse(avh)).toBe(true);
   });
 });
 

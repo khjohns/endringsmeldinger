@@ -19,15 +19,11 @@ import {
   merkEndring,
   topicoppretter,
   UsikkertCatendautfall,
+  type Innboksoppslag,
   type NyTopic,
 } from '../catenda.ts';
 import { transaksjon } from '../datalag.ts';
-import {
-  kjoerEnJobb,
-  LEASETID_S,
-  PAUSE_FOER_NY_REGISTRERING_MS,
-  startJobbkjoerer,
-} from '../jobber.ts';
+import { kjoerEnJobb, LEASETID_S, startJobbkjoerer } from '../jobber.ts';
 import { lesSakensMaal } from '../lager.ts';
 import { kontraktsteamSomJson } from '../kommandoer.ts';
 import { medRundt } from './rundt.ts';
@@ -113,6 +109,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         { sak: sakId }
       )
     ).recordset;
+  const provIgjenNaa = (sakId: string) =>
+    somKjoerer(
+      `UPDATE koe.jobb SET neste_forsoek = DATETRUNC(millisecond, SYSUTCDATETIME()) WHERE sak_id = @sak`,
+      { sak: sakId }
+    );
+  const loepUtLeasen = (sakId: string) =>
+    somKjoerer(
+      `UPDATE koe.jobb SET lease_startet = DATEADD(second, -200, SYSUTCDATETIME()),
+              lease_utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE sak_id = @sak`,
+      { sak: sakId }
+    );
   const topicen = (sakId: string) =>
     lesSakensMaal(
       o.datalag.kjoeretid.pool,
@@ -138,6 +145,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         },
       },
       dokumenter: utenDokumenter,
+      innboks: {} as Innboksoppslag,
       saksadresse: (p, s) => `https://app.example.no/${p}/${s}/kjerne`,
       logg: mottaker,
     });
@@ -413,10 +421,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     expect(await kjoer()).toBe(false);
   });
 
-  it('4 og 8: et usikkert utfall parkeres, og driften starter jobben på nytt', async () => {
+  it('4 og 8: en jobb Catenda avviste, står parkert til driften starter den på nytt', async () => {
     const sakId = await opprettKjernesak(o);
     svar = async () => {
-      throw new UsikkertCatendautfall('Catenda svarte ikke');
+      throw new CatendaAvvisning(403);
     };
     expect(await kjoer()).toBe(true);
     expect((await jobben(sakId))[0].tilstand).toBe('parkert');
@@ -454,7 +462,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     expect(await topicen(sakId)).toMatchObject({ topic_id: 'topic-paa-nytt' });
     await nyeForsoek();
     expect(rekkefoelge).toEqual([
-      ['usikkert', 'Catenda svarte ikke'],
+      ['avvist', 'Catenda avviste forespørselen med status 403'],
       ['startet_paa_nytt', 'sid:0x01'],
       ['utfoert', null],
     ]);
@@ -463,7 +471,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
   it('8: omstarten lagrer SID-en til innloggingen, ikke innloggingsnavnet (#778)', async () => {
     const sakId = await opprettKjernesak(o);
     svar = async () => {
-      throw new UsikkertCatendautfall('Catenda svarte ikke');
+      throw new CatendaAvvisning(403);
     };
     expect(await kjoer()).toBe(true);
     const { jobb_id } = (await jobben(sakId))[0];
@@ -505,164 +513,87 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     expect(await kjoer()).toBe(false);
   });
 
-  it('5: en utløpt lease parkeres som usikker, og kvitteringen med den avvises (invariant 7)', async () => {
-    const sakId = await opprettKjernesak(o);
-    const [{ lease }] = (await hent()).recordset;
-    await somKjoerer(
-      `UPDATE koe.jobb SET lease_utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE sak_id = @sak`,
-      { sak: sakId }
-    );
-    expect(await avvisning(kvitter(lease, 'for-sent'))).toBe(LEASE_UGYLDIG);
-    expect(await avvisning(kvitter(crypto.randomUUID(), 'ukjent'))).toBe(LEASE_UGYLDIG);
+  // Kilde: svaret fra oppdragsgiver 24.12 i #3436: løsningen prøver igjen selv, og jobben parkeres
+  // når forsøkene er brukt opp.
+  it.each([
+    [1, 'venter'],
+    [23, 'venter'],
+    [24, 'parkert'],
+  ])(
+    '5: går leasen ut i forsøk %i, er jobben %s, og kvitteringen med leasen avvises (invariant 7)',
+    async (forsoek, tilstand) => {
+      const sakId = await opprettKjernesak(o);
+      await somKjoerer(`UPDATE koe.jobb SET antall_forsoek = @a - 1 WHERE sak_id = @sak`, {
+        sak: sakId,
+        a: String(forsoek),
+      });
+      const [{ lease }] = (await hent()).recordset;
+      await loepUtLeasen(sakId);
+      expect(await avvisning(kvitter(lease, 'for-sent'))).toBe(LEASE_UGYLDIG);
+      expect(await avvisning(kvitter(crypto.randomUUID(), 'ukjent'))).toBe(LEASE_UGYLDIG);
+      expect((await hent()).recordset).toEqual([]);
+      expect((await jobben(sakId))[0].tilstand).toBe(tilstand);
+      expect(await avvisning(kvitter(lease, 'etter-utloepet'))).toBe(LEASE_UGYLDIG);
+      expect((await forsoekene(sakId)).map((f) => [f.utfall, f.melding])).toEqual([
+        ['feilet', 'Leasen utløp uten kvittering.'],
+      ]);
+      expect(await topicen(sakId)).toMatchObject({ topic_id: null });
+    }
+  );
+
+  // Et kall det forrige forsøket sendte, kan bli ferdig etter at leasen er ute.
+  it('5: etter en utløpt lease venter det nye forsøket 30 s, også når flere leaser er ute', async () => {
+    const saker = [await opprettKjernesak(o), await opprettKjernesak(o)];
+    await hent();
+    await hent();
+    for (const sakId of saker) await loepUtLeasen(sakId);
     expect((await hent()).recordset).toEqual([]);
-    expect((await jobben(sakId))[0].tilstand).toBe('parkert');
-    expect(await avvisning(kvitter(lease, 'etter-parkering'))).toBe(LEASE_UGYLDIG);
-    expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['usikkert']);
-    expect(await topicen(sakId)).toMatchObject({ topic_id: null });
+    for (const sakId of saker) {
+      const [j] = await jobben(sakId);
+      expect(j.tilstand).toBe('venter');
+      expect(Math.round(j.neste_sekunder / 5) * 5).toBe(30);
+    }
+    await provIgjenNaa(saker[1]);
+    expect((await hent()).recordset.map((r) => r.sak_id)).toEqual([saker[1]]);
   });
 
-  it('5b: avvises kvitteringen etter at Catenda har laget topicen, logges ID-ene fra Catenda (#2244)', async () => {
+  // Kilde: #3436: topicen har samme grense som leveringen av et brev.
+  it('4: topicen venter etter forsøk 23 som feiler forbigående, og parkeres etter forsøk 24', async () => {
     const sakId = await opprettKjernesak(o);
     svar = async () => {
-      await somKjoerer(
-        `UPDATE koe.jobb SET lease_utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE sak_id = @sak`,
-        { sak: sakId }
-      );
+      throw new UsikkertCatendautfall('Catenda svarte ikke');
+    };
+    await somKjoerer(`UPDATE koe.jobb SET antall_forsoek = 22 WHERE sak_id = @sak`, { sak: sakId });
+    expect(await kjoer()).toBe(true);
+    expect((await jobben(sakId))[0].tilstand).toBe('venter');
+    await provIgjenNaa(sakId);
+    expect(await kjoer()).toBe(true);
+    expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+    expect((await forsoekene(sakId)).map((f) => [f.utfall, f.melding])).toEqual(
+      Array(2).fill(['feilet', 'Catenda svarte ikke'])
+    );
+  });
+
+  it('5b: feiler kvitteringen etter at Catenda har laget topicen, logges ID-ene fra Catenda (#2244)', async () => {
+    const sakId = await opprettKjernesak(o);
+    svar = async () => {
+      await loepUtLeasen(sakId);
       return 'topic-uten-kvittering';
     };
-    const error = vi.fn();
-    await expect(kjoer({ ...logg, error })).rejects.toThrow();
-    const linjer = error.mock.calls.map(([linje]) => JSON.parse(String(linje)));
+    const warn = vi.fn();
+    expect(await kjoer({ ...logg, warn })).toBe(true);
+    const linjer = warn.mock.calls.map(([linje]) => JSON.parse(String(linje)));
     expect(linjer).toContainEqual(
       expect.objectContaining({
-        sted: 'Jobben fikk svar fra Catenda, men kvitteringen ble avvist',
+        sted: 'Jobben fikk svar fra Catenda, men kvitteringen feilet',
         catenda_svar: expect.objectContaining({ topic_id: 'topic-uten-kvittering' }),
       })
     );
   });
 
-  describe('kvitteringen av topicen når basen ikke svarer (#3378)', () => {
-    const tidsavbrudd = () =>
-      new sql.RequestError('Timeout: Request failed to complete', 'ETIMEOUT');
-    /** Kjører jobben med `kvitteringen` rundt hvert kall til `koe_api.kvitter_topic`, uten pausene. */
-    const kjoerMed = async (
-      kvitteringen: (send: () => Promise<unknown>, nummer: number) => Promise<unknown>
-    ) => {
-      let sendt = 0;
-      const datalag = medRundt(
-        o.datalag.kjoeretid.pool,
-        'koe_api.kvitter_topic',
-        <T>(send: () => Promise<T>) => kvitteringen(send, ++sendt) as Promise<T>
-      );
-      const ekte = globalThis.setTimeout;
-      const uten = vi
-        .spyOn(globalThis, 'setTimeout')
-        .mockImplementation(((gjoer: () => void, ms?: number) =>
-          ekte(gjoer, ms === PAUSE_FOER_NY_REGISTRERING_MS ? 0 : ms)) as typeof setTimeout);
-      const warn = vi.fn();
-      const error = vi.fn();
-      let feil: unknown;
-      try {
-        await kjoer({ ...logg, warn, error }, datalag);
-      } catch (kastet) {
-        feil = kastet;
-      } finally {
-        uten.mockRestore();
-      }
-      return { sendt, feil, warn, error };
-    };
-    const loepUtLeasen = (sakId: string) =>
-      somKjoerer(
-        `UPDATE koe.jobb SET lease_startet = DATEADD(second, -200, SYSUTCDATETIME()),
-                lease_utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE sak_id = @sak`,
-        { sak: sakId }
-      );
-
-    it('5c: tidsavbrudd før basen lagret kvitteringen, sender den på nytt med den samme topicen', async () => {
-      const sakId = await opprettKjernesak(o);
-      svar = async () => 'topic-foer-lagring';
-      const { sendt, feil, warn } = await kjoerMed(async (send, nummer) => {
-        if (nummer <= 2) throw tidsavbrudd();
-        return send();
-      });
-      expect(feil).toBeUndefined();
-      expect(sendt).toBe(3);
-      expect(kall_).toHaveLength(1);
-      expect(await topicen(sakId)).toMatchObject({
-        topic_id: 'topic-foer-lagring',
-        topic_nummer: TOPICNUMMER,
-      });
-      expect((await jobben(sakId))[0].tilstand).toBe('utfoert');
-      expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['utfoert']);
-      // Stopper prosessen før neste forsøk, finner driften topicen i loggen.
-      expect(JSON.parse(String(warn.mock.calls[0][0]))).toMatchObject({
-        catenda_svar: { topic_id: 'topic-foer-lagring' },
-      });
-    });
-
-    it('5d: tidsavbrudd etter at basen lagret kvitteringen, gir ingen feil og ingen topic til', async () => {
-      const sakId = await opprettKjernesak(o);
-      svar = async () => 'topic-etter-lagring';
-      const { sendt, feil, error } = await kjoerMed(async (send, nummer) => {
-        await send();
-        if (nummer === 1) throw tidsavbrudd();
-      });
-      expect(feil).toBeUndefined();
-      expect(sendt).toBe(2);
-      expect(error).not.toHaveBeenCalled();
-      expect(kall_).toHaveLength(1);
-      expect(await topicen(sakId)).toMatchObject({ topic_id: 'topic-etter-lagring' });
-      expect((await jobben(sakId))[0].tilstand).toBe('utfoert');
-      expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['utfoert']);
-      expect(await kjoer()).toBe(false);
-    });
-
-    it('5e: en kvittering basen avviser, sendes ikke på nytt, og jobben parkeres når leasen er ute', async () => {
-      const foerst = await opprettKjernesak(o);
-      svar = async () => 'topic-i-annen-sak';
-      expect(await kjoer()).toBe(true);
-      const sakId = await opprettKjernesak(o);
-      const { sendt, feil, error } = await kjoerMed((send) => send());
-      expect(feil).toMatchObject({ number: UNIK });
-      expect(sendt).toBe(1);
-      expect(error).toHaveBeenCalledOnce();
-      expect(await topicen(foerst)).toMatchObject({ topic_id: 'topic-i-annen-sak' });
-      expect(await topicen(sakId)).toMatchObject({ topic_id: null });
-      await loepUtLeasen(sakId);
-      expect(await kjoer()).toBe(false);
-      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
-    });
-
-    it('5f: er leasen ute når kvitteringen sendes på nytt, logges topicen som ukvittert, og jobben parkeres', async () => {
-      const sakId = await opprettKjernesak(o);
-      svar = async () => 'topic-etter-leasen';
-      const start = performance.now();
-      const klokke = vi.spyOn(performance, 'now');
-      try {
-        const { sendt, feil, error } = await kjoerMed(async (send, nummer) => {
-          if (nummer === 1) throw tidsavbrudd();
-          await loepUtLeasen(sakId);
-          klokke.mockReturnValue(start + LEASETID_S * 1000 + 60_000);
-          return send();
-        });
-        expect(feil).toMatchObject({ number: LEASE_UGYLDIG });
-        expect(sendt).toBe(2);
-        expect(JSON.parse(String(error.mock.calls[0][0]))).toMatchObject({
-          sted: 'Jobben fikk svar fra Catenda, men kvitteringen ble avvist',
-          catenda_svar: { topic_id: 'topic-etter-leasen' },
-        });
-      } finally {
-        klokke.mockRestore();
-      }
-      expect(await topicen(sakId)).toMatchObject({ topic_id: null });
-      expect(await kjoer()).toBe(false);
-      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
-    });
-  });
-
-  // Kilde: de forventede resultatene i #3382. Den falske Catenda svarer som den ekte i prøven
+  // Kilde: de forventede resultatene i #3378, #3382 og #3436. Den falske Catenda svarer som den ekte i prøven
   // 23.12: `$search` treffer tittelen og beskrivelsen, og `%24search` overses.
-  describe('topicen fra et tidligere forsøk (#3382)', () => {
+  describe('topicen fra et tidligere forsøk (#3382, #3436)', () => {
     const INTEGRASJONEN = randomUUID();
     interface Topicrad {
       guid: string;
@@ -736,6 +667,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         datalag,
         catenda,
         dokumenter: utenDokumenter,
+        innboks: {} as Innboksoppslag,
         saksadresse: (p, s) => `https://app.example.no/${p}/${s}/kjerne`,
         logg,
       });
@@ -746,39 +678,80 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         .execute('koe_api.start_jobb_paa_nytt');
     const sakensTopicer = (sakId: string) => topicer.filter((t) => t.description.includes(sakId));
 
-    it('gikk svaret på opprettelsen tapt, kvitterer en ny start topicen som finnes, med nummeret', async () => {
-      const sakId = await opprettKjernesak(o);
-      tapSvaret = true;
-      expect(await kjoerMot()).toBe(true);
-      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+    const utfallene = async (sakId: string) => (await forsoekene(sakId)).map((f) => f.utfall);
+    const medKvittering = (kvitteringen: (send: () => Promise<unknown>) => Promise<unknown>) =>
+      medRundt(
+        o.datalag.kjoeretid.pool,
+        'koe_api.kvitter_topic',
+        <T>(send: () => Promise<T>) => kvitteringen(send) as Promise<T>
+      );
+    const tidsavbrudd = () =>
+      new sql.RequestError('Timeout: Request failed to complete', 'ETIMEOUT');
+    /** Neste forsøk kvitterer topicen som finnes, og lager ingen til. */
+    const finnerTopicen = async (sakId: string) => {
       expect(await topicen(sakId)).toMatchObject({ topic_id: null });
-      await startPaaNytt(sakId);
+      await provIgjenNaa(sakId);
       expect(await kjoerMot()).toBe(true);
-      expect(opprettelser).toBe(1);
       expect(await topicen(sakId)).toMatchObject({
         topic_id: sakensTopicer(sakId)[0].guid,
         topic_nummer: TOPICNUMMER,
       });
       expect((await jobben(sakId))[0].tilstand).toBe('utfoert');
+    };
+
+    it('gikk svaret på opprettelsen tapt, kvitterer neste forsøk topicen som finnes, med nummeret', async () => {
+      const sakId = await opprettKjernesak(o);
+      tapSvaret = true;
+      expect(await kjoerMot()).toBe(true);
+      expect(await utfallene(sakId)).toEqual(['feilet']);
+      await finnerTopicen(sakId);
+      expect(opprettelser).toBe(1);
     });
 
-    it('kom kvitteringen aldri fram før leasen var ute, kvitterer en ny start topicen som finnes', async () => {
+    it('får basen ikke kvitteringen, kvitterer neste forsøk topicen som finnes', async () => {
       const sakId = await opprettKjernesak(o);
-      const utenKvittering = medRundt(o.datalag.kjoeretid.pool, 'koe_api.kvitter_topic', () =>
+      expect(await kjoerMot(medKvittering(() => Promise.reject(tidsavbrudd())))).toBe(true);
+      expect(await utfallene(sakId)).toEqual(['feilet']);
+      await finnerTopicen(sakId);
+      expect(opprettelser).toBe(1);
+    });
+
+    it('stopper serveren etter at topicen er laget, kvitterer neste forsøk den når leasen er ute', async () => {
+      const sakId = await opprettKjernesak(o);
+      expect((await hent()).recordset).toHaveLength(1);
+      topicer.push(topicFra(sakId));
+      await loepUtLeasen(sakId);
+      expect(await kjoerMot()).toBe(false);
+      expect(await utfallene(sakId)).toEqual(['feilet']);
+      await finnerTopicen(sakId);
+      expect(opprettelser).toBe(0);
+    });
+
+    it('lagret basen kvitteringen før tidsavbruddet, er jobben utført, uten et forsøk til', async () => {
+      const sakId = await opprettKjernesak(o);
+      const lagret = medKvittering(async (send) => {
+        await send();
+        throw tidsavbrudd();
+      });
+      expect(await kjoerMot(lagret)).toBe(true);
+      expect(await topicen(sakId)).toMatchObject({ topic_id: sakensTopicer(sakId)[0].guid });
+      expect((await jobben(sakId))[0].tilstand).toBe('utfoert');
+      expect(await utfallene(sakId)).toEqual(['utfoert']);
+      expect(await kjoerMot()).toBe(false);
+    });
+
+    // Kilde: #783 punkt 2 og #813 punkt 5: en feil som ikke går over, parkeres med en gang.
+    it('avviser basen kvitteringen, parkeres jobben som usikker, og en ny start kvitterer topicen som finnes', async () => {
+      const sakId = await opprettKjernesak(o);
+      const avvist = medKvittering(() =>
         Promise.reject(Object.assign(new sql.RequestError('avvist', 'EREQUEST'), { number: 51422 }))
       );
-      await expect(kjoerMot(utenKvittering)).rejects.toMatchObject({ number: 51422 });
-      await somKjoerer(
-        `UPDATE koe.jobb SET lease_startet = DATEADD(second, -200, SYSUTCDATETIME()),
-                lease_utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE sak_id = @sak`,
-        { sak: sakId }
-      );
-      expect(await kjoerMot()).toBe(false);
+      expect(await kjoerMot(avvist)).toBe(true);
       expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+      expect(await utfallene(sakId)).toEqual(['usikkert']);
       await startPaaNytt(sakId);
-      expect(await kjoerMot()).toBe(true);
+      await finnerTopicen(sakId);
       expect(opprettelser).toBe(1);
-      expect(await topicen(sakId)).toMatchObject({ topic_id: sakensTopicer(sakId)[0].guid });
     });
 
     it('finnes ingen topic for saken, lages en', async () => {
@@ -798,17 +771,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
       expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
     });
 
-    it('topicen for en annen sak, der noen har lagt inn lenken til saken, brukes ikke', async () => {
-      const annenSak = await opprettKjernesak(o);
-      expect(await kjoerMot()).toBe(true);
-      const andres = sakensTopicer(annenSak)[0];
-      const sakId = await opprettKjernesak(o);
-      andres.description += `\nSe også ${topicFra(sakId).description}`;
-      expect(await kjoerMot()).toBe(true);
-      const vaar = topicer.at(-1)!;
-      expect(vaar).not.toBe(andres);
-      expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
-    });
+    const adresse = (beskrivelse: string) => beskrivelse.slice(beskrivelse.indexOf('https://'));
+    it.each<[string, (sin: string, vaar: string) => string]>([
+      ['på en egen linje', (sin, vaar) => `${sin}\nSe også ${vaar}`],
+      [
+        'som en Markdown-lenke rett etter sin egen',
+        (sin, vaar) => `[A](${adresse(sin)})[B](${adresse(vaar)})`,
+      ],
+    ])(
+      'topicen for en annen sak, der noen har lagt inn lenken til saken %s, brukes ikke',
+      async (_n, beskrivelse) => {
+        const annenSak = await opprettKjernesak(o);
+        expect(await kjoerMot()).toBe(true);
+        const andres = sakensTopicer(annenSak)[0];
+        const sakId = await opprettKjernesak(o);
+        andres.description = beskrivelse(andres.description, topicFra(sakId).description);
+        expect(await kjoerMot()).toBe(true);
+        const vaar = topicer.at(-1)!;
+        expect(vaar).not.toBe(andres);
+        expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
+      }
+    );
 
     it('finnes flere topicer for saken, parkeres jobben med ID-ene og uten en ny topic', async () => {
       const sakId = await opprettKjernesak(o);
@@ -835,35 +818,71 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
       expect(await kjoerMot()).toBe(true);
       expect(opprettelser).toBe(0);
       expect((await jobben(sakId))[0].tilstand).toBe('venter');
-      expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['feilet']);
+      expect(await utfallene(sakId)).toEqual(['feilet']);
     });
 
-    // Etter oppslaget kan tokenet måtte fornyes før topicen lages, med 15 s på hvert kall.
-    it.each([10, 30])(
-      'er det %i s igjen av leasen etter oppslaget, lages ingen topic, og jobben prøves igjen',
-      async (igjen) => {
-        const sakId = await opprettKjernesak(o);
-        const klokke = vi.spyOn(performance, 'now');
-        const ekte = catenda;
-        catenda = {
-          ...ekte,
-          async finnTopic(...a) {
-            const funnet = await ekte.finnTopic(...a);
-            klokke.mockReturnValue(performance.now() + (LEASETID_S - igjen) * 1000);
-            return funnet;
-          },
-        };
-        try {
-          expect(await kjoerMot()).toBe(true);
-        } finally {
-          klokke.mockRestore();
-          catenda = ekte;
-        }
-        expect(opprettelser).toBe(0);
-        expect((await jobben(sakId))[0].tilstand).toBe('venter');
-        expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['feilet']);
+    // Kilde: #3436 resultat 1. Domenet løsningen har, kan endres mellom to forsøk.
+    it('er domenet til løsningen endret siden topicen ble laget, kvitterer neste forsøk topicen som finnes', async () => {
+      const sakId = await opprettKjernesak(o);
+      tapSvaret = true;
+      expect(await kjoerMot()).toBe(true);
+      sakensTopicer(sakId)[0].description = sakensTopicer(sakId)[0].description.replace(
+        'app.example.no',
+        'gammel.example.no'
+      );
+      await finnerTopicen(sakId);
+      expect(opprettelser).toBe(1);
+    });
+
+    /** Kjører jobben med `underveis` etter at den har sett etter topicen. */
+    const kjoerMedOppslag = async (
+      underveis: () => Promise<unknown>,
+      opprettTopic = catenda.opprettTopic
+    ) => {
+      const ekte = catenda;
+      catenda = {
+        async finnTopic(...a) {
+          const funnet = await ekte.finnTopic(...a);
+          await underveis();
+          return funnet;
+        },
+        opprettTopic,
+      };
+      try {
+        expect(await kjoerMot()).toBe(true);
+      } finally {
+        catenda = ekte;
       }
-    );
+    };
+
+    it('går leasen ut mens jobben ser etter topicen, lages ingen topic, og jobben prøves igjen', async () => {
+      const sakId = await opprettKjernesak(o);
+      await kjoerMedOppslag(() => loepUtLeasen(sakId));
+      expect(opprettelser).toBe(0);
+      expect(await kjoerMot()).toBe(false);
+      expect((await jobben(sakId))[0].tilstand).toBe('venter');
+      expect(await utfallene(sakId)).toEqual(['feilet']);
+    });
+
+    // Kilde: #3436 resultat 1: jobben parkeres når Catenda avviser. Tokenet og kallet kan ta 30 s.
+    it('er leasen nesten ute etter oppslaget, varer den til Catenda har svart, og en avvisning parkerer jobben', async () => {
+      const sakId = await opprettKjernesak(o);
+      const igjen = (sekunder: number) =>
+        somKjoerer(
+          `UPDATE koe.jobb SET lease_startet = DATEADD(second, -200, lease_startet),
+                  lease_utloeper = DATEADD(second, @sekunder, lease_utloeper) WHERE sak_id = @sak`,
+          { sak: sakId, sekunder }
+        );
+      await kjoerMedOppslag(
+        () => igjen(5 - LEASETID_S),
+        async () => {
+          await igjen(-30);
+          throw new CatendaAvvisning(403);
+        }
+      );
+      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+      expect(await utfallene(sakId)).toEqual(['avvist']);
+    });
   });
 
   it('6: en jobb som en annen kjører har låst, hoppes over uten å vente (READPAST, UPDLOCK)', async () => {
@@ -1056,6 +1075,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
           opprettTopic: async () => ({ guid: 'ubrukt', nummer: TOPICNUMMER }),
         },
         dokumenter: utenDokumenter,
+        innboks: {} as Innboksoppslag,
         saksadresse: () => 'x',
         logg: {
           ...logg,
@@ -1105,6 +1125,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
           opprettTopic: async () => ({ guid: await svar(), nummer: TOPICNUMMER }),
         },
         dokumenter: utenDokumenter,
+        innboks: {} as Innboksoppslag,
         saksadresse: () => 'x',
         logg,
       },
@@ -1120,35 +1141,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     }
   });
 
-  // #2858, del C (punkt 1 i kartleggingen i #2800): ventetiden mellom forsøk står i tre
-  // moduler. Testen fastholder at uttrykket og enheten er like, med tellingen byttet ut; den sier ikke
-  // at ventetiden er riktig. En ny modul med ventetiden gjør testen rød.
-  it('ventetiden mellom forsøk er samme uttrykk i avslutt_forsoek, neste_innkommende, neste_kommentar og neste_brevkommentar', async () => {
-    const svar = await o.datalag.base.pool.request().query<{ navn: string; definisjon: string }>(
-      `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn,
-              definition AS definisjon
-         FROM sys.sql_modules WHERE definition LIKE N'%POWER(2,%'`
+  // Kilde: #3436 resultat 3.
+  it('ventetiden mellom forsøk regnes bare i koe.neste_forsoek_etter', async () => {
+    const { recordset } = await o.datalag.base.pool.request().query<{ navn: string }>(
+      `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn
+         FROM sys.sql_modules WHERE definition LIKE N'%POWER(%' ORDER BY navn`
     );
-    const uttrykk = Object.fromEntries(
-      svar.recordset.map((r) => [
-        r.navn,
-        [
-          ...r.definisjon.matchAll(
-            /DATEADD\((\w+), (-?)IIF\(([\w.@]+) >= (\d+), (\d+), (\d+) \* POWER\(2, \3 - 1\)\)/g
-          ),
-        ].map(
-          (m) =>
-            `DATEADD(${m[1]}, ${m[2]}IIF(antall >= ${m[4]}, ${m[5]}, ${m[6]} * POWER(2, antall - 1))`
-        ),
-      ])
+    expect(recordset.map((r) => r.navn)).toEqual(['koe.neste_forsoek_etter']);
+    const ventetider = await o.datalag.base.pool.request().query<{ s: number }>(
+      `SELECT DATEDIFF(second, '2026-12-24', koe.neste_forsoek_etter(CAST(value AS int), '2026-12-24')) AS s
+         FROM OPENJSON(N'[1,2,7,8,24]') ORDER BY CAST([key] AS int)`
     );
-    // Jobben legger ventetiden til nå; innboksen og kommentarene trekker den fra siste forsøk.
-    const VENTETIDEN = 'IIF(antall >= 8, 3600, 30 * POWER(2, antall - 1))';
-    expect(uttrykk).toEqual({
-      'koe_api.avslutt_forsoek': [`DATEADD(second, ${VENTETIDEN}`],
-      'koe_api.neste_brevkommentar': [`DATEADD(second, -${VENTETIDEN}`],
-      'koe_api.neste_innkommende': [`DATEADD(second, -${VENTETIDEN}`],
-      'koe_api.neste_kommentar': [`DATEADD(second, -${VENTETIDEN}`],
-    });
+    expect(ventetider.recordset.map((r) => r.s)).toEqual([30, 60, 1920, 3600, 3600]);
   });
 });

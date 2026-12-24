@@ -12,15 +12,11 @@
     elementenesSpor,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { utkastetsHode } from './utkastetsHode';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
-  import { sendeflyt } from './sendeflyt.svelte';
   import Datobrev from './Datobrev.svelte';
-  import Sendeknapp from './Sendeknapp.svelte';
-  import Tidslinje from './Tidslinje.svelte';
   import { rettingen, type Korrigeringsvalg } from './kommandoer';
-  import { brevene, datoerISporet, datorettingene } from './lesing';
+  import { datorettingene } from './lesing';
   import { RETTING, dagensDato } from './tekster';
 
   let {
@@ -43,21 +39,14 @@
     /** TE har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
   } = $props();
-  const uid = $props.id();
 
   // Kalleren viser skjemaet bare når kjernen tilbyr handlingen, og da finnes datoene.
   const r = $derived(datorettingene(u, gjelder)!);
   const gjeldende = $derived(r.datoene.at(-1)!);
   const lukket = $derived(avsluttetAvTe(u));
-  const alle = $derived(brevene(u));
-  const spor = $derived(elementenesSpor(u).get(gjelder) ?? 'forhold');
-  const sporbrev = $derived(alle.filter((b) => b.spor.includes(spor)));
 
   // Dagens dato i Oslo, som datofeltet ikke kan gå forbi (U-9).
   const idag = dagensDato();
-
-  const kommando = $derived(rettingen(valg, gjelder));
-  const hode = $derived(utkastetsHode(u, RETTINGSTITTEL[r.det.art]));
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (U-9). Kjernen avviser det samme med
   // `DATOEN_ER_UENDRET` og `DATO_ETTER_BREVET`, og en dato før påberopelsen med sin egen melding.
@@ -70,70 +59,30 @@
           ? RETTING.etterIdag(valg.dato, idag)
           : null
   );
-  const flyt = sendeflyt(() => kjernesak, `${uid}-hindring`);
-  const visDatofeil = $derived(flyt.forsoekt ? datofeil : null);
-
-  const gyldig = $derived(!datofeil);
-  const linjer = $derived(
-    gyldig
-      ? [
-          { tekst: RETTING.linjeNy(valg.dato), lag: null },
-          { tekst: RETTING.linjeGjelder(gjeldende), lag: null },
-          ...(valg.forklaring.trim() ? [{ tekst: RETTING.linjeForklaring, lag: null }] : []),
-        ]
-      : []
-  );
-  const utfylt = $derived(
-    gyldig
-      ? [{ naar: valg.dato, hva: RETTING.tidslinje(r.det), kilde: RETTING.tidslinjeKilde }]
-      : []
-  );
   const virkninger = $derived([
     RETTING.straks,
     ...(lukket ? [RETTING.lukket] : []),
     ...(endringsordre ? [RETTING.endringsordre(endringsordre)] : []),
   ]);
-
-  function seBrevet() {
-    return flyt.send({
-      mangler: datofeil ? () => document.getElementById(`${uid}-dato`) : null,
-      kommando,
-      kanIkkeLages: RETTING.kanIkkeLages,
-      tilBrevkontrollen: (brevet) => onbrevkontroll({ kommando, ...brevet, virkninger }),
-    });
-  }
 </script>
-
-{#snippet sendeknapp()}
-  <Sendeknapp {flyt} onclick={seBrevet}>{RETTING.seBrevet}</Sendeknapp>
-{/snippet}
-{#snippet tidslinje()}
-  <Tidslinje brev={sporbrev} datoer={datoerISporet(u, spor)} {utfylt} />
-{/snippet}
 
 <Datobrev
   {kjernesak}
   {u}
-  id={uid}
-  {hode}
-  onsubmit={seBrevet}
+  spor={elementenesSpor(u).get(gjelder) ?? 'forhold'}
+  tittel={RETTINGSTITTEL[r.det.art]}
+  tekster={RETTING}
   rader={[
     { dt: RETTING.detRad(r.det), dd: RETTING.brevet(r.brev), brev: r.brev },
     { dt: RETTING.sendtRad, dd: RETTING.sendtVerdi(gjeldende) },
   ]}
   {virkninger}
-  dato={{
-    etikett: RETTING.etikett(r.det),
-    hjelp: RETTING.datoHjelp,
-    maks: idag,
-    feil: visDatofeil || null,
-  }}
-  bind:datoen={valg.dato}
-  forklaring={{ etikett: RETTING.forklaring, hjelp: RETTING.forklaringHjelp }}
-  bind:forklaringen={valg.forklaring}
-  panel={{ tittel: RETTING.panel, tom: RETTING.panelTom, linjer }}
-  {sendeknapp}
-  {tidslinje}
-  forkastTekst={RETTING.forkastTekst}
+  iBrevkontrollen={virkninger}
+  dato={{ etikett: RETTING.etikett(r.det), maks: idag, feil: datofeil }}
+  linjer={(dato) => [RETTING.linjeNy(dato), RETTING.linjeGjelder(gjeldende)]}
+  iTidslinja={() => ({ hva: RETTING.tidslinje(r.det), kilde: RETTING.tidslinjeKilde })}
+  kommando={rettingen(valg, gjelder)}
+  bind:valg
+  {onbrevkontroll}
   {onforkast}
 />

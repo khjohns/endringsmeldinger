@@ -17,7 +17,7 @@
  */
 
 import { randomBytes, randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
 import { sql, transaksjon, type Kontekst } from '../datalag.ts';
 import { kontraktsteamSomJson } from '../kommandoer.ts';
@@ -40,6 +40,41 @@ import {
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const heks = () => randomBytes(32).toString('hex');
+
+/**
+ * Skriver ett dokument med `koe_api.skriv_hendelse` i transaksjonen. Et brev fra
+ * løsningen har brevteksten; et registrert brev har ingen (MM-U17, MM-U50).
+ */
+async function skrivI(
+  f: () => sql.Request,
+  sakId: string,
+  forventet: number,
+  { brev, loepenummer }: { brev: boolean; loepenummer: number | null }
+) {
+  const tid = await f().output('tidspunkt', sql.DateTime2(3)).execute('koe_api.skrivetidspunkt');
+  await f()
+    .input('sak_id', sql.NVarChar(4000), sakId)
+    .input('forventet_versjon', sql.Int, forventet)
+    .input('event_id', sql.NVarChar(4000), randomUUID())
+    .input('event_type', sql.NVarChar(4000), 'dokument_registrert')
+    .input('tidsstempel', sql.DateTime2(3), tid.output.tidspunkt as Date)
+    .input('format', sql.Int, 1)
+    .input('projeksjonsversjon', sql.Int, 1)
+    .input('regelversjon', sql.Int, 1)
+    .input(
+      'data',
+      sql.NVarChar(sql.MAX),
+      JSON.stringify(brev ? { brevtekst: [] } : { beskrivelse: 'Brev sendt utenfor løsningen' })
+    )
+    .input('oppdrag_id', sql.NVarChar(4000), randomUUID())
+    .input('dokumentnoekkel', sql.NVarChar(4000), `brev-${randomUUID()}`)
+    .input('oppdrag', sql.NVarChar(sql.MAX), '{}')
+    .input('oppdrag_sha256', sql.NVarChar(4000), heks())
+    .input('kommando_id', sql.NVarChar(4000), randomUUID())
+    .input('kommando_sha256', sql.NVarChar(4000), heks())
+    .input('loepenummer', sql.Int, loepenummer)
+    .execute('koe_api.skriv_hendelse');
+}
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () => {
   let o: Oppsett;
@@ -77,43 +112,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
   const nesteFor = async (kode: string) =>
     1 + Math.max(0, ...(await koder()).filter((k) => k.kode === kode).map((k) => k.loepenummer));
 
-  /**
-   * Skriver ett dokument med `koe_api.skriv_hendelse` som kjøretiden. Et brev fra
-   * løsningen har brevteksten; et registrert brev har ingen (MM-U17, MM-U50).
-   */
+  /** `skrivI` i sin egen transaksjon, som kjøretiden. */
   const skriv = (
     side: 'TE' | 'BH',
     sakId: string,
     forventet: number,
-    { brev, loepenummer }: { brev: boolean; loepenummer: number | null }
+    dokumentet: { brev: boolean; loepenummer: number | null }
   ) =>
-    transaksjon(o.datalag.kjoeretid.pool, kontekst(side), async (f) => {
-      const tid = await f()
-        .output('tidspunkt', sql.DateTime2(3))
-        .execute('koe_api.skrivetidspunkt');
-      await f()
-        .input('sak_id', sql.NVarChar(4000), sakId)
-        .input('forventet_versjon', sql.Int, forventet)
-        .input('event_id', sql.NVarChar(4000), randomUUID())
-        .input('event_type', sql.NVarChar(4000), 'dokument_registrert')
-        .input('tidsstempel', sql.DateTime2(3), tid.output.tidspunkt as Date)
-        .input('format', sql.Int, 1)
-        .input('projeksjonsversjon', sql.Int, 1)
-        .input('regelversjon', sql.Int, 1)
-        .input(
-          'data',
-          sql.NVarChar(sql.MAX),
-          JSON.stringify(brev ? { brevtekst: [] } : { beskrivelse: 'Brev sendt utenfor løsningen' })
-        )
-        .input('oppdrag_id', sql.NVarChar(4000), randomUUID())
-        .input('dokumentnoekkel', sql.NVarChar(4000), `brev-${randomUUID()}`)
-        .input('oppdrag', sql.NVarChar(sql.MAX), '{}')
-        .input('oppdrag_sha256', sql.NVarChar(4000), heks())
-        .input('kommando_id', sql.NVarChar(4000), randomUUID())
-        .input('kommando_sha256', sql.NVarChar(4000), heks())
-        .input('loepenummer', sql.Int, loepenummer)
-        .execute('koe_api.skriv_hendelse');
-    });
+    transaksjon(o.datalag.kjoeretid.pool, kontekst(side), (f) =>
+      skrivI(f, sakId, forventet, dokumentet)
+    );
 
   /**
    * En sak med sakstypen, skrevet med `koe_api.opprett_sak` som kjøretiden. Kjernen oppretter
@@ -514,3 +522,136 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     expect(rekke).toEqual(rekke.map((_, i) => i + 1));
   });
 });
+
+// Kilde: #3359. En transaksjon som er vranglåsoffer, kjøres på nytt av `transaksjon`, så antallet
+// kall av arbeidet viser om basen valgte et offer.
+describe.skipIf(!SQLSERVER_TILKOBLING)(
+  'samtidige første brev i en kontrakt uten løpenumre (#3359)',
+  () => {
+    let o: Oppsett;
+    beforeEach(async () => {
+      o = await lagOppsett();
+      ferdige = 0;
+    }, 60_000);
+    afterEach(async () => {
+      if (o) await rydd(o);
+    });
+
+    let ferdige = 0;
+    /** Transaksjonene som var ferdige mens den første ennå var åpen. */
+    let ferdigeFoerCommit = 0;
+    /** Venter til hver av de `antall` transaksjonene står og venter på en lås eller er ferdig. */
+    const venter = async (antall: number) => {
+      let n = 0;
+      for (let i = 0; i < 100 && n < antall; i++) {
+        if (i) await new Promise((ok) => setTimeout(ok, 20));
+        const svar = await o.datalag.base.pool.request().query<{ n: number }>(
+          `SELECT COUNT(*) AS n FROM sys.dm_exec_requests
+            WHERE blocking_session_id <> 0 AND database_id = DB_ID()`
+        );
+        n = svar.recordset[0].n + ferdige;
+      }
+      expect(n).toBe(antall);
+    };
+
+    type Avsnitt = (f: () => sql.Request) => Promise<number>;
+    const neste =
+      (sakId: string, sakstype: string | null = null): Avsnitt =>
+      async (f) =>
+        (
+          await f()
+            .input('sak_id', sql.NVarChar(36), sakId)
+            .input('sakstype', sql.NVarChar(40), sakstype)
+            .execute<{ loepenummer: number }>('koe_api.sakskode')
+        ).recordset[0].loepenummer;
+    const sendFoerste =
+      (sakId: string): Avsnitt =>
+      async (f) => {
+        const loepenummer = await neste(sakId)(f);
+        await skrivI(f, sakId, 1, { brev: true, loepenummer });
+        return loepenummer;
+      };
+
+    const kontekst = (): Kontekst => ({
+      aktor: o.te.id,
+      prosjekt: o.prosjekt.id,
+      side: 'TE',
+      team: catendaId(o.prosjekt.teTeam)!,
+    });
+
+    /** Kjører `arbeid` i en transaksjon og gir svaret og antallet ganger det ble kjørt. */
+    const iTransaksjonen = async (arbeid: Avsnitt) => {
+      let kall = 0;
+      const svar = await transaksjon(o.datalag.kjoeretid.pool, kontekst(), (f) => {
+        kall++;
+        return arbeid(f);
+      });
+      ferdige++;
+      return { svar, kall };
+    };
+
+    /**
+     * Det første brevet skrives mens `foer` venter, og `etter` begynner før det er lagret. `foer`
+     * og `etter` får da hver sin lås i området når låsen er på radene.
+     */
+    const samtidig = async (foer: () => Avsnitt, etter: () => Avsnitt) => {
+      const sak = await opprettKjernesak(o);
+      const [a, b] = [foer(), etter()];
+      const venterne: ReturnType<typeof iTransaksjonen>[] = [];
+      const foerst = await iTransaksjonen(async (f) => {
+        const loepenummer = await neste(sak)(f);
+        venterne.push(iTransaksjonen(a));
+        await venter(1);
+        await skrivI(f, sak, 1, { brev: true, loepenummer });
+        venterne.push(iTransaksjonen(b));
+        await venter(2);
+        ferdigeFoerCommit = ferdige;
+        return loepenummer;
+      });
+      return [foerst, ...(await Promise.all(venterne))];
+    };
+
+    it('tre saker med samme kode får numrene 1, 2 og 3, og ingen blir vranglåsoffer', async () => {
+      const [b, c] = [await opprettKjernesak(o), await opprettKjernesak(o)];
+      const utfall = await samtidig(
+        () => sendFoerste(b),
+        () => sendFoerste(c)
+      );
+      expect(utfall.map((u) => u.kall)).toEqual([1, 1, 1]);
+      expect(utfall.map((u) => u.svar).sort()).toEqual([1, 2, 3]);
+    });
+
+    // Kilde: LV-U46. Brevkontrollen viser nummeret saken har, også når brevet lagres imens.
+    it('sakskoden for saken leses mens det første brevet i den lagres: svaret er nummeret saken fikk', async () => {
+      const sak = await opprettKjernesak(o);
+      let lest: Promise<unknown> | undefined;
+      await iTransaksjonen(async (f) => {
+        const loepenummer = await neste(sak)(f);
+        lest = transaksjon(
+          o.datalag.kjoeretid.pool,
+          kontekst(),
+          async (g) =>
+            (await g().input('sak_id', sql.NVarChar(36), sak).execute('koe_api.sakskode')).recordset
+        );
+        await venter(1);
+        await skrivI(f, sak, 1, { brev: true, loepenummer });
+        return loepenummer;
+      });
+      expect(await lest).toEqual([{ kode: 'koe', loepenummer: 1, tildelt: true }]);
+    });
+
+    it('en EO-sak venter ikke på to KOE-saker, ingen blir vranglåsoffer, og hver kode har sin egen rekke', async () => {
+      const koe = await opprettKjernesak(o);
+      const utfall = await samtidig(
+        () => neste(randomUUID(), 'endringsordre'),
+        () => sendFoerste(koe)
+      );
+      expect(ferdigeFoerCommit, 'EO-saken venter ikke på KOE-rekken').toBe(1);
+      expect(utfall).toEqual([
+        { svar: 1, kall: 1 },
+        { svar: 1, kall: 1 },
+        { svar: 2, kall: 1 },
+      ]);
+    });
+  }
+);
