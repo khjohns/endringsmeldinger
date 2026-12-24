@@ -76,7 +76,8 @@ og ordene i visningen og brevene i [språkfila](docs/sprak.md#ordene-i-brevene-o
 
 **Kontraktsside (TE/BH) er ikke det samme som organisasjon.** Én side kan ha flere
 Catenda-team — byggherren og en ekstern rådgiver er ulike organisasjoner på samme
-side. Skjerming av interne notater og utkast går på **team**, ikke på side.
+side. Skjerming av interne notater og utkast går på **team**, ikke på side. Et utkast som
+bare ligger i nettleseren, følger personen.
 
 ## Domenekjernen
 
