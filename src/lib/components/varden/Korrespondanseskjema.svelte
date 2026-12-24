@@ -221,7 +221,7 @@
     >
       <header>
         <div class="tittelrad">
-          <h2 id={id('tittel')}>
+          <h2 id={id('tittel')} tabindex="-1">
             {retter ? LEGG_TIL.tittelPaaNytt : LEGG_TIL.tittel}
           </h2>
           {#if smal.treff}<Utkaststempel tekst={LEGG_TIL.utkast} />{/if}

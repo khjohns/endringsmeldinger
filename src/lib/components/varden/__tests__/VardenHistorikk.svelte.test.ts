@@ -140,6 +140,16 @@ describe('tilbake i nettleseren etter at utkastet er endret (#3352)', () => {
     }
   });
 
+  it('Tilbake i nettleseren fra skjemaet flytter fokus til overskriften på siden for sporet (#3301)', async () => {
+    await saken('TE', 'BF-01', 'te-har-mottatt-svaret', 'vederlag');
+    await trykk('Send innlegg');
+    screen.getByRole('textbox', { name: 'Tittel' }).focus();
+    await gaa(-1);
+    await vi.waitFor(() =>
+      expect(screen.getByRole('heading', { name: /^Vederlagsjustering/, level: 2 })).toHaveFocus()
+    );
+  });
+
   it('Tilbake til skjemaet mens svaret sendes, viser kvitteringen og ikke et tomt skjema når brevet er sendt', async () => {
     let lagre!: () => void;
     const vent = new Promise<void>((r) => (lagre = r));
