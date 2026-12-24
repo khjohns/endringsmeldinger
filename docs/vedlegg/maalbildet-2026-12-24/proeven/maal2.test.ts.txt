@@ -1,0 +1,45 @@
+/** Del 1, resten: datoen endres i det lagrede brevet, og innsigelsene når svaret er sendt fra løsningen. */
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { KLAR_OVER, PAABEROPELSE } from './brevsak.ts';
+import { type B, forhold, fraLoesningen as L, G, K, kjoerRekke, lest, rekkene, S, start } from './maal.ts';
+const utgaven = (await import('../utledning/lesemaate.ts').catch(() => ({ rekkefoelgen: {} }))) as any;
+const UT = process.env.UTM!;
+writeFileSync(UT, '');
+const v = (gjelder: string, tall: number, varsel?: boolean) => ({ spor: 'vederlag' as const, gjelder, tall: { P1: tall }, varsel });
+const f = (gjelder: string, tall: number, varsel?: boolean) => ({ spor: 'frist' as const, gjelder, tall: { Slutt: tall }, varsel });
+const g = (ja: boolean, varsel?: boolean, gjelder = 'start') => ({ spor: 'forhold' as const, gjelder, ja, varsel });
+const KV = (n: string, d: number, t: number) => K(n, d, 'vederlag', { P1: t }), KF = (n: string, d: number, t: number) => K(n, d, 'frist', { Slutt: t });
+const dato = (d: number) => `2026-10-${String(d).padStart(2, '0')}`;
+/** Datoen endres slik en retting ville endret den: den lagrede datoen for brevet er en annen. */
+function rett(x: ReturnType<typeof start>, navn: string, d: number) {
+  const rader = Object.entries(x.rad).filter(([n]) => n === navn || n.startsWith(`${navn}/`)).map(([, r]) => r);
+  for (const r of rader) { const i = x.s.journal.findIndex((h) => h.event_id === r.event_id); const ny = structuredClone(x.s.journal[i]!) as any; for (const o of ny.data.opplysninger) if (o.hva === 'sendt') o.dato = dato(d); x.s.journal[i] = ny; }
+}
+function medRetting(navn: string, brev: B[], hva: string, d: number, spor: ('vederlag' | 'frist')[]) {
+  it(navn, () => {
+    const tell = new Map<string, number>();
+    for (const r of rekkene(brev)) { const x = kjoerRekke(brev, r); const les = () => spor.map((n) => lest(x, n)).join(' | ') + ' | ' + forhold(x); const foer = les(); rett(x, hva, d); utgaven.rekkefoelgen.rettet = true; const etter = les(); utgaven.rekkefoelgen.rettet = false; const k = `før: ${foer}\n        etter: ${etter}${x.avvist.length ? ' | AVVIST ' + x.avvist : ''}`; tell.set(k, (tell.get(k) ?? 0) + 1); }
+    appendFileSync(UT, `## ${navn}\n` + [...tell].map(([k, n]) => `   ${n}/${rekkene(brev).length} ${k}`).join('\n') + '\n');
+  }, 60000);
+}
+const c2 = [KV('kv', 3, 500000), S('300', 5, g(true), v('kv', 300000)), G('godtar', 7, '300/vederlag', 'vederlag'), S('100', 4, v('kv', 100000))];
+medRetting('C2 med datoen rettet fra 4.10 til 6.10', c2, '100', 6, ['vederlag']);
+medRetting('V1b svaret som er godtatt, rettes fra 5.10 til 8.10', [KV('kv', 3, 500000), S('ja', 4, g(true)), S('300', 5, v('kv', 300000)), G('godtar', 7, '300', 'vederlag')], '300', 8, ['vederlag']);
+medRetting('V1c det første svaret rettes fra 5.10 til 11.10', [KV('kv', 3, 500000), S('ja', 4, g(true)), S('300', 5, v('kv', 300000)), S('100', 9, v('kv', 100000)), G('godtar', 10, '100', 'vederlag')], '300', 11, ['vederlag']);
+medRetting('V1d/e ja-et rettes fra 6.10 til 9.10', [KV('kv', 3, 500000), S('nei', 5, g(false)), G('godtar', 7, 'nei', 'forhold'), S('ja', 6, g(true))], 'ja', 9, ['vederlag']);
+medRetting('D06 kravet på 700 000 rettes fra 4.10 til 12.10', [KV('k500', 3, 500000), S('ja', 5, g(true)), S('300', 6, v('k500', 300000)), KV('k700', 4, 700000)], 'k700', 12, ['vederlag']);
+function forloep(navn: string, brev: B[], rekke: string[], spor: ('vederlag' | 'frist')[], paa?: any) {
+  it(navn, () => { let t: string; try { const x = kjoerRekke(brev, rekke, paa); t = spor.map((n) => lest(x, n)).join(' | ') + ' | ' + forhold(x) + (x.avvist.length ? ' | AVVIST ' + x.avvist : ''); } catch (e) { t = 'FEIL ' + (e as Error).message.slice(0, 200); } appendFileSync(UT, `## ${navn}\n   ${t}\n`); }, 60000);
+}
+const SVIKT = { ...PAABEROPELSE, innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER } };
+// Svaret fra løsningen sto med innsigelsen. Et eldre brev gir den opp, eller gjør den.
+const d10 = [L(KF('k20', 3, 20)), L(S('sent', 5, g(true), f('k20', 10, false))), L(KF('k30', 8, 30)), L(S('15', 10, f('k30', 15, false))), S('gitt opp', 12, f('k30', 15, true)), S('gitt opp før', 6, f('k20', 10, true))];
+forloep('D10 fra løsningen: svaret 10.10 sier for sent igjen, og et brev av 6.10 gir den opp. Ventet: står, sagt på nytt 10.10', d10, ['k20', 'sent', 'k30', '15', 'gitt opp før'], ['frist']);
+forloep('D10 fra løsningen: svaret 10.10 kan ikke være taust', [...d10.slice(0, 3), L(S('15t', 10, f('k30', 15))), d10[5]!], ['k20', 'sent', 'k30', '15t', 'gitt opp før'], ['frist']);
+forloep('D01 fra løsningen: i tide 9.10, brev av 5.10 sier for sent. Ventet: nå 10', [L(KF('k', 3, 20)), L(S('10', 9, g(true), f('k', 10, true))), S('sent', 5, f('k', 0, false))], ['k', '10', 'sent'], ['frist']);
+forloep('i tide fra løsningen 9.10, brev av 11.10 sier for sent. Ventet: nå 0 hvis 10', [L(KF('k', 3, 20)), L(S('10', 9, g(true), f('k', 10, true))), S('sent', 11, f('k', 10, false))], ['k', '10', 'sent'], ['frist']);
+// V3f
+const p2 = (d: number): B => ({ navn: 'p2', dag: d, hva: 'paaberopelse' });
+for (const r of rekkene([S('sent', 6, g(true, false)), p2(4), KV('kv', 7, 100000)])) forloep(`V3f ${r.join(' > ')}. Ventet: innsigelsen etter 32.2 åpen`, [S('sent', 6, g(true, false)), p2(4), KV('kv', 7, 100000)], r, ['vederlag']);
+void SVIKT;

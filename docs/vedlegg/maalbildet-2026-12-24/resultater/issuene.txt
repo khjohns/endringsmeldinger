@@ -1,0 +1,8 @@
+#3490 innsigelsen mangler | lik | avvist  | [[null,null,[],[]],["k40",null,[0,40],["subsidiært"]],false] | 
+#3492 1 ja sist | lik | avvist  | [["k",null,[],["venter på svar"]],[null,null,[],[]],false] | 
+#3492 2 i tide sist | lik | avvist  | [[null,null,[],[]],["k",null,[10],["sammenfall","under forutsetning"]],false] | 
+#3448 1 | lik | avvist  | [[null,"bortfalt",[],["subsidiært"]],[null,null,[],[]],true] | 
+#3448 2 | lik | avvist  | [[null,null,[],[]],[null,null,[],[]],false] | 
+#3449 | lik | avvist  | [[null,null,[],[]],[null,null,[],[]],false] | 
+#3481 1 | lik | avvist  | [["k2",null,[],["venter på svar"]],[null,null,[],[]],false] | 
+#3481 2 | lik | avvist  | [[null,"bortfalt",[],["subsidiært"]],[null,null,[],[]],true] | 

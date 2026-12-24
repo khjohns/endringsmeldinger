@@ -1,0 +1,35 @@
+## C2 med datoen rettet fra 4.10 til 6.10
+   3/3 før: kv: nå 300000 hvis [] [godtatt] | forholdet godkjent.
+        etter: kv: nå 100000 hvis [] [godkjent] eldre godtakelse: 300/vederlag | forholdet godkjent.
+## V1b svaret som er godtatt, rettes fra 5.10 til 8.10
+   4/4 før: kv: nå 300000 hvis [] [godtatt] | forholdet godkjent.
+        etter: kv: nå 300000 hvis [] [godtatt] | forholdet godkjent.
+## V1c det første svaret rettes fra 5.10 til 11.10
+   15/15 før: kv: nå 100000 hvis [] [godtatt] | forholdet godkjent.
+        etter: kv: nå 300000 hvis [] [godkjent] eldre godtakelse: 100 | forholdet godkjent.
+## V1d/e ja-et rettes fra 6.10 til 9.10
+   12/12 før: kv: nå null hvis [] [venter på svar] | forholdet godkjent.
+        etter: falt bort: nå null hvis [] [] | forholdet godkjent.
+## D06 kravet på 700 000 rettes fra 4.10 til 12.10
+   12/12 før: k700: nå null hvis [] [venter på svar] | forholdet godkjent.
+        etter: k700: nå null hvis [] [venter på svar] | forholdet godkjent.
+## D10 fra løsningen: svaret 10.10 sier for sent igjen, og et brev av 6.10 gir den opp. Ventet: står, sagt på nytt 10.10
+   k30: nå 0 hvis [15] [subsidiært,33.4] | forholdet godkjent.
+## D10 fra løsningen: svaret 10.10 kan ikke være taust
+   k30: nå null hvis [] [venter på svar] | forholdet godkjent. | AVVIST 15t: frist_varsel_ok: mangler (punkt 33.4)
+## D01 fra løsningen: i tide 9.10, brev av 5.10 sier for sent. Ventet: nå 10
+   k: nå 10 hvis [] [godkjent] | forholdet godkjent.
+## i tide fra løsningen 9.10, brev av 11.10 sier for sent. Ventet: nå 0 hvis 10
+   k: nå 0 hvis [10] [subsidiært,33.4] | forholdet godkjent.
+## V3f sent > p2 > kv. Ventet: innsigelsen etter 32.2 åpen
+   kv: nå null hvis [] [venter på svar] | forholdet ubesvart
+## V3f sent > kv > p2. Ventet: innsigelsen etter 32.2 åpen
+   kv: nå null hvis [] [venter på svar] | forholdet ubesvart
+## V3f p2 > sent > kv. Ventet: innsigelsen etter 32.2 åpen
+   kv: nå null hvis [] [venter på svar] | forholdet ubesvart
+## V3f p2 > kv > sent. Ventet: innsigelsen etter 32.2 åpen
+   kv: nå null hvis [] [venter på svar] | forholdet ubesvart
+## V3f kv > sent > p2. Ventet: innsigelsen etter 32.2 åpen
+   kv: nå null hvis [] [venter på svar] | forholdet ubesvart
+## V3f kv > p2 > sent. Ventet: innsigelsen etter 32.2 åpen
+   kv: nå null hvis [] [venter på svar] | forholdet ubesvart

@@ -1,0 +1,8 @@
+sett utgave | svar/åpne | kan ikke i riktig rekkefølge | målt | avvist | saken feil | stille feil | beløp | enighet | bortfall | forholdet | bare «subsidiært» | rekkefølger med avvist, saken feil / alle
+A d    | 470/30 | 0 | 470 | 0 (0.0 %) | 0 (0.0 %) | 0 (0.0 %) | 0 | 0 | 0 | 0 | 0 | 0, 0 / 2340
+   riktig rekkefølge: {}
+   annen rekkefølge: {}
+B d    | 467/33 | 23 | 444 | 0 (0.0 %) | 0 (0.0 %) | 0 (0.0 %) | 0 | 0 | 0 | 0 | 0 | 0, 0 / 971 (og 6 umulige)
+   riktig rekkefølge: {'vederlag krav: FORHOLD_AVVIST -> beløp': 9, 'frist krav: FORHOLD_AVVIST -> beløp': 9, 'vederlag krav: FORHOLD_AVVIST -> bortfall': 2, 'vederlag krav: FORHOLD_AVVIST -> beløp+enighet': 1, 'frist krav: FORHOLD_AVVIST -> bortfall': 1, 'frist krav: FORHOLD_AVVIST -> beløp+enighet': 1}
+   annen rekkefølge: {}
+   kontroller som ikke holder: {'kontrollene: påberopelsen etter § 32.2': 3, 'kontrollene: påberopelsen etter § 33.4': 9}

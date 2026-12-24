@@ -1,0 +1,37 @@
+## D07 300 000 og 100 000 samme dag, begge lagt til
+   IKKE AVKLART: kv: nå 100000 hvis [] [godkjent]
+          eller: kv: nå 300000 hvis [] [godkjent]
+   likt: forholdet godkjent.
+## Som D07, og et nytt svar 9.10
+   likt: kv: nå 250000 hvis [] [godkjent]
+   likt: forholdet godkjent.
+## To like svar samme dag
+   likt: kv: nå 300000 hvis [] [godkjent]
+   likt: forholdet godkjent.
+## Det ene fra løsningen, det andre lagt til
+   IKKE AVKLART: kv: nå 100000 hvis [] [godkjent]
+          eller: kv: nå 300000 hvis [] [godkjent]
+   likt: forholdet godkjent.
+## C3 godtakelsen av avslaget og av beløpet samme dag
+   IKKE AVKLART: falt bort: nå null hvis [] [] eldre godtakelse: nei/vederlag
+          eller: kv: nå 300000 hvis [] [godtatt]
+   likt: falt bort: nå null hvis [] []
+   likt: forholdet godkjent.
+## V3c kravet og svaret på det forrige samme dag
+   likt: k25: nå 0 hvis [25] [subsidiært,33.4]
+   likt: forholdet godkjent.
+## Et svar på vederlaget og et på fristen samme dag
+   likt: kv: nå 300000 hvis [] [godkjent]
+   likt: kf: nå 8 hvis [] [godkjent]
+   likt: forholdet godkjent.
+## «For sent» og «i tide» samme dag
+   IKKE AVKLART: kf: nå 10 hvis [] [sammenfall]
+          eller: kf: nå 0 hvis [10] [subsidiært,33.4] eldre godtakelse: i tide
+   likt: forholdet godkjent.
+## Kravet og godkjenningen av hele kravet samme dag
+   likt: kv: nå 500000 hvis [] [sammenfall]
+   likt: forholdet godkjent.
+## To krav samme dag, og et svar på det ene
+   IKKE AVKLART: k400: nå null hvis [] [venter på svar]
+          eller: k500: nå 300000 hvis [] [godkjent]
+   likt: forholdet godkjent.

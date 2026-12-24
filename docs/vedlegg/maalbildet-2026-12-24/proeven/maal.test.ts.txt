@@ -1,0 +1,32 @@
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { type B, fraLoesningen as L, G, K, S, tabell } from './maal.ts';
+import { KLAR_OVER, PAABEROPELSE } from './brevsak.ts';
+const v = (gjelder: string, tall: any, varsel?: boolean) => ({ spor: 'vederlag' as const, gjelder, tall: typeof tall === 'number' ? { P1: tall } : tall, varsel });
+const f = (gjelder: string, tall: any, varsel?: boolean) => ({ spor: 'frist' as const, gjelder, tall: typeof tall === 'number' ? { Slutt: tall } : tall, varsel });
+const g = (ja: boolean, varsel?: boolean) => ({ spor: 'forhold' as const, gjelder: 'start', ja, varsel });
+const KV = (n: string, d: number, t: any) => K(n, d, 'vederlag', typeof t === 'number' ? { P1: t } : t), KF = (n: string, d: number, t: any) => K(n, d, 'frist', typeof t === 'number' ? { Slutt: t } : t);
+const sisteLagtTil = (b: B[]) => b.map((x, i) => (i < b.length - 1 ? L(x) : x));
+const SVIKT = { ...PAABEROPELSE, innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER } };
+const UT = process.env.UTM!;
+const vis = (navn: string, brev: B[], spor: ('vederlag' | 'frist')[], paa?: any) => it(navn, () => appendFileSync(UT, tabell(navn, brev, spor, paa).join('\n') + '\n'), 60000);
+writeFileSync(UT, '');
+vis('C1 alt lagt til', [KV('kv', 3, 500000), KF('kf', 3, 20), S('svar', 10, g(true), v('kv', 300000, true), f('kf', 10)), S('eldre', 5, v('kv', 100000, false), f('kf', 4, false))], ['vederlag', 'frist'], SVIKT);
+vis('C1 bare det siste lagt til', sisteLagtTil([KV('kv', 3, 500000), KF('kf', 3, 20), S('svar', 10, g(true), v('kv', 300000, true), f('kf', 10)), S('eldre', 5, v('kv', 100000, false), f('kf', 4, false))]), ['vederlag', 'frist'], SVIKT);
+const c2 = (d: number) => [KV('kv', 3, 500000), S('300', 5, g(true), v('kv', 300000)), G('godtar', 7, '300/vederlag', 'vederlag'), S('100', d, v('kv', 100000))];
+for (const d of [4, 6]) { vis(`C2 100 000 datert ${d}.10, alt lagt til`, c2(d), ['vederlag']); vis(`C2/V1a 100 000 datert ${d}.10, bare det siste lagt til`, sisteLagtTil(c2(d)), ['vederlag']); }
+const c3 = (d: number) => [KV('kv', 3, 500000), KF('kf', 3, 10), S('nei', 5, g(false), v('kv', 300000), f('kf', 8, true)), G('godtar 300', d, 'nei/vederlag', 'vederlag'), S('ja', 9, g(true)), G('godtar nei', 7, 'nei/forhold', 'forhold')];
+for (const d of [7, 8]) { vis(`C3${d === 8 ? 'b' : ''} alt lagt til`, c3(d), ['vederlag', 'frist']); vis(`C3${d === 8 ? 'b' : ''} bare det siste lagt til`, sisteLagtTil(c3(d)), ['vederlag', 'frist']); }
+vis('C4 slik det står', [KV('kv', 3, { A: 400000, B: 200000 }), KF('kf', 3, { Ferdig: 10, Delfrist: 5 }), S('bare A', 9, g(true), v('kv', { A: 400000, B: null })), S('eldre', 7, v('kv', { A: null, B: 150000 }), f('kf', { Ferdig: null, Delfrist: 3 }))], ['vederlag', 'frist']);
+vis('C4 nærmeste', [KV('kv', 3, { A: 400000, B: 200000 }), KF('kf', 3, { Ferdig: 10, Delfrist: 5 }), S('vederlaget', 9, g(true), v('kv', { A: 400000, B: 150000 })), S('eldre', 7, f('kf', { Ferdig: 10, Delfrist: 3 }))], ['vederlag', 'frist']);
+vis('V1c med riktig dato fra starten', [KV('kv', 3, 500000), S('ja', 5, g(true)), S('100', 9, v('kv', 100000)), G('godtar', 10, '100', 'vederlag'), S('300', 11, v('kv', 300000))], ['vederlag']);
+for (const d of [6, 9]) vis(`V1${d === 6 ? 'd' : 'e'} ja datert ${d}.10`, [KV('kv', 3, 500000), KF('kf', 3, 10), S('nei', 5, g(false)), G('godtar', 7, 'nei', 'forhold'), S('ja', d, g(true))], ['vederlag', 'frist']);
+const v2 = (sist: B['svar'], medTil: B | null): B[] => [KV('kv', 3, 500000), KF('kf', 3, 10), S('nei', 5, g(false), v('kv', 300000), f('kf', 8)), G('godtar nei', 8, 'nei/forhold', 'forhold'), S('nytt', 12, ...sist!), ...(medTil ? [medTil] : [])];
+const v2f: [string, B['svar'], 'vederlag' | 'frist'][] = [['V2a ja og 500 000', [g(true), v('kv', 500000)], 'vederlag'], ['V2b ja og 250 000', [g(true), v('kv', 250000)], 'vederlag'], ['V2c bare 250 000', [v('kv', 250000)], 'vederlag'], ['V2d ja og 9 dager', [g(true), f('kf', 9)], 'frist']];
+for (const [n, sv, spor] of v2f) { vis(`${n}, før TE godtar`, v2(sv, null), ['vederlag', 'frist']); vis(`${n}, TE godtar 20.10`, v2(sv, G('godtar nytt', 20, `nytt/${spor}`, spor)), ['vederlag', 'frist']); }
+const v3 = (d: number, siste: boolean): B[] => [KF('k20', 3, 20), S('sent', 6, g(true), f('k20', 20, false)), KF('k25', d, 25), ...(siste ? [S('hele', 10, f('k25', 25))] : [])];
+vis('V3a', v3(4, true), ['frist']); vis('V3b', v3(2, false), ['frist']); vis('V3c', v3(6, true), ['frist']);
+vis('V3d', [KV('k200', 3, 200000), S('sent', 6, g(true), v('k200', 200000, false)), KV('k250', 4, 250000), S('hele', 10, v('k250', 250000))], ['vederlag'], SVIKT);
+vis('V3e', v3(4, false), ['frist']);
+vis('V3a fra løsningen, bare kravet på 25 lagt til', [L(KF('k20', 3, 20)), L(S('sent', 6, g(true), f('k20', 20, false))), KF('k25', 4, 25), S('hele', 10, f('k25', 25))], ['frist']);
+vis('V3d fra løsningen, bare kravet på 250 lagt til', [L(KV('k200', 3, 200000)), L(S('sent', 6, g(true), v('k200', 200000, false))), KV('k250', 4, 250000), S('hele', 10, v('k250', 250000))], ['vederlag'], SVIKT);

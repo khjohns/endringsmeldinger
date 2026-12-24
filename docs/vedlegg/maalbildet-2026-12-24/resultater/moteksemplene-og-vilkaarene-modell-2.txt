@@ -1,0 +1,62 @@
+## C1 alt lagt til
+   4/4 vederlag: kv: nå 300000 hvis [] [godkjent] | frist: kf: nå 0 hvis [10] [subsidiært,33.4] | forholdet godkjent.
+## C1 bare det siste lagt til
+   1/1 vederlag: kv: nå null hvis [0,100000] [subsidiært,34.1.2] | frist: kf: nå null hvis [0,4] [subsidiært,33.4] | forholdet ubesvart | AVVIST svar: frist_varsel_ok: mangler (punkt 33.4)
+## C2 100 000 datert 4.10, alt lagt til
+   3/3 vederlag: kv: nå 300000 hvis [] [godtatt] | forholdet godkjent.
+## C2/V1a 100 000 datert 4.10, bare det siste lagt til
+   1/1 vederlag: kv: nå 300000 hvis [] [godtatt] | forholdet godkjent.
+## C2 100 000 datert 6.10, alt lagt til
+   3/3 vederlag: kv: nå 100000 hvis [] [godkjent] eldre godtakelse: 300/vederlag | forholdet godkjent.
+## C2/V1a 100 000 datert 6.10, bare det siste lagt til
+   1/1 vederlag: kv: nå 100000 hvis [] [godkjent] eldre godtakelse: 300/vederlag | forholdet godkjent.
+## C3 alt lagt til
+   12/24 vederlag: falt bort: nå null hvis [] [] eldre godtakelse: nei/vederlag | frist: falt bort: nå null hvis [] [] | forholdet godkjent.   (kv > kf > nei > godtar 300 > ja > godtar nei)
+   12/24 vederlag: kv: nå 300000 hvis [] [godtatt] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.   (kv > kf > nei > ja > godtar nei > godtar 300)
+## C3 bare det siste lagt til
+   1/1 vederlag: falt bort: nå null hvis [] [] eldre godtakelse: nei/vederlag | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## C3b alt lagt til
+   24/24 vederlag: kv: nå 300000 hvis [] [godtatt] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## C3b bare det siste lagt til
+   1/1 vederlag: kv: nå 300000 hvis [] [godtatt] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## C4 slik det står
+   3/5 vederlag: kv: nå null hvis [] [venter på svar] | frist: kf: nå null hvis [] [venter på svar] | forholdet ubesvart | AVVIST bare A: P2.vurdering: mangler; P2.aksepterer: mangler (punkt 34.2.2); eldre: P1.vurdering: mangler; P1.aksepterer: mangler (punkt 34.2.2)   (kv > kf > bare A > eldre)
+   2/5 vederlag: kv: nå null hvis [] [venter på svar] | frist: kf: nå null hvis [] [venter på svar] | forholdet ubesvart | AVVIST eldre: P1.vurdering: mangler; P1.aksepterer: mangler (punkt 34.2.2); bare A: P2.vurdering: mangler; P2.aksepterer: mangler (punkt 34.2.2)   (kv > kf > eldre > bare A)
+## C4 nærmeste
+   6/6 vederlag: kv: nå {"P1":400000,"P2":150000} hvis [] [godkjent] | frist: kf: nå {"Ferdig":10,"Delfrist":3} hvis [] [godkjent] | forholdet godkjent.
+## V1c med riktig dato fra starten
+   15/15 vederlag: kv: nå 300000 hvis [] [godkjent] eldre godtakelse: 100 | forholdet godkjent.
+## V1d ja datert 6.10
+   60/60 vederlag: kv: nå null hvis [] [venter på svar] | frist: kf: nå null hvis [] [venter på svar] | forholdet godkjent.
+## V1e ja datert 9.10
+   60/60 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## V2a ja og 500 000, før TE godtar
+   7/7 vederlag: falt bort: nå null hvis [] [] eldre godtakelse: nytt/vederlag | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## V2a ja og 500 000, TE godtar 20.10
+   16/16 vederlag: kv: nå 500000 hvis [] [godtatt] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## V2b ja og 250 000, før TE godtar
+   7/7 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## V2b ja og 250 000, TE godtar 20.10
+   16/16 vederlag: kv: nå 250000 hvis [] [godtatt] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## V2c bare 250 000, før TE godtar
+   7/7 vederlag: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | frist: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | forholdet avslått. avslaget godtatt
+## V2c bare 250 000, TE godtar 20.10
+   16/16 vederlag: kv: nå 0 hvis [250000] [godtatt,uten virkning,forholdet] subsidiært: avslaatt | frist: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | forholdet avslått. avslaget godtatt
+## V2d ja og 9 dager, før TE godtar
+   7/7 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.
+## V2d ja og 9 dager, TE godtar 20.10
+   16/16 vederlag: falt bort: nå null hvis [] [] | frist: kf: nå 9 hvis [] [godtatt] | forholdet godkjent.
+## V3a
+   6/6 frist: k25: nå 0 hvis [25] [subsidiært,33.4] | forholdet godkjent.
+## V3b
+   3/3 frist: k20: nå 0 hvis [20] [subsidiært,33.4] | forholdet godkjent.
+## V3c
+   6/6 frist: k25: nå 0 hvis [25] [subsidiært,33.4] | forholdet godkjent.
+## V3d
+   6/6 vederlag: k250: nå 0 hvis [250000] [subsidiært,34.1.2] | forholdet godkjent.
+## V3e
+   3/3 frist: k25: nå null hvis [] [venter på svar] | forholdet godkjent.
+## V3a fra løsningen, bare kravet på 25 lagt til
+   1/1 frist: k25: nå 0 hvis [25] [subsidiært,33.4] | forholdet godkjent.
+## V3d fra løsningen, bare kravet på 250 lagt til
+   1/1 vederlag: k250: nå 0 hvis [250000] [subsidiært,34.1.2] | forholdet godkjent.

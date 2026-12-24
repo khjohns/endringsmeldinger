@@ -1,0 +1,129 @@
+/** PRØVE (#3462, trinn 5). Kjører et forløp i en oppgitt rekkefølge. Forventningene står i forventninger.md. Datoene er i oktober. */
+import { randomUUID } from 'node:crypto';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { lesJournal } from '../format/leser.ts';
+import { utled } from '../sakstyper/register.ts';
+import { innholdIFristen } from '../spor/frist/format.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import type { Krav, Spor } from '../typer.ts';
+import { kraveneI, svareneI } from '../utledning/bortfallet.ts';
+import { paaberopelsenPaaDagen } from '../utledning/gjeldende.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { KJERNE } from '../versjon.ts';
+import { SOM_BREV } from './brevet.ts';
+import { type Data, FRISTKRAV, PAABEROPELSE, sak, svar, utenFelt } from './brevsak.ts';
+import { les } from './leddles.ts';
+
+const utgaven = (await import('../utledning/etterdagen.ts').catch(() => null)) as any;
+export type Tall = Record<string, number | null>;
+/** `varsel`: true i tide, false for sent, utelatt taust. Et tall som er `null`, er ikke besvart. */
+export interface Del { spor: Spor; gjelder: string; ja?: boolean; varsel?: boolean; tall?: Tall }
+export interface B { navn: string; dag: number; hva: 'krav' | 'svar' | 'godtar' | 'paaberopelse'; spor?: Spor; tall?: Tall; gjelder?: string; svar?: Del[]; loes?: boolean }
+export const K = (navn: string, dag: number, spor: Spor, tall: Tall, r: Partial<B> = {}): B => ({ navn, dag, hva: 'krav', spor, tall, ...r });
+export const S = (navn: string, dag: number, ...svar: Del[]): B => ({ navn, dag, hva: 'svar', svar });
+export const G = (navn: string, dag: number, gjelder: string, spor: Spor, r: Partial<B> = {}): B => ({ navn, dag, hva: 'godtar', spor, gjelder, ...r });
+export const fraLoesningen = (b: B): B => ({ ...b, loes: true });
+const dato = (d: number) => `2026-10-${String(d).padStart(2, '0')}`;
+const alle = (u: Utledning, spor: Spor) => [...kraveneI(u.bortfalt[spor]), ...kraveneI(u.spor[spor])];
+const alleSvar = (u: Utledning, spor: Spor) => [...svareneI(u.bortfalt[spor]), ...svareneI(u.spor[spor])];
+export const maaTidligere = (b: B) => [b.gjelder, ...(b.svar ?? []).map((x) => x.gjelder.split('/')[0])].filter((x): x is string => !!x && x !== 'start').map((x) => x.split('/')[0]!);
+
+export function rekkene(brev: readonly B[]): string[][] {
+  const ut: string[][] = [];
+  const gaa = (r: string[], rest: readonly B[]) => {
+    if (!rest.length) return void ut.push(r);
+    for (const x of rest) if (maaTidligere(x).every((n) => r.includes(n))) gaa([...r, x.navn], rest.filter((y) => y !== x));
+  };
+  gaa([], brev);
+  return ut;
+}
+export interface Kjoering { s: ReturnType<typeof sak>; id: Record<string, string>; rad: Record<string, any>; avvist: string[]; send: (b: B) => void }
+export function start(paaberopelse: Data = PAABEROPELSE): Kjoering {
+  const s = sak(), id: Record<string, string> = {}, rad: Record<string, any> = {}, avvist: string[] = [];
+  const poster: Record<string, string> = {}, frister: Record<string, string> = {};
+  let klokka = 2;
+  utgaven?.oppgitt?.lagret.clear();
+  s.settDagen(2);
+  const st = s.send('TE', paaberopelse, true);
+  id.start = (st.data.krav as Data[])[0]!.id as string;
+  s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] }, true);
+  const send = (b: B) => {
+    if (maaTidligere(b).some((n) => !id[n])) return void avvist.push(`${b.navn}: gjelder et avvist brev`);
+    klokka = Math.max(klokka, b.loes ? b.dag : 25);
+    s.settDagen(b.loes ? klokka : Math.max(klokka, 25));
+    const lagt = b.loes ? {} : { ...SOM_BREV, sendt: dato(b.dag), dokumentasjon: [randomUUID()] };
+    const forsoek: Data[] = [];
+    if (b.hva === 'krav') {
+      if (b.spor === 'vederlag') for (const medId of [true, false]) forsoek.push({ type: 'krav', spor: 'vederlag', innhold: { kravposter: Object.entries(b.tall!).map(([p, beloep]) => ({ ...(medId && poster[p] ? { id: poster[p] } : { betegnelse: p }), beskrivelse: `Post ${p}`, oppgjoersform: 'tilbud', beloep })) } });
+      else for (const medId of [true, false]) forsoek.push({ type: 'krav', spor: 'frist', innhold: { frister: Object.entries(b.tall!).map(([navn, dager]) => ({ ...(medId && frister[navn] ? { id: frister[navn] } : { navn }), dager })) }, ...(b.loes ? { utdypning: FRISTKRAV.utdypning } : {}) });
+    } else if (b.hva === 'paaberopelse') forsoek.push(b.loes ? paaberopelse : utenFelt(paaberopelse, 'utdypning'));
+    else if (b.hva === 'godtar') forsoek.push({ type: 'aksept', spor: b.spor, svar: id[b.gjelder!], regelversjon: KJERNE.regler.versjon });
+    else {
+      const u0 = s.u();
+      const foerste = b.svar![0]!;
+      const id1 = (d: Del) => id[d.gjelder]!;
+      const u = !b.loes && utgaven?.flytter() ? utled(utgaven.radeneFoer([...lesJournal(s.journal, KJERNE.leserformat)], { dag: dato(b.dag), aksept: false, svar: true, gjelder: id1(foerste) }), KJERNE.regler) : u0;
+      const p = b.loes ? sakenNaa(u) : sakenPaaDagen(u, dato(b.dag));
+      let ny: Data[];
+      try {
+        ny = b.svar!.map((d) => {
+          const navnetPaa = (x: any) => d.tall![Object.entries(poster).find(([, i]) => i === x.id)?.[0] ?? x.betegnelse];
+          const krav = alle(u, d.spor).find((k: Krav) => k.id === id1(d));
+          if (!krav) throw new Error('fant ikke kravet');
+          const v: Data = d.spor === 'forhold' ? { resultat: d.ja ? 'godkjent' : 'avslaatt', ...((krav.innhold as Data).hovedkategori === 'svikt' ? {} : { grunnlag_varslet_i_tide: d.varsel ?? true }) }
+            : d.spor === 'vederlag' ? { ...(d.varsel === undefined ? {} : { hovedkrav_varslet_i_tide: d.varsel }), kravposter: kravposterI(krav).filter((x: any) => navnetPaa(x) !== null).map((x: any) => { const t = navnetPaa(x)!; return { gjelder: x.id, aksepterer: true, ...(t === x.beloep ? { vurdering: 'godkjent' } : t ? { vurdering: 'delvis', godkjent_beloep: t } : { vurdering: 'avslaatt' }) }; }) }
+            : { ...(d.varsel === undefined ? {} : { frist_varsel_ok: d.varsel }), vilkar_oppfylt: true, spesifisert_krav_ok: true, frister: innholdIFristen(krav).frister.filter((x: any) => d.tall![x.navn] !== null).map((x: any) => ({ dager: d.tall![x.navn] })) };
+          const r = regnUtSvar(d.spor, v, { krav, paaberopelse: d.spor === 'forhold' ? krav : paaberopelsenPaaDagen(p), staar: d.spor === 'forhold' ? [] : innsigelseneFoer(p, d.spor), lagtTil: !b.loes } as never, KJERNE.regler);
+          return svar(d.spor, krav.id, v, r as never, b.loes ? undefined : (null as never)) as Data;
+        });
+      } catch (e) { return void avvist.push(`${b.navn}: ${(e as Error).message.slice(0, 140)}`); }
+      forsoek.push({ type: 'brev', svar: ny });
+      if (ny.length === 1) for (const x of [...alleSvar(u, foerste.spor), ...alleSvar(u0, foerste.spor)].filter((x) => x.gjelder === id1(foerste)).reverse()) forsoek.push({ type: 'revisjon', erstatter: x.id, svar: ny[0] });
+    }
+    let feil = '', r: any = null;
+    for (const c of forsoek) {
+      const l = s.journal.length;
+      try { r = s.send(b.hva === 'svar' ? 'BH' : 'TE', { ...c, ...lagt }, true); break; } catch (e) { s.journal.length = l; const m = (e as Error).message; const n = /"regel":"(\w+)"/.exec(m)?.[1] ?? m.slice(0, 160); if (!feil || feil === 'ALLEREDE_SVART') feil = n; }
+    }
+    // Kan ikke et brev med flere svar tas imot samlet, sender byggherren dem hver for seg.
+    if (!r && b.svar && b.svar.length > 1) {
+      for (const d of b.svar) send({ ...b, navn: `${b.navn}/${d.spor}`, svar: [d] });
+      if (b.svar.every((d) => id[`${b.navn}/${d.spor}`])) id[b.navn] = id[`${b.navn}/${b.svar[0]!.spor}`]!;
+      return;
+    }
+    if (!r) return void avvist.push(`${b.navn}: ${feil}`);
+    rad[b.navn] = r;
+    id[b.navn] = (r.data.krav?.[0] ?? r.data.svar?.[0] ?? r.data.utsagn?.[0]).id;
+    if (!b.navn.includes('/')) for (const x of r.data.svar ?? []) id[`${b.navn}/${x.spor}`] = x.id;
+    if (b.hva === 'krav') for (const k of [...alle(s.u(), b.spor!)].filter((k) => k.id === id[b.navn])) { if (b.spor === 'vederlag') kravposterI(k).forEach((x, i) => (poster[Object.keys(b.tall!)[i]!] = x.id)); else for (const x of innholdIFristen(k).frister as any[]) frister[x.navn] = x.id; }
+  };
+  return { s, id, rad, avvist, send };
+}
+export function lest(x: Kjoering, spor: 'vederlag' | 'frist'): string {
+  const u = x.s.u();
+  if (!u.forstaatt) return `IKKE FORSTÅTT ${u.begrensninger[0]!.grunn.slice(0, 120)}`;
+  const l = les('', u, spor) as any;
+  const navn = (id: string | null | undefined) => Object.entries(x.id).find(([, i]) => i === id)?.[0] ?? null;
+  const sp = u.spor[spor], b = u.bortfalt[spor];
+  const eldre = [...sp.enigheterOmEldreSvar, ...b.enigheterOmEldreSvar, ...(b.enighet ? [b.enighet] : [])].map((e: any) => navn(e.svar ?? e.grunnlag?.svar)).join('+');
+  return `${navn(sp.gjeldendeKrav?.id) ?? (b.krav.length ? 'falt bort' : 'ikke noe')}: nå ${JSON.stringify(l.naa)} hvis ${JSON.stringify(l.hvis)} [${[...l.vises, ...l.ledd]}]${sp.subsidiaer.length ? ` subsidiært: ${sp.subsidiaer}` : ''}${eldre ? ` eldre godtakelse: ${eldre}` : ''}`;
+}
+export const forhold = (x: Kjoering) => { const u = x.s.u(); return `forholdet ${u.spor.forhold.gjeldendeSvar ? (u.spor.forhold.gjeldendeSvar.beslutningsgrunnlag as any).linje.replace('Byggherrens standpunkt: ', '') : 'ubesvart'}${u.forholdAvvist ? ' avslaget godtatt' : ''}`; };
+export function kjoerRekke(brev: readonly B[], rekke: readonly string[], paa?: Data): Kjoering { const x = start(paa); for (const n of rekke) x.send(brev.find((b) => b.navn === n)!); return x; }
+/** Alle rekkefølgene, med hvor mange som ga hvert svar. */
+export function tabell(tittel: string, brev: readonly B[], spor: ('vederlag' | 'frist')[], paa?: Data): string[] {
+  const ut = [`## ${tittel}`], tell = new Map<string, { n: number; eks: string[]; avvist: Set<string> }>();
+  let rekker = rekkene(brev), prefiks = brev.filter((b) => b.loes).map((b) => b.navn);
+  // Brevene fra løsningen kommer i rekkefølgen de ble sendt, før dem som er lagt til.
+  if (prefiks.length) rekker = rekker.filter((r) => prefiks.every((n, i) => r[i] === n));
+  for (const r of rekker) {
+    let k: string, av: string[] = [];
+    try { const x = kjoerRekke(brev, r, paa); av = x.avvist; k = [...spor.map((n) => `${n}: ${lest(x, n)}`), forhold(x)].join(' | '); } catch (e) { k = `FEIL ${(e as Error).message.slice(0, 200)}`; }
+    if (av.length) k += ` | AVVIST ${av.map((a) => a.slice(0, 90)).join('; ')}`;
+    const t = tell.get(k) ?? { n: 0, eks: r, avvist: new Set() }; t.n++; tell.set(k, t);
+  }
+  for (const [k, t] of tell) ut.push(`   ${t.n}/${rekker.length} ${k}${tell.size > 1 ? `   (${t.eks.join(' > ')})` : ''}`);
+  return ut;
+}

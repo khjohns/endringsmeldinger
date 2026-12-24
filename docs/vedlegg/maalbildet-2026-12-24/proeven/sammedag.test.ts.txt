@@ -1,0 +1,30 @@
+/** To brev samme dag: saken leses i begge rekkefølgene. Er de like, betyr rekkefølgen ingenting. */
+import { appendFileSync, writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { type B, forhold, fraLoesningen as L, G, K, kjoerRekke, lest, S } from './maal.ts';
+const { rekkefoelgen } = (await import('../utledning/lesemaate.ts')) as any;
+const UT = process.env.UTM!;
+writeFileSync(UT, '');
+const v = (gjelder: string, tall: number, varsel?: boolean) => ({ spor: 'vederlag' as const, gjelder, tall: { P1: tall }, varsel });
+const f = (gjelder: string, tall: number, varsel?: boolean) => ({ spor: 'frist' as const, gjelder, tall: { Slutt: tall }, varsel });
+const g = (ja: boolean) => ({ spor: 'forhold' as const, gjelder: 'start', ja });
+const KV = (n: string, d: number, t: number) => K(n, d, 'vederlag', { P1: t }), KF = (n: string, d: number, t: number) => K(n, d, 'frist', { Slutt: t });
+function proev(navn: string, brev: B[], spor: ('vederlag' | 'frist')[]) {
+  it(navn, () => {
+    const x = kjoerRekke(brev, brev.map((b) => b.navn));
+    const les = () => [...spor.map((n) => lest(x, n)), forhold(x)];
+    const a = les(); rekkefoelgen.snuSammeDag = true; const b = les(); rekkefoelgen.snuSammeDag = false;
+    appendFileSync(UT, `## ${navn}\n${a.map((t, i) => (t === b[i] ? `   likt: ${t}` : `   IKKE AVKLART: ${t}\n          eller: ${b[i]}`)).join('\n')}${x.avvist.length ? `\n   avvist ${x.avvist}` : ''}\n`);
+  });
+}
+const F = [KV('kv', 3, 500000), S('ja', 4, g(true))];
+proev('D07 300 000 og 100 000 samme dag, begge lagt til', [...F, S('300', 5, v('kv', 300000)), S('100', 5, v('kv', 100000))], ['vederlag']);
+proev('Som D07, og et nytt svar 9.10', [...F, S('300', 5, v('kv', 300000)), S('100', 5, v('kv', 100000)), S('250', 9, v('kv', 250000))], ['vederlag']);
+proev('To like svar samme dag', [...F, S('300', 5, v('kv', 300000)), S('300b', 5, v('kv', 300000))], ['vederlag']);
+proev('Det ene fra løsningen, det andre lagt til', [...F.map(L), L(S('300', 5, v('kv', 300000))), S('100', 5, v('kv', 100000))], ['vederlag']);
+proev('C3 godtakelsen av avslaget og av beløpet samme dag', [KV('kv', 3, 500000), KF('kf', 3, 10), S('nei', 5, g(false), v('kv', 300000), f('kf', 8)), G('godtar 300', 7, 'nei/vederlag', 'vederlag'), S('ja', 9, g(true)), G('godtar nei', 7, 'nei/forhold', 'forhold')], ['vederlag', 'frist']);
+proev('V3c kravet og svaret på det forrige samme dag', [KF('k20', 3, 20), S('sent', 6, g(true), f('k20', 20, false)), KF('k25', 6, 25), S('hele', 10, f('k25', 25))], ['frist']);
+proev('Et svar på vederlaget og et på fristen samme dag', [KV('kv', 3, 500000), KF('kf', 3, 10), S('ja', 4, g(true)), S('v', 5, v('kv', 300000)), S('f', 5, f('kf', 8))], ['vederlag', 'frist']);
+proev('«For sent» og «i tide» samme dag', [KF('kf', 3, 10), S('ja', 4, g(true)), S('sent', 5, f('kf', 10, false)), S('i tide', 5, f('kf', 10, true))], ['frist']);
+proev('Kravet og godkjenningen av hele kravet samme dag', [KV('kv', 5, 500000), S('ja', 5, g(true), v('kv', 500000))], ['vederlag']);
+proev('To krav samme dag, og et svar på det ene', [S('ja', 4, g(true)), KV('k500', 5, 500000), KV('k400', 5, 400000), S('svar', 8, v('k500', 300000))], ['vederlag']);

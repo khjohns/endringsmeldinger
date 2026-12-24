@@ -1,0 +1,85 @@
+## C1 alt lagt til
+   2/4 vederlag: kv: nå 300000 hvis [] [godkjent] | frist: kf: nå 10 hvis [] [godkjent] | forholdet godkjent.   (kv > kf > svar > eldre)
+   2/4 vederlag: kv: nå 300000 hvis [] [godkjent] | frist: kf: nå 0 hvis [10] [subsidiært,33.4] | forholdet godkjent.   (kv > kf > eldre > svar)
+## C1 bare det siste lagt til
+   1/1 vederlag: kv: nå null hvis [0,100000] [subsidiært,34.1.2] | frist: kf: nå null hvis [0,4] [subsidiært,33.4] | forholdet ubesvart | AVVIST svar: frist_varsel_ok: mangler (punkt 33.4)
+## C2 100 000 datert 4.10, alt lagt til
+   3/3 vederlag: kv: nå 300000 hvis [] [godtatt] | forholdet godkjent.
+## C2/V1a 100 000 datert 4.10, bare det siste lagt til
+   1/1 vederlag: kv: nå 300000 hvis [] [godtatt] | forholdet godkjent.
+## C2 100 000 datert 6.10, alt lagt til
+   1/3 vederlag: kv: nå 100000 hvis [] [godkjent] eldre godtakelse: 300/vederlag | forholdet godkjent.   (kv > 300 > godtar > 100)
+   2/3 vederlag: kv: nå 100000 hvis [] [godkjent] | forholdet godkjent. | AVVIST godtar: IKKE_GJELDENDE_PAA_SENDEDATOEN   (kv > 300 > 100 > godtar)
+## C2/V1a 100 000 datert 6.10, bare det siste lagt til
+   1/1 vederlag: kv: nå 100000 hvis [] [godkjent] eldre godtakelse: 300/vederlag | forholdet godkjent.
+## C3 alt lagt til
+   18/24 vederlag: kv: nå 300000 hvis [] [godtatt] | frist: kf: nå 8 hvis [] [godkjent] | forholdet godkjent.   (kv > kf > nei > godtar 300 > ja > godtar nei)
+   2/24 vederlag: falt bort: nå null hvis [] [] eldre godtakelse: nei/vederlag | frist: falt bort: nå null hvis [] [] | forholdet godkjent.   (kv > kf > nei > godtar 300 > godtar nei > ja)
+   4/24 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent. | AVVIST godtar 300: FORHOLD_AVVIST   (kv > kf > nei > godtar nei > godtar 300 > ja)
+## C3 bare det siste lagt til
+   1/1 vederlag: kv: nå 300000 hvis [] [godtatt] | frist: kf: nå 8 hvis [] [godkjent] | forholdet godkjent.
+## C3b alt lagt til
+   18/24 vederlag: kv: nå 300000 hvis [] [godtatt] | frist: kf: nå 8 hvis [] [godkjent] | forholdet godkjent.   (kv > kf > nei > godtar 300 > ja > godtar nei)
+   2/24 vederlag: falt bort: nå null hvis [] [] eldre godtakelse: nei/vederlag | frist: falt bort: nå null hvis [] [] | forholdet godkjent.   (kv > kf > nei > godtar 300 > godtar nei > ja)
+   4/24 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent. | AVVIST godtar 300: FORHOLD_AVVIST   (kv > kf > nei > godtar nei > godtar 300 > ja)
+## C3b bare det siste lagt til
+   1/1 vederlag: kv: nå 300000 hvis [] [godtatt] | frist: kf: nå 8 hvis [] [godkjent] | forholdet godkjent.
+## C4 slik det står
+   3/5 vederlag: kv: nå null hvis [] [venter på svar] | frist: kf: nå null hvis [] [venter på svar] | forholdet ubesvart | AVVIST bare A: P2.vurdering: mangler; P2.aksepterer: mangler (punkt 34.2.2); eldre: P1.vurdering: mangler; P1.aksepterer: mangler (punkt 34.2.2)   (kv > kf > bare A > eldre)
+   2/5 vederlag: kv: nå null hvis [] [venter på svar] | frist: kf: nå null hvis [] [venter på svar] | forholdet ubesvart | AVVIST eldre: P1.vurdering: mangler; P1.aksepterer: mangler (punkt 34.2.2); bare A: P2.vurdering: mangler; P2.aksepterer: mangler (punkt 34.2.2)   (kv > kf > eldre > bare A)
+## C4 nærmeste
+   6/6 vederlag: kv: nå {"P1":400000,"P2":150000} hvis [] [godkjent] | frist: kf: nå {"Ferdig":10,"Delfrist":3} hvis [] [godkjent] | forholdet godkjent.
+## V1c med riktig dato fra starten
+   15/15 vederlag: kv: nå 300000 hvis [] [godkjent] eldre godtakelse: 100 | forholdet godkjent.
+## V1d ja datert 6.10
+   20/60 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.   (kv > kf > nei > godtar > ja)
+   40/60 vederlag: kv: nå null hvis [] [venter på svar] | frist: kf: nå null hvis [] [venter på svar] | forholdet godkjent. | AVVIST godtar: IKKE_GJELDENDE_PAA_SENDEDATOEN   (kv > kf > nei > ja > godtar)
+## V1e ja datert 9.10
+   20/60 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent.   (kv > kf > nei > godtar > ja)
+   40/60 vederlag: kv: nå null hvis [] [venter på svar] | frist: kf: nå null hvis [] [venter på svar] | forholdet godkjent.   (kv > kf > nei > ja > godtar)
+## V2a ja og 500 000, før TE godtar
+   2/7 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent. | AVVIST nytt/vederlag: FORHOLD_AVVIST   (kv > kf > nei > godtar nei > nytt)
+   5/7 vederlag: kv: nå 500000 hvis [] [sammenfall] | frist: kf: nå 8 hvis [] [godkjent] | forholdet godkjent.   (kv > kf > nei > nytt > godtar nei)
+## V2a ja og 500 000, TE godtar 20.10
+   2/16 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent. | AVVIST nytt/vederlag: FORHOLD_AVVIST; godtar nytt: gjelder et avvist brev   (kv > kf > nei > godtar nei > nytt > godtar nytt)
+   14/16 vederlag: kv: nå 500000 hvis [] [sammenfall] | frist: kf: nå 8 hvis [] [godkjent] | forholdet godkjent. | AVVIST godtar nytt: IKKE_GJELDENDE_PAA_SENDEDATOEN   (kv > kf > nei > nytt > godtar nei > godtar nytt)
+## V2b ja og 250 000, før TE godtar
+   2/7 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent. | AVVIST nytt/vederlag: FORHOLD_AVVIST   (kv > kf > nei > godtar nei > nytt)
+   5/7 vederlag: kv: nå 250000 hvis [] [godkjent] | frist: kf: nå 8 hvis [] [godkjent] | forholdet godkjent.   (kv > kf > nei > nytt > godtar nei)
+## V2b ja og 250 000, TE godtar 20.10
+   2/16 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent. | AVVIST nytt/vederlag: FORHOLD_AVVIST; godtar nytt: gjelder et avvist brev   (kv > kf > nei > godtar nei > nytt > godtar nytt)
+   14/16 vederlag: kv: nå 250000 hvis [] [godtatt] | frist: kf: nå 8 hvis [] [godkjent] | forholdet godkjent.   (kv > kf > nei > nytt > godtar nei > godtar nytt)
+## V2c bare 250 000, før TE godtar
+   2/7 vederlag: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | frist: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | forholdet avslått. avslaget godtatt | AVVIST nytt: FORHOLD_AVVIST   (kv > kf > nei > godtar nei > nytt)
+   5/7 vederlag: kv: nå 0 hvis [250000] [subsidiært,forholdet] subsidiært: avslaatt | frist: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | forholdet avslått. avslaget godtatt   (kv > kf > nei > nytt > godtar nei)
+## V2c bare 250 000, TE godtar 20.10
+   2/16 vederlag: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | frist: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | forholdet avslått. avslaget godtatt | AVVIST nytt: FORHOLD_AVVIST; godtar nytt: gjelder et avvist brev   (kv > kf > nei > godtar nei > nytt > godtar nytt)
+   14/16 vederlag: kv: nå 0 hvis [250000] [godtatt,uten virkning,forholdet] subsidiært: avslaatt | frist: falt bort: nå "bortfalt" hvis [] [subsidiært,forholdet] | forholdet avslått. avslaget godtatt   (kv > kf > nei > nytt > godtar nei > godtar nytt)
+## V2d ja og 9 dager, før TE godtar
+   2/7 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent. | AVVIST nytt/frist: FORHOLD_AVVIST   (kv > kf > nei > godtar nei > nytt)
+   5/7 vederlag: kv: nå 300000 hvis [] [godkjent] | frist: kf: nå 9 hvis [] [godkjent] | forholdet godkjent.   (kv > kf > nei > nytt > godtar nei)
+## V2d ja og 9 dager, TE godtar 20.10
+   2/16 vederlag: falt bort: nå null hvis [] [] | frist: falt bort: nå null hvis [] [] | forholdet godkjent. | AVVIST nytt/frist: FORHOLD_AVVIST; godtar nytt: gjelder et avvist brev   (kv > kf > nei > godtar nei > nytt > godtar nytt)
+   14/16 vederlag: kv: nå 300000 hvis [] [godkjent] | frist: kf: nå 9 hvis [] [godtatt] | forholdet godkjent.   (kv > kf > nei > nytt > godtar nei > godtar nytt)
+## V3a
+   1/6 frist: k25: nå 0 hvis [25] [subsidiært,33.4] | forholdet godkjent.   (k20 > sent > k25 > hele)
+   2/6 frist: k25: nå 25 hvis [] [sammenfall] | forholdet godkjent. | AVVIST sent/frist: IKKE_GJELDENDE_PAA_SENDEDATOEN   (k20 > k25 > sent > hele)
+   3/6 frist: k25: nå 25 hvis [] [sammenfall] | forholdet godkjent. | AVVIST sent/frist: FEIL_KRAVREFERANSE   (k25 > k20 > sent > hele)
+## V3b
+   3/3 frist: k20: nå 0 hvis [20] [subsidiært,33.4] | forholdet godkjent.
+## V3c
+   2/6 frist: k25: nå 0 hvis [25] [subsidiært,33.4] | forholdet godkjent.   (k20 > sent > k25 > hele)
+   1/6 frist: k25: nå 25 hvis [] [sammenfall] | forholdet godkjent.   (k20 > k25 > hele > sent)
+   3/6 frist: k25: nå 25 hvis [] [sammenfall] | forholdet godkjent. | AVVIST sent/frist: FEIL_KRAVREFERANSE   (k25 > k20 > sent > hele)
+## V3d
+   1/6 vederlag: k250: nå 0 hvis [250000] [subsidiært,34.1.2] | forholdet godkjent.   (k200 > sent > k250 > hele)
+   2/6 vederlag: k250: nå 250000 hvis [] [sammenfall] | forholdet godkjent. | AVVIST sent/vederlag: IKKE_GJELDENDE_PAA_SENDEDATOEN   (k200 > k250 > sent > hele)
+   3/6 vederlag: k250: nå 250000 hvis [] [sammenfall] | forholdet godkjent. | AVVIST sent/vederlag: FEIL_KRAVREFERANSE   (k250 > k200 > sent > hele)
+## V3e
+   1/3 frist: k25: nå null hvis [] [venter på svar] | forholdet godkjent.   (k20 > sent > k25)
+   1/3 frist: k25: nå null hvis [] [venter på svar] | forholdet godkjent. | AVVIST sent/frist: IKKE_GJELDENDE_PAA_SENDEDATOEN   (k20 > k25 > sent)
+   1/3 frist: k25: nå null hvis [] [venter på svar] | forholdet godkjent. | AVVIST sent/frist: FEIL_KRAVREFERANSE   (k25 > k20 > sent)
+## V3a fra løsningen, bare kravet på 25 lagt til
+   1/1 frist: k25: nå 0 hvis [25] [subsidiært,33.4] | forholdet godkjent.
+## V3d fra løsningen, bare kravet på 250 lagt til
+   1/1 vederlag: k250: nå 0 hvis [250000] [subsidiært,34.1.2] | forholdet godkjent.

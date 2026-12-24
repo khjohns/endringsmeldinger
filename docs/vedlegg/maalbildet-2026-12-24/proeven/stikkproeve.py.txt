@@ -1,0 +1,13 @@
+import re,random,json,sys
+t=open('/home/user/endringsmeldinger/docs/vedlegg/fire-modeller-2026-12-24/resultater/roede-modell-2.md').read()
+g={}
+for s in re.split(r'^## ',t,flags=re.M)[1:]:
+    h,b=s.split('\n',1); g[h.split(':')[0]]=[l[2:].replace('`','') for l in b.split('\n') if l.startswith('- ')]
+a=g['Testen fastsetter dagens regel om rekkefølge']; b=g['Prøvekoden mangler noe']
+r=random.Random(3462); A=sorted(r.sample(range(67),14)); B=sorted(r.sample(range(43),10))
+S='/tmp/claude-0/s/673410882342/scratchpad/'
+rod=set(x.replace(' | ',' ') for x in open(S+'ut/'+sys.argv[1]+'.txt').read().split('\n'))
+print('fortsatt røde av 67:',sum(x in rod for x in a),' av 43:',sum(x in rod for x in b))
+json.dump([[ '67',a[i]] for i in A]+[['43',b[i]] for i in B],open(S+'stikk.json','w'),ensure_ascii=False)
+for n,l,src in(('67',A,a),('43',B,b)):
+    for i in l: print(n,'RØD ' if src[i] in rod else 'grønn',src[i][:250])
