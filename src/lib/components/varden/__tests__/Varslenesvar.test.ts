@@ -287,7 +287,7 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     expect(() => skrevet(besvart, 'BH', kommandoen(sendt[0]!))).not.toThrow();
   });
 
-  it('når innsigelsen for P1 ikke skal gjelde P2, sier skjemaet, brevet og den lagrede linja det samme (VS-U132 punkt 3)', async () => {
+  it('når innsigelsen for P1 ikke skal gjelde P2, sier skjemaet, brevet og den lagrede linja det samme (VS-U137 punkt 12)', async () => {
     const journal = medVederlagskravet([JUSTERT, { ...JUSTERT, beskrivelse: 'Spunting' }]);
     const { id, poster } = kravet(journal);
     const besvart = skrevet(journal, 'BH', {

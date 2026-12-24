@@ -76,14 +76,16 @@ const radio = (navn: string | RegExp, i = 0) =>
 const leggTil = () =>
   fireEvent.click(screen.getAllByRole('button', { name: LEGG_TIL.leggTilSvaret })[0]!);
 // Valget om varselet i et svar lagt til har det tredje svaret om at svaret ikke sier noe om varselet.
+const gjelderInnsigelsen = () =>
+  screen.queryAllByRole('group', { name: 'Gjelder innsigelsen P2?' });
 const omVarselet = () =>
   screen
     .queryAllByRole('group', { name: /^Ble det varslet/ })
     .filter((g) => within(g).queryByRole('radio', { name: LEGG_TIL.ikkeOmtalt }));
 
 /**
- * Godtar oppgjørsformen og justeringen i hver kravpost og åpner P2, der byggherrens innsigelse mot
- * varselet står (kontrollpunktet `bh-svarer-med-innsigelsen-som-staar` i BF-49).
+ * Godtar oppgjørsformen og justeringen i hver kravpost og åpner P2, der byggherren må ta stilling til
+ * innsigelsen fra svaret bare på varselet (kontrollpunktet `bh-svarer-med-innsigelsen-som-staar` i BF-49).
  */
 async function svarPaaPostene() {
   await fireEvent.click(screen.getByRole('button', { name: /^Godta oppgjørsformen/ }));
@@ -114,19 +116,21 @@ async function eposteneSomSvar() {
 
 afterEach(cleanup);
 
-describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-8, VS-U80)', () => {
-  it('kravposten med innsigelsen har tre valg i knapperaden uten forhåndsvalg, og brevet innsigelsen sto i under nei-svaret (#3082)', async () => {
+describe('svaret lagt til der byggherren må ta stilling til innsigelsen mot varselet (U-7, D-8, VS-U137 punkt 5)', () => {
+  it('skjemaet viser innsigelsen med brevet den sto i, og spør om den gjelder kravposten, uten forhåndsvalg', async () => {
     await vederlagssvaret('bh-svarer-med-innsigelsen-som-staar', '2026-10-10');
-    // P1 har ingen innsigelse og har de vanlige valgene.
-    expect(omVarselet()).toHaveLength(0);
+    // P1 viser til et annet varsel og har de vanlige valgene.
+    expect(gjelderInnsigelsen()).toHaveLength(0);
     await fireEvent.click(screen.getByRole('button', { name: /P2$/ }));
-    const [gruppe] = omVarselet();
-    expect(omVarselet()).toHaveLength(1);
+    expect(screen.getByText(/^Du har gjort gjeldende i brev 4/)).toHaveTextContent(
+      /at varselet kom for sent\.$/
+    );
+    const [gruppe] = gjelderInnsigelsen();
     const valg = within(gruppe!).getAllByRole('radio');
-    expect(valg.map((r) => r.closest('label')!.textContent)).toEqual([
-      expect.stringMatching(/^\s*Ja\s*$/),
-      expect.stringMatching(/Nei, justeringen begrenses\s*Som i brev 4/),
-      expect.stringContaining(LEGG_TIL.ikkeOmtalt),
+    expect(valg.map((r) => r.closest('label')!.textContent!.trim())).toEqual([
+      'Ja, varselet kom for sent for P2',
+      'Nei, innsigelsen gjelder ikke P2',
+      LEGG_TIL.tausOmVarselet,
     ]);
     expect(valg.some((r) => (r as HTMLInputElement).checked)).toBe(false);
   });
@@ -141,17 +145,13 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     );
   });
 
-  it('«Ikke omtalt» om varselet sender kravposten uten standpunkt til varselet, og kjernen legger svaret til (D-8)', async () => {
+  it('valget om at svaret ikke sier noe om varselet, sender kravposten uten standpunkt til varselet, og kjernen legger svaret til (D-8)', async () => {
     const { sendt, lagtTil } = await vederlagssvaret(
       'bh-svarer-med-innsigelsen-som-staar',
       '2026-10-10'
     );
     await svarPaaPostene();
-    await radio(LEGG_TIL.ikkeOmtalt);
-    // U-7: panelet sier at varselet kom for sent, som gjort gjeldende i brev 4.
-    expect(
-      screen.getByText('Byggherren har gjort gjeldende at varselet for P2 kom for sent (brev 4).')
-    ).toBeInTheDocument();
+    await radio(LEGG_TIL.tausOmVarselet);
     await leggTil();
     await vi.waitFor(() => expect(lagtTil()).toBe(true));
     const k = sendt[0] as {
@@ -163,21 +163,21 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     expect(k.svar[0]!.vurderinger.kravposter.every((p) => !('varslet_i_tide' in p))).toBe(true);
   });
 
-  it('«Ikke omtalt» om varselet gir setningen om at svarene under er subsidiære, som innsigelsen som står (VS-U119, #3024)', async () => {
+  it('ja gir setningen om at svarene under er subsidiære (#3024)', async () => {
     await vederlagssvaret('bh-svarer-med-innsigelsen-som-staar', '2026-10-10');
     await svarPaaPostene();
     expect(screen.queryByText('Svarene under om P2 er subsidiære.')).toBeNull();
-    await radio(LEGG_TIL.ikkeOmtalt);
+    await radio(/^Ja, varselet kom for sent for P2/);
     expect(screen.getByText('Svarene under om P2 er subsidiære.')).toBeInTheDocument();
   });
 
-  it('«Kom for sent» gjentar innsigelsen i svaret (VS-U77 punkt 9)', async () => {
+  it('ja gjør innsigelsen gjeldende for kravposten i svaret (VS-U137 punkt 11)', async () => {
     const { sendt, lagtTil } = await vederlagssvaret(
       'bh-svarer-med-innsigelsen-som-staar',
       '2026-10-10'
     );
     await svarPaaPostene();
-    await radio(/^Nei, /);
+    await radio(/^Ja, varselet kom for sent for P2/);
     await leggTil();
     await vi.waitFor(() => expect(lagtTil()).toBe(true));
     const poster = (sendt[0] as { svar: { vurderinger: { kravposter: object[] } }[] }).svar[0]!
@@ -237,9 +237,9 @@ describe('varselet i et eldre krav (U-15, D-15, OV-U120)', () => {
       screen.getByText(/^Varselet for P1 ble gitt med kravet i .*28\. september 2026/)
     ).toBeInTheDocument();
     expect(omVarselet()).toHaveLength(0);
-    // Kontrollsak: innsigelsen mot varselet for P2 står fortsatt.
+    // Kontrollsak: innsigelsen mot varselet for P2 må byggherren ta stilling til.
     await fireEvent.click(screen.getByRole('button', { name: /P2$/ }));
-    expect(omVarselet()).toHaveLength(1);
+    expect(gjelderInnsigelsen()).toHaveLength(1);
   });
 
   it('høyre kolonne sier ved det eldre kravet at det er varselet for posten, og raden sier det ikke', async () => {

@@ -615,8 +615,7 @@ export function svaretFraVurderingene(
     const regel = beregningsregelen(
       post,
       svar,
-      varselhjemmel(post) === '34.3.3' &&
-        staar.some((x) => x.hjemmel === '34.3.3' && x.gjelder === post.id)
+      staar.some((x) => x.hjemmel === '34.3.3' && x.gjelder === post.id)
     );
     poster.push({
       gjelder: post.id,

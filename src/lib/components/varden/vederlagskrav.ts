@@ -199,7 +199,7 @@ export function valgFraKravet(krav: Krav | null): Kravvalg {
 
 /**
  * Kravpostene i tidligere versjoner og i trukne krav som ikke står i gjeldende krav, så TE kan ta dem med igjen
- * med samme betegnelse (KA-U75, VS-U132, D-18). Den siste versjonen posten sto i, gjelder.
+ * med samme betegnelse (KA-U75, VS-U137 punkt 22, D-18). Den siste versjonen posten sto i, gjelder.
  */
 export function trukneKravposter(u: Utledning): Kravpost[] {
   const gjeldende = new Set(

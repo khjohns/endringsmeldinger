@@ -839,32 +839,36 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Saken',
     'relasjon',
     'innsigelseneFoer',
-    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
+    ['frosset/brevdeler.ts:innsigelsenFoer', 'spor/vederlag/tekst.ts'],
   ],
-  // VS-U132: innsigelsen for en annen kravpost, som brevet sier om også gjelder denne.
+  // VS-U137 punkt 11 og 12: innsigelsen brevet sier om gjelder kravposten.
   [
     'InnsigelseneISporene',
     'relasjon',
     'uavklart',
     [
       'frosset/brevdeler.ts:innsigelsenFoer',
-      'frosset/brevdeler.ts:gjelderAnnenKravpost',
-      'kommandoer/skriving.ts:frysSvarene',
+      'spor/vederlag/tekst.ts',
+      'frosset/frysing.ts:beslutningsgrunnlag',
     ],
+  ],
+  [
+    'frosset/standpunkt.ts',
+    'relasjon',
+    'INGEN_INNSIGELSER',
+    ['frosset/frysing.ts', 'kommandoer/skriving.ts'],
   ],
   [
     'InnsigelseFoer',
     'relasjon',
     'gjelder hjemmel dokument',
-    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
+    [
+      'frosset/brevdeler.ts:innsigelsenFoer',
+      'frosset/brevdeler.ts:gjelderAnnenKravpost',
+      'frosset/brevdeler.ts:gjelderAnnetVarsel',
+    ],
   ],
-  // VS-U132 punkt 3: linja sier at innsigelsen for en annen kravpost ikke gjelder denne.
-  [
-    'InnsigelseFoer',
-    'relasjon',
-    'gjelder hjemmel',
-    ['spor/vederlag/tekst.ts:leddISvaretPaaVarselet'],
-  ],
+  ['UavklartFoer', 'relasjon', 'annetVarsel', ['frosset/brevdeler.ts:gjelderAnnetVarsel']],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   [
     'frosset/brevdeler.ts:Element',

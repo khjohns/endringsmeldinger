@@ -430,7 +430,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
   });
 });
 
-describe('innsigelsen mot varselet for en annen kravpost (VS-U132 punkt 2 og 3)', () => {
+describe('innsigelsen mot varselet for en annen kravpost (VS-U137 punkt 10 og 12)', () => {
   const POSTEN = {
     '34.4': { oppgjoersform: 'regningsarbeid' },
     '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },

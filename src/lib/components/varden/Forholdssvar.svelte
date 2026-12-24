@@ -9,7 +9,7 @@
   import { innholdIForholdet, kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
-  import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
+  import { innsigelseneFoerSvaret } from '#lib/kjernesak/forholdssvar.ts';
   import {
     svarpunkteneIForholdet,
     forholdet as forholdIKatalogen,
@@ -111,8 +111,9 @@
   );
   const f = $derived(forholdet(krav, kjernesak.regler));
   // VS-U119, VS-U96 punkt 9: et svar lagt til som ikke sier noe om varselet, leses med innsigelsen
-  // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneIForholdet`).
-  const innsigelsenFoer = $derived(lagtTil ? innsigelseneIForholdet(u, lagtTil.dato || null) : []);
+  // etter § 32.2 fra et svar før, som kjernen gjør (`innsigelseneFoerSvaret`).
+  const innsigelsene = $derived(innsigelseneFoerSvaret(u, lagtTil?.dato || null));
+  const innsigelsenFoer = $derived(lagtTil ? innsigelsene.forhold : []);
   // GR-U41 punkt 2: frafallet står ikke når svaret leses med innsigelsen etter § 32.2.
   const kanFrafalleMedValget = () =>
     kanFrafalle(f, valg.forSent === true || (!!valg.tausOmVarselet && innsigelsenFoer.length > 0));
@@ -182,7 +183,7 @@
   // D-6: frafallet tas bort når BH gjør gjeldende at varselet kom for sent, og teksten ved valgene
   // sier hvorfor.
   const eo = (resultat: Forholdsresultat, forSent: boolean | null) =>
-    blirEndringsordren({ resultat, forSent }, krav, kjernesak.regler, innsigelsenFoer, !!lagtTil);
+    blirEndringsordren({ resultat, forSent }, krav, kjernesak.regler, innsigelsene, !!lagtTil);
   function velgForSent(x: boolean | null) {
     // D-3, D-4 og forventet resultat 2 i #3082: endrer svaret om varselet om «Enig» blir en
     // endringsordre, gjelder svaret noe annet, og byggherren velger på nytt.
@@ -220,7 +221,7 @@
   // U-13 i BF-49, OV-U6: valget står bare i et svar lagt til som kjernen leser som en endringsordre
   // etter § 31.3 (`svaretBlirEndringsordre`), og følger med bare da.
   const kanVaereEndringsordre = $derived(
-    !!lagtTil && blirEndringsordren(valg, krav, kjernesak.regler, innsigelsenFoer, true)
+    !!lagtTil && blirEndringsordren(valg, krav, kjernesak.regler, innsigelsene, true)
   );
   // Et svar lagt til etter byggherrens gjeldende svar er et nytt svar på det (HF-U29).
   const erstatter = $derived(

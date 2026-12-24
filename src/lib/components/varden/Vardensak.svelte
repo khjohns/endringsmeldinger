@@ -47,6 +47,7 @@
   import {
     hjemmelenForVarselet,
     innsigelsenGjelderIkke,
+    uavklarteForPostene,
     varseletSvaretPaa,
     varsleneIBrevet,
     varsleneIVederlagskravet,
@@ -1171,7 +1172,10 @@
             ? valgFraSvaret(
                 f,
                 u!.spor.vederlag.gjeldendeKrav!,
-                innsigelsenGjelderIkke(u!, f.dokument)
+                new Set([
+                  ...innsigelsenGjelderIkke(u!, f.dokument).keys(),
+                  ...uavklarteForPostene(u!).keys(),
+                ])
               )
             : tomtSvar()),
       }),

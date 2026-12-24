@@ -221,32 +221,22 @@ export function fristvarseletIKravet(
   return v !== undefined && v !== sporet.varsler['33.4']?.id ? { id: v, hjemmel: '33.4' } : null;
 }
 
-/**
- * Byggherrens innsigelse mot varselet etter § 33.4 som står mot et nytt svar på kravet om
- * fristforlengelse, med brevet den først ble gjort gjeldende i, eller `null` (VS-U96 punkt 34,
- * samlevedtaket for varslene, versjon 4, punkt 6, 7, 9 og 10). Varselet er det et nytt svar
- * gjelder (`varseletForNyttSvar`), eller `varsel` for et svar på et varsel (VS-U110). Et svar lagt
- * til leser svarene sendt til og med dagen det ble sendt (OV-U104).
- */
-export function innsigelsenMotFristvarselet(
+/** Byggherrens innsigelse i fristen etter `hjemmel` som står mot et nytt svar på kravet `krav`, eller `null`. */
+const innsigelsenIFristenMot = (
   p: SakenPaaDagen,
-  varsel?: string
-): { gjelder: string; dokument: string } | null {
-  const gjelder = varsel ?? varseletFoerBrevet(p, '33.4');
-  if (gjelder === undefined) return null;
-  const dokument = innsigelseneFoer(p, 'frist').find(
-    (x) => x.hjemmel === '33.4' && x.gjelder === gjelder
-  )?.dokument;
-  return dokument === undefined ? null : { gjelder, dokument };
-}
+  hjemmel: '33.4' | '33.6.1',
+  krav?: string
+): { gjelder: string; dokument: string } | null => {
+  const x = innsigelseneFoer(p, 'frist', krav).find((i) => i.hjemmel === hjemmel);
+  return x ? { gjelder: x.gjelder, dokument: x.dokument } : null;
+};
 
-/**
- * Brevet byggherren først gjorde gjeldende i at kravet om antall dager i kravversjonen `krav` kom for
- * sent (§ 33.6.1), når innsigelsen står mot et nytt svar på den, ellers `null` (VS-U96 punkt 6 og 9).
- */
+/** Innsigelsen mot varselet etter § 33.4, med brevet den først ble gjort gjeldende i. */
+export const innsigelsenMotFristvarselet = (p: SakenPaaDagen) => innsigelsenIFristenMot(p, '33.4');
+
+/** Brevet med innsigelsen mot dagene i kravversjonen `krav` (§ 33.6.1), eller `null`. */
 export const innsigelsenMotDagene = (p: SakenPaaDagen, krav: string): string | null =>
-  innsigelseneFoer(p, 'frist').find((x) => x.hjemmel === '33.6.1' && x.gjelder === krav)
-    ?.dokument ?? null;
+  innsigelsenIFristenMot(p, '33.6.1', krav)?.dokument ?? null;
 
 /**
  * VS-U96 punkt 32 og 33: det som hindrer byggherrens svar på varselet `gjelder` etter § 33.4, eller
