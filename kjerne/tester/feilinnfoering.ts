@@ -4208,8 +4208,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '(hattFoer(p, hjemmel, tidligere) && !valgetRettes(p, tidligere)))\n      continue;',
-        'false)\n      continue;',
+        '(hattFoer(p, hjemmel, tidligere) && !valgetRettes(p, hjemmel, tidligere))\n    )',
+        'false\n    )',
       ],
     ],
     mal: ['er varselet i den første versjonen den står i'],
@@ -4730,8 +4730,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        'hattFoer(p, hjemmel, tidligere) && sistI(tidligere, p.id)?.varsel === undefined',
-        'hattFoer(p, hjemmel, tidligere) && !sammeValg(sistI(tidligere, p.id), p)',
+        'forrige && forrige.varsel === undefined',
+        'forrige && varseletPostenViserTil(forrige) !== varseletPostenViserTil(p)',
       ],
     ],
     mal: [
@@ -6245,13 +6245,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2177b',
     feilklasse:
       'byggherren kan svare på varselet alene også etter svaret på en kravversjon med en kravpost som gjelder det (VS-U96 punkt 33, #2177, #2456)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        '    if (q?.varsel !== undefined) return varseletPostenViserTil(q);',
-        '    if (q?.varsel !== undefined) return undefined;',
-      ],
-    ],
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['v.post !== null && v.varsel === gjelder', 'false']],
     mal: [
       'svaret kan gis etter kravversjonen med en kravpost som gjelder varselet, til byggherren har svart på den',
     ],
@@ -6640,12 +6635,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet for en kravversjon fra løsningen leser bare rekken, så kravet sier at det er varselet for en kravpost et eldre krav er varselet for (OV-U120, VS-U49)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'kravpostvarslene(k, u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));',
-        'kravpostvarslene(k, u.spor.vederlag.krav, []);',
-      ],
-    ],
+    endringer: [['    eldreKravFoer(sakenNaa(u), dag)\n  );', '    []\n  );']],
     mal: [
       'har brevet P1 med regningsarbeid, sier den neste versjonen at varselet ble gitt i brevet',
     ],
@@ -6683,8 +6673,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        'else if (![...eldre, ...tidligere].some((k) => viserTilEtVarsel(k, p.id)))',
-        'else if ([...eldre, ...tidligere].some((k) => viserTilEtVarsel(k, p.id)))',
+        'else if (!alle.some((k) => viserTilEtVarsel(k, p.id, hjemmel)))',
+        'else if (alle.some((k) => viserTilEtVarsel(k, p.id, hjemmel)))',
       ],
     ],
     mal: ['viser P1 i brevet til et varsel, er brevet ikke varselet'],
@@ -6696,11 +6686,13 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        'if (e && [...l.krav, ...l.utenfor].some((x) => viserTilEtVarsel(x, q.id))) continue;',
-        'if (e && false) continue;',
+        'kravpostvarslene(k, tidligere, eldre, [...l.krav, ...l.utenfor])',
+        'kravpostvarslene(k, tidligere, eldre)',
       ],
     ],
-    mal: ['får P1 justerte enhetspriser i en senere kravversjon'],
+    mal: [
+      'er et eldre krav ikke varselet når en senere kravversjon viser til et varsel etter samme bestemmelse',
+    ],
   },
   {
     id: 'F2011t',
@@ -6709,8 +6701,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        'else if (![...eldre, ...tidligere].some((k) => viserTilEtVarsel(k, p.id)))',
-        'else if (![eldre.find((k) => postenMed(k, p.id, hjemmel))!, ...tidligere].some((k) => viserTilEtVarsel(k, p.id)))',
+        'else if (!alle.some((k) => viserTilEtVarsel(k, p.id, hjemmel)))',
+        'else if (![iEldre, ...tidligere].some((k) => viserTilEtVarsel(k, p.id, hjemmel)))',
       ],
     ],
     mal: ['viser P1 i et annet eldre krav til et varsel, er det første eldre kravet ikke varselet'],
@@ -7002,7 +6994,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '(hattFoer(p, hjemmel, tidligere) && !valgetRettes(p, tidligere))',
+        '(hattFoer(p, hjemmel, tidligere) && !valgetRettes(p, hjemmel, tidligere))',
         'hattFoer(p, hjemmel, tidligere)',
       ],
     ],
@@ -7360,8 +7352,12 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "  return svarenePaaKravFoer(p, 'vederlag').flatMap(({ s }) => {\n    const k = kravene.get(s.gjelder);\n    return k?.spor === 'vederlag' ? [k] : [];\n  });",
-        "  return [...kravene.values()].filter((k) => k.spor === 'vederlag');",
+        "  return svarenePaaKravFoer(p, 'vederlag').flatMap(({ s }) => {\n    const k = kravene.get(s.gjelder);\n    return k?.spor === 'vederlag' ? [{ krav: k, svar: s.id }] : [];\n  });",
+        "  return [...kravene.values()].flatMap((krav) => (krav.spor === 'vederlag' ? [{ krav, svar: '' }] : []));",
+      ],
+      [
+        'u.varsleneVedSvaret[svar].some((v) => v.post !== null && v.varsel === gjelder)',
+        'kravposterI(krav).some((q) => varseletForKravposten(p, krav, q.id) === gjelder)',
       ],
     ],
     mal: [
@@ -7383,10 +7379,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2456c',
     feilklasse:
-      'kravposten uten valg i den besvarte versjonen regnes ikke med valget i den forrige, så svaret på varselet kan gis etter svaret på kravet (VS-U96 punkt 23 og 33, #2456)',
+      'kravposten uten valg i den siste versjonen regnes ikke med valget i den forrige (VS-U96 punkt 23, #2456, #3411)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['rekkenTil(u, k).reverse()', '[k]']],
-    mal: ['der kravposten beholder varselet fra den forrige uten valg'],
+    endringer: [['...versjonene.slice(0, til).reverse()', '...versjonene.slice(til - 1, til)']],
+    mal: ['er kravet som rettet valget, varselet også når neste versjon ikke sier noe om varselet'],
   },
   {
     id: 'F2456d',
@@ -7472,8 +7468,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "hjemmel && (viserTil === undefined || !varseletMedId(u, 'vederlag', viserTil))",
-        'hjemmel && viserTil !== null',
+        "hjemmel && (varselet === undefined || !varseletMedId(u, 'vederlag', varselet))",
+        'hjemmel && varselet !== null',
       ],
     ],
     mal: ['en kravpost uten varselplikt eller som viser til et varsel i saken, er ikke med'],
@@ -8125,10 +8121,7 @@ const MUTASJONER: Mutasjon[] = [
       'brevet med et krav fra løsningen regner et eldre krav rettet til samme dag som sendt før kravet (OV-U104, A1 i #2509)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      [
-        'u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));',
-        'u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), null));',
-      ],
+      ['    eldreKravFoer(sakenNaa(u), dag)\n  );', '    eldreKravFoer(sakenNaa(u), null)\n  );'],
     ],
     mal: ['er K2 rettet til dagen kravet sendes, er kravet selv varselet i brevet og i saken'],
   },
@@ -9479,7 +9472,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'varselet for kravposten er det gamle varselet når en senere kravversjon retter valget til at kravet er varselet (VS-U87 punkt 23 sjette setning)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['  if (valgt && iValget) return', '  if (false && valgt && iValget) return']],
+    endringer: [['slice(0, til).reverse()', 'slice(0, til)']],
     mal: ['K2 som retter valget til at kravet er varselet, er varselet for P1'],
   },
   {
@@ -12931,6 +12924,100 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['(sammeVarsel(x, gjort) || x.post === gjort.post)', 'sammeVarsel(x, gjort)']],
     mal: ['byggherren sa at innsigelsen for P1 også gjelder et annet varsel'],
+  },
+  {
+    id: 'F3411a',
+    feilklasse:
+      'kravposten beholder varselet etter bestemmelsen den hadde før, når oppgjørsformen skifter (VS-U96 punkt 2, 22 og 23, #3411)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        '.filter((x) => postenMed(x, post, hjemmel));',
+        '.filter((x) => kravposterI(x).some((y) => y.id === post));',
+      ],
+    ],
+    mal: [
+      'har kravposten igjen varselet etter punkt 34.3.3 når den skifter til punkt 34.4 og tilbake',
+      'har kravposten igjen varselet etter punkt 34.4 når den skifter til punkt 34.3.3 og tilbake',
+    ],
+  },
+  {
+    id: 'F3411b',
+    feilklasse:
+      'et eldre krav som legges til, tar bort valget om at kravet er varselet (VS-U96 punkt 22 og 23, OV-U120 vilkår 3, #3411)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [["    else if (p.varsel) ut[p.id] = { art: 'kravet' };\n", '']],
+    mal: ['står valget om at kravet er varselet, når et eldre krav med P1 legges til'],
+  },
+  {
+    id: 'F3411c',
+    feilklasse:
+      'kravposten i en versjon som er sendt etter en annen etter rettingen, har ikke varselet den viser til (VS-U96 punkt 23, VS-U115, #3411)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        '    varseletPostenViserTil(p) !== varseletPostenViserTil(forrige)\n  );',
+        '    (forrige.varsel !== undefined && varseletPostenViserTil(p) !== varseletPostenViserTil(forrige))\n  );',
+      ],
+    ],
+    mal: ['er den første kravversjonen etter rettingen av datoen varselet i den'],
+  },
+  {
+    id: 'F3411d',
+    feilklasse:
+      'valget av at det nye kravet er varselet, gjelder ikke når kravposten har skiftet oppgjørsform og tilbake (VS-U96 punkt 23, #3411)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [['    varselhjemmel(forrige) !== hjemmel ||\n', '']],
+    mal: ['er det nye kravet varselet etter punkt 34.3.3 når totalentreprenøren velger det'],
+  },
+  {
+    id: 'F3411e',
+    feilklasse:
+      'et varsel etter punkt 34.3.3 hindrer at et eldre krav er varselet etter punkt 34.4 (OV-U120 vilkår 3, VS-U96 punkt 2, #3411)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        'const q = postenMed(k, id, hjemmel);\n  return q !== undefined && varseletPostenViserTil(q) !== undefined;',
+        'return kravposterI(k).some((q) => q.id === id && varseletPostenViserTil(q) !== undefined);',
+      ],
+    ],
+    mal: ['er et eldre krav varselet etter punkt 34.4 når P1 har vist til et varsel'],
+  },
+  {
+    id: 'F3411g',
+    feilklasse:
+      'en retting av datoen åpner tidsrommet for svaret på varselet igjen (VS-U96 punkt 33, VS-U137 punkt 13, #3411)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'u.varsleneVedSvaret[svar].some((v) => v.post !== null && v.varsel === gjelder)',
+        'kravposterI(krav).some((q) => varseletForKravposten(p, krav, q.id) === gjelder)',
+      ],
+    ],
+    mal: ['åpner ikke en retting av datoen tidsrommet for svaret på varselet igjen'],
+  },
+  {
+    id: 'F3411h',
+    feilklasse:
+      'brevet leser kravversjonene i en annen rekkefølge enn saken når en dato er rettet (VS-U115, #3411)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      ['    kravEtterDatoen(sakenNaa(u), u.spor.vederlag.krav),', '    u.spor.vederlag.krav,'],
+    ],
+    mal: ['leser brevet for det nye kravet den samme forrige versjonen som saken'],
+  },
+  {
+    id: 'F3411f',
+    feilklasse:
+      'valget av at det nye kravet er varselet, avvises når kravposten hadde en annen oppgjørsform uten valg i forrige versjon (VS-U96 punkt 23, #3411)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        'const forrige = sistMed(tidligere, p.id, hjemmel);',
+        'const forrige = sistI(tidligere, p.id);',
+      ],
+    ],
+    mal: ['er det nye kravet varselet etter punkt 34.3.3 når totalentreprenøren velger det'],
   },
   {
     id: 'F3294ad',

@@ -68,10 +68,10 @@ import { erKalenderdato, erObjekt, feilI, objekt } from '../../format/skjema.ts'
 import { UgyldigVurdering } from '../../regler/feil.ts';
 import { brukteBetegnelser, motForrigeVersjon, nesteBetegnelse } from '../poster/utledning.ts';
 import {
-  varseletPostenGjelder,
   kravposteneStrider,
   saerskiltStrider,
   eldreKravFoer,
+  kravEtterDatoen,
   varslerSendtTilOgMed,
   kravpostvarseletStrider,
   kravpostvarslene,
@@ -511,12 +511,14 @@ export function hindrerSvaretPaaVarselet(
   const iKjeden = hindrerSvaretIKjeden(u, gjelder, hva);
   if (iKjeden) return iKjeden;
   // VS-U96 punkt 33: byggherrens svar med virkning på kravversjonene med det varselet gjelder.
+  // Varselet for en kravpost er det som gjaldt da svaret ble gitt, så tidsrommet ikke åpnes igjen når
+  // en dato rettes (VS-U137 punkt 13).
   const besvartIKravet = besvarteVederlagskrav(p).some(
-    (k) =>
+    ({ krav, svar }) =>
       varselet.hjemmel === '34.1.2' ||
       (varselet.hjemmel === '34.1.3'
-        ? harProduktivitetspost(k)
-        : kravposterI(k).some((p) => varseletPostenGjelder(u, k, p.id) === gjelder))
+        ? harProduktivitetspost(krav)
+        : u.varsleneVedSvaret[svar].some((v) => v.post !== null && v.varsel === gjelder))
   );
   if (!besvartIKravet) return null;
   const ikke = `${hva} kan ikke gjelde varselet, fordi byggherren har svart på`;
@@ -560,15 +562,15 @@ function hindrerSvaretIKjeden(
 
 /**
  * VS-U96 punkt 33, OV-U98: vederlagskravene byggherren har svart på med virkning, med svarene sendt
- * til og med dagen (`svarenePaaKravFoer`). Et krav står én gang per svar.
+ * til og med dagen (`svarenePaaKravFoer`), med ID-en til svaret. Et krav står én gang per svar.
  */
-function besvarteVederlagskrav(p: SakenPaaDagen): Krav[] {
+function besvarteVederlagskrav(p: SakenPaaDagen): { krav: Krav; svar: string }[] {
   const kravene = new Map(
     [...dokumenterI(p.saken.journal)].flatMap((d) => d.krav.map((k) => [k.id, k] as const))
   );
   return svarenePaaKravFoer(p, 'vederlag').flatMap(({ s }) => {
     const k = kravene.get(s.gjelder);
-    return k?.spor === 'vederlag' ? [k] : [];
+    return k?.spor === 'vederlag' ? [{ krav: k, svar: s.id }] : [];
   });
 }
 
@@ -583,8 +585,8 @@ export function kravposteneSomVarsler(u: Utledning, gjelder: string): VarseletIK
   if (!krav) return [];
   return kravposterI(krav).flatMap((p): VarseletIKravposten[] => {
     const hjemmel = varselhjemmel(p);
-    const viserTil = varseletPostenGjelder(u, krav, p.id);
-    return hjemmel && (viserTil === undefined || !varseletMedId(u, 'vederlag', viserTil))
+    const varselet = varseletForKravposten(sakenNaa(u), krav, p.id);
+    return hjemmel && (varselet === undefined || !varseletMedId(u, 'vederlag', varselet))
       ? [{ id: p.id, hjemmel }]
       : [];
   });
@@ -599,8 +601,8 @@ export function ubesvartePoster(
   poster: readonly VarseletIKravposten[]
 ): VarseletIKravposten[] {
   const besvart = new Set(
-    besvarteVederlagskrav(p).flatMap((k) =>
-      kravposterI(k).map((p) => `${p.id} ${varselhjemmel(p)}`)
+    besvarteVederlagskrav(p).flatMap(({ krav }) =>
+      kravposterI(krav).map((p) => `${p.id} ${varselhjemmel(p)}`)
     )
   );
   return poster.filter((p) => !besvart.has(`${p.id} ${p.hjemmel}`));
@@ -1271,7 +1273,11 @@ const kravpostvarslerIBrevet = (
   u: Utledning,
   dag: string
 ): Record<string, Kravpostvarselet> =>
-  kravpostvarslene(k, u.spor.vederlag.krav, eldreKravFoer(sakenNaa(u), dag));
+  kravpostvarslene(
+    k,
+    kravEtterDatoen(sakenNaa(u), u.spor.vederlag.krav),
+    eldreKravFoer(sakenNaa(u), dag)
+  );
 
 /**
  * Et vedlegg ved et krav sendt fra løsningen som alt ligger ved et varsel for en kravpost i saken
