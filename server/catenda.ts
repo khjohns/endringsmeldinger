@@ -732,7 +732,8 @@ export class CatendaOAuth {
       ETTER_ODATA
     );
     const treff = rader.filter((rad) => {
-      if (!/https?:\/\/\S+/.exec(tekst(rad.description))?.[0].includes(`/${sakId}`)) return false;
+      if (!/https?:\/\/[^\s()[\]<>]+/.exec(tekst(rad.description))?.[0].includes(`/${sakId}`))
+        return false;
       const laget = topicforfatter(rad);
       if (!laget) throw new VarigCatendaavvik('En topic med lenken til saken mangler forfatter');
       return laget === forfatter;
