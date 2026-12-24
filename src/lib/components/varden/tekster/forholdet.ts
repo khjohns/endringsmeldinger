@@ -63,10 +63,6 @@ export const FORHOLDET = haerdet({
   /** BHs primærhandling i forholdet (oppdragsgiver 06.11, #1649). */
   svar: 'Svar på påberopelsen',
   svarNyVersjon: 'Svar på det nye brevet',
-  // #2104.
-  svaretUtenPaaberopelse: (lagtTil: boolean) =>
-    `Totalentreprenøren har trukket påberopelsen, så svaret kan ikke ${lagtTil ? 'legges til' : 'sendes'}. Utkastet står til du forkaster det.`,
-  forkastSvaret: 'Det du har fylt ut i svaret, slettes. Det kan ikke gjøres om.',
   handlinger: 'Det du kan gjøre nå',
   oppgitt: (hva: 'paalegg_mottatt' | 'klar_over_forholdet', d: string, part: Part) =>
     `${hva === 'paalegg_mottatt' ? 'Pålegget mottatt' : 'Klar over forholdet'} ${dato(d)} ifølge ${PARTEN[part]}.`,
