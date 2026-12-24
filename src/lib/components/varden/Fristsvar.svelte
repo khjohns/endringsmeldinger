@@ -136,7 +136,7 @@
   // VS-U17, VS-U29: svaret tar stilling til forespørselen når kjernen leser en.
   const foresporselen = $derived(foresporselenISvaret(u) !== null);
   // VS-U95: bare i svaret på det første kravet etter begrunnelsen etter § 33.6.2 annet ledd b.
-  const ikkeSvarKanVelges = $derived(begrunnelsenKanAvvisesSomSvar(u));
+  const ikkeSvarKanVelges = $derived(begrunnelsenKanAvvisesSomSvar(u, krav));
   const begrunnelsesbrevet = $derived.by(() => {
     const f = foresporselenISvaret(u);
     return ikkeSvarKanVelges && f ? brevMedUtsagn(u, f.gjelder) : null;

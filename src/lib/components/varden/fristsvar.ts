@@ -179,7 +179,7 @@ export function fristsvaret(
   const { krav, paaberopelse } = kravetSvaretGjelder(u, 'frist', sendt);
   if (!krav) return null;
   const foresporsel = foresporselenISvaret(u);
-  const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u);
+  const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u, krav);
   return svarbrevet(
     'frist',
     krav,
