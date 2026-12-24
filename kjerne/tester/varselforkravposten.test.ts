@@ -8,10 +8,12 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { kravposterI } from '../spor/vederlag/format.ts';
+import { hindrerSvaretPaaVarselet, kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
 import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, PAABEROPELSE, sak } from './brevsak.ts';
+import { type Data, laast, PAABEROPELSE, sak, svar, vederlagskrav } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -93,5 +95,158 @@ describe('et krav utenfor rekken er varselet for posten (OV-U120)', () => {
     expect(
       varseletForKravposten(sakenNaa(s.u()), s.u().spor.vederlag.gjeldendeKrav!, posten(s))
     ).toBe(eldre);
+  });
+});
+
+/**
+ * #3411: kravposten skifter mellom justerte enhetspriser og regningsarbeid. Et varsel gjelder bestemmelsen det
+ * ble gitt etter, så kravposten har varselet etter bestemmelsen den har nå (VS-U96 punkt 2, 22 og 23, IV-29).
+ */
+describe('en kravpost som skifter oppgjørsform', () => {
+  const FORMEN = {
+    '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },
+    '34.4': { oppgjoersform: 'regningsarbeid' },
+    'fast sum': { oppgjoersform: 'tilbud', beloep: 50000 },
+  } as const;
+  type Form = keyof typeof FORMEN;
+  type Valg = 'eget varsel' | 'kravet' | 'ikke valgt';
+
+  /** Kravet med P1 i oppgjørsformen, med varselet når det er `valg`. Gir kravversjonen og ID-en til P1. */
+  function krev(s: Sak, form: Form, varsel?: Data) {
+    s.send(
+      'TE',
+      vederlagskrav([
+        {
+          betegnelse: 'P1',
+          beskrivelse: 'Riving',
+          ...FORMEN[form],
+          ...(varsel ? { varsel } : {}),
+        },
+      ])
+    );
+    const krav = s.u().spor.vederlag.gjeldendeKrav!;
+    return { krav, p1: kravposterI(krav)[0].id };
+  }
+  function varsle(s: Sak, hjemmel: '34.3.3' | '34.4') {
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: 'Riving' }] });
+    return s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
+  }
+  /** Varselet i det første kravet, der P1 har `form`. */
+  function foersteKrav(form: '34.3.3' | '34.4', valg: Valg) {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const eget = valg === 'eget varsel' ? varsle(s, form) : undefined;
+    const k1 = krev(
+      s,
+      form,
+      eget ? { art: 'gitt', varsel: eget } : valg === 'kravet' ? { art: 'kravet' } : undefined
+    );
+    return { s, k1: k1.krav, varselet: eget ?? k1.krav.id };
+  }
+  const gjelderNaa = (s: Sak) => {
+    const krav = s.u().spor.vederlag.gjeldendeKrav!;
+    return varseletForKravposten(sakenNaa(s.u()), krav, kravposterI(krav)[0].id);
+  };
+  const forSent = (s: Sak, bareVarselet = false) => {
+    const krav = s.u().spor.vederlag.gjeldendeKrav!;
+    const [p] = kravposterI(krav);
+    const justering = p.oppgjoersform === 'enhetspriser' ? { godtar_justering: true } : {};
+    const post = { gjelder: p.id, varslet_i_tide: false, ...justering };
+    const svaret = bareVarselet
+      ? { ...svar('vederlag', krav.id, { kravposter: [post] }, {}, null), bare_varselet: true }
+      : svar(
+          'vederlag',
+          krav.id,
+          { kravposter: [{ ...post, aksepterer: true }] },
+          {
+            resultat: p.oppgjoersform === 'enhetspriser' ? 'delvis_godkjent' : 'godkjent',
+            godkjent_beloep: 0,
+          },
+          null
+        );
+    return { type: 'brev', svar: [svaret] };
+  };
+
+  const SKIFTENE = [
+    ['34.3.3', '34.4'],
+    ['34.4', '34.3.3'],
+  ] as const;
+  const VALGENE: Valg[] = ['eget varsel', 'kravet', 'ikke valgt'];
+  const tilfellene = SKIFTENE.flatMap(([fra, til]) => VALGENE.map((valg) => ({ fra, til, valg })));
+
+  it.each(tilfellene)(
+    'er det nye kravet varselet etter punkt $til når varselet etter punkt $fra var «$valg»',
+    ({ fra, til, valg }) => {
+      const { s, k1, varselet } = foersteKrav(fra, valg);
+      expect(gjelderNaa(s)).toBe(varselet);
+      const { krav: k2, p1 } = krev(s, til);
+      expect(gjelderNaa(s)).toBe(k2.id);
+      expect(varseletForKravposten(sakenNaa(s.u()), k1, p1)).toBe(varselet);
+      expect(kravposteneSomVarsler(s.u(), k2.id)).toEqual([{ id: p1, hjemmel: til }]);
+    }
+  );
+
+  it.each(tilfellene)(
+    'viser byggherrens innsigelse etter punkt $til ikke til varselet etter punkt $fra som var «$valg»',
+    ({ fra, til, valg }) => {
+      const { s } = foersteKrav(fra, valg);
+      krev(s, til);
+      const brevet = laast(s.send('BH', forSent(s))).join('\n');
+      expect(brevet).toMatch(
+        til === '34.4'
+          ? /Varsel før oppstart punkt\u00a034\.4 Byggherren gjør gjeldende at totalentreprenøren ikke/
+          : /punkt\u00a034\.3\.3 første ledd Byggherren gjør gjeldende at varselet kom for sent/
+      );
+      expect(brevet).not.toMatch(/varselet i brev/);
+      const { krav: k3 } = krev(s, til);
+      expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag', k3.id)).toHaveLength(1);
+    }
+  );
+
+  it.each(SKIFTENE)(
+    'har kravposten igjen varselet etter punkt %s når den skifter til punkt %s og tilbake',
+    (fra, til) => {
+      const { s, varselet } = foersteKrav(fra, 'eget varsel');
+      const andre = varsle(s, til);
+      krev(s, til, { art: 'gitt', varsel: andre });
+      expect(gjelderNaa(s)).toBe(andre);
+      krev(s, fra);
+      expect(gjelderNaa(s)).toBe(varselet);
+    }
+  );
+
+  it.each(SKIFTENE)(
+    'har kravposten fortsatt varselet etter punkt %s når det går en versjon med fast sum imellom',
+    (fra) => {
+      const { s, varselet } = foersteKrav(fra, 'eget varsel');
+      krev(s, 'fast sum');
+      expect(gjelderNaa(s)).toBeUndefined();
+      krev(s, fra);
+      expect(gjelderNaa(s)).toBe(varselet);
+    }
+  );
+
+  it.each(SKIFTENE)(
+    'kan byggherren svare bare på varselet etter punkt %s etter svaret på kravet med punkt %s (VS-U96 punkt 33)',
+    (fra) => {
+      const { s, varselet } = foersteKrav(fra, 'eget varsel');
+      krev(s, fra === '34.4' ? '34.3.3' : '34.4');
+      s.send('BH', forSent(s));
+      expect(hindrerSvaretPaaVarselet(sakenNaa(s.u()), varselet, 'Svaret')).toBeNull();
+      // Kontrollsak: P1 får oppgjørsformen tilbake, og byggherren svarer på kravet.
+      krev(s, fra);
+      s.send('BH', forSent(s));
+      expect(hindrerSvaretPaaVarselet(sakenNaa(s.u()), varselet, 'Svaret')?.regel).toBe(
+        'KRAVET_ER_BESVART'
+      );
+    }
+  );
+
+  it('er kravet som rettet valget, varselet også når neste versjon sier det på nytt (VS-U96 punkt 23)', () => {
+    const { s } = foersteKrav('34.4', 'eget varsel');
+    const { krav: k2 } = krev(s, '34.4', { art: 'kravet' });
+    expect(gjelderNaa(s)).toBe(k2.id);
+    krev(s, '34.4', { art: 'kravet' });
+    expect(gjelderNaa(s)).toBe(k2.id);
   });
 });

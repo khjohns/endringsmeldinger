@@ -8,7 +8,6 @@ import {
   eldreKravFoer,
   varslerSendtTilOgMed,
   kravpostvarslene,
-  varslerIEldreKrav,
   varseletForKravposten,
 } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
@@ -64,7 +63,8 @@ export type Kravpostutkast = Pick<Kravpost, 'oppgjoersform' | 'justert'> & { id?
  *   `velges` er varslene etter samme bestemmelse som ingen kravpost viser til, og som TE velger
  *   mellom for posten (VS-U87 punkt 23, U-7 i BF-37);
  * - `gitt`: et eldre krav er varselet for posten (OV-U120);
- * - `foer`: posten hadde oppgjørsformen i en tidligere versjon, i kravet `krav` (VS-U49).
+ * - `foer`: posten hadde oppgjørsformen i en tidligere versjon. Varselet er `varsel`, eller kravet i
+ *   brevet `krav` når kravet selv var varselet (VS-U49).
  */
 export type Varselet =
   | { art: 'kravet'; hjemmel: Kravpostvarselhjemmel; velges?: Kravpostvarsel[] }
@@ -90,8 +90,6 @@ export function varslenePerKravpost(
   // sendt, og nå for et krav fra løsningen, som sendes dagen `iDag` (OV-U104, A1 i #2509).
   const eldreKrav = eldreKravFoer(sakenPaaDagen(u, sendt), sendt ?? iDag);
   const etter = kravpostvarslene({ innhold: { kravposter: lest } }, krav, eldreKrav);
-  const sendtFoer = new Set(eldreKrav.map((k) => k.dokument));
-  const iEldre = varslerIEldreKrav(sakenNaa(u)).filter((v) => sendtFoer.has(v.dokument));
   const ubrukte = varslerUtenKravpost(u, sendt);
   return lest.map((p) => {
     const hjemmel = varselhjemmel(p);
@@ -103,20 +101,18 @@ export function varslenePerKravpost(
     }
     if (v?.art === 'gitt')
       return { art: 'gitt', hjemmel, varsel: v.varsel, dokument: dokumentet(u, v.varsel) };
-    // OV-U120: et eldre krav er varselet for posten.
-    const eldre = iEldre.find((x) => x.gjelder === p.id && x.hjemmel === hjemmel);
-    if (eldre) return { art: 'foer', hjemmel, krav: eldre.dokument, varsel: null };
-    // Posten hadde oppgjørsformen før: det første kravet med den, og varselet posten viste til der.
-    const foerste = krav.find((k) =>
+    // Posten hadde oppgjørsformen før, så varselet er det som gjelder for den siste versjonen med den.
+    const siste = krav.findLast((k) =>
       kravposterI(k).some((q) => q.id === p.id && varselhjemmel(q) === hjemmel)
     );
-    if (!foerste) return null;
-    const der = kravposterI(foerste).find((q) => q.id === p.id)!;
+    if (!siste) return null;
+    const varsel = varseletForKravposten(sakenPaaDagen(u, sendt), siste, p.id);
+    const iKravet = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === varsel);
     return {
       art: 'foer',
       hjemmel,
-      krav: foerste.dokument,
-      varsel: varseletPostenViserTil(der) ?? null,
+      krav: (iKravet ?? siste).dokument,
+      varsel: iKravet ? null : (varsel ?? null),
     };
   });
 }

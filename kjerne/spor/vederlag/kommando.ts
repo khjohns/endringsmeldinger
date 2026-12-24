@@ -68,7 +68,6 @@ import { erKalenderdato, erObjekt, feilI, objekt } from '../../format/skjema.ts'
 import { UgyldigVurdering } from '../../regler/feil.ts';
 import { brukteBetegnelser, motForrigeVersjon, nesteBetegnelse } from '../poster/utledning.ts';
 import {
-  varseletPostenGjelder,
   kravposteneStrider,
   saerskiltStrider,
   eldreKravFoer,
@@ -516,7 +515,7 @@ export function hindrerSvaretPaaVarselet(
       varselet.hjemmel === '34.1.2' ||
       (varselet.hjemmel === '34.1.3'
         ? harProduktivitetspost(k)
-        : kravposterI(k).some((p) => varseletPostenGjelder(u, k, p.id) === gjelder))
+        : kravposterI(k).some((q) => varseletForKravposten(p, k, q.id) === gjelder))
   );
   if (!besvartIKravet) return null;
   const ikke = `${hva} kan ikke gjelde varselet, fordi byggherren har svart på`;
@@ -583,8 +582,8 @@ export function kravposteneSomVarsler(u: Utledning, gjelder: string): VarseletIK
   if (!krav) return [];
   return kravposterI(krav).flatMap((p): VarseletIKravposten[] => {
     const hjemmel = varselhjemmel(p);
-    const viserTil = varseletPostenGjelder(u, krav, p.id);
-    return hjemmel && (viserTil === undefined || !varseletMedId(u, 'vederlag', viserTil))
+    const varselet = varseletForKravposten(sakenNaa(u), krav, p.id);
+    return hjemmel && (varselet === undefined || !varseletMedId(u, 'vederlag', varselet))
       ? [{ id: p.id, hjemmel }]
       : [];
   });

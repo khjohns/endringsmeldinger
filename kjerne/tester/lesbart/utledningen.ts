@@ -17,6 +17,7 @@ const LEST = 'spor/vederlag/utledning.ts:lestPaaDagen';
 const VARSLER_I_ELDRE_KRAV = 'spor/vederlag/utledning.ts:varslerIEldreKrav';
 const I_KRAVVERSJONEN = 'spor/vederlag/utledning.ts:varsleneIKravversjonen';
 const FOR_KRAVPOSTEN = 'spor/vederlag/utledning.ts:varseletForKravposten';
+const GITT_I = `${FOR_KRAVPOSTEN}.varseletGittI`;
 
 /** Når bare kravet er trukket. */
 const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
@@ -454,6 +455,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
       // VS-U113: svaret bare på varselet sendes fra løsningen.
       'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
+      'spor/vederlag/kommando.ts:kravposteneSomVarsler',
       // EO-U68: en kravversjon fra løsningen sendes nå.
       'spor/vederlag/utledning.ts:kraveneEtterDatoen',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
@@ -491,14 +493,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'spor/vederlag/utledning.ts',
     'relasjon',
-    'varseletPostenGjelder',
-    ['spor/vederlag/kommando.ts'],
-  ],
-  [
-    'spor/vederlag/utledning.ts',
-    'relasjon',
     'varseletForKravposten',
-    ['spor/vederlag/kommando.ts:varselForKravposteneISvaret'],
+    ['spor/vederlag/kommando.ts'],
   ],
   ['utledning/kontroller.ts:kontrollerRettingene(elementer)', 'relasjon', '*'],
   [
@@ -604,14 +600,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   [`${VARSLER_I_ELDRE_KRAV}(varslene)`, 'relasjon', '*', [VARSLER_I_ELDRE_KRAV]],
   [`${I_KRAVVERSJONEN}(varslene)`, 'relasjon', '*', [I_KRAVVERSJONEN]],
-  [
-    'Kravpostvarselet',
-    'relasjon',
-    'art varsel',
-    [VARSLER_I_ELDRE_KRAV, I_KRAVVERSJONEN, FOR_KRAVPOSTEN],
-  ],
-  [`${FOR_KRAVPOSTEN}(varsleneIKravversjonen(l, x))`, 'relasjon', '*', [FOR_KRAVPOSTEN]],
-  [`${FOR_KRAVPOSTEN}(varsleneIKravversjonen(l, valgt))`, 'relasjon', '*', [FOR_KRAVPOSTEN]],
+  ['Kravpostvarselet', 'relasjon', 'art varsel', [VARSLER_I_ELDRE_KRAV, I_KRAVVERSJONEN, GITT_I]],
+  [`${GITT_I}(varsleneIKravversjonen(l, x))`, 'relasjon', '*', [GITT_I]],
   // VS-U115: kravversjonene i rekken med datoen som gjelder, og plassen i rekken for samme dag.
   [
     'spor/vederlag/utledning.ts:etterDatoen',

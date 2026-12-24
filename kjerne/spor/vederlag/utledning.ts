@@ -247,50 +247,36 @@ const rekkenTil = (u: Pick<Utledning, 'spor'>, k: Krav): Krav[] => {
 };
 
 /**
- * VS-U96 punkt 23: varselet kravposten `post` i kravversjonen `k` viser til. Uten valg i versjonen
- * står valget i den forrige, og `undefined` er at kravet er varselet for posten eller ikke sier noe.
- */
-export function varseletPostenGjelder(
-  u: Pick<Utledning, 'spor'>,
-  k: Krav,
-  post: string
-): string | undefined {
-  for (const v of rekkenTil(u, k).reverse()) {
-    const q = kravposterI(v).find((x) => x.id === post);
-    if (q?.varsel !== undefined) return varseletPostenViserTil(q);
-  }
-  return undefined;
-}
-
-/**
- * VS-U87 punkt 22 og OV-U120: varselet for kravposten `post` i kravet `k`, slik saken på dagen `p`
- * har det: saken nå, eller saken på dagen et svar ble sendt (A2 og A3 i #2509, MM-U63). Viser en
- * versjon til et varsel (`varseletPostenGjelder`), er det varselet. Ellers er det kravversjonen i
- * rekken med posten som er sendt først, eller et eldre krav (`kravpostvarsleneIKravet`, VS-U115).
- * `undefined` er at kravet ikke sier noe om varselet.
+ * VS-U96 punkt 22 og 23: varselet for kravposten `post` i kravet `k`, slik saken på dagen `p`
+ * har det: saken nå, eller saken på dagen et svar ble sendt (A2 og A3 i #2509, MM-U63). Bare
+ * versjonene der posten har samme varselhjemmel, sier noe om varselet (punkt 2). Det siste valget
+ * av varsel i dem gjelder. Uten valg er varselet kravversjonen med posten som er sendt først, eller
+ * et eldre krav (`kravpostvarsleneIKravet`, VS-U115). `undefined` er at kravet ikke sier noe om
+ * varselet.
  */
 export function varseletForKravposten(
   p: SakenPaaDagen<UtledningForVarslene>,
   k: Krav,
   post: string
 ): string | undefined {
-  const egen = varseletPostenGjelder(p.saken, k, post);
-  if (egen !== undefined) return egen;
   const q = kravposterI(k).find((x) => x.id === post);
   const hjemmel = q && varselhjemmel(q);
   if (!hjemmel) return undefined;
   const l = lestPaaDagen(p);
-  // VS-U87 punkt 23, sjette setning: har en versjon rettet valget til at kravet er varselet, gjelder
-  // valget som for en ny post.
-  const valgt = rekkenTil(p.saken, k)
-    .reverse()
-    .find((x) => kravposterI(x).find((y) => y.id === post)?.varsel !== undefined);
-  const iValget = valgt && varsleneIKravversjonen(l, valgt)[post];
-  if (valgt && iValget) return iValget.art === 'gitt' ? iValget.varsel : valgt.id;
+  const varseletGittI = (x: Krav): string | undefined => {
+    const v = varsleneIKravversjonen(l, x)[post];
+    return v?.art === 'gitt' ? v.varsel : v && x.id;
+  };
+  for (const x of rekkenTil(p.saken, k).reverse()) {
+    const valget = postenMed(x, post, hjemmel);
+    if (!valget?.varsel) continue;
+    const varsel = varseletPostenViserTil(valget) ?? varseletGittI(x);
+    if (varsel !== undefined) return varsel;
+  }
   const iRekken = l.krav.some((x) => x.id === k.id) ? l.krav : [k];
   for (const x of etterDatoen(l, iRekken).filter((v) => postenMed(v, post, hjemmel))) {
-    const v = varsleneIKravversjonen(l, x)[post];
-    if (v) return v.art === 'gitt' ? v.varsel : x.id;
+    const varsel = varseletGittI(x);
+    if (varsel !== undefined) return varsel;
   }
   return undefined;
 }
