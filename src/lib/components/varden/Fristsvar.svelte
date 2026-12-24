@@ -958,7 +958,12 @@
       plassIBrevet,
       forrige.rekkefoelge
     )}
-    <div class="seksjonene" onchangecapture={huskValget} {@attach tilbakeTilValget(rekkefoelgen)}>
+    <div
+      class="seksjonene"
+      onchangecapture={huskValget}
+      onclickcapture={huskValget}
+      {@attach tilbakeTilValget(rekkefoelgen)}
+    >
       {#each rekkefoelgen as punkt (punkt)}
         {@render seksjonene[punkt]()}
       {/each}
