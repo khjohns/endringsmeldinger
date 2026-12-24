@@ -998,6 +998,9 @@ describe('svaret er subsidiært når påberopelsen det ble regnet mot, er falt b
     s.send('TE', vederlagskravet(300000));
     s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
+    // SL-03: kravene er sendt etter aksepten, så de står når den legges til.
+    for (const n of KRAVSPOR)
+      expect(s.u().spor[n].gjeldendeKrav, `${n} står etter aksepten`).not.toBeNull();
     s.send('BH', {
       type: 'brev',
       svar: [
