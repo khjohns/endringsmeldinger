@@ -35,6 +35,8 @@ export interface Utkastlager<T extends { id: string }> {
   lagre(utkastene: readonly T[]): void;
   /** Fjerner et utkast fra en annen form. */
   fjern(id: string): void;
+  /** Utkastet står lagret til `fjern` kalles, også når det ikke er med i `lagre`. */
+  behold(id: string): void;
   /**
    * Kaller `naar` med et utkast som er endret i en annen fane, eller `null` når det er borte der.
    * Gir funksjonen som slutter å følge med.
@@ -138,7 +140,7 @@ export function utkastlager<T extends { id: string }>(
     return () => removeEventListener('storage', endret);
   }
 
-  return { les, lagre, fjern, foelg };
+  return { les, lagre, fjern, behold: (id) => void sist.delete(id), foelg };
 }
 
 function tolk(tekst: string | null): Lagret | null {

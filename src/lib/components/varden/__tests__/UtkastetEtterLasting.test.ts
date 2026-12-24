@@ -176,8 +176,28 @@ it('et utkast med ødelagt innhold hindrer ikke saken i å åpne', async () => {
     JSON.stringify({ ...lagret, utkast: { ...lagret.utkast, valg: 'ødelagt' } })
   );
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  await aapne(fraDemoen(d, 'TE'), 'vederlag');
-  expect(await screen.findByRole('button', { name: USENDT.se })).toBeVisible();
+  for (let lasting = 1; lasting <= 2; lasting++) {
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    expect(await screen.findByRole('button', { name: USENDT.se })).toBeVisible();
+  }
+});
+
+it('en opplasting i den andre fanen hindrer ikke utkastet i denne', async () => {
+  const d = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', 'TE');
+  await aapne(fraDemoen(d, 'TE'), 'forhold');
+  await trykk('Oppdater påberopelse');
+  const key = await waitFor(() => {
+    const n = Object.keys(localStorage).find((x) => x.startsWith('sak:utkast:'));
+    expect(n).toBeDefined();
+    return n!;
+  });
+  const lagret = JSON.parse(localStorage.getItem(key)!);
+  lagret.utkast.valg.opplasting = { venter: ['tegning.pdf'], feil: [] };
+  const newValue = JSON.stringify(lagret);
+  localStorage.setItem(key, newValue);
+  dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  await waitFor(() => expect(localStorage.getItem(key)).not.toMatch(/tegning/));
+  expect(screen.queryByText(/tegning\.pdf/)).toBeNull();
 });
 
 describe('et utkast som er sendt, er borte', () => {

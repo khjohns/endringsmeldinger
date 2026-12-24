@@ -1185,6 +1185,7 @@
         } catch (e) {
           // Et utkast med ødelagt innhold hindrer ikke resten av saken.
           console.error(e);
+          nytt?.behold(x.id);
           utkastene = utkastene.map((y) =>
             y.id === x.id ? eldreUtkast({ id: x.id, utkast: x }) : y
           );
@@ -1205,6 +1206,8 @@
       }
       if (naa && document.hasFocus()) return;
       vedleggene.gjenoppta(utkast);
+      // Opplastingen går i den andre fanen.
+      medTomOpplasting(utkast);
       if (naa) Object.assign(naa, utkast);
       else utkastene.push(utkast);
     })
