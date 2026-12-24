@@ -69,7 +69,7 @@
 
 <script lang="ts">
   import { Send } from 'lucide-svelte';
-  import { onMount, type Snippet } from 'svelte';
+  import { onMount, untrack, type Snippet } from 'svelte';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import type { Part } from '#kjerne/typer.ts';
@@ -108,7 +108,9 @@
     visTilbake = true,
     gjenopptar = false,
     usikkert = USIKKERT_UTFALL,
+    sendes = false,
     ontilbake,
+    onsending,
     onsendt,
     onavvist,
   }: TilBrevkontrollen & {
@@ -137,7 +139,11 @@
     gjenopptar?: boolean;
     /** Meldingen etter et usikkert utfall. En ny sak sier at saken kan være opprettet (#1530). */
     usikkert?: { tittel: string; forklaring: string };
+    /** Brevet sendes alt når brevkontrollen åpnes, fordi parten gikk ut og kom tilbake. */
+    sendes?: boolean;
     ontilbake: () => void;
+    /** Sendingen har begynt (`true`) eller er ferdig, også når den feilet. */
+    onsending?: (paagaar: boolean) => void;
     onsendt: () => void;
     /**
      * Sendingen ble ikke lagret. Saken kan være lastet på nytt, så eieren lager brevet igjen
@@ -184,7 +190,7 @@
     blankettramme,
     inndeling,
   });
-  let kontrollert = $state(false);
+  let kontrollert = $state(untrack(() => sendes));
   // Et brev som er endret, for eksempel med et nytt nummer eller en ny Deres ref., kontrolleres
   // på nytt (LV-U46, LV-U51).
   let kontrollertTekst: string | null = null;
@@ -209,7 +215,7 @@
   });
   let stegviseren = $state<HTMLOListElement | null>(null);
   // Bare en feil fra sendingen her vises, ikke en som står igjen fra et tidligere forsøk (#1393).
-  let harSendt = $state(false);
+  let harSendt = $state(untrack(() => sendes));
   const proevIgjen = $derived(
     (harSendt || gjenopptar) && !!kjernesak.venterPaa?.(kommando) ? kjernesak.provIgjen : undefined
   );
@@ -231,9 +237,15 @@
     }
     harSendt = true;
     sendtMedMerking = merking;
-    const sendt = await (proevIgjen
-      ? proevIgjen()
-      : kjernesak.send(kommando, $state.snapshot(kontrollerteFelt(kontrollbrevet))));
+    onsending?.(true);
+    let sendt = false;
+    try {
+      sendt = await (proevIgjen
+        ? proevIgjen()
+        : kjernesak.send(kommando, $state.snapshot(kontrollerteFelt(kontrollbrevet))));
+    } finally {
+      onsending?.(false);
+    }
     if (sendt) onsendt();
     else if (!kjernesak.venterPaa?.(kommando)) onavvist?.();
   }
