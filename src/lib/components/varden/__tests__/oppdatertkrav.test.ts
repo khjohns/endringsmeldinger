@@ -10,6 +10,7 @@ import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { visKroner } from '#lib/utils/belop.ts';
 import { fristkravet, nyFristpost, startvalg as fristvalg } from '../fristkrav';
 import { oppdatertFristkrav, oppdatertVederlagskrav } from '../oppdatertkrav';
 import {
@@ -116,6 +117,88 @@ describe('det påbegynte vederlagskravet', () => {
       'Riving',
       'Egen post',
     ]);
+  });
+
+  describe('er kravet utkastet ble sendt fra, lagret uten at TE fikk vite det, står hver kravpost én gang med ID-en fra saken (#3466)', () => {
+    const egen = (v: Kravvalg, felt: Partial<Kravvalg['poster'][number]>) => {
+      const p = { ...nyKravpost(v), form: 'tilbud' as const, ...felt };
+      v.poster.push(p);
+      return p;
+    };
+    /** Utkastet med postene, og saken der det er lagret som kravet. */
+    function lagret(...felt: Parameters<typeof egen>[1][]) {
+      const v: Kravvalg = { ...vederlagsvalg(u(medGrunnlag)), poster: [] };
+      for (const f of felt) egen(v, f);
+      const j = sendes(medGrunnlag, v);
+      return { v, j, idene: kravposterI(u(j).spor.vederlag.gjeldendeKrav!).map((p) => p.id) };
+    }
+
+    it('når utkastet er uendret, også med to like kravposter og mellomrom TE har skrevet', () => {
+      const riving = { beskrivelse: 'Riving ', beloep: '60000' };
+      const { v, j, idene } = lagret(riving, riving, { beskrivelse: 'Stillas', beloep: '1,5' });
+      const ny = oppdatertVederlagskrav(v, u(j));
+      expect(ny.poster.map((p) => [p.id, p.beloep])).toEqual([
+        [idene[0], '60000'],
+        [idene[1], '60000'],
+        [idene[2], '1,5'],
+      ]);
+      const igjen = kravposterI(u(sendes(j, ny)).spor.vederlag.gjeldendeKrav!);
+      expect(igjen.map((p) => p.id)).toEqual(idene);
+    });
+
+    it('når kravposten ble lagt til i et krav som finnes', () => {
+      const v = vederlagsvalg(u(foer));
+      egen(v, { beskrivelse: 'Pumping', beloep: '5 000' });
+      const j = sendes(foer, v);
+      const p3 = kravposterI(u(j).spor.vederlag.gjeldendeKrav!)[2]!.id;
+      expect(postene(oppdatertVederlagskrav(v, u(j)))).toEqual([
+        [p1, 'Riving', '60 000'],
+        [p2, 'Stillas', '10 000'],
+        [p3, 'Pumping', '5 000'],
+      ]);
+    });
+
+    it('med beløpet TE har endret etterpå (svaret på spørsmål 53)', () => {
+      const { v, j, idene } = lagret(
+        { beskrivelse: 'Riving', beloep: visKroner(60000) },
+        { beskrivelse: 'Riving', beloep: visKroner(40000) }
+      );
+      // Den første er fjernet fra utkastet, så den andre skal ikke ta ID-en dens.
+      const uendret = { ...v, poster: [v.poster[1]!] };
+      expect(postene(oppdatertVederlagskrav(uendret, u(j)))).toEqual([
+        [idene[0], 'Riving', '60 000'],
+        [idene[1], 'Riving', '40 000'],
+      ]);
+      v.poster[0]!.beloep = '70 000';
+      expect(postene(oppdatertVederlagskrav(v, u(j)))).toEqual([
+        [idene[0], 'Riving', '70 000'],
+        [idene[1], 'Riving', '40 000'],
+      ]);
+    });
+
+    it('og en egen post med en annen beskrivelse eller PNS står ved siden av dem', () => {
+      const { v, j, idene } = lagret({ beskrivelse: 'Riving', beloep: '60 000', pns: '02' });
+      egen(v, { beskrivelse: 'Pumping', beloep: '60 000', pns: '02' });
+      egen(v, { beskrivelse: 'Riving', beloep: '60 000', pns: '03' });
+      expect(
+        oppdatertVederlagskrav(v, u(j)).poster.map((p) => [p.id, p.beskrivelse, p.pns])
+      ).toEqual([
+        [idene[0], 'Riving', '02'],
+        [null, 'Pumping', '02'],
+        [null, 'Riving', '03'],
+      ]);
+    });
+
+    it('og en post TE har lagt til ved siden av en lik i kravet, står når et annet krav blir gjeldende', () => {
+      const v = vederlagsvalg(u(foer));
+      egen(v, { beskrivelse: 'Riving', beloep: '60 000' });
+      const naa = vederlag(foer, [tilbud('Riving', 60000, p1), tilbud('Stillas', 12000, p2)]);
+      expect(postene(oppdatertVederlagskrav(v, u(naa)))).toEqual([
+        [p1, 'Riving', '60 000'],
+        [p2, 'Stillas', '12 000'],
+        [null, 'Riving', '60 000'],
+      ]);
+    });
   });
 
   it('den særskilte vederlagsjusteringen følger det nye kravet når TE ikke har rørt den, og står ellers', () => {

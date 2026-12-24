@@ -50,23 +50,34 @@ function postrekka<P extends { id: string | null; trukket: boolean }>(
   {
     roert,
     sammen,
-    sammeNye = () => false,
+    sammeNye,
   }: {
     roert: (p: P, foer: P | undefined) => boolean;
     sammen: (p: P, foer: P | undefined, naa: P) => P;
-    /** Posten TE har lagt til selv, er den samme som posten i det nye kravet. */
-    sammeNye?: (p: P, naa: P) => boolean;
+    /**
+     * Posten TE har lagt til selv, er den samme som posten i det nye kravet, som når kravet er
+     * lagret uten at TE fikk vite det (#3466).
+     */
+    sammeNye: (p: P, naa: P) => boolean;
   }
 ): P[] {
   const foerDen = (p: P) => foer.find((f) => f.id === p.id);
-  const iNaa = (p: P) =>
-    naa.find((n) => n.id !== null && (p.id === null ? sammeNye(p, n) : p.id === n.id));
+  // Hver post i det nye kravet er den samme som høyst én i utkastet.
+  const egen = new Map<P, P>();
+  for (const p of egne) {
+    const like = naa.filter(
+      (n) => n.id !== null && !egen.has(n) && (p.id === null ? sammeNye(p, n) : p.id === n.id)
+    );
+    const n = like.find((x) => !roert(p, x)) ?? like[0];
+    if (n) egen.set(n, p);
+  }
+  const iNaa = new Set(egen.values());
   const staar = egne.filter(
-    (p) => !iNaa(p) && !(p.trukket && p.id) && (roert(p, foerDen(p)) || (!p.id && !foerDen(p)))
+    (p) => !iNaa.has(p) && !(p.trukket && p.id) && (roert(p, foerDen(p)) || (!p.id && !foerDen(p)))
   );
   return [
     ...naa.flatMap((n) => {
-      const p = egne.find((x) => iNaa(x) === n);
+      const p = egen.get(n);
       // Den tomme posten står bare når ingen andre gjør det.
       if (n.id === null) return staar.length ? [] : [n];
       return p ? sammen(p, foerDen(p), n) : [n];
@@ -82,6 +93,10 @@ const oppgjoeret = ({ form, beloep, anslag, overslag, justert }: Kravpostvalg) =
   overslag,
   justert,
 });
+const sammeKravpost = (a: Kravpostvalg, b: Kravpostvalg) => {
+  const navnet = (p: Kravpostvalg) => [p.beskrivelse.trim().toLowerCase(), p.pns.trim()];
+  return a.beskrivelse.trim() !== '' && lik(navnet(a), navnet(b));
+};
 const utfylt = (p: Kravpostvalg) => [p.beskrivelse, p.pns, oppgjoeret(p), p.varsel];
 
 function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
@@ -93,12 +108,14 @@ function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
       roert: (p, f) => !f || !lik(utfylt(p), utfylt(f)),
       sammen: (p, f, n) => ({
         ...p,
+        id: n.id,
         betegnelse: n.betegnelse,
         beskrivelse: flett(p.beskrivelse, f?.beskrivelse, n.beskrivelse),
         pns: flett(p.pns, f?.pns, n.pns),
         // Oppgjørsformen og beløpene hører sammen.
         ...flett(oppgjoeret(p), f && oppgjoeret(f), oppgjoeret(n)),
       }),
+      sammeNye: sammeKravpost,
     }),
     saerskilt: egenSaerskilt || v.trekkerSaerskilt ? v.saerskilt : naa.saerskilt,
     trekkerSaerskilt: v.trekkerSaerskilt && naa.saerskilt !== null,

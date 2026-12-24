@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
+import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import {
   MERKING,
@@ -87,6 +88,25 @@ async function medForsinketSending(forloep: string, punkt: string, part: Part, s
   render(Vardensak, { kjernesak, spor });
   await screen.findByRole('heading', { level: 1 });
   return { slipp, iDag: demosak.klokke().slice(0, 10) };
+}
+
+/** Saken i demoforløpet. Brevet lagres, men svaret fra serveren kommer ikke fram. */
+async function medUsikkertUtfall(forloep: string, punkt: string, part: Part, spor: Spor) {
+  const demosak = lagDemosak(finnForloep(forloep)!, punkt, part);
+  const kjernesak = lagKjernesak({
+    sakId: demosak.sakId,
+    prosjektId: 'demo',
+    part,
+    hent: demosak.hent,
+    send: async (...a) => {
+      await demosak.send(...a);
+      throw new ApiError(0, NETTFEIL);
+    },
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor });
+  await screen.findByRole('heading', { level: 1 });
+  return kjernesak;
 }
 
 const trykk = async (navn: string | RegExp) =>
@@ -185,6 +205,31 @@ describe('utkastet som står åpent når saken endres', () => {
     expect(
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
     ).toBeVisible();
+  });
+});
+
+describe('utkastet når brevet er lagret, men svaret ikke kom fram', () => {
+  it('kravet har det samme beløpet som i brevet når saken er lastet på nytt (#3466)', async () => {
+    const kjernesak = await medUsikkertUtfall('BF-01', 'forholdet-er-godkjent', 'TE', 'vederlag');
+    await trykk('Send krav om vederlagsjustering');
+    const skriv = (navn: string, value: string) =>
+      fireEvent.input(screen.getByLabelText(navn, { exact: true }), { target: { value } });
+    await skriv('Beskrivelse av posten', 'Riving');
+    await radio(/^Fast sum/);
+    await skriv('Beløpet du krever', '60 000');
+    await trykk('Ferdig');
+    await trykk(HOVEDLINJER.seBrevet);
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await trykk('Send til byggherren');
+    await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+    await tilSporet(/^Vederlagsjustering/);
+    await trykk(FORTSETT);
+    await kjernesak.last();
+    const krevd = screen.getByRole('region', { name: /Vederlagsjustering.*pkt\./ });
+    expect(within(krevd).getAllByRole('heading', { level: 4 })).toHaveLength(1);
+    expect(krevd.textContent).not.toMatch(/120\s000/);
   });
 });
 
