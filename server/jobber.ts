@@ -721,7 +721,7 @@ async function saksmappen(
  * brev har ikke noe dokument, bare vedlegg (LV-U11). Til slutt kvitterer
  * `koe_api.kvitter_levering` leveringen som fullført.
  *
- * PDF-en av brevet lagres før opplastingen, og det er den lagrede som lastes opp. Har
+ * PDF-en av brevet lagres før brevet søkes opp i Catenda, og det er den lagrede som lastes opp. Har
  * et tidligere forsøk lagret den, lages ingen ny (#371 del 2, #795 punkt 4). Hvert steg
  * avstemmes først, mot navnet i biblioteket og mot referansene på topicen, så et forsøk
  * etter en omstart eller et tapt svar ikke lager et dokument eller en referanse til.
@@ -806,13 +806,11 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
   }
   let dokumentId = jobb.dokument_id;
   if (!dokumentId) {
-    dokumentId = await dokument(
-      dokumentnavn(oppdrag),
-      async () =>
-        (await lager.lagret()) ??
-        (await lager.lagre((await brevdokument(oppdrag, jobb.dokumentnoekkel!)).innhold)),
-      jobb.dokumentnoekkel!
-    );
+    // Lagres også når brevet alt ligger i mappen, så nedlastingen gir samme fil siden (MM-U50).
+    const pdf =
+      (await lager.lagret()) ??
+      (await lager.lagre((await brevdokument(oppdrag, jobb.dokumentnoekkel!)).innhold));
+    dokumentId = await dokument(dokumentnavn(oppdrag), async () => pdf, jobb.dokumentnoekkel!);
     await lager.kvitter('koe_api.kvitter_dokument', {
       dokument_id: [sql.NVarChar(100), dokumentId],
     });

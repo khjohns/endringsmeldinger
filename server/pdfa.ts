@@ -29,9 +29,15 @@ const PROGRAM = 'Endringsmeldinger';
 
 const identifikator = (id: string) => `<dc:identifier>${iXml(id)}</dc:identifier>`;
 
-/** Om PDF-en har ID-en i metadataene, slik `lagreSomPdfA` skriver den (#3437). */
-export const harIdentifikator = (pdf: Uint8Array, id: string): boolean =>
-  Buffer.from(pdf.buffer, pdf.byteOffset, pdf.byteLength).includes(identifikator(id));
+/**
+ * Om PDF-en har ID-en i metadataene, slik `lagreSomPdfA` skriver den (#3437). En PDF som er endret,
+ * kan ha de gamle metadataene lenger framme i filen, så bare de siste leses (ISO 32000-1, 7.5.6).
+ */
+export function harIdentifikator(pdf: Uint8Array, id: string): boolean {
+  const fil = Buffer.from(pdf.buffer, pdf.byteOffset, pdf.byteLength);
+  const siste = Math.max(fil.lastIndexOf('/Type /Metadata'), fil.lastIndexOf('/Type/Metadata'));
+  return siste >= 0 && fil.includes(identifikator(id), siste);
+}
 
 /** Metadataene i XMP, med de samme verdiene som i `Info`. */
 function xmp(tittel: string, tidspunkt: Date, id: string | undefined): string {

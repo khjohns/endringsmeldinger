@@ -352,7 +352,8 @@ interface Oppdragsbrev {
 export class UgjengivbartBrev extends Error {}
 
 /**
- * Navnet på PDF-en i Catenda og ved nedlasting: merkingen (#3437).
+ * Navnet på PDF-en i Catenda og ved nedlasting: merkingen (#3437). Endres navnet eller
+ * `harIdentifikator`, kjenner ikke versjonene igjen brevene til hverandre etter et tapt svar.
  *
  * @throws UgjengivbartBrev når oppdraget ikke har noe dokument, som et registrert brev (LV-U11)
  */

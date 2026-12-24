@@ -605,6 +605,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
       await stansetSak(sakId, innhold);
     });
 
+    // Kilde: MM-U50 og arbeidsvalget 08.12 i #2765: nedlastingen gir PDF-en som er lagret for
+    // oppdraget, også når en bruker har lagt det nedlastede brevet i mappen før leveringen.
+    it('et brev som alt ligger i mappen ved første forsøk, kvitteres, og PDF-en lagres', async () => {
+      const sakId = await sakMedBrev();
+      const leser = { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const };
+      const [{ innhold, dokumentnoekkel }] = (
+        await lesSaken(o.datalag.kjoeretid.pool, leser, sakId)
+      ).oppdrag;
+      const nedlastet = await brevdokument(innhold, dokumentnoekkel);
+      const finn = catenda.finnDokument.bind(catenda);
+      catenda.finnDokument = async (maal, navn) => {
+        catenda.bibliotek.set(navn, { id: 'lagtinn', innhold: nedlastet.innhold, maal });
+        return finn(maal, navn);
+      };
+      expect(await kjoer()).toBe(true);
+      expect((await leveringen(sakId))[0].tilstand).toBe('utfoert');
+      expect(catenda.opplastinger).toBe(0);
+      expect(await brevdokumentene(sakId)).toEqual([
+        { pdf_sha256: sha256(nedlastet.innhold), pdf: new Uint8Array(nedlastet.innhold) },
+      ]);
+    });
+
     it('svarer ikke Catenda når filen hentes, prøves leveringen igjen', async () => {
       const sakId = await sakMedBrev();
       const nyeForsoek = forsoeksloggen(sakId);
