@@ -118,6 +118,12 @@ const artenAv = (b: Brevet): Brevet['art'] =>
     ? b.kategori
     : b.art;
 
+/** Rettingen gjelder datoen for et varsel eller et krav. */
+const artenAvUtsagnet = (p: SakenPaaDagen, id: string): keyof typeof TIDSLINJE.retting =>
+  [...dokumenterI(p.saken.journal)].some((d) => d.krav.some((k) => k.id === id))
+    ? 'krav'
+    : 'varsel';
+
 /** Kravene og varslene i brevet, også i motpartens registrering av samme korrespondanse (OV-U132). */
 function elementeneI(p: SakenPaaDagen, b: Brevet): Element[] {
   const ider = new Set([b.id, ...b.ogsaaLagtTil.map((o) => o.id)]);
@@ -169,17 +175,21 @@ function brevlinjene(p: SakenPaaDagen, spor: Spor, regler?: Regelsett): Datolinj
     const art = artenAv(b);
     const felles = brevkilden(b);
     const perDato = Map.groupBy(elementeneI(p, b), (e) => e.dato);
-    if (!perDato.size)
+    if (!perDato.size) {
+      const rettingen = u.rettinger.find((r) => r.dokument === b.id);
       return [
         {
           ...felles,
           noekkel: b.id,
           naar: dagenSendt(b),
-          hva: TIDSLINJE.hva({ ...b, art }),
+          hva: rettingen
+            ? TIDSLINJE.retting[artenAvUtsagnet(p, rettingen.gjelder)]
+            : TIDSLINJE.hva({ ...b, art, brevtittel: b.traadtittel ?? b.brevtittel }),
           tillegg: b.beskrivelse && art === 'registrert' ? [b.beskrivelse] : [],
           kanSkjules: !hovedbrev.has(b.id),
         },
       ];
+    }
     return [...perDato].map(([naar, elementer]) => {
       const kravene = elementer.filter((e) => e.hjemmel === null);
       const hjemler = [...new Set(elementer.flatMap((e) => e.hjemmel ?? []))];

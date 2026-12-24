@@ -44,6 +44,11 @@ export const TIDSLINJE = haerdet({
     `Sendt ifølge ${PARTEN[part]}. Lagt til ${dato(lagtTil)}`,
   /** U-11: varselet et krav, en påberopelse eller et varsel også er. */
   medVarsel: (navnene: readonly string[]) => `Med ${oppramset(navnene.map(liten))}`,
+  /** U-11: brevet med rettingen. Tittelen i brevet, «Sendedatoen for varselet», ser ut som en dato i tidslinja. */
+  retting: {
+    varsel: 'Retting av datoen for varselet',
+    krav: 'Retting av datoen for kravet',
+  },
   /** U-12: datoen som gjelder, brevet den står i, og det som sto før. */
   endret: (b: Brevref, forrige: { dato: string; brev: Brevref }) =>
     `Oppgitt i ${brevref(b)}. I ${brevref(forrige.brev)} sto det ${dato(forrige.dato)}`,

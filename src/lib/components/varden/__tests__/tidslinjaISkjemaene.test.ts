@@ -170,8 +170,12 @@ describe('oppføringene i tidslinja', () => {
       expect.stringMatching(/^2\. oktober 2026 Påberopelse av forholdet Sendt ifølge /),
       '5. oktober 2026 Varsel om fristforlengelse Datoen er rettet i brev 2. Før sto det 6. oktober 2026',
       expect.stringMatching(/^8\. oktober 2026 Krav om fristforlengelse Sendt ifølge /),
-      expect.stringMatching(/^16\. oktober 2026 .*Brev 1 sendt av totalentreprenøren kl\./),
-      expect.stringMatching(/^16\. oktober 2026 .*Brev 2 sendt av totalentreprenøren kl\./),
+      expect.stringMatching(
+        /^16\. oktober 2026 Korrigering av datoen totalentreprenøren ble klar over forholdet Brev 1 sendt av totalentreprenøren kl\./
+      ),
+      expect.stringMatching(
+        /^16\. oktober 2026 Retting av datoen for varselet Brev 2 sendt av totalentreprenøren kl\./
+      ),
       expect.stringMatching(/ Svaret sendes I dag når du sender$/),
     ]);
   });
@@ -192,6 +196,13 @@ describe('oppføringene i tidslinja', () => {
     await skjemaet(Vederlagssvar, journal, 'BH');
     expect(oppfoeringene().join()).toContain('Krav om vederlagsjustering');
     expect(oppfoeringene().join()).not.toContain('fristforlengelse');
+  });
+
+  it('et brev som retter datoen for et krav, heter etter rettingen og ikke etter sendedatoen (U-11)', () => {
+    const journal = lagtTil(paaberopt('svikt'), KRAVET.frist, '2026-10-08');
+    const [krav] = forhold(journal).frist.krav;
+    const u = utledJournal(rettet(journal, krav!.id, '2026-10-05'), KJERNE);
+    expect(tidslinjelinjene(sakenNaa(u), 'frist').at(-1)?.hva).toBe('Retting av datoen for kravet');
   });
 
   it('et krav som er trukket, står med brevet det ble trukket i (U-12)', () => {
