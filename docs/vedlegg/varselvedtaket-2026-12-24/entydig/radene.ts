@@ -99,7 +99,7 @@ function somForloep(ev: Hendelse[]): { f: Forloep; naa: Bygger[] }[] {
           ...(h.felles ?? []).map((q): Bygger => ({ id: q.gjelder ?? q.hjemmel, punkt: q.hjemmel as Punkt, varsel: q.hjemmel === '34.1.3' && q.gjelder ? `${q.varsel}#${q.gjelder}` : q.varsel })),
         ];
         versjoner.set(h.id, naa); siste = h.id;
-        brev.push({ id: h.id, fra: 'TE', dag: dag(h), iLoesningen: true, utsagn: [{ hva: 'krever', versjon: h.id, poster: naa.map((b) => ({ id: b.id, beloep: 10, punkt: b.punkt, varsler: [`${b.punkt}:${b.varsel}` as Varsel] })) }] });
+        brev.push({ id: h.id, fra: 'TE', dag: dag(h), iLoesningen: true, utsagn: [{ hva: 'krever', versjon: h.id, poster: [...new Set(naa.map((b) => b.id))].map((id) => { const de = naa.filter((b) => b.id === id); return { id, beloep: 10, punkt: de[0].punkt, varsler: de.map((b) => `${b.punkt}:${b.varsel}` as Varsel) }; }) }] });
       } else if (h.art === 'trekk' && h.spor === spor && siste) brev.push({ id: `T${brev.length}`, fra: 'TE', dag: dag(h), iLoesningen: true, utsagn: [{ hva: 'trekker kravet', versjon: siste }] });
       else if (h.art === 'trekk av påberopelsen') brev.push({ id: `T${brev.length}`, fra: 'TE', dag: dag(h), iLoesningen: true, utsagn: [{ hva: 'trekker påberopelsen' }, { hva: 'påberoper på nytt' }] });
       else if (h.art === 'svar') {
