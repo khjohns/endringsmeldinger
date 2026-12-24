@@ -1,0 +1,67 @@
+/**
+ * Saken slik visningen viser den: det som står, og det som er falt bort, der ikke noe nytt er sendt
+ * (GR-U25, KA-U51 designdelen, OV-U144). Ingen regel leser det, og det partene kan gjøre, leses av
+ * utledningen selv.
+ */
+
+import { erKravspor, type Krav, type Spor, SPOR } from '../typer.ts';
+import { harInnhold, kravetErTrukketForSeg, paaberopelsenErTrukket } from './bortfallet.ts';
+import { enighetensVirkning } from './predikater.ts';
+import type { Sporutledning, Utledning } from './typer.ts';
+
+const VIST = new WeakMap<Utledning, Utledning>();
+
+/** Utledningen med det som er falt bort i sporene der visningen viser det (`visesSomBortfalt`). */
+export function slikDenVises(u: Utledning): Utledning {
+  let vist = VIST.get(u);
+  if (!vist) {
+    const spor = { ...u.spor };
+    const somBortfalt = SPOR.filter((n) => visesSomBortfalt(u, n));
+    for (const n of somBortfalt) spor[n] = medVarslene(u.bortfalt[n], u.spor[n]);
+    vist = somBortfalt.length ? { ...u, spor } : u;
+    VIST.set(u, vist);
+  }
+  return vist;
+}
+
+/**
+ * Kravet som følger opp krav nummer `i` i `krav`. Et nytt krav etter det som er falt bort, begynner en
+ * ny rekke (OV-U144 punkt 3), også når det nye er falt bort senere.
+ */
+export function nesteIRekken(
+  { bortfall }: Pick<Utledning, 'bortfall'>,
+  krav: readonly Krav[],
+  i: number
+): Krav | undefined {
+  const neste = krav.at(i + 1);
+  return neste && bortfall[krav[i].id]?.utsagn === bortfall[neste.id]?.utsagn ? neste : undefined;
+}
+
+/** Det som er falt bort, med varslene som står etter et trekk av kravet for seg (KA-U51 punkt 2). */
+const medVarslene = (falt: Sporutledning, staar: Sporutledning): Sporutledning => ({
+  ...falt,
+  varsler: { ...falt.varsler, ...staar.varsler },
+  kravpostvarsler: [...falt.kravpostvarsler, ...staar.kravpostvarsler],
+  tidligereVarsler: [...falt.tidligereVarsler, ...staar.tidligereVarsler],
+  svarPaaVarsler: [...falt.svarPaaVarsler, ...staar.svarPaaVarsler],
+  foresporsler: [...falt.foresporsler, ...staar.foresporsler],
+});
+
+/**
+ * Visningen viser det som er falt bort i sporet: til forholdet er påberopt på nytt, eller til et nytt
+ * krav er sendt etter et trekk av kravet i sporet.
+ */
+export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
+  if (erKravspor(spor) && kravetErTrukketForSeg(u, spor)) return true;
+  if (harInnhold(u.spor[spor]) || !harInnhold(u.bortfalt[spor])) return false;
+  return paaberopelsenErTrukket(u) || u.forholdAvvist;
+}
+
+/**
+ * Virkningen visningen viser for enigheten i sporet: enigheten om et krav som er falt bort, har ingen
+ * virkning (KA-U51 punkt 3, GR-U34 punkt 12).
+ */
+export const enighetenVises = (u: Utledning, spor: Spor): ReturnType<typeof enighetensVirkning> =>
+  visesSomBortfalt(u, spor)
+    ? u.bortfalt[spor].enighet && 'uten_virkning'
+    : enighetensVirkning(u, spor);

@@ -3,6 +3,7 @@
  * Handlingen går rett til brevkontrollen, som sier hva som trekkes og at trekket er et avkall, og
  * brevet er teksten kjernen lager. Etter trekket tilbyr sporet ingen handling.
  */
+import { erTrukket } from '#lib/kjernesak/kontekst.svelte.ts';
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
@@ -68,15 +69,14 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     expect(screen.getByRole('link', { name: 'Tilbake til saken' })).toBeTruthy();
     await sendBrevet('Send til byggherren');
     await tilbakeTilSaken();
-    expect(kjernesak.utledning?.spor.forhold.trukket).toBe(true);
-    // Etter trekket tilbys ingen handling i sporet (forventet resultat 2 i #2013). Kjernen tilbyr
+    expect(erTrukket(kjernesak.utledning!, 'forhold')).toBe(true);
+    // Etter trekket kan forholdet påberopes på nytt (OV-U144 punkt 3). Kjernen tilbyr
     // fortsatt korrigeringen av datoen i påberopelsen (MM-U59 punkt 10), som står ved datoen.
     const { tilbudt, rader } = handlingeneISporet(kjernesak, 'forhold');
-    expect(tilbudt.filter((n) => !n.startsWith('korrigere:'))).toEqual([]);
-    expect(rader).toEqual([]);
+    expect(tilbudt.filter((n) => !n.startsWith('korrigere:'))).toEqual(['krav:forhold']);
+    expect(rader).toEqual(['krav:forhold']);
     const siden = within(screen.getByRole('main'));
     expect(siden.queryByRole('button', { name: /^Trekk saken/ })).toBeNull();
-    expect(siden.queryByRole('button', { name: 'Oppdater påberopelse' })).toBeNull();
     expect(siden.queryByRole('button', { name: /^Godta/ })).toBeNull();
     // Etter trekket kommer det ingen krav i saken, så tomtilstanden sier ikke «ennå».
     expect(
@@ -84,7 +84,7 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     ).toBeTruthy();
   });
 
-  it('«Trekk kravet» etter byggherrens svar sier at avkallet gjelder hele kravet, også det byggherren har godkjent, og etter trekket tilbys ingen handling i vederlaget (KA-U51 punkt 1, D-6 i BF-44)', async () => {
+  it('«Trekk kravet» etter byggherrens svar sier at avkallet gjelder hele kravet, også det byggherren har godkjent, og etter trekket tilbys bare et nytt krav og varslene i vederlaget (KA-U51 punkt 1, OV-U144, D-6 i BF-44)', async () => {
     const { kjernesak } = await aapneSaken('te-har-mottatt-svaret', 'vederlag');
     await fireEvent.click(screen.getByRole('button', { name: /^Trekk kravet/ }));
     const virkningen = screen
@@ -99,8 +99,12 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     expect(document.body.textContent).toMatch(/Trekket er avkall på dette kravet/);
     await sendBrevet('Send til byggherren');
     await tilbakeTilSaken();
-    expect(kjernesak.utledning?.spor.vederlag.trukket).toBe(true);
-    expect(handlingeneISporet(kjernesak, 'vederlag')).toEqual({ tilbudt: [], rader: [] });
+    expect(erTrukket(kjernesak.utledning!, 'vederlag')).toBe(true);
+    // Et nytt krav og et nytt varsel kan sendes i sporet (OV-U144 punkt 3).
+    const { tilbudt, rader } = handlingeneISporet(kjernesak, 'vederlag');
+    expect(tilbudt).toContain('krav:vederlag');
+    expect(rader).toContain('krav:vederlag');
+    for (const n of [...tilbudt, ...rader]) expect(n).toMatch(/^(krav|varsle|sende_varsel):/);
     const siden = within(screen.getByRole('main'));
     expect(siden.queryByRole('button', { name: /^Trekk kravet/ })).toBeNull();
     expect(siden.queryByRole('button', { name: 'Oppdater kravet' })).toBeNull();

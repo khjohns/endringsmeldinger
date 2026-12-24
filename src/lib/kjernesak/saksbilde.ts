@@ -5,6 +5,7 @@
  */
 
 import { sakstittelen } from '#kjerne/format/leser.ts';
+import { slikDenVises } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, Visning } from '#kjerne/utledning/visning.ts';
 import { SPOR, type Spor } from '#kjerne/typer.ts';
@@ -31,7 +32,7 @@ export interface Saksbilde {
  */
 export function akseptEtterFristen(u: Utledning, vist: Visning, spor: Spor): string | null {
   if (!vist.spor[spor].etiketter.includes('aksept_etter_akseptfristen')) return null;
-  const svar = u.spor[spor].enighet?.grunnlag.svar;
+  const svar = slikDenVises(u).spor[spor].enighet?.grunnlag.svar;
   return (svar && u.svar[svar]?.svar.akseptfrist) || null;
 }
 

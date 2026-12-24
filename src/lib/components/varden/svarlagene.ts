@@ -21,6 +21,7 @@ import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
 import { postenISvaret } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Avsnitt, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import { alleKravene } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Brevet, Brevref } from './lesing';
 
 /**
@@ -162,9 +163,11 @@ export function lageneISvaret(
     grunner.length + sporlag,
     ...svar.standpunkter.map((x) => plass.standpunkt(x.id).lag ?? 0)
   );
+  // Svaret står også når kravet er falt bort (OV-U144).
+  const kravene = alleKravene(u, svar.spor);
   // Påberopelsen gjelder et krav eller et varsel i sporet; brevet er det kravet eller varselet står i.
   const paaberopt = (gjelder: string) => {
-    const k = u.spor[svar.spor].krav.find((x) => x.id === gjelder);
+    const k = kravene.find((x) => x.id === gjelder);
     if (k) return brev(k.dokument);
     const h = u.journal.find(
       (x) => x.art === 'dokument' && x.dokument.utsagn.some((y) => y.id === gjelder)
@@ -190,7 +193,7 @@ export function lageneISvaret(
     };
   });
   // En innsigelse som rammer noen av kravpostene, men ikke alle, er ikke vilkår for hele laget (OV-U117).
-  const krav = u.spor[svar.spor].krav.find((k) => k.id === svar.gjelder);
+  const krav = kravene.find((k) => k.id === svar.gjelder);
   const poster = svar.spor === 'vederlag' && krav ? kravposterI(krav).map((p) => p.id) : [];
   for (const l of lagene) l.innsigelsene = innsigelseneI(l, innsigelsenI, svar.spor === 'vederlag');
   // VS-U119, VS-U120: innsigelsen mot varselet svaret ble lest med, står i laget sitt, og et senere

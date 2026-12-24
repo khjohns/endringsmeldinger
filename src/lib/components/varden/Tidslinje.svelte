@@ -10,8 +10,8 @@
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
-  import type { Varsellinje } from './varsellinjene';
-  import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl } from './tekster';
+  import type { Innsigelseslinje, Varsellinje } from './varsellinjene';
+  import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl, type Lenketekst } from './tekster';
 
   let {
     brev,
@@ -19,6 +19,7 @@
     utfylt = [],
     frister = [],
     varsler = [],
+    innsigelser = [],
     onles,
     tittel = TIDSLINJE.tittel,
     aapen = true,
@@ -32,6 +33,8 @@
     frister?: { noekkel: string; naar: string; hva: string; kilde: string; krevd: boolean }[];
     /** Varslene som er gitt, med brevet (U-3 i BF-52). */
     varsler?: Varsellinje[];
+    /** Innsigelsene som ikke står mot noen kravpost, med brevet. */
+    innsigelser?: Innsigelseslinje[];
     /**
      * Åpner brevet i tråden fra lenken ved et varsel, som lenken i datolinja i tråden: brevet
      * vises og lukkes ikke om det alt vises (`beholdFokus`).
@@ -46,10 +49,17 @@
     noekkel: string;
     naar: string;
     merke: 'oppgitt' | 'sendt' | 'registrert';
-    hva: string;
-    kilde: string;
+    /** Hva som skjedde, med brevet i setningen for en innsigelse. */
+    hva: string | (Lenketekst & { brev: Brevet });
+    kilde?: string;
     /** Arbeidet et varsel gjelder, under navnet. */
     arbeid?: string | null;
+    /** Det en innsigelse gjaldt da den ble fremsatt. */
+    gjaldt?: { etikett: string; navn: string } | null;
+    /** Hvorfor innsigelsen ikke står mot noen kravpost, med brevet det følger av. */
+    aarsaker?: (Lenketekst & { brev: Brevet })[];
+    /** Kravpostene byggherren ikke har tatt stilling til innsigelsen for (VS-U132). */
+    uavklart?: string | null;
     /** Brevet kilden lenker til. */
     brev?: Brevet;
   };
@@ -87,6 +97,20 @@
           brev: v.brev,
         })
       ),
+      ...innsigelser.map(
+        (i): Oppfoering => ({
+          noekkel: i.noekkel,
+          naar: i.naar,
+          merke: i.brev.art === 'registrert' ? 'registrert' : 'sendt',
+          hva: { ...VARSLENE.innsigelse(i.hjemmel), brev: i.brev },
+          gjaldt: VARSLENE.innsigelsenGjaldt(i.kravposter, i.arbeid),
+          aarsaker: i.aarsaker.map((a) => ({
+            ...VARSLENE.aarsaken(a.art, a.post),
+            brev: a.brev,
+          })),
+          uavklart: i.uavklartFor && VARSLENE.uavklartInnsigelse(i.uavklartFor),
+        })
+      ),
       ...brev.map(
         (b): Oppfoering => ({
           noekkel: b.id,
@@ -105,6 +129,13 @@
   const uid = $props.id();
   const fristene = $derived([...frister].sort((a, b) => a.naar.localeCompare(b.naar)));
 </script>
+
+{#snippet medBrevet({ foer, brev: b, etter }: Lenketekst & { brev: Brevet })}
+  {foer}
+  {#if onles && b.avsnitt}<button type="button" class="brevlenke" onclick={() => onles(b.id, true)}
+      >{VARSLENE.brev(b)}</button
+    >{:else}{VARSLENE.brev(b)}{/if}{etter}
+{/snippet}
 
 {#snippet fristliste()}
   {#if fristene.length}
@@ -140,19 +171,20 @@
               <span class="merke merke-{o.merke}" aria-hidden="true"></span>
               <div>
                 <p class="naar">{dato(o.naar)}</p>
-                <p class="hva">{o.hva}</p>
+                <p class="hva">
+                  {#if typeof o.hva === 'string'}{o.hva}{:else}{@render medBrevet(o.hva)}{/if}
+                </p>
                 {#if o.arbeid}<p class="arbeid">{o.arbeid}</p>{/if}
+                {#if o.gjaldt}<p class="arbeid">{o.gjaldt.etikett} <em>{o.gjaldt.navn}</em></p>{/if}
+                {#each o.aarsaker ?? [] as a, nr (nr)}<p class="kilde">
+                    {@render medBrevet(a)}
+                  </p>{/each}
+                {#if o.uavklart}<p class="kilde">{o.uavklart}</p>{/if}
                 {#if o.brev}
-                  {@const b = o.brev}
                   <p class="kilde">
-                    {o.kilde}
-                    {#if onles && b.avsnitt}<button
-                        type="button"
-                        class="brevlenke"
-                        onclick={() => onles(b.id, true)}>{VARSLENE.brev(b)}</button
-                      >{:else}{VARSLENE.brev(b)}{/if}
+                    {@render medBrevet({ foer: o.kilde ?? '', etter: '', brev: o.brev })}
                   </p>
-                {:else}
+                {:else if o.kilde}
                   <p class="kilde">{o.kilde}</p>
                 {/if}
               </div>

@@ -160,6 +160,7 @@ export function mappenTil(fil: string): string | null {
 /** Modulene reglene ikke kan nå. */
 const VISNING = [
   join(KJERNE, 'utledning', 'visning.ts'),
+  join(KJERNE, 'utledning', 'slikdenvises.ts'),
   join(KJERNE, 'utledning', 'buffer.ts'),
   join(KJERNE, 'utledning', 'rapport.ts'),
   join(KJERNE, 'utledning', 'kjedene.ts'),

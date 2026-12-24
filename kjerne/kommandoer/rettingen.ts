@@ -6,6 +6,7 @@
 
 import { dokumenterI, erRegistrert } from '../format/leser.ts';
 import { avvis, SPOR, type Avvisning, type Krav, type Spor, type Varselhjemmel } from '../typer.ts';
+import { beggeDelene, kraveneI, varsleneI } from '../utledning/bortfallet.ts';
 import type { Utledning } from '../utledning/typer.ts';
 
 /** Varselet eller kravet en retting gjelder, med hjemmelen for et varsel. */
@@ -19,11 +20,10 @@ export type DetSomRettes =
  * datoen i et krav sendt fra løsningen rettes ikke (punkt 15 og 18).
  */
 export function detSomRettes(u: Utledning, id: string): DetSomRettes | undefined {
-  for (const spor of SPOR) {
-    const s = u.spor[spor];
-    const krav = [...s.krav, ...s.kravUtenforRekken].find((k) => k.id === id);
+  for (const s of SPOR.flatMap((n) => beggeDelene(u, n))) {
+    const krav = kraveneI(s).find((k) => k.id === id);
     if (krav) return lagtTil(u).has(krav.dokument) ? { art: 'krav', element: krav } : undefined;
-    const varsel = [...Object.values(s.varsler), ...s.kravpostvarsler].find((v) => v?.id === id);
+    const varsel = varsleneI(s).find((v) => v.id === id);
     if (varsel)
       return lagtTil(u).has(varsel.dokument)
         ? { art: 'varsel', hjemmel: varsel.hjemmel, element: varsel }
@@ -34,10 +34,8 @@ export function detSomRettes(u: Utledning, id: string): DetSomRettes | undefined
 
 /** Varslene og kravene i sporet en retting kan gjelde, før forutsetningen (`detSomRettes`). */
 export const varsleneOgKraveneI = (s: Utledning['spor'][Spor]): Pick<Krav, 'id' | 'dokument'>[] => [
-  ...s.krav,
-  ...s.kravUtenforRekken,
-  ...Object.values(s.varsler).flatMap((v) => (v ? [v] : [])),
-  ...s.kravpostvarsler,
+  ...kraveneI(s),
+  ...varsleneI(s),
 ];
 
 /** Dokumentene lagt til som korrespondanse, én gang per utledning. */
@@ -55,7 +53,7 @@ function lagtTil(u: Utledning): ReadonlySet<string> {
 
 /**
  * Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): rettingen viser til et varsel
- * eller et krav TE har lagt til. Den godtas også i en sak lukket etter GR-U27 og i en KOE-sak en
+ * eller et krav TE har lagt til. Den godtas også i en avsluttet sak og i en KOE-sak en
  * endringsordre omfatter (punkt 24, EO-U49 punkt 68, D-8 i BF-50), så ingen av dem sperrer.
  */
 export function rettingen(gjelder: string, u: Utledning): Avvisning | null {

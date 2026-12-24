@@ -53,6 +53,10 @@
     letter-spacing: var(--sperring-24);
     color: var(--ink);
   }
+  h2:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
   .sporhode p {
     margin-top: var(--spacing-1);
     font-size: 14px;

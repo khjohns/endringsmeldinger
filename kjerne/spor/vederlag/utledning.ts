@@ -21,6 +21,7 @@ import {
 } from './format.ts';
 import type {
   Bakover,
+  FaltFoer,
   Kunnskapsopplysning,
   LestVarsel,
   Sporskontroller,
@@ -37,13 +38,7 @@ import {
   type Retting,
   type SakenPaaDagen,
 } from '../../utledning/rettingen.ts';
-import { kravversjonenPaaDagen } from '../../utledning/gjeldende.ts';
-import {
-  sisteStandpunktTilVarslene,
-  utenStandpunkterForanEldreKrav,
-  type StandpunktTilVarselet,
-  type VarselIEtEldreKrav,
-} from '../../frosset/standpunkt.ts';
+import { type VarselIEtEldreKrav } from '../../frosset/standpunkt.ts';
 import {
   posteneStrider,
   trekketStrider,
@@ -275,16 +270,6 @@ export function varseletPostenGjelder(
 }
 
 /**
- * VS-U121: om saken nå ikke har noe registrert varsel for kravposten `post` i kravet `k`
- * (`varseletForKravposten`). Skrivingen og visningen leser det herfra.
- */
-export const utenRegistrertVarselForPosten = (
-  u: UtledningForVarslene,
-  k: Krav,
-  post: string
-): boolean => varseletForKravposten(sakenNaa(u), k, post) === undefined;
-
-/**
  * VS-U87 punkt 22 og OV-U120: varselet for kravposten `post` i kravet `k`, slik saken på dagen `p`
  * har det: saken nå, eller saken på dagen et svar ble sendt (A2 og A3 i #2509, MM-U63). Viser en
  * versjon til et varsel (`varseletPostenGjelder`), er det varselet. Ellers er det kravversjonen i
@@ -489,7 +474,8 @@ function kontrollerKravpostvarslene(
       (v) => erKravpostvarselhjemmel(v.hjemmel) && bakover(k.id, v.id) && sendtFoerKravet(v, k)
     );
   krav.forEach((k, i) => {
-    const strid = kravpostvarseletStrider(k, krav.slice(0, i), foer(k), eldre(k));
+    const iRekken = krav.slice(0, i).filter((x) => bakover(k.id, x.id));
+    const strid = kravpostvarseletStrider(k, iRekken, foer(k), eldre(k));
     if (strid) ugyldig(k.id, strid);
   });
   // VS-U50 og VS-U114 gjelder også et krav lagt til utenfor rekken.
@@ -605,54 +591,6 @@ export const KONTROLLER_I_VEDERLAGET = {
 } satisfies Sporskontroller;
 
 /**
- * Byggherrens siste standpunkt til varselet for hver kravpost i `svarene` på vederlaget, valgt av
- * innsamleren (`svareneFoer`, #2750), og til varselet etter § 34.1.2 og § 34.1.3
- * (`sisteStandpunktTilVarslene`). Standpunktet i et svar foran et eldre krav som er varselet for
- * kravposten, regnes ikke (OV-U120). En påberopelse som sto mot varselet før en retting, står også
- * mot varselet etter den (MM-U64). Et standpunkt til en kravpost regnes bare når posten gjelder det
- * samme varselet i `svaretGjelder` som i kravversjonen standpunktet ble tatt til (VS-U96 punkt 7 og
- * 23). `svaretGjelder` er kravversjonen det nye svaret gjelder, ellers den som var gjeldende på dagen.
- */
-export function standpunkteneISvarene(
-  p: SakenPaaDagen,
-  svarene: readonly { s: Svar; dag: string; lagtTil: boolean; paaVarselet: boolean }[],
-  svaretGjelder?: string
-): StandpunktTilVarselet[] {
-  const u = p.saken;
-  const { krav, kravUtenforRekken } = u.spor.vederlag;
-  const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
-  // A3 i #2509.
-  const eldre = varslerIEldreKrav(p);
-  const vedSvaret = varslerIEldreKravVedSvarene(u);
-  const kravet =
-    krav.find((k) => k.id === svaretGjelder) ?? kravversjonenPaaDagen(p, 'vederlag') ?? undefined;
-  const gjelderSammeVarsel = (s: Svar, q: Standpunkt): boolean => {
-    if (q.art !== 'rettidighet' || !erKravpostvarselhjemmel(q.hjemmel)) return true;
-    const besvart = krav.find((k) => k.id === s.gjelder);
-    if (!kravet || !besvart || besvart === kravet) return true;
-    const [da, naa] = [besvart, kravet].map((k) => varseletForKravposten(p, k, q.gjelder));
-    return da === undefined || naa === undefined || da === naa;
-  };
-  return sisteStandpunktTilVarslene(
-    svarene.map((x) => {
-      const s = utenStandpunkterForanEldreKrav(x.s, eldre, plass, vedSvaret[x.s.id]);
-      return {
-        ...x,
-        paaKravet: x.s.gjelder === kravet?.id,
-        s: { ...s, standpunkter: s.standpunkter.filter((q) => gjelderSammeVarsel(x.s, q)) },
-      };
-    }),
-    // VS-U77 punkt 34: også en kravpost som er trukket i en senere versjon, for et svar på en
-    // eldre versjon (OV-U103). Kravposten har samme id i alle versjonene.
-    [
-      ...new Map(
-        [...kravUtenforRekken, ...krav].flatMap(kravposterI).map((p) => [p.id, p])
-      ).values(),
-    ]
-  );
-}
-
-/**
  * VS-U86 punkt 14 (VS-U82): det egne utsagnet om kunnskapsdatoen viser bakover til varselet etter
  * § 34.1.3 eller til et vederlagskrav med posten etter annet ledd. Datoen i vederlagskravet står
  * bare i den første versjonen som krever posten (D-2 i BF-48, VS-U85).
@@ -663,6 +601,7 @@ export function kontrollerKunnskapsdatoene(
   varsler: readonly LestVarsel[],
   kravMedUten: Map<string, Krav>,
   bakover: Bakover,
+  faltFoer: FaltFoer,
   ugyldig: Ugyldig
 ): void {
   const etter3413 = new Set(varsler.filter((v) => v.hjemmel === '34.1.3').map((v) => v.id));
@@ -677,9 +616,11 @@ export function kontrollerKunnskapsdatoene(
         'opplysningen om kunnskapsdatoen viser ikke til et varsel etter § 34.1.3 før den'
       );
   }
-  const foerste = vederlag.krav.find(harProduktivitetspost);
+  // OV-U144 punkt 3: kravet som var falt bort da `k` ble sendt, er ikke det første.
+  const foerste = (k: Krav) =>
+    vederlag.krav.find((x) => harProduktivitetspost(x) && (x === k || !faltFoer(k.id, x.id)));
   for (const k of vederlag.krav)
-    if (k !== foerste && kunnskapsdatoIKravet(k) !== undefined)
+    if (kunnskapsdatoIKravet(k) !== undefined && k !== foerste(k))
       ugyldig(
         k.id,
         'kunnskapsdatoen etter § 34.1.3 står i en kravversjon som ikke er den første med posten etter annet ledd'

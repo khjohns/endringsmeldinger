@@ -8,6 +8,7 @@
   angitt (U-9).
 -->
 <script lang="ts">
+  import { akseptfristen, brevtraaden, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
@@ -26,7 +27,6 @@
   } from './lesing';
   import { FRISTEN, dagensDato, kalenderdager } from './tekster';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
-  import { akseptfristen, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
   import { erUbesvart } from '#kjerne/spor/frist/frysing.ts';
 
   let {
@@ -52,22 +52,24 @@
     levering,
     vedleggslevering,
   }: Sideprops = $props();
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(slikDenVises(u));
 
   const alle = $derived(brevene(u));
   const traad = $derived(brevITraaden(alle, 'frist'));
   const k = $derived(kravetOgSvaretIFristen(u, alle));
   const dagene = $derived(kravdagene(u));
   const akseptfrist = $derived(akseptfristen(u, 'frist'));
-  const varsel = $derived(u.spor.frist.varsler['33.4'] ?? null);
+  const varsel = $derived(saken.spor.frist.varsler['33.4'] ?? null);
   // Forespørselen etter punkt 33.6.2 som ikke er besvart, med brevet den står i (U-9, D-10, OV-U109).
   const foresporsel = $derived.by(() => {
-    const f = u.spor.frist.foresporsler.findLast(erUbesvart);
+    const f = saken.spor.frist.foresporsler.findLast(erUbesvart);
     return f ? brevMedUtsagn(u, f.foresporsel) : null;
   });
   // Forespørslene sendt etter et krav om dager, med brevet kravet står i (U-8 i BF-47, OV-U111).
   const kravFoer = $derived(
     new Map(
-      u.spor.frist.foresporsler.flatMap(({ foresporsel, kravFoer }) => {
+      saken.spor.frist.foresporsler.flatMap(({ foresporsel, kravFoer }) => {
         const b = kravFoer === null ? null : brevMedUtsagn(u, foresporsel);
         return b ? [[b.id, brevMedUtsagn(u, kravFoer!)] as const] : [];
       })

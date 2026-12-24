@@ -295,7 +295,7 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
     await fireEvent.click(graving);
     expect(
       screen.getByText(
-        'Brevet sier at varselet for P1 ble gitt i brev 3. Gjør byggherren gjeldende i svaret på det varselet at det kom for sent, står det bare mot kravpostene som gjelder varselet.'
+        'Brevet sier at varselet for P1 ble gitt i brev 3. Gjør byggherren gjeldende i svaret på det varselet at totalentreprenøren ikke varslet før arbeidet ble igangsatt, står det bare mot kravpostene som gjelder varselet.'
       )
     ).toBeTruthy();
     await fireEvent.click(ingen);

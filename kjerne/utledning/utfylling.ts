@@ -11,7 +11,6 @@ import {
   type Domenehendelse,
   erKravpostvarselhjemmel,
   erVarselhjemmel,
-  type Krav,
   KRAVSPOR,
   type Spor,
   SPOR,
@@ -20,6 +19,7 @@ import {
   VARSELSPOR,
   erKravspor,
 } from '../typer.ts';
+import { del } from './bortfallet.ts';
 import { sakenNaa } from './rettingen.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { datoenDetBleSendt, datoenSomGjelder, kunnskapsdatoenSendtTil } from './dagene.ts';
@@ -74,26 +74,53 @@ export function settAnnetVarsel(
     b.gjaldtEtAnnetVarsel = b.svar.standpunkter.filter(annet(b.svar)).map((p) => p.id);
 }
 
-/** Varslene, forespørslene, gjeldende krav og svar, og om sporet er trukket. */
-export function fyllSporene(
+/**
+ * OV-U144: sporene delt i det som står, og det som er falt bort (`falt`), med varslene, forespørslene og
+ * gjeldende krav og svar i hver del.
+ */
+export function delSporene(
+  sporene: Record<Spor, Sporutledning>,
+  falt: ReadonlyMap<string, unknown>,
+  varsler: readonly LestVarsel[],
+  foresporsler: readonly ForesporselOgSvar[]
+): { staar: Record<Spor, Sporutledning>; bortfalt: Record<Spor, Sporutledning> } {
+  const staar = { ...sporene };
+  const bortfalt = { ...sporene };
+  for (const n of SPOR) ({ staar: staar[n], bortfalt: bortfalt[n] } = del(sporene[n], falt));
+  for (const [delen, med] of [
+    [staar, false],
+    [bortfalt, true],
+  ] as const)
+    fyllSporene(
+      delen,
+      varsler.filter((v) => falt.has(v.id) === med),
+      foresporsler.filter((f) => falt.has(f.foresporsel) === med)
+    );
+  return { staar, bortfalt };
+}
+
+/** Varslene, forespørslene og gjeldende krav og svar. */
+function fyllSporene(
   spor: Record<Spor, Sporutledning>,
   varsler: readonly LestVarsel[],
-  besvart: ForesporselOgSvar[],
-  trekk: readonly Utsagn<'trekk'>[],
-  alleKrav: Map<string, Krav>
+  besvart: ForesporselOgSvar[]
 ): void {
-  for (const v of varsler)
-    if (erKravpostvarselhjemmel(v.hjemmel)) spor[VARSELSPOR[v.hjemmel]].kravpostvarsler.push(v);
-    else spor[VARSELSPOR[v.hjemmel]].varsler[v.hjemmel] = v;
+  for (const v of varsler) {
+    const s = spor[VARSELSPOR[v.hjemmel]];
+    if (erKravpostvarselhjemmel(v.hjemmel)) s.kravpostvarsler.push(v);
+    else {
+      const forrige = s.varsler[v.hjemmel];
+      if (forrige) s.tidligereVarsler.push(forrige);
+      s.varsler[v.hjemmel] = v;
+    }
+  }
   spor.frist.foresporsler = besvart;
   for (const n of SPOR) {
     const sp = spor[n];
     sp.gjeldendeKrav = sp.krav.at(-1) ?? null;
     sp.sisteSvar = sisteSvaret(sp.krav, sp.svar);
     sp.gjeldendeSvar = sp.sisteSvar?.gjelder === sp.gjeldendeKrav?.id ? sp.sisteSvar : null;
-    sp.trukket = trekk.some((t) => alleKrav.get(t.gjelder)?.spor === n);
   }
-  for (const n of KRAVSPOR) spor[n].trukket ||= spor.forhold.trukket;
 }
 
 export function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Svarberegning> {
@@ -207,9 +234,14 @@ export function settEnighetene(
   const aksepten = new Map(aksepter.map((a) => [a.gjelder, a]));
   const enighetOm = (s: Svar): Enighet | null => {
     const aksept = aksepten.get(s.id);
-    if (aksept) return { grunnlag: enighetsgrunnlag(s, 'aksept'), holder: hendelsen(aksept.id) };
+    if (aksept)
+      return {
+        grunnlag: enighetsgrunnlag(s, 'aksept'),
+        holder: hendelsen(aksept.id),
+        aksept: aksept.id,
+      };
     if (s.beslutningsgrunnlag.sammenfall)
-      return { grunnlag: enighetsgrunnlag(s, 'sammenfall'), holder: s.id };
+      return { grunnlag: enighetsgrunnlag(s, 'sammenfall'), holder: s.id, aksept: null };
     return null;
   };
   for (const n of SPOR) {
@@ -227,19 +259,23 @@ export function settEnighetene(
  * forholdet. Venter forholdet på svar på en ny versjon, forblir det subsidiært
  * til svaret på påberopelsen som sist gjaldt: svaret på den seneste besvarte versjonen i
  * kravkjeden, fra og med versjonen det ble regnet mot, også når det svaret er
- * revidert. Relasjonen leses av `påberopelse` og kravkjeden, ikke av rekkefølgen.
+ * revidert. Relasjonen leses av `påberopelse` og kravkjeden, ikke av rekkefølgen. Et krav kan være
+ * falt bort når påberopelsen svaret gjaldt, står (`staaende`, OV-U144).
  */
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
+  staaende: Sporutledning,
   svar: Record<string, Svarberegning>
 ): void {
-  const gSvar = spor.forhold.gjeldendeSvar;
-  const paaberopelseskjede = spor.forhold.krav;
   for (const n of KRAVSPOR) {
     const { sisteSvar } = spor[n];
+    const gjaldtDetStaaende = staaende.krav.some((k) => k.id === sisteSvar?.paaberopelse);
+    const forhold = gjaldtDetStaaende || !spor.forhold.krav.length ? staaende : spor.forhold;
+    const gSvar = forhold.gjeldendeSvar;
+    const paaberopelseskjede = forhold.krav;
     const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);
     const kilde =
-      gSvar ?? (fra < 0 ? null : sisteSvaret(paaberopelseskjede.slice(fra), spor.forhold.svar));
+      gSvar ?? (fra < 0 ? null : sisteSvaret(paaberopelseskjede.slice(fra), forhold.svar));
     spor[n].subsidiaer = kilde
       ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
       : [];
