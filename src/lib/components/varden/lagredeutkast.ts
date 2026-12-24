@@ -31,8 +31,16 @@ type LestUtkast<T> =
 export interface Utkastlager<T extends { id: string }> {
   /** Utkastene som er lagret, det sist endrede først. */
   les(): LestUtkast<T>[];
-  /** Lagrer det som er endret, og fjerner det som ikke er med lenger. */
-  lagre(utkastene: readonly T[]): void;
+  /**
+   * Lagrer det som er endret, og fjerner det som ikke er med lenger. Et utkast en annen fane også
+   * kan ha, lagres bare når `kan` sier at denne fanen har det.
+   */
+  lagre(utkastene: readonly T[], kan?: (id: string) => boolean): void;
+  /**
+   * Ber om utkastet, så bare én fane om gangen endrer det. `naar` får `false` når en annen fane har
+   * det, og `true` når denne fanen får det. Gir funksjonen som gir det fra seg.
+   */
+  hold(id: string, naar: (min: boolean) => void): () => void;
   /** Fjerner et utkast fra en annen form. */
   fjern(id: string): void;
   /** Utkastet står lagret til `fjern` kalles, også når det ikke er med i `lagre`. */
@@ -127,13 +135,13 @@ export function utkastlager<T extends { id: string }>(
     }
   }
 
-  function lagre(utkastene: readonly T[]) {
+  function lagre(utkastene: readonly T[], kan: (id: string) => boolean = () => true) {
     const staar = new Set(utkastene.map((x) => x.id));
     for (const id of [...sist.keys()]) if (!staar.has(id)) fjern(id);
     for (const utkast of utkastene) {
       const tekst = JSON.stringify(utkast);
       const forrige = sist.get(utkast.id);
-      if (forrige === tekst) continue;
+      if (forrige === tekst || (forrige !== undefined && !kan(utkast.id))) continue;
       try {
         if (!erInnlogget()) return;
         // Sendt eller forkastet i en annen fane.
@@ -165,6 +173,34 @@ export function utkastlager<T extends { id: string }>(
     return () => removeEventListener('storage', endret);
   }
 
+  function hold(id: string, naar: (min: boolean) => void) {
+    // En nettleser uten låser, eller en side uten https, har utkastet i alle fanene.
+    if (!navigator.locks) {
+      naar(true);
+      return () => {};
+    }
+    const avbryt = new AbortController();
+    let slipp = () => {};
+    const faatt = () => {
+      if (avbryt.signal.aborted) return;
+      naar(true);
+      return new Promise<void>((ferdig) => (slipp = ferdig));
+    };
+    const { locks } = navigator;
+    void locks
+      .request(prefiks + id, { ifAvailable: true }, (laas) => {
+        if (laas) return faatt();
+        if (avbryt.signal.aborted) return;
+        naar(false);
+        void locks.request(prefiks + id, { signal: avbryt.signal }, faatt).catch(() => {});
+      })
+      .catch(() => {});
+    return () => {
+      avbryt.abort();
+      slipp();
+    };
+  }
+
   function nyere(id: string): T | null {
     try {
       const lagret = tolk(localStorage.getItem(prefiks + id));
@@ -175,7 +211,7 @@ export function utkastlager<T extends { id: string }>(
     }
   }
 
-  return { les, lagre, fjern, behold: (id) => void sist.delete(id), foelg, nyere };
+  return { les, lagre, fjern, behold: (id) => void sist.delete(id), foelg, hold, nyere };
 }
 
 function tolk(tekst: string | null): Lagret | null {

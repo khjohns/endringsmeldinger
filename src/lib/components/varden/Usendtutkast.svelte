@@ -20,7 +20,8 @@
     tekstene: readonly Usendttekst[];
     /** Får fokus når skjemaet forsvinner under parten. */
     element?: HTMLElement | null;
-    onforkast: () => void;
+    /** Uten den kan ikke utkastet forkastes her. */
+    onforkast?: () => void;
   } = $props();
   const uid = $props.id();
 </script>
@@ -47,7 +48,9 @@
       </dl>
     </div>
   {/if}
-  <div><Forkastutkast tekst={USENDT.forkast} {onforkast} /></div>
+  {#if onforkast}
+    <div><Forkastutkast tekst={USENDT.forkast} {onforkast} /></div>
+  {/if}
 </section>
 
 <style>

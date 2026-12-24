@@ -2,7 +2,7 @@
  * Utkastene står i saken etter en ny lasting. Forventningene er de fem resultatene i #3465, U-9 i BF-55 og
  * svar 2 i #3344. En ny lasting er en ny saksvisning mot den samme saken og nettleserlagringen.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import { finnForloep, lagDemosak, type Demosak } from '#lib/kjernesak/demosak.ts';
@@ -51,9 +51,6 @@ const skriv = (navn: string | RegExp, value: string) =>
   fireEvent.input(screen.getByLabelText(navn), { target: { value } });
 const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio', { name: navn }));
 const FORTSETT = 'Fortsett utkastet';
-/** jsdom gir ikke egenskapen `inert` videre som attributt. */
-const sperret = (el: HTMLElement): boolean =>
-  el.inert || (el.parentElement !== null && sperret(el.parentElement));
 const harUtkast = () => screen.queryByRole('button', { name: FORTSETT }) !== null;
 
 async function fyllUtKravet() {
@@ -114,25 +111,91 @@ describe('etter en ny lasting', () => {
   });
 });
 
-it('utkastet som er åpent i to faner, får det som er skrevet i den andre', async () => {
-  const d = demoen();
-  await aapne(fraDemoen(d, 'TE'), 'vederlag');
-  await fyllUtKravet();
-  await waitFor(() => expect(Object.keys(localStorage)).toHaveLength(2));
-  const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
-  const newValue = localStorage.getItem(key)!.replaceAll('Riving', 'Riving av vegg');
-  localStorage.setItem(key, newValue);
-  // Fanen parten skriver i, får ikke teksten fra den andre.
-  const harFokus = vi.spyOn(document, 'hasFocus').mockReturnValue(true);
-  dispatchEvent(new StorageEvent('storage', { key, newValue }));
-  await new Promise((ferdig) => setTimeout(ferdig, 20));
-  expect(screen.queryAllByText(/Riving av vegg/)).toEqual([]);
-  harFokus.mockReturnValue(false);
-  dispatchEvent(new StorageEvent('storage', { key, newValue }));
-  expect(await screen.findAllByText(/Riving av vegg/)).not.toEqual([]);
-  localStorage.removeItem(key);
-  dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
-  await waitFor(() => expect(screen.queryAllByText(/Riving av vegg/)).toEqual([]));
+describe('utkastet i to faner', () => {
+  /** Låsene i nettleseren. En lås som er opptatt, gis når `slipp` kalles. */
+  function medLaaser(opptatt: boolean) {
+    let gi = () => {};
+    let ledig = !opptatt;
+    vi.stubGlobal('navigator', {
+      ...navigator,
+      locks: {
+        request: async (
+          _n: string,
+          v: LockOptions,
+          faatt: (l: unknown) => Promise<void> | void
+        ) => {
+          if (ledig) return faatt({});
+          if (v.ifAvailable) return faatt(null);
+          await new Promise<void>((r) => (gi = r));
+          return faatt({});
+        },
+      },
+    });
+    return { slipp: () => ((ledig = true), gi()), ta: () => (ledig = false) };
+  }
+  const noekkelen = () =>
+    waitFor(() => {
+      const n = Object.keys(localStorage).find((x) => x.startsWith('sak:utkast:'));
+      expect(n).toBeDefined();
+      return n!;
+    });
+  const iDenAndre = (key: string, endre: (tekst: string) => string) => {
+    const newValue = endre(localStorage.getItem(key)!);
+    localStorage.setItem(key, newValue);
+    dispatchEvent(new StorageEvent('storage', { key, newValue }));
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('endres bare i én av gangen, og står med det siste når den andre er ferdig', async () => {
+    const laasen = medLaaser(false);
+    const d = demoen();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    const key = await noekkelen();
+    cleanup();
+    laasen.ta();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await trykk(FORTSETT);
+    expect(await screen.findByText(USENDT.annenFane)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Forkast utkast' })).toBeNull();
+    iDenAndre(key, (t) => t.replaceAll('Riving', 'Riving av vegg'));
+    expect(await screen.findByText('Riving av vegg')).toBeVisible();
+    laasen.slipp();
+    const krevd = await screen.findByRole('region', { name: /Vederlagsjustering.*pkt\./ });
+    expect(krevd).toHaveTextContent(/Riving av vegg/);
+    expect(screen.queryByText(USENDT.annenFane)).toBeNull();
+  });
+
+  it('er borte når den andre har sendt eller forkastet det', async () => {
+    const laasen = medLaaser(false);
+    const d = demoen();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    const key = await noekkelen();
+    cleanup();
+    laasen.ta();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    expect(harUtkast()).toBe(true);
+    localStorage.removeItem(key);
+    dispatchEvent(new StorageEvent('storage', { key, newValue: null }));
+    await waitFor(() => expect(harUtkast()).toBe(false));
+  });
+
+  it('lagres ikke av fanen som ikke har det, når saken er endret der', async () => {
+    const laasen = medLaaser(false);
+    const d = demoen();
+    await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    await fyllUtKravet();
+    const key = await noekkelen();
+    cleanup();
+    laasen.ta();
+    const kjernesak = await aapne(fraDemoen(d, 'TE'), 'vederlag');
+    const sto = localStorage.getItem(key);
+    await trykk(FORTSETT);
+    await kjernesak.last();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(localStorage.getItem(key)).toBe(sto);
+  });
 });
 
 it('vedlegget slettes ikke når et utkast forkastes i en fane og et annet utkast i den andre fanen har det', async () => {
@@ -185,7 +248,7 @@ it('et utkast med ødelagt innhold hindrer ikke saken i å åpne', async () => {
   }
 });
 
-it('en opplasting går i sin egen fane, også når utkastet er åpent i en annen', async () => {
+it('en opplasting som går, lagres ikke med utkastet', async () => {
   const d = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', 'TE');
   let ferdig = () => {};
   const lastOppVedlegg: Oppsett['lastOppVedlegg'] = async (sak, fil) => {
@@ -205,96 +268,8 @@ it('en opplasting går i sin egen fane, også når utkastet er åpent i en annen
   await screen.findByText(/eposten\.pdf/);
   await new Promise((r) => setTimeout(r, 20));
   expect(localStorage.getItem(key)).not.toMatch(/eposten/);
-  // Den andre fanen har lagret utkastet, uten opplastingen.
-  vi.spyOn(document, 'hasFocus').mockReturnValue(false);
-  dispatchEvent(new StorageEvent('storage', { key, newValue: localStorage.getItem(key) }));
-  await new Promise((r) => setTimeout(r, 20));
-  expect(screen.getByText(/eposten\.pdf/)).toBeVisible();
   ferdig();
   await waitFor(() => expect(localStorage.getItem(key)).toMatch(/eposten/));
-});
-
-describe('når utkastet endres i en annen fane mens brevkontrollen er åpen', () => {
-  async function medBrevkontrollen(lagSend = (d: Demosak): Oppsett['send'] => d.send) {
-    const d = demoen();
-    const kjernesak = await aapne(fraDemoen(d, 'TE', lagSend(d)), 'vederlag');
-    await fyllUtKravet();
-    await trykk(HOVEDLINJER.seBrevet);
-    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
-    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
-    const endre = () => {
-      const newValue = localStorage.getItem(key)!.replaceAll('Riving', 'Riving av vegg');
-      localStorage.setItem(key, newValue);
-      dispatchEvent(new StorageEvent('storage', { key, newValue }));
-    };
-    return { kjernesak, endre };
-  }
-
-  it('går totalentreprenøren tilbake til skjemaet med det nye', async () => {
-    const { endre } = await medBrevkontrollen();
-    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
-    endre();
-    const krevd = await screen.findByRole('region', { name: /Vederlagsjustering.*pkt\./ });
-    expect(krevd).toHaveTextContent(/Riving av vegg/);
-  });
-
-  it('står det nye som et utkast når brevet er sendt fra fanen som hadde fokus', async () => {
-    const { kjernesak, endre } = await medBrevkontrollen();
-    vi.spyOn(document, 'hasFocus').mockReturnValue(true);
-    endre();
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
-    await trykk('Send til byggherren');
-    await screen.findByText('Brevet er sendt til byggherren.');
-    expect(JSON.stringify(kjernesak.journal.at(-1)!.data)).not.toMatch(/Riving av vegg/);
-    await waitFor(() => expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/));
-    await trykk('Tilbake til saken');
-    expect(harUtkast()).toBe(true);
-  });
-
-  it('står det nye også når det første forsøket ble avvist mens det ble skrevet', async () => {
-    let avvis: (feil: Error) => void = () => {};
-    let forsoek = 0;
-    const { endre } = await medBrevkontrollen((d) => async (...a) => {
-      if (++forsoek === 1) await new Promise((_, nei) => (avvis = nei));
-      return d.send!(...a);
-    });
-    const send = async () => {
-      await fireEvent.click(
-        await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-      );
-      await trykk('Send til byggherren');
-    };
-    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
-    await send();
-    endre();
-    avvis(new ApiError(403, 'Ingen tilgang.'));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Send til byggherren' })).toBeEnabled()
-    );
-    const kontrollert = screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
-    if (!(kontrollert as HTMLInputElement).checked) await fireEvent.click(kontrollert);
-    await trykk('Send til byggherren');
-    await screen.findByText('Brevet er sendt til byggherren.');
-    await trykk('Tilbake til saken');
-    expect(harUtkast()).toBe(true);
-    expect(JSON.stringify(localStorage)).toMatch(/Riving av vegg/);
-  });
-
-  it('kommer det nye med til skjemaet når utfallet av sendingen er usikkert', async () => {
-    const { kjernesak, endre } = await medBrevkontrollen(() => async () => {
-      throw new ApiError(0, NETTFEIL);
-    });
-    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
-    await trykk('Send til byggherren');
-    await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
-    endre();
-    expect(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeVisible();
-    await fireEvent.click(screen.getByRole('button', { name: /^Vederlagsjustering/ }));
-    await trykk(FORTSETT);
-    const krevd = await screen.findByRole('region', { name: /Vederlagsjustering.*pkt\./ });
-    expect(krevd).toHaveTextContent(/Riving av vegg/);
-  });
 });
 
 it('utkastet følger ikke med når parten får den andre kontraktssiden i den åpne siden', async () => {
@@ -355,7 +330,7 @@ describe('et utkast som er sendt, er borte', () => {
     await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
     const paaNytt = await aapne(fraDemoen(d, 'TE'), 'vederlag');
     expect(paaNytt.versjon).toBe(foer + 2);
-    expect(harUtkast()).toBe(false);
+    await waitFor(() => expect(harUtkast()).toBe(false));
   });
 
   it.each([
@@ -372,8 +347,46 @@ describe('et utkast som er sendt, er borte', () => {
     await sendBrevet();
     await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
-    expect(harUtkast()).toBe(!lagres);
+    await waitFor(() => expect(harUtkast()).toBe(!lagres));
   });
+});
+
+it('utkastet står når en kollega har sendt et likt brev, og det egne ikke kom fram', async () => {
+  const d = demoen();
+  let kollegaen = async () => {};
+  const faller: Oppsett['send'] = async (sak, versjon, _id, kommando, prosjekt) => {
+    kollegaen = async () =>
+      void (await d.send!(sak, versjon, crypto.randomUUID(), kommando, prosjekt));
+    throw new ApiError(0, NETTFEIL);
+  };
+  const kjernesak = await aapne(fraDemoen(d, 'TE', faller), 'vederlag');
+  await fyllUtKravet();
+  await sendBrevet();
+  await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+  await kollegaen();
+  await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  await trykk(FORTSETT);
+  await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/sendes/));
+});
+
+it('utkastet står med det nye når parten har endret det etter en sending som var lagret', async () => {
+  const d = demoen();
+  const uteblir: Oppsett['send'] = async (...a) => {
+    await d.send(...a);
+    throw new ApiError(0, NETTFEIL);
+  };
+  const kjernesak = await aapne(fraDemoen(d, 'TE', uteblir), 'vederlag');
+  await fyllUtKravet();
+  await sendBrevet();
+  await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
+  const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+  const lagret = JSON.parse(localStorage.getItem(key)!);
+  lagret.utkast.valg.forbehold = 'Vi tar forbehold om omfanget.';
+  localStorage.setItem(key, JSON.stringify(lagret));
+  await aapne(fraDemoen(d, 'TE'), 'vederlag');
+  await trykk(FORTSETT);
+  await waitFor(() => expect(JSON.stringify(localStorage)).not.toMatch(/sendes/));
+  expect(JSON.stringify(localStorage)).toMatch(/forbehold om omfanget/);
 });
 
 describe('når det første forsøket ble lagret etter en ny lasting', () => {
@@ -421,7 +434,7 @@ describe('når det første forsøket ble lagret etter en ny lasting', () => {
     await sendBrevet();
     await waitFor(() => expect(kjernesak.feil).not.toBeNull());
     await aapne(fraDemoen(d, 'TE'), 'vederlag');
-    expect(harUtkast()).toBe(false);
+    await waitFor(() => expect(harUtkast()).toBe(false));
   });
 });
 
@@ -480,59 +493,6 @@ describe('byggherrens svar når kravet er endret mens siden var lukket (U-9 i BF
     await fireEvent.click(hele());
     await aapne(oppsett(nyttKrav), 'vederlag');
     await trykk(FORTSETT);
-    expect(hele()).toBeChecked();
-  });
-
-  /** Utkastet slik fanen med `journal` lagrer det når byggherren velger «Hele». */
-  async function heleIFanenMed(journal: typeof medVederlag) {
-    localStorage.clear();
-    await aapne(oppsett(journal), 'vederlag');
-    await trykk('Svar på kravet');
-    await fireEvent.click(hele());
-    return waitFor(() => {
-      const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
-      const newValue = localStorage.getItem(key)!;
-      expect(newValue).toMatch(/"beloep":"hele"/);
-      return { key, newValue };
-    });
-  }
-
-  it('må byggherren velge «Hele» på nytt når det er valgt i en fane med det gamle kravet', async () => {
-    const fraGammelFane = await heleIFanenMed(medVederlag);
-    await aapne(oppsett(nyttKrav), 'vederlag');
-    await trykk(FORTSETT);
-    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
-    dispatchEvent(new StorageEvent('storage', fraGammelFane));
-    await waitFor(() => expect(localStorage.getItem(fraGammelFane.key)).not.toMatch(/"hele"/));
-    expect(hele()).not.toBeChecked();
-    expect(screen.getByText(/siden du begynte på svaret/)).toBeVisible();
-  });
-
-  it('henter en fane med det gamle kravet saken når svaret på det nye kommer fra en annen fane', async () => {
-    const fraNyFane = await heleIFanenMed(nyttKrav);
-    localStorage.clear();
-    let journal = medVederlag;
-    let hentes = async () => {};
-    const gammel = {
-      ...oppsett(medVederlag),
-      hent: async (...a: Parameters<NonNullable<Oppsett['hent']>>) => {
-        await hentes();
-        return oppsett(journal).hent!(...a);
-      },
-    };
-    await aapne(gammel, 'vederlag');
-    localStorage.setItem(fraNyFane.key, fraNyFane.newValue);
-    vi.spyOn(document, 'hasFocus').mockReturnValue(false);
-    let hentet = () => {};
-    hentes = () => new Promise<void>((r) => (hentet = r));
-    dispatchEvent(new StorageEvent('storage', fraNyFane));
-    await trykk(FORTSETT);
-    // Før saken er hentet, kan svaret ikke endres her, og utkastet er urørt.
-    expect(sperret(hele())).toBe(true);
-    expect(localStorage.getItem(fraNyFane.key)).toMatch(/"beloep":"hele"/);
-    journal = nyttKrav;
-    hentet();
-    await waitFor(() => expect(sperret(hele())).toBe(false));
     expect(hele()).toBeChecked();
   });
 });

@@ -346,7 +346,11 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
     };
   };
 
-  const send: typeof sendKommando = async (_sak, forventet, _kommandoId, kommando) => {
+  /** Svaret på hver kommando som er lagret, som kvitteringen i basen. */
+  const kvitteringene = new Map<string, Awaited<ReturnType<typeof sendKommando>>>();
+  const send: typeof sendKommando = async (_sak, forventet, kommandoId, kommando) => {
+    const kvittering = kvitteringene.get(kommandoId);
+    if (kvittering) return kvittering;
     const naa = rader.at(-1)?.versjon ?? 0;
     if (naa !== forventet)
       throw new ApiError(409, 'Saken er endret siden den ble lastet.', {
@@ -377,11 +381,13 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
         message: utfall.avvisning.melding,
       });
     utfall.hendelser.forEach((h, i) => rader.push({ ...h, versjon: naa + i + 1 }));
-    return {
+    const svar = {
       event_id: utfall.hendelser.at(-1)!.event_id,
       leveringsoppdrag: '',
       versjon: rader.at(-1)!.versjon,
     };
+    kvitteringene.set(kommandoId, svar);
+    return svar;
   };
 
   /**
