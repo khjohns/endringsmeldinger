@@ -2482,6 +2482,10 @@
     font-weight: 600;
     line-height: 1.3;
   }
+  .knyttet-overskrift:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
   .knyttet ul {
     display: grid;
     gap: var(--spacing-1);
