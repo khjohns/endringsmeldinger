@@ -19,6 +19,7 @@
   import Svarskjema from './Svarskjema.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
+  import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     harStandpunkt,
@@ -48,7 +49,6 @@
     SKJEMA,
     VARSELSVARET,
     innsigelsenOmVarselet,
-    oppgivelsestekst,
     standpunkttekst,
   } from './tekster';
 
@@ -155,6 +155,9 @@
   const navnet = (v: VarseletAlene, navn = VARSELSVARET.punktet(v.hjemmel)) =>
     `${navn}${v.arbeid ? `: ${v.arbeid}` : ''}`;
 
+  const innsigelseneFor = (v: VarseletAlene) =>
+    innsigelseneISkjemaet(u, VARSELSPOR[v.hjemmel], null, v.id);
+
   /** Linjene i svaret på varselet `v`, med punktet i panelet: varselet eller justeringen. */
   const linjerFor = (v: VarseletAlene) =>
     (nyeStandpunkter.get(v.id) ?? []).map((l) => {
@@ -168,15 +171,6 @@
           heller: l.heller,
         };
       const s = l.standpunkt;
-      const foer = standpunktetMedBrevet(u, v.foer);
-      const oppgir =
-        s.art === 'rettidighet' &&
-        s.hjemmel === v.hjemmel &&
-        varseletISvaret(varselvalget(valg, v.id), v) === true &&
-        foer?.iTide === false &&
-        foer.brev
-          ? foer
-          : null;
       return {
         punkt:
           s.art === 'justering'
@@ -184,7 +178,7 @@
             : s.art === 'rettidighet' && s.hjemmel !== v.hjemmel
               ? `${v.id}-hovedvarsel`
               : v.id,
-        tekst: oppgir ? oppgivelsestekst(v.hjemmel, oppgir.brev!, true) : standpunkttekst(s, true),
+        tekst: oppgivelsen(s, innsigelseneFor(v)) ?? standpunkttekst(s, true),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,
@@ -357,6 +351,7 @@
       {@const id = `${uid}-${v.id}`}
       {@const x = varselvalget(valg, v.id)}
       {@const foer = standpunktetMedBrevet(u, v.foer)}
+      {@const innsigelsene = innsigelseneFor(v)}
       {@const hovedvarseletFoer = standpunktetMedBrevet(u, v.hovedvarseletFoer)}
       {@const varseletGjelderHvis = gjelderHvis(v, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(v, 'justering')}
@@ -365,8 +360,7 @@
           <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
         {:else}
           {@const hoved = i.art === 'varsel' && i.hjemmel === '34.1.2' && v.hjemmel !== '34.1.2'}
-          <a
-            href={`#${id}-${hoved ? 'hovedvarsel' : 'varsel'}${(hoved ? hovedvarseletFoer : foer)?.iTide === false ? '-standpunkt' : ''}`}
+          <a href={`#${id}-${hoved ? 'hovedvarsel' : 'varsel'}`}
             >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : v.hjemmel)}</a
           >
         {/if}
@@ -424,6 +418,7 @@
             overskrift={`${id}-sp`}
             hjemmel="34.1.2"
             foer={hovedvarseletFoer}
+            innsigelsene={innsigelseneVed(innsigelsene, '34.1.2')}
             bind:varsletITide={
               () => x.hovedvarseletITide ?? null, (y) => oppdater(v.id, { hovedvarseletITide: y })
             }
@@ -446,6 +441,7 @@
           overskrift={`${id}-sp`}
           hjemmel={v.hjemmel}
           {foer}
+          innsigelsene={innsigelseneVed(innsigelsene, v.hjemmel, v.id)}
           bind:varsletITide={() => x.varsletITide, (y) => oppdater(v.id, { varsletITide: y })}
           bind:godtarJustering={
             () => x.godtarJustering, (y) => oppdater(v.id, { godtarJustering: y })

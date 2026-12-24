@@ -6,11 +6,12 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { lesKontraktsoversikt } from '../kontraktsoversikt.ts';
 import { lesMigrasjoner, migrer } from '../migrering.ts';
+import { lesObjekter } from '../objekter.ts';
 import {
   avvisning,
   catendaBruker,
   iTransaksjon,
-  opprettMigrertTestbase,
+  kopierMigrertTestbase,
   settInn,
   type Foresp,
 } from './sqlserver_migrert.ts';
@@ -69,7 +70,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
 
   beforeAll(async () => {
-    base = await opprettMigrertTestbase('kontraktsoversikt', { maks: 6 });
+    base = await kopierMigrertTestbase('kontraktsoversikt', { maks: 6 });
     drift = await opprettKjoeretid(base, { maks: 4, rolle: 'koe_driftsrolle' });
     kjoeretid = await opprettKjoeretid(base, { maks: 2 });
   }, 240_000);
@@ -448,7 +449,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgraderingen til oversikten', () => {
       active: 1,
     });
     await lagreSaker(base.pool, a!, 2, undefined, fraFoer);
-    await migrer(base.pool, filer);
+    await migrer(base.pool, filer, lesObjekter());
     await lagreSaker(base.pool, a!, 1);
 
     const antall = (await lesKontraktsoversikt(base.pool)).map((k) => [k.prosjekt, k.antallSaker]);

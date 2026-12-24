@@ -23,7 +23,11 @@ import {
 import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { kravpostvarsleneIKravet } from '../spor/vederlag/utledning.ts';
 import { sakenNaa, sakenPaaDagen } from './rettingen.ts';
-import { type UavklartInnsigelse, uavklarteInnsigelser } from './innsigelser.ts';
+import {
+  type TidligereInnsigelse,
+  tidligereInnsigelser,
+  uavklarteInnsigelser,
+} from './innsigelser.ts';
 import { kravposterI, varselhjemmel, varseletPostenViserTil } from '../spor/vederlag/format.ts';
 import { datoEtterRettingene } from './rettingen.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -298,6 +302,17 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
     .find((s) => s.dokument === dokument);
 
 /**
+ * Byggherrens tidligere innsigelser ved varslene et svar sendt `sendt` tar stilling til (`tidligereInnsigelser`),
+ * på kravet eller varselet `svaretGjelder`, eller det gjeldende kravet. `null` er et svar fra løsningen.
+ */
+export const innsigelseneVedVarslene = (
+  u: Utledning,
+  spor: Spor,
+  sendt: string | null = null,
+  svaretGjelder?: string
+): TidligereInnsigelse[] => tidligereInnsigelser(sakenPaaDagen(u, sendt), spor, svaretGjelder);
+
+/**
  * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder
  * (VS-U137 punkt 12), med innsigelsen, lest av saken slik den var da brevet ble laget
  * (MM-U50).
@@ -306,7 +321,7 @@ export function innsigelsenGjelderIkke(
   u: Utledning,
   dokument: string,
   regler: Regelsett = GJELDENDE_REGLER
-): ReadonlyMap<string, UavklartInnsigelse> {
+): ReadonlyMap<string, TidligereInnsigelse> {
   const svar = vederlagssvaretIBrevet(u, dokument);
   const iTide = (svar?.standpunkter ?? []).flatMap((x) =>
     x.art === 'rettidighet' && x.iTide && erKravpostvarselhjemmel(x.hjemmel) ? [x.gjelder] : []

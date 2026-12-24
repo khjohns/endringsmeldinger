@@ -87,7 +87,7 @@ def test_en_omstart_uten_grunn_feiler(vakten):
 
 def test_en_omstart_etter_foerste_ekte_sak_feiler(vakten, monkeypatch):
     repo, base, modul = vakten
-    monkeypatch.setattr(modul.migrasjonsvakt, "FOERSTE_EKTE_SAK", "20270101000000")
+    monkeypatch.setattr(modul, "FOERSTE_EKTE_SAK", "20270101000000")
     _skriv(repo, {"1.jsonl": None, "omstarter.json": json.dumps([GRUNN])})
     assert [f for f in modul.kontroller(base) if "etter første ekte sak" in f]
 

@@ -60,6 +60,13 @@ def test_en_ny_definisjon_i_en_senere_migrasjon_gjoer_ankeret_doedt(tmp_path, se
     assert feil == "koe_api.skriv defineres på nytt i 20260102000000_b.sql"
 
 
+def test_et_objekt_med_egen_fil_gjoer_ankeret_i_migrasjonen_doedt(tmp_path):
+    objekt = "database/objekter/koe_api.skriv.sql"
+    filer = {FIL: PROSEDYRE, objekt: PROSEDYRE}
+    assert ankerfeil(tmp_path, filer, "SELECT 1; -- ankeret") == f"koe_api.skriv står i {objekt}"
+    assert ankerfeil(tmp_path, filer, "SELECT 1; -- ankeret", fil=objekt) is None
+
+
 def test_drop_if_exists_i_en_senere_migrasjon_gjoer_ankeret_doedt(tmp_path):
     feil = ankerfeil(tmp_path, {FIL: PROSEDYRE, SENERE: "DROP PROCEDURE IF EXISTS koe_api.skriv;\nGO\n"}, "-- ankeret")
     assert feil == "koe_api.skriv slettes i 20260102000000_b.sql"

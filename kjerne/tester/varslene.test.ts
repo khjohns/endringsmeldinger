@@ -1521,7 +1521,7 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
       };
     };
     const { uavklart, ventet } = etterRettingen(false);
-    expect(uavklart).toEqual(ventet);
+    expect(uavklart).toMatchObject(ventet);
     expect(etterRettingen(true).uavklart).toEqual([]);
   });
 

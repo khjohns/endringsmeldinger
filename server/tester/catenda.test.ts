@@ -18,6 +18,7 @@ import {
   dokumentleverandoer,
   Integrasjonsnokkel,
   medEndringsflagg,
+  STOERSTE_BREV,
   TOPICTYPE,
   topicoppretter,
   UsikkertCatendautfall,
@@ -41,6 +42,7 @@ type Svar = {
   status?: number;
   json?: unknown;
   tekst?: string;
+  fil?: Uint8Array;
   hoder?: Record<string, string>;
   vent?: number;
 };
@@ -74,7 +76,7 @@ beforeAll(async () => {
     const s = svar(m);
     if (s.vent) await new Promise((r) => setTimeout(r, s.vent));
     res.writeHead(s.status ?? 200, { 'Content-Type': 'application/json', ...s.hoder });
-    res.end(s.tekst ?? JSON.stringify(s.json ?? null));
+    res.end(s.fil ?? s.tekst ?? JSON.stringify(s.json ?? null));
   });
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   grunnadresse = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -871,6 +873,29 @@ describe('brevet som dokument med referansen på topicen (#371)', () => {
     await expect(oauth.finnDokument(maal, dokument.navn, 'i')).rejects.toBeInstanceOf(
       VarigCatendaavvik
     );
+  });
+
+  // Kilde: `getLibraryItem` i document-api-openapi.yaml, og den levende prøven B2 for at hodet
+  // er `Accept` og at Catenda gir fila uendret (#3437).
+  it('henter innholdet i dokumentet byte for byte, og en fil over grensen leses ikke ferdig (#3437)', async () => {
+    const fil = Uint8Array.from({ length: 256 }, (_, i) => i);
+    svar = () => ({ fil, hoder: { 'Content-Type': 'application/octet-stream' } });
+    const oauth = new CatendaOAuth(oppsett());
+    expect(new Uint8Array((await oauth.hentDokument(maal, 'b2', 'i'))!)).toEqual(fil);
+    const [m] = mottatt;
+    expect([m.metode, m.sti, m.autorisasjon]).toEqual(['GET', `${bibliotek}/b2`, 'Bearer i']);
+    expect(m.hoder.accept).toBe('application/octet-stream');
+    svar = () => ({ fil: new Uint8Array(STOERSTE_BREV) });
+    expect((await oauth.hentDokument(maal, 'b2', 'i'))?.byteLength).toBe(STOERSTE_BREV);
+    svar = () => ({ fil: new Uint8Array(STOERSTE_BREV + 1) });
+    expect(await oauth.hentDokument(maal, 'b2', 'i')).toBeNull();
+  });
+
+  it('en fil som brytes av under hentingen, gir CatendaUtilgjengelig, ikke en avkortet fil (#3437)', async () => {
+    svar = () => ({ fil: new Uint8Array(10), hoder: { 'Content-Length': '20' } });
+    await expect(
+      new CatendaOAuth({ ...oppsett(), tidsavbruddMs: 300 }).hentDokument(maal, 'b2', 'i')
+    ).rejects.toMatchObject({ constructor: CatendaUtilgjengelig });
   });
 
   // Kilde: #3027 og LV-U106. Catenda svarer 409 på et navn som er tatt (prøvd live 21.12),

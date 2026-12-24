@@ -622,11 +622,12 @@ flowchart LR
     c_bruker -->|"C24.2 CatendaOAuth"| t_appen
     c_topic -->|"C24.4 kjoerEnJobb"| t_koe_sak_catenda_topic
     c_dokument -->|"C25.1 CatendaOAuth"| t_appen
-    c_dokumentreferanse -->|"C25.6 CatendaOAuth"| t_appen
-    c_dokument -->|"C25.8 lever"| t_koe_vedleggskvittering
-    c_dokumentreferanse -->|"C25.9 lever"| t_koe_vedleggskvittering
-    c_dokument -->|"C25.10 lever"| t_koe_leveringskvittering
-    c_dokumentreferanse -->|"C25.11 lever"| t_koe_leveringskvittering
+    c_dokument -->|"C25.2 CatendaOAuth"| t_appen
+    c_dokumentreferanse -->|"C25.7 CatendaOAuth"| t_appen
+    c_dokument -->|"C25.9 lever"| t_koe_vedleggskvittering
+    c_dokumentreferanse -->|"C25.10 lever"| t_koe_vedleggskvittering
+    c_dokument -->|"C25.11 lever"| t_koe_leveringskvittering
+    c_dokumentreferanse -->|"C25.12 lever"| t_koe_leveringskvittering
     c_token -->|"C26.1 CatendaOAuth"| t_appen
     c_bruker -->|"C26.2 catendaIdentitet"| t_koe_app_users
     c_bruker -->|"C26.2 catendaIdentitet"| t_koe_app_identities
@@ -661,11 +662,11 @@ flowchart LR
     t_koe_innkommende_behandling -->|"C23.3 CatendaOAuth"| c_kommentar
     t_koe_leveringsoppdrag -->|"C27.3 CatendaOAuth"| c_kommentar
     t_koe_jobb -->|"C24.3 CatendaOAuth"| c_topic
-    t_koe_leveringsoppdrag -->|"C25.2 CatendaOAuth"| c_dokument
     t_koe_leveringsoppdrag -->|"C25.3 CatendaOAuth"| c_dokument
-    t_koe_brevdokument -->|"C25.4 CatendaOAuth"| c_dokument
-    t_koe_vedlegg -->|"C25.5 CatendaOAuth"| c_dokument
-    t_koe_sak_catenda_topic -->|"C25.7 CatendaOAuth"| c_dokumentreferanse
+    t_koe_leveringsoppdrag -->|"C25.4 CatendaOAuth"| c_dokument
+    t_koe_brevdokument -->|"C25.5 CatendaOAuth"| c_dokument
+    t_koe_vedlegg -->|"C25.6 CatendaOAuth"| c_dokument
+    t_koe_sak_catenda_topic -->|"C25.8 CatendaOAuth"| c_dokumentreferanse
 ```
 
 ### Drift
@@ -916,21 +917,22 @@ Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken,
 
 **Retning:** inn og ut. **Utløses av:** Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typen `levering` med `koe_api.hent_jobb`.
 
-`lever` i `server/jobber.ts` finner eller lager først mappen for saken under mappen prosjektet er registrert med (#3027, LV-U106), og leverer så vedleggene og brevet dit, hvert som et dokument i biblioteket med en referanse på topicen (B-03, #371, V-3, #790). Uten registrert mappe leveres ingenting (LV-U106). Hvert steg avstemmes først, mot navnet i biblioteket og mot referansene på topicen, så et nytt forsøk ikke lager et dokument eller en referanse til. Hver operasjon kvitteres for seg, vedleggene i `koe.vedleggskvittering` og brevet i `koe.leveringskvittering`. Et registrert brev har ikke noe dokument, bare vedlegg (LV-U11).
+`lever` i `server/jobber.ts` finner eller lager først mappen for saken under mappen prosjektet er registrert med (#3027, LV-U106), og leverer så vedleggene og brevet dit, hvert som et dokument i biblioteket med en referanse på topicen (B-03, #371, V-3, #790). Uten registrert mappe leveres ingenting (LV-U106). Hvert steg avstemmes først, mot navnet i biblioteket og mot referansene på topicen, så et nytt forsøk ikke lager et dokument eller en referanse til. Brevet heter merkingen, og en fil med navnet er brevet bare når dokumentnøkkelen står i metadataene (#3437). Hver operasjon kvitteres for seg, vedleggene i `koe.vedleggskvittering` og brevet i `koe.leveringskvittering`. Et registrert brev har ikke noe dokument, bare vedlegg (LV-U11).
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
 | C25.1 | Catenda: dokumenter i biblioteket | Appen, lagres ikke | GET /v2/projects/{catenda_project_id}/libraries/{library_id}/items?scope=all&parentId=…&search=… (sidevis) | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Dokumentene med navnet i mappen for saken, før og etter opplastingen, og mappene med navnet under mappen prosjektet er registrert med (`finnMappe`). Lagres ikke. |
-| C25.2 | koe.leveringsoppdrag | Catenda: dokumenter i biblioteket | POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items (mappe) | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Mappen for saken og mappen for sakstypen, med navnet, `document.type = folder` og mappen den lages i som `parentId` (`opprettMappe`, #3027). Catenda svarer 409 når navnet er tatt. |
-| C25.3 | koe.leveringsoppdrag | Catenda: dokumenter i biblioteket | POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Målet (prosjekt, bibliotek og mappe) og navnene på dokumentene, fra oppdraget. Første forsøk lager PDF-en av brevet fra oppdraget. |
-| C25.4 | koe.brevdokument | Catenda: dokumenter i biblioteket | POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | PDF-en av brevet, lagret før opplastingen, med navnet og `failOnDocumentExists`. |
-| C25.5 | koe.vedlegg | Catenda: dokumenter i biblioteket | POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Innholdet i hvert vedlegg brevet binder, med navnet og `failOnDocumentExists`. |
-| C25.6 | Catenda: dokumentreferanser på topicen | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/document_references | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Dokumentene topicen viser til (`document_guid`), så en referanse ikke lages to ganger. Lagres ikke. |
-| C25.7 | koe.sak_catenda_topic | Catenda: dokumentreferanser på topicen | POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/document_references | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Dokument-ID-en fra biblioteket (`document_guid`), kvittert i `koe.leveringskvittering` eller `koe.vedleggskvittering`, på topicen og boardet saken er koblet til. |
-| C25.8 | Catenda: dokumenter i biblioteket | koe.vedleggskvittering | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) | ID-en til dokumentet for et vedlegg, funnet eller lastet opp, med `koe_api.kvitter_vedlegg` og operasjonen `dokument`. Prosedyren sletter da innholdet i `koe.vedlegg` (LV-U12). |
-| C25.9 | Catenda: dokumentreferanser på topicen | koe.vedleggskvittering | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) | ID-en til referansen for et vedlegg, funnet eller laget, med `koe_api.kvitter_vedlegg` og operasjonen `dokumentreferanse`. |
-| C25.10 | Catenda: dokumenter i biblioteket | koe.leveringskvittering | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) | ID-en til dokumentet for brevet, funnet eller lastet opp, med `koe_api.kvitter_dokument`. |
-| C25.11 | Catenda: dokumentreferanser på topicen | koe.leveringskvittering | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) | ID-en til referansen for brevet, funnet eller laget, med `koe_api.kvitter_levering`, som avslutter leveringen. |
+| C25.2 | Catenda: dokumenter i biblioteket | Appen, lagres ikke | GET /v2/projects/{catenda_project_id}/libraries/{library_id}/items/{item_id} | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Fila med navnet til brevet, når den alt finnes i mappen (`hentDokument`). Leveringen ser etter dokumentnøkkelen i metadataene og stopper når den er en annen eller mangler (#3437). Lagres ikke. |
+| C25.3 | koe.leveringsoppdrag | Catenda: dokumenter i biblioteket | POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items (mappe) | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Mappen for saken og mappen for sakstypen, med navnet, `document.type = folder` og mappen den lages i som `parentId` (`opprettMappe`, #3027). Catenda svarer 409 når navnet er tatt. |
+| C25.4 | koe.leveringsoppdrag | Catenda: dokumenter i biblioteket | POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Målet (prosjekt, bibliotek og mappe) og navnene på dokumentene, fra oppdraget. Første forsøk lager PDF-en av brevet fra oppdraget. |
+| C25.5 | koe.brevdokument | Catenda: dokumenter i biblioteket | POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | PDF-en av brevet, lagret før opplastingen, med navnet og `failOnDocumentExists`. |
+| C25.6 | koe.vedlegg | Catenda: dokumenter i biblioteket | POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Innholdet i hvert vedlegg brevet binder, med navnet og `failOnDocumentExists`. |
+| C25.7 | Catenda: dokumentreferanser på topicen | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/document_references | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Dokumentene topicen viser til (`document_guid`), så en referanse ikke lages to ganger. Lagres ikke. |
+| C25.8 | koe.sak_catenda_topic | Catenda: dokumentreferanser på topicen | POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/document_references | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) → [`dokumentleverandoer`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Dokument-ID-en fra biblioteket (`document_guid`), kvittert i `koe.leveringskvittering` eller `koe.vedleggskvittering`, på topicen og boardet saken er koblet til. |
+| C25.9 | Catenda: dokumenter i biblioteket | koe.vedleggskvittering | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) | ID-en til dokumentet for et vedlegg, funnet eller lastet opp, med `koe_api.kvitter_vedlegg` og operasjonen `dokument`. Prosedyren sletter da innholdet i `koe.vedlegg` (LV-U12). |
+| C25.10 | Catenda: dokumentreferanser på topicen | koe.vedleggskvittering | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) | ID-en til referansen for et vedlegg, funnet eller laget, med `koe_api.kvitter_vedlegg` og operasjonen `dokumentreferanse`. |
+| C25.11 | Catenda: dokumenter i biblioteket | koe.leveringskvittering | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) | ID-en til dokumentet for brevet, funnet eller lastet opp, med `koe_api.kvitter_dokument`. |
+| C25.12 | Catenda: dokumentreferanser på topicen | koe.leveringskvittering | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) → [`lever`](../../server/jobber.ts) | ID-en til referansen for brevet, funnet eller laget, med `koe_api.kvitter_levering`, som avslutter leveringen. |
 
 **Funn:** —. **Belegg:** L 08.11: `kjoerEnJobb` og `lever` i `server/jobber.ts`, `dokumentleverandoer`, `finnDokument`, `lastOppDokument`, `dokumentreferanser` og `opprettDokumentreferanse` i `server/catenda.ts`, og `koe_api.kvitter_vedlegg`, `koe_api.kvitter_dokument` og `koe_api.kvitter_levering` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`.
 

@@ -27,8 +27,20 @@ export function fargeprofil(): Uint8Array {
 
 const PROGRAM = 'Endringsmeldinger';
 
+const identifikator = (id: string) => `<dc:identifier>${iXml(id)}</dc:identifier>`;
+
+/**
+ * Om PDF-en har ID-en i metadataene, slik `lagreSomPdfA` skriver den (#3437). En PDF som er endret,
+ * kan ha de gamle metadataene lenger framme i filen, så bare de siste leses (ISO 32000-1, 7.5.6).
+ */
+export function harIdentifikator(pdf: Uint8Array, id: string): boolean {
+  const fil = Buffer.from(pdf.buffer, pdf.byteOffset, pdf.byteLength);
+  const siste = Math.max(fil.lastIndexOf('/Type /Metadata'), fil.lastIndexOf('/Type/Metadata'));
+  return siste >= 0 && fil.includes(identifikator(id), siste);
+}
+
 /** Metadataene i XMP, med de samme verdiene som i `Info`. */
-function xmp(tittel: string, tidspunkt: Date): string {
+function xmp(tittel: string, tidspunkt: Date, id: string | undefined): string {
   const tid = tidspunkt.toISOString().replace(/\.\d+Z$/, 'Z');
   return `<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
@@ -41,7 +53,7 @@ function xmp(tittel: string, tidspunkt: Date): string {
 <pdfaid:part>2</pdfaid:part>
 <pdfaid:conformance>U</pdfaid:conformance>
 <dc:format>application/pdf</dc:format>
-<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${iXml(tittel)}</rdf:li></rdf:Alt></dc:title>
+<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${iXml(tittel)}</rdf:li></rdf:Alt></dc:title>${id === undefined ? '' : `\n${identifikator(id)}`}
 <xmp:CreatorTool>${PROGRAM}</xmp:CreatorTool>
 <xmp:CreateDate>${tid}</xmp:CreateDate>
 <xmp:ModifyDate>${tid}</xmp:ModifyDate>
@@ -55,11 +67,13 @@ function xmp(tittel: string, tidspunkt: Date): string {
 /**
  * PDF-en med merkingen, fargeprofilen og en identitet regnet av innholdet, så samme brev gir
  * samme fil. Setter også språket, tittelen og resten av `Info`. Skriftene må være ferdig satt inn.
+ * `id` skrives som `dc:identifier`.
  */
 export async function lagreSomPdfA(
   pdf: PDFDocument,
   tittel: string,
-  tidspunkt: Date
+  tidspunkt: Date,
+  id?: string
 ): Promise<Uint8Array> {
   pdf.setTitle(tittel, { showInWindowTitleBar: true });
   pdf.setLanguage('nb');
@@ -69,7 +83,7 @@ export async function lagreSomPdfA(
   pdf.setModificationDate(tidspunkt);
   const { context, catalog } = pdf;
   // XMP står ukomprimert, så et arkivsystem kan lese merkingen uten å pakke ut strømmen.
-  const metadata = context.stream(new TextEncoder().encode(xmp(tittel, tidspunkt)), {
+  const metadata = context.stream(new TextEncoder().encode(xmp(tittel, tidspunkt, id)), {
     Type: 'Metadata',
     Subtype: 'XML',
   });

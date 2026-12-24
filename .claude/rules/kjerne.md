@@ -48,7 +48,7 @@ skal lese dem (#1058). Settet kan bare utvides, og `.github/scripts/journalvakt.
   gamle radene ikke skal leses:
   `node kjerne/tester/journalsett.ts --lag-paa-nytt <issuenummer> "<grunn>"`. Kommandoen fører
   grunnen i `omstarter.json`. Etter første ekte sak er settet låst av `FOERSTE_EKTE_SAK` i
-  `.github/scripts/migrasjonsvakt.py`.
+  `.github/scripts/journalvakt.py`.
 
 ## ID-en til en ny feilinnføring
 

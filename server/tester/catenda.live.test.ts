@@ -16,7 +16,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { catendaId, uuidMedBindestreker } from '../autorisasjon.ts';
 import { kjoerEnJobb, type Jobbavhengigheter } from '../jobber.ts';
 import { lesSaken } from '../lager.ts';
+import { skrivBrevPdf } from '../brevpdf.ts';
 import { vedleggsnavn } from '../levering.ts';
+import { harIdentifikator } from '../pdfa.ts';
 import {
   kall as tilServeren,
   type KjorendeServer,
@@ -72,6 +74,8 @@ function dokumentmaal() {
 }
 
 const PREFIKS = 'koe-livetest-';
+/** Prefikset for dokumentene i C, så to kjøringer samtidig ikke gir samme navn i den delte mappen. */
+const LOEPET = `${PREFIKS}${randomUUID().slice(0, 8)}-`;
 
 function itemsti(maal: ReturnType<typeof dokumentmaal>): string {
   return `/v2/projects/${maal.catenda_project_id}/libraries/${maal.library_id}/items`;
@@ -458,6 +462,28 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       });
     });
 
+    // document-api-openapi.yaml, `getLibraryItem`: fila gis når hodet ber om
+    // `application/octet-stream`. Uten uendret fil kan ikke leveringen kjenne igjen brevet (#3437).
+    it('B2: hentDokument gir et brev byte for byte likt det som ble lastet opp (#3437)', async () => {
+      const navn = `${PREFIKS}${randomUUID()}.pdf`;
+      const brevet = await skrivBrevPdf(
+        'Brevet æøå.',
+        navn,
+        new Date(),
+        'TE',
+        undefined,
+        undefined,
+        'id-1'
+      );
+      const id = await lag(`dokument ${navn}`, () =>
+        oauth.lastOppDokument(maal, { navn, innhold: brevet }, token)
+      );
+      laget.push({ hva: `dokument ${navn}`, sti: `${itemsti(maal)}/${id}` });
+      const hentet = (await oauth.hentDokument(maal, id!, token))!;
+      expect(Buffer.compare(hentet, brevet)).toBe(0);
+      expect(harIdentifikator(hentet, 'id-1')).toBe(true);
+    });
+
     // document-api-openapi.yaml, getLibraryItems med `parentId` og `scope`.
     it('B3: finnDokument finner det opplastede dokumentet', async () => {
       const navn = krev(dokumentnavn, 'dokumentet fra B2');
@@ -553,6 +579,9 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       const somKjoerer = <T>(setning: string, parametre: Record<string, unknown> = {}) =>
         somJobbkjoerer<T>(o, setning, parametre);
 
+      /** Svaret på opplastingen går tapt etter at Catenda har lagret filen. */
+      let mistSvaret = false;
+
       function medPrefiks(): Pick<Jobbavhengigheter, 'catenda' | 'dokumenter'> {
         const topics = topicoppretter(integrasjon);
         const ekte = dokumentleverandoer(integrasjon);
@@ -577,13 +606,15 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
             // ikke ryddes. Opprettingen av mappen prøves i B7.
             finnMappe: async (maal) => maal.folder_id,
             opprettMappe: async () => expect.fail('C lager ingen mappe'),
-            finnDokument: (maal, navn) => ekte.finnDokument(maal, `${PREFIKS}${navn}`),
+            finnDokument: (maal, navn) => ekte.finnDokument(maal, `${LOEPET}${navn}`),
+            hentDokument: ekte.hentDokument,
             lastOppDokument: async (maal, dokument) => {
-              const navn = `${PREFIKS}${dokument.navn}`;
+              const navn = `${LOEPET}${dokument.navn}`;
               const id = await lag(`dokument ${navn}`, () =>
                 ekte.lastOppDokument(maal, { ...dokument, navn })
               );
               if (id) laget.push({ hva: `dokument ${navn}`, sti: `${itemsti(maal)}/${id}` });
+              if (mistSvaret) throw new UsikkertCatendautfall('Prøven mistet svaret');
               return id;
             },
             dokumentreferanser: (boardId, topic) => ekte.dokumentreferanser(boardId, topic),
@@ -649,6 +680,15 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         expect(topics, meldinger.join('\n')).toHaveLength(1);
         topicId = topics[0].topic_id;
         await sendBrev(sakId);
+        // Neste forsøk finner brevet på navnet, henter det og kjenner igjen ID-en (#3437).
+        mistSvaret = true;
+        expect(await kjoer()).toBe(true);
+        mistSvaret = false;
+        await somKjoerer(
+          `UPDATE koe.jobb SET neste_forsoek = DATETRUNC(millisecond, SYSUTCDATETIME())
+            WHERE sak_id = @sak AND jobbtype = N'levering'`,
+          { sak: sakId }
+        );
         expect(await kjoer()).toBe(true);
 
         const leser = { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const };
@@ -657,7 +697,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         const { merking } = oppdrag.find((x) => x.event_id === brev.event_id)!.innhold.brev as {
           merking: string;
         };
-        const navn = `${PREFIKS}${merking}-${brev.event_id}.pdf`;
+        const navn = `${LOEPET}${merking}.pdf`;
         const kvitteringer = (
           await somKjoerer<{ operasjon: string; catenda_id: string }>(
             `SELECT k.operasjon, k.catenda_id FROM koe.leveringskvittering k
@@ -679,11 +719,14 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         const forsoek = (
           await somKjoerer<{ utfall: string; tilstand: string }>(
             `SELECT f.utfall, j.tilstand FROM koe.jobbforsoek f JOIN koe.jobb j ON j.jobb_id = f.jobb_id
-              WHERE j.sak_id = @sak AND j.jobbtype = N'levering'`,
+              WHERE j.sak_id = @sak AND j.jobbtype = N'levering' ORDER BY f.utfall`,
             { sak: sakId }
           )
         ).recordset;
-        expect(forsoek).toEqual([{ utfall: 'utfoert', tilstand: 'utfoert' }]);
+        expect(forsoek, meldinger.join('\n')).toEqual([
+          { utfall: 'feilet', tilstand: 'utfoert' },
+          { utfall: 'utfoert', tilstand: 'utfoert' },
+        ]);
         expect(oppdrag.find((x) => x.event_id === brev.event_id)?.levert).not.toBeNull();
 
         // Kommentaren om brevet er en egen jobb (#3436).
@@ -756,7 +799,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
           meldinger.join('\n')
         ).toEqual(['dokument', 'dokumentreferanse']);
         const [dokument, referanse] = kvitteringer.map((k) => k.catenda_id);
-        const navn = `${PREFIKS}${vedleggsnavn(filnavn, vedleggId)}`;
+        const navn = `${LOEPET}${vedleggsnavn(filnavn, vedleggId)}`;
         expect(await oauth.finnDokument(dokumentmaal(), navn, token)).toBe(dokument);
         const lest = (await hent(`${itemsti(dokumentmaal())}/${dokument}`)) as {
           name: string;
