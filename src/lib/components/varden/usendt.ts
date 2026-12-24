@@ -30,6 +30,8 @@ export function tekstene(valg: unknown, navn: string | null = null): Usendttekst
   return Object.entries(valg).flatMap(([felt, v]) => {
     // Forholdet er valgt i en liste, med tekster parten ikke har skrevet.
     if (felt === 'forhold' && typeof v === 'object') return [];
+    // Postene slik de sto i brevet, står også i utkastet.
+    if (felt === 'iBrevet') return [];
     if (felt === 'frister' && Array.isArray(v))
       return v.flatMap((f: { nummer: string; navn: string }) =>
         tekstene(`${f.nummer} ${f.navn}`, USENDT.felt.frist)
