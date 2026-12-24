@@ -23,7 +23,7 @@ import {
   type Svar,
   type Varselhjemmel,
 } from '../typer.ts';
-import { kraveneI, svareneI } from './bortfallet.ts';
+import { kraveneI, sendtEtter, svareneI } from './bortfallet.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import { kravversjonenPaaDagen, varselEtter3412KrevesIkke } from './gjeldende.ts';
 import { slikDenSto } from './slikdensto.ts';
@@ -129,7 +129,8 @@ function vurderingen(sagt: readonly Uttalelsen[], v: VarseletOgFristen): Vurderi
       return { utfall: 'ta_stilling', innsigelsen: omVarselet };
     case 'i_tide':
     case 'gjelder_ikke':
-      return null;
+      // Punkt 4: innsigelsen for en kravpost kan være gjort etter det byggherren sa om varselet.
+      if (!gjelderHverKravpost(v)) return null;
   }
   const [innsigelsen] = sagt
     .filter((x) => x.sier === 'for_sent' && (sammeVarsel(x, v) || sammeFrist(x, v)))
@@ -151,8 +152,18 @@ const standpunktetTil = (s: Svar, v: Varselet) =>
     .filter(erStandpunktTilVarsel)
     .find((x) => x.hjemmel === v.hjemmel && x.gjelder === (v.post ?? v.varsel));
 
+/** Varselet `v` ble gitt etter svaret (VS-U137 punkt 11 og 13). */
+const gittEtter = (
+  { saken }: SakenPaaDagen,
+  { varsel, sendt }: Pick<VarseletVedSvaret, 'varsel' | 'sendt'>,
+  svaret: SvaretFoer
+): boolean =>
+  foerDagen(svaret.dag, sendt) ||
+  (sendt !== null && sendtEtter(saken, svaret.s.dokument, saken.elementer[varsel].hendelse));
+
 /** Det svaret sier om varselet `v`, lest mot det byggherren hadde sagt før, eller `null`. */
 function uttalelsen(
+  p: SakenPaaDagen,
   svaret: SvaretIRekken,
   v: VarseletOgFristen & Pick<VarseletVedSvaret, 'sendt'>,
   foer: readonly Uttalelsen[],
@@ -173,9 +184,8 @@ function uttalelsen(
     if (sist?.dag === dag && (sist.lagtTil || lagtTil)) return null;
     return { ...her, foerst: sagtITide(foer, v)?.foerst ?? svaret, sier: 'i_tide' };
   }
-  // VS-U137 punkt 11: en innsigelse kan ikke være gjort før varselet ble gitt.
   const foerst = vurdert?.innsigelsen.foerst;
-  const bevares = foerst && !(vurdert.utfall === 'ta_stilling' && foerDagen(foerst.dag, v.sendt));
+  const bevares = foerst && !(vurdert.utfall === 'ta_stilling' && gittEtter(p, v, foerst));
   return { ...her, foerst: bevares ? foerst : svaret, sier: 'for_sent' };
 }
 
@@ -222,7 +232,7 @@ function detSomErSagt(p: SakenPaaDagen, spor: Spor): Uttalelsen[] {
   for (const svaret of svarene) {
     const varslene = varsleneVedSvaret[svaret.s.id].map((v) => medFristen(p, v));
     const forSent = varslene.filter((v) => standpunktetTil(svaret.s, v)?.iTide === false);
-    const nye = varslene.flatMap((v) => uttalelsen(svaret, v, sagt, forSent) ?? []);
+    const nye = varslene.flatMap((v) => uttalelsen(p, svaret, v, sagt, forSent) ?? []);
     const naa = (x: Uttalelsen, sier: Uttalelsen['sier']) => ({
       ...x,
       sier,

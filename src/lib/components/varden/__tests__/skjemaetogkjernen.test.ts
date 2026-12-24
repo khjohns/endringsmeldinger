@@ -232,7 +232,7 @@ describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikk
     const valg = valgFraSvaret(
       u.spor.vederlag.gjeldendeSvar!,
       u.spor.vederlag.gjeldendeKrav!,
-      new Map()
+      new Set()
     );
     valg.poster.P1 = { ...valg.poster.P1!, varsletITide: null };
     const brev = vederlagssvaret(valg, u, KJERNE.regler, [], sendt)!;

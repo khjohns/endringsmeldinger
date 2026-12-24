@@ -158,7 +158,7 @@ describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet
   const nyttSvarPaaKravet = (s: Sak, sendt: string | null, iTide: boolean | null) => {
     const u = s.u();
     const valg = {
-      ...valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Map()),
+      ...valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Set()),
       iTide,
     };
     const k = somNyttSvar(vederlagssvaret(valg, u, KJERNE.regler, [], sendt)!, valg.erstatter);

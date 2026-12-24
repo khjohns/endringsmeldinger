@@ -6465,14 +6465,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['fryser justeringen subsidiært (VS-U80, VS-U81, VS-U77 punkt 30)'],
   },
   {
-    id: 'F2333h',
-    feilklasse:
-      'utregningen leser innsigelsen etter § 34.3.3 for en kravpost som ikke lenger har justerte enhetspriser (VS-U80, KA-U64, #2333)',
-    fil: `${K}/spor/vederlag/frysing.ts`,
-    endringer: [["      varselhjemmel(post) === '34.3.3' &&\n", '']],
-    mal: ['står ikke mot en kravpost som ikke lenger har justerte enhetspriser'],
-  },
-  {
     id: 'F2337e',
     feilklasse:
       'leseren godtar et punkt i svaret etter forbeholdet sist i brevet (LV-U70, LV-U81, MM-U2, #2337)',
@@ -8124,7 +8116,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/frysing.ts`,
     endringer: [['    innsigelser_lest_med: staar,', '    innsigelser_lest_med: [],']],
     mal: [
-      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i brukerforløpene',
+      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene og i en sak der innsigelsen står',
     ],
   },
   {
@@ -9223,7 +9215,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/skriving.ts`,
     endringer: [['    ...(lestMed.length ? { innsigelser_lest_med: lestMed } : {}),', '']],
     mal: [
-      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i brukerforløpene',
+      'de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene og i en sak der innsigelsen står',
     ],
   },
   {
@@ -11238,10 +11230,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3222c',
     feilklasse:
-      'innsigelsen etter § 33.6.1 mot en annen kravversjon følger med til svaret (VS-U96 punkt 6 og 9, #3222)',
+      'et svar som ikke nevner varselet for en kravpost, leses med innsigelsen for en annen (VS-U137 punkt 7 og 12)',
     fil: `${K}/frosset/byggeklosser.ts`,
     endringer: [[': x.gjelder === t.gjelder)', ': true)']],
-    mal: ['innsigelsen mot en tidligere kravversjon følger ikke med til den nye'],
+    mal: ['IV-70: innsigelsen er gitt opp for P1'],
   },
   {
     id: 'F3222d',
@@ -12611,7 +12603,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en påberopelse sendt fra løsningen samme dag som aksepten faller bort ved neste brev (OV-U144 punkt 3, OV-U104)',
     fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [['iBrevet ? !lagtTil : sendtEtter(u, a, e.dokument)', 'iBrevet && !lagtTil']],
+    endringer: [
+      ['iBrevet ? !lagtTil : sendtEtter(u, a.dokument, e.dokument)', 'iBrevet && !lagtTil'],
+    ],
     mal: ['en påberopelse sendt fra løsningen samme dag som aksepten'],
   },
   {
@@ -12775,7 +12769,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innsigelsen mot et varsel gitt etter den får datoen til den første (VS-U137 punkt 11)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["!(vurdert.utfall === 'ta_stilling' && foerDagen(foerst.dag, v.sendt))", 'true']],
+    endringer: [["!(vurdert.utfall === 'ta_stilling' && gittEtter(p, v, foerst))", 'true']],
     mal: ['IM-12 og IM-47'],
   },
 
@@ -12908,6 +12902,27 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [[' ?? sagtITide(sagt, { ...v, hjemmel, post: null });', ';']],
     mal: ['byggherren har sagt i et svar bare på varselet at det kom i tide'],
+  },
+  {
+    id: 'F3294aa',
+    feilklasse:
+      'innsigelsen for en kravpost kan ikke gis opp i et svar bare på varselet når byggherren før har gitt opp en mot varselet (VS-U137 punkt 4)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['      if (!gjelderHverKravpost(v)) return null;', '      return null;']],
+    mal: ['byggherren ga opp innsigelsen mot varselet etter § 34.4'],
+  },
+  {
+    id: 'F3294ab',
+    feilklasse:
+      'innsigelsen mot et varsel sendt fra løsningen senere samme dag får datoen til den forrige (VS-U137 punkt 11 og 13)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        '  (sendt !== null && sendtEtter(saken, svaret.s.dokument, saken.elementer[varsel].hendelse));',
+        '  false;',
+      ],
+    ],
+    mal: ['IM-47: er svaret sendt fra løsningen samme dag'],
   },
 ];
 /** En kopi av arbeidstreet. */

@@ -131,14 +131,12 @@ export function varsletPaaNytt(saken: Utledning): boolean {
   return !!aksepten && !!varselet && foerDagen(aksepten.sendt, datoenDetBleSendt(saken, varselet));
 }
 
-/** Dokumentet er sendt fra løsningen etter trekket eller aksepten `a`, også når det er samme dag. */
-function sendtEtter(u: Utledning, a: Avslutning, dokument: string): boolean {
+/** Dokumentet er sendt fra løsningen etter dokumentet `foer`, også når det er samme dag. */
+export function sendtEtter(u: Pick<Utledning, 'journal'>, foer: string, dokument: string): boolean {
   const dokumentene = [...dokumenterI(u.journal)];
   const plassen = (id: string) => dokumentene.findIndex((d) => d.id === id);
-  const [plass, avslutningen] = [plassen(dokument), plassen(a.dokument)];
-  return (
-    avslutningen >= 0 && plass > avslutningen && !erRegistrert(dokumentene[plass].opplysninger)
-  );
+  const [plass, foerste] = [plassen(dokument), plassen(foer)];
+  return foerste >= 0 && plass > foerste && !erRegistrert(dokumentene[plass].opplysninger);
 }
 
 /**
@@ -167,7 +165,7 @@ export function bortfalletVed(
   /** Elementet er sendt en senere dag enn `a`, eller etter `a` fra løsningen. */
   const senere = (a: Avslutning, e: Pick<Sporelement, 'id' | 'dokument'>): boolean => {
     const iBrevet = e.dokument === d.id;
-    if (iBrevet ? !lagtTil : sendtEtter(u, a, e.dokument)) return true;
+    if (iBrevet ? !lagtTil : sendtEtter(u, a.dokument, e.dokument)) return true;
     const dag = dagenFor(e);
     const med = iBrevet ? [e.id, a.utsagn] : [a.utsagn, e.id];
     return foerDagen(a.sendt, dag, () => lagtTil && samme(med[0], med[1]));

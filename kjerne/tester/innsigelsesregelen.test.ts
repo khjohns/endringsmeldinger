@@ -294,8 +294,8 @@ describe('regelen (IM-01 til IM-09)', () => {
     f.krav({ P1: 'varselet', P2: 'annet varsel' });
     f.svar({ P1: 'for sent', P2: 'for sent' });
     f.krav({ P1: 'varselet', P2: 'annet varsel', P3: 'varselet' });
-    const [uavklart] = uavklarteInnsigelser(sakenNaa(f.s.u()), 'vederlag');
-    expect(uavklart.gjortGjeldendeFor.map(f.navnet)).toEqual(['P1']);
+    const uavklarte = uavklarteInnsigelser(sakenNaa(f.s.u()), 'vederlag');
+    expect(uavklarte.map((x) => x.gjortGjeldendeFor.map(f.navnet))).toEqual([['P1']]);
   });
 
   it('byggherren har sagt i et svar bare på varselet at det kom i tide, og standpunktet vises for kravposten (VS-U96 punkt 8)', () => {
@@ -307,6 +307,22 @@ describe('regelen (IM-01 til IM-09)', () => {
       { gjelder, hjemmel: '34.3.3', iTide: true, dokument },
     ]);
   });
+
+  it.each(['34.3.3', '34.4'] as const)(
+    'byggherren ga opp innsigelsen mot varselet etter § %s, og gjorde så en ny for P1. Kravet trekkes, og den siste innsigelsen kan gis opp i et svar bare på varselet (VS-U137 punkt 4 og 12)',
+    (hjemmel) => {
+      const f = forloep(hjemmel);
+      f.svarPaaVarselet('for sent');
+      f.svarPaaVarselet('i tide', true);
+      f.krav(med('P1'));
+      const brev = f.svar({ P1: 'for sent' });
+      f.gir({ P1: { staar: brev } });
+      f.trekk();
+      f.svarPaaVarselet('i tide', true);
+      f.krav(med('P1'));
+      f.gir({ P1: IKKE });
+    }
+  );
 
   it('IM-05 og IM-71: etter § 34.3.3 nevner e-posten bare P1, og byggherren må ta stilling til P2 i neste svar fra løsningen', () => {
     const f = forloep('34.3.3');
@@ -468,6 +484,22 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
       });
     }
   );
+
+  it.each([
+    ['fra løsningen samme dag som det nye kravet, er innsigelsen gjort før det', false],
+    ['i en e-post samme dag, og lagt til før det nye kravet, er innsigelsen gjort før det', true],
+  ])('IM-47: er svaret sendt %s (VS-U137 punkt 11 og 13)', (_, epost) => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', fristkrav(10), true);
+    const for4 = (sendt: string | null) =>
+      svaret(s, 'frist', fristen({ ...fireDager, dager: 10 }), sendt);
+    const dokument = s.send('BH', for4(epost ? dagenTil(s) : null), true).event_id;
+    s.send('TE', fristkrav(10));
+    expect(utfallet(s, 'frist', '33.6.1')).toEqual({ maaTaStilling: dokument });
+    const nytt = s.send('BH', for4(null)).event_id;
+    expect(utfallet(s, 'frist', '33.6.1')).toEqual({ staar: nytt });
+  });
 
   it('IM-47: sier byggherren at det nye kravet kom i tide, er 10 dager godkjent', () => {
     const { s } = forSenteDager();
@@ -788,16 +820,19 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
     const foerste = id(s.send('TE', lagtTil(regning, '2026-09-26')));
     s.send('TE', lagtTil(regning, '2026-09-28'));
     s.send('TE', regning);
-    const retter = (dato: string, sammeDag = false) =>
-      s.send('TE', { type: 'retting', gjelder: foerste, dato }, sammeDag);
-    const svarerP1 = (iTide: boolean) =>
-      svarer(s, 'vederlag', {
-        kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => ({
-          gjelder: p.id,
-          aksepterer: true,
-          varslet_i_tide: iTide,
-        })),
-      });
+    const retter = (dato: string) => s.send('TE', { type: 'retting', gjelder: foerste, dato });
+    const svarerP1 = (iTide: boolean, sammeDag = false) =>
+      s.send(
+        'BH',
+        svaret(s, 'vederlag', {
+          kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => ({
+            gjelder: p.id,
+            aksepterer: true,
+            varslet_i_tide: iTide,
+          })),
+        }),
+        sammeDag
+      ).event_id;
     return { s, retter, svarerP1 };
   };
 
@@ -813,8 +848,8 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
 
   it('IM-56: rettes datoen samme dag som svaret fra løsningen ble sendt, sto innsigelsen mot det forrige varselet (VS-U137 punkt 13)', () => {
     const { s, retter, svarerP1 } = medEldreKrav();
-    const dokument = svarerP1(false);
-    retter('2026-09-29', true);
+    const dokument = svarerP1(false, true);
+    retter('2026-09-29');
     expect(utfallet(s, 'vederlag', '34.4')).toEqual({ maaTaStilling: dokument });
   });
 

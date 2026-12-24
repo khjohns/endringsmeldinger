@@ -29,6 +29,7 @@ import {
   TREKKET,
   utenUtdypning,
 } from '#kjerne/tester/innsigelsessak.ts';
+import { PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
 import type { TilBrevkontrollen } from '../Brevkontroll.svelte';
 import type { Korrespondansevalg } from '../korrespondansen';
 import { brevene } from '../lesing';
@@ -453,3 +454,28 @@ describe.each(HJEMLER)(
     });
   }
 );
+
+it('gjør en rettet dato et annet brev til varselet for P1, er ikke svaret fra før valgt i et nytt svar (IM-56, VS-U137 punkt 10)', async () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const kravetMed = (oppgjoeret: object) => ({
+    type: 'krav',
+    spor: 'vederlag',
+    innhold: { kravposter: [{ betegnelse: 'P1', beskrivelse: 'Graving', ...oppgjoeret }] },
+  });
+  const regning = kravetMed({ oppgjoersform: 'regningsarbeid' });
+  s.send('TE', lagtTil(kravetMed({ oppgjoersform: 'tilbud', beloep: 50000 }), '2026-09-30'));
+  const foerste = s.send('TE', lagtTil(regning, '2026-09-26'));
+  s.send('TE', lagtTil(regning, '2026-09-28'));
+  s.send('TE', regning);
+  s.send('BH', svaretPaaKravet(s, ['for sent']));
+  const { id } = (foerste.data.krav as { id: string }[])[0]!;
+  s.send('TE', { type: 'retting', gjelder: id, dato: '2026-09-29' });
+  const kjernesak = await kjernesaken(s, 'BH');
+  render(Vardensak, { kjernesak, spor: 'vederlag' });
+  await fireEvent.click(await screen.findByRole('button', { name: /^Send nytt svar/ }));
+  const gruppe = await screen.findByRole('group', {
+    name: 'Gjelder innsigelsen også varselet P1 viser til nå?',
+  });
+  for (const valg of within(gruppe).getAllByRole('radio')) expect(valg).not.toBeChecked();
+});
