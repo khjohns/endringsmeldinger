@@ -379,6 +379,10 @@
     font-weight: 700;
     line-height: 1.3;
   }
+  h2:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
   @media (min-width: 1181px) {
     h2 {
       font-size: 27px;
