@@ -23,7 +23,7 @@ import {
 import { kraveneMedTrukne, utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { KRAVSKJEMA, KUNNSKAPSDATO } from './tekster';
 import type { Mangel } from './mangler';
-import type { Kravgrunnlag } from './oppdatertkrav';
+import type { Kravgrunnlag, Utkastpost } from './oppdatertkrav';
 
 /**
  * Det TE oppgir om varselet for en kravpost som kravet ellers er varselet for (VS-U50, D-19):
@@ -51,9 +51,7 @@ export interface Oppgjoersvalg {
 }
 
 /** Én kravpost i skjemaet. */
-export interface Kravpostvalg extends Oppgjoersvalg {
-  /** Nøkkelen i skjemaet: `id` for en post fra forrige versjon, ellers `ny-<n>`. */
-  noekkel: string;
+export interface Kravpostvalg extends Oppgjoersvalg, Utkastpost {
   /** Kravpostens `id` og betegnelse fra en tidligere versjon (KA-U56, KA-U75). */
   id: string | null;
   betegnelse: string | null;
@@ -85,6 +83,8 @@ interface Beholdtvarsel {
 
 export interface Kravvalg extends Kravgrunnlag {
   poster: Kravpostvalg[];
+  /** Postene slik de sto i brevet TE sist åpnet eller sendte. Sendes ikke. */
+  iBrevet?: Kravpostvalg[];
   /** Varslene etter punkt 34.1.2 og 34.1.3 gitt før (U-8 i BF-51). */
   varsler?: Partial<Record<Kravetsvarsel, Varselvalg>>;
   /**
