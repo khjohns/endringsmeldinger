@@ -811,27 +811,67 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
       expect(await utfallene(sakId)).toEqual(['feilet']);
     });
 
-    it('er det under 35 s igjen av leasen etter oppslaget, lages ingen topic, og jobben prøves igjen', async () => {
+    // Kilde: #3436 resultat 1. Domenet løsningen har, kan endres mellom to forsøk.
+    it('er domenet til løsningen endret siden topicen ble laget, kvitterer neste forsøk topicen som finnes', async () => {
       const sakId = await opprettKjernesak(o);
-      const klokke = vi.spyOn(performance, 'now');
+      tapSvaret = true;
+      expect(await kjoerMot()).toBe(true);
+      sakensTopicer(sakId)[0].description = sakensTopicer(sakId)[0].description.replace(
+        'app.example.no',
+        'gammel.example.no'
+      );
+      await finnerTopicen(sakId);
+      expect(opprettelser).toBe(1);
+    });
+
+    /** Kjører jobben med `underveis` etter at den har sett etter topicen. */
+    const kjoerMedOppslag = async (
+      underveis: () => Promise<unknown>,
+      opprettTopic = catenda.opprettTopic
+    ) => {
       const ekte = catenda;
       catenda = {
-        ...ekte,
         async finnTopic(...a) {
           const funnet = await ekte.finnTopic(...a);
-          klokke.mockReturnValue(performance.now() + (LEASETID_S - 34) * 1000);
+          await underveis();
           return funnet;
         },
+        opprettTopic,
       };
       try {
         expect(await kjoerMot()).toBe(true);
       } finally {
-        klokke.mockRestore();
         catenda = ekte;
       }
+    };
+
+    it('går leasen ut mens jobben ser etter topicen, lages ingen topic, og jobben prøves igjen', async () => {
+      const sakId = await opprettKjernesak(o);
+      await kjoerMedOppslag(() => loepUtLeasen(sakId));
       expect(opprettelser).toBe(0);
+      expect(await kjoerMot()).toBe(false);
       expect((await jobben(sakId))[0].tilstand).toBe('venter');
       expect(await utfallene(sakId)).toEqual(['feilet']);
+    });
+
+    // Kilde: #3436 resultat 1: jobben parkeres når Catenda avviser. Tokenet og kallet kan ta 30 s.
+    it('er leasen nesten ute etter oppslaget, varer den til Catenda har svart, og en avvisning parkerer jobben', async () => {
+      const sakId = await opprettKjernesak(o);
+      const igjen = (sekunder: number) =>
+        somKjoerer(
+          `UPDATE koe.jobb SET lease_startet = DATEADD(second, -200, lease_startet),
+                  lease_utloeper = DATEADD(second, @sekunder, lease_utloeper) WHERE sak_id = @sak`,
+          { sak: sakId, sekunder }
+        );
+      await kjoerMedOppslag(
+        () => igjen(5 - LEASETID_S),
+        async () => {
+          await igjen(-30);
+          throw new CatendaAvvisning(403);
+        }
+      );
+      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+      expect(await utfallene(sakId)).toEqual(['avvist']);
     });
   });
 
