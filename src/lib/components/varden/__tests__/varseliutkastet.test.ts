@@ -10,7 +10,7 @@ import { tick } from 'svelte';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
-import { FRISTKRAV, sak, utenFelt } from '#kjerne/tester/brevsak.ts';
+import { FRISTKRAV, sak, svar, utenFelt } from '#kjerne/tester/brevsak.ts';
 import { idene, lagtTil, type Sak, SVIKT } from '#kjerne/tester/innsigelsessak.ts';
 import Vardensak from '../Vardensak.svelte';
 
@@ -61,9 +61,10 @@ describe.each([
   const valgt = () => svarene().findIndex((x) => x.checked);
 
   /** Utkastet der byggherren har svart nei, altså at varselet kom for sent. */
-  async function utkastet() {
+  async function utkastet(foerKravet?: (s: Sak) => void) {
     const s = sak();
     s.send('TE', SVIKT);
+    foerKravet?.(s);
     s.send('TE', kravet);
     const kjernesak = await saken(s);
     render(Vardensak, { kjernesak, spor });
@@ -104,4 +105,19 @@ describe.each([
     await tick();
     expect(valgt()).toBe(1);
   });
+
+  // Skjemaet spør ikke byggherren om innsigelsen etter punkt 34.1.3 fra før.
+  if (hjemmel === '34.1.3')
+    it('er svaret tomt når byggherren imens har gjort innsigelse mot det samme varselet', async () => {
+      const { s, kjernesak } = await utkastet((x) =>
+        x.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] })
+      );
+      const varsel = s.u().spor.vederlag.varsler['34.1.3']!.id;
+      s.send('BH', {
+        type: 'brev',
+        svar: [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)],
+      });
+      await kjernesak.last();
+      await vi.waitFor(() => expect(valgt()).toBe(-1));
+    });
 });

@@ -103,7 +103,7 @@ export interface Saerskiltvalg {
   varsletITide: boolean | null;
   /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.3 (#2825). */
   tausOmVarselet?: boolean;
-  /** Varselet `varsletITide` og `tausOmVarselet` svarer på (`foelgVarselspoersmaalet`). */
+  /** Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
   /** Teksten BH skrev i feltet for beløpet etter begrensningen, lest med `lesKroner`. */
   begrenset: string;

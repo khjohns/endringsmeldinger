@@ -244,7 +244,7 @@
     if (!harPost) return;
     foelgVarselspoersmaalet(
       (valg.saerskilt ??= tomtSaerskilt()),
-      `${varseletFoerBrevet(paaDagen, '34.1.3')}`,
+      `${varseletFoerBrevet(paaDagen, '34.1.3')} ${innsigelsene.some((x) => x.hjemmel === '34.1.3')}`,
       { varsletITide: null, tausOmVarselet: false }
     );
   });
