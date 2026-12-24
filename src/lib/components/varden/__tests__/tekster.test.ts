@@ -46,6 +46,7 @@ describe('brevet i skjemaene for datoen har én dato (#3480)', () => {
   const brev = (b: typeof sendt | typeof lagtTil, registrert: string) => ({
     ...b,
     id: 'b1',
+    art: 'krav' as const,
     registrert,
   });
 
