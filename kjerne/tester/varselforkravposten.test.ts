@@ -103,12 +103,12 @@ describe('et krav utenfor rekken er varselet for posten (OV-U120)', () => {
  * ble gitt etter, så kravposten har varselet etter bestemmelsen den har nå (VS-U96 punkt 2, 22 og 23, IV-29).
  */
 describe('en kravpost som skifter oppgjørsform', () => {
-  const FORMEN = {
+  const former = {
     '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },
     '34.4': { oppgjoersform: 'regningsarbeid' },
     'fast sum': { oppgjoersform: 'tilbud', beloep: 50000 },
   } as const;
-  type Form = keyof typeof FORMEN;
+  type Form = keyof typeof former;
   type Valg = 'eget varsel' | 'kravet' | 'ikke valgt';
 
   /** Kravet med P1 i oppgjørsformen, med varselet når det er `valg`. Gir kravversjonen og ID-en til P1. */
@@ -119,7 +119,7 @@ describe('en kravpost som skifter oppgjørsform', () => {
         {
           betegnelse: 'P1',
           beskrivelse: 'Riving',
-          ...FORMEN[form],
+          ...former[form],
           ...(varsel ? { varsel } : {}),
         },
       ])
@@ -167,12 +167,12 @@ describe('en kravpost som skifter oppgjørsform', () => {
     return { type: 'brev', svar: [svaret] };
   };
 
-  const SKIFTENE = [
+  const skiftene = [
     ['34.3.3', '34.4'],
     ['34.4', '34.3.3'],
   ] as const;
-  const VALGENE: Valg[] = ['eget varsel', 'kravet', 'ikke valgt'];
-  const tilfellene = SKIFTENE.flatMap(([fra, til]) => VALGENE.map((valg) => ({ fra, til, valg })));
+  const valgene: Valg[] = ['eget varsel', 'kravet', 'ikke valgt'];
+  const tilfellene = skiftene.flatMap(([fra, til]) => valgene.map((valg) => ({ fra, til, valg })));
 
   it.each(tilfellene)(
     'er det nye kravet varselet etter punkt $til når varselet etter punkt $fra var «$valg»',
@@ -203,7 +203,7 @@ describe('en kravpost som skifter oppgjørsform', () => {
     }
   );
 
-  it.each(SKIFTENE)(
+  it.each(skiftene)(
     'har kravposten igjen varselet etter punkt %s når den skifter til punkt %s og tilbake',
     (fra, til) => {
       const { s, varselet } = foersteKrav(fra, 'eget varsel');
@@ -215,7 +215,7 @@ describe('en kravpost som skifter oppgjørsform', () => {
     }
   );
 
-  it.each(SKIFTENE)(
+  it.each(skiftene)(
     'har kravposten fortsatt varselet etter punkt %s når det går en versjon med fast sum imellom',
     (fra) => {
       const { s, varselet } = foersteKrav(fra, 'eget varsel');
@@ -226,7 +226,7 @@ describe('en kravpost som skifter oppgjørsform', () => {
     }
   );
 
-  it.each(SKIFTENE)(
+  it.each(skiftene)(
     'kan byggherren svare bare på varselet etter punkt %s etter svaret på kravet med punkt %s (VS-U96 punkt 33)',
     (fra) => {
       const { s, varselet } = foersteKrav(fra, 'eget varsel');
