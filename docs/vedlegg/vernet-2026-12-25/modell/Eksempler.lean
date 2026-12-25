@@ -544,7 +544,6 @@ def begge334 (nr d n : Nat) (vs : List Varsel := []) : H :=
   te nr d none none (some (.krever [{ navn := 1, oppgjoer := .sum n, varsler := [stein, vinter] ++ vs }] []))
 def krav58 : List H := sak58 ++ [begge334 5 81 14]
 #guard avvist krav58 = []
--- Kravet svarer på forespørselen om stein. Da må TE si hvor mange av de 14 dagene det gjelder, og bare da.
 def ikkeSpurt : List H := [te 1 1 paab, varsler334 2 1 1, bh 3 10 godkj, varsler334 4 62 2]
 #guard avvist (ikkeSpurt ++ [begge334 5 81 14]) = []
 /-- Dagene BH godkjenner for stein og for vinterarbeidet. -/
@@ -559,18 +558,25 @@ def nei (h : List H) (s : Option Svar) : Bool := !(avvist (h ++ [bh 90 90 godkj 
 #guard nei krav58 (steinForSent (deler 0 0) (.alltid (deler 6 8)))
 #guard nei krav58 (steinForSent (.sum 0) (.alltid (.sum 14)))
 #guard nei krav58 (steinForSent (deler 1 8) (.alltid (deler 6 8)))
--- BH sier alltid hva som står for vinterarbeidet.
+-- **68 A:** TE trenger ikke fordele dagene. BH sier hva de godkjenner for hvert varsel, både hvis innsigelsen fører fram, og hvis den ikke gjør det.
 #guard nei krav58 (steinForSent (.sum 8) (.alltid (.sum 14)))
+#guard nei krav58 (steinForSent (deler 0 8) (.alltid (.sum 14)))
+#guard nei krav58 (steinForSent (deler 0 8) (.hvis (.forSent .p33_6_1) (deler 6 3) (.alltid (.sum 14))))
+#guard nei krav58 (steinForSent (.deler [(vinter, 8)]) (.alltid (.deler [(vinter, 8)])))
+#guard !nei krav58 (steinForSent (deler 0 0) (.alltid (.sum 0)))
+-- Eksempelet i spørsmål 68: 0 for stein og 5 for vinterarbeid, og ellers 6 og 5.
+#guard dagene (sak58 ++ [begge334 5 81 11]) (steinForSent (deler 0 5) (.alltid (deler 6 5))) = navngitt [(1, 5)]
 -- **V23: Hindringene overlapper.** 6 dager for stein og 8 for vinterarbeid, 10 til sammen. Tapes dagene for stein, står 8.
 def overlapp : List H := sak58 ++ [begge334 5 81 10]
 #guard dagene overlapp (steinForSent (deler 0 8) (.alltid (deler 2 8))) = navngitt [(1, 8)]
--- Uten overlapp står minst 4, og summen er aldri mer enn kravet.
+-- Tallet for vinterarbeid går aldri ned når innsigelsen gjelder stein, og summen er aldri mer enn kravet.
+#guard nei overlapp (steinForSent (deler 0 3) (.alltid (deler 2 8)))
 #guard nei overlapp (steinForSent (deler 0 3) (.alltid (.sum 10)))
 #guard nei overlapp (steinForSent (deler 0 11) (.alltid (.sum 10)))
 #guard nei overlapp (some [.alltid (deler 6 8)])
 -- Er delene til sammen det TE krever, er det sammenfall uten godtakelse.
 #guard (fri (overlapp ++ [bh 6 85 godkj none (some [.alltid (deler 2 8)])])).avklart = navngitt [(1, 10)]
--- I et senere krav har ikke TE sagt hvor mange dager som er for stein. Da må BH dele også det neste tallet.
+-- Det samme gjelder et senere krav.
 def senere : List H := krav58 ++ [begge334 6 82 20]
 #guard nei senere (steinForSent (deler 0 12) (.alltid (.sum 20)))
 #guard !nei senere (steinForSent (deler 0 12) (.alltid (deler 8 12)))
@@ -621,9 +627,11 @@ def ePost334 : Varsel := ⟨.p33_4, .dokument 3, 2, 1⟩
 
 /-! ## V24: TE bytter varselet etter at BH har spurt -/
 
--- NY-6 i formatet: TE svarte aldri om stein, og sier at de 6 dagene er for vinterarbeid. BH sier at forespørselen ikke er besvart.
+-- Nr. 8 (8075894632): TE svarte aldri om stein, og sier at de 6 dagene er for vinterarbeid. Innsigelsen om stein gjelder ikke dem. Mener BH at dagene er
+-- for stein, sier de at varselet om vinterarbeid mangler.
 def aldriSvart : List H := sak58 ++ [te 5 81 none none (krev [(1, 6)] [vinter])]
-#guard dagene aldriSvart (steinForSent (.sum 0) (.alltid (.sum 6))) = navngitt [(1, 0)]
+#guard nei aldriSvart (steinForSent (.sum 0) (.alltid (.sum 6)))
+#guard dagene aldriSvart (some [.hvis (.forSent .p33_4 [vinter]) (.sum 0) (.alltid (.sum 6))]) = navngitt [(1, 0)]
 def byttetIKravet : List H := sak58 ++ [bareStein 5 81, te 6 82 none none (krev [(1, 6)] [vinter, ⟨.p33_6_1, .brev 5, 81, 0⟩])]
 #guard avvist byttetIKravet = []
 #guard !nei byttetIKravet (steinForSent (.sum 0) (.alltid (.sum 6)))
@@ -739,9 +747,9 @@ def svaret3 : Varsel := ⟨.p33_6_1, .brev 3, 64, 0⟩
 -- 4. TE sa i den gamle saken at dagene ble krevd før forespørselen. Det står i den nye også, til de retter datoen (VS-U147, V28).
 def krevdFoerOgTrukket : List H := spurt1mars ++ [te 3 64 none none (krev [(1, 14)] [v1, eposten 50]), trekk 4 69]
 #guard avvistINy krevdFoerOgTrukket [te 11 71 paab none (krev [(1, 14)] [gml v1, gml svaret3]), bh 12 73 godkj none (nySent .p33_6_1 6 14)] = []
--- 5. Uten forespørsel følger ingenting med. BH kan spørre om det gamle varselet i den nye saken, også når TE krevde dager i den gamle.
-#guard (kjoer fasit godtattAvslag).kjerne.arv = {}
-#guard avvistINy ([te 1 34 paab none (krev [(1, 14)]), trekk 2 60]) [te 11 71 paab none none, bh 12 73 godkj none none [] (some ⟨.p33_4, .annenSak 1, 34, 0⟩)] = []
+-- 5. BH kan ikke spørre om det gamle varselet i den nye saken når TE krevde dager på det i den gamle (VS-U151). Har TE bare varslet, kan de.
+#guard avvistINy ([te 1 34 paab none (krev [(1, 14)]), trekk 2 60]) [te 11 71 paab none none, bh 12 73 godkj none none [] v1.fraNySak] = [1]
+#guard avvistINy ([te 1 34 paab none none [.p33_4], trekk 2 60]) [te 11 71 paab none none, bh 12 73 godkj none none [] v1.fraNySak] = []
 -- 6. TE viser ikke til det gamle varselet. Da følger ikke forespørselen med, men varselet er nytt.
 #guard avvistINy ubesvart [te 11 152 paab none (krev [(1, 14)]), bh 12 154 godkj none (nySent .p33_6_2 0 14)] = [1]
 -- 7. Det samme gjelder etter et godtatt avslag.

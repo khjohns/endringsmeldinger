@@ -59,6 +59,13 @@ def jHendelse : H → String
   | .brev b => jObj [("brev", jObj (jBrev b))]
   | .dokument b => jObj [("dokument", jObj (jBrev b))]
   | .ordre o => jObj [("ordre", jObj [("paaPapir", toString o.paaPapir), ("fristen", jDager o.dager)])]
+def jForespoersel (f : Forespoersel) : String := jObj [("nr", toString f.nr), ("spurt", toString f.spurt), ("varsel", jVarsel f.varsel),
+  ("svar", jValg (fun s => jObj [("sted", jSted s.sted), ("dato", toString s.dato), ("dager", jDager s.dager)]) f.svar),
+  ("byttet", jListe (f.byttet.map fun (n, v) => jObj [("navn", toString n), ("varsel", jVarsel v)]))]
+/-- Det løsningen viser for hver frist som bygger på et varsel BH har spurt om (67 B). -/
+def jOpplysningen (K : Kjerne) : String := jListe (((K.spor.frist.krav.getD []).filter fun p => !(K.opplysningen p).isEmpty).map fun p =>
+  jObj [("navn", toString p.navn), ("forespoersler", jListe ((K.opplysningen p).map fun f => jObj [("spurt", toString f.spurt), ("varsel", jVarsel f.varsel),
+    ("svart", jValg (fun s => jObj [("dato", toString s.dato), ("dager", jDager s.dager)]) f.svar)]))])
 def jPoster (l : List (Navn × Oppgjoer)) : String := jListe (l.map fun (n, o) => jObj [("navn", toString n), ("oppgjoer", jOppgjoer o)])
 def jUtfall (u : SporUtfall) : String :=
   jObj [("krav", jValg jPoster u.krav), ("svar", jValg jSvar u.svar), ("godtatt", toString u.godtatt), ("sammenfall", jValg jPoster u.sammenfall),
@@ -67,11 +74,11 @@ def jSak (s : Sak) : String :=
   let K := s.kjerne
   jObj [("forholdetStaar", toString K.forhold.staar), ("forholdetAvklart", toString (K.forhold.avklart fasit)),
     ("vederlaget", jUtfall (K.utfall fasit .vederlag)), ("fristen", jUtfall (K.utfall fasit .frist)), ("summen", toString (summen fasit K)),
-    ("forlengelsen", jDager (fristen fasit K)), ("avsluttet", toString (avsluttet fasit K)), ("stengt", toString (erStengt fasit K))]
+    ("forlengelsen", jDager (fristen fasit K)), ("forespurt", jOpplysningen K), ("avsluttet", toString (avsluttet fasit K)), ("stengt", toString (erStengt fasit K))]
 /-- Det som følger varslene fra en avsluttet sak. -/
-def jArv (a : Arv) : String := jObj [("forespoersler", jListe (a.forespoersler.map fun f => jObj [("nr", toString f.nr), ("spurt", toString f.spurt), ("varsel", jVarsel f.varsel),
-    ("svar", jValg (fun s => jObj [("sted", jSted s.sted), ("dato", toString s.dato), ("medDager", toString s.medDager)]) f.svar),
-    ("byttet", jListe (f.byttet.map fun (n, v) => jObj [("navn", toString n), ("varsel", jVarsel v)]))]))]
+def jArv (a : Arv) : String := jObj [("forespoersler", jListe (a.forespoersler.map jForespoersel)),
+  ("bygdPaa", jListe (a.bygdPaa.map fun (v, d) => jObj [("varsel", jVarsel v), ("dato", toString d)])),
+  ("brevene", jListe (a.brevene.map fun (n, d) => jObj [("nr", toString n), ("dato", toString d)]))]
 /-- Én linje for hver hendelse. `etter` er linja for hendelsen før, i det samme settet. -/
 def jLinje (sett : String) (nr : Nat) (etter : Option Nat) (h : H) (tatt : Bool) (s : Sak) (arv : Arv := {}) : String :=
   jObj ((if arv = {} then [] else [("arv", jArv arv)]) ++ [("sett", jTekst sett), ("nr", toString nr), ("etter", jValg toString etter), ("hendelse", jHendelse h), ("avvist", toString !tatt)] ++

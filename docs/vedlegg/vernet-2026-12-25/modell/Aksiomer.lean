@@ -140,7 +140,6 @@ open HeleBrev
 #print axioms samme_selv
 #print axioms innsigelsen_kan_gjoeres
 #print axioms innsigelsen_varer
-#print axioms ubesvart_kan_sies
 #print axioms innsigelsen_gjelder_forespoerselen
 #print axioms gjelder_etter_byttet
 #print axioms etterTe_besvart
@@ -152,3 +151,18 @@ open HeleBrev
 #print axioms foelgen_foelger
 #print axioms kan_svare_i_den_nye
 #print axioms kravene_foelger_ikke
+#print axioms bygd_paa_varer
+#print axioms kravet_bygde_paa
+#print axioms paaberopelsen_bygde_paa
+#print axioms samme_fraNySak
+#print axioms en_for_hvert_varsel_i_den_nye
+#print axioms datoene_i_brevet
+#print axioms dokumentet_foer_hvert_krav
+#print axioms dokumentet_foer_hvert_krav_i_den_nye
+#print axioms andre_brev_staar
+#print axioms brevet_har_sendedatoen
+#print axioms bare_dokumentet_rettes
+#print axioms opplysningen_vises
+#print axioms hvert_varsel_har_sitt_tall
+#print axioms dagene_for_sent_ledd
+#print axioms dagene_kan_alltid_ha_kommet_for_sent

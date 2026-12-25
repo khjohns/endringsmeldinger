@@ -62,12 +62,15 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 #guard faller { enForHvertVarsel := false } fun R => avv R (sak58 ++ [spoer 5 65 stein]) 4
 #guard faller { spoerFoerKravet := false } fun R => avv R (sak58.take 2 ++ [bareStein 3 20, spoer 4 25 stein]) 3
 -- innsigelsen_gjelder_forespoerselen: Innsigelsen etter 33.6.2 gjelder ikke en frist som aldri har bygd på varselet om stein
+#guard faller { forespoerselenGjelderVarselet := false } fun R => avv R (aldriSvart ++ [bh 6 85 none none (steinForSent (.sum 0) (.alltid (.sum 6)))]) 5
 #guard faller { forespoerselenGjelderVarselet := false } fun R => avv R (toFrister58 ++ [bh 6 85 godkj none forFrist2]) 5
 -- andre_dager_staar: Innsigelsen om stein tar ikke dagene for vinterarbeidet
 #guard faller { delerForHvertVarsel := false } fun R => avv R (krav58 ++ [bh 6 85 godkj none (steinForSent (deler 0 0) (.alltid (deler 6 8)))]) 5
--- innsigelsen_varer og ubesvart_kan_sies: TE bytter varselet etter at BH har spurt (V24)
+-- hvert_varsel_har_sitt_tall: BH fordeler ikke de 14 dagene (68 A)
+#guard faller { hvertVarselHarSittTall := false } fun R =>
+  avv R (krav58 ++ [bh 6 85 godkj none (steinForSent (deler 0 8) (.hvis (.forSent .p33_6_1) (deler 6 3) (.alltid (.sum 14))))]) 5
+-- innsigelsen_varer: TE bytter varselet etter at BH har spurt (V24)
 #guard faller { byttetEndrerIkke := false } fun R => !avv R (byttetIKravet ++ [bh 7 85 none none (steinForSent (.sum 0) (.alltid (.sum 6)))]) 6
-#guard faller { byttetEndrerIkke := false } fun R => !avv R (aldriSvart ++ [bh 6 85 none none (steinForSent (.sum 0) (.alltid (.sum 6)))]) 5
 -- tilbud_gir_ikke_sammenfall
 #guard faller { tilbudGirIkkeSammenfall := false } fun R =>
   (ut R (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none godta])).avklart == some [(2, .sum 300)]
@@ -94,6 +97,12 @@ def ikkeNull : Option Svar := some [.hvis (.forSent .p34_1_2) (.sum 100) (.allti
 #guard faller { varseletBesvaresMedKravet := false } fun R => gyldig R (kj R e47) ⟨4, 21, .bh none ⟨none, none⟩ [(vs2, true)] none, []⟩ == false
 -- VS-U86 punkt 12a: varselet er datert dagen etter brevet
 #guard faller { ingenDatoErSenere := false } fun R => avv R [te 1 6 (paab 5 .paaleggFraByggherren [v .p32_2 7])] 0
+-- bare_dokumentet_rettes: TE retter datoen for et brev fra en sak modellen ikke har
+def brev77 (d : Dato) : Varsel := ⟨.p33_6_1, .annenSak 77, d, 0⟩
+#guard faller { bareDokumentetRettes := false } fun R => avv R [te 1 5 paab none (krev [(1, 6)] [brev77 4]), te 2 6 none none (some (.viserTil [(1, brev77 4, brev77 3)]))] 1
+-- dokumentet_foer_hvert_krav: Kravet 9.10 viser ikke til e-posten, men kravet 5.10 gjorde det
+#guard faller { dokumentetFoerHvertKrav := false } fun R => avv R [te 1 5 paab none (krev [(1, 6)] [eposten 2]), te 2 9 none none (krev [(1, 6)]),
+  te 3 10 none none (some (.viserTil [(1, eposten 2, eposten 7)]))] 2
 -- H11: brevet TE viser til, finnes ikke
 #guard faller { brevetMaaFinnes := false } fun R => avv R [te 1 6 (paab 5 .paaleggFraByggherren [⟨.p32_2, .brev 9, 4, 0⟩])] 0
 -- oppgitt_krav_kommer_ikke_tilbake
@@ -194,5 +203,9 @@ def finnerFeil (R : Regler) (n : Nat := 3) : Bool := Korte.settene.any fun S => 
 #guard finnerFeil { enForHvertVarsel := false }
 #guard finnerFeil { spoerFoerKravet := false }
 #guard finnerFeil { delerForHvertVarsel := false } 4
+#guard finnerFeil { hvertVarselHarSittTall := false } 4
+#guard finnerFeil { dokumentetFoerHvertKrav := false }
+#guard finnerFeil { brevHarSendedatoen := false }
+#guard finnerFeil { bareDokumentetRettes := false, brevHarSendedatoen := false }
 
 end HeleBrev.Proever

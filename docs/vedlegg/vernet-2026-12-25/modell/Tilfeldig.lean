@@ -31,7 +31,7 @@ instance : Inhabited (Tilfeller Standpunkt) := ⟨.alltid .godkjent⟩
 def varsel (K : Kjerne) (nr dato : Nat) (q : Punkt) : T Varsel := do
   let g ← if q.harGrunn then tall 3 else pure 0
   -- Også varslene BH har spurt om i den avsluttede saken, og svarene på forespørslene.
-  let arvet := (K.forespoersler.filter (·.arvet)).flatMap fun f => f.varsel :: (f.svar.map fun s => (⟨.p33_6_1, s.sted, s.dato, 0⟩ : Varsel)).toList
+  let arvet := (K.forespoersler.filter fun f => match f.varsel.sted with | .brev _ => false | _ => true).flatMap fun f => f.varsel :: (f.svar.map fun s => (⟨.p33_6_1, s.sted, s.dato, 0⟩ : Varsel)).toList
   let gamle := (K.varslet ++ arvet ++ arvet).filter (·.punkt = q)
   let foer := dato - (← tall 12)
   match ← tall 10 with
@@ -111,7 +111,8 @@ def ledd (K : Kjerne) (s : Slag) (p : Kravpost) (hindret : Bool) : T (Tilfeller 
           let (minst, fra) := match t.foerst with
             | .deler e => (delen e, 0)
             | nei => (fun _ => 0, nei.tall)
-          del (i'.andre K p) minst fra tak else
+          let a ← del (i'.andre K p) minst fra tak
+          pure (match a with | .deler d => .deler (((p.varsler.filter (i'.rammer K p)).map (·, 0)) ++ d) | a => a) else
           let d ← tall (tak + 1)
           if delt && v334.length > 1 && i.er .p33_6_1 then del v334 (fun _ => 0) d d else
           pure (.sum (if ← sjanse 95 then d else tak + 10))

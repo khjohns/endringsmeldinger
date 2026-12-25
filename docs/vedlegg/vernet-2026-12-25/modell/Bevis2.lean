@@ -244,7 +244,7 @@ theorem ledd_gyldig {K : Kjerne} {s : Slag} {p : Kravpost} {t : Tilfeller Oppgjo
     (∀ i ∈ t.innsigelser, kanGjoeres fasit K s p i = true) ∧ t.hver (tallKanStemme fasit K p) = true ∧
     t.alle (fun a => (decide (s ≠ .frist) || a.erSum) && ikkeMer a p.oppgjoer && delerKanStemme s p a) = true := by
   simp only [leddetKanSendes, Bool.and_eq_true, List.all_eq_true] at h
-  exact ⟨h.1.1.1.1, h.1.1.1.2, by simpa [fasit] using h.1.1.2⟩
+  exact ⟨h.1.1.1.1.1, h.1.1.1.1.2, by simpa [fasit] using h.1.1.1.2⟩
 
 theorem tall_gyldig {K : Kjerne} {p : Kravpost} {i a nei} (h : tallKanStemme fasit K p i a nei = true) :
     (∀ j ∈ nei.innsigelser, i.plass < j.plass) ∧ nei.alle (ikkeMer a) = true ∧ (i.tap K p = true → a.samlet = .sum 0) ∧
