@@ -13,12 +13,13 @@
 | 8027588687 2b | Et eldre frafall gjelder ikke fra dagen det ble sagt. Det står ved siden av | 1.5, 1.6 |
 | 8027588687 4, med B i [8028274470](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470) | Enigheten regnes ikke på nytt når et eldre brev registreres. Merket kommer i tillegg | 1.5, 1.6 |
 | [8036089075](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8036089075) valg 2 og 4 | «Avklart» og «avtalt» er erstattet av sammenfall uten forutsetninger | 1.9 |
-| 8036089075 valg 3 | En eldre innsigelse åpner ikke kravet av seg selv. Det gjør byggherrens nye brev, og løsningen sier fra | 1.7, 1.9, 2.5 |
+| 8036089075 valg 3 | En eldre innsigelse åpner ikke kravet av seg selv. Det gjør byggherrens nye svar eller en nyere innsigelse som registreres | 1.7, 2.5, 2.7 |
 | [8037954883](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8037954883) | En eldre godtakelse av avslaget tar ikke kravene bort. At bare totalentreprenøren kan ta opp et trukket krav, står | 1.5, 1.11 |
 | [8043351818](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043351818) og bildet på tvers | Et eldre brev gjelder ikke fra dagen det ble sendt | 1.5 |
 | [8047259101](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8047259101) | «Ikke avklart» samme dag er erstattet av klokkeslettet | 1.5 |
 | [8049937908](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8049937908) punkt 3 | Merket står etter «ikke nå» bare for innsigelser. For andre standpunkter er det borte når parten sier noe nyere (svar 1 A) | 1.7 |
-| Svar 2 A i utkast 11 | Erstattet av svar 9 A | 1.5 |
+| Svar 2 A i utkast 11 | Erstattet av svar 9 A og [svar 13](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060428089) | 1.5 |
+| Svar 9 A, siste ledd | «Ukjent klokkeslett» utgår. Parten må oppgi klokkeslettet (svar 13) | 1.5 |
 
 ## Vedtak som oppheves
 
@@ -33,7 +34,8 @@ De 38 varselpostene og de 51 eldre postene som bare er samlet i dem, står i [f�
 | VS-U132 | Særregel for 34.3.3 og 34.4, og kravposter fra et tidligere krav | 1.11 og 2.4 |
 | VS-U134 og VS-U135 | Et varsel gjelder én grunn | Står som regel, for alle bestemmelsene: 2.1 og 2.2 |
 | VS-U137 | «Det siste» etter dagen, og bekreftelsen i skjemaet | 1.5, 2.4, 2.6 og 2.7 |
-| VS-U139 | Det eldre varselet brukes «i neste versjon» | Et kort brev er nok: 2.3 **[S15]** |
+| VS-U139 | Det eldre varselet brukes «i neste versjon» | Et kort brev er nok. Er kravet besvart, svarer byggherren i et nytt svar på kravpostene: 2.3 og 2.7 **[S15]** |
+| VS-U96 punkt 33 og 38, og VS-U138 | Byggherren svarer bare på varselet til kravet er besvart, og så i et nytt svar | Står som regel: 2.7 |
 | VS-U140 | Det første svaret på forespørselen er varselet | Står som regel: raden 33.6.2 |
 | OV-U148 | Varslene er trukket sammen med påberopelsen | De kan brukes igjen: 1.11 |
 
@@ -41,7 +43,7 @@ De 38 varselpostene og de 51 eldre postene som bare er samlet i dem, står i [f�
 
 | Post | Punktet | Det som endres | Hvor |
 | --- | --- | --- | --- |
-| OV-U99 | 4 | Et brev bare med en innsigelse er ikke lenger et innlegg uten virkning | 2.5, 2.7 |
+| OV-U99 | 4 | Et *registrert* dokument med bare en innsigelse har virkning | 2.5 |
 | OV-U104 | Hele | Samme dag avgjøres av klokkeslettet. Den er samlet i OV-U123 punkt 13 | 1.5 |
 | OV-U115 | 11 og 25 | 34.4 er bare en merknad | Raden 34.4 |
 | OV-U115 | 13, 15, 16 og 25 | Sammenfall for hver kravpost. En godtakelse trenger ikke gjelde hele svaret | 1.9 |
@@ -83,13 +85,13 @@ De 38 varselpostene og de 51 eldre postene som bare er samlet i dem, står i [f�
 | HF-U37 | Hele | Å godta innsigelsen etter 32.2 er ikke å godta avslaget | 1.10, 2.6 |
 | MM-U27 og MM-U43 | 6, 7, 9 og 10 i MM-U43 | Forløp som ikke lenger gjør saken «ikke forstått», og trekk utenfor løsningen | 1.10, 1.11, 2.6 |
 | MM-U45 | 8 | Summene når avslaget er godtatt | 1.10 |
-| MM-U47 | 1, 4, 5, 7 og 12 | Et brev bare med en innsigelse har virkning | 2.5 |
+| MM-U47 | 1, 4, 5, 7 og 12 | Et *registrert* dokument med bare en innsigelse har virkning | 2.5 |
 | MM-U49 | «Registrert enighet» | Innsigelsen tar beløpet ut av summen | 2.5 |
 | MM-U59 | 8 og 18–23 | En rettet dato leses med en gang, og byggherren kan også rette. Retting av det den andre har svart på, får merket | 1.5, 1.6 |
 | MM-U60 | 3, 13, 14, 16 og 19 | Enighet om hele svaret, og når et registrert brev har virkning | 1.1, 1.9 |
 | MM-U62 | 4 | Når kravene er avgjort | 1.9, 1.10 |
-| VS-U88 | 8, 9 og 15 | Innsigelsen etter 33.6.2 kan komme når som helst og står. Enighet om fristen | 1.12, 2.4–2.6 |
-| VS-U89, VS-U94, VS-U95 og VS-U97 | 5 og 7 i VS-U97 | Et brev bare med en innsigelse har virkning. VS-U90, om at byggherren svarte for sent, står | 2.5, 2.7 |
+| VS-U88 | 8, 9 og 15 | Innsigelsen etter 33.6.2 trenger ikke komme i svaret på det første kravet, og den står. Enighet om fristen | 1.12, 2.4–2.6 |
+| VS-U89, VS-U94, VS-U95 og VS-U97 | 5 og 7 i VS-U97 | Et *registrert* dokument med bare en innsigelse har virkning. VS-U90, om at byggherren svarte for sent, står | 2.5, 2.7 |
 | LV-U84 | 17 | Godtakelsen omfatter ikke varslingen av seg selv | 2.6 |
 | LV-U98 | 2 | Følgen av 34.4 | Raden 34.4 |
 | EO-U49, EO-U50 og EO-U52 | 19, 21, 25, 40, 62, 70 og 71 i EO-U49 | «Registrert enighet», og dager som teller i datoen før endringsordren | 1.9, 1.12 |

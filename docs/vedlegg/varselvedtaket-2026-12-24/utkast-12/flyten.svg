@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1272" width="390" height="1272" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1252" width="390" height="1252" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
 <title id="tittel">Når et dokument registreres</title>
 <desc id="beskrivelse">Er standpunktet nyere enn det siste om det samme, går det inn i utfallet. Ellers står det ved siden av, og utfallet er uendret. Er det en innsigelse mot et varsel, eller har parten ikke selv sagt noe nyere om det samme, vises et merke. Parten kan holde fast ved standpunktet i et nytt brev, svare «ikke nå» eller frafalle det i et kort brev.</desc>
-<rect width="390" height="1272" fill="#fff"/>
+<rect width="390" height="1252" fill="#fff"/>
 <text x="16" y="30" font-size="20" fill="#16202c" font-weight="700" text-anchor="start">Når et dokument registreres</text>
 <rect x="16" y="46" width="358" height="76" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
 <text x="28" y="70" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">En part registrerer det de har sagt</text>
@@ -59,18 +59,17 @@
 <text x="32" y="984" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er ingenting sendt fra løsningen ennå, leses</text>
 <text x="32" y="1004" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">dokumentene etter dagen og klokkeslettet.</text>
 <circle cx="21" cy="1027" r="3" fill="#2f3b48"/>
-<text x="32" y="1032" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Samme dag avgjør klokkeslettet. Er det</text>
-<text x="32" y="1052" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">ukjent, står dokumentet ved siden av med</text>
-<text x="32" y="1072" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">merket.</text>
-<circle cx="21" cy="1095" r="3" fill="#2f3b48"/>
-<text x="32" y="1100" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et eldre varsel fra totalentreprenøren vises</text>
-<text x="32" y="1120" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">med en gang, og byggherren blir spurt.</text>
-<circle cx="21" cy="1143" r="3" fill="#2f3b48"/>
-<text x="32" y="1148" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et krav fra før saken ble avsluttet, får merket.</text>
-<circle cx="21" cy="1171" r="3" fill="#2f3b48"/>
-<text x="32" y="1176" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Rettes datoen etter at den andre parten har</text>
-<text x="32" y="1196" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">svart, er utfallet uendret, med merket.</text>
-<circle cx="21" cy="1219" r="3" fill="#2f3b48"/>
-<text x="32" y="1224" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er saken stengt med en endringsordre, vises</text>
-<text x="32" y="1244" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">dokumentet uten virkning, og ingen blir spurt.</text>
+<text x="32" y="1032" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er dokumentet fra samme dag, må parten</text>
+<text x="32" y="1052" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">oppgi klokkeslettet.</text>
+<circle cx="21" cy="1075" r="3" fill="#2f3b48"/>
+<text x="32" y="1080" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et eldre varsel fra totalentreprenøren vises</text>
+<text x="32" y="1100" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">med en gang, og byggherren blir spurt.</text>
+<circle cx="21" cy="1123" r="3" fill="#2f3b48"/>
+<text x="32" y="1128" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et krav fra før saken ble avsluttet, får merket.</text>
+<circle cx="21" cy="1151" r="3" fill="#2f3b48"/>
+<text x="32" y="1156" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Rettes datoen etter at den andre parten har</text>
+<text x="32" y="1176" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">svart, er utfallet uendret, med merket.</text>
+<circle cx="21" cy="1199" r="3" fill="#2f3b48"/>
+<text x="32" y="1204" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er saken stengt med en endringsordre, vises</text>
+<text x="32" y="1224" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">dokumentet uten virkning, og ingen blir spurt.</text>
 </svg>

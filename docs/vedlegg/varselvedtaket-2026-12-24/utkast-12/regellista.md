@@ -4,11 +4,27 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 
 | Utfall | Antall | Betydningen |
 | --- | --- | --- |
-| dekket | 243 | Står i utkast 12 |
+| dekket | 246 | Står i utkast 12 |
 | annet hjem (finnes) | 93 | Står i et vedtak som ikke oppheves |
-| endret | 35 | Utkast 12 sier noe annet. Kilden står i raden |
-| foreslått hjem | 45 | Må føres der det står før de gamle vedtakene oppheves. 34 er design og føres når visningen bygges |
+| endret | 30 | Utkast 12 sier noe annet. Kilden står i raden |
+| foreslått hjem | 47 | Må føres der det står før de gamle vedtakene oppheves. 34 er design og føres når visningen bygges |
 | fjernet av svar | 26 | Et svar fra oppdragsgiver sier noe annet |
+
+## Flyttet ut av teksten
+
+Dette sto i utkast 12 fram til svarene på 13, 15 og 16. Det er ikke egne normer i lista.
+
+| Det som er strøket | Hjemmet |
+| --- | --- |
+| Når skjemaet kan være fylt ut fra det forrige svaret: Beløpet, varslene, begrunnelsen, innsigelsene og svaret på forholdet er de samme (svar 6 og C) | Brukerforløpet for svaret |
+| Skjemaet for kravet er fylt ut fra forrige versjon (8025553244 punkt 7) | Brukerforløpet for kravet |
+| Flere dokumenter på rad gir ett spørsmål til slutt, og løsningen anbefaler ikke et svar (8049952802 punkt 5) | Brukerforløpet for registrerte dokumenter |
+| Løsningen sier fra når byggherren sender noe som tar et beløp ut av summen (8036089075 valg 3) | Brukerforløpet for svaret |
+| Løsningen sier ikke fra om at et dokument mangler i en sak (svar 12) | Følger av 1.2 |
+| Vedtakene om når et trekk ikke tas imot, er ikke endret | [endres.md](endres.md#vurdert-og-endres-ikke) |
+| Tabellen over hva som får merket | Regelen med tre unntak i 1.6 |
+
+## Normene
 
 | Nr. | Stikkord | Utfall | Hvor eller kilde |
 | --- | --- | --- | --- |
@@ -27,7 +43,7 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 96-7b | Den står til byggherren gir den opp eller sier at varselet kom … | dekket | 2.6 |
 | 96-7c | Det samme gjelder innsigelsen i et svar bare på varselet etter punkt … | dekket | 2.4 og 2.6 |
 | 96-7d | Etter punkt 34.3.3 står innsigelsen bare mot kravpostene som gjelder det samme … | dekket | 2.1 og 2.4 |
-| 96-7e | Innsigelsen virker for svar sendt etter svaret den står i | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 96-7e | Innsigelsen virker for svar sendt etter svaret den står i | endret | 8036089075 valg 3, N3 og svar 15: En innsigelse eller et frafall etter svaret virker på det, når det er registrert eller står i et nytt svar (2.5–2.7). Brevet som er sendt, står (MM-U60) |
 | 96-7f | To svar sendt samme dag følger regelen om samme dag i OV-U123 | dekket | 1.5: klokkeslettet |
 | 96-8a | Et «i tide» står mot hver senere kravversjon til byggherren sier «for … | dekket | 2.6 og 2.7 |
 | 96-8b | Et standpunkt etter punkt 33.4 sier ikke noe om punkt 33.6.1, og … | dekket | 2.1, 2.4 og innledningen til vedtak 2 |
@@ -41,7 +57,7 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 96-12c | Et svar sendt utenfor løsningen og lagt til som svar, virker som … | dekket | 1.1, 1.2 og 1.5 |
 | 96-12d | Gir byggherren innsigelsen opp når svaret legges til, er den gitt opp … | fjernet av svar | 8049937908: et eldre brev går bare inn når det er nyere enn det siste. Endrer 8027588687 svar 2b |
 | 96-12e | Om en godkjenning i et svar som er lagt til, er en … | annet hjem (finnes) | EO-U49 og OV-U124 |
-| 96-12f | Et svar sendt før oppgivelsen ble lagt til, beholder virkningen innsigelsen etter … | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 96-12f | Et svar sendt før oppgivelsen ble lagt til, beholder virkningen innsigelsen etter … | endret | 8036089075 valg 3, N3 og svar 15: En innsigelse eller et frafall etter svaret virker på det, når det er registrert eller står i et nytt svar (2.5–2.7). Brevet som er sendt, står (MM-U60) |
 | 96-12g | Løsningen avgjør ikke om et senere brev må forstås slik at innsigelsen … | dekket | 1.2 |
 | 96-12h | En motstrid løsningen ikke kan uttrykke, følger KA-U88 (før KA-U16) | annet hjem (finnes) | KA-U88 (punkt 10–12 endres) |
 | 96-13a | Byggherren kan si «for sent» også etter å ha sagt «i tide» … | dekket | 1.3 og 2.6 |
@@ -61,13 +77,13 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 96-22b | En kravpost med regningsarbeid eller justerte enhetspriser er varsel for seg når … | dekket | 2.2 |
 | 96-22c | Kravposten er ikke varsel når den viser til et varsel som er … | dekket | 2.2 og 2.3 |
 | 96-22d | Brevet sier at kravet er varselet for posten | dekket | 2.2: brevet sier at kravet er varselet |
-| 96-22e | Et eldre vederlagskrav som legges til, er varselet etter punkt 34.3.3 eller … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
+| 96-22e | Et eldre vederlagskrav som legges til, er varselet etter punkt 34.3.3 eller … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
 | 96-23a | Totalentreprenøren kan si at varselet for posten alt er gitt, og velge … | dekket | 2.2 og 2.3 |
 | 96-23b | Kravet sier hvilket brev varselet ble gitt i, og datoen | dekket | 2.2 og 2.3 |
 | 96-23c | Har saken et varsel ingen kravpost viser til, må totalentreprenøren velge før … | foreslått hjem | Design. Brukerforløpet for kravet |
 | 96-23d | En kravpost gjelder varselet den viser til | dekket | 2.2 og 2.3 |
 | 96-23e | Et feil valg rettes i en ny kravversjon | endret | S15: Et kort brev er nok (2.3) |
-| 96-23f | Rettingen åpner ikke på nytt adgangen til å svare bare på varselet | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 96-23f | Rettingen åpner ikke på nytt adgangen til å svare bare på varselet | dekket | 2.7: svar bare på varselet til kravposten er besvart, så i et nytt svar |
 | 96-23g | Løsningen kontrollerer ikke at brevet er et varsel for posten, og byggherren … | dekket | 1.2 |
 | 96-23h | Skjemaet viser hvilke poster kravet er varselet for | foreslått hjem | Design. Brukerforløpet for kravet |
 | 96-24a | Legger totalentreprenøren til dokumentet med varselet for en kravpost, sier kravet at … | foreslått hjem | Design. Brukerforløpet for kravet. Datoen de oppgir: 2.3 |
@@ -78,8 +94,8 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 96-25c | Filene ved varselet er en del av varselet, og begrunnelsen kan vise … | dekket | Ordene: vedleggene er en del av brevet eller dokumentet |
 | 96-25d | Løsningen vurderer ikke om kravet er godt nok dokumentert | dekket | 1.2 |
 | 96-26a | Et brev sendt utenfor løsningen som både varsler og krever, legges til … | dekket | 2.2 |
-| 96-26b | Løsningen tar ikke imot det samme brevet som varsel i tillegg (punkt … | dekket | 2.3, andre avsnitt |
-| 96-26c | Er brevet alt lagt til som varsel, står varselet | dekket | 2.3, andre avsnitt |
+| 96-26b | Løsningen tar ikke imot det samme brevet som varsel i tillegg (punkt … | foreslått hjem | Beslutningsdelen av OV-U123, ny setning: Et dokument registrert som krav registreres ikke også som varsel etter samme bestemmelse. Er det alt registrert som varsel, står varselet |
+| 96-26c | Er brevet alt lagt til som varsel, står varselet | foreslått hjem | Beslutningsdelen av OV-U123, ny setning: Et dokument registrert som krav registreres ikke også som varsel etter samme bestemmelse. Er det alt registrert som varsel, står varselet |
 | 96-26d | Et krav som legges til, har brevet som vedlegg | foreslått hjem | Beslutningsdelen av OV-U123, ny setning: Et varsel, et krav eller et svar registreres med dokumentet som vedlegg |
 | 96-27a | Totalentreprenøren kan sende flere varsler i samme brev, ett for hvert arbeid | dekket | 2.1 og 2.2 |
 | 96-27b | Et varsel etter punkt 34.3.3 eller 34.4 fra løsningen må ha en … | foreslått hjem | Design. Brukerforløpet for varslene |
@@ -105,9 +121,9 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 96-32a | Byggherren kan si at et varsel etter punkt 33.4, 34.1.2 eller 34.1.3 … | dekket | 2.6 |
 | 96-32b | Gjelder saken en endring, finnes ikke standpunktet etter punkt 34.1.2 | dekket | Tabellen, 34.1.2 |
 | 96-32c | Løsningen avgjør ikke om varselet kom i tide | dekket | 1.2 |
-| 96-32d | Byggherren kan svare på nytt på varselet innenfor det samme tidsrommet, også … | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 96-32d | Byggherren kan svare på nytt på varselet innenfor det samme tidsrommet, også … | dekket | 2.7: svar bare på varselet til kravposten er besvart, så i et nytt svar |
 | 96-33a | Byggherren kan svare bare på varselet etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 … | dekket | 2.7 |
-| 96-33b | Det gjelder til byggherren har svart på en kravversjon med det varselet … | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 96-33b | Det gjelder til byggherren har svart på en kravversjon med det varselet … | dekket | 2.7: svar bare på varselet til kravposten er besvart, så i et nytt svar |
 | 96-33c | Det varselet gjelder, er kravposten (34.3.3 og 34.4), vederlagskravet (34.1.2), den særskilte … | endret | Svar 8 A: Varselet gjelder grunnen, ikke kravposten (2.1) |
 | 96-33d | Viser ingen kravpost til varselet, kan byggherren fortsatt svare på det | dekket | 2.7 |
 | 96-33e | Et nytt svar på varselet erstatter det forrige, men gir bare innsigelsen … | dekket | 2.6 |
@@ -116,15 +132,15 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 96-34b | Etter punkt 34.3.3 og 34.4 står den mot alle kravpostene som gjelder … | dekket | 2.1, 2.4 og innledningen til vedtak 2 |
 | 96-34c | Etter punkt 33.4 står den mot hvert senere fristkrav | dekket | 2.4 og 2.6 |
 | 96-34d | Byggherrens forespørsel etter punkt 33.6.2 fastholder innsigelsen etter punkt 33.4 | annet hjem (finnes) | LV-U84 punkt 18 |
-| 96-35a | Et svar på et varsel som er lagt til mellom to krav, … | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 96-35a | Et svar på et varsel som er lagt til mellom to krav, … | endret | 8036089075 valg 3, N3 og svar 15: En innsigelse eller et frafall etter svaret virker på det, når det er registrert eller står i et nytt svar (2.5–2.7). Brevet som er sendt, står (MM-U60) |
 | 96-35b | Vil byggherren endre svaret på kravpostene, sender byggherren et nytt svar | annet hjem (finnes) | HF-U36 |
-| 96-36a | Et svar som tier om varselet etter punkt 34.3.3, fryser virkningen av … | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 96-36a | Et svar som tier om varselet etter punkt 34.3.3, fryser virkningen av … | endret | 8036089075 valg 3, N3 og svar 15: En innsigelse eller et frafall etter svaret virker på det, når det er registrert eller står i et nytt svar (2.5–2.7). Brevet som er sendt, står (MM-U60) |
 | 96-36b | Det fryser også om svaret godkjenner hele kravet | annet hjem (finnes) | MM-U60 |
 | 96-36c | Innsigelsen leses av svarene som var sendt før, slik løsningen kjente dem … | annet hjem (finnes) | MM-U60 |
-| 96-36d | Et svar som legges til senere, endrer ikke virkningen av svaret eller … | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 96-36d | Et svar som legges til senere, endrer ikke virkningen av svaret eller … | endret | 8036089075 valg 3, N3 og svar 15: En innsigelse eller et frafall etter svaret virker på det, når det er registrert eller står i et nytt svar (2.5–2.7). Brevet som er sendt, står (MM-U60) |
 | 96-37a | Et «for sent» eller «i tide» sagt før et eldre krav ble … | dekket | 1.5 og 1.6 |
 | 96-37b | Innsigelsen følger ikke med til det eldre kravet | dekket | 2.4 og 2.7 |
-| 96-37c | For svar etterpå regnes det eldre kravet med | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
+| 96-37c | For svar etterpå regnes det eldre kravet med | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
 | 96-38a | Er kravet selv varselet etter punkt 33.4, 34.3.3 eller 34.4, kan byggherren … | dekket | 2.7 |
 | 96-38b | Etter punkt 34.3.3 og 34.4 gjelder svaret én og én kravpost | fjernet av svar | 8024895591 og 8036089075: 34.4 er en merknad. For 34.3.3 gjelder 2.4 |
 | 96-38c | Svaret gjelder bare varselet, og byggherren tar stilling til kravet senere | dekket | 2.7 |
@@ -153,11 +169,11 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 96-b12 | Opplysningen om kapittel B gjelder forseringen når den bygges | foreslått hjem | Beslutningsdelen av FO-U10, ny setning om kravene til formen når forseringen bygges |
 | 96-e | Om innsigelsen i svaret på kravet etter punkt 32.2, 34.1.2 og 34.1.3 … | endret | 8025553244 punkt 1: Innsigelsen følger varselet og står, også når svaret tier (2.4, 2.6) |
 | 98-a | Når punkt 34.1.2 krever varsel, er et varsel etter punkt 34.1.3, 34.3.3 … | dekket | Tabellen, 34.1.2, og 2.4 |
-| 98-b | Det gjelder bare når totalentreprenøren ikke har varslet etter punkt 34.1.2 samme … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
+| 98-b | Det gjelder bare når totalentreprenøren ikke har varslet etter punkt 34.1.2 samme … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
 | 98-c | Det gjelder også et varsel som er lagt til | dekket | 1.1, 1.2 og 1.5 |
-| 98-d | Har kravet samme dato som et av varslene, er varselet det første, … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
-| 98-e | Et «for sent» eller «i tide» etter punkt 34.1.2 gjelder det første … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
-| 98-f | Et svar som er gitt, står med virkningen det hadde | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 98-d | Har kravet samme dato som et av varslene, er varselet det første, … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
+| 98-e | Et «for sent» eller «i tide» etter punkt 34.1.2 gjelder det første … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
+| 98-f | Et svar som er gitt, står med virkningen det hadde | endret | 8036089075 valg 3, N3 og svar 15: En innsigelse eller et frafall etter svaret virker på det, når det er registrert eller står i et nytt svar (2.5–2.7). Brevet som er sendt, står (MM-U60) |
 | 98-g | Totalentreprenøren kan fortsatt legge til et eldre varsel etter punkt 34.1.2 | annet hjem (finnes) | OV-U123 punkt 18 |
 | 98-h | Varselet etter punkt 30.2 annet ledd er ikke et varsel etter punkt … | dekket | Tabellen og «Utenfor løsningen» |
 | 98-i | Gjelder saken en endring, gjelder ikke regelen | dekket | Tabellen, 34.1.2 |
@@ -194,7 +210,7 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 113-b | Svaret gjelder varselet i brevet det ble gitt i, og brevet sier … | dekket | 2.7 |
 | 114 | Et krav som legges til, kan bare vise til et varsel sendt … | dekket | 2.8 |
 | 115U | «Tidligere kravversjon» leses etter datoen totalentreprenøren har rettet til | dekket | 1.5 og 1.6 |
-| 116-a | Hvilket krav eller varsel som er det første, avgjøres av datoen det … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
+| 116-a | Hvilket krav eller varsel som er det første, avgjøres av datoen det … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
 | 116-b | Rekkefølgen brevene ble lagt til, avgjør sperrene og hva som er gjeldende | fjernet av svar | 8049952802 regel 2–3: datoen, ikke rekkefølgen, avgjør. OV-U123 punkt 14–17 endres |
 | 116-c | Et svar leses med opplysningene som gjaldt dagen det ble sendt | dekket | 1.3, tredje strekpunkt |
 | 117 | Kontrollen av at totalentreprenørens datoer stemmer, bruker det samme første varselet som … | dekket | 2.8 |
@@ -225,14 +241,14 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 86-5b | En eldre påberopelse med en annen dato følger også de reglene | annet hjem (finnes) | MM-U59 punkt 10 |
 | 86-6a | Har totalentreprenøren ikke varslet etter punkt 32.2 før, er den første påberopelsen … | dekket | 2.2: påberopelsen av et pålegg er selv varselet |
 | 86-6b | I en ny sak kan totalentreprenøren oppgi brevet fra den gamle saken … | annet hjem (finnes) | VS-U45 |
-| 86-6c | Et svar som er gitt, står med virkningen det hadde | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 86-6c | Et svar som er gitt, står med virkningen det hadde | endret | 8036089075 valg 3, N3 og svar 15: En innsigelse eller et frafall etter svaret virker på det, når det er registrert eller står i et nytt svar (2.5–2.7). Brevet som er sendt, står (MM-U60) |
 | 86-6d | Datoen for det første kravet er dagen det ble sendt, også når … | dekket | 1.5 |
 | 86-7 | Har totalentreprenøren ikke varslet etter punkt 33.4 før, er det første fristkravet … | dekket | 2.2 |
 | 86-8a | Har totalentreprenøren ikke varslet etter punkt 34.1.2 før, er det første vederlagskravet … | dekket | 2.2 |
 | 86-8b | En senere kravversjon flytter ikke varselet | dekket | 2.2: i hver versjon |
 | 86-9a | Etter punkt 34.1.3 er varselet det første kravet som har den særskilte … | dekket | 2.2 |
 | 86-9b | Totalentreprenøren kan sende et særskilt varsel selv om kravet alt er varselet | dekket | 2.1. OV-U89 punkt 4 og OV-U90 må endres (svar 11 A) |
-| 86-10a | Innsigelsen gjelder det første varselet: det tidligste av totalentreprenørens eget varsel og … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
+| 86-10a | Innsigelsen gjelder det første varselet: det tidligste av totalentreprenørens eget varsel og … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
 | 86-10b | Det samme varselet brukes for «i tide» og i kontrollen av datoer | dekket | 2.2 |
 | 86-10c | En ny kravversjon viser til det samme dokumentet | annet hjem (finnes) | LV-U118 |
 | 86-10d | Et varsel som legges til etter byggherrens svar, er premiss for nye … | dekket | 1.5 og 1.6 |
@@ -257,7 +273,7 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 97-2 | Den viser virkningen etter punkt 32.2, 32.3 første ledd, 33.1, 33.4, 33.6.1, … | endret | C: 33.8 og 34.2.2 står under «Utenfor løsningen» |
 | 97-3 | Løsningen åpner for forsering etter punkt 33.8 uten å bekrefte valgretten | annet hjem (finnes) | VS-U97 punkt 3 og FO-U10. «Utenfor løsningen» under tabellen |
 | 97-4 | Virkningen etter punkt 33.6.2 tredje ledd følger VS-U88 punkt 4 | annet hjem (finnes) | VS-U88 punkt 4 |
-| 97-5 | Den bare viser utsagnet og fristen etter punkt 32.3 tredje ledd, 33.7 … | annet hjem (finnes) | VS-U97 |
+| 97-5 | Den bare viser utsagnet og fristen etter punkt 32.3 tredje ledd, 33.7 … | annet hjem (finnes) | VS-U97 punkt 10 |
 | 97-6 | Løsningen vurderer selv bare der et vedtak sier det | dekket | 1.2 |
 | 97-7 | En påberopelse i et svar er innsigelsen etter punkt 5, og den … | annet hjem (finnes) | VS-U89 |
 | 97-8 | Byggherrens passivitet etter punkt 32.3 annet ledd følger VS-U90 | annet hjem (finnes) | VS-U90 |
@@ -345,7 +361,7 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 134-d | Byggherren kan si at kravposten bygger på en annen grunn enn varselet, … | dekket | 2.1 og 2.4 |
 | 134-e | Byggherren tar stilling til justeringen for hver kravpost, og kan gjøre det … | dekket | 2.5 |
 | 134-f | Gir byggherren innsigelsen opp for én post, gjelder den fortsatt de andre … | fjernet av svar | 8025553244 punkt 2: byggherren svarer for en ny kravpost når innsigelsen bare gjaldt noen |
-| 134-g | Adgangen til å svare bare på varselet regnes for hver grunn | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
+| 134-g | Adgangen til å svare bare på varselet regnes for hver grunn | dekket | 2.7: svar bare på varselet til kravposten er besvart, så i et nytt svar |
 | 134-h | Bare den delen av justeringen som bygger på grunnen, blir subsidiær | dekket | 2.5 |
 | 134-i | Et «i tide» gjelder varselet for grunnen | dekket | 2.6 og 2.7 |
 | 135-a | Totalentreprenøren oppgir grunnen i kravet | dekket | 2.1 og 2.2 |
@@ -361,11 +377,11 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 136-c | Løsningen bruker ikke prisen til å avgjøre hva et varsel gjelder | dekket | 1.2 |
 | 138 | Byggherren kan svare bare på varselet også når vederlagskravet er varselet etter … | dekket | 2.7 |
 | 139-a | Totalentreprenøren kan i neste versjon vise til et tidligere varsel etter punkt … | dekket | 2.2 og 2.3 |
-| 139-b | Totalentreprenøren sier hva varselet gjaldt, eller at det ikke framgår | dekket | 2.3 |
-| 139-c | Framgår det ikke, endres ikke datoen | dekket | 2.3 |
+| 139-b | Totalentreprenøren sier hva varselet gjaldt, eller at det ikke framgår | dekket | 2.3 og 2.4 |
+| 139-c | Framgår det ikke, endres ikke datoen | dekket | 2.3 og 2.4 |
 | 139-d | Byggherren tar stilling på nytt | dekket | 2.4 og 2.7 |
-| 139-e | Adgangen til å svare bare på varselet åpnes ikke igjen | endret | 8036089075 valg 3 og N3: En innsigelse eller et frafall etter svaret virker på det (2.5–2.7). Brevet som er sendt, står (MM-U60) |
-| 139-f | Det samme gjelder et eldre krav som legges til uten grunnen | dekket | 2.3 |
+| 139-e | Adgangen til å svare bare på varselet åpnes ikke igjen | dekket | 2.7: svar bare på varselet til kravposten er besvart, så i et nytt svar |
+| 139-f | Det samme gjelder et eldre krav som legges til uten grunnen | dekket | 2.3 og 2.4 |
 | 139-g | Valget gjelder én og én kravpost | dekket | 2.2 og 2.3 |
 | 140-a | Innsigelsen om at svaret på forespørselen kom for sent, står mot det … | dekket | 2.4 og 2.6 |
 | 140-b | Det første svaret på forespørselen er varselet, og et senere krav er … | dekket | Tabellen, 33.6.2, og 2.4 |
@@ -380,9 +396,9 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 148-h | Er bare kravet trukket, står et eget varsel, og kravet viser til … | foreslått hjem | Design. Brukerforløpet for kravet |
 | 148-i | Viser det nye kravet til det samme varselet, står innsigelsen | dekket | 2.4 og 2.6 |
 | 148-j | Er varselet nytt, vises innsigelsen, men gjelder ikke | dekket | 2.4 og 2.7 |
-| 120-a | Et eldre krav er varselet for en kravpost når fem vilkår er … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
+| 120-a | Et eldre krav er varselet for en kravpost når fem vilkår er … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
 | 120-b | Innsigelsen følger ikke med til det eldre kravet | dekket | 2.4 og 2.7 |
-| 64-a | Gjør en rettet dato et annet brev til varselet, står innsigelsen også … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3), ikke det eldste av seg selv |
+| 64-a | Gjør en rettet dato et annet brev til varselet, står innsigelsen også … | endret | 8027588687 spørsmål 1 A: Totalentreprenøren sier hvilket varsel kravet bygger på (2.2, 2.3). Det er ikke det eldste av seg selv |
 | 64-b | Et svar som er lagt til, regnes etter dagen det ble sendt | dekket | 1.5 |
 | 64-c | Løsningen avgjør ikke om innsigelsen holder | dekket | 1.2 |
 | 115-8a | Innsigelsene etter punkt 34.1.2 og 34.1.3 står i laget foran oppgjørsformen | annet hjem (finnes) | LV-U85, OV-U115 punkt 8 og OV-U89 punkt 12 |
@@ -423,7 +439,7 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 123-12 | Datoen for et registrert varsel settes én gang, og et krav med … | annet hjem (finnes) | OV-U123 punkt 12 |
 | 123-20 | Er fristkravet varselet, og ble det sendt tidligere utenfor løsningen, tar byggherren … | annet hjem (finnes) | OV-U123 punkt 20 |
 | 93-1 | Et varsel etter punkt 33.4 kan sendes før dagene kan angis | dekket | Tabellen, «Må kravet besvares?» |
-| 93-4 | Etter fristkravet avvises et nytt varsel etter punkt 33.4 fra løsningen | annet hjem (finnes) | VS-U93 punkt 4. Må endres hvis S16 blir A |
+| 93-4 | Etter fristkravet avvises et nytt varsel etter punkt 33.4 fra løsningen | annet hjem (finnes) | VS-U93 punkt 4. Står etter svar 16 B |
 | 88-1 | Er dagene angitt for sent, oppgir byggherren dagene byggherren måtte forstå prinsipalt … | dekket | 2.5 og tabellen |
 | 88-2 | Byggherren tar stilling til punkt 33.4 og 33.6.1 hver for seg | dekket | 2.1, 2.4 og innledningen til vedtak 2 |
 | 88-6 | Svarte totalentreprenøren med dager på en forespørsel fra byggherren, kan byggherren ikke … | dekket | Tabellen, 33.6.2 |
