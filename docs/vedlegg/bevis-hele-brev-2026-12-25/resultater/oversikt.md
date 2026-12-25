@@ -4,7 +4,7 @@
 | --- | --- | --- | --- | --- |
 | en-post | 4 | 33405 | 21856 | 0 |
 | to-poster | 4 | 28671 | 21436 | 0 |
-| frister | 4 | 10476 | 11575 | 0 |
+| frister | 4 | 13932 | 17629 | 0 |
 | begge | 4 | 4768 | 3007 | 0 |
 | tre-poster | 4 | 13365 | 15136 | 0 |
 
@@ -12,7 +12,7 @@
 
 | Forløp | Hendelser som tas imot | Hendelser som avvises | Brudd på kontrollene |
 | --- | --- | --- | --- |
-| 50 forløp med 40 hendelser, fra frø 1 | 1327 | 673 | 0 |
-| 50 forløp med 40 hendelser, fra frø 51 | 1278 | 722 | 0 |
-| 50 forløp med 40 hendelser, fra frø 101 | 1344 | 656 | 0 |
-| 50 forløp med 40 hendelser, fra frø 151 | 1337 | 663 | 0 |
+| 50 forløp med 40 hendelser, fra frø 1 | 1331 | 669 | 0 |
+| 50 forløp med 40 hendelser, fra frø 51 | 1335 | 665 | 0 |
+| 50 forløp med 40 hendelser, fra frø 101 | 1322 | 678 | 0 |
+| 50 forløp med 40 hendelser, fra frø 151 | 1312 | 688 | 0 |

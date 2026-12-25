@@ -49,9 +49,9 @@ def jBrev (b : Brev) : List (String × String) :=
   [("nr", toString b.nr), ("dato", toString b.dato),
     ("foerstGitt", jListe (b.foerstGitt.map fun (s, d) => jObj [("sted", jSted s), ("dato", toString d)]))] ++ match b.innhold with
   | .te o om vs g => [("fra", jTekst "TE"), ("forholdet", jValg jForhold o), ("vederlaget", jValg jHandling om.vederlag),
-      ("fristen", jValg jHandling om.frist), ("varsler", jListe (vs.map fun (p, g) => jObj [("punkt", kort p), ("gjelder", toString g)])), ("begrunner", toString g)]
+      ("fristen", jValg jHandling om.frist), ("varsler", jListe (vs.map fun (p, g) => jObj [("punkt", kort p), ("gjelder", toString g)])), ("begrunner", jListe (g.map jVarsel))]
   | .bh t om vs g => [("fra", jTekst "BH"), ("forholdet", jValg (jTilfeller kort) t), ("vederlaget", jValg jSvar om.vederlag),
-      ("fristen", jValg jSvar om.frist), ("omVarsler", jListe (vs.map fun (v, i) => jObj [("varsel", jVarsel v), ("innsigelse", toString i)])), ("spoer", toString g)]
+      ("fristen", jValg jSvar om.frist), ("omVarsler", jListe (vs.map fun (v, i) => jObj [("varsel", jVarsel v), ("innsigelse", toString i)])), ("spoer", jValg jVarsel g)]
 def jDager (l : List (Navn × Nat)) : String := jListe (l.map fun (n, d) => jObj [("navn", toString n), ("dager", toString d)])
 def jHendelse : H → String
   | .brev b => jObj [("brev", jObj (jBrev b))]

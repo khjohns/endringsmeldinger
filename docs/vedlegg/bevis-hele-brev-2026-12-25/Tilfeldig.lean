@@ -58,6 +58,11 @@ def krever (K : Kjerne) (nr dato : Nat) (s : Slag) : T Handling := do
         let vs ← (maaVelge fasit K s p).mapM (varsel K nr dato)
         let flere ← utvalg 15 s.punkter
         pure { p with varsler := unike (vs ++ (← flere.mapM (varsel K nr dato))) }
+    -- Har BH spurt om et av varslene, er dagene som regel en egen del (58).
+    let spurt := if s = .frist then K.forespoersler.find? (fun f => p.bygger f.varsel) else none
+    let p := match spurt, ← sjanse 85 with
+      | some f, true => { p with varsler := p.varsler.filter fun w => decide (w.punkt ≠ .p33_4) || f.varsel.samme w }
+      | _, _ => p
     pure (if ← sjanse 3 then { p with varsler := p.varsler.drop 1 } else p)
   let trekker := (gamle.map (·.navn)).filter fun n => k.all fun p => decide (p.navn ≠ n)
   return .krever k (if ← sjanse 95 then trekker else [])
@@ -90,7 +95,7 @@ def ledd (K : Kjerne) (s : Slag) (p : Kravpost) (hindret : Bool) : T (Tilfeller 
         pure (if i'.tap p || t.foerst.erSum then .sum 0 else if riktig then t.foerst.begrens q else feil)
       | _, _ => do
         if i'.tap p && (← sjanse 97) then pure (.sum 0) else
-          let n := (vern fasit K p).min tak
+          let n := ((vern fasit K p).getD 0).min tak
           let d ← tall (tak - n + 1)
           pure (.sum (if ← sjanse 95 then n + d else tak + 10))
     if let .sum n := a then tak := n
@@ -135,7 +140,7 @@ def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
     | 6 => do pure (some (.korrigererDatoen (dato - (← tall 6))))
     | _ => pure none
   -- Korrigeringen av dagen er som regel alene, slik den skal være.
-  if let some (.korrigererDatoen _) := o then if ← sjanse 80 then return .te o ⟨none, none⟩ [] false
+  if let some (.korrigererDatoen _) := o then if ← sjanse 80 then return .te o ⟨none, none⟩ [] []
   let K' := { K with forhold := K.forhold.etterTe o }
   let handling (s : Slag) : T (Option Handling) := do
     let x := K.spor.hent s
@@ -156,13 +161,15 @@ def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
         return some (.viserTil ((p.navn, v, en) :: flere))
       | 3 | 4 | 5 | 6 => some <$> krever K' nr dato s
       | n => return if (x.svar.isSome && !x.godtatt && n < 16) || n = 19 then some .godtar else none
-  let vs ← utvalg 6 [.p33_4, .p34_1_2, .p34_1_3, .p34_3_3, .p34_4]
+  let vs ← utvalg (if K.varslet.isEmpty then 30 else 7) [.p33_4, .p34_1_2, .p34_1_3, .p34_3_3, .p34_4]
   let vs ← vs.mapM fun q => do let g ← tall 3; return (q, if q.harGrunn then g else 0)
   let om : Begge (Option Handling) := ⟨← handling .vederlag, ← handling .frist⟩
-  let begr ← if K.forespoersel.spurt.isSome then (if om.frist.isNone then sjanse 50 else pure false) else sjanse 1
+  let krevd := (kravetI om.frist).getD []
+  let begr ← utvalg 30 ((K.forespoersler.filter fun f => f.svar.isNone && !krevd.any (·.bygger f.varsel)).map (·.varsel))
+  let begr ← if ← sjanse 1 then return .te o om vs [← varsel K nr dato .p33_4] else pure begr
   return .te o om vs begr
 
-def fraBh (K : Kjerne) : T Innhold := do
+def fraBh (K : Kjerne) (dato : Nat) : T Innhold := do
   let erPaaberopt := K.forhold.paaberopt.isSome
   let t ← kanskje (if erPaaberopt then (if K.forhold.besvart then 15 else 60) else 2) (velg (
     [.alltid .godkjent, .alltid .godkjent, .alltid .avslaatt, .alltid .frafalt] ++
@@ -171,21 +178,26 @@ def fraBh (K : Kjerne) : T Innhold := do
   let om : Begge (Option Svar) := ⟨← ett .vederlag, ← ett .frist⟩
   let vs ← if K.varslet.isEmpty then pure none else kanskje 12 (velg K.varslet)
   let vs ← vs.toList.mapM fun v => return (v, ← sjanse 70)
-  return .bh t om vs ((K.forespoersel.kanSendes && (← sjanse 25)) || (← sjanse 1))
+  -- Forespørselen er om et varsel i saken eller i et dokument, og en sjelden gang om et det ikke kan spørres om.
+  let iSaken := K.varslet.filter (kanSpoerres fasit K)
+  let dok ← varsel K 0 dato .p33_4
+  let spoer : Option Varsel ← if !iSaken.isEmpty && (← sjanse 35) then some <$> velg iSaken
+    else if ← sjanse 4 then pure (some dok) else pure none
+  return .bh t om vs spoer
 
 def tomt : Innhold → Bool
-  | .te o om vs g => o.isNone && om.vederlag.isNone && om.frist.isNone && vs.isEmpty && !g
-  | .bh t om vs g => t.isNone && om.vederlag.isNone && om.frist.isNone && vs.isEmpty && !g
+  | .te o om vs g => o.isNone && om.vederlag.isNone && om.frist.isNone && vs.isEmpty && g.isEmpty
+  | .bh t om vs g => t.isNone && om.vederlag.isNone && om.frist.isNone && vs.isEmpty && g.isNone
 
 /-- Det neste brevet, dokumentet eller endringsordren. -/
 def neste (K : Kjerne) (nr dato : Nat) (sist : Bool) : T H := do
   if sist && (← sjanse 50) then
     let dager ← (← utvalg 60 [1, 2]).mapM fun n => do return (n, 1 + (← tall 20))
     return .ordre ⟨← sjanse 40, dager⟩
-  let mut i : Innhold := .bh none ⟨none, none⟩ [] false
+  let mut i : Innhold := .bh none ⟨none, none⟩ [] none
   for _ in List.range 20 do
     if tomt i then
-      if !K.begynt || (← sjanse 50) then i ← fraTe K nr dato else i ← fraBh K
+      if !K.begynt || (← sjanse 50) then i ← fraTe K nr dato else i ← fraBh K dato
   let foer ← kanskje 10 (do return (.dokument (← tall 4), dato - (← tall 5)))
   let b : Brev := ⟨nr, dato, i, foer.toList⟩
   return if ← sjanse 8 then .dokument b else .brev b

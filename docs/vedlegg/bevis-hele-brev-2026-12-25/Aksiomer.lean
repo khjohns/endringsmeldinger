@@ -3,7 +3,6 @@ import Bevis3
 /-! Aksiomene hver setning bruker. `kontroller.sh` feiler når en setning i bevisene mangler her. -/
 
 open HeleBrev
-#print axioms hent_lag
 #print axioms steg_brev
 #print axioms steg_ordre
 #print axioms alltid_etter
@@ -122,9 +121,7 @@ open HeleBrev
 #print axioms innsigelsen_begrenser
 #print axioms vernet_oppstaar
 #print axioms vernet_varer
-#print axioms bh_kan_spoerre_paa_nytt
 #print axioms sagt_foer
-#print axioms minst_max
 #print axioms vernet_gjelder
 #print axioms uten_vern
 #print axioms mem_unike
@@ -136,3 +133,16 @@ open HeleBrev
 #print axioms vernet_sperrer
 #print axioms svaret_kan_ikke_rammes
 #print axioms vernet_foelger_dagene
+#print axioms egen_del_ok
+#print axioms samme_symm
+#print axioms samme_trans
+#print axioms besvart_staar
+#print axioms varselet_staar
+#print axioms sagt_varer
+#print axioms en_for_hvert_varsel
+#print axioms besvares
+#print axioms kravet_er_delt
+#print axioms forespoerselen_er_om_334
+#print axioms innsigelsen_gjelder_ett_varsel
+#print axioms naar_uten
+#print axioms andre_dager_roeres_ikke
