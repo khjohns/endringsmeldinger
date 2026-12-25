@@ -1,0 +1,3377 @@
+# Utfallet for hver rad i kilderader.json, som hentes av hent_rader.py.
+
+[[rad]]
+id = "HANDLING:G1"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "siForhold", "Forhold"]
+egenskap = ["E3", "E4"]
+punkt = ["4", "16", "17"]
+merknad = "Ny sak og bestridelsen av en endringsordre er ikke i modellen. Bestridelsen har egen rad."
+
+[[rad]]
+id = "HANDLING:G2"
+utfall = "modell"
+definisjon = ["Utsagn.varsler", "Varsel", "Punkt"]
+egenskap = ["E4"]
+punkt = ["16", "17", "18"]
+endres = true
+merknad = "Varselet er bare en opplysning i modellen, og virker når kravet eller et kort brev viser til det. I dag er et varsel etter 34.1.3, 34.3.3 eller 34.4 av seg selv også et varsel etter 34.1.2 (VS-U98). I utkastet sier TE det i kravet."
+
+[[rad]]
+id = "HANDLING:G3"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "Utsagn.trekker", "Krav", "siPost"]
+egenskap = ["E3", "E5", "trukket_staar"]
+punkt = ["4", "13", "17"]
+endres = true
+merknad = "Sammenfall og ny versjon gjelder per kravpost i utkastet. Å ta med igjen kravposter fra et trukket krav er punkt 13 (i dag VS-U132, ikke bygget, #3324)."
+
+[[rad]]
+id = "HANDLING:G4"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "Utsagn.svarerForholdet", "Utsagn.forSent", "Utsagn.iTide", "OmForholdet.paaleggetFrafalt"]
+egenskap = ["E3", "E5", "E6", "godtatt_er_siste_svar"]
+punkt = ["4", "12", "19", "20", "21", "23"]
+endres = true
+merknad = "Modellen mangler svaret på et nytt krav etter at TE har godtatt det forrige svaret (KJERNE:svar:vederlag), og hindringen (KJERNE:standpunkt:hindring). At et svar på en ny versjon trengs også for uendrede kravposter, og at 34.4 bare er en merknad, er nytt."
+
+[[rad]]
+id = "HANDLING:G5"
+utfall = "annen"
+vedtak = ["MM-U47", "MM-U56"]
+test = ["kjerne/tester/innlegget.test.ts"]
+punkt = ["24"]
+merknad = "Innlegget er ikke et utsagn i modellen, og ingen regel leser det. Utkastet nevner det bare for et sent svar (punkt 24)."
+
+[[rad]]
+id = "HANDLING:U1"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "Utsagn.godtarRegistrert", "Utsagn.godtarOmForholdet", "sammenfallet"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["8", "11", "12", "22"]
+endres = true
+merknad = "I dag gjelder aksepten hele svaret (KA-U87 punkt 7, GR-U38). I utkastet gjelder den hver kravpost, omfatter ikke innsigelsen av seg selv, og kan gis etter et nyere krav."
+
+[[rad]]
+id = "HANDLING:U2"
+utfall = "modell"
+definisjon = ["Utsagn.trekker", "Utsagn.trekkerPaaberopelsen", "Stilling.trekk"]
+egenskap = ["trukket_staar", "E6"]
+punkt = ["13", "14"]
+endres = true
+merknad = "I dag er varslene trukket med påberopelsen (OV-U148, KA-U51 punkt 4). I utkastet er de ikke det. Avslutningen av saken er ikke i modellen."
+
+[[rad]]
+id = "HANDLING:U3"
+utfall = "annen"
+vedtak = ["VS-U88", "VS-U140"]
+test = ["kjerne/tester/foresporselen.test.ts"]
+punkt = ["V4"]
+merknad = "Svaret på forespørselen er varselet V4 (`Punkt.p33_6_2`). Forespørselen selv, og at 33.6.1 da ikke kan påberopes, er ikke i modellen. Utkastet sier ikke om V4 gjelder en forespørsel som bare er registrert, som i dag er dokumentasjon, eller om et registrert krav om dager stopper forespørselen."
+
+[[rad]]
+id = "HANDLING:U5"
+utfall = "annen"
+vedtak = ["OV-U123", "OV-U132"]
+test = ["kjerne/tester/kjerne.test.ts", "kjerne/tester/sammekorrespondanse.test.ts"]
+punkt = ["6", "7"]
+merknad = "Dokumentasjon er ikke i modellen, og får ikke merket (punkt 7). At BH hindres til saken har kode (OV-U142), er ikke bygget."
+
+[[rad]]
+id = "HANDLING:U6"
+utfall = "modell"
+definisjon = ["Hendelse.dokument", "steg", "harMerket", "registrert"]
+egenskap = ["E1", "E2", "E12"]
+punkt = ["3", "6", "7", "8", "9"]
+endres = true
+merknad = "Snus: I dag får registreringen virkning når den legges til (OV-U123 punkt 3 og 5). I utkastet får den bare merket, også for trekk, innsigelse og frafall."
+
+[[rad]]
+id = "HANDLING:U7"
+utfall = "hull"
+hull_id = "H10"
+mangler = "modell"
+hull = "Modellen har ingen retting av datoen for et registrert dokument, og rettingen kan endre om det har merket og om den andre parten kan svare på det."
+punkt = ["2", "9", "13", "23", "25"]
+merknad = "Rettingen av de andre datoene er sikret i MM-U59 og MM-U63 og i kunnskapsdatoen.test.ts, varselsdatoene.test.ts og rettingen.test.ts. Se KJERNE:utsagn:retting."
+
+[[rad]]
+id = "HANDLING:U8"
+utfall = "hull"
+hull_id = "D7"
+mangler = "test"
+hull = "GFK-U2, GFK-U34 og OV-U123 punkt 6 finnes, men ingen test viser at et registrert svar fra BH er godkjent etter fullmakten før TE kan godta det."
+punkt = ["8"]
+merknad = "Datalaget for BHs godkjenning er prøvd i server/tester/godkjenning.test.ts. Testen der sier at ingen kode i serveren lager en pakke. TEs godkjenning mangler."
+
+[[rad]]
+id = "HANDLING:U10"
+utfall = "hull"
+hull_id = "H11"
+mangler = "test"
+hull = "LV-U110 og LV-U120 finnes, men registreringsbrevet er ikke bygget og har ingen test (#3171)."
+punkt = ["9"]
+merknad = "Brevet har ikke noe standpunkt og kan derfor ikke ta bort merket (punkt 9)."
+
+[[rad]]
+id = "HANDLING:U11"
+utfall = "hull"
+hull_id = "H11"
+mangler = "test"
+hull = "OV-U149 finnes, men rettingen av et krav til dokumentasjon er ikke bygget og har ingen test (#3370)."
+punkt = ["3", "7", "8"]
+endres = true
+merknad = "I utkastet har kravet aldri endret utfallet, så rettingen gjelder bare merket. Teksten sier ikke at merket da er borte, eller hva som gjelder når BH alt har svart på kravet i et brev. Modellen kan ikke rette en registrering."
+
+[[rad]]
+id = "HANDLING:U4"
+utfall = "utenfor"
+grunn = "Venter. Kjernen avviser kommandoen."
+bestemt_av = ["OV-U99"]
+merknad = "Prøvd i svaret.test.ts. «Ingen krav» er et avkall og ikke et trekk (punkt 13)."
+
+[[rad]]
+id = "HANDLING:U9"
+utfall = "utenfor"
+grunn = "Venter til et nytt vedtak. Et internt notat er ikke et utsagn til den andre parten."
+bestemt_av = ["OV-U99"]
+
+[[rad]]
+id = "HANDLING:V1"
+utfall = "utenfor"
+grunn = "Venter. Til det er bygget, registrerer avsenderen dokumentet på nytt med valget."
+bestemt_av = ["OV-U99"]
+endres = true
+merknad = "Grunnen for valget faller: det gir i utkastet bare merket, ikke virkning (punkt 3 og 7)."
+
+[[rad]]
+id = "HANDLING:V2"
+utfall = "utenfor"
+grunn = "Forsering er en egen sak som avvises til den er bygget."
+bestemt_av = ["OV-U127"]
+merknad = "Punkt 15 i utkastet sier likevel at TE ikke trenger vente med forsering til endringsordren er sendt."
+
+[[rad]]
+id = "HANDLING:V3"
+utfall = "annen"
+vedtak = ["EO-U49", "OV-U140"]
+test = ["kjerne/tester/endringsordre.test.ts", "kjerne/tester/endringsordresperren.test.ts", "kjerne/tester/endringsordreposter.test.ts"]
+punkt = ["3", "15"]
+merknad = "Bare dagene og at saken stenges, er i modellen (`Hendelse.ordre`, E11). Registreringen på papir i en EO-sak er unntaket i punkt 3 og 15, men er ikke bygget (#2999), så utkastet avhenger av den."
+
+[[rad]]
+id = "HANDLING:V4"
+utfall = "utenfor"
+grunn = "BHs krav om justerte enhetspriser, og TEs svar på det, avvises i første versjon."
+bestemt_av = ["OV-U127"]
+merknad = "OV-U127 punkt 3."
+
+[[rad]]
+id = "HANDLING:I1"
+utfall = "annen"
+vedtak = ["VS-U89"]
+test = ["kjerne/tester/svaret.test.ts"]
+punkt = ["24"]
+merknad = "Sendes som innlegg, og ingen regel leser det. I utkastet er innsigelsen mot et varsel i et brev en strukturert innsigelse (punkt 19 og 23). TEs innsigelse mot et sent svar er et innlegg (punkt 24)."
+
+[[rad]]
+id = "HANDLING:I2"
+utfall = "annen"
+vedtak = ["MM-U48"]
+test = ["kjerne/tester/svaret.test.ts"]
+merknad = "Sendes som innlegg, og ingen regel leser det."
+
+[[rad]]
+id = "HANDLING:I3"
+utfall = "annen"
+vedtak = ["MM-U48"]
+test = ["kjerne/tester/svaret.test.ts"]
+merknad = "Sendes som innlegg, og ingen regel leser det. Bestridelsen av poster i en endringsordre er en annen handling, og har egen rad."
+
+[[rad]]
+id = "HANDLING:I4"
+utfall = "annen"
+vedtak = ["VS-U90"]
+test = ["kjerne/tester/svaret.test.ts"]
+punkt = ["24"]
+merknad = "Sendes som innlegg, og ingen regel leser det. Svarer til punkt 24."
+
+[[rad]]
+id = "HANDLING:I5"
+utfall = "annen"
+vedtak = ["KA-U46"]
+test = ["kjerne/tester/svaret.test.ts"]
+merknad = "Sendes som innlegg, og ingen regel leser det."
+
+[[rad]]
+id = "HANDLING:O1"
+utfall = "utenfor"
+grunn = "Handlingen er opphevet, og kommandoen er fjernet."
+bestemt_av = ["KA-U87"]
+merknad = "Må ikke forveksles med merket i punkt 7, som følger av registreringen og ikke settes av en part."
+
+[[rad]]
+id = "HANDLING:O2"
+utfall = "utenfor"
+grunn = "Handlingen er opphevet, og kommandoen er fjernet."
+bestemt_av = ["KA-U87"]
+merknad = "Må ikke forveksles med merket i punkt 7, som følger av registreringen og ikke settes av en part."
+
+[[rad]]
+id = "HANDLING:O3"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "fulgtOpp"]
+egenskap = ["E2", "E8"]
+punkt = ["3", "8", "9", "10"]
+endres = true
+merknad = "Snus: Bekreftelsen er opphevet fordi et registrert svar i dag har virkning (OV-U123 punkt 7). I utkastet må BH sende et brev, eller TE godta svaret, før det er med i utfallet. Handlingsregisteret trenger da en rad for å holde fast ved og for å frafalle det registrerte."
+
+[[rad]]
+id = "BETEGNELSE:spor:trukket"
+utfall = "modell"
+definisjon = ["Stilling.trukket", "Forhold.trukket"]
+egenskap = ["trukket_staar"]
+punkt = ["13"]
+endres = true
+merknad = "Gjelder sporet når alle kravpostene er trukket. Er bare noen trukket, se BETEGNELSE:spor:venter_paa_svar. I dag gir et registrert trekk betegnelsen. I utkastet gir det bare merket."
+
+[[rad]]
+id = "BETEGNELSE:spor:spesifisert_krav_etterspurt"
+utfall = "annen"
+vedtak = ["VS-U88", "OV-U125"]
+test = ["kjerne/tester/betegnelse.test.ts", "kjerne/tester/foresporselen.test.ts"]
+punkt = ["7", "V4"]
+endres = true
+merknad = "Forespørselen er ikke i modellen. Er svaret på den bare registrert, kan betegnelsen ikke stå uten merket (punkt 7)."
+
+[[rad]]
+id = "BETEGNELSE:spor:venter_paa_svar"
+utfall = "hull"
+hull_id = "H8"
+mangler = "tekst"
+hull = "Utkastet har ett utfall for hver kravpost og frist, men sier ikke hvilken betegnelse sporet har når kravpostene har ulikt utfall."
+punkt = ["4", "5", "7"]
+endres = true
+merknad = "Per kravpost er tilstanden `Stilling.krevd` uten svar. Er svaret bare registrert, er kravposten ikke ubesvart etter punkt 7, og det finnes ingen betegnelse for det."
+
+[[rad]]
+id = "BETEGNELSE:spor:paalegg_frafalt"
+utfall = "modell"
+definisjon = ["OmForholdet.paaleggetFrafalt", "ForholdTilstand.frafalt"]
+egenskap = ["E6"]
+punkt = ["4", "12", "14"]
+merknad = "Etter punkt 4 er pålegget frafalt også for en ny versjon av påberopelsen."
+
+[[rad]]
+id = "BETEGNELSE:spor:enige"
+utfall = "hull"
+hull_id = "H8"
+mangler = "tekst"
+hull = "Utkastet har ett utfall for hver kravpost og frist, men sier ikke hvilken betegnelse sporet har når kravpostene har ulikt utfall."
+punkt = ["11", "12", "22"]
+endres = true
+merknad = "Per kravpost er det `sammenfallet` (E5, E7). Betegnelsen skiller ikke mellom sammenfall om beløpet, om oppgjørsformen, på 0 kr fordi kravet er tapt, og med en forutsetning (punkt 11, 12 og 22). «Enige» er dessuten et annet ord enn sammenfall."
+
+[[rad]]
+id = "BETEGNELSE:spor:byggherren_har_svart"
+utfall = "hull"
+hull_id = "H8"
+mangler = "tekst"
+hull = "Utkastet har ett utfall for hver kravpost og frist, men sier ikke hvilken betegnelse sporet har når kravpostene har ulikt utfall."
+punkt = ["5", "19", "20", "23"]
+endres = true
+merknad = "Betegnelsen dekker også tilstander som er ulike i utkastet: åpen innsigelse, uavklart etter punkt 19, svar uten beløp (punkt 5) og et svar som bare gjelder varselet (punkt 23)."
+
+[[rad]]
+id = "BETEGNELSE:spor:krav_sendt"
+utfall = "hull"
+hull_id = "H8"
+mangler = "tekst"
+hull = "Betegnelsen er ute fordi alle kravene i dag faller bort når TE godtar avslaget (OV-U144), men etter punkt 13 og 14 kan et krav da stå, og teksten sier ikke hva det heter."
+punkt = ["13", "14"]
+endres = true
+merknad = "I modellen: `Forhold.enigeOmAvslaget` med `Stilling.krevd` (kjørt)."
+
+[[rad]]
+id = "BETEGNELSE:spor:ingen_krav"
+utfall = "utenfor"
+grunn = "Betegnelsen gikk ut sammen med handlingen «ingen krav»."
+bestemt_av = ["OV-U99"]
+
+[[rad]]
+id = "BETEGNELSE:spor:varslet"
+utfall = "annen"
+vedtak = ["OV-U125"]
+test = ["kjerne/tester/betegnelse.test.ts"]
+punkt = ["7", "18"]
+endres = true
+merknad = "Modellen har ingen tilstand for at noe er varslet uten et krav. Et registrert varsel har ikke merket, men vises med datoen (punkt 7 og 18), så betegnelsen må stå også da, uten vilkåret om virkning."
+
+[[rad]]
+id = "BETEGNELSE:spor:ingen_varsel_eller_krav"
+utfall = "annen"
+vedtak = ["OV-U125"]
+test = ["kjerne/tester/betegnelse.test.ts"]
+punkt = ["7"]
+endres = true
+merknad = "OV-U125 leser om noe er lagt til «med virkning». Det vilkåret finnes ikke i utkastet. Betegnelsen kan ikke stå når et registrert varsel eller krav finnes (punkt 7)."
+
+[[rad]]
+id = "BETEGNELSE:spor:innlegg_etter_siste_brev"
+utfall = "annen"
+vedtak = ["OV-U99", "MM-U47"]
+test = ["kjerne/tester/innlegget.test.ts", "kjerne/tester/svaret.test.ts"]
+merknad = "Vises som en linje under betegnelsen, og ingen regel leser den."
+
+[[rad]]
+id = "BETEGNELSE:sak:ikke_forstaatt"
+utfall = "annen"
+vedtak = ["MM-U43"]
+test = ["kjerne/tester/betegnelse.test.ts"]
+endres = true
+merknad = "Modellen forstår alle forløp. MM-U43 punkt 4, 6, 7, 9 og 10 har forløp som i utkastet er lovlige (trekk, godtakelse og registrering)."
+
+[[rad]]
+id = "BETEGNELSE:sak:avslaget_paa_forholdet_godtatt"
+utfall = "hull"
+hull_id = "H8"
+mangler = "tekst"
+hull = "I dag betyr betegnelsen at saken er avsluttet, men etter punkt 14 er den bare det når alle kravene også er trukket. Teksten sier ikke hva saken heter når avslaget er godtatt og et krav står."
+punkt = ["13", "14"]
+endres = true
+merknad = "`Forhold.enigeOmAvslaget` er i modellen. Avslutningen av saken er det ikke."
+
+[[rad]]
+id = "BETEGNELSE:sak:paaberopelsen_trukket"
+utfall = "modell"
+definisjon = ["Forhold.trukket", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+endres = true
+merknad = "I dag gir også et registrert trekk betegnelsen."
+
+[[rad]]
+id = "BETEGNELSE:sak:kravene_avgjort"
+utfall = "hull"
+hull_id = "H8"
+mangler = "tekst"
+hull = "MM-U62 punkt 4 leser registrert enighet om hele svaret i hvert spor. Utkastet har sammenfall per kravpost, og sier ikke når kravene i saken er avgjort, bare når saken er avsluttet (punkt 14)."
+punkt = ["11", "14"]
+endres = true
+merknad = "Uklart også om sammenfall på 0 kr og sammenfall bare om oppgjørsformen er med."
+
+[[rad]]
+id = "KJERNE:hendelse:sak_opprettet"
+utfall = "annen"
+vedtak = ["EO-U49", "B-20"]
+test = ["kjerne/tester/opprettelse.test.ts", "kjerne/tester/endringsordre.test.ts"]
+merknad = "Modellen begynner med en tom sak og har ikke sakstypen."
+
+[[rad]]
+id = "KJERNE:hendelse:dokument_registrert"
+utfall = "modell"
+definisjon = ["Hendelse.brev", "Hendelse.dokument", "Brev"]
+egenskap = ["E1", "E2", "E12"]
+punkt = ["1", "3", "6", "10"]
+endres = true
+merknad = "Retting av en registrering (`retter`, `ikke_i_saken`) er ikke i modellen: et dokument står alltid på lista (E2). Den er sikret i OV-U123 punkt 23. `samme_korrespondanse` leses ikke av noen regel (OV-U132). Teksten i brevet er utenfor beviset."
+
+[[rad]]
+id = "KJERNE:hendelse:henvisning_fra_sak"
+utfall = "annen"
+vedtak = ["EO-U49", "EO-U54"]
+test = ["kjerne/tester/endringsordre.test.ts", "kjerne/tester/endringsordresperren.test.ts", "kjerne/tester/bestridelsenbrevet.test.ts"]
+punkt = ["15"]
+merknad = "Modellen har bare én sak. At saken stenges, er E11."
+
+[[rad]]
+id = "KJERNE:krav:forhold"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "ForholdTilstand"]
+egenskap = ["E3"]
+punkt = ["4", "16", "17", "25"]
+merknad = "Kategorien og datoene TE oppgir, er ikke i modellen. Datoene er sikret i MM-U59 og kjerne/tester/varselsdatoene.test.ts, og er utenfor beviset."
+
+[[rad]]
+id = "KJERNE:krav:vederlag"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "Krav", "Post", "Utsagn.trekker"]
+egenskap = ["E3", "E5", "E10"]
+punkt = ["4", "5", "13", "17"]
+endres = true
+merknad = "Den særskilte posten er en vanlig `Post` som bygger på et varsel etter 34.1.3. Hvilken post i endringsordren kravet gjelder (`bestrider`), er ikke i modellen, og er sikret i EO-U75 og bestridelsenbrevet.test.ts. Et nytt krav etter en godtakelse, se KJERNE:svar:vederlag."
+
+[[rad]]
+id = "KJERNE:krav:frist"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "Slag.frist", "Post"]
+egenskap = ["E3", "E5", "E10"]
+punkt = ["4", "13", "15", "17"]
+endres = true
+merknad = "At kravet svarer på forespørselen (`gjelder`), er i modellen bare et varsel etter 33.6.2 som posten bygger på. Se KJERNE:utsagn:foresporsel."
+
+[[rad]]
+id = "KJERNE:svar:forhold"
+utfall = "modell"
+definisjon = ["Utsagn.svarerForholdet", "siForhold"]
+egenskap = ["E4", "E6"]
+punkt = ["4", "12"]
+endres = true
+merknad = "Å godta at varselet etter 32.2 kom for sent, gir i utkastet sammenfall på 0 kr for alle kravene (HF-U35 punkt 10 og HF-U37 sier noe annet)."
+
+[[rad]]
+id = "KJERNE:svar:vederlag"
+utfall = "hull"
+hull_id = "H9"
+mangler = "modell"
+hull = "Modellen kan ikke uttrykke et svar på det nye kravet når TE har godtatt det forrige svaret: `siPost` erstatter det nye kravet, og `Utsagn.svarer` treffer da det gamle."
+punkt = ["4", "11"]
+endres = true
+merknad = "Kjørt i Lean. Punkt 11 og F17 i fasiten sier at BH kan svare på det nye kravet. Resten av svaret er i `Svar` og `Utsagn.svarer`, og svaret bare på varselet (`bare_varselet`) i `Utsagn.forSent` og `Utsagn.iTide`. Akseptfristen har ingen virkning (HF-U23)."
+
+[[rad]]
+id = "KJERNE:svar:frist"
+utfall = "hull"
+hull_id = "H9"
+mangler = "modell"
+hull = "Modellen kan ikke uttrykke et svar på det nye kravet når TE har godtatt det forrige svaret: `siPost` erstatter det nye kravet, og `Utsagn.svarer` treffer da det gamle."
+punkt = ["4", "11"]
+endres = true
+merknad = "Samme grunn som for vederlaget, for dager. Hindringen har egen rad."
+
+[[rad]]
+id = "KJERNE:standpunkt:rettidighet"
+utfall = "modell"
+definisjon = ["Utsagn.forSent", "Utsagn.iTide", "Gjelder", "Punkt.foelge", "Svar"]
+egenskap = ["E3", "E4", "E5", "E7"]
+punkt = ["19", "20", "21", "22", "23"]
+endres = true
+merknad = "`begrenset_beloep` er beløpet med varselet etter 34.1.3 i `Svar.beloep`. I dag hindrer standpunktet etter 34.4 sammenfall (kravpostene.test.ts). I utkastet er det bare en merknad."
+
+[[rad]]
+id = "KJERNE:standpunkt:oppgjoersform"
+utfall = "modell"
+definisjon = ["Oppgjoer.form", "Svar", "Svar.finn"]
+egenskap = ["E5"]
+punkt = ["5", "11"]
+merknad = "`krever_tilbud` er ikke i modellen. BHs svar er da uten beløp, og utfallet er det samme. Den er sikret i OV-U115 punkt 5a og kravpostene.test.ts."
+
+[[rad]]
+id = "KJERNE:standpunkt:justering"
+utfall = "hull"
+hull_id = "H9"
+mangler = "modell"
+hull = "Modellen lar en oppgjørsform gjelde uansett hvilke varsler som kom for sent (F17 i avvikene), så justeringen BH bare godtar hvis varselet etter 34.3.3 kom i tide, blir sammenfall også når TE godtar innsigelsen."
+punkt = ["20", "21", "22", "V7"]
+merknad = "Kjørt i Lean. Har svaret to former, velger `Svar.finn` den første, også etter at innsigelsen er frafalt. Punkt 20–22 gir et annet utfall. Det gjelder oppgjørsformen, ikke summen. Dagens regel er sikret i OV-U115 og kravpostene.test.ts."
+
+[[rad]]
+id = "KJERNE:standpunkt:spesifisering"
+utfall = "modell"
+definisjon = ["Punkt.p33_6_1", "Svar.beloep", "Utsagn.forSent"]
+egenskap = ["E5", "E7"]
+punkt = ["19", "20", "V3"]
+merknad = "`maatte_forstaa` er dagene med varselet etter 33.6.1 i `Svar.beloep`. Mangler dagene, er svaret for det tilfellet ubesvart (punkt 20). At hver versjon er et nytt varsel (V3), må komme av nummeret på varselet, og er ikke en regel i modellen."
+
+[[rad]]
+id = "KJERNE:standpunkt:forhold"
+utfall = "modell"
+definisjon = ["OmForholdet", "siForhold"]
+egenskap = ["E7", "E6"]
+punkt = ["12", "14"]
+
+[[rad]]
+id = "KJERNE:standpunkt:beloep"
+utfall = "modell"
+definisjon = ["Svar.beloep", "Oppgjoer.sum", "Utfall.avklart"]
+egenskap = ["E5", "E7", "E10"]
+punkt = ["5", "11", "20"]
+merknad = "Mangler beløpet fordi tilbudet ikke er akseptert, er svaret uten beløp. `blir_null` er ikke i modellen: der er avslag og 0 kr det samme. Forskjellen betyr noe bare når kravet gjelder en post i en endringsordre, og er sikret i EO-U73 og kjerne/tester/regnetabellen.test.ts."
+
+[[rad]]
+id = "KJERNE:standpunkt:ikke_svar"
+utfall = "hull"
+hull_id = "D11"
+mangler = "tekst"
+hull = "I dag har standpunktet ingen virkning (VS-U95), men etter utkastet er det en innsigelse at varselet mangler, og for V4 er da hele fristkravet tapt. Teksten sier ikke hvilket av dem som gjelder."
+punkt = ["19", "20", "V4"]
+endres = true
+merknad = "VS-U95 er prøvd i foresporselen.test.ts. Modellen har bare `Utsagn.forSent`, som gir en åpen innsigelse."
+
+[[rad]]
+id = "KJERNE:standpunkt:hindring"
+utfall = "hull"
+hull_id = "D1"
+mangler = "modell"
+hull = "`Svar` har bare beløp som forutsetter varsler, så «0 dager, men 10 hvis fremdriften ble hindret» kan ikke uttrykkes, og utkastet sier ikke hva TE godtar da, eller hvordan forutsetningen faller bort."
+punkt = ["11", "12", "20"]
+merknad = "Dagens regel er VS-U88 punkt 16 og 17 og VS-U97 punkt 2, og F-MM-F-hindring-avslaatt. Utkastet nevner ikke 33.1."
+
+[[rad]]
+id = "KJERNE:standpunkt:dager"
+utfall = "modell"
+definisjon = ["Svar.beloep", "Oppgjoer.sum", "Slag.frist"]
+egenskap = ["E5", "E7", "E10"]
+punkt = ["5", "11", "15", "20"]
+merknad = "`blir_null` for dager er ikke i modellen. Den er sikret i EO-U73 og kjerne/tester/regnetabellen.test.ts."
+
+[[rad]]
+id = "KJERNE:utsagn:varsel"
+utfall = "modell"
+definisjon = ["Utsagn.varsler", "Varsel", "Utsagn.viserTil"]
+egenskap = ["E4", "kort_brev_venter"]
+punkt = ["16", "17", "18", "25"]
+endres = true
+merknad = "I dag har saken høyst ett varsel per bestemmelse, utenom 34.3.3 og 34.4, og et registrert varsel er straks premiss. I utkastet kan det være flere, og TE sier i et brev hva kravposten bygger på. `klar_over_utgiftene` er ikke i modellen."
+
+[[rad]]
+id = "KJERNE:utsagn:trekk"
+utfall = "modell"
+definisjon = ["Utsagn.trekker", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar", "eldre_enn_trekket", "E6"]
+punkt = ["13"]
+endres = true
+merknad = "I dag gjelder trekket hele sporet, og varslene er trukket med påberopelsen."
+
+[[rad]]
+id = "KJERNE:utsagn:aksept"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "Utsagn.godtarRegistrert", "Utsagn.godtarOmForholdet"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["8", "11", "12", "22"]
+endres = true
+merknad = "I dag godtar TE hele svaret med ett utsagn. I utkastet sier TE hvilken kravpost, hvilket beløp og om innsigelsen er godtatt. Formatet må endres."
+
+[[rad]]
+id = "KJERNE:utsagn:foresporsel"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["kjerne/tester/foresporselen.test.ts"]
+punkt = ["V4"]
+merknad = "Ikke i modellen. Den gir likevel virkning: svarer TE med dager, kan BH ikke gjøre innsigelse etter 33.6.1 (V4). Modellen tar imot innsigelsen (kjørt)."
+
+[[rad]]
+id = "KJERNE:utsagn:foresporselssvar"
+utfall = "modell"
+definisjon = ["Utsagn.varsler", "Punkt.p33_6_2", "Utsagn.forSent"]
+egenskap = ["E4", "E5"]
+punkt = ["19", "V4"]
+merknad = "Begrunnelsen er varselet etter 33.6.2, og det senere kravet bygger på det. Hvilken forespørsel den svarer på, er ikke i modellen. Den er sikret i VS-U88 og foresporselen.test.ts."
+
+[[rad]]
+id = "KJERNE:utsagn:korrigering"
+utfall = "annen"
+vedtak = ["MM-U59"]
+test = ["kjerne/tester/varselsdatoene.test.ts", "kjerne/tester/varslene.test.ts"]
+punkt = ["23", "25"]
+merknad = "Endrer ikke utfallet. Etter punkt 23 spør løsningen BH på nytt. Utenfor beviset."
+
+[[rad]]
+id = "KJERNE:utsagn:kunnskapsdato"
+utfall = "annen"
+vedtak = ["MM-U59", "VS-U86"]
+test = ["kjerne/tester/kunnskapsdatoen.test.ts"]
+punkt = ["23", "25"]
+merknad = "Endrer ikke utfallet. Utenfor beviset."
+
+[[rad]]
+id = "KJERNE:utsagn:retting"
+utfall = "hull"
+hull_id = "H10"
+mangler = "modell"
+hull = "Når datoen for et registrert krav rettes til etter et trekk eller et brev, kan merket komme tilbake og BH svare på kravet, og modellen dekker ikke det."
+punkt = ["9", "13", "23"]
+endres = true
+merknad = "README sier at en rettet dato er utenfor beviset. I dag endrer rettingen ikke hva som er gjeldende (MM-U63, OV-U123 punkt 17, rettingen.test.ts). Teksten sier ikke om punkt 9 og 13 leser den rettede datoen."
+
+[[rad]]
+id = "KJERNE:utsagn:innlegg"
+utfall = "annen"
+vedtak = ["MM-U47", "MM-U48"]
+test = ["kjerne/tester/innlegget.test.ts", "kjerne/tester/svaret.test.ts"]
+punkt = ["24"]
+merknad = "Ikke et utsagn i modellen. Ingen regel leser det."
+
+[[rad]]
+id = "KJERNE:utsagn:henvisning_til_svar"
+utfall = "annen"
+vedtak = ["GR-U34"]
+test = ["kjerne/tester/henvisningen.test.ts"]
+punkt = ["8", "12"]
+merknad = "Å bare vise til dokumentet er ikke et svar (punkt 8), så forutsetningen i punkt 12 står og merket er der fortsatt. Ikke i modellen."
+
+[[rad]]
+id = "KJERNE:utsagn:endringsordre"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts", "kjerne/tester/endringsordresperren.test.ts"]
+punkt = ["15"]
+merknad = "At ordren stenger sakene, og dagene i den, er i modellen (`Hendelse.ordre`, E11)."
+
+[[rad]]
+id = "KJERNE:utsagn:post"
+utfall = "annen"
+vedtak = ["EO-U49", "EO-U52", "EO-U59"]
+test = ["kjerne/tester/endringsordreposter.test.ts", "kjerne/tester/forlengelser.test.ts"]
+punkt = ["15"]
+merknad = "Modellen har bare dagene for hver frist (`Hendelse.ordre`, `fristen`). Beløpene i postene, fradrag og hva en post erstatter, er ikke i modellen eller utkastet."
+
+[[rad]]
+id = "KJERNE:utsagn:avslag"
+utfall = "annen"
+vedtak = ["EO-U49", "EO-U73"]
+test = ["kjerne/tester/endringsordreposter.test.ts", "kjerne/tester/regnetabellen.test.ts"]
+merknad = "Ikke i modellen. Et avslag i endringsordren er ikke 0 kr: posten det gjelder, står som før."
+
+[[rad]]
+id = "KJERNE:utsagn:bestridelse_av_utsagn"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U55", "EO-U76"]
+test = ["kjerne/tester/bestridelsenbrevet.test.ts", "kjerne/tester/regnetabellen.test.ts"]
+punkt = ["11", "15", "22"]
+merknad = "Ikke i modellen. Utkastet sier bare at TE starter en ny sak. I den saken betyr 0 kr etter punkt 20 og 22 at kravet faller og posten står (EO-U73), ikke at posten blir 0 kr, og summen i punkt 11 er hele posten og ikke forskjellen."
+
+[[rad]]
+id = "KJERNE:del:beslutningsgrunnlag"
+utfall = "annen"
+vedtak = ["MM-U60"]
+test = ["kjerne/tester/regelversjon.test.ts", "kjerne/tester/lagene.test.ts"]
+punkt = ["1", "21"]
+endres = true
+merknad = "Løsningens vurdering er ikke et standpunkt (punkt 1). I utkastet fryses ingen virkning for et registrert svar, og `innsigelser_lest_med` trengs ikke, fordi innsigelsen står til BH frafaller den."
+
+[[rad]]
+id = "KJERNE:del:brevtekst"
+utfall = "annen"
+vedtak = ["LV-U87", "MM-U60"]
+test = ["kjerne/tester/brevtekst.test.ts"]
+punkt = ["10"]
+merknad = "Brevteksten er utenfor beviset."
+
+[[rad]]
+id = "KJERNE:del:dokumentasjon"
+utfall = "annen"
+vedtak = ["LV-U14"]
+test = ["server/tester/vedlegg.test.ts"]
+merknad = "Vedleggene er en del av brevet eller dokumentet. Ikke i modellen."
+
+[[rad]]
+id = "KJERNE:del:utregning"
+utfall = "annen"
+vedtak = ["OV-U31", "OV-U115"]
+test = ["kjerne/tester/beloep.test.ts", "kjerne/tester/svarlagene.test.ts"]
+punkt = ["11", "20"]
+endres = true
+merknad = "Lagene svarer til listen i `Svar.beloep`. I utkastet er det ett utfall for hver kravpost og ingen sum av svaret."
+
+[[rad]]
+id = "KJERNE:del:utregning:2"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["kjerne/tester/svarlagene.test.ts", "kjerne/tester/fristene.test.ts"]
+punkt = ["11", "20"]
+endres = true
+merknad = "Som for vederlaget. Laget for hindringen er ikke i modellen."
+
+[[rad]]
+id = "KJERNE:opplysning:sendt"
+utfall = "modell"
+definisjon = ["Brev.tid", "sagtNyere", "fulgtOpp"]
+egenskap = ["E9", "E12"]
+punkt = ["3", "9", "10"]
+endres = true
+merknad = "I dag avgjør datoen hva som er gjeldende. I utkastet betyr den bare noe for merket og for hva den andre parten kan svare på."
+
+[[rad]]
+id = "KJERNE:opplysning:mottatt"
+utfall = "annen"
+vedtak = ["OV-U123"]
+test = ["kjerne/tester/kjerne.test.ts"]
+merknad = "Ikke i modellen, og løsningen avgjør ikke når noe er mottatt (punkt 2). Testen gjelder korrespondanse som bare har datoen den ble mottatt."
+
+[[rad]]
+id = "KJERNE:opplysning:endringsordre"
+utfall = "modell"
+definisjon = ["Hendelse.ordre", "steg"]
+egenskap = ["E11"]
+punkt = ["3", "15"]
+endres = true
+merknad = "Snus: I dag kan endringsordren på papir registreres som svar på forholdet, og saken er da åpen (EO-U49 punkt 43–48). I utkastet registreres den bare i skjemaet for ny endringsordre, og stenger saken."
+
+[[rad]]
+id = "BEVIS:F-KA-01"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "besvarDetSomStaar"]
+egenskap = ["E5", "E6"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS:F-KA-02"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "siPost"]
+egenskap = ["E5"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Punkt 11: TE kan godta det siste svaret også etter et nytt krav. Raden KA-02 sier at det ikke går."
+
+[[rad]]
+id = "BEVIS:F-KA-03"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "siPost"]
+egenskap = ["E5"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Forløpet venter at det nye kravet avvises. Punkt 4 og 11: det tas imot, kravposten må besvares på nytt, og det tidligere sammenfallet vises med datoen, men er ikke med i summen."
+
+[[rad]]
+id = "BEVIS:F-KA-04"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "siPost"]
+egenskap = ["E5"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Forløpet venter at det nye kravet avvises. Punkt 4 og 11: det tas imot, og den tidligere godtakelsen er ikke med i summen."
+
+[[rad]]
+id = "BEVIS:F-KA-05"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "siPost"]
+egenskap = ["E5"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Forløpet venter at det nye kravet avvises. Punkt 4 og 11: det tas imot og er ubesvart."
+
+[[rad]]
+id = "BEVIS:F-KA-06"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "siPost"]
+egenskap = ["E5"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Punkt 11: TE kan godta det siste svaret også etter et nytt krav. Raden KA-06 sier at det ikke går."
+
+[[rad]]
+id = "BEVIS:F-KA-07"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["11"]
+endres = true
+merknad = "Forløpet venter at godtakelsen avvises. Punkt 11: TE kan godta det siste svaret, og det nye kravet vises med datoen."
+
+[[rad]]
+id = "BEVIS:F-KA-08a"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "sammenfallet"]
+egenskap = ["E5"]
+punkt = ["11"]
+
+[[rad]]
+id = "BEVIS:F-KA-08b"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "Utfall.avklart"]
+egenskap = ["E5", "E7"]
+punkt = ["11"]
+
+[[rad]]
+id = "BEVIS:F-KA-09"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "Utsagn.godtarOmVarselet", "erTapt"]
+egenskap = ["E5", "E7"]
+punkt = ["20", "22", "V2"]
+endres = true
+merknad = "I dag godtar TE hele svaret, også innsigelsen. Punkt 22: å godta dagene er ikke å godta innsigelsen. Godtar TE innsigelsen, er det sammenfall på 0 dager."
+
+[[rad]]
+id = "BEVIS:F-KA-10"
+utfall = "modell"
+definisjon = ["Utsagn.godtarOmVarselet", "erTapt"]
+egenskap = ["E5", "E7"]
+punkt = ["14", "22", "V1"]
+endres = true
+merknad = "Forløpet venter at saken er avsluttet. Punkt 14 og 22: det er sammenfall på 0 kr og 0 dager, men saken er ikke avsluttet før TE har trukket kravene eller påberopelsen. At saken kan tas med i en endringsordre, er ikke i modellen."
+
+[[rad]]
+id = "BEVIS:F-KA-11"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "besvarDetSomStaar"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["11"]
+endres = true
+merknad = "Forløpet venter at det nye svaret avvises. Punkt 11: det tas imot, og TE må godta på nytt."
+
+[[rad]]
+id = "BEVIS:F-KA-12"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "besvarDetSomStaar"]
+egenskap = ["E6"]
+punkt = ["4"]
+
+[[rad]]
+id = "BEVIS:F-KA-49"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "besvarDetSomStaar"]
+egenskap = ["E6"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Forløpet venter at et lavere svar avvises. Punkt 4: det siste svaret gjelder. Visningen av det tidligere svaret og fristen i 33.7 (HF-U36) er ikke i modellen."
+
+[[rad]]
+id = "BEVIS:F-KA-13"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "Utsagn.svarer"]
+egenskap = ["E5"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Forløpet venter at det nye kravet avvises. Punkt 4 og 11: det tas imot og kan besvares."
+
+[[rad]]
+id = "BEVIS:F-KA-14"
+utfall = "modell"
+definisjon = ["Utsagn.trekker", "Utsagn.krever", "Stilling.trekk"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+endres = true
+merknad = "Forløpet venter at det nye kravet avvises. Punkt 13: TE tar opp kravet igjen ved å kreve det på nytt."
+
+[[rad]]
+id = "BEVIS:F-KA-15"
+utfall = "modell"
+definisjon = ["Utsagn.varsler"]
+egenskap = ["E3", "E4"]
+punkt = ["16", "V6"]
+
+[[rad]]
+id = "BEVIS:F-KA-16"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["kjerne/tester/foresporselen.test.ts"]
+punkt = ["V4"]
+merknad = "Forespørselen etter 33.6.2 er ikke i modellen, bare varselet (`Punkt.p33_6_2`)."
+
+[[rad]]
+id = "BEVIS:F-KA-17"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "siPost"]
+egenskap = ["E5"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Forløpet venter at det nye kravet avvises. Punkt 4: det tas imot. Bare endringsordren stenger saken (punkt 15)."
+
+[[rad]]
+id = "BEVIS:F-KA-18a"
+utfall = "annen"
+vedtak = ["VS-U88", "KA-U4"]
+test = ["kjerne/tester/foresporselen.test.ts"]
+punkt = ["V4"]
+merknad = "Modellen hindrer ikke innsigelsen etter 33.6.1 når kravet svarer på forespørselen."
+
+[[rad]]
+id = "BEVIS:F-KA-18b"
+utfall = "modell"
+definisjon = ["Utsagn.iTide", "siVarsel", "Punkt.p33_6_1"]
+egenskap = ["E4"]
+punkt = ["21", "23", "V3"]
+
+[[rad]]
+id = "BEVIS:F-KA-18c"
+utfall = "modell"
+definisjon = ["Utsagn.forSent", "Svar.finn", "Punkt.p33_6_1"]
+egenskap = ["E4", "E7"]
+punkt = ["20", "V3"]
+
+[[rad]]
+id = "BEVIS:F-KA-19"
+utfall = "annen"
+vedtak = ["OV-U123"]
+test = ["F-MM-D", "kjerne/tester/varselsdatoene.test.ts"]
+punkt = ["17", "18", "25"]
+endres = true
+merknad = "Datoen for varselet er ikke i modellen. Forløpet venter at et krav med en annen varseldato avvises. Punkt 17 og 18: TE kan registrere et eldre varsel og si i et brev at kravposten bygger på det. Utkastet sier ikke om avvisningen i dag (OV-U123 punkt 12) skal stå."
+
+[[rad]]
+id = "BEVIS:F-GR-01"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "siForhold"]
+egenskap = ["E3", "E7"]
+punkt = ["4", "12"]
+merknad = "Forløpet endrer også underkategorien. Det avvises i dag (GR-U40) og er ikke i modellen. At TE fortsatt kan godta avslaget på den forrige versjonen (KA-U92), er ikke i modellen. Se BEVIS:F-GR-06."
+
+[[rad]]
+id = "BEVIS:F-GR-02"
+utfall = "annen"
+vedtak = ["GR-U40"]
+test = ["F-MM-G28"]
+merknad = "Underkategorien er ikke i modellen eller utkastet."
+
+[[rad]]
+id = "BEVIS:F-GR-03"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.godtarOmVarselet", "siVarsel"]
+egenskap = ["E3", "E4"]
+punkt = ["19", "22"]
+endres = true
+merknad = "Raden sier at TE ikke kan godta svaret etter en ny versjon av påberopelsen. Punkt 19 og 22: innsigelsen etter 32.2 står, og TE kan godta den. Stegene i forløpet gjelder et avslag, se BEVIS:F-GR-06."
+
+[[rad]]
+id = "BEVIS:F-GR-04"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "siForhold"]
+egenskap = ["E3", "E7"]
+punkt = ["4", "12"]
+merknad = "At TE fortsatt kan godta avslaget på den forrige versjonen (KA-U92), er ikke i modellen. Se BEVIS:F-GR-06."
+
+[[rad]]
+id = "BEVIS:F-GR-05"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "siVarsel"]
+egenskap = ["E3", "E4"]
+punkt = ["19", "21", "23"]
+endres = true
+merknad = "Forløpet venter at innsigelsen etter 32.2 ikke lenger gjelder når forholdet er påberopt på nytt. Punkt 19 og 21: den står til byggherren frafaller den. Løsningen spør igjen (punkt 23). At TE fortsatt kan godta avslaget på den forrige versjonen (KA-U92), er ikke i modellen. Se BEVIS:F-GR-06."
+
+[[rad]]
+id = "BEVIS:F-GR-06"
+utfall = "hull"
+hull_id = "D8"
+mangler = "tekst"
+hull = "Utkastet sier ikke om TE kan godta byggherrens avslag på forholdet etter en ny versjon av påberopelsen: KA-U92 sier ja, og modellen sier nei (`Utsagn.godtarOmForholdet` virker bare når avslaget står)."
+punkt = ["4", "11", "13", "14"]
+endres = true
+merknad = "Punkt 11 gjelder etter ordlyden kravposter og frister. Kravene faller heller ikke bort av seg selv lenger. TE sier hvilke de trekker (punkt 13)."
+
+[[rad]]
+id = "BEVIS:F-GR-07"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "siForhold"]
+egenskap = ["E7"]
+punkt = ["4"]
+merknad = "Forløpet endrer underkategorien, og det avvises fortsatt (GR-U40, F-MM-G30). Modellen dekker en ny versjon med samme underkategori."
+
+[[rad]]
+id = "BEVIS:F-GR-08"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "Utsagn.svarerForholdet", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["12"]
+merknad = "Modellen skiller ikke mellom «subsidiært» og «forutsatt» i visningen."
+
+[[rad]]
+id = "BEVIS:F-GR-09"
+utfall = "modell"
+definisjon = ["Utsagn.trekkerPaaberopelsen", "siForhold"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+merknad = "At saken vises som avsluttet, er ikke et eget utfall i modellen. Det følger av at påberopelsen er trukket (punkt 14)."
+
+[[rad]]
+id = "BEVIS:F-GR-10"
+utfall = "modell"
+definisjon = ["Utsagn.trekkerPaaberopelsen", "Stilling.trekk"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+merknad = "At saken vises som avsluttet, er ikke et eget utfall i modellen. Det følger av at påberopelsen er trukket (punkt 14)."
+
+[[rad]]
+id = "BEVIS:F-GR-11"
+utfall = "modell"
+definisjon = ["Utsagn.trekkerPaaberopelsen", "Stilling.trekk"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+merknad = "At saken vises som avsluttet, er ikke et eget utfall i modellen. Det følger av at påberopelsen er trukket (punkt 14)."
+
+[[rad]]
+id = "BEVIS:F-GR-12"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "siForhold"]
+egenskap = ["trukket_staar"]
+punkt = ["14"]
+endres = true
+merknad = "Forløpet venter at en ny påberopelse avvises etter trekket. Punkt 14: den åpner saken."
+
+[[rad]]
+id = "BEVIS:F-GR-13"
+utfall = "modell"
+definisjon = ["OmForholdet", "siForhold", "ForholdTilstand"]
+egenskap = ["E7"]
+punkt = ["12"]
+
+[[rad]]
+id = "BEVIS:F-GR-14"
+utfall = "modell"
+definisjon = ["OmForholdet", "Utfall.avklart"]
+egenskap = ["E5", "E7"]
+punkt = ["11", "12"]
+merknad = "At saken kan tas med i en endringsordre, er ikke i modellen (EO-U49 punkt 5)."
+
+[[rad]]
+id = "BEVIS:F-GR-15"
+utfall = "modell"
+definisjon = ["OmForholdet", "Utsagn.godtar", "Utfall.avklart"]
+egenskap = ["E5", "E7"]
+punkt = ["11", "12"]
+merknad = "At saken kan tas med i en endringsordre, er ikke i modellen (EO-U49 punkt 5)."
+
+[[rad]]
+id = "BEVIS:F-GR-16"
+utfall = "modell"
+definisjon = ["OmForholdet", "siForhold", "Utsagn.krever"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "BEVIS:F-GR-17"
+utfall = "annen"
+vedtak = ["GR-U41"]
+test = ["F-MM-B1x"]
+merknad = "Modellen hindrer ikke at ett brev både frafaller pålegget og gjør innsigelse etter 32.2, og utkastet sier ikke noe om det. Vedtaket må stå."
+
+[[rad]]
+id = "BEVIS:F-GR-18"
+utfall = "annen"
+vedtak = ["GR-U40", "GR-U41"]
+test = ["F-MM-G34"]
+merknad = "Underkategorien er ikke i modellen eller utkastet."
+
+[[rad]]
+id = "BEVIS:F-GR-19"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "Utsagn.godtarOmForholdet", "Utfall.avklart"]
+egenskap = ["E5", "E7"]
+punkt = ["12", "13", "14"]
+endres = true
+merknad = "Etter at TE har godtatt avslaget, venter forløpet at kravene faller bort og saken er avsluttet. Punkt 13 og 14: TE må si at kravene er trukket. Første del, at beløpet ikke er med i summen, er uendret."
+
+[[rad]]
+id = "BEVIS:F-GR-21"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "Utsagn.svarerForholdet", "Utfall.avklart"]
+egenskap = ["E5", "E7"]
+punkt = ["11", "12"]
+merknad = "Forløpet endrer også underkategorien. Det avvises i dag, unntatt fra en annen skriver (GR-U40) og er ikke i modellen."
+
+[[rad]]
+id = "BEVIS:F-GR-22"
+utfall = "modell"
+definisjon = ["Utsagn.godtar", "Utsagn.svarerForholdet", "Utfall.avklart"]
+egenskap = ["E5", "E7"]
+punkt = ["11", "12"]
+
+[[rad]]
+id = "BEVIS:F-GR-23"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "besvarDetSomStaar"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["11"]
+endres = true
+merknad = "Forløpet venter at det nye svaret avvises. Punkt 11: det tas imot, og TE må godta på nytt. Forløpet endrer også underkategorien. Det avvises i dag, unntatt fra en annen skriver (GR-U40) og er ikke i modellen."
+
+[[rad]]
+id = "BEVIS:F-GR-24"
+utfall = "modell"
+definisjon = ["sammenfallet", "Utfall.avklart", "Utsagn.svarerForholdet"]
+egenskap = ["E5", "E7"]
+punkt = ["11", "12"]
+
+[[rad]]
+id = "BEVIS:F-GR-25"
+utfall = "annen"
+vedtak = ["KA-U88"]
+test = ["F-MM-A"]
+punkt = ["11"]
+merknad = "At godtakelsen avvises når alt er godkjent, er ikke i modellen eller utkastet. Modellen tar den imot, med samme beløp."
+
+[[rad]]
+id = "BEVIS:F-EO-01"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["15"]
+
+[[rad]]
+id = "BEVIS:F-EO-02"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["15"]
+merknad = "Forventningen i forløpet er eldre enn EO-U49. Saken kan tas med (punkt 5 i EO-U49)."
+
+[[rad]]
+id = "BEVIS:F-EO-03"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["15"]
+merknad = "Forventningen i forløpet er eldre enn EO-U49. Saken kan tas med (punkt 5 i EO-U49)."
+
+[[rad]]
+id = "BEVIS:F-EO-04"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["F-MM-EO3"]
+punkt = ["15"]
+merknad = "Forventningen i forløpet er eldre enn EO-U49. Saken kan tas med også når vederlag og frist er trukket."
+
+[[rad]]
+id = "BEVIS:F-EO-05"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordreposter.test.ts"]
+punkt = ["15"]
+
+[[rad]]
+id = "BEVIS:F-EO-06"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordreposter.test.ts"]
+punkt = ["15"]
+
+[[rad]]
+id = "BEVIS:F-EO-07"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["BF-06B"]
+punkt = ["15"]
+merknad = "Forventningen i forløpet er eldre enn EO-U49. Tilknytningen godtas uten enighet."
+
+[[rad]]
+id = "BEVIS:F-EO-09"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts", "kjerne/tester/fleresaker.test.ts"]
+punkt = ["15"]
+
+[[rad]]
+id = "BEVIS:F-EO-10"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["1", "15"]
+merknad = "Et utkast står ikke i journalen i dag. EO-saken opprettes når endringsordren sendes."
+
+[[rad]]
+id = "BEVIS:F-EO-11"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["15"]
+merknad = "Forventningen i forløpet er eldre enn EO-U49. Saken venter ikke på svar (punkt 29 og 33 i EO-U49)."
+
+[[rad]]
+id = "BEVIS:F-EO-15"
+utfall = "hull"
+hull_id = "H11"
+mangler = "test"
+hull = "EO-U49 punkt 29 og 33 sier at TE ikke godtar en endringsordre, men testen av avviste handlinger i EO-saken prøver bare en påberopelse og et innlegg, ikke en godtakelse."
+punkt = ["15"]
+merknad = "kjerne/tester/endringsordre.test.ts"
+
+[[rad]]
+id = "BEVIS:F-EO-16"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["15"]
+merknad = "Prøvd ved at en hendelse etter endringsordren ikke er forstått."
+
+[[rad]]
+id = "BEVIS:F-EO-21"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["15"]
+merknad = "Sakene står i det sendte brevet. En hendelse etterpå er ikke forstått."
+
+[[rad]]
+id = "BEVIS:F-EO-22"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["15"]
+merknad = "Sakene står i det sendte brevet. En hendelse etterpå er ikke forstått."
+
+[[rad]]
+id = "BEVIS:F-EO-23"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+punkt = ["15"]
+
+[[rad]]
+id = "BEVIS:F-EO-24"
+utfall = "hull"
+hull_id = "H12"
+mangler = "vedtak"
+hull = "Raden sier selv at det ikke er vedtatt at en sak i utkastet fortsatt inngår når den sendte endringsordren ikke nevner den."
+punkt = ["15"]
+merknad = "Trolig uten betydning i dag, fordi sakene står i det sendte brevet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-A"
+utfall = "modell"
+definisjon = ["siPost", "siForhold", "sammenfallet", "Utfall.avklart"]
+egenskap = ["E5", "E7", "godtatt_er_siste_svar"]
+punkt = ["4", "11", "12"]
+merknad = "At en godtakelse avvises når det alt er sammenfall, er en regel i serveren (KA-U88 punkt 11)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-A1"
+utfall = "modell"
+definisjon = ["siPost", "Utsagn.godtar"]
+egenskap = ["E3", "E5", "E7"]
+punkt = ["11", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-A5a"
+utfall = "annen"
+vedtak = ["HF-U35", "KA-U51"]
+test = ["BEVIS-MM:F-MM-A5a"]
+punkt = ["13", "14"]
+endres = true
+merknad = "I dag lukker godtakelsen av avslaget saken, og kravene faller bort av seg selv. Etter punkt 13 og 14 sier totalentreprenøren hvilke krav som er trukket, og saken er åpen til alle er trukket. Avslutningen regnes ikke ut i modellen. I dag avvises trekket av vederlaget etterpå."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-A5b"
+utfall = "modell"
+definisjon = ["siPost", "siForhold", "Utfall.avklart"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "11", "12"]
+merknad = "Skiftet av gruppe (GR-U40) og om saken kan inngå i en endringsordre, er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-B1"
+utfall = "modell"
+definisjon = ["siForhold", "siPost", "sammenfallet"]
+egenskap = ["E5", "E7"]
+punkt = ["11", "12"]
+merknad = "At et frafall ikke kan godtas (GR-U41 punkt 3), er en regel i serveren."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-B1x"
+utfall = "annen"
+vedtak = ["GR-U41"]
+test = ["BEVIS-MM:F-MM-B1x"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-B2"
+utfall = "modell"
+definisjon = ["Utsagn.trekkerPaaberopelsen", "siPost", "Stilling.trekk"]
+egenskap = ["E7", "trukket_staar"]
+punkt = ["13", "14"]
+merknad = "At saken er avsluttet, og at kravet avvises før forholdet er påberopt på nytt, regnes ikke ut i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-C"
+utfall = "annen"
+vedtak = ["HF-U35", "MM-U60"]
+test = ["BEVIS-MM:F-MM-C"]
+punkt = ["13", "14", "22"]
+endres = true
+merknad = "I dag lukker godtakelsen av avslaget saken, og kravene faller bort av seg selv. Etter punkt 13 og 14 sier totalentreprenøren hvilke krav som er trukket, og saken er åpen til alle er trukket. Avslutningen regnes ikke ut i modellen. Svaret har også en innsigelse etter 32.2, og den må godtas for seg (punkt 22)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-C3b"
+utfall = "annen"
+vedtak = ["MM-U60"]
+test = ["BEVIS-MM:F-MM-C3b"]
+merknad = "Regelversjonen er ikke i modellen. Resten av forløpet er det."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-C3c"
+utfall = "annen"
+vedtak = ["MM-U60", "HF-U37"]
+test = ["BEVIS-MM:F-MM-C3c"]
+merknad = "Regelversjonen er ikke i modellen. Godtakelsen gjelder innsigelsen etter 32.2 (punkt 22)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-C3d"
+utfall = "annen"
+vedtak = ["MM-U60", "HF-U35"]
+test = ["BEVIS-MM:F-MM-C3d"]
+punkt = ["13", "14"]
+endres = true
+merknad = "I dag lukker godtakelsen av avslaget saken, og kravene faller bort av seg selv. Etter punkt 13 og 14 sier totalentreprenøren hvilke krav som er trukket, og saken er åpen til alle er trukket. Avslutningen regnes ikke ut i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-C3e"
+utfall = "annen"
+vedtak = ["MM-U60", "HF-U35"]
+test = ["BEVIS-MM:F-MM-C3e"]
+punkt = ["13", "14"]
+endres = true
+merknad = "I dag lukker godtakelsen av avslaget saken, og kravene faller bort av seg selv. Etter punkt 13 og 14 sier totalentreprenøren hvilke krav som er trukket, og saken er åpen til alle er trukket. Avslutningen regnes ikke ut i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-C3d-kontroll"
+utfall = "annen"
+vedtak = ["HF-U35", "MM-U60"]
+test = ["BEVIS-MM:F-MM-C3d-kontroll"]
+punkt = ["13", "14", "22"]
+endres = true
+merknad = "I dag lukker godtakelsen av avslaget saken, og kravene faller bort av seg selv. Etter punkt 13 og 14 sier totalentreprenøren hvilke krav som er trukket, og saken er åpen til alle er trukket. Avslutningen regnes ikke ut i modellen. Svaret har også en innsigelse etter 32.2, og den må godtas for seg (punkt 22)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-D"
+utfall = "modell"
+definisjon = ["Utsagn.viserTil", "siPost", "siVarsel"]
+egenskap = ["E1", "kort_brev_venter"]
+punkt = ["18", "19", "23"]
+endres = true
+merknad = "I dag er det registrerte varselet straks det kommende svar gjelder. Etter punkt 18 bygger kravposten på det først når totalentreprenøren sier det i et brev. I dag avvises også et varsel til."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-D-godtatt"
+utfall = "modell"
+definisjon = ["siVarsel", "erTapt", "Utsagn.viserTil"]
+egenskap = ["E5", "kort_brev_venter"]
+punkt = ["18", "22"]
+endres = true
+merknad = "I dag gir én godtakelse av svaret enighet også om innsigelsen. Etter punkt 22 er innsigelsen ikke godtatt når bare beløpet er det. I dag er det registrerte varselet straks det kommende svar gjelder. Etter punkt 18 bygger kravposten på det først når totalentreprenøren sier det i et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-E1"
+utfall = "annen"
+vedtak = ["KT-U1", "HF-U23"]
+test = ["BEVIS-MM:F-MM-E1"]
+punkt = ["4", "11"]
+endres = true
+merknad = "Et svar på en eldre versjon av kravet kan ikke skrives i modellen. Punkt 4 dekker det. I dag kan svaret ikke godtas. Etter punkt 11 kan det siste svaret godtas også når det er sendt et nytt krav."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-E3"
+utfall = "annen"
+vedtak = ["MM-U43"]
+test = ["BEVIS-MM:F-MM-E3"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-E4"
+utfall = "annen"
+vedtak = ["MM-U43"]
+test = ["BEVIS-MM:F-MM-E4"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-E5"
+utfall = "annen"
+vedtak = ["MM-U43"]
+test = ["BEVIS-MM:F-MM-E5"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-AC"
+utfall = "annen"
+vedtak = ["MM-U60"]
+test = ["BEVIS-MM:F-MM-AC"]
+merknad = "Regelversjonen er ikke i modellen. Resten av forløpet er det."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-E6"
+utfall = "annen"
+vedtak = ["MM-U43"]
+test = ["BEVIS-MM:F-MM-E6"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-E7"
+utfall = "annen"
+vedtak = ["MM-U43"]
+test = ["BEVIS-MM:F-MM-E7"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-B3"
+utfall = "modell"
+definisjon = ["Utsagn.trekker", "siPost"]
+egenskap = ["E5", "trukket_staar"]
+punkt = ["11", "13"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-K1"
+utfall = "modell"
+definisjon = ["siPost", "Utsagn.krever"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-K2"
+utfall = "modell"
+definisjon = ["siPost", "Utsagn.krever"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-K3"
+utfall = "modell"
+definisjon = ["siPost", "sammenfallet"]
+egenskap = ["E5"]
+punkt = ["4", "11", "13"]
+merknad = "0 kr er her et godtatt svar på 0 kr, ikke et tapt krav."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G10"
+utfall = "annen"
+vedtak = ["KA-U51", "GR-U42"]
+test = ["BEVIS-MM:F-MM-G10"]
+punkt = ["13", "15"]
+merknad = "Trekket av påberopelsen avvises når godkjenningen av pålegget er en endringsordre (KA-U51 punkt 7). Punkt 13 nevner ikke sperren, og i modellen virker trekket."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-EO1"
+utfall = "annen"
+vedtak = ["EO-U49", "MM-U62"]
+test = ["BEVIS-MM:F-MM-EO1"]
+merknad = "Raden gjelder om saken kan inngå i en endringsordre, og om kravene er avgjort. Resten av forløpet er i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-EO2"
+utfall = "annen"
+vedtak = ["EO-U49", "MM-U62"]
+test = ["BEVIS-MM:F-MM-EO2"]
+merknad = "Raden gjelder om saken kan inngå i en endringsordre, og om kravene er avgjort. Resten av forløpet er i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-EO3"
+utfall = "annen"
+vedtak = ["EO-U49", "MM-U62"]
+test = ["BEVIS-MM:F-MM-EO3"]
+merknad = "Raden gjelder om saken kan inngå i en endringsordre, og om kravene er avgjort. Resten av forløpet er i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-EO-27"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["BEVIS-MM:F-EO-27"]
+punkt = ["15"]
+merknad = "Kommandoen avvises i dag. I modellen har den ingen virkning (E11). Utfallet er det samme."
+
+[[rad]]
+id = "BEVIS-MM:F-EO-29"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["BEVIS-MM:F-EO-29"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-D-itide"
+utfall = "modell"
+definisjon = ["siVarsel", "siPost", "Utsagn.viserTil"]
+egenskap = ["E5", "kort_brev_venter"]
+punkt = ["18", "23"]
+endres = true
+merknad = "I dag er det registrerte varselet straks det kommende svar gjelder. Etter punkt 18 bygger kravposten på det først når totalentreprenøren sier det i et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-K0"
+utfall = "annen"
+vedtak = ["HF-U35"]
+test = ["BEVIS-MM:F-MM-K0"]
+merknad = "Punkt 5 i HF-U35: 0 er ikke et krav."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G13"
+utfall = "modell"
+definisjon = ["siForhold", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G14"
+utfall = "modell"
+definisjon = ["siForhold", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G15"
+utfall = "annen"
+vedtak = ["KA-U51", "GR-U42"]
+test = ["BEVIS-MM:F-MM-G15"]
+punkt = ["13", "15"]
+merknad = "Trekket av påberopelsen avvises når godkjenningen av pålegget er en endringsordre (KA-U51 punkt 7). Punkt 13 nevner ikke sperren, og i modellen virker trekket."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G16"
+utfall = "modell"
+definisjon = ["siForhold", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G17"
+utfall = "modell"
+definisjon = ["siForhold", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G18"
+utfall = "modell"
+definisjon = ["Hendelse.ordre", "steg"]
+egenskap = ["E1", "E11"]
+punkt = ["3", "15"]
+endres = true
+merknad = "I dag er det registrerte brevet svaret i saken, og påberopelsen kan trekkes. Etter punkt 15 registreres en endringsordre på papir i skjemaet for ny endringsordre og stenger saken."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G43"
+utfall = "modell"
+definisjon = ["Hendelse.ordre", "steg"]
+egenskap = ["E1", "E11"]
+punkt = ["3", "15"]
+endres = true
+merknad = "I dag er det registrerte brevet svaret i saken, og påberopelsen kan trekkes. Etter punkt 15 registreres en endringsordre på papir i skjemaet for ny endringsordre og stenger saken."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G44"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G44-kontroll"
+utfall = "modell"
+definisjon = ["siForhold"]
+egenskap = ["E3"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G45"
+utfall = "modell"
+definisjon = ["Hendelse.ordre", "steg"]
+egenskap = ["E1", "E11"]
+punkt = ["3", "15"]
+endres = true
+merknad = "I dag er det registrerte brevet svaret i saken, og påberopelsen kan trekkes. Etter punkt 15 registreres en endringsordre på papir i skjemaet for ny endringsordre og stenger saken."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G45-kontroll"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G45-regel"
+utfall = "annen"
+vedtak = ["MM-U60", "OV-U123"]
+test = ["BEVIS-MM:F-MM-G45-regel"]
+punkt = ["3", "15"]
+endres = true
+merknad = "I dag er det registrerte brevet svaret i saken, og påberopelsen kan trekkes. Etter punkt 15 registreres en endringsordre på papir i skjemaet for ny endringsordre og stenger saken. Regelversjonen er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G46"
+utfall = "annen"
+vedtak = ["OV-U123", "GR-U40"]
+test = ["BEVIS-MM:F-MM-G46"]
+merknad = "Den registrerte påberopelsen endrer ikke utfallet i dag heller. At forholdet ikke kan byttes, er en regel i serveren."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326n"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1"]
+punkt = ["3", "9"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-R1"
+utfall = "annen"
+vedtak = ["MM-U60", "OV-U123"]
+test = ["BEVIS-MM:F-MM-R1"]
+merknad = "Raden gjelder regelversjonen. Avslaget er registrert og eldre enn påberopelsen, og utfallet er uendret også etter punkt 3."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-R1-kontroll"
+utfall = "annen"
+vedtak = ["MM-U60", "OV-U123"]
+test = ["BEVIS-MM:F-MM-R1-kontroll"]
+merknad = "Raden gjelder regelversjonen. Avslaget er registrert og eldre enn påberopelsen, og utfallet er uendret også etter punkt 3."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G20"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G21"
+utfall = "annen"
+vedtak = ["OV-U123"]
+test = ["BEVIS-MM:F-MM-G21"]
+punkt = ["15"]
+endres = true
+merknad = "Opplysningen om at brevet er en endringsordre, hører til registreringen som svar. Den faller bort når endringsordren registreres i sitt eget skjema."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G22"
+utfall = "annen"
+vedtak = ["OV-U123"]
+test = ["BEVIS-MM:F-MM-G22"]
+punkt = ["15"]
+endres = true
+merknad = "Opplysningen om at brevet er en endringsordre, hører til registreringen som svar. Den faller bort når endringsordren registreres i sitt eget skjema."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-D-kravvarsel"
+utfall = "annen"
+vedtak = ["OV-U123"]
+test = ["BEVIS-MM:F-MM-D-kravvarsel"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-E9"
+utfall = "annen"
+vedtak = ["MM-U43", "MM-U44"]
+test = ["BEVIS-MM:F-MM-E9"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G19"
+utfall = "modell"
+definisjon = ["siForhold", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-E8"
+utfall = "annen"
+vedtak = ["MM-U43"]
+test = ["BEVIS-MM:F-MM-E8"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-S342"
+utfall = "modell"
+definisjon = ["siForhold", "harMerket"]
+egenskap = ["E1", "E7"]
+punkt = ["3", "4", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326a"
+utfall = "modell"
+definisjon = ["siForhold", "Utsagn.svarerForholdet"]
+egenskap = ["E7"]
+punkt = ["14"]
+merknad = "At saken åpnes igjen (OV-U146), regnes ikke ut i modellen, bare at forholdet er godkjent."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326a-kontroll"
+utfall = "modell"
+definisjon = ["siForhold"]
+egenskap = ["E3"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326b"
+utfall = "annen"
+vedtak = ["MM-U43", "GR-U41"]
+test = ["BEVIS-MM:F-MM-U326b"]
+merknad = "Punkt 11 og 13 sier ikke at et frafall kan godtas."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326c"
+utfall = "modell"
+definisjon = ["siForhold"]
+egenskap = ["E3"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326d"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326f"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8", "13"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326h"
+utfall = "modell"
+definisjon = ["siPost", "siForhold"]
+egenskap = ["E5", "E7"]
+punkt = ["13", "14"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326h-kontroll"
+utfall = "modell"
+definisjon = ["siPost", "Utsagn.krever"]
+egenskap = ["E5"]
+punkt = ["4"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-S342b"
+utfall = "modell"
+definisjon = ["siForhold", "ForholdTilstand.frafalt"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+merknad = "Et frafalt pålegg er fortsatt frafalt etter en ny påberopelse. Om saken kan inngå i en endringsordre, er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-IK6"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8", "13"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-IK6b"
+utfall = "modell"
+definisjon = ["siPost", "Utsagn.krever"]
+egenskap = ["trukket_staar"]
+punkt = ["13"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-IK6-kontroll"
+utfall = "modell"
+definisjon = ["siPost", "Utsagn.krever"]
+egenskap = ["E5"]
+punkt = ["4"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326b-kontroll"
+utfall = "modell"
+definisjon = ["siForhold", "Utsagn.godtarOmForholdet"]
+egenskap = ["E6"]
+punkt = ["13", "14"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326c-kontroll"
+utfall = "modell"
+definisjon = ["siForhold"]
+egenskap = ["E3"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326d-kontroll"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326j"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326k"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326l"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U326m"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-VS-U15a"
+utfall = "modell"
+definisjon = ["Utsagn.varsler", "siVarsel"]
+egenskap = ["E4"]
+punkt = ["16", "17", "18"]
+endres = true
+merknad = "I dag avvises et varsel til etter den samme bestemmelsen. Etter punkt 18 kan et eldre varsel registreres når som helst."
+
+[[rad]]
+id = "BEVIS-MM:F-VS-07a"
+utfall = "modell"
+definisjon = ["Utsagn.varsler", "siVarsel"]
+egenskap = ["E4"]
+punkt = ["16", "17", "18"]
+endres = true
+merknad = "I dag avvises et varsel til etter den samme bestemmelsen. Etter punkt 18 kan et eldre varsel registreres når som helst."
+
+[[rad]]
+id = "BEVIS-MM:F-VS-07b"
+utfall = "annen"
+vedtak = ["VS-U93", "OV-U123"]
+test = ["BEVIS-MM:F-VS-07b"]
+merknad = "Et varsel fra løsningen etter kravet avvises. Utkast 13 sier bare at eldre varsler kan registreres (punkt 18)."
+
+[[rad]]
+id = "BEVIS-MM:F-VS-U15b"
+utfall = "annen"
+vedtak = ["VS-U93"]
+test = ["BEVIS-MM:F-VS-U15b"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20a"
+utfall = "modell"
+definisjon = ["besvarDetSomStaar"]
+egenskap = ["trukket_staar"]
+punkt = ["13"]
+endres = true
+merknad = "I dag er saken ikke forstått, eller handlingen avvises (MM-U43 punkt 6). Etter punkt 13 vises svaret på det trukne kravet uten å endre utfallet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20a-kontroll"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20b"
+utfall = "modell"
+definisjon = ["siPost", "PostTilstand.sisteSvar"]
+egenskap = ["trukket_staar", "godtatt_er_siste_svar"]
+punkt = ["13"]
+endres = true
+merknad = "I dag er saken ikke forstått, eller handlingen avvises (MM-U43 punkt 6). Etter punkt 13 tar totalentreprenøren kravet opp igjen ved å godta beløpet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20b-kontroll"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20c"
+utfall = "modell"
+definisjon = ["siForhold", "besvarDetSomStaar"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+endres = true
+merknad = "I dag er saken ikke forstått, eller handlingen avvises (MM-U43 punkt 6). Etter punkt 13 vises svaret uten å endre utfallet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20d"
+utfall = "modell"
+definisjon = ["siForhold", "besvarDetSomStaar"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+endres = true
+merknad = "I dag er saken ikke forstått, eller handlingen avvises (MM-U43 punkt 6). Etter punkt 13 vises svaret uten å endre utfallet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20c-kontroll"
+utfall = "modell"
+definisjon = ["siForhold"]
+egenskap = ["E3"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20d-kontroll"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-VS-U15c"
+utfall = "annen"
+vedtak = ["VS-U93"]
+test = ["BEVIS-MM:F-VS-U15c"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20e"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20f"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20g"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20h"
+utfall = "modell"
+definisjon = ["Hendelse.ordre", "steg"]
+egenskap = ["E11"]
+punkt = ["3", "15"]
+endres = true
+merknad = "I dag får den registrerte endringsordren ingen virkning når påberopelsen er trukket. Etter punkt 15 stenger den saken."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20i"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20j"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "9"]
+merknad = "Utfallet er uendret både i dag og etter punkt 3. Merket (punkt 7) finnes ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U20k"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8", "13"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-VS-U15d"
+utfall = "annen"
+vedtak = ["VS-U93", "OV-U144"]
+test = ["BEVIS-MM:F-VS-U15d"]
+merknad = "Punkt 13: Varslene er ikke trukket med kravet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G23"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel"]
+egenskap = ["E3", "E4"]
+punkt = ["4", "12", "19"]
+merknad = "Raden gjelder den nye påberopelsen. At det forrige avslaget fortsatt kan godtas (KA-U92), er ikke i modellen, se F-MM-G29."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G24"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel"]
+egenskap = ["E3", "E4"]
+punkt = ["4", "12", "19"]
+merknad = "Raden gjelder den nye påberopelsen. At det forrige avslaget fortsatt kan godtas (KA-U92), er ikke i modellen, se F-MM-G29."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G25"
+utfall = "modell"
+definisjon = ["siForhold", "siPost", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+merknad = "At et krav avvises før forholdet er påberopt på nytt, er en regel i serveren (OV-U144)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G26"
+utfall = "modell"
+definisjon = ["siForhold", "siPost", "Utsagn.trekkerPaaberopelsen"]
+egenskap = ["trukket_staar"]
+punkt = ["13", "14"]
+merknad = "At et krav avvises før forholdet er påberopt på nytt, er en regel i serveren (OV-U144)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-K4"
+utfall = "modell"
+definisjon = ["siPost", "Stilling.trekk"]
+egenskap = ["trukket_staar"]
+punkt = ["13"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-K5"
+utfall = "modell"
+definisjon = ["siPost", "PostTilstand.sisteSvar"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+endres = true
+merknad = "I dag avvises godtakelsen av svaret når totalentreprenøren har sendt et nytt krav (IKKE_GJELDENDE_SVAR). Punkt 11 tillater den."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-K6"
+utfall = "modell"
+definisjon = ["siPost", "PostTilstand.sisteSvar"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+endres = true
+merknad = "I dag avvises godtakelsen av svaret når totalentreprenøren har sendt et nytt krav (IKKE_GJELDENDE_SVAR). Punkt 11 tillater den."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-K7"
+utfall = "modell"
+definisjon = ["siPost", "Utsagn.krever"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G27"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel"]
+egenskap = ["E3", "E4"]
+punkt = ["4", "12", "19"]
+merknad = "Raden gjelder den nye påberopelsen. At det forrige avslaget fortsatt kan godtas (KA-U92), er ikke i modellen, se F-MM-G29."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G28"
+utfall = "annen"
+vedtak = ["GR-U40"]
+test = ["BEVIS-MM:F-MM-G28"]
+merknad = "Forholdet kan ikke byttes i en ny versjon. Resten av forløpet er i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G29"
+utfall = "hull"
+hull_id = "D8"
+mangler = "modell"
+hull = "KA-U92 lar totalentreprenøren godta det siste avslaget av forholdet etter en ny påberopelse. I modellen gjør den nye påberopelsen forholdet ubesvart, og godtakelsen har ingen virkning. Punkt 11 sier det bare for kravposter og frister."
+punkt = ["4", "11", "13", "14"]
+endres = true
+merknad = "Dagens regel er vedtatt (KA-U92) og testet. Den lukker også saken uten at kravene er trukket (HF-U35 punkt 9)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G30"
+utfall = "modell"
+definisjon = ["siForhold"]
+egenskap = ["E3"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G30-kontroll"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["12", "19"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G31"
+utfall = "modell"
+definisjon = ["siPost", "siForhold", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["4", "12"]
+merknad = "Om brevet kaller svaret subsidiært eller sier at forholdet er ubesvart, er brevtekst (GR-U34)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G32"
+utfall = "modell"
+definisjon = ["siForhold", "ForholdTilstand.frafalt"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+merknad = "Et frafalt pålegg er fortsatt frafalt etter en ny påberopelse. Om saken kan inngå i en endringsordre, er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G33"
+utfall = "modell"
+definisjon = ["siForhold", "ForholdTilstand.frafalt"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+merknad = "Et frafalt pålegg er fortsatt frafalt etter en ny påberopelse. Om saken kan inngå i en endringsordre, er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G34"
+utfall = "annen"
+vedtak = ["GR-U40", "GR-U41"]
+test = ["BEVIS-MM:F-MM-G34"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G36"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["12", "19"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G35"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["12", "19"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-V-34-1-2-nei"
+utfall = "modell"
+definisjon = ["siVarsel", "erTapt", "sammenfallet", "Punkt.p34_1_2"]
+egenskap = ["E5", "E7"]
+punkt = ["20", "22"]
+endres = true
+merknad = "I dag gir én godtakelse av svaret enighet også om innsigelsen. Etter punkt 22 er innsigelsen ikke godtatt når bare beløpet er det."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-V-34-1-2-ja"
+utfall = "modell"
+definisjon = ["siVarsel", "siPost", "sammenfallet"]
+egenskap = ["E5"]
+punkt = ["11", "23"]
+merknad = "At byggherren må svare på varselet, er en regel i serveren."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-V-34-1-2-endring"
+utfall = "annen"
+vedtak = ["VS-U96"]
+test = ["BEVIS-MM:F-MM-V-34-1-2-endring"]
+merknad = "34.1.2 gjelder ikke en endring (V5)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-V-34-1-2-ny-kravversjon"
+utfall = "modell"
+definisjon = ["siVarsel", "bygger"]
+egenskap = ["E4"]
+punkt = ["17", "19"]
+merknad = "Innsigelsen følger varselet til den nye versjonen. Kravet må si at det bygger på det samme varselet (punkt 17)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-V-34-2-2-nei"
+utfall = "modell"
+definisjon = ["Oppgjoer.form", "Svar.finn", "sammenfallet"]
+egenskap = ["E5"]
+punkt = ["5", "11"]
+endres = true
+merknad = "I dag gir godtakelsen enighet på 0 kr, enda byggherren ikke har svart på beløpet (OV-U115 punkt 24). Etter punkt 5 og 11 er det sammenfall om oppgjørsformen, uten et beløp."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-V-34-2-2-ja"
+utfall = "modell"
+definisjon = ["sammenfallet", "siPost"]
+egenskap = ["E5", "E7"]
+punkt = ["11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-F-33-6-1-nei"
+utfall = "modell"
+definisjon = ["Svar.finn", "siVarsel", "Punkt.p33_6_1"]
+egenskap = ["E5", "E7"]
+punkt = ["20", "22"]
+endres = true
+merknad = "I dag gir én godtakelse av svaret enighet også om innsigelsen. Etter punkt 22 er innsigelsen ikke godtatt når bare beløpet er det."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-F-33-6-1-nei-etter-33-4"
+utfall = "hull"
+hull_id = "D1"
+mangler = "tekst"
+hull = "Byggherren sier at fremdriften ikke er hindret, og oppgir 15 dager hvis den er det. Punkt 20 og 21 har bare forutsetninger om varslene, og de 15 dagene gjelder når innsigelsene er frafalt."
+punkt = ["20", "21", "22"]
+endres = true
+merknad = "I dag er standpunktet om hindringen et eget lag (VS-U88 punkt 16 og 17), og utfallet er 0 dager til byggherren endrer det. Det er vedtatt og testet, men er verken i utkast 13 eller i modellen. I dag gir også én godtakelse 0 dager med innsigelsene (punkt 22)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-F-hindring-avslaatt"
+utfall = "annen"
+vedtak = ["LV-U85", "VS-U88"]
+test = ["BEVIS-MM:F-MM-F-hindring-avslaatt"]
+merknad = "Raden gjelder lagene i brevet. Byggherren er enig i at fremdriften er hindret, så utfallet er det samme. Utkast 13 nevner ikke hindringen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-F-hindring-prekludert"
+utfall = "annen"
+vedtak = ["LV-U85", "VS-U88"]
+test = ["BEVIS-MM:F-MM-F-hindring-prekludert"]
+merknad = "Raden gjelder lagene i brevet. Byggherren er enig i at fremdriften er hindret, så utfallet er det samme. Utkast 13 nevner ikke hindringen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-F-33-6-1-ja"
+utfall = "modell"
+definisjon = ["siVarsel", "sammenfallet"]
+egenskap = ["E5"]
+punkt = ["11", "23"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-F-33-6-1-flere-enn-vurdert"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["BEVIS-MM:F-MM-F-33-6-1-flere-enn-vurdert"]
+merknad = "Utkast 13 sier ikke at beløpet hvis innsigelsen står, høyst kan være beløpet hvis varselet kom i tide."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-V-34-1-2-og-34-2-2-nei"
+utfall = "modell"
+definisjon = ["siVarsel", "erTapt", "Oppgjoer.form"]
+egenskap = ["E5"]
+punkt = ["20", "22"]
+endres = true
+merknad = "I dag gir én godtakelse av svaret enighet også om innsigelsen. Etter punkt 22 er innsigelsen ikke godtatt når bare beløpet er det."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-F-33-6-1-alle-dagene"
+utfall = "modell"
+definisjon = ["Svar.finn", "siVarsel", "Punkt.p33_6_1"]
+egenskap = ["E5", "E7"]
+punkt = ["20", "22"]
+endres = true
+merknad = "I dag gir én godtakelse av svaret enighet også om innsigelsen. Etter punkt 22 er innsigelsen ikke godtatt når bare beløpet er det."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-F-33-4-alle-dagene"
+utfall = "modell"
+definisjon = ["siVarsel", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["11", "20"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-V-34-1-2-hele-beloepet"
+utfall = "modell"
+definisjon = ["siVarsel", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["11", "20"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U4-33-4"
+utfall = "modell"
+definisjon = ["siVarsel"]
+egenskap = ["E4"]
+punkt = ["19", "21"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U5-vederlag"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U23-akseptfrist"
+utfall = "annen"
+vedtak = ["HF-U23"]
+test = ["BEVIS-MM:F-MM-HF-U23-akseptfrist"]
+merknad = "Utkast 13 nevner ikke akseptfristen. Den er bare en opplysning, og svaret kan godtas etter den."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U29-senkning-frist"
+utfall = "annen"
+vedtak = ["HF-U36"]
+test = ["BEVIS-MM:F-MM-HF-U29-senkning-frist"]
+merknad = "Raden gjelder opplysningen i skjemaet når dagene settes ned."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U14"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U5-frist"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+merknad = "Raden kontrollerer bare at svaret tas imot. Ett av svarene er 10 dager uten hindring, se F-MM-F-33-6-1-nei-etter-33-4."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U5-spesifisering"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U5-grunnlag"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel"]
+egenskap = ["E6"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U21"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U8-ny-kravversjon"
+utfall = "modell"
+definisjon = ["siPost"]
+egenskap = ["E5", "godtatt_er_siste_svar"]
+punkt = ["4", "11"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U8-32-2"
+utfall = "modell"
+definisjon = ["siVarsel"]
+egenskap = ["E4"]
+punkt = ["19", "21"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U4-34-1-2"
+utfall = "modell"
+definisjon = ["siVarsel"]
+egenskap = ["E4"]
+punkt = ["19", "21"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-HF-U4-33-6-1"
+utfall = "modell"
+definisjon = ["siVarsel"]
+egenskap = ["E4"]
+punkt = ["19", "21"]
+merknad = "Raden kontrollerer bare at svaret tas imot."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-OV-U4-registrert-svar"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G37"
+utfall = "modell"
+definisjon = ["harMerket", "steg", "siForhold"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev. Et svar i et brev erstatter frafallet. Sier det bare at varselet kom for sent, er pålegget fortsatt frafalt i modellen, men ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G37x"
+utfall = "modell"
+definisjon = ["siForhold"]
+egenskap = ["E6"]
+punkt = ["4", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G38"
+utfall = "modell"
+definisjon = ["harMerket", "steg"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G39"
+utfall = "annen"
+vedtak = ["GR-U40"]
+test = ["BEVIS-MM:F-MM-G39"]
+merknad = "Forholdet kan ikke byttes i en ny versjon. Resten av forløpet er i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G41"
+utfall = "modell"
+definisjon = ["harMerket", "steg", "siForhold"]
+egenskap = ["E1", "E2"]
+punkt = ["3", "7", "8"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev. Et svar i et brev erstatter frafallet. Sier det bare at varselet kom for sent, er pålegget fortsatt frafalt i modellen, men ikke i dag."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G41x"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel"]
+egenskap = ["E4"]
+punkt = ["4", "19"]
+merknad = "I modellen er pålegget fortsatt frafalt når byggherren etterpå godkjenner med en innsigelse. Raden kontrollerer bare at svaret gjelder."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G42"
+utfall = "modell"
+definisjon = ["siForhold", "ForholdTilstand.frafalt"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+merknad = "Et frafalt pålegg er fortsatt frafalt etter en ny påberopelse. Om saken kan inngå i en endringsordre, er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-G42x"
+utfall = "modell"
+definisjon = ["harMerket", "siForhold"]
+egenskap = ["E1", "E7"]
+punkt = ["3", "9", "12"]
+merknad = "Frafallet er registrert og eldre enn påberopelsen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-GR-U15-beskrivelse"
+utfall = "annen"
+vedtak = ["GR-U15"]
+test = ["BEVIS-MM:F-MM-GR-U15-beskrivelse"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-GR-U14-uten-beskrivelse"
+utfall = "annen"
+vedtak = ["GR-U42", "GR-U15"]
+test = ["BEVIS-MM:F-MM-GR-U14-uten-beskrivelse"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-LV-U2-annen-tekst"
+utfall = "annen"
+vedtak = ["LV-U87"]
+test = ["BEVIS-MM:F-MM-LV-U2-annen-tekst"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-LV-U2-uten-tekst"
+utfall = "annen"
+vedtak = ["LV-U87"]
+test = ["BEVIS-MM:F-MM-LV-U2-uten-tekst"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-OV-U17-retting"
+utfall = "annen"
+vedtak = ["OV-U123"]
+test = ["BEVIS-MM:F-MM-OV-U17-retting"]
+merknad = "Å rette en registrering er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-OV-U18-feil-sak"
+utfall = "annen"
+vedtak = ["OV-U123"]
+test = ["BEVIS-MM:F-MM-OV-U18-feil-sak"]
+merknad = "Å rette en registrering er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KA-U42"
+utfall = "annen"
+vedtak = ["KA-U88"]
+test = ["BEVIS-MM:F-MM-KA-U42"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KORR1"
+utfall = "annen"
+vedtak = ["MM-U59"]
+test = ["BEVIS-MM:F-MM-KORR1"]
+punkt = ["23", "25"]
+merknad = "Rettingen av datoen er ikke i modellen. Svaret og godtakelsen står."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KORR2"
+utfall = "annen"
+vedtak = ["MM-U59"]
+test = ["BEVIS-MM:F-MM-KORR2"]
+punkt = ["25"]
+merknad = "Rettingen av datoen er ikke i modellen. Den endrer ikke utfallet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KORR3"
+utfall = "annen"
+vedtak = ["MM-U59"]
+test = ["BEVIS-MM:F-MM-KORR3"]
+punkt = ["25"]
+merknad = "Rettingen av datoen er ikke i modellen. Den endrer ikke utfallet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KORR4"
+utfall = "annen"
+vedtak = ["MM-U59"]
+test = ["BEVIS-MM:F-MM-KORR4"]
+punkt = ["25"]
+merknad = "Rettingen av datoen er ikke i modellen. Den endrer ikke utfallet."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-RETT1"
+utfall = "annen"
+vedtak = ["MM-U59", "MM-U63"]
+test = ["BEVIS-MM:F-MM-RETT1"]
+punkt = ["25"]
+merknad = "Rettingen av datoen er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KA-U56"
+utfall = "annen"
+vedtak = ["OV-U115"]
+test = ["BEVIS-MM:F-MM-KA-U56"]
+punkt = ["4", "13"]
+endres = true
+merknad = "I dag avvises et krav som verken tar med eller trekker kravposten eller fristen. Etter punkt 4 er den uendret og ikke trukket. Avvisningen kan stå som en regel i serveren."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KA-U83"
+utfall = "annen"
+vedtak = ["OV-U115"]
+test = ["BEVIS-MM:F-MM-KA-U83"]
+punkt = ["4", "13"]
+endres = true
+merknad = "I dag avvises et krav som verken tar med eller trekker kravposten eller fristen. Etter punkt 4 er den uendret og ikke trukket. Avvisningen kan stå som en regel i serveren."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-VS-U50"
+utfall = "annen"
+vedtak = ["VS-U96"]
+test = ["BEVIS-MM:F-MM-VS-U50"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-VS-U51"
+utfall = "annen"
+vedtak = ["VS-U96"]
+test = ["BEVIS-MM:F-MM-VS-U51"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-VS-U34-34.1.2"
+utfall = "annen"
+vedtak = ["OV-U123", "VS-U125"]
+test = ["BEVIS-MM:F-MM-VS-U34-34.1.2"]
+punkt = ["17", "18"]
+endres = true
+merknad = "I dag avvises et varsel til etter den samme bestemmelsen. Etter punkt 18 kan et eldre varsel registreres."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-VS-U34-34.1.3"
+utfall = "annen"
+vedtak = ["OV-U123", "VS-U86"]
+test = ["BEVIS-MM:F-MM-VS-U34-34.1.3"]
+punkt = ["16", "18"]
+endres = true
+merknad = "I dag avvises et varsel til etter 34.1.3. Etter V6 kan nye utgifter varsles for seg."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-VS-U34-begge"
+utfall = "annen"
+vedtak = ["OV-U123", "VS-U86"]
+test = ["BEVIS-MM:F-MM-VS-U34-begge"]
+punkt = ["16", "18"]
+endres = true
+merknad = "I dag avvises et varsel til etter 34.1.3. Etter V6 kan nye utgifter varsles for seg."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-VS-U96-samme-dokument"
+utfall = "annen"
+vedtak = ["VS-U96"]
+test = ["BEVIS-MM:F-MM-VS-U96-samme-dokument"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-VS-U34-avvist"
+utfall = "annen"
+vedtak = ["OV-U123", "VS-U96"]
+test = ["BEVIS-MM:F-MM-VS-U34-avvist"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KA-U75"
+utfall = "modell"
+definisjon = ["siPost", "Stilling.trekk"]
+egenskap = ["trukket_staar"]
+punkt = ["13"]
+merknad = "At et krav uten P2 avvises, er en regel i serveren (OV-U115 punkt 21)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KA-U76"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["BEVIS-MM:F-MM-KA-U76"]
+punkt = ["4", "13"]
+endres = true
+merknad = "I dag avvises et krav som verken tar med eller trekker kravposten eller fristen. Etter punkt 4 er den uendret og ikke trukket. Avvisningen kan stå som en regel i serveren."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KA-U76-igjen"
+utfall = "modell"
+definisjon = ["siPost", "Stilling.trekk"]
+egenskap = ["trukket_staar"]
+punkt = ["13"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KA-U79-tilbake"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["BEVIS-MM:F-MM-KA-U79-tilbake"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-GFK-U23"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["BEVIS-MM:F-MM-GFK-U23"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-KA-U59"
+utfall = "annen"
+vedtak = ["OV-U115"]
+test = ["BEVIS-MM:F-MM-KA-U59"]
+merknad = "Modellen har ett svar per kravpost, men ikke avvisningen."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-OV-U118"
+utfall = "annen"
+vedtak = ["OV-U118"]
+test = ["BEVIS-MM:F-MM-OV-U118"]
+punkt = ["3", "4"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev. Kontrollen mot kravpostene eller fristene i de andre versjonene faller da bort."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-OV-U118-frist"
+utfall = "annen"
+vedtak = ["OV-U118"]
+test = ["BEVIS-MM:F-MM-OV-U118-frist"]
+punkt = ["3", "4"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev. Kontrollen mot kravpostene eller fristene i de andre versjonene faller da bort."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-OV-U121"
+utfall = "annen"
+vedtak = ["OV-U121", "OV-U123", "GR-U40"]
+test = ["BEVIS-MM:F-MM-OV-U121"]
+merknad = "Kontrollen av forholdet og datoen ved registreringen. Den er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-VS-U89a"
+utfall = "annen"
+vedtak = ["VS-U89", "MM-U48"]
+test = ["BEVIS-MM:F-VS-U89a"]
+
+[[rad]]
+id = "BEVIS-MM:F-1377a"
+utfall = "annen"
+vedtak = ["MM-U47"]
+test = ["BEVIS-MM:F-1377a"]
+
+[[rad]]
+id = "BEVIS-MM:F-1377b"
+utfall = "annen"
+vedtak = ["HF-U35", "KA-U51"]
+test = ["BEVIS-MM:F-1377b"]
+punkt = ["13", "14"]
+endres = true
+merknad = "I dag lukker godtakelsen av avslaget saken, og kravene faller bort av seg selv. Etter punkt 13 og 14 sier totalentreprenøren hvilke krav som er trukket, og saken er åpen til alle er trukket. Avslutningen regnes ikke ut i modellen. I dag avvises trekket av vederlaget etterpå."
+
+[[rad]]
+id = "BEVIS-MM:F-1377c"
+utfall = "annen"
+vedtak = ["MM-U47"]
+test = ["BEVIS-MM:F-1377c"]
+
+[[rad]]
+id = "BEVIS-MM:F-1377d"
+utfall = "annen"
+vedtak = ["KA-U46", "MM-U43"]
+test = ["BEVIS-MM:F-1377d"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U66-2"
+utfall = "modell"
+definisjon = ["siPost", "Utsagn.krever"]
+egenskap = ["E5"]
+punkt = ["4"]
+merknad = "Innlegget er ikke i modellen (MM-U47)."
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U66-4"
+utfall = "modell"
+definisjon = ["siPost", "Oppgjoer.form"]
+egenskap = ["E5"]
+punkt = ["4", "5", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U66-5"
+utfall = "modell"
+definisjon = ["siPost", "Oppgjoer.form"]
+egenskap = ["E5"]
+punkt = ["4", "5", "11"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U66-7"
+utfall = "annen"
+vedtak = ["MM-U47"]
+test = ["BEVIS-MM:F-MM-U66-7"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U66-8"
+utfall = "annen"
+vedtak = ["MM-U65", "VS-U93"]
+test = ["BEVIS-MM:F-MM-U66-8"]
+
+[[rad]]
+id = "BEVIS-MM:F-MM-U66-10"
+utfall = "annen"
+vedtak = ["MM-U47"]
+test = ["BEVIS-MM:F-MM-U66-10"]
+
+[[rad]]
+id = "BEVIS-MM:F-1306a"
+utfall = "annen"
+vedtak = ["GR-U34", "GR-U43"]
+test = ["BEVIS-MM:F-1306a"]
+merknad = "Henvisningen til et svar gitt utenfor løsningen er brevtekst."
+
+[[rad]]
+id = "BEVIS-MM:F-3175-1"
+utfall = "annen"
+vedtak = ["EO-U49", "EO-U54", "EO-U57", "EO-U59", "EO-U62", "MM-U45"]
+test = ["BEVIS-MM:F-3175-1"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-2"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U57", "EO-U59", "MM-U45"]
+test = ["BEVIS-MM:F-3175-2"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-3"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U59", "MM-U45"]
+test = ["BEVIS-MM:F-3175-3"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-3b"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U59", "EO-U64", "EO-U73", "MM-U45"]
+test = ["BEVIS-MM:F-3175-3b"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-4"
+utfall = "annen"
+vedtak = ["EO-U57", "EO-U58", "EO-U59", "EO-U63", "EO-U73", "EO-U75", "EO-U49"]
+test = ["BEVIS-MM:F-3175-4"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-4b"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64", "EO-U49"]
+test = ["BEVIS-MM:F-3175-4b"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-4c"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U63"]
+test = ["BEVIS-MM:F-3175-4c"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-5"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3175-5"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-5c"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3175-5c"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-6"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3175-6"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-7"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U55", "EO-U56", "EO-U59", "EO-U73", "EO-U75"]
+test = ["BEVIS-MM:F-3175-7"]
+punkt = ["13", "15"]
+endres = true
+merknad = "I en sak som bestrider en endringsordre, avvises et nytt krav når kravet er trukket eller avslaget er godtatt (EO-U59 punkt 6, EO-U74). Etter punkt 13 kan kravet sendes på nytt. Utkast 13 har ikke unntaket."
+
+[[rad]]
+id = "BEVIS-MM:F-3175-8"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U59", "MM-U45"]
+test = ["BEVIS-MM:F-3175-8"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-8b"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U59", "MM-U45"]
+test = ["BEVIS-MM:F-3175-8b"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-9"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3175-9"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K1"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U55", "EO-U56", "EO-U59"]
+test = ["BEVIS-MM:F-3175-K1"]
+punkt = ["13", "15"]
+endres = true
+merknad = "I en sak som bestrider en endringsordre, avvises et nytt krav når kravet er trukket eller avslaget er godtatt (EO-U59 punkt 6, EO-U74). Etter punkt 13 kan kravet sendes på nytt. Utkast 13 har ikke unntaket."
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K2"
+utfall = "annen"
+vedtak = ["EO-U59"]
+test = ["BEVIS-MM:F-3175-K2"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K3"
+utfall = "annen"
+vedtak = ["EO-U59"]
+test = ["BEVIS-MM:F-3175-K3"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K4"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3175-K4"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K5"
+utfall = "annen"
+vedtak = ["EO-U59"]
+test = ["BEVIS-MM:F-3175-K5"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K6"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3175-K6"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K7"
+utfall = "annen"
+vedtak = ["EO-U49", "EO-U54", "EO-U55", "EO-U59"]
+test = ["BEVIS-MM:F-3175-K7"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K8"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U73"]
+test = ["BEVIS-MM:F-3175-K8"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K9"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U61"]
+test = ["BEVIS-MM:F-3175-K9"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K10"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U61"]
+test = ["BEVIS-MM:F-3175-K10"]
+
+[[rad]]
+id = "BEVIS-MM:F-3175-K11"
+utfall = "annen"
+vedtak = ["EO-U54", "EO-U59", "EO-U62"]
+test = ["BEVIS-MM:F-3175-K11"]
+
+[[rad]]
+id = "BEVIS-MM:F-3185-1"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3185-1"]
+
+[[rad]]
+id = "BEVIS-MM:F-3185-2"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3185-2"]
+
+[[rad]]
+id = "BEVIS-MM:F-3185-3"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3185-3"]
+
+[[rad]]
+id = "BEVIS-MM:F-3185-5"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3185-5"]
+
+[[rad]]
+id = "BEVIS-MM:F-3185-6"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64"]
+test = ["BEVIS-MM:F-3185-6"]
+
+[[rad]]
+id = "BEVIS-MM:F-3185-7"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64", "EO-U49"]
+test = ["BEVIS-MM:F-3185-7"]
+
+[[rad]]
+id = "BEVIS-MM:F-3185-8"
+utfall = "annen"
+vedtak = ["EO-U58", "EO-U63", "EO-U64", "EO-U49"]
+test = ["BEVIS-MM:F-3185-8"]
+
+[[rad]]
+id = "BEVIS-MM:F-3185-9"
+utfall = "annen"
+vedtak = ["EO-U59"]
+test = ["BEVIS-MM:F-3185-9"]
+
+[[rad]]
+id = "BEVIS-MM:F-3186-1"
+utfall = "annen"
+vedtak = ["MM-U45"]
+test = ["BEVIS-MM:F-3186-1"]
+
+[[rad]]
+id = "BEVIS-MM:F-3181-1"
+utfall = "annen"
+vedtak = ["EO-U59"]
+test = ["BEVIS-MM:F-3181-1"]
+
+[[rad]]
+id = "BEVIS-MM:F-3222-1"
+utfall = "annen"
+vedtak = ["FO-U10", "VS-U88"]
+test = ["BEVIS-MM:F-3222-1"]
+punkt = ["3", "7"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev. Retten til forsering er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-3222-1-kontroll"
+utfall = "annen"
+vedtak = ["FO-U10", "GR-U38"]
+test = ["BEVIS-MM:F-3222-1-kontroll"]
+punkt = ["3", "7"]
+endres = true
+merknad = "I dag endrer det registrerte dokumentet utfallet. Etter punkt 3 får det merket, og utfallet er uendret til et brev. Retten til forsering er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-3222-2"
+utfall = "modell"
+definisjon = ["Utsagn.godtarRegistrert", "Svar.finn"]
+egenskap = ["E5", "B_totalentreprenoeren"]
+punkt = ["8", "20", "22"]
+endres = true
+merknad = "I dag gir godtakelsen enighet uten dager. Etter punkt 20 er dagene ubesvart når byggherren ikke har oppgitt dem. At totalentreprenøren kan godta det registrerte svaret, stemmer med punkt 8. Forsering er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-3222-3"
+utfall = "modell"
+definisjon = ["harMerket", "siVarsel"]
+egenskap = ["E1", "E4"]
+punkt = ["3", "9", "21"]
+endres = true
+merknad = "I dag blir det registrerte svaret det gjeldende. Etter punkt 3 står svaret i brevet. At innsigelsen står når svaret tier om varselet, stemmer med punkt 21. Forsering er ikke i modellen."
+
+[[rad]]
+id = "BEVIS-MM:F-3231-1"
+utfall = "annen"
+vedtak = ["EO-U58"]
+test = ["BEVIS-MM:F-3231-1"]
+
+[[rad]]
+id = "BEVIS-MM:F-3231-2"
+utfall = "annen"
+vedtak = ["EO-U58", "EO-U59", "EO-U65", "EO-U69"]
+test = ["BEVIS-MM:F-3231-2"]
+
+[[rad]]
+id = "BEVIS-MM:F-3231-3"
+utfall = "annen"
+vedtak = ["EO-U58", "EO-U59", "EO-U66", "EO-U68", "EO-U69"]
+test = ["BEVIS-MM:F-3231-3"]
+punkt = ["3"]
+endres = true
+merknad = "I dag er kravet som er lagt til, det gjeldende, og nye krav måles mot det. Etter punkt 3 endrer det ikke utfallet før et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-3231-4"
+utfall = "annen"
+vedtak = ["EO-U58", "EO-U59", "EO-U66", "EO-U68"]
+test = ["BEVIS-MM:F-3231-4"]
+punkt = ["3"]
+endres = true
+merknad = "I dag er kravet som er lagt til, det gjeldende, og nye krav måles mot det. Etter punkt 3 endrer det ikke utfallet før et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-3231-5"
+utfall = "annen"
+vedtak = ["EO-U68"]
+test = ["BEVIS-MM:F-3231-5"]
+punkt = ["3"]
+endres = true
+merknad = "I dag er kravet som er lagt til, det gjeldende, og nye krav måles mot det. Etter punkt 3 endrer det ikke utfallet før et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-3231-6"
+utfall = "annen"
+vedtak = ["EO-U58", "EO-U66", "EO-U68"]
+test = ["BEVIS-MM:F-3231-6"]
+punkt = ["3"]
+endres = true
+merknad = "I dag er kravet som er lagt til, det gjeldende, og nye krav måles mot det. Etter punkt 3 endrer det ikke utfallet før et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-3231-7"
+utfall = "annen"
+vedtak = ["EO-U68"]
+test = ["BEVIS-MM:F-3231-7"]
+punkt = ["3"]
+endres = true
+merknad = "I dag er kravet som er lagt til, det gjeldende, og nye krav måles mot det. Etter punkt 3 endrer det ikke utfallet før et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-3231-8"
+utfall = "annen"
+vedtak = ["EO-U58", "EO-U70"]
+test = ["BEVIS-MM:F-3231-8"]
+punkt = ["3"]
+endres = true
+merknad = "I dag er kravet som er lagt til, det gjeldende, og nye krav måles mot det. Etter punkt 3 endrer det ikke utfallet før et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-3280-1"
+utfall = "annen"
+vedtak = ["EO-U49", "EO-U59", "EO-U73", "EO-U75"]
+test = ["BEVIS-MM:F-3280-1"]
+
+[[rad]]
+id = "BEVIS-MM:F-3280-2"
+utfall = "annen"
+vedtak = ["EO-U59", "EO-U64", "EO-U72", "EO-U73", "EO-U74", "EO-U75"]
+test = ["BEVIS-MM:F-3280-2"]
+punkt = ["11", "13", "15"]
+endres = true
+merknad = "I en sak som bestrider en endringsordre, avvises et nytt krav når kravet er trukket eller avslaget er godtatt (EO-U59 punkt 6, EO-U74). Etter punkt 13 kan kravet sendes på nytt. Utkast 13 har ikke unntaket."
+
+[[rad]]
+id = "BEVIS-MM:F-1600-1"
+utfall = "hull"
+hull_id = "D12"
+mangler = "tekst"
+hull = "Punkt 18 lar en kravpost bytte til et eldre varsel med et kort brev, men sier ikke hvordan påberopelsen gjør det etter 32.2."
+punkt = ["17", "18", "19"]
+endres = true
+merknad = "I dag gjelder neste svar det eldre varselet av seg selv (VS-U86 punkt 10). Det er testet, men endres av punkt 18. I modellen kan bare en ny påberopelse vise til et annet varsel."
+
+[[rad]]
+id = "BEVIS-MM:F-1600-2"
+utfall = "annen"
+vedtak = ["VS-U86", "MM-U63"]
+test = ["BEVIS-MM:F-1600-2"]
+punkt = ["17", "18"]
+endres = true
+merknad = "I dag velger datoene hvilket varsel svaret gjelder. Etter punkt 17 og 18 sier totalentreprenøren det i et brev."
+
+[[rad]]
+id = "BEVIS-MM:F-1651-1"
+utfall = "modell"
+definisjon = ["siForhold", "siVarsel", "Utsagn.godtarOmVarselet"]
+egenskap = ["E4", "E6"]
+punkt = ["4", "19", "22"]
+endres = true
+merknad = "I dag avvises godtakelsen etter den nye påberopelsen. Etter punkt 19 og 22 står innsigelsen og kan godtas."
+
+[[rad]]
+id = "BEVIS-MM:F-1651-2"
+utfall = "hull"
+hull_id = "D8"
+mangler = "modell"
+hull = "KA-U92 lar totalentreprenøren godta det siste avslaget av forholdet etter en ny påberopelse. I modellen gjør den nye påberopelsen forholdet ubesvart, og godtakelsen har ingen virkning. Punkt 11 sier det bare for kravposter og frister."
+punkt = ["4", "11", "13"]
+merknad = "Dagens regel er vedtatt (KA-U92) og testet. At det eldre avslaget ikke kan godtas etter et nytt, stemmer med punkt 11."
+
+[[rad]]
+id = "BEVIS-MM:F-1651-3"
+utfall = "annen"
+vedtak = ["MM-U63", "VS-U86"]
+test = ["BEVIS-MM:F-1651-3"]
+punkt = ["17", "18"]
+endres = true
+merknad = "I dag velger datoene hvilket varsel svaret gjelder. Etter punkt 17 og 18 sier totalentreprenøren det i et brev."
+
+[[rad]]
+id = "FORLOP:BF-01"
+utfall = "modell"
+definisjon = ["Utsagn.forSent", "Utsagn.svarer", "Utsagn.godtar", "Utsagn.godtarOmVarselet", "erTapt"]
+egenskap = ["E5", "E7"]
+punkt = ["20", "22", "V5"]
+endres = true
+merknad = "Forløpet lar én godtakelse gjelde både innsigelsen og beløpet, med 0 kr som resultat. Punkt 22: godtar TE bare de 60 000 kr, gjelder forutsetningen fortsatt. Brevhodet er ikke i modellen."
+
+[[rad]]
+id = "FORLOP:BF-01V"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet i Varden er planlagt og har ingen steg."
+punkt = ["22"]
+endres = true
+merknad = "Stillingen er dekket av FORLOP:BF-01, med den samme endringen i punkt 22."
+
+[[rad]]
+id = "FORLOP:BF-02A"
+utfall = "annen"
+vedtak = ["MM-U59"]
+test = ["BF-02A"]
+punkt = ["23", "25"]
+merknad = "Rettingen av datoen er ikke i modellen."
+
+[[rad]]
+id = "FORLOP:BF-02B"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet er planlagt og har ingen steg."
+punkt = ["4", "11"]
+endres = true
+merknad = "Skjemaet sier at svaret ikke kan godtas etter en ny versjon. Punkt 11: det kan det."
+
+[[rad]]
+id = "FORLOP:BF-02C"
+utfall = "annen"
+vedtak = ["MM-U59"]
+test = ["BF-02C"]
+punkt = ["25"]
+merknad = "Utkastet sier ikke at datoen ikke kan endres i en ny versjon av påberopelsen."
+
+[[rad]]
+id = "FORLOP:BF-02D"
+utfall = "annen"
+vedtak = ["MM-U59", "HF-U37"]
+test = ["BF-02D"]
+punkt = ["14", "25"]
+merknad = "TE har ikke sendt krav i saken, så den er avsluttet også etter punkt 14."
+
+[[rad]]
+id = "FORLOP:BF-03"
+utfall = "annen"
+vedtak = ["MM-U47"]
+test = ["BF-03"]
+punkt = ["24"]
+merknad = "Innlegget er ikke i modellen."
+
+[[rad]]
+id = "FORLOP:BF-04"
+utfall = "modell"
+definisjon = ["Utsagn.svarerForholdet", "Utsagn.forSent", "Utfall.avklart"]
+egenskap = ["E5", "E7"]
+punkt = ["12", "20", "V5"]
+merknad = "Veien til siden for forholdet uten å miste utkastet er visning."
+
+[[rad]]
+id = "FORLOP:BF-05"
+utfall = "annen"
+vedtak = ["KT-U12"]
+test = ["BF-05"]
+punkt = ["25"]
+merknad = "Skjemaet for ny sak. At påberopelsen er ubesvart, er i modellen."
+
+[[rad]]
+id = "FORLOP:BF-06"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet med godkjenneren og uenigheten fra TE er planlagt og har ingen steg."
+punkt = ["15"]
+endres = true
+merknad = "Deler er prøvd i BF-06B, kjerne/tester/endringsordre.test.ts og F-3175-1. Endringsordren registrert som svar faller bort (punkt 15)."
+
+[[rad]]
+id = "FORLOP:BF-06B"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["BF-06B"]
+punkt = ["15"]
+merknad = "Flere saker er utenfor modellen. At endringsordren stenger saken, er E11."
+
+[[rad]]
+id = "FORLOP:BF-07"
+utfall = "annen"
+vedtak = ["LV-U88"]
+test = ["kjerne/tester/deresref.test.ts", "src/lib/components/varden/__tests__/VardenBrevhodet.test.ts"]
+merknad = "Forløpet er planlagt og kjøres ikke samlet."
+
+[[rad]]
+id = "FORLOP:BF-08"
+utfall = "modell"
+definisjon = ["Utsagn.forSent", "Utsagn.godtarOmVarselet", "erTapt", "Punkt.p32_2"]
+egenskap = ["E5", "E7"]
+punkt = ["14", "19", "22", "V1"]
+endres = true
+merknad = "I dag får enigheten om kravene ingen virkning, og vederlagskravet er ubesvart. Punkt 22: når innsigelsen etter 32.2 er godtatt, er det sammenfall på 0 kr. Et svar som legges til, endrer heller ikke utfallet (punkt 3)."
+
+[[rad]]
+id = "FORLOP:BF-10"
+utfall = "annen"
+vedtak = ["GR-U40"]
+test = ["src/lib/components/varden/__tests__/Paaberopelsesversjon.test.ts"]
+punkt = ["4"]
+merknad = "Forløpet er planlagt og kjøres ikke samlet. Det sier at svaret på den forrige versjonen ikke kan godtas. KA-U92 sier det motsatte om et avslag, se BEVIS:F-GR-06."
+
+[[rad]]
+id = "FORLOP:BF-14"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet er planlagt og har ingen steg, og issue 1292, 1294, 1434 og 1823 er åpne."
+punkt = ["11", "16", "17", "19", "20", "21", "22"]
+endres = true
+merknad = "Innsigelser og sammenfall for hver kravpost endres av punkt 11, 16, 17 og 19–22. PNS og kostnadsoverslaget er ikke i modellen."
+
+[[rad]]
+id = "FORLOP:BF-20"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["src/lib/components/varden/__tests__/Fristkrav.test.ts", "src/lib/components/varden/__tests__/Fristsvar.test.ts", "kjerne/tester/foresporselen.test.ts"]
+punkt = ["11", "15", "20", "V2", "V3", "V4"]
+endres = true
+merknad = "Forløpet er planlagt og kjøres ikke samlet. Ny frist regnes i dag med enighet i andre saker (VS-U88 punkt 15). Punkt 15: bare en endringsordre endrer fristene."
+
+[[rad]]
+id = "FORLOP:BF-37"
+utfall = "annen"
+vedtak = ["VS-U96"]
+test = ["BF-37"]
+punkt = ["16", "V7", "V8"]
+merknad = "Skjemaet for varslene. At varslene står hver for seg, er i modellen (`Varsel`)."
+
+[[rad]]
+id = "FORLOP:BF-44"
+utfall = "annen"
+vedtak = ["KA-U88"]
+test = ["BF-44"]
+punkt = ["7", "20", "22"]
+merknad = "Visningen av vederlaget. Lagene i svaret er i modellen (`Svar.finn`)."
+
+[[rad]]
+id = "FORLOP:BF-45"
+utfall = "annen"
+vedtak = ["KA-U88", "VS-U88"]
+test = ["BF-45"]
+punkt = ["15", "20"]
+merknad = "Visningen av fristforlengelsen. Lagene i svaret er i modellen (`Svar.finn`)."
+
+[[rad]]
+id = "FORLOP:BF-46"
+utfall = "annen"
+vedtak = ["HF-U23", "HF-U24"]
+test = ["BF-46"]
+punkt = ["2", "11"]
+merknad = "Akseptfristen er ikke i modellen eller utkastet."
+
+[[rad]]
+id = "FORLOP:BF-47"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["BF-47"]
+punkt = ["V4"]
+merknad = "Forespørselen er ikke i modellen."
+
+[[rad]]
+id = "FORLOP:BF-48"
+utfall = "annen"
+vedtak = ["VS-U86", "MM-U59"]
+test = ["BF-48"]
+punkt = ["25", "V6"]
+merknad = "Datoen er ikke i modellen."
+
+[[rad]]
+id = "FORLOP:BF-48C"
+utfall = "annen"
+vedtak = ["VS-U86", "VS-U98"]
+test = ["BF-48C"]
+punkt = ["16", "17", "25", "V5", "V6"]
+endres = true
+merknad = "I dag er varselet etter 34.1.3 av seg selv også et varsel etter 34.1.2, og kravet bygger på det av seg selv. Punkt 16, 17 og V5: TE sier det i kravet, og det er to varsler."
+
+[[rad]]
+id = "FORLOP:BF-48E"
+utfall = "annen"
+vedtak = ["MM-U59", "OV-U144"]
+test = ["BF-48E"]
+punkt = ["13", "14", "25"]
+endres = true
+merknad = "I dag er saken avsluttet når TE har godtatt avslaget. Her har TE også krevd vederlag. Punkt 13 og 14: TE må si at kravet er trukket."
+
+[[rad]]
+id = "FORLOP:BF-49"
+utfall = "modell"
+definisjon = ["harMerket", "besvartAvMotparten", "gjelder", "Utsagn.part"]
+egenskap = ["E1", "E2", "E6"]
+punkt = ["3", "6", "7", "8", "9", "15", "18"]
+endres = true
+merknad = "I dag gjelder et krav eller svar som legges til, med datoen det ble sendt. Punkt 3 og 7: utfallet er uendret, og dokumentet får merket. Endringsordren på papir registreres i skjemaet for ny endringsordre (punkt 15). Skjemaene er ikke i modellen."
+
+[[rad]]
+id = "FORLOP:BF-50"
+utfall = "annen"
+vedtak = ["MM-U59", "MM-U63"]
+test = ["BF-50"]
+punkt = ["3", "13", "14", "23", "25"]
+endres = true
+merknad = "Kravet og påberopelsen som er lagt til, gjelder i dag. Punkt 3: de endrer ikke utfallet. Den siste varianten avslutter saken uten at TE trekker kravene (punkt 13 og 14)."
+
+[[rad]]
+id = "FORLOP:BF-51"
+utfall = "annen"
+vedtak = ["OV-U125", "MM-U62"]
+test = ["BF-51"]
+punkt = ["7"]
+merknad = "Et varsel som er lagt til «med virkning», finnes ikke lenger som eget begrep (punkt 3), men betegnelsen er den samme (punkt 7)."
+
+[[rad]]
+id = "FORLOP:BF-52"
+utfall = "annen"
+vedtak = ["VS-U96", "OV-U135"]
+test = ["BF-52"]
+punkt = ["16", "25", "V6"]
+endres = true
+merknad = "I dag avvises et nytt særskilt varsel når kravet har gitt ett. V6: nye utgifter fra det samme forholdet kan varsles for seg."
+
+[[rad]]
+id = "FORLOP:BF-53"
+utfall = "annen"
+vedtak = ["RP-U1", "MM-U76"]
+test = ["kjerne/tester/rapport.test.ts", "src/lib/components/varden/__tests__/Rapport.test.ts", "server/tester/rapportark.test.ts"]
+punkt = ["7", "11"]
+endres = true
+merknad = "Forløpet er planlagt og kjøres ikke samlet. Rapporten kan ikke si at et svar mangler når det er registrert, og merket følger summen (punkt 7)."
+
+[[rad]]
+id = "FORLOP:BF-54"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet er planlagt og har ingen steg, og driftsgrensesnittet (issue 3012) er ikke bygget."
+merknad = "Reglene i serveren er prøvd, blant annet i server/tester/kontraktsoversikt.test.ts. Gjelder ikke krav, svar eller varsler."
+
+[[rad]]
+id = "FORLOP:BF-55"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet er planlagt og har ingen steg, og bestillingen (issue 3155) er åpen."
+merknad = "At ett brev kan ha flere utsagn, er i modellen (`Brev`)."
+
+[[rad]]
+id = "FORLOP:BF-56"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet er planlagt og har ingen steg, og issue 3038 og 818 er åpne."
+merknad = "Godkjenningen er ikke i modellen eller utkastet."
+
+[[rad]]
+id = "FORLOP:BF-57"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet er planlagt og har ingen steg, og issue 3326 er åpent."
+punkt = ["3", "13", "14"]
+endres = true
+merknad = "En godtakelse som legges til i ettertid, tar i dag bort kravene. Punkt 3, 13 og 14: den endrer ikke utfallet, og TE sier hvilke krav som er trukket. At et trukket krav ikke kommer tilbake, er bevist (`trukket_staar`)."
+
+[[rad]]
+id = "FORLOP:BF-58"
+utfall = "hull"
+hull_id = "H13"
+mangler = "test"
+hull = "Forløpet er planlagt og har ingen steg."
+punkt = ["3", "6", "7", "8", "9"]
+endres = true
+merknad = "I dag har svarene som legges til, virkning, og rekkefølgen betyr noe. Punkt 3: ingen av dem endrer utfallet før et brev, og rekkefølgen er uten betydning (E12)."

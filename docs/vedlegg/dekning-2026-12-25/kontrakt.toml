@@ -1,0 +1,3505 @@
+# Radene for NS 8407 (NS:) og konkurransegrunnlaget del II (DII:), ledd for ledd. Bare punktnummer og egne ord.
+# Hvert punkt i kontrakten har enten en rad eller står i en av de to listene.
+
+ikke_relevant = ["NS:1", "NS:1.1", "NS:1.3", "NS:1.4", "NS:1.5", "NS:1.6", "NS:1.7", "NS:1.8", "NS:2.1", "NS:2.2", "NS:3", "NS:4.1", "NS:4.3", "NS:7.2", "NS:7.3", "NS:8.1", "NS:8.2", "NS:8.4", "NS:11", "NS:12.2.1", "NS:12.2.3", "NS:12.3", "NS:13.1", "NS:13.2.1", "NS:14.1", "NS:14.2", "NS:14.3", "NS:14.5", "NS:15.1", "NS:16.1", "NS:16.2", "NS:18.1", "NS:18.4", "NS:18.5", "NS:19.2", "NS:20.1", "NS:20.2", "NS:21.1", "NS:25.1.1", "NS:36.2", "NS:38.2", "NS:46.2", "NS:46.6", "NS:47.1", "NS:47.2.2", "NS:48.1", "NS:48.2", "NS:50.2", "NS:31", "NS:32", "NS:33", "NS:33.6", "NS:34", "NS:34.1", "NS:34.2", "NS:34.3", "NS:35", "DII:A", "DII:A.1", "DII:A.1.1", "DII:A.1.3", "DII:A.2", "DII:A.3", "DII:A.3.1", "DII:A.3.2", "DII:A.4", "DII:B", "DII:B.1", "DII:B.1.2", "DII:B.2", "DII:B.2.1", "DII:B.2.3", "DII:B.2.5", "DII:B.2.8", "DII:B.2.20", "DII:B.3", "DII:B.3.1", "DII:B.3.2", "DII:B.3.3", "DII:B.3.4", "DII:B.3.5", "DII:B.3.8", "DII:B.3.9", "DII:B.4", "DII:B.4.13", "DII:B.4.19", "DII:B.4.21", "DII:B.4.23", "DII:B.5", "DII:E", "DII:E.2", "DII:E.3", "DII:E.3.1", "DII:E.3.2", "DII:F", "DII:F.1", "DII:F.3", "DII:F.4", "DII:F.5"]
+ikke_relevante_ledd = ["NS:4.2-1", "NS:7.1-1", "NS:7.1-3", "NS:7.1-4", "NS:8.3-2", "NS:10.1-1", "NS:10.3-1", "NS:12.1.1-4", "NS:12.2.2-1-a", "NS:12.2.2-1-d", "NS:12.2.2-1-e", "NS:12.2.2-1-f", "NS:12.4.1-1", "NS:12.4.1-2-a", "NS:12.4.1-2-b", "NS:13.2.2-1", "NS:13.2.2-2", "NS:13.2.2-6", "NS:14.4-1", "NS:14.6-1", "NS:16.3-1", "NS:17-1", "NS:17-2", "NS:18.2-1", "NS:18.6-1", "NS:18.6-2", "NS:19.1-1", "NS:20.3-1", "NS:20.4-1", "NS:21.2-1", "NS:21.2-2", "NS:21.3-1", "NS:21.4-1", "NS:22.3-3", "NS:22.4-1", "NS:23.1-2", "NS:23.1-4", "NS:24.1-2", "NS:24.2.1-3", "NS:25.2-1", "NS:27.1-2", "NS:27.4-5", "NS:30.1-2", "NS:36.1-2", "NS:36.1-3", "NS:37.1-4", "NS:37.1-5", "NS:37.2-2", "NS:37.4-1-a", "NS:37.4-1-b", "NS:37.4-1-d", "NS:37.4-1-e", "NS:37.5-4-a", "NS:42.3.3-3", "NS:43-2", "NS:43-5", "NS:44-4", "NS:47.2.1-2", "NS:47.2.1-3", "NS:47.2.1-4", "NS:50.1-1", "NS:50.4-2", "NS:32.3-4"]
+
+[[rad]]
+id = "DII:A.1.2-2"
+om = "Alt i beskrivelsen er med i prisen"
+ns = "31.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "DII:A.1.4-1"
+om = "Beløpsgrenser for hvem som kan binde byggherren"
+ns = "9"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/fullmakt.test.ts"]
+merknad = "Grensene i malen må stemme med rollene som registreres i prosjektet. Det er ikke kontrollert her."
+
+[[rad]]
+id = "DII:A.1.4-2"
+om = "Bare de nevnte rollene kan binde byggherren"
+ns = "9"
+utfall = "hull"
+hull_id = "D7"
+mangler = "tekst"
+hull = "Punkt 3 og 8 lar TE godta et registrert svar uten å si at svaret først må være godkjent etter fullmakten."
+punkt = ["2", "3", "8"]
+merknad = "OV-U123 punkt 6 krever godkjenningen, og lista over endringer sier at det står. Utkast 13 nevner det ikke, og modellen har det ikke med. Fant ingen test i søket."
+
+[[rad]]
+id = "DII:B.1.1"
+om = "NS 8407 gjelder med endringene; lover til enhver tid"
+ns = "15.2"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "V1 (pålegg fra offentlig myndighet) er uendret."
+
+[[rad]]
+id = "DII:B.2.2"
+om = "Byggherren fører referatet"
+ns = "4.2"
+utfall = "modell"
+definisjon = ["Utsagn.part", "Brev.egne"]
+egenskap = ["E6"]
+punkt = ["6"]
+merknad = "Hvem som skrev referatet, har ingen betydning for hvem som registrerer hva."
+
+[[rad]]
+id = "DII:B.2.4-1"
+om = "Byggherrens skjema skal brukes for varsler og krav"
+ns = "5"
+utfall = "annen"
+vedtak = ["VS-U96", "VS-U129", "LV-U88"]
+test = ["src/lib/components/varden/__tests__/korrespondansen.test.ts", "src/lib/components/varden/__tests__/Fristkrav.test.ts"]
+merknad = "Opplysningen vises bare (VS-U96 punkt 29, fra VS-U72). Gjelder alle radene V1–V8."
+
+[[rad]]
+id = "DII:B.2.4-2"
+om = "E-post alene er ikke nok; PDF av skjemaet er nok"
+ns = "5"
+utfall = "annen"
+vedtak = ["VS-U96", "VS-U129"]
+test = ["src/lib/components/varden/__tests__/korrespondansen.test.ts"]
+merknad = "Eksemplene i punkt 6 og 10 viser krav i møte og varsel på e-post. Etter malen har de ikke riktig form."
+
+[[rad]]
+id = "DII:B.2.4-3"
+om = "Prosjekthotellet skal brukes der prosjektet har det"
+ns = "5"
+utfall = "annen"
+vedtak = ["VS-U129", "LV-U86"]
+test = ["src/lib/components/varden/__tests__/korrespondansen.test.ts"]
+
+[[rad]]
+id = "DII:B.2.4-4"
+om = "Varsler som gjelder pris eller framdrift, kan ikke stå i referat"
+ns = "5"
+utfall = "hull"
+hull_id = "D16"
+mangler = "tekst"
+hull = "Utkastet sier ikke hvordan byggherren gjør innsigelse mot formen, og om det er at varselet «mangler» eller kom for sent."
+punkt = ["19", "20", "24"]
+merknad = "Opplysningen til TE er sikret (VS-U96 punkt 29, VS-U129). Punkt 34.1.2, 34.3.3 og 34.4 er ikke nevnt ved navn i malen, men omfattes etter min lesning av den generelle ordlyden."
+
+[[rad]]
+id = "DII:B.2.6-1"
+om = "TE må selv kjenne fullmaktene hos byggherren"
+ns = "9"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/fullmakt.test.ts"]
+merknad = "Se A.1.4-2 om registrerte svar."
+
+[[rad]]
+id = "DII:B.2.6-2"
+om = "Byggeleder og prosjektleder kan avslå krav"
+ns = "9"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/fullmakt.test.ts"]
+merknad = "Avslag av forholdet har verdien 0 (punkt 1). Om byggeleder har en rolle i løsningen, er ikke kontrollert."
+
+[[rad]]
+id = "DII:B.2.7"
+om = "Tiltransport og administrasjon kan pålegges"
+ns = "12.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2.9"
+om = "Mindre påslag ved avtalt risikoovergang for prosjekterende"
+ns = "13.2.2"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om vederlaget ved tiltransport kreves i løsningen."
+
+[[rad]]
+id = "DII:B.2.10-1"
+om = "Utskifting av nøkkelpersonell krever godkjenning"
+ns = "18.3"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2.10-2"
+om = "Pålagt utskifting gir ikke TE kompensasjon"
+ns = "18.3"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "V1 er uendret: Mener TE at det er en endring, må de varsle."
+
+[[rad]]
+id = "DII:B.2.11-1"
+om = "Alternativ 2: TE overtar risikoen for tidligere prosjektering"
+ns = "24.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Alternativ 1 er standarden uendret og gjelder når ingenting er valgt."
+
+[[rad]]
+id = "DII:B.2.11-2"
+om = "Alternativ 2 utløser egen frist for å gjennomgå prosjekteringen"
+ns = "24.2.2"
+utfall = "hull"
+hull_id = "D15"
+mangler = "tekst"
+hull = "Tabellen og avsnittet under den nevner ikke varselet etter 24.2.2, som avgjør hvem som har risikoen i kontrakter med alternativ 2."
+merknad = "Endrer ikke fristen i V5, men et krav etter V5 kan falle selv om varselet etter 34.1.2 kom i tide."
+
+[[rad]]
+id = "DII:B.2.12"
+om = "Mål er bare veiledende ved rehabilitering"
+ns = "25.1.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2.13"
+om = "Priser for regningsarbeid justeres én gang i året"
+ns = "26.2"
+utfall = "utenfor"
+grunn = "Beløpet etter en beregningsregel avregnes utenfor løsningen (punkt 13)."
+bestemt_av = ["OV-U115"]
+
+[[rad]]
+id = "DII:B.2.14"
+om = "Betalingsfristen er 30 dager"
+ns = "28.1"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2.15-1"
+om = "Annen prosentgrense for endringer kan avtales"
+ns = "31.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2.15-2"
+om = "Opsjoner er ikke endringer i prosentgrensen"
+ns = "31.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2.16-1"
+om = "Rigg og drift i uendret byggetid: terskel og formel"
+ns = "34.1.3"
+utfall = "utenfor"
+grunn = "Gjelder kontrakten samlet og kreves ikke i endringssakene (beslutningsdelen, punkt 15 og 16)."
+bestemt_av = ["OV-U89"]
+merknad = "Utkast 13 nevner verken formelen eller at kravet er utenfor."
+
+[[rad]]
+id = "DII:B.2.16-2"
+om = "Rigg og drift i forlenget byggetid: fast formel"
+ns = "34.1.3"
+utfall = "hull"
+hull_id = "H11"
+mangler = "test"
+hull = "Kravposten er vedtatt (OV-U89 punkt 17 og 23–25), men ikke bygget. Testen viser bare at den avvises."
+merknad = "Testen er kjerne/tester/avvisningen.test.ts. Utkast 13 nevner ikke formelen."
+
+[[rad]]
+id = "DII:B.2.16-3"
+om = "Formelen forutsetter krav på fristforlengelse etter 33.1"
+ns = "34.1.3"
+utfall = "hull"
+hull_id = "D17"
+mangler = "tekst"
+hull = "Utkastet sier ikke at beløpet for rigg og drift også avhenger av fristkravet og innsigelsene mot det."
+punkt = ["11", "12", "19", "20"]
+merknad = "OV-U89 punkt 18 lar byggherren si det i en valgfri begrunnelse. Fristforlengelse etter 33.3 gir ikke kompensasjon etter formelen."
+
+[[rad]]
+id = "DII:B.2.16-4"
+om = "Særskilt varsel bare for nedsatt produktivitet og forstyrrelser"
+ns = "34.1.3"
+utfall = "hull"
+hull_id = "D9"
+mangler = "tekst"
+hull = "Teksten sier at løsningen opplyser om endringen. OV-U89 punkt 1, 2, 5 og 9 sier at den følger den."
+punkt = ["23", "V6"]
+endres = true
+merknad = "V6 har også rigg og drift. Avsnittet under tabellen nevner endringen, men sier bare at løsningen opplyser om den. OV-U89 punkt 1, 2, 5 og 9 sier at løsningen følger den: ikke noe varsel, ikke noe spørsmål og ingen innsigelse for rigg og drift."
+
+[[rad]]
+id = "DII:B.2.17"
+om = "Oppmann før overtakelsen er tatt ut"
+ns = "35.2"
+utfall = "hull"
+hull_id = "H11"
+mangler = "test"
+hull = "VS-U97 punkt 10 sier at løsningen viser fristen uten dato. Fant ikke kode eller test for det."
+merknad = "Fristen vises bare, uten dato (VS-U97 punkt 5 og 10, fra VS-U42). Fant verken kode eller test for punkt 35.2. Utkast 13 nevner den ikke."
+
+[[rad]]
+id = "DII:B.2.18"
+om = "Kreditnota og to fakturaer ved uenighet om sluttfaktura"
+ns = "39.2"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2.19"
+om = "Tak for dagmulkt for alle fristene samlet"
+ns = "40.3"
+utfall = "utenfor"
+grunn = "Dagmulkt er BHs eget krav og holdes utenfor nå. Verdien av dagene for fullmakten regnes uten taket."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427", "GFK-U29"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2.21"
+om = "Reglene om oppmannens avgjørelse er tatt ut"
+ns = "50.3.1"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.2-27.3"
+om = "Kreditnota og to fakturaer ved uenighet eller frafall"
+ns = "27.3"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+merknad = "Punktet mangler i innholdsfortegnelsen. Når den oppdateres, blir det trolig B.2.14, og senere punkter flyttes ett hakk."
+
+[[rad]]
+id = "DII:B.3.6-2"
+om = "Søknad om unntak fra miljøkrav uten ugrunnet opphold"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.3.6-3"
+om = "Unntak må innvilges skriftlig"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.3.7"
+om = "Dokumentasjon sendes uten ugrunnet opphold på forespørsel"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.3.10-1"
+om = "Gebyr og tilbakehold ved brudd på miljøkrav"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.3.10-2"
+om = "Stans for TEs risiko; dagmulkten løper"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:B.3.11"
+om = "Bonus beregnes i sluttoppgjøret"
+ns = "39.1"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.1"
+om = "Tilbakehold, gebyr og avkorting: lønns- og arbeidsvilkår"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.2"
+om = "Gebyr og avkorting: elektronisk betaling"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.3"
+om = "Gebyr og avkorting: utbetaling av lønn"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.4"
+om = "Heving eller utskifting for TEs regning: yrkesmessig integritet"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.5"
+om = "Gebyr og avkorting: revisjon og kontroll"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.6"
+om = "Heving eller utskifting for TEs regning: konkurranseloven"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.7"
+om = "Gebyr per hverdag: skatteattest"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.8-1"
+om = "Gebyr per hverdag: skatter og avgifter"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.8-2"
+om = "Stans ved vesentlig brudd: skatter og avgifter"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:B.4.9-1"
+om = "Gebyr og avkorting: ledd av underentreprenører"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.9-2"
+om = "Stans med rimelig varsel: ledd av underentreprenører"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:B.4.10-1"
+om = "Tilbakehold, gebyr og avkorting: fast ansatte"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.10-2"
+om = "Stans for TEs risiko; dagmulkten løper: fast ansatte"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:B.4.11"
+om = "Stans for TEs risiko; dagmulkten løper: yrkesskadeforsikring"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:B.4.12"
+om = "Gebyr og avkorting: pensjonsordning"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.14-1"
+om = "Skriftlig godkjenning av underentreprenører innen rimelig tid"
+ns = "10.2"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Svarer byggherren sent, kan det være et forhold etter V2 og V5. Radene er de samme."
+
+[[rad]]
+id = "DII:B.4.14-2"
+om = "Gebyr og avkorting: underentreprenør uten godkjenning"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.14-3"
+om = "Stans med rimelig varsel: underentreprenør uten godkjenning"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:B.4.15-1"
+om = "Gebyr per hverdag: internkontroll og SHA"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.15-2"
+om = "Stans for TEs risiko; dagmulkten løper: SHA"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:B.4.16-1"
+om = "Gebyr og avkorting: mannskapslister"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.16-2"
+om = "Oppdatert mannskapsliste uten ugrunnet opphold"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.17"
+om = "Gebyr per person: HMS-kort"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.18"
+om = "Gebyr per hverdag: registrering av data"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.20"
+om = "Tilbakehold, gebyr og avkorting: faglærte"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.4.22"
+om = "Gebyr og avkorting: lærlinger"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.5.1-1"
+om = "Melding om kritikkverdige forhold uten ugrunnet opphold"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.5.1-2"
+om = "Fire uker til egenrapportering og til tiltaksplan"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.5.1-3"
+om = "Gebyr per hverdag: aktsomhetsvurderinger"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.5.1-4"
+om = "Stans for TEs risiko: aktsomhetsvurderinger"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:B.5.2-1"
+om = "Melding om kritikkverdige forhold uten ugrunnet opphold"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.5.2-2"
+om = "Fire uker til egenrapportering og til tiltaksplan"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.5.2-3"
+om = "Gebyr per hverdag: aktsomhetsvurderinger"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:B.5.2-4"
+om = "Stans for TEs risiko: aktsomhetsvurderinger"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:C.1.4"
+om = "Melding om utslipp og gjenbruk av masser"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:C.2.1"
+om = "TE må selv vurdere beskrevne løsninger"
+ns = "24.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "DII:C.2.8"
+om = "Forlenget prøvedrift gir ikke TE tillegg"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "DII:C.2.10"
+om = "Melding når mangler er rettet; kostnad ved ekstra befaring"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:D.1.1"
+om = "Varsel om overføring av ansvarsrett; TE dekker kostnaden"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:D.1.2.1-1"
+om = "Korrespondanse skal bare gjelde én sak"
+ns = "5"
+utfall = "hull"
+hull_id = "H12"
+mangler = "vedtak"
+hull = "Punkt 6 lar et dokument gjelde flere saker. Fant ikke vedtak om forholdet til dette kravet."
+punkt = ["6"]
+
+[[rad]]
+id = "DII:D.1.2.1-2"
+om = "Korrespondanse sendes til prosjektleder og byggeleder på e-post"
+ns = "5"
+utfall = "utenfor"
+grunn = "Avtales i kontrakten for hvert prosjekt, ikke i løsningen (punkt 2)."
+bestemt_av = ["LV-U86"]
+
+[[rad]]
+id = "DII:D.1.2.5"
+om = "Merking med dokumentkode og løpenummer"
+ns = "5"
+utfall = "annen"
+vedtak = ["LV-U88"]
+test = ["kjerne/tester/blanketthode.test.ts"]
+
+[[rad]]
+id = "DII:D.1.4"
+om = "Prosjekthotellet som byggherren anviser"
+ns = "5"
+utfall = "utenfor"
+grunn = "At det er likestilt med post, avtales i kontrakten (punkt 2)."
+bestemt_av = ["LV-U86"]
+
+[[rad]]
+id = "DII:D.1.7"
+om = "Fire uker til planer; fremdriftsplanen oppdateres ved ny frist"
+ns = "21"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:D.1.9-1"
+om = "Elektronisk faktura og tilbakehold til den er levert"
+ns = "27.2.1"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+
+[[rad]]
+id = "DII:D.1.9-2"
+om = "Endringsarbeid faktureres per endringsordre, med ordren vedlagt"
+ns = "27.3"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+
+[[rad]]
+id = "DII:D.1.9-3"
+om = "Fordeling på flere koder over 300 000 kr"
+ns = "27.3"
+utfall = "hull"
+hull_id = "H11"
+mangler = "test"
+hull = "OV-U115 punkt 22 sier at veiledningen vises. Fant ingen test av grensen."
+
+[[rad]]
+id = "DII:D.1.10"
+om = "Alvorlige avvik varsles umiddelbart"
+ns = "20.5"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:D.2.2"
+om = "Varsel før kontroll av arbeid som blir skjult"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en del av dem."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "DII:D.3.15"
+om = "Stans uten forhåndsvarsel ved brudd på SHA-krav"
+ns = "33.1"
+utfall = "utenfor"
+grunn = "Regelen gjelder om TE har rett til noe. Løsningen avgjør ikke det kontrakten overlater til partene (punkt 6)."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Stans for TEs risiko endrer ikke V1 eller V2: Mener TE at stansen er en endring eller hindring, varsler de som ellers."
+
+[[rad]]
+id = "DII:E.1"
+om = "Fristene; bare overtakelsesfristene har dagmulkt i malen"
+ns = "40.2"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/kontraktsfrister.test.ts", "server/tester/fullmakt.test.ts"]
+merknad = "Utkast 13 kaller overtakelsen og delfristene for frister. Milepælene i malen er frister uten dagmulkt, og forlengelse av dem kan ikke verdsettes (GFK-U29 punkt 9)."
+
+[[rad]]
+id = "DII:E.2.1"
+om = "Dagmulktssatser, også for delfrister"
+ns = "40.3"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/kontraktsfrister.test.ts"]
+
+[[rad]]
+id = "DII:E.2.2"
+om = "Mulkt og utbedring for TEs regning etter ett varsel"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:E.2.3"
+om = "Bot ved utskifting av nøkkelpersonell; kan motregnes"
+ns = "18.3"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "DII:F.2"
+om = "Timepriser og påslag for regningsarbeid i prisskjemaet"
+ns = "30.1"
+utfall = "utenfor"
+grunn = "Beløpet etter en beregningsregel avregnes utenfor løsningen (punkt 13)."
+bestemt_av = ["OV-U115"]
+merknad = "V8 er uendret. Satsene fylles inn per prosjekt."
+
+[[rad]]
+id = "DII:F.3.1"
+om = "Fast påslag ved tiltransport av sideentreprenør"
+ns = "12.2"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om dette vederlaget kreves i løsningen."
+
+[[rad]]
+id = "DII:F.3.2"
+om = "Fast vederlag for administrasjon av sideentreprenør"
+ns = "12.4"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om dette vederlaget kreves i løsningen."
+
+[[rad]]
+id = "NS:1.2-1"
+om = "Dager er kalenderdager"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["kjerne/tester/hverdager.test.ts"]
+merknad = "Gjelder dagene en frist forlenges med."
+
+[[rad]]
+id = "NS:4.2-2"
+om = "Møtedeltakernes fullmakt"
+utfall = "hull"
+hull_id = "D7"
+mangler = "test"
+hull = "OV-U123 punkt 6 sier at et svar som legges til, går gjennom godkjenningen, men jeg fant ingen test av det."
+merknad = "README for modellen sier at fullmakten ikke er dekket. Utkast 13 punkt 2 sier at løsningen ikke kontrollerer hvem som har sagt noe."
+
+[[rad]]
+id = "NS:4.2-3"
+om = "Referatet og innsigelser mot det"
+utfall = "annen"
+vedtak = ["OV-U123", "OV-U97"]
+test = ["kjerne/tester/kategoriene.test.ts", "kjerne/tester/innlegget.test.ts"]
+merknad = "Referatet er bare dokumentasjon om det den andre har sagt (utkast 13 punkt 6). Innsigelsen mot det er et innlegg. Fristen for den leses ikke."
+
+[[rad]]
+id = "NS:5-1"
+om = "Skriftlig form og riktig mottaker"
+utfall = "annen"
+vedtak = ["OV-U123", "LV-U88"]
+test = ["kjerne/tester/kjerne.test.ts", "server/tester/brevhode.test.ts"]
+merknad = "Løsningen avgjør ikke om formen er oppfylt (OV-U123 punkt 9). Mener BH at formen ikke er oppfylt, sier de at varselet mangler."
+
+[[rad]]
+id = "NS:5-2"
+om = "Varsel og krav i referat fra byggherremøte"
+utfall = "modell"
+definisjon = ["Hendelse.dokument", "Brev"]
+egenskap = ["E1", "E9"]
+punkt = ["3", "6"]
+merknad = "Leddet nevner varsel og krav, ikke svar. Eksempelet i punkt 6 registrerer likevel et svar fra et møte. Konkurransegrunnlaget godtar ikke et referat som varsel (VS-U129)."
+
+[[rad]]
+id = "NS:5-3-a"
+om = "BH sier at TE varslet for sent"
+utfall = "modell"
+definisjon = ["Utsagn.forSent", "Utsagn.iTide", "siVarsel", "Utfall.utenForutsetninger"]
+egenskap = ["E4", "E7"]
+punkt = ["19", "20", "21", "23", "24"]
+merknad = "At innsigelsen selv kom for sent, leses ikke. TE sier det i et innlegg."
+
+[[rad]]
+id = "NS:5-3-b"
+om = "TE sier at BH svarte for sent"
+utfall = "annen"
+vedtak = ["VS-U89", "VS-U90"]
+test = ["F-VS-U89a"]
+merknad = "Utkast 13 punkt 24. Avviket T10 i modellen."
+
+[[rad]]
+id = "NS:5-3-c"
+om = "Virkningen når ingen sier fra"
+utfall = "modell"
+definisjon = ["Varselstilling.ikkeNevnt", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["2", "23", "24"]
+merknad = "Uten innsigelse er beløpet med i summen. Løsningen sier ikke at varselet regnes som gitt i tide (VS-U96 punkt 4)."
+
+[[rad]]
+id = "NS:5-3-d"
+om = "Unntaket for nye krav ved sluttoppgjøret"
+utfall = "hull"
+hull_id = "D13"
+mangler = "tekst"
+hull = "Punkt 24 nevner ikke at krav som først kommer ved sluttoppgjøret, er unntatt."
+merknad = "Et krav i en sak som først kommer ved sluttoppgjøret, kan likevel sendes i løsningen. Utkast 13 punkt 24 nevner ikke unntaket."
+
+[[rad]]
+id = "NS:6-1-a"
+om = "Akseptfrist som ender på en fridag"
+utfall = "annen"
+vedtak = ["HF-U23"]
+test = ["kjerne/tester/akseptfristen.test.ts", "F-MM-HF-U23-akseptfrist"]
+merknad = "Utkast 13 nevner ikke akseptfristen."
+
+[[rad]]
+id = "NS:6-1-b"
+om = "Overtakelse eller delfrist som ender på fridag"
+utfall = "hull"
+hull_id = "H6"
+mangler = "vedtak"
+hull = "Løsningen legger dagene til datoen uten å si hva som gjelder når den nye fristen ender på en fridag."
+merknad = "Lest i forlengetFrist, fristenEtterForlengelsene og datoenEtterForlengelsene. Om punkt 6 gjelder for overtakelsen, er en tolkning."
+
+[[rad]]
+id = "NS:7.1-2"
+om = "Sikkerhet som vilkår for avdrag og oppstart"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Krever TE frist fordi sikkerheten mangler, kan de påberope «annet forhold»."
+
+[[rad]]
+id = "NS:7.1-5"
+om = "Rettefrist før garantien brukes"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:7.4-1"
+om = "Melding om redusert sikkerhet"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:7.4-2"
+om = "Erstatning for premie ved for stor sikkerhet"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:8.3-1"
+om = "Forsikringsattest som vilkår for avdrag"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:8.5-1"
+om = "BHs varsel om krav mot forsikringen"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:8.5-2"
+om = "BHs krav om at forsikringen brukes"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:9-1-a"
+om = "Representantens fullmakt"
+utfall = "annen"
+vedtak = ["GFK-U34", "LV-U88"]
+test = ["server/tester/godkjenning.test.ts", "server/tester/brevhode.test.ts"]
+merknad = "Gjelder BHs svar i løsningen og representanten i brevhodet. Hvem hos TE som kan sende, kontrolleres bare med siden."
+
+[[rad]]
+id = "NS:9-1-b"
+om = "Varsel om fullmakt til andre"
+utfall = "hull"
+hull_id = "H3"
+mangler = "vedtak"
+hull = "GFK-U1 sier hvordan driften fører fullmaktene, men ingen vedtak sier at varselet til den andre parten føres eller vises."
+
+[[rad]]
+id = "NS:10.1-2"
+om = "TEs underretning om valgte medhjelpere"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:10.1-3"
+om = "Opplysninger om medhjelperen på forespørsel"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:10.2-1"
+om = "BHs nektelse med frist på 14 dager"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Nektelsen er grunnen til forholdet i 10.2-2. Om den kom i tide, avgjør partene. TE skriver det i påberopelsen."
+
+[[rad]]
+id = "NS:10.2-2"
+om = "Frist og vederlag etter nektet medhjelper"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «nektet_kontraktsmedhjelper» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:10.3-2"
+om = "Godkjenning av byttet medhjelper"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.1.1-1"
+om = "Melding om tiltransport"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.1.1-2"
+om = "Forespørsel om opplysninger om sideentreprenøren"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.1.1-3"
+om = "Krav om befaring før tiltransport"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.1.2-1"
+om = "Retten til å nekte tiltransport"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.1.2-2"
+om = "Fristen for å nekte tiltransport"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.1.2-3"
+om = "Virkningen når nektelsen uteblir"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.2.2-1-b"
+om = "Ny kontraktssum etter tiltransport"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Kontraktssummen påvirker satsen for dagmulkt etter GFK-U29. Driften fører den."
+
+[[rad]]
+id = "NS:12.2.2-1-c"
+om = "Nye frister etter tiltransport"
+utfall = "hull"
+hull_id = "H7"
+mangler = "tekst"
+hull = "Utkast 13 punkt 15 sier at bare en endringsordre endrer fristene, men tiltransport gir en ny sluttfrist og gjør den første til delfrist uten en endringsordre."
+
+[[rad]]
+id = "NS:12.2.4-1"
+om = "Påslag for tiltransportert kontrakt"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om TE kan kreve påslaget i løsningen."
+
+[[rad]]
+id = "NS:12.4.1-2-c"
+om = "TEs varsel om forsinket sideentreprenør"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Varselet er ikke TEs eget varsel etter 33.4."
+
+[[rad]]
+id = "NS:12.4.1-2-d"
+om = "Årsaken og virkningen av forsinkelsen"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.4.1-2-e"
+om = "Tiltak mot forsinkelsen"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.4.1-3"
+om = "BHs erstatning for dårlig administrasjon"
+utfall = "utenfor"
+grunn = "Et krav fra BH. BHs egne krav holdes utenfor."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:12.4.1-4"
+om = "TEs krav på grunn av sideentreprenøren"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «medvirkning» eller «annet_forhold» i domenetabellen (OV-U78). TE velger."
+
+[[rad]]
+id = "NS:12.4.2-1"
+om = "Påslag for byggeplassadministrasjon"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om TE kan kreve påslaget i løsningen."
+
+[[rad]]
+id = "NS:13.2.2-3"
+om = "BHs risiko for tidligere prosjektering"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:13.2.2-4"
+om = "Påslag for prosjekteringskontrakten"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om TE kan kreve påslaget i løsningen."
+
+[[rad]]
+id = "NS:13.2.2-5"
+om = "Påslag ved avtalt risikoovergang"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om TE kan kreve påslaget i løsningen."
+
+[[rad]]
+id = "NS:14.4-2-a"
+om = "Endring i lov eller forskrift, produktet"
+utfall = "hull"
+hull_id = "D10"
+mangler = "tekst"
+hull = "Kolonnen «Varselet gjelder» i V1 nevner bare et pålegg. En ny lov eller forskrift er ikke et pålegg TE mottar, men skal varsles etter 32.2 (GR-U11)."
+merknad = "Modellen har varselet (Punkt.p32_2). VS-U86 punkt 1 ber også om datoen pålegget ble mottatt."
+
+[[rad]]
+id = "NS:14.4-2-b"
+om = "Enkeltvedtak som endrer kontraktsgjenstanden"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p32_2"]
+egenskap = ["E7"]
+punkt = ["12", "17", "V1"]
+merknad = "Kategorien «lovendring_gjenstand». GR-U11 sier at 32.2 gjelder."
+
+[[rad]]
+id = "NS:14.4-3"
+om = "Det TE burde ha regnet med"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p32_2"]
+egenskap = ["E7"]
+punkt = ["12", "17", "V1"]
+merknad = "Vilkåret er en del av forholdet. BH avslår hvis de mener det ikke er oppfylt."
+
+[[rad]]
+id = "NS:14.6-2"
+om = "Pålegg som begrenser valgretten"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p32_2"]
+egenskap = ["E7"]
+punkt = ["12", "17", "V1"]
+merknad = "Kategorien «valg_av_loesning». GR-U11 sier at 32.2 gjelder."
+
+[[rad]]
+id = "NS:15.2-1-a"
+om = "Endring i lov eller forskrift, prosessen"
+utfall = "hull"
+hull_id = "D10"
+mangler = "tekst"
+hull = "Kolonnen «Varselet gjelder» i V1 nevner bare et pålegg. En ny lov eller forskrift er ikke et pålegg TE mottar, men skal varsles etter 32.2 (GR-U11)."
+merknad = "Som 14.4-2-a."
+
+[[rad]]
+id = "NS:15.2-1-b"
+om = "Enkeltvedtak som endrer krav til prosessen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p32_2"]
+egenskap = ["E7"]
+punkt = ["12", "17", "V1"]
+merknad = "Kategorien «lovendring_prosess». GR-U11 sier at 32.2 gjelder."
+
+[[rad]]
+id = "NS:15.2-2"
+om = "Det TE burde ha regnet med, prosessen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p32_2"]
+egenskap = ["E7"]
+punkt = ["12", "17", "V1"]
+merknad = "Som 14.4-3."
+
+[[rad]]
+id = "NS:16.3-2"
+om = "Tillatelser som ikke gis"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Ingen egen kategori. TE påberoper «annet_forhold» (33.1 c) i domenetabellen (OV-U78). Leddet krever ikke et varsel. Det gjør 33.4 og 34.1.2."
+
+[[rad]]
+id = "NS:16.3-3"
+om = "Dekning av gebyrer TE har forskuttert"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Ingen vedtak sier om TE kan kreve forskutterte gebyrer dekket i en sak, eller om kravet føres utenfor."
+merknad = "26.3 gjelder endrede gebyrer og er noe annet."
+
+[[rad]]
+id = "NS:17-3"
+om = "Retten til å nekte ulovlig arbeid"
+utfall = "annen"
+vedtak = ["OV-U97"]
+test = ["kjerne/tester/innlegget.test.ts"]
+merknad = "TE sier det i et innlegg. Løsningen leser det ikke."
+
+[[rad]]
+id = "NS:18.2-2"
+om = "BHs råderett over eiendommen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:18.3-1"
+om = "Godkjenning av ny byggeplassledelse"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:18.6-3"
+om = "Rydding for TEs regning etter varsel"
+utfall = "utenfor"
+grunn = "Et krav fra BH. BHs egne krav holdes utenfor."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:18.7-1"
+om = "Melding om bruk av stillas og heis"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:18.7-2"
+om = "Betaling for bruk av kran og heis"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:18.7-3"
+om = "Varsel før stillas og kran tas ned"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:18.8-1"
+om = "Varsel om arbeid utenfor ordinær tid"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:19.1-2"
+om = "Skade BH eller medhjelperne har voldt"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «skade_fra_byggherren» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:19.1-3"
+om = "Skade av ekstraordinære hendelser"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "TE påberoper «annet_forhold» (33.1 c). Force majeure etter 33.3 er OV-U128 punkt 5 og hører til en annen del."
+
+[[rad]]
+id = "NS:20.3-2-a"
+om = "BHs varsel om feil de oppdager"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:20.3-2-b"
+om = "BHs ansvar når de ikke varsler"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Ingen vedtak sier om TE kan kreve virkningene dekket som «annet forhold» i en sak, eller om kravet føres utenfor."
+
+[[rad]]
+id = "NS:20.4-2-a"
+om = "BH betaler for ekstra prøving"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Ingen vedtak sier hvilket forhold og varsel TEs krav på betaling for ekstra prøving bygger på."
+
+[[rad]]
+id = "NS:20.4-2-b"
+om = "TE betaler for ekstra prøving"
+utfall = "utenfor"
+grunn = "Et krav fra BH. BHs egne krav holdes utenfor."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:20.4-3-a"
+om = "Fristen for TEs krav på prøving"
+utfall = "hull"
+hull_id = "H1"
+mangler = "tekst"
+hull = "Kravet har sin egen frist uten en oppgitt følge, men tabellen har ingen rad for det. Bygger kravposten på V1 eller V5, er følgen at hele kravet er tapt."
+
+[[rad]]
+id = "NS:20.4-3-b"
+om = "Fristen for BHs krav på prøving"
+utfall = "utenfor"
+grunn = "Et krav fra BH. BHs egne krav holdes utenfor."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:20.5-1"
+om = "TEs varsel om egne feil og skader"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:20.5-2"
+om = "Prisavslag når utbedring er for dyrt"
+utfall = "utenfor"
+grunn = "Et krav fra BH. BHs egne krav holdes utenfor."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:20.5-3"
+om = "TEs ansvar for skade på annet"
+utfall = "utenfor"
+grunn = "Et krav fra BH. BHs egne krav holdes utenfor."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:21.2-3"
+om = "Planen justeres ved krav på frist"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Fremdriftsplanen er ikke i løsningen. Fristen endres bare av endringsordren (utkast 13 punkt 15)."
+
+[[rad]]
+id = "NS:21.3-2-a"
+om = "Varsel om avvik fra fremdriftsplanen"
+utfall = "annen"
+vedtak = ["OV-U97"]
+test = ["kjerne/tester/innlegget.test.ts"]
+merknad = "Leddet skiller varselet om avvik fra varselet om fristforlengelse. Brukes brevet også etter 33.4, er det to varsler (utkast 13 punkt 16)."
+
+[[rad]]
+id = "NS:21.3-2-b"
+om = "Krav om frist følger kapittel VII"
+utfall = "modell"
+definisjon = ["Punkt.p33_4", "Punkt.p33_6_1", "Punkt.foelge"]
+egenskap = ["E3", "E4"]
+punkt = ["16", "17", "V2", "V3"]
+
+[[rad]]
+id = "NS:21.3-3"
+om = "BH krever revidert fremdriftsplan"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Leddet sier selv at revisjonen ikke endrer fristene."
+
+[[rad]]
+id = "NS:21.4-2"
+om = "Omlegging på grunn av BHs koordinering"
+utfall = "hull"
+hull_id = "D10"
+mangler = "tekst"
+hull = "Kolonnen «Varselet gjelder» i V1 nevner bare et pålegg. Koordineringen er ikke nødvendigvis et pålegg TE mottar, men skal varsles etter 32.2 (GR-U11)."
+merknad = "Modellen har varselet (Punkt.p32_2). VS-U86 punkt 1 ber også om datoen pålegget ble mottatt."
+
+[[rad]]
+id = "NS:22.1-1"
+om = "BHs plikt til å følge regelverket"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:22.2-1"
+om = "Rettigheter til eiendommen og tilkomsten"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:22.3-1"
+om = "Fysisk arbeidsgrunnlag fra BH"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:22.3-2"
+om = "Risikoen for det fysiske arbeidsgrunnlaget"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:22.4-2"
+om = "Risikoen for materialer fra BH"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:22.4-3"
+om = "Materialer BH bestemmer"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Regnes som prosjektering etter 24. Kategorien «prosjektering» i domenetabellen (OV-U78). Er kravet et pålegg etter kontraktsinngåelsen, kan 14.6 gjelde."
+
+[[rad]]
+id = "NS:22.5-1"
+om = "TE sier hva BH må skaffe"
+utfall = "utenfor"
+grunn = "Ikke en endringssak. KT-U8 sier at løsningen dekker endringssakene."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:22.5-2"
+om = "Frister for BHs medvirkning"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Fristene i planen leses ikke."
+
+[[rad]]
+id = "NS:23.1-1"
+om = "Uventede forhold ved grunnen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:23.1-3"
+om = "BHs plikt til å opplyse om grunnen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:23.1-5"
+om = "BHs ansvar for opplysninger om grunnen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:23.1-6"
+om = "Risikoen for uriktige opplysninger om grunnen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:23.2-1"
+om = "Avtalt risiko, men vesentlig avvik"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:23.2-2"
+om = "BHs risiko trass i avtalen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:23.3-1"
+om = "Risikoen for kulturminner"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «kulturminner» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:23.3-2"
+om = "Varsel om funn av kulturminner"
+utfall = "annen"
+vedtak = ["OV-U97"]
+test = ["kjerne/tester/innlegget.test.ts"]
+merknad = "Leddet gir ingen følge for kravet når varselet kommer sent. Kravene varsles etter 33.4 og 34.1.2. Brukes brevet også etter dem, er det egne varsler."
+
+[[rad]]
+id = "NS:24.1-1"
+om = "Risikoen for BHs løsninger"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:24.2.1-1"
+om = "Avtalt overgang av risikoen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:24.2.1-2"
+om = "Unntak for uriktige opplysninger"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
+egenskap = ["E7"]
+punkt = ["12", "V2", "V5"]
+merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+
+[[rad]]
+id = "NS:24.2.2-1"
+om = "Fristen for å gå gjennom materialet"
+utfall = "hull"
+hull_id = "D15"
+mangler = "tekst"
+hull = "Utkast 13 sier ikke at fristen på fem uker, som avgjør om TE overtar risikoen, holdes utenfor."
+
+[[rad]]
+id = "NS:24.2.2-2"
+om = "Varsel om uegnede løsninger fra BH"
+utfall = "hull"
+hull_id = "D15"
+mangler = "tekst"
+hull = "Varselet er ikke i V1–V8, og utkast 13 sier ikke at det ikke leses. Mangler det, går risikoen over på TE."
+merknad = "BH avslår da forholdet, så utfallet kan uttrykkes. OV-U97 sier bare at det en part ellers vil meddele, er et innlegg."
+
+[[rad]]
+id = "NS:24.2.2-3"
+om = "BHs svar og virkningen av å fastholde"
+utfall = "hull"
+hull_id = "D15"
+mangler = "tekst"
+hull = "Utkast 13 sier ikke at BHs svar på dette varselet ikke er et svar på forholdet. Å fastholde løsningen gir BH risikoen og er ikke et avslag."
+
+[[rad]]
+id = "NS:24.2.2-4-a"
+om = "BH utsteder endringsordre når svaret krever det"
+utfall = "modell"
+definisjon = ["Hendelse.ordre", "steg"]
+egenskap = ["E11"]
+punkt = ["15"]
+
+[[rad]]
+id = "NS:24.2.2-4-b"
+om = "TE mener at svaret er en endring"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p32_2"]
+egenskap = ["E7"]
+punkt = ["12", "17", "V1"]
+merknad = "Kategorien «svar_paa_varsel». GR-U11 sier at 32.2 gjelder. Fristen regnes fra svaret, og varselet etter 24.2.2 er ikke nok."
+
+[[rad]]
+id = "NS:25.1.2-1"
+om = "Varsel om svikt i BHs ytelser"
+utfall = "hull"
+hull_id = "D15"
+mangler = "tekst"
+hull = "Varselet er ikke i V1–V8, og utkast 13 sier ikke at det ikke leses, eller at det ikke av seg selv er et varsel etter 33.4 eller 34.1.2."
+merknad = "TE kan registrere samme brev som V2 eller V5 (punkt 16 og 18). BH kan si at varselet mangler. OV-U97 sier bare at det en part ellers vil meddele, er et innlegg."
+
+[[rad]]
+id = "NS:25.1.2-2"
+om = "Erstatning når TE ikke varsler"
+utfall = "utenfor"
+grunn = "Et krav fra BH. BHs egne krav holdes utenfor."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+merknad = "Et sent varsel etter 25.1.2 gir erstatning og ikke tap av TEs krav."
+
+[[rad]]
+id = "NS:25.1.2-3"
+om = "Kravene varsles etter 33 og 34"
+utfall = "modell"
+definisjon = ["Punkt.p33_4", "Punkt.p34_1_2", "Punkt.p34_1_3", "Punkt.foelge"]
+egenskap = ["E3", "E4"]
+punkt = ["16", "17", "V2", "V5", "V6"]
+
+[[rad]]
+id = "NS:25.2-2-a"
+om = "Varsel om uegnet prosjektering"
+utfall = "hull"
+hull_id = "D15"
+mangler = "tekst"
+hull = "Som 25.1.2-1: Utkast 13 sier ikke at varselet ikke leses."
+
+[[rad]]
+id = "NS:25.2-2-b"
+om = "Erstatning når varselet om prosjektering mangler"
+utfall = "utenfor"
+grunn = "Et krav fra BH. BHs egne krav holdes utenfor."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:25.3-1"
+om = "BHs svar på varsler etter 25"
+utfall = "hull"
+hull_id = "D15"
+mangler = "tekst"
+hull = "V5 sier at BH ikke må svare, men er brevet også et varsel etter 25.1.2 eller 25.2, må de svare om hvordan arbeidet skal utføres."
+merknad = "Endringsordren i samme ledd er Hendelse.ordre. Svaret kan være et pålegg med ny frist etter 32.2 (V1)."
+
+[[rad]]
+id = "NS:26.1-1"
+om = "TE har rett til kontraktens vederlag"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:26.1-2"
+om = "Regningsarbeid gjelder når ingen annen vederlagsform er avtalt"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:26.2-1"
+om = "Priselementene i kontrakten indeksreguleres"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen. Ingen vedtak sier om et beløp i en sak er med eller uten indeksregulering."
+
+[[rad]]
+id = "NS:26.2-2"
+om = "Metoden og indeksen for reguleringen"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:26.3-1"
+om = "TE kan påberope økte gebyrer som endring og må varsle"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Punkt.p32_2"]
+egenskap = ["E7"]
+punkt = ["16", "17", "V1"]
+merknad = "V1 beskriver bare et pålegg, og fristen regnes fra pålegget. Et gebyr er ikke et pålegg. Raden bør nevne det (GR-U11). Frafall er ikke mulig her (GR-U18), og det sier verken utkastet eller modellen."
+
+[[rad]]
+id = "NS:26.3-2"
+om = "Unntak når TE burde ha tatt høyde for endringen"
+utfall = "modell"
+definisjon = ["Utsagn.svarerForholdet"]
+egenskap = ["E7"]
+punkt = ["2", "12"]
+merknad = "BH sier dette i avslaget på forholdet. Løsningen avgjør ikke om vilkåret er oppfylt."
+
+[[rad]]
+id = "NS:26.3-3"
+om = "Beløpet er uten avgift og uten påslag"
+utfall = "hull"
+hull_id = "H12"
+mangler = "vedtak"
+hull = "Ingen vedtak sier om TE kan velge regningsarbeid, som har påslag, når forholdet er gebyrer."
+merknad = "Lav betydning. BH kan skrive det i begrunnelsen."
+
+[[rad]]
+id = "NS:27.1-1"
+om = "TE sender faktura når de krever betaling"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+merknad = "En faktura er ikke et krav i saken."
+
+[[rad]]
+id = "NS:27.2.1-1"
+om = "Kontraktssummen betales etter en faktureringsplan"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:27.2.1-2"
+om = "Hva som gjelder ved uenighet om planen"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:27.2.1-3"
+om = "TE deler opp kontraktssummen som grunnlag for planen"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:27.2.1-4"
+om = "Hva som gir rett til å fakturere avdrag"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:27.2.1-5"
+om = "Begge parter kan kreve at planen justeres"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:27.2.1-6"
+om = "Fakturering av poster med enhetspriser"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:27.2.2-1"
+om = "Innestående som først faktureres til slutt"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:27.3-1"
+om = "Fakturering av vederlagsjusteringer"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+merknad = "Konkurransegrunnlaget del II deler fakturaen i omtvistet og uomtvistet del. Det endrer ikke saken."
+
+[[rad]]
+id = "NS:27.3-2"
+om = "Fakturering av indeksregulering"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+
+[[rad]]
+id = "NS:27.4-1"
+om = "Dokumentasjon til fakturaer etter planen"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+
+[[rad]]
+id = "NS:27.4-2"
+om = "Dokumentasjon til andre fakturaer"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+
+[[rad]]
+id = "NS:27.4-3"
+om = "TE måler, og BH varsles og kan delta"
+utfall = "utenfor"
+grunn = "Beløpet etter en beregningsregel avregnes utenfor løsningen."
+bestemt_av = ["OV-U115"]
+merknad = "Punkt 13."
+
+[[rad]]
+id = "NS:27.4-4"
+om = "Felles måling, og BH bundet når de ikke møter"
+utfall = "utenfor"
+grunn = "Beløpet etter en beregningsregel avregnes utenfor løsningen."
+bestemt_av = ["OV-U115"]
+merknad = "Punkt 13. Må vurderes igjen hvis påløpt beløp etter enhetspriser kan kreves i løsningen (#1434)."
+
+[[rad]]
+id = "NS:28.1-1"
+om = "BHs frist for å betale"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+
+[[rad]]
+id = "NS:28.1-2-a"
+om = "Betaling er ikke en godkjenning"
+utfall = "modell"
+definisjon = ["Utsagn.svarer"]
+egenskap = ["E5"]
+punkt = ["1"]
+merknad = "Bokstavene a og b er mine. Betaling er ikke en hendelse i modellen, og et sammenfall krever et svar."
+
+[[rad]]
+id = "NS:28.1-2-b"
+om = "BHs skriftlige innsigelser mot en faktura"
+utfall = "utenfor"
+grunn = "Løsningen fører ikke fakturert beløp eller rest."
+bestemt_av = ["MM-U77"]
+merknad = "Vedtaket gjelder fakturert beløp og nevner ikke innsigelsene. Utkastet sier ikke at en innsigelse mot en faktura ikke er et svar på kravet i saken."
+
+[[rad]]
+id = "NS:28.2-1"
+om = "TE opplyser om heftelser, og BH kan nekte å betale"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:28.3-1"
+om = "BH holder tilbake betaling for egne krav"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+merknad = "Annet enn tilbakeholdelse når overslaget mangler (30.2)."
+
+[[rad]]
+id = "NS:29.1-1"
+om = "Renter når BH betaler for sent"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:29.2-1"
+om = "TE varsler stans når BH ikke betaler"
+utfall = "hull"
+hull_id = "H3"
+mangler = "vedtak"
+hull = "Ingen vedtak sier at løsningen ikke leser stansevarselet, eller hvordan BH sier at det mangler."
+merknad = "Stansen er forholdet i en sak (kategorien stans ved betalingsmislighold). I dag må BH avslå forholdet og skrive det i begrunnelsen."
+
+[[rad]]
+id = "NS:29.2-2"
+om = "TE krever frist eller vederlag etter stansen"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.krever", "Punkt.p33_4", "Punkt.p34_1_2"]
+egenskap = ["E3", "E5"]
+punkt = ["13", "17", "V2", "V5"]
+
+[[rad]]
+id = "NS:30.1-1"
+om = "Beregning av vederlaget for regningsarbeid"
+utfall = "utenfor"
+grunn = "Beløpet etter en beregningsregel avregnes utenfor løsningen."
+bestemt_av = ["OV-U115"]
+merknad = "Punkt 13. Om påløpt beløp kan kreves i løsningen, er ikke avgjort (#1434). Selve oppgjørsformen er i modellen (Oppgjoer.form)."
+
+[[rad]]
+id = "NS:30.2-1-a"
+om = "BH ber om et kostnadsoverslag"
+utfall = "hull"
+hull_id = "H12"
+mangler = "vedtak"
+hull = "Ingen gjeldende vedtak sier hvordan BH ber om overslaget. Spørsmålet står åpent i #1434."
+merknad = "Bokstavene a til c er mine. Kan sendes som innlegg. Kravet om spesifisert tilbud (OV-U115 punkt 5a) er noe annet."
+
+[[rad]]
+id = "NS:30.2-1-b"
+om = "TE gir overslaget"
+utfall = "annen"
+vedtak = ["OV-U115"]
+test = ["kjerne/tester/kravpostene.test.ts"]
+merknad = "Punkt 9. Overslaget er en opplysning, som i utkastet punkt 5. Se også kjerne/tester/blankettvederlag.test.ts."
+
+[[rad]]
+id = "NS:30.2-1-c"
+om = "BH holder tilbake betaling til overslaget foreligger"
+utfall = "utenfor"
+grunn = "Sendes utenfor løsningen i første versjon og registreres som dokumentasjon."
+bestemt_av = ["OV-U115"]
+merknad = "Beslutningsdelen. Kjernen avviser det (kjerne/tester/avvisningen.test.ts)."
+
+[[rad]]
+id = "NS:30.2-2"
+om = "TE varsler at overslaget vil bli overskredet"
+utfall = "annen"
+vedtak = ["OV-U115"]
+test = ["kjerne/tester/varsel3412.test.ts"]
+merknad = "Punkt 9: innlegg eller korrespondanse, og løsningen leser det ikke. VS-U98 sier det samme for 34.1.2. Utkastet nevner ikke varselet, verken i tabellen eller under «Utenfor løsningen»."
+
+[[rad]]
+id = "NS:30.3.1-1"
+om = "TE sender ukentlige oppgaver over kostnadene"
+utfall = "utenfor"
+grunn = "Oppgavene og kontrollen sendes utenfor løsningen og registreres som dokumentasjon."
+bestemt_av = ["OV-U115"]
+merknad = "Beslutningsdelen. Bekreftet av oppdragsgiver 24.12 (kommentar 8043565427). Oppdragsgiver vil at modellen skal tåle dem senere (kommentar 8023311449)."
+
+[[rad]]
+id = "NS:30.3.1-2"
+om = "BH krever mer dokumentasjon, og TE får en frist"
+utfall = "utenfor"
+grunn = "Oppgavene og kontrollen sendes utenfor løsningen og registreres som dokumentasjon."
+bestemt_av = ["OV-U115"]
+merknad = "Beslutningsdelen. Bekreftet av oppdragsgiver 24.12 (kommentar 8043565427)."
+
+[[rad]]
+id = "NS:30.3.1-3"
+om = "Kravet begrenses når oppgavene mangler eller kommer sent"
+utfall = "utenfor"
+grunn = "Oppgavene og kontrollen sendes utenfor løsningen og registreres som dokumentasjon."
+bestemt_av = ["OV-U115"]
+merknad = "Beslutningsdelen. Bekreftet av oppdragsgiver 24.12 (kommentar 8043565427). OV-U141 lar BH gjøre dette gjeldende i svaret, og gjelder fra kravet om påløpt beløp er vedtatt (#1434). Da må tabellen få en rad, og utkastet sier ikke at OV-U141 står."
+
+[[rad]]
+id = "NS:30.3.2-1"
+om = "BH kontrollerer oppgavene innen en frist i dager"
+utfall = "utenfor"
+grunn = "Oppgavene og kontrollen sendes utenfor løsningen og registreres som dokumentasjon."
+bestemt_av = ["OV-U115"]
+merknad = "Beslutningsdelen. Bekreftet av oppdragsgiver 24.12 (kommentar 8043565427)."
+
+[[rad]]
+id = "NS:30.3.2-2"
+om = "BH varsler om feil i oppgavene"
+utfall = "utenfor"
+grunn = "Oppgavene og kontrollen sendes utenfor løsningen og registreres som dokumentasjon."
+bestemt_av = ["OV-U115"]
+merknad = "Beslutningsdelen. Bekreftet av oppdragsgiver 24.12 (kommentar 8043565427)."
+
+[[rad]]
+id = "NS:30.3.2-3"
+om = "Oppgavene legges til grunn når BH ikke varsler"
+utfall = "utenfor"
+grunn = "Oppgavene og kontrollen sendes utenfor løsningen og registreres som dokumentasjon."
+bestemt_av = ["OV-U115"]
+merknad = "Beslutningsdelen. Bekreftet av oppdragsgiver 24.12 (kommentar 8043565427). Uten kravet om påløpt beløp er det ikke noe beløp i saken dette endrer (#1434)."
+
+[[rad]]
+id = "NS:31.1-1"
+om = "BH kan pålegge endringer med endringsordre"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+
+[[rad]]
+id = "NS:31.1-2"
+om = "Hva BH kan endre"
+utfall = "utenfor"
+grunn = "Løsningen avgjør ikke om noe er en endring. Partene sier det i påberopelsen og svaret."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "NS:31.1-3"
+om = "Sammenhengen med kontrakten, og taket for tillegg"
+utfall = "utenfor"
+grunn = "Løsningen avgjør ikke om BH hadde rett til å pålegge endringen."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+merknad = "Vedtaket nevner ikke taket på 15 %. Del II, B.2.15 kan endre det."
+
+[[rad]]
+id = "NS:31.1-4"
+om = "Vesentlig avvik i mengder kan være en endring"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "siForhold"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+merknad = "Et forhold som andre. Løsningen avgjør ikke om avviket er vesentlig."
+
+[[rad]]
+id = "NS:31.2-1"
+om = "BH kan fastholde fristen selv om TE har rett til dager"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordreposter.test.ts"]
+punkt = ["15"]
+merknad = "Endringsordren kan gi 0 dager og beløp (EO-U46). Dagene BH har godkjent, vises da fortsatt som «ikke i en endringsordre ennå»."
+
+[[rad]]
+id = "NS:31.2-2"
+om = "BH kan pålegge omlegging og forsering"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["kjerne/tester/endringsordre.test.ts"]
+merknad = "FO-U10 punkt 7: BH pålegger forsering med endringsordre."
+
+[[rad]]
+id = "NS:31.2-3"
+om = "Grensen for plikten til å forsere, og en framskutt frist"
+utfall = "utenfor"
+grunn = "Løsningen avgjør ikke om TE har plikt til å forsere."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "NS:31.3-1"
+om = "Formen på endringsordren, og hvem som kan gi den"
+utfall = "annen"
+vedtak = ["EO-U49"]
+test = ["server/tester/fullmakt.test.ts"]
+punkt = ["15"]
+
+[[rad]]
+id = "NS:31.3-2"
+om = "TE må utføre endringsarbeidet"
+utfall = "modell"
+definisjon = ["Hendelse.ordre", "steg"]
+egenskap = ["E11"]
+punkt = ["15"]
+merknad = "Løsningen viser ordren. At TE er uenig, endrer ikke plikten."
+
+[[rad]]
+id = "NS:31.3-3"
+om = "Ordren bør komme i god tid"
+utfall = "utenfor"
+grunn = "En oppfordring uten virkning. Løsningen avgjør ikke om den er fulgt."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "NS:32.1-1"
+om = "TE må følge et pålegg uten endringsordre"
+utfall = "utenfor"
+grunn = "Løsningen avgjør ikke plikten til å utføre arbeidet, eller om den som ga pålegget, hadde fullmakt."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "NS:32.2-1"
+om = "TE varsler om at pålegget er en endring, ellers er retten tapt"
+utfall = "modell"
+definisjon = ["Punkt.p32_2", "Utsagn.paaberoper", "erTapt"]
+egenskap = ["E5_tapt", "E7"]
+punkt = ["17", "V1"]
+
+[[rad]]
+id = "NS:32.2-2"
+om = "Det samme for pålegg fra offentlig myndighet"
+utfall = "modell"
+definisjon = ["Punkt.p32_2", "Utsagn.paaberoper"]
+egenskap = ["E5_tapt", "E7"]
+punkt = ["V1"]
+
+[[rad]]
+id = "NS:32.3-1-a"
+om = "BH svarer med endringsordre"
+utfall = "modell"
+definisjon = ["Utsagn.svarerForholdet", "OmForholdet.godkjent"]
+egenskap = ["E7"]
+punkt = ["12"]
+merknad = "Godkjenningen av forholdet er modellert. At en egen endringsordre også er svaret, er hull D4."
+
+[[rad]]
+id = "NS:32.3-1-a-ordre"
+om = "Endringsordren som svar på forholdet og kravene"
+utfall = "hull"
+hull_id = "D4"
+mangler = "tekst"
+hull = "Verken punkt 15 eller modellen sier at endringsordren svarer på forholdet og kravene."
+
+[[rad]]
+id = "NS:32.3-1-b"
+om = "BH avslår forholdet"
+utfall = "modell"
+definisjon = ["OmForholdet.avslaatt", "Utfall.utenForutsetninger"]
+egenskap = ["E7"]
+punkt = ["12", "13", "14"]
+
+[[rad]]
+id = "NS:32.3-1-c"
+om = "BH frafaller pålegget og betaler for utført arbeid"
+utfall = "hull"
+hull_id = "D3"
+mangler = "tekst"
+hull = "Etter punkt 12 er beløpet for hele arbeidet uten forutsetninger når pålegget er frafalt, også arbeid som ikke er utført."
+
+[[rad]]
+id = "NS:32.3-2"
+om = "Pålegget regnes som en endring når BH ikke svarer"
+utfall = "annen"
+vedtak = ["VS-U90"]
+test = ["F-VS-U89a"]
+punkt = ["2", "V1"]
+merknad = "TE sier det i et innlegg. Løsningen viser fristen og trekker ingen konklusjon (VS-U97 punkt 5 og 8)."
+
+[[rad]]
+id = "NS:32.3-3"
+om = "BH begrunner avslaget"
+utfall = "annen"
+vedtak = ["KA-U46"]
+test = ["kjerne/tester/innlegget.test.ts"]
+merknad = "En senere begrunnelse sendes som innlegg."
+
+[[rad]]
+id = "NS:33.1-1-a"
+om = "Rett til dager ved endringer"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "siForhold", "Slag.frist"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "NS:33.1-1-b"
+om = "Rett til dager ved svikt hos BH"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "siForhold", "Slag.frist"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "NS:33.1-1-c"
+om = "Rett til dager ved andre forhold BH har risikoen for"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "siForhold", "Slag.frist"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "NS:33.1-1-hindring"
+om = "Fremdriften må være hindret"
+utfall = "hull"
+hull_id = "D1"
+mangler = "tekst"
+hull = "«0 dager, men 10 hvis fremdriften ble hindret» kan ikke uttrykkes. VS-U88 punkt 16 og 17 krever det."
+
+[[rad]]
+id = "NS:33.2-1"
+om = "BHs krav på fristforlengelse"
+utfall = "utenfor"
+grunn = "BHs egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+merknad = "Svaret er ikke ført som vedtak."
+
+[[rad]]
+id = "NS:33.3-1"
+om = "TEs rett til dager ved force majeure"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "siForhold", "Slag.frist"]
+egenskap = ["E5", "E7"]
+punkt = ["12"]
+merknad = "OV-U128 punkt 5. BHs krav på samme grunnlag er utenfor (se 33.2)."
+
+[[rad]]
+id = "NS:33.3-2"
+om = "Force majeure hos en kontraktsmedhjelper"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "siForhold", "Slag.frist"]
+egenskap = ["E5", "E7"]
+punkt = ["12"]
+merknad = "Et forhold som andre. Løsningen avgjør ikke vilkårene."
+
+[[rad]]
+id = "NS:33.3-3"
+om = "Unntak for det parten burde regnet med eller unngått"
+utfall = "modell"
+definisjon = ["OmForholdet.avslaatt", "Utsagn.svarer"]
+egenskap = ["E5", "E7"]
+punkt = ["12"]
+merknad = "Et avslag av forholdet, eller et standpunkt om dagene (OV-U128 punkt 5)."
+
+[[rad]]
+id = "NS:33.3-4"
+om = "Dager fordi den andre parten har rett til dager"
+utfall = "hull"
+hull_id = "D2"
+mangler = "vedtak"
+hull = "Fant ikke vedtak eller tekst om hvordan TE påberoper at BH har rett til dager. BHs eget krav er utenfor løsningen."
+
+[[rad]]
+id = "NS:33.3-5"
+om = "Force majeure gir ikke vederlag"
+utfall = "hull"
+hull_id = "D2"
+mangler = "tekst"
+hull = "BH kan ikke si at forholdet gir rett til dager, men ikke til vederlag, når TE påberoper det som BHs risiko."
+
+[[rad]]
+id = "NS:33.4-1"
+om = "Parten varsler om krav på dager"
+utfall = "modell"
+definisjon = ["Punkt.p33_4", "Utsagn.varsler", "bygger"]
+egenskap = ["E3", "E4"]
+punkt = ["16", "17", "V2"]
+merknad = "Bare TEs varsel. BHs varsel er utenfor (se 33.2)."
+
+[[rad]]
+id = "NS:33.4-2"
+om = "Kravet på dager er tapt uten varsel"
+utfall = "modell"
+definisjon = ["Punkt.foelge", "erTapt", "Utsagn.forSent"]
+egenskap = ["E5_tapt"]
+punkt = ["20", "22", "V2"]
+
+[[rad]]
+id = "NS:33.5-1"
+om = "Dagene skal svare til virkningen, også samlet for flere forhold"
+utfall = "annen"
+vedtak = ["VS-U18"]
+test = ["kjerne/tester/svarlagene.test.ts"]
+merknad = "Løsningen avgjør ikke dagene og legger ikke sammen dager fra flere saker (EO-U49 punkt 26, OV-U63)."
+
+[[rad]]
+id = "NS:33.5-2"
+om = "Partene begrenser virkningene"
+utfall = "annen"
+vedtak = ["VS-U18"]
+test = ["kjerne/tester/svarlagene.test.ts"]
+merknad = "Et standpunkt om dagene, som begrunnes. Løsningen avgjør det ikke."
+
+[[rad]]
+id = "NS:33.6.1-1"
+om = "Parten sier og begrunner dagene, ellers er kravet begrenset"
+utfall = "modell"
+definisjon = ["Punkt.p33_6_1", "Svar.finn", "Utsagn.forSent"]
+egenskap = ["E4", "E5"]
+punkt = ["20", "V3"]
+
+[[rad]]
+id = "NS:33.6.2-1"
+om = "BH ber om dagene, og hva forespørselen må si"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["kjerne/tester/foresporselen.test.ts"]
+merknad = "Forespørselen er ikke i modellen."
+
+[[rad]]
+id = "NS:33.6.2-2-a"
+om = "TE svarer med begrunnede dager"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["kjerne/tester/foresporselen.test.ts"]
+punkt = ["V4"]
+
+[[rad]]
+id = "NS:33.6.2-2-b"
+om = "TE begrunner hvorfor dagene ikke kan beregnes"
+utfall = "hull"
+hull_id = "D11"
+mangler = "tekst"
+hull = "V4 sier ikke at BHs standpunkt om at begrunnelsen ikke er et svar, bare vises (VS-U95)."
+
+[[rad]]
+id = "NS:33.6.2-3"
+om = "Kravet på dager er tapt uten svar"
+utfall = "modell"
+definisjon = ["Punkt.p33_6_2", "Punkt.foelge", "erTapt"]
+egenskap = ["E5_tapt"]
+punkt = ["20", "V4"]
+
+[[rad]]
+id = "NS:33.6.2-4"
+om = "BH kan ikke si at dagene kom for sent etter et svar"
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["kjerne/tester/foresporselen.test.ts"]
+punkt = ["V4"]
+merknad = "Kjørt: Modellen tar imot innsigelsen. Regelen må inn der (hull H5)."
+
+[[rad]]
+id = "NS:33.6.2-5"
+om = "Fristen for dagene gjelder etter en begrunnelse"
+utfall = "modell"
+definisjon = ["Punkt.p33_6_1"]
+egenskap = ["E4"]
+punkt = ["V4"]
+
+[[rad]]
+id = "NS:33.7-1"
+om = "Parten svarer på kravet om dager"
+utfall = "modell"
+definisjon = ["Utsagn.svarer", "Stilling.krevd"]
+egenskap = ["E5_ubesvart"]
+punkt = ["5", "V3"]
+
+[[rad]]
+id = "NS:33.7-2"
+om = "Innsigelser er tapt når svaret kommer for sent"
+utfall = "annen"
+vedtak = ["VS-U89"]
+test = ["F-VS-U89a"]
+punkt = ["2", "24"]
+merknad = "TE sier det i et innlegg. Løsningen viser fristen (VS-U97 punkt 5)."
+
+[[rad]]
+id = "NS:33.8-1"
+om = "TE kan velge å forsere når BH avslår dager"
+utfall = "utenfor"
+grunn = "Venter til forsering er bygget, og føres utenfor løsningen til da."
+bestemt_av = ["OV-U127"]
+merknad = "Reglene er vedtatt i FO-U10. Avslaget kan da ikke godtas mens forseringen står (FO-U5), og det må inn i punkt 11."
+
+[[rad]]
+id = "NS:33.8-2"
+om = "TE varsler BH om kostnaden før forseringen"
+utfall = "utenfor"
+grunn = "Venter til forsering er bygget, og føres utenfor løsningen til da."
+bestemt_av = ["OV-U127"]
+
+[[rad]]
+id = "NS:34.1.1-1"
+om = "Rett til vederlag ved en endring"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "siForhold", "Utsagn.krever", "Utsagn.svarer", "siPost", "Slag.vederlag"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+merknad = "Bare TEs krav. BHs eget krav om fradrag er utenfor, men BH kan føre fradrag i en endringsordre (EO-U49 punkt 23)."
+
+[[rad]]
+id = "NS:34.1.2-1"
+om = "Rett til vederlag ved svikt hos BH og andre forhold"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "siForhold", "Utsagn.krever", "Utsagn.svarer", "siPost", "Slag.vederlag"]
+egenskap = ["E5", "E7"]
+punkt = ["4", "12"]
+
+[[rad]]
+id = "NS:34.1.2-2"
+om = "TE varsler, ellers er kravet på vederlag tapt"
+utfall = "modell"
+definisjon = ["Punkt.p34_1_2", "erTapt", "Utsagn.forSent"]
+egenskap = ["E5_tapt"]
+punkt = ["20", "22", "V5"]
+
+[[rad]]
+id = "NS:34.1.3-1"
+om = "Særskilt vederlag for rigg og drift"
+utfall = "modell"
+definisjon = ["Punkt.p34_1_3", "Utsagn.krever", "Utsagn.svarer", "siPost"]
+egenskap = ["E4", "E5"]
+punkt = ["16", "V6"]
+
+[[rad]]
+id = "NS:34.1.3-2"
+om = "Særskilt vederlag for nedsatt produktivitet og forstyrrelser"
+utfall = "modell"
+definisjon = ["Punkt.p34_1_3", "Utsagn.krever", "Utsagn.svarer", "siPost"]
+egenskap = ["E4", "E5"]
+punkt = ["16", "V6"]
+
+[[rad]]
+id = "NS:34.1.3-3"
+om = "TE varsler særskilt, ellers er påløpte utgifter tapt"
+utfall = "modell"
+definisjon = ["Punkt.p34_1_3", "Punkt.foelge", "Svar.finn"]
+egenskap = ["E4", "E5"]
+punkt = ["16", "20", "V6"]
+merknad = "I byggherrens kontrakter gjelder det ikke rigg og drift (hull D9)."
+
+[[rad]]
+id = "NS:34.2.1-1"
+om = "TE gir tilbud, og BH kan kreve det"
+utfall = "annen"
+vedtak = ["OV-U115"]
+test = ["kjerne/tester/kravpostene.test.ts"]
+merknad = "Tilbudet er en kravpost med fast sum."
+
+[[rad]]
+id = "NS:34.2.1-2"
+om = "BH tar stilling til tilbudet"
+utfall = "annen"
+vedtak = ["VS-U97"]
+test = ["kjerne/tester/kravpostene.test.ts"]
+merknad = "Løsningen viser det og utleder ingenting av taushet."
+
+[[rad]]
+id = "NS:34.2.2-1"
+om = "Vederlaget følger 34.3 og 34.4 når tilbudet ikke er godtatt"
+utfall = "modell"
+definisjon = ["Oppgjoer.form", "Oppgjoer.sum", "Svar.finn"]
+egenskap = ["E5"]
+punkt = ["5", "11"]
+
+[[rad]]
+id = "NS:34.2.2-2"
+om = "Varsel om at reglene for regningsarbeid ikke passer"
+utfall = "utenfor"
+grunn = "Løsningen leser ikke varselet."
+bestemt_av = ["VS-U103"]
+
+[[rad]]
+id = "NS:34.2.2-3"
+om = "TE begrenser virkningene"
+utfall = "utenfor"
+grunn = "Løsningen avgjør ikke om TE har gjort det. BH kan mene det i svaret på beløpet."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "NS:34.3.1-1"
+om = "Kontraktens enhetspriser brukes når de passer"
+utfall = "modell"
+definisjon = ["Oppgjoer.form"]
+egenskap = ["E5"]
+punkt = ["5", "11"]
+merknad = "Løsningen avgjør ikke hvilken oppgjørsform som er riktig."
+
+[[rad]]
+id = "NS:34.3.2-1"
+om = "Justert enhetspris for lignende ytelser"
+utfall = "modell"
+definisjon = ["Oppgjoer.form", "Punkt.p34_3_3"]
+egenskap = ["E4", "E5"]
+punkt = ["16", "V7"]
+merknad = "Bare TEs krav."
+
+[[rad]]
+id = "NS:34.3.2-2"
+om = "Justert enhetspris når forutsetningene er endret"
+utfall = "modell"
+definisjon = ["Oppgjoer.form", "Punkt.p34_3_3"]
+egenskap = ["E4", "E5"]
+punkt = ["16", "V7"]
+merknad = "Bare TEs krav."
+
+[[rad]]
+id = "NS:34.3.2-bh"
+om = "BHs krav om justert enhetspris"
+utfall = "utenfor"
+grunn = "Avvises i første versjon."
+bestemt_av = ["OV-U127"]
+merknad = "Bygges i #2714."
+
+[[rad]]
+id = "NS:34.3.3-1"
+om = "Parten varsler om justeringen, ellers er kravet begrenset"
+utfall = "modell"
+definisjon = ["Punkt.p34_3_3", "Punkt.foelge", "Svar.finn"]
+egenskap = ["E4", "E5"]
+punkt = ["16", "20", "V7"]
+
+[[rad]]
+id = "NS:34.3.3-2"
+om = "Den andre svarer, ellers er innvendingene tapt"
+utfall = "annen"
+vedtak = ["VS-U89"]
+test = ["F-VS-U89a"]
+punkt = ["24", "V7"]
+merknad = "TE sier det i et innlegg. Løsningen viser fristen (VS-U97 punkt 5)."
+
+[[rad]]
+id = "NS:34.4-1"
+om = "Regningsarbeid, og varsel før arbeidet starter"
+utfall = "modell"
+definisjon = ["Punkt.p34_4", "Foelge.merknad", "medStilling"]
+egenskap = ["E7"]
+punkt = ["V8"]
+
+[[rad]]
+id = "NS:34.4-2"
+om = "Fradrag i vederlaget"
+utfall = "hull"
+hull_id = "H4"
+mangler = "modell"
+hull = "Summen i modellen regner bare med tall fra 0 og opp. KA-U9 gir beløp fortegn."
+
+[[rad]]
+id = "NS:34.5-1"
+om = "Avbestillingserstatning til en medhjelper"
+utfall = "modell"
+definisjon = ["Utsagn.krever", "Utsagn.svarer", "siPost"]
+egenskap = ["E5"]
+punkt = ["4", "11"]
+merknad = "En kravpost som andre. Fant ikke et vedtak som nevner den."
+
+[[rad]]
+id = "NS:35.1-1"
+om = "TE må utføre arbeidet selv om partene er uenige"
+utfall = "utenfor"
+grunn = "Løsningen avgjør ikke plikten til å utføre arbeidet."
+bestemt_av = ["MM-U60"]
+bekreftes = true
+
+[[rad]]
+id = "NS:35.1-2"
+om = "BH kan pålegge TE å utsette arbeidet"
+utfall = "hull"
+hull_id = "H3"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om hvordan BH utsetter arbeidet i en endringssak."
+
+[[rad]]
+id = "NS:35.1-3"
+om = "TE kan kreve sikkerhet og stanse"
+utfall = "utenfor"
+grunn = "Gjelder ikke kommunale byggherrer."
+bestemt_av = ["punkt 35.1 tredje ledd"]
+bekreftes = true
+merknad = "Følger av kontrakten selv. Ikke et vedtak."
+
+[[rad]]
+id = "NS:35.2-1"
+om = "Fristen for søksmål når BH avslår"
+utfall = "hull"
+hull_id = "H11"
+mangler = "test"
+hull = "VS-U97 punkt 10 sier at løsningen viser fristen uten dato. Fant ikke kode eller test for det."
+merknad = "Oppmann gjelder ikke i byggherrens kontrakter."
+
+[[rad]]
+id = "NS:35.2-2"
+om = "Kravet er tapt uten søksmål"
+utfall = "utenfor"
+grunn = "Løsningen viser fristen og avgjør ikke følgen. Tvisten føres utenfor."
+bestemt_av = ["VS-U97", "KT-U8"]
+
+[[rad]]
+id = "NS:36.1-1"
+om = "TE varsler om testing av tekniske anlegg"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Gjelder forberedelsen til overtakelsen."
+
+[[rad]]
+id = "NS:36.3-1"
+om = "TE innkaller til overtakelsesforretning"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:37.1-1"
+om = "BH overtar ved en overtakelsesforretning"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.1-2"
+om = "En part kan gjennomføre forretningen alene"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.1-3"
+om = "BH varsler hvorfor de ikke møter"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.2-1"
+om = "Protokollen viser mangler, uenighet og nektet overtakelse"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "En godtakelse eller et krav i protokollen kan registreres som annen korrespondanse."
+
+[[rad]]
+id = "NS:37.3-1"
+om = "Tidligst mulige overtakelse uten avtale"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.3-2"
+om = "Når arbeidet er ferdig nok til overtakelse"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.3-3"
+om = "BH kan nekte når dokumentasjonen har mangler"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.3-4"
+om = "Urettmessig nektet overtakelse regnes som overtakelse"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.4-1-c"
+om = "Dagmulkten stopper ved overtakelsen"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.4-1-f"
+om = "TE skal sende sluttoppstillingen etter overtakelsen"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.4-1-g"
+om = "Fristen for å reklamere begynner å løpe"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.4-2"
+om = "Når virkningene av overtakelsen inntrer"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.5-1"
+om = "BH kan overta deler etter avtale"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.5-2"
+om = "TE krever frist eller vederlag etter delovertakelse"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.krever", "Punkt.p33_4", "Punkt.p34_1_2"]
+egenskap = ["E3", "E5"]
+punkt = ["13", "17", "V2", "V5"]
+merknad = "Ingen egen kategori. Påberopes som annet forhold (33.1 c). At BH kan overta deler, føres utenfor (KT-U8)."
+
+[[rad]]
+id = "NS:37.5-3"
+om = "Delovertakelsen angir delen og verdien"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:37.5-4-b"
+om = "Sluttoppstilling for den overtatte delen, med alle tilknyttede krav"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Krav som gjelder bare denne delen, kan altså gå tapt før hele bygget er overtatt."
+
+[[rad]]
+id = "NS:38.1-1"
+om = "BH kan ikke ta bygget i bruk før overtakelsen"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:38.1-2-a"
+om = "TE krever frist eller vederlag etter urettmessig bruk"
+utfall = "modell"
+definisjon = ["Utsagn.paaberoper", "Utsagn.krever", "Punkt.p33_4", "Punkt.p34_1_2"]
+egenskap = ["E3", "E5"]
+punkt = ["13", "17", "V2", "V5"]
+merknad = "Bokstavene a og b er mine. Egen kategori: brukstakelse."
+
+[[rad]]
+id = "NS:38.1-2-b"
+om = "Risikoen går over, og dagmulkten reduseres"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:38.1-3"
+om = "TE krever med frist at BH flytter ut"
+utfall = "hull"
+hull_id = "H3"
+mangler = "vedtak"
+hull = "Ingen vedtak sier at løsningen ikke leser dette varselet. Følgen rammer BH: dagmulkten stopper."
+merknad = "Endrer ikke kravene eller fristen i saken. Kan sendes som innlegg i saken om brukstakelsen."
+
+[[rad]]
+id = "NS:38.1-4"
+om = "Andre virkninger kommer først ved overtakelsen"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:39.1-1"
+om = "TEs frist for å sende sluttoppstillingen"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:39.1-2"
+om = "Sluttoppstillingen skal ha alle krav, også avviste"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:39.1-3"
+om = "TEs forbehold om senere endring"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:39.1-4"
+om = "Krav som ikke er med, kan ikke fremmes senere"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Løsningen viser fortsatt kravet i utfallet. Utkastet punkt 13 sier at TE kan ta opp et krav igjen, uten å nevne denne grensen."
+
+[[rad]]
+id = "NS:39.1-5"
+om = "BH setter endelig frist, og TE taper kravene"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Gjelder alle ubetalte krav, også dem som er i sammenfall i løsningen."
+
+[[rad]]
+id = "NS:39.2-1"
+om = "BHs frist for å betale sluttfakturaen"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:39.2-2"
+om = "BH må fremme og gjenta innsigelsene innen betalingsfristen"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Utkastet punkt 21 sier at innsigelsen står til BH frafaller den. Det bør si at den likevel må gjentas i sluttoppgjøret. Punkt 21 sier at innsigelsen står (hull D13)."
+
+[[rad]]
+id = "NS:39.2-3"
+om = "Innsigelser som ikke fremmes i tide, er tapt"
+utfall = "utenfor"
+grunn = "Sluttoppgjøret føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Unntaket i punkt 5 tredje ledd for krav som kommer første gang i sluttoppgjøret, mangler i utkastet punkt 24. Punkt 21 sier at innsigelsen står (hull D13)."
+
+[[rad]]
+id = "NS:39.2-4"
+om = "Krav om mangler følger egne regler"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+
+[[rad]]
+id = "NS:40.1-1"
+om = "BH kan kreve dagmulkt ved forsinkelse"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+merknad = "Regnes av fristen etter fristforlengelsen, så en endringsordre i saken virker inn på kravet."
+
+[[rad]]
+id = "NS:40.1-2"
+om = "Når arbeid med delfrist regnes som ferdig"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:40.2-1"
+om = "Sluttfristen har dagmulkt"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/kontraktsfrister.test.ts"]
+merknad = "Løsningen bruker det til å regne verdien for fullmakten, ikke til å kreve dagmulkt."
+
+[[rad]]
+id = "NS:40.2-2"
+om = "Andre frister har dagmulkt bare når kontrakten sier det"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/fullmakt.test.ts"]
+merknad = "Bare for fullmakten."
+
+[[rad]]
+id = "NS:40.3-1-a"
+om = "Satsen for sluttfristen"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/kontraktsfrister.test.ts"]
+merknad = "Bare for fullmakten."
+
+[[rad]]
+id = "NS:40.3-1-b"
+om = "Satsen for en delfrist"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["server/tester/dagmulkt_oppgradering.test.ts"]
+merknad = "Bare for fullmakten."
+
+[[rad]]
+id = "NS:40.3-2"
+om = "Hva som er en hverdag"
+utfall = "annen"
+vedtak = ["GFK-U29"]
+test = ["kjerne/tester/hverdager.test.ts"]
+
+[[rad]]
+id = "NS:40.3-3"
+om = "Taket for samlet dagmulkt"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+merknad = "Fullmakten regnes uten taket (GFK-U29 punkt 3)."
+
+[[rad]]
+id = "NS:40.3-4"
+om = "Når erstatning er mulig ved forsinkelse"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:40.4-1"
+om = "TE spør om BH krever dagmulkt for en delfrist"
+utfall = "hull"
+hull_id = "H3"
+mangler = "vedtak"
+hull = "Ingen vedtak sier om TE kan sende forespørselen i løsningen, eller at den er utenfor. Svarer ikke BH, er dagmulkten for delfristen tapt."
+merknad = "Endrer ikke krav, svar eller dager i en sak. Gjelder BHs eget krav, men er et varsel fra TE. Bør stå under «Utenfor løsningen»."
+
+[[rad]]
+id = "NS:41-1"
+om = "BH krever erstatning for manglende samordning"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:41-2"
+om = "BH må varsle kravet, ellers er det tapt"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.1-1"
+om = "Når det foreligger en mangel"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.1-2"
+om = "Følgeskader som regnes som mangel"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.2.1-1"
+om = "BH må melde synlige mangler ved overtakelsen"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.2.1-2"
+om = "Mangelen føres i protokollen"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.2.2-1"
+om = "BH må varsle senere mangler i tide"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.2.2-2"
+om = "Den ytterste fristen for å reklamere"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.2.2-3"
+om = "Ny frist for det som er utbedret"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.2.2-4"
+om = "Fristen for arbeid utført etter overtakelsen"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.2.3-1"
+om = "Unntak ved forsett og grov uaktsomhet"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.2.4-1"
+om = "Kravet kan også være foreldet"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.3.1-1"
+om = "TE skal utbedre mangler"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.3.1-2"
+om = "TE må utbedre ved uenighet, og kan få vederlagskrav"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Ingen vedtak sier om TEs vederlagskrav for omstridt utbedring er en endringssak, hvilket forhold det er, eller hvilket varsel det krever."
+merknad = "Dette er TEs krav, ikke BHs. Det nærmeste er irregulær endring (V1)."
+
+[[rad]]
+id = "NS:42.3.1-3"
+om = "Når BH kan la andre utbedre"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.3.2-1"
+om = "TE dekker kostnadene ved utbedringen"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.3.2-2"
+om = "Unntak for skader dekket av forsikring"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.3.3-1"
+om = "BH setter frist for utbedringen"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.3.3-2"
+om = "Samlet utbedring og felles befaring"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.3.4-1"
+om = "BH kan kreve kostnadene, og må varsle først"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.3.4-2"
+om = "BH kan kreve anslåtte kostnader"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.4-1"
+om = "BH kan kreve prisavslag"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.4-2"
+om = "Hvordan prisavslaget regnes"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.5-1"
+om = "Erstatning for skade på andre deler"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:42.5-2"
+om = "Erstatning for annet tap"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:43-1"
+om = "BH kan rette mangelskrav mot kontraktsmedhjelperne"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:43-3"
+om = "Kravet mot TE reduseres når medhjelperen gjør opp"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:43-4"
+om = "BH må ha reklamert overfor TE"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:44-1"
+om = "BH avbestiller skriftlig"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:44-2"
+om = "Små reduksjoner er endringer, større er avbestilling"
+utfall = "hull"
+hull_id = "H2"
+mangler = "vedtak"
+hull = "Ingen vedtak sier hva løsningen gjør når fradragene til sammen passerer grensen, og fradragssakene da ikke lenger er endringer."
+merknad = "Grensen regnes samlet for kontrakten, og løsningen ser den ikke i den enkelte saken. Kan endre grunnlaget for fradrag som alt er besvart."
+
+[[rad]]
+id = "NS:44-3"
+om = "TE krever erstatning ved avbestilling"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:45-1"
+om = "Begge kan si opp ved langvarig hindring"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:45-2"
+om = "TE innkaller etter oppsigelse, og uenighet føres i protokollen"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+
+[[rad]]
+id = "NS:45-3"
+om = "Virkningene av overtakelsen gjelder også ved oppsigelse"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Kontrakten sier ikke at åpne krav faller bort. Fristen for sluttoppstillingen kan begynne å løpe."
+
+[[rad]]
+id = "NS:45-4"
+om = "Betaling for utført arbeid ved oppsigelse"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:46.1-1"
+om = "Heving etter varsel og en frist til å rette"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:46.1-2"
+om = "Heving ved konkurs"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:46.1-3"
+om = "Heving skjer med en skriftlig erklæring"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:46.1-4"
+om = "Arbeidet regnes som overtatt etter registreringsforretningen"
+utfall = "utenfor"
+grunn = "Overtakelsen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Åpne krav i sakene består, men sluttoppgjøret og fristen for søksmål kan begynne å løpe."
+
+[[rad]]
+id = "NS:46.3-1"
+om = "TE får vederlag for utført arbeid ved heving"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:46.4-1"
+om = "BH krever merkostnader ved heving"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:46.4-2"
+om = "BH krever annet tap ved heving"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:46.4-3"
+om = "Ingen dagmulkt etter hevingen"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:46.5-1"
+om = "TE krever merkostnader og tapt fortjeneste ved heving"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:46.5-2"
+om = "TE krever annet tap ved heving"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:46.7-1"
+om = "Registrering av utført arbeid etter heving"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:47.2.1-1"
+om = "TE får dekket kostnader ved utlevering"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:49.1-1"
+om = "Partene varsler hverandre om fare for skade"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:49.1-2"
+om = "TE venter på skriftlig svar fra BH"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen. Blir TE forsinket av at BH ikke svarer, kan forholdet påberopes som manglende medvirkning."
+
+[[rad]]
+id = "NS:49.2-1"
+om = "Ansvar når en part skader den andre"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:49.2-2"
+om = "Skade som skyldes mangel, følger mangelsreglene"
+utfall = "utenfor"
+grunn = "Byggherrens eget krav. Oppdragsgiver bekreftet 24.12 at byggherrens egne krav holdes utenfor nå."
+bestemt_av = ["https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427"]
+bekreftes = true
+
+[[rad]]
+id = "NS:49.3-1"
+om = "Fordelingen av ansvar for skade på andre"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:49.4-1"
+om = "Grensen for tiltak når skade må avverges"
+utfall = "utenfor"
+grunn = "Løsningen dekker endringssakene, og dette er ikke en endringssak."
+bestemt_av = ["KT-U8"]
+bekreftes = true
+merknad = "Bygger på første setning i KT-U8 (løsningen dekker endringssakene). Vedtaket nevner ikke bestemmelsen."
+
+[[rad]]
+id = "NS:49.4-2"
+om = "Den som har interesse av tiltaket, betaler"
+utfall = "hull"
+hull_id = "H1"
+mangler = "vedtak"
+hull = "Ingen vedtak sier om TEs krav på dekning av strakstiltak er en endringssak, eller hvilket forhold og varsel det bygger på."
+merknad = "Nærmest er annet forhold (33.1 c) med varsel etter 34.1.2. Det er min antakelse."
+
+[[rad]]
+id = "NS:50.1-2"
+om = "Begge kan be om et møte om tvisten"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:50.1-3"
+om = "Møtet bør holdes før tvisten bringes videre"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+
+[[rad]]
+id = "NS:50.3.1-1"
+om = "Hver part kan kreve avgjørelse av oppmann"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Konkurransegrunnlaget del II stryker punktet (B.2.21, se VS-U42)."
+
+[[rad]]
+id = "NS:50.3.1-2"
+om = "Frist for å bli enige om oppmannen"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Konkurransegrunnlaget del II stryker punktet (B.2.21, se VS-U42)."
+
+[[rad]]
+id = "NS:50.3.1-3"
+om = "Påstand, uttalelser og frister hos oppmannen"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Konkurransegrunnlaget del II stryker punktet (B.2.21, se VS-U42)."
+
+[[rad]]
+id = "NS:50.3.1-4"
+om = "Avgjørelsen, og hva som skjer når en part ikke svarer"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Konkurransegrunnlaget del II stryker punktet (B.2.21, se VS-U42)."
+
+[[rad]]
+id = "NS:50.3.1-5"
+om = "Hvem som betaler oppmannen"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Konkurransegrunnlaget del II stryker punktet (B.2.21, se VS-U42)."
+
+[[rad]]
+id = "NS:50.3.2-1"
+om = "Partene sier om de godtar avgjørelsen"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Uten 50.3.1 har punktet liten betydning i BHs kontrakter."
+
+[[rad]]
+id = "NS:50.3.2-2"
+om = "Avgjørelsen følges foreløpig, også om endring og vederlag"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Uten 50.3.1 har punktet liten betydning i BHs kontrakter. MM-U60 punkt 6 sier at en senere avklaring registreres som et nytt utsagn. Utkastet punkt 3 og 6 sier ikke hvem som gjør det, eller at utfallet er uendret til en part sender et brev."
+
+[[rad]]
+id = "NS:50.3.2-3"
+om = "Avgjørelsen blir bindende når ingen går videre"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "Uten 50.3.1 har punktet liten betydning i BHs kontrakter."
+
+[[rad]]
+id = "NS:50.4-1"
+om = "Tvister avgjøres av domstolene eller ved voldgift"
+utfall = "utenfor"
+grunn = "Tvisteløsningen føres utenfor løsningen."
+bestemt_av = ["KT-U8"]
+merknad = "En dom endrer ikke utfallet i løsningen før en part har sendt et brev. Se merknaden til 50.3.2-2."
