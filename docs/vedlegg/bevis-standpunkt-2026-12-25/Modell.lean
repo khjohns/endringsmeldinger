@@ -43,8 +43,6 @@ structure Regler where
   svaretGjelderVersjonen : Bool := true
   /-- V2: et eldre krav byggherren svarer på, erstatter ikke det nyere kravet -/
   nyesteKravStaar : Bool := true
-  /-- K-8049635843: å godta er å godta det siste svaret, eller et registrert svar (S29 A) -/
-  bareSisteSvar : Bool := true
   /-- S21 B: et nytt svar må godtas på nytt -/
   nyttSvarMaaGodtas : Bool := true
   /-- Q3: innsigelsene i dokumentet følger med når svaret i det godtas -/
@@ -917,16 +915,19 @@ def tilfellet (K : Kjerne V) (p : Post) : Tilfelle :=
   (varslerMed K p (·.erGodtatt)).map .forSent ++
     if (K.post p).godtatt.any (·.medgir) then [.ikkeHindret] else []
 
+/-- Beløpet totalentreprenøren har godtatt for dette tilfellet. -/
+def godtattBeloep (K : Kjerne V) (p : Post) : Option (Oppgjoer V) :=
+  match (K.post p).godtatt, (K.post p).svaret with
+  | some g, some sv => if g.tilfeller.any (sammeTilfelle · (tilfellet K p)) then sv.finn (tilfellet K p) else none
+  | _, _ => none
+
 /-- Det partene har sagt det samme om, med de forutsetningene som fortsatt er åpne. -/
 def enighet [DecidableEq V] (R : Regler) (K : Kjerne V) (p : Post) : Option (Resultat V) :=
   match (K.post p).staar with
   | none => none
   | some w =>
     let t := tilfellet K p
-    let godtattBeloep : Option (Oppgjoer V) := match (K.post p).godtatt, (K.post p).svaret with
-      | some g, some sv => if g.tilfeller.any (sammeTilfelle · t) then sv.finn t else none
-      | _, _ => none
-    match godtattBeloep with
+    match godtattBeloep K p with
     | some o => some (.gir o)
     | none =>
       if erTapt R K p w then some .tapt

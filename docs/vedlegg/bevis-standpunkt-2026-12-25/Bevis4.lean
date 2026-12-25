@@ -576,7 +576,7 @@ theorem E8 [DecidableEq V] (a : Bool) (s : Sak V) (hs : s.stengt = none) (hd : D
       simp [forutsetninger, F2'.1, hvm (·.erAapen) rfl, hvm (·.erUavklart) rfl, sv, Svar.nevner]
     have hhd : (K₂.post p).versjoner.head?.any (fun u => decide (u.nr = n₁)) = true := by rw [e, h1]; simp
     have hen : enighet (fasit a) K₂ p = some (.gir (.sum (f p))) := by
-      simp only [enighet, st, sv, hg0, htp, hti, Svar.form, Svar.finn, hhd]
+      simp only [enighet, godtattBeloep, st, sv, hg0, htp, hti, Svar.form, Svar.finn, hhd]
       simp [sammeTilfelle]
     refine ⟨?_, hfo⟩
     show sammenfall (fasit a) K₂ p = _
@@ -782,11 +782,11 @@ theorem B_totalentreprenoeren (a : Bool) (s : Sak V) (hs : s.stengt = none) (d b
     simp only [gyldig, f04, Bool.not_true, Bool.false_or, Bool.and_eq_true]
     constructor
     · simp [Brev.velformet, hu, Utsagn.part, hb, utenMotstrid]
-    · simp only [hu, List.all_cons, List.all_nil, Bool.and_true, lovlig, h4, Bool.false_eq_true, if_false, hr, Option.map_some',
-        Option.any, Bool.and_eq_true, decide_eq_true_eq]
+    · simp only [hu, List.all_cons, List.all_nil, Bool.and_true, lovlig, h4, Bool.false_eq_true, if_false, hr, Option.map_some']
+      simp only [Option.any, Bool.and_eq_true, decide_eq_true_eq]
       refine ⟨by rw [forholdet_uendret a _ _ _ _ hs2]; exact h3, ?_⟩
-      simp only [List.isEmpty_cons, Bool.not_false, Bool.true_and, Bool.or_true, Bool.and_true, List.any_eq_true]
-      exact ⟨_, ho, by simp⟩
+      simp only [List.isEmpty_cons, Bool.not_false, Bool.true_and, Bool.or_true, Bool.and_true, List.any_eq_true, List.all_cons, List.all_nil, decide_eq_true_eq]
+      exact ⟨⟨trivial, _, ho, rfl⟩, by simp⟩
   refine ⟨G, ?_⟩
   rw [steg_gyldig a s b hs G]
   have hk := henvisning_versjoner a b p (nyPost (fasit a) s.dok s.brevene s.kjerne b p)

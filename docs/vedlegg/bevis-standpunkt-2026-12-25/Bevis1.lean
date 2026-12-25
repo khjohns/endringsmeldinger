@@ -19,7 +19,6 @@ variable (a : Bool)
 @[simp] theorem f08 : (fasit a).bareDetSomGjelder = true := rfl
 @[simp] theorem f09 : (fasit a).svaretGjelderVersjonen = true := rfl
 @[simp] theorem f10 : (fasit a).nyesteKravStaar = true := rfl
-@[simp] theorem f11 : (fasit a).bareSisteSvar = true := rfl
 @[simp] theorem f12 : (fasit a).nyttSvarMaaGodtas = true := rfl
 @[simp] theorem f13 : (fasit a).innsigelsenFoelgerBeloepet = true := rfl
 @[simp] theorem f14 : (fasit a).innsigelsenErForutsetning = true := rfl
@@ -177,7 +176,7 @@ theorem utfall_kongruens [DecidableEq V] (R : Regler) (K K' : Kjerne V) (p : Pos
       · rwa [h3 v hv]
       · rw [h3 u hu]; exact w' u hu
   have hc : tilfellet K' p = tilfellet K p := by simp [tilfellet, hf, h1]
-  have he : enighet R K' p = enighet R K p := by simp only [enighet, h1, hc, ht]
+  have he : enighet R K' p = enighet R K p := by simp only [enighet, godtattBeloep, h1, hc, ht]
   have hg : forutsetninger R K' p = forutsetninger R K p := by simp only [forutsetninger, h1, h2, hf]
   simp only [utfall, h1, h2, hf, he, hg, sammenfall]
 
@@ -326,7 +325,7 @@ theorem frafall_beholder_beloepet [DecidableEq V] (a : Bool) (docs brevene : Lis
   have ht : ∀ w, erTapt (fasit a) K' p w = erTapt (fasit a) K p w := by
     intro w; simp only [erTapt, hp, hf, gd, gv]
   have hc : tilfellet K' p = tilfellet K p := by simp only [tilfellet, varslerMed, hp, hf, gd]
-  refine ⟨hp, by simp only [enighet, hp, hc, ht], ?_⟩
+  refine ⟨hp, by simp only [enighet, godtattBeloep, hp, hc, ht], ?_⟩
   have u1 : varslerMed K' p (·.erUavklart) = varslerMed K p (·.erUavklart) := by
     simp only [varslerMed, hp, hf]
     apply List.filter_congr

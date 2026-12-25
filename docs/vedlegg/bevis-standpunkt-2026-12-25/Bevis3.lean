@@ -459,7 +459,8 @@ theorem enighet_gir [DecidableEq V] {R : Regler} {K : Kjerne V} {p : Post} {o : 
     | some sv => exact ⟨sv, rfl⟩
     | none =>
       exfalso
-      cases hg : (K.post p).godtatt <;> simp only [hs, hg] at h <;> split at h <;> cases h
+      simp only [godtattBeloep, hs] at h
+      cases hg : (K.post p).godtatt <;> simp only [hg] at h <;> split at h <;> cases h
 
 /-- E5 og bestillingen: En kravpost er aldri i sammenfall om et beløp, dager eller en oppgjørsform før totalentreprenøren har
 krevd det, og byggherren har svart på den i et brev, eller totalentreprenøren har godtatt et svar byggherren har registrert på den. -/
@@ -757,7 +758,7 @@ theorem utfall_samme_slag [DecidableEq V] (R : Regler) (K K' : Kjerne V) (p : Po
       · rw [(h3 u hu).2.1]; exact w' u hu
   have hc : tilfellet K' p = tilfellet K p := by simp [tilfellet, f2, h1]
   have he : enighet R K' p = enighet R K p := by
-    simp only [enighet, h1, hc]
+    simp only [enighet, godtattBeloep, h1, hc]
     cases hw : (K.post p).staar with
     | none => rfl
     | some w => simp only [ht w hw]

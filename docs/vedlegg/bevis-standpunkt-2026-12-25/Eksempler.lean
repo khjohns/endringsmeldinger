@@ -181,11 +181,11 @@ def u22 := start 100 [vA] ++ [bh 2 5 [godkj, sv P 1 80, .forSent vA .alle], te 3
 #guard sum u22 = 0 ∧ sum (u22 ++ [bh 4 9 [.iTide vA .alle]]) = 80
 #guard sum (u22 ++ [bh 4 9 [.iTide vA .alle, sv P 1 80]]) = 0
 
--- U23 (V3): En ny versjon av fristkravet er et nytt varsel etter 33.6.1. Innsigelsen må gjøres på nytt.
+-- U23: En ny versjon av fristkravet er et nytt varsel etter 33.6.1. Innsigelsen må gjøres på nytt.
 def u23 := [te 1 3 [paab, kr F 10], bh 2 5 [godkj, .forSent (v361 1) .alle], te 3 7 [kr F 14]]
 #guard (ut (u23.take 2) F).aapne = [v361 1] ∧ (ut u23 F).aapne = []
 
--- U24 (V4): Kravet svarte på forespørselen. Innsigelsen etter 33.6.1 kan ikke gjøres. Uten forespørsel kan den det.
+-- U24: Kravet svarte på forespørselen. Innsigelsen etter 33.6.1 kan ikke gjøres. Uten forespørsel kan den det.
 def u24 (spurt : Bool) := [te 1 3 [paab]] ++ (if spurt then [bh 2 4 [.sporOmDager]] else []) ++
   [te 3 5 [kr F 10], bh 4 6 [godkj, sv F 3 10, .forSent (v361 3) .alle]]
 #guard avvist (u24 true) = [4] ∧ avvist (u24 false) = [] ∧ (ut (u24 false) F).aapne = [v361 3]
@@ -338,5 +338,25 @@ def toKrav := [te 1 1 [paab], teD 2 3 [kr P 300], teD 3 6 [kr P 500], bh 4 8 [go
 #guard (ut toKrav).krav.map (·.1) = some 3 ∧ sum toKrav = 0 ∧ avvist toKrav = []
 -- Et brev som ikke er gyldig, endrer ingenting.
 #guard (ut (m1 ++ [bh 4 9 [.iTide vG .alle, sv P 1 350, sv P 1 360]])) = ut m1
+
+/-! ## Det egenskapene ikke dekker, og valgene (README.md) -/
+
+-- M1: Merket for et dokument fra samme dag som brevet avhenger av hva som kom først i løsningen. Utfallet gjør det ikke.
+def sammeDag (foerst : Bool) := let a := teD 3 10 [kr P 350]; let b := te 2 10 [.trekker P]
+  start 500 ++ if foerst then [a, b] else [b, a]
+#guard merker (sammeDag true) = [] ∧ merker (sammeDag false) = [(3, .post P)] ∧ ut (sammeDag true) = ut (sammeDag false)
+-- M2: To registrerte pakkesvar på 500 hver. Totalentreprenøren godtar det høyeste fra hvert, og summen er 800.
+def pakker := [te 1 3 [paab, kr P 400, kr Q 400], bh 2 4 [godkj], bhD 3 12 [sv P 1 400, sv Q 1 100], bhD 4 16 [sv P 1 100, sv Q 1 400],
+  te 5 18 [godta P 3, godta Q 4]]
+#guard sum pakker = 800
+-- V1: E-posten sier 400 og at varselet kom i tide. Godtar totalentreprenøren bare de 400, står innsigelsen fra 5.10.
+def iTidePaaEpost (us : List U) := start 500 [vG] ++ [bh 2 5 [godkj, .forSent vG .alle], bhD 3 16 [sv P 1 400, .iTide vG .alle], te 4 18 us]
+#guard en (iTidePaaEpost [godta P 3]) = (gir 400, [.iTide vG]) ∧ sum (iTidePaaEpost [godta P 3, godtaInns vG .alle (some 3)]) = 400
+-- V3: Innsigelsen er fra før den nye versjonen. Er den godtatt, er den nye versjonen ubesvart til byggherren svarer.
+def nyVersjonTapt := start 100 [vA] ++ [bh 2 5 [godkj, .forSent vA .alle], te 3 7 [kr P 120 [vA]], te 4 8 [godtaInns vA]]
+#guard sf nyVersjonTapt = none ∧ sf (nyVersjonTapt ++ [bh 5 9 [sv P 3 120]]) = some .tapt
+-- V4: Byggherren tilbyr 30 også om varselet kom for sent. Er det godtatt, gjelder de 30 og ikke 0.
+def tretti := start 100 [vA] ++ [bh 2 5 [godkj, .forSent vA .alle, .svarer P 1 (to vA 30 100)]]
+#guard sum (tretti ++ [te 3 7 [godtaInns vA, godta P 2 [[.forSent vA]]]]) = 30 ∧ sf (tretti ++ [te 3 7 [godtaInns vA]]) = some .tapt
 
 end Standpunkt.Eksempler
