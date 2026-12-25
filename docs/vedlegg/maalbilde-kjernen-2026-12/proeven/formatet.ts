@@ -22,23 +22,44 @@ export interface Sted {
   sak?: { id: ID; betegnelse: string };
 }
 
+/** Et element i en annen sak. */
+export type Annensak = Required<Sted>;
+
 /**
  * Varselhenvisningen, den eneste formen. ID-en følger varselet i alle versjoner og i andre saker, også når
  * datoen rettes (P11). Den samme e-posten brukt etter to bestemmelser er to varsler med hver sin ID (P8).
  */
 export type Varsel = { id: ID; sted: Sted } & (
   /** `gjelder` er grunnen, utgiftene eller arbeidet (P8). En sak kan ha flere varsler etter 33.4, ett for hver grunn. */
-  | { hjemmel: '33.4' | '34.3.3' | '34.4'; gjelder: string }
+  | { hjemmel: '33.4'; gjelder: string; forespurt?: Forespurt }
+  | { hjemmel: '34.3.3' | '34.4'; gjelder: string }
   | { hjemmel: '34.1.3'; gjelder: string; klar_over_utgiftene?: Dato }
   /** Det første svaret på forespørselen: dagene, eller hvorfor de ikke kan beregnes (V4). */
   | { hjemmel: '33.6.2'; svarer_paa: Minst1<Sted> }
   /**
    * `bygger_paa` er varslene etter 33.4 dagene gjaldt. Står bare i et krav som svarer på en forespørsel, når dagene
-   * ble krevd før den. Avhenger av spørsmål 60 i #3462.
+   * ble krevd før den (VS-U150).
    */
   | { hjemmel: '33.6.1'; gjelder?: string; bygger_paa?: Minst1<ID> }
   | { hjemmel: '32.2' | '34.1.2'; gjelder?: string }
 );
+
+/**
+ * Forespørselen som følger varselet fra en avsluttet sak (P20), med ID-ene derfra. Serveren henter den fra den gamle
+ * saken når kravet sendes. Parten skriver den ikke.
+ */
+export interface Forespurt {
+  /** Forespørselen, med datoen totalentreprenøren mottok den. */
+  sted: Sted;
+  /** Det første svaret på den. Mangler det, er forespørselen ikke besvart. */
+  svar?: {
+    /** Varselet etter 33.6.2. */
+    id: ID;
+    sted: Sted;
+    /** Dagene i svaret som bygger på varselet, for hver frist. `krevd_foer` er varselet etter 33.6.1 når de ble krevd før. */
+    dager?: Minst1<{ post: ID; dager: number; krevd_foer?: Varsel }>;
+  };
+}
 
 /** Hvor og når standpunktet først ble gitt (P3, P13). */
 export interface FoerstGitt {
@@ -61,16 +82,25 @@ interface Kravhode extends KanVaereGittFoer {
   varsler?: Minst1<Varsel>;
 }
 
-export type Paaberopelse = Kravhode & { spor: 'forhold'; underkategori: string } & (
+export type Paaberopelse = Kravhode & {
+  spor: 'forhold';
+  underkategori: string;
+  /** Trekket eller godtakelsen som avsluttet saken forholdet tas opp igjen fra (P20). */
+  tar_opp?: Annensak & { ved: 'trekk' | 'godtatt_avslag' };
+} & (
     | { hovedkategori: string; paalegg_mottatt: Dato }
     | { hovedkategori: string; klar_over_forholdet: Dato }
     | { hovedkategori: 'endring'; endringsordre: string }
   );
 
 interface Posthode extends KanVaereGittFoer {
-  /** Følger posten gjennom versjonene. */
+  /** Følger posten gjennom versjonene. En ny sak gir nye ID-er. */
   id: ID;
   varsler?: Minst1<ID>;
+  /** Kravposten eller fristen i den avsluttede saken som denne tar opp igjen. */
+  tar_opp?: Annensak;
+  /** Posten eller avslaget i endringsordren som kravet bestrider (EO-U75). */
+  bestrider?: ID;
 }
 
 export type Vederlagspost = Posthode & {
@@ -78,7 +108,6 @@ export type Vederlagspost = Posthode & {
   beskrivelse: string;
   saerskilt?: 'produktivitet' | 'rigg_og_drift';
   pns?: string;
-  bestrider?: ID;
 } & (
     | { oppgjoersform: 'tilbud'; beloep: number }
     | { oppgjoersform: 'enhetspriser'; anslag?: number }
@@ -96,8 +125,10 @@ export type Fristpost = Posthode & {
   svarte_dager?: Minst1<{ varsel: ID; dager: number }>;
 };
 
-export type Vederlagskrav = Kravhode & { spor: 'vederlag'; poster?: Minst1<Vederlagspost>; trekker?: Minst1<ID> };
-export type Fristkrav = Kravhode & { spor: 'frist'; poster: Minst1<Fristpost>; trekker?: Minst1<ID> };
+/** Postene i endringsordren som en tidligere versjon bestred, og som ikke lenger er bestridt (EO-U76 punkt 1 a). */
+type OmBestridelsen = { bestrider_ikke_lenger?: Minst1<ID> };
+export type Vederlagskrav = Kravhode & OmBestridelsen & { spor: 'vederlag'; poster?: Minst1<Vederlagspost>; trekker?: Minst1<ID> };
+export type Fristkrav = Kravhode & OmBestridelsen & { spor: 'frist'; poster: Minst1<Fristpost>; trekker?: Minst1<ID> };
 export type Krav = Paaberopelse | Vederlagskrav | Fristkrav;
 
 // ── Svaret ──────────────────────────────────────────────────────────────────────────────────
@@ -153,13 +184,41 @@ interface Svarhode {
   regelversjon: number;
 }
 export type Forholdssvar = Svarhode & { spor: 'forhold'; varslingsplikt?: true } & Standpunkt<OmForholdet>;
-export type Vederlagssvar = Svarhode & {
+/**
+ * `maa_godtas` står når svaret godkjenner hele kravet etter at totalentreprenøren har godtatt et annet svar på det
+ * (P12, F4). Brevet sier det. Ingen regel leser det.
+ */
+type OmHeleKravet = { godkjenner_alt?: true; maa_godtas?: never } | { godkjenner_alt: true; maa_godtas: true };
+export type Vederlagssvar = Svarhode & OmHeleKravet & {
   spor: 'vederlag';
-  godkjenner_alt?: true;
   poster: Minst1<Postsvar<OmVederlaget> & { krever_tilbud?: true }>;
 };
-export type Fristsvar = Svarhode & { spor: 'frist'; godkjenner_alt?: true; poster: Minst1<Postsvar<OmDagene>> };
+export type Fristsvar = Svarhode & OmHeleKravet & { spor: 'frist'; poster: Minst1<Postsvar<OmDagene>> };
 export type Svar = Forholdssvar | Vederlagssvar | Fristsvar;
+
+// ── Utfallet i godtakelsen og trekket ───────────────────────────────────────────────────────
+
+/** Det totalentreprenøren godtar for kravposten eller fristen, og det de hadde krevd. Forskjellen er gitt opp. */
+export interface Postutfall {
+  post: ID;
+  krevd: OmVederlaget | OmDagene;
+  /** Byggherren har bedt om et tilbud: Kravposten er ikke gjort opp (OV-U115 punkt 5a). */
+  godtatt: OmVederlaget | OmDagene | Ingenting | { venter_paa: 'tilbud' };
+  /** Varslene innsigelsene som godtas, gjelder. */
+  innsigelser?: Minst1<ID>;
+}
+/**
+ * Det brevet fører til. Utfallsdelen regner det før brevet låses, og teksten og tabellen lages av det.
+ * Ingen regel leser det: Et senere utfall regnes av kravet, svaret og godtakelsen.
+ */
+export interface Utfall {
+  poster?: Minst1<Postutfall>;
+  /** Sammenfallet er betinget til forholdet er avklart (KA-U88 punkt 12). */
+  betinget?: true;
+  /** Kravene som faller bort. */
+  faller_bort?: Minst1<ID>;
+  saken?: 'avsluttet';
+}
 
 // ── Utsagnene ───────────────────────────────────────────────────────────────────────────────
 
@@ -177,13 +236,14 @@ export type Utsagn =
   | (KanVaereGittFoer & { id: ID; art: 'foresporsel'; varsel: Varsel })
   /** Byttet og rettingen av datoen (P11). En rettet dato er det samme varselet, altså samme ID, med ny dato. */
   | { id: ID; art: 'varselbytte'; poster: Minst1<ID>; fra: ID; til: Minst1<Varsel> }
-  | (KanVaereGittFoer & { id: ID; art: 'trekk'; gjelder: ID })
-  | (KanVaereGittFoer & { id: ID; art: 'aksept'; gjelder: ID; regelversjon: number })
+  | (KanVaereGittFoer & { id: ID; art: 'trekk'; gjelder: ID; utfall: Utfall })
+  | (KanVaereGittFoer & { id: ID; art: 'aksept'; gjelder: ID; regelversjon: number; utfall: Utfall })
   | { id: ID; art: 'korrigering'; gjelder: ID; paalegg_mottatt: Dato }
   | { id: ID; art: 'korrigering'; gjelder: ID; klar_over_forholdet: Dato }
   | { id: ID; art: 'kunnskapsdato'; varsel: ID; klar_over_utgiftene: Dato }
   | { id: ID; art: 'innlegg'; gjelder: ID; ber_om_brev?: true }
-  | { id: ID; art: 'endringsordre'; omfatter: ID[]; beskrivelse: string }
+  /** `paalegger_endring` står når ingen av sakene gjelder en endring (EO-U71). */
+  | { id: ID; art: 'endringsordre'; omfatter: ID[]; beskrivelse: string; paalegger_endring?: boolean }
   | Ordrepost
   | { id: ID; art: 'avslag'; gjelder: ID }
   /** `ubesvart` er kravene en endringsordre på papir ikke svarte på (EO-U49 punkt 35). */

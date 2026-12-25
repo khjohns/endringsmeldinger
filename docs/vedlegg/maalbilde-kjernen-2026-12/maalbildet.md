@@ -1,6 +1,8 @@
 # Målbildet for kjernen: utkast
 
-25.12.2026, del 2 av [bestillingen i #3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8072579501). Et utkast. **Ingenting er vedtatt, og ingen produksjonskode er endret.** Bygger på [kartleggingen](kartleggingen.md) og prøvene i [`proeven/`](proeven/).
+25.12.2026, del 2 av [bestillingen i #3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8072579501). Et utkast. **Ingenting er vedtatt, og ingen produksjonskode er endret.** Bygger på [kartleggingen](kartleggingen.md) og prøvene i [`proeven/`](proeven/). Rekkefølgen er rettet etter 59 B, 60 A, 61 A, [prøven av brevene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074012320) og [funnene fra Codex](proeving-av-codex-g3.md).
+
+**Om det nye skal bygges stykke for stykke eller ved siden av, er ikke valgt.** Det svarer [prøven av kjernen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074549028) på. Rekkefølgen under er den som gjelder hvis det bygges stykke for stykke. Innholdet i delene er det samme i begge.
 
 ## Anbefalingen
 
@@ -60,7 +62,7 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 | 6 | 10 dager i svaret på forespørselen, 14 i neste krav. Byggherren sier at dagene kom for sent | Avvises | 10 / 14 tas imot, og 8 / 14 avvises | Likt. Det hører til kontrollen før sending |
 | 7 | Byggherren angrer innsigelsen og sender et nytt svar som godkjenner alt | De må uttrykkelig gi den opp | Sammenfall om 100 med en gang | 1: 480 linjer om innsigelsen faller i begge. 3: det siste svaret er alt den vet |
 | 8 | Totalentreprenøren retter datoen for et varsel til samme dag som kravet, eller dagen etter | Begge tas imot | Samme dag tas imot. Dagen etter avvises | Likt |
-| 9 | Varsel 3.10, trekk 6.10, ny påberopelse 8.10, og krav 9.10 som viser til varselet | Varselet er borte | Det kan brukes | 1: regelen om det som er falt bort, rettes. 3: varslene står i det saken husker |
+| 9 | Varsel 3.10, trekk 6.10, ny sak 8.10, og krav der 9.10 som viser til varselet | Varselet er borte | Det kan brukes, og en forespørsel om det følger med | Likt. Formatet avgjør (59 B). Prøven har forløpet i den samme saken, og økta for modellen retter den |
 | 10 | Sammenfall om 20 dager. Endringsordren gir 15 | Fristen regnes med 20 | 15 | Likt. Egen PR |
 
 **Hva partene merker:** Totalentreprenøren må si hvilke varsler kravet bygger på, og taper et utilsiktet vern når dagene er nye (nr. 6). De vinner at et tidligere varsel ikke går tapt (nr. 9). Byggherren må ta stilling til hvert varsel i hvert svar, og slipper å holde fast ved eller gi opp gamle innsigelser (nr. 7). Begge ser utfallet av brevene alene (nr. 3).
@@ -80,23 +82,26 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 
 ## Rekkefølgen
 
-Hver PR kan merges for seg, og `main` virker hele veien. PR 2–5 bygges etter hverandre, for de rører de samme filene. PR 1, 6 og 7 kan bygges samtidig med dem.
+Hver PR kan merges for seg, og `main` virker hele veien. PR 2–5 bygges etter hverandre, for de rører de samme filene. PR 1, 6 og 7 kan bygges samtidig med dem. PR 9 kommer etter PR 2 og før PR 5.
 
 | PR | Innhold | Sletter | Virker etterpå | Risiko |
 | --- | --- | --- | --- | --- |
-| **1. Utfallsdelen og modellen i CI** | `kjerne/utfall/`, ikke koblet til noe, og alle korte forløp i CI. Modellen har nå kravet om tilbud, V8, S1 og forespørselen etter [svaret på 58](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073696661) | – | Alt som før | Lav |
-| **2. Varslene i kravet** | Varselhenvisningen på hver kravpost, frist og påberopelse, også til et dokument, et tidligere krav og et varsel fra før et trekk, med kontrollen av datoen. «Krevd før forespørselen», og forespørselen for ett varsel etter 33.4. Kravskjemaene. Tema 5, 6, 11, 12 og 13 | Valget etter dato og avvisningene av eldre datoer, om lag 700 linjer | Totalentreprenøren velger varslene. Dokumentene virker fortsatt | **Høy**, størst endring i kravskjemaene |
+| **1. Utfallsdelen, modellen og entydigheten i CI** | `kjerne/utfall/`, ikke koblet til noe, og alle korte forløp i CI. Entydigheten: De samme forløpene lager brevene i dagens kjerne, og CI er rød når to utfall får den samme teksten. En lukket liste har de kjente unntakene, og PR 5 tømmer den. Modellen har nå kravet om tilbud, V8, S1 og forespørselen etter [svaret på 58](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073696661) | – | Alt som før | Lav |
+| **2. Varslene i kravet** | Varselhenvisningen på hver kravpost, frist og påberopelse, også til et dokument, et tidligere krav og et varsel fra før et trekk, med kontrollen av datoen. «Krevd før forespørselen» med varselet dagene bygde på (60 A), og forespørselen for ett varsel etter 33.4. Flere kravposter for nedsatt produktivitet (61 A). Kravskjemaene. Tema 5, 10a, 10b, 11, 12 og 13 | Valget etter dato og avvisningene av eldre datoer, om lag 700 linjer | Totalentreprenøren velger varslene. Dokumentene virker fortsatt | **Høy**, størst endring i kravskjemaene |
 | **3. Dokumentene slutter å virke** | Dokumentet som egen art, med hva det gjelder, og `skriv_hendelse` i basen. Tema 1, 3 og 16 (delen som faller) | Om lag 1 000 linjer i kjernen og 900 i `src/`. Flest tester: 653 blir røde | Bare brev virker. Kravet viser til dokumentet fra PR 2 | **Høy** i antall tester, lav i logikk |
-| **4. Svaret for hver kravpost** | Innsigelsen og tallene for hver kravpost, frist og varsel. «Mangler», og når innsigelsen først ble gitt. Svarskjemaene og tallene i brevet. Tema 8, 9, 10 og 15 | Innsigelsen som følger varselet, og svar bare på varselet i et krav, om lag 1 100 linjer i kjernen og 650 i `src/` | Svaret har vedtakenes form | **Høyest** |
-| **5. Byttet** | Kommandoene, brevet, visningen og serveren leser stillingen. Sammenfallet fryses ikke, bare om svaret godkjente hele kravet. Tema 2a–2e | Den gamle utregningen, inntil 700 linjer, og de gamle formatene | Utfallet er prøvd mot modellen i hver PR | Middels |
-| **6. Fristen etter endringsordren** | EO-U77 i fristtabellen, fullmakten og visningen. Tema 4 | Om lag 40 linjer | Uavhengig av de andre | Lav |
+| **4. Svaret for hver kravpost** | Innsigelsen og tallene for hver kravpost, frist og varsel. «Mangler», og når innsigelsen først ble gitt. Svarskjemaene og tallene i brevet. At begrunnelsen ikke er et svar, i hvert svar. De uklare setningene F2 og F6–F8. Tema 8, 9, 10 og 15 | Innsigelsen som følger varselet, og svar bare på varselet i et krav, om lag 1 100 linjer i kjernen og 650 i `src/` | Svaret har vedtakenes form | **Høyest** |
+| **5. Byttet** | Kommandoene, brevet, visningen og serveren leser stillingen. Sammenfallet fryses ikke, bare om svaret godkjente hele kravet. Godtakelsen og trekket lagrer `utfall`, og teksten lages av det (F1, F4 og F5). Endringsordren frafaller innsigelsen. Tema 2a–2f og 20 | Den gamle utregningen, inntil 700 linjer, og de gamle formatene | Utfallet er prøvd mot modellen i hver PR | Middels |
+| **6. Fristen etter endringsordren** | EO-U77 i fristtabellen, fullmakten og visningen. Bare poster som ikke er erstattet, telles. Ellers får fristen den samme feilen som fullmakten har i dag. Tema 4 | Om lag 40 linjer | Uavhengig av de andre | Lav |
 | **7. Lista og «send som brev»** | Tema 14. Lista kan ikke vises før PR 3 | – | Begge parter ser det som ikke er sendt | Lav |
 | **8. Kort brev, papirordren og flere utsagn i ett brev** | Tema 7, 16 og 17. Kan deles i tre. Papirordren er #3000 | Rettingen av datoer i dagens form | Alle punktene i OV-U150 og VS-U146 er bygd | Middels |
+| **9. Den avsluttede saken og den nye** | Sperren etter et trekk eller et godtatt avslag. Den nye saken med henvisningen, varslene, forespørselen og kravpostene fra den gamle, og en ny art i `koe.relasjonsart`. Tema 3a og 6. Kan deles i to: sperren og den nye saken | Om lag 80 linjer (anslag) | En avsluttet sak er avsluttet, og ingenting går tapt i den nye | Middels. Sperren alene gir 73 av 5 064 røde tester. Skjemaet for den nye saken er ikke prøvd |
 
+- **Sperren i PR 9 kommer ikke før den nye saken kan vise til varslene.** Ellers går de tapt med trekket.
+- **Feilene i dagens kjerne** som ikke kommer av vedtakene om varslene, har egne issues og er ikke med i rekkefølgen ([lista](kartleggingen.md#feil-i-dagens-kjerne-som-ikke-kommer-av-vedtakene-om-varslene)). To bør tas sammen med en PR her: dobbelttellingen i fullmakten med PR 6, og kontrollen av ja eller nei med PR 4, for der skrives svaret om. #3325 rører `poster.ts` og bestridelsen, og bør ikke gå samtidig med PR 5.
 - **Forseringen (tema 18)** er en egen sakstype og hører ikke til rekkefølgen.
 - **Hver PR tar med skjemaet den endrer,** ellers virker ikke `main`. Finpussen av designet kan komme etterpå.
-- **Før den første ekte saken** må PR 1–6 være inne. PR 7 og 8 kan legges til uten migrering, men da mangler skjemaene punkt 5, 7 og 11. Det korte brevet i PR 8 bør likevel med: Uten det kan ikke en feil varseldato rettes.
-- **De lagrede sakene** lages på nytt i PR 2–5, med grunnen i `omstarter.json`.
+- **Før den første ekte saken** må PR 1–6 og 9 være inne. PR 7 og 8 kan legges til uten migrering, men da mangler skjemaene punkt 5, 7 og 11. Det korte brevet i PR 8 bør likevel med: Uten det kan ikke en feil varseldato rettes.
+- **De lagrede sakene** lages på nytt i PR 2–5 og 9, med grunnen i `omstarter.json`.
 - **Rører de samme filene:** PR 6 og PR 2 rører begge `kjerne/spor/frist/utledning.ts`, men ikke de samme funksjonene. Alle kjerne-PR-ene øker versjonene, og `oppdater_kjerne_pr.py` løser det.
 - **#3456 og #3482** bygger det motsatte av VS-U146 punkt 16 og OV-U150 punkt 1 og bør lukkes før PR 2.
 
@@ -119,7 +124,7 @@ Dette endrer ikke utfallet og avgjøres når delen bygges:
 | Når et dokument med flere standpunkter er ute av lista: når det første brevet viser til det, eller når alle er sendt | PR 7 | DO-52 |
 | Om en rettet dato gjelder dokumentet, eller bare varselet rettingen nevner | PR 8 | DO-32, FR-24 |
 | Ordene «avkall» ved trekket og «gjengir enigheten» i endringsordren | PR 5 | BR, spørsmål 1 og 2 |
-| Om byggherren kan si at begrunnelsen ikke er et svar, også i senere svar. Det har ingen følge for dagene | PR 4 | FR, spørsmål 2 |
+| Om brevet med endringsordren sier at en innsigelse er frafalt. Vi anbefaler ja | PR 5 | VE-60, BR-70 |
 
 ## Tekniske valg
 
@@ -128,6 +133,7 @@ Dette endrer ikke utfallet og avgjøres når delen bygges:
 | Dokumentet som egen hendelsestype, eller samme type med et felt | Egen type | Ellers holder det å glemme ett sted. Prisen er en endring i `koe_api.skriv_hendelse` ([formatet](formatet.md#dokumentet-som-egen-art)) |
 | Lean i CI, eller ferdige forløp i repoet | Ferdige forløp lages av Lean når modellen endres, og CI kjører dem. En nattlig jobb lager nye, tilfeldige | Lean er 1,4 GB utpakket, og forløpene kjører på sekunder uten |
 | Rette de fem feilene i utfallet først | Nei | Ingen bruker løsningen, og rettingene slettes i PR 5. Skal noen vise løsningen fram før det, bør de rettes |
+| Hvor entydigheten prøves | PR 1 | Den vokter da hver senere PR. Prisen er at oversettelsen fra modellen til kommandoene må følge med når kravet (PR 2) og svaret (PR 4) får ny form. Prøven tar om lag ett minutt. Lesingen med språkmodeller kjøres bare ved ny ordlyd, og ikke i CI |
 | Navnene i formatet | Avklares før PR 2, fra [lista](formatet.md#navnene) | De blir lagrede kontrakter. Vedtakene, modellen og kjernen bør ha de samme |
 
 ## Ikke kontrollert

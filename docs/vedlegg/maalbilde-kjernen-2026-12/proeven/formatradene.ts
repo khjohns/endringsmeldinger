@@ -1,7 +1,7 @@
 /** Radene i tabeller.md på vedtaksgrenen (SU, RS og GP), som data i formatet. `utfallet` er kolonnen «Utfallet». */
-import type { Fristpost, Hendelse, Krav, OmDagene, OmVederlaget, Postsvar, Varsel, Vederlagspost } from './formatet.ts';
+import type { Fristpost, Hendelse, Krav, OmDagene, OmVederlaget, Postsvar, Utfall, Varsel, Vederlagspost } from './formatet.ts';
 import {
-  annenForm, bhSvarer, bytter, dgr, dokument, enhetspriser, forholdssvar, forSent, frist, fristkrav, fristsvar, hvis, ikkeHindret, krevdFoer,
+  annenForm, avslutter, bhSvarer, bortfalt, bytter, enige, gir, innlegg, maaGodtas, dgr, dokument, enhetspriser, forholdssvar, forSent, frist, fristkrav, fristsvar, hvis, ikkeHindret, krevdFoer,
   justeres, justert, kr, p, paaForm, paalegg, papirordre, post, regning, sa, sier, sted, svarPaaForespoersel, svarte, svikt, TAPT, teGodtar,
   teKrever, tePaaberoper, teTrekker, varsel, vederlagskrav, vederlagssvar, type M,
 } from './formatbyggere.ts';
@@ -24,7 +24,10 @@ const igjen = (id: string, dag: number, erstatter: string, poster: M<Vederlagspo
   teKrever(`b-${id}`, dag, vederlagskrav(id, [V], poster, { erstatter }));
 const svar = (id: string, dag: number, ellers: number, foerst?: number, krav = 'k1') =>
   bhSvarer(`b-${id}`, dag, vederlagssvar(id, krav, post('P1', foerst === undefined ? [] : [hvis(forSent('v1'), kr(foerst))], kr(ellers))));
-const godtar = (dag: number, s: string) => teGodtar(`g-${s}`, dag, s);
+const godtar = (dag: number, s: string, utfall: Utfall) => teGodtar(`g-${s}`, dag, s, utfall);
+const E60 = enige(gir('P1', kr(100), kr(60)));
+/** Hele kravet er godkjent etter en godtakelse. */
+const HELE = bhSvarer('b-s2', 7, maaGodtas(vederlagssvar('s2', 'k1', post('P1', [], kr(100)))));
 const F = teKrever('b1', 1, fristkrav('k1', [varsel('v1', '33.4', sted('b1', 1)), varsel('v2', '33.6.1', sted('b1', 1))], [frist('T1', 100, ['v1', 'v2'])]));
 const regn = teKrever('b1', 1, vederlagskrav('k1', [V, varsel('v4', '34.4', sted('b1', 1), 'graving')], [regning('P1', ['v1', 'v4'])]));
 const avslag = bhSvarer('b2', 5, fristsvar('s1', 'k1', post('T1', [], dgr(0))));
@@ -47,50 +50,54 @@ export const SU: Rad[] = [
   su('SU-03', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100)),
   su('SU-04', 'sammenfall: regningsarbeid', 'vederlag', regn, bhSvarer('b2', 5, vederlagssvar('s1', 'k1', post('P1', [], paaForm('regningsarbeid'), [{ varsel: 'v4', mener: 'for_sent' }])))),
   su('SU-05', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 100, 0)),
-  su('SU-06', 'sammenfall: 0', 'vederlag', K, svar('s1', 5, 100, 0), godtar(6, 's1')),
+  su('SU-06', 'sammenfall: 0', 'vederlag', K, svar('s1', 5, 100, 0), godtar(6, 's1', enige(gir('P1', kr(100), kr(0), 'v1')))),
   su('SU-07', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60)),
-  su('SU-08', 'sammenfall: 60', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1')),
-  su('SU-08a', 'sammenfall: 0', 'frist', F, bhSvarer('b2', 5, fristsvar('s1', 'k1', post('T1', [ikkeHindret], dgr(100)))), godtar(6, 's1')),
-  su('SU-09', 'sammenfall: 40', 'vederlag', teKrever('b1', 1, vederlagskrav('k1', [varsel('v1', '34.1.3', sted('b1', 1), 'fasaden')], [p('P1', 100, ['v1'], { saerskilt: 'produktivitet' })])), svar('s1', 5, 60, 40), godtar(6, 's1')),
-  su('SU-10', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1'), svar('s2', 7, 100)),
-  su('SU-11', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1'), svar('s2', 7, 50)),
-  su('SU-12', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1'), svar('s2', 7, 60)),
+  su('SU-08', 'sammenfall: 60', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1', E60)),
+  su('SU-08a', 'sammenfall: 0', 'frist', F, bhSvarer('b2', 5, fristsvar('s1', 'k1', post('T1', [ikkeHindret], dgr(100)))), godtar(6, 's1', enige(gir('T1', dgr(100), dgr(0))))),
+  su('SU-09', 'sammenfall: 40', 'vederlag', teKrever('b1', 1, vederlagskrav('k1', [varsel('v1', '34.1.3', sted('b1', 1), 'fasaden')], [p('P1', 100, ['v1'], { saerskilt: 'produktivitet' })])), svar('s1', 5, 60, 40), godtar(6, 's1', enige(gir('P1', kr(100), kr(40), 'v1')))),
+  su('SU-10', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1', E60), HELE),
+  su('SU-11', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1', E60), svar('s2', 7, 50)),
+  su('SU-12', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1', E60), svar('s2', 7, 60)),
   su('SU-13', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100), svar('s2', 7, 100)),
-  { ...su('SU-14', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), svar('s2', 7, 50), godtar(8, 's1')), avvises: true },
-  { ...su('SU-15', 'ubesvart', 'vederlag', K, svar('s1', 5, 60), igjen('k2', 6, 'k1'), godtar(8, 's1')), avvises: true },
+  { ...su('SU-14', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), svar('s2', 7, 50), godtar(8, 's1', E60)), avvises: true },
+  { ...su('SU-15', 'ubesvart', 'vederlag', K, svar('s1', 5, 60), igjen('k2', 6, 'k1'), godtar(8, 's1', E60)), avvises: true },
   su('SU-16', 'ubesvart', 'vederlag', K, svar('s1', 5, 100), igjen('k2', 6, 'k1')),
   su('SU-17', 'ubesvart', 'vederlag', K, svar('s1', 5, 100), igjen('k2', 6, 'k1', [p('P1', 100, ['v1']), p('P2', 30, ['v1'])])),
-  su('SU-17a', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1'), igjen('k2', 7, 'k1'), svar('s2', 8, 100, undefined, 'k2')),
+  su('SU-17a', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1', E60), igjen('k2', 7, 'k1'), svar('s2', 8, 100, undefined, 'k2')),
   su('SU-18', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 100, 0), dokument('e1', 'TE', 6, 1, [sa('TE', 'varsel', { hjemmel: '34.1.2' })]), bytter('b3', 6, ['P1'], 'v1', varsel('v2', '34.1.2', sted('e1', 1)))),
   su('SU-19', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100, 0), svar('s2', 7, 100)),
   su('SU-20', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), dokument('e1', 'TE', 7, 6, [sa('TE', 'godtakelse', { spor: 'vederlag' }), sa('TE', 'trekk', { spor: 'vederlag' })])),
   su('SU-21', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100), ordre),
-  { ...su('SU-22', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100), godtar(6, 's1')), avvises: true },
-  su('SU-23', 'ikke noe krav', 'vederlag', K, svar('s1', 5, 100), teTrekker('b3', 7, 'k1')),
-  { ...su('SU-24', 'ikke noe krav', 'frist', F, avslag, teTrekker('b3', 7, 'k1')), merknad: 'Forseringssaken er ikke med i formatet.' },
-  { ...su('SU-25', 'sammenfall: 0', 'frist', F, avslag, godtar(7, 's1')), merknad: 'Som SU-24.' },
+  { ...su('SU-22', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100), godtar(6, 's1', enige(gir('P1', kr(100), kr(100))))), avvises: true },
+  su('SU-23', 'ikke noe krav', 'vederlag', K, svar('s1', 5, 100), teTrekker('b3', 7, 'k1', bortfalt('k1'))),
+  { ...su('SU-24', 'ikke noe krav', 'frist', F, avslag, teTrekker('b3', 7, 'k1', bortfalt('k1'))), merknad: 'Forseringssaken er ikke med i formatet.' },
+  { ...su('SU-25', 'sammenfall: 0', 'frist', F, avslag, godtar(7, 's1', enige(gir('T1', dgr(100), dgr(0))))), merknad: 'Som SU-24.' },
   su('SU-31', 'ubesvart', 'forhold', P),
   su('SU-32', 'godkjent', 'forhold', P, forholdet('s0', 5, 'godkjent')),
   su('SU-33', 'ikke avklart', 'forhold', P, forholdet('s0', 5, 'godkjent', true)),
-  su('SU-34', 'tapt', 'forhold', P, forholdet('s0', 5, 'godkjent', true), godtar(6, 's0')),
+  su('SU-34', 'tapt', 'forhold', P, forholdet('s0', 5, 'godkjent', true), godtar(6, 's0', bortfalt())),
   su('SU-35', 'ikke avklart', 'forhold', P, forholdet('s0', 5, 'avslaatt')),
-  su('SU-36', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt', true), godtar(6, 's0')),
-  su('SU-36a', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0')),
-  su('SU-37', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), nyVersjon(6), godtar(7, 's0')),
+  su('SU-36', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt', true), godtar(6, 's0', avslutter())),
+  su('SU-36a', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter())),
+  su('SU-37', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), nyVersjon(6), godtar(7, 's0', avslutter())),
   su('SU-38', 'frafalt', 'forhold', P, forholdet('s0', 5, 'frafalt')),
-  su('SU-39', 'godkjent', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0'), forholdet('s2', 8, 'godkjent')),
-  su('SU-39a', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0'), forholdet('s2', 8, 'avslaatt')),
-  su('SU-40', 'trukket', 'forhold', P, forholdet('s0', 5, 'godkjent'), teTrekker('b3', 7, 'k0')),
-  { ...su('SU-41', 'godkjent', 'forhold', P, forholdet('s0', 5, 'godkjent'), ordre, teTrekker('b3', 21, 'k0')), avvises: true },
-  su('SU-42', 'trukket', 'forhold', P, forholdet('s0', 5, 'godkjent'), teTrekker('b3', 7, 'k0')),
-  su('SU-43', 'ubesvart', 'forhold', P, forholdet('s0', 5, 'frafalt'), teTrekker('b3', 7, 'k0'), nyPaaberopelse(8)),
+  { ...su('SU-39', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter()), forholdet('s2', 8, 'godkjent')), avvises: true },
+  { id: 'SU-39a', hendelser: [], merknad: 'Utgått i tabellen.' },
+  su('SU-40', 'trukket', 'forhold', P, forholdet('s0', 5, 'godkjent'), teTrekker('b3', 7, 'k0', avslutter())),
+  { ...su('SU-41', 'godkjent', 'forhold', P, forholdet('s0', 5, 'godkjent'), ordre, teTrekker('b3', 21, 'k0', avslutter())), avvises: true },
+  su('SU-42', 'trukket', 'forhold', P, forholdet('s0', 5, 'godkjent'), teTrekker('b3', 7, 'k0', avslutter())),
+  { ...su('SU-43', 'trukket', 'forhold', P, forholdet('s0', 5, 'frafalt'), teTrekker('b3', 7, 'k0', avslutter()), nyPaaberopelse(8)), avvises: true, merknad: 'Den nye saken står i N40.' },
   su('SU-44', 'frafalt', 'forhold', P, forholdet('s0', 5, 'frafalt'), nyVersjon(8)),
   su('SU-45', 'ikke avklart', 'forhold', P, forholdet('s0', 5, 'godkjent'), forholdet('s2', 7, 'avslaatt')),
   su('SU-46', 'ikke avklart', 'forhold', P, forholdet('s0', 5, 'godkjent', true), dokument('e1', 'TE', 6, 1, [sa('TE', 'varsel', { hjemmel: '32.2' })]), bytter('b3', 6, ['k0'], 'v0', varsel('v1', '32.2', sted('e1', 1)))),
+  { ...su('SU-47', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter()), teTrekker('b3', 8, 'k0', avslutter())), avvises: true },
+  { ...su('SU-48', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter()), dokument('e1', 'TE', 7, 1, [sa('TE', 'varsel', { hjemmel: '33.4' })]), innlegg('i1', 'BH', 7, 'k0'), sier('b4', 'TE', 8, { art: 'varsel', ...varsel('v1', '33.4', sted('e1', 1)) })), avvises: true },
+  { id: 'SU-49', hendelser: [P], merknad: 'Den nye saken og henvisningene står i N48.' },
+  { id: 'SU-50', hendelser: [P], merknad: 'Forespørselen som følger varselet, står i N49 og N49b.' },
   ...(['SU-51', 'SU-52', 'SU-53', 'SU-54'] as const).map((id): Rad => ({ id, hendelser: [
     teKrever('b1', 1, paalegg('k0', 1, [V0]), vederlagskrav('k1', [], [p('P1', 100, [])])),
     bhSvarer('b2', 5, forholdssvar('s0', 'k0', id === 'SU-51' || id === 'SU-53' ? 'avslaatt' : 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [], kr(100)))),
-    ...(id === 'SU-53' ? [godtar(6, 's0')] : []),
+    ...(id === 'SU-53' ? [godtar(6, 's0', avslutter('k1'))] : []),
   ], merknad: 'Om sammenfallet er betinget, regnes av de samme svarene.' })),
 ];
 
@@ -113,6 +120,10 @@ const v2f = varsel('v2', '33.4', sted('b0', 1));
 const BEGRUNNET = sier('bb', 'TE', 3, { art: 'varsel', ...svarPaaForespoersel('v4b', sted('bb', 3), sted('bf', 2, 'f1')) });
 const v4b = svarPaaForespoersel('v4b', sted('bb', 3), sted('bf', 2, 'f1'));
 const v4 = svarPaaForespoersel('v4', sted('b1', 3), sted('bf', 2, 'f1'));
+const v2b = varsel('v2b', '33.4', sted('b0', 1), 'vinterarbeid');
+const v6b = har('34.1.3', 'v6b', 'armeringen');
+/** 10 dager i en endringsordre. Den står i EO-saken. */
+const FRIST_I_EO = sier('eo', 'BH', 1, { id: 'o', art: 'endringsordre', omfatter: [], beskrivelse: 'x' }, { id: 'eo-p1', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'T1', dager: 10 }] });
 const prod = { saerskilt: 'produktivitet' } as const;
 
 /** Utfallet er sammenfallet hvis svaret godtas, altså det første leddet for hver post. */
@@ -180,7 +191,7 @@ export const RS: Rad[] = [
   vrad('RS-21', 'tapt', [v5, v8], [regning('P1', ['v5', 'v8'])], post<OmVederlaget>('P1', [hvis(forSent('v5'), TAPT)], paaForm('regningsarbeid'))),
   vrad('RS-22', 'regningsarbeid, begrenset av v6', [v6, v8], [regning('P1', ['v6', 'v8'])], post<OmVederlaget>('P1', [hvis<OmVederlaget>(forSent('v6'), paaForm('regningsarbeid', 'v6'))], paaForm('regningsarbeid'))),
   vrad('RS-23', 'enhetspriser, justert, begrenset av v7', [v7], [justert('P1', 100, ['v7'])], post('P1', [hvis(forSent('v7'), justeres('v7'))], justeres())),
-  { id: 'RS-24', utfallet: 'tapt', spor: 'forhold', hendelser: [P, forholdet('s0', 5, 'godkjent', true), godtar(6, 's0')] },
+  { id: 'RS-24', utfallet: 'tapt', spor: 'forhold', hendelser: [P, forholdet('s0', 5, 'godkjent', true), godtar(6, 's0', bortfalt())] },
   { id: 'RS-25', hendelser: [], merknad: 'Utgått i tabellen.' },
   frad('RS-26', '0 + 5', [v2, v3, har('33.4', 'v2b')], [frist('Overtakelse', 14, ['v2', 'v3']), frist('Delfrist', 5, ['v2b', 'v3'])],
     post('Overtakelse', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v3'), dgr(6))], dgr(14)), post('Delfrist', [], dgr(5))),
@@ -188,6 +199,15 @@ export const RS: Rad[] = [
   vrad('RS-28', 'enhetspriser, begrenset av v6', [v6], [enhetspriser('P1', ['v6'])], post<OmVederlaget>('P1', [hvis<OmVederlaget>(forSent('v6'), paaForm('enhetspriser', 'v6'))], paaForm('enhetspriser'))),
   frad('RS-29', '0', [v2f, varsel('v3', '33.6.1', sted('b1', 4)), v4b], [frist('T1', 14, ['v2', 'v3', 'v4b'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v4b'), dgr(0)), ikkeHindret, hvis(forSent('v3'), dgr(6))], dgr(14))),
   frad('RS-30', '0', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [ikkeHindret], dgr(14))),
+  medFoer(FRIST_I_EO, frad('RS-32', '0', [v2, v3], [frist('T1', 15, ['v2', 'v3'], { bestrider: 'eo-p1' })], post('T1', [hvis(forSent('v2'), dgr(0))], dgr(12)))),
+  frad('RS-33', '8', [v2f, v2b, v4, varsel('v3', '33.6.1', sted('b1', 3))], [frist('T1', 14, ['v2', 'v2b', 'v4', 'v3'], svarte({ varsel: 'v2', dager: 6 }))],
+    post('T1', [hvis(forSent('v4'), { deler: [{ varsel: 'v2', dager: 0 }, { varsel: 'v2b', dager: 8 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 8 }] })),
+  frad('RS-34', '9', [v2f, v2b, v4, varsel('v3', '33.6.1', sted('b1', 3))], [frist('T1', 14, ['v2', 'v2b', 'v4', 'v3'], svarte({ varsel: 'v2', dager: 6 }))],
+    post('T1', [hvis(forSent('v3'), { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 3 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 8 }] })),
+  medFoer(dokument('e1', 'TE', 1, 1, [sa('TE', 'krav', { spor: 'frist' })]), frad('RS-35', '8', [v2f, v2b, krevdFoer('vf', sted('e1', 1), 'v2b'), v4], [frist('T1', 11, ['v2', 'v2b', 'vf', 'v4'], svarte({ varsel: 'v2', dager: 6 }))],
+    post('T1', [hvis(forSent('vf'), { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 2 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 5 }] }))),
+  vrad('RS-36', '0 + 80', [v6, v6b], [p('P1', 120, ['v6'], prod), p('P2', 80, ['v6b'], prod)], post('P1', [], kr(0)), post('P2', [], kr(80))),
+  vrad('RS-37', '40 + 80', [v6, v6b], [p('P1', 120, ['v6'], prod), p('P2', 80, ['v6b'], prod)], post('P1', [hvis(forSent('v6'), kr(40))], kr(120)), post('P2', [], kr(80))),
   vrad('RS-31', 'regningsarbeid', [v7], [justert('P1', 100, ['v7'])], post('P1', [annenForm(paaForm('regningsarbeid')), hvis(forSent('v7'), justeres('v7'))], justeres())),
 ];
 
@@ -199,11 +219,11 @@ export const GP: Rad[] = [
   steg('GP-03', sier('b1', 'TE', 1, { art: 'varsel', ...varsel('v1', '34.1.2', sted('b1', 1)) }), sier('b2', 'BH', 2, { id: 'u2', art: 'svar_paa_varsel', varsel: 'v1', mener: 'for_sent' }), sier('b3', 'BH', 3, { id: 'u3', art: 'svar_paa_varsel', varsel: 'v1' })),
   steg('GP-04', K, svar('s1', 5, 60)),
   steg('GP-05', K, svar('s1', 5, 100)),
-  steg('GP-06', K, svar('s1', 5, 60), godtar(6, 's1')),
+  steg('GP-06', K, svar('s1', 5, 60), godtar(6, 's1', E60)),
   steg('GP-07', K, svar('s1', 5, 60), svar('s2', 7, 50)),
   steg('GP-08', K, svar('s1', 5, 60), igjen('k2', 6, 'k1')),
   steg('GP-09', K, svar('s1', 5, 100), svar('s2', 7, 50)),
-  steg('GP-10', K, teTrekker('b3', 7, 'k1')),
+  steg('GP-10', K, teTrekker('b3', 7, 'k1', bortfalt('k1'))),
   steg('GP-11', K, papirordre('eo', 12, 9, { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }, { id: 'o1', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'Overtakelse', dager: 15 }] })),
   steg('GP-21', P),
   steg('GP-22', P, forholdet('s0', 5, 'godkjent')),
@@ -212,10 +232,10 @@ export const GP: Rad[] = [
   steg('GP-24', P, forholdet('s0', 5, 'frafalt')),
   steg('GP-25', P, forholdet('s0', 5, 'avslaatt'), forholdet('s2', 7, 'godkjent')),
   steg('GP-26', P, nyVersjon(6)),
-  steg('GP-27', P, forholdet('s0', 5, 'avslaatt', true), godtar(6, 's0')),
-  steg('GP-27a', P, forholdet('s0', 5, 'godkjent', true), godtar(6, 's0')),
-  steg('GP-28', tePaaberoper('b1', 1, svikt('k0', 1)), teTrekker('b3', 7, 'k0')),
-  steg('GP-29', P, teTrekker('b3', 7, 'k0'), nyPaaberopelse(8)),
-  steg('GP-30', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0'), forholdet('s2', 8, 'frafalt')),
-  steg('GP-31', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0'), forholdet('s2', 8, 'avslaatt')),
+  steg('GP-27', P, forholdet('s0', 5, 'avslaatt', true), godtar(6, 's0', avslutter())),
+  steg('GP-27a', P, forholdet('s0', 5, 'godkjent', true), godtar(6, 's0', bortfalt())),
+  steg('GP-28', tePaaberoper('b1', 1, svikt('k0', 1)), teTrekker('b3', 7, 'k0', avslutter())),
+  { ...steg('GP-29', P, teTrekker('b3', 7, 'k0', avslutter())), merknad: 'Den nye saken står i N40, N48 og N49.' },
+  { ...steg('GP-30', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter()), forholdet('s2', 8, 'frafalt')), avvises: true },
+  { id: 'GP-31', hendelser: [], merknad: 'Utgått i tabellen.' },
 ];

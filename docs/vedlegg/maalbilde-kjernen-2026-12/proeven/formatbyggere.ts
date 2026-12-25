@@ -2,7 +2,7 @@
 import type {
   Brev, Dokument, Dokumentpunkt, FoerstGitt, Fristkrav, Fristpost, Fristsvar, Forholdssvar, Hendelse, Hjemmel, ID,
   Innsigelse, Krav, Ledd, Merknad, OmDagene, OmForholdet, OmFormen, OmVederlaget, Ingenting, Paaberopelse, Papirordre,
-  Part, Postsvar, Sted, Svar, Utsagn, Varsel, Vederlagskrav, Vederlagspost, Vederlagssvar,
+  Annensak, Forespurt, Part, Postsvar, Postutfall, Sted, Svar, Utfall, Utsagn, Varsel, Vederlagskrav, Vederlagspost, Vederlagssvar,
 } from './formatet.ts';
 
 export type M<T> = [T, ...T[]];
@@ -19,6 +19,12 @@ export const sted = (hendelse: ID, dato: Dag, element?: ID): Sted => ({
 export const iSak = (sak: ID, hendelse: ID, dato: Dag, betegnelse: string): Sted => ({
   hendelse, dato: dag(dato), sak: { id: sak, betegnelse },
 });
+/** Et element i en annen sak, for `tar_opp` og forespørselen. */
+export const elementISak = (sak: ID, hendelse: ID, dato: Dag, element: ID, betegnelse: string): Annensak => ({
+  hendelse, dato: dag(dato), element, sak: { id: sak, betegnelse },
+});
+/** Varselet etter 33.4 fra en avsluttet sak, med forespørselen derfra. */
+export const forespurt = (id: ID, s: Sted, gjelder: string, f: Forespurt): Varsel => ({ id, hjemmel: '33.4', sted: s, gjelder, forespurt: f });
 export const varsel = (
   id: ID, hjemmel: Exclude<Hjemmel, '33.6.2'>, s: Sted, gjelder?: string
 ): Varsel => {
@@ -49,7 +55,7 @@ export const papirordre = (id: ID, naar: Dag, sendt: Dag, ...utsagn: Papirordre[
 
 // Kravet
 const valgt = (varsler: ID[]) => (varsler.length ? { varsler: varsler as M<ID> } : {});
-export const p = (id: ID, beloep: number, varsler: ID[], mer: Partial<Pick<Vederlagspost, 'saerskilt' | 'foerst_gitt' | 'bestrider'>> = {}): Vederlagspost => ({
+export const p = (id: ID, beloep: number, varsler: ID[], mer: Partial<Pick<Vederlagspost, 'saerskilt' | 'foerst_gitt' | 'bestrider' | 'tar_opp'>> = {}): Vederlagspost => ({
   id, betegnelse: id, beskrivelse: id, oppgjoersform: 'tilbud', beloep, ...valgt(varsler), ...mer,
 });
 export const justert = (id: ID, anslag: number, varsler: ID[], mer: Partial<Pick<Vederlagspost, 'saerskilt'>> = {}): Vederlagspost => ({
@@ -61,7 +67,7 @@ export const enhetspriser = (id: ID, varsler: ID[]): Vederlagspost => ({
 export const regning = (id: ID, varsler: ID[], kostnadsoverslag?: number): Vederlagspost => ({
   id, betegnelse: id, beskrivelse: id, oppgjoersform: 'regningsarbeid', ...valgt(varsler), ...(kostnadsoverslag ? { kostnadsoverslag } : {}),
 });
-export const frist = (id: ID, dager: number, varsler: ID[], mer: Partial<Pick<Fristpost, 'foerst_gitt' | 'svarte_dager'>> = {}): Fristpost => ({
+export const frist = (id: ID, dager: number, varsler: ID[], mer: Partial<Pick<Fristpost, 'foerst_gitt' | 'svarte_dager' | 'bestrider' | 'tar_opp'>> = {}): Fristpost => ({
   id, frist: { navn: id }, dager, ...valgt(varsler), ...mer,
 });
 /** Dagene som bygger på varselet det ble spurt om. */
@@ -73,10 +79,10 @@ export const vederlagskrav = (id: ID, varsler: Varsel[], poster: M<Vederlagspost
 export const fristkrav = (id: ID, varsler: Varsel[], poster: M<Fristpost>, mer: Partial<Fristkrav> = {}): Fristkrav => ({
   ...hode(id, varsler), spor: 'frist', poster, ...mer,
 });
-export const paalegg = (id: ID, mottatt: Dag, varsler: Varsel[], mer: Partial<Pick<Paaberopelse, 'erstatter' | 'foerst_gitt'>> = {}): Paaberopelse => ({
+export const paalegg = (id: ID, mottatt: Dag, varsler: Varsel[], mer: Partial<Pick<Paaberopelse, 'erstatter' | 'foerst_gitt' | 'tar_opp'>> = {}): Paaberopelse => ({
   ...hode(id, varsler), spor: 'forhold', hovedkategori: 'endring', underkategori: 'irregulaer_endring', paalegg_mottatt: dag(mottatt), ...mer,
 });
-export const svikt = (id: ID, klarOver: Dag, mer: Partial<Pick<Paaberopelse, 'erstatter' | 'foerst_gitt'>> = {}): Paaberopelse => ({
+export const svikt = (id: ID, klarOver: Dag, mer: Partial<Pick<Paaberopelse, 'erstatter' | 'foerst_gitt' | 'tar_opp'>> = {}): Paaberopelse => ({
   id, spor: 'forhold', hovedkategori: 'svikt', underkategori: 'medvirkning', klar_over_forholdet: dag(klarOver), ...mer,
 });
 
@@ -120,9 +126,18 @@ export const tePaaberoper = (id: ID, naar: Dag, k: Paaberopelse) => brev(id, 'TE
 export const teKrever = (id: ID, naar: Dag, ...krav: M<Krav>) => brev(id, 'TE', naar, { krav });
 export const bhSvarer = (id: ID, naar: Dag, ...svar: M<Svar>) => brev(id, 'BH', naar, { svar });
 export const sier = (id: ID, part: Part, naar: Dag, ...utsagn: M<Utsagn>) => brev(id, part, naar, { utsagn });
-export const teGodtar = (id: ID, naar: Dag, gjelder: ID, mer: { foerst_gitt?: FoerstGitt } = {}) =>
-  sier(id, 'TE', naar, { id: `u-${id}`, art: 'aksept', gjelder, regelversjon: 1, ...mer });
-export const teTrekker = (id: ID, naar: Dag, gjelder: ID) => sier(id, 'TE', naar, { id: `u-${id}`, art: 'trekk', gjelder });
+export const teGodtar = (id: ID, naar: Dag, gjelder: ID, utfall: Utfall, mer: { foerst_gitt?: FoerstGitt } = {}) =>
+  sier(id, 'TE', naar, { id: `u-${id}`, art: 'aksept', gjelder, regelversjon: 1, utfall, ...mer });
+export const teTrekker = (id: ID, naar: Dag, gjelder: ID, utfall: Utfall) => sier(id, 'TE', naar, { id: `u-${id}`, art: 'trekk', gjelder, utfall });
+/** Utfallet for én kravpost eller frist, med varslene innsigelsene som godtas, gjelder. */
+export const gir = (post: ID, krevd: Postutfall['krevd'], godtatt: Postutfall['godtatt'], ...innsigelser: ID[]): Postutfall => ({
+  post, krevd, godtatt, ...(innsigelser.length ? { innsigelser: innsigelser as M<ID> } : {}),
+});
+export const enige = (...poster: M<Postutfall>): Utfall => ({ poster });
+export const bortfalt = (...krav: ID[]): Utfall => (krav.length ? { faller_bort: krav as M<ID> } : {});
+export const avslutter = (...krav: ID[]): Utfall => ({ ...bortfalt(...krav), saken: 'avsluttet' });
+/** Hele kravet er godkjent, etter at totalentreprenøren har godtatt et annet svar på det (P12). */
+export const maaGodtas = <S extends Vederlagssvar | Fristsvar>(s: S): S => ({ ...s, godkjenner_alt: true, maa_godtas: true });
 export const innlegg = (id: ID, part: Part, naar: Dag, gjelder: ID, ber = false) =>
   sier(id, part, naar, { id: `u-${id}`, art: 'innlegg', gjelder, ...(ber ? { ber_om_brev: true as const } : {}) });
 export const bytter = (id: ID, naar: Dag, poster: M<ID>, fra: ID, ...til: M<Varsel>) =>
