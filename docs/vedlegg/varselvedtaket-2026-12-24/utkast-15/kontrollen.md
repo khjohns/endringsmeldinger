@@ -20,12 +20,29 @@ Forløpene og fasiten ble pushet før teksten ble prøvd (`0f1e685`), og de nye 
 | 1, `120f9fe` | A (Claude) | 41 | 0 | 7 | 5 |
 | 1 | B (Claude) | 41 | 1 (N13 b) | 9 | 5 |
 | 2, `0bc7006` | C (Claude) | 48 | 1 (N13 b) | 8 | 3 |
-| 2 | D (Codex gpt-6.3-astra) | 48 | Ikke rettet mot fasiten ennå | – | – |
+| 2 | D (Codex gpt-6.3-astra) | 45, og 8 av dem på nytt | 0 | 6 | 5 |
 
 Utkast 14 hadde 0–1 feil, 8–13 usikre av 59–73 forløp og 5–6 motstrider i de fulle rundene. Forløpene er ikke de samme, så tallene kan bare sammenlignes grovt.
 
 - **N13 b:** B og C svarte at totalentreprenøren ikke trenger å godta når byggherren frafaller innsigelsen. Punkt 12 sier det nå uttrykkelig.
 - Alle de usikre stedene hos C er rettet etterpå, i «Felles» og punkt 2, 7, 10, 12, 13, 15 og 17 og under tabellen. **De rettede setningene er ikke prøvd på en ny Claude-leser.**
+
+### Svarene fra Codex, rettet mot fasiten
+
+Codex svarte på alle forløpene ut fra `c2ff705`, og på N5, N7, N8, N20, N24, F25, F36 og F73 på nytt ut fra `0bc7006`. For de åtte gjelder det siste svaret. **Ingen svar var feil.** «Mangler» er delspørsmål der Codex ikke fant svaret i teksten.
+
+| Forløp | Codex | Utfallet |
+| --- | --- | --- |
+| N8 d og F36 a | Usikker: Kan et brev som varslet etter én bestemmelse, brukes etter en annen? | Ulikt utfall. Rettet i 8 og 9 |
+| N16 b | Usikker: Er innsigelsen fra e-posten ny når BH har svart uten den? | Ulikt utfall. Rettet i 13 |
+| N25 | Usikker: 2, 11 og 17 viser til ulike måter å rette datoen på | Ulikt utfall. Rettet i 2, 11 og 17 |
+| F24 c | Usikker: Gjelder innsigelsen den nye kravposten? | Ulikt utfall. Rettet i 12 |
+| F77 a | Usikker: Kan TE vise til et varsel fra en annen? | Ulikt utfall. Rettet i 14 |
+| F13 b | Mangler: Hvor fordeles dagene? | Sto ikke i `c2ff705`. Står i 2 nå |
+| N14 e | Mangler: Er BH bundet av de 400? | Ikke et hull. Partene avgjør det |
+| N20 | Mangler: Må BH godkjenne alle dagene når ingen innsigelse fører fram? | Ikke et hull. BH velger selv. Rekkefølgen står nå i 15 |
+
+De fem motstridene er 12 mot 16, 15 mot 16, 15 mot V8, 11 mot 17 og 8 mot 9. Alle er rettet: 12 og 15 gjelder nå svaret på kravet, og V8 er unntatt i 15.
 
 Svarene fra Codex står i [8067627016](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067627016) og [8067627216](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067627216).
 
