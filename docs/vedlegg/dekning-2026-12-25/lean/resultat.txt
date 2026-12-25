@@ -1,0 +1,22 @@
+D1a ett tall, 10: forhold Streng.Forhold.godkjent, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 10)), uten forutsetninger some 10, sum 0, fristen none
+D1b ett tall, 0: forhold Streng.Forhold.godkjent, sammenfall none, uten forutsetninger none, sum 0, fristen none
+D1c to tall uten forutsetning: forhold Streng.Forhold.godkjent, sammenfall none, uten forutsetninger none, sum 0, fristen none
+D1d TE godtar D1c: forhold Streng.Forhold.godkjent, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 0)), uten forutsetninger some 0, sum 0, fristen none
+D2a forholdet godkjent, P1: forhold Streng.Forhold.godkjent, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 300000)), uten forutsetninger some 300000, sum 300000, fristen none
+D2b forholdet avslått, D1: forhold Streng.Forhold.avslaatt, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 14)), uten forutsetninger none, sum 0, fristen none
+D3a før frafallet: forhold Streng.Forhold.avslaatt, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 600000)), uten forutsetninger none, sum 0, fristen none
+D3b etter frafallet: forhold Streng.Forhold.godkjent, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 600000)), uten forutsetninger some 600000, sum 600000, fristen none
+D4a før ordren: forhold Streng.Forhold.ubesvart, sammenfall none, uten forutsetninger none, sum 0, fristen none
+D4b ordren er sendt: forhold Streng.Forhold.ubesvart, sammenfall none, uten forutsetninger none, sum 0, fristen none
+D4c dagene: forhold Streng.Forhold.ubesvart, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 10)), uten forutsetninger none, sum 0, fristen some 10
+D6a godtakelsen skrevet før det nye svaret: forhold Streng.Forhold.godkjent, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 350000)), uten forutsetninger some 350000, sum 350000, fristen none
+D6b svaret skrevet mot forrige krav: forhold Streng.Forhold.godkjent, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 400000)), uten forutsetninger some 400000, sum 400000, fristen none
+V4: forhold Streng.Forhold.godkjent, sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 10)), uten forutsetninger none, sum 0, fristen none
+Alle bevisene E1–E12 holder med hindringen
+svaret: åpne [101], sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 10)), uten forutsetninger none
+TE godtar at det ikke var en hindring: åpne [], sammenfall some (Streng.Resultat.tapt), uten forutsetninger none
+TE godtar 10 hvis hindret: åpne [101], sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 10)), uten forutsetninger none
+... og BH frafaller: åpne [], sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 10)), uten forutsetninger some 10
+ny versjon, 12 dager: åpne [], sammenfall none, uten forutsetninger none
+fire lag: åpne [11, 13, 101], sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 10)), uten forutsetninger none
+fire lag, varselet og hindringen frafalt, TE godtar 6: åpne [], sammenfall some (Streng.Resultat.gir (Streng.Oppgjoer.sum 6)), uten forutsetninger some 6
