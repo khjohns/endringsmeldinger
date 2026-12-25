@@ -1,10 +1,10 @@
 # Fasiten
 
-Til [utkast 14](fire-vedtak.md) i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Skrevet fra kildene **før** teksten ble skrevet. F1–F41 er fra utkast 13. Bare F17 c, F28, F29 e og F41 er endret, etter [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062134790). F42–F59 er nye. Teksten gjelder ved motstrid. Forløpene står i [forloep.md](forloep.md), og testene viser til ID-en. Beløpene er i tusen kroner.
+Til [utkast 14](fire-vedtak.md) i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Skrevet fra kildene **før** teksten ble skrevet. F1–F41 er fra utkast 13. Bare F17 c, F28, F29 e og F41 er endret, etter [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062134790). F42–F59 er nye. F60–F73 er skrevet etter [dekningen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8062199219) («D»), før teksten ble rettet etter den. Teksten gjelder ved motstrid. Forløpene står i [forloep.md](forloep.md), og testene viser til ID-en. Beløpene er i tusen kroner.
 
 «S1»–«S24» er svarene fra oppdragsgiver 25.12: [1–8](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059121703), [9–12](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059754080), [13, 15 og 16](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060428089), [17–19](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060698258), [20–22](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060887845) og [23–24](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061040943). A, B, C, N og T er funnene i [8059235193](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059235193), [8059365325](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059365325) og [8060780872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060780872). «R» er reglene i [8049952802](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8049952802). «S26»–«S28» er svarene i [8061634613](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061634613). «S29» er [spørsmål 29](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061748988), besvart med A. «Q1»–«Q7» er de sju punktene i regelen i bestillingen, og «U» er radene under «Avgjort fra kildene» samme sted. «K» er funnene i [kontrollen av Codex-sparringen](https://github.com/khjohns/endringsmeldinger/blob/4e78888/docs/vedlegg/kontroll-utkast-13-2026-12-25/codex-funnene.md).
 
-**Spørsmål 30 er ikke besvart.** Fasiten følger A. Svarene som blir annerledes ved B, er merket [30] og står under tabellen.
+**Spørsmål 30–34 er ikke besvart.** Fasiten følger A. Svarene som blir annerledes ved B, er merket med nummeret og står under tabellen.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
@@ -67,11 +67,29 @@ Til [utkast 14](fire-vedtak.md) i [#3462](https://github.com/khjohns/endringsmel
 | F57 [30] | a) Nei. b) 40, ikke godtatt. TE må også godta beløpet. c) Ja. Nei | U17, U18, U8c, A2 |
 | F58 | Ja | 8060780872 (utvidelsen av modellen), U20 |
 | F59 | Nei. Trekket gjelder hele kravet og er sendt en senere dag | S28, S1 |
+| F60 [31] | a) 14 dager, sammenfall, ikke i en endringsordre ennå. b) 300 hvis forholdet gir rett til vederlag. Nei, heller ikke når TE godtar dem | Spørsmål 31 A, D2, NS 8407 punkt 33.3 |
+| F61 [32] | a) 120, ikke godtatt. Summen er 0. De 600 gjelder ikke lenger. b) Godta de 120 | Spørsmål 32 A, D3 |
+| F62 [33] | a) Ja. b) Nei. BH svarer på varselet i sak 2 | Spørsmål 33 A, D5, GR-U40 punkt 10 |
+| F63 [34] | a) Nei. b) Nei | Spørsmål 34 A, D15 |
+| F64 | a) Ja, av endringsordren. b) Nei. De er med i summen av endringsordrene | D4, EO-U49 punkt 15, 19 og 69, MM-U45 punkt 5 og 8 |
+| F65 | Godtakelsen blir ikke sendt. 350, ikke godtatt | D6, KA-U88 punkt 7 og 8 |
+| F66 | a) Nei. Den er dokumentasjon til svaret er godkjent. b) Nei | D7, OV-U123 punkt 6 |
+| F67 | Ja | D8, KA-U92 |
+| F68 | Nei | D9, OV-U89 punkt 1, 2, 5 og 9 |
+| F69 | a) Ja. b) Da TE ble klar over forholdet | D10, GR-U11 |
+| F70 | Nei, og nei. At brevet ikke er et svar, vises bare | D11, VS-U95 |
+| F71 | TE sier det i et brev. Et kort brev er nok. Utfallet er uendret til BH har svart på varselet | D12, S15 |
+| F72 | Nei | D14, KA-U51 punkt 7 |
+| F73 | a) De sier at varselet mangler, og skriver hvorfor. b) Nei | D16, VS-U96 punkt 29 |
 
-## Svarene som endres hvis svaret på spørsmål 30 blir B
+## Svarene som endres hvis svaret på spørsmål 30–34 blir B
 
 | ID | Svaret ved B |
 | --- | --- |
 | F41 | BH må svare på P1 på nytt. Godkjenner de 100, er det sammenfall |
 | F42 b og e | BH må sende et nytt svar med beløpet. Er det 400, må TE godta på nytt |
 | F45 c, F47 c, F48 b og F57 c | BH må sende et nytt svar. Godkjenner de hele kravet, er det sammenfall. Ellers må TE godta på nytt |
+| F60 | BH kan ikke dele svaret på forholdet. Avslår de det, er de 14 dagene bare godkjent hvis forholdet gir rett |
+| F61 | De 600 er godtatt uten forutsetning og med i summen til BH sender et nytt svar |
+| F62 a | Nei. Bare et varsel etter 32.2 kan stå i en annen sak |
+| F63 | Avhenger av hvilke grupper oppdragsgiver tar med |

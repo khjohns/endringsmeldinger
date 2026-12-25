@@ -1,6 +1,6 @@
 # Forløpene leserne svarer på
 
-Til utkast 14 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md), som er pushet før teksten ble skrevet. F1–F41 er fra utkast 13. F17 og F28 er utvidet, og F42–F59 er nye.
+Til utkast 14 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md), som er pushet før teksten ble skrevet. F1–F41 er fra utkast 13. F17 og F28 er utvidet, F42–F59 er nye, og F60–F73 kommer fra [dekningen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8062199219) og er pushet før teksten ble rettet etter den.
 
 TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. Brevene er sendt fra løsningen når det ikke står noe annet. «Registrerer» betyr at parten legger inn noe som er sendt eller sagt utenfor løsningen, etterpå. Datoen er dagen det ble sendt. Forholdet er godkjent i et brev, og BH har ingen innsigelser mot varslene, når det ikke står noe annet. Kontrakten er NS 8407 uten endringer.
 
@@ -75,6 +75,23 @@ TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. Brev
 - **F57. Full godkjenning og en innsigelse.** TE krever 100 (34.1.3). BH svarer at varselet kom for sent, 40 hvis det kom for sent og 100 hvis det kom i tide. a) Er det sammenfall? b) TE godtar innsigelsen, men sier ikke noe om beløpet. Hva er utfallet? c) BH frafaller i stedet innsigelsen i et kort brev. Er det sammenfall, og må TE godta?
 - **F58. Forholdet er en endringsordre.** TE påberoper en endringsordre og krever 80. BH har ikke svart på forholdet, og svarer 80 på kravet. Er de 80 med i summen?
 - **F59. Et trekk på flere kravposter.** TE trekker hele vederlagskravet i et brev 8.3. TE registrerer så en e-post fra 6.3 med et krav på 70 for en kravpost P9, som ikke har vært nevnt i noe brev. Får den merket?
+
+## Fra dekningen av kontrakten
+
+- **F60. Force majeure.** TE påberoper et offentlig påbud som byggherrens risiko, og krever 14 dager og 300. BH mener at det er force majeure (33.3), som gir rett til dager, men ikke til vederlag. BH godkjenner forholdet for frist og de 14 dagene. For vederlag avslår de forholdet, men sier 300 hvis det gir rett. a) Hva er utfallet for dagene? b) Hva er utfallet for de 300, og er de med i summen hvis TE godtar dem?
+- **F61. Frafalt pålegg og beløpene.** TE krever 600 for hele arbeidet. BH avslår forholdet, men sier 600 hvis det gir rett. TE godtar de 600. BH frafaller så pålegget når en femdel er utført, og oppgir i brevet 120 for det som er utført. a) Hva er utfallet, og hva er summen? b) Hva må TE gjøre for at de 120 skal være med i summen?
+- **F62. Et varsel i en annen sak.** TE varslet om forholdet (33.4) i et brev 3.10 i sak 1. BH svarte der at varselet kom for sent. TE starter sak 2 den 12.10 og krever 20 dager. a) Kan kravet i sak 2 bygge på varselet fra 3.10? b) Gjelder innsigelsen fra sak 1 i sak 2?
+- **F63. Andre meldinger.** TE sender 5.1 et innlegg om en feil i en tegning (24.2.2). BH svarer i et innlegg at tegningen står. a) Er svaret et avslag på forholdet i utfallet? b) Leser løsningen innleggene?
+- **F64. Endringsordren er også et svar.** TE krever 500. BH har svart 400 på kravet, men ikke svart på forholdet. BH sender så en endringsordre som omfatter saken, med 400 for kravet. a) Er forholdet besvart? b) Er de 400 med i sakens sum?
+- **F65. To brev krysser hverandre.** BH svarer 400 den 5.10. TE fyller ut at de godtar svaret av 5.10. Før TE sender, kommer et nytt svar fra BH på 350. Hva skjer når TE sender, og hva er utfallet?
+- **F66. Fullmakten.** Prosjektlederen hos BH registrerer en e-post der de godkjente 400. Svaret er ikke godkjent etter fullmakten hos BH ennå. a) Får e-posten merket? b) Kan TE godta de 400 nå?
+- **F67. Avslaget etter en ny påberopelse.** BH avslår forholdet 5.10. TE påberoper det på nytt 8.10. Kan TE godta avslaget fra 5.10 den 10.10?
+- **F68. Rigg og drift i byggherrens kontrakt.** Kontrakten har byggherrens konkurransegrunnlag. TE krever 200 for rigg og drift. Spør løsningen BH om et varsel etter 34.1.3 for kravet?
+- **F69. Et gebyr.** Et offentlig gebyr øker 1.10 (26.3). a) Må TE varsle etter 32.2? b) Hva regnes fristen fra?
+- **F70. En begrunnelse som ikke er et svar.** TE svarer på forespørselen (33.6.2) at dagene ikke kan beregnes ennå, og krever 10 dager senere. BH sier at brevet ikke var et svar på forespørselen, og godkjenner 10 dager. Er kravet på dager tapt hvis BH har rett, og har de 10 dagene en forutsetning?
+- **F71. Et eldre varsel om pålegget.** BH sier 25.10 at varselet etter 32.2 kom for sent. TE registrerer en e-post fra 18.10 der de varslet. Hvordan kan påberopelsen bygge på den, og hva er utfallet før BH har svart?
+- **F72. Å trekke en påberopelse byggherren har godkjent.** BH har godkjent et pålegg som en endring. Kan TE trekke påberopelsen?
+- **F73. Formen.** TE varslet på e-post. BH mener at e-posten ikke har formen kontrakten krever. a) Hvordan sier de det? b) Avgjør løsningen om formen var riktig?
 
 ## De ti forløpene fra sammenligningen av modellene
 
