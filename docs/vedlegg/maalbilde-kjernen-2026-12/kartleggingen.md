@@ -2,6 +2,8 @@
 
 25.12.2026, del 1 av [bestillingen i #3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8072579501). Kjernen er lest på `d981b8d`, vedtakene på `633c43e` (VS-U146, OV-U150, EO-U77, KA-U94–KA-U96, VS-U147 og VS-U148) og modellen på `40e0833`, og sjekket mot `c59effc`. Rettet 25.12 etter 59 B, 60 A og 61 A (`b984de4`), [prøven av brevene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074012320) og [funnene fra Codex](proeving-av-codex-g3.md). Ingen kode er endret.
 
+> **Merknad 25.12:** Tema 11 og radene om vernet (FR-10 til FR-12, FR-30, FR-31, FR-40 og SV-23) er erstattet av 67 B, 68 A og 71 B: Løsningen hindrer ikke innsigelsene etter punkt 33.6.1 og 33.6.2. PR-numrene i kartleggingen er erstattet av [byggestegene](byggestegene.md). Det som gjelder for formatet, står i [formatet](formatet.md).
+
 ## Kort
 
 - **Grunnmuren står.** Krav, svar og godtakelse gjelder alt hele kravet, det nyeste erstatter det forrige, og tallene regnes i rekkefølgen i punkt 15. For brev sendt fra løsningen er utfallet feil i seks tilfeller (tema 2 under).
@@ -134,7 +136,7 @@ Besvart av orkestratoren som arbeidsvalg, og ikke av oppdragsgiver ([svarene med
 | S8 | Beskrivelsen av justeringen får ikke noe felt nå | FM-58, BR-58 |
 | S9 | En sak endringsordren omfatter, viser bare fristen etter endringsordrene | SV-19 |
 
-De små spørsmålene om skjemaene og brevet står i [målbildet](maalbildet.md#arbeid-for-skjemaene-og-brevet). SK-12 og VS-U93 punkt 5 strider mot de nye vedtakene og tas i vedtaks-PR-en (#3501).
+De små spørsmålene om skjemaene og brevet står i [målbildet](spoersmaal-til-oppdragsgiver.md). SK-12 og VS-U93 punkt 5 strider mot de nye vedtakene og tas i vedtaks-PR-en (#3501).
 
 ## Hvordan det er gjort
 

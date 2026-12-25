@@ -150,7 +150,7 @@ def main():
         ):
             sti = HER.parent / fil
             tekst = sti.read_text()
-            ny, n = re.subn(f'(<!-- {merke} -->\n).*?(\n<!-- /{merke} -->)', lambda m: m[1] + '\n' + '\n'.join(nytt).rstrip() + '\n' + m[2], tekst, flags=re.S)
+            ny, n = re.subn(f'(<!-- {merke} -->).*?(<!-- /{merke} -->)', lambda m: m[1] + '\n\n' + '\n'.join(nytt).rstrip() + '\n\n' + m[2], tekst, flags=re.S)
             assert n == 1, (fil, merke)
             sti.write_text(ny)
 
