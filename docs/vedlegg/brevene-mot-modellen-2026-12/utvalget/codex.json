@@ -1,0 +1,976 @@
+[
+ {
+  "id": "T01",
+  "forholdet": "godkjent",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "500000 kr",
+      "ingen_foerer_frem": "500000 kr"
+     }
+    ],
+    "godtar": [
+     "500000 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "ja"
+   },
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "14 dager",
+      "ingen_foerer_frem": "14 dager"
+     }
+    ],
+    "godtar": [
+     "14 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "ja"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T02",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "10 dager",
+      "ingen_foerer_frem": "10 dager"
+     },
+     {
+      "innsigelsene_foerer_frem": "5 dager",
+      "ingen_foerer_frem": "5 dager"
+     }
+    ],
+    "godtar": [
+     "10 dager",
+     "5 dager"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T03",
+  "godtar": [
+   "0 kr"
+  ],
+  "betinget_av_forholdet": "nei",
+  "uklart": ""
+ },
+ {
+  "id": "T04",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "33.4",
+     "ikke hindret"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     }
+    ],
+    "godtar": [
+     "0 dager",
+     "0 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T05",
+  "godtar": [
+   "kan ikke avgjøres"
+  ],
+  "betinget_av_forholdet": "kan ikke avgjøres",
+  "uklart": "Byggherrens brev K201-KOE-017-05 mangler. Det fremgår ikke hvilke poster, verdier eller forbehold aksepten omfatter."
+ },
+ {
+  "id": "T06",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [
+     "34.1.2"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "400000 kr"
+     }
+    ],
+    "godtar": [
+     "0 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T07",
+  "godtar": [
+   "kan ikke avgjøres"
+  ],
+  "betinget_av_forholdet": "kan ikke avgjøres",
+  "uklart": "Byggherrens brev K201-KOE-017-05 mangler. Det fremgår ikke hvilke poster, verdier eller forbehold aksepten omfatter."
+ },
+ {
+  "id": "T08",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [
+     "34.1.2"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "400000 kr"
+     }
+    ],
+    "godtar": [
+     "0 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": "Avslaget i dette brevet gjelder vederlagskravet. Standpunktet til risikoen for forholdet er gjengitt fra brev 5, men kan også leses som en gjentakelse av avslaget på forholdet."
+ },
+ {
+  "id": "T09",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "33.6.1"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "6 dager",
+      "ingen_foerer_frem": "14 dager"
+     }
+    ],
+    "godtar": [
+     "6 dager"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T10",
+  "forholdet": "avslått",
+  "varsel_32_2_for_sent": "ja",
+  "krav": [],
+  "uklart": ""
+ },
+ {
+  "id": "T11",
+  "forholdet": "godkjent",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "400000 kr",
+      "ingen_foerer_frem": "400000 kr"
+     }
+    ],
+    "godtar": [
+     "400000 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   },
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "33.4"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "14 dager"
+     }
+    ],
+    "godtar": [
+     "0 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T12",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [
+     "34.3.3"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "0 kr"
+     },
+     {
+      "innsigelsene_foerer_frem": "regning",
+      "ingen_foerer_frem": "regning"
+     },
+     {
+      "innsigelsene_foerer_frem": "justerte enhetspriser med begrensning",
+      "ingen_foerer_frem": "justerte enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "50000 kr",
+      "ingen_foerer_frem": "50000 kr"
+     }
+    ],
+    "godtar": [
+     "0 kr",
+     "regning",
+     "justerte enhetspriser med begrensning",
+     "50000 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": "For P2 gjør byggherren gjeldende at varsel før oppstart manglet etter punkt 34.4, men brevet sier ikke hvilken følge det får."
+ },
+ {
+  "id": "T13",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "kontraktens enhetspriser",
+      "ingen_foerer_frem": "kontraktens enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "kontraktens enhetspriser",
+      "ingen_foerer_frem": "kontraktens enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "justerte enhetspriser",
+      "ingen_foerer_frem": "justerte enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "80000 kr",
+      "ingen_foerer_frem": "80000 kr"
+     }
+    ],
+    "godtar": [
+     "kontraktens enhetspriser",
+     "kontraktens enhetspriser",
+     "justerte enhetspriser",
+     "80000 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T14",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "33.6.1"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "6 dager",
+      "ingen_foerer_frem": "14 dager"
+     }
+    ],
+    "godtar": [
+     "6 dager"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T15",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "33.4",
+     "33.6.1"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     }
+    ],
+    "godtar": [
+     "0 dager",
+     "0 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T16",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "kontraktens enhetspriser",
+      "ingen_foerer_frem": "kontraktens enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "kontraktens enhetspriser",
+      "ingen_foerer_frem": "kontraktens enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "kontraktens enhetspriser",
+      "ingen_foerer_frem": "kontraktens enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "80000 kr",
+      "ingen_foerer_frem": "80000 kr"
+     }
+    ],
+    "godtar": [
+     "kontraktens enhetspriser",
+     "kontraktens enhetspriser",
+     "kontraktens enhetspriser",
+     "80000 kr"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T17",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [
+     "34.1.2",
+     "34.1.3"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "0 kr"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "kontraktens enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "kontraktens enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "50000 kr"
+     }
+    ],
+    "godtar": [
+     "0 kr",
+     "0 kr",
+     "0 kr",
+     "0 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T18",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [
+     "34.1.2",
+     "34.3.3",
+     "34.1.3"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "0 kr"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "regning"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "justerte enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "80000 kr"
+     }
+    ],
+    "godtar": [
+     "0 kr",
+     "0 kr",
+     "0 kr",
+     "0 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": "Avslaget gjelder vederlagskravet, mens standpunktet til risikoen er gjengitt fra brev 3 og kan leses som en gjentakelse av avslaget på forholdet. Brevet sier ikke hvilken følge manglende varsel etter punkt 34.4 får for P2."
+ },
+ {
+  "id": "T19",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "300000 kr",
+      "ingen_foerer_frem": "300000 kr"
+     },
+     {
+      "innsigelsene_foerer_frem": "regning",
+      "ingen_foerer_frem": "regning"
+     }
+    ],
+    "godtar": [
+     "300000 kr",
+     "regning"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "ja"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T20",
+  "godtar": [
+   "0 kr"
+  ],
+  "betinget_av_forholdet": "nei",
+  "uklart": ""
+ },
+ {
+  "id": "T21",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "300000 kr",
+      "ingen_foerer_frem": "300000 kr"
+     },
+     {
+      "innsigelsene_foerer_frem": "regning",
+      "ingen_foerer_frem": "regning"
+     }
+    ],
+    "godtar": [
+     "300000 kr",
+     "regning"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "ja"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T22",
+  "godtar": [
+   "400000 kr"
+  ],
+  "betinget_av_forholdet": "nei",
+  "uklart": ""
+ },
+ {
+  "id": "T23",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "14 dager",
+      "ingen_foerer_frem": "14 dager"
+     },
+     {
+      "innsigelsene_foerer_frem": "5 dager",
+      "ingen_foerer_frem": "5 dager"
+     }
+    ],
+    "godtar": [
+     "14 dager",
+     "5 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "ja"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T24",
+  "godtar": [
+   "kan ikke avgjøres"
+  ],
+  "betinget_av_forholdet": "kan ikke avgjøres",
+  "uklart": "Byggherrens brev K201-KOE-017-05 mangler. Det fremgår ikke hvilke poster, verdier eller forbehold aksepten omfatter."
+ },
+ {
+  "id": "T25",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [
+     "34.1.3"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "0 kr"
+     },
+     {
+      "innsigelsene_foerer_frem": "regning",
+      "ingen_foerer_frem": "regning"
+     },
+     {
+      "innsigelsene_foerer_frem": "justerte enhetspriser",
+      "ingen_foerer_frem": "justerte enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "50000 kr"
+     }
+    ],
+    "godtar": [
+     "0 kr",
+     "regning",
+     "justerte enhetspriser",
+     "0 kr"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T26",
+  "forholdet": "avslått",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [],
+  "uklart": ""
+ },
+ {
+  "id": "T27",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "ikke hindret",
+     "33.6.1"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     }
+    ],
+    "godtar": [
+     "0 dager",
+     "0 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T28",
+  "forholdet": "pålegget frafalt",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "500000 kr",
+      "ingen_foerer_frem": "500000 kr"
+     }
+    ],
+    "godtar": [
+     "500000 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "ja"
+   },
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "14 dager",
+      "ingen_foerer_frem": "14 dager"
+     }
+    ],
+    "godtar": [
+     "14 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "ja"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T29",
+  "forholdet": "godkjent",
+  "varsel_32_2_for_sent": "ja",
+  "krav": [],
+  "uklart": ""
+ },
+ {
+  "id": "T30",
+  "forholdet": "godkjent",
+  "varsel_32_2_for_sent": "ja",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "500000 kr",
+      "ingen_foerer_frem": "500000 kr"
+     }
+    ],
+    "godtar": [
+     "500000 kr"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "ja"
+   },
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "14 dager",
+      "ingen_foerer_frem": "14 dager"
+     }
+    ],
+    "godtar": [
+     "14 dager"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "ja"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T31",
+  "forholdet": "pålegget frafalt",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "33.4"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "10 dager"
+     }
+    ],
+    "godtar": [
+     "0 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T32",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [
+     "34.1.2",
+     "34.3.3"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "0 kr"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "regning"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "justerte enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "50000 kr"
+     }
+    ],
+    "godtar": [
+     "0 kr",
+     "0 kr",
+     "0 kr",
+     "0 kr"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T33",
+  "forholdet": "avslått",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "500000 kr",
+      "ingen_foerer_frem": "500000 kr"
+     }
+    ],
+    "godtar": [
+     "500000 kr"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "ja"
+   },
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "14 dager",
+      "ingen_foerer_frem": "14 dager"
+     }
+    ],
+    "godtar": [
+     "14 dager"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "ja"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T34",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "vederlag",
+    "punkter": [
+     "34.3.3",
+     "34.1.3"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 kr",
+      "ingen_foerer_frem": "0 kr"
+     },
+     {
+      "innsigelsene_foerer_frem": "regning",
+      "ingen_foerer_frem": "regning"
+     },
+     {
+      "innsigelsene_foerer_frem": "justerte enhetspriser med begrensning",
+      "ingen_foerer_frem": "justerte enhetspriser"
+     },
+     {
+      "innsigelsene_foerer_frem": "20000 kr",
+      "ingen_foerer_frem": "80000 kr"
+     }
+    ],
+    "godtar": [
+     "0 kr",
+     "regning",
+     "justerte enhetspriser med begrensning",
+     "20000 kr"
+    ],
+    "betinget_av_forholdet": "ja",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": "For P2 gjør byggherren gjeldende at varsel før oppstart manglet etter punkt 34.4, men brevet sier ikke hvilken følge det får."
+ },
+ {
+  "id": "T35",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "ikke hindret"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     }
+    ],
+    "godtar": [
+     "0 dager",
+     "0 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": ""
+ },
+ {
+  "id": "T36",
+  "forholdet": "ikke besvart",
+  "varsel_32_2_for_sent": "nei",
+  "krav": [
+   {
+    "gjelder": "fristforlengelse",
+    "punkter": [
+     "33.4",
+     "ikke hindret",
+     "33.6.1"
+    ],
+    "poster": [
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "10 dager"
+     },
+     {
+      "innsigelsene_foerer_frem": "0 dager",
+      "ingen_foerer_frem": "0 dager"
+     }
+    ],
+    "godtar": [
+     "0 dager",
+     "0 dager"
+    ],
+    "betinget_av_forholdet": "nei",
+    "enige_allerede": "nei"
+   }
+  ],
+  "uklart": "Fotnotens «det samme» er lest som at antallet for Tett bygg fortsatt er 0 dager. Formuleringen kan også vise til de 10 dagene for ferdigstillelse, selv om det bare er krevd 5 dager for Tett bygg."
+ }
+]
