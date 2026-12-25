@@ -38,11 +38,15 @@ import {
   staar,
 } from './utfall.ts';
 
-/** Høyst én i saken (VS-U88). Den og svaret står når påberopelsen trekkes. */
-type Forespoersel =
-  | { art: 'ingen' | 'begrunnet' | 'forSent' }
-  | { art: 'sendt'; spurt: number }
-  | { art: 'kravetSvarte'; spurt: number; nr: number; dager: Map<number, number>; staar: boolean };
+type SvarMedDager = { spurt: number; nr: number; dager: Map<number, number> };
+/** Den og svaret står når påberopelsen trekkes. Når byggherren kan spørre på nytt, skal endres etter svaret på 58. */
+type Forespoersel = {
+  kanSendes: boolean;
+  spurt: number | null;
+  besvart: boolean;
+  svarene: SvarMedDager[];
+  sisteKrav: number;
+};
 
 export type Sak = {
   stillingen: Stillingen;
@@ -64,7 +68,7 @@ export const TOM_SAK: Sak = {
   grunn: null,
   paaberoptDato: 0,
   kravdato: { vederlaget: 0, fristen: 0 },
-  forespoersel: { art: 'ingen' },
+  forespoersel: { kanSendes: true, spurt: null, besvart: false, svarene: [], sisteKrav: 0 },
   sagt: { vederlaget: [], fristen: [] },
   varslet: [],
   innsagt: [],
@@ -87,31 +91,28 @@ const forSent = (i: Innsigelse) => (typeof i === 'object' ? i : null);
 
 // ---- Vernet for dagene i svaret på forespørselen («V4 og V3», VS-U147) ----
 
-function vernet(s: Sak, navn: number, varsler: Varsel[]): number | null {
-  const f = s.forespoersel;
-  if (f.art !== 'kravetSvarte') return null;
-  if (krevdFoer(s, navn, f.spurt)) return null;
+function vernetI(s: Sak, navn: number, varsler: Varsel[], sv: SvarMedDager): number | null {
+  if (krevdFoer(s, navn, sv.spurt)) return null;
   const viser = varsler.some(
-    (v) => (v.punkt === 'p33_6_1' || v.punkt === 'p33_6_2') && iBrevet(v, f.nr)
+    (v) => (v.punkt === 'p33_6_1' || v.punkt === 'p33_6_2') && iBrevet(v, sv.nr)
   );
-  return f.staar || viser ? (f.dager.get(navn) ?? null) : null;
+  return sv.nr === s.forespoersel.sisteKrav || viser ? (sv.dager.get(navn) ?? null) : null;
 }
+/** 0 når ingen dager er vernet. */
+const vernet = (s: Sak, navn: number, varsler: Varsel[]): number =>
+  Math.max(0, ...s.forespoersel.svarene.map((sv) => vernetI(s, navn, varsler, sv) ?? 0));
 const krevdFoer = (s: Sak, navn: number, spurt: number) =>
   s.sagt.fristen.some(([n, v]) => n === navn && v.punkt === 'p33_6_1' && v.dato < spurt);
 const erVernet = (s: Sak, p: Kravpost, v: Varsel) =>
-  s.forespoersel.art === 'kravetSvarte' &&
   v.punkt === 'p33_6_1' &&
-  iBrevet(v, s.forespoersel.nr) &&
-  vernet(s, p.navn, p.varsler) !== null;
-const svaretErVernet = (s: Sak, v: Varsel) => {
-  const f = s.forespoersel;
-  return (
-    f.art === 'kravetSvarte' &&
-    v.punkt === 'p33_6_1' &&
-    iBrevet(v, f.nr) &&
-    [...f.dager.keys()].every((n) => !krevdFoer(s, n, f.spurt))
+  s.forespoersel.svarene.some(
+    (sv) => iBrevet(v, sv.nr) && vernetI(s, p.navn, p.varsler, sv) !== null
   );
-};
+const svaretErVernet = (s: Sak, v: Varsel) =>
+  v.punkt === 'p33_6_1' &&
+  s.forespoersel.svarene.some(
+    (sv) => iBrevet(v, sv.nr) && [...sv.dager.keys()].every((n) => !krevdFoer(s, n, sv.spurt))
+  );
 
 // ---- Svaret på en kravpost (punkt 15) ----
 
@@ -136,8 +137,8 @@ function kanGjoeres(s: Sak, slag: Slag, p: Kravpost, i: Innsigelse): boolean {
     p32_2: false,
     p34_4: false,
     p33_4: slag === 'fristen',
-    p33_6_1: slag === 'fristen' && (vern === null || vern < tall(p.oppgjoer)),
-    p33_6_2: slag === 'fristen' && ['kravetSvarte', 'begrunnet'].includes(s.forespoersel.art),
+    p33_6_1: slag === 'fristen' && (vern === 0 || vern < tall(p.oppgjoer)),
+    p33_6_2: slag === 'fristen' && s.forespoersel.besvart,
     p34_1_2: slag === 'vederlaget' && !sakenErEndring(s.stillingen),
     p34_1_3: slag === 'vederlaget' && p.saerskilt,
     p34_3_3: slag === 'vederlaget' && p.oppgjoer === 'justerteEnhetspriser',
@@ -175,7 +176,7 @@ function leddetKanSendes(s: Sak, slag: Slag, p: Kravpost, t: Tilfeller<Oppgjoer>
       nei.hvis.every((h) => plass(i) < plass(h.innsigelse)) &&
       alle(nei).every((b) => ikkeMer(a, b)) &&
       (!gir0(p, i) || a === 0) &&
-      (q !== 'p33_6_1' || vern === null || Math.min(vern, tall(t.ellers)) <= tall(a)) &&
+      (q !== 'p33_6_1' || Math.min(vern, tall(t.ellers)) <= tall(a)) &&
       ((q !== 'p34_1_3' && q !== 'p34_3_3') ||
         (typeof neste === 'number' ? typeof a === 'number' : er(a, begrens(neste, q)))) &&
       (i !== 'annenForm' || (typeof a === 'string' && a !== p.oppgjoer)) &&
@@ -404,7 +405,7 @@ export function kanSendes(s: Sak, b: Brev): boolean {
       (s.begynt || (typeof o === 'object' && o !== null && 'paaberoper' in o)) &&
       (!o || omForholdetKanSendes(s, o)) &&
       SLAG.every((slag) => !b[slag] || handlingenKanSendes(s, x, slag, b[slag]!)) &&
-      (!b.begrunner || (s.forespoersel.art === 'sendt' && !kravet(b.fristen))) &&
+      (!b.begrunner || (s.forespoersel.spurt !== null && !kravet(b.fristen))) &&
       b.varsler.every((v) => harGrunn(v.punkt) || v.gjelder === 0) &&
       (x.forhold.paaberopt?.dato ?? 0) <= b.dato &&
       datoene(varsleneI(b)) &&
@@ -416,7 +417,7 @@ export function kanSendes(s: Sak, b: Brev): boolean {
     (!b.forholdet || svaretOmForholdetKanSendes(s, b.forholdet)) &&
     SLAG.every((slag) => !b[slag] || svaretKanSendes(s, slag, b[slag]!)) &&
     b.omVarsler.every((v) => varseletKanBesvares(s, v.varsel, v.innsigelse)) &&
-    (!b.spoer || (staar(s.stillingen.forhold) && s.forespoersel.art === 'ingen')) &&
+    (!b.spoer || (staar(s.stillingen.forhold) && s.forespoersel.kanSendes)) &&
     datoene([])
   );
 }
@@ -440,7 +441,9 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
     return {
       ...s,
       stillingen,
-      forespoersel: b.spoer ? { art: 'sendt', spurt: b.dato } : s.forespoersel,
+      forespoersel: b.spoer
+        ? { ...s.forespoersel, kanSendes: false, spurt: s.forespoersel.spurt ?? b.dato }
+        : s.forespoersel,
       innsagt: unike([
         ...s.innsagt,
         ...(b.forholdet ? mot(b.forholdet, s.stillingen.forhold.paaberopt?.varsler ?? []) : []),
@@ -467,19 +470,29 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
   const paaberopt = o && typeof o === 'object' && 'paaberoper' in o ? o.paaberoper : null;
   const krevd = kravet(b.fristen);
   const f = s.forespoersel;
-  let forespoersel: Forespoersel = f;
-  if (krevd) {
-    if (f.art === 'ingen') forespoersel = { art: 'forSent' };
-    else if (f.art === 'sendt')
-      forespoersel = {
-        art: 'kravetSvarte',
-        spurt: f.spurt,
-        nr: b.nr,
-        dager: new Map(krevd.map((p) => [p.navn, tall(p.oppgjoer)])),
-        staar: true,
-      };
-    else if (f.art === 'kravetSvarte') forespoersel = { ...f, staar: false };
-  } else if (b.begrunner) forespoersel = { art: 'begrunnet' };
+  let forespoersel: Forespoersel = {
+    ...f,
+    kanSendes: f.kanSendes || (!!paaberopt && !staar(s.stillingen.forhold)),
+  };
+  if (krevd)
+    forespoersel = {
+      kanSendes: false,
+      spurt: null,
+      besvart: f.besvart || f.spurt !== null,
+      sisteKrav: b.nr,
+      svarene:
+        f.spurt === null
+          ? f.svarene
+          : [
+              ...f.svarene,
+              {
+                spurt: f.spurt,
+                nr: b.nr,
+                dager: new Map(krevd.map((p) => [p.navn, tall(p.oppgjoer)])),
+              },
+            ],
+    };
+  else if (b.begrunner) forespoersel = { ...forespoersel, spurt: null, besvart: true };
   const egne = (punkt: Punkt, gjelder: number): Varsel => ({
     punkt,
     sted: { brev: b.nr },
@@ -515,7 +528,7 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
       ...s.varslet,
       ...varsleneI(b),
       ...b.varsler.map((v) => egne(v.punkt, v.gjelder)),
-      ...(f.art === 'sendt' && (b.begrunner || krevd) ? [egne('p33_6_2', 0)] : []),
+      ...(f.spurt !== null && (b.begrunner || krevd) ? [egne('p33_6_2', 0)] : []),
     ]),
     sendt: new Map([...s.sendt, [b.nr, b.dato]]),
     varsletSiden: (!nyttOmForholdet && s.varsletSiden) || b.varsler.length > 0,
