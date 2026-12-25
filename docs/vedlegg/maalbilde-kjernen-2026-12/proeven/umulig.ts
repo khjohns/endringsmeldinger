@@ -1,0 +1,94 @@
+/**
+ * Former som sier to ting samtidig, eller mangler noe brevet må si. Hver av dem skal være en typefeil: `@ts-expect-error`
+ * gir selv en feil hvis formen er lov. Kjør: tsc (ingen utskrift er riktig).
+ */
+import type {
+  Brev, Dokument, Fristkrav, Fristpostsvar, Fristsvar, Fristutfall, Innsigelse, OmBeloepet, OmDagene, Ordrepost, Paaberopelse, Papirordre, Utfall, Utsagn,
+  Vederlagskrav, Vederlagspost, Vederlagspostsvar, Vederlagssvar,
+} from './formatet.ts';
+
+const rad = { id: 'b', part: 'BH' as const, dato: '2026-10-01' };
+const her = { hendelse: 'b', dato: '2026-10-01' };
+const iGammel = { hendelse: 'a', element: 'k', dato: '2026-09-01', sak: { id: 's', betegnelse: 'KOE-1' } };
+const post = { id: 'P1', betegnelse: 'P1', beskrivelse: 'x' };
+const forhold = { id: 'k0', spor: 'forhold' as const, hovedkategori: 'endring' as const, underkategori: 'x' };
+const svar = { id: 's', gjelder: 'k', regelversjon: 1, spor: 'vederlag' as const, poster: [{ id: 'x', post: 'P1', ellers: { beloep: 1 } }] as [Vederlagspostsvar] };
+const godkjenning = { saksbehandler: 'a', lagt_fram: 'x', godkjenner: 'b', godkjent: 'y' };
+const person = { navn: 'N', stilling: null };
+
+export const UMULIG = [
+  // @ts-expect-error 1.4: et beløp og delene av et annet
+  { beloep: 250, deler: [{ varsel: 'A', beloep: 100 }] } satisfies OmBeloepet,
+  // @ts-expect-error 1.4: dagene likeså
+  { dager: 14, deler: [{ varsel: 'A', dager: 6 }] } satisfies OmDagene,
+  // @ts-expect-error 7.2: én opprinnelse for alle delene
+  { deler: [{ varsel: 'A', beloep: 100 }], foerst_gitt: { henvisning: her } } satisfies OmBeloepet,
+  // @ts-expect-error 9: posten blir 0, og er ikke 0
+  { beloep: 100, blir_null: true } satisfies OmBeloepet,
+  // @ts-expect-error 2.3: innsigelsen etter 33.6.2 viser til varselet og forespørselen
+  { varsel: 'v', foresporsel: { ...her, element: 'f' }, mener: 'for_sent' } satisfies Innsigelse,
+  // @ts-expect-error 2.3: bare innsigelsen etter 33.6.2 sier hvilke dager den gjelder
+  { varsel: 'v', mener: 'for_sent', dager_paa_varselet: 3 } satisfies Innsigelse,
+  // @ts-expect-error 2.3: innsigelsen er frafalt, men sier når den først ble gitt
+  { id: 'u', art: 'svar_paa_varsel', varsel: 'v', foerst_gitt: { henvisning: her } } satisfies Utsagn,
+  // @ts-expect-error 2.4: svaret på forespørselen sier ikke om det har dagene
+  { id: 'v', art: 'varsel', hjemmel: '33.6.2', henvisning: her, svarer_paa: [her] } satisfies Utsagn,
+  // @ts-expect-error 3.3: forholdet tas opp igjen, og er et annet forhold
+  { ...forhold, paalegg_mottatt: 'd', tar_opp: { ...iGammel, ved: 'trekk' }, fra_sak: iGammel } satisfies Paaberopelse,
+  // @ts-expect-error 4.1: endringsordren på papir uten vedlegget
+  { ...rad, type: 'papirordre', sendt: 'd', dokumentkode: 'x', godkjenning, utsagn: [{ id: 'a', art: 'avslag', gjelder: 'P1' }] } satisfies Papirordre,
+  // @ts-expect-error 4.2: uten godkjenningen
+  { ...rad, type: 'papirordre', sendt: 'd', dokumentkode: 'x', dokumentasjon: ['f'], utsagn: [{ id: 'a', art: 'avslag', gjelder: 'P1' }] } satisfies Papirordre,
+  // @ts-expect-error 4.4: et fradrag uten beløp, med beløp
+  { id: 'o', art: 'post', spor: 'vederlag', gjelder: [], oppgjoersform: 'enhetspriser', fradrag: true, beloep: -100 } satisfies Ordrepost,
+  // @ts-expect-error 4.5: et overslag på et tilbud
+  { id: 'o', art: 'post', spor: 'vederlag', gjelder: [], oppgjoersform: 'tilbud', beloep: 1, overslag: 2 } satisfies Ordrepost,
+  // @ts-expect-error 4.6: en bestridelse som ikke sier hva den gjelder
+  { id: 'u', art: 'bestridelse_av_utsagn', endringsordre: 'eo' } satisfies Utsagn,
+  // @ts-expect-error 4.7: saken stenges ikke, og brevet sier ikke hvorfor
+  { id: 'o', art: 'endringsordre', omfatter: [], beskrivelse: 'x', gjelder_ogsaa: [{ id: 's', betegnelse: 'KOE-1' }] } satisfies Utsagn,
+  // @ts-expect-error 5: godkjent, med bare én underskriver
+  { ...rad, type: 'brev', godkjenning, underskrivere: [{ rolle: 'godkjenner', ...person }] } satisfies Brev,
+  // @ts-expect-error 5: to underskrivere uten godkjenning
+  { ...rad, type: 'brev', underskrivere: [{ rolle: 'saksbehandler', ...person }, { rolle: 'godkjenner', ...person }] } satisfies Brev,
+  // @ts-expect-error 6.2: rettingen av datoen endrer hva varselet gjelder
+  { id: 'u', art: 'retting_av_varseldato', varsel: 'v', fra: 'd', til: 'e', gjelder: 'vinterarbeid' } satisfies Utsagn,
+  // @ts-expect-error 6.3: to datoer på påberopelsen
+  { ...forhold, paalegg_mottatt: 'd', klar_over_forholdet: 'e' } satisfies Paaberopelse,
+  // @ts-expect-error 6.3: en endringsordre har ingen dato
+  { ...forhold, endringsordre: 'EO-1', paalegg_mottatt: 'd' } satisfies Paaberopelse,
+  // @ts-expect-error 6.3: korrigeringen gir begge datoene
+  { id: 'u', art: 'korrigering', gjelder: 'k0', paalegg_mottatt: 'd', klar_over_forholdet: 'e' } satisfies Utsagn,
+  // @ts-expect-error 7.1: et dokument uten fil
+  { ...rad, type: 'dokument', sendt: 'd', beskrivelse: 'x', korrespondansetype: 'notat', innhold: [{ id: 'i', avsender: 'BH', art: 'svar' }] } satisfies Dokument,
+  // @ts-expect-error 7.1: måten en e-post ble sendt på
+  { ...rad, type: 'dokument', sendt: 'd', beskrivelse: 'x', dokumentasjon: ['f'], korrespondansetype: 'e_post', sendemaate: 'post', innhold: [{ id: 'i', avsender: 'BH', art: 'svar' }] } satisfies Dokument,
+  // @ts-expect-error 3.1: et dokument som varsler, uten ID-en til varselet
+  { ...rad, type: 'dokument', sendt: 'd', beskrivelse: 'x', dokumentasjon: ['f'], korrespondansetype: 'notat', innhold: [{ id: 'i', avsender: 'TE', art: 'varsel' }] } satisfies Dokument,
+  // @ts-expect-error 8.2: byggherren krever et tilbud, og godkjenner et beløp
+  { id: 'x', post: 'P1', ellers: { beloep: 100 }, krever_tilbud: {} } satisfies Vederlagspostsvar,
+  // @ts-expect-error 8.4: justerte enhetspriser uten prisene
+  { ...post, oppgjoersform: 'enhetspriser', justert: true } satisfies Vederlagspost,
+  // @ts-expect-error 10: rigg og drift som tilbud
+  { ...post, saerskilt: 'rigg_og_drift', oppgjoersform: 'tilbud', beloep: 1 } satisfies Vederlagspost,
+  // @ts-expect-error 9: et vederlagskrav uten poster
+  { id: 'k', spor: 'vederlag', trekker: ['P1'] } satisfies Vederlagskrav,
+  // @ts-expect-error 9: et fristkrav uten varsler
+  { id: 'k', spor: 'frist', poster: [{ id: 'T1', frist: { navn: 'x' }, dager: 1, varsler: ['v'] }] } satisfies Fristkrav,
+  // @ts-expect-error 9: en annen oppgjørsform i svaret på en frist
+  { id: 'x', post: 'T1', ledd: [{ id: 'l', hvis: 'annen_oppgjoersform', godkjenner: { dager: 0 } }], ellers: { dager: 1 } } satisfies Fristpostsvar,
+  // @ts-expect-error 9: at fremdriften ikke ble hindret, i svaret på en kravpost
+  { id: 'x', post: 'P1', ledd: [{ id: 'l', hvis: 'ikke_hindret', godkjenner: { beloep: 0 } }], ellers: { beloep: 1 } } satisfies Vederlagspostsvar,
+  // @ts-expect-error 9: svaret sier ikke om hele kravet er godkjent
+  { ...svar } satisfies Vederlagssvar,
+  // @ts-expect-error 9: hele kravet er godkjent, og totalentreprenøren har en frist for å godta
+  { ...svar, godkjenner_hele_kravet: true, akseptfrist: 'd' } satisfies Vederlagssvar,
+  // @ts-expect-error 9: må godtas på nytt, men godkjenner ikke hele kravet
+  { ...svar, godkjenner_hele_kravet: false, maa_godtas_paa_nytt: true } satisfies Vederlagssvar,
+  // @ts-expect-error 9: beløp i svaret på en frist
+  { id: 's', gjelder: 'k', regelversjon: 1, spor: 'frist', godkjenner_hele_kravet: false, poster: [{ id: 'x', post: 'T1', ellers: { beloep: 1 } }] } satisfies Fristsvar,
+  // @ts-expect-error 9: et beløp er godtatt for en frist
+  { post: 'T1', krevd: { dager: 14 }, godtatt: { beloep: 200 } } satisfies Fristutfall,
+  // @ts-expect-error 9: et utfall som ikke sier noe
+  {} satisfies Utfall,
+];
