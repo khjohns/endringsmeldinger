@@ -1,0 +1,20 @@
+100000 forløp, 153879 brev sendt, 476820 avvist, 8390 dokumenter tatt opp
+ulike utfallsfunksjoner: 1
+et registrert dokument endret utfallet: 0
+rekkefølgen i brevet betød noe: 0
+et standpunkt endret en annen post: 0
+100000 forløp, 153625 brev sendt, 476891 avvist, 8268 dokumenter tatt opp
+ulike utfallsfunksjoner: 10
+et registrert dokument endret utfallet: 0
+rekkefølgen i brevet betød noe: 0
+et standpunkt endret en annen post: 0
+100000 forløp, 153341 brev sendt, 476255 avvist, 8504 dokumenter tatt opp
+ulike utfallsfunksjoner: 11
+et registrert dokument endret utfallet: 0
+rekkefølgen i brevet betød noe: 0
+et standpunkt endret en annen post: 0
+100000 forløp, 152959 brev sendt, 476413 avvist, 8422 dokumenter tatt opp
+ulike utfallsfunksjoner: 7
+et registrert dokument endret utfallet: 0
+rekkefølgen i brevet betød noe: 0
+et standpunkt endret en annen post: 0

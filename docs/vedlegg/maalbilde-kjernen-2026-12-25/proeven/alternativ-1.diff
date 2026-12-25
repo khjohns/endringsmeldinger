@@ -1,0 +1,40 @@
+--- a/kjerne/utledning/utled.ts
++++ b/kjerne/utledning/utled.ts
+@@ -177,7 +177,36 @@
+  * (MM-U43 punkt 6 og 9, `strid`): en strid i en hendelse som ikke er et registrert brev, gjør
+  * saken ikke forstått, og i et registrert brev får elementet ingen virkning.
+  */
+-export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Regelsett): Utledning {
++export function utledKravOmEndringsordre(hele: Domenehendelse[], regler: Regelsett): Utledning {
++  const u = utledBrevene(utenRegistrerte(hele), regler);
++  return { ...u, journal: hele };
++}
++
++/** De registrerte dokumentene uten kravene, svarene og aksepten, til et brev viser til dem. */
++function utenRegistrerte(journal: Domenehendelse[]): Domenehendelse[] {
++  const vist = new Set<string>();
++  for (const h of journal) {
++    if (h.art !== 'dokument' || erRegistrert(h.dokument.opplysninger)) continue;
++    const d = h.dokument;
++    for (const s of d.svar) {
++      vist.add(s.gjelder);
++      if (s.paaberopelse) vist.add(s.paaberopelse);
++    }
++    for (const x of d.utsagn) if ('gjelder' in x && typeof x.gjelder === 'string') vist.add(x.gjelder);
++    for (const k of d.krav) if (k.erstatter) vist.add(k.erstatter);
++  }
++  return journal.map((h) => {
++    if (h.art !== 'dokument' || !erRegistrert(h.dokument.opplysninger)) return h;
++    const d = h.dokument;
++    if ([...d.krav, ...d.svar].some((x) => vist.has(x.id))) return h;
++    return {
++      ...h,
++      dokument: { ...d, krav: [], svar: [], utsagn: d.utsagn.filter((x) => x.art !== 'aksept') },
++    };
++  });
++}
++
++function utledBrevene(journal: Domenehendelse[], regler: Regelsett): Utledning {
+   const uten = new Map<string, { hendelse: string; grunn: string }>();
+   const utenforRekken = new Set<string>();
+   const avslutninger: Avslutning[] = [];

@@ -1,0 +1,4 @@
+{
+  "extends": "../../../../kjerne/tsconfig.json",
+  "include": ["*.ts"]
+}
