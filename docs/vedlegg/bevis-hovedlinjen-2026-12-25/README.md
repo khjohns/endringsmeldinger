@@ -25,6 +25,7 @@ Kommandoen henter Lean 4.15.0 med kontrollsum til `~/.cache/lean-4.15.0` (om lag
 | `E1.lean` til `E12.lean` | Bevisene. E4 står i `E3.lean`, og E11 i `E7.lean` |
 | [`Eksempler.lean`](Eksempler.lean) | Eksemplene fra kildene, med forventningen etter kilden |
 | [`Proever.lean`](Proever.lean) | Én regel slått av om gangen, og moteksemplene M1–M8 |
+| [`streng/Streng.lean`](streng/Streng.lean) | En egen, liten utgave der et registrert dokument aldri endrer utfallet av seg selv. Spørsmålet er ikke besvart |
 | `Kjoer.lean`, `tell_rekkefolgen.py` | Utfallet for alle korte forløp, og tellingen av rekkefølgen |
 
 ## Modellen på ti linjer

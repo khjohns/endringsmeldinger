@@ -18,7 +18,7 @@ ut="$(mktemp -d)"
 trap 'rm -rf "$ut"' EXIT
 export LEAN_PATH="$ut"
 cd "$her"
-if grep -nE '\b(sorry|admit|native_decide|axiom|unsafe|implemented_by)\b' ./*.lean; then
+if grep -nE '\b(sorry|admit|native_decide|axiom|unsafe|implemented_by)\b' ./*.lean streng/*.lean; then
   echo 'Bevisene skal ikke bruke ordene over.' >&2; exit 1
 fi
 # Hver linje i rekkefolge.txt er filer som kan kontrolleres samtidig.
@@ -31,6 +31,7 @@ while read -r linje; do
   done
   for jobb in "${jobber[@]}"; do wait "$jobb"; done
 done < rekkefolge.txt
+lean -DwarningAsError=true streng/Streng.lean
 mkdir -p resultater
 lean -DwarningAsError=true Aksiomer.lean | tee resultater/aksiomer.txt
 if grep -v 'depends on axioms: \[\(propext\|Quot.sound\|Classical.choice\|, \)*\]$' resultater/aksiomer.txt \
