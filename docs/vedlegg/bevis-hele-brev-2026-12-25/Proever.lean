@@ -55,13 +55,17 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 #guard faller { datoenKorrigeresForSeg := false } fun R => avv R (e11.take 1 ++ [te 2 8 (paal 3)]) 1
 -- OV-U150 punkt 7: en stengt sak tar imot en rettet dato
 #guard faller { stengtTarDatoer := false } fun R => !avv R (stengt ++ [retter13 5 8 3]) 4
--- bh_kan_spoerre_paa_nytt
-#guard faller { kanSpoerrePaaNytt := false } fun R => !avv R (paaNytt ++ [spoer 6 8]) 5
+-- MM-U59 punkt 10: brevet som korrigerer dagen, sier ikke noe annet
+#guard faller { korrigeringenErEgetBrev := false } fun R => su R (godkjent300 ++ [te 4 7 (some (.korrigererDatoen 2)) (krev [(1, 350)])]) == 300
+-- hoeyst_en_forespoersel
+#guard faller { enForespoersel := false } fun R => avv R (spurt3010 ++ [spoer 5 36]) 4
+#guard faller { spoerFoerKravet := false } fun R => avv R [te 1 1 paab none (krev [(1, 14)]), spoer 2 2] 1
 -- tilbud_gir_ikke_sammenfall
 #guard faller { tilbudGirIkkeSammenfall := false } fun R =>
   (ut R (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none godta])).avklart == some [(2, .sum 300)]
 -- tilbud_uten_godtakelse
 #guard faller { tilbudUtenGodtakelse := false } fun R => avv R (medRegning ++ [bh 2 3 godkj (tilbud (.form .regning) 300)]) 1
+#guard faller { tilbudUtenGodtakelse := false } fun R => avv R (justert ++ [bh 2 3 godkj (regningOgTilbud (.alltid (.form .justerteEnhetspriser)))]) 1
 -- merknaden_hindrer_ikke
 #guard faller { merknadenHindrerIkke := false } fun R => (ut R (regning ++ [bh 3 5 none (medMerknad (.form .regning))])).avklart == some [(1, .form .regning)]
 -- H8: 6 dager hvis varselet kom for sent, men 0 hvis bare fremdriften ikke ble hindret
@@ -191,5 +195,9 @@ def finnerFeil (R : Regler) (n : Nat := 3) : Bool := Korte.settene.any fun S => 
 #guard finnerFeil { varselFoerKravet := false }
 #guard finnerFeil { frafalletStaar := false }
 #guard finnerFeil { tilbudGirIkkeSammenfall := false }
+#guard finnerFeil { tilbudUtenGodtakelse := false }
+#guard finnerFeil { korrigeringenErEgetBrev := false }
+#guard finnerFeil { enForespoersel := false }
+#guard finnerFeil { spoerFoerKravet := false }
 
 end HeleBrev.Proever

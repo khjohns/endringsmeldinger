@@ -40,7 +40,10 @@ def toPoster : Sett where
     -- OV-U115 punkt 5a og T8: BH ber om tilbud for regningsarbeidet, eller har merknaden om varselet etter 34.4.
     bh n t none (some [.alltid (.sum 300), { svar := .alltid (.sum 0), berOmTilbud := true }]),
     bh n t none (some [.alltid (.sum 300), { svar := regning, merknad := some [] }]),
-    te n t (some (.korrigererDatoen 2))]
+    te n t (some (.korrigererDatoen 2)),
+    -- Avvises: tilbud og godtakelse av formen i det samme svaret, og korrigeringen sammen med et nytt krav.
+    bh n t none (some [.alltid (.sum 300), { svar := regning, berOmTilbud := true }]),
+    te n t (some (.korrigererDatoen 2)) (some (.krever [⟨2, .form .regning, [], false⟩] [1]))]
 
 /-- To frister: 33.4, 33.6.1, 33.6.2 og hindringen. -/
 def frister : Sett where
@@ -58,7 +61,7 @@ def frister : Sett where
     -- S57 A: TE krevde dagene for den første fristen på e-post den første dagen, og retter datoen.
     te n t none none (some (.krever [⟨1, .sum 14, [epost 1], false⟩, ⟨2, .sum 5, [], false⟩] [])),
     te n t none none (some (.viserTil [(1, epost 1, epost 31)])),
-    -- S5: påberopelsen trekkes, og forholdet påberopes på nytt.
+    -- Påberopelsen trekkes, og forholdet påberopes på nytt. BH kan likevel ikke spørre på nytt.
     te n t (some .trekker), te n t paab]
 where
   epost (d : Dato) : Varsel := ⟨.p33_6_1, .dokument 6, d, 0⟩
@@ -158,6 +161,14 @@ def lesAvklart : List Brev → Bool → Bool
     | .bh (some t) .. => if nyVersjon then decide (t.foerst = .frafalt) else decide (t.foerst ≠ .avslaatt)
     | _ => lesAvklart bs nyVersjon
 
+/-- BH har spurt høyst én gang, og ikke etter at TE krevde dager (VS-U88), lest av brevene. `kan` er at de kan spørre. -/
+def lesForespoerslene : List Brev → (kan : Bool := true) → Bool
+  | [], _ => true
+  | b :: bs, kan => match b.innhold with
+    | .bh _ _ _ true => kan && lesForespoerslene bs false
+    | .te _ om _ _ => lesForespoerslene bs (kan && (kravetI om.frist).isNone)
+    | _ => lesForespoerslene bs kan
+
 /-- Feilene i forløpet. -/
 def feil (f : Forloep) (R : Regler := fasit) : List String :=
   let K := f.sak.kjerne
@@ -170,12 +181,18 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
     sjekk "H8: sammenfall om mer enn kravet" ((u.sammenfall.getD []).all fun x => (k.getD []).any fun y => decide (x.1 = y.1) && ikkeMer x.2 y.2) ++
     sjekk "OV-U115 punkt 5a: sammenfall om en kravpost BH ber om tilbud for" ((List.zip (k.getD []) (sv.getD [])).all fun (x, l) =>
       !l.berOmTilbud || (u.sammenfall.getD []).all fun y => decide (y.1 ≠ x.1)) ++
+    sjekk "KA-U71: BH ber om tilbud og godtar formen" ((List.zip (k.getD []) (sv.getD [])).all fun (x, l) =>
+      !l.berOmTilbud || l.svar.ellers ≠ x.2) ++
     sjekk "P17: varselet er senere enn kravet" (((K.spor.hent s).krav.getD []).all fun p => p.varsler.all fun v => decide (v.dato ≤ kravdagen s f.sak.brevene)) ++
     sjekk "P12: utfallet er godtatt uten et brev om det" (!u.godtatt || f.sak.brevene.any fun b => match b.innhold with | .te _ om _ _ => decide (om.hent s = godta) | _ => false) ++
     sjekk "krav uten et forhold som står" (K.forhold.staar || k.isNone)) ++
   sjekk "H1: dokumentene endrer utfallet" (decide ((kjoer R (f.hendelser.filter fun | .dokument _ => false | _ => true)).kjerne = K)) ++
   sjekk "OV-U147: saken er avsluttet når ingenting står" (K.ordre.isSome || avsluttet R K == ingentingStaar f.sak.brevene) ++
   sjekk "P12: forholdet er avklart av det siste svaret" (K.ordre.isSome || K.forhold.avklart R == lesAvklart f.sak.brevene.reverse false) ++
+  sjekk "VS-U88: BH har spurt to ganger eller etter kravet" (lesForespoerslene f.sak.brevene) ++
+  sjekk "MM-U59 punkt 10: korrigeringen sier også noe annet" (f.sak.brevene.all fun b => match b.innhold with
+    | .te (some (.korrigererDatoen _)) ⟨v, fr⟩ vs g => v.isNone && fr.isNone && vs.isEmpty && !g
+    | _ => true) ++
   sjekk "H7: blindvei" (K.ordre.isSome ||
     let s1 := steg R f.sak (te 998 990 (some (.paaberoper ⟨K.grunn.getD .sviktEllerAnnet, if K.forhold.staar then (K.forhold.paaberopt.map (·.dato)).getD 1 else 1, []⟩)) (some (.krever [⟨7, .sum 70, [⟨.p34_1_2, .brev 998, 990, 0⟩], false⟩]
       (((K.spor.vederlag.krav.getD []).map (·.navn)).filter (· ≠ 7)))))

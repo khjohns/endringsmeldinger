@@ -117,13 +117,13 @@ open HeleBrev
 #print axioms i_zipWith
 #print axioms tilbud_gir_ikke_sammenfall
 #print axioms tilbud_uten_godtakelse
+#print axioms korrigeringen_endrer_ikke
 #print axioms merknaden_hindrer_ikke
 #print axioms innsigelsen_begrenser
 #print axioms vernet_oppstaar
 #print axioms vernet_varer
-#print axioms bh_kan_spoerre_paa_nytt
+#print axioms hoeyst_en_forespoersel
 #print axioms sagt_foer
-#print axioms minst_max
 #print axioms vernet_gjelder
 #print axioms uten_vern
 #print axioms mem_unike

@@ -95,8 +95,8 @@ theorem gyldig_te {K : Kjerne} {b : Brev} {o om vs g} (hi : b.innhold = .te o om
   simp only [hi, Bool.and_eq_true] at h
   have h := h.2
   simp only [fasit, Bool.not_true, Bool.false_or, Bool.and_eq_true, List.all_cons, List.all_nil] at h
-  have hv := h.1.1.1.2.1
-  have hf := h.1.1.1.2.2.1
+  have hv := h.1.1.1.1.2.1
+  have hf := h.1.1.1.1.2.2.1
   cases s
   · have ha' : om.vederlag = some a := ha
     simpa [Begge.hent, ha', fasit] using hv
@@ -246,10 +246,12 @@ theorem ledd_gyldig {K : Kjerne} {s : Slag} {p : Kravpost} {t : Tilfeller Oppgjo
 
 theorem tall_gyldig {K : Kjerne} {p : Kravpost} {i a nei} (h : tallKanStemme fasit K p i a nei = true) :
     (∀ j ∈ nei.innsigelser, i.plass < j.plass) ∧ nei.alle (ikkeMer a) = true ∧ (i.tap p = true → a = .sum 0) ∧
-    (i.er .p33_6_1 = true → min (vern fasit K p) nei.ellers.tall ≤ a.tall) := by
+    (i.er .p33_6_1 = true → ∀ n, vern fasit K p = some n → min n nei.ellers.tall ≤ a.tall) := by
   simp only [tallKanStemme, fasit, Bool.not_true, Bool.false_or, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩, -⟩ := h
-  refine ⟨h1, h2, fun ht => by simpa [ht] using h3, fun he => by simpa [he] using h4⟩
+  refine ⟨h1, h2, fun ht => by simpa [ht] using h3, fun he n hn => ?_⟩
+  have hn' : vern { } K p = some n := hn
+  simpa [he, hn'] using h4
 
 theorem ikkeMer_selv (o : Oppgjoer) : ikkeMer o o = true := by cases o <;> simp [ikkeMer]
 
