@@ -1,4 +1,5 @@
 Modell
 Eksempler Bevis1
 Korte Bevis2
-Proever Bevis3
+Json Proever Bevis3
+Tilfeldig

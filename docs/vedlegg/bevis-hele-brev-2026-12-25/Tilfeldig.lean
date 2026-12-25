@@ -1,0 +1,179 @@
+import Json
+
+/-! # Lange, tilfeldige forløp
+
+Hver hendelse trekkes ut fra saken slik den er. De fleste er gyldige, og noen bryter en regel med vilje. Det samme frøet gir de samme
+forløpene. -/
+
+namespace HeleBrev.Tilfeldig
+open Eksempler Korte
+
+abbrev T := StateM StdGen
+
+/-- Et tall under `n`. -/
+def tall (n : Nat) : T Nat := do
+  let (x, g) := randNat (← get) 0 (n - 1)
+  set g; return x
+def velg {β : Type} [Inhabited β] (l : List β) : T β := return l.getD (← tall l.length) default
+/-- Sant i `p` av 100 tilfeller. -/
+def sjanse (p : Nat) : T Bool := return decide ((← tall 100) < p)
+def kanskje {β : Type} (p : Nat) (m : T β) : T (Option β) := do if ← sjanse p then return some (← m) else return none
+def utvalg {β : Type} (p : Nat) (l : List β) : T (List β) := l.filterM fun _ => sjanse p
+
+instance : Inhabited Varsel := ⟨⟨.p33_4, .dokument 1, 0, 0⟩⟩
+instance : Inhabited Grunn := ⟨.sviktEllerAnnet⟩
+instance : Inhabited Innsigelse := ⟨.ikkeHindret⟩
+instance : Inhabited Punkt := ⟨.p33_4⟩
+instance : Inhabited (Tilfeller Standpunkt) := ⟨.alltid .godkjent⟩
+
+/-- Et varsel etter `q`: et saken har, et i et dokument eller en annen sak, eller brevet selv. -/
+def varsel (K : Kjerne) (nr dato : Nat) (q : Punkt) : T Varsel := do
+  let g ← if q.harGrunn then tall 3 else pure 0
+  let gamle := K.varslet.filter (·.punkt = q)
+  let foer := dato - (← tall 12)
+  match ← tall 10 with
+  | 0 => return ⟨q, .dokument (← tall 4), foer, g⟩
+  | 1 => return ⟨q, .annenSak (← tall 4), foer, g⟩
+  | 2 | 3 | 4 | 5 => if gamle.isEmpty then return ⟨q, .brev nr, dato, g⟩ else velg gamle
+  | _ => return ⟨q, .brev nr, dato, g⟩
+
+def oppgjoer (s : Slag) : T Oppgjoer := do match s with
+  | .frist => return .sum (1 + (← tall 30))
+  | .vederlag => match ← tall 8 with
+    | 0 => return .form .regning
+    | 1 => return .form .justerteEnhetspriser
+    | 2 => return .form .enhetspriser
+    | _ => return .sum (10 * (1 + (← tall 50)))
+
+/-- Et krav med inntil tre kravposter. Kravposter som ikke er med, trekkes. En sjelden gang glemmer TE det, eller et varsel. -/
+def krever (K : Kjerne) (nr dato : Nat) (s : Slag) : T Handling := do
+  let gamle := (K.spor.hent s).krav.getD []
+  let navn ← utvalg 70 [1, 2, 3]
+  let k ← (if navn.isEmpty then [1] else navn).mapM fun n => do
+    let p : Kravpost ← match gamle.find? (·.navn = n), ← sjanse 40 with
+      | some p, true => pure p
+      | _, _ => do
+        let p : Kravpost := ⟨n, ← oppgjoer s, [], decide (s = .vederlag) && (← sjanse 30)⟩
+        let vs ← (maaVelge fasit K s p).mapM (varsel K nr dato)
+        let flere ← utvalg 15 s.punkter
+        pure { p with varsler := unike (vs ++ (← flere.mapM (varsel K nr dato))) }
+    pure (if ← sjanse 3 then { p with varsler := p.varsler.drop 1 } else p)
+  let trekker := (gamle.map (·.navn)).filter fun n => k.all fun p => decide (p.navn ≠ n)
+  return .krever k (if ← sjanse 95 then trekker else [])
+
+/-- Ett ledd i svaret, med innsigelsene i rekkefølge og tall som ikke går ned. -/
+def ledd (K : Kjerne) (s : Slag) (p : Kravpost) (hindret : Bool) : T (Tilfeller Oppgjoer) := do
+  let mulige := (s.punkter.map (Innsigelse.forSent ·)).filter (kanGjoeres fasit K s p)
+  let mulige := if kanGjoeres fasit K s p .annenForm then mulige ++ [.annenForm] else mulige
+  let is ← utvalg 25 mulige
+  let is := if hindret then is else .ikkeHindret :: is
+  let is := is.toArray.qsort (fun i j => decide (i.plass < j.plass)) |>.toList
+  let godkjent ← sjanse 50
+  let ellers : Oppgjoer ← match p.oppgjoer with
+    | .sum n => do let d ← tall 5; pure (.sum (if godkjent then n else (n * d) / 5))
+    | o => do pure (if ← sjanse 85 then o else .sum 0)
+  let mut t : Tilfeller Oppgjoer := .alltid ellers
+  let mut tak := match ellers with | .sum n => n | _ => 100
+  for i in is.reverse do
+    let vs := p.varsler.filter fun v => i.er v.punkt
+    let i' : Innsigelse ← match i with
+      | .forSent q _ => do
+        let v ← velg vs
+        pure (if vs.length > 1 && (← sjanse 50) then .forSent q [v] else i)
+      | _ => pure i
+    let a : Oppgjoer ← match p.oppgjoer, i' with
+      | _, .annenForm => pure (.form .regning)
+      | .form f, .forSent .p34_1_3 _ => do pure (if ← sjanse 90 then .utenPaaloepte f else .form f)
+      | _, _ => do
+        if i'.tap p && (← sjanse 97) then pure (.sum 0) else
+          let n := match K.forespoersel with | .kravetSvarte .. => ((vern fasit K p).getD 0).min tak | _ => 0
+          let d ← tall (tak - n + 1)
+          pure (.sum (if ← sjanse 95 then n + d else tak + 10))
+    if let .sum n := a then tak := n
+    t := .hvis i' a t
+  return t
+
+def svar (K : Kjerne) (s : Slag) : T (Option Svar) := do
+  match (K.spor.hent s).krav with
+  | none => do return if ← sjanse 2 then Eksempler.tall [10] else none
+  | some k =>
+    if ← sjanse 25 then return some (k.map fun p => .alltid p.oppgjoer)
+    let hindret ← if s = .frist then sjanse 85 else pure true
+    return some (← k.mapM fun p => ledd K s p hindret)
+
+def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
+  let g := K.grunn.getD (← velg [.paaleggFraByggherren, .sviktEllerAnnet, .paaleggFraByggherren, .sviktEllerAnnet, .lovEllerGebyr])
+  let paaberop : T OmForholdet := do
+    let g ← if ← sjanse 3 then velg [.samordning, .sviktEllerAnnet] else pure g
+    let v ← varsel K nr dato .p32_2
+    return .paaberoper ⟨g, dato - (← tall 6), if g.erEndring then [v] else []⟩
+  let o : Option OmForholdet ← if !K.forhold.staar then kanskje (if K.begynt then 60 else 97) paaberop else match ← tall 25 with
+    | 0 | 1 => some <$> paaberop
+    | 2 => pure (some .trekker)
+    | 3 | 4 => pure (some .godtarAvslaget)
+    | 5 => do pure (some (.viserTil [← varsel K 0 dato .p32_2]))
+    | _ => pure none
+  let K' := { K with forhold := K.forhold.etterTe o }
+  let handling (s : Slag) : T (Option Handling) := do
+    let x := K.spor.hent s
+    if !K'.forhold.staar then return ← kanskje 3 (krever K' nr dato s)
+    match x.krav with
+    | none => kanskje 55 (krever K' nr dato s)
+    | some k => match ← tall 20 with
+      | 0 => return some .trekker
+      | 1 | 2 => do
+        let p ← velg (k.map (·.navn))
+        let q ← velg s.punkter
+        return some (.viserTil [(p, ← varsel K 0 dato q)])
+      | 3 | 4 | 5 | 6 => some <$> krever K' nr dato s
+      | n => return if (x.svar.isSome && !x.godtatt && n < 16) || n = 19 then some .godtar else none
+  let vs ← utvalg 6 [.p33_4, .p34_1_2, .p34_1_3, .p34_3_3, .p34_4]
+  let vs ← vs.mapM fun q => do let g ← tall 3; return (q, if q.harGrunn then g else 0)
+  let om : Begge (Option Handling) := ⟨← handling .vederlag, ← handling .frist⟩
+  let begr ← match K.forespoersel with
+    | .sendt _ => if om.frist.isNone then sjanse 50 else pure false
+    | _ => sjanse 1
+  return .te o om vs begr
+
+def fraBh (K : Kjerne) : T Innhold := do
+  let erPaaberopt := K.forhold.paaberopt.isSome
+  let t ← kanskje (if erPaaberopt then (if K.forhold.besvart then 15 else 60) else 2) (velg (
+    [.alltid .godkjent, .alltid .godkjent, .alltid .avslaatt, .alltid .frafalt] ++
+    if K.erEndring then [.hvis (.forSent .p32_2) .avslaatt (.alltid .godkjent)] else []))
+  let ett (s : Slag) : T (Option Svar) := do if ← sjanse (if (K.spor.hent s).svar.isSome then 25 else 65) then svar K s else return none
+  let om : Begge (Option Svar) := ⟨← ett .vederlag, ← ett .frist⟩
+  let vs ← if K.varslet.isEmpty then pure none else kanskje 12 (velg K.varslet)
+  let vs ← vs.toList.mapM fun v => return (v, ← sjanse 70)
+  return .bh t om vs (decide (K.forespoersel = .ingen) && (← sjanse 25))
+
+def tomt : Innhold → Bool
+  | .te o om vs g => o.isNone && om.vederlag.isNone && om.frist.isNone && vs.isEmpty && !g
+  | .bh t om vs g => t.isNone && om.vederlag.isNone && om.frist.isNone && vs.isEmpty && !g
+
+/-- Det neste brevet, dokumentet eller endringsordren. -/
+def neste (K : Kjerne) (nr dato : Nat) (sist : Bool) : T H := do
+  if sist && (← sjanse 50) then
+    let dager ← (← utvalg 60 [1, 2]).mapM fun n => do return (n, 1 + (← tall 20))
+    return .ordre ⟨← sjanse 40, dager⟩
+  let mut i : Innhold := .bh none ⟨none, none⟩ [] false
+  for _ in List.range 20 do
+    if tomt i then
+      if !K.begynt || (← sjanse 50) then i ← fraTe K nr dato else i ← fraBh K
+  let foer ← kanskje 10 (do return (.dokument (← tall 4), dato - (← tall 5)))
+  let b : Brev := ⟨nr, dato, i, foer.toList⟩
+  return if ← sjanse 8 then .dokument b else .brev b
+
+/-- Ett forløp med `n` hendelser, også dem som avvises. -/
+def forloep (n : Nat) : T (List (H × Bool × Sak)) := do
+  let mut s : Sak := {}
+  let mut dato := 10
+  let mut ut := #[]
+  for i in List.range n do
+    dato := dato + (← tall 4)
+    let h ← neste s.kjerne (i + 1) dato (decide (n < i + 6))
+    let (tatt, s') := proev fasit s h
+    ut := ut.push (h, tatt, s')
+    s := s'
+  return ut.toList
+
+end HeleBrev.Tilfeldig

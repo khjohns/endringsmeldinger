@@ -40,13 +40,12 @@ if grep -v 'depends on axioms: \[\(propext\|Quot.sound\|Classical.choice\|, \)*\
     | grep -v 'does not depend on any axioms$'; then
   echo 'Et bevis bruker andre aksiomer enn de tre i Lean.' >&2; exit 1
 fi
-# Alle korte forløp, ett sett per prosess. Kommandoen feiler når en kontroll er brutt.
-settene=(en-post to-poster frister begge)
+# Alle korte forløp og 200 lange, tilfeldige, ett sett per prosess. Kommandoen feiler når en kontroll er brutt.
+settene=(en-post to-poster frister begge tre-poster)
+froene=(1 51 101 151)
 jobber=()
-for sett in "${settene[@]}"; do
-  lean --run Kjoer.lean oversikt "$sett" 4 > "$ut/$sett.md" &
-  jobber+=($!)
-done
+for sett in "${settene[@]}"; do lean --run Kjoer.lean oversikt "$sett" 4 > "$ut/$sett.md" & jobber+=($!); done
+for froe in "${froene[@]}"; do lean --run Kjoer.lean tilfeldige 50 40 "$froe" oversikt > "$ut/$froe.md" & jobber+=($!); done
 for jobb in "${jobber[@]}"; do wait "$jobb"; done
 {
   echo '# Alle korte forløp'
@@ -54,6 +53,14 @@ for jobb in "${jobber[@]}"; do wait "$jobb"; done
   echo '| Sett | Hendelser etter starten, inntil | Gyldige forløp | Hendelser som avvises | Brudd på kontrollene |'
   echo '| --- | --- | --- | --- | --- |'
   for sett in "${settene[@]}"; do cat "$ut/$sett.md"; done
+  echo
+  echo '# Lange, tilfeldige forløp'
+  echo
+  echo '| Forløp | Hendelser som tas imot | Hendelser som avvises | Brudd på kontrollene |'
+  echo '| --- | --- | --- | --- |'
+  for froe in "${froene[@]}"; do cat "$ut/$froe.md"; done
 } > resultater/oversikt.md
-for sett in "${settene[@]}"; do lean --run Kjoer.lean forloep "$sett" 1; done > resultater/forloep-1.jsonl
+# Et lite utvalg som JSON. Alle: ./forloep.sh <mappe>.
+for sett in "${settene[@]}"; do lean --run Kjoer.lean korte "$sett" 1; done > resultater/korte-1.jsonl
+lean --run Kjoer.lean tilfeldige 5 40 1 json > resultater/tilfeldige-5.jsonl
 echo 'Alle bevisene, forløpene og prøvene er kontrollert, og resultater/ er skrevet.'

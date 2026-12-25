@@ -53,14 +53,19 @@ theorem H1_rekkefoelgen (h h' : List Hendelse) (hh : h.filter (!·.erDokument) =
     (kjoer fasit h).kjerne = (kjoer fasit h').kjerne := by
   unfold kjoer; rw [H1 h {} {} rfl, H1 h' {} {} rfl, hh]
 
-/-- Unntaket: Kan endringsordren sendes, gir den på papir det samme, bortsett fra at den er merket som papir. -/
-theorem H1_papir (s : Sak) (p : Begge (List (Navn × IOrdren))) (h : ordrenKanGis fasit s.kjerne ⟨false, p⟩ = true) :
-    fristen fasit (steg fasit s (.ordre ⟨true, p⟩)).kjerne = fristen fasit (steg fasit s (.ordre ⟨false, p⟩)).kjerne ∧
-    (steg fasit s (.ordre ⟨true, p⟩)).kjerne.forhold = (steg fasit s (.ordre ⟨false, p⟩)).kjerne.forhold := by
-  have h' : ordrenKanGis fasit s.kjerne ⟨true, p⟩ = true := by
-    simp only [ordrenKanGis, ordrenErFullstendig, fasit, Bool.and_eq_true, List.all_eq_true] at h ⊢
-    exact ⟨⟨h.1.1, by simp⟩, fun x hx => ⟨(h.2 x hx).1, by simp⟩⟩
-  rw [steg_ordre, steg_ordre, if_pos h, if_pos h']; exact ⟨rfl, rfl⟩
+/-- Unntaket: Endringsordren på papir gir den samme fristen som en fra løsningen. -/
+theorem H1_papir (s : Sak) (d : List (Navn × Nat)) :
+    fristen fasit (steg fasit s (.ordre ⟨true, d⟩)).kjerne = fristen fasit (steg fasit s (.ordre ⟨false, d⟩)).kjerne := by
+  have h : ordrenKanGis fasit s.kjerne ⟨true, d⟩ = ordrenKanGis fasit s.kjerne ⟨false, d⟩ := by simp [ordrenKanGis, fasit]
+  rw [steg_ordre, steg_ordre, h]; split <;> rfl
+
+/-- Den er ikke et svar i saken: Forholdet, kravene og svarene er som før (P7). Følger av definisjonen. -/
+theorem papirordren_er_ikke_svar (s : Sak) (d : List (Navn × Nat)) :
+    (steg fasit s (.ordre ⟨true, d⟩)).kjerne.forhold = s.kjerne.forhold ∧
+    ∀ x, (steg fasit s (.ordre ⟨true, d⟩)).kjerne.utfall fasit x = s.kjerne.utfall fasit x := by
+  rw [steg_ordre]; split
+  · exact ⟨by simp [medOrdre, fasit], fun x => by simp [medOrdre, fasit, Kjerne.utfall, Kjerne.avklart]⟩
+  · exact ⟨rfl, fun _ => rfl⟩
 
 /-- Et brev som avvises, endrer ingenting. Følger av definisjonen. -/
 theorem ugyldig_endrer_ingenting (s : Sak) (b : Brev) (h : gyldig fasit s.kjerne b = false) : steg fasit s (.brev b) = s := by
@@ -196,14 +201,7 @@ def Hendelse.krever (s : Slag) (n : Navn) : Hendelse → Bool
 
 theorem byttVarsel_likt (vs : List (Navn × Varsel)) (p : Kravpost) :
     (byttVarsel vs p).navn = p.navn ∧ (byttVarsel vs p).oppgjoer = p.oppgjoer := by
-  unfold byttVarsel
-  induction vs generalizing p with
-  | nil => exact ⟨rfl, rfl⟩
-  | cons x xs ih =>
-    simp only [List.foldl_cons]
-    split
-    · exact ih _
-    · exact ih _
+  exact ⟨rfl, rfl⟩
 
 theorem navnene_bytt (vs : List (Navn × Varsel)) (k : Krav) : (k.map (byttVarsel vs)).map (·.navn) = k.map (·.navn) := by
   simp [List.map_map, Function.comp_def, (byttVarsel_likt vs _).1]
@@ -298,6 +296,16 @@ theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.innhold = .te
     simp only [lest] at l'
     simp only [Option.map_some'] 
     rw [this, l']
+
+/-- Et kort brev om varselet påberopelsen bygger på, endrer det heller ikke. Er påberopelsen besvart, er den det fortsatt (P11). -/
+theorem H10_forholdet (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.innhold = .te (some (.viserTil ws)) om vs g)
+    (hs : om.hent s = none) : (virkning fasit K b).utfall fasit s = K.utfall fasit s ∧
+      (virkning fasit K b).forhold.avklart fasit = K.forhold.avklart fasit ∧ (virkning fasit K b).forhold.besvart = K.forhold.besvart := by
+  have f : (virkning fasit K b).forhold.avklart fasit = K.forhold.avklart fasit := by
+    simp [virkning, h, Forhold.etterTe, Forhold.avklart]
+  have e : (virkning fasit K b).spor.hent s = K.spor.hent s := by
+    rw [virkning_spor]; simp [Spor.etter, h, hs, Spor.etterTe, fallerBort]
+  exact ⟨by simp [Kjerne.utfall, Kjerne.avklart, e, f], f, by simp [virkning, h, Forhold.etterTe]⟩
 
 /-! ## H12 -/
 

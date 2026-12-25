@@ -222,88 +222,116 @@ theorem H6_summen (K : Kjerne) : summen fasit K = (((K.avklart fasit .vederlag).
 
 /-! ## H8 -/
 
-theorem mem_unike {β : Type} [DecidableEq β] (x : β) : ∀ l : List β, x ∈ unike l ↔ x ∈ l
-  | [] => by simp [unike]
-  | y :: l => by
-    simp only [unike]
+theorem alle_naar {α : Type} (f : α → Bool) (T : List Innsigelse) (t : Tilfeller α) (h : t.alle f = true) : f (t.naar T) = true := by
+  induction t with
+  | alltid a => exact h
+  | hvis i a nei ih =>
+    simp only [Tilfeller.alle, Bool.and_eq_true] at h
+    simp only [Tilfeller.naar]
     split
-    · rename_i h
-      rw [mem_unike x l, List.mem_cons]
-      exact ⟨.inr, fun h' => h'.elim (fun e => e ▸ h) id⟩
-    · rw [List.mem_cons, List.mem_cons, mem_unike x l]
+    · exact h.1
+    · exact ih h.2
 
-theorem har_mem {α : Type} (t : Tilfeller α) (i : Innsigelse) : i ∈ t.innsigelser ↔ t.har i = true := by
-  rw [Tilfeller.innsigelser, mem_unike]
-  induction t with
-  | alltid => simp [Tilfeller.nevner, Tilfeller.har]
-  | hvis j ja nei h1 h2 => simp [Tilfeller.nevner, Tilfeller.har, h1, h2, or_assoc]
-
-theorem naar_likt {α : Type} (t : Tilfeller α) (S T : List Innsigelse) (h : ∀ i, t.har i = true → (i ∈ S ↔ i ∈ T)) :
-    t.naar S = t.naar T := by
-  induction t with
+theorem foerst_naar {α : Type} (t : Tilfeller α) : t.foerst = t.naar t.innsigelser := by
+  cases t with
   | alltid a => rfl
-  | hvis i ja nei ih1 ih2 =>
-    have hi := h i (by simp [Tilfeller.har])
-    have h1 := ih1 fun j hj => h j (by simp [Tilfeller.har, hj])
-    have h2 := ih2 fun j hj => h j (by simp [Tilfeller.har, hj])
-    simp only [Tilfeller.naar, h1, h2]
+  | hvis i a nei => simp [Tilfeller.foerst, Tilfeller.naar, Tilfeller.innsigelser]
+
+/-- Det kontrollen av et ledd sier om hver innsigelse og hvert tall. -/
+theorem ledd_gyldig {K : Kjerne} {s : Slag} {p : Kravpost} {t : Tilfeller Oppgjoer} (h : leddetKanSendes fasit K s p t = true) :
+    (∀ i ∈ t.innsigelser, kanGjoeres fasit K s p i = true) ∧ t.hver (tallKanStemme fasit K p) = true ∧
+    t.alle (fun a => (decide (s ≠ .frist) || a.erSum) && ikkeMer a p.oppgjoer) = true := by
+  simp only [leddetKanSendes, Bool.and_eq_true, List.all_eq_true] at h
+  exact ⟨h.1.1.1, h.1.1.2, by simpa [fasit] using h.1.2⟩
+
+theorem tall_gyldig {K : Kjerne} {p : Kravpost} {i a nei} (h : tallKanStemme fasit K p i a nei = true) :
+    (∀ j ∈ nei.innsigelser, i.plass < j.plass) ∧ nei.alle (ikkeMer a) = true ∧ (i.tap p = true → a = .sum 0) ∧
+    (i.er .p33_6_1 = true → ∀ n, vern fasit K p = some n → min n nei.ellers.tall ≤ a.tall) := by
+  simp only [tallKanStemme, fasit, Bool.not_true, Bool.false_or, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩, -⟩, -⟩ := h
+  refine ⟨h1, h2, fun ht => by simpa [ht] using h3, fun he n hn => ?_⟩
+  have hn' : vern { } K p = some n := hn
+  simpa [he, hn'] using h4
+
+theorem ikkeMer_selv (o : Oppgjoer) : ikkeMer o o = true := by cases o <;> simp [ikkeMer]
+
+theorem faller_naar {K : Kjerne} {p : Kravpost} (S T : List Innsigelse) (hST : ∀ i ∈ S, i ∈ T) (t : Tilfeller Oppgjoer)
+    (h : t.hver (tallKanStemme fasit K p) = true) : ikkeMer (t.naar T) (t.naar S) = true := by
+  induction t with
+  | alltid a => exact ikkeMer_selv a
+  | hvis i a nei ih =>
+    simp only [Tilfeller.hver, Bool.and_eq_true] at h
+    simp only [Tilfeller.naar]
     by_cases hS : i ∈ S
-    · simp [hS, hi.1 hS]
-    · have hT : i ∉ T := fun hT => hS (hi.2 hT)
-      simp [hS, hT]
+    · rw [if_pos hS, if_pos (hST i hS)]; exact ikkeMer_selv a
+    · rw [if_neg hS]
+      by_cases hT : i ∈ T
+      · rw [if_pos hT]; exact alle_naar _ S nei (tall_gyldig h.1).2.1
+      · rw [if_neg hT]; exact ih h.2
 
-theorem foerst_naar {α : Type} (t : Tilfeller α) (T : List Innsigelse) (h : ∀ i, t.har i = true → i ∈ T) : t.foerst = t.naar T := by
+theorem null_er_minst {a : Oppgjoer} (h : ikkeMer a (.sum 0) = true) (hs : a.erSum = true) : a = .sum 0 := by
+  cases a <;> simp_all [ikkeMer, Oppgjoer.erSum]
+
+/-- Tallet når det er tap, er 0: Innsigelsene foran er også tap, eller tallene deres er ikke høyere. -/
+theorem tap_naar {K : Kjerne} {s : Slag} {p : Kravpost} (T : List Innsigelse) (i : Innsigelse) (hi : i ∈ T) (ht : i.tap p = true)
+    (t : Tilfeller Oppgjoer) (hk : ∀ i ∈ t.innsigelser, kanGjoeres fasit K s p i = true)
+    (h : t.hver (tallKanStemme fasit K p) = true) (hd : t.alle (fun a => decide (s ≠ .frist) || a.erSum) = true)
+    (hh : i ∈ t.innsigelser) : t.naar T = .sum 0 := by
   induction t with
-  | alltid a => rfl
-  | hvis i ja nei ih1 _ =>
-    simp [Tilfeller.foerst, Tilfeller.naar, h i (by simp [Tilfeller.har]), ih1 fun j hj => h j (by simp [Tilfeller.har, hj])]
-
-theorem filter_delmengde {β : Type} (p : β → Bool) (l : List β) : l.filter p ∈ delmengder l := by
-  induction l with
-  | nil => simp [delmengder]
-  | cons x xs ih =>
-    simp only [List.filter_cons, delmengder]
+  | alltid a => simp [Tilfeller.innsigelser] at hh
+  | hvis j a nei ih =>
+    simp only [Tilfeller.hver, Tilfeller.alle, Tilfeller.innsigelser, Bool.and_eq_true, List.mem_cons] at h hd hk hh
+    simp only [Tilfeller.naar]
+    by_cases e : i = j
+    · subst e; rw [if_pos hi]; exact (tall_gyldig h.1).2.2.1 ht
+    have hn : i ∈ nei.innsigelser := hh.resolve_left e
+    have rest := ih (fun x hx => hk x (.inr hx)) h.2 hd.2 hn
     split
-    · exact List.mem_append_right _ (List.mem_map.2 ⟨_, ih, rfl⟩)
-    · exact List.mem_append_left _ ih
-
-/-- Det leddet sier når `T` fører fram, er det det sier for et av tilfellene som er kontrollert. -/
-theorem naar_filter (t : Tilfeller Oppgjoer) (T : List Innsigelse) :
-    t.naar T = t.naar (t.innsigelser.filter fun i => decide (i ∈ T)) :=
-  naar_likt t _ _ fun i hi => by simp [(har_mem t i).2 hi]
+    · have hp := (tall_gyldig h.1).1 i hn
+      have h0 := alle_naar _ T nei (tall_gyldig h.1).2.1
+      rw [rest] at h0
+      cases s with
+      | frist => exact null_er_minst h0 (by simpa using hd.1)
+      | vederlag =>
+        exfalso
+        have hki := hk i (.inr hn)
+        cases i with
+        | ikkeHindret => simp [kanGjoeres] at hki
+        | annenForm => simp [Innsigelse.tap] at ht
+        | forSent q bare => cases q <;> simp [kanGjoeres, innsigelsenPasser, Innsigelse.tap, Innsigelse.plass] at hki ht hp
+    · exact rest
 
 /-- **Fører flere innsigelser fram, får TE ikke mer, og aldri mer enn kravet.** Det gjelder for alle tilfeller, ikke bare dem svaret
-nevner. Fører en innsigelse som gir tap, fram, er tallet 0. -/
+har et tall for. Fører en innsigelse som gir tap, fram, er tallet 0. -/
 theorem H8 (K : Kjerne) (s : Slag) (p : Kravpost) (t : Tilfeller Oppgjoer) (h : leddetKanSendes fasit K s p t = true)
     (S T : List Innsigelse) (hST : ∀ i ∈ S, i ∈ T) :
     ikkeMer (t.naar T) (t.naar S) = true ∧ ikkeMer (t.naar T) p.oppgjoer = true ∧
-    ((∃ i ∈ T, t.har i = true ∧ i.tap = true) → t.naar T = .sum 0) := by
-  simp only [leddetKanSendes, fasit, Bool.and_eq_true, List.all_eq_true, Bool.not_true, Bool.false_or] at h
-  obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, h1⟩, h2⟩, h3⟩ := h.2 _ (filter_delmengde (fun i => decide (i ∈ T)) t.innsigelser)
-  rw [naar_filter t T, naar_filter t S]
-  refine ⟨?_, h1, ?_⟩
-  · have := h3 _ (filter_delmengde (fun i => decide (i ∈ S)) t.innsigelser)
-    rcases (by simpa only [Bool.or_eq_true] using this : _ ∨ _) with h | h
-    · exfalso
-      have : ((t.innsigelser.filter fun i => decide (i ∈ S)).all fun x =>
-          decide (x ∈ t.innsigelser.filter fun i => decide (i ∈ T))) = true := by
-        simp only [List.all_eq_true, decide_eq_true_eq, List.mem_filter]
-        exact fun i hi => ⟨hi.1, hST i hi.2⟩
-      rw [Bool.not_eq_true'] at h
-      exact Bool.noConfusion (h.symm.trans this)
-    · exact h
+    ((∃ i ∈ T, i ∈ t.innsigelser ∧ i.tap p = true) → t.naar T = .sum 0) := by
+  obtain ⟨h1, h2, h3⟩ := ledd_gyldig h
+  refine ⟨faller_naar S T hST t h2, ?_, ?_⟩
+  · have := alle_naar _ T t h3
+    simp only [Bool.and_eq_true] at this
+    exact this.2
   · rintro ⟨i, hi, hh, ht⟩
-    rcases (by simpa only [Bool.or_eq_true] using h2 : _ ∨ _) with h | h
-    · exfalso
-      have : ((t.innsigelser.filter fun i => decide (i ∈ T)).any (·.tap)) = true :=
-        List.any_eq_true.2 ⟨i, by simp [hi, (har_mem t i).2 hh], ht⟩
-      rw [Bool.not_eq_true'] at h
-      exact Bool.noConfusion (h.symm.trans this)
-    · exact of_decide_eq_true h
+    refine tap_naar T i hi ht t h1 h2 ?_ hh
+    clear h1 h2 hh h
+    induction t with
+    | alltid a => simp only [Tilfeller.alle, Bool.and_eq_true] at h3 ⊢; exact h3.1
+    | hvis j a nei ih => simp only [Tilfeller.alle, Bool.and_eq_true] at h3 ⊢; exact ⟨h3.1.1, ih h3.2⟩
+
+/-- Innsigelsene i svaret står i rekkefølgen i punkt 15, hver høyst én gang. Følger av
+definisjonen. -/
+theorem svaret_i_rekkefoelge (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (h : t.hver (tallKanStemme fasit K p) = true) :
+    t.innsigelser.Pairwise fun i j => i.plass < j.plass := by
+  induction t with
+  | alltid a => exact .nil
+  | hvis i a nei ih =>
+    simp only [Tilfeller.hver, Bool.and_eq_true] at h
+    exact .cons (tall_gyldig h.1).1 (ih h.2)
 
 /-- For beløp: `a` når færre innsigelser fører fram, og `b` når flere gjør det. -/
-theorem H8_tall (K : Kjerne) (s : Slag) (n k a b : Nat) (vs) (t : Tilfeller Oppgjoer)
-    (h : leddetKanSendes fasit K s ⟨n, .sum k, vs⟩ t = true) (S T : List Innsigelse) (hST : ∀ i ∈ S, i ∈ T)
+theorem H8_tall (K : Kjerne) (s : Slag) (n k a b : Nat) (vs ss) (t : Tilfeller Oppgjoer)
+    (h : leddetKanSendes fasit K s ⟨n, .sum k, vs, ss⟩ t = true) (S T : List Innsigelse) (hST : ∀ i ∈ S, i ∈ T)
     (hS : t.naar S = .sum a) (hT : t.naar T = .sum b) : b ≤ a ∧ a ≤ k := by
   have h1 := (H8 K s _ t h S T hST).1
   have h2 := (H8 K s _ t h S S fun _ => id).2.1
@@ -358,7 +386,7 @@ theorem svaret_innenfor (h : List Hendelse) (s : Slag) : ∀ k sv, ((kjoer fasit
         subst e1; subst e2
         refine alleLedd_mono (fun p t ht => ?_) k sv hl
         have := (H8 _ _ _ _ ht [] t.innsigelser (by simp)).2.1
-        rwa [← foerst_naar t _ fun i hi => (har_mem t i).2 hi] at this
+        rwa [← foerst_naar t] at this
     | te o om vs g =>
       simp only
       have hy : ∀ k sv, (if fallerBort o then {} else x.kjerne.spor.hent s : Spor).krav = some k →
