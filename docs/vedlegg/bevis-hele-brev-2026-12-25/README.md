@@ -4,7 +4,11 @@
 
 **Regelen:** Et krav, et svar og en godtakelse gjelder hele kravet om én ting: forholdet, vederlaget eller fristen. Det nyeste erstatter hele det forrige. Bare brev endrer utfallet.
 
-**Status:** Definisjonene er skrevet og kompilerer. Bevisene er ikke skrevet ennå.
+- **Bevist** betyr at Lean har kontrollert beviset for alle forløp, uansett lengde.
+- **Kjørt** betyr at utfallet er regnet ut for bestemte forløp og er som kilden sier.
+- **Antatt** er valgene V1–V13 og avgrensningene nederst. Lean kontrollerer ikke at definisjonene er riktige. Ingen andre har kontrollert dem ennå.
+
+`./kontroller.sh [mappe til Lean]` kontrollerer alt på under 20 sekunder når Lean 4.15.0 er hentet. Den avviser `sorry`, egne aksiomer og `native_decide`, og skriver [`resultater/`](resultater/).
 
 ## Definisjonene i klarspråk
 
@@ -85,6 +89,61 @@ Tabellen kan sammenlignes med vedtaksteksten uten å lese bevisene. L1–L11 er 
 | 44 | Endringsordren stenger saken. Den kan ikke gis når saken er avsluttet. | `gyldig`, `ordrenKanGis` | OV-U144 punkt 1, OV-U146 punkt 3, V11 |
 | 45 | Saken er avsluttet når ingenting står. Et varsel sendt etterpå åpner den. | `avsluttet` | OV-U147 |
 
+## Bevist
+
+Setningene står i [`Bevis1.lean`](Bevis1.lean), [`Bevis2.lean`](Bevis2.lean) og [`Bevis3.lean`](Bevis3.lean).
+
+| Nr. | Egenskapen slik den er bevist | Setning |
+| --- | --- | --- |
+| H1 | Utfallet er det samme uten dokumentene, og uansett når og i hvilken rekkefølge de legges til. Endringsordren på papir gir den samme fristen som en som er sendt. *At et dokument ikke virker, følger av definisjonen* | `H1`, `H1_rekkefoelgen`, `H1_papir` |
+| H2 | Er brevene like fra og med det siste brevet som krever, trekker eller lar kravet falle bort, er utfallet det samme, uansett hva som er sagt før. Forutsetningen er at forholdet er avklart i begge sakene eller ingen av dem | `H2` |
+| H3 | Et nytt krav er ubesvart, også når det er uendret, og er det til BH svarer på det i et brev | `H3`, `H3_til_svar` |
+| H4 | Det et brev sier om fristen, endrer ikke utfallet for vederlaget, og omvendt. Svaret på forholdet avgjør bare om enigheten er betinget. Se «Merknader» | `H4_te`, `H4_bh`, `H4_uendret`, `H4_forholdet` |
+| H5 | BH endrer aldri kravet og godtar aldri for TE. TE endrer aldri svaret, men det er borte når kravet er nytt, trukket eller falt bort. Sendte brev blir stående. Se spørsmål 5 | `H5_byggherren`, `H5_totalentreprenoeren`, `H5_brevene` |
+| H6 | Er noe avklart, er forholdet avklart, og det finnes et brev med kravet, et senere brev med svaret og et enda senere brev med godtakelsen, eller så godkjente BH alt som krevd. Tallene er dem som gjelder når alle innsigelsene fører fram | `H6` |
+| H7 | Fra enhver sak uten en endringsordre, også en trukket eller avsluttet, blir partene enige om akkurat det de vil med to brev, ett fra hver. Ett er nok når BH godkjenner kravet som står. Ett er ikke nok når kravet er ubesvart og de vil noe annet enn det | `H7`, `H7_byggherren`, `H7_ett_brev_er_ikke_nok` |
+| H8 | Fører flere innsigelser fram, får TE ikke mer, og aldri mer enn kravet. Partene er aldri enige om mer enn kravet | `H8`, `H8_tall`, `H8_enigheten` |
+| H9 | En kravpost som ikke står, kommer ikke tilbake uten at TE krever den i et brev. En kravpost forsvinner ikke fra en ny versjon uten at TE sier at den trekkes | `H9`, `kravposten_forsvinner_ikke` |
+| H10 | Et kort brev om et annet varsel endrer ikke utfallet. Utfallet leser ikke varslene | `H10`, `enighet_uten_varsler` |
+| H11 | Riktige datoer avvises ikke, når varselet er sendt etter at TE ble klar over forholdet. **Uten den forutsetningen holder den ikke.** Se spørsmål 1 | `H11` |
+| H12 | Kronene og dagene følger de samme reglene. *Følger av definisjonen.* Bare innsigelsene BH kan gjøre, er ulike | `H12` |
+| Resten | Endringsordren stenger saken, bare den endrer fristen, krav står bare når forholdet står, og reglene om frafall, nytt svar og varselet | [`Bevis3.lean`](Bevis3.lean), nederst |
+
+### Det saken må huske (H2)
+
+For vederlaget og fristen er det nok med det siste kravet, det siste svaret på det og godtakelsen. Prøvene i [`Proever.lean`](Proever.lean) viser at hvert av disse trengs i tillegg:
+
+| Hva | Hvorfor |
+| --- | --- |
+| At pålegget er frafalt | **Det eneste som virker rett inn på summen.** Frafallet står når TE påberoper forholdet på nytt, også når BH har godkjent i mellomtiden (GR-U41) |
+| Det siste svaret på forholdet, også på en tidligere påberopelse | TE kan godta det siste avslaget (KA-U92) |
+| At BH har godkjent en endring | Påberopelsen kan da ikke trekkes (KA-U93). Se spørsmål 3 |
+| Hvor langt forespørselen etter 33.6.2 er kommet | Avgjør hvilke innsigelser BH kan gjøre |
+| Varslene i saken | TE må velge når saken har et varsel (L5) |
+| At TE har varslet etter at saken ble avsluttet, og at saken er begynt | Avgjør om saken er avsluttet (OV-U147) |
+
+### Merknader
+
+- **H4 gjelder virkningen, ikke om brevet er gyldig.** Er svaret om fristen ugyldig, avvises hele brevet, og svaret om vederlaget kommer heller ikke fram (V10).
+- **H8 er en regel som må stå i teksten.** S45 A sier at BH oppgir ett tall for hvert tilfelle, men ikke at løsningen avviser tall som motsier hverandre. Uten kontrollen kan BH svare 20 hvis ett varsel kom for sent, og 30 hvis to gjorde det (V13).
+- **Antallet tall:** To innsigelser gir tre tall når den ene gir tap, som i eksempelet i S45 A, og fire når ingen gjør det.
+
+## Kjørt
+
+- **Eksemplene** i spørsmålene og svarene står i [`Eksempler.lean`](Eksempler.lean). Alle er som kilden sier.
+- **Alle korte forløp** ([`oversikt.md`](resultater/oversikt.md)): fire sett med inntil fire hendelser etter starten. Ingen brudd på kontrollene, som leser utfallet av brevene på nytt uten å bruke bevisene.
+- **Én regel av om gangen** ([`Proever.lean`](Proever.lean)): 27 regler. For hver faller minst én egenskap, som står i kommentaren.
+
+## Spørsmål
+
+Modellen har alternativ A, som er dagens regel eller den mest ordrette lesningen. Forløpene er kjørt i `Eksempler.lean`.
+
+1. **Skal et varsel kunne være sendt før TE ble klar over forholdet, når endringen ikke kommer av et pålegg?** *Eksempel:* TE varslet etter 33.4 i en annen sak 3. oktober og ble klar over dette forholdet 20. oktober. Begge datoene er riktige, og TE viser til varselet i den nye saken (S33 A). **A, i dag (VS-U58):** Kravet avvises. **B (anbefalt):** Det tas imot, som for pålegg (S46 A), og BH kan si at varselet gjelder noe annet.
+2. **Mister TE vernet etter 33.6.2 når kravet sendes på nytt?** *Eksempel:* BH spør 3. oktober, og TE krever 14 dager 9. oktober. BH kan ikke si at dagene kom for sent. TE sender det samme kravet 20. oktober. **A, lesning av VS-U88 punkt 6 og VS-U137 punkt 2:** Nå kan BH si det. **B (anbefalt):** Vernet står for frister og dager som er uendret.
+3. **Kan TE trekke påberopelsen når BH har godkjent pålegget som en endring?** **A, i dag (KA-U93 22.12):** Nei. **B:** Ja, fordi OV-U144 punkt 1 (23.12) sier at bare en endringsordre som omfatter saken, sperrer. De to vedtakene gir hvert sitt svar. TE kan uansett trekke kravene.
+4. **Kan BH gjøre innsigelse etter 34.1.2 for én kravpost og ikke for en annen?** OV-U115 punkt 23 sier at innsigelsen rammer alle, men etter L5 kan kravpostene bygge på ulike varsler. **A, i modellen:** Ja, alltid. **B (anbefalt):** Bare når de bygger på ulike varsler.
+5. **Skal BH alene kunne ta et godtatt beløp ut av summen?** *Eksempel:* TE godtar 400 000 kr 14. oktober. BH svarer 300 000 kr 20. oktober, og summen går fra 400 000 kr til 0. **A, i dag (KA-U88 punkt 13):** Ja, og enigheten vises ved det forrige svaret. **B:** Det godtatte svaret står til TE godtar det nye eller sender et nytt krav.
+
 ## Valgene kildene ikke avgjør
 
 | Nr. | Valget i modellen | Det andre alternativet |
@@ -102,3 +161,25 @@ Tabellen kan sammenlignes med vedtaksteksten uten å lese bevisene. L1–L11 er 
 | V11 | Etter endringsordren avvises alle brev | Varsler og svar på dem kan sendes |
 | V12 | Også et nytt avslag åpner saken etter at TE har godtatt det forrige | Bare en godkjenning eller et frafall åpner den |
 | V13 | Et svar der tallene ikke henger sammen, avvises | Løsningen sier fra, men avviser ikke |
+
+## Det modellen ikke dekker
+
+- Om reglene er rettslig riktige, og om teksten sier det samme.
+- Fullmakten, flere saker, forsering, krav om tilbud, fradrag, BHs egne krav og sluttoppgjøret.
+- En sak om en endringsordre etter 31.3, en rettet dato, to brev som krysses, og brevteksten.
+- Når et nytt varsel kan sendes (OV-U89 punkt 3 og 4), og at innsigelsen etter 34.1.3 bare gjelder den særskilte kravposten. Modellen vet ikke hvilken kravpost det er.
+- Kjernen. Den er ikke lest eller kjørt mot modellen.
+
+## Veien videre
+
+**Hele regelsettet** kan bygges på denne modellen uten å skrive den på nytt:
+
+| Tema | Det som må til |
+| --- | --- |
+| Fradrag | Tall med fortegn. «Ikke mer» snus for fradraget |
+| BHs egne krav | `Spor` uten endring, med partene byttet i brevet |
+| Flere saker (33.5, endringsordre for flere saker, ny sak etter uenighet) | Et lag over `Sak`, med en liste av saker |
+| Krav om tilbud (34.2.1) og forsering (33.8) | Nye handlinger og egne regler for når de er gyldige |
+| Fullmakten | En tilstand for brevet før det er sendt. Utfallet er uendret |
+
+**Kjernen mot modellen:** `lean --run Kjoer.lean forloep <sett> <antall>` skriver hvert forløp som JSON med utfallet, og hendelsene som avvises. Det trengs et program som gjør brevene om til hendelser i kjernen og sammenligner. Codex kan bruke det samme formatet.

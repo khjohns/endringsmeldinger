@@ -172,4 +172,21 @@ def igjen : List H := godtattAvslag ++ [bh 5 11 godkj]
 #guard avvist (godtattAvslag ++ [.ordre ⟨false, []⟩]) = [4]
 #guard avvist (godtattAvslag ++ [te 5 11 none none none [.p33_4], .ordre ⟨false, []⟩]) = []
 
+/-! ## Forløp der resultatet må avklares (README, «Spørsmål») -/
+
+-- Spørsmål 2: Kravet svarte på forespørselen. TE sender det uendret på nytt, og BH kan da gjøre innsigelsen etter 33.6.1.
+def sendtPaaNytt : List H := spurt ++ [te 3 9 none none (krev [(1, 14)]), te 4 20 none none (krev [(1, 14)])]
+#guard avvist (sendtPaaNytt ++ [bh 5 22 none none (sent .p33_6_1 6 14)]) = []
+-- Spørsmål 3: Pålegget er godkjent. TE kan ikke trekke påberopelsen, men kan trekke kravet.
+def godkjentPaal : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 godkj]
+#guard avvist (godkjentPaal ++ [te 3 7 (some .trekker)]) = [2]
+#guard avvist (godkjentPaal ++ [te 3 7 none (some .trekker)]) = []
+-- Spørsmål 4: To kravposter bygger på det samme varselet, og BH gjør innsigelse mot det bare for den ene.
+#guard avvist (varslet ++ [te 3 20 none (krev [(1, 300), (2, 200)] [vs2]),
+  bh 4 22 godkj (some [.hvis (.forSent .p34_1_2) (.alltid (.sum 0)) (.alltid (.sum 300)), .alltid (.sum 200)])]) = []
+-- Spørsmål 5: TE godtar 400 000 kr 14.10, og BH svarer 300 000 kr 20.10. Summen går fra 400 000 kr til 0.
+def godtatt400 : List H := e38 ++ [bh 3 12 none (tall [400]), te 4 14 none godta]
+#guard sm godtatt400 = 400
+#guard sm (godtatt400 ++ [bh 5 20 none (tall [300])]) = 0
+
 end HeleBrev.Eksempler
