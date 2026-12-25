@@ -1,0 +1,296 @@
+{
+  "id": "BF-59",
+  "tittel": "Send som brev eller lagre som dokumentasjon",
+  "brukerhistorie": "En part legger til en e-post og velger om den skal sendes som brev eller lagres som dokumentasjon. Den andre parten ser hva som ikke er sendt som brev, og kan be om brevet i et innlegg.",
+  "status": "planlagt",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "TE krevde 500 000 kr i brev 3, 5. oktober 2026. BH godkjente 400 000 kr på e-post 12. oktober. TE krevde 550 000 kr i brev 4, 13. oktober. BH legger til e-posten 14. oktober. Alle data er fiktive."
+  },
+  "bestilling": "BF-59.md",
+  "kilder": [
+    "OV-U97",
+    "OV-U123"
+  ],
+  "venter_paa": [
+    "#3462"
+  ],
+  "prototype": {
+    "fil": "../../design/prototyper/send-som-brev.html",
+    "klikkstier": [
+      {
+        "id": "bh-brev",
+        "dekker": [
+          "1",
+          "2"
+        ],
+        "start": "legg-inn",
+        "handlinger": [
+          {
+            "trykk": "Gå videre"
+          },
+          {
+            "staar": "Velg brev eller dokumentasjon."
+          },
+          {
+            "velg": "Send som brev"
+          },
+          {
+            "klikk": "Lag brevet",
+            "tilstand": "brevet"
+          },
+          {
+            "staar": "Brevet svarer ikke på kravet i brev 4 av 13. oktober 2026."
+          },
+          {
+            "klikk": "Send til totalentreprenøren",
+            "tilstand": "sendt"
+          },
+          {
+            "staar": "Kravet i brev 4 venter på svar."
+          },
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "sendt-te"
+          },
+          {
+            "staar": "Godta svaret"
+          }
+        ]
+      },
+      {
+        "id": "bh-brev-nytt-krav",
+        "dekker": [
+          "1",
+          "2"
+        ],
+        "start": "legg-inn-b",
+        "handlinger": [
+          {
+            "velg": "Ja, send svaret som brev"
+          },
+          {
+            "klikk": "Lag brevet",
+            "tilstand": "brevet"
+          },
+          {
+            "velg": "Kravet i brev 4 på"
+          },
+          {
+            "staar": "Byggherren svarer på kravet i brev 4 av 13. oktober 2026."
+          },
+          {
+            "klikk": "Send til totalentreprenøren",
+            "tilstand": "sendt-ny"
+          },
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "sendt-ny-te"
+          }
+        ]
+      },
+      {
+        "id": "utkastet-skjermet",
+        "dekker": [
+          "1"
+        ],
+        "start": "legg-inn",
+        "handlinger": [
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "foer-te"
+          }
+        ]
+      },
+      {
+        "id": "dokumentasjon-og-innlegg",
+        "dekker": [
+          "1",
+          "3",
+          "4"
+        ],
+        "start": "legg-inn",
+        "handlinger": [
+          {
+            "velg": "Lagre som dokumentasjon"
+          },
+          {
+            "klikk": "Lagre som dokumentasjon",
+            "tilstand": "lista"
+          },
+          {
+            "staar": "Ikke sendt som brev"
+          },
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "lista-te"
+          },
+          {
+            "klikk": "Be om brev",
+            "tilstand": "be-om-brev"
+          },
+          {
+            "staar": "Innlegget setter ingen frist."
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "bedt-te"
+          },
+          {
+            "staar": "Kravet og svaret"
+          },
+          {
+            "klikk": "Se som byggherren",
+            "tilstand": "bedt-bh"
+          },
+          {
+            "klikk": "Se hva som skjer når ingen gjør noe",
+            "tilstand": "ingen-bh"
+          },
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "ingen-te"
+          },
+          {
+            "staar": "Ikke sendt som brev"
+          }
+        ]
+      },
+      {
+        "id": "eldre-dokumentasjon",
+        "dekker": [
+          "5"
+        ],
+        "start": "eldre",
+        "handlinger": [
+          {
+            "klikk": "Lagre som dokumentasjon",
+            "tilstand": "eldre-lista"
+          },
+          {
+            "staar": "Godkjenner 300"
+          },
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "eldre-te"
+          }
+        ]
+      },
+      {
+        "id": "eldre-brev",
+        "dekker": [
+          "5"
+        ],
+        "start": "eldre",
+        "handlinger": [
+          {
+            "velg": "Send som brev"
+          },
+          {
+            "klikk": "Lag brevet",
+            "tilstand": "eldre-brevet"
+          },
+          {
+            "staar": "I brev 4 av 13. oktober 2026 godkjente byggherren"
+          },
+          {
+            "klikk": "Send til totalentreprenøren",
+            "tilstand": "eldre-sendt"
+          },
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "eldre-sendt-te"
+          }
+        ]
+      },
+      {
+        "id": "krav-paa-epost",
+        "dekker": [
+          "6"
+        ],
+        "start": "krav-te",
+        "handlinger": [
+          {
+            "klikk": "Lagre som dokumentasjon",
+            "tilstand": "krav-lista"
+          },
+          {
+            "klikk": "Se som byggherren",
+            "tilstand": "krav-bh"
+          },
+          {
+            "staar": "Et svar kan haste"
+          },
+          {
+            "klikk": "Svar i et innlegg",
+            "tilstand": "svar-innlegg"
+          },
+          {
+            "klikk": "Send til totalentreprenøren",
+            "tilstand": "krav-besvart"
+          },
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "krav-besvart-te"
+          }
+        ]
+      },
+      {
+        "id": "be-om-kravet",
+        "dekker": [
+          "6"
+        ],
+        "start": "krav-bh",
+        "handlinger": [
+          {
+            "klikk": "Be om brev",
+            "tilstand": "krav-be"
+          },
+          {
+            "staar": "Innlegget er ikke et svar på kravet."
+          },
+          {
+            "klikk": "Send til totalentreprenøren",
+            "tilstand": "krav-bedt"
+          },
+          {
+            "staar": "Et svar kan haste"
+          },
+          {
+            "klikk": "Se som totalentreprenøren",
+            "tilstand": "krav-bedt-te"
+          }
+        ]
+      },
+      {
+        "id": "eldre-varsel",
+        "dekker": [
+          "7"
+        ],
+        "start": "varsel-te",
+        "handlinger": [
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "varsel-sendt"
+          },
+          {
+            "klikk": "Se som byggherren",
+            "tilstand": "varsel-bh"
+          },
+          {
+            "staar": "Kravet i brev 3 viser til varselet."
+          }
+        ]
+      }
+    ]
+  },
+  "visninger": [],
+  "bevis_saker": [],
+  "endringer": [
+    {
+      "dato": "2026-12-25",
+      "forhold": "#3462 (spørsmål 38)",
+      "hva": "Første utkast av bestillingen og skissen."
+    }
+  ]
+}
