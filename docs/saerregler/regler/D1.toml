@@ -1403,7 +1403,7 @@ sted = [
   "database/objekter/koe_drift.antall_svar_til_godkjenning.sql",
 ]
 belegg = ["GFK-U34", "GFK-U9", "DL-U17 punkt 10", "DL-U20"]
-tester = ["server/tester/godkjenner.test.ts linje 156"]
+tester = ["server/tester/godkjenner.test.ts: i en inaktiv kontrakt er pakken ikke tilgjengelig for godkjenneren, drift ser den, og den er åpen når kontrakten blir aktiv igjen (GFK-U9, DL-U17 punkt 10, DL-U20)"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]

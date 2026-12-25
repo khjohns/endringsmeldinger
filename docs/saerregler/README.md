@@ -35,7 +35,7 @@ Serveren og basen byttes ikke. En regel der uten `endring` er derfor bygget når
 | --- | --- |
 | `regel`, `sted` | Regelen slik den er i dag, og hvor den står. Uten `sted` er den vedtatt, men ikke bygget i dagens kode |
 | `belegg`, `grunn` | Vedtaket eller punktet i NS 8407, og forklaringen når det trengs |
-| `tester` | Testene i dagens kode |
+| `tester` | Testene i dagens kode. For serveren og basen må de finnes, med hele navnet eller bare fila |
 | `utfall`, `endring` | `med videre`, `faller` eller `spørsmål`, og hva som blir annerledes i den nye kjernen |
 | `bygget` | Testene i den nye kjernen |
 | `foerst` | Hvorfor regelen er farlig å glemme |

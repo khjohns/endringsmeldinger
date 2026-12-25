@@ -90,6 +90,8 @@ def test_et_element_som_er_fjernet_meldes_med_raden():
         (_rad(utfall="spørsmål", grunn="G", bygget=[TEST]), "har `bygget`, men utfallet er spørsmål"),
         (_rad(bygget=[TEST + " x"]), "viser til en test som ikke finnes"),
         (_rad(bygget=["server/tester/katalog.test.ts"]), "viser til en test som ikke finnes"),
+        (_rad(id="SR-01", **{"del": "SR"}, tester=[TEST[:-3]]), "viser til en test som ikke finnes"),
+        (_rad(id="SR-01", **{"del": "SR"}, tester=["server/tester/borte.test.ts"]), "viser til en test som ikke finnes"),
     ],
 )  # fmt: skip
 def test_en_ugyldig_rad_avvises(rad, melding):
@@ -98,6 +100,7 @@ def test_en_ugyldig_rad_avvises(rad, melding):
 
 def test_en_gyldig_rad_godtas_og_en_id_staar_en_gang():
     assert sr.valider([_rad(bygget=[TEST])], [], {"MM-U2"}) == []
+    assert sr.valider([_rad(tester=["kjerne/tester/x.test.ts linje 3"])], [], {"MM-U2"}) == []
     assert sr.valider([_rad(), _rad()], [], {"MM-U2"}) == ["FH-01: står flere ganger"]
 
 

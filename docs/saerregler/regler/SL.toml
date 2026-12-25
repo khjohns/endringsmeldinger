@@ -196,7 +196,7 @@ id = "SL-20"
 regel = "Bare et brev som er sendt i saken, kan lastes ned som PDF. Et utkast, en annen hendelse eller et brev i en annen sak finnes ikke for den som spør."
 sted = ["server/brev.ts:brevSomPdf"]
 belegg = ["LV-U87 punkt 3", "DL-U17 punkt 1"]
-tester = ["server/tester/brev.test.ts: en hendelse som ikke er et brev i saken, gir 404"]
+tester = ["server/tester/brev.test.ts: en hendelse som ikke er et brev i saken, gir 404: sak_opprettet, en ukjent ID og et brev i en annen sak"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 dekker = [
@@ -242,7 +242,7 @@ id = "SL-24"
 regel = "Brevet leveres til mappen for saken i prosjektets mappe i biblioteket: først en mappe for sakstypen, så en for saken med koden og løpenummeret."
 sted = ["server/levering.ts:saksmapper", "server/jobber.ts:saksmappen"]
 belegg = ["LV-U106"]
-tester = ["server/tester/levering.test.ts: S1 (#3027, LV-U106)"]
+tester = ["server/tester/levering.test.ts: S1: brevet leveres i mappen for saken med koden, under mappen for sakstypen, og to saker får hver sin (#3027, LV-U106)"]
 utfall = "med videre"
 grunn = "Mappene for saken er et arbeidsvalg i #3027. Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
@@ -252,7 +252,7 @@ id = "SL-25"
 regel = "En sak uten kode ved første levering får en mappe med topicens nummer. Den mappen brukes også etter at saken har fått kode. Har saken verken kode eller nummer, stanses leveringen."
 sted = ["server/levering.ts:saksmappenavn", "server/jobber.ts:saksmappen"]
 belegg = ["LV-U106"]
-tester = ["server/tester/levering.test.ts: S7 og S8 (#3027)"]
+tester = ["server/tester/levering.test.ts: S7: en sak uten kode får mappen med topicens nummer, og brevet etter at saken fikk kode, leveres i samme mappe (#3027, arbeidsvalget 21.12)", "server/tester/levering.test.ts: S8: leveres brevet som ga saken koden, før det registrerte brevet fra før koden, havner begge i mappen med koden (#3027)"]
 utfall = "med videre"
 endring = "Et dokument kan ligge i saken før det første brevet, og en sak med en endringsordre på papir har kode uten et brev fra løsningen (OV-U150 punkt 7, LV-U88 beslutningsdelen)."
 grunn = "Reservemappen er et arbeidsvalg i #3027. Verken feilkode eller feilinnføring."
@@ -263,7 +263,7 @@ tema = ["papirordre"]
 id = "SL-26"
 regel = "Finnes to mapper med samme navn, stanses leveringen uten at noe legges i noen av dem."
 sted = ["server/jobber.ts:saksmappen", "server/catenda.ts:finnMappe"]
-tester = ["server/tester/levering.test.ts: S5 (#3027)"]
+tester = ["server/tester/levering.test.ts: S5: to mapper med samme navn parkerer leveringen uten å levere noe (#3027, #895-6)"]
 utfall = "med videre"
 grunn = "Arbeidsvalg i #3027. Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
@@ -273,7 +273,7 @@ id = "SL-27"
 regel = "Uten en registrert mappe leveres ingenting, og aldri til roten av biblioteket."
 sted = ["server/jobber.ts:lever", "server/catenda.ts:opprettMappe"]
 belegg = ["LV-U106"]
-tester = ["server/tester/levering.test.ts: S6 (LV-U106, #3027)"]
+tester = ["server/tester/levering.test.ts: S6: et oppdrag uten registrert mappe parkeres som avvist, uten noe kall til Catenda (LV-U106, #3027)"]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
@@ -284,7 +284,7 @@ regel = "Vedleggene leveres før brevet, og leveringen er først fullført når 
 sted = ["server/jobber.ts:lever"]
 belegg = ["LV-U12", "LV-U87 punkt 7"]
 tester = [
-  "server/tester/levering.test.ts: basen kvitterer ikke leveringen før vedlegget står på topicen",
+  "server/tester/levering.test.ts: L9: basen kvitterer ikke leveringen før vedlegget står på topicen, og en kvittering for vedlegget gjelder én gang",
 ]
 utfall = "med videre"
 grunn = "Rekkefølgen er et arbeidsvalg i #790. Verken feilkode eller feilinnføring."
@@ -296,7 +296,7 @@ regel = "Vises det til et vedlegg som ikke er bundet i saken, eller som ikke har
 sted = ["server/jobber.ts:lever"]
 belegg = ["LV-U12", "LV-U87 punkt 6"]
 tester = [
-  "server/tester/levering.test.ts: basen kvitterer ikke leveringen når brevet viser til et vedlegg som er levert fra en annen sak",
+  "server/tester/levering.test.ts: L9: basen kvitterer ikke leveringen når brevet viser til et vedlegg som er levert fra en annen sak",
 ]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring."
@@ -308,7 +308,7 @@ regel = "Korrespondanse sendt utenfor løsningen blir ikke et eget dokument i Ca
 sted = ["server/jobber.ts:lever", "server/levering.ts:lagOppdrag"]
 belegg = ["LV-U87 punkt 9", "LV-U106"]
 tester = [
-  "server/tester/levering.test.ts: L9 et registrert brev blir ikke et eget dokument, men vedlegget leveres til topicen",
+  "server/tester/levering.test.ts: L9: et registrert brev blir ikke et eget dokument, men vedlegget leveres til topicen, og innholdet slettes etter kvitteringen",
 ]
 utfall = "med videre"
 endring = "Gjelder dokumenter og endringsordren på papir (OV-U150 punkt 1 og 7)."
@@ -320,7 +320,7 @@ tema = ["papirordre"]
 id = "SL-31"
 regel = "Vedlegget får filnavnet med vedleggets ID foran endelsen i Catenda, så to vedlegg med samme navn ikke blandes og et nytt forsøk finner det igjen."
 sted = ["server/levering.ts:vedleggsnavn"]
-tester = ["server/tester/levering.test.ts: L9 et tapt svar ved opplastingen av vedlegget"]
+tester = ["server/tester/levering.test.ts: L9: et tapt svar ved opplastingen av vedlegget prøves igjen, og neste forsøk finner det på navnet (invariant 7)"]
 utfall = "med videre"
 grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
@@ -486,7 +486,7 @@ regel = "Webhooken fra Catenda godtas bare med den hemmelige stien, som må ha m
 sted = ["server/webhook.ts:webhookFraMiljoe", "server/webhook.ts:taImot"]
 belegg = ["INT-01"]
 tester = [
-  "server/tester/webhook.test.ts: en feil hemmelighet gir samme 404 som en ukjent sti (INT-01)",
+  "server/tester/webhook.test.ts: en feil hemmelighet gir samme 404 som en ukjent sti, og ingen rad (INT-01)",
 ]
 utfall = "med videre"
 dekning = "utenfor kjernen"
@@ -510,7 +510,7 @@ dekker = ["M:S181", "K:server/webhook.ts:webhookFraMiljoe:WEBHOOK_SECRET_PATH_FO
 id = "SL-49"
 regel = "Webhooken tar imot et bestemt antall kall i minuttet, 100 når noe annet ikke er satt opp. Kall med feil hemmelighet telles ikke. En kropp over 256 kB avvises."
 sted = ["server/webhook.ts:kallgrense"]
-tester = ["server/tester/webhook.test.ts: over grensen gir 429 og ingen rad"]
+tester = ["server/tester/webhook.test.ts: over grensen gir 429 og ingen rad; kall med feil hemmelighet telles ikke (#819)"]
 utfall = "med videre"
 grunn = "Teknisk regel."
 dekning = "utenfor kjernen"

@@ -530,7 +530,7 @@ regel = "Brev som er sendt før kontrakten ble inaktiv, leveres fortsatt til Cat
 sted = ["database/objekter/koe_api.hent_jobb.sql"]
 belegg = ["LV-U86 punkt 1"]
 tester = [
-  "server/tester/levering.test.ts: L2 et brev i køen leveres når kontrakten er blitt inaktiv",
+  "server/tester/levering.test.ts: L2: et brev i køen leveres når kontrakten er blitt inaktiv (LV-U86 punkt 1 og 4, LV-U87 punkt 5, #3233)",
 ]
 utfall = "med videre"
 grunn = "Leveringen leser koblingen og ikke statusen for kontrakten. DL-U20 lar brev som ikke er levert, stå uten å hindre byttet. Verken feilkode eller feilinnføring."
@@ -936,7 +936,7 @@ sted = [
   "database/objekter/koe.innkommende_hendelse_uforanderlig.sql",
 ]
 belegg = ["KT-U12 beslutningsdelen"]
-tester = ["server/tester/webhook.test.ts: samme event.id lagres én gang også forbi prosedyren"]
+tester = ["server/tester/webhook.test.ts: samme event.id lagres én gang også forbi prosedyren, gjennom den unike indeksen (2601)"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 dekker = [
@@ -1504,7 +1504,7 @@ id = "D2-101"
 regel = "Tabeller som ikke kan endres, kan heller ikke tømmes."
 sted = ["koe.toemmingsvern"]
 tester = [
-  "server/tester/journal.test.ts: hver tabell med triggeren, jobbene og vedleggene kan ikke tømmes med TRUNCATE",
+  "server/tester/journal.test.ts: hver tabell med triggeren, jobbene og vedleggene kan ikke tømmes med TRUNCATE av eieren, fordi en fremmednøkkel viser til dem (4712, #582)",
 ]
 utfall = "med videre"
 grunn = "Teknisk regel. #582."

@@ -7,7 +7,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
 | **Kjernen** | 1495 | 1214 | 0 | 281 | 239 |
-| **Serveren og basen** | 477 | 243 | 222 | 12 | 81 |
+| **Serveren og basen** | 477 | 227 | 238 | 12 | 81 |
 
 ## Per del
 
@@ -23,10 +23,10 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 94 | 0 | 44 | 9 |
 | [Brevet og blanketten (TK)](#tk) | 154 | 137 | 0 | 17 | 14 |
-| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 201 | 110 | 85 | 6 | 69 |
-| [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 22 | 41 | 1 | 0 |
+| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 201 | 106 | 89 | 6 | 69 |
+| [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 13 | 50 | 1 | 0 |
 | [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 63 | 43 | 4 | 11 |
-| [Basen: brukere, Catenda, levering og drift (D2)](#d2) | 102 | 48 | 53 | 1 | 1 |
+| [Basen: brukere, Catenda, levering og drift (D2)](#d2) | 102 | 45 | 56 | 1 | 1 |
 
 ## Per tema
 
@@ -45,10 +45,10 @@ En rad kan ha flere temaer, og noen har ingen.
 | Journalen og formatet | 55 | 55 | 0 | 0 | 10 |
 | Skjemaene og hva som tilbys | 54 | 54 | 0 | 0 | 6 |
 | Negative beløp | 55 | 53 | 0 | 2 | 8 |
-| Fullmakt | 57 | 43 | 13 | 1 | 14 |
 | Papirordre | 56 | 43 | 1 | 12 | 13 |
-| Godkjenning | 56 | 38 | 15 | 3 | 18 |
+| Fullmakt | 57 | 42 | 14 | 1 | 14 |
 | Datoene og rettingen av dem | 37 | 37 | 0 | 0 | 11 |
+| Godkjenning | 56 | 37 | 16 | 3 | 18 |
 | Fristdatoen og fullmakten | 26 | 26 | 0 | 0 | 4 |
 | Samme dag | 52 | 21 | 2 | 29 | 2 |
 | Akseptfristen | 16 | 16 | 0 | 0 | 4 |
@@ -1734,9 +1734,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-02 | En handling med flere rader (et dokument eller varsel foran kravet) skrives i én transaksjon, hver rad med basens klokke for sin egen skriving. Avviser kjernen en senere rad, lagres heller ikke radene foran. | gjenstår |  |
 | SR-06 | Handler et brev om flere saker, låses sakene i stigende saks-ID, og versjonen prøves i hver. En berørt sak som ikke finnes i prosjektet, avviser hele handlingen. | gjenstår |  |
 | SR-07 | Den samme saken kan ikke være berørt to ganger i én handling, og hver berørt sak får høyst én henvisningsrad. | gjenstår |  |
-| SR-16 | Har brevet et nytt vedlegg, bindes det til brevet i samme transaksjon. Kommandoen kan bare vise til vedlegg som alt er bundet i saken, eller som avsenderens eget team har lastet opp. | gjenstår |  |
 | SR-19 | Har ikke saken et leveringsmål i Catenda når brevet sendes, avvises brevet, og ingenting lagres. Leveringsmålet prøves før saksversjonen, så avsenderen får den feilen også når saken er endret i mellomtiden. | gjenstår |  |
-| SR-22 | Bare totalentreprenøren oppretter en KOE-sak, og bare byggherren sender en endringsordre i en EO-sak. Serveren avviser den andre siden også om kjernen skulle godta kommandoen. | gjenstår |  |
 | SR-23 | Varslet totalentreprenøren etter punkt 32.2 før påberopelsen, skrives dokumentet som et eget varsel i versjon 3, etter påberopelsen, i samme transaksjon. Avvises det, finnes ingen sak. | gjenstår |  |
 | SR-24 | Dokumentet med varselet etter punkt 32.2 må også ligge ved påberopelsen, og varselet må ha minst ett dokument. | gjenstår |  |
 | SR-25 | Sakstittelen er også navnet på forholdet i den første påberopelsen, så påberopelsen kan ikke ha en egen tittel. Tittelen kan ikke være tom eller begynne eller slutte med mellomrom. | gjenstår |  |
@@ -1750,7 +1748,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-47 | En frist som ikke er dagmulktbelagt, har ingen sats, uansett hva som er registrert for typen. | gjenstår |  |
 | SR-48 | Promillen av beløpet rundes til nærmeste øre, og et halvt øre rundes opp. Promillen brukes med høyst fire desimaler. Avrundingen skjer før beløpet sammenliknes med minstebeløpet. | gjenstår |  |
 | SR-51 | Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten. For fullmakten holdes saken svaret gjelder, utenfor. | gjenstår |  |
-| SR-53 | Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien i svaret. Et spor som ikke besvares, teller med totalentreprenørens krav, men bare når brevet godkjenner forholdet. Kravet teller da fullt ut, også når byggherren har svart på det i et tidligere brev. | gjenstår |  |
 | SR-55 | Et krav som er trukket eller falt bort, har verdien 0 kr. Et krav som ikke er sendt, kan ikke verdsettes. | gjenstår |  |
 | SR-61 | Hverdagene telles fra datoen fristen har etter dagene som er avtalt eller godkjent i de andre sakene i kontrakten, også før endringsordren er sendt. | gjenstår |  |
 | SR-63 | Godkjenner byggherren regningsarbeid eller justerte enhetspriser, har kravposten verdien 0 kr for fullmakten, fordi svaret ikke har noe beløp. Det samme gjelder en kravpost der byggherren ikke godtar tilbudet. De andre kravpostene i brevet teller som før. | gjenstår |  |
@@ -1765,7 +1762,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-95 | Hver sak forespørselen viser til, i stien, i kroppen eller i en endringsordre, må være i prosjektet. Ellers er svaret «ingen tilgang», før kontraktsrollen avgjøres. | gjenstår |  |
 | SR-120 | Brukeren ser bare prosjektene de er medlem av, og et inaktivt prosjekt står i lista som inaktivt. | gjenstår |  |
 | SR-122 | Innlogging skjer bare gjennom Catenda, og samme person har alltid én brukerrad. | gjenstår |  |
-| SR-129 | Et vedlegg som ikke er sendt med et brev, finnes bare for teamet som lastet det opp. Når et brev viser til det, kan begge partene lese det, men ikke de som bare har leserollen. | gjenstår |  |
 | SR-136 | En topic totalentreprenøren lager i Catenda, oppretter en sak med tittelen på topicen. Topicen er ikke et varsel eller krav, og kommentaren på den sier det. | gjenstår |  |
 | SR-138 | En topic av en annen type enn krav om endringsordre gir ingen sak, og topicen får en kommentar om det. | gjenstår |  |
 | SR-139 | Har tittelen på topicen tegn brevet ikke kan vise, opprettes ikke saken, og kommentaren nevner tegnene. Rettes tittelen, prøves opprettelsen på nytt. Andre endringer av en topic behandles ikke. Hvert tegn nevnes med navnet eller tegnet og kodepunktet, høyst ti av dem, og så hvor mange andre det er. | gjenstår |  |
@@ -1783,8 +1779,10 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-13 | Kjernen får fristene i fristtabellen for prosjektet når den vurderer en kommando, så et fristkrav bare kan vise til registrerte frister. | bygget |  |
 | SR-14 | Hver rad får versjonen av reglene og versjonen av utregningen den ble skrevet med, hver for seg. | bygget |  |
 | SR-15 | En sak som ikke er skrevet av kjernen (første rad mangler format), finnes ikke, verken ved lesing eller skriving. | bygget |  |
+| SR-16 | Har brevet et nytt vedlegg, bindes det til brevet i samme transaksjon. Kommandoen kan bare vise til vedlegg som alt er bundet i saken, eller som avsenderens eget team har lastet opp. | bygget |  |
 | SR-17 | Jobbkjøreren vekkes når brevet er lagret, ikke før. Feiler vekkingen, står brevet, og leveringen tas i neste runde. | bygget |  |
 | SR-18 | Er kontrakten inaktiv, avvises alle brev unntatt innlegg, og meldingen sier at et varsel med frist må sendes på en annen avtalt måte. Leserollen og vedleggene til en ny sak kan heller ikke endres. Et nytt forsøk på et brev som ble lagret mens kontrakten var aktiv, får likevel den første kvitteringen, og et innlegg kan ha vedlegg. | bygget |  |
+| SR-22 | Bare totalentreprenøren oppretter en KOE-sak, og bare byggherren sender en endringsordre i en EO-sak. Serveren avviser den andre siden også om kjernen skulle godta kommandoen. | bygget |  |
 | SR-32 | Saken får koden og det neste løpenummeret for koden i prosjektet når det første brevet fra løsningen sendes. Noe som bare er lagt til, gir ingen kode. | bygget |  |
 | SR-34 | Brevkontrollen viser nummeret saken har eller vil få, og om det er tildelt. For en ny sak er koden KOE for totalentreprenøren og EO for byggherren. | bygget |  |
 | SR-35 | Siden for saken og sakslisten viser koden først når saken har fått den. Bare den som kan sende i prosjektet, får vite at en sak uten kode vil få et foreslått nummer. | bygget |  |
@@ -1795,6 +1793,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-46 | Er satsen en promille og kontraktssummen eller verdien av delen mangler, kan dagmulkten ikke regnes. Minstebeløpet eller kontraktssummen brukes ikke i stedet. | bygget |  |
 | SR-50 | Fristtabellen for kontrakten kan leses av begge parter og av leserollen, og ikke av andre medlemmer. | bygget |  |
 | SR-52 | En sak kjernen ikke forstår eller ikke har skrevet, hoppes ikke over når fristene regnes. Den nevnes, og datoen etter forlengelsene er da ukjent. | bygget |  |
+| SR-53 | Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien i svaret. Et spor som ikke besvares, teller med totalentreprenørens krav, men bare når brevet godkjenner forholdet. Kravet teller da fullt ut, også når byggherren har svart på det i et tidligere brev. | bygget |  |
 | SR-54 | Verdien av å avslå forholdet eller frafalle pålegget er 0. | bygget |  |
 | SR-56 | Hovedstandpunktet og det subsidiære summeres hver for seg over vederlaget og fristen i hele brevet, og det høyeste gjelder. De legges ikke sammen. Har en del av svaret ikke noe subsidiært tall, teller hovedstandpunktet for den i begge summene. Et tilfelle mellom det første og det siste regnes ikke med. | bygget |  |
 | SR-57 | Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises hovedstandpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest. | bygget |  |
@@ -1842,6 +1841,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-124 | Høyst 30 innlogginger i minuttet kan startes fra én adresse, og høyst 600 til sammen. | bygget |  |
 | SR-125 | Starter brukeren innloggingen i løsningen, prøves først en innlogging uten side fra Catenda. Bare når Catenda sier at en side må vises, følger ett vanlig forsøk. En lenke fra et annet nettsted gir alltid den vanlige innloggingen. | bygget |  |
 | SR-126 | Etter innloggingen kommer brukeren tilbake til siden de var på. Adressen må være en lokal side i løsningen, og den kontrolleres på nytt når den brukes. | bygget |  |
+| SR-129 | Et vedlegg som ikke er sendt med et brev, finnes bare for teamet som lastet det opp. Når et brev viser til det, kan begge partene lese det, men ikke de som bare har leserollen. | bygget |  |
 | SR-130 | Et vedlegg hentes og slettes bare i saken det ligger i. Finnes det ikke der, er svaret at det ikke finnes i saken. | bygget |  |
 | SR-135 | Vedlegg til en sak som ikke er opprettet, kan bare lastes opp og slettes av totalentreprenøren. Byggherren avvises før filen leses. | bygget |  |
 | SR-137 | En topic fra byggherren gir ingen sak, og topicen får en kommentar om hvorfor. Er forfatteren ukjent, uten entydig side, eller er det integrasjonen, blir den liggende uten sak. Typen og siden prøves før tittelen, så en topic fra byggherren får den kommentaren også når tittelen ikke kan vises. | bygget |  |
@@ -1874,23 +1874,14 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SL-04 | Det som skal leveres for et brev (brevet, brevteksten, merkingen, profilen, målet i Catenda og summen), fryses i leveringsoppdraget sammen med hendelsen. Et nytt forsøk sender det samme. Oppdraget har også statusen saken fikk med dette brevet, og utgaven av kjernen. Skriver en handling flere brev, har hvert oppdrag statusen etter sitt eget brev, ikke etter det siste. | gjenstår |  |
 | SL-05 | Dokumentet lages av leveringsoppdraget alene. Leveringen leser ikke journalen for å finne hva som skal leveres. | gjenstår |  |
 | SL-15 | Et brev som er frosset med en tidligere skrift for avsenderen, eller uten den fete varianten, kan fortsatt gjengis med det det ble frosset med. | gjenstår |  |
-| SL-20 | Bare et brev som er sendt i saken, kan lastes ned som PDF. Et utkast, en annen hendelse eller et brev i en annen sak finnes ikke for den som spør. | gjenstår |  |
 | SL-21 | Korrespondanse som er sendt utenfor løsningen, har ingen PDF fra løsningen. | gjenstår |  |
 | SL-22 | Kan PDF-en av et sendt brev ikke gjengis, sier nedlastingen hvorfor og gir ingen fil. | gjenstår |  |
-| SL-24 | Brevet leveres til mappen for saken i prosjektets mappe i biblioteket: først en mappe for sakstypen, så en for saken med koden og løpenummeret. | gjenstår |  |
 | SL-25 | En sak uten kode ved første levering får en mappe med topicens nummer. Den mappen brukes også etter at saken har fått kode. Har saken verken kode eller nummer, stanses leveringen. | gjenstår |  |
-| SL-26 | Finnes to mapper med samme navn, stanses leveringen uten at noe legges i noen av dem. | gjenstår |  |
-| SL-27 | Uten en registrert mappe leveres ingenting, og aldri til roten av biblioteket. | gjenstår |  |
-| SL-28 | Vedleggene leveres før brevet, og leveringen er først fullført når alt står på topicen. Et vedlegg som alt står på topicen, leveres ikke igjen. | gjenstår |  |
-| SL-29 | Vises det til et vedlegg som ikke er bundet i saken, eller som ikke har noe innhold, stanses leveringen. | gjenstår |  |
 | SL-30 | Korrespondanse sendt utenfor løsningen blir ikke et eget dokument i Catenda. Bare vedleggene leveres. | gjenstår |  |
-| SL-31 | Vedlegget får filnavnet med vedleggets ID foran endelsen i Catenda, så to vedlegg med samme navn ikke blandes og et nytt forsøk finner det igjen. | gjenstår |  |
 | SL-36 | Topicen for en sak fra løsningen får sakens tittel, en lenke til saken og typen «Krav om endringsordre». | gjenstår |  |
 | SL-38 | Når et brev er levert eller korrespondanse er lagt til, skrives én kommentar på topicen, med lenke til saken. For et brev sier den hva det er, hvilken part som sendte det og datoen. For korrespondanse sier den hvilken part som la den til og når, ikke hvem som sendte den eller når. Den sier ikke status eller hvem som skal handle. | gjenstår |  |
 | SL-42 | Kan forespørselen ikke ha nådd Catenda, fordi navnet, forbindelsen eller sertifikatet feilet, er det sikkert at ingenting er endret der. | gjenstår |  |
 | SL-46 | Eier og administrator i Catenda blir administrator i løsningen, og medlem blir medlem. Har lista en ukjent rolle, en som ikke er en person, eller samme person to ganger, avvises hele lista. | gjenstår |  |
-| SL-47 | Webhooken fra Catenda godtas bare med den hemmelige stien, som må ha minst 32 tegn. En feil hemmelighet får samme svar som en rute som ikke finnes. | gjenstår |  |
-| SL-49 | Webhooken tar imot et bestemt antall kall i minuttet, 100 når noe annet ikke er satt opp. Kall med feil hemmelighet telles ikke. En kropp over 256 kB avvises. | gjenstår |  |
 | SL-53 | Finner Catenda ikke topicen i ti forsøk, får hendelsen utfallet ugyldig. Andre feil teller ikke med. | gjenstår |  |
 | SL-01 | Et brev fra løsningen kan ikke sendes når kontrakten mangler kontraktsforkortelsen, fordi brevet da ikke kan merkes med forkortelsen, sakens kode og brevets nummer. | bygget |  |
 | SL-03 | Brevhodet viser merkingen som «Vår ref.». | bygget |  |
@@ -1906,7 +1897,14 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SL-17 | Et tegn PDF-en ikke kan sette og lese tilbake likt, kan ikke brukes i et brev: skrift fra høyre mot venstre, emoji, usynlige tegn og tegn som deler glyf. Tegn Oslo Sans ikke har, settes med Noto Sans eller Noto Sans Math. | bygget |  |
 | SL-18 | PDF-en har brevtittelen som tittel, eller filnavnet når brevet ikke har en, er i PDF/A og har sin egen identitet for hvert brev. | bygget |  |
 | SL-19 | PDF-en lagres før den lastes opp til Catenda. Den lagrede brukes i alle senere forsøk og ved nedlasting, så partene alltid får samme fil. | bygget |  |
+| SL-20 | Bare et brev som er sendt i saken, kan lastes ned som PDF. Et utkast, en annen hendelse eller et brev i en annen sak finnes ikke for den som spør. | bygget |  |
 | SL-23 | Når en part åpner et brev fra den andre parten, lagres det at personen har lest det. Egne brev, og brev åpnet med leserolle, registreres ikke. Et usikkert svar fra basen gir ett nytt forsøk. Det avgjørende er hvem som sendte brevet, ikke hvem som la det til i saken. | bygget |  |
+| SL-24 | Brevet leveres til mappen for saken i prosjektets mappe i biblioteket: først en mappe for sakstypen, så en for saken med koden og løpenummeret. | bygget |  |
+| SL-26 | Finnes to mapper med samme navn, stanses leveringen uten at noe legges i noen av dem. | bygget |  |
+| SL-27 | Uten en registrert mappe leveres ingenting, og aldri til roten av biblioteket. | bygget |  |
+| SL-28 | Vedleggene leveres før brevet, og leveringen er først fullført når alt står på topicen. Et vedlegg som alt står på topicen, leveres ikke igjen. | bygget |  |
+| SL-29 | Vises det til et vedlegg som ikke er bundet i saken, eller som ikke har noe innhold, stanses leveringen. | bygget |  |
+| SL-31 | Vedlegget får filnavnet med vedleggets ID foran endelsen i Catenda, så to vedlegg med samme navn ikke blandes og et nytt forsøk finner det igjen. | bygget |  |
 | SL-32 | Et dokument, en referanse eller en topic som finnes fra et tidligere forsøk, brukes og lages ikke på nytt. | bygget |  |
 | SL-33 | En fil med samme navn som brevet er brevet bare når den har dokumentnøkkelen i metadataene. Er den en annen, stanses leveringen, og filen blir stående. | bygget |  |
 | SL-34 | En fil i Catenda over 20 MB regnes ikke som brevet og leses ikke helt inn. | bygget |  |
@@ -1918,7 +1916,9 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SL-43 | Kan feilen ikke lagres i basen, venter løkka fem sekunder og prøver én gang til. | bygget |  |
 | SL-44 | Et team regnes som borte bare når Catenda selv svarer at det ikke finnes. En 404 fra et ledd foran Catenda er en feil, og den siste lista gjelder. | bygget |  |
 | SL-45 | Av medlemmene i Catenda hentes ID-en, navnet og rollen. E-posten tas ikke med. | bygget |  |
+| SL-47 | Webhooken fra Catenda godtas bare med den hemmelige stien, som må ha minst 32 tegn. En feil hemmelighet får samme svar som en rute som ikke finnes. | bygget |  |
 | SL-48 | Mens hemmeligheten byttes, gjelder også den forrige, med sin egen grense for antall kall. En ugyldig forrige hemmelighet brukes ikke. | bygget |  |
+| SL-49 | Webhooken tar imot et bestemt antall kall i minuttet, 100 når noe annet ikke er satt opp. Kall med feil hemmelighet telles ikke. En kropp over 256 kB avvises. | bygget |  |
 | SL-50 | Av kallet fra Catenda lagres bare hendelsen og ID-ene til topicen, boardet og prosjektet. Navn og e-post lagres ikke, og en verdi som ikke er en ID, lagres som tom. | bygget |  |
 | SL-51 | Adressen til webhooken og svarene fra Catenda gis aldri videre i en feil, en logg eller et svar. | bygget |  |
 | SL-52 | Kan en hendelse i innboksen ikke avgjøres nå (Catenda er nede, en lås ble ikke tatt eller rekkefølgen er uavklart), prøves den igjen senere uten å bruke opp forsøkene for uventede feil. | bygget |  |
@@ -2080,7 +2080,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D2-27 | Et internt notat vises bare for teamet som skrev det, ikke for andre team på samme side og ikke for leserollen. | gjenstår |  |
 | D2-32 | Et innlegg kan sendes i en inaktiv kontrakt bare når brevet ikke har noe annet, verken et annet utsagn, et krav eller et svar. | gjenstår |  |
 | D2-33 | Kontrakten blir inaktiv eller aktiv igjen bare når drift setter det. Åpne saker, svar til godkjenning og brev som ikke er levert, vises først, men hindrer det ikke. | gjenstår |  |
-| D2-34 | Brev som er sendt før kontrakten ble inaktiv, leveres fortsatt til Catenda så lenge koblingen er aktiv. | gjenstår |  |
 | D2-37 | Bare godkjenneren i steget kan godkjenne eller returnere, og bare for byggherren. Å trekke pakken er en handling for teamet. | gjenstår |  |
 | D2-38 | En sak kan inngå i bare én endringsordre. | gjenstår |  |
 | D2-39 | En sak får bare en kode som står i kodelisten: KOE eller EO. | gjenstår |  |
@@ -2089,7 +2088,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D2-45 | Hvert brev får ett leveringsoppdrag, som lagres i samme transaksjon som brevet. Det kan ikke legges til et brev som alt er lagret. | gjenstår |  |
 | D2-47 | Et brev fra løsningen leveres som dokument. Korrespondanse sendt utenfor løsningen gir bare en levering når den har vedlegg. | gjenstår |  |
 | D2-54 | Hvert steg i leveringen kvitteres én gang, og referansen på topicen først etter dokumentet. Kvitteringene og forsøkene kan ikke endres. | gjenstår |  |
-| D2-62 | En hendelse fra Catenda lagres én gang, og verken hendelsen, forsøkene, utfallet eller kommentaren kan endres etterpå. | gjenstår |  |
 | D2-63 | Hver hendelse får ett utfall. Bare en topic fra totalentreprenøren av typen krav om endringsordre gir en sak. En topic fra byggherren, av en annen type, fra en ukjent person eller i en inaktiv kontrakt gir ingen sak. | gjenstår |  |
 | D2-66 | Topicen får en kommentar når saken er opprettet, når den kommer fra byggherren, når typen ikke støttes, når tittelen må rettes og når behandlingen feilet. | gjenstår |  |
 | D2-68 | Har totalentreprenøren rettet en tittel løsningen ikke kunne vise, opprettes saken da. Andre endringer av en topic oppretter ingen sak. | gjenstår |  |
@@ -2105,7 +2103,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D2-96 | Et prosjekt må ha et navn når drift registrerer det. | gjenstår |  |
 | D2-99 | Drift kan bare endre en kontrakt som er registrert. | gjenstår |  |
 | D2-100 | Innlogging, avvist tilgang og endringer av medlemskap, roller, team, kobling og status for kontrakten logges, og loggen kan ikke endres eller slettes. Ved avvisning står grunnen. | gjenstår |  |
-| D2-101 | Tabeller som ikke kan endres, kan heller ikke tømmes. | gjenstår |  |
 | D2-02 | E-posten fra Catenda lagres ikke, og et tomt navn fra Catenda erstatter ikke navnet som står. | bygget |  |
 | D2-04 | En sesjon slutter etter tidsavbruddet uten bruk, og senest etter levetiden. Bruk flytter bare tidsavbruddet. Levetiden kan ikke være over ett år. | bygget |  |
 | D2-08 | Mister en person det siste aktive medlemskapet, slettes sesjonene straks. Har personen et annet aktivt medlemskap, står de. | bygget |  |
@@ -2118,6 +2115,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D2-29 | Lesestatusen for et brev vises bare for den som har lest det. | bygget |  |
 | D2-30 | Relasjonene mellom saker vises bare for den som har tilgang til prosjektet. | bygget |  |
 | D2-31 | Når kontrakten er inaktiv, kan medlemmene lese sakene og brevene, men ikke gjøre noe annet enn å sende et innlegg. | bygget |  |
+| D2-34 | Brev som er sendt før kontrakten ble inaktiv, leveres fortsatt til Catenda så lenge koblingen er aktiv. | bygget |  |
 | D2-35 | Godkjenneren ser saken og pakken bare mens pakken er åpen, og etterpå bare sin egen handling. Interne notater og vedleggsutkast vises ikke. | bygget |  |
 | D2-36 | Godkjenneren i en åpen pakke ser den lagrede PDF-en av brevene i saken, om brev og vedlegg er levert, og om leveringen er stanset. | bygget |  |
 | D2-40 | Kontraktens nummer på en frist kan bare brukes på én frist i kontrakten. | bygget |  |
@@ -2136,6 +2134,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D2-59 | Har Catenda avvist leveringen for godt, eller er utfallet usikkert, stanses den straks. Den prøves ikke på nytt av seg selv. | bygget |  |
 | D2-60 | Drift kan starte en stanset jobb på nytt. Tellingen av forsøk begynner forfra, og det lagres hvem som gjorde det. | bygget |  |
 | D2-61 | Leveringen vises som stanset når den er parkert, eller venter på en topic som er parkert. En levering som venter ellers eller er utført, vises ikke som stanset. | bygget |  |
+| D2-62 | En hendelse fra Catenda lagres én gang, og verken hendelsen, forsøkene, utfallet eller kommentaren kan endres etterpå. | bygget |  |
 | D2-64 | En uventet feil i behandlingen prøves igjen, og hendelsen får utfallet «feilet» først ved forsøk 24. Forsøk der Catenda var nede, teller ikke med. | bygget |  |
 | D2-65 | Drift kan starte en hendelse på nytt bare når det siste utfallet er «feilet», og to samtidige starter gir én ny behandling. | bygget |  |
 | D2-67 | Har topicen fått en sak i mellomtiden, skrives ikke kommentaren om at tittelen må rettes, eller at behandlingen feilet. | bygget |  |
@@ -2158,5 +2157,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D2-95 | To prosjekter kan ikke ha samme prosjektnummer, uansett store og små bokstaver. | bygget |  |
 | D2-97 | En opplysning som er hentet fra økonomisystemet, kan ikke skrives over av drift. | bygget |  |
 | D2-98 | Statusen for webhookene gjelder Catenda-prosjektet den ble kontrollert for, og følger ikke med til et nytt. | bygget |  |
+| D2-101 | Tabeller som ikke kan endres, kan heller ikke tømmes. | bygget |  |
 | D2-102 | ID-er, koder og faste verdier må ha nøyaktig den formen de skal ha. En verdi med mellomrom til slutt eller andre tegn avvises, så to like ID-er ikke kan bety hver sin ting. | bygget |  |
 | D2-44 | Oppgraderingen til én dagmulktsats for hver fristtype stopper når frister av samme type har ulik sats, og en frist uten sats får ikke et fast beløp. | faller | Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17). |

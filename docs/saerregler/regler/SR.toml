@@ -164,7 +164,7 @@ regel = "Har brevet et nytt vedlegg, bindes det til brevet i samme transaksjon. 
 sted = ["server/kommandoer.ts:lesVedlegg", "server/kommandoer.ts:skrivOgBind"]
 belegg = ["LV-U87 punkt 6", ".claude/rules/tilgang.md"]
 tester = [
-  "server/tester/vedlegg.test.ts: et ubundet vedlegg BH har lastet opp, kan ikke bindes av TE",
+  "server/tester/vedlegg.test.ts: et ubundet vedlegg BH har lastet opp, kan ikke bindes av TE (arbeidsvalg 3)",
 ]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring i denne delen."
@@ -241,7 +241,7 @@ sted = [
   "server/kommandoer.ts:utstedEndringsordre",
 ]
 belegg = ["KT-U12 punkt 2", "EO-U49 punkt 1"]
-tester = ["server/tester/ny_sak.test.ts: BH avvises med FEIL_PART"]
+tester = ["server/tester/ny_sak.test.ts: BH avvises med FEIL_PART, og ingenting skrives (KT-U12 punkt 2)"]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
@@ -567,7 +567,7 @@ regel = "Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien 
 sted = ["server/fullmakt.ts:fullmaktsverdi", "server/fullmakt.ts:kravverdi"]
 belegg = ["GFK-U29 punkt 2", "GFK-U40", "GFK-U41"]
 tester = [
-  "server/tester/fullmakt.test.ts: godkjent forhold uten svar på kravsporene; svar bare på vederlag tar ikke med fristkravet",
+  "server/tester/fullmakt.test.ts: godkjent forhold uten svar på kravsporene har verdien i TEs krav, hverdagene ganget med satsen", "server/tester/fullmakt.test.ts: svar bare på vederlag tar ikke med fristkravet",
 ]
 utfall = "med videre"
 grunn = "Feil i dag: Et ubesvart krav uten fast beløp regnes som 0 kr når brevet bare godkjenner forholdet (SV-59). Verken feilkode eller feilinnføring."
@@ -590,7 +590,7 @@ id = "SR-55"
 regel = "Et krav som er trukket eller falt bort, har verdien 0 kr. Et krav som ikke er sendt, kan ikke verdsettes."
 sted = ["server/fullmakt.ts:kravverdi"]
 belegg = ["GFK-U29 punkt 2", "OV-U151"]
-tester = ["server/tester/fullmakt.test.ts: et krav som ikke er sendt, kan ikke verdsettes"]
+tester = ["server/tester/fullmakt.test.ts: et krav som ikke er sendt, kan ikke verdsettes, og det verdsatte er gulvet"]
 utfall = "med videre"
 endring = "Bortfallet følger de nye reglene for en avsluttet sak (VS-U146 punkt 20). I en avsluttet sak kan byggherren ikke svare, så verdien regnes ikke der."
 grunn = "SV-59 kaller det en feil at et trukket fristkrav gir 0 kr. GFK-U29 punkt 2 sier at et trukket krav er 0, så det er ikke ført som feil her. Verken feilkode eller feilinnføring."
@@ -682,7 +682,7 @@ id = "SR-63"
 regel = "Godkjenner byggherren regningsarbeid eller justerte enhetspriser, har kravposten verdien 0 kr for fullmakten, fordi svaret ikke har noe beløp. Det samme gjelder en kravpost der byggherren ikke godtar tilbudet. De andre kravpostene i brevet teller som før."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
 belegg = ["GFK-U36", "VS-U148", "KA-U72", "OV-U73"]
-tester = ["server/tester/fullmakt.test.ts linje 335–341"]
+tester = ["server/tester/fullmakt.test.ts: et ubesvart krav har summen av kravpostene", "server/tester/fullmakt.test.ts: svaret per kravpost har summen av postene, og en kravpost der tilbudet ikke er akseptert, regnes ikke med (KA-U72, OV-U73)"]
 utfall = "med videre"
 endring = "Byggherren oppgir et anslag over 0 kr for hver slik kravpost, som godkjenneren ser og bekrefter, og som ikke vises for totalentreprenøren. Uten anslag må godkjenneren ha ubegrenset fullmakt (GFK-U36). Det gjelder også når byggherren ikke godtar tilbudet og selv mener enhetspriser eller regningsarbeid. Krever byggherren tilbud, eller godtas oppgjørsformen bare subsidiært, gjelder det ikke."
 grunn = "Feil i dag: Verdien blir 0 kr og ikke ukjent (SV-51)."
@@ -1393,7 +1393,7 @@ id = "SR-129"
 regel = "Et vedlegg som ikke er sendt med et brev, finnes bare for teamet som lastet det opp. Når et brev viser til det, kan begge partene lese det, men ikke de som bare har leserollen."
 sted = ["server/vedlegg.ts:vedleggISaken", "server/vedlegg.ts:VEDLEGGSRUTER"]
 belegg = ["CLAUDE.md sikkerhetsinvariantene", ".claude/rules/tilgang.md"]
-tester = ["server/tester/vedlegg.test.ts: et ubundet vedlegg finnes ikke for BH"]
+tester = ["server/tester/vedlegg.test.ts: et ubundet vedlegg finnes ikke for BH: ikke i lista, ikke til nedlasting og ikke til sletting"]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring i denne delen. Håndheves av radsikkerheten."
 dekning = "utenfor kjernen"

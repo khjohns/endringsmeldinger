@@ -136,6 +136,10 @@ def testen_finnes(henvisning: str, rot: pathlib.Path = ROT) -> bool:
     return any(f"{q}{navn}{q}" in tekst for q in "'\"`")
 
 
+def _er_testfil(henvisning: str) -> bool:
+    return henvisning.endswith(".test.ts") and bool(_innhold(ROT / henvisning))
+
+
 def har_proeve(regel: dict) -> bool:
     return bool(regel.get("tester") or regel.get("bygget")) or _har_feilinnfoering(regel)
 
@@ -191,10 +195,12 @@ def valider(regler: list[dict], ikke: list[dict], gjeldende: set[str]) -> list[s
             feil.append(f"{navn}: mangler grunn")
         if r["utfall"] != "med videre" and r.get("bygget"):
             feil.append(f"{navn}: har `bygget`, men utfallet er {r['utfall']}")
+        # Testene i dagens kjerne forsvinner med den, så der er `tester` fri tekst.
+        i_serveren = r.get("tester", []) if r["del"] in UTENFOR_KJERNEN else []
         feil += [
-            f"{navn}: `bygget` viser til en test som ikke finnes: {t}. Skriv den som "
+            f"{navn}: viser til en test som ikke finnes: {t}. Skriv hele navnet, som "
             "«<fil>.test.ts: <navnet på testen>», eller fjern den når testen er borte"
-            for t in r.get("bygget", [])
+            for t in [*r.get("bygget", []), *(t for t in i_serveren if not _er_testfil(t))]
             if not testen_finnes(t)
         ]
     antall = collections.Counter(r.get("id") for r in regler)
