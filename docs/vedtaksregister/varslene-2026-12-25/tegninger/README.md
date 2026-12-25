@@ -4,7 +4,7 @@
 
 | Tegningen | Rettet |
 | --- | --- |
-| [Alt som virker inn, ledd for ledd](leddene.png) | Innsigelsen etter 34.1.2 og 33.4 gjelder kravpostene og fristene som bygger på varselet (svar 8 A). Bare dagene i svaret på forespørselen er vernet (R12), hvis de ikke ble krevd før den (svar 60 A). Forespørselen gjelder ett varsel (svar 58) |
+| [Alt som virker inn, ledd for ledd](leddene.png) | Innsigelsen etter 34.1.2 og 33.4 gjelder kravpostene og fristene som bygger på varselet (svar 8 A). Er dagene oppgitt i svaret på forespørselen, viser løsningen det og hva kontrakten sier, og hindrer ikke innsigelsen (svar 67 B). Forespørselen gjelder ett varsel (svar 58) |
 | [Det som gjelder på tvers](paa-tvers.png) | Innsigelsen er en del av svaret (39 A), et dokument endrer ikke utfallet (38 A), og ordlyden om fristen er design (R14). Innsigelsen etter punkt 34.4 hindrer ikke sammenfall (24-3). Når avslaget på forholdet godtas, er saken avsluttet (svar 59 B) |
 | [7a. Alle varslene](7a-alle-varslene.svg) | Svaret på forespørselen (33.6.2) manglet og er lagt til. Totalentreprenøren sier selv når et varsel også brukes etter 34.1.2 (L5). Raden om kravposten er ny (R7). Taushet på forespørselen gjør at dagene for det varselet tapes (svar 58) |
 | [7c. Innsigelsen når noe endres](7c-innsigelsen.svg) | Skrevet om. Den gamle sa at innsigelsen følger varselet (39 A, 38 A) |
@@ -14,7 +14,7 @@
 | [3. Vederlagsjusteringen](3-vederlagsjustering.svg) | «Løsningen i dag» er tatt ut. Viser tilbudet, og at varselet står når en kravpost trekkes |
 | [4. Det særskilte kravet](4-saerskilt-krav.svg) | «Løsningen i dag» er tatt ut. Viser det som er påløpt før og etter varselet |
 | [6a. Varselet om fristen](6a-varselet-om-fristen.svg) | «Løsningen i dag» er tatt ut. Byggherren svarer på nytt når kravet kommer i ny versjon (39 A) |
-| [6b. Dagene](6b-dagene.svg) | «Løsningen i dag» er tatt ut. Forespørselen er et brev, og vernet gjelder dagene i svaret (R12). Taushet gjør at dagene for det varselet tapes (svar 58) |
+| [6b. Dagene](6b-dagene.svg) | «Løsningen i dag» er tatt ut. Forespørselen er et brev. Partene avgjør om punkt 33.6.2 hindrer innsigelsen mot dagene i svaret (svar 67 B). Taushet gjør at dagene for det varselet tapes (svar 58) |
 | [6c. Byggherrens svarplikt](6c-byggherrens-svarplikt.svg) | «Løsningen i dag» er tatt ut |
 
 ## Kontrollen, ledd for ledd
@@ -39,6 +39,6 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | 4 og 5a | Et varsel om vederlagsjustering er ikke nok for de særskilte | V6–V8. Totalentreprenøren kan vise til det, og byggherren kan mene at det ikke gjelder dette (9 og 14) |
 | 5a og 7a | De tre andre varslene regnes også etter 34.1.2 | **Endret** (L5): Bare når totalentreprenøren viser til dem der (9) |
 | 6a og 6b | Innsigelsen i en ny versjon av kravet | **Endret** (39 A): Byggherren svarer på nytt (12) |
-| 6b | Forespørselen og det totalentreprenøren svarer | V4 og «V4 og V3». **Endret** (svar 58): Forespørselen gjelder ett varsel etter punkt 33.4, og taushet gjør at dagene som bygger på det varselet, tapes, ikke hele fristkravet. Forespørselen følger varselet til hver sak (svar 63 A), og er noen av dagene krevd før den, er ingen av dem vernet (svar 65 A). [Gangen når varselet brukes i flere saker](../tabeller.md#gangen), står i tabellene |
+| 6b | Forespørselen og det totalentreprenøren svarer | V4 og «V4 og V3». **Endret** (svar 58): Forespørselen gjelder ett varsel etter punkt 33.4, og taushet gjør at dagene som bygger på det varselet, tapes, ikke hele fristkravet. Forespørselen følger varselet til hver sak (svar 63 A), og løsningen hindrer ikke innsigelsen etter punkt 33.6.1 (svar 67 B). [Gangen når varselet brukes i flere saker](../tabeller.md#gangen), står i tabellene |
 
 Tegning 5a, 5b og 7b er ikke kopiert. 7a viser det som står i 5a, og 5b og 7b er eksempler fra før svarene.

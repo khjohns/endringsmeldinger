@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–66 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–67 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**128 poster:** gjelder: 83, gjelder delvis: 23, erstattet: 19, uklart: 2, føring/bestilling: 1.
+**129 poster:** gjelder: 81, gjelder delvis: 23, erstattet: 22, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1165,7 +1165,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja, for den fristen, til TE retter datoen / B: nei, bare kravet som står, teller / C: løsningen sperrer aldri innsigelsen
 - **Ordrett:** «57 A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder delvis. Presiserer VS-U88 punkt 6. 60 a A endrer «for den fristen»: Det gjelder bare dagene som bygger på det varselet forespørselen gjelder. 65 A presiserer hva som gjelder når bare noen av dem ble krevd før.
+- **Status:** erstattet av 67 B. Presiserte VS-U88 punkt 6.
 - **Regelen:** Har TE sagt at dagene for en frist ble krevd før forespørselen, gjelder det også mot senere krav, til TE retter datoen.
 
 ## 58
@@ -1205,7 +1205,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): nei, ikke for dagene de spurte om / B: ja, også for dem
 - **Ordrett:** «A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Endrer 57 («for den fristen»). Presisert av 65 A.
+- **Status:** erstattet av 67 B. Endret 57 («for den fristen»).
 - **Regelen:** Vernet faller bare bort for dagene som bygger på det varselet forespørselen gjelder, og bare når det var de dagene som ble krevd før den.
 
 ## 61
@@ -1235,8 +1235,8 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja / B: nei, bare fra en avsluttet sak til den nye
 - **Ordrett:** «Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
 - **Begrunnelse eller forbehold:** «Eller» er lest som «Ellers» av orkestratoren.
-- **Status:** gjelder. Presiserer 58 og 59.
-- **Regelen:** Forespørselen gjelder varselet, uansett hvilken sak kravet står i. Innsigelsen etter 33.6.2 og vernet gjelder der også.
+- **Status:** gjelder delvis. Presiserer 58 og 59. 67 B erstatter leddet om vernet.
+- **Regelen:** Forespørselen gjelder varselet, uansett hvilken sak kravet står i. Innsigelsen etter 33.6.2 gjelder der også.
 
 ## 64
 
@@ -1255,7 +1255,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): alle dagene i svaret som bygger på varselet / B: bare de som ble krevd før
 - **Ordrett:** «Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
 - **Begrunnelse eller forbehold:** «Eller» er lest som «Ellers» av orkestratoren.
-- **Status:** gjelder. Presiserer 60 a.
+- **Status:** erstattet av 67 B. Presiserte 60 a.
 - **Regelen:** Ble noen av dagene som bygger på varselet, krevd før forespørselen, er ingen av dem vernet.
 
 ## 66
@@ -1267,6 +1267,16 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Presiserer 51 og 56 a.
 - **Regelen:** Innsigelsen etter 34.1.3 gjelder hvilke utgifter som er med, og innsigelsen etter 34.3.3 hvor mye enhetsprisene justeres. Fører begge fram, gjelder begge begrensningene.
+
+## 67
+
+- **Svaret:** [8075591437](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075591437) · **Spørsmålet:** samme
+- **Spørsmål:** Skal løsningen hindre BH i å si at dagene kom for sent, når TE har svart på forespørselen?
+- **Alternativer:** A, som i dag: ja, etter 57 A, 60 A, 63 A og 65 A / B (anbefalt): nei, løsningen viser hva partene har sagt og hva kontrakten sier / C: bare i svaret på det kravet som svarer på forespørselen, når fristen bygger på ett varsel
+- **Ordrett:** «Vi gjør som Claude og codex anbefaler: infen sperre»
+- **Begrunnelse eller forbehold:** «Infen» er lest som «ingen» av orkestratoren. Svaret kom før spørsmålet var lagt fram, og oppdragsgiver hadde ikke sett ordlyden i B.
+- **Status:** gjelder. Erstatter 57, 60 a og 65, og leddet om vernet i 63.
+- **Regelen:** Løsningen hindrer aldri innsigelsen etter 33.6.1. Den viser når BH ba om dagene, når TE svarte og med hvor mange dager, og hva 33.6.2 fjerde ledd sier. Partene avgjør om innsigelsen fører fram.
 
 ## Teksten i #3501
 
