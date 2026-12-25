@@ -84,7 +84,10 @@ def ledd (K : Kjerne) (s : Slag) (p : Kravpost) (hindret : Bool) : T (Tilfeller 
       | _ => pure i
     let a : Oppgjoer ← match p.oppgjoer, i' with
       | _, .annenForm => pure (.form .regning)
-      | .form f, .forSent .p34_1_3 _ => do pure (if ← sjanse 90 then .utenPaaloepte f else .form f)
+      | .form _, .forSent q _ => do
+        let feil := if ← sjanse 50 then t.foerst else .sum 20
+        let riktig ← sjanse 90
+        pure (if i'.tap p || t.foerst.erSum then .sum 0 else if riktig then t.foerst.begrens q else feil)
       | _, _ => do
         if i'.tap p && (← sjanse 97) then pure (.sum 0) else
           let n := match K.forespoersel with | .kravetSvarte .. => ((vern fasit K p).getD 0).min tak | _ => 0
@@ -125,8 +128,13 @@ def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
       | 1 | 2 => do
         let p ← velg k
         let v ← velg p.varsler
-        if ← sjanse 30 then return some (.viserTil [(p.navn, v, { v with dato := v.dato - (← tall 4) })])
-        return some (.viserTil [(p.navn, v, ← varsel K 0 dato (if ← sjanse 95 then v.punkt else .p33_4))])
+        let sagt := if s = .frist then K.sagtOmDagene else []
+        if ← sjanse 40 then
+          let (n, v) ← if sagt.isEmpty || (← sjanse 50) then pure (p.navn, v) else velg sagt
+          return some (.viserTil [(n, v, { v with dato := v.dato + (← tall 8) - 4 })])
+        let en ← varsel K 0 dato (if ← sjanse 95 then v.punkt else .p33_4)
+        let flere ← if ← sjanse 30 then (do return [(p.navn, v, ← varsel K 0 dato v.punkt)]) else pure []
+        return some (.viserTil ((p.navn, v, en) :: flere))
       | 3 | 4 | 5 | 6 => some <$> krever K' nr dato s
       | n => return if (x.svar.isSome && !x.godtatt && n < 16) || n = 19 then some .godtar else none
   let vs ← utvalg 6 [.p33_4, .p34_1_2, .p34_1_3, .p34_3_3, .p34_4]

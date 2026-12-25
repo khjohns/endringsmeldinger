@@ -50,7 +50,12 @@ def frister : Sett where
     bh n t none none (some [.hvis .ikkeHindret (.sum 0) (.alltid (.sum 14)), .hvis .ikkeHindret (.sum 0) (.alltid (.sum 5))]),
     bh n t none none (some [.hvis (.forSent .p33_6_2) (.sum 0) (.alltid (.sum 20))]),
     te n t none none godta, te n t none none (some .trekker), te n t none none none [.p33_4],
-    te n t none none (krev [(1, 14)] [⟨.p33_4, .brev n, t, 0⟩, ⟨.p33_6_1, .brev n, t, 0⟩] [2]), eo true [(1, 6)], eo false [(1, 6)]]
+    te n t none none (krev [(1, 14)] [⟨.p33_4, .brev n, t, 0⟩, ⟨.p33_6_1, .brev n, t, 0⟩] [2]), eo true [(1, 6)], eo false [(1, 6)],
+    -- S57 A: TE krevde dagene for den første fristen på e-post den første dagen, og retter datoen.
+    te n t none none (some (.krever [⟨1, .sum 14, [epost 1], false⟩, ⟨2, .sum 5, [], false⟩] [])),
+    te n t none none (some (.viserTil [(1, epost 1, epost 31)]))]
+where
+  epost (d : Dato) : Varsel := ⟨.p33_6_1, .dokument 6, d, 0⟩
 
 /-- Vederlaget og fristen i de samme brevene. -/
 def begge : Sett where
@@ -122,6 +127,21 @@ def kravdagen (s : Slag) (bs : List Brev) : Dato := bs.foldl (fun d b => match b
   | .te _ om _ _ => if (kravetI (om.hent s)).isSome then b.dato else d
   | _ => d) 0
 
+/-- Ingenting står, lest av brevene: det siste TE sa om forholdet, det siste svaret før det, og svarene og varslene etterpå (OV-U147, HF-U35
+punkt 10). -/
+def ingentingStaar (bs : List Brev) : Bool :=
+  let (etter, foer) := bs.reverse.span fun b => match b.innhold with
+    | .te (some (.viserTil _)) .. | .te none .. | .bh .. => true
+    | _ => false
+  let varslet := etter.any fun b => match b.innhold with | .te _ _ vs _ => !vs.isEmpty | _ => false
+  let godkjent (b : Brev) : Option Bool := match b.innhold with | .bh (some t) .. => some (decide (t.foerst ≠ .avslaatt ∨ t.ellers ≠ .avslaatt)) | _ => none
+  match foer with
+  | [] => false
+  | b :: foer => match b.innhold with
+    | .te o _ vs _ => vs.isEmpty && !varslet && (o = some .trekker ||
+        (o = some .godtarAvslaget && (foer.findSome? godkjent) != some true && !(etter.filterMap godkjent).contains true))
+    | _ => false
+
 /-- Feilene i forløpet. -/
 def feil (f : Forloep) (R : Regler := fasit) : List String :=
   let K := f.sak.kjerne
@@ -136,6 +156,7 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
     sjekk "P12: utfallet er godtatt uten et brev om det" (!u.godtatt || f.sak.brevene.any fun b => match b.innhold with | .te _ om _ _ => decide (om.hent s = godta) | _ => false) ++
     sjekk "krav uten et forhold som står" (K.forhold.staar || k.isNone)) ++
   sjekk "H1: dokumentene endrer utfallet" (decide ((kjoer R (f.hendelser.filter fun | .dokument _ => false | _ => true)).kjerne = K)) ++
+  sjekk "OV-U147: saken er avsluttet når ingenting står" (K.ordre.isSome || avsluttet R K == ingentingStaar f.sak.brevene) ++
   sjekk "H7: blindvei" (K.ordre.isSome ||
     let s1 := steg R f.sak (te 998 990 (some (.paaberoper ⟨K.grunn.getD .sviktEllerAnnet, 1, []⟩)) (some (.krever [⟨7, .sum 70, [⟨.p34_1_2, .brev 998, 990, 0⟩], false⟩]
       (((K.spor.vederlag.krav.getD []).map (·.navn)).filter (· ≠ 7)))))

@@ -15,7 +15,7 @@ def kort {α : Type} [Repr α] (a : α) : String := jTekst (((toString (repr a))
 def jOppgjoer : Oppgjoer → String
   | .sum n => toString n
   | .form f => kort f
-  | .utenPaaloepte f => jObj [("utenPaaloepte", kort f)]
+  | .begrenset f qs => jObj [("begrenset", kort f), ("etter", jListe (qs.map kort))]
 def jSted : Sted → String
   | .brev n => jObj [("brev", toString n)]
   | .dokument n => jObj [("dokument", toString n)]
@@ -62,7 +62,7 @@ def jSak (s : Sak) : String :=
   let K := s.kjerne
   jObj [("forholdetStaar", toString K.forhold.staar), ("forholdetAvklart", toString (K.forhold.avklart fasit)),
     ("vederlaget", jUtfall (K.utfall fasit .vederlag)), ("fristen", jUtfall (K.utfall fasit .frist)), ("summen", toString (summen fasit K)),
-    ("forlengelsen", jDager (fristen fasit K)), ("avsluttet", toString (avsluttet K))]
+    ("forlengelsen", jDager (fristen fasit K)), ("avsluttet", toString (avsluttet fasit K))]
 /-- Én linje for hver hendelse. `etter` er linja for hendelsen før, i det samme settet. -/
 def jLinje (sett : String) (nr : Nat) (etter : Option Nat) (h : H) (tatt : Bool) (s : Sak) : String :=
   jObj ([("sett", jTekst sett), ("nr", toString nr), ("etter", jValg toString etter), ("hendelse", jHendelse h), ("avvist", toString !tatt)] ++

@@ -3,6 +3,7 @@ import Bevis3
 /-! Aksiomene hver setning bruker. `kontroller.sh` feiler når en setning i bevisene mangler her. -/
 
 open HeleBrev
+#print axioms hent_lag
 #print axioms steg_brev
 #print axioms steg_ordre
 #print axioms alltid_etter
@@ -85,6 +86,7 @@ open HeleBrev
 #print axioms H7_byggherren
 #print axioms H11
 #print axioms bytt_mem
+#print axioms alle_byttes
 #print axioms varslene_i_brevet
 #print axioms H11_varselet_foer_kravet
 #print axioms ordren_stenger
@@ -95,13 +97,24 @@ open HeleBrev
 #print axioms frafallet_staar
 #print axioms svar_bare_paa_varselet
 #print axioms paaberopelsen_kan_trekkes
+#print axioms nytt_avslag_aapner_ikke
+#print axioms godkjenningen_aapner
+#print axioms godtatt_innsigelse_lukker_ikke
 #print axioms ordren_uansett_svaret
 #print axioms ordren_avklarer_forholdet
 #print axioms oppgitt_krav_kommer_ikke_tilbake
+#print axioms aldri_et_beloep
+#print axioms innsigelsen_begrenser
 #print axioms vernet_oppstaar
 #print axioms vernet_varer
+#print axioms sagt_foer
 #print axioms vernet_gjelder
 #print axioms uten_vern
+#print axioms mem_unike
+#print axioms kravet_huskes
+#print axioms opplysningen_staar
+#print axioms rettingen_virker
+#print axioms vernet_registreres_ikke
 #print axioms vernet_sperrer
 #print axioms svaret_kan_ikke_rammes
 #print axioms vernet_foelger_dagene

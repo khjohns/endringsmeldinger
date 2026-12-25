@@ -424,10 +424,17 @@ theorem H11 (sendt : List (Nat × Dato)) (p : Option Paaberopelse) (b : Brev) :
       | _ => rfl
 
 theorem bytt_mem (vs : List (Varsel × Varsel)) (l : List Varsel) (v : Varsel) (h : v ∈ bytt vs l) : v ∈ l ∨ ∃ y ∈ vs, y.2 = v := by
-  obtain ⟨w, hw, rfl⟩ := List.mem_map.1 h
-  cases hf : vs.find? (fun x => decide (x.1 = w)) with
-  | none => exact .inl (by simpa [hf] using hw)
-  | some y => exact .inr ⟨y, List.mem_of_find?_eq_some hf, by simp [hf]⟩
+  obtain ⟨w, hw, h⟩ := List.mem_flatMap.1 h
+  split at h
+  · obtain ⟨y, hy, e⟩ := List.mem_map.1 h
+    exact .inr ⟨y, (List.mem_filter.1 hy).1, e⟩
+  · exact .inl (by rwa [List.mem_singleton.1 h])
+
+/-- Hvert varsel i brevet kommer med når det det skal erstatte, står. Rekkefølgen betyr ikke noe. -/
+theorem alle_byttes (vs : List (Varsel × Varsel)) (l : List Varsel) (y : Varsel × Varsel) (hy : y ∈ vs) (hl : y.1 ∈ l) : y.2 ∈ bytt vs l := by
+  refine List.mem_flatMap.2 ⟨y.1, hl, ?_⟩
+  rw [if_pos (List.any_eq_true.2 ⟨y, hy, by simp⟩)]
+  exact List.mem_map.2 ⟨y, List.mem_filter.2 ⟨hy, by simp⟩, rfl⟩
 
 /-- Det påberopelsen og kravene som står, bygger på, er ikke sendt senere enn dem. -/
 def varsleneErFoer (K : Kjerne) : Prop :=
@@ -572,7 +579,7 @@ theorem krav_forutsetter_forholdet (h : List Hendelse) (s : Slag) :
       | none => simp [Forhold.staar, hp]
       | some q =>
         cases hq : o.paaPapir <;> simp [medOrdre, fasit, hp, hq, Forhold.etterBh, Forhold.staar] at hf
-        simp [Forhold.staar, hp, hf]
+        all_goals simp [Forhold.staar, hp, hf]
     · exact hx
   | brev b =>
     rw [steg_brev]; split
@@ -589,8 +596,8 @@ theorem krav_forutsetter_forholdet (h : List Hendelse) (s : Slag) :
         cases t with
         | none => exact hf
         | some t =>
-          simp only [Forhold.staar, Forhold.etterBh, Bool.not_false, Bool.and_true] at hf ⊢
-          simp [hf]
+          simp only [Forhold.staar, Forhold.etterBh] at hf ⊢
+          cases hp : x.kjerne.forhold.paaberopt <;> cases ha : x.kjerne.forhold.avslagetGodtatt <;> simp_all
       cases om.hent s <;> simpa [Spor.etterBh] using this
     | te o om vs g =>
       simp only [virkning, hi]
@@ -637,7 +644,7 @@ theorem frafallet_staar (f : Forhold) (p : Paaberopelse) (h : f.frafalt = true) 
 innsigelse mot det, eller det er etter 34.3.3 (P16). Følger av definisjonen. -/
 theorem svar_bare_paa_varselet (K : Kjerne) (b : Brev) (t om vs g) (v : Varsel) (i : Bool) (h : b.innhold = .bh t om vs g)
     (hv : (v, i) ∈ vs) (hg : gyldig fasit K b = true) :
-    byggerPaa K v = false ∧ (i = true ∨ (∃ w ∈ K.innsagt, v.samme w = true) ∨ v.punkt = .p34_3_3) := by
+    byggerPaa K v = false ∧ (i = true → svaretErVernet fasit K v = false) ∧ (i = true ∨ (∃ w ∈ K.innsagt, v.samme w = true) ∨ v.punkt = .p34_3_3) := by
   unfold gyldig at hg
   simp only [h, Bool.and_eq_true] at hg
   have hg := hg.2
@@ -645,16 +652,42 @@ theorem svar_bare_paa_varselet (K : Kjerne) (b : Brev) (t om vs g) (v : Varsel) 
   have := List.all_eq_true.1 hg.1.1.2 _ hv
   simp only [varseletKanBesvares, Bool.not_true, Bool.false_or, Bool.true_and, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
     Bool.not_eq_true'] at this
-  exact ⟨this.1.1.2, by simpa [or_assoc] using this.2⟩
+  exact ⟨this.1.1.1.2, fun hi => by simpa [hi] using this.1.2, by simpa [or_assoc] using this.2⟩
 
-/-- Bare en endringsordre sperrer for å trekke påberopelsen (svar 49 B). Også når BH har godkjent forholdet, er trekket gyldig. -/
+/-- Bare en endringsordre sperrer for å trekke påberopelsen (svar 49 B). Trekket er gyldig også når BH har godkjent forholdet, og når TE har
+godtatt innsigelsen etter 32.2 og saken fortsatt er åpen (HF-U35 punkt 10). -/
 theorem paaberopelsen_kan_trekkes (K : Kjerne) (nr : Nat) (d : Dato) (ho : K.ordre = none) (hb : K.begynt = true)
-    (hf : K.forhold.staar = true) : gyldig fasit K ⟨nr, d, .te (some .trekker) ⟨none, none⟩ [] false, []⟩ = true := by
+    (hf : K.forhold.aapent fasit = true) : gyldig fasit K ⟨nr, d, .te (some .trekker) ⟨none, none⟩ [] false, []⟩ = true := by
   simp [gyldig, ho, hb, hf, forholdetKanSendes, Begge.hent, datoeneKanStemme, Innhold.varsler, Forhold.etterTe]
+
+/-- Et nytt avslag åpner ikke en avsluttet sak (OV-U147), hva brevet ellers sier. -/
+theorem nytt_avslag_aapner_ikke (K : Kjerne) (b : Brev) (t om vs g) (h : b.innhold = .bh (some t) om vs g)
+    (ha : avsluttet fasit K = true) (ht : heltAvslag t = true) : avsluttet fasit (virkning fasit K b) = true := by
+  simp only [avsluttet, Bool.and_eq_true, Bool.not_eq_true'] at ha ⊢
+  obtain ⟨⟨hb, hf⟩, hv⟩ := ha
+  refine ⟨⟨by simp [virkning, h, hb], ?_⟩, by simp [virkning, h, hv]⟩
+  have hs : K.forhold.staar = false := (by simpa [Forhold.aapent] using hf : _ ∧ _).1
+  simp only [virkning, h, Forhold.etterBh, hf, ht]
+  cases hp : K.forhold.paaberopt <;> cases hg : K.forhold.avslagetGodtatt <;>
+    simp_all [Forhold.aapent, Forhold.staar, fasit]
+
+/-- Godkjenner BH forholdet, eller frafaller de det, er saken åpen, også når de bare gjør det for det tilfellet at innsigelsen etter 32.2
+ikke fører fram, og også når TE har godtatt et avslag før. -/
+theorem godkjenningen_aapner (K : Kjerne) (b : Brev) (t om vs g) (h : b.innhold = .bh (some t) om vs g)
+    (hp : K.forhold.paaberopt.isSome = true) (ht : heltAvslag t = false) : avsluttet fasit (virkning fasit K b) = false := by
+  simp [avsluttet, virkning, h, Forhold.etterBh, Forhold.aapent, hp, ht, fasit]
+
+/-- Godtar TE innsigelsen etter 32.2, og har BH godkjent forholdet for det tilfellet at den ikke fører fram, faller kravene bort, men saken er
+åpen (HF-U35 punkt 10). -/
+theorem godtatt_innsigelse_lukker_ikke (K : Kjerne) (b : Brev) (om vs g t) (h : b.innhold = .te (some .godtarAvslaget) om vs g)
+    (hp : K.forhold.paaberopt.isSome = true) (hs : K.forhold.svar = some t) (ht : heltAvslag t = false) (ho : ∀ s, om.hent s = none) :
+    avsluttet fasit (virkning fasit K b) = false ∧ ∀ s, (virkning fasit K b).spor.hent s = {} :=
+  ⟨by simp [avsluttet, virkning, h, Forhold.etterTe, Forhold.aapent, hp, hs, ht, fasit],
+    fun s => kravene_faller_bort K b s _ om vs g h rfl (ho s)⟩
 
 /-- BH kan gi en endringsordre med de dagene de vil, uansett svaret. -/
 theorem ordren_uansett_svaret (s : Sak) (o : Ordre) (ho : s.kjerne.ordre = none) (hb : s.kjerne.begynt = true)
-    (ha : avsluttet s.kjerne = false) (hf : ulike (·.1) o.dager = true) :
+    (ha : avsluttet fasit s.kjerne = false) (hf : ulike (·.1) o.dager = true) :
     fristen fasit (steg fasit s (.ordre o)).kjerne = o.dager := by
   have : ordrenKanGis fasit s.kjerne o = true := by simp [ordrenKanGis, ho, hb, ha, hf]; simp [fasit]
   rw [steg_ordre, if_pos this]; rfl
@@ -670,6 +703,24 @@ theorem oppgitt_krav_kommer_ikke_tilbake (K : Kjerne) (b : Brev) (s : Slag) (t o
     ((virkning fasit K b).spor.hent s).sammenfall fasit = none := by
   rw [virkning_spor]
   cases hk : (K.spor.hent s).krav <;> simp [Spor.etter, h, hs, Spor.etterBh, Spor.sammenfall, Spor.fulltSamsvar, hk, fasit, hg]
+
+/-- Har kravposten ikke et beløp, som justerte enhetspriser og regningsarbeid, svarer BH aldri med et beløp, uansett hvilke innsigelser som
+fører fram. De godkjenner eller avslår oppgjørsformen (S56 a B). -/
+theorem aldri_et_beloep (K : Kjerne) (s : Slag) (p : Kravpost) (t : Tilfeller Oppgjoer) (h : leddetKanSendes fasit K s p t = true)
+    (hp : p.oppgjoer.erSum = false) (T : List Innsigelse) (n : Nat) (hn : t.naar T = .sum n) : n = 0 := by
+  simp only [leddetKanSendes, Bool.and_eq_true] at h
+  have := alle_naar _ T t (by simpa [fasit, hp] using h.1.2)
+  simpa [hn, Oppgjoer.erSum] using this
+
+/-- Fører innsigelsen etter 34.1.3 eller 34.3.3 fram, er svaret oppgjørsformen begrenset, når BH ellers godkjenner den. Følger av
+definisjonen. -/
+theorem innsigelsen_begrenser (K : Kjerne) (p : Kravpost) (i a nei) (q : Punkt) (h : tallKanStemme fasit K p i a nei = true)
+    (hq : q = .p34_1_3 ∨ q = .p34_3_3) (hi : i.er q = true) (hn : nei.foerst.erSum = false) : a = nei.foerst.begrens q := by
+  simp only [tallKanStemme, Bool.and_eq_true] at h
+  have := h.1.2
+  simp only [fasit, Bool.not_true, Bool.false_or, List.all_eq_true] at this
+  have := this q (by rcases hq with rfl | rfl <;> simp)
+  simpa [hi, hn] using this
 
 /-! ## Vernet etter 33.6.2 fjerde ledd (T4 og T3) -/
 
@@ -706,23 +757,134 @@ theorem vernet_varer (h : List Hendelse) (sak : Sak) (spurt nr d st) (hf : sak.k
       | false => exact ⟨st, by simp [virkning, hi, hf]⟩
       | true => simp [gyldig, hi, hf, fasit] at hg
 
-/-- Dagene i svaret på forespørselen er vernet i det kravet og i et senere krav som viser til det, når kravet ikke sier at TE krevde dager
-før BH spurte. -/
+/-- TE har sagt at dagene for fristen ble krevd før BH spurte. Det leser bare det de har sagt om den fristen. -/
+theorem sagt_foer (K : Kjerne) (spurt : Dato) (p : Kravpost) :
+    K.sagtFoer fasit spurt p = true ↔ ∃ v, (p.navn, v) ∈ K.sagtOmDagene ∧ v.punkt = .p33_6_1 ∧ v.dato < spurt := by
+  simp only [Kjerne.sagtFoer, fasit, Bool.true_and, if_true, krevdeFoer, List.any_eq_true, List.mem_map, List.mem_filter, decide_eq_true_eq]
+  constructor
+  · rintro ⟨_, ⟨⟨n, v⟩, ⟨hm, rfl⟩, rfl⟩, h⟩; exact ⟨v, hm, h⟩
+  · rintro ⟨v, hm, h⟩; exact ⟨v, ⟨(p.navn, v), ⟨hm, rfl⟩, rfl⟩, h⟩
+
+/-- Dagene i svaret på forespørselen er vernet i det kravet og i et senere krav som viser til det, når TE ikke har sagt at dagene for den
+fristen ble krevd før BH spurte. Det de har sagt om en annen frist, betyr ikke noe. -/
 theorem vernet_gjelder (K : Kjerne) (p : Kravpost) (spurt nr d st n) (hf : K.forespoersel = .kravetSvarte spurt nr d st)
-    (hk : K.spor.frist.krav.any (krevdeFoer spurt) = false)
+    (hk : ∀ v, (p.navn, v) ∈ K.sagtOmDagene → v.punkt = .p33_6_1 → spurt ≤ v.dato)
     (hv : st = true ∨ ∃ v ∈ p.varsler, (v.punkt = .p33_6_1 ∨ v.punkt = .p33_6_2) ∧ v.sted = .brev nr)
     (hd : d.find? (fun x => decide (x.1 = p.navn)) = some (p.navn, n)) : vern fasit K p = some n := by
   have : (st || p.varsler.any fun v => decide ((v.punkt = .p33_6_1 ∨ v.punkt = .p33_6_2) ∧ v.sted = .brev nr)) = true := by
     rcases hv with hv | ⟨v, hv, he⟩
     · simp [hv]
     · rw [Bool.or_eq_true]; exact .inr (List.any_eq_true.2 ⟨v, hv, decide_eq_true he⟩)
-  simp only [vern, hf, hk, this, hd, Bool.and_false, if_true, Option.map_some']
+  have hs : K.sagtFoer fasit spurt p = false := by
+    rw [Bool.eq_false_iff]
+    intro h
+    obtain ⟨v, hm, hq, hl⟩ := (sagt_foer K spurt p).1 h
+    exact absurd (hk v hm hq) (Nat.not_le.2 hl)
+  simp only [vern, hf, hs, this, hd, if_true, Option.map_some']
   rfl
 
-/-- Sier kravet at TE krevde dager før BH spurte, gjelder vernet ikke (VS-U88 punkt 6). Følger av definisjonen. -/
-theorem uten_vern (K : Kjerne) (p : Kravpost) (k : Krav) (spurt nr d st) (hf : K.forespoersel = .kravetSvarte spurt nr d st)
-    (hk : K.spor.frist.krav = some k) (h : krevdeFoer spurt k = true) : vern fasit K p = none := by
-  simp [vern, hf, hk, h, fasit]
+/-- Har TE sagt at dagene for fristen ble krevd før BH spurte, gjelder vernet ikke for den (VS-U88 punkt 6). -/
+theorem uten_vern (K : Kjerne) (p : Kravpost) (v : Varsel) (spurt nr d st) (hf : K.forespoersel = .kravetSvarte spurt nr d st)
+    (hm : (p.navn, v) ∈ K.sagtOmDagene) (hq : v.punkt = .p33_6_1) (hl : v.dato < spurt) : vern fasit K p = none := by
+  simp only [vern, hf, (sagt_foer K spurt p).2 ⟨v, hm, hq, hl⟩, if_true]
+
+theorem mem_unike {β : Type} [DecidableEq β] (x : β) : ∀ l : List β, x ∈ unike l ↔ x ∈ l
+  | [] => Iff.rfl
+  | y :: l => by
+    have ih := mem_unike x l
+    simp only [unike]
+    split
+    · rename_i h
+      rw [ih, List.mem_cons]
+      exact ⟨.inr, fun h' => h'.elim (fun e => e ▸ h) id⟩
+    · simp [ih]
+
+/-- Hvert varsel et krav om fristen bygger på, huskes med navnet på fristen. -/
+theorem kravet_huskes (K : Kjerne) (b : Brev) (o om vs g k tr) (h : b.innhold = .te o om vs g) (hs : om.frist = some (.krever k tr))
+    (p : Kravpost) (hp : p ∈ k) (v : Varsel) (hv : v ∈ p.varsler) : (p.navn, v) ∈ (virkning fasit K b).sagtOmDagene := by
+  simp only [virkning, h, hs, sagtEtter, mem_unike, List.mem_append, List.mem_flatMap, List.mem_map]
+  exact .inr ⟨p, hp, v, hv, rfl⟩
+
+/-- Hendelsen er et kort brev der TE retter datoen for varselet `v` for fristen `n`. -/
+def Hendelse.retter (n : Navn) (v : Varsel) : Hendelse → Bool
+  | .brev ⟨_, _, .te _ om _ _, _⟩ => match om.frist with
+    | some (.viserTil ws) => ws.any fun y => decide (y.1 = n ∧ y.2.1 = v ∧ y.2.2 ≠ v) && y.2.1.samme y.2.2
+    | _ => false
+  | _ => false
+
+/-- **Det TE har sagt om dagene for en frist, står til de retter datoen,** uansett hva som ellers skjer: nye krav som ikke nevner det, bytte til
+et annet varsel, eller at kravet eller påberopelsen trekkes (S57 A). -/
+theorem opplysningen_staar (h : List Hendelse) (sak : Sak) (n : Navn) (v : Varsel) (hm : (n, v) ∈ sak.kjerne.sagtOmDagene)
+    (hh : ∀ x ∈ h, x.retter n v = false) : (n, v) ∈ (kjoerFra fasit sak h).kjerne.sagtOmDagene := by
+  induction h generalizing sak with
+  | nil => exact hm
+  | cons x xs ih =>
+    refine ih (steg fasit sak x) ?_ (fun y hy => hh y (List.mem_cons_of_mem _ hy))
+    have hx := hh x (List.mem_cons_self _ _)
+    cases x with
+    | dokument d => exact hm
+    | ordre o => rw [steg_ordre]; split <;> exact hm
+    | brev b =>
+      rw [steg_brev]; split
+      case isFalse => exact hm
+      case isTrue =>
+      obtain ⟨nr, dato, i, fg⟩ := b
+      cases i with
+      | bh t om vs g => exact hm
+      | te o om vs g =>
+        show (n, v) ∈ sagtEtter sak.kjerne.sagtOmDagene om.frist
+        cases ho : om.frist with
+        | none => exact hm
+        | some a =>
+          cases a with
+          | krever k tr => simp only [sagtEtter, mem_unike, List.mem_append]; exact .inl hm
+          | trekker => exact hm
+          | godtar => exact hm
+          | viserTil ws =>
+            simp only [sagtEtter, mem_unike, List.mem_append, List.mem_map]
+            refine .inl ⟨(n, v), hm, ?_⟩
+            simp only [Hendelse.retter, ho] at hx
+            unfold rettetI
+            cases hf : ws.find? (fun y => decide (y.1 = n ∧ y.2.1 = v) && y.2.1.samme y.2.2) with
+            | none => rfl
+            | some y =>
+              have h1 := List.find?_some hf
+              have h2 := List.any_eq_false.1 hx y (List.mem_of_find?_eq_some hf)
+              simp only [Bool.and_eq_true, decide_eq_true_eq] at h1 h2
+              have : y.2.2 = v := Decidable.byContradiction fun e => h2 ⟨⟨h1.1.1, h1.1.2, e⟩, h1.2⟩
+              simp [this]
+
+/-- Retter TE datoen, husker saken bare den nye. Da er dagene vernet når den ikke er før forespørselen. -/
+theorem rettingen_virker (K : Kjerne) (b : Brev) (o om vs g n v v') (h : b.innhold = .te o om vs g)
+    (hs : om.frist = some (.viserTil [(n, v, v')])) (he : v.samme v' = true) (hn : v' ≠ v) :
+    (n, v) ∉ (virkning fasit K b).sagtOmDagene ∧ (n, v') ∈ (virkning fasit K b).sagtOmDagene := by
+  simp only [virkning, h, hs, sagtEtter, mem_unike, List.mem_append, List.mem_map, List.map_cons, List.map_nil, List.mem_singleton]
+  refine ⟨?_, .inr trivial⟩
+  rintro (⟨⟨m, w⟩, -, e⟩ | e)
+  · by_cases hx : n = m ∧ v = w
+    · obtain ⟨rfl, rfl⟩ := hx
+      simp [rettetI, he, hn] at e
+    · simp [rettetI, hx] at e
+      exact hx ⟨e.1.symm, e.2.symm⟩
+  · exact hn (Prod.mk.inj e).2.symm
+
+/-- En innsigelse mot kravposten registreres ikke mot svaret på forespørselen når dagene i det er vernet, heller ikke når BH ikke avgrenser
+den. -/
+theorem vernet_registreres_ikke (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (v : Varsel) (he : erVernet fasit K p v = true)
+    (h : leddetKanSendes fasit K .frist p t = true) : v ∉ motPosten fasit K p t := by
+  intro hv
+  obtain ⟨i, hi, hv⟩ := List.mem_flatMap.1 hv
+  have hk := (ledd_gyldig h).1 i hi
+  cases i with
+  | ikkeHindret => simp at hv
+  | annenForm => simp at hv
+  | forSent q bare =>
+    simp only at hv
+    split at hv
+    · have := (List.mem_filter.1 (List.mem_filter.1 hv).1).2
+      simp [he] at this
+    · simp only [kanGjoeres, Bool.and_eq_true, List.all_eq_true] at hk
+      simpa [he] using hk.2 v hv
 
 /-- Er dagene ikke flere enn dem som er vernet, kan BH ikke si at de kom for sent. -/
 theorem vernet_sperrer (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (n : Nat) (hv : vern fasit K p = some n)
