@@ -82,7 +82,7 @@ Dette sto i utkast 12 fram til svarene på 13, 15 og 16. Det er ikke egne normer
 | 96-23b | Kravet sier hvilket brev varselet ble gitt i, og datoen | dekket | 2.2 og 2.3 |
 | 96-23c | Har saken et varsel ingen kravpost viser til, må totalentreprenøren velge før … | foreslått hjem | Design. Brukerforløpet for kravet |
 | 96-23d | En kravpost gjelder varselet den viser til | dekket | 2.2 og 2.3 |
-| 96-23e | Et feil valg rettes i en ny kravversjon | endret | S15: Et kort brev er nok (2.3) |
+| 96-23e | Et feil valg rettes i en ny kravversjon | endret | Svar 15 A: Et kort brev er nok (2.3) |
 | 96-23f | Rettingen åpner ikke på nytt adgangen til å svare bare på varselet | dekket | 2.7: svar bare på varselet til kravposten er besvart, så i et nytt svar |
 | 96-23g | Løsningen kontrollerer ikke at brevet er et varsel for posten, og byggherren … | dekket | 1.2 |
 | 96-23h | Skjemaet viser hvilke poster kravet er varselet for | foreslått hjem | Design. Brukerforløpet for kravet |

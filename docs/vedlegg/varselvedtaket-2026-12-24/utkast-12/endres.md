@@ -34,7 +34,7 @@ De 38 varselpostene og de 51 eldre postene som bare er samlet i dem, står i [f�
 | VS-U132 | Særregel for 34.3.3 og 34.4, og kravposter fra et tidligere krav | 1.11 og 2.4 |
 | VS-U134 og VS-U135 | Et varsel gjelder én grunn | Står som regel, for alle bestemmelsene: 2.1 og 2.2 |
 | VS-U137 | «Det siste» etter dagen, og bekreftelsen i skjemaet | 1.5, 2.4, 2.6 og 2.7 |
-| VS-U139 | Det eldre varselet brukes «i neste versjon» | Et kort brev er nok. Er kravet besvart, svarer byggherren i et nytt svar på kravpostene: 2.3 og 2.7 **[S15]** |
+| VS-U139 | Det eldre varselet brukes «i neste versjon» | Et kort brev er nok. Er kravet besvart, svarer byggherren i et nytt svar på kravpostene: 2.3 og 2.7 |
 | VS-U96 punkt 33 og 38, og VS-U138 | Byggherren svarer bare på varselet til kravet er besvart, og så i et nytt svar | Står som regel: 2.7 |
 | VS-U140 | Det første svaret på forespørselen er varselet | Står som regel: raden 33.6.2 |
 | OV-U148 | Varslene er trukket sammen med påberopelsen | De kan brukes igjen: 1.11 |

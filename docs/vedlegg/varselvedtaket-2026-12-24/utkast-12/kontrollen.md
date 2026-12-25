@@ -22,7 +22,7 @@
 | Datoene totalentreprenøren oppgir | 2.8 | `foeringen.md` nr. 1–3 |
 | Radene 33.6.2, 34.1.2, 34.1.3 og 34.3.3 | Tabellen | A4, A5, A6, A9 |
 
-Teksten er om lag 23 600 tegn, mot 10 000 i utkast 11. Et lite tillegg i `foeringen.md` med sju setninger er tatt inn i de to vedtakene, så det ikke trengs en egen post.
+Teksten er om lag 24 000 tegn, mot 10 000 i utkast 11. Et lite tillegg i `foeringen.md` med sju setninger er tatt inn i de to vedtakene, så det ikke trengs en egen post.
 
 ## Prøven
 
@@ -37,7 +37,7 @@ Forløpene og fasiten ble pushet før hver runde. Hver leser var ny og fikk bare
 | 4 | [8](forloep-4.md), [fasit](fasit-4.md) (`fe081f2`) | Alle svarene stemte. Leseren fant tre steder til, og én mulig uklarhet. De er rettet i 1.3, 1.5, 1.6 og 2.3 |
 | Regellista | 351 av 442 rader mot teksten | Funn om 54 normer, de fleste rader som sa «dekket» der teksten sier noe annet på grunn av et svar. De har nå utfallet «endret» med kilden. Fem mangler er tatt inn i 2.2, 2.6, 2.7 og 2.8. Fire designnormer (109-a, 110-a, 137-10b og 137-16b) er ikke endret og avgjøres i brukerforløpet |
 | 5 | [7](forloep-5.md), [fasit](fasit-5.md) (`811ff24`) | Alle svarene stemte. Leseren fant to steder til og en tvil om J7. De er rettet med fem korte presiseringer i 1.3, 1.5, 1.6 og 2.8. Tabellen de gjaldt, er senere strøket |
-| 6 | [15](forloep-6.md), [fasit](fasit-6.md) (`a8ca175`), etter svarene på 13, 15 og 16 | Pågår. Resultatet står i kommentaren i #3462 |
+| 6 | [15](forloep-6.md), [fasit](fasit-6.md) (`a8ca175`), etter svarene på 13, 15 og 16 | Alle svarene stemte. Leseren var usikker på L4, L8 og L14 og fant fem steder der to punkter kunne gi ulikt svar. De er rettet med korte presiseringer i 1.3, 1.5, 2.3, 2.4 og 2.5. **De er ikke prøvd på en ny leser** |
 
 **Svakheten ved prøven:** Forløpene, fasiten og teksten er skrevet av den samme økta. En regel økta har misforstått, er da feil alle tre steder. Kildekontrollen og modellen i [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059777415) er de uavhengige kontrollene.
 
@@ -51,7 +51,7 @@ Alternativene står ordrett i [8059942397](https://github.com/khjohns/endringsme
 | --- | --- |
 | 13 | Besvart. Ukjent klokkeslett utgår, og parten må oppgi det (1.5) |
 | 14 | Avklart. VS-U108 står (2.7) |
-| **S15** | **Ikke besvart.** Teksten følger det nye forslaget A: et kort brev, og et nytt svar på kravpostene når de er besvart (2.3 og 2.7). Med B kreves en ny versjon av kravet |
+| 15 | Besvart: A, det nye forslaget. Et kort brev er nok, og et besvart krav får et nytt svar på kravpostene (2.3 og 2.7) |
 | 16 | Besvart: B. Et nytt hinder trenger ikke et nytt varsel (2.1 og raden 33.4) |
 
 ## Det teksten legger til, og som ikke står ordrett i kildene
@@ -84,6 +84,7 @@ Alternativene står ordrett i [8059942397](https://github.com/khjohns/endringsme
 - **Møtereferatet:** Datoen er den parten oppgir. Teksten sier ikke om det er møtedagen eller dagen referatet ble sendt. Konkurransegrunnlaget godtar ikke referat for varslene etter 32.2, 33.4, 33.8 og 34.1.3. Løsningen avgjør det ikke.
 - **Fradrag** (et negativt beløp) er ikke prøvd. KA-U88 punkt 3 og 4 står.
 - **Summen når ingenting er sammenfall,** 0 kr eller tom, avgjøres i skissen.
+- **Samspillet mellom rekkefølgen og varslene** (1.3 og 1.5 mot 2.3–2.5) er fortsatt det svakeste stedet. De fem siste funnene gjelder det, og hvert av dem gjelder eldre dokumenter registrert etter at saken er i gang.
 - **Fullmakten:** Om den fortsatt skal regnes av godkjente dager (GFK-U26, GFK-U27 og GFK-U29), er ikke avgjort.
 - **[Regellista](regellista.md):** Kontrollert av en subagent, unntatt de 91 radene som viser til et annet vedtak. Rettingene etter kontrollen er ikke kontrollert på nytt.
 - **[Lista over endringer](endres.md)** er lest av tre subagenter og vurdert av økta, og ikke kontrollert av en annen. Poster uten søkeordene er ikke lest.
