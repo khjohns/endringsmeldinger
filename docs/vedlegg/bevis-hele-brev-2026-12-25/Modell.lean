@@ -21,7 +21,7 @@ structure Regler where
   bareBrevVirker : Bool := true
   /-- L8: en endringsordre på papir virker når den er registrert i skjemaet for ny endringsordre -/
   papirordrenVirker : Bool := true
-  /-- OV-U144 punkt 1: endringsordren stenger saken -/
+  /-- OV-U150 punkt 7: endringsordren stenger saken -/
   ordrenStenger : Bool := true
   /-- 59 B: det godtatte avslaget og trekket av påberopelsen stenger saken på samme måte -/
   avslutningenStenger : Bool := true
@@ -29,7 +29,7 @@ structure Regler where
   ugyldigAvvises : Bool := true
   /-- S44 A: saken begynner med påberopelsen -/
   begynnerMedPaaberopelsen : Bool := true
-  /-- OV-U144 punkt 3: et krav kan bare sendes når forholdet står -/
+  /-- S44 A: et krav kan bare sendes når forholdet står -/
   kravKreverForholdet : Bool := true
   /-- L4: et nytt krav er ubesvart -/
   nyttKravErUbesvart : Bool := true
@@ -47,7 +47,7 @@ structure Regler where
   fullGodkjenningErSammenfall : Bool := true
   /-- KA-U88 punkt 12: sammenfallen er betinget til forholdet er avklart -/
   forholdetMaaAvklares : Bool := true
-  /-- OV-U144 punkt 2: kravene faller bort når TE godtar avslaget eller trekker påberopelsen -/
+  /-- 59 B: kravene faller bort når TE godtar avslaget eller trekker påberopelsen -/
   kraveneFallerBort : Bool := true
   /-- KA-U92: TE kan godta det siste avslaget på forholdet også etter en ny påberopelse -/
   sisteAvslagKanGodtas : Bool := true
@@ -450,8 +450,8 @@ def Forhold.staar (f : Forhold) : Bool := f.paaberopt.isSome && !f.avslagetGodta
 /-- BH avslår, også for det tilfellet at innsigelsen ikke fører fram. -/
 def heltAvslag (t : Tilfeller Standpunkt) : Bool := decide (t.foerst = .avslaatt ∧ t.ellers = .avslaatt)
 
-/-- Påberopelsen står, eller BH har godkjent forholdet for det tilfellet at innsigelsen TE har godtatt, ikke fører fram (OV-U147,
-HF-U35 punkt 10). -/
+/-- Påberopelsen står, eller BH har godkjent forholdet for det tilfellet at innsigelsen TE har godtatt, ikke fører fram
+(HF-U35 punkt 10). -/
 def Forhold.aapent (R : Regler) (f : Forhold) : Bool :=
   f.staar || (R.subsidiaerGodkjenningHolderAapen && f.paaberopt.isSome && f.svar.any fun t => !heltAvslag t)
 
@@ -867,7 +867,7 @@ def svaretKanSendes (R : Regler) (K : Kjerne) (s : Slag) (sv : Svar) : Bool :=
   (K.spor.hent s).krav.any (fun k => alleLedd (Ledd.kanSendes R K s) k sv) &&
   (!R.hindringenGjelderHele || sv.all (fun l => decide (.ikkeHindret ∈ l.svar.innsigelser)) || sv.all fun l => decide (.ikkeHindret ∉ l.svar.innsigelser))
 
-/-- BH kan svare på forholdet når det er påberopt, også etter at TE har godtatt avslaget (OV-U146 punkt 2). Et for sent varsel
+/-- BH kan svare på forholdet når det er påberopt. Et for sent varsel
 etter 32.2 gir avslag. Frafallet står alene (GR-U41 punkt 2). -/
 def svaretOmForholdetKanSendes (R : Regler) (K : Kjerne) (t : Tilfeller Standpunkt) : Bool :=
   K.forhold.paaberopt.any fun p =>
