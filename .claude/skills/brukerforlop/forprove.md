@@ -40,6 +40,8 @@ i bestillingen, et U- eller D-punkt uten `data-spor`, axe-brudd og konsollfeil e
 
 ## Kognitiv gjennomgang
 
+Skal flere lese forløpet, er de [ulike språkmodeller](../vedtak/kontroller.md).
+
 ```text
 Du gjør en kognitiv gjennomgang av forløpet BF-xx i demoruta i repoet
 khjohns/endringsmeldinger (main). Det er forarbeid før oppdragsgiver selv prøver

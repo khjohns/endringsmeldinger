@@ -39,6 +39,7 @@ etter [vedtaksskillen](../vedtak/SKILL.md).
    hver part tjener, taper og ser.
 6. **La noen uten forkunnskap prøve den.** En annen modell gjennom
    [verktøyøkta](../verktoyokt/SKILL.md) får spørsmålet og modellene, men ikke anbefalingen.
+   Flere lesere er [ulike språkmodeller](../vedtak/kontroller.md).
    En kort dobbeltsjekk er ofte nok. Bruk full sparring når valget er dyrt å endre. Hviler
    svaret på NS 8407, kontrolleres ordlyden for seg. Funnene er påstander til de er
    kontrollert mot kilden.

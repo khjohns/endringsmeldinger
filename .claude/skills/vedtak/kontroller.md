@@ -46,6 +46,12 @@ Del av [vedtaksskillen](SKILL.md). Leses før et spørsmål til oppdragsgiver st
   overlater til partene (MM-U12, opphevet av MM-U50), og en forenkling forklares med hva den koster
   den andre parten. Ren ordlyd og samsvar mellom vedtak trenger ikke denne
   prøvingen.
+- **Lesere uten forkunnskap skal være ulike språkmodeller** (oppdragsgiver 25.12, #3462). Når
+  en tekst, en skisse eller en brukerflyt prøves på flere lesere, kommer de fra ulike
+  leverandører, for eksempel Claude, og Codex eller Gemini gjennom
+  [verktøyøkta](../verktoyokt/SKILL.md). Flere lesere på samme modell teller som én.
+  Resultatet sier hvilken modell som svarte hva. Er de uenige, undersøkes det. Er de enige,
+  er det likevel ikke bevis for at en bruker forstår det.
 - **Juridisk sparring.** Vil oppdragsgiver drøfte spørsmålene med en annen
   modell eller en rådgiver, lag en selvstendig prompt med bakgrunnen,
   prinsippene og spørsmålene, uten saksdata. Et svar fra sparringen gjelder
