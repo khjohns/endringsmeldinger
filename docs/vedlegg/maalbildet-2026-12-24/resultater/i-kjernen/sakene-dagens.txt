@@ -1,0 +1,11 @@
+3449       p p2 f nei2 godtatt | ikke noe   | ved siden av: 
+3448-1     AVVIST svar frist: FORHOLD_AVVIST
+3448-2     AVVIST svar forhold: FEIL_KRAVREFERANSE
+3481-1     AVVIST svar frist: ALLEREDE_SVART
+3481-2     AVVIST aksept frist: FORHOLD_AVVIST
+3490-A     AVVIST svar frist: FEIL_KRAVREFERANSE
+3490-B     AVVIST svar frist: ALLEREDE_SVART
+3492-1     p start f ja | bort   | ved siden av: 
+3492-2     p start f - | k svar alt innsigelse   | ved siden av: 
+3492-3     p start f - | k svar nei innsigelse   | ved siden av: 
+fire brev  AVVIST aksept frist: IKKE_GJELDENDE_PAA_SENDEDATOEN

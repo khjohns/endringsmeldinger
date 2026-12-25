@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 600" width="1180" height="600" role="img" aria-labelledby="t d" font-family="Arial, Helvetica, sans-serif">
+<title id="t">Målbildet for hovedlinjen</title>
+<desc id="d">Brevene lagres i journalen. Ett nytt steg i kjernen deler dem i hovedlinjen og det som står ved siden av. Reglene leser bare hovedlinjen og gir utfallet. Det som står ved siden av, gir merket ved utfallet og spørsmålet til den som skrev brevet. Svaret er et nytt brev, som lagres.</desc>
+<defs><marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+<rect width="1180" height="600" fill="#fff"/>
+<rect x="20" y="16" width="280" height="568" rx="8" fill="#f5f6f7"/><text x="36" y="46" font-size="18" font-weight="700" fill="#111">Lagres</text>
+<rect x="330" y="16" width="480" height="568" rx="8" fill="#f5f6f7"/><text x="346" y="46" font-size="18" font-weight="700" fill="#111">Regnes ut hver gang saken leses</text>
+<rect x="840" y="16" width="320" height="568" rx="8" fill="#f5f6f7"/><text x="856" y="46" font-size="18" font-weight="700" fill="#111">Vises</text>
+<rect x="36" y="70" width="248" height="150" rx="6" fill="#fff" stroke="#777" stroke-width="1.2"/>
+<text x="48" y="94" font-size="15" font-weight="700" fill="#111">Brevene</text>
+<text x="48" y="115" font-size="13" fill="#222">I rekkefølgen de ble sendt fra</text>
+<text x="48" y="133" font-size="13" fill="#222">løsningen eller lagt til. Hvert brev har</text>
+<text x="48" y="151" font-size="13" fill="#222">dagen det ble sendt, og hva det viser</text>
+<text x="48" y="169" font-size="13" fill="#222">til. Innholdet endres aldri.</text>
+<text x="48" y="187" font-size="13" fill="#222">En rettet dato er et eget brev.</text>
+<rect x="36" y="410" width="248" height="150" rx="6" fill="#fff" stroke="#0b57a4" stroke-width="2.5"/>
+<text x="48" y="434" font-size="15" font-weight="700" fill="#111">Hva parten sier om det eldre</text>
+<text x="48" y="455" font-size="13" fill="#222">Nytt i formatet før første ekte sak:</text>
+<text x="48" y="473" font-size="13" fill="#222">brevet det gjelder, datoen, og om</text>
+<text x="48" y="491" font-size="13" fill="#222">standpunktet står, er frafalt eller</text>
+<text x="48" y="509" font-size="13" fill="#222">bare vist til. «Ikke nå» lagres ikke.</text>
+<rect x="346" y="96" width="190" height="112" rx="6" fill="#fff" stroke="#0b57a4" stroke-width="2.5"/>
+<text x="358" y="120" font-size="15" font-weight="700" fill="#111">Hovedlinjen</text>
+<text x="358" y="141" font-size="13" fill="#222">Er brevet nyere enn det siste</text>
+<text x="358" y="159" font-size="13" fill="#222">om det samme? Ett nytt</text>
+<text x="358" y="177" font-size="13" fill="#222">steg foran reglene.</text>
+<rect x="606" y="70" width="188" height="110" rx="6" fill="#fff" stroke="#777" stroke-width="1.2"/>
+<text x="618" y="94" font-size="15" font-weight="700" fill="#111">På linjen</text>
+<text x="618" y="115" font-size="13" fill="#222">Kravene, svarene og</text>
+<text x="618" y="133" font-size="13" fill="#222">godtakelsene reglene</text>
+<text x="618" y="151" font-size="13" fill="#222">leser som i dag.</text>
+<rect x="606" y="240" width="188" height="96" rx="6" fill="#fff" stroke="#777" stroke-width="1.2"/>
+<text x="618" y="264" font-size="15" font-weight="700" fill="#111">Eldre varsel</text>
+<text x="618" y="285" font-size="13" fill="#222">Med som totalentre-</text>
+<text x="618" y="303" font-size="13" fill="#222">prenørens opplysning.</text>
+<rect x="606" y="410" width="188" height="112" rx="6" fill="#fff" stroke="#0b57a4" stroke-width="2.5"/>
+<text x="618" y="434" font-size="15" font-weight="700" fill="#111">Ved siden av</text>
+<text x="618" y="455" font-size="13" fill="#222">Regnes ut og lagres ikke.</text>
+<text x="618" y="473" font-size="13" fill="#222">Ingen regel for utfallet</text>
+<text x="618" y="491" font-size="13" fill="#222">leser det.</text>
+<rect x="856" y="70" width="288" height="110" rx="6" fill="#fff" stroke="#777" stroke-width="1.2"/>
+<text x="868" y="94" font-size="15" font-weight="700" fill="#111">Utfallet</text>
+<text x="868" y="115" font-size="13" fill="#222">Forholdet, hver kravpost og hver frist.</text>
+<text x="868" y="133" font-size="13" fill="#222">Summen. Fristen etter utsendte</text>
+<text x="868" y="151" font-size="13" fill="#222">endringsordrer, og godkjente dager for seg.</text>
+<rect x="856" y="240" width="288" height="120" rx="6" fill="#fff" stroke="#0b57a4" stroke-width="2.5"/>
+<text x="868" y="264" font-size="15" font-weight="700" fill="#111">Merket</text>
+<text x="868" y="285" font-size="13" fill="#222">Hva brevet sier, og dagen det ble sendt.</text>
+<text x="868" y="303" font-size="13" fill="#222">Ved utfallet, summen, sakslisten,</text>
+<text x="868" y="321" font-size="13" fill="#222">skjemaene og endringsordren.</text>
+<rect x="856" y="410" width="288" height="130" rx="6" fill="#fff" stroke="#0b57a4" stroke-width="2.5"/>
+<text x="868" y="434" font-size="15" font-weight="700" fill="#111">Spørsmålet</text>
+<text x="868" y="455" font-size="13" fill="#222">Til den som skrev brevet, med en gang og</text>
+<text x="868" y="473" font-size="13" fill="#222">neste gang de sender noe: nytt brev,</text>
+<text x="868" y="491" font-size="13" fill="#222">ikke nå, eller frafalt.</text>
+<text x="868" y="509" font-size="13" fill="#222">Er saken stengt: bare opplysning.</text>
+<path d="M284 145H344" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<path d="M536 130H604" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<text x="548" y="122" font-size="12.5" fill="#333">nyere</text>
+<path d="M536 180C570 180 570 280 604 280" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<path d="M536 195C560 195 560 460 604 460" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<text x="524" y="400" font-size="12.5" fill="#333">eldre</text>
+<path d="M794 125H854" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<text x="800" y="117" font-size="12.5" fill="#333">reglene</text>
+<path d="M700 240V182" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<path d="M794 440C826 440 826 300 854 300" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<path d="M794 480H854" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<path d="M1000 240V182" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<path d="M856 520C780 590 420 590 286 530" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<text x="480" y="566" font-size="12.5" fill="#333">et nytt brev, eller frafalt</text>
+<path d="M160 410V222" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<text x="172" y="320" font-size="12.5" fill="#333">lagres som et brev</text>
+<rect x="346" y="250" width="190" height="112" rx="6" fill="#fff" stroke="#999" stroke-dasharray="5 4"/><text x="358" y="274" font-size="13" font-weight="700" fill="#222">Før det første brevet</text><text x="358" y="292" font-size="13" fill="#222">fra løsningen sorteres</text><text x="358" y="310" font-size="13" fill="#222">brevene etter dagen.</text><text x="358" y="334" font-size="13" fill="#222">Bygges for seg (PR 9).</text>
+<path d="M441 250V210" fill="none" stroke="#333" stroke-width="1.6" marker-end="url(#p)"/>
+<rect x="36" y="250" width="16" height="16" rx="3" fill="#fff" stroke="#0b57a4" stroke-width="2.5"/><text x="60" y="263" font-size="13" fill="#222">nytt</text>
+</svg>

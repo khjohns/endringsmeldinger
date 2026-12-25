@@ -1,0 +1,11 @@
+3449       p p2 f nei2 | ikke noe   | ved siden av: nei1,g
+3448-1     p start f nei godtatt | bort   | ved siden av: s
+3448-2     p p2 f - | ikke noe   | ved siden av: ja
+3481-1     p start f - | k2 svar -   | ved siden av: s2
+3481-2     p start f nei godtatt | bort   | ved siden av: gs
+3490-A     p start f - | k40 svar ja   | ved siden av: k30,nei
+3490-B     p start f - | k108 svar -   | ved siden av: nei,itide
+3492-1     p start f nei godtatt | bort   | ved siden av: ja
+3492-2     p start f - | k svar alt innsigelse   | ved siden av: itide
+3492-3     p start f - | k svar fem godtatt   | ved siden av: nei
+fire brev  AVVIST aksept frist: IKKE_GJELDENDE_PAA_SENDEDATOEN

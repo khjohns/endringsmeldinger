@@ -1,0 +1,364 @@
+diff --git a/kjerne/kommandoer/skriving.ts b/kjerne/kommandoer/skriving.ts
+index 7d7ecda..992c568 100644
+--- a/kjerne/kommandoer/skriving.ts
++++ b/kjerne/kommandoer/skriving.ts
+@@ -6,11 +6,16 @@
+  * ID, og relasjonene står som `gjelder` og `erstatter` (4.2).
+  */
+ 
+-import { alleKravene, paaberopesPaaNytt } from '../utledning/bortfallet.ts';
++import { slikDenSto } from '../utledning/slikdensto.ts';
++import { staarVedSidenAv } from '../utledning/hovedlinjen.ts';
++import { paaberopelsenPaaDagen } from '../utledning/gjeldende.ts';
++import { regnUtSvar } from '../frosset/utregning.ts';
++import { alleKravene,
++  alleKraveneMedEldre, paaberopesPaaNytt } from '../utledning/bortfallet.ts';
+ import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
+ import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
+ import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
+-import { innsigelseneISporene } from '../utledning/innsigelser.ts';
++import { innsigelseneFoer, innsigelseneISporene } from '../utledning/innsigelser.ts';
+ import { iSporet } from '../frosset/byggeklosser.ts';
+ import { avvisning, sakenForKommandoen } from './avvisning.ts';
+ import { akseptfristeneIBrevet } from './nyttelast.ts';
+@@ -329,7 +334,7 @@ function frosneSvar(
+         },
+         u
+       ),
+-    (s) => alleKravene(u, s.spor as Spor).find((k) => k.id === s.gjelder),
++    (s) => alleKraveneMedEldre(u, s.spor as Spor).find((k) => k.id === s.gjelder),
+     foer,
+     kjerne,
+     lagtTil
+@@ -417,6 +422,10 @@ const SKRIVING: Record<Spor, Sporsskriving> = {
+ };
+ 
+ /** Meldingen når en registrering ikke får virkning med datoen avsenderen oppgir (OV-U98). */
++/** Avvisningene av hva som var gjeldende. De har ikke noe å si for et brev ved siden av. */
++const SLIPPES = new Set<string>(['ALLEREDE_SVART', 'INGEN_SVAR', 'FEIL_KRAVREFERANSE', 'FORHOLD_AVVIST', 'INGEN_KRAV', 'ANNET_RESULTAT', 'IKKE_GJELDENDE_SVAR']);
++export const slupnet: Record<string, number> = {};
++
+ const UTEN_VIRKNING_MELDING = (grunn: string) =>
+   `Brevet kan ikke legges til med virkning: ${grunn.replace(/ \(.*\)$/, '')}.`;
+ 
+@@ -848,7 +857,10 @@ function skriv(
+   const lestSak = saken(journal);
+   const lest = [...lestSak.lest];
+   const { u } = lestSak;
+-  const paaDagen = sakenForKommandoen(u, k);
++  const paaDagenNaa = sakenForKommandoen(u, k);
++  const ved = erRegistrering(k) && u.forstaatt && staarVedSidenAv(k, u, paaDagenNaa.dag);
++  // Et brev ved siden av skrives mot saken slik den sto da det ble sendt.
++  const paaDagen = ved ? slikDenSto(paaDagenNaa) : paaDagenNaa;
+   const tidspunkt = kontekst.tidspunkt();
+   const bygde: Bygde = new Map();
+   // Nyttelastkontrollen leser standpunktene slik brevet lagrer dem (#776).
+@@ -871,7 +883,8 @@ function skriv(
+     }
+   };
+   const brevetsDato = registrertDato({ registrert: tidspunkt.toISOString() });
+-  const brudd = avvisning(
++  // PRØVE (#3462): et brev som står ved siden av, prøves ikke mot saken.
++  let brudd: Avvisning | null = avvisning(
+     k,
+     kontekst.part,
+     paaDagen,
+@@ -881,6 +894,18 @@ function skriv(
+     // OV-U80: utdypningen og begrunnelsen kreves ikke i en registrering.
+     sendes && !erRegistrering(k)
+   );
++  if (brudd && ved && SLIPPES.has(brudd.regel) && k.type !== 'krav') {
++    slupnet[brudd.regel] = (slupnet[brudd.regel] ?? 0) + 1;
++    const kravene = lest.flatMap((h) => (h.art === 'dokument' ? h.dokument.krav : []));
++    brudd = null;
++    for (const s of k.type === 'aksept' ? [] : [k.svar].flat()) {
++      const krav = kravene.find((x) => x.id === s.gjelder);
++      if (!krav) return { godtatt: false, feil: 'REGELBRUDD', avvisning: avvis('FEIL_KRAVREFERANSE', '') };
++      const p0 = s.spor === 'forhold' ? null : paaberopelsenPaaDagen(paaDagen);
++      const regnet = regnUtSvar(s.spor, s.vurderinger, { krav, paaberopelse: p0 ?? krav, staar: innsigelseneFoer(paaDagen, s.spor, krav.id), lagtTil: true }, kjerne.regler);
++      svarstandpunkter(s, regnet, krav, p0);
++    }
++  }
+   if (brudd) return { godtatt: false, feil: 'REGELBRUDD', avvisning: brudd };
+   const sperre =
+     k.type === 'krav'
+@@ -1392,7 +1417,7 @@ function brevtekstFor(
+       sakskode,
+       tittel: sak.tittel,
+       svarPaaPaaberopelsen: u.spor.forhold.gjeldendeSvar?.id ?? null,
+-      utenVirkning: u.utenVirkning.map((x) => x.element),
++      utenVirkning: [...u.utenVirkning, ...u.vedSidenAv].map((x) => x.element),
+       datoopplysninger: u.datoopplysninger,
+       rettetDato: Object.fromEntries(
+         u.rettinger.map((r) => [r.gjelder, { dato: r.dato, dokument: r.dokument }])
+diff --git a/kjerne/utledning/hovedlinjen.ts b/kjerne/utledning/hovedlinjen.ts
+new file mode 100644
+index 0000000..697a147
+--- /dev/null
++++ b/kjerne/utledning/hovedlinjen.ts
+@@ -0,0 +1,167 @@
++/**
++ * PRØVE (#3462). Hovedlinjen: et krav, et svar eller en aksept i et brev som er lagt til, går inn når
++ * det er nyere enn det siste om det samme. Ellers står det ved siden av, og ingen regel leser det.
++ */
++
++import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../format/leser.ts';
++import { avslaarForholdet } from '../spor/forhold/utledning.ts';
++import { type Dokument, type Domenehendelse, type Spor, SPOR } from '../typer.ts';
++import { beggeDelene, svareneI } from './bortfallet.ts';
++import { datoenDetBleSendt } from './dagene.ts';
++import type { Utledning } from './typer.ts';
++
++/** Et element i et brev lagt til som står ved siden av, med det nyeste på hovedlinjen om det samme. */
++export interface VedSidenAv {
++  art: Slag;
++  element: string;
++  hendelse: string;
++  eldreEnn: string;
++}
++
++export type Slag = 'krav' | 'svar' | 'aksept';
++
++/** Det siste på hovedlinjen om det samme som er sendt etter dagen, eller `null`. */
++export function nyereOmDetSamme(
++  u: Utledning,
++  slag: Slag,
++  spor: Spor,
++  dag: string | null,
++  avslaget = false,
++  varselet: string | null = null
++): string | null {
++  const erUte = new Set([...u.utenVirkning, ...u.vedSidenAv].map((x) => x.element));
++  const sporet = new Map(
++    SPOR.flatMap((n) =>
++      beggeDelene(u, n)
++        .flatMap(svareneI)
++        .map((s) => [s.id, { spor: n, avslag: n === 'forhold' && avslaarForholdet(s) }] as const)
++    )
++  );
++  const paaLinjen: { id: string; dokument: string }[] = [];
++  for (const n of SPOR) {
++    // Å godta avslaget på forholdet gjelder også kravene.
++    const samme = n === spor || (slag === 'aksept' && avslaget && n !== 'forhold');
++    for (const s of beggeDelene(u, n)) {
++      if (samme) paaLinjen.push(...s.krav);
++      if (n === spor) paaLinjen.push(...s.svar, ...s.svarPaaVarsler.filter((x) => x.gjelder === varselet));
++    }
++  }
++  for (const d of dokumenterI(u.journal))
++    for (const x of d.utsagn) {
++      if (erUte.has(x.id)) continue;
++      if (x.art === 'aksept') {
++        const svaret = sporet.get(x.gjelder);
++        if (svaret?.spor === spor || (spor !== 'forhold' && svaret?.avslag))
++          paaLinjen.push({ id: x.id, dokument: d.id });
++      }
++    }
++  return paaLinjen.filter((x) => foerDagen(dag, datoenDetBleSendt(u, x))).at(-1)?.id ?? null;
++}
++
++const paaVarselet = (u: Utledning, s: { gjelder: string; bareVarselet?: boolean; bare_varselet?: boolean }) =>
++  s.bareVarselet || s.bare_varselet || u.elementer[s.gjelder]?.art === 'varsel' ? s.gjelder : null;
++
++/** Brevet er oppgitt sendt før det det viser til, så datoen kan ikke stemme. Det avvises som før. */
++function foerDetViserTil(u: Utledning, gjelder: string, dag: string | null): boolean {
++  for (const d of dokumenterI(u.journal))
++    if ([...d.krav, ...d.svar].some((x) => x.id === gjelder))
++      return foerDagen(dag, datoenDetBleSendt(u, { id: gjelder, dokument: d.id }));
++  return false;
++}
++
++/** Elementene i brevet `d` som står ved siden av, mot saken `u` før det. */
++export function vedSidenAvI(d: Dokument, u: Utledning): VedSidenAv[] {
++  if (!erRegistrert(d.opplysninger)) return [];
++  const dag = (id: string) => dagenSendt({ id, dokument: d.id }, d);
++  const med = (art: Slag, element: string, eldreEnn: string | null): VedSidenAv[] =>
++    eldreEnn ? [{ art, element, hendelse: d.id, eldreEnn }] : [];
++  const alle: VedSidenAv[] = [
++    ...d.krav.flatMap((k) => med('krav', k.id, nyereOmDetSamme(u, 'krav', k.spor, dag(k.id)))),
++    ...d.svar.flatMap((s) => med('svar', s.id, nyereOmDetSamme(u, 'svar', s.spor, dag(s.id), false, paaVarselet(u, s)))),
++    ...d.utsagn.flatMap((x): VedSidenAv[] => {
++      if (x.art !== 'aksept') return [];
++      const svaret = u.svar[x.gjelder]?.svar;
++      // En aksept av et svar ved siden av har ikke noe på hovedlinjen å gjelde.
++      const ved = u.vedSidenAv.find((v) => v.element === x.gjelder);
++      if (ved) return [{ art: 'aksept', element: x.id, hendelse: d.id, eldreEnn: ved.eldreEnn }];
++      if (!svaret) return [];
++      const avslag = svaret.spor === 'forhold' && avslaarForholdet(svaret);
++      return med('aksept', x.id, nyereOmDetSamme(u, 'aksept', svaret.spor, dag(x.id), avslag));
++    }),
++    // Et svar på et krav ved siden av står sammen med kravet.
++    ...d.svar.flatMap((s): VedSidenAv[] => {
++      const ved = u.vedSidenAv.find((v) => v.element === s.gjelder || v.element === s.paaberopelse);
++      return ved ? [{ art: 'svar', element: s.id, hendelse: d.id, eldreEnn: ved.eldreEnn }] : [];
++    }),
++  ];
++  const viserTil = new Map<string, string>([
++    ...d.svar.map((x) => [x.id, x.gjelder] as const),
++    ...d.utsagn.flatMap((x) => (x.art === 'aksept' ? [[x.id, x.gjelder] as const] : [])),
++  ]);
++  const ugyldig = (id: string) => {
++    const til = viserTil.get(id);
++    return til !== undefined && foerDetViserTil(u, til, dag(id));
++  };
++  return alle.filter((x) => !ugyldig(x.element)).filter((x, i, alle) => alle.findIndex((y) => y.element === x.element) === i);
++}
++
++/** Brevet kommandoen legger til, står helt ved siden av. Et slikt brev prøves ikke mot saken. */
++export function staarVedSidenAv(
++  k: { type: string; spor?: string; svar?: unknown },
++  u: Utledning,
++  dag: string | null
++): boolean {
++  if (dag === null) return false;
++  const gjelder = k.type === 'aksept' ? [k.svar as string] : k.type === 'krav' ? [] : ([k.svar].flat() as { gjelder: string }[]).map((s) => s.gjelder);
++  if (gjelder.some((g) => foerDetViserTil(u, g, dag))) return false;
++  const erVed = (id: unknown) => u.vedSidenAv.some((v) => v.element === id);
++  if (k.type === 'krav') return nyereOmDetSamme(u, 'krav', k.spor as Spor, dag) !== null;
++  if (k.type === 'aksept') {
++    const svaret = u.svar[k.svar as string]?.svar;
++    if (!svaret) return erVed(k.svar);
++    const avslag = svaret.spor === 'forhold' && avslaarForholdet(svaret);
++    return nyereOmDetSamme(u, 'aksept', svaret.spor, dag, avslag) !== null;
++  }
++  return ([k.svar].flat() as { spor: Spor; gjelder: string }[]).every(
++    (s) => erVed(s.gjelder) || nyereOmDetSamme(u, 'svar', s.spor, dag, false, paaVarselet(u, s)) !== null
++  );
++}
++
++/** Brevet kan ha noe å si for utfallet. Et innlegg og dokumentasjon har ikke det. */
++const harUtfall = (d: Dokument): boolean =>
++  d.krav.length > 0 || d.svar.length > 0 || d.utsagn.some((x) => ['aksept', 'trekk', 'varsel', 'foresporsel'].includes(x.art));
++
++/**
++ * Regel 2: Til det første brevet med et krav, et svar eller et varsel er sendt fra løsningen, leses brevene
++ * i den rekkefølgen de ble sendt. `erstatter` regnes av rekkefølgen, for det ble lagret i en annen.
++ */
++export function iRekkefoelgenDeBleSendt(journal: Domenehendelse[]): Domenehendelse[] {
++  const slutt = journal.findIndex(
++    (h) => h.art === 'dokument' && harUtfall(h.dokument) && !erRegistrert(h.dokument.opplysninger)
++  );
++  const del = journal.slice(0, slutt < 0 ? journal.length : slutt);
++  const plassene = del.flatMap((h, i) => (h.art === 'dokument' && harUtfall(h.dokument) ? [i] : []));
++  const dagen = (h: Domenehendelse) =>
++    h.art === 'dokument' ? (dagenSendt({ id: h.id, dokument: h.id }, h.dokument) ?? '') : '';
++  const sorterte = plassene.map((i) => del[i]).sort((a, b) => dagen(a).localeCompare(dagen(b)));
++  if (sorterte.every((h, i) => h === del[plassene[i]])) return journal;
++  const siste: Partial<Record<Spor, string>> = {};
++  const svaret = new Map<string, string>();
++  const nye = [...journal];
++  sorterte.forEach((h, i) => {
++    if (h.art !== 'dokument') return;
++    const d = h.dokument;
++    const krav = d.krav.map((k) => {
++      const erstatter = siste[k.spor] ?? null;
++      siste[k.spor] = k.id;
++      return { ...k, erstatter };
++    });
++    const svar = d.svar.map((s) => {
++      const erstatter = svaret.get(s.gjelder) ?? null;
++      svaret.set(s.gjelder, s.id);
++      return { ...s, erstatter };
++    });
++    nye[plassene[i]] = { ...h, versjon: del[plassene[i]].versjon, dokument: { ...d, krav, svar } };
++  });
++  return nye;
++}
+diff --git a/kjerne/utledning/typer.ts b/kjerne/utledning/typer.ts
+index f3b4269..fb4b334 100644
+--- a/kjerne/utledning/typer.ts
++++ b/kjerne/utledning/typer.ts
+@@ -3,6 +3,7 @@
+  * grensesnittet for kontrollene i et spor (`Sporskontroller`).
+  */
+ 
++import type { VedSidenAv } from './hovedlinjen.ts';
+ import type { Subsidiaergrunn } from '../regler/forhold.ts';
+ import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
+ import type {
+@@ -302,6 +303,8 @@ export interface Utledning {
+    * vises, elementet har ingen virkning på utfallet, og ingenting sperres. Det er
+    * appens vurdering, atskilt fra det parten sa (HF-U2, MM-U12 (opphevet av MM-U50)).
+    */
++  /** PRØVE (#3462): det som står ved siden av hovedlinjen. */
++  vedSidenAv: VedSidenAv[];
+   utenVirkning: { element: string; hendelse: string; grunn: string }[];
+   /** Sporene med det som står. Det som er falt bort, står i `bortfalt` (OV-U144). */
+   spor: Record<Spor, Sporutledning>;
+diff --git a/kjerne/utledning/utled.ts b/kjerne/utledning/utled.ts
+index 2a8285f..0351173 100644
+--- a/kjerne/utledning/utled.ts
++++ b/kjerne/utledning/utled.ts
+@@ -49,6 +49,7 @@ import {
+   opplysningerOmDatoen,
+ } from '../spor/forhold/utledning.ts';
+ import { kontrollerAksepter } from './aksepten.ts';
++import { iRekkefoelgenDeBleSendt, type VedSidenAv, vedSidenAvI } from './hovedlinjen.ts';
+ import { avslutningeneI, bortfalletVed, stoPaaDagen, svaretGjelder } from './bortfallet.ts';
+ import {
+   kontrollerHenvisningene,
+@@ -154,6 +155,7 @@ export function ikkeForstaatt(
+     datoerVedSvar: {},
+     varsleneVedSvaret: {},
+     utenVirkning: [],
++    vedSidenAv: [],
+     spor: tommeSpor(),
+     bortfalt: tommeSpor(),
+     bortfall: {},
+@@ -177,8 +179,12 @@ export function ikkeForstaatt(
+  * (MM-U43 punkt 6 og 9, `strid`): en strid i en hendelse som ikke er et registrert brev, gjør
+  * saken ikke forstått, og i et registrert brev får elementet ingen virkning.
+  */
+-export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Regelsett): Utledning {
++export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regelsett): Utledning {
++  const journal = iRekkefoelgenDeBleSendt(lagret);
+   const uten = new Map<string, { hendelse: string; grunn: string }>();
++  const ved: VedSidenAv[] = [];
++  /** Elementene ingen regel leser: uten virkning, eller ved siden av hovedlinjen. */
++  const ute = () => new Map([...uten, ...ved.filter((v) => v.art !== 'krav').map((v) => [v.element, { hendelse: v.hendelse, grunn: 'ved siden av' }] as const)]);
+   const utenforRekken = new Set<string>();
+   const avslutninger: Avslutning[] = [];
+   const falt = new Map<string, Bortfall>();
+@@ -192,15 +198,21 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
+     if (!kan) continue;
+     // Kontrollen trenger saken slik den var før dokumentet, så prefikset utledes for
+     // hvert dokument som kan endre utfallet. Kostnaden er målt i #400.
+-    const foer = utledSporene(journal.slice(0, i), regler, uten, utenforRekken, falt);
++    const foer = utledSporene(journal.slice(0, i), regler, ute(), utenforRekken, falt);
+     if (!foer.forstaatt) break;
++    foer.vedSidenAv = ved;
++    foer.utenVirkning = foer.utenVirkning.filter((x) => uten.has(x.element));
++    const nyeVed = vedSidenAvI(h.dokument, foer);
++    ved.push(...nyeVed);
++    for (const v of nyeVed) if (v.art === 'krav') utenforRekken.add(v.element);
++    const erVed = new Set(nyeVed.map((v) => v.element));
+     const registrert = erRegistrert(h.dokument.opplysninger);
+     const dokumentasjon = dokumentasjonIBrevet(h.dokument);
+     const samme = (element: string, med: string) => {
+       if (!sendtSammeDag.some((x) => x.element === element && x.med === med))
+         sendtSammeDag.push({ element, med });
+     };
+-    const stridene = strid(h.dokument, foer, uten, samme);
++    const stridene = strid(h.dokument, foer, ute(), samme).filter((x) => !erVed.has(x.element));
+     for (const x of stridene) {
+       if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
+       else if (dokumentasjon.has(x.element)) continue;
+@@ -208,13 +220,16 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
+       else uten.set(x.element, { hendelse: h.id, grunn: x.grunn });
+     }
+     if (konflikter.length) break;
+-    const harVirkning = (id: string) => !uten.has(id) && !dokumentasjon.has(id);
++    const harVirkning = (id: string) => !uten.has(id) && !erVed.has(id) && !dokumentasjon.has(id);
+     const nye = avslutningeneI(h.dokument, foer, harVirkning);
+     for (const [id, a] of bortfalletVed(h.dokument, foer, nye, avslutninger, harVirkning, samme))
+       falt.set(id, { ...a, versjon: h.versjon });
+     avslutninger.push(...nye);
+   }
+-  const u = utledSporene(journal, regler, uten, utenforRekken, falt);
++  const u = utledSporene(journal, regler, ute(), utenforRekken, falt);
++  u.vedSidenAv = ved;
++  u.journal = lagret;
++  u.utenVirkning = u.utenVirkning.filter((x) => uten.has(x.element));
+   const ut = konflikter.length
+     ? ikkeForstaatt(journal, regler, [...u.begrensninger, ...konflikter])
+     : u;

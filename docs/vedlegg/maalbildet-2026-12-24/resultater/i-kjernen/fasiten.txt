@@ -1,0 +1,35 @@
+# Prøven, tre brev, alle rekkefølger
+1049  annen: likt
+23  i rekkefølge: AVVIST aksept forhold: IKKE_GJELDENDE_PAA_SENDEDATOEN
+4  i rekkefølge: AVVIST aksept frist: IKKE_GJELDENDE_PAA_SENDEDATOEN
+8  i rekkefølge: AVVIST svar forhold: ALLEREDE_SVART
+36  i rekkefølge: AVVIST svar forhold: IKKE_GJELDENDE_PAA_SENDEDATOEN
+24  i rekkefølge: AVVIST svar frist: IKKE_GJELDENDE_PAA_SENDEDATOEN
+2  i rekkefølge: ULIKT
+544  i rekkefølge: likt
+
+# Dagens kjerne, tre brev, alle rekkefølger
+8  annen: AVVIST svar forhold: ALLEREDE_SVART
+2  annen: AVVIST svar forhold: FEIL_KRAVREFERANSE
+24  annen: AVVIST svar frist: FEIL_KRAVREFERANSE
+10  annen: ULIKT
+1005  annen: likt
+23  i rekkefølge: AVVIST aksept forhold: IKKE_GJELDENDE_PAA_SENDEDATOEN
+4  i rekkefølge: AVVIST aksept frist: IKKE_GJELDENDE_PAA_SENDEDATOEN
+8  i rekkefølge: AVVIST svar forhold: ALLEREDE_SVART
+36  i rekkefølge: AVVIST svar forhold: IKKE_GJELDENDE_PAA_SENDEDATOEN
+24  i rekkefølge: AVVIST svar frist: IKKE_GJELDENDE_PAA_SENDEDATOEN
+2  i rekkefølge: ULIKT
+544  i rekkefølge: likt
+
+# Prøven, fire brev, hvert 24. forløp i det siste laget
+2  annen: ULIKT
+5656  annen: likt
+92  i rekkefølge: AVVIST aksept forhold: IKKE_GJELDENDE_PAA_SENDEDATOEN
+20  i rekkefølge: AVVIST aksept frist: IKKE_GJELDENDE_PAA_SENDEDATOEN
+43  i rekkefølge: AVVIST svar forhold: ALLEREDE_SVART
+126  i rekkefølge: AVVIST svar forhold: IKKE_GJELDENDE_PAA_SENDEDATOEN
+6  i rekkefølge: AVVIST svar frist: ALLEREDE_SVART
+127  i rekkefølge: AVVIST svar frist: IKKE_GJELDENDE_PAA_SENDEDATOEN
+8  i rekkefølge: ULIKT
+1854  i rekkefølge: likt

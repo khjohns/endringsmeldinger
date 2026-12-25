@@ -1,0 +1,779 @@
+diff --git a/kjerne/kommandoer/forutsetninger.ts b/kjerne/kommandoer/forutsetninger.ts
+index 1121b19..b8310eb 100644
+--- a/kjerne/kommandoer/forutsetninger.ts
++++ b/kjerne/kommandoer/forutsetninger.ts
+@@ -12,7 +12,7 @@
+ import { PARTEN } from '../frosset/ordlyd.ts';
+ import { foerDagen } from '../format/leser.ts';
+ import { enighetenOm } from '../utledning/aksepten.ts';
+-import { sendtFoerGjeldendeSvar, svaretSomKanGodtas } from '../utledning/gjeldende.ts';
++import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
+ import {
+   bortfalletISporet,
+   paaberopelsenErTrukket,
+@@ -348,8 +348,7 @@ export function forutsetninger(
+     }
+     case 'svare':
+       if (!s.gjeldendeKrav) return ingenKrav(u, h.spor);
+-      // OV-U103: et svar lagt til, sendt før det gjeldende svaret, står utenfor rekken.
+-      if (s.gjeldendeSvar && !sendtFoerGjeldendeSvar(u, h.spor, s.gjeldendeSvar.gjelder, sendt))
++      if (s.gjeldendeSvar)
+         return avvis('ALLEREDE_SVART', 'Du har allerede svart på denne versjonen. Revider svaret.');
+       return forutsetningerI(h.spor).svaret(p);
+     case 'revidere':
+diff --git a/kjerne/kommandoer/handlinger.ts b/kjerne/kommandoer/handlinger.ts
+index f1def0b..c8a428c 100644
+--- a/kjerne/kommandoer/handlinger.ts
++++ b/kjerne/kommandoer/handlinger.ts
+@@ -119,7 +119,6 @@ export function elementenesSpor(u: Utledning): Map<string, Spor> {
+       ...s.krav,
+       ...s.kravUtenforRekken,
+       ...s.svar,
+-      ...s.svarUtenforRekken,
+       // VS-U79, VS-U96 punkt 32: svaret på et varsel som står alene.
+       ...s.svarPaaVarsler,
+       ...varsleneI(s),
+@@ -220,7 +219,7 @@ export function tilbudteLagtTil(
+  */
+ const svarSomKanGodtas = (u: Utledning, spor: Spor, dag: string): boolean => {
+   const utenVirkning = (id: string | null) => u.utenVirkning.some((x) => x.element === id);
+-  return [...u.spor[spor].svar, ...u.spor[spor].svarUtenforRekken].some(
++  return u.spor[spor].svar.some(
+     (s) => svaretKunneGodtas(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null
+   );
+ };
+diff --git a/kjerne/kommandoer/nyttelast.ts b/kjerne/kommandoer/nyttelast.ts
+index d68104a..1cdfcfe 100644
+--- a/kjerne/kommandoer/nyttelast.ts
++++ b/kjerne/kommandoer/nyttelast.ts
+@@ -45,7 +45,6 @@ import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
+ import { datoenSomGjelder } from '../utledning/dagene.ts';
+ import {
+   paaberopelsenPaaDagen,
+-  sendtFoerGjeldendeSvar,
+   varselEtter3412KrevesIkke,
+   svaretSomKanGodtas,
+ } from '../utledning/gjeldende.ts';
+@@ -169,12 +168,10 @@ function kontrollerSvar(
+       'INGEN_VARSEL',
+       'Svaret kan gjelde bare varselet når kravet selv er varselet etter punkt 33.4, 34.3.3 eller 34.4.'
+     );
+-  // OV-U103 for en eldre kravversjon. Forutsetningene prøver bare den gjeldende.
+   if (
+     krav &&
+     krav !== sporet.gjeldendeKrav &&
+-    sporet.svar.some((x) => x.gjelder === krav.id) &&
+-    !sendtFoerGjeldendeSvar(u, s.spor, krav.id, sendt)
++    sporet.svar.some((x) => x.gjelder === krav.id)
+   )
+     return avvis(
+       'ALLEREDE_SVART',
+diff --git a/kjerne/kommandoer/skriving.ts b/kjerne/kommandoer/skriving.ts
+index 22a555e..fc48bad 100644
+--- a/kjerne/kommandoer/skriving.ts
++++ b/kjerne/kommandoer/skriving.ts
+@@ -87,7 +87,6 @@ import {
+ } from '../format/skjema.ts';
+ import { utled, utledJournal } from '../sakstyper/register.ts';
+ import {
+-  sendtFoerGjeldendeSvar,
+   sendtFoerSisteKrav,
+   svaretPaaForholdetPaaDagen,
+ } from '../utledning/gjeldende.ts';
+@@ -546,8 +545,8 @@ function dokument(
+         ...registrering(k, nyId, bundne),
+       };
+     case 'revisjon': {
+-      // OV-U103: et svar lagt til, sendt før det gjeldende, står utenfor rekken og erstatter ikke det.
+-      const foer = sendt !== null && sendtFoerGjeldendeSvar(u, k.svar.spor, k.svar.gjelder, sendt);
++      // Et svar ved siden av erstatter ikke det på hovedlinjen.
++      const foer = erRegistrering(k) && staarVedSidenAv(k, u, sendt);
+       return {
+         svar: frosneSvar(
+           [svar(k.svar, nyId, utdypninger, bygde, foer ? undefined : k.erstatter)],
+diff --git a/kjerne/spor/vederlag/utledning.ts b/kjerne/spor/vederlag/utledning.ts
+index cc7e1bb..2710903 100644
+--- a/kjerne/spor/vederlag/utledning.ts
++++ b/kjerne/spor/vederlag/utledning.ts
+@@ -217,7 +217,7 @@ export const sisteUtgaveAvSaerskilt = (u: Utledning): Produktivitetspost | undef
+  * også i et svar som ikke er det gjeldende.
+  */
+ export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string): boolean =>
+-  [...u.spor.vederlag.svar, ...u.spor.vederlag.svarUtenforRekken].some((s) =>
++  u.spor.vederlag.svar.some((s) =>
+     s.standpunkter.some(
+       (t) =>
+         t.art === 'oppgjoersform' && t.saerskilt === undefined && t.gjelder === id && t.kreverTilbud
+diff --git a/kjerne/utledning/bortfallet.ts b/kjerne/utledning/bortfallet.ts
+index bbe8037..6921073 100644
+--- a/kjerne/utledning/bortfallet.ts
++++ b/kjerne/utledning/bortfallet.ts
+@@ -151,8 +151,7 @@ export function bortfalletVed(
+   u: Utledning,
+   nye: readonly Avslutning[],
+   tidligere: readonly Avslutning[],
+-  harVirkning: (id: string) => boolean,
+-  samme: (element: string, med: string) => void
++  harVirkning: (id: string) => boolean
+ ): Map<string, Omit<Bortfall, 'versjon'>> {
+   const falt = new Map<string, Omit<Bortfall, 'versjon'>>();
+   const bort = (id: string, a: Avslutning, fra = a.sendt) => falt.set(id, { ...a, fra });
+@@ -167,14 +166,13 @@ export function bortfalletVed(
+     const iBrevet = e.dokument === d.id;
+     if (iBrevet ? !lagtTil : sendtEtter(u, a.dokument, e.dokument)) return true;
+     const dag = dagenFor(e);
+-    const med = iBrevet ? [e.id, a.utsagn] : [a.utsagn, e.id];
+-    return foerDagen(a.sendt, dag, () => lagtTil && samme(med[0], med[1]));
++    return foerDagen(a.sendt, dag);
+   };
+ 
+   const saken = elementene(u);
+   const svarene = KRAVSPOR.flatMap((n) => {
+     const s = u.spor[n];
+-    return [...svareneI(s), ...s.svarPaaVarsler];
++    return [...s.svar, ...s.svarPaaVarsler];
+   });
+   for (const a of nye) {
+     const besvartSenere = (id: string) => svarene.some((s) => svaretGjelder(s, id) && senere(a, s));
+@@ -229,9 +227,6 @@ export const alleKravene = (u: Utledning, spor: Spor): Krav[] =>
+ /** Kravene i sporet, også dem utenfor rekken (OV-U102). */
+ export const kraveneI = (s: Sporutledning): Krav[] => [...s.krav, ...s.kravUtenforRekken];
+ 
+-/** Svarene på kravene i sporet, også dem utenfor rekken (OV-U103). */
+-export const svareneI = (s: Sporutledning): Svar[] => [...s.svar, ...s.svarUtenforRekken];
+-
+ /** `alleKravene`, og kravene utenfor rekken. */
+ export const alleKraveneMedEldre = (u: Utledning, spor: Spor): Krav[] =>
+   beggeDelene(u, spor).flatMap(kraveneI);
+@@ -289,7 +284,6 @@ export function del(
+       krav: s.krav.filter((k) => ja(k.id)),
+       kravUtenforRekken: s.kravUtenforRekken.filter((k) => ja(k.id)),
+       svar: s.svar.filter((x) => ja(x.gjelder)),
+-      svarUtenforRekken: s.svarUtenforRekken.filter((x) => ja(x.gjelder)),
+       svarPaaVarsler: s.svarPaaVarsler.filter((x) => ja(x.gjelder)),
+       varsler: {},
+       kravpostvarsler: [],
+diff --git a/kjerne/utledning/gjeldende.ts b/kjerne/utledning/gjeldende.ts
+index 80d1734..599b104 100644
+--- a/kjerne/utledning/gjeldende.ts
++++ b/kjerne/utledning/gjeldende.ts
+@@ -36,10 +36,9 @@ export function sendtFoerSisteKrav(
+   u: Utledning,
+   spor: Spor,
+   dag: string | null,
+-  samme: (siste: string) => void = () => {}
+ ): boolean {
+   const siste = u.spor[spor].gjeldendeKrav;
+-  return siste !== null && foerDagen(dag, datoenDetBleSendt(u, siste), () => samme(siste.id));
++  return siste !== null && foerDagen(dag, datoenDetBleSendt(u, siste));
+ }
+ 
+ /**
+@@ -53,7 +52,6 @@ export function kravversjoneneKravetProevesMot(
+   u: Utledning,
+   spor: Spor,
+   dag: string | null,
+-  samme: (med: string) => void = () => {}
+ ): { tidligere: readonly Krav[]; andre: readonly Krav[] } {
+   const { krav, kravUtenforRekken } = u.spor[spor];
+   const falt = kraveneI(u.bortfalt[spor]);
+@@ -63,32 +61,13 @@ export function kravversjoneneKravetProevesMot(
+   const andre: Krav[] = [...falt];
+   for (const k of [...krav, ...kravUtenforRekken]) {
+     const sendt = datoenDetBleSendt(u, k);
+-    if (sendt !== null && !foerDagen(dag, sendt, () => samme(k.id))) foer.push({ k, sendt });
++    if (sendt !== null && !foerDagen(dag, sendt)) foer.push({ k, sendt });
+     else andre.push(k);
+   }
+   foer.sort((a, b) => a.sendt.localeCompare(b.sendt));
+   return { tidligere: foer.map((x) => x.k), andre };
+ }
+ 
+-/**
+- * OV-U103: et svar sendt på dagen `dag` er sendt før byggherrens gjeldende svar på kravversjonen
+- * `krav`. Kommandoen og `registreringenStrider` leser regelen herfra. `samme` får det gjeldende
+- * svaret når de er sendt samme dag (OV-U104).
+- */
+-export function sendtFoerGjeldendeSvar(
+-  u: Utledning,
+-  spor: Spor,
+-  krav: string,
+-  dag: string | null,
+-  samme: (gjeldende: string) => void = () => {}
+-): boolean {
+-  const [gjeldende] = ikkeErstattet(u.spor[spor].svar, krav);
+-  return (
+-    gjeldende !== undefined &&
+-    foerDagen(dag, datoenDetBleSendt(u, gjeldende), () => samme(gjeldende.id))
+-  );
+-}
+-
+ /**
+  * OV-U98: kravversjonen i rekken som var gjeldende på dagen, etter `kravversjonenGjaldt`, og
+  * den siste av dem når to var det samme dag (OV-U104). Uten dag, for et brev fra løsningen, er det
+@@ -97,7 +76,7 @@ export function sendtFoerGjeldendeSvar(
+  */
+ export function kravversjonenPaaDagen({ saken: u, dag }: SakenPaaDagen, spor: Spor): Krav | null {
+   if (dag === null) return u.spor[spor].gjeldendeKrav;
+-  return u.spor[spor].krav.filter((k) => kravversjonenGjaldt(u, k, dag, () => {})).at(-1) ?? null;
++  return u.spor[spor].krav.filter((k) => kravversjonenGjaldt(u, k, dag)).at(-1) ?? null;
+ }
+ 
+ /**
+@@ -107,11 +86,10 @@ export function kravversjonenPaaDagen({ saken: u, dag }: SakenPaaDagen, spor: Sp
+  */
+ export function paaberopelsenPaaDagen(
+   { saken: u, dag }: SakenPaaDagen,
+-  samme: (paaberopelse: string) => void = () => {}
+ ): Krav | null {
+   if (dag === null) return u.spor.forhold.gjeldendeKrav;
+   const sto = alleKravene(u, 'forhold').filter((k) => stoPaaDagen(u.bortfall[k.id], dag));
+-  return sto.filter((_, i) => gjaldtIKjeden(u, sto, i, dag, samme)).at(-1) ?? null;
++  return sto.filter((_, i) => gjaldtIKjeden(u, sto, i, dag)).at(-1) ?? null;
+ }
+ 
+ /**
+@@ -133,15 +111,13 @@ export function varselEtter3412KrevesIkke(p: SakenPaaDagen): boolean {
+  */
+ export function forholdssvaretPaaDagen(
+   rekken: readonly Svar[],
+-  utenforRekken: readonly Svar[],
+   paaberopelse: string,
+   dag: string | null,
+   sendt: (s: Svar) => string | null,
+-  samme: (forholdssvaret: string) => void = () => {}
+ ): Svar | null {
+   if (dag === null) return ikkeErstattet([...rekken], paaberopelse)[0] ?? null;
+-  const sto = [...rekken, ...utenforRekken].filter(
+-    (g) => g.gjelder === paaberopelse && svaretStod(g, rekken, utenforRekken, dag, sendt, samme)
++  const sto = rekken.filter(
++    (g) => g.gjelder === paaberopelse && svaretStod(g, rekken, dag, sendt)
+   );
+   // Svar som sto samme dag, er i samme kjede, og rekken har dem i rekkefølgen de ble sendt.
+   const dagen = new Map(sto.map((g) => [g, sendt(g) ?? '']));
+@@ -162,18 +138,15 @@ export function forholdssvaretPaaDagen(
+ export function svaretPaaForholdetPaaDagen(
+   p: SakenPaaDagen,
+   paaberopelse: Pick<Krav, 'id'> | null | undefined = paaberopelsenPaaDagen(p),
+-  samme: (forholdssvaret: string) => void = () => {}
+ ): Svar | null {
+   const { saken: u, dag } = p;
+   const forholdet = beggeDelene(u, 'forhold');
+   return paaberopelse
+     ? forholdssvaretPaaDagen(
+         forholdet.flatMap((s) => s.svar),
+-        forholdet.flatMap((s) => s.svarUtenforRekken),
+         paaberopelse.id,
+         dag,
+         (g) => datoenDetBleSendt(u, g),
+-        samme
+       )
+     : null;
+ }
+@@ -186,11 +159,10 @@ export function kravversjonenGjaldt(
+   u: Utledning,
+   k: Krav,
+   dag: string,
+-  samme: (med: string) => void
+ ): boolean {
+   const kjede = u.spor[k.spor].krav;
+   const i = kjede.findIndex((x) => x.id === k.id);
+-  return i >= 0 && gjaldtIKjeden(u, kjede, i, dag, samme);
++  return i >= 0 && gjaldtIKjeden(u, kjede, i, dag);
+ }
+ 
+ /** Kravversjon nummer `i` i `kjede` var sendt på dagen, og den neste var ikke sendt før den. */
+@@ -199,14 +171,13 @@ function gjaldtIKjeden(
+   kjede: readonly Krav[],
+   i: number,
+   dag: string,
+-  samme: (med: string) => void
+ ): boolean {
+   const [k, neste] = [kjede[i], kjede[i + 1]];
+   const sendt = datoenDetBleSendt(u, k);
+   return (
+     sendt !== null &&
+-    !foerDagen(dag, sendt, () => samme(k.id)) &&
+-    (neste === undefined || !foerDagen(datoenDetBleSendt(u, neste), dag, () => samme(neste.id)))
++    !foerDagen(dag, sendt) &&
++    (neste === undefined || !foerDagen(datoenDetBleSendt(u, neste), dag))
+   );
+ }
+ 
+@@ -229,20 +200,19 @@ export function svaretKunneGodtas(
+   u: Utledning,
+   s: Svar,
+   dag: string,
+-  samme: (med: string) => void = () => {}
+ ): boolean {
+-  const { krav: kjede, svar: rekken, svarUtenforRekken: utenforRekken } = u.spor[s.spor];
++  const { krav: kjede, svar: rekken } = u.spor[s.spor];
+   const i = kjede.findIndex((k) => k.id === s.gjelder);
+   if (i < 0) return false;
+   const sendt = (x: Svar) => datoenDetBleSendt(u, x);
+   const senere = new Set(kjede.slice(i + 1).map((k) => k.id));
+   const varSiste = () =>
+-    [...rekken, ...utenforRekken]
++    rekken
+       .filter((r) => senere.has(r.gjelder))
+-      .every((r) => !foerDagen(sendt(r), dag, () => samme(r.id)));
++      .every((r) => !foerDagen(sendt(r), dag));
+   return (
+-    (kravversjonenGjaldt(u, kjede[i], dag, samme) || (avslaarForholdet(s) && varSiste())) &&
+-    svaretStod(s, rekken, utenforRekken, dag, sendt, samme)
++    (kravversjonenGjaldt(u, kjede[i], dag) || (avslaarForholdet(s) && varSiste())) &&
++    svaretStod(s, rekken, dag, sendt)
+   );
+ }
+ 
+@@ -254,20 +224,12 @@ export function svaretKunneGodtas(
+ function svaretStod(
+   s: Svar,
+   rekken: readonly Svar[],
+-  utenforRekken: readonly Svar[],
+   dag: string,
+   sendt: (x: Svar) => string | null,
+-  samme: (med: string) => void
+ ): boolean {
+-  const utenfor = utenforRekken.includes(s);
+-  const sendtS = sendt(s);
+-  const sendtEtter = (r: Svar) => r.gjelder === s.gjelder && foerDagen(sendtS, sendt(r));
+-  const senere = [
+-    ...rekken.filter((r) => r.erstatter === s.id || (utenfor && sendtEtter(r))),
+-    ...utenforRekken.filter(sendtEtter),
+-  ];
++  const senere = rekken.filter((r) => r.erstatter === s.id);
+   return (
+-    !foerDagen(dag, sendt(s), () => samme(s.id)) &&
+-    senere.every((r) => !foerDagen(sendt(r), dag, () => samme(r.id)))
++    !foerDagen(dag, sendt(s)) &&
++    senere.every((r) => !foerDagen(sendt(r), dag))
+   );
+ }
+diff --git a/kjerne/utledning/hovedlinjen.ts b/kjerne/utledning/hovedlinjen.ts
+index 15a202a..bf17641 100644
+--- a/kjerne/utledning/hovedlinjen.ts
++++ b/kjerne/utledning/hovedlinjen.ts
+@@ -6,7 +6,7 @@
+ import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../format/leser.ts';
+ import { avslaarForholdet } from '../spor/forhold/utledning.ts';
+ import { type Dokument, type Domenehendelse, type Spor, SPOR } from '../typer.ts';
+-import { beggeDelene, svareneI } from './bortfallet.ts';
++import { beggeDelene } from './bortfallet.ts';
+ import { datoenDetBleSendt } from './dagene.ts';
+ import type { Utledning } from './typer.ts';
+ 
+@@ -33,7 +33,7 @@ export function nyereOmDetSamme(
+   const sporet = new Map(
+     SPOR.flatMap((n) =>
+       beggeDelene(u, n)
+-        .flatMap(svareneI)
++        .flatMap((s) => s.svar)
+         .map((s) => [s.id, { spor: n, avslag: n === 'forhold' && avslaarForholdet(s) }] as const)
+     )
+   );
+diff --git a/kjerne/utledning/innsigelser.ts b/kjerne/utledning/innsigelser.ts
+index 9083455..1a2af0d 100644
+--- a/kjerne/utledning/innsigelser.ts
++++ b/kjerne/utledning/innsigelser.ts
+@@ -24,7 +24,7 @@ import {
+   type Svar,
+   type Varselhjemmel,
+ } from '../typer.ts';
+-import { kraveneI, sendtEtter, svareneI } from './bortfallet.ts';
++import { kraveneI, sendtEtter } from './bortfallet.ts';
+ import type { SakenPaaDagen } from './rettingen.ts';
+ import { kravversjonenPaaDagen, varselEtter3412KrevesIkke } from './gjeldende.ts';
+ import { slikDenSto } from './slikdensto.ts';
+@@ -504,7 +504,7 @@ export function innsigelserUtenKravpost(paaDagen: SakenPaaDagen): InnsigelseUten
+  */
+ export const svarenePaaKravFoer = (paaDagen: SakenPaaDagen, spor: Spor): SvaretFoer[] => {
+   const p = slikDenSto(paaDagen);
+-  const paaKrav = new Set(svareneI(p.saken.spor[spor]).map((s) => s.id));
++  const paaKrav = new Set(p.saken.spor[spor].svar.map((s) => s.id));
+   return tilOgMedDagen(p, (s) => paaKrav.has(s.id));
+ };
+ 
+diff --git a/kjerne/utledning/registreringen.ts b/kjerne/utledning/registreringen.ts
+index d7c9c0d..8813518 100644
+--- a/kjerne/utledning/registreringen.ts
++++ b/kjerne/utledning/registreringen.ts
+@@ -8,7 +8,6 @@ import {
+   datoForDokumentet,
+   dokumenterI,
+   erRegistrert,
+-  foerDagen,
+   oppgittDagSendt,
+ } from '../format/leser.ts';
+ import {
+@@ -17,24 +16,15 @@ import {
+   type Krav,
+   type Svar,
+   type Utsagn as Utsagnet,
+-  VARSELSPOR,
+-  erKravspor,
+ } from '../typer.ts';
+-import { sakenPaaDagen } from './rettingen.ts';
+ import { akseptenStrider } from './aksepten.ts';
+-import { datoenDetBleSendt } from './dagene.ts';
+ import {
+   kravversjoneneKravetProevesMot,
+   kravversjonenGjaldt,
+-  paaberopelsenPaaDagen,
+-  sendtFoerGjeldendeSvar,
+-  sendtFoerSisteKrav,
+   svaretKunneGodtas,
+-  svaretPaaForholdetPaaDagen,
+ } from './gjeldende.ts';
+ import { kontrollerI } from './kontroller.ts';
+ import type { RegistrertBrev, SammeKorrespondanse, Utledning } from './typer.ts';
+-import { egneVarsler, sammenliknesMedVarselet } from './varslene.ts';
+ 
+ /**
+  * OV-U44: kilden til det en journalpost sier. Et brev sendt herfra er `sendt_herfra`. Et
+@@ -238,11 +228,6 @@ export const kanStride = (d: Dokument): boolean =>
+ interface Strid {
+   element: string;
+   grunn: string;
+-  /**
+-   * OV-U102, OV-U103: kravet står utenfor rekken av kravversjoner, eller svaret utenfor rekken av
+-   * svar, og datoen har virkning.
+-   */
+-  utenforRekken?: true;
+ }
+ 
+ /**
+@@ -274,8 +259,7 @@ export function dokumentasjonIBrevet(d: Dokument): Set<string> {
+ export function strid(
+   d: Dokument,
+   u: Utledning,
+-  uten: Map<string, unknown>,
+-  samme: SammeDag
++  uten: Map<string, unknown>
+ ): Strid[] {
+   // En strid utenfor et registrert brev stopper utledningen, og et krav viser ikke til et
+   // annet element enn kravversjonen det erstatter. Bare svar og utsagn kontrolleres derfor
+@@ -284,10 +268,10 @@ export function strid(
+   const med = (element: string, grunn: string | null): Strid[] =>
+     grunn ? [{ element, grunn }] : [];
+   return [
+-    ...d.krav.flatMap((k) => med(k.id, kravetStrider(k, u, d, samme))),
++    ...d.krav.flatMap((k) => med(k.id, kravetStrider(k, u, d))),
+     ...d.svar.flatMap((s) => med(s.id, svaretStrider(s, u, utenVirkning))),
+     ...d.utsagn.flatMap((x) => med(x.id, utsagnetStrider(x, u, utenVirkning))),
+-    ...(erRegistrert(d.opplysninger) ? registreringenStrider(d, u, samme) : []),
++    ...(erRegistrert(d.opplysninger) ? registreringenStrider(d, u) : []),
+   ];
+ }
+ 
+@@ -297,73 +281,28 @@ const sperret = (u: Utledning): string | null =>
+     ? 'saken inngår i en endringsordre byggherren har sendt (EO-U49 punkt 12)'
+     : null;
+ 
+-/** OV-U104: elementet ble sammenliknet med `med`, sendt samme dag. */
+-type SammeDag = (element: string, med: string) => void;
+-
+ /**
+- * OV-U98: et krav, et svar eller en aksept i et registrert brev prøves mot journalen før det,
+- * på dagen avsenderen oppgir at brevet ble sendt. Hva som var gjeldende, avgjøres da, så en
+- * senere retting av datoen endrer det ikke.
++ * OV-U98: et svar eller en aksept i et registrert brev prøves mot journalen før det, på dagen avsenderen
++ * oppgir at brevet ble sendt.
+  */
+-function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Strid[] {
++function registreringenStrider(d: Dokument, u: Utledning): Strid[] {
+   const dag = (id: string) => oppgittDagSendt({ id, dokument: d.id }, d.opplysninger) ?? null;
+   const strider: Strid[] = [];
+-  for (const k of d.krav) {
+-    if (sendtFoerSisteKrav(u, k.spor, dag(k.id), (siste) => samme(k.id, siste))) {
+-      strider.push({
+-        element: k.id,
+-        grunn: 'et krav sendt før totalentreprenørens siste krav i sporet (OV-U98, OV-U102)',
+-        utenforRekken: true,
+-      });
+-      // OV-U102: datoen sammenliknes med det egne varselet (`varseletFoerSvaret`).
+-      for (const v of egneVarsler(u, k))
+-        foerDagen(dag(k.id), datoenDetBleSendt(u, v), () => samme(k.id, v.id));
+-    }
+-    // OV-U109: datoen sammenliknes med forespørselen etter § 33.6.2 (`svarPaaForesporsler` og
+-    // `foresporselenKravetSvarerPaa`).
+-    if (k.spor === 'frist')
+-      for (const f of u.spor.frist.foresporsler)
+-        if (f.kravFoer === null) foerDagen(dag(k.id), f.sendt, () => samme(k.id, f.foresporsel));
+-  }
+-  for (const v of d.utsagn) {
+-    if (v.art !== 'varsel') continue;
+-    for (const k of u.spor[VARSELSPOR[v.hjemmel]].kravUtenforRekken)
+-      if (sammenliknesMedVarselet(v.hjemmel, k, u))
+-        foerDagen(dag(v.id), datoenDetBleSendt(u, k), () => samme(v.id, k.id));
+-  }
+-  const forholdIBrevet = d.svar.some((x) => x.spor === 'forhold');
+   for (const s of d.svar) {
+     const { krav: kjede, kravUtenforRekken } = u.spor[s.spor];
+     const krav = [...kjede, ...kravUtenforRekken].find((k) => k.id === s.gjelder);
+     const sendt = dag(s.id);
+-    const medSvaret = (med: string) => samme(s.id, med);
+-    // OV-U104: dagen sammenliknes med påberopelsen svaret regnes mot.
+-    if (erKravspor(s.spor)) paaberopelsenPaaDagen(sakenPaaDagen(u, sendt), medSvaret);
+-    // OV-U32, OV-U104: dagen sammenliknes med svarene på forholdet lagene regnes fra (#2057).
+-    // Med svaret på forholdet i samme brev regnes lagene fra det, uten å sammenlikne dagene (OV-U32).
+-    if (erKravspor(s.spor) && !forholdIBrevet)
+-      svaretPaaForholdetPaaDagen(
+-        sakenPaaDagen(u, sendt),
+-        s.paaberopelse === null ? null : { id: s.paaberopelse },
+-        medSvaret
+-      );
+-    if (krav && (sendt === null || !kravversjonenGjaldt(u, krav, sendt, medSvaret)))
++    if (krav && (sendt === null || !kravversjonenGjaldt(u, krav, sendt)))
+       strider.push({
+         element: s.id,
+         grunn: 'et svar på en kravversjon som ikke var gjeldende da svaret ble sendt (OV-U98)',
+       });
+-    else if (sendtFoerGjeldendeSvar(u, s.spor, s.gjelder, sendt, medSvaret))
+-      strider.push({
+-        element: s.id,
+-        grunn: 'et svar sendt før byggherrens gjeldende svar på kravversjonen (OV-U103)',
+-        utenforRekken: true,
+-      });
+   }
+   for (const x of d.utsagn) {
+     if (x.art !== 'aksept') continue;
+     const svar = u.svar[x.gjelder]?.svar;
+     const sendt = dag(x.id);
+-    if (svar && (sendt === null || !svaretKunneGodtas(u, svar, sendt, (med) => samme(x.id, med))))
++    if (svar && (sendt === null || !svaretKunneGodtas(u, svar, sendt)))
+       strider.push({
+         element: x.id,
+         grunn:
+@@ -377,14 +316,13 @@ function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Stri
+  * Hvorfor kravversjonen strider mot journalen før den, eller `null`. Et krav lagt til prøves mot
+  * kravversjonene på dagen det ble sendt (`kravversjoneneKravetProevesMot`).
+  */
+-function kravetStrider(k: Krav, u: Utledning, d: Dokument, samme: SammeDag): string | null {
++function kravetStrider(k: Krav, u: Utledning, d: Dokument): string | null {
+   const l = sperret(u);
+   if (l) return `en kravversjon etter at ${l}`;
+   const { tidligere, andre } = kravversjoneneKravetProevesMot(
+     u,
+     k.spor,
+-    erRegistrert(d.opplysninger) ? dagenSendt(k, d) : null,
+-    (med) => samme(k.id, med)
++    erRegistrert(d.opplysninger) ? dagenSendt(k, d) : null
+   );
+   const poster = kontrollerI(k.spor).kravet(k, tidligere, andre);
+   return poster ? `en kravversjon som ${poster}` : null;
+diff --git a/kjerne/utledning/slikdensto.ts b/kjerne/utledning/slikdensto.ts
+index 8b27e6b..9bab80f 100644
+--- a/kjerne/utledning/slikdensto.ts
++++ b/kjerne/utledning/slikdensto.ts
+@@ -31,7 +31,6 @@ export function slikDenSto(p: SakenPaaDagen): SakenPaaDagen {
+       krav: delene.flatMap((s) => s.krav).filter(varSendt),
+       kravUtenforRekken: delene.flatMap((s) => s.kravUtenforRekken).filter(varSendt),
+       svar: delene.flatMap((s) => s.svar).filter(varSendt),
+-      svarUtenforRekken: delene.flatMap((s) => s.svarUtenforRekken).filter(varSendt),
+       svarPaaVarsler: delene.flatMap((s) => s.svarPaaVarsler).filter(varSendt),
+     };
+   }
+diff --git a/kjerne/utledning/typer.ts b/kjerne/utledning/typer.ts
+index fb4b334..06ca952 100644
+--- a/kjerne/utledning/typer.ts
++++ b/kjerne/utledning/typer.ts
+@@ -149,11 +149,6 @@ export interface Sporutledning {
+   kravUtenforRekken: Krav[];
+   gjeldendeKrav: Krav | null;
+   svar: Svar[];
+-  /**
+-   * OV-U103: byggherrens svar sendt før det gjeldende svaret på samme kravversjon, i rekkefølgen
+-   * de ble lagt til. De blir ikke gjeldende og erstatter ikke det nyere svaret.
+-   */
+-  svarUtenforRekken: Svar[];
+   gjeldendeSvar: Svar | null;
+   /** Byggherrens siste svar i sporet: `gjeldendeSvar`, ellers svaret på den siste besvarte versjonen. */
+   sisteSvar: Svar | null;
+@@ -368,11 +363,6 @@ export interface Utledning {
+   sammeKorrespondanse: SammeKorrespondanse[];
+   /** OV-U19, OV-U21: de registrerte brevene appen ikke vurderer innholdet i. Leses av visningen. */
+   ikkeVurderteBrev: string[];
+-  /**
+-   * OV-U104: et element i et brev lagt til med datoen det ble sendt, som utledningen sammenliknet
+-   * med et element sendt samme dag (`med`). Rekkefølgen innen dagen er ukjent.
+-   */
+-  sendtSammeDag: { element: string; med: string }[];
+   /**
+    * OV-U89 punkt 13, OV-U15: påberopelsesversjonene der saken gjelder en endring, så § 34.1.2 ikke
+    * krever varsel (`hjemmelenGjelder`). Leses gjennom `varselEtter3412KrevesIkke`.
+diff --git a/kjerne/utledning/utfylling.ts b/kjerne/utledning/utfylling.ts
+index bd751e8..47cbfa7 100644
+--- a/kjerne/utledning/utfylling.ts
++++ b/kjerne/utledning/utfylling.ts
+@@ -198,22 +198,18 @@ export function dagene(journal: Domenehendelse[]) {
+ export function settForholdssvarene(
+   svar: Record<string, Svarberegning>,
+   forhold: Svar[],
+-  utenforRekken: Svar[],
+   versjonen: (id: string) => number,
+   { dagen, lagtTil }: ReturnType<typeof dagene>
+ ): void {
+-  // OV-U32: svaret på forholdet i samme brev, også et svar utenfor rekken (OV-U103).
+-  const iBrevet = [...forhold, ...utenforRekken];
+   for (const b of Object.values(svar)) {
+     const s = b.svar;
+     if (!erKravspor(s.spor)) continue;
+     const kilde =
+-      iBrevet.find((g) => g.dokument === s.dokument) ??
++      forhold.find((g) => g.dokument === s.dokument) ??
+       (s.paaberopelse === null
+         ? undefined
+         : forholdssvaretPaaDagen(
+             forhold.filter((g) => versjonen(g.id) < versjonen(s.id)),
+-            utenforRekken.filter((g) => versjonen(g.id) < versjonen(s.id)),
+             s.paaberopelse,
+             lagtTil(s) ? dagen(s) : null,
+             dagen
+@@ -248,7 +244,7 @@ export function settEnighetene(
+   for (const n of SPOR) {
+     const g = spor[n].gjeldendeSvar;
+     spor[n].enighet = g ? enighetOm(g) : null;
+-    spor[n].enigheterOmEldreSvar = [...spor[n].svar, ...spor[n].svarUtenforRekken]
++    spor[n].enigheterOmEldreSvar = spor[n].svar
+       .filter((s) => s !== g)
+       .sort((a, b) => versjonen(a.id) - versjonen(b.id))
+       .flatMap((s) => enighetOm(s) ?? []);
+diff --git a/kjerne/utledning/utled.ts b/kjerne/utledning/utled.ts
+index 0351173..e712262 100644
+--- a/kjerne/utledning/utled.ts
++++ b/kjerne/utledning/utled.ts
+@@ -112,7 +112,6 @@ const erSvarPaaVarselet = (
+ const tomtSpor = (): Sporutledning => ({
+   krav: [],
+   kravUtenforRekken: [],
+-  svarUtenforRekken: [],
+   gjeldendeKrav: null,
+   svar: [],
+   gjeldendeSvar: null,
+@@ -170,7 +169,6 @@ export function ikkeForstaatt(
+     registrerteBrev: brev,
+     sammeKorrespondanse: samme,
+     ikkeVurderteBrev: [],
+-    sendtSammeDag: [],
+   };
+ }
+ 
+@@ -188,7 +186,6 @@ export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regel
+   const utenforRekken = new Set<string>();
+   const avslutninger: Avslutning[] = [];
+   const falt = new Map<string, Bortfall>();
+-  const sendtSammeDag: Utledning['sendtSammeDag'] = [];
+   const konflikter: Utledning['begrensninger'] = [];
+   const dokumenter: Dokument[] = [];
+   for (const [i, h] of journal.entries()) {
+@@ -208,21 +205,16 @@ export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regel
+     const erVed = new Set(nyeVed.map((v) => v.element));
+     const registrert = erRegistrert(h.dokument.opplysninger);
+     const dokumentasjon = dokumentasjonIBrevet(h.dokument);
+-    const samme = (element: string, med: string) => {
+-      if (!sendtSammeDag.some((x) => x.element === element && x.med === med))
+-        sendtSammeDag.push({ element, med });
+-    };
+-    const stridene = strid(h.dokument, foer, ute(), samme).filter((x) => !erVed.has(x.element));
++    const stridene = strid(h.dokument, foer, ute()).filter((x) => !erVed.has(x.element));
+     for (const x of stridene) {
+       if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
+       else if (dokumentasjon.has(x.element)) continue;
+-      else if (x.utenforRekken) utenforRekken.add(x.element);
+       else uten.set(x.element, { hendelse: h.id, grunn: x.grunn });
+     }
+     if (konflikter.length) break;
+     const harVirkning = (id: string) => !uten.has(id) && !erVed.has(id) && !dokumentasjon.has(id);
+     const nye = avslutningeneI(h.dokument, foer, harVirkning);
+-    for (const [id, a] of bortfalletVed(h.dokument, foer, nye, avslutninger, harVirkning, samme))
++    for (const [id, a] of bortfalletVed(h.dokument, foer, nye, avslutninger, harVirkning))
+       falt.set(id, { ...a, versjon: h.versjon });
+     avslutninger.push(...nye);
+   }
+@@ -240,7 +232,6 @@ export function utledKravOmEndringsordre(lagret: Domenehendelse[], regler: Regel
+     ut.utenVirkning,
+     ut.forstaatt
+   );
+-  if (ut.forstaatt) ut.sendtSammeDag = sendtSammeDag;
+   return ut;
+ }
+ 
+@@ -341,12 +332,7 @@ function utledSporene(
+         registrer(p.id, h, d.avsender, 'standpunkt');
+       }
+       if (harVirkning(s.id))
+-        (erSvarPaaVarselet(s, elementer)
+-          ? spor[s.spor].svarPaaVarsler
+-          : utenforRekken.has(s.id)
+-            ? spor[s.spor].svarUtenforRekken
+-            : spor[s.spor].svar
+-        ).push(s);
++        (erSvarPaaVarselet(s, elementer) ? spor[s.spor].svarPaaVarsler : spor[s.spor].svar).push(s);
+     }
+     for (const u of d.utsagn) {
+       // EO-U49 punkt 1: endringsordren utstedes i en EO-sak, og en KOE-sak med den er ikke forstått
+@@ -399,7 +385,7 @@ function utledSporene(
+   // peker på en rad med lavere saksversjon. Ingen referanse løses etter plassen i
+   // journalen.
+   const alleSvar = new Map(
+-    SPOR.flatMap((n) => [...spor[n].svar, ...spor[n].svarUtenforRekken]).map((s) => [s.id, s])
++    SPOR.flatMap((n) => spor[n].svar).map((s) => [s.id, s])
+   );
+   // VS-U79: også svarene på varslene viser bakover til det de gjelder.
+   const svareneSomKontrolleres = new Map([
+@@ -511,7 +497,7 @@ function utledSporene(
+     henvisningerTilSvar,
+     kravMedUten,
+     dokumenter,
+-    [...spor.forhold.svar, ...spor.forhold.svarUtenforRekken],
++    spor.forhold.svar,
+     bakover,
+     ugyldig
+   );
+@@ -559,7 +545,6 @@ function utledSporene(
+   settForholdssvarene(
+     svar,
+     spor.forhold.svar,
+-    spor.forhold.svarUtenforRekken,
+     (id) => plass.get(id)!.versjon,
+     dageneISaken
+   );
+diff --git a/kjerne/utledning/visning.ts b/kjerne/utledning/visning.ts
+index 5684809..fe7e17e 100644
+--- a/kjerne/utledning/visning.ts
++++ b/kjerne/utledning/visning.ts
+@@ -61,7 +61,6 @@ import {
+   kravetErTrukketForSeg,
+   harInnhold,
+   kraveneI,
+-  svareneI,
+   paaberopelsenErTrukket,
+   varseletMedId,
+   varsleneI,
+@@ -298,7 +297,7 @@ export function sakenFoerBrevet(
+ /** Byggherrens svar i vederlaget i brevet `dokument`, også når det er falt bort. */
+ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | undefined =>
+   beggeDelene(u, 'vederlag')
+-    .flatMap((s) => [...svareneI(s), ...s.svarPaaVarsler])
++    .flatMap((s) => [...s.svar, ...s.svarPaaVarsler])
+     .find((s) => s.dokument === dokument);
+ 
+ /**
+@@ -785,7 +784,6 @@ function merknader(u: Utledning, kode: Statuskode | null): string[] {
+       : []
+     : ['varsel_med_frist_utenfor_appen'];
+   if (kode !== 'alle_krav_avgjort' && harIkkeVurdertBrev(u)) ut.push('brev_utenfor_appen');
+-  if (u.sendtSammeDag.length) ut.push('sendt_samme_dag');
+   if (u.forstaatt && u.spor.frist.foresporsler.some((f) => f.kravFoer !== null))
+     ut.push('krav_foer_foresporselen');
+   return ut;
+@@ -960,7 +958,7 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
+         d.sammenfall = svaret.beslutningsgrunnlag.sammenfall;
+       }
+     });
+-    for (const x of [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler]) {
++    for (const x of [...s.svar, ...s.svarPaaVarsler]) {
+       const d = delen(x.dokument, spor, 'svar');
+       d.svarPaa = kravdokument.get(x.gjelder) ?? varseldokument.get(x.gjelder) ?? null;
+       d.sammenfall = !x.bareVarselet && x.beslutningsgrunnlag.sammenfall;

@@ -1,0 +1,74 @@
+/** PRØVE (#3462). Legger brevene til i kjernen i rekkefølgen de får, og leser saken med navnene på brevene. */
+import { randomUUID } from 'node:crypto';
+import { regnUtSvar } from '../../frosset/utregning.ts';
+import type { Krav, Spor } from '../../typer.ts';
+import { beggeDelene } from '../../utledning/bortfallet.ts';
+import { paaberopelsenPaaDagen } from '../../utledning/gjeldende.ts';
+import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
+import { sakenPaaDagen } from '../../utledning/rettingen.ts';
+import type { Utledning } from '../../utledning/typer.ts';
+import { KJERNE } from '../../versjon.ts';
+import { SOM_BREV } from '../brevet.ts';
+import { type Data, INNLEGGET, medFristen, PAABEROPELSE, sak, svar, utenFelt } from '../brevsak.ts';
+import { type Brev, les } from './leser.ts';
+
+const dato = (dag: number) => `2026-10-${String(dag).padStart(2, '0')}`;
+export const V = '33.4';
+
+function kommandoen(b: Brev, u: Utledning, id: Record<string, string>): Data {
+  if (b.art === 'påberopelse') return utenFelt(PAABEROPELSE, 'utdypning');
+  if (b.art === 'krav')
+    return { type: 'krav', spor: 'frist', innhold: { frister: [{ navn: 'Sluttfristen', dager: b.tall }] } };
+  if (b.art === 'aksept')
+    return { type: 'aksept', spor: b.spor, svar: id[b.gjelder!], regelversjon: KJERNE.regler.versjon };
+  const krav = [...u.journal].flatMap((h): Krav[] => (h.art === 'dokument' ? h.dokument.krav : [])).find((k) => k.id === id[b.gjelder!])!;
+  const spor = b.spor as Spor;
+  const vurderinger: Data =
+    spor === 'forhold'
+      ? { resultat: b.resultat === 'avslått' ? 'avslaatt' : 'godkjent', grunnlag_varslet_i_tide: true }
+      : medFristen({
+          ...(b.varsler?.[V] === undefined ? {} : { frist_varsel_ok: b.varsler[V] }),
+          spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: b.tall,
+        });
+  const paaberopelse = spor === 'forhold' ? krav : paaberopelsenPaaDagen(sakenPaaDagen(u, dato(b.dag)));
+  const s = svar(spor, krav.id, vurderinger, regnUtSvar(spor, vurderinger, { krav, paaberopelse, lagtTil: true, staar: spor === 'forhold' ? [] : innsigelseneFoer(sakenPaaDagen(u, dato(b.dag)), spor, krav.id) }, KJERNE.regler), null);
+  const { gjeldendeSvar } = u.spor[spor];
+  return gjeldendeSvar && gjeldendeSvar.gjelder === krav.id
+    ? { type: 'revisjon', svar: s, erstatter: gjeldendeSvar.id }
+    : { type: 'brev', svar: [s] };
+}
+
+export function leggTilIKjernen(brevene: readonly Brev[]): { u: Utledning; id: Record<string, string> } | { avvist: string } {
+  const s = sak();
+  if (process.env.EPOST) s.send('TE', { ...utenFelt(PAABEROPELSE, 'utdypning'), ...SOM_BREV, sendt: dato(2), dokumentasjon: [randomUUID()] }, true);
+  else s.send('TE', PAABEROPELSE);
+  const [, paaberopelsen] = s.journal;
+  for (let dag = 3; dag <= 12; dag++) s.send('TE', { ...INNLEGGET, gjelder: paaberopelsen.event_id });
+  const id: Record<string, string> = { start: s.u().spor.forhold.krav[0].id };
+  for (const b of brevene) {
+    const kommando = { ...kommandoen(b, s.u(), id), ...SOM_BREV, sendt: dato(b.dag), dokumentasjon: [randomUUID()] };
+    const nei = s.avvisning(b.part, kommando);
+    if (nei) return { avvist: `${b.art} ${b.spor}: ${nei.regel}` };
+    const data = s.send(b.part, kommando, true).data as Record<string, { id: string }[] | undefined>;
+    id[b.navn] = (data.krav?.[0] ?? data.svar?.[0] ?? data.utsagn?.[0])!.id;
+  }
+  return { u: s.u(), id };
+}
+
+export function lestIKjernen(brevene: readonly Brev[]): string {
+  const r = leggTilIKjernen(brevene);
+  if ('avvist' in r) return `AVVIST ${r.avvist}`;
+  const { u, id } = r;
+  const navn = (x?: string | null) => Object.entries(id).find(([, i]) => i === x)?.[0] ?? '-';
+  const { frist: t, forhold: f } = u.spor;
+  const bort = !t.gjeldendeKrav && beggeDelene(u, 'frist').flatMap((s) => s.krav).length > 0;
+  const g = t.gjeldendeSvar;
+  const inn = !!g && [...(g.standpunkter as Data[]).filter((x) => x.iTide === false), ...((g.beslutningsgrunnlag as unknown as Data).innsigelser_lest_med as Data[] ?? [])].some((x) => x.hjemmel === V);
+  const godtatt = t.enighet?.grunnlag.kilde === 'aksept';
+  return `p ${navn(f.gjeldendeKrav?.id)} f ${navn(f.gjeldendeSvar?.id)}${u.forholdAvvist ? ' godtatt' : ''} | ${bort ? 'bort' : !t.gjeldendeKrav ? 'ikke noe' : `${navn(t.gjeldendeKrav.id)} svar ${navn(t.gjeldendeSvar?.id)}${inn ? ' innsigelse' : ''}${godtatt ? ' godtatt' : ''}`}`;
+}
+
+export function fasit(linjen: readonly Brev[]): string {
+  const s = les(linjen), t = s.frist, inn = !!t.svar && !t.bort && t.innsigelser.size > 0;
+  return `p ${s.p.navn} f ${s.fsvar?.navn ?? '-'}${s.avslagGodtatt ? ' godtatt' : ''} | ${!t.krav ? 'ikke noe' : t.bort ? 'bort' : `${t.krav.navn} svar ${t.svar?.navn ?? '-'}${inn ? ' innsigelse' : ''}${t.godtatt ? ' godtatt' : ''}`}`;
+}

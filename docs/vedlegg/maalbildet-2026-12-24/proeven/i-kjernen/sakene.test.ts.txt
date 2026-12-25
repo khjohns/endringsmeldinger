@@ -1,0 +1,23 @@
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { lestIKjernen, V, leggTilIKjernen } from './kjernen.ts';
+import type { Brev } from './leser.ts';
+const k = (navn: string, dag: number, tall: number): Brev => ({ navn, dag, part: 'TE', art: 'krav', spor: 'frist', gjelder: null, tall });
+const s = (navn: string, dag: number, gjelder: string, tall: number, i?: boolean): Brev => ({ navn, dag, part: 'BH', art: 'svar', spor: 'frist', gjelder, tall, varsler: i === undefined ? {} : { [V]: i } });
+const f = (navn: string, dag: number, ja: boolean, gjelder = 'start'): Brev => ({ navn, dag, part: 'BH', art: 'svar', spor: 'forhold', gjelder, resultat: ja ? 'godkjent' : 'avslått' });
+const g = (navn: string, dag: number, spor: any, gjelder: string): Brev => ({ navn, dag, part: 'TE', art: 'aksept', spor, gjelder });
+const p = (navn: string, dag: number): Brev => ({ navn, dag, part: 'TE', art: 'påberopelse', spor: 'forhold', gjelder: null });
+const F: Record<string, Brev[]> = {
+  '3448-1': [k('k', 3, 12), f('nei', 5, false), g('g', 6, 'forhold', 'nei'), s('s', 4, 'k', 12, true)],
+  '3448-2': [f('nei', 5, false), g('g', 7, 'forhold', 'nei'), p('p2', 10), f('ja', 9, true)],
+  '3449': [p('p2', 10), f('nei2', 11, false, 'p2'), f('nei1', 5, false), g('g', 7, 'forhold', 'nei1')],
+  '3481-1': [k('k', 3, 12), s('s1', 4, 'k', 5, true), k('k2', 9, 13), s('s2', 6, 'k', 6, true)],
+  '3481-2': [k('k', 3, 12), s('s', 4, 'k', 5, true), f('nei', 5, false), g('g', 6, 'forhold', 'nei'), g('gs', 5, 'frist', 's')],
+  '3490-A': [k('k40', 8, 40), k('k30', 3, 30), s('ja', 10, 'k40', 40), s('nei', 5, 'k30', 30, false)],
+  '3490-B': [k('k103', 3, 103), k('k108', 8, 108), s('nei', 4, 'k103', 103, false), s('itide', 5, 'k103', 103, true)],
+  '3492-1': [k('k', 3, 12), f('nei', 5, false), g('g', 7, 'forhold', 'nei'), f('ja', 6, true)],
+  '3492-2': [k('k', 3, 12), s('nei', 4, 'k', 12, false), s('alt', 6, 'k', 12), s('itide', 5, 'k', 12, true)],
+  '3492-3': [k('k', 3, 12), s('fem', 4, 'k', 5), g('g', 6, 'frist', 'fem'), s('nei', 5, 'k', 5, false)],
+  'fire brev': [k('k12', 3, 12), s('s4', 4, 'k12', 4, true), k('k19', 6, 19), g('g', 8, 'frist', 's4')],
+};
+it('sakene', () => { let ut = ''; for (const [n, l] of Object.entries(F)) { let r: string; try { r = lestIKjernen(l); const x = leggTilIKjernen(l); if ('u' in x) r += `   | ved siden av: ${((x.u as any).vedSidenAv ?? []).map((v: any) => Object.entries(x.id).find(([, i]) => i === v.element)?.[0])}`; } catch (e) { r = 'KASTET ' + (e as Error).message.slice(0, 100); } ut += `${n.padEnd(10)} ${r}\n`; } writeFileSync(process.env.UT!, ut); });

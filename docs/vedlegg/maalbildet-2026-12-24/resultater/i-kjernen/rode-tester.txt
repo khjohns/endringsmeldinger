@@ -1,0 +1,67 @@
+# mangler i prøven
+arkitektur.test.ts: LESBART har ingen felt som ikke leses
+arkitektur.test.ts: LESBART har ingen sted som ikke leser feltene
+arkitektur.test.ts: frosset/blankett.ts
+arkitektur.test.ts: kommandoer/skriving.ts
+arkitektur.test.ts: utledning/hovedlinjen.ts
+arkitektur.test.ts: utledning/utled.ts
+journalsett.test.ts: 3280.jsonl: utledningen sier det samme om sakene som før (ellers: journalsett.ts --les-paa-nytt, og si i PR-en hvilke saker som leses annerledes og hvorfor)
+varselsvar.test.ts: gjaldt to kravversjoner samme dag, leses et svar lagt til på den første med innsigelsen i svaret på den andre, som gjelder det samme varselet (VS-U137 punkt 1 og 5)
+# regel som endres
+bortfallet.test.ts: SL-03: et krav sendt en senere dag enn aksepten står og venter på svar
+bortfallet.test.ts: SL-10: et krav med datoen for når utgiftene ble kjent, sendt før trekket og lagt til etterpå, registreres og er falt bort
+bortfallet.test.ts: SL-28: trekkes det siste kravet etter aksepten, er saken avsluttet
+bortfallet.test.ts: aksepten sier at totalentreprenøren ikke er enig i standpunktet til forholdet, til det er godkjent (LV-U84 punkt 17)
+bortfallet.test.ts: avslår byggherren den nye påberopelsen, er svaret fortsatt subsidiært, også mens en ny versjon venter på svar
+bortfallet.test.ts: en påberopelse sendt før aksepten og lagt til etter at saken er tatt opp igjen, er falt bort (OV-U143, OV-U144 punkt 3)
+bortfallet.test.ts: et krav lagt til etter aksepten. SL-10: sendt før aksepten, er kravet registrert og falt bort
+bortfallet.test.ts: et krav som falt bort med avslaget, følger ikke svaret på påberopelsen sendt før aksepten er lagt til
+bortfallet.test.ts: forløp D i #3294: byggherren må ta stilling til innsigelsen i svaret bare på varselet for kravet som viser til det, også når aksepten legges til senere (VS-U137 punkt 5 og 6, E6)
+bortfallet.test.ts: forsering kan velges fordi forholdet er avslått, til byggherren godkjenner den nye påberopelsen (FO-U10 punkt 1)
+bortfallet.test.ts: godkjenner byggherren den nye påberopelsen, er svaret ikke subsidiært, heller ikke mens en ny versjon venter på svar
+bortfallet.test.ts: kommer avslaget i saken etter svaret på kravet, er svaret subsidiært også etter den nye påberopelsen
+bortfallet.test.ts: kravet viser til et varsel som falt bort da aksepten ble lagt til senere
+bortfallet.test.ts: mens den nye påberopelsen venter på svar: forholdet var avslått
+bortfallet.test.ts: mens den nye påberopelsen venter på svar: forholdet var avslått, og varselet kom for sent
+bortfallet.test.ts: trekkes kravet etter at byggherren har godkjent den nye påberopelsen, er svaret fortsatt ikke subsidiært
+enighetsveien.test.ts: DT-10: sendt før den nye versjonen registreres den, og den nye versjonen står (OV-U144 punkt 4)
+enighetsveien.test.ts: DT-11: sendt før byggherrens nye svar registreres den, og det nye svaret står
+enighetsveien.test.ts: et svar på en eldre versjon som legges til senere, er ikke byggherrens siste svar
+enighetsveien.test.ts: etter en aksept sendt før den nye versjonen kan avslaget ikke godtas en gang til (DT-10)
+fristvarselsvar.test.ts: #2763 1: innsigelsen gjentatt i en revisjon oppgitt sendt før svaret den erstatter, står med revisjonen, som ble sendt først
+innsamlingen.test.ts: VS-U111: et nytt svar lagt til med en dag før svaret det erstatter, etter punkt 33.4: brevet viser til innsigelsen i brevet sendt først
+innsamlingen.test.ts: VS-U111: et nytt svar lagt til med en dag før svaret det erstatter, etter punkt 34.1.2: brevet viser til innsigelsen i brevet sendt først
+innsamlingen.test.ts: et svar på varselet lagt til med en dag før svaret på kravet leses først, og et nytt svar på varselet hindres av svaret på kravet
+innsigelsesregelen.test.ts: IM-32 (lesning 6): et eldre brev med innsigelsen legges til etter enigheten, og enigheten står
+kjerne.test.ts: en endringsordre lagt til som svar på et krav sendt før det siste, får ingen virkning (OV-U12, OV-U98, OV-U102)
+kravmotfradrag.test.ts: byggherren ba om tilbud i et svar sendt før det gjeldende, og kravposten kan ha fast sum (EO-U69, OV-U103)
+kravpostene.test.ts: VS-U63: en innsigelse etter punkt 34.4 i et svar lagt til utenfor rekken står, også når et svar fra løsningen sendt senere ikke sier noe (VS-U77 punkt 12, OV-U103)
+kravpostene.test.ts: VS-U63: gjentar et svar lagt til innsigelsen etter punkt 34.4 og gir et annet sendt samme dag den opp, er rekkefølgen ukjent, og innsigelsen kan gis opp (OV-U104)
+registrering.test.ts: OV-U103: et svar utenfor rekken sendt mellom svaret i rekken og revisjonen av det: vederlagssvaret sendt imellom fryses med svaret utenfor rekken
+registrering.test.ts: OV-U103: fristsvaret sendt mellom svaret utenfor rekken og revisjonen fryses med svaret utenfor rekken
+registrering.test.ts: OV-U32: en godkjenning utenfor rekken med preklusjon påberopt prinsipalt: fristsvaret sendt etter den står i lag 2
+registrering.test.ts: OV-U33: et avslag utenfor rekken og en godkjenning i rekken: fristsvaret sendt imellom står i lag 2
+registrering.test.ts: en aksept av det første svaret, sendt etter svaret utenfor rekken, får ingen virkning
+registrering.test.ts: en aksept av et avslag på grunnlaget, lagt til etter byggherrens nye svar, lukker ikke saken (OV-U112, GR-U27)
+registrering.test.ts: en aksept av et frafall i et svar som senere er revidert, får ingen virkning (GR-U9, #2022 punkt 3)
+registrering.test.ts: en aksept av et svar totalentreprenøren alt har godtatt, avvises også når svaret senere er revidert (GR-U8, MM-U43 punkt 9)
+registrering.test.ts: en aksept av svaret utenfor rekken, sendt etter det gjeldende svaret, får ingen virkning (OV-U98)
+registrering.test.ts: en aksept av svaret utenfor rekken, sendt før det gjeldende svaret, gir enighet om det eldre svaret (OV-U103)
+registrering.test.ts: en godkjenning utenfor rekken med preklusjon påberopt prinsipalt: vederlagssvaret sendt etter den står i lag 2 (OV-U32)
+registrering.test.ts: et avslag utenfor rekken og en godkjenning i rekken: vederlagssvaret sendt imellom står i lag 2 (OV-U33)
+registrering.test.ts: et element som viser til svaret utenfor rekken, får sporet til svaret, som en aksept (OV-U103)
+registrering.test.ts: et første svar sendt før det gjeldende står utenfor rekken, og det gjeldende svaret står
+registrering.test.ts: et svar på den forrige versjonen, som alt har et svar, godtas bare når det ble sendt før det svaret (OV-U103)
+registrering.test.ts: et svar regnet mot en påberopelse utenfor rekken gjør saken ikke forstått (#342, OV-U102)
+registrering.test.ts: forhåndsvisningen av et svar lagt til leser lagene fra svaret på forholdet som gjaldt den dagen, som frysingen (OV-U33, #2090)
+registrering.test.ts: kommandoen avviser en aksept av et frafall i et svar som senere er revidert (GR-U9)
+registrering.test.ts: kommandoen godtar en aksept av svaret utenfor rekken, sendt før det gjeldende svaret (OV-U103)
+registrering.test.ts: vederlagssvaret sendt samme dag som svaret utenfor rekken fryses med det og merkes (OV-U104)
+rekkefoelgen.test.ts: fristen
+rekkefoelgen.test.ts: vederlaget
+svaret.test.ts: OV-U32, OV-U103: et vederlagssvar lagt til leser svaret på forholdet i samme brev, også når det står utenfor rekken
+taustomvarselet.test.ts: en ny kravversjon er et nytt varsel om dagene, også fra samme dag, så byggherren må ta stilling, og et svar lagt til gir ikke enighet før det (VS-U137 punkt 2 og 5)
+trekkogsend.test.ts: viser til brevet som ble sendt først, også når det ble lagt til sist (VS-U96 punkt 6)
+trekkogsend.test.ts: viser til brevet som ble sendt først, også når det ble lagt til sist (VS-U96 punkt 6)
+varselsvar.test.ts: innsigelsen kontrollsak: uten svaret på varselet faller svaret sammen med kravet
+varselsvar.test.ts: innsigelsen står mot kravposten som er trukket i den gjeldende versjonen, så svaret faller ikke sammen med kravet

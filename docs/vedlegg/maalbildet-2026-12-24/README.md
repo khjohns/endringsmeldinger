@@ -14,6 +14,7 @@ Trinn 5 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 24.
 | [Resultatet av del 2](hovedlinjen-resultat.md#del-2-løsningen-spør-med-en-gang) | «Ja» og «nei» når løsningen spør med en gang |
 | [`tre-modeller.md`](tre-modeller.md) og [resultatet](tre-modeller-resultat.md) | Hovedlinjen, modell 2 og datorekkefølge med synlig konflikt over ni faktorer. Reglene og forventningene ble pushet i `687e098` før noe ble kjørt |
 | [`forbedret-hovedlinje.md`](forbedret-hovedlinje.md) og [resultatet](forbedret-hovedlinje-resultat.md) | De åtte reglene kjørt samlet mot modell 2 med det samme merket |
+| [`maalbildet.md`](maalbildet.md) | **Målbildet for hovedlinjen:** hva som lagres, regnes ut og vises, prøven i kjernen og PR-ene |
 | `proeven/` | Endringene i kjernen og testene |
 | `resultater/` | Utskriftene, for dagens kjerne og modell 2 |
 

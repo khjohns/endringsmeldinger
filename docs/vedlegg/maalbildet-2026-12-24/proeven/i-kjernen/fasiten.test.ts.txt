@@ -1,0 +1,39 @@
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { fasit, lestIKjernen, V } from './kjernen.ts';
+import { type Brev, sortert, START } from './leser.ts';
+import { leggTil, type Linje } from './linjen.ts';
+const MAKS = Number(process.env.MAKS ?? 3), HVER = Number(process.env.HVER ?? 1), DEL = Number(process.env.DEL ?? 0);
+function neste(h: readonly Brev[], nr: number): Brev[] {
+  const ut: Brev[] = []; const b = (x: Partial<Brev>) => ut.push({ navn: `b${nr}`, dag: nr + 2, part: 'TE', gjelder: null, ...x } as Brev);
+  b({ art: 'påberopelse', spor: 'forhold' });
+  for (const tall of [30, 40]) b({ art: 'krav', spor: 'frist', tall });
+  for (const p of h.filter((x) => x.art === 'påberopelse')) for (const resultat of ['avslått', 'godkjent'] as const) b({ part: 'BH', art: 'svar', spor: 'forhold', gjelder: p.navn, resultat });
+  for (const k of h.filter((x) => x.art === 'krav')) for (const tall of [k.tall!, 10]) for (const varsler of [{}, { [V]: false }, { [V]: true }]) b({ part: 'BH', art: 'svar', spor: 'frist', gjelder: k.navn, tall, varsler: varsler as Record<string, boolean> });
+  for (const s of h.filter((x) => x.art === 'svar')) b({ art: 'aksept', spor: s.spor, gjelder: s.navn });
+  return ut;
+}
+const rekkene = (brev: Brev[]) => { const ut: Brev[][] = []; const g = (r: Brev[], x: Brev[]) => { if (!x.length) return void ut.push(r); for (const b of x) if (!b.gjelder || b.gjelder === 'start' || r.some((y) => y.navn === b.gjelder)) g([...r, b], x.filter((y) => y !== b)); }; g([], brev); return ut; };
+const kort = (l: readonly Brev[]) => l.map((b) => `${b.navn}@${b.dag} ${b.art === 'svar' ? (b.resultat ?? `${b.tall}${b.varsler?.[V] === undefined ? '' : b.varsler[V] ? ' i tide' : ' for sent'}`) : b.art}${b.gjelder ? `→${b.gjelder}` : ''}`).join(' | ');
+it('korte forløp', () => {
+  const n: Record<string, number> = {}, eks: Record<string, string[]> = {};
+  const lest = (l: Brev[]) => { try { return lestIKjernen(l); } catch (e) { return `KASTET ${(e as Error).message.slice(0, 110)}`; } };
+  const tell = (k: string, e?: string) => { n[k] = (n[k] ?? 0) + 1; if (e && (eks[k] ??= []).length < 5) eks[k].push(e); };
+  let lag: Brev[][] = [[]], nr = 0; const t0 = Date.now();
+  for (let i = 1; i <= MAKS; i++) {
+    const nytt: Brev[][] = [];
+    for (const h of lag) for (const b of neste([START, ...h], i)) {
+      const g = [...h, b]; nytt.push(g); if (i === MAKS && nr++ % HVER !== DEL) continue;
+      const iRekke = lest(g), f0 = fasit(g);
+      tell(iRekke === f0 ? 'i rekkefølge: likt' : /^(AVVIST|KASTET)/.test(iRekke) ? `i rekkefølge: ${iRekke}` : 'i rekkefølge: ULIKT', iRekke === f0 ? undefined : `${kort(g)}\n      fasit  ${f0}\n      kjerne ${iRekke}`);
+      if (/^(AVVIST|KASTET)/.test(iRekke)) continue;
+      for (const r of rekkene(g).slice(1)) {
+        let l: Linje = { linje: [], ved: [] }; for (const x of r) l = leggTil(l, x, 'B');
+        const k = lest(r), f = fasit(process.env.EPOST ? sortert(g) : l.linje);
+        tell(k === f ? 'annen: likt' : /^(AVVIST|KASTET)/.test(k) ? `annen: ${k}` : 'annen: ULIKT', k === f ? undefined : `${kort(r)}\n      ved siden av ${l.ved.map((x) => x.navn)}\n      fasit  ${f}\n      kjerne ${k}`);
+      }
+    }
+    lag = nytt;
+  }
+  writeFileSync(process.env.UT!, `${MAKS} brev, ${((Date.now() - t0) / 1000).toFixed(1)} s\n` + Object.entries(n).sort().map(([k, v]) => `${String(v).padStart(6)}  ${k}\n${(eks[k] ?? []).map((x) => `    ${x}\n`).join('')}`).join(''));
+}, 600000);
