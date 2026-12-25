@@ -1,7 +1,7 @@
 /** Radene i tabeller.md på vedtaksgrenen (SU, RS og GP), som data i formatet. `utfallet` er kolonnen «Utfallet». */
 import type { Fristpost, Hendelse, Krav, OmDagene, OmVederlaget, Postsvar, Varsel, Vederlagspost } from './formatet.ts';
 import {
-  annenForm, bhSvarer, bytter, dgr, dokument, enhetspriser, forholdssvar, forSent, frist, fristkrav, fristsvar, hvis, ikkeHindret,
+  annenForm, bhSvarer, bytter, dgr, dokument, enhetspriser, forholdssvar, forSent, frist, fristkrav, fristsvar, hvis, ikkeHindret, krevdFoer,
   justeres, justert, kr, p, paaForm, paalegg, papirordre, post, regning, sa, sier, sted, svarPaaForespoersel, svarte, svikt, TAPT, teGodtar,
   teKrever, tePaaberoper, teTrekker, varsel, vederlagskrav, vederlagssvar, type M,
 } from './formatbyggere.ts';
@@ -129,11 +129,11 @@ const frad = (id: string, utfallet: string, varsler: Varsel[], poster: M<Fristpo
 const medFoer = (h: Hendelse, r: Rad): Rad => ({ ...r, hendelser: [h, ...r.hendelser] });
 /** Et senere krav på `dager`, der `tidligere` av dem sto i svaret på forespørselen (RS-14 til RS-16b). */
 const senere = (id: string, utfallet: string, tidligere: number, dager: number, foer: string | null, a: number, avvises?: true): Rad => {
-  const krevdFoer = varsel('vf', '33.6.1', sted('e1', 1));
+  const vf = krevdFoer('vf', sted('e1', 1), 'v2');
   const v3n = varsel('v3', '33.6.1', sted('b3', 7));
   return { id, utfallet, spor: 'frist', ...(avvises ? { avvises } : {}), hendelser: [
     dokument('e1', 'TE', 1, 1, [sa('TE', 'krav', { spor: 'frist' })]), ...FORESP,
-    teKrever('b1', 3, fristkrav('k1', foer ? [v2f, krevdFoer, v4] : [v2f, v4], foer && foer !== 'T1'
+    teKrever('b1', 3, fristkrav('k1', foer ? [v2f, vf, v4] : [v2f, v4], foer && foer !== 'T1'
       ? [frist('T1', tidligere, ['v2', 'v4'], svarte({ varsel: 'v2', dager: tidligere })), frist(foer, 14, ['v2', 'vf', 'v4'], svarte({ varsel: 'v2', dager: 14 }))]
       : [frist('T1', tidligere, foer ? ['v2', 'vf', 'v4'] : ['v2', 'v4'], svarte({ varsel: 'v2', dager: tidligere }))])),
     teKrever('b3', 7, fristkrav('k2', [v2f, v4, v3n], [frist('T1', dager, ['v2', 'v4', 'v3'])], { erstatter: 'k1', ...(foer && foer !== 'T1' ? { trekker: [foer] as M<string> } : {}) })),

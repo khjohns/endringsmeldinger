@@ -81,8 +81,11 @@ export const svikt = (id: ID, klarOver: Dag, mer: Partial<Pick<Paaberopelse, 'er
 });
 
 // Svaret
-export const forSent = (v: ID, mer: Partial<Innsigelse> = {}): Innsigelse => ({ varsel: v, mener: 'for_sent', ...mer });
+export const forSent = (v: ID, mer: { foerst_gitt?: FoerstGitt } = {}): Innsigelse => ({ varsel: v, mener: 'for_sent', ...mer });
 export const mangler = (v: ID): Innsigelse => ({ varsel: v, mener: 'mangler' });
+export const ikkeBesvart = (foresporsel: ID): Innsigelse => ({ foresporsel, mener: 'mangler' });
+/** Dagene krevd før forespørselen, i kravet som svarer på den. */
+export const krevdFoer = (id: ID, s: Sted, ...bygger_paa: M<ID>): Varsel => ({ id, hjemmel: '33.6.1', sted: s, bygger_paa });
 export const hvis = <G>(innsigelser: Innsigelse | M<Innsigelse>, godkjenner: G | Ingenting): Ledd<G> => ({
   id: 'l', hvis: 'varselet', innsigelser: Array.isArray(innsigelser) ? innsigelser : [innsigelser], godkjenner,
 });

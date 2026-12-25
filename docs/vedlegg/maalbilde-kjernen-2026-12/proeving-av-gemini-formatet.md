@@ -8,7 +8,7 @@
 
 | ID | Funnet, og raden i formatet | Utfall | Når | Grunnen, og hva som er gjort |
 | --- | --- | --- | --- | --- |
-| G4-01 | Bare én særskilt post for nedsatt produktivitet (FM-23, FM-19) | Holder delvis | Nå | Skjemaet avviser to (kjørt), og C6 har to. Men OV-U115 punkt 19 sier én, og er ikke endret. Den særskilte posten er nå en vanlig kravpost med `saerskilt`, så formatet tåler begge. Om flere er lov, er spørsmål 1 |
+| G4-01 | Bare én særskilt post for nedsatt produktivitet (FM-23, FM-19) | Holder delvis | Nå | Skjemaet avviser to (kjørt), og C6 har to. Men OV-U115 punkt 19 sier én, og er ikke endret. Den særskilte posten er nå en vanlig kravpost med `saerskilt`, så formatet tåler begge. Om flere er lov, er spørsmål 61 til oppdragsgiver |
 | G4-02 | En ny forskrift må oppgi datoen for et pålegg (FM-34) | Holder | Nå | `klar_over_forholdet` avvises for `lovendring_prosess`, og `paalegg_mottatt` tas imot (kjørt). P17 og fasiten til F78 sier det motsatte. FM-34 sto feil som «står» |
 | G4-03 | Justeringen kan ikke være begrenset etter V6 og V7 samtidig (FM-49, FM-57, FM-58) | Holder | Nå | RS-06, RS-08 og RS-17 krever det. Oppgjørsformen har nå `begrenset_av`, med varslene som begrenser den |
 | G4-04 | Kravet kan ikke vise til begrunnelsen for at dagene ikke kan beregnes (FM-20, FM-41) | Holder | Nå | V4 sier at begrunnelsen er varselet etter 33.6.2. Den er nå et varsel med ID, og `foresporselssvar` faller |

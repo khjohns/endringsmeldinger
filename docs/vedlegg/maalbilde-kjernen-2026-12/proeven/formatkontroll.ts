@@ -4,7 +4,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import type {
-  Brev, Fristkrav, Hendelse, Hjemmel, ID, Krav, OmDagene, OmVederlaget, Postsvar, Sted, Svar, Utsagn, Varsel, Vederlagskrav,
+  Brev, Fristkrav, Hendelse, Hjemmel, ID, Innsigelse, Krav, OmDagene, OmVederlaget, Postsvar, Sted, Svar, Utsagn, Varsel, Vederlagskrav,
 } from './formatet.ts';
 import { FORLOEP } from './formatforloepene.ts';
 import { GP, RS, SU, type Rad } from './formatradene.ts';
@@ -111,7 +111,7 @@ function frafalt(hh: Hendelse[], id: ID): string[] {
       const svarene = s.spor === 'forhold' ? [{ ledd: s.ledd, post: '' }] : postene(s);
       const krav = brevene(hh).flatMap((x) => x.krav ?? []).find((k) => k.id === s.gjelder);
       const mine = (krav?.varsler ?? []).map((v) => v.id);
-      const naa = svarene.flatMap((x) => (x.ledd ?? []).flatMap((l) => (l.hvis === 'varselet' ? l.innsigelser.map((i) => ({ varsel: i.varsel, post: x.post, spor: s.spor })) : [])));
+      const naa = svarene.flatMap((x) => (x.ledd ?? []).flatMap((l) => (l.hvis === 'varselet' ? l.innsigelser.map((i) => ({ varsel: 'varsel' in i ? i.varsel : i.foresporsel, post: x.post, spor: s.spor })) : [])));
       const besvart = (x: (typeof staar)[number]) => x.spor === s.spor || (!x.spor && mine.includes(x.varsel));
       if (s.id === id) return staar.filter((x) => besvart(x) && !naa.some((n) => n.varsel === x.varsel && (!x.post || n.post === x.post))).map(tekst);
       ta(besvart);
@@ -121,11 +121,16 @@ function frafalt(hh: Hendelse[], id: ID): string[] {
   return [];
 }
 
-/** V4 og V3: Dagene for posten som er vernet mot innsigelsen etter 33.6.1, regnet av varslene posten viser til. */
-function vernet(hh: Hendelse[], k: Fristkrav, post: ID): number {
+/**
+ * V4 og V3: Dagene for posten som er vernet mot innsigelsen etter 33.6.1, regnet av varslene posten viser til. Er varselet
+ * byttet i et kort brev, står vernet. `bareSammeGrunn` er A i spørsmål 60 (#3462). Uten den gjelder VS-U147 hele fristen.
+ */
+function vernet(hh: Hendelse[], k: Fristkrav, post: ID, bareSammeGrunn = false): number {
   const spurt = new Map(brevene(hh).flatMap((b) => (b.utsagn ?? []).flatMap((u) => (u.art === 'foresporsel' ? [[u.id, { ...u, dato: b.dato }] as const] : []))));
   const datoer = new Map<ID, string>();
+  const byttet = new Map<ID, ID[]>();
   const versjoner = brevene(hh).flatMap((b) => {
+    for (const u of b.utsagn ?? []) if (u.art === 'varselbytte' && u.poster.includes(post)) byttet.set(u.fra, u.til.map((v) => v.id));
     for (const u of b.utsagn ?? []) if (u.art === 'varselbytte') for (const v of u.til) if (v.id === u.fra) datoer.set(v.id, v.sted.dato);
     return (b.krav ?? []).flatMap((x) => (x.spor === 'frist' ? [{ k: x, b }] : []));
   });
@@ -135,9 +140,14 @@ function vernet(hh: Hendelse[], k: Fristkrav, post: ID): number {
     if (v.hjemmel !== '33.6.2' || !x.varsler?.includes(v.id)) continue;
     const f = v.svarer_paa.map((s) => spurt.get(s.element ?? '')).find(Boolean);
     const svaret = versjoner.find((y) => y.b.id === v.sted.hendelse)?.k.poster.find((y) => y.id === post);
-    if (!f || !svaret || !x.varsler.includes(f.varsel.id)) continue;
+    if (!f || !svaret ) continue;
+    const varslet = [f.varsel.id, ...(byttet.get(f.varsel.id) ?? [])];
+    if (!x.varsler.some((w) => varslet.includes(w))) continue;
     const krevdFoer = versjoner.some(({ k: y }) => (y.varsler ?? []).some((w) => w.hjemmel === '33.6.1' &&
-      y.poster.some((z) => z.id === post && z.varsler?.includes(w.id)) && (datoer.get(w.id) ?? w.sted.dato) < f.dato));
+      y.poster.some((z) => {
+        const grunner = w.bygger_paa ?? (y.varsler ?? []).filter((g) => g.hjemmel === '33.4' && z.varsler?.includes(g.id)).map((g) => g.id);
+        return z.id === post && z.varsler?.includes(w.id) && (!bareSammeGrunn || grunner.some((g) => varslet.includes(g)));
+      }) && (datoer.get(w.id) ?? w.sted.dato) < f.dato));
     if (!krevdFoer) sum += svaret.svarte_dager?.find((y) => y.varsel === f.varsel.id)?.dager ?? 0;
   }
   // Hindringene kan overlappe, så delene kan bli flere enn dagene i kravet.
@@ -154,6 +164,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
   const krav = new Map<ID, Krav>();
   const elementer = new Set<ID>();
   const spurt = new Map<ID, ID>();
+  const besvart = new Set<ID>();
   const stedet = (s: Sted, h: Hendelse) => {
     const fra = s.sak ? andre[s.sak.id]?.find((x) => x.id === s.hendelse) : s.hendelse === h.id ? h : sett.get(s.hendelse);
     // En sak vist fra den andre siden har bare denne saken å slå opp i.
@@ -164,7 +175,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
   const varselet = (v: Varsel, h: Hendelse) => {
     stedet(v.sted, h);
     nei(v.sted.dato <= h.dato, `varselet ${v.id} er senere enn ${h.id}`);
-    if (v.hjemmel === '33.6.2') v.svarer_paa.forEach((s) => stedet(s, h));
+    if (v.hjemmel === '33.6.2') v.svarer_paa.forEach((s) => { stedet(s, h); if (s.element) besvart.add(s.element); });
     const foer = kjente.get(v.id);
     nei(!foer || (foer.hjemmel === v.hjemmel && foer.sted.hendelse === v.sted.hendelse), `${v.id} er to varsler`);
     kjente.set(v.id, v);
@@ -212,6 +223,9 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
           const spurtOm = (k.varsler ?? []).flatMap((v) => (v.hjemmel === '33.6.2' && v.sted.hendelse === h.id && x.varsler?.includes(v.id)
             ? v.svarer_paa.flatMap((y) => spurt.get(y.element ?? '') ?? []) : [])).filter((v) => x.varsler?.includes(v));
           nei(spurtOm.join() === (x.svarte_dager ?? []).map((y) => y.varsel).join(), `${k.id}: ${x.id} sier ikke hvor mange dager som bygger på varselet det ble spurt om`);
+          const da = (k.varsler ?? []).flatMap((v) => (v.hjemmel === '33.6.2' && v.sted.hendelse === h.id ? v.svarer_paa.filter((y) => spurt.has(y.element ?? '')).map((y) => y.dato) : [])).sort().at(-1);
+          for (const v of k.varsler ?? []) if (v.hjemmel === '33.6.1' && x.varsler?.includes(v.id))
+            nei(Boolean(da && spurtOm.length && v.sted.dato < da) === Boolean(v.bygger_paa), `${k.id}: ${v.id} skal si hva dagene bygde på når kravet svarer på en senere forespørsel, og ellers ikke`);
           nei((x.svarte_dager ?? []).every((y) => y.dager <= x.dager), `${k.id}: flere dager for varselet enn for fristen`);
         }
       }
@@ -220,7 +234,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
         const k = krav.get(s.gjelder);
         if (!k) { nei(false, `${s.id} svarer på et ukjent krav`); continue; }
         const varsler = new Map((k.varsler ?? []).map((v) => [v.id, v]));
-        if (s.spor === 'forhold') { foerst(s.ellers, h); (s.ledd ?? []).forEach((l) => l.hvis === 'varselet' && l.innsigelser.forEach((i) => nei(varsler.has(i.varsel), `${s.id}: ukjent varsel`))); continue; }
+        if (s.spor === 'forhold') { foerst(s.ellers, h); (s.ledd ?? []).forEach((l) => l.hvis === 'varselet' && l.innsigelser.forEach((i) => nei('varsel' in i && varsler.has(i.varsel), `${s.id}: ukjent varsel`))); continue; }
         if (!krevd(k)) { nei(false, `${s.id} er i feil spor`); continue; }
         nei(postene(s).map((x) => x.post).join() === (k.poster ?? []).map((x) => x.id).join(), `${s.id} svarer ikke på hver post`);
         for (const x of postene(s)) {
@@ -229,8 +243,14 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
           const sine = new Set(q.varsler ?? []);
           const plass = (x.ledd ?? []).map((l) => {
             if (l.hvis !== 'varselet') { foerst(l, h); return REKKE.indexOf(l.hvis); }
-            l.innsigelser.forEach((i) => { nei(sine.has(i.varsel), `${s.id}: posten ${x.post} bygger ikke på ${i.varsel}`); foerst(i, h); });
-            const hjemler = new Set(l.innsigelser.map((i) => varsler.get(i.varsel)?.hjemmel ?? ''));
+            // Innsigelsen etter 33.6.2 kan gjøres også når kravet ikke nevner svaret, eller når det ikke er noe svar.
+            const hjemmelen = (i: Innsigelse) => ('foresporsel' in i ? '33.6.2' : (kjente.get(i.varsel)?.hjemmel ?? ''));
+            l.innsigelser.forEach((i) => {
+              if ('foresporsel' in i) nei(spurt.has(i.foresporsel) && !besvart.has(i.foresporsel), `${s.id}: ${i.foresporsel} er besvart eller ukjent`);
+              else nei(sine.has(i.varsel) || hjemmelen(i) === '33.6.2', `${s.id}: posten ${x.post} bygger ikke på ${i.varsel}`);
+              foerst(i, h);
+            });
+            const hjemler = new Set(l.innsigelser.map(hjemmelen));
             nei(hjemler.size === 1, `${s.id}: et ledd har innsigelser etter flere bestemmelser`);
             return REKKE.indexOf([...hjemler][0]!);
           });
@@ -248,12 +268,13 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
           if (k.spor === 'frist') {
             // Innsigelsen etter 33.6.2 rammer bare dagene som bygger på varselet forespørselen gjaldt.
             for (const l of x.ledd ?? []) if (l.hvis === 'varselet' && 'deler' in l.godkjenner) for (const i of l.innsigelser) {
+              if (!('varsel' in i)) continue;
               const v = varsler.get(i.varsel);
               if (v?.hjemmel !== '33.6.2') continue;
               const om = v.svarer_paa.map((y) => spurt.get(y.element ?? ''));
               l.godkjenner.deler.forEach((y) => nei(!om.includes(y.varsel) || ('dager' in y && y.dager === 0), `${s.id}: dagene det ble spurt om, er ikke 0`));
             }
-            const v3 = x.ledd?.find((l) => l.hvis === 'varselet' && l.innsigelser.some((i) => varsler.get(i.varsel)?.hjemmel === '33.6.1'));
+            const v3 = x.ledd?.find((l) => l.hvis === 'varselet' && l.innsigelser.some((i) => 'varsel' in i && varsler.get(i.varsel)?.hjemmel === '33.6.1'));
             if (v3) nei(tall(v3.godkjenner as Svarverdi)! >= Math.min(vernet(hh.slice(0, hh.indexOf(h)), k, x.post), tall(x.ellers) ?? 0), `${s.id}: innsigelsen etter 33.6.1 gjelder vernede dager`);
           }
         }
@@ -315,7 +336,7 @@ const FRAFALT: [string, ID, string][] = [
 for (const [f, s, fasit] of FRAFALT) sjekk(frafalt(forloepet(f), s).join() === fasit, `${f} ${s}: frafalt «${frafalt(forloepet(f), s).join()}», og ikke «${fasit}»`);
 const VERN: [string, ID, ID, number][] = [
   ['C4', 'k2', 'T1', 6], ['F35', 'k1', 'T1', 10], ['F35', 'k2', 'T1', 10], ['N41', 'k2', 'T1', 10], ['N33', 'k1', 'T1', 0], ['N23', 'k1', 'T1', 0],
-  ['N10', 'k1', 'T1', 0], ['C3', 'k1', 'T1', 12], ['NY-1', 'k1', 'T1', 6], ['NY-4', 'k1', 'T1', 14], ['NY-3', 'k1', 'T1', 4], ['NY-3', 'k2', 'T1', 0],
+  ['N10', 'k1', 'T1', 0], ['C3', 'k1', 'T1', 12], ['NY-1', 'k1', 'T1', 6], ['NY-4', 'k1', 'T1', 14], ['NY-3', 'k1', 'T1', 4], ['NY-3', 'k2', 'T1', 0], ['NY-5', 'k1', 'T1', 6], ['NY-5', 'k2', 'T1', 6], ['NY-6', 'k3', 'T1', 0], ['NY-7', 'k1', 'T1', 0],
 ];
 for (const [f, kravet, x, fasit] of VERN) {
   const k = brevene(forloepet(f)).flatMap((b) => b.krav ?? []).find((y) => y.id === kravet) as Fristkrav;
@@ -325,6 +346,10 @@ for (const [f, kravet, x, fasit] of VERN) {
 const n46 = forloepet('N46');
 const k46 = brevene(n46).flatMap((b) => b.krav ?? []).at(-1) as Fristkrav;
 sjekk(vernet(n46.slice(0, -1), k46, 'T1') === 0 && vernet(n46, k46, 'T1') === 10, 'N46: rettingen av datoen gir ikke vernet tilbake');
+// NY-7: Svar A på spørsmål 60 gir vernet for stein, og VS-U147 som i dag gir det ikke.
+const k7 = brevene(forloepet('NY-7')).flatMap((b) => b.krav ?? [])[0] as Fristkrav;
+sjekk(vernet(forloepet('NY-7'), k7, 'T1', true) === 6, 'NY-7: feltet bygger_paa skiller ikke grunnene');
+sjekk(vernet(n46.slice(0, -1), k46, 'T1', true) === 0, 'N46: den samme grunnen gir vern også når dagene var krevd før');
 console.log(`frafallet: ${FRAFALT.length} svar, vernet: ${VERN.length + 2} krav`);
 
 console.log(feil.length ? `\n${feil.length} feil\n${feil.join('\n')}` : '\n0 feil');

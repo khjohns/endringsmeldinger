@@ -32,7 +32,12 @@ export type Varsel = { id: ID; sted: Sted } & (
   | { hjemmel: '34.1.3'; gjelder: string; klar_over_utgiftene?: Dato }
   /** Det første svaret på forespørselen: dagene, eller hvorfor de ikke kan beregnes (V4). */
   | { hjemmel: '33.6.2'; svarer_paa: Minst1<Sted> }
-  | { hjemmel: '32.2' | '33.6.1' | '34.1.2'; gjelder?: string }
+  /**
+   * `bygger_paa` er varslene etter 33.4 dagene gjaldt. Står bare i et krav som svarer på en forespørsel, når dagene
+   * ble krevd før den. Avhenger av spørsmål 60 i #3462.
+   */
+  | { hjemmel: '33.6.1'; gjelder?: string; bygger_paa?: Minst1<ID> }
+  | { hjemmel: '32.2' | '34.1.2'; gjelder?: string }
 );
 
 /** Hvor og når standpunktet først ble gitt (P3, P13). */
@@ -97,7 +102,12 @@ export type Krav = Paaberopelse | Vederlagskrav | Fristkrav;
 
 // ── Svaret ──────────────────────────────────────────────────────────────────────────────────
 
-export type Innsigelse = KanVaereGittFoer & { varsel: ID; mener: 'for_sent' | 'mangler' };
+export type Innsigelse = KanVaereGittFoer &
+  (
+    | { varsel: ID; mener: 'for_sent' | 'mangler' }
+    /** Forespørselen etter 33.6.2 er ikke besvart, så det finnes ikke noe varsel å vise til. */
+    | { foresporsel: ID; mener: 'mangler' }
+  );
 
 /** Det svareren sier uten noen følge: V8, og at en begrunnelse ikke er et svar (VS-U95). */
 export type Merknad = KanVaereGittFoer & { varsel: ID; mener: 'for_sent' | 'mangler' | 'ikke_et_svar' };
