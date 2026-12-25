@@ -1,0 +1,26 @@
+en 7662
+to 16349
+A 28811
+AB 80931
+trekk 2106
+dato 3161
+dokument 1670
+vilkar 23514
+betinget 8060
+versjon 19904
+del 1545
+tap 2050
+bytte 1196
+sak 7195
+frist 543
+nyfrist 600
+alle 4286
+merknad 142
+{'permutasjoner': 67305, 'avviste permutasjoner': 34839, 'regpar flyttet': 3574, 'beløpspar': 1260, 'regpar faste': 7717, 'forløp': 209725, 'frafall': 554} 347758 JSON-forløp 39913 utfall
+1 papir -> en papir 
+1 visning -> A @s 
+11 tapsrad -> A iX+<A lA uX 
+2 med mellomliggende brev -> en @i a @k / @k a @i
+5 nytt dokument uten T-brev -> trekk a tA dag @l motl 
+5 uten nytt krav -> trekk a dag @l @z motz motl 
+13.66 sekunder

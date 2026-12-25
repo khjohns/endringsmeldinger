@@ -1,0 +1,1 @@
+Kontrollert per lengde {0: 18, 1: 190, 2: 6706, 3: 340844}
