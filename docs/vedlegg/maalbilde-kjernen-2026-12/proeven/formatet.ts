@@ -26,11 +26,13 @@ export interface Sted {
  * Varselhenvisningen, den eneste formen. ID-en følger varselet i alle versjoner og i andre saker, også når
  * datoen rettes (P11). Den samme e-posten brukt etter to bestemmelser er to varsler med hver sin ID (P8).
  */
-export type Varsel = { id: ID; sted: Sted; /** Hva varselet gjelder (P8). */ gjelder?: string } & (
-  | { hjemmel: '34.1.3'; klar_over_utgiftene?: Dato }
+export type Varsel = { id: ID; sted: Sted } & (
+  /** `gjelder` er grunnen, utgiftene eller arbeidet (P8). En sak kan ha flere varsler etter 33.4, ett for hver grunn. */
+  | { hjemmel: '33.4' | '34.3.3' | '34.4'; gjelder: string }
+  | { hjemmel: '34.1.3'; gjelder: string; klar_over_utgiftene?: Dato }
   /** Det første svaret på forespørselen: dagene, eller hvorfor de ikke kan beregnes (V4). */
   | { hjemmel: '33.6.2'; svarer_paa: Minst1<Sted> }
-  | { hjemmel: Exclude<Hjemmel, '34.1.3' | '33.6.2'> }
+  | { hjemmel: '32.2' | '33.6.1' | '34.1.2'; gjelder?: string }
 );
 
 /** Hvor og når standpunktet først ble gitt (P3, P13). */
@@ -82,6 +84,11 @@ export type Vederlagspost = Posthode & {
 export type Fristpost = Posthode & {
   frist: { frist_id?: number; nummer?: string; navn: string };
   dager: number;
+  /**
+   * Står når kravet svarer på en forespørsel: hvor mange av dagene som bygger på varselet etter 33.4 det ble
+   * spurt om. Resten trenger ikke fordeles, og hindringene kan overlappe, så delene må ikke bli `dager`.
+   */
+  svarte_dager?: Minst1<{ varsel: ID; dager: number }>;
 };
 
 export type Vederlagskrav = Kravhode & { spor: 'vederlag'; poster?: Minst1<Vederlagspost>; trekker?: Minst1<ID> };
@@ -156,7 +163,7 @@ export type Utsagn =
       mener?: Merknad['mener'];
       justeres?: boolean;
     })
-  /** Forespørselen etter 33.6.2 gjelder ett varsel etter 33.4 (oppdragsgiver 25.12, lesningen er ikke bekreftet). */
+  /** Forespørselen etter 33.6.2 gjelder ett varsel etter 33.4 (oppdragsgiver 25.12). Varselet kan stå i et dokument. */
   | (KanVaereGittFoer & { id: ID; art: 'foresporsel'; varsel: Varsel })
   /** Byttet og rettingen av datoen (P11). En rettet dato er det samme varselet, altså samme ID, med ny dato. */
   | { id: ID; art: 'varselbytte'; poster: Minst1<ID>; fra: ID; til: Minst1<Varsel> }

@@ -130,7 +130,7 @@ function vernet(hh: Hendelse[], k: Fristkrav, post: ID): number {
     return (b.krav ?? []).flatMap((x) => (x.spor === 'frist' ? [{ k: x, b }] : []));
   });
   const x = k.poster.find((y) => y.id === post)!;
-  let mest = 0;
+  let sum = 0;
   for (const v of k.varsler ?? []) {
     if (v.hjemmel !== '33.6.2' || !x.varsler?.includes(v.id)) continue;
     const f = v.svarer_paa.map((s) => spurt.get(s.element ?? '')).find(Boolean);
@@ -138,9 +138,10 @@ function vernet(hh: Hendelse[], k: Fristkrav, post: ID): number {
     if (!f || !svaret || !x.varsler.includes(f.varsel.id)) continue;
     const krevdFoer = versjoner.some(({ k: y }) => (y.varsler ?? []).some((w) => w.hjemmel === '33.6.1' &&
       y.poster.some((z) => z.id === post && z.varsler?.includes(w.id)) && (datoer.get(w.id) ?? w.sted.dato) < f.dato));
-    if (!krevdFoer) mest = Math.max(mest, svaret.dager);
+    if (!krevdFoer) sum += svaret.svarte_dager?.find((y) => y.varsel === f.varsel.id)?.dager ?? 0;
   }
-  return mest;
+  // Hindringene kan overlappe, så delene kan bli flere enn dagene i kravet.
+  return Math.min(sum, x.dager);
 }
 
 // ── Henvisningene og svaret ──
@@ -152,6 +153,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
   const kjente = new Map<ID, Varsel>();
   const krav = new Map<ID, Krav>();
   const elementer = new Set<ID>();
+  const spurt = new Map<ID, ID>();
   const stedet = (s: Sted, h: Hendelse) => {
     const fra = s.sak ? andre[s.sak.id]?.find((x) => x.id === s.hendelse) : s.hendelse === h.id ? h : sett.get(s.hendelse);
     // En sak vist fra den andre siden har bare denne saken å slå opp i.
@@ -188,7 +190,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
       for (const u of h.utsagn ?? []) {
         elementer.add(u.id);
         if (u.art === 'varsel') varselet(u, h);
-        if (u.art === 'foresporsel') { varselet(u.varsel, h); nei(u.varsel.hjemmel === '33.4', `${u.id} gjelder ikke et varsel etter 33.4`); }
+        if (u.art === 'foresporsel') { varselet(u.varsel, h); nei(![...spurt.values()].includes(u.varsel.id), `${u.id} er den andre forespørselen om det samme varselet`); spurt.set(u.id, u.varsel.id); nei(u.varsel.hjemmel === '33.4', `${u.id} gjelder ikke et varsel etter 33.4`); }
         if (u.art === 'varselbytte') { nei(kjente.has(u.fra), `${u.id} bytter et ukjent varsel`); u.til.forEach((v) => varselet(v, h)); bytt(u); }
         if (u.art === 'svar_paa_varsel' || u.art === 'kunnskapsdato') nei(kjente.has(u.varsel), `${u.id} viser til et ukjent varsel`);
         if ('foerst_gitt' in u) foerst(u, h);
@@ -204,6 +206,14 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
         const brukt = new Set((k.poster ?? []).flatMap((x) => x.varsler ?? []));
         nei([...brukt].every((v) => mine.has(v)) && [...mine].every((v) => brukt.has(v)), `${k.id}: varslene i kravet og postene er ulike`);
         (k.poster ?? []).forEach((x) => { elementer.add(x.id); foerst(x, h); });
+        if (k.spor !== 'frist') continue;
+        for (const x of k.poster) {
+          // Kravet er selv svaret på forespørselen: Hver frist sier hvor mange dager som bygger på varselet det ble spurt om.
+          const spurtOm = (k.varsler ?? []).flatMap((v) => (v.hjemmel === '33.6.2' && v.sted.hendelse === h.id && x.varsler?.includes(v.id)
+            ? v.svarer_paa.flatMap((y) => spurt.get(y.element ?? '') ?? []) : [])).filter((v) => x.varsler?.includes(v));
+          nei(spurtOm.join() === (x.svarte_dager ?? []).map((y) => y.varsel).join(), `${k.id}: ${x.id} sier ikke hvor mange dager som bygger på varselet det ble spurt om`);
+          nei((x.svarte_dager ?? []).every((y) => y.dager <= x.dager), `${k.id}: flere dager for varselet enn for fristen`);
+        }
       }
       for (const s of h.svar ?? []) {
         elementer.add(s.id);
@@ -236,6 +246,13 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
           nei([...n, K].every((t, i, l) => i === 0 || l[i - 1]! <= t), `${s.id}: et tall er bedre enn det neste eller kravet`);
           x.merknader?.forEach((m) => { nei(sine.has(m.varsel), `${s.id}: merknaden gjelder et annet varsel`); foerst(m, h); });
           if (k.spor === 'frist') {
+            // Innsigelsen etter 33.6.2 rammer bare dagene som bygger på varselet forespørselen gjaldt.
+            for (const l of x.ledd ?? []) if (l.hvis === 'varselet' && 'deler' in l.godkjenner) for (const i of l.innsigelser) {
+              const v = varsler.get(i.varsel);
+              if (v?.hjemmel !== '33.6.2') continue;
+              const om = v.svarer_paa.map((y) => spurt.get(y.element ?? ''));
+              l.godkjenner.deler.forEach((y) => nei(!om.includes(y.varsel) || ('dager' in y && y.dager === 0), `${s.id}: dagene det ble spurt om, er ikke 0`));
+            }
             const v3 = x.ledd?.find((l) => l.hvis === 'varselet' && l.innsigelser.some((i) => varsler.get(i.varsel)?.hjemmel === '33.6.1'));
             if (v3) nei(tall(v3.godkjenner as Svarverdi)! >= Math.min(vernet(hh.slice(0, hh.indexOf(h)), k, x.post), tall(x.ellers) ?? 0), `${s.id}: innsigelsen etter 33.6.1 gjelder vernede dager`);
           }
@@ -298,7 +315,7 @@ const FRAFALT: [string, ID, string][] = [
 for (const [f, s, fasit] of FRAFALT) sjekk(frafalt(forloepet(f), s).join() === fasit, `${f} ${s}: frafalt «${frafalt(forloepet(f), s).join()}», og ikke «${fasit}»`);
 const VERN: [string, ID, ID, number][] = [
   ['C4', 'k2', 'T1', 6], ['F35', 'k1', 'T1', 10], ['F35', 'k2', 'T1', 10], ['N41', 'k2', 'T1', 10], ['N33', 'k1', 'T1', 0], ['N23', 'k1', 'T1', 0],
-  ['N10', 'k1', 'T1', 0], ['C3', 'k1', 'T1', 12], ['NY-1', 'k1', 'T1a', 10], ['NY-1', 'k1', 'T1b', 4], ['NY-3', 'k1', 'T1', 0],
+  ['N10', 'k1', 'T1', 0], ['C3', 'k1', 'T1', 12], ['NY-1', 'k1', 'T1', 6], ['NY-4', 'k1', 'T1', 14], ['NY-3', 'k1', 'T1', 4], ['NY-3', 'k2', 'T1', 0],
 ];
 for (const [f, kravet, x, fasit] of VERN) {
   const k = brevene(forloepet(f)).flatMap((b) => b.krav ?? []).find((y) => y.id === kravet) as Fristkrav;

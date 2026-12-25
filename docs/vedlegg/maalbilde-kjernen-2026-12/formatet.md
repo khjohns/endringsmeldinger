@@ -39,7 +39,7 @@ Navnene i «Må bli» er forslag. De blir lagrede kontrakter og står samlet i �
 | FM-19 | `Kravpost.varsel` har plass til ett varsel, bare etter 34.3.3 eller 34.4 (`kjerne/spor/vederlag/format.ts:147`) | endres | `varsler` på kravet er alle varslene det bygger på (FM-20). `varsler` på hver kravpost er ID-ene til dem kravposten bygger på, etter alle bestemmelsene | P9, P15, #3413 | 13 og 13 a, `Kravpost.varsler` | Nei. Hvilke varsler totalentreprenøren bygde på, må da gjettes av datoene. Kjernen gjør det i dag | `spor/vederlag/utledning.ts` `kravpostvarslene`, `varseletPostenViserTil` |
 | FM-20 | En henvisning til et varsel er `kravet` eller ID-en til et varsel i saken (`kjerne/typer.ts:152`). Datoen slås opp i dokumentet | endres | *Varselhenvisningen*, den eneste formen: en egen ID, bestemmelsen, stedet og hva varselet gjelder. *Stedet* er hendelsen, eventuelt elementet i den og saken, og datoen frosset. Er kravet selv varselet, er stedet det samme brevet. ID-en følger varselet i alle versjoner og i andre saker, også når datoen rettes. Den samme e-posten etter to bestemmelser er to varsler (P8) | P8, P10, P11, VS-U105 | `Varsel`, `Sted` | Nei. En feil dato i dokumentet kan rettes uten at det endrer datoen kravet viser til (P2). Uten ID-en må løsningen tolke tekst for å skille stein fra vinterarbeid i det samme brevet (F24 c, F25) | Ny: datokontrollen (P17), `dagene.ts` |
 | FM-21 | Kravposten kan ikke vise til et varsel fra en annen sak. Kjørt: saken blir ikke forstått | mangler | Ikke en egen form: `sak` i stedet (FM-20), med ID-en og det brevet kalles der, frosset. Serveren kontrollerer at saken er i prosjektet. At påberopelsen der er trukket, slås opp når kravet vises, for trekket kan komme senere. `koe.sakrelasjon` trengs ikke | P10, GR-U40 endret, EO-U49 endret | `Sted.annenSak` | Formen er med nå. Skjemaet og kontrollen på serveren kan komme senere, og et sendt krav kan da rettes med FM-28 | Ny: serveren, brevteksten og visningen av at påberopelsen der er trukket |
-| FM-22 | En frist i fristkravet har ingen varsler (`kjerne/spor/frist/format.ts:100`) | mangler | Som FM-19: ID-ene til varslene etter 33.4, 33.6.1 og eventuelt 33.6.2 på hver frist. Den samme fristen kan stå to ganger, én gang for hver grunn. Se «Forespørselen» | P9, V2–V4, Felles | 13, `Kravpost.varsler` | Nei. Kjernen velger i dag det første varselet for hele sporet (`varseletFoerBrevet`) | Ny: `utledning/innsigelser.ts` `varsleneSvaretGjelder` |
+| FM-22 | En frist i fristkravet har ingen varsler (`kjerne/spor/frist/format.ts:100`) | mangler | Som FM-19: ID-ene til varslene etter 33.4, 33.6.1 og eventuelt 33.6.2 på hver frist. Fristen som svarer på en forespørsel, har også `svarte_dager`: hvor mange av dagene som bygger på varselet det ble spurt om. Se «Forespørselen» | P9, V2–V4, Felles | 13, `Kravpost.varsler` | Nei. Kjernen velger i dag det første varselet for hele sporet (`varseletFoerBrevet`) | Ny: `utledning/innsigelser.ts` `varsleneSvaretGjelder` |
 | FM-23 | Den særskilte posten har ikke varselhenvisninger, og kan ikke ha justerte enhetspriser (`kjerne/spor/vederlag/format.ts:82`) | endres | Ikke en egen post: en kravpost med `saerskilt: produktivitet`. Den får da varsler, justerte enhetspriser, oppgjørsform og trekk som de andre. `trekker_saerskilt` faller. Formatet tåler flere slike kravposter (C6). Om det er lov, er spørsmål 1 | P9, V6, RS-06, RS-08 | 13, `Kravpost.saerskilt` | Nei. To former for de samme utgiftene, og standpunktene viser i dag til posten på to måter | `spor/vederlag/kommando.ts` |
 | FM-24 | Påberopelsen sier ikke hvilket varsel etter 32.2 den bygger på (`kjerne/spor/forhold/format.ts:103`) | mangler | `varsler` på påberopelsen, som på kravet. Er den selv varselet, står den der med sitt eget brev som sted. Innsigelsen har da alltid en ID å vise til, også når totalentreprenøren viser til begge (P9) | P9, V1 | `Paaberopelse.varsler` | Nei. Uten den kan ikke påberopelsen i den første saken si at e-posten var varselet (N24) | `utledning/varslene.ts` |
 | FM-25 | Hvilke varsler kravet bygger på, regnes ut: det som ble sendt først (`kjerne/utledning/varslene.ts:85` `varseletFoerSvaret`) | faller | Feltene over sier det. Skjemaet kan foreslå | P9, CLAUDE.md om det kjernen leser (DM-06) | 13, `maaVelge` | Ikke aktuelt | Svaret, brevteksten og kontrollene |
@@ -59,7 +59,7 @@ Navnene i «Må bli» er forslag. De blir lagrede kontrakter og står samlet i �
 | FM-38 | Fristen i kravet: `id`, `frist_id`, `nummer`, `navn`, `dager` (`kjerne/spor/frist/format.ts:100`) | står | ID-en er den samme i alle versjoner (`kjerne/spor/frist/kommando.ts:510` `fristeneSomLagres`), så FM-26 kan bygge på den | KA-U74, KA-U79 | 7, `Navn` | – | `spor/frist/*`, `server/forlengelser.ts` |
 | FM-39 | `trekker` og `trekker_saerskilt` (`kjerne/spor/vederlag/format.ts:207`, `kjerne/spor/frist/format.ts:130`) | står | En ny versjon har med eller trekker hver post | Svar 36 B, OV-U115 punkt 21, VS-U88 punkt 14, M2 | 9, `Handling.krever` | – | `spor/poster/utledning.ts:119` `utelattUtenTrekk` |
 | FM-40 | Utsagnet `trekk` med `gjelder` kravversjonen (:323) | står | At kravene faller bort når påberopelsen trekkes, regnes ut | OV-U144 punkt 2 og 3, P19 | 11 og 35, `fallerBort` | – | `utledning/bortfallet.ts` |
-| FM-41 | Utsagnene `foresporsel` og `foresporselssvar` (:330) | endres | `foresporsel` har varselet etter 33.4 den gjelder, som en hel varselhenvisning, for varselet kan stå bare i et dokument (N10). `foresporselssvar` faller: Begrunnelsen for at dagene ikke kan beregnes, er et varsel etter 33.6.2 (V4), og kravet viser til det med ID (N33, N38) | V4, VS-U88 punkt 3 og 7, oppdragsgiver 25.12 (ikke bekreftet) | 29, `Forespoersel` | Nei. Uten varselet vet ingen hva forespørselen gjaldt når saken får to grunner | `spor/frist/utledning.ts` |
+| FM-41 | Utsagnene `foresporsel` og `foresporselssvar` (:330) | endres | `foresporsel` har varselet etter 33.4 den gjelder, som en hel varselhenvisning, for varselet kan stå bare i et dokument (N10). `foresporselssvar` faller: Begrunnelsen for at dagene ikke kan beregnes, er et varsel etter 33.6.2 (V4), og kravet viser til det med ID (N33, N38) | V4, VS-U88 punkt 3 og 7, svar 58 (25.12) | 29, `Forespoersel` | Nei. Uten varselet vet ingen hva forespørselen gjaldt når saken får to grunner. Byggherren kan sende én for hvert varsel | `spor/frist/utledning.ts` |
 | **Svaret** | | | | | | | |
 | FM-42 | `svar.gjelder`, `erstatter`, `paaberopelse`, `akseptfrist` (:203–207) | står | Svaret gjelder hele kravet som står | P12, KA-U88 | 19, `Spor.svar` | – | `utledning/kontroller.ts:99`, `utled.ts` |
 | FM-43 | Svar bare på varselet: `svar.gjelder` er varselet, eller `bare_varselet` med kravversjonen (:209) | endres | Utsagnet `svar_paa_varsel`, ett for hvert varsel: varselets ID, hva byggherren mener om det (for sent, mangler, ikke et svar, eller ingenting når innsigelsen frafalles), og etter 34.3.3 om enhetsprisene skal justeres. Gjelder også begrunnelsen etter 33.6.2. `bare_varselet` faller: Bygger et krav som står, på varselet, svarer byggherren i svaret på kravet | P16, V7, VS-U88 punkt 8, OV-U115 punkt 14 endret | 16, `Innhold.bh.omVarsler` | Nei, for den gamle formen slettes med FM-72. Ingen lagret sak i de faste journalene har `bare_varselet` (kjørt) | `utledning/kontroller.ts:145`, `svarkjeden` |
@@ -124,8 +124,8 @@ Navnene i «Må bli» er forslag. De blir lagrede kontrakter og står samlet i �
 | Radene SU, RS og GP i `tabeller.md` | 109 av 109. RS-25 er utgått og har ingen data |
 | Hver henvisning treffer, leddene står i riktig rekkefølge, og intet tall er bedre enn det neste | 0 feil. Radene som ikke kan sendes (SU-14, SU-15, SU-22, SU-41, RS-12, RS-13, RS-15, RS-16b), avvises |
 | Utfallet regnet rett av formatet, mot kolonnen «Utfallet» eller «Sammenfall hvis det godtas» | 80 rader, 0 ulike |
-| Hvilke innsigelser som er frafalt, og hvilke dager som er vernet, regnet av ID-ene | 15 svar og 13 krav, 0 ulike |
-| En feil lagt inn med vilje, åtte ganger | Åtte fanget. Den om varselet i forespørselen ble først fanget etter at forløpet NY-3 ble lagt til |
+| Hvilke innsigelser som er frafalt, og hvilke dager som er vernet, regnet av ID-ene | 15 svar og 14 krav, 0 ulike |
+| En feil lagt inn med vilje, elleve ganger | Elleve fanget. Den om varselet i forespørselen ble først fanget etter at forløpet NY-3 ble lagt til |
 
 **Hva det ikke viser:** Dataene er skrevet av den samme økta som formatet. En annen kan ha lest et forløp annerledes. De frosne brevfeltene (FM-09), forseringssaken og hvordan skjemaet fyller ut dataene er ikke med. SU-51 til SU-54 er bare uttrykt, ikke regnet.
 
@@ -133,16 +133,21 @@ Navnene i «Må bli» er forslag. De blir lagrede kontrakter og står samlet i �
 
 ## Forespørselen
 
-[Oppdragsgiver 25.12](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073516480): Forespørselen etter 33.6.2 knytter seg til grunnen i varselet etter 33.4. Orkestratorens lesning er at den gjelder ett varsel. **Lesningen er ikke bekreftet.** Den krever dette av formatet:
+**Forespørselen etter 33.6.2 gjelder ett varsel etter 33.4** ([svar 58](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073696661), bekreftet av oppdragsgiver 25.12). To [arbeidsvalg fra orkestratoren](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073747229) følger med: Totalentreprenøren fordeler dagene bare når de svarer på en forespørsel, og byggherren kan spørre om et varsel som står i et dokument.
 
-| Hva | Hvor | Hvis lesningen ikke holder |
-| --- | --- | --- |
-| Forespørselen sier hvilket varsel etter 33.4 den gjelder | FM-41 | Feltet står og er uten virkning |
-| Et varsel etter 33.4 sier hva det gjelder (grunnen), og en sak kan ha flere | FM-16, FM-20 | P8 krever det uansett |
-| Fristen viser til varselet etter 33.4 og til svaret på forespørselen, og svaret viser til forespørselen | FM-22, FM-27 | Trengs uansett for vernet |
-| Dagene for hver grunn, når dagene for den samme fristen har flere grunner | Fristen står én gang for hver grunn, med egen ID og egne dager (NY-1) | Skjemaet lar fristen stå bare én gang. Formen er den samme |
+| Regelen | I formatet |
+| --- | --- |
+| Et varsel etter 33.4 har en grunn og en egen ID, og en sak kan ha flere | `gjelder` er påkrevd (FM-16, FM-20) |
+| Forespørselen viser til varselet, også i et dokument | Hele varselhenvisningen (FM-41) |
+| Svaret følger forespørselen | Varselet etter 33.6.2 har `svarer_paa` (FM-27) |
+| Kravet som svarer, sier for hver frist hvor mange dager som bygger på varselet | `svarte_dager` på fristen (FM-22), med ID-en til varselet etter 33.4. Står alltid når kravet svarer på en forespørsel i et brev, også når alle dagene bygger på det |
+| Vernet gjelder dagene i svaret | Regnes av `svarte_dager`. Et senere krav viser til svaret med ID |
+| Innsigelsen etter 33.6.2 rammer bare de dagene | `deler` i leddet: 0 for varselet det ble spurt om, og resten for de andre (FM-47) |
 
-Regelen «én forespørsel i saken» i VS-U88 blir da «én for hvert varsel». Det er en kontroll og ikke et felt.
+*Eksempel (NY-1):* 14 dager, og 6 av dem er for stein, som byggherren spurte om. Svaret er 0 + 8 hvis svaret på forespørselen kom for sent, 6 + 3 hvis bare dagene kom for sent, og ellers 6 + 8.
+
+- **Resten fordeles ikke.** Hindringene kan overlappe, så delene kan bli flere enn dagene i kravet (NY-4). Er flere varsler spurt om, regner prøven vernet som summen, men aldri mer enn dagene i kravet. Det siste er en lesning.
+- **Én for hvert varsel, og bare før dagene er krevd:** Det er en kontroll før sending og ikke et felt.
 
 ## Hvis et trukket forhold ikke kan påberopes på nytt
 
@@ -182,6 +187,7 @@ De blir lagrede kontrakter. Navn som finnes fra før, er ikke med. Oppdragsgiver
 | `varsler` | Varslene kravet, kravposten eller fristen bygger på | `bygger_paa` | Ordet i P9 |
 | `gjelder` på varselet | Grunnen, utgiftene eller arbeidet. Erstatter `arbeid` | `grunn` | Tabellen: «Varselet gjelder». Men `gjelder` er også ID-en til noe i andre utsagn |
 | `svarer_paa` | Forespørselen varselet etter 33.6.2 svarer på | – | Vanlig ord |
+| `svarte_dager` | Dagene som bygger på varselet det ble spurt om | `dager_for_varselet` | De sto i svaret på forespørselen |
 | `foerst_gitt` | Hvor og når standpunktet først ble gitt | – | Ordlyden i «Felles» |
 | `gjaldt`, `svarte_paa` | Varselet innsigelsen da gjaldt, og kravet dokumentet svarte på | – | P13 og P3 |
 | `poster` og `post` | Kravpostene eller fristene, og den svaret gjelder | `kravposter` og `frister` | Én form for begge. Men endringsordren har også en `post` |
@@ -272,12 +278,11 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 
 ## Spørsmål
 
-Til orkestratoren. Formen er den samme uansett svar.
+Til orkestratoren. Bare svaret på spørsmål 3 endrer formen. To spørsmål om forespørselen er besvart av arbeidsvalgene til 58.
 
 1. **Kan et krav ha flere kravposter for nedsatt produktivitet?** OV-U115 punkt 19 sier at den særskilte vederlagsjusteringen er én kravpost, og står ikke som endret. V6 sier «kravposter for slike utgifter», og C6 har to. Anbefaling: ja.
-2. **Kan byggherren be om dagene før det finnes et varsel etter 33.4?** Med den nye regelen må forespørselen vise til et varsel. Anbefaling: nei, men varselet kan stå i et dokument (N10).
-3. **Hva skjer når totalentreprenøren bytter varselet etter 33.4 etter at byggherren har spurt?** Slik formatet er prøvd, mister totalentreprenøren vernet, for dagene bygger ikke lenger på det varselet forespørselen gjaldt. Gjelder det samme for byggherrens innsigelse etter 33.6.2, kan et bytte brukes til å slippe unna den. Anbefaling: Byggherren kan fortsatt gjøre innsigelsen, og partene avgjør om den fører fram.
-4. **Må totalentreprenøren si hvor mange dager hver grunn gir, når den samme fristen har to?** Uten det kan ikke innsigelsen gjelde «bare dagene som bygger på det varselet». Anbefaling: ja, når dagene bygger på flere varsler etter 33.4.
+2. **Hva skjer når totalentreprenøren bytter varselet etter 33.4 etter at byggherren har spurt?** Slik formatet er prøvd, mister totalentreprenøren vernet, for dagene bygger ikke lenger på varselet forespørselen gjaldt (NY-3). Gjelder det samme for byggherrens innsigelse etter 33.6.2, kan et bytte brukes til å slippe unna den. Anbefaling: Byggherren kan fortsatt gjøre innsigelsen, og partene avgjør om den fører fram.
+3. **Faller vernet bort når dagene som ble krevd før forespørselen, bygde på en annen grunn?** *Eksempel:* Totalentreprenøren krevde 5 dager for vinterarbeid på e-post 1. mars. Byggherren spør om stein 10. mars. VS-U147 sier at opplysningen gjelder hele fristen. Svar 58 taler for at bare den samme grunnen teller. Anbefaling: bare den samme grunnen. **Dette svaret endrer formatet:** Varselet etter 33.6.1 må da si hvilket varsel etter 33.4 dagene bygger på.
 
 Besvart før som et arbeidsvalg ([S8](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073002137)): Beskrivelsen av justeringen får ikke noe felt nå. Byggherren kan forklare den i begrunnelsen.
 

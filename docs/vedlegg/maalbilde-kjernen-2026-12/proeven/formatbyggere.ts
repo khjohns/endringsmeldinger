@@ -21,7 +21,13 @@ export const iSak = (sak: ID, hendelse: ID, dato: Dag, betegnelse: string): Sted
 });
 export const varsel = (
   id: ID, hjemmel: Exclude<Hjemmel, '33.6.2'>, s: Sted, gjelder?: string
-): Varsel => ({ id, hjemmel, sted: s, ...(gjelder ? { gjelder } : {}) });
+): Varsel => {
+  if (hjemmel === '32.2' || hjemmel === '33.6.1' || hjemmel === '34.1.2') return { id, hjemmel, sted: s, ...(gjelder ? { gjelder } : {}) };
+  // Forløpene sier ikke grunnen når det bare er én.
+  if (hjemmel === '33.4') return { id, hjemmel, sted: s, gjelder: gjelder ?? 'grunnen i påberopelsen' };
+  if (!gjelder) throw new Error(`${id} sier ikke hva det gjelder`);
+  return { id, hjemmel, sted: s, gjelder };
+};
 export const svarPaaForespoersel = (id: ID, s: Sted, ...svarer_paa: M<Sted>): Varsel => ({
   id, hjemmel: '33.6.2', sted: s, svarer_paa,
 });
@@ -55,9 +61,11 @@ export const enhetspriser = (id: ID, varsler: ID[]): Vederlagspost => ({
 export const regning = (id: ID, varsler: ID[], kostnadsoverslag?: number): Vederlagspost => ({
   id, betegnelse: id, beskrivelse: id, oppgjoersform: 'regningsarbeid', ...valgt(varsler), ...(kostnadsoverslag ? { kostnadsoverslag } : {}),
 });
-export const frist = (id: ID, dager: number, varsler: ID[], mer: Partial<Pick<Fristpost, 'foerst_gitt'>> = {}): Fristpost => ({
+export const frist = (id: ID, dager: number, varsler: ID[], mer: Partial<Pick<Fristpost, 'foerst_gitt' | 'svarte_dager'>> = {}): Fristpost => ({
   id, frist: { navn: id }, dager, ...valgt(varsler), ...mer,
 });
+/** Dagene som bygger på varselet det ble spurt om. */
+export const svarte = (...svarte_dager: M<{ varsel: ID; dager: number }>) => ({ svarte_dager });
 const hode = (id: ID, varsler: Varsel[]) => ({ id, ...(varsler.length ? { varsler: varsler as M<Varsel> } : {}) });
 export const vederlagskrav = (id: ID, varsler: Varsel[], poster: M<Vederlagspost>, mer: Partial<Vederlagskrav> = {}): Vederlagskrav => ({
   ...hode(id, varsler), spor: 'vederlag', poster, ...mer,

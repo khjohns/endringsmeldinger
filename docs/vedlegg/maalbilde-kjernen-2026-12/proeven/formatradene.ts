@@ -2,7 +2,7 @@
 import type { Fristpost, Hendelse, Krav, OmDagene, OmVederlaget, Postsvar, Varsel, Vederlagspost } from './formatet.ts';
 import {
   annenForm, bhSvarer, bytter, dgr, dokument, enhetspriser, forholdssvar, forSent, frist, fristkrav, fristsvar, hvis, ikkeHindret,
-  justeres, justert, kr, p, paaForm, paalegg, papirordre, post, regning, sa, sier, sted, svarPaaForespoersel, svikt, TAPT, teGodtar,
+  justeres, justert, kr, p, paaForm, paalegg, papirordre, post, regning, sa, sier, sted, svarPaaForespoersel, svarte, svikt, TAPT, teGodtar,
   teKrever, tePaaberoper, teTrekker, varsel, vederlagskrav, vederlagssvar, type M,
 } from './formatbyggere.ts';
 
@@ -134,7 +134,8 @@ const senere = (id: string, utfallet: string, tidligere: number, dager: number, 
   return { id, utfallet, spor: 'frist', ...(avvises ? { avvises } : {}), hendelser: [
     dokument('e1', 'TE', 1, 1, [sa('TE', 'krav', { spor: 'frist' })]), ...FORESP,
     teKrever('b1', 3, fristkrav('k1', foer ? [v2f, krevdFoer, v4] : [v2f, v4], foer && foer !== 'T1'
-      ? [frist('T1', tidligere, ['v2', 'v4']), frist(foer, 14, ['v2', 'vf', 'v4'])] : [frist('T1', tidligere, foer ? ['v2', 'vf', 'v4'] : ['v2', 'v4'])])),
+      ? [frist('T1', tidligere, ['v2', 'v4'], svarte({ varsel: 'v2', dager: tidligere })), frist(foer, 14, ['v2', 'vf', 'v4'], svarte({ varsel: 'v2', dager: 14 }))]
+      : [frist('T1', tidligere, foer ? ['v2', 'vf', 'v4'] : ['v2', 'v4'], svarte({ varsel: 'v2', dager: tidligere }))])),
     teKrever('b3', 7, fristkrav('k2', [v2f, v4, v3n], [frist('T1', dager, ['v2', 'v4', 'v3'])], { erstatter: 'k1', ...(foer && foer !== 'T1' ? { trekker: [foer] as M<string> } : {}) })),
     bhSvarer('b4', 9, fristsvar('s1', 'k2', post('T1', [hvis(forSent('v3'), dgr(a))], dgr(dager)))),
   ] };
@@ -147,7 +148,7 @@ export const RS: Rad[] = [
   vrad('RS-04', '40', [v6], [p('P1', 100, ['v6'], prod)], post('P1', [hvis(forSent('v6'), kr(40))], kr(100))),
   frad('RS-05', '0', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v3'), dgr(6))], dgr(14))),
   vrad('RS-06', 'enhetspriser, justert, begrenset av v6 og v7', [v6, v7], [justert('P1', 100, ['v6', 'v7'], prod)], post('P1', [hvis(forSent('v6'), justeres('v6', 'v7')), hvis(forSent('v7'), justeres('v7'))], justeres())),
-  frad('RS-07', '0', [v2f, v4], [frist('T1', 14, ['v2', 'v4'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v4'), dgr(0))], dgr(14))),
+  frad('RS-07', '0', [v2f, v4], [frist('T1', 14, ['v2', 'v4'], svarte({ varsel: 'v2', dager: 14 }))], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v4'), dgr(0))], dgr(14))),
   vrad('RS-08', 'tapt', [v5, v6, v7], [justert('P1', 100, ['v5', 'v6', 'v7'], prod)], post('P1', [hvis(forSent('v5'), TAPT), hvis(forSent('v6'), justeres('v6', 'v7')), hvis(forSent('v7'), justeres('v7'))], justeres())),
   frad('RS-09', '0', [v2f, varsel('v3', '33.6.1', sted('b1', 4)), v4b], [frist('T1', 14, ['v2', 'v3', 'v4b'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v4b'), dgr(0)), hvis(forSent('v3'), dgr(6))], dgr(14))),
   frad('RS-10', '0', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [hvis(forSent('v2'), dgr(0))], dgr(0))),
