@@ -431,7 +431,7 @@ dekker = ["X:kjerne/format/leser.ts:dokumentasjonsbrev"]
 id = "LF-36"
 regel = "Et dokument kan ikke legges til uten at det ligger ved som fil."
 sted = ["kjerne/format/leser.ts:dokumentasjonsbrev"]
-belegg = ["OV-U79", "OV-U150", "svarene på 71–73 i #3462 (73 B)"]
+belegg = ["OV-U79", "OV-U150", "OV-U153"]
 tester = [
   "kjerne/tester/kjerne.test.ts: leseren forstår ikke et brev registrert som dokumentasjon uten vedlegg",
 ]
