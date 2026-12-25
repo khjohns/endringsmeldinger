@@ -1,6 +1,6 @@
 # Forløpene leserne svarer på
 
-Til utkast 13 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare den ene utgaven av teksten og denne fila. Svarene står i [fasit.md](fasit.md), som er pushet før teksten ble prøvd.
+Til utkast 13 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md), som er pushet før teksten ble prøvd.
 
 TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. Brevene er sendt fra løsningen når det ikke står noe annet. «Registrerer» betyr at parten legger inn noe som er sendt eller sagt utenfor løsningen, etterpå. Datoen er dagen det ble sendt. Forholdet er godkjent i et brev, og BH har ingen innsigelser mot varslene, når det ikke står noe annet. Kontrakten er NS 8407 uten endringer.
 
@@ -16,7 +16,7 @@ TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. Brev
 - **F8. Byggherren svarer på et registrert krav.** TE krever 100 i et brev 1.3, og BH godkjenner 80 i et brev 6.3. TE registrerer en e-post fra 8.3 der de krevde 120. a) Hva er utfallet, og får e-posten merket? b) BH svarer på kravet på 120 med 90 i et brev. Hva er utfallet og merket?
 - **F9. Å godta et registrert svar.** TE krever 500 i et brev. BH registrerer en e-post fra 12.10 som godkjenner 400, og har ikke svart i et brev. a) TE sender et brev: «Vi godtar svaret i e-post av 12. oktober.» Hva er utfallet? b) TE skriver i stedet bare: «Vi viser til e-post av 12. oktober og venter på svar på resten.» Hva er utfallet?
 - **F10. Møtereferatet.** I et møte krever TE 100 for P1, og BH godkjenner 80. TE skriver referatet. a) Kan TE registrere at BH godkjente 80? b) Begge registrerer det de selv sa. Hva er utfallet? c) Kontrollerer løsningen hvem som sa hva?
-- **F11. Samme dag.** BH godkjenner 400 i et brev 12.10 kl. 14.00 og registrerer en e-post fra samme dag som godkjenner 350. Hva er utfallet, og får e-posten merket, når den ble sendt a) kl. 09.00, b) kl. 16.10?
+- **F11. Samme dag.** TE krever 500. BH godkjenner 400 i et brev 12.10 og registrerer så en e-post fra samme dag som godkjenner 350. a) Hva er utfallet, og får e-posten merket? b) BH sender et nytt brev den samme dagen og holder fast ved de 350. Hva er utfallet, og hva skjer med merket?
 - **F12. En rettet dato.** BH svarer 100 i et brev 8.10 og registrerer en e-post fra 12.10 som godkjenner 300. BH retter så datoen på e-posten til 5.10. Hva er utfallet, og hva skjer med merket?
 - **F13. Dager for to forhold.** TE har krevd 14 dager samlet for et sent pålegg og en stans i én e-post. Det er to saker. a) Hvor registreres e-posten? b) Hvem fordeler dagene, og hvor sies det?
 
@@ -33,7 +33,7 @@ TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. Brev
 - **F22. En endringsordre på papir.** BH har godkjent 6 dager på overtakelsen og 5 dager på en delfrist i brev. a) Hva er fristene nå, og hva vises? b) BH har sendt en endringsordre på papir med de samme dagene. Hvordan kommer den inn, hvem gjør det, og hva er fristene etterpå? c) Kan TE vente med forsering til endringsordren er sendt, eller må de det?
 - **F23. Etter endringsordren.** Endringsordren omfatter saken og er sendt 9.3. TE hadde da et merke for et registrert krav på 120. TE registrerer 10.3 en e-post fra 7.3 med et krav på 150. a) Hva skjer med merket for de 120? b) Får e-posten med 150 merket, og blir TE spurt? c) TE er uenig i endringsordren. Hva gjør de?
 
-- **F38. Et krav etter trekket.** TE trekker hele vederlagskravet i et brev 8.3. TE registrerer så en e-post fra 10.3 der de krever 40. a) Får den merket? b) BH svarer 30 på kravet i et brev. Hva er utfallet?
+- **F38. Et krav etter trekket.** TE trekker hele vederlagskravet i et brev 8.3. TE registrerer så en e-post fra 10.3 der de krever 40. a) Får den merket? b) BH svarer 30 på kravet i et brev. Hva er utfallet? c) Hva hvis e-posten er fra 8.3, samme dag som trekket: Får den merket?
 - **F39. Forholdet etter at påberopelsen er trukket.** TE trekker påberopelsen i et brev. a) BH godkjenner etterpå forholdet i et brev. Er saken åpen? b) TE sender bare et krav på 100 i et brev. Er det nok?
 
 ## Varslene
