@@ -16,6 +16,7 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | [kontroll-av-kartleggingen.md](kontroll-av-kartleggingen.md) | Kontrollen av skjøtene og av radene med «Står». Rettingene er ført inn i radene |
 | [proeving-av-gemini-formatet.md](proeving-av-gemini-formatet.md) | Funnene fra Gemini om formatet, prøvd ett for ett |
 | [proeving-av-codex-g3.md](proeving-av-codex-g3.md) | De 32 funnene fra Codex om radene med «Står», prøvd mot koden |
+| **[proeving-av-codex-formatet.md](proeving-av-codex-formatet.md)** | Funnene fra Codex om formatet og byggemåten, med utfallene. Ikke ført inn i de andre filene ennå |
 | [proeven/](proeven/) | Prøvekoden for utfallsdelen, og formatet som typer med forløpene som data |
 
 ## Kjøre prøvene
