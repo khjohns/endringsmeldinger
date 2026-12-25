@@ -2,6 +2,8 @@
 
 25.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059777415), økt 2). Metodeprøve, ikke vedtak. Modellen er skrevet fra svarene, reglene og funnene, uten å lese utkast 12. Svar 13, 15 og 16 kom mens arbeidet pågikk. 13 og 15 er tatt inn, og 16 endrer ikke noe i modellen.
 
+**Modellen er under retting.** En uavhengig kontroll fant feil i definisjonene som bevisene ikke fanget, blant dem F1, F2 og F4. De er bekreftet ved kjøring og ikke rettet ennå. Se [rettingene](rettingene.md).
+
 **Kort:** Alle de tolv egenskapene er bevist for alle forløp, uansett antall brev, kravposter, frister og varsler, men fire av dem bare med unntak: E1, E3, E8 og E12. Unntakene er skrevet ut, og hvert har et moteksempel med datoer og beløp.
 
 - **Bevist** betyr at Lean har kontrollert beviset for alle forløp. Ingen bevis bruker `sorry` eller egne aksiomer.
