@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–49 er serien fra 25.12. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–51 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**107 poster:** gjelder: 69, gjelder delvis: 18, erstattet: 17, uklart: 2, føring/bestilling: 1.
+**109 poster:** gjelder: 71, gjelder delvis: 18, erstattet: 17, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1077,6 +1077,26 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** Grunnen til at registeret ble laget.
 - **Status:** gjelder. –
 - **Regelen:** Fasiten bygger på svarene med spørsmål, alternativer og begrunnelse, ikke på et sammendrag.
+
+## 51
+
+- **Svaret:** [8070572516](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070572516) · **Spørsmålet:** [8069307954](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8069307954) (der med nummer 50)
+- **Spørsmål:** Hvor mange beløp oppgir BH når to innsigelser bare begrenser kravet?
+- **Alternativer:** A (anbefalt): tre tall, og det fjerde tilfellet i begrunnelsen / B: fire tall
+- **Ordrett:** «tre tall». Først: «Kan slike særskilte krav naturlig og logisk kan anvende enhetspriser? Er det ikke fire tall hvis ingen av BHs innsigelser fører frem?»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Utfyller 45.
+- **Regelen:** BH oppgir ett tall for hver innsigelse og ett hvis ingen fører fram. Tilfellet der bare den første fører fram, skrives i begrunnelsen.
+
+## Utkast 15
+
+- **Svaret:** [8070572516](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070572516) · **Spørsmålet:** [8069307954](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8069307954)
+- **Spørsmål:** Godkjennes teksten på 37c7336, med punkt 15 og de tre andre lesningene?
+- **Alternativer:** –
+- **Ordrett:** «Ja, behold punkt 15, tre tall, og resten godkjennes»
+- **Begrunnelse eller forbehold:** Teksten kontrolleres mot dekningstabellen før den føres. En regel som må endres, vises først.
+- **Status:** gjelder.
+- **Regelen:** De to vedtakene er godkjent slik de står. Innsigelsen etter 34.1.2 rammer bare kravpostene som bygger på varselet.
 
 ## Bestillinger orkestratoren bare har gjengitt
 
