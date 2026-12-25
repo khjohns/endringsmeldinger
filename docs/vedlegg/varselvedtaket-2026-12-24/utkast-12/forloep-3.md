@@ -1,0 +1,12 @@
+# Forløpene i runde 3
+
+Til teksten i utkast 12 slik den ble rettet etter [runde 2](forloep-2.md), 25.12.2026. Forutsetningene er de samme som der: Beløpene er i tusen kroner. TE er totalentreprenøren og BH er byggherren. Brevene er sendt fra løsningen når det ikke står noe annet. «Registrerer» betyr at et dokument fra utenfor løsningen legges inn etterpå. Datoen er dagen det ble sendt. Forholdet er godkjent, og ingen har innsigelser mot varslene, når det ikke står noe annet. Svarene står i [fasit-3.md](fasit-3.md).
+
+- **G1.** TE påberoper et pålegg som en endring og krever 100. BH svarer at varselet etter 32.2 kom for sent. Hvis det kom i tide, er pålegget en endring, og kravet er 100. BH skriver senere bare: «Varselet kom i tide.» Er forholdet godkjent, og er de 100 med i summen?
+- **G2.** BH har spurt TE om dagene etter 33.6.2. TE svarer med 10 dager og begrunnelse. Senere sender TE en ny versjon med de samme 10 dagene og en ny beskrivelse. Kan BH si at de 10 dagene kom for sent etter 33.6.1?
+- **G3.** P1 bygger på kravet fra 26.10, som selv er varselet (34.3.3). BH svarer at det kom for sent: 20 hvis innsigelsen står, 60 hvis det kom i tide. TE registrerer en e-post fra 9.10 og skriver i et kort brev at P1 bygger på den. a) Hva er utfallet til BH har svart? b) BH svarer: «Varselet av 9.10 kom i tide.» Hva er utfallet da?
+- **G4.** TE krever 100 den 1.11. BH godkjenner 90 den 7.11. TE registrerer så en e-post fra 5.11 der de trakk kravet. a) Er kravet trukket? b) Får e-posten et merke? c) Hva må TE gjøre for at kravet skal være trukket?
+- **G5.** TE krever 500 den 3.10 og 600 den 10.10. BH registrerer en e-post fra 12.10 som godkjenner kravet fra 3.10. Hvilken rad i tabellen i vedtak 1 punkt 6 gjelder, og hva er utfallet?
+- **G6.** I et møte 4.3 krever TE 100, og BH godkjenner 80. TE har sendt påberopelsen fra løsningen 1.3. BH registrerer referatet som sitt svar først, og TE registrerer det som sitt krav etterpå. Hva er utfallet, og får noe et merke?
+- **G7.** BH har godkjent 100 (34.1.2). BH sender et brev bare om at varselet kom for sent. a) Sier brevet at BH ikke har tatt stilling til kravet? b) Hva er utfallet?
+- **G8.** BH avslår forholdet 5.3 og sier 70 hvis det gir rett. TE godtar avslaget og trekker kravet på 100 den 8.3. a) TE registrerer et krav på 40 fra 3.3 for en ny kravpost. BH svarer 30 på det. Hva er utfallet, og hva med merket? b) TE skriver 12.3 at de godtar de 70. Er saken åpen, og hva er utfallet?
