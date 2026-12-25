@@ -1,0 +1,50 @@
+diff --git a/kjerne/kommandoer/forutsetninger.ts b/kjerne/kommandoer/forutsetninger.ts
+index 1121b19..b917537 100644
+--- a/kjerne/kommandoer/forutsetninger.ts
++++ b/kjerne/kommandoer/forutsetninger.ts
+@@ -19,7 +19,7 @@ import {
+   paaberopesPaaNytt,
+   varsletPaaNytt,
+ } from '../utledning/bortfallet.ts';
+-import { maaPaaberopesPaaNytt } from '../utledning/predikater.ts';
++import { avsluttetAvTe, maaPaaberopesPaaNytt } from '../utledning/predikater.ts';
+ import type { Utledning } from '../utledning/typer.ts';
+ import { kravSomVarsler } from '../utledning/varslene.ts';
+ import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
+@@ -131,7 +131,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenP
+           : u.spor.vederlag.krav.some((k) => k.id === h.gjelder)
+             ? hindrerSvaretBarePaaVarselet
+             : hindrerSvaretPaaVarselet;
+-      return sperret(u) ?? hindrer(p, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
++      return sperret(u) ?? endelig(p) ?? hindrer(p, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
+     }
+     case 'svare_paa_foresporsel': {
+       // VS-U27: en forespørsel fra appen, i sporet som har den.
+@@ -141,7 +141,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenP
+         const foresporsel = forutsetningerI(spor).foresporsel;
+         if (!foresporsel)
+           throw new Error(`${spor} har en forespørsel, men ingen forutsetninger for den.`);
+-        return foresporsel.svare(f) ?? sperret(u);
++        return foresporsel.svare(f) ?? sperret(u) ?? endelig(p);
+       }
+       return avvis(
+         'INGEN_FORESPORSEL',
+@@ -167,6 +167,9 @@ const INNGAAR_I_ENDRINGSORDRE =
+ const sperret = (u: Utledning): Avvisning | null =>
+   u.inngaarIEndringsordre ? avvis('INNGAAR_I_ENDRINGSORDRE', INNGAAR_I_ENDRINGSORDRE) : null;
+ 
++const endelig = ({ saken: u, dag }: SakenPaaDagen): Avvisning | null =>
++  dag === null && avsluttetAvTe(u) ? avvis('FORHOLD_AVVIST', 'Saken er avsluttet. Start en ny sak.') : null;
++
+ /**
+  * Avvisningen når totalentreprenøren ikke har noe krav i sporet som står: det er ikke sendt, eller det er
+  * falt bort (OV-U144 punkt 2). En trukket påberopelse er ikke noe å svare på (OV-U146 punkt 2).
+@@ -295,7 +298,7 @@ export function forutsetninger(
+       '«Ingen krav» er ikke med i første versjon. Brevet kan registreres som dokumentasjon.'
+     );
+   // MM-U34 punkt 12: at kravene er avgjort, sperrer ikke.
+-  const sperren = sperret(u);
++  const sperren = sperret(u) ?? endelig(p);
+   if (sperren) return sperren;
+ 
+   const s = u.spor[h.spor];

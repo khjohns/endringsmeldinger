@@ -1,0 +1,791 @@
+--- Aksiomer.lean
++++ Aksiomer.lean
+@@ -96,7 +96,10 @@
+ #print axioms alle_byttes
+ #print axioms varslene_i_brevet
+ #print axioms H11_varselet_foer_kravet
+-#print axioms ordren_stenger
++#print axioms stengt_sak_er_uendret
++#print axioms er_begynt
++#print axioms stengt_er_endelig
++#print axioms aapen_uten_ordre
+ #print axioms bare_ordren_endrer_fristen
+ #print axioms krav_forutsetter_forholdet
+ #print axioms kravene_faller_bort
+@@ -105,8 +108,6 @@
+ #print axioms nytt_svar_erstatter_frafallet
+ #print axioms svar_bare_paa_varselet
+ #print axioms paaberopelsen_kan_trekkes
+-#print axioms nytt_avslag_aapner_ikke
+-#print axioms godkjenningen_aapner
+ #print axioms godtatt_innsigelse_lukker_ikke
+ #print axioms bare_avslaget_fra_foer
+ #print axioms datoen_endres_ikke
+@@ -122,7 +123,6 @@
+ #print axioms innsigelsen_begrenser
+ #print axioms vernet_oppstaar
+ #print axioms vernet_varer
+-#print axioms bh_kan_spoerre_paa_nytt
+ #print axioms sagt_foer
+ #print axioms minst_max
+ #print axioms vernet_gjelder
+--- Bevis1.lean
++++ Bevis1.lean
+@@ -316,6 +316,11 @@
+     (⟨some k, sv, g, hg⟩ : Spor).sammenfall fasit = (⟨some k', sv, g, hg⟩ : Spor).sammenfall fasit := by
+   simp only [sammenfall_lest, Spor.lest, Option.map_some', h]
+ 
++/-- TE påberoper, trekker eller godtar. Et kort brev om varselet eller datoen er ikke noe nytt om forholdet. -/
++def nyttOmForholdet : Option OmForholdet → Bool
++  | none | some (.viserTil _) | some (.korrigererDatoen _) => false
++  | _ => true
++
+ /-- Et kort brev om varselet eller datoen påberopelsen bygger på, endrer ikke om forholdet er avklart, besvart, står eller er åpent. -/
+ theorem forholdet_uendret (f : Forhold) (o : Option OmForholdet) (h : nyttOmForholdet o = false) :
+     (f.etterTe o).avklart fasit = f.avklart fasit ∧ (f.etterTe o).besvart = f.besvart ∧ (f.etterTe o).staar = f.staar ∧
+--- Bevis3.lean
++++ Bevis3.lean
+@@ -22,12 +22,19 @@
+   if m.isEmpty then (if (K.spor.hent s).krav.isSome then some .trekker else none)
+   else some (.krever (maalKrav nr d s m) ((navnene (K.spor.hent s)).filter fun n => decide (n ∉ m.map (·.1))))
+ 
+-/-- Dagen TE har oppgitt når påberopelsen står, og ellers `d`. -/
+-def datoen (K : Kjerne) (d : Dato) : Dato := if K.forhold.staar then (K.forhold.paaberopt.map (·.dato)).getD d else d
++/-- Dagen TE har oppgitt, og ellers `d`. -/
++def datoen (K : Kjerne) (d : Dato) : Dato := (K.forhold.paaberopt.map (·.dato)).getD d
++/-- Grunnen saken gjelder, og ellers `g`. -/
++def grunnen (K : Kjerne) (g : Grunn) : Grunn := (K.forhold.paaberopt.map (·.grunn)).getD g
++
++/-- En sak som ikke er stengt, har ingen endringsordre. -/
++theorem aapen_uten_ordre {K : Kjerne} (h : erStengt fasit K = false) : K.ordre = none := by
++  simp only [erStengt, Bool.or_eq_false_iff] at h
++  simpa [fasit] using h.1
+ 
+ /-- TE påberoper forholdet og krever målet. -/
+ def brevTe (K : Kjerne) (nr : Nat) (d : Dato) (g : Grunn) (m : Begge Maal) : Brev :=
+-  ⟨nr, d, .te (some (.paaberoper ⟨K.grunn.getD g, datoen K d, [⟨.p32_2, .brev nr, d, 0⟩]⟩)) (.lag fun s => maalHandling K nr d s (m.hent s)) [] false, []⟩
++  ⟨nr, d, .te (some (.paaberoper ⟨grunnen K g, datoen K d, [⟨.p32_2, .brev nr, d, 0⟩]⟩)) (.lag fun s => maalHandling K nr d s (m.hent s)) [] false, []⟩
+ 
+ /-- BH godkjenner alt. -/
+ def brevBh (nr : Nat) (d : Dato) (m : Begge Maal) : Brev :=
+@@ -106,21 +113,17 @@
+ 
+ theorem datoen_foer (K : Kjerne) (d : Dato) (h : ∀ p, K.forhold.paaberopt = some p → p.dato ≤ d) : datoen K d ≤ d := by
+   unfold datoen
+-  split
+-  · cases hp : K.forhold.paaberopt with
+-    | none => exact Nat.le_refl _
+-    | some p => exact h p hp
+-  · exact Nat.le_refl _
++  cases hp : K.forhold.paaberopt with
++  | none => exact Nat.le_refl _
++  | some p => exact h p hp
+ 
+-theorem brevTe_gyldig (K : Kjerne) (nr d g) (m : Begge Maal) (ho : K.ordre = none) (hf : ∀ p, K.forhold.paaberopt = some p → p.dato ≤ d) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
++theorem brevTe_gyldig (K : Kjerne) (nr d g) (m : Begge Maal) (ho : erStengt fasit K = false) (hf : ∀ p, K.forhold.paaberopt = some p → p.dato ≤ d) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
+     (hd : ∀ x ∈ m.frist, x.2.erSum = true) (hn : ∀ x ∈ m.vederlag, x.2 ≠ .sum 0) : gyldig fasit K (brevTe K nr d g m) = true := by
+-  let p : Paaberopelse := ⟨K.grunn.getD g, datoen K d, [⟨.p32_2, .brev nr, d, 0⟩]⟩
++  let p : Paaberopelse := ⟨grunnen K g, datoen K d, [⟨.p32_2, .brev nr, d, 0⟩]⟩
+   let K' : Kjerne := { K with forhold := K.forhold.etterTe (some (.paaberoper p)), spor := .lag (sporEtterForholdet fasit K (some (.paaberoper p))) }
+   have h1 : forholdetKanSendes fasit K (.paaberoper p) = true := by
+-    have hq : (!K.forhold.staar || K.forhold.paaberopt.all fun q => decide (q.dato = datoen K d)) = true := by
+-      cases hs : K.forhold.staar <;> cases hp : K.forhold.paaberopt <;> simp [datoen, hs, hp]
+-    cases hg : K.grunn <;> cases he : p.grunn.erEndring <;>
+-      simp [forholdetKanSendes, he, varsleneKanStemme, ulike, p, hg] <;> simpa [fasit] using hq
++    cases hp : K.forhold.paaberopt <;> cases he : p.grunn.erEndring <;>
++      simp [forholdetKanSendes, he, varsleneKanStemme, ulike, p, hp, datoen, grunnen]
+   have h2 : ∀ s, (maalHandling K nr d s (m.hent s)).all (handlingenKanSendes fasit K' s) = true := fun s =>
+     maalet_kan_sendes K _ nr d s _ (hm s) (fun e => by subst e; exact hd) (fun e => by subst e; exact hn) (by simp [K', Forhold.etterTe, Forhold.staar])
+       (by simp [K', sporEtterForholdet, fallerBort])
+@@ -129,7 +132,7 @@
+     simp only [datoeneKanStemme, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true]
+     refine ⟨.inr ⟨⟨by simpa [p, brevTe] using datoen_foer K d hf, fun v h => by simp [(hv v h).2, brevTe]⟩, by simp [brevTe]⟩, .inr fun v h => ?_⟩
+     simp [(hv v h).1, (hv v h).2, brevTe]
+-  have h5 : gyldig fasit K (brevTe K nr d g m) = ((!(true && K.ordre.isSome) || (true && (brevTe K nr d g m).innhold.retterBareDatoer)) && (false ||
++  have h5 : gyldig fasit K (brevTe K nr d g m) = ((!erStengt fasit K || (true && (brevTe K nr d g m).innhold.retterBareDatoer)) && (false ||
+       ((K.begynt || false || true) && forholdetKanSendes fasit K (.paaberoper p) &&
+       [Slag.vederlag, .frist].all (fun s => ((Begge.lag fun s => maalHandling K nr d s (m.hent s)).hent s).all (handlingenKanSendes fasit K' s)) &&
+       true && true && datoeneKanStemme fasit K.sendt (some p) (brevTe K nr d g m) && (false || true)))) := rfl
+@@ -241,11 +244,11 @@
+           have : z.krav = none := by simpa [Spor.etterTe, fasit] using hn
+           rw [hy this]; rfl
+ 
+-/-- **Ingen blindvei.** Fra enhver sak uten en endringsordre, også en ny, trukket eller avsluttet, blir det sammenfall om akkurat det
++/-- **Ingen blindvei.** Fra enhver sak som ikke er stengt, også en ny, blir det sammenfall om akkurat det
+ partene vil, med to brev: ett fra TE og ett fra BH. Begge er gyldige. Beløpene er over 0 kr, og brevet er ikke eldre enn dagen TE har oppgitt for pålegget. En kravpost de er enige om at skal bort, er
+ ikke med i `m`. -/
+ theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Begge Maal)
+-    (ho : (kjoer fasit h).kjerne.ordre = none) (hf : ∀ p, (kjoer fasit h).kjerne.forhold.paaberopt = some p → p.dato ≤ d) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
++    (ho : erStengt fasit (kjoer fasit h).kjerne = false) (hf : ∀ p, (kjoer fasit h).kjerne.forhold.paaberopt = some p → p.dato ≤ d) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
+     (hd : ∀ x ∈ m.frist, x.2.erSum = true) (hn : ∀ x ∈ m.vederlag, x.2 ≠ .sum 0) :
+     let b := brevTe (kjoer fasit h).kjerne nr d g m
+     let ny := kjoer fasit (h ++ [.brev b, .brev (brevBh nr' d' m)])
+@@ -271,15 +274,19 @@
+   have hm' : ∀ s, ((m.hent s).map fun x => Ledd.alltid x.2) = (maalKrav nr d s (m.hent s)).map fun p => .alltid p.oppgjoer := by
+     intro s; simp [maalKrav, List.map_map, Function.comp_def]
+   have g2 : gyldig fasit K (brevBh nr' d' m) = true := by
+-    have h5 : gyldig fasit K (brevBh nr' d' m) = ((!(true && (kjoer fasit h).kjerne.ordre.isSome) || (true && false)) && (false ||
++    have h5 : gyldig fasit K (brevBh nr' d' m) = ((!erStengt fasit K || (true && false)) && (false ||
+         (true && svaretOmForholdetKanSendes fasit K (.alltid .godkjent) &&
+         [Slag.vederlag, .frist].all (fun s => ((Begge.lag fun s => if (m.hent s).isEmpty then none else
+           some ((m.hent s).map fun x => Ledd.alltid x.2)).hent s).all (svaretKanSendes fasit K s)) &&
+         true && true && datoeneKanStemme fasit K.sendt none (brevBh nr' d' m)))) := rfl
+     have h6 : svaretOmForholdetKanSendes fasit K (.alltid .godkjent) = true := by
+-      have : K.forhold.paaberopt = some ⟨(kjoer fasit h).kjerne.grunn.getD g, datoen (kjoer fasit h).kjerne d, [⟨.p32_2, .brev nr, d, 0⟩]⟩ := rfl
++      have : K.forhold.paaberopt = some ⟨grunnen (kjoer fasit h).kjerne g, datoen (kjoer fasit h).kjerne d, [⟨.p32_2, .brev nr, d, 0⟩]⟩ := rfl
+       simp [svaretOmForholdetKanSendes, this, alltid_innsigelser, Tilfeller.foerst, Tilfeller.ellers]
+-    rw [h5, h6, ho, begge_slag]
++    have hk : erStengt fasit K = false := by
++      have h1 : K.ordre = none := (aapen_uten_ordre ho : (kjoer fasit h).kjerne.ordre = none)
++      have h2 : K.forhold.staar = true := rfl
++      simp [erStengt, avsluttet, Forhold.aapent, h1, h2]
++    rw [h5, h6, hk, begge_slag]
+     · simp [datoeneKanStemme, brevBh, Innhold.varsler]
+     · intro s
+       rw [hent_lag]
+@@ -398,7 +405,7 @@
+ 
+ /-- Står forholdet, kan BH alene gi sammenfall om alt, med ett brev som godkjenner det TE krever. TE må i tillegg godta
+ når de har godtatt et annet svar på det samme kravet før. -/
+-theorem H7_byggherren (h : List Hendelse) (nr : Nat) (d : Dato) (ho : (kjoer fasit h).kjerne.ordre = none)
++theorem H7_byggherren (h : List Hendelse) (nr : Nat) (d : Dato) (ho : erStengt fasit (kjoer fasit h).kjerne = false)
+     (hb : (kjoer fasit h).kjerne.begynt = true) (hf : (kjoer fasit h).kjerne.forhold.paaberopt.isSome = true)
+     (hg : ∀ s, ((kjoer fasit h).kjerne.spor.hent s).harGodtatt = false) :
+     let K := (kjoer fasit h).kjerne
+@@ -411,7 +418,7 @@
+     have hp : K.forhold.paaberopt = some p := hp
+     simp [svaretOmForholdetKanSendes, hp, alltid_innsigelser, Tilfeller.foerst, Tilfeller.ellers]
+   refine ⟨?_, ?_, fun s => ?_⟩
+-  · have h5 : gyldig fasit K b = ((!(true && (kjoer fasit h).kjerne.ordre.isSome) || (true && false)) && (false ||
++  · have h5 : gyldig fasit K b = ((!erStengt fasit (kjoer fasit h).kjerne || (true && false)) && (false ||
+         ((kjoer fasit h).kjerne.begynt && svaretOmForholdetKanSendes fasit K (.alltid .godkjent) &&
+         [Slag.vederlag, .frist].all (fun s => ((Begge.lag fun s =>
+           (K.spor.hent s).krav.map (·.map fun p => Ledd.alltid p.oppgjoer)).hent s).all (svaretKanSendes fasit K s)) &&
+@@ -588,16 +595,19 @@
+ 
+ /-! ## De andre reglene -/
+ 
+-/-- **Endringsordren stenger saken.** Ingen hendelse etter den endrer utfallet, fristen eller om saken er avsluttet. Saken tar bare imot
++/-- **En endringsordre, et trekk av påberopelsen og et godtatt avslag stenger saken.** Ingen hendelse etterpå endrer utfallet, fristen eller om saken er avsluttet. Saken tar bare imot
+ dokumenter og rettinger av datoer (OV-U150 punkt 7). -/
+-theorem ordren_stenger (s : Sak) (x : Hendelse) (h : s.kjerne.ordre.isSome = true) (hb : s.kjerne.begynt = true) :
++theorem stengt_sak_er_uendret (s : Sak) (x : Hendelse) (h : erStengt fasit s.kjerne = true) (hb : s.kjerne.begynt = true) :
+     (∀ sl, (steg fasit s x).kjerne.utfall fasit sl = s.kjerne.utfall fasit sl) ∧ (steg fasit s x).kjerne.ordre = s.kjerne.ordre ∧
+     (steg fasit s x).kjerne.forhold.avklart fasit = s.kjerne.forhold.avklart fasit ∧
+     avsluttet fasit (steg fasit s x).kjerne = avsluttet fasit s.kjerne := by
+   cases x with
+   | dokument d => exact ⟨fun _ => rfl, rfl, rfl, rfl⟩
+   | ordre o =>
+-    have : steg fasit s (.ordre o) = s := by rw [steg_ordre]; simp [ordrenKanGis, fasit, h]
++    have : steg fasit s (.ordre o) = s := by
++      rw [steg_ordre]
++      simp only [erStengt, Bool.or_eq_true, Bool.and_eq_true] at h
++      rcases h with h | h <;> simp [ordrenKanGis, h.1, h.2]
+     rw [this]; exact ⟨fun _ => rfl, rfl, rfl, rfl⟩
+   | brev b =>
+     rw [steg_brev]; split
+@@ -605,7 +615,7 @@
+     case isTrue hg =>
+     have hr : b.innhold.retterBareDatoer = true := by
+       simp only [gyldig, Bool.and_eq_true, Bool.or_eq_true] at hg
+-      simpa [fasit, h] using hg.1
++      exact (by simpa [h] using hg.1 : _ ∧ _).2
+     cases hi : b.innhold with
+     | bh t om vs g => simp [hi, Innhold.retterBareDatoer] at hr
+     | te o om vs g =>
+@@ -628,9 +638,30 @@
+           | viserTil ws => exact H10 s.kjerne b sl o om vs g ws hi hn hs
+           | _ => simp [hs] at this
+       · have ha : (virkning fasit s.kjerne b).forhold.aapent fasit = s.kjerne.forhold.aapent fasit := by simpa [virkning, hi] using hf.2.2.2
+-        have hs : (virkning fasit s.kjerne b).varsletSiden = s.kjerne.varsletSiden := by simp [virkning, hi, hn, hv]
+         have hb' : (virkning fasit s.kjerne b).begynt = true := by simp [virkning, hi]
+-        simp only [avsluttet, ha, hs, hb, hb']
++        simp only [avsluttet, ha, hb, hb']
++
++/-- En sak som er begynt, er det etter enhver hendelse. -/
++theorem er_begynt (s : Sak) (x : Hendelse) (hb : s.kjerne.begynt = true) : (steg fasit s x).kjerne.begynt = true := by
++  cases x with
++  | dokument d => exact hb
++  | ordre o => rw [steg_ordre]; split <;> exact hb
++  | brev b =>
++    rw [steg_brev]; split
++    · show (virkning fasit s.kjerne b).begynt = true
++      cases hi : b.innhold <;> simp [virkning, hi, hb]
++    · exact hb
++
++/-- **En stengt sak er endelig:** Uansett hva som skjer etterpå, er den stengt, og utfallet er det samme. Et trukket krav kommer derfor aldri
++tilbake i saken. -/
++theorem stengt_er_endelig (h : List Hendelse) (s : Sak) (hs : erStengt fasit s.kjerne = true) (hb : s.kjerne.begynt = true) :
++    erStengt fasit (kjoerFra fasit s h).kjerne = true ∧ ∀ sl, (kjoerFra fasit s h).kjerne.utfall fasit sl = s.kjerne.utfall fasit sl := by
++  have := alltid_etter (P := fun x => (x.kjerne.begynt = true ∧ erStengt fasit x.kjerne = true) ∧
++    ∀ sl, x.kjerne.utfall fasit sl = s.kjerne.utfall fasit sl) ?_ h s ⟨⟨hb, hs⟩, fun _ => rfl⟩
++  · exact ⟨this.1.2, this.2⟩
++  · rintro x y ⟨⟨h1, h2⟩, h3⟩
++    obtain ⟨hu, ho, -, ha⟩ := stengt_sak_er_uendret x y h2 h1
++    exact ⟨⟨er_begynt x y h1, by simpa only [erStengt, ho, ha] using h2⟩, fun sl => (hu sl).trans (h3 sl)⟩
+ 
+ /-- Uten en endringsordre er fristen uendret, uansett hva det er sammenfall om (L11). Følger av definisjonen. -/
+ theorem bare_ordren_endrer_fristen (K : Kjerne) (h : K.ordre = none) : fristen fasit K = [] := by simp [fristen, h, fasit]
+@@ -716,7 +747,7 @@
+ 
+ /-- Svarer BH på nytt etter frafallet, gjelder det nye svaret (P12). Påberoper TE forholdet på nytt etterpå, er det ikke avklart. -/
+ theorem nytt_svar_erstatter_frafallet (f : Forhold) (t : Tilfeller Standpunkt) (p : Paaberopelse) (ht : t.foerst ≠ .frafalt) :
+-    ((f.etterBh fasit (some t)).etterTe (some (.paaberoper p))).avklart fasit = false := by
++    ((f.etterBh (some t)).etterTe (some (.paaberoper p))).avklart fasit = false := by
+   simp [Forhold.etterBh, Forhold.etterTe, Forhold.avklart, fasit, ht]
+ 
+ /-- BH kan svare bare på et varsel når ingen påberopelse og intet krav som står, bygger på det (S47 B), og de har eller har hatt en
+@@ -733,29 +764,11 @@
+     Bool.not_eq_true'] at this
+   exact ⟨this.1.1.1.2, fun hi => by simpa [hi] using this.1.2, by simpa [or_assoc] using this.2⟩
+ 
+-/-- Bare en endringsordre sperrer for å trekke påberopelsen (svar 49 B). Trekket er gyldig også når BH har godkjent forholdet, og når TE har
+-godtatt avslaget, enten saken er avsluttet eller ikke. -/
+-theorem paaberopelsen_kan_trekkes (K : Kjerne) (nr : Nat) (d : Dato) (ho : K.ordre = none) (hb : K.begynt = true)
++/-- Påberopelsen kan trekkes så lenge saken ikke er stengt, også når BH har godkjent forholdet (svar 49 B), og når TE har godtatt innsigelsen
++etter 32.2 i en sak som fortsatt er åpen. -/
++theorem paaberopelsen_kan_trekkes (K : Kjerne) (nr : Nat) (d : Dato) (ho : erStengt fasit K = false) (hb : K.begynt = true)
+     (hf : K.forhold.paaberopt.isSome = true) : gyldig fasit K ⟨nr, d, .te (some .trekker) ⟨none, none⟩ [] false, []⟩ = true := by
+   simp [gyldig, ho, hb, hf, forholdetKanSendes, Begge.hent, datoeneKanStemme, Innhold.varsler, Forhold.etterTe, Innhold.korrigererForSeg]
+-  exact .inr (.inl rfl)
+-
+-/-- Et nytt avslag åpner ikke en avsluttet sak (OV-U147), hva brevet ellers sier. -/
+-theorem nytt_avslag_aapner_ikke (K : Kjerne) (b : Brev) (t om vs g) (h : b.innhold = .bh (some t) om vs g)
+-    (ha : avsluttet fasit K = true) (ht : heltAvslag t = true) : avsluttet fasit (virkning fasit K b) = true := by
+-  simp only [avsluttet, Bool.and_eq_true, Bool.not_eq_true'] at ha ⊢
+-  obtain ⟨⟨hb, hf⟩, hv⟩ := ha
+-  refine ⟨⟨by simp [virkning, h, hb], ?_⟩, by simp [virkning, h, hv]⟩
+-  have hs : K.forhold.staar = false := (by simpa [Forhold.aapent] using hf : _ ∧ _).1
+-  simp only [virkning, h, Forhold.etterBh, hf, ht]
+-  cases hp : K.forhold.paaberopt <;> cases hg : K.forhold.avslagetGodtatt <;>
+-    simp_all [Forhold.aapent, Forhold.staar, fasit]
+-
+-/-- Godkjenner BH forholdet, eller frafaller de det, er saken åpen, også når de bare gjør det for det tilfellet at innsigelsen etter 32.2
+-ikke fører fram, og også når TE har godtatt et avslag før. -/
+-theorem godkjenningen_aapner (K : Kjerne) (b : Brev) (t om vs g) (h : b.innhold = .bh (some t) om vs g)
+-    (hp : K.forhold.paaberopt.isSome = true) (ht : heltAvslag t = false) : avsluttet fasit (virkning fasit K b) = false := by
+-  simp [avsluttet, virkning, h, Forhold.etterBh, Forhold.aapent, hp, ht, fasit]
+ 
+ /-- Godtar TE innsigelsen etter 32.2, og har BH godkjent forholdet for det tilfellet at den ikke fører fram, faller kravene bort, men saken er
+ åpen (HF-U35 punkt 10). -/
+@@ -772,12 +785,12 @@
+   simp only [forholdetKanSendes, hs, hb, Bool.and_eq_true, Option.any_some] at h
+   simpa [fasit] using h.2.2
+ 
+-/-- En ny versjon av en påberopelse som står, har den samme datoen (P17, MM-U59 punkt 10). -/
++/-- En ny versjon av påberopelsen har den samme datoen (P17, MM-U59 punkt 10). -/
+ theorem datoen_endres_ikke (K : Kjerne) (p q : Paaberopelse) (h : forholdetKanSendes fasit K (.paaberoper p) = true)
+-    (hs : K.forhold.staar = true) (hq : K.forhold.paaberopt = some q) : p.dato = q.dato := by
++    (hq : K.forhold.paaberopt = some q) : p.dato = q.dato := by
+   simp only [forholdetKanSendes, Bool.and_eq_true] at h
+   have := h.2
+-  simp only [fasit, hs, hq, Bool.not_true, Bool.false_or, Option.all_some, decide_eq_true_eq] at this
++  simp only [fasit, hq, Bool.not_true, Bool.false_or, Option.all_some, decide_eq_true_eq] at this
+   exact this.symm
+ 
+ /-- BH kan gi en endringsordre med de dagene de vil, uansett svaret. -/
+@@ -881,7 +894,7 @@
+     (hs : om.frist = some (.krever k tr)) (hf : K.forespoersel.spurt = some spurt) :
+     (virkning fasit K b).forespoersel.svarene = K.forespoersel.svarene ++ [⟨spurt, b.nr, k.map fun p => (p.navn, p.oppgjoer.tall)⟩] ∧
+     (virkning fasit K b).forespoersel.sisteKrav = b.nr ∧ (virkning fasit K b).forespoersel.besvart = true := by
+-  simp [virkning, h, hs, hf, kravetI, Forespoersel.etterTe, Kjerne.foerKravet]
++  simp [virkning, h, hs, hf, kravetI, Forespoersel.etterTe]
+ 
+ /-- **Saken husker dagene, og at TE har svart, gjennom resten av forløpet,** uansett hva som skjer, også når påberopelsen trekkes og når BH
+ spør på nytt (S5 i kartleggingen). -/
+@@ -904,28 +917,17 @@
+       cases hk : kravetI om.frist with
+       | some k =>
+         refine ⟨fun sv hs => ?_, fun hb => ?_⟩
+-        · simp only [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet, List.mem_append]; exact .inl (h1 sv hs)
+-        · simp [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet, h2 hb]
++        · simp only [virkning, hi, hk, Forespoersel.etterTe, List.mem_append]; exact .inl (h1 sv hs)
++        · simp [virkning, hi, hk, Forespoersel.etterTe, h2 hb]
+       | none =>
+         cases g with
+-        | false => exact ⟨by simpa [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet] using h1,
+-            by simpa [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet] using h2⟩
+-        | true => exact ⟨by simpa [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet] using h1,
++        | false => exact ⟨by simpa [virkning, hi, hk, Forespoersel.etterTe] using h1,
++            by simpa [virkning, hi, hk, Forespoersel.etterTe] using h2⟩
++        | true => exact ⟨by simpa [virkning, hi, hk, Forespoersel.etterTe] using h1,
+             fun _ => by simp [virkning, hi, hk, Forespoersel.etterTe]⟩
+     | bh t om vs g =>
+       cases g <;> exact ⟨by simpa [virkning, hi, Forespoersel.etterBh] using h1, by simpa [virkning, hi, Forespoersel.etterBh] using h2⟩
+ 
+-/-- **BH kan spørre på nytt når TE har påberopt forholdet på nytt** og ikke har krevd dager i det samme brevet (S5 i kartleggingen). -/
+-theorem bh_kan_spoerre_paa_nytt (K : Kjerne) (b : Brev) (p om vs g) (nr : Nat) (d : Dato) (h : b.innhold = .te (some (.paaberoper p)) om vs g)
+-    (ho : K.ordre = none) (hs : K.forhold.staar = false) (hk : om.frist = none) :
+-    gyldig fasit (virkning fasit K b) ⟨nr, d, .bh none ⟨none, none⟩ [] true, []⟩ = true := by
+-  have h1 : (virkning fasit K b).forespoersel.kanSendes = true := by
+-    cases g <;> simp [virkning, h, hk, kravetI, Forespoersel.etterTe, Kjerne.foerKravet, hs, fasit, OmForholdet.grunn]
+-  have h2 : (virkning fasit K b).forhold.staar = true := by simp [virkning, h, Forhold.etterTe, Forhold.staar]
+-  have h3 : (virkning fasit K b).begynt = true := by simp [virkning, h]
+-  have h4 : (virkning fasit K b).ordre = none := by simp [virkning, h, ho]
+-  simp [gyldig, h1, h2, h3, h4, Begge.hent, datoeneKanStemme, Innhold.varsler]
+-
+ /-- TE har sagt at dagene for fristen ble krevd før BH spurte. Det leser bare det de har sagt om den fristen. -/
+ theorem sagt_foer (K : Kjerne) (spurt : Dato) (p : Kravpost) :
+     K.sagtFoer fasit spurt p = true ↔ ∃ v, (p.navn, v) ∈ K.sagt.frist ∧ v.punkt = .p33_6_1 ∧ v.dato < spurt := by
+@@ -1049,8 +1051,9 @@
+       exact hx ⟨e.1.symm, e.2.symm⟩
+   · exact hn (Prod.mk.inj e).2.symm
+ 
+-/-- **TE kan rette datoen også når kravet er trukket eller falt bort,** likt for vederlaget og fristen, og uansett om forholdet står (P11). -/
+-theorem datoen_kan_rettes (K : Kjerne) (s : Slag) (nr : Nat) (d : Dato) (n : Navn) (v v' : Varsel) (ho : K.ordre = none)
++/-- **TE kan rette datoen også når kravet er trukket eller falt bort,** likt for vederlaget og fristen, og uansett om forholdet står
++eller saken er stengt (P11 og OV-U150 punkt 7). -/
++theorem datoen_kan_rettes (K : Kjerne) (s : Slag) (nr : Nat) (d : Dato) (n : Navn) (v v' : Varsel) 
+     (hb : K.begynt = true) (hk : (K.spor.hent s).krav = none) (hs : (n, v) ∈ K.sagt.hent s) (he : v.samme v' = true)
+     (h1 : v'.dato ≤ K.kravdato.hent s) (h2 : v'.dato ≤ d) (h3 : ∀ m, v'.sted ≠ .brev m)
+     (h4 : ∀ p, K.forhold.paaberopt = some p → p.dato ≤ d) :
+@@ -1064,7 +1067,7 @@
+     | brev m => exact absurd hq (h3 m)
+     | _ => rfl
+   cases s <;> simp_all [gyldig, handlingenKanSendes, Begge.lag, Begge.hent, sporEtterForholdet, fallerBort, datoeneKanStemme,
+-    Innhold.varsler, Handling.varsler, Forhold.etterTe, Innhold.korrigererForSeg, fasit]
++    Innhold.varsler, Handling.varsler, Forhold.etterTe, Innhold.korrigererForSeg, Innhold.retterBareDatoer, fasit]
+ 
+ /-- En innsigelse mot kravposten registreres ikke mot svaret på forespørselen når dagene i det er vernet, heller ikke når BH ikke avgrenser
+ den. -/
+--- Eksempler.lean
++++ Eksempler.lean
+@@ -154,7 +154,9 @@
+ #guard avvist [te 1 12 (paab 9 .paaleggFraByggherren) none (krev [(1, 20)] [ordre310])] = []
+ def trukket : List H := varslet ++ [te 3 5 (some .trekker)]
+ #guard slutt trukket
+-#guard avvist (trukket ++ [te 4 8 paab (krev [(1, 90)] [vs2])]) = []
++-- B: Den nye påberopelsen går i en ny sak, som viser til varselet fra den gamle med den samme datoen.
++#guard avvist (trukket ++ [te 4 8 paab (krev [(1, 90)] [vs2])]) = [3]
++#guard avvist [te 1 8 paab (krev [(1, 90)] [{ vs2 with sted := .annenSak 2 }])] = []
+ 
+ /-! ## S32 B: beløpene står når pålegget frafalles -/
+ 
+@@ -182,15 +184,11 @@
+ #guard avvist (spurt ++ [te 3 9 none none none [] true, te 4 20 none none (krev [(1, 14)]), bh 5 22 none none (sent .p33_6_1 6 14)]) = []
+ #guard avvist [te 1 1 paab none (krev [(1, 14)]), bh 2 3 none none none [] true] = [1]
+ 
+-/-! ## Saken åpnes igjen (OV-U144, OV-U146, OV-U147) -/
++/-! ## B: en avsluttet sak er stengt -/
+ 
+-def igjen : List H := godtattAvslag ++ [bh 5 11 godkj]
+-#guard !slutt igjen
+-#guard sm igjen = 0
+-#guard sm (igjen ++ [te 6 13 none (krev [(1, 300)]), bh 7 15 none (tall [300])]) = 300
+-#guard avvist (godtattAvslag ++ [te 5 11 none (krev [(1, 300)])]) = [4]
+-#guard avvist (godtattAvslag ++ [eo false []]) = [4]
+-#guard avvist (godtattAvslag ++ [te 5 11 none none none [.p33_4], eo false []]) = []
++#guard avvist (godtattAvslag ++ [bh 5 11 godkj, bh 6 11 avslag, bh 7 11 frafall]) = [4, 5, 6]
++#guard avvist (godtattAvslag ++ [te 5 11 none (krev [(1, 300)]), te 6 11 paab, te 7 11 none none none [.p33_4], te 8 11 (some .trekker), eo false []]) = [4, 5, 6, 7, 8]
++#guard slutt (godtattAvslag ++ [bh 5 11 godkj])
+ 
+ /-! ## R12: vernet følger dagene i svaret på forespørselen -/
+ 
+@@ -457,11 +455,6 @@
+ 
+ /-! ## OV-U147 og HF-U35 punkt 10: når saken er avsluttet -/
+ 
+--- Et nytt avslag tas imot, men åpner ikke saken. En godkjenning eller et frafall gjør det.
+-#guard avvist (godtattAvslag ++ [bh 5 11 avslag]) = []
+-#guard slutt (godtattAvslag ++ [bh 5 11 avslag])
+-#guard avvist (godtattAvslag ++ [bh 5 11 avslag, te 6 13 none (krev [(1, 300)])]) = [5]
+-#guard !slutt (godtattAvslag ++ [bh 5 11 avslag, bh 6 12 godkj])
+ -- BH mener at varselet etter 32.2 kom for sent, og godkjenner forholdet hvis det ikke gjorde det. TE godtar innsigelsen.
+ def forSent322 (ellers : Standpunkt) : Option (Tilfeller Standpunkt) := some (.hvis (.forSent .p32_2) .avslaatt (.alltid ellers))
+ def godtattInnsigelse (ellers : Standpunkt := .godkjent) : List H :=
+@@ -475,8 +468,9 @@
+ #guard slutt (godtattInnsigelse ++ [te 4 9 (some .trekker)])
+ -- Avslår BH forholdet også ellers, er saken avsluttet.
+ #guard slutt (godtattInnsigelse .avslaatt)
+--- Et nytt svar med en godkjenning hvis innsigelsen ikke fører fram, åpner en avsluttet sak.
+-#guard !slutt (godtattInnsigelse .avslaatt ++ [bh 4 9 (forSent322 .godkjent)])
++-- Så lenge saken er åpen, kan BH svare på nytt, og TE kan påberope forholdet på nytt.
++#guard avvist (godtattInnsigelse ++ [bh 4 9 godkj, te 5 10 none (krev [(1, 300)])]) = []
++#guard avvist (godtattInnsigelse ++ [te 4 9 paal (krev [(1, 300)])]) = []
+ 
+ /-! ## Funnene fra kontrollen av `0ab0101` (8071565606) -/
+ 
+@@ -508,10 +502,7 @@
+ #guard avvist (igjenKrevd trekkerFristen 4) = [6]
+ -- Er også den nye datoen før forespørselen, er dagene ikke vernet.
+ #guard avvist (igjenKrevd trekkerFristen 1) = []
+--- Det samme når påberopelsen er trukket, og kravet falt bort med den. TE må da påberope forholdet på nytt først.
+ def trekkerAlt : List H := [te 4 6 (some .trekker)]
+-#guard avvist (medFrister ++ trekkerAlt ++ [rettes 5 7 2 4, te 6 8 paab, toFrister 7 8 viser5 viser5, bh 8 9 none none (forSentFor true false)]) = [7]
+-#guard avvist (medFrister ++ trekkerAlt ++ [te 5 7 paab, toFrister 6 8 viser5 viser5, bh 7 9 none none (forSentFor true false)]) = []
+ -- Rettingen åpner ikke saken.
+ #guard slutt (medFrister ++ trekkerAlt ++ [rettes 5 7 2 4])
+ -- Vederlaget: også etter at kravet er trukket. Datoen kan ikke være senere enn kravet som viste til varselet (P17).
+@@ -523,13 +514,13 @@
+ -- TE kan rette en dato de har oppgitt, men ikke bytte varselet for et krav som er trukket, eller rette et varsel de ikke har vist til.
+ #guard avvist (vederlaget13 ++ [te 3 6 none (some .trekker), te 4 7 none (some (.viserTil [(1, dok13 2, vs2)]))]) = [3]
+ #guard avvist (vederlaget13 ++ [te 3 6 none (some .trekker), te 4 7 none (some (.viserTil [(1, dok13 4, dok13 3)]))]) = [3]
+--- Påberopelsen: datoen for varselet etter 32.2 kan rettes etter trekket. Et varsel sendt etter trekket holder fortsatt saken åpen.
++-- Påberopelsen: datoen for varselet etter 32.2 kan rettes etter trekket. Et varsel sendes i en ny sak.
+ def dok322 (d : Nat) : Varsel := ⟨.p32_2, .dokument 1, d, 0⟩
+ def trukket322 : List H := [te 1 5 (paab 1 .paaleggFraByggherren [dok322 2]), te 2 6 (some .trekker)]
+ def retter322 (nr d : Nat) : H := te nr d (some (.viserTil [(dok322 2, dok322 3)]))
+ #guard avvist (trukket322 ++ [retter322 3 7]) = []
+ #guard slutt (trukket322 ++ [retter322 3 7])
+-#guard !slutt (trukket322 ++ [te 3 7 none none none [.p33_4], retter322 4 8])
++#guard avvist (trukket322 ++ [te 3 7 none none none [.p33_4], retter322 4 8]) = [2]
+ 
+ /-! ## Der kjernen hadde rett (8073002137) -/
+ 
+@@ -544,10 +535,6 @@
+ #guard avvist (foerNyVersjon (forSent322 .godkjent)) = [3]
+ #guard avvist (foerNyVersjon (forSent322 .avslaatt)) = []
+ #guard avvist (foerNyVersjon avslag) = []
+--- P19: TE trekker påberopelsen etter at de har godtatt avslaget. Saken er fortsatt avsluttet, og BH har ikke lenger noe å svare på.
+-#guard avvist (godtattAvslag ++ [te 5 10 (some .trekker)]) = []
+-#guard slutt (godtattAvslag ++ [te 5 10 (some .trekker)])
+-#guard avvist (godtattAvslag ++ [te 5 10 (some .trekker), bh 6 11 godkj, te 7 12 (some .trekker)]) = [5, 6]
+ -- P17: Pålegget ble mottatt 1.10. En ny versjon kan ikke si 3.10. TE korrigerer datoen i et eget brev, og svaret står.
+ def korrigerer (nr d ny : Nat) : H := te nr d (some (.korrigererDatoen ny))
+ #guard avvist (e11.take 1 ++ [te 2 8 (paal 3)]) = [1]
+@@ -555,8 +542,6 @@
+ #guard avvist (e11 ++ [korrigerer 3 8 3, te 4 9 (paal 1)]) = [3]
+ #guard sm (e11 ++ [korrigerer 3 8 3]) = 300
+ #guard avvist (e11 ++ [korrigerer 3 8 9]) = [2]
+--- Etter et trekk oppgir TE datoen på nytt.
+-#guard avvist (e11 ++ [te 3 8 (some .trekker), te 4 9 (paal 3)]) = []
+ -- OV-U150 punkt 7: En stengt sak tar imot rettinger av datoer, og de endrer ikke utfallet. Den tar ikke imot noe annet.
+ def stengt : List H := vederlaget13 ++ [bh 3 6 godkj (tall [500]), eo false [(1, 5)]]
+ #guard avvist (stengt ++ [retter13 5 8 3, korrigerer 6 9 2]) = []
+@@ -564,28 +549,11 @@
+ #guard avvist (stengt ++ [te 5 8 none (some (.viserTil [(1, dok13 2, ⟨.p34_1_2, .dokument 14, 2, 0⟩)]))]) = [4]
+ #guard avvist (stengt ++ [te 5 8 none none none [.p33_4], te 6 8 none (krev [(1, 400)]), bh 7 8 godkj, te 8 8 (some .trekker)]) = [4, 5, 6, 7]
+ 
+-/-! ## S5: forespørselen etter 33.6.2 når påberopelsen er trukket og påberopt på nytt -/
++/-! ## Høyst én forespørsel i saken (VS-U88 punkt 3) -/
+ 
+-def paaNytt : List H := medFrister ++ trekkerAlt ++ [te 5 7 paab]
+ def spoer (nr d : Nat) : H := bh nr d none none none [] true
+--- BH kan spørre på nytt, men bare til TE har krevd dager, og ikke uten at forholdet er påberopt på nytt.
+-#guard avvist (paaNytt ++ [spoer 6 8]) = []
+-#guard avvist (paaNytt ++ [spoer 6 8, spoer 7 9]) = [6]
+-#guard avvist (paaNytt ++ [toFrister 6 8 [] [], spoer 7 9]) = [6]
+ #guard avvist (medFrister ++ [te 4 6 none none (some .trekker), spoer 5 7]) = [4]
+ #guard avvist (medFrister ++ [te 4 6 paab, spoer 5 7]) = [4]
+--- Det gjelder også når TE krevde dager før BH fikk spurt.
+-#guard avvist [te 1 1 paab none (krev [(1, 10)]), te 2 2 (some .trekker), te 3 3 paab, spoer 4 4] = []
+--- Spør BH ikke på nytt, står forespørselen og svaret: BH kan si at svaret kom for sent, og dagene er vernet.
+-def beggeForSent (p : Punkt) (a : Nat) : Option Svar := some [.hvis (.forSent p) (.sum a) (.alltid (.sum 10)), .hvis (.forSent p) (.sum a) (.alltid (.sum 7))]
+-#guard avvist (paaNytt ++ [toFrister 6 8 viser5 viser5, bh 7 9 none none (beggeForSent .p33_6_2 0)]) = []
+-#guard avvist (paaNytt ++ [toFrister 6 8 viser5 viser5, bh 7 9 none none (forSentFor false true)]) = [6]
+--- Svarte TE aldri, er det nye kravet svaret.
+-#guard avvist (spurt ++ [te 3 4 (some .trekker), te 4 5 paab, te 5 6 none none (krev [(1, 14)]), bh 6 7 none none (sent .p33_6_1 6 14)]) = [5]
+--- Vernet for det gamle svaret står også når BH har spurt på nytt og TE først har svart uten dager.
+-#guard avvist (paaNytt ++ [spoer 6 8, te 7 9 none none none [] true, toFrister 8 10 viser5 viser5, bh 9 11 none none (forSentFor false true)]) = [8]
+--- Viser TE ikke til det gamle svaret, er det bare det nye som er vernet.
+-#guard avvist (paaNytt ++ [spoer 6 8, te 7 9 none none none [] true, toFrister 8 10 [] [], bh 9 11 none none (forSentFor false true)]) = []
+ 
+ /-! ## Funnet fra kontrollen av `91ae7fe` (8073314653): korrigeringen av dagen -/
+ 
+--- Korte.lean
++++ Korte.lean
+@@ -137,19 +137,17 @@
+   | .te _ om _ _ => if (kravetI (om.hent s)).isSome then b.dato else d
+   | _ => d) 0
+ 
+-/-- Ingenting står, lest av brevene: det siste TE sa om forholdet, det siste svaret før det, og svarene og varslene etterpå (OV-U147, HF-U35
+-punkt 10). -/
++/-- TE har trukket påberopelsen eller godtatt et helt avslag, lest av brevene: det siste TE sa om forholdet, og det siste svaret før det
++(HF-U35 punkt 10). -/
+ def ingentingStaar (bs : List Brev) : Bool :=
+-  let (etter, foer) := bs.reverse.span fun b => match b.innhold with
++  let (_, foer) := bs.reverse.span fun b => match b.innhold with
+     | .te (some (.viserTil _)) .. | .te (some (.korrigererDatoen _)) .. | .te none .. | .bh .. => true
+     | _ => false
+-  let varslet := etter.any fun b => match b.innhold with | .te _ _ vs _ => !vs.isEmpty | _ => false
+   let godkjent (b : Brev) : Option Bool := match b.innhold with | .bh (some t) .. => some (decide (t.foerst ≠ .avslaatt ∨ t.ellers ≠ .avslaatt)) | _ => none
+   match foer with
+   | [] => false
+   | b :: foer => match b.innhold with
+-    | .te o _ vs _ => vs.isEmpty && !varslet && (o = some .trekker ||
+-        (o = some .godtarAvslaget && (foer.findSome? godkjent) != some true && !(etter.filterMap godkjent).contains true))
++    | .te o .. => o = some .trekker || (o = some .godtarAvslaget && (foer.findSome? godkjent) != some true)
+     | _ => false
+ 
+ /-- Forholdet er avklart, lest bakfra: det siste svaret er en godkjenning av den siste påberopelsen, eller et frafall. -/
+@@ -179,13 +177,15 @@
+     sjekk "P12: utfallet er godtatt uten et brev om det" (!u.godtatt || f.sak.brevene.any fun b => match b.innhold with | .te _ om _ _ => decide (om.hent s = godta) | _ => false) ++
+     sjekk "krav uten et forhold som står" (K.forhold.staar || k.isNone)) ++
+   sjekk "H1: dokumentene endrer utfallet" (decide ((kjoer R (f.hendelser.filter fun | .dokument _ => false | _ => true)).kjerne = K)) ++
+-  sjekk "OV-U147: saken er avsluttet når ingenting står" (K.ordre.isSome || avsluttet R K == ingentingStaar f.sak.brevene) ++
++  sjekk "B: saken er avsluttet når påberopelsen er trukket eller avslaget er godtatt" (K.ordre.isSome || avsluttet R K == ingentingStaar f.sak.brevene) ++
+   sjekk "P12: forholdet er avklart av det siste svaret" (K.ordre.isSome || K.forhold.avklart R == lesAvklart f.sak.brevene.reverse false) ++
+   sjekk "MM-U59 punkt 10: korrigeringen sier også noe annet" (f.sak.brevene.all fun b => match b.innhold with
+     | .te (some (.korrigererDatoen _)) ⟨v, fr⟩ vs g => v.isNone && fr.isNone && vs.isEmpty && !g
+     | _ => true) ++
+-  sjekk "H7: blindvei" (K.ordre.isSome ||
+-    let s1 := steg R f.sak (te 998 990 (some (.paaberoper ⟨K.grunn.getD .sviktEllerAnnet, if K.forhold.staar then (K.forhold.paaberopt.map (·.dato)).getD 1 else 1, []⟩)) (some (.krever [⟨7, .sum 70, [⟨.p34_1_2, .brev 998, 990, 0⟩], false⟩]
++  sjekk "B: et brev i en avsluttet sak" ((List.range f.sak.brevene.length).all fun i =>
++    !ingentingStaar (f.sak.brevene.take i) || (f.sak.brevene.drop i).all (·.innhold.retterBareDatoer)) ++
++  sjekk "H7: blindvei" (erStengt R K ||
++    let s1 := steg R f.sak (te 998 990 (some (.paaberoper ⟨(K.forhold.paaberopt.map (·.grunn)).getD .sviktEllerAnnet, (K.forhold.paaberopt.map (·.dato)).getD 1, []⟩)) (some (.krever [⟨7, .sum 70, [⟨.p34_1_2, .brev 998, 990, 0⟩], false⟩]
+       (((K.spor.vederlag.krav.getD []).map (·.navn)).filter (· ≠ 7)))))
+     summen R (steg R s1 (bh 999 991 godkj (tall [70]))).kjerne == 70)
+ 
+--- Modell.lean
++++ Modell.lean
+@@ -23,6 +23,8 @@
+   papirordrenVirker : Bool := true
+   /-- OV-U144 punkt 1: endringsordren stenger saken -/
+   ordrenStenger : Bool := true
++  /-- Alternativ B: det godtatte avslaget og trekket av påberopelsen stenger saken på samme måte -/
++  avslutningenStenger : Bool := true
+   /-- et brev som ikke er gyldig, avvises helt -/
+   ugyldigAvvises : Bool := true
+   /-- S44 A: saken begynner med påberopelsen -/
+@@ -51,24 +53,18 @@
+   sisteAvslagKanGodtas : Bool := true
+   /-- P12: det gjelder bare avslaget, ikke en innsigelse der BH ellers godkjente forholdet -/
+   bareAvslagetFraFoer : Bool := true
+-  /-- P19: bare en endringsordre sperrer for å trekke påberopelsen, også når TE har godtatt avslaget -/
+-  avsluttetKanTrekkes : Bool := true
+   /-- P17 og MM-U59 punkt 10: en ny versjon endrer ikke dagen pålegget ble mottatt. Den korrigeres i et eget brev -/
+   datoenKorrigeresForSeg : Bool := true
+   /-- OV-U150 punkt 7: en stengt sak tar imot rettinger av datoer -/
+   stengtTarDatoer : Bool := true
+   /-- MM-U59 punkt 10 og P17: brevet som korrigerer dagen, sier ikke noe annet, heller ikke når saken er stengt -/
+   korrigeringenErEgetBrev : Bool := true
+-  /-- S5 i kartleggingen: BH kan spørre på nytt når forholdet er påberopt på nytt og ingen dager er krevd etter det -/
+-  kanSpoerrePaaNytt : Bool := true
+   /-- OV-U115 punkt 5a: ber BH om tilbud, er det ikke sammenfall om kravposten -/
+   tilbudGirIkkeSammenfall : Bool := true
+   /-- OV-U115 punkt 5a og KA-U71: ber BH om tilbud, godtar de ikke oppgjørsformen, heller ikke for det tilfellet at den gjelder -/
+   tilbudUtenGodtakelse : Bool := true
+   /-- P12 og T8: merknaden om at varselet etter 34.4 kom for sent, hindrer ikke sammenfall -/
+   merknadenHindrerIkke : Bool := true
+-  /-- OV-U147: et nytt avslag åpner ikke en avsluttet sak -/
+-  nyttAvslagAapnerIkke : Bool := true
+   /-- HF-U35 punkt 10: saken er åpen når TE har godtatt innsigelsen etter 32.2, og BH har godkjent forholdet for det tilfellet at den
+   ikke fører fram -/
+   subsidiaerGodkjenningHolderAapen : Bool := true
+@@ -359,9 +355,9 @@
+   dager : List (Navn × Nat)
+ deriving DecidableEq, Repr
+ 
+-/-- Forespørslene etter 33.6.2. De og svarene står når påberopelsen trekkes (S5 i kartleggingen). -/
++/-- Forespørslene etter 33.6.2. -/
+ structure Forespoersel where
+-  /-- BH kan spørre: de har ikke spurt, og TE har ikke krevd dager (VS-U88 punkt 3), etter at forholdet sist ble påberopt på nytt -/
++  /-- BH kan spørre: de har ikke spurt, og TE har ikke krevd dager (VS-U88 punkt 3) -/
+   kanSendes : Bool := true
+   /-- dagen BH spurte, når TE ikke har svart -/
+   spurt : Option Dato := none
+@@ -374,8 +370,6 @@
+ 
+ structure Kjerne where
+   begynt : Bool := false
+-  /-- det saken gjelder -/
+-  grunn : Option Grunn := none
+   forhold : Forhold := {}
+   spor : Begge Spor := ⟨{}, {}⟩
+   /-- dagen den siste påberopelsen og det siste kravet ble sendt -/
+@@ -391,8 +385,6 @@
+   innsagt : List Varsel := []
+   /-- brevene TE har sendt, med datoen -/
+   sendt : List (Nat × Dato) := []
+-  /-- TE har varslet etter at påberopelsen falt bort (OV-U147) -/
+-  varsletSiden : Bool := false
+   ordre : Option Ordre := none
+ deriving DecidableEq, Repr
+ 
+@@ -446,12 +438,9 @@
+   | some (.viserTil vs) => { f with paaberopt := f.paaberopt.map fun p => { p with varsler := bytt vs p.varsler } }
+   | some (.korrigererDatoen d) => { f with paaberopt := f.paaberopt.map fun p => { p with dato := d } }
+ 
+-/-- Et nytt avslag åpner ikke en sak der TE har godtatt det forrige, og ingenting står. -/
+-def Forhold.etterBh (R : Regler) (f : Forhold) : Option (Tilfeller Standpunkt) → Forhold
++def Forhold.etterBh (f : Forhold) : Option (Tilfeller Standpunkt) → Forhold
+   | none => f
+-  | some t => { f with
+-      svar := some t, besvart := true
+-      avslagetGodtatt := R.nyttAvslagAapnerIkke && f.avslagetGodtatt && !f.aapent R && heltAvslag t }
++  | some t => { f with svar := some t, besvart := true, avslagetGodtatt := false }
+ 
+ /-- TE godtar avslaget eller trekker påberopelsen i brevet. -/
+ def fallerBort : Option OmForholdet → Bool
+@@ -490,13 +479,8 @@
+                 svarene := f.svarene ++ (f.spurt.map fun d => ⟨d, nr, k.map fun p => (p.navn, p.oppgjoer.tall)⟩).toList }
+   | none => if begrunner then { f with spurt := none, besvart := true } else f
+ 
+-/-- BH kan spørre på nytt når TE påberoper forholdet på nytt, og det ikke sto. -/
+-def Kjerne.foerKravet (R : Regler) (K : Kjerne) (o : Option Grunn) : Forespoersel :=
+-  { K.forespoersel with kanSendes := K.forespoersel.kanSendes || (R.kanSpoerrePaaNytt && o.isSome && !K.forhold.staar) }
+-
+-/-- Spør BH på nytt før TE har svart, står den første forespørselen. -/
+ def Forespoersel.etterBh (f : Forespoersel) (dato : Dato) : Forespoersel :=
+-  { f with kanSendes := false, spurt := f.spurt.or (some dato) }
++  { f with kanSendes := false, spurt := some dato }
+ 
+ /-- Varslene brevet viser til. -/
+ def Handling.varsler : Handling → List Varsel
+@@ -510,11 +494,6 @@
+     [Slag.vederlag, .frist].flatMap fun s => ((om.hent s).map (·.varsler)).getD []
+   | .bh .. => []
+ 
+-/-- TE påberoper, trekker eller godtar. Et kort brev om varselet eller datoen er ikke noe nytt om forholdet. -/
+-def nyttOmForholdet : Option OmForholdet → Bool
+-  | none | some (.viserTil _) | some (.korrigererDatoen _) => false
+-  | _ => true
+-
+ def OmForholdet.grunn : Option OmForholdet → Option Grunn
+   | some (.paaberoper p) => some p.grunn
+   | _ => none
+@@ -571,19 +550,17 @@
+   match b.innhold with
+   | .te o om vs begr => { K with
+       begynt := true
+-      grunn := K.grunn.or (OmForholdet.grunn o)
+       forhold := K.forhold.etterTe o
+       spor := .lag fun s => (sporEtterForholdet R K o s).etterTe R (om.hent s)
+       paaberoptDato := if (OmForholdet.grunn o).isSome then b.dato else K.paaberoptDato
+       kravdato := .lag fun s => if (kravetI (om.hent s)).isSome then b.dato else K.kravdato.hent s
+-      forespoersel := (K.foerKravet R (OmForholdet.grunn o)).etterTe b.nr (kravetI om.frist) begr
++      forespoersel := K.forespoersel.etterTe b.nr (kravetI om.frist) begr
+       sagt := .lag fun s => sagtEtter (K.sagt.hent s) (om.hent s)
+       varslet := unike (K.varslet ++ b.innhold.varsler ++ (vs.map fun (p, g) => ⟨p, .brev b.nr, b.dato, g⟩) ++
+         if K.forespoersel.spurt.isSome && (begr || (kravetI om.frist).isSome) then [⟨.p33_6_2, .brev b.nr, b.dato, 0⟩] else [])
+-      sendt := K.sendt ++ [(b.nr, b.dato)]
+-      varsletSiden := (!nyttOmForholdet o && K.varsletSiden) || !vs.isEmpty }
++      sendt := K.sendt ++ [(b.nr, b.dato)] }
+   | .bh t om vs spoer => { K with
+-      forhold := K.forhold.etterBh R t
++      forhold := K.forhold.etterBh t
+       spor := .lag fun s => (K.spor.hent s).etterBh R (om.hent s)
+       forespoersel := if spoer then K.forespoersel.etterBh b.dato else K.forespoersel
+       innsagt := unike (K.innsagt ++ innsigelserMot R K t om vs) }
+@@ -628,8 +605,11 @@
+   | some o => o.dager
+   | none => if R.bareOrdrenEndrerFristen then [] else ((K.avklart R .frist).getD []).map fun x => (x.1, x.2.tall)
+ 
+-/-- Ingenting står (OV-U147). -/
+-def avsluttet (R : Regler) (K : Kjerne) : Bool := K.begynt && !K.forhold.aapent R && !K.varsletSiden
++/-- TE har trukket påberopelsen eller godtatt avslaget. -/
++def avsluttet (R : Regler) (K : Kjerne) : Bool := K.begynt && !K.forhold.aapent R
++
++/-- En endringsordre omfatter saken, eller den er avsluttet. -/
++def erStengt (R : Regler) (K : Kjerne) : Bool := (R.ordrenStenger && K.ordre.isSome) || (R.avslutningenStenger && avsluttet R K)
+ 
+ /-- Utfallet for vederlaget eller fristen. Varslene er ikke med. De vises ved kravet. -/
+ structure SporUtfall where
+@@ -808,9 +788,8 @@
+ 
+ def forholdetKanSendes (R : Regler) (K : Kjerne) : OmForholdet → Bool
+   | .paaberoper p => varsleneKanStemme R [.p32_2] (if p.grunn.erEndring then [.p32_2] else []) p.varsler &&
+-      (!R.sammeForhold || K.grunn.all fun g => decide (g = p.grunn)) &&
+-      -- påberoper TE forholdet på nytt etter at det ikke sto, oppgir de datoen på nytt (OV-U144 punkt 3)
+-      (!R.datoenKorrigeresForSeg || !K.forhold.staar || K.forhold.paaberopt.all fun q => decide (q.dato = p.dato))
++      (!R.sammeForhold || K.forhold.paaberopt.all fun q => decide (q.grunn = p.grunn)) &&
++      (!R.datoenKorrigeresForSeg || K.forhold.paaberopt.all fun q => decide (q.dato = p.dato))
+   | .korrigererDatoen _ => K.forhold.paaberopt.isSome
+   | .viserTil vs =>
+     let naaVarsler := (K.forhold.paaberopt.map (·.varsler)).getD []
+@@ -820,7 +799,7 @@
+           (decide (foer ∈ K.varslet ∧ foer.punkt = .p32_2) && foer.samme naa)) &&
+         (!R.varselFoerKravet || decide (naa.dato ≤ K.paaberoptDato))) &&
+       varsleneKanStemme R [.p32_2] [] (bytt vs naaVarsler)
+-  | .trekker => if R.avsluttetKanTrekkes then K.forhold.paaberopt.isSome else K.forhold.aapent R
++  | .trekker => K.forhold.paaberopt.isSome
+   | .godtarAvslaget => K.forhold.staar && K.forhold.svar.any fun t => decide (t.foerst = .avslaatt) &&
+       (K.forhold.besvart || (R.sisteAvslagKanGodtas && (!R.bareAvslagetFraFoer || heltAvslag t)))
+ 
+@@ -865,7 +844,7 @@
+ 
+ /-- En stengt sak tar bare imot rettinger av datoer (OV-U150 punkt 7). Dokumentene er uansett uten virkning. -/
+ def gyldig (R : Regler) (K : Kjerne) (b : Brev) : Bool :=
+-  (!(R.ordrenStenger && K.ordre.isSome) || (R.stengtTarDatoer && b.innhold.retterBareDatoer)) && (!R.ugyldigAvvises ||
++  (!erStengt R K || (R.stengtTarDatoer && b.innhold.retterBareDatoer)) && (!R.ugyldigAvvises ||
+   match b.innhold with
+   | .te o om vs begr =>
+     let K' := { K with forhold := K.forhold.etterTe o, spor := .lag (sporEtterForholdet R K o) }
+@@ -898,7 +877,7 @@
+ def medOrdre (R : Regler) (K : Kjerne) (o : Ordre) : Kjerne := { K with
+   ordre := some o
+   forhold := if R.ordrenGodkjennerForholdet && !(R.papirordrenErIkkeSvar && o.paaPapir) && K.forhold.paaberopt.isSome
+-    then K.forhold.etterBh R (some (.alltid .godkjent)) else K.forhold }
++    then K.forhold.etterBh (some (.alltid .godkjent)) else K.forhold }
+ 
+ def steg (R : Regler) (s : Sak) : Hendelse → Sak
+   | .brev b => stegBrev R s b
+--- Proever.lean
++++ Proever.lean
+@@ -26,7 +26,7 @@
+ -- S44 A: saken begynner med påberopelsen
+ #guard faller { begynnerMedPaaberopelsen := false } fun R => avv R [te 1 1 none none none [.p33_4]] 0
+ -- krav_forutsetter_forholdet
+-#guard faller { kravKreverForholdet := false } fun R => (ut R (trukket ++ [te 4 8 none (krev [(1, 90)] [vs2])])).krav == none
++#guard faller { kravKreverForholdet := false } fun R => (ut R (godtattInnsigelse ++ [te 4 8 none (krev [(1, 90)])])).krav == none
+ -- H3
+ #guard faller { nyttKravErUbesvart := false } fun R => (ut R (e39 ++ [te 3 14 none (krev [(1, 500)])])).svar == none
+ -- kravposten_forsvinner_ikke
+@@ -49,16 +49,15 @@
+ #guard faller { frafalletStaar := false } fun R => su R (e32 ++ [bh 4 9 frafall, te 5 11 paal]) == 100
+ -- bare_avslaget_fra_foer
+ #guard faller { bareAvslagetFraFoer := false } fun R => avv R (foerNyVersjon (forSent322 .godkjent)) 3
+--- paaberopelsen_kan_trekkes
+-#guard faller { avsluttetKanTrekkes := false } fun R => !avv R (godtattAvslag ++ [te 5 10 (some .trekker)]) 4
++-- stengt_er_endelig
++#guard faller { avslutningenStenger := false } fun R => avsluttet R (kj R (godtattAvslag ++ [te 5 10 paab]))
++#guard faller { avslutningenStenger := false } fun R => avsluttet R (kj R (trukket ++ [te 4 8 paab]))
+ -- datoen_endres_ikke
+ #guard faller { datoenKorrigeresForSeg := false } fun R => avv R (e11.take 1 ++ [te 2 8 (paal 3)]) 1
+ -- OV-U150 punkt 7: en stengt sak tar imot en rettet dato
+ #guard faller { stengtTarDatoer := false } fun R => !avv R (stengt ++ [retter13 5 8 3]) 4
+ -- MM-U59 punkt 10: brevet som korrigerer dagen, sier ikke noe annet
+ #guard faller { korrigeringenErEgetBrev := false } fun R => su R (godkjent300 ++ [te 4 7 (some (.korrigererDatoen 2)) (krev [(1, 350)])]) == 300
+--- bh_kan_spoerre_paa_nytt
+-#guard faller { kanSpoerrePaaNytt := false } fun R => !avv R (paaNytt ++ [spoer 6 8]) 5
+ -- tilbud_gir_ikke_sammenfall
+ #guard faller { tilbudGirIkkeSammenfall := false } fun R =>
+   (ut R (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none godta])).avklart == some [(2, .sum 300)]
+@@ -110,8 +109,6 @@
+ #guard faller { opplysningenStaar := false } fun R => !avv R (tolv ++ [bh 6 22 none none (sent .p33_6_1 4 12)]) 5
+ -- vernet_registreres_ikke
+ #guard faller { vernetFoelgerDagene := false } fun R => !(kj R (utenAvgrensning.take 5)).innsagt.contains svaret10
+--- nytt_avslag_aapner_ikke
+-#guard faller { nyttAvslagAapnerIkke := false } fun R => avsluttet R (kj R (godtattAvslag ++ [bh 5 11 avslag]))
+ -- godtatt_innsigelse_lukker_ikke
+ #guard faller { subsidiaerGodkjenningHolderAapen := false } fun R => !avsluttet R (kj R godtattInnsigelse)
+ -- aldri_et_beloep, innsigelsen_begrenser
+@@ -161,8 +158,6 @@
+ -- `Kjerne.sendt`: TE kan bare vise til et brev som er sendt. (`Kjerne.varslet` avgjør bare om BH kan svare på varselet alene, og det
+ -- endrer aldri utfallet.)
+ #guard maaHuskes varslet [te 1 1 paab] [te 3 9 none (krev [(1, 500)] [vs2])]
+--- `Kjerne.grunn`: Etter et trekk kan TE bare påberope det samme forholdet på nytt (VS-U45)
+-#guard maaHuskes [te 1 1 paab, te 2 3 (some .trekker)] [te 1 1 paal, te 2 3 (some .trekker)] [te 3 5 paab]
+ -- `Kjerne.kravdato` og `Kjerne.paaberoptDato`: TE kan ikke bytte til et varsel som er sendt etter kravet eller påberopelsen (P17)
+ #guard maaHuskes [te 1 1 paab, te 2 5 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false⟩] []))]
+   [te 1 1 paab, te 2 8 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false⟩] []))] [te 3 9 none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 1, 1, 0⟩, ⟨.p34_1_2, .dokument 1, 7, 0⟩)]))]
+@@ -172,8 +167,6 @@
+ -- aldri utfallet.
+ #guard gyldig fasit (kj fasit (e47 ++ [bh 4 21 none (forSentEller 400), te 5 22 none (some .trekker)])) ⟨6, 23, .bh none ⟨none, none⟩ [(vs2, false)] false, []⟩ &&
+   !gyldig fasit (kj fasit (e47 ++ [bh 4 21 none (tall [400]), te 5 22 none (some .trekker)])) ⟨6, 23, .bh none ⟨none, none⟩ [(vs2, false)] false, []⟩
+--- `Kjerne.varsletSiden`: Et varsel holder saken åpen (OV-U147)
+-#guard maaHuskes (trukket ++ [te 4 8 none none none [.p33_4]]) trukket []
+ -- `Kjerne.begynt`: En trukket sak er avsluttet, og en ny sak er ikke begynt (S44 A)
+ #guard maaHuskes [te 1 1 paab, te 2 3 (some .trekker)] [] []
+ 
+@@ -187,7 +180,7 @@
+ #guard finnerFeil { nyttKravErUbesvart := false }
+ #guard finnerFeil { nyttSvarMaaGodtas := false } 4
+ #guard finnerFeil { kraveneFallerBort := false }
+-#guard finnerFeil { nyttAvslagAapnerIkke := false } 4
++#guard finnerFeil { avslutningenStenger := false }
+ #guard finnerFeil { subsidiaerGodkjenningHolderAapen := false }
+ #guard finnerFeil { ikkeMerEnnKravet := false }
+ #guard finnerFeil { fullGodkjenningErSammenfall := false }
+--- Tilfeldig.lean
++++ Tilfeldig.lean
+@@ -120,7 +120,7 @@
+     return some (← k.mapM fun p => helt K s p hindret)
+ 
+ def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
+-  let g := K.grunn.getD (← velg [.paaleggFraByggherren, .sviktEllerAnnet, .paaleggFraByggherren, .sviktEllerAnnet, .lovEllerGebyr])
++  let g := ((K.forhold.paaberopt.map (·.grunn)).getD : Grunn → Grunn) (← velg [.paaleggFraByggherren, .sviktEllerAnnet, .paaleggFraByggherren, .sviktEllerAnnet, .lovEllerGebyr])
+   let paaberop : T OmForholdet := do
+     let g ← if ← sjanse 3 then velg [.samordning, .sviktEllerAnnet] else pure g
+     let v ← varsel K nr dato .p32_2

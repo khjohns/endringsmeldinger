@@ -1,0 +1,46 @@
+--- Modell.lean
++++ Modell.lean
+@@ -120,6 +120,12 @@
+   varselFoerKravet : Bool := true
+   /-- L11: bare en endringsordre endrer fristen -/
+   bareOrdrenEndrerFristen : Bool := true
++  /-- B og C: trekket av påberopelsen avslutter saken som en endringsordre -/
++  trekketStenger : Bool := false
++  /-- B: det godtatte avslaget avslutter saken som en endringsordre -/
++  avslagetStenger : Bool := false
++  /-- D: en påberopelse i en avsluttet sak begynner en ny runde, med ingenting fra den forrige -/
++  nyRunde : Bool := false
+ 
+ def fasit : Regler := {}
+ 
+@@ -857,8 +863,12 @@
+   | .bh .. => false
+ 
+ /-- En stengt sak tar bare imot rettinger av datoer (OV-U150 punkt 7). Dokumentene er uansett uten virkning. -/
++def erStengt (R : Regler) (K : Kjerne) : Bool :=
++  (R.ordrenStenger && K.ordre.isSome) || (avsluttet R K &&
++    ((R.trekketStenger && K.forhold.paaberopt.isNone) || (R.avslagetStenger && K.forhold.paaberopt.isSome)))
++
+ def gyldig (R : Regler) (K : Kjerne) (b : Brev) : Bool :=
+-  (!(R.ordrenStenger && K.ordre.isSome) || (R.stengtTarDatoer && b.innhold.retterBareDatoer)) && (!R.ugyldigAvvises ||
++  (!erStengt R K || (R.stengtTarDatoer && b.innhold.retterBareDatoer)) && (!R.ugyldigAvvises ||
+   match b.innhold with
+   | .te o om vs begr =>
+     let K' := { K with forhold := K.forhold.etterTe o, spor := .lag (sporEtterForholdet R K o) }
+@@ -877,8 +887,14 @@
+ 
+ /-! ## Én hendelse til -/
+ 
+-def stegBrev (R : Regler) (s : Sak) (b : Brev) : Sak :=
+-  if gyldig R s.kjerne b then { s with kjerne := virkning R s.kjerne b, brevene := s.brevene ++ [b] } else s
++/-- D: runden begynner på nytt når TE påberoper forholdet i en avsluttet sak. -/
++def runden (R : Regler) (s : Sak) (b : Brev) : Sak := match b.innhold with
++  | .te (some (.paaberoper _)) .. => if R.nyRunde && avsluttet R s.kjerne && s.kjerne.ordre.isNone then { s with kjerne := {} } else s
++  | _ => s
++
++def stegBrev (R : Regler) (s' : Sak) (b : Brev) : Sak :=
++  let s := runden R s' b
++  if gyldig R s.kjerne b then { s with kjerne := virkning R s.kjerne b, brevene := s.brevene ++ [b] } else s'
+ 
+ /-- Hver frist står høyst én gang i endringsordren. At den svarer på hvert krav som står (EO-U49 punkt 69), kontrollerer skjemaet før
+ den sendes. -/
