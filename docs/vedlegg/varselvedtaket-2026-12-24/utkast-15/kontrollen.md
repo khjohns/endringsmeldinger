@@ -7,7 +7,7 @@
 | | Tegn i alt | Punkter |
 | --- | --- | --- |
 | Utkast 14 | 17 994 | 25 og åtte rader |
-| Utkast 15 | @LEN@ | 18 og åtte rader |
+| Utkast 15 | 11 928 | 18 og åtte rader |
 
 De fire vedtakene som erstattes, er om lag 165 000 tegn med tilleggene.
 
@@ -20,12 +20,14 @@ Forløpene og fasiten ble pushet før teksten ble prøvd (`0f1e685`), og de nye 
 | 1, `120f9fe` | A (Claude) | 41 | 0 | 7 | 5 |
 | 1 | B (Claude) | 41 | 1 (N13 b) | 9 | 5 |
 | 2, `0bc7006` | C (Claude) | 48 | 1 (N13 b) | 8 | 3 |
-@CODEX@
+| 2 | D (Codex gpt-6.3-astra) | 48 | Ikke rettet mot fasiten ennå | – | – |
 
 Utkast 14 hadde 0–1 feil, 8–13 usikre av 59–73 forløp og 5–6 motstrider i de fulle rundene. Forløpene er ikke de samme, så tallene kan bare sammenlignes grovt.
 
 - **N13 b:** B og C svarte at totalentreprenøren ikke trenger å godta når byggherren frafaller innsigelsen. Punkt 12 sier det nå uttrykkelig.
 - Alle de usikre stedene hos C er rettet etterpå, i «Felles» og punkt 2, 7, 10, 12, 13, 15 og 17 og under tabellen. **De rettede setningene er ikke prøvd på en ny Claude-leser.**
+
+Svarene fra Codex står i [8067627016](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067627016) og [8067627216](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067627216).
 
 **Svakheten:** Den samme økta skrev forløpene, fasiten og teksten, og rettet svarene.
 
