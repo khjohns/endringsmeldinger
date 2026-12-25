@@ -13718,7 +13718,7 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
 ##### <a id="samlevedtak-dokumentene-og-varslene"></a>Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen
 
 Vedtak 1 er OV-U150, og vedtak 2 er VS-U146. «Felles for vedtakene» gjelder begge. Oppdragsgiver har godkjent
-teksten i utkast 15, setningene fra svar 52 A og 54 A i punkt 15 og setningene fra svar 57 A i «V4 og V3» (#3462). [Tabellene og formelen](../vedtaksregister/varslene-2026-12-25/tabeller.md),
+teksten i utkast 15, setningen fra svar 52 A i punkt 15 og setningene fra svar 57 A i «V4 og V3» (#3462). Setningene om justerte enhetspriser i punkt 15 er skrevet etter svar 56 a B (VS-U148), og oppdragsgiver har ikke sett dem. [Tabellene og formelen](../vedtaksregister/varslene-2026-12-25/tabeller.md),
 [tegningene](../vedtaksregister/varslene-2026-12-25/tegninger/README.md) og [fasiten](../vedtaksregister/varslene-2026-12-25/fasit.md) viser tilfellene, og [koblingstabellen](../vedtaksregister/varslene-2026-12-25/kobling.md)
 viser kilden for hvert punkt. [Designet](../vedtaksregister/varslene-2026-12-25/design.md) står for seg. Teksten her gjelder ved motstrid.
 
@@ -13783,7 +13783,7 @@ viser kilden for hvert punkt. [Designet](../vedtaksregister/varslene-2026-12-25/
 
     *Eksempel:* 0 dager hvis varselet kom for sent, 6 hvis bare dagene kom for sent, og ellers 14.
 
-    Innsigelsene etter V1 og V8 gir ikke egne beløp. For regningsarbeid godkjenner eller avslår byggherren oppgjørsformen, ikke et beløp. Et overslag er bare en opplysning. For justerte enhetspriser oppgir byggherren et beløp bare for tilfellet der innsigelsen fører fram. Ellers sier de om de godkjenner at enhetsprisene justeres. En konkret innvending skriver de i begrunnelsen.
+    Innsigelsene etter V1 og V8 gir ikke egne beløp. For regningsarbeid godkjenner eller avslår byggherren oppgjørsformen, ikke et beløp. Et overslag er bare en opplysning. For justerte enhetspriser godkjenner eller avslår byggherren oppgjørsformen, ikke et beløp. Et anslag er bare en opplysning. Fører innsigelsen etter V7 fram, justeres enhetsprisene bare slik byggherren måtte forstå. Fører innsigelsen etter V6 fram, gjelder oppgjørsformen ikke utgiftene som alt er påløpt. En konkret innvending skriver de i begrunnelsen.
 
 16. **Byggherren svarer på varslene i det samme svaret som på kravet eller påberopelsen.** De kan bare svare på et varsel for seg så lenge ikke noe krav eller noen påberopelse som står, bygger på det. Et slikt svar erstatter bare det forrige svaret på det samme varselet. Vil byggherren si fra om varselet før de har vurdert kravet, gjør de det i et innlegg (punkt 13). Har byggherren ingen innsigelse mot varselet, og har de ikke hatt det i et brev i saken før, sier brevet ikke noe om varselet. Da kan de heller ikke svare bare på det, unntatt etter V7.
 
@@ -13886,7 +13886,7 @@ Tallene i «Grunnen» er punktene over, og «V» er raden i tabellen over varsle
 | OV-U99 | – | Registreringen med virkning, det senere valget og endringsordren som svar faller | 1 og 7 |
 | OV-U115 | 14 | Et varsel som et krav bygger på, besvares sammen med kravet | 16 |
 | OV-U115 | 21 | Utvidet med M2 | M2 |
-| OV-U115 | 23 | Innsigelsen gjelder kravpostene som bygger på varselet, også etter punkt 34.1.2. Beløpet for justerte enhetspriser følger punkt 15 | 15 |
+| OV-U115 | 23 | Innsigelsen gjelder kravpostene som bygger på varselet, også etter punkt 34.1.2. Det subsidiære beløpet etter en innsigelse mot varselet etter punkt 34.3.3 faller (VS-U148) | 15 |
 | OV-U115 | 25 | Merknaden etter punkt 34.4 hindrer ikke sammenfall. Har totalentreprenøren godtatt et svar på det samme kravet før, må de godta det nye | 12 og V8 |
 | OV-U125 | – | Et krav er ikke uten varsel når kravet eller et dokument sier noe annet | 4 |
 | OV-U135 | – | Nye utgifter etter punkt 34.1.3 kan varsles for seg, og et feil varsel byttes i et kort brev | 11 og V6 |
@@ -20087,7 +20087,7 @@ forhold = [
     { art = "endrer", vedtak = "vs-u95" },
 ]
 folge = '''
-Teksten står under tabellen, i [Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen](#samlevedtak-dokumentene-og-varslene). «Vedtak 2» der er denne posten. **Reglene i postene OV-U150 og VS-U146 samler, gjelder ikke lenger ved siden av teksten.** Postene er samlet og ikke opphevet i registeret fordi koden, bevis-sakene og brukerforløpene viser til dem. Forholdet blir «opphever» når henvisningene er skrevet om (#3498), som bestilt for VS-U137 i #3294. «Endret innhold i vedtakene som blir stående» i samme tekst gjelder begge vedtakene. Svarene på spørsmål 53 a, 53 b og 55 er ført i KA-U94, KA-U95 og KA-U96, og fristen i EO-U77. **Satt inn etter godkjenningen:** de to setningene fra 52 A og 54 A i punkt 15, og svaret på 57 (VS-U147) i «V4 og V3». **Flyttet, og ikke med i teksten oppdragsgiver godkjente:** M1–M5. **HF-U35 punkt 10 står:** Godtar totalentreprenøren innsigelsen etter punkt 32.2, og har byggherren godkjent forholdet for det tilfellet at den ikke fører fram, lukkes ikke saken, og den kan tas med i en endringsordre. Kravene i saken faller bort etter V1 og punkt 12. Lest ut av vedtakene, og ikke oppdragsgivers ord: Den subsidiære godkjenningen holder saken åpen etter OV-U147. Bygges i #3498.'''
+Teksten står under tabellen, i [Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen](#samlevedtak-dokumentene-og-varslene). «Vedtak 2» der er denne posten. **Reglene i postene OV-U150 og VS-U146 samler, gjelder ikke lenger ved siden av teksten.** Postene er samlet og ikke opphevet i registeret fordi koden, bevis-sakene og brukerforløpene viser til dem. Forholdet blir «opphever» når henvisningene er skrevet om (#3498), som bestilt for VS-U137 i #3294. «Endret innhold i vedtakene som blir stående» i samme tekst gjelder begge vedtakene. Svarene på spørsmål 53 a, 53 b og 55 er ført i KA-U94, KA-U95 og KA-U96, og fristen i EO-U77. **Satt inn etter godkjenningen:** setningen fra 52 A i punkt 15, og svaret på 57 (VS-U147) i «V4 og V3». Setningene fra 54 A er erstattet av tekst etter svaret på 56 a (VS-U148), som oppdragsgiver ikke har sett. **Flyttet, og ikke med i teksten oppdragsgiver godkjente:** M1–M5. **HF-U35 punkt 10 står:** Godtar totalentreprenøren innsigelsen etter punkt 32.2, og har byggherren godkjent forholdet for det tilfellet at den ikke fører fram, lukkes ikke saken, og den kan tas med i en endringsordre. Kravene i saken faller bort etter V1 og punkt 12. Lest ut av vedtakene, og ikke oppdragsgivers ord: Den subsidiære godkjenningen holder saken åpen etter OV-U147. Bygges i #3498.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja, 52 A, 54 A"
@@ -20148,6 +20148,36 @@ navn = "C"
 tekst = '''
 Løsningen sperrer aldri innsigelsen. Skjemaet sier at dagene ble gitt som svar på forespørselen, og at innsigelsen da er avskåret etter punkt 33.6.2. Partene avgjør om den fører fram.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U148"
+dato = 2026-12-25
+hvem = "oppdragsgiver"
+kilde = ["#3462"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 56 a, ordrett ([8072338609](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609)): «Skal byggherren oppgi et beløp for justerte enhetspriser når varselet kom for sent?» Det fulgte opp spørsmål 56, om hva byggherren oppgir når bare én av to grunner til å justere enhetsprisene ble varslet for sent. Svaret på det, ordrett: «56 slik det er i dag er vel at anslag enten fra regningsarbeid eller enhetspriser aldri godkjennes - de er til info. Oppgjørsmetoden godkjennes.»'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 25.12, ordrett: «56a B. Faktisk justering oppgis kun vis løsningen senere støtter at de faktiske enhetspriser oppgis» ([8072423523](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072423523)).'''
+forhold = [
+    { art = "endrer", vedtak = "vs-u146" },
+    { art = "endrer", vedtak = "ov-u115" },
+]
+folge = '''
+**Svaret snevrer inn B:** Byggherren beskriver ikke justeringen i et eget felt, så «og beskriver justeringen, for eksempel «1 100 kr per tonn»» gjelder ikke nå. Endrer 54 A i VS-U146: Byggherren oppgir ikke et beløp for justerte enhetspriser i noe tilfelle, heller ikke for en del av kravposten. Punkt 15 er skrevet om etter svaret, og **oppdragsgiver har ikke sett den nye teksten.** Endrer OV-U115 punkt 23: Det subsidiære beløpet etter en innsigelse mot varselet etter punkt 34.3.3 faller. OV-U115 punkt 5 står. **Lest ut av svaret, og ikke oppdragsgivers ord:** Byggherren kan forklare justeringen i begrunnelsen, som løsningen ikke leser. VS-U136 står, så enhetsprisen totalentreprenøren oppgir, er en opplysning. Bygger kravposten på flere varsler etter punkt 34.3.3, sier byggherren hvilke av dem begrensningen gjelder. Bygges i #3498.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja, for det tilfellet at innsigelsen fører fram: «20 000 kr». Er bare noe av kravposten varslet for sent, gjelder beløpet den delen.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+anbefalt = true
+tekst = '''
+Nei, aldri et beløp. Byggherren godkjenner eller avslår at enhetsprisene justeres. Har de en innsigelse, sier de at prisene bare justeres slik de måtte forstå, og beskriver justeringen, for eksempel «1 100 kr per tonn». Løsningen regner ikke med den. Det samme gjelder når varselet etter punkt 34.1.3 kom for sent: Oppgjørsformen gjelder da ikke de påløpte utgiftene.'''
 
 [[gruppe]]
 tittel = "Endringsordre og forsering"

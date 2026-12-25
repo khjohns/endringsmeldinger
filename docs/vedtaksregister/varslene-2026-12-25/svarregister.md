@@ -4,7 +4,7 @@ Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 
 
 Numrene 1–57 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**116 poster:** gjelder: 77, gjelder delvis: 18, erstattet: 17, uklart: 3, føring/bestilling: 1.
+**117 poster:** gjelder: 77, gjelder delvis: 19, erstattet: 18, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1085,7 +1085,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): tre tall, og det fjerde tilfellet i begrunnelsen / B: fire tall
 - **Ordrett:** «tre tall». Først: «Kan slike særskilte krav naturlig og logisk kan anvende enhetspriser? Er det ikke fire tall hvis ingen av BHs innsigelser fører frem?»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Utfyller 45.
+- **Status:** gjelder delvis. Utfyller 45. Eksempelet med justerte enhetspriser er endret av 56 a.
 - **Regelen:** BH oppgir ett tall for hver innsigelse og ett hvis ingen fører fram. Tilfellet der bare den første fører fram, skrives i begrunnelsen.
 
 ## 52
@@ -1125,7 +1125,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt), som i dag: bare for tilfellet der innsigelsen fører fram / B: i alle tilfellene / C: aldri
 - **Ordrett:** «54 A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Presiserer 51 for enhetspriser.
+- **Status:** erstattet av 56 a.
 - **Regelen:** For justerte enhetspriser oppgir BH et beløp bare når innsigelsen fører fram. Ellers sier de om de godkjenner at prisene justeres.
 
 ## 55
@@ -1145,8 +1145,18 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A: ett beløp for hele kravposten / B (anbefalt): et beløp bare for den delen som ble varslet for sent
 - **Ordrett:** «56 slik det er i dag er vel at anslag enten fra regningsarbeid eller enhetspriser aldri godkjennes - de er til info. Oppgjørsmetoden godkjennes.»
 - **Begrunnelse eller forbehold:** –
-- **Status:** uklart. A er utelukket. Svaret kan også bety at BH aldri oppgir et beløp for justerte enhetspriser, og det ville endre 54. 56 a er stilt i [samme kommentar](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609).
-- **Regelen:** Et anslag godkjennes aldri. Resten venter på 56 a.
+- **Status:** gjelder. A og B er forkastet. Bekreftet av 56 a.
+- **Regelen:** Et anslag godkjennes aldri. BH godkjenner eller avslår oppgjørsformen.
+
+## 56 a
+
+- **Svaret:** [8072423523](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072423523) · **Spørsmålet:** [8072338609](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609)
+- **Spørsmål:** Skal BH oppgi et beløp for justerte enhetspriser når varselet kom for sent?
+- **Alternativer:** A, som i 54 A: ja, for tilfellet der innsigelsen fører fram / B (anbefalt): nei, aldri. BH sier at prisene bare justeres slik de måtte forstå, og beskriver justeringen
+- **Ordrett:** «56a B. Faktisk justering oppgis kun vis løsningen senere støtter at de faktiske enhetspriser oppgis»
+- **Begrunnelse eller forbehold:** Justeringen oppgis først hvis løsningen senere støtter de faktiske enhetsprisene.
+- **Status:** gjelder. Erstatter 54. Endrer eksempelet i 51 og OV-U115 punkt 23.
+- **Regelen:** BH oppgir aldri et beløp for justerte enhetspriser, og heller ikke justeringen i et eget felt.
 
 ## 57
 

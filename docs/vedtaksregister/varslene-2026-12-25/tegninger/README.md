@@ -8,7 +8,7 @@
 | [Det som gjelder på tvers](paa-tvers.png) | Innsigelsen er en del av svaret (39 A), et dokument endrer ikke utfallet (38 A), og ordlyden om fristen er design (R14) |
 | [7a. Alle varslene](7a-alle-varslene.svg) | Svaret på forespørselen (33.6.2) manglet og er lagt til. Totalentreprenøren sier selv når et varsel også brukes etter 34.1.2 (L5). Raden om kravposten er ny (R7) |
 | [7c. Innsigelsen når noe endres](7c-innsigelsen.svg) | Skrevet om. Den gamle sa at innsigelsen følger varselet (39 A, 38 A) |
-| [1. Justerte enhetspriser](1-enhetspriser.svg) | «Løsningen i dag» er tatt ut. Den viser grunnen, varselet, kravposten og svaret |
+| [1. Justerte enhetspriser](1-enhetspriser.svg) | «Løsningen i dag» er tatt ut. Den viser grunnen, varselet, kravposten og svaret. Svaret har ikke noe beløp (svar 56 a B) |
 | [0. Forholdet](0-forholdet.svg) | Avsnittet «Løsningen i dag» er tatt ut. Viser det subsidiære svaret og følgen når byggherren svarer for sent |
 | [2. Regningsarbeid](2-regningsarbeid.svg) | «Løsningen i dag» er tatt ut. Innsigelsen er en merknad og hindrer ikke sammenfall (24-3, 24-10f), og ordet er «sammenfall» (24-12.2) |
 | [3. Vederlagsjusteringen](3-vederlagsjustering.svg) | «Løsningen i dag» er tatt ut. Viser tilbudet, og at varselet står når en kravpost trekkes |
@@ -24,7 +24,7 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | Tegningen | Regelen | Hvor den står nå |
 | --- | --- | --- |
 | Leddene | Forholdet, varslene, særskilt varsel, forespørselen og dagene | V1–V8, 9 og 15 |
-| Leddene | Oppgjørsformen uten et beløp | 15 og OV-U115 punkt 25. For justerte enhetspriser har bare tilfellet der innsigelsen fører fram, et beløp (svar 54 A) |
+| Leddene | Oppgjørsformen uten et beløp | 15 og OV-U115 punkt 25. Justerte enhetspriser har heller ikke et beløp (svar 56 a B) |
 | Leddene | Ble arbeidet hindret (33.1) | 15 og VS-U88 punkt 16 og 17. Hindringen står mellom V4 og V3 i rekkefølgen (svar 52 A) |
 | Leddene | Tidligere varslede forhold (33.5), force majeure (33.3), forsering (33.8) | Utenfor de to vedtakene |
 | På tvers og 6c | Svarplikten etter 32.3, 33.7 og 34.3.3 | 6, 18 og «V7». Løsningen avgjør ikke hva taushet fører til |
