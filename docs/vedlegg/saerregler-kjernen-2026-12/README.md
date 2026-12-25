@@ -140,16 +140,16 @@ Dette må rettes før koden brukes videre. «Kjørt» er prøvd i prøven, reste
 
 De kjente feilene står i radene med «Feil i dag» og i [kartleggingen](https://github.com/khjohns/endringsmeldinger/blob/claude/maalbilde-kjernen-3498/docs/vedlegg/maalbilde-kjernen-2026-12/kartleggingen.md). Disse er nye:
 
-| Raden | Feilen | Kontrollert |
-| --- | --- | --- |
-| VK-34 | Bestrider saken både et fradrag med beløp og et avslag eller et fradrag uten beløp, avvises fast sum også for kravposten mot fradraget med beløp | Lest |
-| FT-97 | Skal 10 dager i en endringsordre bli 14, viser fristskjemaet datoen med 24 | Lest |
-| VT-38 | Har byggherren svart at posten skal bli 0 kr, sier linjen «avslått» | Kjørt mot funksjonen |
-| KO-44 | En begrunnelse etter punkt 33.6.2 med bare mellomrom tas imot | Kjørt |
-| SK-61 | Et tegn PDF-en ikke kan vise, i prosjektnavnet, et personnavn eller en organisasjon, stopper leveringen etter at brevet er sendt | Lest |
-| D1-108 | Basen kjenner ikke arten for en bestridelse, så retting av serveren (#3506) er ikke nok | Lest |
-| EB-96 | Trekker totalentreprenøren fristkravet mot en post og krever på nytt, tas kravet imot, men posten regnes ikke som bestridt | Lest |
-| SL-36 | En endringsordresak får topictypen «Krav om endringsordre». KT-U12 sier at sakstypen står i typen | Lest |
+| Raden | Feilen | Kontrollert | Issuet |
+| --- | --- | --- | --- |
+| VK-34 | Bestrider saken både et fradrag med beløp og et avslag eller et fradrag uten beløp, avvises fast sum også for kravposten mot fradraget med beløp | Lest | #3325 |
+| FT-97 | Skal 10 dager i en endringsordre bli 14, viser fristskjemaet datoen med 24 | Lest | #3513 |
+| VT-38 | Har byggherren svart at posten skal bli 0 kr, sier linjen «avslått» | Kjørt mot funksjonen | #3513 |
+| KO-44 | En begrunnelse etter punkt 33.6.2 med bare mellomrom tas imot | Kjørt | #3513 |
+| SK-61 | Et tegn PDF-en ikke kan vise, i prosjektnavnet, et personnavn eller en organisasjon, stopper leveringen etter at brevet er sendt | Lest | #3511 |
+| D1-108 | Basen kjenner ikke arten for en bestridelse, så retting av serveren (#3506) er ikke nok | Lest | #3506 |
+| EB-96 | Trekker totalentreprenøren fristkravet mot en post og krever på nytt, tas kravet imot, men posten regnes ikke som bestridt | Lest | #3325 |
+| SL-36 | En endringsordresak får topictypen «Krav om endringsordre». KT-U12 sier at sakstypen står i typen | Lest | #3512 |
 
 ## Til vedtaksregisteret
 
