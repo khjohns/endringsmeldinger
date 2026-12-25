@@ -104,3 +104,4 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Frafallet av pålegget står alene i svaret, og bare når pålegget er byggherrens eget | GR-U41 punkt 1 og 2 | `svaretOmForholdetKanSendes`, `Grunn.kanFrafalles` |
 | Sammenfallet er betinget til forholdet er avklart | KA-U88 punkt 12 | `Kjerne.avklart` |
 | Det avviste når et avslag er godtatt eller påberopelsen er trukket | OV-U144, OV-U146 | `fallerBort`, `Forhold.etterBh`. **R:** I modellen åpner også et nytt avslag saken (valg V10). Følge i OV-U147 sier at det ikke gjør det |
+| Saken når innsigelsen etter V1 er godtatt, og forholdet ellers er godkjent | HF-U35 punkt 10 (svar 6 B), V1 og punkt 12 | **Må kontrolleres i modellen:** Kravene faller bort, men saken er åpen og kan tas med i en endringsordre (SU-34 og GP-27a) |

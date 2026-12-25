@@ -47,9 +47,9 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-31 | Ikke svart | – | – | Ubesvart | 12 |
 | SU-32 | Godkjenner | Nei | – | Avklart med en gang | 12 |
 | SU-33 | Godkjenner hvis innsigelsen ikke fører fram | Ja | – | Ikke avklart | 12 |
-| SU-34 | Som SU-33 | Ja | Totalentreprenøren godtar svaret | Retten til å påberope endringen er tapt, og kravene i saken faller bort | 12 og V1 |
+| SU-34 | Som SU-33 | Ja | Totalentreprenøren godtar svaret | Retten til å påberope endringen er tapt, og kravene i saken faller bort. Saken er fortsatt åpen og kan tas med i en endringsordre. At den også er åpen etter OV-U147, er en lesning | 12 og V1, **HF-U35 punkt 10** |
 | SU-35 | Avslår | Nei | – | Ikke avklart | 12 |
-| SU-36 | Avslår | Ja eller nei | Totalentreprenøren godtar avslaget | Kravene i saken faller bort | 12 |
+| SU-36 | Avslår | Ja eller nei | Totalentreprenøren godtar avslaget | Kravene i saken faller bort, og saken er avsluttet | 12, **OV-U144 punkt 2**, **HF-U37** |
 | SU-37 | Avslo en tidligere versjon av påberopelsen | Ja eller nei | Totalentreprenøren godtar det siste avslaget | Som SU-36 | 12 |
 | SU-38 | Frafaller pålegget | Nei | – | Avklart med en gang. Beløpene står til byggherren svarer på nytt | 12 og 19 |
 | SU-39 | Godkjenner forholdet eller frafaller pålegget, etter at totalentreprenøren godtok avslaget | Nei | – | Saken er åpen igjen uten en ny påberopelse. Kravene må sendes på nytt | **OV-U146 punkt 2**, **OV-U147** |
@@ -70,7 +70,7 @@ Teksten sier ikke selv at sammenfallet er betinget. Radene er fylt fra vedtakene
 | --- | --- | --- | --- | --- |
 | SU-51 | Ubesvart uten et frafall som står, avslått, eller godkjent med en innsigelse | Ja | Sammenfallet er betinget til forholdet er avklart | **KA-U88 punkt 12** |
 | SU-52 | Godkjent uten en innsigelse, eller frafalt | Ja | Sammenfallet er ikke lenger betinget | **KA-U88 punkt 12**, 19 |
-| SU-53 | Avslaget er godtatt, eller påberopelsen er trukket | – | Kravet er falt bort | 12, **OV-U144 punkt 2** |
+| SU-53 | Avslaget eller innsigelsen etter V1 er godtatt, eller påberopelsen er trukket | – | Kravet er falt bort | 12 og V1, **OV-U144 punkt 2** |
 | SU-54 | Avklart | Ja, om dager | Dagene vises. Fristen løsningen regner med, endres først når endringsordren er sendt | 7 |
 
 ## <a id="regnetabellen"></a>Hva svaret på en kravpost sier
@@ -164,10 +164,10 @@ stateDiagram-v2
     Besvart --> Trukket: GP-10 TE trekker kravet
     Sammenfall --> Trukket: GP-10 TE trekker kravet
     Trukket --> Ubesvart: GP-02 TE krever
-    Ubesvart --> FaltBort: GP-27 eller GP-28
-    Besvart --> FaltBort: GP-27 eller GP-28
-    Sammenfall --> FaltBort: GP-27 eller GP-28
-    FaltBort --> Ubesvart: GP-02 TE krever på nytt når saken er åpen igjen
+    Ubesvart --> FaltBort: GP-27, GP-27a eller GP-28
+    Besvart --> FaltBort: GP-27, GP-27a eller GP-28
+    Sammenfall --> FaltBort: GP-27, GP-27a eller GP-28
+    FaltBort --> Ubesvart: GP-02 TE krever på nytt når saken er åpen
     Trukket --> Stengt: GP-11 endringsordre
     Varslet --> Stengt: GP-11 endringsordre
     Ubesvart --> Stengt: GP-11 endringsordre
@@ -181,7 +181,8 @@ stateDiagram-v2
 stateDiagram-v2
     [*] --> Paaberopt: GP-21 TE påberoper
     Paaberopt --> Godkjent: GP-22 BH godkjenner
-    Paaberopt --> Avslaatt: GP-23 BH avslår, eller sier at varselet kom for sent
+    Paaberopt --> Avslaatt: GP-23 BH avslår, med eller uten innsigelsen etter V1
+    Paaberopt --> GodkjentSubsidiaert: GP-23a BH sier at varselet kom for sent, og godkjenner ellers
     Paaberopt --> Frafalt: GP-24 BH frafaller pålegget
     Avslaatt --> Avslaatt: GP-25 BH svarer på nytt
     Avslaatt --> Godkjent: GP-25 BH svarer på nytt
@@ -194,6 +195,22 @@ stateDiagram-v2
     Frafalt --> Frafalt: GP-26 TE sender en ny versjon
     Avslaatt --> Paaberopt: GP-26 TE sender en ny versjon
     Godkjent --> Paaberopt: GP-26 TE sender en ny versjon
+    Avslaatt --> GodkjentSubsidiaert: GP-25 BH svarer på nytt
+    Godkjent --> GodkjentSubsidiaert: GP-25 BH svarer på nytt
+    Frafalt --> GodkjentSubsidiaert: GP-25 BH svarer på nytt
+    GodkjentSubsidiaert --> GodkjentSubsidiaert: GP-25 BH svarer på nytt
+    GodkjentSubsidiaert --> Avslaatt: GP-25 BH svarer på nytt
+    GodkjentSubsidiaert --> Godkjent: GP-25 BH svarer på nytt
+    GodkjentSubsidiaert --> Frafalt: GP-25 BH svarer på nytt
+    GodkjentSubsidiaert --> Paaberopt: GP-26 TE sender en ny versjon
+    GodkjentSubsidiaert --> Avsluttet: GP-28 TE trekker påberopelsen
+    GodkjentSubsidiaert --> InnsigelsenGodtatt: GP-27a TE godtar svaret
+    InnsigelsenGodtatt --> Avsluttet: GP-28 TE trekker påberopelsen
+    InnsigelsenGodtatt --> Avslaatt: GP-25 BH svarer på nytt
+    InnsigelsenGodtatt --> Godkjent: GP-25 BH svarer på nytt
+    InnsigelsenGodtatt --> GodkjentSubsidiaert: GP-25 BH svarer på nytt
+    InnsigelsenGodtatt --> Frafalt: GP-25 BH svarer på nytt
+    InnsigelsenGodtatt --> Paaberopt: GP-26 TE sender en ny versjon
     Avslaatt --> Avsluttet: GP-27 TE godtar avslaget
     Paaberopt --> Avsluttet: GP-27 TE godtar det siste avslaget
     Paaberopt --> Avsluttet: GP-28 TE trekker påberopelsen
@@ -210,7 +227,7 @@ stateDiagram-v2
     Frafalt --> Stengt: GP-11 endringsordre
 ```
 
-TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, «Avslaatt» er avslått, og «FaltBort» er falt bort.
+TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, «Avslaatt» er avslått, og «FaltBort» er falt bort. «GodkjentSubsidiaert» er at forholdet er godkjent hvis innsigelsen etter V1 ikke fører fram, og «InnsigelsenGodtatt» er at totalentreprenøren har godtatt det svaret. Saken er da åpen.
 
 | ID | Steget | Hvem | Det som skjer | Når en part angrer | Kilden |
 | --- | --- | --- | --- | --- | --- |
@@ -227,11 +244,13 @@ TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, «Avsla
 | GP-11 | Endringsordren | Byggherren | Stenger sakene den omfatter. En endringsordre på papir virker når den er lagt inn i skjemaet | Endringsordren rettes ikke. Er totalentreprenøren uenig, starter de en ny sak | 7, **EO-U49** |
 | GP-21 | Påberopelsen | Totalentreprenøren | Saken begynner | GP-28 | 2 og 9 |
 | GP-22 | Godkjenningen | Byggherren | Forholdet er avklart | GP-25 | 12 |
-| GP-23 | Avslaget, eller innsigelsen etter V1 | Byggherren | Svarene på vederlaget og fristen er subsidiære | GP-25 | 12, **KA-U88 punkt 12** |
+| GP-23 | Avslaget, med eller uten innsigelsen etter V1 | Byggherren | Svarene på vederlaget og fristen er subsidiære | GP-25 | 12, **KA-U88 punkt 12** |
+| GP-23a | Innsigelsen etter V1, når forholdet ellers godkjennes | Byggherren | Som GP-23 | GP-25 | 12, **KA-U88 punkt 12** |
 | GP-24 | Frafallet av pålegget | Byggherren | Beløpene står til byggherren svarer på nytt | GP-25 | 12 og 19 |
 | GP-25 | Et nytt svar på forholdet | Byggherren | Erstatter det forrige | GP-25 | 12 |
 | GP-26 | En ny versjon av påberopelsen | Totalentreprenøren | Ubesvart. Er pålegget frafalt, står frafallet | Totalentreprenøren kan fortsatt godta det siste avslaget | 12, **GR-U41 punkt 4** |
-| GP-27 | Avslaget godtas | Totalentreprenøren | Kravene i saken faller bort | GP-29 | 12 |
+| GP-27 | Avslaget godtas, også når svaret har innsigelsen etter V1 | Totalentreprenøren | Kravene i saken faller bort, og saken er avsluttet | GP-29 | 12, **OV-U144 punkt 2**, **HF-U37** |
+| GP-27a | Svaret med innsigelsen etter V1 godtas, når forholdet ellers er godkjent | Totalentreprenøren | Kravene i saken faller bort. Saken er åpen og kan tas med i en endringsordre (SU-34) | GP-25, GP-26 eller GP-28 | 12 og V1, **HF-U35 punkt 10**, **OV-U144 punkt 1** |
 | GP-28 | Trekket av påberopelsen | Totalentreprenøren | Kravene faller bort. Bare en endringsordre som omfatter saken, sperrer. Se SU-42 | GP-29 | 19 |
 | GP-29 | En ny påberopelse | Totalentreprenøren | Byggherren svarer som i en ny sak. Kravene må sendes på nytt, og varslene kan brukes igjen | GP-28 | 10 og 19 |
 | GP-30 | En godkjenning eller et frafall etter at avslaget er godtatt | Byggherren | Saken er åpen igjen. Kravene må sendes på nytt | GP-25 | **OV-U146 punkt 2**, **OV-U147** |
