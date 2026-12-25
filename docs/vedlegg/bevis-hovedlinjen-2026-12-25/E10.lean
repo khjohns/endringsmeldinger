@@ -86,8 +86,11 @@ theorem fra_map (q : Part) (x : Innslag V) : fra q (x.map f) = fra q x := by
 
 theorem ubesvartKrav_map (l : List (Innslag V)) :
     ubesvartKrav (l.map (Innslag.map f)) = (ubesvartKrav l).map f := by
-  simp only [ubesvartKrav, siste_map f _ _ (erKrav_map f)]
-  cases siste erKrav l with
+  have : ∀ x : Innslag V, decide ((x.map f).utsagn.art = Art.krav) = decide (x.utsagn.art = Art.krav) := by
+    intro x; obtain ⟨a, b, u, d⟩ := x; cases u <;> rfl
+  simp only [ubesvartKrav, vises, siste_map f (fun x => decide (x.utsagn.art = Art.krav))
+    (fun x => decide (x.utsagn.art = Art.krav)) this]
+  cases siste (fun x => decide (x.utsagn.art = Art.krav)) l with
   | none => rfl
   | some x => obtain ⟨a, b, u, d⟩ := x; cases u <;> rfl
 

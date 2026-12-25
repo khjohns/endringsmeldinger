@@ -18,6 +18,7 @@ variable {V : Type}
 @[simp] theorem fasit_bareEgneMerker : fasit.bareEgneMerker = true := rfl
 @[simp] theorem fasit_endringsordrenStenger : fasit.endringsordrenStenger = true := rfl
 @[simp] theorem fasit_sorteresFoerStart : fasit.sorteresFoerStart = true := rfl
+@[simp] theorem fasit_visesMedDatoen : fasit.visesMedDatoen = true := rfl
 @[simp] theorem fasit_avklaringVirker : fasit.avklaringVirker = true := rfl
 
 theorem mem_av_siste {l : List (Innslag V)} {x : Innslag V} (h : l.getLast? = some x) : x ∈ l := by
@@ -36,6 +37,7 @@ theorem steg_aapen (R : Regler) (s : Sak V) (b : Brev V) (h : s.stengt = none) :
       startet := s.startet || b.sendt
       stengt := (ordreI b).orElse (fun _ => s.stengt)
       merker := nyeMerker R s b
+      medDatoen := nyeMedDatoen R s b
       varsler := s.varsler ++ varslene b
       poster := leggTil s.poster (postene b)
       etterEndringsordren := s.etterEndringsordren } := by

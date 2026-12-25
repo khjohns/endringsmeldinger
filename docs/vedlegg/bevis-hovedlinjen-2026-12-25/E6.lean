@@ -88,4 +88,41 @@ theorem E6_feil_avsender (h : List (Brev V)) (e : Emne) : ∀ x ∈ (kjoer fasit
   obtain ⟨b, hb, h1, _, _, h2, _⟩ := linje_kilde h e x hx
   exact ⟨b, hb, h1, h2⟩
 
+theorem trukket_av (h : List (Brev V)) (p : Post) (x : Innslag V) (q : Post)
+    (hx : siste (fra .te) ((kjoer fasit h).linje (.post p)) = some x) (hu : x.utsagn = .trekker q) :
+    stilling fasit (kjoer fasit h) p = .trukket := by
+  cases hl : ((kjoer fasit h).linje (.post p)).getLast? with
+  | none => rw [List.getLast?_eq_none_iff] at hl; rw [hl] at hx; simp [siste] at hx
+  | some y =>
+    obtain ⟨b, _, _, _, _, _, he⟩ := linje_kilde h _ y (mem_av_siste hl)
+    obtain ⟨nr, t, u, f⟩ := x
+    obtain ⟨nr', t', u', f'⟩ := y
+    dsimp only at hu he
+    subst hu
+    -- er det siste fra totalentreprenøren, er det trekket
+    have hte : u'.part = .te → u' = .trekker q := by
+      intro hp
+      obtain ⟨ys, hy⟩ := List.getLast?_eq_some_iff.1 hl
+      rw [hy] at hx
+      simp only [siste, List.filter_append, List.filter_cons, fra, hp, decide_true, if_true,
+        List.filter_nil, List.getLast?_append, List.getLast?_singleton, Option.some_or,
+        Option.some.injEq, Innslag.mk.injEq] at hx
+      exact hx.2.2.1
+    simp only [stilling, hl, hx]
+    cases u' <;> simp_all [Utsagn.emne, Utsagn.part]
+
+/-- **E6, trukket krav.** Har totalentreprenøren trukket eller frafalt kravet, er det trukket uansett hva
+byggherren sender eller registrerer etterpå (U-8037954883). -/
+theorem E6_trukket (h h' : List (Brev V)) (hb : ∀ b ∈ h', b.avsender = .bh) (p : Post) (x : Innslag V)
+    (q : Post) (hx : siste (fra .te) ((kjoer fasit h).linje (.post p)) = some x)
+    (hu : x.utsagn = .trekker q) : stilling fasit (kjoer fasit (h ++ h')) p = .trukket := by
+  refine trukket_av _ p x q ?_ hu
+  induction h' using fra_slutten with
+  | tom => simpa using hx
+  | steg h' c ih =>
+    have := ih fun b hb' => hb b (by simp [hb'])
+    rw [← List.append_assoc, kjoer_sist, ← this]
+    simp only [siste]
+    rw [E6 _ c .te (by rw [hb c (by simp)]; decide)]
+
 end Hovedlinjen

@@ -63,7 +63,7 @@ theorem ukjent_ikke_eldre {a b : Tid} (hd : a.dag = b.dag) (hk : a.klokke = none
 
 /-- **E9, ukjent klokkeslett.** Er et dokument registrert med samme dag som det siste om emnet, og er et av
 klokkeslettene ukjent, går utsagnet ikke inn. Det får merket, eller så har avsenderen alt sagt noe sikkert
-nyere om det samme. Før det første brevet fra løsningen gjelder det samme for hvert utsagn i rekken fra
+nyere om det samme (da er det erstattet eller vises med datoen, E2). Før det første brevet fra løsningen gjelder det samme for hvert utsagn i rekken fra
 den dagen. -/
 theorem E9_ukjent (s : Sak V) (b : Brev V) (u : Utsagn V) (x : Innslag V) (hs : s.stengt = none)
     (hr : b.kanal = .registrert) (hu : Del.sier u ∈ b.deler) (hp : u.part = b.avsender)

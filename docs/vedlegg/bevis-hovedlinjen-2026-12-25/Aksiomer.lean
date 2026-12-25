@@ -3,6 +3,7 @@ import E8
 import E10
 import E12
 import E6
+import Proever
 
 open Hovedlinjen
 #print axioms E1
@@ -21,6 +22,7 @@ open Hovedlinjen
 #print axioms E6_vises
 #print axioms E6_merkene
 #print axioms E6_feil_avsender
+#print axioms E6_trukket
 #print axioms E7
 #print axioms E7_en_gang
 #print axioms E7_ingen
@@ -38,3 +40,39 @@ open Hovedlinjen
 #print axioms E12_rekken
 #print axioms E12_vises
 #print axioms E12_andre_poster
+-- Prøvene
+#print axioms Proever.E1_holder
+#print axioms Proever.uten_ved_siden_av
+#print axioms Proever.uten_vurdering_per_post
+#print axioms Proever.E2_holder
+#print axioms Proever.uten_merket
+#print axioms Proever.uten_alltid_merket
+#print axioms Proever.uten_datoen
+#print axioms Proever.E3_holder
+#print axioms Proever.innsigelsen_rammer_alt
+#print axioms Proever.E5_holder
+#print axioms Proever.godta_uten_svar
+#print axioms Proever.svar_paa_feil_versjon
+#print axioms Proever.E6_holder
+#print axioms Proever.andres_utsagn
+#print axioms Proever.E6m_holder
+#print axioms Proever.andres_merker
+#print axioms Proever.E7_holder
+#print axioms Proever.summen_med_forutsetninger
+#print axioms Proever.E8_holder
+#print axioms Proever.merket_blir
+#print axioms Proever.E9_holder
+#print axioms Proever.ukjent_som_nyere
+#print axioms Proever.E11_holder
+#print axioms Proever.ordren_stenger_ikke
+#print axioms Proever.E12_holder
+#print axioms Proever.uten_sortering
+#print axioms Proever.M1
+#print axioms Proever.M1_innsigelse
+#print axioms Proever.M2
+#print axioms Proever.M3
+#print axioms Proever.M4
+#print axioms Proever.M5
+#print axioms Proever.M6
+#print axioms Proever.M7
+#print axioms Proever.M8

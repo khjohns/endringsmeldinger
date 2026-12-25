@@ -48,10 +48,12 @@ inductive Regnskap (R : Regler) (h : List (Brev V)) (b : Brev V) (u : Utsagn V) 
       (hu : m.utsagn = u)
   /-- det kom etter endringsordren og vises uten virkning -/
   | etterEndringsordren (hb : b ∈ (kjoer R h).etterEndringsordren)
-  /-- avsenderen har selv sagt noe om det samme, med en senere dato eller i et senere brev fra løsningen,
-  og det er i rekken. Det gjelder aldri en innsigelse. -/
+  /-- det vises med datoen, uten merke, for avsenderen har sagt noe nyere av en annen art (R10) -/
+  | medDatoen (m) (hm : m ∈ (kjoer R h).medDatoen) (nr : m.brev = b.nr) (hu : m.utsagn = u)
+  /-- avsenderen har selv sagt noe av samme art om det samme, med en senere dato eller i et senere brev fra
+  løsningen, og det er i rekken. Det gjelder aldri en innsigelse. -/
   | erstattet (hi : u.erInnsigelse = false) (x) (hx : x ∈ (kjoer R h).linje u.emne)
-      (hp : x.utsagn.part = u.part)
+      (hp : x.utsagn.art = u.art)
       (ht : b.tid.eldre x.tid = true ∨ ∃ b', Etter h b b' ∧ b'.sendt = true ∧ x.brev = b'.nr)
   /-- avsenderen har selv vist til brevet i et senere brev, og holdt fast ved det eller frafalt det -/
   | avklart (b') (hb : Etter h b b') (ha : b'.avsender = u.part) (hd : Del.avklarer b.nr ∈ b'.deler)
@@ -122,6 +124,12 @@ theorem Regnskap.lengre {h : List (Brev V)} {b c : Brev V} {u : Utsagn V} (hb : 
   | erstattet hi x hx hp ht =>
     refine .erstattet hi x (kjoer_sist .. ▸ linje_vokser _ _ _ _ hx) hp (ht.imp id ?_)
     rintro ⟨b', e, r⟩; exact ⟨b', e.lengre, r⟩
+  | medDatoen m hm nr hu =>
+    refine .medDatoen m ?_ nr hu
+    rw [kjoer_sist]
+    unfold steg; split
+    · exact hm
+    · simp [nyeMedDatoen, hm]
   | avklart b' e ha hd => exact .avklart b' e.lengre ha hd
   | besvart p k sv hu b' e ha hd hv => exact .besvart p k sv hu b' e.lengre ha hd hv
   | merket m hm nr tid hu =>
@@ -132,20 +140,43 @@ theorem Regnskap.lengre {h : List (Brev V)} {b c : Brev V} {u : Utsagn V} (hb : 
       · exact .merket m (kjoer_sist .. ▸ h1) nr tid hu
       · obtain ⟨hp, hd⟩ := avklarer_av h1
         exact .avklart c (.ny hb) (by rw [← hp, hu]) (nr ▸ hd)
-      · obtain ⟨hi, ht, u', hd, he, heg, hg, hp⟩ := erstatter_av h1
-        subst hu
-        refine .erstattet hi ⟨c.nr, c.tid, u', unntattFor fasit (kjoer fasit h) c u'⟩ ?_ hp ?_
-        · rw [kjoer_sist, steg_aapen _ _ _ hs]
-          refine (mem_nyLinje ..).2 (.inl ⟨_, hd, ?_⟩)
-          simp [innslagFor, he, heg, hg]
-        · rw [← tid]
-          exact ht.symm.imp id fun h => ⟨c, .ny hb, h, rfl⟩
+      · cases h2 : avklarer fasit c m with
+        | true =>
+          obtain ⟨hp, hd⟩ := avklarer_av h2
+          exact .avklart c (.ny hb) (by rw [← hp, hu]) (nr ▸ hd)
+        | false =>
+        cases h3 : besvarer fasit (kjoer fasit h) c m with
+        | true =>
+          obtain ⟨p, k, sv, hm', hd, hv, ha⟩ := besvarer_av h3
+          exact .besvart p k sv (hu ▸ hm') c (.ny hb) ha hd (nr ▸ hv)
+        | false =>
+        cases h4 : erstatterMedDetSamme fasit (kjoer fasit h) c m with
+        | false =>
+          refine .medDatoen m ?_ nr hu
+          rw [kjoer_sist, steg_aapen _ _ _ hs]
+          simp [nyeMedDatoen, hm, h1, h2, h3, h4]
+        | true =>
+          obtain ⟨hi, ht, _⟩ := erstatter_av h1
+          simp only [erstatterMedDetSamme, List.any_eq_true] at h4
+          obtain ⟨d, hd, hx⟩ := h4
+          split at hx
+          · rename_i u'
+            simp only [Bool.and_eq_true, decide_eq_true_eq] at hx
+            obtain ⟨⟨⟨he, heg⟩, hg⟩, hart⟩ := hx
+            subst hu
+            refine .erstattet hi ⟨c.nr, c.tid, u', unntattFor fasit (kjoer fasit h) c u'⟩ ?_ hart ?_
+            · rw [kjoer_sist, steg_aapen _ _ _ hs]
+              refine (mem_nyLinje ..).2 (.inl ⟨_, hd, ?_⟩)
+              simp [innslagFor, he, heg, hg]
+            · rw [← tid]
+              exact ht.symm.imp id fun h => ⟨c, .ny hb, h, rfl⟩
+          · simp at hx
       · obtain ⟨p, k, sv, hm', hd, hv, ha⟩ := besvarer_av h1
         exact .besvart p k sv (hu ▸ hm') c (.ny hb) ha hd (nr ▸ hv)
 
-/-- **E2.** Hvert standpunkt i hvert brev er i rekken, står med merket, er erstattet av avsenderens eget
-senere standpunkt, er avklart av avsenderen selv, er et krav byggherren har svart på, eller kom etter
-endringsordren. -/
+/-- **E2.** Hvert standpunkt i hvert brev er i rekken, står med merket, vises med datoen, er erstattet av
+avsenderens eget senere standpunkt av samme art, er avklart av avsenderen selv, er et krav byggherren har
+svart på, eller kom etter endringsordren. -/
 theorem E2 (h : List (Brev V)) : ∀ b ∈ h, ∀ u, Del.sier u ∈ b.deler → u.part = b.avsender →
     Regnskap fasit h b u := by
   induction h using fra_slutten with
@@ -169,9 +200,17 @@ theorem E2 (h : List (Brev V)) : ∀ b ∈ h, ∀ u, Del.sier u ∈ b.deler → 
         | false =>
           by_cases hn : harSagtNyere (kjoer fasit h) b u = true ∧ u.erInnsigelse = false
           · obtain ⟨hn, hi⟩ := hn
-            simp only [harSagtNyere, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hn
-            obtain ⟨x, hx, hxp, hxt⟩ := hn
-            exact .erstattet hi x (kjoer_sist .. ▸ linje_vokser _ _ _ _ hx) hxp (.inl hxt)
+            cases h5 : harSagtDetSammeNyere (kjoer fasit h) b u with
+            | true =>
+              simp only [harSagtDetSammeNyere, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq] at h5
+              obtain ⟨x, hx, hxp, hxt⟩ := h5
+              exact .erstattet hi x (kjoer_sist .. ▸ linje_vokser _ _ _ _ hx) hxp (.inl hxt)
+            | false =>
+              refine .medDatoen ⟨b.nr, b.tid, u, []⟩ ?_ rfl rfl
+              rw [kjoer_sist, steg_aapen _ _ _ hs]
+              simp only [nyeMedDatoen, List.mem_append]
+              refine .inr (List.mem_filterMap.2 ⟨_, hu, ?_⟩)
+              simp [datoFor, heg, hg, hn, hi, h5]
           · refine .merket ⟨b.nr, b.tid, u, []⟩ ?_ rfl rfl rfl
             rw [kjoer_sist, steg_aapen _ _ _ hs]
             simp only [nyeMerker, List.mem_append]

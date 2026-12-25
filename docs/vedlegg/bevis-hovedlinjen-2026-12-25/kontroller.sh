@@ -37,4 +37,6 @@ if grep -v 'depends on axioms: \[\(propext\|Quot.sound\|Classical.choice\|, \)*\
     | grep -v 'does not depend on any axioms$'; then
   echo 'Et bevis bruker andre aksiomer enn de tre i Lean.' >&2; exit 1
 fi
-echo 'Alle bevisene er kontrollert.'
+lean --run Kjoer.lean oversikt > resultater/oversikt.md
+lean --run Kjoer.lean en-post 1 > resultater/en-post-1.jsonl
+echo 'Alle bevisene, eksemplene og prøvene er kontrollert, og resultater/ er skrevet.'

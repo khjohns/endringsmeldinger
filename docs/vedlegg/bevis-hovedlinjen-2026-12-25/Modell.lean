@@ -43,6 +43,8 @@ structure Regler where
   endringsordrenStenger : Bool := true
   /-- R2: brevene sorteres til det første brevet er sendt fra løsningen -/
   sorteresFoerStart : Bool := true
+  /-- R10: et eldre krav vises med datoen når totalentreprenøren har godtatt etterpå -/
+  visesMedDatoen : Bool := true
   /-- R5: et nytt brev om det eldre tar bort merket -/
   avklaringVirker : Bool := true
 
@@ -214,6 +216,9 @@ structure Sak (V : Type) where
   /-- dagene i den utsendte endringsordren (R11) -/
   stengt : Option Nat
   merker : List (Merke V)
+  /-- det som står ved siden av uten merke, fordi avsenderen har sagt noe nyere av en annen art om det
+  samme (S1). Det er ikke erstattet, og vises med datoen (R10). -/
+  medDatoen : List (Merke V)
   varsler : List (Varsel × Tid × BrevNr)
   poster : List Post
   /-- brev etter endringsordren, vist uten virkning (R5) -/
@@ -225,6 +230,7 @@ def tom {V} : Sak V where
   startet := false
   stengt := none
   merker := []
+  medDatoen := []
   varsler := []
   poster := []
   etterEndringsordren := []
@@ -291,10 +297,11 @@ inductive Stilling (V : Type)
   | godtatt (nr : BrevNr) (k : Krav V) (sv : Svar V) (tilfeller : List (List Varsel))
 deriving DecidableEq, Repr
 
-/-- Det siste kravet i rekken er ubesvart. -/
+/-- Det siste kravet i rekken er ubesvart, hvis det ikke er trukket. -/
 def ubesvartKrav (l : List (Innslag V)) : Stilling V :=
-  match siste erKrav l with
+  match vises l .krav with
   | some ⟨nr, _, .krever _ k, _⟩ => .ubesvart nr k
+  | some ⟨_, _, .trekker _, _⟩ => .trukket
   | _ => .ikkeKrevd
 
 /-- Stillingen når det siste er svaret `sv`. Er kravet svaret viser til, sikkert eldre enn det siste
@@ -518,6 +525,18 @@ def merkeFor (R : Regler) (s : Sak V) (b : Brev V) : Del V → Option (Merke V)
     else some ⟨b.nr, b.tid, u, []⟩
   | _ => none
 
+/-- Det nyere er av samme art, og erstatter derfor det eldre. -/
+def harSagtDetSammeNyere (s : Sak V) (b : Brev V) (u : Utsagn V) : Bool :=
+  (s.linje u.emne).any fun x => decide (x.utsagn.art = u.art) && b.tid.eldre x.tid
+
+/-- Et utsagn uten merke som ikke er erstattet, vises med datoen (R10). -/
+def datoFor (R : Regler) (s : Sak V) (b : Brev V) : Del V → Option (Merke V)
+  | .sier u =>
+    if R.visesMedDatoen && egetUtsagn R b u && !gaarInn R s b u && harSagtNyere s b u &&
+      !(u.erInnsigelse && R.innsigelseAlltidMerket) && !harSagtDetSammeNyere s b u then
+      some ⟨b.nr, b.tid, u, []⟩ else none
+  | _ => none
+
 /-- Brevet `b` viser til det eldre brevet (R5, R6). -/
 def avklarer (R : Regler) (b : Brev V) (m : Merke V) : Bool :=
   R.avklaringVirker && (decide (m.utsagn.part = b.avsender) || !R.bareEgneMerker) &&
@@ -534,6 +553,13 @@ def erstatter (R : Regler) (s : Sak V) (b : Brev V) (m : Merke V) : Bool :=
           (decide (u.part = m.utsagn.part) || !R.bareEgneMerker)
       | _ => false
 
+/-- Det nye er av samme art. -/
+def erstatterMedDetSamme (R : Regler) (s : Sak V) (b : Brev V) (m : Merke V) : Bool :=
+  b.deler.any fun
+    | .sier u => decide (u.emne = m.utsagn.emne) && egetUtsagn R b u && gaarInn R s b u &&
+        decide (u.art = m.utsagn.art)
+    | _ => false
+
 /-- Byggherren svarer på et eldre krav (R7). -/
 def besvarer (R : Regler) (s : Sak V) (b : Brev V) (m : Merke V) : Bool :=
   match m.utsagn with
@@ -546,6 +572,13 @@ def besvarer (R : Regler) (s : Sak V) (b : Brev V) (m : Merke V) : Bool :=
 def nyeMerker (R : Regler) (s : Sak V) (b : Brev V) : List (Merke V) :=
   s.merker.filter (fun m => !avklarer R b m && !erstatter R s b m && !besvarer R s b m) ++
     b.deler.filterMap (merkeFor R s b)
+
+/-- Mister et utsagn merket fordi avsenderen sier noe av en annen art, vises det med datoen (R10). -/
+def nyeMedDatoen (R : Regler) (s : Sak V) (b : Brev V) : List (Merke V) :=
+  s.medDatoen ++
+    s.merker.filter (fun m => R.visesMedDatoen && erstatter R s b m && !erstatterMedDetSamme R s b m &&
+      !avklarer R b m && !besvarer R s b m) ++
+    b.deler.filterMap (datoFor R s b)
 
 def kravI (R : Regler) (b : Brev V) (p : Post) : Option (Krav V × Tid) :=
   b.deler.findSome? fun
@@ -579,6 +612,7 @@ def steg (R : Regler) (s : Sak V) (b : Brev V) : Sak V :=
       startet := s.startet || b.sendt
       stengt := (ordreI b).orElse (fun _ => s.stengt)
       merker := nyeMerker R s b
+      medDatoen := nyeMedDatoen R s b
       varsler := s.varsler ++ varslene b
       poster := leggTil s.poster (postene b)
       etterEndringsordren := s.etterEndringsordren }
