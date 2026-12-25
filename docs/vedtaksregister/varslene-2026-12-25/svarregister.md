@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–61 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–65 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**122 poster:** gjelder: 77, gjelder delvis: 23, erstattet: 19, uklart: 2, føring/bestilling: 1.
+**127 poster:** gjelder: 82, gjelder delvis: 23, erstattet: 19, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1165,7 +1165,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja, for den fristen, til TE retter datoen / B: nei, bare kravet som står, teller / C: løsningen sperrer aldri innsigelsen
 - **Ordrett:** «57 A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder delvis. Presiserer VS-U88 punkt 6. 60 a A endrer «for den fristen»: Det gjelder bare dagene som bygger på det varselet forespørselen gjelder.
+- **Status:** gjelder delvis. Presiserer VS-U88 punkt 6. 60 a A endrer «for den fristen»: Det gjelder bare dagene som bygger på det varselet forespørselen gjelder. 65 A presiserer hva som gjelder når bare noen av dem ble krevd før.
 - **Regelen:** Har TE sagt at dagene for en frist ble krevd før forespørselen, gjelder det også mot senere krav, til TE retter datoen.
 
 ## 58
@@ -1175,7 +1175,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja, én forespørsel for hver påberopelse / B, som i dag: nei, høyst én i saken / C: ja, og den gamle faller bort med trekket
 - **Ordrett:** «58: forespørsel etter 33.6.2 burde knytte seg til grunnen til varselet etter 33.4 - et forhold (påberopelse) kan ha flere som kan ha flere forhold/grunner som kan gi krav på fristforlengeøsd (33.4) som altså foranlediger 33.6.2.» Om orkestratorens lesning: «Du forstår mitt svar til 58 riktig»
 - **Begrunnelse eller forbehold:** Svaret valgte ingen av alternativene. Lesningen ble lagt fram og bekreftet.
-- **Status:** gjelder. Endrer VS-U88 punkt 3, 6 og 7 og beslutningsdelen. 16 B står.
+- **Status:** gjelder. Endrer VS-U88 punkt 3, 6 og 7 og beslutningsdelen. 16 B står. Presisert av 63 A.
 - **Regelen:** Forespørselen gjelder ett varsel etter 33.4. BH kan sende én for hvert varsel, så lenge TE ikke har krevd dager som bygger på det. Svarer TE for sent, rammer innsigelsen bare dagene som bygger på det varselet.
 
 ## 59
@@ -1185,7 +1185,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A, som i dag: saken kan tas opp igjen / B (anbefalt): saken er avsluttet, og forholdet tas opp igjen i en ny sak / C: B etter et trekk, og A etter et godtatt avslag / D: som B, men BH kan godkjenne eller frafalle etter et godtatt avslag
 - **Ordrett:** «59 B. Det er ryddig. Endringsordre kan utstedes for alle forhold, ikke bare endringer. Navnet Endringsordee er misvisende, og ikke brukt helt som kontrakten. Navnet følger av byggherrens prosedyre, og er desuten vanlig praksis i bransjen.»
 - **Begrunnelse eller forbehold:** Økta på Claude anbefalte B, og Codex anbefalte A.
-- **Status:** gjelder. Erstatter OV-U144 (unntatt om trekk av bare et krav), OV-U146 punkt 2 og OV-U147. Endrer 49, 53 b og 55.
+- **Status:** gjelder. Erstatter OV-U144 (unntatt om trekk av bare et krav), OV-U146 punkt 2 og OV-U147. Endrer 49, 53 b og 55. 63 A og 64 A presiserer og utfyller den.
 - **Regelen:** Trekket av påberopelsen og det godtatte avslaget avslutter saken. Forholdet tas opp igjen i en ny sak, med varslene og forespørselen etter 33.6.2, og uten kravene. BH kan sende en endringsordre uten saken.
 
 ## 60
@@ -1205,7 +1205,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): nei, ikke for dagene de spurte om / B: ja, også for dem
 - **Ordrett:** «A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Endrer 57 («for den fristen»).
+- **Status:** gjelder. Endrer 57 («for den fristen»). Presisert av 65 A.
 - **Regelen:** Vernet faller bare bort for dagene som bygger på det varselet forespørselen gjelder, og bare når det var de dagene som ble krevd før den.
 
 ## 61
@@ -1217,6 +1217,56 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Endrer OV-U107 og OV-U115 punkt 19.
 - **Regelen:** TE kan dele kravet for nedsatt produktivitet i flere kravposter, og BH svarer for hver av dem.
+
+## 62
+
+- **Svaret:** [8075202591](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) · **Spørsmålet:** [8074924097](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074924097)
+- **Spørsmål:** Kan TE velge forsering når de har godtatt antallet dager, men ikke avslaget på forholdet?
+- **Alternativer:** A (anbefalt): ja, for dagene de har godtatt / B: nei
+- **Ordrett:** «Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
+- **Begrunnelse eller forbehold:** «Eller» er lest som «Ellers» av orkestratoren.
+- **Status:** gjelder. Presiserer FO-U10 punkt 1.
+- **Regelen:** TE kan velge forsering for de dagene de har godtatt, så lenge de ikke har godtatt avslaget på forholdet.
+
+## 63
+
+- **Svaret:** [8075202591](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) · **Spørsmålet:** [8075018629](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075018629)
+- **Spørsmål:** Følger forespørselen etter punkt 33.6.2 varselet til hver sak der varselet brukes?
+- **Alternativer:** A (anbefalt): ja / B: nei, bare fra en avsluttet sak til den nye
+- **Ordrett:** «Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
+- **Begrunnelse eller forbehold:** «Eller» er lest som «Ellers» av orkestratoren.
+- **Status:** gjelder. Presiserer 58 og 59.
+- **Regelen:** Forespørselen gjelder varselet, uansett hvilken sak kravet står i. Innsigelsen etter 33.6.2 og vernet gjelder der også.
+
+## 64
+
+- **Svaret:** [8075202591](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) · **Spørsmålet:** [8075018629](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075018629)
+- **Spørsmål:** Hva skjer med en endringsordre på papir når TE har godtatt avslaget før den legges inn?
+- **Alternativer:** A (anbefalt): posten legges inn uten å ta med saken / B, som i dag: posten legges ikke inn
+- **Ordrett:** «Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
+- **Begrunnelse eller forbehold:** «Eller» er lest som «Ellers» av orkestratoren.
+- **Status:** gjelder. Endrer EO-U49 punkt 53, andre setning.
+- **Regelen:** Endringsordren legges inn uten å ta med den avsluttede saken, og fristen får dagene.
+
+## 65
+
+- **Svaret:** [8075202591](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) · **Spørsmålet:** [8075018629](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075018629)
+- **Spørsmål:** Hvilke dager mister vernet når bare noen av dem ble krevd før forespørselen?
+- **Alternativer:** A (anbefalt): alle dagene i svaret som bygger på varselet / B: bare de som ble krevd før
+- **Ordrett:** «Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
+- **Begrunnelse eller forbehold:** «Eller» er lest som «Ellers» av orkestratoren.
+- **Status:** gjelder. Presiserer 60 a.
+- **Regelen:** Ble noen av dagene som bygger på varselet, krevd før forespørselen, er ingen av dem vernet.
+
+## Teksten i #3501
+
+- **Svaret:** [8075202591](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) · **Spørsmålet:** «Tekst oppdragsgiver ikke har sett» i [#3501](https://github.com/khjohns/endringsmeldinger/pull/3501), på `49562aee`
+- **Spørsmål:** Godkjennes teksten, med reglene, lesningene og arbeidsvalgene som ble lagt fram?
+- **Alternativer:** –
+- **Ordrett:** «Har du lest kontrakten for 34.1.3 og 34.3.3, når det gjelder valg nr 1 - usikker på særlig 34.1.3. Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
+- **Begrunnelse eller forbehold:** «Valg nr 1», om innsigelsene etter punkt 34.1.3 og 34.3.3 samtidig, er ikke godkjent med dette.
+- **Status:** gjelder.
+- **Regelen:** Teksten er godkjent med arbeidsvalgene som ble vist, også [V27 og V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), [V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375) og [nr. 3–5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320).
 
 ## Utkast 15
 

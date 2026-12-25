@@ -1,6 +1,6 @@
 # Tabellene, formelen og gangen mellom partene
 
-Til de to vedtakene om det partene har sagt utenfor løsningen (OV-U150), og om varslene og innsigelsen (VS-U146). De er laget 25.12.2026 fra [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) alene, for å finne ruter teksten ikke fyller, eller der den gir to svar. Rutene med to svar er rettet etter svarene 52 A, 53 a A, 53 b A og 54 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)), og 55 B, 57 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609)) og 56 a B ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072423523)). 56 a B erstatter 54 A. Radene om en avsluttet sak følger 59 B, og radene om dagene før forespørselen og om flere kravposter for nedsatt produktivitet følger 60 A og 61 A ([59 og 61](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) og [60 a](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074372648)).
+Til de to vedtakene om det partene har sagt utenfor løsningen (OV-U150), og om varslene og innsigelsen (VS-U146). De er laget 25.12.2026 fra [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) alene, for å finne ruter teksten ikke fyller, eller der den gir to svar. Rutene med to svar er rettet etter svarene 52 A, 53 a A, 53 b A og 54 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)), og 55 B, 57 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609)) og 56 a B ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072423523)). 56 a B erstatter 54 A. Radene om en avsluttet sak følger 59 B, og radene om dagene før forespørselen og om flere kravposter for nedsatt produktivitet følger 60 A og 61 A ([59 og 61](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) og [60 a](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074372648)). Radene om forsering, om forespørselen i en annen sak, om endringsordren på papir i en avsluttet sak og om bare noen av dagene følger [62 A, 63 A, 64 A og 65 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591).
 
 **Vedtaksteksten gjelder ved motstrid.** Testene og modellen viser til ID-en. Tallene i «Kilden» er punktene i teksten, og V1–V8 er radene i tabellen over varslene. Står det et vedtak i **fet skrift**, sier teksten ikke noe selv, og ruten er fylt fra vedtaket, som blir stående. Beløpene er oppdiktet.
 
@@ -35,6 +35,7 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-19 | Svart | Ja | – | Byggherren sender et nytt svar uten innsigelsen | Innsigelsen er frafalt. Utfallet følger SU-03, SU-07, SU-10 eller SU-11 | 12 og 13 |
 | SU-20 | Hvilket som helst | Hvilken som helst | – | En e-post med et svar, en godtakelse eller et trekk legges til | Uendret | 1 |
 | SU-21 | Hvilket som helst | Hvilken som helst | – | Byggherren sender en endringsordre som omfatter saken | Saken er stengt. Kravet er gjort opp slik endringsordren sier. Sammenfallet endres ikke. Sier en endringsordre fra løsningen at byggherren er enig i forholdet, er sammenfallet ikke lenger betinget (SU-52). En endringsordre på papir er ikke et svar i saken | 7, 12 og **EO-U49 punkt 15 og 19** |
+| SU-21a | 0 hvis innsigelsen fører fram, ellers 100 | En annen | Nei | Byggherren sender en endringsordre på 60 som omfatter saken | Saken er stengt. Innsigelsen er frafalt for de 60. Resten står som avslått, og innsigelsen vises med svaret den ble gitt i | 12, arbeidsvalg ([nr. 3](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320)) |
 | SU-22 | Godkjenner 100 | Ingen | Nei | Totalentreprenøren vil godta det i tillegg | Avvises, for det er alt sammenfall | **KA-U88 punkt 11** |
 | SU-23 | Det var sammenfall | – | – | Totalentreprenøren trekker hele kravet | Ikke noe krav | **KA-U51 punkt 3**, **OV-U144 punkt 3** |
 | SU-24 | Avslo fristkravet, og en forseringssak viser til avslaget | – | – | Totalentreprenøren trekker bare fristkravet | Ikke noe fristkrav. Forseringssaken viser at det er trukket, med datoen. Trekket av påberopelsen står i SU-42 | Svar 55 B, **KA-U96** |
@@ -65,7 +66,10 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-47 | Avslo, og totalentreprenøren har godtatt avslaget | Ja eller nei | Totalentreprenøren vil trekke påberopelsen | Tas ikke imot. Saken er alt avsluttet | 19 og 20 |
 | SU-48 | Saken er avsluttet | – | En part sender et krav, et varsel, et bytte av varsel, en forespørsel, et svar eller en godtakelse | Tas ikke imot. Dokumenter, innlegg og rettinger av dokumenter og datoer tas imot, og endrer ikke utfallet | 20 |
 | SU-49 | Saken er avsluttet | – | Totalentreprenøren starter en ny sak om det samme forholdet | Sakene viser til hverandre. Den nye viser hva som er trukket eller godtatt, med datoen. Varslene kan brukes med datoene de har. Krav og byggherrens svar følger ikke med | 10 og 20 |
-| SU-50 | Saken er avsluttet, og byggherren har bedt om dagene etter punkt 33.6.2 der | – | Fristkravet i den nye saken bygger på det varselet forespørselen gjaldt | Forespørselen følger med. Er den besvart, følger svaret med, og dagene i det er vernet etter «V4 og V3». Mangler svaret, eller kom det for sent, kan byggherren gjøre innsigelsen etter V4, regnet fra datoen forespørselen ble mottatt | 20, V4 og «V4 og V3» |
+| SU-50 | Saken er avsluttet, og byggherren har bedt om dagene etter punkt 33.6.2 der | – | Fristkravet i den nye saken bygger på det varselet forespørselen gjaldt | Forespørselen følger med. Er den besvart, følger svaret med, og dagene i det er vernet etter «V4 og V3». Mangler svaret, eller kom det for sent, kan byggherren gjøre innsigelsen etter V4, regnet fra datoen forespørselen ble mottatt. Det totalentreprenøren har sagt om dager krevd før forespørselen, følger også med | 20, V4 og «V4 og V3», arbeidsvalg ([V28 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320)) |
+| SU-50a | Saken er åpen, eller en endringsordre omfatter den, og byggherren har bedt om dagene etter punkt 33.6.2 der | – | Et fristkrav i en annen sak bygger på det varselet forespørselen gjaldt | Som SU-50. Byggherrens svar på varselet følger ikke med, så de tar stilling til det på nytt | 10 og V4, svar 63 A, **VS-U151** |
+| SU-50b | Byggherren har ikke bedt om dagene for varselet | – | Totalentreprenøren har krevd dager som bygger på varselet i en annen sak, og byggherren vil be om dagene | Forespørselen tas ikke imot | V4, lest ut av svar 63 A |
+| SU-50c | Saken er avsluttet | – | Byggherren legger inn en endringsordre på papir med dager for forholdet, også når den ble sendt før saken ble avsluttet | Posten legges inn uten å ta med saken, og fristen får dagene. Saken endres ikke | 20, svar 64 A, **EO-U78** |
 
 ### Hva forholdet betyr for vederlaget og fristen
 
@@ -77,6 +81,21 @@ Teksten sier ikke selv at sammenfallet er betinget. Radene er fylt fra vedtakene
 | SU-52 | Godkjent uten en innsigelse, også i en endringsordre fra løsningen (SU-21), eller frafalt | Ja | Sammenfallet er ikke lenger betinget | **KA-U88 punkt 12**, **EO-U49 punkt 15 og 19**, 19 |
 | SU-53 | Avslaget eller innsigelsen etter V1 er godtatt, eller påberopelsen er trukket | – | Kravet er falt bort | 12, 20 og V1 |
 | SU-54 | Avklart | Ja, om dager | Dagene vises. Fristen løsningen regner med, endres først når endringsordren er sendt | 7 |
+
+### Når totalentreprenøren kan velge forsering
+
+Fristkravet er 14 dager. «Hvis de tar feil» er byggherrens svar for det tilfellet at avslaget på forholdet ikke står. Løsningen avgjør ikke om fristkravet var berettiget, eller om 30 %-grensen er overskredet (**FO-U10 punkt 2**).
+
+| ID | Svaret på forholdet | Svaret på fristkravet | Totalentreprenøren har godtatt | Dagene de kan velge forsering for | Kilden |
+| --- | --- | --- | --- | --- | --- |
+| VF-01 | Avslår | 13 hvis de tar feil | Ingenting | 14 | **FO-U10 punkt 1** |
+| VF-02 | Avslår | 13 hvis de tar feil | Svaret om dagene | 13 | Svar 62 A, **FO-U11** |
+| VF-03 | Avslår | 14 hvis de tar feil | Ingenting. Det er sammenfall med en gang (SU-03) | 14 | **FO-U10 punkt 1**, svar 62 A |
+| VF-04 | Avslår | 0 hvis varselet kom for sent, og ellers 13 | Svaret om dagene | Ingen. Sammenfallet er 0 dager | 12, lest ut av svar 62 A |
+| VF-05 | Avslår | 13 hvis de tar feil | Svaret om dagene og avslaget på forholdet | Ingen. Saken er avsluttet | 20, **FO-U10 punkt 1** |
+| VF-06 | Godkjenner hvis innsigelsen etter V1 ikke fører fram | 13 hvis de tar feil | Svaret om dagene | 13 | **FO-U10 punkt 1**, lest ut av svar 62 A |
+| VF-07 | Godkjenner | 10 | Ingenting | 4 | **FO-U10 punkt 1** |
+| VF-08 | Godkjenner | 10 | Svaret om dagene | Ingen | **FO-U10 punkt 1** |
 
 ## <a id="regnetabellen"></a>Hva svaret på en kravpost sier
 
@@ -102,7 +121,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 
 **Flere varsler etter den samme bestemmelsen:** Er kravposten delt på varslene *v₁, … vₘ*, er *aⱼ* og *b* summen av delene. For justerte enhetspriser er det ikke noe å summere, og byggherren sier hvilke av grunnene begrensningen gjelder. Svarer byggherren for hvert varsel, har bare delene med en innsigelse det lavere tallet.
 
-**Dagene i svaret på forespørselen:** Vernet og innsigelsen etter V4 gjelder bare dagene som bygger på varselet forespørselen gjelder (svar 58). Er *d* av dagene i kravet vernet, gjelder innsigelsen etter V3 bare de *K − d* andre. Vernet faller bort for dem hvis det var dager som bygger på det samme varselet, som ble krevd før forespørselen (svar 60 A). *a* for V3 er da minst det byggherren godkjenner av de vernede dagene i *b*. Det siste er en lesning av «V4 og V3».
+**Dagene i svaret på forespørselen:** Vernet og innsigelsen etter V4 gjelder bare dagene som bygger på varselet forespørselen gjelder (svar 58). Er *d* av dagene i kravet vernet, gjelder innsigelsen etter V3 bare de *K − d* andre. Vernet faller bort for dem hvis det var dager som bygger på det samme varselet, som ble krevd før forespørselen (svar 60 A), også når det bare var noen av dem (svar 65 A). *a* for V3 er da minst det byggherren godkjenner av de vernede dagene i *b*. Det siste er en lesning av «V4 og V3».
 
 ### Tabellen
 
@@ -150,6 +169,10 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-35 | V3 mot de 5 dagene for vinterarbeid, som ble krevd før forespørselen. Forespørselen gjaldt stein, og de 6 for stein sto i svaret på den | 11 dager | 6 + 2 = 8 / 11 | 8 | «V4 og V3», svar 60 A |
 | RS-36 | Ingen. To kravposter for nedsatt produktivitet, P1 på 120 for betong og P2 på 80 for armering | 200 | P1: 0. P2: 80 | 80 | 9 og 15, svar 61 A |
 | RS-37 | V6 mot varselet P1 bygger på. P2 bygger på et annet varsel etter punkt 34.1.3. Ellers som RS-36 | 200 | P1: 40 / 120. P2: 80 | 120 | 9 og 15, svar 61 A |
+| RS-38 | V3. De 6 dagene for stein sto i svaret på forespørselen om stein, og totalentreprenøren krevde 2 av dem før den | 6 dager | 1 / 6 | 1 | «V4 og V3», svar 65 A |
+| RS-39 | V3 mot de 5 dagene for vinterarbeid. Svaret på forespørselen om stein hadde 6 dager for stein og 5 for vinterarbeid, og nevnte ikke at noen ble krevd før. Et senere krav gjør det, og sier at de bygde på varselet om vinterarbeid | 11 dager | 6 + 2 = 8 / 11 | 8 | «V4 og V3», arbeidsvalg ([V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375)) |
+| RS-40 | V4 for varselet om stein, som 6 av dagene bygger på, og fremdriften ble ikke hindret | 14 dager | 0 / 0 fordi fremdriften ikke ble hindret / 14. At det blir 8 hvis svaret om stein kom for sent og fremdriften ble hindret, står i begrunnelsen | 0 | 15, arbeidsvalg ([V27 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320)) |
+| RS-41 | Ingen. Kravet bestrider to poster i endringsordrer, på 5 og 7 dager, for den samme fristen | At det skal bli 14 dager for begge samlet | 14 | 14, med en gang | **EO-U73 punkt 2**, arbeidsvalg ([nr. 4](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320)) |
 
 ## <a id="gangen"></a>Gangen mellom partene
 
@@ -267,7 +290,7 @@ TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, og «Av
 | GP-08 | Et nytt krav | Totalentreprenøren | Kravet er ubesvart, også når det er uendret | Det gamle svaret kan ikke godtas. Totalentreprenøren sender et nytt krav på det byggherren godkjente | 12, **KA-U92** |
 | GP-09 | Et nytt svar etter sammenfallet | Byggherren | Det er ikke lenger sammenfall, unntatt etter GP-05. Totalentreprenøren må godta det nye svaret når de har godtatt før | GP-07 | 12, svar 24-10c |
 | GP-10 | Trekket av kravet | Totalentreprenøren | Varselet står og kan brukes igjen. En forseringssak som viser til avslaget på fristkravet, hindrer ikke trekket (SU-24) | Et nytt krav | 10, **OV-U144 punkt 3** |
-| GP-11 | Endringsordren | Byggherren | Stenger sakene den omfatter. En endringsordre på papir virker når den er lagt inn i skjemaet | Endringsordren rettes ikke. Er totalentreprenøren uenig, starter de en ny sak | 7, **EO-U49** |
+| GP-11 | Endringsordren | Byggherren | Stenger sakene den omfatter. En endringsordre på papir virker når den er lagt inn i skjemaet. Gjelder den en avsluttet sak, legges den inn uten å ta med saken (SU-50c) | Endringsordren rettes ikke. Er totalentreprenøren uenig, starter de en ny sak | 7 og 20, **EO-U49**, **EO-U78** |
 | GP-21 | Påberopelsen | Totalentreprenøren | Saken begynner | GP-28 | 2 og 9 |
 | GP-22 | Godkjenningen | Byggherren | Forholdet er avklart | GP-25 | 12 |
 | GP-23 | Avslaget, med eller uten innsigelsen etter V1 | Byggherren | Svarene på vederlaget og fristen er subsidiære | GP-25 | 12, **KA-U88 punkt 12** |
@@ -278,6 +301,23 @@ TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, og «Av
 | GP-27 | Avslaget godtas, også når svaret har innsigelsen etter V1 | Totalentreprenøren | Kravene i saken faller bort, og saken er avsluttet | Totalentreprenøren: GP-29. Byggherren: GP-30 | 12 og 20, **HF-U37** |
 | GP-27a | Svaret med innsigelsen etter V1 godtas, når forholdet ellers er godkjent | Totalentreprenøren | Kravene i saken faller bort. Saken er åpen og kan tas med i en endringsordre (SU-34). Kravene må sendes på nytt hvis de skal gjelde | GP-25, GP-26 eller GP-28 | 12, 20 og V1, **HF-U35 punkt 10**, **OV-U144 punkt 3** |
 | GP-28 | Trekket av påberopelsen | Totalentreprenøren | Kravene faller bort, og saken er avsluttet. En endringsordre som omfatter saken, eller at saken alt er avsluttet, sperrer. Se SU-42 og SU-47 | GP-29 | 19 og 20 |
-| GP-29 | En ny sak om det samme forholdet, etter GP-27 eller GP-28 | Totalentreprenøren | Den begynner med GP-21. Kravene må sendes på nytt. Varslene og forespørselen etter punkt 33.6.2 følger med (SU-49 og SU-50) | GP-28 i den nye saken | 10 og 20 |
+| GP-29 | En ny sak om det samme forholdet, etter GP-27 eller GP-28 | Totalentreprenøren | Den begynner med GP-21. Kravene må sendes på nytt. Varslene og forespørselen etter punkt 33.6.2 følger med (SU-49 og SU-50). Forespørselen følger også varselet til en annen sak når den gamle er åpen eller stengt (SU-50a) | GP-28 i den nye saken | 10, 20 og V4 |
 | GP-30 | Byggherren ombestemmer seg etter at saken er avsluttet | Byggherren | De kan ikke svare i saken (SU-39). De sender en endringsordre uten å ta med saken, eller sier fra i et innlegg, og totalentreprenøren starter en ny sak (GP-29) | – | 20, **OV-U146 punkt 3** |
 | GP-31 | – | – | Utgått. Et nytt avslag står i GP-30 | – | Svar 59 B |
+
+### Forespørselen når varselet brukes i flere saker
+
+Byggherren ba om dagene for varselet i KOE-1, og totalentreprenøren bruker varselet i KOE-2. Det er det samme om KOE-1 er åpen, stengt eller avsluttet (SU-50 og SU-50a, svar 59 B og 63 A).
+
+```mermaid
+flowchart TD
+    A["BH ber om dagene for varselet i KOE-1"] --> B{"Har TE svart på forespørselen?"}
+    B -->|"Ja, med dager"| C["KOE-2: Dagene i svaret som bygger på varselet, er vernet"]
+    B -->|"Ja, med hvorfor de ikke kan beregnes"| D["KOE-2: Dagene er ikke vernet. BH kan gjøre innsigelsen etter V3"]
+    B -->|"Nei"| E["KOE-2: Kravet med dager er svaret. BH kan gjøre innsigelsen etter V4"]
+    C --> F{"Har TE sagt at noen av de dagene ble krevd før forespørselen?"}
+    F -->|"Nei"| G["BH kan ikke gjøre innsigelsen etter V3 mot dem"]
+    F -->|"Ja"| H["Ingen av dem er vernet (svar 65 A)"]
+```
+
+I alle tilfellene kan byggherren mene at svaret på forespørselen kom for sent (V4). Byggherrens svar på selve varselet følger ikke med til KOE-2.

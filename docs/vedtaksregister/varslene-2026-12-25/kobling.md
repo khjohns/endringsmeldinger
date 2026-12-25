@@ -6,7 +6,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 - **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/0ab01018/docs/vedlegg/bevis-hele-brev-2026-12-25) på `0ab01018`. En rad merket **R** er en regel modellen avviker fra. Rettingene i modellen etter kontrollen fra Codex er ikke kontrollert av andre.
 - **«Ikke i modellen»** har grunnen i raden.
 - **Fasiten** er ID-ene i [fasit.md](fasit.md).
-- **Svarene 59 B, 60 A og 61 A** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
+- **Svarene 59 B, 60 A, 61 A og 62–65 A** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
 
 ## Felles og vedtak 1
 
@@ -66,7 +66,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 15 g | For justerte enhetspriser godkjenner eller avslår byggherren oppgjørsformen, og oppgir aldri et beløp | 56 a B, VS-U148, OV-U115 punkt 5 | `tallKanStemme`, `leddetKanSendes`. **R:** Modellen følger 54 A, med et beløp når innsigelsen fører fram | H8 | N6, N28 a, N45, C5 |
 | 15 h | Fører innsigelsene etter V6 og V7 begge fram, gjelder begge begrensningene | **Ny regel.** Oppdragsgiver har ikke sett den. Bygger på punkt 34.1.3 og 34.3.3 | **Må kontrolleres i modellen** | – | N28 a |
 | 15 i | Mener byggherren at fremdriften ikke ble hindret, godkjenner de 0 dager for det tilfellet | 52 A, VS-U88 punkt 17 | `Innsigelse.ikkeHindret` | H8 | N42 |
-| 16 a | Byggherren svarer på varselet og kravet i det samme svaret, og bare på varselet når ikke noe som står i den samme saken, bygger på det | 47 B. At bare den samme saken teller, er en presisering oppdragsgiver ikke har sett | `varseletKanBesvares`, `byggerPaa` | – | N17, N29, N30, C8 |
+| 16 a | Byggherren svarer på varselet og kravet i det samme svaret, og bare på varselet når ikke noe som står i den samme saken, bygger på det | 47 B. At bare den samme saken teller, er en presisering oppdragsgiver har godkjent | `varseletKanBesvares`, `byggerPaa` | – | N17, N29, N30, C8 |
 | 16 b | Uten en innsigelse sier brevet ikke noe om varselet, og byggherren kan ikke svare bare på det, unntatt etter V7 | VS-U108–VS-U110 | `varseletKanBesvares`, `Kjerne.innsagt` | – | N30 b, C8 |
 | 17 a | Påberopelsen sier når pålegget ble mottatt, eller når totalentreprenøren ble klar over forholdet | 35 A, R10 | `Paaberopelse` | H11 | F78 |
 | 17 b | Et varsel fra før denne dagen avvises ikke | 46 A | `datoeneKanStemme` har ingen slik kontroll | H11 | F37 a, C2 |
@@ -79,7 +79,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 20 b | Forholdet tas opp igjen i en ny sak, og sakene viser til hverandre. Krav og byggherrens svar følger ikke med | 59 B, GR-U40 punkt 9 og 10 | Ikke i modellen, som har én sak | – | N48 c–e |
 | 20 c | Varslene kan brukes med datoene de har | 59 B, punkt 10 | `Sted` | H11 | N7, N48 c |
 | 20 d | Forespørselen etter punkt 33.6.2 følger varselet til den nye saken, med svaret på den, eller med datoen den ble mottatt | 59 B | **Må kontrolleres i modellen**. Prøvd i vurderingen (`Arv.lean`) | – | N49 |
-| 20 e | Byggherren kan sende en endringsordre uten å ta med den avsluttede saken, også om svikt | 59 B, med oppdragsgivers ord om endringsordren, OV-U146 punkt 3 | Ikke i modellen, som har én sak | – | N48 b |
+| 20 e | Byggherren kan sende en endringsordre uten å ta med den avsluttede saken, også om svikt. En endringsordre på papir legges også inn uten å ta med den, og dagene teller i fristen | 59 B, med oppdragsgivers ord om endringsordren, OV-U146 punkt 3, 64 A, EO-U78 | Ikke i modellen, som har én sak | – | N48 b, N54 |
 | 20 f | Et krav som er trukket for seg, kan sendes på nytt. Er innsigelsen etter V1 godtatt, og forholdet ellers godkjent, er saken åpen | 59 B, OV-U144 punkt 3, HF-U35 punkt 10 | **Må kontrolleres i modellen** for det siste (SU-34 og GP-27a) | – | – |
 
 ## Tabellen over varslene
@@ -95,13 +95,14 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V7 | 34.3.3 | Punkt 34.3.3, VS-U134 | `Punkt.p34_3_3`, `innsigelsenPasser` | H8 | F24, F28, C5 |
 | V8 | 34.4 | Punkt 34.4, 24-3, 24-10f | `Punkt.p34_4`. Merknaden er ikke i modellen, for den endrer ikke utfallet | – | F36, N28 b |
 | V4 og V3 a | Dagene i svaret på forespørselen som bygger på varselet den gjelder, er vernet, også i et senere krav som viser til det, men ikke nye dager | Punkt 33.6.2 fjerde ledd, R12 | `vern`, `erVernet`, `tallKanStemme` | `vernet_oppstaar`, `vernet_varer`, `vernet_gjelder`, `vernet_sperrer`, `svaret_kan_ikke_rammes`, `vernet_foelger_dagene` | C3, C4, N41 b |
-| V4 og V3 b | Vernet faller bare bort for dagene som bygger på det varselet forespørselen gjelder, og bare når det var de dagene som ble krevd før. Det gjelder for hver frist, også mot senere krav, til datoen er rettet. Totalentreprenøren sier hvilket varsel de tidligere dagene bygde på, bare i et krav som svarer på en forespørsel | VS-U88 punkt 6, 57 A, 60 A | `krevdeFoer`. **R:** Sier kravet det for én frist, faller vernet bort for hele kravet (valg V14 i modellen). **Må kontrolleres i modellen:** Et senere krav som ikke nevner det, og dager som bygger på et annet varsel | `uten_vern` | N23 b, F35, N46, N50 |
+| V4 og V3 b | Vernet faller bare bort for dagene som bygger på det varselet forespørselen gjelder, og bare når det var de dagene som ble krevd før. Det gjelder for hver frist, også mot senere krav, til datoen er rettet. Ble bare noen av dagene krevd før, er ingen av dem vernet. Totalentreprenøren sier hvilket varsel de tidligere dagene bygde på, første gang de viser til kravet fra før forespørselen, når fristen bygger på flere varsler | VS-U88 punkt 6, 57 A, 60 A og 65 A. Når de sier det, er et arbeidsvalg (V29 B), som oppdragsgiver har godkjent | `krevdeFoer`. **R:** Sier kravet det for én frist, faller vernet bort for hele kravet (valg V14 i modellen). **Må kontrolleres i modellen:** Et senere krav som ikke nevner det, og dager som bygger på et annet varsel | `uten_vern` | N23 b, F35, N46, N50, N55, N56, N58 |
 | V4 og V3 c | At begrunnelsen ikke er et svar, vises uten en følge | VS-U95 | Ikke i modellen. Standpunktet endrer ikke utfallet | – | F70 |
 | Forespørselen i V4 a | Den gjelder ett varsel etter punkt 33.4. Byggherren kan sende én for hvert varsel, og innsigelsen og vernet gjelder dagene som bygger på det | 58, VS-U149, VS-U88 punkt 3, 6 og 7 | `Forespoersel`. **Må kontrolleres i modellen** | – | N47, C4 |
-| Forespørselen i V4 b | Totalentreprenøren sier hvor mange av dagene som bygger på varselet når kravet svarer på en forespørsel, og ellers ikke | Arbeidsvalg, som oppdragsgiver ikke har sett | **Må kontrolleres i modellen** | – | N47 e |
-| Forespørselen i V4 c | Varselet kan også stå i et dokument | Punkt 10. Arbeidsvalg, som oppdragsgiver ikke har sett | **Må kontrolleres i modellen** | – | – |
-| Forespørselen i V4 d | Et bytte av varselet hindrer ikke innsigelsen etter V4. Dager et nytt krav bygger på et annet varsel, er ikke vernet | Arbeidsvalg, som oppdragsgiver ikke har sett. Punkt 11 | **Må kontrolleres i modellen** | – | – |
+| Forespørselen i V4 b | Totalentreprenøren sier hvor mange av dagene som bygger på varselet når kravet svarer på en forespørsel, og ellers ikke | Arbeidsvalg, som oppdragsgiver har godkjent | **Må kontrolleres i modellen** | – | N47 e |
+| Forespørselen i V4 c | Varselet kan også stå i et dokument | Punkt 10. Arbeidsvalg, som oppdragsgiver har godkjent | **Må kontrolleres i modellen** | – | – |
+| Forespørselen i V4 d | Et bytte av varselet hindrer ikke innsigelsen etter V4. Dager et nytt krav bygger på et annet varsel, er ikke vernet | Arbeidsvalg, som oppdragsgiver har godkjent. Punkt 11 | **Må kontrolleres i modellen** | – | – |
 | Forespørselen i V4 e | En forespørsel i et dokument kan vises til, men sperrer ikke innsigelsen etter 33.6.1 | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
+| Forespørselen i V4 f | Forespørselen følger varselet til hver sak der varselet brukes, med svaret på den. Byggherrens svar på varselet følger ikke med | 63 A, VS-U151 | Ikke i modellen for to åpne saker. En ny sak etter en avsluttet står i 20 d | – | N53 |
 | V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `varseletKanBesvares`, `innsigelsenPasser` | – | N32 |
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
@@ -112,9 +113,11 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Regelen | Vedtaket | Definisjonen |
 | --- | --- | --- |
 | Om fremdriften ble hindret, står mellom V4 og V3 | VS-U88 punkt 16 og 17 | `Innsigelse.ikkeHindret` |
-| Et nytt varsel etter punkt 33.4 eller 34.1.2 tas imot også etter at kravet er sendt, når det gjelder en ny grunn. Arbeidsvalg, som oppdragsgiver ikke har sett | VS-U93 punkt 4 og OV-U89 punkt 3, slik VS-U146 endrer dem | **Må kontrolleres i modellen** |
+| Et nytt varsel etter punkt 33.4 eller 34.1.2 tas imot også etter at kravet er sendt, når det gjelder en ny grunn. Arbeidsvalg, som oppdragsgiver har godkjent | VS-U93 punkt 4 og OV-U89 punkt 3, slik VS-U146 endrer dem | **Må kontrolleres i modellen** |
 | Høyst én forespørsel fra løsningen for hvert varsel etter punkt 33.4, og ingen etter begrunnelsen for det | VS-U88, beslutningsdelen, slik VS-U149 endret den | `Forespoersel`. **Må kontrolleres i modellen** |
 | Frafallet av pålegget står alene i svaret, og bare når pålegget er byggherrens eget | GR-U41 punkt 1 og 2 | `svaretOmForholdetKanSendes`, `Grunn.kanFrafalles` |
 | Sammenfallet er betinget til forholdet er avklart | KA-U88 punkt 12 | `Kjerne.avklart` |
 | En forseringssak som viser til avslaget på fristkravet, sperrer verken trekk eller godtakelse av avslaget | KA-U95, KA-U96 (53 b A og 55 B) | **Må kontrolleres i modellen** (SU-24, SU-25, SU-36a, SU-42 og N44) |
 | Saken når innsigelsen etter V1 er godtatt, og forholdet ellers er godkjent | HF-U35 punkt 10 (svar 6 B), V1, punkt 12 og 20 | **Må kontrolleres i modellen:** Kravene faller bort, men saken er åpen og kan tas med i en endringsordre (SU-34 og GP-27a) |
+| Totalentreprenøren kan velge forsering for dagene de har godtatt, når de ikke har godtatt avslaget på forholdet | FO-U10 punkt 1, slik FO-U11 presiserer det (62 A) | Ikke i modellen. Forseringen er en egen sak (N52 og VF-01–VF-08) |
+| Har kravet flere bestridte poster med dager for den samme fristen, gjelder dagene alle samlet. Fullmakten regnes av det dagene skal bli. Arbeidsvalg, som oppdragsgiver har godkjent | EO-U73 punkt 2 og EO-U77 punkt 4 | Ikke i modellen, som ikke har fullmakten og har én sak (N60) |

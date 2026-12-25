@@ -26,7 +26,7 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | Leddene | Forholdet, varslene, særskilt varsel, forespørselen og dagene | V1–V8, 9 og 15 |
 | Leddene | Oppgjørsformen uten et beløp | 15 og OV-U115 punkt 25. Justerte enhetspriser har heller ikke et beløp (svar 56 a B) |
 | Leddene | Ble arbeidet hindret (33.1) | 15 og VS-U88 punkt 16 og 17. Hindringen står mellom V4 og V3 i rekkefølgen (svar 52 A) |
-| Leddene | Tidligere varslede forhold (33.5), force majeure (33.3), forsering (33.8) | Utenfor de to vedtakene |
+| Leddene | Tidligere varslede forhold (33.5), force majeure (33.3), forsering (33.8) | Utenfor de to vedtakene. Hvilke dager totalentreprenøren kan velge forsering for, står i FO-U11 (svar 62 A) |
 | På tvers og 6c | Svarplikten etter 32.3, 33.7 og 34.3.3 | 6, 18 og «V7». Løsningen avgjør ikke hva taushet fører til |
 | På tvers | Avslaget på forholdet godtas, og alt under faller bort | 12, 20 og KA-U92. **Endret** (svar 59 B): Saken er avsluttet, og forholdet tas opp igjen i en ny sak |
 | På tvers | Kravet i en ny sak måles mot posten i endringsordren | EO-U76 punkt 3 |
@@ -39,6 +39,6 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | 4 og 5a | Et varsel om vederlagsjustering er ikke nok for de særskilte | V6–V8. Totalentreprenøren kan vise til det, og byggherren kan mene at det ikke gjelder dette (9 og 14) |
 | 5a og 7a | De tre andre varslene regnes også etter 34.1.2 | **Endret** (L5): Bare når totalentreprenøren viser til dem der (9) |
 | 6a og 6b | Innsigelsen i en ny versjon av kravet | **Endret** (39 A): Byggherren svarer på nytt (12) |
-| 6b | Forespørselen og det totalentreprenøren svarer | V4 og «V4 og V3». **Endret** (svar 58): Forespørselen gjelder ett varsel etter punkt 33.4, og taushet gjør at dagene som bygger på det varselet, tapes, ikke hele fristkravet |
+| 6b | Forespørselen og det totalentreprenøren svarer | V4 og «V4 og V3». **Endret** (svar 58): Forespørselen gjelder ett varsel etter punkt 33.4, og taushet gjør at dagene som bygger på det varselet, tapes, ikke hele fristkravet. Forespørselen følger varselet til hver sak (svar 63 A), og er noen av dagene krevd før den, er ingen av dem vernet (svar 65 A). [Gangen når varselet brukes i flere saker](../tabeller.md#gangen), står i tabellene |
 
 Tegning 5a, 5b og 7b er ikke kopiert. 7a viser det som står i 5a, og 5b og 7b er eksempler fra før svarene.

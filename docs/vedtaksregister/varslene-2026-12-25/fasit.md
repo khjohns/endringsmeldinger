@@ -130,6 +130,22 @@ Skrevet fra svarene i [8074296313](https://github.com/khjohns/endringsmeldinger/
 | N50 | a) Nei, ikke for de 6. Ja, for de 5. b) At de 5 dagene som ble krevd 1.3, bygde på varselet om vinterarbeid. c) Ja, når BH mener at svaret 15.3 kom for sent etter forespørselen | Svar 60 A, VS-U150, V4 |
 | N51 | a) Ja. b) 0 for betong og 80 for armering. c) Bare betong. Armeringen bygger på et annet varsel. d) Ja | Svar 61 A, OV-U152, punkt 9 og 15 |
 
+## Lagt til med svarene 62–65 og arbeidsvalgene oppdragsgiver har godkjent
+
+Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) og arbeidsvalgene [V27 og V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), [V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375) og [nr. 3–5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320). De er ikke prøvd på noen leser.
+
+| ID | Fasit | Kilde |
+| --- | --- | --- |
+| N52 | a) Ja, for de 13. b) Nei. Da er det sammenfall om 0 dager. c) Nei. Saken er avsluttet | Svar 62 A, FO-U11, FO-U10 punkt 1, punkt 12 og 20 |
+| N53 | a) Ja. b) Ja. c) Nei, ikke for de 6. Ja, for de 2 nye. d) Nei. TE har alt krevd dager som bygger på varselet. e) Ja, svaret fra KOE-1 følger ikke med | Svar 63 A, VS-U151, VS-U149, punkt 10. d) er lest ut av svaret |
+| N54 | a) Ja, uten å ta med saken. b) De 5 dagene er med. c) Ingenting. Den er fortsatt avsluttet. d) Ja. e) I en ny sak | Svar 64 A, EO-U78, EO-U77 punkt 1, punkt 7 og 20. d) er lest ut av svaret |
+| N55 | a) Ja, mot alle de 6. b) Nei | Svar 65 A, VS-U152 |
+| N56 | a) At de bygde på varselet om vinterarbeid. b) Nei, ikke for de 6. Ja, for de 5. c) Ja | V29 B, svar 60 A, VS-U150 |
+| N57 | a) 0 hvis svaret om stein kom for sent, 0 hvis fremdriften ikke ble hindret, og ellers 14. b) I begrunnelsen. c) 0 | V27 A, punkt 15 |
+| N58 | Ja, for svaret i den gamle saken viste til e-posten, og det følger med | V28 A, svar 57 A og 60 A, VS-U151 |
+| N59 | a) Nei, den er frafalt for de 60. b) Resten er avslått, og innsigelsen vises med svaret den ble gitt i | Nr. 3, punkt 12 |
+| N60 | a) Begge postene samlet. b) 14 | Nr. 4 og 5, EO-U73 punkt 2, EO-U77 punkt 4 |
+
 ## Forløpene fra utkast 14 som ikke er med
 
 | Forløpene | Grunnen |
