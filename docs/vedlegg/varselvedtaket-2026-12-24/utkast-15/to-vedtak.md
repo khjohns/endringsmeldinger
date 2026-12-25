@@ -9,7 +9,7 @@
 - *En innsigelse* er at byggherren mener at et varsel mangler eller kom for sent.
 - Det som står om en kravpost, gjelder også hver frist i et krav om fristforlengelse.
 
-**Løsningen viser hva partene har sagt.** Den kontrollerer ikke det de oppgir om et dokument. Den avgjør heller ikke om noe kom i tide, hva taushet fører til, hvilken dato som gjelder, eller hva partene er bundet av. Det er opp til partene.
+**Løsningen viser hva partene har sagt.** Den kontrollerer ikke det de oppgir om et dokument, for eksempel hvem som har skrevet det. Den avgjør heller ikke om noe kom i tide, hva taushet fører til, hvilken dato som gjelder, eller hva partene er bundet av. Det er opp til partene.
 
 **Brevet kan vise hvor og når et standpunkt først ble gitt:** i et tidligere brev, et innlegg eller et dokument, også i en annen sak. Brevet sier bare det parten har valgt eller sett i skjemaet.
 
@@ -17,7 +17,7 @@
 
 1. **Bare et brev endrer utfallet.** Et dokument er dokumentasjon, også når det er et krav, et svar, en godtakelse eller et trekk. Det hindrer heller ikke byggherren i å be om dagene etter punkt 33.6.2, men skjemaet viser dokumentet. Det eneste unntaket er endringsordren i punkt 7.
 
-2. **Begge parter kan legge til dokumenter,** også når saken er avsluttet eller stengt. De oppgir hvem som har sagt det, når, og hva det gjelder. Gjelder det flere saker, legges det til i hver av dem. Har de sagt det selv, spør løsningen om det skal sendes som brev, når saken ikke er stengt. Det kan også gjøres senere. Bare den som har sagt det, kan sende det som brev. En feil rettes av den siden som la dokumentet til. Ligger det i feil sak, rettes det der og legges til i den riktige. En ny sak begynner med at totalentreprenøren sender påberopelsen som brev.
+2. **Begge parter kan legge til dokumenter,** også når saken er avsluttet eller stengt. De oppgir hvem som har sagt det, når, og hva det gjelder. Gjelder det flere saker, legges det til i hver av dem, og parten fordeler beløpet eller dagene i brevene. Har de sagt det selv, spør løsningen om det skal sendes som brev, når saken ikke er stengt. Det kan også gjøres senere. Bare den som har sagt det, kan sende det som brev. En feil rettes av den siden som la dokumentet til. Ligger det i feil sak, rettes det der og legges til i den riktige. En ny sak begynner med at totalentreprenøren sender påberopelsen som brev. Dokumentet legges til i det samme skjemaet.
 
 3. **Brevet kan leses uten dokumentet.** Parten sier hvilke felt i skjemaet dokumentet svarer på, og hva det sier der, og fyller ut resten. Brevet sier for hvert standpunkt som følger av dokumentet, at det ble gitt der, med datoen. De andre har bare datoen for brevet. Dokumentet legges ved. Brevet følger de samme reglene som andre brev, og endrer utfallet fra det er sendt.
 
@@ -29,7 +29,7 @@
 
 6. **Den andre parten svarer på et dokument i et innlegg.** Det endrer ikke utfallet. Skjemaet for svar gjelder bare det som er sendt som brev. Løsningen opplyser at svaret kan haste, for taushet kan få følger etter punkt 32.3, 33.6.2, 33.7 og 34.3.3 også når varselet, kravet eller forespørselen bare står i et dokument.
 
-7. **Byggherren legger inn en endringsordre på papir i skjemaet for ny endringsordre,** med datoen den ble sendt. Den kan ikke legges inn som et svar i saken. Byggherren velger hvilke saker den omfatter, og de sakene er da stengt. En stengt sak tar bare imot dokumenter, innlegg og rettinger av datoer (EO-U49). Er totalentreprenøren uenig, eller er kravet ikke besvart i endringsordren, starter de en ny sak. Vil byggherren svare på kravet i saken, velger de ikke den saken.
+7. **Byggherren legger inn en endringsordre på papir i skjemaet for ny endringsordre,** med datoen den ble sendt. Den kan ikke legges inn som et svar i saken. Byggherren velger hvilke saker den omfatter, og de sakene stenges etter EO-U49. En stengt sak tar bare imot dokumenter, innlegg og rettinger av datoer. Er totalentreprenøren uenig, eller sier endringsordren ikke noe om kravet, starter de en ny sak. Vil byggherren svare på kravet i saken, velger de ikke den saken.
 
 ## Vedtak 2: Varslene og innsigelsen
 
@@ -37,24 +37,24 @@
 
 9. **Totalentreprenøren sier i hvert krav hvilke varsler hver kravpost bygger på.** De kan varsle i et eget brev før kravet. Tabellen viser hvilke varsler kravposten trenger. Skjemaet foreslår dem. Har saken et varsel etter bestemmelsen, må totalentreprenøren velge mellom det og kravet selv. Ellers er kravet selv varselet, og senere versjoner kan vise til det. På samme måte sier påberopelsen hvilket varsel etter punkt 32.2 den bygger på, eller er selv varselet.
 
-10. **Varselet kan stå i et dokument, et brev eller et tidligere krav, også i en annen sak.** Det brukes med datoen totalentreprenøren oppgir, og trenger ikke sendes på nytt. Svaret fra den andre saken følger ikke med. Ble påberopelsen varselet hørte til, trukket, viser løsningen det med datoen.
+10. **Varselet kan stå i et dokument, et brev eller et tidligere krav, også i en annen sak.** Det brukes med datoen totalentreprenøren oppgir, og trenger ikke sendes på nytt. Svaret fra den andre saken følger ikke med. Ble påberopelsen varselet hørte til, trukket, viser løsningen det med datoen. Varselet holder ikke en avsluttet sak åpen.
 
 11. **Totalentreprenøren kan bytte varsel, eller rette datoen på det, i et kort brev,** for eksempel når de finner en eldre e-post. Er kravet eller påberopelsen besvart, er utfallet uendret til byggherren har svart på nytt.
 
-12. **Innsigelsen er en del av svaret.** Skjemaet spør i hvert svar om byggherren har en innsigelse mot hvert varsel kravet eller påberopelsen bygger på. Det er fylt ut fra det forrige svaret. Forholdet, vederlaget og fristen har hvert sitt svar, også når de står i samme brev. Et nytt svar erstatter hele det forrige svaret på det samme.
-    - Byggherren frafaller innsigelsen ved å sende et nytt svar uten den. Brevet sier at den er frafalt, når kravet fortsatt bygger på det samme varselet.
+12. **Innsigelsen er en del av svaret.** Skjemaet spør i hvert svar om byggherren har en innsigelse mot hvert varsel kravet eller påberopelsen bygger på, og svaret kan ikke sendes uten at de har svart på det. Skjemaet er fylt ut fra det forrige svaret. Forholdet, vederlaget og fristen har hvert sitt svar, også når de står i samme brev. Et nytt svar erstatter hele det forrige svaret på det samme.
+    - Byggherren frafaller innsigelsen ved å sende et nytt svar uten den. Brevet sier at den er frafalt, når kravet fortsatt bygger på det samme varselet. Det nye svaret må godtas hvis det ikke godkjenner hele kravet.
     - Totalentreprenøren godtar hele det siste svaret, med innsigelsen, eller sender et nytt krav (KA-U88). Et eldre svar kan ikke godtas.
     - Et krav som sendes på nytt, er ubesvart til byggherren svarer, også når det er uendret. Løsningen viser det forrige svaret med innsigelsen og datoen.
 
-13. **Er innsigelsen gitt før, og ikke frafalt siden, sier brevet også når den først ble gitt.** Gjaldt den da et annet varsel, sier brevet det.
+13. **Er innsigelsen gitt før, sier brevet også når den først ble gitt.** Det gjelder ikke når et brev i mellomtiden har sagt at den er frafalt. Gjaldt den da et annet varsel, sier brevet det.
 
 14. **Byggherren kan også mene at varselet mangler,** for eksempel fordi det gjelder noe annet enn kravposten, eller ble trukket med påberopelsen. Følgen er den samme som når det kom for sent. Har varselet ikke formen kontrakten krever, er det ikke en innsigelse i skjemaet. Byggherren avslår det som bygger på varselet, og skriver grunnen i begrunnelsen.
 
-15. **Med en innsigelse sier svaret hva byggherren godkjenner hvis den fører fram, og hva de godkjenner hvis den ikke gjør det.** Det første er 0 når hele kravet er tapt etter tabellen. Er det flere innsigelser, sier svaret også hva de godkjenner hvis bare noen av dem fører fram, i rekkefølgen i VS-U88 punkt 16 og OV-U89 punkt 12. Innsigelsen gjelder alle kravpostene som bygger på varselet, når svaret ikke sier noe annet. Byggherren kan altså godta varselet for én kravpost og ikke for en annen.
+15. **Med en innsigelse sier svaret hva byggherren godkjenner hvis den fører fram, og hva de godkjenner hvis den ikke gjør det.** Det første er 0 når hele kravet er tapt etter tabellen. Er det flere innsigelser, sier svaret også hva de godkjenner hvis bare noen av dem fører fram, i rekkefølgen i VS-U88 punkt 16 og OV-U89 punkt 12. Innsigelsen gjelder alle kravpostene i det besvarte kravet som bygger på varselet, når svaret ikke sier noe annet. Byggherren kan altså godta varselet for én kravpost og ikke for en annen.
 
 16. **Byggherren kan svare bare på et varsel,** så lenge de ikke har svart på det siste kravet som bygger på det. Brevet har da ingen beløp, og sier at de ikke har tatt stilling til kravet. Det erstatter bare det forrige svaret på det samme varselet. Har byggherren ingen innsigelse, og har de ikke hatt det før, sier et brev ikke noe om varselet.
 
-17. **Datoene må kunne stemme.** Påberopelsen sier når pålegget ble mottatt. Er det ikke noe pålegg, sier den når totalentreprenøren ble klar over forholdet. Er forholdet en endringsordre, har den ingen slik dato. Et varsel kan ikke være sendt før denne dagen eller etter kravet som bygger på det. Totalentreprenøren kan også oppgi når de ble klar over utgiftene etter punkt 34.1.3. Det er frivillig, og dagen kan ikke være senere enn brevet. En feil dato rettes etter MM-U59.
+17. **Datoene må kunne stemme.** Påberopelsen sier når pålegget ble mottatt. Er det ikke noe pålegg, sier den når totalentreprenøren ble klar over forholdet. Er forholdet en endringsordre, har den ingen slik dato. Et varsel kan ikke være sendt før denne dagen eller etter kravet som bygger på det. Totalentreprenøren kan også oppgi når de ble klar over utgiftene etter punkt 34.1.3. Det er frivillig, og dagen kan ikke være senere enn brevet. En feil i datoene i dette punktet rettes etter MM-U59, og datoen på et varsel etter punkt 11.
 
 18. **Den som mener at et varsel eller et svar kom for sent, må si fra skriftlig uten ugrunnet opphold** (punkt 5 i NS 8407). Det gjelder ikke krav som først kommer i sluttoppgjøret. Mener totalentreprenøren at byggherren svarte for sent, sier de det i et innlegg. Løsningen leser det ikke (VS-U89 og VS-U90).
 
@@ -73,7 +73,7 @@ Tabellen er en del av vedtaket. Fristen er «uten ugrunnet opphold» når ikke a
 | V7 | **34.3.3** | Én grunn til å justere enhetsprisene | Kravposter med justerte enhetspriser | Det foreligger grunnlag for justering | Begrenset til justeringen byggherren måtte forstå |
 | V8 | **34.4** | Arbeidet | Kravposter med regningsarbeid | Før arbeidet settes i gang | Kontrakten sier det ikke. Innsigelsen er en merknad. Den har ingen følge for beløpet og hindrer ikke enighet |
 
-**V4 og V3:** Har totalentreprenøren svart på forespørselen med begrunnede dager, kan byggherren ikke gjøre innsigelse etter punkt 33.6.1 mot de dagene. Det gjelder ikke når totalentreprenøren hadde krevd dager før forespørselen (VS-U88 punkt 6). Mener byggherren at en begrunnelse uten dager ikke er et svar, viser løsningen det uten noen følge (VS-U95).
+**V4 og V3:** Har totalentreprenøren svart på forespørselen med begrunnede dager, kan byggherren ikke gjøre innsigelse etter punkt 33.6.1 mot dagene i det svaret. Det gjelder ikke når kravet sier at de krevde dager før forespørselen (VS-U88 punkt 6). Mener byggherren at en begrunnelse uten dager ikke er et svar, viser løsningen det uten noen følge (VS-U95).
 
 **Forespørselen i V4:** Har byggherren bedt om dagene i et dokument, kan totalentreprenøren vise til det i kravet. Løsningen hindrer da ikke byggherren i å gjøre innsigelse etter punkt 33.6.1.
 
