@@ -31,7 +31,8 @@ export const varsel = (
   if (hjemmel === '32.2' || hjemmel === '33.6.1' || hjemmel === '34.1.2') return { id, hjemmel, sted: s, ...(gjelder ? { gjelder } : {}) };
   // Forløpene sier ikke grunnen når det bare er én.
   if (hjemmel === '33.4') return { id, hjemmel, sted: s, gjelder: gjelder ?? 'grunnen i påberopelsen' };
-  if (!gjelder) throw new Error(`${id} sier ikke hva det gjelder`);
+  if (hjemmel === '34.1.3' && gjelder) return { id, hjemmel, sted: s, utgifter: gjelder === 'rigg og drift' ? 'rigg_og_drift' : 'produktivitet', gjelder };
+  if (!gjelder || hjemmel === '34.1.3') throw new Error(`${id} sier ikke hva det gjelder`);
   return { id, hjemmel, sted: s, gjelder };
 };
 export const svarPaaForespoersel = (id: ID, s: Sted, ...svarer_paa: M<Sted>): Varsel => ({
@@ -44,10 +45,11 @@ export const brev = (id: ID, part: Part, naar: Dag, innhold: Pick<Brev, 'krav' |
   type: 'brev', id, part, dato: dag(naar), ...innhold,
 });
 export const dokument = (
-  id: ID, part: Part, naar: Dag, sendt: Dag, innhold: M<Dokumentpunkt>,
+  id: ID, part: Part, naar: Dag, sendt: Dag, innhold: M<Omit<Dokumentpunkt, 'id'>>,
   mer: { retter?: ID; merking?: string; korrespondansetype?: 'moetereferat' } = {}
 ): Dokument => ({
-  type: 'dokument', id, part, dato: dag(naar), sendt: dag(sendt), korrespondansetype: 'e_post', innhold, ...mer,
+  type: 'dokument', id, part, dato: dag(naar), sendt: dag(sendt), korrespondansetype: 'e_post', dokumentasjon: [`fil-${id}`],
+  innhold: innhold.map((x, i) => ({ id: `${id}-${i + 1}`, ...x })) as M<Dokumentpunkt>, ...mer,
 });
 export const papirordre = (id: ID, naar: Dag, sendt: Dag, ...utsagn: Papirordre['utsagn']): Papirordre => ({
   type: 'papirordre', id, part: 'BH', dato: dag(naar), sendt: dag(sendt), dokumentkode: 'K201-EO-002', utsagn,
@@ -67,11 +69,9 @@ export const enhetspriser = (id: ID, varsler: ID[]): Vederlagspost => ({
 export const regning = (id: ID, varsler: ID[], kostnadsoverslag?: number): Vederlagspost => ({
   id, betegnelse: id, beskrivelse: id, oppgjoersform: 'regningsarbeid', ...valgt(varsler), ...(kostnadsoverslag ? { kostnadsoverslag } : {}),
 });
-export const frist = (id: ID, dager: number, varsler: ID[], mer: Partial<Pick<Fristpost, 'foerst_gitt' | 'svarte_dager' | 'bestrider' | 'tar_opp'>> = {}): Fristpost => ({
+export const frist = (id: ID, dager: number, varsler: ID[], mer: Partial<Pick<Fristpost, 'foerst_gitt' | 'bestrider' | 'tar_opp'>> = {}): Fristpost => ({
   id, frist: { navn: id }, dager, ...valgt(varsler), ...mer,
 });
-/** Dagene som bygger på varselet det ble spurt om. */
-export const svarte = (...svarte_dager: M<{ varsel: ID; dager: number }>) => ({ svarte_dager });
 const hode = (id: ID, varsler: Varsel[]) => ({ id, ...(varsler.length ? { varsler: varsler as M<Varsel> } : {}) });
 export const vederlagskrav = (id: ID, varsler: Varsel[], poster: M<Vederlagspost>, mer: Partial<Vederlagskrav> = {}): Vederlagskrav => ({
   ...hode(id, varsler), spor: 'vederlag', poster, ...mer,
@@ -89,13 +89,19 @@ export const svikt = (id: ID, klarOver: Dag, mer: Partial<Pick<Paaberopelse, 'er
 // Svaret
 export const forSent = (v: ID, mer: { foerst_gitt?: FoerstGitt } = {}): Innsigelse => ({ varsel: v, mener: 'for_sent', ...mer });
 export const mangler = (v: ID): Innsigelse => ({ varsel: v, mener: 'mangler' });
-export const ikkeBesvart = (foresporsel: ID): Innsigelse => ({ foresporsel, mener: 'mangler' });
-/** Dagene krevd før forespørselen, i kravet som svarer på den. */
-export const krevdFoer = (id: ID, s: Sted, ...bygger_paa: M<ID>): Varsel => ({ id, hjemmel: '33.6.1', sted: s, bygger_paa });
+type Forespoerselen = Extract<Innsigelse, { foresporsel: unknown }>['foresporsel'];
+/** Forespørselen etter 33.6.2 i brevet `hendelse`. */
+export const spurtI = (hendelse: ID, dato: Dag, element: ID): Forespoerselen => ({ hendelse, dato: dag(dato), element });
+/** Innsigelsen etter 33.6.2: Svaret på forespørselen kom for sent, eller mangler (svar 71 B). */
+export const svarForSent = (foresporsel: Forespoerselen): Innsigelse => ({ foresporsel, mener: 'for_sent' });
+export const ikkeBesvart = (foresporsel: Forespoerselen): Innsigelse => ({ foresporsel, mener: 'mangler' });
 export const hvis = <G>(innsigelser: Innsigelse | M<Innsigelse>, godkjenner: G | Ingenting): Ledd<G> => ({
   id: 'l', hvis: 'varselet', innsigelser: Array.isArray(innsigelser) ? innsigelser : [innsigelser], godkjenner,
 });
 export const ikkeHindret: Ledd<OmDagene> = { id: 'l', hvis: 'ikke_hindret', godkjenner: { dager: 0 } };
+/** Byggherren avslår at enhetsprisene justeres, og gjør innsigelsen etter 34.3.3 i det neste leddet (svar 72 B). */
+export const ingenJustering: Ledd<OmVederlaget> = { id: 'l', hvis: 'ingen_justering', godkjenner: { oppgjoersform: 'enhetspriser' } };
+export const IKKE_SAGT = { ikke_sagt: true as const };
 export const annenForm = (godkjenner: OmFormen): Ledd<OmVederlaget> => ({ id: 'l', hvis: 'annen_oppgjoersform', godkjenner });
 export const kr = (beloep: number, mer: { foerst_gitt?: FoerstGitt } = {}): OmVederlaget => ({ beloep, ...mer });
 export const dgr = (dager: number, mer: { foerst_gitt?: FoerstGitt } = {}): OmDagene => ({ dager, ...mer });
@@ -142,7 +148,7 @@ export const innlegg = (id: ID, part: Part, naar: Dag, gjelder: ID, ber = false)
   sier(id, part, naar, { id: `u-${id}`, art: 'innlegg', gjelder, ...(ber ? { ber_om_brev: true as const } : {}) });
 export const bytter = (id: ID, naar: Dag, poster: M<ID>, fra: ID, ...til: M<Varsel>) =>
   sier(id, 'TE', naar, { id: `u-${id}`, art: 'varselbytte', poster, fra, til });
-export const sa = (avsender: Part, art: Dokumentpunkt['art'], mer: Omit<Dokumentpunkt, 'avsender' | 'art'> = {}): Dokumentpunkt => ({ avsender, art, ...mer });
+export const sa = (avsender: Part, art: Dokumentpunkt['art'], mer: Omit<Dokumentpunkt, 'id' | 'avsender' | 'art'> = {}): Omit<Dokumentpunkt, 'id'> => ({ avsender, art, ...mer });
 
 /** Et forløp eller en rad, med det spørsmålene der prøver som ikke er data i et brev eller dokument. */
 export interface Tilfelle {
@@ -150,6 +156,8 @@ export interface Tilfelle {
   hendelser: Hendelse[];
   /** Hendelser i en annen sak, som henvisningene med `sak` viser til. */
   andreSaker?: Record<ID, Hendelse[]>;
+  /** Den siste hendelsen avvises, med denne teksten i bruddet. */
+  avvises?: string;
   /** Det som ikke er en egen hendelse, og hvorfor det ikke trenger et felt. */
   merknad?: string;
 }

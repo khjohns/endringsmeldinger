@@ -1,8 +1,8 @@
 /** Radene i tabeller.md på vedtaksgrenen (SU, RS og GP), som data i formatet. `utfallet` er kolonnen «Utfallet». */
 import type { Fristpost, Hendelse, Krav, OmDagene, OmVederlaget, Postsvar, Utfall, Varsel, Vederlagspost } from './formatet.ts';
 import {
-  annenForm, avslutter, bhSvarer, bortfalt, bytter, enige, gir, innlegg, maaGodtas, dgr, dokument, enhetspriser, forholdssvar, forSent, frist, fristkrav, fristsvar, hvis, ikkeHindret, krevdFoer,
-  justeres, justert, kr, p, paaForm, paalegg, papirordre, post, regning, sa, sier, sted, svarPaaForespoersel, svarte, svikt, TAPT, teGodtar,
+  annenForm, avslutter, bhSvarer, bortfalt, bytter, enige, gir, innlegg, maaGodtas, dgr, dokument, enhetspriser, forholdssvar, forSent, frist, fristkrav, fristsvar, hvis, ikkeHindret, spurtI, svarForSent,
+  justeres, justert, kr, p, paaForm, paalegg, papirordre, post, regning, sa, sier, sted, svarPaaForespoersel, svikt, TAPT, teGodtar,
   teKrever, tePaaberoper, teTrekker, varsel, vederlagskrav, vederlagssvar, type M,
 } from './formatbyggere.ts';
 
@@ -68,6 +68,7 @@ export const SU: Rad[] = [
   su('SU-19', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100, 0), svar('s2', 7, 100)),
   su('SU-20', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), dokument('e1', 'TE', 7, 6, [sa('TE', 'godtakelse', { spor: 'vederlag' }), sa('TE', 'trekk', { spor: 'vederlag' })])),
   su('SU-21', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100), ordre),
+  { ...su('SU-21a', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 100, 0), sier('eo', 'BH', 20, { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }, { id: 'o1', art: 'post', spor: 'vederlag', gjelder: ['P1'], oppgjoersform: 'tilbud', beloep: 60 })), merknad: 'Frafallet for de 60 følger av posten.' },
   { ...su('SU-22', 'sammenfall: 100', 'vederlag', K, svar('s1', 5, 100), godtar(6, 's1', enige(gir('P1', kr(100), kr(100))))), avvises: true },
   su('SU-23', 'ikke noe krav', 'vederlag', K, svar('s1', 5, 100), teTrekker('b3', 7, 'k1', bortfalt('k1'))),
   { ...su('SU-24', 'ikke noe krav', 'frist', F, avslag, teTrekker('b3', 7, 'k1', bortfalt('k1'))), merknad: 'Forseringssaken er ikke med i formatet.' },
@@ -94,6 +95,9 @@ export const SU: Rad[] = [
   { ...su('SU-48', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter()), dokument('e1', 'TE', 7, 1, [sa('TE', 'varsel', { hjemmel: '33.4' })]), innlegg('i1', 'BH', 7, 'k0'), sier('b4', 'TE', 8, { art: 'varsel', ...varsel('v1', '33.4', sted('e1', 1)) })), avvises: true },
   { id: 'SU-49', hendelser: [P], merknad: 'Den nye saken og henvisningene står i N48.' },
   { id: 'SU-50', hendelser: [P], merknad: 'Forespørselen som følger varselet, står i N49 og N49b.' },
+  { id: 'SU-50a', hendelser: [P], merknad: 'Forespørselen fra en åpen sak står i N53 og N53c.' },
+  { id: 'SU-50b', hendelser: [P], merknad: 'Forespørselen som ikke tas imot, står i N53d.' },
+  { id: 'SU-50c', hendelser: [P], merknad: 'Endringsordren på papir for en avsluttet sak står i N54.' },
   ...(['SU-51', 'SU-52', 'SU-53', 'SU-54'] as const).map((id): Rad => ({ id, hendelser: [
     teKrever('b1', 1, paalegg('k0', 1, [V0]), vederlagskrav('k1', [], [p('P1', 100, [])])),
     bhSvarer('b2', 5, forholdssvar('s0', 'k0', id === 'SU-51' || id === 'SU-53' ? 'avslaatt' : 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [], kr(100)))),
@@ -116,10 +120,11 @@ const FORESP: Hendelse[] = [
   sier('bf', 'BH', 2, { id: 'f1', art: 'foresporsel', varsel: varsel('v2', '33.4', sted('b0', 1)) }),
 ];
 const v2f = varsel('v2', '33.4', sted('b0', 1));
-/** Begrunnelsen for at dagene ikke kan beregnes ennå. Er dagene i svaret selv, er de vernet, og V3 kan ikke stå ved siden av V4. */
+/** Begrunnelsen for at dagene ikke kan beregnes ennå. */
 const BEGRUNNET = sier('bb', 'TE', 3, { art: 'varsel', ...svarPaaForespoersel('v4b', sted('bb', 3), sted('bf', 2, 'f1')) });
 const v4b = svarPaaForespoersel('v4b', sted('bb', 3), sted('bf', 2, 'f1'));
 const v4 = svarPaaForespoersel('v4', sted('b1', 3), sted('bf', 2, 'f1'));
+const v3f = varsel('v3f', '33.6.1', sted('b1', 3));
 const v2b = varsel('v2b', '33.4', sted('b0', 1), 'vinterarbeid');
 const v6b = har('34.1.3', 'v6b', 'armeringen');
 /** 10 dager i en endringsordre. Den står i EO-saken. */
@@ -138,19 +143,14 @@ const frad = (id: string, utfallet: string, varsler: Varsel[], poster: M<Fristpo
   return { id, utfallet, spor: 'frist', hendelser: [...(spurt ? FORESP : []), ...(begrunnet ? [BEGRUNNET] : []), teKrever('b1', begrunnet ? 4 : spurt ? 3 : 1, krav), bhSvarer('b2', 9, fristsvar('s1', 'k1', ...svarene))] };
 };
 const medFoer = (h: Hendelse, r: Rad): Rad => ({ ...r, hendelser: [h, ...r.hendelser] });
-/** Et senere krav på `dager`, der `tidligere` av dem sto i svaret på forespørselen (RS-14 til RS-16b). */
-const senere = (id: string, utfallet: string, tidligere: number, dager: number, foer: string | null, a: number, avvises?: true): Rad => {
-  const vf = krevdFoer('vf', sted('e1', 1), 'v2');
-  const v3n = varsel('v3', '33.6.1', sted('b3', 7));
-  return { id, utfallet, spor: 'frist', ...(avvises ? { avvises } : {}), hendelser: [
-    dokument('e1', 'TE', 1, 1, [sa('TE', 'krav', { spor: 'frist' })]), ...FORESP,
-    teKrever('b1', 3, fristkrav('k1', foer ? [v2f, vf, v4] : [v2f, v4], foer && foer !== 'T1'
-      ? [frist('T1', tidligere, ['v2', 'v4'], svarte({ varsel: 'v2', dager: tidligere })), frist(foer, 14, ['v2', 'vf', 'v4'], svarte({ varsel: 'v2', dager: 14 }))]
-      : [frist('T1', tidligere, foer ? ['v2', 'vf', 'v4'] : ['v2', 'v4'], svarte({ varsel: 'v2', dager: tidligere }))])),
-    teKrever('b3', 7, fristkrav('k2', [v2f, v4, v3n], [frist('T1', dager, ['v2', 'v4', 'v3'])], { erstatter: 'k1', ...(foer && foer !== 'T1' ? { trekker: [foer] as M<string> } : {}) })),
-    bhSvarer('b4', 9, fristsvar('s1', 'k2', post('T1', [hvis(forSent('v3'), dgr(a))], dgr(dager)))),
-  ] };
-};
+/** Forespørselen om stein er besvart med `tidligere` dager. Innsigelsen etter 33.6.1 gjelder et krav på `dager` (RS-14 og RS-15). */
+const senere = (id: string, utfallet: string, tidligere: number, dager: number, a: number): Rad => ({ id, utfallet, spor: 'frist', hendelser: [
+  ...FORESP,
+  teKrever('b1', 3, fristkrav('k1', [v2f, v4, v3f], [frist('T1', tidligere, ['v2', 'v4', 'v3f'])])),
+  ...(dager === tidligere ? [] : [teKrever('b3', 7, fristkrav('k2', [v2f, v4, varsel('v3', '33.6.1', sted('b3', 7))], [frist('T1', dager, ['v2', 'v4', 'v3'])], { erstatter: 'k1' }))]),
+  bhSvarer('b4', 9, fristsvar('s1', dager === tidligere ? 'k1' : 'k2', post('T1', [hvis(forSent(dager === tidligere ? 'v3f' : 'v3'), dgr(a))], dgr(dager)))),
+] });
+const utgaatt = (...ider: string[]): Rad[] => ider.map((id) => ({ id, hendelser: [], merknad: 'Utgått i tabellen.' }));
 
 export const RS: Rad[] = [
   frad('RS-01', '14', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [], dgr(14))),
@@ -159,15 +159,15 @@ export const RS: Rad[] = [
   vrad('RS-04', '40', [v6], [p('P1', 100, ['v6'], prod)], post('P1', [hvis(forSent('v6'), kr(40))], kr(100))),
   frad('RS-05', '0', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v3'), dgr(6))], dgr(14))),
   vrad('RS-06', 'enhetspriser, justert, begrenset av v6 og v7', [v6, v7], [justert('P1', 100, ['v6', 'v7'], prod)], post('P1', [hvis(forSent('v6'), justeres('v6', 'v7')), hvis(forSent('v7'), justeres('v7'))], justeres())),
-  frad('RS-07', '0', [v2f, v4], [frist('T1', 14, ['v2', 'v4'], svarte({ varsel: 'v2', dager: 14 }))], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v4'), dgr(0))], dgr(14))),
+  frad('RS-07', '0', [v2f, v4, v3f], [frist('T1', 14, ['v2', 'v4', 'v3f'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(svarForSent(spurtI('bf', 2, 'f1')), dgr(0))], dgr(14))),
   vrad('RS-08', 'tapt', [v5, v6, v7], [justert('P1', 100, ['v5', 'v6', 'v7'], prod)], post('P1', [hvis(forSent('v5'), TAPT), hvis(forSent('v6'), justeres('v6', 'v7')), hvis(forSent('v7'), justeres('v7'))], justeres())),
-  frad('RS-09', '0', [v2f, varsel('v3', '33.6.1', sted('b1', 4)), v4b], [frist('T1', 14, ['v2', 'v3', 'v4b'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v4b'), dgr(0)), hvis(forSent('v3'), dgr(6))], dgr(14))),
+  frad('RS-09', '0', [v2f, varsel('v3', '33.6.1', sted('b1', 4)), v4b], [frist('T1', 14, ['v2', 'v3', 'v4b'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(svarForSent(spurtI('bf', 2, 'f1')), dgr(0)), hvis(forSent('v3'), dgr(6))], dgr(14))),
   frad('RS-10', '0', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [hvis(forSent('v2'), dgr(0))], dgr(0))),
   frad('RS-11', '10', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [hvis(forSent('v3'), dgr(10))], dgr(10))),
   { ...vrad('RS-12', '60', [v6], [p('P1', 100, ['v6'], prod)], post('P1', [hvis(forSent('v6'), kr(60))], kr(40))), avvises: true },
   { ...vrad('RS-13', '120', [v5], [p('P1', 100, ['v5'])], post('P1', [], kr(120))), avvises: true },
-  senere('RS-14', '10', 10, 14, null, 10),
-  senere('RS-15', '6', 10, 10, null, 6, true),
+  senere('RS-14', '4', 10, 14, 4),
+  senere('RS-15', '4', 10, 10, 4),
   { id: 'RS-15a', utfallet: '6', spor: 'frist', hendelser: [
     dokument('e1', 'BH', 2, 1, [sa('BH', 'foresporsel', { spor: 'frist' })]),
     teKrever('b1', 5, fristkrav('k1', [varsel('v2', '33.4', sted('b1', 5)), varsel('v3', '33.6.1', sted('b1', 5)), svarPaaForespoersel('v4', sted('b1', 5), sted('e1', 1))], [frist('T1', 10, ['v2', 'v3', 'v4'])])),
@@ -179,9 +179,7 @@ export const RS: Rad[] = [
     teKrever('b1', 7, fristkrav('k1', [v2f, svarPaaForespoersel('v4', sted('bb', 3), sted('bf', 2, 'f1')), varsel('v3', '33.6.1', sted('b1', 7))], [frist('T1', 10, ['v2', 'v4', 'v3'])])),
     bhSvarer('b2', 9, fristsvar('s1', 'k1', post('T1', [hvis(forSent('v3'), dgr(6))], dgr(10)))),
   ] },
-  senere('RS-16', '6', 10, 10, 'T1', 6),
-  senere('RS-16a', '4', 10, 12, 'T1', 4),
-  senere('RS-16b', '4', 5, 5, 'Overtakelse', 4, true),
+  ...utgaatt('RS-16', 'RS-16a', 'RS-16b', 'RS-35', 'RS-38', 'RS-39'),
   vrad('RS-17', 'enhetspriser, justert, begrenset av v7', [v7, varsel('v7b', '34.3.3', sted('b1', 1), 'vinterarbeid')], [justert('P1', 100, ['v7', 'v7b'])], post('P1', [hvis(forSent('v7'), justeres('v7'))], justeres())),
   vrad('RS-18', '0 + 0', [v5], [p('P1', 100, ['v5']), p('P2', 50, ['v5'])], post('P1', [hvis(forSent('v5'), kr(0))], kr(100)), post('P2', [hvis(forSent('v5'), kr(0))], kr(50))),
   vrad('RS-19', '0 + 50', [v5], [p('P1', 100, ['v5']), p('P2', 50, ['v5'])], post('P1', [hvis(forSent('v5'), kr(0))], kr(100)), post('P2', [], kr(50))),
@@ -197,15 +195,20 @@ export const RS: Rad[] = [
     post('Overtakelse', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v3'), dgr(6))], dgr(14)), post('Delfrist', [], dgr(5))),
   frad('RS-27', '0', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [ikkeHindret, hvis(forSent('v3'), dgr(6))], dgr(14))),
   vrad('RS-28', 'enhetspriser, begrenset av v6', [v6], [enhetspriser('P1', ['v6'])], post<OmVederlaget>('P1', [hvis<OmVederlaget>(forSent('v6'), paaForm('enhetspriser', 'v6'))], paaForm('enhetspriser'))),
-  frad('RS-29', '0', [v2f, varsel('v3', '33.6.1', sted('b1', 4)), v4b], [frist('T1', 14, ['v2', 'v3', 'v4b'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(forSent('v4b'), dgr(0)), ikkeHindret, hvis(forSent('v3'), dgr(6))], dgr(14))),
+  frad('RS-29', '0', [v2f, varsel('v3', '33.6.1', sted('b1', 4)), v4b], [frist('T1', 14, ['v2', 'v3', 'v4b'])], post('T1', [hvis(forSent('v2'), dgr(0)), hvis(svarForSent(spurtI('bf', 2, 'f1')), dgr(0)), ikkeHindret, hvis(forSent('v3'), dgr(6))], dgr(14))),
   frad('RS-30', '0', [v2, v3], [frist('T1', 14, ['v2', 'v3'])], post('T1', [ikkeHindret], dgr(14))),
-  medFoer(FRIST_I_EO, frad('RS-32', '0', [v2, v3], [frist('T1', 15, ['v2', 'v3'], { bestrider: 'eo-p1' })], post('T1', [hvis(forSent('v2'), dgr(0))], dgr(12)))),
-  frad('RS-33', '8', [v2f, v2b, v4, varsel('v3', '33.6.1', sted('b1', 3))], [frist('T1', 14, ['v2', 'v2b', 'v4', 'v3'], svarte({ varsel: 'v2', dager: 6 }))],
-    post('T1', [hvis(forSent('v4'), { deler: [{ varsel: 'v2', dager: 0 }, { varsel: 'v2b', dager: 8 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 8 }] })),
-  frad('RS-34', '9', [v2f, v2b, v4, varsel('v3', '33.6.1', sted('b1', 3))], [frist('T1', 14, ['v2', 'v2b', 'v4', 'v3'], svarte({ varsel: 'v2', dager: 6 }))],
+  medFoer(FRIST_I_EO, frad('RS-32', '0', [v2, v3], [frist('T1', 15, ['v2', 'v3'], { bestrider: ['eo-p1'] })], post('T1', [hvis(forSent('v2'), dgr(0))], dgr(12)))),
+  frad('RS-33', '8', [v2f, v2b, v4, varsel('v3', '33.6.1', sted('b1', 3))], [frist('T1', 14, ['v2', 'v2b', 'v4', 'v3'])],
+    post('T1', [hvis(svarForSent(spurtI('bf', 2, 'f1')), { deler: [{ varsel: 'v2', dager: 0 }, { varsel: 'v2b', dager: 8 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 8 }] })),
+  frad('RS-34', '9', [v2f, v2b, v4, varsel('v3', '33.6.1', sted('b1', 3))], [frist('T1', 14, ['v2', 'v2b', 'v4', 'v3'])],
     post('T1', [hvis(forSent('v3'), { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 3 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 8 }] })),
-  medFoer(dokument('e1', 'TE', 1, 1, [sa('TE', 'krav', { spor: 'frist' })]), frad('RS-35', '8', [v2f, v2b, krevdFoer('vf', sted('e1', 1), 'v2b'), v4], [frist('T1', 11, ['v2', 'v2b', 'vf', 'v4'], svarte({ varsel: 'v2', dager: 6 }))],
-    post('T1', [hvis(forSent('vf'), { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 2 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 5 }] }))),
+  frad('RS-40', '0', [v2f, v2b, v4, v3f], [frist('T1', 14, ['v2', 'v2b', 'v4', 'v3f'])],
+    post('T1', [hvis(svarForSent(spurtI('bf', 2, 'f1')), dgr(0)), ikkeHindret], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 8 }] })),
+  medFoer(sier('eo', 'BH', 1, { id: 'o', art: 'endringsordre', omfatter: [], beskrivelse: 'x' }, { id: 'eo-p1', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'T1', dager: 5 }] }, { id: 'eo-p2', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'T1', dager: 7 }] }),
+    frad('RS-41', '14', [v2, v3], [frist('T1', 14, ['v2', 'v3'], { bestrider: ['eo-p1', 'eo-p2'] })], post('T1', [], dgr(14)))),
+  vrad('RS-42', 'enhetspriser, justert, begrenset av v6 og v7', [v6, v7], [justert('P1', 1100, ['v6', 'v7'], prod)], post('P1', [hvis(forSent('v6'), justeres('v6', 'v7')), hvis(forSent('v7'), justeres('v7'))], justeres())),
+  frad('RS-43', '5', [v2f, v2b, v4, v3f], [frist('T1', 11, ['v2', 'v2b', 'v4', 'v3f'])],
+    post('T1', [hvis(svarForSent(spurtI('bf', 2, 'f1')), { deler: [{ varsel: 'v2', dager: 0 }, { varsel: 'v2b', dager: 5 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v2b', dager: 5 }] })),
   vrad('RS-36', '0 + 80', [v6, v6b], [p('P1', 120, ['v6'], prod), p('P2', 80, ['v6b'], prod)], post('P1', [], kr(0)), post('P2', [], kr(80))),
   vrad('RS-37', '40 + 80', [v6, v6b], [p('P1', 120, ['v6'], prod), p('P2', 80, ['v6b'], prod)], post('P1', [hvis(forSent('v6'), kr(40))], kr(120)), post('P2', [], kr(80))),
   vrad('RS-31', 'regningsarbeid', [v7], [justert('P1', 100, ['v7'])], post('P1', [annenForm(paaForm('regningsarbeid')), hvis(forSent('v7'), justeres('v7'))], justeres())),
@@ -238,4 +241,23 @@ export const GP: Rad[] = [
   { ...steg('GP-29', P, teTrekker('b3', 7, 'k0', avslutter())), merknad: 'Den nye saken står i N40, N48 og N49.' },
   { ...steg('GP-30', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter()), forholdet('s2', 8, 'frafalt')), avvises: true },
   { id: 'GP-31', hendelser: [], merknad: 'Utgått i tabellen.' },
+];
+
+// ── Når totalentreprenøren kan velge forsering. Kravet er 14 dager, og `utfallet` er dagene de kan forsere for ──
+const KRAV14 = teKrever('b1', 1, paalegg('k0', 1, [V0]), fristkrav('k1', [varsel('v2', '33.4', sted('b1', 1)), varsel('v3', '33.6.1', sted('b1', 1))], [frist('T1', 14, ['v2', 'v3'])]));
+const vf = (id: string, utfallet: string, forhold: Hendelse, dager: Postsvar<OmDagene>, ...etter: Hendelse[]): Rad =>
+  ({ id, utfallet, hendelser: [KRAV14, forhold, bhSvarer('b3', 6, fristsvar('s1', 'k1', dager)), ...etter] });
+const avslaar = forholdet('s0', 5, 'avslaatt');
+const tretten = post('T1', [], dgr(13));
+const godtarDagene = (dager: number, ...i: string[]) => godtar(7, 's1', { ...enige(gir('T1', dgr(14), dgr(dager), ...i)), betinget: true });
+const ti = godtar(7, 's1', enige(gir('T1', dgr(14), dgr(10))));
+export const VF: Rad[] = [
+  vf('VF-01', '14', avslaar, tretten),
+  vf('VF-02', '13', avslaar, tretten, godtarDagene(13)),
+  vf('VF-03', '14', avslaar, post('T1', [], dgr(14))),
+  vf('VF-04', '0', avslaar, post('T1', [hvis(forSent('v2'), dgr(0))], dgr(13)), godtarDagene(0, 'v2')),
+  vf('VF-05', '0', avslaar, tretten, godtarDagene(13), godtar(8, 's0', avslutter('k1'))),
+  vf('VF-06', '13', forholdet('s0', 5, 'godkjent', true), tretten, godtarDagene(13)),
+  vf('VF-07', '4', forholdet('s0', 5, 'godkjent'), post('T1', [], dgr(10))),
+  vf('VF-08', '0', forholdet('s0', 5, 'godkjent'), post('T1', [], dgr(10)), ti),
 ];

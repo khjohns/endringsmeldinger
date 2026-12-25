@@ -1,10 +1,20 @@
 /** Forløpene i forloep.md og forloep-codex.md på vedtaksgrenen, som data i formatet. Beløpene er i tusen kroner. */
 import {
-  bhSvarer, brev, bytter, d, dgr, dokument, forholdssvar, forSent, frist, fristkrav, fristsvar, gittI, hvis, ikkeBesvart, ikkeHindret, krevdFoer,
-  innlegg, iSak, justeres, justert, kr, mangler, p, paaForm, paalegg, papirordre, post, regning, sa, sier, sted, svarPaaForespoersel, svarte,
+  bhSvarer, brev, bytter, d, dgr, dokument, forholdssvar, forSent, frist, fristkrav, fristsvar, gittI, hvis, ikkeBesvart, ikkeHindret,
+  innlegg, iSak, IKKE_SAGT, ingenJustering, spurtI, svarForSent, justeres, justert, kr, mangler, p, paaForm, paalegg, papirordre, post, regning, sa, sier, sted, svarPaaForespoersel,
   svikt, TAPT, teGodtar, teKrever, tePaaberoper, teTrekker, varsel, vederlagskrav, vederlagssvar, type Tilfelle,
   avslutter, bortfalt, elementISak, enige, forespurt, gir, maaGodtas,
 } from './formatbyggere.ts';
+
+/** Varslet om stein og vinterarbeid, og spurt bare om stein (N57 og N63). */
+const TO_VARSLER = [
+  sier('b1', 'TE', d(1, 3), { art: 'varsel', ...varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein') }, { art: 'varsel', ...varsel('v2', '33.4', sted('b1', d(1, 3)), 'vinterarbeid') }),
+  sier('b2', 'BH', d(10, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein') }),
+];
+const KRAVET = (dager: number) => fristkrav('k1', [
+  varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein'), varsel('v2', '33.4', sted('b1', d(1, 3)), 'vinterarbeid'),
+  svarPaaForespoersel('v3', sted('b3', d(20, 3)), sted('b2', d(10, 3), 'f1')), varsel('v4', '33.6.1', sted('b3', d(20, 3))),
+], [frist('T1', dager, ['v1', 'v2', 'v3', 'v4'])]);
 
 export const FORLOEP: Tilfelle[] = [
   // ── Sagt utenfor løsningen ──
@@ -118,9 +128,9 @@ export const FORLOEP: Tilfelle[] = [
   { id: 'N10', hendelser: [
     dokument('e1', 'TE', 9, 8, [sa('TE', 'krav', { spor: 'frist' })]),
     sier('b1', 'BH', 20, { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('e1', 8)) }),
-    teKrever('b2', 25, fristkrav('k1', [varsel('v1', '33.4', sted('e1', 8)), krevdFoer('v2', sted('e1', 8), 'v1'), svarPaaForespoersel('v3', sted('b2', 25), sted('b1', 20, 'f1'))],
-      [frist('T1', 10, ['v1', 'v2', 'v3'], { ...gittI(sted('e1', 8)), ...svarte({ varsel: 'v1', dager: 10 }) })])),
-    bhSvarer('b3', 27, fristsvar('s1', 'k1', post('T1', [hvis(forSent('v3'), dgr(0))], dgr(10)))),
+    teKrever('b2', 25, fristkrav('k1', [varsel('v1', '33.4', sted('e1', 8)), varsel('v2', '33.6.1', sted('e1', 8)), svarPaaForespoersel('v3', sted('b2', 25), sted('b1', 20, 'f1'))],
+      [frist('T1', 10, ['v1', 'v2', 'v3'], gittI(sted('e1', 8)))])),
+    bhSvarer('b3', 27, fristsvar('s1', 'k1', post('T1', [hvis(svarForSent(spurtI('b1', 20, 'f1')), dgr(0))], dgr(10)))),
   ], merknad: 'Varselet forespørselen gjelder, står bare i et dokument. Derfor har forespørselen hele varselhenvisningen.' },
   { id: 'N22', hendelser: [
     teKrever('b1', 12, svikt('k0', 1), fristkrav('k1', [varsel('v1', '33.4', iSak('sak-1', 'a1', 3, 'brev 1 i KOE-1')), varsel('v2', '33.6.1', sted('b1', 12))], [frist('T1', 20, ['v1', 'v2'])])),
@@ -129,7 +139,7 @@ export const FORLOEP: Tilfelle[] = [
     dokument('e1', 'BH', 6, 5, [sa('BH', 'foresporsel', { spor: 'frist' })]),
     teKrever('b1', 20, fristkrav('k1', [varsel('v1', '33.4', sted('b1', 20)), varsel('v2', '33.6.1', sted('b1', 20)), svarPaaForespoersel('v3', sted('b1', 20), sted('e1', 5))], [frist('T1', 10, ['v1', 'v2', 'v3'])])),
     bhSvarer('b2', 22, fristsvar('s1', 'k1', post('T1', [hvis(forSent('v2'), dgr(6))], dgr(10)))),
-  ], merknad: 'Ingen av stedene i svarer_paa er et brev, så det er verken vern eller en innsigelse etter V4.' },
+  ], merknad: 'Forespørselen står bare i et dokument. Løsningen viser datoen fra svarer_paa, og innsigelsen etter V4 kan ikke gjøres.' },
   { id: 'N25', hendelser: [
     dokument('e1', 'TE', 11, 8, [sa('TE', 'varsel', { hjemmel: '34.1.2' })]),
     teKrever('b1', 12, vederlagskrav('k1', [varsel('v1', '34.1.2', sted('e1', 8))], [p('P1', 100, ['v1'])])),
@@ -159,8 +169,8 @@ export const FORLOEP: Tilfelle[] = [
   { id: 'F35', hendelser: [
     sier('b0', 'TE', 1, { art: 'varsel', ...varsel('v0', '33.4', sted('b0', 1)) }),
     sier('b1', 'BH', 3, { id: 'f1', art: 'foresporsel', varsel: varsel('v0', '33.4', sted('b0', 1)) }),
-    teKrever('b2', 10, fristkrav('k1', [varsel('v0', '33.4', sted('b0', 1)), svarPaaForespoersel('v1', sted('b2', 10), sted('b1', 3, 'f1'))], [frist('T1', 10, ['v0', 'v1'], svarte({ varsel: 'v0', dager: 10 }))])),
-    bhSvarer('b3', 12, fristsvar('s1', 'k1', post('T1', [hvis(forSent('v1'), dgr(0))], dgr(10)))),
+    teKrever('b2', 10, fristkrav('k1', [varsel('v0', '33.4', sted('b0', 1)), svarPaaForespoersel('v1', sted('b2', 10), sted('b1', 3, 'f1')), varsel('v3', '33.6.1', sted('b2', 10))], [frist('T1', 10, ['v0', 'v1', 'v3'])])),
+    bhSvarer('b3', 12, fristsvar('s1', 'k1', post('T1', [hvis(svarForSent(spurtI('b1', 3, 'f1')), dgr(0)), hvis(forSent('v3'), dgr(4))], dgr(10)))),
     teKrever('b4', 15, fristkrav('k2', [varsel('v0', '33.4', sted('b0', 1)), svarPaaForespoersel('v1', sted('b2', 10), sted('b1', 3, 'f1')), varsel('v2', '33.6.1', sted('b4', 15))], [frist('T1', 14, ['v0', 'v1', 'v2'])], { erstatter: 'k1' })),
     bhSvarer('b5', 16, fristsvar('s2', 'k2', post('T1', [hvis(forSent('v2'), dgr(10))], dgr(14)))),
   ] },
@@ -322,7 +332,7 @@ export const FORLOEP: Tilfelle[] = [
     sier('b2', 'TE', 8, { art: 'varsel', ...svarPaaForespoersel('v1', sted('b2', 8), sted('b1', 5, 'f1')) }),
     teKrever('b3', d(1, 11), fristkrav('k1', [varsel('v0', '33.4', sted('b0', 1)), svarPaaForespoersel('v1', sted('b2', 8), sted('b1', 5, 'f1')), varsel('v2', '33.6.1', sted('b3', d(1, 11)))], [frist('T1', 10, ['v0', 'v1', 'v2'])])),
     bhSvarer('b4', d(5, 11), fristsvar('s1', 'k1', post('T1', [], dgr(10)))),
-    bhSvarer('b5', d(10, 11), fristsvar('s2', 'k1', post('T1', [hvis(forSent('v1'), dgr(0))], dgr(10)))),
+    bhSvarer('b5', d(10, 11), fristsvar('s2', 'k1', post('T1', [hvis(svarForSent(spurtI('b1', 5, 'f1')), dgr(0))], dgr(10)))),
   ] },
   { id: 'N39', hendelser: [
     teKrever('b1', 1, paalegg('k0', 1, [varsel('v0', '32.2', sted('b1', 1))]), vederlagskrav('k1', [], [p('P1', 600, [])])),
@@ -343,7 +353,7 @@ export const FORLOEP: Tilfelle[] = [
   { id: 'N41', hendelser: [
     sier('b0', 'TE', d(3, 3), { art: 'varsel', ...varsel('v0', '33.4', sted('b0', d(3, 3))) }),
     sier('b1', 'BH', d(1, 4), { id: 'f1', art: 'foresporsel', varsel: varsel('v0', '33.4', sted('b0', d(3, 3))) }),
-    teKrever('b2', d(10, 4), fristkrav('k1', [varsel('v0', '33.4', sted('b0', d(3, 3))), svarPaaForespoersel('v1', sted('b2', d(10, 4)), sted('b1', d(1, 4), 'f1'))], [frist('T1', 10, ['v0', 'v1'], svarte({ varsel: 'v0', dager: 10 }))])),
+    teKrever('b2', d(10, 4), fristkrav('k1', [varsel('v0', '33.4', sted('b0', d(3, 3))), svarPaaForespoersel('v1', sted('b2', d(10, 4)), sted('b1', d(1, 4), 'f1')), varsel('v3', '33.6.1', sted('b2', d(10, 4)))], [frist('T1', 10, ['v0', 'v1', 'v3'])])),
     teKrever('b3', d(5, 6), fristkrav('k2', [varsel('v0', '33.4', sted('b0', d(3, 3))), svarPaaForespoersel('v1', sted('b2', d(10, 4)), sted('b1', d(1, 4), 'f1')), varsel('v2', '33.6.1', sted('b3', d(5, 6)))], [frist('T1', 14, ['v0', 'v1', 'v2'])], { erstatter: 'k1' })),
   ] },
   { id: 'N42', hendelser: [
@@ -367,11 +377,11 @@ export const FORLOEP: Tilfelle[] = [
   { id: 'N46', hendelser: [
     dokument('e1', 'TE', d(2, 3), d(1, 3), [sa('TE', 'krav', { spor: 'frist' })]),
     sier('b1', 'BH', d(3, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v0', '33.4', sted('e1', d(1, 3))) }),
-    teKrever('b2', d(5, 3), fristkrav('k1', [varsel('v0', '33.4', sted('e1', d(1, 3))), krevdFoer('v1', sted('e1', d(1, 3)), 'v0'), svarPaaForespoersel('v2', sted('b2', d(5, 3)), sted('b1', d(3, 3), 'f1'))], [frist('T1', 10, ['v0', 'v1', 'v2'], svarte({ varsel: 'v0', dager: 10 }))])),
+    teKrever('b2', d(5, 3), fristkrav('k1', [varsel('v0', '33.4', sted('e1', d(1, 3))), varsel('v1', '33.6.1', sted('e1', d(1, 3))), svarPaaForespoersel('v2', sted('b2', d(5, 3)), sted('b1', d(3, 3), 'f1'))], [frist('T1', 10, ['v0', 'v1', 'v2'])])),
     bhSvarer('b3', d(7, 3), fristsvar('s1', 'k1', post('T1', [hvis(forSent('v1'), dgr(4))], dgr(10)))),
     teKrever('b4', d(20, 3), fristkrav('k2', [varsel('v0', '33.4', sted('e1', d(1, 3))), svarPaaForespoersel('v2', sted('b2', d(5, 3)), sted('b1', d(3, 3), 'f1')), varsel('v3', '33.6.1', sted('b4', d(20, 3)))], [frist('T1', 12, ['v0', 'v2', 'v3'])], { erstatter: 'k1' })),
     // b) Datoen rettes, selv om bare det tidligere kravet nevnte den.
-    bytter('b5', d(22, 3), ['T1'], 'v1', krevdFoer('v1', sted('e1', d(4, 3)), 'v0')),
+    bytter('b5', d(22, 3), ['T1'], 'v1', varsel('v1', '33.6.1', sted('e1', d(4, 3)))),
   ] },
   { id: 'NY-2', hendelser: [
     teKrever('b1', 5, vederlagskrav('k1', [varsel('v1', '34.1.2', sted('b1', 5)), varsel('v2', '34.4', sted('b1', 5), 'graving')], [regning('P1', ['v1', 'v2'])]),
@@ -398,14 +408,14 @@ export const FORLOEP: Tilfelle[] = [
     brev('b1', 'TE', d(2, 3), { krav: [vederlagskrav('k0', [varsel('w', '34.1.2', sted('b1', d(2, 3)))], [p('P1', 240, ['w'], { saerskilt: 'rigg_og_drift' })])], utsagn: [{ art: 'varsel', ...varsel('v1', '33.4', sted('b1', d(2, 3))) }] }),
     dokument('e1', 'TE', d(5, 3), d(4, 3), [sa('BH', 'foresporsel', { spor: 'frist' })]),
     sier('b2', 'BH', d(6, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', d(2, 3))) }),
-    teKrever('b3', d(10, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b1', d(2, 3))), svarPaaForespoersel('v2', sted('b3', d(10, 3)), sted('b2', d(6, 3), 'f1'), sted('e1', d(4, 3)))], [frist('T1', 12, ['v1', 'v2'], svarte({ varsel: 'v1', dager: 12 }))])),
+    teKrever('b3', d(10, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b1', d(2, 3))), svarPaaForespoersel('v2', sted('b3', d(10, 3)), sted('b2', d(6, 3), 'f1'), sted('e1', d(4, 3))), varsel('v3', '33.6.1', sted('b3', d(10, 3)))], [frist('T1', 12, ['v1', 'v2', 'v3'])])),
   ] },
   { id: 'C4', hendelser: [
     brev('b1', 'TE', d(13, 4), { krav: [vederlagskrav('k0', [varsel('w', '34.1.2', sted('b1', d(13, 4)))], [p('P1', 160, ['w'])])], utsagn: [{ art: 'varsel', ...varsel('v1', '33.4', sted('b1', d(13, 4)), 'trafoen') }] }),
     sier('b2', 'BH', d(15, 4), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', d(13, 4)), 'trafoen') }),
-    teKrever('b3', d(17, 4), fristkrav('k1', [varsel('v1', '33.4', sted('b1', d(13, 4)), 'trafoen'), svarPaaForespoersel('v2', sted('b3', d(17, 4)), sted('b2', d(15, 4), 'f1'))], [frist('T1', 6, ['v1', 'v2'], svarte({ varsel: 'v1', dager: 6 }))])),
-    teKrever('b4', d(23, 4), fristkrav('k2', [varsel('v1', '33.4', sted('b1', d(13, 4)), 'trafoen'), svarPaaForespoersel('v2', sted('b3', d(17, 4)), sted('b2', d(15, 4), 'f1')), varsel('v3', '33.6.1', sted('b4', d(23, 4)))], [frist('T1', 10, ['v1', 'v2', 'v3'])], { erstatter: 'k1' })),
-    bhSvarer('b5', d(27, 4), fristsvar('s1', 'k2', post('T1', [hvis(forSent('v3'), { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v3', dager: 2 }] })], { deler: [{ varsel: 'v2', dager: 6 }, { varsel: 'v3', dager: 4 }] }))),
+    teKrever('b3', d(17, 4), fristkrav('k1', [varsel('v1', '33.4', sted('b1', d(13, 4)), 'trafoen'), svarPaaForespoersel('v2', sted('b3', d(17, 4)), sted('b2', d(15, 4), 'f1')), varsel('v4', '33.6.1', sted('b3', d(17, 4)))], [frist('T1', 6, ['v1', 'v2', 'v4'])])),
+    teKrever('b4', d(23, 4), fristkrav('k2', [varsel('v1', '33.4', sted('b1', d(13, 4)), 'trafoen'), svarPaaForespoersel('v2', sted('b3', d(17, 4)), sted('b2', d(15, 4), 'f1')), varsel('v4', '33.6.1', sted('b3', d(17, 4))), varsel('v3', '33.6.1', sted('b4', d(23, 4)))], [frist('T1', 10, ['v1', 'v2', 'v4', 'v3'])], { erstatter: 'k1' })),
+    bhSvarer('b5', d(27, 4), fristsvar('s1', 'k2', post('T1', [hvis(forSent('v3'), { deler: [{ varsel: 'v4', dager: 6 }, { varsel: 'v3', dager: 2 }] })], { deler: [{ varsel: 'v4', dager: 6 }, { varsel: 'v3', dager: 4 }] }))),
   ] },
   { id: 'C5', hendelser: [
     sier('b1', 'TE', d(4, 5), { art: 'varsel', ...varsel('v1', '34.3.3', sted('b1', d(4, 5)), 'lengre transportvei') }),
@@ -455,64 +465,80 @@ export const FORLOEP: Tilfelle[] = [
   ] },
 
   // ── Regelen om forespørselen (oppdragsgiver 25.12), og byggherrens egne varsler og krav (#2714) ──
-  // 14 dager, og 6 av dem er for stein.
+  // 14 dager. Byggherren regner 6 av dem til stein.
   { id: 'N47', hendelser: [
     sier('b1', 'TE', d(1, 3), { art: 'varsel', ...varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein') }),
     sier('b2', 'BH', d(10, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein') }),
     sier('b3', 'TE', d(1, 5), { art: 'varsel', ...varsel('v2', '33.4', sted('b3', d(1, 5)), 'vinterarbeid') }),
     teKrever('b4', d(20, 5), fristkrav('k1', [varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein'), varsel('v2', '33.4', sted('b3', d(1, 5)), 'vinterarbeid'), varsel('v3', '33.6.1', sted('b4', d(20, 5))), svarPaaForespoersel('v4', sted('b4', d(20, 5)), sted('b2', d(10, 3), 'f1'))],
-      [frist('T1', 14, ['v1', 'v2', 'v3', 'v4'], svarte({ varsel: 'v1', dager: 6 }))])),
+      [frist('T1', 14, ['v1', 'v2', 'v3', 'v4'])])),
     bhSvarer('b5', d(25, 5), fristsvar('s1', 'k1', post('T1', [
-      hvis(forSent('v4'), { deler: [{ varsel: 'v1', dager: 0 }, { varsel: 'v2', dager: 8 }] }),
+      hvis(svarForSent(spurtI('b2', d(10, 3), 'f1')), { deler: [{ varsel: 'v1', dager: 0 }, { varsel: 'v2', dager: 8 }] }),
       hvis(forSent('v3'), { deler: [{ varsel: 'v1', dager: 6 }, { varsel: 'v2', dager: 3 }] }),
     ], { deler: [{ varsel: 'v1', dager: 6 }, { varsel: 'v2', dager: 8 }] }))),
   ] },
-  // Spurt om begge grunnene, og hindringene overlapper: 10 og 8 dager, men 14 til sammen.
+  // Spurt om begge grunnene. Bare svaret om stein mangler, og byggherren fordeler dagene.
   { id: 'NY-4', hendelser: [
     sier('b1', 'TE', 1, { art: 'varsel', ...varsel('v1', '33.4', sted('b1', 1), 'stein') }, { art: 'varsel', ...varsel('v2', '33.4', sted('b1', 1), 'forsinkede tegninger') }),
     sier('b2', 'BH', 3, { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', 1), 'stein') }, { id: 'f2', art: 'foresporsel', varsel: varsel('v2', '33.4', sted('b1', 1), 'forsinkede tegninger') }),
-    teKrever('b3', 10, fristkrav('k1', [varsel('v1', '33.4', sted('b1', 1), 'stein'), varsel('v2', '33.4', sted('b1', 1), 'forsinkede tegninger'), svarPaaForespoersel('v3', sted('b3', 10), sted('b2', 3, 'f1')), svarPaaForespoersel('v4', sted('b3', 10), sted('b2', 3, 'f2'))],
-      [frist('T1', 14, ['v1', 'v2', 'v3', 'v4'], svarte({ varsel: 'v1', dager: 10 }, { varsel: 'v2', dager: 8 }))])),
+    teKrever('b3', 10, fristkrav('k1', [varsel('v1', '33.4', sted('b1', 1), 'stein'), varsel('v2', '33.4', sted('b1', 1), 'forsinkede tegninger'), svarPaaForespoersel('v3', sted('b3', 10), sted('b2', 3, 'f1')), svarPaaForespoersel('v4', sted('b3', 10), sted('b2', 3, 'f2')), varsel('v5', '33.6.1', sted('b3', 10))],
+      [frist('T1', 14, ['v1', 'v2', 'v3', 'v4', 'v5'])])),
+    bhSvarer('b4', 12, fristsvar('s1', 'k1', post('T1', [hvis(svarForSent(spurtI('b2', 3, 'f1')), { deler: [{ varsel: 'v1', dager: 0 }, { varsel: 'v2', dager: 4 }] })], { deler: [{ varsel: 'v1', dager: 10 }, { varsel: 'v2', dager: 4 }] }))),
   ] },
-  // Dagene krevd på nytt bygger på tegningene. De viser til svaret på forespørselen om stein, men er ikke vernet av det.
-  { id: 'NY-3', hendelser: [
-    sier('b1', 'TE', 1, { art: 'varsel', ...varsel('v1', '33.4', sted('b1', 1), 'stein') }, { art: 'varsel', ...varsel('v2', '33.4', sted('b1', 1), 'forsinkede tegninger') }),
-    sier('b2', 'BH', 3, { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', 1), 'stein') }),
-    teKrever('b3', 10, fristkrav('k1', [varsel('v1', '33.4', sted('b1', 1), 'stein'), svarPaaForespoersel('v4', sted('b3', 10), sted('b2', 3, 'f1'))], [frist('T1', 4, ['v1', 'v4'], svarte({ varsel: 'v1', dager: 4 }))])),
-    teKrever('b4', 12, fristkrav('k2', [varsel('v2', '33.4', sted('b1', 1), 'forsinkede tegninger'), svarPaaForespoersel('v4', sted('b3', 10), sted('b2', 3, 'f1')), varsel('v3', '33.6.1', sted('b4', 12))], [frist('T1', 4, ['v2', 'v4', 'v3'])], { erstatter: 'k1' })),
-    bhSvarer('b5', 14, fristsvar('s1', 'k2', post('T1', [hvis(forSent('v3'), dgr(1))], dgr(4)))),
-  ] },
-  // Byttet varselet etter at byggherren spurte. Vernet står, også når et nytt krav viser til det nye varselet.
+  // Totalentreprenøren bytter varselet etter at byggherren spurte, og nevner ikke lenger det gamle. Byggherren kan likevel
+  // gjøre innsigelsen, og sier hvilke dager de mener bygger på varselet de spurte om (71 B).
   { id: 'NY-5', hendelser: [
     sier('b1', 'TE', 5, { art: 'varsel', ...varsel('v1', '33.4', sted('b1', 5), 'stein') }),
     sier('b2', 'BH', 6, { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', 5), 'stein') }),
-    teKrever('b3', 10, fristkrav('k1', [varsel('v1', '33.4', sted('b1', 5), 'stein'), svarPaaForespoersel('v4', sted('b3', 10), sted('b2', 6, 'f1'))], [frist('T1', 6, ['v1', 'v4'], svarte({ varsel: 'v1', dager: 6 }))])),
+    teKrever('b3', 10, fristkrav('k1', [varsel('v1', '33.4', sted('b1', 5), 'stein'), svarPaaForespoersel('v4', sted('b3', 10), sted('b2', 6, 'f1')), varsel('v3', '33.6.1', sted('b3', 10))], [frist('T1', 6, ['v1', 'v4', 'v3'])])),
     dokument('e1', 'TE', 11, 2, [sa('TE', 'varsel', { hjemmel: '33.4', gjelder: 'stein' })]),
     bytter('b4', 11, ['T1'], 'v1', varsel('v2', '33.4', sted('e1', 2), 'stein')),
-    teKrever('b5', 12, fristkrav('k2', [varsel('v2', '33.4', sted('e1', 2), 'stein'), svarPaaForespoersel('v4', sted('b3', 10), sted('b2', 6, 'f1')), varsel('v5', '33.6.1', sted('b5', 12))], [frist('T1', 9, ['v2', 'v4', 'v5'])], { erstatter: 'k1' })),
+    bhSvarer('b5', 12, fristsvar('s1', 'k1', post('T1', [hvis(svarForSent(spurtI('b2', 6, 'f1')), dgr(0))], { deler: [{ varsel: 'v1', dager: 6 }, { varsel: 'v2', dager: 0 }] }))),
   ] },
-  // Et nytt krav sier at dagene bygger på et annet varsel, og nevner ikke svaret. Byggherren kan likevel gjøre innsigelsen.
+  // Kravet bygger bare på vinterarbeid. Byggherren spurte om stein, og mener at 4 av de 6 dagene gjelder stein.
   { id: 'NY-6', hendelser: [
     sier('b1', 'TE', 1, { art: 'varsel', ...varsel('v1', '33.4', sted('b1', 1), 'stein') }, { art: 'varsel', ...varsel('v2', '33.4', sted('b1', 1), 'vinterarbeid') }),
     sier('b2', 'BH', 3, { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', 1), 'stein') }),
-    // Forespørselen er ikke besvart.
     teKrever('b3', 20, fristkrav('k1', [varsel('v2', '33.4', sted('b1', 1), 'vinterarbeid'), varsel('v3', '33.6.1', sted('b3', 20))], [frist('T1', 6, ['v2', 'v3'])])),
-    bhSvarer('b4', 21, fristsvar('s1', 'k1', post('T1', [hvis(ikkeBesvart('f1'), dgr(0))], dgr(6)))),
-    // Besvart, men for sent, og så byttes varselet i et nytt krav.
-    teKrever('b5', 22, fristkrav('k2', [varsel('v1', '33.4', sted('b1', 1), 'stein'), svarPaaForespoersel('v4', sted('b5', 22), sted('b2', 3, 'f1'))], [frist('T1', 6, ['v1', 'v4'], svarte({ varsel: 'v1', dager: 6 }))], { erstatter: 'k1' })),
-    teKrever('b6', 23, fristkrav('k3', [varsel('v2', '33.4', sted('b1', 1), 'vinterarbeid'), varsel('v3', '33.6.1', sted('b3', 20))], [frist('T1', 6, ['v2', 'v3'])], { erstatter: 'k2' })),
-    bhSvarer('b7', 24, fristsvar('s2', 'k3', post('T1', [hvis(forSent('v4'), dgr(0))], dgr(6)))),
+    bhSvarer('b4', 21, fristsvar('s1', 'k1', post('T1', [hvis(ikkeBesvart(spurtI('b2', 3, 'f1')), { deler: [{ varsel: 'v1', dager: 0 }, { varsel: 'v2', dager: 2 }] })], { deler: [{ varsel: 'v1', dager: 4 }, { varsel: 'v2', dager: 2 }] }))),
   ] },
-  // Dagene krevd før forespørselen gjaldt en annen grunn enn den det ble spurt om (60 A).
+  // Eksempelet i spørsmål 71: to varsler om den samme steinen. Byggherren spurte om det første, og kravet viser til det andre.
+  { id: 'NY-9', hendelser: [
+    sier('b1', 'TE', d(1, 3), { art: 'varsel', ...varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein') }),
+    sier('b2', 'TE', d(3, 3), { art: 'varsel', ...varsel('v2', '33.4', sted('b2', d(3, 3)), 'stein') }),
+    sier('b3', 'BH', d(5, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein') }),
+    teKrever('b4', d(20, 3), fristkrav('k1', [varsel('v2', '33.4', sted('b2', d(3, 3)), 'stein'), varsel('v3', '33.6.1', sted('b4', d(20, 3)))], [frist('T1', 14, ['v2', 'v3'])])),
+    bhSvarer('b5', d(25, 3), fristsvar('s1', 'k1', post('T1', [hvis(ikkeBesvart(spurtI('b3', d(5, 3), 'f1')), dgr(0))], { deler: [{ varsel: 'v1', dager: 14 }, { varsel: 'v2', dager: 0 }] }))),
+    teGodtar('b6', d(26, 3), 's1', enige(gir('T1', dgr(14), dgr(0), 'f1'))),
+  ] },
+  // Eksempelet i spørsmål 72: Byggherren avslår at prisen justeres, og mener at varselet uansett kom for sent.
+  { id: 'NY-10', hendelser: [
+    teKrever('b1', 10, vederlagskrav('k1', [varsel('v1', '34.3.3', sted('b1', 10), 'betong')], [justert('P1', 100, ['v1'])])),
+    bhSvarer('b2', 12, vederlagssvar('s1', 'k1', post('P1', [ingenJustering, hvis(forSent('v1'), justeres('v1'))], IKKE_SAGT))),
+    teGodtar('b3', 14, 's1', enige(gir('P1', justeres(), paaForm('enhetspriser')))),
+  ] },
+  // En e-post varsler om to ting. Kravet viser til det ene punktet, og lista kan vise at det andre ikke er brukt (M3).
+  { id: 'NY-11', hendelser: [
+    dokument('e1', 'TE', 2, 1, [sa('TE', 'varsel', { hjemmel: '33.4', gjelder: 'stein' }), sa('TE', 'varsel', { hjemmel: '33.4', gjelder: 'vinterarbeid' })]),
+    teKrever('b1', 20, fristkrav('k1', [varsel('v1', '33.4', sted('e1', 1, 'e1-1'), 'stein'), varsel('v2', '33.6.1', sted('b1', 20))], [frist('T1', 6, ['v1', 'v2'])])),
+  ] },
+  // Byggherrens svar er godkjent i løsningen. Raden har begge med tidspunktene, og brevhodet underskriverne (M2).
+  { id: 'NY-12', hendelser: [
+    teKrever('b1', 1, vederlagskrav('k1', [], [p('P1', 500, [])])),
+    { ...bhSvarer('b2', 11, vederlagssvar('s1', 'k1', post('P1', [], kr(400)))),
+      godkjenning: { saksbehandler: 'bruker-1', lagt_fram: '2026-10-10T09:00:00Z', godkjenner: 'bruker-2', godkjent: '2026-10-11T08:30:00Z' },
+      underskrivere: [{ rolle: 'saksbehandler', navn: 'Saksbehandleren', stilling: 'Byggeleder' }, { rolle: 'godkjenner', navn: 'Godkjenneren', stilling: null }] },
+  ] },
+  // Dagene for vinterarbeid ble krevd på e-post før forespørselen om stein. Løsningen hindrer ingen av innsigelsene (67 B).
   { id: 'N50', hendelser: [
     sier('b0', 'TE', d(1, 2), { art: 'varsel', ...varsel('v1', '33.4', sted('b0', d(1, 2)), 'stein') }, { art: 'varsel', ...varsel('v2', '33.4', sted('b0', d(1, 2)), 'vinterarbeid') }),
     dokument('e1', 'TE', d(2, 3), d(1, 3), [sa('TE', 'krav', { spor: 'frist' })]),
     sier('b1', 'BH', d(10, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b0', d(1, 2)), 'stein') }),
-    teKrever('b2', d(15, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b0', d(1, 2)), 'stein'), varsel('v2', '33.4', sted('b0', d(1, 2)), 'vinterarbeid'), krevdFoer('v3', sted('e1', d(1, 3)), 'v2'), svarPaaForespoersel('v4', sted('b2', d(15, 3)), sted('b1', d(10, 3), 'f1'))],
-      [frist('T1', 11, ['v1', 'v2', 'v3', 'v4'], svarte({ varsel: 'v1', dager: 6 }))])),
+    teKrever('b2', d(15, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b0', d(1, 2)), 'stein'), varsel('v2', '33.4', sted('b0', d(1, 2)), 'vinterarbeid'), varsel('v3', '33.6.1', sted('e1', d(1, 3))), svarPaaForespoersel('v4', sted('b2', d(15, 3)), sted('b1', d(10, 3), 'f1'))],
+      [frist('T1', 11, ['v1', 'v2', 'v3', 'v4'])])),
     bhSvarer('b3', d(20, 3), fristsvar('s1', 'k1', post('T1', [
-      hvis(forSent('v4'), { deler: [{ varsel: 'v1', dager: 0 }, { varsel: 'v2', dager: 5 }] }),
-      hvis(forSent('v3'), { deler: [{ varsel: 'v1', dager: 6 }, { varsel: 'v2', dager: 2 }] }),
+      hvis(svarForSent(spurtI('b1', d(10, 3), 'f1')), { deler: [{ varsel: 'v1', dager: 0 }, { varsel: 'v2', dager: 5 }] }),
+      hvis(forSent('v3'), { deler: [{ varsel: 'v1', dager: 3 }, { varsel: 'v2', dager: 2 }] }),
     ], { deler: [{ varsel: 'v1', dager: 6 }, { varsel: 'v2', dager: 5 }] }))),
   ] },
   { id: 'N51', hendelser: [
@@ -537,9 +563,9 @@ export const FORLOEP: Tilfelle[] = [
     teKrever('ny1', d(1, 6), svikt('ny0', d(1, 2), { tar_opp: { ...elementISak('sak-1', 'b3', d(10, 3), 'u-b3', 'brev 3 i KOE-1'), ved: 'trekk' } }),
       fristkrav('ny2', [
         forespurt('v1', iSak('sak-1', 'b1b', d(3, 2), 'brev 1 i KOE-1'), 'stein', { sted: elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1') }),
-        svarPaaForespoersel('v2', sted('ny1', d(1, 6)), elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1')),
-      ], [frist('T1', 14, ['v1', 'v2'], svarte({ varsel: 'v1', dager: 14 }))])),
-    bhSvarer('ny3', d(5, 6), fristsvar('s1', 'ny2', post('T1', [hvis(forSent('v2'), dgr(0))], dgr(14)))),
+        svarPaaForespoersel('v2', sted('ny1', d(1, 6)), elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1')), varsel('v3', '33.6.1', sted('ny1', d(1, 6))),
+      ], [frist('T1', 14, ['v1', 'v2', 'v3'])])),
+    bhSvarer('ny3', d(5, 6), fristsvar('s1', 'ny2', post('T1', [hvis(svarForSent(elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1')), dgr(0))], dgr(14)))),
   ], andreSaker: { 'sak-1': [
     teKrever('b1', d(3, 2), svikt('k0', d(1, 2))),
     sier('b1b', 'TE', d(3, 2), { art: 'varsel', ...varsel('v1', '33.4', sted('b1b', d(3, 2)), 'stein') }),
@@ -554,30 +580,115 @@ export const FORLOEP: Tilfelle[] = [
         svarPaaForespoersel('v2', iSak('sak-1', 'b3', d(5, 3), 'brev 3 i KOE-1'), elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1')),
         varsel('v3', '33.6.1', sted('ny1', d(12, 3))),
       ], [frist('N1', 16, ['v1', 'v2', 'v3'], { tar_opp: elementISak('sak-1', 'b3', d(5, 3), 'T1', 'brev 3 i KOE-1') })])),
-    bhSvarer('ny3', d(15, 3), fristsvar('s1', 'ny2', post('N1', [hvis(forSent('v3'), dgr(14))], dgr(16)))),
+    bhSvarer('ny3', d(15, 3), fristsvar('s1', 'ny2', post('N1', [hvis(forSent('v3'), dgr(5))], dgr(16)))),
   ], andreSaker: { 'sak-1': [
     teKrever('b1', d(3, 2), svikt('k0', d(1, 2))),
     sier('b1b', 'TE', d(3, 2), { art: 'varsel', ...varsel('v1', '33.4', sted('b1b', d(3, 2)), 'stein') }),
     sier('b2', 'BH', d(1, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1b', d(3, 2)), 'stein') }),
-    teKrever('b3', d(5, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b1b', d(3, 2)), 'stein'), svarPaaForespoersel('v2', sted('b3', d(5, 3)), sted('b2', d(1, 3), 'f1'))], [frist('T1', 14, ['v1', 'v2'], svarte({ varsel: 'v1', dager: 14 }))])),
+    teKrever('b3', d(5, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b1b', d(3, 2)), 'stein'), svarPaaForespoersel('v2', sted('b3', d(5, 3)), sted('b2', d(1, 3), 'f1')), varsel('v5', '33.6.1', sted('b3', d(5, 3)))], [frist('T1', 14, ['v1', 'v2', 'v5'])])),
     teTrekker('b4', d(10, 3), 'k0', avslutter('k1')),
   ] } },
-  // V28: At dagene ble krevd før forespørselen, følger med til den nye saken, også når det nye kravet ikke nevner det.
-  { id: 'NY-8', hendelser: [
+  // Dagene ble krevd på e-post før forespørselen i den gamle saken. Det nye kravet nevner det ikke, og trenger det ikke (67 B).
+  { id: 'N58', hendelser: [
     teKrever('ny1', d(12, 3), svikt('ny0', d(1, 2), { tar_opp: { ...elementISak('sak-1', 'b4', d(10, 3), 'u-b4', 'brev 4 i KOE-1'), ved: 'trekk' } }),
       fristkrav('ny2', [
-        forespurt('v1', iSak('sak-1', 'b1', d(3, 2), 'brev 1 i KOE-1'), 'stein', { sted: elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1'), svar: { id: 'v2', sted: iSak('sak-1', 'b3', d(5, 3), 'brev 3 i KOE-1'),
-          dager: [{ post: 'T1', dager: 14, krevd_foer: krevdFoer('v4', iSak('sak-1', 'e1', d(20, 2), 'e-post i KOE-1'), 'v1') }] } }),
-        svarPaaForespoersel('v2', iSak('sak-1', 'b3', d(5, 3), 'brev 3 i KOE-1'), elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1')),
-      ], [frist('N1', 14, ['v1', 'v2'], { tar_opp: elementISak('sak-1', 'b3', d(5, 3), 'T1', 'brev 3 i KOE-1') })])),
+        forespurt('v1', iSak('sak-1', 'b1', d(3, 2), 'brev 1 i KOE-1'), 'stein', { sted: elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1'), svar: { id: 'v2', sted: iSak('sak-1', 'b3', d(5, 3), 'brev 3 i KOE-1'), dager: [{ post: 'T1', dager: 14 }] } }),
+        svarPaaForespoersel('v2', iSak('sak-1', 'b3', d(5, 3), 'brev 3 i KOE-1'), elementISak('sak-1', 'b2', d(1, 3), 'f1', 'brev 2 i KOE-1')), varsel('v5', '33.6.1', sted('ny1', d(12, 3))),
+      ], [frist('N1', 14, ['v1', 'v2', 'v5'], { tar_opp: elementISak('sak-1', 'b3', d(5, 3), 'T1', 'brev 3 i KOE-1') })])),
+    bhSvarer('ny3', d(15, 3), fristsvar('s1', 'ny2', post('N1', [hvis(forSent('v5'), dgr(4))], dgr(14)))),
   ], andreSaker: { 'sak-1': [
     tePaaberoper('b0', d(3, 2), svikt('k0', d(1, 2))),
     sier('b1', 'TE', d(3, 2), { art: 'varsel', ...varsel('v1', '33.4', sted('b1', d(3, 2)), 'stein') }),
     dokument('e1', 'TE', d(21, 2), d(20, 2), [sa('TE', 'krav', { spor: 'frist' })]),
     sier('b2', 'BH', d(1, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', d(3, 2)), 'stein') }),
-    teKrever('b3', d(5, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b1', d(3, 2)), 'stein'), krevdFoer('v4', sted('e1', d(20, 2)), 'v1'), svarPaaForespoersel('v2', sted('b3', d(5, 3)), sted('b2', d(1, 3), 'f1'))], [frist('T1', 14, ['v1', 'v4', 'v2'], svarte({ varsel: 'v1', dager: 14 }))])),
+    teKrever('b3', d(5, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b1', d(3, 2)), 'stein'), varsel('v4', '33.6.1', sted('e1', d(20, 2))), svarPaaForespoersel('v2', sted('b3', d(5, 3)), sted('b2', d(1, 3), 'f1'))], [frist('T1', 14, ['v1', 'v4', 'v2'])])),
     teTrekker('b4', d(10, 3), 'k0', avslutter('k1')),
   ] } },
+  // ── Lagt til med svarene 62–70 ──
+  { id: 'N52', hendelser: [
+    teKrever('b1', 1, paalegg('k0', 1, [varsel('v0', '32.2', sted('b1', 1))]), fristkrav('k1', [varsel('v1', '33.4', sted('b1', 1)), varsel('v2', '33.6.1', sted('b1', 1))], [frist('T1', 14, ['v1', 'v2'])])),
+    bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'avslaatt'), fristsvar('s1', 'k1', post('T1', [], dgr(13)))),
+    teGodtar('b3', 6, 's1', { ...enige(gir('T1', dgr(14), dgr(13))), betinget: true }),
+  ], merknad: 'Dagene de kan forsere for, regnes av de samme brevene (VF-01 til VF-08).' },
+  // a) KOE-1 er åpen, og forespørselen er ikke besvart.
+  { id: 'N53', hendelser: [
+    teKrever('b1', d(1, 4), svikt('k0', d(20, 3)), fristkrav('k1', [
+      forespurt('v1', iSak('sak-1', 'a1', d(1, 3), 'brev 1 i KOE-1'), 'stein', { sted: elementISak('sak-1', 'a2', d(5, 3), 'f1', 'brev 2 i KOE-1') }), varsel('v2', '33.6.1', sted('b1', d(1, 4))),
+    ], [frist('T1', 6, ['v1', 'v2'])])),
+    bhSvarer('b2', d(5, 4), fristsvar('s1', 'k1', post('T1', [hvis(ikkeBesvart(elementISak('sak-1', 'a2', d(5, 3), 'f1', 'brev 2 i KOE-1')), dgr(0))], dgr(6)))),
+  ], andreSaker: { 'sak-1': [
+    sier('a1', 'TE', d(1, 3), { art: 'varsel', ...varsel('v1', '33.4', sted('a1', d(1, 3)), 'stein') }),
+    sier('a2', 'BH', d(5, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('a1', d(1, 3)), 'stein') }),
+  ] } },
+  // c) Besvart i KOE-1 med 6 dager, og 8 krevd i KOE-2.
+  { id: 'N53c', hendelser: [
+    teKrever('b1', d(1, 4), svikt('k0', d(20, 3)), fristkrav('k1', [
+      forespurt('v1', iSak('sak-1', 'a1', d(1, 3), 'brev 1 i KOE-1'), 'stein', { sted: elementISak('sak-1', 'a2', d(5, 3), 'f1', 'brev 2 i KOE-1'), svar: { id: 'v3', sted: iSak('sak-1', 'a3', d(8, 3), 'brev 3 i KOE-1'), dager: [{ post: 'Ta', dager: 6 }] } }),
+      varsel('v2', '33.6.1', sted('b1', d(1, 4))),
+    ], [frist('T1', 8, ['v1', 'v2'])])),
+    bhSvarer('b2', d(5, 4), fristsvar('s1', 'k1', post('T1', [hvis(forSent('v2'), dgr(2))], dgr(8)))),
+  ], andreSaker: { 'sak-1': [
+    sier('a1', 'TE', d(1, 3), { art: 'varsel', ...varsel('v1', '33.4', sted('a1', d(1, 3)), 'stein') }),
+    sier('a2', 'BH', d(5, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('a1', d(1, 3)), 'stein') }),
+    teKrever('a3', d(8, 3), fristkrav('ka', [varsel('v1', '33.4', sted('a1', d(1, 3)), 'stein'), svarPaaForespoersel('v3', sted('a3', d(8, 3)), sted('a2', d(5, 3), 'f1')), varsel('v4', '33.6.1', sted('a3', d(8, 3)))], [frist('Ta', 6, ['v1', 'v3', 'v4'])])),
+  ] } },
+  // d) Dagene er alt krevd i KOE-2, og byggherren spør i KOE-1.
+  { id: 'N53d', avvises: 'kommer etter at dagene er krevd', hendelser: [
+    sier('a1', 'TE', d(1, 3), { art: 'varsel', ...varsel('v1', '33.4', sted('a1', d(1, 3)), 'stein') }),
+    sier('a2', 'BH', d(5, 4), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('a1', d(1, 3)), 'stein') }),
+  ], andreSaker: { 'sak-2': [
+    teKrever('b1', d(1, 4), svikt('k0', d(20, 3)), fristkrav('k1', [varsel('v1', '33.4', iSak('sak-1', 'a1', d(1, 3), 'brev 1 i KOE-1'), 'stein'), varsel('v2', '33.6.1', sted('b1', d(1, 4)))], [frist('T1', 6, ['v1', 'v2'])])),
+  ] } },
+  { id: 'N54', hendelser: [
+    papirordre('eo', d(25, 2), d(15, 2), { id: 'o', art: 'endringsordre', omfatter: [], beskrivelse: 'x', gjelder_avsluttet: [{ id: 'sak-1', betegnelse: 'KOE-1' }] },
+      { id: 'o1', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'Overtakelse', dager: 5 }] }),
+  ], andreSaker: { 'sak-1': [
+    tePaaberoper('b1', d(1, 2), svikt('k0', d(1, 2))), bhSvarer('b2', d(10, 2), forholdssvar('s0', 'k0', 'avslaatt')), teGodtar('b3', d(20, 2), 's0', avslutter()),
+  ] } },
+  { id: 'N55', hendelser: [
+    dokument('e1', 'TE', d(2, 3), d(1, 3), [sa('TE', 'krav', { spor: 'frist', gjelder: 'stein' })]),
+    sier('b1', 'BH', d(10, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('e1', d(1, 3)), 'stein') }),
+    teKrever('b2', d(15, 3), fristkrav('k1', [varsel('v1', '33.4', sted('e1', d(1, 3)), 'stein'), svarPaaForespoersel('v2', sted('b2', d(15, 3)), sted('b1', d(10, 3), 'f1')), varsel('v3', '33.6.1', sted('e1', d(1, 3)))], [frist('T1', 6, ['v1', 'v2', 'v3'])])),
+    bhSvarer('b3', d(20, 3), fristsvar('s1', 'k1', post('T1', [hvis(forSent('v3'), dgr(2))], dgr(6)))),
+  ] },
+  { id: 'N56', hendelser: [
+    dokument('e1', 'TE', d(2, 3), d(1, 3), [sa('TE', 'krav', { spor: 'frist' })]),
+    sier('b1', 'BH', d(10, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('e1', d(1, 3)), 'stein') }),
+    teKrever('b2', d(15, 3), fristkrav('k1', [varsel('v1', '33.4', sted('e1', d(1, 3)), 'stein'), svarPaaForespoersel('v2', sted('b2', d(15, 3)), sted('b1', d(10, 3), 'f1')), varsel('v3', '33.6.1', sted('b2', d(15, 3)))], [frist('T1', 11, ['v1', 'v2', 'v3'])])),
+    teKrever('b3', d(20, 3), fristkrav('k2', [varsel('v1', '33.4', sted('e1', d(1, 3)), 'stein'), svarPaaForespoersel('v2', sted('b2', d(15, 3)), sted('b1', d(10, 3), 'f1')), varsel('v4', '33.6.1', sted('e1', d(1, 3)))], [frist('T1', 11, ['v1', 'v2', 'v4'])], { erstatter: 'k1' })),
+    bhSvarer('b4', d(22, 3), fristsvar('s1', 'k2', post('T1', [hvis(forSent('v4'), dgr(3))], dgr(11)))),
+  ] },
+  { id: 'N57', hendelser: [
+    ...TO_VARSLER, teKrever('b3', d(20, 3), KRAVET(14)),
+    bhSvarer('b4', d(25, 3), fristsvar('s1', 'k1', post('T1', [hvis(svarForSent(spurtI('b2', d(10, 3), 'f1')), dgr(0)), ikkeHindret], { deler: [{ varsel: 'v1', dager: 6 }, { varsel: 'v2', dager: 8 }] }))),
+    teGodtar('b5', d(26, 3), 's1', enige(gir('T1', dgr(14), dgr(0), 'f1'))),
+  ], merknad: 'At det blir 8 dager hvis bare svaret om stein kom for sent, står i begrunnelsen.' },
+  { id: 'N59', hendelser: [
+    teKrever('b1', 1, vederlagskrav('k1', [varsel('v1', '34.1.2', sted('b1', 1))], [p('P1', 100, ['v1'])])),
+    bhSvarer('b2', 5, vederlagssvar('s1', 'k1', post('P1', [hvis(forSent('v1'), kr(0))], kr(100)))),
+    sier('eo', 'BH', 9, { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }, { id: 'o1', art: 'post', spor: 'vederlag', gjelder: ['P1'], oppgjoersform: 'tilbud', beloep: 60 }),
+  ], merknad: 'Frafallet for de 60 følger av posten. Ingen regel leser innsigelsen etter at saken er stengt.' },
+  { id: 'N60', hendelser: [
+    sier('eo', 'BH', 1, { id: 'o', art: 'endringsordre', omfatter: [], beskrivelse: 'x' }, { id: 'eo-p1', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'T1', dager: 5 }] }, { id: 'eo-p2', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'T1', dager: 7 }] }),
+    teKrever('b1', 10, fristkrav('k1', [varsel('v1', '33.4', sted('b1', 10)), varsel('v2', '33.6.1', sted('b1', 10))], [frist('T1', 14, ['v1', 'v2'], { bestrider: ['eo-p1', 'eo-p2'] })])),
+  ] },
+  { id: 'N61', hendelser: [
+    sier('b0', 'TE', d(1, 4), { art: 'varsel', ...varsel('v1', '34.1.3', sted('b0', d(1, 4)), 'nedsatt produktivitet') }, { art: 'varsel', ...varsel('v2', '34.3.3', sted('b0', d(1, 4)), 'nedsatt produktivitet') }),
+    teKrever('b1', d(5, 4), vederlagskrav('k1', [varsel('v1', '34.1.3', sted('b0', d(1, 4)), 'nedsatt produktivitet'), varsel('v2', '34.3.3', sted('b0', d(1, 4)), 'nedsatt produktivitet')], [justert('P1', 100, ['v1', 'v2'], { saerskilt: 'produktivitet' })])),
+    bhSvarer('b2', d(8, 4), vederlagssvar('s1', 'k1', post('P1', [hvis(forSent('v1'), justeres('v1', 'v2')), hvis(forSent('v2'), justeres('v2'))], justeres()))),
+  ], merknad: 'De 1 000 kr, og tilfellet der bare innsigelsen etter 34.1.3 fører fram, står i begrunnelsen.' },
+  { id: 'N62', hendelser: [
+    sier('b1', 'TE', d(1, 3), { art: 'varsel', ...varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein') }),
+    sier('b2', 'BH', d(10, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein') }),
+    teKrever('b3', d(15, 3), fristkrav('k1', [varsel('v1', '33.4', sted('b1', d(1, 3)), 'stein'), svarPaaForespoersel('v2', sted('b3', d(15, 3)), sted('b2', d(10, 3), 'f1')), varsel('v3', '33.6.1', sted('b3', d(15, 3)))], [frist('T1', 10, ['v1', 'v2', 'v3'])])),
+    bhSvarer('b4', d(20, 3), fristsvar('s1', 'k1', post('T1', [hvis(forSent('v3'), dgr(4))], dgr(10)))),
+    teGodtar('b5', d(22, 3), 's1', enige(gir('T1', dgr(10), dgr(4), 'v3'))),
+  ] },
+  { id: 'N63', hendelser: [
+    ...TO_VARSLER, teKrever('b3', d(20, 3), KRAVET(11)),
+    bhSvarer('b4', d(25, 3), fristsvar('s1', 'k1', post('T1', [hvis(svarForSent(spurtI('b2', d(10, 3), 'f1')), { deler: [{ varsel: 'v1', dager: 0 }, { varsel: 'v2', dager: 5 }] })], { deler: [{ varsel: 'v1', dager: 6 }, { varsel: 'v2', dager: 5 }] }))),
+    teGodtar('b5', d(26, 3), 's1', enige(gir('T1', dgr(11), { deler: [{ varsel: 'v1', dager: 0 }, { varsel: 'v2', dager: 5 }] }, 'f1'))),
+  ] },
   { id: 'BH-1', hendelser: [
     dokument('e1', 'BH', 2, 1, [sa('BH', 'varsel', { hjemmel: '34.3.3', gjelder: 'større mengder' })]),
     sier('b1', 'BH', 3, { art: 'varsel', ...varsel('v1', '34.3.3', sted('b1', 3), 'kortere transportvei') }),
