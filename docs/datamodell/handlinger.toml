@@ -493,7 +493,7 @@ naar = "Aldri."
 tilstander = "Ingen."
 status = "opphevet"
 noekler = ["varsle:vederlag", "varsle:frist", "varsle:32.2", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
-kommandoer = []
+kommandoer = ["varsel"]
 skjema = ["varsle:frist", "varsle:vederlag", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
 mangler = "Kjernen og Varden tilbyr den fortsatt, til de gamle reglene er tatt ut (#3498). Den het U6 før OV-U150."
 
@@ -659,7 +659,7 @@ status = "holder"
 # ---------------------------------------------------------------------------
 
 [[avvik]]
-noekler = ["varsle:vederlag", "varsle:frist", "varsle:32.2", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
+noekler = ["varsle:vederlag", "varsle:frist", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
 handling = "O4"
 funn = "OV-U150: Det som legges til, er bare dokumentasjon"
 issue = 3498
