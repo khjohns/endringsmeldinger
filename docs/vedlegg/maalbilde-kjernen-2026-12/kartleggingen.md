@@ -103,7 +103,7 @@ Besvart av orkestratoren som arbeidsvalg, og ikke av oppdragsgiver ([svarene med
 | S2 | Totalentreprenøren kan sende bare et varsel etter at avslaget er godtatt, og det holder saken åpen. Modellen har rett | FO-12, DO-22 |
 | S3 | De kan ikke sende et nytt krav rett etter at innsigelsen etter 32.2 er godtatt. Modellen har rett | FO-10 |
 | S4 | Endringsordren fra løsningen er svaret på forholdet. Modellen har rett | FO-44 |
-| S5 | Forespørselen etter 33.6.2 og svaret på den står etter et trekk, og byggherren kan gjøre innsigelsen mot et nytt krav. Det er feil i dag. De kan ikke spørre på nytt fra løsningen (VS-U88, beslutningsdelen), og der har kjernen rett. [Rettet 25.12](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073333892): Det første svaret sa at de kunne | FR-55 |
+| S5 | **Gjelder ikke lenger.** VS-U88 tillater høyst én forespørsel fra løsningen i saken, og regelen skal endres etter [svaret på 58](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073516480). Det første svaret var: Forespørselen etter 33.6.2 og svaret på den står etter et trekk. Byggherren kan også spørre på nytt når forholdet er påberopt på nytt og ingen dager er krevd etter det. Begge er feil i dag | FR-55 |
 | S6 | Byggherren kan ikke si at varselet etter 34.3.3 kom for sent, og ellers avslå justeringen. Modellen har rett | VE-64 |
 | S7 | Byggherren kan avslå en oppgjørsform uten å mene en annen. Modellen har rett | VE-65 |
 | S8 | Beskrivelsen av justeringen får ikke noe felt nå | FM-58, BR-58 |
