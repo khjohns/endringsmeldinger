@@ -90,7 +90,7 @@ def ledd (K : Kjerne) (s : Slag) (p : Kravpost) (hindret : Bool) : T (Tilfeller 
         pure (if i'.tap p || t.foerst.erSum then .sum 0 else if riktig then t.foerst.begrens q else feil)
       | _, _ => do
         if i'.tap p && (← sjanse 97) then pure (.sum 0) else
-          let n := ((vern fasit K p).getD 0).min tak
+          let n := (vern fasit K p).min tak
           let d ← tall (tak - n + 1)
           pure (.sum (if ← sjanse 95 then n + d else tak + 10))
     if let .sum n := a then tak := n
@@ -159,7 +159,7 @@ def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
   let vs ← utvalg 6 [.p33_4, .p34_1_2, .p34_1_3, .p34_3_3, .p34_4]
   let vs ← vs.mapM fun q => do let g ← tall 3; return (q, if q.harGrunn then g else 0)
   let om : Begge (Option Handling) := ⟨← handling .vederlag, ← handling .frist⟩
-  let begr ← if K.forespoersel.venter then (if om.frist.isNone then sjanse 50 else pure false) else sjanse 1
+  let begr ← if K.forespoersel.spurt.isSome then (if om.frist.isNone then sjanse 50 else pure false) else sjanse 1
   return .te o om vs begr
 
 def fraBh (K : Kjerne) : T Innhold := do
@@ -171,7 +171,7 @@ def fraBh (K : Kjerne) : T Innhold := do
   let om : Begge (Option Svar) := ⟨← ett .vederlag, ← ett .frist⟩
   let vs ← if K.varslet.isEmpty then pure none else kanskje 12 (velg K.varslet)
   let vs ← vs.toList.mapM fun v => return (v, ← sjanse 70)
-  return .bh t om vs ((K.forespoersel.kanSendes fasit && (← sjanse 25)) || (← sjanse 1))
+  return .bh t om vs ((K.forespoersel.kanSendes && (← sjanse 25)) || (← sjanse 1))
 
 def tomt : Innhold → Bool
   | .te o om vs g => o.isNone && om.vederlag.isNone && om.frist.isNone && vs.isEmpty && !g

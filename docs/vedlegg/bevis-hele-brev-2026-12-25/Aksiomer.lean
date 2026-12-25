@@ -122,8 +122,9 @@ open HeleBrev
 #print axioms innsigelsen_begrenser
 #print axioms vernet_oppstaar
 #print axioms vernet_varer
-#print axioms hoeyst_en_forespoersel
+#print axioms bh_kan_spoerre_paa_nytt
 #print axioms sagt_foer
+#print axioms minst_max
 #print axioms vernet_gjelder
 #print axioms uten_vern
 #print axioms mem_unike

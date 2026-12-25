@@ -57,9 +57,8 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 #guard faller { stengtTarDatoer := false } fun R => !avv R (stengt ++ [retter13 5 8 3]) 4
 -- MM-U59 punkt 10: brevet som korrigerer dagen, sier ikke noe annet
 #guard faller { korrigeringenErEgetBrev := false } fun R => su R (godkjent300 ++ [te 4 7 (some (.korrigererDatoen 2)) (krev [(1, 350)])]) == 300
--- hoeyst_en_forespoersel
-#guard faller { enForespoersel := false } fun R => avv R (spurt3010 ++ [spoer 5 36]) 4
-#guard faller { spoerFoerKravet := false } fun R => avv R [te 1 1 paab none (krev [(1, 14)]), spoer 2 2] 1
+-- bh_kan_spoerre_paa_nytt
+#guard faller { kanSpoerrePaaNytt := false } fun R => !avv R (paaNytt ++ [spoer 6 8]) 5
 -- tilbud_gir_ikke_sammenfall
 #guard faller { tilbudGirIkkeSammenfall := false } fun R =>
   (ut R (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none godta])).avklart == some [(2, .sum 300)]
@@ -197,7 +196,5 @@ def finnerFeil (R : Regler) (n : Nat := 3) : Bool := Korte.settene.any fun S => 
 #guard finnerFeil { tilbudGirIkkeSammenfall := false }
 #guard finnerFeil { tilbudUtenGodtakelse := false }
 #guard finnerFeil { korrigeringenErEgetBrev := false }
-#guard finnerFeil { enForespoersel := false }
-#guard finnerFeil { spoerFoerKravet := false }
 
 end HeleBrev.Proever

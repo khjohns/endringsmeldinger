@@ -564,30 +564,31 @@ def stengt : List H := vederlaget13 ++ [bh 3 6 godkj (tall [500]), eo false [(1,
 #guard avvist (stengt ++ [te 5 8 none (some (.viserTil [(1, dok13 2, ⟨.p34_1_2, .dokument 14, 2, 0⟩)]))]) = [4]
 #guard avvist (stengt ++ [te 5 8 none none none [.p33_4], te 6 8 none (krev [(1, 400)]), bh 7 8 godkj, te 8 8 (some .trekker)]) = [4, 5, 6, 7]
 
-/-! ## Funnene fra kontrollen av `91ae7fe` (8073314653) -/
+/-! ## S5: forespørselen etter 33.6.2 når påberopelsen er trukket og påberopt på nytt -/
 
--- P0: BH kan ikke spørre på nytt i saken, heller ikke når påberopelsen er trukket og forholdet er påberopt på nytt (VS-U88). Forløpene fra
--- Codex: TE svarte ikke, og TE krevde 14 og 5 dager 30.10. 34 er 3.11.
+def paaNytt : List H := medFrister ++ trekkerAlt ++ [te 5 7 paab]
 def spoer (nr d : Nat) : H := bh nr d none none none [] true
-def paaNyttEtter (h : List H) : List H := [te 1 1 paab] ++ h ++ [te 3 32 (some .trekker), te 4 34 paab]
-def spurt3010 : List H := paaNyttEtter [bh 2 30 godkj none none [] true]
-#guard avvist (spurt3010 ++ [spoer 5 36]) = [4]
-#guard avvist (paaNyttEtter [te 2 30 none none (krev [(1, 14), (2, 5)])] ++ [spoer 5 36]) = [4]
--- Den første forespørselen står. TE svarer 6.11 med ti dager og viser til e-posten 4.11. Dagene er vernet. BH kan si at svaret kom for sent.
-def svarer611 : H := te 5 37 none none (krev [(1, 10)] (epost 35))
-#guard avvist (spurt3010 ++ [svarer611, bh 6 38 none none (sent .p33_6_1 4 10)]) = [5]
-#guard avvist (spurt3010 ++ [svarer611, bh 6 38 none none (sent .p33_6_2 0 10)]) = []
--- Det er heller ikke en ny forespørsel etter en begrunnelse, etter et trukket krav eller etter en ny versjon av påberopelsen.
-#guard avvist (spurt3010 ++ [te 5 36 none none none [] true, spoer 6 37]) = [5]
+-- BH kan spørre på nytt, men bare til TE har krevd dager, og ikke uten at forholdet er påberopt på nytt.
+#guard avvist (paaNytt ++ [spoer 6 8]) = []
+#guard avvist (paaNytt ++ [spoer 6 8, spoer 7 9]) = [6]
+#guard avvist (paaNytt ++ [toFrister 6 8 [] [], spoer 7 9]) = [6]
 #guard avvist (medFrister ++ [te 4 6 none none (some .trekker), spoer 5 7]) = [4]
 #guard avvist (medFrister ++ [te 4 6 paab, spoer 5 7]) = [4]
--- Er påberopelsen trukket, og har BH ikke spurt før, kan de spørre når forholdet er påberopt på nytt.
-#guard avvist (paaNyttEtter [bh 2 30 godkj] ++ [spoer 5 36]) = []
--- Svaret på forespørselen står også etter trekket. Mot et nytt krav kan BH si at svaret kom for sent, og dagene er vernet.
-def paaNytt : List H := medFrister ++ trekkerAlt ++ [te 5 7 paab]
+-- Det gjelder også når TE krevde dager før BH fikk spurt.
+#guard avvist [te 1 1 paab none (krev [(1, 10)]), te 2 2 (some .trekker), te 3 3 paab, spoer 4 4] = []
+-- Spør BH ikke på nytt, står forespørselen og svaret: BH kan si at svaret kom for sent, og dagene er vernet.
 def beggeForSent (p : Punkt) (a : Nat) : Option Svar := some [.hvis (.forSent p) (.sum a) (.alltid (.sum 10)), .hvis (.forSent p) (.sum a) (.alltid (.sum 7))]
 #guard avvist (paaNytt ++ [toFrister 6 8 viser5 viser5, bh 7 9 none none (beggeForSent .p33_6_2 0)]) = []
 #guard avvist (paaNytt ++ [toFrister 6 8 viser5 viser5, bh 7 9 none none (forSentFor false true)]) = [6]
+-- Svarte TE aldri, er det nye kravet svaret.
+#guard avvist (spurt ++ [te 3 4 (some .trekker), te 4 5 paab, te 5 6 none none (krev [(1, 14)]), bh 6 7 none none (sent .p33_6_1 6 14)]) = [5]
+-- Vernet for det gamle svaret står også når BH har spurt på nytt og TE først har svart uten dager.
+#guard avvist (paaNytt ++ [spoer 6 8, te 7 9 none none none [] true, toFrister 8 10 viser5 viser5, bh 9 11 none none (forSentFor false true)]) = [8]
+-- Viser TE ikke til det gamle svaret, er det bare det nye som er vernet.
+#guard avvist (paaNytt ++ [spoer 6 8, te 7 9 none none none [] true, toFrister 8 10 [] [], bh 9 11 none none (forSentFor false true)]) = []
+
+/-! ## Funnet fra kontrollen av `91ae7fe` (8073314653): korrigeringen av dagen -/
+
 -- P0: Brevet som korrigerer dagen, sier ikke noe annet. Forløpet fra Codex: TE øker samtidig kravet fra 300 000 til 350 000 kr.
 def godkjent300 : List H := [te 1 1 paal, te 2 4 none (krev [(1, 300)]), bh 3 5 godkj (tall [300])]
 #guard avvist (godkjent300 ++ [te 4 7 (some (.korrigererDatoen 2)) (krev [(1, 350)])]) = [3]

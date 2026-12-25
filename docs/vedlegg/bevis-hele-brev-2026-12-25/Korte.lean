@@ -61,7 +61,7 @@ def frister : Sett where
     -- S57 A: TE krevde dagene for den første fristen på e-post den første dagen, og retter datoen.
     te n t none none (some (.krever [⟨1, .sum 14, [epost 1], false⟩, ⟨2, .sum 5, [], false⟩] [])),
     te n t none none (some (.viserTil [(1, epost 1, epost 31)])),
-    -- Påberopelsen trekkes, og forholdet påberopes på nytt. BH kan likevel ikke spørre på nytt.
+    -- S5: påberopelsen trekkes, og forholdet påberopes på nytt.
     te n t (some .trekker), te n t paab]
 where
   epost (d : Dato) : Varsel := ⟨.p33_6_1, .dokument 6, d, 0⟩
@@ -161,14 +161,6 @@ def lesAvklart : List Brev → Bool → Bool
     | .bh (some t) .. => if nyVersjon then decide (t.foerst = .frafalt) else decide (t.foerst ≠ .avslaatt)
     | _ => lesAvklart bs nyVersjon
 
-/-- BH har spurt høyst én gang, og ikke etter at TE krevde dager (VS-U88), lest av brevene. `kan` er at de kan spørre. -/
-def lesForespoerslene : List Brev → (kan : Bool := true) → Bool
-  | [], _ => true
-  | b :: bs, kan => match b.innhold with
-    | .bh _ _ _ true => kan && lesForespoerslene bs false
-    | .te _ om _ _ => lesForespoerslene bs (kan && (kravetI om.frist).isNone)
-    | _ => lesForespoerslene bs kan
-
 /-- Feilene i forløpet. -/
 def feil (f : Forloep) (R : Regler := fasit) : List String :=
   let K := f.sak.kjerne
@@ -189,7 +181,6 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
   sjekk "H1: dokumentene endrer utfallet" (decide ((kjoer R (f.hendelser.filter fun | .dokument _ => false | _ => true)).kjerne = K)) ++
   sjekk "OV-U147: saken er avsluttet når ingenting står" (K.ordre.isSome || avsluttet R K == ingentingStaar f.sak.brevene) ++
   sjekk "P12: forholdet er avklart av det siste svaret" (K.ordre.isSome || K.forhold.avklart R == lesAvklart f.sak.brevene.reverse false) ++
-  sjekk "VS-U88: BH har spurt to ganger eller etter kravet" (lesForespoerslene f.sak.brevene) ++
   sjekk "MM-U59 punkt 10: korrigeringen sier også noe annet" (f.sak.brevene.all fun b => match b.innhold with
     | .te (some (.korrigererDatoen _)) ⟨v, fr⟩ vs g => v.isNone && fr.isNone && vs.isEmpty && !g
     | _ => true) ++
