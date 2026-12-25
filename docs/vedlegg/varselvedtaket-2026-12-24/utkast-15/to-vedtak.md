@@ -1,6 +1,6 @@
 # Utkast 15: to vedtak om det partene har sagt utenfor løsningen, og om varslene
 
-25.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.** [Tegningen](varslene.svg) viser hvordan grunnen, varslene, kravpostene og svaret henger sammen. Teksten gjelder ved motstrid.
+25.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.** [Tegningene](tegninger/README.md) viser alle varslene og hvordan leddene henger sammen. Teksten gjelder ved motstrid.
 
 ## Felles for vedtakene
 

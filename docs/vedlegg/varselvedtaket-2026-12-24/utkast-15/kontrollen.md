@@ -1,6 +1,6 @@
 # Kontrollen av utkast 15
 
-25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). Teksten står i [to vedtak](to-vedtak.md). **Lest og prøvd på papiret, ikke kjørt.** Modellen er ikke lest, som bestilt. Rettspraksis og teori er ikke lest.
+25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). Teksten står i [to vedtak](to-vedtak.md). **Lest og prøvd på papiret, ikke kjørt.** Modellen er først sammenlignet med teksten etter R1–R19. Rettspraksis og teori er ikke lest.
 
 ## Lengden
 
@@ -9,10 +9,13 @@
 | Utkast 14 | 17 994 | 25 og åtte rader |
 | Utkast 15, `4f46830` | 11 928 | 18 og åtte rader |
 | Utkast 15, etter den siste runden | 14 009 | 18 og åtte rader |
+| Utkast 15, med R1–R19 og svar 48 og 49 | LENGDE | 19 og åtte rader, og designdelen |
 
 Teksten er lengre enn målet på 12 000 tegn. Det som er lagt til, lukker steder der to lesninger ga ulikt utfall, eller er svarene 45 A, 46 A og 47 B.
 
 **Strøket i den siste runden:** retten til å svare bare på varselet etter at kravet er sendt (47 B), at et varsel fra før pålegget avvises (46 A), henvisningen til to andre vedtak for rekkefølgen, eksempelet i 11, og setninger som gjentok andre punkter i 3, 4, 6, 7, 10, 14, 15, 16 og 18, i V8 og over tabellen.
+
+**Strøket med R1–R19:** hva skjemaet spør om og viser (2, 4 og 12), eksempelet med 350 000 kr (3), at brevet følger reglene for andre brev (3), at byggherren først kan legge til noe etter påberopelsen (2, OV-U142 står), at påberopelsen selv kan brukes som varsel etter punkt 33.4 og 34.1.2 (9), og at feil form ikke er en innsigelse (14). De fire første er design eller følger av andre regler.
 
 ## Prøven
 
