@@ -27,7 +27,7 @@ open HeleBrev
 #print axioms navnene_bytt
 #print axioms H9
 #print axioms kravposten_forsvinner_ikke
-#print axioms enighet_uten_varsler
+#print axioms sammenfall_uten_varsler
 #print axioms H10
 #print axioms H12
 #print axioms etter_nullstilling
@@ -54,7 +54,7 @@ open HeleBrev
 #print axioms alleLedd_bytt
 #print axioms svaret_innenfor
 #print axioms zip_innenfor
-#print axioms H8_enigheten
+#print axioms H8_sammenfallet
 #print axioms begge_slag
 #print axioms ulike
 #print axioms harValgt_alle
@@ -64,7 +64,7 @@ open HeleBrev
 #print axioms ikkeMer_selv
 #print axioms godkjent_kan_sendes
 #print axioms zip_lest
-#print axioms enighet_godkjent
+#print axioms sammenfall_godkjent
 #print axioms lest_maal
 #print axioms steg_gyldig
 #print axioms kjoer_til
@@ -79,3 +79,7 @@ open HeleBrev
 #print axioms nytt_svar_maa_godtas
 #print axioms frafallet_staar
 #print axioms varselet_besvares_med_kravet
+#print axioms paaberopelsen_kan_trekkes
+#print axioms ordren_uansett_svaret
+#print axioms vernet_sperrer
+#print axioms vernet_foelger_dagene

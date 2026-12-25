@@ -4,7 +4,8 @@ Modellen med hele brev (#3498 del A). Definisjonene, uten bevis. Tabellen i READ
 Et krav, et svar og en godtakelse gjelder hele kravet om én ting: forholdet, vederlaget eller fristen. Det nyeste erstatter
 hele det forrige. Bare brev endrer utfallet.
 
-Kildene: L1–L11 er lista (8067156071), S33–S47 er svarene fra oppdragsgiver 25.12, og resten er vedtak. V1, V2, … er
+Kildene: S med nummer er postene i svarregisteret, og de går foran resten. R1–R12 er rettelsene (8068265280),
+L1–L11 er lista (8067156071), og resten er vedtak. V1, V2, … er
 valg kildene ikke avgjør, og de står i README.md. TE er totalentreprenøren, BH er byggherren.
 -/
 
@@ -36,9 +37,9 @@ structure Regler where
   nyttSvarMaaGodtas : Bool := true
   /-- S30 B: TE godtar innsigelsen sammen med svaret -/
   innsigelsenGodtasMed : Bool := true
-  /-- KA-U88 punkt 11: godkjenner BH hele kravet, er partene enige uten godtakelse -/
-  fullGodkjenningErEnighet : Bool := true
-  /-- KA-U88 punkt 12: enigheten er betinget til forholdet er avklart -/
+  /-- KA-U88 punkt 11: godkjenner BH hele kravet, er det sammenfall uten godtakelse -/
+  fullGodkjenningErSammenfall : Bool := true
+  /-- KA-U88 punkt 12: sammenfallen er betinget til forholdet er avklart -/
   forholdetMaaAvklares : Bool := true
   /-- OV-U144 punkt 2: kravene faller bort når TE godtar avslaget eller trekker påberopelsen -/
   kraveneFallerBort : Bool := true
@@ -46,16 +47,16 @@ structure Regler where
   sisteAvslagKanGodtas : Bool := true
   /-- GR-U41 punkt 3: frafallet står når TE påberoper forholdet på nytt -/
   frafalletStaar : Bool := true
-  /-- KA-U93: påberopelsen kan ikke trekkes når BH har godkjent endringen -/
-  ordrenSperrerTrekket : Bool := true
   /-- S45 A og H8: fører flere innsigelser fram, får TE ikke mer -/
   talleneFaller : Bool := true
   /-- KA-U88 punkt 3: BH godkjenner aldri mer enn kravet -/
   ikkeMerEnnKravet : Bool := true
   /-- 32.2, 33.4, 33.6.2 og 34.1.2: kravet er tapt når innsigelsen fører fram -/
   tapGirNull : Bool := true
-  /-- VS-U88 punkt 6: ingen innsigelse etter 33.6.1 når kravet svarte på forespørselen -/
-  sperrenEtterForespoersel : Bool := true
+  /-- R12: BH kan ikke si at dagene i svaret på forespørselen kom for sent -/
+  vernetFoelgerDagene : Bool := true
+  /-- R2: for regningsarbeid svarer BH med en oppgjørsform eller avslår, og ikke med et beløp -/
+  regningUtenBeloep : Bool := true
   /-- L9: et kort brev om et annet varsel endrer ikke utfallet -/
   henvisningenVenter : Bool := true
   /-- L5: har saken et varsel, må TE si hvilket varsel kravet bygger på -/
@@ -64,10 +65,6 @@ structure Regler where
   varseletBesvaresMedKravet : Bool := true
   /-- VS-U86 punkt 12a: ingen dato er senere enn brevet -/
   ingenDatoErSenere : Bool := true
-  /-- VS-U58: et varsel er ikke sendt før TE ble klar over forholdet -/
-  varseletEtterKunnskapen : Bool := true
-  /-- S46 A: et varsel kan være sendt før pålegget ble mottatt -/
-  varselFoerPaalegget : Bool := true
   /-- L11: bare en endringsordre endrer fristen -/
   bareOrdrenEndrerFristen : Bool := true
 
@@ -169,11 +166,10 @@ deriving DecidableEq, Repr
 def Grunn.erEndring (g : Grunn) : Bool := decide (g ≠ .sviktEllerAnnet)
 /-- GR-U41 punkt 1 -/
 def Grunn.kanFrafalles (g : Grunn) : Bool := decide (g = .paaleggFraByggherren ∨ g = .samordning)
-/-- Datoen er dagen pålegget ble mottatt. Ellers er den dagen TE ble klar over forholdet (L7). -/
-def Grunn.harPaalegg (g : Grunn) : Bool := decide (g = .paaleggFraByggherren ∨ g = .paaleggFraMyndighet)
 
 structure Paaberopelse where
   grunn : Grunn
+  /-- dagen pålegget ble mottatt, eller dagen TE ble klar over forholdet (L7) -/
   dato : Dato
   varsler : List Varsel := []
 deriving DecidableEq, Repr
@@ -211,8 +207,10 @@ structure Brev where
   foerstGitt : List (Sted × Dato) := []
 deriving DecidableEq, Repr
 
+/-- Det BH gir i endringsordren, uansett hva de har svart (R4). -/
 structure Ordre where
   paaPapir : Bool
+  kroner : List (Navn × Nat)
   dager : List (Navn × Nat)
 deriving DecidableEq, Repr
 
@@ -234,18 +232,15 @@ structure Forhold where
   svar : Option (Tilfeller Standpunkt) := none
   /-- svaret gjelder den siste påberopelsen -/
   besvart : Bool := false
-  enigeOmAvslaget : Bool := false
+  avslagetGodtatt : Bool := false
   frafalt : Bool := false
-  /-- BH har godkjent endringen, og det er en endringsordre etter 32.3 a -/
-  godkjentEndring : Bool := false
 deriving DecidableEq, Repr
 
 inductive Forespoersel
   | ingen | sendt
-  /-- kravet som står, er svaret -/
-  | kravetSvarer
-  /-- besvart med en begrunnelse eller et tidligere krav -/
-  | besvart
+  /-- TE svarte med kravet i brevet `nr`. `staar` er at det kravet er det siste. -/
+  | kravetSvarte (nr : Nat) (dager : List (Navn × Nat)) (staar : Bool)
+  | begrunnet
   /-- TE krevde dager før BH spurte (VS-U88 punkt 3) -/
   | forSent
 deriving DecidableEq, Repr
@@ -269,7 +264,7 @@ structure Sak where
 deriving DecidableEq, Repr
 
 /-- Forholdet er påberopt, ikke trukket, og TE har ikke godtatt avslaget. -/
-def Forhold.staar (f : Forhold) : Bool := f.paaberopt.isSome && !f.enigeOmAvslaget
+def Forhold.staar (f : Forhold) : Bool := f.paaberopt.isSome && !f.avslagetGodtatt
 
 /-- Godkjent uten innsigelse, eller frafalt (KA-U88 punkt 12, GR-U41 punkt 3). -/
 def Forhold.avklart (R : Regler) (f : Forhold) : Bool :=
@@ -299,16 +294,15 @@ def Spor.etterBh (R : Regler) (x : Spor) : Option Svar → Spor
 
 def Forhold.etterTe (f : Forhold) : Option OmForholdet → Forhold
   | none => f
-  | some (.paaberoper p) => { f with paaberopt := some p, besvart := false, enigeOmAvslaget := false }
+  | some (.paaberoper p) => { f with paaberopt := some p, besvart := false, avslagetGodtatt := false }
   | some .trekker => {}
-  | some .godtarAvslaget => { f with enigeOmAvslaget := true }
+  | some .godtarAvslaget => { f with avslagetGodtatt := true }
 
 def Forhold.etterBh (f : Forhold) : Option (Tilfeller Standpunkt) → Forhold
   | none => f
   | some t => { f with
-      svar := some t, besvart := true, enigeOmAvslaget := false
-      frafalt := match t.foerst with | .frafalt => true | .avslaatt => false | .godkjent => f.frafalt
-      godkjentEndring := f.godkjentEndring || (decide (t.foerst = .godkjent) && f.paaberopt.any (·.grunn.erEndring)) }
+      svar := some t, besvart := true, avslagetGodtatt := false
+      frafalt := match t.foerst with | .frafalt => true | .avslaatt => false | .godkjent => f.frafalt }
 
 /-- TE godtar avslaget eller trekker påberopelsen i brevet. -/
 def fallerBort : Option OmForholdet → Bool
@@ -319,17 +313,23 @@ def fallerBort : Option OmForholdet → Bool
 def sporEtterForholdet (R : Regler) (K : Kjerne) (o : Option OmForholdet) (s : Slag) : Spor :=
   if R.kraveneFallerBort && fallerBort o then {} else K.spor.hent s
 
-def erKrav : Option Handling → Bool
-  | some (.krever ..) => true
-  | _ => false
+def kravetI : Option Handling → Option Krav
+  | some (.krever k _) => some k
+  | _ => none
 
-def Forespoersel.etterTe (f : Forespoersel) (krevd begrunner : Bool) : Forespoersel :=
-  if krevd then match f with
+def Oppgjoer.tall : Oppgjoer → Nat
+  | .sum n => n
+  | .form _ => 0
+
+/-- `krevd` er fristkravet i brevet `nr`. -/
+def Forespoersel.etterTe (f : Forespoersel) (nr : Nat) (krevd : Option Krav) (begrunner : Bool) : Forespoersel :=
+  match krevd with
+  | some k => match f with
     | .ingen => .forSent
-    | .sendt => .kravetSvarer
-    | .kravetSvarer => .besvart
+    | .sendt => .kravetSvarte nr (k.map fun p => (p.navn, p.oppgjoer.tall)) true
+    | .kravetSvarte n d _ => .kravetSvarte n d false
     | g => g
-  else if begrunner then .besvart else f
+  | none => if begrunner then .begrunnet else f
 
 def virkning (R : Regler) (K : Kjerne) (b : Brev) : Kjerne :=
   match b.innhold with
@@ -337,7 +337,7 @@ def virkning (R : Regler) (K : Kjerne) (b : Brev) : Kjerne :=
       begynt := true
       forhold := K.forhold.etterTe o
       spor := .lag fun s => (sporEtterForholdet R K o s).etterTe R (om.hent s)
-      forespoersel := K.forespoersel.etterTe (erKrav om.frist) begr
+      forespoersel := K.forespoersel.etterTe b.nr (kravetI om.frist) begr
       varslet := K.varslet ++ vs.map (⟨·, .brev b.nr, b.dato⟩)
       varsletSiden := (o.isNone && K.varsletSiden) || !vs.isEmpty }
   | .bh t om _ spoer => { K with
@@ -345,29 +345,25 @@ def virkning (R : Regler) (K : Kjerne) (b : Brev) : Kjerne :=
       spor := .lag fun s => (K.spor.hent s).etterBh R (om.hent s)
       forespoersel := if spoer then .sendt else K.forespoersel }
 
-/-! ## Enigheten og utfallet -/
+/-! ## Sammenfallen og utfallet -/
 
 /-- BH godkjenner hver kravpost som krevd og uten innsigelse (OV-U115 punkt 25, GR-U38). -/
 def stemmer (k : Krav) (s : Svar) : Bool := decide (s = k.map fun p => .alltid p.oppgjoer)
 
-/-- Det partene er enige om, for hver kravpost. Det kan være betinget av forholdet. -/
-def Spor.enighet (R : Regler) (x : Spor) : Option (List (Navn × Oppgjoer)) :=
+/-- Det partene har sagt det samme om, for hver kravpost. Det kan være betinget av forholdet. -/
+def Spor.sammenfall (R : Regler) (x : Spor) : Option (List (Navn × Oppgjoer)) :=
   match x.krav, x.svar with
   | some k, some s =>
-    if x.godtatt || (R.fullGodkjenningErEnighet && stemmer k s) then
+    if x.godtatt || (R.fullGodkjenningErSammenfall && stemmer k s) then
       some (List.zipWith (fun p t => (p.navn, if R.innsigelsenGodtasMed then t.foerst else t.naar [])) k s)
     else none
   | _, _ => none
 
-/-- Enigheten når forholdet er avklart. -/
+/-- Sammenfallen når forholdet er avklart. -/
 def Kjerne.avklart (R : Regler) (K : Kjerne) (s : Slag) : Option (List (Navn × Oppgjoer)) :=
-  if K.forhold.avklart R || !R.forholdetMaaAvklares then (K.spor.hent s).enighet R else none
+  if K.forhold.avklart R || !R.forholdetMaaAvklares then (K.spor.hent s).sammenfall R else none
 
-def Oppgjoer.tall : Oppgjoer → Nat
-  | .sum n => n
-  | .form _ => 0
-
-/-- Summen av kronene partene er enige om. Kravposter uten beløp er ikke med. -/
+/-- Summen av kronene det er sammenfall om. Kravposter uten beløp er ikke med. -/
 def summen (R : Regler) (K : Kjerne) : Nat := (((K.avklart R .vederlag).getD []).map (·.2.tall)).sum
 
 /-- Dagene hver frist er forlenget med (L11). -/
@@ -384,13 +380,13 @@ structure SporUtfall where
   krav : Option (List (Navn × Oppgjoer))
   svar : Option Svar
   godtatt : Bool
-  enighet : Option (List (Navn × Oppgjoer))
+  sammenfall : Option (List (Navn × Oppgjoer))
   avklart : Option (List (Navn × Oppgjoer))
 deriving DecidableEq, Repr
 
 def Kjerne.utfall (R : Regler) (K : Kjerne) (s : Slag) : SporUtfall :=
   let x := K.spor.hent s
-  ⟨x.krav.map (·.map fun p => (p.navn, p.oppgjoer)), x.svar, x.godtatt, x.enighet R, K.avklart R s⟩
+  ⟨x.krav.map (·.map fun p => (p.navn, p.oppgjoer)), x.svar, x.godtatt, x.sammenfall R, K.avklart R s⟩
 
 /-! ## Når et brev er gyldig -/
 
@@ -398,13 +394,29 @@ def Slag.punkter : Slag → List Punkt
   | .vederlag => [.p34_1_2, .p34_1_3, .p34_3_3, .p34_4]
   | .frist => [.p33_4, .p33_6_1, .p33_6_2]
 
-/-- Innsigelsene BH kan gjøre mot kravet. -/
-def kanGjoeres (R : Regler) (K : Kjerne) : Slag → Innsigelse → Bool
-  | .vederlag, .forSent .p34_1_2 => !K.forhold.paaberopt.any (·.grunn.erEndring)
-  | .frist, .forSent .p33_6_1 => !R.sperrenEtterForespoersel || decide (K.forespoersel ≠ .kravetSvarer)
-  | .frist, .forSent .p33_6_2 => decide (K.forespoersel = .kravetSvarer ∨ K.forespoersel = .besvart)
-  | s, .forSent p => decide (p ∈ s.punkter)
-  | s, .ikkeHindret => decide (s = .frist)
+/-- Dagene BH ikke kan si at kom for sent: dagene i svaret på forespørselen, i det kravet og i et senere krav som viser til
+det (R12, 33.6.2 fjerde ledd). -/
+def vern (K : Kjerne) (p : Kravpost) : Option Nat :=
+  match K.forespoersel with
+  | .kravetSvarte nr dager staar =>
+    if staar || p.varsler.any (fun v => decide (v.punkt = .p33_6_1 ∧ v.sted = .brev nr))
+    then (dager.find? fun d => decide (d.1 = p.navn)).map (·.2) else none
+  | _ => none
+
+/-- Forespørselen er besvart. -/
+def Forespoersel.erBesvart : Forespoersel → Bool
+  | .kravetSvarte .. | .begrunnet => true
+  | _ => false
+
+/-- Innsigelsene med et eget tall BH kan gjøre mot kravposten. At varselet etter 34.4 kom for sent, er bare en merknad i brevet
+(svar 24-3 og 24-10f). -/
+def kanGjoeres (R : Regler) (K : Kjerne) (s : Slag) (p : Kravpost) : Innsigelse → Bool
+  | .ikkeHindret => decide (s = .frist)
+  | .forSent .p34_4 => false
+  | .forSent .p34_1_2 => decide (s = .vederlag) && !K.forhold.paaberopt.any (·.grunn.erEndring)
+  | .forSent .p33_6_1 => decide (s = .frist) && (!R.vernetFoelgerDagene || (vern K p).all fun n => decide (n < p.oppgjoer.tall))
+  | .forSent .p33_6_2 => decide (s = .frist) && K.forespoersel.erBesvart
+  | .forSent q => decide (q ∈ s.punkter)
 
 /-- Fører innsigelsen fram, er kravet tapt, eller fremdriften ikke hindret. -/
 def Innsigelse.tap : Innsigelse → Bool
@@ -416,6 +428,10 @@ def ikkeMer : Oppgjoer → Oppgjoer → Bool
   | .sum a, .sum b => decide (a ≤ b)
   | _, _ => true
 
+def Oppgjoer.erForm : Oppgjoer → Bool
+  | .form _ => true
+  | .sum _ => false
+
 def delmengder {β : Type} : List β → List (List β)
   | [] => [[]]
   | x :: xs => delmengder xs ++ (delmengder xs).map (x :: ·)
@@ -423,8 +439,11 @@ def delmengder {β : Type} : List β → List (List β)
 /-- Tallene for én kravpost henger sammen (S45 A). -/
 def leddetKanSendes (R : Regler) (K : Kjerne) (s : Slag) (p : Kravpost) (t : Tilfeller Oppgjoer) : Bool :=
   let D := delmengder t.innsigelser
-  t.innsigelser.all (kanGjoeres R K s) &&
+  t.innsigelser.all (kanGjoeres R K s p) &&
   D.all fun T =>
+    (!R.regningUtenBeloep || !decide (p.oppgjoer = .form .regning) || (t.naar T).erForm || decide (t.naar T = .sum 0)) &&
+    (!R.vernetFoelgerDagene || !decide (.forSent .p33_6_1 ∈ T) || (vern K p).all fun n =>
+      decide (min n (t.naar (T.filter fun i => decide (i ≠ .forSent .p33_6_1))).tall ≤ (t.naar T).tall)) &&
     (!R.ikkeMerEnnKravet || ikkeMer (t.naar T) p.oppgjoer) &&
     (!R.tapGirNull || !T.any (·.tap) || decide (t.naar T = .sum 0)) &&
     (!R.talleneFaller || D.all fun S => !S.all (· ∈ T) || ikkeMer (t.naar T) (t.naar S))
@@ -445,7 +464,7 @@ def svaretOmForholdetKanSendes (R : Regler) (K : Kjerne) (t : Tilfeller Standpun
     (!R.tapGirNull || t.innsigelser.isEmpty || decide (t.foerst = .avslaatt)) &&
     (decide (t.foerst ≠ .frafalt ∧ t.naar [] ≠ .frafalt) || (decide (t = .alltid .frafalt) && p.grunn.kanFrafalles))
 
-/-- Har saken et varsel etter en bestemmelse, sier TE hva kravet bygger på etter den (L5). -/
+/-- Har saken et varsel etter en bestemmelse, sier TE hva kravposten bygger på etter den (L5). -/
 def harValgt (R : Regler) (K : Kjerne) (ps : List Punkt) (vs : List Varsel) : Bool :=
   !R.varseletMaaVelges || K.varslet.all fun v => !decide (v.punkt ∈ ps) || vs.any fun w => decide (w.punkt = v.punkt)
 
@@ -474,7 +493,7 @@ def handlingenKanSendes (R : Regler) (K : Kjerne) (s : Slag) : Handling → Bool
 
 def forholdetKanSendes (R : Regler) (K : Kjerne) : OmForholdet → Bool
   | .paaberoper p => harValgt R K [.p32_2] p.varsler
-  | .trekker => K.forhold.staar && !(R.ordrenSperrerTrekket && K.forhold.godkjentEndring)
+  | .trekker => K.forhold.staar
   | .godtarAvslaget => K.forhold.staar && (K.forhold.besvart || R.sisteAvslagKanGodtas) &&
       K.forhold.svar.any fun t => decide (t.foerst = .avslaatt)
 
@@ -495,13 +514,11 @@ def Innhold.varsler : Innhold → List Varsel
     [Slag.vederlag, .frist].flatMap fun s => ((om.hent s).map (·.varsler)).getD []
   | .bh .. => []
 
-/-- Kontrollen av TEs egne datoer. `p` er påberopelsen som står etter brevet. -/
+/-- Ingen dato i brevet er senere enn brevet. `p` er påberopelsen som står etter brevet. -/
 def datoeneKanStemme (R : Regler) (p : Option Paaberopelse) (b : Brev) : Bool :=
-  let vs := b.innhold.varsler.filter fun v => decide (v.sted ≠ .brevetSelv)
-  (!R.ingenDatoErSenere || (p.all (fun p => decide (p.dato ≤ b.dato)) && vs.all (fun v => decide (v.dato ≤ b.dato)) &&
-    b.foerstGitt.all fun x => decide (x.2 ≤ b.dato))) &&
-  (!R.varseletEtterKunnskapen || p.all fun p =>
-    (R.varselFoerPaalegget && p.grunn.harPaalegg) || vs.all fun v => decide (p.dato ≤ v.dato))
+  !R.ingenDatoErSenere || (p.all (fun p => decide (p.dato ≤ b.dato)) &&
+    b.innhold.varsler.all (fun v => decide (v.sted = .brevetSelv) || decide (v.dato ≤ b.dato)) &&
+    b.foerstGitt.all fun x => decide (x.2 ≤ b.dato))
 
 def gyldig (R : Regler) (K : Kjerne) (b : Brev) : Bool :=
   !(R.ordrenStenger && K.ordre.isSome) && (!R.ugyldigAvvises ||
@@ -511,7 +528,7 @@ def gyldig (R : Regler) (K : Kjerne) (b : Brev) : Bool :=
     (K.begynt || !R.begynnerMedPaaberopelsen || (match o with | some (.paaberoper _) => true | _ => false)) &&
     o.all (forholdetKanSendes R K) &&
     [Slag.vederlag, .frist].all (fun s => (om.hent s).all (handlingenKanSendes R K' s)) &&
-    (!begr || (decide (K.forespoersel = .sendt) && !erKrav om.frist)) &&
+    (!begr || (decide (K.forespoersel = .sendt) && (kravetI om.frist).isNone)) &&
     datoeneKanStemme R K'.forhold.paaberopt b
   | .bh t om vs spoer =>
     K.begynt && t.all (svaretOmForholdetKanSendes R K) &&

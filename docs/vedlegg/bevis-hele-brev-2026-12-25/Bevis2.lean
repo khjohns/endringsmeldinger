@@ -187,7 +187,7 @@ theorem opphavet (h : List Hendelse) (s : Slag) : Opphav (kjoer fasit h).brevene
           · have : z.svar = none := by simpa [Spor.etterTe, fasit] using hn
             simpa [Spor.etterTe, fasit] using hy.2.2 this
 
-/-- **I summen er bare det partene er enige om.** Er noe avklart, er forholdet avklart, og det finnes et brev der TE krevde det, et
+/-- **I summen er bare det partene har sagt det samme om.** Er noe avklart, er forholdet avklart, og det finnes et brev der TE krevde det, et
 senere brev der BH svarte på det, og et enda senere brev der TE godtok svaret, eller så godkjente BH alt som krevd. Tallene er dem
 som gjelder når alle innsigelsene fører fram. -/
 theorem H6 (h : List Hendelse) (s : Slag) (e : List (Navn × Oppgjoer))
@@ -202,7 +202,7 @@ theorem H6 (h : List Hendelse) (s : Slag) (e : List (Navn × Oppgjoer))
   case isFalse => simp at he
   case isTrue hf =>
   refine ⟨hf, ?_⟩
-  simp only [Spor.enighet] at he
+  simp only [Spor.sammenfall] at he
   split at he
   case h_2 => simp at he
   case h_1 k sv hk hs =>
@@ -269,7 +269,7 @@ theorem H8 (K : Kjerne) (s : Slag) (p : Kravpost) (t : Tilfeller Oppgjoer) (h : 
     ikkeMer (t.naar T) (t.naar S) = true ∧ ikkeMer (t.naar T) p.oppgjoer = true ∧
     ((∃ i ∈ T, t.har i = true ∧ i.tap = true) → t.naar T = .sum 0) := by
   simp only [leddetKanSendes, fasit, Bool.and_eq_true, List.all_eq_true, Bool.not_true, Bool.false_or] at h
-  obtain ⟨⟨h1, h2⟩, h3⟩ := h.2 _ (filter_delmengde (fun i => decide (i ∈ T)) t.innsigelser)
+  obtain ⟨⟨⟨⟨-, -⟩, h1⟩, h2⟩, h3⟩ := h.2 _ (filter_delmengde (fun i => decide (i ∈ T)) t.innsigelser)
   rw [naar_filter t T, naar_filter t S]
   refine ⟨?_, h1, ?_⟩
   · have := h3 _ (filter_delmengde (fun i => decide (i ∈ S)) t.innsigelser)
@@ -382,11 +382,11 @@ theorem zip_innenfor : ∀ (k : Krav) (sv : Svar), alleLedd innenfor k sv = true
     · obtain ⟨q, hq, h1, h2⟩ := zip_innenfor k sv h.2 x hx
       exact ⟨q, List.mem_cons_of_mem _ hq, h1, h2⟩
 
-/-- Partene er aldri enige om mer enn det TE krever i kravet som står. -/
-theorem H8_enigheten (h : List Hendelse) (s : Slag) (e) (he : ((kjoer fasit h).kjerne.spor.hent s).enighet fasit = some e) :
+/-- Det er aldri sammenfall om mer enn det TE krever i kravet som står. -/
+theorem H8_sammenfallet (h : List Hendelse) (s : Slag) (e) (he : ((kjoer fasit h).kjerne.spor.hent s).sammenfall fasit = some e) :
     ∃ k, ((kjoer fasit h).kjerne.spor.hent s).krav = some k ∧ ∀ x ∈ e, ∃ p ∈ k, p.navn = x.1 ∧ ikkeMer x.2 p.oppgjoer = true := by
   have hi := svaret_innenfor h s
-  simp only [Spor.enighet] at he
+  simp only [Spor.sammenfall] at he
   split at he
   case h_2 => simp at he
   case h_1 k sv hk hs =>

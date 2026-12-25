@@ -22,7 +22,7 @@ def enPost : Sett where
     bh n t godkj, bh n t avslag, bh n t none (tall [500]), bh n t none (tall [400]), bh n t none (forSentEller 400), bh n t godkj (tall [450]), bh n t none (tall [600]),
     te n t none godta, te n t none (krev [(1, 500)]), te n t none (krev [(1, 400)]), te n t none (some .trekker),
     te n t none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 5, 2⟩)])), te n t paab, te n t (some .trekker), te n t (some .godtarAvslaget),
-    te n t none none none [.p34_1_2], somDokument (bh n t none (tall [500])), .ordre ⟨true, [(1, 8)]⟩]
+    te n t none none none [.p34_1_2], somDokument (bh n t none (tall [500])), .ordre ⟨true, [(1, 400)], [(1, 8)]⟩]
 
 /-- To kravposter, der den ene ikke har et beløp, og et pålegg som kan frafalles. -/
 def toPoster : Sett where
@@ -32,7 +32,7 @@ def toPoster : Sett where
     let regning : Tilfeller Oppgjoer := .alltid (.form .regning)
     [bh n t godkj, bh n t frafall, bh n t (some (.hvis (.forSent .p32_2) (.alltid .avslaatt) (.alltid .godkjent))),
     bh n t none (some [.alltid (.sum 300), regning]), bh n t none (some [.alltid (.sum 200), regning]),
-    bh n t none (some [.alltid (.sum 300), .hvis (.forSent .p34_4) (.alltid (.sum 50)) regning]),
+    bh n t none (some [.alltid (.sum 300), .alltid (.form .enhetspriser)]),
     bh n t none (some [.hvis (.forSent .p34_3_3) (.alltid (.sum 100)) (.alltid (.sum 300)), regning]), bh n t none (tall [300]),
     te n t none godta, te n t none (some (.krever [⟨2, .form .regning, []⟩] [1])), te n t none (some (.krever [⟨2, .form .regning, []⟩] [])),
     te n t none (some (.krever [⟨1, .sum 300, []⟩, ⟨2, .sum 80, []⟩] [])), te n t paal, te n t (some .trekker), te n t (some .godtarAvslaget)]
@@ -49,7 +49,7 @@ def frister : Sett where
     bh n t none none (some [.hvis .ikkeHindret (.alltid (.sum 0)) (.alltid (.sum 14)), .hvis .ikkeHindret (.alltid (.sum 0)) (.alltid (.sum 5))]),
     bh n t none none (some [.hvis (.forSent .p33_6_2) (.alltid (.sum 0)) (.alltid (.sum 20))]),
     te n t none none godta, te n t none none (some .trekker), te n t none none none [.p33_4],
-    te n t none none (krev [(1, 14)] [⟨.p33_4, .brevetSelv, t⟩] [2]), .ordre ⟨false, [(1, 6)]⟩]
+    te n t none none (krev [(1, 14)] [⟨.p33_4, .brevetSelv, t⟩, ⟨.p33_6_1, .brev 4, t⟩] [2]), .ordre ⟨false, [], [(1, 6)]⟩]
 
 /-- Vederlaget og fristen i de samme brevene. -/
 def begge : Sett where
@@ -102,8 +102,8 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
     let u := K.utfall R s
     let (k, sv, g) := lesBakfra s f.sak.brevene.reverse none false
     sjekk "H2: utfallet er det siste kravet, svaret og godtakelsen" (decide (u.krav = k ∧ u.svar = sv ∧ u.godtatt = g)) ++
-    sjekk "H6: enighet uten svar, eller avklart uten enighet" ((u.enighet.isNone || sv.isSome) && (u.avklart.isNone || u.avklart == u.enighet)) ++
-    sjekk "H8: enige om mer enn kravet" (tallene u.enighet ≤ tallene k || (k.getD []).any fun x => match x.2 with | .form _ => true | _ => false) ++
+    sjekk "H6: sammenfall uten svar, eller avklart uten sammenfall" ((u.sammenfall.isNone || sv.isSome) && (u.avklart.isNone || u.avklart == u.sammenfall)) ++
+    sjekk "H8: sammenfall om mer enn kravet" (tallene u.sammenfall ≤ tallene k || (k.getD []).any fun x => match x.2 with | .form _ => true | _ => false) ++
     sjekk "krav uten et forhold som står" (K.forhold.staar || k.isNone)) ++
   sjekk "H1: dokumentene endrer utfallet" (decide ((kjoer R (f.hendelser.filter fun | .dokument _ => false | _ => true)).kjerne = K)) ++
   sjekk "H7: blindvei" (K.ordre.isSome ||
@@ -157,10 +157,10 @@ def jDager (l : List (Navn × Nat)) : String := jListe (l.map fun (n, d) => jObj
 def jHendelse : H → String
   | .brev b => jObj [("brev", jObj (jBrev b))]
   | .dokument b => jObj [("dokument", jObj (jBrev b))]
-  | .ordre o => jObj [("ordre", jObj [("paaPapir", toString o.paaPapir), ("dager", jDager o.dager)])]
+  | .ordre o => jObj [("ordre", jObj [("paaPapir", toString o.paaPapir), ("kroner", jDager o.kroner), ("dager", jDager o.dager)])]
 def jPoster (l : List (Navn × Oppgjoer)) : String := jListe (l.map fun (n, o) => jObj [("navn", toString n), ("oppgjoer", jOppgjoer o)])
 def jUtfall (u : SporUtfall) : String :=
-  jObj [("krav", jValg jPoster u.krav), ("svar", jValg jSvar u.svar), ("godtatt", toString u.godtatt), ("enighet", jValg jPoster u.enighet),
+  jObj [("krav", jValg jPoster u.krav), ("svar", jValg jSvar u.svar), ("godtatt", toString u.godtatt), ("sammenfall", jValg jPoster u.sammenfall),
     ("avklart", jValg jPoster u.avklart)]
 def jSak (s : Sak) : String :=
   let K := s.kjerne

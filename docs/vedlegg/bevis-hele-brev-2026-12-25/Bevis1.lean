@@ -54,10 +54,10 @@ theorem H1_rekkefoelgen (h h' : List Hendelse) (hh : h.filter (!·.erDokument) =
   unfold kjoer; rw [H1 h {} {} rfl, H1 h' {} {} rfl, hh]
 
 /-- Unntaket: endringsordren på papir virker som den som er sendt fra løsningen. -/
-theorem H1_papir (s : Sak) (dager : List (Navn × Nat)) :
-    fristen fasit (steg fasit s (.ordre ⟨true, dager⟩)).kjerne = fristen fasit (steg fasit s (.ordre ⟨false, dager⟩)).kjerne := by
+theorem H1_papir (s : Sak) (kroner dager : List (Navn × Nat)) :
+    fristen fasit (steg fasit s (.ordre ⟨true, kroner, dager⟩)).kjerne = fristen fasit (steg fasit s (.ordre ⟨false, kroner, dager⟩)).kjerne := by
   rw [steg_ordre, steg_ordre]
-  have : ordrenKanGis fasit s.kjerne ⟨true, dager⟩ = ordrenKanGis fasit s.kjerne ⟨false, dager⟩ := by simp [ordrenKanGis, fasit]
+  have : ordrenKanGis fasit s.kjerne ⟨true, kroner, dager⟩ = ordrenKanGis fasit s.kjerne ⟨false, kroner, dager⟩ := by simp [ordrenKanGis, fasit]
   rw [this]; split <;> rfl
 
 /-- Et brev som avvises, endrer ingenting. Følger av definisjonen. -/
@@ -105,7 +105,7 @@ theorem H4_uendret (K : Kjerne) (b : Brev) (s : Slag) (om vs g) (h : b.innhold =
   have f : (virkning fasit K b).forhold = K.forhold := by simp [virkning, h, Forhold.etterBh]
   simp [Kjerne.utfall, Kjerne.avklart, e, f]
 
-/-- Svaret på forholdet endrer bare om enigheten er betinget. -/
+/-- Svaret på forholdet endrer bare om sammenfallet er betinget. -/
 theorem H4_forholdet (K : Kjerne) (b : Brev) (s : Slag) (t om vs g) (h : b.innhold = .bh t om vs g) (hs : om.hent s = none) :
     (virkning fasit K b).spor.hent s = K.spor.hent s := by simp [virkning_spor, Spor.etter, h, hs, Spor.etterBh]
 
@@ -144,10 +144,10 @@ theorem H5_brevene (h : List Hendelse) (s : Sak) : ∃ l, (kjoerFra fasit s h).b
 /-- Et nytt krav er ubesvart, også når det er uendret eller stemmer med det BH alt har svart (KA-U90). -/
 theorem H3 (K : Kjerne) (b : Brev) (s : Slag) (o om vs g k tr) (h : b.innhold = .te o om vs g)
     (hs : om.hent s = some (.krever k tr)) :
-    (virkning fasit K b).spor.hent s = { krav := some k } ∧ ((virkning fasit K b).utfall fasit s).enighet = none := by
+    (virkning fasit K b).spor.hent s = { krav := some k } ∧ ((virkning fasit K b).utfall fasit s).sammenfall = none := by
   have e : (virkning fasit K b).spor.hent s = { krav := some k } := by
     rw [virkning_spor]; simp [Spor.etter, h, hs, Spor.etterTe, fasit]
-  exact ⟨e, by simp [Kjerne.utfall, e, Spor.enighet]⟩
+  exact ⟨e, by simp [Kjerne.utfall, e, Spor.sammenfall]⟩
 
 /-- Hendelsen er et brev fra BH med et svar på `s`. -/
 def Hendelse.svarerPaa (s : Slag) : Hendelse → Bool
@@ -157,7 +157,7 @@ def Hendelse.svarerPaa (s : Slag) : Hendelse → Bool
 /-- Det er ubesvart til BH svarer på det i et brev, uansett hva som ellers skjer. -/
 theorem H3_til_svar (h : List Hendelse) (sak : Sak) (s : Slag) (h0 : (sak.kjerne.spor.hent s).svar = none)
     (hh : ∀ x ∈ h, x.svarerPaa s = false) :
-    ((kjoerFra fasit sak h).kjerne.spor.hent s).svar = none ∧ ((kjoerFra fasit sak h).kjerne.utfall fasit s).enighet = none := by
+    ((kjoerFra fasit sak h).kjerne.spor.hent s).svar = none ∧ ((kjoerFra fasit sak h).kjerne.utfall fasit s).sammenfall = none := by
   have : ((kjoerFra fasit sak h).kjerne.spor.hent s).svar = none := by
     induction h generalizing sak with
     | nil => exact h0
@@ -179,7 +179,7 @@ theorem H3_til_svar (h : List Hendelse) (sak : Sak) (s : Slag) (h0 : (sak.kjerne
             have hn : om.hent s = none := by simpa [Hendelse.svarerPaa] using hx
             simp [virkning_spor, Spor.etter, hn, Spor.etterBh, h0]
         · exact h0
-  exact ⟨this, by simp only [Kjerne.utfall, Spor.enighet, this]; split <;> simp_all⟩
+  exact ⟨this, by simp only [Kjerne.utfall, Spor.sammenfall, this]; split <;> simp_all⟩
 
 /-! ## H9 -/
 
@@ -261,8 +261,8 @@ theorem kravposten_forsvinner_ikke (K : Kjerne) (s : Slag) (k tr) (h : kravetKan
 def lest (k : Krav) : List (Navn × Oppgjoer) := k.map fun p => (p.navn, p.oppgjoer)
 
 /-- Utfallet leser ikke varslene: To krav med de samme navnene og beløpene gir det samme. -/
-theorem enighet_uten_varsler (k k' : Krav) (sv : Option Svar) (g : Bool) (h : lest k = lest k') :
-    (⟨some k, sv, g⟩ : Spor).enighet fasit = (⟨some k', sv, g⟩ : Spor).enighet fasit := by
+theorem sammenfall_uten_varsler (k k' : Krav) (sv : Option Svar) (g : Bool) (h : lest k = lest k') :
+    (⟨some k, sv, g⟩ : Spor).sammenfall fasit = (⟨some k', sv, g⟩ : Spor).sammenfall fasit := by
   cases sv with
   | none => rfl
   | some sv =>
@@ -275,7 +275,7 @@ theorem enighet_uten_varsler (k k' : Krav) (sv : Option Svar) (g : Bool) (h : le
       intro k; induction k with
       | nil => intro sv; simp [lest]
       | cons p k ih => intro sv; cases sv <;> simp_all [lest]
-    simp [Spor.enighet, fasit, e1, e2, h]
+    simp [Spor.sammenfall, fasit, e1, e2, h]
 
 /-- Et kort brev om et annet varsel endrer ikke utfallet. -/
 theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.innhold = .te none om vs g)
@@ -291,7 +291,7 @@ theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.innhold = .te
   cases krav with
   | none => rfl
   | some k =>
-    have := enighet_uten_varsler _ _ svar godtatt (l k)
+    have := sammenfall_uten_varsler _ _ svar godtatt (l k)
     have l' := l k
     simp only [lest] at l'
     simp only [Option.map_some'] 

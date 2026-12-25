@@ -18,10 +18,10 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 -- H1
 #guard faller { bareBrevVirker := false } fun R => ut R (e38 ++ [somDokument (bh 3 12 none (tall [400]))]) == ut R e38
 -- H1_papir
-#guard faller { papirordrenVirker := false } fun R => fristen R (kj R (e38 ++ [.ordre ⟨true, [(1, 8)]⟩])) == [(1, 8)]
+#guard faller { papirordrenVirker := false } fun R => fristen R (kj R (e38 ++ [.ordre ⟨true, [], [(1, 8)]⟩])) == [(1, 8)]
 -- ordren_stenger
-#guard faller { ordrenStenger := false } fun R => ut R (e38 ++ [.ordre ⟨false, []⟩, bh 4 9 none (tall [400])]) == ut R e38
--- H8_enigheten: BH godkjenner 600 av 500
+#guard faller { ordrenStenger := false } fun R => ut R (e38 ++ [.ordre ⟨false, [], []⟩, bh 4 9 none (tall [400])]) == ut R e38
+-- H8_sammenfallet: BH godkjenner 600 av 500
 #guard faller { ugyldigAvvises := false } fun R => su R (e38 ++ [bh 3 9 none (tall [600]), te 4 10 none godta]) == 0
 -- S44 A: saken begynner med påberopelsen
 #guard faller { begynnerMedPaaberopelsen := false } fun R => avv R [te 1 1 none none none [.p33_4]] 0
@@ -35,8 +35,8 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 #guard faller { nyttSvarMaaGodtas := false } fun R => su R (e38 ++ [bh 3 9 none (tall [400]), te 4 10 none godta, bh 5 12 none (tall [300])]) == 0
 -- H6: summen bruker tallene som gjelder når innsigelsene fører fram
 #guard faller { innsigelsenGodtasMed := false } fun R => su R (e39 ++ [te 3 12 none godta]) == 0
--- H7_byggherren: BH kan alene gjøre partene enige
-#guard faller { fullGodkjenningErEnighet := false } fun R => su R (e38 ++ [bh 3 9 none (tall [500])]) == 500
+-- H7_byggherren: BH kan alene gi sammenfall
+#guard faller { fullGodkjenningErSammenfall := false } fun R => su R (e38 ++ [bh 3 9 none (tall [500])]) == 500
 -- H6: forholdet er avklart
 #guard faller { forholdetMaaAvklares := false } fun R => su R avslaatt == 0
 -- kravene_faller_bort
@@ -45,19 +45,19 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 #guard faller { sisteAvslagKanGodtas := false } fun R => avsluttet (kj R godtattAvslag)
 -- frafallet_staar
 #guard faller { frafalletStaar := false } fun R => su R (e32 ++ [bh 4 9 frafall, te 5 11 paal]) == 100
--- KA-U93, også etter et nytt svar
-def godkjentPaalegg : List H := [te 1 1 paal, bh 2 3 godkj, bh 3 5 avslag, te 4 7 (some .trekker)]
-#guard faller { ordrenSperrerTrekket := false } fun R => avv R godkjentPaalegg 3
 -- H8: 0 hvis bare det ene varselet kom for sent, men 30 hvis begge gjorde det
 def motsier : Option Svar := some [.hvis (.forSent .p34_1_3) (.hvis (.forSent .p34_3_3) (.alltid (.sum 30)) (.alltid (.sum 20))) (.alltid (.sum 50))]
 #guard faller { talleneFaller := false } fun R => avv R (e38 ++ [bh 3 9 none motsier]) 2
--- H8 og H8_enigheten: aldri mer enn kravet
+-- H8 og H8_sammenfallet: aldri mer enn kravet
 #guard faller { ikkeMerEnnKravet := false } fun R => su R (e38 ++ [bh 3 9 none (tall [600]), te 4 10 none godta]) == 0
 -- H8: en innsigelse som gir tap, gir 0
 def ikkeNull : Option Svar := some [.hvis (.forSent .p34_1_2) (.alltid (.sum 100)) (.alltid (.sum 400))]
 #guard faller { tapGirNull := false } fun R => su R (e38 ++ [bh 3 9 none ikkeNull, te 4 10 none godta]) == 0
--- VS-U88 punkt 6
-#guard faller { sperrenEtterForespoersel := false } fun R => avv R (spurt ++ [te 3 9 none none (krev [(1, 14)]), bh 4 11 none none (sent .p33_6_1 6 14)]) 3
+-- vernet_sperrer og vernet_foelger_dagene
+#guard faller { vernetFoelgerDagene := false } fun R => avv R (svarte ++ [bh 4 11 none none (sent .p33_6_1 6 14)]) 3
+#guard faller { vernetFoelgerDagene := false } fun R => avv R (svarte ++ [te 4 20 none none (krev [(1, 20)] viser3), bh 5 22 none none (sent .p33_6_1 6 20)]) 4
+-- R2
+#guard faller { regningUtenBeloep := false } fun R => avv R (regning ++ [bh 3 5 none (tall [50])]) 2
 -- H10
 #guard faller { henvisningenVenter := false } fun R => ut R e9 == ut R e39
 -- L5
@@ -66,10 +66,6 @@ def ikkeNull : Option Svar := some [.hvis (.forSent .p34_1_2) (.alltid (.sum 100
 #guard faller { varseletBesvaresMedKravet := false } fun R => gyldig R (kj R e47) ⟨4, 21, .bh none ⟨none, none⟩ [vs2] false, []⟩ == false
 -- VS-U86 punkt 12a: varselet er datert dagen etter brevet
 #guard faller { ingenDatoErSenere := false } fun R => avv R [te 1 6 (paab 5 .paaleggFraByggherren [v .p32_2 7])] 0
--- VS-U58
-#guard faller { varseletEtterKunnskapen := false } fun R => avv R [te 1 22 (paab 20) none (krev [(1, 20)] [⟨.p33_4, .annenSak 7, 3⟩])] 0
--- H11 og S46 A
-#guard faller { varselFoerPaalegget := false } fun R => !avv R [te 1 6 (paab 5 .paaleggFraByggherren [v .p32_2 2])] 0
 -- bare_ordren_endrer_fristen
 #guard faller { bareOrdrenEndrerFristen := false } fun R => fristen R (kj R (e45 ++ [te 3 12 none none godta])) == []
 
@@ -79,7 +75,7 @@ I hvert par er alt dette likt: det siste kravet, det siste svaret på det og god
 det siste svaret på den og godtakelsen av det. Likevel gir den samme neste hendelsen ulikt utfall. -/
 
 def synlig (K : Kjerne) : Begge Spor × Option Paaberopelse × Option (Tilfeller Standpunkt) × Bool × Option Ordre :=
-  (K.spor, K.forhold.paaberopt, if K.forhold.besvart then K.forhold.svar else none, K.forhold.enigeOmAvslaget, K.ordre)
+  (K.spor, K.forhold.paaberopt, if K.forhold.besvart then K.forhold.svar else none, K.forhold.avslagetGodtatt, K.ordre)
 
 /-- Utfallet for saken er det samme. -/
 def likt (K K' : Kjerne) : Bool :=
@@ -94,8 +90,6 @@ def maaHuskes (h h' : List H) (neste : List H) : Bool :=
 #guard maaHuskes (e32 ++ [bh 4 9 frafall, bh 5 10 godkj, te 6 11 paal]) (e32 ++ [bh 4 10 godkj, te 6 11 paal]) []
 -- `Forhold.svar`: avslaget på den forrige påberopelsen, som TE kan godta (KA-U92)
 #guard maaHuskes [te 1 1 paab, bh 2 3 avslag, te 3 5 paab] [te 1 1 paab, te 3 5 paab] [te 4 7 (some .godtarAvslaget)]
--- `Forhold.godkjentEndring`: Pålegget er godkjent før det ble avslått (KA-U93)
-#guard maaHuskes [te 1 1 paal, bh 2 3 godkj, bh 3 5 avslag] [te 1 1 paal, bh 3 5 avslag] [te 4 7 (some .trekker)]
 -- `Kjerne.forespoersel`: BH har spurt (VS-U88)
 #guard maaHuskes [te 1 1 paab, bh 2 3 none none none [] true, te 3 5 none none (krev [(1, 14)])]
   [te 1 1 paab, te 3 5 none none (krev [(1, 14)])] [bh 4 7 none none (sent .p33_6_1 6 14)]
@@ -115,6 +109,6 @@ def finnerFeil (R : Regler) (n : Nat := 3) : Bool := Korte.settene.any fun S => 
 #guard finnerFeil { nyttSvarMaaGodtas := false } 4
 #guard finnerFeil { kraveneFallerBort := false }
 #guard finnerFeil { ikkeMerEnnKravet := false }
-#guard finnerFeil { fullGodkjenningErEnighet := false }
+#guard finnerFeil { fullGodkjenningErSammenfall := false }
 
 end HeleBrev.Proever
