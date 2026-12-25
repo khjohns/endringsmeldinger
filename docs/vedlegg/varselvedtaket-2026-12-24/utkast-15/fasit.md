@@ -22,7 +22,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 | N14 | a) Nei. b) Be om brevet i et innlegg. c) De 500 er ubesvart. Lista viser e-posten, og at brevet er etterspurt og når. Løsningen skriver ikke «ikke besvart» uten å vise e-posten. Ingen frist. d) 300 av 500. E-posten er fortsatt dokumentasjon. e) Det avgjør partene | L1, L2, D2 |
 | N15 | a) Nei. b) I et innlegg. Utfallet er uendret. c) Nei. Et svar kan haste (32.3), og løsningen opplyser om det | L3 |
 | N16 | a) 500, godkjent. E-posten er dokumentasjon. b) I et nytt svar. Brevet er fra dagen det sendes, og sier at innsigelsen ble gitt i e-posten 6.10. c) 0 hvis innsigelsen fører fram, og ellers 500. TE må godta svaret | L1, L4, P, KA-U88 punkt 2 og 11 |
-| N17 | a) 300 er ubesvart, med innsigelsen. Brevet sier at BH ikke har tatt stilling til kravet. b) Nei, den vises med datoen til BH svarer. c) Ja. d) 250 av 300, uten innsigelse | L4, D2, VS-U96 punkt 33, 38 og 39 |
+| N17 | a) Nei, 300 er ubesvart. Løsningen viser svaret fra 5.10 med innsigelsen. b) Nei, den vises med datoen til BH svarer. c) Nei. d) 250 av 300, uten innsigelse. Brevet sier at den er frafalt | L4, svar 47 B, VS-U108 |
 | N18 | a) 350, ikke godtatt. b) Nei, bare det siste svaret kan godtas | L1, S40, KA-U88 punkt 8 |
 | F10 | a) Nei. b) Ingen krav og ingen svar. c) Nei | L1, OV-U123 punkt 2 |
 | F13 | a) I begge sakene. b) I kravet i hver sak | Svar 12 A, OV-U143, L1 |
@@ -47,7 +47,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 
 ## Lagt til etter den første runden
 
-Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807) («Å1»–«Å10»). N24 følger [svar 44 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067572534). F73 er rettet etter svar 43, og F37 a etter [svar 46 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067743473), før den siste runden.
+Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807) («Å1»–«Å10»). N24 følger [svar 44 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067572534). F73 er rettet etter svar 43, og N17 og F37 a etter [svar 47 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067764010) og [svar 46 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067743473), før den siste runden.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
@@ -68,6 +68,8 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | N26 | a) Ja. b) Nei, TE har sendt et nytt krav | KA-U92, S40, KA-U88 punkt 8 |
 | N27 | a) BH, som la den til. b) 8.10, til TE retter den i et kort brev | L9, OV-U17, MM-U63 |
 | N28 | a) Fire: hvis varselet etter 34.1.2 kom for sent (0), hvis bare 34.1.3 og eventuelt 34.3.3 gjorde det, hvis bare 34.3.3 gjorde det, og hvis ingen gjorde det. b) Ett. Innsigelsen etter 34.4 er en merknad | OV-U89 punkt 12, OV-U115 punkt 23, svar 24.12 om 34.4. |
+| N29 | a) Nei. b) I et innlegg. Nei, kravet er ubesvart. c) 0 hvis innsigelsen fører fram, og ellers 200. Svaret er fra 3.11, og brevet viser til innlegget og datoen for innsigelsen | Svar 47 B, L4 |
+| N30 | a) Nei. b) 10 dager er godkjent. Brevet sier ikke noe om varselet, for innsigelsen har ikke stått i et brev. c) Ja, i innlegget 22.10 | Svar 47 B, L4, D2, VS-U108 |
 
 ## Forløpene fra utkast 14 som ikke er med
 

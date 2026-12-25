@@ -18,16 +18,16 @@ Alle fire oppheves når de to nye føres.
 | --- | --- | --- |
 | 1. Datoen er dagen pålegget ble mottatt, eller dagen totalentreprenøren ble klar over svikt og andre forhold | Tas inn (17), endret | **L7:** Er det ikke noe pålegg, er det dagen totalentreprenøren ble klar over forholdet, også ved en endring |
 | 2 og 3. Datoen er påkrevd og er totalentreprenørens opplysning | Tas inn (Felles og 17) | For det som er lagt til, trengs den ikke (L1) |
-| 4. Påberopelsen er ikke et varsel etter 33.4 eller 34.1.2 | Oppheves | Totalentreprenøren sier selv hvilket varsel kravposten bygger på (9). Sperren mot en feil slutning trengs ikke når løsningen ikke trekker den |
+| 4. Påberopelsen er ikke et varsel etter 33.4 eller 34.1.2 | Blir stående i VS-U93 punkt 2, endret | Løsningen regner fortsatt ikke påberopelsen som et slikt varsel av seg selv. Totalentreprenøren kan vise til den, og byggherren kan mene at den ikke gjelder dette (9 og 14) |
 | 5. Datoen rettes etter MM-U59 | Blir stående i MM-U59 punkt 10 | – |
 | 6. Påberopelsen er det første varselet når det ikke er varslet før. Bare et varsel etter 32.2 kan hentes fra en annen sak | Tas inn (9 og 10), endret | **L5 og 33 A:** Gjelder alle varslene |
 | 6a. Datoen for et eldre krav som er lagt til | Oppheves | L1: Et krav i et dokument er ikke et krav i utfallet |
 | 7–9. Kravet er det første varselet løsningen kjenner | Tas inn (9), endret | **L5:** Løsningen finner ikke varselet selv. Totalentreprenøren velger det, eller kravet er varselet |
 | 10. Innsigelsen gjelder det første varselet løsningen kjenner | Oppheves | L5: Den gjelder varselet totalentreprenøren viser til (9 og 12) |
-| 11, 12a, 13 og 15. Kunnskapsdatoen etter 34.1.3 | Tas inn (17) | Uendret: frivillig, og ikke senere enn brevet |
-| 12, 12b og 14. Hvor kunnskapsdatoen oppgis, og hvordan den endres | Blir stående i MM-U59 punkt 12 | MM-U59 viser til punktene her, og henvisningen må rettes |
+| 11, 12, 12a, 13 og 15. Kunnskapsdatoen etter 34.1.3 | Tas inn (17), endret | Frivillig, og ikke senere enn varselet. Datoen oppgis for hvert varsel, fordi nye utgifter kan varsles for seg (V6, svar 11 A) |
+| 12b og 14. Hvordan kunnskapsdatoen endres | Må flyttes til MM-U59 punkt 12 | MM-U59 viser til punktene her. Datoen endres bare i et eget utsagn, og ikke i en ny versjon av kravet (17). At et senere særskilt varsel ikke oppgir en ny dato, faller (V6) |
 | 16. Hva løsningen ikke avgjør | Tas inn (Felles) | – |
-| Designdelen | Må flyttes til brukerforløpet | Brevtekstene endres ikke |
+| Designdelen | Må flyttes til brukerforløpet | Brevteksten om datoen endres for en endring uten et pålegg (L7) |
 
 ### VS-U96, varslene og innsigelsen
 
@@ -47,15 +47,15 @@ Alle fire oppheves når de to nye føres.
 | 23. Totalentreprenøren velger varselet for posten | Tas inn (9 og 11), utvidet | L5 og L9: Gjelder alle varslene. Et feil valg rettes i et kort brev, og ikke bare i en ny versjon |
 | 24 og 25. Hvordan kravet viser til varselet, og vedleggene | Tas inn (3 og 10). Vedleggene er design | VS-U125 blir stående |
 | 26. Et brev utenfor løsningen som både varsler og krever | Oppheves | L1 og L5: Dokumentet kan være varselet. Kravet sendes som brev |
-| 27. Flere varsler i samme brev, med beskrivelse | Tas inn (8, V7 og V8) | – |
+| 27. Flere varsler i samme brev, med beskrivelse | Tas inn (8, V7 og V8) | Et varsel fra løsningen sier hva det gjelder (8) |
 | 28. Varsel etter 34.3.3 og 34.4 kan legges til | Tas inn (10) | – |
-| 29. Opplysningen om formen | Blir stående i VS-U129 | – |
+| 29. Opplysningen om formen | Må få et hjem | VS-U129 endrer bare ordlyden |
 | 30. Svaret bare på varselet etter 34.3.3 | Tas inn (16 og V7) | – |
-| 31. Innsigelsen etter 34.4 | Tas inn (V8) | En godkjent oppgjørsform og en subsidiær innsigelse følger OV-U115 punkt 11 |
-| 32 og 33. Svar bare på varselet, til kravet er besvart | Tas inn (16) | **En liten endring:** Sender totalentreprenøren en ny versjon, er kravet ubesvart, og byggherren kan igjen svare bare på varselet |
+| 31. Innsigelsen etter 34.4 | Tas inn (V8) | Den subsidiære innsigelsen følger av 12 og V8 |
+| 32 og 33. Svar bare på varselet, til kravet er besvart | Tas inn (16), endret | **Svar 47 B:** Bare så lenge det ikke er sendt et krav som bygger på varselet. Ellers svarer byggherren på varselet og kravet i det samme svaret. Haster det, sier de fra i et innlegg |
 | 34 og 35. Innsigelsen i et svar bare på varselet står mot senere krav | Tas inn (12), endret | L4 |
 | 36 og 37. Hva et svar som tier, fryser, og et krav som er lagt til | Oppheves | L4 og L1 |
-| 38 og 39. Svar bare på varselet når kravet er varselet | Tas inn (16) | – |
+| 38 og 39. Svar bare på varselet når kravet er varselet | Oppheves | **Svar 47 B:** Kravet er da sendt, og byggherren svarer på begge samtidig (16) |
 | Beslutningsdelen og designdelen | Må flyttes | Feltet for varselet i kravposten gjelder nå alle varslene |
 
 ### VS-U137, innsigelsen mot et varsel
@@ -71,7 +71,7 @@ Alle fire oppheves når de to nye føres.
 | 14–16 og 19–21. Et svar eller en innsigelse som legges til | Oppheves | L1: Svaret sendes som brev, og skjemaet må være fylt ut |
 | 17. Innsigelse etter 34.1.3 uten et beløp | Oppheves | Svaret sier hva byggherren godkjenner hvis innsigelsen fører fram (15 og OV-U89 punkt 8) |
 | 18. Ingen enighet mens innsigelsen står | Blir stående i KA-U88 punkt 2, 7, 10 og 11 og OV-U115 punkt 25 | Uttrykt i 12 |
-| 22. Kravposter fra et tidligere krav kan tas med igjen | Blir stående i OV-U115 punkt 21 | At det byggherren har sagt om varselet, følger med, er endret av L4 |
+| 22. Kravposter fra et tidligere krav kan tas med igjen, også når hele kravet er trukket eller falt bort | Må inn i OV-U115 punkt 21 | Punkt 21 gjelder i dag bare én trukket kravpost. At det byggherren har sagt om varselet, følger med, er endret av L4 |
 | «Ikke avgjort»: et nytt hinder og flere forespørsler | Løst | Totalentreprenøren sier hvilket varsel kravposten bygger på, og byggherren svarer |
 
 ### OV-U123, brev sendt utenfor løsningen
@@ -85,13 +85,13 @@ Alle fire oppheves når de to nye føres.
 | 7. Byggherren bekrefter ikke et tidligere svar i et brev, men legger det til | Oppheves, snudd | L1: Det tidligere svaret sendes som brev |
 | 8. Byggherrens endringsordre som svar | Oppheves | **L8:** Bare i skjemaet for ny endringsordre (7) |
 | 9. Løsningen kontrollerer ikke dokumentet | Tas inn (Felles) | – |
-| 10. Når noe kan legges til | Tas inn (2) | For en sak løsningen ikke forstår, gjelder MM-U2 og MM-U44 |
-| 11–13. Datoen avsenderen oppgir | Tas inn (2, 10 og 17) | Feil datoer rettes etter MM-U59 og MM-U63. At samme dag ikke er «før», ligger i ordlyden i 17 |
+| 10. Når noe kan legges til | Tas inn (2) | For en sak løsningen ikke forstår, gjelder MM-U43 punkt 4 |
+| 11–13. Datoen for dokumentet og varselet | Tas inn (2, 10, 11 og 17) | Et varsel fra løsningen har datoen det ble sendt (10). Et senere krav kan ikke endre datoen på varselet (17), som i dag. Feil datoer rettes etter MM-U59, MM-U63 og 11 |
 | 14–17. Rekkefølgen for det som legges til | Oppheves | L1. Regelen om et krav om dager før forespørselen står i VS-U88 punkt 4 og 6 |
 | 18–20. Et varsel eller et krav sendt før | Tas inn (3, 9–11), endret | L5 og L9 |
-| 21. Varselet i skjemaet for ny sak | Tas inn (9 og 10). Skjemaet er design | VS-U38, VS-U39 og VS-U40 |
-| 22. Varsler etter 34.1.2 og 34.1.3 fra løsningen | Tas inn (9 og V5) | Sperren etter at kravet er sendt, står i OV-U89 punkt 3 |
-| 23. Rettingen | Tas inn (2) | OV-U17 og OV-U18 |
+| 21. Varselet i skjemaet for ny sak | Tas inn (2, 9 og 10). Skjemaet er design | – |
+| 22. Varsler etter 34.1.2 og 34.1.3 fra løsningen | Tas inn (9 og V5) | At byggherren ikke svarer på et varsel etter 34.1.2 ved en endring, står under tabellen. Sperren etter at kravet er sendt, står i OV-U89 punkt 3 |
+| 23. Rettingen | Tas inn (2) | OV-U18 blir stående for det som ligger i feil sak |
 | 24 og beslutningsdelen. Et senere valg venter i første versjon | Oppheves | 38 A: Dokumentet kan sendes som brev senere (2) |
 
 ## Tilleggene til de fire vedtakene
@@ -104,29 +104,31 @@ Alle fire oppheves når de to nye føres.
 | VS-U100 og VS-U101 | Tas inn (8) | Brukes ett varsel etter to bestemmelser, er det to varsler |
 | VS-U103 | Tas inn («Andre meldinger») | – |
 | VS-U104 | Oppheves | L4: Et nytt svar erstatter hele det forrige. Taushet betyr ikke lenger at innsigelsen står |
-| VS-U105 og VS-U135 | Tas inn (8, 9, V7 og V8) | – |
+| VS-U105 og VS-U135 | Tas inn (8, 9, V7 og V8) | En kravpost kan bygge på flere varsler (9) |
 | VS-U106 | Oppheves | Følger av 17, som nevner alle datoene |
 | VS-U107 | Tas inn (17) | – |
 | VS-U108 og VS-U109 | Tas inn (12 og 16) | – |
 | VS-U110 | Tas inn (16 og V7) | – |
 | VS-U111 | Tas inn (12 og 13) | – |
 | VS-U112 | Oppheves | Gjelder to svar samme dag når det ene er lagt til (L1) |
-| VS-U113 | Tas inn (16) | – |
+| VS-U113 | Oppheves | Svar 47 B: Er kravet sendt, svarer byggherren på varselet og kravet samtidig (16) |
 | VS-U114, VS-U117 og VS-U118 | Tas inn (17) | Datoene kontrolleres likt for alle varslene |
 | VS-U122 | Oppheves | Gjelder krav som legges til (L1) |
 | VS-U121 og LV-U109 | Blir stående | Teksten i brevet om 34.4 |
 | VS-U123, VS-U126 og VS-U127 | Blir stående | Flere utsagn i samme brev |
 | VS-U125 og VS-U129 | Blir stående | Vedlegget, og opplysningen om formen |
 | VS-U134 | Tas inn (8, 14 og 15) | Fra 34.3.3 til alle varslene (L6) |
-| VS-U138 | Tas inn (16) | – |
-| VS-U139 | Tas inn (11) | I dag bare for 34.3.3 og 34.4, i neste versjon. L9: For alle varslene, i et kort brev |
-| VS-U89, VS-U90 og VS-U95 | Blir stående | 18 og V4 viser til dem |
+| VS-U138 | Oppheves | Svar 47 B: Er kravet selv varselet, er det sendt, og byggherren svarer på begge samtidig (16) |
+| VS-U139 | Tas inn (11) | I dag bare for 34.3.3 og 34.4, i neste versjon. L9: For alle varslene, i et kort brev. Valget «det framgår ikke hvilken grunn» går ut. Mener byggherren at e-posten ikke gjelder dette, sier de det (14) |
+| VS-U89 og VS-U90 | Blir stående | 18 viser til dem |
+| VS-U95 | Blir stående, endret | V4 viser til den. Standpunktet kan gis i hvert svar på et krav med dager, og ikke bare i det første, fordi hvert svar erstatter det forrige (L4) |
 | LV-U118 | Blir stående, endret for innsigelsen | «Sier brevet ikke noe om standpunktet, står det» gjelder ikke innsigelsen i et nytt svar (L4) |
 | LV-U119 | Blir stående for påberopelsen. Resten tas inn (13) | I dag beholder innsigelsen den første datoen. Nå har svaret sin egen dato, og den første vises også (L4) |
 | LV-U19, LV-U29, LV-U39, LV-U53 og LV-U83 | Blir stående | Brevtekster og henvisninger |
-| MM-U24, MM-U30, MM-U31, MM-U44, MM-U54, MM-U56 og MM-U70 | Blir stående | – |
-| MM-U63 | Blir stående | Setningene om et krav som er lagt til, får ikke noe å gjelde for (L1) |
-| MM-U67 | Blir stående for brev | For et dokument gjelder 2, og for varselet 11 |
+| MM-U24, MM-U31, MM-U44, MM-U54, MM-U56 og MM-U70 | Blir stående | – |
+| MM-U30 | Blir stående, endret | Design. «Ingen krav» og «Svar ikke registrert» i systemfila kan ikke stå når et dokument sier noe annet (4) |
+| MM-U63 | Blir stående, endret | Setningene om et krav som er lagt til (L1) og om «det første varselet løsningen kjenner» (L5) faller. At en rettet dato avvises når den er før datoen i påberopelsen, faller også (svar 46 A) |
+| MM-U67 | Oppheves | Gjelder kategorien et brev er registrert som. For et dokument gjelder 2, og for varselet 11 |
 | OV-U16 | Tas inn (2) | Hvordan dokumentet beskrives, er design |
 | OV-U19, OV-U20, OV-U21, OV-U62, OV-U70, OV-U81, OV-U86, OV-U116 og OV-U126 | Blir stående | Design. Merknaden i OV-U86 må samordnes med lista i 4 |
 | OV-U46 | Oppheves | L1: Brevet i 3 er en enklere bekreftelse, uten egne vilkår |
@@ -136,7 +138,7 @@ Alle fire oppheves når de to nye føres.
 | OV-U125 | Blir stående, endret | Et spor er ikke uten varsel når kravet eller et dokument sier noe annet (4) |
 | OV-U129 | Tas inn («Kontrakten kan endre radene») | Står også i OV-U89 punkt 1, 2 og 5 |
 | OV-U130, OV-U131, OV-U132, OV-U133 og OV-U134 | Blir stående | At to registreringer er det samme dokumentet, leses ikke av noen regel. De fem kan samles eller gjøres til design senere |
-| OV-U142 | Blir stående | – |
+| OV-U142 | Blir stående | Unntaket står i 2. Grunnen om registreringsbrevet faller (svar 44 A) |
 | OV-U143 | Oppheves | Gjelder hva som skjer når det som legges til, har virkning (L1). At samme e-post kan legges til i flere saker, er tatt inn (2) |
 | **OV-U144, OV-U146 og OV-U147** | **Blir stående** | Punkt 4 i OV-U144 og punkt 1 i OV-U146 gjelder en aksept eller et trekk som legges til, og får ikke noe å gjelde for (L1) |
 | OV-U148 | Tas inn (9, 10 og 12), endret | I dag kan et varsel ikke brukes når påberopelsen er trukket. **L10:** Det kan det, og trekket vises med datoen |
@@ -229,10 +231,10 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 | VS-U136 | endres | Leddet «og i et krav sendt utenfor løsningen og lagt til», og bokstav (a) | Et krav legges ikke lenger til med skjema (L1). Henvisningen til VS-U96 punkt 30 rettes til V7. Resten blir stående. |
 | VS-U140 | oppheves | Hele: Innsigelsen etter punkt 33.6.2 står mot et nytt krav til byggherren gir den opp | Innsigelsen er en del av svaret også her (L4, utkastet punkt 12). At det første svaret på forespørselen er varselet, står i V4. Setningen om at et senere krav ikke er et nytt svar på forespørselen, bør tas med dit. |
 | VS-U41 | henvisningen rettes | Klassen: «Bindende i LV-U10 og VS-U86» | Viser i stedet til utkastet. Ordlyden blir stående. |
-| VS-U58 | endres | Hvilke varsler kontrollen gjelder | Regelen er samme som i utkastet punkt 17. Den gjelder nå også varslene etter punkt 34.3.3 og 34.4 og et varsel fra en annen sak (L5). At samme dag godtas, at hele fristkravet avvises, meldingen og kontrollen ved retting står bare her og blir stående. Henvisningene til VS-U26 og VS-U43 rettes. |
+| VS-U58 | endres | Hele: Et varsel fra før datoen i påberopelsen avvises | **Svar 46 A:** Skjemaet ber totalentreprenøren kontrollere datoene, men avviser ikke varselet (17). Det gjelder varsler etter alle bestemmelsene og fra andre saker (L5). At et varsel ikke kan være sendt etter kravet, står i 17. Samme dag godtas fortsatt. |
 | VS-U66 | oppheves | Hele: Kontrollen regner med det tidligste av det egne varselet og kravet | Totalentreprenøren sier selv hvilket varsel som gjelder (L5). Kontrollen gjelder hvert varsel for seg, og et varsel kan ikke være sendt etter kravet som bygger på det (utkastet punkt 17). MM-U59 punkt 10 viser hit og må endres samtidig. |
 | VS-U88 | endres | Punkt 3, andre setning, punkt 4, siste setning, punkt 9, siste setning, punkt 11 og punkt 14, siste setning. Se også punkt 6 og 8 | Et krav som bare er lagt til, stopper ikke forespørselen (L1). Punkt 9 følger utkastet punkt 12 og 13 (L4). Punkt 11, om å fylle ut et svar uten tall, faller, for skjemaet må være komplett (utkastet punkt 3). Punkt 14 viser til OV-U118 om et eldre krav, som faller. Punkt 6 og 8 må avklares, se motsigelsene. L11 treffer punkt 15. Resten av punkt 3 og punkt 1, 2, 5, 7, 10, 12, 13, 16 og 17 blir stående (del 2 av lista). |
-| VS-U93 | endres | Punkt 5, og henvisningene i punkt 1, 2 og 6 | Et varsel som er lagt til etter kravet, brukes først når totalentreprenøren viser til det (L5 og L9). Punkt 1 og 2 har to regler som ellers bare står i VS-U96 og VS-U86: Varselet sendes i et eget brev, og påberopelsen er ikke et varsel etter punkt 33.4 eller 34.1.2. De må bli stående her. Punkt 6 viser til OV-U123 punkt 22 og 18, og det må avklares hvor varslene etter punkt 34.1.2 og 34.1.3 får sin regel. Punkt 3 og 4 blir stående. |
+| VS-U93 | endres | Punkt 1, 2, 5 og 6 | Punkt 1: Varselet kan stå i samme brev som krav og andre varsler (VS-U127), og ikke bare i et eget brev. Punkt 2: Påberopelsen regnes fortsatt ikke som et slikt varsel av seg selv, men totalentreprenøren kan vise til den (9). Punkt 5: Et varsel som er lagt til etter kravet, brukes først når totalentreprenøren viser til det (L5 og L9). Punkt 6 viser i stedet til utkastet punkt 9 og 10 og OV-U89 punkt 3. Punkt 3 og 4 blir stående. |
 | VS-U97 | henvisningen rettes | Punkt 2, 7, 8 og 9 og designdelen: VS-U96 punkt 1, 3, 4, 19 og 31 og OV-U123 punkt 11 | Viser i stedet til utkastet punkt 12, 15 og 18 og tabellen. At løsningen ikke trekker konklusjoner av taushet, står i innledningen i utkastet. |
 
 ## Motsigelsene kontrollen fant, og hva som er gjort
@@ -241,8 +243,8 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 | --- | --- |
 | EO-U49 punkt 57: En sak som bestrider en post, står åpen når endringsordren ikke nevner posten | Teksten sier nå at sakene stenges «etter EO-U49» (7), så punkt 57 står |
 | OV-U127: Skjemaet for ny endringsordre er ikke bygget ennå | Må avklares i byggerekkefølgen |
-| OV-U115 punkt 14: Et nytt varsel når kravet er besvart | Rettet i 16 |
-| VS-U88 punkt 8: Innsigelsen etter 33.6.2 må vente til kravet med dager | Endres: Byggherren kan si det med en gang (16) |
+| OV-U115 punkt 14: Et nytt varsel når kravet er besvart | Rettet i 16: Bygger ikke noe krav på varselet, kan byggherren svare på det for seg |
+| VS-U88 punkt 8: Innsigelsen etter 33.6.2 må vente til kravet med dager | Endres: Er det ikke sendt et krav med dager, kan byggherren si det med en gang (16) |
 | VS-U88 punkt 4 og 6: Leser datoen på et dokument | Rettet: Unntaket gjelder når kravet sier det («V4 og V3») |
 | KA-U52 punkt 10, OV-U68, MM-U43 punkt 10 og MM-U27: Et tidligere «i tide» eller frafall | Endres eller oppheves av L4 |
 | OV-U115 punkt 23 og OV-U89 punkt 11: Innsigelsen etter 34.1.2 rammer alle kravpostene | Endres: Den rammer kravpostene som bygger på varselet (L5, 15) |
@@ -253,9 +255,12 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 
 ## Må ha et hjem før de fire oppheves
 
-- Hvilke varsler som kan stå i samme brev, og at varselet om fristforlengelse sendes fra skjemaet for fristen. Det står i beslutningsdelen i VS-U96, og VS-U93 og LV-U87 viser bare dit.
+- Hvilke varsler som kan stå i samme brev. Det står i beslutningsdelen i VS-U96, og LV-U87 viser bare dit. VS-U127 blir stående og går foran regelen om at varselet om fristforlengelse sendes i et eget brev.
+- Hvordan kunnskapsdatoen etter 34.1.3 endres (VS-U86 punkt 12b og 14). Må inn i MM-U59 punkt 12.
+- At kravposter fra et krav som er trukket eller falt bort, kan tas med igjen (VS-U137 punkt 22). Må inn i OV-U115 punkt 21.
+- At kontrakten går foran avtaleloven kapittel 1 (VS-U96 punkt 20). Må inn i KA-U88 punkt 14.
+- Designdelene i VS-U86, VS-U96, VS-U137 og OV-U123.
 - Sperren mot et nytt varsel etter 34.1.2 når kravet er sendt. Den står i OV-U89 punkt 3. VS-U93 punkt 6 viser til OV-U123.
-- Detaljene i VS-U58, som blir stående: Samme dag godtas, og kontrollen gjelder også når datoen rettes.
 - At avsenderen kan oppgi merkingen på et dokument senere (LV-U45 bygger på OV-U84, som er samlet i OV-U123).
 - Opplysningen om formen (VS-U129), som bygger på VS-U39 og VS-U72.
-- De 31 designradene i [regellista](regellista.md).
+- De 28 designradene i [regellista](regellista.md).
