@@ -75,7 +75,7 @@ Navnene i «Må bli» er forslag. De blir lagrede kontrakter og må avklares fø
 | FM-55 | Standpunktet `ikke_svar` (`kjerne/spor/frist/format.ts:144`) | står | – | V4 og V3, VS-U95 | Ikke i modellen | – | Visningen og brevteksten |
 | FM-56 | Standpunktet `oppgjoersform` med `oensket_oppgjoersform` og `krever_tilbud` (`kjerne/spor/vederlag/format.ts:241`) | står | Er et ledd i lista i FM-49 for en post byggherren mener er regningsarbeid | RS-31, OV-U115 punkt 5, 5a og 23 | 25 e, `annenForm`. Kravet om tilbud er ikke i modellen | – | `utenFastBeloep`, `erInnsigelseIVederlaget` |
 | FM-57 | Når oppgjørsformen ikke gjelder de påløpte utgiftene, regnes det av `i_tide: false` uten beløp | mangler | Et ledd i lista som sier at oppgjørsformen ikke gjelder utgiftene som er påløpt | V6, P15, RS-22, RS-28, OV-U115 punkt 23 | 25 d, `Oppgjoer.begrenset` | Nei. Tilfellet der både V6 og V7 fører fram (RS-06), kan ellers ikke uttrykkes | Ny: brevteksten og sammenfallet |
-| FM-58 | Standpunktet `justering` er ja eller nei (`kjerne/spor/vederlag/format.ts:255`) | endres | Ja, nei, eller bare slik byggherren måtte forstå, med hvilke varsler det gjelder og en beskrivelse, for eksempel «1 100 kr per tonn». Aldri et beløp | VS-U148, P15, RS-17, RS-23 | `Oppgjoer.begrenset` | Nei. Beskrivelsen er byggherrens standpunkt og er ellers bare begrunnelse | `lagIKravposten`, brevteksten |
+| FM-58 | Standpunktet `justering` er ja eller nei (`kjerne/spor/vederlag/format.ts:255`) | endres | Ja, nei, eller bare slik byggherren måtte forstå, med hvilke varsler det gjelder. Aldri et beløp, og ikke noe felt for beskrivelsen nå (S8) | VS-U148, P15, RS-17, RS-23 | `Oppgjoer.begrenset` | Nei for hvilke varsler det gjelder. Feltet for beskrivelsen kan komme senere | `lagIKravposten`, brevteksten |
 | FM-59 | `rettidighet` etter 34.4 (:142) er samme art som innsigelsene | endres | Merknad: egen verdi, uten tall. Den hindrer ikke sammenfall | V8, SU-04, RS-20, OV-U115 punkt 25 endret | 25 a. Ikke i modellen | Ja. Bestemmelsen avgjør det alt i dag | `erInnsigelseIVederlaget`, `spor/vederlag/frysing.ts` |
 | FM-60 | Standpunktet `forhold` og `rettidighet` etter 32.2 | står | Ett svar for hele saken. `gjelder` blir varselhenvisningen | P12, V1, svar 31 B | 30, `Standpunkt` | – | `spor/forhold/utledning.ts` |
 | **Beslutningsgrunnlaget** | | | | | | | |
@@ -178,9 +178,7 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 
 ## Spørsmål
 
-1. **Må byggherrens beskrivelse av justeringen fylles ut når innsigelsen etter 34.3.3 gjøres?** VS-U148 sier at de «beskriver justeringen». Tabellen RS-23 har bare «justert slik byggherren måtte forstå».
-   - A: Den er påkrevd i brevet.
-   - B: Den er valgfri, og mangler den, sier brevet bare «slik byggherren måtte forstå».
+1. Besvart av orkestratoren som et arbeidsvalg ([S8](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073002137)): Beskrivelsen av justeringen får ikke noe felt nå. Byggherren kan forklare den i begrunnelsen.
 
 ## Ikke lest eller ikke kontrollert
 

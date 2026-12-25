@@ -10,7 +10,7 @@
 - Kontrollen før sending, brevteksten og visningen blir i modulene sine. De spør utfallsdelen om stillingen i stedet for å regne den ut selv.
 - Alt annet i kjernen rettes der det står.
 
-**Utfallet er ikke det store arbeidet.** Det er feil i fire tilfeller i dag. Det store er varslene, innsigelsen, dokumentene og formatet, og det arbeidet er det samme i alle alternativene.
+**Utfallet er ikke det store arbeidet.** Det er feil i fem tilfeller i dag. Det store er varslene, innsigelsen, dokumentene og formatet, og det arbeidet er det samme i alle alternativene.
 
 ## Roten
 
@@ -21,7 +21,7 @@ Kjernen gjetter det totalentreprenøren og byggherren kunne sagt. Den velger var
 | | 1. Rettes regel for regel | 2. Ny utfallsdel, på dagens format | 3. Formatet først, så utfallsdelen (anbefalt) | 4. Alt i en ny tilstand |
 | --- | --- | --- | --- | --- |
 | **I én setning** | Hver regel rettes der den står | En liten del avgjør utfallet, og en oversettelse gir den dagens brev | Brevet får vedtakenes form, og utfallsdelen leser det direkte | Utfallet, kontrollen før sending og visningen leser den samme nye tilstanden, og dagens utledning slettes |
-| **Må skrives** | Ingen ny del | Utfallsdelen (157 linjer i prøven) og oversettelsen (om lag 110, uten beløpene) | Utfallsdelen (157) | Utfallsdelen (157), kontrollen (426 i prøven, uten feilkoder) og alt visningen trenger |
+| **Må skrives** | Ingen ny del | Utfallsdelen (157 linjer i prøven) og oversettelsen (om lag 110, uten beløpene) | Utfallsdelen (157) | Utfallsdelen (157), kontrollen (429 i prøven, uten feilkoder) og alt visningen trenger |
 | **Slettes i tillegg til det vedtakene fjerner** | Ingenting | Inntil om lag 700 linjer (anslag), men ikke før oversettelsen er borte | Inntil om lag 700 linjer (anslag) | Inntil om lag 2 500 linjer (anslag) |
 | **Hva hindrer at et dokument virker** | Hver regel må huske det | Typen | Typen | Typen |
 | **Sammenlignes med modellen** | Bare gjennom en oversettelse av hele utledningen | Gjennom oversettelsen | Direkte, for navnene og formen er de samme | Direkte, også om et brev kan sendes |
@@ -38,11 +38,11 @@ Kjernen gjetter det totalentreprenøren og byggherren kunne sagt. Den velger var
 
 | Prøven | Resultat | Hva det ikke viser |
 | --- | --- | --- |
-| [Utfallsdelen](proeven/utfall.ts) og [kontrollen](proeven/kansendes.ts) mot alle korte forløp og 2 000 lange fra modellen, `40e0833` | 196 694 hendelser, 0 ulike, på 7 sekunder | At reglene er riktige. Prøven er skrevet etter modellen, så de kan ha den samme feilen |
+| [Utfallsdelen](proeven/utfall.ts) og [kontrollen](proeven/kansendes.ts) mot alle korte forløp og 2 000 lange fra modellen, `c59effc` | 196 694 hendelser, 0 ulike, på 7 sekunder | At reglene er riktige. Prøven er skrevet etter modellen, så de kan ha den samme feilen |
 | En regel brytes med vilje, 13 ganger | Alle 13 ble fanget | At andre feil blir fanget |
-| [Utfallsdelen mot dagens kjerne](proeven/mot-kjernen.ts) på de 262 lagrede KOE-sakene | Et annet utfall i 11 saker: 10 fordi et dokument virker i dag, og 1 fordi innsigelsen etter 32.2 er godtatt | Beløpene er ikke sammenlignet. Sakene har ingen tilfeller av de to andre feilene i utfallet |
+| [Utfallsdelen mot dagens kjerne](proeven/mot-kjernen.ts) på de 262 lagrede KOE-sakene | Et annet utfall i 11 saker: 10 fordi et dokument virker i dag, og 1 fordi innsigelsen etter 32.2 er godtatt | Beløpene er ikke sammenlignet. Sakene har ingen tilfeller av de andre feilene i utfallet |
 | Dokumentene slutter å virke, i en kopi av kjernen | 653 av 4 610 kjernetester røde | Hvilke som bare kan slettes |
-| Godtakelsen på nytt, V8 og innsigelsen etter 32.2 rettes grovt i en kopi | 11 av 4 610 røde | Rettingen er ikke fullstendig. Kravet om tilbud er ikke med |
+| Godtakelsen på nytt, V8 og innsigelsen etter 32.2 rettes grovt i en kopi | 11 av 4 610 røde | Rettingen er ikke fullstendig. Kravet om tilbud og endringsordren som svar er ikke med |
 
 **Fra [målbildet 25.12](https://github.com/khjohns/endringsmeldinger/tree/43a436d/docs/vedlegg/maalbilde-kjernen-2026-12-25) holder dette:** at utfallsdelen bare får brev, at brevet selv lagrer det det tar opp fra et dokument, at serveren lager kopien, og at sammenligningen med modellen står i CI før byttet. «Siste ord» for hver kravpost faller, for krav, svar og godtakelse gjelder nå hele kravet. Det enkleste er da å huske det siste kravet, det siste svaret og om det er godtatt.
 
@@ -84,11 +84,11 @@ Hver PR kan merges for seg, og `main` virker hele veien. PR 2–5 bygges etter h
 
 | PR | Innhold | Sletter | Virker etterpå | Risiko |
 | --- | --- | --- | --- | --- |
-| **1. Utfallsdelen og modellen i CI** | `kjerne/utfall/`, ikke koblet til noe, og alle korte forløp i CI. Kravet om tilbud og V8 legges inn i begge først | – | Alt som før | Lav |
+| **1. Utfallsdelen og modellen i CI** | `kjerne/utfall/`, ikke koblet til noe, og alle korte forløp i CI. Modellen får først kravet om tilbud, V8, S1 og S5 | – | Alt som før | Lav |
 | **2. Varslene i kravet** | Varselhenvisningen på hver kravpost, frist og påberopelse, også til et dokument, et tidligere krav og et varsel fra før et trekk, med kontrollen av datoen. «Krevd før forespørselen». Kravskjemaene. Tema 5, 6, 11, 12 og 13 | Valget etter dato og avvisningene av eldre datoer, om lag 700 linjer | Totalentreprenøren velger varslene. Dokumentene virker fortsatt | **Høy**, størst endring i kravskjemaene |
 | **3. Dokumentene slutter å virke** | Dokumentet som egen art, med hva det gjelder, og `skriv_hendelse` i basen. Tema 1, 3 og 16 (delen som faller) | Om lag 1 000 linjer i kjernen og 900 i `src/`. Flest tester: 653 blir røde | Bare brev virker. Kravet viser til dokumentet fra PR 2 | **Høy** i antall tester, lav i logikk |
 | **4. Svaret for hver kravpost** | Innsigelsen og tallene for hver kravpost, frist og varsel. «Mangler», og når innsigelsen først ble gitt. Svarskjemaene og tallene i brevet. Tema 8, 9, 10 og 15 | Innsigelsen som følger varselet, og svar bare på varselet i et krav, om lag 1 100 linjer i kjernen og 650 i `src/` | Svaret har vedtakenes form | **Høyest** |
-| **5. Byttet** | Kommandoene, brevet, visningen og serveren leser stillingen. Sammenfallet fryses ikke. Tema 2a–2d | Den gamle utregningen, inntil 700 linjer, og de gamle formatene | Utfallet er prøvd mot modellen i hver PR | Middels |
+| **5. Byttet** | Kommandoene, brevet, visningen og serveren leser stillingen. Sammenfallet fryses ikke. Tema 2a–2e | Den gamle utregningen, inntil 700 linjer, og de gamle formatene | Utfallet er prøvd mot modellen i hver PR | Middels |
 | **6. Fristen etter endringsordren** | EO-U77 i fristtabellen, fullmakten og visningen. Tema 4 | Om lag 40 linjer | Uavhengig av de andre | Lav |
 | **7. Lista og «send som brev»** | Tema 14. Lista kan ikke vises før PR 3 | – | Begge parter ser det som ikke er sendt | Lav |
 | **8. Kort brev, papirordren og flere utsagn i ett brev** | Tema 7, 16 og 17. Kan deles i tre. Papirordren er #3000 | Rettingen av datoer i dagens form | Alle punktene i OV-U150 og VS-U146 er bygd | Middels |
@@ -102,7 +102,7 @@ Hver PR kan merges for seg, og `main` virker hele veien. PR 2–5 bygges etter h
 
 ## Det sterkeste argumentet mot
 
-**Utfallet er nesten riktig i dag, så en ny del løser et lite problem.** Rettes de fire feilene der de står, blir om lag elleve tester røde, og utfallet er riktig med en gang. Med anbefalingen rettes de først i PR 5, og til da finnes det to utregninger i repoet.
+**Utfallet er nesten riktig i dag, så en ny del løser et lite problem.** Rettes de fem feilene der de står, er utfallet riktig med en gang. En grov retting av tre av dem gjør bare elleve tester røde. Med anbefalingen rettes de først i PR 5, og til da finnes det to utregninger i repoet.
 
 Vi anbefaler den likevel, av tre grunner:
 
@@ -110,13 +110,24 @@ Vi anbefaler den likevel, av tre grunner:
 2. Når dokumentene og innsigelsene er ute, er det lite igjen å regne ut. 157 linjer på ett sted er lettere å kontrollere enn funksjoner i ti filer.
 3. Den koster lite å prøve. Viser PR 1 til 4 at dagens utregning holder, kan PR 5 bli alternativ 1 uten at noe annet må gjøres om.
 
+## Arbeid for skjemaene og brevet
+
+Dette endrer ikke utfallet og avgjøres når delen bygges:
+
+| Hva | Når | Raden |
+| --- | --- | --- |
+| Når et dokument med flere standpunkter er ute av lista: når det første brevet viser til det, eller når alle er sendt | PR 7 | DO-52 |
+| Om en rettet dato gjelder dokumentet, eller bare varselet rettingen nevner | PR 8 | DO-32, FR-24 |
+| Ordene «avkall» ved trekket og «gjengir enigheten» i endringsordren | PR 5 | BR, spørsmål 1 og 2 |
+| Om byggherren kan si at begrunnelsen ikke er et svar, også i senere svar. Det har ingen følge for dagene | PR 4 | FR, spørsmål 2 |
+
 ## Tekniske valg
 
 | Valget | Anbefaling | Hvorfor |
 | --- | --- | --- |
 | Dokumentet som egen hendelsestype, eller samme type med et felt | Egen type | Ellers holder det å glemme ett sted. Prisen er en endring i `koe_api.skriv_hendelse` ([formatet](formatet.md#dokumentet-som-egen-art)) |
 | Lean i CI, eller ferdige forløp i repoet | Ferdige forløp lages av Lean når modellen endres, og CI kjører dem. En nattlig jobb lager nye, tilfeldige | Lean er 1,4 GB utpakket, og forløpene kjører på sekunder uten |
-| Rette de fire feilene i utfallet først | Nei | Ingen bruker løsningen, og rettingene slettes i PR 5. Skal noen vise løsningen fram før det, bør de rettes |
+| Rette de fem feilene i utfallet først | Nei | Ingen bruker løsningen, og rettingene slettes i PR 5. Skal noen vise løsningen fram før det, bør de rettes |
 | Navnene i formatet | Avklares før PR 2 | De blir lagrede kontrakter. Vedtakene, modellen og kjernen bør ha de samme |
 
 ## Ikke kontrollert
@@ -124,4 +135,4 @@ Vi anbefaler den likevel, av tre grunner:
 - Prøven er skrevet av den samme økta som anbefaler alternativet, etter modellen. En annen bør prøve alternativene uten anbefalingen.
 - Alternativ 1 og 4 er ikke bygd. Tallene for det som slettes utover vedtakene, er anslag av filstørrelsene.
 - Skjemaene er ikke prøvd i nettleseren, og størrelsen på PR 2 og 4 i `src/` er usikker.
-- Svarene på S1–S9 i [kartleggingen](kartleggingen.md#spørsmål-om-reglene) endrer enkeltregler, ikke anbefalingen.
+- Prøven er ikke kjørt mot modellen slik den blir etter S1 og S5, kravet om tilbud, V8 og de fire rettingene. Den følger `c59effc`, også der modellen skal rettes.

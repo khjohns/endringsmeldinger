@@ -1,6 +1,6 @@
 # Kartlegging 3: fristen og datoene
 
-Kjernen på commit `d981b8d`, lest mot VS-U146, OV-U150, VS-U147, EO-U77 og KA-U96. **54 rader: 7 faller, 21 endres, 9 mangler, 17 står.**
+Kjernen på commit `d981b8d`, lest mot VS-U146, OV-U150, VS-U147, EO-U77 og KA-U96. **55 rader: 7 faller, 22 endres, 9 mangler, 17 står.**
 
 - **Viktigst:** Vernet for dagene i svaret på forespørselen gjelder i dag hele kravet og alle senere krav. Krevde totalentreprenøren 10 dager i svaret og 14 i neste krav, kan byggherren ikke gjøre innsigelse mot de fire nye (FR-10).
 - Regnestykket med tre, fire og fem tall finnes alt, i riktig rekkefølge. Det som mangler, er at innsigelsen kan gjelde noen av fristene (FR-13).
@@ -46,6 +46,7 @@ Kjernen på commit `d981b8d`, lest mot VS-U146, OV-U150, VS-U147, EO-U77 og KA-U
 | FR-26 | `kjerne/utledning/bortfallet.ts:281` `del`, `kjerne/utledning/utfylling.ts:82` `delSporene` | Varselet etter 33.4 faller bort med påberopelsen. Det nye kravet blir da varselet | Varselet kan brukes igjen. Visningen sier at påberopelsen er trukket, med datoen | Varsel 28.9, påberopelsen trukket, påberopt på nytt, nytt krav. I dag gjelder innsigelsen kravet. Nå varselet 28.9 når kravet viser til det | VS-U146 punkt 10, KA-U51 punkt 4 slik det er endret | 15 | `bortfallet.test.ts`, `fristvarselsvar.test.ts` |
 | FR-27 | `kjerne/utledning/varselsdatoene.ts:75` `datoeneVedVarselet`, `kjerne/utledning/utfylling.ts:50` `settAnnetVarsel` | Datoene gjelder det første varselet. Et svar merkes når et eldre varsel er lagt til etterpå | Datoene gjelder varslene kravet viser til. Svaret merkes når totalentreprenøren har byttet varsel etter det | Følger FR-14 | VS-U146 punkt 9 og 11 | 13, 14 | `varselsdatoene.test.ts` (7), `varslene.test.ts` |
 | FR-28 | `kjerne/spor/vederlag/kommando.ts:924` `kunnskapsdatoenErOppgitt`, `:988` `kunnskapsdatoen`, `kjerne/utledning/dagene.ts:12` `kunnskapsdatoenSendtTil` | Saken har én dato for når totalentreprenøren ble klar over utgiftene, og bare for det første varselet | Hvert varsel etter 34.1.3 kan ha sin egen dato. Den endres bare i et eget utsagn med henvisning til varselet | Nedsatt produktivitet varslet 1.10 med dato 28.9, og nye utgifter til det 5.10 med dato 3.10. I dag avvises det andre varselet: `VARSEL_REGISTRERT` (kjørt). Nå: tas imot | VS-U146 punkt 17, M1, V6 | Ikke i modellen | `kunnskapsdatoen.test.ts` (31) |
+| FR-55 | `kjerne/utledning/bortfallet.ts:183` og `kjerne/spor/frist/kommando.ts:148` `FORUTSETNINGER_I_FRISTEN` | Forespørselen etter 33.6.2 faller bort når påberopelsen trekkes, men stopper likevel en ny | Forespørselen og svaret på den står etter trekket. Byggherren kan gjøre innsigelsen etter 33.6.2, og totalentreprenøren beholder vernet. Byggherren kan også spørre på nytt når forholdet er påberopt på nytt, og ingen dager er krevd etter det (S5) | Forespørsel 3.10, ikke besvart. Påberopelsen trekkes 5.10 og sendes på nytt 7.10, med krav om 14 dager 9.10. I dag kan byggherren verken gjøre innsigelsen (kjørt) eller spørre 8.10 (`FORESPORSEL_SENDT`, kjørt). Nå kan de begge deler | Punkt 10 og 19, VS-U88 | 29, V11. Den nye forespørselen mangler til modellen er rettet | `bortfallet.test.ts:834`, `foresporselen.test.ts` |
 
 ## Mangler
 
@@ -133,16 +134,13 @@ Kjernen på commit `d981b8d`, lest mot VS-U146, OV-U150, VS-U147, EO-U77 og KA-U
 
 **Der de er uenige**
 
-- **Forespørselen når påberopelsen trekkes (V11 i modellen).** I modellen står forespørselen, og et nytt krav svarer på den. I kjernen er den borte for det nye kravet, men stopper likevel en ny. Kjørt: `FORESPORSEL_SENDT`, og innsigelsen etter 33.6.2 mot det nye kravet avvises. Byggherren kan da verken spørre på nytt eller gjøre innsigelsen. Ingen av tolkningene av punkt 19 gir det. Kjernen er feil, men hva som er riktig, er spørsmål 1.
+- **Forespørselen når påberopelsen trekkes (V11 i modellen).** I modellen står forespørselen, og et nytt krav svarer på den. I kjernen er den borte for det nye kravet, men stopper likevel en ny. Kjørt: `FORESPORSEL_SENDT`, og innsigelsen etter 33.6.2 mot det nye kravet avvises. Byggherren kan da verken spørre på nytt eller gjøre innsigelsen. Ingen av tolkningene av punkt 19 gir det. Kjernen er feil. Det riktige står i FR-55 (S5).
 - **Vernet.** Modellen har rett om de nye dagene (regel 28). Modellen på `40e0833` lar det også falle per frist til datoen er rettet. Kjernen gjør ikke det.
 - **Kravet trukket for seg.** Begge lar forespørselen stå som besvart. Modellen krever at det nye kravet viser til svaret for å få vernet. Kjernen gir det alltid. Modellen har rett etter «V4 og V3».
 
 ## Spørsmål
 
-1. **Hva skjer med forespørselen etter 33.6.2 når totalentreprenøren trekker påberopelsen og påberoper forholdet på nytt?**
-   - A: Forespørselen står. Det nye kravet er svaret på den hvis den ikke er besvart.
-   - B: Forespørselen gjelder ikke lenger. Byggherren kan sende en ny.
-   - Teksten: Punkt 19 sier at byggherren svarer «som i en ny sak». Det taler for B. Beslutningsdelen i VS-U88 sier høyst én forespørsel «i saken». Det taler for A.
+1. Besvart av orkestratoren som et arbeidsvalg ([S5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073002137)): Begge deler, se FR-55.
 2. **Kan byggherren si at begrunnelsen ikke er et svar (VS-U95), også i svaret på et senere krav?**
    - A: Bare i svaret på det første kravet etter begrunnelsen, som i dag.
    - B: I hvert svar.

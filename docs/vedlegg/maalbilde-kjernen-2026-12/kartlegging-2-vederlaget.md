@@ -1,6 +1,6 @@
 # Kartlegging 2: vederlaget
 
-Kjernen på `d981b8d` mot VS-U146 og OV-U150, 25.12.2026 (#3498 del C). Radene: 6 faller, 18 endres, 7 mangler, og 23 står.
+Kjernen på `d981b8d` mot VS-U146 og OV-U150, 25.12.2026 (#3498 del C). Radene: 6 faller, 20 endres, 7 mangler, og 23 står.
 
 - **Det viktigste:** Svaret regnes alt i rekkefølgen V5, V6, oppgjørsform og V7, med ett tall eller én oppgjørsform for hvert ledd. Grunnlaget er feil: Kravposten sier ikke hvilke varsler den bygger på etter punkt 34.1.2 og 34.1.3. Løsningen velger dem etter dato (VE-10).
 - **V5 gjelder alltid hele kravet.** RS-19 og RS-19a kan ikke uttrykkes (VE-11 og VE-30).
@@ -43,6 +43,8 @@ Kjernen på `d981b8d` mot VS-U146 og OV-U150, 25.12.2026 (#3498 del C). Radene: 
 | VE-25 | `kjerne/spor/vederlag/kommando.ts:1103` `medDokumentvarslene` og `:1247` `dokumentetISaken` | Er dokumentet alt i saken som ett varsel, kan kravet ikke oppgi det etter en annen bestemmelse | Samme dokument kan vises til etter to bestemmelser, og er da to varsler | E-post 28.9 er lagt til som varsel etter punkt 34.1.3. Kravet 5.10 viser til den etter punkt 34.1.2. I dag avvist med `VARSEL_REGISTRERT`. Nå tatt imot. I ett og samme krav går det alt i dag. Kjørt | VS-U146 punkt 8 | 12, `Varsel` | `varslerfoerkravet` (18 i fila) |
 | VE-26 | `kjerne/spor/vederlag/frysing.ts:336` `prinsipaltIVederlaget` | Uten fast beløp sier utfallet bare hvilke kravposter det gjelder. Det er likt for regningsarbeid, regningsarbeid uten påløpte utgifter, begrenset justering og en annen oppgjørsform. Resten må leses av standpunktene | Utfallet er det byggherren godkjenner når innsigelsen fører fram: oppgjørsformen, med begrensningen | RS-23: Svaret godtas. Utfallet i dag: 0 kr og «uten fast beløp». Nå: enhetsprisene justeres slik byggherren måtte forstå. Det samme for RS-22, RS-28 og RS-31. Kjørt | VS-U146 punkt 12 og 15 | 38, `Oppgjoer.begrenset` og `Tilfeller.foerst` | `rapport` og `kravpostene`. Ikke talt |
 | VE-57 | `kjerne/spor/vederlag/utledning.ts:458` `kontrollerKravpostvarslene` og `:146` `varslerSendtTilOgMed` | Et varsel kan ikke være senere enn kravet når kravet skrives, men datoen kan rettes til etter kravet | Også rettingen og byttet avvises når datoen er etter kravet. Se DO-56 | Kravet 4.10 viser til et varsel etter punkt 34.4 fra 28.9. Datoen rettes til 5.10. I dag tatt imot, og svaret gjelder varselet «av 5. oktober». Nå avvist. Kjørt | VS-U146 punkt 17 | 17 a, `varselFoerKravet` | Ikke talt |
+| VE-64 | `kjerne/regler/vederlag.ts:401` `kontroller` | Byggherren kan si at varselet etter punkt 34.3.3 kom for sent, og ellers avslå justeringen | Det kan ikke sendes, for det første leddet er da bedre enn det siste (S6) | Justerte enhetspriser kreves. Svaret «justert slik vi måtte forstå, ellers ingen justering» tas imot i dag (kjørt). Nå avvises det | VS-U146 punkt 15 | 26, `tallKanStemme` | Ikke talt |
+| VE-65 | `kjerne/regler/vederlag.ts:632` `kontrollerOppgjoersformen` | Avslår byggherren oppgjørsformen, må de si hvilken de mener, eller be om tilbud | De kan også bare avslå (S7) | Regningsarbeid kreves, og byggherren avslår uten en annen form. I dag avvises svaret (kjørt). Nå tas det imot | VS-U146 punkt 15 | 25 b, `leddetKanSendes` | Ikke talt |
 
 ## Mangler
 
@@ -139,21 +141,17 @@ Fire **beløp** trengs aldri for vederlaget, fordi bare V5, V6 og «ellers» kan
 **De er ulike, og begge kan være riktige:**
 
 - Modellen tillater flere særskilte kravposter. Kjernen har én, som OV-U115 punkt 19. Med VE-30 er én nok: Den bygger på flere varsler, og delene summeres.
-- Modellen lar byggherren svare 0 på en kravpost uten beløp. Kjernen krever at de sier hvilken oppgjørsform de mener, eller ber om tilbud. Se spørsmål 2.
-- Modellen avviser «justert slik vi måtte forstå» foran et avslag på justeringen. Kjernen tar det imot (kjørt). Se spørsmål 1.
+- Modellen lar byggherren svare 0 på en kravpost uten beløp. Kjernen krever at de sier hvilken oppgjørsform de mener, eller ber om tilbud. Modellen har rett (S7, VE-65).
+- Modellen avviser «justert slik vi måtte forstå» foran et avslag på justeringen. Kjernen tar det imot (kjørt). Modellen har rett (S6, VE-64).
 
 ## Spørsmål
 
-1. **Kan byggherren si at varselet etter punkt 34.3.3 kom for sent, og samtidig avslå justeringen?** Da er svaret «justert slik vi måtte forstå», og ellers «ingen justering». Det første er bedre for totalentreprenøren enn det siste. Kjernen tar det imot (kjørt).
-   - A: Det kan ikke sendes. Teksten: «Intet tall kan være bedre for totalentreprenøren enn det neste.»
-   - B: Det kan sendes. Tabellene sier at kontrollen ikke har noen tall å prøve for justerte enhetspriser.
-2. **Kan byggherren avslå en kravpost på regningsarbeid eller enhetspriser helt, uten å mene en annen oppgjørsform?** Kjernen avviser det (kjørt).
-   - A: Ja, med bare et avslag. Teksten: «For regningsarbeid godkjenner eller avslår byggherren oppgjørsformen.» Modellen tillater 0.
-   - B: Nei. Byggherren oppgir formen de mener, eller ber om tilbud, og avslår ellers forholdet. OV-U115 punkt 5 og 24 sier hva byggherren mener om oppgjørsformen, ikke hva som skjer uten en.
-3. **Er beskrivelsen av den begrensede justeringen påkrevd?** VS-U148 sier at byggherren «beskriver justeringen, for eksempel 1 100 kr per tonn». Kjernen har ikke noe felt for den.
-   - A: Et eget, påkrevd tekstfelt for innsigelsen etter V7. Løsningen regner ikke med det.
-   - B: Beskrivelsen står i begrunnelsen, uten kontroll. Punkt 15 sier at «en konkret innvending skriver de i begrunnelsen».
-4. Utgått. OV-U89 punkt 1, 2 og 5 står: Løsningen har ikke noe særskilt varsel for rigg og drift.
+De er besvart av orkestratoren som arbeidsvalg ([svarene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073002137)).
+
+1. S6: Nei, se VE-64.
+2. S7: Ja, se VE-65.
+3. S8: Beskrivelsen av justeringen får ikke noe felt nå. Byggherren kan forklare den i begrunnelsen.
+4. OV-U89 punkt 1, 2 og 5 står: Løsningen har ikke noe særskilt varsel for rigg og drift.
 
 ## Ikke lest eller ikke kontrollert
 
