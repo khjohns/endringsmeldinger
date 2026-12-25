@@ -112,6 +112,7 @@ def nr9 : List (List H) := [nr9Foer.headD [], nr9Foer.getLastD [] ++ [bytter 13 
 -- Det gjelder også et brev fra en sak modellen ikke har. Datoen for et dokument kan rettes i den stengte saken.
 def medEpost (v : Varsel) : List H := [K 11 21 6 [stein.fraNySak, v] paab, trekker 12 22]
 #guard sisteAvvises [nr9Foer.headD [], medEpost ⟨.p33_6_1, .annenSak 77, 5, 0⟩ ++ [bytter 13 23 [(⟨.p33_6_1, .annenSak 77, 5, 0⟩, ⟨.p33_6_1, .annenSak 77, 4, 0⟩)]]]
+#guard sisteAvvises [nr9Foer.headD [], [te 11 21 paab none (some (.krever [⟨1, .sum 6, [⟨.p33_4, .annenSak 77, 5, 1⟩], false⟩] [])), bytter 12 22 [(⟨.p33_4, .annenSak 77, 5, 1⟩, ⟨.p33_4, .annenSak 77, 4, 2⟩)]]]
 #guard !sisteAvvises [nr9Foer.headD [], medEpost (epost 5) ++ [bytter 13 23 [(epost 5, epost 4)]]]
 
 /-! ## Nr. 10: et dokument er ikke datert etter et krav som har bygd på det -/
@@ -160,5 +161,36 @@ def medOrdren : List H := start ++ [eo false []]
 #guard sisteAvvises [medOrdren, [te 11 20 paab, bh 12 21 none none none [] (some stein.fraNySak)]]
 -- Krevde TE dager for stein i den gamle saken, kan BH ikke be om dem i den nye.
 #guard sisteAvvises [[start.headD (eo true []), start.getD 1 (eo true []), K 3 5 6 [stein], trekker 4 6], [te 11 20 paab, bh 12 21 none none none [] (some stein.fraNySak)]]
+
+/-! ## Forløpene over, til sammenligningen med kjernen
+
+Hvert forløp er sakene etter hverandre. Hendelser som avvises, er med. -/
+
+/-- BH svarer med `s`, og TE godtar. -/
+def medSvar (h : List H) (s : Option Svar) : List H := h ++ [bh 90 60 godkj none s, te 91 61 none none godta]
+def steinForSent (a b : Oppgjoer) : Option Svar := some [.hvis (.forSent .p33_6_2 [stein.fraNySak]) a (.alltid b)]
+def nr2Svart (byttene : List H) : List (List H) := (nr2 byttene).dropLast ++ [medSvar ((nr2 byttene).getLastD []) (dagene361 1 12)]
+def forloepene : List (String × List (List H)) := [
+  ("nr1", [medSvar nr1 (dagene361 0 14)]), ("nr1-byttet", [medSvar nr1Byttet (dagene361 0 14)]),
+  ("nr2", nr2Svart []), ("nr2-byttet", nr2Svart [bytter 6 16 [(stein, vinter)], bytter 7 17 [(vinter, stein)]]),
+  ("nr3", [medSvar (nr3 []) (dagene361 0 5)]), ("nr3-byttet", [medSvar (nr3 [bytter 7 17 [(stein, vinter)], bytter 8 18 [(vinter, stein)]]) (dagene361 0 5)]),
+  ("nr4", [medSvar nr4 (dagene361 6 11)]), ("nr4-byttet", [medSvar (nr4 ++ [bytter 9 19 [(stein, flom)]]) (dagene361 6 11)]),
+  ("nr5-1-og-5", [medSvar nr5 (mot1mars (delt 1 5))]), ("nr5-6-og-0", [medSvar nr5 (mot1mars (delt 6 0))]),
+  ("nr6", [medSvar nr6 (dagene361 10 14)]),
+  ("nr7-udelt", [medSvar nr7 (svaret362 (delt 0 4) (.sum 10))]), ("nr7-delt", [medSvar nr7 (svaret362 (delt 0 4) (delt 2 8))]), ("nr7-riktig", [medSvar nr7 (svaret362 (delt 0 8) (delt 2 8))]),
+  ("nr8-begrunnet", [medSvar (nr8 [begrunnelsen]) (svaret362 (.sum 0) (.sum 8))]), ("nr8-ubesvart", [medSvar (nr8 []) (svaret362 (.sum 0) (.sum 8))]),
+  ("nr8-mangler", [medSvar (nr8 []) (some [.hvis (.forSent .p33_4) (.sum 0) (.alltid (.sum 8))])]),
+  ("nr8-byttet", [medSvar (start ++ [K 5 15 8 [stein], bytter 6 16 [(stein, vinter)]]) (svaret362 (.sum 0) (.sum 8))]),
+  ("nr8-nytt-krav", [medSvar (start ++ [K 5 15 8 [stein], K 6 16 8 [vinter, brevet 5 15]]) (svaret362 (.sum 0) (.sum 8))]),
+  ("nr9", nr9 ++ [[K 21 25 6 [stein.fraNySak, (brevet 4 1).fraNySak] paab, K 22 25 6 [stein.fraNySak, (brevet 4 15).fraNySak] paab]]),
+  ("nr9-dokument", [nr9Foer.headD [], medEpost (epost 5) ++ [bytter 13 23 [(epost 5, epost 4)]]]),
+  ("nr10", [nr10Foer kravet20 ++ [bytter 7 22 [(epost 1, epost 19)], bytter 8 23 [(epost 1, epost 15)]], [K 11 25 6 [stein.fraNySak, epost 19] paab, K 12 25 6 [stein.fraNySak, epost 15] paab]]),
+  ("nr10-ny-frist", [start ++ [K 4 15 6 [stein, epost 1], te 5 20 none none (some (.krever [⟨1, .sum 6, [stein, brevet 4 15], false⟩, ⟨2, .sum 3, [vinter, epost 19], false⟩] []))]]),
+  ("nr10-paaberopelsen", [[te 1 5 (paalegg [e32_2 2]), te 2 9 (paalegg [⟨.p32_2, .brev 2, 9, 0⟩]), te 3 10 (some (.viserTil [(e32_2 2, e32_2 7)])), te 4 10 (some (.viserTil [(e32_2 2, e32_2 4)]))]]),
+  ("vist-ved-senere-krav", [ti ++ [K 5 20 14 [stein, brevet 5 20]]]), ("vist-i-ny-sak", [ti ++ [trekker 5 18], medSvar [K 11 40 10 [stein.fraNySak] paab] (dagene361 4 10)]),
+  ("63A-endringsordren", [medOrdren, [te 11 20 paab, bh 12 21 none none none [] (some stein.fraNySak), K 13 22 14 [stein.fraNySak], bh 14 23 none none (steinForSent (.sum 0) (.sum 14))]]),
+  ("63A-krevd-foer", [[start.headD (eo true []), start.getD 1 (eo true []), K 3 5 6 [stein], trekker 4 6], [te 11 20 paab, bh 12 21 none none none [] (some stein.fraNySak)]]),
+  ("V24-a", [medSvar (start ++ [kravet8 5 20]) (svaret362 (.sum 0) (.sum 8))]), ("V24-b", [medSvar b8 (svaret362 (.sum 0) (.sum 8))]),
+  ("V24-c", [medSvar (b8 ++ [K 6 22 14 [stein, vinter]]) (svaret362 (delt 0 8) (delt 6 8))]), ("V24-d", [medSvar d8 (svaret362 (flomOgStein 6 0) (flomOgStein 6 8))])]
 
 end HeleBrev.Funnene

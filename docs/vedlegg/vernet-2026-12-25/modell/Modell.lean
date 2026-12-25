@@ -876,8 +876,9 @@ def Sted.erDokument : Sted → Bool
   | .dokument _ => true
   | _ => false
 
-/-- TE bytter varselet, eller retter datoen de har oppgitt for et dokument (P11). -/
-def byttetKanStemme (R : Regler) (foer naa : Varsel) : Bool := !R.bareDokumentetRettes || !foer.samme naa || naa.sted.erDokument
+/-- TE bytter varselet, eller retter datoen de har oppgitt for et dokument (P11). Et brev har den samme datoen, også når varselet gjelder noe annet. -/
+def byttetKanStemme (R : Regler) (foer naa : Varsel) : Bool :=
+  !R.bareDokumentetRettes || decide (foer.sted ≠ naa.sted ∨ foer.dato = naa.dato) || naa.sted.erDokument
 
 def handlingenKanSendes (R : Regler) (K : Kjerne) (s : Slag) : Handling → Bool
   | .krever k tr => kravetKanSendes R K s k tr

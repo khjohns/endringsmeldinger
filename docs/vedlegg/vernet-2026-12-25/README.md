@@ -2,6 +2,8 @@
 
 25.12.2026, etter [bestillingen i #3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075297933). Vurdering, ikke vedtak. TE er totalentreprenøren, BH er byggherren. Innsigelsen er at dagene kom for sent etter punkt 33.6.1. Vernet er at BH ikke kan gjøre den mot dager TE har gitt som svar på forespørselen.
 
+**Etterpå:** Oppdragsgiver svarte B på spørsmål 1 og A på spørsmål 2 (VS-U154 og VS-U155). Modellen i [`modell/`](modell/README.md) er siden rettet. Tallene og forløpene her gjelder `be6559c`.
+
 ## Anbefalingen
 
 **B: Løsningen viser hva partene har sagt, og sperrer ikke innsigelsen.** Den viser BH og TE når BH ba om dagene, når TE svarte og med hvor mange dager, og hva punkt 33.6.2 sier. Partene avgjør om innsigelsen fører fram. TE trenger da heller ikke fordele dagene på varslene.

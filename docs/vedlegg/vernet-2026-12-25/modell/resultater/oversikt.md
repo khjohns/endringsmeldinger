@@ -14,7 +14,7 @@
 
 | Forløp | Hendelser som tas imot | Hendelser som avvises | Brudd på kontrollene |
 | --- | --- | --- | --- |
-| 50 forløp med 40 hendelser, fra frø 1 | 1233 | 767 | 0 |
-| 50 forløp med 40 hendelser, fra frø 51 | 1296 | 704 | 0 |
-| 50 forløp med 40 hendelser, fra frø 101 | 1245 | 755 | 0 |
-| 50 forløp med 40 hendelser, fra frø 151 | 1236 | 764 | 0 |
+| 500 forløp med 40 hendelser, fra frø 1 | 12453 | 7547 | 0 |
+| 500 forløp med 40 hendelser, fra frø 501 | 12313 | 7687 | 0 |
+| 500 forløp med 40 hendelser, fra frø 1001 | 12182 | 7818 | 0 |
+| 500 forløp med 40 hendelser, fra frø 1501 | 12199 | 7801 | 0 |

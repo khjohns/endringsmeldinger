@@ -1,4 +1,5 @@
 import Tilfeldig
+import Funnene
 open HeleBrev Korte
 
 /-- Skriver settet som et tre, én linje for hver hendelse. Et brev som avvises, har ingen etter seg. -/
@@ -42,6 +43,21 @@ def main (args : List String) : IO UInt32 := do
       s := s'; sist := some n
     skriv S k.toNat! 0 (sist.getD 0) ⟨S.start, s, S.arv⟩ nr
     return 0
+  | ["funnene"] =>
+    let mut nr := 1
+    for (navn, saker) in Funnene.forloepene do
+      let mut s : Sak := {}
+      let mut foerste := true
+      for hendelser in saker do
+        let arv := if foerste then {} else s.kjerne.arv
+        s := nySak arv; foerste := false
+        let mut sist : Option Nat := none
+        for h in hendelser do
+          let (tatt, s') := proev fasit s h
+          IO.println (jLinje navn nr sist h tatt s' (if sist.isNone then arv else {}))
+          if tatt then sist := some nr; s := s'
+          nr := nr + 1
+    return 0
   | ["tilfeldige", antall, lengde, froe, hva] =>
     let mut tatt := 0
     let mut avvist := 0
@@ -66,4 +82,4 @@ def main (args : List String) : IO UInt32 := do
         nr := nr + 1
     if hva ≠ "json" then IO.println s!"| {antall} forløp med {lengde} hendelser, fra frø {froe} | {tatt} | {avvist} | {galt.length} |"
     return if galt.isEmpty then 0 else 1
-  | _ => IO.eprintln "Bruk: oversikt <sett> <antall>, korte <sett> <antall>, eller tilfeldige <antall> <lengde> <frø> <json|oversikt>"; return 1
+  | _ => IO.eprintln "Bruk: oversikt <sett> <antall>, korte <sett> <antall>, funnene, eller tilfeldige <antall> <lengde> <frø> <json|oversikt>"; return 1

@@ -27,10 +27,6 @@ export type Kravpost = {
   oppgjoer: Oppgjoer;
   saerskilt: boolean;
   varsler: Varsel[];
-  /** 58: dagene som bygger på varselet byggherren spurte om, når kravet svarer på forespørselen. */
-  svarte: { varsel: Varsel; tall: number }[];
-  /** 60 A: varselet etter 33.6.1 fra før forespørselen, og varselet etter 33.4 dagene i det gjaldt. */
-  bygdePaa: { varsel: Varsel; gjaldt: Varsel }[];
 };
 /** `berOmTilbud` er OV-U115 punkt 5a. `merknad344` er varslene merknaden etter 34.4 gjelder, og en tom liste er alle. */
 export type Ledd = Tilfeller<Oppgjoer> & { berOmTilbud?: boolean; merknad344?: Varsel[] | null };

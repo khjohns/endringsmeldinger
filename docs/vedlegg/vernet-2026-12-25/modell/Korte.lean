@@ -72,7 +72,7 @@ def frister : Sett where
     bh n t none none (some [.hvis (.forSent .p33_6_2 [v334]) (.sum 0) (.alltid (.sum 14)), .alltid (.sum 5)]),
     te n t none none godta, te n t none none (some .trekker), te n t none none none [.p33_4],
     te n t none none (krev [(1, 14)] [⟨.p33_4, .brev n, t, 0⟩, ⟨.p33_6_1, .brev n, t, 0⟩] [2]), eo true [(1, 6)], eo false [(1, 6)],
-    -- S57 A: TE krevde dagene for den første delen på e-post den første dagen, og retter datoen.
+    -- TE viser til en e-post fra den første dagen, og retter datoen.
     te n t none none (some (.krever [⟨1, .sum 14, [v334, epost 1], false⟩, ⟨2, .sum 5, [ePost], false⟩] [])),
     te n t none none (some (.viserTil [(1, epost 1, epost 31)])),
     te n t none none (some (.viserTil [(1, v334, ePost)])),
@@ -88,7 +88,7 @@ def krevdFoerSett : Sett where
   start := [te 1 1 paab none (kravet 5 [ePost]) [.p33_4], bh 2 2 godkj none none [] v334]
   meny n t := [
     te n t none none (kravet 14 [v334]), te n t none none (kravet 20 [v334, ePost]), te n t none none (kravet 20 [v334, ePost, foerste]),
-    -- Senere krav, som viser til svaret. Den første viser til dagene krevd i det første brevet, og de to andre til en e-post TE ikke har nevnt før (V29).
+    -- Senere krav, som viser til svaret og til brevet eller en e-post fra før forespørselen.
     te n t none none (kravet 20 [v334, ePost, foerste, svaret]), te n t none none (kravet 20 [v334, ePost, epost 1, svaret]),
     te n t none none (kravet 14 [nytt, epost 1, svaret]),
     -- Korte brev: til et nytt varsel, til det andre og tilbake igjen (V24), og en rettet dato.

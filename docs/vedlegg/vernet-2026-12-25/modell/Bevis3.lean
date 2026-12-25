@@ -1153,20 +1153,20 @@ theorem brevet_har_sendedatoen (K : Kjerne) (h : List Hendelse) (n : Nat) (d : D
 
 /-- **TE kan bare rette datoen for et dokument** (P11), i et krav eller en påberopelse, og også i en stengt sak. -/
 theorem bare_dokumentet_rettes (K : Kjerne) (b : Brev) (o om vs g) (hi : b.innhold = .te o om vs g) (hg : gyldig fasit K b = true) :
-    (∀ ws, o = some (.viserTil ws) → ∀ y ∈ ws, y.1.samme y.2 = true → y.2.sted.erDokument = true) ∧
-    ∀ s ws, om.hent s = some (.viserTil ws) → ∀ y ∈ ws, y.2.1.samme y.2.2 = true → y.2.2.sted.erDokument = true := by
+    (∀ ws, o = some (.viserTil ws) → ∀ y ∈ ws, y.1.sted = y.2.sted → y.1.dato ≠ y.2.dato → y.2.sted.erDokument = true) ∧
+    ∀ s ws, om.hent s = some (.viserTil ws) → ∀ y ∈ ws, y.2.1.sted = y.2.2.sted → y.2.1.dato ≠ y.2.2.dato → y.2.2.sted.erDokument = true := by
   constructor
-  · rintro ws rfl y hy hs
+  · rintro ws rfl y hy hs hd
     unfold gyldig at hg
     simp only [hi, Bool.and_eq_true] at hg
     have hg := hg.2
     simp only [fasit, Bool.not_true, Bool.false_or, Bool.and_eq_true, Option.all_some, forholdetKanSendes, List.all_eq_true] at hg
     have := (hg.1.1.1.1.1.2.1.2 y hy).1.2
-    simpa [byttetKanStemme, hs] using this
-  · intro s ws ho y hy hs
+    simpa [byttetKanStemme, hs, hd] using this
+  · intro s ws ho y hy hs hd
     have := gyldig_te hi hg s _ ho
     simp only [handlingenKanSendes, Bool.and_eq_true, List.all_eq_true] at this
-    simpa [byttetKanStemme, hs, fasit] using (this.1.2 y hy).1.2
+    simpa [byttetKanStemme, hs, hd, fasit] using (this.1.2 y hy).1.2
 
 /-- Hvert varsel et krav bygger på, huskes med navnet på kravposten eller fristen. -/
 theorem kravet_huskes (K : Kjerne) (b : Brev) (s : Slag) (o om vs g k tr) (h : b.innhold = .te o om vs g) (hs : om.hent s = some (.krever k tr))
@@ -1182,7 +1182,7 @@ def Hendelse.retter (s : Slag) (n : Navn) (v : Varsel) : Hendelse → Bool
   | _ => false
 
 /-- **Det TE har sagt om varselet for en kravpost eller en frist, står til de retter datoen,** uansett hva som ellers skjer: nye krav som ikke nevner det, bytte til
-et annet varsel, eller at kravet eller påberopelsen trekkes (S57 A). -/
+et annet varsel, eller at kravet eller påberopelsen trekkes (P11). -/
 theorem opplysningen_staar (h : List Hendelse) (sak : Sak) (s : Slag) (n : Navn) (v : Varsel) (hm : (n, v) ∈ sak.kjerne.sagt.hent s)
     (hh : ∀ x ∈ h, x.retter s n v = false) : (n, v) ∈ (kjoerFra fasit sak h).kjerne.sagt.hent s := by
   induction h generalizing sak with

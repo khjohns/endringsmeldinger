@@ -36,8 +36,6 @@ const POST = (id: string): Kravpost => ({
   oppgjoer: 1,
   saerskilt: false,
   varsler: [],
-  svarte: [],
-  bygdePaa: [],
 });
 
 function svaret(s: Svar): Tilfeller<Oppgjoer> {

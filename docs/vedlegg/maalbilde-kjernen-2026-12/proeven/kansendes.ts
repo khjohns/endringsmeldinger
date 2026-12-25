@@ -42,21 +42,18 @@ import {
   avsluttet,
 } from './utfall.ts';
 
-/** 58: en forespørsel etter 33.6.2 om ett varsel etter 33.4, med det første svaret. `dager` er `null` for en begrunnelse. */
-type Forespoersel = {
+/**
+ * 58: en forespørsel etter 33.6.2 om ett varsel etter 33.4, med det første svaret og dagene for hver frist som bygger på
+ * varselet. En begrunnelse har ingen dager.
+ */
+export type Forespoersel = {
   nr: number;
   spurt: number;
   varsel: Varsel;
-  svar: { sted: Sted; dato: number; dager: Svarsdager[] | null } | null;
+  svar: { sted: Sted; dato: number; dager: { navn: number; dager: number }[] } | null;
   /** V24: varslene det er byttet til for en frist, i et kort brev. */
   byttet: { navn: number; varsel: Varsel }[];
-  /** 59 B: den fulgte varselet fra en avsluttet sak. */
-  arvet: boolean;
 };
-/** Dagene i svaret som bygger på varselet, og alle dagene for fristen i det samme brevet. */
-type Svarsdager = { navn: number; paaVarselet: number; alle: number };
-/** 60 A: fristen, varselet etter 33.6.1, og varselet etter 33.4 dagene i det bygde på. */
-type Bygde = [number, Varsel, Varsel];
 
 export type Sak = {
   stillingen: Stillingen;
@@ -68,10 +65,13 @@ export type Sak = {
   fristkrav: number;
   /** Varslene totalentreprenøren har sagt at hver kravpost og frist bygger på, med datoen slik den er rettet. */
   sagt: Record<Slag, [number, Varsel][]>;
-  bygde: Bygde[];
+  /** P17: varslene hvert krav og hver påberopelse har bygd på, med dagen kravet eller påberopelsen ble sendt. */
+  bygdPaa: { varsel: Varsel; dato: number }[];
   varslet: Varsel[];
   innsagt: Varsel[];
   sendt: Map<number, number>;
+  /** P10: brevene fra den avsluttede saken. */
+  andreBrev: Map<number, number>;
 };
 export const TOM_SAK: Sak = {
   stillingen: NY_SAK,
@@ -81,44 +81,39 @@ export const TOM_SAK: Sak = {
   forespoersler: [],
   fristkrav: 0,
   sagt: { vederlaget: [], fristen: [] },
-  bygde: [],
+  bygdPaa: [],
   varslet: [],
   innsagt: [],
   sendt: new Map(),
+  andreBrev: new Map(),
 };
 
 /** 59 B: det som følger varslene til en ny sak, slik modellen skriver det. */
 export type Arv = {
-  forespoersler: Omit<Forespoersel, 'arvet'>[];
-  krevdFoer: { navn: number; varsel: Varsel; gjaldt: Varsel[] }[];
+  forespoersler: Forespoersel[];
+  bygdPaa: { varsel: Varsel; dato: number }[];
+  brevene: { nr: number; dato: number }[];
 };
+export const INGEN_ARV: Arv = { forespoersler: [], bygdPaa: [], brevene: [] };
 export const nySak = (a: Arv): Sak => ({
   ...TOM_SAK,
-  forespoersler: a.forespoersler.map((f) => ({ ...f, arvet: true })),
-  sagt: { vederlaget: [], fristen: a.krevdFoer.map((x) => [x.navn, x.varsel]) },
-  bygde: a.krevdFoer.flatMap((x) => x.gjaldt.map((g): Bygde => [x.navn, x.varsel, g])),
+  forespoersler: a.forespoersler,
+  bygdPaa: a.bygdPaa,
+  andreBrev: new Map(a.brevene.map((b) => [b.nr, b.dato])),
 });
 const fraNySak = (x: Sted): Sted => ('brev' in x ? { annenSak: x.brev } : x);
 const flyttet = (v: Varsel): Varsel => ({ ...v, sted: fraNySak(v.sted) });
 /** Kravene og de andre svarene følger ikke med. */
-export function arven(s: Sak): Arv {
-  const bygde = s.bygde.map(([n, v, g]): Bygde => [n, flyttet(v), flyttet(g)]);
-  return {
-    forespoersler: s.forespoersler.map(({ arvet: _, ...f }) => ({
-      ...f,
-      varsel: flyttet(f.varsel),
-      svar: f.svar && { ...f.svar, sted: fraNySak(f.svar.sted) },
-      byttet: f.byttet.map((x) => ({ ...x, varsel: flyttet(x.varsel) })),
-    })),
-    krevdFoer: s.sagt.fristen
-      .filter(([, v]) => v.punkt === 'p33_6_1')
-      .map(([navn, v]) => ({
-        navn,
-        varsel: flyttet(v),
-        gjaldt: bygde.filter(([n, w]) => n === navn && samme(w, flyttet(v))).map(([, , g]) => g),
-      })),
-  };
-}
+export const arven = (s: Sak): Arv => ({
+  forespoersler: s.forespoersler.map((f) => ({
+    ...f,
+    varsel: flyttet(f.varsel),
+    svar: f.svar && { ...f.svar, sted: fraNySak(f.svar.sted) },
+    byttet: f.byttet.map((x) => ({ ...x, varsel: flyttet(x.varsel) })),
+  })),
+  bygdPaa: s.bygdPaa.map((x) => ({ ...x, varsel: flyttet(x.varsel) })),
+  brevene: [...s.andreBrev, ...s.sendt].map(([nr, dato]) => ({ nr, dato })),
+});
 
 const erEndring = (g: Grunn) => g !== 'sviktEllerAnnet';
 const sakenErEndring = (s: Stillingen) =>
@@ -129,13 +124,12 @@ const bygger = (p: Kravpost, v: Varsel) => p.varsler.some((w) => samme(v, w));
 const inneholder = (vs: Varsel[], v: Varsel) => vs.some((w) => er(w, v));
 const unike = <T>(xs: T[]): T[] => xs.filter((x, i) => xs.findIndex((y) => er(x, y)) === i);
 const erSum = (o: Oppgjoer) => typeof o === 'number' || (typeof o === 'object' && 'deler' in o);
-const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
 const varsler334 = (p: Kravpost) => p.varsler.filter((v) => v.punkt === 'p33_4');
 const kravet = (h: Handling | null): Kravpost[] | null =>
   h && typeof h === 'object' && 'krever' in h ? h.krever : null;
 const forSent = (i: Innsigelse) => (typeof i === 'object' ? i : null);
 
-// ---- Vernet for dagene i svaret på forespørselen («V4 og V3», 60 A) ----
+// ---- Forespørselen etter 33.6.2 (58 og V24) ----
 
 const svarsvarsel = (f: Forespoersel): Varsel[] =>
   f.svar ? [{ punkt: 'p33_6_2', sted: f.svar.sted, dato: f.svar.dato, gjelder: f.nr }] : [];
@@ -144,57 +138,21 @@ const treffer = (f: Forespoersel, navn: number, w: Varsel) =>
   samme(f.varsel, w) || f.byttet.some((x) => x.navn === navn && samme(x.varsel, w));
 const gjelder = (f: Forespoersel, p: Kravpost) => p.varsler.some((w) => treffer(f, p.navn, w));
 
-/** 60 A: Dagene som bygger på varselet byggherren spurte om, ble krevd før de spurte. */
-const krevdFoer = (s: Sak, navn: number, f: Forespoersel) =>
-  s.sagt.fristen.some(
-    ([n, v]) =>
-      n === navn &&
-      v.punkt === 'p33_6_1' &&
-      v.dato < f.spurt &&
-      s.bygde.some(([m, w, g]) => m === navn && samme(w, v) && samme(f.varsel, g))
-  );
-const svartI = (s: Sak, navn: number, f: Forespoersel): Svarsdager[] =>
-  krevdFoer(s, navn, f) ? [] : (f.svar?.dager ?? []).filter((d) => d.navn === navn).slice(0, 1);
-/** Svarene som verner dager i kravposten: Kravet er selv svaret, eller viser til det. */
-const verner = (s: Sak, p: Kravpost) =>
-  s.forespoersler.filter(
-    (f) =>
-      gjelder(f, p) &&
-      !!f.svar &&
-      (er(f.svar.sted, { brev: s.fristkrav }) ||
-        p.varsler.some(
-          (v) => (v.punkt === 'p33_6_1' || v.punkt === 'p33_6_2') && er(v.sted, f.svar!.sted)
-        ))
-  );
-/** Summen av de vernede dagene, og aldri mer enn kravet. */
-const vernet = (s: Sak, p: Kravpost): number =>
-  Math.min(
-    tall(p.oppgjoer),
-    sum(verner(s, p).flatMap((f) => svartI(s, p.navn, f).map((d) => d.paaVarselet)))
-  );
-/** Alle dagene for fristen i brevet er vernede svar. */
-const alleErSvar = (s: Sak, navn: number, fs: Forespoersel[], sted: Sted) => {
-  const dager = fs
-    .filter((f) => f.svar && er(f.svar.sted, sted))
-    .flatMap((f) => svartI(s, navn, f));
-  return dager.length > 0 && dager.every((d) => d.alle <= sum(dager.map((x) => x.paaVarselet)));
-};
-const erVernet = (s: Sak, p: Kravpost, v: Varsel) =>
-  v.punkt === 'p33_6_1' && alleErSvar(s, p.navn, verner(s, p), v.sted);
-/** Dagene i varselet er vernet for alle fristene som bygger på det. */
-const svaretErVernet = (s: Sak, v: Varsel) => {
-  const paa = s.sagt.fristen.filter(([, w]) => samme(v, w));
-  return (
-    v.punkt === 'p33_6_1' &&
-    paa.length > 0 &&
-    paa.every(([n]) => alleErSvar(s, n, s.forespoersler, v.sted))
-  );
-};
-/** Innsigelsen etter 33.6.2: Fristen bygger på varselet, har gjort det (V24), eller forespørselen er ikke besvart med dager. */
+/** Innsigelsen etter 33.6.2: Fristen bygger på varselet, eller har gjort det (V24). Ellers er det ingen dager den kan ramme. */
 const kanMangle = (s: Sak, p: Kravpost, f: Forespoersel) =>
-  gjelder(f, p) ||
-  s.sagt.fristen.some(([n, v]) => n === p.navn && samme(f.varsel, v)) ||
-  (!f.svar?.dager && (!f.arvet || s.varslet.some((v) => samme(f.varsel, v))));
+  gjelder(f, p) || s.sagt.fristen.some(([n, v]) => n === p.navn && samme(f.varsel, v));
+/** 67 B: det løsningen viser for hver frist som bygger på et varsel byggherren har spurt om. Ingen regel leser det. */
+export const opplysningen = (s: Sak) =>
+  (s.stillingen.fristen.krav ?? []).flatMap((p) => {
+    const forespoersler = s.forespoersler
+      .filter((f) => gjelder(f, p))
+      .map((f) => ({
+        spurt: f.spurt,
+        varsel: f.varsel,
+        svart: f.svar && { dato: f.svar.dato, dager: f.svar.dager },
+      }));
+    return forespoersler.length ? [{ navn: p.navn, forespoersler }] : [];
+  });
 const spurtOm = (s: Sak, om: Varsel[]) =>
   s.forespoersler.filter((f) => om.some((v) => samme(f.varsel, v)));
 
@@ -224,20 +182,16 @@ function kanGjoeres(s: Sak, slag: Slag, p: Kravpost, i: Innsigelse): boolean {
       unike(bare).length === bare.length &&
       bare.every((v) => s.forespoersler.some((f) => samme(f.varsel, v) && kanMangle(s, p, f)))
     );
-  const vern = vernet(s, p);
   const passer: Record<Exclude<Punkt, 'p33_6_2'>, boolean> = {
     p32_2: false,
     p34_4: false,
     p33_4: slag === 'fristen',
-    p33_6_1: slag === 'fristen' && (vern === 0 || vern < tall(p.oppgjoer)),
+    p33_6_1: slag === 'fristen',
     p34_1_2: slag === 'vederlaget' && !sakenErEndring(s.stillingen),
     p34_1_3: slag === 'vederlaget' && p.saerskilt,
     p34_3_3: slag === 'vederlaget' && p.oppgjoer === 'justerteEnhetspriser',
   };
-  return (
-    passer[q] &&
-    bare.every((v) => v.punkt === q && inneholder(p.varsler, v) && !erVernet(s, p, v))
-  );
+  return passer[q] && bare.every((v) => v.punkt === q && inneholder(p.varsler, v));
 }
 
 /** Varselet er blant dem innsigelsen gjelder, og kravet som bygger på det, er da tapt. */
@@ -286,15 +240,6 @@ function delerKanStemme(slag: Slag, p: Kravpost, o: Oppgjoer): boolean {
       ))
   );
 }
-/** Dagene totalentreprenøren har sagt bygger på varslene, når kravet som står, er svaret. */
-function tapteDager(s: Sak, p: Kravpost, om: Varsel[]): number | null {
-  const dager = spurtOm(s, om).map((f) =>
-    f.svar && er(f.svar.sted, { brev: s.fristkrav })
-      ? f.svar.dager?.find((d) => d.navn === p.navn)?.paaVarselet
-      : undefined
-  );
-  return dager.every((d) => d !== undefined) ? sum(dager as number[]) : null;
-}
 /** 58 og V23: Innsigelsen etter 33.6.2 tar ikke dagene for et annet varsel, og sier hva som står for dem. */
 function delerStaar(s: Sak, p: Kravpost, i: Innsigelse, a: Oppgjoer, neste: Oppgjoer): boolean {
   const d = delene(a);
@@ -303,10 +248,13 @@ function delerStaar(s: Sak, p: Kravpost, i: Innsigelse, a: Oppgjoer, neste: Oppg
   if (gir0(s, p, i) || !p.varsler.some((v) => rammer(s, p, i, v))) return true;
   if (!d) return false;
   const e = delene(neste);
-  if (e) return andre(s, p, i).every((v) => delen(e, v) <= delen(d, v));
-  const tapt = tapteDager(s, p, i.bareMot ?? []);
-  return tall(neste) === 0 || (tapt !== null && tall(neste) <= tall(a) + tapt);
+  return e ? andre(s, p, i).every((v) => delen(e, v) <= delen(d, v)) : tall(neste) === 0;
 }
+/** 68 A: Byggherren sier hvor mange dager de godkjenner for hvert varsel, eller ingen dager. */
+const fordelt = (p: Kravpost, o: Oppgjoer) =>
+  tall(o) === 0 || varsler334(p).every((v) => delene(o)?.some((x) => er(x.varsel, v)));
+const gjelderNoen = (s: Sak, p: Kravpost, i: Innsigelse) =>
+  forSent(i)?.forSent === 'p33_6_2' && !gir0(s, p, i) && p.varsler.some((v) => rammer(s, p, i, v));
 const ikkeMer = (a: Oppgjoer, b: Oppgjoer) =>
   !erSum(a) || !erSum(b) || tall(a) <= tall(b);
 const begrens = (o: Oppgjoer, q: Punkt): Oppgjoer =>
@@ -317,7 +265,6 @@ const begrens = (o: Oppgjoer, q: Punkt): Oppgjoer =>
       : o;
 
 function leddetKanSendes(s: Sak, slag: Slag, p: Kravpost, t: Tilfeller<Oppgjoer>): boolean {
-  const vern = vernet(s, p);
   const ledd = t.hvis.every(({ innsigelse: i, svar: a }, n) => {
     const nei = { hvis: t.hvis.slice(n + 1), ellers: t.ellers };
     const neste = foerst(nei);
@@ -327,12 +274,12 @@ function leddetKanSendes(s: Sak, slag: Slag, p: Kravpost, t: Tilfeller<Oppgjoer>
       nei.hvis.every((h) => plass(i) < plass(h.innsigelse)) &&
       alle(nei).every((b) => ikkeMer(a, b)) &&
       (!gir0(s, p, i) || samlet(a) === 0) &&
-      (q !== 'p33_6_1' || Math.min(vern, tall(t.ellers)) <= tall(a)) &&
       ((q !== 'p34_1_3' && q !== 'p34_3_3') ||
         (erSum(neste) ? erSum(a) : er(a, begrens(neste, q)))) &&
       (i !== 'annenForm' || (typeof a === 'string' && a !== p.oppgjoer)) &&
       (q !== 'p34_3_3' || erSum(neste) || er(neste, p.oppgjoer)) &&
-      delerStaar(s, p, i, a, neste)
+      delerStaar(s, p, i, a, neste) &&
+      (!gjelderNoen(s, p, i) || [a, ...alle(nei)].every((b) => fordelt(p, b)))
     );
   });
   const harSum = erSum(p.oppgjoer);
@@ -415,54 +362,16 @@ const varsleneKanStemme = (tillatt: Punkt[], maa: Punkt[], vs: Varsel[]) =>
   unike(vs).length === vs.length &&
   maa.every((q) => vs.some((v) => v.punkt === q));
 
-/** Dagene som bygger på varselet: alle når fristen ikke bygger på et annet etter 33.4, og ellers det kravet sier. */
-const delenFor = (p: Kravpost, v: Varsel): number | null =>
-  varsler334(p).every((w) => samme(v, w))
-    ? tall(p.oppgjoer)
-    : (p.svarte.find((x) => samme(v, x.varsel))?.tall ?? null);
-const ubesvarte = (s: Sak, p: Kravpost) =>
-  s.forespoersler.filter((f) => !f.svar && bygger(p, f.varsel));
-/** 58: Svarer fristen på en forespørsel, er det sagt hvor mange av dagene som bygger på varselet. */
-const sierDagene = (s: Sak, slag: Slag, p: Kravpost) =>
-  slag !== 'fristen' || ubesvarte(s, p).every((f) => delenFor(p, f.varsel) !== null);
-/** 60 A: og hvilket varsel etter 33.4 dagene krevd før forespørselen bygde på, når fristen bygger på flere. */
-const sierGrunnen = (s: Sak, slag: Slag, p: Kravpost) =>
-  slag !== 'fristen' ||
-  varsler334(p).length <= 1 ||
-  ubesvarte(s, p).every((f) =>
-    p.varsler.every(
-      (v) =>
-        v.punkt !== 'p33_6_1' ||
-        v.dato >= f.spurt ||
-        p.bygdePaa.some((x) => samme(x.varsel, v))
-    )
-  );
-/** Kravet sier det bare der, og ikke om varsler fristen ikke bygger på. */
-const detDeSierStemmer = (s: Sak, p: Kravpost) =>
-  unike(p.svarte.map((x) => x.varsel)).length === p.svarte.length &&
-  p.svarte.every(
-    ({ varsel, tall: n }) =>
-      ubesvarte(s, p).some((f) => samme(f.varsel, varsel)) &&
-      (varsler334(p).every((w) => samme(varsel, w))
-        ? n === tall(p.oppgjoer)
-        : n <= tall(p.oppgjoer))
-  ) &&
-  unike(p.bygdePaa).length === p.bygdePaa.length &&
-  p.bygdePaa.every(
-    ({ varsel, gjaldt }) =>
-      varsel.punkt === 'p33_6_1' &&
-      gjaldt.punkt === 'p33_4' &&
-      inneholder(p.varsler, varsel) &&
-      inneholder(p.varsler, gjaldt) &&
-      ubesvarte(s, p).some((f) => varsel.dato < f.spurt)
-  );
+/** P11: et bytte av varsel, eller en rettet dato for et dokument. */
+const byttetKanStemme = (b: Bytte) =>
+  !er(b.foer.sted, b.naa.sted) || b.foer.dato === b.naa.dato || 'dokument' in b.naa.sted;
 
 function handlingenKanSendes(s: Sak, x: Stillingen, slag: Slag, h: Handling): boolean {
   const { krav, svar, godtatt } = x[slag];
   if (h === 'trekker') return !!krav;
   if (h === 'godtar') return !godtatt && !!krav && !!svar && !fulltSamsvar(x[slag]);
   const stemmer = (p: Kravpost) =>
-    varsleneKanStemme(PUNKTER[slag], maaVelge(x, slag, p), p.varsler) && sierDagene(s, slag, p);
+    varsleneKanStemme(PUNKTER[slag], maaVelge(x, slag, p), p.varsler);
   if ('krever' in h) {
     const navn = h.krever.map((p) => p.navn);
     return (
@@ -474,8 +383,6 @@ function handlingenKanSendes(s: Sak, x: Stillingen, slag: Slag, h: Handling): bo
       h.krever.every(
         (p) =>
           stemmer(p) &&
-          sierGrunnen(s, slag, p) &&
-          detDeSierStemmer(s, p) &&
           !delene(p.oppgjoer) &&
           (slag === 'fristen' ? typeof p.oppgjoer === 'number' : p.oppgjoer !== 0)
       )
@@ -488,6 +395,7 @@ function handlingenKanSendes(s: Sak, x: Stillingen, slag: Slag, h: Handling): bo
         (krav?.some((p) => p.navn === b.navn && inneholder(p.varsler, b.foer)) ||
           // Datoen kan rettes også når kravet er trukket.
           (s.sagt[slag].some(([n, v]) => n === b.navn && er(v, b.foer)) && samme(b.foer, b.naa))) &&
+        byttetKanStemme(b) &&
         b.naa.dato <= s.kravdato[slag]
     ) &&
     (krav ?? []).every((p) => stemmer(medByttet(h.viserTil, p)))
@@ -520,6 +428,7 @@ function omForholdetKanSendes(s: Sak, o: NonNullable<BrevFraTe['forholdet']>): b
       (b) =>
         ((staar(f) && inneholder(varsler, b.foer)) ||
           (b.foer.punkt === 'p32_2' && inneholder(s.varslet, b.foer) && samme(b.foer, b.naa))) &&
+        byttetKanStemme(b) &&
         b.naa.dato <= s.paaberoptDato
     ) &&
     varsleneKanStemme(['p32_2'], [], byttet(o.viserTil, varsler))
@@ -541,7 +450,6 @@ function varseletKanBesvares(s: Sak, v: Varsel, innsigelse: boolean): boolean {
     inneholder(s.varslet, v) &&
     !iBruk &&
     !(v.punkt === 'p34_1_2' && sakenErEndring(x)) &&
-    !(innsigelse && svaretErVernet(s, v)) &&
     (innsigelse || s.innsagt.some((w) => samme(v, w)) || v.punkt === 'p34_3_3')
   );
 }
@@ -567,13 +475,13 @@ function varsleneI(b: BrevFraTe): Varsel[] {
   ];
 }
 
-/** 58: én gang om hvert varsel etter 33.4, også et i et dokument, og ikke når dager er krevd på det. */
+/** 58: én gang om hvert varsel etter 33.4, også et i et dokument, og ikke når dager er krevd på det, heller ikke i den avsluttede saken (VS-U151). */
 const kanSpoerres = (s: Sak, v: Varsel): boolean =>
   staar(s.stillingen.forhold) &&
   v.punkt === 'p33_4' &&
   (!('brev' in v.sted) || inneholder(s.varslet, v)) &&
   !s.forespoersler.some((f) => samme(f.varsel, v)) &&
-  !s.sagt.fristen.some(([, w]) => samme(w, v));
+  !s.bygdPaa.some((x) => samme(x.varsel, v));
 const kanBegrunnes = (s: Sak, b: BrevFraTe, v: Varsel): boolean =>
   s.forespoersler.some((f) => !f.svar && samme(f.varsel, v)) &&
   !(kravet(b.fristen) ?? []).some((p) => bygger(p, v));
@@ -609,7 +517,11 @@ export function kanSendes(s: Sak, b: Brev): boolean {
         v.dato <= b.dato &&
         (!('brev' in v.sted) ||
           (v.sted.brev === b.nr && v.dato === b.dato) ||
-          s.sendt.get(v.sted.brev) === v.dato)
+          s.sendt.get(v.sted.brev) === v.dato) &&
+        (!('annenSak' in v.sted) ||
+          (s.andreBrev.get(v.sted.annenSak) ?? v.dato) === v.dato) &&
+        (!('dokument' in v.sted) ||
+          s.bygdPaa.every((x) => !er(x.varsel.sted, v.sted) || v.dato <= x.dato))
     );
   if (b.fra === 'TE') {
     const x = etterOmForholdet(s.stillingen, b.forholdet);
@@ -652,53 +564,6 @@ const mot = (t: Tilfeller<unknown>, varsler: Varsel[], s: Sak): Varsel[] =>
         : (i.bareMot ?? varsler.filter((v) => v.punkt === i.forSent))
   );
 
-/** Varselet etter 33.4, og det byggherren spurte om når det er byttet med dette for fristen (V24). */
-const ogDetSpurteOm = (s: Sak, navn: number, g: Varsel): Varsel[] => [
-  g,
-  ...s.forespoersler
-    .filter((f) => f.byttet.some((x) => x.navn === navn && samme(x.varsel, g)))
-    .map((f) => f.varsel),
-];
-/** 60 A: hva dagene i hvert varsel etter 33.6.1 bygde på. Det som er sagt, står. */
-function bygdeEtter(s: Sak, h: Handling | null): Bygde[] {
-  if (!h || typeof h === 'string') return s.bygde;
-  if ('krever' in h)
-    return unike([
-      ...s.bygde,
-      ...h.krever.flatMap((p) =>
-        p.varsler
-          .filter((v) => v.punkt === 'p33_6_1')
-          .flatMap((v) => {
-            const oppgitt = p.bygdePaa.filter((x) => samme(x.varsel, v)).map((x) => x.gjaldt);
-            const kjent = s.bygde.some(([n, w]) => n === p.navn && samme(w, v));
-            // V29: Er det ikke sagt, og ikke kjent fra før, er det alle varslene fristen bygger på.
-            const alt = kjent && varsler334(p).length > 1 ? [] : varsler334(p);
-            return (oppgitt.length ? oppgitt : alt)
-              .flatMap((g) => ogDetSpurteOm(s, p.navn, g))
-              .map((g): Bygde => [p.navn, v, g]);
-          })
-      ),
-    ]);
-  const byttesMed = (navn: number, v: Varsel) =>
-    h.viserTil
-      .filter(
-        (y) =>
-          y.navn === navn &&
-          samme(y.foer, v) &&
-          !samme(y.foer, y.naa) &&
-          !s.forespoersler.some((f) => samme(f.varsel, y.naa) && treffer(f, navn, y.foer))
-      )
-      .map((y) => y.naa);
-  return unike([
-    ...s.bygde,
-    ...s.bygde.flatMap(([n, v, g]) =>
-      [v, ...byttesMed(n, v)].flatMap((w) =>
-        [g, ...byttesMed(n, g)].map((x): Bygde => [n, w, x])
-      )
-    ),
-  ]);
-}
-
 export function sakenEtter(s: Sak, b: Brev): Sak {
   const stillingen = etter(s.stillingen, b);
   if (b.fra === 'BH')
@@ -706,7 +571,7 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
       ...s,
       stillingen,
       forespoersler: b.spoer
-        ? [...s.forespoersler, { nr: b.nr, spurt: b.dato, varsel: b.spoer, svar: null, byttet: [], arvet: false }]
+        ? [...s.forespoersler, { nr: b.nr, spurt: b.dato, varsel: b.spoer, svar: null, byttet: [] }]
         : s.forespoersler,
       innsagt: unike([
         ...s.innsagt,
@@ -718,11 +583,7 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
               ? t.merknad344
               : p.varsler.filter((v) => t.merknad344 && v.punkt === 'p34_4');
             return [
-              ...mot(
-                t,
-                p.varsler.filter((v) => !erVernet(s, p, v)),
-                s
-              ),
+              ...mot(t, p.varsler, s),
               ...merknad,
             ];
           })
@@ -751,15 +612,11 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
     if (f.svar) return f;
     const ps = (stillingen.fristen.krav ?? []).filter((p) => bygger(p, f.varsel));
     if (ps.length) {
-      const dager = ps.map((p) => ({
-        navn: p.navn,
-        paaVarselet: delenFor(p, f.varsel) ?? 0,
-        alle: tall(p.oppgjoer),
-      }));
+      const dager = ps.map((p) => ({ navn: p.navn, dager: tall(p.oppgjoer) }));
       return { ...f, svar: { sted: { brev: fristkrav }, dato: kravdatoen, dager } };
     }
     return b.begrunner.some((v) => samme(f.varsel, v))
-      ? { ...f, svar: { sted: { brev: b.nr }, dato: b.dato, dager: null } }
+      ? { ...f, svar: { sted: { brev: b.nr }, dato: b.dato, dager: [] } }
       : f;
   });
   const egne = (punkt: Punkt, gjelder: number): Varsel => ({
@@ -780,6 +637,20 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
       ...bytter.map((x): [number, Varsel] => [x.navn, x.naa]),
     ]);
   };
+  /** Varslene kravene og påberopelsen bygger på etter brevet, med dagen hver av dem ble sendt. */
+  const bygdPaa = [
+    ...(paaberopt?.varsler ?? []).map((varsel) => ({ varsel, dato: b.dato })),
+    ...(o && typeof o === 'object' && 'viserTil' in o
+      ? o.viserTil.map((x) => ({ varsel: x.naa, dato: s.paaberoptDato }))
+      : []),
+    ...SLAG.flatMap((slag) => {
+      const h = b[slag];
+      if (!h || typeof h !== 'object') return [];
+      return 'krever' in h
+        ? h.krever.flatMap((p) => p.varsler.map((varsel) => ({ varsel, dato: b.dato })))
+        : h.viserTil.map((x) => ({ varsel: x.naa, dato: s.kravdato[slag] }));
+    }),
+  ];
   return {
     ...s,
     stillingen,
@@ -792,7 +663,7 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
     forespoersler,
     fristkrav,
     sagt: { vederlaget: sagt('vederlaget'), fristen: sagt('fristen') },
-    bygde: bygdeEtter(s, b.fristen),
+    bygdPaa: unike([...s.bygdPaa, ...bygdPaa]),
     varslet: unike([
       ...s.varslet,
       ...varsleneI(b),
