@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1272" width="390" height="1272" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
+<title id="tittel">Når et dokument registreres</title>
+<desc id="beskrivelse">Er standpunktet nyere enn det siste om det samme, går det inn i utfallet. Ellers står det ved siden av, og utfallet er uendret. Er det en innsigelse mot et varsel, eller har parten ikke selv sagt noe nyere om det samme, vises et merke. Parten kan holde fast ved standpunktet i et nytt brev, svare «ikke nå» eller frafalle det i et kort brev.</desc>
+<rect width="390" height="1272" fill="#fff"/>
+<text x="16" y="30" font-size="20" fill="#16202c" font-weight="700" text-anchor="start">Når et dokument registreres</text>
+<rect x="16" y="46" width="358" height="76" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="70" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">En part registrerer det de har sagt</text>
+<text x="28" y="90" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Hver kravpost, hver frist og forholdet</text>
+<text x="28" y="110" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">vurderes for seg.</text>
+<path d="M70 122V145" stroke="#2f3b48" stroke-width="1.5"/><path d="M65 144h10l-5 8z" fill="#2f3b48"/>
+<rect x="16" y="152" width="358" height="56" rx="6" fill="#fff4d6" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="176" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Er det nyere enn det siste partene</text>
+<text x="28" y="196" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">har sagt om det samme?</text>
+<path d="M230 208V235" stroke="#2f3b48" stroke-width="1.5"/><path d="M225 234h10l-5 8z" fill="#2f3b48"/>
+<text x="242" y="230" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ja</text>
+<rect x="130" y="242" width="244" height="36" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="142" y="266" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Det går inn i utfallet.</text>
+<path d="M70 208V293" stroke="#2f3b48" stroke-width="1.5"/><path d="M65 292h10l-5 8z" fill="#2f3b48"/>
+<text x="82" y="259" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Nei</text>
+<rect x="16" y="300" width="358" height="56" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="324" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Det står ved siden av</text>
+<text x="28" y="344" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Utfallet er uendret.</text>
+<path d="M70 356V379" stroke="#2f3b48" stroke-width="1.5"/><path d="M65 378h10l-5 8z" fill="#2f3b48"/>
+<rect x="16" y="386" width="358" height="36" rx="6" fill="#fff4d6" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="410" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Er det en innsigelse mot et varsel?</text>
+<path d="M230 422V449" stroke="#2f3b48" stroke-width="1.5"/><path d="M225 448h10l-5 8z" fill="#2f3b48"/>
+<text x="242" y="444" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Nei</text>
+<rect x="100" y="456" width="274" height="56" rx="6" fill="#fff4d6" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="112" y="480" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Har parten selv sagt noe nyere</text>
+<text x="112" y="500" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">om det samme?</text>
+<path d="M290 512V539" stroke="#2f3b48" stroke-width="1.5"/><path d="M285 538h10l-5 8z" fill="#2f3b48"/>
+<text x="302" y="534" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ja</text>
+<rect x="218" y="546" width="156" height="36" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="230" y="570" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Ikke noe merke</text>
+<path d="M130 512V597" stroke="#2f3b48" stroke-width="1.5"/><path d="M125 596h10l-5 8z" fill="#2f3b48"/>
+<text x="142" y="563" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Nei</text>
+<path d="M40 422V597" stroke="#2f3b48" stroke-width="1.5"/><path d="M35 596h10l-5 8z" fill="#2f3b48"/>
+<text x="52" y="518" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ja</text>
+<rect x="16" y="604" width="358" height="56" rx="6" fill="#fde6d8" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="628" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Merket vises ved utfallet</text>
+<text x="28" y="648" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Parten blir spurt.</text>
+<path d="M30 660V894" stroke="#2f3b48" stroke-width="1.5"/>
+<path d="M30 716H51" stroke="#2f3b48" stroke-width="1.5"/><path d="M50 711v10l8 -5z" fill="#2f3b48"/>
+<rect x="58" y="678" width="316" height="76" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="70" y="702" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Holder fast i et nytt brev</text>
+<text x="70" y="722" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Utfallet følger det nye brevet.</text>
+<text x="70" y="742" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Merket er borte.</text>
+<path d="M30 810H51" stroke="#2f3b48" stroke-width="1.5"/><path d="M50 805v10l8 -5z" fill="#2f3b48"/>
+<rect x="58" y="772" width="316" height="76" rx="6" fill="#fde6d8" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="70" y="796" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ikke nå</text>
+<text x="70" y="816" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Utfallet og merket står. Spørsmålet</text>
+<text x="70" y="836" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">kommer igjen neste gang.</text>
+<path d="M30 894H51" stroke="#2f3b48" stroke-width="1.5"/><path d="M50 889v10l8 -5z" fill="#2f3b48"/>
+<rect x="58" y="866" width="316" height="56" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="70" y="890" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Frafaller det i et kort brev</text>
+<text x="70" y="910" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Utfallet er uendret. Merket er borte.</text>
+<text x="16" y="956" font-size="16" fill="#16202c" font-weight="700" text-anchor="start">Dette er annerledes</text>
+<circle cx="21" cy="979" r="3" fill="#2f3b48"/>
+<text x="32" y="984" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er ingenting sendt fra løsningen ennå, leses</text>
+<text x="32" y="1004" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">dokumentene etter dagen og klokkeslettet.</text>
+<circle cx="21" cy="1027" r="3" fill="#2f3b48"/>
+<text x="32" y="1032" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Samme dag avgjør klokkeslettet. Er det</text>
+<text x="32" y="1052" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">ukjent, står dokumentet ved siden av med</text>
+<text x="32" y="1072" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">merket.</text>
+<circle cx="21" cy="1095" r="3" fill="#2f3b48"/>
+<text x="32" y="1100" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et eldre varsel fra totalentreprenøren vises</text>
+<text x="32" y="1120" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">med en gang, og byggherren blir spurt.</text>
+<circle cx="21" cy="1143" r="3" fill="#2f3b48"/>
+<text x="32" y="1148" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et krav fra før saken ble avsluttet, får merket.</text>
+<circle cx="21" cy="1171" r="3" fill="#2f3b48"/>
+<text x="32" y="1176" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Rettes datoen etter at den andre parten har</text>
+<text x="32" y="1196" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">svart, er utfallet uendret, med merket.</text>
+<circle cx="21" cy="1219" r="3" fill="#2f3b48"/>
+<text x="32" y="1224" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er saken stengt med en endringsordre, vises</text>
+<text x="32" y="1244" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">dokumentet uten virkning, og ingen blir spurt.</text>
+</svg>
