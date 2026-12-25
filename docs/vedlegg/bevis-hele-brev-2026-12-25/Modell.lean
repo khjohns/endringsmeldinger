@@ -458,6 +458,7 @@ def kravetKanSendes (R : Regler) (K : Kjerne) (s : Slag) (k : Krav) (trekker : L
   (!R.kravKreverForholdet || K.forhold.staar) && !k.isEmpty && ulikeNavn k &&
   (!R.alleKravposterMed || ((K.spor.hent s).krav.getD []).all fun p =>
     decide (p.navn ∈ trekker) || k.any fun q => decide (q.navn = p.navn)) &&
+  trekker.all (fun n => k.all fun p => decide (p.navn ≠ n)) &&
   k.all fun p => harValgt R K s.punkter p.varsler && p.varsler.all fun v => decide (v.punkt ∈ s.punkter)
 
 def handlingenKanSendes (R : Regler) (K : Kjerne) (s : Slag) : Handling → Bool

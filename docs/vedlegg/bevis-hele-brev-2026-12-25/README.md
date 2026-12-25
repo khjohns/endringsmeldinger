@@ -27,7 +27,7 @@ Tabellen kan sammenlignes med vedtaksteksten uten å lese bevisene. L1–L11 er 
 | --- | --- | --- | --- |
 | 7 | Kravet har en eller flere kravposter med hvert sitt navn. Hver har et beløp eller bare en oppgjørsform. For fristen er hver kravpost en frist med dager. | `Kravpost`, `Krav`, `ulikeNavn` | OV-U115 punkt 19 og 20, VS-U88 punkt 12 |
 | 8 | Et nytt krav erstatter hele det forrige og er ubesvart, også når det er uendret. | `Spor.etterTe` | L4, KA-U90 |
-| 9 | En ny versjon har med eller trekker hver kravpost i kravet som står. Et krav uten kravposter avvises. | `kravetKanSendes` | S36 B, OV-U115 punkt 21, VS-U88 punkt 14 |
+| 9 | En ny versjon har med eller trekker hver kravpost i kravet som står. Et krav uten kravposter avvises, og en kravpost kan ikke både kreves og trekkes. | `kravetKanSendes` | S36 B, OV-U115 punkt 21, VS-U88 punkt 14 |
 | 10 | Et krav kan bare sendes når forholdet er påberopt, ikke er trukket, og TE ikke har godtatt avslaget. | `Forhold.staar` | S44 A, OV-U144 punkt 3 |
 | 11 | TE kan trekke hele kravet, og kan sende et nytt etterpå. | `Handling.trekker` | OV-U144 punkt 3 |
 
