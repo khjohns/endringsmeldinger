@@ -1,0 +1,5 @@
+{
+  "extends": "../../../kjerne/tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM"], "noUncheckedIndexedAccess": true, "typeRoots": ["../../../node_modules/@types"] },
+  "include": ["*.ts", "*.mts"]
+}
