@@ -4,7 +4,8 @@
  * Basen bygges fra `database/migrasjoner/` med runneren, som for testene, og
  * leses i `sys.tables`, `sys.columns`, `sys.indexes` og `sys.foreign_keys`.
  * Tabellnavnet er kvalifisert med skjemaet (`koe.app_users`). `koe_migrering` er
- * runnerens bokføring og står ikke i registrene.
+ * runnerens bokføring og står ikke i registrene. `regler` er reglene basen håndhever, til
+ * registeret over særreglene (`docs/saerregler/`, #3498).
  *
  * `katalog.py` kjører fila og leser JSON fra stdout:
  *   node server/tester/katalog.ts
@@ -60,6 +61,27 @@ SELECT f.parent_object_id AS object_id,
   FROM sys.foreign_keys f JOIN sys.foreign_key_columns k ON k.constraint_object_id = f.object_id
  GROUP BY f.object_id, f.parent_object_id, f.referenced_object_id, f.delete_referential_action_desc`;
 
+/** Sperrene, nøklene, triggerne og modulene, med objektet de står på. */
+const REGLER = `
+SELECT OBJECT_SCHEMA_NAME(parent_object_id) + '.' + OBJECT_NAME(parent_object_id) AS objekt,
+       'DC:' + name AS regel
+  FROM sys.check_constraints
+UNION ALL
+SELECT OBJECT_SCHEMA_NAME(parent_object_id) + '.' + OBJECT_NAME(parent_object_id), 'DF:' + name
+  FROM sys.foreign_keys
+UNION ALL
+SELECT OBJECT_SCHEMA_NAME(i.object_id) + '.' + OBJECT_NAME(i.object_id), 'DU:' + i.name
+  FROM sys.indexes i JOIN sys.tables t ON t.object_id = i.object_id
+ WHERE i.is_unique = 1 AND i.is_primary_key = 0
+UNION ALL
+SELECT OBJECT_SCHEMA_NAME(object_id) + '.' + OBJECT_NAME(object_id),
+       CASE WHEN OBJECTPROPERTY(object_id, 'IsTrigger') = 1 THEN 'DT' ELSE 'DM' END
+  FROM sys.sql_modules`;
+
+const MODULER = `
+SELECT OBJECT_SCHEMA_NAME(object_id) + '.' + OBJECT_NAME(object_id) AS objekt, definition AS definisjon
+  FROM sys.sql_modules`;
+
 /** Typen slik T-SQL skriver den i en kolonnedefinisjon, som `nvarchar(100)` og `datetime2(3)`. */
 function typenavn(type: string, lengde: number, presisjon: number, skala: number): string {
   if (['nvarchar', 'nchar'].includes(type)) return `${type}(${lengde === -1 ? 'max' : lengde / 2})`;
@@ -72,7 +94,26 @@ function typenavn(type: string, lengde: number, presisjon: number, skala: number
 
 const sammenlikn = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-export async function lesSqlServer(pool: Pool): Promise<{ tabeller: Record<string, Tabell> }> {
+/** Reglene per objekt: `DC` sperre, `DF` fremmednøkkel, `DU` unik nøkkel, `DT` trigger, `DM` modul og `DK` feilkode. */
+async function lesRegler(pool: Pool): Promise<Record<string, string[]>> {
+  const rader: { objekt: string; regel: string }[] = (await pool.request().query(REGLER)).recordset;
+  for (const m of (await pool.request().query(MODULER)).recordset) {
+    const uten = m.definisjon.replace(/\/\*[\s\S]*?\*\/|--.*/g, '');
+    for (const kode of new Set<string>(uten.match(/\b5[1-4]\d{3}\b/g)))
+      rader.push({ objekt: m.objekt, regel: `DK:${kode}` });
+  }
+  const regler: Record<string, string[]> = {};
+  for (const { objekt, regel } of rader.sort(
+    (a, b) => sammenlikn(a.objekt, b.objekt) || sammenlikn(a.regel, b.regel)
+  )) {
+    if (!objekt.startsWith('koe_migrering.')) (regler[objekt] ??= []).push(regel);
+  }
+  return regler;
+}
+
+export async function lesSqlServer(
+  pool: Pool
+): Promise<{ tabeller: Record<string, Tabell>; regler: Record<string, string[]> }> {
   const navn = new Map<number, string>();
   const tabeller: Record<string, Tabell> = {};
   for (const rad of (await pool.request().query(TABELLER)).recordset) {
@@ -120,7 +161,7 @@ export async function lesSqlServer(pool: Pool): Promise<{ tabeller: Record<strin
     t.fremmednøkler.sort((a, b) => sammenlikn(a.kolonner.join(), b.kolonner.join()));
     sortert[n] = t;
   }
-  return { tabeller: sortert };
+  return { tabeller: sortert, regler: await lesRegler(pool) };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

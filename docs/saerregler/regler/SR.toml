@@ -1,0 +1,2138 @@
+# Rader i registeret over særreglene (../README.md). Etter en endring: python3 docs/verktoy/saerregler.py --skriv
+
+[[regel]]
+id = "SR-01"
+regel = "Serveren vurderer hver kommando på nytt med kjernen mot journalen lest i skrivetransaksjonen. Avviser kjernen, skrives ingenting, og avsenderen får regelen og meldingen fra kjernen."
+sted = ["server/saker.ts:sendKommando", "server/kommandoer.ts:skrivHendelse"]
+belegg = ["B-20 punkt 5", "B-20 punkt 7", "B-10"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-55 (Står)."
+dekning = "utenfor kjernen"
+dekker = ["M:S56"]
+
+[[regel]]
+id = "SR-02"
+regel = "En handling med flere rader (et dokument eller varsel foran kravet) skrives i én transaksjon, hver rad med basens klokke for sin egen skriving. Avviser kjernen en senere rad, lagres heller ikke radene foran."
+sted = ["server/kommandoer.ts:skrivHendelse"]
+belegg = ["VS-U124", "VS-U127", "LV-U87 punkt 1"]
+utfall = "med videre"
+endring = "Raden foran kravet er bare dokumentet, uten virkning, og kravet viser til det med bestemmelsen og datoen (OV-U150 punkt 1, VS-U146 punkt 9 og 10). Se SV-13. Skrivingen av flere rader i én transaksjon står."
+dekning = "utenfor kjernen"
+dekker = ["M:S99", "M:S100", "M:S933a"]
+
+[[regel]]
+id = "SR-03"
+regel = "Radene foran det siste brevet i en handling kvitteres under en egen ID avledet av kommando-ID-en. Bare den siste raden kvitteres under handlingens egen ID, så et nytt forsøk får brevet handlingen gjelder."
+sted = ["server/kommandoer.ts:radensKommandoId"]
+belegg = ["KT-U5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S98"]
+
+[[regel]]
+id = "SR-04"
+regel = "Kommandoen avvises med versjonskonflikt når saken har fått en ny rad etter at avsenderen leste den."
+sted = ["server/kommandoer.ts:skrivHendelse", "server/saker.ts:sendKommando"]
+belegg = ["B-20 punkt 4", "EO-U49"]
+utfall = "med videre"
+grunn = "EO-U49 (samlet EO-U25) sier det for endringsordren. For andre brev er det samme regel i koden."
+dekning = "utenfor kjernen"
+dekker = ["M:S4"]
+
+[[regel]]
+id = "SR-05"
+regel = "Serveren låser saken før den leser journalen kommandoen vurderes mot, så to samtidige brev ikke vurderes mot den samme versjonen."
+sted = ["server/lager.ts:lesJournal"]
+belegg = ["B-20 punkt 7"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3286c"]
+
+[[regel]]
+id = "SR-06"
+regel = "Handler et brev om flere saker, låses sakene i stigende saks-ID, og versjonen prøves i hver. En berørt sak som ikke finnes i prosjektet, avviser hele handlingen."
+sted = ["server/kommandoer.ts:skrivHendelse", "server/kommandoer.ts:lesJournalene"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene", "EO-U49"]
+utfall = "med videre"
+endring = "Kjernen må i tillegg få varselet, datoen og om påberopelsen er trukket fra en sak kravet bare viser til, lest under lesefilteret uten at den saken endres (VS-U146 punkt 10). Se SV-18. Det samme gjelder forespørselen etter punkt 33.6.2, som følger varselet (VS-U151)."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+dekker = ["M:S2998a", "M:S2998c"]
+
+[[regel]]
+id = "SR-07"
+regel = "Den samme saken kan ikke være berørt to ganger i én handling, og hver berørt sak får høyst én henvisningsrad."
+sted = ["server/kommandoer.ts:skrivHendelse", "server/kommandoer.ts:skrivHenvisningene"]
+tester = ["server/tester/henvisning.test.ts"]
+utfall = "med videre"
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+
+[[regel]]
+id = "SR-08"
+regel = "Et nytt forsøk med samme kommando-ID og samme innhold gir det første svaret uten å skrive på nytt, også når saken, teamet eller reglene er endret siden. Samme ID med et annet innhold avvises."
+sted = ["server/kommandoer.ts:lesKvittering", "server/saker.ts:skriveavvisning"]
+belegg = ["KT-U5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S27", "M:S28", "M:S57", "K:server/saker.ts:skriveavvisning:KOMMANDO_ID_BRUKT"]
+
+[[regel]]
+id = "SR-09"
+regel = "Summen som avgjør om innholdet er det samme, er uavhengig av rekkefølgen på feltene, men ikke av rekkefølgen i en liste. Den omfatter hvilken type handling det er, saken, versjonen avsenderen så, og hele kommandoen. For en ny sak omfatter den også saks-ID-en og varselet, og for en endringsordre versjonene av sakene."
+sted = [
+  "server/sjekksum.ts:sjekksum",
+  "server/saker.ts:opprettMedPaaberopelse",
+  "server/saker.ts:utstedEndringsordren",
+  "server/sjekksum.ts:kanonisk",
+  "server/saker.ts:sendKommando",
+]
+belegg = ["KT-U5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S9", "M:S58", "M:S65"]
+
+[[regel]]
+id = "SR-10"
+regel = "Vet ikke serveren om brevet ble lagret, sier svaret at utfallet er usikkert, og at brevet skal sendes på nytt med samme kommando-ID. Er feilen kjent, sier svaret at ingenting er lagret."
+sted = ["server/saker.ts:utfallUsikkert", "server/saker.ts:skriveavvisning"]
+belegg = ["KT-U5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "K:server/saker.ts:utfallUsikkert:UTFALL_USIKKERT",
+  "K:server/saker.ts:skriveavvisning:INTERNAL_ERROR",
+]
+
+[[regel]]
+id = "SR-11"
+regel = "Aktøren, siden, teamet, hendelses-ID-en og tidspunktet settes av serveren fra sesjonen og basens klokke. Raden avvises når den avviker fra det basen stempler."
+sted = ["server/kommandoer.ts:kontrollerRad", "server/saker.ts:sendKommando"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene", "DL-U4", "B-20 punkt 10"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S8"]
+
+[[regel]]
+id = "SR-12"
+regel = "Brevet regnes og dateres med basens klokke for skrivingen, ikke med klokka på serveren eller i nettleseren. Er tidspunktet mer enn 30 sekunder gammelt når raden skrives, prøves skrivingen én gang til med et nytt tidspunkt."
+sted = ["server/saker.ts:sendKommando", "server/kommandoer.ts:medNyttForsoek"]
+belegg = ["B-20 punkt 10"]
+utfall = "med videre"
+grunn = "Grensen på 30 sekunder er en teknisk regel. Virker når et brev sendes rundt midnatt."
+dekning = "utenfor kjernen"
+tema = ["samme dag"]
+dekker = ["M:S2902a"]
+
+[[regel]]
+id = "SR-13"
+regel = "Kjernen får fristene i fristtabellen for prosjektet når den vurderer en kommando, så et fristkrav bare kan vise til registrerte frister."
+sted = ["server/kommandoer.ts:registrerteFrister"]
+belegg = ["VS-U88", "GFK-U29 punkt 6"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+dekker = ["M:S933b"]
+
+[[regel]]
+id = "SR-14"
+regel = "Hver rad får versjonen av reglene og versjonen av utregningen den ble skrevet med, hver for seg."
+sted = ["server/kommandoer.ts:medKjerneutgaven"]
+belegg = ["B-10"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3283a"]
+
+[[regel]]
+id = "SR-15"
+regel = "En sak som ikke er skrevet av kjernen (første rad mangler format), finnes ikke, verken ved lesing eller skriving."
+sted = [
+  "server/lager.ts:skrevetAvKjernen",
+  "server/saksliste.ts:lesSakene",
+  "server/rapport.ts:lesRapporten",
+]
+belegg = ["B-20 punkt 3a"]
+utfall = "med videre"
+grunn = "Den nye kjernen må selv si hvilket format den eier. Ingen reelle hendelser finnes (B-20, som samler B-17)."
+dekning = "utenfor kjernen"
+dekker = ["M:S5", "M:S7", "M:S3099b"]
+
+[[regel]]
+id = "SR-16"
+regel = "Har brevet et nytt vedlegg, bindes det til brevet i samme transaksjon. Kommandoen kan bare vise til vedlegg som alt er bundet i saken, eller som avsenderens eget team har lastet opp."
+sted = ["server/kommandoer.ts:lesVedlegg", "server/kommandoer.ts:skrivOgBind"]
+belegg = ["LV-U87 punkt 6", ".claude/rules/tilgang.md"]
+tester = [
+  "server/tester/vedlegg.test.ts: et ubundet vedlegg BH har lastet opp, kan ikke bindes av TE (arbeidsvalg 3)",
+]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-17"
+regel = "Jobbkjøreren vekkes når brevet er lagret, ikke før. Feiler vekkingen, står brevet, og leveringen tas i neste runde."
+sted = ["server/saker.ts:vekk"]
+belegg = ["LV-U87 punkt 5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S232", "M:S233"]
+
+[[regel]]
+id = "SR-18"
+regel = "Er kontrakten inaktiv, avvises alle brev unntatt innlegg, og meldingen sier at et varsel med frist må sendes på en annen avtalt måte. Leserollen og vedleggene til en ny sak kan heller ikke endres. Et nytt forsøk på et brev som ble lagret mens kontrakten var aktiv, får likevel den første kvitteringen, og et innlegg kan ha vedlegg."
+sted = [
+  "server/inngang.ts:kontraktInaktiv",
+  "server/kommandoer.ts:KontraktInaktiv",
+  "server/prosjekter.ts:begrensMedlem",
+]
+belegg = ["DL-U17 punkt 10"]
+tester = [
+  "server/tester/kontraktsstatus.test.ts: et gjentak av et brev som ble sendt før kontrakten ble inaktiv, får kvitteringen (#418)",
+  "server/tester/kontraktsstatus.test.ts: et vedlegg til en ny sak avvises, og innlegget kan ha vedlegg (DL-U17 punkt 10, MM-U47 E7)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3233f", "K:server/inngang.ts:kontraktInaktiv:KONTRAKT_INAKTIV"]
+
+[[regel]]
+id = "SR-19"
+regel = "Har ikke saken et leveringsmål i Catenda når brevet sendes, avvises brevet, og ingenting lagres. Leveringsmålet prøves før saksversjonen, så avsenderen får den feilen også når saken er endret i mellomtiden."
+sted = [
+  "server/kommandoer.ts:oversett",
+  "server/lager.ts:lesLeveringsmaal",
+  "server/kommandoer.ts:skrivHendelse",
+]
+belegg = ["DL-U17 punkt 9"]
+tester = ["server/tester/skive.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-20"
+regel = "Totalentreprenøren oppretter en KOE-sak og sender den første påberopelsen i én handling. Avviser kjernen påberopelsen, finnes ingen sak, ingen hendelse og ingen topic."
+sted = [
+  "server/saker.ts:opprettMedPaaberopelse",
+  "server/kommandoer.ts:opprettSakMedPaaberopelse",
+]
+belegg = ["KT-U12 beslutningsdelen", "VS-U124"]
+utfall = "med videre"
+endring = "Skjemaet og ruten tar bare påberopelsen og ett varsel. Krav og flere varsler skal kunne sendes i samme brev (VS-U124, VS-U126). For en sak som følger en avsluttet, må serveren hente varslene, forespørselen og henvisningen derfra under lesefilteret og skrive henvisningen i den gamle i samme transaksjon (VS-U146 punkt 20, OV-U151, SV-73)."
+grunn = "Avvisningen dekkes av M:S56."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+
+[[regel]]
+id = "SR-21"
+regel = "En sak kan også opprettes i løsningen med bare en tittel, uten påberopelse."
+sted = ["server/saker.ts:opprettNySak"]
+tester = ["server/tester/opprettelse.test.ts"]
+utfall = "faller"
+grunn = "KT-U12 beslutningsdelen og OV-U150 punkt 2: Saken opprettes når den første påberopelsen sendes, og ikke før. Bare en sak fra en topic opprettes uten (KT-U12 punkt 4). Se FO-47. Verken feilkode eller feilinnføring."
+
+[[regel]]
+id = "SR-22"
+regel = "Bare totalentreprenøren oppretter en KOE-sak, og bare byggherren sender en endringsordre i en EO-sak. Serveren avviser den andre siden også om kjernen skulle godta kommandoen."
+sted = [
+  "server/kommandoer.ts:opprettSak",
+  "server/kommandoer.ts:opprettSakMedPaaberopelse",
+  "server/kommandoer.ts:utstedEndringsordre",
+]
+belegg = ["KT-U12 punkt 2", "EO-U49 punkt 1"]
+tester = ["server/tester/ny_sak.test.ts: BH avvises med FEIL_PART, og ingenting skrives (KT-U12 punkt 2)"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-23"
+regel = "Varslet totalentreprenøren etter punkt 32.2 før påberopelsen, skrives dokumentet som et eget varsel i versjon 3, etter påberopelsen, i samme transaksjon. Avvises det, finnes ingen sak."
+sted = [
+  "server/saker.ts:opprettMedPaaberopelse",
+  "server/kommandoer.ts:opprettSakMedPaaberopelse",
+]
+belegg = ["VS-U146 punkt 9", "VS-U146 punkt 10"]
+utfall = "med videre"
+endring = "Dokumentet legges til uten virkning, og påberopelsen viser selv til det som varselet, med datoen. Viser den ikke til noe eldre, er den varselet (OV-U150 punkt 1, VS-U146 punkt 9). Se SV-14."
+dekning = "utenfor kjernen"
+dekker = ["M:S63"]
+
+[[regel]]
+id = "SR-24"
+regel = "Dokumentet med varselet etter punkt 32.2 må også ligge ved påberopelsen, og varselet må ha minst ett dokument."
+sted = ["src/lib/kontroll/nysak.ts:feilINySak"]
+belegg = ["OV-U150 punkt 3"]
+tester = ["server/tester/ny_sak.test.ts"]
+utfall = "med videre"
+endring = "Følger av at påberopelsen viser til dokumentet. Varselet kan også være et brev eller et dokument i en annen sak (VS-U146 punkt 10), og da legges det ikke ved på nytt i kroppen."
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-25"
+regel = "Sakstittelen er også navnet på forholdet i den første påberopelsen, så påberopelsen kan ikke ha en egen tittel. Tittelen kan ikke være tom eller begynne eller slutte med mellomrom."
+sted = ["src/lib/kontroll/nysak.ts:feilINySak", "server/saker.ts:opprettMedPaaberopelse"]
+belegg = ["LV-U43"]
+tester = ["server/tester/ny_sak.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-26"
+regel = "Saks-ID-en for en ny sak kommer fra skjemaet, fordi brevteksten bruker den. Er den brukt før, også i et annet prosjekt, avvises opprettelsen eller endringsordren."
+sted = ["server/saker.ts:opprettMedPaaberopelse", "server/saker.ts:utstedEndringsordren"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = [
+  "K:server/saker.ts:opprettMedPaaberopelse:SAK_ID_BRUKT",
+  "K:server/saker.ts:utstedEndringsordren:SAK_ID_BRUKT",
+]
+
+[[regel]]
+id = "SR-27"
+regel = "En ny sak eller endringsordre avvises når prosjektet ikke har et topic-board i Catenda."
+sted = ["server/saker.ts:opprettMedPaaberopelse", "server/kommandoer.ts:IngenTopicBoard"]
+belegg = ["KT-U12 beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "K:server/saker.ts:opprettMedPaaberopelse:INGEN_TOPIC_BOARD",
+  "K:server/saker.ts:opprettNySak:INGEN_TOPIC_BOARD",
+  "K:server/saker.ts:utstedEndringsordren:INGEN_TOPIC_BOARD",
+]
+
+[[regel]]
+id = "SR-28"
+regel = "En påberopelse som bestrider en post eller et avslag i en endringsordre, må vurderes mot endringsordren. Serveren gir ikke kjernen endringsordren, så påberopelsen avvises alltid, og henvisningen i EO-saken skrives ikke."
+sted = [
+  "server/saker.ts:opprettMedPaaberopelse",
+  "kjerne/kommandoer/bestridelse.ts:bestridelsen",
+]
+belegg = ["EO-U55", "EO-U75", "EO-U76", "EO-U49 punkt 35", "EO-U49 punkt 38"]
+utfall = "med videre"
+endring = "Serveren må lese og låse EO-saken og sakene som bestrider utsagn i den, i skrivetransaksjonen, gi dem til kjernen og skrive henvisningen i EO-saken. To samtidige bestridelser av samme post må gi én avvisning (SV-74)."
+grunn = "Feil i dag: Totalentreprenøren kan ikke bestride en endringsordre gjennom serveren (ENDRINGSORDREN_FINNES_IKKE). Verken feilkode eller feilinnføring i serveren."
+dekning = "utenfor kjernen"
+tema = ["bestridelse og fradrag", "flere saker"]
+
+[[regel]]
+id = "SR-29"
+regel = "Byggherren sender en endringsordre i en ny EO-sak med en henvisning i hver KOE-sak den omfatter, i én transaksjon. Er en av sakene endret siden byggherren leste den, eller finnes den ikke i prosjektet, sendes ingenting."
+sted = ["server/saker.ts:utstedEndringsordren", "server/kommandoer.ts:utstedEndringsordre"]
+belegg = ["EO-U49 punkt 1", "EO-U49 punkt 5", "EO-U49 punkt 6", "OV-U150 punkt 7"]
+utfall = "med videre"
+endring = "Skjemaet og ruten må også ta imot endringsordren på papir, med datoen den ble sendt og dagene for hver frist, uten brevtekst og levering (OV-U150 punkt 7, EO-U77 punkt 1, SV-45)."
+grunn = "Feil i dag: Serveren gir ikke kjernen endringsordrene de omfattede sakene bestrider utsagn i, så en endringsordre som skal gjøre opp en bestridt post, kan ikke sendes (SV-74, EO-U49 punkt 39)."
+dekning = "utenfor kjernen"
+tema = ["flere saker", "papirordre", "bestridelse og fradrag"]
+dekker = ["M:S2999b"]
+
+[[regel]]
+id = "SR-30"
+regel = "En KOE-sak kan bare inngå i én endringsordre. Sendes to samtidig, avvises den siste, og meldingen sier hvilken sak og hvilken endringsordre det gjelder."
+sted = ["server/saker.ts:sakenSomAltInngaar", "server/kommandoer.ts:oversett"]
+belegg = ["EO-U49 punkt 7"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["flere saker", "papirordre"]
+dekker = ["K:server/saker.ts:utstedEndringsordren:INNGAAR_ALLEREDE_I_ENDRINGSORDRE"]
+
+[[regel]]
+id = "SR-31"
+regel = "Versjonene i kroppen må gjelde nøyaktig de sakene endringsordren omfatter."
+sted = ["server/saker.ts:utstedEndringsordren", "server/saker.ts:versjonene"]
+belegg = ["EO-U49"]
+tester = ["server/tester/endringsordre.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring. EO-U49 har samlet EO-U25."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+
+[[regel]]
+id = "SR-32"
+regel = "Saken får koden og det neste løpenummeret for koden i prosjektet når det første brevet fra løsningen sendes. Noe som bare er lagt til, gir ingen kode."
+sted = ["server/kommandoer.ts:loepenummerFor", "server/kommandoer.ts:lesSakskode"]
+belegg = ["LV-U88 punkt 7", "LV-U88 beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S70"]
+
+[[regel]]
+id = "SR-33"
+regel = "Har en annen sak fått nummeret før brevet sendes, sendes ikke brevet. Avsenderen må se over brevet med det nye nummeret og godkjenne det på nytt."
+sted = ["server/saker.ts:skriveavvisning"]
+belegg = ["LV-U88 punkt 4"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["K:server/saker.ts:skriveavvisning:LOEPENUMMER_TATT"]
+
+[[regel]]
+id = "SR-34"
+regel = "Brevkontrollen viser nummeret saken har eller vil få, og om det er tildelt. For en ny sak er koden KOE for totalentreprenøren og EO for byggherren."
+sted = ["server/saker.ts:visSakskode", "server/saker.ts:visSakskodeForNySak"]
+belegg = ["LV-U88 punkt 7", "LV-U88 designdelen", "EO-U49 punkt 1"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S76", "M:S77", "M:S2996d"]
+
+[[regel]]
+id = "SR-35"
+regel = "Siden for saken og sakslisten viser koden først når saken har fått den. Bare den som kan sende i prosjektet, får vite at en sak uten kode vil få et foreslått nummer."
+sted = ["server/saker.ts:sakssvar", "server/saksliste.ts:sakslinje"]
+belegg = ["LV-U88 beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S71", "M:S154"]
+
+[[regel]]
+id = "SR-36"
+regel = "Mangler prosjektet kontraktsforkortelsen, sendes ikke brevet, fordi det ikke kan merkes."
+sted = ["server/saker.ts:skriveavvisning"]
+belegg = ["LV-U88 punkt 7", "LV-U88 punkt 8"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["K:server/saker.ts:skriveavvisning:KONTRAKTSFORKORTELSE_MANGLER"]
+
+[[regel]]
+id = "SR-37"
+regel = "Brevhodet har opplysningene om avsenderen fra prosjektinnstillingene, motpartens representant og organisasjon som mottaker, og kopilista for avsenderens side."
+sted = ["server/lager.ts:lesBrevgrunnlag"]
+belegg = ["LV-U88 punkt 2", "LV-U88 beslutningsdelen", "LV-U103", "LV-U104"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S187", "M:S2937a", "M:S2937b"]
+
+[[regel]]
+id = "SR-38"
+regel = "Opplysningene i brevhodet er låst til brevet er lagret, så en samtidig endring gjelder først for neste brev."
+sted = ["server/lager.ts:lesBrevgrunnlag"]
+belegg = ["LV-U88 punkt 3", "LV-U88 punkt 5", "LV-U113"]
+tester = ["server/tester/brevhode.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-39"
+regel = "Prosjektet gir navnene på partene og kontraktsforkortelsen til visningen, for hvert medlem."
+sted = ["server/prosjekter.ts:prosjektet"]
+belegg = ["LV-U88 beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S54", "M:S72"]
+
+[[regel]]
+id = "SR-40"
+regel = "Siden for saken viser hvem som står bak hver hendelse, for alle som kan lese saken. Feiler oppslaget av navnet, vises identiteten, og saken kan fortsatt leses."
+sted = ["server/saker.ts:sakssvar", "server/lager.ts:lesSaken"]
+belegg = ["DL-U17 punkt 5", "CLAUDE.md sikkerhetsinvariantene"]
+tester = ["server/tester/aktornavn.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-41"
+regel = "Siden for saken viser for hvert brev om det er levert til Catenda, og om leveringen er stanset. Det samme gjelder hvert vedlegg i brevet."
+sted = ["server/lager.ts:lesOppdrag"]
+belegg = ["LV-U94", "LV-U106", "LV-U87 punkt 5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S195"]
+
+[[regel]]
+id = "SR-42"
+regel = "Kan ikke lenken til saken i Catenda lages, vises saken uten lenke."
+sted = ["server/saker.ts:catendaLenke"]
+tester = ["server/tester/sakslenke.test.ts"]
+utfall = "med videre"
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-43"
+regel = "Sakslisten har én linje per sak med det kjernen regner ut av journalen, og sier hvilken endringsordre saken inngår i. Ingenting i lista er lagret som en oppsummering."
+sted = ["server/saksliste.ts:sakslinje"]
+belegg = ["MM-U45 punkt 12", "EO-U49", "CLAUDE.md domenekjernen"]
+tester = ["server/tester/sakslinje.test.ts"]
+utfall = "med videre"
+endring = "Sier et dokument at noe er varslet, krevd eller besvart, viser linja dokumentet og ikke «Ikke krevd» (OV-U150 punkt 4). Se SV-15."
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-44"
+regel = "Dagmulkten per dag er promillen av kontraktssummen for en overtakelsesfrist, og av verdien av delen for en delfrist. Er minstebeløpet høyere, gjelder det."
+sted = ["server/kontraktsfrister.ts:regnSats", "server/kontraktsfrister.ts:fristtabell"]
+belegg = ["GFK-U29 punkt 4", "NS 8407 punkt 40.3"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fristberegning", "fullmakt"]
+dekker = ["M:S101", "M:S102"]
+
+[[regel]]
+id = "SR-45"
+regel = "Et avtalt fast beløp per dag gjelder i stedet for promillen og minstebeløpet."
+sted = ["server/kontraktsfrister.ts:regnSats"]
+belegg = ["GFK-U29 punkt 4"]
+tester = ["server/tester/kontraktsfrister.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+
+[[regel]]
+id = "SR-46"
+regel = "Er satsen en promille og kontraktssummen eller verdien av delen mangler, kan dagmulkten ikke regnes. Minstebeløpet eller kontraktssummen brukes ikke i stedet."
+sted = ["server/kontraktsfrister.ts:regnSats"]
+belegg = ["GFK-U29 punkt 9"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fristberegning", "fullmakt"]
+dekker = ["M:S3248e"]
+
+[[regel]]
+id = "SR-47"
+regel = "En frist som ikke er dagmulktbelagt, har ingen sats, uansett hva som er registrert for typen."
+sted = ["server/kontraktsfrister.ts:fristtabell"]
+belegg = ["GFK-U29 punkt 9"]
+tester = ["server/tester/kontraktsfrister.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring for selve satsen. M:S111 gjelder verdien i fullmakten."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+
+[[regel]]
+id = "SR-48"
+regel = "Promillen av beløpet rundes til nærmeste øre, og et halvt øre rundes opp. Promillen brukes med høyst fire desimaler. Avrundingen skjer før beløpet sammenliknes med minstebeløpet."
+sted = ["server/kontraktsfrister.ts:promilleAv", "server/kontraktsfrister.ts:regnSats"]
+tester = ["server/tester/kontraktsfrister.test.ts"]
+utfall = "med videre"
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+
+[[regel]]
+id = "SR-49"
+regel = "Fristtabellen viser hver frist med datoen fra kontrakten, forlengelsene i sakene og datoen etter dem. Datoen regnes i dag med dagene partene er enige om, og dagene i en endringsordre som ikke gjengir en enighet, holdes utenfor."
+sted = [
+  "server/kontraktsfrister.ts:fristtabellsvar",
+  "kjerne/spor/frist/visning.ts:fristtabellsvaret",
+]
+belegg = ["EO-U77 punkt 1", "EO-U77 punkt 2", "OV-U150 punkt 7"]
+utfall = "med videre"
+endring = "Datoen regnes bare med dagene i endringsordrer som er sendt, også på papir, og ikke med en post en senere endringsordre har erstattet (EO-U59 regel 1). Alle andre godkjente dager vises for seg, også når det er sammenfall om dem (EO-U77 punkt 2). Se SV-12 og FO-17."
+dekning = "utenfor kjernen"
+tema = ["fristberegning", "papirordre", "flere saker"]
+
+[[regel]]
+id = "SR-50"
+regel = "Fristtabellen for kontrakten kan leses av begge parter og av leserollen, og ikke av andre medlemmer."
+sted = ["server/kontraktsfrister.ts:KONTRAKTSFRISTRUTER"]
+belegg = ["GFK-U29 punkt 5", "DL-U17 punkt 1"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+dekker = ["M:S114"]
+
+[[regel]]
+id = "SR-51"
+regel = "Forlengelsene kjernen finner i alle sakene i prosjektet, brukes både i fristtabellen og i fullmakten. For fullmakten holdes saken svaret gjelder, utenfor."
+sted = ["server/forlengelser.ts:lesForlengelsene"]
+belegg = ["GFK-U29 punkt 7", "EO-U77 punkt 4"]
+utfall = "med videre"
+endring = "Lista deles i to: dagene i sendte endringsordrer for datoen, og de godkjente dagene for fullmakten (EO-U77 punkt 1 og 4). Se FO-18."
+dekning = "utenfor kjernen"
+tema = ["fristberegning", "fullmakt", "flere saker"]
+dekker = ["M:S2999c"]
+
+[[regel]]
+id = "SR-52"
+regel = "En sak kjernen ikke forstår eller ikke har skrevet, hoppes ikke over når fristene regnes. Den nevnes, og datoen etter forlengelsene er da ukjent."
+sted = ["server/forlengelser.ts:lesForlengelsene", "server/fullmakt.ts:fristgrunnlaget"]
+belegg = ["MM-U43 punkt 1"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fristberegning", "flere saker"]
+dekker = ["M:S118"]
+
+[[regel]]
+id = "SR-53"
+regel = "Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien i svaret. Et spor som ikke besvares, teller med totalentreprenørens krav, men bare når brevet godkjenner forholdet. Kravet teller da fullt ut, også når byggherren har svart på det i et tidligere brev."
+sted = ["server/fullmakt.ts:fullmaktsverdi", "server/fullmakt.ts:kravverdi"]
+belegg = ["GFK-U29 punkt 2", "GFK-U40", "GFK-U41"]
+tester = [
+  "server/tester/fullmakt.test.ts: godkjent forhold uten svar på kravsporene har verdien i TEs krav, hverdagene ganget med satsen", "server/tester/fullmakt.test.ts: svar bare på vederlag tar ikke med fristkravet",
+]
+utfall = "med videre"
+grunn = "Feil i dag: Et ubesvart krav uten fast beløp regnes som 0 kr når brevet bare godkjenner forholdet (SV-59). Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "godkjenning"]
+
+[[regel]]
+id = "SR-54"
+regel = "Verdien av å avslå forholdet eller frafalle pålegget er 0."
+sted = ["server/fullmakt.ts:fullmaktsverdi"]
+belegg = ["GFK-U29 punkt 1"]
+tester = ["server/tester/fullmakt.test.ts: avslått forhold er 0"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fullmakt"]
+
+[[regel]]
+id = "SR-55"
+regel = "Et krav som er trukket eller falt bort, har verdien 0 kr. Et krav som ikke er sendt, kan ikke verdsettes."
+sted = ["server/fullmakt.ts:kravverdi"]
+belegg = ["GFK-U29 punkt 2", "OV-U151"]
+tester = ["server/tester/fullmakt.test.ts: et krav som ikke er sendt, kan ikke verdsettes, og det verdsatte er gulvet"]
+utfall = "med videre"
+endring = "Bortfallet følger de nye reglene for en avsluttet sak (VS-U146 punkt 20). I en avsluttet sak kan byggherren ikke svare, så verdien regnes ikke der."
+grunn = "SV-59 kaller det en feil at et trukket fristkrav gir 0 kr. GFK-U29 punkt 2 sier at et trukket krav er 0, så det er ikke ført som feil her. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fullmakt"]
+
+[[regel]]
+id = "SR-56"
+regel = "Hovedstandpunktet og det subsidiære summeres hver for seg over vederlaget og fristen i hele brevet, og det høyeste gjelder. De legges ikke sammen. Har en del av svaret ikke noe subsidiært tall, teller hovedstandpunktet for den i begge summene. Et tilfelle mellom det første og det siste regnes ikke med."
+sted = ["server/fullmakt.ts:fullmaktsverdi"]
+belegg = ["GFK-U29 punkt 1", "GFK-U29 punkt 3", "GFK-U29 punkt 1 og 3", "GFK-U4"]
+tester = [
+  "server/tester/fullmakt.test.ts: hovedstandpunktet og det subsidiære legges ikke sammen; det største gjelder",
+]
+utfall = "med videre"
+grunn = "GFK-06 24.09 er samlet i GFK-U29. De to merknadene i SV-59 står i radene om kravet som ikke er besvart, og kravet som er trukket."
+dekning = "utenfor kjernen"
+tema = ["fullmakt"]
+
+[[regel]]
+id = "SR-57"
+regel = "Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises hovedstandpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest."
+sted = ["server/fullmakt.ts:fullmaktsverdi"]
+belegg = ["GFK-U29 punkt 9", "GFK-U29 designdelen", "GFK-U4"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fullmakt"]
+dekker = ["M:S119", "M:S120"]
+
+[[regel]]
+id = "SR-58"
+regel = "Kan noe i et av standpunktene ikke verdsettes, er verdien av brevet ukjent, og godkjenneren må ha ubegrenset fullmakt. Det som kan verdsettes, vises som et minstebeløp."
+sted = ["server/fullmakt.ts:fullmaktsverdi"]
+belegg = ["GFK-U34 punkt 1", "GFK-U29 punkt 9"]
+tester = [
+  "server/tester/fullmakt.test.ts: et krav som ikke er sendt, kan ikke verdsettes, og det verdsatte er gulvet",
+]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "godkjenning"]
+
+[[regel]]
+id = "SR-59"
+regel = "Verdien av dagene for en frist er satsen ganger hverdagene i forlengelsen. Søndager, helligdager og høytidsdager regnes ikke med. Gjelder kravet flere frister, verdsettes hver for seg, og summen gjelder."
+sted = ["server/fullmakt.ts:fristverdi"]
+belegg = ["GFK-U29 punkt 3", "GFK-U29 punkt 6", "GFK-U29 punkt 7", "NS 8407 punkt 40.3"]
+utfall = "med videre"
+grunn = "GFK-U29 punkt 7 sier også at kalenderdagene brukes når satsen er kjent, men datoen ikke er registrert. Det skjer ikke i dag, fordi hver frist må ha en dato."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "fristberegning"]
+dekker = ["M:S109"]
+
+[[regel]]
+id = "SR-60"
+regel = "Dager for en frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller har ukjent dato, kan ikke verdsettes. Gjelder flere av grunnene, vises den første i denne rekkefølgen. 0 dager har alltid verdien 0 kr. En frist som ikke kan verdsettes, vises uten hverdager, sats og verdi, også når noen av dem er kjent, og med grunnen."
+sted = ["server/fullmakt.ts:fristverdi"]
+belegg = ["GFK-U29 punkt 9", "VS-U88", "MM-U43 punkt 1", "GFK-U3", "GFK-U20", "KA-U79"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "fristberegning"]
+dekker = ["M:S111"]
+
+[[regel]]
+id = "SR-61"
+regel = "Hverdagene telles fra datoen fristen har etter dagene som er avtalt eller godkjent i de andre sakene i kontrakten, også før endringsordren er sendt."
+sted = ["server/fullmakt.ts:fristgrunnlaget", "server/fullmakt.ts:lesFristgrunnlaget"]
+belegg = ["EO-U77 punkt 4", "GFK-U29 punkt 7", "GFK-U29 punkt 8"]
+tester = ["server/tester/fullmakt.test.ts"]
+utfall = "med videre"
+grunn = "Feil i dag: Dagene i en post en senere endringsordre har erstattet, telles i tillegg til dagene i den nye (SV-58, FR-53, EO-U59 regel 1)."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "fristberegning", "flere saker"]
+
+[[regel]]
+id = "SR-62"
+regel = "Enigheten i en sak teller i datoen, men ikke for fullmakten, når endringsordren som omfatter saken, ikke gjengir den."
+sted = [
+  "server/fullmakt.ts:fristgrunnlaget",
+  "kjerne/spor/frist/utledning.ts:forlengelseneISaken",
+]
+belegg = ["EO-U50"]
+utfall = "faller"
+grunn = "EO-U77 punkt 1: Bare en endringsordre som er sendt, flytter datoen. Leddet om fullmakten står (EO-U50), se FT-89."
+tema = ["fullmakt", "fristberegning"]
+
+[[regel]]
+id = "SR-63"
+regel = "Godkjenner byggherren regningsarbeid eller justerte enhetspriser, har kravposten verdien 0 kr for fullmakten, fordi svaret ikke har noe beløp. Det samme gjelder en kravpost der byggherren ikke godtar tilbudet. De andre kravpostene i brevet teller som før."
+sted = ["server/fullmakt.ts:fullmaktsverdi"]
+belegg = ["GFK-U36", "VS-U148", "KA-U72", "OV-U73"]
+tester = ["server/tester/fullmakt.test.ts: et ubesvart krav har summen av kravpostene", "server/tester/fullmakt.test.ts: svaret per kravpost har summen av postene, og en kravpost der tilbudet ikke er akseptert, regnes ikke med (KA-U72, OV-U73)"]
+utfall = "med videre"
+endring = "Byggherren oppgir et anslag over 0 kr for hver slik kravpost, som godkjenneren ser og bekrefter, og som ikke vises for totalentreprenøren. Uten anslag må godkjenneren ha ubegrenset fullmakt (GFK-U36). Det gjelder også når byggherren ikke godtar tilbudet og selv mener enhetspriser eller regningsarbeid. Krever byggherren tilbud, eller godtas oppgjørsformen bare subsidiært, gjelder det ikke."
+grunn = "Feil i dag: Verdien blir 0 kr og ikke ukjent (SV-51)."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "godkjenning"]
+
+[[regel]]
+id = "SR-64"
+regel = "Verdien regnes i hele øre, rundet på samme måte som beløpene ellers."
+sted = ["server/fullmakt.ts:oere"]
+tester = [
+  "server/tester/fullmakt.test.ts: verdien regnes i hele øre som reglene regner beløp, ikke som flyttallet",
+]
+utfall = "med videre"
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fullmakt"]
+
+[[regel]]
+id = "SR-65"
+regel = "Fristgrunnlaget for fullmakten leses når saksbehandleren lager pakken, ikke når godkjenneren åpner den, fordi godkjenneren ikke kan lese de andre sakene."
+sted = ["server/fullmakt.ts:lesFristgrunnlaget", "server/godkjenning.ts:lagPakke"]
+belegg = ["GFK-U34 punkt 1"]
+utfall = "med videre"
+grunn = "Ingen inngang lager pakken ennå (#818). Begrunnelsen bygger på GFK-U9, se raden om tilgangen til godkjenneren. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "godkjenning"]
+
+[[regel]]
+id = "SR-66"
+regel = "Byggherrens saksbehandler lager en pakke med svarene i ett brev, brevteksten og verdien, og velger godkjenneren. Godkjenneren er en annen enn saksbehandleren og er medlem av prosjektet uten leserolle."
+sted = ["server/godkjenning.ts:lagPakke", "database/objekter/koe_api.lag_godkjenningspakke.sql"]
+belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 3", "GFK-U34 punkt 1–4"]
+tester = ["server/tester/godkjenning.test.ts"]
+utfall = "med videre"
+endring = "Alle svar og endringsordrer fra byggherren går til en godkjenner, også et avslag og et svar med ukjent verdi. En saksbehandler med ubegrenset fullmakt kan heller ikke sende alene. Ny inngang for pakken (#818). Godkjenneren må være i et kontraktsteam på byggherrens side (GFK-U34 punkt 3). Totalentreprenøren skal også kunne velge en godkjenner for brevene sine (GFK-U47)."
+grunn = "Feil i dag: Verken serveren eller basen prøver at den valgte godkjenneren er i byggherrens team. Ingen inngang lager pakken, så byggherrens svar og endringsordrer sendes uten godkjenning."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt"]
+
+[[regel]]
+id = "SR-67"
+regel = "Et team kan bare ha én åpen pakke i en sak."
+sted = [
+  "server/godkjenning.ts:PakkeAvsluttet",
+  "database/objekter/koe_api.lag_godkjenningspakke.sql",
+]
+belegg = ["GFK-U40"]
+utfall = "med videre"
+endring = "Flere brev kan vente når de ikke svarer på det samme. Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev som venter (GFK-U40)."
+grunn = "Feil i dag: Basen avviser et nytt brev også når det svarer på noe annet (SV-60)."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+
+[[regel]]
+id = "SR-68"
+regel = "En ny pakke kan bare erstatte en som er returnert eller trukket i samme sak og av samme team, og en pakke kan bare erstattes én gang."
+sted = [
+  "server/godkjenning.ts:PakkeAvsluttet",
+  "database/objekter/koe_api.lag_godkjenningspakke.sql",
+]
+belegg = ["GFK-U34 punkt 1"]
+tester = ["server/tester/godkjenning.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+
+[[regel]]
+id = "SR-69"
+regel = "Godkjenneren kan godkjenne eller returnere pakken, med en begrunnelse på høyst 4000 tegn. Begrunnelsen er frivillig, og en tom begrunnelse lagres som ingen begrunnelse. Bare teamet som laget pakken, kan trekke den."
+sted = ["server/godkjenner.ts:registrer", "server/godkjenning.ts:registrerHandling"]
+belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 4"]
+utfall = "med videre"
+endring = "Godkjenneren skal bekrefte at de har fullmakt til verdien, og uten bekreftelsen kan svaret ikke sendes (GFK-U34 punkt 4). Kroppen har ikke bekreftelsen i dag."
+grunn = "Lengden på begrunnelsen er en teknisk regel. Godkjenningen sender ikke brevet ennå (GFK-U7, #818)."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt"]
+dekker = ["K:server/godkjenner.ts:registrer:PAKKE_VENTER_IKKE"]
+
+[[regel]]
+id = "SR-70"
+regel = "En pakke som er godkjent, returnert eller trukket, tar ikke imot flere handlinger, og godkjenneren får vite at den ikke lenger er åpen."
+sted = ["server/godkjenner.ts:registrer"]
+belegg = ["GFK-U34 punkt 1"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["K:server/godkjenner.ts:lukket:PAKKE_LUKKET"]
+
+[[regel]]
+id = "SR-71"
+regel = "Pakken kan ha flere steg, og venter på godkjenneren i det første steget uten en godkjenning. Den er godkjent når alle stegene er det."
+sted = ["server/godkjenning.ts:ventendeGodkjenner", "server/godkjenning.ts:erGodkjent"]
+belegg = ["GFK-U34"]
+tester = ["server/tester/godkjenning.test.ts"]
+utfall = "faller"
+grunn = "GFK-U34 E1 fjernet kjeden: Én godkjenner godkjenner brevet. Basen lager alt bare ett steg. Verken feilkode eller feilinnføring."
+tema = ["godkjenning"]
+
+[[regel]]
+id = "SR-72"
+regel = "Sender godkjenneren den samme handlingen på nytt med den samme begrunnelsen, også samtidig, får de svar om at den er lagret. En annen handling eller begrunnelse enn den lagrede får svar om at pakken er lukket."
+sted = ["server/godkjenner.ts:registrer"]
+belegg = ["KT-U5", "#3389"]
+utfall = "med videre"
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["M:S239", "M:S240", "M:S241", "K:server/godkjenner.ts:registrer:UTFALL_USIKKERT"]
+
+[[regel]]
+id = "SR-73"
+regel = "Er godkjenneren ikke lenger medlem av prosjektet, kan de verken godkjenne eller returnere. Teamet må trekke pakken og lage en ny. En godkjenning som alt er gitt, står."
+sted = ["server/godkjenner.ts:registrer", "server/godkjenning.ts:IkkeLengerMedlem"]
+belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["K:server/godkjenner.ts:registrer:IKKE_LENGER_MEDLEM"]
+
+[[regel]]
+id = "SR-74"
+regel = "Godkjenneren når saken, brevene og vedleggene gjennom pakken, også uten medlemskap, bare mens pakken er åpen. Etterpå ser de bare sine egne handlinger, og aldri interne notater."
+sted = [
+  "server/godkjenner.ts:forGodkjenneren",
+  "server/godkjenner.ts:iSaken",
+  "server/autorisasjon.ts:krevGodkjennertilgang",
+]
+belegg = ["GFK-U9", "GFK-U34 E3"]
+utfall = "med videre"
+endring = "Leddet «også uten medlemskap» faller: Godkjenneren er medlem av et kontraktsteam på byggherrens side (GFK-U34 E3)."
+grunn = "Vedtaksregisteret viser fortsatt GFK-U9 som gjeldende, og DL-U17 punkt 1 og CLAUDE.md viser til den. Det bør rettes der."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["M:S123", "M:S129", "K:server/godkjenner.ts:ingenPakke:PAKKE_FINNES_IKKE"]
+
+[[regel]]
+id = "SR-75"
+regel = "Den som er med i et team for totalentreprenøren i prosjektet, kan ikke godkjenne for byggherren, heller ikke med leserolle. Er det ukjent om de er med i et slikt team, slipper de ikke inn."
+sted = ["server/autorisasjon.ts:hindringForGodkjenner", "server/teamliste.ts:teamtilhoerighet"]
+belegg = ["GFK-U34 punkt 3", "DL-U21 punkt 2"]
+utfall = "med videre"
+endring = "Totalentreprenøren får også en godkjenner (GFK-U47). Sperren må da gjelde pakkene fra byggherren, ikke alle."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["M:S121", "M:S3282o"]
+
+[[regel]]
+id = "SR-76"
+regel = "Godkjenneren kan bare åpne en pakke i et prosjekt som er registrert og aktivt."
+sted = ["server/autorisasjon.ts:hindringForGodkjenner"]
+belegg = ["DL-U17 punkt 10", "CLAUDE.md sikkerhetsinvariantene"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["M:S122"]
+
+[[regel]]
+id = "SR-77"
+regel = "Medlemslista hentes på nytt før godkjenneren slipper inn, når den er for gammel, fordi godkjenneren må være medlem når pakken godkjennes."
+sted = ["server/autorisasjon.ts:hindringForGodkjenner"]
+belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["M:S3282q"]
+
+[[regel]]
+id = "SR-78"
+regel = "Lista over pakkene som venter, viser bare åpne pakker der brukeren er godkjenneren, på tvers av prosjektene. Pakkene i et prosjekt der brukeren er i totalentreprenørens team, er ikke med."
+sted = ["server/godkjenner.ts:visVentendePakker", "server/godkjenning.ts:lesVentendePakker"]
+belegg = ["GFK-U34 punkt 3", ".claude/rules/tilgang.md"]
+utfall = "med videre"
+endring = "Pakkene fra totalentreprenøren må vises for godkjenneren på den siden (GFK-U47)."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["M:S131"]
+
+[[regel]]
+id = "SR-79"
+regel = "Kan ikke teamene i ett prosjekt avklares, vises pakkene i de andre prosjektene, og svaret sier at lista ikke er fullstendig."
+sted = ["server/godkjenner.ts:visVentendePakker"]
+belegg = ["DL-U21 punkt 2"]
+tester = ["server/tester/godkjenner.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+
+[[regel]]
+id = "SR-80"
+regel = "Rapporten for prosjektet, også Excel-fila, kan leses av begge parter og leserollen, og begge parter får de samme tallene."
+sted = ["server/rapport.ts:RAPPORTRUTER"]
+belegg = ["DL-U17 punkt 1"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3099a"]
+
+[[regel]]
+id = "SR-81"
+regel = "Rapporten viser et ukjent beløp eller antall dager som ukjent, aldri som 0. Det gjelder både kravet, svaret og enigheten."
+sted = ["server/rapportark.ts:vederlagsraden", "server/rapportark.ts:fristlaget"]
+belegg = ["MM-U45 punkt 2"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3099c", "M:S3099d"]
+
+[[regel]]
+id = "SR-82"
+regel = "Har byggherren ikke svart på kravet som står, viser rapporten «Svar ikke registrert», med datoen kravet ble sendt og antall dager siden. Svaret på en tidligere versjon er ikke med."
+sted = ["server/rapportark.ts:rapportark"]
+belegg = ["MM-U73"]
+utfall = "med videre"
+endring = "Sier et dokument at byggherren har svart, viser rapporten dokumentet. Kravet er fortsatt ubesvart i tallene (OV-U150 punkt 4). Se SV-16."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-83"
+regel = "En post i en endringsordre som en senere post har erstattet, telles ikke i summen, men vises med hvilken post som erstattet den."
+sted = ["server/rapportark.ts:rapportark"]
+belegg = ["EO-U59", "EO-U61"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["bestridelse og fradrag"]
+dekker = ["M:S3099e"]
+
+[[regel]]
+id = "SR-84"
+regel = "Tillegget når flere poster erstatter en tidligere samlet, står bare ved én av dem, og de andre viser hvor det står."
+sted = ["server/rapportark.ts:tilleggscellen"]
+belegg = ["EO-U61"]
+tester = ["server/tester/rapportark.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["bestridelse og fradrag"]
+
+[[regel]]
+id = "SR-85"
+regel = "Fristene i kravet, svaret og enigheten kobles med ID-en og ikke navnet, så en frist som har fått nytt navn, står på én rad med det siste navnet og det gamle nevnt."
+sted = ["server/rapportark.ts:fristradene"]
+belegg = ["VS-U88"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+dekker = ["M:S3099h", "M:S3099i"]
+
+[[regel]]
+id = "SR-86"
+regel = "En frist som ikke lenger er med i kravet, vises for seg, er ikke med i summene og står ikke med «Svar ikke registrert»."
+sted = ["server/rapportark.ts:fristradene"]
+belegg = ["MM-U45 punkt 8", "MM-U73"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3099j"]
+
+[[regel]]
+id = "SR-87"
+regel = "Har partene oppgitt ulik dato for når kravet ble sendt, viser rapporten begge datoene med parten som oppga dem."
+sted = ["server/rapportark.ts:sendt"]
+belegg = ["OV-U150 punkt 1"]
+utfall = "faller"
+grunn = "OV-U150 punkt 1: Et krav lagt til er bare et dokument, så kravet i utfallet er alltid et brev med én dato. Ulike datoer for et dokument vises ved dokumentet (SV-69). Verken feilkode eller feilinnføring."
+
+[[regel]]
+id = "SR-88"
+regel = "Rapporten sier når tallene er regnet ut og med hvilken versjon av reglene, og veiledningen forklarer hver sum."
+sted = ["server/rapportark.ts:rapportark", "src/lib/kontroll/rapportsvaret.ts:rapportsvaret"]
+belegg = ["MM-U45", "B-10"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3099g"]
+
+[[regel]]
+id = "SR-89"
+regel = "En sak kjernen ikke forstår, står i rapporten med koden og tittelen, uten tall, og er ikke med i summene."
+sted = ["server/rapportark.ts:rapportark"]
+belegg = ["MM-U45 punkt 11"]
+tester = ["server/tester/rapportark.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-90"
+regel = "Hver inngang står i et register med prosjektrollen og kontraktsrollen den krever, eller en skriftlig begrunnelse for unntaket. En sti som ikke står der, finnes ikke."
+sted = ["server/app.ts:RUTER", "server/rutetyper.ts:Rute"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S115", "K:server/app.ts:lagServer:NOT_FOUND"]
+
+[[regel]]
+id = "SR-91"
+regel = "Alle innganger krever innlogging, unntatt innloggingen selv og webhooken. Kan ikke sesjonen leses, får brukeren vite at innloggingen er utilgjengelig."
+sted = ["server/autorisasjon.ts:krevSesjon"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["K:server/autorisasjon.ts:krevSesjon:AUTH_UNAVAILABLE"]
+
+[[regel]]
+id = "SR-92"
+regel = "En handling uten riktig CSRF-token avvises, og kontrollen skjer inne i autentiseringen. En utlogget bruker får vite at de må logge inn."
+sted = ["server/autorisasjon.ts:krevSesjon"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S2"]
+
+[[regel]]
+id = "SR-93"
+regel = "Prosjektet må oppgis i hodet på hver forespørsel. Mangler det, er prosjektet ukjent, og brukeren har ingen tilgang. Det finnes ikke noe standardprosjekt."
+sted = ["server/autorisasjon.ts:prosjektFraHodet"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene"]
+tester = ["server/tester/autorisasjon.test.ts: uten X-Project-ID er prosjektet ukjent og gir 403"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-94"
+regel = "Prosjektet i stien og i kroppen må være det samme som prosjektet i hodet."
+sted = ["server/autorisasjon.ts:krevProsjekttilgang"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S12"]
+
+[[regel]]
+id = "SR-95"
+regel = "Hver sak forespørselen viser til, i stien, i kroppen eller i en endringsordre, må være i prosjektet. Ellers er svaret «ingen tilgang», før kontraktsrollen avgjøres."
+sted = ["server/autorisasjon.ts:krevProsjekttilgang", "server/autorisasjon.ts:sakerDetVisesTil"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene", ".claude/rules/tilgang.md"]
+utfall = "med videre"
+endring = "Nøkkelen for et varsel i en annen sak, og for saken en ny sak følger etter, må være med, ellers prøves ikke prosjektgrensen for den saken (VS-U146 punkt 10 og 20). Det samme gjelder EO-saken en påberopelse bestrider (EO-U55). Se SV-17."
+dekning = "utenfor kjernen"
+tema = ["flere saker", "bestridelse og fradrag"]
+dekker = ["M:S3", "M:S2999a"]
+
+[[regel]]
+id = "SR-96"
+regel = "En henvisning til en sak eller en kropp med feil form avvises som ugyldig, men først etter at medlemskapet er bekreftet."
+sted = ["server/autorisasjon.ts:krevProsjekttilgang", "server/app.ts:godkjennerrute"]
+belegg = [".claude/rules/tilgang.md"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S213",
+  "M:S214",
+  "M:S215",
+  "M:S216",
+  "K:server/autorisasjon.ts:ugyldigSaksreferanse:UGYLDIG_FORESPOERSEL",
+  "K:server/autorisasjon.ts:krevProsjekttilgang:UGYLDIG_FORESPOERSEL",
+  "K:server/app.ts:lagServer:UGYLDIG_FORESPOERSEL",
+]
+
+[[regel]]
+id = "SR-97"
+regel = "Brukeren må ha et aktivt medlemskap i prosjektet med høy nok rolle. Leserollen går foran rollen i Catenda og gir bare lesing."
+sted = ["server/autorisasjon.ts:krevProsjekttilgang"]
+belegg = ["DL-U17 punkt 1", "DL-U17 punkt 6"]
+tester = [
+  "server/tester/autorisasjon.test.ts: leserollen gir rollen viewer, og 403 der inngangen krever member",
+]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-98"
+regel = "Å sende brev, laste opp og lese vedlegg krever at brukeren er i et team på nøyaktig én side. Er brukeren med på begge sider eller ingen, eller mangler en av partene et registrert team, avvises handlingen."
+sted = [
+  "server/autorisasjon.ts:krevKontraktsrolle",
+  "server/autorisasjon.ts:kontraktsside",
+  "server/app.ts:tilgangOgKropp",
+]
+belegg = ["DL-U4", "DL-U17 punkt 1", "DL-U17 punkt 3"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S1",
+  "K:server/autorisasjon.ts:krevKontraktsrolle:CONTRACT_ROLE_REQUIRED",
+  "K:server/rutetyper.ts:medSide:CONTRACT_ROLE_REQUIRED",
+]
+
+[[regel]]
+id = "SR-99"
+regel = "Teamet føres på brevet bare når brukeren er i nøyaktig ett team på siden sin. Er de i flere, står brevet uten team."
+sted = ["server/autorisasjon.ts:kontraktsside"]
+belegg = ["DL-U4"]
+tester = [
+  "server/tester/autorisasjon.test.ts: med i to kontraktsteam på samme side gir siden og teamet null",
+]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-100"
+regel = "Sakene, brevene, sakslisten og rapporten kan leses av dem som er i et team for en av partene, og av medlemmer med leserolle. Andre medlemmer ser dem ikke."
+sted = ["server/autorisasjon.ts:krevLesing", "server/app.ts:tilgangOgKropp"]
+belegg = ["DL-U17 punkt 1"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S44"]
+
+[[regel]]
+id = "SR-101"
+regel = "En kropp med ukjente felt avvises, også i innganger uten prosjekt og for godkjenneren."
+sted = [
+  "server/app.ts:innloggetMedKropp",
+  "server/app.ts:sesjonsrute",
+  "server/saker.ts:opprettNySak",
+]
+belegg = ["CLAUDE.md sikkerhetsinvariantene"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S6",
+  "M:S200",
+  "M:S124",
+  "K:server/app.ts:lagServer:UGYLDIG_FORESPOERSEL",
+  "K:server/inngang.ts:ugyldig:UGYLDIG_FORESPOERSEL",
+]
+
+[[regel]]
+id = "SR-102"
+regel = "En kropp over 1 MB, med ugyldig JSON, for mange nivåer eller tegn som ikke kan lagres, avvises. Grunnen vises først etter tilgangskontrollen."
+sted = ["server/app.ts:lesKropp", "server/app.ts:kroppsfeil", "server/inngang.ts:FOR_STOR"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S10",
+  "M:S11",
+  "K:server/app.ts:lesKropp:UGYLDIG_FORESPOERSEL",
+  "K:server/inngang.ts:FOR_STOR:PAYLOAD_TOO_LARGE",
+]
+
+[[regel]]
+id = "SR-103"
+regel = "En avvist handling føres i tilgangsloggen med grunnen. Kan den ikke skrives, går grunnen til driftsloggen."
+sted = ["server/app.ts:behandle", "server/tilgangslogg.ts:loggAvvisning"]
+utfall = "med videre"
+grunn = "Teknisk regel for sikkerhetsloggen."
+dekning = "utenfor kjernen"
+dekker = ["M:S168", "K:server/app.ts:lagServer:CONTRACT_ROLE_REQUIRED"]
+
+[[regel]]
+id = "SR-104"
+regel = "Avvisninger uten innlogget bruker og uten forsøkt identitet føres høyst én gang i minuttet per grunn, med antallet som ikke ble ført. Er identiteten kjent, føres alle."
+sted = ["server/tilgangslogg.ts:slipperGjennom"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["M:S163", "M:S164"]
+
+[[regel]]
+id = "SR-105"
+regel = "Svarene fra serveren mellomlagres ikke i nettleseren og har faste sikkerhetshoder, og det samme gjelder sikkerhetshodene på filene fra nginx."
+sted = ["server/inngang.ts:svarhoder", "nginx.conf"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["M:S179", "M:S1807d", "M:S1807e"]
+
+[[regel]]
+id = "SR-106"
+regel = "Oppslaget av Catenda for driften kan ikke nås fra løsningen partene bruker."
+sted = ["server/app.ts:RUTER"]
+belegg = ["DL-U17 punkt 2"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3249h"]
+
+[[regel]]
+id = "SR-107"
+regel = "Medlemslista fra Catenda hentes på nytt når den er eldre enn 15 minutter. Grensen kan settes fra 1 til 60 minutter."
+sted = [
+  "server/autorisasjon.ts:oppdaterMedlemslisten",
+  "server/autorisasjon.ts:medlemskapsalder",
+]
+belegg = ["DL-U17 punkt 6"]
+utfall = "med videre"
+grunn = "Tallene er tekniske valg."
+dekning = "utenfor kjernen"
+dekker = ["K:server/autorisasjon.ts:ugyldigMedlemslisteoppsett:AUTH_MEMBERSHIP_MAX_AGE_SECONDS"]
+
+[[regel]]
+id = "SR-108"
+regel = "Kan ikke medlemslista hentes, brukes den lagrede for den samme koblingen, og partene kan handle som ellers. Uten en lagret liste får ingen tilgang."
+sted = ["server/autorisasjon.ts:oppdaterMedlemslisten"]
+belegg = ["DL-U17 punkt 8"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S158", "K:server/autorisasjon.ts:utilgjengelig:ACCESS_UNAVAILABLE"]
+
+[[regel]]
+id = "SR-109"
+regel = "Drift varsles når medlemslista som brukes, er eldre enn grensen som er satt, også når Catenda ikke har gitt noen feil."
+sted = ["server/autorisasjon.ts:varsleOmMedlemslistensAlder"]
+belegg = ["DL-U17 beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S155",
+  "K:server/autorisasjon.ts:ugyldigMedlemslisteoppsett:AUTH_MEMBERSHIP_ALERT_AGE_SECONDS",
+]
+
+[[regel]]
+id = "SR-110"
+regel = "Endres koblingen til Catenda-prosjektet, slipper ingen inn før en ny liste er hentet derfra. Lista hentes fra koblingen tilgangskontrollen leste, og avvises når koblingen er endret underveis."
+sted = ["server/autorisasjon.ts:oppdaterMedlemslisten"]
+belegg = ["DL-U17 punkt 9"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S161", "M:S3421a"]
+
+[[regel]]
+id = "SR-111"
+regel = "En eldre medlemsliste skriver ikke over en nyere. Ble to lister hentet samtidig, hentes lista på nytt, høyst tre ganger."
+sted = [
+  "server/medlemskap.ts:synkroniserKobling",
+  "server/autorisasjon.ts:kontraktssideUtenSesjon",
+]
+belegg = ["DL-U17 punkt 7"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S227", "M:S221"]
+
+[[regel]]
+id = "SR-112"
+regel = "Innloggingen gjør medlemskapet inaktivt i prosjekter brukeren ikke lenger er med i i Catenda. Er lista over prosjektene ufullstendig, endres ingenting, og innloggingen feiler."
+sted = [
+  "server/innlogging.ts:medlemskapVedInnlogging",
+  "server/medlemskap.ts:deaktiverVedInnlogging",
+]
+belegg = ["DL-U17 punkt 7"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3124d"]
+
+[[regel]]
+id = "SR-113"
+regel = "Er rekkefølgen mellom to lister uavklart ved innloggingen, beholdes den lagrede lista, og brukeren logges inn."
+sted = ["server/innlogging.ts:medlemskapVedInnlogging"]
+belegg = ["DL-U17 punkt 8"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S224"]
+
+[[regel]]
+id = "SR-114"
+regel = "Løsningen henter hvert femte minutt hvem som er i teamene til partene, og bruker den siste lista også når Catenda ikke svarer. Har jobben stanset, henter forespørselen lista selv."
+sted = ["server/teamliste.ts:startTeamhenting", "server/teamliste.ts:teamtilhoerighet"]
+belegg = ["DL-U21 punkt 1"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3282f"]
+
+[[regel]]
+id = "SR-115"
+regel = "Er den siste lista over teamene 72 timer gammel eller eldre, eller er den aldri hentet, vises ingenting, og ingenting kan sendes. Meldingen ber parten varsle på en annen måte når det haster."
+sted = ["server/teamliste.ts:teamtilhoerighet"]
+belegg = ["DL-U21 punkt 2"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3282a", "K:server/autorisasjon.ts:utilgjengelig:CONTRACT_ACCESS_UNAVAILABLE"]
+
+[[regel]]
+id = "SR-116"
+regel = "Står en part ikke i lista, hentes den på nytt med en gang, med svaret fra en henting som begynte etter forespørselen, men høyst hvert halve minutt per person. Det gjelder også den som lager en topic."
+sted = ["server/teamliste.ts:teamtilhoerighet"]
+belegg = ["DL-U21 punkt 1"]
+utfall = "med videre"
+grunn = "Halvminuttet er en teknisk regel."
+dekning = "utenfor kjernen"
+dekker = ["M:S3282d", "M:S3282e", "M:S3282k", "M:S3282p"]
+
+[[regel]]
+id = "SR-117"
+regel = "Står en part ikke i lista og Catenda ikke svarer, får de vite at teamet ikke kan kontrolleres, og ikke at de mangler tilgang."
+sted = ["server/teamliste.ts:teamtilhoerighet"]
+belegg = ["DL-U17 punkt 1", "DL-U21"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S45"]
+
+[[regel]]
+id = "SR-118"
+regel = "Et team Catenda ikke finner, regnes som tomt når Catenda svarer for alle de andre teamene. Ellers har teamet ikke noe svar, og den lagrede lista gjelder."
+sted = ["server/teamliste.ts:spoerCatenda"]
+belegg = ["DL-U21 punkt 1"]
+utfall = "med videre"
+grunn = "Presisert i svarene 1B og 2A i vurderingen bak DL-U21 (TL-04 og TL-15)."
+dekning = "utenfor kjernen"
+dekker = ["M:S3282b", "M:S3282c"]
+
+[[regel]]
+id = "SR-119"
+regel = "Bare én server henter lista for et prosjekt om gangen, og en henting som ikke ble lagret, prøves ikke igjen før det har gått to minutter."
+sted = ["server/teamliste.ts:hentNesteTeamliste"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["M:S3282n"]
+
+[[regel]]
+id = "SR-120"
+regel = "Brukeren ser bare prosjektene de er medlem av, og et inaktivt prosjekt står i lista som inaktivt."
+sted = ["server/prosjekter.ts:brukerensProsjekter", "server/prosjekter.ts:visProsjektet"]
+belegg = ["DL-U17 punkt 10", "DL-U17 designdelen"]
+tester = ["server/tester/prosjekter.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring for lista."
+dekning = "utenfor kjernen"
+dekker = ["K:server/prosjekter.ts:visProsjektet:NOT_FOUND"]
+
+[[regel]]
+id = "SR-121"
+regel = "Bare en administrator i prosjektet kan hente medlemslista på nytt og gi eller ta bort leserollen, og leserollen kan bare settes for et annet aktivt medlem."
+sted = ["server/prosjekter.ts:PROSJEKTRUTER", "server/prosjekter.ts:begrensMedlem"]
+belegg = ["DL-U17 punkt 1", ".claude/rules/tilgang.md"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "K:server/prosjekter.ts:IKKE_OPPDATERT:SYNC_UNAVAILABLE",
+  "K:server/prosjekter.ts:begrensMedlem:INVALID_REQUEST",
+]
+
+[[regel]]
+id = "SR-122"
+regel = "Innlogging skjer bare gjennom Catenda, og samme person har alltid én brukerrad."
+sted = ["server/innlogging.ts:catendaIdentitet", "server/innlogging.ts:medlemskapVedInnlogging"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene", ".claude/rules/tilgang.md"]
+tester = ["server/tester/identitet.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen. Kodene sier at innloggingen er utilgjengelig."
+dekning = "utenfor kjernen"
+dekker = [
+  "K:server/innlogging.ts:utilgjengelig:AUTH_UNAVAILABLE",
+  "K:server/innlogging.ts:tilbakekall:AUTH_UNAVAILABLE",
+]
+
+[[regel]]
+id = "SR-123"
+regel = "Et innloggingsforsøk kan bare brukes én gang, innen ti minutter og i nettleseren som startet det."
+sted = ["server/sesjon.ts:brukInnloggingsforsoek"]
+tester = ["server/tester/sesjon.test.ts: gir returstien én gang, til nettleseren som startet det"]
+utfall = "med videre"
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-124"
+regel = "Høyst 30 innlogginger i minuttet kan startes fra én adresse, og høyst 600 til sammen."
+sted = ["server/innlogging.ts:innloggingsgrense"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["M:S180", "K:server/innlogging.ts:loggInn:RATE_LIMITED"]
+
+[[regel]]
+id = "SR-125"
+regel = "Starter brukeren innloggingen i løsningen, prøves først en innlogging uten side fra Catenda. Bare når Catenda sier at en side må vises, følger ett vanlig forsøk. En lenke fra et annet nettsted gir alltid den vanlige innloggingen."
+sted = ["server/innlogging.ts:loggInn", "server/innlogging.ts:tilbakekall"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["M:S3271a", "M:S3271b", "M:S3271c", "M:S3271d", "M:S3271e"]
+
+[[regel]]
+id = "SR-126"
+regel = "Etter innloggingen kommer brukeren tilbake til siden de var på. Adressen må være en lokal side i løsningen, og den kontrolleres på nytt når den brukes."
+sted = ["server/innlogging.ts:tryggRetursti", "server/innlogging.ts:tilbakekall"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["M:S2978a", "M:S2978b"]
+
+[[regel]]
+id = "SR-127"
+regel = "Sesjonen varer i høyst 7 døgn og utløper etter 24 timer uten bruk. Tidene kan settes i oppsettet, men høyst 30 døgn, og tiden uten bruk kan ikke være lengre enn levetiden."
+sted = ["server/sesjon.ts:sesjonsvarighet"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = [
+  "K:server/sesjon.ts:STOERSTE_LEVETID_MINUTTER:KOE_SESJON_LEVETID_MINUTTER",
+  "K:server/sesjon.ts:STOERSTE_LEVETID_MINUTTER:KOE_SESJON_INAKTIVITET_MINUTTER",
+  "K:server/sesjon.ts:sesjonsvarighet:KOE_SESJON_LEVETID_MINUTTER",
+  "K:server/sesjon.ts:sesjonsvarighet:KOE_SESJON_INAKTIVITET_MINUTTER",
+]
+
+[[regel]]
+id = "SR-128"
+regel = "Den som laster opp eller sletter et vedlegg, må være i nøyaktig ett team på siden sin."
+sted = ["server/vedlegg.ts:lesFil", "server/vedlegg.ts:slett"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene", "DL-U4"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["K:server/vedlegg.ts:lesFil:MANGLER_TEAM", "K:server/vedlegg.ts:UTEN_TEAM:MANGLER_TEAM"]
+
+[[regel]]
+id = "SR-129"
+regel = "Et vedlegg som ikke er sendt med et brev, finnes bare for teamet som lastet det opp. Når et brev viser til det, kan begge partene lese det, men ikke de som bare har leserollen."
+sted = ["server/vedlegg.ts:vedleggISaken", "server/vedlegg.ts:VEDLEGGSRUTER"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene", ".claude/rules/tilgang.md"]
+tester = ["server/tester/vedlegg.test.ts: et ubundet vedlegg finnes ikke for BH: ikke i lista, ikke til nedlasting og ikke til sletting"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen. Håndheves av radsikkerheten."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-130"
+regel = "Et vedlegg hentes og slettes bare i saken det ligger i. Finnes det ikke der, er svaret at det ikke finnes i saken."
+sted = ["server/vedlegg.ts:vedleggsfil"]
+belegg = ["CLAUDE.md sikkerhetsinvariantene"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S132",
+  "K:server/vedlegg.ts:finnesIkke:VEDLEGG_FINNES_IKKE",
+  "K:server/vedlegg.ts:slettUtenSak:VEDLEGG_FINNES_IKKE",
+]
+
+[[regel]]
+id = "SR-131"
+regel = "Et vedlegg et brev eller dokument viser til, er del av saken og kan ikke slettes."
+sted = ["server/vedlegg.ts:slett"]
+belegg = ["LV-U87 punkt 6"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["K:server/vedlegg.ts:slett:VEDLEGG_BUNDET"]
+
+[[regel]]
+id = "SR-132"
+regel = "En fil kan være på høyst 15 MB og må ikke være tom, og den må ha et filnavn. Et filnavn som er tomt etter rensing, over 200 tegn eller har tegn brevet ikke kan vise, avvises. Rensingen tar bort stien, usynlige tegn og mellomrom for mye, og bytter andre tegn med understrek. Det må være minst én bokstav eller ett tall igjen. Det rensede navnet er det som står i brevet."
+sted = [
+  "server/vedlegg.ts:lesFil",
+  "server/vedlegg.ts:kontrollertFil",
+  "server/vedlegg.ts:rensetFilnavn",
+]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = [
+  "K:server/vedlegg.ts:lesFil:MANGLER_FILNAVN",
+  "K:server/vedlegg.ts:lesFil:FOR_STOR_FIL",
+  "K:server/vedlegg.ts:kontrollertFil:UGYLDIG_FILNAVN",
+  "K:server/vedlegg.ts:kontrollertFil:TOM_FIL",
+]
+
+[[regel]]
+id = "SR-133"
+regel = "Programmer og skript kan ikke lastes opp, og innholdet i en PDF, et bilde, et Office-dokument eller en zip-fil må stemme med filtypen i navnet. En filtype løsningen ikke kjenner, godtas når innholdet ikke er et program."
+sted = ["server/vedlegg.ts:innholdsfeil"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["K:server/vedlegg.ts:kontrollertFil:UGYLDIG_INNHOLD"]
+
+[[regel]]
+id = "SR-134"
+regel = "Er vedlegget levert, ligger filen bare i Catenda og kan ikke lastes ned fra løsningen."
+sted = ["server/vedlegg.ts:vedleggsfil"]
+belegg = ["LV-U87 beslutningsdelen"]
+utfall = "med videre"
+grunn = "Midlertidig til nedlastingen fra Catenda er bygget (#790)."
+dekning = "utenfor kjernen"
+dekker = ["K:server/vedlegg.ts:vedleggsfil:VEDLEGG_I_CATENDA"]
+
+[[regel]]
+id = "SR-135"
+regel = "Vedlegg til en sak som ikke er opprettet, kan bare lastes opp og slettes av totalentreprenøren. Byggherren avvises før filen leses."
+sted = ["server/vedlegg.ts:VEDLEGG_FOER_SAKEN", "server/app.ts:opprettelsesrute"]
+belegg = ["KT-U12 punkt 2"]
+utfall = "med videre"
+grunn = "Byggherrens vedlegg til en endringsordre på papir må ha en egen vei (OV-U150 punkt 7, SV-45)."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = ["M:S66"]
+
+[[regel]]
+id = "SR-136"
+regel = "En topic totalentreprenøren lager i Catenda, oppretter en sak med tittelen på topicen. Topicen er ikke et varsel eller krav, og kommentaren på den sier det."
+sted = ["server/hendelser.ts:behandle", "server/hendelser.ts:kommentartekst"]
+belegg = ["KT-U12 punkt 4"]
+tester = ["server/tester/hendelser.test.ts"]
+utfall = "med videre"
+endring = "Mener totalentreprenøren at topicen var varselet, legges den til som et dokument, og påberopelsen viser til den (OV-U150, endret innhold for KT-U12 punkt 4, VS-U146 punkt 10)."
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-137"
+regel = "En topic fra byggherren gir ingen sak, og topicen får en kommentar om hvorfor. Er forfatteren ukjent, uten entydig side, eller er det integrasjonen, blir den liggende uten sak. Typen og siden prøves før tittelen, så en topic fra byggherren får den kommentaren også når tittelen ikke kan vises."
+sted = ["server/hendelser.ts:behandle"]
+belegg = ["KT-U12 beslutningsdelen", "DL-U4"]
+tester = [
+  "server/tester/hendelser.test.ts",
+  "server/tester/hendelser.test.ts: #1138: en topic fra BH med tegn i tittelen gir topic_fra_bh, så siden avgjøres før tittelen",
+]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-138"
+regel = "En topic av en annen type enn krav om endringsordre gir ingen sak, og topicen får en kommentar om det."
+sted = ["server/hendelser.ts:behandle"]
+belegg = ["KT-U12 beslutningsdelen", "OV-U127"]
+tester = ["server/tester/hendelser.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-139"
+regel = "Har tittelen på topicen tegn brevet ikke kan vise, opprettes ikke saken, og kommentaren nevner tegnene. Rettes tittelen, prøves opprettelsen på nytt. Andre endringer av en topic behandles ikke. Hvert tegn nevnes med navnet eller tegnet og kodepunktet, høyst ti av dem, og så hvor mange andre det er."
+sted = ["server/hendelser.ts:behandle", "server/hendelser.ts:tegnITittelen"]
+tester = ["server/tester/hendelser.test.ts"]
+utfall = "med videre"
+grunn = "Teknisk regel (#1138). Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-140"
+regel = "En topic gir høyst én sak. Et nytt forsøk får saken som alt er opprettet, også når koblingen, boardet, medlemskapet eller teamet er endret siden, eller drift har startet behandlingen på nytt."
+sted = [
+  "server/hendelser.ts:behandle",
+  "server/hendelser.ts:kommandoId",
+  "server/kommandoer.ts:kvittertSak",
+]
+belegg = ["KT-U5", "KT-U12 beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S166", "M:S191", "M:S3407d"]
+
+[[regel]]
+id = "SR-141"
+regel = "Finnes saken alt for topicen, får topicen ingen kommentar om at saken ikke er opprettet."
+sted = ["server/hendelser.ts:behandle"]
+belegg = ["KT-U12 beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S169", "M:S3407h"]
+
+[[regel]]
+id = "SR-142"
+regel = "En topic i en inaktiv kontrakt gir ingen sak, også når kontrakten blir inaktiv under behandlingen."
+sted = ["server/hendelser.ts:behandle"]
+belegg = ["DL-U17 punkt 10"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S209", "M:S3233g"]
+
+[[regel]]
+id = "SR-143"
+regel = "Saken fra en topic lagres bare av jobbkjøreren som fortsatt har oppdraget, så to servere ikke behandler den samme."
+sted = ["server/hendelser.ts:behandle"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["M:S3436i"]
+
+[[regel]]
+id = "SR-144"
+regel = "En sak er åpen til den inngår i en endringsordre, eller totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. En sak uten innhold, og en kjernen ikke forstår, regnes som åpen. Bare drift ser tallet."
+sted = ["server/kontraktsstatus.ts:sakenErAapen"]
+belegg = ["OV-U151", "VS-U146 punkt 20", "EO-U49 punkt 12", "DL-U20"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-72 (Står). Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-145"
+regel = "Drift gjør kontrakten inaktiv bare når begge parter har bekreftet det skriftlig, og aktiv igjen når en av dem ber om det. Drift ser først antallet åpne saker, svar til godkjenning og brev som ikke er levert."
+sted = [
+  "server/kontraktsstatus.ts:gjoerKontraktenInaktiv",
+  "server/kontraktsstatus.ts:gjoerKontraktenAktiv",
+  "server/kontraktsstatus.ts:lesKontraktsstatus",
+]
+belegg = ["DL-U20"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3233e"]
+
+[[regel]]
+id = "SR-146"
+regel = "En kontrakt må ha minst ett team for hver part, det samme teamet kan ikke stå på begge sider, og teamene må finnes i Catenda-prosjektet."
+sted = ["server/registrering.ts:kontraktsteamFra", "server/registrering.ts:kontrollerTeam"]
+belegg = ["DL-U17 punkt 1", "DL-U17 punkt 2"]
+tester = ["server/tester/registrering.test.ts: avviser en liste uten den ene siden"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-147"
+regel = "Teamene registreres bare når drift har bekreftet at alle teamene for totalentreprenøren hører til den samme totalentreprenøren."
+sted = ["server/registrering.ts:bekreftedeTeam"]
+belegg = ["DL-U17 punkt 3"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3245d"]
+
+[[regel]]
+id = "SR-148"
+regel = "Har kontrakten saker, kan ikke et team flyttes til den andre siden eller fjernes, og Catenda-prosjektet og biblioteket kan ikke byttes. Navnet på totalentreprenøren kan bare endres når drift bekrefter at det er samme totalentreprenør."
+sted = [
+  "server/registrering.ts:endreKontraktsteam",
+  "server/registrering.ts:rettKobling",
+  "server/registrering.ts:settKontraktsparter",
+]
+belegg = ["DL-U17 punkt 4", "DL-U19"]
+utfall = "med videre"
+grunn = "Håndheves av basen (feilkodene 52064, 52066 og 52096, i delene for basen). Sperren mot bytte av bibliotek står ikke i vedtakene og er en teknisk regel."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-149"
+regel = "Har kontrakten saker, kan en registrert sats for dagmulkten ikke endres, en frist kan ikke fjernes, og en frist med registrert sats kan ikke bytte type. Datoen, navnet og kontraktssummen kan rettes."
+sted = [
+  "server/registrering.ts:settDagmulktsatser",
+  "server/registrering.ts:settKontraktsfrist",
+  "server/registrering.ts:fjernKontraktsfrist",
+]
+belegg = ["GFK-U29 punkt 5"]
+utfall = "med videre"
+grunn = "Håndheves av basen (52081 og 52099, i delene for basen). GFK-U29 sier bare at den som utarbeider eller godkjenner svaret, ikke kan endre opplysningene. Sperren selv er et valg fra BF-54 (T-2)."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+
+[[regel]]
+id = "SR-150"
+regel = "Kontraktsforkortelsen kan rettes til det første brevet er sendt, og er så låst."
+sted = ["server/kontraktsoversikt.ts:harBrev", "server/registrering.ts:settKontraktsparter"]
+belegg = ["LV-U113"]
+utfall = "med videre"
+grunn = "Håndheves av basen. Verken feilkode eller feilinnføring i denne delen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-151"
+regel = "En retting avvises når noen andre har endret opplysningen etter at drift leste den."
+sted = [
+  "server/registrering.ts:settKontraktsparter",
+  "server/registrering.ts:rettKobling",
+  "server/registrering.ts:settKontraktsfrist",
+]
+utfall = "med videre"
+grunn = "Teknisk regel. Håndheves av basen (52097)."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-152"
+regel = "Rettes en frist, står de andre opplysningene som før. Er den ikke lenger en dagmulktbelagt delfrist, fjernes verdien av delen."
+sted = ["server/registrering.ts:rettKontraktsfrist"]
+belegg = ["GFK-U29 punkt 4"]
+tester = ["server/tester/kontraktsfrister.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+
+[[regel]]
+id = "SR-153"
+regel = "En kontrakt kan bare registreres med et bibliotek og en mappe som finnes i det samme Catenda-prosjektet, og boardet må også være der."
+sted = ["server/registrering.ts:kontrollerMappe", "server/registrering.ts:kontrollerBoard"]
+belegg = ["LV-U106"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3249a", "M:S3249b"]
+
+[[regel]]
+id = "SR-154"
+regel = "Basen prøver hele registreringen før noe endres i Catenda. Opprettes boardet og noe feiler etterpå, sier feilen hvilket board registreringen kan fullføres med."
+sted = ["server/registrering.ts:lagreMedCatenda"]
+belegg = ["LV-U106"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3174c", "M:S3245e"]
+
+[[regel]]
+id = "SR-155"
+regel = "Registreringen oppretter webhookene som mangler og slår på dem som er av, uten å lage dem to ganger. Statusen er ukjent til Catenda har svart."
+sted = ["server/registrering.ts:rettWebhooker"]
+utfall = "med videre"
+grunn = "Teknisk regel"
+dekning = "utenfor kjernen"
+dekker = ["M:S3249e", "M:S3249i"]
+
+[[regel]]
+id = "SR-156"
+regel = "Boardet får typene og statusene i oppskriften. Andre typer og statuser slettes når de ikke er i bruk. Et nytt board har alltid det faste navnet."
+sted = ["server/registrering.ts:settOppBoard", "server/registrering.ts:avvisAnnetBoardnavn"]
+belegg = ["KT-U12 beslutningsdelen"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-157"
+regel = "Oversikten til drift merker en kontrakt som mangler parter, Catenda-prosjekt, board, mappe, team for en av partene eller webhooker. Kontraktssum, frister, representanter og saksnummer nevnes, men hindrer ikke bruken."
+sted = ["server/kontraktsoversikt.ts:kontrakt"]
+belegg = ["DL-U17 punkt 1"]
+utfall = "med videre"
+grunn = "Hva som hindrer og ikke, er et valg fra BF-54 (U-1 og U-3)."
+dekning = "utenfor kjernen"
+dekker = ["M:S3246e"]
+
+[[regel]]
+id = "SR-158"
+regel = "Forslaget til kontraktsforkortelse er forbokstavene i prosjektnavnet, høyst tre, og det første ledige nummeret fra 1. Småord som «og», «på» og «ny» hoppes over, Æ blir AE og Ø blir O, og andre aksenter fjernes. Har navnet bare ett ord, brukes de to første bokstavene. Forslaget begynner aldri med en dokumentkode i kontrakten. Gjør det det, får det en bokstav til. Gir ikke navnet noen bokstaver, er det ikke noe forslag."
+sted = [
+  "server/kontraktsforkortelse.ts:foreslaattForkortelse",
+  "server/kontraktsforkortelse.ts:bokstavene",
+]
+utfall = "med videre"
+grunn = "Teknisk regel for forslaget (BF-54 U-7)."
+dekning = "utenfor kjernen"
+dekker = ["M:S3247m"]
+
+[[regel]]
+id = "SR-159"
+regel = "Visningen viser merknader om at et krav eller svar som er lagt til, ikke blir gjeldende, og om brev som er sendt samme dag."
+sted = [
+  "src/lib/components/varden/Lagttilmerknader.svelte",
+  "src/lib/components/varden/lesing.ts:sendtSammeDag",
+]
+belegg = ["OV-U150 punkt 1"]
+utfall = "faller"
+grunn = "OV-U150 punkt 1: Et dokument endrer ikke utfallet, så rekkefølgen mellom et dokument og et brev samme dag har ikke noe å si."
+tema = ["samme dag"]
+
+[[regel]]
+id = "SR-160"
+regel = "Svarer byggherren på et varsel som er lagt til mellom to krav, viser skjemaet det gjeldende svaret i et eget kort."
+sted = ["src/lib/components/varden/Varselsvar.svelte:forrigeSvar"]
+belegg = ["OV-U150 punkt 1"]
+utfall = "faller"
+grunn = "OV-U150 punkt 1: Et varsel lagt til flytter ikke noe svar."
+
+[[regel]]
+id = "SR-161"
+regel = "Godkjenner svaret alt i kravet, sier skjemaet at partene er enige uten at totalentreprenøren må godta svaret."
+sted = [
+  "src/lib/components/varden/Vederlagssvar.svelte",
+  "src/lib/components/varden/Fristsvar.svelte",
+]
+belegg = ["VS-U146 punkt 12"]
+utfall = "med videre"
+endring = "Teksten står ikke når totalentreprenøren har godtatt et svar på det samme kravet før, eller når svaret har en innsigelse. Løsningen sier heller ikke at partene er enige (VS-U146 punkt 12, «Felles»)."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-162"
+regel = "En innsigelse som står fra det forrige svaret, gjentas i det nye uten at byggherren velger noe, også mot en ny versjon av kravet."
+sted = ["src/lib/components/varden/innsigelser.ts:gjentarInnsigelsen"]
+belegg = ["VS-U146 punkt 12"]
+utfall = "med videre"
+endring = "Byggherren må i hvert svar si om de har en innsigelse mot hvert varsel. Det forrige svaret fylles bare ut når kravet, varselet og datoen er de samme."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-163"
+regel = "Etter punkt 34.4 kan byggherren bare velge «i tide» når det gir opp en innsigelse som står."
+sted = ["src/lib/components/varden/kommandoer.ts:standpunktetIValget"]
+belegg = ["VS-U146 punkt 12", "VS-U146 punkt 16"]
+utfall = "med videre"
+endring = "Samme regel for alle bestemmelsene: innsigelse eller ikke. Er en tidligere innsigelse utelatt, sier brevet at den er frafalt."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-164"
+regel = "Dagene byggherren måtte forstå etter punkt 33.6.1, kan ikke være flere enn dagene de godkjenner ellers. Det finnes ingen nedre grense."
+sted = ["src/lib/components/varden/Fristsvar.svelte:grenseForMaatteForstaa"]
+belegg = ["VS-U154", "NS 8407 punkt 33.6.1", "VS-U156"]
+utfall = "med videre"
+endring = "Løsningen hindrer ikke innsigelsen, men viser når byggherren ba om dagene, når og med hvor mange dager totalentreprenøren svarte, og hva punkt 33.6.2 fjerde ledd sier. Den nedre grensen i SV-23 skal ikke bygges, fordi VS-U154 opphevet VS-U147. Opplysningen vises også når forespørselen står i et dokument kravet viser til."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+
+[[regel]]
+id = "SR-165"
+regel = "Spørsmålet om varselet kom i tide, gjelder det første varselet i sporet."
+sted = [
+  "src/lib/components/varden/varselsdatoene.ts",
+  "src/lib/components/varden/Varselsvar.svelte",
+]
+belegg = ["VS-U146 punkt 9", "VS-U146 punkt 11", "VS-U146 punkt 12"]
+utfall = "med videre"
+endring = "Spørsmålet gjelder varslene kravet viser til. Byttes varselet, gjelder svaret det gamle til byggherren svarer på nytt."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-166"
+regel = "En innsigelse etter punkt 34.1.2, 33.4 eller 33.6.2 gjelder hele kravet."
+sted = [
+  "src/lib/components/varden/kommandoer.ts:Svarvalg",
+  "src/lib/components/varden/fristsvar.ts:varselITide",
+]
+belegg = ["VS-U146 punkt 15", "VS-U155"]
+utfall = "med videre"
+endring = "Den gjelder kravpostene eller fristene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Bygger en frist på flere varsler, sier byggherren hvor mange dager de godkjenner for hvert. Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+
+[[regel]]
+id = "SR-167"
+regel = "Skjemaet sier bare ved innsigelsen etter punkt 33.4 at totalentreprenørens godtakelse omfatter innsigelsen."
+sted = ["src/lib/components/varden/Fristsvar.svelte"]
+belegg = ["VS-U146 punkt 12"]
+utfall = "med videre"
+endring = "Teksten står ved alle innsigelsene i svaret, også etter punkt 33.6.1 og 33.6.2."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-168"
+regel = "Godtar totalentreprenøren svaret, nevner teksten også innsigelser fra et tidligere svar som det siste ikke har med."
+sted = ["src/lib/components/varden/lesing.ts:paaberopteVarsler"]
+belegg = ["VS-U146 punkt 12"]
+utfall = "med videre"
+endring = "Bare innsigelsene i det siste svaret nevnes. En innsigelse som ikke er med, er frafalt."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-169"
+regel = "Bare et svar på vederlaget eller fristen kan vise til et svar på forholdet gitt utenfor løsningen, og bare i forbeholdet."
+sted = ["src/lib/components/varden/svaretutenfor.ts"]
+belegg = ["OV-U150 punkt 3"]
+utfall = "med videre"
+endring = "Hvert standpunkt i hvert brev kan si at det først ble gitt i et brev, et innlegg eller et dokument, med datoen."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-170"
+regel = "Rettes datoen for et varsel som er lagt til, flyttes den også for kravet som viser til varselet."
+sted = ["src/lib/components/varden/kommandoer.ts:rettingen"]
+belegg = ["OV-U150 punkt 2", "VS-U146 punkt 11"]
+utfall = "med videre"
+endring = "Rettingen av dokumentet endrer ikke datoen på et varsel et krav alt viser til. Den rettes i et kort brev."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-171"
+regel = "Det motparten har sagt, kan bare legges til som dokumentasjon, uten hva det gjelder."
+sted = ["src/lib/components/varden/korrespondansen.ts:kategoriene"]
+belegg = ["OV-U150 punkt 2", "OV-U150 punkt 4"]
+utfall = "med videre"
+endring = "Begge parter oppgir hvem som har sagt det, når og hva det gjelder, også i en avsluttet eller stengt sak."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-172"
+regel = "Siden for saken sier at det ikke er varslet, krevd eller svart når det ikke står i et brev kjernen kjenner."
+sted = [
+  "src/lib/components/varden/Sporlesing.svelte:tomt",
+  "src/lib/components/varden/Tomtspor.svelte",
+]
+belegg = ["OV-U150 punkt 4"]
+utfall = "med videre"
+endring = "Sier et dokument noe annet, viser siden dokumentet."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-173"
+regel = "Et nytt svar på det samme kravet er fylt ut fra det forrige svaret."
+sted = ["src/lib/components/varden/kommandoer.ts:valgFraSvaret"]
+belegg = ["VS-U146 punkt 11", "VS-U146 punkt 12"]
+utfall = "med videre"
+endring = "Bare når også varselet og datoen er de samme. Ellers vises det forrige svaret uten at skjemaet fylles ut."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-174"
+regel = "Et svar, et nytt svar og en godtakelse gjelder hele kravet i sporet og viser til ett svar. Bare det siste svaret kan godtas, unntatt byggherrens siste avslag på forholdet, som også kan godtas etter en ny versjon av påberopelsen."
+sted = [
+  "src/lib/components/varden/kommandoer.ts:somNyttSvar",
+  "src/lib/components/varden/kommandoer.ts:aksepten",
+]
+belegg = ["VS-U146 punkt 12"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-56 (Står). Feil i dag: Visningen mangler unntaket (#3305)."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-175"
+regel = "Siden viser bare svaret på kravet som står. Et nytt krav er ubesvart til byggherren svarer på det."
+sted = ["src/lib/components/varden/lesing.ts:svaretPaaGjeldende"]
+belegg = ["VS-U146 punkt 12"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-57 (Står). Feil i dag: Det siste avslaget på forholdet vises ikke etter en ny versjon (#3305)."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-176"
+regel = "Et beløp i vederlagskravet må være over 0 kr."
+sted = ["src/lib/components/varden/vederlagskrav.ts:beloepsfeil"]
+belegg = ["KA-U94"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-61 (Står)."
+dekning = "utenfor kjernen"
+tema = ["negative beløp"]
+
+[[regel]]
+id = "SR-177"
+regel = "Byggherren oppgir aldri et beløp for justerte enhetspriser eller regningsarbeid. Justeringen de måtte forstå, beskrives i begrunnelsen."
+sted = ["src/lib/components/varden/kommandoer.ts:beloepsvalget"]
+belegg = ["VS-U148"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-62 (Står). Anslaget for fullmakten (GFK-U36) står ikke i brevet."
+dekning = "utenfor kjernen"
+tema = ["fullmakt"]
+
+[[regel]]
+id = "SR-178"
+regel = "Byggherren tar ett standpunkt til om fremdriften ble hindret, for hele fristkravet, mellom innsigelsene etter punkt 33.6.2 og 33.6.1."
+sted = ["src/lib/components/varden/fristsvar.ts:hindret"]
+belegg = ["VS-U146 punkt 15", "VS-U88 punkt 16", "VS-U88 punkt 17"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-63 (Står)."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+
+[[regel]]
+id = "SR-179"
+regel = "Totalentreprenøren kan velge forsering når byggherren har avslått dager, uten å vente på en endringsordre."
+sted = ["src/lib/components/varden/Sporlesing.svelte:forsering"]
+belegg = ["EO-U77 punkt 3"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-64 (Står). Feil i dag: Valget forsvinner når alle dagene er godkjent subsidiært (FO-48)."
+dekning = "utenfor kjernen"
+tema = ["forsering"]
+
+[[regel]]
+id = "SR-180"
+regel = "Trekket vises når kjernen tilbyr det."
+sted = ["src/lib/components/varden/Sporlesing.svelte:kanTrekke"]
+belegg = ["VS-U146 punkt 19"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-65 (Står). Kjernen avviser i dag trekket av påberopelsen etter en godkjenning, og det faller."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-181"
+regel = "Bare siden som la til et dokument, kan rette det."
+sted = ["src/lib/components/varden/Sporlesing.svelte:kanRettes"]
+belegg = ["OV-U150 punkt 2"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-68 (Står)."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-182"
+regel = "Har partene oppgitt ulik dato for det samme dokumentet, vises begge datoene med parten som oppga dem."
+sted = ["src/lib/components/varden/Registreringene.svelte"]
+belegg = ["OV-U150"]
+utfall = "med videre"
+grunn = "Alt prøvd: SV-69 (Står). OV-U123 punkt 11 er samlet i OV-U150."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-183"
+regel = "Godkjenningen, med hvem og når, er den elektroniske underskriften. Både saksbehandleren og godkjenneren underskriver brevet, og godkjenneren står som avsender i journalen."
+belegg = ["GFK-U34 punkt 5 og 6"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+
+[[regel]]
+id = "SR-184"
+regel = "Byggherrens innlegg og svar på et varsel om forsering går ikke til godkjenning."
+belegg = ["GFK-U34 punkt 2", "GFK-U33", "FO-U10 punkt 11"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "forsering"]
+
+[[regel]]
+id = "SR-185"
+regel = "Verdien av en endringsordre for fullmakten er summen av postene, også dem som ikke svarer på et krav. En post som gjelder flere saker, telles én gang."
+belegg = ["EO-U49, «Fullmakt og verdi»", "EO-U17", "EO-U42"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "flere saker"]
+
+[[regel]]
+id = "SR-186"
+regel = "I verdien fullmakten regnes av, teller et avslag og et fradrag i en endringsordre 0 kr. En post som erstatter en bestridt post, teller med hele beløpet, ikke bare tillegget. I rapporten trekkes fradraget fra summen."
+belegg = ["GFK-U37", "GFK-U38", "EO-U49, «Fullmakt og verdi»"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "negative beløp", "bestridelse og fradrag"]
+
+[[regel]]
+id = "SR-187"
+regel = "Er et krav varslet, men ikke sendt, må godkjenneren av en endringsordre ha ubegrenset fullmakt bare når endringsordren selv er svaret på forholdet, eller sendes sammen med det. Et trukket krav teller 0 kr."
+belegg = ["EO-U49, «Fullmakt og verdi»", "GFK-U34 E2"]
+utfall = "med videre"
+endring = "Endringsordren fra løsningen er nå svaret på forholdet når det er ubesvart eller avslått (OV-U150, FO-44), så regelen gjelder oftere."
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "flere saker"]
+
+[[regel]]
+id = "SR-188"
+regel = "Svarer ikke en endringsordre på papir på et krav, regnes fullmakten av totalentreprenørens krav. Er kravet uten beløp, må godkjenneren ha ubegrenset fullmakt. Sier den ikke noe om fristen, står dagene byggherren alt har godkjent i saken."
+belegg = ["EO-U49 punkt 71 og «Fullmakt og verdi»", "EO-U45"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "papirordre"]
+
+[[regel]]
+id = "SR-189"
+regel = "For hver post i en endringsordre på enhetspriser eller regningsarbeid uten samlet beløp oppgir byggherren et anslag over 0 kr, og fullmakten regnes av det. Et fradrag trenger ikke anslag. Uten anslag må godkjenneren ha ubegrenset fullmakt."
+belegg = ["EO-U49, «Fullmakt og verdi»", "GFK-U35", "GFK-U37", "GFK-U38"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "negative beløp"]
+
+[[regel]]
+id = "SR-190"
+regel = "Gir byggherren et overslag i endringsordren, er det anslaget for fullmakten. Ellers står ikke anslaget i brevet og vises ikke for totalentreprenøren. Det godkjente anslaget lagres med godkjenningen, og endres anslaget, må brevet godkjennes på nytt."
+belegg = ["EO-U49, «Fullmakt og verdi»", "GFK-U35"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt"]
+
+[[regel]]
+id = "SR-191"
+regel = "Endres teksten i et brev som venter på godkjenning, går det tilbake til saksbehandleren. Er bare nummeret endret, godkjenner godkjenneren det på nytt. Er bare verdien av et svar i KOE-saken endret, blir brevet hos godkjenneren, som bekrefter det nye beløpet."
+belegg = ["GFK-U40", "GFK-U43"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt"]
+
+[[regel]]
+id = "SR-192"
+regel = "Endres verdien av en endringsordre som venter på godkjenning, eller en av postene i den, går den tilbake til saksbehandleren. Det gjelder også når den sendes sammen med svaret på forholdet. Innlegg og dokumenter i sakene stopper den ikke."
+belegg = ["GFK-U43", "EO-U49, «Når saken inngår»"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt", "flere saker"]
+
+[[regel]]
+id = "SR-193"
+regel = "Sendes svaret på forholdet og endringsordren samtidig, godkjennes de samlet. Avvises godkjenningen, sendes ingen av dem."
+belegg = ["EO-U49, «Fullmakt og verdi»", "EO-U25"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "flere saker"]
+
+[[regel]]
+id = "SR-194"
+regel = "Løsningen sender e-post til godkjenneren når et brev er lagt fram, og til saksbehandleren når det er returnert, stoppet eller sendt. E-posten har koden på saken, prosjektet, navnet på den andre og en lenke, men ikke tittelen, beløp eller innhold. En påminnelse sendes bare når noen velger det."
+belegg = ["GFK-U39", "GFK-U42", "GFK-U46"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+
+[[regel]]
+id = "SR-195"
+regel = "Totalentreprenøren kan for hvert brev velge en godkjenner. Det er et annet medlem på totalentreprenørens side, som bekrefter fullmakten uten beløp."
+belegg = ["GFK-U45", "GFK-U47"]
+utfall = "med videre"
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt"]
+
+[[regel]]
+id = "SR-196"
+regel = "Totalentreprenøren kan velge godkjenning også for innlegg, varsler om forsering og brev som starter en ny sak. Brevet som sendes sammen med en registrering, kan ikke legges fram for seg."
+belegg = ["GFK-U47", "LV-U120"]
+utfall = "med videre"
+grunn = "LV-U120 er ikke prøvd mot OV-U150. Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+
+[[regel]]
+id = "SR-197"
+regel = "Et brev fra totalentreprenøren som venter på godkjenning, går tilbake når teksten endres, byggherren svarer på nytt på det brevet gjelder, eller en endringsordre stenger saken. Godkjennes det, sendes det med det samme og har datoen det sendes."
+belegg = ["GFK-U47"]
+utfall = "med videre"
+endring = "Det samme må gjelde når saken avsluttes mens brevet venter (VS-U146 punkt 20)."
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+
+[[regel]]
+id = "SR-198"
+regel = "Svarer brevet på et spor uten et gjeldende krav, eller mangler svaret dagene for en frist i det første laget, regner løsningen ingen verdi for fullmakten. Det er en feil, og ikke 0 kr eller en ukjent verdi."
+sted = ["server/fullmakt.ts:fullmaktsverdi"]
+utfall = "med videre"
+grunn = "Teknisk regel. Svarene skal være kontrollert av kjernen før verdien regnes."
+dekning = "utenfor kjernen"
+tema = ["fullmakt"]
+
+[[regel]]
+id = "SR-199"
+regel = "Serveren lager ingen godkjenningspakke før den kan kontrollere teamet og fullmakten til godkjenneren. Prosedyren og funksjonen finnes, men ingen inngang bruker dem, og en test feiler hvis noen gjør det."
+sted = ["server/godkjenning.ts:lagPakke"]
+belegg = ["GFK-U34 punkt 3", "GFK-U34 punkt 4"]
+tester = ["server/tester/godkjenning.test.ts: ingen kode i serveren lager en godkjenningspakke"]
+utfall = "med videre"
+endring = "Regelen gjelder til kontrollen er bygget (#818). Byttet av kjerne må ikke åpne en vei til pakken før det."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt"]
+
+[[regel]]
+id = "SR-200"
+regel = "Svaret på en ny sak viser til hendelsen med påberopelsen, men oppgir siste versjon av saken: 2, eller 3 når et tidligere varsel er lagt til i samme handling. Versjonen kan brukes i neste kommando."
+sted = ["server/saker.ts:opprettMedPaaberopelse"]
+belegg = ["KT-U11"]
+utfall = "med videre"
+endring = "Legges dokumentet med varselet inn i en annen rekkefølge i det nye formatet, må versjonen i svaret følge med (SR-23)."
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "SR-201"
+regel = "Er ikke annet avtalt, er dagmulkten per hverdag 1 promille av kontraktssummen for en overtakelsesfrist, og minst 3 000 kr. For en dagmulktbelagt delfrist er den 1 promille av verdien av delen, og minst 1 500 kr. Er ingen sats registrert for fristtypen, er dagmulkten likevel ukjent. Løsningen bruker ikke standardsatsen av seg selv."
+sted = ["server/kontraktsfrister.ts:dagmulktsatser", "server/kontraktsfrister.ts:fristtabell"]
+belegg = ["GFK-U29", "GFK-U29 punkt 9", "NS 8407 punkt 40.3 a og b"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+
+[[ikke_regel]]
+grunn = "Migreringen av basen: rekkefølgen objektene legges inn i. Ikke noe løsningen avgjør for partene."
+dekker = ["M:S3435c"]
+
+[[ikke_regel]]
+grunn = "Generelle feilsvar for en sti som ikke kan dekodes, en sak som ikke finnes, og en uventet feil. Reglene om hvem som når saken, står i radene om tilgang."
+dekker = [
+  "K:server/app.ts:dekod:NOT_FOUND",
+  "K:server/rutetyper.ts:uventet:INTERNAL_ERROR",
+  "K:server/rutetyper.ts:finnesIkke:SAK_FINNES_IKKE",
+  "K:server/inngang.ts:lagretUtenSvar:INTERNAL_ERROR",
+]
