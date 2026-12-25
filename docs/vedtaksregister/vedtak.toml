@@ -4978,6 +4978,67 @@ tekst = '''
 En innsigelse som gjelder én kravpost, er også vilkår for standpunktet til en annen kravpost når den rammer den andre posten.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "KA-U94"
+dato = 2026-12-25
+hvem = "oppdragsgiver"
+kilde = ["#3462"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 53 a, ordrett ([8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177)): «Skal TE kunne kreve et fradrag i en KOE?» TE er totalentreprenøren, og BH er byggherren.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 25.12, ordrett, først på spørsmål 53: «TE kan vel ikke be om fradrag i KOE nå. Burde han kunne det?» Så på 53 a, ordrett: «Ja, ikke fradrag i KOE» ([8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)). Det er A.'''
+forhold = [
+    { art = "endrer", vedtak = "ka-u88" },
+    { art = "endrer", vedtak = "ka-u51" },
+    { art = "endrer", vedtak = "ka-u87" },
+]
+folge = '''
+Et vederlagskrav i en KOE er ikke et fradrag, og et krevd beløp er alltid over 0 kr. Endrer KA-U88 punkt 3: Byggherrens standpunkt kan fortsatt ikke være gunstigere for totalentreprenøren enn kravet, men leddene om fortegn og fradrag faller. KA-U51 punkt 8, første setning, faller, og med den «Et trekk, også av grunnlaget, avvises når det gir byggherren et fradrag» i KA-U87. Fradrag i endringsordren og kravet som bestrider det, står (GFK-U37, GFK-U38 og EO-U58).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Nei. Et vederlagskrav er over 0 kr. Sparer endringen også noe, krever TE nettobeløpet og viser utregningen. Er nettoen en besparelse, fører BH fradraget i en endringsordre. Reglene om fradrag i KA-U88 punkt 3 og sperren for fradrag i KA-U51 punkt 8 faller for KOE-saken.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja. Kravet kan være under 0 kr, og sperren i KA-U51 punkt 8 må avklares og bygges.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "KA-U95"
+dato = 2026-12-25
+hvem = "oppdragsgiver"
+kilde = ["#3462"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 53 b, ordrett ([8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177)): «Skal en forseringssak som viser til avslaget på fristkravet, hindre TE i å trekke påberopelsen?» TE er totalentreprenøren.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 25.12, ordrett: «forsering hindrer ikke trekk» ([8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)). Det er A.'''
+forhold = [
+    { art = "endrer", vedtak = "ka-u51" },
+    { art = "bygger på", vedtak = "vs-u146" },
+]
+folge = '''
+«49 B» er punkt 19 i VS-U146. Endrer KA-U51 punkt 9: Leddet om forseringssaken gjelder ikke trekket av påberopelsen. Det gjelder fortsatt når bare fristkravet trekkes. FO-U10 punkt 9 står: Er fristkravet avslått, kan totalentreprenøren ikke godta avslaget så lenge en forseringssak viser til det. Følge i OV-U144 sier at de to sperrene i KA-U51 punkt 8 og 9 står. For trekket av påberopelsen gjør de ikke lenger det (KA-U94 for punkt 8).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Nei. Bare en endringsordre sperrer, som i 49 B. Forseringssaken viser at påberopelsen er trukket.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, så lenge forseringssaken viser til avslaget.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Svar og standpunkt"
 etter = '''
@@ -13618,6 +13679,192 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
   Byggherren tar stilling. (Punkt 5 og 8)
 
 **Lagrede svar leses som før** (MM-U50). Endringene gjelder nye svar.
+
+##### <a id="samlevedtak-dokumentene-og-varslene"></a>Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen
+
+Vedtak 1 er OV-U150, og vedtak 2 er VS-U146. «Felles for vedtakene» gjelder begge. Oppdragsgiver har godkjent
+teksten i utkast 15 og setningene fra svar 52 A og 54 A i punkt 15 (#3462). [Tabellene og formelen](../vedtaksregister/varslene-2026-12-25/tabeller.md),
+[tegningene](../vedtaksregister/varslene-2026-12-25/tegninger/README.md) og [fasiten](../vedtaksregister/varslene-2026-12-25/fasit.md) viser tilfellene, og [koblingstabellen](../vedtaksregister/varslene-2026-12-25/kobling.md)
+viser kilden for hvert punkt. [Designet](../vedtaksregister/varslene-2026-12-25/design.md) står for seg. Teksten her gjelder ved motstrid.
+
+###### Felles for vedtakene
+
+- *Et brev* er sendt fra løsningen. *Et dokument* er noe som er skrevet eller sagt utenfor løsningen, for eksempel i en e-post eller et møte, og som er lagt til i saken. En kommentar i Catenda er ingen av delene.
+- *Et innlegg* er en melding i saken. Det endrer ikke utfallet.
+- *Utfallet* er det løsningen viser at partene har krevd, svart og godtatt.
+- *Sammenfall* er at svaret stemmer med kravet, eller at totalentreprenøren har godtatt svaret, etter punkt 12. Løsningen sier ikke at partene er enige.
+- *En innsigelse* er at byggherren mener at et varsel mangler eller kom for sent.
+- Det som står om en kravpost, gjelder også hver frist i et krav om fristforlengelse.
+
+**Ingenting løsningen viser, meddeler standpunktet til en part.** Det gjør brevet og dokumentet. Løsningen kontrollerer ikke det partene oppgir om et dokument, for eksempel hvem som har skrevet det. Den avgjør heller ikke om noe kom i tide, hva taushet fører til, hvilken dato som gjelder, eller hva partene er bundet av. Det avgjør partene.
+
+**Brevet kan vise hvor og når et standpunkt først ble gitt:** i et tidligere brev, et innlegg eller et dokument, også i en annen sak.
+
+###### Vedtak 1: Det partene har sagt utenfor løsningen
+
+1. **Bare et brev endrer utfallet.** Et dokument er dokumentasjon, også når det er et krav, et svar, en godtakelse eller et trekk. Det har likevel den betydningen det har mellom partene. Det eneste unntaket er endringsordren i punkt 7. Et krav om dager i et dokument hindrer ikke byggherren i å be om dagene etter punkt 33.6.2.
+
+2. **Begge parter kan legge til dokumenter,** også når saken er avsluttet eller stengt. De oppgir hvem som har sagt det, når, og hva det gjelder. Gjelder det flere saker, legges det til i hver av dem, og parten fordeler beløpet eller dagene i brevene. Bare den som har sagt det, kan sende det som brev, med en gang eller senere, så lenge saken ikke er stengt. En feil rettes av den siden som la dokumentet til. Det endrer ikke datoen på et varsel som et krav alt viser til (punkt 11). Ligger det i feil sak, rettes det der og legges til i den riktige. En ny sak begynner med at totalentreprenøren sender påberopelsen som brev.
+
+3. **Brevet kan leses uten dokumentet.** Parten sier hva dokumentet svarer på, og fyller ut resten av skjemaet. Brevet sier for hvert standpunkt som følger av dokumentet, at det ble gitt der, med datoen. Dokumentet legges ved. Brevet svarer på det siste kravet. Svarte dokumentet på et eldre krav, sier brevet hvilket. Brevet endrer utfallet fra det er sendt.
+
+   *Eksempel:* Byggherren godkjente 400 000 kr på e-post 12. oktober. I brevet 20. oktober sier de også at varselet kom for sent. Brevet sier at de 400 000 kr ble godkjent i e-posten. Innsigelsen har bare datoen for brevet.
+
+4. **Begge parter ser en liste over det som ikke er sendt som brev.** Sier et dokument at noe er varslet eller besvart, skriver ikke løsningen «ikke varslet» eller «ikke besvart».
+
+5. **Den andre parten kan be om at dokumentet sendes som brev,** i et innlegg. Lista viser når de ba om det. Den som har sagt det, avgjør selv om brevet sendes, og har ingen frist for det i løsningen.
+
+6. **Den andre parten svarer på et dokument i et innlegg.** Løsningen opplyser at svaret kan haste, for taushet kan få følger etter punkt 32.3, 33.6.2, 33.7 og 34.3.3 også når varselet, kravet eller forespørselen bare står i et dokument.
+
+7. **Byggherren legger inn en endringsordre på papir bare i skjemaet for ny endringsordre,** med datoen den ble sendt og dagene for hver frist. Den er ikke et svar i saken. Byggherren velger hvilke saker den omfatter, og de sakene stenges etter EO-U49. En stengt sak tar bare imot dokumenter, innlegg, og rettinger av dokumenter og datoer. De endrer ikke utfallet. Er totalentreprenøren uenig, eller sier endringsordren ikke noe om kravet, starter de en ny sak. Fristen løsningen regner med, endres bare av en endringsordre som er sendt.
+
+###### Vedtak 2: Varslene og innsigelsen
+
+8. **Et varsel gjelder én ting etter én bestemmelse,** slik tabellen viser. Et varsel som sendes fra løsningen, sier hva det gjelder. Varsler ett brev om to ting, eller viser totalentreprenøren til det samme brevet eller dokumentet etter to bestemmelser, er det to varsler. Byggherren kan svare ulikt på dem.
+
+9. **Hver kravpost knyttes til grunnen gjennom varslene den bygger på.** Totalentreprenøren sier i hvert krav hvilke varsler det er. Tabellen viser hvilke kravposten trenger. Har saken et varsel etter bestemmelsen, må de velge mellom det og kravet selv. De kan velge begge når noe er nytt i kravet. Ellers er kravet selv varselet, og senere versjoner kan vise til det. De kan også vise til et brev eller dokument som varslet etter en annen bestemmelse, og byggherren kan mene at det ikke gjelder dette (punkt 14).
+
+    Varsler om vederlag og frist kan stå i samme brev som påberopelsen, som egne varsler (VS-U123). Påberopelsen er ikke selv et varsel etter punkt 33.4 eller 34.1.2 (VS-U93 punkt 2). Den er varselet etter punkt 32.2 når den ikke viser til et eldre.
+
+10. **Varselet kan stå i et dokument, et brev eller et tidligere krav, også i en annen sak.** Et dokument brukes med datoen totalentreprenøren oppgir, og et brev med datoen det ble sendt. Svaret fra den andre saken følger ikke med. Ble påberopelsen varselet hørte til, trukket, viser løsningen det med datoen. Et varsel fra før saken ble avsluttet, holder den ikke åpen.
+
+11. **Totalentreprenøren kan bytte varsel, eller rette datoen de har oppgitt for et dokument, i et kort brev.** Byttet endrer ikke utfallet. Er kravet eller påberopelsen besvart, gjelder svaret det gamle varselet til byggherren har svart på nytt, og totalentreprenøren kan fortsatt godta det.
+
+12. **Innsigelsen er en del av svaret.** Svaret kan ikke sendes før byggherren har sagt om de har en innsigelse mot hvert varsel kravet eller påberopelsen bygger på. De kan gjøre en innsigelse for første gang i et senere svar, også etter punkt 33.6.2. Forholdet, vederlaget og fristen har hvert sitt svar, også når de står i samme brev. Et nytt svar på ett av dem erstatter hele det forrige, også ved sammenfall (KA-U88 punkt 13). Et svar på kravet erstatter også svarene bare på varslene.
+    - Byggherren frafaller en innsigelse fra et brev i saken ved å sende et nytt svar uten den, for alle eller noen av kravpostene. Brevet sier at den er frafalt, når den gjaldt det samme varselet. De kan også frafalle den ved å godkjenne kravet i en endringsordre.
+    - Et nytt svar gir først sammenfall når totalentreprenøren godtar det, også når det er likt det forrige. Det gjelder ikke når byggherren frafaller pålegget, eller godkjenner forholdet eller hele kravet uten en annen innsigelse enn V8. Har totalentreprenøren alt godtatt et svar på det samme kravet, må de likevel godta det nye.
+    - Totalentreprenøren godtar hele det siste svaret, med innsigelsen, eller sender et nytt krav (KA-U88). Godtar de innsigelsen, er sammenfallet det byggherren godkjenner når den fører fram. Et eldre svar, eller et svar på et eldre krav, kan ikke godtas. Unntaket er byggherrens siste avslag på forholdet, som kan godtas også etter en ny versjon av påberopelsen. Da faller kravene i saken bort (KA-U92).
+    - Et krav er ubesvart til byggherren svarer på det. Det gjelder også når det er sendt på nytt uendret, har en ny kravpost som bygger på det samme varselet, eller når byggherren har svart på varselet før kravet kom.
+
+13. **Er innsigelsen gitt før, i et brev, et innlegg eller et dokument, sier brevet også når den først ble gitt.** Er den bare gitt i et innlegg eller et dokument, gjelder det også når byggherren har svart uten den i mellomtiden. Er den frafalt for kravposten i et brev, regnes bare det som er gitt etter det. Gjaldt den da et annet varsel, sier brevet det.
+
+14. **Byggherren kan også mene at varselet mangler,** for eksempel fordi det gjelder noe annet enn kravposten, er gitt av en annen enn totalentreprenøren, eller ble trukket med påberopelsen. Har varselet etter deres syn ikke formen kontrakten krever, gjør de en vanlig innsigelse og skriver formfeilen i begrunnelsen.
+
+15. **Har byggherren en innsigelse, sier svaret på kravet hva de godkjenner hvis den fører fram, og hva de godkjenner hvis den ikke gjør det.** Det første er 0 når kravet er tapt etter tabellen. Intet tall kan være bedre for totalentreprenøren enn det neste, eller enn kravet (KA-U88 punkt 3). Innsigelsen gjelder alle kravpostene i det besvarte kravet som bygger på varselet, når byggherren ikke sier at den bare gjelder noen av dem.
+
+    Er det flere innsigelser mot den samme kravposten, går svaret gjennom bestemmelsene i denne rekkefølgen: V5, V6 og V7 for vederlaget, og V2, V4 og V3 for fristen. For hver av dem sier det hva byggherren godkjenner hvis innsigelsen fører fram, og de foran ikke gjør det, uansett de neste. Til slutt sier det hva de godkjenner hvis ingen av dem fører fram. Mener byggherren at fremdriften ikke ble hindret, står det mellom V4 og V3 (VS-U88 punkt 16 og 17).
+
+    Bygger kravposten på flere varsler etter den samme bestemmelsen, kan byggherren svare for hvert av dem, med den delen av beløpet eller dagene det gjelder. Delene legges sammen.
+
+    *Eksempel:* 0 dager hvis varselet kom for sent, 6 hvis bare dagene kom for sent, og ellers 14.
+
+    Innsigelsene etter V1 og V8 gir ikke egne beløp. For regningsarbeid godkjenner eller avslår byggherren oppgjørsformen, ikke et beløp. Et overslag er bare en opplysning. For justerte enhetspriser oppgir byggherren et beløp bare for tilfellet der innsigelsen fører fram. Ellers sier de om de godkjenner at enhetsprisene justeres. En konkret innvending skriver de i begrunnelsen.
+
+16. **Byggherren svarer på varslene i det samme svaret som på kravet eller påberopelsen.** De kan bare svare på et varsel for seg så lenge ikke noe krav eller noen påberopelse som står, bygger på det. Et slikt svar erstatter bare det forrige svaret på det samme varselet. Vil byggherren si fra om varselet før de har vurdert kravet, gjør de det i et innlegg (punkt 13). Har byggherren ingen innsigelse mot varselet, og har de ikke hatt det i et brev i saken før, sier brevet ikke noe om varselet. Da kan de heller ikke svare bare på det, unntatt etter V7.
+
+17. **Datoene må kunne stemme.** Påberopelsen sier når pålegget ble mottatt. Er det ikke noe pålegg, sier den når totalentreprenøren ble klar over forholdet, og byggherren kan mene at de burde ha blitt klar over det før. Er forholdet en endringsordre, har den ingen slik dato. Et varsel fra før denne dagen avvises ikke, men skjemaet ber totalentreprenøren kontrollere datoene. Et varsel kan ikke være sendt en senere dag enn kravet som bygger på det. For hvert varsel etter punkt 34.1.3 kan totalentreprenøren også oppgi når de ble klar over utgiftene. Det er frivillig, og dagen kan ikke være senere enn brevet som oppgir den. Disse datoene endres bare etter MM-U59, og datoen på et varsel bare etter punkt 11.
+
+18. **Den som mener at et varsel eller et svar kom for sent, må si fra skriftlig uten ugrunnet opphold** (punkt 5 i NS 8407). Det gjelder ikke krav som først kommer i sluttoppgjøret. Mener totalentreprenøren at byggherren svarte for sent, sier de det i et innlegg (VS-U89 og VS-U90).
+
+19. **Frafaller byggherren pålegget, står beløpene i utfallet til de har svart på nytt.** Totalentreprenøren kan trekke påberopelsen også når byggherren har godkjent forholdet. Bare en endringsordre som omfatter saken, sperrer. Påberoper de forholdet på nytt etter et trekk, svarer byggherren på det som i en ny sak, også når de frafalt pålegget før (OV-U144 punkt 5).
+
+###### Tabellen over varslene
+
+Fristen er «uten ugrunnet opphold» når ikke annet står. Følgen forutsetter at innsigelsen fører fram.
+
+| ID | Varselet etter | Varselet gjelder | Trengs for | Fristen regnes fra | Følgen når det mangler eller kom for sent |
+| --- | --- | --- | --- | --- | --- |
+| V1 | **32.2** | At et pålegg er en endring. Gjelder også pålegg fra offentlig myndighet og de andre endringene i GR-U11, for eksempel nye lover og gebyrer | Påberopelsen av en slik endring, når den ikke er gitt som endringsordre | Pålegget er mottatt. Er det ikke noe pålegg: Totalentreprenøren ble eller burde ha blitt klar over forholdet | Retten til å påberope endringen er tapt, og med den alle kravene i saken |
+| V2 | **33.4** | At totalentreprenøren vil kreve fristforlengelse på grunn av forholdet. Et nytt hinder fra det samme forholdet krever ikke et nytt varsel | Alle krav om fristforlengelse | Kontrakten sier det ikke | Kravet på fristforlengelse er tapt |
+| V3 | **33.6.1** | Antall dager, med begrunnelse | Alle krav om fristforlengelse, unntatt når V4 og V3 under tabellen sier noe annet | Dagene kan beregnes | Begrenset til dagene byggherren måtte forstå |
+| V4 | **33.6.2** | Det første svaret på byggherrens forespørsel: dagene med begrunnelse, eller hvorfor de ikke kan beregnes ennå | Krav om fristforlengelse når byggherren har bedt om dagene i et brev | Forespørselen i brevet er mottatt | Kravet på fristforlengelse er tapt |
+| V5 | **34.1.2** | At totalentreprenøren vil kreve vederlagsjustering på grunn av forholdet | Alle kravposter om vederlag, men ikke når totalentreprenøren påberoper en endring | Totalentreprenøren ble eller burde ha blitt klar over forholdet | Kravet på vederlagsjustering er tapt |
+| V6 | **34.1.3** | Én type utgifter: rigg og drift og kapitalytelser, eller nedsatt produktivitet og forstyrrelser. Nye utgifter fra det samme forholdet kan varsles for seg | Kravposter for slike utgifter, også ved en endring | Totalentreprenøren ble eller burde ha blitt klar over at utgiftene ville påløpe | Begrenset: Retten til å kreve påløpte utgifter er tapt |
+| V7 | **34.3.3** | Én grunn til å justere enhetsprisene | Kravposter med justerte enhetspriser | Det foreligger grunnlag for justering | Begrenset til justeringen byggherren måtte forstå |
+| V8 | **34.4** | Arbeidet | Kravposter med regningsarbeid | Før arbeidet settes i gang | Kontrakten sier det ikke. Innsigelsen er en merknad og hindrer ikke sammenfall |
+
+**V4 og V3:** Har totalentreprenøren svart på forespørselen med begrunnede dager, kan byggherren ikke gjøre innsigelse etter punkt 33.6.1 mot dagene i det svaret, heller ikke i et senere krav som viser til det. Krever totalentreprenøren flere dager, kan byggherren gjøre innsigelsen mot de nye. Vernet gjelder ikke når kravet sier at de krevde dager før forespørselen (VS-U88 punkt 6). Mener byggherren at en begrunnelse uten dager ikke er et svar, viser løsningen det uten noen følge (VS-U95). Et senere krav er ikke et nytt svar på forespørselen.
+
+**Forespørselen i V4:** Har byggherren bedt om dagene i et dokument, kan totalentreprenøren vise til det i kravet. Har de bare bedt om dagene der, hindrer ikke løsningen dem i å gjøre innsigelse etter punkt 33.6.1.
+
+**V5:** Varsler totalentreprenøren likevel etter punkt 34.1.2 når de påberoper en endring, svarer ikke byggherren på det.
+
+**V7:** Byggherren må svare på varselet, for seg eller i svaret på kravet. Svarer de på det for seg, sier de om enhetsprisene skal justeres, og godkjenner ikke en pris.
+
+**Kontrakten kan endre radene.** Med byggherrens konkurransegrunnlag trengs varselet etter punkt 34.1.3 bare for nedsatt produktivitet og forstyrrelser (OV-U89).
+
+**Andre meldinger** sender partene som innlegg, og løsningen leser dem ikke.
+
+###### Regler fra de samlede vedtakene som blir stående
+
+Reglene er flyttet hit fra vedtakene OV-U150 og VS-U146 samler, fordi teksten over ikke har dem.
+
+- **M1.** Har totalentreprenøren oppgitt når de ble klar over utgiftene etter punkt 34.1.3, endres datoen bare i et eget utsagn med henvisning til varselet det gjelder (MM-U59 punkt 12). En ny versjon av vederlagskravet kan ikke endre den. Totalentreprenøren kan på samme måte supplere en dato som ikke ble oppgitt. Varselet og det totalentreprenøren oppga før, står uendret. (VS-U86 punkt 12b og 14)
+- **M2.** Sender totalentreprenøren et vederlagskrav på nytt, kan totalentreprenøren ta med én eller flere av kravpostene fra et tidligere krav med samme betegnelse, også i en senere versjon. Det gjelder enten kravet er trukket eller falt bort. (VS-U137 punkt 22)
+- **M3.** Gjelder NS 8407 noe annet enn avtaleloven kapittel 1, går kontrakten foran (avtaleloven § 1 første ledd). (VS-U96 punkt 20)
+- **M4.** Løsningen viser ingen svarfrist for byggherrens svar på et varsel etter punkt 33.4 eller 34.4 som står alene. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare. (VS-U96 punkt 31)
+- **M5.** Et brev med varsler fra løsningen gjelder én sak. Varsler i flere saker sendes som ett brev per sak. Hvilke utsagn som kan stå i samme brev, står i VS-U123 og VS-U127. (Beslutningsdelen i VS-U96)
+
+###### Endret innhold i vedtakene som blir stående
+
+Tallene i «Grunnen» er punktene over, og «V» er raden i tabellen over varslene. Et punkt som ikke er nevnt, står. Viser et vedtak til en post OV-U150 eller VS-U146 samler, gjelder henvisningen den nye teksten.
+
+| Vedtaket | Punktet | Det som gjelder nå | Grunnen |
+| --- | --- | --- | --- |
+| EO-U49 | 13, 43–50, 64 og designdelen | Leddene om en endringsordre registrert som svar faller. Av de to måtene i punkt 43 står bare registreringen som endringsordre | 7 |
+| EO-U49 | 14 | Faller. En godkjenning av forholdet sperrer ikke trekket av påberopelsen | 19 |
+| EO-U49 | 68, siste setning | Gjelder bare når dokumentet med kravet brukes som varsel | 1 og 9 |
+| EO-U51 | Første setning | Faller. Byggherren svarer fra løsningen og viser til endringsordren | 7 |
+| EO-U76 | 2 | Faller. En godtakelse i et dokument endrer ikke utfallet | 1 |
+| GR-U16, KA-U18 og KA-U37 | Leddene om et krav, et svar eller en begrunnelse som registreres | Faller | 1 |
+| GR-U38 | – | Har totalentreprenøren godtatt et svar på det samme kravet før, må de godta det nye, også når det godkjenner alle dagene. En innsigelse svaret ikke nevner, hindrer ikke sammenfall | 12 |
+| GR-U40 | 10, andre setning, og 11 | Totalentreprenøren kan vise til et varsel etter alle bestemmelsene fra den gamle saken. Svaret derfra følger ikke med | 10 |
+| GR-U41 | 3 og 4 | Er påberopelsen trukket etter frafallet, svarer byggherren på den nye som i en ny sak | 19 |
+| GR-U42 | Siste ledd i 1, siste setning i 2 og i 3 | Leddene om et svar og en påberopelse som er lagt til, faller | 1 og 7 |
+| GR-U47 | – | Byggherren sender det tidligere svaret som brev i stedet for å registrere det | 3 |
+| HF-U36 | Siste setning i 2, 5 og 8, og 13 | Faller | 1 og 7 |
+| HF-U36 | 11 | Byggherren tar stilling til varslene på nytt i hvert svar | 12 |
+| KA-U4 | – | Byggherren kan også mene at varselet mangler | 14 |
+| KA-U46 | 6 | Faller. Svaret sendes som brev med hele skjemaet fylt ut | 3 |
+| KA-U51 | 4 | Trekket av påberopelsen hindrer ikke at varslene brukes igjen | 10 |
+| KA-U51 | 5, 6 og 7, og beslutningsdelen | Sperren i 7 faller, og med den forskjellene 5 og 6 bygger på. Påberopelsen kan trekkes også når byggherren har godkjent forholdet | 19 |
+| KA-U51 | Designdelen | Et varsel har ikke betegnelsen «Trukket» når påberopelsen er trukket. Løsningen viser trekket med datoen | 10 |
+| KA-U52 | 9 og 10 | En innsigelse eller et «i tide» i et tidligere svar står ikke mot en ny versjon. Byggherren tar stilling i hvert svar | 12 |
+| KA-U87 | Siste setning i 4 og 6, 11 og designdelen | Leddene om et svar som registreres, faller | 1 |
+| KA-U88 | 8, siste setning | Faller | 1 |
+| KA-U88 | 10, 11 og 13 | Har totalentreprenøren godtatt et svar på det samme kravet før, må de godta det nye, også når det godkjenner hele kravet. En innsigelse svaret ikke nevner, hindrer ikke sammenfall | 12 |
+| KA-U88 | Designdelen, om 0 kr | Gjelder bare når følgen er at kravet er tapt, og ikke V6 og V7 | 15 |
+| LV-U78 | – | Innsigelsen etter punkt 34.1.2 står foran postene bare når den gjelder alle | 15 |
+| LV-U85 | 12, siste setning | Faller | 7 |
+| LV-U118 | – | «Sier brevet ikke noe om standpunktet, står det» gjelder ikke innsigelsen. En innsigelse fra et tidligere brev som ikke står i det nye svaret, er frafalt | 12 |
+| LV-U119 | – | Står for påberopelsen. Et nytt svar har sin egen dato, og brevet sier også når innsigelsen først ble gitt | 13 |
+| MM-U27 | Første setning | Faller. Byggherren kan ha en annen innsigelse enn sist | 12 |
+| MM-U30 | Designdelen i systemfila | Løsningen skriver ikke at noe ikke er krevd eller besvart når et dokument sier noe annet | 4 |
+| MM-U43 | 10, og setningene om brev registrert med virkning | Faller | 1 og 12 |
+| MM-U45 og MM-U73 | «Ikke krevd» og «ikke registrert» | Løsningen viser dokumentet | 4 |
+| MM-U50 og MM-U60 | Siste setning i 13, og 19 | Faller | 1 |
+| MM-U60 | Siste setning i 3 og i 11 | Faller. Innsigelsen står ikke når det nye svaret ikke har den | 12 |
+| MM-U59 | 6, om en endringsordre registrert som svar, 9, 17, og 13 og 18 om et krav lagt til | Faller. Et dokument rettes etter punkt 2, og et varsel byttes etter punkt 11. Punkt 13 og 18 gjelder bare når dokumentet brukes som varsel | 2 og 11 |
+| MM-U59 | 10 og 24 | En ny dato avvises ikke fordi den er senere enn varselet. Skjemaet ber totalentreprenøren kontrollere datoene. Siste ledd i 10, om en påberopelse sendt før den siste, faller | 1 og 17 |
+| MM-U59 | 12 | Leddet om samlevedtaket for varslingsdatoen er erstattet av M1 | M1 |
+| MM-U59 | 13, siste setning, og 18, om at datoen «endres ikke senere» | Faller. Datoen rettes i et kort brev | 11 |
+| MM-U59 | 16 | Henvisningen til punkt 50 i EO-U49 faller | 7 |
+| MM-U63 | Setningene om et krav som er lagt til, og om det første varselet løsningen kjenner | Faller. En rettet dato avvises ikke fordi den er før datoen i påberopelsen | 1, 9 og 17 |
+| MM-U65 | Leddene om et feil varsel og om kategorien | Totalentreprenøren bytter varsel i et kort brev. En feil bestemmelse i et brev fra løsningen rettes fortsatt i et innlegg | 11 |
+| MM-U66 | Radene om feil bestemmelse og feil sak | Totalentreprenøren kan også vise til det samme brevet etter den riktige bestemmelsen. Et dokument i feil sak rettes etter punkt 2 | 2, 8 og 11 |
+| OV-U2 | Siste setning | Faller | 7 |
+| OV-U89 | 4, 9 og 10, og OV-U90 | Nye utgifter etter punkt 34.1.3 kan varsles for seg. Byggherren svarer for hvert varsel, og varselet brukes når totalentreprenøren viser til det. Datoen settes ikke bare én gang | 9, 11 og V6 |
+| OV-U89 | 11 og 12 | Innsigelsen etter punkt 34.1.2 gjelder kravpostene som bygger på varselet | 15 |
+| OV-U99 | – | Registreringen med virkning, det senere valget og endringsordren som svar faller | 1 og 7 |
+| OV-U115 | 14 | Et varsel som et krav bygger på, besvares sammen med kravet | 16 |
+| OV-U115 | 21 | Utvidet med M2 | M2 |
+| OV-U115 | 23 | Innsigelsen gjelder kravpostene som bygger på varselet, også etter punkt 34.1.2. Beløpet for justerte enhetspriser følger punkt 15 | 15 |
+| OV-U115 | 25 | Merknaden etter punkt 34.4 hindrer ikke sammenfall. Har totalentreprenøren godtatt et svar på det samme kravet før, må de godta det nye | 12 og V8 |
+| OV-U125 | – | Et krav er ikke uten varsel når kravet eller et dokument sier noe annet | 4 |
+| OV-U135 | – | Nye utgifter etter punkt 34.1.3 kan varsles for seg, og et feil varsel byttes i et kort brev | 11 og V6 |
+| OV-U139 | Leddet om en enighet gjort utenfor løsningen | Faller | 1 |
+| VS-U58 | – | Varselet avvises ikke fordi det er fra før datoen i påberopelsen | 17 |
+| VS-U88 | 3, andre setning | Et krav i et dokument stopper ikke forespørselen | 1 |
+| VS-U88 | 4, siste setning, 11 og 14, siste setning | Faller | 1 og 3 |
+| VS-U88 | 6 | Vernet gjelder også når totalentreprenøren viser til svaret i et senere krav, men ikke for nye dager | V4 og V3 |
+| VS-U88 | 8 | Byggherren kan gjøre innsigelsen i hvert svar, og mot begrunnelsen alene før et krav med dager er sendt | 12 og 16 |
+| VS-U88 | 9, siste setning | Innsigelsen er en del av svaret | 12 |
+| VS-U88 | Beslutningsdelen, om at svar og innsigelse «sendes utenfor løsningen og registreres» | Sendes som innlegg | 6 |
+| VS-U93 | 1, 5 og 6 | Varselet kan stå i samme brev som krav og andre varsler. Et varsel som er lagt til etter kravet, brukes når totalentreprenøren viser til det | 9 og 10 |
+| VS-U95 | – | Standpunktet kan gis i hvert svar på et krav med dager | 12 |
+| VS-U136 | Leddene om et krav sendt utenfor løsningen | Faller | 1 |
+
+**Faller uttrykkelig:** Punkt 25 i VS-U96 avviste et krav når vedlegget var et varsel som alt sto i saken. Dokumentet legges nå ved brevet (punkt 3).
 '''
 
 [[gruppe.vedtak]]
@@ -19648,6 +19895,184 @@ tekst = '''
 Innsigelsen faller bort med kravet, og byggherren må gjøre den gjeldende på nytt. Da kan totalentreprenøren bli kvitt innsigelsen ved å trekke kravet og sende det igjen, hvis byggherren glemmer den.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "OV-U150"
+dato = 2026-12-25
+hvem = "oppdragsgiver"
+kilde = ["#3462"]
+klasse = "vedtak"
+designdel = "det som står i design.md i mappa varslene-2026-12-25"
+sporsmal = '''
+Orkestratoren spurte 25.12 om [utkast 15](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md), med begge vedtakene i samme tekst, ordrett: «Kan vi beholde punkt 15 slik det står, og er svaret på 51 A? Og godkjenner du resten av teksten, med de tre andre lesningene?» ([8070572516](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070572516)) Teksten bygger på svarene 24.12 og 25.12. Spørsmålene, alternativene og svarene står ordrett i [svarregisteret](../vedtaksregister/varslene-2026-12-25/svarregister.md).'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 25.12, ordrett: «Ja, behold punkt 15, tre tall, og resten godkjennes».'''
+forhold = [
+    { art = "samler", vedtak = "ov-u123" },
+    { art = "samler", vedtak = "ov-u16" },
+    { art = "samler", vedtak = "ov-u46" },
+    { art = "samler", vedtak = "ov-u118" },
+    { art = "samler", vedtak = "ov-u119" },
+    { art = "samler", vedtak = "ov-u124" },
+    { art = "samler", vedtak = "ov-u143" },
+    { art = "opphever", vedtak = "ov-u149" },
+    { art = "opphever", vedtak = "mm-u67" },
+    { art = "samler", vedtak = "eo-u66" },
+    { art = "samler", vedtak = "eo-u68" },
+    { art = "samler", vedtak = "eo-u70" },
+    { art = "samler", vedtak = "ov-u12" },
+    { art = "samler", vedtak = "ov-u121" },
+    { art = "opphever", vedtak = "kt-u13" },
+    { art = "samler", vedtak = "lv-u110" },
+    { art = "opphever", vedtak = "lv-u111" },
+    { art = "samler", vedtak = "vs-u122" },
+    { art = "samler", vedtak = "vs-u112" },
+    { art = "endrer", vedtak = "eo-u49" },
+    { art = "endrer", vedtak = "eo-u51" },
+    { art = "endrer", vedtak = "eo-u76" },
+    { art = "endrer", vedtak = "gr-u16" },
+    { art = "endrer", vedtak = "ka-u18" },
+    { art = "endrer", vedtak = "ka-u37" },
+    { art = "endrer", vedtak = "gr-u42" },
+    { art = "endrer", vedtak = "gr-u47" },
+    { art = "endrer", vedtak = "hf-u36" },
+    { art = "endrer", vedtak = "ka-u46" },
+    { art = "endrer", vedtak = "ka-u87" },
+    { art = "endrer", vedtak = "ka-u88" },
+    { art = "endrer", vedtak = "lv-u85" },
+    { art = "endrer", vedtak = "mm-u30" },
+    { art = "endrer", vedtak = "mm-u43" },
+    { art = "endrer", vedtak = "mm-u45" },
+    { art = "endrer", vedtak = "mm-u73" },
+    { art = "endrer", vedtak = "mm-u50" },
+    { art = "endrer", vedtak = "mm-u60" },
+    { art = "endrer", vedtak = "mm-u59" },
+    { art = "endrer", vedtak = "mm-u63" },
+    { art = "endrer", vedtak = "mm-u66" },
+    { art = "endrer", vedtak = "ov-u2" },
+    { art = "endrer", vedtak = "ov-u99" },
+    { art = "endrer", vedtak = "ov-u125" },
+    { art = "endrer", vedtak = "ov-u139" },
+    { art = "endrer", vedtak = "vs-u88" },
+    { art = "endrer", vedtak = "vs-u136" },
+]
+folge = '''
+Teksten står under tabellen, i [Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen](#samlevedtak-dokumentene-og-varslene). «Vedtak 1» der er denne posten. **Reglene i postene OV-U150 og VS-U146 samler, gjelder ikke lenger ved siden av teksten.** Postene er samlet og ikke opphevet i registeret fordi koden, bevis-sakene og brukerforløpene viser til dem. Forholdet blir «opphever» når henvisningene er skrevet om (#3498), som bestilt for VS-U137 i #3294. Hva som endres i vedtakene som blir stående, står under «Endret innhold i vedtakene som blir stående» i samme tekst. **Uten noe å gjelde for** er punkt 4 i OV-U144 og punkt 1 i OV-U146, om en godtakelse eller et trekk som legges til, og merknaden i GR-U46 om en endringsordre registrert som svar. Kode som bygger på de gamle reglene, skrives om i #3498.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+tekst = '''
+Vedtak 1 i utkast 15 gjelder som samlevedtak for det partene har sagt utenfor løsningen, med «Felles for vedtakene»: Bare et brev endrer utfallet. Et dokument er dokumentasjon. Det eneste unntaket er byggherrens endringsordre på papir, som legges inn i skjemaet for ny endringsordre.'''
+
+[[gruppe.vedtak]]
+id = "VS-U146"
+dato = 2026-12-25
+hvem = "oppdragsgiver"
+kilde = ["#3462"]
+klasse = "vedtak"
+designdel = "det som står i design.md i mappa varslene-2026-12-25"
+beslutningsdel = "M5 under tabellen"
+sporsmal = '''
+Orkestratoren spurte 25.12 om [utkast 15](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md), med begge vedtakene i samme tekst, ordrett: «Kan vi beholde punkt 15 slik det står, og er svaret på 51 A? Og godkjenner du resten av teksten, med de tre andre lesningene?» ([8070572516](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070572516)) Teksten bygger på svarene 24.12 og 25.12. Spørsmålene, alternativene og svarene står ordrett i [svarregisteret](../vedtaksregister/varslene-2026-12-25/svarregister.md).
+
+**Spørsmål 52**, ordrett ([8070821961](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070821961)): «Mangler det en setning om hindringen (33.1) i rekkefølgen?» Eksempelet, ordrett: «TE krever 14 dager. BH svarer at fremdriften ikke ble hindret, og at de uansett bare måtte forstå 6 dager, fordi dagene kom for sent. TE godtar. VS-U88 punkt 16 gir 0 dager. Teksten nevner ikke hindringen, så etter ordlyden blir det 6.»
+
+**Spørsmål 54**, ordrett: «Oppgir BH et beløp for justerte enhetspriser?» Eksempelet, ordrett: «TE krever justerte enhetspriser, med et anslag på 260 000 kr. BH mener at varselet etter 34.3.3 kom for sent, og at de bare måtte forstå en justering som gir 220 000 kr.»
+
+TE er totalentreprenøren, og BH er byggherren.'''
+valgt = "Ja, 52 A, 54 A"
+svar = '''
+Oppdragsgiver 25.12, ordrett: «Ja, behold punkt 15, tre tall, og resten godkjennes». På 52 og 54, ordrett: «52 A» og «54 A» ([8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177)). Valgt samlet: Ja, 52 A, 54 A.'''
+forhold = [
+    { art = "samler", vedtak = "vs-u86" },
+    { art = "samler", vedtak = "vs-u96" },
+    { art = "samler", vedtak = "vs-u137" },
+    { art = "opphever", vedtak = "vs-u45" },
+    { art = "samler", vedtak = "vs-u98" },
+    { art = "samler", vedtak = "vs-u99" },
+    { art = "samler", vedtak = "vs-u102" },
+    { art = "samler", vedtak = "vs-u115" },
+    { art = "samler", vedtak = "vs-u116" },
+    { art = "samler", vedtak = "vs-u100" },
+    { art = "samler", vedtak = "vs-u101" },
+    { art = "samler", vedtak = "vs-u103" },
+    { art = "samler", vedtak = "vs-u104" },
+    { art = "samler", vedtak = "vs-u105" },
+    { art = "opphever", vedtak = "vs-u135" },
+    { art = "opphever", vedtak = "vs-u106" },
+    { art = "opphever", vedtak = "vs-u107" },
+    { art = "samler", vedtak = "vs-u108" },
+    { art = "samler", vedtak = "vs-u109" },
+    { art = "samler", vedtak = "vs-u110" },
+    { art = "samler", vedtak = "vs-u111" },
+    { art = "samler", vedtak = "vs-u113" },
+    { art = "samler", vedtak = "vs-u114" },
+    { art = "samler", vedtak = "vs-u117" },
+    { art = "samler", vedtak = "vs-u118" },
+    { art = "opphever", vedtak = "vs-u134" },
+    { art = "samler", vedtak = "vs-u138" },
+    { art = "samler", vedtak = "vs-u139" },
+    { art = "opphever", vedtak = "ov-u129" },
+    { art = "samler", vedtak = "ov-u148" },
+    { art = "opphever", vedtak = "ov-u68" },
+    { art = "samler", vedtak = "ka-u93" },
+    { art = "samler", vedtak = "vs-u140" },
+    { art = "samler", vedtak = "vs-u66" },
+    { art = "endrer", vedtak = "eo-u49" },
+    { art = "endrer", vedtak = "gr-u38" },
+    { art = "endrer", vedtak = "gr-u40" },
+    { art = "endrer", vedtak = "gr-u41" },
+    { art = "endrer", vedtak = "hf-u36" },
+    { art = "endrer", vedtak = "ka-u4" },
+    { art = "endrer", vedtak = "ka-u51" },
+    { art = "endrer", vedtak = "ka-u52" },
+    { art = "endrer", vedtak = "ka-u88" },
+    { art = "endrer", vedtak = "lv-u78" },
+    { art = "endrer", vedtak = "lv-u118" },
+    { art = "endrer", vedtak = "lv-u119" },
+    { art = "endrer", vedtak = "mm-u27" },
+    { art = "endrer", vedtak = "mm-u43" },
+    { art = "endrer", vedtak = "mm-u60" },
+    { art = "endrer", vedtak = "mm-u59" },
+    { art = "endrer", vedtak = "mm-u63" },
+    { art = "endrer", vedtak = "mm-u65" },
+    { art = "endrer", vedtak = "mm-u66" },
+    { art = "endrer", vedtak = "ov-u89" },
+    { art = "endrer", vedtak = "ov-u90" },
+    { art = "endrer", vedtak = "ov-u115" },
+    { art = "endrer", vedtak = "ov-u135" },
+    { art = "endrer", vedtak = "vs-u58" },
+    { art = "endrer", vedtak = "vs-u88" },
+    { art = "endrer", vedtak = "vs-u93" },
+    { art = "endrer", vedtak = "vs-u95" },
+]
+folge = '''
+Teksten står under tabellen, i [Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen](#samlevedtak-dokumentene-og-varslene). «Vedtak 2» der er denne posten. **Reglene i postene OV-U150 og VS-U146 samler, gjelder ikke lenger ved siden av teksten.** Postene er samlet og ikke opphevet i registeret fordi koden, bevis-sakene og brukerforløpene viser til dem. Forholdet blir «opphever» når henvisningene er skrevet om (#3498), som bestilt for VS-U137 i #3294. «Endret innhold i vedtakene som blir stående» i samme tekst gjelder begge vedtakene. Svarene på spørsmål 53 a og 53 b er ført i KA-U94 og KA-U95, og fristen i EO-U77. **Satt inn etter godkjenningen:** de to setningene fra 52 A og 54 A i punkt 15. **Flyttet, og ikke med i teksten oppdragsgiver godkjente:** M1–M5. Bygges i #3498.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja, 52 A, 54 A"
+anbefalt = true
+tekst = '''
+Vedtak 2 i utkast 15 gjelder som samlevedtak for varslene og innsigelsen, med «Felles for vedtakene», tabellen over varslene og to nye setninger i punkt 15. 52: «Mener byggherren at fremdriften ikke ble hindret, står det mellom V4 og V3 (VS-U88 punkt 16 og 17).» 54: «For justerte enhetspriser oppgir byggherren et beløp bare for tilfellet der innsigelsen fører fram. Ellers sier de om de godkjenner at enhetsprisene justeres.»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "52 B"
+tekst = '''
+Teksten står, og utfallet er 6 dager.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "54 B"
+tekst = '''
+Beløp for alle tilfellene når det er en innsigelse. OV-U115 endres. Prisen: Det siste beløpet bygger på et anslag.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "54 C"
+tekst = '''
+Aldri et beløp, som for regningsarbeid. Prisen: Løsningen viser ikke hva innsigelsen betyr i kroner.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
@@ -24162,6 +24587,43 @@ navn = "B"
 tekst = '''
 En samlet post for flere saker gjengir enighetene når dagene er summen av enighetene. De telles da fra endringsordren som avtalt, og KOE-sakene tas ut. Snevrer inn EO-U49 punkt 26.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U77"
+dato = 2026-12-25
+hvem = "oppdragsgiver"
+kilde = ["#3462"]
+klasse = "vedtak"
+designdel = "ordene som vises for fristen og for de godkjente dagene, i design.md i mappa varslene-2026-12-25"
+sporsmal = '''
+Tre spørsmål 24.12 og 25.12, som står i [svarregisteret](../vedtaksregister/varslene-2026-12-25/svarregister.md) som 24-13, 24-14b og 18.
+
+**24-13:** Regnes godkjente dager med i fristen når byggherren senere sier at varselet kom for sent?
+
+**24-14b:** Er oppdragsgiver enig i tre punkter: «fristen etter utsendte endringsordrer», «ikke i en endringsordre ennå», og at forsering ikke venter på endringsordren?
+
+**18:** Regnes fullmakten av de godkjente dagene også før endringsordren er sendt? A er ja.'''
+valgt = "Ja, 18 A"
+svar = '''
+Oppdragsgiver 24.12, ordrett: «Kanskje bedre å gjøre slik: en faktisk endring av feks frist avhenger av utsendt endringsordre.» ([8043433103](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043433103)) På de tre punktene, ordrett: «enig» ([8043565427](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427)). 25.12, ordrett: «18A. Merk: trolig binder dette byggherren ovenfor TE, så trolig vil BH være forpliktet til å utsende endringsordre. Men det er mellom partene, og prosedyre hod BH, ikke noe løsningen avgjør.» ([8060698258](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060698258)) Om ordene, ordrett: «Fristen: ordlyd er design, i hvert fall når det gjelder hva som vises for bruker.» ([8068682570](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068682570)) Valgt samlet: Ja, 18 A.'''
+forhold = [
+    { art = "endrer", vedtak = "vs-u88" },
+    { art = "endrer", vedtak = "ka-u77" },
+    { art = "endrer", vedtak = "gr-u39" },
+    { art = "endrer", vedtak = "eo-u49" },
+    { art = "endrer", vedtak = "eo-u50" },
+    { art = "bygger på", vedtak = "ov-u150" },
+]
+folge = '''
+**Teksten er skrevet av svarene, og oppdragsgiver har ikke sett den i denne formen.** Endrer VS-U88 punkt 15 og KA-U77: Datoen regnes fra fristen etter utsendte endringsordrer, og ikke etter dager partene er enige om. Resten av dem står. Endrer GR-U39: En betinget enighet teller ikke i datoen. Endrer EO-U49 punkt 70, siste ledd, og punkt 71, siste to ledd, og siste setning i EO-U50 på samme måte for datoen. Det punkt 71 og EO-U50 sier om fullmakten, står, og det gjør også GFK-U26. Når det er sammenfall, står i KA-U88 og OV-U150. Bygges i #3498.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja, 18 A"
+tekst = '''
+1. Bare en endringsordre som er sendt, endrer fristen løsningen regner med. En endringsordre på papir teller når byggherren har lagt den inn (OV-U150 punkt 7).
+2. Dager byggherren har godkjent, men som ikke står i en endringsordre ennå, vises for seg. Det gjelder også når det er sammenfall om dem.
+3. Forsering venter ikke på endringsordren.
+4. Fullmakten regnes av de godkjente dagene i andre saker, også før endringsordren er sendt. Om byggherren er bundet til å sende den, avgjør ikke løsningen.'''
 
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"

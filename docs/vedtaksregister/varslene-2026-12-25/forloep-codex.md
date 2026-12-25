@@ -1,6 +1,6 @@
 # De ti forløpene fra Codex
 
-Til utkast 15 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Skrevet av Codex (gpt-6.3-astra, innsats high) ut fra teksten i `197698b8` alene, for å få den til å gi to svar eller ingen. Gjengitt ordrett fra [8067886757](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067886757).
+Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) (OV-U150 og VS-U146), 25.12.2026. Skrevet av Codex (gpt-6.3-astra, innsats high) ut fra teksten i `197698b8` alene, for å få den til å gi to svar eller ingen. Gjengitt ordrett fra [8067886757](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067886757).
 
 ### C1 – Svaret på det første kravet
 

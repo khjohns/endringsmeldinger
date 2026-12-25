@@ -1,6 +1,6 @@
-# Tegningene til utkast 15
+# Tegningene til de to vedtakene
 
-25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). [Vedtaksteksten](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md) gjelder ved motstrid. Tegningene er kopiert fra [grunnstrukturen](https://github.com/khjohns/endringsmeldinger/tree/claude/gallant-hamilton-iah5pk/docs/vedlegg/grunnstrukturen-2026-12-24) og [varselmodellen](https://github.com/khjohns/endringsmeldinger/tree/claude/varselmodellen-3414/docs/vedlegg/varselmodellen-2026-12-23), og bare det svarene har endret, er rettet.
+25.12.2026, til OV-U150 og VS-U146. [Vedtaksteksten](../../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) gjelder ved motstrid. Tegningene er kopiert fra [grunnstrukturen](https://github.com/khjohns/endringsmeldinger/tree/claude/gallant-hamilton-iah5pk/docs/vedlegg/grunnstrukturen-2026-12-24) og [varselmodellen](https://github.com/khjohns/endringsmeldinger/tree/claude/varselmodellen-3414/docs/vedlegg/varselmodellen-2026-12-23), og bare det svarene har endret, er rettet.
 
 | Tegningen | Rettet |
 | --- | --- |
@@ -24,8 +24,8 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | Tegningen | Regelen | Hvor den står nå |
 | --- | --- | --- |
 | Leddene | Forholdet, varslene, særskilt varsel, forespørselen og dagene | V1–V8, 9 og 15 |
-| Leddene | Oppgjørsformen uten et beløp | 15 og OV-U115 punkt 25 |
-| Leddene | Ble arbeidet hindret (33.1) | VS-U88 punkt 16 og 17. Hindringen står mellom V4 og V3 i rekkefølgen |
+| Leddene | Oppgjørsformen uten et beløp | 15 og OV-U115 punkt 25. For justerte enhetspriser har bare tilfellet der innsigelsen fører fram, et beløp (svar 54 A) |
+| Leddene | Ble arbeidet hindret (33.1) | 15 og VS-U88 punkt 16 og 17. Hindringen står mellom V4 og V3 i rekkefølgen (svar 52 A) |
 | Leddene | Tidligere varslede forhold (33.5), force majeure (33.3), forsering (33.8) | Utenfor de to vedtakene |
 | På tvers og 6c | Svarplikten etter 32.3, 33.7 og 34.3.3 | 6, 18 og «V7». Løsningen avgjør ikke hva taushet fører til |
 | På tvers | Avslaget på forholdet godtas, og alt under faller bort | 12, KA-U92 og OV-U144 punkt 2 |

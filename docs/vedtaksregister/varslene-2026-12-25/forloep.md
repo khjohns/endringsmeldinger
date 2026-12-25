@@ -1,6 +1,6 @@
 # Forløpene leserne svarer på
 
-Til utkast 15 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md). N1–N18 er nye. N19–N25 kommer fra [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807), og N13 b og F24 er presisert etter den første runden. N26–N33 prøver rettelsene før den siste runden, og N17 er skrevet om etter svar 47. F-forløpene er fra [utkast 14](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-14/forloep.md), og ordlyden er tilpasset der regelen er en annen.
+Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) (OV-U150 og VS-U146), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md). N1–N18 er nye. N19–N25 kommer fra [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807), og N13 b og F24 er presisert etter den første runden. N26–N33 prøver rettelsene før den siste runden, og N17 er skrevet om etter svar 47. F-forløpene er fra [utkast 14](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-14/forloep.md), og ordlyden er tilpasset der regelen er en annen.
 
 TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. «Brev» er sendt fra løsningen. «Legger til» betyr at parten legger inn noe som er sendt eller sagt utenfor løsningen. Kontrakten er NS 8407 uten endringer, og BH er enig i forholdet, når det ikke står noe annet.
 
@@ -79,3 +79,10 @@ TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. «Br
 - **N39. Pålegget frafalles.** TE krevde 600 for hele arbeidet. BH avslo forholdet, men godkjente 600 hvis TE har rett, og TE godtok svaret. BH frafaller pålegget når en femdel er utført. a) Hvor mye er med i utfallet nå? b) Hvem endrer det, og hvordan?
 - **N40. Et trekk etter en godkjenning.** BH har godkjent forholdet som en endring, og ingen endringsordre omfatter saken. a) Kan TE trekke påberopelsen? b) Kan de det når en endringsordre omfatter saken? c) BH frafalt i stedet pålegget. TE trekker påberopelsen og påberoper forholdet på nytt. Hvordan svarer BH på det?
 - **N41. Et nytt hinder og nye dager.** TE varslet etter 33.4 i mars, svarte på forespørselen etter 33.6.2 med 10 dager i april, og krever 14 dager i juni på grunn av et nytt hinder fra det samme forholdet. Kravet viser til svaret i april. a) Trenger de et nytt varsel etter 33.4? b) Kan BH si at dagene kom for sent (33.6.1)?
+
+## Lagt til med svarene 52–54
+
+- **N42. Fremdriften ble ikke hindret.** TE krever 14 dager. BH mener at fremdriften ikke ble hindret. Ble den det, kom dagene for sent, og de måtte forstå 6. Ellers godkjenner de 14. a) Hva sier svaret? b) TE godtar det. Hva er sammenfallet?
+- **N43. En besparelse.** Endringen koster 100 og sparer 80. a) Kan TE kreve et fradrag på 80? b) Hva krever de? c) Endringen koster i stedet 80 og sparer 100. Hvem fører fradraget, og hvor?
+- **N44. Trekk når arbeidet er forsert.** BH avslo fristkravet, og en forseringssak viser til avslaget. a) Kan TE trekke påberopelsen? b) Hva viser forseringssaken? c) Kan de trekke bare fristkravet?
+- **N45. Beløp for justerte enhetspriser.** TE krever justerte enhetspriser, med et anslag på 260. BH mener at varselet etter 34.3.3 kom for sent, og at de bare måtte forstå en justering som gir 220. a) Hva oppgir BH hvis innsigelsen fører fram? b) Og hvis den ikke gjør det? c) TE godtar svaret. Hva er sammenfallet?

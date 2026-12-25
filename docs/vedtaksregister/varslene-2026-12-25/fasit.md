@@ -1,6 +1,6 @@
 # Fasiten
 
-Til utkast 15 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Skrevet fra kildene **før** teksten ble skrevet. Rettet etter R1–R19 og svarene 48 og 49. Forløpene står i [forloep.md](forloep.md). [Svarregisteret](https://github.com/khjohns/endringsmeldinger/blob/c7c5cd7/docs/vedlegg/svarregister-2026-12-25/register.md) går foran lista og fasiten (R1–R12: [8068265280](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280), 48 og 49: [8068382285](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068382285), R13–R16: [8068682570](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068682570), R17–R19: [8068907575](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068907575)). «24-» er numrene der for svarene 24.12. Beløpene er i tusen kroner.
+Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) (OV-U150 og VS-U146), 25.12.2026. Skrevet fra kildene **før** teksten ble skrevet. Rettet etter R1–R19 og svarene 48 og 49. Forløpene står i [forloep.md](forloep.md). [Svarregisteret](svarregister.md) går foran lista og fasiten (R1–R12: [8068265280](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280), 48 og 49: [8068382285](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068382285), R13–R16: [8068682570](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068682570), R17–R19: [8068907575](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068907575)). «24-» er numrene der for svarene 24.12. Beløpene er i tusen kroner.
 
 L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067156071), og «P» er [presiseringen av 38 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067183520). «S33» til «S40» er svarene i [8067028872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067028872). «D2» er del 2 i lista, reglene som blir stående.
 
@@ -105,6 +105,17 @@ Skrevet fra kildene før de to leserne sammenlignet teksten med modellen. Forlø
 | N39 | a) 600. b) BH i et nytt svar | Svar 32 og 48 A |
 | N40 | a) Ja. b) Nei. c) Som i en ny sak. Det gamle frafallet gjelder ikke den nye påberopelsen | Svar 49 B, OV-U144 punkt 1 og 5, R19 |
 | N41 | a) Nei, varselet om forholdet er nok. b) Nei, ikke for de 10. Ja, for de 4 | Svar 16 B, R11, R12 |
+
+## Lagt til med svarene 52–54
+
+Skrevet fra svarene i [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177) og [8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630). Forløpene er ikke prøvd på lesere.
+
+| ID | Fasit | Kilde |
+| --- | --- | --- |
+| N42 | a) 0 fordi fremdriften ikke ble hindret, 6 hvis den ble det og dagene kom for sent, og ellers 14. b) 0 | Svar 52 A, VS-U88 punkt 16 og 17 |
+| N43 | a) Nei. Et vederlagskrav er over 0 kr. b) 20, med utregningen. c) BH, i en endringsordre | Svar 53 a A, KA-U94 |
+| N44 | a) Ja. b) At påberopelsen er trukket. c) Nei, da bare fristkravet trekkes | Svar 53 b A, KA-U95, KA-U51 punkt 9 |
+| N45 | a) 220. b) Bare at de godkjenner at enhetsprisene justeres. c) 220 | Svar 54 A, OV-U115 punkt 5 og 23 |
 
 ## Forløpene fra utkast 14 som ikke er med
 

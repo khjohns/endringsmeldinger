@@ -1,8 +1,8 @@
 # Tabellene, formelen og gangen mellom partene
 
-Til de to vedtakene om det partene har sagt utenfor løsningen, og om varslene ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). De er laget 25.12.2026 fra [den godkjente teksten](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md) alene, for å finne ruter teksten ikke fyller, eller der den gir to svar.
+Til de to vedtakene om det partene har sagt utenfor løsningen (OV-U150), og om varslene og innsigelsen (VS-U146). De er laget 25.12.2026 fra [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) alene, for å finne ruter teksten ikke fyller, eller der den gir to svar. Rutene med to svar er rettet etter svarene 52 A, 53 a A, 53 b A og 54 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)).
 
-**Vedtaksteksten gjelder ved motstrid.** Testene og modellen viser til ID-en. Tallene i «Kilden» er punktene i teksten, og V1–V8 er radene i tabellen over varslene. Står det et vedtak i **fet skrift**, sier teksten ikke noe selv, og ruten er fylt fra vedtaket, som blir stående. «Funn» viser til [kontrollen](kontroll.md). Beløpene er oppdiktet.
+**Vedtaksteksten gjelder ved motstrid.** Testene og modellen viser til ID-en. Tallene i «Kilden» er punktene i teksten, og V1–V8 er radene i tabellen over varslene. Står det et vedtak i **fet skrift**, sier teksten ikke noe selv, og ruten er fylt fra vedtaket, som blir stående. Beløpene er oppdiktet.
 
 ## <a id="sammenfall"></a>Når det er sammenfall
 
@@ -35,6 +35,7 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-21 | Hvilket som helst | Hvilken som helst | – | Byggherren sender en endringsordre som omfatter saken | Saken er stengt. Kravet er gjort opp slik endringsordren sier. Sammenfallet endres ikke | 7, 12 og **EO-U49** |
 | SU-22 | Godkjenner 100 | Ingen | Nei | Totalentreprenøren vil godta det i tillegg | Avvises, for det er alt sammenfall | **KA-U88 punkt 11** |
 | SU-23 | Det var sammenfall | – | – | Totalentreprenøren trekker hele kravet | Ikke noe krav | **KA-U51 punkt 3**, **OV-U144 punkt 3** |
+| SU-24 | Avslo fristkravet, og en forseringssak viser til avslaget | – | – | Totalentreprenøren trekker bare fristkravet | Trekket avvises. Trekket av påberopelsen står i SU-42 | **KA-U51 punkt 9** |
 
 ### Forholdet
 
@@ -51,7 +52,7 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-39 | Godkjenner, etter at totalentreprenøren godtok avslaget | Nei | – | Saken er åpen igjen uten en ny påberopelse. Kravene må sendes på nytt | **OV-U146 punkt 2**, **OV-U147** |
 | SU-40 | Godkjenner | Nei | Totalentreprenøren trekker påberopelsen | Kravene faller bort | 19, **OV-U144 punkt 2** |
 | SU-41 | Godkjenner | Nei | Som SU-40, men en endringsordre omfatter saken | Trekket avvises | 7 og 19 |
-| SU-42 | Godkjenner | Nei | Som SU-40, men trekket gir byggherren et fradrag, eller en forseringssak viser til avslaget på fristkravet | **To svar.** Teksten: Trekket tas imot. KA-U51 punkt 8 og 9: Trekket avvises | 19 mot KA-U51 punkt 8 og 9. Funn 1 |
+| SU-42 | Godkjenner | Nei | Som SU-40, og en forseringssak viser til avslaget på fristkravet | Trekket tas imot. Forseringssaken viser at påberopelsen er trukket | 19, svar 53 b A, **KA-U95** |
 | SU-43 | Frafalt, før et trekk | – | Totalentreprenøren påberoper forholdet på nytt etter trekket | Ubesvart, som i en ny sak | 19 |
 | SU-44 | Frafalt | – | Totalentreprenøren sender en ny versjon uten å ha trukket | Frafallet står til byggherren svarer på nytt | **GR-U41 punkt 3 og 4** |
 | SU-45 | Godkjente eller frafalt før, og avslår nå | Ja eller nei | – | Ikke avklart. Det nye svaret erstatter det forrige | 12 |
@@ -83,6 +84,10 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 
 **Hva sammenfallet er når totalentreprenøren godtar:** *a₁*, og *b* når det ikke er noen innsigelse.
 
+**Fremdriften ble ikke hindret (33.1):** Det er ikke en innsigelse mot et varsel, men det står som et ledd med *a = 0* mellom V4 og V3.
+
+**Justerte enhetspriser:** *b* er at enhetsprisene justeres, uten et beløp. *K* er i høyden et anslag, som er en opplysning og ikke et krav. Kontrollen gjelder da bare *a*-ene mot hverandre.
+
 **Flere varsler etter den samme bestemmelsen:** Er kravposten delt på varslene *v₁, … vₘ*, er *aⱼ* og *b* summen av delene. Svarer byggherren for hvert varsel, har bare delene med en innsigelse det lavere tallet.
 
 **Dagene i svaret på forespørselen:** Er *d* av dagene i kravet vernet, gjelder innsigelsen etter V3 bare de *K − d* nye. *a* for V3 er da minst det mindre av *d* og *b*. Det siste er en lesning av «V4 og V3».
@@ -96,9 +101,9 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-03 | V5 (tapt) | 100 | 0 / 100 | 0 | 15 |
 | RS-04 | V6 (begrenset) | 100 | 40 / 100 | 40 | 15 |
 | RS-05 | V2 og V3 | 14 dager | 0 / 6 / 14 | 0 | 15, svar 45 A |
-| RS-06 | V6 og V7, som begge bare begrenser | 100 | 40 / 80 / 100. At det er 60 hvis bare V6 fører fram, står i begrunnelsen | 40 | 15, svar 51 A |
+| RS-06 | V6 og V7, som begge bare begrenser. Kravposten har justerte enhetspriser | Anslag 100 | 40 / 80 / at enhetsprisene justeres, uten et beløp. At det er 60 hvis bare V6 fører fram, står i begrunnelsen | 40 | 15, svar 51 A og 54 A |
 | RS-07 | V2 og V4, som begge gir tap | 14 dager | 0 / 0 / 14 | 0 | 15 |
-| RS-08 | V5, V6 og V7 | 100 | 0 / 40 / 80 / 100 | 0 | 15 |
+| RS-08 | V5, V6 og V7. Kravposten har justerte enhetspriser | Anslag 100 | 0 / 40 / 80 / at enhetsprisene justeres, uten et beløp | 0 | 15, svar 54 A |
 | RS-09 | V2, V4 og V3 | 14 dager | 0 / 0 / 6 / 14 | 0 | 15 |
 | RS-10 | V2, og byggherren vil uansett ikke godkjenne noe | 14 dager | 0 / 0 | 0 | 15 |
 | RS-11 | V3, og begrensningen er like god som resten | 14 dager | 10 / 10 | 10 | 15 |
@@ -107,17 +112,19 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-14 | V3, og 10 av dagene sto i svaret på forespørselen | 14 dager | 10 / 14 | 10 | 15 og «V4 og V3», R12 |
 | RS-15 | V3 mot de dagene som sto i svaret på forespørselen | 10 dager | Innsigelsen kan ikke gjøres | – | «V4 og V3» |
 | RS-16 | V3, og totalentreprenøren krevde dager før forespørselen | 10 dager | 6 / 10 | 6 | «V4 og V3», **VS-U88 punkt 6** |
-| RS-17 | V7 for stein, men ikke for vinter. Kravposten er 60 for stein og 40 for vinter | 100 | 20 + 40 = 60 / 100 | 60 | 15, svar 8 A |
+| RS-17 | V7 for stein, men ikke for vinter. Anslaget er 60 for stein og 40 for vinter | Anslag 100 | 20 + 40 = 60 / at enhetsprisene justeres, uten et beløp | 60 | 15, svar 8 A og 54 A |
 | RS-18 | V5 mot varselet to kravposter bygger på, P1 på 100 og P2 på 50 | 150 | P1: 0 / 100. P2: 0 / 50 | 0 | 15 |
 | RS-19 | Som RS-18, men byggherren sier at innsigelsen bare gjelder P1 | 150 | P1: 0 / 100. P2: 50 | 50 | 15 |
 | RS-20 | V8 | Regningsarbeid, overslag 90 | Godkjenner oppgjørsformen. Ikke noe beløp | Oppgjørsformen, med en gang | 15 og V8 |
 | RS-21 | V5 mot regningsarbeid | Regningsarbeid | Tapt / oppgjørsformen | Tapt | 15 og V5 |
 | RS-22 | V6 mot regningsarbeid | Regningsarbeid | Oppgjørsformen uten utgiftene som er påløpt / oppgjørsformen | Oppgjørsformen uten de påløpte | 15, **OV-U115 punkt 23** |
-| RS-23 | V7 mot justerte enhetspriser, eller V6 når den særskilte posten har enhetspriser | Justerte enhetspriser, anslag 100 | **To svar.** Teksten og svar 51 A: 80 / 100, med beløp. OV-U115 punkt 5 og 23: oppgjørsformen, uten beløp | Teksten: 80. OV-U115: ikke noe beløp | 15 og svar 51 A mot **OV-U115 punkt 5 og 23**. Funn 3 |
+| RS-23 | V7 | Justerte enhetspriser, anslag 100 | 80 / at enhetsprisene justeres, uten et beløp | 80 | 15, svar 54 A, **OV-U115 punkt 5** |
 | RS-24 | V1 | Påberopelsen | Avslått / godkjent. Ikke noe beløp | Retten er tapt | 15 og V1 |
-| RS-25 | V5 mot et krav der P1 er 100, og P2 er et fradrag på 20 | 80 | P1: 0 / 100. P2: 0 kan ikke sendes, for det er bedre for totalentreprenøren enn −20. Byggherren sier at innsigelsen bare gjelder P1, og godkjenner −20 for P2 | −20 | 15, **KA-U88 punkt 3** |
+| RS-25 | – | – | Utgått. Et vederlagskrav er ikke et fradrag | – | Svar 53 a A, **KA-U94** |
 | RS-26 | Fristen har to datoer, overtakelsen (V2 og V3) og en delfrist uten innsigelse | 14 og 5 dager | Overtakelsen: 0 / 6 / 14. Delfristen: 5 | 0 og 5 | Felles og 15 |
-| RS-27 | Fremdriften ble ikke hindret (33.1), og V3 | 14 dager | **To svar.** Teksten: 6 / 14, uten en plass til at fremdriften ikke ble hindret. VS-U88 punkt 16: 0 fordi den ikke ble hindret, så 6 / 14 hvis den ble det | Teksten: 6. VS-U88: 0 | 12 og 15 mot **VS-U88 punkt 16 og 17**. Funn 2 |
+| RS-27 | Fremdriften ble ikke hindret (33.1), og V3 | 14 dager | 0 fordi fremdriften ikke ble hindret / 6 / 14 | 0 | 15, svar 52 A, **VS-U88 punkt 16 og 17** |
+| RS-28 | V6 mot kontraktens enhetspriser, som ikke er justert | Enhetspriser | Oppgjørsformen uten utgiftene som er påløpt / oppgjørsformen | Oppgjørsformen uten de påløpte | 15, **OV-U115 punkt 5 og 23** |
+| RS-29 | V2, V4, V3, og fremdriften ble ikke hindret | 14 dager | 0 / 0 / 0 fordi fremdriften ikke ble hindret / 6 / 14 | 0 | 15, svar 52 A |
 
 ## <a id="gangen"></a>Gangen mellom partene
 
