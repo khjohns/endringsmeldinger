@@ -13,7 +13,7 @@
 - **A (anbefalt):** TE kan oppgi den når de svarer eller krever dagene. Ellers viser løsningen bare når forespørselen ble *sendt*, og sier det.
 - **B:** Løsningen bruker kvitteringen fra Catenda. Mot: Den viser leveringen, ikke mottaket.
 
-Formen er den samme i begge: `mottatt?: { dato; kilde }`. Resten av formatet venter ikke på svaret. Søk svarregisteret før det stilles. Det er ikke gjort.
+Formen er den samme i begge: `mottatt?: { dato; kilde }`. Resten av formatet venter ikke på svaret. Svarregisteret er bare søkt etter ordet «mottatt», og det har ikke noe svar på dette.
 
 ## 1. Svaret med flere innsigelser
 
@@ -143,4 +143,4 @@ En `git revert` tar bare tilbake koden, ikke journalen, leveringsoppdragene elle
 
 ## Ikke kontrollert
 
-NS 8407 og svarregisteret er ikke lest for disse utfallene. De andre vedtakene Codex viser til, er lest i vedtaksteksten, men OV-U89 og MM-U59 bare i utdrag. Radene er ikke fordelt på de ti stegene.
+NS 8407 er ikke lest for disse utfallene, og svarregisteret er bare søkt i for spørsmålet over. De andre vedtakene Codex viser til, er lest i vedtaksteksten, men OV-U89 og MM-U59 bare i utdrag. Radene er ikke fordelt på de ti stegene.
