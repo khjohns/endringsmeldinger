@@ -1,6 +1,6 @@
 # Utkast 15: to vedtak om det partene har sagt utenfor løsningen, og om varslene
 
-25.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.** [43] og [44] merker setningene som følger svarene på spørsmål 43 og 44.
+25.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.**
 
 ## Felles for vedtakene
 
@@ -17,7 +17,7 @@
 
 1. **Bare et brev endrer utfallet.** Et dokument er dokumentasjon, også når det er et krav, et svar, en godtakelse eller et trekk. Det hindrer heller ikke byggherren i å be om dagene etter punkt 33.6.2, men skjemaet viser dokumentet. Det eneste unntaket er endringsordren i punkt 7.
 
-2. **Begge parter kan legge til dokumenter,** også når saken er avsluttet eller stengt. De oppgir hvem som har sagt det, når, og hva det gjelder. Gjelder det flere saker, legges det til i hver av dem. Har de sagt det selv, spør løsningen om det skal sendes som brev, når saken ikke er stengt. Det kan også gjøres senere. Bare den som har sagt det, kan sende det som brev. En feil rettes av den siden som la dokumentet til. Ligger det i feil sak, rettes det der og legges til i den riktige. [44] En ny sak begynner med at totalentreprenøren sender påberopelsen som brev.
+2. **Begge parter kan legge til dokumenter,** også når saken er avsluttet eller stengt. De oppgir hvem som har sagt det, når, og hva det gjelder. Gjelder det flere saker, legges det til i hver av dem. Har de sagt det selv, spør løsningen om det skal sendes som brev, når saken ikke er stengt. Det kan også gjøres senere. Bare den som har sagt det, kan sende det som brev. En feil rettes av den siden som la dokumentet til. Ligger det i feil sak, rettes det der og legges til i den riktige. En ny sak begynner med at totalentreprenøren sender påberopelsen som brev.
 
 3. **Brevet kan leses uten dokumentet.** Parten sier hvilke felt i skjemaet dokumentet svarer på, og hva det sier der, og fyller ut resten. Brevet sier for hvert standpunkt som følger av dokumentet, at det ble gitt der, med datoen. De andre har bare datoen for brevet. Dokumentet legges ved. Brevet følger de samme reglene som andre brev, og endrer utfallet fra det er sendt.
 
@@ -41,14 +41,14 @@
 
 11. **Totalentreprenøren kan bytte varsel, eller rette datoen på det, i et kort brev,** for eksempel når de finner en eldre e-post. Er kravet eller påberopelsen besvart, er utfallet uendret til byggherren har svart på nytt.
 
-12. **Innsigelsen er en del av svaret.** Byggherren tar i hvert svar stilling til hvert varsel kravet eller påberopelsen bygger på. Skjemaet er fylt ut fra det forrige svaret. Forholdet, vederlaget og fristen har hvert sitt svar, også når de står i samme brev. Et nytt svar erstatter hele det forrige svaret på det samme.
+12. **Innsigelsen er en del av svaret.** Skjemaet spør i hvert svar om byggherren har en innsigelse mot hvert varsel kravet eller påberopelsen bygger på. Det er fylt ut fra det forrige svaret. Forholdet, vederlaget og fristen har hvert sitt svar, også når de står i samme brev. Et nytt svar erstatter hele det forrige svaret på det samme.
     - Byggherren frafaller innsigelsen ved å sende et nytt svar uten den. Brevet sier at den er frafalt, når kravet fortsatt bygger på det samme varselet.
     - Totalentreprenøren godtar hele det siste svaret, med innsigelsen, eller sender et nytt krav (KA-U88). Et eldre svar kan ikke godtas.
     - Et krav som sendes på nytt, er ubesvart til byggherren svarer, også når det er uendret. Løsningen viser det forrige svaret med innsigelsen og datoen.
 
 13. **Er innsigelsen gitt før, og ikke frafalt siden, sier brevet også når den først ble gitt.** Gjaldt den da et annet varsel, sier brevet det.
 
-14. **Byggherren kan også mene at varselet mangler,** for eksempel fordi det gjelder noe annet enn kravposten, eller ble trukket med påberopelsen. Følgen er den samme som når det kom for sent. [43] Det samme gjelder når byggherren mener at varselet ikke har formen kontrakten krever.
+14. **Byggherren kan også mene at varselet mangler,** for eksempel fordi det gjelder noe annet enn kravposten, eller ble trukket med påberopelsen. Følgen er den samme som når det kom for sent. Har varselet ikke formen kontrakten krever, er det ikke en innsigelse i skjemaet. Byggherren avslår det som bygger på varselet, og skriver grunnen i begrunnelsen.
 
 15. **Med en innsigelse sier svaret hva byggherren godkjenner hvis den fører fram, og hva de godkjenner hvis den ikke gjør det.** Det første er 0 når hele kravet er tapt etter tabellen. Er det flere innsigelser, sier svaret også hva de godkjenner hvis bare noen av dem fører fram, i rekkefølgen i VS-U88 punkt 16 og OV-U89 punkt 12. Innsigelsen gjelder alle kravpostene som bygger på varselet, når svaret ikke sier noe annet. Byggherren kan altså godta varselet for én kravpost og ikke for en annen.
 

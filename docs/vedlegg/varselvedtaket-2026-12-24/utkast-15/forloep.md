@@ -52,7 +52,7 @@ TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. «Br
 - **F32. Ingen innsigelse.** TE krever 100 (34.1.2). a) BH har godkjent 100 og mener så at varselet kom for sent. Hvordan sier de det? b) BH har aldri hatt en innsigelse. Sier brevet at varselet kom i tide?
 - **F33. For sent svar fra byggherren.** TE mener at BH svarte for sent på kravet om dager. a) Hvordan sier de det? b) Endrer det utfallet?
 - **F70. En begrunnelse som ikke er et svar.** TE svarer på forespørselen (33.6.2) at dagene ikke kan beregnes ennå, og krever 10 dager senere. BH mener at brevet ikke var et svar på forespørselen, og godkjenner 10 dager. Får det en følge for dagene i løsningen?
-- **F73. Formen.** TE varslet på e-post. BH mener at e-posten ikke har formen kontrakten krever. a) Hvordan sier de det? b) Avgjør løsningen om formen var riktig?
+- **F73. Formen.** TE varslet på e-post. BH mener at e-posten ikke har formen kontrakten krever. a) Hvordan sier de det? b) Må de si at varselet kom i tide? c) Avgjør løsningen om formen var riktig?
 - **F63. Andre meldinger.** TE sender et innlegg om en feil i en tegning (24.2.2). Leser løsningen det som et varsel?
 - **N19. Svar på vederlag og frist i ett brev.** BH svarer 10.10 i ett brev: 300 av 500, og 8 av 10 dager. 20.10 sender de et nytt svar på fristen: 10 dager. a) Hva er svaret på vederlaget nå? b) Kan TE godta svaret på vederlaget uten å godta svaret på fristen?
 - **N20. To innsigelser i samme svar.** TE krever 14 dager. BH mener at både varselet (33.4) og dagene (33.6.1) kom for sent, og at de bare måtte forstå 6 dager. Hvor mange dager oppgir BH, og hva forutsetter hvert tall?

@@ -40,14 +40,14 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 | F68 | Nei | OV-U89 punkt 1 og 2 |
 | F70 | Nei. Det vises bare | VS-U95 |
 | F71 | TE sier det i et kort brev. Uendret | L9, L5 |
-| F73 | a) Med en innsigelse om at varselet mangler, og de skriver hvorfor. b) Nei | D16 i #3498, VS-U96 punkt 29 |
+| F73 | a) De avslår det som bygger på varselet, og skriver grunnen i begrunnelsen. b) Nei. Brevet sier ikke noe om varselet. c) Nei | Svar 43 (B), VS-U108 |
 | F74 | a) Nei. b) Kravet selv, etter 34.1.3 | K1, OV-U89 punkt 13 |
 | F77 | a) Ja. b) De gjør innsigelse om at varselet mangler | L5. Regelen om sideentreprenøren (K4) er ikke tatt med |
 | F78 | 20.10 | L7, S35 |
 
 ## Lagt til etter den første runden
 
-Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807) («Å1»–«Å10»). N24 og F73 forutsetter svar A på spørsmål 44 og 43.
+Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807) («Å1»–«Å10»). N24 følger [svar 44 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067572534). F73 er rettet etter svar 43.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://
 | N21 | Ja. At varselet mangler for P2, med det de godkjenner hvis innsigelsen fører fram, og ellers | Å3, VS-U134 |
 | N22 | Ja. 3.10 | Å8, S33 |
 | N23 | a) Nei, ikke før BH sender den som brev. b) Ja. c) Nei. Partene | Å9, L1, VS-U88 punkt 6 |
-| N24 | Påberopelsen som brev. Den viser til e-posten som varselet, med datoen | Spørsmål 44 A, L1, L5 |
+| N24 | Påberopelsen som brev. Den viser til e-posten som varselet, med datoen | Svar 44 A, L1, L5 |
 | N25 | TE, i et kort brev. Utfallet er uendret til BH svarer på nytt | Å7, MM-U63, L9 |
 
 ## Forløpene fra utkast 14 som ikke er med
