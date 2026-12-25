@@ -11,8 +11,9 @@
 # flere rader, og en rad kan ha flere former.
 #
 # Feltene i en handling:
-#   id          G1–G5 er grunnsettet og U1–U11 det som er utover det, som i vurderingsfila.
-#               I1–I5 sendes som innlegg, O1–O3 er opphevet og V1–V4 venter.
+#   id          G1–G5 er grunnsettet og U1–U12 det som er utover det. I1–I6 sendes som
+#               innlegg, O1–O7 er opphevet og V2–V4 venter. O4–O7 het U6, U11, V1
+#               og U10 før OV-U150.
 #   part        TE, BH eller «TE og BH».
 #   spor        forhold, vederlag og frist, eller tom for saken.
 #   kilde       bestemmelsen i NS 8407 og vedtakene. Hver vedtaks-ID finnes i
@@ -94,7 +95,7 @@ id = "G4"
 navn = "Svar i hvert spor, med frafall av pålegget og nytt svar"
 part = "BH"
 spor = ["forhold", "vederlag", "frist"]
-kilde = ["punkt 32.3", "KA-U1", "HF-U29", "OV-U99", "OV-U101", "VS-U79", "VS-U87", "OV-U89", "VS-U96", "VS-U100"]
+kilde = ["punkt 32.3", "KA-U1", "HF-U29", "OV-U99", "OV-U101", "VS-U79", "VS-U87", "OV-U89", "VS-U96", "VS-U100", "VS-U146"]
 finnes = "Ja. Enigheten leser svaret."
 form = "Strukturert. Nytt svar er en form av svaret, og brevet viser at et svar som står, erstattes."
 naar = "Nå."
@@ -103,7 +104,7 @@ status = "grunnsett"
 noekler = ["svare:forhold", "svare:vederlag", "svare:frist", "revidere:forhold", "revidere:vederlag", "revidere:frist", "svare:*", "revidere:*"]
 kommandoer = ["brev", "revisjon"]
 skjema = ["svare:forhold", "svare:vederlag", "svare:frist", "revidere:forhold", "revidere:vederlag", "revidere:frist", "svare:*", "revidere:*"]
-mangler = "Ingen. Svaret og det nye svaret har skjema i alle sporene, også svaret på et varsel som står alene, svaret bare på varselet i en kravversjon (VS-U96 punkt 38) og standpunktet om at begrunnelsen etter punkt 33.6.2 annet ledd b ikke er et svar (VS-U95). Der saken gjelder en endring, tilbys ikke svaret på varselet etter punkt 34.1.2 (OV-U89 punkt 13, #2464)."
+mangler = "Ingen. Svaret og det nye svaret har skjema i alle sporene, også svaret på et varsel som står alene, svaret bare på varselet i en kravversjon (VS-U96 punkt 38) og standpunktet om at begrunnelsen etter punkt 33.6.2 annet ledd b ikke er et svar (VS-U95). Svaret bare på varselet når kravet er sendt, faller (VS-U146 punkt 16, #3498). Der saken gjelder en endring, tilbys ikke svaret på varselet etter punkt 34.1.2 (OV-U89 punkt 13, #2464)."
 
 [[handling]]
 id = "G5"
@@ -146,8 +147,8 @@ id = "U2"
 navn = "Trekk av påberopelsen eller hele kravet"
 part = "TE"
 spor = ["forhold", "vederlag", "frist"]
-kilde = ["KA-U51", "OV-U115", "OV-U99"]
-finnes = "Ja. Kravet, eller alle kravene når trekket gjelder påberopelsen, faller bort (OV-U144)."
+kilde = ["KA-U51", "KA-U95", "OV-U115", "OV-U99", "VS-U146"]
+finnes = "Ja. Kravet, eller alle kravene når trekket gjelder påberopelsen, faller bort (OV-U144). Varslene kan brukes igjen (VS-U146 punkt 10)."
 form = "Strukturert, egen. Trekk av en kravpost er en form av G3. Brevet sier hva som trekkes, og at det er et avkall."
 naar = "Nå. Ingen omvei."
 tilstander = "Åpner «trukket», til et nytt krav eller en ny påberopelse er sendt."
@@ -155,7 +156,7 @@ status = "naa"
 noekler = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
 kommandoer = ["trekk"]
 skjema = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
-mangler = "Ingen. Varden åpner trekket i sporet, ikke fra `skjemaene` (#2013)."
+mangler = "Sperrene mot trekket av påberopelsen når byggherren har godkjent forholdet, og når en forseringssak viser til avslaget på fristkravet, skal ut (VS-U146 punkt 19 og KA-U95, #3498). Varden åpner trekket i sporet, ikke fra `skjemaene` (#2013)."
 
 [[handling]]
 id = "U3"
@@ -190,29 +191,13 @@ skjema = ["registrere_brev"]
 mangler = "Varden sender ikke `ikke_i_saken` (OV-U18). Kjernen tar imot den. Bare retter er bygget (`leggTilPaaNytt` i `Vardensak.svelte`). Byggherren hindres ikke fra å legge til korrespondanse i en KOE-sak uten kode (OV-U142, #3171)."
 
 [[handling]]
-id = "U6"
-navn = "Registrering med virkning ved innleggingen"
-part = "TE og BH"
-spor = ["forhold", "vederlag", "frist"]
-kilde = ["OV-U80", "OV-U98", "OV-U99", "VS-U19", "VS-U34", "EO-U49", "OV-U16", "OV-U113"]
-finnes = "Ja. Fristene regnes fra datoen brevet ble sendt."
-form = "Former av varsel, krav, svar, endringsordre som svar og aksept, med opplysningen om samme korrespondanse som for registreringen som dokumentasjon (OV-U131). En forespørsel etter punkt 33.6.2 sendt utenfor løsningen er dokumentasjon i første versjon (OV-U113, #1119)."
-naar = "Nå. Omveien, å sende på nytt fra løsningen, gir ny dato."
-tilstander = "Som handlingen registreringen er en form av."
-status = "naa"
-noekler = ["varsle:vederlag", "varsle:frist", "varsle:32.2", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
-kommandoer = ["varsel", "krav", "brev", "revisjon", "aksept"]
-skjema = ["varsle:frist", "varsle:vederlag", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
-mangler = "Ingen. Skjemaet for korrespondanse leser kategoriene kjernen tilbyr (`tilbudteLagtTil`, G-1 i BF-49). Varslene etter punkt 34.3.3 og 34.4 står ikke blant handlingene i sporet. De sendes og legges til i skjemaet for vederlagskravet (`varsle:34.3.3`, `varsle:34.4`, U-1 i BF-37), og totalentreprenøren kan oppgi varselet for en kravpost i kravskjemaet (VS-U96 punkt 23)."
-
-[[handling]]
 id = "U7"
 navn = "Retting av datoene i et sendt brev"
 part = "TE"
 spor = ["forhold", "vederlag", "frist"]
 kilde = ["MM-U59", "OV-U98", "OV-U99"]
 finnes = "Delvis. Korrigeringen av datoen i påberopelsen (punkt 10) og kunnskapsdatoen etter punkt 34.1.3 (punkt 12) finnes. Rettingen av varseldatoen og kravdatoen (punkt 8 og 18, BF-50) finnes i kjernen og i Varden."
-form = "Strukturert. Den manuelle korrigeringsprosessen tar andre rettinger, unntatt rettingen av et krav til dokumentasjon (U11)."
+form = "Strukturert. Den manuelle korrigeringsprosessen tar andre rettinger, og et dokument rettes etter U5."
 naar = "Nå for datoene i beslutningsdelen i MM-U59."
 tilstander = "Ingen. Rettingen av varseldatoen og kravdatoen gjelder straks, også til en tidligere dato (MM-U63)."
 status = "naa"
@@ -238,36 +223,20 @@ skjema = []
 mangler = "Ruten i serveren og skjemaet. Datalaget finnes for byggherren (K5). Totalentreprenørens godkjenning og påminnelsen mangler."
 
 [[handling]]
-id = "U10"
-navn = "Registreringsbrevet"
+id = "U12"
+navn = "Bytte av varsel, og retting av datoen for et dokument"
 part = "TE"
-spor = []
-kilde = ["LV-U110", "LV-U111", "LV-U120", "LV-U88", "KT-U13", "OV-U97"]
-finnes = "Ja. Et vedtak begrunner et organisatorisk behov: saken får koden bare fra et brev fra løsningen (LV-U88, beslutningsdelen), og koden trengs for merkingen i dokumentnavnet (LV-U88 punkt 8)."
-form = "Strukturert, egen. Sendes samtidig med korrespondansen totalentreprenøren legger til i en KOE-sak uten kode, også når saken opprettes med den. Sendes alltid straks, uten intern godkjenning (LV-U120). Prosa, ikke blankett. Brevet er ikke et varsel, et krav eller et svar."
-naar = "Nå. Uten brevet får saken ingen kode før et brev sendes, og løsningen har ingen annen vei til koden."
-tilstander = "Ingen. Ingen frist regnes fra brevet."
+spor = ["forhold", "vederlag", "frist"]
+kilde = ["VS-U146", "OV-U97"]
+finnes = "Ja. Neste svar gjelder det nye varselet eller den rettede datoen (VS-U146 punkt 11)."
+form = "Strukturert, eget kort brev uten en ny versjon av kravet."
+naar = "Nå. Omveien, en ny versjon av kravet, gjør kravet ubesvart."
+tilstander = "Ingen. Utfallet endres ikke, og svaret gjelder det gamle varselet til byggherren har svart på nytt."
 status = "naa"
 noekler = []
 kommandoer = []
 skjema = []
-mangler = "Regelen i kjernen og brevmalen (#3171)."
-
-[[handling]]
-id = "U11"
-navn = "Retting av et krav til dokumentasjon"
-part = "TE"
-spor = ["vederlag", "frist"]
-kilde = ["OV-U149", "MM-U59", "MM-U67", "OV-U17", "OV-U97"]
-finnes = "Ja. Rettingen avgjør hvilket krav løsningen leser som gjeldende, og hvilken enighet sporet viser (OV-U149)."
-form = "Strukturert, egen. Korrespondansen lagt til som krav blir dokumentasjon, med henvisning til den første registreringen (OV-U17). Bare når ingenting i saken bygger på kravet. En retting av datoen for kravet faller bort sammen med det."
-naar = "Nå (OV-U149). Et nytt krav fra løsningen gir ikke enigheten tilbake uten at byggherren svarer på nytt."
-tilstander = "Ingen egne. Sporet leses som om kravet aldri var lagt til."
-status = "naa"
-noekler = []
-kommandoer = []
-skjema = []
-mangler = "Rettingen i kjernen og siden i Varden (#3370)."
+mangler = "Byttet i kjernen og skjemaet i Varden (#3498). Rettingen av datoen finnes (U7)."
 
 # ---------------------------------------------------------------------------
 # Venter (OV-U99 punkt 2 og 5)
@@ -306,22 +275,6 @@ skjema = []
 mangler = "Ingen. Tabellen finnes."
 
 [[handling]]
-id = "V1"
-navn = "Det senere valget for korrespondanse som er lagt til som dokumentasjon"
-part = "TE og BH"
-spor = ["forhold", "vederlag", "frist"]
-kilde = ["OV-U84", "OV-U17", "OV-U99"]
-finnes = "Ja. Valget gir korrespondansen virkning."
-form = "En form av U6."
-naar = "Senere. Til den er bygget, legger avsenderen korrespondansen til på nytt med valget."
-tilstander = "Som U6."
-status = "venter"
-noekler = []
-kommandoer = []
-skjema = []
-mangler = "Ingen nå."
-
-[[handling]]
 id = "V2"
 navn = "Forsering"
 part = "TE"
@@ -344,7 +297,7 @@ part = "BH"
 spor = []
 kilde = ["punkt 31.3", "OV-U127", "OV-U99", "OV-U140", "EO-U49"]
 finnes = "Ja."
-form = "Egen sak. Endringsordren som svar i KOE-saken er en form av G4 og U6."
+form = "Egen sak. Endringsordren som svar i KOE-saken faller (OV-U150 punkt 7)."
 naar = "Senere. Bygges i rekkefølgen i OV-U127 punkt 5 (#2999)."
 tilstander = "KOE-saken den omfatter, er lukket (EO-U49 punkt 9 og 12)."
 status = "venter"
@@ -460,6 +413,22 @@ kommandoer = []
 skjema = []
 mangler = "Ingen. Kjernen har ingen kommando for den, og en lagret senere begrunnelse gjør saken ikke forstått (MM-U48, B-17)."
 
+[[handling]]
+id = "I6"
+navn = "Svar på et dokument, og forespørsel om at det sendes som brev"
+part = "TE og BH"
+spor = ["forhold", "vederlag", "frist"]
+kilde = ["OV-U150", "OV-U97"]
+finnes = "Nei. Ingen regel leser det."
+form = "Innlegg (OV-U150 punkt 5 og 6). Lista over dokumentene viser når det ble bedt om brevet."
+naar = "Som G5."
+tilstander = "Som G5."
+status = "innlegg"
+noekler = []
+kommandoer = []
+skjema = []
+mangler = "Lista over dokumentene som ikke er sendt som brev (#3498)."
+
 # ---------------------------------------------------------------------------
 # Opphevet
 # ---------------------------------------------------------------------------
@@ -501,9 +470,9 @@ id = "O3"
 navn = "Byggherrens bekreftelse av et svar gitt utenfor løsningen"
 part = "BH"
 spor = ["forhold", "vederlag", "frist"]
-kilde = ["OV-U101", "GR-U35", "GR-U37", "OV-U46"]
-finnes = "Nei. Et svar lagt til med virkning dekker behovet."
-form = "Ingen. Svaret legges til etter U6."
+kilde = ["OV-U150", "OV-U101", "GR-U35", "GR-U37"]
+finnes = "Nei. Svaret sendes som brev og viser til dokumentet (OV-U150 punkt 3)."
+form = "Ingen. En form av svaret (G4)."
 naar = "Aldri."
 tilstander = "Ingen."
 status = "opphevet"
@@ -511,6 +480,70 @@ noekler = []
 kommandoer = []
 skjema = []
 mangler = "Ingen."
+
+[[handling]]
+id = "O4"
+navn = "Registrering med virkning ved innleggingen"
+part = "TE og BH"
+spor = ["forhold", "vederlag", "frist"]
+kilde = ["OV-U150", "OV-U99", "OV-U80"]
+finnes = "Nei. Bare et brev endrer utfallet, og et dokument er dokumentasjon (OV-U150 punkt 1). Unntaket er endringsordren på papir (V3)."
+form = "Ingen. Dokumentet legges til etter U5, og parten sender det som brev med skjemaet for kravet, svaret, godtakelsen eller trekket (OV-U150 punkt 3)."
+naar = "Aldri."
+tilstander = "Ingen."
+status = "opphevet"
+noekler = ["varsle:vederlag", "varsle:frist", "varsle:32.2", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
+kommandoer = []
+skjema = ["varsle:frist", "varsle:vederlag", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
+mangler = "Kjernen og Varden tilbyr den fortsatt, til de gamle reglene er tatt ut (#3498). Den het U6 før OV-U150."
+
+[[handling]]
+id = "O5"
+navn = "Retting av et krav til dokumentasjon"
+part = "TE"
+spor = ["vederlag", "frist"]
+kilde = ["OV-U150", "MM-U59", "OV-U97"]
+finnes = "Nei. Et dokument med et krav har ingen virkning på utfallet (OV-U150 punkt 1)."
+form = "Ingen. En feil i dokumentet rettes etter U5 (OV-U150 punkt 2)."
+naar = "Aldri."
+tilstander = "Ingen."
+status = "opphevet"
+noekler = []
+kommandoer = []
+skjema = []
+mangler = "Ingen. Rettingen i #3370 trengs ikke. Raden het U11 før OV-U150."
+
+[[handling]]
+id = "O6"
+navn = "Det senere valget for korrespondanse som er lagt til som dokumentasjon"
+part = "TE og BH"
+spor = ["forhold", "vederlag", "frist"]
+kilde = ["OV-U150", "OV-U99"]
+finnes = "Nei. Et dokument får ikke virkning ved et valg."
+form = "Ingen. Den som har sagt det, kan sende det som brev senere (OV-U150 punkt 2)."
+naar = "Aldri."
+tilstander = "Ingen."
+status = "opphevet"
+noekler = []
+kommandoer = []
+skjema = []
+mangler = "Ingen. Raden het V1 før OV-U150."
+
+[[handling]]
+id = "O7"
+navn = "Registreringsbrevet"
+part = "TE"
+spor = []
+kilde = ["OV-U150", "LV-U88"]
+finnes = "Nei. En ny sak begynner med påberopelsen som brev (OV-U150 punkt 2), og saken får koden fra det brevet (LV-U88, beslutningsdelen)."
+form = "Ingen."
+naar = "Aldri."
+tilstander = "Ingen."
+status = "opphevet"
+noekler = []
+kommandoer = []
+skjema = []
+mangler = "Ingen. #3171 trengs ikke. Raden het U10 før OV-U150."
 
 # ---------------------------------------------------------------------------
 # Tilstandene (port 0). Betydningen sier hvem som har sagt hva.
@@ -624,3 +657,9 @@ status = "holder"
 # ---------------------------------------------------------------------------
 # Den lukkede listen. Kjernen tilbyr disse, mot statusen i raden.
 # ---------------------------------------------------------------------------
+
+[[avvik]]
+noekler = ["varsle:vederlag", "varsle:frist", "varsle:32.2", "varsle:34.1.3", "varsle:34.3.3", "varsle:34.4"]
+handling = "O4"
+funn = "OV-U150: Det som legges til, er bare dokumentasjon"
+issue = 3498

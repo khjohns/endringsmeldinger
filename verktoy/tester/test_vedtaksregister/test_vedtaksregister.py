@@ -1919,33 +1919,35 @@ def _tillegg(svar) -> set[tuple[str, str, str]]:
     return {(vr.etikett(t), art, vr.etikett(v)) for t, art, v in svar.tillegg}
 
 
-def test_hf_u4_foerer_til_vs_u96_med_blokken_og_punkt_13(oppslaget):
-    """Forventning 1 i #2727: HF-U4 er samlet i VS-U96, og regelteksten er blokken under
-    tabellen, der punkt 13 står (VS-U96, avsnitt C)."""
+def test_hf_u4_foerer_til_vs_u146_med_blokken_og_punkt_12(oppslaget):
+    """Forventning 1 i #2727: HF-U4 er samlet i VS-U96, som er samlet i VS-U146, og regelteksten
+    er blokken under tabellen, der punkt 12 står."""
     tekst, svar = _gjeldende(oppslaget, "HF-U4")
-    assert _etiketter(svar.maal) == ["VS-U96"]
+    assert _etiketter(svar.maal) == ["VS-U146"]
     assert tekst.startswith("# HF-U4: samlet i ")
-    assert '<a id="samlevedtak-sent-varsel-4"></a>' in tekst
-    assert "\n13. Har byggherren uttrykkelig sagt at et varsel kom i tide" in tekst
+    assert '<a id="samlevedtak-dokumentene-og-varslene"></a>' in tekst
+    assert "\n12. **Innsigelsen er en del av svaret.**" in tekst
 
 
-def test_vs_u96_har_tilleggene_og_tilleggene_til_vs_u98(oppslaget):
-    """Forventning 2 i #2727: VS-U105 endrer og VS-U98 utvider VS-U96, og VS-U99, VS-U101 og
-    VS-U103 presiserer VS-U98 uten egen kant til VS-U96 (kontrollen 06.12 i #2726)."""
+def test_vs_u96_har_tilleggene_og_tilleggene_til_vs_u121_og_vs_u123(oppslaget):
+    """Forventning 2 i #2727: VS-U123 og VS-U127 endrer VS-U96. LV-U109 endrer VS-U121, og
+    VS-U126 utvider VS-U123, uten egen kant til VS-U96 (kontrollen 06.12 i #2726)."""
     _, svar = _gjeldende(oppslaget, "VS-U96")
-    assert {("VS-U105", "endrer", "VS-U96"), ("VS-U98", "utvider", "VS-U96")} <= _tillegg(svar)
+    assert {("VS-U123", "endrer", "VS-U96"), ("VS-U127", "endrer", "VS-U96")} <= _tillegg(svar)
     assert {
-        ("VS-U99", "presiserer", "VS-U98"),
-        ("VS-U101", "presiserer", "VS-U98"),
-        ("VS-U103", "presiserer", "VS-U98"),
+        ("LV-U109", "endrer", "VS-U121"),
+        ("VS-U126", "utvider", "VS-U123"),
     } <= _tillegg(svar)
 
 
-def test_tillegg_paa_forgjengeren_vs_u87_er_med_for_vs_u96(oppslaget):
-    """Forventning 3 i #2727: VS-U89 og VS-U90 står med forholdet til VS-U87, som VS-U96
+def test_tillegg_paa_forgjengeren_gr_u7_er_med_for_ka_u88(oppslaget):
+    """Forventning 3 i #2727: GR-U38 og GR-U39 står med forholdet til GR-U7, som KA-U88
     samler, og gjelder selv."""
-    _, svar = _gjeldende(oppslaget, "VS-U96")
-    assert {("VS-U89", "endrer", "VS-U87"), ("VS-U90", "endrer", "VS-U87")} <= _tillegg(svar)
+    _, svar = _gjeldende(oppslaget, "KA-U88")
+    assert {
+        ("GR-U38", "presiserer", "GR-U7"),
+        ("GR-U39", "presiserer", "GR-U7"),
+    } <= _tillegg(svar)
 
 
 def test_hver_post_staar_en_gang_i_svaret(oppslaget, register):
@@ -2029,11 +2031,11 @@ def test_oppslaget_med_gjeldende_avviser_en_id_som_ikke_finnes(register, capsys)
 
 
 def test_en_post_som_staar_tidligere_i_kjoeringen_skrives_ikke_paa_nytt(register, capsys):
-    """HF-U4 og VS-U96 gir begge VS-U96, og blokken skrives én gang."""
+    """HF-U4 og VS-U96 gir begge VS-U146, og blokken skrives én gang."""
     assert vr.oppslag_gjeldende(register, ["HF-U4", "VS-U96"]) == 0
     ut = capsys.readouterr().out
-    assert ut.count('<a id="samlevedtak-sent-varsel-4"></a>') == 1
-    assert "## VS-U96\nStår over.\n" in ut
+    assert ut.count('<a id="samlevedtak-dokumentene-og-varslene"></a>') == 1
+    assert "## VS-U146\nStår over.\n" in ut
 
 
 def test_spoersmaalet_er_med_bare_naar_svaret_ikke_kan_leses_alene(oppslaget, register):

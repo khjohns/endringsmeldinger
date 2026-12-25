@@ -1,6 +1,8 @@
 # Kontrollen av den godkjente teksten
 
-Del 1 av [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070583826) i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Kontrollert er [teksten på `37c7336`](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md). **Lest og prøvd på papiret, ikke kjørt.** Ingenting er ført i vedtaksregisteret.
+Del 1 av [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070583826) i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Kontrollert er [teksten på `37c7336`](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md). **Lest og prøvd på papiret, ikke kjørt.** Vedtakene er ført etterpå, i [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) (OV-U150 og VS-U146).
+
+> **Merknad 25.12.2026.** Oppdragsgiver har [svart 52 A, 53 a A, 53 b A og 54 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630). Funn 1 er avgjort med A og svar 53 a A om fradrag (KA-U94 og KA-U95). Funn 2 er avgjort med A. Funn 3 er avgjort med et annet alternativ enn A og B: Byggherren oppgir et beløp bare når innsigelsen fører fram. SU-42, RS-23 og RS-27 har nå ett svar.
 
 ## Hva som er kontrollert
 
@@ -69,48 +71,10 @@ Del 1 av [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462
 **A (anbefalt):** Teksten står. OV-U115 punkt 5 og 23 endres, så byggherren oppgir beløp for justerte enhetspriser når de har en innsigelse etter V6 eller V7. *Prisen:* Beløpet er regnet av et anslag.
 **B:** Unntaket for regningsarbeid i punkt 15 gjelder også enhetspriser, og eksempelet i 51 A gjelder bare en kravpost med fast sum.
 
-## Det `endres.md` må utfylles med
+## Det som manglet i lista over vedtakene
 
-Teksten endres ikke av dette. Radene er funnet av subagenten, og økta har kontrollert dem som er merket ✓ mot vedtaket.
+Kontrollen fant 23 rader som manglet i arbeidslista over hva som skjer med hvert vedtak. De er kontrollert mot vedtaket og ført i «Endret innhold i vedtakene som blir stående» i vedtaksteksten, eller samlet eller opphevet av OV-U150 og VS-U146. Dette er endret mot forslagene her:
 
-| Vedtaket | Det som mangler | Utfall |
-| --- | --- | --- |
-| KA-U88 punkt 13 ✓ og 10 | Enighet uten en ny godtakelse når byggherren godkjenner hele kravet | Endres som punkt 11 (R17) |
-| KA-U88, designdelen ✓ | At beløpet «da er 0 kr», gjelder ikke V6 og V7 | Endres |
-| OV-U115 punkt 25 ✓ og GR-U38 ✓ | Enighet uten godtakelse, uten unntaket i R17 | Endres |
-| KA-U51 punkt 5 og 6 ✓ | Bygger på forskjellen fra punkt 7 | Faller med punkt 7 |
-| KA-U51, beslutningsdelen og designdelen ✓ | Sperren i punkt 7, og at et varsel er «Trukket» | Endres |
-| KA-U52 punkt 9 | At innsigelsen bevares i en ny versjon | Endres (39 A) |
-| MM-U59 punkt 10 og 24 ✓ | Rettingen avvises når datoen er senere enn varselet | Avvisningen faller (46 A). Siste ledd i punkt 10 faller (38 A) |
-| MM-U59 punkt 13, siste setning, og 18 ✓ | Datoen for en tidligere sending «endres ikke senere» | Faller (11) |
-| MM-U59 punkt 16 og 20–23 ✓ | Henvisningen til EO-U49 punkt 50, og punktene MM-U63 alt har erstattet | Rettes og noteres |
-| OV-U89 punkt 4, første setning ✓, og OV-U90 | Bare ett særskilt varsel | Endres (11 A) |
-| OV-U89 punkt 9 ✓ | Ett standpunkt etter punkt 34.1.3 | Endres: ett for hvert varsel |
-| VS-U88, beslutningsdelen ✓ | Svar og innsigelse «sendes utenfor løsningen og registreres» | Endres til innlegg (6) |
-| GR-U41 punkt 3 ✓ | Frafallet står også for en ny versjon | Samme unntak som punkt 4 (19) |
-| KT-U13 ✓ | Saken opprettes når det første dokumentet legges til | Oppheves (44 A) |
-| LV-U111 | Registreringsbrevet er brev 01 | Oppheves med LV-U110 |
-| OV-U2 | Endringsordren registreres som svar | Setningen faller (17 A) |
-| GR-U16, KA-U18 og KA-U37 | Ledd om det som er registrert med virkning | Leddene faller (38 A) |
-| LV-U78 | Innsigelsen etter punkt 34.1.2 står foran alle postene | Endres (15) |
-| KA-U4 | Bare «i tide» og «for sent» | Utvides med «mangler» (14) |
-| VS-U44 | Viser til VS-U86 punkt 5 og 14 | Oppheves eller rettes |
-| EO-U73 ✓ | Mot en bestridt post betyr et avslag at posten står. Ikke nevnt | Blir stående |
-| EO-U49 punkt 57 ✓ | Raden sier «må avklares» | Avklart: Punktet står |
-| EO-U72, HF-U24, KA-U47, LV-U56, LV-U96, MM-U14, MM-U23, MM-U48, MP-U6, OV-U76, OV-U91, OV-U93, OV-U96 og VS-U79 | Viser til poster som oppheves | Henvisningen rettes |
-
-**Må også ha et hjem før de fire oppheves:**
-
-- Oppgir partene ulik dato for det samme dokumentet, viser løsningen begge (OV-U123 punkt 11). Forslag: brukerforløpet for dokumentene.
-- Løsningen viser ingen svarfrist for et varsel etter punkt 33.4 eller 34.4 alene (VS-U96 punkt 31). Forslag: VS-U97.
-- Et brev med varsler gjelder én sak (beslutningsdelen i VS-U96).
-- Et krav avvises når vedlegget er et varsel som alt står i saken (VS-U96 punkt 25). Den går mot at dokumentet legges ved (3). Forslag: oppheves uttrykkelig.
-- De 12 eldre postene designdelen i OV-U123 sier står ordrett.
-
-## Overlevering til økta som tar del 2
-
-- **Venter på svar** på funn 1–3. Funn 2 A endrer teksten og må vises oppdragsgiver.
-- **Filene i denne mappa** er klare til å følge med vedtaket. SU-42, RS-23 og RS-27 rettes etter svarene.
-- **Koblingstabellen** får de siste definisjonene når modellen på `claude/bevis-15-3498` er rettet.
-- **Gjenstår:** hele del 2, med `vedtak.toml`, vedtaket om fristen, lista over tekst oppdragsgiver ikke har sett, berørte forløp og bevis-saker, handlingsregisteret og lista over kode.
-- **Handlingsregisteret:** U6, U11, V1 og O3, og «finnes» i U2, må rettes. Bygger på subagentens gjennomgang.
+- **LV-U120** om registreringsbrevet er opphevet sammen med LV-U110. Arbeidslista lot det stå, men brevet det gjelder, finnes ikke lenger (svar 44 A).
+- **Henvisningene** til postene som er samlet, er ikke skrevet om. En vedtakstekst skrives ikke om, og oppslaget fører til den nye teksten.
+- **Reglene som måtte ha et hjem,** er M1–M5 i vedtaksteksten eller står i [designet](design.md).
