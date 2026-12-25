@@ -4,7 +4,7 @@ Til [utkast 14](fire-vedtak.md) i [#3462](https://github.com/khjohns/endringsmel
 
 «S1»–«S24» er svarene fra oppdragsgiver 25.12: [1–8](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059121703), [9–12](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059754080), [13, 15 og 16](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060428089), [17–19](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060698258), [20–22](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060887845) og [23–24](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061040943). A, B, C, N og T er funnene i [8059235193](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059235193), [8059365325](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059365325) og [8060780872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060780872). «R» er reglene i [8049952802](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8049952802). «S26»–«S28» er svarene i [8061634613](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061634613). «S29» er [spørsmål 29](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061748988), besvart med A. «Q1»–«Q7» er de sju punktene i regelen i bestillingen, og «U» er radene under «Avgjort fra kildene» samme sted. «K» er funnene i [kontrollen av Codex-sparringen](https://github.com/khjohns/endringsmeldinger/blob/4e78888/docs/vedlegg/kontroll-utkast-13-2026-12-25/codex-funnene.md).
 
-**Spørsmål 30–34 er ikke besvart.** Fasiten følger A. Svarene som blir annerledes ved B, er merket med nummeret og står under tabellen.
+**Spørsmål 30–35 er ikke besvart.** Fasiten følger A. Svarene som blir annerledes ved B, er merket med nummeret og står under tabellen.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
@@ -81,8 +81,13 @@ Til [utkast 14](fire-vedtak.md) i [#3462](https://github.com/khjohns/endringsmel
 | F71 | TE sier det i et brev. Et kort brev er nok. Utfallet er uendret til BH har svart på varselet | D12, S15 |
 | F72 | Nei | D14, KA-U51 punkt 7 |
 | F73 | a) De sier at varselet mangler, og skriver hvorfor. b) Nei | D16, VS-U96 punkt 29 |
+| F74 | a) Nei. En endring krever ikke et eget varsel om vederlaget. b) Ja. c) Kravet selv, etter 34.1.3. Ja | K1 i 8062460499, NS 8407 punkt 34.1.1, OV-U89 punkt 13 |
+| F75 | Nei. Gebyret er ikke BHs eget pålegg | K2, GR-U41 punkt 1 |
+| F76 | Nei, ikke før forutsetningen er oppfylt | K3, Q3, OV-U141 |
+| F77 | Ja | K4, NS 8407 punkt 12.2.2. Ikke vedtatt |
+| F78 [35] | 20.10, og fristen regnes fra den dagen | Spørsmål 35 A |
 
-## Svarene som endres hvis svaret på spørsmål 30–34 blir B
+## Svarene som endres hvis svaret på spørsmål 30–35 blir B
 
 | ID | Svaret ved B |
 | --- | --- |
@@ -93,3 +98,4 @@ Til [utkast 14](fire-vedtak.md) i [#3462](https://github.com/khjohns/endringsmel
 | F61 | De 600 er godtatt uten forutsetning og med i summen til BH sender et nytt svar |
 | F62 a | Nei. Bare et varsel etter 32.2 kan stå i en annen sak |
 | F63 | Avhenger av hvilke grupper oppdragsgiver tar med |
+| F78 | 1.10, dagen endringen trådte i kraft |

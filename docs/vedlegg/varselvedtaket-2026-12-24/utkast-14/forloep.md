@@ -1,6 +1,6 @@
 # Forløpene leserne svarer på
 
-Til utkast 14 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md), som er pushet før teksten ble skrevet. F1–F41 er fra utkast 13. F17 og F28 er utvidet, F42–F59 er nye, og F60–F73 kommer fra [dekningen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8062199219) og er pushet før teksten ble rettet etter den.
+Til utkast 14 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md), som er pushet før teksten ble skrevet. F1–F41 er fra utkast 13. F17 og F28 er utvidet, F42–F59 er nye, og F60–F73 kommer fra [dekningen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8062199219) og er pushet før teksten ble rettet etter den. F74–F78 kommer fra [det siste tillegget](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062460499), på samme måte.
 
 TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. Brevene er sendt fra løsningen når det ikke står noe annet. «Registrerer» betyr at parten legger inn noe som er sendt eller sagt utenfor løsningen, etterpå. Datoen er dagen det ble sendt. Forholdet er godkjent i et brev, og BH har ingen innsigelser mot varslene, når det ikke står noe annet. Kontrakten er NS 8407 uten endringer.
 
@@ -92,6 +92,12 @@ TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. Brev
 - **F71. Et eldre varsel om pålegget.** BH sier 25.10 at varselet etter 32.2 kom for sent. TE registrerer en e-post fra 18.10 der de varslet. Hvordan kan påberopelsen bygge på den, og hva er utfallet før BH har svart?
 - **F72. Å trekke en påberopelse byggherren har godkjent.** BH har godkjent et pålegg som en endring. Kan TE trekke påberopelsen?
 - **F73. Formen.** TE varslet på e-post. BH mener at e-posten ikke har formen kontrakten krever. a) Hvordan sier de det? b) Avgjør løsningen om formen var riktig?
+
+- **F74. Vederlag ved en endring.** BH sender en endringsordre uten beløp 1.10. TE er enig i at det er en endring, og krever 500 den 20.11 for P1, uten et varsel før. P1 gjelder ikke rigg og drift, nedsatt produktivitet, justerte enhetspriser eller regningsarbeid. Forholdet er endringsordren. a) Spør løsningen BH om et varsel for P1 kom i tide? b) BH godkjenner 500. Er det med i summen? c) TE krever også P2 på 60 for nedsatt produktivitet, uten et varsel før. Hva er varselet for P2, og blir BH spurt om det?
+- **F75. Frafall uten et eget pålegg.** Et offentlig gebyr øker, og TE påberoper det som en endring. Kan BH frafalle pålegget?
+- **F76. En annen forutsetning.** BH svarer 200 på P1 hvis oppgavene over arbeidet er levert, og 0 hvis de ikke er det. TE godtar 200. Er de 200 med i summen?
+- **F77. En sideentreprenør.** Kontrakten med en sideentreprenør er tiltransportert til TE (12.2.2). Sideentreprenøren varslet på e-post om en forsinkelse. Kan TE registrere e-posten som sitt varsel?
+- **F78. Datoen uten et pålegg.** En forskrift endres 1.10. TE blir klar over det 20.10 og varsler 22.10 etter 32.2. Hvilken dato oppgir TE i påberopelsen, og hva regnes fristen fra?
 
 ## De ti forløpene fra sammenligningen av modellene
 
