@@ -6,7 +6,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 - **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/0ab01018/docs/vedlegg/bevis-hele-brev-2026-12-25) på `0ab01018`. En rad merket **R** er en regel modellen avviker fra. Rettingene i modellen etter kontrollen fra Codex er ikke kontrollert av andre.
 - **«Ikke i modellen»** har grunnen i raden.
 - **Fasiten** er ID-ene i [fasit.md](fasit.md).
-- **Svarene 59 B, 61 A, 62–64 A, 66 A og 67 B** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
+- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B og 68 A** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
 
 ## Felles og vedtak 1
 
@@ -94,11 +94,11 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V6 | 34.1.3 | Punkt 34.1.3, 11 A, OV-U89 punkt 8 | `Punkt.p34_1_3`, `begrensningenSies`, `Oppgjoer.utenPaaloepte` | H8 | N8, F25, F74 |
 | V7 | 34.3.3 | Punkt 34.3.3, VS-U134 | `Punkt.p34_3_3`, `innsigelsenPasser` | H8 | F24, F28, C5 |
 | V8 | 34.4 | Punkt 34.4, 24-3, 24-10f | `Punkt.p34_4`. Merknaden er ikke i modellen, for den endrer ikke utfallet | – | F36, N28 b |
-| V4 og V3 a | Løsningen hindrer aldri innsigelsen etter punkt 33.6.1. Den viser når byggherren ba om dagene, når totalentreprenøren svarte og med hvor mange dager, og hva punkt 33.6.2 fjerde ledd sier. Partene avgjør om innsigelsen fører fram | 67 B, VS-U154, punkt 33.6.2 fjerde ledd | **R:** Modellen regner ut vernet og avviser innsigelsen (`vern`, `erVernet`, `krevdeFoer`). Prøvd uten vernet i [vurderingen](https://github.com/khjohns/endringsmeldinger/tree/be6559c/docs/vedlegg/vernet-2026-12-25) | – | C3, C4, F35, N41 b, N46, N47 d, N49 b, N50, N53 c, N55, N56, N58, N62 |
+| V4 og V3 a | Løsningen hindrer aldri innsigelsen etter punkt 33.6.1. Den viser når byggherren ba om dagene, når totalentreprenøren svarte og med hvor mange dager, og hva punkt 33.6.2 fjerde ledd sier. Partene avgjør om innsigelsen fører fram | 67 B, VS-U154, punkt 33.6.2 fjerde ledd | **R:** Modellen regner ut vernet og avviser innsigelsen (`vern`, `erVernet`, `krevdeFoer`). Prøvd uten vernet i [vurderingen](https://github.com/khjohns/endringsmeldinger/tree/be6559c/docs/vedlegg/vernet-2026-12-25) | – | C3, C4, F35, N23 c, N41 b, N46, N47 d, N49 b, N50, N53 c, N55, N56, N58, N62 |
 | V4 og V3 b | Utgått. Løsningen regner ikke ut hvilke dager som er vernet | 67 B, som erstatter 57 A, 60 A og 65 A | – | – | – |
 | V4 og V3 c | At begrunnelsen ikke er et svar, vises uten en følge | VS-U95 | Ikke i modellen. Standpunktet endrer ikke utfallet | – | F70 |
 | Forespørselen i V4 a | Den gjelder ett varsel etter punkt 33.4. Byggherren kan sende én for hvert varsel, og innsigelsen etter V4 gjelder dagene som bygger på det | 58, VS-U149, VS-U88 punkt 3, 6 og 7 | `Forespoersel`. **Må kontrolleres i modellen** | – | N47, C4 |
-| Forespørselen i V4 b | Totalentreprenøren sier hvor mange av dagene som bygger på varselet når kravet svarer på en forespørsel, og ellers ikke | Arbeidsvalg, som oppdragsgiver har godkjent | **Må kontrolleres i modellen** | – | N47 e |
+| Forespørselen i V4 b | Totalentreprenøren trenger ikke fordele dagene på varslene. Gjelder innsigelsen bare noen av dem, sier byggherren hva de godkjenner for hvert varsel, i begge tilfellene | 68 A, VS-U155 | **R:** Modellen lar totalentreprenøren fordele dagene. Prøvd uten i [vurderingen](https://github.com/khjohns/endringsmeldinger/tree/be6559c/docs/vedlegg/vernet-2026-12-25) | – | N47 c og e, N63 |
 | Forespørselen i V4 c | Varselet kan også stå i et dokument | Punkt 10. Arbeidsvalg, som oppdragsgiver har godkjent | **Må kontrolleres i modellen** | – | – |
 | Forespørselen i V4 d | Et bytte av varselet hindrer ikke innsigelsen etter V4 | Arbeidsvalg, som oppdragsgiver har godkjent. Punkt 11 | **Må kontrolleres i modellen** | – | – |
 | Forespørselen i V4 e | Kravet kan vise til en forespørsel i et dokument | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
