@@ -1658,6 +1658,7 @@ def _felt_rettet(id_: str, gammel: dict, naa: dict) -> bool:
 FORHOLD_FOERT_ETTER_MERGE = {
     ("eo-u17", "endrer", "ubegrenset-fullmakt"): "M2 A 04.11, #1534",
     ("vs-u65", "bygger på", "hf-u29"): "svar 5 A 05.11 og README-regelen (svar 4 A 04.11), orkestratoren 12.11, #1534",
+    ("gfk-u34", "endrer", "gfk-u9"): "E3 i GFK-U34, svar 12 A 04.12, #818",
 }
 
 # Forhold oppdragsgiver har bestemt at en merget post skal miste, som (posten, arten, vedtaket),

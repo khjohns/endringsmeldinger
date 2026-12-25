@@ -6,7 +6,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 - **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/0ab01018/docs/vedlegg/bevis-hele-brev-2026-12-25) på `0ab01018`. En rad merket **R** er en regel modellen avviker fra. Rettingene i modellen etter kontrollen fra Codex er ikke kontrollert av andre.
 - **«Ikke i modellen»** har grunnen i raden.
 - **Fasiten** er ID-ene i [fasit.md](fasit.md).
-- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A og 70 A** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
+- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A og 71–73 B** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
 
 ## Felles og vedtak 1
 
@@ -24,6 +24,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 2 b | Bare den som har sagt det, kan sende det som brev, så lenge saken ikke er avsluttet eller stengt | 24-17b, 10 A, 59 B, EO-U49 punkt 12 | Ikke i modellen. Hvem som har sagt noe utenfor løsningen, er en opplysning løsningen ikke kontrollerer | – | N2 d, N14, N23 |
 | 2 c | Den siden som la dokumentet til, retter det | OV-U17, OV-U18 | Ikke i modellen. Et dokument endrer ikke utfallet (H1), så rettingen gjør det heller ikke | H1 | N13 d, N27, C10 |
 | 2 d | En ny sak begynner med påberopelsen som brev | 44 A | `gyldig` | `Bevis3.lean` | N24 |
+| 2 e | Et dokument legges alltid til med en fil. Er noe bare sagt, laster parten opp et referat eller et notat | 73 B, OV-U153 | Ikke i modellen. Et dokument endrer ikke utfallet (H1) | – | N66 |
 | 3 a | Brevet kan leses uten dokumentet, og hele skjemaet er fylt ut | 38 A | `Innhold`, `kravetKanSendes`, `svaretKanSendes`. Teksten i brevet er ikke i modellen | H6 | N2, N3, C1 |
 | 3 b | Brevet svarer på det siste kravet, og endrer utfallet fra det er sendt | 40 A, 23 | `Spor.etterBh`, `virkning` | H3, H6 | C1, N13 a |
 | 4 | Begge ser lista, og løsningen skriver ikke «ikke varslet» eller «ikke besvart» når et dokument sier noe annet | 38 A | Ikke i modellen. Regelen gjelder visningen | – | N14 c, N17 |
@@ -101,11 +102,12 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Forespørselen i V4 a | Den gjelder ett varsel etter punkt 33.4. Byggherren kan sende én for hvert varsel, og innsigelsen etter V4 gjelder dagene som bygger på det | 58, VS-U149, VS-U88 punkt 3, 6 og 7 | `Forespoersel`. **Må kontrolleres i modellen** | – | N47, C4 |
 | Forespørselen i V4 b | Totalentreprenøren trenger ikke fordele dagene på varslene. Gjelder innsigelsen bare noen av dem, sier byggherren hva de godkjenner for hvert varsel, i begge tilfellene | 68 A, VS-U155 | **R:** Modellen lar totalentreprenøren fordele dagene. Prøvd uten i [vurderingen](https://github.com/khjohns/endringsmeldinger/tree/be6559c/docs/vedlegg/vernet-2026-12-25) | – | N47 c og e, N63 |
 | Forespørselen i V4 c | Varselet kan også stå i et dokument | Punkt 10. Arbeidsvalg, som oppdragsgiver har godkjent | **Må kontrolleres i modellen** | – | – |
-| Forespørselen i V4 d | Et bytte av varselet hindrer ikke innsigelsen etter V4 | Arbeidsvalg, som oppdragsgiver har godkjent. Punkt 11 | **Må kontrolleres i modellen** | – | – |
+| Forespørselen i V4 d | Løsningen hindrer aldri innsigelsen etter punkt 33.6.2 når byggherren har bedt om dagene i et brev, heller ikke når totalentreprenøren viser til et annet varsel. Byggherren sier hvilken forespørsel og hvilke dager den gjelder, og begge ser hva den bygger på | 71 B, VS-U157 | **Må kontrolleres i modellen** | – | N64 |
 | Forespørselen i V4 e | Kravet kan vise til en forespørsel i et dokument | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
 | Forespørselen i V4 f | Forespørselen følger varselet til hver sak der varselet brukes, med svaret på den. Byggherrens svar på varselet følger ikke med | 63 A, VS-U151 | Ikke i modellen for to åpne saker. En ny sak etter en avsluttet står i 20 d | – | N53 |
 | V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `varseletKanBesvares`, `innsigelsenPasser` | – | N32 |
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
+| V7 (under) b | Byggherren kan avslå at enhetsprisene justeres, og samtidig gjøre innsigelsen etter punkt 34.3.3 | 72 B, VS-U158 | **Må kontrolleres i modellen** | – | N65 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
 | Andre meldinger | Sendes som innlegg og leses ikke | 34 A | Ikke i modellen. Ingen regel leser dem | – | F63 |
 
