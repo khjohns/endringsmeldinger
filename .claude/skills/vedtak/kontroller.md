@@ -54,6 +54,8 @@ Del av [vedtaksskillen](SKILL.md). Leses før et spørsmål til oppdragsgiver st
   en tekst, en skisse eller en brukerflyt prøves på flere lesere, kommer de fra ulike
   leverandører, for eksempel Claude, og Codex eller Gemini gjennom
   [verktøyøkta](../verktoyokt/SKILL.md). Flere lesere på samme modell teller som én.
+  Den samme teksten leses derfor av én leser på hver modell. Ulike tekster kan fordeles på
+  flere subagenter. En tekst leses bare på nytt av samme modell når den er endret.
   Resultatet sier hvilken modell som svarte hva. Er de uenige, undersøkes det. Er de enige,
   er det likevel ikke bevis for at en bruker forstår det.
 - **Juridisk sparring.** Vil oppdragsgiver drøfte spørsmålene med en annen
