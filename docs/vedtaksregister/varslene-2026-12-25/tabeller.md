@@ -121,7 +121,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 
 **Flere varsler etter den samme bestemmelsen:** Er kravposten delt på varslene *v₁, … vₘ*, er *aⱼ* og *b* summen av delene. For justerte enhetspriser er det ikke noe å summere, og byggherren sier hvilke av grunnene begrensningen gjelder. Svarer byggherren for hvert varsel, har bare delene med en innsigelse det lavere tallet.
 
-**Dagene i svaret på forespørselen:** Innsigelsen etter V4 gjelder bare dagene som bygger på varselet forespørselen gjelder (svar 58). Bygger fristen også på andre varsler, sier byggherren hva de godkjenner for hvert av dem i hvert ledd, og delene legges sammen (svar 68 A). Innsigelsen etter V3 kan byggherren gjøre mot alle dagene i kravet, også dem som sto i svaret på forespørselen. Løsningen regner ikke ut hvilke dager punkt 33.6.2 fjerde ledd gjelder, så kontrollen er den samme for alle (svar 67 B).
+**Dagene i svaret på forespørselen:** Innsigelsen etter V4 gjelder bare dagene som bygger på varselet forespørselen gjelder (svar 58). Bygger fristen også på andre varsler, sier byggherren hva de godkjenner for hvert av dem, både hvis innsigelsen fører fram, og hvis den ikke gjør det, og delene legges sammen (svar 68 A). Innsigelsen etter V3 kan byggherren gjøre mot alle dagene i kravet, også dem som sto i svaret på forespørselen. Løsningen regner ikke ut hvilke dager punkt 33.6.2 fjerde ledd gjelder, så kontrollen er den samme for alle (svar 67 B).
 
 ### Tabellen
 

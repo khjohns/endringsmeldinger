@@ -1285,7 +1285,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): nei, BH sier hva de godkjenner for hvert varsel / B, som i dag: ja, når kravet svarer på en forespørsel
 - **Ordrett:** «A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Presiserer 58, og erstatter arbeidsvalget om fordelingen.
+- **Status:** gjelder. Erstatter arbeidsvalget til 58 om fordelingen.
 - **Regelen:** TE trenger ikke fordele dagene på varslene. Gjelder innsigelsen etter 33.6.2 bare noen av varslene, sier BH hvor mange dager de godkjenner for hvert varsel, både hvis den fører fram, og hvis den ikke gjør det.
 
 ## Teksten i #3501
