@@ -70,6 +70,9 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | N28 | a) Fire: hvis varselet etter 34.1.2 kom for sent (0), hvis bare 34.1.3 og eventuelt 34.3.3 gjorde det, hvis bare 34.3.3 gjorde det, og hvis ingen gjorde det. b) Ett. Innsigelsen etter 34.4 er en merknad | OV-U89 punkt 12, OV-U115 punkt 23, svar 24.12 om 34.4. |
 | N29 | a) Nei. b) I et innlegg. Nei, kravet er ubesvart. c) 0 hvis innsigelsen fører fram, og ellers 200. Svaret er fra 3.11, og brevet viser til innlegget og datoen for innsigelsen | Svar 47 B, L4 |
 | N30 | a) Nei. b) 10 dager er godkjent. Brevet sier ikke noe om varselet, for innsigelsen har ikke stått i et brev. c) Ja, i innlegget 22.10 | Svar 47 B, L4, D2, VS-U108 |
+| N31 | 10.10. Den fra 1.10 er frafalt | L4, VS-U96 punkt 6 |
+| N32 | Nei. TE påberoper en endring. At det ikke er en endring, sier BH i svaret på forholdet | OV-U89 punkt 13, NS 8407 punkt 34.1.1 |
+| N33 | a) Svaret fra 8.10. b) Ja. Svaret fra 8.10 hadde ingen dager | VS-U140 (andre setning), VS-U88 punkt 7, NS 8407 punkt 33.6.2 |
 
 ## Forløpene fra Codex
 
