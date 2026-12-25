@@ -70,15 +70,40 @@ def frister : Sett where
     -- S57 A: TE krevde dagene for den første delen på e-post den første dagen, og retter datoen.
     te n t none none (some (.krever [⟨1, .sum 14, [v334, epost 1], false, [], []⟩, ⟨2, .sum 5, [ePost], false, [], []⟩] [])),
     te n t none none (some (.viserTil [(1, epost 1, epost 31)])),
-    -- 60 A: Dagene krevd på e-post den første dagen, bygde på det andre varselet, eller på det første. Den siste sier det ikke.
-    te n t none none (foer [(v334, 14)] [(epost 1, ePost)]), te n t none none (foer [(v334, 14)] [(epost 1, v334)]), te n t none none (foer [] []),
     te n t none none (some (.viserTil [(1, v334, ePost)])),
     te n t (some .trekker), te n t paab]
 where
   epost (d : Dato) : Varsel := ⟨.p33_6_1, .dokument 6, d, 0⟩
   ePost : Varsel := ⟨.p33_4, .dokument 8, 1, 2⟩
-  foer (sv : List (Varsel × Nat)) (bygde : List (Varsel × Varsel)) : Option Handling := some (.krever [⟨1, .sum 20, [v334, ePost, epost 1], false, sv, bygde⟩] [2])
   som20 (sv : List (Varsel × Nat)) : Option Handling := some (.krever [⟨1, .sum 20, [v334, ePost], false, sv, []⟩] [2])
+
+/-- 60 A: TE krevde 5 dager på en e-post før BH spurte om `v334`. Så svarer de på forespørselen, og sier hva dagene krevd før bygde på. -/
+def krevdFoerSett : Sett where
+  navn := "krevd-foer"
+  start := [te 1 1 paab none (kravet 5 [ePost]) [.p33_4], bh 2 2 godkj none none [] v334]
+  meny n t := [
+    te n t none none (kravet 14 [v334]), te n t none none (kravet 20 [v334, ePost] true), te n t none none (kravet 20 [v334, ePost, foerste] true [ePost]),
+    te n t none none (kravet 20 [v334, ePost, foerste] true [v334]), te n t none none (kravet 20 [v334, ePost, foerste] true),
+    -- Senere krav, som viser til svaret. Den første viser til dagene krevd i det første brevet, og de to andre til en e-post TE ikke har nevnt før (V29).
+    te n t none none (kravet 20 [v334, ePost, foerste, svaret]), te n t none none (kravet 20 [v334, ePost, epost 1, svaret]),
+    te n t none none (kravet 14 [nytt, epost 1, svaret]),
+    -- Korte brev: til et nytt varsel, til det andre og tilbake igjen (V24), og en rettet dato.
+    te n t none none (some (.viserTil [(1, v334, nytt)])), te n t none none (some (.viserTil [(1, v334, ePost)])), te n t none none (some (.viserTil [(1, ePost, v334)])),
+    te n t none none (some (.viserTil [(1, epost 1, epost 29)])), te n t none none (some (.viserTil [(1, svaret, epost 1)])),
+    svar n t 6 20, svar n t 14 20, svar n t 6 14, svar n t 0 5,
+    bh n t none none (some [.hvis (.forSent .p33_6_2 [v334]) (.deler [(v334, 0), (ePost, 6)]) (.alltid (.sum 20))]),
+    te n t none none (some .trekker)]
+where
+  ePost : Varsel := ⟨.p33_4, .dokument 8, 1, 2⟩
+  nytt : Varsel := ⟨.p33_4, .dokument 9, 1, 3⟩
+  epost (d : Dato) : Varsel := ⟨.p33_6_1, .dokument 6, d, 0⟩
+  foerste : Varsel := ⟨.p33_6_1, .brev 1, 1, 0⟩
+  /-- svaret på forespørselen, når det er den første hendelsen etter starten -/
+  svaret : Varsel := ⟨.p33_6_1, .brev 3, 30, 0⟩
+  /-- `svarer` er at 14 av dagene er for `v334`, og `gjaldt` er det dagene krevd i det første brevet bygde på. -/
+  kravet (d : Nat) (vs : List Varsel) (svarer : Bool := false) (gjaldt : List Varsel := []) : Option Handling :=
+    some (.krever [⟨1, .sum d, vs, false, if svarer then [(v334, 14)] else [], gjaldt.map (foerste, ·)⟩] [])
+  svar (n t a b : Nat) : H := bh n t none none (some [.hvis (.forSent .p33_6_1) (.sum a) (.alltid (.sum b))])
 
 /-- 59 B: den nye saken etter at TE har trukket påberopelsen. BH spurte om `v334` i den gamle, og TE svarte ikke. De spurte også om en e-post, og TE
 svarte med 5 dager for frist 1. -/
@@ -138,7 +163,7 @@ where
   regningen : Kravpost := ⟨3, .form .regning, [eldre, ⟨.p34_4, .brev 2, 4, 0⟩], false, [], []⟩
   fristen (d : Nat) : Kravpost := ⟨1, .sum d, [⟨.p33_4, .brev 1, 1, 0⟩], false, [], []⟩
 
-def settene : List Sett := [enPost, toPoster, frister, nySakSett, begge, trePoster]
+def settene : List Sett := [enPost, toPoster, frister, krevdFoerSett, nySakSett, begge, trePoster]
 
 structure Forloep where
   hendelser : List H

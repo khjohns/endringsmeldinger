@@ -72,7 +72,8 @@ def jSak (s : Sak) : String :=
 /-- Det som følger varslene fra en avsluttet sak. -/
 def jArv (a : Arv) : String := jObj [("forespoersler", jListe (a.forespoersler.map fun f => jObj [("nr", toString f.nr), ("spurt", toString f.spurt), ("varsel", jVarsel f.varsel),
     ("svar", jValg (fun s => jObj [("sted", jSted s.sted), ("dato", toString s.dato), ("dager", jValg (fun d => jListe (d.map fun (n, x, y) =>
-      jObj [("navn", toString n), ("paaVarselet", toString x), ("alle", toString y)])) s.dager)]) f.svar)])),
+      jObj [("navn", toString n), ("paaVarselet", toString x), ("alle", toString y)])) s.dager)]) f.svar),
+    ("byttet", jListe (f.byttet.map fun (n, v) => jObj [("navn", toString n), ("varsel", jVarsel v)]))])),
   ("krevdFoer", jListe (a.sagt.map fun (n, v) => jObj [("navn", toString n), ("varsel", jVarsel v),
     ("gjaldt", jListe ((a.bygde.filter fun x => decide (x.1 = n) && x.2.1.samme v).map fun x => jVarsel x.2.2))]))]
 /-- Én linje for hver hendelse. `etter` er linja for hendelsen før, i det samme settet. -/

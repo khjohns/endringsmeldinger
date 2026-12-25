@@ -41,7 +41,7 @@ if grep -v 'depends on axioms: \[\(propext\|Quot.sound\|Classical.choice\|, \)*\
   echo 'Et bevis bruker andre aksiomer enn de tre i Lean.' >&2; exit 1
 fi
 # Alle korte forløp og 200 lange, tilfeldige, ett sett per prosess. Kommandoen feiler når en kontroll er brutt.
-settene=(en-post to-poster frister ny-sak begge tre-poster)
+settene=(en-post to-poster frister krevd-foer ny-sak begge tre-poster)
 froene=(1 51 101 151)
 jobber=()
 for sett in "${settene[@]}"; do lean --run Kjoer.lean oversikt "$sett" 4 > "$ut/$sett.md" & jobber+=($!); done

@@ -55,7 +55,7 @@ def main (args : List String) : IO UInt32 := do
       let mut arv : Arv := {}
       for (ny, h, ok, s) in hendelser do
         if let some a := ny then arv := a; sist := none; hs := []
-        if hva = "json" then IO.println (jLinje navn nr sist h ok s (ny.getD {}))
+        if hva = "json" then IO.println (jLinje navn nr sist h ok s (if sist.isNone then arv else {}))
         if ok then
           tatt := tatt + 1; sist := some nr; hs := hs ++ [h]
           if hva ≠ "json" then

@@ -170,7 +170,7 @@ For vederlaget og fristen er det nok med det siste kravet, det siste svaret på 
 ## Kjørt
 
 - **Eksemplene** i spørsmålene, svarene og funnene står i [`Eksempler.lean`](Eksempler.lean). Alle er som kilden sier.
-- **Alle korte forløp** ([`oversikt.md`](resultater/oversikt.md)): seks sett med inntil fire hendelser etter starten. Ett sett er den nye saken etter 59 B, med en forespørsel som er besvart og en som ikke er det. Samlet står antallet i oversikten.
+- **Alle korte forløp** ([`oversikt.md`](resultater/oversikt.md)): sju sett med inntil fire hendelser etter starten. Ett sett er dager krevd før forespørselen (60 A), og ett er den nye saken etter 59 B, med en forespørsel som er besvart og en som ikke er det. Samlet står antallet i oversikten.
 - **200 lange, tilfeldige forløp** med 40 hendelser. Er saken avsluttet, fortsetter forløpet som regel i en ny sak. Hver hendelse trekkes ut fra saken slik den er ([`Tilfeldig.lean`](Tilfeldig.lean)), og om lag en tredel avvises.
 - Ingen forløp bryter kontrollene, som leser utfallet, og om saken er avsluttet, av brevene på nytt uten å bruke bevisene.
 - **Én regel av om gangen** ([`Proever.lean`](Proever.lean)): 59 regler. For hver faller minst én egenskap, som står i kommentaren. At et nytt svar erstatter frafallet, er ikke en regel som kan slås av: Modellen husker ikke lenger frafallet for seg.
@@ -183,7 +183,7 @@ For vederlaget og fristen er det nok med det siste kravet, det siste svaret på 
 
 | Felt | Innhold |
 | --- | --- |
-| `arv` | Bare på den første linja i en ny sak: forespørslene som følger varslene, med svarene, og `krevdFoer`: varslene etter 33.6.1 for hver frist, med varslene etter 33.4 dagene `gjaldt` |
+| `arv` | På linjene i en ny sak der `etter` er `null`, og ikke når ingenting følger med: forespørslene som følger varslene, med svarene og varslene TE har byttet det BH spurte om til (`byttet`), og `krevdFoer`: varslene etter 33.6.1 for hver frist, med varslene etter 33.4 dagene `gjaldt` |
 | `sett`, `nr` | Settet, og nummeret på linja i fila. Et tilfeldig forløp er et eget sett, `tilfeldig-<frø>` |
 | `etter` | Nummeret på linja med hendelsen før, i den samme fila, eller `null` for den første. Den er alltid tatt imot. De korte forløpene er et tre, så en sak kan bygges videre fra en linje uten å kjøres på nytt |
 | `hendelse` | `brev`, `dokument` (samme innhold som et brev) eller `ordre` (`paaPapir` og `fristen` med dagene) |
