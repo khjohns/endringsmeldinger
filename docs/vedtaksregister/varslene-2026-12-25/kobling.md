@@ -87,7 +87,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V7 | 34.3.3 | Punkt 34.3.3, VS-U134 | `Punkt.p34_3_3`, `innsigelsenPasser` | H8 | F24, F28, C5 |
 | V8 | 34.4 | Punkt 34.4, 24-3, 24-10f | `Punkt.p34_4`. Merknaden er ikke i modellen, for den endrer ikke utfallet | – | F36, N28 b |
 | V4 og V3 a | Dagene i svaret på forespørselen er vernet, også i et senere krav som viser til det, men ikke nye dager | Punkt 33.6.2 fjerde ledd, R12 | `vern`, `erVernet`, `tallKanStemme` | `vernet_oppstaar`, `vernet_varer`, `vernet_gjelder`, `vernet_sperrer`, `svaret_kan_ikke_rammes`, `vernet_foelger_dagene` | C3, C4, N41 b |
-| V4 og V3 b | Vernet gjelder ikke når de krevde dager før forespørselen | VS-U88 punkt 6 | `krevdeFoer`. Sier kravet det for én frist, faller vernet bort for hele kravet (valg V14 i modellen, som teksten ikke avgjør) | `uten_vern` | N23 b, F35 |
+| V4 og V3 b | Vernet gjelder ikke når de krevde dager før forespørselen. Det gjelder for hver frist, også mot senere krav, til datoen er rettet | VS-U88 punkt 6, 57 A | `krevdeFoer`. **R:** Sier kravet det for én frist, faller vernet bort for hele kravet (valg V14 i modellen). **Må kontrolleres i modellen:** Et senere krav som ikke nevner det | `uten_vern` | N23 b, F35, N46 |
 | V4 og V3 c | At begrunnelsen ikke er et svar, vises uten en følge | VS-U95 | Ikke i modellen. Standpunktet endrer ikke utfallet | – | F70 |
 | Forespørselen i V4 | En forespørsel i et dokument kan vises til, men sperrer ikke innsigelsen etter 33.6.1 | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
 | V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `varseletKanBesvares`, `innsigelsenPasser` | – | N32 |
@@ -104,4 +104,5 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Frafallet av pålegget står alene i svaret, og bare når pålegget er byggherrens eget | GR-U41 punkt 1 og 2 | `svaretOmForholdetKanSendes`, `Grunn.kanFrafalles` |
 | Sammenfallet er betinget til forholdet er avklart | KA-U88 punkt 12 | `Kjerne.avklart` |
 | Det avviste når et avslag er godtatt eller påberopelsen er trukket | OV-U144, OV-U146 | `fallerBort`, `Forhold.etterBh`. **R:** I modellen åpner også et nytt avslag saken (valg V10). Følge i OV-U147 sier at det ikke gjør det |
+| En forseringssak som viser til avslaget på fristkravet, sperrer verken trekk eller godtakelse av avslaget | KA-U95, KA-U96 (53 b A og 55 B) | **Må kontrolleres i modellen** (SU-24, SU-25, SU-36a, SU-42 og N44) |
 | Saken når innsigelsen etter V1 er godtatt, og forholdet ellers er godkjent | HF-U35 punkt 10 (svar 6 B), V1 og punkt 12 | **Må kontrolleres i modellen:** Kravene faller bort, men saken er åpen og kan tas med i en endringsordre (SU-34 og GP-27a) |

@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–54 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–57 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**113 poster:** gjelder: 75, gjelder delvis: 18, erstattet: 17, uklart: 2, føring/bestilling: 1.
+**116 poster:** gjelder: 77, gjelder delvis: 18, erstattet: 17, uklart: 3, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1127,6 +1127,36 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Presiserer 51 for enhetspriser.
 - **Regelen:** For justerte enhetspriser oppgir BH et beløp bare når innsigelsen fører fram. Ellers sier de om de godkjenner at prisene justeres.
+
+## 55
+
+- **Svaret:** [8072338609](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609) · **Spørsmålet:** [8071635065](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8071635065)
+- **Spørsmål:** Kan TE trekke bare fristkravet når en forseringssak viser til avslaget på det?
+- **Alternativer:** A, som i dag: nei, og de kan heller ikke godta avslaget / B (anbefalt): ja, begge deler. Bare en endringsordre sperrer, og forseringssaken viser hva som er trukket eller godtatt, med datoen
+- **Ordrett:** «55 B»
+- **Begrunnelse eller forbehold:** Oppdragsgiver fikk før svaret vite at B også lar TE godta avslaget på forholdet.
+- **Status:** gjelder. Utvider 53 b. Endrer KA-U51 punkt 9, FO-U10 punkt 9 og HF-U35 punkt 3.
+- **Regelen:** En forseringssak hindrer verken trekk eller godtakelse av avslaget.
+
+## 56
+
+- **Svaret:** [8072338609](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609) · **Spørsmålet:** [8071635065](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8071635065)
+- **Spørsmål:** Hva oppgir BH når bare én av to grunner til å justere enhetsprisene ble varslet for sent?
+- **Alternativer:** A: ett beløp for hele kravposten / B (anbefalt): et beløp bare for den delen som ble varslet for sent
+- **Ordrett:** «56 slik det er i dag er vel at anslag enten fra regningsarbeid eller enhetspriser aldri godkjennes - de er til info. Oppgjørsmetoden godkjennes.»
+- **Begrunnelse eller forbehold:** –
+- **Status:** uklart. A er utelukket. Svaret kan også bety at BH aldri oppgir et beløp for justerte enhetspriser, og det ville endre 54. 56 a er stilt i [samme kommentar](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609).
+- **Regelen:** Et anslag godkjennes aldri. Resten venter på 56 a.
+
+## 57
+
+- **Svaret:** [8072338609](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609) · **Spørsmålet:** [8071635065](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8071635065)
+- **Spørsmål:** Kan BH fortsatt si at dagene kom for sent, når et nytt krav ikke lenger nevner at de ble krevd før forespørselen?
+- **Alternativer:** A (anbefalt): ja, for den fristen, til TE retter datoen / B: nei, bare kravet som står, teller / C: løsningen sperrer aldri innsigelsen
+- **Ordrett:** «57 A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Presiserer VS-U88 punkt 6.
+- **Regelen:** Har TE sagt at dagene for en frist ble krevd før forespørselen, gjelder det også mot senere krav, til TE retter datoen.
 
 ## Utkast 15
 

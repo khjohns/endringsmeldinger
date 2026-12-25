@@ -80,9 +80,10 @@ TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. «Br
 - **N40. Et trekk etter en godkjenning.** BH har godkjent forholdet som en endring, og ingen endringsordre omfatter saken. a) Kan TE trekke påberopelsen? b) Kan de det når en endringsordre omfatter saken? c) BH frafalt i stedet pålegget. TE trekker påberopelsen og påberoper forholdet på nytt. Hvordan svarer BH på det?
 - **N41. Et nytt hinder og nye dager.** TE varslet etter 33.4 i mars, svarte på forespørselen etter 33.6.2 med 10 dager i april, og krever 14 dager i juni på grunn av et nytt hinder fra det samme forholdet. Kravet viser til svaret i april. a) Trenger de et nytt varsel etter 33.4? b) Kan BH si at dagene kom for sent (33.6.1)?
 
-## Lagt til med svarene 52–54
+## Lagt til med svarene 52–55 og 57
 
 - **N42. Fremdriften ble ikke hindret.** TE krever 14 dager. BH mener at fremdriften ikke ble hindret. Ble den det, kom dagene for sent, og de måtte forstå 6. Ellers godkjenner de 14. a) Hva sier svaret? b) TE godtar det. Hva er sammenfallet?
 - **N43. En besparelse.** Endringen koster 100 og sparer 80. a) Kan TE kreve et fradrag på 80? b) Hva krever de? c) Endringen koster i stedet 80 og sparer 100. Hvem fører fradraget, og hvor?
-- **N44. Trekk når arbeidet er forsert.** BH avslo fristkravet, og en forseringssak viser til avslaget. a) Kan TE trekke påberopelsen? b) Hva viser forseringssaken? c) Kan de trekke bare fristkravet?
+- **N44. Trekk når arbeidet er forsert.** BH avslo fristkravet, og en forseringssak viser til avslaget. a) Kan TE trekke påberopelsen? b) Hva viser forseringssaken? c) Kan de trekke bare fristkravet? d) Kan de godta avslaget på fristkravet, eller på forholdet?
 - **N45. Beløp for justerte enhetspriser.** TE krever justerte enhetspriser, med et anslag på 260. BH mener at varselet etter 34.3.3 kom for sent, og at de bare måtte forstå en justering som gir 220. a) Hva oppgir BH hvis innsigelsen fører fram? b) Og hvis den ikke gjør det? c) TE godtar svaret. Hva er sammenfallet?
+- **N46. Dager som ble krevd før forespørselen.** TE krever ti dager på e-post 1.3. BH ber om dagene i et brev 3.3. TE svarer 5.3 med kravet på ti dager og opplyser om e-posten. BH svarer 7.3 at dagene kom for sent. TE sender en ny versjon på tolv dager 20.3, som bare viser til brevet av 5.3. a) Kan BH fortsatt si at dagene kom for sent (33.6.1)? b) Hvor lenge gjelder det?

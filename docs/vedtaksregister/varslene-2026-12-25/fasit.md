@@ -106,16 +106,17 @@ Skrevet fra kildene før de to leserne sammenlignet teksten med modellen. Forlø
 | N40 | a) Ja. b) Nei. c) Som i en ny sak. Det gamle frafallet gjelder ikke den nye påberopelsen | Svar 49 B, OV-U144 punkt 1 og 5, R19 |
 | N41 | a) Nei, varselet om forholdet er nok. b) Nei, ikke for de 10. Ja, for de 4 | Svar 16 B, R11, R12 |
 
-## Lagt til med svarene 52–54
+## Lagt til med svarene 52–55 og 57
 
-Skrevet fra svarene i [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177) og [8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630). Forløpene er ikke prøvd på lesere.
+Skrevet fra svarene i [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177), [8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630) og [8072338609](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609). Forløpene er ikke prøvd på lesere.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
 | N42 | a) 0 fordi fremdriften ikke ble hindret, 6 hvis den ble det og dagene kom for sent, og ellers 14. b) 0 | Svar 52 A, VS-U88 punkt 16 og 17 |
 | N43 | a) Nei. Et vederlagskrav er over 0 kr. b) 20, med utregningen. c) BH, i en endringsordre | Svar 53 a A, KA-U94 |
-| N44 | a) Ja. b) At påberopelsen er trukket. c) Nei, da bare fristkravet trekkes | Svar 53 b A, KA-U95, KA-U51 punkt 9 |
+| N44 | a) Ja. b) At påberopelsen er trukket, med datoen. c) Ja. d) Ja, begge | Svar 53 b A og 55 B, KA-U95, KA-U96 |
 | N45 | a) 220. b) Bare at de godkjenner at enhetsprisene justeres. c) 220 | Svar 54 A, OV-U115 punkt 5 og 23 |
+| N46 | a) Ja. b) Til TE retter datoen. At et senere krav ikke nevner det, er ikke en retting | Svar 57 A, VS-U147 |
 
 ## Forløpene fra utkast 14 som ikke er med
 

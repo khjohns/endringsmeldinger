@@ -131,7 +131,7 @@ id = "U1"
 navn = "Aksept av svaret"
 part = "TE"
 spor = ["forhold", "vederlag", "frist"]
-kilde = ["KA-U1", "GR-U10", "OV-U99", "KA-U92"]
+kilde = ["KA-U1", "GR-U10", "OV-U99", "KA-U92", "KA-U96"]
 finnes = "Ja. «Enige» og sperren etter enighet leser den."
 form = "Strukturert, egen. Brevet sier hvilket svar som godtas."
 naar = "Nå. Uten den er enighet ved sammenfall den eneste veien, og et innlegg leses ikke som aksept."
@@ -147,7 +147,7 @@ id = "U2"
 navn = "Trekk av påberopelsen eller hele kravet"
 part = "TE"
 spor = ["forhold", "vederlag", "frist"]
-kilde = ["KA-U51", "KA-U95", "OV-U115", "OV-U99", "VS-U146"]
+kilde = ["KA-U51", "KA-U95", "KA-U96", "OV-U115", "OV-U99", "VS-U146"]
 finnes = "Ja. Kravet, eller alle kravene når trekket gjelder påberopelsen, faller bort (OV-U144). Varslene kan brukes igjen (VS-U146 punkt 10)."
 form = "Strukturert, egen. Trekk av en kravpost er en form av G3. Brevet sier hva som trekkes, og at det er et avkall."
 naar = "Nå. Ingen omvei."
@@ -156,7 +156,7 @@ status = "naa"
 noekler = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
 kommandoer = ["trekk"]
 skjema = ["trekke:forhold", "trekke:vederlag", "trekke:frist"]
-mangler = "Sperrene mot trekket av påberopelsen når byggherren har godkjent forholdet, og når en forseringssak viser til avslaget på fristkravet, skal ut (VS-U146 punkt 19 og KA-U95, #3498). Varden åpner trekket i sporet, ikke fra `skjemaene` (#2013)."
+mangler = "Sperren mot trekket av påberopelsen når byggherren har godkjent forholdet, og sperren mot trekk når en forseringssak viser til avslaget på fristkravet, skal ut (VS-U146 punkt 19, KA-U95 og KA-U96, #3498). Varden åpner trekket i sporet, ikke fra `skjemaene` (#2013)."
 
 [[handling]]
 id = "U3"

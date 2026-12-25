@@ -1,6 +1,6 @@
 # Tabellene, formelen og gangen mellom partene
 
-Til de to vedtakene om det partene har sagt utenfor løsningen (OV-U150), og om varslene og innsigelsen (VS-U146). De er laget 25.12.2026 fra [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) alene, for å finne ruter teksten ikke fyller, eller der den gir to svar. Rutene med to svar er rettet etter svarene 52 A, 53 a A, 53 b A og 54 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)).
+Til de to vedtakene om det partene har sagt utenfor løsningen (OV-U150), og om varslene og innsigelsen (VS-U146). De er laget 25.12.2026 fra [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) alene, for å finne ruter teksten ikke fyller, eller der den gir to svar. Rutene med to svar er rettet etter svarene 52 A, 53 a A, 53 b A og 54 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)), og 55 B og 57 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609)).
 
 **Vedtaksteksten gjelder ved motstrid.** Testene og modellen viser til ID-en. Tallene i «Kilden» er punktene i teksten, og V1–V8 er radene i tabellen over varslene. Står det et vedtak i **fet skrift**, sier teksten ikke noe selv, og ruten er fylt fra vedtaket, som blir stående. Beløpene er oppdiktet.
 
@@ -37,8 +37,8 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-21 | Hvilket som helst | Hvilken som helst | – | Byggherren sender en endringsordre som omfatter saken | Saken er stengt. Kravet er gjort opp slik endringsordren sier. Sammenfallet endres ikke | 7, 12 og **EO-U49** |
 | SU-22 | Godkjenner 100 | Ingen | Nei | Totalentreprenøren vil godta det i tillegg | Avvises, for det er alt sammenfall | **KA-U88 punkt 11** |
 | SU-23 | Det var sammenfall | – | – | Totalentreprenøren trekker hele kravet | Ikke noe krav | **KA-U51 punkt 3**, **OV-U144 punkt 3** |
-| SU-24 | Avslo fristkravet, og en forseringssak viser til avslaget | – | – | Totalentreprenøren trekker bare fristkravet | Trekket avvises. Trekket av påberopelsen står i SU-42 | **KA-U51 punkt 9** |
-| SU-25 | Avslo fristkravet, og en forseringssak viser til avslaget | – | Nei | Totalentreprenøren vil godta avslaget på fristkravet | Godtakelsen avvises | **FO-U10 punkt 9** |
+| SU-24 | Avslo fristkravet, og en forseringssak viser til avslaget | – | – | Totalentreprenøren trekker bare fristkravet | Ikke noe fristkrav. Forseringssaken viser at det er trukket, med datoen. Trekket av påberopelsen står i SU-42 | Svar 55 B, **KA-U96** |
+| SU-25 | Avslo fristkravet, og en forseringssak viser til avslaget | – | Nei | Totalentreprenøren godtar avslaget på fristkravet | Sammenfall om 0. Forseringssaken viser at avslaget er godtatt, med datoen | 12, svar 55 B, **KA-U96** |
 
 ### Forholdet
 
@@ -50,6 +50,7 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-34 | Som SU-33 | Ja | Totalentreprenøren godtar svaret | Retten til å påberope endringen er tapt, og kravene i saken faller bort. Saken er fortsatt åpen og kan tas med i en endringsordre. At den også er åpen etter OV-U147, er en lesning | 12 og V1, **HF-U35 punkt 10** |
 | SU-35 | Avslår | Nei | – | Ikke avklart | 12 |
 | SU-36 | Avslår | Ja eller nei | Totalentreprenøren godtar avslaget | Kravene i saken faller bort, og saken er avsluttet | 12, **OV-U144 punkt 2**, **HF-U37** |
+| SU-36a | Avslår, og en forseringssak viser til avslaget på fristkravet | Ja eller nei | Totalentreprenøren godtar avslaget på forholdet | Som SU-36. Forseringssaken viser at avslaget er godtatt, med datoen | 12, svar 55 B, **KA-U96** |
 | SU-37 | Avslo en tidligere versjon av påberopelsen | Ja eller nei | Totalentreprenøren godtar det siste avslaget | Som SU-36 | 12 |
 | SU-38 | Frafaller pålegget | Nei | – | Avklart med en gang. Beløpene står til byggherren svarer på nytt | 12 og 19 |
 | SU-39 | Godkjenner forholdet eller frafaller pålegget, etter at totalentreprenøren godtok avslaget | Nei | – | Saken er åpen igjen uten en ny påberopelse. Kravene må sendes på nytt | **OV-U146 punkt 2**, **OV-U147** |
@@ -121,6 +122,8 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-15a | V3, og byggherren har bare bedt om dagene i et dokument | 10 dager | 6 / 10 | 6 | «Forespørselen i V4» |
 | RS-15b | V3, og svaret på forespørselen var hvorfor dagene ikke kunne beregnes ennå | 10 dager | 6 / 10 | 6 | «V4 og V3», **VS-U88 punkt 7** |
 | RS-16 | V3, og totalentreprenøren krevde dager før forespørselen | 10 dager | 6 / 10 | 6 | «V4 og V3», **VS-U88 punkt 6** |
+| RS-16a | V3 mot et senere krav, som ikke nevner at dagene ble krevd før forespørselen. Et tidligere krav sa det, og datoen er ikke rettet | 12 dager | 4 / 12 | 4 | «V4 og V3», svar 57 A |
+| RS-16b | V3 mot de dagene som sto i svaret på forespørselen, for delfristen. Totalentreprenøren har sagt at dagene ble krevd før forespørselen bare for overtakelsen | 5 dager for delfristen | Innsigelsen kan ikke gjøres for delfristen | – | «V4 og V3», svar 57 A |
 | RS-17 | V7 for stein, men ikke for vinter. Anslaget er 60 for stein og 40 for vinter | Anslag 100 | 20 + 40 = 60 / at enhetsprisene justeres, uten et beløp | 60 | 15, svar 8 A og 54 A |
 | RS-18 | V5 mot varselet to kravposter bygger på, P1 på 100 og P2 på 50 | 150 | P1: 0 / 100. P2: 0 / 50 | 0 | 15 |
 | RS-19 | Som RS-18, men byggherren sier at innsigelsen bare gjelder P1 | 150 | P1: 0 / 100. P2: 50 | 50 | 15 |
@@ -236,11 +239,11 @@ TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, «Avsla
 | GP-03 | Svaret bare på varselet | Byggherren | Endrer ikke utfallet. Kan bare gis når ikke noe som står, bygger på varselet, og byggherren har eller har hatt en innsigelse mot det. Unntaket er V7 | Et nytt svar på varselet erstatter det forrige | 16 |
 | GP-04 | Svaret | Byggherren | Tar stilling til hvert varsel og til hele kravet | GP-07 | 12, 15 og 16 |
 | GP-05 | Full godkjenning | Byggherren | Sammenfall med en gang, når byggherren ikke har en annen innsigelse enn V8, og totalentreprenøren ikke har godtatt et svar på det samme kravet før | GP-09 | 12 |
-| GP-06 | Godtakelsen | Totalentreprenøren | Gjelder hele det siste svaret, med innsigelsen. Et avslag på fristkravet kan ikke godtas når en forseringssak viser til det (SU-25) | Godtakelsen kan ikke tas tilbake. Totalentreprenøren sender et nytt krav (GP-08) | 12 |
+| GP-06 | Godtakelsen | Totalentreprenøren | Gjelder hele det siste svaret, med innsigelsen. En forseringssak som viser til et avslag på fristkravet, hindrer det ikke (SU-25) | Godtakelsen kan ikke tas tilbake. Totalentreprenøren sender et nytt krav (GP-08) | 12 |
 | GP-07 | Et nytt svar | Byggherren | Erstatter hele det forrige. Utelates innsigelsen, er den frafalt | Et nytt svar igjen. Innsigelsen har da datoen etter frafallet | 12 og 13 |
 | GP-08 | Et nytt krav | Totalentreprenøren | Kravet er ubesvart, også når det er uendret | Det gamle svaret kan ikke godtas. Totalentreprenøren sender et nytt krav på det byggherren godkjente | 12, **KA-U92** |
 | GP-09 | Et nytt svar etter sammenfallet | Byggherren | Det er ikke lenger sammenfall, unntatt etter GP-05. Totalentreprenøren må godta det nye svaret når de har godtatt før | GP-07 | 12, svar 24-10c |
-| GP-10 | Trekket av kravet | Totalentreprenøren | Varselet står og kan brukes igjen. Fristkravet kan ikke trekkes for seg når en forseringssak viser til avslaget på det (SU-24) | Et nytt krav | 10, **OV-U144 punkt 3** |
+| GP-10 | Trekket av kravet | Totalentreprenøren | Varselet står og kan brukes igjen. En forseringssak som viser til avslaget på fristkravet, hindrer ikke trekket (SU-24) | Et nytt krav | 10, **OV-U144 punkt 3** |
 | GP-11 | Endringsordren | Byggherren | Stenger sakene den omfatter. En endringsordre på papir virker når den er lagt inn i skjemaet | Endringsordren rettes ikke. Er totalentreprenøren uenig, starter de en ny sak | 7, **EO-U49** |
 | GP-21 | Påberopelsen | Totalentreprenøren | Saken begynner | GP-28 | 2 og 9 |
 | GP-22 | Godkjenningen | Byggherren | Forholdet er avklart | GP-25 | 12 |
