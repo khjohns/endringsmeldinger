@@ -9,6 +9,8 @@ export type Part = 'TE' | 'BH';
 export type Spor = 'forhold' | 'vederlag' | 'frist';
 export type Hjemmel = '32.2' | '33.4' | '33.6.1' | '33.6.2' | '34.1.2' | '34.1.3' | '34.3.3' | '34.4';
 type Minst1<T> = [T, ...T[]];
+/** De to typene utgifter i 34.1.3 (V6). */
+export type Utgiftstype = 'produktivitet' | 'rigg_og_drift';
 
 // ── Stedet og varselet ──────────────────────────────────────────────────────────────────────
 
@@ -33,20 +35,16 @@ export type Varsel = { id: ID; sted: Sted } & (
   /** `gjelder` er grunnen, utgiftene eller arbeidet (P8). En sak kan ha flere varsler etter 33.4, ett for hver grunn. */
   | { hjemmel: '33.4'; gjelder: string; forespurt?: Forespurt }
   | { hjemmel: '34.3.3' | '34.4'; gjelder: string }
-  | { hjemmel: '34.1.3'; gjelder: string; klar_over_utgiftene?: Dato }
+  /** `utgifter` skiller de to typene i V6, så løsningen ikke må tolke `gjelder`. */
+  | { hjemmel: '34.1.3'; utgifter: Utgiftstype; gjelder: string; klar_over_utgiftene?: Dato }
   /** Det første svaret på forespørselen: dagene, eller hvorfor de ikke kan beregnes (V4). */
   | { hjemmel: '33.6.2'; svarer_paa: Minst1<Sted> }
-  /**
-   * `bygger_paa` er varslene etter 33.4 dagene gjaldt. Står bare i et krav som svarer på en forespørsel, når dagene
-   * ble krevd før den (VS-U150).
-   */
-  | { hjemmel: '33.6.1'; gjelder?: string; bygger_paa?: Minst1<ID> }
-  | { hjemmel: '32.2' | '34.1.2'; gjelder?: string }
+  | { hjemmel: '32.2' | '33.6.1' | '34.1.2'; gjelder?: string }
 );
 
 /**
- * Forespørselen som følger varselet fra en avsluttet sak (P20), med ID-ene derfra. Serveren henter den fra den gamle
- * saken når kravet sendes. Parten skriver den ikke.
+ * Forespørselen som følger varselet fra en annen sak, også en åpen eller stengt (V4, VS-U151), med ID-ene derfra.
+ * Serveren henter den når kravet sendes, og parten skriver den ikke. Ingen regel leser den. Løsningen viser den.
  */
 export interface Forespurt {
   /** Forespørselen, med datoen totalentreprenøren mottok den. */
@@ -56,8 +54,8 @@ export interface Forespurt {
     /** Varselet etter 33.6.2. */
     id: ID;
     sted: Sted;
-    /** Dagene i svaret som bygger på varselet, for hver frist. `krevd_foer` er varselet etter 33.6.1 når de ble krevd før. */
-    dager?: Minst1<{ post: ID; dager: number; krevd_foer?: Varsel }>;
+    /** Dagene i svaret for hver frist som bygger på varselet (VS-U154). */
+    dager?: Minst1<{ post: ID; dager: number }>;
   };
 }
 
@@ -99,14 +97,14 @@ interface Posthode extends KanVaereGittFoer {
   varsler?: Minst1<ID>;
   /** Kravposten eller fristen i den avsluttede saken som denne tar opp igjen. */
   tar_opp?: Annensak;
-  /** Posten eller avslaget i endringsordren som kravet bestrider (EO-U75). */
-  bestrider?: ID;
+  /** Postene eller avslagene i endringsordrene som kravet bestrider (EO-U75). En frist kan bestride flere (RS-41). */
+  bestrider?: Minst1<ID>;
 }
 
 export type Vederlagspost = Posthode & {
   betegnelse: string;
   beskrivelse: string;
-  saerskilt?: 'produktivitet' | 'rigg_og_drift';
+  saerskilt?: Utgiftstype;
   pns?: string;
 } & (
     | { oppgjoersform: 'tilbud'; beloep: number }
@@ -118,11 +116,6 @@ export type Vederlagspost = Posthode & {
 export type Fristpost = Posthode & {
   frist: { frist_id?: number; nummer?: string; navn: string };
   dager: number;
-  /**
-   * Står når kravet svarer på en forespørsel: hvor mange av dagene som bygger på varselet etter 33.4 det ble
-   * spurt om. Resten trenger ikke fordeles, og hindringene kan overlappe, så delene må ikke bli `dager`.
-   */
-  svarte_dager?: Minst1<{ varsel: ID; dager: number }>;
 };
 
 /** Postene i endringsordren som en tidligere versjon bestred, og som ikke lenger er bestridt (EO-U76 punkt 1 a). */
@@ -136,13 +129,18 @@ export type Krav = Paaberopelse | Vederlagskrav | Fristkrav;
 export type Innsigelse = KanVaereGittFoer &
   (
     | { varsel: ID; mener: 'for_sent' | 'mangler' }
-    /** Forespørselen etter 33.6.2 er ikke besvart, så det finnes ikke noe varsel å vise til. */
-    | { foresporsel: ID; mener: 'mangler' }
+    /**
+     * Innsigelsen etter 33.6.2 viser alltid til forespørselen, og ikke til svaret på den. Kravet kan bygge på et annet
+     * varsel, og forespørselen kan stå i en annen sak (svar 71 B, VS-U151).
+     */
+    | { foresporsel: Sted & { element: ID }; mener: 'for_sent' | 'mangler' }
   );
 
 /** Det svareren sier uten noen følge: V8, og at en begrunnelse ikke er et svar (VS-U95). */
 export type Merknad = KanVaereGittFoer & { varsel: ID; mener: 'for_sent' | 'mangler' | 'ikke_et_svar' };
 
+/** Byggherren avslår justeringen og gjør innsigelsen etter 34.3.3. Brevet sier ikke noe om resten (svar 72 B). */
+export type IkkeSagt = { ikke_sagt: true };
 /** Kravet er tapt, når posten ikke har et beløp eller dager å sette til 0. */
 export type Ingenting = KanVaereGittFoer & { ingenting: true };
 export type OmForholdet = KanVaereGittFoer & { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
@@ -158,12 +156,12 @@ export type OmFormen = KanVaereGittFoer & { begrenset_av?: Minst1<ID> } & (
     | { oppgjoersform: 'enhetspriser'; justert?: true }
     | { oppgjoersform: 'regningsarbeid' }
   );
-export type OmVederlaget = OmBeloepet | OmFormen;
+export type OmVederlaget = OmBeloepet | OmFormen | IkkeSagt;
 
 /** Det som godkjennes hvis `hvis` fører fram, og leddene foran ikke gjør det (P15). */
 export type Ledd<G> = { id: ID; godkjenner: G | Ingenting } & (
   | { hvis: 'varselet'; innsigelser: Minst1<Innsigelse> }
-  | (KanVaereGittFoer & { hvis: 'ikke_hindret' | 'annen_oppgjoersform' })
+  | (KanVaereGittFoer & { hvis: 'ikke_hindret' | 'annen_oppgjoersform' | 'ingen_justering' })
 );
 
 /** Leddene i rekkefølge, og det som godkjennes når ingen av dem fører fram. */
@@ -198,13 +196,13 @@ export type Svar = Forholdssvar | Vederlagssvar | Fristsvar;
 
 // ── Utfallet i godtakelsen og trekket ───────────────────────────────────────────────────────
 
-/** Det totalentreprenøren godtar for kravposten eller fristen, og det de hadde krevd. Forskjellen er gitt opp. */
+/** Det totalentreprenøren hadde krevd for kravposten eller fristen, og det de godtar. */
 export interface Postutfall {
   post: ID;
   krevd: OmVederlaget | OmDagene;
   /** Byggherren har bedt om et tilbud: Kravposten er ikke gjort opp (OV-U115 punkt 5a). */
   godtatt: OmVederlaget | OmDagene | Ingenting | { venter_paa: 'tilbud' };
-  /** Varslene innsigelsene som godtas, gjelder. */
+  /** Varslene innsigelsene som godtas, gjelder, eller forespørselen etter 33.6.2. */
   innsigelser?: Minst1<ID>;
 }
 /**
@@ -242,8 +240,18 @@ export type Utsagn =
   | { id: ID; art: 'korrigering'; gjelder: ID; klar_over_forholdet: Dato }
   | { id: ID; art: 'kunnskapsdato'; varsel: ID; klar_over_utgiftene: Dato }
   | { id: ID; art: 'innlegg'; gjelder: ID; ber_om_brev?: true }
-  /** `paalegger_endring` står når ingen av sakene gjelder en endring (EO-U71). */
-  | { id: ID; art: 'endringsordre'; omfatter: ID[]; beskrivelse: string; paalegger_endring?: boolean }
+  /**
+   * `paalegger_endring` står når ingen av sakene gjelder en endring (EO-U71). `gjelder_avsluttet` er sakene
+   * endringsordren også gjelder, men ikke tar med (EO-U78).
+   */
+  | {
+      id: ID;
+      art: 'endringsordre';
+      omfatter: ID[];
+      beskrivelse: string;
+      paalegger_endring?: boolean;
+      gjelder_avsluttet?: Minst1<{ id: ID; betegnelse: string }>;
+    }
   | Ordrepost
   | { id: ID; art: 'avslag'; gjelder: ID }
   /** `ubesvart` er kravene en endringsordre på papir ikke svarte på (EO-U49 punkt 35). */
@@ -253,7 +261,7 @@ export type Ordrepost = { id: ID; art: 'post'; gjelder: ID[]; erstatter?: Minst1
   | { spor: 'frist'; frister: Minst1<{ navn: string; dager: number }>; gjengir?: ID }
   | {
       spor: 'vederlag';
-      saerskilt?: 'produktivitet' | 'rigg_og_drift';
+      saerskilt?: Utgiftstype;
       oppgjoersform: 'tilbud' | 'enhetspriser' | 'regningsarbeid';
       justert?: true;
       beloep?: number;
@@ -271,18 +279,36 @@ interface Rad {
 
 /** Det dokumentet sier, for hver part som har sagt noe. Ingen regel om utfallet leser det. */
 export interface Dokumentpunkt {
+  /** Så et brev kan vise til ett av punktene, og lista til de andre (OV-U150 punkt 3, 4 og 8). */
+  id: ID;
   avsender: Part;
   art: 'varsel' | 'krav' | 'svar' | 'godtakelse' | 'trekk' | 'foresporsel' | 'annet';
   spor?: Spor;
   hjemmel?: Hjemmel;
+  utgifter?: Utgiftstype;
   gjelder?: string;
   svarer_paa?: Sted;
 }
 
-export type Brev = Rad & { type: 'brev'; krav?: Minst1<Krav>; svar?: Minst1<Svar>; utsagn?: Minst1<Utsagn> };
+/** GFK-U34 punkt 5 og 6. Serveren stempler den. Avsenderen på raden er godkjenneren. */
+export interface Godkjenning {
+  saksbehandler: ID;
+  lagt_fram: string;
+  godkjenner: ID;
+  godkjent: string;
+}
+/** Underskriverne i brevhodet, frosset med navnet og stillingen de hadde oppgitt. Et brev uten godkjenning har én. */
+export interface Underskriver {
+  rolle: 'avsender' | 'saksbehandler' | 'godkjenner';
+  navn: string;
+  stilling: string | null;
+}
+export type Brev = Rad & { type: 'brev'; godkjenning?: Godkjenning; underskrivere?: Minst1<Underskriver>; krav?: Minst1<Krav>; svar?: Minst1<Svar>; utsagn?: Minst1<Utsagn> };
 export type Dokument = Rad & { type: 'dokument' } & (
     | {
         innhold: Minst1<Dokumentpunkt>;
+        /** Et dokument har alltid en fil, også når noe bare er sagt (OV-U79, svar 73 B). */
+        dokumentasjon: Minst1<ID>;
         sendt: Dato;
         korrespondansetype: 'brev' | 'e_post' | 'moetereferat' | 'notat';
         beskrivelse?: string;

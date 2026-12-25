@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1390" width="720" height="1390" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>6b. Dagene</title>
+<rect width="720" height="1390" fill="#fff"/>
+<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">6b. Dagene</text>
+<text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Punkt 33.6. Varselet kom i tide, men dagene</text>
+<text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">kommer for sent.</text>
+<rect x="24" y="178" width="26" height="26" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="60" y="200" font-size="25" fill="#5b6470" text-anchor="start">Totalentreprenøren</text>
+<rect x="302" y="178" width="26" height="26" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="338" y="200" font-size="25" fill="#5b6470" text-anchor="start">Byggherren</text>
+<rect x="484" y="178" width="26" height="26" rx="4" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="520" y="200" font-size="25" fill="#5b6470" text-anchor="start">Det som skjer</text>
+<line x1="148" y1="246" x2="148" y2="698" stroke="#aab3bd" stroke-width="4"/>
+<text x="24" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">5. okt</text>
+<rect x="168" y="226" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="148" cy="258" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Varsler fristforlengelse</text>
+<text x="186" y="302" font-size="28" fill="#16202c" text-anchor="start">Dagene er ikke kjent ennå</text>
+<text x="24" y="377" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">2. nov</text>
+<rect x="168" y="336" width="528" height="59" rx="8" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<circle cx="148" cy="368" r="10" fill="#fff" stroke="#6c7580" stroke-width="4"/>
+<text x="186" y="377" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Dagene kan beregnes</text>
+<text x="24" y="452" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">23. nov</text>
+<rect x="168" y="411" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="148" cy="443" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="452" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Krever 10 dager</text>
+<text x="186" y="487" font-size="28" fill="#16202c" text-anchor="start">Med begrunnelse</text>
+<text x="24" y="562" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">30. nov</text>
+<rect x="168" y="521" width="528" height="129" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<circle cx="148" cy="553" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
+<text x="186" y="562" font-size="28" fill="#b3261e" font-weight="700" text-anchor="start">Dagene kom for sent</text>
+<text x="186" y="597" font-size="28" fill="#16202c" text-anchor="start">Måtte bare forstå 4 dager. Ellers</text>
+<text x="186" y="632" font-size="28" fill="#16202c" text-anchor="start">godtas 10 dager</text>
+<text x="24" y="707" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">7. des</text>
+<rect x="168" y="666" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="148" cy="698" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="707" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Sender kravet på nytt</text>
+<text x="186" y="742" font-size="28" fill="#16202c" text-anchor="start">10 dager, med bedre begrunnelse</text>
+<rect x="24" y="786" width="672" height="294" rx="8" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+<text x="42" y="830" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Hvis byggherren ber om dagene i et brev</text>
+<text x="42" y="876" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
+<text x="176" y="876" font-size="28" fill="#16202c" text-anchor="start">dagene, eller hvorfor de ikke kan</text>
+<text x="176" y="910" font-size="28" fill="#16202c" text-anchor="start">beregnes</text>
+<text x="42" y="958" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Taushet</text>
+<text x="176" y="958" font-size="28" fill="#16202c" text-anchor="start">dagene for det varselet tapes</text>
+<text x="42" y="1006" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Dagene</text>
+<text x="176" y="1006" font-size="28" fill="#16202c" text-anchor="start">er de oppgitt, avgjør partene om</text>
+<text x="176" y="1040" font-size="28" fill="#16202c" text-anchor="start">33.6.2 hindrer innsigelsen</text>
+<rect x="24" y="1100" width="672" height="274" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1144" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Kontrakten</text>
+<text x="42" y="1190" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Frist fra</text>
+<text x="176" y="1190" font-size="28" fill="#16202c" text-anchor="start">dagene kan beregnes</text>
+<text x="42" y="1238" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
+<text x="176" y="1238" font-size="28" fill="#16202c" text-anchor="start">bare dagene byggherren måtte forstå</text>
+<text x="42" y="1286" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
+<text x="176" y="1286" font-size="28" fill="#16202c" text-anchor="start">byggherren må svare på kravet (6c)</text>
+<text x="42" y="1334" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gjelder</text>
+<text x="176" y="1334" font-size="28" fill="#16202c" text-anchor="start">dagene, ikke varselet</text>
+</svg>

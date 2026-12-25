@@ -5,7 +5,12 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | Fila | Innholdet |
 | --- | --- |
 | [kartleggingen.md](kartleggingen.md) | Hva som faller, endres, mangler og står, samlet etter tema, feilene i dagens kjerne som ikke kommer av vedtakene, og spørsmålene om reglene |
-| [maalbildet.md](maalbildet.md) | Alternativene, ti forløp, anbefalingen og rekkefølgen på PR-ene |
+| **[kortversjon.md](kortversjon.md)** | **Målbildet for oppdragsgiver, på to sider** |
+| [maalbildet.md](maalbildet.md) | Grunnlaget: roten, prøvene, ti forløp og hvordan delene henger sammen |
+| [byggemaaten.md](byggemaaten.md) | Fem måter å bygge på, målingen, to kjerner side om side, og hver modul |
+| [byggestegene.md](byggestegene.md) og [stegene-radene.md](stegene-radene.md) | Stegene som utkast til issues, issuene som finnes, og radene hvert steg dekker |
+| [skjemaene-som-maa-skisseres.md](skjemaene-som-maa-skisseres.md) | Det skissene må svare på |
+| [spoersmaal-til-oppdragsgiver.md](spoersmaal-til-oppdragsgiver.md) | Spørsmålet som er klart, og det som ikke stilles |
 | [formatet.md](formatet.md) | Hvert felt og hver hendelse før den første ekte saken, og de lagrede sakene |
 | [1](kartlegging-1-forholdet.md), [2](kartlegging-2-vederlaget.md), [3](kartlegging-3-fristen.md), [4](kartlegging-4-dokumentene.md), [5](kartlegging-5-brevene.md) og [6](kartlegging-6-serveren-og-visningen.md) | Radene for forholdet, vederlaget, fristen, dokumentene, brevene, og serveren og visningen |
 | [kontroll-av-kartleggingen.md](kontroll-av-kartleggingen.md) | Kontrollen av skjøtene og av radene med «Står». Rettingene er ført inn i radene |
@@ -20,7 +25,7 @@ cd docs/vedlegg/maalbilde-kjernen-2026-12/proeven
 node forloepene.ts      # de ti forløpene i målbildet
 node mot-kjernen.ts     # de lagrede KOE-sakene, dagens kjerne mot utfallsdelen
 node mot-modellen.ts <mappe>/*.jsonl
-node formatkontroll.ts  # forløpene og tabellene i formatet, mot vedtaksgrenen (må være hentet)
+node formatkontroll.ts  # forløpene og tabellene i formatet, mot vedtakene på main
 ```
 
 Forløpene fra modellen lages på `claude/bevis-15-3498` med `./kontroller.sh` og så `./forloep.sh <mappe> 4 2000 1` i `docs/vedlegg/bevis-hele-brev-2026-12-25/`.

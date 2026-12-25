@@ -61,7 +61,7 @@ Funnet mens funnene ble prøvd. Nr. 1 og 2 er stilt til oppdragsgiver. Nr. 3–5
 | Nr. | Regelen | Eksempelet | Svaret |
 | --- | --- | --- | --- |
 | 1 | Kan TE velge forsering når de har godtatt antallet dager, men ikke avslaget på forholdet? | BH avslår forholdet, og godkjenner 13 av 14 dager hvis de tar feil. TE godtar svaret om dagene | Venter på [spørsmål 62](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074924097) |
-| 2 | Følger forespørselen varselet fra en sak som fortsatt er åpen? | BH spurte om stein i KOE-1 uten å få svar. TE bruker varselet i KOE-2 | Venter på [spørsmål 63](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074924097). Se [formatet](formatet.md#spørsmål) |
+| 2 | Følger forespørselen varselet fra en sak som fortsatt er åpen? | BH spurte om stein i KOE-1 uten å få svar. TE bruker varselet i KOE-2 | Venter på [spørsmål 63](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074924097). Se [formatet](formatet.md#valg-som-ikke-følger-av-et-vedtak) |
 | 3 | Frafaller en endringsordre innsigelsen når den bare gir noe av kravet? | Kravet er 100 000 kr, og endringsordren gir 60 000 | Ja, for de 60 000. Resten står som avslått, og innsigelsen vises med svaret den ble gitt i (VE-60) |
 | 4 | Hva gjelder kravet når to bestridte poster har dager for den samme fristen? | 5 og 7 dager. TE krever 14 | Begge samlet, som i dag (FM-79) |
 | 5 | Teller fullmakten 14 eller 24 dager når 10 dager bestrides, og BH godkjenner at det skal bli 14? | Den nye endringsordren er ikke sendt | 14 (FR-53) |
