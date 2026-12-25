@@ -11,7 +11,7 @@ variable {V : Type}
 /-- To brev som sier noe om det samme, har en sikker rekkefølge, og hvert brev har sitt nummer. -/
 def SikkerRekkefoelge (a b : Brev V) : Prop :=
   a.nr ≠ b.nr ∧ ∀ u u', Del.sier u ∈ a.deler → Del.sier u' ∈ b.deler → u.emne = u'.emne →
-    sammenlignbar a.tid b.tid = true
+    sammenlignbar (a.paa u) (b.paa u') = true
 
 theorem SikkerRekkefoelge.motsatt {a b : Brev V} (h : SikkerRekkefoelge a b) : SikkerRekkefoelge b a :=
   ⟨h.1.symm, fun u u' hu hu' he => by
@@ -25,7 +25,7 @@ theorem bare_registrert (D : List (Brev V)) (h1 : ∀ b ∈ D, b.kanal = .regist
     (kjoer fasit D).startet = false ∧ (kjoer fasit D).stengt = none ∧ (kjoer fasit D).merker = [] ∧
     (∀ e, Sortert ((kjoer fasit D).linje e)) ∧
     (∀ e x, x ∈ (kjoer fasit D).linje e ↔ ∃ b ∈ D, ∃ u, Del.sier u ∈ b.deler ∧ u.emne = e ∧
-      u.part = b.avsender ∧ x = ⟨b.nr, b.tid, u, fun _ => false⟩) ∧
+      u.part = b.avsender ∧ x = ⟨b.nr, b.paa u, u, fun _ => false⟩) ∧
     (∀ nr p kt, (kjoer fasit D).krav nr p = some kt ↔ ∃ b ∈ D, b.nr = nr ∧ kravI fasit b p = some kt) := by
   induction D using fra_slutten with
   | tom => simp [kjoer, kjoerFra, tom, Sortert]
@@ -141,8 +141,8 @@ def etter (l : List (Innslag V)) (x : Innslag V) : List (Innslag V) :=
 /-- Et dokument med bare ett utsagn, som ikke er et krav fra før en avslutning, virker slik på rekken. -/
 theorem linje_etter (s : Sak V) (b : Brev V) (u : Utsagn V) (p : Post) (hs : s.stengt = none)
     (hst : s.startet = true) (hr : b.kanal = .registrert) (hd : b.deler = [.sier u])
-    (he : u.emne = .post p) (hu : u.part = b.avsender) (ha : foerAvslutningen s b.tid u = false) :
-    (steg fasit s b).linje (.post p) = etter (s.linje (.post p)) ⟨b.nr, b.tid, u, fun _ => false⟩ := by
+    (he : u.emne = .post p) (hu : u.part = b.avsender) (ha : foerAvslutningen s (b.paa u) u = false) :
+    (steg fasit s b).linje (.post p) = etter (s.linje (.post p)) ⟨b.nr, b.paa u, u, fun _ => false⟩ := by
   have hun : unntattFor fasit s b u = fun _ => false := by funext q; simp [unntattFor, he]
   rw [steg_aapen _ _ _ hs]
   dsimp only
@@ -150,9 +150,9 @@ theorem linje_etter (s : Sak V) (b : Brev V) (u : Utsagn V) (p : Post) (hs : s.s
   simp only [etter, List.filterMap_cons, List.filterMap_nil, innslagFor, he, decide_true, egetUtsagn, hu,
     Bool.true_or, Bool.true_and, gaarInn, Brev.sendt, hr, hst, if_true, ha, Bool.not_false, Bool.and_true,
     fasit_eldreVedSidenAv, Bool.not_true, Bool.or_false, hun, reduceCtorEq, decide_false, Bool.false_or]
-  cases nyereEnnSiste fasit (s.linje (.post p)) b.tid <;> simp
+  cases nyereEnnSiste fasit (s.linje (.post p)) (b.paa u) <;> simp
 
-theorem nyere_enn_ny (l : List (Innslag V)) (x : Innslag V) (t : Tid) :
+theorem nyere_enn_ny (l : List (Innslag V)) (x : Innslag V) (t : Tidspunkt) :
     nyereEnnSiste fasit (l ++ [x]) t = x.tid.eldre t := by simp [nyereEnnSiste]
 
 /-- **E12, etterpå, for rekken.** To dokumenter om den samme posten gir den samme rekken i begge
@@ -276,12 +276,12 @@ theorem Like.utfall [DecidableEq V] {p : Post} {s s' : Sak V} (h : Like p s s') 
   utfall_kongr _ _ _ h.stilling h.forhold fun v _ => by
     rw [← varselstilling_forPosten (s'.linje _), h.varsel v, varselstilling_forPosten]
 
-theorem nyere_forPosten (l : List (Innslag V)) (p : Post) (t : Tid) :
+theorem nyere_forPosten (l : List (Innslag V)) (p : Post) (t : Tidspunkt) :
     nyereEnnSiste fasit (l.map (forPosten p)) t = nyereEnnSiste fasit l t := by
   simp only [nyereEnnSiste, List.getLast?_map]
   cases l.getLast? <;> rfl
 
-theorem all_forPosten (l : List (Innslag V)) (p : Post) (t : Tid) :
+theorem all_forPosten (l : List (Innslag V)) (p : Post) (t : Tidspunkt) :
     (l.map (forPosten p)).all (fun x => sammenlignbar x.tid t) = l.all (fun x => sammenlignbar x.tid t) := by
   rw [List.all_map]; rfl
 
@@ -311,18 +311,19 @@ theorem foldl_forPosten (p : Post) (b : Bool) (m l : List (Innslag V)) :
 theorem Like.gaarInn {p : Post} {s s' : Sak V} (h : Like p s s') (b : Brev V) (u : Utsagn V)
     (he : u.emne = .post p ∨ u.emne = .forholdet ∨ ∃ v, u.emne = .varsel v) :
     gaarInn fasit s' b u = gaarInn fasit s b u := by
-  have hn : nyereEnnSiste fasit (s'.linje u.emne) b.tid = nyereEnnSiste fasit (s.linje u.emne) b.tid := by
+  have hn : nyereEnnSiste fasit (s'.linje u.emne) (b.paa u) =
+      nyereEnnSiste fasit (s.linje u.emne) (b.paa u) := by
     rcases he with he | he | ⟨v, he⟩
     · rw [he, h.post]
     · rw [he, h.forhold]
     · rw [he, ← nyere_forPosten _ p, h.varsel v, nyere_forPosten]
-  have ha : (s'.linje u.emne).all (fun x => sammenlignbar x.tid b.tid) =
-      (s.linje u.emne).all (fun x => sammenlignbar x.tid b.tid) := by
+  have ha : (s'.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u)) =
+      (s.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u)) := by
     rcases he with he | he | ⟨v, he⟩
     · rw [he, h.post]
     · rw [he, h.forhold]
     · rw [he, ← all_forPosten _ p, h.varsel v, all_forPosten]
-  have hf : foerAvslutningen s' b.tid u = foerAvslutningen s b.tid u := by
+  have hf : foerAvslutningen s' (b.paa u) u = foerAvslutningen s (b.paa u) u := by
     simp only [foerAvslutningen, h.forhold]
   simp only [Hovedlinjen.gaarInn, h.startet, hn, ha, hf]
 

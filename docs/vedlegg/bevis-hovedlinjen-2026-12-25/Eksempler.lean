@@ -102,7 +102,7 @@ def egetNyere := [fraTe 1 (d 1003) [krev P1 500000], fraBh 2 (d 1012) [svar P1 1
 example : merkene fasit egetNyere = [] ∧ (U fasit egetNyere P1).stilling =
     .besvart 1 ⟨.sum 500000, []⟩ ⟨1, [([], .sum 400000)]⟩ := by decide
 
--- S9 A: samme dag. Kjent klokkeslett avgjør, og ukjent gir merket.
+-- S9 A og S13: samme dag. Klokkeslettet avgjør. Mangler det, får dokumentet merket.
 def sammeDag (t : Tid) := [fraTe 1 (d 1003) [krev P1 500000], fraBh 2 (kl 1012 1400) [svar P1 1 400000],
   ePostBh 3 t [svar P1 1 350000]]
 example : merkene fasit (sammeDag (d 1012)) = [3] ∧ (U fasit (sammeDag (d 1012)) P1).stilling =
@@ -111,6 +111,13 @@ example : merkene fasit (sammeDag (kl 1012 1500)) = [] ∧ (U fasit (sammeDag (k
     .besvart 1 ⟨.sum 500000, []⟩ ⟨1, [([], .sum 350000)]⟩ := by decide
 example : merkene fasit (sammeDag (kl 1012 900)) = [] ∧ (U fasit (sammeDag (kl 1012 900)) P1).stilling =
     .besvart 1 ⟨.sum 500000, []⟩ ⟨1, [([], .sum 400000)]⟩ := by decide
+
+-- S13: Krav, svar og godtakelse står i det samme møtereferatet, 12.10 klokka 10, og hver part registrerer
+-- sitt. Svaret er etter kravet, og godtakelsen etter svaret, i alle rekkefølger de registreres i.
+def referat := [ePostTe 1 (kl 1012 1000) [paaberop, krev P1 500000],
+  ePostBh 2 (kl 1012 1000) [ja, svar P1 1 400000], ePostTe 3 (kl 1012 1000) [godta P1]]
+example : kort referat P1 = (kroner 400000, true, some 400000) ∧
+    kort referat.reverse P1 = kort referat P1 ∧ merkene fasit referat.reverse = [] := by decide
 
 -- N1: E-posten 12.10 godkjenner versjonen fra 3.10. Kravet på 600 000 kr er ubesvart.
 def nyVersjon := [fraTe 1 (d 1003) [krev P1 500000], fraTe 2 (d 1010) [krev P1 600000],

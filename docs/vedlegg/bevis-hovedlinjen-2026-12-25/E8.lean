@@ -121,7 +121,7 @@ theorem sier_brev2 {s : Sak V} {nr₁ nr t} {u : Utsagn V} : Del.sier u ∈ (bre
 theorem nytt_i_sendt {s : Sak V} {b : Brev V} (hb : b.sendt = true)
     (hp : ∀ u, Del.sier u ∈ b.deler → u.part = b.avsender) (e : Emne) :
     ∃ m, nyLinje fasit s b e = s.linje e ++ m ∧
-      ∀ y, y ∈ m ↔ ∃ u, Del.sier u ∈ b.deler ∧ u.emne = e ∧ y = ⟨b.nr, b.tid, u, fun _ => false⟩ := by
+      ∀ y, y ∈ m ↔ ∃ u, Del.sier u ∈ b.deler ∧ u.emne = e ∧ y = ⟨b.nr, b.paa u, u, fun _ => false⟩ := by
   have hun : ∀ u, unntattFor fasit s b u = fun _ => false := by
     intro u; funext p; unfold unntattFor; split <;> simp [hb]
   refine ⟨_, nyLinje_sist _ _ _ (.inr hb), fun y => ?_⟩
@@ -227,7 +227,7 @@ theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂
     obtain ⟨m₁, e₁, h₁⟩ := nytt_i_sendt (s := s) sn1 pa1 .forholdet
     obtain ⟨m₂, e₂, h₂⟩ := nytt_i_sendt (s := steg fasit s b₁) sn2 pa2 .forholdet
     rw [L2, e₂, L1, e₁]
-    have g₁ : ∀ y ∈ m₁, y = ⟨b₁.nr, b₁.tid, .paaberoper (forholdsvarsler (s.linje .forholdet)), fun _ => false⟩ := by
+    have g₁ : ∀ y ∈ m₁, y = ⟨b₁.nr, ⟨b₁.tid, 0⟩, .paaberoper (forholdsvarsler (s.linje .forholdet)), fun _ => false⟩ := by
       intro y hy
       obtain ⟨u, hu, he, rfl⟩ := (h₁ y).1 hy
       rw [← hb1] at hu
@@ -238,7 +238,7 @@ theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂
       refine List.ne_nil_of_mem ((h₁ _).2
         ⟨.paaberoper (forholdsvarsler (s.linje .forholdet)), ?_, rfl, rfl⟩)
       · rw [← hb1]; exact sier_brev1.2 (.inl rfl)
-    have g₂ : ∀ y ∈ m₂, y = ⟨b₂.nr, b₂.tid, .godkjennerForholdet, fun _ => false⟩ := by
+    have g₂ : ∀ y ∈ m₂, y = ⟨b₂.nr, ⟨b₂.tid, 1⟩, .godkjennerForholdet, fun _ => false⟩ := by
       intro y hy
       obtain ⟨u, hu, he, rfl⟩ := (h₂ y).1 hy
       rw [← hb2] at hu
@@ -286,7 +286,7 @@ theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂
     have hp := hmed p k hk
     obtain ⟨m₁, e₁, h₁⟩ := nytt_i_sendt (s := s) sn1 pa1 (.post p)
     obtain ⟨m₂, e₂, h₂⟩ := nytt_i_sendt (s := steg fasit s b₁) sn2 pa2 (.post p)
-    have g₁ : ∀ y ∈ m₁, y = ⟨b₁.nr, b₁.tid, .krever p k, fun _ => false⟩ := by
+    have g₁ : ∀ y ∈ m₁, y = ⟨b₁.nr, ⟨b₁.tid, 0⟩, .krever p k, fun _ => false⟩ := by
       intro y hy
       obtain ⟨u, hu, he, rfl⟩ := (h₁ y).1 hy
       rw [← hb1] at hu
@@ -296,7 +296,7 @@ theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂
     have n₁ : m₁ ≠ [] := by
       refine List.ne_nil_of_mem ((h₁ _).2 ⟨.krever p k, ?_, rfl, rfl⟩)
       rw [← hb1]; exact sier_brev1.2 (.inr ⟨p, hp, k, hk, rfl⟩)
-    have g₂ : ∀ y ∈ m₂, y = ⟨b₂.nr, b₂.tid, .svarer p ⟨nr₁, [([], k.oppgjoer)]⟩, fun _ => false⟩ := by
+    have g₂ : ∀ y ∈ m₂, y = ⟨b₂.nr, ⟨b₂.tid, 1⟩, .svarer p ⟨nr₁, [([], k.oppgjoer)]⟩, fun _ => false⟩ := by
       intro y hy
       obtain ⟨u, hu, he, rfl⟩ := (h₂ y).1 hy
       rw [← hb2] at hu
@@ -364,7 +364,7 @@ theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂
         varselstilling ((steg fasit (steg fasit s b₁) b₂).linje (.varsel v)) v p = .ingen := by
       intro v hv
       obtain ⟨m₃, e₃, h₃⟩ := nytt_i_sendt (s := steg fasit s b₁) sn2 pa2 (.varsel v)
-      have g₃ : ∀ y ∈ m₃, y = ⟨b₂.nr, b₂.tid, .frafallerInnsigelsen v, fun _ => false⟩ := by
+      have g₃ : ∀ y ∈ m₃, y = ⟨b₂.nr, ⟨b₂.tid, 1⟩, .frafallerInnsigelsen v, fun _ => false⟩ := by
         intro y hy
         obtain ⟨u, hu, he, rfl⟩ := (h₃ y).1 hy
         rw [← hb2] at hu

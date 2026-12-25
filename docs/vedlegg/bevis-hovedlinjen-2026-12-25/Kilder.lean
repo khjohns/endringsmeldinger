@@ -8,7 +8,7 @@ variable {V : Type}
 theorem linje_steg_av {s : Sak V} {b : Brev V} {e : Emne} {x : Innslag V}
     (h : x ∈ (steg fasit s b).linje e) :
     x ∈ s.linje e ∨ (s.stengt = none ∧ ∃ u, Del.sier u ∈ b.deler ∧ u.emne = e ∧ u.part = b.avsender ∧
-      gaarInn fasit s b u = true ∧ x = ⟨b.nr, b.tid, u, unntattFor fasit s b u⟩) := by
+      gaarInn fasit s b u = true ∧ x = ⟨b.nr, b.paa u, u, unntattFor fasit s b u⟩) := by
   cases hs : s.stengt with
   | some d => left; simpa [steg, hs] using h
   | none =>
@@ -20,7 +20,7 @@ theorem linje_steg_av {s : Sak V} {b : Brev V} {e : Emne} {x : Innslag V}
 
 /-- Hvert utsagn i rekken står i et brev fra den parten det hører til. -/
 theorem linje_kilde (h : List (Brev V)) : ∀ e, ∀ x ∈ (kjoer fasit h).linje e,
-    ∃ b ∈ h, x.brev = b.nr ∧ x.tid = b.tid ∧ Del.sier x.utsagn ∈ b.deler ∧
+    ∃ b ∈ h, x.brev = b.nr ∧ x.tid = b.paa x.utsagn ∧ Del.sier x.utsagn ∈ b.deler ∧
       x.utsagn.part = b.avsender ∧ x.utsagn.emne = e := by
   induction h using fra_slutten with
   | tom => intro e x hx; simp [kjoer, kjoerFra, tom] at hx
@@ -115,13 +115,13 @@ theorem E2_for_posten (h : List (Brev V)) : ∀ v, ∀ x ∈ (kjoer fasit h).lin
     (∃ m ∈ (kjoer fasit h).merker, m.brev = x.brev ∧ m.utsagn = x.utsagn ∧ p ∈ m.poster) ∨
     (∃ b ∈ h, b.avsender = x.utsagn.part ∧ Del.avklarer x.brev ∈ b.deler) ∨
     (x.utsagn.erInnsigelse = false ∧ ∃ y ∈ (kjoer fasit h).linje (.varsel v),
-      y.utsagn.part = x.utsagn.part ∧ ∃ b ∈ h, y.brev = b.nr ∧ (b.sendt = true ∨ x.tid.eldre b.tid = true)) := by
+      y.utsagn.part = x.utsagn.part ∧ ∃ b ∈ h, y.brev = b.nr ∧ (b.sendt = true ∨ x.tid.tid.eldre b.tid = true)) := by
   -- tidspunktet i merket må følge med i induksjonen
   suffices H : ∀ v, ∀ x ∈ (kjoer fasit h).linje (.varsel v), ∀ p, x.unntatt p = true →
-      (∃ m ∈ (kjoer fasit h).merker, (m.brev = x.brev ∧ m.tid = x.tid) ∧ m.utsagn = x.utsagn ∧ p ∈ m.poster) ∨
+      (∃ m ∈ (kjoer fasit h).merker, (m.brev = x.brev ∧ m.tid = x.tid.tid) ∧ m.utsagn = x.utsagn ∧ p ∈ m.poster) ∨
       (∃ b ∈ h, b.avsender = x.utsagn.part ∧ Del.avklarer x.brev ∈ b.deler) ∨
       (x.utsagn.erInnsigelse = false ∧ ∃ y ∈ (kjoer fasit h).linje (.varsel v),
-        y.utsagn.part = x.utsagn.part ∧ ∃ b ∈ h, y.brev = b.nr ∧ (b.sendt = true ∨ x.tid.eldre b.tid = true)) by
+        y.utsagn.part = x.utsagn.part ∧ ∃ b ∈ h, y.brev = b.nr ∧ (b.sendt = true ∨ x.tid.tid.eldre b.tid = true)) by
     intro v x hx p hp
     refine (H v x hx p hp).imp ?_ id
     rintro ⟨m, hm, hn, r⟩; exact ⟨m, hm, hn.1, r⟩
@@ -141,7 +141,7 @@ theorem E2_for_posten (h : List (Brev V)) : ∀ v, ∀ x ∈ (kjoer fasit h).lin
           · obtain ⟨hpa, hd⟩ := avklarer_av h1
             exact .inr (.inl ⟨c, by simp, by rw [← hpa, hmu], hn ▸ hd⟩)
           · obtain ⟨hi, ht', u', hd, he', heg, hg, hpa⟩ := erstatter_av h1
-            refine .inr (.inr ⟨hmu ▸ hi, ⟨c.nr, c.tid, u', unntattFor fasit (kjoer fasit h) c u'⟩, ?_,
+            refine .inr (.inr ⟨hmu ▸ hi, ⟨c.nr, c.paa u', u', unntattFor fasit (kjoer fasit h) c u'⟩, ?_,
               by rw [← hmu]; exact hpa, c, by simp, rfl, by rw [← ht]; exact ht'⟩)
             rw [steg_aapen _ _ _ hs]
             refine (mem_nyLinje ..).2 (.inl ⟨_, hd, ?_⟩)

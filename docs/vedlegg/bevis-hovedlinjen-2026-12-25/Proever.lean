@@ -23,7 +23,7 @@ theorem E1_holder : E1P fasit := fun s b p h1 h2 h3 h4 h5 => E1 s b p h1 h2 h3 h
 theorem motsagt_E1 (R : Regler) (h : List (Brev Kr)) (b : Brev Kr) (p : Post) (hr : b.kanal = .registrert)
     (hst : (kjoer R h).startet = true) (x : Innslag Kr)
     (hnr : ∀ x ∈ (kjoer R h).linje (.post p), (match x.utsagn with | .svarer _ sv => decide (sv.paa ≠ b.nr) | _ => true) = true)
-    (hx : ((kjoer R h).linje (.post p)).getLast? = some x) (ht : x.tid.eldre b.tid = false)
+    (hx : ((kjoer R h).linje (.post p)).getLast? = some x) (ht : x.tid.eldre ⟨b.tid, 2⟩ = false)
     (hf : ∀ d ∈ b.deler, (match d with | .sier u => decide (u.emne ≠ .forholdet) | _ => true) = true)
     (hu : utfall R (steg R (kjoer R h) b) p ≠ utfall R (kjoer R h) p) : ¬ E1P R := by
   intro e
@@ -111,11 +111,11 @@ theorem uten_datoen : ¬ E2P { fasit with visesMedDatoen := false } := by
   | erstattet hi x hx hp ht =>
     -- det eneste kravet i rekken er eldre, og er ikke sendt etter e-posten
     have h1 := List.all_eq_true.1 (show ((kjoer { fasit with visesMedDatoen := false } kravFoerGodtakelsen).linje
-      (.post P1)).all (fun x => decide (x.utsagn.art = .krav → x.brev = 1 ∧ (d 325).eldre x.tid = false)) = true by
+      (.post P1)).all (fun x => decide (x.utsagn.art = .krav → x.brev = 1 ∧ ((⟨d 325, 0⟩ : Tidspunkt).eldre x.tid) = false)) = true by
         decide) x hx
     obtain ⟨hn, hel⟩ := (of_decide_eq_true h1) hp
     rcases ht with ht | ⟨b', ⟨h₁, h₂, hh, hb⟩, _, hnr⟩
-    · rw [show (ePostTe 4 (d 325) [krev P1 1900000]).tid = d 325 from rfl, hel] at ht; simp at ht
+    · rw [show (ePostTe 4 (d 325) [krev P1 1900000]).paa (.krever P1 ⟨.sum 1900000, []⟩) = ⟨d 325, 0⟩ from rfl, hel] at ht; simp at ht
     · have hb' : b' ∈ kravFoerGodtakelsen := by rw [hh]; simp
       have h1' : b' = fraTe 1 (d 303) [paaberop, krev P1 1200000] := by
         rw [hn] at hnr
@@ -302,12 +302,13 @@ theorem merket_blir : ¬ E8P { fasit with avklaringVirker := false } := by
 /-! ## E9 -/
 
 def E9P (R : Regler) : Prop := ∀ (s : Sak Kr) (b : Brev Kr) (u : Utsagn Kr) (x : Innslag Kr),
-  s.startet = true → b.kanal = .registrert → (s.linje u.emne).getLast? = some x → x.tid.dag = b.tid.dag →
-  (x.tid.klokke = none ∨ b.tid.klokke = none) → gaarInn R s b u = false
+  s.startet = true → b.kanal = .registrert → (s.linje u.emne).getLast? = some x → x.tid.tid.dag = b.tid.dag →
+  (x.tid.tid.klokke = none ∨ b.tid.klokke = none) → gaarInn R s b u = false
 
 theorem E9_holder : E9P fasit := by
   intro s b u x hst hr hx hd hk
-  simp [gaarInn, Brev.sendt, hr, hst, nyereEnnSiste, hx, ukjent_ikke_eldre hd hk]
+  have : x.tid.eldre (b.paa u) = false := ukjent_ikke_eldre hd hk
+  simp [gaarInn, Brev.sendt, hr, hst, nyereEnnSiste, hx, this]
 
 /-- Regnes et ukjent klokkeslett som nyere, endrer e-posten fra 12.10 på 350 000 kr svaret på 400 000 kr. -/
 theorem ukjent_som_nyere : ¬ E9P { fasit with ukjentVedSidenAv := false } := fun e =>
@@ -347,7 +348,7 @@ theorem E12_holder : E12P fasit := by
 theorem uten_sortering : ¬ E12P { fasit with sorteresFoerStart := false } := fun e =>
   absurd (e (ePostTe 1 (d 1003) [krev P1 500000]) (ePostTe 2 (d 1010) [krev P1 600000]) P1 rfl rfl
     (by unfold EttOmHvert; decide) (by unfold EttOmHvert; decide)
-    ⟨by decide, fun _ _ _ _ _ => by decide⟩) (by decide)
+    ⟨by decide, fun _ _ _ _ _ => by simp [sammenlignbar, Tidspunkt.eldre, Tid.eldre, Brev.paa, ePostTe, d]⟩) (by decide)
 
 /-! # Moteksempler med reglene slik de er
 
@@ -404,7 +405,7 @@ def gjentatt := [fraTe 1 (d 1003) [paaberop, krev P1 500000], fraBh 2 (d 1012) [
   fraTe 3 (d 1014) [godta P1], fraBh 4 (d 1020) [svar P1 1 400000]]
 theorem M6 : kort (gjentatt.take 3) P1 = (kroner 400000, true, some 400000) ∧
     kort gjentatt P1 = (none, true, none) ∧
-    (vises ((kjoer fasit gjentatt).linje (.post P1)) .godtakelse).map (·.tid) = some (d 1014) := by decide
+    (vises ((kjoer fasit gjentatt).linje (.post P1)) .godtakelse).map (·.tid.tid) = some (d 1014) := by decide
 
 /-- **M7, to poster med det samme varselet.** Byggherren godkjente 100 000 kr for P1 12.10 og har ikke svart
 på P2. En e-post fra 6.10 om at varselet kom for sent, registreres. For P1 står den ved siden av med merket.
@@ -416,12 +417,12 @@ def foerM7 := [fraTe 1 (d 1003) [paaberop, krev P1 100000 [v1], krev P2 40000 [v
 theorem M7 : (U fasit foerM7 P1).aapne = [] ∧ (U fasit foerM7 P2).aapne = [v1] ∧
     (U fasit foerM7 P3).aapne = [v1] ∧ merkene fasit foerM7 = [3] := by decide
 
-/-- **M8, godtakelse samme dag.** Byggherren svarer 400 000 kr fra løsningen 12.10 klokka 14.
-Totalentreprenørens e-post samme dag, uten klokkeslett, godtar. Den får merket, og er ikke sammenfall. -/
-theorem M8 : merkene fasit [fraTe 1 (d 1003) [paaberop, krev P1 500000],
-      fraBh 2 (kl 1012 1400) [ja, svar P1 1 400000], ePostTe 3 (d 1012) [godta P1]] = [3] ∧
-    kort [fraTe 1 (d 1003) [paaberop, krev P1 500000],
-      fraBh 2 (kl 1012 1400) [ja, svar P1 1 400000], ePostTe 3 (d 1012) [godta P1]] P1 = (none, true, none) := by
-  decide
+/-- **M8, klokkeslettet mangler i det første dokumentet.** Byggherrens e-post fra 12.10 med 400 000 kr er
+registrert uten klokkeslett, for da var det ikke noe annet fra samme dag. Så registrerer totalentreprenøren
+sin e-post fra 12.10 klokka 15, som godtar. De har oppgitt klokkeslettet, men får likevel merket, for det er
+byggherrens klokkeslett som mangler. -/
+def foerM8 := [fraTe 1 (d 1003) [paaberop, krev P1 500000], ePostBh 2 (d 1012) [ja, svar P1 1 400000]]
+theorem M8 : merkene fasit (foerM8 ++ [ePostTe 3 (kl 1012 1500) [godta P1]]) = [3] ∧
+    kort (foerM8 ++ [ePostTe 3 (kl 1012 1500) [godta P1]]) P1 = (none, true, none) := by decide
 
 end Hovedlinjen.Proever

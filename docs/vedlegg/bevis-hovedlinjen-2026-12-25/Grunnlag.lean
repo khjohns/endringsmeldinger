@@ -21,6 +21,32 @@ variable {V : Type}
 @[simp] theorem fasit_visesMedDatoen : fasit.visesMedDatoen = true := rfl
 @[simp] theorem fasit_avklaringVirker : fasit.avklaringVirker = true := rfl
 
+theorem eldre_iff (a b : Tid) : a.eldre b = true ↔
+    a.dag < b.dag ∨ (a.dag = b.dag ∧ ∃ x y, a.klokke = some x ∧ b.klokke = some y ∧ x < y) := by
+  simp only [Tid.eldre, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  cases ha : a.klokke <;> cases hb : b.klokke <;> simp
+
+theorem tid_ikke_eldre_enn_seg (a : Tid) : a.eldre a = false := by
+  cases h : a.eldre a with
+  | false => rfl
+  | true =>
+    rcases (eldre_iff ..).1 h with h | ⟨_, x, y, h1, h2, h3⟩
+    · omega
+    · rw [h1] at h2; cases h2; omega
+
+/-- Er tidspunktene ulike, betyr rangen ingenting. -/
+theorem eldre_av_tid {a b : Tidspunkt} (h : a.tid.eldre b.tid = true) : a.eldre b = true := by
+  simp [Tidspunkt.eldre, h]
+
+/-- Det som ikke er eldre enn noe med høy rang, er ikke eldre enn noe med lavere rang fra samme tid. -/
+theorem ikke_eldre_lavere {a : Tidspunkt} {t : Tid} {r r' : Nat} (hr : r ≤ r')
+    (h : a.eldre ⟨t, r'⟩ = false) : a.eldre ⟨t, r⟩ = false := by
+  simp only [Tidspunkt.eldre, Bool.or_eq_false_iff, Bool.and_eq_false_iff, decide_eq_false_iff_not] at h ⊢
+  refine ⟨h.1, h.2.imp id fun h => ?_⟩
+  omega
+
+theorem rang_le (u : Utsagn V) : u.rang ≤ 2 := by cases u <;> simp [Utsagn.rang]
+
 theorem mem_av_siste {l : List (Innslag V)} {x : Innslag V} (h : l.getLast? = some x) : x ∈ l := by
   obtain ⟨ys, rfl⟩ := List.getLast?_eq_some_iff.1 h
   simp
@@ -93,7 +119,7 @@ theorem mem_nyLinje (R : Regler) (s : Sak V) (b : Brev V) (e : Emne) (y : Innsla
 theorem innslagFor_some {R : Regler} {s : Sak V} {b : Brev V} {e : Emne} {d : Del V} {y : Innslag V}
     (h : innslagFor R s b e d = some y) :
     ∃ u, d = .sier u ∧ u.emne = e ∧ egetUtsagn R b u = true ∧ gaarInn R s b u = true ∧
-      y = ⟨b.nr, b.tid, u, unntattFor R s b u⟩ := by
+      y = ⟨b.nr, b.paa u, u, unntattFor R s b u⟩ := by
   unfold innslagFor at h
   split at h
   · rename_i u

@@ -54,7 +54,7 @@ inductive Regnskap (R : Regler) (h : List (Brev V)) (b : Brev V) (u : Utsagn V) 
   løsningen, og det er i rekken. Det gjelder aldri en innsigelse. -/
   | erstattet (hi : u.erInnsigelse = false) (x) (hx : x ∈ (kjoer R h).linje u.emne)
       (hp : x.utsagn.art = u.art)
-      (ht : b.tid.eldre x.tid = true ∨ ∃ b', Etter h b b' ∧ b'.sendt = true ∧ x.brev = b'.nr)
+      (ht : (b.paa u).eldre x.tid = true ∨ ∃ b', Etter h b b' ∧ b'.sendt = true ∧ x.brev = b'.nr)
   /-- avsenderen har selv vist til brevet i et senere brev, og holdt fast ved det eller frafalt det -/
   | avklart (b') (hb : Etter h b b') (ha : b'.avsender = u.part) (hd : Del.avklarer b.nr ∈ b'.deler)
   /-- det er et krav, og byggherren har svart på det -/
@@ -164,12 +164,12 @@ theorem Regnskap.lengre {h : List (Brev V)} {b c : Brev V} {u : Utsagn V} (hb : 
             simp only [Bool.and_eq_true, decide_eq_true_eq] at hx
             obtain ⟨⟨⟨he, heg⟩, hg⟩, hart⟩ := hx
             subst hu
-            refine .erstattet hi ⟨c.nr, c.tid, u', unntattFor fasit (kjoer fasit h) c u'⟩ ?_ hart ?_
+            refine .erstattet hi ⟨c.nr, c.paa u', u', unntattFor fasit (kjoer fasit h) c u'⟩ ?_ hart ?_
             · rw [kjoer_sist, steg_aapen _ _ _ hs]
               refine (mem_nyLinje ..).2 (.inl ⟨_, hd, ?_⟩)
               simp [innslagFor, he, heg, hg]
-            · rw [← tid]
-              exact ht.symm.imp id fun h => ⟨c, .ny hb, h, rfl⟩
+            · rw [show (b.paa m.utsagn).eldre (c.paa u') = Tidspunkt.eldre ⟨b.tid, m.utsagn.rang⟩ ⟨c.tid, u'.rang⟩ from rfl, ← tid]
+              exact ht.symm.imp eldre_av_tid fun h => ⟨c, .ny hb, h, rfl⟩
           · simp at hx
       · obtain ⟨p, k, sv, hm', hd, hv, ha⟩ := besvarer_av h1
         exact .besvart p k sv (hu ▸ hm') c (.ny hb) ha hd (nr ▸ hv)
@@ -193,7 +193,7 @@ theorem E2 (h : List (Brev V)) : ∀ b ∈ h, ∀ u, Del.sier u ∈ b.deler → 
       | none =>
         cases hg : gaarInn fasit (kjoer fasit h) b u with
         | true =>
-          refine .iRekken ⟨b.nr, b.tid, u, unntattFor fasit (kjoer fasit h) b u⟩ ?_ rfl rfl
+          refine .iRekken ⟨b.nr, b.paa u, u, unntattFor fasit (kjoer fasit h) b u⟩ ?_ rfl rfl
           rw [kjoer_sist, steg_aapen _ _ _ hs]
           refine (mem_nyLinje ..).2 (.inl ⟨_, hu, ?_⟩)
           simp [innslagFor, heg, hg]

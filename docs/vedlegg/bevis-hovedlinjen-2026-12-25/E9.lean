@@ -5,20 +5,8 @@ import Kilder
 namespace Hovedlinjen
 variable {V : Type}
 
-theorem eldre_iff (a b : Tid) : a.eldre b = true ↔
-    a.dag < b.dag ∨ (a.dag = b.dag ∧ ∃ x y, a.klokke = some x ∧ b.klokke = some y ∧ x < y) := by
-  simp only [Tid.eldre, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
-  cases ha : a.klokke <;> cases hb : b.klokke <;> simp
-
-theorem ikke_eldre_enn_seg (a : Tid) : a.eldre a = false := by
-  cases h : a.eldre a with
-  | false => rfl
-  | true =>
-    rcases (eldre_iff ..).1 h with h | ⟨_, x, y, h1, h2, h3⟩
-    · omega
-    · rw [h1] at h2; cases h2; omega
-
-theorem eldre_trans {a b c : Tid} (h1 : a.eldre b = true) (h2 : b.eldre c = true) : a.eldre c = true := by
+theorem tid_eldre_trans {a b c : Tid} (h1 : a.eldre b = true) (h2 : b.eldre c = true) :
+    a.eldre c = true := by
   rw [eldre_iff] at *
   rcases h1 with h1 | ⟨d1, x, y, hx, hy, l1⟩ <;> rcases h2 with h2 | ⟨d2, y', z, hy', hz, l2⟩
   · left; omega
@@ -27,58 +15,86 @@ theorem eldre_trans {a b c : Tid} (h1 : a.eldre b = true) (h2 : b.eldre c = true
   · rw [hy] at hy'; cases hy'
     exact .inr ⟨by omega, x, z, hx, hz, by omega⟩
 
-theorem ikke_begge {a b : Tid} (h : a.eldre b = true) : b.eldre a = false := by
+theorem tidspunkt_iff (a b : Tidspunkt) : a.eldre b = true ↔
+    a.tid.eldre b.tid = true ∨ (a.tid = b.tid ∧ a.tid.klokke.isSome = true ∧ a.rang < b.rang) := by
+  simp only [Tidspunkt.eldre, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, and_assoc]
+
+theorem ikke_eldre_enn_seg (a : Tidspunkt) : a.eldre a = false := by
+  simp [Tidspunkt.eldre, tid_ikke_eldre_enn_seg]
+
+theorem eldre_trans {a b c : Tidspunkt} (h1 : a.eldre b = true) (h2 : b.eldre c = true) :
+    a.eldre c = true := by
+  rw [tidspunkt_iff] at *
+  rcases h1 with h1 | ⟨e1, k1, r1⟩ <;> rcases h2 with h2 | ⟨e2, k2, r2⟩
+  · exact .inl (tid_eldre_trans h1 h2)
+  · exact .inl (e2 ▸ h1)
+  · exact .inl (e1 ▸ h2)
+  · exact .inr ⟨e1.trans e2, k1, by omega⟩
+
+theorem ikke_begge {a b : Tidspunkt} (h : a.eldre b = true) : b.eldre a = false := by
   cases h2 : b.eldre a with
   | false => rfl
   | true => have := eldre_trans h h2; rw [ikke_eldre_enn_seg] at this; exact this.symm
 
-/-- **E9, kjente klokkeslett.** Er begge klokkeslettene kjent og tidspunktene ulike, er nøyaktig ett av
-brevene det eldste. -/
-theorem E9 (a b : Tid) (ha : a.klokke.isSome) (hb : b.klokke.isSome) (h : a ≠ b) :
+/-- **E9, klokkeslettene er oppgitt.** Er klokkeslettene oppgitt, er nøyaktig ett av utsagnene det eldste,
+unntatt når de er fra samme minutt og av samme rang. Et svar er etter kravet i det samme dokumentet, og en
+godtakelse er etter svaret (S13). -/
+theorem E9 (a b : Tidspunkt) (ha : a.tid.klokke.isSome) (hb : b.tid.klokke.isSome) (h : a ≠ b) :
     (a.eldre b = true ∧ b.eldre a = false) ∨ (b.eldre a = true ∧ a.eldre b = false) := by
-  obtain ⟨da, ka⟩ := a
-  obtain ⟨db, kb⟩ := b
+  obtain ⟨⟨da, ka⟩, ra⟩ := a
+  obtain ⟨⟨db, kb⟩, rb⟩ := b
   obtain ⟨x, rfl⟩ := Option.isSome_iff_exists.1 ha
   obtain ⟨y, rfl⟩ := Option.isSome_iff_exists.1 hb
-  have : Tid.eldre ⟨da, some x⟩ ⟨db, some y⟩ = true ∨ Tid.eldre ⟨db, some y⟩ ⟨da, some x⟩ = true := by
-    simp only [eldre_iff]
-    by_cases h1 : da = db
-    · have : x ≠ y := fun hxy => h (by rw [h1, hxy])
-      rcases Nat.lt_or_gt_of_ne this with h2 | h2
-      · exact .inl (.inr ⟨h1, x, y, rfl, rfl, h2⟩)
-      · exact .inr (.inr ⟨h1.symm, y, x, rfl, rfl, h2⟩)
-    · rcases Nat.lt_or_gt_of_ne h1 with h2 | h2
-      · exact .inl (.inl h2)
-      · exact .inr (.inl h2)
-  exact this.imp (fun h => ⟨h, ikke_begge h⟩) (fun h => ⟨h, ikke_begge h⟩)
+  suffices Tidspunkt.eldre ⟨⟨da, some x⟩, ra⟩ ⟨⟨db, some y⟩, rb⟩ = true ∨
+      Tidspunkt.eldre ⟨⟨db, some y⟩, rb⟩ ⟨⟨da, some x⟩, ra⟩ = true from
+    this.imp (fun h => ⟨h, ikke_begge h⟩) (fun h => ⟨h, ikke_begge h⟩)
+  simp only [tidspunkt_iff, eldre_iff]
+  by_cases h1 : da = db
+  · subst h1
+    by_cases h2 : x = y
+    · subst h2
+      have : ra ≠ rb := fun hr => h (by rw [hr])
+      rcases Nat.lt_or_gt_of_ne this with h3 | h3
+      · exact .inl (.inr ⟨rfl, rfl, h3⟩)
+      · exact .inr (.inr ⟨rfl, rfl, h3⟩)
+    · rcases Nat.lt_or_gt_of_ne h2 with h3 | h3
+      · exact .inl (.inl (.inr ⟨rfl, x, y, rfl, rfl, h3⟩))
+      · exact .inr (.inl (.inr ⟨rfl, y, x, rfl, rfl, h3⟩))
+  · rcases Nat.lt_or_gt_of_ne h1 with h2 | h2
+    · exact .inl (.inl (.inl h2))
+    · exact .inr (.inl (.inl h2))
 
-theorem ukjent_ikke_eldre {a b : Tid} (hd : a.dag = b.dag) (hk : a.klokke = none ∨ b.klokke = none) :
-    a.eldre b = false := by
+theorem ukjent_ikke_eldre {a b : Tidspunkt} (hd : a.tid.dag = b.tid.dag)
+    (hk : a.tid.klokke = none ∨ b.tid.klokke = none) : a.eldre b = false := by
   cases h : a.eldre b with
   | false => rfl
   | true =>
-    rcases (eldre_iff ..).1 h with h | ⟨_, x, y, h1, h2, _⟩
-    · omega
-    · rcases hk with hk | hk <;> simp_all
+    rcases (tidspunkt_iff ..).1 h with h | ⟨he, hs, _⟩
+    · rcases (eldre_iff ..).1 h with h | ⟨_, x, y, h1, h2, _⟩
+      · omega
+      · rcases hk with hk | hk <;> simp_all
+    · rcases hk with hk | hk
+      · rw [hk] at hs; simp at hs
+      · rw [he, hk] at hs; simp at hs
 
-/-- **E9, ukjent klokkeslett.** Er et dokument registrert med samme dag som det siste om emnet, og er et av
-klokkeslettene ukjent, går utsagnet ikke inn. Det får merket, eller så har avsenderen alt sagt noe sikkert
-nyere om det samme (da er det erstattet eller vises med datoen, E2). Før det første brevet fra løsningen gjelder det samme for hvert utsagn i rekken fra
-den dagen. -/
+/-- **E9, klokkeslettet mangler.** Er et dokument registrert med samme dag som det siste om emnet, og
+mangler et av klokkeslettene, går utsagnet ikke inn. Det får merket, eller så har avsenderen alt sagt noe
+sikkert nyere om det samme (da er det erstattet eller vises med datoen, E2). Før det første brevet fra
+løsningen gjelder det samme for hvert utsagn i rekken fra den dagen. -/
 theorem E9_ukjent (s : Sak V) (b : Brev V) (u : Utsagn V) (x : Innslag V) (hs : s.stengt = none)
     (hr : b.kanal = .registrert) (hu : Del.sier u ∈ b.deler) (hp : u.part = b.avsender)
     (hx : (s.startet = true ∧ (s.linje u.emne).getLast? = some x) ∨
       (s.startet = false ∧ x ∈ s.linje u.emne))
-    (hd : x.tid.dag = b.tid.dag) (hk : x.tid.klokke = none ∨ b.tid.klokke = none) :
+    (hd : x.tid.tid.dag = b.tid.dag) (hk : x.tid.tid.klokke = none ∨ b.tid.klokke = none) :
     gaarInn fasit s b u = false ∧
       (⟨b.nr, b.tid, u, []⟩ ∈ (steg fasit s b).merker ∨
         (u.erInnsigelse = false ∧ harSagtNyere s b u = true)) := by
-  have h1 := ukjent_ikke_eldre hd hk
-  have h2 := ukjent_ikke_eldre hd.symm hk.symm
+  have h1 : x.tid.eldre (b.paa u) = false := ukjent_ikke_eldre hd hk
+  have h2 : (b.paa u).eldre x.tid = false := ukjent_ikke_eldre hd.symm hk.symm
   have hg : gaarInn fasit s b u = false := by
     rcases hx with ⟨hst, hx⟩ | ⟨hst, hx⟩
     · simp [gaarInn, Brev.sendt, hr, hst, nyereEnnSiste, hx, h1]
-    · have : (s.linje u.emne).all (fun x => sammenlignbar x.tid b.tid) = false := by
+    · have : (s.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u)) = false := by
         rw [List.all_eq_false]
         exact ⟨x, hx, by simp [sammenlignbar, h1, h2]⟩
       simp [gaarInn, Brev.sendt, hr, hst, this]
@@ -190,7 +206,7 @@ theorem E9_rekken (h : List (Brev V)) (h1 : ∀ b ∈ h, EttOmHvert b) (h2 : Gyl
           intro y hy
           obtain ⟨a, ha, _, ht, _⟩ := linje_kilde h e y hy
           rw [ht]
-          exact h2 h c [] rfl hsn a ha
+          exact eldre_av_tid (h2 h c [] rfl hsn a ha)
         | false =>
           simp only [gaarInn, hsn, fasit_eldreVedSidenAv, Bool.not_true, Bool.or_false,
             Bool.false_or] at hg
@@ -202,7 +218,7 @@ theorem E9_rekken (h : List (Brev V)) (h1 : ∀ b ∈ h, EttOmHvert b) (h2 : Gyl
             cases hl : ((kjoer fasit h).linje e).getLast? with
             | none => rw [List.getLast?_eq_none_iff] at hl; rw [hl] at hy; simp at hy
             | some z =>
-              have hz : z.tid.eldre c.tid = true := by simpa [nyereEnnSiste, hl] using hg.1
+              have hz : z.tid.eldre (c.paa u) = true := by simpa [nyereEnnSiste, hl] using hg.1
               rcases eldre_enn_siste (ih e) hl y hy with rfl | h3
               · exact hz
               · exact eldre_trans h3 hz

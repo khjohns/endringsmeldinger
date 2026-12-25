@@ -7,6 +7,7 @@ Kildene er forkortet slik:
   U-<nummer>    et svar fra 24.12, med nummeret på kommentaren
   A1–A9, C      funnene i 8059235193
   N1–N6         funnene i 8059365325
+  S13, S15, S16 svarene 25.12 på 13, 15 og 16 (8060428089 og 8060470111)
   V             et valg denne modellen gjør fordi kildene ikke sier det (README.md)
 -/
 
@@ -27,7 +28,7 @@ structure Regler where
   varseletPerPost : Bool := true
   /-- C, U-8025553244 punkt 1: innsigelsen rammer det som bygger på varselet -/
   bareDetSomBygger : Bool := true
-  /-- S9: ukjent klokkeslett samme dag står ved siden av -/
+  /-- S9: et dokument uten klokkeslett fra samme dag står ved siden av -/
   ukjentVedSidenAv : Bool := true
   /-- U-8036089075 valg 2, U-8037954883: summen er uten forutsetninger -/
   summenUtenForutsetninger : Bool := true
@@ -55,19 +56,30 @@ def fasit : Regler := {}
 inductive Part | te | bh
 deriving DecidableEq, Repr
 
-/-- Dagen og klokkeslettet. `none` er ukjent klokkeslett (S9). -/
+/-- Dagen og klokkeslettet. Parten oppgir klokkeslettet når noe om det samme er fra samme dag (S13).
+`none` er at det ikke er oppgitt. -/
 structure Tid where
   dag : Nat
   klokke : Option Nat
 deriving DecidableEq, Repr
 
-/-- `a` er sikkert sendt før `b`. Samme dag avgjør klokkeslettet, og er et av dem ukjent, eller er de
-like, er det ikke sikkert (S9; like klokkeslett er V3). -/
+/-- `a` er sikkert før `b`. Samme dag avgjør klokkeslettet. Er et av dem ikke oppgitt, er det ikke sikkert
+(S9). -/
 def Tid.eldre (a b : Tid) : Bool :=
   decide (a.dag < b.dag) ||
     (decide (a.dag = b.dag) && match a.klokke, b.klokke with
       | some x, some y => decide (x < y)
       | _, _ => false)
+
+/-- Når noe er sagt. Er klokkeslettene like, som når krav, svar og godtakelse står i det samme
+møtereferatet, avgjør `rang`: Svaret er etter kravet (S13), og godtakelsen er etter svaret (V3). -/
+structure Tidspunkt where
+  tid : Tid
+  rang : Nat
+deriving DecidableEq, Repr
+
+def Tidspunkt.eldre (a b : Tidspunkt) : Bool :=
+  a.tid.eldre b.tid || (decide (a.tid = b.tid) && a.tid.klokke.isSome && decide (a.rang < b.rang))
 
 /-- En kravpost i vederlagskravet, eller en frist. Ingen regel før summene leser slaget (C). -/
 inductive Slag | vederlag | frist
@@ -163,6 +175,12 @@ def Utsagn.emne {V} : Utsagn V → Emne
   | .godtarInnsigelsen v | .innsigelse v _ | .iTide v | .frafallerInnsigelsen v => .varsel v
   | _ => .forholdet
 
+/-- Rekkefølgen når klokkeslettene er like (S13). -/
+def Utsagn.rang {V} : Utsagn V → Nat
+  | .krever .. | .trekker .. | .paaberoper .. | .trekkerPaaberopelsen => 0
+  | .godtar .. | .godtarInnsigelsen .. | .godtarAvslaget => 2
+  | _ => 1
+
 def Utsagn.erInnsigelse {V} : Utsagn V → Bool
   | .innsigelse .. => true
   | _ => false
@@ -189,13 +207,16 @@ structure Brev (V : Type) where
   deler : List (Del V)
 deriving DecidableEq, Repr
 
+/-- Når utsagnet `u` i brevet ble sagt. -/
+def Brev.paa {V} (b : Brev V) (u : Utsagn V) : Tidspunkt := ⟨b.tid, u.rang⟩
+
 /-! ## Saken -/
 
 /-- Et utsagn i rekken. `unntatt` er postene det står ved siden av for, og er bare i bruk for utsagn
 om et varsel. -/
 structure Innslag (V : Type) where
   brev : BrevNr
-  tid : Tid
+  tid : Tidspunkt
   utsagn : Utsagn V
   unntatt : Post → Bool
 
@@ -244,12 +265,12 @@ def siste (f : Innslag V → Bool) (l : List (Innslag V)) : Option (Innslag V) :
   (l.filter f).getLast?
 
 /-- `t` er sikkert nyere enn det siste i rekken. En tom rekke har ikke noe siste. -/
-def nyereEnnSiste (R : Regler) (l : List (Innslag V)) (t : Tid) : Bool :=
+def nyereEnnSiste (R : Regler) (l : List (Innslag V)) (t : Tidspunkt) : Bool :=
   match l.getLast? with
   | none => true
-  | some x => x.tid.eldre t || (!R.ukjentVedSidenAv && decide (x.tid.dag = t.dag))
+  | some x => x.tid.eldre t || (!R.ukjentVedSidenAv && decide (x.tid.tid.dag = t.tid.dag))
 
-def sammenlignbar (a b : Tid) : Bool := a.eldre b || b.eldre a
+def sammenlignbar (a b : Tidspunkt) : Bool := a.eldre b || b.eldre a
 
 /-- Før det første brevet fra løsningen settes et dokument inn der datoen sier (R2). -/
 def settInnSortert (x : Innslag V) : List (Innslag V) → List (Innslag V)
@@ -314,7 +335,7 @@ def stillingEtterSvar (R : Regler) (s : Sak V) (p : Post) (sv : Svar V) : Stilli
   | none, some (k, _) => .besvart sv.paa k sv
   | some _, none => ubesvartKrav l
   | some x, some (k, t) =>
-    if t.eldre x.tid then
+    if t.eldre x.tid.tid then
       if R.svaretGjelderVersjonen then ubesvartKrav l
       else match x.utsagn with
         | .krever _ k' => .besvart x.brev k' sv
@@ -475,7 +496,7 @@ def fristen (s : Sak V) : Nat := s.stengt.getD 0
 def Brev.sendt (b : Brev V) : Bool := decide (b.kanal = .sendt)
 
 /-- Totalentreprenøren har avsluttet saken, og kravet er ikke sikkert nyere (S5). -/
-def foerAvslutningen (s : Sak V) (t : Tid) (u : Utsagn V) : Bool :=
+def foerAvslutningen (s : Sak V) (t : Tidspunkt) (u : Utsagn V) : Bool :=
   match u with
   | .krever .. => match (s.linje .forholdet).getLast? with
     | some ⟨_, t', .godtarAvslaget, _⟩ | some ⟨_, t', .trekkerPaaberopelsen, _⟩ => !t'.eldre t
@@ -487,15 +508,15 @@ gjør det når det er sikkert nyere enn det siste om det samme, og før det før
 rekkefølgen er sikker. -/
 def gaarInn (R : Regler) (s : Sak V) (b : Brev V) (u : Utsagn V) : Bool :=
   b.sendt || !R.eldreVedSidenAv ||
-    if s.startet then nyereEnnSiste R (s.linje u.emne) b.tid && !foerAvslutningen s b.tid u
-    else (s.linje u.emne).all (fun x => sammenlignbar x.tid b.tid)
+    if s.startet then nyereEnnSiste R (s.linje u.emne) (b.paa u) && !foerAvslutningen s (b.paa u) u
+    else (s.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u))
 
 /-- Postene et utsagn om varselet `v` står ved siden av for: de som bygger på det, og der noen har sagt
 noe som ikke er sikkert eldre (R3, C). -/
 def unntattFor (R : Regler) (s : Sak V) (b : Brev V) (u : Utsagn V) (p : Post) : Bool :=
   match u.emne with
   | .varsel v => R.varseletPerPost && !b.sendt && s.startet && decide (v ∈ bygger R s p) &&
-      !nyereEnnSiste R (s.linje (.post p)) b.tid
+      !nyereEnnSiste R (s.linje (.post p)) (b.paa u)
   | _ => false
 
 def egetUtsagn (R : Regler) (b : Brev V) (u : Utsagn V) : Bool :=
@@ -504,7 +525,7 @@ def egetUtsagn (R : Regler) (b : Brev V) (u : Utsagn V) : Bool :=
 def innslagFor (R : Regler) (s : Sak V) (b : Brev V) (e : Emne) : Del V → Option (Innslag V)
   | .sier u =>
     if decide (u.emne = e) && egetUtsagn R b u && gaarInn R s b u then
-      some ⟨b.nr, b.tid, u, unntattFor R s b u⟩ else none
+      some ⟨b.nr, b.paa u, u, unntattFor R s b u⟩ else none
   | _ => none
 
 def nyLinje (R : Regler) (s : Sak V) (b : Brev V) (e : Emne) : List (Innslag V) :=
@@ -512,7 +533,7 @@ def nyLinje (R : Regler) (s : Sak V) (b : Brev V) (e : Emne) : List (Innslag V) 
 
 /-- Den som skrev brevet, har alt sagt noe sikkert nyere om det samme (S1). -/
 def harSagtNyere (s : Sak V) (b : Brev V) (u : Utsagn V) : Bool :=
-  (s.linje u.emne).any fun x => decide (x.utsagn.part = u.part) && b.tid.eldre x.tid
+  (s.linje u.emne).any fun x => decide (x.utsagn.part = u.part) && (b.paa u).eldre x.tid
 
 def merkeFor (R : Regler) (s : Sak V) (b : Brev V) : Del V → Option (Merke V)
   | .sier u =>
@@ -527,7 +548,7 @@ def merkeFor (R : Regler) (s : Sak V) (b : Brev V) : Del V → Option (Merke V)
 
 /-- Det nyere er av samme art, og erstatter derfor det eldre. -/
 def harSagtDetSammeNyere (s : Sak V) (b : Brev V) (u : Utsagn V) : Bool :=
-  (s.linje u.emne).any fun x => decide (x.utsagn.art = u.art) && b.tid.eldre x.tid
+  (s.linje u.emne).any fun x => decide (x.utsagn.art = u.art) && (b.paa u).eldre x.tid
 
 /-- Et utsagn uten merke som ikke er erstattet, vises med datoen (R10). -/
 def datoFor (R : Regler) (s : Sak V) (b : Brev V) : Del V → Option (Merke V)

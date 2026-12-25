@@ -5,20 +5,21 @@ import Grunnlag
 namespace Hovedlinjen
 variable {V : Type} [DecidableEq V]
 
-/-- Noen har sagt noe om emnet som dokumentet ikke er sikkert nyere enn. -/
+/-- Noen har sagt noe om emnet som dokumentet ikke er sikkert nyere enn, uansett hva det sier. -/
 def NoeNyere (s : Sak V) (e : Emne) (b : Brev V) : Prop :=
-  ∃ x, (s.linje e).getLast? = some x ∧ x.tid.eldre b.tid = false
+  ∃ x, (s.linje e).getLast? = some x ∧ x.tid.eldre ⟨b.tid, 2⟩ = false
 
 omit [DecidableEq V] in
-theorem ikke_nyere {s : Sak V} {e : Emne} {b : Brev V} (h : NoeNyere s e b) :
-    nyereEnnSiste fasit (s.linje e) b.tid = false := by
+theorem ikke_nyere {s : Sak V} {e : Emne} {b : Brev V} (h : NoeNyere s e b) (u : Utsagn V) :
+    nyereEnnSiste fasit (s.linje e) (b.paa u) = false := by
   obtain ⟨x, hx, ht⟩ := h
+  have ht : x.tid.eldre (b.paa u) = false := ikke_eldre_lavere (rang_le u) ht
   simp [nyereEnnSiste, hx, ht]
 
 omit [DecidableEq V] in
 theorem gaarIkkeInn {s : Sak V} {b : Brev V} {u : Utsagn V} (hr : b.kanal = .registrert)
     (hst : s.startet = true) (h : NoeNyere s u.emne b) : gaarInn fasit s b u = false := by
-  simp [gaarInn, Brev.sendt, hr, hst, ikke_nyere h]
+  simp [gaarInn, Brev.sendt, hr, hst, ikke_nyere h u]
 
 omit [DecidableEq V] in
 theorem linje_eldre {s : Sak V} {b : Brev V} {e : Emne} (hr : b.kanal = .registrert)
@@ -42,7 +43,7 @@ theorem varselrekken_eldre {s : Sak V} {b : Brev V} {p : Post} {v : Varsel}
     intro y hy
     obtain ⟨d, _, hd⟩ := List.mem_filterMap.1 hy
     obtain ⟨u, _, he, _, _, rfl⟩ := innslagFor_some hd
-    have hn := ikke_nyere h
+    have hn := ikke_nyere h u
     simp [unntattFor, he, Brev.sendt, hr, hst, hv, hn]
   rw [this, List.append_nil]
 

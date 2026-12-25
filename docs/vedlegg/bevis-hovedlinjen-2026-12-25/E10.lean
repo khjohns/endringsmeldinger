@@ -58,6 +58,8 @@ def Utfall.map (f : V → W) (u : Utfall V) : Utfall W :=
 variable (f : V → W)
 
 @[simp] theorem map_part (u : Utsagn V) : (u.map f).part = u.part := by cases u <;> rfl
+@[simp] theorem map_paa (b : Brev V) (u : Utsagn V) : (b.map f).paa (u.map f) = b.paa u := by
+  cases u <;> rfl
 @[simp] theorem map_emne (u : Utsagn V) : (u.map f).emne = u.emne := by cases u <;> rfl
 
 /-- Sakene er like når tallene er byttet ut. -/
@@ -243,11 +245,11 @@ theorem utfall_map [DecidableEq V] [DecidableEq W] (hf : ∀ a b, f a = f b → 
 
 /-! ## Stegene -/
 
-theorem nyere_map (l : List (Innslag V)) (t : Tid) :
+theorem nyere_map (l : List (Innslag V)) (t : Tidspunkt) :
     nyereEnnSiste fasit (l.map (Innslag.map f)) t = nyereEnnSiste fasit l t := by
   simp only [nyereEnnSiste, List.getLast?_map]; cases l.getLast? <;> rfl
 
-theorem foerAvslutningen_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (t : Tid) (u : Utsagn V) :
+theorem foerAvslutningen_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (t : Tidspunkt) (u : Utsagn V) :
     foerAvslutningen s' t (u.map f) = foerAvslutningen s t u := by
   cases u <;> try rfl
   simp only [foerAvslutningen, Utsagn.map, h.linje, List.getLast?_map]
@@ -257,23 +259,22 @@ theorem foerAvslutningen_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (t : T
 
 theorem gaarInn_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (b : Brev V) (u : Utsagn V) :
     gaarInn fasit s' (b.map f) (u.map f) = gaarInn fasit s b u := by
-  have : ((s.linje u.emne).map (Innslag.map f)).all (fun x => sammenlignbar x.tid b.tid) =
-      (s.linje u.emne).all (fun x => sammenlignbar x.tid b.tid) := by rw [List.all_map]; rfl
+  have : ((s.linje u.emne).map (Innslag.map f)).all (fun x => sammenlignbar x.tid (b.paa u)) =
+      (s.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u)) := by rw [List.all_map]; rfl
   simp only [gaarInn, map_emne, h.linje, h.startet, nyere_map]
-  rw [show (b.map f).tid = b.tid from rfl, show (b.map f).sendt = b.sendt from rfl, this,
-    foerAvslutningen_map f h]
+  rw [map_paa, show (b.map f).sendt = b.sendt from rfl, this, foerAvslutningen_map f h]
 
 theorem unntattFor_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (b : Brev V) (u : Utsagn V) :
     unntattFor fasit s' (b.map f) (u.map f) = unntattFor fasit s b u := by
   funext p
-  simp only [unntattFor, map_emne, h.linje, h.startet, nyere_map, bygger_map f h]
+  simp only [unntattFor, map_emne, map_paa, h.linje, h.startet, nyere_map, bygger_map f h]
   rfl
 
 theorem innslagFor_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (b : Brev V) (e : Emne) (d : Del V) :
     innslagFor fasit s' (b.map f) e (d.map f) = (innslagFor fasit s b e d).map (Innslag.map f) := by
   cases d <;> try rfl
   rename_i u
-  simp only [innslagFor, Del.map, map_emne, egetUtsagn, map_part, gaarInn_map f h, unntattFor_map f h]
+  simp only [innslagFor, Del.map, map_emne, egetUtsagn, map_part, map_paa, gaarInn_map f h, unntattFor_map f h]
   rw [show (b.map f).avsender = b.avsender from rfl]
   split <;> rfl
 

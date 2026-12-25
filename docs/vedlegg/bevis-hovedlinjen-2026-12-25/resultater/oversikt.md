@@ -10,4 +10,4 @@
 | forholdet | 2 | 400 | 31 | 72 | 16 |
 | endringsordren | 1 | 20 | 0 | 2 | 0 |
 | endringsordren | 2 | 400 | 31 | 72 | 16 |
-| samme-dag | 2 | 1521 | 1277 | 213 | 145 |
+| samme-dag | 2 | 1521 | 1244 | 217 | 147 |
