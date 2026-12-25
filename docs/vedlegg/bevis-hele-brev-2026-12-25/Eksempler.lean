@@ -346,6 +346,17 @@ def bareDetNye : Option Svar := some [.hvis (.forSent .p33_4 [⟨.p33_4, .brev 1
 #guard avvist (toVarsler ++ [bh 2 7 godkj none bareDetNye]) = []
 #guard avvist (toVarsler ++ [bh 2 7 godkj none (sent .p33_4 10 14)]) = [1]
 
+/-! ## Svarene 52–54 -/
+
+-- S52 A: 33.6.2 for sent gir 0 dager, og det gjør også «ikke hindret». Kom bare dagene for sent, er det 6, og ellers 14.
+def hindringen : Option Svar := some [.hvis (.forSent .p33_6_2) (.sum 0) (.hvis .ikkeHindret (.sum 0) (.hvis (.forSent .p33_6_1) (.sum 6) (.alltid (.sum 14))))]
+#guard avvist (spurt ++ [te 3 9 none none none [] true, te 4 20 none none (krev [(1, 14)]), bh 5 22 none none hindringen]) = []
+#guard avvist [te 1 1 paab none (krev [(1, 14)]), bh 2 3 godkj none (some [.hvis (.forSent .p33_6_1) (.sum 6) (.hvis .ikkeHindret (.sum 0) (.alltid (.sum 14)))])] = [1]
+-- S53 a: Et krevd beløp er over 0 kr.
+#guard avvist [te 1 1 paab (krev [(1, 0)])] = [0]
+-- S54 A: For justerte enhetspriser oppgir BH ikke et beløp for tilfellet der ingen innsigelse fører fram.
+#guard avvist (saerskiltJustert ++ [bh 2 3 godkj (some [.hvis (.forSent .p34_3_3) (.sum 80) (.alltid (.sum 100))])]) = [1]
+
 /-! ## P11: et kort brev om varselet påberopelsen bygger på -/
 
 def e11 : List H := [te 1 5 paal (krev [(1, 300)]), bh 2 7 godkj (tall [300])]

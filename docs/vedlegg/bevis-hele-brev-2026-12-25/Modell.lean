@@ -33,6 +33,8 @@ structure Regler where
   nyttKravErUbesvart : Bool := true
   /-- S36 B: en ny versjon har med eller trekker hver kravpost -/
   alleKravposterMed : Bool := true
+  /-- S53 a: et krevd beløp er alltid over 0 kr -/
+  beloepetErOverNull : Bool := true
   /-- KA-U88 punkt 13: et nytt svar må godtas på nytt -/
   nyttSvarMaaGodtas : Bool := true
   /-- S30 B: TE godtar innsigelsen sammen med svaret -/
@@ -651,7 +653,8 @@ def kravetKanSendes (R : Regler) (K : Kjerne) (s : Slag) (k : Krav) (trekker : L
     decide (p.navn ∈ trekker) || k.any fun q => decide (q.navn = p.navn)) &&
   trekker.all (fun n => k.all fun p => decide (p.navn ≠ n)) &&
   k.all fun p => varsleneKanStemme R s.punkter (maaVelge R K s p) p.varsler &&
-    (!R.fristenHarDager || decide (s ≠ .frist) || p.oppgjoer.erSum)
+    (!R.fristenHarDager || decide (s ≠ .frist) || p.oppgjoer.erSum) &&
+    (!R.beloepetErOverNull || decide (s ≠ .vederlag) || decide (p.oppgjoer ≠ .sum 0))
 
 def handlingenKanSendes (R : Regler) (K : Kjerne) (s : Slag) : Handling → Bool
   | .krever k tr => kravetKanSendes R K s k tr

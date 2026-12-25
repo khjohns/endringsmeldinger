@@ -1,6 +1,6 @@
 # Modellen med hele brev, i Lean
 
-25.12.2026, del A i [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498). Metodeprøve, ikke vedtak. Fasiten er [svarregisteret](https://github.com/khjohns/endringsmeldinger/blob/bbbac141/docs/vedlegg/svarregister-2026-12-25/register.md), og så [teksten oppdragsgiver har godkjent](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md). Vedtakene gjelder der teksten ikke sier noe. TE er totalentreprenøren, BH er byggherren.
+25.12.2026, del A i [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498). Metodeprøve, ikke vedtak. Fasiten er [svarregisteret](https://github.com/khjohns/endringsmeldinger/blob/cb228eda/docs/vedlegg/svarregister-2026-12-25/register.md), og så [teksten oppdragsgiver har godkjent](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md). Vedtakene gjelder der teksten ikke sier noe. TE er totalentreprenøren, BH er byggherren.
 
 **Regelen:** Et krav, et svar og en godtakelse gjelder hele kravet om én ting: forholdet, vederlaget eller fristen. Det nyeste erstatter hele det forrige. Bare brev endrer utfallet.
 
@@ -29,7 +29,7 @@ Tabellen kan sammenlignes med teksten uten å lese bevisene. P1–P19 er punkten
 
 | Nr. | Regelen | Definisjon | Kilde |
 | --- | --- | --- | --- |
-| 7 | Kravet har en eller flere kravposter med hvert sitt navn, som er en fast nøkkel. Hver har et beløp i øre eller bare en oppgjørsform. For fristen er hver kravpost en frist, og den har alltid dager. | `Kravpost`, `Krav`, `ulike`, `fristenHarDager` | OV-U115 punkt 19 og 20, VS-U88 punkt 12 og 13 |
+| 7 | Kravet har en eller flere kravposter med hvert sitt navn, som er en fast nøkkel. Hver har et beløp i øre over 0 eller bare en oppgjørsform. For fristen er hver kravpost en frist, og den har alltid dager. | `Kravpost`, `Krav`, `ulike`, `fristenHarDager` | S53 a, OV-U115 punkt 19 og 20, VS-U88 punkt 12 og 13 |
 | 7 a | En kravpost er særskilt når den er for utgifter som skal varsles etter 34.1.3. | `Kravpost.saerskilt` | T6, OV-U115 punkt 19 |
 | 8 | Et nytt krav erstatter hele det forrige og er ubesvart, også når det er uendret. | `Spor.etterTe` | P12, KA-U90 |
 | 9 | En ny versjon har med eller trekker hver kravpost i kravet som står. Et krav uten kravposter avvises, og en kravpost kan ikke både kreves og trekkes. | `kravetKanSendes` | S36 B, OV-U115 punkt 21, VS-U88 punkt 14 |
@@ -56,7 +56,7 @@ Tabellen kan sammenlignes med teksten uten å lese bevisene. P1–P19 er punkten
 | --- | --- | --- | --- |
 | 19 | Svaret gjelder hele kravet som står, med ett ledd for hver kravpost. Et nytt svar erstatter hele det forrige. | `Svar`, `Spor.etterBh` | P12, S30 B |
 | 20 | Hvert ledd går gjennom innsigelsene i rekkefølge, med ett tall for hver: det BH godkjenner hvis den fører fram og de foran ikke gjør det, uansett de neste. Til slutt står det de godkjenner hvis ingen fører fram. | `Tilfeller`, `Tilfeller.naar` | P15, S45 A, S51 A |
-| 20 a | Rekkefølgen er 34.1.2, 34.1.3, oppgjørsformen og 34.3.3 for vederlaget, og 33.4, 33.6.2, hindringen og 33.6.1 for fristen. | `Innsigelse.plass` | P15, VS-U88 punkt 16, OV-U115 punkt 23 |
+| 20 a | Rekkefølgen er 34.1.2, 34.1.3, oppgjørsformen og 34.3.3 for vederlaget, og 33.4, 33.6.2, hindringen og 33.6.1 for fristen. | `Innsigelse.plass` | P15, S52 A, VS-U88 punkt 16, OV-U115 punkt 23 |
 | 21 | En innsigelse er at varselet kom for sent eller mangler, for eksempel fordi det gjelder noe annet. Løsningen skiller dem ikke. Har varselet feil form, gjør BH en vanlig innsigelse og skriver formfeilen i begrunnelsen. | `Innsigelse.forSent` | P14, S43 |
 | 21 a | BH kan gjøre innsigelse mot noen av varslene kravposten bygger på. Tallet er da summen av delene. | `Innsigelse.forSent`, `bare` | P15, V17 |
 | 22 | At fremdriften ikke ble hindret, er en innsigelse i svaret om fristen, med ett standpunkt for hele kravet. | `Innsigelse.ikkeHindret`, `svaretKanSendes` | VS-U88 punkt 16 og 17 |
@@ -64,7 +64,7 @@ Tabellen kan sammenlignes med teksten uten å lese bevisene. P1–P19 er punkten
 | 24 | Fører en innsigelse etter 33.4, 33.6.2 eller 34.1.2 fram mot alle varslene kravposten bygger på, eller ble fremdriften ikke hindret, er tallet 0. | `Innsigelse.tap` | P15, T2, T4, T5 |
 | 25 | Fører en innsigelse etter 33.6.1, 34.1.3 eller 34.3.3 fram, er kravposten begrenset. Den etter 34.1.3 gjelder bare den særskilte, og den etter 34.3.3 bare justerte enhetspriser. | `innsigelsenPasser` | T3, T6, T7, OV-U115 punkt 23 |
 | 25 a | At varselet etter 34.4 kom for sent, er en merknad i brevet. Modellen har den ikke med. | `innsigelsenPasser` | P15, T8 |
-| 25 b | Har kravposten ikke et beløp, svarer BH med en oppgjørsform eller avslår. Bare for justerte enhetspriser oppgir BH et beløp, for tilfellene der varselet etter 34.1.3 eller 34.3.3 kom for sent. | `tallKanStemme`, `leddetKanSendes` | P15, S51 A, OV-U115 punkt 19 og 23, V19 |
+| 25 b | Har kravposten ikke et beløp, svarer BH med en oppgjørsform eller avslår. Bare for justerte enhetspriser oppgir BH et beløp, for tilfellene der varselet etter 34.1.3 eller 34.3.3 kom for sent. | `tallKanStemme`, `leddetKanSendes` | P15, S51 A, S54 A, OV-U115 punkt 19 og 23, V19 |
 | 25 c | BH kan gjøre innsigelse for noen av kravpostene og ikke for andre, også når de bygger på det samme varselet. | `Svar` | P15, S8 A |
 | 25 d | Er svaret på en særskilt kravpost en oppgjørsform, må BH si at den ikke gjelder de påløpte utgiftene, for tilfellet der varselet etter 34.1.3 kom for sent. | `begrensningenSies`, `Oppgjoer.utenPaaloepte` | OV-U115 punkt 23 |
 | 25 e | Mener BH at en annen oppgjørsform enn justerte enhetspriser gjelder, er det svaret. For det tilfellet at TEs form gjelder, kan de også si at varselet etter 34.3.3 kom for sent. | `Innsigelse.annenForm` | OV-U115 punkt 23, V18 |
@@ -115,7 +115,7 @@ Setningene står i [`Bevis1.lean`](Bevis1.lean), [`Bevis2.lean`](Bevis2.lean) og
 | H4 | Det et brev sier om fristen, endrer ikke utfallet for vederlaget, og omvendt. Svaret på forholdet avgjør bare om sammenfallet er betinget. Det gjelder virkningen: Er én del av brevet ugyldig, avvises hele | `H4_te`, `H4_bh`, `H4_uendret`, `H4_forholdet` |
 | H5 | Et brev fra BH endrer aldri kravet og gjør det aldri godtatt. Et brev fra TE lar svaret stå, eller det er borte fordi kravet er nytt, trukket eller falt bort. Sendte brev blir stående | `H5_byggherren`, `H5_totalentreprenoeren`, `H5_brevene` |
 | H6 | Er noe avklart, er forholdet avklart, og det finnes et brev med kravet, et senere brev med svaret og et enda senere brev med godtakelsen, eller så godkjente BH alt som krevd. Tallene er dem som gjelder når alle innsigelsene fører fram | `H6` |
-| H7 | Fra enhver sak uten en endringsordre, også en trukket eller avsluttet, gir to gyldige brev, ett fra hver, sammenfall om akkurat de beløpene og dagene partene vil. Ett fra BH er nok når de godkjenner kravet som står, og TE ikke har godtatt et annet svar på det. Ett er ikke nok når kravet er ubesvart og de vil noe annet enn det. Fristen endres først av endringsordren | `H7`, `H7_byggherren`, `H7_ett_brev_er_ikke_nok` |
+| H7 | Fra enhver sak uten en endringsordre, også en trukket eller avsluttet, gir to gyldige brev, ett fra hver, sammenfall om akkurat de beløpene og dagene partene vil, når beløpene er over 0 kr. Ett fra BH er nok når de godkjenner kravet som står, og TE ikke har godtatt et annet svar på det. Ett er ikke nok når kravet er ubesvart og de vil noe annet enn det. Fristen endres først av endringsordren | `H7`, `H7_byggherren`, `H7_ett_brev_er_ikke_nok` |
 | H8 | Fører flere innsigelser fram, får TE ikke mer, og aldri mer enn kravet. Fører en som gir tap, fram, er tallet 0. Det er aldri sammenfall om mer enn kravet. En oppgjørsform uten beløp er ikke sammenlignet | `H8`, `H8_tall`, `H8_sammenfallet`, `svaret_i_rekkefoelge` |
 | H9 | En kravpost som ikke står, kommer ikke tilbake uten at TE krever den i et brev. En kravpost forsvinner ikke fra en ny versjon uten at TE sier at den trekkes | `H9`, `kravposten_forsvinner_ikke` |
 | H10 | Et kort brev om et annet varsel endrer ikke utfallet, verken for et krav eller for påberopelsen. Utfallet leser ikke varslene. Hvilke innsigelser BH kan gjøre i neste svar, kan være endret | `H10`, `H10_forholdet`, `sammenfall_uten_varsler` |
@@ -145,7 +145,7 @@ For vederlaget og fristen er det nok med det siste kravet, det siste svaret på 
 - **Alle korte forløp** ([`oversikt.md`](resultater/oversikt.md)): fem sett med inntil fire hendelser etter starten. Ett sett har tre kravposter, en frist, flere varsler, trekk og endringsordrer.
 - **200 lange, tilfeldige forløp** med 40 hendelser. Hver hendelse trekkes ut fra saken slik den er ([`Tilfeldig.lean`](Tilfeldig.lean)), og om lag en tredel avvises.
 - Ingen forløp bryter kontrollene, som leser utfallet av brevene på nytt uten å bruke bevisene.
-- **Én regel av om gangen** ([`Proever.lean`](Proever.lean)): 39 regler. For hver faller minst én egenskap, som står i kommentaren.
+- **Én regel av om gangen** ([`Proever.lean`](Proever.lean)): 40 regler. For hver faller minst én egenskap, som står i kommentaren.
 
 ## Forløpene til CI
 
@@ -207,10 +207,10 @@ Ikke begynt. I dag er definisjonene om lag 730 linjer og bevisene 1 550. Anslage
 
 | Tema | Det modellen trenger | Definisjoner | Bevis |
 | --- | --- | --- | --- |
-| **Fradrag** (34.4) | Tall med fortegn. «Ikke bedre for TE» gjelder uendret. Regelen om at tap gir 0, kan ikke gjelde et fradrag, for 0 er bedre for TE enn fradraget. Hvem som krever det, må avgjøres først | 50 | 100 |
+| **Fradrag** (34.4) | Ingenting i KOE-saken (S53 a). Fradraget kommer i endringsordren, og kravet som bestrider det, er en ny sak (GFK-U37, GFK-U38, EO-U58). Det trenger flere saker, og kronene i endringsordren med fortegn | 50 | 50 |
 | **Krav om tilbud** (34.2.1) | BH ber om tilbud for en kravpost i svaret, og TE gir det i en ny versjon. Et svar som ber om tilbud, gir ikke sammenfall for den kravposten (OV-U115 punkt 5a) | 80 | 150 |
 | **BHs egne krav** (#2714) | `Spor` med partene byttet, egne varsler og tabell, og hva som skjer når de motregnes. H1–H6 og H9 kan gjenbrukes når brevet får en part | 200 | 400 |
 | **Flere saker** (33.5, endringsordre for flere saker, ny sak etter uenighet) | Et lag over `Sak` med en liste av saker, og kontroll av varsler fra andre saker. Egenskapene for én sak gjelder uendret | 200 | 300 |
-| **Forsering** (33.8) | En egen sakstype som viser til BHs avslag på fristen i en annen sak, med varsel om kostnaden og et vederlagskrav. Trenger flere saker først | 250 | 400 |
+| **Forsering** (33.8) | En egen sakstype som viser til BHs avslag på fristen i en annen sak, med varsel om kostnaden og et vederlagskrav. Den hindrer ikke TE i å trekke påberopelsen (S53 b). Trenger flere saker først | 250 | 400 |
 
-Rekkefølgen bør være fradrag og tilbud, så flere saker, så BHs egne krav og forsering.
+Rekkefølgen bør være tilbud, så flere saker med fradraget, så BHs egne krav og forsering.

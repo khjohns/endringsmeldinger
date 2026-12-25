@@ -49,7 +49,7 @@ theorem varslene_ok (K : Kjerne) (s : Slag) (p : Kravpost) (nr d) :
   · simp [varsleneKanStemme, Slag.punkter, ulike, maaVelge]
 
 theorem maalet_kan_sendes (K K' : Kjerne) (nr : Nat) (d : Dato) (s : Slag) (m : Maal) (hm : (m.map (·.1)).Nodup)
-    (hd : s = .frist → ∀ x ∈ m, x.2.erSum = true) (hs : K'.forhold.staar = true) (hk : K'.spor.hent s = K.spor.hent s) :
+    (hd : s = .frist → ∀ x ∈ m, x.2.erSum = true) (hn : s = .vederlag → ∀ x ∈ m, x.2 ≠ .sum 0) (hs : K'.forhold.staar = true) (hk : K'.spor.hent s = K.spor.hent s) :
     (maalHandling K nr d s m).all (handlingenKanSendes fasit K' s) = true := by
   unfold maalHandling
   split
@@ -76,10 +76,13 @@ theorem maalet_kan_sendes (K K' : Kjerne) (nr : Nat) (d : Dato) (s : Slag) (m : 
       exact decide_eq_true fun e => (of_decide_eq_true this) (List.mem_map.2 ⟨x, hx, e⟩)
     · intro p hp
       obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hp
-      refine ⟨varslene_ok K' s _ nr d, ?_⟩
-      by_cases e : s = .frist
-      · simp [hd e x hx]
-      · simp [e]
+      refine ⟨⟨varslene_ok K' s _ nr d, ?_⟩, ?_⟩
+      · by_cases e : s = .frist
+        · simp [hd e x hx]
+        · simp [e]
+      · by_cases e : s = .vederlag
+        · simp [hn e x hx]
+        · simp [e]
 
 theorem brevTe_varsler (K : Kjerne) (nr d g) (m : Begge Maal) :
     ∀ v ∈ (brevTe K nr d g m).innhold.varsler, v.sted = .brev nr ∧ v.dato = d := by
@@ -99,14 +102,14 @@ theorem brevTe_varsler (K : Kjerne) (nr d g) (m : Begge Maal) :
   · exact h3 s v hs
 
 theorem brevTe_gyldig (K : Kjerne) (nr d g) (m : Begge Maal) (ho : K.ordre = none) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
-    (hd : ∀ x ∈ m.frist, x.2.erSum = true) : gyldig fasit K (brevTe K nr d g m) = true := by
+    (hd : ∀ x ∈ m.frist, x.2.erSum = true) (hn : ∀ x ∈ m.vederlag, x.2 ≠ .sum 0) : gyldig fasit K (brevTe K nr d g m) = true := by
   let p : Paaberopelse := ⟨K.grunn.getD g, d, [⟨.p32_2, .brev nr, d, 0⟩]⟩
   let K' : Kjerne := { K with forhold := K.forhold.etterTe (some (.paaberoper p)), spor := .lag (sporEtterForholdet fasit K (some (.paaberoper p))) }
   have h1 : forholdetKanSendes fasit K (.paaberoper p) = true := by
     cases hg : K.grunn <;> cases he : p.grunn.erEndring <;>
       simp [forholdetKanSendes, he, varsleneKanStemme, ulike, p, hg]
   have h2 : ∀ s, (maalHandling K nr d s (m.hent s)).all (handlingenKanSendes fasit K' s) = true := fun s =>
-    maalet_kan_sendes K _ nr d s _ (hm s) (fun e => by subst e; exact hd) (by simp [K', Forhold.etterTe, Forhold.staar])
+    maalet_kan_sendes K _ nr d s _ (hm s) (fun e => by subst e; exact hd) (fun e => by subst e; exact hn) (by simp [K', Forhold.etterTe, Forhold.staar])
       (by simp [K', sporEtterForholdet, fallerBort])
   have h4 : datoeneKanStemme fasit K.sendt (some p) (brevTe K nr d g m) = true := by
     have hv := brevTe_varsler K nr d g m
@@ -214,10 +217,11 @@ theorem sporet_er_tomt (h : List Hendelse) (s : Slag) (hk : ((kjoer fasit h).kje
           rw [hy this]; rfl
 
 /-- **Ingen blindvei.** Fra enhver sak uten en endringsordre, også en ny, trukket eller avsluttet, blir det sammenfall om akkurat det
-partene vil, med to brev: ett fra TE og ett fra BH. Begge er gyldige. -/
+partene vil, med to brev: ett fra TE og ett fra BH. Begge er gyldige. Beløpene er over 0 kr. En kravpost de er enige om at skal bort, er
+ikke med i `m`. -/
 theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Begge Maal)
     (ho : (kjoer fasit h).kjerne.ordre = none) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
-    (hd : ∀ x ∈ m.frist, x.2.erSum = true) :
+    (hd : ∀ x ∈ m.frist, x.2.erSum = true) (hn : ∀ x ∈ m.vederlag, x.2 ≠ .sum 0) :
     let b := brevTe (kjoer fasit h).kjerne nr d g m
     let ny := kjoer fasit (h ++ [.brev b, .brev (brevBh nr' d' m)])
     ny.brevene = (kjoer fasit h).brevene ++ [b, brevBh nr' d' m] ∧ sammenfallOmAlt ny.kjerne ∧
@@ -266,7 +270,7 @@ theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Beg
     show kjoer fasit (h ++ [.brev b, .brev (brevBh nr' d' m)]) = _
     rw [kjoer_til]
     show steg fasit (steg fasit (kjoer fasit h) (.brev b)) (.brev (brevBh nr' d' m)) = _
-    rw [steg_gyldig _ _ (brevTe_gyldig _ _ _ _ _ ho hm hd), steg_gyldig _ _ g2]
+    rw [steg_gyldig _ _ (brevTe_gyldig _ _ _ _ _ ho hm hd hn), steg_gyldig _ _ g2]
   have f : (virkning fasit K (brevBh nr' d' m)).forhold.avklart fasit = true := by
     simp [virkning, brevBh, Forhold.etterBh, Forhold.avklart, Tilfeller.foerst]
   have en : ∀ s, (virkning fasit K (brevBh nr' d' m)).spor.hent s = if (m.hent s).isEmpty then {} else
@@ -348,7 +352,7 @@ theorem fristen_er_dager (h : List Hendelse) (k : Krav) (hk : ((kjoer fasit h).k
       · rw [List.mem_singleton.1 hb] at hi
         have := gyldig_te hi hg .frist _ ho
         simp only [handlingenKanSendes, kravetKanSendes, Bool.and_eq_true, List.all_eq_true] at this
-        simpa [fasit] using (this.2 p hp).2
+        simpa [fasit] using (this.2 p hp).1.2
   have h0 := hb b (by rw [e]; simp) o om vs g k0 tr hi ho
   intro p hp
   have : (p.navn, p.oppgjoer) ∈ lest k0 := by rw [hl]; exact List.mem_map.2 ⟨p, hp, rfl⟩

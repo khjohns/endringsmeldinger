@@ -31,6 +31,8 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 #guard faller { nyttKravErUbesvart := false } fun R => (ut R (e39 ++ [te 3 14 none (krev [(1, 500)])])).svar == none
 -- kravposten_forsvinner_ikke
 #guard faller { alleKravposterMed := false } fun R => ut R (e36 ++ [te 3 7 none (krev [(2, 250)])]) == ut R e36
+-- S53 a
+#guard faller { beloepetErOverNull := false } fun R => avv R [te 1 1 paab (krev [(1, 0)])] 0
 -- nytt_svar_maa_godtas
 #guard faller { nyttSvarMaaGodtas := false } fun R => su R (e38 ++ [bh 3 9 none (tall [400]), te 4 10 none godta, bh 5 12 none (tall [300])]) == 0
 -- H6: summen bruker tallene som gjelder når innsigelsene fører fram
