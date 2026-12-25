@@ -158,8 +158,8 @@ def nr1 : List H := start ++ [(K 4 15 14 [stein, vinter, epost]).med [(1, 1)], K
 def nr1Byttet : List H := nr1 ++ [bytter 6 17 [(stein, flom), (epost, brevet 5)], bytter 7 18 [(flom, stein), (brevet 5, epost)]]
 #guard faar [nr1] (dagene361 0 14) 0 && faar [nr1Byttet] (dagene361 0 14) 0
 def nr2 (byttene : List H) : List (List H) :=
-  [varsler ++ [(K 3 4 5 [vinter, epost]).med [(1, 1)], spoer 4 10 stein, K 5 15 6 [stein]] ++ byttene ++ [trekker 8 18],
-   [te 11 19 paab, bh 12 20 none none none [] (some flom), K 13 21 12 [stein, vinter, flom, epost, brevet 5]]]
+  [varsler ++ [(K 3 4 5 [vinter, epost]).med [(1, 1)], spoer 4 10 stein, K 9 15 6 [stein]] ++ byttene ++ [trekker 8 18],
+   [te 11 19 paab, bh 12 20 none none none [] (some flom), K 13 21 12 [stein, vinter, flom, epost, brevet 9]]]
 #guard faar (nr2 f1Byttene) (dagene361 1 12) 1 && faar (nr2 []) (dagene361 1 12) 1
 def nr5 : List H := start ++ [(K 4 15 11 [stein, vinter, epost]).med [(1, 1)]]
 def mot1mars (a : Oppgjoer) : Option Svar := some [.hvis (.forSent .p33_6_1 [epost]) a (.alltid (delt 6 5))]

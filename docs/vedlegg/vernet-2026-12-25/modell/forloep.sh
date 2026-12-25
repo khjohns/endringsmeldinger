@@ -12,7 +12,7 @@ if [ -z "${KJOER:-}" ]; then
   KJOER="$bygget/kjoer"
 fi
 "$KJOER" funnene > "$ut/funnene.jsonl"
-for sett in en-post to-poster frister krevd-foer ny-sak begge tre-poster; do
+for sett in en-post to-poster frister krevd-foer ny-sak begge tre-poster justerte; do
   "$KJOER" korte "$sett" "$dybde" > "$ut/$sett.jsonl"
 done
 "$KJOER" tilfeldige "$antall" 40 "$froe" json > "$ut/tilfeldige.jsonl"

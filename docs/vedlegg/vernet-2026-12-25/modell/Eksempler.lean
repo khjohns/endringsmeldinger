@@ -330,7 +330,7 @@ def avslaattMedTall : List H := beggeKrav ++ [bh 2 2 avslag (tall [520]) (tall [
 #guard sm (avslaattMedTall ++ [eo false [(1, 4)]]) = 520
 -- OV-U115 punkt 23: BH mener at arbeidet skal gjøres opp etter regning. For det tilfellet at TEs oppgjørsform gjelder, kom varselet for sent.
 def saerskiltJustert72 : List H := [te 1 1 paab (saerskilt (.form .justerteEnhetspriser))]
-def omtvistet : Option Svar := some [.hvis .avslaarFormen (.form .regning) (.hvis (.forSent .p34_3_3) bareForstaatt (.alltid (.form .justerteEnhetspriser)))]
+def omtvistet : Option Svar := some [.hvis .annenForm (.form .regning) (.hvis (.forSent .p34_3_3) bareForstaatt (.alltid (.form .justerteEnhetspriser)))]
 #guard avvist (justert ++ [bh 2 3 godkj omtvistet]) = []
 #guard (ved (justert ++ [bh 2 3 godkj omtvistet, te 3 5 none godta])).avklart = some [(1, .form .regning)]
 #guard sm (justert ++ [bh 2 3 godkj omtvistet, te 3 5 none godta]) = 0
@@ -340,16 +340,34 @@ def omtvistet : Option Svar := some [.hvis .avslaarFormen (.form .regning) (.hvi
 
 /-! ## 72 B: BH avslår at enhetsprisene justeres, og gjør samtidig innsigelsen etter 34.3.3 -/
 
--- BH avslår justeringen. Fører avslaget ikke fram, justeres prisene bare slik BH måtte forstå, hvis varselet kom for sent.
-def avslagOg3433 : Option Svar := some [.hvis .avslaarFormen (.sum 0) (.hvis (.forSent .p34_3_3) bareForstaatt (.alltid (.form .justerteEnhetspriser)))]
+-- BH avslår justeringen. Fører avslaget ikke fram, justeres prisene bare slik BH måtte forstå, hvis varselet kom for sent. Svaret sier ikke hva som gjelder
+-- når verken avslaget eller innsigelsen fører fram (VS-U158).
+def avslagOg3433 (ellers : Oppgjoer := .ikkeSagt) : Option Svar := some [.hvis .ingenJustering (.sum 0) (.hvis (.forSent .p34_3_3) bareForstaatt (.alltid ellers))]
 #guard avvist (justert ++ [bh 2 3 godkj avslagOg3433]) = []
 #guard (ved (justert ++ [bh 2 3 godkj avslagOg3433, te 3 5 none godta])).avklart = navngitt [(1, 0)]
+#guard avvist (justert ++ [bh 2 3 godkj (avslagOg3433 (.form .justerteEnhetspriser))]) = [1]
+-- Avslaget alene er et vanlig avslag, og det har også bare én form.
+#guard avvist (justert ++ [bh 2 3 godkj (some [.hvis .ingenJustering (.sum 0) (.alltid .ikkeSagt)])]) = [1]
+#guard avvist (justert ++ [bh 2 3 godkj (some [.hvis .ingenJustering (.sum 0) (.alltid (.sum 0))])]) = [1]
+-- BH kan bare la noe stå usagt når de avslår.
+#guard avvist (justert ++ [bh 2 3 godkj (some [.hvis (.forSent .p34_3_3) bareForstaatt (.alltid .ikkeSagt)])]) = [1]
+#guard avvist (justert ++ [bh 2 3 godkj (some [.alltid .ikkeSagt])]) = [1]
 -- Avslaget står først. Innsigelsen gir ikke 0, for da justeres prisene slik BH måtte forstå.
 #guard avvist (justert ++ [bh 2 3 godkj (some [.hvis (.forSent .p34_3_3) (.sum 0) (.alltid (.sum 0))])]) = [1]
 #guard avvist (justert ++ [bh 2 3 godkj (some [.hvis (.forSent .p34_3_3) bareForstaatt (.alltid (.sum 0))])]) = [1]
--- For den særskilte kravposten kan de også si at varselet etter 34.1.3 kom for sent.
-#guard avvist (saerskiltJustert72 ++ [bh 2 3 godkj (some [.hvis (.forSent .p34_1_3) (.sum 0) (.hvis .avslaarFormen (.sum 0) (.hvis (.forSent .p34_3_3) bareForstaatt
-  (.alltid (.form .justerteEnhetspriser))))])]) = []
+-- For den særskilte kravposten kan de også si at varselet etter 34.1.3 kom for sent. Avslaget står foran begge, men etter innsigelsen etter 34.1.2 (VS-U158).
+def avslagOgBegge : Tilfeller Oppgjoer := .hvis .ingenJustering (.sum 0) (.hvis (.forSent .p34_1_3) (.begrenset .justerteEnhetspriser [.p34_1_3, .p34_3_3])
+  (.hvis (.forSent .p34_3_3) bareForstaatt (.alltid .ikkeSagt)))
+#guard avvist (saerskiltJustert72 ++ [bh 2 3 godkj (some [avslagOgBegge])]) = []
+#guard avvist (saerskiltJustert72 ++ [bh 2 3 godkj (some [.hvis (.forSent .p34_1_2) (.sum 0) avslagOgBegge])]) = []
+#guard avvist (saerskiltJustert72 ++ [bh 2 3 godkj (some [.hvis (.forSent .p34_1_3) (.sum 0) (.hvis .ingenJustering (.sum 0) (.hvis (.forSent .p34_3_3) bareForstaatt
+  (.alltid .ikkeSagt)))])]) = [1]
+#guard avvist (saerskiltJustert72 ++ [bh 2 3 godkj (some [.hvis .ingenJustering (.sum 0) (.hvis (.forSent .p34_1_2) (.sum 0) (.hvis (.forSent .p34_3_3) bareForstaatt
+  (.alltid .ikkeSagt)))])]) = [1]
+-- Det samme når bare varselet etter 34.1.3 kom for sent. 0 for det tilfellet er et avslag, og det står foran.
+#guard avvist (saerskiltJustert72 ++ [bh 2 3 godkj (some [.hvis .ingenJustering (.sum 0) (.hvis (.forSent .p34_1_3) (.begrenset .justerteEnhetspriser [.p34_1_3])
+  (.alltid .ikkeSagt))])]) = []
+#guard avvist (saerskiltJustert72 ++ [bh 2 3 godkj (some [.hvis (.forSent .p34_1_3) (.sum 0) (.alltid (.sum 0))])]) = [1]
 
 /-! ## Funn 7 og 14: hva TE kan kreve -/
 
@@ -812,7 +830,7 @@ def tilbud (o : Oppgjoer) (b : Nat) : Option Svar := some [{ svar := .alltid o, 
 #guard avvist (e38 ++ [bh 3 5 none (some [{ svar := .alltid (.sum 0), berOmTilbud := true }])]) = [2]
 -- For justerte enhetspriser kan BH mene at regningsarbeid gjelder og be om tilbud. Da kan de ikke godta TEs form for det tilfellet at den
 -- gjelder, heller ikke begrenset (KA-U71). De kan fortsatt si at varselet etter 34.3.3 kom for sent (OV-U115 punkt 23), og avslår formen.
-def regningOgTilbud (nei : Tilfeller Oppgjoer) : Option Svar := some [{ svar := .hvis .avslaarFormen (.form .regning) nei, berOmTilbud := true }]
+def regningOgTilbud (nei : Tilfeller Oppgjoer) : Option Svar := some [{ svar := .hvis .annenForm (.form .regning) nei, berOmTilbud := true }]
 #guard avvist (justert ++ [bh 2 3 godkj (regningOgTilbud (.alltid (.form .justerteEnhetspriser)))]) = [1]
 #guard avvist (justert ++ [bh 2 3 godkj (omtvistet.map (·.map ({ · with berOmTilbud := true })))]) = [1]
 #guard avvist (justert ++ [bh 2 3 godkj (regningOgTilbud (.alltid (.sum 0)))]) = []

@@ -200,8 +200,11 @@ theorem godkjent_ledd (K : Kjerne) (s : Slag) : ∀ k : Krav, (∀ p ∈ k, (s =
     obtain ⟨h1, h2⟩ := h p (List.mem_cons_self _ _)
     have h3 : delerKanStemme s p [] p.oppgjoer = true := by cases hp : p.oppgjoer <;> simp_all [Oppgjoer.kanKreves, delerKanStemme]
     have h4 : p.oppgjoer.erBegrenset = false := by cases hp : p.oppgjoer <;> simp_all [Oppgjoer.kanKreves, Oppgjoer.erBegrenset, fasit]
+    have h5 : begrenserJusteringen p (.alltid p.oppgjoer) = true := by simp [begrenserJusteringen, Tilfeller.begrenses, alltid_innsigelser]
+    have h6 : usagtStemmer (.alltid p.oppgjoer) = true := by
+      cases hp : p.oppgjoer <;> simp_all [Oppgjoer.kanKreves, usagtStemmer, Tilfeller.hver, Tilfeller.ellers, alltid_innsigelser]
     simp only [Ledd.kanSendes, Ledd.alltid, leddetKanSendes, alltid_innsigelser, Tilfeller.spurtOm, List.flatMap_nil, Tilfeller.hver, Tilfeller.alle, Tilfeller.ellers,
-      List.all_nil, ikkeMer_selv, h3, h4]
+      List.all_nil, ikkeMer_selv, h3, h4, h5, h6]
     cases s with
     | frist => simp [h1 rfl, fordelingenSies, Tilfeller.spurtOm, alltid_innsigelser]
     | vederlag => cases hp : p.oppgjoer.erSum <;> simp [fordelingenSies, Tilfeller.spurtOm, alltid_innsigelser]
@@ -741,7 +744,7 @@ theorem tilbud_gir_ikke_sammenfall (x : Spor) (k : Krav) (sv : Svar) (e) (hk : x
 KA-U71). Følger av definisjonen. -/
 theorem tilbud_uten_godtakelse (K : Kjerne) (s : Slag) (p : Kravpost) (l : Ledd) (h : Ledd.kanSendes fasit K s p l = true)
     (hb : l.berOmTilbud = true) : s = .vederlag ∧ p.oppgjoer.erForm = true ∧
-    l.svar.alle (fun | .form f | .begrenset f _ => decide (p.oppgjoer ≠ .form f) | .sum _ | .deler _ => true) = true := by
+    l.svar.alle (fun | .form f | .begrenset f _ => decide (p.oppgjoer ≠ .form f) | .sum _ | .deler _ | .ikkeSagt => true) = true := by
   simp only [Ledd.kanSendes, hb, Bool.and_eq_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at h
   exact ⟨h.1.2.1.1, h.1.2.1.2, by simpa [fasit, Ledd.godtarFormen] using h.1.2.2⟩
 
@@ -766,7 +769,7 @@ theorem merknaden_hindrer_ikke (k : Krav) (sv : Svar) (g hg : Bool) (f : Ledd �
 /-- Fører innsigelsen etter 34.1.3 eller 34.3.3 fram, er svaret oppgjørsformen begrenset, når BH ellers godkjenner den. Følger av
 definisjonen. -/
 theorem innsigelsen_begrenser (p : Kravpost) (i a nei) (q : Punkt) (h : tallKanStemme fasit p i a nei = true)
-    (hq : q = .p34_1_3 ∨ q = .p34_3_3) (hi : i.er q = true) (hn : nei.foerst.erSum = false) : a = nei.foerst.begrens q := by
+    (hq : q = .p34_1_3 ∨ q = .p34_3_3) (hi : i.er q = true) (hn : nei.foerst.erSum = false) : a = (nei.foerst.somBegrenses p).begrens q := by
   simp only [tallKanStemme, Bool.and_eq_true] at h
   have := h.1.1.2
   simp only [fasit, Bool.not_true, Bool.false_or, List.all_eq_true] at this
@@ -774,12 +777,28 @@ theorem innsigelsen_begrenser (p : Kravpost) (i a nei) (q : Punkt) (h : tallKanS
   simpa [hi, hn] using this
 
 /-- **BH kan avslå at enhetsprisene justeres, og samtidig gjøre innsigelsen etter 34.3.3** (72 B). Det gjelder hver kravpost med justerte enhetspriser, uansett
-hva som er sagt før. Brevet sier at de avslår, og at prisene ellers bare justeres slik de måtte forstå. -/
+hva som er sagt før. Brevet sier at de avslår, og at prisene ellers bare justeres slik de måtte forstå. Det sier ikke hva som gjelder når ingen av dem fører fram. -/
 theorem avslag_og_innsigelse_etter_34_3_3 (K : Kjerne) (p : Kravpost) (hp : p.oppgjoer = .form .justerteEnhetspriser) :
-    Ledd.kanSendes fasit K .vederlag p (.hvis .avslaarFormen (.sum 0) (.hvis (.forSent .p34_3_3) (.begrenset .justerteEnhetspriser [.p34_3_3])
-      (.alltid (.form .justerteEnhetspriser)))) = true := by
+    Ledd.kanSendes fasit K .vederlag p (.hvis .ingenJustering (.sum 0) (.hvis (.forSent .p34_3_3) (.begrenset .justerteEnhetspriser [.p34_3_3])
+      (.alltid .ikkeSagt))) = true := by
   simp [Ledd.kanSendes, Ledd.hvis, leddetKanSendes, Tilfeller.innsigelser, Tilfeller.hver, Tilfeller.alle, Tilfeller.ellers, Tilfeller.foerst, Tilfeller.spurtOm,
     kanGjoeres, innsigelsenPasser, tallKanStemme, hp, ikkeMer, Oppgjoer.erSum, Oppgjoer.tall, Innsigelse.tap, Innsigelse.er, Innsigelse.plass, delerStaar, delerKanStemme,
-    fordelingenSies, Oppgjoer.erBegrenset, Oppgjoer.begrens, Oppgjoer.samlet, fasit]
+    fordelingenSies, Oppgjoer.erBegrenset, Oppgjoer.begrens, Oppgjoer.somBegrenses, Oppgjoer.samlet, begrenserJusteringen, usagtStemmer, Tilfeller.begrenses, fasit]
+
+/-- **Avslår BH justeringen, sier svaret ikke hva som gjelder ellers, og alt annet i svaret er sagt** (VS-U158). Avslaget er 0, og det er det TE godtar når det
+står først. -/
+theorem resten_er_usagt (K : Kjerne) (s : Slag) (p : Kravpost) (l : Ledd) (h : Ledd.kanSendes fasit K s p l = true) :
+    (l.svar.ellers = .ikkeSagt ↔ .ingenJustering ∈ l.svar.innsigelser) ∧ l.svar.foerst ≠ .ikkeSagt := by
+  simp only [Ledd.kanSendes, usagtStemmer, Bool.and_eq_true, fasit, Bool.not_true, Bool.false_or, decide_eq_true_eq] at h
+  obtain ⟨⟨h1, h2⟩, -⟩ := h.1.1.2.2
+  refine ⟨h2, ?_⟩
+  cases ht : l.svar with
+  | alltid a =>
+    rw [ht] at h2
+    simpa [Tilfeller.ellers, Tilfeller.innsigelser, Tilfeller.foerst] using h2
+  | hvis i a nei =>
+    rw [ht] at h1
+    simp only [Tilfeller.hver, Bool.and_eq_true, decide_eq_true_eq] at h1
+    simpa [Tilfeller.foerst] using h1.1
 
 end HeleBrev

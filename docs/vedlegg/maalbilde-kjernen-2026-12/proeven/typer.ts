@@ -9,16 +9,22 @@ export type Punkt =
   | 'p34_1_3'
   | 'p34_3_3'
   | 'p34_4';
-export type Sted = { brev: number } | { dokument: number } | { annenSak: number };
-export type Varsel = { punkt: Punkt; sted: Sted; dato: number; gjelder: number };
+/** Brevene og dokumentene har det samme nummeret i alle sakene. */
+export type Sted = { brev: number } | { dokument: number };
+/** Datoen er ikke med. Et brev har dagen det ble sendt, og et dokument den totalentreprenøren sist oppga. */
+export type Varsel = { punkt: Punkt; sted: Sted; gjelder: number };
 export type Form = 'enhetspriser' | 'justerteEnhetspriser' | 'regning';
-/** `deler` er kronene eller dagene for hvert varsel, lagt sammen. Bare i et svar (P15). */
+/**
+ * `deler` er kronene eller dagene for hvert varsel, lagt sammen. Bare i et svar (P15). `ikkeSagt` er bare det siste i et svar der byggherren avslår
+ * at enhetsprisene justeres, og også gjør en innsigelse (VS-U158).
+ */
 export type Oppgjoer =
   | number
   | Form
+  | 'ikkeSagt'
   | { begrenset: Form; etter: Punkt[] }
   | { deler: { varsel: Varsel; tall: number }[] };
-export type Innsigelse = { forSent: Punkt; bareMot?: Varsel[] } | 'ikkeHindret' | 'annenForm';
+export type Innsigelse = { forSent: Punkt; bareMot?: Varsel[] } | 'ikkeHindret' | 'annenForm' | 'ingenJustering';
 /** Ett svar for hver innsigelse, i rekkefølge, og til slutt det som gjelder når ingen fører fram. */
 export type Tilfeller<A> = { hvis: { innsigelse: Innsigelse; svar: A }[]; ellers: A };
 
@@ -56,7 +62,16 @@ export type Standpunkt = 'godkjent' | 'avslaatt' | 'frafalt';
 export type Slag = 'vederlaget' | 'fristen';
 export const SLAG: Slag[] = ['vederlaget', 'fristen'];
 
-type Hode = { nr: number; dato: number; foerstGitt: { sted: Sted; dato: number }[] };
+export type Datert = { nr: number; dato: number };
+type Hode = {
+  nr: number;
+  dato: number;
+  foerstGitt: { sted: Sted; dato: number }[];
+  /** Datoen totalentreprenøren oppgir eller retter for et dokument (P10 og P11). */
+  datoer: Datert[];
+  /** Dokumentene der byggherren ba om dagene, og varselet etter 33.4 de gjaldt (VS-U156). */
+  spurtI: { dokument: number; varsel: Varsel }[];
+};
 export type BrevFraTe = Hode & {
   fra: 'TE';
   forholdet: OmForholdet | null;

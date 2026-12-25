@@ -125,6 +125,7 @@ open HeleBrev
 #print axioms merknaden_hindrer_ikke
 #print axioms innsigelsen_begrenser
 #print axioms avslag_og_innsigelse_etter_34_3_3
+#print axioms resten_er_usagt
 #print axioms mem_unike
 #print axioms bytt_mem
 #print axioms alle_byttes

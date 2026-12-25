@@ -344,7 +344,8 @@ theorem tap_naar {K : Kjerne} {s : Slag} {p : Kravpost} (T : List Innsigelse) (i
         have hki := hk i (.inr hn)
         cases i with
         | ikkeHindret => simp [kanGjoeres] at hki
-        | avslaarFormen => simp [Innsigelse.tap] at ht
+        | annenForm => simp [Innsigelse.tap] at ht
+        | ingenJustering => simp [Innsigelse.tap] at ht
         | forSent q bare => cases q <;> simp [kanGjoeres, innsigelsenPasser, Innsigelse.tap, Innsigelse.plass] at hki ht hp
     · exact rest
 

@@ -31,7 +31,7 @@ fi
   echo
   echo '| Sett | Hendelser etter starten, inntil | Gyldige forløp | Hendelser som avvises | Brudd på kontrollene |'
   echo '| --- | --- | --- | --- | --- |'
-  for sett in en-post to-poster frister krevd-foer ny-sak begge tre-poster; do "$ut/kjoer" oversikt "$sett" 4; done
+  for sett in en-post to-poster frister krevd-foer ny-sak begge tre-poster justerte; do "$ut/kjoer" oversikt "$sett" 4; done
   echo
   echo '# Lange, tilfeldige forløp'
   echo

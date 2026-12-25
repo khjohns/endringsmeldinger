@@ -11,11 +11,12 @@ import {
   INGEN_ARV,
   kanSendes,
   nySak,
-  opplysningen,
+  opplysningene,
   ordrenKanGis,
   sakenEtter,
   sakenEtterOrdren,
   TOM_SAK,
+  varsleneVises,
   type Arv,
   type Sak,
 } from './kansendes.ts';
@@ -54,12 +55,16 @@ const sortert = (x: unknown): unknown =>
 const uordnet = (a: Arv) =>
   tekst({
     forespoersler: a.forespoersler,
+    spurtIDokument: a.spurtIDokument,
     bygdPaa: [...new Set(a.bygdPaa.map(tekst))].sort(),
+    varsler: a.varsler.map(tekst).sort(),
     brevene: a.brevene.map(tekst).sort(),
+    // Den nyeste datoen står først.
+    datoer: a.datoer,
   });
 const tekst = (x: unknown) => JSON.stringify(sortert(x));
 
-const treene = new Set(['en-post', 'to-poster', 'frister', 'krevd-foer', 'ny-sak', 'begge', 'tre-poster']);
+const treene = new Set(['en-post', 'to-poster', 'frister', 'krevd-foer', 'ny-sak', 'begge', 'tre-poster', 'justerte']);
 let feil = 0;
 for (const fil of process.argv.slice(2)) {
   const saker = new Map<string, Sak>();
@@ -90,7 +95,8 @@ for (const fil of process.argv.slice(2)) {
         ? l.avvist === !saken
         : tekst({
             ...utfallet(saken.stillingen, saken.begynt),
-            forespurt: opplysningen(saken),
+            forespurt: opplysningene(saken),
+            varsleneVises: varsleneVises(saken),
           }) === tekst(l.utfall);
     if (!likt && ulike++ < 3)
       console.log(

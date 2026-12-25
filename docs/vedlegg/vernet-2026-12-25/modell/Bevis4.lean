@@ -378,7 +378,8 @@ theorem kanGjoeres_likt {K K' : Kjerne} (h : likeForespoersler K K') (p : Kravpo
     intro v; rw [Bool.eq_iff_iff]; simpa using h v
   cases i with
   | ikkeHindret => rfl
-  | avslaarFormen => rfl
+  | annenForm => rfl
+  | ingenJustering => rfl
   | forSent q bare => cases q <;> simp [kanGjoeres, innsigelsenPasser, h1]
 
 theorem alleLedd_likt {f g : Kravpost → Ledd → Bool} (h : ∀ p l, f p l = g p l) (k : Krav) (sv : Svar) : alleLedd f k sv = alleLedd g k sv := by
@@ -494,7 +495,7 @@ theorem svaret3362_kan_sendes (K : Kjerne) (p : Kravpost) (f : Forespoersel) (hf
   have hb : ∀ y, (fordelingen p f.varsel y g).erBegrenset = false := fun _ => rfl
   simp only [Ledd.kanSendes, svaret3362, Ledd.hvis, leddetKanSendes, Tilfeller.innsigelser, List.all_cons, List.all_nil, hk, Tilfeller.hver, h1, Tilfeller.alle, hsp, he, hb,
     h2 0 (.inl rfl), h2 x (.inr rfl), fordelingen_ok p f.varsel hv, hfo, Tilfeller.ellers]
-  simp [hp, Oppgjoer.erSum, Innsigelse.er]
+  simp [hp, Oppgjoer.erSum, Innsigelse.er, begrenserJusteringen, usagtStemmer, Tilfeller.hver, Tilfeller.ellers, Tilfeller.innsigelser, fordelingen]
 
 /-- Svaret som godkjenner de andre fristene, og gjør innsigelsen mot frist `n`. -/
 def svaretMot (k : Krav) (n : Navn) (v : Varsel) (x : Nat) (g : Varsel → Nat) : Svar := k.map fun p => if p.navn = n then svaret3362 p v x g else .alltid p.oppgjoer
@@ -627,6 +628,7 @@ theorem alle_tallene_er_fordelt (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgj
   | sum n => rw [hq] at h3; exact .inl (of_decide_eq_true h3)
   | form f => rw [hq] at h3; exact .inl (of_decide_eq_true h3)
   | begrenset f q => rw [hq] at h3; exact .inl (of_decide_eq_true h3)
+  | ikkeSagt => rw [hq] at h3; exact .inl (of_decide_eq_true h3)
 
 /-- Delene er til sammen aldri mer enn kravet, uansett hvilke innsigelser som fører fram. -/
 theorem delene_er_ikke_mer_enn_kravet (h : List Hendelse) (k : Krav) (hk : ((kjoer fasit h ar).kjerne.spor.hent .frist).krav = some k) (p : Kravpost)
@@ -653,7 +655,7 @@ theorem svaret3361_kan_sendes (K : Kjerne) (f g : Kravpost → Nat) : ∀ k : Kr
     have h4 := Nat.le_trans h2 h3
     simp [Ledd.kanSendes, Ledd.hvis, leddetKanSendes, Tilfeller.innsigelser, Tilfeller.hver, Tilfeller.alle, Tilfeller.ellers, Tilfeller.foerst, Tilfeller.spurtOm,
       kanGjoeres, innsigelsenPasser, tallKanStemme, h1, h2, h3, h4, ikkeMer, Oppgjoer.erSum, Oppgjoer.tall, Innsigelse.tap, Innsigelse.er, delerStaar, delerKanStemme,
-      fordelingenSies, Oppgjoer.erBegrenset]
+      fordelingenSies, Oppgjoer.erBegrenset, begrenserJusteringen, usagtStemmer]
 
 /-- **BH kan alltid si at dagene kom for sent etter 33.6.1** (67 B), mot hver frist i kravet som står når saken ikke er stengt, med de to tallene de vil så lenge det første ikke er
 høyere enn det andre, og det ikke er høyere enn kravet. Det gjelder uansett om TE har svart på en forespørsel, hva dagene bygger på og om de var krevd før. Kombinasjonene med andre

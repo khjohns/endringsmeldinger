@@ -96,10 +96,12 @@ structure Regler where
   formenHarIkkeBeloep : Bool := true
   /-- S56 a B og OV-U115 punkt 23: innsigelsen etter 34.1.3 eller 34.3.3 begrenser oppgjørsformen, og er ikke et avslag -/
   begrensningenSies : Bool := true
-  /-- OV-U115 punkt 23 og 72 B: avslår BH oppgjørsformen TE krever, er svaret en annen form eller 0 -/
+  /-- OV-U115 punkt 23 og 72 B: mener BH at en annen oppgjørsform gjelder, er svaret en annen form, og avslår de justeringen, er det 0 -/
   avslagetErEtAvslag : Bool := true
-  /-- 72 B: avslår BH oppgjørsformen og gjør innsigelsen etter 34.3.3, står avslaget først. Innsigelsen er for det tilfellet at det ikke fører fram -/
+  /-- 72 B: begrensningen etter 34.1.3 og 34.3.3 er for det tilfellet at enhetsprisene justeres. Avslår BH justeringen, står avslaget foran -/
   avslagetStaarFoerst : Bool := true
+  /-- VS-U158: avslår BH justeringen og gjør innsigelsen, sier svaret ikke hva som gjelder ellers, og bare da -/
+  restenErUsagt : Bool := true
   /-- VS-U88 punkt 12: fristkravet og svaret på det er dager -/
   fristenHarDager : Bool := true
   /-- VS-U88 punkt 17: ett standpunkt om hindringen for hele kravet -/
@@ -170,8 +172,10 @@ inductive Innsigelse
   | forSent (p : Punkt) (bare : List Varsel := [])
   /-- fremdriften ble ikke hindret (VS-U88 punkt 16 og 17) -/
   | ikkeHindret
-  /-- oppgjørsformen TE krever, gjelder ikke: En annen gjelder, eller enhetsprisene skal ikke justeres (OV-U115 punkt 23 og 72 B) -/
-  | avslaarFormen
+  /-- en annen oppgjørsform gjelder enn den TE krever (OV-U115 punkt 23) -/
+  | annenForm
+  /-- enhetsprisene skal ikke justeres (72 B) -/
+  | ingenJustering
 deriving DecidableEq, Repr
 
 /-- «0 dager hvis varselet kom for sent, 6 hvis bare dagene kom for sent, og ellers 14» er
@@ -231,6 +235,8 @@ inductive Oppgjoer
   | begrenset (f : Form) (etter : List Punkt)
   /-- kronene eller dagene for hvert varsel, lagt sammen. Bare i et svar (P15, V23) -/
   | deler (d : List (Varsel × Nat))
+  /-- BH sier ikke hva de godkjenner. Bare i et svar, for det tilfellet at verken avslaget av justeringen eller innsigelsen fører fram (VS-U158) -/
+  | ikkeSagt
 deriving DecidableEq, Repr
 
 /-- Delen for varselet. -/
@@ -722,15 +728,16 @@ def kanGjoeres (R : Regler) (K : Kjerne) (s : Slag) (p : Kravpost) : Innsigelse 
       om.all fun v => decide (v.punkt = .p33_4) && (!R.forespoerselenMaaVaereSendt || K.forespoersler.any fun f => decide (f.varsel = v))
   | .forSent q bare => innsigelsenPasser R K s p q && bare.all fun v => decide (v.punkt = q ∧ v ∈ p.varsler)
   | .ikkeHindret => decide (s = .frist)
-  | .avslaarFormen => decide (s = .vederlag ∧ p.oppgjoer = .form .justerteEnhetspriser)
+  | .annenForm | .ingenJustering => decide (s = .vederlag ∧ p.oppgjoer = .form .justerteEnhetspriser)
 
-/-- Rekkefølgen i svaret: T5, T6, oppgjørsformen og T7 for vederlaget, og T2, T4, hindringen og T3 for fristen (P15, VS-U88
-punkt 16). -/
+/-- Rekkefølgen i svaret: T5, avslaget av justeringen, T6, oppgjørsformen og T7 for vederlaget, og T2, T4, hindringen og T3 for fristen
+(P15, VS-U88 punkt 16, VS-U158). -/
 def Innsigelse.plass : Innsigelse → Nat
   | .forSent .p32_2 _ | .forSent .p33_4 _ | .forSent .p34_1_2 _ => 0
-  | .forSent .p33_6_2 _ | .forSent .p34_1_3 _ => 1
-  | .ikkeHindret | .avslaarFormen => 2
-  | .forSent .p33_6_1 _ | .forSent .p34_3_3 _ | .forSent .p34_4 _ => 3
+  | .forSent .p33_6_2 _ | .ingenJustering => 1
+  | .ikkeHindret | .forSent .p34_1_3 _ => 2
+  | .annenForm => 3
+  | .forSent .p33_6_1 _ | .forSent .p34_3_3 _ | .forSent .p34_4 _ => 4
 
 def Innsigelse.er (q : Punkt) : Innsigelse → Bool
   | .forSent p _ => decide (p = q)
@@ -755,7 +762,7 @@ def Innsigelse.andre (p : Kravpost) (i : Innsigelse) : List Varsel := p.varsler.
 er resten ikke tapt, og delene er lagt sammen (P15). -/
 def Innsigelse.tap (p : Kravpost) : Innsigelse → Bool
   | .ikkeHindret => true
-  | .avslaarFormen => false
+  | .annenForm | .ingenJustering => false
   | .forSent q bare => decide (q = .p33_4 ∨ q = .p33_6_2 ∨ q = .p34_1_2) && ((Innsigelse.forSent q bare).andre p).isEmpty
 
 def Oppgjoer.erSum : Oppgjoer → Bool
@@ -806,14 +813,19 @@ def Oppgjoer.erBegrenset : Oppgjoer → Bool
   | .begrenset .. => true
   | _ => false
 
+/-- Det begrensningen gjelder: det BH godkjenner ellers, eller oppgjørsformen TE krever når de ikke har sagt det. -/
+def Oppgjoer.somBegrenses (p : Kravpost) : Oppgjoer → Oppgjoer
+  | .ikkeSagt => p.oppgjoer
+  | a => a
+
 /-- Tallet `a` for innsigelsen `i` stemmer med resten av svaret, `nei`. -/
 def tallKanStemme (R : Regler) (p : Kravpost) (i : Innsigelse) (a : Oppgjoer) (nei : Tilfeller Oppgjoer) : Bool :=
   (!R.iRekkefoelge || nei.innsigelser.all fun j => decide (i.plass < j.plass)) &&
   (!R.talleneFaller || nei.alle (ikkeMer a)) &&
   (!R.tapGirNull || !i.tap p || decide (a.samlet = .sum 0)) &&
   (!R.begrensningenSies || [Punkt.p34_1_3, .p34_3_3].all fun q => !i.er q ||
-    if nei.foerst.erSum then a.erSum else decide (a = nei.foerst.begrens q)) &&
-  (!R.avslagetErEtAvslag || decide (i ≠ .avslaarFormen) || decide (a = .sum 0) || (a.erForm && decide (a ≠ p.oppgjoer))) &&
+    if nei.foerst.erSum then a.erSum else decide (a = (nei.foerst.somBegrenses p).begrens q)) &&
+  (!R.avslagetErEtAvslag || (decide (i ≠ .ingenJustering ∨ a = .sum 0) && (decide (i ≠ .annenForm) || (a.erForm && decide (a ≠ p.oppgjoer))))) &&
   (!R.andreDagerStaar || delerStaar p i a nei.foerst)
 
 /-- Tallene for én kravpost henger sammen (P15). -/
@@ -829,13 +841,28 @@ def leddetKanSendes (R : Regler) (K : Kjerne) (s : Slag) (p : Kravpost) (t : Til
 def Ledd.godtarFormen (p : Kravpost) (l : Ledd) : Bool :=
   !l.svar.alle fun
     | .form f | .begrenset f _ => decide (p.oppgjoer ≠ .form f)
-    | .sum _ | .deler _ => true
+    | .sum _ | .deler _ | .ikkeSagt => true
+
+/-- BH har en innsigelse som begrenser oppgjørsformen. -/
+def Tilfeller.begrenses (t : Tilfeller α) : Bool := t.innsigelser.any fun i => i.er .p34_1_3 || i.er .p34_3_3
+
+/-- Krever TE justerte enhetspriser, og har BH en innsigelse som begrenser dem, er det siste ikke et avslag. Med innsigelsen etter 34.3.3 er det
+oppgjørsformen TE krever, eller ikke sagt. -/
+def begrenserJusteringen (p : Kravpost) (t : Tilfeller Oppgjoer) : Bool :=
+  decide (p.oppgjoer ≠ .form .justerteEnhetspriser) || !t.begrenses ||
+    (decide (t.ellers.samlet ≠ .sum 0) && (!t.innsigelser.any (·.er .p34_3_3) || decide (t.ellers = p.oppgjoer ∨ t.ellers = .ikkeSagt)))
+
+/-- BH lar det siste stå usagt når de avslår justeringen og har en innsigelse som begrenser den, og bare da. Alt annet i svaret er sagt. -/
+def usagtStemmer (t : Tilfeller Oppgjoer) : Bool :=
+  t.hver (fun _ a _ => decide (a ≠ .ikkeSagt)) &&
+  decide (t.ellers = .ikkeSagt ↔ .ingenJustering ∈ t.innsigelser) &&
+  (decide (.ingenJustering ∉ t.innsigelser) || (t.begrenses && decide (.annenForm ∉ t.innsigelser)))
 
 /-- BH kan be om tilbud for en kravpost med en oppgjørsform de ikke godtar (OV-U115 punkt 5a, KA-U71). Merknaden gjelder regningsarbeid (T8). -/
 def Ledd.kanSendes (R : Regler) (K : Kjerne) (s : Slag) (p : Kravpost) (l : Ledd) : Bool :=
   leddetKanSendes R K s p l.svar &&
-  -- Uten et tilbud er innsigelsen etter 34.3.3 for det tilfellet at oppgjørsformen gjelder. Et avslag av den står foran (72 B).
-  (!R.avslagetStaarFoerst || l.berOmTilbud || !l.svar.innsigelser.any (·.er .p34_3_3) || decide (l.svar.ellers = p.oppgjoer)) &&
+  -- Ber BH om tilbud, avslår de oppgjørsformen med det, og svaret trenger ikke et eget avslag.
+  ((!R.avslagetStaarFoerst || l.berOmTilbud || begrenserJusteringen p l.svar) && (!R.restenErUsagt || usagtStemmer l.svar)) &&
   (!l.berOmTilbud || (decide (s = .vederlag) && p.oppgjoer.erForm && (!R.tilbudUtenGodtakelse || !l.godtarFormen p))) &&
   l.merknad.all fun vs => decide (s = .vederlag ∧ p.oppgjoer = .form .regning) && vs.all fun v => decide (v.punkt = .p34_4 ∧ v ∈ p.varsler)
 
@@ -851,12 +878,12 @@ def svaretOmForholdetKanSendes (R : Regler) (K : Kjerne) (t : Tilfeller Standpun
     (!R.tapGirNull || t.innsigelser.isEmpty || decide (t.foerst = .avslaatt)) &&
     (decide (t.foerst ≠ .frafalt ∧ t.ellers ≠ .frafalt) || (decide (t = .alltid .frafalt) && p.grunn.kanFrafalles))
 
-/-- TE krever kroner eller dager over 0, eller en oppgjørsform. Begrensningen og delene er bare i svaret. -/
+/-- TE krever kroner eller dager over 0, eller en oppgjørsform. Resten er bare i svaret. -/
 def Oppgjoer.kanKreves (R : Regler) : Oppgjoer → Bool
   | .sum n => !R.kravetErOverNull || decide (n ≠ 0)
   | .form _ => true
   | .begrenset .. => !R.begrensningenErBareISvaret
-  | .deler _ => false
+  | .deler _ | .ikkeSagt => false
 
 /-- Bestemmelsene TE må si hvilket varsel kravposten bygger på etter. Skjemaet foreslår (P9). Svaret på forespørselen
 etter 33.6.2 husker saken selv. -/

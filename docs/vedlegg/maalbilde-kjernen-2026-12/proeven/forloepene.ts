@@ -4,7 +4,7 @@ import {
   arven,
   kanSendes,
   nySak,
-  opplysningen,
+  opplysningene,
   sakenEtter,
   sakenEtterOrdren,
   TOM_SAK,
@@ -24,7 +24,7 @@ import type {
 import { utfallet } from './utfall.ts';
 
 let nr = 0;
-const hode = (dato: number) => ({ nr: ++nr, dato, foerstGitt: [] });
+const hode = (dato: number) => ({ nr: ++nr, dato, foerstGitt: [], datoer: [], spurtI: [] });
 const te = (dato: number, x: Partial<BrevFraTe> | ((nr: number) => Partial<BrevFraTe>)): Brev => {
   const h = hode(dato);
   return {
@@ -48,18 +48,11 @@ const bh = (dato: number, x: Partial<BrevFraBh>): Brev => ({
   spoer: null,
   ...x,
 });
-const v = (punkt: Punkt, brev: number, dato: number): Varsel => ({
-  punkt,
-  sted: { brev },
-  dato,
-  gjelder: 0,
-});
-const epost = (punkt: Punkt, dato: number): Varsel => ({
-  punkt,
-  sted: { dokument: 1 },
-  dato,
-  gjelder: 0,
-});
+const v = (punkt: Punkt, brev: number): Varsel => ({ punkt, sted: { brev }, gjelder: 0 });
+/** Varselet i e-posten, dokument 1. */
+const epost = (punkt: Punkt, gjelder = 0): Varsel => ({ punkt, sted: { dokument: 1 }, gjelder });
+/** Datoen totalentreprenøren oppgir for e-posten. */
+const datert = (dato: number) => ({ datoer: [{ nr: 1, dato }] });
 const post = (navn: number, oppgjoer: Oppgjoer, varsler: Varsel[]): Kravpost => ({
   navn,
   oppgjoer,
@@ -77,11 +70,11 @@ const paaberoper = (dato: number, grunn: Grunn = 'sviktEllerAnnet') =>
       paaberoper: {
         grunn,
         dato,
-        varsler: grunn === 'sviktEllerAnnet' ? [] : [v('p32_2', n, dato)],
+        varsler: grunn === 'sviktEllerAnnet' ? [] : [v('p32_2', n)],
       },
     },
   }));
-const paa = (n: number, dato: number) => [v('p33_4', n, dato), v('p33_6_1', n, dato)];
+const paa = (n: number) => [v('p33_4', n), v('p33_6_1', n)];
 
 const send = (s: Sak, ...brev: Brev[]) =>
   brev.reduce(
@@ -102,7 +95,7 @@ const FORLOEP: Record<string, () => void> = {
   '1 godkjenner alt etter en godtakelse': () => {
     let s = send(
       start(),
-      te(3, (n) => ({ vederlaget: krever(post(1, 100, [v('p34_1_2', n, 3)])) })),
+      te(3, (n) => ({ vederlaget: krever(post(1, 100, [v('p34_1_2', n)])) })),
       bh(4, { vederlaget: [ett<Oppgjoer>(60)] }),
       te(5, { vederlaget: 'godtar' }),
       bh(6, { vederlaget: [ett<Oppgjoer>(100)] })
@@ -131,7 +124,7 @@ const FORLOEP: Record<string, () => void> = {
     // En e-post er ikke et `Brev`, og `etter` tar den ikke. Utfallet er det som sto.
     const s = send(
       start(),
-      te(3, (n) => ({ fristen: krever(post(1, 20, paa(n, 3))) })),
+      te(3, (n) => ({ fristen: krever(post(1, 20, paa(n))) })),
       bh(4, { fristen: [ett<Oppgjoer>(10)] })
     );
     assert.equal(enige(s, 'fristen'), null);
@@ -139,7 +132,7 @@ const FORLOEP: Record<string, () => void> = {
   '4 innsigelse bare for overtakelsen': () => {
     let s = send(
       start(),
-      te(3, (n) => ({ fristen: krever(post(1, 14, paa(n, 3)), post(2, 5, paa(n, 3))) })),
+      te(3, (n) => ({ fristen: krever(post(1, 14, paa(n)), post(2, 5, paa(n))) })),
       bh(4, { fristen: [ett<Oppgjoer>(14, ['p33_4', 0], ['p33_6_1', 6]), ett<Oppgjoer>(5)] })
     );
     s = send(s, te(5, { fristen: 'godtar' }));
@@ -149,14 +142,15 @@ const FORLOEP: Record<string, () => void> = {
     let k = 0;
     let s = send(
       start(),
-      te(3, (n) => ((k = n), { vederlaget: krever(post(1, 100, [v('p34_1_2', n, 3)])) })),
+      te(3, (n) => ((k = n), { vederlaget: krever(post(1, 100, [v('p34_1_2', n)])) })),
       bh(4, { vederlaget: [ett<Oppgjoer>(100, ['p34_1_2', 0])] })
     );
     const foer = ut(s);
     s = send(
       s,
       te(5, {
-        vederlaget: { viserTil: [{ navn: 1, foer: v('p34_1_2', k, 3), naa: epost('p34_1_2', 1) }] },
+        vederlaget: { viserTil: [{ navn: 1, foer: v('p34_1_2', k), naa: epost('p34_1_2') }] },
+        ...datert(1),
       })
     );
     assert.deepEqual(ut(s), foer);
@@ -165,26 +159,26 @@ const FORLOEP: Record<string, () => void> = {
   '6 krever flere dager enn i svaret på forespørselen': () => {
     // 58: forespørselen gjelder varselet i e-posten, og dagene bygger på det.
     let k = 0;
-    const varselet = epost('p33_4', 1);
+    const varselet = epost('p33_4');
     const s = send(
       start(),
       bh(3, { spoer: varselet }),
-      te(5, (n) => ((k = n), { fristen: krever(post(1, 10, [varselet, v('p33_6_1', n, 5)])) })),
+      te(5, (n) => ((k = n), { fristen: krever(post(1, 10, [varselet, v('p33_6_1', n)])), ...datert(1) })),
       te(8, (n) => ({
-        fristen: krever(post(1, 14, [varselet, v('p33_6_1', k, 5), v('p33_6_1', n, 8)])),
+        fristen: krever(post(1, 14, [varselet, v('p33_6_1', k), v('p33_6_1', n)])),
       }))
     );
     // 67 B: Løsningen hindrer ikke innsigelsen, og viser når totalentreprenøren svarte og med hvor mange dager.
     send(s, bh(9, { fristen: [ett<Oppgjoer>(14, ['p33_6_1', 8])] }));
     assert.deepEqual(
-      opplysningen(s).map((x) => x.forespoersler.map((f) => [f.spurt, f.svart])),
-      [[[3, { dato: 5, dager: [{ navn: 1, dager: 10 }] }]]]
+      opplysningene(s).map((f) => [f.spurt, f.svar, f.fristene]),
+      [[3, { nr: k, dato: 5, dager: [{ navn: 1, dager: 10 }] }, [1]]]
     );
   },
   '7 byggherren angrer innsigelsen': () => {
     const s = send(
       start(),
-      te(3, (n) => ({ vederlaget: krever(post(1, 100, [v('p34_1_2', n, 3)])) })),
+      te(3, (n) => ({ vederlaget: krever(post(1, 100, [v('p34_1_2', n)])) })),
       bh(5, { vederlaget: [ett<Oppgjoer>(100, ['p34_1_2', 0])] }),
       bh(7, { vederlaget: [ett<Oppgjoer>(100)] })
     );
@@ -194,11 +188,12 @@ const FORLOEP: Record<string, () => void> = {
     let k = 0;
     const s = send(
       start(),
-      te(4, (n) => ((k = n), { fristen: krever(post(1, 14, paa(n, 4))) }))
+      te(4, (n) => ((k = n), { fristen: krever(post(1, 14, paa(n))) }))
     );
     const bytt = (dato: number) =>
       te(6, {
-        fristen: { viserTil: [{ navn: 1, foer: v('p33_4', k, 4), naa: epost('p33_4', dato) }] },
+        fristen: { viserTil: [{ navn: 1, foer: v('p33_4', k), naa: epost('p33_4') }] },
+        ...datert(dato),
       });
     send(s, bytt(4));
     avvises(s, bytt(5));
@@ -213,17 +208,16 @@ const FORLOEP: Record<string, () => void> = {
     );
     assert.deepEqual([ut(s).avsluttet, ut(s).stengt], [true, true]);
     avvises(s, paaberoper(8));
-    const iDenGamle: Varsel = { ...v('p33_4', k, 3), sted: { annenSak: k } };
     send(
       nySak(arven(s)),
       paaberoper(8),
-      te(9, (n) => ({ fristen: krever(post(1, 14, [iDenGamle, v('p33_6_1', n, 9)])) }))
+      te(9, (n) => ({ fristen: krever(post(1, 14, [v('p33_4', k), v('p33_6_1', n)])) }))
     );
   },
   '10 endringsordren gir andre dager enn sammenfallet': () => {
     const s = send(
       start(),
-      te(3, (n) => ({ fristen: krever(post(1, 20, paa(n, 3))) })),
+      te(3, (n) => ({ fristen: krever(post(1, 20, paa(n))) })),
       bh(4, { fristen: [ett<Oppgjoer>(20)] })
     );
     assert.deepEqual([enige(s, 'fristen'), ut(s).forlengelsen], [[20], []]);
@@ -232,12 +226,12 @@ const FORLOEP: Record<string, () => void> = {
     avvises(etter, te(10, { fristen: 'trekker' }));
   },
   '11 byggherren fordeler dagene på varslene (68 A)': () => {
-    const stein = { ...epost('p33_4', 1), gjelder: 1 };
-    const vinter = { ...epost('p33_4', 1), gjelder: 2 };
+    const stein = epost('p33_4', 1);
+    const vinter = epost('p33_4', 2);
     const s = send(
       start(),
       bh(10, { spoer: stein }),
-      te(15, (n) => ({ fristen: krever(post(1, 11, [stein, vinter, v('p33_6_1', n, 15)])) }))
+      te(15, (n) => ({ fristen: krever(post(1, 11, [stein, vinter, v('p33_6_1', n)])), ...datert(1) }))
     );
     const deler = (a: number, b: number): Oppgjoer => ({
       deler: [
@@ -255,39 +249,115 @@ const FORLOEP: Record<string, () => void> = {
     avvises(s, svar(deler(0, 5), 11));
     avvises(s, svar(deler(0, 3), deler(6, 5)));
   },
-  '12 forespørselen om stein rammer ikke et krav bare for vinterarbeid (VS-U149)': () => {
-    const stein = { ...epost('p33_4', 1), gjelder: 1 };
-    const vinter = { ...epost('p33_4', 1), gjelder: 2 };
-    const krav = (dato: number, varselet: Varsel) =>
-      te(dato, (n) => ({ fristen: krever(post(1, 8, [varselet, v('p33_6_1', n, dato)])) }));
-    const forSent = bh(28, {
-      fristen: [
-        { hvis: [{ innsigelse: { forSent: 'p33_6_2', bareMot: [stein] }, svar: 0 }], ellers: 8 },
+  '12 innsigelsen etter 33.6.2 når kravet bygger på et annet varsel (71 B)': () => {
+    const stein = epost('p33_4', 1);
+    const vinter = epost('p33_4', 2);
+    const krav = (dato: number, varselet: Varsel, x: Partial<BrevFraTe> = {}) =>
+      te(dato, (n) => ({ fristen: krever(post(1, 8, [varselet, v('p33_6_1', n)])), ...x }));
+    const deler = (a: number, b: number): Oppgjoer => ({
+      deler: [
+        { varsel: stein, tall: a },
+        { varsel: vinter, tall: b },
       ],
     });
+    const forSent = (ja: Oppgjoer, ellers: Oppgjoer) =>
+      bh(28, {
+        fristen: [
+          { hvis: [{ innsigelse: { forSent: 'p33_6_2', bareMot: [stein] }, svar: ja }], ellers },
+        ],
+      });
     const spurt = send(start(), bh(10, { spoer: stein }));
-    avvises(send(spurt, krav(15, vinter)), forSent);
-    // Har totalentreprenøren byttet varselet, kan byggherren fortsatt gjøre innsigelsen.
-    send(spurt, krav(15, stein), krav(16, vinter), forSent);
+    // Byggherren mener at alle dagene bygger på varselet de spurte om. Det er det samme om varselet er byttet.
+    for (const s of [
+      send(spurt, krav(15, vinter, datert(1))),
+      send(spurt, krav(15, stein, datert(1)), krav(16, vinter)),
+    ]) {
+      const svart = send(s, forSent(deler(0, 0), deler(8, 0)), te(29, { fristen: 'godtar' }));
+      assert.deepEqual(enige(svart, 'fristen'), [0]);
+      avvises(s, forSent(0, 8));
+    }
+    // Uten en forespørsel i et brev kan de ikke det.
+    avvises(send(start(), krav(15, vinter, datert(1))), forSent(deler(0, 0), deler(8, 0)));
   },
   '13 datoen for et dokument er ikke etter et krav som har bygd på det (punkt 17)': () => {
     let k = 0;
-    const stein = epost('p33_4', 1);
+    const stein = epost('p33_4');
     const s = send(
       start(),
-      te(15, (n) => ((k = n), { fristen: krever(post(1, 6, [stein, epost('p33_6_1', 1)])) })),
-      te(20, { fristen: krever(post(1, 6, [stein, v('p33_6_1', k, 15)])) }),
+      te(15, (n) => ((k = n), { fristen: krever(post(1, 6, [stein, epost('p33_6_1')])), ...datert(1) })),
+      te(20, { fristen: krever(post(1, 6, [stein, v('p33_6_1', k)])) }),
       te(21, { forholdet: 'trekker' })
     );
-    const retter = (foer: Varsel, naa: Varsel) => te(22, { fristen: { viserTil: [{ navn: 1, foer, naa }] } });
-    avvises(s, retter(epost('p33_6_1', 1), epost('p33_6_1', 19)));
-    send(s, retter(epost('p33_6_1', 1), epost('p33_6_1', 15)));
-    // Et brev har dagen det ble sendt, også i den nye saken.
-    const svaret = (dato: number): Varsel => ({ ...v('p33_6_1', k, dato), sted: { annenSak: k } });
-    const krav = (dato: number) => te(25, { fristen: krever(post(1, 6, [stein, svaret(dato)])) });
+    avvises(s, te(22, datert(19)));
+    send(s, te(22, datert(15)));
+    // Datoen følger dokumentet til den nye saken, og et nytt krav retter den ikke.
+    const krav = (x: Partial<BrevFraTe>) =>
+      te(25, { fristen: krever(post(1, 6, [stein, v('p33_6_1', k)])), ...x });
     const ny = send(nySak(arven(s)), paaberoper(24));
-    send(ny, krav(15));
-    avvises(ny, krav(1));
+    send(ny, krav({}));
+    avvises(ny, krav(datert(2)));
+  },
+  '14 avslaget av justeringen og innsigelsene (72 B)': () => {
+    const krav = (saerskilt: boolean) =>
+      send(
+        start(),
+        te(3, (n) => ({
+          vederlaget: krever({
+            ...post(1, 'justerteEnhetspriser', [v('p34_1_2', n), v('p34_3_3', n)]),
+            ...(saerskilt && {
+              saerskilt,
+              varsler: [v('p34_1_2', n), v('p34_1_3', n), v('p34_3_3', n)],
+            }),
+          }),
+        }))
+      );
+    const begrenset = (...etter: Punkt[]): Oppgjoer => ({ begrenset: 'justerteEnhetspriser', etter });
+    const avslaget = { innsigelse: 'ingenJustering' as const, svar: 0 };
+    const sen = (forSent: Punkt, svar: Oppgjoer) => ({ innsigelse: { forSent }, svar });
+    const svar = (ellers: Oppgjoer, ...hvis: Tilfeller<Oppgjoer>['hvis']) =>
+      bh(4, { vederlaget: [{ hvis, ellers }] });
+    const s = krav(false);
+    const prisene = sen('p34_3_3', begrenset('p34_3_3'));
+    const svart = send(s, svar('ikkeSagt', avslaget, prisene), te(5, { vederlaget: 'godtar' }));
+    assert.deepEqual(enige(svart, 'vederlaget'), [0]);
+    avvises(s, svar('justerteEnhetspriser', avslaget, prisene));
+    avvises(s, svar('ikkeSagt', avslaget));
+    avvises(s, svar('ikkeSagt', prisene));
+    avvises(s, svar(0, sen('p34_3_3', 0)));
+    // VS-U158: etter innsigelsen etter 34.1.2, og foran dem etter 34.1.3 og 34.3.3.
+    const alle = krav(true);
+    const utgiftene = sen('p34_1_3', begrenset('p34_1_3', 'p34_3_3'));
+    send(alle, svar('ikkeSagt', sen('p34_1_2', 0), avslaget, utgiftene, prisene));
+    avvises(alle, svar('ikkeSagt', utgiftene, avslaget, prisene));
+    avvises(alle, svar('ikkeSagt', avslaget, sen('p34_1_2', 0), prisene));
+  },
+  '15 forespørselen i et dokument vises, og gir ikke innsigelsen (VS-U156)': () => {
+    let k = 0;
+    const s = send(
+      start(),
+      te(
+        15,
+        (n) => (
+          (k = n),
+          {
+            fristen: krever(post(1, 6, paa(n))),
+            spurtI: [{ dokument: 1, varsel: v('p33_4', n) }],
+            ...datert(10),
+          }
+        )
+      )
+    );
+    assert.deepEqual(opplysningene(s), [
+      {
+        sted: { dokument: 1 },
+        spurt: 10,
+        varsel: v('p33_4', k),
+        svar: { nr: k, dato: 15, dager: [{ navn: 1, dager: 6 }] },
+        fristene: [1],
+      },
+    ]);
+    const innsigelse = { forSent: 'p33_6_2' as const, bareMot: [v('p33_4', k)] };
+    avvises(s, bh(17, { fristen: [{ hvis: [{ innsigelse, svar: 0 }], ellers: 6 }] }));
   },
 };
 for (const [navn, kjoer] of Object.entries(FORLOEP)) {
