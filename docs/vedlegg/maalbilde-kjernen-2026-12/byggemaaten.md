@@ -1,12 +1,14 @@
 # Hvordan den nye kjernen bygges
 
-25.12.2026. En vurdering, ikke et vedtak. Kjernen er målt på `0002b1c`, radene er fra [lista over særreglene](https://github.com/khjohns/endringsmeldinger/blob/claude/saerregler-3498/docs/vedlegg/saerregler-kjernen-2026-12/README.md), og prøven er [prøven av kjernen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075340008).
+25.12.2026. En vurdering, ikke et vedtak. TE er totalentreprenøren, BH er byggherren. Rettet etter [Codex om byggemåten](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077158576), med [utfallene](proeving-av-codex-formatet.md#byggemåten). Kjernen er målt på `0002b1c`, og radene er fra [registeret over særreglene](../../saerregler/README.md).
 
-**Anbefalingen: Bygg ved siden av, i en ny mappe, og flytt over én modul om gangen. Bytt samlet.** Det er en endring av å starte med en kopi av hele kjernen. En hel kopi virker bare til formatet endres. Da slutter 65 av de 101 modulene å kompilere samtidig, og kopien er like rød som dagens kjerne ville vært.
+**Anbefalingen: Bygg i en ny mappe, ett helt forløp om gangen, og bytt samlet.** Den første leveransen er en liten, ekte sak: TE oppretter, BH svarer, TE godtar, fra skjema til visning. **Den avgjør om en ny mappe er riktig.** Det er ikke prøvd ennå.
+
+Det nye fra forrige utkast er at arbeidet deles etter forløp, og ikke etter hvor koden ligger. Lag for lag kan hvert steg bli grønt uten at en eneste sak virker.
 
 ## Målingen
 
-Jeg byttet typene for kravet, svaret og stillingen i saken i en kopi, og kjørte typesjekken.
+Typene for kravet, svaret og stillingen i saken ble byttet i en kopi, og typesjekken kjørt.
 
 | | Slutter å kompilere |
 | --- | --- |
@@ -15,56 +17,84 @@ Jeg byttet typene for kravet, svaret og stillingen i saken i en kopi, og kjørte
 | Filer i visningen | 49, og 36 testfiler |
 | Filer i serveren | 1, og 2 testfiler |
 
-Det er et minstetall, for en regel kan være feil selv om den kompilerer. Med radene i lista blir det slik:
+Det er et minstetall, for en regel kan være feil selv om den kompilerer. **For serveren sier tallet lite:** Arbeidet der er å finne sakene som bruker et varsel, låse dem, og lagre nye hendelser og henvisninger. Det gir ingen typefeil.
 
 <!-- sammendraget -->
 
 | | Moduler | Linjer | Rader som er like | Rader som endres | Rader som faller |
 | --- | --- | --- | --- | --- | --- |
-| **Kopieres uendret** | 15 | 1 389 | 26 | 0 | 0 |
-| **Kopieres og endres** | 67 | 29 760 | 652 | 374 | 224 |
+| **Kopieres uendret** | 14 | 1 284 | 26 | 0 | 0 |
+| **Kopieres og endres** | 68 | 29 865 | 648 | 378 | 224 |
 | **Skrives på nytt** | 19 | 5 732 | 54 | 95 | 53 |
-| **Til sammen** | 101 | 36 881 | 732 | 469 | 277 |
+| **Til sammen** | 101 | 36 881 | 728 | 473 | 277 |
 
 <!-- /sammendraget -->
 
 - **En rad er talt i den første modulen den står i.** «Faller» i en modul som kopieres, er regler som slettes der.
 - **89 % av reglene som er like, står i moduler som likevel må endres.** De må flyttes med omhu, og ikke skrives på nytt.
-- **Bare 4 % av linjene kan kopieres uendret.** «Start med en kopi» betyr altså «endre nesten alt, med den gamle teksten foran seg».
+- **Bare 3 % av linjene kan kopieres uendret,** og også de leses. `kommandoer/standpunkter.ts` hadde ingen rader og ingen typefeil, men lar BH svare på et varsel alene i tilfeller VS-U146 punkt 16 ikke tillater.
 
 ## Måtene
 
-| | A. Alt skrives på nytt | B. Hele kjernen kopieres først | **C. Modul for modul i en ny mappe (anbefalt)** | D. Dagens kjerne endres der den står | E. Som D, på en egen gren |
+| | Alt skrives på nytt | Hele kjernen kopieres først | **Hele forløp i en ny mappe (anbefalt)** | Dagens kjerne endres på `main` | **Integrasjonsgren (alternativet)** |
 | --- | --- | --- | --- | --- | --- |
-| **De 732 reglene i kjernen som er like** | Må skrives igjen. 294 av alle radene har ingen test som sier fra | Følger med | Følger med når modulen flyttes | Følger med | Følger med |
-| **CI underveis** | Grønn | Kopien er rød fra formatet er byttet til alt er rettet | Grønn i hvert steg, for bare det som er flyttet, er der | `main` er rød, eller hver PR må ha begge formene. Prøven målte 653 røde tester for dokumentene og 45 filer for svaret | Rød i hele perioden. Nye feil vises ikke |
-| **Hvor feilen vises** | Ved byttet | Ved byttet | I steget, mot modellen, lista og de samme forløpene | I hver PR | Ved flettingen |
-| **Rettinger to steder** | Alle | Alle | Bare i moduler som er flyttet | Ingen | Git fletter, med konflikter |
-| **Kan stoppes underveis** | Ja, men alt er bortkastet | Som A | Som A | Ja. Det som er gjort, virker | Som A |
+| **Reglene som er like** | Må skrives igjen, også de 239 i kjernen uten test | Følger med | Følger med når modulen flyttes | Følger med | Følger med |
+| **CI underveis** | Grønn | Rød fra formatet er byttet til alt er rettet | Grønn for hvert forløp | Rød, eller begge formene i hver PR | Grønn for hvert forløp. Det som ikke er bygget, avvises |
+| **Ekte server og skjemaer** | Ved byttet | Ved byttet | Fra første forløp, i en egen testbygging | Ja | Ja, uten eget oppsett |
+| **Rettinger to steder** | Alle | Alle | I det som er flyttet | Ingen | Git fletter, med konflikter |
+| **Dagens løsning kan vises** | Ja | Ja | Ja | Nei | Ja, fra `main` |
 
-**A faller** på de 732 reglene. **B faller** på målingen. **E faller** fordi ingen kan se om et steg er riktig når alt er rødt.
+**Det sterkeste argumentet mot en ny mappe:** Det som må være med for at én sak skal virke, kan bli så mye at vi nærmer oss en hel kopi. Leseren, utledningen og skrivingen kjenner alle tre sporene. Prøven med 593 av 596 grønne tester var nettopp en hel kopi, og en del av kjernen alene er ikke prøvd.
 
-**C mot D er det egentlige valget.** I D får dere forbedringene etter hvert. Men formatet kan ikke byttes i deler uten å lagre begge formene i mellomtiden, og vedtakene om varslene, svaret og dokumentene henger sammen.
+## Hva den første hele saken avgjør
 
-**Det sterkeste argumentet mot C:** Nesten alt må endres uansett, så gevinsten ved en egen mappe er bare grønn CI. Prisen er to kjerner i hele perioden, og ingen ser resultatet i den ekte saksruta før byttet. Vi anbefaler C likevel, fordi grønn CI er det som viser at en regel ikke er borte. For å dempe prisen vises den nye kjernen i demoruta fra steg 4.
+Valget tas når forløpet virker i testbyggingen, før steg 2 starter.
 
-## To kjerner side om side
+| Hva vi ser | Valget |
+| --- | --- |
+| Testbyggingen bruker de samme filene i `server/` og `src/` som dagens løsning. Bare importen av kjernen er ulik | Behold den nye mappa |
+| Filer i `server/` eller `src/` må kopieres for å virke med begge kjernene | Bytt til integrasjonsgrenen: Kjernen endres der den står, på en egen gren, med grønn CI for hvert forløp |
 
-Prøvd: Jeg kopierte `kjerne/` til `nykjerne/` og kjørte arkitekturtesten i kopien. 593 av 596 tester ble grønne uten endringer. De tre røde har mappenavnet i den forventede teksten. Kjernen har ingen importer gjennom `#kjerne`, så kopien leser aldri den gamle.
+Økta som bygger steg 1, lister filene den måtte kopiere, og hvor mange moduler i kjernen forløpet trakk med seg. Det som er bygget, brukes videre uansett valg.
+
+## Testbyggingen
+
+Den vanlige løsningen bygges en gang til, med den nye kjernen og en egen testbase. Slik prøves den ekte saksruta fra første steg, med innlogging, base og levering.
 
 | Hva | Hvordan |
 | --- | --- |
-| **Mappa** | `nykjerne/`, med samme mapper som i dag. Den har ikke en modul før den er flyttet. Verken `kjerne/` eller `nykjerne/` importerer den andre |
-| **Importene** | `#nykjerne/*` ved siden av `#kjerne/*` i `package.json`. Bare demoruta og testene leser den nye før byttet |
-| **Flyttingen** | To commits i hver PR: først kopien uten endringer, så endringene. Da viser reviewet hva som er endret, også når modulen er lang |
-| **Arkitekturtesten og `LESBART`** | Følger med i `nykjerne/tester/`. Radene i `LESBART` flyttes med modulen som leser feltet. De 6 400 linjene kopieres ikke samlet |
-| **Feilinnføringene** | En feilinnføring flyttes med modulen den endrer. Faller regelen, sier lista hvorfor. En telling i CI viser hvor mange av de 1 254 som gjenstår |
-| **CI** | `nykjerne/` legges til i typesjekken, `vite.config.ts`, `eslint.config.js`, feilinnføringene og de seks skriptene i `docs/verktoy/` som leser kjernen |
-| **Versjonene** | Regelversjonsvakten gjelder `kjerne/` til byttet. Da økes begge versjonene én gang |
-| **De faste journalene** | `nykjerne/` får sitt eget sett, laget av de samme handlingene |
-| **Vakten for flyttede moduler** | En fil i `nykjerne/` sier for hver av de 101 modulene om den står for tur, er flyttet eller faller. Endres en modul i `kjerne/` som er flyttet, må PR-en også endre den nye, eller si hvorfor ikke. De 15 som er uendret, må være like i begge |
-| **Rettinger** | Kjernen har fått om lag tre PR-er per dag de siste to dagene. Fra steg 1 rettes `kjerne/` bare når demoen eller en prøve stopper. Resten tas i steget som flytter modulen |
-| **Byttet** | `kjerne/` slettes, `nykjerne/` får navnet, og `#nykjerne` blir `#kjerne` i visningen og serveren, i én PR |
+| **Kjernen** | `#kjerne` peker på den nye mappa når løsningen bygges med en egen betingelse i `imports` i `package.json`. Hver bygging har én kjerne. Verken `kjerne/` eller `nykjerne/` importerer den andre |
+| **Basen** | En egen testbase, bygget fra de samme filene i `database/`. En migrasjon den nye kjernen trenger, må også virke med dagens |
+| **Det som ikke er bygget** | Avvises med en egen kode, og skjemaet tilbyr det ikke |
+| **Kjøringen** | `saksrute.ts` får en bryter for hvilken bygging den bruker. Forløpet i hvert steg kjøres der, med skjermbilder |
+
+**Mekanismen er ikke prøvd.** Det er det første steg 1 gjør.
+
+## I den nye mappa
+
+| Hva | Hvordan |
+| --- | --- |
+| **Flyttingen** | To commits i hver PR: først modulene uten endringer, så endringene. Da viser reviewet hva som er endret |
+| **Arkitekturtesten og `LESBART`** | Følger med i `nykjerne/tester/`. Kontrollene må virke mens kjernen er ufullstendig. Radene i `LESBART` flyttes med modulen som leser feltet |
+| **Feilinnføringene** | En feilinnføring flyttes med modulen den endrer. Faller regelen, sier registeret hvorfor |
+| **CI** | `nykjerne/` legges til i typesjekken, `vite.config.ts`, `eslint.config.js`, feilinnføringene og skriptene i `docs/verktoy/` som leser kjernen |
+| **Registrene i dokumentasjonen** | `handlinger.toml`, `kjernehendelser.toml`, `relasjoner.toml` og `regler.json` følger hver PR |
+| **Vakten for flyttede moduler** | En fil i `nykjerne/` sier for hver modul om den står for tur, er flyttet eller faller. Endres en flyttet modul i `kjerne/`, må PR-en også endre den nye, eller si hvorfor ikke |
+| **Rettinger** | Fra steg 1 rettes `kjerne/` bare når demoen eller en prøve stopper |
+| **Byttet** | `kjerne/` slettes og `nykjerne/` får navnet, i én PR. Basen lages på nytt |
+
+## En regel kan trenge flere prøver
+
+Registeret sier i dag at en regel er bygget når testene i `bygget` finnes. En regel kan være riktig i kjernen og likevel mangle i serveren eller brevet.
+
+**Den minste endringen er et valgfritt felt på raden:**
+
+```toml
+proeves = ["kjernen", "lagringen", "brevet", "visningen"]
+bygget = { kjernen = ["…"], lagringen = ["…"], brevet = ["…"], visningen = ["…"] }
+```
+
+Står `proeves` der, er raden bygget når hvert av navnene har en test som finnes. Uten feltet virker registeret som i dag. Endringen er i `docs/verktoy/saerregler.py` og README, og hører til steg 0. Feltet settes på de fem eksemplene i [byggestegene](byggestegene.md#fem-regler-som-kan-gå-tapt) og på radene som er prøvd i flere lag i dag.
 
 ## Modulene
 
@@ -110,7 +140,7 @@ Prøvd: Jeg kopierte `kjerne/` til `nykjerne/` og kjørte arkitekturtesten i kop
 | `kommandoer/poster.ts` | 486 | Kopieres og endres | 26 | 3 | 0 | 0 |
 | `kommandoer/rettingen.ts` | 66 | Skrives på nytt | 0 | 2 | 0 | 2 |
 | `kommandoer/skriving.ts` | 1505 | Kopieres og endres | 43 | 22 | 16 | 28 |
-| `kommandoer/standpunkter.ts` | 105 | Kopieres uendret | 0 | 0 | 0 | 0 |
+| `kommandoer/standpunkter.ts` | 105 | Kopieres og endres | 0 | 0 | 0 | 0 |
 | `kommandoer/utkastlag.ts` | 185 | Kopieres og endres | 2 | 4 | 3 | 5 |
 | `kommandoer/vedlegg.ts` | 101 | Kopieres og endres | 1 | 1 | 7 | 4 |
 | `regler/akseptfrist.ts` | 43 | Kopieres og endres | 3 | 1 | 0 | 0 |
@@ -122,11 +152,11 @@ Prøvd: Jeg kopierte `kjerne/` til `nykjerne/` og kjørte arkitekturtesten i kop
 | `regler/regelsett.ts` | 38 | Kopieres uendret | 1 | 0 | 0 | 0 |
 | `regler/svarkontroll.ts` | 91 | Kopieres og endres | 3 | 1 | 2 | 0 |
 | `regler/typer.ts` | 46 | Kopieres uendret | 1 | 0 | 0 | 0 |
-| `regler/vederlag.ts` | 831 | Kopieres og endres | 27 | 10 | 5 | 0 |
+| `regler/vederlag.ts` | 831 | Kopieres og endres | 25 | 12 | 5 | 0 |
 | `sakstyper/register.ts` | 45 | Kopieres og endres | 2 | 2 | 0 | 0 |
 | `spor/forhold/format.ts` | 195 | Skrives på nytt | 2 | 3 | 0 | 8 |
 | `spor/forhold/frysing.ts` | 160 | Kopieres og endres | 3 | 2 | 1 | 10 |
-| `spor/forhold/kommando.ts` | 451 | Kopieres og endres | 14 | 7 | 9 | 6 |
+| `spor/forhold/kommando.ts` | 451 | Kopieres og endres | 13 | 8 | 9 | 6 |
 | `spor/forhold/ordlyd.ts` | 219 | Kopieres uendret | 1 | 0 | 0 | 0 |
 | `spor/forhold/tekst.ts` | 636 | Kopieres og endres | 8 | 7 | 2 | 18 |
 | `spor/forhold/utledning.ts` | 285 | Kopieres og endres | 8 | 4 | 6 | 21 |
@@ -142,7 +172,7 @@ Prøvd: Jeg kopierte `kjerne/` til `nykjerne/` og kjørte arkitekturtesten i kop
 | `spor/poster/kommando.ts` | 72 | Kopieres uendret | 0 | 0 | 0 | 0 |
 | `spor/poster/utledning.ts` | 146 | Kopieres og endres | 5 | 1 | 1 | 0 |
 | `spor/vederlag/format.ts` | 965 | Skrives på nytt | 11 | 7 | 0 | 101 |
-| `spor/vederlag/frysing.ts` | 819 | Kopieres og endres | 22 | 11 | 3 | 56 |
+| `spor/vederlag/frysing.ts` | 819 | Kopieres og endres | 21 | 12 | 3 | 56 |
 | `spor/vederlag/kommando.ts` | 2007 | Kopieres og endres | 23 | 25 | 10 | 90 |
 | `spor/vederlag/ordlyd.ts` | 416 | Kopieres og endres | 4 | 3 | 0 | 3 |
 | `spor/vederlag/tekst.ts` | 1582 | Kopieres og endres | 30 | 17 | 7 | 116 |
@@ -180,6 +210,7 @@ Prøvd: Jeg kopierte `kjerne/` til `nykjerne/` og kjørte arkitekturtesten i kop
 
 ## Ikke kontrollert
 
-- C er ikke prøvd med en ekte flytting. Prøven av kjernen skrev alt på nytt, for en del av reglene.
+- Ingen av måtene er prøvd med en ekte flytting. Prøven av kjernen skrev alt på nytt, for en del av reglene.
+- Testbyggingen er ikke prøvd. Om betingelsen i `package.json` virker for både serveren, visningen og testene, er ikke undersøkt.
 - Typebyttet i målingen er grovt og ikke det ferdige formatet.
-- Størrelsen på arbeidet i visningen er bare målt i typefeil.
+- Arbeidet i serveren og visningen er ikke målt, bare typefeilene.

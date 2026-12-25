@@ -7,7 +7,7 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | [kartleggingen.md](kartleggingen.md) | Hva som faller, endres, mangler og står, samlet etter tema, feilene i dagens kjerne som ikke kommer av vedtakene, og spørsmålene om reglene |
 | **[kortversjon.md](kortversjon.md)** | **Målbildet for oppdragsgiver, på to sider** |
 | [maalbildet.md](maalbildet.md) | Grunnlaget: roten, prøvene, ti forløp og hvordan delene henger sammen |
-| [byggemaaten.md](byggemaaten.md) | Fem måter å bygge på, målingen, to kjerner side om side, og hver modul |
+| [byggemaaten.md](byggemaaten.md) | Måtene å bygge på, hva den første hele saken avgjør, testbyggingen, og hver modul |
 | [byggestegene.md](byggestegene.md) og [stegene-radene.md](stegene-radene.md) | Stegene som utkast til issues, issuene som finnes, og radene hvert steg dekker |
 | [skjemaene-som-maa-skisseres.md](skjemaene-som-maa-skisseres.md) | Det skissene må svare på |
 | [spoersmaal-til-oppdragsgiver.md](spoersmaal-til-oppdragsgiver.md) | Spørsmålet som er klart, og det som ikke stilles |

@@ -2,7 +2,7 @@
 
 25.12.2026, til #3498. TE er totalentreprenøren, BH er byggherren. Funnene er [formatet](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077180988) og [byggemåten](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077158576), etter [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077191096).
 
-**Rettelsene er ført inn** i typene, kontrollen, forløpene og [formatet.md](formatet.md), og kjørt (se «Prøvd som typer» i formatet). 71–73 er lest i #3515 (`da5c4ad`): VS-U157, VS-U158 og OV-U153.
+**Rettelsene er ført inn** i typene, kontrollen, forløpene og [formatet.md](formatet.md), og kjørt (se «Prøvd som typer» i formatet). Byggemåten er rettet i [byggemaaten.md](byggemaaten.md), [byggestegene.md](byggestegene.md) og [kortversjon.md](kortversjon.md). Der de sier noe annet enn utfallene under, gjelder de. 71–73 er lest i #3515 (`da5c4ad`): VS-U157, VS-U158 og OV-U153.
 
 «Rettes» er en endring i typen. «Kontroll» er en endring i `formatkontroll.ts`, uten et nytt felt. «Feil» er et funn som ikke stemmer.
 
@@ -138,4 +138,4 @@ En `git revert` tar bare tilbake koden, ikke journalen, leveringsoppdragene elle
 
 ## Ikke kontrollert
 
-NS 8407 er ikke lest for disse utfallene, og svarregisteret er bare søkt i for spørsmålet over. De andre vedtakene Codex viser til, er lest i vedtaksteksten, men OV-U89 og MM-U59 bare i utdrag. Radene er ikke fordelt på de ti stegene.
+NS 8407 er ikke lest for disse utfallene, og svarregisteret er bare søkt i for spørsmålet over. De andre vedtakene Codex viser til, er lest i vedtaksteksten, men OV-U89 og MM-U59 bare i utdrag. Radene er fordelt på stegene av et skript, og ikke lest rad for rad.

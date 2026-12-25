@@ -1,18 +1,16 @@
-"""Regner ut tabellene i ../byggemaaten.md og ../stegene-radene.md av lista over særreglene.
+"""Regner ut tabellene i ../byggemaaten.md og ../stegene-radene.md av registeret over særreglene (docs/saerregler/).
 
-Kjør: python3 moduler.py [--skriv]. Lista leses fra grenen claude/saerregler-3498 (hentes først).
+Kjør: python3 moduler.py [--skriv].
 """
 import collections
 import re
-import subprocess
 import sys
 import tomllib
 from pathlib import Path
 
 HER = Path(__file__).parent
 REPO = HER.parents[3]
-GREN = 'origin/claude/saerregler-3498'
-MAPPE = 'docs/vedlegg/saerregler-kjernen-2026-12/regler'
+MAPPE = REPO / 'docs/saerregler/regler'
 
 # Modulene som slutter å kompilere når typene i formatet og stillingen i saken byttes (tsc i en kopi, 25.12).
 # Tallet er typefeil. En modul som ikke står her, kompilerer uendret.
@@ -33,12 +31,7 @@ SKRIVES = {
 
 
 def regler():
-    filer = subprocess.run(['git', 'ls-tree', '--name-only', GREN, MAPPE + '/'], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
-    ut = []
-    for fil in filer:
-        tekst = subprocess.run(['git', 'show', f'{GREN}:{fil}'], cwd=REPO, capture_output=True, text=True, check=True).stdout
-        ut += [dict(r, liste=Path(fil).stem) for r in tomllib.loads(tekst)['regel']]
-    return ut
+    return [dict(r, liste=fil.stem) for fil in sorted(MAPPE.glob('*.toml')) for r in tomllib.loads(fil.read_text())['regel']]
 
 
 def utfallet(r):
@@ -48,45 +41,47 @@ def utfallet(r):
 
 
 def modulen(r):
-    return next((s.split(':')[0].removeprefix('kjerne/') for s in r['sted'] if s.startswith('kjerne/')), None)
+    return next((s.split(':')[0].removeprefix('kjerne/') for s in r.get('sted', []) if s.startswith('kjerne/')), None)
 
 
+SERVEREN = ('SR', 'SL', 'D1', 'D2')
 STEG = {
-    1: 'Formatet og utfallet', 2: 'Rammen for brevene', 3: 'Forholdet', 4: 'Vederlaget', 5: 'Fristen',
-    6: 'Dokumentene, datoene og den nye saken', 7: 'Endringsordren og bestridelsen',
-    8: 'Visningen, sakslisten og rapporten', 9: 'Serveren og basen', 10: 'Skjemaene',
-    0: 'Utenfor (forseringen og godkjenningen)',
+    1: 'Den første hele saken', 2: 'Dokumentene, datoene og den avsluttede saken', 3: 'Vederlaget', 4: 'Fristen', 5: 'Flere saker',
+    6: 'Endringsordren, fristdatoen og fullmakten', 7: 'Endringsordren på papir', 8: 'Bestridelsen, fradragene og rapporten',
+    -1: 'Serveren og basen, uten endring', 0: 'Utenfor (forseringen og godkjenningen)',
 }
-ETTER_LISTE = {'FH': 3, 'KO': 2, 'SK': 2, 'TK': 2, 'VK': 4, 'VT': 4, 'FT': 5, 'LF': 1, 'UT': 1, 'EB': 7, 'SR': 9, 'SL': 9, 'D1': 9, 'D2': 9}
-ETTER_TEMA = {
-    'journalen og formatet': 1, 'oppgjørsformene og kravpostene': 4, 'dokumenter, innlegg og vedlegg': 6,
-    'datoene og rettingen av dem': 6, 'bestridelse og fradrag': 7, 'endringsordren og flere saker': 7,
-    'fristdatoen og fullmakten': 7, 'rapporten, sakslisten og visningen': 8, 'forholdslista': 8,
-    'skjemaene og hva som tilbys': 10, 'forsering': 0,
-}
-ETTER_MODUL = [
-    (r'^kjerne/spor/vederlag/', 4), (r'^kjerne/regler/vederlag', 4), (r'^kjerne/spor/frist/', 5), (r'^kjerne/regler/frist', 5),
-    (r'^kjerne/spor/forhold/', 3), (r'^kjerne/regler/forhold', 3),
-    (r'^kjerne/utledning/(registreringen|rettingen|varselsdatoene|dagene)', 6), (r'^kjerne/kommandoer/(vedlegg|rettingen)', 6),
-    (r'^kjerne/(utledning/(visning|rapport|telling|kjedene|slikdenvises)|spor/\w+/visning)', 8),
-    (r'^kjerne/(kommandoer|utledning)/(endringsordre|bestridelse|bestridelsen|oppgjoeret|poster)', 7),
+# Det første som passer, gjelder: temaet i registeret, modulen regelen står i, delen av registeret, og til slutt ordene i den.
+TEMAET = [
+    ('papirordre', 7), ('bestridelse og fradrag', 8), ('endringsordren og flere saker', 6), ('fristdatoen og fullmakten', 6), ('fullmakt', 6),
+    ('rapporten, sakslisten og visningen', 8), ('forholdslista', 8), ('flere saker', 5), ('dokumenter, innlegg og vedlegg', 2),
+    ('datoene og rettingen av dem', 2), ('oppgjørsformene og kravpostene', 3),
+]
+MODULEN = [
+    (r'(spor|regler)/vederlag', 3), (r'(spor|regler)/frist', 4), (r'(spor|regler)/forhold', 1),
+    (r'utledning/(registreringen|rettingen|varselsdatoene|dagene)|kommandoer/(vedlegg|rettingen)', 2),
+    (r'(kommandoer|utledning|innganger)/(endringsordre|poster)', 6), (r'(bestridelse|oppgjoeret)', 8), (r'utledning/(rapport|telling|kjedene)', 8),
+]
+DELEN = {'VK': 3, 'VT': 3, 'FT': 4, 'EB': 6, 'FH': 1}
+ORDENE = [
+    (r'papir', 7), (r'bestrid|fradrag', 8), (r'endringsordre', 6), (r'annen sak|andre saker|flere saker|to saker|den nye saken', 5),
+    (r'vederlag|beløp|krone| kr\b|enhetspris|regningsarbeid|oppgjørsform|kravpost|34\.', 3),
+    (r'fristforleng|fristen for|\bdager\b|forespørsel|33\.', 4),
+    (r'dokument|registrert (brev|korr|krav|svar|varsel)|vedlegg|innlegg|\bfil\b|filen|rettet|retting|utenfor løsningen', 2),
 ]
 
 
 def steget(r):
-    """Temaet i lista går foran, så modulen regelen står i, og til slutt hvilken del av lista den er fra."""
-    if r['liste'] not in ('SR', 'SL', 'D1', 'D2'):
-        if r.get('mangler') in ETTER_TEMA:
-            return ETTER_TEMA[r['mangler']]
-        if 'forsering' in r.get('tema', []):
-            return 0
-        if r['liste'] in ('KO', 'SK', 'UT', 'TK', 'LF'):
-            for monster, steg in ETTER_MODUL:
-                if re.match(monster, r['sted'][0] if r['sted'] else ''):
-                    return steg
-    elif {'forsering', 'godkjenning'} & set(r.get('tema', [])):
+    """Steget der regelen først kan prøves i et forløp."""
+    tema = set(r.get('tema', []))
+    if 'forsering' in tema or ('godkjenning' in tema and r['liste'] in SERVEREN):
         return 0
-    return ETTER_LISTE[r['liste']]
+    if r['liste'] in SERVEREN and r['utfall'] == 'med videre' and not r.get('endring'):
+        return -1
+    sted = (r.get('sted') or [''])[0]
+    return next((s for t, s in TEMAET if t in tema), None) \
+        or next((s for m, s in MODULEN if re.search(m, sted)), None) \
+        or DELEN.get(r['liste']) \
+        or next((s for m, s in ORDENE if re.search(m, r['regel'], re.I)), 1)
 
 
 def omraader(ider):
@@ -120,6 +115,8 @@ def main():
             klasse[f] = 'Kopieres og endres'
         else:
             klasse[f] = 'Kopieres uendret'
+    # Uten rader og typefeil, men svarer på varselet alene, som VS-U146 punkt 16 begrenser.
+    klasse['kommandoer/standpunkter.ts'] = 'Kopieres og endres'
     linjer = {f: len((REPO / 'kjerne' / f).read_text().splitlines()) for f in filer}
     sam = ['| | Moduler | Linjer | Rader som er like | Rader som endres | Rader som faller |', '| --- | --- | --- | --- | --- | --- |']
     for k in ('Kopieres uendret', 'Kopieres og endres', 'Skrives på nytt'):
@@ -137,16 +134,17 @@ def main():
         ider[s].append(r['id'])
         tall[s][utfallet(r)] += 1
         tall[s]['mangler'] += r.get('dekning') in ('mangler', 'delvis')
-    steg = ['| Steget | Rader | Like | Endres | Faller | Spørsmål | Mangler eller delvis i modellen og prøven |', '| --- | --- | --- | --- | --- | --- | --- |']
-    steg += [f"| {s or '–'}. {STEG[s]} | {len(ider[s])} | {tall[s]['likt']} | {tall[s]['endres']} | {tall[s]['faller']} | {tall[s]['spørsmål']} | {tall[s]['mangler']} |".replace('–. ', '') for s in STEG]
+        tall[s]['uten test'] += r['utfall'] != 'faller' and not r.get('tester') and not any(x.startswith('M:') for x in r.get('dekker', []))
+    steg = ['| Steget | Rader | Like | Endres | Faller | Spørsmål | Mangler eller delvis i modellen og prøven | Uten test |', '| --- | --- | --- | --- | --- | --- | --- | --- |']
+    steg += [f"| {s if s > 0 else '–'}. {STEG[s]} | {len(ider[s])} | {tall[s]['likt']} | {tall[s]['endres']} | {tall[s]['faller']} | {tall[s]['spørsmål']} | {tall[s]['mangler']} | {tall[s]['uten test']} |".replace('–. ', '') for s in STEG]
     t = sum(tall.values(), collections.Counter())
-    steg.append(f"| **Til sammen** | {len(rader)} | {t['likt']} | {t['endres']} | {t['faller']} | {t['spørsmål']} | {t['mangler']} |")
+    steg.append(f"| **Til sammen** | {len(rader)} | {t['likt']} | {t['endres']} | {t['faller']} | {t['spørsmål']} | {t['mangler']} | {t['uten test']} |")
     assert sum(map(len, ider.values())) == len(rader) == len({i for v in ider.values() for i in v})
     print('\n'.join(sam + [''] + steg))
     if '--skriv' in sys.argv:
         for fil, merke, nytt in (
             ('byggemaaten.md', 'sammendraget', sam), ('byggemaaten.md', 'modulene', tab), ('stegene-radene.md', 'stegene', steg),
-            ('stegene-radene.md', 'radene', [f'### {f"Steg {s}: " if s else ""}{STEG[s]} ({len(ider[s])})\n\n{omraader(ider[s])}\n' for s in STEG]),
+            ('stegene-radene.md', 'radene', [f'### {f"Steg {s}: " if s > 0 else ""}{STEG[s]} ({len(ider[s])})\n\n{omraader(ider[s])}\n' for s in STEG]),
         ):
             sti = HER.parent / fil
             tekst = sti.read_text()

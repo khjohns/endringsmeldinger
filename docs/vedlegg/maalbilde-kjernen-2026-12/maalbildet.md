@@ -63,7 +63,7 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 | Dokumentet som egen hendelsestype, eller samme type med et felt | Egen type | Ellers holder det å glemme ett sted. Prisen er en endring i `koe_api.skriv_hendelse` ([formatet](formatet.md#dokumentet-som-egen-art)) |
 | Lean i CI, eller ferdige forløp i repoet | Ferdige forløp lages av Lean når modellen endres, og CI kjører dem. En nattlig jobb lager nye, tilfeldige | Lean er 1,4 GB utpakket, og forløpene kjører på sekunder uten |
 | Rette feilene i dagens kjerne først | Nei | Se [issuene i byggestegene](byggestegene.md#issuene-som-finnes) |
-| Hvor entydigheten prøves | For hvert spor, i steg 3–5 | To ulike utfall skal aldri få det samme brevet. Lesingen med språkmodeller kjøres bare ved ny ordlyd, og ikke i CI |
+| Hvor entydigheten prøves | For hvert spor, i steg 1, 3 og 4 | To ulike utfall skal aldri få det samme brevet. Lesingen med språkmodeller kjøres bare ved ny ordlyd, og ikke i CI |
 | Navnene i formatet | Godkjennes før steg 1, fra [lista](formatet.md#navnene) | De blir lagrede kontrakter |
 
 ## Ikke kontrollert
