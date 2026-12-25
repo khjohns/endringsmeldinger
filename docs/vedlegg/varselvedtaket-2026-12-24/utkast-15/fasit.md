@@ -45,6 +45,20 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 | F77 | a) Ja. b) De gjør innsigelse om at varselet mangler | L5. Regelen om sideentreprenøren (K4) er ikke tatt med |
 | F78 | 20.10 | L7, S35 |
 
+## Lagt til etter den første runden
+
+Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807) («Å1»–«Å10»). N24 og F73 forutsetter svar A på spørsmål 44 og 43.
+
+| ID | Fasit | Kilde |
+| --- | --- | --- |
+| N19 | a) Uendret: 300 av 500. b) Ja | Å1, KA-U88 punkt 6 |
+| N20 | 0 hvis varselet etter 33.4 kom for sent, 6 hvis bare dagene kom for sent, og ellers de dagene BH godkjenner | Å2, VS-U88 punkt 1 og 16 |
+| N21 | Ja. At varselet mangler for P2, med det de godkjenner hvis innsigelsen fører fram, og ellers | Å3, VS-U134 |
+| N22 | Ja. 3.10 | Å8, S33 |
+| N23 | a) Nei, ikke før BH sender den som brev. b) Ja. c) Nei. Partene | Å9, L1, VS-U88 punkt 6 |
+| N24 | Påberopelsen som brev. Den viser til e-posten som varselet, med datoen | Spørsmål 44 A, L1, L5 |
+| N25 | TE, i et kort brev. Utfallet er uendret til BH svarer på nytt | Å7, MM-U63, L9 |
+
 ## Forløpene fra utkast 14 som ikke er med
 
 | Forløpene | Grunnen |
