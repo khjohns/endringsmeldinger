@@ -25,27 +25,30 @@ etter [vedtaksskillen](../vedtak/SKILL.md).
 
 ## Trinnene
 
-1. **Samle symptomene.** List spørsmålene, unntakene og issuene om temaet. Vent med å
+1. **Finn det som finnes fra før:** det grunnleggende oppdragsgiver har sagt, tidligere
+   tegninger og fasiten. Gi øktene svarene ordrett med spørsmålet, ikke et sammendrag
+   (#3462).
+2. **Samle symptomene.** List spørsmålene, unntakene og issuene om temaet. Vent med å
    stille dem, og si til oppdragsgiver hvilke som venter. Arbeid som ikke berøres, fortsetter.
-2. **Finn roten.** Les hvordan begrepet er sagt i kontrakten, i vedtakene og i koden, hver
+3. **Finn roten.** Les hvordan begrepet er sagt i kontrakten, i vedtakene og i koden, hver
    for seg. Hva har partene sagt, og hva har løsningen utledet? Se om årsaken er modellen,
    eller om spørsmålene er valg kontrakten uansett lar stå åpne.
-3. **Løft spørsmålet ett nivå.** «Lukker en eldre aksept saken?» ble til «Hva betyr det at en
+4. **Løft spørsmålet ett nivå.** «Lukker en eldre aksept saken?» ble til «Hva betyr det at en
    sak er lukket?». Bruk spørsmålene under.
-4. **Sett opp minst tre modeller:** dagens, én der begrepet eller sperren ikke finnes, og én
+5. **Sett opp minst tre modeller:** dagens, én der begrepet eller sperren ikke finnes, og én
    til. Beskriv hver med én setning.
-5. **Prøv modellene mot 8–10 forløp** med datoer og beløp. Ta med en part som angrer, en
+6. **Prøv modellene mot 8–10 forløp** med datoer og beløp. Ta med en part som angrer, en
    feil, noe som legges til i ettertid, samme dag, og et forsøk på å omgå en frist. Si hva
    hver part tjener, taper og ser.
-6. **La noen uten forkunnskap prøve den.** En annen modell gjennom
+7. **La noen uten forkunnskap prøve den.** En annen modell gjennom
    [verktøyøkta](../verktoyokt/SKILL.md) får spørsmålet og modellene, men ikke anbefalingen.
    Flere lesere er [ulike språkmodeller](../vedtak/kontroller.md).
    En kort dobbeltsjekk er ofte nok. Bruk full sparring når valget er dyrt å endre. Hviler
    svaret på NS 8407, kontrolleres ordlyden for seg. Funnene er påstander til de er
    kontrollert mot kilden.
-7. **Snevre inn.** Vedta bare det som er nytt, og vis til vedtakene som står. En generell
+8. **Snevre inn.** Vedta bare det som er nytt, og vis til vedtakene som står. En generell
    regel som gjentar andre vedtak, får moteksempler fra dem.
-8. **Legg det fram kort:** anbefalingen, et eksempel, det sterkeste argumentet mot, hva det
+9. **Legg det fram kort:** anbefalingen, et eksempel, det sterkeste argumentet mot, hva det
    koster hver part, hvilke spørsmål som faller bort, og hvilke tidligere svar det endrer.
    Tabellene ligger i issuet. Si hva som ikke er kontrollert.
 

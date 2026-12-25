@@ -14,5 +14,5 @@ Del av [orkestreringsskillen](SKILL.md). Leses når en økt opprettes med `creat
   vedtak eller tilgang (#439). Modellen og innsatsen settes i `create_session`.
 - **Merge-økta** ([merge-okt.md](merge-okt.md)) går på Sonnet med innsats `high`
   (oppdragsgiver 24.12, #1065).
-- **Verktøyøkta** ([verktøyøkt-skillen](../verktoyokt/SKILL.md)) går på Haiku med innsats
-  `high`. Den kjører Codex og Gemini og vurderer ingenting.
+- **Verktøyøkta** ([verktøyøkt-skillen](../verktoyokt/SKILL.md)) går på Sonnet med innsats
+  `medium` (oppdragsgiver 25.12, #3462). Den kjører Codex og Gemini og vurderer ingenting.
