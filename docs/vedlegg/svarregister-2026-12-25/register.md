@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–51 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–54 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**109 poster:** gjelder: 71, gjelder delvis: 18, erstattet: 17, uklart: 2, føring/bestilling: 1.
+**113 poster:** gjelder: 75, gjelder delvis: 18, erstattet: 17, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1087,6 +1087,46 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Utfyller 45.
 - **Regelen:** BH oppgir ett tall for hver innsigelse og ett hvis ingen fører fram. Tilfellet der bare den første fører fram, skrives i begrunnelsen.
+
+## 52
+
+- **Svaret:** [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177) · **Spørsmålet:** [8070821961](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070821961)
+- **Spørsmål:** Hvor står det at fremdriften ikke ble hindret (33.1), i rekkefølgen i svaret?
+- **Alternativer:** A (anbefalt), som i dag: mellom V4 og V3, så utfallet er 0 dager / B: teksten står, og utfallet er 6 dager
+- **Ordrett:** «52 A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder.
+- **Regelen:** Mener BH at fremdriften ikke ble hindret, står det mellom 33.6.2 og 33.6.1.
+
+## 53 a
+
+- **Svaret:** [8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630) · **Spørsmålet:** [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177)
+- **Spørsmål:** Skal TE kunne kreve et fradrag i en KOE?
+- **Alternativer:** A (anbefalt): nei, TE krever nettobeløpet, og BH fører et fradrag i endringsordren / B: ja
+- **Ordrett:** «Ja, ikke fradrag i KOE». Først: «TE kan vel ikke be om fradrag i KOE nå. Burde han kunne det?»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Endrer KA-U88 punkt 3 og KA-U51 punkt 8.
+- **Regelen:** Et vederlagskrav i en KOE er ikke et fradrag.
+
+## 53 b
+
+- **Svaret:** [8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630) · **Spørsmålet:** [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177)
+- **Spørsmål:** Skal en forseringssak som viser til avslaget på fristkravet, hindre TE i å trekke påberopelsen?
+- **Alternativer:** A (anbefalt): nei, bare en endringsordre sperrer / B, som i dag: ja
+- **Ordrett:** «forsering hindrer ikke trekk»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Utfyller 49. Endrer KA-U51 punkt 9.
+- **Regelen:** En forseringssak hindrer ikke TE i å trekke påberopelsen.
+
+## 54
+
+- **Svaret:** [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177) · **Spørsmålet:** [8070821961](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070821961)
+- **Spørsmål:** Oppgir BH et beløp for justerte enhetspriser?
+- **Alternativer:** A (anbefalt), som i dag: bare for tilfellet der innsigelsen fører fram / B: i alle tilfellene / C: aldri
+- **Ordrett:** «54 A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Presiserer 51 for enhetspriser.
+- **Regelen:** For justerte enhetspriser oppgir BH et beløp bare når innsigelsen fører fram. Ellers sier de om de godkjenner at prisene justeres.
 
 ## Utkast 15
 
