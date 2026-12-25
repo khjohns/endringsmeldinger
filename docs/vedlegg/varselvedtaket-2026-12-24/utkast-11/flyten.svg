@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1118" width="390" height="1118" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1214" width="390" height="1214" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
 <title id="tittel">Når et eldre brev legges til</title>
-<desc id="beskrivelse">Er brevet nyere enn det siste om det samme, går det inn i utfallet. Ellers står det ved siden av, og utfallet er uendret. Er brevet en innsigelse mot et varsel, eller har den som skrev det, ikke sagt noe nyere, vises et merke. Den som skrev brevet, kan holde fast ved standpunktet i et nytt brev, svare «ikke nå» eller frafalle det.</desc>
-<rect width="390" height="1118" fill="#fff"/>
+<desc id="beskrivelse">Er brevet nyere enn det siste om det samme, går det inn i utfallet. Ellers står det ved siden av, og utfallet er uendret. Er brevet en innsigelse mot et varsel, eller har den som skrev det, ikke sagt noe om det samme en senere dag, vises et merke. Den som skrev brevet, kan holde fast ved standpunktet i et nytt brev, svare «ikke nå» eller frafalle det.</desc>
+<rect width="390" height="1214" fill="#fff"/>
 <text x="16" y="30" font-size="20" fill="#16202c" font-weight="700" text-anchor="start">Når et eldre brev legges til</text>
 <rect x="16" y="46" width="358" height="76" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
 <text x="28" y="70" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Et brev sendt på e-post legges til</text>
@@ -26,8 +26,8 @@
 <path d="M230 422V449" stroke="#2f3b48" stroke-width="1.5"/><path d="M225 448h10l-5 8z" fill="#2f3b48"/>
 <text x="242" y="444" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Nei</text>
 <rect x="100" y="456" width="274" height="56" rx="6" fill="#fff4d6" stroke="#2f3b48" stroke-width="1.5"/>
-<text x="112" y="480" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Har den som skrev det, sagt</text>
-<text x="112" y="500" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">noe nyere om det samme?</text>
+<text x="112" y="480" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Har den som skrev det, sagt noe</text>
+<text x="112" y="500" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">om det samme en senere dag?</text>
 <path d="M290 512V539" stroke="#2f3b48" stroke-width="1.5"/><path d="M285 538h10l-5 8z" fill="#2f3b48"/>
 <text x="302" y="534" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ja</text>
 <rect x="218" y="546" width="156" height="36" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
@@ -43,8 +43,8 @@
 <path d="M30 716H51" stroke="#2f3b48" stroke-width="1.5"/><path d="M50 711v10l8 -5z" fill="#2f3b48"/>
 <rect x="58" y="678" width="316" height="76" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
 <text x="70" y="702" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Holder fast i et nytt brev</text>
-<text x="70" y="722" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Brevet viser til det eldre. Utfallet</text>
-<text x="70" y="742" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">følger det nye brevet.</text>
+<text x="70" y="722" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Utfallet følger det nye brevet.</text>
+<text x="70" y="742" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Merket er borte.</text>
 <path d="M30 810H51" stroke="#2f3b48" stroke-width="1.5"/><path d="M50 805v10l8 -5z" fill="#2f3b48"/>
 <rect x="58" y="772" width="316" height="76" rx="6" fill="#fde6d8" stroke="#2f3b48" stroke-width="1.5"/>
 <text x="70" y="796" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ikke nå</text>
@@ -59,9 +59,15 @@
 <text x="32" y="984" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er ingenting sendt fra løsningen ennå, leses</text>
 <text x="32" y="1004" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">brevene etter dagen de ble sendt.</text>
 <circle cx="21" cy="1027" r="3" fill="#2f3b48"/>
-<text x="32" y="1032" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et eldre varsel fra totalentreprenøren er med</text>
-<text x="32" y="1052" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">med en gang.</text>
+<text x="32" y="1032" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Fra samme dag er svaret nyere enn kravet,</text>
+<text x="32" y="1052" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">og godtakelsen nyere enn svaret.</text>
 <circle cx="21" cy="1075" r="3" fill="#2f3b48"/>
-<text x="32" y="1080" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er saken stengt med en endringsordre, blir</text>
-<text x="32" y="1100" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">ingen spurt.</text>
+<text x="32" y="1080" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et eldre varsel fra totalentreprenøren er med</text>
+<text x="32" y="1100" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">med en gang.</text>
+<circle cx="21" cy="1123" r="3" fill="#2f3b48"/>
+<text x="32" y="1128" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Et krav fra før et godtatt avslag får alltid</text>
+<text x="32" y="1148" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">merket.</text>
+<circle cx="21" cy="1171" r="3" fill="#2f3b48"/>
+<text x="32" y="1176" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Er saken stengt med en endringsordre, vises</text>
+<text x="32" y="1196" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">brevet uten virkning, og ingen blir spurt.</text>
 </svg>
