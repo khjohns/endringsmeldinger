@@ -1,0 +1,56 @@
+# Fasiten
+
+Til utkast 15 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Skrevet fra kildene **før** teksten ble skrevet. Forløpene står i [forloep.md](forloep.md). Vedtaksteksten gjelder ved motstrid. Beløpene er i tusen kroner.
+
+L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067156071), og «P» er [presiseringen av 38 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067183520). «S33» til «S40» er svarene i [8067028872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067028872). «D2» er del 2 i lista, reglene som blir stående.
+
+| ID | Fasit | Kilde |
+| --- | --- | --- |
+| N1 | a) I kravet, for P1. Nei. b) 3.10, datoen TE oppgir. c) Nei, saken har et varsel, så TE må velge. d) Kravet selv, 1.11 | L5 |
+| N2 | a) Ingen krav og ingen svar i utfallet. b) TE sender påberopelsen og kravet, BH svaret og TE godtakelsen, alle som brev. c) At forholdet og de 400 ble godkjent i e-posten 12.10. Brevet er fra 5.11. d) Nei. De kan be om brevet i et innlegg | L1, L2, P |
+| N3 | a) Det e-posten ikke svarer på, her varselet. b) De 400 ble gitt i e-posten 12.10. Innsigelsen har bare datoen for brevet, 20.10. c) Nei | P, L4 |
+| N4 | a) Nei. De 350 er nye i brevet. b) 350 av 500. c) Partene. E-posten står fortsatt i saken | P (forslaget), L1 |
+| N5 | a) Nei. b) Det forrige svaret, med innsigelsen og datoen 1.11. c) 10.11 for svaret, og 1.11 for da innsigelsen først ble gitt. d) 300, uten innsigelse. Brevet sier at innsigelsen er frafalt. e) Nei | L4, del 4 i lista, VS-U108 |
+| N6 | a) Legger til e-posten og sier i et kort brev at P1 bygger på den. Nei. b) Uendret: 20 hvis innsigelsen fører fram, og ellers 60. c) I et nytt svar på kravet, uten innsigelsen. d) Innsigelsen mot e-posten har datoen for det nye svaret. Brevet sier også at innsigelsen mot kravet som varsel ble gitt 2.11 | L9, L4, 8025553244 punkt 3 |
+| N7 | a) Ja. b) At påberopelsen i sak 1 ble trukket 8.10. c) Nei. d) Som en innsigelse i svaret på kravet i sak 2. Nei | L5, L10, S33, GR-U40 punkt 10 |
+| N8 | a) Begge. b) Innsigelsen gjelder bare varselet etter 34.1.3. 40 hvis den fører fram, og ellers 100. c) Bare varselet etter 34.1.3. d) Ja, hvis TE sier det. To | L5, L6, K1, OV-U89 punkt 8 og 13 |
+| N9 | a) Ja. b) Overtakelsen: 6 dager hvis innsigelsen fører fram, og ellers 14. Delfristen: 5 dager | L5, L6, VS-U88 punkt 1, 2 og 12 |
+| N10 | a) Ja. b) Ja. c) Hele kravet på fristforlengelse er tapt. d) Nei | L1, P, D2, VS-U88 punkt 3, NS 8407 punkt 33.6.2 |
+| N11 | a) BH legger den inn i skjemaet for ny endringsordre, med datoen 9.10. b) Nei. c) Nei, saken er stengt. TE starter en ny sak. d) Lar være å ta med saken, og svarer på kravet i et brev | L8, EO-U49 punkt 5, 12, 35 og 71 |
+| N12 | a) Ja. b) Nei. c) Nei. d) Ja | EO-U49 punkt 12, L1, L5 |
+| N13 | a) Ja. Fra dagen brevet sendes. b) De sender et nytt svar uten innsigelsen. Ja, for 300 er ikke hele kravet. c) I et kort brev. d) Retter registreringen der den ble lagt til feil, og legger den til i riktig sak | L1, L4, L9, KA-U88 punkt 7 og 11, OV-U17, OV-U18 |
+| N14 | a) Nei. b) Be om brevet i et innlegg. c) De 500 er ubesvart. Lista viser e-posten, og at brevet er etterspurt og når. Løsningen skriver ikke «ikke besvart» uten å vise e-posten. Ingen frist. d) 300 av 500. E-posten er fortsatt dokumentasjon. e) Det avgjør partene | L1, L2, D2 |
+| N15 | a) Nei. b) I et innlegg. Utfallet er uendret. c) Nei. Et svar kan haste (32.3), og løsningen opplyser om det | L3 |
+| N16 | a) 500, godkjent. E-posten er dokumentasjon. b) I et nytt svar. Brevet er fra dagen det sendes, og sier at innsigelsen ble gitt i e-posten 6.10. c) 0 hvis innsigelsen fører fram, og ellers 500. TE må godta svaret | L1, L4, P, KA-U88 punkt 2 og 11 |
+| N17 | a) 300 er ubesvart, med innsigelsen. Brevet sier at BH ikke har tatt stilling til kravet. b) Nei, den vises med datoen til BH svarer. c) Ja. d) 250 av 300, uten innsigelse | L4, D2, VS-U96 punkt 33, 38 og 39 |
+| N18 | a) 350, ikke godtatt. b) Nei, bare det siste svaret kan godtas | L1, S40, KA-U88 punkt 8 |
+| F10 | a) Nei. b) Ingen krav og ingen svar. c) Nei | L1, OV-U123 punkt 2 |
+| F13 | a) I begge sakene. b) I kravet i hver sak | Svar 12 A, OV-U143, L1 |
+| F24 | a) To. b) Nei. c) Nei. Ikke før BH har svart på den nye versjonen | L6, L4 |
+| F25 | a) To. b) Ja | L6 |
+| F28 | a) P1: 0 hvis innsigelsen fører fram, og ellers 100. P2: 40. b) Begge | VS-U134, L4 |
+| F31 | a) I svaret på forholdet. b) Retten til å påberope pålegget som en endring er tapt, og med den kravene i saken | L4, NS 8407 punkt 32.2 |
+| F32 | a) I et nytt svar på kravet. b) Nei | L4, VS-U108 |
+| F33 | a) I et innlegg. b) Nei | VS-U89 |
+| F35 | a) Nei. b) Det første svaret på forespørselen. c) Nei. d) Ja | L4, VS-U140, VS-U88 punkt 6, NS 8407 punkt 33.6.2 |
+| F36 | a) Ja, hvis TE sier det. b) Ingenting. Det er en merknad | L5, L6, 8024895591 |
+| F37 | a) Nei. b) Nei. c) Nei | VS-U58, VS-U114, VS-U107 |
+| F63 | Nei | Svar 34 A |
+| F66 | a) Ja. b) Nei | L1 |
+| F68 | Nei | OV-U89 punkt 1 og 2 |
+| F70 | Nei. Det vises bare | VS-U95 |
+| F71 | TE sier det i et kort brev. Uendret | L9, L5 |
+| F73 | a) Med en innsigelse om at varselet mangler, og de skriver hvorfor. b) Nei | D16 i #3498, VS-U96 punkt 29 |
+| F74 | a) Nei. b) Kravet selv, etter 34.1.3 | K1, OV-U89 punkt 13 |
+| F77 | a) Ja. b) De gjør innsigelse om at varselet mangler | L5. Regelen om sideentreprenøren (K4) er ikke tatt med |
+| F78 | 20.10 | L7, S35 |
+
+## Forløpene fra utkast 14 som ikke er med
+
+| Forløpene | Grunnen |
+| --- | --- |
+| F1–F9, F11, F12, F38, F40, F44, F45, F50–F54, F56, F59 | Gjelder merket, «ikke nå» og svar på det som er registrert. Reglene finnes ikke lenger (del 3 i lista). N2–N4, N14, N16 og N18 tar over |
+| F14–F18, F20, F21, F23, F29, F30, F39, F41–F43, F46–F49, F57, F58, F60, F61, F64, F65, F67, F72, F75, F76 | Reglene om svar, godtakelse, trekk, frafall og endringsordre endres ikke og står i egne vedtak (del 2 i lista) |
+| F19, F26, F27, F34, F55, F62 | Erstattet av N7, N9, N6, N5, F35 og N7 |
+| F22 | L11 føres i sitt eget vedtak om fristen |
+| F69 | Dekket av F78 |
