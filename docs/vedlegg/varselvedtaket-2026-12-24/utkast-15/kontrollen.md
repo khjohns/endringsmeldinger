@@ -9,7 +9,7 @@
 | Utkast 14 | 17 994 | 25 og åtte rader |
 | Utkast 15, `4f46830` | 11 928 | 18 og åtte rader |
 | Utkast 15, etter den siste runden | 14 009 | 18 og åtte rader |
-| Utkast 15, med R1–R19 og svar 48 og 49 | LENGDE | 19 og åtte rader, og designdelen |
+| Utkast 15, med R1–R19 og svar 48 og 49 | 16 024 | 19 og åtte rader, og designdelen |
 
 Teksten er lengre enn målet på 12 000 tegn. Det som er lagt til, lukker steder der to lesninger ga ulikt utfall, eller er svarene 45 A, 46 A og 47 B.
 
@@ -73,6 +73,28 @@ Tallene er delspørsmål. Alle leserne var nye og fikk bare teksten og forløpen
 - **Ikke rettet:** Om avsenderen på et varsel følger en rettet avsender på dokumentet (C10 d), og om e-posten vises ved det siste kravet når den gjaldt et eldre (C1 a). Begge gjelder visningen, og utfallet er det samme.
 - **Motstrider leserne pekte på, som andre vedtak løser:** beløpet når totalentreprenøren godtar et svar med en innsigelse (KA-U88 punkt 7), og hvilke utgifter som er påløpt (byggherren oppgir beløpet, og løsningen avgjør det ikke).
 
+## Sammenligningen med modellen
+
+To lesere sammenlignet teksten i `4eb3e672` med reglene i [modellen](https://github.com/khjohns/endringsmeldinger/blob/e058f91/docs/vedlegg/bevis-hele-brev-2026-12-25/README.md), hver for seg og uten fasiten: en Claude-subagent og Codex (gpt-6.3-astra, [svaret](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8069277634)). Hver ulikhet er prøvd mot svarene. **Teksten er rettet etterpå og ikke lest av nye lesere.**
+
+| Regel | Hvem | Ulikheten | Utfallet |
+| --- | --- | --- | --- |
+| 39 og 40 | Begge | TE har godtatt hele beløpet med en innsigelse, og BH godkjenner så hele kravet uten | **Teksten rettet** (12, svar 21 B): TE må godta på nytt |
+| 16 | Begge | Kravet som bygget på varselet, er trukket. Kan BH svare bare på varselet? | **Teksten rettet** (16): Ja. Grunnen i svar 47 B er at varselet virker på kravet, og da står det ikke noe krav |
+| 17 | Begge | Dagen TE ble klar over utgiftene, er senere enn varselet | **Teksten rettet** (17): Bare senere enn brevet avvises, som i VS-U86 punkt 12a. Ingen svar endret det |
+| 20 og 26 | Claude | 300 000 kr når den første innsigelsen fører fram, og 200 000 kr når bare den neste gjør det | **Teksten rettet** (15, R9): Intet tall kan være bedre enn det neste |
+| 20 | Codex | Fire tall når varslene etter 34.1.3 og 34.3.3 begge kom for sent | Ikke avgjort av svarene. Spørsmål 50 |
+| 25 b | Codex | BH avslår regningsarbeid uten et beløp | **Teksten rettet** (15): BH godkjenner eller avslår oppgjørsformen |
+| 38 | Begge | Hvilket beløp gjelder når TE godtar innsigelsen? | **Teksten rettet** (12, svar 30) |
+| 28 | Begge | TE krevde dager før forespørselen | Teksten er riktig (VS-U88 punkt 6). Modellen mangler unntaket |
+| 13 | Begge | TE sier ikke hvilket varsel etter 34.1.3 kravet bygger på | Teksten er riktig (L5). Modellen krever ikke valget |
+| 16 | Begge | BH svarer bare på varselet uten å ha en innsigelse | Teksten er riktig (VS-U109 og VS-U110). Modellen mangler sperren |
+| 17 | Begge | TE bytter til et varsel som er nyere enn kravet | Teksten er riktig (17). Modellen kontrollerer bare mot brevet |
+| 21 | Begge | Formen | Teksten er riktig (R16). Rad 21 i modellen er alt ført i #3498 |
+| 3, 12, 14, 24 og 44 | Én | Flere varsler i ett brev eller i én kravpost, bytte for påberopelsen, og en rettet dato i en stengt sak | Ordlyden i tabellen, eller sagt i README at det ikke er med. Teksten er riktig |
+
+Leserne fant også steder der teksten sa to ting: definisjonen av sammenfall mot 12, V8 mot 12, og 11 og 13. De er rettet.
+
 ## Kontrollene
 
 | Kontrollen | Resultatet |
@@ -129,6 +151,8 @@ De 83 andre vedtakene i `endres.md` er ikke kontrollert på nytt, unntatt VS-U58
 
 ## Ikke kontrollert
 
+- R1–R19 og rettelsene etter sammenligningen er ikke prøvd på nye lesere, og de nye forløpene N34–N41 er ikke besvart av noen.
+- Kontrollen mot tegningene er gjort av økta som skrev teksten.
 - Rettelsene i den siste runden er ikke kontrollert på nytt mot de 418 kontraktsradene. Radene de berører i de 442 normene, er rettet av økta.
 - Rettelsene i `endres.md` etter den uavhengige kontrollen er ikke kontrollert av en ny leser.
 - Koden er ikke lest.

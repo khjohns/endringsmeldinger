@@ -22,8 +22,8 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | Leddene | Tidligere varslede forhold (33.5), force majeure (33.3), forsering (33.8) | Utenfor de to vedtakene |
 | På tvers og 6c | Svarplikten etter 32.3, 33.7 og 34.3.3 | 6, 18 og «V7». Løsningen avgjør ikke hva taushet fører til |
 | På tvers | Avslaget på forholdet godtas, og alt under faller bort | 12, KA-U92 og OV-U144 punkt 2 |
-| På tvers | Kravet i en ny sak måles mot posten i endringsordren | EO-U49 |
-| 0 | Byggherren svarer subsidiært på om pålegget er en endring | LV-U85 punkt 11 |
+| På tvers | Kravet i en ny sak måles mot posten i endringsordren | EO-U76 punkt 3 |
+| 0 | Byggherren svarer subsidiært på om pålegget er en endring | LV-U85 punkt 4 og 11 |
 | 1 | Innsigelsen gjelder grunnen, og en kravpost kan ha flere grunner | 8, 9 og 15 |
 | 2 | Sammenfall først når totalentreprenøren godtar | **Endret** (24-3): Innsigelsen etter 34.4 hindrer det ikke |
 | 3 og 6a | Varselet står når en kravpost eller et krav trekkes | 10 |

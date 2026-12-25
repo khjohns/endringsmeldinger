@@ -24,7 +24,7 @@ Alle fire oppheves når de to nye føres.
 | 6a. Datoen for et eldre krav som er lagt til | Oppheves | L1: Et krav i et dokument er ikke et krav i utfallet |
 | 7–9. Kravet er det første varselet løsningen kjenner | Tas inn (9), endret | **L5:** Løsningen finner ikke varselet selv. Totalentreprenøren velger det, eller kravet er varselet |
 | 10. Innsigelsen gjelder det første varselet løsningen kjenner | Oppheves | L5: Den gjelder varselet totalentreprenøren viser til (9 og 12) |
-| 11, 12, 12a, 13 og 15. Kunnskapsdatoen etter 34.1.3 | Tas inn (17), endret | Frivillig, og ikke senere enn varselet. Datoen oppgis for hvert varsel, fordi nye utgifter kan varsles for seg (V6, svar 11 A) |
+| 11, 12, 12a, 13 og 15. Kunnskapsdatoen etter 34.1.3 | Tas inn (17), endret | Frivillig, og ikke senere enn brevet som oppgir den, som i dag (12a). Datoen oppgis for hvert varsel, fordi nye utgifter kan varsles for seg (V6, svar 11 A) |
 | 12b og 14. Hvordan kunnskapsdatoen endres | Må flyttes til MM-U59 punkt 12 | MM-U59 viser til punktene her. Datoen endres bare i et eget utsagn, og ikke i en ny versjon av kravet (17). At et senere særskilt varsel ikke oppgir en ny dato, faller (V6) |
 | 16. Hva løsningen ikke avgjør | Tas inn (Felles) | – |
 | Designdelen | Må flyttes til brukerforløpet | Brevteksten om datoen endres for en endring uten et pålegg (L7) |
