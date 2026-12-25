@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–58 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–61 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**118 poster:** gjelder: 78, gjelder delvis: 19, erstattet: 18, uklart: 2, føring/bestilling: 1.
+**122 poster:** gjelder: 77, gjelder delvis: 23, erstattet: 19, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1025,7 +1025,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A: nei, TE kan bare trekke kravene / B (anbefalt): ja, bare en endringsordre som omfatter saken, sperrer
 - **Ordrett:** «49 B»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Endrer KA-U93 og KA-U51 punkt 7.
+- **Status:** gjelder delvis. Endrer KA-U93 og KA-U51 punkt 7. 59 B endrer det: At saken er avsluttet, sperrer også.
 - **Regelen:** TE kan trekke påberopelsen også når BH har godkjent forholdet. Bare en endringsordre som omfatter saken, sperrer.
 
 ## 25-F9 Varslene i brevet med påberopelsen
@@ -1115,7 +1115,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): nei, bare en endringsordre sperrer / B, som i dag: ja
 - **Ordrett:** «forsering hindrer ikke trekk»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Utfyller 49. Endrer KA-U51 punkt 9.
+- **Status:** gjelder delvis. Utfyller 49. Endrer KA-U51 punkt 9. 59 B endrer «bare en endringsordre sperrer»: At saken er avsluttet, sperrer også.
 - **Regelen:** En forseringssak hindrer ikke TE i å trekke påberopelsen.
 
 ## 54
@@ -1135,7 +1135,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A, som i dag: nei, og de kan heller ikke godta avslaget / B (anbefalt): ja, begge deler. Bare en endringsordre sperrer, og forseringssaken viser hva som er trukket eller godtatt, med datoen
 - **Ordrett:** «55 B»
 - **Begrunnelse eller forbehold:** Oppdragsgiver fikk før svaret vite at B også lar TE godta avslaget på forholdet.
-- **Status:** gjelder. Utvider 53 b. Endrer KA-U51 punkt 9, FO-U10 punkt 9 og HF-U35 punkt 3.
+- **Status:** gjelder delvis. Utvider 53 b. Endrer KA-U51 punkt 9, FO-U10 punkt 9 og HF-U35 punkt 3. 59 B endrer «bare en endringsordre sperrer»: At saken er avsluttet, sperrer også.
 - **Regelen:** En forseringssak hindrer verken trekk eller godtakelse av avslaget.
 
 ## 56
@@ -1165,7 +1165,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja, for den fristen, til TE retter datoen / B: nei, bare kravet som står, teller / C: løsningen sperrer aldri innsigelsen
 - **Ordrett:** «57 A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Presiserer VS-U88 punkt 6.
+- **Status:** gjelder delvis. Presiserer VS-U88 punkt 6. 60 a A endrer «for den fristen»: Det gjelder bare dagene som bygger på det varselet forespørselen gjelder.
 - **Regelen:** Har TE sagt at dagene for en frist ble krevd før forespørselen, gjelder det også mot senere krav, til TE retter datoen.
 
 ## 58
@@ -1177,6 +1177,46 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** Svaret valgte ingen av alternativene. Lesningen ble lagt fram og bekreftet.
 - **Status:** gjelder. Endrer VS-U88 punkt 3, 6 og 7 og beslutningsdelen. 16 B står.
 - **Regelen:** Forespørselen gjelder ett varsel etter 33.4. BH kan sende én for hvert varsel, så lenge TE ikke har krevd dager som bygger på det. Svarer TE for sent, rammer innsigelsen bare dagene som bygger på det varselet.
+
+## 59
+
+- **Svaret:** [8074296313](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) · **Spørsmålet:** [8074127656](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074127656)
+- **Spørsmål:** Hva skal skje når TE har trukket påberopelsen eller godtatt avslaget på forholdet, og en av partene ombestemmer seg?
+- **Alternativer:** A, som i dag: saken kan tas opp igjen / B (anbefalt): saken er avsluttet, og forholdet tas opp igjen i en ny sak / C: B etter et trekk, og A etter et godtatt avslag / D: som B, men BH kan godkjenne eller frafalle etter et godtatt avslag
+- **Ordrett:** «59 B. Det er ryddig. Endringsordre kan utstedes for alle forhold, ikke bare endringer. Navnet Endringsordee er misvisende, og ikke brukt helt som kontrakten. Navnet følger av byggherrens prosedyre, og er desuten vanlig praksis i bransjen.»
+- **Begrunnelse eller forbehold:** Økta på Claude anbefalte B, og Codex anbefalte A.
+- **Status:** gjelder. Erstatter OV-U144 (unntatt om trekk av bare et krav), OV-U146 punkt 2 og OV-U147. Endrer 49, 53 b og 55.
+- **Regelen:** Trekket av påberopelsen og det godtatte avslaget avslutter saken. Forholdet tas opp igjen i en ny sak, med varslene og forespørselen etter 33.6.2, og uten kravene. BH kan sende en endringsordre uten saken.
+
+## 60
+
+- **Svaret:** [8074296313](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) · **Spørsmålet:** [8073941612](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073941612)
+- **Spørsmål:** Hvilke dager mister vernet når TE hadde krevd noen av dem før forespørselen?
+- **Alternativer:** A (anbefalt): bare dagene som bygger på det varselet forespørselen gjelder / B, som i dag: alle dagene for fristen
+- **Ordrett:** «60. Ja, BH kan vel det? TE må svare på forespørsel etter 33.6.2 uten ugrunnet opphold», med punkt 33.6.1, 33.6.2 og 33.7 sitert.
+- **Begrunnelse eller forbehold:** Svaret gjaldt en annen innsigelse, fristen for å svare på forespørselen.
+- **Status:** erstattet. Avgjort av 60 a.
+- **Regelen:** –
+
+## 60 a
+
+- **Svaret:** [8074372648](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074372648) · **Spørsmålet:** [8074296313](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313)
+- **Spørsmål:** Kan BH også si at dagene kom for sent etter punkt 33.6.1, når TE svarte på forespørselen i tide?
+- **Alternativer:** A (anbefalt): nei, ikke for dagene de spurte om / B: ja, også for dem
+- **Ordrett:** «A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Endrer 57 («for den fristen»).
+- **Regelen:** Vernet faller bare bort for dagene som bygger på det varselet forespørselen gjelder, og bare når det var de dagene som ble krevd før den.
+
+## 61
+
+- **Svaret:** [8074296313](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) · **Spørsmålet:** [8073941612](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073941612)
+- **Spørsmål:** Kan TE ha flere kravposter for nedsatt produktivitet?
+- **Alternativer:** A (anbefalt): ja, hver med sin oppgjørsform og sine varsler / B, som i dag: nei
+- **Ordrett:** «61 A. Betyr vel også at særskilt varsel følger hver post»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Endrer OV-U107 og OV-U115 punkt 19.
+- **Regelen:** TE kan dele kravet for nedsatt produktivitet i flere kravposter, og BH svarer for hver av dem.
 
 ## Utkast 15
 

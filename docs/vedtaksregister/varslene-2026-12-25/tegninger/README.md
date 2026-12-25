@@ -5,7 +5,7 @@
 | Tegningen | Rettet |
 | --- | --- |
 | [Alt som virker inn, ledd for ledd](leddene.png) | Innsigelsen etter 34.1.2 og 33.4 gjelder kravpostene og fristene som bygger på varselet (svar 8 A). Bare dagene i svaret på forespørselen er vernet (R12) |
-| [Det som gjelder på tvers](paa-tvers.png) | Innsigelsen er en del av svaret (39 A), et dokument endrer ikke utfallet (38 A), og ordlyden om fristen er design (R14) |
+| [Det som gjelder på tvers](paa-tvers.png) | Innsigelsen er en del av svaret (39 A), et dokument endrer ikke utfallet (38 A), og ordlyden om fristen er design (R14). Når avslaget på forholdet godtas, er saken avsluttet (svar 59 B) |
 | [7a. Alle varslene](7a-alle-varslene.svg) | Svaret på forespørselen (33.6.2) manglet og er lagt til. Totalentreprenøren sier selv når et varsel også brukes etter 34.1.2 (L5). Raden om kravposten er ny (R7) |
 | [7c. Innsigelsen når noe endres](7c-innsigelsen.svg) | Skrevet om. Den gamle sa at innsigelsen følger varselet (39 A, 38 A) |
 | [1. Justerte enhetspriser](1-enhetspriser.svg) | «Løsningen i dag» er tatt ut. Den viser grunnen, varselet, kravposten og svaret. Svaret har ikke noe beløp (svar 56 a B) |
@@ -28,7 +28,7 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | Leddene | Ble arbeidet hindret (33.1) | 15 og VS-U88 punkt 16 og 17. Hindringen står mellom V4 og V3 i rekkefølgen (svar 52 A) |
 | Leddene | Tidligere varslede forhold (33.5), force majeure (33.3), forsering (33.8) | Utenfor de to vedtakene |
 | På tvers og 6c | Svarplikten etter 32.3, 33.7 og 34.3.3 | 6, 18 og «V7». Løsningen avgjør ikke hva taushet fører til |
-| På tvers | Avslaget på forholdet godtas, og alt under faller bort | 12, KA-U92 og OV-U144 punkt 2 |
+| På tvers | Avslaget på forholdet godtas, og alt under faller bort | 12, 20 og KA-U92. **Endret** (svar 59 B): Saken er avsluttet, og forholdet tas opp igjen i en ny sak |
 | På tvers | Kravet i en ny sak måles mot posten i endringsordren | EO-U76 punkt 3 |
 | 0 | Byggherren svarer subsidiært på om pålegget er en endring | LV-U85 punkt 4 og 11 |
 | 1 | Innsigelsen gjelder grunnen, og en kravpost kan ha flere grunner | 8, 9 og 15 |

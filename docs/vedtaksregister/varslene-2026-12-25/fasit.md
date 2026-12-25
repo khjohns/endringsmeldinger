@@ -88,7 +88,7 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | C6 | a) At den er frafalt. b) Bare betongposten. c) Betong: 10.6. Armering: bare datoen for det nye brevet | L4, VS-U108, VS-U134 |
 | C7 | a) Ja. Det er det siste svaret på det siste kravet. b) og c) E-posten fra 28.7, som svaret gjaldt | L9, KA-U88 punkt 7 og 8, MM-U50 |
 | C8 | a) Ja, etter 34.3.3 og før kravet i sak A. Kravet i sak B hindrer det ikke. b) Nei. c) 11.9, når BH viser til den. d) Svaret fra 11.9 | Svar 47 B, punkt 16, VS-U110, L4, L5, P |
-| C9 | a) Ja. b) Svaret på forholdet, med innsigelsen. c) Kravene om vederlag og frist faller bort, og saken er avsluttet | KA-U92, KA-U88 punkt 6, OV-U144 |
+| C9 | a) Ja. b) Svaret på forholdet, med innsigelsen. c) Kravene om vederlag og frist faller bort, og saken er avsluttet | KA-U92, KA-U88 punkt 6, punkt 20 |
 | C10 | a) Svaret står slik det ble sendt, og saken er stengt. b) Begge, for de gjelder dokumentet BH la til. c) Ja, og utfallet endres ikke. d) Dokumentet: TE og 27.10 i begge sakene. Varselet: 29.10 til TE retter det 13.11, og så 27.10 | L8, EO-U49 punkt 12, OV-U17, MM-U63, L9 |
 
 ## Lagt til med rettelsene R1–R19 og svar 48 og 49
@@ -103,7 +103,7 @@ Skrevet fra kildene før de to leserne sammenlignet teksten med modellen. Forlø
 | N37 | a) Nei. b) Ja. Kravet er gitt opp ned til 300, og kommer ikke tilbake av at BH svarer | 24-11, svar 21 B, R17 |
 | N38 | a) Ja. b) Partene | Svar 39 A, 24-10c, R18 |
 | N39 | a) 600. b) BH i et nytt svar | Svar 32 og 48 A |
-| N40 | a) Ja. b) Nei. c) Som i en ny sak. Det gamle frafallet gjelder ikke den nye påberopelsen | Svar 49 B, OV-U144 punkt 1 og 5, R19 |
+| N40 | a) Ja. b) Nei. c) Ja, men i en ny sak, for saken er avsluttet. BH svarer der. Det gamle frafallet gjelder ikke den nye påberopelsen | Svar 49 B og 59 B, punkt 19 og 20 |
 | N41 | a) Nei, varselet om forholdet er nok. b) Nei, ikke for de 10. Ja, for de 4 | Svar 16 B, R11, R12 |
 
 ## Lagt til med svarene 52–58
@@ -116,8 +116,19 @@ Skrevet fra svarene i [8070965177](https://github.com/khjohns/endringsmeldinger/
 | N43 | a) Nei. Et vederlagskrav er over 0 kr. b) 20, med utregningen. c) BH, i en endringsordre | Svar 53 a A, KA-U94 |
 | N44 | a) Ja. b) At påberopelsen er trukket, med datoen. c) Ja. d) Ja, begge | Svar 53 b A og 55 B, KA-U95, KA-U96 |
 | N45 | a) At prisene bare justeres slik de måtte forstå. Ikke noe beløp. b) At de godkjenner at enhetsprisene justeres. c) At prisene justeres slik BH måtte forstå, uten et beløp | Svar 56 a B, VS-U148, OV-U115 punkt 5 |
-| N46 | a) Ja. b) Til TE retter datoen. At et senere krav ikke nevner det, er ikke en retting | Svar 57 A, VS-U147 |
+| N46 | a) Ja, for det var de samme dagene TE krevde før. b) Til TE retter datoen. At et senere krav ikke nevner det, er ikke en retting | Svar 57 A og 60 A, VS-U147, VS-U150 |
 | N47 | a) Nei, men de kan. b) Ja. c) 8 hvis innsigelsen fører fram, og ellers 14. d) Nei, ikke for de 6. Ja, for de 8. e) Ja, fordi kravet svarer på en forespørsel | Svar 58 og 16 B, VS-U149, punkt 15, V2 og V4. e) er et arbeidsvalg |
+
+## Lagt til med svarene 59–61
+
+Skrevet fra svarene i [8074296313](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) og [8074372648](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074372648). De er ikke prøvd på noen leser.
+
+| ID | Fasit | Kilde |
+| --- | --- | --- |
+| N48 | a) Nei. Saken er avsluttet. b) Nei. Endringsordren kan sendes uten å ta med saken, også om svikt. c) I en ny sak. Varselet er fra 3.2. d) At avslaget ble godtatt 20.2. e) Nei, det må sendes på nytt | Svar 59 B, punkt 10 og 20, OV-U146 punkt 3 |
+| N49 | a) Ja. Forespørselen følger varselet, og TE mottok den 1.3. b) Nei, ikke mot de 14. De var vernet, og svaret følger med | Svar 59 B, punkt 20, V4 og «V4 og V3» |
+| N50 | a) Nei, ikke for de 6. Ja, for de 5. b) At de 5 dagene som ble krevd 1.3, bygde på varselet om vinterarbeid. c) Ja, når BH mener at svaret 15.3 kom for sent etter forespørselen | Svar 60 A, VS-U150, V4 |
+| N51 | a) Ja. b) 0 for betong og 80 for armering. c) Bare betong. Armeringen bygger på et annet varsel. d) Ja | Svar 61 A, OV-U152, punkt 9 og 15 |
 
 ## Forløpene fra utkast 14 som ikke er med
 
