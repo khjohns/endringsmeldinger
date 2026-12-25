@@ -1,6 +1,6 @@
 # Tabellene, formelen og gangen mellom partene
 
-Til de to vedtakene om det partene har sagt utenfor løsningen (OV-U150), og om varslene og innsigelsen (VS-U146). De er laget 25.12.2026 fra [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) alene, for å finne ruter teksten ikke fyller, eller der den gir to svar. Rutene med to svar er rettet etter svarene 52 A, 53 a A, 53 b A og 54 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)), og 55 B, 57 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609)) og 56 a B ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072423523)). 56 a B erstatter 54 A. Radene om en avsluttet sak følger 59 B, og radene om dagene før forespørselen og om flere kravposter for nedsatt produktivitet følger 60 A og 61 A ([59 og 61](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) og [60 a](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074372648)). Radene om forsering, om forespørselen i en annen sak, om endringsordren på papir i en avsluttet sak og om bare noen av dagene følger [62 A, 63 A, 64 A og 65 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591).
+Til de to vedtakene om det partene har sagt utenfor løsningen (OV-U150), og om varslene og innsigelsen (VS-U146). De er laget 25.12.2026 fra [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) alene, for å finne ruter teksten ikke fyller, eller der den gir to svar. Rutene med to svar er rettet etter svarene 52 A, 53 a A, 53 b A og 54 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)), og 55 B, 57 A ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609)) og 56 a B ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072423523)). 56 a B erstatter 54 A. Radene om en avsluttet sak følger 59 B, og radene om dagene før forespørselen og om flere kravposter for nedsatt produktivitet følger 60 A og 61 A ([59 og 61](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) og [60 a](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074372648)). Radene om forsering, om forespørselen i en annen sak, om endringsordren på papir i en avsluttet sak og om bare noen av dagene følger [62 A, 63 A, 64 A og 65 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591), og radene om V6 og V7 samtidig følger [66 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075225619).
 
 **Vedtaksteksten gjelder ved motstrid.** Testene og modellen viser til ID-en. Tallene i «Kilden» er punktene i teksten, og V1–V8 er radene i tabellen over varslene. Står det et vedtak i **fet skrift**, sier teksten ikke noe selv, og ruten er fylt fra vedtaket, som blir stående. Beløpene er oppdiktet.
 
@@ -117,7 +117,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 
 **En annen oppgjørsform (OV-U115 punkt 23):** Mener byggherren at en kravpost med justerte enhetspriser skal gjøres opp som regningsarbeid, står det som et ledd foran V7. Leddet er oppgjørsformen, uten et beløp, og er ikke med i kontrollen. Se RS-31.
 
-**Justerte enhetspriser:** Ingen av leddene har et beløp (svar 56 a B), og *K* er i høyden et anslag, som er en opplysning. Leddet for V5 er at kravet er tapt, for V6 at oppgjørsformen ikke gjelder utgiftene som alt er påløpt, og for V7 at enhetsprisene bare justeres slik byggherren måtte forstå. *b* er at enhetsprisene justeres. Kontrollen har ingen tall å prøve. Har svaret både V6 og V7, har leddet for V6 begge begrensningene, for begge gjelder når begge fører fram (punkt 15).
+**Justerte enhetspriser:** Ingen av leddene har et beløp (svar 56 a B), og *K* er i høyden et anslag, som er en opplysning. Leddet for V5 er at kravet er tapt, for V6 at oppgjørsformen ikke gjelder utgiftene som alt er påløpt, og for V7 at enhetsprisene bare justeres slik byggherren måtte forstå. *b* er at enhetsprisene justeres. Kontrollen har ingen tall å prøve. Har svaret både V6 og V7, har leddet for V6 begge begrensningene, for V6 gjelder hvilke utgifter som er med, og V7 hvor mye prisene justeres (punkt 15, svar 66 A).
 
 **Flere varsler etter den samme bestemmelsen:** Er kravposten delt på varslene *v₁, … vₘ*, er *aⱼ* og *b* summen av delene. For justerte enhetspriser er det ikke noe å summere, og byggherren sier hvilke av grunnene begrensningen gjelder. Svarer byggherren for hvert varsel, har bare delene med en innsigelse det lavere tallet.
 
@@ -132,9 +132,9 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-03 | V5 (tapt) | 100 | 0 / 100 | 0 | 15 |
 | RS-04 | V6 (begrenset) | 100 | 40 / 100 | 40 | 15 |
 | RS-05 | V2 og V3 | 14 dager | 0 / 6 / 14 | 0 | 15, svar 45 A |
-| RS-06 | V6 og V7, som begge bare begrenser. Kravposten har justerte enhetspriser | Anslag 100 | Justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres. Tilfellet der bare V6 fører fram, står i begrunnelsen | Justert slik byggherren måtte forstå, uten de påløpte utgiftene | 15, svar 51 A og 56 a B |
+| RS-06 | V6 og V7, som begge bare begrenser. Kravposten har justerte enhetspriser | Anslag 100 | Justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres. Tilfellet der bare V6 fører fram, står i begrunnelsen | Justert slik byggherren måtte forstå, uten de påløpte utgiftene | 15, svar 51 A, 56 a B og 66 A |
 | RS-07 | V2 og V4, som begge gir tap | 14 dager | 0 / 0 / 14 | 0 | 15 |
-| RS-08 | V5, V6 og V7. Kravposten har justerte enhetspriser | Anslag 100 | Tapt / justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres | Tapt | 15, svar 56 a B |
+| RS-08 | V5, V6 og V7. Kravposten har justerte enhetspriser | Anslag 100 | Tapt / justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres | Tapt | 15, svar 56 a B og 66 A |
 | RS-09 | V2, V4 og V3. Alle dagene bygger på varselet forespørselen gjelder. Svaret på forespørselen hadde ikke dager, eller dagene som bygger på varselet, var krevd før | 14 dager | 0 / 0 / 6 / 14 | 0 | 15 |
 | RS-10 | V2, og byggherren vil uansett ikke godkjenne noe | 14 dager | 0 / 0 | 0 | 15 |
 | RS-11 | V3, og begrensningen er like god som resten | 14 dager | 10 / 10 | 10 | 15 |
@@ -173,6 +173,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-39 | V3 mot de 5 dagene for vinterarbeid. Svaret på forespørselen om stein hadde 6 dager for stein og 5 for vinterarbeid, og nevnte ikke at noen ble krevd før. Et senere krav gjør det, og sier at de bygde på varselet om vinterarbeid | 11 dager | 6 + 2 = 8 / 11 | 8 | «V4 og V3», arbeidsvalg ([V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375)) |
 | RS-40 | V4 for varselet om stein, som 6 av dagene bygger på, og fremdriften ble ikke hindret | 14 dager | 0 / 0 fordi fremdriften ikke ble hindret / 14. At det blir 8 hvis svaret om stein kom for sent og fremdriften ble hindret, står i begrunnelsen | 0 | 15, arbeidsvalg ([V27 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320)) |
 | RS-41 | Ingen. Kravet bestrider to poster i endringsordrer, på 5 og 7 dager, for den samme fristen | At det skal bli 14 dager for begge samlet | 14 | 14, med en gang | **EO-U73 punkt 2**, arbeidsvalg ([nr. 4](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320)) |
+| RS-42 | V6 og V7 mot justerte enhetspriser for nedsatt produktivitet. Prisen er 900 kr, og byggherren måtte bare forstå 1 000 kr | Justert til 1 100 kr | Justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres. De 1 000 kr står i begrunnelsen | Ikke noe for utgiftene som var påløpt, og 1 000 kr for resten | 15, svar 66 A og 56 a B, **VS-U153** |
 
 ## <a id="gangen"></a>Gangen mellom partene
 
@@ -315,6 +316,7 @@ flowchart TD
     B -->|"Ja, med dager"| C["KOE-2: Dagene i svaret som bygger på varselet, er vernet"]
     B -->|"Ja, med hvorfor de ikke kan beregnes"| D["KOE-2: Dagene er ikke vernet. BH kan gjøre innsigelsen etter V3"]
     B -->|"Nei"| E["KOE-2: Kravet med dager er svaret. BH kan gjøre innsigelsen etter V4"]
+    E --> F
     C --> F{"Har TE sagt at noen av de dagene ble krevd før forespørselen?"}
     F -->|"Nei"| G["BH kan ikke gjøre innsigelsen etter V3 mot dem"]
     F -->|"Ja"| H["Ingen av dem er vernet (svar 65 A)"]

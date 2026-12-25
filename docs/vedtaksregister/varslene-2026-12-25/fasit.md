@@ -67,7 +67,7 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | --- | --- | --- |
 | N26 | a) Ja. b) Nei, TE har sendt et nytt krav | KA-U92, S40, KA-U88 punkt 8 |
 | N27 | a) BH, som la den til. b) 8.10, til TE retter den i et kort brev | L9, OV-U17, MM-U63 |
-| N28 | a) Ingen. Svaret har fire ledd: at kravet er tapt hvis varselet etter 34.1.2 kom for sent, at prisene justeres slik BH måtte forstå, uten de påløpte utgiftene, hvis både 34.1.3 og 34.3.3 gjorde det, men ikke 34.1.2, at prisene justeres slik BH måtte forstå hvis bare 34.3.3 gjorde det, og at de justeres hvis ingen gjorde det. Tilfellet der bare 34.1.3 gjorde det, skriver BH i begrunnelsen. b) Ingen av delene. P2 har bare et overslag, og BH svarer på oppgjørsformen. Innsigelsen etter 34.4 er en merknad | Punkt 15, OV-U89 punkt 12, OV-U115 punkt 2, 19 og 23, 24-3, 24-10f, svar 56 a B |
+| N28 | a) Ingen. Svaret har fire ledd: at kravet er tapt hvis varselet etter 34.1.2 kom for sent, at prisene justeres slik BH måtte forstå, uten de påløpte utgiftene, hvis både 34.1.3 og 34.3.3 gjorde det, men ikke 34.1.2, at prisene justeres slik BH måtte forstå hvis bare 34.3.3 gjorde det, og at de justeres hvis ingen gjorde det. Tilfellet der bare 34.1.3 gjorde det, skriver BH i begrunnelsen. b) Ingen av delene. P2 har bare et overslag, og BH svarer på oppgjørsformen. Innsigelsen etter 34.4 er en merknad | Punkt 15, OV-U89 punkt 12, OV-U115 punkt 2, 19 og 23, 24-3, 24-10f, svar 56 a B og 66 A |
 | N29 | a) Nei. b) I et innlegg. Nei, kravet er ubesvart. c) 0 hvis innsigelsen fører fram, og ellers 200. Svaret er fra 3.11, og brevet viser til innlegget og datoen for innsigelsen | Svar 47 B, L4 |
 | N30 | a) Nei. b) 10 dager er godkjent. Brevet sier ikke noe om varselet, for innsigelsen har ikke stått i et brev. c) Ja, i innlegget 22.10 | Svar 47 B, L4, D2, VS-U108 |
 | N31 | 10.10. Den fra 1.10 er frafalt | L4, VS-U96 punkt 6 |
@@ -130,7 +130,7 @@ Skrevet fra svarene i [8074296313](https://github.com/khjohns/endringsmeldinger/
 | N50 | a) Nei, ikke for de 6. Ja, for de 5. b) At de 5 dagene som ble krevd 1.3, bygde på varselet om vinterarbeid. c) Ja, når BH mener at svaret 15.3 kom for sent etter forespørselen | Svar 60 A, VS-U150, V4 |
 | N51 | a) Ja. b) 0 for betong og 80 for armering. c) Bare betong. Armeringen bygger på et annet varsel. d) Ja | Svar 61 A, OV-U152, punkt 9 og 15 |
 
-## Lagt til med svarene 62–65 og arbeidsvalgene oppdragsgiver har godkjent
+## Lagt til med svarene 62–66 og arbeidsvalgene oppdragsgiver har godkjent
 
 Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) og arbeidsvalgene [V27 og V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), [V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375) og [nr. 3–5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320). De er ikke prøvd på noen leser.
 
@@ -145,6 +145,7 @@ Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/is
 | N58 | Ja, for svaret i den gamle saken viste til e-posten, og det følger med | V28 A, svar 57 A og 60 A, VS-U151 |
 | N59 | a) Nei, den er frafalt for de 60. b) Resten er avslått, og innsigelsen vises med svaret den ble gitt i | Nr. 3, punkt 12 |
 | N60 | a) Begge postene samlet. b) 14 | Nr. 4 og 5, EO-U73 punkt 2, EO-U77 punkt 4 |
+| N61 | a) Ikke noe for utgiftene som var påløpt, og 1 000 kr for resten. b) Nei, bare at prisene justeres slik de måtte forstå. De 1 000 kr står i begrunnelsen. c) I begrunnelsen | Svar [66 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075225619), VS-U153, svar 56 a B |
 
 ## Forløpene fra utkast 14 som ikke er med
 

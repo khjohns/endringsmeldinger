@@ -6,7 +6,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 - **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/0ab01018/docs/vedlegg/bevis-hele-brev-2026-12-25) på `0ab01018`. En rad merket **R** er en regel modellen avviker fra. Rettingene i modellen etter kontrollen fra Codex er ikke kontrollert av andre.
 - **«Ikke i modellen»** har grunnen i raden.
 - **Fasiten** er ID-ene i [fasit.md](fasit.md).
-- **Svarene 59 B, 60 A, 61 A og 62–65 A** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
+- **Svarene 59 B, 60 A, 61 A og 62–66 A** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
 
 ## Felles og vedtak 1
 
@@ -64,7 +64,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 15 e | Flere varsler etter samme bestemmelse kan få hver sin del av beløpet | 8 A, VS-U134 | `Innsigelse.forSent` med `bare`. Byggherren legger selv delene sammen til ett tall (valg V17 i modellen) | H8 | C5, F25 |
 | 15 f | V1 og V8 gir ikke egne beløp, og regningsarbeid besvares med oppgjørsformen | 24-3, 24-10f, R2 | `Oppgjoer`, `innsigelsenPasser`. Merknaden etter V8 er ikke i modellen | – | N28 b, F36 |
 | 15 g | For justerte enhetspriser godkjenner eller avslår byggherren oppgjørsformen, og oppgir aldri et beløp | 56 a B, VS-U148, OV-U115 punkt 5 | `tallKanStemme`, `leddetKanSendes`. **R:** Modellen følger 54 A, med et beløp når innsigelsen fører fram | H8 | N6, N28 a, N45, C5 |
-| 15 h | Fører innsigelsene etter V6 og V7 begge fram, gjelder begge begrensningene | **Ny regel.** Oppdragsgiver har ikke sett den. Bygger på punkt 34.1.3 og 34.3.3 | **Må kontrolleres i modellen** | – | N28 a |
+| 15 h | Innsigelsen etter V6 gjelder hvilke utgifter som er med, og V7 hvor mye enhetsprisene justeres. Fører begge fram, gjelder begge begrensningene | 66 A, VS-U153, punkt 34.1.3 og 34.3.3 | **Må kontrolleres i modellen** | – | N28 a, N61 |
 | 15 i | Mener byggherren at fremdriften ikke ble hindret, godkjenner de 0 dager for det tilfellet | 52 A, VS-U88 punkt 17 | `Innsigelse.ikkeHindret` | H8 | N42 |
 | 16 a | Byggherren svarer på varselet og kravet i det samme svaret, og bare på varselet når ikke noe som står i den samme saken, bygger på det | 47 B. At bare den samme saken teller, er en presisering oppdragsgiver har godkjent | `varseletKanBesvares`, `byggerPaa` | – | N17, N29, N30, C8 |
 | 16 b | Uten en innsigelse sier brevet ikke noe om varselet, og byggherren kan ikke svare bare på det, unntatt etter V7 | VS-U108–VS-U110 | `varseletKanBesvares`, `Kjerne.innsagt` | – | N30 b, C8 |

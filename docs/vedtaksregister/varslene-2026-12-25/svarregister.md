@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–65 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–66 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**127 poster:** gjelder: 82, gjelder delvis: 23, erstattet: 19, uklart: 2, føring/bestilling: 1.
+**128 poster:** gjelder: 83, gjelder delvis: 23, erstattet: 19, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1258,13 +1258,23 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Status:** gjelder. Presiserer 60 a.
 - **Regelen:** Ble noen av dagene som bygger på varselet, krevd før forespørselen, er ingen av dem vernet.
 
+## 66
+
+- **Svaret:** [8075225619](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075225619) · **Spørsmålet:** [8075209737](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075209737)
+- **Spørsmål:** Hva gjelder når varslene etter punkt 34.1.3 og 34.3.3 begge kom for sent?
+- **Alternativer:** A (anbefalt): begge begrensningene gjelder / B: teksten sier ikke noe, og BH forklarer det i begrunnelsen
+- **Ordrett:** «A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Presiserer 51 og 56 a.
+- **Regelen:** Innsigelsen etter 34.1.3 gjelder hvilke utgifter som er med, og innsigelsen etter 34.3.3 hvor mye enhetsprisene justeres. Fører begge fram, gjelder begge begrensningene.
+
 ## Teksten i #3501
 
 - **Svaret:** [8075202591](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) · **Spørsmålet:** «Tekst oppdragsgiver ikke har sett» i [#3501](https://github.com/khjohns/endringsmeldinger/pull/3501), på `49562aee`
 - **Spørsmål:** Godkjennes teksten, med reglene, lesningene og arbeidsvalgene som ble lagt fram?
 - **Alternativer:** –
 - **Ordrett:** «Har du lest kontrakten for 34.1.3 og 34.3.3, når det gjelder valg nr 1 - usikker på særlig 34.1.3. Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
-- **Begrunnelse eller forbehold:** «Valg nr 1», om innsigelsene etter punkt 34.1.3 og 34.3.3 samtidig, er ikke godkjent med dette.
+- **Begrunnelse eller forbehold:** «Valg nr 1», om innsigelsene etter punkt 34.1.3 og 34.3.3 samtidig, er ikke godkjent med dette. Det er avgjort av 66.
 - **Status:** gjelder.
 - **Regelen:** Teksten er godkjent med arbeidsvalgene som ble vist, også [V27 og V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), [V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375) og [nr. 3–5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320).
 
