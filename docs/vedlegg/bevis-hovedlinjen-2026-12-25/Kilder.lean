@@ -95,7 +95,7 @@ theorem poster_med (h : List (Brev V)) (p : Post) : ∀ x ∈ (kjoer fasit h).li
       refine (mem_leggTil ..).2 (.inr (List.mem_filterMap.2 ⟨_, hu, ?_⟩))
       simp [he]
 
-theorem stilling_kravet_med {R : Regler} {s : Sak V} {p : Post} {k : Krav V}
+theorem stilling_kravet_med {R : Regler} {s : Sak V} {p : Post} {k : BrevNr × Krav V}
     (h : (stilling R s p).kravet = some k) : ∃ x, x ∈ s.linje (.post p) := by
   cases hl : (s.linje (.post p)).getLast? with
   | none => simp [stilling, hl, Stilling.kravet] at h

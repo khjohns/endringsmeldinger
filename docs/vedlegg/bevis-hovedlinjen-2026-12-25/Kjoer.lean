@@ -3,7 +3,7 @@ import Eksempler
 /-! # Alle korte forløp
 
 `lean --run Kjoer.lean <sett>` skriver ett forløp per linje, med utfallet, som JSON. Settene er `en-post`,
-`frist`, `to-poster`, `forholdet` og `samme-dag`. `oversikt` teller. Formatet står i README.md. -/
+`frist`, `to-poster`, `forholdet`, `endringsordren`, `henvisningen` og `samme-dag`. `oversikt` teller. Formatet står i README.md. -/
 
 namespace Hovedlinjen.Kjoering
 open Eksempler
@@ -38,6 +38,8 @@ def utsagn : Utsagn Nat → String
   | .godtar p t => objekt [("godtar", post p), ("tilfeller", liste (t.map varselliste))]
   | .godtarInnsigelsen v => objekt [("godtarInnsigelsen", varsel v)]
   | .paaberoper vs => objekt [("paaberoper", varselliste vs)]
+  | .viserTil p nr vs => objekt [("viserTil", varselliste vs), ("for", post p), ("krav", toString nr)]
+  | .svarerPaaHenvisningen p => objekt [("svarerPaaHenvisningen", post p)]
   | .trekkerPaaberopelsen => objekt [("trekkerPaaberopelsen", "true")]
   | .godtarAvslaget => objekt [("godtarAvslaget", "true")]
   | .svarer p sv => objekt [("svarer", post p), ("paa", toString sv.paa), ("beloep", beloepene sv)]
@@ -143,6 +145,13 @@ def innholdForholdet : List Innhold := [
   te [.sier (.paaberoper [endring])], te [.sier (.godtarInnsigelsen endring)],
   bh [svar P1 1 500, svar F1 1 14], te [krev P1 600, krev F1 21]]
 
+/-- Henvisningen til et eldre varsel (S15), sammen med svarene og en ny versjon av kravet. -/
+def innholdHenvisningen : List Innhold := [
+  te [.varsler eldreVarsel, .sier (.viserTil P1 1 [eldreVarsel])], te [krev P1 600 [v1]], te [godta P1],
+  bh [ja, svar P1 1 500], bh [forSent v1],
+  bh [.sier (.iTide eldreVarsel), .sier (.svarerPaaHenvisningen P1), svar P1 1 500],
+  bh [forSent eldreVarsel, .sier (.svarerPaaHenvisningen P1), svar P1 1 500]]
+
 /-- Etter kravet og svaret dag 5 klokka 14 fra løsningen registreres to dokumenter fra den dagen, med ukjent
 klokkeslett, klokka 13 eller klokka 15. -/
 def sammeDagForloep : List (List (Brev Nat)) :=
@@ -162,6 +171,7 @@ def settene : List (String × (Nat → List (List (Brev Nat)))) := [
   ("forholdet", fun n => forloep [.sier (.paaberoper [endring]), krev P1 500, krev F1 14] innholdForholdet n),
   ("endringsordren", fun n => (forloep [.sier (.paaberoper [endring]), krev P1 500, krev F1 14]
     innholdForholdet n).map medOrdre),
+  ("henvisningen", fun n => forloep [paaberop, krev P1 500 [v1]] innholdHenvisningen n),
   ("samme-dag", fun n => if n = 2 then sammeDagForloep else [])]
 
 end Hovedlinjen.Kjoering

@@ -69,6 +69,10 @@ theorem E1 (s : Sak V) (b : Brev V) (p : Post)
     apply utfall_kongr
     · exact stilling_kongr _ _ _ _ hlp fun x hx q sv hu => krav_steg _ _ _ _ _ hs (hnr x hx q sv hu)
     · exact hlf
+    · rw [steg_aapen _ _ _ hs]
+      apply nyLinje_uroert
+      intro u _ he _
+      simp [gaarInn, Brev.sendt, hr, hst, nyereOmPosten, he, ikke_nyere hn u]
     · intro v hv
       apply varselstilling_kongr
       rw [steg_aapen _ _ _ hs]

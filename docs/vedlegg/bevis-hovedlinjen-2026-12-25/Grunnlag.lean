@@ -19,6 +19,7 @@ variable {V : Type}
 @[simp] theorem fasit_endringsordrenStenger : fasit.endringsordrenStenger = true := rfl
 @[simp] theorem fasit_sorteresFoerStart : fasit.sorteresFoerStart = true := rfl
 @[simp] theorem fasit_visesMedDatoen : fasit.visesMedDatoen = true := rfl
+@[simp] theorem fasit_henvisningenVenter : fasit.henvisningenVenter = true := rfl
 @[simp] theorem fasit_avklaringVirker : fasit.avklaringVirker = true := rfl
 
 theorem eldre_iff (a b : Tid) : a.eldre b = true ↔
@@ -178,8 +179,9 @@ theorem varselstilling_kongr (l l' : List (Innslag V)) (v : Varsel) (p : Post)
   simp only [varselstilling, h]
 
 theorem bygger_kongr (s s' : Sak V) (p : Post) (hs : stilling fasit s' p = stilling fasit s p)
-    (hf : s'.linje .forholdet = s.linje .forholdet) : bygger fasit s' p = bygger fasit s p := by
-  simp only [bygger, hs, hf, fasit_bareDetSomBygger, if_true]
+    (hf : s'.linje .forholdet = s.linje .forholdet)
+    (hg : s'.linje (.grunnlag p) = s.linje (.grunnlag p)) : bygger fasit s' p = bygger fasit s p := by
+  simp only [bygger, kravetsVarsler, hs, hf, hg, fasit_bareDetSomBygger, if_true]
 
 theorem medStilling_kongr (R : Regler) (s s' : Sak V) (p : Post) (st : Varselstilling)
     (hb : bygger R s' p = bygger R s p)
@@ -193,10 +195,11 @@ theorem medStilling_kongr (R : Regler) (s s' : Sak V) (p : Post) (st : Varselsti
 
 theorem utfall_kongr [DecidableEq V] (s s' : Sak V) (p : Post)
     (hs : stilling fasit s' p = stilling fasit s p) (hf : s'.linje .forholdet = s.linje .forholdet)
+    (hg : s'.linje (.grunnlag p) = s.linje (.grunnlag p))
     (hv : ∀ v ∈ bygger fasit s p, varselstilling (s'.linje (.varsel v)) v p =
       varselstilling (s.linje (.varsel v)) v p) :
     utfall fasit s' p = utfall fasit s p := by
-  have hb := bygger_kongr s s' p hs hf
+  have hb := bygger_kongr s s' p hs hf hg
   simp only [utfall, hs, hf, hb, medStilling_kongr fasit s s' p _ hb hv]
 
 /-! ## Kravene i saken -/

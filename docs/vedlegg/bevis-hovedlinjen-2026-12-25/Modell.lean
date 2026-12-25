@@ -46,6 +46,8 @@ structure Regler where
   sorteresFoerStart : Bool := true
   /-- R10: et eldre krav vises med datoen når totalentreprenøren har godtatt etterpå -/
   visesMedDatoen : Bool := true
+  /-- S15: en henvisning til et annet varsel gjelder først når byggherren har svart på den -/
+  henvisningenVenter : Bool := true
   /-- R5: et nytt brev om det eldre tar bort merket -/
   avklaringVirker : Bool := true
 
@@ -149,10 +151,16 @@ inductive Utsagn (V : Type)
   | godtar (p : Post) (tilfeller : List (List Varsel))
   | godtarInnsigelsen (v : Varsel)
   | paaberoper (varsler : List Varsel)
+  /-- viser i et kort brev til andre varsler for posten i kravet `paa`, uten en ny versjon (S15). `varsler`
+  er alle varslene posten nå skal bygge på. -/
+  | viserTil (p : Post) (paa : BrevNr) (varsler : List Varsel)
   | trekkerPaaberopelsen
   | godtarAvslaget
   -- byggherren
   | svarer (p : Post) (sv : Svar V)
+  /-- har svart på varselet henvisningen gjelder. Er kravet besvart, har det samme brevet et nytt svar på
+  posten (S15). -/
+  | svarerPaaHenvisningen (p : Post)
   | innsigelse (v : Varsel) (g : Gjelder)
   | iTide (v : Varsel)
   | frafallerInnsigelsen (v : Varsel)
@@ -163,21 +171,24 @@ deriving DecidableEq, Repr
 
 def Utsagn.part {V} : Utsagn V → Part
   | .krever .. | .trekker .. | .godtar .. | .godtarInnsigelsen .. | .paaberoper ..
-  | .trekkerPaaberopelsen | .godtarAvslaget => .te
+  | .viserTil .. | .trekkerPaaberopelsen | .godtarAvslaget => .te
   | _ => .bh
 
 /-- Det utsagnet handler om. Hvert emne har sin egen rekke. -/
 inductive Emne | forholdet | post (p : Post) | varsel (v : Varsel)
+  /-- hvilke varsler posten bygger på (S15) -/
+  | grunnlag (p : Post)
 deriving DecidableEq, Repr
 
 def Utsagn.emne {V} : Utsagn V → Emne
   | .krever p _ | .trekker p | .godtar p _ | .svarer p _ => .post p
   | .godtarInnsigelsen v | .innsigelse v _ | .iTide v | .frafallerInnsigelsen v => .varsel v
+  | .viserTil p .. | .svarerPaaHenvisningen p => .grunnlag p
   | _ => .forholdet
 
 /-- Rekkefølgen når klokkeslettene er like (S13). -/
 def Utsagn.rang {V} : Utsagn V → Nat
-  | .krever .. | .trekker .. | .paaberoper .. | .trekkerPaaberopelsen => 0
+  | .krever .. | .trekker .. | .paaberoper .. | .viserTil .. | .trekkerPaaberopelsen => 0
   | .godtar .. | .godtarInnsigelsen .. | .godtarAvslaget => 2
   | _ => 1
 
@@ -290,7 +301,7 @@ def fra (a : Part) (x : Innslag V) : Bool := decide (x.utsagn.part = a)
 /-- Slagene av utsagn som erstatter hverandre: Et nytt utsagn tar plassen til det forrige av samme art, og
 bare det. Hver art hører til én part. -/
 inductive Art | krav | svar | godtakelse | omVarselet | godtattInnsigelse
-  | paaberopelse | godtattAvslag | omForholdet
+  | paaberopelse | godtattAvslag | omForholdet | henvisning | svarPaaHenvisning
 deriving DecidableEq, Repr
 
 def Utsagn.art : Utsagn V → Art
@@ -300,6 +311,8 @@ def Utsagn.art : Utsagn V → Art
   | .paaberoper .. | .trekkerPaaberopelsen => .paaberopelse
   | .godtarAvslaget => .godtattAvslag
   | .svarer .. => .svar
+  | .viserTil .. => .henvisning
+  | .svarerPaaHenvisningen .. => .svarPaaHenvisning
   | .innsigelse .. | .iTide .. | .frafallerInnsigelsen .. => .omVarselet
   | .godkjennerForholdet | .avslaarForholdet | .frafallerPaalegget => .omForholdet
 
@@ -363,8 +376,9 @@ def stilling (R : Regler) (s : Sak V) (p : Post) : Stilling V :=
       | _ => stillingEtterSvar R s p sv
     | _ => ubesvartKrav l
 
-def Stilling.kravet : Stilling V → Option (Krav V)
-  | .ubesvart _ k | .besvart _ k _ | .godtatt _ k _ _ => some k
+/-- Kravet som står, med nummeret på brevet. -/
+def Stilling.kravet : Stilling V → Option (BrevNr × Krav V)
+  | .ubesvart n k | .besvart n k _ | .godtatt n k _ _ => some (n, k)
   | _ => none
 
 inductive Forhold | ikkePaaberopt | ubesvart | godkjent | avslaatt | enigeOmAvslaget | trukket
@@ -394,10 +408,29 @@ def forholdsvarsler (l : List (Innslag V)) : List Varsel :=
   | some ⟨_, _, .paaberoper vs, _⟩ => vs
   | _ => []
 
+/-- Den siste henvisningen (først), og den siste byggherren har svart på (S15). -/
+abbrev Henvisninger := Option (BrevNr × List Varsel) × Option (BrevNr × List Varsel)
+
+def henvisningssteg (R : Regler) (h : Henvisninger) (x : Innslag V) : Henvisninger :=
+  match x.utsagn with
+  | .viserTil _ nr vs => (some (nr, vs), if R.henvisningenVenter then h.2 else some (nr, vs))
+  | .svarerPaaHenvisningen _ => (h.1, h.1)
+  | _ => h
+
+def henvisningene (R : Regler) (l : List (Innslag V)) : Henvisninger :=
+  l.foldl (henvisningssteg R) (none, none)
+
+/-- Varslene posten `p` i kravet `k` bygger på: dem kravet sier, eller dem en besvart henvisning sier. En ny
+versjon av kravet sier det på nytt (A1). -/
+def kravetsVarsler (R : Regler) (s : Sak V) (p : Post) (nr : BrevNr) (k : Krav V) : List Varsel :=
+  match (henvisningene R (s.linje (.grunnlag p))).2 with
+  | some (nr', vs) => if nr' = nr then vs else k.varsler
+  | none => k.varsler
+
 /-- Varslene en post bygger på nå. -/
 def bygger (R : Regler) (s : Sak V) (p : Post) : List Varsel :=
   match (stilling R s p).kravet with
-  | some k => k.varsler ++ forholdsvarsler (s.linje .forholdet) ++
+  | some (nr, k) => kravetsVarsler R s p nr k ++ forholdsvarsler (s.linje .forholdet) ++
       if R.bareDetSomBygger then [] else s.varsler.map (·.1)
   | none => []
 
@@ -503,12 +536,19 @@ def foerAvslutningen (s : Sak V) (t : Tidspunkt) (u : Utsagn V) : Bool :=
     | _ => false
   | _ => false
 
+/-- Et dokument om hva posten bygger på, må også være nyere enn det siste om posten (R3). -/
+def nyereOmPosten (R : Regler) (s : Sak V) (b : Brev V) (u : Utsagn V) : Bool :=
+  match u.emne with
+  | .grunnlag p => nyereEnnSiste R (s.linje (.post p)) (b.paa u)
+  | _ => true
+
 /-- Går utsagnet inn i rekken (R2, R3)? Et brev fra løsningen gjør alltid det. Et registrert dokument
 gjør det når det er sikkert nyere enn det siste om det samme, og før det første brevet fra løsningen når
 rekkefølgen er sikker. -/
 def gaarInn (R : Regler) (s : Sak V) (b : Brev V) (u : Utsagn V) : Bool :=
   b.sendt || !R.eldreVedSidenAv ||
-    if s.startet then nyereEnnSiste R (s.linje u.emne) (b.paa u) && !foerAvslutningen s (b.paa u) u
+    if s.startet then nyereEnnSiste R (s.linje u.emne) (b.paa u) && !foerAvslutningen s (b.paa u) u &&
+        nyereOmPosten R s b u
     else (s.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u))
 
 /-- Postene et utsagn om varselet `v` står ved siden av for: de som bygger på det, og der noen har sagt
@@ -608,7 +648,7 @@ def kravI (R : Regler) (b : Brev V) (p : Post) : Option (Krav V × Tid) :=
 
 def postene (b : Brev V) : List Post :=
   b.deler.filterMap fun
-    | .sier u => match u.emne with | .post p => some p | _ => none
+    | .sier u => match u.emne with | .post p | .grunnlag p => some p | _ => none
     | _ => none
 
 def leggTil (ps qs : List Post) : List Post :=

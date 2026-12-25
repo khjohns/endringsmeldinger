@@ -106,7 +106,7 @@ theorem bare_registrert (D : List (Brev V)) (h1 : ∀ b ∈ D, b.kanal = .regist
 
 theorem samme_utfall [DecidableEq V] {s s' : Sak V} (hl : ∀ e, s'.linje e = s.linje e)
     (hk : ∀ nr p, s'.krav nr p = s.krav nr p) (p : Post) : utfall fasit s' p = utfall fasit s p :=
-  utfall_kongr _ _ _ (stilling_kongr _ _ _ _ (hl _) fun _ _ _ _ _ => hk _ _) (hl _)
+  utfall_kongr _ _ _ (stilling_kongr _ _ _ _ (hl _) fun _ _ _ _ _ => hk _ _) (hl _) (hl _)
     fun v _ => by rw [hl]
 
 /-- **E12, før det første brevet fra løsningen.** Er alt registrert, og er rekkefølgen sikker for brev om
@@ -148,7 +148,7 @@ theorem linje_etter (s : Sak V) (b : Brev V) (u : Utsagn V) (p : Post) (hs : s.s
   dsimp only
   rw [nyLinje_sist _ _ _ (.inl hst), hd]
   simp only [etter, List.filterMap_cons, List.filterMap_nil, innslagFor, he, decide_true, egetUtsagn, hu,
-    Bool.true_or, Bool.true_and, gaarInn, Brev.sendt, hr, hst, if_true, ha, Bool.not_false, Bool.and_true,
+    Bool.true_or, Bool.true_and, gaarInn, nyereOmPosten, Brev.sendt, hr, hst, if_true, ha, Bool.not_false, Bool.and_true,
     fasit_eldreVedSidenAv, Bool.not_true, Bool.or_false, hun, reduceCtorEq, decide_false, Bool.false_or]
   cases nyereEnnSiste fasit (s.linje (.post p)) (b.paa u) <;> simp
 
@@ -232,6 +232,7 @@ def forPosten (p : Post) (x : Innslag V) : Innslag V := { x with unntatt := fun 
 structure Like (p : Post) (s s' : Sak V) : Prop where
   post : s'.linje (.post p) = s.linje (.post p)
   forhold : s'.linje .forholdet = s.linje .forholdet
+  grunnlag : s'.linje (.grunnlag p) = s.linje (.grunnlag p)
   varsel : ∀ v, (s'.linje (.varsel v)).map (forPosten p) = (s.linje (.varsel v)).map (forPosten p)
   krav : ∀ nr, s'.krav nr p = s.krav nr p
   startet : s'.startet = s.startet
@@ -269,11 +270,11 @@ theorem Like.stilling {p : Post} {s s' : Sak V} (h : Like p s s') :
   stilling_kongr _ _ _ _ h.post fun _ _ _ _ _ => h.krav _
 
 theorem Like.bygger {p : Post} {s s' : Sak V} (h : Like p s s') :
-    bygger fasit s' p = bygger fasit s p := bygger_kongr _ _ _ h.stilling h.forhold
+    bygger fasit s' p = bygger fasit s p := bygger_kongr _ _ _ h.stilling h.forhold h.grunnlag
 
 theorem Like.utfall [DecidableEq V] {p : Post} {s s' : Sak V} (h : Like p s s') :
     utfall fasit s' p = utfall fasit s p :=
-  utfall_kongr _ _ _ h.stilling h.forhold fun v _ => by
+  utfall_kongr _ _ _ h.stilling h.forhold h.grunnlag fun v _ => by
     rw [← varselstilling_forPosten (s'.linje _), h.varsel v, varselstilling_forPosten]
 
 theorem nyere_forPosten (l : List (Innslag V)) (p : Post) (t : Tidspunkt) :
@@ -309,30 +310,34 @@ theorem foldl_forPosten (p : Post) (b : Bool) (m l : List (Innslag V)) :
 
 /-- Like saker går like inn, for emnene posten avhenger av. -/
 theorem Like.gaarInn {p : Post} {s s' : Sak V} (h : Like p s s') (b : Brev V) (u : Utsagn V)
-    (he : u.emne = .post p ∨ u.emne = .forholdet ∨ ∃ v, u.emne = .varsel v) :
+    (he : u.emne = .post p ∨ u.emne = .forholdet ∨ (∃ v, u.emne = .varsel v) ∨ u.emne = .grunnlag p) :
     gaarInn fasit s' b u = gaarInn fasit s b u := by
   have hn : nyereEnnSiste fasit (s'.linje u.emne) (b.paa u) =
       nyereEnnSiste fasit (s.linje u.emne) (b.paa u) := by
-    rcases he with he | he | ⟨v, he⟩
+    rcases he with he | he | ⟨v, he⟩ | he
     · rw [he, h.post]
     · rw [he, h.forhold]
     · rw [he, ← nyere_forPosten _ p, h.varsel v, nyere_forPosten]
+    · rw [he, h.grunnlag]
   have ha : (s'.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u)) =
       (s.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u)) := by
-    rcases he with he | he | ⟨v, he⟩
+    rcases he with he | he | ⟨v, he⟩ | he
     · rw [he, h.post]
     · rw [he, h.forhold]
     · rw [he, ← all_forPosten _ p, h.varsel v, all_forPosten]
+    · rw [he, h.grunnlag]
   have hf : foerAvslutningen s' (b.paa u) u = foerAvslutningen s (b.paa u) u := by
     simp only [foerAvslutningen, h.forhold]
-  simp only [Hovedlinjen.gaarInn, h.startet, hn, ha, hf]
+  have hp : nyereOmPosten fasit s' b u = nyereOmPosten fasit s b u := by
+    rcases he with he | he | ⟨v, he⟩ | he <;> simp only [nyereOmPosten, he, h.post]
+  simp only [Hovedlinjen.gaarInn, h.startet, hn, ha, hf, hp]
 
 theorem Like.unntatt {p : Post} {s s' : Sak V} (h : Like p s s') (b : Brev V) (u : Utsagn V) :
     unntattFor fasit s' b u p = unntattFor fasit s b u p := by
   simp only [unntattFor, h.startet, h.bygger, h.post]
 
 theorem Like.nyLinje {p : Post} {s s' : Sak V} (h : Like p s s') (b : Brev V) (e : Emne)
-    (he : e = .post p ∨ e = .forholdet ∨ ∃ v, e = .varsel v)
+    (he : e = .post p ∨ e = .forholdet ∨ (∃ v, e = .varsel v) ∨ e = .grunnlag p)
     (hl : (s'.linje e).map (forPosten p) = (s.linje e).map (forPosten p)) :
     (nyLinje fasit s' b e).map (forPosten p) = (nyLinje fasit s b e).map (forPosten p) := by
   have : (b.deler.filterMap (innslagFor fasit s' b e)).map (forPosten p) =
@@ -392,7 +397,7 @@ theorem map_forPosten_lik {p : Post} {l l' : List (Innslag V)} (h : ∀ x ∈ l,
 
 /-- Dokumentet sier bare noe om andre poster enn `p`. -/
 def BareAndrePoster (p : Post) (b : Brev V) : Prop :=
-  b.kanal = .registrert ∧ ∀ u, Del.sier u ∈ b.deler → ∃ q, q ≠ p ∧ u.emne = .post q
+  b.kanal = .registrert ∧ ∀ u, Del.sier u ∈ b.deler → ∃ q, q ≠ p ∧ (u.emne = .post q ∨ u.emne = .grunnlag q)
 
 /-- **E12, dokumenter om andre poster.** To forløp som er like når dokumentene som bare gjelder andre
 poster er tatt ut, gir det samme utfallet for posten. Det betyr altså ingenting når slike dokumenter
@@ -402,7 +407,7 @@ theorem E12_andre_poster [DecidableEq V] (p : Post) (angaar : Brev V → Bool)
     utfall fasit (kjoer fasit h) p = utfall fasit (kjoer fasit (h.filter angaar)) p := by
   suffices H : Like p (kjoer fasit (h.filter angaar)) (kjoer fasit h) from H.utfall
   induction h using fra_slutten with
-  | tom => exact ⟨rfl, rfl, fun _ => rfl, fun _ => rfl, rfl, rfl⟩
+  | tom => exact ⟨rfl, rfl, rfl, fun _ => rfl, fun _ => rfl, rfl, rfl⟩
   | steg h c ih =>
     rw [List.filter_append, kjoer_sist]
     cases hc : angaar c with
@@ -415,25 +420,27 @@ theorem E12_andre_poster [DecidableEq V] (p : Post) (angaar : Brev V → Bool)
         have : steg fasit (kjoer fasit h) c = { kjoer fasit h with
             etterEndringsordren := (kjoer fasit h).etterEndringsordren ++ [c] } := by simp [steg, hs]
         rw [this]
-        exact ⟨ih.post, ih.forhold, ih.varsel, ih.krav, ih.startet, ih.stengt⟩
+        exact ⟨ih.post, ih.forhold, ih.grunnlag, ih.varsel, ih.krav, ih.startet, ih.stengt⟩
       | none =>
         have hsn : c.sendt = false := by simp [Brev.sendt, hr]
-        have linje : ∀ e, (∀ q, q ≠ p → e ≠ .post q) →
+        have linje : ∀ e, (∀ q, q ≠ p → e ≠ .post q ∧ e ≠ .grunnlag q) →
             (steg fasit (kjoer fasit h) c).linje e = (kjoer fasit h).linje e := by
           intro e he
           rw [steg_aapen _ _ _ hs]
           refine nyLinje_uroert _ _ _ _ fun u hd h => ?_
           obtain ⟨q, hq, hqe⟩ := hu u hd
-          exact absurd (h ▸ hqe) (he q hq)
-        refine ⟨?_, ?_, fun v => ?_, fun nr => ?_, ?_, ?_⟩
-        · rw [linje _ (by intro q hq h; cases h; exact hq rfl)]; exact ih.post
+          exact hqe.elim (fun hqe => absurd (h ▸ hqe) (he q hq).1) (fun hqe => absurd (h ▸ hqe) (he q hq).2)
+        refine ⟨?_, ?_, ?_, fun v => ?_, fun nr => ?_, ?_, ?_⟩
+        · rw [linje _ (by intro q hq; exact ⟨fun h => by cases h; exact hq rfl, by simp⟩)]; exact ih.post
         · rw [linje _ (by simp)]; exact ih.forhold
+        · rw [linje _ (by intro q hq; exact ⟨by simp, fun h => by cases h; exact hq rfl⟩)]
+          exact ih.grunnlag
         · rw [linje _ (by simp)]; exact ih.varsel v
         · rw [krav_uroert hs]
           · exact ih.krav nr
           · intro u hd h
             obtain ⟨q, hq, hqe⟩ := hu u hd
-            rw [h] at hqe; cases hqe; exact hq rfl
+            rw [h] at hqe; rcases hqe with hqe | hqe <;> cases hqe; exact hq rfl
         · simp [steg_aapen _ _ _ hs, hsn, ih.startet]
         · simp only [steg_aapen _ _ _ hs, ordreI, hsn]
           rw [← ih.stengt, hs]; simp; rfl
@@ -444,18 +451,22 @@ theorem E12_andre_poster [DecidableEq V] (p : Post) (angaar : Brev V → Bool)
       | some d =>
         have hs' : (kjoer fasit (h.filter angaar)).stengt = some d := by rw [← ih.stengt, hs]
         simp only [steg, hs, hs', Option.isSome_some, fasit_endringsordrenStenger, Bool.and_self, if_true]
-        exact ⟨ih.post, ih.forhold, ih.varsel, ih.krav, ih.startet, by simp [hs, hs']⟩
+        exact ⟨ih.post, ih.forhold, ih.grunnlag, ih.varsel, ih.krav, ih.startet, by simp [hs, hs']⟩
       | none =>
         have hs' : (kjoer fasit (h.filter angaar)).stengt = none := by rw [← ih.stengt, hs]
         rw [steg_aapen _ _ _ hs, steg_aapen _ _ _ hs']
-        refine ⟨?_, ?_, fun v => ?_, fun nr => ?_, ?_, ?_⟩
+        refine ⟨?_, ?_, ?_, fun v => ?_, fun nr => ?_, ?_, ?_⟩
         · refine map_forPosten_lik (p := p) ?_ ?_ (ih.nyLinje c _ (.inl rfl) (by rw [ih.post]))
           · exact uten_unntak (by simp) (unntak_bare_varsel _ _ (by simp))
           · exact uten_unntak (by simp) (unntak_bare_varsel _ _ (by simp))
         · refine map_forPosten_lik (p := p) ?_ ?_ (ih.nyLinje c _ (.inr (.inl rfl)) (by rw [ih.forhold]))
           · exact uten_unntak (by simp) (unntak_bare_varsel _ _ (by simp))
           · exact uten_unntak (by simp) (unntak_bare_varsel _ _ (by simp))
-        · exact ih.nyLinje c _ (.inr (.inr ⟨v, rfl⟩)) (ih.varsel v)
+        · refine map_forPosten_lik (p := p) ?_ ?_
+            (ih.nyLinje c _ (.inr (.inr (.inr rfl))) (by rw [ih.grunnlag]))
+          · exact uten_unntak (by simp) (unntak_bare_varsel _ _ (by simp))
+          · exact uten_unntak (by simp) (unntak_bare_varsel _ _ (by simp))
+        · exact ih.nyLinje c _ (.inr (.inr (.inl ⟨v, rfl⟩))) (ih.varsel v)
         · simp only [ih.krav nr]
         · simp only [ih.startet]
         · simp only [hs, hs']

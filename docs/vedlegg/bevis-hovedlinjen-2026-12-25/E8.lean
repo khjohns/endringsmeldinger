@@ -60,8 +60,15 @@ theorem E8_egne [DecidableEq V] (s : Sak V) (q : Part) (nr : BrevNr) (t : Tid) (
 
 /-! ## Begge partene -/
 
-/-- Kravet som står for posten. -/
-def kravetI (s : Sak V) (p : Post) : Option (Krav V) := (stilling fasit s p).kravet
+/-- Kravet som står for posten, med varslene det bygger på nå. -/
+def kravetI (s : Sak V) (p : Post) : Option (Krav V) :=
+  (stilling fasit s p).kravet.map fun (nr, k) => ⟨k.oppgjoer, kravetsVarsler fasit s p nr k⟩
+
+theorem kravetI_med {s : Sak V} {p : Post} {k : Krav V} (h : kravetI s p = some k) :
+    ∃ x, x ∈ s.linje (.post p) := by
+  unfold kravetI at h
+  obtain ⟨nk, h1, _⟩ := Option.map_eq_some'.1 h
+  exact stilling_kravet_med h1
 
 /-- Totalentreprenøren påberoper forholdet, krever det samme som før for hver post, med de samme
 varslene, og viser til de eldre brevene. -/
@@ -153,10 +160,15 @@ theorem ingen_nye_merker {s : Sak V} {b : Brev V} (hs : s.stengt = none) (hb : b
 
 variable [DecidableEq V]
 
+/-- Nummeret er ikke brukt i en henvisning (S15). -/
+def UbruktNummer (s : Sak V) (nr : BrevNr) : Prop :=
+  ∀ p nr' vs, (henvisningene fasit (s.linje (.grunnlag p))).2 = some (nr', vs) → nr' ≠ nr
+
 /-- **E8.** Fra enhver tilstand i en sak uten utsendt endringsordre kan partene med to brev, ett fra hver,
 komme til et utfall uten merker og uten åpne eller uavklarte innsigelser, der det er sammenfall uten
 forutsetninger om alt som er krevd. -/
-theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂ : BrevNr) (t₁ t₂ : Tid) :
+theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂ : BrevNr) (t₁ t₂ : Tid)
+    (hny : UbruktNummer (kjoer fasit h) nr₁) :
     ∃ b₁ b₂ : Brev V, (b₁.avsender = .te ∧ b₁.kanal = .sendt ∧ b₁.nr = nr₁ ∧ b₁.tid = t₁) ∧
       (b₂.avsender = .bh ∧ b₂.kanal = .sendt ∧ b₂.nr = nr₂ ∧ b₂.tid = t₂) ∧
       let s' := kjoer fasit (h ++ [b₁, b₂])
@@ -169,7 +181,7 @@ theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂
     ⟨rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl, rfl⟩, ?_⟩
   have hmed : ∀ p k, kravetI (kjoer fasit h) p = some k → p ∈ (kjoer fasit h).poster := by
     intro p k hk
-    obtain ⟨x, hx⟩ := stilling_kravet_med hk
+    obtain ⟨x, hx⟩ := kravetI_med hk
     exact poster_med h p x hx
   have e0 : kjoer fasit (h ++ [brev1 (kjoer fasit h) nr₁ t₁, brev2 (kjoer fasit h) nr₁ nr₂ t₂]) =
       steg fasit (steg fasit (kjoer fasit h) (brev1 (kjoer fasit h) nr₁ t₁))
@@ -279,7 +291,7 @@ theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂
         rw [krav_uroert hs1 u2, krav_uroert hs u1]
     have hb : bygger fasit (steg fasit (steg fasit s b₁) b₂) p = [] := by
       unfold bygger; rw [st]
-      have : (stilling fasit s p).kravet = none := hk
+      have : (stilling fasit s p).kravet = none := by simpa [kravetI] using hk
       rw [this]
     simp [utfall, medStilling, hb]
   | some k =>
@@ -357,9 +369,24 @@ theorem E8 (h : List (Brev V)) (hs : (kjoer fasit h).stengt = none) (nr₁ nr₂
       rw [ikke_eldre]
       rfl
     have hb : bygger fasit (steg fasit (steg fasit s b₁) b₂) p = bygger fasit s p := by
+      obtain ⟨⟨nr, k₀⟩, h1, h2⟩ := Option.map_eq_some'.1 hk
+      have hg : (steg fasit (steg fasit s b₁) b₂).linje (.grunnlag p) = s.linje (.grunnlag p) := by
+        rw [L2, nyLinje_uroert _ _ _ _ fun u hu he => ?_, L1, nyLinje_uroert _ _ _ _ fun u hu he => ?_]
+        · rw [← hb1] at hu
+          rcases sier_brev1.1 hu with rfl | ⟨_, _, _, _, rfl⟩ <;> simp [Utsagn.emne] at he
+        · rw [← hb2] at hu
+          rcases sier_brev2.1 hu with rfl | ⟨_, _, _, _, rfl⟩ | ⟨_, _, rfl⟩ <;> simp [Utsagn.emne] at he
+      have hv : kravetsVarsler fasit (steg fasit (steg fasit s b₁) b₂) p nr₁ k =
+          kravetsVarsler fasit s p nr k₀ := by
+        conv => lhs; unfold kravetsVarsler
+        rw [hg]
+        split
+        · rename_i nr' vs hh
+          rw [if_neg (hny p nr' vs hh), ← h2]
+        · rw [← h2]
       unfold bygger
-      have : (stilling fasit s p).kravet = some k := hk
-      rw [st, this, hF.2]; rfl
+      rw [st, h1, hF.2]
+      simp only [Stilling.kravet, hv, fasit_bareDetSomBygger, if_true]
     have hv : ∀ v ∈ bygger fasit s p,
         varselstilling ((steg fasit (steg fasit s b₁) b₂).linje (.varsel v)) v p = .ingen := by
       intro v hv

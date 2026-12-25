@@ -64,6 +64,19 @@ theorem E9 (a b : Tidspunkt) (ha : a.tid.klokke.isSome) (hb : b.tid.klokke.isSom
     · exact .inl (.inl (.inl h2))
     · exact .inr (.inl (.inl h2))
 
+/-- **E9, alltid sikkert (S13).** To utsagn om det samme har alltid en sikker rekkefølge når de er fra ulike
+dager, eller når klokkeslettene er oppgitt og de ikke er av samme rang fra samme minutt. Da trengs verken
+merket for manglende klokkeslett eller forutsetningen i `E12_foer`. -/
+theorem E9_alltid_sikkert (a b : Tidspunkt)
+    (h : a.tid.dag ≠ b.tid.dag ∨ (a.tid.klokke.isSome ∧ b.tid.klokke.isSome ∧ a ≠ b)) :
+    sammenlignbar a b = true := by
+  simp only [sammenlignbar, Bool.or_eq_true]
+  rcases h with h | ⟨ha, hb, h⟩
+  · rcases Nat.lt_or_gt_of_ne h with h | h
+    · exact .inl (eldre_av_tid ((eldre_iff ..).2 (.inl h)))
+    · exact .inr (eldre_av_tid ((eldre_iff ..).2 (.inl h)))
+  · exact (E9 a b ha hb h).imp (·.1) (·.1)
+
 theorem ukjent_ikke_eldre {a b : Tidspunkt} (hd : a.tid.dag = b.tid.dag)
     (hk : a.tid.klokke = none ∨ b.tid.klokke = none) : a.eldre b = false := by
   cases h : a.eldre b with
@@ -218,7 +231,8 @@ theorem E9_rekken (h : List (Brev V)) (h1 : ∀ b ∈ h, EttOmHvert b) (h2 : Gyl
             cases hl : ((kjoer fasit h).linje e).getLast? with
             | none => rw [List.getLast?_eq_none_iff] at hl; rw [hl] at hy; simp at hy
             | some z =>
-              have hz : z.tid.eldre (c.paa u) = true := by simpa [nyereEnnSiste, hl] using hg.1
+              have hz : z.tid.eldre (c.paa u) = true := by
+                simpa [nyereEnnSiste, hl] using hg.1.1
               rcases eldre_enn_siste (ih e) hl y hy with rfl | h3
               · exact hz
               · exact eldre_trans h3 hz

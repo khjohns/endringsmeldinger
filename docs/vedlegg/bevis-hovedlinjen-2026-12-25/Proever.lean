@@ -148,18 +148,18 @@ theorem uten_datoen : ¬ E2P { fasit with visesMedDatoen := false } := by
 /-- Varslene posten bygger på, slik kravet og påberopelsen sier det. -/
 def varsleneTil (R : Regler) (s : Sak Kr) (p : Post) : List Varsel :=
   match (stilling R s p).kravet with
-  | some k => k.varsler ++ forholdsvarsler (s.linje .forholdet)
+  | some (nr, k) => kravetsVarsler R s p nr k ++ forholdsvarsler (s.linje .forholdet)
   | none => []
 
 def E3P (R : Regler) : Prop := ∀ (s : Sak Kr) (b : Brev Kr) (p : Post),
-  (∀ u, Del.sier u ∈ b.deler → u.emne ≠ .post p ∧ u.emne ≠ .forholdet ∧
+  (∀ u, Del.sier u ∈ b.deler → u.emne ≠ .post p ∧ u.emne ≠ .forholdet ∧ u.emne ≠ .grunnlag p ∧
     ∀ v ∈ varsleneTil R s p, u.emne ≠ .varsel v) → utfall R (steg R s b) p = utfall R s p
 
 theorem E3_holder : E3P fasit := by
   intro s b p h
-  refine E3 s b p (fun u hu => (h u hu).1) (fun u hu => (h u hu).2.1) ?_
+  refine E3 s b p (fun u hu => (h u hu).1) (fun u hu => (h u hu).2.1) (fun u hu => (h u hu).2.2.1) ?_
   intro v hv u hu
-  refine (h u hu).2.2 v ?_
+  refine (h u hu).2.2.2 v ?_
   unfold bygger at hv
   unfold varsleneTil
   split at hv <;> simp_all
@@ -174,6 +174,19 @@ theorem innsigelsen_rammer_alt : ¬ E3P { fasit with bareDetSomBygger := false }
       subst this
       decide)
   exact absurd this (by decide)
+
+def E3hP (R : Regler) : Prop := ∀ (s : Sak Kr) (b : Brev Kr) (p : Post), b.sendt = true →
+  (∀ u, Del.sier u ∈ b.deler → ∃ p nr vs, u = .viserTil p nr vs) → utfall R (steg R s b) p = utfall R s p
+
+theorem E3h_holder : E3hP fasit := fun s b p h1 h2 => E3_henvisningen s b h1 h2 p
+
+/-- Venter ikke henvisningen på svaret, faller innsigelsen mot kravet av 26.10 bort når totalentreprenøren
+viser til e-posten fra 9.10. -/
+theorem henvisningen_med_en_gang : ¬ E3hP { fasit with henvisningenVenter := false } := fun e =>
+  absurd (e (kjoer fasit kravetVarselet) (fraTe 4 (d 1210) [.sier (.viserTil P1 1 [eldreVarsel])]) P1 rfl
+    (by intro u hu
+        have : u = .viserTil P1 1 [eldreVarsel] := by simpa [fraTe] using hu
+        exact ⟨_, _, _, this⟩)) (by decide)
 
 /-! ## E5 -/
 
@@ -267,9 +280,58 @@ theorem summen_med_forutsetninger : ¬ E7P { fasit with summenUtenForutsetninger
 def E8P (R : Regler) : Prop := ∀ (h : List (Brev Kr)), (kjoer R h).stengt = none →
   ∃ h', (kjoer R (h ++ h')).merker = []
 
+/-- Det finnes alltid et nummer som ikke er brukt i en henvisning. -/
+theorem ubrukt (h : List (Brev Kr)) : ∃ n, ∀ p nr vs,
+    (henvisningene fasit ((kjoer fasit h).linje (.grunnlag p))).2 = some (nr, vs) → nr < n := by
+  -- det største nummeret i en henvisning i brevene
+  let numrene : List Nat := h.flatMap fun b => b.deler.filterMap fun
+    | .sier (.viserTil _ nr _) => some nr
+    | _ => none
+  have stoerst : ∀ l : List Nat, ∃ n, ∀ x ∈ l, x < n := by
+    intro l
+    induction l with
+    | nil => exact ⟨0, by simp⟩
+    | cons x l ih =>
+      obtain ⟨n, hn⟩ := ih
+      refine ⟨max (x + 1) n, fun y hy => ?_⟩
+      rcases List.mem_cons.1 hy with rfl | hy
+      · omega
+      · have := hn y hy; omega
+  obtain ⟨n, hn⟩ := stoerst numrene
+  refine ⟨n, fun p nr vs he => hn nr ?_⟩
+  have fra : ∀ (l : List (Innslag Kr)) (q : Henvisninger),
+      let r := l.foldl (henvisningssteg fasit) q
+      ∀ kt, (r.1 = some kt ∨ r.2 = some kt) → (q.1 = some kt ∨ q.2 = some kt) ∨
+        ∃ x ∈ l, ∃ p, x.utsagn = .viserTil p kt.1 kt.2 := by
+    intro l
+    induction l with
+    | nil => intro q r kt hr; exact .inl hr
+    | cons x l ih =>
+      intro q r kt hr
+      rcases ih _ kt hr with h1 | ⟨y, hy, r⟩
+      · obtain ⟨a, b, u, f⟩ := x
+        cases u <;> try exact .inl h1
+        · rename_i p nr vs
+          simp only [henvisningssteg, fasit_henvisningenVenter, if_true, Option.some.injEq] at h1
+          rcases h1 with rfl | h1
+          · exact .inr ⟨⟨a, b, .viserTil p nr vs, f⟩, by simp, p, rfl⟩
+          · exact .inl (.inr h1)
+        · exact .inl (.inl (h1.elim id id))
+      · exact .inr ⟨y, by simp [hy], r⟩
+  rcases fra _ (none, none) (nr, vs) (.inr he) with h1 | ⟨x, hx, q, hu⟩
+  · simp at h1
+  · obtain ⟨b, hb, _, _, hd, _⟩ := linje_kilde h _ x hx
+    rw [hu] at hd
+    exact List.mem_flatMap.2 ⟨b, hb, List.mem_filterMap.2 ⟨_, hd, rfl⟩⟩
+
 theorem E8_holder : E8P fasit := by
   intro h hs
-  obtain ⟨b₁, b₂, _, _, hm, _⟩ := E8 h hs 0 0 (d 0) (d 0)
+  -- et nummer som ikke er brukt
+  obtain ⟨nr, hny⟩ : ∃ nr, UbruktNummer (kjoer fasit h) nr := by
+    obtain ⟨n, hn⟩ : ∃ n, ∀ p nr vs, (henvisningene fasit ((kjoer fasit h).linje (.grunnlag p))).2 =
+        some (nr, vs) → nr < n := ubrukt h
+    exact ⟨n, fun p nr' vs h1 => Nat.ne_of_lt (hn p nr' vs h1)⟩
+  obtain ⟨b₁, b₂, _, _, hm, _⟩ := E8 h hs nr 0 (d 0) (d 0) hny
   exact ⟨[b₁, b₂], hm⟩
 
 /-- Virker ikke et nytt brev om det eldre, blir merket for en innsigelse stående uansett hva partene

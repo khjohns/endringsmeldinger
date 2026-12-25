@@ -12,6 +12,7 @@ open Hovedlinjen
 #print axioms E2_i_rekken
 #print axioms E2_for_posten
 #print axioms E3
+#print axioms E3_henvisningen
 #print axioms E4
 #print axioms E4_andre_poster
 #print axioms E4_aapne
@@ -30,6 +31,7 @@ open Hovedlinjen
 #print axioms E8_egne
 #print axioms E8_stengt
 #print axioms E9
+#print axioms E9_alltid_sikkert
 #print axioms E9_ukjent
 #print axioms E9_rekken
 #print axioms E9_entydig
@@ -50,6 +52,8 @@ open Hovedlinjen
 #print axioms Proever.uten_datoen
 #print axioms Proever.E3_holder
 #print axioms Proever.innsigelsen_rammer_alt
+#print axioms Proever.E3h_holder
+#print axioms Proever.henvisningen_med_en_gang
 #print axioms Proever.E5_holder
 #print axioms Proever.godta_uten_svar
 #print axioms Proever.svar_paa_feil_versjon

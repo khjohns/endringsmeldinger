@@ -21,6 +21,8 @@ def Utsagn.map (f : V → W) : Utsagn V → Utsagn W
   | .godtar p t => .godtar p t
   | .godtarInnsigelsen v => .godtarInnsigelsen v
   | .paaberoper vs => .paaberoper vs
+  | .viserTil p nr vs => .viserTil p nr vs
+  | .svarerPaaHenvisningen p => .svarerPaaHenvisningen p
   | .trekkerPaaberopelsen => .trekkerPaaberopelsen
   | .godtarAvslaget => .godtarAvslaget
   | .svarer p sv => .svarer p (sv.map f)
@@ -194,9 +196,21 @@ theorem varselstilling_map (l : List (Innslag V)) (v : Varsel) (p : Post) :
           | none => rfl
           | some y => obtain ⟨_, _, u, _⟩ := y; cases u <;> rfl
 
+theorem henvisningene_map (l : List (Innslag V)) :
+    henvisningene fasit (l.map (Innslag.map f)) = henvisningene fasit l := by
+  unfold henvisningene
+  generalize ((none, none) : Henvisninger) = q
+  induction l generalizing q with
+  | nil => rfl
+  | cons x l ih =>
+    have : henvisningssteg fasit q (x.map f) = henvisningssteg fasit q x := by
+      obtain ⟨a, b, u, d⟩ := x; cases u <;> rfl
+    simp only [List.map_cons, List.foldl_cons, this, ih]
+
 theorem bygger_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (p : Post) :
     bygger fasit s' p = bygger fasit s p := by
-  simp only [bygger, stilling_map f h, h.linje, forholdsvarsler_map]
+  simp only [bygger, kravetsVarsler, henvisningene_map, stilling_map f h, h.linje, forholdsvarsler_map,
+    fasit_bareDetSomBygger, if_true]
   cases stilling fasit s p <;> rfl
 
 theorem finn_map (sv : Svar V) (g : List Varsel) :
@@ -261,7 +275,9 @@ theorem gaarInn_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (b : Brev V) (u
     gaarInn fasit s' (b.map f) (u.map f) = gaarInn fasit s b u := by
   have : ((s.linje u.emne).map (Innslag.map f)).all (fun x => sammenlignbar x.tid (b.paa u)) =
       (s.linje u.emne).all (fun x => sammenlignbar x.tid (b.paa u)) := by rw [List.all_map]; rfl
-  simp only [gaarInn, map_emne, h.linje, h.startet, nyere_map]
+  have hp : nyereOmPosten fasit s' (b.map f) (u.map f) = nyereOmPosten fasit s b u := by
+    simp only [nyereOmPosten, map_emne, map_paa, h.linje, nyere_map]
+  simp only [gaarInn, hp, map_emne, h.linje, h.startet, nyere_map]
   rw [map_paa, show (b.map f).sendt = b.sendt from rfl, this, foerAvslutningen_map f h]
 
 theorem unntattFor_map {s : Sak V} {s' : Sak W} (h : Byttet f s s') (b : Brev V) (u : Utsagn V) :

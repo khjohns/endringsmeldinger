@@ -209,6 +209,21 @@ def merknad := [fraTe 1 (d 1003) [paaberop, .sier (.krever P1 ⟨.form 3, [regni
 example : (U fasit merknad P1).aapne = [] ∧ (U fasit merknad P1).sammenfall = some (.gir (.form 3)) := by
   decide
 
+-- S15 A: Kravet av 26.10 er selv varselet, og byggherren sier at det kom for sent. Totalentreprenøren viser
+-- 10.12 til en e-post fra 9.10. Utfallet er uendret til byggherren svarer på varselet, i et nytt svar.
+def eldreVarsel : Varsel := ⟨8, .p34_1_2⟩
+def kravetVarselet := [fraTe 1 (d 1026) [paaberop, .varsler v1, krev P1 60000 [v1]],
+  fraBh 2 (d 1102) [ja, forSent v1, svar P1 1 60000]]
+def henvist := kravetVarselet ++ [ePostTe 3 (d 1009) [.varsler eldreVarsel],
+  fraTe 4 (d 1210) [.sier (.viserTil P1 1 [eldreVarsel])]]
+example : U fasit henvist P1 = U fasit kravetVarselet P1 ∧ (U fasit henvist P1).aapne = [v1] := by decide
+-- «i tide», med et nytt svar på posten
+example : kort (henvist ++ [fraBh 5 (d 1215) [.sier (.iTide eldreVarsel), .sier (.svarerPaaHenvisningen P1),
+    svar P1 1 60000]]) P1 = (kroner 60000, true, some 60000) := by decide
+-- også e-posten kom for sent
+example : (U fasit (henvist ++ [fraBh 5 (d 1215) [forSent eldreVarsel, .sier (.svarerPaaHenvisningen P1),
+    svar P1 1 60000]]) P1).aapne = [eldreVarsel] := by decide
+
 /-! ## Beløp, forhold, trekk og endringsordre -/
 
 -- A8, utkast 11: Byggherren svarer at en fast sum skal være enhetspriser, uten et beløp. Det er besvart,
