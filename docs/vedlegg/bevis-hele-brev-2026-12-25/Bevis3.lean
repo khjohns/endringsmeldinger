@@ -686,7 +686,7 @@ theorem vernet_varer (h : List Hendelse) (sak : Sak) (spurt nr d st) (hf : sak.k
       | none =>
         cases g with
         | false => exact ⟨st, by simp [virkning, hi, hf, hk, Forespoersel.etterTe]⟩
-        | true => simp [gyldig, hi, hf, fasit] at hg
+        | true => simp [gyldig, hi, hf, fasit, Forespoersel.venter] at hg
     | bh t om vs g =>
       cases g with
       | false => exact ⟨st, by simp [virkning, hi, hf]⟩

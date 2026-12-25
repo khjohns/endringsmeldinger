@@ -356,5 +356,9 @@ def e11 : List H := [te 1 5 paal (krev [(1, 300)]), bh 2 7 godkj (tall [300])]
 /-! ## P8: begrunnelsen etter 33.6.2 er et varsel, og BH kan si at den kom for sent før kravet er sendt -/
 
 #guard avvist (spurt ++ [te 3 9 none none none [] true, bh 4 11 none none none [(⟨.p33_6_2, .brev 3, 9, 0⟩, true)]]) = []
+-- Når kravet er sendt, svarer de i svaret på kravet. Er kravet trukket, kan de frafalle innsigelsen for seg.
+def foer3362 (i : Bool) (nr d : Nat) : H := bh nr d none none none [(⟨.p33_6_2, .brev 3, 9, 0⟩, i)]
+#guard avvist (spurt ++ [te 3 9 none none none [] true, te 4 11 none none (krev [(1, 14)]), foer3362 true 5 12]) = [4]
+#guard avvist (svarte ++ [bh 4 11 none none (sent .p33_6_2 0 14), foer3362 false 5 12, te 5 12 none none (some .trekker), foer3362 false 6 13]) = [4]
 
 end HeleBrev.Eksempler
