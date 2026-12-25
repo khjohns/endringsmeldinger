@@ -31,21 +31,21 @@ Formatet manglet bare to felt: `paalegger_endring` og `bestrider_ikke_lenger`. R
 | A-3 og B-11. Uenigheten regnes per gruppe | −20 000 kr, og riktig er +30 000 | FO-49, DO-88 | #3325 | Kjørt |
 | B-10. Bestridelsen opphører ikke for én post | En annen sak kan ikke bestride posten, og en endringsordre om den andre avvises | FO-19, FM-79 | #3325 | Kjørt |
 | B-9. Et nytt krav for posten avvises i den samme saken | `KRAVET_ER_TRUKKET` og `AVSLAGET_ER_GODTATT`. Etter 59 B gjelder det bare når kravet er trukket eller avslaget på kravet er godtatt | FO-19 | #3325 | Kjørt |
-| A-7. For fristen tas kravet imot også når en annen sak bestrider posten | Den samme fristen kan få 15 + 16 dager | FO-19, FO-49 | #3325, føyes til | Kjørt |
-| A-8. Et krav for én frist gjelder alle de bestridte fristene | De 7 dagene for frist B forsvinner når frist A får 8 | FO-49 | #3325, føyes til | Kjørt |
-| B-12. Serveren leser ikke endringsordren som bestrides | `ENDRINGSORDREN_FINNES_IKKE` | SV-67, SV-74 | Mangler | Kjørt i kjernen, serveren lest |
-| A-4 og B-3. Forsering kan ikke velges når alle dagene er godkjent subsidiært | 14 av 14 gir ikke valget, 13 av 14 gir det | FO-48, SV-64 | Mangler | Kjørt |
-| A-5 og B-1. Fullmakten teller dager i erstattede poster | 24 dager, og riktig er 14. Verdien blir for lav | FR-53, SV-58, FR-21, FO-17 | Mangler | Kjørt |
-| B-2. Et krav uten fast beløp er 0 kr | Riktig er «kan ikke regnes» | SV-59 | Mangler | Kjørt |
-| A-15. Svaret på varselet kan være en tekst | «nei» gir full godkjenning, også etter 34.1.3 | VE-49 | Mangler | Kjørt |
-| A-16. Brøkdeler av øre går tapt før kontrollen | Gjelder bare et direkte kall, ikke skjemaet | VE-62 | Mangler | Kjørt i kjernen, serveren lest |
-| B-15. Endringsordren viser ikke kodene til kravene | Bare koden til påberopelsen | BR-70, BR-69 | Mangler | Kjørt |
+| A-7. For fristen tas kravet imot også når en annen sak bestrider posten | Den samme fristen kan få 15 + 16 dager | FO-19, FO-49 | #3325 | Kjørt |
+| A-8. Et krav for én frist gjelder alle de bestridte fristene | De 7 dagene for frist B forsvinner når frist A får 8 | FO-49 | #3325 | Kjørt |
+| B-12. Serveren leser ikke endringsordren som bestrides | `ENDRINGSORDREN_FINNES_IKKE` | SV-67, SV-74 | #3506 | Kjørt i kjernen, serveren lest |
+| A-4 og B-3. Forsering kan ikke velges når alle dagene er godkjent subsidiært | 14 av 14 gir ikke valget, 13 av 14 gir det | FO-48, SV-64 | #3504 | Kjørt |
+| A-5 og B-1. Fullmakten teller dager i erstattede poster | 24 dager, og riktig er 14. Verdien blir for lav | FR-53, SV-58, FR-21, FO-17 | #3505 | Kjørt |
+| B-2. Et krav uten fast beløp er 0 kr | Riktig er «kan ikke regnes» | SV-59 | #818 | Kjørt |
+| A-15. Svaret på varselet kan være en tekst | «nei» gir full godkjenning, også etter 34.1.3 | VE-49 | #3507 | Kjørt |
+| A-16. Brøkdeler av øre går tapt før kontrollen | Gjelder bare et direkte kall, ikke skjemaet | VE-62 | #3508 | Kjørt i kjernen, serveren lest |
+| B-15. Endringsordren viser ikke kodene til kravene | Bare koden til påberopelsen | BR-70, BR-69 | #3509 | Kjørt |
 | B-6. Endringsordren om svikt har et pålegg | Formatet får `paalegger_endring` | BR-70, FM-67 | #3288 | Kjørt |
-| A-11. Et nytt svar gjentar ordren, med den utvidede teksten | – | FO-41 | #3211, forløpet føyes til | Kjørt |
+| A-11. Et nytt svar gjentar ordren, med den utvidede teksten | – | FO-41 | #3211 | Kjørt |
 | A-12 og B-14. En sak uten påberopelse | Den telles også som åpen | FO-47, SV-72 | #1499 | Lest |
 | B-4. Det siste avslaget kan ikke godtas i visningen | Kjernen tilbyr det | SV-56, SV-57 | #3305 | Kjernen kjørt, visningen lest |
 | B-7. Bare én underskriver, og ingen godkjenningspakke ved sending | Ikke bygget ennå | BR-69 | #818 og #3038 | Lest |
-| B-13. Bare ett brev til godkjenning i saken | Riktig er ett for hvert av forholdet, vederlaget og fristen | SV-60 | #818, føyes til | Lest |
+| B-13. Bare ett brev til godkjenning i saken | Riktig er ett for hvert av forholdet, vederlaget og fristen | SV-60 | #818 | Lest |
 
 ## c) Holder ikke
 
@@ -54,16 +54,18 @@ Formatet manglet bare to felt: `paalegger_endring` og `bestrider_ikke_lenger`. R
 | A-10. Sammenfall etter en tidligere godtakelse | Beskrivelsen av koden er riktig (kjørt), men sto alt i VE-13 og FR-18. VE-51 og FR-49 har fått unntaket |
 | B-8. Kravposter som falt bort med påberopelsen, mangler i skjemaet | Riktig i dag (kjørt), men kan ikke skje etter 59 B: Saken er avsluttet. Kravposten i den nye saken er FM-75 |
 
-## Regler som ikke er avgjort
+## Reglene som ikke var avgjort
 
-Funnet mens funnene ble prøvd. Ingen av dem er lagt inn som en regel.
+Funnet mens funnene ble prøvd. Nr. 1 og 2 er stilt til oppdragsgiver. Nr. 3–5 er [arbeidsvalg](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320) fra orkestratoren, og ikke oppdragsgivers ord.
 
-1. **Kan TE velge forsering når de har godtatt svaret på fristkravet, men ikke avslaget på forholdet?** *Eksempel:* BH avslår forholdet og godkjenner 13 av 14 dager hvis de tar feil. TE godtar svaret om dagene. I dag forsvinner valget. FO-U10 sier «ikke godtatt avslaget», og KA-U88 punkt 6 at godtakelsen ikke gjelder ansvaret. **Vi anbefaler ja:** Valget står til avslaget på forholdet er godtatt. Mot: Godtakelsen gjelder hele svaret på fristkravet, også avslaget på den siste dagen.
-2. **Frafaller en post i endringsordren innsigelsen når den bare gir noe av kravet?** *Eksempel:* TE krever 100 000 kr, og BH sier at varselet kom for sent. Endringsordren gir 60 000 kr. Punkt 12 sier «ved å godkjenne kravet». **Vi anbefaler ja, for det posten gir,** og nei for et avslag eller 0 kr. Saken er stengt, så det påvirker bare det som vises, og en ny sak som bestrider posten.
-3. **Hva gjelder et krav når to bestridte poster har dager for den samme fristen?** *Eksempel:* 5 dager i den ene og 7 i den andre, og TE krever 14. **Vi anbefaler** at kravet gjelder begge samlet, 14 mot 12, som i dag. Alternativet er at TE må velge én post.
-4. **Teller fullmakten dagene i saken som bestrider en post, i stedet for dagene i posten, før den nye endringsordren er sendt?** *Eksempel:* 10 dager i endringsordren, og BH godkjenner at det skal bli 14. **Vi anbefaler 14, ikke 24.** Det følger av EO-U73 og EO-U77 punkt 4 lest sammen, men er ikke sagt.
-5. **Følger forespørselen varselet også fra en sak som fortsatt er åpen?** Står i [formatet](formatet.md#spørsmål).
+| Nr. | Regelen | Eksempelet | Svaret |
+| --- | --- | --- | --- |
+| 1 | Kan TE velge forsering når de har godtatt antallet dager, men ikke avslaget på forholdet? | BH avslår forholdet, og godkjenner 13 av 14 dager hvis de tar feil. TE godtar svaret om dagene | Venter på [spørsmål 62](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074924097) |
+| 2 | Følger forespørselen varselet fra en sak som fortsatt er åpen? | BH spurte om stein i KOE-1 uten å få svar. TE bruker varselet i KOE-2 | Venter på [spørsmål 63](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074924097). Se [formatet](formatet.md#spørsmål) |
+| 3 | Frafaller en endringsordre innsigelsen når den bare gir noe av kravet? | Kravet er 100 000 kr, og endringsordren gir 60 000 | Ja, for de 60 000. Resten står som avslått, og innsigelsen vises med svaret den ble gitt i (VE-60) |
+| 4 | Hva gjelder kravet når to bestridte poster har dager for den samme fristen? | 5 og 7 dager. TE krever 14 | Begge samlet, som i dag (FM-79) |
+| 5 | Teller fullmakten 14 eller 24 dager når 10 dager bestrides, og BH godkjenner at det skal bli 14? | Den nye endringsordren er ikke sendt | 14 (FR-53) |
 
 ## Hvordan det er gjort
 
-Fem lesere tok hver sin del av funnene, etter tema. Ingen funn er lest av to. Økta kontrollerte selv koden bak valget om forsering, fullmakten, svaret på varselet og oppgjøret for fristen. Forløpene ble kjørt med midlertidige skript som ikke ligger i repoet. Issuene er søkt gjennom på tittel og beskrivelse, ikke kommentarene. **Ikke prøvd:** serveren mot en base, visningen i nettleseren, og B-13 i SQL Server.
+Fem lesere tok hver sin del av funnene, etter tema. Ingen funn er lest av to. Økta kontrollerte selv koden bak valget om forsering, fullmakten, svaret på varselet og oppgjøret for fristen. Forløpene ble kjørt med midlertidige skript som ikke ligger i repoet. Issuene er søkt gjennom på tittel, beskrivelse og kommentarer. **Ikke prøvd:** serveren mot en base, visningen i nettleseren, og B-13 i SQL Server.

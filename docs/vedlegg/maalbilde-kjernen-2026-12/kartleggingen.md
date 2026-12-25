@@ -4,7 +4,7 @@
 
 ## Kort
 
-- **Grunnmuren står.** Krav, svar og godtakelse gjelder alt hele kravet, det nyeste erstatter det forrige, og tallene regnes i rekkefølgen i punkt 15. For brev sendt fra løsningen er utfallet feil i fem tilfeller (tema 2 under).
+- **Grunnmuren står.** Krav, svar og godtakelse gjelder alt hele kravet, det nyeste erstatter det forrige, og tallene regnes i rekkefølgen i punkt 15. For brev sendt fra løsningen er utfallet feil i seks tilfeller (tema 2 under).
 - **Det store arbeidet er varslene og dokumentene.** Løsningen velger selv varselet etter datoene, og et dokument med en dato virker som et brev. Begge deler faller.
 - **En innsigelse følger i dag varselet fra svar til svar.** Nå er den en del av hvert svar.
 - **Formatet har ikke plass til det vedtakene krever:** varslene hver kravpost og frist bygger på, innsigelsen for hver av dem, og hvor et standpunkt først ble gitt. Det må være på plass før den første ekte saken.
@@ -80,14 +80,14 @@ Funnet av Codex og kjørt eller lest på nytt ([prøvingen](proeving-av-codex-g3
 
 | Rotårsaken | Eksempelet | Radene | Issuet |
 | --- | --- | --- | --- |
-| Bestridelsen, uenigheten og fristoppgjøret følger gruppen, ikke posten i endringsordren | Poster på 100 000 og 50 000 kr, krav på 130 000 mot den første. Uenigheten blir −20 000 kr, ikke +30 000 | FO-19, FO-49, DO-88, FM-79 | #3325. To forløp må føyes til |
-| Serveren leser ikke endringsordren for kjernen | En sak som bestrider en endringsordre, kan ikke opprettes | SV-67, SV-74 | Mangler |
-| Sammenfall regnes som godtatt avslag når forsering kan velges | 14 av 14 dager godkjent subsidiært: ikke valget. 13 av 14: valget | FO-48, SV-64 | Mangler |
-| Dager i en erstattet post telles i fullmakten | 10 dager erstattes av 14. Løsningen regner 24 | FR-53, SV-58 | Mangler |
-| Et krav uten fast beløp er 0 kr i fullmakten | Regningsarbeid, og bare forholdet godkjennes: 0 kr | SV-59 | Mangler |
-| Svaret på varselet kontrolleres ikke som ja eller nei | «nei» som tekst gir full godkjenning | VE-49 | Mangler |
-| Beløpet leses som et flyttall før kontrollen | 100.000000000000001 blir 100 kr | VE-62 | Mangler |
-| Brevet med endringsordren følger ikke de siste vedtakene | Alltid pålegg. Kodene til kravene mangler. Et nytt svar gjentar ordren | BR-70, FO-41 | #3288 og #3211. Kodene mangler issue |
+| Bestridelsen, uenigheten og fristoppgjøret følger gruppen, ikke posten i endringsordren | Poster på 100 000 og 50 000 kr, krav på 130 000 mot den første. Uenigheten blir −20 000 kr, ikke +30 000 | FO-19, FO-49, DO-88, FM-79 | #3325 |
+| Serveren leser ikke endringsordren for kjernen | En sak som bestrider en endringsordre, kan ikke opprettes | SV-67, SV-74 | #3506 |
+| Sammenfall regnes som godtatt avslag når forsering kan velges | 14 av 14 dager godkjent subsidiært: ikke valget. 13 av 14: valget | FO-48, SV-64 | #3504 |
+| Dager i en erstattet post telles i fullmakten | 10 dager erstattes av 14. Løsningen regner 24 | FR-53, SV-58 | #3505 |
+| Et krav uten fast beløp er 0 kr i fullmakten | Regningsarbeid, og bare forholdet godkjennes: 0 kr | SV-59 | #818 |
+| Svaret på varselet kontrolleres ikke som ja eller nei | «nei» som tekst gir full godkjenning | VE-49 | #3507 |
+| Beløpet leses som et flyttall før kontrollen | 100.000000000000001 blir 100 kr | VE-62 | #3508 |
+| Brevet med endringsordren følger ikke de siste vedtakene | Alltid pålegg. Kodene til kravene mangler. Et nytt svar gjentar ordren | BR-70, FO-41 | #3288, #3211 og #3509 |
 | Ikke bygget ennå | Sak uten påberopelse, godtakelse av det siste avslaget, og godkjenningsflyten | FO-47, SV-56, SV-60, BR-69 | #1499, #3305, #818 og #3038 |
 
 ## Formatet og de lagrede sakene

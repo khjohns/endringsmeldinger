@@ -4,6 +4,44 @@
 
 **Om det nye skal bygges stykke for stykke eller ved siden av, er ikke valgt.** Det svarer [prøven av kjernen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074549028) på. Rekkefølgen under er den som gjelder hvis det bygges stykke for stykke. Innholdet i delene er det samme i begge.
 
+## Kort for oppdragsgiver
+
+**I dag gjetter løsningen hva partene mente. Etter endringen sier de det selv i brevet.** Utfallet er det løsningen viser at partene har krevd, svart og godtatt. Appen er ikke i produksjon.
+
+### Hva partene merker
+
+| | Totalentreprenøren | Byggherren |
+| --- | --- | --- |
+| **Kravet** | Sier hvilke varsler hver kravpost og frist bygger på | Svarer på hvert varsel i det samme svaret, og kan si at det mangler |
+| **E-poster og møter** | Kan legges til i saken, men endrer ikke utfallet før de sendes som brev | Det samme |
+| **Svar og godtakelse** | Godtar hele svaret. Brevet sier hva som er godtatt og gitt opp | En innsigelse gjelder bare når den står i det siste svaret |
+| **Fristen** | Endres når endringsordren er sendt, ikke når dagene er godkjent | Kan spørre om dagene for hvert varsel |
+| **En avsluttet sak** | Tar opp forholdet i en ny sak, med varslene derfra | Kan ikke svare på nytt i den gamle |
+
+*Eksempel:* Kravet er 320 000 kr. Byggherren sier at varselet kom for sent, og godkjenner 140 000 kr hvis de har rett. Totalentreprenøren godtar. Brevet sier 140 000 kr godtatt og 180 000 kr gitt opp. I dag sier det bare at svaret er godtatt.
+
+### Rekkefølgen
+
+Slik er den hvis dagens løsning endres stykke for stykke. **Alternativet er å bygge det nye ved siden av og bytte samlet.** Valget venter på en prøve som pågår. Tallene er numrene i tabellen lenger ned.
+
+1. Reglene for utfallet, og en automatisk prøve av at to ulike utfall aldri får det samme brevet (1)
+2. Varslene i kravet (2)
+3. E-poster og andre dokumenter slutter å virke som brev (3)
+4. Svaret for hver kravpost og frist (4)
+5. Den avsluttede saken og den nye (9)
+6. Løsningen bruker de nye reglene, og godtakelsen sier hva den gjelder (5)
+7. Fristen følger endringsordren (6). Kan tas når som helst
+8. Lista over det som ikke er sendt som brev (7)
+9. Kort brev for å bytte varsel, og endringsordren på papir (8)
+
+**Før den første ekte saken må 1–7 være ferdig.** Et sendt brev kan ikke få opplysninger i ettertid. Vi anbefaler at det korte brevet også er med, for ellers må hele kravet sendes på nytt når datoen på et varsel er feil. Oppdragsgiver må også godkjenne navnene som lagres.
+
+### Det sterkeste argumentet mot
+
+**Utfallet er nesten alltid riktig i dag.** De få feilene kan rettes der de er, og det går raskere enn å lage en ny del for utfallet. Vi anbefaler den likevel, fordi den kan prøves direkte mot reglene, og fordi det meste av arbeidet er det samme uansett: varslene, svarene, dokumentene og skjemaene.
+
+**Usikkert:** Skjemaene er ikke prøvd av noen, og vi vet ikke hvor stort arbeidet med dem er.
+
 ## Anbefalingen
 
 **Endre det brevet lagrer først, og la en liten, ny del regne ut utfallet rett av brevet.** Brevet får den formen vedtakene beskriver: Kravet sier hvilke varsler hver kravpost bygger på, og svaret har en ordnet liste med tall for hver kravpost. Da trenger utfallsdelen ingen oversettelse, og den kan prøves mot modellen direkte.
@@ -12,7 +50,7 @@
 - Kontrollen før sending, brevteksten og visningen blir i modulene sine. De spør utfallsdelen om stillingen i stedet for å regne den ut selv.
 - Alt annet i kjernen rettes der det står.
 
-**Utfallet er ikke det store arbeidet.** Det er feil i fem tilfeller i dag. Det store er varslene, innsigelsen, dokumentene og formatet, og det arbeidet er det samme i alle alternativene.
+**Utfallet er ikke det store arbeidet.** Det er feil i seks tilfeller i dag. Det store er varslene, innsigelsen, dokumentene og formatet, og det arbeidet er det samme i alle alternativene.
 
 ## Roten
 
@@ -91,7 +129,7 @@ Hver PR kan merges for seg, og `main` virker hele veien. PR 2–5 bygges etter h
 | **3. Dokumentene slutter å virke** | Dokumentet som egen art, med hva det gjelder, og `skriv_hendelse` i basen. Tema 1, 3 og 16 (delen som faller) | Om lag 1 000 linjer i kjernen og 900 i `src/`. Flest tester: 653 blir røde | Bare brev virker. Kravet viser til dokumentet fra PR 2 | **Høy** i antall tester, lav i logikk |
 | **4. Svaret for hver kravpost** | Innsigelsen og tallene for hver kravpost, frist og varsel. «Mangler», og når innsigelsen først ble gitt. Svarskjemaene og tallene i brevet. At begrunnelsen ikke er et svar, i hvert svar. De uklare setningene F2 og F6–F8. Tema 8, 9, 10 og 15 | Innsigelsen som følger varselet, og svar bare på varselet i et krav, om lag 1 100 linjer i kjernen og 650 i `src/` | Svaret har vedtakenes form | **Høyest** |
 | **5. Byttet** | Kommandoene, brevet, visningen og serveren leser stillingen. Sammenfallet fryses ikke, bare om svaret godkjente hele kravet. Godtakelsen og trekket lagrer `utfall`, og teksten lages av det (F1, F4 og F5). Endringsordren frafaller innsigelsen. Tema 2a–2f og 20 | Den gamle utregningen, inntil 700 linjer, og de gamle formatene | Utfallet er prøvd mot modellen i hver PR | Middels |
-| **6. Fristen etter endringsordren** | EO-U77 i fristtabellen, fullmakten og visningen. Bare poster som ikke er erstattet, telles. Ellers får fristen den samme feilen som fullmakten har i dag. Tema 4 | Om lag 40 linjer | Uavhengig av de andre | Lav |
+| **6. Fristen etter endringsordren** (også #3505) | EO-U77 i fristtabellen, fullmakten og visningen. Bare poster som ikke er erstattet, telles. Ellers får fristen den samme feilen som fullmakten har i dag. Tema 4 | Om lag 40 linjer | Uavhengig av de andre | Lav |
 | **7. Lista og «send som brev»** | Tema 14. Lista kan ikke vises før PR 3 | – | Begge parter ser det som ikke er sendt | Lav |
 | **8. Kort brev, papirordren og flere utsagn i ett brev** | Tema 7, 16 og 17. Kan deles i tre. Papirordren er #3000 | Rettingen av datoer i dagens form | Alle punktene i OV-U150 og VS-U146 er bygd | Middels |
 | **9. Den avsluttede saken og den nye** | Sperren etter et trekk eller et godtatt avslag. Den nye saken med henvisningen, varslene, forespørselen og kravpostene fra den gamle, og en ny art i `koe.relasjonsart`. Tema 3a og 6. Kan deles i to: sperren og den nye saken | Om lag 80 linjer (anslag) | En avsluttet sak er avsluttet, og ingenting går tapt i den nye | Middels. Sperren alene gir 73 av 5 064 røde tester. Skjemaet for den nye saken er ikke prøvd |
@@ -107,7 +145,7 @@ Hver PR kan merges for seg, og `main` virker hele veien. PR 2–5 bygges etter h
 
 ## Det sterkeste argumentet mot
 
-**Utfallet er nesten riktig i dag, så en ny del løser et lite problem.** Rettes de fem feilene der de står, er utfallet riktig med en gang. En grov retting av tre av dem gjør bare elleve tester røde. Med anbefalingen rettes de først i PR 5, og til da finnes det to utregninger i repoet.
+**Utfallet er nesten riktig i dag, så en ny del løser et lite problem.** Rettes de seks feilene der de står, er utfallet riktig med en gang. En grov retting av tre av dem gjør bare elleve tester røde. Med anbefalingen rettes de først i PR 5, og til da finnes det to utregninger i repoet.
 
 Vi anbefaler den likevel, av tre grunner:
 
@@ -132,7 +170,7 @@ Dette endrer ikke utfallet og avgjøres når delen bygges:
 | --- | --- | --- |
 | Dokumentet som egen hendelsestype, eller samme type med et felt | Egen type | Ellers holder det å glemme ett sted. Prisen er en endring i `koe_api.skriv_hendelse` ([formatet](formatet.md#dokumentet-som-egen-art)) |
 | Lean i CI, eller ferdige forløp i repoet | Ferdige forløp lages av Lean når modellen endres, og CI kjører dem. En nattlig jobb lager nye, tilfeldige | Lean er 1,4 GB utpakket, og forløpene kjører på sekunder uten |
-| Rette de fem feilene i utfallet først | Nei | Ingen bruker løsningen, og rettingene slettes i PR 5. Skal noen vise løsningen fram før det, bør de rettes |
+| Rette de seks feilene i utfallet først | Nei | Ingen bruker løsningen, og rettingene slettes i PR 5. Skal noen vise løsningen fram før det, bør de rettes |
 | Hvor entydigheten prøves | PR 1 | Den vokter da hver senere PR. Prisen er at oversettelsen fra modellen til kommandoene må følge med når kravet (PR 2) og svaret (PR 4) får ny form. Prøven tar om lag ett minutt. Lesingen med språkmodeller kjøres bare ved ny ordlyd, og ikke i CI |
 | Navnene i formatet | Avklares før PR 2, fra [lista](formatet.md#navnene) | De blir lagrede kontrakter. Vedtakene, modellen og kjernen bør ha de samme |
 
