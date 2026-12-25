@@ -6,6 +6,8 @@ import {
   alle,
   er,
   foerst,
+  samlet,
+  samletTall,
   SLAG,
   type Brev,
   type BrevFraBh,
@@ -91,7 +93,7 @@ function forholdetEtterBh(f: Forhold, t: Tilfeller<Standpunkt> | null): Forhold 
     ...f,
     svar: t,
     besvart: true,
-    avslagetGodtatt: f.avslagetGodtatt && !aapent(f) && heltAvslag(t),
+    avslagetGodtatt: false,
   };
 }
 
@@ -146,7 +148,7 @@ export const fulltSamsvar = (x: Spor): boolean =>
   !x.harGodtatt &&
   x.svar.length === x.krav.length &&
   x.svar.every(
-    (t, i) => t.hvis.length === 0 && !t.berOmTilbud && er(t.ellers, x.krav![i].oppgjoer)
+    (t, i) => t.hvis.length === 0 && !t.berOmTilbud && er(samlet(t.ellers), x.krav![i].oppgjoer)
   );
 
 export type Poster = { navn: number; oppgjoer: Oppgjoer }[];
@@ -154,13 +156,17 @@ export type Poster = { navn: number; oppgjoer: Oppgjoer }[];
 export const sammenfall = (x: Spor): Poster | null =>
   x.krav && x.svar && (x.godtatt || fulltSamsvar(x))
     ? x.krav.flatMap((p, i) =>
-        x.svar![i].berOmTilbud ? [] : [{ navn: p.navn, oppgjoer: foerst(x.svar![i]) }]
+        x.svar![i].berOmTilbud ? [] : [{ navn: p.navn, oppgjoer: samlet(foerst(x.svar![i])) }]
       )
     : null;
 
-const tall = (o: Oppgjoer) => (typeof o === 'number' ? o : 0);
+/** 59 B: påberopelsen er trukket eller avslaget godtatt. */
+export const avsluttet = (s: Stillingen, begynt: boolean): boolean => begynt && !aapent(s.forhold);
+/** 59 B og OV-U150 punkt 7: endringsordren, trekket og det godtatte avslaget stenger saken på samme måte. */
+export const stengt = (s: Stillingen, begynt: boolean): boolean =>
+  !!s.ordre || avsluttet(s, begynt);
 
-export function utfallet(s: Stillingen, varsletSiden: boolean, begynt: boolean) {
+export function utfallet(s: Stillingen, begynt: boolean) {
   const klart = avklart(s.forhold);
   const sporet = (slag: Slag) => {
     const x = s[slag];
@@ -179,9 +185,9 @@ export function utfallet(s: Stillingen, varsletSiden: boolean, begynt: boolean) 
     forholdetAvklart: klart,
     vederlaget,
     fristen,
-    summen: (vederlaget.avklart ?? []).reduce((n, p) => n + tall(p.oppgjoer), 0),
+    summen: (vederlaget.avklart ?? []).reduce((n, p) => n + samletTall(p.oppgjoer), 0),
     forlengelsen: s.ordre?.fristen ?? [],
-    avsluttet: begynt && !aapent(s.forhold) && !varsletSiden,
-    stengt: !!s.ordre,
+    avsluttet: avsluttet(s, begynt),
+    stengt: stengt(s, begynt),
   };
 }

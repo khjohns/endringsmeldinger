@@ -14,7 +14,7 @@ import type { Dokument, Journalrad, Krav, Svar } from '../../../../kjerne/typer.
 import { avsluttetAvTe } from '../../../../kjerne/utledning/predikater.ts';
 import { KJERNE } from '../../../../kjerne/versjon.ts';
 import type { Brev, Kravpost, Oppgjoer, Standpunkt, Stillingen, Tilfeller } from './typer.ts';
-import { aapent, avklart, etter, etterOrdren, NY_SAK, sammenfall } from './utfall.ts';
+import { avklart, avsluttet, etter, etterOrdren, NY_SAK, sammenfall } from './utfall.ts';
 
 const rot = resolve(fileURLToPath(import.meta.url), '../../../../../docs/domenetabell');
 type Saksjournal = { navn: string; rader: Journalrad[] };
@@ -36,6 +36,8 @@ const POST = (id: string): Kravpost => ({
   oppgjoer: 1,
   saerskilt: false,
   varsler: [],
+  svarte: [],
+  bygdePaa: [],
 });
 
 function svaret(s: Svar): Tilfeller<Oppgjoer> {
@@ -91,7 +93,7 @@ function tilBrev(d: Dokument, krav: Map<string, Krav>, svar: Map<string, Svar>):
   ];
 }
 
-const kort = (s: Stillingen, varslet: boolean) => {
+const kort = (s: Stillingen, begynt: boolean) => {
   const f = avklart(s.forhold);
   const spor = (x: Stillingen['fristen']) =>
     !x.krav
@@ -107,12 +109,12 @@ const kort = (s: Stillingen, varslet: boolean) => {
     forholdet: f ? 'avklart' : 'ikke avklart',
     vederlaget: spor(s.vederlaget),
     fristen: spor(s.fristen),
-    avsluttet: !!s.forhold && !aapent(s.forhold) && !varslet,
+    avsluttet: avsluttet(s, begynt),
   };
 };
 
 const saker = [...linjer('1651.jsonl'), ...linjer('3280.jsonl')];
-const teller = { saker: 0, steg: 0 };
+const teller = { saker: 0, steg: 0, avsluttet: 0 };
 const ulike = new Map<string, string[]>();
 for (const { navn, rader } of saker) {
   const journal = lesJournal(rader, KJERNE.leserformat);
@@ -123,8 +125,10 @@ for (const { navn, rader } of saker) {
   const krav = new Map(dok.flatMap((d) => d.krav.map((k) => [k.id, k] as const)));
   const svar = new Map(dok.flatMap((d) => d.svar.map((s) => [s.id, s] as const)));
   let ny = NY_SAK;
-  let varslet = false;
+  let begynt = false;
   let medDokument = false;
+  // 59 B: Brev kjernen tar imot etter at påberopelsen er trukket eller avslaget godtatt. De hører til i en ny sak.
+  let etterAvslutningen = false;
   for (const [i, h] of journal.entries()) {
     if (h.art === 'henvisning') ny = etterOrdren(ny, { paaPapir: true, fristen: [] }); // svaret på forholdet er ikke med (spørsmål)
     if (h.art !== 'dokument') continue;
@@ -135,7 +139,11 @@ for (const { navn, rader } of saker) {
         d.utsagn.some((u) => u.art === 'aksept' || u.art === 'trekk' || u.art === 'varsel');
     } else
       for (const b of tilBrev(d, krav, svar)) {
-        if (b.fra === 'TE') varslet = (!b.forholdet && varslet) || b.varsler.length > 0;
+        if (avsluttet(ny, begynt) && !ny.ordre) {
+          etterAvslutningen = true;
+          continue;
+        }
+        begynt ||= !!b.forholdet;
         ny = etter(ny, b);
       }
     if (!ny.forhold.paaberopt && !dok.some((x) => x.krav.some((k) => k.spor === 'forhold')))
@@ -155,21 +163,24 @@ for (const { navn, rader } of saker) {
       fristen: sporet('frist'),
       avsluttet: avsluttetAvTe(u),
     };
-    const denNye = kort(ny, varslet);
+    const denNye = kort(ny, begynt);
     if (!ny.forhold.paaberopt && !u.spor.forhold.krav.length) denNye.avsluttet = gammel.avsluttet;
     for (const felt of Object.keys(gammel) as (keyof typeof gammel)[])
       if (gammel[felt] !== denNye[felt]) {
-        const n = `${medDokument ? 'dokument' : 'bare brev'}: ${felt} ${gammel[felt]} → ${denNye[felt]}`;
+        const n = `${etterAvslutningen ? '59 B' : medDokument ? 'dokument' : 'bare brev'}: ${felt} ${gammel[felt]} → ${denNye[felt]}`;
         const l = ulike.get(n) ?? ulike.set(n, []).get(n)!;
         if (!l.includes(navn)) l.push(navn);
       }
   }
+  if (avsluttet(ny, begynt)) teller.avsluttet++;
 }
 const berørt = (type: string) =>
   new Set([...ulike].flatMap(([n, l]) => (n.startsWith(type) ? l : []))).size;
-console.log(`${teller.saker} KOE-saker, ${teller.steg} steg`);
 console.log(
-  `Saker med et annet utfall: ${berørt('dokument')} med et dokument som virker i dag, ${berørt('bare brev')} med bare brev`
+  `${teller.saker} KOE-saker, ${teller.steg} steg, ${teller.avsluttet} saker der påberopelsen er trukket eller avslaget godtatt`
+);
+console.log(
+  `Saker med et annet utfall: ${berørt('dokument')} med et dokument som virker i dag, ${berørt('59 B')} der det kommer brev etter et trekk eller et godtatt avslag (59 B, kjent), ${berørt('bare brev')} med bare brev`
 );
 for (const [n, l] of [...ulike].sort((a, b) => b[1].length - a[1].length))
   console.log(

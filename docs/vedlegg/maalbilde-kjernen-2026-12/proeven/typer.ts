@@ -12,7 +12,12 @@ export type Punkt =
 export type Sted = { brev: number } | { dokument: number } | { annenSak: number };
 export type Varsel = { punkt: Punkt; sted: Sted; dato: number; gjelder: number };
 export type Form = 'enhetspriser' | 'justerteEnhetspriser' | 'regning';
-export type Oppgjoer = number | Form | { begrenset: Form; etter: Punkt[] };
+/** `deler` er kronene eller dagene for hvert varsel, lagt sammen. Bare i et svar (P15). */
+export type Oppgjoer =
+  | number
+  | Form
+  | { begrenset: Form; etter: Punkt[] }
+  | { deler: { varsel: Varsel; tall: number }[] };
 export type Innsigelse = { forSent: Punkt; bareMot?: Varsel[] } | 'ikkeHindret' | 'annenForm';
 /** Ett svar for hver innsigelse, i rekkefølge, og til slutt det som gjelder når ingen fører fram. */
 export type Tilfeller<A> = { hvis: { innsigelse: Innsigelse; svar: A }[]; ellers: A };
@@ -22,6 +27,10 @@ export type Kravpost = {
   oppgjoer: Oppgjoer;
   saerskilt: boolean;
   varsler: Varsel[];
+  /** 58: dagene som bygger på varselet byggherren spurte om, når kravet svarer på forespørselen. */
+  svarte: { varsel: Varsel; tall: number }[];
+  /** 60 A: varselet etter 33.6.1 fra før forespørselen, og varselet etter 33.4 dagene i det gjaldt. */
+  bygdePaa: { varsel: Varsel; gjaldt: Varsel }[];
 };
 /** `berOmTilbud` er OV-U115 punkt 5a. `merknad344` er varslene merknaden etter 34.4 gjelder, og en tom liste er alle. */
 export type Ledd = Tilfeller<Oppgjoer> & { berOmTilbud?: boolean; merknad344?: Varsel[] | null };
@@ -86,5 +95,14 @@ export type Forhold = {
 export type Stillingen = { forhold: Forhold; ordre: Ordre | null } & Record<Slag, Spor>;
 
 export const er = <T>(a: T, b: T): boolean => JSON.stringify(a) === JSON.stringify(b);
+export const samletTall = (o: Oppgjoer): number =>
+  typeof o === 'number'
+    ? o
+    : typeof o === 'object' && 'deler' in o
+      ? o.deler.reduce((n, d) => n + d.tall, 0)
+      : 0;
+/** Delene lagt sammen til ett tall. */
+export const samlet = (o: Oppgjoer): Oppgjoer =>
+  typeof o === 'object' && 'deler' in o ? samletTall(o) : o;
 export const foerst = <A>(t: Tilfeller<A>): A => t.hvis[0]?.svar ?? t.ellers;
 export const alle = <A>(t: Tilfeller<A>): A[] => [...t.hvis.map((h) => h.svar), t.ellers];

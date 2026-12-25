@@ -1,6 +1,14 @@
 /** De ti forløpene i maalbildet.md, kjørt i prøven. Datoene er dager i oktober. Forventningene er vedtakene. */
 import assert from 'node:assert/strict';
-import { kanSendes, sakenEtter, sakenEtterOrdren, TOM_SAK, type Sak } from './kansendes.ts';
+import {
+  arven,
+  kanSendes,
+  nySak,
+  sakenEtter,
+  sakenEtterOrdren,
+  TOM_SAK,
+  type Sak,
+} from './kansendes.ts';
 import type {
   Brev,
   BrevFraBh,
@@ -56,6 +64,8 @@ const post = (navn: number, oppgjoer: Oppgjoer, varsler: Varsel[]): Kravpost => 
   oppgjoer,
   saerskilt: false,
   varsler,
+  svarte: [],
+  bygdePaa: [],
 });
 const krever = (...k: Kravpost[]) => ({ krever: k, trekkerKravposter: [] });
 const ett = <A>(ellers: A, ...hvis: [Punkt, A][]): Tilfeller<A> => ({
@@ -84,7 +94,7 @@ const send = (s: Sak, ...brev: Brev[]) =>
   );
 const avvises = (s: Sak, b: Brev) =>
   assert(!kanSendes(s, b), `brev ${b.nr} den ${b.dato}. skulle vært avvist`);
-const ut = (s: Sak) => utfallet(s.stillingen, s.varsletSiden, s.begynt);
+const ut = (s: Sak) => utfallet(s.stillingen, s.begynt);
 const enige = (s: Sak, slag: 'vederlaget' | 'fristen') =>
   ut(s)[slag].sammenfall?.map((p) => p.oppgjoer) ?? null;
 const start = () => send(TOM_SAK, paaberoper(1), bh(2, { forholdet: ett('godkjent' as const) }));
@@ -191,16 +201,20 @@ const FORLOEP: Record<string, () => void> = {
     avvises(s, bytt(5));
   },
   '9 varselet brukes igjen etter et trekk': () => {
+    // 59 B: Saken er stengt, og varselet brukes med datoen sin i en ny sak.
     let k = 0;
     const s = send(
       start(),
       te(3, (n) => ((k = n), { varsler: [{ punkt: 'p33_4', gjelder: 0 }] })),
-      te(6, { forholdet: 'trekker' }),
-      paaberoper(8)
+      te(6, { forholdet: 'trekker' })
     );
+    assert.deepEqual([ut(s).avsluttet, ut(s).stengt], [true, true]);
+    avvises(s, paaberoper(8));
+    const iDenGamle: Varsel = { ...v('p33_4', k, 3), sted: { annenSak: k } };
     send(
-      s,
-      te(9, (n) => ({ fristen: krever(post(1, 14, [v('p33_4', k, 3), v('p33_6_1', n, 9)])) }))
+      nySak(arven(s)),
+      paaberoper(8),
+      te(9, (n) => ({ fristen: krever(post(1, 14, [iDenGamle, v('p33_6_1', n, 9)])) }))
     );
   },
   '10 endringsordren gir andre dager enn sammenfallet': () => {
@@ -213,6 +227,26 @@ const FORLOEP: Record<string, () => void> = {
     const etter = sakenEtterOrdren(s, { paaPapir: false, fristen: [{ navn: 1, dager: 15 }] });
     assert.deepEqual(ut(etter).forlengelsen, [{ navn: 1, dager: 15 }]);
     avvises(etter, te(10, { fristen: 'trekker' }));
+  },
+  '11 bare dagene for vinterarbeid ble krevd før forespørselen (60 A)': () => {
+    const stein = { ...epost('p33_4', 1), gjelder: 1 };
+    const vinter = { ...epost('p33_4', 1), gjelder: 2 };
+    const krevd = epost('p33_6_1', 1);
+    const krav = (gjaldt: Varsel | null) =>
+      te(15, (n) => ({
+        fristen: krever({
+          ...post(1, 11, [stein, vinter, krevd, v('p33_6_1', n, 15)]),
+          svarte: [{ varsel: stein, tall: 6 }],
+          bygdePaa: gjaldt ? [{ varsel: krevd, gjaldt }] : [],
+        }),
+      }));
+    const spurt = send(start(), bh(10, { spoer: stein }));
+    const svar = (dager: number) => bh(17, { fristen: [ett<Oppgjoer>(11, ['p33_6_1', dager])] });
+    // De 6 dagene for stein er vernet.
+    avvises(send(spurt, krav(vinter)), svar(5));
+    send(spurt, krav(vinter), svar(6));
+    send(spurt, krav(stein), svar(0));
+    avvises(spurt, krav(null));
   },
 };
 for (const [navn, kjoer] of Object.entries(FORLOEP)) {
