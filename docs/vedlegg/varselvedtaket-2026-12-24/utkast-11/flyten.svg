@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1068" width="390" height="1068" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
 <title id="tittel">Når et eldre brev legges til</title>
-<desc id="beskrivelse">Er brevet nyere enn det siste om det samme, går det inn i utfallet. Ellers står det ved siden av, og utfallet er uendret. Har den som skrev det, ikke sagt noe nyere, eller er det en innsigelse mot et varsel, vises et merke. Den som skrev brevet, kan sende et nytt brev, svare «ikke nå» eller si at det er frafalt eller trukket.</desc>
+<desc id="beskrivelse">Er brevet nyere enn det siste om det samme, går det inn i utfallet. Ellers står det ved siden av, og utfallet er uendret. Har den som skrev det, ikke sagt noe nyere, eller er brevet en innsigelse mot et varsel, vises et merke. Den som skrev brevet, kan sende et nytt brev, svare «ikke nå» eller si at standpunktet er frafalt.</desc>
 <rect width="390" height="1068" fill="#fff"/>
 <text x="16" y="30" font-size="20" fill="#16202c" font-weight="700" text-anchor="start">Når et eldre brev legges til</text>
 <rect x="16" y="46" width="358" height="36" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
 <text x="28" y="70" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Et brev sendt på e-post legges til</text>
 <path d="M70 82V105" stroke="#2f3b48" stroke-width="1.5"/><path d="M65 104h10l-5 8z" fill="#2f3b48"/>
 <rect x="16" y="112" width="358" height="76" rx="6" fill="#fff4d6" stroke="#2f3b48" stroke-width="1.5"/>
-<text x="28" y="136" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Er det nyere enn det siste</text>
-<text x="28" y="156" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">om den samme kravposten, fristen</text>
-<text x="28" y="176" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">eller forholdet?</text>
+<text x="28" y="136" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Er det nyere enn det siste partene</text>
+<text x="28" y="156" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">har sagt om den samme kravposten,</text>
+<text x="28" y="176" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">fristen eller forholdet?</text>
 <path d="M230 188V215" stroke="#2f3b48" stroke-width="1.5"/><path d="M225 214h10l-5 8z" fill="#2f3b48"/>
 <text x="242" y="210" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ja</text>
 <rect x="130" y="222" width="244" height="36" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
@@ -38,8 +38,8 @@
 <path d="M30 666H51" stroke="#2f3b48" stroke-width="1.5"/><path d="M50 661v10l8 -5z" fill="#2f3b48"/>
 <rect x="58" y="628" width="316" height="76" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
 <text x="70" y="652" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Send et nytt brev</text>
-<text x="70" y="672" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Utfallet følger det nye brevet, som</text>
-<text x="70" y="692" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">viser til det eldre. Merket er borte.</text>
+<text x="70" y="672" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Brevet tar opp det eldre og viser til</text>
+<text x="70" y="692" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">det. Utfallet følger det nye brevet.</text>
 <path d="M30 760H51" stroke="#2f3b48" stroke-width="1.5"/><path d="M50 755v10l8 -5z" fill="#2f3b48"/>
 <rect x="58" y="722" width="316" height="76" rx="6" fill="#fde6d8" stroke="#2f3b48" stroke-width="1.5"/>
 <text x="70" y="746" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Ikke nå</text>
@@ -47,7 +47,7 @@
 <text x="70" y="786" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">kommer igjen neste gang.</text>
 <path d="M30 844H51" stroke="#2f3b48" stroke-width="1.5"/><path d="M50 839v10l8 -5z" fill="#2f3b48"/>
 <rect x="58" y="816" width="316" height="56" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
-<text x="70" y="840" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Frafalt eller trukket</text>
+<text x="70" y="840" font-size="15" fill="#16202c" font-weight="700" text-anchor="start">Standpunktet er frafalt</text>
 <text x="70" y="860" font-size="15" fill="#16202c" font-weight="400" text-anchor="start">Utfallet er uendret. Merket er borte.</text>
 <text x="16" y="906" font-size="16" fill="#16202c" font-weight="700" text-anchor="start">Dette er annerledes</text>
 <circle cx="21" cy="929" r="3" fill="#2f3b48"/>
