@@ -17,8 +17,8 @@
 | [4. Dokumentene, varslene og innsigelsene](kartlegging-4-dokumentene.md) (DO) | 20 | 19 | 12 | 20 | 71 |
 | [5. Brevene](kartlegging-5-brevene.md) (BR) | 9 | 18 | 11 | 19 | 57 |
 | [6. Serveren og visningen](kartlegging-6-serveren-og-visningen.md) (SV) | 11 | 25 | 18 | 18 | 72 |
-| [Formatet](formatet.md) (FM) | 11 | 20 | 19 | 23 | 73 |
-| **Rader** | **73** | **137** | **84** | **139** | **433** |
+| [Formatet](formatet.md) (FM) | 11 | 32 | 17 | 13 | 73 |
+| **Rader** | **73** | **149** | **82** | **129** | **433** |
 
 **Rader er ikke regler.** Den samme regelen står ofte i flere filer, fordi den virker flere steder. Temaene under samler dem.
 

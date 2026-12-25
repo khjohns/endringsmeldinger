@@ -85,17 +85,17 @@ Hver PR kan merges for seg, og `main` virker hele veien. PR 2–5 bygges etter h
 | PR | Innhold | Sletter | Virker etterpå | Risiko |
 | --- | --- | --- | --- | --- |
 | **1. Utfallsdelen og modellen i CI** | `kjerne/utfall/`, ikke koblet til noe, og alle korte forløp i CI. Modellen har nå kravet om tilbud, V8, S1 og S5 | – | Alt som før | Lav |
-| **2. Varslene i kravet** | Varselhenvisningen på hver kravpost, frist og påberopelse, også til et dokument, et tidligere krav og et varsel fra før et trekk, med kontrollen av datoen. «Krevd før forespørselen». Kravskjemaene. Tema 5, 6, 11, 12 og 13 | Valget etter dato og avvisningene av eldre datoer, om lag 700 linjer | Totalentreprenøren velger varslene. Dokumentene virker fortsatt | **Høy**, størst endring i kravskjemaene |
+| **2. Varslene i kravet** | Varselhenvisningen på hver kravpost, frist og påberopelse, også til et dokument, et tidligere krav og et varsel fra før et trekk, med kontrollen av datoen. «Krevd før forespørselen», og forespørselen for ett varsel etter 33.4. Kravskjemaene. Tema 5, 6, 11, 12 og 13 | Valget etter dato og avvisningene av eldre datoer, om lag 700 linjer | Totalentreprenøren velger varslene. Dokumentene virker fortsatt | **Høy**, størst endring i kravskjemaene |
 | **3. Dokumentene slutter å virke** | Dokumentet som egen art, med hva det gjelder, og `skriv_hendelse` i basen. Tema 1, 3 og 16 (delen som faller) | Om lag 1 000 linjer i kjernen og 900 i `src/`. Flest tester: 653 blir røde | Bare brev virker. Kravet viser til dokumentet fra PR 2 | **Høy** i antall tester, lav i logikk |
 | **4. Svaret for hver kravpost** | Innsigelsen og tallene for hver kravpost, frist og varsel. «Mangler», og når innsigelsen først ble gitt. Svarskjemaene og tallene i brevet. Tema 8, 9, 10 og 15 | Innsigelsen som følger varselet, og svar bare på varselet i et krav, om lag 1 100 linjer i kjernen og 650 i `src/` | Svaret har vedtakenes form | **Høyest** |
-| **5. Byttet** | Kommandoene, brevet, visningen og serveren leser stillingen. Sammenfallet fryses ikke. Tema 2a–2e | Den gamle utregningen, inntil 700 linjer, og de gamle formatene | Utfallet er prøvd mot modellen i hver PR | Middels |
+| **5. Byttet** | Kommandoene, brevet, visningen og serveren leser stillingen. Sammenfallet fryses ikke, bare om svaret godkjente hele kravet. Tema 2a–2e | Den gamle utregningen, inntil 700 linjer, og de gamle formatene | Utfallet er prøvd mot modellen i hver PR | Middels |
 | **6. Fristen etter endringsordren** | EO-U77 i fristtabellen, fullmakten og visningen. Tema 4 | Om lag 40 linjer | Uavhengig av de andre | Lav |
 | **7. Lista og «send som brev»** | Tema 14. Lista kan ikke vises før PR 3 | – | Begge parter ser det som ikke er sendt | Lav |
 | **8. Kort brev, papirordren og flere utsagn i ett brev** | Tema 7, 16 og 17. Kan deles i tre. Papirordren er #3000 | Rettingen av datoer i dagens form | Alle punktene i OV-U150 og VS-U146 er bygd | Middels |
 
 - **Forseringen (tema 18)** er en egen sakstype og hører ikke til rekkefølgen.
 - **Hver PR tar med skjemaet den endrer,** ellers virker ikke `main`. Finpussen av designet kan komme etterpå.
-- **Før den første ekte saken** må PR 1–6 være inne. PR 7 og 8 kan legges til uten migrering, men da mangler skjemaene punkt 5, 7 og 11.
+- **Før den første ekte saken** må PR 1–6 være inne. PR 7 og 8 kan legges til uten migrering, men da mangler skjemaene punkt 5, 7 og 11. Det korte brevet i PR 8 bør likevel med: Uten det kan ikke en feil varseldato rettes.
 - **De lagrede sakene** lages på nytt i PR 2–5, med grunnen i `omstarter.json`.
 - **Rører de samme filene:** PR 6 og PR 2 rører begge `kjerne/spor/frist/utledning.ts`, men ikke de samme funksjonene. Alle kjerne-PR-ene øker versjonene, og `oppdater_kjerne_pr.py` løser det.
 - **#3456 og #3482** bygger det motsatte av VS-U146 punkt 16 og OV-U150 punkt 1 og bør lukkes før PR 2.
@@ -128,7 +128,7 @@ Dette endrer ikke utfallet og avgjøres når delen bygges:
 | Dokumentet som egen hendelsestype, eller samme type med et felt | Egen type | Ellers holder det å glemme ett sted. Prisen er en endring i `koe_api.skriv_hendelse` ([formatet](formatet.md#dokumentet-som-egen-art)) |
 | Lean i CI, eller ferdige forløp i repoet | Ferdige forløp lages av Lean når modellen endres, og CI kjører dem. En nattlig jobb lager nye, tilfeldige | Lean er 1,4 GB utpakket, og forløpene kjører på sekunder uten |
 | Rette de fem feilene i utfallet først | Nei | Ingen bruker løsningen, og rettingene slettes i PR 5. Skal noen vise løsningen fram før det, bør de rettes |
-| Navnene i formatet | Avklares før PR 2 | De blir lagrede kontrakter. Vedtakene, modellen og kjernen bør ha de samme |
+| Navnene i formatet | Avklares før PR 2, fra [lista](formatet.md#navnene) | De blir lagrede kontrakter. Vedtakene, modellen og kjernen bør ha de samme |
 
 ## Ikke kontrollert
 

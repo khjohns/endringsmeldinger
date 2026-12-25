@@ -9,7 +9,8 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | [formatet.md](formatet.md) | Hvert felt og hver hendelse før den første ekte saken, og de lagrede sakene |
 | [1](kartlegging-1-forholdet.md), [2](kartlegging-2-vederlaget.md), [3](kartlegging-3-fristen.md), [4](kartlegging-4-dokumentene.md), [5](kartlegging-5-brevene.md) og [6](kartlegging-6-serveren-og-visningen.md) | Radene for forholdet, vederlaget, fristen, dokumentene, brevene, og serveren og visningen |
 | [kontroll-av-kartleggingen.md](kontroll-av-kartleggingen.md) | Kontrollen av skjøtene og av radene med «Står». Rettingene er ført inn i radene |
-| [proeven/](proeven/) | Prøvekoden for utfallsdelen |
+| [proeving-av-gemini-formatet.md](proeving-av-gemini-formatet.md) | Funnene fra Gemini om formatet, prøvd ett for ett |
+| [proeven/](proeven/) | Prøvekoden for utfallsdelen, og formatet som typer med forløpene som data |
 
 ## Kjøre prøvene
 
@@ -18,6 +19,7 @@ cd docs/vedlegg/maalbilde-kjernen-2026-12/proeven
 node forloepene.ts      # de ti forløpene i målbildet
 node mot-kjernen.ts     # de lagrede KOE-sakene, dagens kjerne mot utfallsdelen
 node mot-modellen.ts <mappe>/*.jsonl
+node formatkontroll.ts  # forløpene og tabellene i formatet, mot vedtaksgrenen (må være hentet)
 ```
 
 Forløpene fra modellen lages på `claude/bevis-15-3498` med `./kontroller.sh` og så `./forloep.sh <mappe> 4 2000 1` i `docs/vedlegg/bevis-hele-brev-2026-12-25/`.
