@@ -1,0 +1,1979 @@
+# Rader i registeret over særreglene (../README.md). Etter en endring: python3 docs/verktoy/saerregler.py --skriv
+
+[[regel]]
+id = "D1-01"
+regel = "En lagret hendelse kan aldri endres eller slettes, heller ikke av databaseeieren. En feil rettes med en ny hendelse."
+sted = ["database/objekter/koe.hendelse_uforanderlig.sql"]
+belegg = ["MM-U60", "MM-U59"]
+tester = [
+  "server/tester/journal.test.ts: hver tabell med triggeren avviser UPDATE og DELETE fra eieren, også uten rader (51001)",
+]
+utfall = "med videre"
+endring = "Sperren står uendret. Følgen for et nytt hendelsesformat er at lagrede rader ikke kan skrives om til det: enten leser den nye kjernen de gamle formatene, eller så bygges en ny base (testsakene kan forkastes etter B-17)."
+dekning = "utenfor kjernen"
+dekker = ["DT:koe.hendelse_uforanderlig", "DK:koe.hendelse_uforanderlig:51001"]
+
+[[regel]]
+id = "D1-02"
+regel = "En sak kan verken slettes, flyttes til en annen kontrakt eller få en annen sakstype eller oppretter etterpå."
+sted = ["database/objekter/koe.sak_metadata_uforanderlig.sql"]
+belegg = ["DL-U6", "KT-U12"]
+tester = [
+  "server/tester/journal.test.ts: hver tabell med triggeren avviser UPDATE og DELETE fra eieren, også uten rader (51001)",
+]
+utfall = "med videre"
+grunn = "Belegget gjelder sakens identitet og sakstypene. At raden er helt låst, er en teknisk regel som følger av journalen."
+dekning = "utenfor kjernen"
+dekker = ["DT:koe.sak_metadata_uforanderlig", "DK:koe.sak_metadata_uforanderlig:51001"]
+
+[[regel]]
+id = "D1-03"
+regel = "Hendelsene i en sak er nummerert fra 1 uten hull, og to hendelser kan ikke ha samme versjon. Den som skriver, må oppgi versjonen de så. Har journalen en annen versjon, avvises skrivingen med versjonen journalen har, og ingenting lagres."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe_api.laas_journalen.sql",
+]
+utfall = "med videre"
+endring = "Regelen står. En ny kjerne må oppgi forventet versjon for hver sak den skriver i, også sakene som bare får en henvisningsrad. Serveren leser versjonen ut av meldingsteksten, så formen på meldingen er en kontrakt."
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+dekker = [
+  "M:S40",
+  "M:S3286b",
+  "DC:koe.hendelse:hendelse_versjon",
+  "DU:koe.hendelse:hendelse_sak_versjon",
+  "DK:koe_api.skriv_hendelse:51409",
+]
+
+[[regel]]
+id = "D1-04"
+regel = "Mens noen skriver i en sak, venter andre som vil skrive i den samme saken. Andre saker og andre kontrakter stoppes ikke. Siste versjon leses først når låsen er gitt."
+sted = [
+  "database/objekter/koe_api.laas_journalen.sql",
+  "database/objekter/koe_api.skriv_hendelse.sql",
+]
+utfall = "med videre"
+endring = "Låsen er raden med versjon 1, som bare opprett_sak skriver. Den nye kjernen må fortsatt begynne hver sak med nøyaktig én hendelse med versjon 1."
+grunn = "Teknisk regel. #3286."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S40",
+  "M:S3286a",
+  "M:S3286b",
+  "DM:koe_api.laas_journalen",
+  "DK:koe_api.laas_journalen:51000",
+]
+
+[[regel]]
+id = "D1-05"
+regel = "En sak begynner alltid med hendelsen sak_opprettet som versjon 1. Bare opprettelsen skriver den, og en sak uten den tar ikke imot flere hendelser."
+sted = [
+  "database/objekter/koe_api.opprett_sak.sql",
+  "database/objekter/koe_api.skriv_hendelse.sql",
+]
+belegg = ["VS-U124"]
+tester = [
+  "server/tester/kommandoer.test.ts: kontrollsak: saken og sak_opprettet som versjon 1, med aktøren, siden, teamet og basens klokke",
+]
+utfall = "med videre"
+endring = "Navnet sak_opprettet er skrevet inn i skriv_hendelse, opprett_sak og teksten i data (sakstype og sakstittel). Beholder den nye kjernen ikke navnet og de to feltene, må begge prosedyrene endres."
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.skriv_hendelse",
+  "DK:koe_api.skriv_hendelse:51422",
+  "DK:koe_api.skriv_hendelse:51403",
+]
+
+[[regel]]
+id = "D1-06"
+regel = "Basen lagrer aktøren, siden, teamet, kontrakten og versjonen selv, fra den innloggede økta. Kjernen kan ikke oppgi dem."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe_api.opprett_sak.sql",
+]
+belegg = ["DL-U4", "DL-U17 punkt 5"]
+tester = [
+  "server/tester/kommandoer.test.ts: kontrollsak: brevet og oppdraget som versjon 2, med basens klokke for skrivingen",
+]
+utfall = "med videre"
+endring = "Regelen står. Det nye formatet må ikke ha aktør, side, team, tidspunkt eller hendelses-ID i data som noe annet enn frosne navn i brevet."
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.skriv_hendelse",
+  "DM:koe_api.opprett_sak",
+  "DF:koe.hendelse:hendelse_aktor",
+  "DF:koe.sak_metadata:sak_metadata_created_by",
+  "DC:koe.hendelse:hendelse_rolle",
+  "DC:koe.hendelse:hendelse_team_form",
+]
+
+[[regel]]
+id = "D1-07"
+regel = "En hendelse kan lagres uten team når teamet ikke er entydig. Siden må alltid være totalentreprenøren eller byggherren."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/migrasjoner/20261016100000_journal.sql",
+]
+belegg = ["DL-U4"]
+tester = ["server/tester/journal.test.ts: et brev uten team lagres (DL-U4)"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "DC:koe.hendelse:hendelse_rolle",
+  "DC:koe.hendelse:hendelse_team_form",
+  "DK:koe_api.skriv_hendelse:51403",
+]
+
+[[regel]]
+id = "D1-08"
+regel = "En hendelse kan bare skrives i en sak som finnes i kontrakten i den innloggede økta. En ukjent sak og en sak i en annen kontrakt gir samme svar."
+sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
+belegg = ["RV-07", "CLAUDE.md, sikkerhetsinvariantene"]
+tester = [
+  "server/tester/kommandoer.test.ts: en sak i et annet prosjekt og en ukjent sak gir SakFinnesIkke",
+]
+utfall = "med videre"
+grunn = "Prosjektgrensen er en sikkerhetsinvariant i CLAUDE.md."
+dekning = "utenfor kjernen"
+dekker = [
+  "DK:koe_api.skriv_hendelse:51403",
+  "DF:koe.hendelse:hendelse_sak",
+  "DU:koe.sak_metadata:sak_metadata_sak_prosjekt",
+  "DU:koe.hendelse:hendelse_event_sak_prosjekt",
+  "DF:koe.sak_metadata:sak_metadata_project",
+]
+
+[[regel]]
+id = "D1-09"
+regel = "Tidspunktet i en hendelse er klokka i basen. Kjernen får det av basen før den lager brevet, og basen avviser et annet tidspunkt eller et som er hentet i en annen transaksjon. Hvert tidspunkt kan brukes til én skriving."
+sted = [
+  "database/objekter/koe_api.skrivetidspunkt.sql",
+  "database/objekter/koe_api.skriv_hendelse.sql",
+]
+tester = [
+  "server/tester/kommandoer.test.ts: med tidspunktet en committet transaksjon fikk i samme økt, avvises skrivingen (51422), og ingenting skrives",
+]
+utfall = "med videre"
+endring = "Skrives flere hendelser i ett brev (VS-U126 og VS-U127), må hver ha sitt eget tidspunkt fra basen, i hver sak, slik henvisningsradene har i dag. Datoen i brevet er dagen for dette tidspunktet."
+grunn = "Teknisk regel. Følger invarianten i CLAUDE.md om at tidsstempelet er klokka i basen. #596."
+dekning = "utenfor kjernen"
+tema = ["samme dag"]
+dekker = [
+  "DM:koe_api.skrivetidspunkt",
+  "DK:koe_api.skrivetidspunkt:51000",
+  "DK:koe_api.skriv_hendelse:51422",
+]
+
+[[regel]]
+id = "D1-10"
+regel = "Tar det mer enn 30 sekunder fra basen ga tidspunktet til hendelsen eller saken er lagret, avvises skrivingen. Det prøves på nytt etter ventingen på låsene."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe_api.opprett_sak.sql",
+]
+utfall = "med videre"
+grunn = "Teknisk regel. #2765. Grensen er også grunnen til minuttet i listen over brev som går tapt (se regelen om brev_etter_tidspunkt)."
+dekning = "utenfor kjernen"
+dekker = ["M:S201", "DK:koe_api.skriv_hendelse:51419", "DK:koe_api.opprett_sak:51419"]
+
+[[regel]]
+id = "D1-11"
+regel = "Et registrert dokument eller brev (dokument_registrert) må ha et leveringsoppdrag, og ingen annen hendelsestype kan ha det. Oppdraget må ha en dokumentnøkkel, en ID og en sum."
+sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
+belegg = ["LV-U87 punkt 6", "OV-U150 punkt 2", "OV-U150 punkt 7"]
+tester = [
+  "server/tester/kommandoer.test.ts: kontrollsak: med basens tidspunkt og oppdraget lagres brevet, og koe_skriving er tom etterpå",
+]
+utfall = "med videre"
+endring = "Må endres hvis den nye kjernen får egne hendelsestyper for dokumentet (OV-U150 punkt 1 og 2) og for endringsordren på papir (OV-U150 punkt 7): vedleggene i dem skal leveres til Catenda, men prosedyren avviser oppdraget for alle andre typer. Listen over typene som skal ha oppdrag, bør da stå i en tabell. Beholdes dokument_registrert for alt, trengs ingen endring her, men kjernen må selv skille dem. Se FM-01 og FM-68."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = ["DK:koe_api.skriv_hendelse:51422", "DM:koe_api.skriv_hendelse"]
+
+[[regel]]
+id = "D1-12"
+regel = "Brevet, leveringsoppdraget, sakens kode og kvitteringen lagres i samme transaksjon som hendelsen. Feiler én del, lagres ingenting."
+sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
+belegg = ["LV-U87 punkt 6", "VS-U124", "VS-U126"]
+tester = [
+  "server/tester/journal.test.ts: kontrollsaken: saken, det første brevet og oppdraget lagres i én transaksjon",
+]
+utfall = "med videre"
+endring = "Regelen står. Sender den nye kjernen flere utsagn eller hendelser i ett brev, må alle skrives i den samme transaksjonen, og avvises ett, sendes ingenting (VS-U126 og VS-U127)."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+dekker = ["DM:koe_api.skriv_hendelse"]
+
+[[regel]]
+id = "D1-13"
+regel = "Basen leser bare noen få felt i innholdet i en hendelse: sakstype og sakstittel, om det finnes brevtekst, vedleggene, avsenderen og henvisningen til en annen sak. Den kontrollerer ikke krav, svar, varsler eller standpunkter."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe_api.opprett_sak.sql",
+  "database/objekter/koe_api.bind_vedlegg.sql",
+  "database/objekter/koe.sakrelasjon_fra_journalen.sql",
+  "database/objekter/koe.brevets_vedlegg.sql",
+]
+utfall = "med videre"
+endring = "Et nytt format må beholde disse stiene, eller endre dem som leser dem: $.brevtekst (skriv_hendelse, hendelse_prosjekt_med_brev), $.dokumentasjon (bind_vedlegg), $.art, $.fra_sak og $.fra_hendelse (skriv_hendelse, sakrelasjon_fra_journalen), $.sakstype og $.sakstittel (opprett_sak), $.utsagn, $.krav og $.svar (koe_sikkerhet.innlegg), og i oppdraget $.brev.dokument.dokumentasjon, $.brev.dokument.avsender, $.brev.avsender.part, $.brev.tidsstempel, $.dokument.filnavn og $.maal. Alt annet er kjernens ansvar alene, så kjernen må kontrollere raden den skriver."
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring for at innholdet ikke kontrolleres. Lest i prosedyrene, i samsvar med kart/formatet.md, «Hva databasen kontrollerer»."
+dekning = "utenfor kjernen"
+dekker = ["DC:koe.hendelse:hendelse_data_er_objekt", "DM:koe_api.skriv_hendelse"]
+
+[[regel]]
+id = "D1-14"
+regel = "Hver hendelse har nummeret på formatet, utgaven av utledningen og utgaven av reglene som skrev den. Alle må være 1 eller høyere, også for hendelsen som oppretter saken."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe_api.opprett_sak.sql",
+]
+belegg = ["MM-U43 punkt 2"]
+utfall = "med videre"
+endring = "Den nye kjernen må ha et nytt, høyere nummer på formatet, så en eldre kjerne ser at den ikke forstår saken, og selv avgjøre hvilke nummer den leser. Basen avviser ikke et ukjent eller gammelt nummer."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S3283b",
+  "DC:koe.hendelse:hendelse_format",
+  "DC:koe.hendelse:hendelse_projeksjonsversjon",
+  "DC:koe.hendelse:hendelse_regelversjon",
+  "DK:koe_api.skriv_hendelse:51422",
+  "DK:koe_api.opprett_sak:51422",
+]
+
+[[regel]]
+id = "D1-15"
+regel = "Formkrav til en hendelse: ID-en er en UUID med små bokstaver og unik, typen er høyst 100 tegn av a–z og _, innholdet er ett JSON-objekt, og siden, teamet og kontrakten har den faste formen. Feltet som viser til en annen hendelse, finnes, men blir alltid stående tomt."
+sted = [
+  "database/migrasjoner/20261016100000_journal.sql",
+  "database/objekter/koe_api.skriv_hendelse.sql",
+]
+tester = ["server/tester/kommandoform.test.ts"]
+utfall = "med videre"
+endring = "Navnet på en ny hendelsestype (for eksempel dokumentet eller papirordren) kan bare ha a–z og _, altså ikke æ, ø, å eller tall. Kolonnen refererer_til_event_id kan utgå, for henvisningene står i innholdet."
+grunn = "Teknisk regel. Kolonnen refererer_til_event_id er ikke i bruk: begge prosedyrene setter den til NULL."
+dekning = "utenfor kjernen"
+dekker = [
+  "DC:koe.hendelse:hendelse_data_er_objekt",
+  "DC:koe.hendelse:hendelse_event_id_form",
+  "DC:koe.hendelse:hendelse_event_type",
+  "DC:koe.hendelse:hendelse_event_type_form",
+  "DC:koe.hendelse:hendelse_projeksjonsversjon",
+  "DC:koe.hendelse:hendelse_prosjekt_id_tegnklasse",
+  "DC:koe.hendelse:hendelse_refererer_til_event_id_form",
+  "DC:koe.hendelse:hendelse_regelversjon",
+  "DC:koe.hendelse:hendelse_rolle",
+  "DC:koe.hendelse:hendelse_team_form",
+  "DK:koe_api.skriv_hendelse:51422",
+  "DM:koe.er_uuid",
+  "DM:koe.er_hash",
+]
+
+[[regel]]
+id = "D1-16"
+regel = "Sendes den samme kommandoen to ganger av samme person i samme kontrakt, lagres den én gang, og det andre forsøket får svaret fra det første. Det gjelder også når to forsøk kommer samtidig."
+sted = [
+  "database/objekter/koe_api.kvittering.sql",
+  "database/objekter/koe_api.skriv_hendelse.sql",
+]
+belegg = ["KT-U5"]
+utfall = "med videre"
+endring = "Regelen står. Kvitteringen viser til én hendelse i én sak. Skriver én kommando flere hendelser, må kjernen velge hvilken kvitteringen viser til og bruke avledede kommando-ID-er for de andre, som i dag."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S30",
+  "M:S31",
+  "DM:koe_api.kvittering",
+  "DU:koe.kvittering:kvittering_event_id",
+  "DK:koe_api.kvittering:51403",
+  "DK:koe_api.kvittering:51422",
+  "DK:koe_api.kvittering:51408",
+  "DK:koe_api.kvittering:51407",
+  "DF:koe.kvittering:kvittering_hendelse",
+]
+
+[[regel]]
+id = "D1-17"
+regel = "Brukes ID-en til en kommando på nytt med et annet innhold, avvises den."
+sted = [
+  "database/objekter/koe_api.kvittering.sql",
+  "database/objekter/koe_api.kvittert_sak.sql",
+]
+belegg = ["KT-U5"]
+utfall = "med videre"
+endring = "Summen regnes av kommandoen. Nye felt i kommandoen må være med i den."
+dekning = "utenfor kjernen"
+dekker = ["M:S29", "DK:koe_api.kvittering:51410", "DK:koe_api.kvittert_sak:51410"]
+
+[[regel]]
+id = "D1-18"
+regel = "Et nytt forsøk på å opprette en sak finner saken fra det første forsøket, også når siden til personen er en annen nå."
+sted = ["database/objekter/koe_api.kvittert_sak.sql"]
+belegg = ["KT-U5"]
+tester = [
+  "server/tester/kommandoer.test.ts: usikkert utfall av COMMIT for opprettelsen: et nytt forsøk med samme kommando gir samme sak og ingen ny",
+]
+utfall = "med videre"
+grunn = "#963."
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.kvittert_sak",
+  "DK:koe_api.kvittert_sak:51000",
+  "DK:koe_api.kvittert_sak:51422",
+  "DK:koe_api.kvittert_sak:51403",
+  "DK:koe_api.kvittert_sak:51408",
+  "DK:koe_api.kvittert_sak:51407",
+  "DK:koe_api.kvittert_sak:51410",
+]
+
+[[regel]]
+id = "D1-19"
+regel = "En kvittering kan bare lagres sammen med brevet den gjelder, av den samme personen, og endres aldri."
+sted = [
+  "database/objekter/koe.kvittering_samme_transaksjon.sql",
+  "database/objekter/koe.kvittering_uforanderlig.sql",
+]
+belegg = ["KT-U5"]
+tester = [
+  "server/tester/journal.test.ts: hver tabell med triggeren avviser UPDATE og DELETE fra eieren, også uten rader (51001)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "DT:koe.kvittering_samme_transaksjon",
+  "DT:koe.kvittering_uforanderlig",
+  "DK:koe.kvittering_samme_transaksjon:51002",
+  "DK:koe.kvittering_uforanderlig:51001",
+]
+
+[[regel]]
+id = "D1-20"
+regel = "Ny sak avvises når kontrakten ikke har en aktiv kobling til Catenda med et topic-board for nye saker."
+sted = ["database/objekter/koe_api.opprett_sak.sql"]
+belegg = ["KT-U12, beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S14", "DK:koe_api.opprett_sak:51412", "DM:koe_api.opprett_sak"]
+
+[[regel]]
+id = "D1-21"
+regel = "En sak som opprettes i løsningen, får en jobb som lager topicen i Catenda i samme transaksjon. En sak fra en topic knyttes til topicen med en gang og får ingen slik jobb."
+sted = ["database/objekter/koe_api.opprett_sak.sql"]
+belegg = ["KT-U12 punkt 4", "KT-U12, beslutningsdelen"]
+tester = [
+  "server/tester/kommandoer.test.ts: kontrollsak: en topic på prosjektets board i prosjektets Catenda-prosjekt gir saken, koblet til topicen",
+]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring for selve valget i D1. Jobbene hører til D2 og SL."
+dekning = "utenfor kjernen"
+dekker = ["DM:koe_api.opprett_sak"]
+
+[[regel]]
+id = "D1-22"
+regel = "En sak kan bare opprettes fra en topic som står på kontraktens eget topic-board i kontraktens eget Catenda-prosjekt."
+sted = [
+  "database/objekter/koe_sikkerhet.prosjekt_med_topicboard.sql",
+  "database/objekter/koe_api.opprett_sak.sql",
+]
+belegg = ["KT-U12, beslutningsdelen"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S206", "DM:koe_sikkerhet.prosjekt_med_topicboard", "DK:koe_api.opprett_sak:51412"]
+
+[[regel]]
+id = "D1-23"
+regel = "En sak opprettes bare av en som er aktivt medlem med et kontraktsteam på siden, ikke av en med leserolle. Basen avgjør ikke hvem som kan opprette hvilken sakstype."
+sted = ["database/objekter/koe_api.opprett_sak.sql"]
+belegg = ["KT-U12 punkt 2", "DL-U17 punkt 1 og 6"]
+tester = ["server/tester/kommandoer.test.ts: en leser avvises av radsikkerheten"]
+utfall = "med videre"
+endring = "At bare totalentreprenøren oppretter en KOE-sak og bare byggherren en EO-sak, ligger bare i kjernen og serveren. Den nye kjernen må håndheve det selv, eller regelen må inn i koe.sakstype."
+dekning = "utenfor kjernen"
+dekker = ["DK:koe_api.opprett_sak:51403"]
+
+[[regel]]
+id = "D1-24"
+regel = "Er kontraktsteamene endret etter at serveren avgjorde siden til den som oppretter saken, opprettes saken ikke."
+sted = ["database/objekter/koe_api.opprett_sak.sql"]
+belegg = ["DL-U4"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S151",
+  "M:S152",
+  "M:S153",
+  "DK:koe_api.opprett_sak:51403",
+  "DK:koe_api.opprett_sak:51422",
+]
+
+[[regel]]
+id = "D1-25"
+regel = "En ny sak med påberopelsen i samme sending får én kvittering for kommandoen, på påberopelsen. ID-en på saken er da gitt på forhånd, så brevet kan vise den, og opprettelsen og påberopelsen har samme tidspunkt."
+sted = ["database/objekter/koe_api.opprett_sak.sql"]
+belegg = ["KT-U12, beslutningsdelen", "VS-U124"]
+utfall = "med videre"
+endring = "Gjelder også når varsler og krav sendes i det samme brevet (VS-U124 og VS-U126), og i en ny sak om det samme forholdet, der påberopelsen viser til den gamle saken (OV-U151, FM-74)."
+dekning = "utenfor kjernen"
+tema = ["samme dag"]
+dekker = ["M:S55", "M:S201", "DM:koe_api.opprett_sak"]
+
+[[regel]]
+id = "D1-26"
+regel = "En sak må ha én sakstype og én tittel som ikke er tom. Sakstypen er høyst 40 tegn av a–z og _. ID-en til saken er en UUID. En topic kan ikke oppgis for en sak som har fått ID-en på forhånd."
+sted = [
+  "database/objekter/koe_api.opprett_sak.sql",
+  "database/migrasjoner/20261016100000_journal.sql",
+]
+belegg = ["KT-U12, beslutningsdelen"]
+tester = [
+  "server/tester/kommandoer.test.ts: avviser en sakstype som står to ganger i data (51422) (#631)",
+  "server/tester/kommandoer.test.ts: avviser topicens nummer uten topicen (51422)",
+]
+utfall = "med videre"
+endring = "Feltene sakstype og sakstittel må stå øverst i innholdet også i det nye formatet."
+dekning = "utenfor kjernen"
+dekker = [
+  "DK:koe_api.opprett_sak:51422",
+  "DC:koe.sak_metadata:sak_metadata_prosjekt_id_tegnklasse",
+  "DC:koe.sak_metadata:sak_metadata_sak_id",
+  "DC:koe.sak_metadata:sak_metadata_sak_id_form",
+  "DC:koe.sak_metadata:sak_metadata_sakstype",
+  "DC:koe.sak_metadata:sak_metadata_sakstype_form",
+]
+
+[[regel]]
+id = "D1-27"
+regel = "I en inaktiv kontrakt kan ingen opprette saker, sende brev, lage godkjenningspakker eller godkjenne. Unntaket er et brev som bare er ett innlegg."
+sted = [
+  "database/objekter/koe_api.krev_aktiv_kontrakt.sql",
+  "database/objekter/koe_sikkerhet.hendelse_skriver.sql",
+  "database/objekter/koe_api.skriv_hendelse.sql",
+]
+belegg = ["DL-U17 punkt 10", "MM-U47"]
+utfall = "med videre"
+endring = "Unntaket kjennes igjen av at raden er dokument_registrert med ett utsagn med arten innlegg og uten krav og svar. Får innlegget en annen plass, navn eller type i det nye formatet, slutter unntaket å virke. Legges det til nye lister ved siden av krav, svar og utsagn, må funksjonen koe_sikkerhet.innlegg også kreve at de er tomme. Å legge til et dokument (OV-U150 punkt 2) er ikke et innlegg og avvises fortsatt."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S3233a",
+  "DM:koe_api.krev_aktiv_kontrakt",
+  "DK:koe_api.krev_aktiv_kontrakt:51413",
+  "DM:koe_sikkerhet.hendelse_skriver",
+]
+
+[[regel]]
+id = "D1-28"
+regel = "Drift kan ikke gjøre kontrakten inaktiv midt i en sending. Den venter til sendinger som er i gang, er ferdige, og senere sendinger ser den nye statusen."
+sted = ["database/objekter/koe_api.krev_aktiv_kontrakt.sql"]
+belegg = ["DL-U17 punkt 10"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3233b", "DM:koe_api.krev_aktiv_kontrakt"]
+
+[[regel]]
+id = "D1-29"
+regel = "Før drift gjør en kontrakt inaktiv, ser de tallet på åpne saker, svar til godkjenning og brev som ikke er levert. En åpen pakke er verken returnert eller trukket og mangler minst én godkjenning."
+sted = [
+  "database/objekter/koe_drift.antall_svar_til_godkjenning.sql",
+  "database/objekter/koe_drift.antall_brev_ikke_levert.sql",
+]
+belegg = ["DL-U20"]
+tester = [
+  "server/tester/kontraktsstatus.test.ts: drift ser antallet åpne saker og brev som ikke er levert, og jobbene står i køen (DL-U20)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["DM:koe_drift.antall_svar_til_godkjenning", "DM:koe_drift.antall_brev_ikke_levert"]
+
+[[regel]]
+id = "D1-30"
+regel = "Basen lagrer om en KOE-sak er åpen, slik kjernen sier det ved hver hendelse. En ny sak er åpen, og en endringsordresak telles ikke. Ingen regel leser tallet, bare drift."
+sted = [
+  "database/objekter/koe.sak_metadata_aapen.sql",
+  "database/objekter/koe_api.skriv_hendelse.sql",
+]
+belegg = ["DL-U20"]
+tester = [
+  "server/tester/kontraktsstatus.test.ts: drift ser antallet åpne saker og brev som ikke er levert, og jobbene står i køen (DL-U20)",
+]
+utfall = "med videre"
+endring = "Den nye kjernen må gi verdien ved hver skriving, også for en sak som bare får en henvisningsrad: avsluttet etter OV-U150 punkt 20 og stengt etter punkt 7 er ikke åpen. Gir den ingen verdi, blir det gamle tallet stående. Trekker totalentreprenøren påberopelsen i dag og påberoper forholdet på nytt i samme sak, blir saken åpen igjen; det faller med punkt 20."
+dekning = "utenfor kjernen"
+dekker = [
+  "DT:koe.sak_metadata_aapen",
+  "DF:koe.sak_aapen:sak_aapen_sak",
+  "DC:koe.sak_aapen:sak_aapen_prosjekt_id_tegnklasse",
+]
+
+[[regel]]
+id = "D1-31"
+regel = "Antallet saker i hver kontrakt telles når saken lagres, også når flere saker opprettes samtidig. Drift ser bare tallet, ikke sakene."
+sted = ["database/objekter/koe.sak_metadata_saksantall.sql"]
+utfall = "med videre"
+grunn = "Teknisk regel. BF-54 G-3 og #3246."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S3246d",
+  "DT:koe.sak_metadata_saksantall",
+  "DC:koe.saksantall:saksantall_antall",
+  "DC:koe.saksantall:saksantall_prosjekt_id_tegnklasse",
+  "DF:koe.saksantall:saksantall_prosjekt",
+]
+
+[[regel]]
+id = "D1-32"
+regel = "Saken får koden og løpenummeret når det første brevet fra løsningen i saken sendes. Et registrert dokument gir ingen kode, og et løpenummer som oppgis for noe annet enn det første brevet, avvises."
+sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
+belegg = ["LV-U88 punkt 7", "LV-U88, beslutningsdelen", "LV-U47"]
+utfall = "med videre"
+endring = "Brevet kjennes igjen av feltet brevtekst i dokument_registrert. Det nye formatet må beholde det bare på brev, eller prosedyren må kjenne brevet på hendelsestypen. En dokumentrad må aldri ha feltet."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S68",
+  "DM:koe_api.skriv_hendelse",
+  "DK:koe_api.skriv_hendelse:51422",
+  "DF:koe.sak_kode:sak_kode_sak",
+]
+
+[[regel]]
+id = "D1-33"
+regel = "En endringsordre på papir som byggherren legger inn, gir i dag ikke EO-saken noen kode, fordi raden ikke har brevtekst fra løsningen."
+sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
+belegg = ["EO-U36, samlet i EO-U49", "LV-U88, beslutningsdelen", "OV-U150 punkt 7"]
+utfall = "med videre"
+endring = "EO-saken skal få koden EO og neste løpenummer når registreringen er godkjent (EO-U36, som et unntak fra LV-U47). Brevets eget nummer lagres som brevets referanse og vises ved siden av. skriv_hendelse må derfor tildele koden også for hendelsen med endringsordren på papir, selv om den ikke har brevtekst."
+grunn = "Kartleggingen (formatet.md, raden om skriv_hendelse, og SV-45) sier at papirordren ikke får noe nummer etter LV-U45. LV-U45 gjelder brevets eget nummer, ikke koden til saken. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = ["DM:koe_api.skriv_hendelse"]
+
+[[regel]]
+id = "D1-34"
+regel = "Koden følger sakstypen, ikke hvem som sender det første brevet: KOE for et krav om endringsordre og EO for en endringsordre. En sakstype uten kode får ingen kode, og brevet avvises."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe_api.sakskode.sql",
+]
+belegg = ["LV-U88 punkt 7"]
+utfall = "med videre"
+endring = "Forseringen har ingen sakstype i basen ennå (KT-U12, beslutningsdelen). Den må ha en rad i koe.sakstype før den nye kjernen kan sende brev i den."
+grunn = "LV-U88 punkt 7 sier det med hvem som oppretter saken. Med KT-U12 punkt 2 er det det samme."
+dekning = "utenfor kjernen"
+tema = ["forsering"]
+dekker = [
+  "M:S69",
+  "M:S198",
+  "M:S199",
+  "M:S2996b",
+  "M:S2996c",
+  "DF:koe.sakstype:sakstype_kodeliste",
+  "DK:koe_api.skriv_hendelse:51422",
+  "DK:koe_api.sakskode:51422",
+]
+
+[[regel]]
+id = "D1-35"
+regel = "Løpenummeret må være det neste for koden i kontrakten, så rekken ikke får hull. Har en annen sak fått nummeret, avvises brevet med det riktige nummeret, og avsenderen må godkjenne brevet på nytt. Hver kode har sin egen rekke."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe.neste_loepenummer.sql",
+]
+belegg = ["LV-U88 punkt 4 og 7", "LV-U88, beslutningsdelen", "GFK-U31", "GFK-U40"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "M:S67",
+  "DK:koe_api.skriv_hendelse:51411",
+  "DU:koe.sak_kode:sak_kode_loepenummer",
+  "DC:koe.sak_kode:sak_kode_loepenummer_positivt",
+  "DM:koe.neste_loepenummer",
+  "DF:koe.sak_kode:sak_kode_prosjekt",
+]
+
+[[regel]]
+id = "D1-36"
+regel = "Bare saker med samme kode i samme kontrakt venter på hverandre når løpenummeret tildeles."
+sted = ["database/objekter/koe.neste_loepenummer.sql"]
+belegg = ["LV-U46, samlet i LV-U88"]
+utfall = "med videre"
+grunn = "Teknisk regel. #3359."
+dekning = "utenfor kjernen"
+dekker = ["M:S3359a", "M:S3359b", "DK:koe.neste_loepenummer:51407", "DM:koe.neste_loepenummer"]
+
+[[regel]]
+id = "D1-37"
+regel = "Brevkontrollen viser nummeret saken vil få, og nummeret saken har når den alt har fått det, også når det skjer mens forslaget lages. Forslaget holder ikke av nummeret."
+sted = [
+  "database/objekter/koe_api.sakskode.sql",
+  "database/objekter/koe_api.les_tildelt_sakskode.sql",
+]
+belegg = ["LV-U88, designdelen"]
+utfall = "med videre"
+endring = "Må også gi forslaget for endringsordren på papir når den skal få koden (EO-U36)."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S3359c",
+  "M:S2996c",
+  "DM:koe_api.sakskode",
+  "DK:koe_api.sakskode:51000",
+  "DK:koe_api.sakskode:51422",
+  "DK:koe_api.sakskode:51403",
+  "DM:koe_api.les_tildelt_sakskode",
+  "DK:koe_api.les_tildelt_sakskode:51000",
+]
+
+[[regel]]
+id = "D1-38"
+regel = "Koden og løpenummeret til en sak endres og slettes aldri."
+sted = ["database/objekter/koe.sak_kode_uforanderlig.sql"]
+belegg = ["LV-U88, beslutningsdelen"]
+tester = [
+  "server/tester/sakskode.test.ts: sakens kode endres og slettes ikke, heller ikke av eieren (N2)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["DT:koe.sak_kode_uforanderlig", "DK:koe.sak_kode_uforanderlig:51001"]
+
+[[regel]]
+id = "D1-39"
+regel = "Listene over koder, sakstyper og arter av henvisning mellom saker er faste: en rad kan legges til i en migrasjon, men ikke endres eller slettes."
+sted = [
+  "database/objekter/koe.kodeliste_uforanderlig.sql",
+  "database/objekter/koe.sakstype_uforanderlig.sql",
+  "database/objekter/koe.relasjonsart_uforanderlig.sql",
+]
+belegg = ["KT-U12, beslutningsdelen"]
+tester = [
+  "server/tester/sakskode.test.ts: kodelisten og sakstypene endres og slettes ikke, heller ikke av eieren (#2996)",
+]
+utfall = "med videre"
+endring = "Den nye saken om det samme forholdet trenger en ny art av henvisning (tatt_opp_i_ny_sak, FM-74), og forseringen en ny sakstype og kode. Et navn som er lagt inn, kan ikke rettes, så navnene må være avklart før migrasjonen."
+dekning = "utenfor kjernen"
+tema = ["forsering"]
+dekker = [
+  "DT:koe.kodeliste_uforanderlig",
+  "DT:koe.sakstype_uforanderlig",
+  "DT:koe.relasjonsart_uforanderlig",
+  "DK:koe.kodeliste_uforanderlig:51001",
+  "DK:koe.sakstype_uforanderlig:51001",
+  "DK:koe.relasjonsart_uforanderlig:51001",
+  "DF:koe.sak_kode:sak_kode_kodeliste",
+]
+
+[[regel]]
+id = "D1-40"
+regel = "Formkrav til kodene, sakstypene og artene: bare a–z og _, og ikke tomme."
+sted = [
+  "database/migrasjoner/20261215110000_sakstype_og_kodeliste.sql",
+  "database/migrasjoner/20261216100000_henvisning_fra_sak.sql",
+]
+utfall = "med videre"
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+dekker = [
+  "DC:koe.kodeliste:kodeliste_kode_form",
+  "DC:koe.kodeliste:kodeliste_kode_ikke_tom",
+  "DC:koe.sakstype:sakstype_kode_form",
+  "DC:koe.sakstype:sakstype_sakstype_form",
+  "DC:koe.sakstype:sakstype_sakstype_ikke_tom",
+  "DC:koe.relasjonsart:relasjonsart_art_form",
+  "DC:koe.relasjonsart:relasjonsart_art_ikke_tom",
+  "DC:koe.sak_kode:sak_kode_kode_form",
+  "DC:koe.sak_kode:sak_kode_kode_tegnklasse",
+  "DC:koe.sak_kode:sak_kode_prosjekt_id_tegnklasse",
+]
+
+[[regel]]
+id = "D1-41"
+regel = "En relasjon mellom to saker er alltid det en henvisningsrad i journalen sier. Den kan bare lagres sammen med raden, i samme skriving, og endres eller slettes aldri."
+sted = [
+  "database/objekter/koe.sakrelasjon_fra_henvisningen.sql",
+  "database/objekter/koe.sakrelasjon_fra_journalen.sql",
+  "database/objekter/koe.sakrelasjon_uforanderlig.sql",
+]
+belegg = ["EO-U49 punkt 6 og 9"]
+tester = [
+  "server/tester/henvisning.test.ts: er lik det koe.sakrelasjon_fra_journalen leser av journalen",
+]
+utfall = "med videre"
+endring = "Triggeren og visningen leser hendelsestypen henvisning_fra_sak med feltene art og fra_sak. Den nye kjernen må beholde typen og de to feltene, eller så må visningen sakrelasjon_fra_journalen, triggeren og skriv_hendelse endres sammen. Relasjonen kan ikke lages av et felt i kravet eller påberopelsen alene: Skal basen kjenne varselet fra en annen sak (FM-21) eller saken en ny sak tar opp (FM-74), må det skrives en henvisningsrad."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+dekker = [
+  "DT:koe.sakrelasjon_fra_henvisningen",
+  "DT:koe.sakrelasjon_uforanderlig",
+  "DM:koe.sakrelasjon_fra_journalen",
+  "DK:koe.sakrelasjon_fra_henvisningen:51002",
+  "DK:koe.sakrelasjon_uforanderlig:51001",
+  "DF:koe.sakrelasjon:sakrelasjon_henvisning",
+]
+
+[[regel]]
+id = "D1-42"
+regel = "En henvisningsrad i en sak må vise til en hendelse som er skrevet i en annen sak i samme kontrakt og i samme transaksjon, og ha en art fra listen. Den kan ikke vise til sin egen sak."
+sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
+belegg = ["EO-U49 punkt 9", "RV-07"]
+utfall = "med videre"
+endring = "For den nye saken om det samme forholdet skrives påberopelsen i den nye saken først og så henvisningsraden i den gamle, i samme transaksjon (FM-74). Det passer med regelen. En henvisning til en eldre hendelse i en annen sak, for eksempel et varsel (OV-U150 og VS-U146 punkt 10), kan ikke være en slik rad uten at kravet om samme transaksjon endres. Den må stå i kravet, og basen kontrollerer den ikke."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+dekker = [
+  "M:S2998e",
+  "DK:koe_api.skriv_hendelse:51422",
+  "DK:koe_api.skriv_hendelse:51403",
+  "DC:koe.sakrelasjon:sakrelasjon_annen_sak",
+  "DC:koe.sakrelasjon:sakrelasjon_art_tegnklasse",
+  "DC:koe.sakrelasjon:sakrelasjon_prosjekt_id_tegnklasse",
+  "DF:koe.sakrelasjon:sakrelasjon_fra_sak",
+  "DF:koe.sakrelasjon:sakrelasjon_relasjonsart",
+]
+
+[[regel]]
+id = "D1-43"
+regel = "Sakene en endringsordre omfatter, får hver sin henvisningsrad i samme transaksjon som endringsordren sendes. Har en av sakene fått en ny hendelse i mellomtiden, sendes ingenting."
+sted = ["database/objekter/koe_api.skriv_hendelse.sql"]
+belegg = ["EO-U49 punkt 5, 6 og 9"]
+tester = [
+  "server/tester/henvisning.test.ts: versjonskonflikt i en berørt sak skriver ingenting i noen av sakene",
+]
+utfall = "med videre"
+endring = "Gjelder også endringsordren på papir (OV-U150 punkt 7), som skal stenge sakene på samme måte. Hendelsen den viser til, må da skrives i den samme transaksjonen."
+dekning = "utenfor kjernen"
+tema = ["flere saker", "papirordre"]
+dekker = ["DM:koe_api.skriv_hendelse", "DK:koe_api.skriv_hendelse:51409"]
+
+[[regel]]
+id = "D1-44"
+regel = "En KOE-sak kan inngå i høyst én endringsordre."
+sted = ["database/migrasjoner/20261216100000_henvisning_fra_sak.sql"]
+belegg = ["EO-U49 punkt 7"]
+tester = [
+  "server/tester/henvisning.test.ts: den unike skranken avviser at en sak inngår i en endringsordre nummer to, også når versjonen stemmer (EO-U49 punkt 7)",
+]
+utfall = "med videre"
+endring = "Regelen står og må også gjelde en endringsordre på papir. Sperren er knyttet til arten inngaar_i_endringsordre, så papirordren må bruke den samme arten. Sperren mot en endringsordre i en avsluttet sak (EO-U49 punkt 8) finnes ikke i basen."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = ["DU:koe.sakrelasjon:sakrelasjon_hoeyst_en_endringsordre"]
+
+[[regel]]
+id = "D1-45"
+regel = "PDF-en av et brev lagres første gang den lages. Et nytt leveringsforsøk og en nedlasting bruker den samme PDF-en, og den endres eller slettes aldri."
+sted = [
+  "database/objekter/koe_api.lagre_brevdokument.sql",
+  "database/objekter/koe_api.lagret_brevdokument.sql",
+  "database/objekter/koe.brevdokument_uforanderlig.sql",
+]
+belegg = ["LV-U87 punkt 6 og 7", "MM-U60"]
+utfall = "med videre"
+endring = "Regelen står. En endringsordre på papir og et dokument får ingen PDF fra løsningen (SV-45)."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = [
+  "M:S35",
+  "DM:koe_api.lagre_brevdokument",
+  "DM:koe_api.lagret_brevdokument",
+  "DK:koe_api.lagre_brevdokument:51422",
+  "DT:koe.brevdokument_uforanderlig",
+  "DK:koe.brevdokument_uforanderlig:51001",
+  "DF:koe.brevdokument:brevdokument_oppdrag",
+]
+
+[[regel]]
+id = "D1-46"
+regel = "Formkrav til den lagrede PDF-en: den er ikke tom, og summen stemmer med innholdet."
+sted = ["koe.brevdokument (sperrene i database/migrasjoner/)"]
+utfall = "med videre"
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+dekker = [
+  "DC:koe.brevdokument:brevdokument_pdf_ikke_tom",
+  "DC:koe.brevdokument:brevdokument_prosjekt_id_tegnklasse",
+  "DC:koe.brevdokument:brevdokument_sum",
+]
+
+[[regel]]
+id = "D1-47"
+regel = "Et brev er først levert når brevet og alle vedleggene i det står på topicen i Catenda. Mangler ett vedlegg, blir ikke leveringen kvittert."
+sted = [
+  "database/objekter/koe_api.kvitter_levering.sql",
+  "database/objekter/koe_api.kvitter_dokument.sql",
+]
+belegg = ["LV-U87 punkt 5 og 7", "LV-U87 punkt 8"]
+tester = [
+  "server/tester/levering.test.ts: L9: basen kvitterer ikke leveringen før vedlegget står på topicen, og en kvittering for vedlegget gjelder én gang",
+]
+utfall = "med videre"
+endring = "Et oppdrag uten eget dokument er lov når raden bare har vedlegg. Det dekker dokumentet og endringsordren på papir, så lenge oppdraget har samme form."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = [
+  "DM:koe_api.kvitter_levering",
+  "DM:koe_api.kvitter_dokument",
+  "DK:koe_api.kvitter_levering:51422",
+  "DK:koe_api.kvitter_dokument:51422",
+]
+
+[[regel]]
+id = "D1-48"
+regel = "Kommentaren på topicen om et sendt brev registreres som levert med ID-en fra Catenda, og en kommentar uten ID godtas ikke."
+sted = ["database/objekter/koe_api.kvitter_brevkommentar.sql"]
+belegg = ["LV-U87 punkt 7"]
+tester = ["server/tester/brevkommentar.test.ts"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["DM:koe_api.kvitter_brevkommentar", "DK:koe_api.kvitter_brevkommentar:51422"]
+
+[[regel]]
+id = "D1-49"
+regel = "Lager byggherren en topic i Catenda, oppretter løsningen ingen sak, og topicen får én kommentar om hvorfor. Kommentaren registreres bare én gang."
+sted = ["database/objekter/koe_api.kvitter_kommentar.sql"]
+belegg = ["KT-U12, beslutningsdelen"]
+tester = ["server/tester/webhook.test.ts"]
+utfall = "med videre"
+grunn = "Verken feilkode eller feilinnføring i D1."
+dekning = "utenfor kjernen"
+dekker = ["DM:koe_api.kvitter_kommentar"]
+
+[[regel]]
+id = "D1-50"
+regel = "En sak har høyst én topic i Catenda, og en topic hører til høyst én sak. Koblingen endres aldri."
+sted = [
+  "database/objekter/koe_api.kvitter_topic.sql",
+  "database/objekter/koe.sak_catenda_topic_uforanderlig.sql",
+]
+belegg = ["KT-U12 punkt 4", "KT-U12, beslutningsdelen"]
+tester = [
+  "server/tester/journal.test.ts: hver tabell med triggeren avviser UPDATE og DELETE fra eieren, også uten rader (51001)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.kvitter_topic",
+  "DK:koe_api.kvitter_topic:51422",
+  "DT:koe.sak_catenda_topic_uforanderlig",
+  "DK:koe.sak_catenda_topic_uforanderlig:51001",
+  "DU:koe.sak_catenda_topic:sak_catenda_topic_topic_unik",
+  "DF:koe.sak_catenda_topic:sak_catenda_topic_sak",
+  "DC:koe.sak_catenda_topic:sak_catenda_topic_board_ikke_tom",
+  "DC:koe.sak_catenda_topic:sak_catenda_topic_board_tegnklasse",
+  "DC:koe.sak_catenda_topic:sak_catenda_topic_nummer_positivt",
+  "DC:koe.sak_catenda_topic:sak_catenda_topic_prosjekt_id_tegnklasse",
+  "DC:koe.sak_catenda_topic:sak_catenda_topic_topic_ikke_tom",
+  "DC:koe.sak_catenda_topic:sak_catenda_topic_topic_tegnklasse",
+]
+
+[[regel]]
+id = "D1-51"
+regel = "Drift kan etter en gjenoppretting få en liste over brevene som er gått tapt etter et tidspunkt, med hvor de står i Catenda. Brev fra det siste minuttet før tidspunktet står med «kanskje», fordi de kan være lagret etterpå."
+sted = ["database/objekter/koe_drift.brev_etter_tidspunkt.sql"]
+utfall = "med videre"
+grunn = "Driftsverktøy uten eget vedtak (#3364). Bare databaseeieren kan kjøre det, og det viser verken personnavn, tittel eller brevtekst."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S3364a",
+  "M:S3364b",
+  "M:S3364d",
+  "M:S3364e",
+  "DM:koe_drift.brev_etter_tidspunkt",
+  "DK:koe_drift.brev_etter_tidspunkt:52110",
+  "DK:koe_drift.brev_etter_tidspunkt:52111",
+]
+
+[[regel]]
+id = "D1-52"
+regel = "Listen over tapte brev viser om brevet er levert, siden som sendte det (ikke den som la det til), og dokumentene i Catenda. En retting uten dokument og vedlegg telles for seg og er ikke et brev."
+sted = ["database/objekter/koe_drift.brev_etter_tidspunkt.sql"]
+belegg = ["LV-U87", "MM-U59"]
+utfall = "med videre"
+endring = "Leser avsenderen ett sted i dokumentet. Når hvert punkt i et dokument har sin egen avsender, for eksempel i et møtereferat (OV-U150 punkt 2, FM-07), må listen vise begge partene. Etter OV-U150 er bare det som er sendt fra løsningen, et brev, så dokumentene bør stå for seg."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S3364c",
+  "M:S3364f",
+  "M:S3364g",
+  "M:S3364h",
+  "M:S3364i",
+  "DM:koe_drift.brev_etter_tidspunkt",
+  "DM:koe.brevets_vedlegg",
+]
+
+[[regel]]
+id = "D1-53"
+regel = "Når en person åpner et brev, lagres det én gang at personen har lest det. Lesingen er ikke en hendelse i saken og endrer ikke saksversjonen. Åpner personen brevet på nytt, lagres ikke noe mer."
+sted = ["database/objekter/koe_api.les_brev.sql"]
+belegg = [".interface-design/system.md, «ulest»"]
+utfall = "med videre"
+endring = "Kan gjelde dokumentene også, som nå er noe annet enn brev (OV-U150). Det er ikke avgjort."
+grunn = "Designbeslutning 30.11, ikke et vedtak (#2561 og #3389). Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.les_brev",
+  "DF:koe.brevlesing:brevlesing_hendelse",
+  "DC:koe.brevlesing:brevlesing_event_id_tegnklasse",
+  "DC:koe.brevlesing:brevlesing_prosjekt_id_tegnklasse",
+  "DC:koe.brevlesing:brevlesing_sak_id_tegnklasse",
+]
+
+[[regel]]
+id = "D1-54"
+regel = "Et vedlegg lastes opp til en sak som finnes i kontrakten, av en som hører til ett bestemt team. Uten entydig team lagres det ikke."
+sted = ["database/objekter/koe_api.lagre_vedlegg.sql"]
+belegg = ["LV-U12", "CLAUDE.md, sikkerhetsinvariantene"]
+tester = [
+  "server/tester/vedlegg.test.ts: TE laster opp, og vedlegget lagres med filnavn, størrelse og SHA-256 av bytene",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.lagre_vedlegg",
+  "DK:koe_api.lagre_vedlegg:51403",
+  "DK:koe_api.lagre_vedlegg:51422",
+  "DF:koe.vedlegg:vedlegg_sak",
+  "DF:koe.vedlegg:vedlegg_lastet_opp_av",
+]
+
+[[regel]]
+id = "D1-55"
+regel = "Et vedlegg som ikke er sendt, ser bare teamet som lastet det opp. Når brevet er sendt, ser begge parter det, og godkjenneren i en åpen pakke i saken."
+sted = [
+  "database/objekter/koe_sikkerhet.vedlegg_synlig.sql",
+  "database/objekter/koe_sikkerhet.vedlegg_synlig_for_godkjenner.sql",
+]
+belegg = ["LV-U12", "GFK-U34 E3", "CLAUDE.md, sikkerhetsinvariantene"]
+tester = [
+  "server/tester/vedlegg.test.ts: et ubundet vedlegg finnes ikke for BH: ikke i lista, ikke til nedlasting og ikke til sletting",
+  "server/tester/godkjenner.test.ts: G1: godkjenneren leser saken, de sendte brevene og vedleggene, men ikke et vedleggsutkast",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["DM:koe_sikkerhet.vedlegg_synlig", "DM:koe_sikkerhet.vedlegg_synlig_for_godkjenner"]
+
+[[regel]]
+id = "D1-56"
+regel = "Et vedlegg i et brev bindes til brevet når det sendes. Det må finnes i den samme saken med samme filnavn og sum og være lastet opp av avsenderens team, eller alt være sendt i et tidligere brev i saken. Ellers sendes brevet ikke."
+sted = ["database/objekter/koe_api.bind_vedlegg.sql"]
+belegg = ["LV-U87 punkt 6", "LV-U12"]
+tester = [
+  "server/tester/vedlegg.test.ts: et ubundet vedlegg BH har lastet opp, kan ikke bindes av TE (arbeidsvalg 3)",
+  "server/tester/vedlegg.test.ts: basen binder ikke et vedlegg serveren ikke fant, og hendelsen rulles tilbake (51422)",
+]
+utfall = "med videre"
+endring = "Prosedyren leser vedleggene øverst i innholdet ($.dokumentasjon). Får et dokument i det nye formatet vedlegget et annet sted, må den endres. Et dokument i en annen sak kan ikke bindes: Gjelder et dokument flere saker, legges det til i hver av dem (OV-U150 punkt 2)."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+dekker = [
+  "DM:koe_api.bind_vedlegg",
+  "DK:koe_api.bind_vedlegg:51403",
+  "DK:koe_api.bind_vedlegg:51422",
+  "DF:koe.vedlegg:vedlegg_bundet_av",
+]
+
+[[regel]]
+id = "D1-57"
+regel = "Et vedlegg kan ikke endres. Bindingen til brevet settes én gang og kan ikke løses. Innholdet slettes i basen når Catenda har kvittert for dokumentet, men filnavnet, størrelsen og summen blir stående."
+sted = [
+  "database/objekter/koe.vedlegg_uten_endring.sql",
+  "database/objekter/koe_api.kvitter_vedlegg.sql",
+]
+belegg = ["LV-U12"]
+tester = [
+  "server/tester/vedlegg.test.ts: et bundet vedlegg kan ikke bindes på nytt eller løses, heller ikke av eieren (51001)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "DT:koe.vedlegg_uten_endring",
+  "DK:koe.vedlegg_uten_endring:51001",
+  "DC:koe.vedlegg:vedlegg_innhold_til_levert",
+]
+
+[[regel]]
+id = "D1-58"
+regel = "Et vedlegg som er sendt med et brev, kan ikke slettes. Et vedlegg som ikke er sendt, kan teamet slette. Sendes det i samme øyeblikk, venter slettingen og blir avvist."
+sted = [
+  "database/objekter/koe_api.slett_vedlegg.sql",
+  "database/objekter/koe.vedlegg_bundet.sql",
+]
+belegg = ["LV-U12"]
+tester = [
+  "server/tester/vedlegg.test.ts: sletting mens en kommando binder vedlegget, venter på bindingen og gir 409, ikke 404 (#923 punkt 1)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.slett_vedlegg",
+  "DK:koe_api.slett_vedlegg:51000",
+  "DK:koe_api.slett_vedlegg:51409",
+  "DT:koe.vedlegg_bundet",
+  "DK:koe.vedlegg_bundet:51001",
+]
+
+[[regel]]
+id = "D1-59"
+regel = "Før saken finnes, kan bare totalentreprenøren laste opp vedlegg til den. De kan slettes, men ikke endres."
+sted = [
+  "database/objekter/koe_api.lagre_vedlegg_uten_sak.sql",
+  "database/objekter/koe_api.slett_vedlegg_uten_sak.sql",
+  "database/objekter/koe.vedlegg_uten_sak_uten_endring.sql",
+]
+belegg = ["KT-U12, beslutningsdelen", "LV-U12"]
+utfall = "med videre"
+endring = "Endringsordren på papir skal ha brevet som vedlegg (EO-U49 punkt 51) og legges inn i en ny EO-sak av byggherren. Da må også byggherren kunne laste opp et vedlegg før saken finnes. I dag avviser både prosedyren og sperren på tabellen det."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = [
+  "M:S64",
+  "DM:koe_api.lagre_vedlegg_uten_sak",
+  "DM:koe_api.slett_vedlegg_uten_sak",
+  "DK:koe_api.lagre_vedlegg_uten_sak:51000",
+  "DK:koe_api.lagre_vedlegg_uten_sak:51403",
+  "DK:koe_api.lagre_vedlegg_uten_sak:51422",
+  "DK:koe_api.slett_vedlegg_uten_sak:51000",
+  "DT:koe.vedlegg_uten_sak_uten_endring",
+  "DK:koe.vedlegg_uten_sak_uten_endring:51001",
+  "DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_lastet_opp_side",
+  "DF:koe.vedlegg_uten_sak:vedlegg_uten_sak_lastet_opp_av",
+  "DF:koe.vedlegg_uten_sak:vedlegg_uten_sak_prosjekt",
+]
+
+[[regel]]
+id = "D1-60"
+regel = "Når saken opprettes, flyttes totalentreprenørens valgte vedlegg inn i den. Bare vedlegg personen selv har lastet opp for teamet sitt, flyttes, og mangler ett, opprettes ikke saken. Et vedlegg står aldri begge steder."
+sted = ["database/objekter/koe_api.flytt_vedlegg_til_sak.sql"]
+belegg = ["LV-U12", "KT-U12, beslutningsdelen"]
+utfall = "med videre"
+endring = "Må også virke for byggherrens nye EO-sak med endringsordren på papir (se regelen over). En kollega i teamet kan ikke bruke vedlegg en annen har lastet opp før saken finnes."
+grunn = "#1037."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = [
+  "M:S62",
+  "DM:koe_api.flytt_vedlegg_til_sak",
+  "DK:koe_api.flytt_vedlegg_til_sak:51000",
+  "DK:koe_api.flytt_vedlegg_til_sak:51403",
+  "DK:koe_api.flytt_vedlegg_til_sak:51422",
+]
+
+[[regel]]
+id = "D1-61"
+regel = "Hvert vedlegg får én kvittering for dokumentet og én for plassen på topicen, i den rekkefølgen. En kvittering endres ikke, og en annen ID fra Catenda for det samme vedlegget avvises."
+sted = [
+  "database/objekter/koe_api.kvitter_vedlegg.sql",
+  "database/objekter/koe.vedleggskvittering_uforanderlig.sql",
+]
+belegg = ["LV-U87 punkt 7"]
+tester = [
+  "server/tester/levering.test.ts: hvert vedlegg kvitteres for seg, og parametrene i kvitteringen har typene i prosedyren",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.kvitter_vedlegg",
+  "DK:koe_api.kvitter_vedlegg:51422",
+  "DK:koe_api.kvitter_vedlegg:51409",
+  "DT:koe.vedleggskvittering_uforanderlig",
+  "DK:koe.vedleggskvittering_uforanderlig:51001",
+  "DF:koe.vedleggskvittering:vedleggskvittering_forutsetning",
+  "DF:koe.vedleggskvittering:vedleggskvittering_oppdrag",
+  "DF:koe.vedleggskvittering:vedleggskvittering_vedlegg",
+  "DC:koe.vedleggskvittering:vedleggskvittering_rekkefoelge",
+  "DC:koe.vedleggskvittering:vedleggskvittering_operasjon",
+]
+
+[[regel]]
+id = "D1-62"
+regel = "Løsningen viser et vedlegg som levert først når det står på topicen i Catenda, ikke når bare dokumentet er lastet opp."
+sted = ["database/objekter/koe_api.leverte_vedlegg.sql"]
+belegg = ["LV-U87 punkt 5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S2028a", "DM:koe_api.leverte_vedlegg", "DM:koe.brevets_vedlegg"]
+
+[[regel]]
+id = "D1-63"
+regel = "Leveringen får bare vedlegg som står i brevet og er bundet i den samme saken og kontrakten."
+sted = [
+  "database/objekter/koe_api.vedlegg_i_levering.sql",
+  "database/objekter/koe_api.vedleggsinnhold.sql",
+  "database/objekter/koe.bundet_vedlegg.sql",
+]
+belegg = ["LV-U87 punkt 6 og 7"]
+tester = [
+  "server/tester/levering.test.ts: L9: basen kvitterer ikke leveringen når brevet viser til et vedlegg som er levert fra en annen sak",
+]
+utfall = "med videre"
+endring = "Leser vedleggene i den frosne kopien av innholdet i oppdraget ($.brev.dokument.dokumentasjon). Det må stå samme sted for et dokument og en endringsordre på papir."
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_api.vedlegg_i_levering",
+  "DM:koe_api.vedleggsinnhold",
+  "DM:koe.bundet_vedlegg",
+  "DM:koe.brevets_vedlegg",
+]
+
+[[regel]]
+id = "D1-64"
+regel = "Et vedlegg er en fil på 1 byte til 15 MiB med et filnavn som ikke er tomt eller slutter med mellomrom. Størrelsen og summen må stemme med innholdet."
+sted = [
+  "database/objekter/koe_api.lagre_vedlegg.sql",
+  "database/objekter/koe_api.lagre_vedlegg_uten_sak.sql",
+]
+tester = ["server/tester/vedlegg.test.ts: en fil på nøyaktig 15 MiB lagres"]
+utfall = "med videre"
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+dekker = [
+  "DC:koe.vedlegg:vedlegg_filnavn",
+  "DC:koe.vedlegg:vedlegg_lastet_opp_side",
+  "DC:koe.vedlegg:vedlegg_lastet_opp_team_form",
+  "DC:koe.vedlegg:vedlegg_prosjekt_id_tegnklasse",
+  "DC:koe.vedlegg:vedlegg_stoerrelse",
+  "DC:koe.vedlegg:vedlegg_sum",
+  "DC:koe.vedlegg:vedlegg_sum_form",
+  "DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_filnavn",
+  "DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_lastet_opp_team_form",
+  "DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_prosjekt_id_tegnklasse",
+  "DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_stoerrelse",
+  "DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_sum",
+  "DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_sum_form",
+  "DC:koe.vedleggskvittering:vedleggskvittering_catenda_id_ikke_tom",
+  "DC:koe.vedleggskvittering:vedleggskvittering_catenda_id_tegnklasse",
+  "DC:koe.vedleggskvittering:vedleggskvittering_forutsetning_form",
+  "DC:koe.vedleggskvittering:vedleggskvittering_operasjon_form",
+  "DC:koe.vedleggskvittering:vedleggskvittering_prosjekt_id_tegnklasse",
+]
+
+[[regel]]
+id = "D1-65"
+regel = "Byggherrens saksbehandler lager en godkjenningspakke for et svar og velger godkjenneren. Saksbehandleren kan ikke velge seg selv, må høre til ett bestemt team og kan ikke ha leserolle. Totalentreprenøren kan ikke lage en pakke."
+sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
+belegg = ["GFK-U34 punkt 1 og 3"]
+utfall = "med videre"
+endring = "Regelen står. Ingen kode i serveren lager en pakke ennå, så brevet i pakken har ikke noe format å ta hensyn til. Når den nye kjernen bygges, må pakken også kunne gjelde en endringsordre, også på papir (EO-U49 punkt 2, 3 og 52)."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt", "papirordre"]
+dekker = [
+  "M:S3197a",
+  "DM:koe_api.lag_godkjenningspakke",
+  "DK:koe_api.lag_godkjenningspakke:51403",
+  "DK:koe_api.lag_godkjenningspakke:51422",
+  "DC:koe.godkjenningspakke:godkjenningspakke_rolle",
+  "DF:koe.godkjenningspakke:godkjenningspakke_aktor",
+  "DF:koe.godkjenningspakke:godkjenningspakke_sak",
+]
+
+[[regel]]
+id = "D1-66"
+regel = "Godkjenneren må være aktivt medlem av kontrakten uten leserolle når pakken lages, og fortsatt når de godkjenner eller returnerer. Er de ikke lenger det, må teamet trekke pakken og lage en ny."
+sted = [
+  "database/objekter/koe_api.lag_godkjenningspakke.sql",
+  "database/objekter/koe_api.registrer_godkjenningshandling.sql",
+]
+belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6"]
+utfall = "med videre"
+grunn = "Basen kontrollerer bare medlemskapet. At godkjenneren er i et av byggherrens kontraktsteam, kontrollerer serveren mot lista over teamene."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "M:S3197b",
+  "M:S3197c",
+  "M:S3197d",
+  "DK:koe_api.registrer_godkjenningshandling:52072",
+  "DK:koe_api.lag_godkjenningspakke:51422",
+  "DF:koe.godkjenningssteg:godkjenningssteg_godkjenner",
+]
+
+[[regel]]
+id = "D1-67"
+regel = "Bare den valgte godkjenneren kan godkjenne eller returnere pakken, og bare når det er deres tur. En pakke i et annet team eller uten tilgang ser ut som en pakke som ikke finnes."
+sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
+belegg = ["GFK-U34 punkt 1 og 3", "GFK-U9"]
+tester = [
+  "server/tester/godkjenning.test.ts: bare den valgte godkjenneren godkjenner, og pakken er da godkjent",
+  "server/tester/godkjenning.test.ts: GFK-U9: en i et annet team som ikke er valgt, kan ikke godkjenne pakken; godkjenneren kan",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "DM:koe_api.registrer_godkjenningshandling",
+  "DK:koe_api.registrer_godkjenningshandling:51403",
+  "DK:koe_api.registrer_godkjenningshandling:51422",
+  "DC:koe.godkjenningshandling:godkjenningshandling_godkjent_steg",
+  "DF:koe.godkjenningshandling:godkjenningshandling_aktor",
+  "DF:koe.godkjenningshandling:godkjenningshandling_pakke",
+  "DF:koe.godkjenningshandling:godkjenningshandling_steg",
+]
+
+[[regel]]
+id = "D1-68"
+regel = "Bare teamet som laget pakken, kan trekke den. Alle i teamet kan gjøre det."
+sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
+belegg = ["DL-U17 punkt 6", "GFK-U34 punkt 3"]
+tester = [
+  "server/tester/godkjenning.test.ts: alle i teamet kan trekke pakken, også når alle steg er godkjent (B-04 punkt 3)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["DK:koe_api.registrer_godkjenningshandling:51403"]
+
+[[regel]]
+id = "D1-69"
+regel = "Teamet kan i dag trekke en pakke også etter at alle stegene er godkjent. Pakken regnes da ikke lenger som godkjent."
+sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
+belegg = ["GFK-U7", "DL-U17 punkt 6"]
+tester = [
+  "server/tester/godkjenning.test.ts: alle i teamet kan trekke pakken, også når alle steg er godkjent (B-04 punkt 3)",
+]
+utfall = "med videre"
+endring = "Den siste godkjenningen sender svaret med det samme (GFK-U7). Når sendingen bygges, må basen eller serveren avvise å trekke en pakke der brevet er sendt. I dag ville en slik pakke stå som trukket ved siden av et sendt brev."
+grunn = "Særregel fra før GFK-U7. Uten virkning i dag, fordi ingen inngang lager eller sender en pakke."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["DK:koe_api.registrer_godkjenningshandling:51409"]
+
+[[regel]]
+id = "D1-70"
+regel = "En pakke som er returnert eller trukket, er avsluttet for godt, og hvert steg godkjennes høyst én gang. Det gjelder også når to handler samtidig."
+sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
+belegg = ["GFK-U34"]
+tester = [
+  "server/tester/godkjenning.test.ts: et samtidig godkjent steg gir PakkeAvsluttet fra godkjenningshandling_godkjent (#860 punkt 2)",
+]
+utfall = "med videre"
+endring = "Får brevet nytt løpenummer, godkjenner godkjenneren det på nytt (GFK-U40 og LV-U88 punkt 4). Det går bare så lenge godkjenningen ikke er lagret når sendingen avvises. De må derfor skje i samme transaksjon."
+grunn = "GFK-U34 forutsetter det, men sier det ikke uttrykkelig."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "DK:koe_api.registrer_godkjenningshandling:51409",
+  "DU:koe.godkjenningshandling:godkjenningshandling_avsluttet",
+  "DU:koe.godkjenningshandling:godkjenningshandling_godkjent",
+]
+
+[[regel]]
+id = "D1-71"
+regel = "Et team har høyst én åpen pakke i en sak. Et annet av byggherrens team kan ha sin egen."
+sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
+belegg = ["GFK-U40"]
+tester = [
+  "server/tester/godkjenning.test.ts: en pakke erstattes bare én gang, og teamet har høyst én åpen pakke i saken",
+  "server/tester/godkjenning.test.ts: to pakker som lages samtidig i samme sak, gir én åpen pakke",
+]
+utfall = "med videre"
+endring = "GFK-U40 tillater flere brev til godkjenning samtidig når de ikke svarer på det samme: Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev som venter. Regelen må derfor gjelde hvert av de tre i saken og ikke teamet, og basen må få vite hva pakken svarer på. Den må også gjelde på tvers av teamene på byggherrens side. Den nye kjernen må gi pakken et felt for det."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = ["DK:koe_api.lag_godkjenningspakke:51409"]
+
+[[regel]]
+id = "D1-72"
+regel = "En ny pakke kan vise til den forrige bare når den er returnert eller trukket, i den samme saken og av det samme teamet. En pakke erstattes høyst én gang."
+sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
+belegg = ["GFK-U34"]
+tester = [
+  "server/tester/godkjenning.test.ts: en returnert pakke er avsluttet og kan erstattes; en åpen pakke kan ikke",
+]
+utfall = "med videre"
+grunn = "GFK-U34 forutsetter at en ny pakke lages, men sier ikke hvordan den knyttes til den forrige. Teknisk regel."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "DK:koe_api.lag_godkjenningspakke:51409",
+  "DU:koe.godkjenningspakke:godkjenningspakke_erstattet_en_gang",
+  "DF:koe.godkjenningspakke:godkjenningspakke_forrige",
+]
+
+[[regel]]
+id = "D1-73"
+regel = "Pakken, godkjenneren og hver handling med person og tidspunkt endres og slettes aldri."
+sted = [
+  "database/objekter/koe.godkjenningspakke_uforanderlig.sql",
+  "database/objekter/koe.godkjenningssteg_uforanderlig.sql",
+  "database/objekter/koe.godkjenningshandling_uforanderlig.sql",
+]
+belegg = ["GFK-U34 punkt 5"]
+tester = [
+  "server/tester/journal.test.ts: hver tabell med triggeren avviser UPDATE og DELETE fra eieren, også uten rader (51001)",
+]
+utfall = "med videre"
+endring = "Brevet i pakken er lagret som JSON og kan ikke skrives om. Pakker i det gamle formatet må trekkes eller forkastes når formatet byttes (SV-50)."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "DT:koe.godkjenningspakke_uforanderlig",
+  "DT:koe.godkjenningssteg_uforanderlig",
+  "DT:koe.godkjenningshandling_uforanderlig",
+  "DK:koe.godkjenningspakke_uforanderlig:51001",
+  "DK:koe.godkjenningssteg_uforanderlig:51001",
+  "DK:koe.godkjenningshandling_uforanderlig:51001",
+]
+
+[[regel]]
+id = "D1-74"
+regel = "Pakken har verdien fullmakten regnes av, som er 0 kr eller mer. Kan verdien ikke regnes, lagres bare den laveste verdien som er kjent. Er den kjent, er de to like."
+sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
+belegg = ["GFK-U34 punkt 1", "GFK-U29"]
+tester = ["server/tester/godkjenning.test.ts: en ugyldig verdi avvises"]
+utfall = "med videre"
+endring = "Verdien kan aldri være negativ, også når summen av kravpostene er det (fradrag). Den nye kjernen må gi en verdi på 0 eller mer etter GFK-U29. Pakken har ikke felt for anslaget godkjenneren skal bekrefte (GFK-U36), eller for bekreftelsen av fullmakten (GFK-U34 punkt 4). De må legges til."
+dekning = "utenfor kjernen"
+tema = ["godkjenning", "fullmakt", "negative beløp"]
+dekker = [
+  "DC:koe.godkjenningspakke:godkjenningspakke_verdi",
+  "DK:koe_api.lag_godkjenningspakke:51422",
+]
+
+[[regel]]
+id = "D1-75"
+regel = "Basen kan lagre flere godkjennere etter hverandre i en pakke, og den laveste som ikke har godkjent, har turen. Den samme personen kan bare stå én gang. I dag lages det alltid bare ett steg."
+sted = [
+  "database/objekter/koe_api.lag_godkjenningspakke.sql",
+  "database/objekter/koe_api.registrer_godkjenningshandling.sql",
+  "database/objekter/koe_api.ventende_pakker.sql",
+]
+belegg = ["GFK-U34 E1"]
+tester = [
+  "server/tester/godkjenning.test.ts: to godkjenninger i samme steg dekker ikke det andre",
+]
+utfall = "faller"
+grunn = "GFK-U34 punkt 1 og E1: én godkjenner, og lederkjeden faller bort. Stegene er rester etter GFK-U30. At saksbehandleren og godkjenneren er to personer, står i en egen regel."
+tema = ["godkjenning"]
+dekker = [
+  "DU:koe.godkjenningssteg:godkjenningssteg_godkjenner_unik",
+  "DF:koe.godkjenningssteg:godkjenningssteg_pakke",
+  "DC:koe.godkjenningssteg:godkjenningssteg_steg",
+]
+
+[[regel]]
+id = "D1-76"
+regel = "En godkjenner som ikke er medlem av kontrakten, når likevel saken og pakken så lenge pakken er åpen."
+sted = [
+  "database/objekter/koe_sikkerhet.godkjenner.sql",
+  "database/objekter/koe_sikkerhet.godkjennerside.sql",
+  "database/objekter/koe_sikkerhet.godkjenner_i_sak.sql",
+  "database/objekter/koe_sikkerhet.sak_synlig.sql",
+]
+belegg = ["GFK-U9"]
+tester = [
+  "server/tester/godkjenning.test.ts: GFK-U9: godkjenneren når saken og pakken mens pakken er åpen, uten medlemskap og team, og ser ingen interne notater",
+]
+utfall = "faller"
+grunn = "GFK-U34 E3: Godkjenneren er medlem av et kontraktsteam på byggherrens side og har den samme tilgangen som andre i teamet, og tilgangen uten medlemskap faller bort. GFK-U34 punkt 3 krever medlemskapet når pakken lages. GFK-U9 står likevel som gjeldende i registeret, og DL-U17 punkt 1 viser til den."
+tema = ["godkjenning"]
+dekker = [
+  "DM:koe_sikkerhet.godkjennerside",
+  "DM:koe_sikkerhet.godkjenner",
+  "DM:koe_sikkerhet.godkjenner_i_sak",
+]
+
+[[regel]]
+id = "D1-77"
+regel = "Saken er synlig for medlemmene av kontrakten og for den valgte godkjenneren mens pakken er åpen. Godkjenneren ser aldri interne notater, og etter at pakken er lukket, bare sin egen handling. En godkjenner på totalentreprenørens side slipper ikke til."
+sted = [
+  "database/objekter/koe_sikkerhet.sak_synlig.sql",
+  "database/objekter/koe_sikkerhet.godkjenner.sql",
+  "database/objekter/koe_sikkerhet.sak_synlig_eller_grenseoppslag.sql",
+]
+belegg = ["DL-U17 punkt 1", "GFK-U9", "GFK-U34 E3"]
+tester = [
+  "server/tester/godkjenner.test.ts: GFK-U9: etter godkjenningen ser godkjenneren bare sin egen handling",
+]
+utfall = "med videre"
+endring = "Når godkjenneren alltid er medlem av et av byggherrens team (GFK-U34 E3), følger tilgangen til saken medlemskapet. Tilgangen til en pakke fra et annet av byggherrens team må fortsatt være knyttet til at personen er valgt."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "DM:koe_sikkerhet.sak_synlig",
+  "DM:koe_sikkerhet.sak_synlig_eller_grenseoppslag",
+  "DM:koe_sikkerhet.godkjenner",
+  "DM:koe_sikkerhet.godkjenner_i_sak",
+  "DM:koe_sikkerhet.godkjennerside",
+]
+
+[[regel]]
+id = "D1-78"
+regel = "En godkjenner ser listen over de åpne pakkene der de er valgt, i alle kontraktene sine, og hvilke som venter på dem. Returnerte, trukne og helt godkjente pakker er ikke med, og heller ikke pakker i en inaktiv kontrakt. Pakken er fortsatt åpen mens kontrakten er inaktiv: Drift teller den, og den vises igjen når kontrakten blir aktiv."
+sted = [
+  "database/objekter/koe_api.ventende_pakker.sql",
+  "database/objekter/koe_drift.antall_svar_til_godkjenning.sql",
+]
+belegg = ["GFK-U34", "GFK-U9", "DL-U17 punkt 10", "DL-U20"]
+tester = ["server/tester/godkjenner.test.ts linje 156"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "M:S126",
+  "M:S127",
+  "DM:koe_api.ventende_pakker",
+  "DK:koe_api.ventende_pakker:51403",
+  "DM:koe_sikkerhet.godkjenneroppslag",
+]
+
+[[regel]]
+id = "D1-79"
+regel = "Lukkes en pakke mens godkjenneren har den åpen, får de vite at den er lukket, og ikke at den ikke finnes."
+sted = ["database/objekter/koe_api.godkjenner_i_pakken.sql"]
+belegg = ["GFK-U9"]
+tester = [
+  "server/tester/godkjenner.test.ts: kravet 20.10 i #831 punkt 2: trekker teamet pakken, ser godkjenneren den som lukket, ikke som manglende tilgang",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "DM:koe_api.godkjenner_i_pakken",
+  "DK:koe_api.godkjenner_i_pakken:51000",
+  "DK:koe_api.godkjenner_i_pakken:51403",
+]
+
+[[regel]]
+id = "D1-80"
+regel = "Formkrav til godkjenningen: brevet og grunnlaget for fullmakten er JSON, handlingen er godkjent, returnert eller trukket, handlingene er nummerert fra 1, og teamet, siden og kontrakten har fast form."
+sted = [
+  "database/objekter/koe_api.lag_godkjenningspakke.sql",
+  "database/objekter/koe_api.registrer_godkjenningshandling.sql",
+]
+utfall = "med videre"
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+tema = ["godkjenning"]
+dekker = [
+  "DC:koe.godkjenningspakke:godkjenningspakke_brev",
+  "DC:koe.godkjenningspakke:godkjenningspakke_fullmaktsgrunnlag",
+  "DC:koe.godkjenningspakke:godkjenningspakke_prosjekt_id_tegnklasse",
+  "DC:koe.godkjenningspakke:godkjenningspakke_sak_id_tegnklasse",
+  "DC:koe.godkjenningspakke:godkjenningspakke_team_form",
+  "DC:koe.godkjenningshandling:godkjenningshandling_handling",
+  "DC:koe.godkjenningshandling:godkjenningshandling_handling_tegnklasse",
+  "DC:koe.godkjenningshandling:godkjenningshandling_loepenr",
+  "DC:koe.godkjenningshandling:godkjenningshandling_prosjekt_id_tegnklasse",
+  "DC:koe.godkjenningshandling:godkjenningshandling_rolle",
+  "DC:koe.godkjenningshandling:godkjenningshandling_team_form",
+  "DC:koe.godkjenningssteg:godkjenningssteg_prosjekt_id_tegnklasse",
+  "DC:koe.godkjenningssteg:godkjenningssteg_team_form",
+  "DU:koe.godkjenningspakke:godkjenningspakke_omfang",
+]
+
+[[regel]]
+id = "D1-81"
+regel = "Løsningen lagrer hvem som er i partenes team i Catenda. En eldre henting skriver ikke over en nyere, og et team Catenda ikke svarte for, beholder den forrige lista."
+sted = ["database/objekter/koe_api.lagre_teamliste.sql"]
+belegg = ["DL-U17 punkt 7", "DL-U21"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S3282g",
+  "DM:koe_api.lagre_teamliste",
+  "DK:koe_api.lagre_teamliste:52041",
+  "DK:koe_api.lagre_teamliste:52042",
+  "DK:koe_api.lagre_teamliste:52044",
+]
+
+[[regel]]
+id = "D1-82"
+regel = "Lista over teamene lagres bare når den er hentet fra Catenda-prosjektet kontrakten er koblet til nå. Er koblingen eller teamene endret mens lista ble hentet, må den hentes på nytt. Et team som ikke lenger er registrert, tas ut."
+sted = ["database/objekter/koe_api.lagre_teamliste.sql"]
+belegg = ["DL-U17 punkt 9", "DL-U21"]
+tester = ["server/tester/teamliste.test.ts"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["DK:koe_api.lagre_teamliste:52040", "DM:koe_api.lagre_teamliste"]
+
+[[regel]]
+id = "D1-83"
+regel = "Begge parter og de med leserolle leser fristene, satsene for dagmulkt og kontraktssummen i kontrakten sin. Andre får ingenting."
+sted = ["database/objekter/koe_api.kontraktsfrister.sql"]
+belegg = ["GFK-U29 punkt 5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S103",
+  "DM:koe_api.kontraktsfrister",
+  "DM:koe.kontraktsfristene",
+  "DK:koe_api.kontraktsfrister:51000",
+]
+
+[[regel]]
+id = "D1-84"
+regel = "Fristene, satsene og kontraktssummen registreres bare av drift. Den som sender eller godkjenner et svar, kan ikke endre dem."
+sted = [
+  "database/objekter/koe_drift.sett_kontraktsfrist.sql",
+  "database/objekter/koe_drift.sett_dagmulktsatser.sql",
+  "database/objekter/koe_drift.sett_kontraktssum.sql",
+  "database/objekter/koe_drift.kontraktsfrister.sql",
+]
+belegg = ["GFK-U29 punkt 5", "GFK-U29, beslutningsdelen"]
+tester = [
+  "server/tester/kontraktsfrister.test.ts: kjøretiden kan ikke lese eller endre tabellene direkte",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fullmakt"]
+dekker = [
+  "DM:koe_drift.kontraktsfrister",
+  "DM:koe_drift.sett_kontraktsfrist",
+  "DM:koe_drift.sett_dagmulktsatser",
+  "DM:koe_drift.sett_kontraktssum",
+  "DK:koe_drift.kontraktsfrister:52073",
+  "DK:koe_drift.sett_dagmulktsatser:52073",
+  "DK:koe_drift.sett_kontraktsfrist:52073",
+  "DK:koe_drift.sett_kontraktssum:52073",
+]
+
+[[regel]]
+id = "D1-85"
+regel = "Hver frist får et fast ID-nummer i kontrakten som aldri endres, så et krav kan vise til fristen også når navnet, nummeret eller datoen rettes. Brevet viser nummeret i kontrakten og navnet, ikke ID-en."
+sted = ["database/objekter/koe_drift.sett_kontraktsfrist.sql"]
+belegg = ["GFK-U29 punkt 6"]
+tester = [
+  "server/tester/kontraktsfrister.test.ts: KA-U79: brevet viser fristen med kontraktens nummer og navnet, ikke ID-en",
+]
+utfall = "med videre"
+endring = "Regelen står. Dagene i en endringsordre på papir oppgis for hver frist (OV-U150 punkt 7), så den nye kjernen må bruke de samme ID-ene der. Basen kontrollerer ikke at fristen i en hendelse finnes."
+dekning = "utenfor kjernen"
+tema = ["fristberegning", "papirordre"]
+dekker = [
+  "DK:koe_drift.sett_kontraktsfrist:52080",
+  "DC:koe.kontraktsfrist:kontraktsfrist_frist_id",
+  "DM:koe_drift.sett_kontraktsfrist",
+]
+
+[[regel]]
+id = "D1-86"
+regel = "En frist kan ikke fjernes når kontrakten har saker, fordi et krav kan vise til den."
+sted = ["database/objekter/koe_drift.fjern_kontraktsfrist.sql"]
+belegg = ["GFK-U29 punkt 6"]
+utfall = "med videre"
+grunn = "#721. Vedtaket sier at kravet viser til fristene, ikke at de ikke kan fjernes."
+dekning = "utenfor kjernen"
+tema = ["fristberegning"]
+dekker = [
+  "M:S104",
+  "DM:koe_drift.fjern_kontraktsfrist",
+  "DK:koe_drift.fjern_kontraktsfrist:52081",
+  "DK:koe_drift.fjern_kontraktsfrist:52080",
+]
+
+[[regel]]
+id = "D1-87"
+regel = "Når kontrakten har saker, kan datoen, navnet, nummeret og verdien av delen for en frist fortsatt rettes, og nye frister legges til. Kontraktssummen kan også endres."
+sted = [
+  "database/objekter/koe_drift.sett_kontraktsfrist.sql",
+  "database/objekter/koe_drift.sett_kontraktssum.sql",
+]
+utfall = "spørsmål"
+grunn = "Ingen har avgjort hva en rettet dato eller ny kontraktssum betyr for saker og svar til godkjenning. Kontraktssummen og verdien av delen endrer dagmulkten like mye som satsen, men satsen er sperret når kontrakten har saker (T-2 i BF-54). Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+tema = ["fristberegning", "fullmakt"]
+dekker = ["DM:koe_drift.sett_kontraktsfrist", "DM:koe_drift.sett_kontraktssum"]
+
+[[regel]]
+id = "D1-88"
+regel = "En registrert sats for dagmulkt kan ikke endres når kontrakten har saker. En sats som mangler, kan registreres. Typen på en frist med registrert sats kan heller ikke endres da."
+sted = [
+  "database/objekter/koe_drift.sett_dagmulktsatser.sql",
+  "database/objekter/koe_drift.sett_kontraktsfrist.sql",
+]
+utfall = "spørsmål"
+grunn = "Bygger på T-2 i BF-54, som ikke er avklart: Hva skjer med verdien i svar som er til godkjenning, når satsen endres? Sperren er en midlertidig løsning uten vedtak."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "godkjenning"]
+dekker = [
+  "M:S3248a",
+  "M:S3248g",
+  "DK:koe_drift.sett_dagmulktsatser:52099",
+  "DK:koe_drift.sett_kontraktsfrist:52099",
+]
+
+[[regel]]
+id = "D1-89"
+regel = "Kontrakten har høyst én sats for overtakelsesfrister og én for delfrister. En sats er enten en promille over 0 med et minstebeløp på 0 kr eller mer, eller et avtalt fast beløp over 0 kr per dag, aldri begge."
+sted = [
+  "database/objekter/koe_drift.sett_dagmulktsatser.sql",
+  "database/objekter/koe.dagmulktsatser_fra.sql",
+  "database/objekter/koe.er_fristtype.sql",
+  "database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql:koe.satsen_passer",
+]
+belegg = ["GFK-U29 punkt 4", "NS 8407 punkt 40.3", "GFK-U29"]
+tester = [
+  "server/tester/kontraktsfrister.test.ts: GFK-U29 punkt 4: et avtalt fast beløp per dag gjelder i stedet for promillen",
+]
+utfall = "med videre"
+grunn = "Minstebeløpene på 3000 kr og 1500 kr ligger ikke i basen; drift fyller dem ut."
+dekning = "utenfor kjernen"
+tema = ["fullmakt", "fristberegning"]
+dekker = [
+  "DK:koe_drift.sett_dagmulktsatser:52078",
+  "DM:koe.dagmulktsatser_fra",
+  "DM:koe.er_fristtype",
+  "DC:koe.dagmulktsats:dagmulktsats_fristtype",
+  "DC:koe.dagmulktsats:dagmulktsats_fristtype_tegnklasse",
+  "DC:koe.dagmulktsats:dagmulktsats_prosjekt_id_tegnklasse",
+  "DC:koe.dagmulktsats:dagmulktsats_sats",
+  "DF:koe.dagmulktsats:dagmulktsats_prosjekt",
+]
+
+[[regel]]
+id = "D1-90"
+regel = "En frist er en overtakelsesfrist eller en delfrist, har en dato og er merket med om den er dagmulktbelagt. Verdien av delen kan bare oppgis for en dagmulktbelagt delfrist og må være over 0. Den kan mangle."
+sted = ["database/objekter/koe_drift.sett_kontraktsfrist.sql"]
+belegg = ["GFK-U29 punkt 4", "GFK-U29, beslutningsdelen"]
+tester = [
+  "server/tester/kontraktsfrister.test.ts: GFK-U3: en promille kan ikke regnes uten kontraktssummen eller verdien av delen",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["fristberegning", "fullmakt"]
+dekker = [
+  "DK:koe_drift.sett_kontraktsfrist:52077",
+  "DK:koe_drift.sett_kontraktsfrist:52098",
+  "DC:koe.kontraktsfrist:kontraktsfrist_fristtype",
+  "DC:koe.kontraktsfrist:kontraktsfrist_delens_verdi",
+  "DM:koe.er_fristtype",
+]
+
+[[regel]]
+id = "D1-91"
+regel = "To frister i samme kontrakt kan ikke ha samme navn eller samme nummer i kontrakten. Nummeret kan mangle."
+sted = ["database/objekter/koe_drift.sett_kontraktsfrist.sql"]
+utfall = "med videre"
+grunn = "Teknisk regel. #1883. Brevet skiller fristene på nummeret og navnet."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S113",
+  "DK:koe_drift.sett_kontraktsfrist:52079",
+  "DK:koe_drift.sett_kontraktsfrist:52083",
+  "DU:koe.kontraktsfrist:kontraktsfrist_navn_unik",
+  "DU:koe.kontraktsfrist:kontraktsfrist_nummer_unik",
+]
+
+[[regel]]
+id = "D1-92"
+regel = "Kontraktssummen må være over 0 kr."
+sted = ["database/objekter/koe_drift.sett_kontraktssum.sql"]
+belegg = ["GFK-U29 punkt 4"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+tema = ["negative beløp", "fullmakt"]
+dekker = ["DK:koe_drift.sett_kontraktssum:52075"]
+
+[[regel]]
+id = "D1-93"
+regel = "Har en annen endret fristen, satsene eller kontraktssummen etter at drift leste dem, avvises endringen."
+sted = [
+  "database/objekter/koe_drift.sett_kontraktsfrist.sql",
+  "database/objekter/koe_drift.sett_dagmulktsatser.sql",
+  "database/objekter/koe_drift.sett_kontraktssum.sql",
+]
+utfall = "med videre"
+grunn = "Teknisk regel. G-12 i BF-54."
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S3247j",
+  "M:S3248b",
+  "DK:koe_drift.sett_kontraktsfrist:52097",
+  "DK:koe_drift.sett_dagmulktsatser:52097",
+  "DK:koe_drift.sett_kontraktssum:52097",
+]
+
+[[regel]]
+id = "D1-94"
+regel = "Formkrav til en frist: navnet er høyst 200 tegn og nummeret høyst 20, på én linje uten mellomrom i endene."
+sted = ["database/objekter/koe_drift.sett_kontraktsfrist.sql"]
+utfall = "med videre"
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+dekker = [
+  "DK:koe_drift.sett_kontraktsfrist:52076",
+  "DK:koe_drift.sett_kontraktsfrist:52082",
+  "DC:koe.kontraktsfrist:kontraktsfrist_navn",
+  "DC:koe.kontraktsfrist:kontraktsfrist_nummer",
+  "DC:koe.kontraktsfrist:kontraktsfrist_prosjekt_id_tegnklasse",
+  "DF:koe.kontraktsfrist:kontraktsfrist_prosjekt",
+]
+
+[[regel]]
+id = "D1-95"
+regel = "Løsningen husker om en kontrakt noen gang har hatt en sak. Det kan ikke angres og sperrer endringer i kontraktsteamene, fristene og satsene."
+sted = [
+  "database/objekter/koe.sak_metadata_prosjekt_med_saker.sql",
+  "database/objekter/koe.prosjekt_med_saker_uforanderlig.sql",
+]
+belegg = ["DL-U17 punkt 4"]
+tester = [
+  "server/tester/journal.test.ts: hver tabell med triggeren avviser UPDATE og DELETE fra eieren, også uten rader (51001)",
+]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "DT:koe.sak_metadata_prosjekt_med_saker",
+  "DT:koe.prosjekt_med_saker_uforanderlig",
+  "DK:koe.prosjekt_med_saker_uforanderlig:51001",
+  "DF:koe.prosjekt_med_saker:prosjekt_med_saker_prosjekt",
+  "DC:koe.prosjekt_med_saker:prosjekt_med_saker_prosjekt_id_tegnklasse",
+]
+
+[[regel]]
+id = "D1-96"
+regel = "Navnene på partene, representantene og kopilisten leses bare av et medlem av kontrakten. Et inaktivt medlem får ingenting."
+sted = ["database/objekter/koe_api.kontraktsparter.sql", "database/objekter/koe.partene.sql"]
+belegg = ["DL-U17 punkt 1 og 6", "LV-U88"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = [
+  "M:S52",
+  "M:S53",
+  "DM:koe_api.kontraktsparter",
+  "DM:koe.partene",
+  "DK:koe_api.kontraktsparter:52043",
+]
+
+[[regel]]
+id = "D1-97"
+regel = "Kontraktsforkortelsen kan rettes til det første brevet er sendt fra løsningen, og er så låst. Et registrert dokument låser den ikke."
+sted = [
+  "database/objekter/koe.kontraktsparter_forkortelsen_laast.sql",
+  "database/objekter/koe.hendelse_prosjekt_med_brev.sql",
+]
+belegg = ["LV-U113"]
+utfall = "med videre"
+endring = "Triggeren kjenner et brev på hendelsestypen dokument_registrert og feltet brevtekst. Får brevet et nytt navn eller et annet felt i det nye formatet, slutter låsen å virke uten feilmelding, så triggeren må endres samtidig. Får en endringsordre på papir en sakskode med forkortelsen i (EO-U36), bør også den låse forkortelsen. Det er ikke avgjort."
+dekning = "utenfor kjernen"
+tema = ["papirordre"]
+dekker = [
+  "M:S3247c",
+  "M:S3247e",
+  "DT:koe.kontraktsparter_forkortelsen_laast",
+  "DK:koe.kontraktsparter_forkortelsen_laast:52094",
+  "DT:koe.hendelse_prosjekt_med_brev",
+  "DT:koe.prosjekt_med_brev_uforanderlig",
+  "DK:koe.prosjekt_med_brev_uforanderlig:51001",
+  "DF:koe.prosjekt_med_brev:prosjekt_med_brev_prosjekt",
+  "DC:koe.prosjekt_med_brev:prosjekt_med_brev_prosjekt_id_tegnklasse",
+]
+
+[[regel]]
+id = "D1-98"
+regel = "Partene kan ikke endres mens et brev er i ferd med å sendes, så brevet og merkingen har de samme opplysningene."
+sted = ["database/objekter/koe_api.kontraktsparter.sql"]
+belegg = ["LV-U113", "LV-U88 punkt 5"]
+utfall = "med videre"
+dekning = "utenfor kjernen"
+dekker = ["M:S3247d", "DM:koe_api.kontraktsparter"]
+
+[[regel]]
+id = "D1-99"
+regel = "To kontrakter kan ikke ha samme forkortelse. Den har bare store bokstaver A–Z og tall."
+sted = ["database/objekter/koe.kontraktsparter_forkortelsen_laast.sql"]
+belegg = ["LV-U88 punkt 7"]
+tester = ["server/tester/kontraktsforkortelse.test.ts"]
+utfall = "med videre"
+grunn = "Vedtaket bruker forkortelsen i merkingen. Tegnene og at den er unik, er en teknisk regel."
+dekning = "utenfor kjernen"
+dekker = [
+  "DU:koe.kontraktsparter:kontraktsparter_kontraktsforkortelse_unik",
+  "DC:koe.kontraktsparter:kontraktsparter_kontraktsforkortelse",
+  "DC:koe.kontraktsparter:kontraktsparter_kontraktsforkortelse_tegnklasse",
+]
+
+[[regel]]
+id = "D1-100"
+regel = "Drift registrerer navnene på partene, representanten med stilling, og saksnummeret i Websak. Hver part må ha et navn, resten kan mangle."
+sted = ["database/objekter/koe_drift.kontraktsparter.sql", "database/objekter/koe.partene.sql"]
+belegg = ["LV-U88, beslutningsdelen", "LV-U105"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+grunn = "At navnene står på én linje uten mellomrom i endene, er en teknisk regel."
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe_drift.kontraktsparter",
+  "DM:koe.partene",
+  "DC:koe.kontraktsparter:kontraktsparter_byggherre_navn",
+  "DC:koe.kontraktsparter:kontraktsparter_byggherre_navn_en_linje",
+  "DC:koe.kontraktsparter:kontraktsparter_byggherre_representant_navn",
+  "DC:koe.kontraktsparter:kontraktsparter_byggherre_representant_stilling",
+  "DC:koe.kontraktsparter:kontraktsparter_kontraktsnavn",
+  "DC:koe.kontraktsparter:kontraktsparter_prosjekt_id_tegnklasse",
+  "DC:koe.kontraktsparter:kontraktsparter_totalentreprenor_navn",
+  "DC:koe.kontraktsparter:kontraktsparter_totalentreprenor_navn_en_linje",
+  "DC:koe.kontraktsparter:kontraktsparter_totalentreprenor_representant_navn",
+  "DC:koe.kontraktsparter:kontraktsparter_totalentreprenor_representant_stilling",
+  "DC:koe.kontraktsparter:kontraktsparter_websak_saksnummer",
+  "DF:koe.kontraktsparter:kontraktsparter_prosjekt",
+]
+
+[[regel]]
+id = "D1-101"
+regel = "Drift kan registrere organisasjonsnummer, organisasjonsform, adresser, e-post og telefon for hver part. Organisasjonsnummeret har ni sifre, og alle feltene kan mangle."
+sted = [
+  "database/objekter/koe.partsopplysningene.sql",
+  "database/objekter/koe.partsopplysninger_json.sql",
+]
+belegg = ["LV-U105", "LV-U115"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+grunn = "Formene på feltene er tekniske regler."
+dekning = "utenfor kjernen"
+dekker = [
+  "DM:koe.partsopplysningene",
+  "DM:koe.partsopplysninger_json",
+  "DC:koe.partsopplysninger:partsopplysninger_epost",
+  "DC:koe.partsopplysninger:partsopplysninger_forretningsadresse_adresse",
+  "DC:koe.partsopplysninger:partsopplysninger_forretningsadresse_postnummer",
+  "DC:koe.partsopplysninger:partsopplysninger_forretningsadresse_poststed",
+  "DC:koe.partsopplysninger:partsopplysninger_organisasjonsform",
+  "DC:koe.partsopplysninger:partsopplysninger_organisasjonsnummer",
+  "DC:koe.partsopplysninger:partsopplysninger_postadresse_adresse",
+  "DC:koe.partsopplysninger:partsopplysninger_postadresse_postnummer",
+  "DC:koe.partsopplysninger:partsopplysninger_postadresse_poststed",
+  "DC:koe.partsopplysninger:partsopplysninger_prosjekt_id_tegnklasse",
+  "DC:koe.partsopplysninger:partsopplysninger_side",
+  "DC:koe.partsopplysninger:partsopplysninger_side_tegnklasse",
+  "DC:koe.partsopplysninger:partsopplysninger_telefon",
+  "DF:koe.partsopplysninger:partsopplysninger_kontraktsparter",
+]
+
+[[regel]]
+id = "D1-102"
+regel = "Sakslisten gir alle hendelsene i sakene i kontrakten, med koden og løpenummeret, eller uten når saken ikke har sendt noe brev. Serveren utleder resten."
+sted = ["database/objekter/koe_api.saksliste.sql"]
+belegg = ["LV-U88, beslutningsdelen"]
+tester = [
+  "server/tester/sakskode.test.ts: en sak uten brev fra løsningen har ingen kode, og sakslisten gir koden og løpenummeret videre (LV-U47)",
+]
+utfall = "med videre"
+endring = "Prosedyren gir formatnummeret, men ikke utgaven av utledningen og reglene. Trenger den nye kjernen dem i sakslisten, må de legges til."
+dekning = "utenfor kjernen"
+dekker = ["DM:koe_api.saksliste", "DK:koe_api.saksliste:51000"]
+
+[[regel]]
+id = "D1-103"
+regel = "En sak det vises til, godtas bare når den er i den samme kontrakten, uansett hvilken side saken hører til."
+sted = ["database/objekter/koe_api.saker_i_prosjektet.sql"]
+belegg = ["RV-07", "CLAUDE.md, sikkerhetsinvariantene"]
+tester = [
+  "server/tester/henvisning.test.ts: en berørt sak i et annet prosjekt gir avvisning, og ingenting skrives",
+]
+utfall = "med videre"
+endring = "Skal også brukes når et krav viser til et varsel i en annen sak (VS-U146 punkt 10, FM-21) og når en ny sak viser til den gamle (FM-74)."
+dekning = "utenfor kjernen"
+tema = ["flere saker"]
+dekker = [
+  "DM:koe_api.saker_i_prosjektet",
+  "DK:koe_api.saker_i_prosjektet:51000",
+  "DK:koe_api.saker_i_prosjektet:51422",
+]
+
+[[regel]]
+id = "D1-104"
+regel = "Alt som skriver eller leser i en kontrakt, må skje i en transaksjon der den innloggede personen, kontrakten, siden og teamet er satt av serveren."
+sted = [
+  "database/objekter/koe_api.skriv_hendelse.sql",
+  "database/objekter/koe_api.opprett_sak.sql",
+  "database/objekter/koe_api.kvittering.sql",
+  "database/objekter/koe_api.bind_vedlegg.sql",
+]
+belegg = ["CLAUDE.md, sikkerhetsinvariantene"]
+tester = [
+  "server/tester/kommandoer.test.ts: skrivetidspunkt avvises utenfor en transaksjon med konteksten (51000)",
+]
+utfall = "med videre"
+grunn = "Verken vedtak eller punkt i NS 8407; en sikkerhetsinvariant."
+dekning = "utenfor kjernen"
+dekker = [
+  "DK:koe_api.bind_vedlegg:51000",
+  "DK:koe_api.flytt_vedlegg_til_sak:51000",
+  "DK:koe_api.godkjenner_i_pakken:51000",
+  "DK:koe_api.kontraktsfrister:51000",
+  "DK:koe_api.kvittering:51000",
+  "DK:koe_api.kvittert_sak:51000",
+  "DK:koe_api.laas_journalen:51000",
+  "DK:koe_api.lag_godkjenningspakke:51000",
+  "DK:koe_api.lagre_vedlegg:51000",
+  "DK:koe_api.lagre_vedlegg_uten_sak:51000",
+  "DK:koe_api.les_tildelt_sakskode:51000",
+  "DK:koe_api.opprett_sak:51000",
+  "DK:koe_api.registrer_godkjenningshandling:51000",
+  "DK:koe_api.saker_i_prosjektet:51000",
+  "DK:koe_api.sakskode:51000",
+  "DK:koe_api.saksliste:51000",
+  "DK:koe_api.skriv_hendelse:51000",
+  "DK:koe_api.skrivetidspunkt:51000",
+  "DK:koe_api.slett_vedlegg:51000",
+  "DK:koe_api.slett_vedlegg_uten_sak:51000",
+]
+
+[[regel]]
+id = "D1-105"
+regel = "Formkrav til kvitteringen for en kommando: ID-en er en UUID med små bokstaver, og summen er 64 heksadesimale tegn."
+sted = [
+  "database/objekter/koe.er_uuid.sql",
+  "database/objekter/koe.er_hash.sql",
+  "database/objekter/koe_api.kvittering.sql",
+]
+tester = ["server/tester/kommandoform.test.ts"]
+utfall = "med videre"
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+dekker = [
+  "DC:koe.kvittering:kvittering_kommando_id_form",
+  "DC:koe.kvittering:kvittering_prosjekt_id_tegnklasse",
+  "DC:koe.kvittering:kvittering_sum",
+  "DM:koe.er_uuid",
+  "DM:koe.er_hash",
+]
+
+[[regel]]
+id = "D1-106"
+regel = "Oppgraderingen til én dagmulktsats for hver fristtype velger typen for fristene som alt er registrert: Uten dagmulkt, eller med verdien av delen som grunnlag, blir fristen en delfrist. Med kontraktssummen som grunnlag blir den en overtakelsesfrist. En frist med fast beløp eller uten sats får typen etter de andre fristene i kontrakten."
+sted = ["database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql"]
+belegg = ["DL-U22"]
+utfall = "faller"
+grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17)."
+
+[[regel]]
+id = "D1-107"
+regel = "En sak totalentreprenøren hadde avsluttet før basen begynte å lagre om en sak er åpen, telles som åpen for drift til neste hendelse i den."
+sted = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql"]
+belegg = ["DL-U22"]
+utfall = "faller"
+grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17)."
+
+[[regel]]
+id = "D1-108"
+regel = "Basen kjenner bare én art av henvisning mellom saker: at saken inngår i en endringsordre. Kjernen kan også lese og lage en henvisning om at en post eller et avslag er bestridt, men basen avviser den."
+sted = [
+  "database/migrasjoner/20261216100000_henvisning_fra_sak.sql",
+  "kjerne/format/format.ts:HENVISNING_FRA_SAK",
+  "kjerne/kommandoer/bestridelse.ts",
+]
+belegg = ["EO-U54", "EO-U55"]
+utfall = "med videre"
+endring = "Arten for bestridelsen må legges til i basen i en migrasjon før serveren kan skrive henvisningen i EO-saken (SR-28)."
+grunn = "Feil i dag: Listen over arter i basen mangler arten. Følger av at bestridelsen ikke er bygget i serveren."
+dekning = "utenfor kjernen"
+tema = ["bestridelse og fradrag", "flere saker"]
+
+[[regel]]
+id = "D1-109"
+regel = "Et internt notat gjelder forholdet, vederlaget, fristen eller hele saken. Sporet har samme navn som i journalen, og eldre notater er rettet til det."
+sted = ["database/migrasjoner/20261101120000_notatets_spor_forhold.sql"]
+utfall = "med videre"
+endring = "Får sporene andre navn i det nye formatet, må notatene følge med."
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+
+[[regel]]
+id = "D1-110"
+regel = "En ny kontrakt registreres enten på et prosjekt som finnes, eller på et nytt. Oppgis begge, avvises registreringen."
+sted = ["database/objekter/koe_drift.registrer_kontrakt.sql"]
+utfall = "med videre"
+grunn = "Teknisk regel for drift."
+dekning = "utenfor kjernen"
