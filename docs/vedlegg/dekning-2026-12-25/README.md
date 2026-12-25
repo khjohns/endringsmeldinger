@@ -5,6 +5,7 @@
 | Fil | Innhold |
 | --- | --- |
 | [hull.md](hull.md) | **Les denne først.** Hullene, rangert, med forløp, rettelser og spørsmål |
+| [hull-mot-formatet.md](hull-mot-formatet.md) | Hullene prøvd på nytt mot vedtakene, modellen og formatet, og det som mangler i det som lagres |
 | [dekning.md](dekning.md) | Alle radene med utfall |
 | [kontrakt.toml](kontrakt.toml) | Radene for NS 8407 og konkurransegrunnlaget del II, ledd for ledd |
 | [utfall.toml](utfall.toml) | Utfallet for radene som hentes fra registrene |
