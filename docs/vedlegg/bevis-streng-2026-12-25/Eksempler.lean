@@ -26,17 +26,17 @@ def D1 : Post := ⟨.frist, 1⟩
 def D2 : Post := ⟨.frist, 2⟩
 
 /-- 34.1.2, tapt -/
-def v1 : Varsel := ⟨1, .p34_1_2⟩
+def v1 : Varsel := ⟨1, .p34_1_2, true⟩
 /-- 34.1.3, begrenset: rigg og drift, og nedsatt produktivitet -/
-def rigg : Varsel := ⟨2, .p34_1_3⟩
-def produktivitet : Varsel := ⟨3, .p34_1_3⟩
+def rigg : Varsel := ⟨2, .p34_1_3, true⟩
+def produktivitet : Varsel := ⟨3, .p34_1_3, true⟩
 /-- 34.3.3: stein og vinterarbeid -/
-def stein : Varsel := ⟨4, .p34_3_3⟩
-def vinter : Varsel := ⟨5, .p34_3_3⟩
+def stein : Varsel := ⟨4, .p34_3_3, true⟩
+def vinter : Varsel := ⟨5, .p34_3_3, true⟩
 /-- 32.2 -/
-def endring : Varsel := ⟨6, .p32_2⟩
-def regning : Varsel := ⟨7, .p34_4⟩
-def eldreVarsel : Varsel := ⟨8, .p34_1_2⟩
+def endring : Varsel := ⟨6, .p32_2, true⟩
+def regning : Varsel := ⟨7, .p34_4, true⟩
+def eldreVarsel : Varsel := ⟨8, .p34_1_2, true⟩
 
 abbrev U := Utsagn Nat
 def krev (p : Post) (v : Nat) (vs : List Varsel := []) : U := .krever p ⟨.sum v, vs⟩
@@ -46,11 +46,13 @@ def svarPaa (p : Post) (paa v : Nat) : U := .svarer p (some paa) ⟨[([], .sum v
 /-- to beløp: ett når varslene i `g` kom for sent, og ett når de kom i tide -/
 def svarTo (p : Post) (g : List Varsel) (sent iTide : Nat) : U :=
   .svarer p none ⟨[(g, .sum sent), ([], .sum iTide)]⟩
-def godta (p : Post) : U := .godtar p none [[]]
+def godta (p : Post) : U := .godtar p [[]]
+/-- godtar svaret i dokumentet `dok` på kravet `v` -/
+def godtaDok (p : Post) (dok v : Nat) (vs : List Varsel := []) : U := .godtarRegistrert p dok ⟨.sum v, vs⟩ [[]]
 def forSent (v : Varsel) : U := .forSent v .alle
 def forSentFor (v : Varsel) (p : Post) : U := .forSent v (.bare [p])
 def iTide (v : Varsel) : U := .iTide v .alle
-def godtaInnsigelsen (v : Varsel) : U := .godtarInnsigelsen v .alle
+def godtaInnsigelsen (v : Varsel) : U := .godtarOmVarselet v .alle none
 def ja : U := .svarerForholdet none .godkjent
 def nei : U := .svarerForholdet none .avslaatt
 def paaberop : U := .paaberoper []
@@ -78,7 +80,7 @@ def sv (v : Nat) : Svar Nat := ⟨[([], .sum v)]⟩
 
 /-! ## Det registrerte dokumentet og merket -/
 
--- S20 og spørsmål 23 A: E-posten fra 12.10 er nyere enn kravet, men endrer ikke utfallet.
+-- S20 A og S23 A: E-posten fra 12.10 er nyere enn kravet, men endrer ikke utfallet.
 def ePostSvar := [teBrev 1 (d 1003) [paaberop, krev P1 500000], bhDok 2 (d 1012) [ja, svar P1 400000]]
 example : st ePostSvar P1 = .krevd 1 ⟨.sum 500000, []⟩ none ∧ (merker ePostSvar) = [(2, .forholdet), (2, .post P1)] := by
   decide
@@ -132,7 +134,7 @@ example : merker (sammeDag 1500) = [(3, .post P1)] ∧ merker (sammeDag 900) = [
 def nyVersjon := [teBrev 1 (d 1003) [krev P1 500000], teBrev 2 (d 1010) [krev P1 600000], bhDok 3 (d 1012) [svar P1 500000]]
 example : st nyVersjon P1 = .krevd 2 ⟨.sum 600000, []⟩ none := by decide
 
--- V1: Et registrert krav totalentreprenøren har sagt noe nyere om, kan ikke besvares.
+-- S1 A, B: Et registrert krav totalentreprenøren har sagt noe nyere om, kan ikke besvares.
 def erstattet := [teBrev 1 (d 1010) [krev P1 700000], teDok 2 (d 1004) [krev P1 600000], bhBrev 3 (d 1020) [svarPaa P1 2 450000]]
 example : st erstattet P1 = .krevd 1 ⟨.sum 700000, []⟩ none := by decide
 
@@ -151,7 +153,7 @@ example : sum (fire ++ [bhBrev 5 (d 410) [svar P1 400000]]) = 0 ∧
 -- U-8036089075: 30 000 kr hvis innsigelsen står, 100 000 kr hvis varselet kom i tide.
 def toBeloep (us : List U) := [teBrev 1 (d 1101) [paaberop, krev P1 100000 [rigg]],
   bhBrev 2 (d 1110) [ja, forSent rigg, svarTo P1 [rigg] 30000 100000], teBrev 3 (d 1115) us]
-example : kort (toBeloep [godtaInnsigelsen rigg, .godtar P1 none [[rigg]]]) P1 = (kr 30000, some 30000) := by decide
+example : kort (toBeloep [godtaInnsigelsen rigg, .godtar P1 [[rigg]]]) P1 = (kr 30000, some 30000) := by decide
 example : kort (toBeloep [godta P1]) P1 = (kr 100000, none) := by decide
 
 -- A2: En godtatt innsigelse der hele kravet er tapt, gir 0 kr.
@@ -174,7 +176,7 @@ example : (Uf toGrunner P1).aapne = [stein] ∧ (Uf toGrunner P2).aapne = [] ∧
 -- C: En post med to varsler. Bare den ene delen er rammet.
 def toDeler := [teBrev 1 (d 1101) [paaberop, krev P1 100000 [rigg, produktivitet]],
   bhBrev 2 (d 1110) [ja, forSent rigg, svarTo P1 [rigg] 60000 100000],
-  teBrev 3 (d 1115) [godtaInnsigelsen rigg, .godtar P1 none [[rigg]]]]
+  teBrev 3 (d 1115) [godtaInnsigelsen rigg, .godtar P1 [[rigg]]]]
 example : kort toDeler P1 = (kr 60000, some 60000) := by decide
 
 -- N2, T1: «For sent for P1». P2 med det samme varselet er uavklart.
@@ -215,6 +217,33 @@ example : (Uf (henvist ++ [bhBrev 5 (d 1215) [forSent eldreVarsel, svar P1 60000
 example : (Uf [teBrev 1 (d 1026) [paaberop, krev P1 60000 [v1]], bhBrev 2 (d 1102) [ja, forSent v1],
     teBrev 3 (d 1210) [.viserTil P1 [eldreVarsel]], bhBrev 4 (d 1215) [iTide eldreVarsel]] P1).aapne = [] := by decide
 
+-- N5, VS-U139: E-posten sier ikke hva grunnen er. Henvisningen flytter ikke datoen, heller ikke når byggherren svarer.
+def utenGrunn : Varsel := ⟨9, .p34_3_3, false⟩
+def henvistUtenGrunn := kravetVarselet ++ [teDok 3 (d 1009) [.varsler utenGrunn], teBrev 4 (d 1210) [.viserTil P1 [utenGrunn]],
+  bhBrev 5 (d 1215) [svar P1 60000]]
+example : (Uf henvistUtenGrunn P1).aapne = [v1] := by decide
+-- U-8025553244 punkt 2: Da må byggherren si hvilke poster innsigelsen gjelder.
+def toUtenGrunn (us : List U) := [teBrev 1 (d 1003) [paaberop, krev P1 60000 [utenGrunn], krev P2 40000 [utenGrunn]], bhBrev 2 (d 1012) us]
+example : (Uf (toUtenGrunn [ja, forSent utenGrunn]) P1).uavklarte = [utenGrunn] ∧
+    (Uf (toUtenGrunn [ja, .forSent utenGrunn (.bare [P1, P2])]) P2).aapne = [utenGrunn] := by decide
+
+/-! ## Begge parter kan svare på det den andre har registrert (B) -/
+
+-- Eksempelet i 8061262138: Byggherren registrerer en e-post som godkjenner 400 000 kr, og totalentreprenøren godtar den.
+example : merker ePostSvar = [(2, .forholdet), (2, .post P1)] ∧
+    kort (ePostSvar ++ [teBrev 3 (d 1020) [godtaDok P1 2 500000]]) P1 = (kr 400000, none) ∧
+    kort (ePostSvar ++ [teBrev 3 (d 1020) [godtaDok P1 2 500000, .godtarOmForholdet (some 2)]]) P1 = (kr 400000, some 400000) ∧
+    merker (ePostSvar ++ [teBrev 3 (d 1020) [godtaDok P1 2 500000, .godtarOmForholdet (some 2)]]) = [] := by decide
+-- Bare å vise til e-posten endrer ikke utfallet: «Vi godtar» gjelder det siste svaret i brevene.
+example : st (ePostSvar ++ [teBrev 3 (d 1020) [godta P1]]) P1 = .krevd 1 ⟨.sum 500000, []⟩ none := by decide
+-- Totalentreprenøren godtar et registrert avslag, og en registrert innsigelse.
+def avslagPaaEPost := [teBrev 1 (d 1003) [paaberop, krev P1 500000 [v1]], bhDok 2 (d 1012) [nei, forSentFor v1 P1]]
+example : (Uf (avslagPaaEPost ++ [teBrev 3 (d 1020) [.godtarOmForholdet (some 2)]]) P1).forhold = .enigeOmAvslaget ∧
+    (Uf (avslagPaaEPost ++ [teBrev 3 (d 1020) [.godtarOmVarselet v1 .alle (some 2)]]) P1).sammenfall = some .tapt := by decide
+-- Byggherren har sendt 350 000 kr etter e-posten. Da kan e-posten ikke godtas.
+example : st (ePostSvar ++ [bhBrev 3 (d 1016) [svar P1 350000], teBrev 4 (d 1020) [godtaDok P1 2 500000]]) P1 =
+    .krevd 1 ⟨.sum 500000, []⟩ (some (sv 350000)) := by decide
+
 /-! ## Beløp, forhold, trekk og endringsordre -/
 
 -- A8: Et svar uten et beløp er et svar, og ikke 0 kr.
@@ -229,18 +258,18 @@ example : (Uf F17 P1).sammenfall = some (.gir (.form 1)) := by decide
 -- U-8037954883: Avslaget er godtatt og kravet frafalt. 250 000 kr godtas etterpå, og gjelder bare hvis
 -- forholdet gir rett.
 def frafalt := [teBrev 1 (d 201) [paaberop, krev P1 300000], bhBrev 2 (d 210) [nei],
-  teBrev 3 (d 220) [.godtarAvslaget, .trekker P1], bhBrev 4 (d 301) [svar P1 250000]]
+  teBrev 3 (d 220) [.godtarOmForholdet none, .trekker P1], bhBrev 4 (d 301) [svar P1 250000]]
 example : st frafalt P1 = .trukket 1 ⟨.sum 300000, []⟩ := by decide
 example : kort (frafalt ++ [teBrev 5 (d 302) [godta P1]]) P1 = (kr 250000, none) := by decide
 example : kort (frafalt ++ [teBrev 5 (d 302) [godta P1], bhBrev 6 (d 303) [ja]]) P1 = (kr 250000, some 250000) := by decide
 
--- S5, F8, F9: Eldre krav i en avsluttet sak får merket, både om den samme posten og om en annen.
+-- S5, F9: Et eldre krav på P2 i en avsluttet sak får merket. S1 A: Et krav på P1 fra før trekket får det ikke.
 def avsluttet := frafalt ++ [teDok 5 (d 205) [krev P2 80000], teDok 6 (d 206) [krev P1 350000]]
-example : st avsluttet P2 = .ikkeKrevd ∧ merker avsluttet = [(5, .post P2), (6, .post P1)] := by decide
--- Byggherren kan ikke hente fram kravet på P1, for det er eldre enn trekket.
+example : st avsluttet P2 = .ikkeKrevd ∧ merker avsluttet = [(5, .post P2)] := by decide
+-- Byggherren kan ikke hente fram kravet på P1.
 example : st (avsluttet ++ [bhBrev 7 (d 305) [svarPaa P1 6 350000]]) P1 = .trukket 1 ⟨.sum 300000, []⟩ := by decide
 
--- V2: Kravet er trukket 15.10. En e-post fra 20.10 krever på nytt, og byggherren svarer på den.
+-- 8061119462 punkt 2: Kravet er trukket 15.10. En e-post fra 20.10 krever på nytt, og byggherren svarer på den.
 def kreverIgjen := [teBrev 1 (d 1003) [krev P1 500000], teBrev 2 (d 1015) [.trekker P1], teDok 3 (d 1020) [krev P1 300000]]
 example : st kreverIgjen P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧ merker kreverIgjen = [(3, .post P1)] ∧
     st (kreverIgjen ++ [bhBrev 4 (d 1025) [svarPaa P1 3 300000]]) P1 = .krevd 3 ⟨.sum 300000, []⟩ (some (sv 300000)) := by

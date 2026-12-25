@@ -16,13 +16,14 @@ def Utsagn.kart (f : V → W) : Utsagn V → Utsagn W
   | .krever p k => .krever p (k.kart f)
   | .svarer p paa sv => .svarer p paa (sv.kart f)
   | .trekker p => .trekker p
-  | .godtar p paa t => .godtar p paa t
-  | .godtarInnsigelsen v g => .godtarInnsigelsen v g
+  | .godtar p t => .godtar p t
+  | .godtarRegistrert p d k t => .godtarRegistrert p d (k.kart f) t
+  | .godtarOmVarselet v g paa => .godtarOmVarselet v g paa
   | .viserTil p vs => .viserTil p vs
   | .varsler v => .varsler v
   | .paaberoper vs => .paaberoper vs
   | .trekkerPaaberopelsen => .trekkerPaaberopelsen
-  | .godtarAvslaget => .godtarAvslaget
+  | .godtarOmForholdet paa => .godtarOmForholdet paa
   | .forSent v g => .forSent v g
   | .iTide v g => .iTide v g
   | .svarerForholdet paa sv => .svarerForholdet paa sv
@@ -52,31 +53,24 @@ variable (f : V → W)
 @[simp] theorem Brev.kart_avsender (b : Brev V) : (b.kart f).avsender = b.avsender := rfl
 @[simp] theorem Brev.kart_tid (b : Brev V) : (b.kart f).tid = b.tid := rfl
 
-theorem sagtNyere_kart (l : List (Brev V)) (d : Brev V) (g : Utsagn V → Bool) (g' : Utsagn W → Bool)
-    (h : ∀ u, g' (u.kart f) = g u) : sagtNyere (l.map (·.kart f)) (d.kart f) g' = sagtNyere l d g := by
+theorem omhandler_kart (u : Utsagn V) (e : Emne) : (u.kart f).omhandler e = u.omhandler e := by
+  cases u <;> cases e <;> rfl
+
+theorem sagtNyere_kart (dato : Bool) (l : List (Brev V)) (d : Brev V) (e : Emne) :
+    sagtNyere dato (l.map (·.kart f)) (d.kart f) e = sagtNyere dato l d e := by
   unfold sagtNyere
   rw [List.any_map]
   congr 1; funext b
   simp only [Function.comp, Brev.kart, List.any_map]
-  congr 2; funext u; exact h u
+  congr 2; funext u; exact omhandler_kart f u e
 
-theorem frafaltI_kart (l : List (Brev V)) (d : Brev V) (g : Gjelder → Bool) :
-    frafaltI (l.map (·.kart f)) (d.kart f) g = frafaltI l d g := by
+theorem frafaltI_kart (l : List (Brev V)) (d : Brev V) (e : Emne) :
+    frafaltI (l.map (·.kart f)) (d.kart f) e = frafaltI l d e := by
   unfold frafaltI
   rw [List.any_map]
   congr 1; funext b
   simp only [Function.comp, Brev.kart, List.any_map]
   congr 2; funext u; cases u <;> rfl
-
-theorem finnDok_kart (D : List (Brev V)) (nr : BrevNr) (a : Part) :
-    finnDok (D.map (·.kart f)) nr a = (finnDok D nr a).map (·.kart f) := by
-  unfold finnDok
-  rw [List.find?_map]
-  have : ((fun d : Brev W => decide (d.nr = nr)) ∘ fun x : Brev V => x.kart f) = fun d : Brev V => decide (d.nr = nr) := rfl
-  rw [this]
-  cases D.find? fun d => decide (d.nr = nr) with
-  | none => rfl
-  | some d => by_cases h : d.avsender = a <;> simp [h]
 
 theorem findSome_kart {α β : Type} (g : Utsagn V → Option α) (g' : Utsagn W → Option β) (m : α → β)
     (h : ∀ u, g' (u.kart f) = (g u).map m) : ∀ us : List (Utsagn V),
@@ -88,43 +82,56 @@ theorem findSome_kart {α β : Type} (g : Utsagn V → Option α) (g' : Utsagn W
     | none => simpa using findSome_kart g g' m h us
     | some a => rfl
 
-theorem oppslag_krav_kart (D l : List (Brev V)) (nr : BrevNr) (p : Post) :
-    (oppslag fasit (D.map (·.kart f)) (l.map (·.kart f))).krav nr p =
-      ((oppslag fasit D l).krav nr p).map (·.kart f) := by
-  simp only [oppslag, fasit, if_true, registrertKrav, finnDok_kart]
-  cases finnDok D nr .te with
+theorem registrert_kart {α β : Type} (D l : List (Brev V)) (a : Part) (nr : BrevNr) (e : Emne) (g : Utsagn V → Option α)
+    (g' : Utsagn W → Option β) (m : α → β) (h : ∀ u, g' (u.kart f) = (g u).map m) :
+    registrert fasit (D.map (·.kart f)) (l.map (·.kart f)) a nr e g' = (registrert fasit D l a nr e g).map m := by
+  unfold registrert
+  rw [List.find?_map]
+  have : ((fun d : Brev W => decide (d.nr = nr)) ∘ fun x : Brev V => x.kart f) = fun d : Brev V => decide (d.nr = nr) := rfl
+  rw [this]
+  cases D.find? fun d => decide (d.nr = nr) with
   | none => rfl
   | some d =>
-    simp only [Option.map_some', frafaltI_kart,
-      sagtNyere_kart f l d (avgjoerKravet p) (avgjoerKravet p) (fun u => by cases u <;> rfl)]
+    simp only [Option.map_some', gjelder, sagtNyere_kart, frafaltI_kart, Brev.kart_avsender]
     split
+    · exact findSome_kart f g g' m h d.utsagn
     · rfl
-    · refine findSome_kart f _ _ _ (fun u => ?_) d.utsagn
-      cases u <;> try rfl
-      simp only [Utsagn.kart]; split <;> rfl
 
-theorem oppslag_paaberopelse_kart (D l : List (Brev V)) (nr : BrevNr) :
-    (oppslag fasit (D.map (·.kart f)) (l.map (·.kart f))).paaberopelse nr = (oppslag fasit D l).paaberopelse nr := by
-  simp only [oppslag, fasit, if_true, registrertPaaberopelse, finnDok_kart]
-  cases finnDok D nr .te with
-  | none => rfl
-  | some d =>
-    simp only [Option.map_some', frafaltI_kart,
-      sagtNyere_kart f l d avgjoerPaaberopelsen avgjoerPaaberopelsen (fun u => by cases u <;> rfl)]
-    split
-    · rfl
-    · refine (findSome_kart f _ _ id (fun u => ?_) d.utsagn).trans (by rw [Option.map_id]; rfl)
-      cases u <;> rfl
+/-- Oppslagene i de to forløpene svarer til hverandre. -/
+structure KartetOppslag (A : Oppslag V) (A' : Oppslag W) : Prop where
+  krav : ∀ n p, A'.krav n p = (A.krav n p).map (·.kart f)
+  paaberopelse : ∀ n, A'.paaberopelse n = A.paaberopelse n
+  svar : ∀ n p, A'.svar n p = (A.svar n p).map (·.kart f)
+  omForholdet : ∀ n, A'.omForholdet n = A.omForholdet n
+  omVarselet : ∀ n v p, A'.omVarselet n v p = A.omVarselet n v p
+
+theorem oppslag_kart (D l : List (Brev V)) :
+    KartetOppslag f (oppslag fasit D l) (oppslag fasit (D.map (·.kart f)) (l.map (·.kart f))) where
+  krav n p := registrert_kart f D l _ _ _ _ _ _ fun u => by
+    cases u <;> try rfl
+    simp only [Utsagn.kart, velgKrav]; split <;> rfl
+  paaberopelse n := (registrert_kart f D l _ _ _ velgPaaberopelse velgPaaberopelse id fun u => by cases u <;> rfl).trans (by rw [Option.map_id]; rfl)
+  svar n p := registrert_kart f D l _ _ _ _ _ _ fun u => by
+    cases u <;> try rfl
+    simp only [Utsagn.kart, velgSvar]; split <;> rfl
+  omForholdet n := (registrert_kart f D l _ _ _ velgOmForholdet velgOmForholdet id fun u => by cases u <;> rfl).trans (by rw [Option.map_id]; rfl)
+  omVarselet n v p := (registrert_kart f D l _ _ _ (velgOmVarselet fasit v p) (velgOmVarselet fasit v p) id fun u => by
+    cases u <;> try rfl
+    all_goals simp only [Utsagn.kart, velgOmVarselet]; split <;> rfl).trans (by rw [Option.map_id]; rfl)
 
 /-! ## Ett utsagn -/
 
-theorem siVarsel_kart (v : Varsel) (p : Post) (st : Varselstilling) (u : Utsagn V) :
-    siVarsel fasit v p st (u.kart f) = siVarsel fasit v p st u := by cases u <;> rfl
-
-theorem siForhold_kart {A : Oppslag V} {A' : Oppslag W} (h : ∀ n, A'.paaberopelse n = A.paaberopelse n)
-    (x : ForholdTilstand) (u : Utsagn V) : siForhold A' x (u.kart f) = siForhold A x u := by
+theorem siVarsel_kart {A : Oppslag V} {A' : Oppslag W} (h : KartetOppslag f A A') (v : Varsel) (p : Post)
+    (st : Varselstilling) (u : Utsagn V) : siVarsel fasit A' v p st (u.kart f) = siVarsel fasit A v p st u := by
   cases u <;> try rfl
-  rename_i paa sv; cases paa <;> simp only [Utsagn.kart, siForhold, h]
+  rename_i w g paa; cases paa <;> simp only [Utsagn.kart, siVarsel, h.omVarselet]
+
+theorem siForhold_kart {A : Oppslag V} {A' : Oppslag W} (h : KartetOppslag f A A')
+    (x : ForholdTilstand) (u : Utsagn V) : siForhold A' x (u.kart f) = siForhold A x u := by
+  cases u with
+  | svarerForholdet paa sv => cases paa <;> simp only [Utsagn.kart, siForhold, h.paaberopelse]
+  | godtarOmForholdet paa => cases paa <;> simp only [Utsagn.kart, siForhold, h.omForholdet]
+  | _ => rfl
 
 theorem medHenvisningen_kart (x : PostTilstand V) (k : Krav V) :
     medHenvisningen (x.kart f) (k.kart f) = (medHenvisningen x k).kart f := by
@@ -140,8 +147,7 @@ theorem svarPaaHenvisningen_kart (v : Varsel) (g : Gjelder) (p : Post) (x : Post
     split <;> rfl
   | _ => cases h <;> rfl
 
-theorem siPost_kart {A : Oppslag V} {A' : Oppslag W} (h : ∀ n p, A'.krav n p = (A.krav n p).map (·.kart f))
-    (hs : ∀ n p, A.svar n p = none) (hs' : ∀ n p, A'.svar n p = none) (nr : BrevNr) (p : Post) (x : PostTilstand V)
+theorem siPost_kart {A : Oppslag V} {A' : Oppslag W} (h : KartetOppslag f A A') (nr : BrevNr) (p : Post) (x : PostTilstand V)
     (u : Utsagn V) : siPost fasit A' nr p (x.kart f) (u.kart f) = (siPost fasit A nr p x u).kart f := by
   cases u with
   | krever q k => simp only [Utsagn.kart, siPost]; split <;> rfl
@@ -150,16 +156,17 @@ theorem siPost_kart {A : Oppslag V} {A' : Oppslag W} (h : ∀ n p, A'.krav n p =
     · obtain ⟨st, s, h⟩ := x; cases st <;> rfl
     · rfl
   | trekkerPaaberopelsen => obtain ⟨st, s, h⟩ := x; cases st <;> rfl
-  | godtar q paa t =>
+  | godtar q t =>
     simp only [Utsagn.kart, siPost]; split
     · obtain ⟨st, s, h⟩ := x
-      cases paa with
-      | none =>
-        cases s with
-        | none => cases st <;> try rfl
-                  rename_i sv; cases sv <;> rfl
-        | some s => cases st <;> rfl
-      | some d => simp only [hs, hs']
+      cases s with
+      | none => cases st <;> try rfl
+                rename_i sv; cases sv <;> rfl
+      | some s => cases st <;> rfl
+    · rfl
+  | godtarRegistrert q d k t =>
+    simp only [Utsagn.kart, siPost, h.svar]; split
+    · cases A.svar d p <;> rfl
     · rfl
   | viserTil q vs =>
     simp only [Utsagn.kart, siPost]; split
@@ -173,7 +180,7 @@ theorem siPost_kart {A : Oppslag V} {A' : Oppslag W} (h : ∀ n p, A'.krav n p =
         cases hst : x.stilling <;>
           simp only [besvarDetSomStaar, show (x.kart f).stilling = x.stilling.kart f from rfl, hst, Stilling.kart, fasit,
             if_true, hm] <;> rfl
-      | some d => simp only [h]; cases A.krav d p <;> rfl
+      | some d => simp only [h.krav]; cases A.krav d p <;> rfl
     · rfl
   | forSent v g => exact svarPaaHenvisningen_kart f v g p x
   | iTide v g => exact svarPaaHenvisningen_kart f v g p x
@@ -211,13 +218,12 @@ theorem steg_kart {s : Sak V} {s' : Sak W} (h : Kartet f s s') (e : Hendelse V) 
         | cons u us ih => intro x; rw [List.map_cons, List.foldl_cons, List.foldl_cons, hF, ih]
       refine ⟨fun p => ?_, ?_, ?_, by simp [stegBrev, Hendelse.kart, h.4], h.5, h.6⟩
       · simp only [stegBrev, siAlt, Hendelse.kart, egne_kart, h.post, h.brevene, h.dok, Brev.kart_nr]
-        exact hf _ _ (·.kart f) (fun x u => siPost_kart f (oppslag_krav_kart f _ _) (fun _ _ => by simp [oppslag, fasit])
-          (fun _ _ => by simp [oppslag, fasit]) _ _ x u) _ _
+        exact hf _ _ (·.kart f) (fun x u => siPost_kart f (oppslag_kart f _ _) _ _ x u) _ _
       · simp only [stegBrev, siAlt, Hendelse.kart, egne_kart, h.forhold, h.brevene, h.dok]
-        exact hf _ _ id (fun x u => siForhold_kart f (oppslag_paaberopelse_kart f _ _) x u) _ _
-      · simp only [stegBrev, siAlt, Hendelse.kart, egne_kart, h.varsel]
+        exact hf _ _ id (fun x u => siForhold_kart f (oppslag_kart f _ _) x u) _ _
+      · simp only [stegBrev, siAlt, Hendelse.kart, egne_kart, h.varsel, h.brevene, h.dok]
         funext v p
-        exact hf _ _ id (fun x u => siVarsel_kart f v p x u) _ _
+        exact hf _ _ id (fun x u => siVarsel_kart f (oppslag_kart f _ _) v p x u) _ _
   · have hs' : s'.stengt ≠ none := by rw [h.stengt]; cases hh : s.stengt <;> simp_all
     rw [steg_stengt hs, steg_stengt hs']
     exact ⟨h.1, h.2, h.3, h.4, h.5, h.6⟩
@@ -282,7 +288,7 @@ theorem utfall_kart [DecidableEq V] [DecidableEq W] (hf : ∀ a b, f a = f b →
         | some o => cases o <;> rfl
     | _ => rfl
 
-/-- E10. -/
+/-- E10: Byttes alle beløpene ut med `f`, er utfallet for hver post det samme med de nye beløpene. -/
 theorem E10 [DecidableEq V] [DecidableEq W] (hf : ∀ a b, f a = f b → a = b) (h : List (Hendelse V)) (p : Post) :
     utfall fasit (kjoer fasit (h.map (·.kart f))).kjerne p = (utfall fasit (kjoer fasit h).kjerne p).kart f :=
   let k := kjoer_kart f h

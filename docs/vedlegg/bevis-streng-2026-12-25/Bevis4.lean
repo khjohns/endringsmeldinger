@@ -1,6 +1,6 @@
 import Bevis2
 
-/-! # Rekkefølgen og klokkeslettet (E12, E9) -/
+/-! # Rekkefølgen, datoen og klokkeslettet (E12, E9) -/
 
 namespace Streng
 
@@ -8,11 +8,7 @@ variable {V : Type}
 
 /-! ## Hva et brev leser av dokumentene -/
 
-/-- Dokumentene et brev svarer på. -/
-def Utsagn.viserTilDok : Utsagn V → List BrevNr
-  | .svarer _ (some nr) _ | .svarerForholdet (some nr) _ => [nr]
-  | _ => []
-
+/-- Dokumentene et brev svarer på eller godtar. -/
 def Brev.viserTil (b : Brev V) : List BrevNr := b.utsagn.flatMap (·.viserTilDok)
 
 theorem foldl_likt {α β : Type} {f g : β → α → β} : ∀ {l : List α} {x : β}, (∀ y, ∀ u ∈ l, f y u = g y u) →
@@ -22,38 +18,49 @@ theorem foldl_likt {α β : Type} {f g : β → α → β} : ∀ {l : List α} {
     rw [List.foldl_cons, List.foldl_cons, h x u (List.mem_cons_self ..)]
     exact foldl_likt fun y w hw => h y w (List.mem_cons_of_mem _ hw)
 
+/-- Oppslagene i dokumentet `d` er like. -/
+def LiktOppslag (A A' : Oppslag V) (d : BrevNr) : Prop :=
+  A.krav d = A'.krav d ∧ A.paaberopelse d = A'.paaberopelse d ∧ A.svar d = A'.svar d ∧ A.omForholdet d = A'.omForholdet d ∧
+    A.omVarselet d = A'.omVarselet d
+
 theorem siAlt_likt {A A' : Oppslag V} {nr : BrevNr} {K : Kjerne V} {us : List (Utsagn V)}
-    (hs : ∀ d p, A.svar d p = A'.svar d p)
-    (hr : ∀ u ∈ us, ∀ d ∈ u.viserTilDok, (∀ p, A.krav d p = A'.krav d p) ∧ A.paaberopelse d = A'.paaberopelse d) :
-    siAlt fasit A nr K us = siAlt fasit A' nr K us := by
+    (hr : ∀ u ∈ us, ∀ d ∈ u.viserTilDok, LiktOppslag A A' d) : siAlt fasit A nr K us = siAlt fasit A' nr K us := by
   simp only [siAlt, Kjerne.mk.injEq]
-  refine ⟨funext fun p => foldl_likt fun y u hu => ?_, foldl_likt fun y u hu => ?_, trivial⟩
+  refine ⟨funext fun p => foldl_likt fun y u hu => ?_, foldl_likt fun y u hu => ?_, funext fun v => funext fun p =>
+    foldl_likt fun y u hu => ?_⟩
   · have h := hr u hu
     cases u with
     | svarer q paa sv =>
       cases paa with
       | none => rfl
       | some d => simp only [siPost, (h d (by simp [Utsagn.viserTilDok])).1]
-    | godtar q paa t =>
-      cases paa with
-      | none => rfl
-      | some d => simp only [siPost, hs]
+    | godtarRegistrert q d k t => simp only [siPost, (h d (by simp [Utsagn.viserTilDok])).2.2.1]
     | _ => rfl
   · have h := hr u hu
     cases u with
     | svarerForholdet paa sv =>
       cases paa with
       | none => rfl
-      | some d => simp only [siForhold, (h d (by simp [Utsagn.viserTilDok])).2]
+      | some d => simp only [siForhold, (h d (by simp [Utsagn.viserTilDok])).2.1]
+    | godtarOmForholdet paa =>
+      cases paa with
+      | none => rfl
+      | some d => simp only [siForhold, (h d (by simp [Utsagn.viserTilDok])).2.2.2.1]
+    | _ => rfl
+  · have h := hr u hu
+    cases u with
+    | godtarOmVarselet w g paa =>
+      cases paa with
+      | none => rfl
+      | some d => simp only [siVarsel, (h d (by simp [Utsagn.viserTilDok])).2.2.2.2]
     | _ => rfl
 
 abbrev finn (D : List (Brev V)) (nr : BrevNr) : Option (Brev V) := D.find? fun d => decide (d.nr = nr)
 
 theorem oppslag_likt {D D' : List (Brev V)} {l : List (Brev V)} {d : BrevNr} (h : finn D d = finn D' d) :
-    (∀ p, (oppslag fasit D l).krav d p = (oppslag fasit D' l).krav d p) ∧
-      (oppslag fasit D l).paaberopelse d = (oppslag fasit D' l).paaberopelse d := by
-  have : ∀ a, finnDok D d a = finnDok D' d a := fun a => by unfold finnDok; rw [show D.find? _ = D'.find? _ from h]
-  simp only [oppslag, registrertKrav, registrertPaaberopelse, this, implies_true, and_self]
+    LiktOppslag (oppslag fasit D l) (oppslag fasit D' l) d := by
+  have h' : D.find? (fun x => decide (x.nr = d)) = D'.find? (fun x => decide (x.nr = d)) := h
+  simp only [LiktOppslag, oppslag, registrert, h', and_self]
 
 /-! ## Rekkefølgen dokumentene registreres i (E12) -/
 
@@ -98,7 +105,7 @@ theorem stegBrev_lik {s s' : Sak V} (hl : Lik s s') (b : Brev V)
     (h : ∀ nr ∈ b.viserTil, finn s.dok nr = finn s'.dok nr) : Lik (stegBrev fasit s b) (stegBrev fasit s' b) := by
   refine ⟨?_, by simp only [stegBrev, hl.brevene], hl.stengt⟩
   simp only [stegBrev, hl.kjerne, hl.brevene]
-  refine siAlt_likt (fun _ _ => by simp [oppslag, fasit]) fun u hu d hd => oppslag_likt (h d ?_)
+  refine siAlt_likt fun u hu d hd => oppslag_likt (h d ?_)
   exact List.mem_flatMap.2 ⟨u, (mem_egne.1 hu).1, hd⟩
 
 /-- Det er det samme for utfallet om dokumentene registreres underveis eller alle før det første brevet. -/
@@ -255,7 +262,7 @@ theorem E9_uten_tid (f : Brev V → Tid) (h : List (Hendelse V)) (hr : ∀ b, .b
           first
           | exact h2
           | simp only [Hendelse.medTid, stegBrev, h1]
-            refine siAlt_likt (fun _ _ => by simp [oppslag, fasit]) fun u hu d hd => ?_
+            refine siAlt_likt fun u hu d hd => ?_
             have h3 := hr b (List.mem_cons_self ..)
             have : d ∈ b.viserTil := List.mem_flatMap.2 ⟨u, (mem_egne.1 hu).1, hd⟩
             rw [h3] at this; simp at this
@@ -266,82 +273,88 @@ theorem any_likt {α : Type} {f g : α → Bool} : ∀ {l : List α}, (∀ x ∈
   | x :: l, h => by
     rw [List.any_cons, List.any_cons, h x (List.mem_cons_self ..), any_likt fun y hy => h y (List.mem_cons_of_mem _ hy)]
 
-section
-variable (f : Brev V → Tid)
+/-- `medDato true` er `fasit`. `medDato false` er regelen der en part bare kan svare på det den andre har registrert, når
+den andre ikke har sendt noe brev om det samme. -/
+def medDato (g : Bool) : Regler := { datoenTeller := g }
 
-theorem sagtNyere_medTid {l : List (Brev V)} {d : Brev V} {g : Utsagn V → Bool}
-    (h : ∀ b ∈ l, b.avsender = d.avsender → (d.tid ≤ b.tid ↔ f d ≤ f b)) :
-    sagtNyere (l.map (·.medTid f)) (d.medTid f) g = sagtNyere l d g := by
+theorem steg_medDato (g : Bool) {s : Sak V} (hs : s.stengt = none) (h : Hendelse V) :
+    steg (medDato g) s h = match h with
+      | .brev b => stegBrev (medDato g) s b
+      | .dokument d => { s with dokumentene := s.dokumentene ++ [⟨d, s.brevene.length⟩] }
+      | .ordre _ dager => { s with stengt := some dager } := by
+  unfold steg; rw [hs]; cases h <;> simp [medDato]
+
+theorem stengt_medDato (g : Bool) {s : Sak V} (hs : s.stengt ≠ none) (h : List (Hendelse V)) :
+    (kjoerFra (medDato g) s h).kjerne = s.kjerne ∧ (kjoerFra (medDato g) s h).stengt = s.stengt := by
+  refine foldl_bevarer (fun t : Sak V => t.kjerne = s.kjerne ∧ t.stengt = s.stengt) ⟨rfl, rfl⟩ fun t e _ ht => ?_
+  have : t.stengt.isSome = true := by rw [ht.2]; cases hh : s.stengt <;> simp_all
+  unfold steg
+  rw [if_pos (by simp [this, medDato])]; exact ht
+
+section
+variable (g : Bool) (f : Brev V → Tid)
+
+theorem sagtNyere_medTid {l : List (Brev V)} {d : Brev V} {e : Emne}
+    (h : g = true → ∀ b ∈ l, b.avsender = d.avsender → (d.tid ≤ b.tid ↔ f d ≤ f b)) :
+    sagtNyere g (l.map (·.medTid f)) (d.medTid f) e = sagtNyere g l d e := by
   unfold sagtNyere
   rw [List.any_map]
   refine any_likt fun b hb => ?_
-  by_cases ha : b.avsender = d.avsender
-  · simp [Brev.medTid, ha, h b hb ha]
-  · simp [Brev.medTid, ha]
+  cases g with
+  | false => rfl
+  | true =>
+    by_cases ha : b.avsender = d.avsender
+    · simp [Brev.medTid, ha, h rfl b hb ha]
+    · simp [Brev.medTid, ha]
 
-theorem frafaltI_medTid (l : List (Brev V)) (d : Brev V) (g : Gjelder → Bool) :
-    frafaltI (l.map (·.medTid f)) (d.medTid f) g = frafaltI l d g := by
+theorem frafaltI_medTid (l : List (Brev V)) (d : Brev V) (e : Emne) :
+    frafaltI (l.map (·.medTid f)) (d.medTid f) e = frafaltI l d e := by
   unfold frafaltI; rw [List.any_map]; rfl
 
-theorem finnDok_medTid (D : List (Brev V)) (nr : BrevNr) (a : Part) :
-    finnDok (D.map (·.medTid f)) nr a = (finnDok D nr a).map (·.medTid f) := by
-  unfold finnDok
+theorem registrert_medTid {α : Type} {D l : List (Brev V)}
+    (h : g = true → ∀ d ∈ D, ∀ b ∈ l, b.avsender = d.avsender → (d.tid ≤ b.tid ↔ f d ≤ f b)) (a : Part) (nr : BrevNr)
+    (e : Emne) (velg : Utsagn V → Option α) :
+    registrert (medDato g) (D.map (·.medTid f)) (l.map (·.medTid f)) a nr e velg = registrert (medDato g) D l a nr e velg := by
+  unfold registrert
   rw [List.find?_map]
   have : ((fun d : Brev V => decide (d.nr = nr)) ∘ fun x : Brev V => x.medTid f) = fun d : Brev V => decide (d.nr = nr) := rfl
   rw [this]
-  cases D.find? fun d => decide (d.nr = nr) with
+  cases hf : D.find? fun d => decide (d.nr = nr) with
   | none => rfl
-  | some d => by_cases h : d.avsender = a <;> simp [Brev.medTid, h]
+  | some d =>
+    have hg : (medDato g).datoenTeller = g := rfl
+    simp only [Option.map_some', gjelder, hg, frafaltI_medTid,
+      sagtNyere_medTid g f (fun t => h t d (List.mem_of_find?_eq_some hf))]
+    rfl
 
 theorem oppslag_medTid {D l : List (Brev V)}
-    (h : ∀ d ∈ D, ∀ b ∈ l, b.avsender = d.avsender → (d.tid ≤ b.tid ↔ f d ≤ f b)) :
-    oppslag fasit (D.map (·.medTid f)) (l.map (·.medTid f)) = oppslag fasit D l := by
-  have hm : ∀ {nr a d}, finnDok D nr a = some d → d ∈ D := by
-    intro nr a d hd
-    unfold finnDok at hd
-    split at hd
-    · rename_i hf; split at hd
-      · cases hd; exact List.mem_of_find?_eq_some hf
-      · simp at hd
-    · simp at hd
-  simp only [oppslag, Oppslag.mk.injEq]
-  refine ⟨funext fun nr => funext fun p => ?_, funext fun nr => ?_, by simp [fasit]⟩
-  · simp only [registrertKrav, finnDok_medTid]
-    cases hd : finnDok D nr .te with
-    | none => rfl
-    | some d => simp only [Option.map_some', sagtNyere_medTid f (h d (hm hd)), frafaltI_medTid]; rfl
-  · simp only [registrertPaaberopelse, finnDok_medTid]
-    cases hd : finnDok D nr .te with
-    | none => rfl
-    | some d => simp only [Option.map_some', sagtNyere_medTid f (h d (hm hd)), frafaltI_medTid]; rfl
+    (h : g = true → ∀ d ∈ D, ∀ b ∈ l, b.avsender = d.avsender → (d.tid ≤ b.tid ↔ f d ≤ f b)) :
+    oppslag (medDato g) (D.map (·.medTid f)) (l.map (·.medTid f)) = oppslag (medDato g) D l := by
+  simp only [oppslag, registrert_medTid g f h]
 
-/-- E9: Utfallet er det samme med andre tider når hvert dokument fortsatt er like gammelt eller eldre enn de samme
-brevene fra samme part. Klokkeslettet kan derfor bare bety noe når et dokument og et brev fra samme part er fra samme
-dag, og byggherren svarer på dokumentet. -/
-theorem E9_samme_dag (h : List (Hendelse V))
-    (ht : ∀ d b, .dokument d ∈ h → .brev b ∈ h → b.avsender = d.avsender → (d.tid ≤ b.tid ↔ f d ≤ f b)) :
-    (kjoer fasit (h.map (·.medTid f))).kjerne = (kjoer fasit h).kjerne ∧
-      (kjoer fasit (h.map (·.medTid f))).stengt = (kjoer fasit h).stengt := by
-  suffices ∀ (g : List (Hendelse V)) (s s' : Sak V), (∀ e ∈ g, e ∈ h) → s'.kjerne = s.kjerne → s'.stengt = s.stengt →
+theorem E9 (h : List (Hendelse V))
+    (ht : g = true → ∀ d b, .dokument d ∈ h → .brev b ∈ h → b.avsender = d.avsender → (d.tid ≤ b.tid ↔ f d ≤ f b)) :
+    (kjoer (medDato g) (h.map (·.medTid f))).kjerne = (kjoer (medDato g) h).kjerne ∧
+      (kjoer (medDato g) (h.map (·.medTid f))).stengt = (kjoer (medDato g) h).stengt := by
+  suffices ∀ (r : List (Hendelse V)) (s s' : Sak V), (∀ e ∈ r, e ∈ h) → s'.kjerne = s.kjerne → s'.stengt = s.stengt →
       s'.brevene = s.brevene.map (·.medTid f) → s'.dok = s.dok.map (·.medTid f) →
       (∀ b ∈ s.brevene, .brev b ∈ h) → (∀ d ∈ s.dok, .dokument d ∈ h) →
-      (kjoerFra fasit s' (g.map (·.medTid f))).kjerne = (kjoerFra fasit s g).kjerne ∧
-        (kjoerFra fasit s' (g.map (·.medTid f))).stengt = (kjoerFra fasit s g).stengt from
+      (kjoerFra (medDato g) s' (r.map (·.medTid f))).kjerne = (kjoerFra (medDato g) s r).kjerne ∧
+        (kjoerFra (medDato g) s' (r.map (·.medTid f))).stengt = (kjoerFra (medDato g) s r).stengt from
     this h tom tom (fun _ h => h) rfl rfl rfl rfl (by simp [tom]) (by simp [tom, Sak.dok])
-  intro g
-  induction g with
+  intro r
+  induction r with
   | nil => intro s s' _ h1 h2 _ _ _ _; exact ⟨h1, h2⟩
-  | cons e g ih =>
-    intro s s' hg h1 h2 h3 h4 h5 h6
-    have he := hg e (List.mem_cons_self ..)
-    have hg' : ∀ e ∈ g, e ∈ h := fun x hx => hg x (List.mem_cons_of_mem _ hx)
-    show (kjoerFra fasit (steg fasit s' (e.medTid f)) _).kjerne = (kjoerFra fasit (steg fasit s e) g).kjerne ∧ _
+  | cons e r ih =>
+    intro s s' hr h1 h2 h3 h4 h5 h6
+    have he := hr e (List.mem_cons_self ..)
+    have hr' : ∀ e ∈ r, e ∈ h := fun x hx => hr x (List.mem_cons_of_mem _ hx)
     by_cases hs : s.stengt = none
     · have hs' : s'.stengt = none := h2.trans hs
       cases e with
       | dokument d =>
-        simp only [List.map_cons, kjoerFra, List.foldl_cons, steg_aapen hs, steg_aapen hs', Hendelse.medTid]
-        refine ih _ _ hg' h1 h2 h3 ?_ h5 ?_
+        simp only [List.map_cons, kjoerFra, List.foldl_cons, steg_medDato g hs, steg_medDato g hs', Hendelse.medTid]
+        refine ih _ _ hr' h1 h2 h3 ?_ h5 ?_
         · simpa [Sak.dok] using h4
         · intro x hx
           simp only [Sak.dok, List.map_append, List.mem_append, List.map_cons, List.map_nil, List.mem_singleton] at hx
@@ -349,23 +362,37 @@ theorem E9_samme_dag (h : List (Hendelse V))
           · exact h6 x hx
           · exact he
       | ordre a dager =>
-        simp only [List.map_cons, kjoerFra, List.foldl_cons, steg_aapen hs, steg_aapen hs', Hendelse.medTid]
-        exact ih _ _ hg' h1 rfl h3 h4 h5 h6
+        simp only [List.map_cons, kjoerFra, List.foldl_cons, steg_medDato g hs, steg_medDato g hs', Hendelse.medTid]
+        exact ih _ _ hr' h1 rfl h3 h4 h5 h6
       | brev b =>
-        simp only [List.map_cons, kjoerFra, List.foldl_cons, steg_aapen hs, steg_aapen hs', Hendelse.medTid]
-        refine ih _ _ hg' ?_ h2 (by simp [stegBrev, h3]) h4 ?_ h6
+        simp only [List.map_cons, kjoerFra, List.foldl_cons, steg_medDato g hs, steg_medDato g hs', Hendelse.medTid]
+        refine ih _ _ hr' ?_ h2 (by simp [stegBrev, h3]) h4 ?_ h6
         · simp only [stegBrev, h1, h3, h4,
-            oppslag_medTid f fun d hd b' hb' => ht d b' (h6 d hd) (h5 b' hb')]
+            oppslag_medTid g f fun t d hd b' hb' => ht t d b' (h6 d hd) (h5 b' hb')]
           rfl
         · intro x hx
           simp only [stegBrev, List.mem_append, List.mem_singleton] at hx
           rcases hx with hx | rfl
           · exact h5 x hx
           · exact he
-    · have hs' : s'.stengt ≠ none := by rw [h2]; exact hs
-      have a := stengt_uendret hs (e :: g)
-      have b := stengt_uendret hs' ((e :: g).map (·.medTid f))
-      exact ⟨b.1.trans (h1.trans a.1.symm), b.3.trans (h2.trans a.3.symm)⟩
+    · have a := stengt_medDato g hs (e :: r)
+      have b := stengt_medDato g (s := s') (by rw [h2]; exact hs) ((e :: r).map (·.medTid f))
+      exact ⟨b.1.trans (h1.trans a.1.symm), b.2.trans (h2.trans a.2.symm)⟩
 end
+
+/-- E9: Utfallet er det samme med andre tider når hvert dokument fortsatt er like gammelt eller eldre enn de samme
+brevene fra samme part. Klokkeslettet kan derfor bare bety noe når et dokument og et brev fra samme part er fra samme
+dag, og den andre parten svarer på dokumentet. -/
+theorem E9_samme_dag (f : Brev V → Tid) (h : List (Hendelse V))
+    (ht : ∀ d b, .dokument d ∈ h → .brev b ∈ h → b.avsender = d.avsender → (d.tid ≤ b.tid ↔ f d ≤ f b)) :
+    (kjoer fasit (h.map (·.medTid f))).kjerne = (kjoer fasit h).kjerne ∧
+      (kjoer fasit (h.map (·.medTid f))).stengt = (kjoer fasit h).stengt := E9 true f h fun _ => ht
+
+/-- E9: Kan en part bare svare på det den andre har registrert, når den andre ikke har sendt noe brev om det samme, leser
+utfallet ingen datoer eller klokkeslett. -/
+theorem E9_uten_dato (f : Brev V → Tid) (h : List (Hendelse V)) :
+    (kjoer (medDato false) (h.map (·.medTid f))).kjerne = (kjoer (medDato false) h).kjerne ∧
+      (kjoer (medDato false) (h.map (·.medTid f))).stengt = (kjoer (medDato false) h).stengt :=
+  E9 false f h (by simp)
 
 end Streng

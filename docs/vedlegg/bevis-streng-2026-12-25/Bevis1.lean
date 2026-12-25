@@ -93,9 +93,9 @@ theorem E11_fristen (s : Sak V) (h : Hendelse V) (hh : ∀ a dager, h ≠ .ordre
 /-- Kan utsagnet endre noe for posten `p`? Det nevner posten, det gjelder forholdet, eller det gjelder et varsel
 posten bygger på, eller som et ubesvart kort brev viser til for posten. -/
 def beroerer (K : Kjerne V) (p : Post) : Utsagn V → Prop
-  | .krever q _ | .trekker q | .godtar q _ _ | .viserTil q _ | .svarer q _ _ => q = p
-  | .trekkerPaaberopelsen | .paaberoper _ | .godtarAvslaget | .svarerForholdet _ _ => True
-  | .forSent v _ | .iTide v _ | .godtarInnsigelsen v _ =>
+  | .krever q _ | .trekker q | .godtar q _ | .godtarRegistrert q _ _ _ | .viserTil q _ | .svarer q _ _ => q = p
+  | .trekkerPaaberopelsen | .paaberoper _ | .godtarOmForholdet _ | .svarerForholdet _ _ => True
+  | .forSent v _ | .iTide v _ | .godtarOmVarselet v _ _ =>
     v ∈ bygger K p ∨ ∃ vs, (K.post p).henvist = some vs ∧ v ∈ vs
   | .varsler _ | .frafaller .. => False
 
@@ -118,12 +118,12 @@ theorem siForhold_uendret {A : Oppslag V} {K : Kjerne V} {p : Post} {u : Utsagn 
   cases u <;> simp [beroerer] at h <;> rfl
 
 theorem siVarsel_uendret {K : Kjerne V} {p : Post} {v : Varsel} (hv : v ∈ bygger K p) {u : Utsagn V}
-    (h : ¬beroerer K p u) (st : Varselstilling) : siVarsel fasit v p st u = st := by
-  cases u <;> simp [beroerer] at h <;> simp only [siVarsel]
-  all_goals
-    rename_i w g
-    have : w ≠ v := fun e => h.1 (e ▸ hv)
-    simp [this]
+    (h : ¬beroerer K p u) {A : Oppslag V} (st : Varselstilling) : siVarsel fasit A v p st u = st := by
+  cases u with
+  | forSent w g => have : w ≠ v := fun e => h (.inl (e ▸ hv)); simp [siVarsel, this]
+  | iTide w g => have : w ≠ v := fun e => h (.inl (e ▸ hv)); simp [siVarsel, this]
+  | godtarOmVarselet w g paa => have : w ≠ v := fun e => h (.inl (e ▸ hv)); cases paa <;> simp [siVarsel, this]
+  | _ => rfl
 
 theorem utfall_lik [DecidableEq V] {K K' : Kjerne V} {p : Post} (hp : K'.post p = K.post p)
     (hf : K'.forhold = K.forhold) (hv : ∀ v ∈ bygger K p, K'.varsel v p = K.varsel v p) :
@@ -149,37 +149,66 @@ theorem E3 [DecidableEq V] (s : Sak V) (b : Brev V) (p : Post)
 
 /-- Et utsagn om et varsel, og ikke noe annet. -/
 def Utsagn.omVarsel : Utsagn V → Prop
-  | .forSent .. | .iTide .. | .godtarInnsigelsen .. => True
+  | .forSent .. | .iTide .. | .godtarOmVarselet .. => True
   | _ => False
 
-/-- E4: Et brev som bare gjelder varsler, endrer ikke kravene, svarene eller forholdet. Er det et ubesvart kort
-brev om posten, kan bare varslene den bygger på, bli endret (S15 A). -/
+/-- Det partene har sagt om posten, uten hvilke varsler kravet bygger på. -/
+def Stilling.utenVarsler : Stilling V → Stilling V
+  | .krevd n k sv => .krevd n { k with varsler := [] } sv
+  | .godtatt n k sv t => .godtatt n { k with varsler := [] } sv t
+  | .trukket n k => .trukket n { k with varsler := [] }
+  | .ikkeKrevd => .ikkeKrevd
+
+theorem svarPaaHenvisningen_utenVarsler (v : Varsel) (g : Gjelder) (p : Post) (x : PostTilstand V) :
+    (svarPaaHenvisningen v g p x).stilling.utenVarsler = x.stilling.utenVarsler ∧
+      (svarPaaHenvisningen v g p x).sisteSvar = x.sisteSvar := by
+  unfold svarPaaHenvisningen
+  split
+  · rename_i h _; split <;> simp [h, Stilling.utenVarsler]
+  · simp
+
+/-- E4: Et brev som bare gjelder varsler, endrer ikke kravene, svarene eller forholdet. Hvilke varsler kravet bygger på,
+kan bare endres når byggherren svarer på et kort brev (S15 A). -/
 theorem E4 (s : Sak V) (b : Brev V) (hb : ∀ u ∈ b.egne fasit, u.omVarsel) (p : Post) :
     let s' := steg fasit s (.brev b)
     s'.kjerne.forhold = s.kjerne.forhold ∧
+      (s'.kjerne.post p).stilling.utenVarsler = (s.kjerne.post p).stilling.utenVarsler ∧
+      (s'.kjerne.post p).sisteSvar = (s.kjerne.post p).sisteSvar ∧
       ((s.kjerne.post p).henvist = none → s'.kjerne.post p = s.kjerne.post p) := by
   by_cases hs : s.stengt = none
   · rw [steg_aapen hs]
-    refine ⟨foldl_uendret fun u hu => ?_, fun hh => foldl_uendret fun u hu => ?_⟩
+    have hp := foldl_bevarer (f := siPost fasit (oppslag fasit s.dok s.brevene) b.nr p) (l := b.egne fasit)
+      (x := s.kjerne.post p) (fun y => y.stilling.utenVarsler = (s.kjerne.post p).stilling.utenVarsler ∧
+        y.sisteSvar = (s.kjerne.post p).sisteSvar) ⟨rfl, rfl⟩ fun y u hu hy => by
+      have := hb u hu
+      cases u with
+      | forSent v g => obtain ⟨h1, h2⟩ := svarPaaHenvisningen_utenVarsler v g p y; exact ⟨h1.trans hy.1, h2.trans hy.2⟩
+      | iTide v g => obtain ⟨h1, h2⟩ := svarPaaHenvisningen_utenVarsler v g p y; exact ⟨h1.trans hy.1, h2.trans hy.2⟩
+      | godtarOmVarselet v g paa => exact hy
+      | _ => exact this.elim
+    refine ⟨foldl_uendret fun u hu => ?_, hp.1, hp.2, fun hh => foldl_uendret fun u hu => ?_⟩
     · have := hb u hu; cases u <;> simp [Utsagn.omVarsel] at this <;> rfl
     · have := hb u hu
-      cases u <;> simp [Utsagn.omVarsel] at this <;> simp only [siPost]
-      all_goals exact svarPaaHenvisningen_uendret (by simp [hh])
-  · rw [steg_stengt hs]; exact ⟨rfl, fun _ => rfl⟩
+      cases u with
+      | forSent v g => exact svarPaaHenvisningen_uendret (by simp [hh])
+      | iTide v g => exact svarPaaHenvisningen_uendret (by simp [hh])
+      | godtarOmVarselet v g paa => rfl
+      | _ => exact this.elim
+  · rw [steg_stengt hs]; exact ⟨rfl, rfl, rfl, fun _ => rfl⟩
 
 /-- E4, F2: Et utsagn om varselet for én post endrer ikke det byggherren har sagt om varselet for en annen. En
 post de ikke har svart for ennå, kan bare bli uavklart. -/
-theorem E4_per_post (v : Varsel) (p : Post) (st : Varselstilling) (us : List (Utsagn V))
-    (h : ∀ u ∈ us, ∀ g, u = .forSent v g ∨ u = .iTide v g ∨ u = .godtarInnsigelsen v g → g.omfatter p = false) :
-    us.foldl (siVarsel fasit v p) st = st ∨
-      (st = .ikkeNevnt ∧ us.foldl (siVarsel fasit v p) st = .uavklart) := by
+theorem E4_per_post (A : Oppslag V) (v : Varsel) (p : Post) (st : Varselstilling) (us : List (Utsagn V))
+    (h : ∀ u ∈ us, ∀ g, (u = .forSent v g ∨ u = .iTide v g ∨ ∃ paa, u = .godtarOmVarselet v g paa) → g.omfatter p = false) :
+    us.foldl (siVarsel fasit A v p) st = st ∨
+      (st = .ikkeNevnt ∧ us.foldl (siVarsel fasit A v p) st = .uavklart) := by
   refine foldl_bevarer (fun st' => st' = st ∨ (st = .ikkeNevnt ∧ st' = .uavklart)) (.inl rfl) fun y u hu hy => ?_
   cases u with
   | forSent w g =>
     by_cases hw : w = v
     · subst hw
       have := h _ hu g (.inl rfl)
-      simp only [siVarsel, if_true, this]
+      simp only [siVarsel, if_true, rammer, this, Bool.false_and]
       rcases hy with rfl | ⟨rfl, rfl⟩
       · cases y <;> simp [fasit]
       · simp [fasit]
@@ -188,10 +217,10 @@ theorem E4_per_post (v : Varsel) (p : Post) (st : Varselstilling) (us : List (Ut
     by_cases hw : w = v
     · subst hw; have := h _ hu g (.inr (.inl rfl)); simpa [siVarsel, this] using hy
     · simpa [siVarsel, hw] using hy
-  | godtarInnsigelsen w g =>
+  | godtarOmVarselet w g paa =>
     by_cases hw : w = v
-    · subst hw; have := h _ hu g (.inr (.inr rfl)); simpa [siVarsel, this] using hy
-    · simpa [siVarsel, hw] using hy
+    · subst hw; have := h _ hu g (.inr (.inr ⟨paa, rfl⟩)); cases paa <;> simpa [siVarsel, this] using hy
+    · cases paa <;> simpa [siVarsel, hw] using hy
   | _ => exact hy
 
 /-! ## E6: En part endrer ikke det den andre har sagt -/
@@ -264,57 +293,107 @@ theorem E6_byggherren (s : Sak V) (b : Brev V) (hb : b.avsender = .bh) (p : Post
     | _ => simp [Utsagn.part] at hpart
   · rw [steg_stengt hs]; exact .inl ⟨rfl, id⟩
 
-/-- E6: Et brev fra totalentreprenøren endrer verken det siste svaret fra byggherren, om varselet kom for sent,
-eller om forholdet er godkjent uten at påberopelsen er ny. En åpen innsigelse kan de bare godta. -/
+/-- E6: Etter et brev fra totalentreprenøren er det siste svaret fra byggherren og det de har sagt om varselet, det samme
+som før. Unntakene er at de godtar en åpen innsigelse, og at de godtar noe byggherren selv har registrert og ikke gått
+fra. -/
 theorem E6_totalentreprenoeren (s : Sak V) (b : Brev V) (hb : b.avsender = .te) (p : Post) (v : Varsel) :
     let K := s.kjerne
     let K' := (steg fasit s (.brev b)).kjerne
-    (K'.post p).sisteSvar = (K.post p).sisteSvar ∧
-      (K'.varsel v p = K.varsel v p ∨ (K.varsel v p = .aapen ∧ K'.varsel v p = .godtatt)) := by
+    let A := oppslag fasit s.dok s.brevene
+    ((K'.post p).sisteSvar = (K.post p).sisteSvar ∨ ∃ d n k sv, (K'.post p).sisteSvar = some (n, k, sv) ∧ A.svar d p = some sv) ∧
+      (K'.varsel v p = K.varsel v p ∨ (K.varsel v p = .aapen ∧ K'.varsel v p = .godtatt) ∨
+        ∃ d t, A.omVarselet d v p = some t ∧ K'.varsel v p = if t then .godtatt else .iTide) := by
   by_cases hs : s.stengt = none
   · simp only [steg_aapen hs]
     constructor
-    · refine foldl_bevarer (fun y : PostTilstand V => y.sisteSvar = (s.kjerne.post p).sisteSvar) rfl
+    · refine foldl_bevarer (fun y : PostTilstand V => y.sisteSvar = (s.kjerne.post p).sisteSvar ∨
+        ∃ d n k sv, y.sisteSvar = some (n, k, sv) ∧ (oppslag fasit s.dok s.brevene).svar d p = some sv) (.inl rfl)
         fun y u hu hy => ?_
       have hpart := (mem_egne.1 hu).2
       rw [hb] at hpart
-      rw [← hy]
       cases u with
-      | godtar q paa t =>
+      | godtar q t =>
         simp only [siPost]
         split
-        · cases paa with
-          | none => simp only; split <;> simp [fasit]
-          | some d => simp [oppslag, fasit]
-        · rfl
+        · split <;> simpa [fasit] using hy
+        · exact hy
+      | godtarRegistrert q d k t =>
+        simp only [siPost]
+        split
+        · split
+          · rename_i sv hsv; exact .inr ⟨d, b.nr, k, sv, rfl, hsv⟩
+          · exact hy
+        · exact hy
       | viserTil q vs =>
         simp only [siPost]
         split
-        · split <;> simp [fasit]
-        · rfl
-      | krever => simp only [siPost]; split <;> rfl
-      | trekker => simp only [siPost]; split <;> rfl
-      | trekkerPaaberopelsen => rfl
+        · split <;> simpa [fasit] using hy
+        · exact hy
+      | krever => simp only [siPost]; split <;> exact hy
+      | trekker => simp only [siPost]; split <;> exact hy
+      | trekkerPaaberopelsen => exact hy
       | svarer => simp [Utsagn.part] at hpart
       | forSent => simp [Utsagn.part] at hpart
       | iTide => simp [Utsagn.part] at hpart
-      | _ => rfl
-    · refine foldl_bevarer (fun y => y = s.kjerne.varsel v p ∨ (s.kjerne.varsel v p = .aapen ∧ y = .godtatt))
+      | _ => exact hy
+    · refine foldl_bevarer (fun y => y = s.kjerne.varsel v p ∨ (s.kjerne.varsel v p = .aapen ∧ y = .godtatt) ∨
+        ∃ d t, (oppslag fasit s.dok s.brevene).omVarselet d v p = some t ∧ y = if t then .godtatt else .iTide)
         (.inl rfl) fun y u hu hy => ?_
       have hpart := (mem_egne.1 hu).2
       rw [hb] at hpart
       cases u with
-      | godtarInnsigelsen w g =>
-        simp only [siVarsel]
-        split
-        · rename_i h; rcases hy with hy | ⟨_, hy⟩
-          · exact .inr ⟨hy ▸ h.2.2, rfl⟩
-          · rw [hy] at h; simp at h
-        · exact hy
+      | godtarOmVarselet w g paa =>
+        cases paa with
+        | none =>
+          simp only [siVarsel]
+          split
+          · rename_i h; rcases hy with hy | ⟨_, hy⟩ | ⟨d, t, _, hy⟩
+            · exact .inr (.inl ⟨hy ▸ h.2.2, rfl⟩)
+            · rw [hy] at h; simp at h
+            · rw [hy] at h; cases t <;> simp at h
+          · exact hy
+        | some d =>
+          simp only [siVarsel]
+          split
+          · split
+            · rename_i h; exact .inr (.inr ⟨d, true, h, rfl⟩)
+            · rename_i h; exact .inr (.inr ⟨d, false, h, rfl⟩)
+            · exact hy
+          · exact hy
       | forSent => simp [Utsagn.part] at hpart
       | iTide => simp [Utsagn.part] at hpart
       | _ => exact hy
-  · rw [steg_stengt hs]; exact ⟨rfl, .inl rfl⟩
+  · rw [steg_stengt hs]; exact ⟨.inl rfl, .inl rfl⟩
+
+/-! ## B: Begge parter kan svare på det den andre har registrert -/
+
+/-- Dokumentet `d` med nummeret `nr` er registrert, og avsenderen har ikke gått fra det de sier om `e`. -/
+theorem registrert_gjelder {α : Type} {dok brevene : List (Brev V)} {a : Part} {nr : BrevNr} {e : Emne}
+    {velg : Utsagn V → Option α} {d : Brev V} (hd : dok.find? (fun d => decide (d.nr = nr)) = some d) (ha : d.avsender = a) :
+    registrert fasit dok brevene a nr e velg = if gjelder fasit brevene d e then d.utsagn.findSome? velg else none := by
+  simp only [registrert, hd, ha, true_and]
+  rw [show fasit.svaretTarInnDokumentet = true from rfl]
+  simp
+
+/-- R7: Byggherren svarer på et registrert krav. Kravet og svaret går inn. -/
+theorem B_byggherren (s : Sak V) (hs : s.stengt = none) (p : Post) (d nr : BrevNr) (t : Tid) (sv : Svar V)
+    (k : Krav V) (hk : (oppslag fasit s.dok s.brevene).krav d p = some k) :
+    ((steg fasit s (.brev ⟨nr, .bh, t, [.svarer p (some d) sv]⟩)).kjerne.post p).stilling = .krevd d k (some sv) := by
+  simp [steg_aapen hs, stegBrev, siAlt, Brev.egne, Utsagn.part, siPost, hk, besvart]
+
+/-- Totalentreprenøren godtar et registrert svar. Svaret og godtakelsen går inn. -/
+theorem B_totalentreprenoeren (s : Sak V) (hs : s.stengt = none) (p : Post) (d nr : BrevNr) (t : Tid) (sv : Svar V)
+    (k : Krav V) (f : List (List Varsel)) (hk : (oppslag fasit s.dok s.brevene).svar d p = some sv) :
+    ((steg fasit s (.brev ⟨nr, .te, t, [.godtarRegistrert p d k f]⟩)).kjerne.post p).stilling = .godtatt nr k sv f := by
+  simp [steg_aapen hs, stegBrev, siAlt, Brev.egne, Utsagn.part, siPost, hk]
+
+/-- Det som har merket, kan den andre parten svare på eller godta. Unntaket er en innsigelse byggherren har gått fra i et
+nyere brev: Den har merket (R4), men gjelder ikke. -/
+theorem merket_kan_besvares {s : Sak V} {d : Dokument V} {u : Utsagn V} {e : Emne} (h : harMerket fasit s d u e = true)
+    (hu : u.erInnsigelse = false) : gjelder fasit s.brevene d.brev e = true := by
+  simp only [harMerket, fulgtOpp, hu, Bool.false_and, Bool.not_false, Bool.true_and, Bool.and_eq_true, Bool.not_eq_true',
+    Bool.or_eq_false_iff, show fasit.frafalletVirker = true from rfl] at h
+  simp [gjelder, fasit, h.1.1.2.1.2, h.1.1.2.2]
 
 /-- S15 A: Et kort brev der totalentreprenøren viser til andre varsler, endrer ikke utfallet for noen post. Det gjør
 først svaret fra byggherren. -/
@@ -339,17 +418,11 @@ theorem kort_brev_venter [DecidableEq V] (s : Sak V) (b : Brev V)
     simp only [utfall, medStilling, h1, h2, h3, h4]
   · rw [steg_stengt hs]
 
-/-- R7: Svarer byggherren på et registrert krav totalentreprenøren ikke har gått fra, går kravet og svaret inn. -/
-theorem svaret_tar_inn_kravet (s : Sak V) (hs : s.stengt = none) (p : Post) (d nr : BrevNr) (t : Tid) (sv : Svar V)
-    (k : Krav V) (hk : (oppslag fasit s.dok s.brevene).krav d p = some k) :
-    ((steg fasit s (.brev ⟨nr, .bh, t, [.svarer p (some d) sv]⟩)).kjerne.post p).stilling = .krevd d k (some sv) := by
-  simp [steg_aapen hs, stegBrev, siAlt, Brev.egne, Utsagn.part, siPost, hk, besvart]
-
 /-! ## Et trukket krav kommer aldri tilbake av seg selv -/
 
 /-- Totalentreprenøren tar opp igjen posten i et brev: krever den eller godtar et svar. -/
 def tarOpp (p : Post) : Utsagn V → Prop
-  | .krever q _ | .godtar q _ _ => q = p
+  | .krever q _ | .godtar q _ | .godtarRegistrert q _ _ _ => q = p
   | _ => False
 
 /-- Hendelsen er totalentreprenørens brev som tar opp igjen posten, eller byggherrens svar på et nytt krav
@@ -375,7 +448,8 @@ theorem trukket_steg (s : Sak V) (h : Hendelse V) (p : Post) (ht : (s.kjerne.pos
       have h1 := hh.1 u hu
       cases u with
       | krever q k => simpa [siPost, show q ≠ p from h1] using hy
-      | godtar q paa t => simpa [siPost, show q ≠ p from h1] using hy
+      | godtar q t => simpa [siPost, show q ≠ p from h1] using hy
+      | godtarRegistrert q d k t => simpa [siPost, show q ≠ p from h1] using hy
       | trekker q =>
         simp only [siPost]
         split
@@ -418,15 +492,16 @@ theorem trukket_staar (p : Post) : ∀ (h : List (Hendelse V)) (s : Sak V),
 /-- Et krav fra før trekket kan aldri besvares, heller ikke når det registreres etterpå. -/
 theorem eldre_enn_trekket (s : Sak V) (p : Post) (b d : Brev V) (nr : BrevNr) (hb : b ∈ s.brevene)
     (hte : b.avsender = .te) (hu : ∃ u ∈ b.utsagn, u = .trekker p ∨ u = .trekkerPaaberopelsen)
-    (hd : finnDok s.dok nr .te = some d) (ha : d.avsender = .te) (ht : d.tid ≤ b.tid) :
+    (hd : s.dok.find? (fun d => decide (d.nr = nr)) = some d) (ha : d.avsender = .te) (ht : d.tid ≤ b.tid) :
     (oppslag fasit s.dok s.brevene).krav nr p = none := by
-  have : sagtNyere s.brevene d (avgjoerKravet p) = true := by
+  have : sagtNyere true s.brevene d (.post p) = true := by
     unfold sagtNyere
     rw [List.any_eq_true]
     obtain ⟨u, hu, hu'⟩ := hu
     refine ⟨b, hb, ?_⟩
-    simp only [Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true]
-    exact ⟨⟨hte.trans ha.symm, ht⟩, u, hu, by rcases hu' with rfl | rfl <;> simp [avgjoerKravet]⟩
-  simp [oppslag, registrertKrav, hd, this, fasit]
+    simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true]
+    exact ⟨⟨hte.trans ha.symm, ht⟩, u, hu, by rcases hu' with rfl | rfl <;> simp [Utsagn.omhandler]⟩
+  have h2 : gjelder fasit s.brevene d (.post p) = false := by simp [gjelder, fasit, this]
+  simp only [oppslag, registrert_gjelder hd ha, h2]; rfl
 
 end Streng

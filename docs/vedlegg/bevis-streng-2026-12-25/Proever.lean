@@ -27,12 +27,15 @@ example : fristen (kjoer { papirordrenVirker := false } (papirordre true)) D1 = 
 def etterOrdren := dager ++ [.ordre false [(D1, 14)], bhBrev 4 (d 1101) [svar D1 7]]
 example : avklart' { ordrenStenger := false } etterOrdren D1 = none ∧ avklart' fasit etterOrdren D1 = some 14 := by decide
 
--- svaret_tar_inn_kravet: BH kan ikke svare på det registrerte kravet.
-example : st' { svaretTarInnKravet := false } svarPaaEldre P1 = st' fasit eldreKrav P1 := by decide
+-- B: Ingen av partene kan svare på det den andre har registrert.
+example : st' { svaretTarInnDokumentet := false } svarPaaEldre P1 = st' fasit eldreKrav P1 ∧
+    avklart' { svaretTarInnDokumentet := false } ePostGodtatt P1 = none := by decide
 
 -- eldre_enn_trekket og trukket_staar: Et krav fra før trekket kommer tilbake når BH svarer på det.
-def utenGjeldende : Regler := { bareGjeldendeKravBesvares := false }
+def utenGjeldende : Regler := { bareDetSomGjelder := false }
 example : st' utenGjeldende (klokka 1000) P1 = .krevd 3 ⟨.sum 300000, []⟩ (some (sv 300000)) := by decide
+-- E6: TE godtar en innsigelse BH har gått fra i et nyere brev, og kravet på 500 000 kr er tapt.
+example : (U' utenGjeldende (gaattFra false) P1).sammenfall = some .tapt := by decide
 -- trukket_staar: Et trukket krav kommer tilbake når BH svarer.
 example : (st' { trukketStaar := false } frafalt P1).kravet.isSome ∧ (st' fasit frafalt P1).kravet = none := by decide
 -- trukket_staar, F1: Kravet på 100 000 kr kommer tilbake i summen når påberopelsen sendes på nytt.
@@ -69,8 +72,8 @@ example : st' { bareEgneUtsagn := false } feilPart P1 = .trukket 1 ⟨.sum 50000
 example : merkerI { merket := false } ePostSvar = [] := by decide
 -- E2, 8049937908 punkt 3: Innsigelsen fra 6.10 får ikke merket når BH sa «i tide» 12.10.
 example : merkerI { innsigelseAlltidMerket := false } eksempel2 = [] := by decide
--- S5: Det eldre kravet på P1 får ikke merket i den avsluttede saken.
-example : merkerI { trekkSkjulerIkkeKravet := false } avsluttet = [(5, .post P2)] := by decide
+-- N5: En e-post som ikke sier hva grunnen er, flytter datoen.
+example : (U' { grunnenMaaSies := false } henvistUtenGrunn P1).aapne = [] := by decide
 -- E8_alene: BH kan ikke ta bort merket ved å frafalle innsigelsen.
 example : merkerI { frafalletVirker := false } frafaller = [(3, .varsel v1 P1)] := by decide
 

@@ -7,36 +7,43 @@ Forløpene viser hva hver part ser, og hva de taper på regelen. TE er totalentr
 namespace Streng.Forloep
 open Eksempler
 
-/-! ## H1: Alt er sagt på e-post før saken kommer inn i løsningen (spørsmål 24) -/
+/-! ## H1: Alt er sagt på e-post før saken kommer inn i løsningen (S24 A) -/
 
+-- Eksempelet i spørsmål 24: krav 500 000 kr 3.10, 400 000 kr godkjent 12.10 og godtatt 14.10.
+def tre := [teDok 1 (d 1003) [paaberop, krev P1 500000], bhDok 2 (d 1012) [ja, svar P1 400000], teDok 3 (d 1014) [godta P1]]
+example : st tre P1 = .ikkeKrevd ∧ sum tre = 0 ∧ merkede tre = [1, 2, 3] := by decide
+-- Ett brev fra TE er nok til 400 000 kr, godtatt, uten merker. Det godtar det BH har registrert om forholdet og kravet.
+def treOgEtt := tre ++ [teBrev 4 (d 1101) [.godtarOmForholdet (some 2), godtaDok P1 2 500000]]
+example : st treOgEtt P1 = .godtatt 4 ⟨.sum 500000, []⟩ (sv 400000) [[]] ∧ sum treOgEtt = 400000 ∧ merker treOgEtt = [] := by decide
+-- Ett brev fra BH er nok til at saken viser kravet og svaret. Er svaret likt kravet, er beløpet med i summen.
+example : st (tre ++ [bhBrev 4 (d 1101) [.svarerForholdet (some 1) .godkjent, svarPaa P1 1 400000]]) P1 =
+    .krevd 1 ⟨.sum 500000, []⟩ (some (sv 400000)) := by decide
+
+-- En lengre brevveksling: to krav, en innsigelse BH siden gikk fra, og en godtakelse.
 def ePoster := [teDok 1 (d 1003) [paaberop, krev P1 500000 [v1]], bhDok 2 (d 1005) [forSentFor v1 P1],
-  teDok 3 (d 1008) [krev P1 450000 [v1]], bhDok 4 (d 1012) [ja, iTide v1, svar P1 400000], teDok 5 (d 1014) [godta P1]]
--- Løsningen viser ikke noe krav, og alle dokumentene har merket.
+  teDok 3 (d 1008) [krev P1 450000 [v1]], bhDok 4 (d 1012) [ja, .iTide v1 (.bare [P1]), svar P1 400000], teDok 5 (d 1014) [godta P1]]
 example : st ePoster P1 = .ikkeKrevd ∧ sum ePoster = 0 ∧ merkede ePoster = [1, 2, 3, 4, 5] := by decide
--- Tre brev viser det samme som e-postene. Det BH har sagt om varselet, har fortsatt merket når brevet ikke nevner det.
-def ePosterOgBrev := ePoster ++ [teBrev 6 (d 1101) [paaberop, krev P1 450000 [v1]], bhBrev 7 (d 1103) [ja, svar P1 400000],
-  teBrev 8 (d 1104) [godta P1]]
-example : kort ePosterOgBrev P1 = (kr 400000, some 400000) ∧ merkede ePosterOgBrev = [2, 4] := by decide
--- To brev er nok når TE krever beløpet de har godtatt (24 A).
-def toBrev := ePoster ++ [teBrev 6 (d 1101) [paaberop, krev P1 400000 [v1]], bhBrev 7 (d 1103) [ja, iTide v1, svar P1 400000]]
-example : kort toBrev P1 = (kr 400000, some 400000) ∧ merker toBrev = [] := by decide
--- BH kan også svare rett på det registrerte kravet. Da er det nok med ett brev, og TE har ikke sendt noe.
-def ettBrev := ePoster ++ [bhBrev 6 (d 1103) [.svarerForholdet (some 1) .godkjent, iTide v1, svarPaa P1 3 450000]]
-example : kort ettBrev P1 = (kr 450000, some 450000) := by decide
+-- Ett brev fra TE viser det samme som e-postene. BHs innsigelse fra 5.10 beholder merket til BH selv tar det bort.
+def ettBrevTe := ePoster ++ [teBrev 6 (d 1101) [.godtarOmForholdet (some 4), .godtarOmVarselet v1 .alle (some 4),
+  godtaDok P1 4 450000 [v1]]]
+example : kort ettBrevTe P1 = (kr 400000, some 400000) ∧ merker ettBrevTe = [(2, .varsel v1 P1)] := by decide
+-- Godtar TE bare beløpet, og ikke det BH sa om varselet, er summen den samme, og merkene viser det BH har sagt.
+example : let h := ePoster ++ [teBrev 6 (d 1101) [.godtarOmForholdet (some 4), godtaDok P1 4 450000 [v1]]]
+    sum h = 400000 ∧ merkede h = [2, 4] := by decide
+-- TE kan også velge innsigelsen fra 5.10 i stedet for det BH sa 12.10. Datoene mellom dokumentene leses ikke (V2).
+example : (Uf (ePoster ++ [teBrev 6 (d 1101) [.godtarOmVarselet v1 .alle (some 2), godtaDok P1 4 450000 [v1]]]) P1).sammenfall =
+    some .tapt := by decide
 
 /-! ## H2: En part som aldri sender brevet -/
 
--- BH registrerer at de godkjenner 400 000 kr, og sender ikke noe brev. TE kan ikke godta, og summen er 0 kr.
-def taus := ePostSvar ++ [teBrev 3 (d 1020) [godta P1]]
-example : st taus P1 = .krevd 1 ⟨.sum 500000, []⟩ none ∧ sum taus = 0 ∧ merkede taus = [2] := by decide
--- Kunne TE godta det registrerte svaret, ble det sammenfall. Summen er fortsatt 0 kr til BH svarer på forholdet.
-def R' : Regler := { registrertSvarKanGodtas := true }
-def tausOgGodtatt := ePostSvar ++ [teBrev 3 (d 1020) [.godtar P1 (some 2) [[]]]]
-example : (utfall R' (kjoer R' tausOgGodtatt).kjerne P1).sammenfall = kr 400000 ∧
-    (utfall R' (kjoer R' tausOgGodtatt).kjerne P1).avklart R' = none ∧ merkerI R' tausOgGodtatt = [(2, .forholdet)] ∧
-    (Uf tausOgGodtatt P1).sammenfall = none := by decide
+-- BH registrerer at de godkjenner 400 000 kr, og sender ikke noe brev. TE venter ikke på BH.
+def ePostGodtatt := ePostSvar ++ [teBrev 3 (d 1020) [.godtarOmForholdet (some 2), godtaDok P1 2 500000]]
+example : sum ePostGodtatt = 400000 ∧ merker ePostGodtatt = [] := by decide
+-- Uten B, som før 8061262138, er kravet ubesvart så lenge BH ikke sender brevet.
+def utenB : Regler := { svaretTarInnDokumentet := false }
+example : (utfall utenB (kjoer utenB ePostGodtatt).kjerne P1).stilling = .krevd 1 ⟨.sum 500000, []⟩ none := by decide
 
--- TE trekker kravet på e-post og sender ikke noe brev. De 500 000 kr står i summen med merket.
+-- TE trekker kravet på e-post og sender ikke noe brev. De 500 000 kr står i summen med merket. BH har ikke noe å svare på.
 def trekkPaaEPost := [teBrev 1 (d 1003) [paaberop, krev P1 500000], bhBrev 2 (d 1012) [ja, svar P1 500000],
   teDok 3 (d 1101) [.trekker P1]]
 example : sum trekkPaaEPost = 500000 ∧ merker trekkPaaEPost = [(3, .post P1)] := by decide
@@ -78,12 +85,16 @@ example : st ordreFoer P2 = .ikkeKrevd ∧ st ordreEtter P2 = .krevd 3 ⟨.sum 8
 def merketEtterOrdren := eldreInnsigelse ++ [.ordre false [], bhBrev 4 (d 1101) [.frafaller 3 .alle]]
 example : merker merketEtterOrdren = [(3, .varsel v1 P1)] := by decide
 
-/-! ## H6: BH velger hvilket krav de svarer på -/
+/-! ## H6: Den andre parten velger hvilket dokument de svarer på -/
 
 -- TE krevde 500 000 kr i løsningen 3.10 og registrerer en e-post fra 4.10 med 300 000 kr. BH svarer på e-posten.
 def velger := [teBrev 1 (d 1003) [paaberop, krev P1 500000], teDok 2 (d 1004) [krev P1 300000],
   bhBrev 3 (d 1012) [ja, svarPaa P1 2 300000]]
 example : kort velger P1 = (kr 300000, some 300000) := by decide
+-- BH godkjente 400 000 kr på e-post 12.10 og bare 350 000 kr på e-post 16.10. Begge har merket, og TE godtar den første.
+-- Datoene mellom to dokumenter leses ikke (V2). Utfallet er 400 000 kr, og e-posten fra 16.10 har fortsatt merket.
+def toEPoster := ePostSvar ++ [bhDok 3 (d 1016) [svar P1 350000], teBrev 4 (d 1020) [.godtarOmForholdet (some 2), godtaDok P1 2 500000]]
+example : sum toEPoster = 400000 ∧ merker toEPoster = [(3, .post P1)] := by decide
 
 /-! ## H7: Klokkeslettet
 
@@ -95,31 +106,30 @@ def klokka (k : Nat) := [teBrev 1 (d 1003) [krev P1 500000], teBrev 2 (kl 1015 1
 example : st (klokka 1000) P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧
     st (klokka 1600) P1 = .krevd 3 ⟨.sum 300000, []⟩ (some (sv 300000)) := by decide
 
-/-! ## Spørsmål 24 B: Dokumentene før det første brevet leses etter datoen -/
+/-- Uten datoen i regelen: En part kan bare svare på det den andre har registrert, når den andre ikke har sendt noe brev om
+det samme. -/
+def utenDato : Regler := { datoenTeller := false }
+def stD (h : List H) (p : Post) : Stilling Nat := (utfall utenDato (kjoer utenDato h).kjerne p).stilling
+-- Da er kravet trukket uansett klokkeslett, og BH kan ikke velge i H6. En sak ført på e-post er som før.
+example : stD (klokka 1600) P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧ stD velger P1 = .krevd 1 ⟨.sum 500000, []⟩ none ∧
+    stD treOgEtt P1 = st treOgEtt P1 ∧ stD ePostGodtatt P1 = st ePostGodtatt P1 := by decide
+-- Prisen: BH kan ikke svare på det eldre kravet på 600 000 kr (R7) før TE sender et brev.
+example : stD svarPaaEldre P1 = st eldreKrav P1 := by decide
 
-def settInn (x : Brev Nat) : List (Brev Nat) → List (Brev Nat)
-  | [] => [x]
-  | y :: l => if x.tid < y.tid then x :: y :: l else y :: settInn x l
+/-! ## H8: Et dokument med flere poster
 
-/-- Dokumentene som er registrert før det første brevet, og resten av forløpet. -/
-def delt : List H → List (Brev Nat) × List H
-  | .dokument x :: h => let r := delt h; (x :: r.1, r.2)
-  | h => ([], h)
+BH svarer på P1 i en e-post som også krever P2. Kravet på P2 har fortsatt merket. -/
+def flerePoster := [teDok 1 (d 1004) [krev P1 600000, krev P2 80000], bhBrev 2 (d 1020) [svarPaa P1 1 450000]]
+example : merker flerePoster = [(1, .post P2)] := by decide
 
-/-- Til det første brevet er sendt, leses dokumentene som brev, etter datoen. Etterpå gjelder den strenge regelen. -/
-def kjoerB (h : List H) : Sak Nat :=
-  let r := delt h
-  kjoerFra fasit (kjoer fasit ((r.1.foldl (fun l x => settInn x l) []).map .brev)) r.2
-def kortB (h : List H) (p : Post) : Option (Resultat Nat) × Option Nat :=
-  let u := utfall fasit (kjoerB h).kjerne p; (u.sammenfall, u.avklart fasit)
+/-! ## H9: En innsigelse BH har gått fra
 
-example : kortB ePoster P1 = (kr 400000, some 400000) ∧ kortB ePoster.reverse P1 = (kr 400000, some 400000) := by decide
--- Prisen: Da betyr det igjen noe når dokumentet registreres. TE sender et brev om P2 før BH har registrert sitt svar.
-def tre := [teDok 1 (d 1003) [paaberop, krev P1 500000], bhDok 2 (d 1012) [ja, svar P1 400000], teDok 3 (d 1014) [godta P1]]
-def treOgP2 (bhFoerst : Bool) := if bhFoerst then tre ++ [teBrev 4 (d 1101) [krev P2 20000]]
-  else [tre[0], tre[2], teBrev 4 (d 1101) [krev P2 20000], tre[1]]
-example : kortB (treOgP2 true) P1 = (kr 400000, some 400000) ∧ kortB (treOgP2 false) P1 = (none, none) := by decide
--- Med 24 A er utfallet det samme.
-example : Uf (treOgP2 true) P1 = Uf (treOgP2 false) P1 := by decide
+BH sa «i tide» i et brev 12.10 og registrerer så en e-post fra 6.10 om at varselet kom for sent. Den har merket (R4), men TE
+kan ikke godta den, for BH har sagt noe nyere. -/
+def gaattFra (dokFoerst : Bool) := let a := bhDok 3 (d 1006) [forSentFor v1 P1]; let b := bhBrev 2 (d 1012) [ja, iTide v1, svar P1 500000]
+  [teBrev 1 (d 1003) [paaberop, krev P1 500000 [v1]]] ++ (if dokFoerst then [a, b] else [b, a]) ++
+    [teBrev 4 (d 1020) [.godtarOmVarselet v1 .alle (some 3)]]
+example : merker (gaattFra false) = [(3, .varsel v1 P1)] ∧ sum (gaattFra false) = 500000 ∧ merker (gaattFra true) = [] ∧
+    sum (gaattFra true) = 500000 := by decide
 
 end Streng.Forloep

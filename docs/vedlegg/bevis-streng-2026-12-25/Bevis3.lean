@@ -19,7 +19,7 @@ theorem Emne.i_alle (e : Emne) : e.i .alle = true := by cases e <;> rfl
 theorem frafalt_uten_merke {s : Sak V} {b : Brev V} {d : Dokument V} (hb : b ∈ s.brevene)
     (ha : b.avsender = d.brev.avsender) (hu : .frafaller d.brev.nr .alle ∈ b.utsagn) (u : Utsagn V) (e : Emne) :
     harMerket fasit s d u e = false := by
-  have : frafaltI s.brevene d.brev (e.i ·) = true := by
+  have : frafaltI s.brevene d.brev e = true := by
     simp only [frafaltI, List.any_eq_true, Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨b, hb, ha, _, hu, by simp [Emne.i_alle]⟩
   have h2 : fasit.frafalletVirker = true := rfl
@@ -293,7 +293,7 @@ theorem E8 [DecidableEq V] (s : Sak V) (hs : s.stengt = none) (ps : List Post)
         · exact hw.elim
     have hV : ∀ v ∈ alleVarsler s₁.kjerne ps, (stegBrev fasit s₁ (brevBh s₁ ps nr' t')).kjerne.varsel v p = .iTide := by
       intro v hv
-      refine foldl_til (f := siVarsel fasit v p) (fun _ => True) (· = .iTide) (godt p o) (.iTide v .alle)
+      refine foldl_til (f := siVarsel fasit (oppslag fasit s₁.dok s₁.brevene) v p) (fun _ => True) (· = .iTide) (godt p o) (.iTide v .alle)
         (fun _ _ _ _ => trivial) (fun y _ => by simp [siVarsel, Gjelder.omfatter]) ?_ trivial
         (mem_egne.2 ⟨?_, .inr rfl⟩) hg
       · intro y w hw h
@@ -335,7 +335,7 @@ theorem E8 [DecidableEq V] (s : Sak V) (hs : s.stengt = none) (ps : List Post)
 /-! ## `ps` finnes alltid -/
 
 def Utsagn.poster : Utsagn V → List Post
-  | .krever p _ | .svarer p _ _ => [p]
+  | .krever p _ | .svarer p _ _ | .godtarRegistrert p _ _ _ => [p]
   | _ => []
 
 theorem siPost_ikkeKrevd {A : Oppslag V} {nr : BrevNr} {p : Post}
@@ -348,13 +348,8 @@ theorem siPost_ikkeKrevd {A : Oppslag V} {nr : BrevNr} {p : Post}
   | trekker q => simp only [siPost]; split <;> simp [hx, Stilling.trekk]
   | trekkerPaaberopelsen => simp [siPost, hx, Stilling.trekk, fasit]
   | viserTil q vs => simp only [siPost, hx.1]; split <;> exact hx
-  | godtar q paa t =>
-    simp only [siPost, hx.1, hx.2]
-    split
-    · cases paa with
-      | none => exact hx
-      | some d => simp only; split <;> simp_all
-    · exact hx
+  | godtar q t => simp only [siPost, hx.1, hx.2]; split <;> exact hx
+  | godtarRegistrert q d k t => have : q ≠ p := fun h => hu (by simp [Utsagn.poster, h]); simpa [siPost, this] using hx
   | forSent v g => simpa [siPost, svarPaaHenvisningen, hx.1] using hx.2
   | iTide v g => simpa [siPost, svarPaaHenvisningen, hx.1] using hx.2
   | _ => exact hx
@@ -418,7 +413,7 @@ def kravbrev (a : Avtalt V) (ps : List Post) (vs : List Varsel) (nr : BrevNr) (t
 def svarbrev (a : Avtalt V) (ps : List Post) (nr : BrevNr) (t : Tid) : Brev V :=
   ⟨nr, .bh, t, [.svarerForholdet none .godkjent] ++ ps.map fun p => .svarer p none (a.svar p)⟩
 def godtakelsesbrev (a : Avtalt V) (ps : List Post) (nr : BrevNr) (t : Tid) : Brev V :=
-  ⟨nr, .te, t, [] ++ ps.map fun p => .godtar p none (a.tilfeller p)⟩
+  ⟨nr, .te, t, [] ++ ps.map fun p => .godtar p (a.tilfeller p)⟩
 
 /-- Er alt sagt utenfor løsningen, trenger partene høyst tre brev for at løsningen skal vise hva de er blitt stående
 ved: kravet, svaret og godtakelsen. Det gjelder uansett hvor mange dokumenter og poster det er. -/
@@ -447,5 +442,27 @@ theorem tre_brev (s : Sak V) (hs : s.stengt = none) (hk : s.kjerne = tomKjerne) 
     (by rintro x (rfl | ⟨h, _⟩)
         · simp [siPost]
         · simp [siPost, h]) h2 |>.2
+
+/-- Har byggherren registrert et svar for hver post, trenger totalentreprenøren bare ett brev for å godta dem alle. -/
+theorem ett_brev_fra_totalentreprenoeren (s : Sak V) (hs : s.stengt = none) (ps : List Post) (d : Post → BrevNr)
+    (a : Avtalt V) (hd : ∀ p ∈ ps, (oppslag fasit s.dok s.brevene).svar (d p) p = some (a.svar p)) (nr : BrevNr) (t : Tid)
+    (p : Post) (hp : p ∈ ps) :
+    ((steg fasit s (.brev ⟨nr, .te, t, [] ++ ps.map fun p => .godtarRegistrert p (d p) (a.krav p) (a.tilfeller p)⟩)).kjerne.post
+      p).stilling = .godtatt nr (a.krav p) (a.svar p) (a.tilfeller p) := by
+  rw [steg_aapen hs]
+  exact post_etter (A := fun _ => True) (B := fun x => x.stilling = .godtatt nr (a.krav p) (a.svar p) (a.tilfeller p))
+    _ _ rfl rfl hp (by intro u hu; simp at hu) (fun q hq x => by simp [siPost, hq])
+    (fun x _ => by simp [siPost, hd p hp]) trivial
+
+/-- Har totalentreprenøren registrert et krav for hver post, trenger byggherren bare ett brev for å svare på dem alle. -/
+theorem ett_brev_fra_byggherren (s : Sak V) (hs : s.stengt = none) (ps : List Post) (d : Post → BrevNr)
+    (a : Avtalt V) (hd : ∀ p ∈ ps, (oppslag fasit s.dok s.brevene).krav (d p) p = some (a.krav p)) (nr : BrevNr) (t : Tid)
+    (p : Post) (hp : p ∈ ps) :
+    ((steg fasit s (.brev ⟨nr, .bh, t, [] ++ ps.map fun p => .svarer p (some (d p)) (a.svar p)⟩)).kjerne.post p).stilling =
+      .krevd (d p) (a.krav p) (some (a.svar p)) := by
+  rw [steg_aapen hs]
+  exact post_etter (A := fun _ => True) (B := fun x => x.stilling = .krevd (d p) (a.krav p) (some (a.svar p)))
+    _ _ rfl rfl hp (by intro u hu; simp at hu) (fun q hq x => by simp [siPost, hq])
+    (fun x _ => by simp [siPost, hd p hp, besvart]) trivial
 
 end Streng

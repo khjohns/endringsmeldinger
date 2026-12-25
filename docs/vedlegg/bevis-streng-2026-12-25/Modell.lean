@@ -1,5 +1,5 @@
 /-
-Den strenge modellen (#3462, spørsmål 23 A). Definisjonene, uten bevis.
+Den strenge modellen (#3462, svar 23 A og 24 A). Definisjonene, uten bevis.
 
 Bare brev fra løsningen endrer utfallet. Et registrert dokument står ved siden av, med merket.
 
@@ -7,7 +7,8 @@ Kildene er forkortet slik:
   O            bestillingen av denne modellen
   R1–R11       reglene for hovedlinjen, kommentar 8049952802
   S1, S5, …    svarene 25.12: 1–8 (8059121703), 9–12 (8059754080), 13–16 (8060428089, 8060470111),
-               17–19 (8060698258) og 20–22 (8060887845)
+               17–19 (8060698258), 20–22 (8060887845) og 23–24 (8061040943)
+  B            begge parter kan svare på det den andre har registrert (8061262138)
   U-<nummer>   et svar fra 24.12, med nummeret på kommentaren
   A1–A9, C     funnene i 8059235193
   N1–N6        funnene i 8059365325
@@ -19,16 +20,19 @@ namespace Streng
 
 /-- Hvert felt er én regel. `Proever.lean` slår av én om gangen. -/
 structure Regler where
-  /-- O: et registrert dokument endrer ikke utfallet -/
+  /-- S23 A: et registrert dokument endrer ikke utfallet -/
   bareBrevVirker : Bool := true
   /-- S17 A: en endringsordre på papir virker som en utsendt -/
   papirordrenVirker : Bool := true
   /-- R5, R11: endringsordren stenger saken -/
   ordrenStenger : Bool := true
-  /-- R7, O: byggherrens svar på et registrert krav tar kravet inn -/
-  svaretTarInnKravet : Bool := true
-  /-- N1, V1: bare et registrert krav totalentreprenøren ikke har sagt noe nyere om, kan besvares -/
-  bareGjeldendeKravBesvares : Bool := true
+  /-- R7, B: svarer den andre parten på det registrerte eller godtar det, går begge deler inn -/
+  svaretTarInnDokumentet : Bool := true
+  /-- S1 A, B: bare det avsenderen ikke har sagt noe nyere om, kan besvares eller godtas -/
+  bareDetSomGjelder : Bool := true
+  /-- V1: «nyere» følger datoen og klokkeslettet. Slått av er det nok at avsenderen har sendt et brev om det samme, og
+  da leser utfallet ingen datoer. -/
+  datoenTeller : Bool := true
   /-- U-8037954883: et trukket krav er trukket, også når byggherren svarer -/
   trukketStaar : Bool := true
   /-- A7, F1: å trekke påberopelsen er også å trekke kravene -/
@@ -39,6 +43,8 @@ structure Regler where
   varseletPerPost : Bool := true
   /-- N2, T1: nevner byggherren bare noen kravposter, må de svare for de andre -/
   resterendeUavklart : Bool := true
+  /-- N5, VS-U139, U-8025553244 punkt 2: et varsel uten grunnen flytter ikke datoen, og byggherren må nevne postene -/
+  grunnenMaaSies : Bool := true
   /-- C, U-8025553244 punkt 1: innsigelsen rammer det som bygger på varselet -/
   bareDetSomBygger : Bool := true
   /-- R10: å godta er å godta et svar -/
@@ -55,12 +61,8 @@ structure Regler where
   merket : Bool := true
   /-- R4, S1: en innsigelse får merket også når byggherren har sagt noe nyere -/
   innsigelseAlltidMerket : Bool := true
-  /-- S5, F8: et krav får merket også når totalentreprenøren har trukket etterpå -/
-  trekkSkjulerIkkeKravet : Bool := true
   /-- R5: å frafalle det som står i dokumentet, tar bort merket -/
   frafalletVirker : Bool := true
-  /-- Spørsmål i README.md: totalentreprenøren kan godta et svar byggherren bare har registrert. Av i `fasit`. -/
-  registrertSvarKanGodtas : Bool := false
 
 def fasit : Regler := {}
 
@@ -95,10 +97,12 @@ def Punkt.foelge : Punkt → Foelge
   | .p33_6_1 | .p34_1_3 | .p34_3_3 => .begrenset
   | .p34_4 => .merknad
 
-/-- Et varsel gjelder én ting etter én bestemmelse. To grunner er to varsler (U-8025553244 punkt 6). -/
+/-- Et varsel gjelder én ting etter én bestemmelse. To grunner er to varsler (U-8025553244 punkt 6). `grunn` er at det
+framgår hva grunnen er (N5). -/
 structure Varsel where
   nr : Nat
   punkt : Punkt
+  grunn : Bool
 deriving DecidableEq, Repr
 
 /-- `V` er kroner eller dager. En oppgjørsform er ikke et beløp (A8). -/
@@ -135,17 +139,20 @@ inductive Utsagn (V : Type)
   -- totalentreprenøren
   | krever (p : Post) (k : Krav V)
   | trekker (p : Post)
-  /-- godtar det siste svaret, med beløpene for de tilfellene som er nevnt (R10). `paa` er et registrert svar,
-  og virker bare med `registrertSvarKanGodtas`. -/
-  | godtar (p : Post) (paa : Option BrevNr) (tilfeller : List (List Varsel))
-  | godtarInnsigelsen (v : Varsel) (g : Gjelder)
+  /-- godtar det siste svaret i brevene, med beløpene for de tilfellene som er nevnt (R10) -/
+  | godtar (p : Post) (tilfeller : List (List Varsel))
+  /-- godtar svaret i det registrerte dokumentet, og sier hvilket krav det gjelder (B) -/
+  | godtarRegistrert (p : Post) (dok : BrevNr) (k : Krav V) (tilfeller : List (List Varsel))
+  /-- godtar innsigelsen som står, eller det byggherren sier om varselet i det registrerte dokumentet `paa` (B) -/
+  | godtarOmVarselet (v : Varsel) (g : Gjelder) (paa : Option BrevNr)
   /-- et kort brev om at posten bygger på disse varslene (S15 A) -/
   | viserTil (p : Post) (varsler : List Varsel)
   /-- et varsel, som er en opplysning (R9) -/
   | varsler (v : Varsel)
   | paaberoper (varsler : List Varsel)
   | trekkerPaaberopelsen
-  | godtarAvslaget
+  /-- godtar avslaget som står, eller det byggherren sier om forholdet i det registrerte dokumentet `paa` (B) -/
+  | godtarOmForholdet (paa : Option BrevNr)
   -- byggherren
   /-- svarer på kravet som står, eller på det registrerte kravet `paa` (R7) -/
   | svarer (p : Post) (paa : Option BrevNr) (sv : Svar V)
@@ -242,80 +249,81 @@ variable {V : Type}
 def tomKjerne : Kjerne V := ⟨fun _ => {}, {}, fun _ _ => .ikkeNevnt⟩
 def tom : Sak V := ⟨tomKjerne, [], [], none, []⟩
 
-/-! ## Det motparten kan svare på i et registrert dokument -/
+/-! ## Det et utsagn handler om -/
+
+inductive Emne | forholdet | post (p : Post) | varsel (v : Varsel) (p : Post)
+deriving DecidableEq, Repr
+
+def Utsagn.omhandler : Utsagn V → Emne → Bool
+  | .krever q _, .post p | .trekker q, .post p | .godtar q _, .post p | .godtarRegistrert q _ _ _, .post p
+  | .svarer q _ _, .post p => decide (q = p)
+  | .trekkerPaaberopelsen, .post _ => true
+  | .godtarOmVarselet w g _, .varsel v p | .forSent w g, .varsel v p | .iTide w g, .varsel v p =>
+    decide (w = v) && g.omfatter p
+  | .paaberoper _, .forholdet | .trekkerPaaberopelsen, .forholdet | .godtarOmForholdet _, .forholdet
+  | .svarerForholdet _ _, .forholdet => true
+  | _, _ => false
+
+def Emne.i (g : Gjelder) : Emne → Bool
+  | .forholdet => true
+  | .post p | .varsel _ p => g.omfatter p
+
+/-! ## Det den andre parten kan svare på eller godta i et registrert dokument (B) -/
 
 def Brev.egne (R : Regler) (b : Brev V) : List (Utsagn V) :=
   b.utsagn.filter fun u => !R.bareEgneUtsagn || u.part = none || u.part = some b.avsender
 
-/-- Avsenderen har sagt noe nyere som `f` gjelder, i et brev. I samme minutt går brevet foran. -/
-def sagtNyere (brevene : List (Brev V)) (d : Brev V) (f : Utsagn V → Bool) : Bool :=
-  brevene.any fun b => decide (b.avsender = d.avsender) && decide (d.tid ≤ b.tid) && b.utsagn.any f
+/-- Avsenderen av dokumentet har sagt noe nyere om `e` i et brev. I samme minutt går brevet foran. Uten `dato` er det nok
+at de har sagt noe om det i et brev. -/
+def sagtNyere (dato : Bool) (brevene : List (Brev V)) (d : Brev V) (e : Emne) : Bool :=
+  brevene.any fun b => decide (b.avsender = d.avsender) && (!dato || decide (d.tid ≤ b.tid)) && b.utsagn.any (·.omhandler e)
 
-def frafaltI (brevene : List (Brev V)) (d : Brev V) (g : Gjelder → Bool) : Bool :=
+def frafaltI (brevene : List (Brev V)) (d : Brev V) (e : Emne) : Bool :=
   brevene.any fun b => decide (b.avsender = d.avsender) && b.utsagn.any fun
-    | .frafaller nr g' => decide (nr = d.nr) && g g'
+    | .frafaller nr g => decide (nr = d.nr) && e.i g
     | _ => false
 
-/-- Totalentreprenøren sier hva de krever for posten nå. -/
-def avgjoerKravet (p : Post) : Utsagn V → Bool
-  | .krever q _ | .trekker q | .godtar q _ _ => decide (q = p)
-  | .trekkerPaaberopelsen => true
-  | _ => false
+/-- Avsenderen har ikke gått fra det dokumentet sier om `e`. Regelen er den samme for begge parter. -/
+def gjelder (R : Regler) (brevene : List (Brev V)) (d : Brev V) (e : Emne) : Bool :=
+  !R.bareDetSomGjelder || (!sagtNyere R.datoenTeller brevene d e && !frafaltI brevene d e)
 
-def avgjoerPaaberopelsen : Utsagn V → Bool
-  | .paaberoper _ | .trekkerPaaberopelsen | .godtarAvslaget => true
-  | _ => false
-
-def finnDok (dok : List (Brev V)) (nr : BrevNr) (a : Part) : Option (Brev V) :=
+/-- Det `velg` finner i dokumentet `nr` fra `a`, når det fortsatt gjelder. -/
+def registrert {α : Type} (R : Regler) (dok brevene : List (Brev V)) (a : Part) (nr : BrevNr) (e : Emne)
+    (velg : Utsagn V → Option α) : Option α :=
   match dok.find? (fun d => decide (d.nr = nr)) with
-  | some d => if d.avsender = a then some d else none
+  | some d => if d.avsender = a ∧ gjelder R brevene d e ∧ R.svaretTarInnDokumentet then d.utsagn.findSome? velg else none
   | none => none
 
-/-- Det registrerte kravet `nr` for posten, når byggherren kan svare på det (R7, V1). -/
-def registrertKrav (R : Regler) (dok brevene : List (Brev V)) (nr : BrevNr) (p : Post) : Option (Krav V) :=
-  match finnDok dok nr .te with
-  | some d =>
-    if R.bareGjeldendeKravBesvares &&
-        (sagtNyere brevene d (avgjoerKravet p) || frafaltI brevene d (·.omfatter p)) then none
-    else d.utsagn.findSome? fun
-      | .krever q k => if q = p then some k else none
-      | _ => none
-  | none => none
-
-def registrertPaaberopelse (R : Regler) (dok brevene : List (Brev V)) (nr : BrevNr) :
-    Option (List Varsel) :=
-  match finnDok dok nr .te with
-  | some d =>
-    if R.bareGjeldendeKravBesvares &&
-        (sagtNyere brevene d avgjoerPaaberopelsen || frafaltI brevene d (fun _ => true)) then none
-    else d.utsagn.findSome? fun
-      | .paaberoper vs => some vs
-      | _ => none
-  | none => none
-
-def avgjoerSvaret (p : Post) : Utsagn V → Bool
-  | .svarer q _ _ => decide (q = p)
-  | _ => false
-
-def registrertSvar (dok brevene : List (Brev V)) (nr : BrevNr) (p : Post) : Option (Svar V) :=
-  match finnDok dok nr .bh with
-  | some d =>
-    if sagtNyere brevene d (avgjoerSvaret p) || frafaltI brevene d (·.omfatter p) then none
-    else d.utsagn.findSome? fun
-      | .svarer q _ sv => if q = p then some sv else none
-      | _ => none
-  | none => none
-
-/-- Det et brev kan vise til i de registrerte dokumentene. -/
+/-- Det et brev kan svare på eller godta i de registrerte dokumentene. -/
 structure Oppslag (V : Type) where
+  -- det byggherren kan svare på
   krav : BrevNr → Post → Option (Krav V)
   paaberopelse : BrevNr → Option (List Varsel)
+  -- det totalentreprenøren kan godta
   svar : BrevNr → Post → Option (Svar V)
+  omForholdet : BrevNr → Option OmForholdet
+  /-- `true` er at varselet kom for sent -/
+  omVarselet : BrevNr → Varsel → Post → Option Bool
+
+/-- Postene en innsigelse rammer. Framgår ikke grunnen av varselet, må byggherren nevne dem (U-8025553244 punkt 2). -/
+def rammer (R : Regler) (v : Varsel) (g : Gjelder) (p : Post) : Bool :=
+  g.omfatter p && (v.grunn || !R.grunnenMaaSies || decide (g ≠ .alle))
+
+def velgKrav (p : Post) : Utsagn V → Option (Krav V) | .krever q k => if q = p then some k else none | _ => none
+def velgPaaberopelse : Utsagn V → Option (List Varsel) | .paaberoper vs => some vs | _ => none
+def velgSvar (p : Post) : Utsagn V → Option (Svar V) | .svarer q _ sv => if q = p then some sv else none | _ => none
+def velgOmForholdet : Utsagn V → Option OmForholdet | .svarerForholdet _ sv => some sv | _ => none
+def velgOmVarselet (R : Regler) (v : Varsel) (p : Post) : Utsagn V → Option Bool
+  | .forSent w g => if w = v ∧ rammer R v g p then some true else none
+  | .iTide w g => if w = v ∧ g.omfatter p then some false else none
+  | _ => none
 
 def oppslag (R : Regler) (dok brevene : List (Brev V)) : Oppslag V where
-  krav nr p := if R.svaretTarInnKravet then registrertKrav R dok brevene nr p else none
-  paaberopelse nr := if R.svaretTarInnKravet then registrertPaaberopelse R dok brevene nr else none
-  svar nr p := if R.registrertSvarKanGodtas then registrertSvar dok brevene nr p else none
+  krav nr p := registrert R dok brevene .te nr (.post p) (velgKrav p)
+  paaberopelse nr := registrert R dok brevene .te nr .forholdet velgPaaberopelse
+  svar nr p := registrert R dok brevene .bh nr (.post p) (velgSvar p)
+  omForholdet nr := registrert R dok brevene .bh nr .forholdet velgOmForholdet
+  omVarselet nr v p := registrert R dok brevene .bh nr (.varsel v p) (velgOmVarselet R v p)
 
 /-! ## Ett utsagn i et brev -/
 
@@ -358,18 +366,19 @@ def siPost (R : Regler) (A : Oppslag V) (nr : BrevNr) (p : Post) (x : PostTilsta
   | .trekker q => if q = p then { x with stilling := x.stilling.trekk, henvist := none } else x
   | .trekkerPaaberopelsen =>
     if R.paaberopelsenTrekkerKravene then { x with stilling := x.stilling.trekk, henvist := none } else x
-  | .godtar q paa t => if q = p then
-      match paa with
-      | none => match x.sisteSvar, x.stilling with
-        | some (n, k, sv), _ => { x with stilling := .godtatt n k sv t, henvist := none }
-        | none, .krevd n k none =>
-          if R.godtaKreverSvar then x else { x with stilling := .godtatt n k ⟨[([], k.oppgjoer)]⟩ [[]] }
-        | none, _ => x
-      | some d => match A.svar d p, x.stilling with
-        | some sv, .krevd n k _ => ⟨.godtatt n k sv t, some (n, k, sv), none⟩
-        | _, _ => x
+  | .godtar q t => if q = p then
+      match x.sisteSvar, x.stilling with
+      | some (n, k, sv), _ => { x with stilling := .godtatt n k sv t, henvist := none }
+      | none, .krevd n k none =>
+        if R.godtaKreverSvar then x else { x with stilling := .godtatt n k ⟨[([], k.oppgjoer)]⟩ [[]] }
+      | none, _ => x
     else x
-  | .viserTil q vs => if q = p then
+  | .godtarRegistrert q d k t => if q = p then
+      match A.svar d p with
+      | some sv => ⟨.godtatt nr k sv t, some (nr, k, sv), none⟩
+      | none => x
+    else x
+  | .viserTil q vs => if q = p ∧ (vs.all (·.grunn) ∨ !R.grunnenMaaSies) then
       match x.stilling with
       | .krevd n k sv => if R.henvisningenVenter then { x with henvist := some vs }
           else { x with stilling := .krevd n { k with varsler := vs } sv }
@@ -392,7 +401,12 @@ def siForhold (A : Oppslag V) (f : ForholdTilstand) (u : Utsagn V) : ForholdTils
   | .paaberoper vs => { f with stilling := if f.frafalt then .godkjent else .ubesvart, varsler := vs }
   | .trekkerPaaberopelsen =>
     if f.stilling = .ikkePaaberopt then f else { f with stilling := .trukket }
-  | .godtarAvslaget => if f.stilling = .avslaatt then { f with stilling := .enigeOmAvslaget } else f
+  | .godtarOmForholdet none => if f.stilling = .avslaatt then { f with stilling := .enigeOmAvslaget } else f
+  | .godtarOmForholdet (some d) => match A.omForholdet d with
+    | some .avslaatt => ⟨.enigeOmAvslaget, f.varsler, false⟩
+    | some .godkjent => { f with stilling := .godkjent }
+    | some .paaleggetFrafalt => ⟨.godkjent, f.varsler, true⟩
+    | none => f
   | .svarerForholdet paa sv =>
     let st := if sv = .avslaatt then .avslaatt else .godkjent
     let frafalt := decide (sv = .paaleggetFrafalt) || (f.frafalt && !decide (sv = .avslaatt))
@@ -403,20 +417,26 @@ def siForhold (A : Oppslag V) (f : ForholdTilstand) (u : Utsagn V) : ForholdTils
       | some vs => ⟨st, vs, frafalt⟩
   | _ => f
 
-def siVarsel (R : Regler) (v : Varsel) (p : Post) (st : Varselstilling) (u : Utsagn V) : Varselstilling :=
+def siVarsel (R : Regler) (A : Oppslag V) (v : Varsel) (p : Post) (st : Varselstilling) (u : Utsagn V) : Varselstilling :=
   match u with
   | .forSent w g => if w = v then
-      if g.omfatter p then .aapen
+      if rammer R v g p then .aapen
       else if (st = .ikkeNevnt && R.resterendeUavklart) || !R.varseletPerPost then .uavklart else st
     else st
   | .iTide w g => if w = v ∧ g.omfatter p then .iTide else st
-  | .godtarInnsigelsen w g => if w = v ∧ g.omfatter p ∧ st = .aapen then .godtatt else st
+  | .godtarOmVarselet w g none => if w = v ∧ g.omfatter p ∧ st = .aapen then .godtatt else st
+  | .godtarOmVarselet w g (some d) => if w = v ∧ g.omfatter p then
+      match A.omVarselet d v p with
+      | some true => .godtatt
+      | some false => .iTide
+      | none => st
+    else st
   | _ => st
 
 def siAlt (R : Regler) (A : Oppslag V) (nr : BrevNr) (K : Kjerne V) (us : List (Utsagn V)) : Kjerne V where
   post p := us.foldl (siPost R A nr p) (K.post p)
   forhold := us.foldl (siForhold A) K.forhold
-  varsel v p := us.foldl (siVarsel R v p) (K.varsel v p)
+  varsel v p := us.foldl (siVarsel R A v p) (K.varsel v p)
 
 /-! ## Én hendelse til -/
 
@@ -439,47 +459,26 @@ def kjoer (R : Regler) (h : List (Hendelse V)) : Sak V := kjoerFra R tom h
 
 /-! ## Merket -/
 
-/-- Det et utsagn handler om. -/
-inductive Emne | forholdet | post (p : Post) | varsel (v : Varsel) (p : Post)
-deriving DecidableEq, Repr
-
-def Utsagn.omhandler : Utsagn V → Emne → Bool
-  | .krever q _, .post p | .trekker q, .post p | .godtar q _ _, .post p | .svarer q _ _, .post p => decide (q = p)
-  | .trekkerPaaberopelsen, .post _ => true
-  | .godtarInnsigelsen w g, .varsel v p | .forSent w g, .varsel v p | .iTide w g, .varsel v p =>
-    decide (w = v) && g.omfatter p
-  | .paaberoper _, .forholdet | .trekkerPaaberopelsen, .forholdet | .godtarAvslaget, .forholdet
-  | .svarerForholdet _ _, .forholdet => true
-  | _, _ => false
-
-def Emne.i (g : Gjelder) : Emne → Bool
-  | .forholdet => true
-  | .post p | .varsel _ p => g.omfatter p
-
 def Utsagn.erInnsigelse : Utsagn V → Bool | .forSent .. => true | _ => false
-def Utsagn.erKrav : Utsagn V → Bool | .krever .. => true | _ => false
-def Utsagn.erTrekk : Utsagn V → Bool | .trekker .. | .trekkerPaaberopelsen => true | _ => false
 
-/-- Et brev med en eldre dato enn registreringen tar bort merket når det er nyere enn dokumentet (S1 A). En
-innsigelse får merket likevel, og et trekk skjuler ikke et krav (S5, F8). -/
-def nyereTeller (R : Regler) (u u' : Utsagn V) : Bool :=
-  !(u.erInnsigelse && R.innsigelseAlltidMerket) && !(u.erKrav && u'.erTrekk && R.trekkSkjulerIkkeKravet)
-
-/-- Avsenderen har fulgt opp det `u` i dokumentet sier om `e`: med et brev om det samme eller ved å frafalle
-det etter registreringen, eller med et nyere brev før den. -/
+/-- Avsenderen har fulgt opp det `u` i dokumentet sier om `e`: med et brev om det samme eller ved å frafalle det etter
+registreringen, eller med et nyere brev før den (S1 A). En innsigelse får merket også når byggherren har sagt noe nyere
+før den ble registrert. -/
 def fulgtOpp (R : Regler) (brevene : List (Brev V)) (d : Dokument V) (u : Utsagn V) (e : Emne) : Bool :=
   ((brevene.drop d.foer).any fun b => decide (b.avsender = d.brev.avsender) && b.utsagn.any (·.omhandler e)) ||
-  (R.frafalletVirker && frafaltI brevene d.brev (e.i ·)) ||
-  sagtNyere brevene d.brev fun u' => u'.omhandler e && nyereTeller R u u'
+  (R.frafalletVirker && frafaltI brevene d.brev e) ||
+  (!(u.erInnsigelse && R.innsigelseAlltidMerket) && sagtNyere true brevene d.brev e)
 
-/-- Motparten har svart på dokumentet i et brev, og svaret virket. -/
+/-- Den andre parten har svart på eller godtatt det dokumentet sier om `e` i et brev, og det virket. -/
 def besvartAvMotparten (R : Regler) (brevene : List (Brev V)) (d : Dokument V) (e : Emne) : Bool :=
   let A := oppslag R [d.brev] brevene
-  brevene.any fun b => decide (b.avsender ≠ d.brev.avsender) && b.utsagn.any fun
-    | .svarer p (some nr) _ => decide (nr = d.brev.nr) && decide (e = .post p) && (A.krav nr p).isSome
-    | .svarerForholdet (some nr) _ => decide (nr = d.brev.nr) && decide (e = .forholdet) && (A.paaberopelse nr).isSome
-    | .godtar p (some nr) _ => decide (nr = d.brev.nr) && decide (e = .post p) && (A.svar nr p).isSome
-    | _ => false
+  brevene.any fun b => decide (b.avsender ≠ d.brev.avsender) && b.utsagn.any fun u => u.omhandler e && match u, e with
+    | .svarer _ (some nr) _, .post p => decide (nr = d.brev.nr) && (A.krav nr p).isSome
+    | .svarerForholdet (some nr) _, _ => decide (nr = d.brev.nr) && (A.paaberopelse nr).isSome
+    | .godtarRegistrert _ nr _ _, .post p => decide (nr = d.brev.nr) && (A.svar nr p).isSome
+    | .godtarOmForholdet (some nr), _ => decide (nr = d.brev.nr) && (A.omForholdet nr).isSome
+    | .godtarOmVarselet _ _ (some nr), .varsel v p => decide (nr = d.brev.nr) && (A.omVarselet nr v p).isSome
+    | _, _ => false
 
 /-- Innsigelsen er alt med i utfallet (T7). -/
 def alleredeMed (K : Kjerne V) (u : Utsagn V) : Emne → Bool
