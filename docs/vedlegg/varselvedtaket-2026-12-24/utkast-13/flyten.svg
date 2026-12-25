@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 1160" width="390" height="1160" role="img" aria-labelledby="tittel beskrivelse" font-family="Inter, Arial, Helvetica, sans-serif">
+<title id="tittel">Når et dokument registreres</title>
+<desc id="beskrivelse">Utfallet er uendret når et dokument registreres. Har parten ikke sendt et brev om det samme en senere dag enn dokumentet, vises et merke ved utfallet. Merket er borte når parten holder fast ved standpunktet eller frafaller det i et brev, eller når den andre parten svarer på det eller godtar det i et brev. Svarer parten «ikke nå», står merket.</desc>
+<rect width="390" height="1160" fill="#fff"/>
+<text x="16" y="30" font-size="20" fill="#16202c" font-weight="700">Når et dokument registreres</text>
+<rect x="16" y="46" width="358" height="56" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="70" font-size="15" fill="#16202c" font-weight="700">En part registrerer det de selv har sagt</text>
+<text x="28" y="90" font-size="15" fill="#16202c" font-weight="400">med datoen og hva det er.</text>
+<path d="M70 102V125" stroke="#2f3b48" stroke-width="1.5"/><path d="M65 124h10l-5 8z" fill="#2f3b48"/>
+<rect x="16" y="132" width="358" height="56" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="156" font-size="15" fill="#16202c" font-weight="700">Utfallet er uendret</text>
+<text x="28" y="176" font-size="15" fill="#16202c" font-weight="400">Bare et brev endrer utfallet.</text>
+<path d="M70 188V211" stroke="#2f3b48" stroke-width="1.5"/><path d="M65 210h10l-5 8z" fill="#2f3b48"/>
+<rect x="16" y="218" width="358" height="56" rx="6" fill="#fff4d6" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="242" font-size="15" fill="#16202c" font-weight="700">Har parten alt sendt et brev om det samme</text>
+<text x="28" y="262" font-size="15" fill="#16202c" font-weight="700">en senere dag enn dokumentet?</text>
+<path d="M230 274V301" stroke="#2f3b48" stroke-width="1.5"/><path d="M225 300h10l-5 8z" fill="#2f3b48"/>
+<text x="242" y="296" font-size="15" fill="#16202c" font-weight="700">Ja</text>
+<rect x="130" y="308" width="244" height="56" rx="6" fill="#f1f3f5" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="142" y="332" font-size="15" fill="#16202c" font-weight="700">Ikke noe merke</text>
+<text x="142" y="352" font-size="15" fill="#16202c" font-weight="400">Dokumentet vises med datoen.</text>
+<path d="M70 274V381" stroke="#2f3b48" stroke-width="1.5"/><path d="M65 380h10l-5 8z" fill="#2f3b48"/>
+<text x="82" y="325" font-size="15" fill="#16202c" font-weight="700">Nei</text>
+<rect x="16" y="388" width="358" height="76" rx="6" fill="#e8f0fa" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="28" y="412" font-size="15" fill="#16202c" font-weight="700">Merket vises ved utfallet</text>
+<text x="28" y="432" font-size="15" fill="#16202c" font-weight="400">Løsningen spør parten med en gang.</text>
+<text x="28" y="452" font-size="15" fill="#16202c" font-weight="400">Den andre parten kan også svare.</text>
+<rect x="52" y="480" width="322" height="56" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="64" y="504" font-size="15" fill="#16202c" font-weight="700">Parten holder fast ved det i et brev</text>
+<text x="64" y="524" font-size="15" fill="#16202c" font-weight="400">Utfallet følger brevet. Merket er borte.</text>
+<path d="M32 508.0H45" stroke="#2f3b48" stroke-width="1.5"/><path d="M44 503.0v10l8-5z" fill="#2f3b48"/>
+<rect x="52" y="548" width="322" height="96" rx="6" fill="#e4f3e8" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="64" y="572" font-size="15" fill="#16202c" font-weight="700">Den andre parten svarer på det eller</text>
+<text x="64" y="592" font-size="15" fill="#16202c" font-weight="700">godtar det i et brev</text>
+<text x="64" y="612" font-size="15" fill="#16202c" font-weight="400">Standpunktet og svaret går inn i utfallet.</text>
+<text x="64" y="632" font-size="15" fill="#16202c" font-weight="400">Merket er borte.</text>
+<path d="M32 596.0H45" stroke="#2f3b48" stroke-width="1.5"/><path d="M44 591.0v10l8-5z" fill="#2f3b48"/>
+<rect x="52" y="656" width="322" height="56" rx="6" fill="#f1f3f5" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="64" y="680" font-size="15" fill="#16202c" font-weight="700">Parten frafaller det i et kort brev</text>
+<text x="64" y="700" font-size="15" fill="#16202c" font-weight="400">Utfallet er uendret. Merket er borte.</text>
+<path d="M32 684.0H45" stroke="#2f3b48" stroke-width="1.5"/><path d="M44 679.0v10l8-5z" fill="#2f3b48"/>
+<rect x="52" y="724" width="322" height="76" rx="6" fill="#fff4d6" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="64" y="748" font-size="15" fill="#16202c" font-weight="700">Parten svarer «ikke nå»</text>
+<text x="64" y="768" font-size="15" fill="#16202c" font-weight="400">Utfallet og merket står. Spørsmålet</text>
+<text x="64" y="788" font-size="15" fill="#16202c" font-weight="400">kommer igjen neste gang de sender noe.</text>
+<path d="M32 762.0H45" stroke="#2f3b48" stroke-width="1.5"/><path d="M44 757.0v10l8-5z" fill="#2f3b48"/>
+<path d="M32 464V762.0" stroke="#2f3b48" stroke-width="1.5"/>
+<text x="16" y="834" font-size="17" fill="#16202c" font-weight="700">Dette er annerledes</text>
+<circle cx="21" cy="859" r="3" fill="#2f3b48"/>
+<text x="32" y="864" font-size="15" fill="#16202c" font-weight="400">Brevet viser til dokumentet og datoen, og har</text>
+<text x="32" y="884" font-size="15" fill="#16202c" font-weight="400">sin egen dato. Partene avgjør hvilken som</text>
+<text x="32" y="904" font-size="15" fill="#16202c" font-weight="400">gjelder.</text>
+<circle cx="21" cy="927" r="3" fill="#2f3b48"/>
+<text x="32" y="932" font-size="15" fill="#16202c" font-weight="400">Et eldre varsel fra totalentreprenøren får ikke</text>
+<text x="32" y="952" font-size="15" fill="#16202c" font-weight="400">merket. Kravposten bygger på det når de sier</text>
+<text x="32" y="972" font-size="15" fill="#16202c" font-weight="400">det i et brev.</text>
+<circle cx="21" cy="995" r="3" fill="#2f3b48"/>
+<text x="32" y="1000" font-size="15" fill="#16202c" font-weight="400">Merket for en innsigelse står til byggherren har</text>
+<text x="32" y="1020" font-size="15" fill="#16202c" font-weight="400">sendt et brev om varselet, eller</text>
+<text x="32" y="1040" font-size="15" fill="#16202c" font-weight="400">totalentreprenøren har godtatt innsigelsen.</text>
+<circle cx="21" cy="1063" r="3" fill="#2f3b48"/>
+<text x="32" y="1068" font-size="15" fill="#16202c" font-weight="400">En endringsordre på papir registreres i skjemaet</text>
+<text x="32" y="1088" font-size="15" fill="#16202c" font-weight="400">for ny endringsordre, og endrer fristene.</text>
+<circle cx="21" cy="1111" r="3" fill="#2f3b48"/>
+<text x="32" y="1116" font-size="15" fill="#16202c" font-weight="400">Når endringsordren er sendt, vises dokumentene</text>
+<text x="32" y="1136" font-size="15" fill="#16202c" font-weight="400">i saken bare med datoen.</text>
+</svg>

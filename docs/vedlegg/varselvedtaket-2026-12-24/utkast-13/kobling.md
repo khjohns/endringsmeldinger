@@ -1,6 +1,6 @@
 # Koblingstabellen
 
-Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. **Klar til utfylling.** Én rad for hvert punkt og hver rad i tabellen i [utkast 13](to-vedtak.md). Numrene er de samme i begge utgavene. Fasiten står i [fasit.md](fasit.md).
+Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. **Klar til utfylling.** Én rad for hvert punkt og hver rad i tabellen i [utkast 13](fire-vedtak.md). Fasiten står i [fasit.md](fasit.md).
 
 «Definisjonen» og «Egenskapen» fylles ut når modellen er ferdig, med en lenke til en fast versjon. Har et punkt ingen definisjon, står grunnen i raden, for eksempel at regelen gjelder brevteksten. En test skal feile når et punkt mangler rad, eller en rad viser til et punkt eller en fasit som ikke finnes.
 
@@ -14,7 +14,7 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 6 | Hver part registrerer det de selv har sagt | | | F10, F13 |
 | 7 | Dokumentet får et merke ved utfallet | | | F2, F4, F5, F7 |
 | 8 | Parten som har standpunktet, avgjør om det står | | | F2, F8, F9, F38, F40 |
-| 9 | Merket er også borte når parten har sendt et brev om det samme etter dokumentet | | | F3, F4, F6, F11, F12 |
+| 9 | Merket er også borte når parten har sendt et brev om det samme | | | F3, F4, F6, F11, F12 |
 | 10 | Brevet viser til dokumentet og datoen, og har sin egen dato | | | F2 |
 | 11 | Det er sammenfall når byggherren godkjenner hele kravposten uten innsigelser, og når totalentreprenøren godtar det siste svaret fra byggherren | | | F4, F16, F17, F26 |
 | 12 | Svarene på kravene forutsetter at forholdet gir rett til noe | | | F6, F18 |

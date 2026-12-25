@@ -1,6 +1,6 @@
 # Hva som skjer med hver av de 442 normene i utkast 13
 
-Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. **Ikke et vedtak.** Lest, ikke kjørt. Bygger på [lista for utkast 12](../utkast-12/regellista.md), der hver norm ble kontrollert. En ny kontroll leste 301 rader mot utkast 13. Funnene er rettet, og rettingene er ikke kontrollert på nytt. Tallene viser til punktene i [teksten](to-vedtak.md), som er de samme i begge utgavene, og «V» viser til raden i tabellen. Stikkordet er de første ordene i normen i [`normene.md`](https://github.com/khjohns/endringsmeldinger/blob/6d9c637/docs/vedlegg/varselvedtaket-2026-12-24/normene.md).
+Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. **Ikke et vedtak.** Lest, ikke kjørt. Bygger på [lista for utkast 12](../utkast-12/regellista.md), der hver norm ble kontrollert. En ny kontroll leste 301 rader mot utkast 13. Funnene er rettet, og rettingene er ikke kontrollert på nytt. Tallene viser til punktene i [teksten](fire-vedtak.md) og «V» viser til raden i tabellen. Stikkordet er de første ordene i normen i [`normene.md`](https://github.com/khjohns/endringsmeldinger/blob/6d9c637/docs/vedlegg/varselvedtaket-2026-12-24/normene.md).
 
 | Utfall | Antall | Betydningen |
 | --- | --- | --- |
@@ -16,10 +16,10 @@ De er ikke egne normer i lista.
 
 | Regelen i utkast 12 | Hvor den er blitt av |
 | --- | --- |
-| Rekkefølgen, «eldre», «ved siden av» og klokkeslettets virkning (1.5) | Fjernet av svar 23 A. Klokkeslettet avgjør bare om et dokument fra samme dag får merket (9) |
+| Rekkefølgen, «eldre», «ved siden av» og klokkeslettets virkning (1.5) | Fjernet av svar 23 A. Klokkeslettet oppgis ikke (svar 26 B) |
 | Sorteringen før det første brevet, og unntaket for registreringsbrevet (1.5) | Fjernet av svar 24 A |
 | Merket for en rettet dato den andre har svart på (1.6) | Fjernet av svar 23 A. Utfallet bygger på brevet, ikke på dokumentet |
-| Merket for et krav fra før saken ble avsluttet, også når kravet er trukket etterpå (1.6) | Fjernet av [8061119462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061119462) punkt 2 (13). Endrer svar 5 på dette punktet |
+| Merket for et krav fra før saken ble avsluttet, også når kravet er trukket etterpå (1.6) | Fjernet av [svar 28 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061634613) (13). Snevrer inn svar 5 |
 | Et svar på en erstattet versjon får ikke merket (T7) | Snudd. Etter svar 23 A får det merket som andre dokumenter, til byggherren har sendt et brev om kravposten (7, 9) |
 | En registrert innsigelse som går inn i utfallet uten et beløp (2.5) | Fjernet av svar 23 A |
 | Bare byggherren kan svare på noe som er registrert (1.7) | Endret av [8061262138](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061262138): Begge kan svare (8) |

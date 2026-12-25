@@ -1,14 +1,13 @@
 # Kontrollen av utkast 13
 
-25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). Teksten står [i to](to-vedtak.md) og [i fire vedtak](fire-vedtak.md), med de samme reglene ordrett. **Lest og prøvd på papiret, ikke kjørt.** Modellen er ikke lest. Rettspraksis og teori er ikke lest.
+25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). Teksten står i [fire vedtak](fire-vedtak.md). Utgaven med to vedtak er tatt bort etter svar 25 A og ligger i `2837f96`. **Lest og prøvd på papiret, ikke kjørt.** Modellen er ikke lest. Rettspraksis og teori er ikke lest.
 
 ## Lengden
 
 | | Tegn |
 | --- | --- |
 | Utkast 12 | 23 300 |
-| Utkast 13 i to vedtak | 16 400 |
-| Utkast 13 i fire vedtak | 16 500 |
+| Utkast 13 | 16 600 |
 
 Reglene om rekkefølgen er borte. Teksten vokste med om lag 1 100 tegn etter prøven, fordi leserne fant steder der to punkter kunne gi ulikt svar.
 
@@ -25,10 +24,11 @@ Forløpene og fasiten ble pushet før hver runde: `99454ae` før runde 1 og `396
 | 2, `991ff1b` | To vedtak, leser E | 41 | 0 | 4 | 5 |
 | 2 | Fire vedtak, leser F | 41 | 0 | 5 | 6 |
 | 3, bare de rettede stedene | Fire vedtak, leser G | 16 | 0 | 8 | 3 |
+| 4, etter svarene på 25–28 | Fire vedtak, leser H | 16, og to spørsmål til | 0 | 9 | 3 |
 
-I runde 1 er svarene sammenlignet med fasiten slik den var da. F9 og F18 c ble endret etterpå av [8061119462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061119462) og [8061262138](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061262138), og F38–F41 er nye. I runde 2 hadde begge leserne ett svar mer enn fasiten: Også byggherren kan ta et registrert trekk inn i utfallet ved å godta det (F5 c). Det følger av punkt 8 og er stilt som spørsmål.
+I runde 1 er svarene sammenlignet med fasiten slik den var da. F9 og F18 c ble endret etterpå av [8061119462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061119462) og [8061262138](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061262138), og F38–F41 er nye. I runde 2 hadde begge leserne ett svar mer enn fasiten: Også byggherren kan ta et registrert trekk inn i utfallet ved å godta det (F5 c). Det følger av punkt 8 og er godkjent av oppdragsgiver ([8061634613](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061634613)). Runde 4 gjaldt dokumenter fra samme dag, og rettingene i 7, 23 og V7. Fasiten ble pushet før (`4d892ab`). Leseren fant at 23 og V7 sa ulike ting når byggherren svarer på et varsel uten en innsigelse. Det er rettet i 23.
 
-**To mot fire:** Prøven skiller ikke utgavene. Ingen svarte feil, og forskjellene er små og har ikke samme retning i de to rundene. Leserne av begge utgavene skrev at inndelingen hjalp, og at reglene om innsigelsen står spredt. Fire vedtak anbefales av en annen grunn: Hvert kan endres for seg, og ingen av dem bygger på et med høyere nummer.
+**To mot fire:** Prøven skiller ikke utgavene. Ingen svarte feil, og forskjellene er små og har ikke samme retning i de to rundene. Leserne av begge utgavene skrev at inndelingen hjalp, og at reglene om innsigelsen står spredt. Oppdragsgiver valgte fire (svar 25 A). Hvert kan endres for seg, og ingen av dem bygger på et med høyere nummer.
 
 **Svakheten:** Den samme økta skrev forløpene, fasiten og teksten. En regel økta har misforstått, er da feil alle tre steder.
 
@@ -41,10 +41,10 @@ En egen kontroll leste teksten mot svarene, A–C, N1–N6, T1–T11 og NS 8407.
 | Punkt | Valget | Kilden det bygger på |
 | --- | --- | --- |
 | 8 | Begge parter kan svare på et standpunkt den andre har registrert. **Orkestratorens lesning, vises oppdragsgiver** | 8061262138 |
-| 13 | Et registrert krav får merket bare når det er sendt etter trekket. **Orkestratorens lesning, vises oppdragsgiver.** Snevrer inn svar 5, som ville ha merket på et krav fra før en avsluttet sak | 8061119462 punkt 2, svar 1 A |
+| 9 | Et brev som sendes etter at dokumentet er registrert, tar bort merket også samme dag. Ellers kunne ikke parten holde fast ved en e-post fra i dag | Svar 26 B og 23 A |
 | 7, 9 | Alle standpunkter i registrerte dokumenter får merket, også et svar på en erstattet versjon (T7) | Svar 1 A og 24 A |
 | 9 | Bare et senere *brev* tar bort merket, ikke et senere registrert dokument | Svar 24 A: dokumentene vises med merket |
-| 15 | Merket er borte når endringsordren har stengt saken **[Å]** | 8048528947 punkt 5 |
+| 15 | Merket er borte når endringsordren har stengt saken | 8048528947 punkt 5 |
 | 18 | Kravposten bygger på det eldre varselet *i stedet for* det forrige | Svar 15 A |
 | 22 | En godtatt innsigelse følger varselet til nye kravposter | T9 |
 
@@ -66,10 +66,11 @@ De er lengre enn to setninger. En enklere regel krever et nytt svar, for eksempe
 
 ## Usikkert eller ikke kontrollert
 
-- **De siste rettingene:** De fra runde 2 er prøvd av én leser. De etter leser G og regellista er ikke prøvd: setningen om nytt svar og ubesvart krav i 23, skjemaet i 7 og grunnen i V7.
+- **Den siste rettingen i 23,** om at brevet ikke sier at varselet kom i tide, er ikke prøvd på en leser. Den følger VS-U108.
+- **Et registrert varsel som ikke sier hva det gjelder** (18 og 19): Kravposten kan ikke bytte til det, men et krav kan bygge på det fra starten. Leser H leste det som en mulig motstrid.
 - **Møtereferatet:** Teksten sier ikke om datoen er møtedagen eller dagen referatet ble sendt.
 - **Fradrag** (et negativt beløp) er ikke prøvd.
 - **Forespørselen etter 33.6.2:** Om et registrert krav om dager fortsatt stopper den (VS-U88 punkt 3), sier ikke teksten.
 - **[Regellista](regellista.md):** En kontroll leste 301 av de 442 radene. Den fant om lag 20 feil, som er rettet. Rettingene, og de 141 radene som har et annet eller et foreslått hjem, er ikke kontrollert.
 - **[Lista over endringer](endres.md)** er ikke kontrollert av en annen, og 55 poster er ikke lest systematisk.
-- **Tegningen** er ikke laget på nytt. Tegningen til utkast 12 viser den gamle regelen og skal ikke brukes.
+- **[Tegningen](flyten.svg)** er laget på nytt og sett på i en nettleser. Den er ikke prøvd på en leser. Teksten gjelder ved motstrid.

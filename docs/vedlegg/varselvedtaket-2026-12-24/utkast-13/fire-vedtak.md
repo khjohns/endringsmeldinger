@@ -1,11 +1,11 @@
-# Utkast 13 i fire vedtak
+# Utkast 13: fire vedtak om hvordan saken leses, og om varslene
 
-25.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.** [Den andre utgaven](to-vedtak.md) har de samme reglene, delt i to vedtak. Punktene er nummerert gjennom hele teksten. Flere eksempler står i [fasiten](fasit.md). Teksten gjelder ved motstrid.
+25.12.2026 ([#3462](https://github.com/khjohns/endringsmeldinger/issues/3462)). **Ikke vedtatt.** Punktene er nummerert gjennom hele teksten. [Tegningen](flyten.svg) viser hva som skjer når et dokument registreres, og flere eksempler står i [fasiten](fasit.md). Teksten gjelder ved motstrid.
 
 ## Ordene
 
 - *Et brev* er sendt fra løsningen.
-- *Et registrert dokument* er skrevet eller sagt utenfor løsningen, for eksempel i en e-post eller et møte. Parten registrerer det med datoen, klokkeslettet og hva det er, for eksempel et varsel, et krav, et svar, en godtakelse eller et trekk.
+- *Et registrert dokument* er skrevet eller sagt utenfor løsningen, for eksempel i en e-post eller et møte. Parten registrerer det med datoen og hva det er, for eksempel et varsel, et krav, et svar, en godtakelse eller et trekk.
 - *Utfallet* er det løsningen viser for forholdet, for hver kravpost og for hver frist. *En frist* er overtakelsen eller en delfrist.
 - *Påberopelsen* er at totalentreprenøren sier at et forhold gir rett til vederlag eller frist, for eksempel at et pålegg er en endring.
 - *Ubesvart* er en kravpost byggherren ikke har svart på i et brev.
@@ -39,7 +39,7 @@ Vedleggene er en del av brevet eller dokumentet. **Det som står om kravposter o
 8. **Parten som har standpunktet, avgjør om det står.** Løsningen spør dem med en gang. De kan holde fast ved det i et brev. De kan også frafalle det i et kort brev, og da er utfallet uendret. Svarer de «ikke nå», står merket, og spørsmålet kommer igjen neste gang de sender noe.
    Den andre parten trenger ikke vente. Svarer de på et standpunkt med merket, eller godtar de det, i et brev, går både standpunktet og svaret inn i utfallet, og merket er borte. Å bare vise til dokumentet er ikke et svar.
 
-9. **Merket er også borte når parten har sendt et brev om det samme etter dokumentet,** selv om brevet sier noe annet. «Det samme» er den samme kravposten, fristen, det samme forholdet eller det samme varselet. En innsigelse gjelder varselet. Et svar som ikke nevner varselet, tar derfor ikke bort merket for den. Det gjør byggherren ved å holde fast ved innsigelsen eller frafalle den.
+9. **Merket er også borte når parten har sendt et brev om det samme,** selv om brevet sier noe annet. Et brev fra før dokumentet ble registrert, teller bare når det er sendt en senere dag enn dokumentet. Er de fra samme dag, får dokumentet merket. «Det samme» er den samme kravposten, fristen, det samme forholdet eller det samme varselet. En innsigelse gjelder varselet. Et svar som ikke nevner varselet, tar derfor ikke bort merket for den. Det gjør byggherren ved å holde fast ved innsigelsen eller frafalle den.
    *Eksempel:* Byggherren svarte 300 000 kr på e-post 5. oktober og 400 000 kr i et brev 12. oktober. Så registrerer de e-posten. Den får ikke merket.
 
 10. **Brevet viser til dokumentet og datoen, og har sin egen dato.** Hvilken av datoene som gjelder, avgjør partene.
@@ -58,7 +58,7 @@ Vedleggene er en del av brevet eller dokumentet. **Det som står om kravposter o
 
 13. **Bare totalentreprenøren kan trekke det de har krevd, og ta det opp igjen.**
     - De kan trekke en kravpost, hele kravet på vederlag eller frist, eller påberopelsen. Trekkes påberopelsen, er alle kravene i saken trukket. Når de godtar et avslag på forholdet, sier de hvilke krav de trekker.
-    - De tar opp et krav igjen ved å kreve det på nytt eller godta et beløp byggherren har oppgitt. Et svar på det trukne kravet vises, men endrer ikke utfallet. Et registrert krav får merket bare når det er sendt etter trekket.
+    - De tar opp et krav igjen ved å kreve det på nytt eller godta et beløp byggherren har oppgitt. Et svar på det trukne kravet vises, men endrer ikke utfallet. Et registrert krav fra en tidligere dag enn trekket får ikke merket.
     - Varslene er ikke trukket. Å trekke en kravpost er ikke i seg selv et avkall.
 
 14. **Saken er avsluttet når påberopelsen er trukket, eller når totalentreprenøren har godtatt avslaget på forholdet og alle kravene er trukket.** Er påberopelsen trukket, åpnes saken bare når forholdet er påberopt på nytt, og kravene må også sendes på nytt. Ellers åpnes den når et krav igjen er med i utfallet, eller når byggherren godkjenner forholdet eller frafaller pålegget.
@@ -89,7 +89,7 @@ Vedleggene er en del av brevet eller dokumentet. **Det som står om kravposter o
     - Å godta beløpet er ikke å godta innsigelsen. Godtar de bare beløpet hvis varselet kom i tide, gjelder den forutsetningen fortsatt.
     - En ny kravpost som bygger på varselet, er ubesvart, med innsigelsen godtatt.
 
-23. **Løsningen spør byggherren om hvert varsel før svaret på kravet sendes.** Den spør igjen når totalentreprenøren har rettet datoen, vist til et annet varsel eller påberopt forholdet på nytt. Har byggherren aldri gjort noen innsigelse som gjelder kravposten, nevner brevet ikke varselet. Løsningen viser da at det ikke er noen innsigelse, og ikke at varselet kom i tide.
+23. **Løsningen spør byggherren om hvert varsel før svaret på kravet sendes.** Den spør igjen når totalentreprenøren har rettet datoen, vist til et annet varsel eller påberopt forholdet på nytt. Har byggherren aldri gjort noen innsigelse som gjelder kravposten, sier brevet ikke at varselet kom i tide. Løsningen viser da bare at det ikke er noen innsigelse.
     - *Er kravposten ubesvart, eller ikke krevd ennå,* kan byggherren svare bare på varselet. Brevet sier da at de ikke har tatt stilling til kravet, og kravposten er fortsatt ubesvart.
     - *Er kravposten besvart,* svarer byggherren på varselet i et nytt svar på kravpostene som bygger på det, og oppgir beløpene på nytt. Det gjelder også når de frafaller en innsigelse som er med i utfallet.
 
