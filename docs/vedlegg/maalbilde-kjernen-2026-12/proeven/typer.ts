@@ -56,13 +56,15 @@ export type BrevFraTe = Hode & {
   fra: 'TE';
   forholdet: OmForholdet | null;
   varsler: { punkt: Punkt; gjelder: number }[];
-  begrunner: boolean;
+  /** Varslene etter 33.4 byggherren har spurt om, der dagene ikke kan beregnes ennå (33.6.2). */
+  begrunner: Varsel[];
 } & Record<Slag, Handling | null>;
 export type BrevFraBh = Hode & {
   fra: 'BH';
   forholdet: Tilfeller<Standpunkt> | null;
   omVarsler: { varsel: Varsel; innsigelse: boolean }[];
-  spoer: boolean;
+  /** Varselet etter 33.4 forespørselen etter 33.6.2 gjelder (58). */
+  spoer: Varsel | null;
 } & Record<Slag, Svar | null>;
 export type Brev = BrevFraTe | BrevFraBh;
 export type Ordre = { paaPapir: boolean; fristen: { navn: number; dager: number }[] };
