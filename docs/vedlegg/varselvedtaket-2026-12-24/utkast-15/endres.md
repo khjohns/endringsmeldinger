@@ -91,7 +91,7 @@ Alle fire oppheves når de to nye føres.
 | 18–20. Et varsel eller et krav sendt før | Tas inn (3, 9–11), endret | L5 og L9 |
 | 21. Varselet i skjemaet for ny sak | Tas inn (2, 9 og 10). Skjemaet er design | – |
 | 22. Varsler etter 34.1.2 og 34.1.3 fra løsningen | Tas inn (9 og V5) | At byggherren ikke svarer på et varsel etter 34.1.2 ved en endring, står under tabellen. Sperren etter at kravet er sendt, står i OV-U89 punkt 3 |
-| 23. Rettingen | Tas inn (2) | OV-U18 blir stående for det som ligger i feil sak |
+| 23. Rettingen | Tas inn (2) | Feil side og feil sak står i 2 |
 | 24 og beslutningsdelen. Et senere valg venter i første versjon | Oppheves | 38 A: Dokumentet kan sendes som brev senere (2) |
 
 ## Tilleggene til de fire vedtakene

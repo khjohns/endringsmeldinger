@@ -71,6 +71,23 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | N29 | a) Nei. b) I et innlegg. Nei, kravet er ubesvart. c) 0 hvis innsigelsen fører fram, og ellers 200. Svaret er fra 3.11, og brevet viser til innlegget og datoen for innsigelsen | Svar 47 B, L4 |
 | N30 | a) Nei. b) 10 dager er godkjent. Brevet sier ikke noe om varselet, for innsigelsen har ikke stått i et brev. c) Ja, i innlegget 22.10 | Svar 47 B, L4, D2, VS-U108 |
 
+## Forløpene fra Codex
+
+[Forløpene](forloep-codex.md) er skrevet av Codex. Fasiten er satt fra kildene før svarene og det Codex skrev om hva forløpene prøver, ble lest.
+
+| ID | Fasit | Kilde |
+| --- | --- | --- |
+| C1 | a) Det siste kravet, fra 9.1, er ubesvart, og løsningen viser e-posten. Kravet fra 5.1 er erstattet. b) Det siste kravet. c) Ja. Brevet er fra 14.1 og sier at de 350 ble godkjent 7.1. TE kan godta det | L1, P, KT-U1, KA-U88 punkt 8 |
+| C2 | a) Ja. Samme dag godtas, og klokkeslettet leses ikke. b) E-posten, 4.2 | L9, VS-U58, del 3 i lista |
+| C3 | a) Ja, TE kan vise til e-posten i svaret på brevet. b) Nei. TE har svart på en forespørsel i et brev med begrunnede dager. c) Brevet fra 6.3 | L1, VS-U88 punkt 3 og 6, Å9 |
+| C4 | a) Ja. b) Ja. c) De seks første | VS-U88 punkt 1 og 6, NS 8407 punkt 33.6.2 |
+| C5 | a) To. b) Ja, når BH svarer for hver grunn. c) 40 | L6, VS-U134, svar 45 A |
+| C6 | a) At den er frafalt. b) Bare betongposten. c) Betong: 10.6. Armering: bare datoen for det nye brevet | L4, VS-U108, VS-U134 |
+| C7 | a) Ja. Det er det siste svaret på det siste kravet. b) og c) E-posten fra 28.7, som svaret gjaldt | L9, KA-U88 punkt 7 og 8, MM-U50 |
+| C8 | a) Ja, etter 34.3.3 og før kravet i sak A. b) Nei. c) 11.9, når BH viser til den. d) Svaret fra 11.9 | Svar 47 B, VS-U110, L4, L5, P |
+| C9 | a) Ja. b) Svaret på forholdet, med innsigelsen. c) Kravene om vederlag og frist faller bort, og saken er avsluttet | KA-U92, KA-U88 punkt 6, OV-U144 |
+| C10 | a) Svaret står slik det ble sendt, og saken er stengt. b) Begge, for de gjelder dokumentet BH la til. c) Ja, og utfallet endres ikke. d) Dokumentet: TE og 27.10 i begge sakene. Varselet: 29.10 til TE retter det 13.11, og så 27.10 | L8, EO-U49 punkt 12, OV-U17, MM-U63, L9 |
+
 ## Forløpene fra utkast 14 som ikke er med
 
 | Forløpene | Grunnen |
