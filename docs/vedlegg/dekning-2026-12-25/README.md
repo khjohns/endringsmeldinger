@@ -38,3 +38,9 @@ docs/vedlegg/dekning-2026-12-25/lean/kjoer.sh
 3. **Henvisningene:** Definisjonen finnes i `Modell.lean`, egenskapen i `resultater/aksiomer.txt`, vedtaket gjelder nå, og testfila eller bevis-saken finnes. Et planlagt brukerforløp er ikke en test. Punktet finnes i teksten, og hullet i `hull.toml`.
 4. **Endringer i teksten og modellen:** Når de får en ny versjon, må de berørte radene sees på igjen. Vakten kan bare si hvilke rader som viser til et punkt eller en definisjon som er endret.
 5. **Port 3:** Ingen rad er HULL eller «må bekreftes» før den første ekte saken.
+
+## Kontrollen
+
+En subagent som ikke hadde laget radene, kontrollerte 42 tilfeldige rader mot kontrakten, vedtakene og testene: 34 av dem fra kontrakten og 8 fra registrene. **2 hadde feil utfall, 7 hadde en svak merknad, test eller henvisning, og 33 var riktige.** De 9 er rettet. Kontrollen fant i tillegg to hull (H14 og H15), ett ledd uten rad (34.2.2 annet ledd om orienteringen) og en rad uten vedtak (35.1 tredje ledd), som også er rettet.
+
+De andre radene er ikke kontrollert. Er andelen den samme der, har om lag 40 av dem feil utfall. Tallet er usikkert, for utvalget er lite.

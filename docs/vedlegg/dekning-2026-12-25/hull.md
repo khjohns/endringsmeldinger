@@ -11,7 +11,7 @@ D-hullene kan endre teksten i utkast 13 og bør lukkes før vedtakene føres. H-
 | R1 | **En forutsetning er bare forholdet eller et varsel.** «Ordene» i utkast 13 definerer forutsetningen åpent, men reglene gjelder bare forholdet for hele saken (punkt 12) og varslene (punkt 19–23). Alt annet byggherren kan forutsette, har ingen regel. | D1, D2, D3, D17 | Én regel: En forutsetning gjelder det den nevner, for eksempel kravet på fristen. Byggherren sier beløpet når den slår til og når den ikke gjør det. Den står til byggherren frafaller den, og totalentreprenøren kan godta den. Prøvd i modellen for hindringen: to linjer, og alle bevisene holder. |
 | R2 | **Brevet sier ikke hva det svarer på.** Et svar eller en godtakelse gjelder «det siste» i stedet for et bestemt brev. | D6, D8, D12, H9 | Svaret og godtakelsen viser til brevet de gjelder. Er det kommet et nyere, sendes de ikke. |
 | R3 | **Teksten gjelder én sak.** Varsler, endringsordrer og dokumenter går på tvers av sakene, men teksten og modellen har bare én. | D5, D4, H2 | Si uttrykkelig hva som følger med fra en sak til en annen. Modellen trenger to saker for å prøve det. |
-| R4 | **Tabellen har varslene om endringer, men sier ikke hva som gjelder for de andre.** NS 8407 har flere varsler, forespørsler og krav enn V1–V8. Avsnittet «Utenfor løsningen» nevner bare fem. | D18, D10, D13, D15, H1, H3 | Avsnittet sier først hva løsningen leser: V1–V8 og kravene som bygger på dem. Alt annet er utenfor, med de viktigste nevnt. |
+| R4 | **Tabellen har varslene om endringer, men sier ikke hva som gjelder for de andre.** NS 8407 har flere varsler, forespørsler og krav enn V1–V8. Avsnittet «Utenfor løsningen» nevner bare fem. | D18, D10, D13, D15, H1, H3, H15 | Avsnittet sier først hva løsningen leser: V1–V8 og kravene som bygger på dem. Alt annet er utenfor, med de viktigste nevnt. |
 
 ## Kan endre teksten før vedtakene føres
 
@@ -36,7 +36,7 @@ TE påberoper et offentlig påbud som BHs risiko 3. oktober og krever 14 dager o
 - **A:** Ja (anbefalt). Dagene er da uten forutsetning, og beløpet forutsetter fortsatt at forholdet gir rett til vederlag.
 - **B:** Nei. BH avslår forholdet, og TE starter en ny sak om force majeure, som i dag (GR-U40 punkt 9). Da må D5 løses.
 
-Rader: `NS:33.3-4`, `NS:33.3-5`
+Rader: `NS:33.3-5`
 
 ### D3 Et frafalt pålegg gjelder bare arbeid som er utført (32.3 c)
 
@@ -46,7 +46,7 @@ TE krever 600 000 kr 3. oktober. BH avslår forholdet 5. oktober, men sier 600 0
 
 **Spørsmål til oppdragsgiver:** Hva gjelder for beløpene BH har oppgitt før, når pålegget frafalles?
 
-- **A:** BH oppgir i det samme brevet beløpet og dagene for arbeidet som er utført (anbefalt). Til da er de gamle beløpene ikke med i summen.
+- **A:** BH oppgir i det samme brevet beløpet og dagene for arbeidet som er utført (anbefalt). Endringsordren for det kommer for seg. Til da er de gamle beløpene ikke med i summen.
 - **B:** Som i dag (raden #235 og GR-U41): Beløpene gjelder uten forutsetning, og BH må selv sende et nytt svar.
 
 Rader: `NS:32.3-1-c`
@@ -238,7 +238,7 @@ Delfristen er 1. oktober. TE spør 10. oktober om BH vil kreve dagmulkt, og BH s
 
 **Rettelsen:** Nevn dem i «Utenfor løsningen» sammen med D15. De kan sendes som innlegg.
 
-Rader: `NS:9-1-b`, `NS:29.2-1`, `NS:35.1-2`, `NS:38.1-3`, `NS:40.4-1`
+Rader: `NS:9-1-b`, `NS:29.2-1`, `NS:34.2.2-2-b`, `NS:35.1-2`, `NS:35.1-3`, `NS:38.1-3`, `NS:40.4-1`
 
 ### H4 Fradrag i modellen (34.4)
 
@@ -246,7 +246,7 @@ Endrer: modellen.
 
 TE krever 500 000 kr for P1 og −80 000 kr for P2, og BH godkjenner begge. Summen er 420 000 kr, men modellen regner bare med tall fra 0 og opp.
 
-**Rettelsen:** Regn summen med fortegn (`summen` med heltall). KA-U9 har regelen.
+**Rettelsen:** Regn summen med fortegn (`summen` med heltall). KA-U88 punkt 3 har regelen.
 
 Rader: `NS:34.4-2`
 
@@ -340,3 +340,26 @@ BF-01V, 02B, 06, 14, 54, 55, 56, 57 og 58 er planlagt og kan ikke kjøres. Fant 
 **Rettelsen:** Hvert forløp får steg eller et vedtak om å vente.
 
 Rader: `FORLOP:BF-01V`, `FORLOP:BF-02B`, `FORLOP:BF-06`, `FORLOP:BF-14`, `FORLOP:BF-54`, `FORLOP:BF-55`, `FORLOP:BF-56`, `FORLOP:BF-57`, `FORLOP:BF-58`
+
+### H14 En frist som flyttes fram (31.2)
+
+Endrer: vedtak mangler.
+
+En delfrist er 1. oktober. BH pålegger 9. august omlegging med ny frist 15. september. Den nye fristen kan bli dagmulktbelagt. En post om fristen i endringsordren tar bare 0 dager eller mer, så løsningen viser fortsatt 1. oktober.
+
+**Spørsmål til oppdragsgiver:** Skal en endringsordre kunne flytte en frist fram?
+
+- **A:** Ikke nå. Punkt 15 sier at en framskutt frist føres utenfor løsningen (anbefalt).
+- **B:** Ja. Posten kan ha negative dager, og løsningen viser den nye datoen.
+
+Rader: `NS:31.2-3-b`
+
+### H15 Dager fordi byggherren har rett til dager (33.3)
+
+Endrer: vedtak mangler. Årsak: R4.
+
+En streik hos BHs leverandør gir BH rett til 14 dager 3. oktober. Det hindrer TE, som da også har rett til dager. TE har ingen egen måte å si det på, og BHs eget krav er utenfor løsningen.
+
+**Rettelsen:** Ett forhold til under force majeure, eller en setning om at TE påberoper force majeure og skriver grunnen. Varselet er etter 33.4 (V2).
+
+Rader: `NS:33.3-4`

@@ -320,7 +320,7 @@ merknad = "OV-U125 leser om noe er lagt til «med virkning». Det vilkåret finn
 id = "BETEGNELSE:spor:innlegg_etter_siste_brev"
 utfall = "annen"
 vedtak = ["OV-U99", "MM-U47"]
-test = ["kjerne/tester/innlegget.test.ts", "kjerne/tester/svaret.test.ts"]
+test = ["kjerne/tester/innlegget.test.ts", "kjerne/tester/svaret.test.ts", "src/lib/components/varden/__tests__/VardenInnlegg.test.ts"]
 merknad = "Vises som en linje under betegnelsen, og ingen regel leser den."
 
 [[rad]]

@@ -1,4 +1,4 @@
-# Hullene i dekningstabellen, rangert. D1–D18 kan endre teksten før vedtakene føres. H1–H13 kan vente.
+# Hullene i dekningstabellen, rangert. D1–D18 kan endre teksten før vedtakene føres. H1–H15 kan vente.
 # Feltet `sporsmal` står bare når oppdragsgiver må svare. Ellers er `rettelse` nok.
 
 [[rot]]
@@ -50,7 +50,7 @@ endrer = "teksten"
 rot = "R1"
 forlop = "TE krever 600 000 kr 3. oktober. BH avslår forholdet 5. oktober, men sier 600 000 kr hvis det gir rett. BH frafaller pålegget 12. oktober, når en femdel av arbeidet er utført. Etter punkt 12 er 600 000 kr med i summen uten forutsetninger (kjørt)."
 sporsmal = "Hva gjelder for beløpene BH har oppgitt før, når pålegget frafalles?"
-a = "BH oppgir i det samme brevet beløpet og dagene for arbeidet som er utført (anbefalt). Til da er de gamle beløpene ikke med i summen."
+a = "BH oppgir i det samme brevet beløpet og dagene for arbeidet som er utført (anbefalt). Endringsordren for det kommer for seg. Til da er de gamle beløpene ikke med i summen."
 b = "Som i dag (raden #235 og GR-U41): Beløpene gjelder uten forutsetning, og BH må selv sende et nytt svar."
 
 [[hull]]
@@ -207,7 +207,7 @@ id = "H4"
 navn = "Fradrag i modellen (34.4)"
 endrer = "modellen"
 forlop = "TE krever 500 000 kr for P1 og −80 000 kr for P2, og BH godkjenner begge. Summen er 420 000 kr, men modellen regner bare med tall fra 0 og opp."
-rettelse = "Regn summen med fortegn (`summen` med heltall). KA-U9 har regelen."
+rettelse = "Regn summen med fortegn (`summen` med heltall). KA-U88 punkt 3 har regelen."
 
 [[hull]]
 id = "H5"
@@ -274,3 +274,20 @@ navn = "Planlagte brukerforløp uten steg"
 endrer = "testen"
 forlop = "BF-01V, 02B, 06, 14, 54, 55, 56, 57 og 58 er planlagt og kan ikke kjøres. Fant ikke vedtak som utsetter dem."
 rettelse = "Hvert forløp får steg eller et vedtak om å vente."
+
+[[hull]]
+id = "H14"
+navn = "En frist som flyttes fram (31.2)"
+endrer = "vedtak mangler"
+forlop = "En delfrist er 1. oktober. BH pålegger 9. august omlegging med ny frist 15. september. Den nye fristen kan bli dagmulktbelagt. En post om fristen i endringsordren tar bare 0 dager eller mer, så løsningen viser fortsatt 1. oktober."
+sporsmal = "Skal en endringsordre kunne flytte en frist fram?"
+a = "Ikke nå. Punkt 15 sier at en framskutt frist føres utenfor løsningen (anbefalt)."
+b = "Ja. Posten kan ha negative dager, og løsningen viser den nye datoen."
+
+[[hull]]
+id = "H15"
+navn = "Dager fordi byggherren har rett til dager (33.3)"
+endrer = "vedtak mangler"
+rot = "R4"
+forlop = "En streik hos BHs leverandør gir BH rett til 14 dager 3. oktober. Det hindrer TE, som da også har rett til dager. TE har ingen egen måte å si det på, og BHs eget krav er utenfor løsningen."
+rettelse = "Ett forhold til under force majeure, eller en setning om at TE påberoper force majeure og skriver grunnen. Varselet er etter 33.4 (V2)."

@@ -729,6 +729,7 @@ ns = "27.2.1"
 utfall = "utenfor"
 grunn = "Løsningen fører ikke fakturert beløp eller rest."
 bestemt_av = ["MM-U77"]
+bekreftes = true
 
 [[rad]]
 id = "DII:D.1.9-2"
@@ -1001,6 +1002,7 @@ utfall = "hull"
 hull_id = "H3"
 mangler = "vedtak"
 hull = "GFK-U1 sier hvordan driften fører fullmaktene, men ingen vedtak sier at varselet til den andre parten føres eller vises."
+merknad = "Drift fører partens representant etter en skriftlig melding (LV-U88). Det dekker ikke fullmakt til andre."
 
 [[rad]]
 id = "NS:10.1-2"
@@ -1034,7 +1036,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «nektet_kontraktsmedhjelper» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «nektet_kontraktsmedhjelper» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:10.3-2"
@@ -1157,7 +1159,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «medvirkning» eller «annet_forhold» i domenetabellen (OV-U78). TE velger."
+merknad = "Kategorien «medvirkning» eller «annet_forhold» i domenetabellen (OV-U78). TE velger. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:12.4.2-1"
@@ -1174,7 +1176,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:13.2.2-4"
@@ -1262,7 +1264,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Ingen egen kategori. TE påberoper «annet_forhold» (33.1 c) i domenetabellen (OV-U78). Leddet krever ikke et varsel. Det gjør 33.4 og 34.1.2."
+merknad = "Ingen egen kategori. TE påberoper «annet_forhold» (33.1 c) i domenetabellen (OV-U78). Leddet krever ikke et varsel. Det gjør 33.4 og 34.1.2. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:16.3-3"
@@ -1288,7 +1290,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:18.3-1"
@@ -1345,7 +1347,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «skade_fra_byggherren» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «skade_fra_byggherren» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:19.1-3"
@@ -1478,7 +1480,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:22.2-1"
@@ -1487,7 +1489,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:22.3-1"
@@ -1496,7 +1498,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:22.3-2"
@@ -1505,7 +1507,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:22.4-2"
@@ -1514,7 +1516,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:22.4-3"
@@ -1523,7 +1525,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Regnes som prosjektering etter 24. Kategorien «prosjektering» i domenetabellen (OV-U78). Er kravet et pålegg etter kontraktsinngåelsen, kan 14.6 gjelde."
+merknad = "Regnes som prosjektering etter 24. Kategorien «prosjektering» i domenetabellen (OV-U78). Er kravet et pålegg etter kontraktsinngåelsen, kan 14.6 gjelde. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:22.5-1"
@@ -1540,7 +1542,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Fristene i planen leses ikke."
+merknad = "Kategorien «medvirkning» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Fristene i planen leses ikke. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:23.1-1"
@@ -1549,7 +1551,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:23.1-3"
@@ -1558,7 +1560,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:23.1-5"
@@ -1567,7 +1569,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:23.1-6"
@@ -1576,7 +1578,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:23.2-1"
@@ -1585,7 +1587,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:23.2-2"
@@ -1594,7 +1596,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «grunnforhold» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:23.3-1"
@@ -1603,7 +1605,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «kulturminner» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «kulturminner» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:23.3-2"
@@ -1620,7 +1622,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:24.2.1-1"
@@ -1629,7 +1631,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:24.2.1-2"
@@ -1638,7 +1640,7 @@ utfall = "modell"
 definisjon = ["Utsagn.paaberoper", "Utsagn.svarerForholdet", "Forhold", "Punkt.p34_1_2", "Punkt.p33_4"]
 egenskap = ["E7"]
 punkt = ["12", "V2", "V5"]
-merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen."
+merknad = "Kategorien «prosjektering» i domenetabellen (OV-U78). BH godkjenner eller avslår forholdet, og løsningen avgjør ikke hvem som har risikoen. Navnet på kategorien er et arbeidsvalg, ikke et vedtak."
 
 [[rad]]
 id = "NS:24.2.2-1"
@@ -2120,12 +2122,20 @@ test = ["kjerne/tester/endringsordre.test.ts"]
 merknad = "FO-U10 punkt 7: BH pålegger forsering med endringsordre."
 
 [[rad]]
-id = "NS:31.2-3"
-om = "Grensen for plikten til å forsere, og en framskutt frist"
+id = "NS:31.2-3-a"
+om = "Grensen for plikten til å forsere"
 utfall = "utenfor"
 grunn = "Løsningen avgjør ikke om TE har plikt til å forsere."
 bestemt_av = ["MM-U60"]
 bekreftes = true
+
+[[rad]]
+id = "NS:31.2-3-b"
+om = "En framskutt frist kan få dagmulkt"
+utfall = "hull"
+hull_id = "H14"
+mangler = "vedtak"
+hull = "En post om fristen i endringsordren kan bare gi 0 dager eller mer. Fant ikke vedtak om en frist som flyttes fram."
 
 [[rad]]
 id = "NS:31.3-1"
@@ -2203,7 +2213,7 @@ punkt = ["12", "13", "14"]
 
 [[rad]]
 id = "NS:32.3-1-c"
-om = "BH frafaller pålegget og betaler for utført arbeid"
+om = "BH frafaller pålegget mot endringsordre for det utførte"
 utfall = "hull"
 hull_id = "D3"
 mangler = "tekst"
@@ -2298,9 +2308,9 @@ merknad = "Et avslag av forholdet, eller et standpunkt om dagene (OV-U128 punkt 
 id = "NS:33.3-4"
 om = "Dager fordi den andre parten har rett til dager"
 utfall = "hull"
-hull_id = "D2"
+hull_id = "H15"
 mangler = "vedtak"
-hull = "Fant ikke vedtak eller tekst om hvordan TE påberoper at BH har rett til dager. BHs eget krav er utenfor løsningen."
+hull = "Fant ikke vedtak eller tekst om hvordan TE påberoper at BH har rett til dager."
 
 [[rad]]
 id = "NS:33.3-5"
@@ -2395,10 +2405,11 @@ merknad = "Kjørt: Modellen tar imot innsigelsen. Regelen må inn der (hull H5).
 [[rad]]
 id = "NS:33.6.2-5"
 om = "Fristen for dagene gjelder etter en begrunnelse"
-utfall = "modell"
-definisjon = ["Punkt.p33_6_1"]
-egenskap = ["E4"]
+utfall = "annen"
+vedtak = ["VS-U88"]
+test = ["kjerne/tester/foresporselen.test.ts"]
 punkt = ["V4"]
+merknad = "VS-U88 punkt 7 og 10. Forespørselen og begrunnelsen er ikke i modellen (hull H5)."
 
 [[rad]]
 id = "NS:33.7-1"
@@ -2412,10 +2423,10 @@ punkt = ["5", "V3"]
 id = "NS:33.7-2"
 om = "Innsigelser er tapt når svaret kommer for sent"
 utfall = "annen"
-vedtak = ["VS-U89"]
+vedtak = ["VS-U97", "VS-U89"]
 test = ["F-VS-U89a"]
 punkt = ["2", "24"]
-merknad = "TE sier det i et innlegg. Løsningen viser fristen (VS-U97 punkt 5)."
+merknad = "TE sier det i et innlegg, og løsningen viser fristen uten å utlede noe. Testen prøver innlegget, men ikke for denne bestemmelsen."
 
 [[rad]]
 id = "NS:33.8-1"
@@ -2423,7 +2434,7 @@ om = "TE kan velge å forsere når BH avslår dager"
 utfall = "utenfor"
 grunn = "Venter til forsering er bygget, og føres utenfor løsningen til da."
 bestemt_av = ["OV-U127"]
-merknad = "Reglene er vedtatt i FO-U10. Avslaget kan da ikke godtas mens forseringen står (FO-U5), og det må inn i punkt 11."
+merknad = "Reglene er vedtatt i FO-U10. Avslaget kan da ikke godtas mens forseringen står (FO-U10 punkt 9), og det må inn i punkt 11."
 
 [[rad]]
 id = "NS:33.8-2"
@@ -2514,6 +2525,14 @@ grunn = "Løsningen leser ikke varselet."
 bestemt_av = ["VS-U103"]
 
 [[rad]]
+id = "NS:34.2.2-2-b"
+om = "TE orienterer BH om kostnadene underveis"
+utfall = "hull"
+hull_id = "H3"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om orienteringen. Leddet oppgir ingen følge."
+
+[[rad]]
 id = "NS:34.2.2-3"
 om = "TE begrenser virkningene"
 utfall = "utenfor"
@@ -2568,10 +2587,10 @@ punkt = ["16", "20", "V7"]
 id = "NS:34.3.3-2"
 om = "Den andre svarer, ellers er innvendingene tapt"
 utfall = "annen"
-vedtak = ["VS-U89"]
+vedtak = ["VS-U97", "VS-U89"]
 test = ["F-VS-U89a"]
 punkt = ["24", "V7"]
-merknad = "TE sier det i et innlegg. Løsningen viser fristen (VS-U97 punkt 5)."
+merknad = "TE sier det i et innlegg, og løsningen viser fristen uten å utlede noe. Testen prøver innlegget, men ikke for denne bestemmelsen."
 
 [[rad]]
 id = "NS:34.4-1"
@@ -2587,7 +2606,7 @@ om = "Fradrag i vederlaget"
 utfall = "hull"
 hull_id = "H4"
 mangler = "modell"
-hull = "Summen i modellen regner bare med tall fra 0 og opp. KA-U9 gir beløp fortegn."
+hull = "Summen i modellen regner bare med tall fra 0 og opp. KA-U88 punkt 3 gir beløp fortegn."
 
 [[rad]]
 id = "NS:34.5-1"
@@ -2617,11 +2636,10 @@ hull = "Fant ikke vedtak om hvordan BH utsetter arbeidet i en endringssak."
 [[rad]]
 id = "NS:35.1-3"
 om = "TE kan kreve sikkerhet og stanse"
-utfall = "utenfor"
-grunn = "Gjelder ikke kommunale byggherrer."
-bestemt_av = ["punkt 35.1 tredje ledd"]
-bekreftes = true
-merknad = "Følger av kontrakten selv. Ikke et vedtak."
+utfall = "hull"
+hull_id = "H3"
+mangler = "vedtak"
+hull = "Fant ikke vedtak om det. Leddet unntar selv kommunale byggherrer."
 
 [[rad]]
 id = "NS:35.2-1"
