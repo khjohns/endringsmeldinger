@@ -83,10 +83,10 @@ function tilBrev(d: Dokument, krav: Map<string, Krav>, svar: Map<string, Svar>):
     .map(() => ({ punkt: 'p33_4', gjelder: 0 }));
   return [
     ...(Object.keys(te).length || varsler.length
-      ? [{ ...tomt, fra: 'TE', varsler, begrunner: false, ...te } as unknown as Brev]
+      ? [{ ...tomt, fra: 'TE', varsler, begrunner: [], ...te } as unknown as Brev]
       : []),
     ...(Object.keys(bh).length
-      ? [{ ...tomt, fra: 'BH', omVarsler: [], spoer: false, ...bh } as unknown as Brev]
+      ? [{ ...tomt, fra: 'BH', omVarsler: [], spoer: null, ...bh } as unknown as Brev]
       : []),
   ];
 }

@@ -25,7 +25,7 @@ const te = (dato: number, x: Partial<BrevFraTe> | ((nr: number) => Partial<BrevF
     vederlaget: null,
     fristen: null,
     varsler: [],
-    begrunner: false,
+    begrunner: [],
     ...(typeof x === 'function' ? x(h.nr) : x),
   };
 };
@@ -36,7 +36,7 @@ const bh = (dato: number, x: Partial<BrevFraBh>): Brev => ({
   vederlaget: null,
   fristen: null,
   omVarsler: [],
-  spoer: false,
+  spoer: null,
   ...x,
 });
 const v = (punkt: Punkt, brev: number, dato: number): Varsel => ({
@@ -154,13 +154,15 @@ const FORLOEP: Record<string, () => void> = {
     assert.deepEqual(enige(send(s, te(6, { vederlaget: 'godtar' })), 'vederlaget'), [0]);
   },
   '6 krever flere dager enn i svaret på forespørselen': () => {
+    // 58: forespørselen gjelder varselet i e-posten, og dagene bygger på det.
     let k = 0;
+    const varselet = epost('p33_4', 1);
     const s = send(
       start(),
-      bh(3, { spoer: true }),
-      te(5, (n) => ((k = n), { fristen: krever(post(1, 10, paa(n, 5))) })),
+      bh(3, { spoer: varselet }),
+      te(5, (n) => ((k = n), { fristen: krever(post(1, 10, [varselet, v('p33_6_1', n, 5)])) })),
       te(8, (n) => ({
-        fristen: krever(post(1, 14, [v('p33_4', k, 5), v('p33_6_1', k, 5), v('p33_6_1', n, 8)])),
+        fristen: krever(post(1, 14, [varselet, v('p33_6_1', k, 5), v('p33_6_1', n, 8)])),
       }))
     );
     avvises(s, bh(9, { fristen: [ett<Oppgjoer>(14, ['p33_6_1', 8])] }));
