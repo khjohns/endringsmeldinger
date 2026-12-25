@@ -1677,7 +1677,7 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = [
   "VS-U146, «Forespørselen i V4»",
   "NS 8407 punkt 33.6.2",
-  "svarene på 71–73 i #3462 (71 B)",
+  "VS-U157",
 ]
 tester = ["kjerne/tester/foresporselen.test.ts"]
 utfall = "med videre"
@@ -1690,7 +1690,7 @@ i_det_nye = "kanMangle, kanGjoeres og Arv. Prøven har bare innsigelsen når for
 id = "SK-143"
 regel = "Er kravet som svarte på forespørselen trukket, kan byggherren fortsatt gjøre innsigelsen etter punkt 33.6.2 mot det nye kravet."
 sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
-belegg = ["VS-U88 punkt 9", "VS-U146, «Forespørselen i V4»", "svarene på 71–73 i #3462 (71 B)"]
+belegg = ["VS-U88 punkt 9", "VS-U146, «Forespørselen i V4»", "VS-U157"]
 utfall = "med videre"
 endring = "Gjelder bare dagene som bygger på varselet det ble spurt om. Etter et trekk av påberopelsen følger forespørselen varselet til den nye saken (VS-U151). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev."
 dekning = "modellen"
