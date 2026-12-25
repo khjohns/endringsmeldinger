@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Skriver bestillingene til leserne og sammenligner svarene deres med fasiten.
+"""Skriver blankettene og spørsmålene til leseren, én leser for hver modell, og sammenligner svarene deres med fasiten.
 
-python3 bestilling.py skriv <mappa fra utvalg.ts> <utmappe> <antall lesere>
+python3 bestilling.py skriv <mappa fra utvalg.ts> <utfil>
 python3 bestilling.py les <mappa fra utvalg.ts> <svar.json> ...
 """
 import collections, json, pathlib, re, sys
@@ -44,11 +44,8 @@ def feltene(type_, x):
 
 def main():
     if sys.argv[1] == "skriv":
-        mappe, ut, antall = pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), int(sys.argv[4])
-        brev = les(mappe / "blankettene.json")
-        ut.mkdir(parents=True, exist_ok=True)
-        for i in range(antall):
-            (ut / f"leser-{i + 1}.md").write_text(dokumentet(brev[i::antall]))
+        brev = les(pathlib.Path(sys.argv[2]) / "blankettene.json")
+        pathlib.Path(sys.argv[3]).write_text(dokumentet(brev))
         return
     mappe = pathlib.Path(sys.argv[2])
     fasit = {f["id"]: f for f in les(mappe / "fasit.json")}

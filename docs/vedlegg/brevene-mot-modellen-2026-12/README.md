@@ -13,7 +13,7 @@
 | Forløpene | Settene i `Korte.lean` med inntil tre hendelser etter starten, og fem sett til med alle kombinasjonene av innsigelser BH kan svare med på et krav med fire poster og et med to frister | `brevsett.sh`, `Brevsett.lean` |
 | 1. Logikken | Hvert brev i modellen sendes som kommandoer i kjernen. Utfallet i modellen, utfallet i kjernen og svaret som står i teksten, sammenlignes | `kjernen.ts`, `utfallet.ts`, `lesbrev.ts`, `proev.ts` |
 | 2. Entydigheten | Brevene grupperes etter teksten uten datoer, brevnumre og beløp. Like beløp får det samme navnet. En tekst med to utfall er et funn | `proev.ts`, `samle.py` |
-| 3. Språket | 36 tekster går til lesere som bare får blanketten og spørsmålene. Svarene sammenlignes med utfallet. Hva det betyr å godta, er regnet ut ved å sende godtakelsen i kjernen | `utvalg.ts`, `spoersmaalene.md`, `bestilling.py` |
+| 3. Språket | 36 tekster går til en leser som bare får blanketten og spørsmålene. Svarene sammenlignes med utfallet. Hva det betyr å godta, er regnet ut ved å sende godtakelsen i kjernen | `utvalg.ts`, `spoersmaalene.md`, `bestilling.py` |
 
 ```bash
 ./brevsett.sh <mappa bevis-hele-brev-2026-12-25 fra claude/bevis-15-3498> /tmp/forloep   # etter kontroller.sh der, som henter Lean
@@ -27,7 +27,7 @@ node utvalg.ts /tmp/forloep /tmp/utvalg && python3 bestilling.py les /tmp/utvalg
 
 **2. Entydigheten.** 2 469 ulike tekster. 7 av dem kan ha mer enn ett utfall når brevet leses alene, og 13 av 7 692 når brevene det viser til, er med. Med utfallet i modellen, altså etter vedtakene om varslene, blir det 12 og 21. Leses hele brevvekslingen, er ingen av 10 380 tvetydige. Tallene per sett står i [`resultater/oversikt.md`](resultater/oversikt.md).
 
-**3. Språket.** To runder med 36 tekster hver, 49 ulike i alt, lest av seks nye lesere i hver runde. Leserne var subagenter på den samme modellen som denne økta, uten instruksene i repoet.
+**3. Språket.** Bestillingen var én leser på Claude. Det ble brukt 12: to runder med 36 tekster hver, 49 ulike i alt, fordelt på seks lesere med seks tekster hver i hver runde. De var subagenter på den samme modellen som denne økta, uten instruksene i repoet, så de er ikke 12 uavhengige lesninger. Hver tekst er lest én gang i hver runde. Oppsettet skal ikke gjentas: Én leser for hver modell er nok.
 
 | Spørsmålet | Runde 1 | Runde 2 |
 | --- | --- | --- |
