@@ -41,18 +41,21 @@
 
 6. **Et standpunkt ved siden av kan få et merke ved utfallet.** Merket sier hvilken kravpost eller frist det gjelder, hva parten sa, og når. Det følger med til summen, sakslisten og endringsordren. Et krav med merket vises også som ubesvart.
 
+   Den første raden som passer, gjelder:
+
    | Det som registreres | Utfallet | Merket |
    | --- | --- | --- |
-   | Et nyere standpunkt | Går inn | Nei |
-   | Et svar på en versjon av kravet som totalentreprenøren har erstattet med en nyere | Uendret. Svaret vises med datoen | Nei |
-   | Et eldre standpunkt, og parten har selv sagt noe nyere om det samme | Uendret | Nei |
-   | Et eldre standpunkt, og parten har ikke sagt noe nyere om det samme | Uendret | Ja |
-   | En innsigelse mot et varsel som er eldre, og som ikke alt er med i utfallet | Uendret | Ja, også når byggherren har sagt noe nyere |
-   | Et standpunkt fra samme dag, når rekkefølgen er ukjent | Uendret | Ja |
-   | En rettet dato, når den andre parten har svart på dokumentet eller godtatt det | Uendret | Ja, også når parten har sagt noe nyere |
-   | Et krav fra før saken ble avsluttet (punkt 10 og 11), også for en ny kravpost | Uendret. Saken er fortsatt avsluttet | Ja |
-   | Et eldre varsel fra totalentreprenøren | Følger vedtak 2 punkt 3 | Nei |
    | Noe den andre parten har sagt | Uendret | Nei, det er dokumentasjon |
+   | Et eldre varsel fra totalentreprenøren | Følger vedtak 2 punkt 3 | Nei |
+   | En rettet dato, når den andre parten har svart på dokumentet eller godtatt det | Uendret | Ja |
+   | Et krav fra før saken ble avsluttet (punkt 10 og 11), også for en ny kravpost | Uendret. Saken er fortsatt avsluttet | Ja |
+   | Et svar på en versjon av kravet som totalentreprenøren har erstattet med en nyere | Uendret. Svaret vises med datoen | Nei |
+   | Et krav byggherren alt har registrert et svar på | Går inn sammen med svaret | Nei |
+   | Et standpunkt som er nyere enn det siste om det samme | Går inn | Nei |
+   | Et standpunkt fra samme dag som det siste, når rekkefølgen er ukjent | Uendret | Ja |
+   | En eldre innsigelse mot et varsel, når den ikke alt er med i utfallet | Uendret | Ja, også når byggherren har sagt noe nyere |
+   | Et eldre standpunkt, når parten har sagt noe nyere om det samme | Uendret | Nei |
+   | Et eldre standpunkt ellers | Uendret | Ja |
 
    *Eksempel:* Byggherren godkjenner 500 000 kr 12. oktober og registrerer så en e-post fra 6. oktober om at varselet etter punkt 34.1.2 kom for sent. Utfallet og summen er 500 000 kr med merket.
 
@@ -62,21 +65,21 @@
    - svare «ikke nå». Det er ikke et standpunkt. Merket står, og spørsmålet kommer igjen neste gang parten sender noe.
 
    Merket er også borte når parten senere sier noe annet om det samme. Unntaket er merket for en innsigelse. Det står til byggherren holder fast ved innsigelsen eller frafaller den.
-   Registreres flere dokumenter på rad, kommer det ett spørsmål til slutt, med ett svar for hver kravpost og frist. Løsningen anbefaler ikke noe svar. Den andre parten kan vise til standpunktet i et brev uten at utfallet endres. Byggherren kan også svare på et krav med merket. Da går kravet og svaret inn i utfallet, og merket er borte. Er saken avsluttet, er utfallet uendret (punkt 11).
+   Registreres flere dokumenter på rad, kommer det ett spørsmål til slutt, med ett svar for hver kravpost og frist. Løsningen anbefaler ikke noe svar. Den andre parten kan vise til standpunktet i et brev uten at utfallet endres. Byggherren kan også svare på et krav med merket. Da går kravet og svaret inn i utfallet, og merket er borte. Er saken avsluttet, er både utfallet og merket uendret (punkt 10 og 11).
    *Eksempel:* Byggherren registrerer en godkjenning på 300 000 kr, og totalentreprenøren godtar den. Så retter byggherren datoen til før deres forrige svar på 100 000 kr. Utfallet er 300 000 kr med merket. Byggherren kan sende et nytt svar på 100 000 kr. Da er utfallet 100 000 kr uten merket, og godtakelsen vises med datoen.
 
 8. **Et brev om noe eldre viser til det, med datoen.** Et brev fra løsningen sier aldri at noe ikke er varslet eller besvart når varselet eller svaret står i saken.
    *Eksempel:* Byggherren holder fast ved innsigelsen i eksempelet i punkt 6. Brevet sier at innsigelsen ble gjort gjeldende 6. oktober. Utfallet er da 0 kr hvis innsigelsen står, og 500 000 kr hvis varselet kom i tide.
 
 9. **Sammenfall er at begge har sagt det samme.** Det er sammenfall når byggherren godkjenner hele kravposten uten innsigelser, og når totalentreprenøren godtar byggherrens siste svar på den. Det er ikke sammenfall om noe byggherren verken har sagt i et brev eller registrert selv. Hver kravpost vurderes for seg. *Summen* er sammenfall om beløp i saken uten forutsetninger. Dagene for hver frist vises for seg og legges ikke sammen.
-   Et annet krav på den samme kravposten, sendt før godtakelsen, vises med datoen, verken som trukket eller ubesvart. Byggherren kan svare på den. Går et nyere krav eller svar inn i utfallet, vises det tidligere sammenfallet med datoen, og det er ikke med i summen. Vil byggherren sende et brev som tar et beløp ut av summen, sier løsningen fra før det sendes.
+   Et annet krav på den samme kravposten, sendt før godtakelsen, vises med datoen, verken som trukket eller ubesvart. Byggherren kan svare på det. Går et nyere krav eller svar inn i utfallet, vises det tidligere sammenfallet med datoen, og det er ikke med i summen. Vil byggherren sende et brev som tar et beløp ut av summen, sier løsningen fra før det sendes.
    *Eksempel:* Totalentreprenøren krever 1 200 000 kr 3. mars, byggherren godkjenner 400 000 kr 20. mars, og totalentreprenøren krever 1 900 000 kr 25. mars og godtar 400 000 kr 2. april. Utfallet er 400 000 kr, godtatt.
 
 10. **Svarene på kravene forutsetter at forholdet gir rett til noe.** Forutsetningen er der til byggherren har godkjent forholdet eller frafalt pålegget, også når svaret er godtatt. Den er der også så lenge det er en innsigelse mot varselet etter punkt 32.2. Er forholdet en endringsordre byggherren har sendt, er det ingen slik forutsetning. Godtar totalentreprenøren innsigelsen etter punkt 32.2, er alle kravpostene de har krevd da, 0 kr og alle fristene 0 dager.
-    Når totalentreprenøren godtar et avslag på forholdet, sier de samtidig hvilke krav som er trukket. Er alle trukket, vises saken som avsluttet. Den åpnes igjen når totalentreprenøren sender et nytt brev om et krav, eller når byggherren godkjenner forholdet. Kravene som er trukket, er fortsatt trukket.
+    Når totalentreprenøren godtar et avslag på forholdet, sier de samtidig hvilke krav som er trukket. Er alle trukket, vises saken som avsluttet. Den åpnes igjen når totalentreprenøren krever noe på nytt eller godtar et beløp byggherren har oppgitt, eller når byggherren godkjenner forholdet. Kravene som er trukket, er fortsatt trukket.
     *Eksempel:* Byggherren avslår forholdet, men sier 250 000 kr hvis det gir rett. Totalentreprenøren godtar beløpet. Utfallet er 250 000 kr med forutsetningen, og beløpet er ikke med i summen.
 
-11. **Totalentreprenøren kan trekke det de har krevd.** De må si det i et brev eller et registrert dokument. En kravpost som bare ikke er nevnt, er ikke trukket.
+11. **Totalentreprenøren kan trekke det de har krevd.** De må si det i et brev eller et registrert dokument. En kravpost som bare ikke er nevnt, er ikke trukket. Et trekk som registreres, følger punkt 5 og 6. Er det eldre enn det siste som er sagt om kravposten, er kravposten ikke trukket før totalentreprenøren sier det i et nytt brev.
     - *En kravpost* trekkes i en ny versjon av kravet. Den kan kreves igjen senere. Trekket er ikke i seg selv et avkall.
     - *Hele kravet* på vederlag eller frist kan trekkes for seg. Totalentreprenøren kan sende et nytt krav, også med de samme kravpostene.
     - *Påberopelsen* kan trekkes. Da er alle kravene i saken også trukket, og saken er avsluttet. Den åpnes igjen når totalentreprenøren påberoper forholdet på nytt. Kravene må sendes på nytt.
@@ -99,7 +102,7 @@ I tillegg til vedtak 1 gjelder dette:
 2. **Totalentreprenøren sier i hver versjon av kravet hvilke varsler hver kravpost bygger på.** Skjemaet er fylt ut fra forrige versjon. En kravpost kan bygge på flere varsler. En ny versjon som viser til det samme varselet, er ikke et nytt varsel, unntatt for antall dager (33.6.1). Viser kravet ikke til et varsel, er kravet selv varselet, og brevet sier det. Etter punkt 34.3.3 oppgir kravet da grunnen. I et registrert krav kan grunnen mangle.
    Gjelder et dokument flere saker, registrerer totalentreprenøren det i hver av dem. Krever det dager samlet for to forhold, registreres det som varsel og som dokumentasjon for dagene. Så sender totalentreprenøren et krav i hver sak med fordelingen, og kravet viser til dokumentet og datoen. Løsningen fordeler ikke dagene og sier ikke fra om at et dokument mangler i en sak.
 
-3. **Et eldre varsel fra totalentreprenøren vises med en gang det er registrert,** med datoen de oppgir. Løsningen spør byggherren om det kom i tide. En kravpost bygger på varselet når totalentreprenøren sier det i et brev. Det er nok med et kort brev, uten en ny versjon av kravet [S15]. Utfallet er uendret til byggherren har svart. Når totalentreprenøren registrerer varselet, oppgir de hva det gjelder, eller at dokumentet ikke sier det. Sier dokumentet det ikke, bygger kravposten fortsatt på varselet den bygde på før, med den samme datoen. Et krav i det samme dokumentet følger vedtak 1 punkt 5.
+3. **Et eldre varsel fra totalentreprenøren vises med en gang det er registrert,** med datoen de oppgir. Løsningen spør byggherren om det kom i tide. En kravpost bygger på varselet når totalentreprenøren sier det i et brev. Det er nok med et kort brev, uten en ny versjon av kravet [S15]. Til byggherren har svart, er utfallet uendret, også innsigelsen mot det forrige varselet. Når totalentreprenøren registrerer varselet, oppgir de hva det gjelder, eller at dokumentet ikke sier det. Sier dokumentet det ikke, bygger kravposten fortsatt på varselet den bygde på før, med den samme datoen. Et krav i det samme dokumentet følger vedtak 1 punkt 5.
    Et dokument som er registrert som et krav, registreres ikke også som et varsel etter den samme bestemmelsen. Er det alt registrert som et varsel, står varselet.
 
 4. **En innsigelse følger varselet.** En innsigelse er at varselet kom for sent eller mangler. Den rammer bare det som bygger på varselet. Byggherren kan også si at en kravpost bygger på noe annet enn det varselet gjelder. Da mangler varselet for den kravposten.
@@ -111,14 +114,14 @@ I tillegg til vedtak 1 gjelder dette:
    Kommer innsigelsen etter svaret, også i et brev for seg, gjelder det samme. Beløpet som er godkjent eller godtatt, gjelder da hvis varselet kom i tide, og er ikke med i summen.
    *Eksempel:* Totalentreprenøren krever 14 dager på overtakelsen. Byggherren sier 0 dager hvis varselet om forholdet (33.4) kom for sent, 6 hvis bare dagene (33.6.1) kom for sent, og 14 hvis begge kom i tide.
 
-6. **Bare byggherren kan ta innsigelsen bort. Det gjør de ved å frafalle den eller si at varselet kom i tide.** Da gjelder beløpet for det tilfellet. Et svar som ikke nevner varselet, endrer ikke innsigelsen. At varselet kom i tide, gjelder også nye versjoner og kravposter som bygger på varselet, til byggherren sier noe annet.
+6. **Bare byggherren kan ta innsigelsen bort. Det gjør de ved å frafalle den eller si at varselet kom i tide.** Da gjelder det byggherren har svart for det tilfellet, også svaret på forholdet. Et svar som ikke nevner varselet, endrer ikke innsigelsen. At varselet kom i tide, gjelder også nye versjoner og kravposter som bygger på varselet, til byggherren sier noe annet.
    - Totalentreprenøren kan godta innsigelsen. Da gjelder beløpet hvis innsigelsen står, uten den forutsetningen. Er følgen at hele kravet er tapt, er det sammenfall på 0 kr for kravpostene som er krevd da. Ellers må totalentreprenøren også godta beløpet. En godtatt innsigelse følger varselet til nye versjoner og kravposter.
    - Å godta beløpet er ikke å godta innsigelsen. Godtar totalentreprenøren bare beløpet hvis varselet kom i tide, er det sammenfall med den forutsetningen.
    - Innsigelsen har datoen fra første gang byggherren gjorde den gjeldende, også når den gjentas. Gjelder den et annet varsel, eller gjøres den gjeldende igjen etter at byggherren har frafalt den eller sagt at varselet kom i tide, har den datoen fra det nye brevet eller dokumentet. Et brev fra løsningen viser begge datoene.
 
    *Eksempel:* Forholdet er godkjent. Kravposten er 100 000 kr for nedsatt produktivitet. Byggherren svarer 30 000 kr hvis innsigelsen står, og 100 000 kr hvis varselet kom i tide. Godtar totalentreprenøren innsigelsen og 30 000 kr, er 30 000 kr med i summen.
 
-7. **Løsningen spør byggherren om hvert varsel før svaret på kravet sendes.** Den spør igjen når totalentreprenøren har rettet datoen, vist til et annet varsel eller påberopt forholdet på nytt. Har byggherren ikke gjort noen innsigelse mot varselet, nevner brevet det ikke. Løsningen viser da at det ikke er noen innsigelse, og ikke at varselet kom i tide. Gjelder innsigelsen bare noen av kravpostene, sier brevet at den ikke gjelder de andre. Byggherren kan også svare bare på varselet. Det svaret godkjenner ikke en pris, en mengde eller et beløp. Brevet sier at byggherren ikke har tatt stilling til kravet. Er kravposten ubesvart, er den det fortsatt, og er den besvart, står svaret.
+7. **Løsningen spør byggherren om hvert varsel før svaret på kravet sendes.** Den spør igjen når totalentreprenøren har rettet datoen, vist til et annet varsel eller påberopt forholdet på nytt. Har byggherren ikke gjort noen innsigelse mot varselet, nevner brevet det ikke. Løsningen viser da at det ikke er noen innsigelse, og ikke at varselet kom i tide. Gjelder innsigelsen bare noen av kravpostene, sier brevet at den ikke gjelder de andre. Byggherren kan også svare bare på varselet. Et slikt brev godkjenner ikke en pris, en mengde eller et beløp. Er kravet ubesvart, sier brevet at byggherren ikke har tatt stilling til det. Er kravet besvart, står svaret, med forutsetningen i punkt 5 når brevet har en innsigelse.
 
 8. **Datoene totalentreprenøren oppgir, må kunne stemme med hverandre.** I påberopelsen står det når pålegget ble mottatt, eller når totalentreprenøren ble klar over forholdet. Det gjelder ikke når forholdet er en endringsordre. Et varsel kan ikke være sendt før den dagen. Totalentreprenøren kan også oppgi når de ble klar over utgiftene etter punkt 34.1.3. Den datoen kan ikke være senere enn brevet eller dokumentet den står i, og den endres bare i et nytt brev.
 
@@ -129,7 +132,7 @@ Tabellen har varslene løsningen leser. «Begge» er kontraktens regel. Løsning
 | **32.2** Endring | Totalentreprenøren | Et pålegg som ikke er gitt som endringsordre, også fra offentlig myndighet | Pålegget er mottatt | Ja, om pålegget er en endring. Ellers regnes det som en endring (32.3) | Retten til å påberope pålegget som en endring er tapt. Det rammer alle kravpostene og fristene i saken |
 | **33.4** Frist | Begge | Forholdet som hindrer fremdriften, og ikke hvert hinder [S16] | Kontrakten sier det ikke | Nei, først når dagene er krevd | Hele kravet på fristforlengelse er tapt |
 | **33.6.1** Antall dager | Begge | Dagene i kravet, med begrunnelse. Hver versjon er et nytt varsel, også når dagene er de samme | Dagene kan beregnes | Ja, når dagene er begrunnet. Ellers er innvendingene mot kravet tapt (33.7) | Begrenset til dagene den andre måtte forstå |
-| **33.6.2** Svar på forespørselen | Totalentreprenøren | Dagene, med begrunnelse, eller hvorfor de ikke kan beregnes ennå. Bare det første svaret på forespørselen er varselet. Kontrakten krever at byggherren spurte før dagene var krevd, per brev og med opplysningene i 33.6.2 | Forespørselen er mottatt | Ja, når svaret har dager med begrunnelse (33.7). For de dagene kan byggherren da ikke gjøre innsigelse etter 33.6.1. Løsningen avgjør ikke om det også gjelder flere dager som kreves senere. Har svaret ikke dager, gjelder 33.6.1 videre | Hele kravet på fristforlengelse er tapt |
+| **33.6.2** Svar på forespørselen | Totalentreprenøren | Dagene, med begrunnelse, eller hvorfor de ikke kan beregnes ennå. Bare det første svaret på forespørselen er varselet. Kontrakten krever at byggherren spurte før dagene var krevd, per brev og med opplysningene i 33.6.2 | Forespørselen er mottatt | Ja, når svaret har dager med begrunnelse (33.7). For de dagene kan byggherren da ikke gjøre innsigelse etter 33.6.1, heller ikke når de står i en ny versjon. Løsningen avgjør ikke om det også gjelder flere dager som kreves senere. Har svaret ikke dager, gjelder 33.6.1 videre | Hele kravet på fristforlengelse er tapt |
 | **34.1.2** Vederlag | Totalentreprenøren | Forsinkelse, svikt og andre forhold byggherren har risikoen for. Ikke en endring. Kravet kan også bygge på et varsel etter 34.1.3, 34.3.3 eller 34.4 | Totalentreprenøren ble eller burde blitt klar over forholdet | Nei | Hele kravet på vederlagsjustering er tapt |
 | **34.1.3** Særskilte utgifter | Totalentreprenøren | Utgiftene, med hver type for seg: rigg og drift (også kapitalytelser), eller nedsatt produktivitet og forstyrrelser. Må varsles særskilt, også ved en endring | Totalentreprenøren ble eller burde blitt klar over at utgiftene ville komme | Nei | Begrenset: Retten til å kreve påløpte utgifter er tapt |
 | **34.3.3** Justert enhetspris | Begge | Én grunn til justeringen | Grunnlaget for justering foreligger | Ja, også når varselet ikke har en pris. Ellers er innvendingene mot kravet tapt | Begrenset til justeringen den andre måtte forstå |
