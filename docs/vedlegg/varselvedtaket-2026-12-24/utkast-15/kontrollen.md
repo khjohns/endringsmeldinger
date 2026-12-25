@@ -109,7 +109,7 @@ De 83 andre vedtakene i `endres.md` er ikke kontrollert på nytt, unntatt VS-U58
 | Punkt | Lesningen |
 | --- | --- |
 | 3 | Endrer parten et standpunkt fra dokumentet, er det nytt i brevet. Forslaget i presiseringen av 38 A |
-| 9 | Et brev som varslet etter én bestemmelse, kan brukes etter en annen, også påberopelsen etter 32.2. Endrer VS-U93 punkt 2 |
+| 9 | Et brev som varslet etter én bestemmelse, kan brukes etter en annen. Det gjelder ikke påberopelsen (R6) |
 | 11 | Det korte brevet brukes også for å rette datoen på varselet |
 | 15 | Innsigelsen etter 34.1.2 gjelder kravpostene som bygger på varselet, og ikke alltid hele kravet. Følger av L5, men endrer OV-U89 punkt 11 og OV-U115 punkt 23 |
 | 13 | Datoen for en innsigelse fra en e-post eller et innlegg vises også når byggherren har svart uten den i mellomtiden, til et brev har sagt at den er frafalt |

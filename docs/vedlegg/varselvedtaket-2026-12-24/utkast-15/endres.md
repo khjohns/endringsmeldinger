@@ -1,6 +1,6 @@
 # Hva som skjer med hvert vedtak i utkast 15
 
-25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). Arbeidsdokument, ikke et vedtak. Tallene viser til punktene i [teksten](to-vedtak.md), og «V» til raden i tabellen. L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067156071).
+25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). Arbeidsdokument, ikke et vedtak. Tallene viser til punktene i [teksten](to-vedtak.md), og «V» til raden i tabellen. L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067156071). R1–R19 er rettelsene, med kildene i [fasiten](fasit.md). [Svarregisteret](https://github.com/khjohns/endringsmeldinger/blob/c7c5cd7/docs/vedlegg/svarregister-2026-12-25/register.md) går foran begge. Hva rettelsene endret her, står [nederst](#endret-av-r1r19-og-svar-48-og-49).
 
 Hvert vedtak har ett utfall:
 
@@ -18,7 +18,7 @@ Alle fire oppheves når de to nye føres.
 | --- | --- | --- |
 | 1. Datoen er dagen pålegget ble mottatt, eller dagen totalentreprenøren ble klar over svikt og andre forhold | Tas inn (17), endret | **L7:** Er det ikke noe pålegg, er det dagen totalentreprenøren ble klar over forholdet, også ved en endring |
 | 2 og 3. Datoen er påkrevd og er totalentreprenørens opplysning | Tas inn (Felles og 17) | For det som er lagt til, trengs den ikke (L1) |
-| 4. Påberopelsen er ikke et varsel etter 33.4 eller 34.1.2 | Blir stående i VS-U93 punkt 2, endret | Løsningen regner fortsatt ikke påberopelsen som et slikt varsel av seg selv. Totalentreprenøren kan vise til den, og byggherren kan mene at den ikke gjelder dette (9 og 14) |
+| 4. Påberopelsen er ikke et varsel etter 33.4 eller 34.1.2 | Blir stående i VS-U93 punkt 2 | **R6:** Varslene kan stå i samme brev som påberopelsen, som egne varsler (9 og VS-U123) |
 | 5. Datoen rettes etter MM-U59 | Blir stående i MM-U59 punkt 10 | – |
 | 6. Påberopelsen er det første varselet når det ikke er varslet før. Bare et varsel etter 32.2 kan hentes fra en annen sak | Tas inn (9 og 10), endret | **L5 og 33 A:** Gjelder alle varslene |
 | 6a. Datoen for et eldre krav som er lagt til | Oppheves | L1: Et krav i et dokument er ikke et krav i utfallet |
@@ -155,7 +155,7 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 | --- | --- | --- | --- |
 | B-20 | blir stående | – | Gjelder serverlaget og basen. |
 | DL-U17 | blir stående | – | Gjelder medlemskap og tilgang. |
-| EO-U49 | endres | Punkt 43–50, og leddene om en endringsordre registrert som svar i punkt 13, 64 og designdelen. Punkt 57. Punkt 68, siste setning | Punkt 44–50 faller, og punkt 43 har bare den andre måten igjen (L8, utkastet punkt 7). Leddene i 13, 64 og designdelen faller med dem. Punkt 57 må avklares mot utkastet punkt 7, se motsigelsene. Punkt 68, siste setning, gjelder bare når dokumentet med kravet brukes som varsel (L1, L5). Punkt 8, 9, 12, 35, 51–56, 58 og 71 blir stående. L11 treffer punkt 70 og 71 og setningene om datoen og enigheten i «Fullmakt og verdi». |
+| EO-U49 | endres | Punkt 14, sperren mot trekk etter en godkjenning (svar 49 B). Punkt 43–50, og leddene om en endringsordre registrert som svar i punkt 13, 64 og designdelen. Punkt 57. Punkt 68, siste setning | Punkt 44–50 faller, og punkt 43 har bare den andre måten igjen (L8, utkastet punkt 7). Leddene i 13, 64 og designdelen faller med dem. Punkt 57 må avklares mot utkastet punkt 7, se motsigelsene. Punkt 68, siste setning, gjelder bare når dokumentet med kravet brukes som varsel (L1, L5). Punkt 8, 9, 12, 35, 51–56, 58 og 71 blir stående. L11 treffer punkt 70 og 71 og setningene om datoen og enigheten i «Fullmakt og verdi». |
 | EO-U50 | blir stående | – | L11 treffer siste setning, om at enigheten teller i datoen. Det føres i vedtaket om fristen. |
 | EO-U51 | endres | Første setning: En endringsordre fra før påberopelsen registreres ikke som svar etter OV-U6 | Setningen faller, for ingen endringsordre registreres lenger som svar (L8). Resten blir stående: Vil byggherren godkjenne forholdet, svarer de fra løsningen og viser til endringsordren. |
 | EO-U55 | blir stående | – | Gjelder hvilke utsagn en ny sak bestrider. |
@@ -163,6 +163,7 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 | EO-U76 | endres | Punkt 2, om en aksept som legges til i ettertid | Punktet faller. En aksept i et dokument endrer ikke utfallet (L1). Det samme gjelder det Følge sier om en slik aksept. Punkt 1, 3 og 4 blir stående. |
 | FO-U10 | blir stående | – | Forseringen har egne regler. Ingen av dem leser et dokument. |
 | GR-U31 | henvisningen rettes | «Samsvarer med … VS-U26» | VS-U26 er samlet i VS-U86. Navnet på brevet blir stående. |
+| GR-U41 | endres | Punkt 4, første setning: Frafallet står når totalentreprenøren sender en ny versjon av forholdet | Er påberopelsen trukket imellom, svarer byggherren som i en ny sak (R19, 19). Ellers blir den stående. |
 | GR-U34 | blir stående | – | Punkt 6, 7 og 9 stemmer alt med L1: Et svar utenfor løsningen kan vises til, men er ikke et svar på forholdet i utfallet. |
 | GR-U38 | blir stående | – | VS-U137 (E11) presiserte at en innsigelse som står, hindrer enighet også når svaret ikke nevner den. Det faller (L4). L11 treffer bruken av enigheten i datoen. |
 | GR-U39 | blir stående | – | L11 treffer regelen om at en betinget enighet teller som avtalt i datoen. Det føres i vedtaket om fristen. |
@@ -176,11 +177,12 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 | HF-U37 | blir stående | – | Gjelder aksepten av et svar sendt som brev. |
 | KA-U46 | endres | Punkt 6: Et svar som registreres fra et brev sendt utenfor, kan stå uten begrunnelse | Punktet faller. Svaret sendes som et brev med hele skjemaet utfylt (L1, utkastet punkt 3). Punkt 12 blir stående og sier det samme som utkastet punkt 1. |
 | KA-U48 | blir stående | – | Første setning er alt regelen i utkastet punkt 1, for en senere begrunnelse. |
-| KA-U51 | endres | Punkt 4: Et trekk av påberopelsen gjelder også varslene | Varslene kan brukes igjen (L10, 10). Resten blir stående. Punkt 11 er alt endret av OV-U144 |
+| KA-U51 | endres | Punkt 4: Et trekk av påberopelsen gjelder også varslene | Varslene kan brukes igjen (L10, 10). **Punkt 7 faller (svar 49 B, 19):** Totalentreprenøren kan trekke påberopelsen også når byggherren har godkjent forholdet. Resten blir stående. Punkt 11 er alt endret av OV-U144 |
+| KA-U93 | oppheves | Hele: Trekket er sperret også etter et nytt svar | **Svar 49 B:** Bare en endringsordre som omfatter saken, sperrer (19). Posten presiserer KA-U51 punkt 7 og EO-U49 punkt 14, som begge faller |
 | KA-U52 | endres | Punkt 10: Et standpunkt om «i tide» står i senere versjoner | Hvert svar tar stilling på nytt (L4, 12). Resten blir stående |
 | KA-U77 | blir stående | – | L11 treffer hvem som regnes som enige om dagene. Regelen er samlet i VS-U88 punkt 15 og føres i vedtaket om fristen. |
 | KA-U87 | endres | Punkt 4, siste setning, punkt 6, siste setning, punkt 11 og leddet i designdelen om korrespondanse som registreres som svar | Et svar registrert med svarskjemaet gir ikke lenger enighet (L1), så regelen om hva som gjelder når skjemaet og dokumentet spriker, faller også. Punkt 11 er alt utgått og viser til OV-U123. Punkt 10 blir stående. |
-| KA-U88 | endres | Punkt 8, siste setning, og E5: En aksept som legges til, følger OV-U123 punkt 16 | Setningen faller (L1). Resten av punkt 8 blir stående (del 2 av lista). Det VS-U137 endret i punkt 10 og 11, faller, for innsigelsen lever ikke utenfor svaret (L4). Punkt 1–7 og 9–14 står da som før VS-U137. |
+| KA-U88 | endres | Punkt 8, siste setning, og E5: En aksept som legges til, følger OV-U123 punkt 16 | Setningen faller (L1). Resten av punkt 8 blir stående (del 2 av lista). Det VS-U137 endret i punkt 10 og 11, faller, for innsigelsen lever ikke utenfor svaret (L4). Punkt 1–7 og 9–14 står da som før VS-U137, unntatt punkt 11: Har totalentreprenøren alt godtatt mindre enn kravet, må de godta et nytt svar også når det godkjenner hele (R17, 12). |
 | KA-U92 | blir stående | – | Del 2 av lista. Regelen om «Krev det byggherren godkjente» gjelder bare et svar uten innsigelse og møter ikke L4. |
 | KT-U1 | blir stående | – | Gjelder svaret på gjeldende versjon. |
 | KT-U12 | henvisningen rettes | Punkt 4: samlevedtaket for varslingsdatoen | Viser i stedet til utkastet punkt 10 og 17. Topicen er ikke en kommentar, og totalentreprenøren må fortsatt kunne si at den var varselet. |
@@ -233,8 +235,8 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 | VS-U41 | henvisningen rettes | Klassen: «Bindende i LV-U10 og VS-U86» | Viser i stedet til utkastet. Ordlyden blir stående. |
 | VS-U58 | endres | Hele: Et varsel fra før datoen i påberopelsen avvises | **Svar 46 A:** Skjemaet ber totalentreprenøren kontrollere datoene, men avviser ikke varselet (17). Det gjelder varsler etter alle bestemmelsene og fra andre saker (L5). At et varsel ikke kan være sendt etter kravet, står i 17. Samme dag godtas fortsatt. |
 | VS-U66 | oppheves | Hele: Kontrollen regner med det tidligste av det egne varselet og kravet | Totalentreprenøren sier selv hvilket varsel som gjelder (L5). Kontrollen gjelder hvert varsel for seg, og et varsel kan ikke være sendt etter kravet som bygger på det (utkastet punkt 17). MM-U59 punkt 10 viser hit og må endres samtidig. |
-| VS-U88 | endres | Punkt 3, andre setning, punkt 4, siste setning, punkt 9, siste setning, punkt 11 og punkt 14, siste setning. Se også punkt 6 og 8 | Et krav som bare er lagt til, stopper ikke forespørselen (L1). Punkt 9 følger utkastet punkt 12 og 13 (L4). Punkt 11, om å fylle ut et svar uten tall, faller, for skjemaet må være komplett (utkastet punkt 3). Punkt 14 viser til OV-U118 om et eldre krav, som faller. Punkt 6 og 8 må avklares, se motsigelsene. L11 treffer punkt 15. Resten av punkt 3 og punkt 1, 2, 5, 7, 10, 12, 13, 16 og 17 blir stående (del 2 av lista). |
-| VS-U93 | endres | Punkt 1, 2, 5 og 6 | Punkt 1: Varselet kan stå i samme brev som krav og andre varsler (VS-U127), og ikke bare i et eget brev. Punkt 2: Påberopelsen regnes fortsatt ikke som et slikt varsel av seg selv, men totalentreprenøren kan vise til den (9). Punkt 5: Et varsel som er lagt til etter kravet, brukes først når totalentreprenøren viser til det (L5 og L9). Punkt 6 viser i stedet til utkastet punkt 9 og 10 og OV-U89 punkt 3. Punkt 3 og 4 blir stående. |
+| VS-U88 | endres | Punkt 3, andre setning, punkt 4, siste setning, punkt 9, siste setning, punkt 11 og punkt 14, siste setning. Se også punkt 6 og 8 | Et krav som bare er lagt til, stopper ikke forespørselen (L1). Punkt 9 følger utkastet punkt 12 og 13 (L4). Punkt 11, om å fylle ut et svar uten tall, faller, for skjemaet må være komplett (utkastet punkt 3). Punkt 14 viser til OV-U118 om et eldre krav, som faller. Punkt 6 utvides: Vernet gjelder også når totalentreprenøren viser til svaret i et senere krav, men ikke for nye dager (R12). Punkt 8 faller, for innsigelsen kan gjøres i hvert svar (R18). L11 treffer punkt 15. Resten av punkt 3 og punkt 1, 2, 5, 7, 10, 12, 13, 16 og 17 blir stående (del 2 av lista). |
+| VS-U93 | endres | Punkt 1, 2, 5 og 6 | Punkt 1: Varselet kan stå i samme brev som krav og andre varsler (VS-U127), og ikke bare i et eget brev. Punkt 2 blir stående (R6), men henvisningene i det rettes. Punkt 5: Et varsel som er lagt til etter kravet, brukes først når totalentreprenøren viser til det (L5 og L9). Punkt 6 viser i stedet til utkastet punkt 9 og 10 og OV-U89 punkt 3. Punkt 3 og 4 blir stående. |
 | VS-U97 | henvisningen rettes | Punkt 2, 7, 8 og 9 og designdelen: VS-U96 punkt 1, 3, 4, 19 og 31 og OV-U123 punkt 11 | Viser i stedet til utkastet punkt 12, 15 og 18 og tabellen. At løsningen ikke trekker konklusjoner av taushet, står i innledningen i utkastet. |
 
 ## Motsigelsene kontrollen fant, og hva som er gjort
@@ -244,7 +246,7 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 | EO-U49 punkt 57: En sak som bestrider en post, står åpen når endringsordren ikke nevner posten | Teksten sier nå at sakene stenges «etter EO-U49» (7), så punkt 57 står |
 | OV-U127: Skjemaet for ny endringsordre er ikke bygget ennå | Må avklares i byggerekkefølgen |
 | OV-U115 punkt 14: Et nytt varsel når kravet er besvart | Rettet i 16: Bygger ikke noe krav på varselet, kan byggherren svare på det for seg |
-| VS-U88 punkt 8: Innsigelsen etter 33.6.2 må vente til kravet med dager | Endres: Er det ikke sendt et krav med dager, kan byggherren si det med en gang (16) |
+| VS-U88 punkt 8: Innsigelsen etter 33.6.2 må vente til kravet med dager | Endres: Er det ikke sendt et krav med dager, kan byggherren si det med en gang (16). De kan også si det for første gang i et senere svar (R18, 12) |
 | VS-U88 punkt 4 og 6: Leser datoen på et dokument | Rettet: Unntaket gjelder når kravet sier det («V4 og V3») |
 | KA-U52 punkt 10, OV-U68, MM-U43 punkt 10 og MM-U27: Et tidligere «i tide» eller frafall | Endres eller oppheves av L4 |
 | OV-U115 punkt 23 og OV-U89 punkt 11: Innsigelsen etter 34.1.2 rammer alle kravpostene | Endres: Den rammer kravpostene som bygger på varselet (L5, 15) |
@@ -264,3 +266,30 @@ En ny kontroll leste 83 vedtak som traff et søk etter henvisninger til de fire 
 - At avsenderen kan oppgi merkingen på et dokument senere (LV-U45 bygger på OV-U84, som er samlet i OV-U123).
 - Opplysningen om formen (VS-U129), som bygger på VS-U39 og VS-U72.
 - De 28 designradene i [regellista](regellista.md).
+- Designdelen i [teksten](to-vedtak.md). Den må inn i brukerforløpene.
+
+## Endret av R1–R19 og svar 48 og 49
+
+| Rettelsen | Vedtakene |
+| --- | --- |
+| R1, R3, R5, R7–R11, R13 og R15 | Ingen flere enn de som står over |
+| R2 | Ingen. Teksten følger OV-U115 punkt 2, 19 og 23 |
+| R4 | Ingen. EO-U49 har alt endringsordren uten sammenfall (punkt 5) |
+| R6 | VS-U93 punkt 2 blir stående |
+| R12 og R18 | VS-U88 punkt 6 og 8 |
+| R16 | Ingen. VS-U129 er bare opplysningen om formen |
+| R17 | KA-U88 punkt 11 |
+| R19 | GR-U41 punkt 4 |
+| Svar 48 A | Ingen. GR-U34 og KA-U88 blir stående |
+| Svar 49 B | KA-U51 punkt 7, KA-U93 og EO-U49 punkt 14 |
+
+**OV-U115 punkt 23 om oppgjørsformen blir stående:** Er oppgjørsformen omtvistet, og varselet etter punkt 34.3.3 kom for sent, gjelder punktet som før.
+
+## Vedtaket om fristen (L11)
+
+Det skrives for seg. Det må ha med:
+
+- Bare en endringsordre som er *sendt*, endrer fristen løsningen regner med. Ordlyden er design (R14).
+- Godkjente dager som ikke står i en endringsordre ennå, vises for seg.
+- Forsering venter ikke på endringsordren (24-14b).
+- Fullmakten regnes av de godkjente dagene i andre saker, også før endringsordren er sendt (svar 18 A). Om byggherren er bundet til å sende den, avgjør ikke løsningen.
