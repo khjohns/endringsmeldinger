@@ -41,7 +41,10 @@ def jForhold : OmForholdet → String
   | .trekker => jTekst "trekker"
   | .godtarAvslaget => jTekst "godtarAvslaget"
   | .viserTil vs => jObj [("viserTil", jListe (vs.map fun (v, w) => jObj [("foer", jVarsel v), ("naa", jVarsel w)]))]
-def jSvar (s : Svar) : String := jListe (s.map (jTilfeller jOppgjoer))
+  | .korrigererDatoen d => jObj [("korrigererDatoen", toString d)]
+def jLedd (l : Ledd) : String := jObj [("hvis", jListe (jTrinn jOppgjoer l.svar)), ("ellers", jOppgjoer l.svar.ellers),
+  ("berOmTilbud", toString l.berOmTilbud), ("merknad344", jValg (fun vs => jListe (vs.map jVarsel)) l.merknad)]
+def jSvar (s : Svar) : String := jListe (s.map jLedd)
 def jBrev (b : Brev) : List (String × String) :=
   [("nr", toString b.nr), ("dato", toString b.dato),
     ("foerstGitt", jListe (b.foerstGitt.map fun (s, d) => jObj [("sted", jSted s), ("dato", toString d)]))] ++ match b.innhold with
@@ -62,7 +65,7 @@ def jSak (s : Sak) : String :=
   let K := s.kjerne
   jObj [("forholdetStaar", toString K.forhold.staar), ("forholdetAvklart", toString (K.forhold.avklart fasit)),
     ("vederlaget", jUtfall (K.utfall fasit .vederlag)), ("fristen", jUtfall (K.utfall fasit .frist)), ("summen", toString (summen fasit K)),
-    ("forlengelsen", jDager (fristen fasit K)), ("avsluttet", toString (avsluttet fasit K))]
+    ("forlengelsen", jDager (fristen fasit K)), ("avsluttet", toString (avsluttet fasit K)), ("stengt", toString K.ordre.isSome)]
 /-- Én linje for hver hendelse. `etter` er linja for hendelsen før, i det samme settet. -/
 def jLinje (sett : String) (nr : Nat) (etter : Option Nat) (h : H) (tatt : Bool) (s : Sak) : String :=
   jObj ([("sett", jTekst sett), ("nr", toString nr), ("etter", jValg toString etter), ("hendelse", jHendelse h), ("avvist", toString !tatt)] ++

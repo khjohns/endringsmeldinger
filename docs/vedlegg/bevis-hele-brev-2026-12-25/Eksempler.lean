@@ -7,6 +7,8 @@ Datoene er dagen i oktober 2026. Et høyere tall er dager etter 1. oktober, så 
 namespace HeleBrev.Eksempler
 
 abbrev H := Hendelse
+/-- Et svar på kravposten uten tilbud og merknad. -/
+instance : Coe (Tilfeller Oppgjoer) Ledd := ⟨fun t => { svar := t }⟩
 
 /-- Som skjemaet: Mangler kravposten et varsel etter en bestemmelse TE må velge for, viser den til brevet selv. -/
 def fyllUt (nr dato : Nat) (s : Slag) : Option Handling → Option Handling
@@ -445,7 +447,7 @@ def retterEposten (nr d ny : Nat) : H := te nr d none none (some (.viserTil [(1,
 -- Det gjelder bare den fristen. Dagene for den andre er vernet, også i et senere krav.
 def toFrister (nr d : Nat) (a b : List Varsel) : H := te nr d none none (some (.krever [⟨1, .sum 10, a, false⟩, ⟨2, .sum 7, b, false⟩] []))
 def forSentFor (a b : Bool) : Option Svar :=
-  let ledd (sent : Bool) (n : Nat) : Tilfeller Oppgjoer := if sent then .hvis (.forSent .p33_6_1) (.sum 4) (.alltid (.sum n)) else .alltid (.sum n)
+  let ledd (sent : Bool) (n : Nat) : Ledd := if sent then .hvis (.forSent .p33_6_1) (.sum 4) (.alltid (.sum n)) else .alltid (.sum n)
   some [ledd a 10, ledd b 7]
 def bareDenEne : List H := spurt ++ [toFrister 3 5 (epost 1) []]
 #guard avvist (bareDenEne ++ [bh 4 7 none none (forSentFor true false)]) = []
@@ -528,5 +530,92 @@ def retter322 (nr d : Nat) : H := te nr d (some (.viserTil [(dok322 2, dok322 3)
 #guard avvist (trukket322 ++ [retter322 3 7]) = []
 #guard slutt (trukket322 ++ [retter322 3 7])
 #guard !slutt (trukket322 ++ [te 3 7 none none none [.p33_4], retter322 4 8])
+
+/-! ## Der kjernen hadde rett (8073002137) -/
+
+-- S1: BH frafaller pålegget og godkjenner så forholdet. Svaret erstatter frafallet, så en ny versjon er ikke avklart. Uten godkjenningen
+-- står frafallet.
+def frafalt : List H := e32 ++ [bh 4 9 frafall]
+#guard sm (frafalt ++ [bh 5 10 godkj]) = 100
+#guard sm (frafalt ++ [bh 5 10 godkj, te 6 11 paal]) = 0
+#guard sm (frafalt ++ [te 5 11 paal]) = 100
+-- BH mener at varselet etter 32.2 kom for sent, og godkjenner ellers. Etter en ny versjon er det ikke et avslag TE kan godta.
+def foerNyVersjon (svar : Option (Tilfeller Standpunkt)) : List H := [te 1 1 paal, bh 2 5 svar, te 3 7 paal, te 4 8 (some .godtarAvslaget)]
+#guard avvist (foerNyVersjon (forSent322 .godkjent)) = [3]
+#guard avvist (foerNyVersjon (forSent322 .avslaatt)) = []
+#guard avvist (foerNyVersjon avslag) = []
+-- P19: TE trekker påberopelsen etter at de har godtatt avslaget. Saken er fortsatt avsluttet, og BH har ikke lenger noe å svare på.
+#guard avvist (godtattAvslag ++ [te 5 10 (some .trekker)]) = []
+#guard slutt (godtattAvslag ++ [te 5 10 (some .trekker)])
+#guard avvist (godtattAvslag ++ [te 5 10 (some .trekker), bh 6 11 godkj, te 7 12 (some .trekker)]) = [5, 6]
+-- P17: Pålegget ble mottatt 1.10. En ny versjon kan ikke si 3.10. TE korrigerer datoen i et eget brev, og svaret står.
+def korrigerer (nr d ny : Nat) : H := te nr d (some (.korrigererDatoen ny))
+#guard avvist (e11.take 1 ++ [te 2 8 (paal 3)]) = [1]
+#guard avvist (e11 ++ [korrigerer 3 8 3, te 4 9 (paal 3)]) = []
+#guard avvist (e11 ++ [korrigerer 3 8 3, te 4 9 (paal 1)]) = [3]
+#guard sm (e11 ++ [korrigerer 3 8 3]) = 300
+#guard avvist (e11 ++ [korrigerer 3 8 9]) = [2]
+-- Etter et trekk oppgir TE datoen på nytt.
+#guard avvist (e11 ++ [te 3 8 (some .trekker), te 4 9 (paal 3)]) = []
+-- OV-U150 punkt 7: En stengt sak tar imot rettinger av datoer, og de endrer ikke utfallet. Den tar ikke imot noe annet.
+def stengt : List H := vederlaget13 ++ [bh 3 6 godkj (tall [500]), eo false [(1, 5)]]
+#guard avvist (stengt ++ [retter13 5 8 3, korrigerer 6 9 2]) = []
+#guard ved (stengt ++ [retter13 5 8 3, korrigerer 6 9 2]) = ved stengt
+#guard avvist (stengt ++ [te 5 8 none (some (.viserTil [(1, dok13 2, ⟨.p34_1_2, .dokument 14, 2, 0⟩)]))]) = [4]
+#guard avvist (stengt ++ [te 5 8 none none none [.p33_4], te 6 8 none (krev [(1, 400)]), bh 7 8 godkj, te 8 8 (some .trekker)]) = [4, 5, 6, 7]
+
+/-! ## S5: forespørselen etter 33.6.2 når påberopelsen er trukket og påberopt på nytt -/
+
+def paaNytt : List H := medFrister ++ trekkerAlt ++ [te 5 7 paab]
+def spoer (nr d : Nat) : H := bh nr d none none none [] true
+-- BH kan spørre på nytt, men bare til TE har krevd dager, og ikke uten at forholdet er påberopt på nytt.
+#guard avvist (paaNytt ++ [spoer 6 8]) = []
+#guard avvist (paaNytt ++ [spoer 6 8, spoer 7 9]) = [6]
+#guard avvist (paaNytt ++ [toFrister 6 8 [] [], spoer 7 9]) = [6]
+#guard avvist (medFrister ++ [te 4 6 none none (some .trekker), spoer 5 7]) = [4]
+#guard avvist (medFrister ++ [te 4 6 paab, spoer 5 7]) = [4]
+-- Det gjelder også når TE krevde dager før BH fikk spurt.
+#guard avvist [te 1 1 paab none (krev [(1, 10)]), te 2 2 (some .trekker), te 3 3 paab, spoer 4 4] = []
+-- Spør BH ikke på nytt, står forespørselen og svaret: BH kan si at svaret kom for sent, og dagene er vernet.
+def beggeForSent (p : Punkt) (a : Nat) : Option Svar := some [.hvis (.forSent p) (.sum a) (.alltid (.sum 10)), .hvis (.forSent p) (.sum a) (.alltid (.sum 7))]
+#guard avvist (paaNytt ++ [toFrister 6 8 viser5 viser5, bh 7 9 none none (beggeForSent .p33_6_2 0)]) = []
+#guard avvist (paaNytt ++ [toFrister 6 8 viser5 viser5, bh 7 9 none none (forSentFor false true)]) = [6]
+-- Svarte TE aldri, er det nye kravet svaret.
+#guard avvist (spurt ++ [te 3 4 (some .trekker), te 4 5 paab, te 5 6 none none (krev [(1, 14)]), bh 6 7 none none (sent .p33_6_1 6 14)]) = [5]
+-- Vernet for det gamle svaret står også når BH har spurt på nytt og TE først har svart uten dager.
+#guard avvist (paaNytt ++ [spoer 6 8, te 7 9 none none none [] true, toFrister 8 10 viser5 viser5, bh 9 11 none none (forSentFor false true)]) = [8]
+-- Viser TE ikke til det gamle svaret, er det bare det nye som er vernet.
+#guard avvist (paaNytt ++ [spoer 6 8, te 7 9 none none none [] true, toFrister 8 10 [] [], bh 9 11 none none (forSentFor false true)]) = []
+
+/-! ## OV-U115 punkt 5a: BH ber om tilbud -/
+
+/-- Regningsarbeidet og en kravpost på 300 000 kr. -/
+def medRegning : List H := [te 1 1 paab (some (.krever [⟨1, .form .regning, [], false⟩, ⟨2, .sum 300, [], false⟩] []))]
+def tilbud (o : Oppgjoer) (b : Nat) : Option Svar := some [{ svar := .alltid o, berOmTilbud := true }, .alltid (.sum b)]
+-- BH ber om tilbud, og TE godtar svaret. Det er sammenfall bare om den andre kravposten.
+#guard (ved (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none godta])).avklart = some [(2, .sum 300)]
+#guard (ved (medRegning ++ [bh 2 3 godkj (tilbud (.form .enhetspriser) 300)])).avklart = none
+-- TE gir tilbudet i en ny versjon, og den er ubesvart.
+#guard sm (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none godta, te 4 5 none (krev [(1, 80), (2, 300)])]) = 0
+#guard sm (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none (krev [(1, 80), (2, 300)]), bh 4 6 none (tall [80, 300])]) = 380
+-- BH kan ikke samtidig godta oppgjørsformen, og ikke be om tilbud for en kravpost som har et beløp.
+#guard avvist (medRegning ++ [bh 2 3 godkj (tilbud (.form .regning) 300)]) = [1]
+#guard avvist (e38 ++ [bh 3 5 none (some [{ svar := .alltid (.sum 0), berOmTilbud := true }])]) = [2]
+-- For justerte enhetspriser kan de mene at en annen form gjelder, si at varselet kom for sent for det tilfellet at TEs form gjelder, og be om tilbud.
+#guard avvist (justert ++ [bh 2 3 godkj (omtvistet.map (·.map ({ · with berOmTilbud := true })))]) = []
+#guard avvist (justert ++ [bh 2 3 godkj (for3433.map (·.map ({ · with berOmTilbud := true })))]) = [1]
+
+/-! ## P12, P15 og T8: merknaden om at varselet etter 34.4 kom for sent -/
+
+def medMerknad (o : Oppgjoer) (vs : List Varsel := []) : Option Svar := some [{ svar := .alltid o, merknad := some vs }]
+-- BH godkjenner regningsarbeidet med merknaden. Da er det sammenfall uten godtakelse.
+#guard (ved (regning ++ [bh 3 5 none (medMerknad (.form .regning))])).avklart = some [(1, .form .regning)]
+-- Den gjelder bare regningsarbeid, og bare varslene kravposten bygger på.
+#guard avvist (e38 ++ [bh 3 5 none (medMerknad (.sum 500))]) = [2]
+#guard avvist (regning ++ [bh 3 5 none (medMerknad (.form .regning) [⟨.p34_4, .dokument 9, 1, 0⟩])]) = [2]
+-- P16: Er kravet trukket, kan BH svare bare på varselet de har hatt merknaden mot.
+def varselet344 : Varsel := ⟨.p34_4, .brev 1, 1, 0⟩
+#guard avvist (regning ++ [bh 3 5 none (medMerknad (.form .regning)), te 4 6 none (some .trekker), bh 5 7 none none none [(varselet344, false)]]) = []
+#guard avvist (regning ++ [bh 3 5 none (some [.alltid (.form .regning)]), te 4 6 none (some .trekker), bh 5 7 none none none [(varselet344, false)]]) = [4]
 
 end HeleBrev.Eksempler

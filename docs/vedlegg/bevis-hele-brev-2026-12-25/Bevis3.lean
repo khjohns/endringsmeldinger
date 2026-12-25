@@ -22,14 +22,17 @@ def maalHandling (K : Kjerne) (nr : Nat) (d : Dato) (s : Slag) (m : Maal) : Opti
   if m.isEmpty then (if (K.spor.hent s).krav.isSome then some .trekker else none)
   else some (.krever (maalKrav nr d s m) ((navnene (K.spor.hent s)).filter fun n => decide (n ∉ m.map (·.1))))
 
+/-- Dagen TE har oppgitt når påberopelsen står, og ellers `d`. -/
+def datoen (K : Kjerne) (d : Dato) : Dato := if K.forhold.staar then (K.forhold.paaberopt.map (·.dato)).getD d else d
+
 /-- TE påberoper forholdet og krever målet. -/
 def brevTe (K : Kjerne) (nr : Nat) (d : Dato) (g : Grunn) (m : Begge Maal) : Brev :=
-  ⟨nr, d, .te (some (.paaberoper ⟨K.grunn.getD g, d, [⟨.p32_2, .brev nr, d, 0⟩]⟩)) (.lag fun s => maalHandling K nr d s (m.hent s)) [] false, []⟩
+  ⟨nr, d, .te (some (.paaberoper ⟨K.grunn.getD g, datoen K d, [⟨.p32_2, .brev nr, d, 0⟩]⟩)) (.lag fun s => maalHandling K nr d s (m.hent s)) [] false, []⟩
 
 /-- BH godkjenner alt. -/
 def brevBh (nr : Nat) (d : Dato) (m : Begge Maal) : Brev :=
   ⟨nr, d, .bh (some (.alltid .godkjent))
-    (.lag fun s => if (m.hent s).isEmpty then none else some ((m.hent s).map fun x => .alltid x.2)) [] false, []⟩
+    (.lag fun s => if (m.hent s).isEmpty then none else some ((m.hent s).map fun x => Ledd.alltid x.2)) [] false, []⟩
 
 theorem ulike_navn (nr d s) : ∀ m : Maal, (m.map (·.1)).Nodup → ulike (·.navn) (maalKrav nr d s m) = true
   | [], _ => rfl
@@ -101,22 +104,32 @@ theorem brevTe_varsler (K : Kjerne) (nr d g) (m : Begge Maal) :
   · simp at hv; simp [hv]
   · exact h3 s v hs
 
-theorem brevTe_gyldig (K : Kjerne) (nr d g) (m : Begge Maal) (ho : K.ordre = none) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
+theorem datoen_foer (K : Kjerne) (d : Dato) (h : ∀ p, K.forhold.paaberopt = some p → p.dato ≤ d) : datoen K d ≤ d := by
+  unfold datoen
+  split
+  · cases hp : K.forhold.paaberopt with
+    | none => exact Nat.le_refl _
+    | some p => exact h p hp
+  · exact Nat.le_refl _
+
+theorem brevTe_gyldig (K : Kjerne) (nr d g) (m : Begge Maal) (ho : K.ordre = none) (hf : ∀ p, K.forhold.paaberopt = some p → p.dato ≤ d) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
     (hd : ∀ x ∈ m.frist, x.2.erSum = true) (hn : ∀ x ∈ m.vederlag, x.2 ≠ .sum 0) : gyldig fasit K (brevTe K nr d g m) = true := by
-  let p : Paaberopelse := ⟨K.grunn.getD g, d, [⟨.p32_2, .brev nr, d, 0⟩]⟩
+  let p : Paaberopelse := ⟨K.grunn.getD g, datoen K d, [⟨.p32_2, .brev nr, d, 0⟩]⟩
   let K' : Kjerne := { K with forhold := K.forhold.etterTe (some (.paaberoper p)), spor := .lag (sporEtterForholdet fasit K (some (.paaberoper p))) }
   have h1 : forholdetKanSendes fasit K (.paaberoper p) = true := by
+    have hq : (!K.forhold.staar || K.forhold.paaberopt.all fun q => decide (q.dato = datoen K d)) = true := by
+      cases hs : K.forhold.staar <;> cases hp : K.forhold.paaberopt <;> simp [datoen, hs, hp]
     cases hg : K.grunn <;> cases he : p.grunn.erEndring <;>
-      simp [forholdetKanSendes, he, varsleneKanStemme, ulike, p, hg]
+      simp [forholdetKanSendes, he, varsleneKanStemme, ulike, p, hg] <;> simpa [fasit] using hq
   have h2 : ∀ s, (maalHandling K nr d s (m.hent s)).all (handlingenKanSendes fasit K' s) = true := fun s =>
     maalet_kan_sendes K _ nr d s _ (hm s) (fun e => by subst e; exact hd) (fun e => by subst e; exact hn) (by simp [K', Forhold.etterTe, Forhold.staar])
       (by simp [K', sporEtterForholdet, fallerBort])
   have h4 : datoeneKanStemme fasit K.sendt (some p) (brevTe K nr d g m) = true := by
     have hv := brevTe_varsler K nr d g m
     simp only [datoeneKanStemme, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true]
-    refine ⟨.inr ⟨⟨by simp [p, brevTe], fun v h => by simp [(hv v h).2, brevTe]⟩, by simp [brevTe]⟩, .inr fun v h => ?_⟩
+    refine ⟨.inr ⟨⟨by simpa [p, brevTe] using datoen_foer K d hf, fun v h => by simp [(hv v h).2, brevTe]⟩, by simp [brevTe]⟩, .inr fun v h => ?_⟩
     simp [(hv v h).1, (hv v h).2, brevTe]
-  have h5 : gyldig fasit K (brevTe K nr d g m) = (!(true && K.ordre.isSome) && (false ||
+  have h5 : gyldig fasit K (brevTe K nr d g m) = ((!(true && K.ordre.isSome) || (true && (brevTe K nr d g m).innhold.retterBareDatoer)) && (false ||
       ((K.begynt || false || true) && forholdetKanSendes fasit K (.paaberoper p) &&
       [Slag.vederlag, .frist].all (fun s => ((Begge.lag fun s => maalHandling K nr d s (m.hent s)).hent s).all (handlingenKanSendes fasit K' s)) &&
       true && true && datoeneKanStemme fasit K.sendt (some p) (brevTe K nr d g m)))) := rfl
@@ -126,12 +139,12 @@ theorem brevTe_gyldig (K : Kjerne) (nr d g) (m : Begge Maal) (ho : K.ordre = non
 theorem alltid_innsigelser {α : Type} (o : α) : (Tilfeller.alltid o).innsigelser = [] := rfl
 
 theorem godkjent_ledd (K : Kjerne) (s : Slag) : ∀ k : Krav, (s = .frist → ∀ p ∈ k, p.oppgjoer.erSum = true) →
-    alleLedd (leddetKanSendes fasit K s) k (k.map fun p => .alltid p.oppgjoer) = true
+    alleLedd (Ledd.kanSendes fasit K s) k (k.map fun p => .alltid p.oppgjoer) = true
   | [], _ => rfl
   | p :: k, h => by
     simp only [List.map_cons, alleLedd, Bool.and_eq_true]
     refine ⟨?_, godkjent_ledd K s k fun e q hq => h e q (List.mem_cons_of_mem _ hq)⟩
-    simp only [leddetKanSendes, alltid_innsigelser, Tilfeller.hver, Tilfeller.alle, Tilfeller.ellers, List.all_nil, ikkeMer_selv]
+    simp only [Ledd.kanSendes, Ledd.alltid, leddetKanSendes, alltid_innsigelser, Tilfeller.hver, Tilfeller.alle, Tilfeller.ellers, List.all_nil, ikkeMer_selv]
     by_cases e : s = .frist
     · simp [e, h e p (List.mem_cons_self _ _)]
     · cases hp : p.oppgjoer.erSum <;> simp [e]
@@ -141,21 +154,33 @@ theorem godkjent_kan_sendes (K : Kjerne) (s : Slag) (k : Krav) (hk : (K.spor.hen
     (h : s = .frist → ∀ p ∈ k, p.oppgjoer.erSum = true) :
     svaretKanSendes fasit K s (k.map fun p => .alltid p.oppgjoer) = true := by
   simp only [svaretKanSendes, hk, Option.any_some, godkjent_ledd K s k h, Bool.true_and, Bool.or_eq_true]
-  exact .inr (List.all_eq_true.2 fun t ht => by obtain ⟨_, _, rfl⟩ := List.mem_map.1 ht; simp [Tilfeller.innsigelser])
+  exact .inr (List.all_eq_true.2 fun t ht => by obtain ⟨_, _, rfl⟩ := List.mem_map.1 ht; simp [Ledd.alltid, Tilfeller.innsigelser])
 
 theorem foerst_alltid {α : Type} (a : α) : (Tilfeller.alltid a).foerst = a := rfl
 
 theorem zip_lest : ∀ k : Krav,
-    List.zipWith (fun (p : Kravpost) (t : Tilfeller Oppgjoer) => (p.navn, t.foerst)) k (k.map fun p => .alltid p.oppgjoer) = lest k
+    (List.zipWith (Ledd.sammenfall fasit) k (k.map fun p => .alltid p.oppgjoer)).filterMap id = lest k
   | [] => rfl
   | p :: k => by
     have := zip_lest k
     simp only [lest] at this
-    simp [lest, foerst_alltid, this]
+    simp [lest, Ledd.sammenfall, Ledd.alltid, fasit, foerst_alltid]
+    simpa [fasit] using this
+
+theorem stemmer_godkjent : ∀ k : Krav, stemmer fasit k (k.map fun p => .alltid p.oppgjoer) = true
+  | [] => rfl
+  | p :: k => by
+    have := stemmer_godkjent k
+    simp only [stemmer] at this
+    simp only [stemmer, List.map_cons, alleLedd, this, Bool.and_true]
+    simp [Ledd.godkjenner, Ledd.alltid, fasit]
 
 theorem sammenfall_godkjent (k : Krav) (g : Bool) :
     (⟨some k, some (k.map fun p => .alltid p.oppgjoer), g, false⟩ : Spor).sammenfall fasit = some (lest k) := by
-  simp [Spor.sammenfall, Spor.fulltSamsvar, fasit, stemmer, zip_lest]
+  have h1 := stemmer_godkjent k
+  have h2 := zip_lest k
+  simp only [Spor.sammenfall, Spor.fulltSamsvar, h1, h2]
+  simp [fasit]
 
 theorem lest_maal (nr d s) (m : Maal) : lest (maalKrav nr d s m) = m := by simp [lest, maalKrav, List.map_map, Function.comp_def]
 
@@ -217,10 +242,10 @@ theorem sporet_er_tomt (h : List Hendelse) (s : Slag) (hk : ((kjoer fasit h).kje
           rw [hy this]; rfl
 
 /-- **Ingen blindvei.** Fra enhver sak uten en endringsordre, også en ny, trukket eller avsluttet, blir det sammenfall om akkurat det
-partene vil, med to brev: ett fra TE og ett fra BH. Begge er gyldige. Beløpene er over 0 kr. En kravpost de er enige om at skal bort, er
+partene vil, med to brev: ett fra TE og ett fra BH. Begge er gyldige. Beløpene er over 0 kr, og brevet er ikke eldre enn dagen TE har oppgitt for pålegget. En kravpost de er enige om at skal bort, er
 ikke med i `m`. -/
 theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Begge Maal)
-    (ho : (kjoer fasit h).kjerne.ordre = none) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
+    (ho : (kjoer fasit h).kjerne.ordre = none) (hf : ∀ p, (kjoer fasit h).kjerne.forhold.paaberopt = some p → p.dato ≤ d) (hm : ∀ s, ((m.hent s).map (·.1)).Nodup)
     (hd : ∀ x ∈ m.frist, x.2.erSum = true) (hn : ∀ x ∈ m.vederlag, x.2 ≠ .sum 0) :
     let b := brevTe (kjoer fasit h).kjerne nr d g m
     let ny := kjoer fasit (h ++ [.brev b, .brev (brevBh nr' d' m)])
@@ -243,16 +268,16 @@ theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Beg
       | none => exact tomt s hk
       | some k => rfl
     · rw [if_neg he, if_neg he]; rfl
-  have hm' : ∀ s, ((m.hent s).map fun x => Tilfeller.alltid x.2) = (maalKrav nr d s (m.hent s)).map fun p => .alltid p.oppgjoer := by
+  have hm' : ∀ s, ((m.hent s).map fun x => Ledd.alltid x.2) = (maalKrav nr d s (m.hent s)).map fun p => .alltid p.oppgjoer := by
     intro s; simp [maalKrav, List.map_map, Function.comp_def]
   have g2 : gyldig fasit K (brevBh nr' d' m) = true := by
-    have h5 : gyldig fasit K (brevBh nr' d' m) = (!(true && (kjoer fasit h).kjerne.ordre.isSome) && (false ||
+    have h5 : gyldig fasit K (brevBh nr' d' m) = ((!(true && (kjoer fasit h).kjerne.ordre.isSome) || (true && false)) && (false ||
         (true && svaretOmForholdetKanSendes fasit K (.alltid .godkjent) &&
         [Slag.vederlag, .frist].all (fun s => ((Begge.lag fun s => if (m.hent s).isEmpty then none else
-          some ((m.hent s).map fun x => Tilfeller.alltid x.2)).hent s).all (svaretKanSendes fasit K s)) &&
+          some ((m.hent s).map fun x => Ledd.alltid x.2)).hent s).all (svaretKanSendes fasit K s)) &&
         true && true && datoeneKanStemme fasit K.sendt none (brevBh nr' d' m)))) := rfl
     have h6 : svaretOmForholdetKanSendes fasit K (.alltid .godkjent) = true := by
-      have : K.forhold.paaberopt = some ⟨(kjoer fasit h).kjerne.grunn.getD g, d, [⟨.p32_2, .brev nr, d, 0⟩]⟩ := rfl
+      have : K.forhold.paaberopt = some ⟨(kjoer fasit h).kjerne.grunn.getD g, datoen (kjoer fasit h).kjerne d, [⟨.p32_2, .brev nr, d, 0⟩]⟩ := rfl
       simp [svaretOmForholdetKanSendes, this, alltid_innsigelser, Tilfeller.foerst, Tilfeller.ellers]
     rw [h5, h6, ho, begge_slag]
     · simp [datoeneKanStemme, brevBh, Innhold.varsler]
@@ -270,7 +295,7 @@ theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Beg
     show kjoer fasit (h ++ [.brev b, .brev (brevBh nr' d' m)]) = _
     rw [kjoer_til]
     show steg fasit (steg fasit (kjoer fasit h) (.brev b)) (.brev (brevBh nr' d' m)) = _
-    rw [steg_gyldig _ _ (brevTe_gyldig _ _ _ _ _ ho hm hd hn), steg_gyldig _ _ g2]
+    rw [steg_gyldig _ _ (brevTe_gyldig _ _ _ _ _ ho hf hm hd hn), steg_gyldig _ _ g2]
   have f : (virkning fasit K (brevBh nr' d' m)).forhold.avklart fasit = true := by
     simp [virkning, brevBh, Forhold.etterBh, Forhold.avklart, Tilfeller.foerst]
   have en : ∀ s, (virkning fasit K (brevBh nr' d' m)).spor.hent s = if (m.hent s).isEmpty then {} else
@@ -291,6 +316,20 @@ theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Beg
     split
     · rfl
     · rw [sammenfall_godkjent, lest_maal]
+
+/-- Godkjenner BH hver kravpost, er det sammenfall om hele kravet, også med merknaden etter 34.4. -/
+theorem stemmer_sammenfall : ∀ (k : Krav) (sv : Svar), stemmer fasit k sv = true → (List.zipWith (Ledd.sammenfall fasit) k sv).filterMap id = lest k
+  | [], [], _ => rfl
+  | [], _ :: _, h => by simp [stemmer, alleLedd] at h
+  | _ :: _, [], h => by simp [stemmer, alleLedd] at h
+  | p :: k, l :: sv, h => by
+    simp only [stemmer, alleLedd, Bool.and_eq_true] at h
+    have ih := stemmer_sammenfall k sv h.2
+    have hl := h.1
+    simp only [Ledd.godkjenner, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at hl
+    have e : l.sammenfall fasit p = some (p.navn, p.oppgjoer) := by simp [Ledd.sammenfall, hl.1.1, hl.1.2, fasit, foerst_alltid]
+    simp only [lest] at ih
+    simp [List.zipWith_cons_cons, e, ih, lest]
 
 /-- Ett brev er ikke alltid nok: Er kravet ubesvart, gir neste brev ikke sammenfall om noe annet enn det TE krever. -/
 theorem H7_ett_brev_er_ikke_nok (K : Kjerne) (b : Brev) (s : Slag) (e) (h0 : (K.spor.hent s).svar = none)
@@ -325,9 +364,7 @@ theorem H7_ett_brev_er_ikke_nok (K : Kjerne) (b : Brev) (s : Slag) (e) (h0 : (K.
         split at he
         · rename_i hst
           have hst := (Bool.and_eq_true _ _ ▸ hst).1
-          have : sv = k.map fun p => .alltid p.oppgjoer := of_decide_eq_true hst
-          subst this
-          exact ⟨k, rfl, by simpa [zip_lest] using he.symm⟩
+          exact ⟨k, rfl, (Option.some.inj he).symm.trans (stemmer_sammenfall k sv hst)⟩
         · simp at he
 
 /-- Fristkravet som står, er alltid dager (VS-U88 punkt 12). -/
@@ -374,10 +411,10 @@ theorem H7_byggherren (h : List Hendelse) (nr : Nat) (d : Dato) (ho : (kjoer fas
     have hp : K.forhold.paaberopt = some p := hp
     simp [svaretOmForholdetKanSendes, hp, alltid_innsigelser, Tilfeller.foerst, Tilfeller.ellers]
   refine ⟨?_, ?_, fun s => ?_⟩
-  · have h5 : gyldig fasit K b = (!(true && (kjoer fasit h).kjerne.ordre.isSome) && (false ||
+  · have h5 : gyldig fasit K b = ((!(true && (kjoer fasit h).kjerne.ordre.isSome) || (true && false)) && (false ||
         ((kjoer fasit h).kjerne.begynt && svaretOmForholdetKanSendes fasit K (.alltid .godkjent) &&
         [Slag.vederlag, .frist].all (fun s => ((Begge.lag fun s =>
-          (K.spor.hent s).krav.map (·.map fun p => Tilfeller.alltid p.oppgjoer)).hent s).all (svaretKanSendes fasit K s)) &&
+          (K.spor.hent s).krav.map (·.map fun p => Ledd.alltid p.oppgjoer)).hent s).all (svaretKanSendes fasit K s)) &&
         true && true && datoeneKanStemme fasit K.sendt none b))) := rfl
     rw [h5, h6, ho, hb, begge_slag]
     · simp [datoeneKanStemme, b, Innhold.varsler]
@@ -494,6 +531,9 @@ theorem H11_varselet_foer_kravet (h : List Hendelse) : varsleneErFoer (kjoer fas
             subst this
             simpa [OmForholdet.grunn] using hb v (.inl hpv)
           | trekker => simp [Forhold.etterTe] at hp
+          | korrigererDatoen d =>
+            obtain ⟨q, hq, rfl⟩ : ∃ q, x.kjerne.forhold.paaberopt = some q ∧ { q with dato := d } = p := by simpa [Forhold.etterTe] using hp
+            simpa [OmForholdet.grunn] using hx.1 q hq v hpv
           | godtarAvslaget => simpa [OmForholdet.grunn] using hx.1 p (by simpa [Forhold.etterTe] using hp) v hpv
           | viserTil ws =>
             obtain ⟨q, hq, rfl⟩ : ∃ q, x.kjerne.forhold.paaberopt = some q ∧ { q with varsler := bytt ws q.varsler } = p := by
@@ -548,12 +588,49 @@ theorem H11_varselet_foer_kravet (h : List Hendelse) : varsleneErFoer (kjoer fas
 
 /-! ## De andre reglene -/
 
-/-- Endringsordren stenger saken. Følger av definisjonen. -/
-theorem ordren_stenger (s : Sak) (x : Hendelse) (h : s.kjerne.ordre.isSome = true) : (steg fasit s x).kjerne = s.kjerne := by
+/-- **Endringsordren stenger saken.** Ingen hendelse etter den endrer utfallet, fristen eller om saken er avsluttet. Saken tar bare imot
+dokumenter og rettinger av datoer (OV-U150 punkt 7). -/
+theorem ordren_stenger (s : Sak) (x : Hendelse) (h : s.kjerne.ordre.isSome = true) (hb : s.kjerne.begynt = true) :
+    (∀ sl, (steg fasit s x).kjerne.utfall fasit sl = s.kjerne.utfall fasit sl) ∧ (steg fasit s x).kjerne.ordre = s.kjerne.ordre ∧
+    (steg fasit s x).kjerne.forhold.avklart fasit = s.kjerne.forhold.avklart fasit ∧
+    avsluttet fasit (steg fasit s x).kjerne = avsluttet fasit s.kjerne := by
   cases x with
-  | dokument d => rfl
-  | brev b => rw [steg_brev]; simp [gyldig, fasit, h]
-  | ordre o => rw [steg_ordre]; simp [ordrenKanGis, fasit, h]
+  | dokument d => exact ⟨fun _ => rfl, rfl, rfl, rfl⟩
+  | ordre o =>
+    have : steg fasit s (.ordre o) = s := by rw [steg_ordre]; simp [ordrenKanGis, fasit, h]
+    rw [this]; exact ⟨fun _ => rfl, rfl, rfl, rfl⟩
+  | brev b =>
+    rw [steg_brev]; split
+    case isFalse => exact ⟨fun _ => rfl, rfl, rfl, rfl⟩
+    case isTrue hg =>
+    have hr : b.innhold.retterBareDatoer = true := by
+      simp only [gyldig, Bool.and_eq_true, Bool.or_eq_true] at hg
+      simpa [fasit, h] using hg.1
+    cases hi : b.innhold with
+    | bh t om vs g => simp [hi, Innhold.retterBareDatoer] at hr
+    | te o om vs g =>
+      simp only [hi, Innhold.retterBareDatoer, Bool.and_eq_true, List.all_eq_true] at hr
+      obtain ⟨⟨⟨⟨hv, hgr⟩, -⟩, ho⟩, hom⟩ := hr
+      have hn : nyttOmForholdet o = false := by
+        cases o with
+        | none => rfl
+        | some a => cases a <;> simp at ho <;> rfl
+      have hf := forholdet_uendret s.kjerne.forhold o hn
+      have hv : vs = [] := by simpa using hv
+      show (∀ sl, (virkning fasit s.kjerne b).utfall fasit sl = _) ∧ (virkning fasit s.kjerne b).ordre = _ ∧ _ ∧
+        avsluttet fasit (virkning fasit s.kjerne b) = _
+      refine ⟨fun sl => ?_, by simp [virkning, hi], by simpa [virkning, hi] using hf.1, ?_⟩
+      · have := hom sl (by cases sl <;> simp)
+        cases hs : om.hent sl with
+        | none => exact (H10_forholdet s.kjerne b sl o om vs g hi hn hs).1
+        | some a =>
+          cases a with
+          | viserTil ws => exact H10 s.kjerne b sl o om vs g ws hi hn hs
+          | _ => simp [hs] at this
+      · have ha : (virkning fasit s.kjerne b).forhold.aapent fasit = s.kjerne.forhold.aapent fasit := by simpa [virkning, hi] using hf.2.2.2
+        have hs : (virkning fasit s.kjerne b).varsletSiden = s.kjerne.varsletSiden := by simp [virkning, hi, hn, hv]
+        have hb' : (virkning fasit s.kjerne b).begynt = true := by simp [virkning, hi]
+        simp only [avsluttet, ha, hs, hb, hb']
 
 /-- Uten en endringsordre er fristen uendret, uansett hva det er sammenfall om (L11). Følger av definisjonen. -/
 theorem bare_ordren_endrer_fristen (K : Kjerne) (h : K.ordre = none) : fristen fasit K = [] := by simp [fristen, h, fasit]
@@ -604,6 +681,7 @@ theorem krav_forutsetter_forholdet (h : List Hendelse) (s : Slag) :
           cases a with
           | paaberoper p => simp [Forhold.staar, Forhold.etterTe] at hf
           | viserTil ws => simpa [fallerBort] using hx (by simpa [Forhold.staar, Forhold.etterTe] using hf)
+          | korrigererDatoen d => simpa [fallerBort] using hx (by simpa [Forhold.staar, Forhold.etterTe] using hf)
           | _ => simp [fallerBort]
       have hv := gyldig_te hi hg s
       generalize (if fallerBort o then {} else x.kjerne.spor.hent s : Spor) = z at hy ⊢
@@ -626,14 +704,20 @@ theorem kravene_faller_bort (K : Kjerne) (b : Brev) (s : Slag) (o om vs g) (h : 
 
 /-- Et nytt svar som ikke godkjenner alt, må godtas på nytt. -/
 theorem nytt_svar_maa_godtas (K : Kjerne) (b : Brev) (s : Slag) (t om vs g k sv) (h : b.innhold = .bh t om vs g)
-    (hs : om.hent s = some sv) (hk : (K.spor.hent s).krav = some k) (hn : stemmer k sv = false) :
+    (hs : om.hent s = some sv) (hk : (K.spor.hent s).krav = some k) (hn : stemmer fasit k sv = false) :
     ((virkning fasit K b).spor.hent s).sammenfall fasit = none := by
   rw [virkning_spor]
-  simp [Spor.etter, h, hs, Spor.etterBh, Spor.sammenfall, Spor.fulltSamsvar, hk, fasit, hn]
+  simp only [Spor.etter, h, hs, Spor.etterBh, Spor.sammenfall, Spor.fulltSamsvar, hk, hn]
+  simp [fasit]
 
 /-- Frafallet står når TE påberoper forholdet på nytt. -/
-theorem frafallet_staar (f : Forhold) (p : Paaberopelse) (h : f.frafalt = true) :
-    (f.etterTe (some (.paaberoper p))).avklart fasit = true := by simp [Forhold.etterTe, Forhold.avklart, fasit, h]
+theorem frafallet_staar (f : Forhold) (p : Paaberopelse) (t) (h : f.svar = some t) (ht : t.foerst = .frafalt) :
+    (f.etterTe (some (.paaberoper p))).avklart fasit = true := by simp [Forhold.etterTe, Forhold.avklart, fasit, h, ht]
+
+/-- Svarer BH på nytt etter frafallet, gjelder det nye svaret (P12). Påberoper TE forholdet på nytt etterpå, er det ikke avklart. -/
+theorem nytt_svar_erstatter_frafallet (f : Forhold) (t : Tilfeller Standpunkt) (p : Paaberopelse) (ht : t.foerst ≠ .frafalt) :
+    ((f.etterBh fasit (some t)).etterTe (some (.paaberoper p))).avklart fasit = false := by
+  simp [Forhold.etterBh, Forhold.etterTe, Forhold.avklart, fasit, ht]
 
 /-- BH kan svare bare på et varsel når ingen påberopelse og intet krav som står, bygger på det (S47 B), og de har eller har hatt en
 innsigelse mot det, eller det er etter 34.3.3 (P16). Følger av definisjonen. -/
@@ -650,10 +734,11 @@ theorem svar_bare_paa_varselet (K : Kjerne) (b : Brev) (t om vs g) (v : Varsel) 
   exact ⟨this.1.1.1.2, fun hi => by simpa [hi] using this.1.2, by simpa [or_assoc] using this.2⟩
 
 /-- Bare en endringsordre sperrer for å trekke påberopelsen (svar 49 B). Trekket er gyldig også når BH har godkjent forholdet, og når TE har
-godtatt innsigelsen etter 32.2 og saken fortsatt er åpen (HF-U35 punkt 10). -/
+godtatt avslaget, enten saken er avsluttet eller ikke. -/
 theorem paaberopelsen_kan_trekkes (K : Kjerne) (nr : Nat) (d : Dato) (ho : K.ordre = none) (hb : K.begynt = true)
-    (hf : K.forhold.aapent fasit = true) : gyldig fasit K ⟨nr, d, .te (some .trekker) ⟨none, none⟩ [] false, []⟩ = true := by
+    (hf : K.forhold.paaberopt.isSome = true) : gyldig fasit K ⟨nr, d, .te (some .trekker) ⟨none, none⟩ [] false, []⟩ = true := by
   simp [gyldig, ho, hb, hf, forholdetKanSendes, Begge.hent, datoeneKanStemme, Innhold.varsler, Forhold.etterTe]
+  exact .inr (.inl rfl)
 
 /-- Et nytt avslag åpner ikke en avsluttet sak (OV-U147), hva brevet ellers sier. -/
 theorem nytt_avslag_aapner_ikke (K : Kjerne) (b : Brev) (t om vs g) (h : b.innhold = .bh (some t) om vs g)
@@ -679,6 +764,21 @@ theorem godtatt_innsigelse_lukker_ikke (K : Kjerne) (b : Brev) (om vs g t) (h : 
     avsluttet fasit (virkning fasit K b) = false ∧ ∀ s, (virkning fasit K b).spor.hent s = {} :=
   ⟨by simp [avsluttet, virkning, h, Forhold.etterTe, Forhold.aapent, hp, hs, ht, fasit],
     fun s => kravene_faller_bort K b s _ om vs g h rfl (ho s)⟩
+
+/-- Etter en ny versjon av påberopelsen kan TE bare godta et helt avslag fra før, ikke en innsigelse etter 32.2 der BH ellers godkjente
+forholdet (P12). -/
+theorem bare_avslaget_fra_foer (K : Kjerne) (t : Tilfeller Standpunkt) (h : forholdetKanSendes fasit K .godtarAvslaget = true)
+    (hs : K.forhold.svar = some t) (hb : K.forhold.besvart = false) : heltAvslag t = true := by
+  simp only [forholdetKanSendes, hs, hb, Bool.and_eq_true, Option.any_some] at h
+  simpa [fasit] using h.2.2
+
+/-- En ny versjon av en påberopelse som står, har den samme datoen (P17, MM-U59 punkt 10). -/
+theorem datoen_endres_ikke (K : Kjerne) (p q : Paaberopelse) (h : forholdetKanSendes fasit K (.paaberoper p) = true)
+    (hs : K.forhold.staar = true) (hq : K.forhold.paaberopt = some q) : p.dato = q.dato := by
+  simp only [forholdetKanSendes, Bool.and_eq_true] at h
+  have := h.2
+  simp only [fasit, hs, hq, Bool.not_true, Bool.false_or, Option.all_some, decide_eq_true_eq] at this
+  exact this.symm
 
 /-- BH kan gi en endringsordre med de dagene de vil, uansett svaret. -/
 theorem ordren_uansett_svaret (s : Sak) (o : Ordre) (ho : s.kjerne.ordre = none) (hb : s.kjerne.begynt = true)
@@ -707,6 +807,45 @@ theorem aldri_et_beloep (K : Kjerne) (s : Slag) (p : Kravpost) (t : Tilfeller Op
   have := alle_naar _ T t (by simpa [fasit, hp] using h.1.2)
   simpa [hn, Oppgjoer.erSum] using this
 
+theorem i_zipWith {α β γ : Type} (f : α → β → γ) {c : γ} : ∀ (l : List α) (m : List β), c ∈ List.zipWith f l m →
+    ∃ a b, (a, b) ∈ List.zip l m ∧ f a b = c
+  | [], _, h => by simp at h
+  | _ :: _, [], h => by simp at h
+  | a :: l, b :: m, h => by
+    rcases List.mem_cons.1 (by simpa using h) with rfl | h
+    · exact ⟨a, b, by simp, rfl⟩
+    · obtain ⟨x, y, h1, h2⟩ := i_zipWith f l m h
+      exact ⟨x, y, by simp [h1], h2⟩
+
+/-- **Ber BH om tilbud for en kravpost, er det ikke sammenfall om den,** heller ikke når TE godtar svaret (OV-U115 punkt 5a). -/
+theorem tilbud_gir_ikke_sammenfall (x : Spor) (k : Krav) (sv : Svar) (e) (hk : x.krav = some k) (hs : x.svar = some sv)
+    (he : x.sammenfall fasit = some e) (n : Navn)
+    (h : ∀ y ∈ List.zip k sv, y.1.navn = n → y.2.berOmTilbud = true) : ∀ o, (n, o) ∉ e := by
+  intro o ho
+  simp only [Spor.sammenfall, hk, hs] at he
+  split at he
+  case isFalse => simp at he
+  case isTrue =>
+  rw [← Option.some.inj he] at ho
+  obtain ⟨y, hy, e⟩ := List.mem_filterMap.1 ho
+  simp only [id] at e; subst e
+  obtain ⟨p, l, hm, hl⟩ := i_zipWith _ k sv hy
+  obtain ⟨h1, h2⟩ := ledd_sammenfall hl
+  have := h (p, l) hm (Prod.mk.inj h1).1.symm
+  simp [h2] at this
+
+/-- Ber BH om tilbud for en kravpost, godtar de ikke samtidig oppgjørsformen. Følger av definisjonen. -/
+theorem tilbud_uten_godtakelse (K : Kjerne) (s : Slag) (p : Kravpost) (l : Ledd) (h : Ledd.kanSendes fasit K s p l = true)
+    (hb : l.berOmTilbud = true) : s = .vederlag ∧ p.oppgjoer.erForm = true ∧ l.godtarFormen p = false := by
+  simp only [Ledd.kanSendes, hb, Bool.and_eq_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at h
+  exact ⟨h.1.2.1.1, h.1.2.1.2, by simpa [fasit] using h.1.2.2⟩
+
+/-- **Merknaden etter 34.4 endrer ikke om det er sammenfall,** eller hva det er sammenfall om (P12 og T8). -/
+theorem merknaden_hindrer_ikke (k : Krav) (sv : Svar) (g hg : Bool) (f : Ledd → Option (List Varsel)) :
+    (⟨some k, some (sv.map fun l => { l with merknad := f l }), g, hg⟩ : Spor).sammenfall fasit = (⟨some k, some sv, g, hg⟩ : Spor).sammenfall fasit := by
+  have : lestSvar (sv.map fun l => { l with merknad := f l }) = lestSvar sv := by simp [lestSvar, Ledd.lest, List.map_map, Function.comp_def]
+  simp only [sammenfall_lest, Spor.lest, Option.map_some', this]
+
 /-- Fører innsigelsen etter 34.1.3 eller 34.3.3 fram, er svaret oppgjørsformen begrenset, når BH ellers godkjenner den. Følger av
 definisjonen. -/
 theorem innsigelsen_begrenser (K : Kjerne) (p : Kravpost) (i a nei) (q : Punkt) (h : tallKanStemme fasit K p i a nei = true)
@@ -721,36 +860,53 @@ theorem innsigelsen_begrenser (K : Kjerne) (p : Kravpost) (i a nei) (q : Punkt) 
 
 /-- Svarer TE på forespørselen med et krav, husker saken brevet og dagene. -/
 theorem vernet_oppstaar (K : Kjerne) (b : Brev) (o om vs g k tr spurt) (h : b.innhold = .te o om vs g)
-    (hs : om.frist = some (.krever k tr)) (hf : K.forespoersel = .sendt spurt) :
-    (virkning fasit K b).forespoersel =
-      .kravetSvarte spurt b.nr (k.map fun p => (p.navn, p.oppgjoer.tall)) true := by
-  simp [virkning, h, hs, hf, kravetI, Forespoersel.etterTe]
+    (hs : om.frist = some (.krever k tr)) (hf : K.forespoersel.spurt = some spurt) :
+    (virkning fasit K b).forespoersel.svarene = K.forespoersel.svarene ++ [⟨spurt, b.nr, k.map fun p => (p.navn, p.oppgjoer.tall)⟩] ∧
+    (virkning fasit K b).forespoersel.sisteKrav = b.nr ∧ (virkning fasit K b).forespoersel.besvart = true := by
+  simp [virkning, h, hs, hf, kravetI, Forespoersel.etterTe, Kjerne.foerKravet]
 
-/-- Saken husker dem gjennom resten av forløpet, uansett hva som skjer. -/
-theorem vernet_varer (h : List Hendelse) (sak : Sak) (spurt nr d st) (hf : sak.kjerne.forespoersel = .kravetSvarte spurt nr d st) :
-    ∃ st', (kjoerFra fasit sak h).kjerne.forespoersel = .kravetSvarte spurt nr d st' := by
-  refine alltid_etter (P := fun x => ∃ st', x.kjerne.forespoersel = .kravetSvarte spurt nr d st') ?_ h sak ⟨st, hf⟩
-  rintro x y ⟨st, hf⟩
+/-- **Saken husker dagene, og at TE har svart, gjennom resten av forløpet,** uansett hva som skjer, også når påberopelsen trekkes og når BH
+spør på nytt (S5 i kartleggingen). -/
+theorem vernet_varer (h : List Hendelse) (sak : Sak) :
+    (∀ sv ∈ sak.kjerne.forespoersel.svarene, sv ∈ (kjoerFra fasit sak h).kjerne.forespoersel.svarene) ∧
+    (sak.kjerne.forespoersel.besvart = true → (kjoerFra fasit sak h).kjerne.forespoersel.besvart = true) := by
+  refine alltid_etter (P := fun x => (∀ sv ∈ sak.kjerne.forespoersel.svarene, sv ∈ x.kjerne.forespoersel.svarene) ∧
+    (sak.kjerne.forespoersel.besvart = true → x.kjerne.forespoersel.besvart = true)) ?_ h sak ⟨fun _ h => h, id⟩
+  rintro x y ⟨h1, h2⟩
   cases y with
-  | dokument d => exact ⟨st, hf⟩
-  | ordre o => rw [steg_ordre]; split <;> exact ⟨st, hf⟩
+  | dokument d => exact ⟨h1, h2⟩
+  | ordre o => rw [steg_ordre]; split <;> exact ⟨h1, h2⟩
   | brev b =>
     rw [steg_brev]; split
-    case isFalse => exact ⟨st, hf⟩
-    case isTrue hg =>
-    show ∃ st', (virkning fasit x.kjerne b).forespoersel = _
+    case isFalse => exact ⟨h1, h2⟩
+    case isTrue =>
+    show (∀ sv ∈ _, sv ∈ (virkning fasit x.kjerne b).forespoersel.svarene) ∧ (_ → (virkning fasit x.kjerne b).forespoersel.besvart = true)
     cases hi : b.innhold with
     | te o om vs g =>
       cases hk : kravetI om.frist with
-      | some k => exact ⟨false, by simp [virkning, hi, hf, hk, Forespoersel.etterTe]⟩
+      | some k =>
+        refine ⟨fun sv hs => ?_, fun hb => ?_⟩
+        · simp only [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet, List.mem_append]; exact .inl (h1 sv hs)
+        · simp [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet, h2 hb]
       | none =>
         cases g with
-        | false => exact ⟨st, by simp [virkning, hi, hf, hk, Forespoersel.etterTe]⟩
-        | true => simp [gyldig, hi, hf, fasit, Forespoersel.venter] at hg
+        | false => exact ⟨by simpa [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet] using h1,
+            by simpa [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet] using h2⟩
+        | true => exact ⟨by simpa [virkning, hi, hk, Forespoersel.etterTe, Kjerne.foerKravet] using h1,
+            fun _ => by simp [virkning, hi, hk, Forespoersel.etterTe]⟩
     | bh t om vs g =>
-      cases g with
-      | false => exact ⟨st, by simp [virkning, hi, hf]⟩
-      | true => simp [gyldig, hi, hf, fasit] at hg
+      cases g <;> exact ⟨by simpa [virkning, hi, Forespoersel.etterBh] using h1, by simpa [virkning, hi, Forespoersel.etterBh] using h2⟩
+
+/-- **BH kan spørre på nytt når TE har påberopt forholdet på nytt** og ikke har krevd dager i det samme brevet (S5 i kartleggingen). -/
+theorem bh_kan_spoerre_paa_nytt (K : Kjerne) (b : Brev) (p om vs g) (nr : Nat) (d : Dato) (h : b.innhold = .te (some (.paaberoper p)) om vs g)
+    (ho : K.ordre = none) (hs : K.forhold.staar = false) (hk : om.frist = none) :
+    gyldig fasit (virkning fasit K b) ⟨nr, d, .bh none ⟨none, none⟩ [] true, []⟩ = true := by
+  have h1 : (virkning fasit K b).forespoersel.kanSendes = true := by
+    cases g <;> simp [virkning, h, hk, kravetI, Forespoersel.etterTe, Kjerne.foerKravet, hs, fasit, OmForholdet.grunn]
+  have h2 : (virkning fasit K b).forhold.staar = true := by simp [virkning, h, Forhold.etterTe, Forhold.staar]
+  have h3 : (virkning fasit K b).begynt = true := by simp [virkning, h]
+  have h4 : (virkning fasit K b).ordre = none := by simp [virkning, h, ho]
+  simp [gyldig, h1, h2, h3, h4, Begge.hent, datoeneKanStemme, Innhold.varsler]
 
 /-- TE har sagt at dagene for fristen ble krevd før BH spurte. Det leser bare det de har sagt om den fristen. -/
 theorem sagt_foer (K : Kjerne) (spurt : Dato) (p : Kravpost) :
@@ -760,28 +916,39 @@ theorem sagt_foer (K : Kjerne) (spurt : Dato) (p : Kravpost) :
   · rintro ⟨_, ⟨⟨n, v⟩, ⟨hm, rfl⟩, rfl⟩, h⟩; exact ⟨v, hm, h⟩
   · rintro ⟨v, hm, h⟩; exact ⟨v, ⟨(p.navn, v), ⟨hm, rfl⟩, rfl⟩, h⟩
 
+theorem minst_max (n : Nat) : ∀ l : List Nat, n ∈ l → n ≤ l.foldr max 0
+  | x :: l, h => by
+    simp only [List.foldr_cons]
+    rcases List.mem_cons.1 h with rfl | h
+    · exact Nat.le_max_left _ _
+    · exact Nat.le_trans (minst_max n l h) (Nat.le_max_right _ _)
+
 /-- Dagene i svaret på forespørselen er vernet i det kravet og i et senere krav som viser til det, når TE ikke har sagt at dagene for den
 fristen ble krevd før BH spurte. Det de har sagt om en annen frist, betyr ikke noe. -/
-theorem vernet_gjelder (K : Kjerne) (p : Kravpost) (spurt nr d st n) (hf : K.forespoersel = .kravetSvarte spurt nr d st)
-    (hk : ∀ v, (p.navn, v) ∈ K.sagt.frist → v.punkt = .p33_6_1 → spurt ≤ v.dato)
-    (hv : st = true ∨ ∃ v ∈ p.varsler, (v.punkt = .p33_6_1 ∨ v.punkt = .p33_6_2) ∧ v.sted = .brev nr)
-    (hd : d.find? (fun x => decide (x.1 = p.navn)) = some (p.navn, n)) : vern fasit K p = some n := by
-  have : (st || p.varsler.any fun v => decide ((v.punkt = .p33_6_1 ∨ v.punkt = .p33_6_2) ∧ v.sted = .brev nr)) = true := by
+theorem vernet_gjelder (K : Kjerne) (p : Kravpost) (sv : SvarMedDager) (n) (hf : sv ∈ K.forespoersel.svarene)
+    (hk : ∀ v, (p.navn, v) ∈ K.sagt.frist → v.punkt = .p33_6_1 → sv.spurt ≤ v.dato)
+    (hv : sv.nr = K.forespoersel.sisteKrav ∨ ∃ v ∈ p.varsler, (v.punkt = .p33_6_1 ∨ v.punkt = .p33_6_2) ∧ v.sted = .brev sv.nr)
+    (hd : sv.dager.find? (fun x => decide (x.1 = p.navn)) = some (p.navn, n)) : n ≤ vern fasit K p := by
+  have : (decide (sv.nr = K.forespoersel.sisteKrav) ||
+      p.varsler.any fun v => decide ((v.punkt = .p33_6_1 ∨ v.punkt = .p33_6_2) ∧ v.sted = .brev sv.nr)) = true := by
     rcases hv with hv | ⟨v, hv, he⟩
     · simp [hv]
     · rw [Bool.or_eq_true]; exact .inr (List.any_eq_true.2 ⟨v, hv, decide_eq_true he⟩)
-  have hs : K.sagtFoer fasit spurt p = false := by
+  have hs : K.sagtFoer fasit sv.spurt p = false := by
     rw [Bool.eq_false_iff]
     intro h
-    obtain ⟨v, hm, hq, hl⟩ := (sagt_foer K spurt p).1 h
+    obtain ⟨v, hm, hq, hl⟩ := (sagt_foer K sv.spurt p).1 h
     exact absurd (hk v hm hq) (Nat.not_le.2 hl)
-  simp only [vern, hf, hs, this, hd, if_true, Option.map_some']
-  rfl
+  refine minst_max n _ (List.mem_filterMap.2 ⟨sv, hf, ?_⟩)
+  simp only [vernetI, hs, this, hd, if_true, Option.map_some', Bool.false_eq_true, if_false]
 
 /-- Har TE sagt at dagene for fristen ble krevd før BH spurte, gjelder vernet ikke for den (VS-U88 punkt 6). -/
-theorem uten_vern (K : Kjerne) (p : Kravpost) (v : Varsel) (spurt nr d st) (hf : K.forespoersel = .kravetSvarte spurt nr d st)
-    (hm : (p.navn, v) ∈ K.sagt.frist) (hq : v.punkt = .p33_6_1) (hl : v.dato < spurt) : vern fasit K p = none := by
-  simp only [vern, hf, (sagt_foer K spurt p).2 ⟨v, hm, hq, hl⟩, if_true]
+theorem uten_vern (K : Kjerne) (p : Kravpost) (v : Varsel) (hm : (p.navn, v) ∈ K.sagt.frist) (hq : v.punkt = .p33_6_1)
+    (hl : ∀ sv ∈ K.forespoersel.svarene, v.dato < sv.spurt) : vern fasit K p = 0 := by
+  have : K.forespoersel.svarene.filterMap (vernetI fasit K p) = [] := by
+    refine List.filterMap_eq_nil_iff.2 fun sv hs => ?_
+    simp only [vernetI, (sagt_foer K sv.spurt p).2 ⟨v, hm, hq, hl sv hs⟩, if_true]
+  simp [vern, this]
 
 theorem mem_unike {β : Type} [DecidableEq β] (x : β) : ∀ l : List β, x ∈ unike l ↔ x ∈ l
   | [] => Iff.rfl
@@ -883,11 +1050,17 @@ theorem datoen_kan_rettes (K : Kjerne) (s : Slag) (nr : Nat) (d : Dato) (n : Nav
 
 /-- En innsigelse mot kravposten registreres ikke mot svaret på forespørselen når dagene i det er vernet, heller ikke når BH ikke avgrenser
 den. -/
-theorem vernet_registreres_ikke (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (v : Varsel) (he : erVernet fasit K p v = true)
-    (h : leddetKanSendes fasit K .frist p t = true) : v ∉ motPosten fasit K p t := by
+theorem vernet_registreres_ikke (K : Kjerne) (p : Kravpost) (l : Ledd) (v : Varsel) (he : erVernet fasit K p v = true)
+    (h : Ledd.kanSendes fasit K .frist p l = true) : v ∉ motPosten fasit K p l := by
+  simp only [Ledd.kanSendes, Bool.and_eq_true] at h
+  have hm : l.merknad = none := by
+    cases hl : l.merknad with
+    | none => rfl
+    | some vs => simp [hl] at h
+  simp only [motPosten, hm, List.append_nil]
   intro hv
   obtain ⟨i, hi, hv⟩ := List.mem_flatMap.1 hv
-  have hk := (ledd_gyldig h).1 i hi
+  have hk := (ledd_gyldig h.1.1).1 i hi
   cases i with
   | ikkeHindret => simp at hv
   | annenForm => simp at hv
@@ -900,13 +1073,15 @@ theorem vernet_registreres_ikke (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgj
       simpa [he] using hk.2 v hv
 
 /-- Er dagene ikke flere enn dem som er vernet, kan BH ikke si at de kom for sent. -/
-theorem vernet_sperrer (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (n : Nat) (hv : vern fasit K p = some n)
-    (hn : p.oppgjoer.tall ≤ n) (h : leddetKanSendes fasit K .frist p t = true) (bare : List Varsel) :
+theorem vernet_sperrer (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (hv : 0 < vern fasit K p)
+    (hn : p.oppgjoer.tall ≤ vern fasit K p) (h : leddetKanSendes fasit K .frist p t = true) (bare : List Varsel) :
     .forSent .p33_6_1 bare ∉ t.innsigelser := by
   intro hh
   have := (ledd_gyldig h).1 _ hh
-  have hv' : vern { } K p = some n := hv
-  simp [kanGjoeres, innsigelsenPasser, fasit, hv'] at this
+  simp only [kanGjoeres, innsigelsenPasser, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at this
+  have h1 := this.1.2
+  simp only [fasit, Bool.not_true, Bool.false_eq_true, false_or] at h1
+  simp only [fasit] at hv hn
   omega
 
 /-- BH kan ikke rette innsigelsen særskilt mot svaret på forespørselen når dagene i det er vernet. -/
@@ -919,9 +1094,9 @@ theorem svaret_kan_ikke_rammes (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjo
 
 /-- Krever TE flere dager enn det, gjelder innsigelsen bare de nye, også sammen med andre innsigelser: Tallet går ikke under dagene som er
 vernet, eller under det BH ellers godkjenner når det er lavere. -/
-theorem vernet_foelger_dagene (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (n : Nat) (hv : vern fasit K p = some n)
+theorem vernet_foelger_dagene (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer)
     (h : leddetKanSendes fasit K .frist p t = true) (T : List Innsigelse) :
-    min n (t.naar (T.filter fun i => !i.er .p33_6_1)).tall ≤ (t.naar T).tall := by
+    min (vern fasit K p) (t.naar (T.filter fun i => !i.er .p33_6_1)).tall ≤ (t.naar T).tall := by
   have h2 := (ledd_gyldig h).2.1
   clear h
   induction t with
@@ -943,7 +1118,7 @@ theorem vernet_foelger_dagene (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoe
           | forSent q bare => have : q = .p33_6_1 := by simpa [Innsigelse.er] using he
                               subst this; rfl
           | _ => simp [Innsigelse.er] at he
-        have hmin := (tall_gyldig h2.1).2.2.2 he n hv
+        have hmin := (tall_gyldig h2.1).2.2.2 he
         cases nei with
         | alltid e => exact hmin
         | hvis j b r =>

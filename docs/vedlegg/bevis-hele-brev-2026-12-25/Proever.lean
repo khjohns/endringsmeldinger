@@ -47,6 +47,23 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 #guard faller { sisteAvslagKanGodtas := false } fun R => avsluttet R (kj R godtattAvslag)
 -- frafallet_staar
 #guard faller { frafalletStaar := false } fun R => su R (e32 ++ [bh 4 9 frafall, te 5 11 paal]) == 100
+-- bare_avslaget_fra_foer
+#guard faller { bareAvslagetFraFoer := false } fun R => avv R (foerNyVersjon (forSent322 .godkjent)) 3
+-- paaberopelsen_kan_trekkes
+#guard faller { avsluttetKanTrekkes := false } fun R => !avv R (godtattAvslag ++ [te 5 10 (some .trekker)]) 4
+-- datoen_endres_ikke
+#guard faller { datoenKorrigeresForSeg := false } fun R => avv R (e11.take 1 ++ [te 2 8 (paal 3)]) 1
+-- OV-U150 punkt 7: en stengt sak tar imot en rettet dato
+#guard faller { stengtTarDatoer := false } fun R => !avv R (stengt ++ [retter13 5 8 3]) 4
+-- bh_kan_spoerre_paa_nytt
+#guard faller { kanSpoerrePaaNytt := false } fun R => !avv R (paaNytt ++ [spoer 6 8]) 5
+-- tilbud_gir_ikke_sammenfall
+#guard faller { tilbudGirIkkeSammenfall := false } fun R =>
+  (ut R (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none godta])).avklart == some [(2, .sum 300)]
+-- tilbud_uten_godtakelse
+#guard faller { tilbudUtenGodtakelse := false } fun R => avv R (medRegning ++ [bh 2 3 godkj (tilbud (.form .regning) 300)]) 1
+-- merknaden_hindrer_ikke
+#guard faller { merknadenHindrerIkke := false } fun R => (ut R (regning ++ [bh 3 5 none (medMerknad (.form .regning))])).avklart == some [(1, .form .regning)]
 -- H8: 6 dager hvis varselet kom for sent, men 0 hvis bare fremdriften ikke ble hindret
 def motsier : Option Svar := some [.hvis (.forSent .p33_4 [⟨.p33_4, .brev 1, 1, 0⟩]) (.sum 6) (.hvis .ikkeHindret (.sum 0) (.alltid (.sum 14)))]
 #guard faller { talleneFaller := false } fun R => avv R [te 1 1 paab none (krev [(1, 14)] [⟨.p33_4, .dokument 1, 1, 0⟩, ⟨.p33_4, .brev 1, 1, 0⟩]), bh 2 9 godkj none motsier] 1
@@ -127,9 +144,9 @@ def likt (K K' : Kjerne) : Bool :=
 def maaHuskes (h h' : List H) (neste : List H) : Bool :=
   decide (synlig (kj fasit h) = synlig (kj fasit h')) && !likt (kj fasit (h ++ neste)) (kj fasit (h' ++ neste))
 
--- `Forhold.frafalt`: Pålegget er frafalt før det nye svaret og den nye påberopelsen. Dette er det eneste som virker rett inn på
--- utfallet. De andre avgjør bare hvilke brev og endringsordrer som er gyldige, og om saken er avsluttet.
-#guard maaHuskes (e32 ++ [bh 4 9 frafall, bh 5 10 godkj, te 6 11 paal]) (e32 ++ [bh 4 10 godkj, te 6 11 paal]) []
+-- `Forhold.svar`: Et frafall står etter en ny påberopelse, og en godkjenning gjør det ikke. Dette er det eneste som virker rett inn på
+-- utfallet. Resten avgjør bare hvilke brev og endringsordrer som er gyldige, og om saken er avsluttet.
+#guard maaHuskes (e32 ++ [bh 4 9 frafall, te 5 11 paal]) (e32 ++ [bh 4 9 godkj, te 5 11 paal]) []
 -- `Forhold.svar`: avslaget på den forrige påberopelsen, som TE kan godta (KA-U92)
 #guard maaHuskes [te 1 1 paab, bh 2 3 avslag, te 3 5 paab] [te 1 1 paab, te 3 5 paab] [te 4 7 (some .godtarAvslaget)]
 -- `Kjerne.forespoersel`: BH har spurt (VS-U88)
@@ -172,5 +189,7 @@ def finnerFeil (R : Regler) (n : Nat := 3) : Bool := Korte.settene.any fun S => 
 #guard finnerFeil { ikkeMerEnnKravet := false }
 #guard finnerFeil { fullGodkjenningErSammenfall := false }
 #guard finnerFeil { varselFoerKravet := false }
+#guard finnerFeil { frafalletStaar := false }
+#guard finnerFeil { tilbudGirIkkeSammenfall := false }
 
 end HeleBrev.Proever

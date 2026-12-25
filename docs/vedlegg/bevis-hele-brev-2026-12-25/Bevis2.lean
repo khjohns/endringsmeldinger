@@ -82,7 +82,7 @@ theorem godtar_gyldig {K : Kjerne} {s : Slag} (h : handlingenKanSendes fasit K s
   cases h1 : (K.spor.hent s).krav <;> cases h2 : (K.spor.hent s).svar <;> simp_all
 
 theorem svar_gyldig {K : Kjerne} {s : Slag} {sv : Svar} (h : svaretKanSendes fasit K s sv = true) :
-    ∃ k, (K.spor.hent s).krav = some k ∧ alleLedd (leddetKanSendes fasit K s) k sv = true := by
+    ∃ k, (K.spor.hent s).krav = some k ∧ alleLedd (Ledd.kanSendes fasit K s) k sv = true := by
   simp only [svaretKanSendes, Bool.and_eq_true] at h
   have h := h.1
   cases h1 : (K.spor.hent s).krav <;> simp_all
@@ -190,13 +190,13 @@ theorem opphavet (h : List Hendelse) (s : Slag) : Opphav (kjoer fasit h).brevene
 
 /-- **I summen er bare det partene har sagt det samme om.** Er noe avklart, er forholdet avklart, og det finnes et brev der TE krevde det, et
 senere brev der BH svarte på det, og et enda senere brev der TE godtok svaret, eller så godkjente BH alt som krevd. Tallene er dem
-som gjelder når alle innsigelsene fører fram. -/
+som gjelder når alle innsigelsene fører fram, og en kravpost BH ber om tilbud for, er ikke med. -/
 theorem H6 (h : List Hendelse) (s : Slag) (e : List (Navn × Oppgjoer))
     (he : (kjoer fasit h).kjerne.avklart fasit s = some e) :
     (kjoer fasit h).kjerne.forhold.avklart fasit = true ∧
     ∃ l b m b' n k sv, (kjoer fasit h).brevene = l ++ b :: (m ++ b' :: n) ∧ b.kreverI s k ∧ b'.svarerI s sv ∧
-      ((∃ b'' ∈ n, b''.godtarI s) ∨ stemmer k sv = true) ∧
-      e = List.zipWith (fun p t => (p.navn, t.foerst)) k sv := by
+      ((∃ b'' ∈ n, b''.godtarI s) ∨ stemmer fasit k sv = true) ∧
+      e = (List.zipWith (Ledd.sammenfall fasit) k sv).filterMap id := by
   obtain ⟨h1, -, h3⟩ := opphavet h s
   simp only [Kjerne.avklart, fasit, Bool.not_true, Bool.or_false] at he
   split at he
@@ -246,12 +246,10 @@ theorem ledd_gyldig {K : Kjerne} {s : Slag} {p : Kravpost} {t : Tilfeller Oppgjo
 
 theorem tall_gyldig {K : Kjerne} {p : Kravpost} {i a nei} (h : tallKanStemme fasit K p i a nei = true) :
     (∀ j ∈ nei.innsigelser, i.plass < j.plass) ∧ nei.alle (ikkeMer a) = true ∧ (i.tap p = true → a = .sum 0) ∧
-    (i.er .p33_6_1 = true → ∀ n, vern fasit K p = some n → min n nei.ellers.tall ≤ a.tall) := by
+    (i.er .p33_6_1 = true → min (vern fasit K p) nei.ellers.tall ≤ a.tall) := by
   simp only [tallKanStemme, fasit, Bool.not_true, Bool.false_or, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, -⟩, -⟩ := h
-  refine ⟨h1, h2, fun ht => by simpa [ht] using h3, fun he n hn => ?_⟩
-  have hn' : vern { } K p = some n := hn
-  simpa [he, hn'] using h4
+  refine ⟨h1, h2, fun ht => by simpa [ht] using h3, fun he => by simpa [he] using h4⟩
 
 theorem ikkeMer_selv (o : Oppgjoer) : ikkeMer o o = true := by cases o <;> simp [ikkeMer]
 
@@ -340,9 +338,9 @@ theorem H8_tall (K : Kjerne) (s : Slag) (n k a b : Nat) (vs ss) (t : Tilfeller O
   exact ⟨by simpa [ikkeMer] using h1, by simpa [ikkeMer] using h2⟩
 
 /-- Det første tallet er ikke høyere enn kravet. -/
-def innenfor (p : Kravpost) (t : Tilfeller Oppgjoer) : Bool := ikkeMer t.foerst p.oppgjoer
+def innenfor (p : Kravpost) (l : Ledd) : Bool := ikkeMer l.svar.foerst p.oppgjoer
 
-theorem alleLedd_mono {f g : Kravpost → Tilfeller Oppgjoer → Bool} (hfg : ∀ p t, f p t = true → g p t = true) :
+theorem alleLedd_mono {f g : Kravpost → Ledd → Bool} (hfg : ∀ p t, f p t = true → g p t = true) :
     ∀ (k : Krav) (sv : Svar), alleLedd f k sv = true → alleLedd g k sv = true
   | [], [], _ => rfl
   | p :: k, t :: sv, h => by
@@ -385,8 +383,9 @@ theorem svaret_innenfor (h : List Hendelse) (s : Slag) : ∀ k sv, ((kjoer fasit
         have e2 : sv = sv' := by simpa [Spor.etterBh] using hs'
         subst e1; subst e2
         refine alleLedd_mono (fun p t ht => ?_) k sv hl
-        have := (H8 _ _ _ _ ht [] t.innsigelser (by simp)).2.1
-        rwa [← foerst_naar t] at this
+        simp only [Ledd.kanSendes, Bool.and_eq_true] at ht
+        have := (H8 _ _ _ _ ht.1.1 [] t.svar.innsigelser (by simp)).2.1
+        rwa [← foerst_naar t.svar] at this
     | te o om vs g =>
       simp only
       have hy : ∀ k sv, (if fallerBort o then {} else x.kjerne.spor.hent s : Spor).krav = some k →
@@ -407,17 +406,23 @@ theorem svaret_innenfor (h : List Hendelse) (s : Slag) : ∀ k sv, ((kjoer fasit
           obtain ⟨k0, hk0, rfl⟩ : ∃ k0, z.krav = some k0 ∧ k0.map (byttVarsel ws) = k' := by simpa [Spor.etterTe, fasit] using hk'
           exact alleLedd_bytt ws k0 sv' (hy k0 sv' hk0 (by simpa [Spor.etterTe, fasit] using hs'))
 
+/-- Er det sammenfall om kravposten, er det tallet når alle innsigelsene fører fram, og BH ber ikke om tilbud. -/
+theorem ledd_sammenfall {p : Kravpost} {l : Ledd} {x : Navn × Oppgjoer} (h : l.sammenfall fasit p = some x) :
+    x = (p.navn, l.svar.foerst) ∧ l.berOmTilbud = false := by
+  cases hb : l.berOmTilbud <;> simp [Ledd.sammenfall, fasit, hb] at h
+  exact ⟨h.symm, rfl⟩
+
 theorem zip_innenfor : ∀ (k : Krav) (sv : Svar), alleLedd innenfor k sv = true →
-    ∀ x ∈ List.zipWith (fun (p : Kravpost) (t : Tilfeller Oppgjoer) => (p.navn, t.foerst)) k sv,
-      ∃ p ∈ k, p.navn = x.1 ∧ ikkeMer x.2 p.oppgjoer = true
+    ∀ x ∈ (List.zipWith (Ledd.sammenfall fasit) k sv).filterMap id, ∃ p ∈ k, p.navn = x.1 ∧ ikkeMer x.2 p.oppgjoer = true
   | [], _, _, _, hx => by simp at hx
   | _ :: _, [], _, _, hx => by simp at hx
   | p :: k, t :: sv, h, x, hx => by
     simp only [alleLedd, Bool.and_eq_true] at h
-    simp only [List.zipWith_cons_cons, List.mem_cons] at hx
-    rcases hx with rfl | hx
-    · exact ⟨p, List.mem_cons_self _ _, rfl, h.1⟩
-    · obtain ⟨q, hq, h1, h2⟩ := zip_innenfor k sv h.2 x hx
+    obtain ⟨y, hy, hx⟩ := List.mem_filterMap.1 hx
+    simp only [id] at hx; subst hx
+    rcases List.mem_cons.1 (by simpa using hy) with hx | hx
+    · rw [(ledd_sammenfall hx.symm).1]; exact ⟨p, List.mem_cons_self _ _, rfl, h.1⟩
+    · obtain ⟨q, hq, h1, h2⟩ := zip_innenfor k sv h.2 x (List.mem_filterMap.2 ⟨_, hx, rfl⟩)
       exact ⟨q, List.mem_cons_of_mem _ hq, h1, h2⟩
 
 /-- Det er aldri sammenfall om mer enn det TE krever i kravet som står. -/
@@ -430,7 +435,7 @@ theorem H8_sammenfallet (h : List Hendelse) (s : Slag) (e) (he : ((kjoer fasit h
   case h_1 k sv hk hs =>
   split at he
   case isFalse => simp at he
-  have : e = List.zipWith (fun p t => (p.navn, t.foerst)) k sv := by simpa [fasit] using he.symm
+  have : e = (List.zipWith (Ledd.sammenfall fasit) k sv).filterMap id := (Option.some.inj he).symm
   subst this
   exact ⟨k, hk, zip_innenfor k sv (hi k sv hk hs)⟩
 

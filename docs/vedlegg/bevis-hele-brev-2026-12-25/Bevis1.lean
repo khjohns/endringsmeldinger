@@ -260,29 +260,80 @@ theorem kravposten_forsvinner_ikke (K : Kjerne) (s : Slag) (k tr) (h : kravetKan
 
 def lest (k : Krav) : List (Navn × Oppgjoer) := k.map fun p => (p.navn, p.oppgjoer)
 
+/-- Svaret på kravposten uten hvilke innsigelser det er: tallet når alle fører fram, om det er ingen, og om BH ber om tilbud. -/
+def Ledd.lest (l : Ledd) : Oppgjoer × Bool × Bool := (l.svar.foerst, decide (l.svar = .alltid l.svar.foerst), l.berOmTilbud)
+
+def lestSvar (sv : Svar) : List (Oppgjoer × Bool × Bool) := sv.map Ledd.lest
+
+theorem godkjenner_lest (p : Kravpost) (l : Ledd) : l.godkjenner fasit p = decide (l.lest = (p.oppgjoer, true, false)) := by
+  rw [Bool.eq_iff_iff]
+  simp only [Ledd.godkjenner, Ledd.lest, fasit, Bool.true_or, Bool.and_true, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', Prod.mk.injEq]
+  constructor
+  · rintro ⟨h, h'⟩; rw [h]; exact ⟨rfl, rfl, h'⟩
+  · rintro ⟨h1, h2, h3⟩; exact ⟨h1 ▸ h2, h3⟩
+
+theorem stemmer_lest : ∀ (k : Krav) (sv : Svar), stemmer fasit k sv = decide (lestSvar sv = (HeleBrev.lest k).map fun x => (x.2, true, false))
+  | [], [] => rfl
+  | [], _ :: _ => by simp [stemmer, alleLedd, lestSvar, HeleBrev.lest]
+  | _ :: _, [] => by simp [stemmer, alleLedd, lestSvar, HeleBrev.lest]
+  | p :: k, t :: sv => by
+    have ih := stemmer_lest k sv
+    simp only [stemmer] at ih
+    simp only [stemmer, alleLedd, ih, godkjenner_lest, lestSvar, HeleBrev.lest, List.map_cons, List.cons.injEq, Bool.decide_and]
+
+theorem samlet_lest : ∀ (k : Krav) (sv : Svar), (List.zipWith (Ledd.sammenfall fasit) k sv).filterMap id =
+    (List.zipWith (fun (y : Navn × Oppgjoer) (t : Oppgjoer × Bool × Bool) => if t.2.2 then none else some (y.1, t.1))
+      (HeleBrev.lest k) (lestSvar sv)).filterMap id
+  | [], _ => by simp [HeleBrev.lest]
+  | _ :: _, [] => by simp [lestSvar]
+  | p :: k, t :: sv => by
+    have ih := samlet_lest k sv
+    simp only [HeleBrev.lest, lestSvar] at ih
+    simp only [HeleBrev.lest, lestSvar, List.map_cons, List.zipWith_cons_cons, List.filterMap_cons, ih]
+    simp only [Ledd.sammenfall, Ledd.lest, fasit, Bool.true_and, if_true]
+
+/-- Sporet uten varslene og hvilke innsigelser det er. -/
+def Spor.lest (x : Spor) := (x.krav.map HeleBrev.lest, x.svar.map lestSvar, x.godtatt, x.harGodtatt)
+
+theorem sammenfall_lest (x : Spor) : x.sammenfall fasit = match x.lest with
+    | (some k, some sv, g, hg) =>
+      if g || (decide (sv = k.map fun y => (y.2, true, false)) && !hg) then
+        some ((List.zipWith (fun (y : Navn × Oppgjoer) (t : Oppgjoer × Bool × Bool) => if t.2.2 then none else some (y.1, t.1)) k sv).filterMap id)
+      else none
+    | _ => none := by
+  obtain ⟨krav, svar, g, hg⟩ := x
+  cases krav with
+  | none => rfl
+  | some k =>
+    cases svar with
+    | none => rfl
+    | some sv =>
+      simp only [Spor.sammenfall, Spor.fulltSamsvar, Spor.lest, Option.map_some', stemmer_lest, samlet_lest]
+      simp only [fasit, Bool.true_and]
+
 /-- Utfallet leser ikke varslene: To krav med de samme navnene og beløpene gir det samme. -/
 theorem sammenfall_uten_varsler (k k' : Krav) (sv : Option Svar) (g hg : Bool) (h : lest k = lest k') :
     (⟨some k, sv, g, hg⟩ : Spor).sammenfall fasit = (⟨some k', sv, g, hg⟩ : Spor).sammenfall fasit := by
-  cases sv with
-  | none => rfl
-  | some sv =>
-    have e1 : stemmer k sv = stemmer k' sv := by
-      have : ∀ k : Krav, (k.map fun p => Tilfeller.alltid p.oppgjoer) = (lest k).map fun x => .alltid x.2 := by
-        intro k; simp [lest, List.map_map, Function.comp_def]
-      simp [stemmer, this, h]
-    have e2 : ∀ (k : Krav) (sv : Svar), List.zipWith (fun (p : Kravpost) (t : Tilfeller Oppgjoer) => (p.navn, t.foerst)) k sv =
-        List.zipWith (fun x t => (x.1, t.foerst)) (lest k) sv := by
-      intro k; induction k with
-      | nil => intro sv; simp [lest]
-      | cons p k ih => intro sv; cases sv <;> simp_all [lest]
-    simp [Spor.sammenfall, Spor.fulltSamsvar, fasit, e1, e2, h]
+  simp only [sammenfall_lest, Spor.lest, Option.map_some', h]
+
+/-- Et kort brev om varselet eller datoen påberopelsen bygger på, endrer ikke om forholdet er avklart, besvart, står eller er åpent. -/
+theorem forholdet_uendret (f : Forhold) (o : Option OmForholdet) (h : nyttOmForholdet o = false) :
+    (f.etterTe o).avklart fasit = f.avklart fasit ∧ (f.etterTe o).besvart = f.besvart ∧ (f.etterTe o).staar = f.staar ∧
+    (f.etterTe o).aapent fasit = f.aapent fasit := by
+  cases o with
+  | none => exact ⟨rfl, rfl, rfl, rfl⟩
+  | some a => cases a <;> simp [nyttOmForholdet] at h <;>
+      cases hp : f.paaberopt <;> simp [Forhold.etterTe, Forhold.avklart, Forhold.staar, Forhold.aapent, hp]
 
 /-- Et kort brev om et annet varsel endrer ikke utfallet, heller ikke når det også gjelder påberopelsen. -/
 theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (o om vs g ws) (h : b.innhold = .te o om vs g)
-    (ho : o = none ∨ ∃ us, o = some (.viserTil us)) (hs : om.hent s = some (.viserTil ws)) : (virkning fasit K b).utfall fasit s = K.utfall fasit s := by
+    (ho : nyttOmForholdet o = false) (hs : om.hent s = some (.viserTil ws)) : (virkning fasit K b).utfall fasit s = K.utfall fasit s := by
   have f : (virkning fasit K b).forhold.avklart fasit = K.forhold.avklart fasit := by
-    rcases ho with rfl | ⟨us, rfl⟩ <;> simp [virkning, h, Forhold.etterTe, Forhold.avklart]
-  have hf : fallerBort o = false := by rcases ho with rfl | ⟨us, rfl⟩ <;> rfl
+    simpa [virkning, h] using (forholdet_uendret K.forhold o ho).1
+  have hf : fallerBort o = false := by
+    cases o with
+    | none => rfl
+    | some a => cases a <;> simp [nyttOmForholdet] at ho <;> rfl
   have e : (virkning fasit K b).spor.hent s =
       { K.spor.hent s with krav := (K.spor.hent s).krav.map (·.map (byttVarsel ws)) } := by
     rw [virkning_spor]; simp [Spor.etter, h, hs, Spor.etterTe, fasit, hf]
@@ -299,23 +350,21 @@ theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (o om vs g ws) (h : b.innhold = .
     simp only [Option.map_some'] 
     rw [this, l']
 
-/-- Et kort brev om varselet påberopelsen bygger på, endrer det heller ikke. Er påberopelsen besvart, er den det fortsatt (P11). -/
-theorem H10_forholdet (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.innhold = .te (some (.viserTil ws)) om vs g)
+/-- Et kort brev om varselet påberopelsen bygger på, eller om datoen i den, endrer det heller ikke. Er påberopelsen besvart, er den det fortsatt (P11). -/
+theorem H10_forholdet (K : Kjerne) (b : Brev) (s : Slag) (o om vs g) (h : b.innhold = .te o om vs g) (ho : nyttOmForholdet o = false)
     (hs : om.hent s = none) : (virkning fasit K b).utfall fasit s = K.utfall fasit s ∧
       (virkning fasit K b).forhold.avklart fasit = K.forhold.avklart fasit ∧ (virkning fasit K b).forhold.besvart = K.forhold.besvart := by
   have f : (virkning fasit K b).forhold.avklart fasit = K.forhold.avklart fasit := by
-    simp [virkning, h, Forhold.etterTe, Forhold.avklart]
+    simpa [virkning, h] using (forholdet_uendret K.forhold o ho).1
+  have hf : fallerBort o = false := by
+    cases o with
+    | none => rfl
+    | some a => cases a <;> simp [nyttOmForholdet] at ho <;> rfl
   have e : (virkning fasit K b).spor.hent s = K.spor.hent s := by
-    rw [virkning_spor]; simp [Spor.etter, h, hs, Spor.etterTe, fallerBort]
-  exact ⟨by simp [Kjerne.utfall, Kjerne.avklart, e, f], f, by simp [virkning, h, Forhold.etterTe]⟩
+    rw [virkning_spor]; simp [Spor.etter, h, hs, Spor.etterTe, hf]
+  exact ⟨by simp [Kjerne.utfall, Kjerne.avklart, e, f], f, by simpa [virkning, h] using (forholdet_uendret K.forhold o ho).2.1⟩
 
 /-! ## H12 -/
-
-/-- Svaret uten hvilke innsigelser det er: tallet når alle fører fram, og om det er noen. Innsigelsene er ulike for kroner og dager. -/
-def lestSvar (sv : Svar) : List (Oppgjoer × Bool) := sv.map fun t => (t.foerst, decide (t = .alltid t.foerst))
-
-/-- Sporet uten varslene og hvilke innsigelser det er. -/
-def Spor.lest (x : Spor) := (x.krav.map HeleBrev.lest, x.svar.map lestSvar, x.godtatt, x.harGodtatt)
 
 inductive Lest | krever (k : List (Navn × Oppgjoer)) | trekker | godtar | viserTil
 
@@ -325,39 +374,6 @@ def Handling.lest : Handling → Lest
   | .trekker => .trekker
   | .godtar => .godtar
   | .viserTil _ => .viserTil
-
-theorem stemmer_lest : ∀ (k : Krav) (sv : Svar), stemmer k sv = decide (lestSvar sv = (HeleBrev.lest k).map fun x => (x.2, true))
-  | [], [] => rfl
-  | [], _ :: _ => by simp [stemmer, lestSvar, HeleBrev.lest]
-  | _ :: _, [] => by simp [stemmer, lestSvar, HeleBrev.lest]
-  | p :: k, t :: sv => by
-    have ih := stemmer_lest k sv
-    simp only [stemmer, decide_eq_decide] at ih
-    simp only [stemmer, decide_eq_decide, List.map_cons, List.cons.injEq, lestSvar, HeleBrev.lest] at ih ⊢
-    rw [ih]
-    constructor
-    · rintro ⟨rfl, h⟩; exact ⟨by simp [Tilfeller.foerst], h⟩
-    · rintro ⟨h1, h⟩
-      simp only [Prod.mk.injEq, decide_eq_true_eq] at h1
-      exact ⟨h1.1 ▸ h1.2, h⟩
-
-theorem sammenfall_lest (x : Spor) : x.sammenfall fasit = match x.lest with
-    | (some k, some sv, g, hg) =>
-      if g || (decide (sv = k.map fun y => (y.2, true)) && !hg) then some (List.zipWith (fun y t => (y.1, t.1)) k sv) else none
-    | _ => none := by
-  obtain ⟨krav, svar, g, hg⟩ := x
-  cases krav with
-  | none => rfl
-  | some k =>
-    cases svar with
-    | none => rfl
-    | some sv =>
-      have : ∀ (k : Krav) (sv : Svar), List.zipWith (fun (p : Kravpost) (t : Tilfeller Oppgjoer) => (p.navn, t.foerst)) k sv =
-          List.zipWith (fun y t => (y.1, t.1)) (HeleBrev.lest k) (lestSvar sv) := by
-        intro k; induction k with
-        | nil => intro sv; simp [HeleBrev.lest]
-        | cons p k ih => intro sv; cases sv <;> simp_all [HeleBrev.lest, lestSvar]
-      simp only [Spor.sammenfall, Spor.fulltSamsvar, Spor.lest, Option.map_some', stemmer_lest, this, fasit, Bool.true_and, if_true]
 
 /-- **Kronene og dagene følger de samme reglene.** Er sporene like når vi ser bort fra varslene og hvilke innsigelser det er, og sier brevet
 det samme om begge på samme måte, er de like etterpå også. Da er det krevd, godtatt og sammenfall om det samme. -/
