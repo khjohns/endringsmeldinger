@@ -4,7 +4,7 @@ Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 
 
 Numrene 1–49 er serien fra 25.12. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**107 poster:** gjelder: 67, gjelder delvis: 19, erstattet: 17, uklart: 3, føring/bestilling: 1.
+**107 poster:** gjelder: 68, gjelder delvis: 19, erstattet: 17, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -920,13 +920,13 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 
 ## 35
 
-- **Svaret:** [8067028872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067028872) · **Spørsmålet:** [8066301703](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8066301703) (først 8062460499)
+- **Svaret:** [8067028872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067028872), bekreftet i [8068537077](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068537077) · **Spørsmålet:** [8066301703](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8066301703) (først 8062460499)
 - **Spørsmål:** Hvilken dato oppgir TE når endringen ikke kommer av et pålegg? Forskrift 1.10, klar over 20.10
 - **Alternativer:** A (anbefalt): dagen de ble klar over forholdet / B: ikrafttredelsen
-- **Ordrett:** «35 S»
-- **Begrunnelse eller forbehold:** Trolig skrivefeil for A.
-- **Status:** uklart. Lest som A, og ifølge 8067255814 vist to ganger uten innvending. Ikke uttrykkelig bekreftet.
-- **Regelen:** (som A) TE oppgir dagen de ble klar over forholdet, og BH kan si at de burde ha oppdaget det før.
+- **Ordrett:** «35 S». Spurt på nytt: «35 A»
+- **Begrunnelse eller forbehold:** «S» var en skrivefeil.
+- **Status:** gjelder. Bekreftet 25.12.
+- **Regelen:** TE oppgir dagen de ble klar over forholdet, og BH kan si at de burde ha oppdaget det før.
 
 ## 41
 
