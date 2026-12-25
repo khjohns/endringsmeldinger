@@ -1,8 +1,7 @@
 <!-- Saken i prøven (#3498): utfallet for hver kravpost, brevene og dokumentene. -->
 <script lang="ts">
   import { kroner } from '#kjerne/frosset/tekst.ts';
-  import { foerst, vederlaget } from '#kjerne/proeve/utfall.ts';
-  import type { OmVederlaget, Ingenting } from '#kjerne/proeve/format.ts';
+  import { foerst, tallet, vederlaget } from '#kjerne/proeve/utfall.ts';
   import Arbeidsflate from '#lib/components/varden/Arbeidsflate.svelte';
   import Brev from '#lib/components/varden/Brev.svelte';
   import Knapp from '#lib/components/varden/Knapp.svelte';
@@ -15,7 +14,7 @@
 
   const s = $derived(sak.saken.stilling.vederlag);
   const utfall = $derived(vederlaget(sak.saken.stilling));
-  const tall = (g: OmVederlaget | Ingenting) => ('beloep' in g ? g.beloep : 0);
+  const tall = (g: Parameters<typeof tallet>[0]) => tallet(g) ?? 0;
   const sum = (n: number[]) => n.reduce((a, b) => a + b, 0);
   let valgt = $state<string | null>(null);
   const brevet = $derived(sak.saken.brev.find((b) => b.id === valgt) ?? sak.saken.brev.at(-1));
