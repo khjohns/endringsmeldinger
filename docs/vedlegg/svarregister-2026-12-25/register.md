@@ -4,7 +4,7 @@ Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 
 
 Numrene 1–49 er serien fra 25.12. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**107 poster:** gjelder: 68, gjelder delvis: 19, erstattet: 17, uklart: 2, føring/bestilling: 1.
+**107 poster:** gjelder: 69, gjelder delvis: 18, erstattet: 17, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -270,12 +270,12 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 
 ## 24-14b Tre punkter om endringsordren
 
-- **Svaret:** [8043565427](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427) · **Spørsmålet:** samme
+- **Svaret:** [8043565427](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043565427), og om ordlyden i [8068682570](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068682570) · **Spørsmålet:** samme
 - **Spørsmål:** Enig i: «fristen etter utsendte endringsordrer», «ikke i en endringsordre ennå», og at forsering ikke venter på endringsordren?
 - **Alternativer:** –
-- **Ordrett:** «enig»
+- **Ordrett:** «enig» Senere: «Fristen: ordlyd er design, i hvert fall når det gjelder hva som vises for bruker.»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. –
+- **Status:** gjelder. Regelen om endringsordren står. Den konkrete ordlyden er design.
 - **Regelen:** Løsningen skriver «fristen etter utsendte endringsordrer», viser godkjente dager utenfor som «ikke i en endringsordre ennå», og forsering er uavhengig av endringsordren.
 
 ## 24-15a Modell 2
@@ -310,13 +310,13 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 
 ## 24-17 Én hovedlinje av aktive valg (fire punkter)
 
-- **Svaret:** [8048103720](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8048103720) · **Spørsmålet:** samme
+- **Svaret:** [8048103720](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8048103720), og om visningen i [8068682570](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068682570) · **Spørsmålet:** samme
 - **Spørsmål:** Forslag fra oppdragsgiver
 - **Alternativer:** –
-- **Ordrett:** «1. […] Hvis et nytt dokument registreres, så trenger det ikke å endre resultatet, bare kanskje si at dokumentet om lagt til grunn vil kunne endre resultatet. […] Hvis det blir for komplekst å lage visning for at registrert dok x og dok y osv vil kunne endre resultatet, da holder det å si det generelt i visningen. Neste gang en part sender noe fra løsningen (fyller ut skjema) må løsningen spørre om han legger til grunn opplysninger fra registrert dok x og y. Da blir hovedtidslinjen "lineaær" og basert på aktive valg […]» «2. […] det eldre brevet endrer ikke svar som er sendt. Det eldre brevet kan derimot brukes som opplysning neste gang et svar sendes.» «3. ja slike virkninger må vi være forsiktig med. Opplysning er tilstrekkelig, hvis slike virkninger kompliserer. Partene er selv ansvarlige for å lese brev og forstå koktrakten. Men løsningen generer brev, og de må være korrekte på tidspunktet de genereres, basert på partens opplysninger.» «4. om oppgitt dato, og om parten mener varsel kom for sent, er ingen usikkerhet. Det er partens opplysning […]. Løsningens oppgave er å gi mulighet til å rette faktiske feil, og informere om rettslig virkninger av visse opplysninger eller standpunkt, feks om varsel er for sent»
+- **Ordrett:** «1. […] Hvis et nytt dokument registreres, så trenger det ikke å endre resultatet, bare kanskje si at dokumentet om lagt til grunn vil kunne endre resultatet. […] Hvis det blir for komplekst å lage visning for at registrert dok x og dok y osv vil kunne endre resultatet, da holder det å si det generelt i visningen. Neste gang en part sender noe fra løsningen (fyller ut skjema) må løsningen spørre om han legger til grunn opplysninger fra registrert dok x og y. Da blir hovedtidslinjen "lineaær" og basert på aktive valg […]» «2. […] det eldre brevet endrer ikke svar som er sendt. Det eldre brevet kan derimot brukes som opplysning neste gang et svar sendes.» «3. ja slike virkninger må vi være forsiktig med. Opplysning er tilstrekkelig, hvis slike virkninger kompliserer. Partene er selv ansvarlige for å lese brev og forstå koktrakten. Men løsningen generer brev, og de må være korrekte på tidspunktet de genereres, basert på partens opplysninger.» «4. om oppgitt dato, og om parten mener varsel kom for sent, er ingen usikkerhet. Det er partens opplysning […]. Løsningens oppgave er å gi mulighet til å rette faktiske feil, og informere om rettslig virkninger av visse opplysninger eller standpunkt, feks om varsel er for sent» Senere: «vi kom vel frem til at det kan fint sies (sammen med "merket"). Om det fortsatt gjelder, vet jeg ikke, og anser det mer som design enn en absolutt regel.»
 - **Begrunnelse eller forbehold:** Forkortet i kilden med […].
 - **Status:** gjelder. Valgt i 24-20 og videreført i 23 A, 24 A og 38 A. **Kravet «Neste gang en part sender noe … må løsningen spørre om han legger til grunn opplysninger fra registrert dok» er ikke tatt tilbake.**
-- **Regelen:** Et registrert dokument endrer ikke utfallet. Løsningen spør parten om dokumentet neste gang parten fyller ut et skjema, informerer om virkningen og lar parten rette feil. Det er nok å si generelt at dokumentene kan endre resultatet.
+- **Regelen:** Et registrert dokument endrer ikke utfallet. Løsningen spør parten om dokumentet neste gang parten fyller ut et skjema, informerer om virkningen og lar parten rette feil. Om virkningen sies generelt eller for hvert dokument, er design.
 
 ## 24-17b Den som skrev, avgjør
 
@@ -600,13 +600,13 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 
 ## 17
 
-- **Svaret:** [8060698258](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060698258) · **Spørsmålet:** [8060543483](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060543483)
+- **Svaret:** [8060698258](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060698258), bekreftet i [8068682570](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068682570) · **Spørsmålet:** [8060543483](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060543483)
 - **Spørsmål:** Teller en endringsordre på papir som utsendt?
 - **Alternativer:** A (anbefalt): ja, med dagene og datoen BH oppgir. Bare BH kan registrere den / B: nei
-- **Ordrett:** «17 A, ja men den burde da registreres via skjema for ny endringsordre, slik at koblingen opprettes der, som det gjøres i dag for nye Endringsordre.»
-- **Begrunnelse eller forbehold:** «burde» registreres i skjemaet for ny endringsordre, så koblingen opprettes der. At det er det eneste stedet, er orkestratorens lesning (L8).
+- **Ordrett:** «17 A, ja men den burde da registreres via skjema for ny endringsordre, slik at koblingen opprettes der, som det gjøres i dag for nye Endringsordre.» Om at det er det eneste stedet: «Endringsordre: ja»
+- **Begrunnelse eller forbehold:** «burde» registreres i skjemaet for ny endringsordre, så koblingen opprettes der.
 - **Status:** gjelder. 38 A ble ikke lagt fram som en endring av 17.
-- **Regelen:** En endringsordre på papir teller som utsendt, med dagene for hver frist og datoen BH oppgir. Bare BH kan registrere den, og det bør skje i skjemaet for ny endringsordre.
+- **Regelen:** En endringsordre på papir teller som utsendt, med dagene for hver frist og datoen BH oppgir. Bare BH kan registrere den, og bare i skjemaet for ny endringsordre.
 
 ## 18
 
@@ -960,13 +960,13 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 
 ## 43
 
-- **Svaret:** [8067572534](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067572534) · **Spørsmålet:** [8067437807](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807)
+- **Svaret:** [8067572534](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067572534), og [8068682570](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068682570) · **Spørsmålet:** [8067437807](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807)
 - **Spørsmål:** Hvordan sier BH at et varsel ikke er gitt på riktig måte (formen)?
 - **Alternativer:** A (anbefalt): som en innsigelse med begge beløpene / B, som i dag: i begrunnelsen med 0 kr, eller i et innlegg
-- **Ordrett:** «43 kunne i prinsippet hatt enkelt valg for om kravet ikke følger formkrav. Men formkrav kan gjelde bare deler av det, feks det som viser til registrert epost. Det kan bli komplisert. Best er kanskje bare at BH avslår kravet, med formkrav som begrunnelse.»
-- **Begrunnelse eller forbehold:** «kanskje»
-- **Status:** gjelder delvis. En foreløpig preferanse («kanskje»). Hvordan en formfeil ved bare en del av kravet behandles, er ikke avgjort. B er orkestratorens lesning.
-- **Regelen:** Feil form er trolig ikke et eget valg. BH avslår kravet og skriver formkravet i begrunnelsen.
+- **Ordrett:** «43 kunne i prinsippet hatt enkelt valg for om kravet ikke følger formkrav. Men formkrav kan gjelde bare deler av det, feks det som viser til registrert epost. Det kan bli komplisert. Best er kanskje bare at BH avslår kravet, med formkrav som begrunnelse.» Senere: «Feil form: jo BH svarer ut formfeil i fritekstfelt, feks strukturert felt: varslet for sent, og fritekst: tekstmelding oppfyller ikke formkrav»
+- **Begrunnelse eller forbehold:** Det siste svaret avklarer «kanskje» i det første, og formfeil ved bare en del av kravet.
+- **Status:** gjelder. Det siste svaret går foran lesningen «43: B».
+- **Regelen:** Feil form er ikke et eget valg. BH bruker den vanlige innsigelsen mot varselet, for eksempel at det kom for sent, og skriver formfeilen i begrunnelsen.
 
 ## 44
 
