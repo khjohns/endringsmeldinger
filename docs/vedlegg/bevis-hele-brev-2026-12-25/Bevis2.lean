@@ -83,7 +83,8 @@ theorem godtar_gyldig {K : Kjerne} {s : Slag} (h : handlingenKanSendes fasit K s
 
 theorem svar_gyldig {K : Kjerne} {s : Slag} {sv : Svar} (h : svaretKanSendes fasit K s sv = true) :
     ∃ k, (K.spor.hent s).krav = some k ∧ alleLedd (leddetKanSendes fasit K s) k sv = true := by
-  simp only [svaretKanSendes] at h
+  simp only [svaretKanSendes, Bool.and_eq_true] at h
+  have h := h.1
   cases h1 : (K.spor.hent s).krav <;> simp_all
 
 /-- Det et gyldig brev fra TE krever av handlingen. -/
@@ -94,8 +95,8 @@ theorem gyldig_te {K : Kjerne} {b : Brev} {o om vs g} (hi : b.innhold = .te o om
   simp only [hi, Bool.and_eq_true] at h
   have h := h.2
   simp only [fasit, Bool.not_true, Bool.false_or, Bool.and_eq_true, List.all_cons, List.all_nil] at h
-  have hv := h.1.1.2.1
-  have hf := h.1.1.2.2.1
+  have hv := h.1.1.1.2.1
+  have hf := h.1.1.1.2.2.1
   cases s
   · have ha' : om.vederlag = some a := ha
     simpa [Begge.hent, ha', fasit] using hv
@@ -214,19 +215,28 @@ theorem H6 (h : List Hendelse) (s : Slag) (e : List (Navn × Oppgjoer))
   refine ⟨l, b, m1, b', m2, k, sv, by simp only [fasit] at e1 ⊢; rw [e1, e2], hb, hb', ?_, by simpa using he.symm⟩
   rcases (by simpa using hg : _ ∨ _) with hg | hg
   · exact .inl (hr' hg)
-  · exact .inr hg
+  · exact .inr (by simp only [Spor.fulltSamsvar, Bool.and_eq_true] at hg; exact hg.1.2)
 
 /-- Summen er summen av de beløpene. Følger av definisjonen. -/
 theorem H6_summen (K : Kjerne) : summen fasit K = (((K.avklart fasit .vederlag).getD []).map (·.2.tall)).sum := rfl
 
 /-! ## H8 -/
 
-theorem har_mem (t : Tilfeller Oppgjoer) (i : Innsigelse) : i ∈ t.innsigelser ↔ t.har i = true := by
-  simp only [Tilfeller.innsigelser, List.mem_filter, and_iff_right_iff_imp]
-  intro _
-  cases i with
-  | ikkeHindret => decide
-  | forSent p => cases p <;> decide
+theorem mem_unike {β : Type} [DecidableEq β] (x : β) : ∀ l : List β, x ∈ unike l ↔ x ∈ l
+  | [] => by simp [unike]
+  | y :: l => by
+    simp only [unike]
+    split
+    · rename_i h
+      rw [mem_unike x l, List.mem_cons]
+      exact ⟨.inr, fun h' => h'.elim (fun e => e ▸ h) id⟩
+    · rw [List.mem_cons, List.mem_cons, mem_unike x l]
+
+theorem har_mem {α : Type} (t : Tilfeller α) (i : Innsigelse) : i ∈ t.innsigelser ↔ t.har i = true := by
+  rw [Tilfeller.innsigelser, mem_unike]
+  induction t with
+  | alltid => simp [Tilfeller.nevner, Tilfeller.har]
+  | hvis j ja nei h1 h2 => simp [Tilfeller.nevner, Tilfeller.har, h1, h2, or_assoc]
 
 theorem naar_likt {α : Type} (t : Tilfeller α) (S T : List Innsigelse) (h : ∀ i, t.har i = true → (i ∈ S ↔ i ∈ T)) :
     t.naar S = t.naar T := by
@@ -269,7 +279,7 @@ theorem H8 (K : Kjerne) (s : Slag) (p : Kravpost) (t : Tilfeller Oppgjoer) (h : 
     ikkeMer (t.naar T) (t.naar S) = true ∧ ikkeMer (t.naar T) p.oppgjoer = true ∧
     ((∃ i ∈ T, t.har i = true ∧ i.tap = true) → t.naar T = .sum 0) := by
   simp only [leddetKanSendes, fasit, Bool.and_eq_true, List.all_eq_true, Bool.not_true, Bool.false_or] at h
-  obtain ⟨⟨⟨⟨-, -⟩, h1⟩, h2⟩, h3⟩ := h.2 _ (filter_delmengde (fun i => decide (i ∈ T)) t.innsigelser)
+  obtain ⟨⟨⟨⟨⟨-, -⟩, -⟩, h1⟩, h2⟩, h3⟩ := h.2 _ (filter_delmengde (fun i => decide (i ∈ T)) t.innsigelser)
   rw [naar_filter t T, naar_filter t S]
   refine ⟨?_, h1, ?_⟩
   · have := h3 _ (filter_delmengde (fun i => decide (i ∈ S)) t.innsigelser)

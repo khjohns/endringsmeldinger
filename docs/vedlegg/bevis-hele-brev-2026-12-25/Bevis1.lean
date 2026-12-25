@@ -12,7 +12,7 @@ theorem steg_brev (s : Sak) (b : Brev) : steg fasit s (.brev b) =
     if gyldig fasit s.kjerne b then ⟨virkning fasit s.kjerne b, s.brevene ++ [b], s.dokumentene⟩ else s := rfl
 
 theorem steg_ordre (s : Sak) (o : Ordre) : steg fasit s (.ordre o) =
-    if ordrenKanGis fasit s.kjerne o then { s with kjerne := { s.kjerne with ordre := some o } } else s := rfl
+    if ordrenKanGis fasit s.kjerne o then { s with kjerne := medOrdre fasit s.kjerne o } else s := rfl
 
 /-- Holder `P` for saken og etter hver hendelse, holder den etter hele forløpet. -/
 theorem alltid_etter {P : Sak → Prop} (hP : ∀ s h, P s → P (steg fasit s h)) (h : List Hendelse) (s : Sak) (hs : P s) :
@@ -53,12 +53,14 @@ theorem H1_rekkefoelgen (h h' : List Hendelse) (hh : h.filter (!·.erDokument) =
     (kjoer fasit h).kjerne = (kjoer fasit h').kjerne := by
   unfold kjoer; rw [H1 h {} {} rfl, H1 h' {} {} rfl, hh]
 
-/-- Unntaket: endringsordren på papir virker som den som er sendt fra løsningen. -/
-theorem H1_papir (s : Sak) (kroner dager : List (Navn × Nat)) :
-    fristen fasit (steg fasit s (.ordre ⟨true, kroner, dager⟩)).kjerne = fristen fasit (steg fasit s (.ordre ⟨false, kroner, dager⟩)).kjerne := by
-  rw [steg_ordre, steg_ordre]
-  have : ordrenKanGis fasit s.kjerne ⟨true, kroner, dager⟩ = ordrenKanGis fasit s.kjerne ⟨false, kroner, dager⟩ := by simp [ordrenKanGis, fasit]
-  rw [this]; split <;> rfl
+/-- Unntaket: Kan endringsordren sendes, gir den på papir det samme, bortsett fra at den er merket som papir. -/
+theorem H1_papir (s : Sak) (p : Begge (List (Navn × IOrdren))) (h : ordrenKanGis fasit s.kjerne ⟨false, p⟩ = true) :
+    fristen fasit (steg fasit s (.ordre ⟨true, p⟩)).kjerne = fristen fasit (steg fasit s (.ordre ⟨false, p⟩)).kjerne ∧
+    (steg fasit s (.ordre ⟨true, p⟩)).kjerne.forhold = (steg fasit s (.ordre ⟨false, p⟩)).kjerne.forhold := by
+  have h' : ordrenKanGis fasit s.kjerne ⟨true, p⟩ = true := by
+    simp only [ordrenKanGis, ordrenErFullstendig, fasit, Bool.and_eq_true, List.all_eq_true] at h ⊢
+    exact ⟨⟨h.1.1, by simp⟩, fun x hx => ⟨(h.2 x hx).1, by simp⟩⟩
+  rw [steg_ordre, steg_ordre, if_pos h, if_pos h']; exact ⟨rfl, rfl⟩
 
 /-- Et brev som avvises, endrer ingenting. Følger av definisjonen. -/
 theorem ugyldig_endrer_ingenting (s : Sak) (b : Brev) (h : gyldig fasit s.kjerne b = false) : steg fasit s (.brev b) = s := by
@@ -261,8 +263,8 @@ theorem kravposten_forsvinner_ikke (K : Kjerne) (s : Slag) (k tr) (h : kravetKan
 def lest (k : Krav) : List (Navn × Oppgjoer) := k.map fun p => (p.navn, p.oppgjoer)
 
 /-- Utfallet leser ikke varslene: To krav med de samme navnene og beløpene gir det samme. -/
-theorem sammenfall_uten_varsler (k k' : Krav) (sv : Option Svar) (g : Bool) (h : lest k = lest k') :
-    (⟨some k, sv, g⟩ : Spor).sammenfall fasit = (⟨some k', sv, g⟩ : Spor).sammenfall fasit := by
+theorem sammenfall_uten_varsler (k k' : Krav) (sv : Option Svar) (g hg : Bool) (h : lest k = lest k') :
+    (⟨some k, sv, g, hg⟩ : Spor).sammenfall fasit = (⟨some k', sv, g, hg⟩ : Spor).sammenfall fasit := by
   cases sv with
   | none => rfl
   | some sv =>
@@ -275,7 +277,7 @@ theorem sammenfall_uten_varsler (k k' : Krav) (sv : Option Svar) (g : Bool) (h :
       intro k; induction k with
       | nil => intro sv; simp [lest]
       | cons p k ih => intro sv; cases sv <;> simp_all [lest]
-    simp [Spor.sammenfall, fasit, e1, e2, h]
+    simp [Spor.sammenfall, Spor.fulltSamsvar, fasit, e1, e2, h]
 
 /-- Et kort brev om et annet varsel endrer ikke utfallet. -/
 theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.innhold = .te none om vs g)
@@ -287,11 +289,11 @@ theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.innhold = .te
   have l : ∀ k : Krav, lest (k.map (byttVarsel ws)) = lest k := by
     intro k; simp [lest, List.map_map, Function.comp_def, (byttVarsel_likt ws _).1, (byttVarsel_likt ws _).2]
   simp only [Kjerne.utfall, Kjerne.avklart, e, f]
-  obtain ⟨krav, svar, godtatt⟩ := K.spor.hent s
+  obtain ⟨krav, svar, godtatt, harGodtatt⟩ := K.spor.hent s
   cases krav with
   | none => rfl
   | some k =>
-    have := sammenfall_uten_varsler _ _ svar godtatt (l k)
+    have := sammenfall_uten_varsler _ _ svar godtatt harGodtatt (l k)
     have l' := l k
     simp only [lest] at l'
     simp only [Option.map_some'] 

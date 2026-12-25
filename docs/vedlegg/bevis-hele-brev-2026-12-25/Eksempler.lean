@@ -8,9 +8,22 @@ namespace HeleBrev.Eksempler
 
 abbrev H := Hendelse
 
+/-- Som skjemaet: Mangler kravposten et varsel etter en bestemmelse TE må velge for, viser den til brevet selv. -/
+def fyllUt (nr dato : Nat) (s : Slag) : Option Handling → Option Handling
+  | some (.krever k tr) => some (.krever (k.map fun p => { p with
+      varsler := p.varsler ++ ((maaVelge {} s p).filter fun q => p.varsler.all fun v => decide (v.punkt ≠ q)).map (⟨·, .brev nr, dato, 0⟩) }) tr)
+  | h => h
+def fyllUtForholdet (nr dato : Nat) : Option OmForholdet → Option OmForholdet
+  | some (.paaberoper p) => some (.paaberoper (if p.grunn.erEndring && p.varsler.isEmpty then { p with varsler := [⟨.p32_2, .brev nr, dato, 0⟩] } else p))
+  | o => o
+
 /-- Brevet med det TE sier om forholdet, vederlaget og fristen. -/
 def te (nr dato : Nat) (f : Option OmForholdet := none) (v fr : Option Handling := none) (vs : List Punkt := [])
-    (begr := false) : H := .brev ⟨nr, dato, .te f ⟨v, fr⟩ vs begr, []⟩
+    (begr := false) : H :=
+  .brev ⟨nr, dato, .te (fyllUtForholdet nr dato f) ⟨fyllUt nr dato .vederlag v, fyllUt nr dato .frist fr⟩ (vs.map (·, 0)) begr, []⟩
+/-- Endringsordren med kronene for kravpostene og dagene for fristene. -/
+def eo (paaPapir : Bool) (kroner dager : List (Navn × Nat)) : H :=
+  .ordre ⟨paaPapir, ⟨kroner.map fun (n, k) => (n, .gir (.sum k)), dager.map fun (n, d) => (n, .gir (.sum d))⟩⟩
 def bh (nr dato : Nat) (f : Option (Tilfeller Standpunkt) := none) (v fr : Option Svar := none) (vs : List Varsel := [])
     (spoer := false) : H := .brev ⟨nr, dato, .bh f ⟨v, fr⟩ vs spoer, []⟩
 def somDokument : H → H
@@ -53,7 +66,7 @@ def baredagene : Option Svar := some [.hvis (.forSent .p33_6_1) (.alltid (.sum 6
 #guard (fri (e45 ++ [bh 3 12 none none baredagene, te 4 14 none none godta])).avklart = navngitt [(1, 6)]
 -- Endringsordren er det eneste som endrer fristen (L11).
 #guard fristen fasit (kjoer fasit (e45 ++ [bh 3 12 none none baredagene, te 4 14 none none godta])).kjerne = []
-#guard fristen fasit (kjoer fasit (e45 ++ [.ordre ⟨false, [], [(1, 8)]⟩])).kjerne = [(1, 8)]
+#guard fristen fasit (kjoer fasit (e45 ++ [eo false [] [(1, 8)]])).kjerne = [(1, 8)]
 -- Tall som motsier hverandre: 6 hvis også 33.4 fører fram, eller 15 av 14 dager.
 #guard avvist [te 1 3 paab none (krev [(1, 14)]), bh 2 10 godkj none (some [.hvis (.forSent .p33_4) (.alltid (.sum 6)) (.alltid (.sum 14))])] = [1]
 #guard avvist [te 1 3 paab none (krev [(1, 14)]), bh 2 10 godkj none (tall [15])] = [1]
@@ -61,28 +74,29 @@ def baredagene : Option Svar := some [.hvis (.forSent .p33_6_1) (.alltid (.sum 6
 
 /-! ## S46 A og S35 A: datoene -/
 
-def v (p : Punkt) (dato : Nat) : Varsel := ⟨p, .dokument 1, dato⟩
+def v (p : Punkt) (dato : Nat) : Varsel := ⟨p, .dokument 1, dato, 0⟩
 -- Varselet 2.10 er sendt før pålegget ble mottatt 5.10.
 #guard avvist [te 1 6 (paab 5 .paaleggFraByggherren [v .p32_2 2])] = []
 -- En forskrift endres. TE blir klar over det 20.10 og varsler 22.10.
 #guard avvist [te 1 22 (paab 20 .lovEllerGebyr)] = []
 -- R10: TE varslet i en annen sak 3.10 og ble klar over dette forholdet 20.10. Varselet avvises ikke.
-#guard avvist [te 1 22 (paab 20) none (krev [(1, 20)] [⟨.p33_4, .annenSak 7, 3⟩])] = []
+#guard avvist [te 1 22 (paab 20) none (krev [(1, 20)] [⟨.p33_4, .annenSak 7, 3, 0⟩])] = []
 -- Et varsel som er datert etter brevet, avvises.
-#guard avvist [te 1 22 (paab 20) none (krev [(1, 20)] [⟨.p33_4, .annenSak 7, 23⟩])] = [0]
+#guard avvist [te 1 22 (paab 20) none (krev [(1, 20)] [⟨.p33_4, .annenSak 7, 23, 0⟩])] = [0]
 
 /-! ## S47 B: varselet og kravet besvares sammen -/
 
 def varslet : List H := [te 1 1 paab, te 2 1 none none none [.p34_1_2]]
-def vs2 : Varsel := ⟨.p34_1_2, .brev 2, 1⟩
+def vs2 : Varsel := ⟨.p34_1_2, .brev 2, 1, 0⟩
 #guard avvist (varslet ++ [bh 3 5 none none none [vs2]]) = []
 def e47 : List H := varslet ++ [te 3 20 none (krev [(1, 500)] [vs2])]
 #guard avvist (e47 ++ [bh 4 21 none none none [vs2]]) = [3]
 def forSentEller (n : Nat) : Option Svar := some [.hvis (.forSent .p34_1_2) (.alltid (.sum 0)) (.alltid (.sum n))]
 #guard avvist (e47 ++ [bh 4 34 godkj (forSentEller 400)]) = []
--- L5: Har saken et varsel, må TE velge.
-#guard avvist (varslet ++ [te 3 20 none (krev [(1, 500)])]) = [2]
-#guard avvist (varslet ++ [te 3 20 none (krev [(1, 500)] [⟨.p34_1_2, .brevetSelv, 20⟩])]) = []
+-- L5: TE må si hvilket varsel kravposten bygger på.
+def utenValg : H := .brev ⟨3, 20, .te none ⟨krev [(1, 500)], none⟩ [] false, []⟩
+#guard avvist (varslet ++ [utenValg]) = [2]
+#guard avvist (varslet ++ [te 3 20 none (krev [(1, 500)] [⟨.p34_1_2, .brev 3, 20, 0⟩])]) = []
 
 /-! ## S38 A: noe sagt utenfor løsningen -/
 
@@ -132,7 +146,7 @@ def godtattAvslag : List H := avslaatt ++ [te 4 9 (some .godtarAvslaget)]
 
 /-! ## S33 A og L10: varselet fra en annen sak, og fra før et trekk -/
 
-def ordre310 : Varsel := ⟨.p33_4, .annenSak 7, 3⟩
+def ordre310 : Varsel := ⟨.p33_4, .annenSak 7, 3, 0⟩
 #guard avvist [te 1 12 (paab 9 .paaleggFraByggherren) none (krev [(1, 20)] [ordre310])] = []
 def trukket : List H := varslet ++ [te 3 5 (some .trekker)]
 #guard slutt trukket
@@ -150,7 +164,7 @@ def e32 : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 avslag (tall [100]), 
 
 /-! ## L9: et eldre varsel når kravet er besvart -/
 
-def e9 : List H := e39 ++ [te 3 12 none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 5, 2⟩)]))]
+def e9 : List H := e39 ++ [te 3 12 none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 5, 2, 0⟩)]))]
 #guard avvist e9 = []
 #guard ved e9 = ved e39
 #guard sm (e9 ++ [bh 4 14 none (tall [500])]) = 500
@@ -171,14 +185,14 @@ def igjen : List H := godtattAvslag ++ [bh 5 11 godkj]
 #guard sm igjen = 0
 #guard sm (igjen ++ [te 6 13 none (krev [(1, 300)]), bh 7 15 none (tall [300])]) = 300
 #guard avvist (godtattAvslag ++ [te 5 11 none (krev [(1, 300)])]) = [4]
-#guard avvist (godtattAvslag ++ [.ordre ⟨false, [], []⟩]) = [4]
-#guard avvist (godtattAvslag ++ [te 5 11 none none none [.p33_4], .ordre ⟨false, [], []⟩]) = []
+#guard avvist (godtattAvslag ++ [eo false [] []]) = [4]
+#guard avvist (godtattAvslag ++ [te 5 11 none none none [.p33_4], eo false [] []]) = []
 
 /-! ## R12: vernet følger dagene i svaret på forespørselen -/
 
 /-- BH spør 3.10, og TE krever 14 dager i brev 3 den 9.10. -/
 def svarte : List H := spurt ++ [te 3 9 none none (krev [(1, 14)])]
-def viser3 : List Varsel := [⟨.p33_6_1, .brev 3, 9⟩]
+def viser3 : List Varsel := [⟨.p33_6_1, .brev 3, 9, 0⟩]
 -- TE sender de samme dagene på nytt og viser til svaret. BH kan ikke si at de kom for sent.
 #guard avvist (svarte ++ [te 4 20 none none (krev [(1, 14)] viser3), bh 5 22 none none (sent .p33_6_1 6 14)]) = [4]
 -- Uten henvisningen kan BH det.
@@ -189,7 +203,7 @@ def viser3 : List Varsel := [⟨.p33_6_1, .brev 3, 9⟩]
 -- Mener BH at bare 10 dager er riktig uansett, er 10 tallet i begge tilfellene.
 #guard avvist (svarte ++ [te 4 20 none none (krev [(1, 20)] viser3), bh 5 22 none none (sent .p33_6_1 10 10)]) = []
 -- Henvisningen kan også komme i et kort brev (L9).
-#guard avvist (svarte ++ [te 4 20 none none (krev [(1, 14)]), te 5 21 none none (some (.viserTil [(1, ⟨.p33_6_1, .brev 3, 9⟩)])),
+#guard avvist (svarte ++ [te 4 20 none none (krev [(1, 14)]), te 5 21 none none (some (.viserTil [(1, ⟨.p33_6_1, .brev 3, 9, 0⟩)])),
   bh 6 22 none none (sent .p33_6_1 6 14)]) = [5]
 
 /-! ## R2: regningsarbeid har ikke noe beløp å svare på -/
@@ -208,7 +222,7 @@ def regning : List H := [te 1 1 paab (some (.krever [⟨1, .form .regning, []⟩
 -- 49 B: Pålegget er godkjent, og TE kan likevel trekke påberopelsen. En endringsordre sperrer.
 def godkjentPaal : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 godkj]
 #guard slutt (godkjentPaal ++ [te 3 7 (some .trekker)])
-#guard avvist (godkjentPaal ++ [.ordre ⟨false, [(1, 300)], []⟩, te 3 7 (some .trekker)]) = [3]
+#guard avvist (godkjentPaal ++ [eo false [(1, 300)] [], te 3 7 (some .trekker)]) = [3]
 -- 48 A: TE krever 600 000 kr, BH avslår forholdet og sier 600 000 kr hvis det gir rett. Så frafaller BH pålegget.
 #guard sm [te 1 1 paal (krev [(1, 600)]), bh 2 5 avslag (tall [600]), bh 3 9 frafall] = 600
 #guard sm [te 1 1 paal (krev [(1, 600)]), bh 2 5 avslag (tall [600]), bh 3 9 frafall, bh 4 12 none (tall [120])] = 0
@@ -220,8 +234,56 @@ def godtatt400 : List H := e38 ++ [bh 3 12 none (tall [400]), te 4 14 none godta
 #guard sm godtatt400 = 400
 #guard sm (godtatt400 ++ [bh 5 20 none (tall [300])]) = 0
 -- R4: BH frafaller innsigelsen ved å gi 400 000 kr i en endringsordre.
-#guard (kjoer fasit (e39 ++ [.ordre ⟨false, [(1, 400)], []⟩])).kjerne.ordre = some ⟨false, [(1, 400)], []⟩
+#guard avvist (e39 ++ [eo false [(1, 400)] []]) = []
 -- R6: Varslene om vederlaget og fristen står i det samme brevet som påberopelsen.
-#guard (kjoer fasit [te 1 1 paab none none [.p33_4, .p34_1_2]]).kjerne.varslet = [⟨.p33_4, .brev 1, 1⟩, ⟨.p34_1_2, .brev 1, 1⟩]
+#guard (kjoer fasit [te 1 1 paab none none [.p33_4, .p34_1_2]]).kjerne.varslet = [⟨.p33_4, .brev 1, 1, 0⟩, ⟨.p34_1_2, .brev 1, 1, 0⟩]
+
+/-! ## Funnene fra kontrollen av `2f8078f` -/
+
+-- F1: TE godtar 0 av 300 000 kr. BH godkjenner så alt. Det er først sammenfall når TE godtar det.
+def oppgitt : List H := [te 1 1 paab (krev [(1, 300)]), bh 2 3 godkj (tall [0]), te 3 4 none godta, bh 4 6 none (tall [300])]
+#guard sm oppgitt = 0
+#guard sm (oppgitt ++ [te 5 8 none godta]) = 300
+-- F2–F4: Endringsordren svarer på alt som står, gir ett tall for hver frist og avklarer forholdet.
+def beggeKrav : List H := [te 1 1 paal (krev [(1, 520)]) (krev [(1, 14)])]
+#guard avvist (beggeKrav ++ [eo false [] []]) = [1]
+#guard avvist (beggeKrav ++ [eo true [] []]) = []
+#guard avvist (beggeKrav ++ [eo false [(1, 520)] [(1, 4), (1, 11)]]) = [1]
+#guard sm (beggeKrav ++ [bh 2 2 none (tall [520]) (tall [14]), eo false [(1, 520)] [(1, 14)]]) = 520
+#guard avvist (beggeKrav ++ [.ordre ⟨false, ⟨[(1, .avslaatt)], [(1, .inngaarI 2), (2, .gir (.sum 20))]⟩⟩]) = []
+-- F5: Fristen er dager.
+#guard avvist [te 1 1 paab none (some (.krever [⟨1, .form .regning, []⟩] []))] = [0]
+#guard avvist [te 1 1 paab none (krev [(1, 12)]), bh 2 3 godkj none (some [.alltid (.form .enhetspriser)])] = [1]
+-- F6: Innsigelsen etter 34.3.3 gjelder justerte enhetspriser.
+def justert : List H := [te 1 1 paab (some (.krever [⟨1, .form .justerteEnhetspriser, []⟩] []))]
+def for3433 : Option Svar := some [.hvis (.forSent .p34_3_3) (.alltid (.sum 50)) (.alltid (.form .justerteEnhetspriser))]
+#guard avvist (justert ++ [bh 2 3 godkj for3433]) = []
+#guard avvist (e38 ++ [bh 3 5 none (sent .p34_3_3 50 500)]) = [2]
+#guard avvist (justert ++ [bh 2 3 godkj (tall [9000])]) = [1]
+-- F7: Varselet står i det samme brevet som kravet. BH kan ikke svare bare på varselet.
+#guard avvist [te 1 1 paab none (krev [(1, 8)]) [.p33_4], bh 2 3 none none none [⟨.p33_4, .brev 1, 1, 0⟩]] = [1]
+#guard avvist [te 1 1 paab, te 2 2 none none none [.p33_4], te 3 4 none none (krev [(1, 8)] [⟨.p33_4, .brev 2, 1, 0⟩])] = [2]
+-- F8: To grunner etter 34.3.3 i ett brev. BH kan svare på den ingen kravpost bygger på, og ulikt for hver grunn.
+def toGrunner : List H := [te 1 1 paab, .brev ⟨2, 2, .te none ⟨none, none⟩ [(.p34_3_3, 1), (.p34_3_3, 2)] false, []⟩]
+def grunnen (g : Nat) : Varsel := ⟨.p34_3_3, .brev 2, 2, g⟩
+def bygger (gs : List Nat) : H := te 3 3 none (some (.krever [⟨1, .form .justerteEnhetspriser, gs.map grunnen⟩] []))
+#guard avvist (toGrunner ++ [bygger [1], bh 4 4 none none none [grunnen 2]]) = []
+#guard avvist (toGrunner ++ [bygger [1], bh 4 4 none none none [grunnen 1]]) = [3]
+#guard avvist (toGrunner ++ [bygger [1, 2], bh 4 4 godkj (some [.hvis (.forSent .p34_3_3 1) (.alltid (.sum 30)) (.alltid (.form .justerteEnhetspriser))])]) = []
+#guard avvist (toGrunner ++ [bygger [1], te 4 5 none (some (.viserTil [(1, grunnen 1), (1, grunnen 1)]))]) = [3]
+-- F9: Varselet om regningsarbeid for én kravpost krever ikke et valg for en annen.
+#guard avvist [te 1 1 paab, te 2 2 none none none [.p34_4],
+  te 3 4 none (some (.krever [⟨1, .form .regning, [⟨.p34_4, .brev 2, 2, 0⟩]⟩, ⟨2, .sum 45, []⟩] []))] = []
+-- F10: Henvisningen til svaret på forespørselen virker også under 33.6.2.
+#guard avvist (svarte ++ [te 4 20 none none (krev [(1, 14)] [⟨.p33_6_2, .brev 3, 9, 0⟩]), bh 5 22 none none (sent .p33_6_1 6 14)]) = [4]
+-- F12: Ett standpunkt om hindringen for hele kravet.
+#guard avvist [te 1 1 paab none (krev [(1, 12), (2, 7)]),
+  bh 2 2 godkj none (some [.hvis .ikkeHindret (.alltid (.sum 0)) (.alltid (.sum 12)), .alltid (.sum 7)])] = [1]
+-- F14: Et annet forhold går i en ny sak.
+#guard avvist [te 1 1 paab, te 2 3 paal] = [1]
+-- F18: Påberopelsen bygger bare på varselet etter 32.2.
+#guard avvist [te 1 1 (paab 1 .sviktEllerAnnet [v .p33_4 1])] = [0]
+-- F19: Innsigelsen etter 34.1.3 for en kravpost uten beløp.
+#guard avvist (regning ++ [bh 3 5 none (some [.hvis (.forSent .p34_1_3) (.alltid (.utenPaaloepte .regning)) (.alltid (.form .regning))])]) = []
 
 end HeleBrev.Eksempler
