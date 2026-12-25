@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–68 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–70 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**130 poster:** gjelder: 82, gjelder delvis: 23, erstattet: 22, uklart: 2, føring/bestilling: 1.
+**133 poster:** gjelder: 85, gjelder delvis: 23, erstattet: 22, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1274,7 +1274,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Spørsmål:** Skal løsningen hindre BH i å si at dagene kom for sent, når TE har svart på forespørselen?
 - **Alternativer:** A, som i dag: ja, etter 57 A, 60 A, 63 A og 65 A / B (anbefalt): nei, løsningen viser hva partene har sagt og hva kontrakten sier / C: bare i svaret på det kravet som svarer på forespørselen, når fristen bygger på ett varsel
 - **Ordrett:** «Vi gjør som Claude og codex anbefaler: infen sperre»
-- **Begrunnelse eller forbehold:** «Infen» er lest som «ingen» av orkestratoren. Svaret kom før spørsmålet var lagt fram, og oppdragsgiver hadde ikke sett ordlyden i B.
+- **Begrunnelse eller forbehold:** «Infen» er lest som «ingen» av orkestratoren. Svaret kom før spørsmålet var lagt fram, og oppdragsgiver hadde ikke sett ordlyden i B. De godkjente den etterpå ([8076098499](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076098499)).
 - **Status:** gjelder. Erstatter 57, 60 a og 65, og leddet om vernet i 63.
 - **Regelen:** Løsningen hindrer aldri innsigelsen etter 33.6.1. Den viser når BH ba om dagene, når TE svarte og med hvor mange dager, og hva 33.6.2 fjerde ledd sier. Partene avgjør om innsigelsen fører fram.
 
@@ -1288,6 +1288,26 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Status:** gjelder. Erstatter arbeidsvalget til 58 om fordelingen.
 - **Regelen:** TE trenger ikke fordele dagene på varslene. Gjelder innsigelsen etter 33.6.2 bare noen av varslene, sier BH hvor mange dager de godkjenner for hvert varsel, både hvis den fører fram, og hvis den ikke gjør det.
 
+## 69
+
+- **Svaret:** [8076098499](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076098499) · **Spørsmålet:** [8075871184](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075871184)
+- **Spørsmål:** Regnes 30 %-grensen for forsering av 13 eller 14 dager når TE har godtatt svaret om 13?
+- **Alternativer:** A (anbefalt): 13 dager / B: 14 dager
+- **Ordrett:** «69 A. Svarte på detre i forrige runde. Blir ikke svarene mine registrert lenger ?»
+- **Begrunnelse eller forbehold:** Svaret på 62 gjaldt det samme eksempelet. Orkestratoren har lest 69 A som en følge av 62 A.
+- **Status:** gjelder. Presiserer FO-U10 punkt 12 og GFK-U29 punkt 3. Ført i FO-U12.
+- **Regelen:** Har TE godtatt svaret om dagene, men ikke avslaget på forholdet, regnes 30 %-grensen av dagene de kan forsere for.
+
+## 70
+
+- **Svaret:** [8076098499](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076098499) · **Spørsmålet:** [8075871184](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075871184)
+- **Spørsmål:** Viser løsningen opplysningen fra 67 B også når BH bare har bedt om dagene i et dokument?
+- **Alternativer:** A (anbefalt): ja, når TE viser til dokumentet i kravet / B: nei, bare for en forespørsel i et brev fra løsningen
+- **Ordrett:** «70 A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Presiserer 67.
+- **Regelen:** Løsningen viser datoen parten har oppgitt, og at forespørselen står i et dokument. 33.6.2 krever brev, og partene avgjør om dokumentet er nok.
+
 ## Teksten i #3501
 
 - **Svaret:** [8075202591](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) · **Spørsmålet:** «Tekst oppdragsgiver ikke har sett» i [#3501](https://github.com/khjohns/endringsmeldinger/pull/3501), på `49562aee`
@@ -1297,6 +1317,16 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** «Valg nr 1», om innsigelsene etter punkt 34.1.3 og 34.3.3 samtidig, er ikke godkjent med dette. Det er avgjort av 66.
 - **Status:** gjelder.
 - **Regelen:** Teksten er godkjent med arbeidsvalgene som ble vist, også [V27 og V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), [V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375) og [nr. 3–5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320).
+
+## Teksten i #3501 etter 62–68
+
+- **Svaret:** [8076098499](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076098499) · **Spørsmålet:** rad 21–26 i «Tekst oppdragsgiver ikke har sett» i [#3501](https://github.com/khjohns/endringsmeldinger/pull/3501), på `3d1b7d068`
+- **Spørsmål:** Godkjennes teksten etter 62–68, med slutningene som ble lagt fram?
+- **Alternativer:** –
+- **Ordrett:** «Godkjenner teksten»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder.
+- **Regelen:** Teksten er godkjent, med slutningene merket «lest ut» i VS-U151, VS-U154, VS-U155, EO-U78 og FO-U11.
 
 ## Utkast 15
 

@@ -55,7 +55,7 @@ Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://
 | N20 | 0 hvis varselet etter 33.4 kom for sent, 6 hvis bare dagene kom for sent, og ellers de dagene BH godkjenner | Å2, VS-U88 punkt 1 og 16 |
 | N21 | Ja. At varselet mangler for P2, med det de godkjenner hvis innsigelsen fører fram, og ellers | Å3, VS-U134 |
 | N22 | Ja. 3.10 | Å8, S33 |
-| N23 | a) Nei, ikke før BH sender den som brev. b) Ja. c) Nei. Partene | Å9, L1, svar 67 B, VS-U154 |
+| N23 | a) Nei, ikke før BH sender den som brev. b) Ja. c) Nei. Partene. d) Datoen parten har oppgitt, 5.10, og at forespørselen står i et dokument | Å9, L1, svar 67 B og 70 A, VS-U154 og VS-U156 |
 | N24 | Påberopelsen som brev. Den viser til e-posten som varselet, med datoen | Svar 44 A, L1, L5 |
 | N25 | TE, i et kort brev. Utfallet er uendret til BH svarer på nytt | Å7, MM-U63, L9 |
 
@@ -130,13 +130,13 @@ Skrevet fra svarene i [8074296313](https://github.com/khjohns/endringsmeldinger/
 | N50 | a) Ja, for alle de 11. Løsningen hindrer det ikke, og viser når BH ba om dagene og når TE svarte. Partene avgjør om innsigelsen fører fram. b) De trenger ikke si hvilket varsel de 5 dagene bygde på da de ble krevd 1.3. c) Ja, når BH mener at svaret 15.3 kom for sent etter forespørselen | Svar 67 B, VS-U154, V4 |
 | N51 | a) Ja. b) 0 for betong og 80 for armering. c) Bare betong. Armeringen bygger på et annet varsel. d) Ja | Svar 61 A, OV-U152, punkt 9 og 15 |
 
-## Lagt til med svarene 62–68 og arbeidsvalgene oppdragsgiver har godkjent
+## Lagt til med svarene 62–70 og arbeidsvalgene oppdragsgiver har godkjent
 
-Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) og arbeidsvalgene [V27 og V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), [V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375) og [nr. 3–5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320). Fasiten om dagene i svaret på forespørselen er rettet etter [67 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075591437), også for F35, N41, N46, N47, N49, N50, C3 og C4. N47 følger også [68 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075676151). De er ikke prøvd på noen leser.
+Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) og arbeidsvalgene [V27 og V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), [V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375) og [nr. 3–5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320). Fasiten om dagene i svaret på forespørselen er rettet etter [67 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075591437), også for F35, N41, N46, N47, N49, N50, C3 og C4. N47 følger også [68 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075676151). N23 d og N52 d følger [70 A og 69 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076098499). De er ikke prøvd på noen leser.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
-| N52 | a) Ja, for de 13. b) Nei. Da er det sammenfall om 0 dager. c) Nei. Saken er avsluttet | Svar 62 A, FO-U11, FO-U10 punkt 1, punkt 12 og 20 |
+| N52 | a) Ja, for de 13. b) Nei. Da er det sammenfall om 0 dager. c) Nei. Saken er avsluttet. d) 13 | Svar 62 A og 69 A, FO-U11, FO-U12, FO-U10 punkt 1, punkt 12 og 20 |
 | N53 | a) Ja. b) Ja. c) Ja, for alle de 8. KOE-2 viser svaret fra KOE-1. d) Nei. TE har alt krevd dager som bygger på varselet. e) Ja, svaret fra KOE-1 følger ikke med | Svar 63 A og 67 B, VS-U151, VS-U149, punkt 10. d) er lest ut av svaret |
 | N54 | a) Ja, uten å ta med saken. b) De 5 dagene er med. c) Ingenting. Den er fortsatt avsluttet. d) Ja. e) I en ny sak | Svar 64 A, EO-U78, EO-U77 punkt 1, punkt 7 og 20. d) er lest ut av svaret |
 | N55 | a) Ja, mot alle de 6. Løsningen hindrer det ikke, og viser når BH ba om dagene og når TE svarte. Partene avgjør om innsigelsen fører fram. b) Nei | Svar 67 B, VS-U154 |
