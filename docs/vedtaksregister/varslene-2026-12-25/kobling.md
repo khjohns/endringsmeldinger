@@ -21,7 +21,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 1 b | Unntaket er endringsordren i punkt 7 | 17 A | `ordrenKanGis`, `Ordre.paaPapir` | `H1_papir` | N11 |
 | 1 c | Et krav om dager i et dokument hindrer ikke forespørselen etter punkt 33.6.2 | 38 A, VS-U88 punkt 3 | `Forespoersel` leser bare brev | H1 | N10 |
 | 2 a | Begge kan legge til dokumenter, også i en avsluttet eller stengt sak | 5, 12 A, 24-18b | `steg` for et dokument | H1 | N12, F13, C10 |
-| 2 b | Bare den som har sagt det, kan sende det som brev, så lenge saken ikke er avsluttet eller stengt | 24-17b, 10 A | Ikke i modellen. Hvem som har sagt noe utenfor løsningen, er en opplysning løsningen ikke kontrollerer | – | N2 d, N14, N23 |
+| 2 b | Bare den som har sagt det, kan sende det som brev, så lenge saken ikke er avsluttet eller stengt | 24-17b, 10 A, 59 B, EO-U49 punkt 12 | Ikke i modellen. Hvem som har sagt noe utenfor løsningen, er en opplysning løsningen ikke kontrollerer | – | N2 d, N14, N23 |
 | 2 c | Den siden som la dokumentet til, retter det | OV-U17, OV-U18 | Ikke i modellen. Et dokument endrer ikke utfallet (H1), så rettingen gjør det heller ikke | H1 | N13 d, N27, C10 |
 | 2 d | En ny sak begynner med påberopelsen som brev | 44 A | `gyldig` | `Bevis3.lean` | N24 |
 | 3 a | Brevet kan leses uten dokumentet, og hele skjemaet er fylt ut | 38 A | `Innhold`, `kravetKanSendes`, `svaretKanSendes`. Teksten i brevet er ikke i modellen | H6 | N2, N3, C1 |
@@ -80,7 +80,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 20 c | Varslene kan brukes med datoene de har | 59 B, punkt 10 | `Sted` | H11 | N7, N48 c |
 | 20 d | Forespørselen etter punkt 33.6.2 følger varselet til den nye saken, med svaret på den, eller med datoen den ble mottatt | 59 B | **Må kontrolleres i modellen**. Prøvd i vurderingen (`Arv.lean`) | – | N49 |
 | 20 e | Byggherren kan sende en endringsordre uten å ta med den avsluttede saken, også om svikt | 59 B, med oppdragsgivers ord om endringsordren, OV-U146 punkt 3 | Ikke i modellen, som har én sak | – | N48 b |
-| 20 f | Et krav som er trukket for seg, kan sendes på nytt. Er bare innsigelsen etter V1 godtatt, er saken åpen | 59 B, OV-U144 punkt 3, HF-U35 punkt 10 | **Må kontrolleres i modellen** for det siste (SU-34 og GP-27a) | – | – |
+| 20 f | Et krav som er trukket for seg, kan sendes på nytt. Er innsigelsen etter V1 godtatt, og forholdet ellers godkjent, er saken åpen | 59 B, OV-U144 punkt 3, HF-U35 punkt 10 | **Må kontrolleres i modellen** for det siste (SU-34 og GP-27a) | – | – |
 
 ## Tabellen over varslene
 
@@ -94,8 +94,8 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V6 | 34.1.3 | Punkt 34.1.3, 11 A, OV-U89 punkt 8 | `Punkt.p34_1_3`, `begrensningenSies`, `Oppgjoer.utenPaaloepte` | H8 | N8, F25, F74 |
 | V7 | 34.3.3 | Punkt 34.3.3, VS-U134 | `Punkt.p34_3_3`, `innsigelsenPasser` | H8 | F24, F28, C5 |
 | V8 | 34.4 | Punkt 34.4, 24-3, 24-10f | `Punkt.p34_4`. Merknaden er ikke i modellen, for den endrer ikke utfallet | – | F36, N28 b |
-| V4 og V3 a | Dagene i svaret på forespørselen er vernet, også i et senere krav som viser til det, men ikke nye dager | Punkt 33.6.2 fjerde ledd, R12 | `vern`, `erVernet`, `tallKanStemme` | `vernet_oppstaar`, `vernet_varer`, `vernet_gjelder`, `vernet_sperrer`, `svaret_kan_ikke_rammes`, `vernet_foelger_dagene` | C3, C4, N41 b |
-| V4 og V3 b | Vernet faller bare bort for dagene som bygger på det varselet forespørselen gjelder, og bare når det var de dagene som ble krevd før. Det gjelder for hver frist, også mot senere krav, til datoen er rettet | VS-U88 punkt 6, 57 A, 60 A | `krevdeFoer`. **R:** Sier kravet det for én frist, faller vernet bort for hele kravet (valg V14 i modellen). **Må kontrolleres i modellen:** Et senere krav som ikke nevner det, og dager som bygger på et annet varsel | `uten_vern` | N23 b, F35, N46, N50 |
+| V4 og V3 a | Dagene i svaret på forespørselen som bygger på varselet den gjelder, er vernet, også i et senere krav som viser til det, men ikke nye dager | Punkt 33.6.2 fjerde ledd, R12 | `vern`, `erVernet`, `tallKanStemme` | `vernet_oppstaar`, `vernet_varer`, `vernet_gjelder`, `vernet_sperrer`, `svaret_kan_ikke_rammes`, `vernet_foelger_dagene` | C3, C4, N41 b |
+| V4 og V3 b | Vernet faller bare bort for dagene som bygger på det varselet forespørselen gjelder, og bare når det var de dagene som ble krevd før. Det gjelder for hver frist, også mot senere krav, til datoen er rettet. Totalentreprenøren sier hvilket varsel de tidligere dagene bygde på, bare i et krav som svarer på en forespørsel | VS-U88 punkt 6, 57 A, 60 A | `krevdeFoer`. **R:** Sier kravet det for én frist, faller vernet bort for hele kravet (valg V14 i modellen). **Må kontrolleres i modellen:** Et senere krav som ikke nevner det, og dager som bygger på et annet varsel | `uten_vern` | N23 b, F35, N46, N50 |
 | V4 og V3 c | At begrunnelsen ikke er et svar, vises uten en følge | VS-U95 | Ikke i modellen. Standpunktet endrer ikke utfallet | – | F70 |
 | Forespørselen i V4 a | Den gjelder ett varsel etter punkt 33.4. Byggherren kan sende én for hvert varsel, og innsigelsen og vernet gjelder dagene som bygger på det | 58, VS-U149, VS-U88 punkt 3, 6 og 7 | `Forespoersel`. **Må kontrolleres i modellen** | – | N47, C4 |
 | Forespørselen i V4 b | Totalentreprenøren sier hvor mange av dagene som bygger på varselet når kravet svarer på en forespørsel, og ellers ikke | Arbeidsvalg, som oppdragsgiver ikke har sett | **Må kontrolleres i modellen** | – | N47 e |

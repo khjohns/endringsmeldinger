@@ -55,7 +55,8 @@
 <text x="38" y="1084" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">33.6.2</text>
 <text x="222" y="1053" font-size="25" fill="#16202c" text-anchor="start">forespørselen</text>
 <text x="222" y="1084" font-size="25" fill="#16202c" text-anchor="start">er mottatt</text>
-<text x="426" y="1053" font-size="25" fill="#16202c" text-anchor="start">hele fristkravet tapes</text>
+<text x="426" y="1053" font-size="25" fill="#16202c" text-anchor="start">dagene for varselet</text>
+<text x="426" y="1084" font-size="25" fill="#16202c" text-anchor="start">tapes</text>
 <rect x="24" y="1114" width="672" height="124" rx="8" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
 <text x="38" y="1147" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">Dagene,</text>
 <text x="38" y="1178" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">33.6.1</text>
