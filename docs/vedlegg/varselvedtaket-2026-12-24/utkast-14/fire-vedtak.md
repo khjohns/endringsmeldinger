@@ -10,7 +10,7 @@
 - *Utfallet* er det løsningen viser for hver ting. *En frist* er overtakelsen eller en delfrist.
 - *Påberopelsen* er at totalentreprenøren sier at et forhold gir rett til vederlag eller frist.
 - *En forutsetning* er noe som må stemme for at et beløp skal gjelde: at forholdet gir rett til vederlag eller frist, at varselet kom i tide, eller at fremdriften ble hindret (punkt 33.1 i NS 8407).
-- *En innsigelse* er at byggherren sier at et varsel kom for sent, mangler eller ikke har riktig form, eller at fremdriften ikke ble hindret. Byggherren *frafaller* den også ved å si at varselet kom i tide, eller at fremdriften ble hindret.
+- *En innsigelse* er at byggherren sier at et varsel kom for sent, mangler eller ikke har riktig form, eller at fremdriften ikke ble hindret. Byggherren *frafaller* den også ved å si at det varselet kom i tide, eller at fremdriften ble hindret.
 
 Vedleggene er en del av brevet eller dokumentet. **Det som står om kravposter og beløp, gjelder på samme måte for frister og dager.**
 
@@ -39,12 +39,12 @@ Vedleggene er en del av brevet eller dokumentet. **Det som står om kravposter o
 
 7. **Hver part registrerer det de selv har sagt,** også når den andre parten har skrevet møtereferatet. Et dokument om det den andre parten har sagt, er bare dokumentasjon. Det er også byggherrens svar til det er godkjent etter fullmakten (OV-U123 punkt 6). Gjelder et dokument flere saker, registreres det i hver av dem, og parten fordeler selv beløpet eller dagene i et brev i hver sak. Før det kan den andre parten ikke svare på det eller godta det.
 
-8. **Dokumentet får et merke ved utfallet.** Merket sier hva det gjelder, hva parten sa, og når. Det følger med til summen, sakslisten og skjemaet for endringsordren. Registrerte varsler og dokumentasjon får ikke merket, og heller ikke en innsigelse som alt er med i utfallet. Verken løsningen eller brevene sier at noe ikke er varslet, besvart eller trukket når et registrert dokument sier noe annet.
+8. **Dokumentet får et merke ved utfallet.** Merket sier hva det gjelder, hva parten sa, og når. Det følger med til summen, sakslisten og skjemaet for endringsordren. Registrerte varsler og dokumentasjon får ikke merket, og heller ikke en innsigelse som alt er med i utfallet. Verken løsningen eller brevene sier at noe ikke er varslet, besvart eller trukket når et registrert dokument sier noe annet, heller ikke når kravposten er ubesvart etter punkt 6.
 
 9. **Parten som har standpunktet, avgjør om det står.** Løsningen spør dem med en gang. De kan holde fast ved det eller frafalle det i et kort brev. Svarer de «ikke nå», kommer spørsmålet igjen neste gang de sender noe.
    Merket er borte når parten har sendt et brev om det samme, uansett hva brevet sier. Et brev fra før dokumentet ble registrert, teller bare når det er sendt en senere dag enn dokumentet.
 
-10. **Den andre parten trenger ikke vente.** De kan svare på det registrerte standpunktet eller godta det i et brev, så lenge parten som har det, ikke har sendt et brev om det samme den samme dagen eller senere. Da går både standpunktet og svaret inn i utfallet, og merket for det standpunktet er borte. Å bare vise til dokumentet er ikke et svar. En registrert godtakelse må totalentreprenøren selv sende.
+10. **Den andre parten trenger ikke vente.** De kan svare på det registrerte standpunktet eller godta det i et brev, så lenge parten som har det, ikke har sendt et brev om det samme den samme dagen eller senere. Da går både standpunktet og svaret inn i utfallet, og merket for det standpunktet er borte. Godtar totalentreprenøren bare et beløp, har en innsigelse i det samme dokumentet fortsatt merket. Å bare vise til dokumentet er ikke et svar. En registrert godtakelse må totalentreprenøren selv sende.
     Har byggherren registrert flere svar, kan totalentreprenøren godta hvilket som helst av dem. Om svarene hang sammen, avgjør partene.
 
 11. **Brevet viser til dokumentet og datoen, og har sin egen dato.** Hvilken av datoene som gjelder, avgjør partene.
@@ -60,7 +60,7 @@ Vedleggene er en del av brevet eller dokumentet. **Det som står om kravposter o
     - De kan trekke en kravpost, hele kravet på vederlag eller frist, eller påberopelsen. Trekkes påberopelsen, er alle kravene i saken trukket. Når de godtar et avslag på forholdet, sier de hvilke krav de trekker.
     - De tar opp et krav igjen ved å kreve det på nytt eller godta det siste svaret. Til da vises et svar på det trukne kravet uten å endre utfallet.
     - Byggherren kan ta et registrert trekk eller krav inn i utfallet etter punkt 10. Et registrert krav fra en tidligere dag enn trekket får likevel ikke merket.
-    - Varslene er ikke trukket. Å trekke en kravpost er ikke i seg selv et avkall. Sperrene i KA-U51 punkt 7 og 8 og EO-U59 punkt 6 står.
+    - Varslene er ikke trukket. Å trekke en kravpost er ikke i seg selv et avkall. De kan ikke trekke påberopelsen når byggherren har godkjent pålegget som en endring (KA-U51 punkt 7). Sperrene i KA-U51 punkt 8 og EO-U59 punkt 6 står også.
 
 14. **Saken er avsluttet når påberopelsen er trukket, eller når totalentreprenøren har godtatt avslaget på forholdet og alle kravene er trukket.** Er påberopelsen trukket, åpnes saken bare når forholdet er påberopt på nytt, og da må også kravene sendes på nytt. Ellers åpnes den når et krav igjen er med i utfallet, eller når byggherren godkjenner forholdet eller frafaller pålegget.
 
@@ -80,17 +80,17 @@ Vedleggene er en del av brevet eller dokumentet. **Det som står om kravposter o
     - Byggherren kan si at en kravpost bygger på noe annet enn det varselet gjelder. Da mangler varselet for den.
     - En innsigelse mot et annet varsel, eller etter et frafall, har sin egen dato. Brevet viser begge datoene.
 
-20. **Med en innsigelse har svaret to beløp:** ett hvis den fører fram, og ett hvis den ikke gjør det. Er det flere innsigelser, sier byggherren hva hvert beløp forutsetter. Det første beløpet er 0 kr, uten at byggherren oppgir det, når hele kravet er tapt etter tabellen, og når innsigelsen er at fremdriften ikke ble hindret.
+20. **Med en innsigelse har svaret på kravposten to beløp:** ett hvis den fører fram, og ett hvis den ikke gjør det. Er det flere innsigelser, sier byggherren hva hvert beløp forutsetter. Det første beløpet er 0 kr, uten at byggherren oppgir det, når hele kravet er tapt etter tabellen, og når innsigelsen er at fremdriften ikke ble hindret.
     Innsigelsen om fremdriften er en del av svaret på kravet og gjelder alle fristene i det. Ble bare én av fristene ikke hindret, avslår byggherren dagene for den.
     *Eksempel:* Totalentreprenøren krever 14 dager. Byggherren sier 0 dager hvis varselet om forholdet (33.4) kom for sent eller fremdriften ikke ble hindret, 6 hvis bare dagene (33.6.1) kom for sent, og ellers 14.
 
-21. **Byggherren kan frafalle en innsigelse i et kort brev, og da gjelder det de har svart hvis den ikke fører fram, og en godtakelse av det står.**
+21. **Byggherren kan frafalle en innsigelse i et kort brev, og da gjelder svaret for det tilfellet at den ikke fører fram, og en godtakelse av det svaret står.**
 
 22. **Totalentreprenøren kan godta innsigelsen.** Da gjelder beløpet hvis den fører fram. Er det 0 kr etter punkt 20, er det sammenfall. Ellers må de også godta beløpet. Å godta et beløp er ikke å godta innsigelsen. En kravpost de krever senere, er ubesvart, med innsigelsen godtatt.
 
 23. **Løsningen spør byggherren om hvert varsel før svaret på kravet sendes.** Den spør igjen når totalentreprenøren har rettet datoen, vist til et annet varsel eller påberopt forholdet på nytt. Har byggherren aldri gjort innsigelse mot varselet, sier brevet ikke at det kom i tide, og løsningen viser bare at det ikke er noen innsigelse.
     - *Er kravposten ubesvart eller ikke krevd ennå,* kan byggherren svare bare på varselet. Brevet sier da at de ikke har tatt stilling til kravet, og det er fortsatt ubesvart.
-    - *Er kravposten besvart,* sender byggherren en ny innsigelse i et nytt svar på kravposten, med beløpene. Slik svarer de også på et varsel kravposten skal bytte til, uansett om det kom i tide.
+    - *Er kravposten besvart,* sender byggherren en ny innsigelse i et nytt svar på kravposten, med beløpene. Slik svarer de også på et varsel kravposten eller påberopelsen skal bytte til, uansett om det kom i tide.
 
 24. **Den som mener at et varsel eller et svar kom for sent, må si fra skriftlig og uten ugrunnet opphold.** Ellers regnes det som gitt i tide (punkt 5 i NS 8407). Mener totalentreprenøren at byggherren svarte for sent, sier de det i et innlegg, også når svaret bare er registrert. Løsningen leser ikke innlegget.
 
@@ -102,10 +102,10 @@ Tabellen er en del av vedtaket. Løsningen leser bare totalentreprenørens varsl
 
 | ID | Varselet etter | Varselet gjelder | Fristen regnes fra | Må byggherren svare? | Følgen når varselet mangler eller kom for sent |
 | --- | --- | --- | --- | --- | --- |
-| V1 | **32.2** Endring | Et pålegg som ikke er gitt som endringsordre, også fra offentlig myndighet, og andre endringer som skal varsles etter 32.2 (GR-U11) | Pålegget er mottatt, eller totalentreprenøren ble klar over forholdet | Ja, ellers regnes pålegget som en endring (32.3) | Retten til å påberope pålegget som en endring er tapt. Alle kravene i saken er tapt |
+| V1 | **32.2** Endring | Et pålegg som ikke er gitt som endringsordre, også fra offentlig myndighet, og andre endringer som skal varsles etter 32.2, for eksempel nye lover og gebyrer (GR-U11) | Pålegget er mottatt, eller totalentreprenøren ble klar over forholdet | Ja, ellers regnes pålegget som en endring (32.3) | Retten til å påberope pålegget som en endring er tapt. Alle kravene i saken er tapt |
 | V2 | **33.4** Frist (gjelder begge partene) | Forholdet som hindrer fremdriften. Et nytt hinder fra det samme forholdet trenger ikke et nytt varsel | Kontrakten sier det ikke | Nei, først når dagene er krevd | Hele kravet på fristforlengelse er tapt |
 | V3 | **33.6.1** Antall dager (gjelder begge partene) | Dagene i kravet, med begrunnelse. Hver versjon er et nytt varsel med sitt eget svar, også når dagene er de samme | Dagene kan beregnes | Ja, når dagene er begrunnet. Ellers er innvendingene mot kravet tapt (33.7) | Begrenset til dagene den andre måtte forstå |
-| V4 | **33.6.2** Svar på forespørselen | Dagene, med begrunnelse, eller hvorfor de ikke kan beregnes ennå. Bare det første svaret på byggherrens forespørsel er varselet, også for nye versjoner av kravet | Forespørselen er mottatt | Ja, når svaret har begrunnede dager. For de dagene kan byggherren ikke gjøre innsigelse etter 33.6.1. Øker totalentreprenøren dagene senere, sier byggherren hvilke dager innsigelsen gjelder. Har svaret ikke dager, gjelder 33.6.1 | Hele kravet på fristforlengelse er tapt. At begrunnelsen ikke er et svar, vises bare (VS-U95) |
+| V4 | **33.6.2** Svar på forespørselen | Dagene, med begrunnelse, eller hvorfor de ikke kan beregnes ennå. Bare det første svaret på byggherrens forespørsel er varselet, også for nye versjoner av kravet | Forespørselen er mottatt | Ja, når svaret har begrunnede dager. For de dagene kan byggherren ikke gjøre innsigelse etter 33.6.1 (unntaket: VS-U88 punkt 6). Øker totalentreprenøren dagene senere, sier byggherren hvilke dager innsigelsen etter 33.6.1 gjelder. Har svaret ikke dager, gjelder 33.6.1. Sier byggherren at begrunnelsen ikke er et svar, vises det bare, og er ikke en innsigelse (VS-U95) | Hele kravet på fristforlengelse er tapt |
 | V5 | **34.1.2** Vederlag | Forsinkelse, svikt og andre forhold byggherren har risikoen for, men ikke en endring. Kravet kan også bygge på et varsel etter 34.1.3, 34.3.3 eller 34.4 | Totalentreprenøren ble eller burde blitt klar over forholdet | Nei | Hele kravet på vederlagsjustering er tapt |
 | V6 | **34.1.3** Særskilte utgifter | Én type utgifter: rigg og drift, også kapitalytelser, eller nedsatt produktivitet og forstyrrelser. Må varsles særskilt, også ved en endring. Nye utgifter fra det samme forholdet kan varsles for seg | Totalentreprenøren ble eller burde blitt klar over at utgiftene ville komme | Nei | Begrenset: Retten til å kreve påløpte utgifter er tapt |
 | V7 | **34.3.3** Justert enhetspris (gjelder begge partene) | Én grunn til justeringen. Er kravet selv varselet, oppgir det grunnen | Grunnlaget for justering foreligger | Ja, også når varselet ikke har en pris. Ellers er innvendingene mot kravet tapt. Et svar bare på varselet er nok. Det sier om prisen skal justeres, og godkjenner ikke en pris | Begrenset til justeringen den andre måtte forstå |
