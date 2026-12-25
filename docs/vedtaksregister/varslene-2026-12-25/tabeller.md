@@ -87,9 +87,11 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 
 **Hva som gjelder:** *aⱼ* for den første innsigelsen som fører fram, og ellers *b*. Løsningen avgjør ikke hvilken det er.
 
-**Hva sammenfallet er når totalentreprenøren godtar:** det første tallet i svaret. Det er *a₁*, og *b* når det verken er en innsigelse eller en påstand om at fremdriften ikke ble hindret.
+**Hva sammenfallet er når totalentreprenøren godtar:** det første leddet i svaret. Det er *a₁*, og *b* når det verken er en innsigelse, en påstand om at fremdriften ikke ble hindret, eller en annen oppgjørsform.
 
 **Fremdriften ble ikke hindret (33.1):** Det er ikke en innsigelse mot et varsel, men det står som et ledd med *a = 0* mellom V4 og V3, også når byggherren ikke har noen innsigelse. Svaret stemmer da ikke med kravet, så det blir først sammenfall når totalentreprenøren godtar.
+
+**En annen oppgjørsform (OV-U115 punkt 23):** Mener byggherren at en kravpost med justerte enhetspriser skal gjøres opp som regningsarbeid, står det som et ledd foran V7. Leddet er oppgjørsformen, uten et beløp, og er ikke med i kontrollen. Se RS-31.
 
 **Justerte enhetspriser:** *b* er at enhetsprisene justeres, uten et beløp. *K* er i høyden et anslag, som er en opplysning og ikke et krav. Kontrollen gjelder da bare *a*-ene mot hverandre.
 

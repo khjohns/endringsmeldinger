@@ -5022,10 +5022,11 @@ svar = '''
 Oppdragsgiver 25.12, ordrett: «forsering hindrer ikke trekk» ([8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630)). Det er A.'''
 forhold = [
     { art = "endrer", vedtak = "ka-u51" },
+    { art = "endrer", vedtak = "hf-u35" },
     { art = "bygger på", vedtak = "vs-u146" },
 ]
 folge = '''
-«49 B» er punkt 19 i VS-U146. Endrer KA-U51 punkt 9: Leddet om forseringssaken gjelder ikke trekket av påberopelsen. **Lest ut av spørsmålet, og ikke oppdragsgivers ord:** Leddet gjelder fortsatt når bare fristkravet trekkes, for spørsmålet gjaldt påberopelsen. FO-U10 punkt 9 står: Er fristkravet avslått, kan totalentreprenøren ikke godta avslaget så lenge en forseringssak viser til det. Følge i OV-U144 sier at de to sperrene i KA-U51 punkt 8 og 9 står. For trekket av påberopelsen gjør de ikke lenger det (KA-U94 for punkt 8).'''
+«49 B» er punkt 19 i VS-U146. Endrer KA-U51 punkt 9: Leddet om forseringssaken gjelder ikke trekket av påberopelsen. Endrer HF-U35 punkt 3 på samme måte. **Lest ut av spørsmålet, og ikke oppdragsgivers ord:** Leddet gjelder fortsatt når bare fristkravet trekkes, for spørsmålet gjaldt påberopelsen. FO-U10 punkt 9 står: Er fristkravet avslått, kan totalentreprenøren ikke godta avslaget så lenge en forseringssak viser til det. Følge i OV-U144 sier at de to sperrene i KA-U51 punkt 8 og 9 står. For trekket av påberopelsen gjør de ikke lenger det (KA-U94 for punkt 8).'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -13804,6 +13805,7 @@ Tallene i «Grunnen» er punktene over, og «V» er raden i tabellen over varsle
 | EO-U49 | 13, 43–50, 64 og designdelen | Leddene om en endringsordre registrert som svar faller. Av de to måtene i punkt 43 står bare registreringen som endringsordre | 7 |
 | EO-U49 | 14 | Faller. En godkjenning av forholdet sperrer ikke trekket av påberopelsen | 19 |
 | EO-U49 | 68, siste setning | Gjelder bare når dokumentet med kravet brukes som varsel | 1 og 9 |
+| EO-U49 | Designdelen, om at den nye KOE-en ikke viser varslene fra den lukkede saken | Faller. Totalentreprenøren kan vise til dem | 10 |
 | EO-U51 | Første setning | Faller. Byggherren svarer fra løsningen og viser til endringsordren | 7 |
 | EO-U76 | 2 | Faller. En godtakelse i et dokument endrer ikke utfallet | 1 |
 | GR-U16, KA-U18 og KA-U37 | Leddene om et krav, et svar eller en begrunnelse som registreres | Faller | 1 |
@@ -13826,7 +13828,7 @@ Tallene i «Grunnen» er punktene over, og «V» er raden i tabellen over varsle
 | KA-U88 | 10, 11 og 13 | Har totalentreprenøren godtatt et svar på det samme kravet før, må de godta det nye, også når det godkjenner hele kravet. En innsigelse svaret ikke nevner, hindrer ikke sammenfall | 12 |
 | KA-U88 | Designdelen, om 0 kr | Gjelder bare når følgen er at kravet er tapt, og ikke V6 og V7 | 15 |
 | LV-U78 | – | Innsigelsen etter punkt 34.1.2 står foran postene bare når den gjelder alle | 15 |
-| LV-U85 | 7, om at hver innsigelse i fristen gjelder hele kravet | Innsigelsen gjelder fristene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem | 15 |
+| LV-U85 | 7, og andre setning i beslutningsdelen | Innsigelsen gjelder fristene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Dagene for en frist uten en innsigelse kan være upåvirket etter punkt 5, og setningen om at slike saker ikke leses, faller | 15 |
 | LV-U85 | 12, siste setning | Faller | 7 |
 | LV-U118 | – | «Sier brevet ikke noe om standpunktet, står det» gjelder ikke innsigelsen. En innsigelse fra et tidligere brev som ikke står i det nye svaret, er frafalt | 12 |
 | LV-U119 | – | Står for påberopelsen. Et nytt svar har sin egen dato, og brevet sier også når innsigelsen først ble gitt | 13 |
@@ -19960,7 +19962,7 @@ forhold = [
     { art = "endrer", vedtak = "vs-u136" },
 ]
 folge = '''
-Teksten står under tabellen, i [Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen](#samlevedtak-dokumentene-og-varslene). «Vedtak 1» der er denne posten. **Reglene i postene OV-U150 og VS-U146 samler, gjelder ikke lenger ved siden av teksten.** Postene er samlet og ikke opphevet i registeret fordi koden, bevis-sakene og brukerforløpene viser til dem. Forholdet blir «opphever» når henvisningene er skrevet om (#3498), som bestilt for VS-U137 i #3294. Hva som endres i vedtakene som blir stående, står under «Endret innhold i vedtakene som blir stående» i samme tekst. **Uten noe å gjelde for** er punkt 4 i OV-U144 og punkt 1 i OV-U146, om en godtakelse eller et trekk som legges til, OV-U142 om en sak uten kode, siste setning i OV-U132, det MM-U70 sier om et vederlagskrav som er lagt til, og merknaden i GR-U46 om en endringsordre registrert som svar. Kode som bygger på de gamle reglene, skrives om i #3498.'''
+Teksten står under tabellen, i [Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen](#samlevedtak-dokumentene-og-varslene). «Vedtak 1» der er denne posten. **Reglene i postene OV-U150 og VS-U146 samler, gjelder ikke lenger ved siden av teksten.** Postene er samlet og ikke opphevet i registeret fordi koden, bevis-sakene og brukerforløpene viser til dem. Forholdet blir «opphever» når henvisningene er skrevet om (#3498), som bestilt for VS-U137 i #3294. Hva som endres i vedtakene som blir stående, står under «Endret innhold i vedtakene som blir stående» i samme tekst. **Uten noe å gjelde for** er punkt 4 i OV-U144 og punkt 1 i OV-U146, om en godtakelse eller et trekk som legges til, siste setning i OV-U132, det MM-U70 sier om et vederlagskrav som er lagt til, og merknaden i GR-U46 om en endringsordre registrert som svar. OV-U142 står og snevrer inn punkt 2 for en sak uten kode, for en sak kan fortsatt opprettes fra en topic (KT-U12 punkt 4). Kode som bygger på de gamle reglene, skrives om i #3498.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"
