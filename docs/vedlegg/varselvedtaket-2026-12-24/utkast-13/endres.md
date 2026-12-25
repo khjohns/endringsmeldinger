@@ -1,0 +1,222 @@
+# Svar og vedtak som endres av utkast 13
+
+25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). Arbeidsdokument, ikke et vedtak. Tallene i kolonnene for utkast 13 viser til punktene i [teksten](to-vedtak.md), som er de samme i begge utgavene, og «V» viser til raden i tabellen.
+
+**Slik er lista laget:** Et skript søkte i de 378 gjeldende postene etter ord om registrerte dokumenter og fikk treff i 197, 142 av dem i regelteksten. En subagent leste avsnittene med treff mot den nye hovedregelen, og OV-U123 og MM-U59 i sin helhet. Resten bygger på [lista for utkast 12](../utkast-12/endres.md), der 164 poster ble lest. **Lista er lest, ikke kjørt, og den er ikke kontrollert av en annen.** «?» betyr at det er usikkert, eller at utkastet ikke svarer. 55 poster med treff bare i spørsmålet eller følgen er ikke lest systematisk.
+
+**De største endringene:** OV-U80 er samlet i MM-U59 og OV-U123, og virkningen den ga et registrert svar, krav eller varsel, faller bort. OV-U123 punkt 3, 5 og 7 snus, og punkt 14–17 faller i hovedsak bort. Reglene for en endringsordre registrert som svar (EO-U49 punkt 43–50) faller bort, fordi den registreres i skjemaet for ny endringsordre.
+
+## Svar fra oppdragsgiver
+
+| Svaret | Det som endres | Utkast 13 |
+| --- | --- | --- |
+| [8025553244](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8025553244) punkt 5 | Byggherren svarer for P2 i et brev, ikke i skjemaet | 19 |
+| [8027588687](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687) 2a | Å bekrefte innsigelsen i skjemaet er ikke et standpunkt. Den må stå i et brev | 1, 8 |
+| [8027588687](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687) 2b | Et registrert frafall gjelder ikke fra dagen det ble sagt. Det får merket | 3, 7, 8 |
+| [8027588687](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687) 4, med B i [8028274470](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470) | Enigheten regnes ikke på nytt når et eldre brev registreres | 3 |
+| [8036089075](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8036089075) valg 2 og 4 | «Avklart» og «avtalt» er erstattet av sammenfall uten forutsetninger | 11 |
+| [8036089075](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8036089075) valg 3 | En registrert innsigelse åpner ikke kravet av seg selv. Det gjør byggherrens nye svar, eller at totalentreprenøren godtar innsigelsen i et brev | 3, 8, 23 |
+| [8037954883](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8037954883) | En registrert godtakelse av avslaget tar ikke kravene bort. At bare totalentreprenøren kan ta opp et trukket krav, står | 3, 13 |
+| [8043351818](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8043351818) og bildet på tvers | Et eldre brev gjelder ikke fra dagen det ble sendt | 3 |
+| [8047259101](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8047259101) | «Ikke avklart» samme dag utgår. Registrerte dokumenter er ikke med i utfallet | 3, 4 |
+| [8049937908](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8049937908) punkt 3 | Merket står etter «ikke nå», men er borte når parten har sendt et brev om det samme. For en innsigelse betyr det at brevet må gjelde varselet | 8, 9 |
+| [8049952802](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8049952802) regel 2–5 | Et registrert dokument går aldri inn av seg selv, og dokumentene sorteres ikke før det første brevet (svar 23 A og 24 A) | 3 |
+| [8049952802](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8049952802) regel 8 | Å bare vise til dokumentet endrer ikke utfallet. Å svare på det eller godta det gjør det ([8061262138](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061262138)) | 8 |
+| Svar 2 A og 9 A, og svar 13 | Klokkeslettet avgjør ikke lenger utfallet, bare om et dokument fra samme dag får merket. At det alltid oppgis (22 A), står | Ordene, 9 |
+| Svar 4 (rettet dato) | Rettingen trenger ikke eget merke. Utfallet bygger på brevet | 3, 9 |
+| Svar 5 (krav i en avsluttet sak) | Et registrert krav fra før totalentreprenøren trakk kravet, får ikke merket ([8061119462](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061119462) punkt 2). Saken er fortsatt avsluttet, som svaret sa | 13, 14 |
+| T7 i [8060780872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8060780872) | Et registrert svar på en erstattet versjon får merket | 7, 9 |
+
+## Varselposter som oppheves, med en regel som endres
+
+De 38 varselpostene og de 51 eldre postene som bare er samlet i dem, står i [føringen, del 2](https://github.com/khjohns/endringsmeldinger/blob/6d9c637/docs/vedlegg/varselvedtaket-2026-12-24/foeringen.md#2-postene).
+
+| Post | Regelen i dag | Utkast 13 |
+| --- | --- | --- |
+| VS-U98, med VS-U100 og VS-U101 | Et varsel etter 34.1.3, 34.3.3 eller 34.4 er av seg selv også et varsel etter 34.1.2 | Totalentreprenøren sier det i kravet: 17 og V5 |
+| VS-U111 og VS-U112 | Rekkefølgen for en eldre innsigelse, og samme dag | Utgår: 3. Den nye innsigelsen har sin egen dato: 10, 19 |
+| VS-U119 | «Svaret sier ikke noe om varselet» | Står som regel: 21, 23 |
+| VS-U131 og MM-U64 | Innsigelsen følger med til et eldre krav som blir varselet | Den følger varselet. Til byggherren har svart, er utfallet uendret: 18, 19 |
+| VS-U132 | Særregel for 34.3.3 og 34.4, og kravposter fra et tidligere krav | 13 og 19 |
+| VS-U134 og VS-U135 | Et varsel gjelder én grunn | Står som regel, for alle bestemmelsene: 16, 17 |
+| VS-U137 | «Det siste» etter dagen, og bekreftelsen i skjemaet | 1, 3, 19, 21 og 23 |
+| VS-U139 | Det eldre varselet brukes «i neste versjon» | Et kort brev er nok: 18 |
+| VS-U96 punkt 33 og 38, og VS-U138 | Byggherren svarer bare på varselet til kravet er besvart, og så i et nytt svar | Står som regel: 23 |
+| VS-U140 | Det første svaret på forespørselen er varselet | Står som regel: V4 |
+| OV-U148 | Varslene er trukket sammen med påberopelsen | De kan brukes igjen: 13 |
+
+## OV-U123, punkt for punkt
+
+| Post | Punktet | Regelen i dag | Det som endres, og punktet i utkast 13 | Sikker / ? |
+| --- | --- | --- | --- | --- |
+| OV-U123 | 1 | Begge kan legge til det som er sendt utenfor, også det motparten har sendt | Står. Det motparten har sagt, er bare dokumentasjon (punkt 6). Tilføyelse: også noe sagt i et møte kan registreres (Ordene) | Sikker |
+| OV-U123 | 2 | Den som legger til, sier hva det er. Bare avsenderen kan velge noe annet enn dokumentasjon | Kjernen står (punkt 6). Endres: det avgjørende er hvem som har sagt det, ikke hvem som sendte dokumentet. Begge kan registrere det samme referatet, hver med sitt standpunkt. Typene får også godtakelse og trekk (Ordene) | Sikker |
+| OV-U123 | 3 | Varsel, krav, svar, endringsordre som svar og aksept får virkning når avsenderen legger dem til. Annet er dokumentasjon | **Snus.** Ingen av dem endrer utfallet. De får et merke, og et brev fra en av partene må til (punkt 3, 7, 8). Unntaket er endringsordren i skjemaet for ny endringsordre (punkt 15). Også trekk, frafall og innsigelse kan registreres | Sikker |
+| OV-U123 | 4 | Dokumentasjon gir ingen virkning. Virkningen bygger på partens strukturerte opplysninger. Forespørselen etter 33.6.2 og påberopelsen av sent svar på den føres utenfor | Første ledd står (punkt 6, 7). Setningen om at opplysningene i skjemaet gir virkning, endres (punkt 3). Innsigelsen mot svaret på forespørselen har en egen rad (V4) og sies i et brev (punkt 19, 23) | Første del sikker, 33.6.2 ? |
+| OV-U123 | 5 | Et krav eller svar som legges til med utfylt skjema, har samme virkning som et fra løsningen, med datoen det ble sendt | **Snus** (punkt 3, 7). At dokumentet går foran skjemaet, og at løsningen ikke lager brevtekst, kan stå. Kravet om alle de påkrevde feltene bør vurderes: utkastet krever datoen, klokkeslettet, hva det er, og hvilken kravpost eller frist det gjelder | Sikker. Feltene ? |
+| OV-U123 | 6 | Et svar som legges til, går gjennom godkjenningen etter fullmakten og er dokumentasjon til det er godkjent | Står etter [8061262138](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061262138): Totalentreprenøren kan godta et registrert svar (punkt 8), så det må være godkjent først. At løsningen ikke tolker et forbehold, står (punkt 2) | Sikker |
+| OV-U123 | 7 | Byggherren bekrefter ikke et svar gitt utenfor i et brev, men legger det til som svar | **Snus.** Svaret kommer med i utfallet nettopp ved et brev om det (punkt 3, 8, 10). Siste setning gjelder alt ikke, etter GR-U47 | Sikker |
+| OV-U123 | 8 | Byggherrens egen endringsordre er et valg i svaret | Endres. Endringsordren på papir registreres i skjemaet for ny endringsordre (punkt 15) | Sikker |
+| OV-U123 | 9 | Løsningen kontrollerer ikke dokumentet, sendemåten eller formen | Står (punkt 2) | Sikker |
+| OV-U123 | 10 | Et valg godtas bare der den samme handlingen fra løsningen ville vært godtatt. I en sak som ikke er forstått, bare dokumentasjon | Vilkåret trengs ikke når registreringen ikke endrer utfallet. Også i en stengt sak kan dokumentet registreres og vises med datoen (punkt 15). Delvis endret alt av OV-U143 | Første del sikker, saken som ikke er forstått ? |
+| OV-U123 | 11 | Datoen avsenderen oppgir, er datoen for utsagnet i løsningen | Datoen vises, men utfallet følger brevet, som har sin egen dato (punkt 10). Klokkeslettet kommer til (Ordene). At begge datoene vises, og at løsningen ikke avgjør hvilken som er riktig, står (punkt 2) | Sikker |
+| OV-U123 | 12 | Datoen for et varsel settes én gang, og et senere krav med en annen dato avvises | At varselet er et eget utsagn med sin dato, står (punkt 16, 18). Avvisningen passer ikke: hver versjon av kravet sier hvilke varsler kravpostene bygger på (punkt 17), og et eldre varsel kan registreres senere (punkt 18) | ? for avvisningen |
+| OV-U123 | 13 | «Før» regnes i hele dager, og samme dag er ikke før | Klokkeslettet avgjør (Ordene, punkt 9) | Sikker |
+| OV-U123 | 14 | Rekkefølgen ting ble lagt til i, avgjør hva som gjelder | Bare brevene avgjør (punkt 3, 4). Når et dokument registreres, har ikke noe å si for utfallet. Datoen avgjør om det får merket (punkt 9) | Sikker |
+| OV-U123 | 15 | Et eldre krav blir ikke gjeldende, men datoen er datoen kravet først ble sendt | Ingen registrerte krav blir gjeldende (punkt 3). Datoen teller bare når totalentreprenøren sier i et brev at kravposten bygger på det registrerte kravet som varsel (punkt 17, 18) | Sikker |
+| OV-U123 | 15a | Særregler for eldre krav og påberopelser (OV-U118–OV-U122) | Faller i hovedsak bort (punkt 3, 17). Se OV-U118, OV-U119 og OV-U121 under | Sikker for 118, ? for de andre |
+| OV-U123 | 16 | Et svar eller en aksept som legges til, gjelder versjonen den hører til, og kan bli gjeldende | Endres. Verken svaret eller godtakelsen er med i utfallet før parten har sendt et brev om det, eller den andre parten har svart på det (punkt 3, 8, 11). At svaret viser til én versjon, står (punkt 4) | Sikker |
+| OV-U123 | 17 | Hva som er gjeldende, avgjøres når det legges til, og en rettet dato endrer det ikke | Faller bort for krav og svar, fordi registreringen aldri avgjør det (punkt 3). En rettet dato kan endre om merket vises (punkt 9) | Sikker. Rettingen og merket ? |
+| OV-U123 | 18 | Et varsel som legges til, er straks premiss for nye svar. Gitte svar står | Endres. Varselet vises med datoen. Kravposten bygger på det når totalentreprenøren sier det i et brev, og et kort brev er nok (punkt 18). At det kan registreres etter svaret, og at svaret står, står | Sikker |
+| OV-U123 | 19 | Varselet kan legges til fra kravskjemaet. Kravet kan oppgi datoen det tidligere ble sendt utenfor, som bare er et premiss | Første ledd står (kravet er selv et brev, punkt 17). Andre ledd endres: det tidligere kravet registreres, og brevet sier at kravposten bygger på det som varsel (punkt 17) | ? for om feltet for datoen skal bort |
+| OV-U123 | 20 | Tidligere sending av fristkravet er et premiss for 33.4, men ikke registrert varsel | Endres. Et registrert krav kan være varselet når brevet sier det (punkt 17) | Sikker |
+| OV-U123 | 21 | Varselet etter 32.2 i ny sak følger VS-U38–VS-U40. Opplysningen om kontraktens krav | Står (punkt 17 og «Kontrakten kan endre radene») | Sikker |
+| OV-U123 | 22 | Varsel etter 34.1.2 og 34.1.3 fra løsningen avvises når kravet er sendt | Nye utgifter kan varsles for seg (V6), og et eldre varsel kan registreres etter kravet (punkt 18). At 34.1.2 ikke gjelder en endring, står (V5) | Sikker for 34.1.3, ? for 34.1.2 |
+| OV-U123 | 23 | Samme side retter registreringen ved å legge til på nytt, uten godkjenning | Står. Kan utvides til alle typer, fordi ingen av dem endrer utfallet. Henvisningene til MM-U55 om dato og kategori må følge MM-U59 | Sikker. Utvidelsen ? |
+| OV-U123 | 24 | Avsenderen kan senere velge hva dokumentet er (OV-U84) | Valget gir merket og spørsmålet, ikke virkning (punkt 7, 8) | Sikker |
+| OV-U123 | Beslutningsdelen, første strek | Valget venter. Avsenderen legger til på nytt | Står, uten virkningen for utfallet | Sikker |
+| OV-U123 | Beslutningsdelen, andre strek (OV-U13) | At et brev er en endringsordre, opplyses bare når det legges til som svar. En senere avklaring avvises | Endres. Den registreres i skjemaet for ny endringsordre (punkt 15), og det følger ingen grense i tid av utkastet | Sikker |
+| OV-U123 | Designdelen | Designdelene i OV-U4, OV-U79, OV-U80, OV-U84, OV-U85, OV-U104, VS-U34 m.fl. står ordrett | OV-U80, OV-U84 og OV-U104 bygger på virkningen og hele dager og må ut eller skrives om. Merket og «ikke nå» kommer til (punkt 7–9) | Sikker for OV-U80 og OV-U104. De andre er ikke lest |
+
+## Andre poster som endres av hovedregelen om registrerte dokumenter
+
+| Post | Punktet | Regelen i dag | Det som endres, og punktet i utkast 13 | Sikker / ? |
+| --- | --- | --- | --- | --- |
+| OV-U143 | Hele | Avsenderens valg registreres med virkning når opplysningene er fullstendige og fullmakten er i orden. «Hva som er gjeldende, avgjøres som i dag» | Virkningen faller bort (punkt 3). At registreringen ikke endrer det som står i saken, blir hovedregelen. Samme e-post i to saker står, men løsningen fordeler ikke beløpet (punkt 6). En godtakelse i dokumentet får merket (punkt 7) | Sikker |
+| OV-U46 | Hele | Byggherren kan bekrefte et tidligere svar i et brev. Avvises når svaret var en endringsordre (registreres etter OV-U6) eller viser til et krav som er dokumentasjon | Blir hovedveien (punkt 3, 8, 10). Endres: avvisningene og henvisningen til OV-U6 faller (punkt 8, 15), og brevet har sin egen dato (punkt 10). Sperren ved forbehold: ? | Sikker. Sperren ? |
+| OV-U99 | 1 | Registreringen med virkning for varsel, krav, svar, endringsordre og aksept er med i første versjon. Det er også endringsordren registrert som svar | Registreringen er med, men uten virkning (punkt 3). Endringsordren går i skjemaet for ny endringsordre (punkt 15) | Sikker |
+| OV-U99 | 2 | Bekreftelsen etter OV-U46 venter | Kan ikke vente. Uten den kan et registrert svar ikke komme med i utfallet, bortsett fra ved et vanlig nytt svar, eller når totalentreprenøren godtar det (punkt 3, 8, 10) | ? Et vanlig svar kan være nok |
+| OV-U99 | 5 | Endringsordre som egen sak venter | Registreringen av endringsordren på papir trenger den (punkt 15) | ? Kan være endret av senere poster |
+| OV-U12 | Hele | En registrert endringsordre må svare på et krav sendt fra løsningen, ellers dokumentasjon | Faller bort. Den registreres ikke som svar (punkt 15) | Sikker |
+| OV-U124 | Hele | Endringsordren lagt til som svar godtas også på et krav som er lagt til | Faller bort, med «samme virkning som et krav eller svar sendt fra løsningen» (punkt 3, 15) | Sikker |
+| OV-U2 | Siste del om endringsordren | En endringsordre som svar på forholdet, registreres som svar i saken | Registreres i skjemaet for ny endringsordre (punkt 15) | Sikker |
+| OV-U118 | Hele | Et eldre krav prøves mot versjonene som var sendt, og kan trekke kravposter | Faller bort. Registreringen er ikke en versjon, og ingen kravpost trekkes uten et brev (punkt 3, 13) | Sikker |
+| OV-U119 | Hele | Kravpostene i et eldre krav får betegnelse, og er med i rekken | Kravposten er ikke med i utfallet (punkt 3). Koblingen til kravposten trengs fortsatt for merket (punkt 7) | ? |
+| OV-U125 | Hele | Betegnelsen «ikke varsel eller krav» avhenger av om varselet eller kravet er lagt til med virkning. Dokumentasjon endrer den ikke | «Med virkning» faller bort. Betegnelsen kan ikke si at noe ikke er varslet når et registrert dokument sier noe annet (punkt 7) | Sikker |
+| OV-U132 | Siste ledd | Når avsenderens registrering har virkning, teller ikke motpartens | «Har virkning» må erstattes (punkt 3). Ellers står den | Sikker |
+| OV-U139 | Hele | En enighet gjort utenfor og lagt til registreres som enighet | Endres. Det er sammenfall først når minst én av partene har sagt det i et brev (punkt 3, 8, 11) | Sikker |
+| OV-U144 | 2 og 4 | Legges aksepten eller trekket til i ettertid, faller alt bort som ikke er sendt en senere dag | En registrert godtakelse eller et registrert trekk tar ikke noe bort. Det gjør et brev (punkt 3, 8, 13, 14) | Sikker |
+| OV-U146 | 1 | Aksepten av avslaget som legges til etter et nytt svar, registreres, og svaret står | Resultatet er likt, men grunnen er punkt 3. Merket er borte bare når totalentreprenøren har sendt et brev om det samme etterpå (punkt 9) | Sikker |
+| OV-U147 | «Åpen når noe står» | Saken er åpen så lenge et krav, en påberopelse eller et varsel står | Et registrert krav åpner ikke en avsluttet sak. Det gjør totalentreprenørens brev, eller byggherrens svar på et krav med merket (punkt 8, 13, 14) | Sikker |
+| OV-U149 | Hele | Et krav lagt til ved en feil kan rettes til dokumentasjon når ingenting bygger på det. Enigheten gjelder da igjen. Skjemaet ber om bekreftelse | Problemet faller i hovedsak bort: kravet har aldri endret utfallet eller enigheten (punkt 3). Rettingen gjelder bare merket, og bekreftelsen trengs neppe. Sperren kan trengs når byggherren har svart (punkt 8) eller et brev bygger på det (punkt 17) | Sikker for virkningen, ? for sperren |
+| OV-U50 | Hele | Et registrert brev gjør ikke utfallet uavklart | For registrerte brev bekreftes regelen (punkt 3), med merket i tillegg (punkt 7). Delen om en innsigelse sendt fra løsningen endres (punkt 19–21) | Sikker |
+| OV-U115 | 9 og 10 | Datoen for varselet etter 34.4 oppgis som etter OV-U5 | Registreres og brukes når et brev sier det (punkt 18). V8 er bare en merknad | Sikker |
+| OV-U115 | 13, 15, 16 og 25 | Enighet registreres ved godkjenning eller aksept av svaret | Bare av brev (punkt 3, 11). Resten står på den gamle lista | Sikker |
+| EO-U49 | 43 | En endringsordre på papir registreres på to måter: som svar på forholdet eller i en EO-sak | Bare den andre måten står (punkt 15) | Sikker |
+| EO-U49 | 44–50 | Reglene for endringsordren registrert som svar: saken står åpen, godkjenner forholdet, fullmakten, trekk, nytt svar og brevtekst | Faller bort (punkt 3, 15). Vil byggherren bare godkjenne forholdet, svarer de i et brev | Sikker for 43–49, ? for brevteksten i 50 |
+| EO-U49 | 13 og 64, og «Hjemmet» | Nytt svar «også etter en endringsordre registrert som svar». Skjemaet for registreringen som svar | Leddene faller bort (punkt 15) | Sikker |
+| EO-U49 | 9, 12, 51–55, 57, 58 og 65 | Den registrerte endringsordren i en EO-sak lukker sakene når den er godkjent | Står. Det er unntaket (punkt 15). Dagene for hver frist er påkrevd. Punkt 57 (lukker ikke en sak som bestrider) mot «stenger sakene den omfatter»: ? | Sikker, 57 ? |
+| EO-U49 | 21, 25, 40, 62, 70 og «Post og utsagn» | En post kan gjengi en registrert enighet | Enigheten kan bare komme av brev (punkt 3, 11). Merket følger med til endringsordren (punkt 7) | Sikker |
+| EO-U49 | 71 | Har den registrerte endringsordren ingen post om fristen, teller dagene byggherren har godkjent | Bare dager i en endringsordre endrer fristen, og bare godkjenning i brev er med (punkt 3, 15) | ? for fullmakten |
+| EO-U50 og EO-U52 | Hele | Dagene i posten teller for fullmakten. Enigheten teller i datoen i skjemaet | Enigheten må være i brev (punkt 3). Datoen: bare endringsordren endrer fristen (punkt 15) | ? for fullmakten |
+| EO-U51 | Første setning | En endringsordre fra før påberopelsen registreres ikke som svar | Forbudet er overflødig (punkt 15). Resten, at byggherren svarer fra løsningen, viser til endringsordren og bruker dagens dato, er den nye hovedregelen (punkt 3, 10) | Sikker |
+| EO-U55 | Siste setning | Hva som gjelder når endringsordren registreres etter KOE-en, er ikke avgjort | Fortsatt åpent. Utkastet svarer ikke | ? |
+| EO-U76 | 2 | Aksept lagt til i ettertid opphører bestridelsen, unntatt etter et nytt krav | Opphører først ved et brev (punkt 3, 11) | Sikker |
+| MM-U59 | 8, 18–23 | En rettet dato for et registrert varsel eller krav er premiss for nye svar. Aksept av rettingen | Datoen er en opplysning (punkt 2, 18). Er byggherren alt spurt om varselet, spør løsningen igjen (punkt 23). Kravdatoen betyr noe bare for merket (punkt 9) og når kravet er varsel (punkt 17). Aksepten er alt erstattet av MM-U63 | Sikker |
+| MM-U59 | 9 | En rettet kategori gjelder ved aksept (straks etter MM-U67) | Kategorien gir merket, ikke utfallet (punkt 7) | Sikker |
+| MM-U59 | 6, 16, 20 og 24 | Viser til «endringsordre registrert som svar» | Leddet faller bort (punkt 15) | Sikker |
+| MM-U59 | 10, siste ledd | En eldre påberopelse tas imot, men endrer ikke opplysningen om datoen | Resultatet står (punkt 3). «Første varsel med en dato før opplysningen» må leses etter punkt 17 og 25 | ? |
+| MM-U60 | 13, andre setning | Enighet om et registrert svar følger vurderingen ved registreringen | Faller bort. Det finnes ikke enighet om et registrert svar før et brev (punkt 3, 11) | Sikker |
+| MM-U60 | 19 og 20, og designdelen | Løsningen utleder virkning av registrerte brev og fryser vurderingen | Faller bort, unntatt endringsordren på papir (punkt 3, 15). Punkt 4 om 32.2 gjelder da bare brev | Sikker |
+| MM-U60 | 21–23 | Dato for varselet oppgitt etter svaret: svaret står, varselet er premiss | Svaret og enigheten står. Kravposten bygger på varselet først etter et brev, og byggherren svarer på varselet (punkt 18, 23) | Sikker |
+| MM-U63 | «Premiss for nye svar og for hvilket varsel som er det første» | Den rettede datoen avgjør hvilket registrert varsel eller krav som er det første | Datoen vises, men totalentreprenøren sier hvilket varsel kravposten bygger på (punkt 17, 18) | Sikker |
+| MM-U65 | «Løsningen bruker fortsatt kategorien og varselet» | Registrert kategori har virkning til flyten er bygget | Ingen virkning uten et brev (punkt 3, 18) | Sikker |
+| MM-U67 | Hele | Rettet kategori gjelder straks | Bare for merket og visningen (punkt 7) | Sikker |
+| MM-U73 | Andre setning | Rapporten sier at svaret «ikke er registrert» når den gjeldende versjonen ikke er besvart | Kan ikke si det når et svar er registrert. Merket følger med (punkt 7) | Sikker |
+| MM-U45 | 5 og 9 | Summene teller kravene med beløp. Dokumentasjon teller ikke | Registrerte krav teller ikke før et brev (punkt 3), og merket følger summen og sakslisten (punkt 7). Den registrerte endringsordren teller fortsatt (punkt 15) | Sikker |
+| MM-U43 | 9 | Registrert aksept og trekk er dokumentasjon. Krav og svar godtas der handlingen ville vært godtatt | Alle typene kan registreres og får merket (Ordene, punkt 7). At de ikke endrer utfallet eller gjør saken ikke forstått, står og gjelder nå også krav og svar (punkt 3) | Sikker |
+| MM-U43 | 4 | I en sak som ikke er forstått, godtas ikke unntakene i OV-U5 og OV-U6 | Unntakene finnes ikke lenger, unntatt endringsordren (punkt 3, 15) | ? |
+| MM-U62 | 4 | Kravene er avgjort når hvert krav er trukket eller har enighet | Et registrert krav, trekk eller svar teller ikke (punkt 3) | Sikker |
+| GR-U47 | «Byggherren registrerer det tidligere svaret under Forholdet» | Registreringen er en av tre veier til at forholdet er besvart | Registreringen gir bare merket. Forholdet er besvart når byggherren svarer i et brev, eller totalentreprenøren godtar det registrerte svaret i et brev (punkt 3, 8). Fritekst endrer fortsatt ikke utfallet | Sikker |
+| GR-U34 | 1, 3 og 9 | Forbeholdet når forholdet ikke er besvart i løsningen | Forbeholdet gjelder også når svaret bare er registrert (punkt 3, 12). Teksten kan ikke si «ennå ikke svart» (punkt 7), som GR-U43 alt sier | Sikker |
+| GR-U42 | 1–3 | Et svar som er lagt til, kan være en endringsordre etter 32.3. Teksten viser til krav som er lagt til | Leddene om brev lagt til som svar faller (punkt 3, 15). At brevet kan vise til et registrert krav, står (punkt 8, 10) | Sikker |
+| GR-U46 | «når byggherren alt har gitt en i saken» | Et nytt svar viser til endringsordren gitt i saken | Endringsordren kan ikke lenger være et registrert svar (punkt 15). Om en godkjenning i brev fortsatt kan være en endringsordre, sier utkastet ikke | ? |
+| HF-U35 | 9 | Godtatt avslag eller trekk lukker saken | Bare når et brev har tatt det inn i utfallet (punkt 3, 8, 14) | Sikker |
+| HF-U36 | 2, 5, 7 og 8 | Egne regler etter en endringsordre registrert som svar | Leddene faller bort (punkt 15) | Sikker |
+| HF-U36 | 13 | Et svar lagt til, og et svar etter en aksept som er lagt til, følger OV-U123 punkt 16 | Endres som OV-U123 punkt 16 (punkt 3) | Sikker |
+| LV-U85 | 12 | Nytt svar etter en endringsordre registrert som svar | Faller bort (punkt 15) | Sikker |
+| LV-U84 | 9 | Varselet etter 33.4 «sendt på annen måte» legges til, og kravet opplyser datoen | Står. Gjelder alle varslene: kravet sier hva kravposten bygger på (punkt 17) | Sikker |
+| LV-U118 og LV-U119 | Hele | Brevet gjentar ikke et standpunkt parten alt har gitt, men viser til brevet | Gjelder ikke når standpunktet bare er registrert. Da må brevet selv si det (punkt 3, 10) | ? Bør få en setning |
+| KA-U51 | 3 og 7 | Trekk av krav og påberopelse. Endringsordren i en registrering som svar sperrer ikke | Bare et trekk i brev trekker noe (punkt 3, 13). Leddet om registreringen som svar faller (punkt 15) | Sikker |
+| KA-U87 | 4 og 6 | Løsningen registrerer enighet også ut fra et svar som er registrert i svarskjemaet | Faller bort (punkt 3, 11). At dokumentet går foran skjemaet, står | Sikker |
+| KA-U87 | 10 og 11, og designdelen | Registrerte brev tolkes ikke for forbehold | Står. Henvisningen i 11 til OV-U123 punkt 7 må rettes | Sikker |
+| KA-U88 | 8, 10, 11 og 13 | Aksept som legges til, følger OV-U123 punkt 16. Enighet når svaret stemmer med kravet | Bare brev gir sammenfall (punkt 3, 11) | Sikker |
+| VS-U86 | 6a–10 og 12b | «Det første varselet løsningen kjenner» velges av datoene, også av det som er lagt til | Totalentreprenøren sier hvilket varsel hver kravpost bygger på (punkt 17, 18). VS-U86 er kanskje blant varselpostene som oppheves | Sikker for innholdet |
+| VS-U66, VS-U116 og VS-U117 | Hele | Det første varselet avgjøres av datoene, også for registrerte varsler og krav | Som VS-U86 (punkt 17, 18). Datokontrollen må gjelde varselet kravposten bygger på (punkt 25) | Sikker for VS-U116, ? for kontrollen |
+| VS-U88 | 3 | Et registrert krav om dager stopper forespørselen etter 33.6.2 | Et registrert krav endrer ikke utfallet (punkt 3). Byggherren kan svare på det (punkt 8). Om det fortsatt skal stoppe forespørselen, sier utkastet ikke | ? |
+| VS-U88 | 11 | Et svar sendt utenfor fylles ut i svarskjemaet uten tall for dagene | Faller bort som svar med virkning. Brevet har to antall dager (punkt 3, 20) | Sikker |
+| VS-U88 | 15 | Datoen regnes med enighet i andre saker | Bare endringsordren endrer fristen (punkt 15) | Sikker |
+| VS-U88 | 7, og beslutningsdelen om registrert forespørsel | Er forespørselen registrert, svarer totalentreprenøren utenfor og registrerer svaret som dokumentasjon | Svaret er varselet V4. Det er registrert som varsel, og brevet sier om kravposten bygger på det (punkt 17, 18) | ? |
+| VS-U93 | 5 | Et tidligere varsel etter 33.4 kan legges til etter kravet og svaret | Står, men brukes først når et brev sier det (punkt 18) | Sikker |
+| VS-U96 | 12, 35–37 | Et svar lagt til kan gi opp innsigelsen fra datoen det ble sendt | Innsigelsen står til byggherren frafaller den i et brev (punkt 3, 9, 21) | Sikker |
+| VS-U96 | 21, 23, 26 og 28 | Registrerte varsler og krav gjelder som varsel etter samme regler som fra løsningen | Krever at brevet sier hva kravposten bygger på (punkt 17, 18) | Sikker |
+| VS-U98 og VS-U101 | Hele | Et varsel lagt til er også varsel etter 34.1.2 av seg selv | Totalentreprenøren sier det, som to varsler med hvert sitt svar (punkt 16, 17). Et dokument kan fortsatt inneholde to varsler | Sikker |
+| VS-U112 | Hele | Samme dag: et registrert svar er ikke sendt etter innsigelsen | Et registrert svar frafaller aldri innsigelsen (punkt 3, 21). Klokkeslettet gjelder merket (punkt 9) | Sikker |
+| VS-U137 | 14, 15, 19, 20 og 21, og 8, 10, 11 og 13 der de gjelder svar som legges til | Byggherren bekrefter eller gir opp innsigelsen når svaret legges til. Et frafall gjelder fra datoen svaret ble sendt | Bekreftelsen i skjemaet er ikke et standpunkt (punkt 1). Et frafall i dokumentet gir merket, og byggherren avgjør i et brev (punkt 3, 8, 9). At innsigelsen står, og at et eldre brev ikke sletter enigheten, står (punkt 21, 3) | Sikker |
+| VS-U139 | Hele | Totalentreprenøren sier hva e-posten varslet, i neste versjon | Et kort brev er nok (punkt 18) | Sikker |
+| GFK-U29 | 7 og 8 | Forlengelsen er godkjent når byggherren har godkjent dagene i sitt gjeldende svar | Svaret må være et brev (punkt 3). Fristen endres bare av endringsordren (punkt 15) | Sikker for brevet, ? for fullmakten |
+| LV-U94, LV-U16 og MM-U43, designdelen (MM-U44) | Rådet om å sende utenfor og legge til | Kan ikke leveringen gjennomføres, sendes brevet utenfor og registreres | Rådet må si at det trengs et brev etterpå for at utfallet skal endres (punkt 3, 18) | ? Mest visning |
+
+## Poster som endres av de andre reglene
+
+Fra lista for utkast 12, ført på nytt mot utkast 13.
+
+| Post | Punktet | Det som endres | Utkast 13 |
+| --- | --- | --- | --- |
+| OV-U115 | 11 og 25 | 34.4 er bare en merknad | V8 |
+| OV-U115 | 13, 15, 16 og 25 | Sammenfall for hver kravpost. En godtakelse trenger ikke gjelde hele svaret | 11 |
+| OV-U115 | 23 | Innsigelsen rammer det som bygger på varselet, også flere eller færre kravposter | 19, 20 |
+| OV-U89 | 4, 9 og 11, og OV-U90 | Flere særskilte varsler. Innsigelsen rammer det som bygger på varselet | V6, 16, 19 |
+| OV-U89 | 22 og 26, og OV-U91 | «Registrert enighet» | 11 |
+| OV-U135 | Hele | Et nytt særskilt varsel tilbys for nye utgifter | V6 |
+| OV-U144 | 2 og 3 | Totalentreprenøren sier hvilke krav som er trukket når avslaget godtas | 13 |
+| OV-U146 | 1 og 2 | Som OV-U144. Trukne krav kan også tas opp ved å godta beløpet | 13, 14 |
+| OV-U50 | Innsigelsen fra løsningen | En innsigelse etter svaret gjør beløpet betinget | 20, 23 |
+| OV-U68 | Hele | «I tide» følger varselet, ikke enigheten | 19, 21 |
+| KA-U51 | 4 | Varslene er ikke trukket med påberopelsen | 13 |
+| KA-U51 | 11 | Et trukket krav kan kreves på nytt i saken. Endret alt av OV-U144 | 13 |
+| KA-U52 | 3, 5 og 6 | Svaret på en eldre versjon kan godtas, enighet, og sperrene | 11–14 |
+| KA-U77 | «Enige er partene når …» | Bare endringsordren endrer fristen | 15 |
+| KA-U87 | 7 og 8 | En godtakelse trenger ikke gjelde hele svaret | 11, 22 |
+| KA-U88 | 5–13 | Sammenfall for hver kravpost. Å godta beløpet er ikke å godta innsigelsen. Et gjentatt svar må godtas på nytt (svar 21 B) | 11, 12, 22 |
+| KA-U92 | Begge deler | Det siste svaret kan godtas også etter et nyere krav. Totalentreprenøren sier hvilke krav som er trukket | 11, 13 |
+| GR-U34 | 8, 10 og 12 | Betinget enighet, og virkningen av å godta avslaget eller innsigelsen etter 32.2 | 11, 12, 22 |
+| GR-U38 | Hele | Hver frist vurderes for seg | 11 |
+| GR-U39 | Hele | Bare endringsordren endrer fristen | 15 |
+| HF-U23 | 9 | Svaret på en eldre versjon kan godtas | 11 |
+| HF-U35 | 3, 10 og 11 | Når saken er avsluttet og åpnes igjen, og å godta innsigelsen etter 32.2 | 13, 14, 22 |
+| HF-U36 | 3 og 8 | «Registrert enighet» og den lukkede saken | 11, 14 |
+| HF-U37 | Hele | Å godta innsigelsen etter 32.2 er ikke å godta avslaget | 13, 22 |
+| MM-U27 og MM-U43 | 6, 7, 9 og 10 i MM-U43 | Forløp som ikke lenger gjør saken «ikke forstått» | 13, 14, 22 |
+| MM-U45 | 8 | Summene når avslaget er godtatt | 11, 14 |
+| MM-U49 | «Registrert enighet» | En innsigelse i et nytt svar tar beløpet ut av summen | 11, 20 |
+| MM-U60 | 3, 14 og 16 | Enighet om hele svaret | 11 |
+| MM-U62 | 4 | Når kravene er avgjort | 11, 13 |
+| VS-U88 | 8, 9 og 15 | Innsigelsen etter 33.6.2 trenger ikke komme i svaret på det første kravet, og den står. Enighet om fristen | 15, 19, 21 |
+| LV-U84 | 17 | Godtakelsen omfatter ikke varslingen av seg selv | 22 |
+| LV-U98 | 2 | Følgen av 34.4 | V8 |
+
+**Usikre, kontrolleres når vedtakene føres:** EO-U49 punkt 8, 11, 44, 50 og 57 (når saken er lukket), EO-U59 punkt 6, FO-U10 punkt 9, GR-U40 punkt 2, GR-U41 punkt 3, KA-U52 punkt 8, LV-U85 punkt 5–7, MM-U74 og VS-U122.
+
+## Sto på lista for utkast 12, men endres ikke lenger
+
+| Post | Punktet | Grunnen |
+| --- | --- | --- |
+| OV-U99 | 4 | Lista sa at et registrert dokument med bare en innsigelse har virkning. Nå er regelen motsatt (punkt 3), så punktet om innlegg kan stå for registreringen. Innsigelsen mot et varsel i et brev er en annen sak (punkt 19). OV-U99 punkt 1 og 2 må derimot endres |
+| MM-U47 | 1, 4, 5, 7 og 12 | Samme grunn: en registrert innsigelse endrer ikke utfallet. Innlegg og registrerte utsagn er uten virkning, og punkt 24 sier det samme om innlegget |
+| VS-U89, VS-U94, VS-U95 og VS-U97 (5 og 7) | – | Samme grunn. Endringen gjaldt bare det registrerte dokumentet. VS-U94 og VS-U95 er lest og nevner ikke registrering |
+| OV-U115 | 21, om et registrert krav uten en kravpost | Et registrert krav er ikke en versjon, så manglende kravpost er uten betydning. Regelen for krav sendt fra løsningen vurderes etter punkt 4 og 13 |
+
+## Henvisninger som må rettes
+
+Innholdet står, men posten viser til en post som oppheves: LV-U84 punkt 3 og 16, OV-U123 punkt 15a, 18, 19 og 21, OV-U129, VS-U58, VS-U93 punkt 1, 2 og 5, VS-U97 punkt 2 og 8, VS-U102, VS-U108 og VS-U122. Resten står i [føringen, del 5](https://github.com/khjohns/endringsmeldinger/blob/6d9c637/docs/vedlegg/varselvedtaket-2026-12-24/foeringen.md#5-føringen-to-pr-er).
+
+## Vurdert, og endres ikke
+
+- **Fullmakten:** GFK-U26 i GFK-U29 står (svar 18 A). At bare en godkjenning i et brev teller, må skrives inn i GFK-U29 punkt 8.
+- **Sperrene mot trekk:** KA-U51 punkt 7–9, KA-U93 og EO-U49 punkt 14 og 48, der de gjelder brev.
+- **Avkallet:** KA-U51 punkt 1 og 2, OV-U115 punkt 21 om hele kravet, VS-U88 punkt 14 og LV-U84 punkt 10.
+- **Rigg og drift i byggherrens kontrakt:** OV-U89 punkt 1, 2 og 5 og OV-U129.
+- **Byggherren svarer ikke på beløpet når oppgjørsformen er omtvistet:** OV-U115 punkt 24 og OV-U138.
+- **Registreringsbrevet:** KT-U13, LV-U110 og LV-U120. Det er ikke et varsel, et krav eller et svar.
+- **Brevet nevner ikke at varselet kom i tide:** VS-U108. **Rapporten har ingen sum for svar:** MM-U46. **Et eldre brev med et annet forhold:** OV-U121.
