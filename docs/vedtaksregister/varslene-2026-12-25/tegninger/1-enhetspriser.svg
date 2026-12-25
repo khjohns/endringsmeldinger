@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1493" width="720" height="1493" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>1. Justerte enhetspriser</title>
+<rect width="720" height="1493" fill="#fff"/>
+<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">1. Justerte enhetspriser</text>
+<text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Punkt 34.3.3. Graving, 200 tonn. Prisen i kontrakten</text>
+<text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">er 1 000 kr per tonn.</text>
+<rect x="24" y="178" width="26" height="26" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="60" y="200" font-size="25" fill="#5b6470" text-anchor="start">Totalentreprenøren</text>
+<rect x="302" y="178" width="26" height="26" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="338" y="200" font-size="25" fill="#5b6470" text-anchor="start">Byggherren</text>
+<rect x="484" y="178" width="26" height="26" rx="4" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="520" y="200" font-size="25" fill="#5b6470" text-anchor="start">Det som skjer</text>
+<line x1="143" y1="246" x2="143" y2="513" stroke="#aab3bd" stroke-width="4"/>
+<text x="24" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">8. okt</text>
+<rect x="168" y="226" width="528" height="129" rx="8" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<circle cx="143" cy="258" r="10" fill="#fff" stroke="#6c7580" stroke-width="4"/>
+<text x="186" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Stein i massen</text>
+<text x="186" y="302" font-size="28" fill="#16202c" text-anchor="start">Det finnes en grunn til å justere</text>
+<text x="186" y="337" font-size="28" fill="#16202c" text-anchor="start">prisen</text>
+<text x="24" y="412" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">26. okt</text>
+<rect x="168" y="371" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="143" cy="403" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="412" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Krever 1 300 kr per tonn</text>
+<text x="186" y="447" font-size="28" fill="#16202c" text-anchor="start">Anslag 260 000 kr. Er også varselet</text>
+<text x="24" y="522" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">2. nov</text>
+<rect x="168" y="481" width="528" height="164" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<circle cx="143" cy="513" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
+<text x="186" y="522" font-size="28" fill="#b3261e" font-weight="700" text-anchor="start">Varselet kom for sent</text>
+<text x="186" y="557" font-size="28" fill="#16202c" text-anchor="start">Prisen justeres bare slik de måtte</text>
+<text x="186" y="592" font-size="28" fill="#16202c" text-anchor="start">forstå. Kom varselet i tide, godtas</text>
+<text x="186" y="627" font-size="28" fill="#16202c" text-anchor="start">det at prisen justeres</text>
+<rect x="24" y="671" width="672" height="444" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="715" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Kontrakten</text>
+<text x="42" y="761" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Frist</text>
+<text x="176" y="761" font-size="28" fill="#16202c" text-anchor="start">uten ugrunnet opphold etter at</text>
+<text x="176" y="795" font-size="28" fill="#16202c" text-anchor="start">grunnen finnes</text>
+<text x="42" y="843" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
+<text x="176" y="843" font-size="28" fill="#16202c" text-anchor="start">bare justeringen byggherren måtte</text>
+<text x="176" y="877" font-size="28" fill="#16202c" text-anchor="start">forstå</text>
+<text x="42" y="925" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
+<text x="176" y="925" font-size="28" fill="#16202c" text-anchor="start">byggherren må svare uten ugrunnet</text>
+<text x="176" y="959" font-size="28" fill="#16202c" text-anchor="start">opphold. Ellers tapes innsigelsene</text>
+<text x="42" y="1007" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Sent</text>
+<text x="42" y="1040" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">svar</text>
+<text x="176" y="1007" font-size="28" fill="#16202c" text-anchor="start">totalentreprenøren må si fra uten</text>
+<text x="176" y="1041" font-size="28" fill="#16202c" text-anchor="start">ugrunnet opphold (punkt 5). Ellers</text>
+<text x="176" y="1075" font-size="28" fill="#16202c" text-anchor="start">regnes svaret som gitt i tide</text>
+<rect x="24" y="1135" width="672" height="328" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1179" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Grunnen og kravposten</text>
+<text x="42" y="1225" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gjelder</text>
+<text x="176" y="1225" font-size="28" fill="#16202c" text-anchor="start">innsigelsen gjelder grunnen og alle</text>
+<text x="176" y="1259" font-size="28" fill="#16202c" text-anchor="start">kravpostene som bygger på den, når</text>
+<text x="176" y="1293" font-size="28" fill="#16202c" text-anchor="start">byggherren ikke avgrenser</text>
+<text x="42" y="1341" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ny grunn</text>
+<text x="176" y="1341" font-size="28" fill="#16202c" text-anchor="start">kan varsles i neste versjon av kravet</text>
+<text x="42" y="1389" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Flere</text>
+<text x="176" y="1389" font-size="28" fill="#16202c" text-anchor="start">en kravpost kan bygge på flere</text>
+<text x="176" y="1423" font-size="28" fill="#16202c" text-anchor="start">grunner</text>
+</svg>

@@ -168,9 +168,9 @@ def test_skjemaene_i_varden_feiler_naar_tabellen_mangler_eller_ikke_lukkes(tmp_p
 
 
 def test_hver_handling_i_skjemaet_i_vurderingsfila_har_en_rad(register):
-    """G1–G5 og U1–U9 i tabellene «Skjemaet» i vurderingsfila."""
+    """G1–G5 og U1–U9 i tabellene «Skjemaet» i vurderingsfila. U6 er opphevet og heter O4."""
     ider = {h["id"] for h in register["handling"]}
-    assert {f"G{n}" for n in range(1, 6)} | {f"U{n}" for n in range(1, 10)} <= ider
+    assert {f"G{n}" for n in range(1, 6)} | {f"U{n}" for n in range(1, 10) if n != 6} | {"O4"} <= ider
 
 
 def test_markdown_er_generert_fra_registeret(register):
