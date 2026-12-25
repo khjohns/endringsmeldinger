@@ -1,7 +1,7 @@
 /** Kontrollen før sending: om kommandoen kan bli et brev i saken slik den er nå. Prøvekode. */
 import { heleOere, UgyldigBeloep } from '../regler/beloep.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import type { Part, Vederlagshjemmel } from './format.ts';
+import type { Hjemmel, Part, Vederlagshjemmel } from './format.ts';
 import {
   DETTE_BREVET,
   innsigelseneMot,
@@ -12,6 +12,7 @@ import {
   type SendBrev,
   type Svarutkast,
 } from './kommando.ts';
+import { foresporselenKanSendes, fristsvaretKanSendes, kravetKanSendes } from './frist.ts';
 import type { Saken } from './leser.ts';
 
 export interface Brudd {
@@ -36,7 +37,10 @@ const erBeloep = (n: number) => {
   }
 };
 
-const NAVNET: Record<Vederlagshjemmel, string> = {
+const NAVNET: Record<Hjemmel, string> = {
+  '33.4': 'varselet om fristforlengelse',
+  '33.6.1': 'dagene',
+  '33.6.2': 'svaret på forespørselen',
   '34.1.2': 'varselet om vederlagsjustering',
   '34.1.3': 'varselet om særskilt vederlagsjustering',
   '34.3.3': 'varselet om justering av enhetsprisene',
@@ -86,11 +90,12 @@ function kravet(poster: readonly Postutkast[], saken: Saken, regler: Regelsett, 
   return null;
 }
 
-function svaret({ forhold, vederlag }: Svarutkast, saken: Saken) {
+function svaret({ forhold, vederlag, frist }: Svarutkast, saken: Saken) {
   const s = saken.stilling;
-  if (!forhold && !vederlag) return brudd('TOMT_SVAR', 'Svaret sier ingenting.');
+  if (!forhold && !vederlag && !frist) return brudd('TOMT_SVAR', 'Svaret sier ingenting.');
   if (forhold && forhold.paaberopelse !== s.forhold.paaberopt?.id)
     return brudd('ELDRE_PAABEROPELSE', 'Svaret gjelder ikke den siste påberopelsen.');
+  if (frist) return fristsvaretKanSendes(frist, saken);
   if (!vederlag) return null;
   const krav = s.vederlag.krav;
   if (!krav || vederlag.krav !== krav.id)
@@ -140,7 +145,9 @@ function svaret({ forhold, vederlag }: Svarutkast, saken: Saken) {
 }
 
 function aksepten(a: NonNullable<SendBrev['aksept']>, saken: Saken) {
-  const { svar, aksept, krav } = saken.stilling.vederlag;
+  const spor =
+    a.svar === saken.stilling.frist.svar?.id ? saken.stilling.frist : saken.stilling.vederlag;
+  const { svar, aksept, krav } = spor;
   if (!krav || !svar || a.svar !== svar.id)
     return brudd('ELDRE_SVAR', 'Bare det siste svaret på det siste kravet kan godtas.');
   if (aksept) return brudd('ALT_GODTATT', 'Svaret er godtatt.');
@@ -156,9 +163,10 @@ export function brevetKanSendes(
   regler: Regelsett,
   dag: string
 ): Brudd | null {
-  const fraTe = [k.paaberopelse, k.varsler, k.krav, k.aksept].filter(Boolean).length;
-  if (!fraTe && !k.svar) return brudd('TOMT_BREV', 'Brevet sier ingenting.');
-  if (fraTe && k.svar) return brudd('ULIKE_PARTER', 'Brevet har utsagn fra begge parter.');
+  const fraTe = [k.paaberopelse, k.varsler, k.krav, k.frist, k.aksept].filter(Boolean).length;
+  const fraBh = k.svar ?? k.foresporsel;
+  if (!fraTe && !fraBh) return brudd('TOMT_BREV', 'Brevet sier ingenting.');
+  if (fraTe && fraBh) return brudd('ULIKE_PARTER', 'Brevet har utsagn fra begge parter.');
   if (part !== (fraTe ? 'TE' : 'BH'))
     return brudd('FEIL_PART', 'Brevet kan bare sendes av den andre parten.');
   if (k.krav && k.aksept)
@@ -172,6 +180,8 @@ export function brevetKanSendes(
     return brudd('DATOEN_ER_FRAM_I_TID', 'Datoen er etter i dag.');
   return (
     (k.krav && kravet(k.krav.poster, saken, regler, dag)) ||
+    (k.frist && kravetKanSendes(k.frist, saken)) ||
+    (k.foresporsel && foresporselenKanSendes(k.foresporsel, saken)) ||
     (k.svar && svaret(k.svar, saken)) ||
     (k.aksept && aksepten(k.aksept, saken)) ||
     null

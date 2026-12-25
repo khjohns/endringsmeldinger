@@ -5,7 +5,7 @@
 import { felt, ledd, standpunktsledd, type Setning } from '../frosset/blankettdeler.ts';
 import { norskDato } from '../frosset/brevdeler.ts';
 import { BLANKETTENS_ORDLYD, KORRESPONDANSETYPEN, liste, stor } from '../frosset/ordlyd.ts';
-import { kroner, medHardeMellomrom } from '../frosset/tekst.ts';
+import { dager, kroner, medHardeMellomrom } from '../frosset/tekst.ts';
 import { laastMedOppbygning } from '../format/brevet.ts';
 import { VEDERLAGET_I_BLANKETTEN as ORD } from '../spor/vederlag/ordlyd.ts';
 import { FORHOLDENES_NAVN } from '../spor/forhold/ordlyd.ts';
@@ -21,10 +21,11 @@ import {
   vederlagskravI,
   vederlagssvarI,
   type Aksept,
+  fristkravI,
+  fristsvarI,
   type Brev,
-  type Ingenting,
+  type Enighet,
   type Innsigelse,
-  type OmVederlaget,
   type Part,
   type Postsvar,
   type Sted,
@@ -34,26 +35,30 @@ import {
   type Vederlagssvar,
 } from './format.ts';
 import type { Saken } from './leser.ts';
-import { foerst, forholdetErAvklart } from './utfall.ts';
+import { fristkravet, fristsvaret } from './fristtekst.ts';
+import { foerst, forholdetErAvklart, tallet } from './utfall.ts';
 
 type Innhold = Omit<Brev, 'frosset'>;
 export type Begrunnelser = Readonly<Record<string, string>>;
 
 const beloepet = (n: number): Blankettledd => ({ art: 'beloep', beloep: n, tekst: kroner(n) });
 const celle = (...tekst: Setning): Blankettcelle => ({ tekst: ledd(...tekst) });
-const godkjent = (g: OmVederlaget | Ingenting): Blankettledd =>
-  beloepet('beloep' in g ? g.beloep : 0);
+const godkjent = (g: Enighet['enige_om']): Blankettledd => beloepet('beloep' in g ? g.beloep : 0);
 const sum = (tallene: number[]) => beloepet(tallene.reduce((a, b) => a + b, 0));
-const beloepetI = (g: OmVederlaget | Ingenting) => ('beloep' in g ? g.beloep : 0);
+const beloepetI = (g: Enighet['enige_om']) => ('beloep' in g ? g.beloep : 0);
+const gittOppI = (e: Enighet) => (e.gitt_opp && 'beloep' in e.gitt_opp ? e.gitt_opp.beloep : 0);
 const krevd = (p: Vederlagspost) => (p.oppgjoersform === 'tilbud' ? p.beloep : 0);
 
 const VARSELET: Record<Varsel['hjemmel'], string> = {
+  '33.4': 'varselet om fristforlengelse',
+  '33.6.1': 'kravet om antall dager',
+  '33.6.2': 'svaret på forespørselen',
   '34.1.2': 'varselet om vederlagsjustering',
   '34.1.3': 'varselet om særskilt vederlagsjustering',
   '34.3.3': 'varselet om justering av enhetsprisene',
   '34.4': 'varselet om regningsarbeid',
 };
-const MANGLER = {
+const MANGLER: Partial<Record<Varsel['hjemmel'], string>> = {
   '34.1.2': 'at kravet på vederlagsjustering derfor er tapt',
   '34.1.3':
     'at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet',
@@ -312,7 +317,7 @@ function godtakelsen(a: Aksept, saken: Saken): Del {
   const godtatte = [
     ...new Map(a.utfall.flatMap((e) => (e.godtar ?? []).map((i) => [i.varsel, i]))).values(),
   ];
-  const gittOpp = a.utfall.reduce((n, e) => n + (e.gitt_opp?.beloep ?? 0), 0);
+  const gittOpp = a.utfall.reduce((n, e) => n + gittOppI(e), 0);
   return {
     punkt: 'vederlag',
     gjelder: a.id,
@@ -365,7 +370,7 @@ function godtakelsen(a: Aksept, saken: Saken): Del {
               ...postnavn(p),
               celle(beloepet(krevd(p))),
               celle(godkjent(e.enige_om)),
-              celle(beloepet(e.gitt_opp?.beloep ?? 0)),
+              celle(beloepet(gittOppI(e))),
             ],
           };
         }),
@@ -431,11 +436,15 @@ function forholdsdelen(b: Innhold, begr: Begrunnelser): Del | null {
 const varseldelen = (v: Varsel, saken: Saken): Del => ({
   punkt: `varsel:${v.id}`,
   gjelder: v.id,
-  overskrift: ORD.varselnavn[v.hjemmel],
+  overskrift: stor(VARSELET[v.hjemmel]),
   ruter: [
     felt(
       standpunktsledd(
-        v.hjemmel === '34.1.2' ? ORD.varslerVederlag : ORD.utsagnet(v.hjemmel, undefined)
+        v.hjemmel === '34.1.2'
+          ? ORD.varslerVederlag
+          : v.hjemmel === '34.1.3'
+            ? ORD.utsagnet(v.hjemmel, undefined)
+            : `Totalentreprenøren varsler krav om fristforlengelse på grunn av ${'gjelder' in v ? v.gjelder : ''} (punkt 33.4).`
       )
     ),
     ...(v.hjemmel === '34.1.3' && v.klar_over_utgiftene
@@ -452,6 +461,49 @@ const varseldelen = (v: Varsel, saken: Saken): Del => ({
   ],
 });
 
+const foresporselen = (u: { id: string; varsel: string }, saken: Saken): Del => {
+  const v = saken.varsler.find((x) => x.id === u.varsel)!;
+  return {
+    punkt: 'foresporsel',
+    gjelder: u.id,
+    overskrift: 'Forespørsel om antall dager',
+    ruter: [
+      felt(
+        standpunktsledd(
+          'Byggherren ber totalentreprenøren oppgi dagene som bygger på ',
+          ...varselet(v, saken, ''),
+          ' (punkt 33.6.2).'
+        )
+      ),
+    ],
+  };
+};
+const fristgodtakelsen = (a: Aksept, saken: Saken): Del => ({
+  punkt: 'frist',
+  gjelder: a.id,
+  overskrift: 'Fristforlengelse',
+  ruter: [
+    felt(
+      standpunktsledd(
+        'Totalentreprenøren godtar byggherrens svar på kravet om fristforlengelse i ',
+        henvisning(brevetMed(a.gjelder, saken), saken),
+        '.'
+      )
+    ),
+    ...a.utfall.map((e) =>
+      felt(
+        ledd(
+          `Partene er enige om ${dager(tallet(e.enige_om) ?? 0)}.`,
+          e.gitt_opp && 'dager' in e.gitt_opp
+            ? ` Totalentreprenøren gir opp ${dager(e.gitt_opp.dager)}.`
+            : ''
+        ),
+        saken.stilling.frist.krav!.poster.find((p) => p.id === e.post)!.frist.navn
+      )
+    ),
+  ],
+});
+
 /** Brevet et krav, et svar eller et utsagn står i, som et sted. */
 export function brevetMed(id: string, saken: Saken): Sted {
   const b = saken.brev.find((x) =>
@@ -465,12 +517,35 @@ export function lagBrevtekst(b: Innhold, saken: Saken, begrunnelser: Begrunnelse
   const krav = vederlagskravI(b as Brev);
   const svar = vederlagssvarI(b as Brev);
   const aksept = akseptI(b as Brev);
+  const frist = fristkravI(b as Brev);
+  const omFristen = fristsvarI(b as Brev);
   const deler = [
     forholdsdelen(b, begrunnelser),
     ...(b.utsagn ?? []).flatMap((u) => (u.art === 'varsel' ? [varseldelen(u, saken)] : [])),
+    frist
+      ? {
+          punkt: 'frist',
+          gjelder: frist.id,
+          overskrift: 'Fristforlengelse',
+          ruter: fristkravet(frist),
+        }
+      : null,
+    omFristen
+      ? {
+          punkt: 'frist',
+          gjelder: omFristen.id,
+          overskrift: 'Fristforlengelse',
+          ruter: fristsvaret(omFristen, saken.stilling.frist.krav!),
+        }
+      : null,
+    ...(b.utsagn ?? []).flatMap((u) => (u.art === 'foresporsel' ? [foresporselen(u, saken)] : [])),
     krav ? kravdelen(krav, b, saken, begrunnelser) : null,
     svar ? svardelen(svar, b, saken, begrunnelser) : null,
-    aksept ? godtakelsen(aksept, saken) : null,
+    aksept
+      ? aksept.gjelder === saken.stilling.frist.svar?.id
+        ? fristgodtakelsen(aksept, saken)
+        : godtakelsen(aksept, saken)
+      : null,
   ].filter((d): d is Del => d !== null);
   return deler.map(({ overskrift, ruter, gjelder, punkt }, i): Avsnitt => {
     const a = haerdet({
@@ -506,7 +581,8 @@ export function titlene(b: Innhold): string {
   if (vederlagskravI(b as Brev)) return 'Krav om vederlagsjustering';
   if (paaberopt)
     return varsler.length ? 'Påberopelse og varsel om vederlagsjustering' : 'Påberopelse';
-  return ORD.varselnavn[varsler[0]!.hjemmel];
+  if (fristkravI(b as Brev)) return 'Krav om fristforlengelse';
+  return varsler[0] ? stor(VARSELET[varsler[0].hjemmel]) : 'Forespørsel om antall dager';
 }
 
 /** «Svarer på» i hodet. */

@@ -18,6 +18,8 @@ import type { Journalrad } from '../typer.ts';
 import { LESERFORMAT } from '../format/format.ts';
 import {
   akseptI,
+  fristkravI,
+  fristsvarI,
   varslerI,
   vederlagskravI,
   vederlagssvarI,
@@ -53,6 +55,9 @@ const varselet = (ekstra: Skjema): Skjema => {
   return {
     anyOf: [
       form({ const: '34.1.2' }, { gjelder: TEKST }, []),
+      form({ const: '33.4' }, { gjelder: TEKST }, ['gjelder']),
+      form({ const: '33.6.1' }, {}, []),
+      form({ const: '33.6.2' }, { svarer_paa: ID }, ['svarer_paa']),
       form({ const: '34.1.3' }, { utgifter: UTGIFT, klar_over_utgiftene: KALENDERDAG }, [
         'utgifter',
       ]),
@@ -107,9 +112,35 @@ const KRAV: Skjema = {
       },
       ['id', 'spor', 'poster']
     ),
+    objekt(
+      {
+        id: ID,
+        spor: { const: 'frist' },
+        erstatter: ID,
+        varsler: liste(varselet({})),
+        poster: liste(
+          objekt(
+            {
+              id: ID,
+              frist: objekt({ frist_id: TALL, nummer: TEKST, navn: TEKST }, [
+                'frist_id',
+                'nummer',
+                'navn',
+              ]),
+              dager: TALL,
+              varsler: liste(ID),
+              svarte_dager: liste(objekt({ varsel: ID, dager: TALL }, ['varsel', 'dager'])),
+            },
+            ['id', 'frist', 'dager']
+          )
+        ),
+      },
+      ['id', 'spor', 'poster']
+    ),
   ],
 };
 
+const DELENE = liste(objekt({ varsel: ID, dager: TALL }, ['varsel', 'dager']));
 const INNSIGELSER = liste(
   objekt({ varsel: ID, mener: { enum: ['for_sent', 'mangler'] } }, ['varsel', 'mener'])
 );
@@ -128,6 +159,9 @@ const OM_VEDERLAGET: Skjema = {
     ]),
     INGENTING,
   ],
+};
+const OM_DAGENE: Skjema = {
+  anyOf: [objekt({ dager: TALL }, ['dager']), objekt({ deler: DELENE }, ['deler']), INGENTING],
 };
 const standpunktet = (g: Skjema): Skjema => ({
   ledd: liste(
@@ -159,11 +193,21 @@ const SVAR: Skjema = {
       },
       ['id', 'gjelder', 'regelversjon', 'spor', 'poster']
     ),
+    objekt(
+      {
+        ...SVARHODE,
+        spor: { const: 'frist' },
+        godkjenner_alt: SANN,
+        poster: liste(objekt({ post: ID, ...standpunktet(OM_DAGENE) }, ['post', 'ellers'])),
+      },
+      ['id', 'gjelder', 'regelversjon', 'spor', 'poster']
+    ),
   ],
 };
 const UTSAGN: Skjema = {
   anyOf: [
     varselet({ art: { const: 'varsel' } }),
+    objekt({ id: ID, art: { const: 'foresporsel' }, varsel: ID }, ['id', 'art', 'varsel']),
     objekt(
       {
         id: ID,
@@ -174,8 +218,10 @@ const UTSAGN: Skjema = {
           objekt(
             {
               post: ID,
-              enige_om: OM_VEDERLAGET,
-              gitt_opp: objekt({ beloep: TALL }, ['beloep']),
+              enige_om: { anyOf: [OM_VEDERLAGET, OM_DAGENE] },
+              gitt_opp: {
+                anyOf: [objekt({ beloep: TALL }, ['beloep']), objekt({ dager: TALL }, ['dager'])],
+              },
               godtar: INNSIGELSER,
             },
             ['post', 'enige_om']
@@ -248,6 +294,10 @@ export interface Saken {
   dokumenter: Dokument[];
   /** Varslene i saken, i rekkefølgen de ble sendt, hvert varsel én gang. */
   varsler: Varsel[];
+  /** Forespørslene om dagene for ett varsel (VS-U149). */
+  foresporsler: { id: Id; varsel: Id }[];
+  /** Varslene et krav har bygd på. */
+  kravde: Set<Id>;
   stilling: Stilling;
 }
 
@@ -258,9 +308,9 @@ const like = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 /** Henvisningene i brevet treffer. Reglene for når et brev kan sendes, prøves ikke her (MM-U43). */
 function henvisningene(b: Brev, saken: Omit<Saken, 'tittel'>) {
-  const { vederlag, forhold } = saken.stilling;
-  const krav = vederlagskravI(b);
-  if (krav) {
+  const { vederlag, forhold, frist } = saken.stilling;
+  for (const krav of [vederlagskravI(b), fristkravI(b)]) {
+    if (!krav) continue;
     const varsler = new Map((krav.varsler ?? []).map((v) => [v.id, v]));
     for (const v of varsler.values()) {
       const kjent = saken.varsler.find((x) => x.id === v.id);
@@ -276,31 +326,31 @@ function henvisningene(b: Brev, saken: Omit<Saken, 'tittel'>) {
   }
   for (const s of b.svar ?? [])
     if (s.spor === 'forhold') krev(s.gjelder === forhold.paaberopt?.id, `${s.id}: påberopelsen`);
-  const svar = vederlagssvarI(b);
-  if (svar) {
-    const besvart = vederlag.krav;
+  for (const [svar, besvart] of [
+    [vederlagssvarI(b), vederlag.krav],
+    [fristsvarI(b), frist.krav],
+  ] as const) {
+    if (!svar) continue;
     krev(svar.gjelder === besvart?.id, `${svar.id}: gjelder ikke det siste kravet`);
     krev(
       like(svar.poster.map((p) => p.post).sort(), besvart!.poster.map((p) => p.id).sort()),
       `${svar.id}: kravpostene er ikke de samme som i kravet`
     );
     for (const t of svar.poster) {
-      const varsler = besvart!.poster.find((p) => p.id === t.post)!.varsler ?? [];
+      const varsler: string[] = besvart!.poster.find((p) => p.id === t.post)!.varsler ?? [];
       for (const i of t.ledd?.flatMap((l) => l.innsigelser) ?? [])
-        krev(
-          (varsler as string[]).includes(i.varsel),
-          `${svar.id}: ${t.post} bygger ikke på ${i.varsel}`
-        );
+        krev(varsler.includes(i.varsel), `${svar.id}: ${t.post} bygger ikke på ${i.varsel}`);
     }
   }
   const aksept = akseptI(b);
   if (aksept) {
-    krev(aksept.gjelder === vederlag.svar?.id, `${aksept.id}: gjelder ikke det siste svaret`);
+    const spor = aksept.gjelder === frist.svar?.id ? frist : vederlag;
+    krev(aksept.gjelder === spor.svar?.id, `${aksept.id}: gjelder ikke det siste svaret`);
     krev(
       // Bare det svaret sier. `gitt_opp` er vår regel, og en endret regel stopper ikke gamle brev.
       like(
         aksept.utfall.map((e) => [e.post, e.enige_om]),
-        enigheten(vederlag.krav!, vederlag.svar!).map((e) => [e.post, e.enige_om])
+        enigheten(spor.krav!, spor.svar!).map((e) => [e.post, e.enige_om])
       ),
       `${aksept.id}: utfallet i brevet er ikke det svaret gir`
     );
@@ -325,12 +375,18 @@ export function lesSaken(journal: readonly Journalrad[]): Saken {
     brev: [],
     dokumenter: [],
     varsler: [],
+    foresporsler: [],
+    kravde: new Set(),
     stilling: NY_SAK,
   };
   for (const h of rader.map(lesRad)) {
     if (h.type === 'brev') {
       henvisningene(h, saken);
       saken.varsler.push(...varslerI(h).filter((v) => !saken.varsler.some((x) => x.id === v.id)));
+      for (const u of h.utsagn ?? [])
+        if (u.art === 'foresporsel') saken.foresporsler.push({ id: u.id, varsel: u.varsel });
+      for (const k of [vederlagskravI(h), fristkravI(h)])
+        for (const v of k?.varsler ?? []) saken.kravde.add(v.id);
       saken.stilling = etter(saken.stilling, h);
       saken.brev.push(h);
     } else saken.dokumenter.push(h);

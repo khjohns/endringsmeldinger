@@ -19,6 +19,8 @@ export interface Sted {
 /** De særskilte utgiftene i punkt 34.1.3, bokstav for bokstav i kontrakten. */
 export type Utgift = 'produktivitet' | 'rigg_og_drift';
 export type Vederlagshjemmel = '34.1.2' | '34.1.3' | '34.3.3' | '34.4';
+export type Fristhjemmel = '33.4' | '33.6.1' | '33.6.2';
+export type Hjemmel = Vederlagshjemmel | Fristhjemmel;
 
 /**
  * Varselhenvisningen. ID-en følger varselet gjennom versjonene.
@@ -26,6 +28,11 @@ export type Vederlagshjemmel = '34.1.2' | '34.1.3' | '34.3.3' | '34.4';
  * vite om varselet gjelder utgiftene i kravposten for å foreslå det.
  */
 export type Varsel = { id: ID; sted: Sted } & (
+  | { hjemmel: '33.4'; gjelder: string }
+  /** Dagene. Kravet selv, eller et tidligere krav. */
+  | { hjemmel: '33.6.1' }
+  /** Svaret på forespørselen om ett varsel etter punkt 33.4 (VS-U149). */
+  | { hjemmel: '33.6.2'; svarer_paa: ID }
   | { hjemmel: '34.1.2'; gjelder?: string }
   | { hjemmel: '34.1.3'; utgifter: Utgift; klar_over_utgiftene?: Dato }
   | { hjemmel: '34.3.3' | '34.4'; gjelder: string }
@@ -68,7 +75,23 @@ export interface Vederlagskrav {
   varsler?: Minst1<Varsel>;
   poster: Minst1<Vederlagspost>;
 }
-export type Krav = Paaberopelse | Vederlagskrav;
+
+export interface Fristpost {
+  id: ID;
+  frist: { frist_id: number; nummer: string; navn: string };
+  dager: number;
+  varsler?: Minst1<ID>;
+  /** Hvor mange av dagene som bygger på varselet det ble spurt om (VS-U149). */
+  svarte_dager?: Minst1<{ varsel: ID; dager: number }>;
+}
+export interface Fristkrav {
+  id: ID;
+  spor: 'frist';
+  erstatter?: ID;
+  varsler?: Minst1<Varsel>;
+  poster: Minst1<Fristpost>;
+}
+export type Krav = Paaberopelse | Vederlagskrav | Fristkrav;
 
 // ── Svaret ──
 
@@ -85,6 +108,8 @@ export type OmVederlaget =
   | { oppgjoersform: 'enhetspriser'; justert?: true; begrenset_av?: Minst1<ID> }
   | { oppgjoersform: 'regningsarbeid'; begrenset_av?: Minst1<ID> };
 
+export type OmDagene = { dager: number } | { deler: Minst1<{ varsel: ID; dager: number }> };
+
 /** Det byggherren godkjenner hvis innsigelsene fører fram, og leddene foran ikke gjør det (P15). */
 export interface Ledd<G> {
   hvis: 'varselet';
@@ -95,7 +120,7 @@ export interface Standpunkt<G> {
   ledd?: Minst1<Ledd<G>>;
   ellers: G | Ingenting;
 }
-export type Postsvar = Standpunkt<OmVederlaget> & { post: ID };
+export type Postsvar<G = OmVederlaget> = Standpunkt<G> & { post: ID };
 
 interface Svarhode {
   id: ID;
@@ -109,7 +134,12 @@ export type Vederlagssvar = Svarhode & {
   godkjenner_alt?: true;
   poster: Minst1<Postsvar>;
 };
-export type Svar = Forholdssvar | Vederlagssvar;
+export type Fristsvar = Svarhode & {
+  spor: 'frist';
+  godkjenner_alt?: true;
+  poster: Minst1<Postsvar<OmDagene>>;
+};
+export type Svar = Forholdssvar | Vederlagssvar | Fristsvar;
 
 // ── Utsagnene ──
 
@@ -120,13 +150,14 @@ export type Svar = Forholdssvar | Vederlagssvar;
  */
 export interface Enighet {
   post: ID;
-  enige_om: OmVederlaget | Ingenting;
-  gitt_opp?: { beloep: number };
+  enige_om: OmVederlaget | OmDagene | Ingenting;
+  gitt_opp?: { beloep: number } | { dager: number };
   godtar?: Minst1<Innsigelse>;
 }
 
 export type Utsagn =
   | ({ art: 'varsel' } & Varsel)
+  | { id: ID; art: 'foresporsel'; varsel: ID }
   | {
       id: ID;
       art: 'aksept';
@@ -171,7 +202,7 @@ export type Dokument = Rad & {
   type: 'dokument';
   sendt: Dato;
   korrespondansetype: 'brev' | 'e_post' | 'moetereferat';
-  innhold: Minst1<{ avsender: Part; art: Dokumentart; spor?: 'forhold' | 'vederlag' }>;
+  innhold: Minst1<{ avsender: Part; art: Dokumentart; spor?: 'forhold' | 'vederlag' | 'frist' }>;
   beskrivelse?: string;
 };
 export type Hendelse = Brev | Dokument;
@@ -180,9 +211,15 @@ export const vederlagskravI = (b: Brev): Vederlagskrav | undefined =>
   b.krav?.find((k): k is Vederlagskrav => k.spor === 'vederlag');
 export const vederlagssvarI = (b: Brev): Vederlagssvar | undefined =>
   b.svar?.find((s): s is Vederlagssvar => s.spor === 'vederlag');
+export const fristkravI = (b: Brev): Fristkrav | undefined =>
+  b.krav?.find((k): k is Fristkrav => k.spor === 'frist');
+export const fristsvarI = (b: Brev): Fristsvar | undefined =>
+  b.svar?.find((s): s is Fristsvar => s.spor === 'frist');
 export const akseptI = (b: Brev): Aksept | undefined =>
   b.utsagn?.find((u): u is Aksept => u.art === 'aksept');
 export const varslerI = (b: Brev): Varsel[] => [
   ...(b.utsagn ?? []).flatMap((u) => (u.art === 'varsel' ? [u] : [])),
-  ...(vederlagskravI(b)?.varsler ?? []).filter((v) => v.sted.hendelse === b.id),
+  ...[...(vederlagskravI(b)?.varsler ?? []), ...(fristkravI(b)?.varsler ?? [])].filter(
+    (v) => v.sted.hendelse === b.id
+  ),
 ];

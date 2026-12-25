@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { etter, NY_SAK, vederlaget } from '../proeve/utfall.ts';
+import { etter, fristen, NY_SAK, vederlaget } from '../proeve/utfall.ts';
 import type { Dokument } from '../proeve/format.ts';
 import { kravet, lagSaken, svaret, TIL_KRAVET } from './proevesak.ts';
 
@@ -74,6 +74,65 @@ describe('prøven av kjernen (#3498)', () => {
     const uten = structuredClone(kravet(s));
     delete uten.krav!.poster[1].varsler['34.1.3'];
     expect(s.send('TE', 20, uten as never)).toBe('VARSELET_ER_IKKE_VALGT');
+  });
+
+  it('lar forespørselen gjelde ett av to varsler, og verner dagene i svaret (NY-1, VS-U149)', () => {
+    const s = lagSaken();
+    TIL_KRAVET(s);
+    s.send('TE', 13, { type: 'send_brev', varsler: [{ hjemmel: '33.4', gjelder: 'stein' }] });
+    s.send('TE', 14, {
+      type: 'send_brev',
+      varsler: [{ hjemmel: '33.4', gjelder: 'vinterarbeid' }],
+    });
+    const [stein, vinter] = s.saken().varsler.filter((v) => v.hjemmel === '33.4');
+    s.send('BH', 15, { type: 'send_brev', foresporsel: stein.id });
+    expect(s.send('BH', 15, { type: 'send_brev', foresporsel: stein.id })).toBe('ALT_SPURT');
+    const poster = [
+      {
+        frist: { frist_id: 1, nummer: '1', navn: 'Overtakelse' },
+        dager: 14,
+        varsler: [stein.id, vinter.id],
+      },
+    ];
+    expect(s.send('TE', 20, { type: 'send_brev', frist: { poster } })).toBe('SVARTE_DAGER_MANGLER');
+    const svarte_dager = [{ varsel: stein.id, dager: 6 }];
+    const k = s.send('TE', 20, {
+      type: 'send_brev',
+      frist: { poster: [{ ...poster[0], svarte_dager }] },
+    });
+    const krav = s.saken().stilling.frist.krav!;
+    const deler = (a: number, b: number) => [
+      { varsel: stein.id, dager: a },
+      { varsel: vinter.id, dager: b },
+    ];
+    const svar = (etter3361: ReturnType<typeof deler>) => ({
+      type: 'send_brev',
+      svar: {
+        frist: {
+          krav: krav.id,
+          varsler: krav.varsler!.map((v) => ({
+            varsel: v.id,
+            mener: v.hjemmel === '33.4' ? 'ingen' : 'for_sent',
+          })),
+          poster: [
+            {
+              post: krav.poster[0].id,
+              hvis: { '33.6.2': deler(0, 8), '33.6.1': etter3361 },
+              ellers: deler(6, 8),
+            },
+          ],
+        },
+      },
+    });
+    expect(s.send('BH', 25, svar(deler(2, 8)))).toBe('DAGENE_ER_VERNET');
+    const b = s.send('BH', 26, svar(deler(6, 3)));
+    const g = s.send('TE', 27, {
+      type: 'send_brev',
+      aksept: { svar: s.saken().stilling.frist.svar!.id },
+    });
+    if (process.env.VIS) writeFileSync(`${process.env.VIS}.frist`, [k, b, g].join('\n\n=====\n\n'));
+    expect(fristen(s.saken().stilling)).toMatchObject({ grunn: 'godtatt', sum: 8 });
+    expect(vederlaget(s.saken().stilling)).toEqual({ sammenfall: false });
   });
 
   it('et dokument kan ikke nå utfallsdelen', () => {

@@ -5,7 +5,7 @@
 <script lang="ts">
   import { innsigelseneMot, TAPER_KRAVET, type SendBrev } from '#kjerne/proeve/kommando.ts';
   import type { Mening } from '#kjerne/proeve/kommando.ts';
-  import type { Varsel, Vederlagshjemmel, Vederlagspost } from '#kjerne/proeve/format.ts';
+  import type { Hjemmel, Varsel, Vederlagspost } from '#kjerne/proeve/format.ts';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Avkrysninger from '#lib/components/varden/Avkrysninger.svelte';
   import Datorader, { type Datorad } from '#lib/components/varden/Datorader.svelte';
@@ -31,13 +31,13 @@
   let gjelder = $state<Record<string, string[]>>({});
   let beloep = $state<Record<string, string>>({});
 
-  const NAVN: Record<Vederlagshjemmel, string> = {
+  const NAVN: Partial<Record<Hjemmel, string>> = {
     '34.1.2': 'Varselet om vederlagsjustering',
     '34.1.3': 'Varselet om særskilt vederlagsjustering',
     '34.3.3': 'Varselet om justering av enhetsprisene',
     '34.4': 'Varselet før regningsarbeidet settes i gang',
   };
-  const FOELGEN: Record<Vederlagshjemmel, string> = {
+  const FOELGEN: Partial<Record<Hjemmel, string>> = {
     '34.1.2': 'kravet er tapt',
     '34.1.3': 'påløpte utgifter er tapt',
     '34.3.3': 'justeringen begrenses',
@@ -187,7 +187,7 @@
     {#each felles as v (v.id)}
       <Spoersmaal
         id={`varsel-${v.id}`}
-        tittel={NAVN[v.hjemmel]}
+        tittel={NAVN[v.hjemmel] ?? ''}
         tillegg={`for ${oppramset(postene(v).map((p) => p.betegnelse))}`}
         hjemmel={[v.hjemmel]}
       >

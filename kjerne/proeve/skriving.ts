@@ -9,7 +9,8 @@ import { kalenderdag } from '../format/leser.ts';
 import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { lagBrevtekst, titlene, viserTil } from './brevtekst.ts';
-import type { Brev, Minst1, Sted, Svar, Utsagn, Varsel } from './format.ts';
+import { byggFristkravet, fristsvarene } from './frist.ts';
+import type { Brev, Fristpost, Minst1, Sted, Svar, Utsagn, Varsel } from './format.ts';
 import { byggKravet, byggPostsvarene, formfeil, type Kommando, type SendBrev } from './kommando.ts';
 import { brevetKanSendes, dokumentetKanLeggesTil, type Brudd } from './kontroll.ts';
 import { BREV, DOKUMENT, FORMAT_I_PROEVEN, lesSaken, type Saken } from './leser.ts';
@@ -23,7 +24,7 @@ const avvist = (avvisning: Brudd): Utfall => ({ godtatt: false, avvisning });
 
 /** Kravet, svaret og utsagnene i brevet. Serveren lager ID-ene og fryser stedene. */
 function innholdet(k: SendBrev, saken: Saken, her: Sted, nyId: () => string) {
-  const { forhold, vederlag } = saken.stilling;
+  const { forhold, vederlag, frist } = saken.stilling;
   const regelversjon = KJERNE.regler.versjon;
   const krav: NonNullable<Brev['krav']>[number][] = [];
   const svar: Svar[] = [];
@@ -38,6 +39,32 @@ function innholdet(k: SendBrev, saken: Saken, her: Sted, nyId: () => string) {
       spor: 'vederlag',
       ...(vederlag.krav ? { erstatter: vederlag.krav.id } : {}),
       ...(varsler.length ? { varsler: varsler.map(utenArt) as Minst1<Varsel> } : {}),
+      poster: poster as Minst1<(typeof poster)[number]>,
+    });
+  }
+  if (k.frist) {
+    const { varsler, poster } = byggFristkravet(k.frist, saken, her, nyId);
+    krav.push({
+      id: nyId(),
+      spor: 'frist',
+      ...(frist.krav ? { erstatter: frist.krav.id } : {}),
+      varsler: varsler.map(utenArt) as Minst1<Varsel>,
+      poster: poster as Minst1<Fristpost>,
+    });
+  }
+  if (k.foresporsel) utsagn.push({ id: nyId(), art: 'foresporsel', varsel: k.foresporsel });
+  if (k.svar?.frist) {
+    const besvart = frist.krav!;
+    const poster = fristsvarene(k.svar.frist, besvart);
+    const alt = besvart.poster.every((p) =>
+      godkjennerPosten(p, poster.find((x) => x.post === p.id)!)
+    );
+    svar.push({
+      id: nyId(),
+      gjelder: besvart.id,
+      regelversjon,
+      spor: 'frist',
+      ...(alt ? { godkjenner_alt: true } : {}),
       poster: poster as Minst1<(typeof poster)[number]>,
     });
   }
@@ -71,7 +98,10 @@ function innholdet(k: SendBrev, saken: Saken, her: Sted, nyId: () => string) {
       art: 'aksept',
       gjelder: k.aksept.svar,
       regelversjon,
-      utfall: enigheten(vederlag.krav!, vederlag.svar!),
+      utfall:
+        k.aksept.svar === frist.svar?.id
+          ? enigheten(frist.krav!, frist.svar)
+          : enigheten(vederlag.krav!, vederlag.svar!),
       ...(dokument
         ? { foerst_gitt: { sted: { hendelse: dokument.id, dato: dokument.sendt } } }
         : {}),

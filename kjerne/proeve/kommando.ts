@@ -19,6 +19,7 @@ import type {
   Vederlagshjemmel,
   Vederlagspost,
 } from './format.ts';
+import type { Fristsvarutkast, Fristutkast } from './frist.ts';
 import type { Stilling } from './utfall.ts';
 
 /** Kravet selv er varselet (P9). Ellers ID-en til et varsel i saken. */
@@ -49,15 +50,20 @@ export interface Svarutkast {
     varsler: { varsel: string; mener: Mening; poster?: string[] }[];
     poster: Postsvarutkast[];
   };
+  frist?: Fristsvarutkast;
 }
 export interface SendBrev {
   type: 'send_brev';
   paaberopelse?: { hovedkategori: string; underkategori: string; klar_over_forholdet: string };
   varsler?: (
     | { hjemmel: '34.1.2' }
+    | { hjemmel: '33.4'; gjelder: string }
     | { hjemmel: '34.1.3'; utgifter: Utgift; klar_over_utgiftene?: string }
   )[];
   krav?: { poster: Postutkast[] };
+  frist?: Fristutkast;
+  /** Varselet etter punkt 33.4 byggherren ber om dagene for. */
+  foresporsel?: string;
   svar?: Svarutkast;
   aksept?: { svar: string; foerst_gitt?: string };
   /** Partens begrunnelser, etter punktet i brevet. */
@@ -78,6 +84,36 @@ const TALL: Skjema = { type: 'number' };
 const UTGIFT: Skjema = { enum: ['produktivitet', 'rigg_og_drift'] };
 const HJEMLER = ['34.1.2', '34.1.3', '34.3.3', '34.4'];
 const perHjemmel = (s: Skjema) => objekt(Object.fromEntries(HJEMLER.map((h) => [h, s])), []);
+const DELER = liste(objekt({ varsel: ID, dager: TALL }, ['varsel', 'dager']));
+const DAGENE: Skjema = { anyOf: [TALL, DELER] };
+const FRISTUTKAST = objekt(
+  {
+    frist: objekt({ frist_id: TALL, nummer: TEKST, navn: TEKST }, ['frist_id', 'nummer', 'navn']),
+    dager: TALL,
+    varsler: liste(ID),
+    svarte_dager: DELER,
+  },
+  ['frist', 'dager', 'varsler']
+);
+const FRISTSVARUTKAST = objekt(
+  {
+    krav: ID,
+    varsler: liste(
+      objekt({ varsel: ID, mener: { enum: ['ingen', 'for_sent', 'mangler'] } }, ['varsel', 'mener'])
+    ),
+    poster: liste(
+      objekt(
+        {
+          post: ID,
+          hvis: objekt({ '33.4': DAGENE, '33.6.1': DAGENE, '33.6.2': DAGENE }, []),
+          ellers: DAGENE,
+        },
+        ['post', 'ellers']
+      )
+    ),
+  },
+  ['krav', 'varsler', 'poster']
+);
 const SKJEMA: Record<Kommando['type'], Skjema> = {
   send_brev: objekt(
     {
@@ -89,6 +125,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       varsler: liste({
         anyOf: [
           objekt({ hjemmel: { const: '34.1.2' } }, ['hjemmel']),
+          objekt({ hjemmel: { const: '33.4' }, gjelder: TEKST }, ['hjemmel', 'gjelder']),
           objekt(
             { hjemmel: { const: '34.1.3' }, utgifter: UTGIFT, klar_over_utgiftene: KALENDERDAG },
             ['hjemmel', 'utgifter']
@@ -139,9 +176,12 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
             },
             ['krav', 'varsler', 'poster']
           ),
+          frist: FRISTSVARUTKAST,
         },
         []
       ),
+      frist: objekt({ poster: liste(FRISTUTKAST) }, ['poster']),
+      foresporsel: ID,
       aksept: objekt({ svar: ID, foerst_gitt: ID }, ['svar']),
       begrunnelser: { type: 'object', additionalProperties: TEKST },
       vist: liste(TEKST),
