@@ -2,13 +2,12 @@ import Modell
 
 /-! # Konkrete forløp
 
-`d 1012` er 12. oktober klokka 12, og `kl 1012 1400` er klokka 14. Beløpene er kroner, og for frister dager.
+`d 1012` er 12. oktober. Beløpene er kroner, og for frister dager.
 Forventningen står etter kilden, ikke etter kjøringen. -/
 
 namespace Streng.Eksempler
 
-def kl (n k : Nat) : Tid := n * 10000 + k
-def d (n : Nat) : Tid := kl n 1200
+def d (n : Nat) : Tid := n
 
 abbrev H := Hendelse Nat
 
@@ -124,11 +123,10 @@ example : merker eksempel2 = [(3, .varsel v1 P1)] ∧ sum eksempel2 = 500000 := 
 def egetNyere := [teBrev 1 (d 1003) [krev P1 500000], bhBrev 2 (d 1012) [svar P1 400000], bhDok 3 (d 1005) [svar P1 300000]]
 example : merker egetNyere = [] := by decide
 
--- S22 A: Samme dag avgjør klokkeslettet om det trengs et merke, men aldri utfallet.
-def sammeDag (k : Nat) := [teBrev 1 (d 1003) [krev P1 500000], bhBrev 2 (kl 1012 1400) [svar P1 400000],
-  bhDok 3 (kl 1012 k) [svar P1 350000]]
-example : merker (sammeDag 1500) = [(3, .post P1)] ∧ merker (sammeDag 900) = [] ∧
-    st (sammeDag 1500) P1 = st (sammeDag 900) P1 := by decide
+-- S26 B: Et dokument fra samme dag som brevet får merket. Et eldre får det ikke.
+def dokumentFra (dag : Nat) := [teBrev 1 (d 1003) [krev P1 500000], bhBrev 2 (d 1012) [svar P1 400000],
+  bhDok 3 (d dag) [svar P1 350000]]
+example : merker (dokumentFra 1012) = [(3, .post P1)] ∧ merker (dokumentFra 1011) = [] := by decide
 
 -- N1: Et svar på e-post til en eldre versjon. Kravet på 600 000 kr er ubesvart.
 def nyVersjon := [teBrev 1 (d 1003) [krev P1 500000], teBrev 2 (d 1010) [krev P1 600000], bhDok 3 (d 1012) [svar P1 500000]]
@@ -240,6 +238,14 @@ example : st (ePostSvar ++ [teBrev 3 (d 1020) [godta P1]]) P1 = .krevd 1 ⟨.sum
 def avslagPaaEPost := [teBrev 1 (d 1003) [paaberop, krev P1 500000 [v1]], bhDok 2 (d 1012) [nei, forSentFor v1 P1]]
 example : (Uf (avslagPaaEPost ++ [teBrev 3 (d 1020) [.godtarOmForholdet (some 2)]]) P1).forhold = .enigeOmAvslaget ∧
     (Uf (avslagPaaEPost ++ [teBrev 3 (d 1020) [.godtarOmVarselet v1 .alle (some 2)]]) P1).sammenfall = some .tapt := by decide
+-- Byggherren godtar et registrert trekk, av posten eller av påberopelsen.
+def trekkPaaEPost (u : U) := [teBrev 1 (d 1003) [paaberop, krev P1 500000], bhBrev 2 (d 1012) [ja, svar P1 500000],
+  teDok 3 (d 1101) [u]]
+example : sum (trekkPaaEPost (.trekker P1)) = 500000 ∧ merker (trekkPaaEPost (.trekker P1)) = [(3, .post P1)] ∧
+    (let h := trekkPaaEPost (.trekker P1) ++ [bhBrev 4 (d 1103) [.godtarTrekket 3 (some P1)]]
+     st h P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧ merker h = []) := by decide
+example : let h := trekkPaaEPost .trekkerPaaberopelsen ++ [bhBrev 4 (d 1103) [.godtarTrekket 3 none]]
+    st h P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧ (Uf h P1).forhold = .trukket ∧ merker h = [] := by decide
 -- Byggherren har sendt 350 000 kr etter e-posten. Da kan e-posten ikke godtas.
 example : st (ePostSvar ++ [bhBrev 3 (d 1016) [svar P1 350000], teBrev 4 (d 1020) [godtaDok P1 2 500000]]) P1 =
     .krevd 1 ⟨.sum 500000, []⟩ (some (sv 350000)) := by decide
@@ -269,7 +275,7 @@ example : st avsluttet P2 = .ikkeKrevd ∧ merker avsluttet = [(5, .post P2)] :=
 -- Byggherren kan ikke hente fram kravet på P1.
 example : st (avsluttet ++ [bhBrev 7 (d 305) [svarPaa P1 6 350000]]) P1 = .trukket 1 ⟨.sum 300000, []⟩ := by decide
 
--- 8061119462 punkt 2: Kravet er trukket 15.10. En e-post fra 20.10 krever på nytt, og byggherren svarer på den.
+-- S28 A: Kravet er trukket 15.10. En e-post fra 20.10 krever på nytt, og byggherren svarer på den.
 def kreverIgjen := [teBrev 1 (d 1003) [krev P1 500000], teBrev 2 (d 1015) [.trekker P1], teDok 3 (d 1020) [krev P1 300000]]
 example : st kreverIgjen P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧ merker kreverIgjen = [(3, .post P1)] ∧
     st (kreverIgjen ++ [bhBrev 4 (d 1025) [svarPaa P1 3 300000]]) P1 = .krevd 3 ⟨.sum 300000, []⟩ (some (sv 300000)) := by
@@ -292,5 +298,8 @@ example : kort dager D1 = (kr 14, some 14) ∧ kort dager D2 = (kr 5, some 5) �
 def papirordre (paaPapir : Bool) := dager ++ [.ordre paaPapir [(D1, 14), (D2, 5)], bhDok 4 (d 1015) [svar D1 7]]
 example : fristen (kjoer fasit (papirordre true)) D1 = some 14 ∧ fristen (kjoer fasit (papirordre false)) D1 = some 14 ∧
     kort (papirordre true) D1 = kort dager D1 ∧ merker (papirordre true) = [] := by decide
+
+-- S27 A: Merkene er borte når endringsordren er sendt.
+example : merker (eldreInnsigelse ++ [.ordre false []]) = [] := by decide
 
 end Streng.Eksempler

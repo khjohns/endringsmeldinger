@@ -33,7 +33,8 @@ example : st' { svaretTarInnDokumentet := false } svarPaaEldre P1 = st' fasit el
 
 -- eldre_enn_trekket og trukket_staar: Et krav fra før trekket kommer tilbake når BH svarer på det.
 def utenGjeldende : Regler := { bareDetSomGjelder := false }
-example : st' utenGjeldende (klokka 1000) P1 = .krevd 3 ⟨.sum 300000, []⟩ (some (sv 300000)) := by decide
+example : st' utenGjeldende (avsluttet ++ [bhBrev 7 (d 305) [svarPaa P1 6 350000]]) P1 = .krevd 6 ⟨.sum 350000, []⟩ (some (sv 350000)) := by
+  decide
 -- E6: TE godtar en innsigelse BH har gått fra i et nyere brev, og kravet på 500 000 kr er tapt.
 example : (U' utenGjeldende (gaattFra false) P1).sammenfall = some .tapt := by decide
 -- trukket_staar: Et trukket krav kommer tilbake når BH svarer.
@@ -74,6 +75,8 @@ example : merkerI { merket := false } ePostSvar = [] := by decide
 example : merkerI { innsigelseAlltidMerket := false } eksempel2 = [] := by decide
 -- N5: En e-post som ikke sier hva grunnen er, flytter datoen.
 example : (U' { grunnenMaaSies := false } henvistUtenGrunn P1).aapne = [] := by decide
+-- E11_merkene: Merket står etter endringsordren.
+example : merkerI { ordrenTarBortMerkene := false } merketEtterOrdren = [(3, .varsel v1 P1)] := by decide
 -- E8_alene: BH kan ikke ta bort merket ved å frafalle innsigelsen.
 example : merkerI { frafalletVirker := false } frafaller = [(3, .varsel v1 P1)] := by decide
 

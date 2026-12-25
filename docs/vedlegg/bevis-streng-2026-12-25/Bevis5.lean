@@ -28,6 +28,7 @@ def Utsagn.kart (f : V → W) : Utsagn V → Utsagn W
   | .iTide v g => .iTide v g
   | .svarerForholdet paa sv => .svarerForholdet paa sv
   | .frafaller n g => .frafaller n g
+  | .godtarTrekket d p => .godtarTrekket d p
 def Brev.kart (f : V → W) (b : Brev V) : Brev W := ⟨b.nr, b.avsender, b.tid, b.utsagn.map (·.kart f)⟩
 def Hendelse.kart (f : V → W) : Hendelse V → Hendelse W
   | .brev b => .brev (b.kart f)
@@ -54,10 +55,12 @@ variable (f : V → W)
 @[simp] theorem Brev.kart_tid (b : Brev V) : (b.kart f).tid = b.tid := rfl
 
 theorem omhandler_kart (u : Utsagn V) (e : Emne) : (u.kart f).omhandler e = u.omhandler e := by
-  cases u <;> cases e <;> rfl
+  cases u with
+  | godtarTrekket d q => cases q <;> cases e <;> rfl
+  | _ => cases e <;> rfl
 
-theorem sagtNyere_kart (dato : Bool) (l : List (Brev V)) (d : Brev V) (e : Emne) :
-    sagtNyere dato (l.map (·.kart f)) (d.kart f) e = sagtNyere dato l d e := by
+theorem sagtNyere_kart (c : Foran) (l : List (Brev V)) (d : Brev V) (e : Emne) :
+    sagtNyere c (l.map (·.kart f)) (d.kart f) e = sagtNyere c l d e := by
   unfold sagtNyere
   rw [List.any_map]
   congr 1; funext b
@@ -104,6 +107,8 @@ structure KartetOppslag (A : Oppslag V) (A' : Oppslag W) : Prop where
   svar : ∀ n p, A'.svar n p = (A.svar n p).map (·.kart f)
   omForholdet : ∀ n, A'.omForholdet n = A.omForholdet n
   omVarselet : ∀ n v p, A'.omVarselet n v p = A.omVarselet n v p
+  trekk : ∀ n p, A'.trekk n p = A.trekk n p
+  trekkAvPaaberopelsen : ∀ n, A'.trekkAvPaaberopelsen n = A.trekkAvPaaberopelsen n
 
 theorem oppslag_kart (D l : List (Brev V)) :
     KartetOppslag f (oppslag fasit D l) (oppslag fasit (D.map (·.kart f)) (l.map (·.kart f))) where
@@ -118,6 +123,11 @@ theorem oppslag_kart (D l : List (Brev V)) :
   omVarselet n v p := (registrert_kart f D l _ _ _ (velgOmVarselet fasit v p) (velgOmVarselet fasit v p) id fun u => by
     cases u <;> try rfl
     all_goals simp only [Utsagn.kart, velgOmVarselet]; split <;> rfl).trans (by rw [Option.map_id]; rfl)
+  trekk n p := (registrert_kart f D l _ _ _ (velgTrekk p) (velgTrekk p) id fun u => by
+    cases u <;> try rfl
+    simp only [Utsagn.kart, velgTrekk]; split <;> rfl).trans (by rw [Option.map_id]; rfl)
+  trekkAvPaaberopelsen n := (registrert_kart f D l _ _ _ velgTrekkAvPaaberopelsen velgTrekkAvPaaberopelsen id
+    fun u => by cases u <;> rfl).trans (by rw [Option.map_id]; rfl)
 
 /-! ## Ett utsagn -/
 
@@ -131,6 +141,7 @@ theorem siForhold_kart {A : Oppslag V} {A' : Oppslag W} (h : KartetOppslag f A A
   cases u with
   | svarerForholdet paa sv => cases paa <;> simp only [Utsagn.kart, siForhold, h.paaberopelse]
   | godtarOmForholdet paa => cases paa <;> simp only [Utsagn.kart, siForhold, h.omForholdet]
+  | godtarTrekket d q => cases q <;> simp only [Utsagn.kart, siForhold, h.trekkAvPaaberopelsen]
   | _ => rfl
 
 theorem medHenvisningen_kart (x : PostTilstand V) (k : Krav V) :
@@ -156,6 +167,10 @@ theorem siPost_kart {A : Oppslag V} {A' : Oppslag W} (h : KartetOppslag f A A') 
     · obtain ⟨st, s, h⟩ := x; cases st <;> rfl
     · rfl
   | trekkerPaaberopelsen => obtain ⟨st, s, h⟩ := x; cases st <;> rfl
+  | godtarTrekket d q =>
+    simp only [Utsagn.kart, siPost, h.trekk]; split
+    · obtain ⟨st, s, h⟩ := x; cases st <;> rfl
+    · rfl
   | godtar q t =>
     simp only [Utsagn.kart, siPost]; split
     · obtain ⟨st, s, h⟩ := x

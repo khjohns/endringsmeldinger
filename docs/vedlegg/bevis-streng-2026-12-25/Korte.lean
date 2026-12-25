@@ -30,7 +30,7 @@ structure Sett where
 
 def enPost (navn : String) (p : Post) (x y z : Nat) : Sett := ⟨navn, [p], [paaberop, krev p x [v1]], [
   .brev .te [krev p y [v1]], .brev .te [.trekker p], .brev .te [godta p], .brev .te [godtaInnsigelsen v1],
-  .brev .te [godtaDok p 13 x [v1]], .brev .te [.godtarOmVarselet v1 .alle (some 14)],
+  .brev .bh [.godtarTrekket 11 (some p)], .brev .te [godtaDok p 13 x [v1]], .brev .te [.godtarOmVarselet v1 .alle (some 14)],
   .brev .bh [ja, svar p z], .brev .bh [forSent v1], .brev .bh [iTide v1], .brev .bh [svarPaa p 10 y],
   .dok 10 .te (d 1006) [krev p y [v1]], .dok 11 .te (d 1016) [.trekker p], .dok 12 .te (d 1014) [godta p],
   .dok 13 .bh (d 1012) [ja, svar p z], .dok 14 .bh (d 1008) [forSentFor v1 p], .dok 15 .bh (d 1013) [.iTide v1 (.bare [p])]]⟩
@@ -48,7 +48,7 @@ def sett : List Sett := [
     .brev .bh [ja], .brev .bh [nei], .brev .bh [svar P1 100000], .brev .te [.trekkerPaaberopelsen], .brev .te [paaberop],
     .brev .te [.godtarOmForholdet none, .trekker P1], .brev .bh [.svarerForholdet none .paaleggetFrafalt],
     .brev .bh [.svarerForholdet (some 10) .godkjent],
-    .brev .te [.godtarOmForholdet (some 11)], .brev .te [.godtarOmForholdet (some 12)],
+    .brev .bh [.godtarTrekket 13 none], .brev .te [.godtarOmForholdet (some 11)], .brev .te [.godtarOmForholdet (some 12)],
     .dok 10 .te (d 1006) [.paaberoper [endring]], .dok 11 .bh (d 1008) [nei], .dok 12 .bh (d 1012) [ja],
     .dok 13 .te (d 1014) [.trekkerPaaberopelsen]]⟩,
   ⟨"henvisningen", [P1], [paaberop, krev P1 60000 [v1]], [
@@ -101,6 +101,7 @@ def jUtsagn (u : U) : String := match u with
   | .forSent v g => felt [("sier", tekst "forSent"), ("varsel", jVarsel v), ("gjelder", jGjelder g)]
   | .iTide v g => felt [("sier", tekst "iTide"), ("varsel", jVarsel v), ("gjelder", jGjelder g)]
   | .svarerForholdet paa sv => felt [("sier", tekst "svarerForholdet"), ("paaDokument", jNr paa), ("svar", jForhold sv)]
+  | .godtarTrekket n p => felt [("sier", tekst "godtarTrekket"), ("dokument", toString n), ("post", (p.map jPost).getD "null")]
   | .frafaller n g => felt [("sier", tekst "frafaller"), ("dokument", toString n), ("gjelder", jGjelder g)]
 def jBrev (slag : String) (b : Brev Nat) : String :=
   felt [("slag", tekst slag), ("nr", toString b.nr), ("fra", tekst (match b.avsender with | .te => "te" | .bh => "bh")),

@@ -33,11 +33,12 @@ open Streng
 #print axioms ett_brev_fra_totalentreprenoeren
 #print axioms ett_brev_fra_byggherren
 #print axioms E9_uten_tid
-#print axioms E9_samme_dag
+#print axioms E9_datoene
 #print axioms E9_uten_dato
 #print axioms E10
 #print axioms E11
 #print axioms E11_papir
+#print axioms E11_merkene
 #print axioms E11_fristen
 #print axioms E12
 #print axioms E12_merkene

@@ -347,6 +347,7 @@ theorem siPost_ikkeKrevd {A : Oppslag V} {nr : BrevNr} {p : Post}
   | svarer q paa sv => have : q ≠ p := fun h => hu (by simp [Utsagn.poster, h]); simpa [siPost, this] using hx
   | trekker q => simp only [siPost]; split <;> simp [hx, Stilling.trekk]
   | trekkerPaaberopelsen => simp [siPost, hx, Stilling.trekk, fasit]
+  | godtarTrekket d q => simp only [siPost]; split <;> simp [hx, Stilling.trekk]
   | viserTil q vs => simp only [siPost, hx.1]; split <;> exact hx
   | godtar q t => simp only [siPost, hx.1, hx.2]; split <;> exact hx
   | godtarRegistrert q d k t => have : q ≠ p := fun h => hu (by simp [Utsagn.poster, h]); simpa [siPost, this] using hx

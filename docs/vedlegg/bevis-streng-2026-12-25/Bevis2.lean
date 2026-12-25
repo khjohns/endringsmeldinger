@@ -21,15 +21,15 @@ theorem E2_dokumentene (s : Sak V) (h : Hendelse V) :
 
 /-- Det dokumentet sier om `e`, har merket fra det registreres. Unntakene er at avsenderen har sagt noe nyere
 om det samme i et brev og det ikke er en innsigelse, har frafalt det, eller at innsigelsen alt er med i utfallet. -/
-theorem E2_ved_registrering (s : Sak V) (d : Brev V) (u : Utsagn V) (e : Emne) (hu : u.omhandler e) :
+theorem E2_ved_registrering (s : Sak V) (hs : s.stengt = none) (d : Brev V) (u : Utsagn V) (e : Emne) (hu : u.omhandler e) :
     let d' : Dokument V := ⟨d, s.brevene.length⟩
-    harMerket fasit s d' u e = true ∨ (u.erInnsigelse = false ∧ sagtNyere true s.brevene d e) ∨
+    harMerket fasit s d' u e = true ∨ (u.erInnsigelse = false ∧ sagtNyere .senereDag s.brevene d e) ∨
       frafaltI s.brevene d e ∨ besvartAvMotparten fasit s.brevene d' e ∨ alleredeMed s.kjerne u e := by
   have h1 : fasit.merket = true := rfl
   have h2 : fasit.frafalletVirker = true := rfl
   have h3 : fasit.innsigelseAlltidMerket = true := rfl
-  simp only [harMerket, fulgtOpp, hu, h1, h2, h3, List.drop_length, List.any_nil]
-  generalize sagtNyere true s.brevene d _ = a
+  simp only [harMerket, fulgtOpp, hu, h1, h2, h3, hs, Option.isNone_none, List.drop_length, List.any_nil]
+  generalize sagtNyere .senereDag s.brevene d _ = a
   generalize frafaltI s.brevene d _ = b
   generalize besvartAvMotparten fasit s.brevene _ e = c
   generalize alleredeMed s.kjerne u e = f
@@ -39,7 +39,7 @@ theorem E2_ved_registrering (s : Sak V) (d : Brev V) (u : Utsagn V) (e : Emne) (
 /-- Dokumentene et utsagn svarer på eller godtar. -/
 def Utsagn.viserTilDok : Utsagn V → List BrevNr
   | .svarer _ (some nr) _ | .svarerForholdet (some nr) _ | .godtarRegistrert _ nr _ _ | .godtarOmForholdet (some nr)
-  | .godtarOmVarselet _ _ (some nr) => [nr]
+  | .godtarOmVarselet _ _ (some nr) | .godtarTrekket nr _ => [nr]
   | _ => []
 
 /-- Brevet fra avsenderen av dokumentet følger opp det som står om `e`. -/
@@ -50,9 +50,9 @@ def foelgerOpp (b : Brev V) (d : Brev V) (e : Emne) : Prop :=
 def svarerPaaDokumentet (b : Brev V) (d : Brev V) (e : Emne) : Prop :=
   b.avsender ≠ d.avsender ∧ ∃ u ∈ b.utsagn, u.omhandler e ∧ d.nr ∈ u.viserTilDok
 
-theorem sagtNyere_legg_til (dato : Bool) (l : List (Brev V)) (b d : Brev V) (e : Emne) :
-    sagtNyere dato (l ++ [b]) d e = (sagtNyere dato l d e ||
-      (decide (b.avsender = d.avsender) && (!dato || decide (d.tid ≤ b.tid)) && b.utsagn.any (·.omhandler e))) := by
+theorem sagtNyere_legg_til (c : Foran) (l : List (Brev V)) (b d : Brev V) (e : Emne) :
+    sagtNyere c (l ++ [b]) d e = (sagtNyere c l d e ||
+      (decide (b.avsender = d.avsender) && c.holder d.tid b.tid && b.utsagn.any (·.omhandler e))) := by
   simp [sagtNyere, List.any_append]
 
 theorem frafaltI_mono {l : List (Brev V)} {b d : Brev V} {e : Emne} (h : frafaltI l d e) : frafaltI (l ++ [b]) d e := by
@@ -180,18 +180,19 @@ theorem alleredeMed_ny {s : Sak V} {b : Brev V} {u : Utsagn V} {e : Emne}
   | _ => simp [alleredeMed] at h
 
 /-- E2: Merket forsvinner bare når avsenderen selv følger opp dokumentet i et brev, når den andre parten svarer på det
-eller godtar det, eller når totalentreprenøren godtar den samme innsigelsen fra et annet dokument. -/
+eller godtar det, når totalentreprenøren godtar den samme innsigelsen fra et annet dokument, eller når endringsordren er
+sendt (S27 A). -/
 theorem E2 (s : Sak V) (h : Hendelse V) (d : Dokument V) (u : Utsagn V) (hu : u ∈ d.brev.egne fasit) (e : Emne)
     (h0 : harMerket fasit s d u e = true) (h1 : harMerket fasit (steg fasit s h) d u e = false) :
-    ∃ b, h = .brev b ∧ (foelgerOpp b d.brev e ∨ svarerPaaDokumentet b d.brev e ∨
+    (∃ a dager, h = .ordre a dager) ∨ ∃ b, h = .brev b ∧ (foelgerOpp b d.brev e ∨ svarerPaaDokumentet b d.brev e ∨
       (u.erInnsigelse ∧ ∃ u' ∈ b.utsagn, u'.omhandler e ∧ ∃ v g n, u' = .godtarOmVarselet v g (some n))) := by
   by_cases hs : s.stengt = none
   · rw [steg_aapen hs] at h1
     cases h with
     | brev b =>
-      refine ⟨b, rfl, ?_⟩
+      refine .inr ⟨b, rfl, ?_⟩
       simp only [harMerket, Bool.and_eq_true, Bool.not_eq_true'] at h0
-      obtain ⟨⟨⟨⟨hm, ho⟩, hf⟩, hb⟩, ha⟩ := h0
+      obtain ⟨⟨⟨⟨⟨hm, hst⟩, ho⟩, hf⟩, hb⟩, ha⟩ := h0
       by_cases hf' : fulgtOpp fasit (s.brevene ++ [b]) d u e = true
       · exact .inl (fulgtOpp_ny hf hf')
       by_cases hb' : besvartAvMotparten fasit (s.brevene ++ [b]) d e = true
@@ -208,10 +209,10 @@ theorem E2 (s : Sak V) (h : Hendelse V) (d : Dokument V) (u : Utsagn V) (hu : u 
         have : harMerket fasit (stegBrev fasit s b) d u e = true := by
           simp only [harMerket, Bool.and_eq_true, Bool.not_eq_true']
           simp only [Bool.not_eq_true] at hf' hb' ha'
-          exact ⟨⟨⟨⟨hm, ho⟩, hf'⟩, hb'⟩, ha'⟩
+          exact ⟨⟨⟨⟨⟨hm, hst⟩, ho⟩, hf'⟩, hb'⟩, ha'⟩
         rw [this] at h1; simp at h1
     | dokument d' => exact absurd (h0.symm.trans h1) (by simp)
-    | ordre a dager => exact absurd (h0.symm.trans h1) (by simp)
+    | ordre a dager => exact .inl ⟨a, dager, rfl⟩
   · rw [steg_stengt hs] at h1; exact absurd (h0.symm.trans h1) (by simp)
 
 /-! ## E5: Sammenfall krever at begge har sagt det -/
@@ -342,6 +343,11 @@ theorem postOk_si (s s' : Sak V) (b : Brev V) (hb : b ∈ s'.brevene) (hd : ∀ 
     · exact trekk
     · exact hx
   | trekkerPaaberopelsen => exact trekk
+  | godtarTrekket d q =>
+    simp only [siPost]
+    split
+    · exact trekk
+    · exact hx
   | godtar q t =>
     simp only [siPost]
     split
@@ -604,6 +610,7 @@ theorem godtatt_er_siste_svar (h : List (Hendelse V)) (p : Post) (n : BrevNr) (k
       | krever q k => simp only [siPost]; split <;> first | exact hx | (intro n k sv t h; simp at h)
       | trekker q => simp only [siPost]; split <;> first | exact hx | (intro n k sv t h; exact absurd h (trekk _ _ _ _))
       | trekkerPaaberopelsen => intro n k sv t h; exact absurd h (trekk _ _ _ _)
+      | godtarTrekket d q => simp only [siPost]; split <;> first | exact hx | (intro n k sv t h; exact absurd h (trekk _ _ _ _))
       | godtar q t =>
         simp only [siPost]
         split

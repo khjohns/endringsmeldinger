@@ -43,10 +43,9 @@ example : sum ePostGodtatt = 400000 ∧ merker ePostGodtatt = [] := by decide
 def utenB : Regler := { svaretTarInnDokumentet := false }
 example : (utfall utenB (kjoer utenB ePostGodtatt).kjerne P1).stilling = .krevd 1 ⟨.sum 500000, []⟩ none := by decide
 
--- TE trekker kravet på e-post og sender ikke noe brev. De 500 000 kr står i summen med merket. BH har ikke noe å svare på.
-def trekkPaaEPost := [teBrev 1 (d 1003) [paaberop, krev P1 500000], bhBrev 2 (d 1012) [ja, svar P1 500000],
-  teDok 3 (d 1101) [.trekker P1]]
-example : sum trekkPaaEPost = 500000 ∧ merker trekkPaaEPost = [(3, .post P1)] := by decide
+-- TE trekker kravet på e-post og sender ikke noe brev. De 500 000 kr står i summen med merket til BH godtar trekket.
+example : let h := trekkPaaEPost (.trekker P1)
+    sum h = 500000 ∧ sum (h ++ [bhBrev 4 (d 1103) [.godtarTrekket 3 (some P1)]]) = 0 := by decide
 
 -- BH sier på e-post at varselet kom for sent, og sender ikke noe brev. De 100 000 kr står i summen med merket. Et nytt
 -- svar fra BH som ikke nevner varselet, tar ikke bort merket.
@@ -81,9 +80,10 @@ example : Uf (sentBrev true) P1 = Uf (sentBrev false) P1 ∧ (Uf (sentBrev true)
 def ordreFoer := dager ++ [.ordre true [(D1, 14)], teBrev 3 (d 1015) [krev P2 80000]]
 def ordreEtter := dager ++ [teBrev 3 (d 1015) [krev P2 80000], .ordre true [(D1, 14)]]
 example : st ordreFoer P2 = .ikkeKrevd ∧ st ordreEtter P2 = .krevd 3 ⟨.sum 80000, []⟩ none := by decide
--- M5: Merket står for alltid etter endringsordren.
-def merketEtterOrdren := eldreInnsigelse ++ [.ordre false [], bhBrev 4 (d 1101) [.frafaller 3 .alle]]
-example : merker merketEtterOrdren = [(3, .varsel v1 P1)] := by decide
+-- S27 A: Merket er borte etter ordren. BH ser det når ordren lages, og innsigelsen står fortsatt på lista.
+def merketEtterOrdren := eldreInnsigelse ++ [.ordre false []]
+example : merker eldreInnsigelse = [(3, .varsel v1 P1)] ∧ merker merketEtterOrdren = [] ∧
+    (kjoer fasit merketEtterOrdren).dokumentene.length = 1 := by decide
 
 /-! ## H6: Den andre parten velger hvilket dokument de svarer på -/
 
@@ -96,22 +96,26 @@ example : kort velger P1 = (kr 300000, some 300000) := by decide
 def toEPoster := ePostSvar ++ [bhDok 3 (d 1016) [svar P1 350000], teBrev 4 (d 1020) [.godtarOmForholdet (some 2), godtaDok P1 2 500000]]
 example : sum toEPoster = 400000 ∧ merker toEPoster = [(3, .post P1)] := by decide
 
-/-! ## H7: Klokkeslettet
+/-! ## H7: Et dokument fra samme dag som brevet
 
-Det eneste stedet klokkeslettet betyr noe for utfallet. TE trekker kravet i et brev 15.10 klokka 14 og registrerer en
-e-post fra samme dag med et krav. BH svarer på e-posten. Er den fra klokka 10, er kravet trukket. Er den fra klokka 16,
-er det et nytt krav. -/
-def klokka (k : Nat) := [teBrev 1 (d 1003) [krev P1 500000], teBrev 2 (kl 1015 1400) [.trekker P1],
-  teDok 3 (kl 1015 k) [krev P1 300000], bhBrev 4 (d 1020) [svarPaa P1 3 300000]]
-example : st (klokka 1000) P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧
-    st (klokka 1600) P1 = .krevd 3 ⟨.sum 300000, []⟩ (some (sv 300000)) := by decide
+TE trekker kravet i et brev 15.10. En e-post fra samme dag krever 300 000 kr. Den er registrert før eller etter brevet. -/
+def sammeDag (dokFoerst : Bool) := let a := teDok 3 (d 1015) [krev P1 300000]; let b := teBrev 2 (d 1015) [.trekker P1]
+  [teBrev 1 (d 1003) [krev P1 500000]] ++ (if dokFoerst then [a, b] else [b, a])
+def medSvar (dokFoerst : Bool) := sammeDag dokFoerst ++ [bhBrev 4 (d 1020) [svarPaa P1 3 300000]]
+-- E-posten har merket bare når den registreres etter brevet (S26 B). BH kan ikke svare på den, så kravet er trukket.
+example : merker (sammeDag false) = [(3, .post P1)] ∧ merker (sammeDag true) = [] ∧
+    st (medSvar false) P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧ st (medSvar true) P1 = .trukket 1 ⟨.sum 500000, []⟩ := by decide
+/-- Kunne BH svare på et dokument fra samme dag, kom det trukne kravet tilbake, også når TE trakk det etter registreringen. -/
+def sammeDagKanBesvares : Regler := { gaattFra := .senereDag }
+example : (utfall sammeDagKanBesvares (kjoer sammeDagKanBesvares (medSvar true)).kjerne P1).stilling =
+    .krevd 3 ⟨.sum 300000, []⟩ (some (sv 300000)) := by decide
 
 /-- Uten datoen i regelen: En part kan bare svare på det den andre har registrert, når den andre ikke har sendt noe brev om
 det samme. -/
-def utenDato : Regler := { datoenTeller := false }
+def utenDato : Regler := { gaattFra := .alltid }
 def stD (h : List H) (p : Post) : Stilling Nat := (utfall utenDato (kjoer utenDato h).kjerne p).stilling
--- Da er kravet trukket uansett klokkeslett, og BH kan ikke velge i H6. En sak ført på e-post er som før.
-example : stD (klokka 1600) P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧ stD velger P1 = .krevd 1 ⟨.sum 500000, []⟩ none ∧
+-- Da kan BH ikke svare på et krav fra etter trekket heller, og ikke velge i H6. En sak ført på e-post er som før.
+example : stD (kreverIgjen ++ [bhBrev 4 (d 1025) [svarPaa P1 3 300000]]) P1 = .trukket 1 ⟨.sum 500000, []⟩ ∧ stD velger P1 = .krevd 1 ⟨.sum 500000, []⟩ none ∧
     stD treOgEtt P1 = st treOgEtt P1 ∧ stD ePostGodtatt P1 = st ePostGodtatt P1 := by decide
 -- Prisen: BH kan ikke svare på det eldre kravet på 600 000 kr (R7) før TE sender et brev.
 example : stD svarPaaEldre P1 = st eldreKrav P1 := by decide

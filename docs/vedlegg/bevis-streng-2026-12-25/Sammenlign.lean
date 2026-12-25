@@ -37,7 +37,7 @@ def gUtsagn (staar : Nat) : U → Option (Hovedlinjen.Utsagn Nat)
   | _ => none
 
 def gBrev (staar : Nat) (kanal : Hovedlinjen.Kanal) (b : Brev Nat) : G :=
-  ⟨b.nr, gPart b.avsender, kanal, ⟨b.tid / 10000, some (b.tid % 10000)⟩, b.utsagn.filterMap fun u => (gUtsagn staar u).map .sier⟩
+  ⟨b.nr, gPart b.avsender, kanal, ⟨b.tid, some 0⟩, b.utsagn.filterMap fun u => (gUtsagn staar u).map .sier⟩
 
 /-- Et svar i et brev gjelder kravet som står i den forrige modellen. Et svar i et dokument gjelder det første kravet. -/
 def gammel (p : Post) (h : List H) : Hovedlinjen.Sak Nat :=
