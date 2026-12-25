@@ -553,6 +553,103 @@ theorem E5_ubesvart [DecidableEq V] (K : Kjerne V) (p : Post) (n : BrevNr) (k : 
     rw [hg, hst]; rfl
   exact ⟨this, by unfold Utfall.avklart; rw [this]; split <;> rfl⟩
 
+/-- S21 B: Det som vises som godtatt, er alltid det siste svaret fra byggherren. Et nytt svar må godtas på nytt. -/
+theorem godtatt_er_siste_svar (h : List (Hendelse V)) (p : Post) (n : BrevNr) (k : Krav V) (sv : Svar V)
+    (t : List (List Varsel)) (hst : ((kjoer fasit h).kjerne.post p).stilling = .godtatt n k sv t) :
+    ((kjoer fasit h).kjerne.post p).sisteSvar = some (n, k, sv) := by
+  let P (x : PostTilstand V) : Prop := ∀ n k sv t, x.stilling = .godtatt n k sv t → x.sisteSvar = some (n, k, sv)
+  suffices P ((kjoer fasit h).kjerne.post p) from this n k sv t hst
+  refine foldl_bevarer (f := steg fasit) (fun s : Sak V => P (s.kjerne.post p)) (by simp [P, tom, tomKjerne]) fun s e _ hs => ?_
+  by_cases hst : s.stengt = none
+  · rw [steg_aapen hst]
+    cases e with
+    | dokument d => exact hs
+    | ordre a dager => exact hs
+    | brev b =>
+      refine foldl_bevarer P hs fun x u _ hx => ?_
+      have trekk : ∀ n k sv t, x.stilling.trekk ≠ .godtatt n k sv t := by
+        intro n k sv t; cases x.stilling <;> simp [Stilling.trekk]
+      have henv : ∀ v g, P (svarPaaHenvisningen v g p x) := by
+        intro v g; unfold svarPaaHenvisningen
+        split
+        · split
+          · intro n k sv t h; simp at h
+          · exact hx
+        · exact hx
+      cases u with
+      | krever q k => simp only [siPost]; split <;> first | exact hx | (intro n k sv t h; simp at h)
+      | trekker q => simp only [siPost]; split <;> first | exact hx | (intro n k sv t h; exact absurd h (trekk _ _ _ _))
+      | trekkerPaaberopelsen => intro n k sv t h; exact absurd h (trekk _ _ _ _)
+      | godtar q paa t =>
+        simp only [siPost]
+        split
+        · cases paa with
+          | none =>
+            simp only
+            split
+            · rename_i hsv; intro n' k' sv' t' h; simp only [Stilling.godtatt.injEq] at h
+              obtain ⟨rfl, rfl, rfl, _⟩ := h; exact hsv
+            · simpa [fasit] using hx
+            · exact hx
+          | some d => simpa [oppslag, fasit] using hx
+        · exact hx
+      | viserTil q vs =>
+        simp only [siPost]
+        split
+        · split
+          · simp only [fasit, if_true]; exact hx
+          · simp only [fasit, if_true]; exact hx
+          · exact hx
+        · exact hx
+      | svarer q paa sv =>
+        have ny : ∀ n (k : Krav V), P (besvart n k sv) := by intro n k n' k' sv' t' h; simp [besvart] at h
+        simp only [siPost]
+        split
+        · cases paa with
+          | some d => simp only; split <;> first | exact ny _ _ | exact hx
+          | none =>
+            simp only [besvarDetSomStaar]
+            split
+            · exact hx
+            · exact ny _ _
+            · simp only [fasit, if_true]; exact ny _ _
+            · rename_i h; simp only [fasit, if_true]; intro n' k' sv' t' h'; simp [h] at h'
+        · exact hx
+      | forSent v g => exact henv v g
+      | iTide v g => exact henv v g
+      | _ => exact hx
+  · rw [steg_stengt hst]; exact hs
+
+/-- Har byggherren ikke sendt noe brev, er ingenting avklart, uansett hva partene har registrert. -/
+theorem uten_brev_fra_byggherren [DecidableEq V] (h : List (Hendelse V)) (hb : ∀ b, .brev b ∈ h → b.avsender = .te)
+    (p : Post) : (utfall fasit (kjoer fasit h).kjerne p).avklart fasit = none := by
+  have hbr : ∀ b ∈ (kjoer fasit h).brevene, b.avsender = .te := by
+    refine foldl_bevarer (f := steg fasit) (fun s : Sak V => ∀ b ∈ s.brevene, b.avsender = .te) (by simp [tom]) fun s e he hs => ?_
+    by_cases hst : s.stengt = none
+    · rw [steg_aapen hst]
+      cases e with
+      | brev b =>
+        intro x hx
+        simp only [stegBrev, List.mem_append, List.mem_singleton] at hx
+        rcases hx with hx | rfl
+        · exact hs x hx
+        · exact hb x he
+      | dokument d => exact hs
+      | ordre a dager => exact hs
+    · rw [steg_stengt hst]; exact hs
+  cases ha : (utfall fasit (kjoer fasit h).kjerne p).avklart fasit with
+  | none => rfl
+  | some x =>
+    have h7 : (utfall fasit (kjoer fasit h).kjerne p).sammenfall = some (.gir (.sum x)) := by
+      unfold Utfall.avklart at ha
+      split at ha
+      · split at ha
+        · rename_i hs; simp only [Option.some.injEq] at ha; rw [hs, ha]
+        · simp at ha
+      · simp at ha
+    obtain ⟨_, _, _, _, ⟨_, b, hm, hav, _⟩, _⟩ := E5 h p _ h7
+    rw [hbr b hm] at hav; simp at hav
+
 /-! ## E7: Summen har bare sammenfall uten forutsetninger -/
 
 theorem E7 (u : Utfall V) (x : V) (h : u.avklart fasit = some x) :

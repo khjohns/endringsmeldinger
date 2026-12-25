@@ -316,6 +316,35 @@ theorem E6_totalentreprenoeren (s : Sak V) (b : Brev V) (hb : b.avsender = .te) 
       | _ => exact hy
   · rw [steg_stengt hs]; exact ⟨rfl, .inl rfl⟩
 
+/-- S15 A: Et kort brev der totalentreprenøren viser til andre varsler, endrer ikke utfallet for noen post. Det gjør
+først svaret fra byggherren. -/
+theorem kort_brev_venter [DecidableEq V] (s : Sak V) (b : Brev V)
+    (hb : ∀ u ∈ b.egne fasit, (∃ v, u = .varsler v) ∨ ∃ q vs, u = .viserTil q vs) (p : Post) :
+    utfall fasit (steg fasit s (.brev b)).kjerne p = utfall fasit s.kjerne p := by
+  by_cases hs : s.stengt = none
+  · simp only [steg_aapen hs]
+    have h1 : ((stegBrev fasit s b).kjerne.post p).stilling = (s.kjerne.post p).stilling := by
+      refine foldl_bevarer (fun y : PostTilstand V => y.stilling = (s.kjerne.post p).stilling) rfl fun y u hu hy => ?_
+      rcases hb u hu with ⟨v, rfl⟩ | ⟨q, vs, rfl⟩
+      · exact hy
+      · simp only [siPost]
+        split
+        · split <;> simpa [fasit] using hy
+        · exact hy
+    have h2 : (stegBrev fasit s b).kjerne.forhold = s.kjerne.forhold :=
+      foldl_uendret fun u hu => by rcases hb u hu with ⟨v, rfl⟩ | ⟨q, vs, rfl⟩ <;> rfl
+    have h3 : (stegBrev fasit s b).kjerne.varsel = s.kjerne.varsel := funext fun v => funext fun q =>
+      foldl_uendret fun u hu => by rcases hb u hu with ⟨v, rfl⟩ | ⟨q, vs, rfl⟩ <;> rfl
+    have h4 : bygger (stegBrev fasit s b).kjerne p = bygger s.kjerne p := by unfold bygger; rw [h1, h2]
+    simp only [utfall, medStilling, h1, h2, h3, h4]
+  · rw [steg_stengt hs]
+
+/-- R7: Svarer byggherren på et registrert krav totalentreprenøren ikke har gått fra, går kravet og svaret inn. -/
+theorem svaret_tar_inn_kravet (s : Sak V) (hs : s.stengt = none) (p : Post) (d nr : BrevNr) (t : Tid) (sv : Svar V)
+    (k : Krav V) (hk : (oppslag fasit s.dok s.brevene).krav d p = some k) :
+    ((steg fasit s (.brev ⟨nr, .bh, t, [.svarer p (some d) sv]⟩)).kjerne.post p).stilling = .krevd d k (some sv) := by
+  simp [steg_aapen hs, stegBrev, siAlt, Brev.egne, Utsagn.part, siPost, hk, besvart]
+
 /-! ## Et trukket krav kommer aldri tilbake av seg selv -/
 
 /-- Totalentreprenøren tar opp igjen posten i et brev: krever den eller godtar et svar. -/
