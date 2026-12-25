@@ -6,6 +6,8 @@ Alle setningene gjelder med reglene i `fasit`, for alle forløp uansett lengde. 
 
 namespace HeleBrev
 
+variable (ar : Arv)
+
 @[simp] theorem hent_lag {α : Type} (f : Slag → α) (s : Slag) : (Begge.lag f).hent s = f s := by cases s <;> rfl
 
 theorem steg_brev (s : Sak) (b : Brev) : steg fasit s (.brev b) =
@@ -50,8 +52,8 @@ theorem H1 (h : List Hendelse) (s s' : Sak) (hk : s.kjerne = s'.kjerne) :
 
 /-- Når og i hvilken rekkefølge dokumentene legges til, betyr ikke noe. -/
 theorem H1_rekkefoelgen (h h' : List Hendelse) (hh : h.filter (!·.erDokument) = h'.filter (!·.erDokument)) :
-    (kjoer fasit h).kjerne = (kjoer fasit h').kjerne := by
-  unfold kjoer; rw [H1 h {} {} rfl, H1 h' {} {} rfl, hh]
+    (kjoer fasit h ar).kjerne = (kjoer fasit h' ar).kjerne := by
+  unfold kjoer; rw [H1 h _ _ rfl, H1 h' _ _ rfl, hh]
 
 /-- Unntaket: Endringsordren på papir gir den samme fristen som en fra løsningen. -/
 theorem H1_papir (s : Sak) (d : List (Navn × Nat)) :
@@ -261,16 +263,14 @@ theorem kravposten_forsvinner_ikke (K : Kjerne) (s : Slag) (k tr) (h : kravetKan
 def lest (k : Krav) : List (Navn × Oppgjoer) := k.map fun p => (p.navn, p.oppgjoer)
 
 /-- Svaret på kravposten uten hvilke innsigelser det er: tallet når alle fører fram, om det er ingen, og om BH ber om tilbud. -/
-def Ledd.lest (l : Ledd) : Oppgjoer × Bool × Bool := (l.svar.foerst, decide (l.svar = .alltid l.svar.foerst), l.berOmTilbud)
+def Ledd.lest (l : Ledd) : Oppgjoer × Bool × Bool := (l.svar.foerst.samlet, l.svar.innsigelser.isEmpty, l.berOmTilbud)
 
 def lestSvar (sv : Svar) : List (Oppgjoer × Bool × Bool) := sv.map Ledd.lest
 
 theorem godkjenner_lest (p : Kravpost) (l : Ledd) : l.godkjenner fasit p = decide (l.lest = (p.oppgjoer, true, false)) := by
   rw [Bool.eq_iff_iff]
   simp only [Ledd.godkjenner, Ledd.lest, fasit, Bool.true_or, Bool.and_true, Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true', Prod.mk.injEq]
-  constructor
-  · rintro ⟨h, h'⟩; rw [h]; exact ⟨rfl, rfl, h'⟩
-  · rintro ⟨h1, h2, h3⟩; exact ⟨h1 ▸ h2, h3⟩
+  cases l.svar <;> simp [Tilfeller.foerst, Tilfeller.innsigelser]
 
 theorem stemmer_lest : ∀ (k : Krav) (sv : Svar), stemmer fasit k sv = decide (lestSvar sv = (HeleBrev.lest k).map fun x => (x.2, true, false))
   | [], [] => rfl
@@ -315,6 +315,11 @@ theorem sammenfall_lest (x : Spor) : x.sammenfall fasit = match x.lest with
 theorem sammenfall_uten_varsler (k k' : Krav) (sv : Option Svar) (g hg : Bool) (h : lest k = lest k') :
     (⟨some k, sv, g, hg⟩ : Spor).sammenfall fasit = (⟨some k', sv, g, hg⟩ : Spor).sammenfall fasit := by
   simp only [sammenfall_lest, Spor.lest, Option.map_some', h]
+
+/-- TE påberoper, trekker eller godtar. Et kort brev om varselet eller datoen er ikke noe nytt om forholdet. -/
+def nyttOmForholdet : Option OmForholdet → Bool
+  | none | some (.viserTil _) | some (.korrigererDatoen _) => false
+  | _ => true
 
 /-- Et kort brev om varselet eller datoen påberopelsen bygger på, endrer ikke om forholdet er avklart, besvart, står eller er åpent. -/
 theorem forholdet_uendret (f : Forhold) (o : Option OmForholdet) (h : nyttOmForholdet o = false) :

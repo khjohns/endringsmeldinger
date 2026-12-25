@@ -7,7 +7,7 @@ partial def skriv (S : Sett) (dybde i : Nat) (etter : Nat) (f : Forloep) (nr : I
     for (h, tatt, s) in f.neste S i do
       let n ← nr.modifyGet fun n => (n, n + 1)
       IO.println (jLinje S.navn n (some etter) h tatt s)
-      if tatt then skriv S dybde (i + 1) n ⟨f.hendelser ++ [h], s⟩ nr
+      if tatt then skriv S dybde (i + 1) n ⟨f.hendelser ++ [h], s, S.arv⟩ nr
 
 /-- Bruken står i README.md. -/
 def main (args : List String) : IO UInt32 := do
@@ -25,7 +25,7 @@ def main (args : List String) : IO UInt32 := do
         galt := feil f ++ galt
         if i < k.toNat! then
           for (h, tatt, s) in f.neste S i do
-            if tatt then nye := nye.push ⟨f.hendelser ++ [h], s⟩ else avvist := avvist + 1
+            if tatt then nye := nye.push ⟨f.hendelser ++ [h], s, S.arv⟩ else avvist := avvist + 1
       naa := nye.toList
     IO.println s!"| {navn} | {k} | {gyldige} | {avvist} | {galt.length} |"
     for g in galt.eraseDups do IO.eprintln s!"{navn}: {g}"
@@ -33,14 +33,14 @@ def main (args : List String) : IO UInt32 := do
   | ["korte", navn, k] =>
     let some S := settene.find? (·.navn = navn) | return 1
     let nr ← IO.mkRef 1
-    let mut s : Sak := {}
+    let mut s : Sak := nySak S.arv
     let mut sist : Option Nat := none
     for h in S.start do
       let (tatt, s') := proev fasit s h
       let n ← nr.modifyGet fun n => (n, n + 1)
-      IO.println (jLinje S.navn n sist h tatt s')
+      IO.println (jLinje S.navn n sist h tatt s' (if sist.isNone then S.arv else {}))
       s := s'; sist := some n
-    skriv S k.toNat! 0 (sist.getD 0) ⟨S.start, s⟩ nr
+    skriv S k.toNat! 0 (sist.getD 0) ⟨S.start, s, S.arv⟩ nr
     return 0
   | ["tilfeldige", antall, lengde, froe, hva] =>
     let mut tatt := 0
@@ -51,13 +51,15 @@ def main (args : List String) : IO UInt32 := do
       let navn := s!"tilfeldig-{froe.toNat! + j}"
       let mut sist : Option Nat := none
       let mut hs : List Eksempler.H := []
-      let hendelser : List (Eksempler.H × Bool × Sak) := (Tilfeldig.forloep lengde.toNat!).run' (mkStdGen (froe.toNat! + j))
-      for (h, ok, s) in hendelser do
-        if hva = "json" then IO.println (jLinje navn nr sist h ok s)
+      let hendelser : List (Option Arv × Eksempler.H × Bool × Sak) := (Tilfeldig.forloep lengde.toNat!).run' (mkStdGen (froe.toNat! + j))
+      let mut arv : Arv := {}
+      for (ny, h, ok, s) in hendelser do
+        if let some a := ny then arv := a; sist := none; hs := []
+        if hva = "json" then IO.println (jLinje navn nr sist h ok s (ny.getD {}))
         if ok then
           tatt := tatt + 1; sist := some nr; hs := hs ++ [h]
           if hva ≠ "json" then
-            let nye := feil ⟨hs, s⟩
+            let nye := feil ⟨hs, s, arv⟩
             for g in nye do IO.eprintln s!"{navn}, linje {nr}: {g}"
             galt := nye ++ galt
         else avvist := avvist + 1

@@ -2,8 +2,8 @@ import Json
 
 /-! # Lange, tilfeldige forløp
 
-Hver hendelse trekkes ut fra saken slik den er. De fleste er gyldige, og noen bryter en regel med vilje. Det samme frøet gir de samme
-forløpene. -/
+Hver hendelse trekkes ut fra saken slik den er. De fleste er gyldige, og noen bryter en regel med vilje. Trekkes påberopelsen, eller godtas
+avslaget, fortsetter forløpet som regel i en ny sak (59 B). Det samme frøet gir de samme forløpene. -/
 
 namespace HeleBrev.Tilfeldig
 open Eksempler Korte
@@ -23,14 +23,16 @@ def utvalg {β : Type} (p : Nat) (l : List β) : T (List β) := l.filterM fun _ 
 instance : Inhabited Varsel := ⟨⟨.p33_4, .dokument 1, 0, 0⟩⟩
 instance : Inhabited Grunn := ⟨.sviktEllerAnnet⟩
 instance : Inhabited Innsigelse := ⟨.ikkeHindret⟩
-instance : Inhabited Kravpost := ⟨⟨1, .sum 0, [], false⟩⟩
+instance : Inhabited Kravpost := ⟨⟨1, .sum 0, [], false, []⟩⟩
 instance : Inhabited Punkt := ⟨.p33_4⟩
 instance : Inhabited (Tilfeller Standpunkt) := ⟨.alltid .godkjent⟩
 
 /-- Et varsel etter `q`: et saken har, et i et dokument eller en annen sak, eller brevet selv. -/
 def varsel (K : Kjerne) (nr dato : Nat) (q : Punkt) : T Varsel := do
   let g ← if q.harGrunn then tall 3 else pure 0
-  let gamle := K.varslet.filter (·.punkt = q)
+  -- Også varslene BH har spurt om i den avsluttede saken, og svarene på forespørslene.
+  let arvet := (K.forespoersler.filter (·.arvet)).flatMap fun f => f.varsel :: (f.svar.map fun s => (⟨.p33_6_1, s.sted, s.dato, 0⟩ : Varsel)).toList
+  let gamle := (K.varslet ++ arvet ++ arvet).filter (·.punkt = q)
   let foer := dato - (← tall 12)
   match ← tall 10 with
   | 0 => return ⟨q, .dokument (← tall 4), foer, g⟩
@@ -54,15 +56,14 @@ def krever (K : Kjerne) (nr dato : Nat) (s : Slag) : T Handling := do
     let p : Kravpost ← match gamle.find? (·.navn = n), ← sjanse 40 with
       | some p, true => pure p
       | _, _ => do
-        let p : Kravpost := ⟨n, ← oppgjoer s, [], decide (s = .vederlag) && (← sjanse 30)⟩
+        let p : Kravpost := ⟨n, ← oppgjoer s, [], decide (s = .vederlag) && (← sjanse 30), []⟩
         let vs ← (maaVelge fasit K s p).mapM (varsel K nr dato)
         let flere ← utvalg 15 s.punkter
         pure { p with varsler := unike (vs ++ (← flere.mapM (varsel K nr dato))) }
-    -- Har BH spurt om et av varslene, er dagene som regel en egen del (58).
-    let spurt := if s = .frist then K.forespoersler.find? (fun f => p.bygger f.varsel) else none
-    let p := match spurt, ← sjanse 85 with
-      | some f, true => { p with varsler := p.varsler.filter fun w => decide (w.punkt ≠ .p33_4) || f.varsel.samme w }
-      | _, _ => p
+    -- Har BH spurt om et av varslene, sier TE som regel hvor mange dager som bygger på det (58).
+    let spurt := if s = .frist then K.forespoersler.filter (fun f => f.svar.isNone && p.bygger f.varsel && !p.bare334 f.varsel) else []
+    let svarte ← spurt.mapM fun f => do return (f.varsel, ← tall (p.oppgjoer.tall + 1))
+    let p := { p with svarte := if ← sjanse 92 then svarte else [] }
     pure (if ← sjanse 3 then { p with varsler := p.varsler.drop 1 } else p)
   let trekker := (gamle.map (·.navn)).filter fun n => k.all fun p => decide (p.navn ≠ n)
   return .krever k (if ← sjanse 95 then trekker else [])
@@ -70,19 +71,34 @@ def krever (K : Kjerne) (nr dato : Nat) (s : Slag) : T Handling := do
 /-- Ett ledd i svaret, med innsigelsene i rekkefølge og tall som ikke går ned. -/
 def ledd (K : Kjerne) (s : Slag) (p : Kravpost) (hindret : Bool) : T (Tilfeller Oppgjoer) := do
   let mulige := (s.punkter.map (Innsigelse.forSent ·)).filter (kanGjoeres fasit K s p)
+  let spurtOm ← utvalg 60 ((K.forespoersler.filter (K.kanMangle fasit p)).map (·.varsel))
+  let mulige := if s = .frist && !spurtOm.isEmpty then .forSent .p33_6_2 spurtOm :: mulige else mulige
   let mulige := if kanGjoeres fasit K s p .annenForm then mulige ++ [.annenForm] else mulige
-  let is ← utvalg 25 mulige
+  let is ← utvalg 30 mulige
   let is := if hindret then is else .ikkeHindret :: is
   let is := is.toArray.qsort (fun i j => decide (i.plass < j.plass)) |>.toList
   let godkjent ← sjanse 50
   let ellers : Oppgjoer ← match p.oppgjoer with
     | .sum n => do let d ← tall 5; pure (.sum (if godkjent then n else (n * d) / 5))
     | o => do pure (if ← sjanse 85 then o else .sum 0)
+  let delt ← sjanse 50
+  /- Delene for varslene i `vs`, minst `minst`, og til sammen mellom `fra` og `til`. -/
+  let del (vs : List Varsel) (minst : Varsel → Nat) (fra til : Nat) : T Oppgjoer := do
+    let mut d := #[]
+    let mut igjen := til - (vs.map minst).sum
+    let mut mangler := fra - (vs.map minst).sum
+    for v in vs do
+      let x := mangler.min igjen + (← tall (igjen - mangler + 1))
+      d := d.push (v, minst v + x); igjen := igjen - x; mangler := mangler - x
+    return .deler d.toList
+  let v334 := p.varsler.filter (·.punkt = .p33_4)
+  let ellers ← if s = .frist && delt && v334.length > 1 then del v334 (fun _ => 0) ellers.tall ellers.tall else pure ellers
   let mut t : Tilfeller Oppgjoer := .alltid ellers
-  let mut tak := match ellers with | .sum n => n | _ => 100
+  let mut tak := if ellers.erSum then ellers.tall else 100
   for i in is.reverse do
     let vs := p.varsler.filter fun v => i.er v.punkt
     let i' : Innsigelse ← match i with
+      | .forSent .p33_6_2 _ => pure i
       | .forSent q _ => do
         let v ← velg vs
         pure (if vs.length > 1 && (← sjanse 50) then .forSent q [v] else i)
@@ -92,13 +108,19 @@ def ledd (K : Kjerne) (s : Slag) (p : Kravpost) (hindret : Bool) : T (Tilfeller 
       | .form _, .forSent q _ => do
         let feil := if ← sjanse 50 then t.foerst else .sum 20
         let riktig ← sjanse 90
-        pure (if i'.tap p || t.foerst.erSum then .sum 0 else if riktig then t.foerst.begrens q else feil)
+        pure (if i'.tap K p || t.foerst.erSum then .sum 0 else if riktig then t.foerst.begrens q else feil)
       | _, _ => do
-        if i'.tap p && (← sjanse 97) then pure (.sum 0) else
-          let n := ((vern fasit K p).getD 0).min tak
+        if i'.tap K p && (← sjanse 97) then pure (.sum 0) else if (match i' with | .forSent .p33_6_2 _ => p.varsler.any (i'.rammer K p) | _ => false) && (← sjanse 97) then
+          let om := match i' with | .forSent _ om => om | _ => []
+          let (minst, fra) := match t.foerst with
+            | .deler e => (delen e, 0)
+            | nei => (fun _ => 0, nei.tall - (K.tapteDager p om).getD 0)
+          del (i'.andre K p) minst fra tak else
+          let n := (vern fasit K p).min tak
           let d ← tall (tak - n + 1)
+          if delt && v334.length > 1 && i.er .p33_6_1 then del v334 (fun _ => 0) (n + d) (n + d) else
           pure (.sum (if ← sjanse 95 then n + d else tak + 10))
-    if let .sum n := a then tak := n
+    if a.erSum then tak := a.tall
     t := .hvis i' a t
   return t
 
@@ -125,7 +147,7 @@ def svar (K : Kjerne) (s : Slag) : T (Option Svar) := do
     return some (← k.mapM fun p => helt K s p hindret)
 
 def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
-  let g := K.grunn.getD (← velg [.paaleggFraByggherren, .sviktEllerAnnet, .paaleggFraByggherren, .sviktEllerAnnet, .lovEllerGebyr])
+  let g := ((K.forhold.paaberopt.map (·.grunn)).getD : Grunn → Grunn) (← velg [.paaleggFraByggherren, .sviktEllerAnnet, .paaleggFraByggherren, .sviktEllerAnnet, .lovEllerGebyr])
   let paaberop : T OmForholdet := do
     let g ← if ← sjanse 3 then velg [.samordning, .sviktEllerAnnet] else pure g
     let v ← varsel K nr dato .p32_2
@@ -202,16 +224,21 @@ def neste (K : Kjerne) (nr dato : Nat) (sist : Bool) : T H := do
   let b : Brev := ⟨nr, dato, i, foer.toList⟩
   return if ← sjanse 8 then .dokument b else .brev b
 
-/-- Ett forløp med `n` hendelser, også dem som avvises. -/
-def forloep (n : Nat) : T (List (H × Bool × Sak)) := do
+/-- Ett forløp med `n` hendelser, også dem som avvises. Står det en arv, begynner en ny sak med hendelsen. -/
+def forloep (n : Nat) : T (List (Option Arv × H × Bool × Sak)) := do
   let mut s : Sak := {}
+  let mut ny : Option Arv := some {}
   let mut dato := 10
   let mut ut := #[]
   for i in List.range n do
     dato := dato + (← tall 4)
+    if avsluttet fasit s.kjerne && (← sjanse 60) then
+      ny := some s.kjerne.arv
+      s := nySak s.kjerne.arv
     let h ← neste s.kjerne (i + 1) dato (decide (n < i + 6))
     let (tatt, s') := proev fasit s h
-    ut := ut.push (h, tatt, s')
+    ut := ut.push (ny, h, tatt, s')
+    ny := none
     s := s'
   return ut.toList
 

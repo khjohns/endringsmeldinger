@@ -26,7 +26,7 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 -- S44 A: saken begynner med påberopelsen
 #guard faller { begynnerMedPaaberopelsen := false } fun R => avv R [te 1 1 none none none [.p33_4]] 0
 -- krav_forutsetter_forholdet
-#guard faller { kravKreverForholdet := false } fun R => (ut R (trukket ++ [te 4 8 none (krev [(1, 90)] [vs2])])).krav == none
+#guard faller { kravKreverForholdet := false } fun R => (ut R (godtattInnsigelse ++ [te 4 8 none (krev [(1, 90)])])).krav == none
 -- H3
 #guard faller { nyttKravErUbesvart := false } fun R => (ut R (e39 ++ [te 3 14 none (krev [(1, 500)])])).svar == none
 -- kravposten_forsvinner_ikke
@@ -49,8 +49,9 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 #guard faller { frafalletStaar := false } fun R => su R (e32 ++ [bh 4 9 frafall, te 5 11 paal]) == 100
 -- bare_avslaget_fra_foer
 #guard faller { bareAvslagetFraFoer := false } fun R => avv R (foerNyVersjon (forSent322 .godkjent)) 3
--- paaberopelsen_kan_trekkes
-#guard faller { avsluttetKanTrekkes := false } fun R => !avv R (godtattAvslag ++ [te 5 10 (some .trekker)]) 4
+-- stengt_er_endelig
+#guard faller { avslutningenStenger := false } fun R => avsluttet R (kj R (godtattAvslag ++ [te 5 10 paab]))
+#guard faller { avslutningenStenger := false } fun R => avsluttet R (kj R (trukket ++ [te 4 8 paab]))
 -- datoen_endres_ikke
 #guard faller { datoenKorrigeresForSeg := false } fun R => avv R (e11.take 1 ++ [te 2 8 (paal 3)]) 1
 -- OV-U150 punkt 7: en stengt sak tar imot en rettet dato
@@ -60,10 +61,16 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 -- en_for_hvert_varsel
 #guard faller { enForHvertVarsel := false } fun R => avv R (sak58 ++ [spoer 5 65 stein]) 4
 #guard faller { spoerFoerKravet := false } fun R => avv R (sak58.take 2 ++ [bareStein 3 20, spoer 4 25 stein]) 3
--- innsigelsen_gjelder_ett_varsel og andre_dager_roeres_ikke: innsigelsen etter 33.6.2 gjelder bare dagene for stein
-#guard faller { forespoerselenGjelderVarselet := false } fun R => avv R (krav58 ++ [bh 6 85 godkj none (delsvar .p33_6_2 none (some 0))]) 5
--- kravet_er_delt: TE sier hvor mange av de 14 dagene som er for stein
-#guard faller { egenDel := false } fun R => avv R (sak58 ++ [samlet 5 81]) 4
+-- innsigelsen_gjelder_forespoerselen: Innsigelsen etter 33.6.2 gjelder ikke en frist som aldri har bygd på varselet om stein
+#guard faller { forespoerselenGjelderVarselet := false } fun R => avv R (toFrister58 ++ [bh 6 85 godkj none forFrist2]) 5
+-- svaret_sier_dagene: TE sier hvor mange av de 14 dagene som er for stein
+#guard faller { svarteDager := false } fun R => avv R (sak58 ++ [begge334 5 81 14]) 4
+-- andre_dager_staar: Innsigelsen om stein tar ikke dagene for vinterarbeidet
+#guard faller { delerForHvertVarsel := false } fun R => avv R (krav58 ++ [bh 6 85 godkj none (steinForSent (deler 0 0) (.alltid (deler 6 8)))]) 5
+-- innsigelsen_varer, ubesvart_kan_sies og byttet_endrer_ikke_vernet: TE bytter varselet etter at BH har spurt (V24)
+#guard faller { byttetEndrerIkke := false } fun R => !avv R (byttetIKravet ++ [bh 7 85 none none (steinForSent (.sum 0) (.alltid (.sum 6)))]) 6
+#guard faller { byttetEndrerIkke := false } fun R => !avv R (aldriSvart ++ [bh 6 85 none none (steinForSent (.sum 0) (.alltid (.sum 6)))]) 5
+#guard faller { byttetEndrerIkke := false } fun R => avv R (byttetKort ++ [bh 7 85 none none (some [.hvis (.forSent .p33_6_1) (.sum 2) (.alltid (.sum 6))])]) 6
 -- tilbud_gir_ikke_sammenfall
 #guard faller { tilbudGirIkkeSammenfall := false } fun R =>
   (ut R (medRegning ++ [bh 2 3 godkj (tilbud (.sum 0) 300), te 3 4 none godta])).avklart == some [(2, .sum 300)]
@@ -98,7 +105,7 @@ def ikkeNull : Option Svar := some [.hvis (.forSent .p34_1_2) (.sum 100) (.allti
 -- oppgitt_krav_kommer_ikke_tilbake
 #guard faller { oppgittKravKommerIkkeTilbake := false } fun R => su R oppgitt == 0
 -- fristen_er_dager
-#guard faller { fristenHarDager := false } fun R => avv R [te 1 1 paab none (some (.krever [⟨1, .form .regning, [], false⟩] []))] 0
+#guard faller { fristenHarDager := false } fun R => avv R [te 1 1 paab none (some (.krever [⟨1, .form .regning, [], false, []⟩] []))] 0
 -- VS-U88 punkt 17
 #guard faller { hindringenGjelderHele := false } fun R => avv R [te 1 1 paab none (krev [(1, 12), (2, 7)]),
   bh 2 2 godkj none (some [.hvis .ikkeHindret (.sum 0) (.alltid (.sum 12)), .alltid (.sum 7)])] 1
@@ -107,7 +114,7 @@ def ikkeNull : Option Svar := some [.hvis (.forSent .p34_1_2) (.sum 100) (.allti
 -- papirordren_er_ikke_svar
 #guard faller { papirordrenErIkkeSvar := false } fun R => su R (avslaattMedTall ++ [eo true [(1, 4)]]) == 0
 -- svaret_i_rekkefoelge
-#guard faller { iRekkefoelge := false } fun R => avv R (svarte ++ [bh 4 11 none none (some [.hvis (.forSent .p33_6_2) (.sum 0)
+#guard faller { iRekkefoelge := false } fun R => avv R (svarte ++ [bh 4 11 none none (some [.hvis (ettFor .p33_6_2) (.sum 0)
   (.hvis (.forSent .p33_4) (.sum 0) (.alltid (.sum 14)))])]) 3
 -- uten_vern
 #guard faller { vernetKreverForespoerselFoerst := false } fun R => !avv R (krevdFoer ++ [bh 4 7 none none (sent .p33_6_1 6 10)]) 3
@@ -115,8 +122,6 @@ def ikkeNull : Option Svar := some [.hvis (.forSent .p34_1_2) (.sum 100) (.allti
 #guard faller { opplysningenStaar := false } fun R => !avv R (tolv ++ [bh 6 22 none none (sent .p33_6_1 4 12)]) 5
 -- vernet_registreres_ikke
 #guard faller { vernetFoelgerDagene := false } fun R => !(kj R (utenAvgrensning.take 5)).innsagt.contains svaret10
--- nytt_avslag_aapner_ikke
-#guard faller { nyttAvslagAapnerIkke := false } fun R => avsluttet R (kj R (godtattAvslag ++ [bh 5 11 avslag]))
 -- godtatt_innsigelse_lukker_ikke
 #guard faller { subsidiaerGodkjenningHolderAapen := false } fun R => !avsluttet R (kj R godtattInnsigelse)
 -- aldri_et_beloep, innsigelsen_begrenser
@@ -166,19 +171,18 @@ def maaHuskes (h h' : List H) (neste : List H) : Bool :=
 -- `Kjerne.sendt`: TE kan bare vise til et brev som er sendt. (`Kjerne.varslet` avgjør bare om BH kan svare på varselet alene, og det
 -- endrer aldri utfallet.)
 #guard maaHuskes varslet [te 1 1 paab] [te 3 9 none (krev [(1, 500)] [vs2])]
--- `Kjerne.grunn`: Etter et trekk kan TE bare påberope det samme forholdet på nytt (VS-U45)
-#guard maaHuskes [te 1 1 paab, te 2 3 (some .trekker)] [te 1 1 paal, te 2 3 (some .trekker)] [te 3 5 paab]
 -- `Kjerne.kravdato` og `Kjerne.paaberoptDato`: TE kan ikke bytte til et varsel som er sendt etter kravet eller påberopelsen (P17)
-#guard maaHuskes [te 1 1 paab, te 2 5 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false⟩] []))]
-  [te 1 1 paab, te 2 8 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false⟩] []))] [te 3 9 none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 1, 1, 0⟩, ⟨.p34_1_2, .dokument 1, 7, 0⟩)]))]
+#guard maaHuskes [te 1 1 paab, te 2 5 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false, []⟩] []))]
+  [te 1 1 paab, te 2 8 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false, []⟩] []))] [te 3 9 none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 1, 1, 0⟩, ⟨.p34_1_2, .dokument 1, 7, 0⟩)]))]
 #guard maaHuskes [te 1 5 (paab 1 .paaleggFraByggherren [v .p32_2 2])] [te 1 8 (paab 1 .paaleggFraByggherren [v .p32_2 2])]
   [te 2 9 (some (.viserTil [(v .p32_2 2, ⟨.p32_2, .dokument 1, 7, 0⟩)]))]
 -- `Kjerne.innsagt`: Etter at kravet er trukket, kan BH svare bare på varselet når de har hatt en innsigelse mot det (P16). Det endrer
 -- aldri utfallet.
 #guard gyldig fasit (kj fasit (e47 ++ [bh 4 21 none (forSentEller 400), te 5 22 none (some .trekker)])) ⟨6, 23, .bh none ⟨none, none⟩ [(vs2, false)] none, []⟩ &&
   !gyldig fasit (kj fasit (e47 ++ [bh 4 21 none (tall [400]), te 5 22 none (some .trekker)])) ⟨6, 23, .bh none ⟨none, none⟩ [(vs2, false)] none, []⟩
--- `Kjerne.varsletSiden`: Et varsel holder saken åpen (OV-U147)
-#guard maaHuskes (trukket ++ [te 4 8 none none none [.p33_4]]) trukket []
+-- `Forespoersel.byttet`: Etter et kort brev er dagene vernet, også når det siste kravet bygger på det nye varselet (V24)
+#guard maaHuskes ni (sak58 ++ [bareStein 5 81, te 6 82, te 7 83 none none (krev [(1, 9)] [ePost334, ⟨.p33_6_1, .brev 5, 81, 0⟩])])
+  [bh 8 85 none none (some [.hvis (.forSent .p33_6_1) (.sum 5) (.alltid (.sum 9))])]
 -- `Kjerne.begynt`: En trukket sak er avsluttet, og en ny sak er ikke begynt (S44 A)
 #guard maaHuskes [te 1 1 paab, te 2 3 (some .trekker)] [] []
 
@@ -186,13 +190,13 @@ def maaHuskes (h h' : List H) (neste : List H) : Bool :=
 
 def finnerFeil (R : Regler) (n : Nat := 3) : Bool := Korte.settene.any fun S => (List.range n).any fun k => (Korte.alle S k R).any fun f => !(Korte.feil f R).isEmpty
 -- Starten i hvert sett er gyldig.
-#guard Korte.settene.all fun S => (avvist S.start).isEmpty
+#guard Korte.settene.all fun S => (List.range S.start.length).all fun i => decide (kjoer fasit (S.start.take i) S.arv ≠ kjoer fasit (S.start.take (i + 1)) S.arv)
 #guard !finnerFeil fasit
 #guard finnerFeil { bareBrevVirker := false }
 #guard finnerFeil { nyttKravErUbesvart := false }
 #guard finnerFeil { nyttSvarMaaGodtas := false } 4
 #guard finnerFeil { kraveneFallerBort := false }
-#guard finnerFeil { nyttAvslagAapnerIkke := false } 4
+#guard finnerFeil { avslutningenStenger := false }
 #guard finnerFeil { subsidiaerGodkjenningHolderAapen := false }
 #guard finnerFeil { ikkeMerEnnKravet := false }
 #guard finnerFeil { fullGodkjenningErSammenfall := false }
@@ -203,6 +207,6 @@ def finnerFeil (R : Regler) (n : Nat := 3) : Bool := Korte.settene.any fun S => 
 #guard finnerFeil { korrigeringenErEgetBrev := false }
 #guard finnerFeil { enForHvertVarsel := false }
 #guard finnerFeil { spoerFoerKravet := false }
-#guard finnerFeil { forespoerselenGjelderVarselet := false } 4
+#guard finnerFeil { delerForHvertVarsel := false } 4
 
 end HeleBrev.Proever

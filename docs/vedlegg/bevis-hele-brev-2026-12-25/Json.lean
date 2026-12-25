@@ -12,15 +12,17 @@ def jValg {α : Type} (f : α → String) : Option α → String | none => "null
 /-- Navnet på et tilfelle uten navnerommet. -/
 def kort {α : Type} [Repr α] (a : α) : String := jTekst (((toString (repr a)).splitOn ".").getLast!)
 
-def jOppgjoer : Oppgjoer → String
-  | .sum n => toString n
-  | .form f => kort f
-  | .begrenset f qs => jObj [("begrenset", kort f), ("etter", jListe (qs.map kort))]
 def jSted : Sted → String
   | .brev n => jObj [("brev", toString n)]
   | .dokument n => jObj [("dokument", toString n)]
   | .annenSak n => jObj [("annenSak", toString n)]
 def jVarsel (v : Varsel) : String := jObj [("punkt", kort v.punkt), ("sted", jSted v.sted), ("dato", toString v.dato), ("gjelder", toString v.gjelder)]
+def jDeler (d : List (Varsel × Nat)) : String := jListe (d.map fun (v, n) => jObj [("varsel", jVarsel v), ("tall", toString n)])
+def jOppgjoer : Oppgjoer → String
+  | .sum n => toString n
+  | .form f => kort f
+  | .begrenset f qs => jObj [("begrenset", kort f), ("etter", jListe (qs.map kort))]
+  | .deler d => jObj [("deler", jDeler d)]
 def jInnsigelse : Innsigelse → String
   | .forSent p bare => jObj ([("forSent", kort p)] ++ if bare.isEmpty then [] else [("bareMot", jListe (bare.map jVarsel))])
   | .ikkeHindret => jTekst "ikkeHindret"
@@ -31,7 +33,8 @@ def jTrinn {α : Type} (f : α → String) : Tilfeller α → List String
 def jTilfeller {α : Type} (f : α → String) (t : Tilfeller α) : String := jObj [("hvis", jListe (jTrinn f t)), ("ellers", f t.ellers)]
 def jHandling : Handling → String
   | .krever k tr => jObj [("krever", jListe (k.map fun p =>
-      jObj [("navn", toString p.navn), ("oppgjoer", jOppgjoer p.oppgjoer), ("saerskilt", toString p.saerskilt), ("varsler", jListe (p.varsler.map jVarsel))])),
+      jObj [("navn", toString p.navn), ("oppgjoer", jOppgjoer p.oppgjoer), ("saerskilt", toString p.saerskilt), ("varsler", jListe (p.varsler.map jVarsel)),
+        ("svarte", jDeler p.svarte)])),
       ("trekkerKravposter", jListe (tr.map toString))]
   | .trekker => jTekst "trekker"
   | .godtar => jTekst "godtar"
@@ -65,10 +68,15 @@ def jSak (s : Sak) : String :=
   let K := s.kjerne
   jObj [("forholdetStaar", toString K.forhold.staar), ("forholdetAvklart", toString (K.forhold.avklart fasit)),
     ("vederlaget", jUtfall (K.utfall fasit .vederlag)), ("fristen", jUtfall (K.utfall fasit .frist)), ("summen", toString (summen fasit K)),
-    ("forlengelsen", jDager (fristen fasit K)), ("avsluttet", toString (avsluttet fasit K)), ("stengt", toString K.ordre.isSome)]
+    ("forlengelsen", jDager (fristen fasit K)), ("avsluttet", toString (avsluttet fasit K)), ("stengt", toString (erStengt fasit K))]
+/-- Det som følger varslene fra en avsluttet sak. -/
+def jArv (a : Arv) : String := jObj [("forespoersler", jListe (a.forespoersler.map fun f => jObj [("nr", toString f.nr), ("spurt", toString f.spurt), ("varsel", jVarsel f.varsel),
+    ("svar", jValg (fun s => jObj [("sted", jSted s.sted), ("dato", toString s.dato), ("dager", jValg (fun d => jListe (d.map fun (n, x, y) =>
+      jObj [("navn", toString n), ("paaVarselet", toString x), ("alle", toString y)])) s.dager)]) f.svar)])),
+  ("krevdFoer", jListe (a.sagt.map fun (n, v) => jObj [("navn", toString n), ("varsel", jVarsel v)]))]
 /-- Én linje for hver hendelse. `etter` er linja for hendelsen før, i det samme settet. -/
-def jLinje (sett : String) (nr : Nat) (etter : Option Nat) (h : H) (tatt : Bool) (s : Sak) : String :=
-  jObj ([("sett", jTekst sett), ("nr", toString nr), ("etter", jValg toString etter), ("hendelse", jHendelse h), ("avvist", toString !tatt)] ++
+def jLinje (sett : String) (nr : Nat) (etter : Option Nat) (h : H) (tatt : Bool) (s : Sak) (arv : Arv := {}) : String :=
+  jObj ((if arv = {} then [] else [("arv", jArv arv)]) ++ [("sett", jTekst sett), ("nr", toString nr), ("etter", jValg toString etter), ("hendelse", jHendelse h), ("avvist", toString !tatt)] ++
     if tatt then [("utfall", jSak s)] else [])
 
 end HeleBrev.Korte

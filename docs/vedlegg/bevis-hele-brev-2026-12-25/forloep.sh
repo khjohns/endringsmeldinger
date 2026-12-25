@@ -11,7 +11,7 @@ trap 'rm -rf "$oleaner"' EXIT
 export LEAN_PATH="$oleaner"
 for fil in Modell Eksempler Korte Json Tilfeldig; do lean -o "$oleaner/$fil.olean" "$fil.lean"; done
 jobber=()
-for sett in en-post to-poster frister begge tre-poster; do
+for sett in en-post to-poster frister ny-sak begge tre-poster; do
   lean --run Kjoer.lean korte "$sett" "$dybde" > "$ut/$sett.jsonl" & jobber+=($!)
 done
 lean --run Kjoer.lean tilfeldige "$antall" 40 "$froe" json > "$ut/tilfeldige.jsonl" & jobber+=($!)
