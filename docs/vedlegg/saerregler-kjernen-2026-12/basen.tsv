@@ -1,0 +1,902 @@
+DC:koe.app_identities:app_identities_catenda_form	sperre (CHECK) i basen
+DC:koe.app_identities:app_identities_issuer	sperre (CHECK) i basen
+DC:koe.app_identities:app_identities_issuer_tegnklasse	sperre (CHECK) i basen
+DC:koe.app_identities:app_identities_provider	sperre (CHECK) i basen
+DC:koe.app_identities:app_identities_provider_tegnklasse	sperre (CHECK) i basen
+DC:koe.app_identities:app_identities_subject	sperre (CHECK) i basen
+DC:koe.app_identities:app_identities_subject_tegnklasse	sperre (CHECK) i basen
+DC:koe.app_membership_absences:app_membership_absences_project_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.app_membership_sync:app_membership_sync_catenda_ikke_tom	sperre (CHECK) i basen
+DC:koe.app_membership_sync:app_membership_sync_hentemerker	sperre (CHECK) i basen
+DC:koe.app_membership_sync:app_membership_sync_project_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.app_oauth_attempts:app_oauth_attempts_browser_hash_form	sperre (CHECK) i basen
+DC:koe.app_oauth_attempts:app_oauth_attempts_state_hash_form	sperre (CHECK) i basen
+DC:koe.app_project_memberships:memberships_catenda_subject_form	sperre (CHECK) i basen
+DC:koe.app_project_memberships:memberships_project_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.app_project_memberships:memberships_role	sperre (CHECK) i basen
+DC:koe.app_project_memberships:memberships_role_tegnklasse	sperre (CHECK) i basen
+DC:koe.app_sessions:app_sessions_csrf_token	sperre (CHECK) i basen
+DC:koe.app_sessions:app_sessions_token_hash_form	sperre (CHECK) i basen
+DC:koe.arbeidslease:arbeidslease_oppgave_tegnklasse	sperre (CHECK) i basen
+DC:koe.brevdokument:brevdokument_pdf_ikke_tom	sperre (CHECK) i basen
+DC:koe.brevdokument:brevdokument_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.brevdokument:brevdokument_sum	sperre (CHECK) i basen
+DC:koe.brevlesing:brevlesing_event_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.brevlesing:brevlesing_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.brevlesing:brevlesing_sak_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.catenda_contract_teams:contract_teams_form	sperre (CHECK) i basen
+DC:koe.catenda_contract_teams:contract_teams_internal_project_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.catenda_contract_teams:contract_teams_role	sperre (CHECK) i basen
+DC:koe.catenda_project_configs:catenda_project_configs_catenda_ikke_tom	sperre (CHECK) i basen
+DC:koe.catenda_project_configs:catenda_project_configs_internal_project_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.dagmulktsats:dagmulktsats_fristtype	sperre (CHECK) i basen
+DC:koe.dagmulktsats:dagmulktsats_fristtype_tegnklasse	sperre (CHECK) i basen
+DC:koe.dagmulktsats:dagmulktsats_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.dagmulktsats:dagmulktsats_sats	sperre (CHECK) i basen
+DC:koe.godkjenningshandling:godkjenningshandling_godkjent_steg	sperre (CHECK) i basen
+DC:koe.godkjenningshandling:godkjenningshandling_handling	sperre (CHECK) i basen
+DC:koe.godkjenningshandling:godkjenningshandling_handling_tegnklasse	sperre (CHECK) i basen
+DC:koe.godkjenningshandling:godkjenningshandling_loepenr	sperre (CHECK) i basen
+DC:koe.godkjenningshandling:godkjenningshandling_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.godkjenningshandling:godkjenningshandling_rolle	sperre (CHECK) i basen
+DC:koe.godkjenningshandling:godkjenningshandling_team_form	sperre (CHECK) i basen
+DC:koe.godkjenningspakke:godkjenningspakke_brev	sperre (CHECK) i basen
+DC:koe.godkjenningspakke:godkjenningspakke_fullmaktsgrunnlag	sperre (CHECK) i basen
+DC:koe.godkjenningspakke:godkjenningspakke_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.godkjenningspakke:godkjenningspakke_rolle	sperre (CHECK) i basen
+DC:koe.godkjenningspakke:godkjenningspakke_sak_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.godkjenningspakke:godkjenningspakke_team_form	sperre (CHECK) i basen
+DC:koe.godkjenningspakke:godkjenningspakke_verdi	sperre (CHECK) i basen
+DC:koe.godkjenningssteg:godkjenningssteg_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.godkjenningssteg:godkjenningssteg_steg	sperre (CHECK) i basen
+DC:koe.godkjenningssteg:godkjenningssteg_team_form	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_data_er_objekt	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_event_id_form	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_event_type	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_event_type_form	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_format	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_projeksjonsversjon	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_refererer_til_event_id_form	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_regelversjon	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_rolle	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_team_form	sperre (CHECK) i basen
+DC:koe.hendelse:hendelse_versjon	sperre (CHECK) i basen
+DC:koe.innkommende_behandling:innkommende_behandling_board_tegnklasse	sperre (CHECK) i basen
+DC:koe.innkommende_behandling:innkommende_behandling_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.innkommende_behandling:innkommende_behandling_sak_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.innkommende_behandling:innkommende_behandling_sak_ved_opprettelse	sperre (CHECK) i basen
+DC:koe.innkommende_behandling:innkommende_behandling_topic_tegnklasse	sperre (CHECK) i basen
+DC:koe.innkommende_behandling:innkommende_behandling_utfall	sperre (CHECK) i basen
+DC:koe.innkommende_behandling:innkommende_behandling_utfall_form	sperre (CHECK) i basen
+DC:koe.innkommende_forsoek:innkommende_forsoek_steg	sperre (CHECK) i basen
+DC:koe.innkommende_forsoek:innkommende_forsoek_steg_form	sperre (CHECK) i basen
+DC:koe.innkommende_forsoek:innkommende_forsoek_topic_ikke_funnet_steg	sperre (CHECK) i basen
+DC:koe.innkommende_forsoek:innkommende_forsoek_uventet_steg	sperre (CHECK) i basen
+DC:koe.innkommende_hendelse:innkommende_hendelse_hendelse_id_ikke_tom	sperre (CHECK) i basen
+DC:koe.innkommende_hendelse:innkommende_hendelse_hendelse_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.innkommende_hendelse:innkommende_hendelse_hendelsestype_ikke_tom	sperre (CHECK) i basen
+DC:koe.innkommende_hendelse:innkommende_hendelse_hendelsestype_tegnklasse	sperre (CHECK) i basen
+DC:koe.innkommende_hendelse:innkommende_hendelse_kilde	sperre (CHECK) i basen
+DC:koe.innkommende_hendelse:innkommende_hendelse_kilde_tegnklasse	sperre (CHECK) i basen
+DC:koe.innkommende_hendelse:innkommende_hendelse_kropp_json	sperre (CHECK) i basen
+DC:koe.innkommende_hendelse:innkommende_hendelse_startet_av	sperre (CHECK) i basen
+DC:koe.jobb:jobb_jobbtype	sperre (CHECK) i basen
+DC:koe.jobb:jobb_jobbtype_form	sperre (CHECK) i basen
+DC:koe.jobb:jobb_lease	sperre (CHECK) i basen
+DC:koe.jobb:jobb_leveringsmaal	sperre (CHECK) i basen
+DC:koe.jobb:jobb_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.jobb:jobb_tilstand	sperre (CHECK) i basen
+DC:koe.jobb:jobb_tilstand_form	sperre (CHECK) i basen
+DC:koe.jobb:jobb_topicmaal	sperre (CHECK) i basen
+DC:koe.jobbforsoek:jobbforsoek_utfall	sperre (CHECK) i basen
+DC:koe.jobbforsoek:jobbforsoek_utfall_form	sperre (CHECK) i basen
+DC:koe.kjernebuffer:kjernebuffer_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.kjernebuffer:kjernebuffer_visning_er_objekt	sperre (CHECK) i basen
+DC:koe.kodeliste:kodeliste_kode_form	sperre (CHECK) i basen
+DC:koe.kodeliste:kodeliste_kode_ikke_tom	sperre (CHECK) i basen
+DC:koe.kontraktsfrist:kontraktsfrist_delens_verdi	sperre (CHECK) i basen
+DC:koe.kontraktsfrist:kontraktsfrist_frist_id	sperre (CHECK) i basen
+DC:koe.kontraktsfrist:kontraktsfrist_fristtype	sperre (CHECK) i basen
+DC:koe.kontraktsfrist:kontraktsfrist_navn	sperre (CHECK) i basen
+DC:koe.kontraktsfrist:kontraktsfrist_nummer	sperre (CHECK) i basen
+DC:koe.kontraktsfrist:kontraktsfrist_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_byggherre_navn	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_byggherre_navn_en_linje	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_byggherre_representant_navn	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_byggherre_representant_stilling	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_kontraktsforkortelse	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_kontraktsforkortelse_tegnklasse	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_kontraktsnavn	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_totalentreprenor_navn	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_totalentreprenor_navn_en_linje	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_totalentreprenor_representant_navn	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_totalentreprenor_representant_stilling	sperre (CHECK) i basen
+DC:koe.kontraktsparter:kontraktsparter_websak_saksnummer	sperre (CHECK) i basen
+DC:koe.kontraktssum:kontraktssum_beloep	sperre (CHECK) i basen
+DC:koe.kontraktssum:kontraktssum_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.kopimottaker:kopimottaker_navn	sperre (CHECK) i basen
+DC:koe.kopimottaker:kopimottaker_organisasjon	sperre (CHECK) i basen
+DC:koe.kopimottaker:kopimottaker_plass	sperre (CHECK) i basen
+DC:koe.kopimottaker:kopimottaker_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.kopimottaker:kopimottaker_side	sperre (CHECK) i basen
+DC:koe.kopimottaker:kopimottaker_side_tegnklasse	sperre (CHECK) i basen
+DC:koe.kvittering:kvittering_kommando_id_form	sperre (CHECK) i basen
+DC:koe.kvittering:kvittering_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.kvittering:kvittering_sum	sperre (CHECK) i basen
+DC:koe.leveringskvittering:leveringskvittering_catenda_id_ikke_tom	sperre (CHECK) i basen
+DC:koe.leveringskvittering:leveringskvittering_catenda_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.leveringskvittering:leveringskvittering_forutsetning_form	sperre (CHECK) i basen
+DC:koe.leveringskvittering:leveringskvittering_operasjon	sperre (CHECK) i basen
+DC:koe.leveringskvittering:leveringskvittering_operasjon_form	sperre (CHECK) i basen
+DC:koe.leveringskvittering:leveringskvittering_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.leveringskvittering:leveringskvittering_rekkefoelge	sperre (CHECK) i basen
+DC:koe.leveringsoppdrag:leveringsoppdrag_dokumentnoekkel_form	sperre (CHECK) i basen
+DC:koe.leveringsoppdrag:leveringsoppdrag_dokumentnoekkel_ikke_tom	sperre (CHECK) i basen
+DC:koe.leveringsoppdrag:leveringsoppdrag_innhold_er_objekt	sperre (CHECK) i basen
+DC:koe.leveringsoppdrag:leveringsoppdrag_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.leveringsoppdrag:leveringsoppdrag_sum	sperre (CHECK) i basen
+DC:koe.notat:notat_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.notat:notat_refererer_til_event_id_form	sperre (CHECK) i basen
+DC:koe.notat:notat_rolle	sperre (CHECK) i basen
+DC:koe.notat:notat_spor	sperre (CHECK) i basen
+DC:koe.notat:notat_spor_tegnklasse	sperre (CHECK) i basen
+DC:koe.notat:notat_team_form	sperre (CHECK) i basen
+DC:koe.notat:notat_tekst	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_epost	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_forretningsadresse_adresse	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_forretningsadresse_postnummer	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_forretningsadresse_poststed	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_organisasjonsform	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_organisasjonsnummer	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_postadresse_adresse	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_postadresse_postnummer	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_postadresse_poststed	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_side	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_side_tegnklasse	sperre (CHECK) i basen
+DC:koe.partsopplysninger:partsopplysninger_telefon	sperre (CHECK) i basen
+DC:koe.projects:projects_id	sperre (CHECK) i basen
+DC:koe.projects:projects_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.projects:projects_oekonomi_status_ved_registrering	sperre (CHECK) i basen
+DC:koe.projects:projects_oekonomi_status_ved_registrering_tegnklasse	sperre (CHECK) i basen
+DC:koe.projects:projects_organisasjon_id	sperre (CHECK) i basen
+DC:koe.projects:projects_organisasjon_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.projects:projects_status_krever_samleprosjekt	sperre (CHECK) i basen
+DC:koe.prosjekt_med_brev:prosjekt_med_brev_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.prosjekt_med_saker:prosjekt_med_saker_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.relasjonsart:relasjonsart_art_form	sperre (CHECK) i basen
+DC:koe.relasjonsart:relasjonsart_art_ikke_tom	sperre (CHECK) i basen
+DC:koe.sak_aapen:sak_aapen_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.sak_catenda_topic:sak_catenda_topic_board_ikke_tom	sperre (CHECK) i basen
+DC:koe.sak_catenda_topic:sak_catenda_topic_board_tegnklasse	sperre (CHECK) i basen
+DC:koe.sak_catenda_topic:sak_catenda_topic_nummer_positivt	sperre (CHECK) i basen
+DC:koe.sak_catenda_topic:sak_catenda_topic_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.sak_catenda_topic:sak_catenda_topic_topic_ikke_tom	sperre (CHECK) i basen
+DC:koe.sak_catenda_topic:sak_catenda_topic_topic_tegnklasse	sperre (CHECK) i basen
+DC:koe.sak_kode:sak_kode_kode_form	sperre (CHECK) i basen
+DC:koe.sak_kode:sak_kode_kode_tegnklasse	sperre (CHECK) i basen
+DC:koe.sak_kode:sak_kode_loepenummer_positivt	sperre (CHECK) i basen
+DC:koe.sak_kode:sak_kode_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.sak_metadata:sak_metadata_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.sak_metadata:sak_metadata_sak_id	sperre (CHECK) i basen
+DC:koe.sak_metadata:sak_metadata_sak_id_form	sperre (CHECK) i basen
+DC:koe.sak_metadata:sak_metadata_sakstype	sperre (CHECK) i basen
+DC:koe.sak_metadata:sak_metadata_sakstype_form	sperre (CHECK) i basen
+DC:koe.sakrelasjon:sakrelasjon_annen_sak	sperre (CHECK) i basen
+DC:koe.sakrelasjon:sakrelasjon_art_tegnklasse	sperre (CHECK) i basen
+DC:koe.sakrelasjon:sakrelasjon_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.saksantall:saksantall_antall	sperre (CHECK) i basen
+DC:koe.saksantall:saksantall_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.sakstype:sakstype_kode_form	sperre (CHECK) i basen
+DC:koe.sakstype:sakstype_sakstype_form	sperre (CHECK) i basen
+DC:koe.sakstype:sakstype_sakstype_ikke_tom	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_adresse	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_har_navn_eller_nummer	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_koblet	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_nummernoekkel	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_oekonomi_koststed	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_oekonomi_navn	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_oekonomi_nummer	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_oekonomi_prosjekttype	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_oekonomi_status	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_oekonomi_status_tegnklasse	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_registrert_navn	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_registrert_nummer	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_registrert_prosjekttype	sperre (CHECK) i basen
+DC:koe.samleprosjekt:samleprosjekt_websak_saksnummer	sperre (CHECK) i basen
+DC:koe.teamhenting:teamhenting_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.teamliste:teamliste_hentemerker	sperre (CHECK) i basen
+DC:koe.teamliste:teamliste_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.teamliste:teamliste_team_id_form	sperre (CHECK) i basen
+DC:koe.teammedlem:teammedlem_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.teammedlem:teammedlem_subjekt_form	sperre (CHECK) i basen
+DC:koe.teammedlem:teammedlem_team_id_form	sperre (CHECK) i basen
+DC:koe.tilgangslogg:tilgangslogg_forsoekt_identitet	sperre (CHECK) i basen
+DC:koe.tilgangslogg:tilgangslogg_hendelse	sperre (CHECK) i basen
+DC:koe.tilgangslogg:tilgangslogg_hendelse_form	sperre (CHECK) i basen
+DC:koe.tilgangslogg:tilgangslogg_utfall	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_kvittering_kommando_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_kvittering_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_leveringskvittering_operasjon_tegnklasse	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_prosjekt_med_brev_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_prosjekt_med_saker_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_sak_catenda_topic_sak_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_sak_kode_sak_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_sakrelasjon_event_id_form	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_sakstype_sakstype_form	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_tom	sperre (CHECK) i basen
+DC:koe.toemmingsvern:toemmingsvern_vedleggskvittering_operasjon_tegnklasse	sperre (CHECK) i basen
+DC:koe.topic_kommentar:topic_kommentar_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.topic_kommentar:topic_kommentar_id_tom	sperre (CHECK) i basen
+DC:koe.vedlegg:vedlegg_filnavn	sperre (CHECK) i basen
+DC:koe.vedlegg:vedlegg_innhold_til_levert	sperre (CHECK) i basen
+DC:koe.vedlegg:vedlegg_lastet_opp_side	sperre (CHECK) i basen
+DC:koe.vedlegg:vedlegg_lastet_opp_team_form	sperre (CHECK) i basen
+DC:koe.vedlegg:vedlegg_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.vedlegg:vedlegg_stoerrelse	sperre (CHECK) i basen
+DC:koe.vedlegg:vedlegg_sum	sperre (CHECK) i basen
+DC:koe.vedlegg:vedlegg_sum_form	sperre (CHECK) i basen
+DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_filnavn	sperre (CHECK) i basen
+DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_lastet_opp_side	sperre (CHECK) i basen
+DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_lastet_opp_team_form	sperre (CHECK) i basen
+DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_stoerrelse	sperre (CHECK) i basen
+DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_sum	sperre (CHECK) i basen
+DC:koe.vedlegg_uten_sak:vedlegg_uten_sak_sum_form	sperre (CHECK) i basen
+DC:koe.vedleggskvittering:vedleggskvittering_catenda_id_ikke_tom	sperre (CHECK) i basen
+DC:koe.vedleggskvittering:vedleggskvittering_catenda_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.vedleggskvittering:vedleggskvittering_forutsetning_form	sperre (CHECK) i basen
+DC:koe.vedleggskvittering:vedleggskvittering_operasjon	sperre (CHECK) i basen
+DC:koe.vedleggskvittering:vedleggskvittering_operasjon_form	sperre (CHECK) i basen
+DC:koe.vedleggskvittering:vedleggskvittering_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe.vedleggskvittering:vedleggskvittering_rekkefoelge	sperre (CHECK) i basen
+DC:koe.webhookstatus:webhookstatus_prosjekt_id_tegnklasse	sperre (CHECK) i basen
+DC:koe_migrering.historikk:historikk_forrige_tegnklasse	sperre (CHECK) i basen
+DC:koe_migrering.historikk:historikk_versjon_tegnklasse	sperre (CHECK) i basen
+DU:koe.app_identities:app_identities_pk	unik nøkkel eller indeks i basen
+DU:koe.app_identities:app_identities_unik	unik nøkkel eller indeks i basen
+DU:koe.app_membership_absences:app_membership_absences_pk	unik nøkkel eller indeks i basen
+DU:koe.app_membership_sync:app_membership_sync_pk	unik nøkkel eller indeks i basen
+DU:koe.app_oauth_attempts:app_oauth_attempts_pk	unik nøkkel eller indeks i basen
+DU:koe.app_project_memberships:memberships_pk	unik nøkkel eller indeks i basen
+DU:koe.app_project_memberships:memberships_project_subject	unik nøkkel eller indeks i basen
+DU:koe.app_sessions:app_sessions_pk	unik nøkkel eller indeks i basen
+DU:koe.app_users:app_users_pk	unik nøkkel eller indeks i basen
+DU:koe.arbeidslease:arbeidslease_lease	unik nøkkel eller indeks i basen
+DU:koe.arbeidslease:arbeidslease_pk	unik nøkkel eller indeks i basen
+DU:koe.brevdokument:brevdokument_pk	unik nøkkel eller indeks i basen
+DU:koe.brevlesing:brevlesing_pk	unik nøkkel eller indeks i basen
+DU:koe.catenda_contract_teams:contract_teams_pk	unik nøkkel eller indeks i basen
+DU:koe.catenda_project_configs:catenda_project_configs_catenda	unik nøkkel eller indeks i basen
+DU:koe.catenda_project_configs:catenda_project_configs_pk	unik nøkkel eller indeks i basen
+DU:koe.dagmulktsats:dagmulktsats_pk	unik nøkkel eller indeks i basen
+DU:koe.godkjenningshandling:godkjenningshandling_avsluttet	unik nøkkel eller indeks i basen
+DU:koe.godkjenningshandling:godkjenningshandling_godkjent	unik nøkkel eller indeks i basen
+DU:koe.godkjenningshandling:godkjenningshandling_pk	unik nøkkel eller indeks i basen
+DU:koe.godkjenningspakke:godkjenningspakke_erstattet_en_gang	unik nøkkel eller indeks i basen
+DU:koe.godkjenningspakke:godkjenningspakke_omfang	unik nøkkel eller indeks i basen
+DU:koe.godkjenningspakke:godkjenningspakke_pk	unik nøkkel eller indeks i basen
+DU:koe.godkjenningssteg:godkjenningssteg_godkjenner_unik	unik nøkkel eller indeks i basen
+DU:koe.godkjenningssteg:godkjenningssteg_pk	unik nøkkel eller indeks i basen
+DU:koe.hendelse:hendelse_event_sak_prosjekt	unik nøkkel eller indeks i basen
+DU:koe.hendelse:hendelse_pk	unik nøkkel eller indeks i basen
+DU:koe.hendelse:hendelse_sak_versjon	unik nøkkel eller indeks i basen
+DU:koe.innkommende_behandling:innkommende_behandling_pk	unik nøkkel eller indeks i basen
+DU:koe.innkommende_forsoek:innkommende_forsoek_pk	unik nøkkel eller indeks i basen
+DU:koe.innkommende_hendelse:innkommende_hendelse_pk	unik nøkkel eller indeks i basen
+DU:koe.innkommende_hendelse:innkommende_hendelse_unik	unik nøkkel eller indeks i basen
+DU:koe.jobb:jobb_en_av_hver_type_per_oppdrag	unik nøkkel eller indeks i basen
+DU:koe.jobb:jobb_en_topic_per_sak	unik nøkkel eller indeks i basen
+DU:koe.jobb:jobb_lease_unik	unik nøkkel eller indeks i basen
+DU:koe.jobb:jobb_pk	unik nøkkel eller indeks i basen
+DU:koe.jobbforsoek:jobbforsoek_pk	unik nøkkel eller indeks i basen
+DU:koe.kjernebuffer:kjernebuffer_pk	unik nøkkel eller indeks i basen
+DU:koe.kodeliste:kodeliste_pk	unik nøkkel eller indeks i basen
+DU:koe.kontraktsfrist:kontraktsfrist_navn_unik	unik nøkkel eller indeks i basen
+DU:koe.kontraktsfrist:kontraktsfrist_nummer_unik	unik nøkkel eller indeks i basen
+DU:koe.kontraktsfrist:kontraktsfrist_pk	unik nøkkel eller indeks i basen
+DU:koe.kontraktsparter:kontraktsparter_kontraktsforkortelse_unik	unik nøkkel eller indeks i basen
+DU:koe.kontraktsparter:kontraktsparter_pk	unik nøkkel eller indeks i basen
+DU:koe.kontraktssum:kontraktssum_pk	unik nøkkel eller indeks i basen
+DU:koe.kopimottaker:kopimottaker_pk	unik nøkkel eller indeks i basen
+DU:koe.kvittering:kvittering_event_id	unik nøkkel eller indeks i basen
+DU:koe.kvittering:kvittering_pk	unik nøkkel eller indeks i basen
+DU:koe.leveringskvittering:leveringskvittering_pk	unik nøkkel eller indeks i basen
+DU:koe.leveringsoppdrag:leveringsoppdrag_dokumentnoekkel	unik nøkkel eller indeks i basen
+DU:koe.leveringsoppdrag:leveringsoppdrag_event_id	unik nøkkel eller indeks i basen
+DU:koe.leveringsoppdrag:leveringsoppdrag_id_prosjekt	unik nøkkel eller indeks i basen
+DU:koe.leveringsoppdrag:leveringsoppdrag_pk	unik nøkkel eller indeks i basen
+DU:koe.notat:notat_pk	unik nøkkel eller indeks i basen
+DU:koe.partsopplysninger:partsopplysninger_pk	unik nøkkel eller indeks i basen
+DU:koe.projects:projects_pk	unik nøkkel eller indeks i basen
+DU:koe.prosjekt_med_brev:prosjekt_med_brev_pk	unik nøkkel eller indeks i basen
+DU:koe.prosjekt_med_saker:prosjekt_med_saker_pk	unik nøkkel eller indeks i basen
+DU:koe.relasjonsart:relasjonsart_pk	unik nøkkel eller indeks i basen
+DU:koe.sak_aapen:sak_aapen_pk	unik nøkkel eller indeks i basen
+DU:koe.sak_catenda_topic:sak_catenda_topic_pk	unik nøkkel eller indeks i basen
+DU:koe.sak_catenda_topic:sak_catenda_topic_topic_unik	unik nøkkel eller indeks i basen
+DU:koe.sak_kode:sak_kode_loepenummer	unik nøkkel eller indeks i basen
+DU:koe.sak_kode:sak_kode_pk	unik nøkkel eller indeks i basen
+DU:koe.sak_metadata:sak_metadata_pk	unik nøkkel eller indeks i basen
+DU:koe.sak_metadata:sak_metadata_sak_prosjekt	unik nøkkel eller indeks i basen
+DU:koe.sakrelasjon:sakrelasjon_hoeyst_en_endringsordre	unik nøkkel eller indeks i basen
+DU:koe.sakrelasjon:sakrelasjon_pk	unik nøkkel eller indeks i basen
+DU:koe.saksantall:saksantall_pk	unik nøkkel eller indeks i basen
+DU:koe.sakstype:sakstype_pk	unik nøkkel eller indeks i basen
+DU:koe.samleprosjekt:samleprosjekt_nummer_unik	unik nøkkel eller indeks i basen
+DU:koe.samleprosjekt:samleprosjekt_pk	unik nøkkel eller indeks i basen
+DU:koe.skrivetidspunkt:skrivetidspunkt_pk	unik nøkkel eller indeks i basen
+DU:koe.teamhenting:teamhenting_pk	unik nøkkel eller indeks i basen
+DU:koe.teamliste:teamliste_pk	unik nøkkel eller indeks i basen
+DU:koe.teammedlem:teammedlem_pk	unik nøkkel eller indeks i basen
+DU:koe.tilgangslogg:tilgangslogg_pk	unik nøkkel eller indeks i basen
+DU:koe.topic_kommentar:topic_kommentar_pk	unik nøkkel eller indeks i basen
+DU:koe.vedlegg:vedlegg_pk	unik nøkkel eller indeks i basen
+DU:koe.vedlegg_uten_sak:vedlegg_uten_sak_pk	unik nøkkel eller indeks i basen
+DU:koe.vedleggskvittering:vedleggskvittering_pk	unik nøkkel eller indeks i basen
+DU:koe.webhookstatus:webhookstatus_pk	unik nøkkel eller indeks i basen
+DU:koe_migrering.historikk:historikk_pk	unik nøkkel eller indeks i basen
+DF:koe.app_identities:app_identities_user	fremmednøkkel i basen
+DF:koe.app_membership_absences:app_membership_absences_project	fremmednøkkel i basen
+DF:koe.app_membership_absences:app_membership_absences_user	fremmednøkkel i basen
+DF:koe.app_membership_sync:app_membership_sync_project	fremmednøkkel i basen
+DF:koe.app_project_memberships:memberships_project	fremmednøkkel i basen
+DF:koe.app_project_memberships:memberships_user	fremmednøkkel i basen
+DF:koe.app_sessions:app_sessions_user	fremmednøkkel i basen
+DF:koe.brevdokument:brevdokument_oppdrag	fremmednøkkel i basen
+DF:koe.brevlesing:brevlesing_hendelse	fremmednøkkel i basen
+DF:koe.catenda_contract_teams:contract_teams_project	fremmednøkkel i basen
+DF:koe.catenda_project_configs:catenda_project_configs_project	fremmednøkkel i basen
+DF:koe.dagmulktsats:dagmulktsats_prosjekt	fremmednøkkel i basen
+DF:koe.godkjenningshandling:godkjenningshandling_aktor	fremmednøkkel i basen
+DF:koe.godkjenningshandling:godkjenningshandling_pakke	fremmednøkkel i basen
+DF:koe.godkjenningshandling:godkjenningshandling_steg	fremmednøkkel i basen
+DF:koe.godkjenningspakke:godkjenningspakke_aktor	fremmednøkkel i basen
+DF:koe.godkjenningspakke:godkjenningspakke_forrige	fremmednøkkel i basen
+DF:koe.godkjenningspakke:godkjenningspakke_sak	fremmednøkkel i basen
+DF:koe.godkjenningssteg:godkjenningssteg_godkjenner	fremmednøkkel i basen
+DF:koe.godkjenningssteg:godkjenningssteg_pakke	fremmednøkkel i basen
+DF:koe.hendelse:hendelse_aktor	fremmednøkkel i basen
+DF:koe.hendelse:hendelse_sak	fremmednøkkel i basen
+DF:koe.innkommende_behandling:innkommende_behandling_hendelse	fremmednøkkel i basen
+DF:koe.innkommende_behandling:innkommende_behandling_sak	fremmednøkkel i basen
+DF:koe.innkommende_forsoek:innkommende_forsoek_hendelse	fremmednøkkel i basen
+DF:koe.innkommende_hendelse:innkommende_hendelse_opprinnelig	fremmednøkkel i basen
+DF:koe.jobb:jobb_leveringsoppdrag	fremmednøkkel i basen
+DF:koe.jobb:jobb_sak	fremmednøkkel i basen
+DF:koe.jobb:jobb_siste_forsoek	fremmednøkkel i basen
+DF:koe.jobbforsoek:jobbforsoek_jobb	fremmednøkkel i basen
+DF:koe.kjernebuffer:kjernebuffer_sak	fremmednøkkel i basen
+DF:koe.kontraktsfrist:kontraktsfrist_prosjekt	fremmednøkkel i basen
+DF:koe.kontraktsparter:kontraktsparter_prosjekt	fremmednøkkel i basen
+DF:koe.kontraktssum:kontraktssum_prosjekt	fremmednøkkel i basen
+DF:koe.kopimottaker:kopimottaker_kontraktsparter	fremmednøkkel i basen
+DF:koe.kvittering:kvittering_hendelse	fremmednøkkel i basen
+DF:koe.leveringskvittering:leveringskvittering_forutsetning	fremmednøkkel i basen
+DF:koe.leveringskvittering:leveringskvittering_oppdrag	fremmednøkkel i basen
+DF:koe.leveringsoppdrag:leveringsoppdrag_hendelse	fremmednøkkel i basen
+DF:koe.notat:notat_aktor	fremmednøkkel i basen
+DF:koe.notat:notat_sak	fremmednøkkel i basen
+DF:koe.partsopplysninger:partsopplysninger_kontraktsparter	fremmednøkkel i basen
+DF:koe.projects:projects_samleprosjekt	fremmednøkkel i basen
+DF:koe.prosjekt_med_brev:prosjekt_med_brev_prosjekt	fremmednøkkel i basen
+DF:koe.prosjekt_med_saker:prosjekt_med_saker_prosjekt	fremmednøkkel i basen
+DF:koe.sak_aapen:sak_aapen_sak	fremmednøkkel i basen
+DF:koe.sak_catenda_topic:sak_catenda_topic_sak	fremmednøkkel i basen
+DF:koe.sak_kode:sak_kode_kodeliste	fremmednøkkel i basen
+DF:koe.sak_kode:sak_kode_prosjekt	fremmednøkkel i basen
+DF:koe.sak_kode:sak_kode_sak	fremmednøkkel i basen
+DF:koe.sak_metadata:sak_metadata_created_by	fremmednøkkel i basen
+DF:koe.sak_metadata:sak_metadata_project	fremmednøkkel i basen
+DF:koe.sakrelasjon:sakrelasjon_fra_sak	fremmednøkkel i basen
+DF:koe.sakrelasjon:sakrelasjon_henvisning	fremmednøkkel i basen
+DF:koe.sakrelasjon:sakrelasjon_relasjonsart	fremmednøkkel i basen
+DF:koe.saksantall:saksantall_prosjekt	fremmednøkkel i basen
+DF:koe.sakstype:sakstype_kodeliste	fremmednøkkel i basen
+DF:koe.teamhenting:teamhenting_prosjekt	fremmednøkkel i basen
+DF:koe.teamliste:teamliste_prosjekt	fremmednøkkel i basen
+DF:koe.teammedlem:teammedlem_teamliste	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_app_identities	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_brevdokument	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_godkjenningshandling	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_innkommende_behandling	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_innkommende_forsoek	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_innkommende_hendelse	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_kvittering	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_leveringskvittering	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_prosjekt_med_brev	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_prosjekt_med_saker	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_sak_catenda_topic	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_sak_kode	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_sakrelasjon	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_sakstype	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_tilgangslogg	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_topic_kommentar	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_vedlegg	fremmednøkkel i basen
+DF:koe.toemmingsvern:toemmingsvern_vedleggskvittering	fremmednøkkel i basen
+DF:koe.topic_kommentar:topic_kommentar_behandling	fremmednøkkel i basen
+DF:koe.vedlegg:vedlegg_bundet_av	fremmednøkkel i basen
+DF:koe.vedlegg:vedlegg_lastet_opp_av	fremmednøkkel i basen
+DF:koe.vedlegg:vedlegg_sak	fremmednøkkel i basen
+DF:koe.vedlegg_uten_sak:vedlegg_uten_sak_lastet_opp_av	fremmednøkkel i basen
+DF:koe.vedlegg_uten_sak:vedlegg_uten_sak_prosjekt	fremmednøkkel i basen
+DF:koe.vedleggskvittering:vedleggskvittering_forutsetning	fremmednøkkel i basen
+DF:koe.vedleggskvittering:vedleggskvittering_oppdrag	fremmednøkkel i basen
+DF:koe.vedleggskvittering:vedleggskvittering_vedlegg	fremmednøkkel i basen
+DF:koe.webhookstatus:webhookstatus_prosjekt	fremmednøkkel i basen
+DT:koe.app_identities_uforanderlig	trigger i basen
+DK:koe.app_identities_uforanderlig:51001	feilkode i basen
+DT:koe.app_project_memberships_tilbakekall	trigger i basen
+DT:koe.brevdokument_uforanderlig	trigger i basen
+DK:koe.brevdokument_uforanderlig:51001	feilkode i basen
+DM:koe.brevets_vedlegg	prosedyre, funksjon eller visning i basen
+DM:koe.bundet_vedlegg	prosedyre, funksjon eller visning i basen
+DT:koe.catenda_project_configs_endret	trigger i basen
+DT:koe.catenda_project_configs_kobling_endret	trigger i basen
+DT:koe.catenda_project_configs_tilgangslogg	trigger i basen
+DM:koe.dagmulktsatser_fra	prosedyre, funksjon eller visning i basen
+DM:koe.delens_verdi_passer	prosedyre, funksjon eller visning i basen
+DM:koe.er_fristtype	prosedyre, funksjon eller visning i basen
+DM:koe.er_hash	prosedyre, funksjon eller visning i basen
+DM:koe.er_uuid	prosedyre, funksjon eller visning i basen
+DT:koe.godkjenningshandling_uforanderlig	trigger i basen
+DK:koe.godkjenningshandling_uforanderlig:51001	feilkode i basen
+DT:koe.godkjenningspakke_uforanderlig	trigger i basen
+DK:koe.godkjenningspakke_uforanderlig:51001	feilkode i basen
+DT:koe.godkjenningssteg_uforanderlig	trigger i basen
+DK:koe.godkjenningssteg_uforanderlig:51001	feilkode i basen
+DT:koe.hendelse_prosjekt_med_brev	trigger i basen
+DT:koe.hendelse_uforanderlig	trigger i basen
+DK:koe.hendelse_uforanderlig:51001	feilkode i basen
+DT:koe.innkommende_behandling_uforanderlig	trigger i basen
+DK:koe.innkommende_behandling_uforanderlig:51001	feilkode i basen
+DT:koe.innkommende_forsoek_uforanderlig	trigger i basen
+DK:koe.innkommende_forsoek_uforanderlig:51001	feilkode i basen
+DT:koe.innkommende_hendelse_uforanderlig	trigger i basen
+DK:koe.innkommende_hendelse_uforanderlig:51001	feilkode i basen
+DT:koe.jobbforsoek_uforanderlig	trigger i basen
+DK:koe.jobbforsoek_uforanderlig:51001	feilkode i basen
+DT:koe.kodeliste_uforanderlig	trigger i basen
+DK:koe.kodeliste_uforanderlig:51001	feilkode i basen
+DM:koe.kontraktsfristene	prosedyre, funksjon eller visning i basen
+DT:koe.kontraktsparter_forkortelsen_laast	trigger i basen
+DK:koe.kontraktsparter_forkortelsen_laast:52094	feilkode i basen
+DM:koe.kontroller_sesjonsvarighet	prosedyre, funksjon eller visning i basen
+DK:koe.kontroller_sesjonsvarighet:52084	feilkode i basen
+DT:koe.kvittering_samme_transaksjon	trigger i basen
+DK:koe.kvittering_samme_transaksjon:51002	feilkode i basen
+DT:koe.kvittering_uforanderlig	trigger i basen
+DK:koe.kvittering_uforanderlig:51001	feilkode i basen
+DT:koe.leveringskvittering_uforanderlig	trigger i basen
+DK:koe.leveringskvittering_uforanderlig:51001	feilkode i basen
+DT:koe.leveringsoppdrag_levering	trigger i basen
+DT:koe.leveringsoppdrag_samme_transaksjon	trigger i basen
+DK:koe.leveringsoppdrag_samme_transaksjon:51002	feilkode i basen
+DT:koe.leveringsoppdrag_uforanderlig	trigger i basen
+DK:koe.leveringsoppdrag_uforanderlig:51001	feilkode i basen
+DM:koe.navn_paa_en_linje	prosedyre, funksjon eller visning i basen
+DM:koe.neste_forsoek_etter	prosedyre, funksjon eller visning i basen
+DM:koe.neste_loepenummer	prosedyre, funksjon eller visning i basen
+DK:koe.neste_loepenummer:51407	feilkode i basen
+DM:koe.partene	prosedyre, funksjon eller visning i basen
+DM:koe.partsopplysningene	prosedyre, funksjon eller visning i basen
+DM:koe.partsopplysninger_json	prosedyre, funksjon eller visning i basen
+DT:koe.projects_tilgangslogg	trigger i basen
+DT:koe.prosjekt_med_brev_uforanderlig	trigger i basen
+DK:koe.prosjekt_med_brev_uforanderlig:51001	feilkode i basen
+DT:koe.prosjekt_med_saker_uforanderlig	trigger i basen
+DK:koe.prosjekt_med_saker_uforanderlig:51001	feilkode i basen
+DT:koe.relasjonsart_uforanderlig	trigger i basen
+DK:koe.relasjonsart_uforanderlig:51001	feilkode i basen
+DM:koe.resolve_identity	prosedyre, funksjon eller visning i basen
+DK:koe.resolve_identity:52022	feilkode i basen
+DT:koe.sak_catenda_topic_uforanderlig	trigger i basen
+DK:koe.sak_catenda_topic_uforanderlig:51001	feilkode i basen
+DT:koe.sak_kode_uforanderlig	trigger i basen
+DK:koe.sak_kode_uforanderlig:51001	feilkode i basen
+DT:koe.sak_metadata_aapen	trigger i basen
+DT:koe.sak_metadata_prosjekt_med_saker	trigger i basen
+DT:koe.sak_metadata_saksantall	trigger i basen
+DT:koe.sak_metadata_uforanderlig	trigger i basen
+DK:koe.sak_metadata_uforanderlig:51001	feilkode i basen
+DT:koe.sakrelasjon_fra_henvisningen	trigger i basen
+DK:koe.sakrelasjon_fra_henvisningen:51002	feilkode i basen
+DM:koe.sakrelasjon_fra_journalen	prosedyre, funksjon eller visning i basen
+DT:koe.sakrelasjon_uforanderlig	trigger i basen
+DK:koe.sakrelasjon_uforanderlig:51001	feilkode i basen
+DT:koe.sakstype_uforanderlig	trigger i basen
+DK:koe.sakstype_uforanderlig:51001	feilkode i basen
+DM:koe.satsen_passer	prosedyre, funksjon eller visning i basen
+DM:koe.skriv_tilgangslogg	prosedyre, funksjon eller visning i basen
+DM:koe.ta_arbeidslease	prosedyre, funksjon eller visning i basen
+DK:koe.ta_arbeidslease:51422	feilkode i basen
+DM:koe.team_uten_svar	prosedyre, funksjon eller visning i basen
+DT:koe.tilgangslogg_uforanderlig	trigger i basen
+DK:koe.tilgangslogg_uforanderlig:51001	feilkode i basen
+DT:koe.topic_kommentar_uforanderlig	trigger i basen
+DK:koe.topic_kommentar_uforanderlig:51001	feilkode i basen
+DM:koe.topicboard_godtatt	prosedyre, funksjon eller visning i basen
+DT:koe.vedlegg_bundet	trigger i basen
+DK:koe.vedlegg_bundet:51001	feilkode i basen
+DT:koe.vedlegg_uten_endring	trigger i basen
+DK:koe.vedlegg_uten_endring:51001	feilkode i basen
+DT:koe.vedlegg_uten_sak_uten_endring	trigger i basen
+DK:koe.vedlegg_uten_sak_uten_endring:51001	feilkode i basen
+DT:koe.vedleggskvittering_uforanderlig	trigger i basen
+DK:koe.vedleggskvittering_uforanderlig:51001	feilkode i basen
+DM:koe_api.aktornavn	prosedyre, funksjon eller visning i basen
+DM:koe_api.avslutt_forsoek	prosedyre, funksjon eller visning i basen
+DM:koe_api.bind_vedlegg	prosedyre, funksjon eller visning i basen
+DK:koe_api.bind_vedlegg:51000	feilkode i basen
+DK:koe_api.bind_vedlegg:51403	feilkode i basen
+DK:koe_api.bind_vedlegg:51422	feilkode i basen
+DM:koe_api.bruk_innloggingsforsoek	prosedyre, funksjon eller visning i basen
+DK:koe_api.bruk_innloggingsforsoek:52050	feilkode i basen
+DM:koe_api.brukerens_prosjekter	prosedyre, funksjon eller visning i basen
+DM:koe_api.catenda_identitet	prosedyre, funksjon eller visning i basen
+DK:koe_api.catenda_identitet:52022	feilkode i basen
+DM:koe_api.deaktiver_ved_innlogging	prosedyre, funksjon eller visning i basen
+DK:koe_api.deaktiver_ved_innlogging:52022	feilkode i basen
+DK:koe_api.deaktiver_ved_innlogging:52042	feilkode i basen
+DK:koe_api.deaktiver_ved_innlogging:52045	feilkode i basen
+DK:koe_api.deaktiver_ved_innlogging:52044	feilkode i basen
+DM:koe_api.flytt_vedlegg_til_sak	prosedyre, funksjon eller visning i basen
+DK:koe_api.flytt_vedlegg_til_sak:51000	feilkode i basen
+DK:koe_api.flytt_vedlegg_til_sak:51403	feilkode i basen
+DK:koe_api.flytt_vedlegg_til_sak:51422	feilkode i basen
+DM:koe_api.forny_arbeidslease	prosedyre, funksjon eller visning i basen
+DK:koe_api.forny_arbeidslease:51422	feilkode i basen
+DK:koe_api.forny_arbeidslease:54001	feilkode i basen
+DM:koe_api.forny_lease	prosedyre, funksjon eller visning i basen
+DK:koe_api.forny_lease:51422	feilkode i basen
+DM:koe_api.godkjenner_i_pakken	prosedyre, funksjon eller visning i basen
+DK:koe_api.godkjenner_i_pakken:51000	feilkode i basen
+DK:koe_api.godkjenner_i_pakken:51403	feilkode i basen
+DM:koe_api.hent_jobb	prosedyre, funksjon eller visning i basen
+DK:koe_api.hent_jobb:51422	feilkode i basen
+DM:koe_api.hentemerke	prosedyre, funksjon eller visning i basen
+DM:koe_api.innboksens_sak	prosedyre, funksjon eller visning i basen
+DK:koe_api.innboksens_sak:51422	feilkode i basen
+DM:koe_api.koble_topic	prosedyre, funksjon eller visning i basen
+DK:koe_api.koble_topic:51412	feilkode i basen
+DM:koe_api.koblede_prosjekter	prosedyre, funksjon eller visning i basen
+DK:koe_api.koblede_prosjekter:52045	feilkode i basen
+DM:koe_api.kontraktsfrister	prosedyre, funksjon eller visning i basen
+DK:koe_api.kontraktsfrister:51000	feilkode i basen
+DM:koe_api.kontraktsparter	prosedyre, funksjon eller visning i basen
+DK:koe_api.kontraktsparter:52043	feilkode i basen
+DM:koe_api.krev_aktiv_kontrakt	prosedyre, funksjon eller visning i basen
+DK:koe_api.krev_aktiv_kontrakt:51413	feilkode i basen
+DM:koe_api.kvitter_brevkommentar	prosedyre, funksjon eller visning i basen
+DK:koe_api.kvitter_brevkommentar:51422	feilkode i basen
+DM:koe_api.kvitter_dokument	prosedyre, funksjon eller visning i basen
+DK:koe_api.kvitter_dokument:51422	feilkode i basen
+DM:koe_api.kvitter_kommentar	prosedyre, funksjon eller visning i basen
+DM:koe_api.kvitter_levering	prosedyre, funksjon eller visning i basen
+DK:koe_api.kvitter_levering:51422	feilkode i basen
+DM:koe_api.kvitter_topic	prosedyre, funksjon eller visning i basen
+DK:koe_api.kvitter_topic:51422	feilkode i basen
+DM:koe_api.kvitter_vedlegg	prosedyre, funksjon eller visning i basen
+DK:koe_api.kvitter_vedlegg:51422	feilkode i basen
+DK:koe_api.kvitter_vedlegg:51409	feilkode i basen
+DM:koe_api.kvittering	prosedyre, funksjon eller visning i basen
+DK:koe_api.kvittering:51000	feilkode i basen
+DK:koe_api.kvittering:51422	feilkode i basen
+DK:koe_api.kvittering:51403	feilkode i basen
+DK:koe_api.kvittering:51408	feilkode i basen
+DK:koe_api.kvittering:51407	feilkode i basen
+DK:koe_api.kvittering:51410	feilkode i basen
+DM:koe_api.kvittert_sak	prosedyre, funksjon eller visning i basen
+DK:koe_api.kvittert_sak:51000	feilkode i basen
+DK:koe_api.kvittert_sak:51422	feilkode i basen
+DK:koe_api.kvittert_sak:51403	feilkode i basen
+DK:koe_api.kvittert_sak:51408	feilkode i basen
+DK:koe_api.kvittert_sak:51407	feilkode i basen
+DK:koe_api.kvittert_sak:51410	feilkode i basen
+DM:koe_api.laas_journalen	prosedyre, funksjon eller visning i basen
+DK:koe_api.laas_journalen:51000	feilkode i basen
+DM:koe_api.laas_lease	prosedyre, funksjon eller visning i basen
+DK:koe_api.laas_lease:54001	feilkode i basen
+DM:koe_api.lag_godkjenningspakke	prosedyre, funksjon eller visning i basen
+DK:koe_api.lag_godkjenningspakke:51000	feilkode i basen
+DK:koe_api.lag_godkjenningspakke:51403	feilkode i basen
+DK:koe_api.lag_godkjenningspakke:51422	feilkode i basen
+DK:koe_api.lag_godkjenningspakke:51409	feilkode i basen
+DM:koe_api.lagre_brevdokument	prosedyre, funksjon eller visning i basen
+DK:koe_api.lagre_brevdokument:51422	feilkode i basen
+DM:koe_api.lagre_teamliste	prosedyre, funksjon eller visning i basen
+DK:koe_api.lagre_teamliste:52042	feilkode i basen
+DK:koe_api.lagre_teamliste:52041	feilkode i basen
+DK:koe_api.lagre_teamliste:52044	feilkode i basen
+DK:koe_api.lagre_teamliste:52040	feilkode i basen
+DM:koe_api.lagre_vedlegg	prosedyre, funksjon eller visning i basen
+DK:koe_api.lagre_vedlegg:51000	feilkode i basen
+DK:koe_api.lagre_vedlegg:51403	feilkode i basen
+DK:koe_api.lagre_vedlegg:51422	feilkode i basen
+DM:koe_api.lagre_vedlegg_uten_sak	prosedyre, funksjon eller visning i basen
+DK:koe_api.lagre_vedlegg_uten_sak:51000	feilkode i basen
+DK:koe_api.lagre_vedlegg_uten_sak:51403	feilkode i basen
+DK:koe_api.lagre_vedlegg_uten_sak:51422	feilkode i basen
+DM:koe_api.lagret_brevdokument	prosedyre, funksjon eller visning i basen
+DM:koe_api.les_brev	prosedyre, funksjon eller visning i basen
+DM:koe_api.les_sesjon	prosedyre, funksjon eller visning i basen
+DK:koe_api.les_sesjon:52050	feilkode i basen
+DM:koe_api.les_tildelt_sakskode	prosedyre, funksjon eller visning i basen
+DK:koe_api.les_tildelt_sakskode:51000	feilkode i basen
+DM:koe_api.leveringsmaal	prosedyre, funksjon eller visning i basen
+DM:koe_api.leverte_vedlegg	prosedyre, funksjon eller visning i basen
+DM:koe_api.logg_tilgang	prosedyre, funksjon eller visning i basen
+DK:koe_api.logg_tilgang:52069	feilkode i basen
+DM:koe_api.medlemmer	prosedyre, funksjon eller visning i basen
+DK:koe_api.medlemmer:52043	feilkode i basen
+DM:koe_api.medlemsliste_alder	prosedyre, funksjon eller visning i basen
+DK:koe_api.medlemsliste_alder:52043	feilkode i basen
+DM:koe_api.migrasjonshistorikk	prosedyre, funksjon eller visning i basen
+DM:koe_api.motta_hendelse	prosedyre, funksjon eller visning i basen
+DM:koe_api.neste_innkommende	prosedyre, funksjon eller visning i basen
+DM:koe_api.neste_kommentar	prosedyre, funksjon eller visning i basen
+DM:koe_api.neste_teamliste	prosedyre, funksjon eller visning i basen
+DK:koe_api.neste_teamliste:51422	feilkode i basen
+DM:koe_api.opprett_innloggingsforsoek	prosedyre, funksjon eller visning i basen
+DK:koe_api.opprett_innloggingsforsoek:52050	feilkode i basen
+DK:koe_api.opprett_innloggingsforsoek:52052	feilkode i basen
+DM:koe_api.opprett_sak	prosedyre, funksjon eller visning i basen
+DK:koe_api.opprett_sak:51000	feilkode i basen
+DK:koe_api.opprett_sak:51422	feilkode i basen
+DK:koe_api.opprett_sak:51403	feilkode i basen
+DK:koe_api.opprett_sak:51412	feilkode i basen
+DK:koe_api.opprett_sak:51419	feilkode i basen
+DM:koe_api.opprett_sesjon	prosedyre, funksjon eller visning i basen
+DK:koe_api.opprett_sesjon:52050	feilkode i basen
+DK:koe_api.opprett_sesjon:52053	feilkode i basen
+DK:koe_api.opprett_sesjon:52051	feilkode i basen
+DK:koe_api.opprett_sesjon:52069	feilkode i basen
+DM:koe_api.prosjekt	prosedyre, funksjon eller visning i basen
+DK:koe_api.prosjekt:52043	feilkode i basen
+DM:koe_api.prosjektkobling	prosedyre, funksjon eller visning i basen
+DK:koe_api.prosjektkobling:52043	feilkode i basen
+DM:koe_api.prosjektmedlemskap	prosedyre, funksjon eller visning i basen
+DK:koe_api.prosjektmedlemskap:52043	feilkode i basen
+DM:koe_api.registrer_behandling	prosedyre, funksjon eller visning i basen
+DK:koe_api.registrer_behandling:54003	feilkode i basen
+DM:koe_api.registrer_godkjenningshandling	prosedyre, funksjon eller visning i basen
+DK:koe_api.registrer_godkjenningshandling:51000	feilkode i basen
+DK:koe_api.registrer_godkjenningshandling:51403	feilkode i basen
+DK:koe_api.registrer_godkjenningshandling:51409	feilkode i basen
+DK:koe_api.registrer_godkjenningshandling:52072	feilkode i basen
+DK:koe_api.registrer_godkjenningshandling:51422	feilkode i basen
+DM:koe_api.registrer_innkommende_forsoek	prosedyre, funksjon eller visning i basen
+DM:koe_api.registrer_jobbfeil	prosedyre, funksjon eller visning i basen
+DK:koe_api.registrer_jobbfeil:51422	feilkode i basen
+DM:koe_api.rydd_utloepte	prosedyre, funksjon eller visning i basen
+DM:koe_api.saker_i_prosjektet	prosedyre, funksjon eller visning i basen
+DK:koe_api.saker_i_prosjektet:51000	feilkode i basen
+DK:koe_api.saker_i_prosjektet:51422	feilkode i basen
+DM:koe_api.sakskode	prosedyre, funksjon eller visning i basen
+DK:koe_api.sakskode:51000	feilkode i basen
+DK:koe_api.sakskode:51422	feilkode i basen
+DK:koe_api.sakskode:51403	feilkode i basen
+DM:koe_api.saksliste	prosedyre, funksjon eller visning i basen
+DK:koe_api.saksliste:51000	feilkode i basen
+DM:koe_api.sett_leserolle	prosedyre, funksjon eller visning i basen
+DK:koe_api.sett_leserolle:52043	feilkode i basen
+DK:koe_api.sett_leserolle:52044	feilkode i basen
+DM:koe_api.skriv_hendelse	prosedyre, funksjon eller visning i basen
+DK:koe_api.skriv_hendelse:51000	feilkode i basen
+DK:koe_api.skriv_hendelse:51422	feilkode i basen
+DK:koe_api.skriv_hendelse:51403	feilkode i basen
+DK:koe_api.skriv_hendelse:51419	feilkode i basen
+DK:koe_api.skriv_hendelse:51409	feilkode i basen
+DK:koe_api.skriv_hendelse:51411	feilkode i basen
+DM:koe_api.skrivetidspunkt	prosedyre, funksjon eller visning i basen
+DK:koe_api.skrivetidspunkt:51000	feilkode i basen
+DM:koe_api.slett_sesjon	prosedyre, funksjon eller visning i basen
+DK:koe_api.slett_sesjon:52050	feilkode i basen
+DM:koe_api.slett_vedlegg	prosedyre, funksjon eller visning i basen
+DK:koe_api.slett_vedlegg:51000	feilkode i basen
+DK:koe_api.slett_vedlegg:51409	feilkode i basen
+DM:koe_api.slett_vedlegg_uten_sak	prosedyre, funksjon eller visning i basen
+DK:koe_api.slett_vedlegg_uten_sak:51000	feilkode i basen
+DM:koe_api.slipp_arbeidslease	prosedyre, funksjon eller visning i basen
+DM:koe_api.stansede_leveringer	prosedyre, funksjon eller visning i basen
+DM:koe_api.start_innkommende_paa_nytt	prosedyre, funksjon eller visning i basen
+DK:koe_api.start_innkommende_paa_nytt:54004	feilkode i basen
+DM:koe_api.start_jobb_paa_nytt	prosedyre, funksjon eller visning i basen
+DK:koe_api.start_jobb_paa_nytt:54002	feilkode i basen
+DM:koe_api.synkroniser_medlemskap	prosedyre, funksjon eller visning i basen
+DK:koe_api.synkroniser_medlemskap:52043	feilkode i basen
+DK:koe_api.synkroniser_medlemskap:52042	feilkode i basen
+DK:koe_api.synkroniser_medlemskap:52041	feilkode i basen
+DK:koe_api.synkroniser_medlemskap:52022	feilkode i basen
+DK:koe_api.synkroniser_medlemskap:52044	feilkode i basen
+DK:koe_api.synkroniser_medlemskap:52040	feilkode i basen
+DM:koe_api.ta_innbokslease	prosedyre, funksjon eller visning i basen
+DM:koe_api.teamtilhoerighet	prosedyre, funksjon eller visning i basen
+DK:koe_api.teamtilhoerighet:52043	feilkode i basen
+DK:koe_api.teamtilhoerighet:51422	feilkode i basen
+DK:koe_api.teamtilhoerighet:52044	feilkode i basen
+DM:koe_api.tittel_avvist_for_topic	prosedyre, funksjon eller visning i basen
+DM:koe_api.topicens_prosjekt	prosedyre, funksjon eller visning i basen
+DM:koe_api.vedlegg_i_levering	prosedyre, funksjon eller visning i basen
+DM:koe_api.vedleggsinnhold	prosedyre, funksjon eller visning i basen
+DM:koe_api.ventende_pakker	prosedyre, funksjon eller visning i basen
+DK:koe_api.ventende_pakker:51403	feilkode i basen
+DM:koe_drift.antall_brev_ikke_levert	prosedyre, funksjon eller visning i basen
+DM:koe_drift.antall_svar_til_godkjenning	prosedyre, funksjon eller visning i basen
+DM:koe_drift.brev_etter_tidspunkt	prosedyre, funksjon eller visning i basen
+DK:koe_drift.brev_etter_tidspunkt:52110	feilkode i basen
+DK:koe_drift.brev_etter_tidspunkt:52111	feilkode i basen
+DM:koe_drift.fjern_kontraktsfrist	prosedyre, funksjon eller visning i basen
+DK:koe_drift.fjern_kontraktsfrist:52081	feilkode i basen
+DK:koe_drift.fjern_kontraktsfrist:52080	feilkode i basen
+DM:koe_drift.flytt_kontrakt	prosedyre, funksjon eller visning i basen
+DK:koe_drift.flytt_kontrakt:52043	feilkode i basen
+DK:koe_drift.flytt_kontrakt:52073	feilkode i basen
+DK:koe_drift.flytt_kontrakt:52088	feilkode i basen
+DM:koe_drift.kontraktsfrister	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontraktsfrister:52073	feilkode i basen
+DM:koe_drift.kontraktsoversikt	prosedyre, funksjon eller visning i basen
+DM:koe_drift.kontraktsparter	prosedyre, funksjon eller visning i basen
+DM:koe_drift.kontraktsstatus	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontraktsstatus:52073	feilkode i basen
+DM:koe_drift.kontraktsteam	prosedyre, funksjon eller visning i basen
+DM:koe_drift.kontroller_bytte	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontroller_bytte:52066	feilkode i basen
+DM:koe_drift.kontroller_catenda_prosjekt	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontroller_catenda_prosjekt:52091	feilkode i basen
+DM:koe_drift.kontroller_kontraktsforkortelse	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontroller_kontraktsforkortelse:52095	feilkode i basen
+DM:koe_drift.kontroller_leste_team	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontroller_leste_team:52097	feilkode i basen
+DM:koe_drift.kontroller_mappe	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontroller_mappe:52086	feilkode i basen
+DM:koe_drift.kontroller_prosjektnummer	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontroller_prosjektnummer:52087	feilkode i basen
+DM:koe_drift.kontroller_prosjektopplysninger	prosedyre, funksjon eller visning i basen
+DK:koe_drift.kontroller_prosjektopplysninger:52065	feilkode i basen
+DM:koe_drift.registrer_kontrakt	prosedyre, funksjon eller visning i basen
+DK:koe_drift.registrer_kontrakt:52092	feilkode i basen
+DK:koe_drift.registrer_kontrakt:52065	feilkode i basen
+DM:koe_drift.registrer_prosjekt	prosedyre, funksjon eller visning i basen
+DK:koe_drift.registrer_prosjekt:52065	feilkode i basen
+DK:koe_drift.registrer_prosjekt:52090	feilkode i basen
+DM:koe_drift.registrer_samleprosjekt	prosedyre, funksjon eller visning i basen
+DK:koe_drift.registrer_samleprosjekt:52065	feilkode i basen
+DM:koe_drift.rett_kobling	prosedyre, funksjon eller visning i basen
+DK:koe_drift.rett_kobling:52073	feilkode i basen
+DK:koe_drift.rett_kobling:52097	feilkode i basen
+DM:koe_drift.rett_prosjektnavn	prosedyre, funksjon eller visning i basen
+DK:koe_drift.rett_prosjektnavn:52065	feilkode i basen
+DK:koe_drift.rett_prosjektnavn:52073	feilkode i basen
+DK:koe_drift.rett_prosjektnavn:52097	feilkode i basen
+DM:koe_drift.rett_samleprosjekt	prosedyre, funksjon eller visning i basen
+DK:koe_drift.rett_samleprosjekt:52065	feilkode i basen
+DK:koe_drift.rett_samleprosjekt:52088	feilkode i basen
+DK:koe_drift.rett_samleprosjekt:52089	feilkode i basen
+DM:koe_drift.samleprosjekter	prosedyre, funksjon eller visning i basen
+DM:koe_drift.sett_dagmulktsatser	prosedyre, funksjon eller visning i basen
+DK:koe_drift.sett_dagmulktsatser:52078	feilkode i basen
+DK:koe_drift.sett_dagmulktsatser:52073	feilkode i basen
+DK:koe_drift.sett_dagmulktsatser:52097	feilkode i basen
+DK:koe_drift.sett_dagmulktsatser:52099	feilkode i basen
+DM:koe_drift.sett_kontrakt_aktiv	prosedyre, funksjon eller visning i basen
+DK:koe_drift.sett_kontrakt_aktiv:52093	feilkode i basen
+DK:koe_drift.sett_kontrakt_aktiv:52073	feilkode i basen
+DM:koe_drift.sett_kontraktsfrist	prosedyre, funksjon eller visning i basen
+DK:koe_drift.sett_kontraktsfrist:52076	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52082	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52077	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52098	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52073	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52080	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52097	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52099	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52079	feilkode i basen
+DK:koe_drift.sett_kontraktsfrist:52083	feilkode i basen
+DM:koe_drift.sett_kontraktsparter	prosedyre, funksjon eller visning i basen
+DK:koe_drift.sett_kontraktsparter:52043	feilkode i basen
+DK:koe_drift.sett_kontraktsparter:52065	feilkode i basen
+DK:koe_drift.sett_kontraktsparter:52074	feilkode i basen
+DK:koe_drift.sett_kontraktsparter:52085	feilkode i basen
+DK:koe_drift.sett_kontraktsparter:52073	feilkode i basen
+DK:koe_drift.sett_kontraktsparter:52097	feilkode i basen
+DK:koe_drift.sett_kontraktsparter:52096	feilkode i basen
+DM:koe_drift.sett_kontraktssum	prosedyre, funksjon eller visning i basen
+DK:koe_drift.sett_kontraktssum:52075	feilkode i basen
+DK:koe_drift.sett_kontraktssum:52073	feilkode i basen
+DK:koe_drift.sett_kontraktssum:52097	feilkode i basen
+DM:koe_drift.sett_kontraktsteam	prosedyre, funksjon eller visning i basen
+DM:koe_drift.sett_webhookstatus	prosedyre, funksjon eller visning i basen
+DM:koe_drift.skriv_kobling	prosedyre, funksjon eller visning i basen
+DK:koe_drift.skriv_kobling:52065	feilkode i basen
+DK:koe_drift.skriv_kobling:52067	feilkode i basen
+DM:koe_drift.skriv_kontraktsteam	prosedyre, funksjon eller visning i basen
+DK:koe_drift.skriv_kontraktsteam:52060	feilkode i basen
+DK:koe_drift.skriv_kontraktsteam:52061	feilkode i basen
+DK:koe_drift.skriv_kontraktsteam:52062	feilkode i basen
+DK:koe_drift.skriv_kontraktsteam:52063	feilkode i basen
+DK:koe_drift.skriv_kontraktsteam:52064	feilkode i basen
+DM:koe_sikkerhet.aktivt_kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.aktivt_medlemskap	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.aktivt_prosjekt	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.egen_brevlesing	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.godkjenner	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.godkjenner_i_sak	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.godkjenneroppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.godkjennerside	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.grenseoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.handling_skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.handling_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.handling_synlig_eller_oppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.hendelse_skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.innboksoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.innlegg	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.jobbkjoerer	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.jobbkjoerer_eller_kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.jobbkjoerer_eller_medlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.koblet_prosjekt	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.leveringskvittering_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.medlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.medlem_eller_grenseoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.medlem_grenseoppslag_eller_innboksoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.medlemskap	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.notat_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.oppdrag_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.oppretter	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.pakke_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.pakke_synlig_eller_oppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_aktivt_kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_egen_brevlesing	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_handling_skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_handling_synlig_eller_oppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_hendelse_skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_jobbkjoerer	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_jobbkjoerer_eller_kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_jobbkjoerer_eller_medlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_leveringskvittering_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_medlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_medlem_grenseoppslag_eller_innboksoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_notat_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_oppdrag_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_oppretter	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_pakke_synlig_eller_oppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_sak_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_sak_synlig_eller_grenseoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_skriver_ogsaa_inaktiv	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_teamet_i_aktivt_prosjekt	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.predikat_vedlegg_synlig_for_godkjenner	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.prosjekt_med_topicboard	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.sak_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.sak_synlig_eller_grenseoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.skriver_ogsaa_inaktiv	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_aktivt_kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_egen_brevlesing	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_handling_skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_handling_synlig_eller_oppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_hendelse_skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_jobbkjoerer	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_jobbkjoerer_eller_kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_jobbkjoerer_eller_medlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_kontraktsmedlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_leveringskvittering_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_medlem	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_medlem_grenseoppslag_eller_innboksoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_notat_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_oppdrag_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_oppretter	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_pakke_synlig_eller_oppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_sak_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_sak_synlig_eller_grenseoppslag	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_skriver	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_skriver_ogsaa_inaktiv	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_teamet_i_aktivt_prosjekt	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.slipper_vedlegg_synlig_for_godkjenner	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.teamet_i_aktivt_prosjekt	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.vedlegg_synlig	prosedyre, funksjon eller visning i basen
+DM:koe_sikkerhet.vedlegg_synlig_for_godkjenner	prosedyre, funksjon eller visning i basen

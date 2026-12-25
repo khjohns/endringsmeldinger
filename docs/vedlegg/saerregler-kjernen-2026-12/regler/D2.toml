@@ -1,0 +1,2106 @@
+[[regel]]
+id = "D2-01"
+regel = "En person har én brukerrad. Den kjennes igjen på den normaliserte Catenda-ID-en, og identiteten kan ikke endres eller slettes. Er ID-en ikke normalisert, avvises den."
+sted = ["database/objekter/koe.resolve_identity.sql", "database/objekter/koe_api.catenda_identitet.sql"]
+belegg = ["DL-U5"]
+tester = ["server/tester/identitet.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Står også som sikkerhetsinvariant i CLAUDE.md."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.app_identities:app_identities_catenda_form",
+  "DC:koe.app_identities:app_identities_issuer",
+  "DC:koe.app_identities:app_identities_issuer_tegnklasse",
+  "DC:koe.app_identities:app_identities_provider",
+  "DC:koe.app_identities:app_identities_provider_tegnklasse",
+  "DC:koe.app_identities:app_identities_subject",
+  "DC:koe.app_identities:app_identities_subject_tegnklasse",
+  "DU:koe.app_identities:app_identities_unik",
+  "DT:koe.app_identities_uforanderlig",
+  "DK:koe.app_identities_uforanderlig:51001",
+  "DM:koe.resolve_identity",
+  "DK:koe.resolve_identity:52022",
+  "DM:koe_api.catenda_identitet",
+  "DK:koe_api.catenda_identitet:52022",
+]
+
+[[regel]]
+id = "D2-02"
+regel = "E-posten fra Catenda lagres ikke, og et tomt navn fra Catenda erstatter ikke navnet som står."
+sted = ["database/objekter/koe.resolve_identity.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Arbeidsvalg i #3372."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3372a", "M:S3372b"]
+
+[[regel]]
+id = "D2-03"
+regel = "Navnet på den som har gjort noe i saken, slås opp ved visning og vises for alle som kan lese saken. Andre navn gis ikke ut."
+sted = ["database/objekter/koe_api.aktornavn.sql"]
+belegg = ["DL-U17 punkt 5"]
+tester = ["server/tester/aktornavn.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DM:koe_api.aktornavn"]
+
+[[regel]]
+id = "D2-04"
+regel = "En sesjon slutter etter tidsavbruddet uten bruk, og senest etter levetiden. Bruk flytter bare tidsavbruddet. Levetiden kan ikke være over ett år."
+sted = [
+  "database/objekter/koe_api.les_sesjon.sql",
+  "database/objekter/koe.kontroller_sesjonsvarighet.sql",
+]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. Arbeidsvalg i #1806 og #2499."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S173",
+  "M:S177",
+  "M:S217",
+  "M:S218",
+  "M:S219",
+  "M:S220",
+  "DM:koe.kontroller_sesjonsvarighet",
+  "DK:koe.kontroller_sesjonsvarighet:52084",
+  "DM:koe_api.les_sesjon",
+  "DK:koe_api.les_sesjon:52050",
+]
+
+[[regel]]
+id = "D2-05"
+regel = "Sesjonstokenet og CSRF-tokenet lages av serveren og kontrolleres i formen. Bare en bruker som finnes, får en sesjon, og den gamle slettes ved ny innlogging."
+sted = ["database/objekter/koe_api.opprett_sesjon.sql", "database/objekter/koe_api.slett_sesjon.sql"]
+belegg = []
+tester = ["server/tester/sesjon.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.app_sessions:app_sessions_csrf_token",
+  "DC:koe.app_sessions:app_sessions_token_hash_form",
+  "DM:koe_api.opprett_sesjon",
+  "DK:koe_api.opprett_sesjon:52050",
+  "DK:koe_api.opprett_sesjon:52053",
+  "DK:koe_api.opprett_sesjon:52051",
+  "DK:koe_api.opprett_sesjon:52069",
+  "DM:koe_api.slett_sesjon",
+  "DK:koe_api.slett_sesjon:52050",
+]
+
+[[regel]]
+id = "D2-06"
+regel = "Et innloggingsforsøk varer i ti minutter, brukes én gang og bare i nettleseren som startet det. Personen kan bare sendes tilbake til en side i løsningen."
+sted = [
+  "database/objekter/koe_api.opprett_innloggingsforsoek.sql",
+  "database/objekter/koe_api.bruk_innloggingsforsoek.sql",
+]
+belegg = []
+tester = ["server/tester/innlogging.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.app_oauth_attempts:app_oauth_attempts_browser_hash_form",
+  "DC:koe.app_oauth_attempts:app_oauth_attempts_state_hash_form",
+  "DM:koe_api.opprett_innloggingsforsoek",
+  "DK:koe_api.opprett_innloggingsforsoek:52050",
+  "DK:koe_api.opprett_innloggingsforsoek:52052",
+  "DM:koe_api.bruk_innloggingsforsoek",
+  "DK:koe_api.bruk_innloggingsforsoek:52050",
+]
+
+[[regel]]
+id = "D2-07"
+regel = "Utløpte sesjoner og innloggingsforsøk slettes, men aldri en sesjon som fortsatt gjelder."
+sted = ["database/objekter/koe_api.rydd_utloepte.sql"]
+belegg = []
+tester = ["server/tester/sesjon.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DM:koe_api.rydd_utloepte"]
+
+[[regel]]
+id = "D2-08"
+regel = "Mister en person det siste aktive medlemskapet, slettes sesjonene straks. Har personen et annet aktivt medlemskap, står de."
+sted = ["database/objekter/koe.app_project_memberships_tilbakekall.sql"]
+belegg = ["DL-U17 punkt 6"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S170", "M:S171", "DT:koe.app_project_memberships_tilbakekall"]
+
+[[regel]]
+id = "D2-09"
+regel = "Bare et aktivt medlemskap som medlem eller administrator i et koblet prosjekt gir tilgang."
+sted = ["database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql"]
+belegg = ["DL-U17 punkt 1"]
+tester = ["server/tester/tilgang.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.app_project_memberships:memberships_role",
+  "DU:koe.app_project_memberships:memberships_project_subject",
+  "DM:koe_sikkerhet.medlemskap",
+  "DM:koe_api.prosjektmedlemskap",
+  "DK:koe_api.prosjektmedlemskap:52043",
+  "DM:koe_api.prosjekt",
+  "DK:koe_api.prosjekt:52043",
+  "DM:koe_api.brukerens_prosjekter",
+  "DM:koe_api.medlemmer",
+  "DK:koe_api.medlemmer:52043",
+]
+
+[[regel]]
+id = "D2-10"
+regel = "En eldre medlemsliste skriver ikke over en nyere. Overlapper to hentinger, er rekkefølgen uavklart, og lista hentes på nytt."
+sted = [
+  "database/objekter/koe_api.synkroniser_medlemskap.sql",
+  "database/objekter/koe_api.hentemerke.sql",
+]
+belegg = ["DL-U17 punkt 7"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S225",
+  "M:S226",
+  "M:S222",
+  "DC:koe.app_membership_sync:app_membership_sync_hentemerker",
+  "DM:koe_api.hentemerke",
+  "DK:koe_api.synkroniser_medlemskap:52042",
+]
+
+[[regel]]
+id = "D2-11"
+regel = "Innloggingen er nyere enn en medlemsliste som ble hentet før eller samtidig. En slik liste gjør ikke medlemskapet aktivt igjen og gir ikke et nytt medlemskap."
+sted = [
+  "database/objekter/koe_api.deaktiver_ved_innlogging.sql",
+  "database/objekter/koe_api.synkroniser_medlemskap.sql",
+]
+belegg = ["DL-U17 punkt 7"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3124a",
+  "M:S3124b",
+  "M:S3124c",
+  "DM:koe_api.deaktiver_ved_innlogging",
+  "DK:koe_api.deaktiver_ved_innlogging:52022",
+  "DK:koe_api.deaktiver_ved_innlogging:52042",
+  "DK:koe_api.deaktiver_ved_innlogging:52045",
+  "DK:koe_api.deaktiver_ved_innlogging:52044",
+]
+
+[[regel]]
+id = "D2-12"
+regel = "En som ikke står i den nye medlemslisten, mister medlemskapet. Lista må være hel, uten gjentatte personer og med kjente roller, ellers lagres ingenting av den."
+sted = ["database/objekter/koe_api.synkroniser_medlemskap.sql"]
+belegg = ["DL-U17 punkt 6 og 7"]
+tester = ["server/tester/medlemskap.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DM:koe_api.synkroniser_medlemskap",
+  "DK:koe_api.synkroniser_medlemskap:52043",
+  "DK:koe_api.synkroniser_medlemskap:52042",
+  "DK:koe_api.synkroniser_medlemskap:52041",
+  "DK:koe_api.synkroniser_medlemskap:52022",
+  "DK:koe_api.synkroniser_medlemskap:52044",
+  "DK:koe_api.synkroniser_medlemskap:52040",
+]
+
+[[regel]]
+id = "D2-13"
+regel = "Medlemslisten godtas bare fra Catenda-prosjektet kontrakten er koblet til nå. Alderen på lista regnes bare for den koblingen."
+sted = [
+  "database/objekter/koe_api.synkroniser_medlemskap.sql",
+  "database/objekter/koe_api.medlemsliste_alder.sql",
+]
+belegg = ["DL-U17 punkt 9 og beslutningsdelen"]
+tester = ["server/tester/medlemskap.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DK:koe_api.synkroniser_medlemskap:52040",
+  "DM:koe_api.medlemsliste_alder",
+  "DK:koe_api.medlemsliste_alder:52043",
+]
+
+[[regel]]
+id = "D2-14"
+regel = "Endres eller oppheves koblingen til Catenda-prosjektet, blir alle medlemskapene inaktive straks, og listene over medlemmer og team må hentes på nytt."
+sted = ["database/objekter/koe.catenda_project_configs_kobling_endret.sql"]
+belegg = ["DL-U17 punkt 9"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S228", "DT:koe.catenda_project_configs_kobling_endret"]
+
+[[regel]]
+id = "D2-15"
+regel = "Medlemmene synkroniseres ved innlogging også når kontrakten er inaktiv."
+sted = ["database/objekter/koe_api.koblede_prosjekter.sql"]
+belegg = ["DL-U17 punkt 7–9"]
+tester = ["server/tester/medlemskap.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DM:koe_api.koblede_prosjekter",
+  "DK:koe_api.koblede_prosjekter:52045",
+  "DM:koe_sikkerhet.koblet_prosjekt",
+  "DM:koe_api.prosjektkobling",
+  "DK:koe_api.prosjektkobling:52043",
+]
+
+[[regel]]
+id = "D2-16"
+regel = "En administrator kan gi og fjerne leserollen for andre aktive medlemmer i en aktiv kontrakt, men ikke for seg selv og ikke når administratoren selv har leserollen."
+sted = ["database/objekter/koe_api.sett_leserolle.sql"]
+belegg = ["DL-U17 punkt 1 og 10"]
+tester = ["server/tester/prosjekter.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Hvem som kan gi leserollen, står ikke i DL-U17."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DM:koe_api.sett_leserolle", "DK:koe_api.sett_leserolle:52043", "DK:koe_api.sett_leserolle:52044"]
+
+[[regel]]
+id = "D2-17"
+regel = "Et kontraktsteam hører til enten totalentreprenøren eller byggherren, og samme team kan bare stå én gang i kontrakten."
+sted = ["database/objekter/koe_drift.skriv_kontraktsteam.sql"]
+belegg = ["DL-U17 punkt 2 og 3"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.catenda_contract_teams:contract_teams_form",
+  "DC:koe.catenda_contract_teams:contract_teams_role",
+  "DU:koe.catenda_contract_teams:contract_teams_pk",
+  "DK:koe_drift.skriv_kontraktsteam:52060",
+  "DK:koe_drift.skriv_kontraktsteam:52061",
+]
+
+[[regel]]
+id = "D2-18"
+regel = "Når kontraktsteamene registreres, må begge parter ha minst ett team."
+sted = ["database/objekter/koe_drift.skriv_kontraktsteam.sql"]
+belegg = ["DL-U17 punkt 2"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DK:koe_drift.skriv_kontraktsteam:52062"]
+
+[[regel]]
+id = "D2-19"
+regel = "Når kontrakten har saker, kan et nytt team legges til, men et team kan ikke fjernes eller flyttes til den andre siden."
+sted = ["database/objekter/koe_drift.skriv_kontraktsteam.sql"]
+belegg = ["DL-U17 punkt 4"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DK:koe_drift.skriv_kontraktsteam:52064", "DM:koe_drift.skriv_kontraktsteam"]
+
+[[regel]]
+id = "D2-20"
+regel = "Kontraktsteam kan bare registreres når kontrakten har en aktiv kobling til Catenda."
+sted = ["database/objekter/koe_drift.skriv_kontraktsteam.sql"]
+belegg = []
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DK:koe_drift.skriv_kontraktsteam:52063"]
+
+[[regel]]
+id = "D2-21"
+regel = "Løsningen bruker den siste lista over hvem som er i teamene. Den hentes jevnlig, og på nytt når drift har registrert et nytt team. Alderen er alderen på det eldste svaret."
+sted = ["database/objekter/koe_api.teamtilhoerighet.sql", "database/objekter/koe_api.neste_teamliste.sql"]
+belegg = ["DL-U21 punkt 1 og 2"]
+tester = ["server/tester/teamliste.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.teamliste:teamliste_hentemerker",
+  "DU:koe.teamliste:teamliste_pk",
+  "DU:koe.teammedlem:teammedlem_pk",
+  "DU:koe.teamhenting:teamhenting_pk",
+  "DM:koe_api.neste_teamliste",
+  "DK:koe_api.neste_teamliste:51422",
+  "DM:koe.team_uten_svar",
+  "DM:koe_api.teamtilhoerighet",
+  "DK:koe_api.teamtilhoerighet:52043",
+  "DK:koe_api.teamtilhoerighet:51422",
+  "DK:koe_api.teamtilhoerighet:52044",
+]
+
+[[regel]]
+id = "D2-22"
+regel = "Bare én server henter lista over teamene i et prosjekt om gangen."
+sted = ["database/objekter/koe.ta_arbeidslease.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3282h"]
+
+[[regel]]
+id = "D2-23"
+regel = "Etter en ny kobling får ingen part tilgang før Catenda har svart for alle teamene."
+sted = ["database/objekter/koe_api.teamtilhoerighet.sql"]
+belegg = ["DL-U17 punkt 9", "DL-U21 punkt 4"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3282i"]
+
+[[regel]]
+id = "D2-24"
+regel = "En person i et team for totalentreprenøren kan ikke være godkjenner for byggherren, heller ikke med leserolle eller uten medlemskap i prosjektet."
+sted = [
+  "database/objekter/koe_api.teamtilhoerighet.sql",
+  "database/migrasjoner/20261209100000_godkjennerens_vilkaar.sql",
+]
+belegg = ["GFK-U9"]
+tester = []
+utfall = "med videre"
+endring = "Sperren må fortsatt gjelde byggherrens brev når totalentreprenøren får egne godkjennere (GFK-U47)."
+grunn = "Kravet er 20.10 i #831 punkt 1."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["godkjenning"]
+dekker = ["M:S130", "M:S3282j", "M:S203"]
+
+[[regel]]
+id = "D2-25"
+regel = "En part leser saker og brev når personen er i et av partens kontraktsteam på siden i konteksten, eller har leserolle. Uten aktør, prosjekt og side vises ingenting, og saker i et annet prosjekt finnes ikke."
+sted = ["database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql"]
+belegg = ["DL-U17 punkt 1", "DL-U5"]
+tester = ["server/tester/tilgang.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DM:koe_sikkerhet.kontraktsmedlem",
+  "DM:koe_sikkerhet.predikat_kontraktsmedlem",
+  "DM:koe_sikkerhet.slipper_kontraktsmedlem",
+  "DM:koe_sikkerhet.medlem",
+  "DM:koe_sikkerhet.predikat_medlem",
+  "DM:koe_sikkerhet.slipper_medlem",
+  "DM:koe_sikkerhet.medlem_eller_grenseoppslag",
+  "DM:koe_sikkerhet.predikat_sak_synlig",
+  "DM:koe_sikkerhet.slipper_sak_synlig",
+  "DM:koe_sikkerhet.predikat_sak_synlig_eller_grenseoppslag",
+  "DM:koe_sikkerhet.slipper_sak_synlig_eller_grenseoppslag",
+  "DM:koe_sikkerhet.grenseoppslag",
+  "DM:koe_sikkerhet.medlem_grenseoppslag_eller_innboksoppslag",
+  "DM:koe_sikkerhet.predikat_medlem_grenseoppslag_eller_innboksoppslag",
+  "DM:koe_sikkerhet.slipper_medlem_grenseoppslag_eller_innboksoppslag",
+]
+
+[[regel]]
+id = "D2-26"
+regel = "En part skriver bare i eget navn, for siden og teamet personen er i, og aldri med leserolle."
+sted = ["database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql"]
+belegg = ["DL-U17 punkt 1 og 6", "DL-U5"]
+tester = ["server/tester/tilgang.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["fullmakt"]
+dekker = [
+  "DM:koe_sikkerhet.skriver",
+  "DM:koe_sikkerhet.predikat_skriver",
+  "DM:koe_sikkerhet.slipper_skriver",
+  "DM:koe_sikkerhet.skriver_ogsaa_inaktiv",
+  "DM:koe_sikkerhet.predikat_skriver_ogsaa_inaktiv",
+  "DM:koe_sikkerhet.slipper_skriver_ogsaa_inaktiv",
+  "DM:koe_sikkerhet.oppretter",
+  "DM:koe_sikkerhet.predikat_oppretter",
+  "DM:koe_sikkerhet.slipper_oppretter",
+  "DM:koe_sikkerhet.predikat_hendelse_skriver",
+  "DM:koe_sikkerhet.slipper_hendelse_skriver",
+]
+
+[[regel]]
+id = "D2-27"
+regel = "Et internt notat vises bare for teamet som skrev det, ikke for andre team på samme side og ikke for leserollen."
+sted = ["database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql"]
+belegg = ["MS-05"]
+tester = ["server/tester/tilgang.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Står som sikkerhetsinvariant i CLAUDE.md. Notatene har ingen inngang i serveren ennå."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.notat:notat_prosjekt_id_tegnklasse",
+  "DC:koe.notat:notat_refererer_til_event_id_form",
+  "DC:koe.notat:notat_rolle",
+  "DC:koe.notat:notat_spor",
+  "DC:koe.notat:notat_spor_tegnklasse",
+  "DC:koe.notat:notat_team_form",
+  "DC:koe.notat:notat_tekst",
+  "DM:koe_sikkerhet.notat_synlig",
+  "DM:koe_sikkerhet.predikat_notat_synlig",
+  "DM:koe_sikkerhet.slipper_notat_synlig",
+  "DM:koe_sikkerhet.teamet_i_aktivt_prosjekt",
+  "DM:koe_sikkerhet.predikat_teamet_i_aktivt_prosjekt",
+  "DM:koe_sikkerhet.slipper_teamet_i_aktivt_prosjekt",
+]
+
+[[regel]]
+id = "D2-28"
+regel = "En regel for tilgang som ikke kan avgjøres, slipper ingen gjennom. Regelen kalles alltid, og hver regel slipper bare det den selv sier."
+sted = ["database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql"]
+belegg = ["DL-U5"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3373a", "M:S3373b", "M:S3373c", "M:S3373d", "M:S3373e", "M:S3373f"]
+
+[[regel]]
+id = "D2-29"
+regel = "Lesestatusen for et brev vises bare for den som har lest det."
+sted = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Belegget er bestillingen i #2561."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S190",
+  "DM:koe_sikkerhet.egen_brevlesing",
+  "DM:koe_sikkerhet.predikat_egen_brevlesing",
+  "DM:koe_sikkerhet.slipper_egen_brevlesing",
+]
+
+[[regel]]
+id = "D2-30"
+regel = "Relasjonene mellom saker vises bare for den som har tilgang til prosjektet."
+sted = ["database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql"]
+belegg = ["DL-U17 punkt 1", "EO-U49"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "RV-07 i hovedplanen."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["flere saker"]
+dekker = ["M:S2998d"]
+
+[[regel]]
+id = "D2-31"
+regel = "Når kontrakten er inaktiv, kan medlemmene lese sakene og brevene, men ikke gjøre noe annet enn å sende et innlegg."
+sted = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql"]
+belegg = ["DL-U17 punkt 10"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3233c",
+  "DM:koe_sikkerhet.aktivt_prosjekt",
+  "DM:koe_sikkerhet.aktivt_medlemskap",
+  "DM:koe_sikkerhet.aktivt_kontraktsmedlem",
+  "DM:koe_sikkerhet.predikat_aktivt_kontraktsmedlem",
+  "DM:koe_sikkerhet.slipper_aktivt_kontraktsmedlem",
+]
+
+[[regel]]
+id = "D2-32"
+regel = "Et innlegg kan sendes i en inaktiv kontrakt bare når brevet ikke har noe annet, verken et annet utsagn, et krav eller et svar."
+sted = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql"]
+belegg = ["DL-U17 punkt 10", "MM-U47 punkt 1 og 2"]
+tester = []
+utfall = "med videre"
+endring = "Kontrollen leser feltene i dagens format og må følge det nye. OV-U150 punkt 5 og 6 bruker innlegget også til å be om et brev og til å svare på et dokument."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3233d", "DM:koe_sikkerhet.innlegg"]
+
+[[regel]]
+id = "D2-33"
+regel = "Kontrakten blir inaktiv eller aktiv igjen bare når drift setter det. Åpne saker, svar til godkjenning og brev som ikke er levert, vises først, men hindrer det ikke."
+sted = [
+  "database/objekter/koe_drift.sett_kontrakt_aktiv.sql",
+  "database/objekter/koe_drift.kontraktsstatus.sql",
+]
+belegg = ["DL-U20", "DL-U18"]
+tester = ["server/tester/kontraktsstatus.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Partenes skriftlige bekreftelse (DL-U20) kontrolleres ikke av basen, men av drift."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DM:koe_drift.sett_kontrakt_aktiv",
+  "DK:koe_drift.sett_kontrakt_aktiv:52093",
+  "DK:koe_drift.sett_kontrakt_aktiv:52073",
+  "DM:koe_drift.kontraktsstatus",
+  "DK:koe_drift.kontraktsstatus:52073",
+]
+
+[[regel]]
+id = "D2-34"
+regel = "Brev som er sendt før kontrakten ble inaktiv, leveres fortsatt til Catenda så lenge koblingen er aktiv."
+sted = ["database/objekter/koe_api.hent_jobb.sql"]
+belegg = ["LV-U86 punkt 1"]
+tester = ["server/tester/levering.test.ts: L2 et brev i køen leveres når kontrakten er blitt inaktiv"]
+utfall = "med videre"
+endring = ""
+grunn = "Leveringen leser koblingen og ikke statusen for kontrakten. DL-U20 lar brev som ikke er levert, stå uten å hindre byttet. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "D2-35"
+regel = "Godkjenneren ser saken og pakken bare mens pakken er åpen, og etterpå bare sin egen handling. Interne notater og vedleggsutkast vises ikke."
+sted = [
+  "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+  "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
+]
+belegg = ["GFK-U9"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["godkjenning"]
+dekker = [
+  "M:S125",
+  "DM:koe_sikkerhet.pakke_synlig",
+  "DM:koe_sikkerhet.pakke_synlig_eller_oppslag",
+  "DM:koe_sikkerhet.predikat_pakke_synlig_eller_oppslag",
+  "DM:koe_sikkerhet.slipper_pakke_synlig_eller_oppslag",
+  "DM:koe_sikkerhet.handling_synlig",
+  "DM:koe_sikkerhet.handling_synlig_eller_oppslag",
+  "DM:koe_sikkerhet.predikat_handling_synlig_eller_oppslag",
+  "DM:koe_sikkerhet.slipper_handling_synlig_eller_oppslag",
+  "DM:koe_sikkerhet.predikat_vedlegg_synlig_for_godkjenner",
+  "DM:koe_sikkerhet.slipper_vedlegg_synlig_for_godkjenner",
+]
+
+[[regel]]
+id = "D2-36"
+regel = "Godkjenneren i en åpen pakke ser den lagrede PDF-en av brevene i saken, om brev og vedlegg er levert, og om leveringen er stanset."
+sted = [
+  "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+  "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
+]
+belegg = ["GFK-U9", "LV-U16"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["godkjenning"]
+dekker = [
+  "M:S202",
+  "M:S128",
+  "M:S197",
+  "M:S2028b",
+  "DM:koe_sikkerhet.oppdrag_synlig",
+  "DM:koe_sikkerhet.predikat_oppdrag_synlig",
+  "DM:koe_sikkerhet.slipper_oppdrag_synlig",
+  "DM:koe_sikkerhet.leveringskvittering_synlig",
+  "DM:koe_sikkerhet.predikat_leveringskvittering_synlig",
+  "DM:koe_sikkerhet.slipper_leveringskvittering_synlig",
+]
+
+[[regel]]
+id = "D2-37"
+regel = "Bare godkjenneren i steget kan godkjenne eller returnere, og bare for byggherren. Å trekke pakken er en handling for teamet."
+sted = ["database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql"]
+belegg = ["GFK-U9"]
+tester = ["server/tester/godkjenning.test.ts"]
+utfall = "med videre"
+endring = "Totalentreprenøren får også egne godkjennere (GFK-U47)."
+grunn = "GFK-U47 gir også totalentreprenøren godkjenning, og den er ikke bygget."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["godkjenning", "fullmakt"]
+dekker = [
+  "DM:koe_sikkerhet.handling_skriver",
+  "DM:koe_sikkerhet.predikat_handling_skriver",
+  "DM:koe_sikkerhet.slipper_handling_skriver",
+]
+
+[[regel]]
+id = "D2-38"
+regel = "En sak kan inngå i bare én endringsordre."
+sted = ["database/migrasjoner/20261216100000_henvisning_fra_sak.sql"]
+belegg = ["EO-U49 punkt 7"]
+tester = []
+utfall = "med videre"
+endring = "Gjelder også en endringsordre på papir (OV-U150 punkt 7). En avsluttet sak tas ikke med (EO-U78)."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["flere saker", "papirordre"]
+dekker = ["M:S2998b"]
+
+[[regel]]
+id = "D2-39"
+regel = "En sak får bare en kode som står i kodelisten: KOE eller EO."
+sted = ["database/migrasjoner/20261215110000_sakstype_og_kodeliste.sql"]
+belegg = ["LV-U88 punkt 7", "KT-U12 beslutningsdelen"]
+tester = []
+utfall = "med videre"
+endring = "Forseringssaken må ha sin sakstype (KT-U12 beslutningsdelen)."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["forsering"]
+dekker = ["M:S2996a"]
+
+[[regel]]
+id = "D2-40"
+regel = "Kontraktens nummer på en frist kan bare brukes på én frist i kontrakten."
+sted = ["database/migrasjoner/20261113100000_kontraktsfrister.sql"]
+belegg = ["VS-U88"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "KA-U79 er samlet i VS-U88."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["fristberegning"]
+dekker = ["M:S106"]
+
+[[regel]]
+id = "D2-41"
+regel = "Dagmulktsatsen er enten en promille av kontraktssummen med et minstebeløp eller et fast beløp per dag over 0 kr, aldri begge. Satsene i registreringen lagres."
+sted = ["koe.satsen_passer", "database/objekter/koe_drift.registrer_kontrakt.sql"]
+belegg = ["GFK-U29 punkt 4"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["fullmakt"]
+dekker = ["M:S3248f", "DM:koe.satsen_passer"]
+
+[[regel]]
+id = "D2-42"
+regel = "Verdien av en del kan bare føres på en delfrist med dagmulkt, og må være over 0 kr."
+sted = ["koe.delens_verdi_passer"]
+belegg = ["GFK-U29"]
+tester = ["server/tester/kontraktsfrister.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["fullmakt"]
+dekker = ["DM:koe.delens_verdi_passer"]
+
+[[regel]]
+id = "D2-43"
+regel = "Kontraktssummen er over 0 kr, og kontrakten har én."
+sted = ["koe.kontraktssum"]
+belegg = ["GFK-U29"]
+tester = ["server/tester/kontraktsfrister.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["fullmakt"]
+dekker = ["DC:koe.kontraktssum:kontraktssum_beloep", "DU:koe.kontraktssum:kontraktssum_pk"]
+
+[[regel]]
+id = "D2-44"
+regel = "Oppgraderingen til én dagmulktsats for hver fristtype stopper når frister av samme type har ulik sats, og en frist uten sats får ikke et fast beløp."
+sted = ["database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql"]
+belegg = ["DL-U22"]
+tester = []
+utfall = "faller"
+endring = ""
+grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17)."
+tema = []
+dekker = ["M:S3248c", "M:S3248d"]
+
+[[regel]]
+id = "D2-45"
+regel = "Hvert brev får ett leveringsoppdrag, som lagres i samme transaksjon som brevet. Det kan ikke legges til et brev som alt er lagret."
+sted = ["database/objekter/koe.leveringsoppdrag_samme_transaksjon.sql"]
+belegg = ["LV-U87 punkt 6"]
+tester = ["server/tester/journal.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DU:koe.leveringsoppdrag:leveringsoppdrag_event_id",
+  "DU:koe.leveringsoppdrag:leveringsoppdrag_dokumentnoekkel",
+  "DC:koe.leveringsoppdrag:leveringsoppdrag_innhold_er_objekt",
+  "DC:koe.leveringsoppdrag:leveringsoppdrag_sum",
+  "DC:koe.leveringsoppdrag:leveringsoppdrag_dokumentnoekkel_ikke_tom",
+  "DC:koe.leveringsoppdrag:leveringsoppdrag_dokumentnoekkel_form",
+  "DT:koe.leveringsoppdrag_samme_transaksjon",
+  "DK:koe.leveringsoppdrag_samme_transaksjon:51002",
+]
+
+[[regel]]
+id = "D2-46"
+regel = "Et leveringsoppdrag kan ikke endres eller slettes."
+sted = ["database/objekter/koe.leveringsoppdrag_uforanderlig.sql"]
+belegg = ["LV-U87 punkt 6 og 8"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S41", "DT:koe.leveringsoppdrag_uforanderlig", "DK:koe.leveringsoppdrag_uforanderlig:51001"]
+
+[[regel]]
+id = "D2-47"
+regel = "Et brev fra løsningen leveres som dokument. Korrespondanse sendt utenfor løsningen gir bare en levering når den har vedlegg."
+sted = ["database/objekter/koe.leveringsoppdrag_levering.sql"]
+belegg = ["LV-U87 punkt 9"]
+tester = []
+utfall = "med videre"
+endring = "Gjelder dokumenter og vedlegget til en endringsordre på papir (OV-U150 punkt 1 og 7)."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["papirordre"]
+dekker = ["M:S36", "DT:koe.leveringsoppdrag_levering"]
+
+[[regel]]
+id = "D2-48"
+regel = "Et brev kan sendes også når kontrakten mangler Catenda-prosjekt i målet. Da skrives ingen kommentar."
+sted = ["database/objekter/koe.leveringsoppdrag_levering.sql"]
+belegg = ["LV-U86 punkt 1 og 3"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3436m"]
+
+[[regel]]
+id = "D2-49"
+regel = "Leveringen venter til saken har fått topicen i Catenda. Brevet er likevel sendt når det er lagret."
+sted = ["database/objekter/koe_api.hent_jobb.sql"]
+belegg = ["LV-U86 punkt 1, 3 og 4"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S20", "DC:koe.jobb:jobb_leveringsmaal", "DC:koe.jobb:jobb_topicmaal"]
+
+[[regel]]
+id = "D2-50"
+regel = "En sak får én topic, som bare løsningens egen jobb eller behandlingen av innboksen kan koble til saken. En part kan ikke endre den."
+sted = [
+  "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+  "database/objekter/koe_api.hent_jobb.sql",
+]
+belegg = ["LV-U86 punkt 4", "KT-U12 beslutningsdelen"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S17",
+  "DU:koe.jobb:jobb_en_topic_per_sak",
+  "DM:koe_sikkerhet.jobbkjoerer",
+  "DM:koe_sikkerhet.predikat_jobbkjoerer",
+  "DM:koe_sikkerhet.slipper_jobbkjoerer",
+  "DM:koe_sikkerhet.jobbkjoerer_eller_medlem",
+  "DM:koe_sikkerhet.predikat_jobbkjoerer_eller_medlem",
+  "DM:koe_sikkerhet.slipper_jobbkjoerer_eller_medlem",
+  "DM:koe_sikkerhet.jobbkjoerer_eller_kontraktsmedlem",
+  "DM:koe_sikkerhet.predikat_jobbkjoerer_eller_kontraktsmedlem",
+  "DM:koe_sikkerhet.slipper_jobbkjoerer_eller_kontraktsmedlem",
+]
+
+[[regel]]
+id = "D2-51"
+regel = "Er Catenda-prosjektet, boardet, biblioteket eller mappen endret etter at jobben ble lagt inn, eller er koblingen opphevet, stanses den. Brevet leveres ikke et annet sted enn det var frosset til."
+sted = ["database/objekter/koe_api.hent_jobb.sql"]
+belegg = ["LV-U87 punkt 6 og 7", "LV-U106", "LV-U86 punkt 4"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S19",
+  "M:S21",
+  "DM:koe_api.hent_jobb",
+  "DK:koe_api.hent_jobb:51422",
+  "DM:koe_api.leveringsmaal",
+]
+
+[[regel]]
+id = "D2-52"
+regel = "Kommentaren om brevet skrives når brevet er levert, eller straks når det ikke er noe å levere. Er leveringen stanset, skrives den ikke."
+sted = ["database/objekter/koe_api.hent_jobb.sql"]
+belegg = ["LV-U86 punkt 2"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Tidspunktet er et arbeidsvalg i #1444."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3436f", "DC:koe.leveringskvittering:leveringskvittering_operasjon"]
+
+[[regel]]
+id = "D2-53"
+regel = "I en sak gjøres bare én levering og én kommentar om gangen."
+sted = ["database/objekter/koe_api.hent_jobb.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3436g"]
+
+[[regel]]
+id = "D2-54"
+regel = "Hvert steg i leveringen kvitteres én gang, og referansen på topicen først etter dokumentet. Kvitteringene og forsøkene kan ikke endres."
+sted = [
+  "database/objekter/koe.leveringskvittering_uforanderlig.sql",
+  "database/objekter/koe.jobbforsoek_uforanderlig.sql",
+]
+belegg = ["LV-U87 punkt 7"]
+tester = ["server/tester/journal.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DU:koe.leveringskvittering:leveringskvittering_pk",
+  "DC:koe.leveringskvittering:leveringskvittering_rekkefoelge",
+  "DC:koe.leveringskvittering:leveringskvittering_catenda_id_ikke_tom",
+  "DC:koe.leveringskvittering:leveringskvittering_forutsetning_form",
+  "DC:koe.jobbforsoek:jobbforsoek_utfall",
+  "DC:koe.jobbforsoek:jobbforsoek_utfall_form",
+  "DT:koe.leveringskvittering_uforanderlig",
+  "DK:koe.leveringskvittering_uforanderlig:51001",
+  "DT:koe.jobbforsoek_uforanderlig",
+  "DK:koe.jobbforsoek_uforanderlig:51001",
+]
+
+[[regel]]
+id = "D2-55"
+regel = "Den lagrede PDF-en må ha riktig sum."
+sted = ["database/migrasjoner/20261018140000_brevdokument.sql"]
+belegg = ["LV-U87 punkt 4 og 6"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S34"]
+
+[[regel]]
+id = "D2-56"
+regel = "Bare den som har en gyldig lease på jobben, kan kvittere eller fornye den. Går leasen ut uten kvittering, gis jobben et nytt forsøk. To servere får aldri samme jobb."
+sted = [
+  "database/objekter/koe_api.laas_lease.sql",
+  "database/objekter/koe_api.forny_lease.sql",
+  "database/objekter/koe_api.hent_jobb.sql",
+]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S15",
+  "M:S16",
+  "M:S3436a",
+  "DC:koe.jobb:jobb_lease",
+  "DU:koe.jobb:jobb_lease_unik",
+  "DM:koe_api.laas_lease",
+  "DK:koe_api.laas_lease:54001",
+  "DM:koe_api.forny_lease",
+  "DK:koe_api.forny_lease:51422",
+]
+
+[[regel]]
+id = "D2-57"
+regel = "Bare én server behandler innboksen om gangen. En utløpt lease kan ikke fornyes, og en som fornyes i samme øyeblikk, gis ikke til en annen."
+sted = ["database/objekter/koe.ta_arbeidslease.sql", "database/objekter/koe_api.forny_arbeidslease.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3436e",
+  "M:S3436l",
+  "DU:koe.arbeidslease:arbeidslease_lease",
+  "DU:koe.arbeidslease:arbeidslease_pk",
+  "DM:koe.ta_arbeidslease",
+  "DK:koe.ta_arbeidslease:51422",
+  "DM:koe_api.forny_arbeidslease",
+  "DK:koe_api.forny_arbeidslease:51422",
+  "DK:koe_api.forny_arbeidslease:54001",
+  "DM:koe_api.ta_innbokslease",
+  "DM:koe_api.slipp_arbeidslease",
+]
+
+[[regel]]
+id = "D2-58"
+regel = "Et forsøk som feiler, prøves igjen etter 30 sekunder, dobbelt så lenge for hver gang og høyst en time. Etter 24 forsøk stanses jobben, også for topicen."
+sted = ["database/objekter/koe_api.avslutt_forsoek.sql", "database/objekter/koe.neste_forsoek_etter.sql"]
+belegg = ["LV-U16"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Antallet er arbeidsvalget 11.11 i #1791."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S148", "M:S3436b", "M:S211", "DM:koe_api.avslutt_forsoek", "DM:koe.neste_forsoek_etter"]
+
+[[regel]]
+id = "D2-59"
+regel = "Har Catenda avvist leveringen for godt, eller er utfallet usikkert, stanses den straks. Den prøves ikke på nytt av seg selv."
+sted = [
+  "database/objekter/koe_api.avslutt_forsoek.sql",
+  "database/objekter/koe_api.registrer_jobbfeil.sql",
+]
+belegg = ["LV-U16"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S22",
+  "DC:koe.jobb:jobb_tilstand",
+  "DM:koe_api.registrer_jobbfeil",
+  "DK:koe_api.registrer_jobbfeil:51422",
+]
+
+[[regel]]
+id = "D2-60"
+regel = "Drift kan starte en stanset jobb på nytt. Tellingen av forsøk begynner forfra, og det lagres hvem som gjorde det."
+sted = ["database/objekter/koe_api.start_jobb_paa_nytt.sql"]
+belegg = ["LV-U16"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Svaret «Driften» 18.10 i #371."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S23", "DM:koe_api.start_jobb_paa_nytt", "DK:koe_api.start_jobb_paa_nytt:54002"]
+
+[[regel]]
+id = "D2-61"
+regel = "Leveringen vises som stanset når den er parkert, eller venter på en topic som er parkert. En levering som venter ellers eller er utført, vises ikke som stanset."
+sted = ["database/objekter/koe_api.stansede_leveringer.sql"]
+belegg = ["LV-U16", "LV-U94"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S194", "M:S196", "DM:koe_api.stansede_leveringer"]
+
+[[regel]]
+id = "D2-62"
+regel = "En hendelse fra Catenda lagres én gang, og verken hendelsen, forsøkene, utfallet eller kommentaren kan endres etterpå."
+sted = [
+  "database/objekter/koe_api.motta_hendelse.sql",
+  "database/objekter/koe.innkommende_hendelse_uforanderlig.sql",
+]
+belegg = ["KT-U12 beslutningsdelen"]
+tester = ["server/tester/webhook.test.ts: samme event.id lagres én gang også forbi prosedyren"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DU:koe.innkommende_hendelse:innkommende_hendelse_unik",
+  "DU:koe.innkommende_behandling:innkommende_behandling_pk",
+  "DU:koe.topic_kommentar:topic_kommentar_pk",
+  "DT:koe.innkommende_behandling_uforanderlig",
+  "DT:koe.innkommende_forsoek_uforanderlig",
+  "DT:koe.innkommende_hendelse_uforanderlig",
+  "DK:koe.innkommende_behandling_uforanderlig:51001",
+  "DK:koe.innkommende_forsoek_uforanderlig:51001",
+  "DK:koe.innkommende_hendelse_uforanderlig:51001",
+  "DT:koe.topic_kommentar_uforanderlig",
+  "DK:koe.topic_kommentar_uforanderlig:51001",
+  "DM:koe_api.motta_hendelse",
+]
+
+[[regel]]
+id = "D2-63"
+regel = "Hver hendelse får ett utfall. Bare en topic fra totalentreprenøren av typen krav om endringsordre gir en sak. En topic fra byggherren, av en annen type, fra en ukjent person eller i en inaktiv kontrakt gir ingen sak."
+sted = ["koe.innkommende_behandling", "server/hendelser.ts:behandle"]
+belegg = ["KT-U12 punkt 2 og 4 og beslutningsdelen", "DL-U17 punkt 10"]
+tester = ["server/tester/hendelser.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.innkommende_behandling:innkommende_behandling_utfall",
+  "DC:koe.innkommende_behandling:innkommende_behandling_sak_ved_opprettelse",
+  "DC:koe.innkommende_behandling:innkommende_behandling_utfall_form",
+]
+
+[[regel]]
+id = "D2-64"
+regel = "En uventet feil i behandlingen prøves igjen, og hendelsen får utfallet «feilet» først ved forsøk 24. Forsøk der Catenda var nede, teller ikke med."
+sted = ["database/objekter/koe_api.registrer_behandling.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. Arbeidsvalg i #3407."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3407a",
+  "M:S3407b",
+  "M:S3407c",
+  "DC:koe.innkommende_forsoek:innkommende_forsoek_steg",
+  "DC:koe.innkommende_forsoek:innkommende_forsoek_steg_form",
+  "DC:koe.innkommende_forsoek:innkommende_forsoek_topic_ikke_funnet_steg",
+  "DC:koe.innkommende_forsoek:innkommende_forsoek_uventet_steg",
+  "DM:koe_api.registrer_innkommende_forsoek",
+  "DM:koe_api.neste_innkommende",
+]
+
+[[regel]]
+id = "D2-65"
+regel = "Drift kan starte en hendelse på nytt bare når det siste utfallet er «feilet», og to samtidige starter gir én ny behandling."
+sted = ["database/objekter/koe_api.start_innkommende_paa_nytt.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. Arbeidsvalg i #3407."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3407e",
+  "M:S3407f",
+  "DC:koe.innkommende_hendelse:innkommende_hendelse_startet_av",
+  "DM:koe_api.start_innkommende_paa_nytt",
+  "DK:koe_api.start_innkommende_paa_nytt:54004",
+]
+
+[[regel]]
+id = "D2-66"
+regel = "Topicen får en kommentar når saken er opprettet, når den kommer fra byggherren, når typen ikke støttes, når tittelen må rettes og når behandlingen feilet."
+sted = ["database/objekter/koe_api.neste_kommentar.sql"]
+belegg = ["KT-U12 beslutningsdelen"]
+tester = ["server/tester/hendelser.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DC:koe.topic_kommentar:topic_kommentar_id_tom", "DM:koe_api.neste_kommentar"]
+
+[[regel]]
+id = "D2-67"
+regel = "Har topicen fått en sak i mellomtiden, skrives ikke kommentaren om at tittelen må rettes, eller at behandlingen feilet."
+sted = ["database/objekter/koe_api.neste_kommentar.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Arbeidsvalg i #3407 og #1138."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3407g"]
+
+[[regel]]
+id = "D2-68"
+regel = "Har totalentreprenøren rettet en tittel løsningen ikke kunne vise, opprettes saken da. Andre endringer av en topic oppretter ingen sak."
+sted = ["database/objekter/koe_api.tittel_avvist_for_topic.sql"]
+belegg = ["KT-U12 beslutningsdelen"]
+tester = ["server/tester/hendelser.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Arbeidsvalg 22.10 i #1138."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DM:koe_api.tittel_avvist_for_topic"]
+
+[[regel]]
+id = "D2-69"
+regel = "En topic kan bare kobles til en sak når den står på boardet kontrakten er satt opp med, i det koblede Catenda-prosjektet."
+sted = ["database/objekter/koe_api.koble_topic.sql", "database/objekter/koe.topicboard_godtatt.sql"]
+belegg = ["KT-U12 beslutningsdelen"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S205",
+  "M:S207",
+  "M:S208",
+  "DM:koe_api.koble_topic",
+  "DK:koe_api.koble_topic:51412",
+  "DM:koe.topicboard_godtatt",
+]
+
+[[regel]]
+id = "D2-70"
+regel = "Et utfall lagres bare for kontraktens board eller boardet i sakens topickobling. Er koblingen endret, prøves hendelsen på nytt."
+sted = ["database/objekter/koe_api.registrer_behandling.sql"]
+belegg = ["KT-U12 beslutningsdelen"]
+tester = ["server/tester/hendelser.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DM:koe_api.registrer_behandling", "DK:koe_api.registrer_behandling:54003"]
+
+[[regel]]
+id = "D2-71"
+regel = "Hører topicen alt til en sak, brukes sakens kontrakt, også når boardet i oppsettet er byttet. En opphevet kobling gjelder ikke."
+sted = ["database/objekter/koe_api.topicens_prosjekt.sql"]
+belegg = ["KT-U12 beslutningsdelen", "LV-U86 punkt 4"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S165", "M:S167", "M:S210", "DM:koe_api.topicens_prosjekt"]
+
+[[regel]]
+id = "D2-72"
+regel = "Er saken alt opprettet for samme hendelse, finnes den igjen og opprettes ikke på nytt, men bare i en kontrakt som er koblet til Catenda-prosjektet."
+sted = ["database/objekter/koe_api.innboksens_sak.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. Arbeidsvalg i #1210."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S192",
+  "M:S193",
+  "DM:koe_api.innboksens_sak",
+  "DK:koe_api.innboksens_sak:51422",
+  "DM:koe_sikkerhet.innboksoppslag",
+]
+
+[[regel]]
+id = "D2-73"
+regel = "Registreringen av en kontrakt lagres samlet eller ikke i det hele tatt. Prøven av den lagrer ingenting."
+sted = ["database/objekter/koe_drift.registrer_kontrakt.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "G-2 i BF-54."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3245a",
+  "M:S3245b",
+  "DM:koe_drift.registrer_kontrakt",
+  "DK:koe_drift.registrer_kontrakt:52092",
+  "DK:koe_drift.registrer_kontrakt:52065",
+]
+
+[[regel]]
+id = "D2-74"
+regel = "Bare drift registrerer og endrer kontrakter, prosjekter, team og statusen for webhookene, og leser oversikten over kontraktene. Serveren partene bruker, har ikke rett til det."
+sted = ["database/migrasjoner/20261222130000_registrer_kontrakt.sql"]
+belegg = ["DL-U17 punkt 2 og beslutningsdelen"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3245f", "M:S3249g", "M:S3244d", "M:S3246a"]
+
+[[regel]]
+id = "D2-75"
+regel = "Drift ser antall saker i en kontrakt, men kan ikke lese sakene."
+sted = [
+  "database/migrasjoner/20261222120000_kontraktsoversikt.sql",
+  "database/objekter/koe_drift.kontraktsoversikt.sql",
+]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "D-2 i BF-54."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3246b", "M:S3246c", "DM:koe_drift.kontraktsoversikt"]
+
+[[regel]]
+id = "D2-76"
+regel = "Et Catenda-prosjekt kan bare brukes av én kontrakt. Drift får vite hvilken kontrakt som har det."
+sted = ["database/objekter/koe_drift.kontroller_catenda_prosjekt.sql"]
+belegg = ["DL-U17 punkt 3"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3245c",
+  "M:S3302c",
+  "DU:koe.catenda_project_configs:catenda_project_configs_catenda",
+  "DM:koe_drift.kontroller_catenda_prosjekt",
+  "DK:koe_drift.kontroller_catenda_prosjekt:52091",
+]
+
+[[regel]]
+id = "D2-77"
+regel = "Når kontrakten har saker, kan verken Catenda-prosjektet eller biblioteket byttes."
+sted = ["database/objekter/koe_drift.kontroller_bytte.sql"]
+belegg = ["LV-U86 punkt 4"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Svar 4 den 19.10 i #764. LV-U86 punkt 4 sier at topicen er sakens og ikke endres."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DM:koe_drift.kontroller_bytte", "DK:koe_drift.kontroller_bytte:52066"]
+
+[[regel]]
+id = "D2-78"
+regel = "Mappen og boardet kan byttes når kontrakten har saker. Leveringer som venter, stanses hvis mappen byttes."
+sted = ["database/objekter/koe_drift.skriv_kobling.sql", "database/objekter/koe_api.hent_jobb.sql"]
+belegg = ["LV-U106", "LV-U87 punkt 6"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "D2-79"
+regel = "En kontrakt kan ikke registreres uten en mappe i biblioteket. Mappen som står, beholdes bare når Catenda-prosjektet og biblioteket er de samme."
+sted = ["database/objekter/koe_drift.kontroller_mappe.sql"]
+belegg = ["LV-U106"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3174a", "M:S3174b", "DM:koe_drift.kontroller_mappe", "DK:koe_drift.kontroller_mappe:52086"]
+
+[[regel]]
+id = "D2-80"
+regel = "Byttes Catenda-prosjektet, må kontraktsteamene oppgis på nytt."
+sted = ["database/objekter/koe_drift.skriv_kobling.sql"]
+belegg = ["DL-U17 punkt 2 og 9"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DK:koe_drift.skriv_kobling:52067"]
+
+[[regel]]
+id = "D2-81"
+regel = "Har noen andre endret opplysningene etter at de ble lest, avvises lagringen. Det gjelder partene, prosjektnavnet, koblingen og kontraktsteamene, også ved ny registrering."
+sted = [
+  "database/objekter/koe_drift.sett_kontraktsparter.sql",
+  "database/objekter/koe_drift.rett_kobling.sql",
+  "database/objekter/koe_drift.rett_prosjektnavn.sql",
+  "database/objekter/koe_drift.kontroller_leste_team.sql",
+]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "G-12 i BF-54."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3302a",
+  "M:S3302b",
+  "M:S3247g",
+  "M:S3247h",
+  "M:S3247i",
+  "M:S3247n",
+  "DM:koe_drift.kontroller_leste_team",
+  "DK:koe_drift.kontroller_leste_team:52097",
+  "DM:koe_drift.sett_kontraktsteam",
+  "DK:koe_drift.rett_kobling:52097",
+  "DK:koe_drift.rett_prosjektnavn:52097",
+  "DK:koe_drift.sett_kontraktsparter:52097",
+]
+
+[[regel]]
+id = "D2-82"
+regel = "En retting av navnet eller koblingen gjør ikke en inaktiv kontrakt eller kobling aktiv."
+sted = [
+  "database/objekter/koe_drift.skriv_kobling.sql",
+  "database/objekter/koe_drift.rett_prosjektnavn.sql",
+]
+belegg = ["DL-U20"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3247k",
+  "M:S3247l",
+  "DM:koe_drift.rett_kobling",
+  "DK:koe_drift.rett_kobling:52073",
+  "DK:koe_drift.rett_kobling:52097",
+  "DM:koe_drift.skriv_kobling",
+  "DK:koe_drift.skriv_kobling:52065",
+  "DK:koe_drift.skriv_kobling:52067",
+]
+
+[[regel]]
+id = "D2-83"
+regel = "En ny registrering gjør en inaktiv kobling aktiv igjen, men endrer ikke om kontrakten er aktiv."
+sted = ["database/objekter/koe_drift.registrer_prosjekt.sql"]
+belegg = ["DL-U20"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3247o"]
+
+[[regel]]
+id = "D2-84"
+regel = "En kontrakt må ha en prosjekt-ID, et navn og en virksomhet. Det finnes ingen standard, og virksomheten endres ikke ved ny registrering."
+sted = ["database/objekter/koe_drift.registrer_prosjekt.sql"]
+belegg = []
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Følger sikkerhetsinvarianten i CLAUDE.md om at det ikke finnes noe defaultprosjekt."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.projects:projects_id",
+  "DC:koe.projects:projects_organisasjon_id",
+  "DM:koe_drift.registrer_prosjekt",
+  "DK:koe_drift.registrer_prosjekt:52065",
+  "DK:koe_drift.registrer_prosjekt:52090",
+]
+
+[[regel]]
+id = "D2-85"
+regel = "To kontrakter kan ikke ha samme kontraktsforkortelse. Drift får vite hvilken kontrakt som har den."
+sted = ["database/objekter/koe_drift.kontroller_kontraktsforkortelse.sql"]
+belegg = ["LV-U88 punkt 7"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "U-7 og G-7 i BF-54."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3247a",
+  "M:S3247b",
+  "M:S3247q",
+  "DM:koe_drift.kontroller_kontraktsforkortelse",
+  "DK:koe_drift.kontroller_kontraktsforkortelse:52095",
+]
+
+[[regel]]
+id = "D2-86"
+regel = "Kontraktsforkortelsen har bare store bokstaver fra A til Z og sifre, og høyst 20 tegn."
+sted = ["database/objekter/koe_drift.sett_kontraktsparter.sql"]
+belegg = ["LV-U88 beslutningsdelen"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DK:koe_drift.sett_kontraktsparter:52074"]
+
+[[regel]]
+id = "D2-87"
+regel = "Når kontrakten har saker, kan navnet på totalentreprenøren bare endres når drift bekrefter at det er samme totalentreprenør."
+sted = ["database/objekter/koe_drift.sett_kontraktsparter.sql"]
+belegg = ["DL-U19"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3247f", "DK:koe_drift.sett_kontraktsparter:52096"]
+
+[[regel]]
+id = "D2-88"
+regel = "Navnet på byggherren kan endres når kontrakten har saker, uten at drift må bekrefte at det er samme byggherre."
+sted = ["database/objekter/koe_drift.sett_kontraktsparter.sql"]
+belegg = []
+tester = []
+utfall = "spørsmål"
+endring = ""
+grunn = "DL-U19 krever en bekreftelse bare for totalentreprenøren. Ingen har avgjort om det samme skal gjelde byggherren. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "D2-89"
+regel = "Representantene, kopilisten og de andre opplysningene om partene kan endres når kontrakten har saker. De gjelder nye brev, og sendte brev endres ikke."
+sted = ["database/objekter/koe_drift.sett_kontraktsparter.sql"]
+belegg = ["LV-U88 punkt 3 og 5"]
+tester = ["server/tester/kontraktsforkortelse.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DM:koe_drift.sett_kontraktsparter"]
+
+[[regel]]
+id = "D2-90"
+regel = "Opplysningene om partene har bare kjente felt. Organisasjonsnummeret har ni sifre, og e-postadressen har @ og ingen mellomrom."
+sted = ["database/objekter/koe_drift.sett_kontraktsparter.sql"]
+belegg = ["LV-U88 beslutningsdelen"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["DK:koe_drift.sett_kontraktsparter:52085"]
+
+[[regel]]
+id = "D2-91"
+regel = "Hver part har sin egen kopiliste, og hver mottaker har både navn og organisasjon."
+sted = ["database/objekter/koe_drift.sett_kontraktsparter.sql"]
+belegg = ["LV-U88 beslutningsdelen"]
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.kopimottaker:kopimottaker_navn",
+  "DC:koe.kopimottaker:kopimottaker_organisasjon",
+  "DC:koe.kopimottaker:kopimottaker_plass",
+  "DC:koe.kopimottaker:kopimottaker_side",
+  "DU:koe.kopimottaker:kopimottaker_pk",
+]
+
+[[regel]]
+id = "D2-92"
+regel = "Navn og opplysninger som vises i brevene, står på én linje, uten kontrolltegn og uten mellomrom i endene."
+sted = ["koe.navn_paa_en_linje", "database/objekter/koe_drift.kontroller_prosjektopplysninger.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. #1408."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S105",
+  "M:S3247p",
+  "DM:koe.navn_paa_en_linje",
+  "DM:koe_drift.kontroller_prosjektopplysninger",
+  "DK:koe_drift.kontroller_prosjektopplysninger:52065",
+  "DM:koe_drift.rett_prosjektnavn",
+  "DK:koe_drift.rett_prosjektnavn:52065",
+  "DK:koe_drift.rett_prosjektnavn:52073",
+  "DK:koe_drift.rett_prosjektnavn:52097",
+  "DK:koe_drift.sett_kontraktsparter:52065",
+  "DC:koe.samleprosjekt:samleprosjekt_adresse",
+  "DC:koe.samleprosjekt:samleprosjekt_registrert_navn",
+  "DC:koe.samleprosjekt:samleprosjekt_registrert_nummer",
+  "DC:koe.samleprosjekt:samleprosjekt_registrert_prosjekttype",
+  "DC:koe.samleprosjekt:samleprosjekt_oekonomi_koststed",
+  "DC:koe.samleprosjekt:samleprosjekt_oekonomi_navn",
+  "DC:koe.samleprosjekt:samleprosjekt_oekonomi_nummer",
+  "DC:koe.samleprosjekt:samleprosjekt_oekonomi_prosjekttype",
+  "DC:koe.samleprosjekt:samleprosjekt_websak_saksnummer",
+]
+
+[[regel]]
+id = "D2-93"
+regel = "Flyttes kontrakten til et annet prosjekt, endres ikke navnet, forkortelsen, partene eller saksnummeret i brevene. Flyttingen er en egen handling og skjer ikke ved ny registrering."
+sted = [
+  "database/objekter/koe_drift.flytt_kontrakt.sql",
+  "database/objekter/koe_drift.registrer_prosjekt.sql",
+]
+belegg = ["LV-U114"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3244b",
+  "DM:koe_drift.flytt_kontrakt",
+  "DK:koe_drift.flytt_kontrakt:52043",
+  "DK:koe_drift.flytt_kontrakt:52073",
+  "DK:koe_drift.flytt_kontrakt:52088",
+  "DK:koe_drift.registrer_prosjekt:52090",
+]
+
+[[regel]]
+id = "D2-94"
+regel = "Statusen prosjektet hadde i økonomisystemet da kontrakten ble registrert på det, lagres og står når kontrakten føres på samme prosjekt igjen. Den gjør ikke kontrakten inaktiv."
+sted = ["database/objekter/koe_drift.flytt_kontrakt.sql"]
+belegg = ["DL-U18"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "U-5 i BF-54."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3244c",
+  "DC:koe.projects:projects_oekonomi_status_ved_registrering",
+  "DC:koe.projects:projects_status_krever_samleprosjekt",
+  "DC:koe.samleprosjekt:samleprosjekt_oekonomi_status",
+]
+
+[[regel]]
+id = "D2-95"
+regel = "To prosjekter kan ikke ha samme prosjektnummer, uansett store og små bokstaver."
+sted = ["database/objekter/koe_drift.kontroller_prosjektnummer.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "U-14 i BF-54."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3244a",
+  "M:S3302d",
+  "DU:koe.samleprosjekt:samleprosjekt_nummer_unik",
+  "DC:koe.samleprosjekt:samleprosjekt_nummernoekkel",
+  "DM:koe_drift.kontroller_prosjektnummer",
+  "DK:koe_drift.kontroller_prosjektnummer:52087",
+]
+
+[[regel]]
+id = "D2-96"
+regel = "Et prosjekt må ha et navn når drift registrerer det."
+sted = ["database/objekter/koe_drift.registrer_samleprosjekt.sql"]
+belegg = []
+tester = ["server/tester/samleprosjekt.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.samleprosjekt:samleprosjekt_har_navn_eller_nummer",
+  "DM:koe_drift.registrer_samleprosjekt",
+  "DK:koe_drift.registrer_samleprosjekt:52065",
+]
+
+[[regel]]
+id = "D2-97"
+regel = "En opplysning som er hentet fra økonomisystemet, kan ikke skrives over av drift."
+sted = ["database/objekter/koe_drift.rett_samleprosjekt.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "U-8 i BF-54."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S3244e",
+  "DC:koe.samleprosjekt:samleprosjekt_koblet",
+  "DM:koe_drift.rett_samleprosjekt",
+  "DK:koe_drift.rett_samleprosjekt:52065",
+  "DK:koe_drift.rett_samleprosjekt:52088",
+  "DK:koe_drift.rett_samleprosjekt:52089",
+]
+
+[[regel]]
+id = "D2-98"
+regel = "Statusen for webhookene gjelder Catenda-prosjektet den ble kontrollert for, og følger ikke med til et nytt."
+sted = [
+  "database/objekter/koe_drift.kontraktsoversikt.sql",
+  "database/objekter/koe_drift.sett_webhookstatus.sql",
+]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "G-9 i BF-54."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3249f", "DU:koe.webhookstatus:webhookstatus_pk", "DM:koe_drift.sett_webhookstatus"]
+
+[[regel]]
+id = "D2-99"
+regel = "Drift kan bare endre en kontrakt som er registrert."
+sted = ["database/objekter/koe_drift.sett_kontraktsparter.sql"]
+belegg = []
+tester = ["server/tester/registrering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DK:koe_drift.flytt_kontrakt:52073",
+  "DK:koe_drift.kontraktsstatus:52073",
+  "DK:koe_drift.rett_kobling:52073",
+  "DK:koe_drift.rett_prosjektnavn:52073",
+  "DK:koe_drift.sett_kontrakt_aktiv:52073",
+  "DK:koe_drift.sett_kontraktsparter:52073",
+]
+
+[[regel]]
+id = "D2-100"
+regel = "Innlogging, avvist tilgang og endringer av medlemskap, roller, team, kobling og status for kontrakten logges, og loggen kan ikke endres eller slettes. Ved avvisning står grunnen."
+sted = [
+  "database/objekter/koe.skriv_tilgangslogg.sql",
+  "database/objekter/koe.tilgangslogg_uforanderlig.sql",
+]
+belegg = []
+tester = ["server/tester/tilgangslogg.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel for sikkerheten."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.tilgangslogg:tilgangslogg_forsoekt_identitet",
+  "DC:koe.tilgangslogg:tilgangslogg_hendelse",
+  "DC:koe.tilgangslogg:tilgangslogg_hendelse_form",
+  "DC:koe.tilgangslogg:tilgangslogg_utfall",
+  "DT:koe.tilgangslogg_uforanderlig",
+  "DK:koe.tilgangslogg_uforanderlig:51001",
+  "DM:koe.skriv_tilgangslogg",
+  "DT:koe.projects_tilgangslogg",
+  "DT:koe.catenda_project_configs_tilgangslogg",
+  "DM:koe_api.logg_tilgang",
+  "DK:koe_api.logg_tilgang:52069",
+]
+
+[[regel]]
+id = "D2-101"
+regel = "Tabeller som ikke kan endres, kan heller ikke tømmes."
+sted = ["koe.toemmingsvern"]
+belegg = []
+tester = [
+  "server/tester/journal.test.ts: hver tabell med triggeren, jobbene og vedleggene kan ikke tømmes med TRUNCATE",
+]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. #582."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "DC:koe.toemmingsvern:toemmingsvern_kvittering_kommando_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_kvittering_prosjekt_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_leveringskvittering_operasjon_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_prosjekt_med_brev_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_prosjekt_med_saker_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_sak_catenda_topic_sak_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_sak_kode_sak_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_sakrelasjon_event_id_form",
+  "DC:koe.toemmingsvern:toemmingsvern_sakstype_sakstype_form",
+  "DC:koe.toemmingsvern:toemmingsvern_tom",
+  "DC:koe.toemmingsvern:toemmingsvern_vedleggskvittering_operasjon_tegnklasse",
+  "DF:koe.toemmingsvern:toemmingsvern_app_identities",
+  "DF:koe.toemmingsvern:toemmingsvern_brevdokument",
+  "DF:koe.toemmingsvern:toemmingsvern_godkjenningshandling",
+  "DF:koe.toemmingsvern:toemmingsvern_innkommende_behandling",
+  "DF:koe.toemmingsvern:toemmingsvern_innkommende_forsoek",
+  "DF:koe.toemmingsvern:toemmingsvern_innkommende_hendelse",
+  "DF:koe.toemmingsvern:toemmingsvern_kvittering",
+  "DF:koe.toemmingsvern:toemmingsvern_leveringskvittering",
+  "DF:koe.toemmingsvern:toemmingsvern_prosjekt_med_brev",
+  "DF:koe.toemmingsvern:toemmingsvern_prosjekt_med_saker",
+  "DF:koe.toemmingsvern:toemmingsvern_sak_catenda_topic",
+  "DF:koe.toemmingsvern:toemmingsvern_sak_kode",
+  "DF:koe.toemmingsvern:toemmingsvern_sakrelasjon",
+  "DF:koe.toemmingsvern:toemmingsvern_sakstype",
+  "DF:koe.toemmingsvern:toemmingsvern_tilgangslogg",
+  "DF:koe.toemmingsvern:toemmingsvern_topic_kommentar",
+  "DF:koe.toemmingsvern:toemmingsvern_vedlegg",
+  "DF:koe.toemmingsvern:toemmingsvern_vedleggskvittering",
+]
+
+[[regel]]
+id = "D2-102"
+regel = "ID-er, koder og faste verdier må ha nøyaktig den formen de skal ha. En verdi med mellomrom til slutt eller andre tegn avvises, så to like ID-er ikke kan bety hver sin ting."
+sted = ["database/migrasjoner"]
+belegg = []
+tester = ["server/tester/tilgang.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. #609 og #1883."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S112",
+  "DC:koe.app_identities:app_identities_issuer_tegnklasse",
+  "DC:koe.app_identities:app_identities_provider_tegnklasse",
+  "DC:koe.app_identities:app_identities_subject_tegnklasse",
+  "DC:koe.app_membership_absences:app_membership_absences_project_id_tegnklasse",
+  "DC:koe.app_membership_sync:app_membership_sync_project_id_tegnklasse",
+  "DC:koe.app_project_memberships:memberships_project_id_tegnklasse",
+  "DC:koe.app_project_memberships:memberships_role_tegnklasse",
+  "DC:koe.arbeidslease:arbeidslease_oppgave_tegnklasse",
+  "DC:koe.catenda_contract_teams:contract_teams_internal_project_id_tegnklasse",
+  "DC:koe.catenda_project_configs:catenda_project_configs_internal_project_id_tegnklasse",
+  "DC:koe.innkommende_behandling:innkommende_behandling_board_tegnklasse",
+  "DC:koe.innkommende_behandling:innkommende_behandling_prosjekt_id_tegnklasse",
+  "DC:koe.innkommende_behandling:innkommende_behandling_sak_id_tegnklasse",
+  "DC:koe.innkommende_behandling:innkommende_behandling_topic_tegnklasse",
+  "DC:koe.innkommende_hendelse:innkommende_hendelse_hendelse_id_tegnklasse",
+  "DC:koe.innkommende_hendelse:innkommende_hendelse_hendelsestype_tegnklasse",
+  "DC:koe.innkommende_hendelse:innkommende_hendelse_kilde_tegnklasse",
+  "DC:koe.jobb:jobb_prosjekt_id_tegnklasse",
+  "DC:koe.kjernebuffer:kjernebuffer_prosjekt_id_tegnklasse",
+  "DC:koe.kontraktssum:kontraktssum_prosjekt_id_tegnklasse",
+  "DC:koe.kopimottaker:kopimottaker_prosjekt_id_tegnklasse",
+  "DC:koe.kopimottaker:kopimottaker_side_tegnklasse",
+  "DC:koe.leveringskvittering:leveringskvittering_catenda_id_tegnklasse",
+  "DC:koe.leveringskvittering:leveringskvittering_prosjekt_id_tegnklasse",
+  "DC:koe.leveringsoppdrag:leveringsoppdrag_prosjekt_id_tegnklasse",
+  "DC:koe.notat:notat_prosjekt_id_tegnklasse",
+  "DC:koe.notat:notat_spor_tegnklasse",
+  "DC:koe.projects:projects_id_tegnklasse",
+  "DC:koe.projects:projects_oekonomi_status_ved_registrering_tegnklasse",
+  "DC:koe.projects:projects_organisasjon_id_tegnklasse",
+  "DC:koe.samleprosjekt:samleprosjekt_oekonomi_status_tegnklasse",
+  "DC:koe.teamhenting:teamhenting_prosjekt_id_tegnklasse",
+  "DC:koe.teamliste:teamliste_prosjekt_id_tegnklasse",
+  "DC:koe.teammedlem:teammedlem_prosjekt_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_kvittering_kommando_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_kvittering_prosjekt_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_leveringskvittering_operasjon_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_prosjekt_med_brev_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_prosjekt_med_saker_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_sak_catenda_topic_sak_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_sak_kode_sak_id_tegnklasse",
+  "DC:koe.toemmingsvern:toemmingsvern_vedleggskvittering_operasjon_tegnklasse",
+  "DC:koe.topic_kommentar:topic_kommentar_id_tegnklasse",
+  "DC:koe.webhookstatus:webhookstatus_prosjekt_id_tegnklasse",
+  "DC:koe_migrering.historikk:historikk_forrige_tegnklasse",
+  "DC:koe_migrering.historikk:historikk_versjon_tegnklasse",
+  "DC:koe.app_identities:app_identities_catenda_form",
+  "DC:koe.app_oauth_attempts:app_oauth_attempts_browser_hash_form",
+  "DC:koe.app_oauth_attempts:app_oauth_attempts_state_hash_form",
+  "DC:koe.app_project_memberships:memberships_catenda_subject_form",
+  "DC:koe.app_sessions:app_sessions_token_hash_form",
+  "DC:koe.catenda_contract_teams:contract_teams_form",
+  "DC:koe.innkommende_behandling:innkommende_behandling_utfall_form",
+  "DC:koe.innkommende_forsoek:innkommende_forsoek_steg_form",
+  "DC:koe.jobb:jobb_jobbtype_form",
+  "DC:koe.jobb:jobb_tilstand_form",
+  "DC:koe.jobbforsoek:jobbforsoek_utfall_form",
+  "DC:koe.leveringskvittering:leveringskvittering_forutsetning_form",
+  "DC:koe.leveringskvittering:leveringskvittering_operasjon_form",
+  "DC:koe.leveringsoppdrag:leveringsoppdrag_dokumentnoekkel_form",
+  "DC:koe.notat:notat_refererer_til_event_id_form",
+  "DC:koe.notat:notat_team_form",
+  "DC:koe.teamliste:teamliste_team_id_form",
+  "DC:koe.teammedlem:teammedlem_subjekt_form",
+  "DC:koe.teammedlem:teammedlem_team_id_form",
+  "DC:koe.tilgangslogg:tilgangslogg_hendelse_form",
+  "DC:koe.toemmingsvern:toemmingsvern_sakrelasjon_event_id_form",
+  "DC:koe.toemmingsvern:toemmingsvern_sakstype_sakstype_form",
+  "DC:koe.app_membership_sync:app_membership_sync_catenda_ikke_tom",
+  "DC:koe.catenda_project_configs:catenda_project_configs_catenda_ikke_tom",
+  "DC:koe.innkommende_hendelse:innkommende_hendelse_hendelse_id_ikke_tom",
+  "DC:koe.innkommende_hendelse:innkommende_hendelse_hendelsestype_ikke_tom",
+  "DC:koe.leveringskvittering:leveringskvittering_catenda_id_ikke_tom",
+  "DC:koe.leveringsoppdrag:leveringsoppdrag_dokumentnoekkel_ikke_tom",
+  "DK:koe_api.medlemmer:52043",
+  "DK:koe_api.medlemsliste_alder:52043",
+  "DK:koe_api.prosjekt:52043",
+  "DK:koe_api.prosjektkobling:52043",
+  "DK:koe_api.prosjektmedlemskap:52043",
+  "DK:koe_api.sett_leserolle:52043",
+  "DK:koe_api.synkroniser_medlemskap:52043",
+  "DK:koe_api.teamtilhoerighet:52043",
+  "DK:koe_drift.flytt_kontrakt:52043",
+  "DK:koe_drift.sett_kontraktsparter:52043",
+]
+
+[[ikke_regel]]
+grunn = "Nøkler og fremmednøkler i tabellene: en rad hører til en rad som finnes, og ID-en er unik."
+dekker = [
+  "DU:koe.app_identities:app_identities_pk",
+  "DU:koe.app_membership_absences:app_membership_absences_pk",
+  "DU:koe.app_membership_sync:app_membership_sync_pk",
+  "DU:koe.app_oauth_attempts:app_oauth_attempts_pk",
+  "DU:koe.app_project_memberships:memberships_pk",
+  "DU:koe.app_sessions:app_sessions_pk",
+  "DU:koe.app_users:app_users_pk",
+  "DU:koe.catenda_project_configs:catenda_project_configs_pk",
+  "DU:koe.innkommende_forsoek:innkommende_forsoek_pk",
+  "DU:koe.innkommende_hendelse:innkommende_hendelse_pk",
+  "DU:koe.jobb:jobb_en_av_hver_type_per_oppdrag",
+  "DU:koe.jobb:jobb_pk",
+  "DU:koe.jobbforsoek:jobbforsoek_pk",
+  "DU:koe.kjernebuffer:kjernebuffer_pk",
+  "DU:koe.leveringsoppdrag:leveringsoppdrag_id_prosjekt",
+  "DU:koe.leveringsoppdrag:leveringsoppdrag_pk",
+  "DU:koe.notat:notat_pk",
+  "DU:koe.projects:projects_pk",
+  "DU:koe.samleprosjekt:samleprosjekt_pk",
+  "DU:koe.tilgangslogg:tilgangslogg_pk",
+  "DU:koe_migrering.historikk:historikk_pk",
+  "DF:koe.app_identities:app_identities_user",
+  "DF:koe.app_membership_absences:app_membership_absences_project",
+  "DF:koe.app_membership_absences:app_membership_absences_user",
+  "DF:koe.app_membership_sync:app_membership_sync_project",
+  "DF:koe.app_project_memberships:memberships_project",
+  "DF:koe.app_project_memberships:memberships_user",
+  "DF:koe.app_sessions:app_sessions_user",
+  "DF:koe.catenda_contract_teams:contract_teams_project",
+  "DF:koe.catenda_project_configs:catenda_project_configs_project",
+  "DF:koe.innkommende_behandling:innkommende_behandling_hendelse",
+  "DF:koe.innkommende_behandling:innkommende_behandling_sak",
+  "DF:koe.innkommende_forsoek:innkommende_forsoek_hendelse",
+  "DF:koe.innkommende_hendelse:innkommende_hendelse_opprinnelig",
+  "DF:koe.jobb:jobb_leveringsoppdrag",
+  "DF:koe.jobb:jobb_sak",
+  "DF:koe.jobb:jobb_siste_forsoek",
+  "DF:koe.jobbforsoek:jobbforsoek_jobb",
+  "DF:koe.kjernebuffer:kjernebuffer_sak",
+  "DF:koe.kontraktssum:kontraktssum_prosjekt",
+  "DF:koe.kopimottaker:kopimottaker_kontraktsparter",
+  "DF:koe.leveringskvittering:leveringskvittering_forutsetning",
+  "DF:koe.leveringskvittering:leveringskvittering_oppdrag",
+  "DF:koe.leveringsoppdrag:leveringsoppdrag_hendelse",
+  "DF:koe.notat:notat_aktor",
+  "DF:koe.notat:notat_sak",
+  "DF:koe.projects:projects_samleprosjekt",
+  "DF:koe.teamhenting:teamhenting_prosjekt",
+  "DF:koe.teamliste:teamliste_prosjekt",
+  "DF:koe.teammedlem:teammedlem_teamliste",
+  "DF:koe.topic_kommentar:topic_kommentar_behandling",
+  "DF:koe.webhookstatus:webhookstatus_prosjekt",
+]
+
+[[ikke_regel]]
+grunn = "Formen på opplysninger tabellene lagrer: ikke tomme, gyldig JSON og kjente verdier."
+dekker = [
+  "DC:koe.innkommende_hendelse:innkommende_hendelse_kilde",
+  "DC:koe.innkommende_hendelse:innkommende_hendelse_kropp_json",
+  "DC:koe.jobb:jobb_jobbtype",
+  "DC:koe.kjernebuffer:kjernebuffer_visning_er_objekt",
+]
+
+[[ikke_regel]]
+grunn = "Oppslag for driftsskriptet og oppstarten, uten egne vilkår."
+dekker = ["DM:koe_drift.samleprosjekter", "DM:koe_drift.kontraktsteam", "DM:koe_api.migrasjonshistorikk"]
+
+[[ikke_regel]]
+grunn = "Setter tidspunktet for siste endring av koblingen."
+dekker = ["DT:koe.catenda_project_configs_endret"]

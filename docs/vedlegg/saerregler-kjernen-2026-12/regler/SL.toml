@@ -1,0 +1,945 @@
+[[regel]]
+id = "SL-01"
+regel = "Et brev fra løsningen kan ikke sendes når kontrakten mangler kontraktsforkortelsen, fordi brevet da ikke kan merkes med forkortelsen, sakens kode og brevets nummer."
+sted = ["server/levering.ts:merkingI"]
+belegg = ["LV-U88 punkt 7 og 8"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S74"]
+
+[[regel]]
+id = "SL-02"
+regel = "Merkingen er navnet på dokumentet i prosjekthotellet og filnavnet ved nedlasting. Den leses av det frosne brevet og lages ikke på nytt."
+sted = ["server/levering.ts:lagOppdrag", "server/levering.ts:dokumentnavn"]
+belegg = ["LV-U88 punkt 8"]
+tester = ["server/tester/levering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-03"
+regel = "Brevhodet viser merkingen som «Vår ref.»."
+sted = ["server/levering.ts:gjengiBrevhodet"]
+belegg = ["LV-U88 punkt 9"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S75"]
+
+[[regel]]
+id = "SL-04"
+regel = "Det som skal leveres for et brev (brevet, brevteksten, merkingen, profilen, målet i Catenda og summen), fryses i leveringsoppdraget sammen med hendelsen. Et nytt forsøk sender det samme."
+sted = ["server/levering.ts:lagOppdrag"]
+belegg = ["LV-U87 punkt 5, 6 og 7"]
+tester = []
+utfall = "med videre"
+endring = "Et dokument er ikke et brev og endrer ikke utfallet (OV-U150 punkt 1). Oppdraget må derfor skille brevet, dokumentet og endringsordren på papir."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["papirordre"]
+dekker = ["M:S90"]
+
+[[regel]]
+id = "SL-05"
+regel = "Dokumentet lages av leveringsoppdraget alene. Leveringen leser ikke journalen for å finne hva som skal leveres."
+sted = ["server/levering.ts:brevdokument"]
+belegg = ["LV-U87 punkt 6 og 7"]
+tester = ["server/tester/levering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-06"
+regel = "Målet i oppdraget har bare Catenda-prosjektet, biblioteket, mappene, boardet og topicen. Et nytt felt der krever et nytt oppdragsformat."
+sted = ["server/levering.ts:lagOppdrag"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S135"]
+
+[[regel]]
+id = "SL-07"
+regel = "Har hendelsen en brevtekst som ikke har formen i formatet, avvises sendingen, så brevet ikke sendes uten et dokument."
+sted = ["server/levering.ts:lagOppdrag"]
+belegg = ["LV-U87 punkt 3 og 8", "MM-U2"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S87"]
+
+[[regel]]
+id = "SL-08"
+regel = "PDF-en leses tilbake før den brukes, og avvises når den ikke gjengir hodet, brevteksten, ledetekstene og kopilisten slik de ble frosset. Ingen linje kan mangle, og et ord delt over to linjer er ett ord."
+sted = ["server/levering.ts:brevdokument", "server/brevpdf.ts:lesBrevPdf"]
+belegg = ["LV-U87 punkt 4", "LV-U100"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S33", "M:S38", "M:S188", "M:S2776b", "M:S2928b", "R:BR-68"]
+
+[[regel]]
+id = "SL-09"
+regel = "I en blankett skal PDF-en ha nøyaktig de frosne ordene, verken flere eller i en annen rekkefølge, også celle for celle i tabellene."
+sted = ["server/levering.ts:brevdokument", "server/blankettpdf.ts:tegnBlanketten"]
+belegg = ["LV-U87 punkt 4", "LV-U112"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3166b", "M:S3166d"]
+
+[[regel]]
+id = "SL-10"
+regel = "Mangler brevhodet, blankettrammen eller ordene rundt teksten i et brev der formatet krever dem, lages ingen PDF. Løsningen setter ikke inn dagens ord i stedet."
+sted = [
+  "server/levering.ts:gjengiBrevhodet",
+  "server/levering.ts:ordeneRundtTeksten",
+  "server/levering.ts:blanketthodet",
+]
+belegg = ["MM-U2", "LV-U100", "LV-U88 punkt 5"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S189", "M:S2776a"]
+
+[[regel]]
+id = "SL-11"
+regel = "Et brev i et eldre format får et enklere hode, eller ord rundt teksten og ledetekster satt sammen etter dagens regler."
+sted = [
+  "server/levering.ts:gjengiBrevhodet",
+  "server/levering.ts:ordeneRundtTeksten",
+  "server/levering.ts:brevteksten",
+]
+belegg = ["B-17"]
+tester = ["server/tester/levering.test.ts"]
+utfall = "faller"
+endring = ""
+grunn = "Regelen finnes bare for gamle lagrede formater (før brevhodet og før rammeteksten). Ingen reelle hendelser er skrevet (B-17), så en ny kjerne med ett format trenger den ikke. LV-U100 krever at ordene fryses. Verken feilkode eller feilinnføring."
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-12"
+regel = "Et ordinært brev fra byggherren settes i Oslo Sans med Oslo kommunes logo. Et ordinært brev fra totalentreprenøren settes i IBM Plex Sans uten logoen."
+sted = ["server/brevpdf.ts:gjeldendeSetting"]
+belegg = ["LV-U25", "LV-U26", "LV-U101"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S81", "M:S84", "M:S85"]
+
+[[regel]]
+id = "SL-13"
+regel = "Et brev i blankettform har samme utforming for begge parter: IBM Plex Sans og ingen logo."
+sted = ["server/brevpdf.ts:brevprofil", "server/levering.ts:brevformen"]
+belegg = ["LV-U112"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3166a"]
+
+[[regel]]
+id = "SL-14"
+regel = "Skriften og logoen fryses med brevet. Har serveren andre skrift- eller logofiler enn da brevet ble sendt, lages ingen PDF."
+sted = ["server/brevpdf.ts:settingForProfil", "server/brevpdf.ts:brevprofil"]
+belegg = ["LV-U26", "LV-U87 punkt 4"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S88", "M:S89", "M:S90", "M:S3166c"]
+
+[[regel]]
+id = "SL-15"
+regel = "Et brev som er frosset med en tidligere skrift for avsenderen, eller uten den fete varianten, kan fortsatt gjengis med det det ble frosset med."
+sted = ["server/brevpdf.ts:settingForProfil"]
+belegg = ["LV-U26", "LV-U101", "LV-U102"]
+tester = []
+utfall = "med videre"
+endring = "De tidligere profilene kan fjernes før den første reelle hendelsen (B-17). Etter det må en ny skrift ikke hindre nedlasting av eldre brev."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S2928a"]
+
+[[regel]]
+id = "SL-16"
+regel = "Avsenderens organisasjon står fet i hodet, og mottakerens er lett fremhevet. Bunnteksten har hele organisasjonen, også når den går over flere linjer, og brevteksten går ikke ned i den."
+sted = ["server/brevpdf.ts:settBrevPdf", "server/levering.ts:gjengiBrevhodet"]
+belegg = ["LV-U102", "LV-U25"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S2928c", "M:S2928d", "M:S2928e"]
+
+[[regel]]
+id = "SL-17"
+regel = "Et tegn PDF-en ikke kan sette og lese tilbake likt, kan ikke brukes i et brev: skrift fra høyre mot venstre, emoji, usynlige tegn og tegn som deler glyf. Tegn Oslo Sans ikke har, settes med Noto Sans eller Noto Sans Math."
+sted = [
+  "server/tegnsett.ts:settbareIntervaller",
+  "server/brevpdf.ts:TegnUtenforSkriften",
+  "server/brevpdf.ts:skriftFor",
+]
+belegg = ["LV-U26"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S49", "M:S51", "M:S79", "M:S83"]
+
+[[regel]]
+id = "SL-18"
+regel = "PDF-en har brevtittelen som tittel, eller filnavnet når brevet ikke har en, er i PDF/A og har sin egen identitet for hvert brev."
+sted = ["server/levering.ts:brevdokument", "server/pdfa.ts:lagreSomPdfA"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3332a", "M:S3318a", "K:server/pdfa.ts:97:GTS_PDFA1"]
+
+[[regel]]
+id = "SL-19"
+regel = "PDF-en lagres før den lastes opp til Catenda. Den lagrede brukes i alle senere forsøk og ved nedlasting, så partene alltid får samme fil."
+sted = ["server/jobber.ts:lever", "server/brev.ts:brevSomPdf"]
+belegg = ["LV-U87 beslutningsdelen punkt 6 og 7", "MM-U60"]
+tester = [
+  "server/tester/brev.test.ts: når PDF-en er lagret for leveringen, gir nedlastingen den lagrede og lager ingen ny",
+]
+utfall = "med videre"
+endring = ""
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-20"
+regel = "Bare et brev som er sendt i saken, kan lastes ned som PDF. Et utkast, en annen hendelse eller et brev i en annen sak finnes ikke for den som spør."
+sted = ["server/brev.ts:brevSomPdf"]
+belegg = ["LV-U87 punkt 3", "DL-U17 punkt 1"]
+tester = ["server/tester/brev.test.ts: en hendelse som ikke er et brev i saken, gir 404"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["K:server/brev.ts:29:BREV_FINNES_IKKE", "K:server/brev.ts:58:SAK_FINNES_IKKE"]
+
+[[regel]]
+id = "SL-21"
+regel = "Korrespondanse som er sendt utenfor løsningen, har ingen PDF fra løsningen."
+sted = ["server/brev.ts:brevSomPdf"]
+belegg = ["LV-U87 punkt 9", "OV-U150 punkt 1"]
+tester = ["server/tester/brev.test.ts: et registrert brev er sendt utenfor appen og gir 409 uten PDF"]
+utfall = "med videre"
+endring = "Gjelder dokumenter (OV-U150 punkt 1 og 2) og endringsordren på papir (OV-U150 punkt 7). «Registrert som sendt» i meldingen må byttes ut."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["papirordre"]
+dekker = ["K:server/brev.ts:66:BREV_SENDT_UTENFOR_APPEN"]
+
+[[regel]]
+id = "SL-22"
+regel = "Kan PDF-en av et sendt brev ikke gjengis, sier nedlastingen hvorfor og gir ingen fil."
+sted = ["server/brev.ts:brevSomPdf"]
+belegg = ["LV-U87 punkt 4"]
+tester = ["server/tester/levering.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["K:server/brev.ts:77:BREV_KAN_IKKE_GJENGIS"]
+
+[[regel]]
+id = "SL-23"
+regel = "Når en part åpner et brev fra den andre parten, lagres det at personen har lest det. Egne brev, og brev åpnet med leserolle, registreres ikke. Et usikkert svar fra basen gir ett nytt forsøk."
+sted = ["server/brev.ts:registrerBrevlesing"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Belegget er bestillingen i #2561. Lesestatusen er ikke en regel om når brevet er kommet fram (LV-U86 punkt 1)."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S242"]
+
+[[regel]]
+id = "SL-24"
+regel = "Brevet leveres til mappen for saken i prosjektets mappe i biblioteket: først en mappe for sakstypen, så en for saken med koden og løpenummeret."
+sted = ["server/levering.ts:saksmapper", "server/jobber.ts:saksmappen"]
+belegg = ["LV-U106"]
+tester = ["server/tester/levering.test.ts: S1 (#3027, LV-U106)"]
+utfall = "med videre"
+endring = ""
+grunn = "Mappene for saken er et arbeidsvalg i #3027. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-25"
+regel = "En sak uten kode ved første levering får en mappe med topicens nummer. Den mappen brukes også etter at saken har fått kode. Har saken verken kode eller nummer, stanses leveringen."
+sted = ["server/levering.ts:saksmappenavn", "server/jobber.ts:saksmappen"]
+belegg = ["LV-U106"]
+tester = ["server/tester/levering.test.ts: S7 og S8 (#3027)"]
+utfall = "med videre"
+endring = "Et dokument kan ligge i saken før det første brevet, og en sak med en endringsordre på papir har kode uten et brev fra løsningen (OV-U150 punkt 7, LV-U88 beslutningsdelen)."
+grunn = "Reservemappen er et arbeidsvalg i #3027. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["papirordre"]
+dekker = []
+
+[[regel]]
+id = "SL-26"
+regel = "Finnes to mapper med samme navn, stanses leveringen uten at noe legges i noen av dem."
+sted = ["server/jobber.ts:saksmappen", "server/catenda.ts:finnMappe"]
+belegg = []
+tester = ["server/tester/levering.test.ts: S5 (#3027)"]
+utfall = "med videre"
+endring = ""
+grunn = "Arbeidsvalg i #3027. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-27"
+regel = "Uten en registrert mappe leveres ingenting, og aldri til roten av biblioteket."
+sted = ["server/jobber.ts:lever", "server/catenda.ts:opprettMappe"]
+belegg = ["LV-U106"]
+tester = ["server/tester/levering.test.ts: S6 (LV-U106, #3027)"]
+utfall = "med videre"
+endring = ""
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-28"
+regel = "Vedleggene leveres før brevet, og leveringen er først fullført når alt står på topicen. Et vedlegg som alt står på topicen, leveres ikke igjen."
+sted = ["server/jobber.ts:lever"]
+belegg = ["LV-U12", "LV-U87 punkt 7"]
+tester = ["server/tester/levering.test.ts: basen kvitterer ikke leveringen før vedlegget står på topicen"]
+utfall = "med videre"
+endring = ""
+grunn = "Rekkefølgen er et arbeidsvalg i #790. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-29"
+regel = "Vises det til et vedlegg som ikke er bundet i saken, eller som ikke har noe innhold, stanses leveringen."
+sted = ["server/jobber.ts:lever"]
+belegg = ["LV-U12", "LV-U87 punkt 6"]
+tester = [
+  "server/tester/levering.test.ts: basen kvitterer ikke leveringen når brevet viser til et vedlegg som er levert fra en annen sak",
+]
+utfall = "med videre"
+endring = ""
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-30"
+regel = "Korrespondanse sendt utenfor løsningen blir ikke et eget dokument i Catenda. Bare vedleggene leveres."
+sted = ["server/jobber.ts:lever", "server/levering.ts:lagOppdrag"]
+belegg = ["LV-U87 punkt 9", "LV-U106"]
+tester = [
+  "server/tester/levering.test.ts: L9 et registrert brev blir ikke et eget dokument, men vedlegget leveres til topicen",
+]
+utfall = "med videre"
+endring = "Gjelder dokumenter og endringsordren på papir (OV-U150 punkt 1 og 7)."
+grunn = "Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["papirordre"]
+dekker = []
+
+[[regel]]
+id = "SL-31"
+regel = "Vedlegget får filnavnet med vedleggets ID foran endelsen i Catenda, så to vedlegg med samme navn ikke blandes og et nytt forsøk finner det igjen."
+sted = ["server/levering.ts:vedleggsnavn"]
+belegg = []
+tester = ["server/tester/levering.test.ts: L9 et tapt svar ved opplastingen av vedlegget"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-32"
+regel = "Et dokument, en referanse eller en topic som finnes fra et tidligere forsøk, brukes og lages ikke på nytt."
+sted = ["server/jobber.ts:finnEllerLag", "server/jobber.ts:lever", "server/jobber.ts:lagTopic"]
+belegg = ["LV-U87 punkt 7 og 8"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S24", "M:S25", "M:S26", "M:S234"]
+
+[[regel]]
+id = "SL-33"
+regel = "En fil med samme navn som brevet er brevet bare når den har dokumentnøkkelen i metadataene. Er den en annen, stanses leveringen, og filen blir stående."
+sted = ["server/jobber.ts:lever", "server/pdfa.ts:harIdentifikator"]
+belegg = ["LV-U87 punkt 8"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Oppdragsgiver 24.12 i #3437."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3437a", "M:S3437b", "M:S3437d"]
+
+[[regel]]
+id = "SL-34"
+regel = "En fil i Catenda over 20 MB regnes ikke som brevet og leses ikke helt inn."
+sted = ["server/catenda.ts:hentDokument"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3437c"]
+
+[[regel]]
+id = "SL-35"
+regel = "En topic er sakens bare når løsningens egen integrasjon har laget den og beskrivelsen har lenken til akkurat denne saken. Domenet i lenken kan ha endret seg. Finnes flere slike topicer, velges ingen av dem."
+sted = ["server/catenda.ts:finnTopic"]
+belegg = ["KT-U12 beslutningsdelen"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Kjennetegnet er et arbeidsvalg i #3382."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S235", "M:S236", "M:S238", "M:S243", "M:S3436k"]
+
+[[regel]]
+id = "SL-36"
+regel = "Topicen for en sak fra løsningen får sakens tittel, en lenke til saken og typen «Krav om endringsordre»."
+sted = ["server/catenda.ts:opprettTopic", "server/jobber.ts:lagTopic"]
+belegg = ["KT-U12 beslutningsdelen"]
+tester = ["server/tester/jobber.test.ts"]
+utfall = "med videre"
+endring = "Topicens type må følge sakstypen: krav om endringsordre, endringsordre eller forsering."
+grunn = "Feil i dag: Også en endringsordresak får topictypen «Krav om endringsordre». KT-U12 sier at sakstypen står i topicens type. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["forsering"]
+dekker = []
+
+[[regel]]
+id = "SL-37"
+regel = "Topicens nummer lagres bare når Catenda gir et positivt heltall basen kan lagre. Ellers får saken ikke noe nummer eller noen lenke."
+sted = ["server/catenda.ts:topicnummer"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S136"]
+
+[[regel]]
+id = "SL-38"
+regel = "Når et brev er levert eller korrespondanse er lagt til, skrives én kommentar på topicen som sier hva det er, hvilken part det kom fra og datoen, med lenke til saken. Den sier ikke status eller hvem som skal handle."
+sted = ["server/brevkommentar.ts:brevkommentartekst"]
+belegg = ["OV-U150 «Felles for vedtakene»", "OV-U150 punkt 2"]
+tester = ["server/tester/brevkommentar.test.ts: teksten i kommentaren ved levering (#1444)"]
+utfall = "med videre"
+endring = "Teksten for noe uten brevtekst må skille et dokument fra en endringsordre på papir (OV-U150 punkt 7). Et dokument kan også gjelde det den andre parten har sagt (OV-U150 punkt 2)."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["papirordre"]
+dekker = ["R:SV-70"]
+
+[[regel]]
+id = "SL-39"
+regel = "En kommentar integrasjonen alt har skrevet med samme tekst, brukes, unntatt når den hører til et annet brev. To brev samme dag kan derfor ha hver sin like kommentar."
+sted = ["server/jobber.ts:skrivEnGang"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Arbeidsvalg i #972 og #3436."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = ["samme dag"]
+dekker = ["M:S3436h", "M:S3409a"]
+
+[[regel]]
+id = "SL-40"
+regel = "Leasen fornyes rett før hver endring i Catenda og før et utfall lagres. Gjelder den ikke lenger, stopper forsøket før endringen, så to servere ikke gjør det samme."
+sted = ["server/jobber.ts:medFornyelse", "server/jobber.ts:medInnboksleasen"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3436c", "M:S3436d", "M:S3436j", "M:S147", "M:S3409b"]
+
+[[regel]]
+id = "SL-41"
+regel = "Et tapt svar fra Catenda og en feil som kan gå over, gir et nytt forsøk. Andre feil parkerer jobben: som avvist når Catenda ikke er bedt om en endring, og ellers som usikker."
+sted = ["server/jobber.ts:utfallAv", "server/jobber.ts:forbigaaende"]
+belegg = ["LV-U16", "LV-U87 punkt 7"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S18", "M:S37"]
+
+[[regel]]
+id = "SL-42"
+regel = "Kan forespørselen ikke ha nådd Catenda, fordi navnet, forbindelsen eller sertifikatet feilet, er det sikkert at ingenting er endret der."
+sted = ["server/catenda.ts:forespoersel"]
+belegg = []
+tester = ["server/tester/catenda.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "K:server/catenda.ts:161:EAI_AGAIN",
+  "K:server/catenda.ts:162:UND_ERR_CONNECT_TIMEOUT",
+  "K:server/catenda.ts:163:CERT_HAS_EXPIRED",
+  "K:server/catenda.ts:164:CERT_NOT_YET_VALID",
+  "K:server/catenda.ts:165:DEPTH_ZERO_SELF_SIGNED_CERT",
+  "K:server/catenda.ts:166:SELF_SIGNED_CERT_IN_CHAIN",
+  "K:server/catenda.ts:167:UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "K:server/catenda.ts:168:UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "K:server/catenda.ts:169:ERR_TLS_CERT_ALTNAME_INVALID",
+]
+
+[[regel]]
+id = "SL-43"
+regel = "Kan feilen ikke lagres i basen, venter løkka fem sekunder og prøver én gang til."
+sted = ["server/jobber.ts:utfoerJobb"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S146"]
+
+[[regel]]
+id = "SL-44"
+regel = "Et team regnes som borte bare når Catenda selv svarer at det ikke finnes. En 404 fra et ledd foran Catenda er en feil, og den siste lista gjelder."
+sted = ["server/catenda.ts:teammedlemmer"]
+belegg = ["DL-U21 punkt 1"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3282l"]
+
+[[regel]]
+id = "SL-45"
+regel = "Av medlemmene i Catenda hentes ID-en, navnet og rollen. E-posten tas ikke med."
+sted = ["server/catenda.ts:normaliserMedlemmer"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Arbeidsvalg i #3372 om å ikke lagre personopplysninger løsningen ikke trenger."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3372c"]
+
+[[regel]]
+id = "SL-46"
+regel = "Eier og administrator i Catenda blir administrator i løsningen, og medlem blir medlem. Har lista en ukjent rolle, en som ikke er en person, eller samme person to ganger, avvises hele lista."
+sted = ["server/catenda.ts:normaliserMedlemmer"]
+belegg = ["DL-U17 punkt 1"]
+tester = ["server/tester/catenda.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Oversettelsen av rollene er et arbeidsvalg. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-47"
+regel = "Webhooken fra Catenda godtas bare med den hemmelige stien, som må ha minst 32 tegn. En feil hemmelighet får samme svar som en rute som ikke finnes."
+sted = ["server/webhook.ts:webhookFraMiljoe", "server/webhook.ts:taImot"]
+belegg = ["INT-01"]
+tester = ["server/tester/webhook.test.ts: en feil hemmelighet gir samme 404 som en ukjent sti (INT-01)"]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "K:server/webhook.ts:82:WEBHOOK_SECRET_PATH",
+  "K:server/webhook.ts:109:WEBHOOK_SECRET_PATH",
+  "K:server/webhook.ts:130:NOT_FOUND",
+]
+
+[[regel]]
+id = "SL-48"
+regel = "Mens hemmeligheten byttes, gjelder også den forrige, med sin egen grense for antall kall. En ugyldig forrige hemmelighet brukes ikke."
+sted = ["server/webhook.ts:grenseForHemmelighet"]
+belegg = ["INT-01"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Arbeidsvalg i #1059."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = [
+  "M:S181",
+  "K:server/webhook.ts:90:WEBHOOK_SECRET_PATH_FORRIGE",
+  "K:server/webhook.ts:95:WEBHOOK_SECRET_PATH_FORRIGE",
+]
+
+[[regel]]
+id = "SL-49"
+regel = "Webhooken tar imot et bestemt antall kall i minuttet, 100 når noe annet ikke er satt opp. Kall med feil hemmelighet telles ikke. En kropp over 256 kB avvises."
+sted = ["server/webhook.ts:kallgrense"]
+belegg = []
+tester = ["server/tester/webhook.test.ts: over grensen gir 429 og ingen rad"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["K:server/webhook.ts:214:RATE_LIMITED"]
+
+[[regel]]
+id = "SL-50"
+regel = "Av kallet fra Catenda lagres bare hendelsen og ID-ene til topicen, boardet og prosjektet. Navn og e-post lagres ikke, og en verdi som ikke er en ID, lagres som tom."
+sted = ["server/webhook.ts:lagretKropp"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Personvernregel fra #940 uten vedtak."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S940a", "M:S940b"]
+
+[[regel]]
+id = "SL-51"
+regel = "Adressen til webhooken og svarene fra Catenda gis aldri videre i en feil, en logg eller et svar."
+sted = ["server/catenda.ts:CatendaAvvisning"]
+belegg = ["INT-01"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3249c", "M:S3249d"]
+
+[[regel]]
+id = "SL-52"
+regel = "Kan en hendelse i innboksen ikke avgjøres nå (Catenda er nede, en lås ble ikke tatt eller rekkefølgen er uavklart), prøves den igjen senere uten å bruke opp forsøkene for uventede feil."
+sted = ["server/jobber.ts:utfoerHendelse"]
+belegg = ["DL-U21 punkt 1"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S223", "M:S3282m"]
+
+[[regel]]
+id = "SL-53"
+regel = "Finner Catenda ikke topicen i ti forsøk, får hendelsen utfallet ugyldig. Andre feil teller ikke med."
+sted = ["server/jobber.ts:FORSOEK_UTEN_TOPIC"]
+belegg = []
+tester = ["server/tester/hendelser.test.ts"]
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = []
+
+[[regel]]
+id = "SL-54"
+regel = "En uventet feil for én hendelse stopper ikke resten av innboksen."
+sted = ["server/jobber.ts:utfoerHendelse"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3407i"]
+
+[[regel]]
+id = "SL-55"
+regel = "Løsningen sletter utløpte sesjoner og innloggingsforsøk hvert kvarter."
+sted = ["server/jobber.ts:startJobbkjoerer"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S178"]
+
+[[regel]]
+id = "SL-56"
+regel = "Vet serveren ikke om lagringen ble gjennomført, melder den et usikkert utfall og ikke at brevet er sendt. En vranglås gir et nytt forsøk med ny frist, og en avvisning gir det ikke."
+sted = ["server/datalag.ts:transaksjon"]
+belegg = ["LV-U86 punkt 1"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S32", "M:S182", "M:S183", "M:S184", "M:S185", "M:S186", "M:S3440a", "M:S3440b"]
+
+[[regel]]
+id = "SL-57"
+regel = "Hver transaksjon har aktøren og prosjektet i konteksten, så radsikkerheten gjelder også ved skriving."
+sted = ["server/datalag.ts:transaksjon"]
+belegg = ["DL-U5"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S39"]
+
+[[regel]]
+id = "SL-58"
+regel = "Utenfor utviklingsmiljøet må forbindelsen til basen være kryptert med et kontrollert sertifikat. Et miljø uten navn regnes ikke som utvikling."
+sted = ["server/datalag.ts:krevKryptert"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S1807a", "M:S1807b", "M:S1807c"]
+
+[[regel]]
+id = "SL-59"
+regel = "Serveren starter ikke når forbindelsen har flere rettigheter enn kjøretiden skal ha, eller når rettighetene ikke kan leses."
+sted = ["server/oppstart.ts:rollebrudd"]
+belegg = ["DL-U5"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S140", "M:S141", "M:S142", "M:S143", "M:S144"]
+
+[[regel]]
+id = "SL-60"
+regel = "Serveren starter ikke uten gyldig oppsett for medlemslisten og sesjonens varighet."
+sted = ["server/start.ts"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S162", "M:S174"]
+
+[[regel]]
+id = "SL-61"
+regel = "Migreringen kjører alt i én transaksjon og avviser en fil som bytter base eller endrer innstillingene for transaksjonen. Er utfallet av lagringen ukjent, leses historikken før noe meldes."
+sted = ["server/migrering.ts:migrer"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S137", "M:S138", "M:S139", "M:S145"]
+
+[[regel]]
+id = "SL-62"
+regel = "Forrige utgivelse kan brukes mot basen etter en migrering, men ikke en som er to utgivelser bak."
+sted = ["server/migrering.ts:vurder"]
+belegg = ["DL-U16", "DL-U22"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3435a", "M:S3435g", "M:S3435h"]
+
+[[regel]]
+id = "SL-63"
+regel = "Etter en migrering er prosedyrene, triggerne og rettighetene i basen de samme som i filene. Det som mangler i filene, fjernes."
+sted = ["server/migrering.ts:anvendObjekter"]
+belegg = ["DL-U22"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3435b", "M:S3435d", "M:S3435e", "M:S3435f"]
+
+[[regel]]
+id = "SL-64"
+regel = "I en Excel-fil skrives all tekst som tekst, også når den begynner som en formel."
+sted = ["server/xlsx.ts"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+tema = []
+dekker = ["M:S3099f"]
+
+[[ikke_regel]]
+grunn = "Hvordan skriftene, logoen og linjene er bygd inn i PDF-en. Det avgjør ikke hva brevet sier."
+dekker = ["M:S50", "M:S80", "M:S82", "M:S86", "M:S91", "M:S92", "M:S94", "M:S95", "M:S96", "M:S97"]
+
+[[ikke_regel]]
+grunn = "Hjelpere i testbasen, ikke i løsningen."
+dekker = ["M:S42", "M:S43"]
+
+[[ikke_regel]]
+grunn = "Logging og sporing av feil for driften."
+dekker = ["M:S149", "M:S156"]
+
+[[ikke_regel]]
+grunn = "Navnet på miljøvariabelen med hemmeligheten til integrasjonen."
+dekker = ["K:server/catenda.ts:1358:CATENDA_CLIENT_SECRET"]
