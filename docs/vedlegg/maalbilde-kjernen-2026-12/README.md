@@ -23,11 +23,11 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 
 ```bash
 cd docs/vedlegg/maalbilde-kjernen-2026-12/proeven
-node forloepene.ts      # de ti forløpene i målbildet
+node forloepene.ts      # forløpene i målbildet, og dem som er lagt til etter 71 B og 72 B
 node mot-kjernen.ts     # de lagrede KOE-sakene, dagens kjerne mot utfallsdelen
-node mot-modellen.ts <mappe>/*.jsonl
+node mot-modellen.ts <fil.jsonl eller fil.jsonl.gz>
 node formatkontroll.ts  # forløpene og tabellene i formatet, mot vedtakene på main, og én feil for hver regel
 npx tsc -p .            # typene, formene som skal være umulige, og det som kan legges til senere
 ```
 
-Forløpene fra modellen lages på `claude/bevis-15-3498` med `./kontroller.sh` og så `./forloep.sh <mappe> 4 2000 1` i `docs/vedlegg/bevis-hele-brev-2026-12-25/`.
+Forløpene fra modellen står på `claude/modell-71-3498` (`be917fe`), i `docs/vedlegg/vernet-2026-12-25/modell/resultater/forloepene.jsonl.gz`. `forloepene.ts`, `kansendes.ts`, `typer.ts` og `mot-*.ts` er hentet derfra.

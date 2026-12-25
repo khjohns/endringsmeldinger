@@ -1,23 +1,27 @@
 /**
  * Kjører forløpene modellen i Lean har skrevet (`forloep.sh`), og sammenligner hvert steg: om hendelsen avvises, og
  * utfallet når den er tatt imot. Begynner en ny sak midt i et forløp, sammenlignes også det som følger med fra den gamle.
- * Bruk: node mot-modellen.ts <fil.jsonl>.
+ * Bruk: node mot-modellen.ts <fil.jsonl eller fil.jsonl.gz>.
  */
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { createGunzip } from 'node:zlib';
 import {
   arven,
+  INGEN_ARV,
   kanSendes,
   nySak,
+  opplysningene,
   ordrenKanGis,
   sakenEtter,
   sakenEtterOrdren,
   TOM_SAK,
+  varsleneVises,
   type Arv,
   type Sak,
 } from './kansendes.ts';
 import type { Brev, Ordre } from './typer.ts';
-import { avsluttet, utfallet } from './utfall.ts';
+import { stengt, utfallet } from './utfall.ts';
 
 type Hendelse = { brev: Brev } | { dokument: Brev } | { ordre: Ordre };
 type Linje = {
@@ -51,12 +55,16 @@ const sortert = (x: unknown): unknown =>
 const uordnet = (a: Arv) =>
   tekst({
     forespoersler: a.forespoersler,
-    krevdFoer: a.krevdFoer
-      .map((x) => tekst({ ...x, gjaldt: [...new Set(x.gjaldt.map(tekst))].sort() }))
-      .sort(),
+    spurtIDokument: a.spurtIDokument,
+    bygdPaa: [...new Set(a.bygdPaa.map(tekst))].sort(),
+    varsler: a.varsler.map(tekst).sort(),
+    brevene: a.brevene.map(tekst).sort(),
+    // Den nyeste datoen står først.
+    datoer: a.datoer,
   });
 const tekst = (x: unknown) => JSON.stringify(sortert(x));
 
+const treene = new Set(['en-post', 'to-poster', 'frister', 'krevd-foer', 'ny-sak', 'begge', 'tre-poster', 'justerte']);
 let feil = 0;
 for (const fil of process.argv.slice(2)) {
   const saker = new Map<string, Sak>();
@@ -65,14 +73,16 @@ for (const fil of process.argv.slice(2)) {
   let ulike = 0;
   let nye = 0;
   const sist = new Map<string, Sak>();
-  for await (const rad of createInterface({ input: createReadStream(fil) })) {
+  const lest = createReadStream(fil);
+  const input = fil.endsWith('.gz') ? lest.pipe(createGunzip()) : lest;
+  for await (const rad of createInterface({ input })) {
     if (!rad) continue;
     const l = JSON.parse(rad) as Linje;
     linjer++;
     const gammel = sist.get(l.sett);
-    if (l.etter === null && gammel && avsluttet(gammel.stillingen, gammel.begynt)) {
+    if (l.etter === null && gammel && stengt(gammel.stillingen, gammel.begynt)) {
       nye++;
-      const arv = l.arv ?? { forespoersler: [], krevdFoer: [] };
+      const arv = l.arv ?? INGEN_ARV;
       if (uordnet(arven(gammel)) !== uordnet(arv) && ulike++ < 3)
         console.log('ULIK arv', l.sett, l.nr, uordnet(arven(gammel)), uordnet(arv));
     }
@@ -83,7 +93,11 @@ for (const fil of process.argv.slice(2)) {
     const likt =
       l.avvist || !saken
         ? l.avvist === !saken
-        : tekst(utfallet(saken.stillingen, saken.begynt)) === tekst(l.utfall);
+        : tekst({
+            ...utfallet(saken.stillingen, saken.begynt),
+            forespurt: opplysningene(saken),
+            varsleneVises: varsleneVises(saken),
+          }) === tekst(l.utfall);
     if (!likt && ulike++ < 3)
       console.log(
         'ULIK',
@@ -93,8 +107,8 @@ for (const fil of process.argv.slice(2)) {
         rad.slice(0, 1500)
       );
     if (saken) saker.set(`${l.sett}/${l.nr}`, saken);
-    // Bare de lange forløpene er en rekke. De korte er et tre.
-    if (l.sett.startsWith('tilfeldig')) sist.set(l.sett, saken ?? foer);
+    // De korte forløpene er et tre. De andre er en rekke.
+    if (!treene.has(l.sett)) sist.set(l.sett, saken ?? foer);
   }
   console.log(
     `${fil.split('/').at(-1)}: ${linjer} hendelser, ${avviste} avvist av modellen, ${nye} nye saker, ${ulike} ulike`
