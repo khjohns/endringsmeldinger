@@ -1,0 +1,105 @@
+# Koblingstabellen
+
+Til de to vedtakene i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. En rad for hver regel i [den godkjente teksten](https://github.com/khjohns/endringsmeldinger/blob/37c7336/docs/vedlegg/varselvedtaket-2026-12-24/utkast-15/to-vedtak.md) og hver rad i tabellen over varslene. Tabellen er et hjelpemiddel. Vedtaksteksten gjelder ved motstrid.
+
+- **Kilden** er svaret i [svarregisteret](https://github.com/khjohns/endringsmeldinger/blob/bbbac14/docs/vedlegg/svarregister-2026-12-25/register.md) («24-» og «25-F» er numrene der), et vedtak eller punktet i NS 8407. R1–R19 er [rettelsene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280).
+- **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/e058f91/docs/vedlegg/bevis-hele-brev-2026-12-25) på `e058f91`. Den rettes i en annen økt. En rad merket **R** er en regel modellen avviker fra eller mangler i den versjonen, og som skal inn der.
+- **«Ikke i modellen»** har grunnen i raden.
+- **Fasiten** er ID-ene i [fasit.md](fasit.md).
+
+## Felles og vedtak 1
+
+| Punkt | Regelen | Kilden | Definisjonen | Egenskapen | Fasiten |
+| --- | --- | --- | --- | --- | --- |
+| Felles a | Et brev, et dokument, et innlegg og en kommentar i Catenda er ulike ting | 25-F2, OV-U145 | `Hendelse` har brevet, dokumentet og endringsordren. Innlegget og kommentaren er ikke i modellen, for ingen regel leser dem | H1 for dokumentet | F10, F33 |
+| Felles b | Sammenfall, og ikke at partene er enige | 24-12.2 | `Spor.sammenfall` | H6 | N4, N16, N19 |
+| Felles c | Ingenting løsningen viser, meddeler et standpunkt | 3, R1 | Ikke i modellen. Regelen gjelder det mellom partene, som løsningen ikke regner ut | – | N34 |
+| Felles d | Løsningen avgjør ikke om noe kom i tide, hva taushet fører til, hvilken dato som gjelder, eller hva partene er bundet av | 24-9, 4, 10 | Ikke i modellen som en regel. Ingen definisjon regner det ut | – | N4 c, N14 e, F63 |
+| Felles e | Brevet kan vise hvor og når et standpunkt først ble gitt | 23b, 38 | `Brev.foerstGitt` | H1, og at `virkning` ikke leser feltet | N2, N3, N16 |
+| 1 a | Bare et brev endrer utfallet | 23, 38 A, 24-20.1 | `steg`, `stegBrev` | H1, `H1_rekkefoelgen` | N2, N14, N18, F10, F66 |
+| 1 b | Unntaket er endringsordren i punkt 7 | 17 A | `ordrenKanGis`, `Ordre.paaPapir` | `H1_papir` | N11 |
+| 1 c | Et krav om dager i et dokument hindrer ikke forespørselen etter punkt 33.6.2 | 38 A, VS-U88 punkt 3 | `Forespoersel.etterTe` leser bare brev | H1 | N10 |
+| 2 a | Begge kan legge til dokumenter, også i en avsluttet eller stengt sak | 5, 12 A, 24-18b | `steg` for et dokument | H1 | N12, F13, C10 |
+| 2 b | Bare den som har sagt det, kan sende det som brev | 24-17b, 10 A | Ikke i modellen. Hvem som har sagt noe utenfor løsningen, er en opplysning løsningen ikke kontrollerer | – | N2 d, N14, N23 |
+| 2 c | Den siden som la dokumentet til, retter det | OV-U17, OV-U18 | Ikke i modellen. Et dokument endrer ikke utfallet (H1), så rettingen gjør det heller ikke | H1 | N13 d, N27, C10 |
+| 2 d | En ny sak begynner med påberopelsen som brev | 44 A | `gyldig` | `Bevis3.lean` | N24 |
+| 3 a | Brevet kan leses uten dokumentet, og hele skjemaet er fylt ut | 38 A | `Innhold`, `kravetKanSendes`, `svaretKanSendes`. Teksten i brevet er ikke i modellen | H6 | N2, N3, C1 |
+| 3 b | Brevet svarer på det siste kravet, og endrer utfallet fra det er sendt | 40 A, 23 | `Spor.etterBh`, `virkning` | H3, H6 | C1, N13 a |
+| 4 | Begge ser lista, og løsningen skriver ikke «ikke varslet» eller «ikke besvart» når et dokument sier noe annet | 38 A | Ikke i modellen. Regelen gjelder visningen | – | N14 c, N17 |
+| 5 | Den andre parten kan be om brevet i et innlegg, uten en frist | 38 a A | Ikke i modellen. Innlegget leses ikke | – | N2 d, N14 b |
+| 6 | Den andre parten svarer på et dokument i et innlegg | 38 b A, 25-F5 | Ikke i modellen. Innlegget leses ikke | – | N15 |
+| 7 a | Endringsordren på papir legges bare inn i skjemaet for ny endringsordre, med datoen og dagene for hver frist | 17 A, R11 | `Ordre`, `Ordre.paaPapir` | `H1_papir` | N11 a |
+| 7 b | Den er ikke et svar i saken | 17 A, L8 | **R:** `medOrdre` lar svarene om vederlaget og fristen stå, men gjør forholdet godkjent også når endringsordren er på papir. Saken er stengt, så utfallet er det samme | `ordren_uansett_svaret` | N11 b |
+| 7 c | Sakene den omfatter, stenges, og uenighet går i en ny sak | EO-U49 punkt 12, 35 og 57 | `gyldig`, `ordrenKanGis`. Den nye saken er ikke i modellen, som har én sak | `Bevis3.lean`, nederst | N11 c, N12, C10 |
+| 7 d | Bare en endringsordre som er sendt, endrer fristen | 24-13, 24-14b | `fristen` | H7, `Bevis3.lean` | N11, N12 |
+
+## Vedtak 2
+
+| Punkt | Regelen | Kilden | Definisjonen | Egenskapen | Fasiten |
+| --- | --- | --- | --- | --- | --- |
+| 8 | Et varsel gjelder én ting etter én bestemmelse | 8 A, 24-10g, VS-U134 | `Varsel`, `Punkt`, `Punkt.harGrunn` | `sammenfall_uten_varsler` | N8, F24, F25, F36, C5 |
+| 9 a | Totalentreprenøren sier i hvert krav hvilke varsler hver kravpost bygger på. Har saken et varsel, må de velge | 24-5, 24-6.1, 25-F10 | `maaVelge`, `varsleneKanStemme`. **R:** Modellen krever ikke valget etter 33.6.1, 33.6.2 og 34.1.3 | – | N1, N8, F71 |
+| 9 b | Kravet er selv varselet når det ikke er varslet før | 24-6.1, VS-U105 | `Sted.brev`, `Varsel` | H11 | N1 d, F74 |
+| 9 c | Varslene kan stå i samme brev som påberopelsen, som ikke selv er varselet etter 33.4 eller 34.1.2 | 25-F9, VS-U123, VS-U93 punkt 2 | `Innhold`, `gyldig` | – | F36, N8 |
+| 10 a | Varselet kan stå i et dokument, et brev eller et tidligere krav, også i en annen sak | 33 A, 24-6.3 | `Sted` | H11 | N1, N6, N7, N22 |
+| 10 b | Trekket av påberopelsen vises med datoen, og varselet kan brukes igjen | 24-6.3 | `Kjerne.varslet` tømmes ikke. Visningen er ikke i modellen | – | N7 |
+| 10 c | Et varsel fra før saken ble avsluttet, holder den ikke åpen | OV-U147 | `avsluttet`, `Kjerne.varsletSiden` | – | C9 c |
+| 11 | Byttet i et kort brev endrer ikke utfallet, og svaret gjelder det gamle varselet til byggherren svarer på nytt | 15 A, MM-U63 | `byttVarsel`, `Handling.viserTil`. Rettingen av datoen på et dokument er den samme handlingen | H10, `sammenfall_uten_varsler` | N6, N25, N27, C2, C7, F71 |
+| 12 a | Innsigelsen er en del av svaret, og et nytt svar erstatter hele det forrige | 39 A, 36 B | `Svar`, `Spor.etterBh` | H2, H5 | N5, N6, N16, F32, F35 |
+| 12 b | Svaret kan ikke sendes før byggherren har tatt stilling til hvert varsel | 39 A | Ikke i modellen. Der betyr et svar som ikke nevner varselet, at byggherren ikke har en innsigelse. Kontrollen er i skjemaet | – | F28, N21 |
+| 12 c | Forholdet, vederlaget og fristen har hvert sitt svar | 31, KA-U88 punkt 6 | `Innhold`, `virkning` | H4 | F31, N19 |
+| 12 d | Innsigelsen frafalles i et nytt svar eller i en endringsordre | 30, R4, 24-19.2 | `Spor.etterBh`, `medOrdre` | `ordren_uansett_svaret` | N5 d, N13 b, N17, N35, C6 |
+| 12 e | Et nytt svar må godtas, unntatt ved frafall av pålegget, godkjenning av forholdet, og godkjenning av hele kravet uten en annen innsigelse enn V8 | 21 B, KA-U88 punkt 11, OV-U115 punkt 25 | `Spor.fulltSamsvar`, `Forhold.avklart` | H6, H7 | N13 b, N16, N35 |
+| 12 f | Har totalentreprenøren godtatt et svar på det samme kravet, må det nye godtas også når det godkjenner alt | 21 B, 24-11, R17 | `Spor.harGodtatt`, `Spor.fulltSamsvar` | `oppgitt_krav_kommer_ikke_tilbake` | N37 |
+| 12 g | Totalentreprenøren godtar hele det siste svaret, med innsigelsen. Sammenfallet er det som gjelder når den fører fram | 30, 30 B | `Handling.godtar`, `Tilfeller.foerst` | H6, H8 | N18, C9 |
+| 12 h | Et svar på et eldre krav kan ikke godtas. Unntaket er det siste avslaget på forholdet | 40 A, KA-U92 | `handlingenKanSendes`, `forholdetKanSendes`, `fallerBort` | `Bevis3.lean` | N26, N18 b, C9 |
+| 12 i | Et krav er ubesvart til byggherren svarer på det | 6, 36 B, HF-U23 punkt 9 | `Spor.etterTe` | H3, `H3_til_svar` | N17, F24, N30 |
+| 13 | Brevet sier når innsigelsen først ble gitt | 23b, 38 A | `Brev.foerstGitt`. Hvilken dato brevet viser, er ikke i modellen | H1 | N5, N6, N16, N31, C6, C8 |
+| 14 | Byggherren kan mene at varselet mangler, og formfeilen står i begrunnelsen | 43, 24-10g, K4 | `Innsigelse`. Begrunnelsen er ikke i modellen | – | F73, F77, N21 |
+| 15 a | Svaret sier hva byggherren godkjenner hvis innsigelsen fører fram, og ellers | 45 A, OV-U89 punkt 8 | `Tilfeller`, `leddetKanSendes` | H8 | N6, N8, N9, F28 |
+| 15 b | Intet tall er bedre for totalentreprenøren enn det neste, eller enn kravet | R9, KA-U88 punkt 3 | `ikkeMer`, `leddetKanSendes`. Et beløp med fortegn (fradrag) er ikke i modellen, som regner med tall fra 0 | H8, `H8_tall` | N36 |
+| 15 c | Innsigelsen gjelder kravpostene som bygger på varselet, når byggherren ikke sier noe annet | 8 A, 33 A, Utkast 15 | `Kravpost`, `kanGjoeres` | – | N8, F28, C5 |
+| 15 d | Rekkefølgen er V5, V6 og V7, og V2, V4 og V3, med ett tall for hver innsigelse og ett til slutt | 45 A, 51 A, OV-U115 punkt 8, VS-U88 punkt 16 | `Tilfeller`. **R:** Modellen tillater også fire tall | H8 | N20, N28 a |
+| 15 e | Flere varsler etter samme bestemmelse kan få hver sin del av beløpet | 8 A, VS-U134 | `Svar`, `delmengder` | H8 | C5, F25 |
+| 15 f | V1 og V8 gir ikke egne beløp, og regningsarbeid besvares med oppgjørsformen | 24-3, 24-10f, R2 | `Oppgjoer.form`, `kanGjoeres` | – | N28 b, F36 |
+| 16 a | Byggherren svarer på varselet og kravet i det samme svaret, og bare på varselet når ikke noe som står, bygger på det | 47 B | `byggerPaa`, `Kjerne.varslet` | – | N17, N29, N30, C8 |
+| 16 b | Uten en innsigelse sier brevet ikke noe om varselet, og byggherren kan ikke svare bare på det, unntatt etter V7 | VS-U108–VS-U110 | **R:** Sperren mangler | – | N30 b, C8 |
+| 17 a | Påberopelsen sier når pålegget ble mottatt, eller når totalentreprenøren ble klar over forholdet | 35 A, R10 | `Paaberopelse` | H11 | F78 |
+| 17 b | Et varsel fra før denne dagen avvises ikke | 46 A | `datoeneKanStemme` har ingen slik kontroll | H11 | F37 a, C2 |
+| 17 c | Et varsel kan ikke være sendt en senere dag enn kravet som bygger på det | VS-U58, VS-U114 | `datoeneKanStemme`. **R:** Kontrollen går mot brevet, og ikke mot kravet ved et bytte | H11 | F37 b |
+| 17 d | Dagen de ble klar over utgiftene, er frivillig og ikke senere enn brevet | VS-U86 punkt 12a, VS-U107 | `datoeneKanStemme` | H11 | F37 c |
+| 18 | Den som mener at noe kom for sent, må si fra. Totalentreprenøren gjør det i et innlegg | 18b, 25-F5, punkt 5 i NS 8407 | Ikke i modellen. Løsningen avgjør ikke om noen sa fra i tide, og innlegget leses ikke | – | F33, N38 b |
+| 19 a | Beløpene står når pålegget frafalles | 48 A, 32 | `Kjerne.avklart` | `Bevis3.lean` | N39 |
+| 19 b | Påberopelsen kan trekkes også når forholdet er godkjent | 49 B | `forholdetKanSendes` | `paaberopelsen_kan_trekkes` | N40 a |
+| 19 c | En ny påberopelse etter et trekk besvares som i en ny sak | 49 B, OV-U144 punkt 5 | `Forhold.etterTe` | – | N40 c |
+
+## Tabellen over varslene
+
+| Rad | Varselet | Kilden | Definisjonen | Egenskapen | Fasiten |
+| --- | --- | --- | --- | --- | --- |
+| V1 | 32.2 | Punkt 32.2, 14.4, 14.6, 15.2, 21.4, 24.2.2 og 26.3, GR-U11, 35 A | `Punkt.p32_2`, `Grunn.erEndring`, `Innsigelse.tap` | H8 | F31, F78 |
+| V2 | 33.4 | Punkt 33.4, 16 B | `Punkt.p33_4`, `Innsigelse.tap` | H8 | N9, N20, N41 a |
+| V3 | 33.6.1 | Punkt 33.6.1, VS-U88 punkt 1 | `Punkt.p33_6_1`, `kanGjoeres` | H8 | N9, N20 |
+| V4 | 33.6.2 | Punkt 33.6.2, VS-U88 punkt 3–9, VS-U140 | `Punkt.p33_6_2`, `Forespoersel` | `Bevis3.lean` | N10, N33, F35 |
+| V5 | 34.1.2 | Punkt 34.1.2, OV-U89 punkt 13 | `Punkt.p34_1_2`, `kanGjoeres` | H8 | N8, N32, N28 |
+| V6 | 34.1.3 | Punkt 34.1.3, 11 A, OV-U89 punkt 8 | `Punkt.p34_1_3`, `Oppgjoer.utenPaaloepte` | H8 | N8, F25, F74 |
+| V7 | 34.3.3 | Punkt 34.3.3, VS-U134 | `Punkt.p34_3_3`, `kanGjoeres` | H8 | F24, F28, C5 |
+| V8 | 34.4 | Punkt 34.4, 24-3, 24-10f | `Punkt.p34_4`. Merknaden er ikke i modellen, for den endrer ikke utfallet | – | F36, N28 b |
+| V4 og V3 a | Dagene i svaret på forespørselen er vernet, også i et senere krav som viser til det, men ikke nye dager | Punkt 33.6.2 fjerde ledd, R12 | `vern`, `leddetKanSendes` | `vernet_oppstaar`, `vernet_varer`, `vernet_sperrer`, `vernet_foelger_dagene` | C3, C4, N41 b |
+| V4 og V3 b | Vernet gjelder ikke når de krevde dager før forespørselen | VS-U88 punkt 6 | **R:** Unntaket mangler | – | N23 b, F35 |
+| V4 og V3 c | At begrunnelsen ikke er et svar, vises uten en følge | VS-U95 | Ikke i modellen. Standpunktet endrer ikke utfallet | – | F70 |
+| Forespørselen i V4 | En forespørsel i et dokument kan vises til, men sperrer ikke innsigelsen etter 33.6.1 | 38 A, Utkast 15 | `Forespoersel` leser bare brev | H1 | N23, C3 |
+| V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `kanGjoeres` | – | N32 |
+| V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | **R:** Henger sammen med 16 b | – | C8, N38 |
+| Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
+| Andre meldinger | Sendes som innlegg og leses ikke | 34 A | Ikke i modellen. Ingen regel leser dem | – | F63 |
+
+## Regler i vedtak som blir stående, og som teksten viser til
+
+| Regelen | Vedtaket | Definisjonen |
+| --- | --- | --- |
+| Om fremdriften ble hindret, står mellom V4 og V3 | VS-U88 punkt 16 og 17 | `Innsigelse.ikkeHindret` |
+| Høyst én forespørsel fra løsningen, og ingen etter begrunnelsen | VS-U88, beslutningsdelen | `Forespoersel` |
+| Frafallet av pålegget står alene i svaret, og bare når pålegget er byggherrens eget | GR-U41 punkt 1 og 2 | `svaretOmForholdetKanSendes`, `Grunn.kanFrafalles` |
+| Sammenfallet er betinget til forholdet er avklart | KA-U88 punkt 12 | `Kjerne.avklart` |
+| Det avviste når et avslag er godtatt eller påberopelsen er trukket | OV-U144, OV-U146 | `fallerBort`, `Forhold.etterBh` |
