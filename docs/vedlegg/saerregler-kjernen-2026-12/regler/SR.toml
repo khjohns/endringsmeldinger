@@ -112,11 +112,13 @@ dekker = ["M:S27", "M:S28", "M:S57", "K:server/saker.ts:105:KOMMANDO_ID_BRUKT"]
 
 [[regel]]
 id = "SR-09"
-regel = "Summen som avgjør om innholdet er det samme, er uavhengig av rekkefølgen på feltene. For en ny sak omfatter den også saks-ID-en og varselet, og for en endringsordre versjonene av sakene."
+regel = "Summen som avgjør om innholdet er det samme, er uavhengig av rekkefølgen på feltene, men ikke av rekkefølgen i en liste. Den omfatter hvilken type handling det er, saken, versjonen avsenderen så, og hele kommandoen. For en ny sak omfatter den også saks-ID-en og varselet, og for en endringsordre versjonene av sakene."
 sted = [
   "server/sjekksum.ts:sjekksum",
   "server/saker.ts:opprettMedPaaberopelse",
   "server/saker.ts:utstedEndringsordren",
+  "server/sjekksum.ts:kanonisk",
+  "server/saker.ts:sendKommando",
 ]
 belegg = ["KT-U5"]
 tester = []
@@ -125,6 +127,7 @@ endring = ""
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H157"
 tema = []
 dekker = ["M:S9", "M:S58", "M:S65"]
 
@@ -246,26 +249,34 @@ dekker = ["M:S232", "M:S233"]
 
 [[regel]]
 id = "SR-18"
-regel = "Er kontrakten inaktiv, avvises alle brev unntatt innlegg, og meldingen sier at et varsel med frist må sendes på en annen avtalt måte. Leserollen og vedleggene til en ny sak kan heller ikke endres."
+regel = "Er kontrakten inaktiv, avvises alle brev unntatt innlegg, og meldingen sier at et varsel med frist må sendes på en annen avtalt måte. Leserollen og vedleggene til en ny sak kan heller ikke endres. Et nytt forsøk på et brev som ble lagret mens kontrakten var aktiv, får likevel den første kvitteringen, og et innlegg kan ha vedlegg."
 sted = [
   "server/inngang.ts:kontraktInaktiv",
   "server/kommandoer.ts:KontraktInaktiv",
   "server/prosjekter.ts:begrensMedlem",
 ]
 belegg = ["DL-U17 punkt 10"]
-tester = []
+tester = [
+  "server/tester/kontraktsstatus.test.ts: et gjentak av et brev som ble sendt før kontrakten ble inaktiv, får kvitteringen (#418)",
+  "server/tester/kontraktsstatus.test.ts: et vedlegg til en ny sak avvises, og innlegget kan ha vedlegg (DL-U17 punkt 10, MM-U47 E7)",
+]
 utfall = "med videre"
 endring = ""
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H146"
 tema = []
 dekker = ["M:S3233f", "K:server/inngang.ts:21:KONTRAKT_INAKTIV"]
 
 [[regel]]
 id = "SR-19"
-regel = "Har ikke saken et leveringsmål i Catenda når brevet sendes, avvises brevet, og ingenting lagres."
-sted = ["server/kommandoer.ts:oversett", "server/lager.ts:lesLeveringsmaal"]
+regel = "Har ikke saken et leveringsmål i Catenda når brevet sendes, avvises brevet, og ingenting lagres. Leveringsmålet prøves før saksversjonen, så avsenderen får den feilen også når saken er endret i mellomtiden."
+sted = [
+  "server/kommandoer.ts:oversett",
+  "server/lager.ts:lesLeveringsmaal",
+  "server/kommandoer.ts:skrivHendelse",
+]
 belegg = ["DL-U17 punkt 9"]
 tester = ["server/tester/skive.test.ts"]
 utfall = "med videre"
@@ -273,6 +284,7 @@ endring = ""
 grunn = "Verken feilkode eller feilinnføring i denne delen."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H158"
 tema = []
 dekker = []
 
@@ -676,8 +688,8 @@ dekker = []
 
 [[regel]]
 id = "SR-48"
-regel = "Promillen av beløpet rundes til nærmeste øre, og et halvt øre rundes opp."
-sted = ["server/kontraktsfrister.ts:promilleAv"]
+regel = "Promillen av beløpet rundes til nærmeste øre, og et halvt øre rundes opp. Promillen brukes med høyst fire desimaler. Avrundingen skjer før beløpet sammenliknes med minstebeløpet."
+sted = ["server/kontraktsfrister.ts:promilleAv", "server/kontraktsfrister.ts:regnSats"]
 belegg = []
 tester = ["server/tester/kontraktsfrister.test.ts"]
 utfall = "med videre"
@@ -685,6 +697,7 @@ endring = ""
 grunn = "Teknisk regel. Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H27"
 tema = ["fristberegning"]
 dekker = []
 
@@ -746,8 +759,8 @@ dekker = ["M:S118"]
 
 [[regel]]
 id = "SR-53"
-regel = "Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien i svaret. Et spor som ikke besvares, teller med totalentreprenørens krav, men bare når brevet godkjenner forholdet."
-sted = ["server/fullmakt.ts:fullmaktsverdi"]
+regel = "Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien i svaret. Et spor som ikke besvares, teller med totalentreprenørens krav, men bare når brevet godkjenner forholdet. Kravet teller da fullt ut, også når byggherren har svart på det i et tidligere brev."
+sted = ["server/fullmakt.ts:fullmaktsverdi", "server/fullmakt.ts:kravverdi"]
 belegg = ["GFK-U29 punkt 2", "GFK-U40", "GFK-U41"]
 tester = [
   "server/tester/fullmakt.test.ts: godkjent forhold uten svar på kravsporene; svar bare på vederlag tar ikke med fristkravet",
@@ -757,6 +770,7 @@ endring = ""
 grunn = "Feil i dag: Et ubesvart krav uten fast beløp regnes som 0 kr når brevet bare godkjenner forholdet (SV-59). Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 1, 179"
 tema = ["fullmakt", "godkjenning"]
 dekker = []
 
@@ -790,9 +804,9 @@ dekker = []
 
 [[regel]]
 id = "SR-56"
-regel = "Hovedstandpunktet og det subsidiære summeres hver for seg over vederlaget og fristen, og det høyeste gjelder. De legges ikke sammen."
+regel = "Hovedstandpunktet og det subsidiære summeres hver for seg over vederlaget og fristen i hele brevet, og det høyeste gjelder. De legges ikke sammen. Har en del av svaret ikke noe subsidiært tall, teller hovedstandpunktet for den i begge summene. Et tilfelle mellom det første og det siste regnes ikke med."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
-belegg = ["GFK-U29 punkt 1", "GFK-U29 punkt 3"]
+belegg = ["GFK-U29 punkt 1", "GFK-U29 punkt 3", "GFK-U29 punkt 1 og 3", "GFK-U4"]
 tester = [
   "server/tester/fullmakt.test.ts: hovedstandpunktet og det subsidiære legges ikke sammen; det største gjelder",
 ]
@@ -801,20 +815,22 @@ endring = ""
 grunn = "GFK-06 24.09 er samlet i GFK-U29. De to merknadene i SV-59 står i radene om kravet som ikke er besvart, og kravet som er trukket."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 3, H171. Samtale 4, H07"
 tema = ["fullmakt"]
 dekker = ["R:SV-59"]
 
 [[regel]]
 id = "SR-57"
-regel = "Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest."
+regel = "Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises hovedstandpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
-belegg = ["GFK-U29 punkt 9", "GFK-U29 designdelen"]
+belegg = ["GFK-U29 punkt 9", "GFK-U29 designdelen", "GFK-U4"]
 tester = []
 utfall = "med videre"
 endring = ""
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 3, H172"
 tema = ["fullmakt"]
 dekker = ["M:S119", "M:S120"]
 
@@ -850,15 +866,16 @@ dekker = ["M:S109"]
 
 [[regel]]
 id = "SR-60"
-regel = "Dager for en frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller har ukjent dato, kan ikke verdsettes. 0 dager har alltid verdien 0 kr."
+regel = "Dager for en frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller har ukjent dato, kan ikke verdsettes. Gjelder flere av grunnene, vises den første i denne rekkefølgen. 0 dager har alltid verdien 0 kr. En frist som ikke kan verdsettes, vises uten hverdager, sats og verdi, også når noen av dem er kjent, og med grunnen."
 sted = ["server/fullmakt.ts:fristverdi"]
-belegg = ["GFK-U29 punkt 9", "VS-U88", "MM-U43 punkt 1"]
+belegg = ["GFK-U29 punkt 9", "VS-U88", "MM-U43 punkt 1", "GFK-U3", "GFK-U20", "KA-U79"]
 tester = []
 utfall = "med videre"
 endring = ""
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 3, H175. Samtale 4, H13"
 tema = ["fullmakt", "fristberegning"]
 dekker = ["M:S111"]
 
@@ -890,15 +907,16 @@ dekker = ["R:SV-08"]
 
 [[regel]]
 id = "SR-63"
-regel = "Godkjenner byggherren regningsarbeid eller justerte enhetspriser, har kravposten verdien 0 kr for fullmakten, fordi svaret ikke har noe beløp."
+regel = "Godkjenner byggherren regningsarbeid eller justerte enhetspriser, har kravposten verdien 0 kr for fullmakten, fordi svaret ikke har noe beløp. Det samme gjelder en kravpost der byggherren ikke godtar tilbudet. De andre kravpostene i brevet teller som før."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
-belegg = ["GFK-U36", "VS-U148"]
-tester = []
+belegg = ["GFK-U36", "VS-U148", "KA-U72", "OV-U73"]
+tester = ["server/tester/fullmakt.test.ts linje 335–341"]
 utfall = "med videre"
-endring = "Byggherren oppgir et anslag over 0 kr for hver slik kravpost, som godkjenneren ser og bekrefter, og som ikke vises for totalentreprenøren. Uten anslag må godkjenneren ha ubegrenset fullmakt (GFK-U36). Krever byggherren tilbud, eller godtas oppgjørsformen bare subsidiært, gjelder det ikke."
-grunn = "Feil i dag: Verdien blir 0 kr og ikke ukjent (SV-51). Verken feilkode eller feilinnføring."
+endring = "Byggherren oppgir et anslag over 0 kr for hver slik kravpost, som godkjenneren ser og bekrefter, og som ikke vises for totalentreprenøren. Uten anslag må godkjenneren ha ubegrenset fullmakt (GFK-U36). Det gjelder også når byggherren ikke godtar tilbudet og selv mener enhetspriser eller regningsarbeid. Krever byggherren tilbud, eller godtas oppgjørsformen bare subsidiært, gjelder det ikke."
+grunn = "Feil i dag: Verdien blir 0 kr og ikke ukjent (SV-51)."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 3, H189"
 tema = ["fullmakt", "godkjenning"]
 dekker = []
 
@@ -936,13 +954,14 @@ dekker = []
 id = "SR-66"
 regel = "Byggherrens saksbehandler lager en pakke med svarene i ett brev, brevteksten og verdien, og velger godkjenneren. Godkjenneren er en annen enn saksbehandleren og er medlem av prosjektet uten leserolle."
 sted = ["server/godkjenning.ts:lagPakke", "database/objekter/koe_api.lag_godkjenningspakke.sql"]
-belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 3"]
+belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 3", "GFK-U34 punkt 1–4"]
 tester = ["server/tester/godkjenning.test.ts"]
 utfall = "med videre"
-endring = "Ny inngang for pakken (#818). Godkjenneren må være i et kontraktsteam på byggherrens side (GFK-U34 punkt 3). Totalentreprenøren skal også kunne velge en godkjenner for brevene sine (GFK-U47)."
-grunn = "Feil i dag: Verken serveren eller basen prøver at den valgte godkjenneren er i byggherrens team. Ingen inngang lager pakken, så byggherrens svar og endringsordrer sendes av én person (GFK-U34 punkt 1, EO-U49 punkt 3). Verken feilkode eller feilinnføring."
+endring = "Alle svar og endringsordrer fra byggherren går til en godkjenner, også et avslag og et svar med ukjent verdi. En saksbehandler med ubegrenset fullmakt kan heller ikke sende alene. Ny inngang for pakken (#818). Godkjenneren må være i et kontraktsteam på byggherrens side (GFK-U34 punkt 3). Totalentreprenøren skal også kunne velge en godkjenner for brevene sine (GFK-U47)."
+grunn = "Feil i dag: Verken serveren eller basen prøver at den valgte godkjenneren er i byggherrens team. Ingen inngang lager pakken, så byggherrens svar og endringsordrer sendes uten godkjenning."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 3, H207"
 tema = ["godkjenning", "fullmakt"]
 dekker = []
 
@@ -976,7 +995,7 @@ dekker = []
 
 [[regel]]
 id = "SR-69"
-regel = "Godkjenneren kan godkjenne eller returnere pakken, med en begrunnelse på høyst 4000 tegn. Bare teamet som laget pakken, kan trekke den."
+regel = "Godkjenneren kan godkjenne eller returnere pakken, med en begrunnelse på høyst 4000 tegn. Begrunnelsen er frivillig, og en tom begrunnelse lagres som ingen begrunnelse. Bare teamet som laget pakken, kan trekke den."
 sted = ["server/godkjenner.ts:registrer", "server/godkjenning.ts:registrerHandling"]
 belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 4"]
 tester = []
@@ -985,6 +1004,7 @@ endring = "Godkjenneren skal bekrefte at de har fullmakt til verdien, og uten be
 grunn = "Lengden på begrunnelsen er en teknisk regel. Godkjenningen sender ikke brevet ennå (GFK-U7, #818)."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 3, H204"
 tema = ["godkjenning", "fullmakt"]
 dekker = ["K:server/godkjenner.ts:161:PAKKE_VENTER_IKKE"]
 
@@ -1016,15 +1036,16 @@ dekker = []
 
 [[regel]]
 id = "SR-72"
-regel = "Sender godkjenneren den samme handlingen på nytt, også samtidig, får de svar om at den er lagret. En annen handling enn den lagrede får svar om at pakken er lukket."
+regel = "Sender godkjenneren den samme handlingen på nytt med den samme begrunnelsen, også samtidig, får de svar om at den er lagret. En annen handling eller begrunnelse enn den lagrede får svar om at pakken er lukket."
 sted = ["server/godkjenner.ts:registrer"]
-belegg = ["KT-U5"]
+belegg = ["KT-U5", "#3389"]
 tester = []
 utfall = "med videre"
 endring = ""
-grunn = ""
+grunn = "Teknisk regel."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 3, H203"
 tema = ["godkjenning"]
 dekker = ["M:S239", "M:S240", "M:S241", "K:server/godkjenner.ts:149:UTFALL_USIKKERT"]
 
@@ -1654,7 +1675,7 @@ dekker = ["M:S3282f"]
 
 [[regel]]
 id = "SR-115"
-regel = "Er den siste lista over teamene eldre enn 72 timer, vises ingenting, og ingenting kan sendes. Meldingen ber parten varsle på en annen måte når det haster."
+regel = "Er den siste lista over teamene 72 timer gammel eller eldre, eller er den aldri hentet, vises ingenting, og ingenting kan sendes. Meldingen ber parten varsle på en annen måte når det haster."
 sted = ["server/teamliste.ts:teamtilhoerighet"]
 belegg = ["DL-U21 punkt 2"]
 tester = []
@@ -1663,6 +1684,7 @@ endring = ""
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H140"
 tema = []
 dekker = ["M:S3282a", "K:server/autorisasjon.ts:430:CONTRACT_ACCESS_UNAVAILABLE"]
 
@@ -1902,7 +1924,7 @@ dekker = ["K:server/vedlegg.ts:316:VEDLEGG_BUNDET"]
 
 [[regel]]
 id = "SR-132"
-regel = "En fil kan være på høyst 15 MB og må ikke være tom, og den må ha et filnavn. Et filnavn som er tomt etter rensing, over 200 tegn eller har tegn brevet ikke kan vise, avvises."
+regel = "En fil kan være på høyst 15 MB og må ikke være tom, og den må ha et filnavn. Et filnavn som er tomt etter rensing, over 200 tegn eller har tegn brevet ikke kan vise, avvises. Rensingen tar bort stien, usynlige tegn og mellomrom for mye, og bytter andre tegn med understrek. Det må være minst én bokstav eller ett tall igjen. Det rensede navnet er det som står i brevet."
 sted = ["server/vedlegg.ts:lesFil", "server/vedlegg.ts:kontrollertFil", "server/vedlegg.ts:rensetFilnavn"]
 belegg = []
 tester = []
@@ -1911,6 +1933,7 @@ endring = ""
 grunn = "Teknisk regel"
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, M112"
 tema = []
 dekker = [
   "K:server/vedlegg.ts:70:MANGLER_FILNAVN",
@@ -1922,7 +1945,7 @@ dekker = [
 
 [[regel]]
 id = "SR-133"
-regel = "Programmer og skript kan ikke lastes opp, og innholdet i en PDF, et bilde, et Office-dokument eller en zip-fil må stemme med filtypen i navnet."
+regel = "Programmer og skript kan ikke lastes opp, og innholdet i en PDF, et bilde, et Office-dokument eller en zip-fil må stemme med filtypen i navnet. En filtype løsningen ikke kjenner, godtas når innholdet ikke er et program."
 sted = ["server/vedlegg.ts:innholdsfeil"]
 belegg = []
 tester = []
@@ -1931,6 +1954,7 @@ endring = ""
 grunn = "Teknisk regel"
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, M113"
 tema = []
 dekker = ["K:server/vedlegg.ts:186:UGYLDIG_INNHOLD"]
 
@@ -1978,15 +2002,19 @@ dekker = []
 
 [[regel]]
 id = "SR-137"
-regel = "En topic fra byggherren gir ingen sak, og topicen får en kommentar om hvorfor. Er forfatteren ukjent, uten entydig side, eller er det integrasjonen, blir den liggende uten sak."
+regel = "En topic fra byggherren gir ingen sak, og topicen får en kommentar om hvorfor. Er forfatteren ukjent, uten entydig side, eller er det integrasjonen, blir den liggende uten sak. Typen og siden prøves før tittelen, så en topic fra byggherren får den kommentaren også når tittelen ikke kan vises."
 sted = ["server/hendelser.ts:behandle"]
 belegg = ["KT-U12 beslutningsdelen", "DL-U4"]
-tester = ["server/tester/hendelser.test.ts"]
+tester = [
+  "server/tester/hendelser.test.ts",
+  "server/tester/hendelser.test.ts: #1138: en topic fra BH med tegn i tittelen gir topic_fra_bh, så siden avgjøres før tittelen",
+]
 utfall = "med videre"
 endring = ""
 grunn = "Verken feilkode eller feilinnføring i denne delen."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, M120"
 tema = []
 dekker = []
 
@@ -2006,7 +2034,7 @@ dekker = []
 
 [[regel]]
 id = "SR-139"
-regel = "Har tittelen på topicen tegn brevet ikke kan vise, opprettes ikke saken, og kommentaren nevner tegnene. Rettes tittelen, prøves opprettelsen på nytt. Andre endringer av en topic behandles ikke."
+regel = "Har tittelen på topicen tegn brevet ikke kan vise, opprettes ikke saken, og kommentaren nevner tegnene. Rettes tittelen, prøves opprettelsen på nytt. Andre endringer av en topic behandles ikke. Hvert tegn nevnes med navnet eller tegnet og kodepunktet, høyst ti av dem, og så hvor mange andre det er."
 sted = ["server/hendelser.ts:behandle", "server/hendelser.ts:tegnITittelen"]
 belegg = []
 tester = ["server/tester/hendelser.test.ts"]
@@ -2015,6 +2043,7 @@ endring = ""
 grunn = "Teknisk regel (#1138). Verken feilkode eller feilinnføring i denne delen."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, M121"
 tema = []
 dekker = []
 
@@ -2292,8 +2321,11 @@ dekker = ["M:S3246e"]
 
 [[regel]]
 id = "SR-158"
-regel = "Forslaget til kontraktsforkortelse er forbokstavene i prosjektnavnet, høyst tre, og det første ledige nummeret. Det er aldri lik en dokumentkode i kontrakten, og en dokumentkode får en bokstav til."
-sted = ["server/kontraktsforkortelse.ts:foreslaattForkortelse"]
+regel = "Forslaget til kontraktsforkortelse er forbokstavene i prosjektnavnet, høyst tre, og det første ledige nummeret fra 1. Småord som «og», «på» og «ny» hoppes over, Æ blir AE og Ø blir O, og andre aksenter fjernes. Har navnet bare ett ord, brukes de to første bokstavene. Forslaget begynner aldri med en dokumentkode i kontrakten. Gjør det det, får det en bokstav til. Gir ikke navnet noen bokstaver, er det ikke noe forslag."
+sted = [
+  "server/kontraktsforkortelse.ts:foreslaattForkortelse",
+  "server/kontraktsforkortelse.ts:bokstavene",
+]
 belegg = []
 tester = []
 utfall = "med videre"
@@ -2301,6 +2333,7 @@ endring = ""
 grunn = "Teknisk regel for forslaget (BF-54 U-7)."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H164"
 tema = []
 dekker = ["M:S3247m"]
 
@@ -2644,6 +2677,291 @@ dekning = "utenfor kjernen"
 mangler = ""
 tema = []
 dekker = ["R:SV-69"]
+
+[[regel]]
+id = "SR-183"
+regel = "Godkjenningen, med hvem og når, er den elektroniske underskriften. Både saksbehandleren og godkjenneren underskriver brevet, og godkjenneren står som avsender i journalen."
+sted = []
+belegg = ["GFK-U34 punkt 5 og 6"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H209"
+tema = ["godkjenning"]
+dekker = []
+
+[[regel]]
+id = "SR-184"
+regel = "Byggherrens innlegg og svar på et varsel om forsering går ikke til godkjenning."
+sted = []
+belegg = ["GFK-U34 punkt 2", "GFK-U33", "FO-U10 punkt 11"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H210"
+tema = ["godkjenning", "forsering"]
+dekker = []
+
+[[regel]]
+id = "SR-185"
+regel = "Verdien av en endringsordre for fullmakten er summen av postene, også dem som ikke svarer på et krav. En post som gjelder flere saker, telles én gang."
+sted = []
+belegg = ["EO-U49, «Fullmakt og verdi»", "EO-U17", "EO-U42"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H211"
+tema = ["fullmakt", "flere saker"]
+dekker = []
+
+[[regel]]
+id = "SR-186"
+regel = "I verdien fullmakten regnes av, teller et avslag og et fradrag i en endringsordre 0 kr. En post som erstatter en bestridt post, teller med hele beløpet, ikke bare tillegget. I rapporten trekkes fradraget fra summen."
+sted = []
+belegg = ["GFK-U37", "GFK-U38", "EO-U49, «Fullmakt og verdi»"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H212"
+tema = ["fullmakt", "negative beløp", "bestridelse"]
+dekker = []
+
+[[regel]]
+id = "SR-187"
+regel = "Er et krav varslet, men ikke sendt, må godkjenneren av en endringsordre ha ubegrenset fullmakt bare når endringsordren selv er svaret på forholdet, eller sendes sammen med det. Et trukket krav teller 0 kr."
+sted = []
+belegg = ["EO-U49, «Fullmakt og verdi»", "GFK-U34 E2"]
+tester = []
+utfall = "med videre"
+endring = "Endringsordren fra løsningen er nå svaret på forholdet når det er ubesvart eller avslått (OV-U150, FO-44), så regelen gjelder oftere."
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H213"
+tema = ["fullmakt", "flere saker"]
+dekker = []
+
+[[regel]]
+id = "SR-188"
+regel = "Svarer ikke en endringsordre på papir på et krav, regnes fullmakten av totalentreprenørens krav. Er kravet uten beløp, må godkjenneren ha ubegrenset fullmakt. Sier den ikke noe om fristen, står dagene byggherren alt har godkjent i saken."
+sted = []
+belegg = ["EO-U49 punkt 71 og «Fullmakt og verdi»", "EO-U45"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H214"
+tema = ["fullmakt", "papirordre"]
+dekker = []
+
+[[regel]]
+id = "SR-189"
+regel = "For hver post i en endringsordre på enhetspriser eller regningsarbeid uten samlet beløp oppgir byggherren et anslag over 0 kr, og fullmakten regnes av det. Et fradrag trenger ikke anslag. Uten anslag må godkjenneren ha ubegrenset fullmakt."
+sted = []
+belegg = ["EO-U49, «Fullmakt og verdi»", "GFK-U35", "GFK-U37", "GFK-U38"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H215"
+tema = ["fullmakt", "negative beløp"]
+dekker = []
+
+[[regel]]
+id = "SR-190"
+regel = "Gir byggherren et overslag i endringsordren, er det anslaget for fullmakten. Ellers står ikke anslaget i brevet og vises ikke for totalentreprenøren. Det godkjente anslaget lagres med godkjenningen, og endres anslaget, må brevet godkjennes på nytt."
+sted = []
+belegg = ["EO-U49, «Fullmakt og verdi»", "GFK-U35"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H216"
+tema = ["godkjenning", "fullmakt"]
+dekker = []
+
+[[regel]]
+id = "SR-191"
+regel = "Endres teksten i et brev som venter på godkjenning, går det tilbake til saksbehandleren. Er bare nummeret endret, godkjenner godkjenneren det på nytt. Er bare verdien av et svar i KOE-saken endret, blir brevet hos godkjenneren, som bekrefter det nye beløpet."
+sted = []
+belegg = ["GFK-U40", "GFK-U43"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H219"
+tema = ["godkjenning", "fullmakt"]
+dekker = []
+
+[[regel]]
+id = "SR-192"
+regel = "Endres verdien av en endringsordre som venter på godkjenning, eller en av postene i den, går den tilbake til saksbehandleren. Det gjelder også når den sendes sammen med svaret på forholdet. Innlegg og dokumenter i sakene stopper den ikke."
+sted = []
+belegg = ["GFK-U43", "EO-U49, «Når saken inngår»"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H220"
+tema = ["godkjenning", "fullmakt", "flere saker"]
+dekker = []
+
+[[regel]]
+id = "SR-193"
+regel = "Sendes svaret på forholdet og endringsordren samtidig, godkjennes de samlet. Avvises godkjenningen, sendes ingen av dem."
+sted = []
+belegg = ["EO-U49, «Fullmakt og verdi»", "EO-U25"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H221"
+tema = ["godkjenning", "flere saker"]
+dekker = []
+
+[[regel]]
+id = "SR-194"
+regel = "Løsningen sender e-post til godkjenneren når et brev er lagt fram, og til saksbehandleren når det er returnert, stoppet eller sendt. E-posten har koden på saken, prosjektet, navnet på den andre og en lenke, men ikke tittelen, beløp eller innhold. En påminnelse sendes bare når noen velger det."
+sted = []
+belegg = ["GFK-U39", "GFK-U42", "GFK-U46"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H222"
+tema = ["godkjenning"]
+dekker = []
+
+[[regel]]
+id = "SR-195"
+regel = "Totalentreprenøren kan for hvert brev velge en godkjenner. Det er et annet medlem på totalentreprenørens side, som bekrefter fullmakten uten beløp."
+sted = []
+belegg = ["GFK-U45", "GFK-U47"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H223"
+tema = ["godkjenning", "fullmakt"]
+dekker = []
+
+[[regel]]
+id = "SR-196"
+regel = "Totalentreprenøren kan velge godkjenning også for innlegg, varsler om forsering og brev som starter en ny sak. Brevet som sendes sammen med en registrering, kan ikke legges fram for seg."
+sted = []
+belegg = ["GFK-U47", "LV-U120"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "LV-U120 er ikke prøvd mot OV-U150. Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H224"
+tema = ["godkjenning"]
+dekker = []
+
+[[regel]]
+id = "SR-197"
+regel = "Et brev fra totalentreprenøren som venter på godkjenning, går tilbake når teksten endres, byggherren svarer på nytt på det brevet gjelder, eller en endringsordre stenger saken. Godkjennes det, sendes det med det samme og har datoen det sendes."
+sted = []
+belegg = ["GFK-U47"]
+tester = []
+utfall = "med videre"
+endring = "Det samme må gjelde når saken avsluttes mens brevet venter (VS-U146 punkt 20)."
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 3, H225"
+tema = ["godkjenning"]
+dekker = []
+
+[[regel]]
+id = "SR-198"
+regel = "Svarer brevet på et spor uten et gjeldende krav, eller mangler svaret dagene for en frist i det første laget, regner løsningen ingen verdi for fullmakten. Det er en feil, og ikke 0 kr eller en ukjent verdi."
+sted = ["server/fullmakt.ts:fullmaktsverdi"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel. Svarene skal være kontrollert av kjernen før verdien regnes."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 4, H05, H14"
+tema = ["fullmakt"]
+dekker = []
+
+[[regel]]
+id = "SR-199"
+regel = "Serveren lager ingen godkjenningspakke før den kan kontrollere teamet og fullmakten til godkjenneren. Prosedyren og funksjonen finnes, men ingen inngang bruker dem, og en test feiler hvis noen gjør det."
+sted = ["server/godkjenning.ts:lagPakke"]
+belegg = ["GFK-U34 punkt 3", "GFK-U34 punkt 4"]
+tester = ["server/tester/godkjenning.test.ts: ingen kode i serveren lager en godkjenningspakke"]
+utfall = "med videre"
+endring = "Regelen gjelder til kontrollen er bygget (#818). Byttet av kjerne må ikke åpne en vei til pakken før det."
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 4, H125"
+tema = ["godkjenning", "fullmakt"]
+dekker = []
+
+[[regel]]
+id = "SR-200"
+regel = "Svaret på en ny sak viser til hendelsen med påberopelsen, men oppgir siste versjon av saken: 2, eller 3 når et tidligere varsel er lagt til i samme handling. Versjonen kan brukes i neste kommando."
+sted = ["server/saker.ts:opprettMedPaaberopelse"]
+belegg = ["KT-U11"]
+tester = []
+utfall = "med videre"
+endring = "Legges dokumentet med varselet inn i en annen rekkefølge i det nye formatet, må versjonen i svaret følge med (SR-23)."
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 4, H153"
+tema = []
+dekker = []
+
+[[regel]]
+id = "SR-201"
+regel = "Er ikke annet avtalt, er dagmulkten per hverdag 1 promille av kontraktssummen for en overtakelsesfrist, og minst 3 000 kr. For en dagmulktbelagt delfrist er den 1 promille av verdien av delen, og minst 1 500 kr. Er ingen sats registrert for fristtypen, er dagmulkten likevel ukjent. Løsningen bruker ikke standardsatsen av seg selv."
+sted = ["server/kontraktsfrister.ts:dagmulktsatser", "server/kontraktsfrister.ts:fristtabell"]
+belegg = ["GFK-U29", "GFK-U29 punkt 9", "NS 8407 punkt 40.3 a og b"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 1, 256"
+tema = []
+dekker = []
 
 [[ikke_regel]]
 grunn = "Migreringen av basen: rekkefølgen objektene legges inn i. Ikke noe løsningen avgjør for partene."

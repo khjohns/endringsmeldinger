@@ -1,0 +1,1325 @@
+samtale	codex	status	våre rader	merknad
+1	1	dekket	FH-01, FH-05, FT-51, FT-120	
+1	2	mangler	FH-136	Formatet tar bare imot én underkategori, så listegrenen nås ikke av et lagret krav.
+1	3	dekket	FH-111	
+1	4	dekket	FH-07, FH-35	
+1	5	delvis	FH-04, LF-88	Vi mangler at en lagret påberopelse uten datoen fortsatt leses.
+1	6	dekket	FH-08, FH-10, FH-11	Leddet etter bortfall faller med OV-U151, og den eldre påberopelsen med OV-U150.
+1	7	dekket	FH-09	
+1	8	dekket	FH-12	
+1	9	dekket	FH-10, FH-13	Faller med OV-U151.
+1	10	dekket	FH-14	Faller med OV-U150 punkt 1.
+1	11	dekket	FH-31	
+1	12	dekket	FH-24, FH-25, FH-26	
+1	13	dekket	FH-27, FH-28, FH-29	
+1	14	dekket	KO-92, KO-93	
+1	15	dekket	KO-95	
+1	16	dekket	FH-84, FH-86, KO-101	
+1	17	dekket	KO-85, KO-98, KO-99, KO-100	
+1	18	dekket	KO-97	
+1	19	dekket	FH-80	
+1	20	dekket	UT-24, UT-43	
+1	21	dekket	UT-58	
+1	22	dekket	UT-36, UT-37	
+1	23	delvis	FH-34, FH-42, SK-28	Vi mangler at feltet avvises når punkt 32.2 ikke gjelder, også når det er tomt.
+1	24	delvis	FH-36	Vi mangler innsigelsen et svar lagt til leses med. Leddet faller med OV-U150 punkt 1.
+1	25	dekket	FH-37, FH-38	
+1	26	dekket	FH-40	
+1	27	delvis	FH-117, FH-118	Vi mangler unntaket for en påberopelse som er lagt til. Det faller med OV-U150 punkt 1.
+1	28	dekket	FH-50, SK-121	
+1	29	delvis	FH-52	Vi mangler at sperren også gjelder når svaret er falt bort. Faller med VS-U146 punkt 19.
+1	30	dekket	KO-156, KO-158, LF-50, LF-51	Faller med OV-U150 punkt 7.
+1	31	dekket	FH-53	
+1	32	dekket	FH-51, KO-06	
+1	33	dekket	FH-44, TK-26	
+1	34	dekket	FH-45	
+1	35	dekket	FH-36, FH-45, FH-54	
+1	36	dekket	FH-47, FH-97	
+1	37	dekket	FH-48, FH-49, KO-10	
+1	38	dekket	FH-61, FH-62, KO-80	
+1	39	dekket	FH-65	Faller med OV-U151.
+1	40	dekket	FH-67	Faller med OV-U150 punkt 1.
+1	41	dekket	FH-63, FH-64, UT-91	
+1	42	dekket	SK-31, UT-46, UT-47	
+1	43	dekket	UT-55, FT-84	
+1	44	dekket	FH-96, UT-55, SK-162	
+1	45	dekket	FH-122, SK-49, TK-48	
+1	46	delvis	KO-159, KO-160, KO-161	Vi mangler at løsningen ikke kontrollerer om dokumentet faktisk er et svar på forholdet.
+1	47	dekket	FH-16, FH-17, FH-18	
+1	48	dekket	FH-19	
+1	49	dekket	FH-20, KO-18	Faller med OV-U151.
+1	50	dekket	UT-22, UT-31	
+1	51	dekket	UT-23	
+1	52	dekket	UT-23	
+1	53	dekket	UT-38	
+1	54	dekket	FT-70, SK-78	
+1	55	dekket	FT-71, SK-81, SK-82	
+1	56	dekket	KO-113, KO-114, KO-115	
+1	57	dekket	KO-117, KO-130, KO-132, KO-133	
+1	58	dekket	FT-69, KO-73	
+1	59	dekket	FT-67, UT-20	
+1	60	dekket	FT-69, SK-131	
+1	61	dekket	KO-75, KO-78, UT-128	
+1	62	dekket	UT-12	
+1	63	dekket	UT-11	
+1	64	dekket	UT-03	
+1	65	dekket	UT-04	
+1	66	dekket	UT-01, UT-02	
+1	67	dekket	UT-09, UT-10	
+1	68	dekket	UT-07	
+1	69	delvis	UT-12	Vi mangler følgen: en revisjon med eldre dato, lagt til sist, vekker ikke en frafalt innsigelse.
+1	70	dekket	TK-38, LF-97, FH-42, FT-48	Faller med VS-U146 punkt 12.
+1	71	delvis	FT-48, FT-37	Vi mangler at innsigelsen etter punkt 33.6.1 bare leses med for den samme kravversjonen.
+1	72	delvis	FT-48	Vi mangler at innsigelsen etter punkt 33.6.1 følger med, men ikke det gamle dagtallet.
+1	73	dekket	FT-15, FT-16	Leddet om dokumentet faller med OV-U150 punkt 1.
+1	74	delvis	FT-18, FT-17	Vi mangler at grensen også gjelder når den første forespørselen er falt bort.
+1	75	dekket	LF-53	
+1	76	dekket	FT-22	
+1	77	dekket	FT-26, SK-186	Faller med OV-U150 punkt 1.
+1	78	dekket	FT-25	Faller med OV-U150 punkt 1.
+1	79	delvis	FT-25	Vi mangler at vernet også faller bort for kravet som alt hadde svart på forespørselen.
+1	80	dekket	FT-44, SK-143	
+1	81	dekket	FT-44	Faller med VS-U154.
+1	82	dekket	FT-36	
+1	83	dekket	FT-27	
+1	84	dekket	FT-43	
+1	85	delvis	FT-43, SK-97	Vi mangler svaret lagt til på den første versjonen når en nyere finnes. Faller med OV-U150 punkt 1.
+1	86	dekket	FT-41, FT-42	
+1	87	dekket	FT-40, FT-41, TK-30	
+1	88	dekket	FT-52	
+1	89	mangler	FT-124	Bekreftet i foresporselen.test.ts linje 449. FH-39 gjelder bare svaret på forholdet.
+1	90	dekket	TK-87, TK-88, TK-89	
+1	91	dekket	TK-131, SK-54	
+1	92	dekket	FT-19, FT-20	
+1	93	dekket	FT-06	
+1	94	dekket	FT-12, FT-13	
+1	95	dekket	FT-11, FT-12	
+1	96	delvis	FT-10	Vi mangler tilfellet der fristen får nytt navn og det gamle navnet brukes i samme krav.
+1	97	delvis	FT-14	Vi mangler at de andre versjonene fortsatt holder på ID-ene. Faller med OV-U150 punkt 1.
+1	98	dekket	FT-08, FT-09	
+1	99	delvis	FT-03, FT-08	Vi mangler at den siste fristen ikke kan trekkes med en ny versjon. Da trekkes hele kravet.
+1	100	dekket	FT-32	
+1	101	delvis	FT-32, FT-29	Vi mangler at dagene må vurderes også ved innsigelse eller manglende hindring.
+1	102	dekket	FT-45, FT-46	
+1	103	delvis	FT-45, FT-115	Vi mangler at byggherren må oppgi 0 også når de ellers godkjenner 0 dager.
+1	104	delvis	FT-47	Vi mangler at tallet kan mangle for bare noen av fristene.
+1	105	delvis	FT-35	Vi mangler grenen for et krav på 0 dager. Et krav kan ikke være på 0 dager.
+1	106	dekket	FT-34, EB-108	
+1	107	dekket	FT-34	
+1	108	dekket	FT-53, FT-54, TK-24	
+1	109	dekket	TK-27, TK-28	
+1	110	delvis	FT-48, FT-53	Vi mangler skillet mellom 0 og ukjent i laget til innsigelsen svaret leses med.
+1	111	dekket	FT-47, FT-55	
+1	112	dekket	FT-57	
+1	113	dekket	TK-15, TK-37	
+1	114	dekket	FT-60, FT-32, FT-53, LF-110	
+1	115	delvis	FT-59, FT-61	Vi mangler at det subsidiære resultatet finnes bare når svaret har mer enn ett lag.
+1	116	dekket	FT-49, FT-63	
+1	117	skjema	UT-15, SR-173	Hva skjemaet lar være å fylle ut, står bare i src/. Hovedregelen har vi.
+1	118	delvis	KO-51, UT-48	Vi mangler at begge versjonene kan besvares dagen de skiftet. Faller med OV-U150 punkt 1.
+1	119	delvis	UT-45	Vi mangler at den siste brukes når to gjaldt samme dag. Faller med OV-U150 punkt 1.
+1	120	dekket	SK-183, SK-184	
+1	121	dekket	SK-119, UT-79	
+1	122	delvis	LF-81, UT-53	Vi mangler hvilken hendelse sammenfallet hører til: godtakelsen, eller svaret når det stemte med kravet.
+1	123	dekket	FH-91, FH-64	
+1	124	dekket	FH-92	
+1	125	dekket	FH-93, KO-09, KO-10, KO-24	
+1	126	dekket	FH-70, FH-71, FH-72	
+1	127	dekket	FH-60, FH-66	Leddet om å godkjenne senere faller med OV-U151.
+1	128	dekket	FH-74, FH-77, FH-78	
+1	129	dekket	FH-75	Regelen er riktig for en godtakelse. Eksempel 7 hos Codex bruker et trekk, som ikke kan virke (SK-165).
+1	130	delvis	FH-88, FH-89	Vi mangler at et nytt varsel alene bare erstatter varselet. Faller med OV-U151.
+1	131	dekket	KO-19, FH-76	
+1	132	dekket	FH-89, KO-17	
+1	133	dekket	FH-61	
+1	134	dekket	FH-130, FH-131	
+1	135	dekket	KO-168, KO-170, KO-174, KO-178, KO-179	
+1	136	delvis	KO-172, KO-173, KO-176	Vi mangler at trekket foreslås også når et lag foran mangler tall.
+1	137	dekket	FT-99, KO-169	
+1	138	dekket	EB-85, EB-97	
+1	139	dekket	EB-92, EB-93	
+1	140	dekket	EB-61	
+1	141	dekket	EB-103, EB-104	
+1	142	dekket	EB-105, EB-107	
+1	143	dekket	EB-105	
+1	144	dekket	FH-109, FT-104	
+1	145	dekket	FT-98	
+1	146	dekket	FT-98	
+1	147	dekket	FT-47	
+1	148	dekket	UT-91, UT-92	
+1	149	delvis	UT-91	Vi mangler at et frafall av pålegget ikke hindrer forsering (FO-U10 punkt 1).
+1	150	skjema	SR-179	At valget bare vises for totalentreprenøren, og teksten ved ukjent tall, står i src/.
+1	151	dekket	FT-88, FT-91	
+1	152	dekket	FT-87	
+1	153	dekket	FT-85	
+1	154	delvis	FT-86, FT-92	Vi mangler at en godtatt innsigelse etter punkt 32.2 har samme følge for forlengelsen.
+1	155	dekket	FT-83, FT-84	
+1	156	dekket	FT-94	
+1	157	dekket	FT-83	
+1	158	dekket	FT-92	
+1	159	dekket	FT-91	
+1	160	delvis	FT-89	Vi mangler at endringsordrene i hele prosjektet leses først, så rekkefølgen ikke betyr noe.
+1	161	dekket	FT-91	Ført som feil i dag (FR-53, #3505): En erstattet post telles i tillegg til den nye.
+1	162	delvis	FT-89	Vi mangler at enigheten heller ikke telles for seg i datoen når endringsordren gjengir den.
+1	163	dekket	FT-90, SR-62	Leddet om datoen faller med EO-U77 punkt 1.
+1	164	dekket	FT-83, FT-93, SR-61	Datoen i skjemaet følger bare endringsordrene etter EO-U77 punkt 1.
+1	165	dekket	FT-96, SR-51	
+1	166	dekket	FT-95, FT-96	
+1	167	delvis	FT-82	Vi mangler at bare summen kontrolleres. Hvert tall kontrolleres når brevet leses.
+1	168	dekket	FT-80, FT-81	
+1	169	dekket	FT-80	
+1	170	dekket	FT-78, FT-80	
+1	171	dekket	SR-46	
+1	172	dekket	SR-48	
+1	173	dekket	D1-89, D2-41	
+1	174	dekket	D1-90, D2-42	
+1	175	dekket	D1-88, SR-149	
+1	176	dekket	D1-88, SR-149	
+1	177	dekket	SR-60	
+1	178	dekket	SR-60	
+1	179	delvis	SR-53	Vi mangler at kravet teller fullt også når det alt er besvart i et tidligere brev.
+1	180	dekket	SR-55	
+1	181	dekket	SR-56, SR-57	
+1	182	dekket	SR-57, SR-58	
+1	183	dekket	UT-77	
+1	184	delvis	UT-77	Vi mangler at tallet vises som ukjent selv om det regnes som 0 i sammenlikningen.
+1	185	dekket	FT-101, FT-102	
+1	186	dekket	FT-103	
+1	187	dekket	FT-107	
+1	188	delvis	FT-115, FT-116	Vi mangler at egen kolonne også brukes når tallene er like for alle fristene.
+1	189	delvis	FT-112	Vi mangler det samme for manglende hindring: brevet sier avslag og oppgir ikke 0 dager.
+1	190	dekket	FT-111, FT-113, TK-50	
+1	191	skjema		
+1	192	skjema		
+1	193	skjema		
+1	194	skjema		
+1	195	skjema		
+1	196	skjema		
+1	197	skjema		
+1	198	dekket	FH-04	
+1	199	dekket	FH-03, FH-05	
+1	200	dekket	FH-03, FH-04	
+1	201	dekket	FH-15	Faller med OV-U150 punkt 1.
+1	202	dekket	KO-105, KO-106, KO-107, KO-110	
+1	203	dekket	KO-85, KO-86, KO-87, KO-88, KO-91	
+1	204	dekket	FH-06, KO-69	
+1	205	dekket	SK-12, SK-13, KO-68	
+1	206	dekket	KO-70	
+1	207	delvis	FH-02, FH-112	Vi mangler hvilke bestemmelser brevet legger til: 33.1 b eller c og 34.1.2, uten gjentakelse.
+1	208	dekket	FH-112, FH-116, FH-119	
+1	209	dekket	FH-113, FH-114, FH-115	
+1	210	dekket	KO-14	
+1	211	delvis	KO-29, KO-32	Vi mangler varselet etter punkt 33.4 i unntaket. Faller med OV-U150 punkt 1.
+1	212	dekket	KO-26	
+1	213	dekket	KO-37, KO-40, FT-72	
+1	214	dekket	KO-59, KO-61	
+1	215	dekket	KO-47, KO-48, KO-49, KO-51, KO-54, KO-72	
+1	216	dekket	FT-66	
+1	217	dekket	SK-133, SK-136, FT-69	
+1	218	dekket	KO-43	VS-U146 (tabellen, V4) endrer regelen: Byggherren oppgir hvilket varsel forespørselen gjelder.
+1	219	dekket	FT-21, FT-25	
+1	220	delvis	LF-63, KO-44	Vi mangler hva brevet sier når totalentreprenøren ikke kan beregne dagene.
+1	221	delvis	LF-134	Vi mangler at et eldre brev uten tittel fortsatt leses, og uten en tittel laget i ettertid.
+1	222	dekket	FT-04, FT-05, FH-83	
+1	223	dekket	FT-05, FT-06, LF-90	
+1	224	dekket	FT-01, KO-69	
+1	225	mangler	FT-125	Grenene for «varsel» og «begrunnelse utsatt» nås ikke. Kjernen bruker alltid «spesifisert».
+1	226	delvis	FT-29, FT-48	Vi mangler at hindringen og dagene må besvares også når svaret er lagt til.
+1	227	dekket	FT-30, FT-39	
+1	228	dekket	FT-50	
+1	229	dekket	FT-52	
+1	230	dekket	FT-54, FT-102, LF-109	
+1	231	dekket	FT-55	
+1	232	skjema	FT-29, FT-63	At et tomt felt ikke blir 0, avgjøres i skjemaet i src/.
+1	233	skjema		
+1	234	skjema	UT-15, SR-173	At dagene må velges på nytt, står bare i src/.
+1	235	dekket	FT-76	
+1	236	dekket	FT-77, FT-78	
+1	237	dekket	FT-79, UT-74	
+1	238	dekket	UT-75	
+1	239	dekket	KO-79, KO-84, UT-51	
+1	240	dekket	KO-82, FH-56	
+1	241	dekket	KO-02, KO-03, KO-06, KO-07	
+1	242	dekket	EB-12, FH-98, FH-99, FH-101, FH-102	
+1	243	dekket	FH-103, FH-105	
+1	244	dekket	UT-60	
+1	245	delvis	UT-60	Vi har merkene hver for seg, men ikke at sporet kan vise flere samtidig.
+1	246	dekket	TK-12, UT-71	
+1	247	dekket	FH-128, FH-129	
+1	248	dekket	FT-100	
+1	249	dekket	FT-105	
+1	250	skjema		
+1	251	skjema	SR-175	Et eldre svar vises ikke på et nytt krav. Teksten om at svaret blir subsidiært, står i src/.
+1	252	skjema	SR-182, SK-175	Datoene har vi. Ulik sendemåte står bare i src/.
+1	253	skjema	FT-88	
+1	254	dekket	SR-44, SR-198	
+1	255	dekket	SR-45	
+1	256	delvis	SR-60, SR-198, SR-201	Vi mangler at standardsatsen ikke brukes av seg selv når satsen ikke er registrert.
+1	257	dekket	D1-89	
+1	258	dekket	D1-90, D1-91	
+1	259	dekket	D1-94, D2-92	
+1	260	dekket	D1-86, SR-149	
+1	261	dekket	SR-59, SR-61	
+1	262	dekket	SR-53, SR-54	
+1	263	dekket	SR-51, SR-52, FT-94	
+1	264	dekket	SR-50, D1-83	
+1	265	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	266	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	267	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	268	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	269	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	270	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	271	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	272	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	273	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	274	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	275	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	276	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	277	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	278	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	279	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	280	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	281	dekket	FH-01, FH-02	Samlet hos oss. Bestemmelsen stemmer med lista i forhold/tekst.ts.
+1	282	dekket	FH-01	
+1	283	dekket	FH-07	
+1	284	dekket	FH-35	
+1	285	dekket	FH-54	
+1	286	dekket	LF-109, SK-27	
+1	287	dekket	KO-05	
+1	288	dekket	KO-01, KO-02, KO-03	
+1	289	dekket	KO-12	
+1	290	dekket	FT-02	
+1	291	delvis	FT-05, EB-34	Vi mangler at en frist som ikke er registrert, må ha et navn i kravet.
+1	292	dekket	FT-03	
+1	293	dekket	FT-33	
+1	294	dekket	FT-35	
+1	295	dekket	FT-29	
+1	296	dekket	FT-15, FT-21, FT-22	
+1	297	dekket	FT-98	
+1	298	dekket	FT-82	
+1	299	delvis	FT-82, FT-81	Vi mangler at 0 dager gir samme dato, og at en ugyldig dato avvises.
+1	300	dekket	SR-44	
+1	F1	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F2	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F3	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F4	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F5	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F6	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F7	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F8	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F9	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F10	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F11	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+1	F12	mangler	EB-150	Vedtatt i FO-U10, men ikke bygget. Ingen kode å bekrefte, så raden er ikke ført i toml-fila.
+2	H01	delvis	EB-113, VK-10	Vi mangler at kravposter i et trukket eller bortfalt krav også teller.
+2	H02	dekket	EB-112, EB-113, VK-10	
+2	H03	dekket	UT-43, SK-183, SK-23	
+2	H04	dekket	UT-43, SK-185	
+2	H05	dekket	EB-115	
+2	H06	delvis	UT-43, VT-47	Vi mangler at versjonskontrollen bruker den første datoen, mens varselet bruker den rettede.
+2	H07	dekket	VT-41, VT-42, VT-43, VT-44	
+2	H08	dekket	EB-96, EB-98	Forbudet mot nytt krav endres av EO-U76 punkt 4, som ført i EB-96.
+2	H09	delvis	EB-98, EB-46	Vi mangler at en gruppe uten krav ennå ikke regnes som trukket.
+2	H10	dekket	UT-39, UT-41	
+2	H11	dekket	UT-22, UT-31	
+2	H12	dekket	UT-29, VK-88	
+2	H13	delvis	UT-29	Vi mangler at varselet teller uten at en kravpost viser til det.
+2	H14	dekket	UT-23	
+2	H15	delvis	UT-23	Vi mangler at et datert krav går foran et varsel uten dato.
+2	H16	dekket	UT-26, KO-30	
+2	H17	dekket	UT-32, VT-133	
+2	H18	dekket	VT-49	
+2	H19	dekket	VT-49, VT-55	
+2	H20	delvis	VT-50, VT-52	VT-50 sier feil om skiftet tilbake: Kravposten får igjen varselet den hadde (F3411a).
+2	H21	dekket	VT-55	
+2	H22	dekket	VT-52, VT-53, VT-54	
+2	H23	dekket	VK-23, UT-124	
+2	H24	delvis	VK-23, UT-124, VK-123	Vi mangler at bruk i tidligere versjoner og utenfor rekken teller. Leddet faller.
+2	H25	dekket	VK-23, VK-25	
+2	H26	dekket	VT-57, VT-58	
+2	H27	delvis	VT-46, VK-19	Vi mangler at samme dag ikke er nok. VK-19 sier det motsatte om et krav rettet til samme dag.
+2	H28	dekket	VT-46	
+2	H29	delvis	VT-47, VT-51	Vi mangler søket i senere versjoner når de tidligere ikke gir noe varsel.
+2	H30	dekket	VT-47	
+2	H31	dekket	UT-93	
+2	H32	delvis	VT-48, UT-94	Vi mangler at varselet vises for en kravpost rekken ikke har.
+2	H33	delvis	KO-89	Vi mangler at kontrollen gjelder også når varselet ikke er det første.
+2	H34	dekket	KO-91	
+2	H35	dekket	KO-92, KO-95	
+2	H36	dekket	VK-104, VK-105	
+2	H37	dekket	VK-106	
+2	H38	dekket	KO-108	
+2	H39	dekket	VT-69	
+2	H40	dekket	VT-69, VK-104	
+2	H41	dekket	VK-109, VK-111	
+2	H42	dekket	VK-110, VK-111	
+2	H43	dekket	UT-59, UT-37	
+2	H44	dekket	UT-31, UT-38, SK-159	
+2	H45	dekket	UT-38	
+2	H46	dekket	SK-146, SK-147	
+2	H47	dekket	UT-12	
+2	H48	dekket	UT-11	
+2	H49	delvis	UT-11	Vi mangler at svaret tas imot selv om innsigelsen står.
+2	H50	delvis	UT-03	Vi mangler at fristen følger varselet når kravposten er ukjent.
+2	H51	delvis	UT-04	Vi mangler at trekk av bare kravet ikke starter en ny frist.
+2	H52	dekket	UT-01	
+2	H53	dekket	UT-02	
+2	H54	dekket	UT-14, UT-16	
+2	H55	delvis	UT-02	Vi mangler at den første av flere innsigelser velges.
+2	H56	delvis	UT-06, UT-02, UT-138	Vi mangler veien fra innsigelsen for en kravpost til svaret på selve varselet.
+2	H57	dekket	UT-05, UT-13	
+2	H58	dekket	UT-07	
+2	H59	dekket	UT-07	
+2	H60	dekket	UT-07	
+2	H61	dekket	UT-08	
+2	H62	dekket	UT-09, UT-10	
+2	H63	dekket	VK-84, VK-85, UT-127	
+2	H64	dekket	VK-87	
+2	H65	dekket	TK-37	
+2	H66	dekket	VK-87	
+2	H67	dekket	VT-15, VT-18	
+2	H68	dekket	VT-17, VT-18	
+2	H69	delvis	UT-18	Vi mangler at innsigelser fra før et trekk av påberopelsen er med.
+2	H70	dekket	UT-19	
+2	H71	dekket	VK-09	
+2	H72	dekket	VT-98, VK-59	
+2	H73	dekket	VK-54, VK-01	Følger av VK-54 regnet i hele øre.
+2	H74	dekket	VK-03, VK-54	Kan ikke nås: et krav på 0 kr avvises (VK-03). Ingen egen regel i praksis.
+2	H75	dekket	VK-55, EB-108	
+2	H76	dekket	EB-109	
+2	H77	dekket	VK-56	
+2	H78	dekket	VK-48	
+2	H79	dekket	VT-23, VK-48	
+2	H80	dekket	VK-49	
+2	H81	dekket	VK-44, VK-59	
+2	H82	dekket	VK-70, VT-05	
+2	H83	dekket	VT-09, VK-70	
+2	H84	delvis	VT-09, VK-70	Vi mangler at den siste innsigelsen ikke åpner et eget lag for kravposten uten beløp.
+2	H85	dekket	VK-71	
+2	H86	dekket	VK-71	
+2	H87	dekket	VT-10	
+2	H88	dekket	VK-73, VT-25	Codex har den som gjeldende. Sperren mot sammenfall faller (VS-U146 punkt 12 og V8).
+2	H89	dekket	VK-77, VK-78	
+2	H90	dekket	VK-77, VK-78	
+2	H91	dekket	VK-77	
+2	H92	dekket	VT-12, VT-13	
+2	H93	dekket	VT-07, VT-21	
+2	H94	dekket	VT-136, VT-137	
+2	H95	dekket	UT-77	
+2	H96	dekket	VT-131	
+2	H97	dekket	EB-38	
+2	H98	dekket	EB-39, EB-40	
+2	H99	dekket	EB-41	
+2	H100	dekket	EB-78, EB-82	
+2	H101	dekket	EB-81, EB-82, EB-95	
+2	H102	dekket	VK-12, EB-89	
+2	H103	dekket	EB-90	
+2	H104	dekket	VK-40	
+2	H105	dekket	VK-34	
+2	H106	dekket	VK-39	
+2	H107	delvis	VK-39	Vi skriver «uendret», men koden sammenligner bare formen og justeringen.
+2	H108	dekket	VK-36	
+2	H109	dekket	VK-38	
+2	H110	dekket	VK-37, VT-64	
+2	H111	dekket	VT-62, VT-63	
+2	H112	dekket	EB-91	
+2	H113	dekket	EB-43, EB-59, EB-131	
+2	H114	dekket	EB-94, EB-95	
+2	H115	dekket	EB-92, EB-93	
+2	H116	dekket	EB-48, TK-115	
+2	H117	dekket	TK-112	
+2	H118	delvis	EB-50	Vi mangler at det nye fradraget kan være større enn det som er bestridt.
+2	H119	dekket	EB-50	
+2	H120	dekket	EB-49	
+2	H121	dekket	EB-52	
+2	H122	dekket	EB-53	
+2	H123	dekket	EB-42, EB-43	
+2	H124	dekket	EB-46	
+2	H125	dekket	EB-47	
+2	H126	dekket	EB-97, EB-21, EB-102	Forbudet mot nytt krav endres av EO-U76 punkt 4, som ført i EB-97.
+2	H127	delvis	VT-140, VT-139	Vi mangler at beløpet er ukjent når ingen andre kravposter har et beløp.
+2	H128	dekket	EB-57, EB-58	
+2	H129	dekket	EB-55, EB-56	
+2	H130	dekket	EB-55	
+2	H131	dekket	EB-118, EB-144	
+2	H132	dekket	EB-121, EB-122	
+2	H133	dekket	EB-127, EB-129	
+2	H134	dekket	EB-132, EB-133	At betinget sammenfall ikke gir 0 kr, står i grunnen til EB-133, ikke i regelteksten.
+2	H135	dekket	EB-132	
+2	H136	dekket	EB-131	
+2	H137	dekket	UT-109, UT-110	
+2	H138	dekket	KO-176	
+2	H139	dekket	KO-172, KO-173	
+2	H140	dekket	KO-170, KO-178, VK-115	
+2	H141	dekket	VK-112	
+2	H142	dekket	VK-113, VK-116	
+2	H143	dekket	KO-174, KO-177	
+2	H144	dekket	VK-27, VK-33	
+2	H145	dekket	VK-28, VK-29, SK-187	
+2	H146	dekket	VK-28	
+2	H147	dekket	VK-30, VK-31, SK-82	
+2	H148	delvis	SK-83, SK-84, VK-30	Vi har den ene retningen (SK-83, SK-84), men mangler unntaket for et krav lagt til.
+2	H149	dekket	VK-91	
+2	H150	dekket	VK-92	
+2	H151	delvis	VK-97	Vi sier «til de har svart på kravet». Koden prøver hver kravpost og bestemmelse.
+2	H152	delvis	SK-130, SK-131	Vi mangler at rekken går på tvers av kravversjonene.
+2	H153	dekket	VK-88, UT-21	
+2	H154	dekket	KO-75, KO-76, KO-77, KO-78	
+2	H155	dekket	KO-78, SK-95, TK-50	
+2	H156	skjema	VK-08	Vederlagskrav.svelte og vederlagskrav.ts. VK-08 sier at ingen regel i kjernen leser PNS.
+2	H157	skjema		seBrevet i Vederlagskrav.svelte. Ingen regel i kjernen.
+2	H158	skjema	VK-06	manglerIKravet i vederlagskrav.ts. I kjernen er feltet valgfritt, se tillegget til VK-06 (L07).
+2	H159	dekket	VT-38, VT-125	Feilen er alt ført i grunnen til VT-38 og i endringen til VT-125.
+2	M01	dekket	VK-05, VK-13	
+2	M02	dekket	VK-13, VK-49	
+2	M03	dekket	VK-14	
+2	M04	dekket	VK-15	
+2	M05	dekket	VK-16	
+2	M06	dekket	VT-29	
+2	M07	dekket	VK-03	
+2	M08	dekket	VK-01	
+2	M09	delvis	SR-64, TK-61, FT-123	SR-48 og TK-61 har avrundingen, men ikke retningen for et negativt beløp.
+2	M10	dekket	VK-01	Gjelder bare et beløp sendt som tekst. Følger av regelen om hele øre.
+2	M11	dekket	VK-02, VT-04	
+2	M12	skjema		src/lib/utils/belop.ts.
+2	M13	skjema	VK-09	Summene i vederlagskrav.ts.
+2	M14	delvis	EB-116	Vi mangler at rekkefølgen på postene ikke teller.
+2	M15	dekket	KO-14, KO-15, KO-16	
+2	M16	dekket	KO-06, KO-09	
+2	M17	delvis	KO-26, KO-32	Vi mangler at et krav som selv er varsel etter punkt 34.1.2, ikke hindrer et eget varsel lagt til.
+2	M18	delvis	KO-28, KO-32	Vi har det bare for punkt 34.1.3, ikke for punkt 34.1.2.
+2	M19	dekket	KO-30, KO-31	
+2	M20	dekket	KO-33	
+2	M21	dekket	KO-39	
+2	M22	dekket	KO-40, KO-41	
+2	M23	dekket	KO-36, KO-37, VT-93	
+2	M24	dekket	KO-38, VK-32	
+2	M25	dekket	KO-139, KO-140, KO-141	
+2	M26	dekket	KO-150, KO-130	
+2	M27	dekket	KO-105, KO-107	
+2	M28	dekket	UT-36	
+2	M29	delvis	UT-94	Vi mangler rekkefølgen: datoen etter rettingene, så plassen i journalen.
+2	M30	delvis	UT-94	Vi mangler at arbeidet hentes fra kravposten når varselet ikke beskriver det.
+2	M31	dekket	UT-96, VT-95	
+2	M32	dekket	SK-186, UT-48	
+2	M33	dekket	VT-31, VT-33, VK-83	
+2	M34	dekket	VT-32, VT-37	
+2	M35	dekket	VK-61	
+2	M36	dekket	VK-62	
+2	M37	dekket	VK-64, VK-65	
+2	M38	dekket	VK-63, VK-64	
+2	M39	dekket	VK-67	
+2	M40	dekket	VK-66, VK-67	
+2	M41	delvis	VK-66, VK-68	Vi har det for punkt 34.3.3, ikke for punkt 34.4 når regningsarbeid ikke godtas.
+2	M42	dekket	VK-86	
+2	M43	dekket	VK-94	
+2	M44	dekket	VK-95	
+2	M45	dekket	VK-97	
+2	M46	dekket	KO-59, KO-60, KO-61	
+2	M47	dekket	VK-96, VT-27	
+2	M48	dekket	VK-82	
+2	M49	dekket	VT-60	
+2	M50	dekket	VK-83	
+2	M51	dekket	VK-80, KO-121	
+2	M52	dekket	KO-122, KO-123	
+2	M53	dekket	KO-50, VT-132, UT-76	
+2	M54	dekket	UT-39	
+2	M55	delvis	EB-20, EB-24	Vi mangler hvordan henvisningen til den særskilte vederlagsjusteringen er bygget.
+2	M56	dekket	EB-19, EB-22	
+2	M57	dekket	EB-26	
+2	M58	dekket	EB-28, EB-29, EB-38	
+2	M59	dekket	EB-30, EB-31	
+2	M60	dekket	EB-69, EB-79, EB-80	
+2	M61	dekket	EB-85, EB-86, EB-87, EB-88	
+2	M62	delvis	EB-44, EB-45	Vi mangler at det samme ikke kan oppgis to ganger på posten.
+2	M63	dekket	EB-124	
+2	M64	dekket	EB-126, UT-88	
+2	M65	delvis	EB-144, EB-140	Vi mangler at summen i brevet er ukjent når ingen post har beløp.
+2	M66	dekket	UT-112	
+2	M67	dekket	VT-70, VT-73, VT-74	
+2	M68	dekket	VT-71, VT-75	
+2	M69	dekket	VT-70, VT-76	
+2	M70	dekket	VT-80, VT-81	
+2	M71	dekket	TK-80, TK-84	
+2	M72	dekket	VT-87	
+2	M73	dekket	VT-93, VT-94, TK-58	
+2	M74	dekket	VT-119	
+2	M75	dekket	VT-103, VT-104	
+2	M76	dekket	VT-103, VT-105	
+2	M77	dekket	VT-112	
+2	M78	dekket	VT-112	
+2	M79	dekket	VT-112	
+2	M80	dekket	VT-113	
+2	M81	dekket	VT-99, VT-100, VT-107, VT-108	
+2	M82	dekket	VT-110, VT-107	
+2	M83	dekket	VT-122, VT-123, VT-124	
+2	M84	skjema	VT-73	vederlagsoversikt.ts. Reglene den leser, står i kjernen.
+2	M85	dekket	SK-49, TK-48, SK-31	
+2	M86	dekket	UT-47, UT-55, SK-31	
+2	L01	dekket	VK-05	
+2	L02	dekket	VK-06, VK-07, VK-08, VK-12	
+2	L03	dekket	VK-10	
+2	L04	dekket	EB-114	
+2	L05	dekket	VK-18, EB-111	
+2	L06	dekket	VK-03, VK-06	
+2	L07	delvis	VK-06	Vi mangler at et tomt felt betyr enhetspriser uten justering.
+2	L08	dekket	VK-04, VK-09	
+2	L09	dekket	VK-04, VK-09	
+2	L10	dekket	VK-06	
+2	L11	dekket	VK-21	
+2	L12	dekket	VK-41	
+2	L13	dekket	VK-41, VK-90	
+2	L14	dekket	VK-42, VK-45	
+2	L15	dekket	VK-57	
+2	L16	dekket	VK-58, VK-60	
+2	L17	dekket	VK-52	
+2	L18	dekket	VK-53	
+2	L19	dekket	VK-54, VK-55	
+2	L20	dekket	VK-54	
+2	L21	dekket	VK-44	
+2	L22	dekket	VK-47	
+2	L23	dekket	VK-75, VK-79	
+2	L24	dekket	VK-52, VK-77	
+2	L25	dekket	VT-22, VT-26, TK-37	
+2	L26	dekket	KO-12	
+2	L27	dekket	UT-87, EB-125	
+3	H01	dekket	FH-50	
+3	H02	dekket	FH-52	Faller hos oss (OV-U150, VS-U146 punkt 20)
+3	H03	dekket	FH-52, KO-24, FH-71	
+3	H04	dekket	FH-51	
+3	H05	dekket	FH-42	Faller
+3	H06	dekket	FH-117, TK-86	
+3	H07	dekket	FH-117, FH-118	Unntaket for lagt til faller
+3	H08	dekket	FH-07, FH-35	
+3	H09	dekket	FH-03, FH-05	
+3	H10	delvis	KO-156	Mangler at en innsigelse svaret leses med, også hindrer det
+3	H11	dekket	KO-156, KO-157	Faller
+3	H12	dekket	KO-158	Faller
+3	H13	delvis	LF-50, LF-51, FH-53	Mangler svaret som ikke kvalifiserer, og to opplysninger i samme brev
+3	H14	dekket	FH-53	Faller
+3	H15	delvis	FH-53	Mangler at den ikke gir noe i summen av endringsordrene
+3	H16	dekket	SK-169	Faller
+3	H17	dekket	UT-82, TK-98	
+3	H18	delvis	KO-10, FH-53	Mangler tilfellet der det forrige svaret er en papirordre
+3	H19	mangler	EB-151	Bare i vedtaket, ikke bygget. Faller
+3	H20	delvis	EB-17, D1-33, D1-59	Mangler at sakene stenges først ved godkjenningen, og bare de som da er åpne
+3	H21	dekket	EB-17, EB-18	EB-18 er et spørsmål
+3	H22	dekket	EB-13, FH-98	
+3	H23	dekket	EB-12, FH-101, FH-102	
+3	H24	dekket	EB-11, FH-99	Gjenåpningen faller
+3	H25	dekket	EB-14, EB-36	
+3	H26	dekket	EB-14, TK-101	
+3	H27	dekket	EB-15, TK-102, FH-103	
+3	H28	dekket	FH-103, FH-47	
+3	H29	dekket	EB-16, TK-103	
+3	H30	dekket	KO-06, TK-149, SK-106	
+3	H31	dekket	KO-02, KO-03, KO-07, FH-28	
+3	H32	dekket	KO-04, EB-65	
+3	H33	dekket	SK-107, SK-119	
+3	H34	dekket	FH-97, UT-87, UT-101, EB-125	
+3	H35	dekket	SK-102, SK-103	
+3	H36	dekket	D1-42	
+3	H37	dekket	SR-29, D1-43, D1-12	
+3	H38	dekket	SR-29, SR-31, SR-06	
+3	H39	dekket	SR-08, D1-18	
+3	H40	delvis	EB-62	Mangler saken som er opprettet uten brev
+3	H41	dekket	EB-64, SK-104, SK-105, SK-108	
+3	H42	dekket	EB-83, SR-28	Serverfeilen står i SR-28
+3	H43	dekket	EB-20, EB-19	
+3	H44	dekket	EB-27	
+3	H45	delvis	EB-19	Mangler at det også gjelder krav det alt er sammenfall om
+3	H46	dekket	EB-28, EB-38, LF-78	
+3	H47	dekket	EB-29	
+3	H48	dekket	EB-31, EB-32, LF-78	
+3	H49	dekket	EB-38	
+3	H50	dekket	EB-39, EB-40	
+3	H51	dekket	EB-41	
+3	H52	dekket	FT-06	
+3	H53	delvis	EB-33, EB-34, LF-77	Mangler at fristene i posten kan være andre enn i kravet
+3	H54	dekket	EB-35, FT-92	
+3	H55	delvis	EB-35, TK-106	Mangler at en post om vederlag aldri gjengir et sammenfall
+3	H56	delvis	FT-92, FT-47	Mangler at en betinget enighet kan gjengis, og fristen uten tall
+3	H57	dekket	TK-106, TK-107, TK-108	
+3	H58	dekket	EB-70, EB-71	
+3	H59	dekket	EB-73	Faller
+3	H60	delvis	LF-85	Mangler at sendingen slår sammen like valg i stedet for å avvise
+3	H61	dekket	EB-78, EB-43	
+3	H62	dekket	EB-76	
+3	H63	dekket	EB-78, LF-86	
+3	H64	dekket	EB-79	
+3	H65	dekket	EB-81	
+3	H66	dekket	EB-80	
+3	H67	dekket	EB-82	
+3	H68	dekket	EB-85, EB-86, EB-87	
+3	H69	dekket	EB-89, EB-90	
+3	H70	dekket	EB-98	
+3	H71	dekket	EB-98, EB-99	
+3	H72	delvis	EB-96	EB-96 sier at sperren gjelder alt. Koden har den ikke for fristen
+3	H73	dekket	EB-100, EB-102	EB-102 faller: bare godtakelsen av det siste svaret teller
+3	H74	dekket	EB-101	
+3	H75	dekket	EB-21	
+3	H76	dekket	EB-106	
+3	H77	dekket	EB-79, EB-102	
+3	H78	dekket	EB-98, EB-100	
+3	H79	delvis	EB-97, EB-98, EB-152	Fristdelen står i EB-98. Punkt 2 om godtakelsen som legges til, mangler. Faller
+3	H80	dekket	EB-130, EB-131	
+3	H81	dekket	EB-96, EB-97	
+3	H82	dekket	EB-43, EB-95, EB-119	
+3	H83	dekket	EB-59, EB-131	
+3	H84	dekket	EB-91	
+3	H85	dekket	EB-95	
+3	H86	dekket	EB-94	
+3	H87	dekket	VK-34, VK-35	
+3	H88	dekket	VK-39	Faller
+3	H89	dekket	VK-36, VK-38	
+3	H90	dekket	VK-37, VT-64, VT-65	
+3	H91	dekket	VT-62, VT-63	Faller
+3	H92	dekket	VK-40	Faller
+3	H93	delvis	EB-92, EB-61	Mangler at en utelatt frist regnes som en reduksjon
+3	H94	dekket	EB-92, EB-93	
+3	H95	dekket	VK-03, FT-02, EB-91	Radene gjelder uten unntak, også etter bekreftelsen
+3	H96	dekket	EB-108	
+3	H97	dekket	EB-109	
+3	H98	dekket	VK-55, FT-34	
+3	H99	dekket	VK-78	
+3	H100	dekket	EB-103, EB-104	
+3	H101	delvis	EB-104	Mangler posten uten eget svar, og svaret uten dager
+3	H102	dekket	EB-105	
+3	H103	dekket	EB-105, EB-61	
+3	H104	dekket	EB-61	
+3	H105	dekket	FH-106, FH-108, VT-140	
+3	H106	delvis	EB-105, FH-109	Mangler fristene kravet ikke nevner, når en annen frist i posten godkjennes
+3	H107	dekket	TK-111, TK-112, TK-113	
+3	H108	dekket	KO-176, KO-172	
+3	H109	dekket	KO-170, KO-174, KO-178, KO-179	
+3	H110	delvis	KO-169, FT-99, VK-113	Mangler at kravpostene og koblingen hentes fra kravet som ble besvart
+3	H111	dekket	EB-42, EB-44, EB-45	
+3	H112	dekket	EB-46	
+3	H113	dekket	EB-47	
+3	H114	dekket	EB-48	
+3	H115	dekket	EB-51	
+3	H116	dekket	EB-49, EB-50	
+3	H117	delvis	EB-49, EB-50	Mangler at det nye fradraget kan være større enn det gamle
+3	H118	dekket	EB-52, EB-53	
+3	H119	dekket	EB-57, EB-58	
+3	H120	dekket	EB-55, EB-56	
+3	H121	dekket	EB-56	
+3	H122	dekket	EB-118, EB-120, EB-137	
+3	H123	delvis	EB-120, EB-121	Mangler at en post på 0 kr telles blant postene med beløp
+3	H124	dekket	EB-122	
+3	H125	dekket	EB-123	
+3	H126	delvis	EB-125	Mangler rekkefølgen på grunnene, og at bortfallet går foran endringsordren
+3	H127	dekket	EB-125, EB-126, EB-127	
+3	H128	dekket	EB-124, VT-135	
+3	H129	dekket	EB-131, EB-133	
+3	H130	dekket	EB-132	
+3	H131	dekket	EB-129	
+3	H132	dekket	EB-135	
+3	H133	dekket	EB-144	
+3	H134	delvis	EB-144, EB-140	Mangler brevet uten poster med beløp: ukjent sum, men 0 kr telles
+3	H135	dekket	EB-141, EB-142, EB-143	
+3	H136	delvis	EB-147, EB-148	Mangler at antallet kan bli negativt
+3	H137	delvis	UT-107	Mangler at samme sak kan stå i flere uavhengige kjeder
+3	H138	delvis	UT-112	Mangler rekkefølgen ved ukjent og lik dato
+3	H139	dekket	UT-108, EB-136	
+3	H140	dekket	UT-109, UT-110	
+3	H141	dekket	FH-70, FH-71	
+3	H142	dekket	FH-69, FH-70, FH-72	
+3	H143	dekket	FH-60, FH-66	Gjenåpningen faller
+3	H144	dekket	FH-67	Faller
+3	H145	dekket	FH-74	Faller
+3	H146	dekket	FH-75	Faller
+3	H147	dekket	FH-74, FH-77	Datoregelen faller; journalen avgjør
+3	H148	dekket	FH-76	Faller
+3	H149	dekket	FH-88, FH-20	Faller
+3	H150	dekket	FH-89, KO-17	Faller
+3	H151	dekket	FH-90	Faller
+3	H152	dekket	FH-65, FH-66	Faller
+3	H153	dekket	FH-69	
+3	H154	dekket	FH-10	Faller
+3	H155	dekket	FH-13, VT-68	Faller for ny påberopelse
+3	H156	dekket	FH-79, SK-152	
+3	H157	dekket	FH-130, FH-131	
+3	H158	dekket	SK-126, FH-73	
+3	H159	dekket	UT-62	
+3	H160	dekket	FH-96	
+3	H161	dekket	SK-162	Faller
+3	H162	dekket	UT-01, UT-03	Faller
+3	H163	delvis	UT-07, UT-03	Mangler at innsigelsen ikke kommer tilbake etter et trekk av kravet
+3	H164	dekket	UT-02, UT-08, UT-16	
+3	H165	dekket	UT-04	Faller
+3	H166	dekket	SK-165	
+3	H167	dekket	FH-70	
+3	H168	dekket	SR-53	
+3	H169	dekket	SR-55	
+3	H170	dekket	SR-53	Feilen står i grunnen til SR-53 (SV-59)
+3	H171	delvis	SR-56	Mangler at en del uten subsidiært tall teller med hovedstandpunktet i begge
+3	H172	delvis	SR-57	Mangler at hovedstandpunktet vises ved lik verdi
+3	H173	dekket	SR-58, SR-64	
+3	H174	dekket	SR-60	
+3	H175	delvis	SR-60	Mangler hvilken grunn som vises når flere gjelder
+3	H176	dekket	SR-51, SR-61	
+3	H177	dekket	SR-52, FT-95	
+3	H178	dekket	FT-87	
+3	H179	dekket	FT-84, FT-85	
+3	H180	dekket	FT-83, FT-84, FT-94	
+3	H181	dekket	FT-91	
+3	H182	dekket	FT-89, FT-90, SR-62	FT-90 og SR-62 faller (EO-U77)
+3	H183	dekket	FT-91	Avgjort: EO-U77 og EO-U59 regel 1. Feil i dag (#3505)
+3	H184	dekket	FT-80, FT-81	
+3	H185	dekket	SR-46, SR-48	
+3	H186	dekket	SR-44, SR-45, SR-46	
+3	H187	dekket	D1-88, SR-149	
+3	H188	dekket	D1-88, D1-90	
+3	H189	delvis	SR-63	Mangler kravposten der byggherren ikke godtar tilbudet
+3	H190	dekket	D1-74	
+3	H191	dekket	D1-71, SR-67	
+3	H192	dekket	D1-72, SR-68	
+3	H193	dekket	D1-66, SR-73	
+3	H194	dekket	D1-68, D1-69	
+3	H195	dekket	SR-71, D1-75	Faller (GFK-U34)
+3	H196	dekket	SR-71, D1-70, D1-75	Flere steg faller
+3	H197	dekket	SR-74, D1-77	
+3	H198	dekket	SR-74, D1-77, D1-79	
+3	H199	dekket	SR-74, D2-36	
+3	H200	dekket	SR-65, D1-77	
+3	H201	dekket	SR-75, D2-24	
+3	H202	dekket	SR-75, SR-77, SR-79	
+3	H203	delvis	SR-72	Mangler at begrunnelsen også må være den samme
+3	H204	delvis	SR-69	Mangler at en tom begrunnelse regnes som ingen
+3	H205	delvis	D1-78, D1-29, SR-76	Mangler at pakken står åpen og vises igjen når kontrakten blir aktiv
+3	H206	dekket	SR-144	
+3	H207	delvis	SR-66, D1-65	Mangler at også avslag og ukjent verdi går til godkjenning, uansett egen fullmakt
+3	H208	dekket	SR-69, SR-58, D1-66	
+3	H209	delvis	TK-128, SR-183	TK-128 har underskriftene, men ikke at godkjenneren er avsenderen i journalen
+3	H210	mangler	SR-184	Bare i vedtaket
+3	H211	mangler	SR-185	Bare i vedtaket. Dagens fullmakt regner bare svar i en sak
+3	H212	delvis	EB-38, SR-186	Grunnen til EB-38 nevner fradraget. Avslaget og erstatningsposten mangler
+3	H213	mangler	SR-187	Bare i vedtaket. SR-55 gjelder svaret i KOE-saken
+3	H214	mangler	SR-188	Bare i vedtaket. EB-17 har punkt 71, men ikke verdien
+3	H215	delvis	SR-63, SR-189	SR-63 har anslaget i svaret på et krav, ikke i endringsordren
+3	H216	delvis	SR-63, SR-190	SR-63 har det skjulte anslaget. Overslaget, historikken og ny godkjenning mangler
+3	H217	dekket	SR-63	
+3	H218	dekket	SR-67, D1-71	
+3	H219	delvis	D1-70, SR-191	D1-70 har nytt nummer. Endret tekst og endret verdi mangler
+3	H220	mangler	SR-192	Bare i vedtaket
+3	H221	mangler	SR-193	Bare i vedtaket
+3	H222	mangler	SR-194	Bare i vedtaket
+3	H223	delvis	SR-66, SR-195	SR-66 nevner valget. Valget per brev og bekreftelsen uten beløp mangler
+3	H224	mangler	SR-196	Bare i vedtaket
+3	H225	mangler	SR-197	Bare i vedtaket
+3	M01	dekket	EB-06	
+3	M02	dekket	EB-05	
+3	M03	delvis	EB-07	Mangler at den første saken som hindrer, nevnes
+3	M04	dekket	SR-30	
+3	M05	dekket	EB-26	
+3	M06	dekket	EB-25	
+3	M07	delvis	EB-44	Mangler sperren mot å oppgi det samme to ganger
+3	M08	dekket	EB-33, EB-34, FT-05	
+3	M09	dekket	EB-30, EB-31	
+3	M10	dekket	EB-19	
+3	M11	dekket	EB-37	
+3	M12	delvis	TK-101	Mangler rekkefølgen på punktene i brevet
+3	M13	delvis	TK-105	Mangler at beløpet skrives uten minustegn
+3	M14	dekket	TK-109	
+3	M15	dekket	EB-84, TK-99, SK-54	
+3	M16	dekket	EB-63	
+3	M17	dekket	D1-32	
+3	M18	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M19	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M20	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M21	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M22	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M23	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M24	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M25	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M26	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M27	skjema		Bare i src/lib/components/varden/endringsordre.ts eller Endringsordre.svelte
+3	M28	dekket	SR-43	
+3	M29	dekket	UT-104	
+3	M30	dekket	UT-105	
+3	M31	dekket	UT-106	
+3	M32	dekket	UT-60	
+3	M33	dekket	UT-69	
+3	M34	dekket	FH-92	
+3	M35	dekket	FH-93	
+3	M36	dekket	EB-145, EB-144	
+3	M37	dekket	SK-155	
+3	M38	dekket	EB-110, EB-111, FT-08, FT-09	
+3	M39	dekket	EB-113, EB-114, VK-10	
+3	M40	dekket	VT-42	
+3	M41	dekket	FT-11, FT-13	
+3	M42	dekket	FT-12	
+3	M43	dekket	TK-95, VT-83, FT-109	
+3	M44	dekket	TK-95, TK-96	
+3	M45	dekket	FH-71, FH-72	
+3	M46	delvis	UT-91, FT-98	Mangler avslaget etter gjenåpning. Faller
+3	M47	dekket	KO-19, FH-76	Faller
+3	M48	dekket	FH-72, FH-74	
+3	M49	dekket	SR-53	
+3	M50	dekket	SR-54, SR-53	
+3	M51	dekket	SR-59	
+3	M52	dekket	FT-94, SR-52	
+3	M53	dekket	FT-83, FT-93	FT-93 faller (EO-U77)
+3	M54	dekket	FT-82	
+3	M55	dekket	FT-80	
+3	M56	mangler	SR-201	Tallene for standardsatsene står ikke i noen rad
+3	M57	delvis	D1-89, D2-41	Mangler grensene: promille over 0 og minstebeløp fra 0 kr
+3	M58	dekket	D1-90, D1-92, D1-94	
+3	M59	dekket	D1-78, SR-78	
+3	M60	dekket	D1-67	
+3	M61	dekket	D1-65, D1-75	
+3	M62	dekket	SR-66, D1-66	Radene krever bare medlemskap og én godkjenner; HR er ikke et vilkår
+3	M63	dekket	SR-145	
+3	L01	dekket	EB-01	
+3	L02	dekket	EB-02	
+3	L03	dekket	EB-03	
+3	L04	dekket	EB-09, EB-13	
+3	L05	dekket	EB-10	
+3	L06	dekket	EB-08, SR-95, SR-15	
+3	L07	dekket	EB-22	
+3	L08	dekket	EB-23, EB-24	
+3	L09	dekket	EB-29	
+3	L10	dekket	EB-28, LF-77	
+3	L11	dekket	EB-69, EB-75	
+3	L12	dekket	EB-72	
+3	L13	dekket	EB-88	
+3	L14	dekket	KO-20, KO-21	
+3	L15	dekket	KO-06	
+3	L16	dekket	EB-01, EB-62	
+3	L17	dekket	EB-137	
+3	L18	dekket	EB-138	
+3	L19	dekket	D1-65, D1-27	
+3	L20	dekket	D1-65, SR-66	
+3	L21	dekket	D1-67	
+3	L22	dekket	D1-70	
+3	L23	dekket	SR-69	
+4	H01	dekket	SR-53	
+4	H02	dekket	SR-53	
+4	H03	dekket	SR-55	
+4	H04	dekket	SR-53, SR-54	
+4	H05	delvis	SR-53, SR-198	At manglende krav eller dager er en feil, mangler (C4-02)
+4	H06	dekket	SR-56	Dekket av tillegget fra samtale 3
+4	H07	delvis	SR-56	Lagene mellom det første og det siste mangler (C4-01)
+4	H08	dekket	SR-58	
+4	H09	dekket	SR-57	
+4	H10	dekket	SR-57	Dekket av tillegget fra samtale 3
+4	H11	dekket	SR-60	
+4	H12	dekket	SR-60	Dekket av tillegget fra samtale 3
+4	H13	delvis	SR-60	Hva som vises for en frist uten verdi, mangler (C4-03)
+4	H14	delvis	SR-53, SR-198	At manglende krav eller dager er en feil, mangler (C4-02)
+4	H15	dekket	SR-51	
+4	H16	dekket	SR-52	
+4	H17	dekket	FT-83, FT-85	
+4	H18	dekket	FT-84, FT-94	
+4	H19	dekket	FT-86, FT-87	
+4	H20	dekket	FT-89, FT-91	
+4	H21	dekket	FT-90, SR-62	
+4	H22	dekket	FT-91, FT-93, SR-49	
+4	H23	dekket	FT-80, FT-81, SR-59	
+4	H24	dekket	FT-80	
+4	H25	dekket	FT-82	
+4	H26	dekket	SR-45, SR-46	
+4	H27	delvis	SR-48	Rekkefølgen mot minstebeløpet og fire desimaler mangler (C4-04)
+4	H28	dekket	SR-198	Dekket av den nye raden fra samtale 3
+4	H29	mangler	D1-106	Klassifiseringen av gamle frister i migrasjonen står ikke hos oss (C4-05)
+4	H30	dekket	D2-44	
+4	H31	dekket	D1-88, SR-149	
+4	H32	dekket	D1-88, SR-149	
+4	H33	dekket	D1-87, D1-93	
+4	H34	dekket	LF-18, LF-20	
+4	H35	delvis	LF-19	Ulesbart registreringstidspunkt mangler (C4-06)
+4	H36	dekket	LF-20	
+4	H37	dekket	LF-20, LF-23, LF-30	
+4	H38	dekket	LF-17, LF-20	
+4	H39	dekket	LF-21, LF-17	
+4	H40	delvis	UT-45	At kravet også gjaldt dagen det ble erstattet, mangler (C4-07)
+4	H41	dekket	UT-46, SK-31	
+4	H42	dekket	UT-45	
+4	H43	dekket	UT-47, SK-31	
+4	H44	dekket	FH-80, SK-159, SK-160	
+4	H45	dekket	UT-43, SK-183	
+4	H46	dekket	UT-44, SK-184, SK-185, KO-51	
+4	H47	delvis	UT-43	Betegnelsene fra senere og bortfalte krav mangler (C4-08)
+4	H48	dekket	SK-118, SK-119	
+4	H49	dekket	SK-16	
+4	H50	dekket	SK-165, SK-166	
+4	H51	dekket	SK-170, KO-125, KO-126	
+4	H52	dekket	LF-46	
+4	H53	dekket	SK-173, KO-132, KO-133	
+4	H54	delvis	SK-174	At avsenderen kan endres ved en retting, mangler (C4-09)
+4	H55	dekket	SK-169, SK-175	
+4	H56	dekket	SK-168, SK-170	
+4	H57	dekket	UT-104	
+4	H58	dekket	UT-105	
+4	H59	delvis	SL-23	Avsenderen og den som la til brevet, skilles ikke (C4-10)
+4	H60	delvis	D1-53	At saksversjonen ikke endres, mangler (C4-11)
+4	H61	dekket	UT-22, UT-26, UT-31	
+4	H62	dekket	UT-23	
+4	H63	dekket	UT-23	Dekket av tillegget fra samtale 2
+4	H64	dekket	UT-29	
+4	H65	dekket	UT-30, VT-95	
+4	H66	dekket	SK-147	
+4	H67	dekket	SK-121, SK-146, LF-112	
+4	H68	dekket	SK-149, SK-150, UT-33	
+4	H69	dekket	FT-69, SK-130, SK-131	
+4	H70	dekket	SK-126, SK-131	
+4	H71	dekket	SK-135, SK-136	
+4	H72	dekket	FT-22, FT-25, SK-26	
+4	H73	dekket	FT-26	
+4	H74	dekket	FT-23, FT-27, FT-44	
+4	H75	dekket	SK-143	
+4	H76	dekket	SK-140, SK-141	
+4	H77	dekket	FT-15, FT-16, FT-17, FT-18	
+4	H78	dekket	KO-159, KO-161, SK-41	
+4	H79	dekket	FH-61, UT-50	
+4	H80	dekket	FH-54, FH-56, FH-57, FH-58	
+4	H81	dekket	FH-60, FH-69, FH-71	
+4	H82	dekket	FH-67	
+4	H83	dekket	FH-74, FH-75	
+4	H84	dekket	FH-74, FH-77, FH-78	
+4	H85	dekket	FH-88	
+4	H86	delvis	FH-79	Grensen på selve bortfallsdagen mangler (C4-12)
+4	H87	dekket	FH-47, FH-48	
+4	H88	dekket	FH-52	
+4	H89	dekket	FH-53, LF-50	
+4	H90	dekket	FT-123, VK-01	Dekket av den nye raden FT-123 fra en tidligere samtale
+4	H91	dekket	VK-09, EB-124	
+4	H92	dekket	VK-53, VK-59, VK-60	
+4	H93	dekket	VK-59, VT-01	
+4	H94	dekket	VK-48, VK-49, VK-50	
+4	H95	dekket	VK-87, VT-06	
+4	H96	dekket	VK-55, VK-56	
+4	H97	dekket	VT-22, VT-24, VT-25	
+4	H98	dekket	VT-23	
+4	H99	dekket	VT-16, VT-25	
+4	H100	dekket	VT-01, VT-05, VT-12	
+4	H101	dekket	VT-12, VT-13	
+4	H102	dekket	VT-29, VT-30	
+4	H103	dekket	SK-138, VK-83, FT-32	
+4	H104	dekket	FT-47, FT-53, FT-54	
+4	H105	dekket	FT-47, TK-39	
+4	H106	dekket	FT-59	
+4	H107	dekket	FT-60, FT-61	
+4	H108	dekket	FT-34	
+4	H109	dekket	TK-37, TK-38	
+4	H110	delvis	LF-116	Leseregelen for et svar uten feltet mangler (C4-13)
+4	H111	dekket	TK-15	
+4	H112	dekket	TK-12	
+4	H113	dekket	TK-17, LF-109	
+4	H114	dekket	FH-44, TK-26	
+4	H115	dekket	FH-50, SK-121	
+4	H116	dekket	EB-113, VK-10	
+4	H117	dekket	EB-110, EB-111, VT-40	
+4	H118	dekket	VT-42, VT-43, VT-44	
+4	H119	dekket	FT-06	
+4	H120	dekket	FT-11, FT-13	
+4	H121	dekket	VT-56, VT-57	
+4	H122	dekket	VT-49, VT-51, VT-52	
+4	H123	dekket	VT-46	
+4	H124	dekket	VT-67, VT-69	
+4	H125	delvis	SR-66, SR-199	Bare i «grunn» i SR-66. Testen som sperrer, mangler (C4-14)
+4	H126	dekket	D1-74	
+4	H127	dekket	D1-71, SR-67	
+4	H128	dekket	D1-72, SR-68	
+4	H129	dekket	D1-69	
+4	H130	dekket	D1-70, D1-75, SR-71	
+4	H131	dekket	SR-72	
+4	H132	dekket	D1-76, SR-74	
+4	H133	dekket	SR-73	
+4	H134	dekket	D1-79, SR-74	
+4	H135	dekket	D2-24, SR-75	
+4	H136	dekket	SR-79	
+4	H137	dekket	D2-35, D2-36, SR-65, SR-74	
+4	H138	dekket	SR-98, SR-99	
+4	H139	dekket	SR-98	
+4	H140	delvis	SR-115	Nøyaktig 72 timer og en liste som aldri er hentet, mangler (C4-15)
+4	H141	dekket	SL-44, SR-117, SR-118	
+4	H142	dekket	SR-108	
+4	H143	dekket	D2-10, D2-11, SR-111	
+4	H144	dekket	D1-27, D2-15, D2-31	
+4	H145	dekket	D2-32	
+4	H146	delvis	SR-18	Gjentaket og vedlegget til innlegget i en inaktiv kontrakt mangler (C4-16)
+4	H147	dekket	D1-30, SR-144	
+4	H148	mangler	D1-107	Tilbakefyllingen av åpne saker står ikke hos oss (C4-17)
+4	H149	dekket	SR-145	
+4	H150	dekket	D2-27	
+4	H151	dekket	D1-25, SR-20, SR-25, SR-26	
+4	H152	dekket	FH-16, KO-96, SR-23	
+4	H153	delvis	D1-25, SR-23, SR-200	Hva kvitteringen sier med et eldre varsel, mangler (C4-18)
+4	H154	dekket	SR-02	
+4	H155	dekket	VK-27, VK-28, VK-31	
+4	H156	dekket	SR-08	
+4	H157	delvis	SR-09	Lister og ruten, saken og versjonen mangler (C4-19)
+4	H158	delvis	SR-19	Rekkefølgen på feilene mangler (C4-20)
+4	H159	dekket	D1-32, SR-32	
+4	H160	dekket	D1-34	
+4	H161	dekket	D1-35, D1-37, SR-33	
+4	H162	dekket	SK-51	
+4	H163	dekket	D1-97, SR-150	
+4	H164	delvis	SR-158	Småord, norske bokstaver og navn på ett ord mangler (C4-21)
+4	H165	dekket	EB-06, SR-29, SR-31	
+4	H166	dekket	D1-42, LF-27	
+4	H167	dekket	D1-41, D1-44	
+4	H168	delvis	SR-28, EB-83, D1-39, D1-108	SR-28 har feilen i serveren, men ikke at basen mangler arten (C4-22)
+4	H169	dekket	EB-62, EB-63, EB-64	
+4	H170	dekket	SK-104, SK-105, SK-108	
+4	H171	dekket	TK-69	
+4	H172	dekket	TK-50	
+4	H173	dekket	TK-51, TK-52	
+4	H174	dekket	TK-87, TK-89	
+4	H175	dekket	TK-90, TK-133	
+4	H176	dekket	TK-130	
+4	H177	dekket	TK-132	
+4	H178	dekket	TK-120, TK-136	
+4	H179	dekket	TK-134, TK-135	
+4	H180	delvis	TK-136	Én linje per brev og rekkefølgen mangler (C4-23)
+4	H181	dekket	TK-92	
+4	H182	dekket	TK-93	
+4	H183	dekket	TK-67, TK-68	
+4	H184	dekket	TK-66	
+4	H185	dekket	TK-65	
+4	H186	dekket	TK-49	
+4	H187	dekket	TK-48	
+4	H188	delvis	TK-76	Setningen om at standpunktet ikke endres, mangler (C4-24)
+4	H189	dekket	TK-44, TK-45, TK-46	
+4	H190	delvis	TK-139	Manglende rad og nummereringen mangler (C4-25)
+4	H191	dekket	TK-81	
+4	H192	dekket	TK-80, TK-82, VT-109	
+4	H193	dekket	TK-81	
+4	H194	dekket	FT-112, FT-115	
+4	H195	dekket	FT-115, FT-116	
+4	H196	dekket	FT-69, TK-120	
+4	H197	dekket	VT-98, VT-100	
+4	H198	dekket	VT-75	
+4	H199	dekket	VT-87	
+4	H200	dekket	TK-58, VT-88, VT-114	
+4	H201	dekket	TK-124, TK-125	
+4	H202	delvis	TK-116	At tittelen i tråden kan avvike, mangler (C4-26)
+4	H203	dekket	TK-127	
+4	H204	dekket	SK-50, TK-60	
+4	H205	dekket	SK-72, SK-73	
+4	H206	delvis	SK-71	Den gamle tekstlisten alene mangler (C4-27)
+4	H207	dekket	LF-78, LF-79	
+4	H208	dekket	EB-38	
+4	H209	dekket	EB-91, EB-130	
+4	H210	dekket	EB-55, EB-59, EB-94, EB-131	
+4	H211	dekket	EB-48, EB-82, EB-95	
+4	H212	dekket	EB-89, EB-90	
+4	H213	dekket	EB-103, EB-105	
+4	H214	dekket	EB-61	
+4	H215	dekket	TK-112, TK-114	
+4	H216	dekket	TK-115	
+4	H217	dekket	TK-106	
+4	H218	dekket	TK-102, TK-103, TK-108	
+4	H219	dekket	EB-118, EB-137	
+4	H220	dekket	EB-55, EB-56, EB-57, EB-58	
+4	H221	delvis	EB-133	Betinget sammenfall står bare i «grunn» (C4-28)
+4	H222	dekket	EB-132	
+4	H223	dekket	EB-125, EB-126, EB-127	
+4	H224	dekket	SR-85, SR-86	
+4	H225	dekket	SR-85	
+4	H226	dekket	EB-132	
+4	H227	mangler	SR-87, EB-153	Flere tall i én celle i Excel-fila står ikke hos oss (C4-29)
+4	H228	dekket	SR-84	
+4	H229	delvis	SL-04	Statusen og flere rader i én handling mangler (C4-30)
+4	H230	dekket	D2-47, D2-52	
+4	H231	dekket	D1-45, SL-05, SL-19	
+4	H232	dekket	SL-10, SL-11	
+4	H233	dekket	SL-08, SL-09	
+4	H234	dekket	SL-25	
+4	H235	dekket	D2-51	
+4	H236	dekket	D1-47, D1-61, SL-28	
+4	H237	dekket	D2-61	
+4	H238	delvis	SL-38	Vår rad er upresis: kommentaren nevner den som la til (C4-31)
+4	H239	dekket	SL-39	
+4	H240	dekket	D2-72, SR-140	
+4	H241	dekket	D2-68, SR-139	
+4	H242	dekket	D2-64, SL-53	
+4	H243	dekket	D2-67, SR-141	
+4	H244	dekket	D1-51, D1-52	
+4	M01	dekket	SR-15	
+4	M02	dekket	LF-01, LF-02, LF-03, LF-09	
+4	M03	dekket	EB-66, LF-26	
+4	M04	dekket	LF-06, LF-07, LF-08	
+4	M05	dekket	LF-07, LF-17	
+4	M06	dekket	LF-12, LF-14, SK-61, SK-62	
+4	M07	delvis	LF-15	Myk bindestrek og pil mangler (C4-32)
+4	M08	dekket	LF-52	
+4	M09	dekket	LF-23	
+4	M10	dekket	LF-32, LF-35, LF-36	
+4	M11	dekket	LF-37, LF-38	
+4	M12	dekket	LF-41, LF-42, LF-48	
+4	M13	dekket	LF-39, LF-44, LF-45, LF-47	
+4	M14	dekket	LF-43, LF-118, LF-130, LF-137	
+4	M15	dekket	LF-50, LF-51	
+4	M16	dekket	LF-53	
+4	M17	dekket	LF-68, LF-70	
+4	M18	dekket	LF-73	
+4	M19	dekket	LF-84, LF-85	
+4	M20	dekket	LF-56, LF-57	
+4	M21	dekket	FH-32, LF-65	
+4	M22	dekket	SK-158	
+4	M23	mangler	LF-154	Oversettelsen av kodene fra katalogen står ikke hos oss (C4-33)
+4	M24	dekket	FH-04, LF-88	Datoen kan mangle i formatet, men kreves når påberopelsen sendes (FH-04)
+4	M25	dekket	FH-03, FH-05, FT-120	
+4	M26	dekket	D1-14, LF-61	
+4	M27	dekket	LF-113	
+4	M28	dekket	LF-112, LF-114, LF-115	
+4	M29	dekket	LF-91, LF-109, SK-127	
+4	M30	dekket	SK-125, SK-126, SK-129	
+4	M31	dekket	SK-155, SK-156, SK-157	
+4	M32	dekket	SK-122, SK-123	
+4	M33	dekket	VK-04, VK-06	
+4	M34	dekket	VK-05	
+4	M35	dekket	VK-15	
+4	M36	dekket	VK-21	
+4	M37	dekket	VK-61, VK-62, VT-101	
+4	M38	dekket	VK-94, VK-95, VK-96	
+4	M39	dekket	VK-82	
+4	M40	dekket	SK-138, VT-59, VT-60	
+4	M41	dekket	VK-83	
+4	M42	dekket	EB-117, VK-83	
+4	M43	dekket	FT-02, FT-05, LF-90	
+4	M44	dekket	FT-52	
+4	M45	dekket	FT-41	
+4	M46	dekket	FT-45, FT-60	
+4	M47	dekket	FT-60, FT-66	
+4	M48	dekket	FT-53, FT-60, FT-61, LF-110	
+4	M49	dekket	TK-24, TK-28, TK-30	
+4	M50	dekket	TK-09, TK-14	
+4	M51	dekket	FT-76, KO-120, KO-121	
+4	M52	dekket	FT-77, FT-78	
+4	M53	dekket	SK-64, SK-65	
+4	M54	dekket	TK-01, TK-85, TK-140	
+4	M55	dekket	TK-85	
+4	M56	dekket	FT-109, TK-95, VT-83	
+4	M57	dekket	LF-71, TK-97	
+4	M58	dekket	TK-118	
+4	M59	dekket	TK-63, TK-84, TK-94	
+4	M60	dekket	TK-40, TK-41	
+4	M61	dekket	TK-40, TK-42	
+4	M62	dekket	FH-116	
+4	M63	delvis	FH-02	Hvilken bestemmelse hvert forhold har, og sammenstillingen, mangler (C4-47)
+4	M64	dekket	FH-115	
+4	M65	delvis	FH-117, FH-118, TK-86, FH-135	Unntaket for en påberopelse lagt til mangler (C4-34)
+4	M66	dekket	FT-107	
+4	M67	dekket	FT-19, FT-108	
+4	M68	dekket	FT-50, FT-114	
+4	M69	dekket	VT-70	
+4	M70	dekket	VT-97, VT-110	
+4	M71	dekket	VT-122, VT-123, VT-124	
+4	M72	dekket	TK-126, TK-128, TK-129	
+4	M73	dekket	EB-24, EB-37, TK-104, TK-109	
+4	M74	dekket	LF-136, LF-138	
+4	M75	dekket	LF-133, LF-135	
+4	M76	dekket	LF-131, LF-132	
+4	M77	dekket	LF-119, LF-120, LF-122	
+4	M78	dekket	LF-125, LF-126	
+4	M79	dekket	LF-144	
+4	M80	dekket	LF-146, LF-148	
+4	M81	dekket	LF-147	
+4	M82	dekket	LF-149	
+4	M83	dekket	LF-150	
+4	M84	dekket	LF-151, LF-152	
+4	M85	dekket	LF-124, LF-143	
+4	M86	dekket	TK-82, TK-83	
+4	M87	dekket	SR-94, SR-95	
+4	M88	dekket	SR-100	
+4	M89	dekket	D2-16	
+4	M90	dekket	D2-26, D2-102	
+4	M91	mangler	D1-109	Hva et internt notat kan gjelde, står ikke hos oss (C4-35)
+4	M92	dekket	SR-146, SR-147	
+4	M93	dekket	D2-19	
+4	M94	dekket	D2-77, D2-80	
+4	M95	dekket	D2-76, D2-85	
+4	M96	dekket	D2-87	
+4	M97	dekket	D2-86, D2-90, D2-91	
+4	M98	delvis	D2-90	Samme felt to ganger mangler (C4-36)
+4	M99	dekket	SR-157	
+4	M100	delvis	D2-93, D1-110	At begge valgene ikke kan oppgis, mangler (C4-37)
+4	M101	dekket	D2-97	
+4	M102	dekket	D1-85, D1-91, D1-94	
+4	M103	dekket	D1-89	Dekket av tillegget i D1-89
+4	M104	dekket	D1-90	
+4	M105	delvis	D2-42	Ulesbar verdi i registreringen mangler (C4-38)
+4	M106	dekket	D1-86	
+4	M107	dekket	D1-93	
+4	M108	dekket	D1-24	
+4	M109	dekket	D1-09, D1-10, SR-12	
+4	M110	dekket	SR-11	
+4	M111	dekket	SR-69	Dekket av tillegget i SR-69
+4	M112	delvis	SR-132	Hva rensingen gjør, mangler (C4-39)
+4	M113	delvis	SR-133	Ukjente filtyper mangler (C4-40)
+4	M114	dekket	D1-59, D1-60, SR-135	
+4	M115	dekket	D1-56, SR-129	
+4	M116	dekket	D1-57, D1-58	
+4	M117	dekket	D1-57, SR-134	
+4	M118	dekket	D2-63, SR-136, SR-138	
+4	M119	dekket	SR-137, SR-138, SR-139	
+4	M120	delvis	SR-137	Rekkefølgen på avvisningene mangler (C4-41)
+4	M121	delvis	SR-139	Kodepunktet og grensen på ti mangler (C4-42)
+4	M122	dekket	SL-39	
+4	M123	dekket	UT-104, UT-106	
+4	M124	delvis	VT-136	At én kravpost gjør hele svaret subsidiært, mangler (C4-43)
+4	M125	dekket	FH-130, FH-131, UT-87	
+4	M126	dekket	FH-60, FH-69, UT-69	
+4	M127	delvis	UT-61, UT-78, UT-106	Merket i sakslisten for en uforstått sak mangler (C4-44)
+4	M128	dekket	UT-61, UT-88, UT-89	
+4	M129	dekket	SR-43	
+4	M130	dekket	SR-40, SR-42	
+4	M131	dekket	SK-56, SR-37, SR-38	
+4	M132	dekket	SR-34, SR-35	
+4	M133	dekket	SR-81, VT-138, VT-139	
+4	M134	dekket	FH-106, FT-104, VT-140	
+4	M135	dekket	EB-120, EB-121, EB-122	
+4	L01	dekket	LF-25, SR-22	
+4	L02	dekket	EB-01, SR-22	
+4	L03	dekket	LF-33	
+4	L04	dekket	LF-34	
+4	L05	dekket	LF-34	
+4	L06	dekket	D1-05, D1-26	
+4	L07	dekket	D1-20, D1-21, D1-27	
+4	L08	dekket	D1-03, SR-04	
+4	L09	dekket	D1-03, D1-05	
+4	L10	dekket	D1-01, D1-02	
+4	L11	dekket	D1-11	
+4	L12	dekket	LF-95, LF-96, LF-97	
+4	L13	dekket	FH-33, LF-96	
+4	L14	dekket	LF-17	
+4	L15	dekket	VK-03, VK-53	
+4	L16	dekket	FT-02, FT-33	
+4	L17	dekket	SR-59	
+4	L18	dekket	SR-44, SR-47	
+4	L19	dekket	D1-89	
+4	L20	dekket	D1-65, D1-66	
+4	L21	dekket	SR-97	
+4	L22	dekket	D2-26, SR-97	
+4	L23	dekket	D1-83, SR-50	
+4	L24	dekket	D1-64, SR-132	
+4	L25	dekket	D1-56, SR-130	
+4	L26	dekket	SL-21	
+4	L27	dekket	SL-02	
+4	L28	dekket	TK-03	
+4	L29	dekket	FT-01, KO-69	
+4	L30	delvis	KO-69, KO-70, FT-01, KO-184	At vederlagskravet kan stå uten begrunnelse, mangler (C4-45)
+4	L31	delvis	FH-37, FH-38, FH-39, FH-40, KO-185	At svaret på vederlag og frist kan stå uten begrunnelse, mangler (C4-46)
+4	L32	dekket	SR-80	
+4	L33	dekket	EB-138, SR-89	
+4	HJ01	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 32.1 (C4-47)
+4	HJ02	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 14.6 (C4-47)
+4	HJ03	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 21.4 (C4-47)
+4	HJ04	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 24.2.2 (C4-47)
+4	HJ05	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 31.3 (C4-47)
+4	HJ06	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 14.4 (C4-47)
+4	HJ07	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 15.2 (C4-47)
+4	HJ08	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 26.3 (C4-47)
+4	HJ09	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 22 (C4-47)
+4	HJ10	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 23.1 (C4-47)
+4	HJ11	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 24.1 (C4-47)
+4	HJ12	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 23.3 (C4-47)
+4	HJ13	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 19.1 (C4-47)
+4	HJ14	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 10.2 (C4-47)
+4	HJ15	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 38.1 annet ledd (C4-47)
+4	HJ16	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 29.2 (C4-47)
+4	HJ17	delvis	FH-02	Unummerert rad i hjemmelstabellen: punkt 33.1 c (C4-47)

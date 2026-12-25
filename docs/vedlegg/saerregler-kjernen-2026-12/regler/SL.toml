@@ -42,8 +42,8 @@ dekker = ["M:S75"]
 
 [[regel]]
 id = "SL-04"
-regel = "Det som skal leveres for et brev (brevet, brevteksten, merkingen, profilen, målet i Catenda og summen), fryses i leveringsoppdraget sammen med hendelsen. Et nytt forsøk sender det samme."
-sted = ["server/levering.ts:lagOppdrag"]
+regel = "Det som skal leveres for et brev (brevet, brevteksten, merkingen, profilen, målet i Catenda og summen), fryses i leveringsoppdraget sammen med hendelsen. Et nytt forsøk sender det samme. Oppdraget har også statusen saken fikk med dette brevet, og utgaven av kjernen. Skriver en handling flere brev, har hvert oppdrag statusen etter sitt eget brev, ikke etter det siste."
+sted = ["server/levering.ts:lagOppdrag", "server/saker.ts:etterRaden"]
 belegg = ["LV-U87 punkt 5, 6 og 7"]
 tester = []
 utfall = "med videre"
@@ -51,6 +51,7 @@ endring = "Et dokument er ikke et brev og endrer ikke utfallet (OV-U150 punkt 1)
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H229"
 tema = ["papirordre"]
 dekker = ["M:S90"]
 
@@ -320,7 +321,7 @@ dekker = ["K:server/brev.ts:77:BREV_KAN_IKKE_GJENGIS"]
 
 [[regel]]
 id = "SL-23"
-regel = "Når en part åpner et brev fra den andre parten, lagres det at personen har lest det. Egne brev, og brev åpnet med leserolle, registreres ikke. Et usikkert svar fra basen gir ett nytt forsøk."
+regel = "Når en part åpner et brev fra den andre parten, lagres det at personen har lest det. Egne brev, og brev åpnet med leserolle, registreres ikke. Et usikkert svar fra basen gir ett nytt forsøk. Det avgjørende er hvem som sendte brevet, ikke hvem som la det til i saken."
 sted = ["server/brev.ts:registrerBrevlesing"]
 belegg = []
 tester = []
@@ -329,6 +330,7 @@ endring = ""
 grunn = "Belegget er bestillingen i #2561. Lesestatusen er ikke en regel om når brevet er kommet fram (LV-U86 punkt 1)."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H59"
 tema = []
 dekker = ["M:S242"]
 
@@ -534,7 +536,7 @@ dekker = ["M:S136"]
 
 [[regel]]
 id = "SL-38"
-regel = "Når et brev er levert eller korrespondanse er lagt til, skrives én kommentar på topicen som sier hva det er, hvilken part det kom fra og datoen, med lenke til saken. Den sier ikke status eller hvem som skal handle."
+regel = "Når et brev er levert eller korrespondanse er lagt til, skrives én kommentar på topicen, med lenke til saken. For et brev sier den hva det er, hvilken part som sendte det og datoen. For korrespondanse sier den hvilken part som la den til og når, ikke hvem som sendte den eller når. Den sier ikke status eller hvem som skal handle."
 sted = ["server/brevkommentar.ts:brevkommentartekst"]
 belegg = ["OV-U150 «Felles for vedtakene»", "OV-U150 punkt 2"]
 tester = ["server/tester/brevkommentar.test.ts: teksten i kommentaren ved levering (#1444)"]
@@ -543,6 +545,7 @@ endring = "Teksten for noe uten brevtekst må skille et dokument fra en endrings
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H238"
 tema = ["papirordre"]
 dekker = ["R:SV-70"]
 

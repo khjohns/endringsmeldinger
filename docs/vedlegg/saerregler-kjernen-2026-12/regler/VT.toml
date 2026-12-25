@@ -135,9 +135,9 @@ dekker = ["R:VE-43"]
 
 [[regel]]
 id = "VT-09"
-regel = "For en kravpost på enhetspriser eller regningsarbeid står standpunktene i rekkefølgen oppgjørsformen, varselet etter punkt 34.3.3, justeringen og kravposten uten beløp. Hver innsigelse gjør standpunktene etter den subsidiære, bare for den kravposten."
-sted = ["kjerne/spor/vederlag/frysing.ts:beregningsregelLag"]
-belegg = ["VS-U146 punkt 15", "OV-U115 punkt 8 og 23"]
+regel = "For en kravpost på enhetspriser eller regningsarbeid står standpunktene i rekkefølgen oppgjørsformen, varselet etter punkt 34.3.3, justeringen og kravposten uten beløp. Hver innsigelse gjør standpunktene etter den subsidiære, bare for den kravposten. Står det ikke noe standpunkt etter innsigelsen, åpner den ikke et nytt lag, og kravposten uten beløp står i det samme laget."
+sted = ["kjerne/spor/vederlag/frysing.ts:beregningsregelLag", "kjerne/regler/vederlag.ts:lagIKravposten"]
+belegg = ["VS-U146 punkt 15", "OV-U115 punkt 8 og 23", "VS-U56", "KA-U64"]
 tester = []
 utfall = "med videre"
 endring = "Innsigelsen etter punkt 34.3.3 kan gjelde bare noen av varslene kravposten bygger på. Er kravposten også særskilt, kommer V6 før V7, og fører begge fram, gjelder begge begrensningene (VS-U146 punkt 15, VS-U153)."
@@ -145,6 +145,7 @@ grunn = ""
 dekning = "modellen"
 mangler = ""
 i_det_nye = "Innsigelse.plass og Oppgjoer.begrens, med bare for noen varsler."
+codex = "Samtale 2, H84"
 tema = []
 dekker = ["F:kjerne/spor/vederlag/frysing.ts:beregningsregelLag", "R:VE-40", "R:VE-53", "R:BR-53"]
 
@@ -728,7 +729,7 @@ dekker = []
 
 [[regel]]
 id = "VT-46"
-regel = "Et krav lagt til med en eldre dato blir av seg selv varselet for kravposten. Det gjelder ikke når et krav i saken viser til et annet varsel etter samme bestemmelse for kravposten."
+regel = "Et krav lagt til med en eldre dato blir av seg selv varselet for kravposten når det er sendt en tidligere dag enn kravversjonen. Samme dag er ikke nok. Det gjelder ikke når et krav i saken viser til et annet varsel etter samme bestemmelse for kravposten."
 sted = [
   "kjerne/spor/vederlag/utledning.ts:kravpostvarslene",
   "kjerne/spor/vederlag/utledning.ts:eldreKravFoer",
@@ -740,6 +741,7 @@ tester = []
 utfall = "faller"
 endring = ""
 grunn = "VS-U146 punkt 9 og 10 og OV-U150 punkt 1: Et dokument er et varsel bare når totalentreprenøren viser til det i kravet."
+codex = "Samtale 2, H27"
 tema = []
 dekker = [
   "M:F2011q",
@@ -757,17 +759,19 @@ dekker = [
 
 [[regel]]
 id = "VT-47"
-regel = "Kravversjonene og kravene som er lagt til, sorteres etter datoen de ble sendt slik den er rettet, og rekkefølgen avgjør hvilket krav som er varselet. Er datoen lik, avgjør plassen i journalen."
+regel = "Kravversjonene og kravene som er lagt til, sorteres etter datoen de ble sendt slik den er rettet, og rekkefølgen avgjør hvilket krav som er varselet. Er datoen lik, avgjør plassen i journalen. Finnes ikke varselet i kravversjonen eller en tidligere versjon, letes det i de senere versjonene."
 sted = [
   "kjerne/spor/vederlag/utledning.ts:etterDatoen",
   "kjerne/spor/vederlag/utledning.ts:lestPaaDagen",
   "kjerne/spor/vederlag/utledning.ts:kravEtterDatoen",
+  "kjerne/spor/vederlag/utledning.ts:varseletForKravposten",
 ]
-belegg = ["VS-U115", "OV-U120"]
+belegg = ["VS-U115", "OV-U120", "VS-U96 punkt 22 og 23"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 9–11: Bare brev er krav, et brev har datoen det ble sendt, og totalentreprenøren velger varselet. Rekkefølgen kan da ikke endres av en retting."
+codex = "Samtale 2, H29"
 tema = ["samme dag"]
 dekker = [
   "M:F2509a",
@@ -779,13 +783,17 @@ dekker = [
 
 [[regel]]
 id = "VT-48"
-regel = "Visningen sier hvilket eldre krav som er varselet for en kravpost, med datoen etter rettingene og brevet datoen er rettet i."
-sted = ["kjerne/spor/vederlag/visning.ts:varseleneIEldreKrav"]
-belegg = ["OV-U120"]
+regel = "Visningen sier hvilket eldre krav som er varselet for en kravpost, med datoen etter rettingene og brevet datoen er rettet i. Den viser også et eldre krav som er varselet for en kravpost ingen versjon i rekken har."
+sted = [
+  "kjerne/spor/vederlag/visning.ts:varseleneIEldreKrav",
+  "kjerne/utledning/visning.ts:varsleneIVederlaget",
+]
+belegg = ["OV-U120", "MM-U63"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "VS-U146 punkt 9 og 10: Varselet er det totalentreprenøren viser til, og visningen leser det av kravet."
+codex = "Samtale 2, H32"
 tema = []
 dekker = ["M:F2509c", "F:kjerne/spor/vederlag/visning.ts:varseleneIEldreKrav"]
 
@@ -815,20 +823,23 @@ dekker = [
 
 [[regel]]
 id = "VT-50"
-regel = "Skifter kravposten oppgjørsform, trenger den varselet etter den nye bestemmelsen. Varselet etter den gamle følger ikke med, heller ikke når kravposten skifter tilbake."
+regel = "Skifter kravposten oppgjørsform, trenger den varselet etter den nye bestemmelsen, og varselet etter den gamle følger ikke med. Skifter den tilbake uten et nytt valg, gjelder igjen varselet den hadde etter den bestemmelsen. Et uttrykkelig valg etter et skifte gjelder alltid, også når det gjentar det gamle."
 sted = [
   "kjerne/spor/vederlag/utledning.ts:kravpostvarslene",
   "kjerne/spor/vederlag/utledning.ts:valgetRettes",
   "kjerne/spor/vederlag/utledning.ts:varseletForKravposten",
 ]
-belegg = ["VS-U146 punkt 9 med V7 og V8"]
-tester = []
+belegg = ["VS-U146 punkt 9 med V7 og V8", "VS-U96 punkt 2, 22 og 23"]
+tester = [
+  "kjerne/tester/feilinnfoering.ts: F3411a («har kravposten igjen varselet etter punkt 34.3.3 når den skifter til punkt 34.4 og tilbake»)",
+]
 utfall = "med videre"
 endring = "Kravet sier alltid hvilke varsler kravposten bygger på, og kan også vise til et brev som varslet etter en annen bestemmelse (VS-U146 punkt 9)."
 grunn = ""
 dekning = "modellen"
 mangler = ""
 i_det_nye = "maaVelge følger formen i den nye versjonen."
+codex = "Samtale 2, H20"
 tema = []
 dekker = ["M:F3411a", "M:F3411d", "M:F3411f", "F:kjerne/spor/vederlag/utledning.ts:varseletForKravposten"]
 
@@ -2235,16 +2246,20 @@ dekker = ["F:kjerne/spor/vederlag/visning.ts:vederlagetISakslisten"]
 
 [[regel]]
 id = "VT-136"
-regel = "Beløpet for svaret i sakslisten er det byggherren godkjenner om ingen innsigelse fører fram, merket som subsidiært når det er det."
+regel = "Beløpet for svaret i sakslisten er det byggherren godkjenner om ingen innsigelse fører fram, merket som subsidiært når det er det. Er svaret på minst én kravpost subsidiært, er hele svaret merket som subsidiært. Det gjelder også når det bare er den særskilte vederlagsjusteringen."
 sted = ["kjerne/spor/vederlag/visning.ts:vederlagssvaretISakslisten"]
 belegg = ["OV-U31", "MM-U45"]
-tester = ["kjerne/tester/betegnelse.test.ts: det sakslisten leser av kjernen (#1779)"]
+tester = [
+  "kjerne/tester/betegnelse.test.ts: det sakslisten leser av kjernen (#1779)",
+  "server/tester/sakslinje.test.ts: #1218: med posten etter § 34.1.3 annet ledd er kravet og svaret summen av postene, og svaret er subsidiært når posten er det (OV-U23, OV-U31, OV-U33)",
+]
 utfall = "med videre"
 endring = ""
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Saksliste og rapport: Finnes ikke."
+codex = "Samtale 4, M124"
 tema = []
 dekker = ["F:kjerne/spor/vederlag/visning.ts:vederlagetISakslisten"]
 
@@ -2309,8 +2324,11 @@ dekker = [
 
 [[regel]]
 id = "VT-140"
-regel = "Er kravet mot en bestridt post avslått og godtatt, viser sakslisten og rapporten posten som står som før, for seg. Den er ikke med i beløpet for de andre."
-sted = ["kjerne/spor/vederlag/visning.ts:beloepeneIEnigheten"]
+regel = "Er kravet mot en bestridt post avslått og godtatt, viser sakslisten og rapporten posten som står som før, for seg. Den er ikke med i beløpet for de andre. Har ingen av de andre kravpostene et fast beløp, er beløpet i sammenfallet ukjent, ikke 0 kr."
+sted = [
+  "kjerne/spor/vederlag/visning.ts:beloepeneIEnigheten",
+  "kjerne/utledning/godtattavslag.ts:vederlagetIEnigheten",
+]
 belegg = ["EO-U73 ledd 1", "EO-U74"]
 tester = []
 utfall = "med videre"
@@ -2319,6 +2337,7 @@ grunn = "Verken feilkode eller feilinnføring. i denne delen."
 dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Saksliste og rapport: Finnes ikke."
+codex = "Samtale 2, H127"
 tema = ["bestridelse", "negative beløp"]
 dekker = []
 

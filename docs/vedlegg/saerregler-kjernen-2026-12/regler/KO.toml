@@ -146,17 +146,18 @@ dekker = ["M:F12"]
 
 [[regel]]
 id = "KO-10"
-regel = "Byggherren kan svare på nytt også når totalentreprenøren har godtatt svaret, eller svaret stemmer med kravet."
+regel = "Byggherren kan svare på nytt også når totalentreprenøren har godtatt svaret, eller svaret stemmer med kravet. Det gjelder også på forholdet når det forrige svaret var en endringsordre på papir."
 sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
-belegg = ["VS-U146 punkt 12", "MM-U34 punkt 11"]
+belegg = ["VS-U146 punkt 12", "MM-U34 punkt 11", "EO-U49 punkt 13 og 50", "OV-U124"]
 tester = []
 utfall = "med videre"
-endring = "Gjelder ikke når avslaget på forholdet er godtatt eller påberopelsen er trukket. Da er saken avsluttet (OV-U151)."
+endring = "Leddet om endringsordren på papir faller, fordi den ikke lenger er et svar (OV-U150 punkt 7). Regelen gjelder ikke når saken er avsluttet (OV-U151)."
 grunn = ""
 dekning = "modellen"
 mangler = ""
 i_det_nye = "Spor.etterBh og erStengt. Prøven har svaret på nytt, men ikke avslutningen"
-tema = []
+codex = "Samtale 3, H18"
+tema = ["papirordre"]
 dekker = ["M:F276b", "R:FO-32"]
 
 [[regel]]
@@ -479,13 +480,14 @@ dekker = [
 
 [[regel]]
 id = "KO-32"
-regel = "Et varsel etter punkt 34.1.3 sendt utenfor løsningen kan legges til med virkning også når kravet alt har varslet."
+regel = "Et varsel etter punkt 33.4, 34.1.2 eller 34.1.3 sendt utenfor løsningen kan legges til med virkning også når kravet om frist eller vederlag er sendt, så lenge saken ikke har et eget varsel etter bestemmelsen. At kravet selv regnes som varselet, hindrer det ikke."
 sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
-belegg = ["OV-U135"]
+belegg = ["OV-U135", "VS-U16", "OV-U5"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "OV-U150 punkt 1: Det legges til som et dokument. Totalentreprenøren viser til det i et krav eller et kort brev."
+codex = "Samtale 2, M17, M18. Samtale 1, 211"
 tema = []
 dekker = ["M:F2599b"]
 
@@ -746,14 +748,19 @@ dekker = ["M:F241"]
 
 [[regel]]
 id = "KO-51"
-regel = "Et svar sendt utenfor løsningen kan legges til på et eldre krav, når kravet gjaldt den dagen svaret ble sendt."
-sted = ["kjerne/kommandoer/nyttelast.ts:kontrollerSvar"]
-belegg = ["OV-U98"]
+regel = "Et svar sendt utenfor løsningen kan legges til på et eldre krav, når kravet gjaldt den dagen svaret ble sendt. Dagen et krav ble erstattet, kan både det gamle og det nye besvares."
+sted = [
+  "kjerne/kommandoer/nyttelast.ts:kontrollerSvar",
+  "kjerne/utledning/gjeldende.ts:gjaldtIKjeden",
+  "kjerne/utledning/gjeldende.ts:kravversjonenGjaldt",
+]
+belegg = ["OV-U98", "OV-U104"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Brevet svarer på det siste kravet, og sier hvilket eldre krav dokumentet svarte på (punkt 3)."
-tema = []
+codex = "Samtale 1, 118"
+tema = ["samme dag"]
 dekker = ["M:F677"]
 
 [[regel]]
@@ -1322,13 +1329,14 @@ dekker = []
 
 [[regel]]
 id = "KO-89"
-regel = "Datokontrollen gjelder varslene etter punkt 32.2, 33.4, 34.1.2 og 34.1.3. Varslene etter punkt 34.3.3 og 34.4 er med bare når de også regnes som varsel etter punkt 34.1.2."
+regel = "Datokontrollen gjelder varslene etter punkt 32.2, 33.4, 34.1.2 og 34.1.3. Varslene etter punkt 34.3.3 og 34.4 er med når saken krever varsel etter punkt 34.1.2, også når de ikke er det første varselet."
 sted = ["kjerne/kommandoer/nyttelast.ts:kontrolleresMotPaaberopelsen"]
-belegg = ["VS-U58", "VS-U98"]
+belegg = ["VS-U58", "VS-U98", "VS-U117", "VS-U118"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "VS-U146 punkt 8 og 17: Et varsel etter én bestemmelse regnes ikke som varsel etter en annen, og beskjeden gjelder et varsel uten å skille mellom bestemmelsene."
+codex = "Samtale 2, H33"
 tema = []
 dekker = ["M:F518", "M:F2764d", "M:F2764f"]
 
@@ -2306,13 +2314,14 @@ dekker = ["M:F807q"]
 
 [[regel]]
 id = "KO-156"
-regel = "Byggherren kan legge til en endringsordre på papir som svaret på forholdet, når svaret godkjenner forholdet uten innsigelse og punkt 32.2 gjelder."
+regel = "Byggherren kan legge til en endringsordre på papir som svaret på forholdet, når svaret godkjenner forholdet uten innsigelse og punkt 32.2 gjelder. Det går heller ikke når svaret leses med en innsigelse fra et tidligere svar."
 sted = ["kjerne/kommandoer/nyttelast.ts:endringsordren"]
 belegg = ["OV-U6", "OV-U124"]
 tester = []
 utfall = "faller"
 endring = ""
-grunn = "OV-U150 punkt 7: Endringsordren på papir legges bare inn i skjemaet for ny endringsordre, og er ikke et svar i saken."
+grunn = "OV-U150 punkt 7: En endringsordre på papir er ikke svaret på forholdet. Den legges inn i skjemaet for ny endringsordre."
+codex = "Samtale 3, H10"
 tema = ["papirordre"]
 dekker = ["K:kjerne/kommandoer/nyttelast.ts:845:UGYLDIG_VURDERING", "M:F807j", "R:FO-02"]
 
@@ -2369,7 +2378,7 @@ dekker = [
 
 [[regel]]
 id = "KO-161"
-regel = "Henvisningen kan i stedet gjelde korrespondanse fra byggherren som er lagt til i saken og ikke rettet."
+regel = "Henvisningen kan i stedet gjelde korrespondanse fra byggherren som er lagt til i saken og ikke rettet. Løsningen kontrollerer ikke om korrespondansen faktisk er et svar på forholdet."
 sted = [
   "kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen",
   "kjerne/kommandoer/nyttelast.ts:korrespondansenFraByggherren",
@@ -2378,7 +2387,8 @@ belegg = ["GR-U34 punkt 6"]
 tester = []
 utfall = "faller"
 endring = ""
-grunn = "GR-U47 og OV-U150 punkt 3: Et brev kan nå si hvor hvert standpunkt først ble gitt (DO-50). Det er en ny regel."
+grunn = "OV-U150 punkt 3 erstatter henvisningen. At løsningen ikke kontrollerer det partene oppgir om et dokument, står i «Felles for vedtakene»."
+codex = "Samtale 1, 46"
 tema = []
 dekker = [
   "K:kjerne/kommandoer/nyttelast.ts:802:INGEN_KORRESPONDANSE",
@@ -2493,17 +2503,21 @@ dekker = ["F:kjerne/kommandoer/handlinger.ts:enighetsveien"]
 
 [[regel]]
 id = "KO-169"
-regel = "Løsningen fyller ut et nytt krav med beløpene eller dagene byggherren godkjente. Poster på 0 tas ikke med, og stemmer det gjeldende kravet alt med svaret, foreslås ingenting."
-sted = ["kjerne/kommandoer/handlinger.ts:veienEtterSvaret"]
-belegg = ["KA-U92"]
-tester = ["kjerne/tester/enighetsveien.test.ts"]
+regel = "Løsningen fyller ut et nytt krav med beløpene eller dagene byggherren godkjente. Poster på 0 tas ikke med, og stemmer det gjeldende kravet alt med svaret, foreslås ingenting. Kravpostene, og posten i endringsordren hver av dem gjelder, hentes fra kravet svaret gjaldt, også når det siste kravet viser til en annen post."
+sted = [
+  "kjerne/kommandoer/handlinger.ts:veienEtterSvaret",
+  "kjerne/spor/vederlag/kommando.ts:godkjentVederlagskrav",
+]
+belegg = ["KA-U92", "EO-U75"]
+tester = ["kjerne/tester/enighetsveien.test.ts", "kjerne/tester/regnetabellen.test.ts linje 665–776"]
 utfall = "med videre"
 endring = ""
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 mangler = "skjemaene og hva som tilbys"
 i_det_nye = "Forslag til sammenfall: Ingen forslag i modellen eller prøven"
-tema = []
+codex = "Samtale 3, H110"
+tema = ["bestridelse"]
 dekker = []
 
 [[regel]]
@@ -2550,13 +2564,14 @@ dekker = ["M:F1651g"]
 
 [[regel]]
 id = "KO-173"
-regel = "Trekket foreslås også når svaret er 0 bare fordi det leses med innsigelsen fra svaret før."
+regel = "Trekket foreslås også når svaret er 0 bare fordi det leses med innsigelsen fra svaret før. Det gjelder også når et lag foran ikke har noe tall, så lenge ingen lag har et tall over 0, og det siste er 0."
 sted = ["kjerne/kommandoer/handlinger.ts:veienEtterSvaret"]
 belegg = ["VS-U120"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "VS-U146 punkt 12: Et svar leses ikke lenger med en innsigelse fra et tidligere svar."
+codex = "Samtale 1, 136"
 tema = []
 dekker = ["M:F1651u"]
 
@@ -2705,6 +2720,41 @@ dekning = "delvis"
 mangler = "datoene og rettingen av dem"
 tema = []
 dekker = ["K:kjerne/kommandoer/nyttelast.ts:1014:VARSEL_REGISTRERT", "M:F263"]
+
+[[regel]]
+id = "KO-184"
+regel = "Totalentreprenøren trenger ikke begrunne vederlagskravet, men kan gjøre det. Det samme gjelder en påberopelse der varsel etter punkt 32.2 ikke trengs."
+sted = ["kjerne/kommandoer/nyttelast.ts"]
+belegg = ["KA-U33"]
+tester = [
+  "kjerne/tester/brevtekst.test.ts: vederlagskravet trenger ingen utdypning, men kan ha en (A7)",
+  "kjerne/tester/brevtekst.test.ts: kontrollsak: en påberopelse der § 32.2 ikke gjelder, trenger ingen beskrivelse",
+]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "mangler"
+mangler = "svaret, varslene og innsigelsene"
+codex = "Samtale 4, L30"
+tema = []
+dekker = []
+
+[[regel]]
+id = "KO-185"
+regel = "Byggherren trenger ikke begrunne svaret på vederlaget eller fristen, heller ikke når det er et avslag eller bare gjelder hvis avslaget på forholdet ikke fører fram."
+sted = ["kjerne/kommandoer/nyttelast.ts"]
+belegg = ["KA-U46 punkt 1"]
+tester = [
+  "kjerne/tester/brevtekst.test.ts: et svar som bare er subsidiært fordi forholdet er avslått, trenger ingen egen begrunnelse (KA-U46 punkt 1)",
+]
+utfall = "med videre"
+endring = ""
+grunn = ""
+dekning = "mangler"
+mangler = "svaret, varslene og innsigelsene"
+codex = "Samtale 4, L31"
+tema = []
+dekker = []
 
 [[ikke_regel]]
 grunn = "Lager nøkkelen til en handling, eller slår opp hvilket varsel eller spor nøkkelen gjelder."

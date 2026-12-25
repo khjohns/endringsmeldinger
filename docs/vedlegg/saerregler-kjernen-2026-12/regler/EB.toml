@@ -103,9 +103,9 @@ dekker = []
 
 [[regel]]
 id = "EB-07"
-regel = "Én endringsordre kan omfatte flere saker. Alle sakene må kunne tas med. Kan én av dem ikke det, sendes ikke endringsordren."
+regel = "Én endringsordre kan omfatte flere saker. Alle sakene må kunne tas med. Kan én av dem ikke det, sendes ikke endringsordren. Sakene prøves i rekkefølgen byggherren har dem i, og meldingen nevner den første som hindrer."
 sted = ["kjerne/kommandoer/endringsordre.ts:utstedelse", "kjerne/kommandoer/endringsordre.ts:hindrer"]
-belegg = ["EO-U49 punkt 5", "KT-U12 punkt 3"]
+belegg = ["EO-U49 punkt 5", "KT-U12 punkt 3", "EO-U49 punkt 5, 7 og 8"]
 tester = []
 utfall = "med videre"
 endring = ""
@@ -113,6 +113,7 @@ grunn = ""
 dekning = "mangler"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Utstedelse av endringsordren: Modellen har én sak om gangen. Alt eller ingenting for flere saker mangler."
+codex = "Samtale 3, M03"
 tema = ["flere saker"]
 dekker = ["R:FO-43"]
 
@@ -266,15 +267,23 @@ sted = [
   "kjerne/kommandoer/endringsordre.ts:utstedelse",
   "kjerne/utledning/endringsordre.ts:utledEndringsordre",
 ]
-belegg = ["OV-U150 punkt 7", "EO-U49 punkt 51 til 58 og 71", "EO-U77 punkt 1", "EO-U78", "EO-U51"]
+belegg = [
+  "OV-U150 punkt 7",
+  "EO-U49 punkt 51 til 58 og 71",
+  "EO-U77 punkt 1",
+  "EO-U78",
+  "EO-U51",
+  "EO-U49 punkt 51–54 og 71",
+]
 tester = []
 utfall = "med videre"
-endring = "Byggherren legger den inn i skjemaet for ny endringsordre, med datoen den ble sendt, dagene for hver frist og sakene den omfatter. Sakene stenges, den er ikke svaret på forholdet, og fristen endres som for en endringsordre fra løsningen. Kravene i sakene trenger ikke en post eller et avslag (EO-U49 punkt 71). Sier den ikke noe om et krav, sendes det i en ny sak."
-grunn = "Verken feilkode eller feilinnføring. Regelen mangler i dagens kjerne (FO-25, SV-45, FM-68). Rad for at den ikke går tapt."
+endring = "Byggherren legger den inn i skjemaet for ny endringsordre, med brevet som vedlegg, datoen den ble sendt, dagene for hver frist og sakene den omfatter. Sakene stenges når registreringen er godkjent, og bare de som er åpne da. Er ingen av dem åpne, stopper registreringen. Den er ikke svaret på forholdet, og fristen endres som for en endringsordre fra løsningen. Kravene i sakene trenger ikke en post eller et avslag (EO-U49 punkt 71). Sier den ikke noe om et krav, sendes det i en ny sak."
+grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
 dekning = "delvis"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Papirordren: papirordrenVirker, papirordrenErIkkeSvar og fristen. Skjemaet, sendedatoen, flere saker og unntaket for poster mangler."
-tema = ["papirordre", "flere saker", "fristberegning"]
+codex = "Samtale 3, H20"
+tema = ["papirordre", "flere saker", "fristberegning", "godkjenning"]
 dekker = []
 
 [[regel]]
@@ -294,16 +303,17 @@ dekker = []
 
 [[regel]]
 id = "EB-19"
-regel = "Byggherren må ta stilling til hvert krav i sakene endringsordren omfatter: Hver kravpost og hvert fristkrav inngår i en post eller avslås. Mangler noe, sendes ikke endringsordren, og løsningen sier hvilke krav som mangler."
+regel = "Byggherren må ta stilling til hvert krav i sakene endringsordren omfatter: Hver kravpost og hvert fristkrav inngår i en post eller avslås, også når det alt er sammenfall om kravet. Mangler noe, sendes ikke endringsordren, og løsningen sier hvilke krav som mangler."
 sted = ["kjerne/kommandoer/poster.ts:postene", "kjerne/kommandoer/poster.ts:kraveneISaken"]
-belegg = ["EO-U49 punkt 69", "EO-U48"]
+belegg = ["EO-U49 punkt 69", "EO-U48", "EO-U49 punkt 69 og 70"]
 tester = []
 utfall = "med videre"
 endring = "Godkjenner endringsordren kravet, er innsigelsene mot varslene kravposten bygger på, frafalt. Godkjenner den en del, gjelder det den delen (VS-U146 punkt 12, VE-60)."
-grunn = ""
+grunn = "Unntaket er et bestridt krav der avslaget er godtatt (EB-21)."
 dekning = "mangler"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Poster i endringsordren: Modellen overlater kontrollen av hvert krav til skjemaet (ordrenKanGis). Frafallet av innsigelsene mangler også."
+codex = "Samtale 3, H45"
 tema = ["flere saker"]
 dekker = [
   "K:kjerne/kommandoer/poster.ts:240:KRAV_UTEN_VALG",
@@ -318,12 +328,13 @@ dekker = [
 
 [[regel]]
 id = "EB-20"
-regel = "Det er de gjeldende kravene byggherren må ta stilling til, ikke eldre versjoner eller krav som er trukket. Kravet om særskilt vederlagsjustering regnes for seg, ved siden av kravpostene."
+regel = "Det er de gjeldende kravene byggherren må ta stilling til, ikke eldre versjoner eller krav som er trukket. Kravet om særskilt vederlagsjustering regnes for seg, ved siden av kravpostene. En post eller et avslag viser til en kravpost med ID-en til kravposten, og til den særskilte vederlagsjusteringen med ID-en til kravversjonen og et eget merke."
 sted = [
   "kjerne/utledning/endringsordre.ts:gjeldendeKravene",
   "kjerne/utledning/endringsordre.ts:kraveneIVersjonen",
+  "kjerne/kommandoer/poster.ts:kravetsNoekkel",
 ]
-belegg = ["EO-U49 punkt 23 og 69"]
+belegg = ["EO-U49 punkt 23 og 69", "EO-U49 punkt 21–24"]
 tester = [
   "kjerne/tester/rapport.test.ts: en erstattet kravversjon telles ikke, og summen er regnet av radene i testen",
 ]
@@ -333,6 +344,7 @@ grunn = ""
 dekning = "mangler"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Poster i endringsordren: Endringsordren tar ikke stilling til kravene."
+codex = "Samtale 2, M55"
 tema = []
 dekker = [
   "F:kjerne/utledning/endringsordre.ts:gjeldendeKravene",
@@ -539,9 +551,9 @@ dekker = []
 
 [[regel]]
 id = "EB-33"
-regel = "En post om fristen har dagene for hver frist. Den samme fristen kan ikke stå to ganger, og en registrert frist må finnes for prosjektet. Navnet og nummeret hentes fra prosjektets frister."
+regel = "En post om fristen har dagene for minst én frist, og kan gjelde andre frister enn kravet den svarer på. Den samme fristen kan ikke stå to ganger, og en registrert frist må finnes for prosjektet. Navnet og nummeret hentes fra prosjektets frister."
 sted = ["kjerne/kommandoer/poster.ts:postene"]
-belegg = ["EO-U49 punkt 21"]
+belegg = ["EO-U49 punkt 21", "EO-U49 punkt 21–23", "KA-U79"]
 tester = [
   "kjerne/tester/endringsordreposter.test.ts: en frist som ikke er registrert for prosjektet, avvises (FRIST_IKKE_REGISTRERT)",
 ]
@@ -551,6 +563,7 @@ grunn = "Kontrollen av registrerte frister hører til fristen. Kravet om at en f
 dekning = "delvis"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Poster i endringsordren: ordrenKanGis: Hver frist står høyst én gang. Prosjektets frister mangler."
+codex = "Samtale 3, H53"
 tema = ["fristberegning"]
 dekker = []
 
@@ -571,16 +584,17 @@ dekker = []
 
 [[regel]]
 id = "EB-35"
-regel = "En post gjengir et sammenfall om dagene bare når den gjelder fristkravet i én sak og har de samme dagene for de samme fristene. Ellers er den byggherrens tilbud. En post for flere saker gjengir aldri et sammenfall."
-sted = ["kjerne/kommandoer/poster.ts:gjengirEnigheten"]
+regel = "En post gjengir et sammenfall om dagene bare når den gjelder fristkravet i én sak og har de samme dagene for de samme fristene. Ellers er den byggherrens tilbud. En post for flere saker gjengir aldri et sammenfall. En post om vederlaget er alltid et tilbud, også når den har beløpet det er sammenfall om."
+sted = ["kjerne/kommandoer/poster.ts:gjengirEnigheten", "kjerne/kommandoer/poster.ts:postene"]
 belegg = ["EO-U52", "EO-U49 punkt 21 og 25"]
 tester = []
 utfall = "med videre"
-endring = "Fristen endres av posten når endringsordren er sendt, enten den gjengir et sammenfall eller ikke (EO-U77 punkt 1). Skillet påvirker da bare teksten i brevet. Ordet «enighet» blir «sammenfall» (OV-U150). Bare et svar eller en godtakelse i et brev kan gjengis (FM-69)."
+endring = "Fristen endres av posten når endringsordren er sendt, enten den gjengir et sammenfall eller ikke (EO-U77 punkt 1). Skillet påvirker da bare teksten i brevet. Ordet «enighet» blir «sammenfall» (OV-U150)."
 grunn = "Feil i dag: En endringsordre som ikke gjengir et sammenfall, flytter ikke fristen (FR-21, SV-12)."
 dekning = "delvis"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Poster i endringsordren: Modellen: Ordre endrer fristen (fristen). Teksten om at posten gjengir et sammenfall, mangler."
+codex = "Samtale 3, H55"
 tema = ["flere saker", "fristberegning", "fullmakt"]
 dekker = ["M:F2999l"]
 
@@ -716,8 +730,8 @@ dekker = [
 
 [[regel]]
 id = "EB-44"
-regel = "Byggherren kan også si at en post uten krav erstatter noe som er bestridt. Det må være bestridt i en av sakene endringsordren omfatter, og bestridelsen må fortsatt gjelde."
-sted = ["kjerne/kommandoer/poster.ts:detPosteneErstatter"]
+regel = "Byggherren kan også si at en post uten krav erstatter noe som er bestridt. Det må være bestridt i en av sakene endringsordren omfatter, og bestridelsen må fortsatt gjelde. Den samme posten kan ikke oppgi det samme to ganger."
+sted = ["kjerne/kommandoer/poster.ts:detPosteneErstatter", "kjerne/kommandoer/poster.ts:postene"]
 belegg = ["EO-U49 punkt 39 og 40", "EO-U59 regel 1 og 6"]
 tester = ["kjerne/tester/bestridelsenbrevet.test.ts: V7 erstatter V1 og V2, og V8 erstatter V2"]
 utfall = "med videre"
@@ -726,6 +740,7 @@ grunn = "Feilkoden har ingen egen feilinnføring."
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Bestridelse: Bestridelsen og hva en post erstatter, finnes verken i modellen eller prøven."
+codex = "Samtale 2, M62"
 tema = ["bestridelse"]
 dekker = ["K:kjerne/kommandoer/poster.ts:326:ERSTATTER_IKKE_BESTRIDT"]
 
@@ -801,31 +816,33 @@ dekker = [
 
 [[regel]]
 id = "EB-49"
-regel = "Det som erstatter et bestridt fradrag, må være et fradrag eller en post om vederlag med et beløp på 0 kr eller mer. Regningsarbeid eller enhetspriser uten beløp kan ikke erstatte et fradrag, med mindre posten er et fradrag."
+regel = "Det som erstatter et bestridt fradrag, må være et fradrag eller en post om vederlag med et beløp på 0 kr eller mer. Det nye fradraget kan være like stort som det gamle, mindre eller større, uansett hva totalentreprenøren krever. Regningsarbeid eller enhetspriser uten beløp kan ikke erstatte et fradrag, med mindre posten er et fradrag."
 sted = ["kjerne/kommandoer/poster.ts:fradragetErstattes"]
 belegg = ["EO-U63", "EO-U72"]
-tester = []
+tester = ["kjerne/tester/regnetabellen.test.ts RT-21 og RT-22"]
 utfall = "med videre"
 endring = ""
 grunn = ""
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Fradrag: Fradrag finnes verken i modellen eller prøven."
+codex = "Samtale 3, H117"
 tema = ["negative beløp", "bestridelse"]
 dekker = ["K:kjerne/kommandoer/poster.ts:380:POST_MOT_FRADRAGET_UTEN_BELOEP", "M:F3175w"]
 
 [[regel]]
 id = "EB-50"
-regel = "Er kravet mindre enn det bestridte fradraget, kan fradraget bare erstattes av et nytt fradrag. Er kravet like stort eller større, kan det erstattes av en post på 0 kr eller mer."
+regel = "Er kravet mindre enn det bestridte fradraget, kan fradraget bare erstattes av et nytt fradrag. Det nye fradraget kan ha hvilket som helst beløp, også et større fradrag enn det som sto. Er kravet like stort eller større, kan det erstattes av en post på 0 kr eller mer."
 sted = ["kjerne/kommandoer/poster.ts:fradragetErstattes"]
 belegg = ["EO-U63"]
-tester = []
+tester = ["kjerne/tester/regnetabellen.test.ts: RT-21"]
 utfall = "med videre"
 endring = ""
 grunn = ""
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Fradrag: Fradrag finnes verken i modellen eller prøven."
+codex = "Samtale 2, H118"
 tema = ["negative beløp", "bestridelse"]
 dekker = ["K:kjerne/kommandoer/poster.ts:385:KRAVET_ER_MINDRE_ENN_FRADRAGET", "M:F3175f"]
 
@@ -1020,19 +1037,21 @@ dekker = ["M:F3280n", "F:kjerne/utledning/oppgjoeret.ts:dageneMotDetSomStaar"]
 
 [[regel]]
 id = "EB-62"
-regel = "Løsningen forstår bare en endringsordre som begynner med opprettelsen av saken og ett brev fra byggherren med endringsordren først, og deretter bare poster og avslag, uten krav og svar."
+regel = "Løsningen forstår bare en endringsordre som begynner med opprettelsen av saken og ett brev fra byggherren med endringsordren først, og deretter bare poster og avslag, uten krav og svar. Er saken bare opprettet, er den forstått, men den er ikke en utstedt endringsordre og telles ikke."
 sted = [
   "kjerne/utledning/endringsordre.ts:utledEndringsordre",
   "kjerne/utledning/endringsordre.ts:grunnen",
+  "kjerne/utledning/telling.ts:telling",
 ]
 belegg = ["EO-U49 punkt 1 og 20", "MM-U2"]
 tester = []
 utfall = "med videre"
 endring = "Må også forstå en endringsordre på papir (OV-U150 punkt 7, FM-68)."
-grunn = "Kontrollen har ingen feilkode."
+grunn = "Serveren skriver opprettelsen og brevet i samme transaksjon, så tilfellet oppstår ikke gjennom løsningen."
 dekning = "mangler"
 mangler = "journalen og formatet"
 i_det_nye = "Journalen og leseren: Prøven leser bare kravsaker. Saken om endringsordren mangler."
+codex = "Samtale 3, H40"
 tema = ["papirordre"]
 dekker = [
   "F:kjerne/utledning/endringsordre.ts:utledEndringsordre",
@@ -1515,9 +1534,9 @@ dekker = ["M:F3175i", "F:kjerne/utledning/oppgjoeret.ts:kravetMotDetSomStaar"]
 
 [[regel]]
 id = "EB-92"
-regel = "Er et krav lavere enn posten eller dagene som alt står, stopper løsningen sendingen og viser forskjellen. Totalentreprenøren må rette kravet eller bekrefte at det skal være lavere. Et krav på det samme trenger ikke en bekreftelse."
-sted = ["kjerne/kommandoer/bestridelse.ts:kravetErLavere"]
-belegg = ["EO-U73 punkt 3"]
+regel = "Er et krav lavere enn posten eller dagene som alt står, stopper løsningen sendingen og viser forskjellen. En frist i posten som kravet ikke nevner, regnes som krevd med 0 dager. Totalentreprenøren må rette kravet eller bekrefte at det skal være lavere. Et krav på det samme trenger ikke en bekreftelse."
+sted = ["kjerne/kommandoer/bestridelse.ts:kravetErLavere", "kjerne/utledning/oppgjoeret.ts:dageneBlir"]
+belegg = ["EO-U73 punkt 3", "EO-U73 ledd 3"]
 tester = [
   "kjerne/tester/regnetabellen.test.ts: RT-12: et krav på det samme som posten tas imot uten bekreftelse",
   "kjerne/tester/regnetabellen.test.ts: RT-35: et krav på færre dager enn det som står, må bekreftes",
@@ -1528,6 +1547,7 @@ grunn = ""
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
+codex = "Samtale 3, H93"
 tema = ["bestridelse", "fristberegning"]
 dekker = [
   "K:kjerne/kommandoer/bestridelse.ts:424:KRAVET_ER_LAVERE",
@@ -1586,17 +1606,21 @@ dekker = ["F:kjerne/utledning/oppgjoeret.ts:vederlagskravetPerPost"]
 
 [[regel]]
 id = "EB-96"
-regel = "Har totalentreprenøren trukket kravet mot det de bestrider, kan de ikke kreve det på nytt i den samme saken."
-sted = ["kjerne/kommandoer/bestridelse.ts:kravetIBestridelsen"]
+regel = "Har totalentreprenøren trukket kravpostene eller kravet om særskilt vederlagsjustering mot det de bestrider, kan de ikke kreve det på nytt i den samme saken. For fristen finnes ikke sperren: Et nytt fristkrav godtas, men bestridelsen virker ikke igjen."
+sted = [
+  "kjerne/kommandoer/bestridelse.ts:kravetIBestridelsen",
+  "kjerne/utledning/bestridelsen.ts:trukkedeGrupper",
+]
 belegg = ["EO-U59 regel 6", "EO-U76 punkt 4"]
 tester = []
 utfall = "med videre"
 endring = "EO-U76 (vedtatt 23.12, ikke bygget, #3325) punkt 4: De kan kreve noe for posten igjen i den samme saken. Det gjelder ikke når en annen sak bestrider posten eller et avslag som lot den stå, eller når en ny endringsordre har gjort den opp. Er saken avsluttet, går kravet i en ny sak (OV-U150, OV-U151)."
-grunn = "Feil i dag: Et nytt fristkrav stoppes ikke når en annen sak har bestridt posten eller en ny endringsordre har gjort den opp (FO-19)."
+grunn = "Feil i dag: Et nytt fristkrav etter trekket godtas, også når en annen sak har bestridt posten eller en ny endringsordre har gjort den opp (FO-19), og posten regnes fortsatt ikke som bestridt."
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
-tema = ["bestridelse"]
+codex = "Samtale 3, H72"
+tema = ["bestridelse", "fristberegning"]
 dekker = [
   "K:kjerne/kommandoer/bestridelse.ts:368:KRAVET_ER_TRUKKET",
   "K:kjerne/kommandoer/bestridelse.ts:373:KRAVET_ER_TRUKKET",
@@ -1624,7 +1648,7 @@ dekker = ["K:kjerne/kommandoer/bestridelse.ts:404:AVSLAGET_ER_GODTATT", "M:F3280
 
 [[regel]]
 id = "EB-98"
-regel = "Trekker totalentreprenøren kravet mot det de bestrider, også i en ny versjon av kravet, opphører bestridelsen. I dag gjelder det alle poster i samme gruppe: vederlagsjusteringen, den særskilte vederlagsjusteringen eller fristen."
+regel = "Trekker totalentreprenøren kravet mot det de bestrider, også i en ny versjon av kravet, opphører bestridelsen. I dag gjelder det alle poster i samme gruppe: vederlagsjusteringen, den særskilte vederlagsjusteringen eller fristen. En gruppe totalentreprenøren ennå ikke har sendt noe krav om, regnes ikke som trukket, og bestridelsen av den gjelder fortsatt."
 sted = [
   "kjerne/utledning/bestridelsen.ts:trukkedeGrupper",
   "kjerne/utledning/bestridelsen.ts:opphevedeGrupper",
@@ -1637,6 +1661,7 @@ grunn = ""
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
+codex = "Samtale 2, H09"
 tema = ["bestridelse"]
 dekker = ["M:F3175b", "F:kjerne/utledning/bestridelsen.ts:opphevedeGrupper", "R:FO-19"]
 
@@ -1727,35 +1752,41 @@ dekker = [
 
 [[regel]]
 id = "EB-104"
-regel = "Svarer byggherren på en frist ingen av de bestridte postene har, teller svaret for alle de bestridte postene. Godkjenner de dager for den, er ingen av kravene mot postene avslått."
+regel = "Svarer byggherren på en frist ingen av de bestridte postene har, teller svaret for alle de bestridte postene. Godkjenner de dager for den, er ingen av kravene mot postene avslått. Svarer byggherren ikke på noen av fristene i en post, avgjør hele svaret om kravet mot den er avslått. Uten noe svar om dager er ingenting avslått."
 sted = ["kjerne/utledning/oppgjoeret.ts:avslaattOmFristen"]
-belegg = ["EO-U75", "EO-U73 punkt 1"]
+belegg = ["EO-U75", "EO-U73 punkt 1", "EO-U73 ledd 1"]
 tester = [
   "kjerne/tester/regnetabellen.test.ts: posten er fortsatt bestridt når byggherren godkjenner dager for en frist ingen post har",
 ]
 utfall = "med videre"
-endring = ""
+endring = "Når kravet om en frist sier hvilken post det gjelder, avgjøres det for hver post (EO-U76, FM-79)."
 grunn = ""
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
+codex = "Samtale 3, H101"
 tema = ["bestridelse", "fristberegning"]
 dekker = ["M:F3280o"]
 
 [[regel]]
 id = "EB-105"
-regel = "Svaret på fristkravet viser hvilke poster som står, og hva dagene i de andre blir. Et avslag på én frist lar dagene for den stå. Er antallet dager ukjent for en frist, vises ingen endring."
-sted = ["kjerne/utledning/oppgjoeret.ts:dageneEtterSvaret"]
-belegg = ["EO-U73 punkt 1 og 2"]
+regel = "Svaret på fristkravet viser hvilke poster som står, og hva dagene i de andre blir. Et avslag på én frist lar dagene for den stå. Godkjenner byggherren dager for en frist i posten, blir en frist kravet ikke nevner, 0 dager. Er hele kravet mot posten avslått, står også de dagene. Er antallet dager ukjent for en frist, vises ingen endring."
+sted = [
+  "kjerne/utledning/oppgjoeret.ts:dageneEtterSvaret",
+  "kjerne/utledning/godtattavslag.ts:fristavslagene",
+]
+belegg = ["EO-U73 punkt 1 og 2", "EO-U73 ledd 1 og 2"]
 tester = [
   "kjerne/tester/regnetabellen.test.ts: dagene i posten står også når kravet gjelder en annen frist enn posten har",
+  "kjerne/tester/regnetabellen.test.ts linje 903–938",
 ]
 utfall = "med videre"
-endring = ""
+endring = "Kravet om en frist sier hvilken post det gjelder (EO-U76, FM-79)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Bestridelse: Bestridelsen av poster i en endringsordre finnes verken i modellen eller prøven."
+codex = "Samtale 3, H106"
 tema = ["bestridelse", "fristberegning"]
 dekker = ["F:kjerne/utledning/oppgjoeret.ts:dageneEtterSvaret"]
 
@@ -1889,20 +1920,22 @@ dekker = ["M:F549", "R:VE-47"]
 
 [[regel]]
 id = "EB-113"
-regel = "En kravpost beholder betegnelsen gjennom alle versjonene. En ny kravpost får neste nummer etter det høyeste som er brukt i sporet, også av trukne kravposter."
+regel = "En kravpost beholder betegnelsen gjennom alle versjonene. En ny kravpost får neste nummer etter det høyeste som er brukt i sporet. Trukne kravposter teller med, også fra et krav som er trukket eller falt bort."
 sted = [
   "kjerne/spor/poster/utledning.ts:nesteBetegnelse",
   "kjerne/spor/poster/utledning.ts:brukteBetegnelser",
   "kjerne/spor/poster/utledning.ts:posteneStrider",
+  "kjerne/utledning/bortfallet.ts:alleKraveneMedEldre",
 ]
-belegg = ["KA-U53", "KA-U75"]
+belegg = ["KA-U53", "KA-U75", "OV-U144", "OV-U119"]
 tester = []
 utfall = "med videre"
 endring = ""
-grunn = ""
+grunn = "I dag teller også kravposter i krav lagt til utenfor rekken (OV-U119). Det leddet faller med OV-U150 punkt 1."
 dekning = "mangler"
 mangler = "oppgjørsformene og kravpostene"
 i_det_nye = "Kravpostenes versjoner: Prøven tar betegnelsen fra skjemaet. Nummereringen mangler."
+codex = "Samtale 2, H01"
 tema = []
 dekker = [
   "M:F478",
@@ -1939,7 +1972,7 @@ dekker = ["M:F2011d"]
 
 [[regel]]
 id = "EB-116"
-regel = "Krever totalentreprenøren det byggherren godkjente, trekker det nye kravet postene eller fristene byggherren ikke godkjente. Løsningen ser også om det nye kravet ellers er likt det forrige."
+regel = "Krever totalentreprenøren det byggherren godkjente, trekker det nye kravet postene eller fristene byggherren ikke godkjente. Løsningen ser også om det nye kravet ellers er likt det forrige. Rekkefølgen på postene teller ikke."
 sted = ["kjerne/spor/poster/utledning.ts:motForrigeVersjon"]
 belegg = ["KA-U56", "KA-U76", "KA-U92", "OV-U115 punkt 21"]
 tester = []
@@ -1949,6 +1982,7 @@ grunn = "VE-61 om det samme er prøvd og står."
 dekning = "mangler"
 mangler = "oppgjørsformene og kravpostene"
 i_det_nye = "Kravpostenes versjoner: Et krav på det byggherren godkjente, og sammenligningen med det forrige, mangler."
+codex = "Samtale 2, M14"
 tema = []
 dekker = ["M:F1651h", "F:kjerne/spor/poster/utledning.ts:motForrigeVersjon"]
 
@@ -2018,7 +2052,7 @@ dekker = ["M:F3175j"]
 
 [[regel]]
 id = "EB-121"
-regel = "Poster om vederlag uten beløp telles som et antall for seg, og fradrag uten beløp som et eget antall. De er ikke 0 kr."
+regel = "Poster om vederlag uten beløp telles som et antall for seg, og fradrag uten beløp som et eget antall. De er ikke 0 kr. En post på 0 kr telles blant postene med beløp."
 sted = ["kjerne/utledning/telling.ts:telling", "kjerne/utledning/telling.ts:summene"]
 belegg = ["EO-U64", "MM-U45 punkt 2"]
 tester = []
@@ -2028,6 +2062,7 @@ grunn = ""
 dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
+codex = "Samtale 3, H123"
 tema = ["negative beløp"]
 dekker = ["M:F3185b"]
 
@@ -2080,9 +2115,9 @@ dekker = ["M:F3186a"]
 
 [[regel]]
 id = "EB-125"
-regel = "Saker som inngår i en endringsordre, og krav som er trukket eller falt bort, er ikke med i summen av kravene."
+regel = "Saker som inngår i en endringsordre, og krav som er trukket eller falt bort, er ikke med i summen av kravene. Er kravet falt bort, sier rapporten den første grunnen som passer: påberopelsen er trukket, avslaget på forholdet er godtatt, eller kravet er trukket for seg. Det gjelder også når saken inngår i en endringsordre."
 sted = ["kjerne/utledning/telling.ts:stillingen"]
-belegg = ["MM-U45 punkt 8", "EO-U49 punkt 9"]
+belegg = ["MM-U45 punkt 8", "EO-U49 punkt 9", "MM-U45 punkt 2, 8 og 9"]
 tester = [
   "kjerne/tester/rapport.test.ts: et varsel telles for seg, og et trukket krav og en avsluttet sak telles ikke",
   "kjerne/tester/endringsordresperren.test.ts: MM-U38: kravene i en sak som inngår i en sendt endringsordre, står ikke og teller ikke i nøkkeltallene",
@@ -2093,6 +2128,7 @@ grunn = "Har noe falt bort, sier løsningen hvorfor: påberopelsen er trukket, a
 dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
+codex = "Samtale 3, H126"
 tema = []
 dekker = []
 
@@ -2209,9 +2245,9 @@ dekker = ["M:F3185e"]
 
 [[regel]]
 id = "EB-133"
-regel = "Uenigheten er 0 kr når totalentreprenøren har godtatt svaret eller svaret stemmer med kravet, også når det som står, er uten beløp. Byggherren må fortsatt føre beløpet i en endringsordre."
+regel = "Uenigheten er 0 kr når totalentreprenøren har godtatt svaret eller svaret stemmer med kravet, også når det som står, er uten beløp. Byggherren må fortsatt føre beløpet i en endringsordre. Er sammenfallet betinget fordi forholdet fortsatt er omtvistet, regnes uenigheten som før."
 sted = ["kjerne/utledning/telling.ts:differansen", "kjerne/utledning/telling.ts:koen"]
-belegg = ["EO-U74"]
+belegg = ["EO-U74", "GR-U7"]
 tester = []
 utfall = "med videre"
 endring = "«Enighet» blir «sammenfall» (OV-U150, VS-U146 punkt 12)."
@@ -2219,6 +2255,7 @@ grunn = "Er forholdet fortsatt omtvistet, er ikke uenigheten 0 kr (GR-U7)."
 dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
+codex = "Samtale 4, H221"
 tema = ["bestridelse"]
 dekker = ["M:F3280e"]
 
@@ -2380,9 +2417,9 @@ dekker = []
 
 [[regel]]
 id = "EB-144"
-regel = "Raden for en endringsordre viser både summen i brevet og det som telles. En post som er erstattet, teller 0 kr, og viser til posten som erstatter den."
+regel = "Raden for en endringsordre viser både summen i brevet og det som telles. En post som er erstattet, teller 0 kr, og viser til posten som erstatter den. Har ingen av postene om vederlag i brevet et beløp, er summen i brevet ukjent, mens det som telles, er 0 kr."
 sted = ["kjerne/utledning/rapport.ts:endringsordrerad"]
-belegg = ["EO-U59 regel 2 og 8", "EO-U64"]
+belegg = ["EO-U59 regel 2 og 8", "EO-U64", "BF-53 U-16"]
 tester = []
 utfall = "med videre"
 endring = ""
@@ -2390,6 +2427,7 @@ grunn = ""
 dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
+codex = "Samtale 2, M65"
 tema = ["bestridelse"]
 dekker = ["M:F3098d"]
 
@@ -2427,18 +2465,19 @@ dekker = ["M:F3101a"]
 
 [[regel]]
 id = "EB-147"
-regel = "Raden for et krav uten svar viser datoen kravet ble sendt, og antallet dager til datoen for rapporten. Kan datoen ikke leses, vises ikke antallet. Inngår saken i en endringsordre, venter kravet ikke på svar."
+regel = "Raden for et krav uten svar viser datoen kravet ble sendt, og antallet kalenderdager til datoen for rapporten. Kan datoen ikke leses, vises ikke antallet. Er datoen etter rapporten, er antallet negativt. Inngår saken i en endringsordre, venter kravet ikke på svar."
 sted = ["kjerne/utledning/rapport.ts:utenSvar"]
-belegg = ["MM-U45 punkt 12"]
+belegg = ["MM-U45 punkt 12", "MM-U45", "MM-U46"]
 tester = [
   "kjerne/tester/rapport.test.ts: kravet uten svar har datoen det ble sendt og dagene til datoen for rapporten (S-4 A, U-9)",
 ]
 utfall = "med videre"
-endring = "Finnes svaret i et dokument, viser rapporten dokumentet i stedet for at svaret ikke er registrert. Kravet er fortsatt ubesvart i tallene (OV-U150 punkt 4, SV-16)."
+endring = "Finnes svaret i et dokument, viser rapporten dokumentet i stedet for at svaret ikke er registrert. Kravet er fortsatt ubesvart i tallene (OV-U150 punkt 4, SV-16). Leddet om en dato etter rapporten faller når bare brev har virkning."
 grunn = "Verken feilkode eller feilinnføring. Følger S-4 og U-9 i BF-53."
 dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
+codex = "Samtale 3, H136"
 tema = []
 dekker = []
 
@@ -2469,6 +2508,61 @@ dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
 tema = ["flere saker"]
+dekker = []
+
+[[regel]]
+id = "EB-150"
+regel = "Forsering etter punkt 33.8 er en egen sak der totalentreprenøren varsler valget med antatt kostnad, og krever vederlaget. Byggherren kan svare, og løsningen avgjør verken om avslaget var berettiget eller om kostnadsgrensen er overskredet."
+sted = ["kjerne/sakstyper/register.ts"]
+belegg = ["FO-U10 punkt 2–8, 11 og 12", "KA-U95", "KA-U96", "NS 8407 punkt 33.8"]
+tester = []
+utfall = "med videre"
+endring = "Vedtatt, men ikke bygget. Hele innholdet står i FO-U10. Punkt 9 og 10 faller: Forseringssaken sperrer ikke lenger godtakelsen av avslaget eller trekket."
+grunn = "Finnes ikke i dagens kjerne. Tatt med så den ikke går tapt. Se også UT-91 og SR-183 og utover."
+dekning = "mangler"
+mangler = "forsering"
+tema = ["forsering"]
+dekker = []
+
+[[regel]]
+id = "EB-151"
+regel = "Svarer byggherren på nytt etter en endringsordre på papir som er registrert som svar, sier brevet at endringsordren var det tidligere svaret. Løsningen sier ikke at den er erstattet eller falt bort."
+sted = []
+belegg = ["EO-U49 punkt 50"]
+tester = []
+utfall = "faller"
+endring = ""
+grunn = "OV-U150 punkt 7: Papirordren er ikke svaret på forholdet, så det finnes ikke noe slikt tidligere svar. Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+codex = "Samtale 3, H19"
+tema = ["papirordre"]
+dekker = []
+
+[[regel]]
+id = "EB-152"
+regel = "Legges godtakelsen av avslaget til i ettertid, opphører ikke bestridelsen når totalentreprenøren har sendt et nytt krav mot posten en senere dag enn godtakelsen."
+sted = []
+belegg = ["EO-U76 punkt 2"]
+tester = []
+utfall = "faller"
+endring = ""
+grunn = "OV-U150 punkt 1: En godtakelse som er lagt til, er et dokument uten virkning, så tilfellet oppstår ikke. Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+codex = "Samtale 3, H79"
+tema = ["bestridelse"]
+dekker = []
+
+[[regel]]
+id = "EB-153"
+regel = "Har en sak flere sammenfall om vederlaget eller fristen, står alle tallene i den samme cellen i Excel-fila, som en liste i tekst. Bare når det er ett tall, er cellen et tall det kan regnes med."
+sted = ["server/rapportark.ts:tallene"]
+belegg = ["MM-U45"]
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Den andre delen av H227, om to datoer for det samme kravet, står i SR-87 og faller."
+dekning = "mangler"
+mangler = "rapporten, sakslisten og visningen"
+codex = "Samtale 4, H227"
+tema = []
 dekker = []
 
 [[ikke_regel]]

@@ -795,8 +795,8 @@ dekker = ["M:S3248f", "DM:koe.satsen_passer"]
 
 [[regel]]
 id = "D2-42"
-regel = "Verdien av en del kan bare føres på en delfrist med dagmulkt, og må være over 0 kr."
-sted = ["koe.delens_verdi_passer"]
+regel = "Verdien av en del kan bare føres på en delfrist med dagmulkt, og må være over 0 kr. Kan ikke verdien i registreringen leses som et tall, avvises den. Den lagres ikke som om verdien mangler."
+sted = ["koe.delens_verdi_passer", "database/objekter/koe_drift.registrer_kontrakt.sql"]
 belegg = ["GFK-U29"]
 tester = ["server/tester/kontraktsfrister.test.ts"]
 utfall = "med videre"
@@ -804,6 +804,7 @@ endring = ""
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, M105"
 tema = ["fullmakt"]
 dekker = ["DM:koe.delens_verdi_passer"]
 
@@ -1649,7 +1650,7 @@ dekker = ["DM:koe_drift.sett_kontraktsparter"]
 
 [[regel]]
 id = "D2-90"
-regel = "Opplysningene om partene har bare kjente felt. Organisasjonsnummeret har ni sifre, og e-postadressen har @ og ingen mellomrom."
+regel = "Opplysningene om partene har bare kjente felt. Organisasjonsnummeret har ni sifre, og e-postadressen har @ og ingen mellomrom. Det samme feltet kan ikke stå to ganger, og en adresse har bare adressen, postnummeret og poststedet."
 sted = ["database/objekter/koe_drift.sett_kontraktsparter.sql"]
 belegg = ["LV-U88 beslutningsdelen"]
 tester = ["server/tester/registrering.test.ts"]
@@ -1658,6 +1659,7 @@ endring = ""
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, M98"
 tema = []
 dekker = ["DK:koe_drift.sett_kontraktsparter:52085"]
 

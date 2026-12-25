@@ -247,16 +247,19 @@ dekker = [
 
 [[regel]]
 id = "LF-15"
-regel = "Linjeskift og tabulator i teksten godtas. PDF-en viser dem som linjeskift og mellomrom."
+regel = "Linjeskift, tabulator, myk bindestrek og pil i teksten godtas. PDF-en viser linjeskift som linjeskift og tabulator som mellomrom."
 sted = ["kjerne/format/skjema.ts:kanSettes"]
 belegg = ["Oppdragsgiver 20.10 og 22.10 i #801"]
-tester = []
+tester = [
+  "kjerne/tester/brevtekst.test.ts: et usynlig tegn avvises, mens myk bindestrek, → og linjeskift godtas",
+]
 utfall = "med videre"
 endring = ""
 grunn = ""
 dekning = "prøven"
 mangler = ""
 i_det_nye = "kommandoenHarTegnSomIkkeKanVises godtar linjeskift og tabulator"
+codex = "Samtale 4, M07"
 tema = []
 dekker = ["M:F333"]
 
@@ -318,7 +321,7 @@ dekker = ["M:F173", "F:kjerne/format/leser.ts:kalenderdag", "F:kjerne/format/les
 
 [[regel]]
 id = "LF-19"
-regel = "Et tidspunkt må ha tidssone, en dag som finnes, og et klokkeslett før 24. Ellers har det ingen dato, og løsningen gjetter ikke."
+regel = "Et tidspunkt må ha tidssone, en dag som finnes, og et klokkeslett før 24. Ellers har det ingen dato, og løsningen gjetter ikke. Kan ikke tidspunktet brevet ble lagret, leses, stopper lesingen av saken med en feil."
 sted = ["kjerne/format/leser.ts:kalenderdag", "kjerne/format/leser.ts:registrertDato"]
 belegg = ["KA-U37"]
 tester = []
@@ -328,6 +331,7 @@ grunn = "Teknisk regel (#766, #770) som verner datoen i KA-U37."
 dekning = "prøven"
 mangler = ""
 i_det_nye = "lesRad: uten kalenderdag er raden ikke forstått"
+codex = "Samtale 4, H35"
 tema = ["fristberegning"]
 dekker = ["M:F271", "M:F273", "M:F275", "X:kjerne/format/leser.ts:133", "X:kjerne/format/leser.ts:136"]
 
@@ -829,15 +833,20 @@ dekker = [
 
 [[regel]]
 id = "LF-51"
-regel = "En part kan ikke senere opplyse at et dokument lagt til før, var en endringsordre etter punkt 31.3. En slik rad gjør saken ikke forstått."
-sted = ["kjerne/format/leser.ts:kontrollerInnholdet"]
-belegg = ["OV-U150 punkt 7 (samler OV-U13)"]
+regel = "En part kan ikke senere opplyse at et dokument lagt til før, var en endringsordre etter punkt 31.3. En slik rad, en opplysning uten et svar som godkjenner forholdet, eller to slike opplysninger i samme brev gjør saken ikke forstått."
+sted = [
+  "kjerne/format/leser.ts:kontrollerInnholdet",
+  "kjerne/spor/forhold/utledning.ts:kontrollerEndringsordrene",
+  "kjerne/format/leser.ts:lesJournal",
+]
+belegg = ["OV-U150 punkt 7 (samler OV-U13)", "OV-U13", "MM-U2"]
 tester = [
   "kjerne/tester/kjerne.test.ts: en senere avklaring av § 31.3 er ikke forstått, også når den sier at brevet var en endringsordre (OV-U13)",
 ]
 utfall = "faller"
 endring = ""
-grunn = "OV-U150 punkt 7: Opplysningen om punkt 31.3 på et dokument finnes ikke lenger."
+grunn = "OV-U150 punkt 7: En endringsordre på papir er ikke svaret på forholdet. Den legges inn i skjemaet for ny endringsordre."
+codex = "Samtale 3, H13"
 tema = ["papirordre"]
 dekker = ["X:kjerne/format/leser.ts:603"]
 
@@ -1023,9 +1032,13 @@ dekker = ["H:utsagn:foresporsel", "R:FM-41", "R:FM-76"]
 
 [[regel]]
 id = "LF-63"
-regel = "Totalentreprenøren kan svare på forespørselen med en begrunnelse for at dagene ikke kan beregnes ennå. Begrunnelsen er ikke et krav og har ingen dager."
-sted = ["kjerne/format/format.ts:UTSAGN"]
-belegg = ["VS-U146, tabellen V4", "NS 8407 punkt 33.6.2"]
+regel = "Totalentreprenøren kan svare på forespørselen med en begrunnelse for at dagene ikke kan beregnes ennå. Begrunnelsen er ikke et krav og har ingen dager. Brevet sier at grunnlaget for å beregne kravet mangler, og gjengir begrunnelsen."
+sted = [
+  "kjerne/format/format.ts:UTSAGN",
+  "kjerne/spor/frist/tekst.ts:utsagnetsDel",
+  "kjerne/spor/frist/ordlyd.ts:FRISTEN_I_BLANKETTEN",
+]
+belegg = ["VS-U146, tabellen V4", "NS 8407 punkt 33.6.2", "LV-U84"]
 tester = ["kjerne/tester/foresporselen.test.ts"]
 utfall = "med videre"
 endring = "Begrunnelsen lagres som et varsel etter punkt 33.6.2, som kravet kan vise til, ikke som et eget utsagn (FM-41)."
@@ -1033,6 +1046,7 @@ grunn = "Verken feilkode eller feilinnføring."
 dekning = "modellen"
 mangler = ""
 i_det_nye = "begrunner og svarsvarsel. Prøven har den ikke"
+codex = "Samtale 1, 220"
 tema = []
 dekker = ["H:utsagn:foresporselssvar"]
 
@@ -1303,9 +1317,13 @@ dekker = []
 
 [[regel]]
 id = "LF-81"
-regel = "En post om fristen kan vise til det sammenfallet den gjengir. Uten henvisningen er posten byggherrens tilbud. En post om vederlaget har aldri henvisningen."
-sted = ["kjerne/format/format.ts:UTSAGN"]
-belegg = ["EO-U52", "EO-U77 punkt 2"]
+regel = "En post om fristen kan vise til det sammenfallet den gjengir. Uten henvisningen er posten byggherrens tilbud. En post om vederlaget har aldri henvisningen. Henvisningen gjelder godtakelsen, eller byggherrens svar når det stemte med kravet uten en godtakelse."
+sted = [
+  "kjerne/format/format.ts:UTSAGN",
+  "kjerne/utledning/utfylling.ts:settEnighetene",
+  "kjerne/spor/frist/utledning.ts:enighetenOmDagene",
+]
+belegg = ["EO-U52", "EO-U77 punkt 2", "GR-U7"]
 tester = []
 utfall = "med videre"
 endring = "Bare et svar eller en godtakelse i et brev kan gjengis, og «enighet» heter «sammenfall» (FM-69)."
@@ -1313,6 +1331,7 @@ grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Endringsordren: Ordre har bare dagene, ikke poster"
+codex = "Samtale 1, 122"
 tema = []
 dekker = ["R:FM-69"]
 
@@ -1363,16 +1382,21 @@ dekker = ["H:utsagn:bestridelse_av_utsagn", "X:kjerne/format/leser.ts:746", "R:F
 
 [[regel]]
 id = "LF-85"
-regel = "Den samme posten kan ikke bestrides to ganger i samme brev."
-sted = ["kjerne/format/leser.ts:kontrollerUtsagnene"]
-belegg = ["EO-U55"]
+regel = "Den samme posten kan ikke bestrides to ganger i samme brev. Oppgir totalentreprenøren den to ganger, sendes brevet likevel, og posten lagres én gang. Et lagret brev som har den to ganger, er ikke forstått."
+sted = [
+  "kjerne/format/leser.ts:kontrollerUtsagnene",
+  "kjerne/kommandoer/bestridelse.ts:bestridelsen",
+  "kjerne/format/leser.ts:lesDokument",
+]
+belegg = ["EO-U55", "MM-U2"]
 tester = ["kjerne/tester/bestridelsenbrevet.test.ts"]
 utfall = "med videre"
 endring = ""
-grunn = ""
+grunn = "Teknisk regel."
 dekning = "mangler"
 mangler = "bestridelse og fradrag"
 i_det_nye = "Bestridelse: Verken modellen eller prøven har bestridelsen"
+codex = "Samtale 3, H60"
 tema = ["bestridelse"]
 dekker = ["X:kjerne/format/leser.ts:751"]
 
@@ -1877,13 +1901,14 @@ dekker = ["M:F2438b"]
 
 [[regel]]
 id = "LF-116"
-regel = "Nevner et nytt svar ikke varselet, leses det med innsigelsen fra et tidligere svar, og det fryses i svaret. Innsigelsen må gjelde et varsel i samme spor."
+regel = "Nevner et nytt svar ikke varselet, leses det med innsigelsen fra et tidligere svar, og det fryses i svaret. Innsigelsen må gjelde et varsel i samme spor. Mangler feltet i et eldre svar, leses svaret uten slike innsigelser. En innsigelse fra et annet spor gjør saken ikke forstått."
 sted = ["kjerne/format/leser.ts:innsigelserLestMed"]
 belegg = ["VS-U146 punkt 12"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "VS-U146 punkt 12: Et nytt svar erstatter hele det forrige, og en innsigelse som ikke står der, er frafalt. MM-U69 har ikke noe å gjelde for i et nytt svar."
+codex = "Samtale 4, H110"
 tema = []
 dekker = ["M:F2751b", "X:kjerne/format/leser.ts:322", "R:FM-63", "R:DO-10"]
 
@@ -2212,16 +2237,21 @@ dekker = ["X:kjerne/format/leser.ts:585", "X:kjerne/format/leser.ts:913"]
 
 [[regel]]
 id = "LF-134"
-regel = "Et brev får bare tittel når det har et krav, et svar eller et av disse: godtakelse, trekk, forespørsel, begrunnelse, opplysning om datoen for utgiftene, korrigering, retting, innlegg eller endringsordre. Et brev med bare varsler får bare tittel i blankettform."
-sted = ["kjerne/format/brevet.ts:avvikITittelen", "kjerne/format/brevet.ts:harUtsagnstittel"]
+regel = "Et brev får bare tittel når det har et krav, et svar eller et av disse: godtakelse, trekk, forespørsel, begrunnelse, opplysning om datoen for utgiftene, korrigering, retting, innlegg eller endringsordre. Et brev med bare varsler får bare tittel i blankettform. En forespørsel eller begrunnelse som er sendt uten tittel, leses fortsatt, og løsningen lager ikke en tittel i ettertid."
+sted = [
+  "kjerne/format/brevet.ts:avvikITittelen",
+  "kjerne/format/brevet.ts:harUtsagnstittel",
+  "kjerne/format/leser.ts:kontrollerBrevfeltene",
+]
 belegg = ["LV-U25", "MM-U60 (samler MM-U50)"]
-tester = []
+tester = ["kjerne/tester/foresporselen.test.ts: linje 614–640"]
 utfall = "med videre"
 endring = "Bytte av varsel, og svaret bare på et varsel, trenger også en tittel (FM-28, FM-43). Får alle varsler blankettform (LV-U112), faller unntaket for varsler."
-grunn = ""
+grunn = "Den nye setningen trengs bare så lenge basen har slike brev."
 dekning = "delvis"
 mangler = "brevet"
 i_det_nye = "Titler: titlene gir alltid en tittel. Trekk, bytte, retting og svar på varsel mangler"
+codex = "Samtale 1, 221"
 tema = []
 dekker = [
   "M:F439",
@@ -2552,6 +2582,21 @@ mangler = "brevet"
 i_det_nye = "Kontroll av lagret brevtekst: Prøven har alltid overskrift på delene"
 tema = []
 dekker = ["M:F3164i", "F:kjerne/format/blanketten.ts:visteDeler"]
+
+[[regel]]
+id = "LF-154"
+regel = "Kategoriene i skjemaet har eldre koder enn journalen, og oversettes før påberopelsen sendes. Har skjemaet flere underkategorier, brukes den første. En kode løsningen ikke kjenner, sendes videre som den er, så den blir avvist i stedet for å bli borte."
+sted = ["kjerne/format/koder.ts:kategoriFraKatalogen", "kjerne/format/koder.ts:fraKatalogen"]
+belegg = ["HF-U2"]
+tester = []
+utfall = "med videre"
+endring = "Bruker skjemaet kodene i journalen, trengs ikke oversettelsen."
+grunn = "Teknisk regel på grensen mellom skjemaet og kjernen."
+dekning = "mangler"
+mangler = "forholdslista"
+codex = "Samtale 4, M23"
+tema = []
+dekker = []
 
 [[ikke_regel]]
 grunn = "Hjelpere som setter sammen eller leser tekst, tall og nøkler i blanketten uten å avgjøre noe"

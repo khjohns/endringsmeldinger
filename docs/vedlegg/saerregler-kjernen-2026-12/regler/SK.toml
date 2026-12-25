@@ -1063,16 +1063,17 @@ dekker = ["M:F2901a", "M:F2901b", "M:F3164c"]
 
 [[regel]]
 id = "SK-71"
-regel = "Brevet sendes ikke når oppbygningen, eller stedet partens begrunnelse står, er endret siden forhåndsvisningen, også når ordene er like."
+regel = "Brevet sendes ikke når oppbygningen, eller stedet partens begrunnelse står, er endret siden forhåndsvisningen, også når ordene er like. Har avsenderen bare fått se teksten uten oppbygningen, sendes heller ikke brevet."
 sted = ["kjerne/kommandoer/skriving.ts:inndelingen", "kjerne/kommandoer/skriving.ts:tekstavvik"]
 belegg = ["MM-U58"]
-tester = []
+tester = ["kjerne/tester/blanketten.test.ts: bare den gamle tekstlisten er ikke nok"]
 utfall = "med videre"
 endring = ""
 grunn = ""
 dekning = "mangler"
 mangler = "skjemaene og hva som tilbys"
 i_det_nye = "Det avsenderen har sett: Oppbygningen og plassen til begrunnelsen sammenliknes ikke"
+codex = "Samtale 4, H206"
 tema = []
 dekker = ["M:F3164a", "M:F3164b", "F:kjerne/kommandoer/skriving.ts:inndelingen"]
 
@@ -2007,13 +2008,17 @@ dekker = ["M:F2177m", "F:kjerne/utledning/kontroller.ts:svarkjeden", "R:DO-80"]
 
 [[regel]]
 id = "SK-131"
-regel = "Svarene bare på varselet i kravet før og etter et trekk er to rekker."
-sted = ["kjerne/utledning/kontroller.ts:kontrollerSvarkjedene"]
-belegg = ["OV-U144 punkt 3"]
+regel = "Svarene bare på varselet i kravet er én rekke på tvers av kravversjonene, fordi varselet er det samme. Svarene før og etter et trekk er to rekker."
+sted = [
+  "kjerne/utledning/kontroller.ts:kontrollerSvarkjedene",
+  "kjerne/utledning/kontroller.ts:svarkjeden",
+]
+belegg = ["OV-U144 punkt 3", "VS-U96 punkt 33 og 38"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "VS-U146 punkt 16: Byggherren svarer ikke lenger bare på varselet i et krav som står (DO-11)."
+codex = "Samtale 2, H152"
 tema = []
 dekker = ["M:F3324af", "R:DO-11"]
 
@@ -2631,7 +2636,7 @@ dekker = ["M:F2506e", "R:DO-74"]
 
 [[regel]]
 id = "SK-174"
-regel = "Rettes dokumentet det vises til, gjelder henvisningen den siste utgaven. Rettes det bort fra saken, faller henvisningen bort."
+regel = "Rettes dokumentet det vises til, gjelder henvisningen den siste utgaven. Rettes det bort fra saken, faller henvisningen bort. Den faller også bort når rettingen gir dokumentet en annen avsender."
 sted = ["kjerne/utledning/registreringen.ts:sammeKorrespondanse"]
 belegg = ["OV-U133", "OV-U150 punkt 2"]
 tester = []
@@ -2641,6 +2646,7 @@ grunn = ""
 dekning = "mangler"
 mangler = "dokumenter, innlegg og vedlegg"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
+codex = "Samtale 4, H54"
 tema = []
 dekker = ["M:F2506d", "R:DO-74"]
 

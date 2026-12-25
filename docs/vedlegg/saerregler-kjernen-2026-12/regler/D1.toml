@@ -1022,7 +1022,7 @@ dekker = [
 
 [[regel]]
 id = "D1-53"
-regel = "Når en person åpner et brev, lagres det én gang at personen har lest det."
+regel = "Når en person åpner et brev, lagres det én gang at personen har lest det. Lesingen er ikke en hendelse i saken og endrer ikke saksversjonen. Åpner personen brevet på nytt, lagres ikke noe mer."
 sted = ["database/objekter/koe_api.les_brev.sql"]
 belegg = [".interface-design/system.md, «ulest»"]
 tester = []
@@ -1031,6 +1031,7 @@ endring = "Kan gjelde dokumentene også, som nå er noe annet enn brev (OV-U150)
 grunn = "Designbeslutning 30.11, ikke et vedtak (#2561 og #3389). Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 4, H60"
 tema = []
 dekker = [
   "DM:koe_api.les_brev",
@@ -1580,15 +1581,19 @@ dekker = [
 
 [[regel]]
 id = "D1-78"
-regel = "En godkjenner ser listen over de åpne pakkene der de er valgt, i alle kontraktene sine, og hvilke som venter på dem. Returnerte, trukne og helt godkjente pakker er ikke med, og heller ikke pakker i en inaktiv kontrakt."
-sted = ["database/objekter/koe_api.ventende_pakker.sql"]
-belegg = ["GFK-U34", "GFK-U9"]
-tester = []
+regel = "En godkjenner ser listen over de åpne pakkene der de er valgt, i alle kontraktene sine, og hvilke som venter på dem. Returnerte, trukne og helt godkjente pakker er ikke med, og heller ikke pakker i en inaktiv kontrakt. Pakken er fortsatt åpen mens kontrakten er inaktiv: Drift teller den, og den vises igjen når kontrakten blir aktiv."
+sted = [
+  "database/objekter/koe_api.ventende_pakker.sql",
+  "database/objekter/koe_drift.antall_svar_til_godkjenning.sql",
+]
+belegg = ["GFK-U34", "GFK-U9", "DL-U17 punkt 10", "DL-U20"]
+tester = ["server/tester/godkjenner.test.ts linje 156"]
 utfall = "med videre"
 endring = ""
 grunn = ""
 dekning = "utenfor kjernen"
 mangler = ""
+codex = "Samtale 3, H205"
 tema = ["godkjenning"]
 dekker = [
   "M:S126",
@@ -1813,13 +1818,14 @@ dekker = [
 
 [[regel]]
 id = "D1-89"
-regel = "Kontrakten har høyst én sats for overtakelsesfrister og én for delfrister. En sats er enten en promille med et minstebeløp eller et avtalt fast beløp per dag, aldri begge."
+regel = "Kontrakten har høyst én sats for overtakelsesfrister og én for delfrister. En sats er enten en promille over 0 med et minstebeløp på 0 kr eller mer, eller et avtalt fast beløp over 0 kr per dag, aldri begge."
 sted = [
   "database/objekter/koe_drift.sett_dagmulktsatser.sql",
   "database/objekter/koe.dagmulktsatser_fra.sql",
   "database/objekter/koe.er_fristtype.sql",
+  "database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql:koe.satsen_passer",
 ]
-belegg = ["GFK-U29 punkt 4", "NS 8407 punkt 40.3"]
+belegg = ["GFK-U29 punkt 4", "NS 8407 punkt 40.3", "GFK-U29"]
 tester = [
   "server/tester/kontraktsfrister.test.ts: GFK-U29 punkt 4: et avtalt fast beløp per dag gjelder i stedet for promillen",
 ]
@@ -1828,7 +1834,8 @@ endring = ""
 grunn = "Minstebeløpene på 3000 kr og 1500 kr ligger ikke i basen; drift fyller dem ut."
 dekning = "utenfor kjernen"
 mangler = ""
-tema = ["fullmakt"]
+codex = "Samtale 3, M57"
+tema = ["fullmakt", "fristberegning"]
 dekker = [
   "DK:koe_drift.sett_dagmulktsatser:52078",
   "DM:koe.dagmulktsatser_fra",
@@ -2214,3 +2221,78 @@ dekker = [
   "DM:koe.er_uuid",
   "DM:koe.er_hash",
 ]
+
+[[regel]]
+id = "D1-106"
+regel = "Oppgraderingen til én dagmulktsats for hver fristtype velger typen for fristene som alt er registrert: Uten dagmulkt, eller med verdien av delen som grunnlag, blir fristen en delfrist. Med kontraktssummen som grunnlag blir den en overtakelsesfrist. En frist med fast beløp eller uten sats får typen etter de andre fristene i kontrakten."
+sted = ["database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql"]
+belegg = ["DL-U22"]
+tester = []
+utfall = "faller"
+endring = ""
+grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17)."
+codex = "Samtale 4, H29"
+tema = []
+dekker = []
+
+[[regel]]
+id = "D1-107"
+regel = "En sak totalentreprenøren hadde avsluttet før basen begynte å lagre om en sak er åpen, telles som åpen for drift til neste hendelse i den."
+sted = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql"]
+belegg = ["DL-U22"]
+tester = []
+utfall = "faller"
+endring = ""
+grunn = "Gjelder bare omleggingen av gamle data. Migrasjonene slås sammen før den første ekte saken (DL-U22), og det finnes ingen reelle data (B-17)."
+codex = "Samtale 4, H148"
+tema = []
+dekker = []
+
+[[regel]]
+id = "D1-108"
+regel = "Basen kjenner bare én art av henvisning mellom saker: at saken inngår i en endringsordre. Kjernen kan også lese og lage en henvisning om at en post eller et avslag er bestridt, men basen avviser den."
+sted = [
+  "database/migrasjoner/20261216100000_henvisning_fra_sak.sql",
+  "kjerne/format/format.ts:HENVISNING_FRA_SAK",
+  "kjerne/kommandoer/bestridelse.ts",
+]
+belegg = ["EO-U54", "EO-U55"]
+tester = []
+utfall = "med videre"
+endring = "Arten for bestridelsen må legges til i basen i en migrasjon før serveren kan skrive henvisningen i EO-saken (SR-28)."
+grunn = "Feil i dag: Listen over arter i basen mangler arten. Følger av at bestridelsen ikke er bygget i serveren."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 4, H168"
+tema = ["bestridelse", "flere saker"]
+dekker = []
+
+[[regel]]
+id = "D1-109"
+regel = "Et internt notat gjelder forholdet, vederlaget, fristen eller hele saken. Sporet har samme navn som i journalen, og eldre notater er rettet til det."
+sted = ["database/migrasjoner/20261101120000_notatets_spor_forhold.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = "Får sporene andre navn i det nye formatet, må notatene følge med."
+grunn = "Teknisk regel."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 4, M91"
+tema = []
+dekker = []
+
+[[regel]]
+id = "D1-110"
+regel = "En ny kontrakt registreres enten på et prosjekt som finnes, eller på et nytt. Oppgis begge, avvises registreringen."
+sted = ["database/objekter/koe_drift.registrer_kontrakt.sql"]
+belegg = []
+tester = []
+utfall = "med videre"
+endring = ""
+grunn = "Teknisk regel for drift."
+dekning = "utenfor kjernen"
+mangler = ""
+codex = "Samtale 4, M100"
+tema = []
+dekker = []

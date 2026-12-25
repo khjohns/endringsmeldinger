@@ -1202,13 +1202,14 @@ dekker = ["F:kjerne/frosset/ordlyd.ts:KORRESPONDANSETYPEN", "M:F443", "M:F694", 
 
 [[regel]]
 id = "TK-76"
-regel = "Byggherren kan vise til et svar på forholdet som er gitt utenfor løsningen, med type og dato, uten å legge det til i saken."
-sted = ["kjerne/frosset/ordlyd.ts:OMTALEN"]
+regel = "Byggherren kan vise til et svar på forholdet som er gitt utenfor løsningen, med type og dato, uten å legge det til i saken. Brevet sier da at henvisningen og forbeholdet ikke endrer standpunktet byggherren har gitt før."
+sted = ["kjerne/frosset/ordlyd.ts:OMTALEN", "kjerne/spor/forhold/ordlyd.ts"]
 belegg = ["GR-U34 punkt 6"]
 tester = []
 utfall = "faller"
 endring = ""
 grunn = "GR-U47 slik VS-U146 «Endret innhold» endrer det, og OV-U150 punkt 3: byggherren sender det tidligere svaret som brev og sier hvor det ble gitt (R:BR-06). Verken feilkode eller feilinnføring."
+codex = "Samtale 4, H188"
 tema = []
 dekker = []
 
@@ -1598,9 +1599,9 @@ dekker = ["X:kjerne/frosset/brevtekst.ts:438", "F:kjerne/frosset/brevtekst.ts:en
 
 [[regel]]
 id = "TK-101"
-regel = "Endringsordren har ett pålegg med byggherrens egen beskrivelse av endringen, og viser til sakene den omfatter med koden, tittelen og brevet med gjeldende påberopelse. En sak uten kode nevnes med tittelen."
-sted = ["kjerne/frosset/brevtekst.ts:endringsordretekst"]
-belegg = ["EO-U49 punkt 17, 20 og 25"]
+regel = "Endringsordren har ett pålegg med byggherrens egen beskrivelse av endringen, og viser til sakene den omfatter med koden, tittelen og brevet med gjeldende påberopelse. En sak uten kode nevnes med tittelen. Brevet har pålegget først, så sakene, konsekvensene, vederlaget og fristen."
+sted = ["kjerne/frosset/brevtekst.ts:endringsordretekst", "kjerne/format/brevet.ts:ENDRINGSORDREPUNKTENE"]
+belegg = ["EO-U49 punkt 17, 20 og 25", "EO-U49 punkt 19–25"]
 tester = ["kjerne/tester/endringsordre.test.ts"]
 utfall = "med videre"
 endring = "Gjelder alle sakene svikt eller andre forhold som ikke er en endring, svarer byggherren på om ordren også pålegger en endring. Er svaret nei, har brevet ikke noe pålegg (EO-U71). Kodene til kravene står ved hver sak (LV-U117). En avsluttet sak kan ikke tas med, men nevnes ikke som omfattet (EO-U78)."
@@ -1608,6 +1609,7 @@ grunn = "Feil i dag: brevet har alltid et pålegg, også når ingen av sakene gj
 dekning = "mangler"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Endringsordren: Ikke noe brev med endringsordre"
+codex = "Samtale 3, M12"
 tema = ["flere saker"]
 dekker = [
   "F:kjerne/frosset/brevtekst.ts:endringsordretekst",
@@ -1662,7 +1664,7 @@ dekker = []
 
 [[regel]]
 id = "TK-105"
-regel = "Et fradrag for arbeid som går ut, står som et fradrag i posten, med eller uten beløp. Et beløp under null regnes som et fradrag."
+regel = "Et fradrag for arbeid som går ut, står som et fradrag i posten, med eller uten beløp. Et beløp under null regnes som et fradrag. Brevet skriver størrelsen på fradraget uten minustegn."
 sted = ["kjerne/frosset/brevtekst.ts:endringsordretekst"]
 belegg = ["EO-U49", "GFK-U37", "GFK-U38"]
 tester = ["kjerne/tester/endringsordreposter.test.ts"]
@@ -1672,6 +1674,7 @@ grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 mangler = "endringsordren og flere saker"
 i_det_nye = "Endringsordren: Ingen fradrag"
+codex = "Samtale 3, M13"
 tema = ["negative beløp"]
 dekker = []
 
@@ -1853,7 +1856,7 @@ dekker = [
 
 [[regel]]
 id = "TK-116"
-regel = "Tittelen på brevet følger av det brevet inneholder og har sakens kode. Parten kan gi brevet sin egen tittel der løsningen tillater det. Titlene og opplysningen om hva de nevner, fryses med brevet."
+regel = "Tittelen på brevet følger av det brevet inneholder og har sakens kode. Parten kan gi brevet sin egen tittel der løsningen tillater det. Titlene og opplysningen om hva de nevner, fryses med brevet. Tittelen i tråden kan være en annen enn tittelen på brevet, for eksempel når brevet svarer på flere krav, og den har ikke sakens kode."
 sted = [
   "kjerne/frosset/brevtittel.ts:lagBrevetsTitler",
   "kjerne/frosset/brevtittel.ts:lagBrevtittel",
@@ -1867,6 +1870,7 @@ grunn = ""
 dekning = "delvis"
 mangler = "brevet"
 i_det_nye = "Titler: titlene følger innholdet og fryses. Sakens kode og partens egen tittel mangler"
+codex = "Samtale 4, H202"
 tema = []
 dekker = [
   "F:kjerne/frosset/brevtittel.ts:medSakskode",
@@ -2202,7 +2206,7 @@ dekker = ["F:kjerne/frosset/brevdeler.ts:varseletIEtAnnetBrev", "M:F3209a", "M:F
 
 [[regel]]
 id = "TK-136"
-regel = "Hodet på blanketten sier hvilke av motpartens brev dette svarer på, og hva i hvert av dem det gjelder: påberopelsen, kravet, varselet eller svaret. Et varsel kalles ikke et krav. Et brev uten merking nevnes med parten og datoen."
+regel = "Hodet på blanketten sier hvilke av motpartens brev dette svarer på, og hva i hvert av dem det gjelder: påberopelsen, kravet, varselet eller svaret. Et varsel kalles ikke et krav. Et brev uten merking nevnes med parten og datoen. Hvert brev har én linje, også når dette brevet svarer på flere deler av det. Delene nevnes i rekkefølgen de har i det brevet."
 sted = ["kjerne/frosset/brevtekst.ts:lagViserTil", "kjerne/frosset/brevtekst.ts:typenAv"]
 belegg = ["LV-U84 punkt 11", "LV-U88 punkt 9"]
 tester = []
@@ -2212,6 +2216,7 @@ grunn = ""
 dekning = "delvis"
 mangler = "brevet"
 i_det_nye = "Deres ref. og hodet: viserTil kaller et fristkrav «Krav om vederlagsjustering»"
+codex = "Samtale 4, H180"
 tema = []
 dekker = ["F:kjerne/frosset/brevtekst.ts:lagViserTil", "M:F3164g", "M:F3164l"]
 
@@ -2247,7 +2252,7 @@ dekker = []
 
 [[regel]]
 id = "TK-139"
-regel = "Har brevet flere krav eller svar, begynner det med et sammendrag med én rad for hver del, med totalentreprenørens krav og byggherrens svar. Et brev med ett krav eller svar har ikke sammendrag. To svar på varsler etter samme bestemmelse får hver sin rad."
+regel = "Har brevet flere krav eller svar, begynner det med et sammendrag med én rad for hver del, med totalentreprenørens krav og byggherrens svar. Et brev med ett krav eller svar har ikke sammendrag. To svar på varsler etter samme bestemmelse får hver sin rad. Mangler en del i sammendraget, skrives ikke brevet. Sammendraget har ikke noe nummer blant delene."
 sted = ["kjerne/frosset/blankett.ts:sammendraget"]
 belegg = ["LV-U108"]
 tester = []
@@ -2257,6 +2262,7 @@ grunn = "Oppsettet er design i brevblanketten (BL-11 og BL-25). LV-U108 krever a
 dekning = "mangler"
 mangler = "rapporten, sakslisten og visningen"
 i_det_nye = "Sammendrag: lagBrevtekst har ikke sammendraget"
+codex = "Samtale 4, H190"
 tema = []
 dekker = ["M:F3162g"]
 
