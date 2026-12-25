@@ -27,7 +27,7 @@ node utvalg.ts /tmp/forloep /tmp/utvalg && python3 bestilling.py les /tmp/utvalg
 
 **2. Entydigheten.** 2 469 ulike tekster. 7 av dem kan ha mer enn ett utfall når brevet leses alene, og 13 av 7 692 når brevene det viser til, er med. Med utfallet i modellen, altså etter vedtakene om varslene, blir det 12 og 21. Leses hele brevvekslingen, er ingen av 10 380 tvetydige. Tallene per sett står i [`resultater/oversikt.md`](resultater/oversikt.md).
 
-**3. Språket.** Bestillingen var én leser på Claude. Det ble brukt 12: to runder med 36 tekster hver, 49 ulike i alt, fordelt på seks lesere med seks tekster hver i hver runde. De var subagenter på den samme modellen som denne økta, uten instruksene i repoet, så de er ikke 12 uavhengige lesninger. Hver tekst er lest én gang i hver runde. Oppsettet skal ikke gjentas: Én leser for hver modell er nok.
+**3. Språket.** Bestillingen var én leser på Claude. Det ble brukt 12: to runder med 36 tekster hver, 49 ulike i alt, fordelt på seks lesere med seks tekster hver i hver runde. De var subagenter på den samme modellen som denne økta, uten instruksene i repoet, så de er ikke 12 uavhengige lesninger. I runde 2 var 22 av de 36 blankettene uendret fra runde 1, og 14 var nye, fordi rettingen av fasiten også endret utvalget. De uendrede ble lest igjen fordi jeg hadde rettet tre av spørsmålene og kjørte hele utvalget på nytt. Om lag halvparten av dem var alt lest helt riktig i runde 1, og de trengte ikke en runde til. Ulike blanketter kan fordeles på flere lesere, men den samme teksten leses bare én gang på hver modell, med mindre den eller spørsmålet er rettet.
 
 | Spørsmålet | Runde 1 | Runde 2 |
 | --- | --- | --- |

@@ -4,7 +4,7 @@ For Gemini og Codex. Del 3 i prøven av brevene mot modellen ([#3498](https://gi
 
 **Oppdraget:** Du leser brev som en part i en byggekontrakt får, og sier hva de betyr. De 36 brevene og spørsmålene står i `brevene.md`.
 
-1. Bruk én leser for hver modell, i en ny samtale, og bare én gang. Gi leseren bare teksten i fila, og la den ikke lese repoet, vedtakene, issuet eller denne mappa ellers. Det gjelder også `README.md` og skriptene i mappa over, som sier hva prøven har funnet.
+1. Hver modell leser hvert brev bare én gang, i en ny samtale. Er 36 brev for mange på én gang, kan ulike brev fordeles på flere samtaler. Gi leseren bare teksten i fila, og la den ikke lese repoet, vedtakene, issuet eller denne mappa ellers. Det gjelder også `README.md` og skriptene i mappa over, som sier hva prøven har funnet.
 2. Leseren svarer med bare JSON-lista fila ber om. Spør ikke om igjen, og rett ikke svaret.
 3. Lagre svaret som det er, i `gemini.json` eller `codex.json`, og send det til orkestratoren. Skriv hvilken modell og hvilken innsats som er brukt.
 4. Skriv ikke noe i repoet, og kommenter ikke i issuet.
