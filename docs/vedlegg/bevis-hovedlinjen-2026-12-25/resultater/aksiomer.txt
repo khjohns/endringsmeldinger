@@ -1,0 +1,8 @@
+'Hovedlinjen.E1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hovedlinjen.E1_summen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hovedlinjen.E2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hovedlinjen.E2_i_rekken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hovedlinjen.E2_for_posten' depends on axioms: [propext, Quot.sound]
+'Hovedlinjen.E5' depends on axioms: [propext, Quot.sound]
+'Hovedlinjen.E5_ubesvart' depends on axioms: [propext, Quot.sound]
+'Hovedlinjen.E5_taushet' depends on axioms: [propext, Quot.sound]
