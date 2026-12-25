@@ -27,21 +27,21 @@ Skrevet av `samle.py`. TE er totalentreprenøren, BH er byggherren.
 - 4 steg i begge, vederlaget sammenfall. Først i nr. 206: modellen null, kjernen ["500000 kr"]
 - 1 steg i en-post, vederlaget avklart. Først i nr. 1898: modellen false, kjernen true
 - 3 steg i en-post, vederlaget sammenfall. Først i nr. 1176: modellen null, kjernen ["500000 kr"]
-- 4 steg i svar-samlet, fristen svar. Først i nr. 1073: modellen null, kjernen [["ellers → 14 dager"]]
 - 6 steg i svar-samlet, forholdet staar. Først i nr. 1030: modellen false, kjernen true
-- 1 steg i svar-samlet, vederlaget sammenfall. Først i nr. 1073: modellen null, kjernen ["500000 kr"]
-- 1 steg i svar-samlet, fristen sammenfall. Først i nr. 1073: modellen null, kjernen ["14 dager"]
-- 4 steg i svar-samlet, vederlaget svar. Først i nr. 1116: modellen null, kjernen [["ellers → 400000 kr"]]
 - 6 steg i svar-samlet, fristen krav. Først i nr. 1030: modellen null, kjernen ["14 dager"]
+- 1 steg i svar-samlet, fristen sammenfall. Først i nr. 1073: modellen null, kjernen ["14 dager"]
+- 4 steg i svar-samlet, fristen svar. Først i nr. 1073: modellen null, kjernen [["ellers → 14 dager"]]
 - 6 steg i svar-samlet, vederlaget krav. Først i nr. 1030: modellen null, kjernen ["500000 kr"]
+- 1 steg i svar-samlet, vederlaget sammenfall. Først i nr. 1073: modellen null, kjernen ["500000 kr"]
+- 4 steg i svar-samlet, vederlaget svar. Først i nr. 1116: modellen null, kjernen [["ellers → 400000 kr"]]
 - 97 steg i svar-vederlag-foerst, vederlaget sammenfall. Først i nr. 460: modellen ["0 kr","0 kr","0 kr"], kjernen ["0 kr","0 kr","0 kr","0 kr"]
 - 1 steg i svar-vederlag, vederlaget avklart. Først i nr. 28: modellen true, kjernen false
 - 291 steg i svar-vederlag, vederlaget sammenfall. Først i nr. 461: modellen ["0 kr","0 kr","0 kr"], kjernen ["0 kr","0 kr","0 kr","0 kr"]
 - 19 steg i to-poster, forholdet staar. Først i nr. 58: modellen false, kjernen true
-- 167 steg i to-poster, vederlaget sammenfall. Først i nr. 21: modellen ["300000 kr","regning"], kjernen null
-- 10 steg i to-poster, vederlaget svar. Først i nr. 650: modellen null, kjernen [["ellers → 300000 kr"],["ellers → regning"]]
 - 61 steg i to-poster, vederlaget avklart. Først i nr. 21: modellen true, kjernen false
 - 23 steg i to-poster, vederlaget krav. Først i nr. 58: modellen null, kjernen ["300000 kr","regning"]
+- 167 steg i to-poster, vederlaget sammenfall. Først i nr. 21: modellen ["300000 kr","regning"], kjernen null
+- 10 steg i to-poster, vederlaget svar. Først i nr. 650: modellen null, kjernen [["ellers → 300000 kr"],["ellers → regning"]]
 
 ## Tekster med mer enn ett utfall
 

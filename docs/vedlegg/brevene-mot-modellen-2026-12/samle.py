@@ -55,7 +55,7 @@ for d in D:
 ut += [f"- {n} kravposter: {h}" for h, n in indre.most_common()]
 ut += ["", "## Modellen og kjernen har ulikt utfall", ""]
 for d in D:
-    for felt, xs in {f: [x for x in d["utfallUlikt"] if x["hva"].startswith(f + ":")] for f in {x["hva"].split(":")[0] for x in d["utfallUlikt"]}}.items():
+    for felt, xs in {f: [x for x in d["utfallUlikt"] if x["hva"].startswith(f + ":")] for f in sorted({x["hva"].split(":")[0] for x in d["utfallUlikt"]})}.items():
         ut.append(f"- {sum(x['antall'] for x in xs)} steg i {d['sett']}, {felt}. Først i nr. {xs[0]['eks'].split()[-1]}: {xs[0]['hva'].split(': ', 1)[1]}")
 ut += ["", "## Tekster med mer enn ett utfall", "", "Tekstene er sammenlignet uten datoer, brevnumre og beløp. «Med kildene» er brevet og de brevene det viser til.", ""]
 for felt, navn in [("alene", "Brevet alene"), ("medKildene", "Brevet med kildene"), ("aleneEtterVedtakene", "Brevet alene, med utfallet i modellen"), ("medKildeneEtterVedtakene", "Brevet med kildene, med utfallet i modellen")]:
