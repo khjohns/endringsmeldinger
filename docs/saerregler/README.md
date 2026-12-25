@@ -1,0 +1,70 @@
+# Registeret over særreglene
+
+Registeret viser hvilke regler dagens kjerne, server og base har, og hva som skjer med hver av dem når den nye kjernen bygges ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498)): om den gjenstår, er bygget eller faller. Formålet er at ingen regel går tapt.
+
+**Det er en kartlegging, aldri en regelkilde.** Vedtakene står i [vedtaksfila](../plans/vedtak.md). En rad viser til vedtaket i `belegg` og `grunn`, og sier noe annet enn vedtaket, er det raden som er feil. Byggemåten er ikke vedtatt her.
+
+| Fila | Innholdet |
+| --- | --- |
+| [oversikt.md](oversikt.md) | Antallet per del og tema, det som må med først, spørsmålene og alle radene. Generert |
+| `regler/*.toml` | Kildene, en fil per del. Rett her |
+| [saerregler.py](../verktoy/saerregler.py) | Kontrollerer registeret og skriver oversikten |
+
+```bash
+python3 docs/verktoy/saerregler.py            # kontroller
+python3 docs/verktoy/saerregler.py --skriv    # kontroller, og skriv oversikten på nytt
+```
+
+## Statusen
+
+Statusen skrives ikke i raden. Skriptet leser den slik:
+
+| Status | Når |
+| --- | --- |
+| Faller | `utfall = "faller"`. Raden må vise til et vedtak som gjelder |
+| Bygget | `bygget` har testene som beviser regelen i den nye kjernen, som `"<fil>.test.ts: <navnet på testen>"`. Alle må finnes |
+| Gjenstår | Ellers, også når `utfall = "spørsmål"` |
+
+Serveren og basen byttes ikke. En regel der uten `endring` er derfor bygget når den har en feilinnføring eller en test med navn i `tester`. Har den bare navnet på en testfil, gjenstår det å finne testen.
+
+**Uten test** er radene uten en feilinnføring og uten noe i `tester`. De er lettest å miste, for ingen test blir rød. Merket forsvinner når en test føres opp.
+
+## Feltene
+
+| Feltet | Innholdet |
+| --- | --- |
+| `regel`, `sted` | Regelen slik den er i dag, og hvor den står. Uten `sted` er den vedtatt, men ikke bygget i dagens kode |
+| `belegg`, `grunn` | Vedtaket eller punktet i NS 8407, og forklaringen når det trengs |
+| `tester` | Testene i dagens kode. For serveren og basen må de finnes, med hele navnet eller bare fila |
+| `utfall`, `endring` | `med videre`, `faller` eller `spørsmål`, og hva som blir annerledes i den nye kjernen |
+| `bygget` | Testene i den nye kjernen |
+| `foerst` | Hvorfor regelen er farlig å glemme |
+| `dekning`, `i_det_nye` | Hva modellen (`be6559c`) og prøven av kjernen hadde 25.12.2026. Vedlikeholdes ikke |
+| `tema` | Temaene raden står under i oversikten |
+| `dekker` | Elementene i koden og basen raden har. Formene står i skriptet |
+
+`[[ikke_regel]]` har elementene som ikke er en regel, med grunnen.
+
+## Hvem som oppdaterer, og når
+
+Økta som endrer koden, oppdaterer registeret i samme PR. Vakten i CI (`verktoy/tester/test_saerregler/`) feiler ellers.
+
+| Hva PR-en gjør | Hva som føres |
+| --- | --- |
+| Legger til en feilkode, en feilinnføring, en funksjon i kjernen som kaster, en hendelsestype eller en regel i basen | Elementet i `dekker` på raden som har regelen, en ny rad, eller `[[ikke_regel]]` med grunnen |
+| Fjerner eller flytter noe av dette | Elementet tas ut eller rettes. Er regelen borte, vurderes `utfall` |
+| Bygger en regel i den nye kjernen | Testen i `bygget` |
+| Fører et vedtak som endrer en regel | `utfall`, `endring` og `belegg` på radene det gjelder. Vakten finner bare en rad som faller etter et vedtak som er opphevet |
+
+En ny regel i basen kommer først med når `katalog.json` er tatt på nytt med `docs/verktoy/katalog.py`. `server/tester/katalog.test.ts` er rød til det er gjort.
+
+**Vakten viser ikke** om en rad beskriver regelen riktig, eller om en ny regel uten noen av elementene over mangler. En ny bruk av den samme feilkoden i den samme funksjonen vises heller ikke. Uten feilkode i serveren vises en ny regel der bare gjennom feilinnføringen.
+
+## Når den gamle kjernen er slettet
+
+1. Før den slettes, er ingen rad `gjenstår`, og ingen er `spørsmål`.
+2. PR-en som sletter den, sletter også `docs/saerregler/`, skriptet, vakten og `regler` i `katalog.json`, med henvisningene hit. Da eier den nye kjernen reglene, og testene og feilinnføringene beviser dem. Registeret står i Git.
+
+## Hvor radene kommer fra
+
+Koden er lest på `0974fc9`, og vedtakene på `ab836d5`. Radene er rettet etter VS-U156 og FO-U12, som kom etterpå. Svarene 71–73 og to arbeidsvalg er ført [25.12](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159). Sammenligningen med Codex, avvikene i prøven og svakhetene i kartleggingen står i [resultatet](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8076526105) og i [arbeidsfilene](https://github.com/khjohns/endringsmeldinger/tree/224f2c8/docs/vedlegg/saerregler-kjernen-2026-12).
