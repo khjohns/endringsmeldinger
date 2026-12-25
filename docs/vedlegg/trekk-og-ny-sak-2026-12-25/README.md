@@ -8,10 +8,10 @@ Kontrollert mot kjernen på `d981b8d`, vedtakene på `b7a275f` (`claude/vedtak-v
 
 **B, med to tillegg.** Trekket av påberopelsen og det godtatte avslaget avslutter saken, og TE tar forholdet opp igjen i en ny sak.
 
-1. **Forespørselen etter punkt 33.6.2 og svaret på den følger varselet til den nye saken.** Uten det taper begge parter noe (forløp 6 og 7).
+1. **Forespørselen etter punkt 33.6.2 og svaret på den følger varselet til den nye saken.** Uten det taper begge parter noe (forløp 6 og 7). Når saken startes fra den gamle, viser skjemaet varslene derfra, og TE velger mellom dem og et nytt, som etter VS-U146 punkt 9.
 2. **De to sakene viser til hverandre,** og den nye viser hva som er trukket eller godtatt, med datoen. Uten det kan BH overse at avslaget alt er godtatt.
 
-**Gevinsten i regler er mindre enn symptomene tyder på.** Tre av 53 regler i modellen faller, og én kommer til. Den ene av de tre faller uansett etter svaret på 58. Grunnen til å velge B er derfor først og fremst at partene får én regel å forholde seg til: Når en sak er slutt, er den slutt, enten den slutter med en EO, et trekk eller et godtatt avslag.
+**Gevinsten i regler er mindre enn symptomene tyder på.** Svaret på 58 ligger til grunn i alle alternativene. Da faller to av 53 regler i modellen på grunn av B, og én kommer til. (En tredje faller uansett etter 58.) Grunnen til å velge B er derfor først og fremst at partene får én regel å forholde seg til: Når en sak er slutt, er den slutt, enten den slutter med en EO, et trekk eller et godtatt avslag.
 
 ## Roten
 
@@ -24,23 +24,23 @@ OV-U144 fra 23.12 innførte skillet av fire grunner:
 | En e-post som ble lagt til i ettertid, kunne lukke saken, og det kunne ikke angres | Borte. Bare et brev endrer utfallet (OV-U150 punkt 1) |
 | Bare varselet etter punkt 32.2 kunne brukes i en ny sak | Borte. Alle varslene kan brukes (33 A, VS-U146 punkt 10) |
 | En part angrer, eller gjør en feil | Står |
-| BH ombestemmer seg etter at avslaget er godtatt (OV-U146 punkt 2 og OV-U147) | Står, men BH kan alltid sende en EO uten å ta med saken (OV-U146 punkt 3) |
+| BH ombestemmer seg etter at avslaget er godtatt (OV-U146 punkt 2 og OV-U147) | Står. Gjelder saken en endring, kan BH sende en EO uten å ta med saken (OV-U146 punkt 3). Ellers må TE starte en ny sak |
 
-**Hva kontrakten sier:** NS 8407 har ingen regel om trekk, og den vet ikke hva en sak er. Datoene knytter seg til varslene og ikke til saken. Vil BH godta kravet om en endring, er svaret etter punkt 32.3 første ledd bokstav a en EO. Etter et godtatt avslag er en EO altså den formen kontrakten selv bruker, og ikke en omvei.
+**Hva kontrakten sier:** NS 8407 har ingen regel om trekk, og den vet ikke hva en sak er. Datoene knytter seg til varslene og ikke til saken. Gjelder saken en endring, er svaret når BH er enig, en EO (punkt 32.3 første ledd bokstav a). For svikt og andre forhold har kontrakten ikke det svaret, og der er en EO uten saken ingen god vei.
 
 ## Alternativene
 
 | | Etter et trekk | Etter et godtatt avslag |
 | --- | --- | --- |
 | **A, som i dag** | TE påberoper på nytt i saken | TE påberoper på nytt i saken. BH kan godkjenne, frafalle eller avslå på nytt |
-| **B** | Avsluttet. Ny sak | Avsluttet. Ny sak. BH kan sende en EO |
+| **B** | Avsluttet. Ny sak | Avsluttet. Ny sak. Gjelder saken en endring, kan BH sende en EO |
 | **C** | Som B | Som A |
-| **D, ny runde** | En ny påberopelse begynner en ny runde i den samme saken, uten noe fra den forrige | Som A, men med en ny runde når TE påberoper på nytt |
-| **E, bare BH åpner** | Som B | TE må starte en ny sak. BH kan godkjenne eller frafalle, og da er saken åpen igjen |
+| **D, bare BH åpner** | Som B | TE må starte en ny sak. BH kan godkjenne eller frafalle, og da er saken åpen igjen |
+| **E, ny runde** | En ny påberopelse begynner en ny runde i den samme saken, uten noe fra den forrige | Som A, men med en ny runde når TE påberoper på nytt |
 
-- **C faller.** Alle de tre reglene som faller i B, trengs fortsatt i C, for de gjelder også etter et godtatt avslag (kjørt, [`AlternativC.lean`](AlternativC.lean)). Partene får to slags avslutning, og ingenting blir enklere.
-- **D faller.** Den beholder saksnummeret og topicen, men bare én regel faller, og det er den som faller etter 58 uansett. Hver henvisning fra en forseringssak, en EO og et brev må i tillegg si hvilken runde den gjelder.
-- **E er det beste alternativet til B** hvis oppdragsgiver mener at BH må kunne ombestemme seg i saken. Prisen er reglene i OV-U146 punkt 2 og OV-U147: at en godkjenning åpner, at et nytt avslag ikke gjør det, og at kravene likevel må sendes på nytt.
+- **C faller.** De to reglene som faller på grunn av B, trengs fortsatt i C, for de gjelder også etter et godtatt avslag (kjørt, [`AlternativC.lean`](AlternativC.lean)). Partene får to slags avslutning, og ingenting blir enklere.
+- **E faller.** Den beholder saksnummeret og topicen, men bare én regel faller, og det er den som faller etter 58 uansett. Hver henvisning fra en forseringssak, en EO og et brev må i tillegg si hvilken runde den gjelder.
+- **D er det beste alternativet til B** hvis oppdragsgiver mener at BH må kunne ombestemme seg i saken. Den løser forløp 3, 4, 13 og 14 der saken er. Prisen er reglene i OV-U146 punkt 2 og OV-U147: at en godkjenning åpner, at et nytt avslag ikke gjør det, og at kravene likevel må sendes på nytt.
 
 ## Forløpene
 
@@ -50,7 +50,7 @@ Alle beløp er oppdiktet. Påberopelsen og kravet på 300 000 kr sendes 3.2, og 
 | --- | --- | --- | --- | --- | --- |
 | 1 | TE trekker påberopelsen 10.3 ved en feil og angrer samme dag | Ett brev i saken, med påberopelsen og kravet | Ett brev i en ny sak, med det samme | Et nytt saksnummer. Varselet er fortsatt fra 3.2 | Kjørt |
 | 2 | TE godtar avslaget 20.2 ved en feil og oppdager det 21.2 | Som nr. 1 | Som nr. 1 | Som nr. 1. BH ser godtakelsen i begge | Kjørt |
-| 3 | Avslaget godtas 20.2. BH vil godkjenne likevel 1.3 | BH godkjenner, TE krever på nytt, BH svarer, og så EO: fire brev | Vet BH beløpet: én EO. Ellers et innlegg, og TE starter en ny sak | **BH kan ikke åpne saken.** De kan gi TE beløpet, men ikke få fram et krav uten at TE gjør noe | Kjørt og lest |
+| 3 | Avslaget godtas 20.2. BH vil godkjenne likevel 1.3 | BH godkjenner, TE krever på nytt, BH svarer, og så EO: fire brev | Gjelder saken en endring: én EO, med beløp eller som regningsarbeid. Ellers et innlegg, og TE starter en ny sak | **BH kan ikke åpne saken.** Men også i A skjer det ikke noe med kravet før TE sender det på nytt, og TE har interesse av å gjøre det | Kjørt og lest |
 | 4 | Avslaget godtas 20.2. BH frafaller pålegget 1.3, og TE har utført arbeid for 120 000 kr | BH frafaller i saken, og TE krever 120 000 kr der | BH sier fra i et innlegg og sender en EO for det som er utført (punkt 32.3 første ledd bokstav c), eller TE starter en ny sak | Frafallet er ikke et brev i saken. Mellom partene har det likevel den betydningen det har | Kjørt og lest |
 | 5 | Avslaget godtas 20.2, og TE krever 500 000 kr 1.6 | I saken, med dato 1.6 | I en ny sak, med dato 1.6 | Ingen i datoene. BH kan si at spørsmålet er avgjort, i begge | Kjørt |
 | 6 | **Et forsøk på å omgå en frist.** BH spør om dagene 1.3. TE svarer ikke, trekker 10.3 og krever 14 dager 1.6 | BH kan si at svaret mangler eller kom for sent (punkt 33.6.2) | *Uten tillegg 1:* BH kan ikke gjøre innsigelsen, for den nye saken har ingen forespørsel. *Med:* som A | **Uten tillegg 1 slipper TE unna i løsningen** | Kjørt, [`Arv.lean`](Arv.lean) |
@@ -60,20 +60,22 @@ Alle beløp er oppdiktet. Påberopelsen og kravet på 300 000 kr sendes 3.2, og 
 | 10 | KOE-2 bestrider en post på 180 000 kr i en EO. TE trekker påberopelsen 10.3 og angrer 20.3 | Posten kan bestrides igjen i KOE-2, hvis ingen annen sak bestrider den | KOE-3 bestrider posten. Det er lov, for KOE-2 er trukket (EO-U49 punkt 38) | Ingen for beløpet. To rader i rapporten | Lest |
 | 11 | BH sier at varselet etter punkt 32.2 kom for sent, og godkjenner ellers. TE godtar 20.2 | Saken er åpen (HF-U35 punkt 10) | Uendret. Det er ikke et godtatt avslag | Ingen | Kjørt |
 | 12 | TE trekker bare vederlagskravet 10.3 og krever 250 000 kr 12.3 | I saken | Uendret | Ingen | Kjørt |
+| 13 | BH avslår 10.2 og gir en EO på papir for saken 15.2. TE godtar avslaget 20.2, og BH legger inn EO-en 25.2 | BH godkjenner forholdet og kan så ta med saken | EO-en kan ikke omfatte saken, og postene for den registreres ikke (EO-U49 punkt 8 og 53). TE må starte en ny sak først | **Dagene i EO-en er ikke med i fristen løsningen viser, før det er gjort.** EO-en gjelder likevel mellom partene | Lest |
+| 14 | KOE-2 bestrider en post på 180 000 kr og krever 300 000 kr. BH avslår forholdet 10.2, TE godtar 20.2, og BH snur 1.3 | BH godkjenner, TE krever på nytt, og en ny EO erstatter posten med 300 000 kr | Posten er ikke lenger bestridt (EO-U59 regel 6). En EO uten saken må gjelde bare de 120 000 kr i tillegg, eller TE starter en ny sak som bestrider posten | **Skriver BH 300 000 kr i en EO uten saken, blir summen 480 000 kr** | Lest |
 
 Hullene i nr. 6 og 7 finnes i A også, når TE starter en ny sak uten å bruke den gamle. I B blir den nye saken den eneste veien, og da må hullet tettes.
 
-**Starter TE en ny sak uten å vise til varselet fra 3.2,** må de bygge på et nytt varsel. Da er varslingsdatoen den nye, og BH kan si at det kom for sent etter punkt 32.2, 33.4 eller 34.1.2. TE taper altså på å skjule sammenhengen. Løsningen kan ikke oppdage det, verken i A eller B.
+**Starter TE en ny sak uten å vise til varselet fra 3.2,** må de bygge på et nytt varsel. Da følger heller ikke forespørselen med, men varslingsdatoen er den nye, og BH kan si at varselet kom for sent etter punkt 32.2, 33.4 eller 34.1.2. TE taper altså på å skjule sammenhengen. I A og i en ny sak startet fra den gamle blir TE bedt om å velge. Starter de en ny sak helt for seg, blir de ikke spurt. Det er likt i A og B.
 
 ## Hva hver part tjener og taper i B
 
 | | Tjener | Taper |
 | --- | --- | --- |
-| **TE** | En godkjenning kan ikke åpne en sak de har avsluttet. Den nye saken har ett forløp, uten gamle krav og svar | Må starte en ny sak etter en feil. Må oppgi datoen de ble klar over utgiftene (punkt 34.1.3) på nytt |
-| **BH** | Vet at en avsluttet sak er avsluttet, og får et nytt krav som en ny sak på lista. Den kan ikke forveksles med en gammel | Kan ikke åpne saken selv. Må bruke EO eller be TE starte en ny sak |
+| **TE** | En godkjenning kan ikke åpne en sak de har avsluttet. Den nye saken har ett forløp, uten gamle krav og svar | Må starte en ny sak etter en feil. Oppgir på nytt datoen de ble klar over utgiftene (punkt 34.1.3), hvis de vil ha den med |
+| **BH** | Vet at en avsluttet sak er avsluttet, og får et nytt krav som en ny sak på lista. Den kan ikke forveksles med en gammel | Kan ikke åpne saken selv. Må be TE starte en ny sak, eller sende en EO når saken gjelder en endring (forløp 3, 4, 13 og 14) |
 | **Begge** | Én regel for alle avsluttede saker | Historien om forholdet er delt på to saker |
 
-**Ingen taper en rett eller en dato** når de to tilleggene er med. Varslene har den samme datoen, og innsigelsene kan vise når de først ble gitt, også i en annen sak («Felles for vedtakene»). BH kan ikke utsette noe: De kan ikke sende noe i en avsluttet sak, og den nye saken gir den samme svarplikten.
+**Vi har ikke funnet at noen taper en rett eller en varslingsdato** når de to tilleggene er med. Varslene har den samme datoen, og innsigelsene kan vise når de først ble gitt, også i en annen sak («Felles for vedtakene»). BH kan ikke utsette noe: De kan ikke sende noe i en avsluttet sak, og den nye saken gir den samme svarplikten.
 
 ## Dokumentene, historikken, topicen og summene
 
@@ -94,7 +96,7 @@ Hullene i nr. 6 og 7 finnes i A også, når TE starter en ny sak uten å bruke d
 
 | | A | B |
 | --- | --- | --- |
-| Regler som kan slås av | 53 | 51: tre faller, én kommer til |
+| Regler som kan slås av | 53 | 51: to faller på grunn av B, én på grunn av 58, og én kommer til |
 | Felt saken må huske | 13 | 11: grunnen og «varslet etter avslutningen» faller |
 | Linjer i `Modell.lean` | 911 | 890 |
 | Bevis | H1–H12 | H1–H12. H7 er smalere, og én ny egenskap er bevist |
@@ -122,6 +124,10 @@ Dette faller i tillegg, som ledd i andre regler: at en godkjenning eller et fraf
 | OV-U146 | Punkt 2 | Faller. Punkt 1 har alt ingenting å gjelde for. Punkt 3 står, men «til den er åpen igjen» faller |
 | OV-U147 | Hele, bortsett fra at et krav, en påberopelse eller en godkjenning som står, holder saken åpen | Faller, også svaret om frafallet |
 | VS-U146 | Punkt 10 siste setning, og punkt 19 siste setning | Faller. Det nye om forespørselen føres i «V4 og V3» |
+| VS-U146 punkt 19, KA-U95, KA-U96, og raden om KA-U51 punkt 8 | «Bare en endringsordre … sperrer» | Endres: Trekket og det godtatte avslaget sperrer også, etter at de er gitt. En forseringssak sperrer fortsatt ikke |
+| EO-U49 | Punkt 13, 11 og 53 | BH kan svare på nytt til en EO omfatter saken *eller den er avsluttet*. Punkt 11 og 53 leses etter ordlyden igjen |
+| MM-U68 | – | Står: Er påberopelsen trukket, korrigeres ikke dagen pålegget ble mottatt. Bare datoen på et varsel kan rettes |
+| Resten OV-U144 endret 23.12 (Følge) | KA-U51 punkt 4 og 9, KA-U52 punkt 6, HF-U35 punkt 3, HF-U36 punkt 3, MM-U43 punkt 6, 7 og 9, MM-U59 punkt 20 og 22, MM-U62 punkt 5, OV-U115 punkt 21 | Hvert av dem må prøves på nytt når vedtaket føres. Det er ikke gjort her |
 | OV-U150 | Punkt 2 («så lenge saken ikke er stengt») og punkt 7 («en stengt sak») | Gjelder også en avsluttet sak |
 | VS-U146, «Endret innhold» | Raden om GR-U41 punkt 3 og 4 | Faller |
 | GR-U40 | Punkt 9 og 10 | Gjelder også det samme forholdet etter at saken er avsluttet, med forespørselen som unntak i punkt 10 |
@@ -157,17 +163,18 @@ Forespørselen gjelder nå ett varsel etter punkt 33.4 ([svaret](https://github.
 
 ## Det sterkeste argumentet mot B
 
-**En feil eller et ombestemt standpunkt kan rettes der den ble gjort i A, men ikke i B.** Et trykk på «Godta avslaget» kan ikke tas tilbake i saken. BH, som ikke gjorde feilen, må forholde seg til to saker om det samme forholdet. Og BH kan ikke selv åpne saken når de innser at avslaget var galt. Da må de vite beløpet og sende en EO, eller vente på at TE gjør noe. Oppdragsgiver valgte dessuten A for to dager siden.
+**En feil eller et ombestemt standpunkt kan rettes der den ble gjort i A, men ikke i B.** Et trykk på «Godta avslaget» kan ikke tas tilbake i saken. BH, som ikke gjorde feilen, må forholde seg til to saker om det samme forholdet. Og BH kan ikke selv åpne saken når de innser at avslaget var galt. Gjelder den svikt, en post i en EO eller en EO som alt er gitt på papir, må de vente på at TE starter en ny sak. Oppdragsgiver valgte dessuten A for to dager siden.
 
-**Hvorfor det ikke avgjør:** Den som angrer, sender like mange brev i begge. En EO er det svaret kontrakten har når BH er enig. Og det som er nytt siden 23.12, er at den nye saken ikke lenger koster TE varslene.
+**Hvorfor det ikke avgjør:** Den som angrer, sender like mange brev i begge. Når BH er enig, har TE interesse av å starte den nye saken, og i A må de også sende kravet på nytt. Og det som er nytt siden 23.12, er at den nye saken ikke lenger koster TE varslene.
 
-**Hva som ville endre anbefalingen:** at BH ofte ombestemmer seg etter et godtatt avslag. Det vet vi ikke. Da er E bedre enn A.
+**Hva som ville endre anbefalingen:** at BH ofte ombestemmer seg etter et godtatt avslag. Det vet vi ikke. Da er D bedre enn både A og B.
 
 ## Verifikasjon og grenser
 
 `./kontroller.sh <mappa med modellen på e86aabf>` kjører bevisene for B, forløpene i A og B, tillegg 1 og prøven av C på om lag halvannet minutt.
 
 - **Kjørt:** Alle bevisene, 88 467 korte og 200 lange forløp for B. Forløp 1–7, 11 og 12. Kjernetestene med og uten sperren (5 064 grønne uten).
-- **[`Regler.lean`](Regler.lean)** slår av én regel om gangen i A, B, C og D ([`brytere.patch`](brytere.patch)) og ser om noe endrer seg i de korte forløpene. Den fant de to første reglene i tabellen, og den tredje med lengde 4. Om lag en tredel av reglene blir ikke prøvd av så korte forløp, og for dem er bevisene grunnlaget.
+- **[`Regler.lean`](Regler.lean)** slår av én regel om gangen i A, B, C og E ([`brytere.patch`](brytere.patch)) og ser om noe endrer seg i de korte forløpene. Den fant de to første reglene i tabellen, og den tredje med lengde 4. Om lag en tredel av reglene blir ikke prøvd av så korte forløp, og for dem er bevisene grunnlaget.
 - **Ikke i modellen:** To saker samtidig. Tillegg 1 er prøvd ved å gi den nye saken forespørselen, svaret og datoene fra den gamle. Forseringssaken, EO-en for flere saker, topicen og summene er lest og ikke kjørt.
-- **Ikke gjort:** En annen språkmodell har ikke prøvd vurderingen. Rettspraksis er ikke lest. Hvor ofte en sak tas opp igjen, er ikke kjent.
+- **Motpart:** En subagent uten samtalen prøvde B mot vedtakene og NS 8407. Forløp 13 og 14, avgrensningen av EO-en og fire av radene i vedtakstabellen kommer derfra, og er kontrollert mot vedtakene.
+- **Ikke gjort:** D er ikke bygd i modellen. En annen språkmodell har ikke prøvd vurderingen. Rettspraksis er ikke lest. Hvor ofte en sak tas opp igjen, er ikke kjent.

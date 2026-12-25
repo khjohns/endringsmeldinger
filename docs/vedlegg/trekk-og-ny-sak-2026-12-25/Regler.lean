@@ -1,7 +1,7 @@
 import Korte
-/-! Hvilke regler som virker i A, B, C og D: Slås regelen av, blir et brev tatt imot i stedet for avvist (eller omvendt), eller utfallet et
+/-! Hvilke regler som virker i A, B, C og E: Slås regelen av, blir et brev tatt imot i stedet for avvist (eller omvendt), eller utfallet et
 annet, i minst ett kort forløp. «ingen forskjell» i A betyr at de korte forløpene ikke prøver regelen, og da sier de ikke noe om B.
-Bruk: `lean --run Regler.lean <A|B|C|D> <lengde> [regler …]`. -/
+Bruk: `lean --run Regler.lean <A|B|C|E> <lengde> [regler …]`. -/
 open HeleBrev HeleBrev.Eksempler HeleBrev.Korte
 /-- Det partene ser: utfallet, summen, fristen, og om forholdet står, er avklart og saken er avsluttet. -/
 structure Ser where

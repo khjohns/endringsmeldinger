@@ -20,6 +20,6 @@ for navn in A B; do echo "== Forløpene i $navn"; LEAN_PATH="$ut/$navn" lean --r
 LEAN_PATH="$ut/B" lean "$her/Arv.lean"
 LEAN_PATH="$ut/brytere" lean "$her/AlternativC.lean"
 echo '== Reglene som slås av'
-for m in A B C D; do
+for m in A B C E; do
   LEAN_PATH="$ut/brytere" lean --run "$her/Regler.lean" "$m" 3 avsluttetKanTrekkes nyttAvslagAapnerIkke &
 done; wait

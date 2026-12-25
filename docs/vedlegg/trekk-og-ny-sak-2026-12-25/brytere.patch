@@ -8,7 +8,7 @@
 +  trekketStenger : Bool := false
 +  /-- B: det godtatte avslaget avslutter saken som en endringsordre -/
 +  avslagetStenger : Bool := false
-+  /-- D: en påberopelse i en avsluttet sak begynner en ny runde, med ingenting fra den forrige -/
++  /-- E: en påberopelse i en avsluttet sak begynner en ny runde, med ingenting fra den forrige -/
 +  nyRunde : Bool := false
  
  def fasit : Regler := {}
@@ -33,7 +33,7 @@
  
 -def stegBrev (R : Regler) (s : Sak) (b : Brev) : Sak :=
 -  if gyldig R s.kjerne b then { s with kjerne := virkning R s.kjerne b, brevene := s.brevene ++ [b] } else s
-+/-- D: runden begynner på nytt når TE påberoper forholdet i en avsluttet sak. -/
++/-- E: runden begynner på nytt når TE påberoper forholdet i en avsluttet sak. -/
 +def runden (R : Regler) (s : Sak) (b : Brev) : Sak := match b.innhold with
 +  | .te (some (.paaberoper _)) .. => if R.nyRunde && avsluttet R s.kjerne && s.kjerne.ordre.isNone then { s with kjerne := {} } else s
 +  | _ => s
