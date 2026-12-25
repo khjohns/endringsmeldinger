@@ -27,9 +27,9 @@ Nytt i utkast 14, etter [regelen i bestillingen](https://github.com/khjohns/endr
 
 Blir svaret på spørsmål 30 B, endres ikke 15 A og 21 B, og radene om VS-U96 punkt 10 og frafallet i VS-U88 utgår.
 
-## Endret hvis svarene på spørsmål 31–34 blir A
+## Endret hvis svarene på spørsmål 31–35 blir A
 
-Spørsmålene står i [8062214758](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062214758) og [8062375949](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062375949), og er ikke besvart. Blir svaret B, utgår raden.
+Spørsmålene står i [8062214758](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062214758) , [8062375949](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062375949) og [8062460499](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062460499), og er ikke besvart. Blir svaret B, utgår raden.
 
 | Spørsmål | Posten | Det som endres | Utkast 14 |
 | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ Spørsmålene står i [8062214758](https://github.com/khjohns/endringsmeldinger/
 | 32, frafalt pålegg | Raden #235, GR-U34 punkt 12, KA-U88 punkt 12 og GR-U41 punkt 3 | Svarene fra før gjelder ikke uten forutsetning når pålegget er frafalt. Byggherren gir et nytt svar i det samme brevet, og det må godtas på nytt | 5 |
 | 33, varsel i en annen sak | VS-U86 punkt 6 (før VS-U43) og GR-U40 punkt 11 | Gjelder alle varslene i tabellen, ikke bare 32.2. GR-U40 punkt 10 står | 17 |
 | 34, avgrensningen | KT-U8 | Presiseres: Løsningen leser bare varslene i tabellen, kravene som bygger på dem, og svarene | «Utenfor løsningen» |
+| 35, datoen uten et pålegg | VS-U86 punkt 1 | Er det ikke noe pålegg, oppgir totalentreprenøren når de ble klar over forholdet | 25 og V1 |
 
 ## Svar fra oppdragsgiver
 

@@ -83,7 +83,7 @@ Til [utkast 14](fire-vedtak.md) i [#3462](https://github.com/khjohns/endringsmel
 | F73 | a) De sier at varselet mangler, og skriver hvorfor. b) Nei | D16, VS-U96 punkt 29 |
 | F74 | a) Nei. En endring krever ikke et eget varsel om vederlaget. b) Ja. c) Kravet selv, etter 34.1.3. Ja | K1 i 8062460499, NS 8407 punkt 34.1.1, OV-U89 punkt 13 |
 | F75 | Nei. Gebyret er ikke BHs eget pålegg | K2, GR-U41 punkt 1 |
-| F76 | Nei, ikke før forutsetningen er oppfylt | K3, Q3, OV-U141 |
+| F76 | Nei, ikke før BH har sagt i et brev at oppgavene er levert | K3, Q3, OV-U141 |
 | F77 | Ja | K4, NS 8407 punkt 12.2.2. Ikke vedtatt |
 | F78 [35] | 20.10, og fristen regnes fra den dagen | Spørsmål 35 A |
 

@@ -4,7 +4,7 @@
 
 ## Setningene som byttes ut hvis svaret blir B
 
-Teksten følger A på spørsmål 30–34. Ingen av dem er besvart.
+Teksten følger A på spørsmål 30–35. Ingen av dem er besvart.
 
 | Spørsmål | Punkt | Setningen ved A | Setningen ved B |
 | --- | --- | --- | --- |
@@ -13,6 +13,7 @@ Teksten følger A på spørsmål 30–34. Ingen av dem er besvart.
 | 32 | 5, andre strekpunkt | «Frafaller byggherren pålegget, gir de i det samme brevet et nytt svar på kravene, for arbeidet som er utført.» | «Frafaller byggherren pålegget, gjelder svarene de har gitt før, til de sender et nytt svar.» |
 | 33 | 17 | «En kravpost kan bygge på flere varsler, også et registrert krav og et varsel i en annen sak.» | «En kravpost kan bygge på flere varsler, også et registrert krav. Bare et varsel etter punkt 32.2 kan stå i en annen sak.» |
 | 34 | Utenfor løsningen | «Løsningen leser bare varslene i tabellen, kravene som bygger på dem, og svarene.» | Setningen nevner også gruppene oppdragsgiver velger |
+| 35 | 25 og V1 | «… når det ikke er noe pålegg, når totalentreprenøren ble klar over forholdet», og det samme i V1 | «… når det ikke er noe pålegg, når endringen trådte i kraft», og det samme i V1 |
 
 **Samspillet mellom 30 A og 32 A:** Et frafall av pålegget er ikke et frafall av en innsigelse. BH gir et nytt svar, så en godtakelse av beløpet for hele arbeidet faller bort (4, 5 og 12, fasit F61).
 
@@ -22,9 +23,9 @@ Teksten følger A på spørsmål 30–34. Ingen av dem er besvart.
 | --- | --- | --- |
 | Utkast 13 | 16 647 | 13 100 |
 | Utkast 14 før hullene fra dekningen | 16 488 | 12 855 |
-| Utkast 14 | 17 469 | 13 280 |
+| Utkast 14 med K1–K4 og spørsmål 35 | 17 994 | 13 753 |
 
-**Teksten ble ikke kortere enn utkast 13 i alt.** Den var litt kortere etter omskrivingen, også med hindringen. De 16 hullene fra dekningen (D1–D16) la til om lag 1 000 tegn. Utkast 13 hadde åtte eksempler. To er igjen, i punkt 4 og 20.
+**Teksten ble ikke kortere enn utkast 13 i alt.** Den var litt kortere etter omskrivingen, også med hindringen. De 16 hullene fra dekningen (D1–D16) og det siste tillegget la til resten. Utkast 13 hadde åtte eksempler. To er igjen, i punkt 4 og 20.
 
 ## Hva som er strøket, og hvorfor
 
@@ -62,6 +63,20 @@ Til sammenligning: Utkast 13 hadde 0 feil i alle rundene, 11–16 usikre av 37 f
 
 **Svakheten:** Den samme økta skrev forløpene, fasiten og teksten.
 
+## Endret etter at de andre leserne prøvde teksten
+
+K1–K4 og spørsmål 35 i [8062460499](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8062460499) kom etter runde 5. Disse setningene er bare prøvd på leser H:
+
+| Punkt | Endringen |
+| --- | --- |
+| Ordene | Forutsetningene er eksempler (K3). Hindringen, varselet og forholdet har egne regler. En annen forutsetning følger beløpet, og endres i et nytt svar |
+| 5 | BH kan bare frafalle sitt eget pålegg (K2) |
+| 7 | Varsler fra en tiltransportert sideentreprenør er TEs egne (K4). **Ikke vedtatt, vises oppdragsgiver** |
+| 17, 23 | Ved en endring trenger vederlaget bare et varsel etter 34.1.3, 34.3.3 eller 34.4, og BH spørres bare om varslene kravpostene bygger på (K1) |
+| 25, V1 | Datoen når endringen ikke kommer av et pålegg (spørsmål 35 A) |
+
+Leser H svarte som fasiten på alle 21 forløpene, med 2 usikre (F25 og F76) og ingen klare motstrider. Tre setninger er endret etter leser H og er **ikke prøvd på noen**: siste strekpunkt i 5 (en annen forutsetning er oppfylt når BH sier det i et brev), «på vederlag» i 17, og at et krav på frist alltid trenger varslene (17).
+
 ## Valg som ikke står ordrett i kildene
 
 | Punkt | Valget | Det bygger på |
@@ -75,6 +90,8 @@ Til sammenligning: Utkast 13 hadde 0 feil i alle rundene, 11–16 usikre av 37 f
 | 12 | Gjentar BH bare innsigelsen, står godtakelsen av beløpet | Bestillingen punkt 1 og 2 |
 | 18, 23 | Et varsel det byttes til, krever et nytt svar, også når det kom i tide | Svar 15 A, ordrett lest |
 | 23 | Etter en ny versjon av kravet kan BH igjen svare bare på varselet | Svar 15 A. Endrer VS-U96 punkt 33 |
+| 5 | En annen forutsetning er oppfylt når BH sier det i et brev | K3 sier bare at forutsetningen er åpen |
+| 7 | En tiltransportert sideentreprenørs varsler er TEs egne | K4 og NS 8407 punkt 12.2.2 |
 | 13 | At en kravpost en ny versjon ikke nevner, er uendret (4), er motsatt av OV-U115 punkt 21, som avviser en slik versjon | Som i utkast 13 |
 
 ## Åpent, sagt av kontrollene
