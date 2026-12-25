@@ -8,7 +8,7 @@ I dag avgjøres utfallet av 128 funksjoner på til sammen 2 480 linjer.
 | --- | --- | --- | --- | --- | --- |
 | **I én setning** | Dagens regler, med et steg som holder registrerte dokumenter utenfor til et brev viser til dem | Dagens regler, der hvert sted med virkning rettes | Ny del, der hvert brev endrer en tilstand, og registrerte dokumenter slås opp | Ny del, der det siste hver part har sagt i et brev, gjelder, og brevet bærer det det tar opp | Løsningen regner ikke ut utfallet. Hvert brev lagrer hele stillingen slik parten ser den |
 | **Kan slettes** | 0 før reglene ryddes, så inntil 326 linjer i 19 funksjoner | Inntil 326 linjer i 19 funksjoner | Inntil 1 245 linjer i 84 funksjoner | Som 3 | Mer enn 3, men også summen og sammenfallet brukerne trenger |
-| **Må skrives** | Steget (42 linjer i prøven), og alt som gjelder den enkelte kravposten | 151 steder i kartet rettes eller fjernes | 311 linjer i prøven, og det felles | 251 linjer i prøven, og det felles | Et nytt skjema i hvert brev |
+| **Må skrives** | Steget (30 linjer i prøven), og alt som gjelder den enkelte kravposten | 151 steder i kartet rettes eller fjernes | 311 linjer i prøven, og det felles | 251 linjer i prøven, og det felles | Et nytt skjema i hvert brev |
 | **Det felles for 3 og 4** | | | Beløpene (56), merkene (132), kontrollen før sending (330) og typene (196) | Det samme | |
 | **Lagrede navn og hendelser** | En henvisning i brevet | Det samme, og svar og krav for den enkelte kravposten | Se [formatet](formatet.md), uten `tar_opp` | Hele [formatet](formatet.md) | Et nytt format for alt |
 | **Hvordan typene hindrer at noe annet enn et brev avgjør** | Ikke. Begge er `Dokument`, og et dokument det er vist til, slipper helt inn | Ikke. Hver ny regel må huske det | Delvis. Funksjonen tar `Brev[]`, men også journalen | Helt. Funksjonen tar bare `SendtBrev[]`. Typen har et merke bare kontrollen før sending kan sette | Helt, men det er ikke noe utfall |
@@ -19,7 +19,7 @@ De første fire deler antakelsen at løsningen regner ut utfallet. Alternativ 5 
 
 ## Hvorfor 1 ikke holder lenger
 
-I forrige runde ga et steg foran 65 røde tester. Da avgjorde datoen rekkefølgen, så et registrert dokument kunne fortsatt virke. Med den nye regelen er 442 røde ([lista](resultater/alternativ-1-roede.txt)). De er ikke sortert. Minst 80 av dem er krasj, fordi kommandoer og visninger venter et krav som ikke er der. Og steget løser ikke det andre problemet: Forløpene der én kravpost skal leses for seg (blant annet F14, F20, F24, F28, F41, F43 og F50), krever at reglene bak endres uansett. Det siste er lest og ikke kjørt.
+I forrige runde ga et steg foran 65 røde tester. Da avgjorde datoen rekkefølgen, så et registrert dokument kunne fortsatt virke. Med den nye regelen er 442 røde ([lista](resultater/alternativ-1-roede.txt)). De er ikke sortert. 100 av dem er krasj, fordi kommandoer og visninger venter et krav som ikke er der. Og steget løser ikke det andre problemet: Forløpene der én kravpost skal leses for seg (blant annet F14, F20, F24, F28, F41, F43 og F50), krever at reglene bak endres uansett. Det siste er lest og ikke kjørt.
 
 ## Hvorfor 4 og ikke 3
 
