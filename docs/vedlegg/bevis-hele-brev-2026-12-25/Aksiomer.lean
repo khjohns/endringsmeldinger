@@ -31,6 +31,8 @@ open HeleBrev
 #print axioms sammenfall_uten_varsler
 #print axioms H10
 #print axioms H10_forholdet
+#print axioms stemmer_lest
+#print axioms sammenfall_lest
 #print axioms H12
 #print axioms etter_nullstilling
 #print axioms sporet_av_brevene
@@ -82,6 +84,7 @@ open HeleBrev
 #print axioms fristen_er_dager
 #print axioms H7_byggherren
 #print axioms H11
+#print axioms bytt_mem
 #print axioms varslene_i_brevet
 #print axioms H11_varselet_foer_kravet
 #print axioms ordren_stenger
@@ -100,4 +103,5 @@ open HeleBrev
 #print axioms vernet_gjelder
 #print axioms uten_vern
 #print axioms vernet_sperrer
+#print axioms svaret_kan_ikke_rammes
 #print axioms vernet_foelger_dagene

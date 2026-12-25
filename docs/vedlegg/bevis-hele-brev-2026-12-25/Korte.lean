@@ -21,7 +21,7 @@ def enPost : Sett where
   meny n t := [
     bh n t godkj, bh n t avslag, bh n t none (tall [500]), bh n t none (tall [400]), bh n t none (forSentEller 400), bh n t godkj (tall [450]), bh n t none (tall [600]),
     te n t none godta, te n t none (krev [(1, 500)]), te n t none (krev [(1, 400)]), te n t none (some .trekker),
-    te n t none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 5, 1, 0⟩)])), te n t none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 5, 2, 0⟩)])), te n t paab, te n t (some .trekker), te n t (some .godtarAvslaget),
+    te n t none (some (.viserTil [(1, kravetSelv .p34_1_2 1 1, ⟨.p34_1_2, .dokument 5, 1, 0⟩)])), te n t none (some (.viserTil [(1, kravetSelv .p34_1_2 1 1, ⟨.p34_1_2, .dokument 5, 2, 0⟩)])), te n t paab, te n t (some .trekker), te n t (some .godtarAvslaget),
     te n t none none none [.p34_1_2], somDokument (bh n t none (tall [500])), eo true [(1, 8)], eo false []]
 
 /-- To kravposter, der den ene ikke har et beløp, og et pålegg som kan frafalles. -/
@@ -36,7 +36,7 @@ def toPoster : Sett where
     bh n t none (some [.hvis (.forSent .p34_1_2) (.sum 0) (.alltid (.sum 300)), regning]), bh n t none (tall [300]),
     te n t none godta, te n t none (some (.krever [⟨2, .form .regning, [], false⟩] [1])), te n t none (some (.krever [⟨2, .form .regning, [], false⟩] [])),
     te n t none (some (.krever [⟨1, .sum 300, [], false⟩, ⟨2, .sum 80, [], false⟩] [])), te n t paal, te n t (some .trekker), te n t (some .godtarAvslaget),
-    te n t (some (.viserTil [⟨.p32_2, .dokument 4, 1, 0⟩]))]
+    te n t (some (.viserTil [(kravetSelv .p32_2 1 1, ⟨.p32_2, .dokument 4, 1, 0⟩)]))]
 
 /-- To frister: 33.4, 33.6.1, 33.6.2 og hindringen. -/
 def frister : Sett where
@@ -78,7 +78,7 @@ def trePoster : Sett where
     te n t none (some (.krever [⟨1, .sum 300, [eldre], false⟩, regningen] [])),
     te n t none (some (.krever [⟨1, .sum 300, [eldre], false⟩, ⟨2, .sum 80, [eldre], true⟩, regningen] [])),
     te n t none (some .trekker) (some (.krever [fristen 10] [])),
-    te n t none (some (.viserTil [(2, drift 3), (3, ⟨.p34_4, .dokument 9, 2, 0⟩)])), te n t (some .trekker), te n t paab, eo false [(1, 9)], eo true [(1, 9)]]
+    te n t none (some (.viserTil [(2, drift 2, drift 3), (3, ⟨.p34_4, .brev 2, 4, 0⟩, ⟨.p34_4, .dokument 9, 2, 0⟩)])), te n t (some .trekker), te n t paab, eo false [(1, 9)], eo true [(1, 9)]]
 where
   eldre : Varsel := ⟨.p34_1_2, .brev 1, 1, 0⟩
   regningen : Kravpost := ⟨3, .form .regning, [eldre, ⟨.p34_4, .brev 2, 4, 0⟩], false⟩

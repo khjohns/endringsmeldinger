@@ -423,6 +423,12 @@ theorem H11 (sendt : List (Nat × Dato)) (p : Option Paaberopelse) (b : Brev) :
       | brev n => simpa [hs] using h4 v hv n hs
       | _ => rfl
 
+theorem bytt_mem (vs : List (Varsel × Varsel)) (l : List Varsel) (v : Varsel) (h : v ∈ bytt vs l) : v ∈ l ∨ ∃ y ∈ vs, y.2 = v := by
+  obtain ⟨w, hw, rfl⟩ := List.mem_map.1 h
+  cases hf : vs.find? (fun x => decide (x.1 = w)) with
+  | none => exact .inl (by simpa [hf] using hw)
+  | some y => exact .inr ⟨y, List.mem_of_find?_eq_some hf, by simp [hf]⟩
+
 /-- Det påberopelsen og kravene som står, bygger på, er ikke sendt senere enn dem. -/
 def varsleneErFoer (K : Kjerne) : Prop :=
   (∀ p, K.forhold.paaberopt = some p → ∀ v ∈ p.varsler, v.dato ≤ K.paaberoptDato) ∧
@@ -483,14 +489,19 @@ theorem H11_varselet_foer_kravet (h : List Hendelse) : varsleneErFoer (kjoer fas
           | trekker => simp [Forhold.etterTe] at hp
           | godtarAvslaget => simpa [OmForholdet.grunn] using hx.1 p (by simpa [Forhold.etterTe] using hp) v hpv
           | viserTil ws =>
-            obtain ⟨q, -, rfl⟩ : ∃ q, x.kjerne.forhold.paaberopt = some q ∧ { q with varsler := ws } = p := by
+            obtain ⟨q, hq, rfl⟩ : ∃ q, x.kjerne.forhold.paaberopt = some q ∧ { q with varsler := bytt ws q.varsler } = p := by
               simpa [Forhold.etterTe] using hp
             unfold gyldig at hg
             simp only [hi, Bool.and_eq_true] at hg
             have hg := hg.2
             simp only [fasit, Bool.not_true, Bool.false_or, Bool.and_eq_true, Option.all_some, forholdetKanSendes, List.all_eq_true,
               decide_eq_true_eq] at hg
-            simpa [OmForholdet.grunn] using hg.1.1.1.1.2.2 v hpv
+            have hg := hg.1.1.1.1.2.2
+            simp only [hq, Option.any_some, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hg
+            simp only [OmForholdet.grunn, Option.isSome_none, Bool.false_eq_true, if_false]
+            rcases bytt_mem _ _ _ hpv with hpv | ⟨y, hy, rfl⟩
+            · exact hx.1 q hq v hpv
+            · exact (hg.1 y hy).2
       · rw [virkning_spor] at hk
         have hd : (virkning fasit x.kjerne b).kravdato.hent s = if (kravetI (om.hent s)).isSome then b.dato else x.kjerne.kravdato.hent s := by
           simp [virkning, hi]
@@ -521,10 +532,9 @@ theorem H11_varselet_foer_kravet (h : List Hendelse) : varsleneErFoer (kjoer fas
             intro p hp v hpv
             obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hp
             simp only [kravetI, Option.isSome_none, Bool.false_eq_true, if_false]
-            simp only [byttVarsel, List.mem_append, List.mem_filter] at hpv
-            rcases hpv with hpv | hpv
-            · exact hy k0 hk0 q hq v hpv.1
-            · obtain ⟨⟨n, w⟩, hw, rfl⟩ := List.mem_map.1 hpv
+            rcases bytt_mem _ _ _ hpv with hpv | ⟨y, hw, rfl⟩
+            · exact hy k0 hk0 q hq v hpv
+            · obtain ⟨z, hz, rfl⟩ := List.mem_map.1 hw
               have := hv s _ ho
               simp only [handlingenKanSendes] at this
               generalize ((Begge.lag (sporEtterForholdet fasit x.kjerne o)).hent s).krav = kr at this
@@ -532,7 +542,7 @@ theorem H11_varselet_foer_kravet (h : List Hendelse) : varsleneErFoer (kjoer fas
               | none => simp at this
               | some k1 =>
                 simp only [Option.any_some, fasit, Bool.and_eq_true, List.all_eq_true, Bool.not_true, Bool.false_or, decide_eq_true_eq] at this
-                exact (this.2 _ (List.mem_filter.1 hw).1).2
+                exact (this.1.2 z (List.mem_filter.1 hz).1).2
 
 /-! ## De andre reglene -/
 
@@ -627,7 +637,7 @@ theorem frafallet_staar (f : Forhold) (p : Paaberopelse) (h : f.frafalt = true) 
 innsigelse mot det, eller det er etter 34.3.3 (P16). Følger av definisjonen. -/
 theorem svar_bare_paa_varselet (K : Kjerne) (b : Brev) (t om vs g) (v : Varsel) (i : Bool) (h : b.innhold = .bh t om vs g)
     (hv : (v, i) ∈ vs) (hg : gyldig fasit K b = true) :
-    byggerPaa K v = false ∧ (i = true ∨ v ∈ K.innsagt ∨ v.punkt = .p34_3_3) := by
+    byggerPaa K v = false ∧ (i = true ∨ (∃ w ∈ K.innsagt, v.samme w = true) ∨ v.punkt = .p34_3_3) := by
   unfold gyldig at hg
   simp only [h, Bool.and_eq_true] at hg
   have hg := hg.2
@@ -663,12 +673,12 @@ theorem oppgitt_krav_kommer_ikke_tilbake (K : Kjerne) (b : Brev) (s : Slag) (t o
 
 /-! ## Vernet etter 33.6.2 fjerde ledd (T4 og T3) -/
 
-/-- Svarer TE på forespørselen med et krav, husker saken brevet og dagene, når kravet ikke sier at TE krevde dager før BH spurte. -/
+/-- Svarer TE på forespørselen med et krav, husker saken brevet og dagene. -/
 theorem vernet_oppstaar (K : Kjerne) (b : Brev) (o om vs g k tr spurt) (h : b.innhold = .te o om vs g)
     (hs : om.frist = some (.krever k tr)) (hf : K.forespoersel = .sendt spurt) :
     (virkning fasit K b).forespoersel =
-      .kravetSvarte spurt b.nr (if krevdeFoer spurt k then [] else k.map fun p => (p.navn, p.oppgjoer.tall)) true := by
-  simp [virkning, h, hs, hf, kravetI, Forespoersel.etterTe, fasit]
+      .kravetSvarte spurt b.nr (k.map fun p => (p.navn, p.oppgjoer.tall)) true := by
+  simp [virkning, h, hs, hf, kravetI, Forespoersel.etterTe]
 
 /-- Saken husker dem gjennom resten av forløpet, uansett hva som skjer. -/
 theorem vernet_varer (h : List Hendelse) (sak : Sak) (spurt nr d st) (hf : sak.kjerne.forespoersel = .kravetSvarte spurt nr d st) :
@@ -723,6 +733,14 @@ theorem vernet_sperrer (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (n :
   have hv' : vern { } K p = some n := hv
   simp [kanGjoeres, innsigelsenPasser, fasit, hv'] at this
   omega
+
+/-- BH kan ikke rette innsigelsen særskilt mot svaret på forespørselen når dagene i det er vernet. -/
+theorem svaret_kan_ikke_rammes (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer) (v : Varsel) (bare : List Varsel) (hv : v ∈ bare)
+    (he : erVernet fasit K p v = true) (h : leddetKanSendes fasit K .frist p t = true) : .forSent .p33_6_1 bare ∉ t.innsigelser := by
+  intro hh
+  have := (ledd_gyldig h).1 _ hh
+  simp only [kanGjoeres, Bool.and_eq_true, List.all_eq_true] at this
+  simpa [he] using this.2 v hv
 
 /-- Krever TE flere dager enn det, gjelder innsigelsen bare de nye, også sammen med andre innsigelser: Tallet går ikke under dagene som er
 vernet, eller under det BH ellers godkjenner når det er lavere. -/

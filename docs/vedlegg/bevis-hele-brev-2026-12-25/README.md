@@ -6,7 +6,7 @@
 
 - **Bevist** betyr at Lean har kontrollert beviset for alle forløp, uansett lengde.
 - **Kjørt** betyr at utfallet er regnet ut for bestemte forløp og er som kilden sier.
-- **Antatt** er valgene og avgrensningene nederst. Lean kontrollerer ikke at definisjonene er riktige.
+- **Antatt** er valgene og avgrensningene nederst. Lean kontrollerer ikke at definisjonene er riktige. Codex kontrollerte `f6edfbd`, og [funnene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8071049931) som holdt, er rettet. Rettingene er ikke kontrollert av andre.
 
 `./kontroller.sh [mappe til Lean]` kontrollerer alt på et halvt minutt når Lean 4.15.0 er hentet. Den avviser `sorry`, egne aksiomer og `native_decide`, og skriver [`resultater/`](resultater/).
 
@@ -43,9 +43,9 @@ Tabellen kan sammenlignes med teksten uten å lese bevisene. P1–P19 er punkten
 | 12 | Et varsel gjelder én ting etter én bestemmelse. Det kan stå i brevet med påberopelsen, i et annet brev, i et dokument, i en annen sak eller i brevet kravet står i. En begrunnelse etter 33.6.2 er også et varsel. | `Varsel`, `Sted`, `virkning` | P8, P9, P10, T4 |
 | 13 | TE sier i hver versjon hvilket varsel hver kravpost bygger på, med datoen: etter 33.4 og 33.6.1 for hver frist, etter 34.1.2 når saken ikke gjelder en endring, etter 34.1.3 for en særskilt kravpost, etter 34.3.3 for justerte enhetspriser og etter 34.4 for regningsarbeid. Skjemaet foreslår. | `maaVelge`, `varsleneKanStemme` | P9, T2–T8 |
 | 13 a | En kravpost kan bygge på flere varsler etter den samme bestemmelsen. | `varsleneKanStemme` | P9, P15 |
-| 14 | Et kort brev kan bytte varsel, eller rette datoen for et dokument, for et krav eller en påberopelse som står. Utfallet er uendret, og TE kan fortsatt godta svaret. | `byttVarsel`, `Handling.viserTil`, `OmForholdet.viserTil` | P11 |
+| 14 | Et kort brev kan bytte varsel, eller rette datoen for et dokument, for et krav eller en påberopelse som står. Det sier hvilket varsel som byttes, og de andre står. Utfallet er uendret, og TE kan fortsatt godta svaret. | `bytt`, `Handling.viserTil`, `OmForholdet.viserTil` | P11 |
 | 15 | Et varsel fra før påberopelsen ble trukket, kan brukes igjen. | `Kjerne.varslet` tømmes ikke | P10 |
-| 16 | BH kan svare bare på et varsel når ingen påberopelse og intet krav som står, bygger på det, og de har eller har hatt en innsigelse mot det i et brev. Etter 34.3.3 trengs ingen innsigelse. Et varsel etter 34.1.2 besvares ikke når saken gjelder en endring. Svaret endrer ikke utfallet. | `varseletKanBesvares`, `byggerPaa`, `Kjerne.innsagt` | P16, T5, T7, S47 B, VS-U109, VS-U110 |
+| 16 | BH kan svare bare på et varsel når ingen påberopelse og intet krav som står, bygger på det, og de har eller har hatt en innsigelse mot det i et brev. Det er det samme varselet når TE har rettet datoen. Etter 34.3.3 trengs ingen innsigelse. Et varsel etter 34.1.2 besvares ikke når saken gjelder en endring. Svaret endrer ikke utfallet. | `varseletKanBesvares`, `byggerPaa`, `Varsel.samme`, `Kjerne.innsagt` | P16, T5, T7, S47 B, VS-U109, VS-U110 |
 | 17 | Ingen dato er senere enn brevet. Et brev TE viser til i saken, er sendt den dagen TE oppgir. | `datoeneKanStemme` | P17, V12 |
 | 17 a | Et varsel er ikke sendt en senere dag enn kravet eller påberopelsen som bygger på det, heller ikke når det byttes. | `Kjerne.kravdato`, `Kjerne.paaberoptDato` | P17 |
 | 18 | Et varsel avvises aldri fordi det er eldre enn pålegget eller dagen TE ble klar over forholdet. | `datoeneKanStemme` har ingen slik kontroll | P17, S46 A |
@@ -66,12 +66,12 @@ Tabellen kan sammenlignes med teksten uten å lese bevisene. P1–P19 er punkten
 | 25 a | At varselet etter 34.4 kom for sent, er en merknad i brevet. Modellen har den ikke med. | `innsigelsenPasser` | P15, T8 |
 | 25 b | Har kravposten ikke et beløp, svarer BH med en oppgjørsform eller avslår. Bare for justerte enhetspriser oppgir BH et beløp, for tilfellene der varselet etter 34.1.3 eller 34.3.3 kom for sent. | `tallKanStemme`, `leddetKanSendes` | P15, S51 A, S54 A, OV-U115 punkt 19 og 23, V19 |
 | 25 c | BH kan gjøre innsigelse for noen av kravpostene og ikke for andre, også når de bygger på det samme varselet. | `Svar` | P15, S8 A |
-| 25 d | Er svaret på en særskilt kravpost en oppgjørsform, må BH si at den ikke gjelder de påløpte utgiftene, for tilfellet der varselet etter 34.1.3 kom for sent. | `begrensningenSies`, `Oppgjoer.utenPaaloepte` | OV-U115 punkt 23 |
+| 25 d | Er svaret på en særskilt kravpost en oppgjørsform, må BH si at den ikke gjelder de påløpte utgiftene, for tilfellet der varselet etter 34.1.3 kom for sent. De kan ikke avslå oppgjørsformen av den grunn. | `begrensningenSies`, `Oppgjoer.utenPaaloepte` | OV-U115 punkt 23 |
 | 25 e | Mener BH at en annen oppgjørsform enn justerte enhetspriser gjelder, er det svaret. For det tilfellet at TEs form gjelder, kan de også si at varselet etter 34.3.3 kom for sent. | `Innsigelse.annenForm` | OV-U115 punkt 23, V18 |
 | 26 | Intet tall er bedre for TE enn det neste, eller enn kravet. | `ikkeMer`, `tallKanStemme` | P15, KA-U88 punkt 3, V7 |
 | 27 | Innsigelsen etter 34.1.2 kan ikke gjøres når saken gjelder en endring. | `innsigelsenPasser` | T5, OV-U89 punkt 13 |
-| 28 | Dagene i svaret på forespørselen er vernet: BH kan ikke si at de kom for sent, i det kravet eller i et senere krav som viser til det. Krever TE flere dager, kan BH gjøre innsigelsen for de nye. | `vern`, `tallKanStemme` | T4 og T3, V5 |
-| 28 a | Vernet gjelder ikke når kravet sier at TE krevde dager før forespørselen. | `krevdeFoer` | T4 og T3, VS-U88 punkt 6, V14 |
+| 28 | Dagene i svaret på forespørselen er vernet: BH kan ikke si at de kom for sent, i det kravet eller i et senere krav som viser til det. Krever TE flere dager, kan BH gjøre innsigelsen for de nye, men ikke særskilt mot svaret på forespørselen. | `vern`, `erVernet`, `tallKanStemme` | T4 og T3, V5 |
+| 28 a | Vernet gjelder ikke når kravet som står, sier at TE krevde dager før forespørselen. | `krevdeFoer` | T4 og T3, VS-U88 punkt 6, V14 |
 | 28 b | Innsigelsen etter 33.6.2 krever at forespørselen er besvart. | `Forespoersel.erBesvart` | T4, VS-U88 punkt 8 og 9 |
 | 29 | BH kan spørre én gang i et brev, og ikke etter at TE har krevd dager i et brev. TE svarer med et krav eller en begrunnelse. | `Forespoersel` | P1, VS-U88 punkt 3 og 7 |
 
@@ -118,10 +118,10 @@ Setningene står i [`Bevis1.lean`](Bevis1.lean), [`Bevis2.lean`](Bevis2.lean) og
 | H7 | Fra enhver sak uten en endringsordre, også en trukket eller avsluttet, gir to gyldige brev, ett fra hver, sammenfall om akkurat de beløpene og dagene partene vil, når beløpene er over 0 kr. Ett fra BH er nok når de godkjenner kravet som står, og TE ikke har godtatt et annet svar på det. Ett er ikke nok når kravet er ubesvart og de vil noe annet enn det. Fristen endres først av endringsordren | `H7`, `H7_byggherren`, `H7_ett_brev_er_ikke_nok` |
 | H8 | Fører flere innsigelser fram, får TE ikke mer, og aldri mer enn kravet. Fører en som gir tap, fram, er tallet 0. Det er aldri sammenfall om mer enn kravet. En oppgjørsform uten beløp er ikke sammenlignet | `H8`, `H8_tall`, `H8_sammenfallet`, `svaret_i_rekkefoelge` |
 | H9 | En kravpost som ikke står, kommer ikke tilbake uten at TE krever den i et brev. En kravpost forsvinner ikke fra en ny versjon uten at TE sier at den trekkes | `H9`, `kravposten_forsvinner_ikke` |
-| H10 | Et kort brev om et annet varsel endrer ikke utfallet, verken for et krav eller for påberopelsen. Utfallet leser ikke varslene. Hvilke innsigelser BH kan gjøre i neste svar, kan være endret | `H10`, `H10_forholdet`, `sammenfall_uten_varsler` |
+| H10 | Et kort brev om et annet varsel endrer ikke utfallet, verken for et krav, for påberopelsen eller for begge samtidig. Utfallet leser ikke varslene. Hvilke innsigelser BH kan gjøre i neste svar, kan være endret | `H10`, `H10_forholdet`, `sammenfall_uten_varsler` |
 | H11 | Datokontrollen godtar et brev når ingen dato er senere enn brevet, og brevene det viser til i saken, er sendt den dagen, og ellers ikke. Etter ethvert forløp er varslene kravene og påberopelsen bygger på, ikke senere enn dem | `H11`, `H11_varselet_foer_kravet` |
-| H12 | Er kravet, svaret, godtakelsen og om TE har godtatt før, like for vederlaget og fristen, og sier brevet det samme om begge, er utfallet likt. *Følger av definisjonen.* Når et brev er gyldig, er ulikt: innsigelsene, vernet etter 33.6.2 og at fristen alltid har dager | `H12` |
-| Vernet | Svarer TE på forespørselen med et krav, husker saken dagene gjennom resten av forløpet. De er vernet i det kravet og i senere krav som viser til det, når kravet ikke sier at TE krevde dager før. Krever TE flere, går tallet ikke under dem, eller under det BH ellers godkjenner når det er lavere, uansett hvilke andre innsigelser som fører fram | `vernet_oppstaar`, `vernet_varer`, `vernet_gjelder`, `uten_vern`, `vernet_sperrer`, `vernet_foelger_dagene` |
+| H12 | Kronene og dagene følger de samme reglene: Er tallene i kravet og svaret og godtakelsen like for vederlaget og fristen, og sier brevet det samme om begge, er de like etterpå også, med det samme sammenfallet. Det gjelder uansett hvilke varsler kravene bygger på, og hvilke innsigelser det er. Når et brev er gyldig, er ulikt: innsigelsene, vernet etter 33.6.2, at fristen alltid har dager, og at et beløp er over 0 kr | `H12` |
+| Vernet | Svarer TE på forespørselen med et krav, husker saken dagene gjennom resten av forløpet. De er vernet i det kravet og i senere krav som viser til det, når kravet ikke sier at TE krevde dager før. Krever TE flere, går tallet ikke under dem, eller under det BH ellers godkjenner når det er lavere, uansett hvilke andre innsigelser som fører fram | `vernet_oppstaar`, `vernet_varer`, `vernet_gjelder`, `uten_vern`, `vernet_sperrer`, `svaret_kan_ikke_rammes`, `vernet_foelger_dagene` |
 | 24-11 | Et krav TE har gitt opp ved å godta et svar, kommer ikke tilbake fordi BH svarer på nytt | `oppgitt_krav_kommer_ikke_tilbake` |
 | Resten | Endringsordren stenger saken og gis uansett svaret, bare den endrer fristen, TE kan trekke påberopelsen til den er gitt, krav står bare når forholdet står, og når BH kan svare bare på et varsel | [`Bevis3.lean`](Bevis3.lean), nederst |
 
@@ -155,14 +155,15 @@ For vederlaget og fristen er det nok med det siste kravet, det siste svaret på 
 
 | Felt | Innhold |
 | --- | --- |
-| `sett`, `nr` | Settet, og nummeret på linja i settet. Et tilfeldig forløp er et eget sett, `tilfeldig-<frø>` |
-| `etter` | Linja for hendelsen før, i det samme settet, eller `null` for den første. Den er alltid tatt imot. De korte forløpene er et tre, så en sak kan bygges videre fra en linje uten å kjøres på nytt |
+| `sett`, `nr` | Settet, og nummeret på linja i fila. Et tilfeldig forløp er et eget sett, `tilfeldig-<frø>` |
+| `etter` | Nummeret på linja med hendelsen før, i den samme fila, eller `null` for den første. Den er alltid tatt imot. De korte forløpene er et tre, så en sak kan bygges videre fra en linje uten å kjøres på nytt |
 | `hendelse` | `brev`, `dokument` (samme innhold som et brev) eller `ordre` (`paaPapir` og `fristen` med dagene) |
 | `avvist` | `true` når løsningen skal avvise hendelsen. Saken er da som etter `etter` |
 | `utfall` | Bare når hendelsen er tatt imot. Det kjernen skal gi: `krav`, `svar`, `godtatt`, `sammenfall` og `avklart` (sammenfall når forholdet er avklart) for `vederlaget` og `fristen`, og `summen`, `forlengelsen` fra endringsordren, `forholdetStaar`, `forholdetAvklart` og `avsluttet` |
 
-- **Brev fra TE:** `forholdet` er `trekker`, `godtarAvslaget`, `{"paaberoper": …}` eller `{"viserTil": …}`. `vederlaget` og `fristen` er `trekker`, `godtar`, `{"krever": …, "trekkerKravposter": …}` eller `{"viserTil": …}`. `varsler` er varslene i brevet, og `begrunner` er svaret på forespørselen uten dager.
+- **Brev fra TE:** `forholdet` er `trekker`, `godtarAvslaget`, `{"paaberoper": …}` eller `{"viserTil": …}`. `vederlaget` og `fristen` er `trekker`, `godtar`, `{"krever": …, "trekkerKravposter": …}` eller `{"viserTil": …}`. I `viserTil` er `foer` varselet slik det var, og `naa` slik det er. `varsler` er varslene i brevet, og `begrunner` er svaret på forespørselen uten dager.
 - **Brev fra BH:** Et svar har én liste med ett element for hver kravpost, i samme rekkefølge som i kravet: `{"hvis": [{"innsigelse": …, "svar": …}], "ellers": …}`. `bareMot` er varslene innsigelsen gjelder, når det ikke er alle. `omVarsler` er svar bare på varsler, og `spoer` er forespørselen etter 33.6.2.
+- **Begge** har `foerstGitt`: stedet og datoen der et standpunkt først ble gitt.
 - **`null`** betyr at brevet ikke sier noe om det. **Beløp og dager** er tall, og en kravpost uten beløp har navnet på oppgjørsformen. **Datoer** er nummeret på dagen, og beløpene er små tall uten enhet.
 - **Navnene** er modellens. Programmet som sammenligner, må gjøre dem om til hendelser i kjernen, og det finnes ikke ennå. Modellen sier ikke hvorfor en hendelse avvises.
 
@@ -177,11 +178,11 @@ V1–V4, V6, V8, V9 og V13 er avgjort av den godkjente teksten slik modellen har
 | V10 | Også et nytt avslag åpner saken etter at TE har godtatt det forrige | Bare en godkjenning eller et frafall åpner den |
 | V11 | Forespørselen etter 33.6.2 og svaret på den står når påberopelsen trekkes. Et nytt krav regnes da som svar på en forespørsel som ikke er besvart | BH må spørre på nytt |
 | V12 | Kontrollen av at ingen dato er senere enn brevet, gjelder alle datoer | Bare dem P17 nevner |
-| V14 | Sier kravet for én frist at TE krevde dager før forespørselen, faller vernet bort for hele kravet. «Før» er en tidligere dag. Kravet sier det ved å bygge på et varsel etter 33.6.1 fra før den dagen | Vernet faller bort bare for den fristen |
+| V14 | Sier kravet for én frist at TE krevde dager før forespørselen, faller vernet bort for hele kravet. «Før» er en tidligere dag. Kravet sier det ved å bygge på et varsel etter 33.6.1 fra før den dagen. Bare kravet som står, teller, med datoen TE sist oppga | Vernet faller bort bare for den fristen, eller også for senere krav som ikke sier det |
 | V15 | TE må alltid si hvilket varsel etter 33.6.1 dagene bygger på. Et krav bygger alltid på svaret på forespørselen, så TE trenger ikke vise til det etter 33.6.2 | TE viser til begge når BH har spurt |
 | V16 | Har BH hatt en innsigelse mot varselet i et brev, kan de siden svare bare på varselet, også etter at den er frafalt | Bare når den sist ikke var frafalt |
 | V17 | Mener BH at noen av varslene kom for sent, legger de selv delene sammen til ett tall. Modellen vet ikke hvor stor hver del er | Ett tall for hver del. Utfallet er det samme |
-| V18 | Oppgjørsformen står etter 34.1.3 og før 34.3.3 i rekkefølgen, og den er et eget tilfelle bare for justerte enhetspriser | Den står først |
+| V18 | At en annen oppgjørsform gjelder, er et eget tilfelle bare for justerte enhetspriser. For andre kravposter er den formen BH mener, det siste i svaret | Et eget tilfelle for alle |
 | V19 | For justerte enhetspriser kan BH oppgi et beløp også når varselet etter 34.1.3 kom for sent, som i eksempelet i S51 A | Bare at de påløpte utgiftene ikke er med (OV-U115 punkt 23) |
 
 ## Det modellen ikke dekker
@@ -189,6 +190,7 @@ V1–V4, V6, V8, V9 og V13 er avgjort av den godkjente teksten slik modellen har
 **Punkter i teksten som ikke er i modellen,** fordi de ikke endrer utfallet. De må prøves i skjemaet, serveren og brevet:
 
 - P2–P6 og P13: hvem som har lagt til et dokument, retting av det, lista over det som ikke er sendt, innleggene, og hva brevet skal si om hvor et standpunkt ble gitt.
+- T4: at en begrunnelse uten dager ikke er et svar på forespørselen. Løsningen viser det uten noen følge (VS-U95).
 - P14: grunnen til at varselet mangler, og formfeilen. P18: at et svar kom for sent.
 - P17: dagen TE ble klar over utgiftene etter 34.1.3, og retting av andre datoer enn varselets.
 - T7: om enhetsprisene skal justeres, når BH svarer bare på varselet. T8: merknaden om 34.4.
@@ -203,7 +205,7 @@ V1–V4, V6, V8, V9 og V13 er avgjort av den godkjente teksten slik modellen har
 
 ## Resten av regelsettet
 
-Ikke begynt. I dag er definisjonene om lag 730 linjer og bevisene 1 550. Anslagene er grove og gjelder nye og endrede linjer.
+Ikke begynt. I dag er definisjonene om lag 760 linjer og bevisene 1 620. Anslagene er grove og gjelder nye og endrede linjer.
 
 | Tema | Det modellen trenger | Definisjoner | Bevis |
 | --- | --- | --- | --- |

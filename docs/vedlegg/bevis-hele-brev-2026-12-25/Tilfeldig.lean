@@ -23,6 +23,7 @@ def utvalg {β : Type} (p : Nat) (l : List β) : T (List β) := l.filterM fun _ 
 instance : Inhabited Varsel := ⟨⟨.p33_4, .dokument 1, 0, 0⟩⟩
 instance : Inhabited Grunn := ⟨.sviktEllerAnnet⟩
 instance : Inhabited Innsigelse := ⟨.ikkeHindret⟩
+instance : Inhabited Kravpost := ⟨⟨1, .sum 0, [], false⟩⟩
 instance : Inhabited Punkt := ⟨.p33_4⟩
 instance : Inhabited (Tilfeller Standpunkt) := ⟨.alltid .godkjent⟩
 
@@ -111,7 +112,7 @@ def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
     | 0 | 1 => some <$> paaberop
     | 2 => pure (some .trekker)
     | 3 | 4 => pure (some .godtarAvslaget)
-    | 5 => do pure (some (.viserTil [← varsel K 0 dato .p32_2]))
+    | 5 => do pure (some (.viserTil [(← velg ((K.forhold.paaberopt.map (·.varsler)).getD []), ← varsel K 0 dato .p32_2)]))
     | _ => pure none
   let K' := { K with forhold := K.forhold.etterTe o }
   let handling (s : Slag) : T (Option Handling) := do
@@ -122,9 +123,10 @@ def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
     | some k => match ← tall 20 with
       | 0 => return some .trekker
       | 1 | 2 => do
-        let p ← velg (k.map (·.navn))
-        let q ← velg s.punkter
-        return some (.viserTil [(p, ← varsel K 0 dato q)])
+        let p ← velg k
+        let v ← velg p.varsler
+        if ← sjanse 30 then return some (.viserTil [(p.navn, v, { v with dato := v.dato - (← tall 4) })])
+        return some (.viserTil [(p.navn, v, ← varsel K 0 dato (if ← sjanse 95 then v.punkt else .p33_4))])
       | 3 | 4 | 5 | 6 => some <$> krever K' nr dato s
       | n => return if (x.svar.isSome && !x.godtatt && n < 16) || n = 19 then some .godtar else none
   let vs ← utvalg 6 [.p33_4, .p34_1_2, .p34_1_3, .p34_3_3, .p34_4]

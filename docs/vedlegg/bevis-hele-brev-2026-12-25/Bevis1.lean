@@ -199,11 +199,11 @@ def Hendelse.krever (s : Slag) (n : Navn) : Hendelse → Bool
     | _ => false
   | _ => false
 
-theorem byttVarsel_likt (vs : List (Navn × Varsel)) (p : Kravpost) :
+theorem byttVarsel_likt (vs : List (Navn × Varsel × Varsel)) (p : Kravpost) :
     (byttVarsel vs p).navn = p.navn ∧ (byttVarsel vs p).oppgjoer = p.oppgjoer := by
   exact ⟨rfl, rfl⟩
 
-theorem navnene_bytt (vs : List (Navn × Varsel)) (k : Krav) : (k.map (byttVarsel vs)).map (·.navn) = k.map (·.navn) := by
+theorem navnene_bytt (vs : List (Navn × Varsel × Varsel)) (k : Krav) : (k.map (byttVarsel vs)).map (·.navn) = k.map (·.navn) := by
   simp [List.map_map, Function.comp_def, (byttVarsel_likt vs _).1]
 
 /-- En kravpost som ikke står, kommer ikke tilbake uten at TE krever den i et brev. Det gjelder også når hele kravet er
@@ -277,13 +277,15 @@ theorem sammenfall_uten_varsler (k k' : Krav) (sv : Option Svar) (g hg : Bool) (
       | cons p k ih => intro sv; cases sv <;> simp_all [lest]
     simp [Spor.sammenfall, Spor.fulltSamsvar, fasit, e1, e2, h]
 
-/-- Et kort brev om et annet varsel endrer ikke utfallet. -/
-theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.innhold = .te none om vs g)
-    (hs : om.hent s = some (.viserTil ws)) : (virkning fasit K b).utfall fasit s = K.utfall fasit s := by
-  have f : (virkning fasit K b).forhold = K.forhold := by simp [virkning, h, Forhold.etterTe]
+/-- Et kort brev om et annet varsel endrer ikke utfallet, heller ikke når det også gjelder påberopelsen. -/
+theorem H10 (K : Kjerne) (b : Brev) (s : Slag) (o om vs g ws) (h : b.innhold = .te o om vs g)
+    (ho : o = none ∨ ∃ us, o = some (.viserTil us)) (hs : om.hent s = some (.viserTil ws)) : (virkning fasit K b).utfall fasit s = K.utfall fasit s := by
+  have f : (virkning fasit K b).forhold.avklart fasit = K.forhold.avklart fasit := by
+    rcases ho with rfl | ⟨us, rfl⟩ <;> simp [virkning, h, Forhold.etterTe, Forhold.avklart]
+  have hf : fallerBort o = false := by rcases ho with rfl | ⟨us, rfl⟩ <;> rfl
   have e : (virkning fasit K b).spor.hent s =
       { K.spor.hent s with krav := (K.spor.hent s).krav.map (·.map (byttVarsel ws)) } := by
-    rw [virkning_spor]; simp [Spor.etter, h, hs, Spor.etterTe, fasit, fallerBort]
+    rw [virkning_spor]; simp [Spor.etter, h, hs, Spor.etterTe, fasit, hf]
   have l : ∀ k : Krav, lest (k.map (byttVarsel ws)) = lest k := by
     intro k; simp [lest, List.map_map, Function.comp_def, (byttVarsel_likt ws _).1, (byttVarsel_likt ws _).2]
   simp only [Kjerne.utfall, Kjerne.avklart, e, f]
@@ -309,16 +311,92 @@ theorem H10_forholdet (K : Kjerne) (b : Brev) (s : Slag) (om vs g ws) (h : b.inn
 
 /-! ## H12 -/
 
-/-- Kronene og dagene følger de samme reglene: Er sporene like, og sier brevet det samme om begge, er de like etterpå. Følger av at
-definisjonene ikke skiller dem. Bare innsigelsene BH kan gjøre, er ulike (`kanGjoeres`). -/
-theorem H12 (K : Kjerne) (b : Brev) (h : K.spor.vederlag = K.spor.frist)
-    (hb : match b.innhold with | .te _ om _ _ => om.vederlag = om.frist | .bh _ om _ _ => om.vederlag = om.frist) :
-    (virkning fasit K b).utfall fasit .vederlag = (virkning fasit K b).utfall fasit .frist := by
-  have e : (virkning fasit K b).spor.hent .vederlag = (virkning fasit K b).spor.hent .frist := by
+/-- Svaret uten hvilke innsigelser det er: tallet når alle fører fram, og om det er noen. Innsigelsene er ulike for kroner og dager. -/
+def lestSvar (sv : Svar) : List (Oppgjoer × Bool) := sv.map fun t => (t.foerst, decide (t = .alltid t.foerst))
+
+/-- Sporet uten varslene og hvilke innsigelser det er. -/
+def Spor.lest (x : Spor) := (x.krav.map HeleBrev.lest, x.svar.map lestSvar, x.godtatt, x.harGodtatt)
+
+inductive Lest | krever (k : List (Navn × Oppgjoer)) | trekker | godtar | viserTil
+
+/-- Det TE sier, uten varslene. -/
+def Handling.lest : Handling → Lest
+  | .krever k _ => .krever (HeleBrev.lest k)
+  | .trekker => .trekker
+  | .godtar => .godtar
+  | .viserTil _ => .viserTil
+
+theorem stemmer_lest : ∀ (k : Krav) (sv : Svar), stemmer k sv = decide (lestSvar sv = (HeleBrev.lest k).map fun x => (x.2, true))
+  | [], [] => rfl
+  | [], _ :: _ => by simp [stemmer, lestSvar, HeleBrev.lest]
+  | _ :: _, [] => by simp [stemmer, lestSvar, HeleBrev.lest]
+  | p :: k, t :: sv => by
+    have ih := stemmer_lest k sv
+    simp only [stemmer, decide_eq_decide] at ih
+    simp only [stemmer, decide_eq_decide, List.map_cons, List.cons.injEq, lestSvar, HeleBrev.lest] at ih ⊢
+    rw [ih]
+    constructor
+    · rintro ⟨rfl, h⟩; exact ⟨by simp [Tilfeller.foerst], h⟩
+    · rintro ⟨h1, h⟩
+      simp only [Prod.mk.injEq, decide_eq_true_eq] at h1
+      exact ⟨h1.1 ▸ h1.2, h⟩
+
+theorem sammenfall_lest (x : Spor) : x.sammenfall fasit = match x.lest with
+    | (some k, some sv, g, hg) =>
+      if g || (decide (sv = k.map fun y => (y.2, true)) && !hg) then some (List.zipWith (fun y t => (y.1, t.1)) k sv) else none
+    | _ => none := by
+  obtain ⟨krav, svar, g, hg⟩ := x
+  cases krav with
+  | none => rfl
+  | some k =>
+    cases svar with
+    | none => rfl
+    | some sv =>
+      have : ∀ (k : Krav) (sv : Svar), List.zipWith (fun (p : Kravpost) (t : Tilfeller Oppgjoer) => (p.navn, t.foerst)) k sv =
+          List.zipWith (fun y t => (y.1, t.1)) (HeleBrev.lest k) (lestSvar sv) := by
+        intro k; induction k with
+        | nil => intro sv; simp [HeleBrev.lest]
+        | cons p k ih => intro sv; cases sv <;> simp_all [HeleBrev.lest, lestSvar]
+      simp only [Spor.sammenfall, Spor.fulltSamsvar, Spor.lest, Option.map_some', stemmer_lest, this, fasit, Bool.true_and, if_true]
+
+/-- **Kronene og dagene følger de samme reglene.** Er sporene like når vi ser bort fra varslene og hvilke innsigelser det er, og sier brevet
+det samme om begge på samme måte, er de like etterpå også. Da er det krevd, godtatt og sammenfall om det samme. -/
+theorem H12 (K : Kjerne) (b : Brev) (h : K.spor.vederlag.lest = K.spor.frist.lest)
+    (hb : match b.innhold with
+      | .te _ om _ _ => om.vederlag.map Handling.lest = om.frist.map Handling.lest
+      | .bh _ om _ _ => om.vederlag.map lestSvar = om.frist.map lestSvar) :
+    (virkning fasit K b).spor.vederlag.lest = (virkning fasit K b).spor.frist.lest ∧
+    (virkning fasit K b).avklart fasit .vederlag = (virkning fasit K b).avklart fasit .frist := by
+  have e : ((virkning fasit K b).spor.hent .vederlag).lest = ((virkning fasit K b).spor.hent .frist).lest := by
     rw [virkning_spor, virkning_spor]
-    have h' : K.spor.hent .vederlag = K.spor.hent .frist := h
-    rw [h']; unfold Spor.etter
-    cases hi : b.innhold <;> simp only [hi] at hb <;> simp [Begge.hent, hb]
-  simp [Kjerne.utfall, Kjerne.avklart, e]
+    have h : (K.spor.hent .vederlag).lest = (K.spor.hent .frist).lest := h
+    generalize K.spor.hent .vederlag = x at h ⊢
+    generalize K.spor.hent .frist = y at h ⊢
+    unfold Spor.etter
+    cases hi : b.innhold with
+    | te o om vs g =>
+      simp only [hi] at hb ⊢
+      have h' : (if fallerBort o then {} else x : Spor).lest = (if fallerBort o then {} else y : Spor).lest := by split <;> simp [h]
+      generalize (if fallerBort o then {} else x : Spor) = x at h' ⊢
+      generalize (if fallerBort o then {} else y : Spor) = y at h' ⊢
+      obtain ⟨k1, s1, g1, i1⟩ := x
+      obtain ⟨k2, s2, g2, i2⟩ := y
+      simp only [Begge.hent]
+      have l : ∀ ws (k : Krav), HeleBrev.lest (k.map (byttVarsel ws)) = HeleBrev.lest k := by
+        intro ws k; simp [HeleBrev.lest, List.map_map, Function.comp_def, (byttVarsel_likt ws _).1, (byttVarsel_likt ws _).2]
+      cases ha : om.vederlag <;> cases hc : om.frist <;> simp only [ha, hc, Option.map_some', Option.map_none'] at hb
+      · exact h'
+      · simp at hb
+      · simp at hb
+      · rename_i a c
+        cases a <;> cases c <;> simp_all [Handling.lest, Spor.lest, Spor.etterTe, fasit, Option.map_map, Function.comp_def]
+    | bh t om vs g =>
+      simp only [hi] at hb ⊢
+      obtain ⟨k1, s1, g1, i1⟩ := x
+      obtain ⟨k2, s2, g2, i2⟩ := y
+      simp only [Begge.hent]
+      cases ha : om.vederlag <;> cases hc : om.frist <;> simp_all [Spor.lest, Spor.etterBh, fasit]
+  refine ⟨e, ?_⟩
+  simp only [Kjerne.avklart, sammenfall_lest, e]
 
 end HeleBrev

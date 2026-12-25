@@ -117,7 +117,7 @@ theorem gyldig_bh {K : Kjerne} {b : Brev} {t om vs g} (hi : b.innhold = .bh t om
   · have ha' : om.frist = some sv := ha
     simpa [Begge.hent, ha', fasit] using hf
 
-theorem lest_bytt (vs : List (Navn × Varsel)) (k : Krav) : lest (k.map (byttVarsel vs)) = lest k := by
+theorem lest_bytt (vs : List (Navn × Varsel × Varsel)) (k : Krav) : lest (k.map (byttVarsel vs)) = lest k := by
   simp [lest, List.map_map, Function.comp_def, (byttVarsel_likt vs _).1, (byttVarsel_likt vs _).2]
 
 theorem opphavet (h : List Hendelse) (s : Slag) : Opphav (kjoer fasit h).brevene s ((kjoer fasit h).kjerne.spor.hent s) := by

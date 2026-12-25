@@ -130,9 +130,9 @@ def maaHuskes (h h' : List H) (neste : List H) : Bool :=
 #guard maaHuskes [te 1 1 paab, te 2 3 (some .trekker)] [te 1 1 paal, te 2 3 (some .trekker)] [te 3 5 paab]
 -- `Kjerne.kravdato` og `Kjerne.paaberoptDato`: TE kan ikke bytte til et varsel som er sendt etter kravet eller påberopelsen (P17)
 #guard maaHuskes [te 1 1 paab, te 2 5 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false⟩] []))]
-  [te 1 1 paab, te 2 8 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false⟩] []))] [bytter 7]
+  [te 1 1 paab, te 2 8 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false⟩] []))] [te 3 9 none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 1, 1, 0⟩, ⟨.p34_1_2, .dokument 1, 7, 0⟩)]))]
 #guard maaHuskes [te 1 5 (paab 1 .paaleggFraByggherren [v .p32_2 2])] [te 1 8 (paab 1 .paaleggFraByggherren [v .p32_2 2])]
-  [te 2 9 (some (.viserTil [⟨.p32_2, .dokument 1, 7, 0⟩]))]
+  [te 2 9 (some (.viserTil [(v .p32_2 2, ⟨.p32_2, .dokument 1, 7, 0⟩)]))]
 -- `Kjerne.innsagt`: Etter at kravet er trukket, kan BH svare bare på varselet når de har hatt en innsigelse mot det (P16). Det endrer
 -- aldri utfallet.
 #guard gyldig fasit (kj fasit (e47 ++ [bh 4 21 none (forSentEller 400), te 5 22 none (some .trekker)])) ⟨6, 23, .bh none ⟨none, none⟩ [(vs2, false)] false, []⟩ &&

@@ -35,15 +35,16 @@ def jHandling : Handling → String
       ("trekkerKravposter", jListe (tr.map toString))]
   | .trekker => jTekst "trekker"
   | .godtar => jTekst "godtar"
-  | .viserTil vs => jObj [("viserTil", jListe (vs.map fun (n, v) => jObj [("navn", toString n), ("varsel", jVarsel v)]))]
+  | .viserTil vs => jObj [("viserTil", jListe (vs.map fun (n, v) => jObj [("navn", toString n), ("foer", jVarsel v.1), ("naa", jVarsel v.2)]))]
 def jForhold : OmForholdet → String
   | .paaberoper p => jObj [("paaberoper", jObj [("grunn", kort p.grunn), ("dato", toString p.dato), ("varsler", jListe (p.varsler.map jVarsel))])]
   | .trekker => jTekst "trekker"
   | .godtarAvslaget => jTekst "godtarAvslaget"
-  | .viserTil vs => jObj [("viserTil", jListe (vs.map jVarsel))]
+  | .viserTil vs => jObj [("viserTil", jListe (vs.map fun (v, w) => jObj [("foer", jVarsel v), ("naa", jVarsel w)]))]
 def jSvar (s : Svar) : String := jListe (s.map (jTilfeller jOppgjoer))
 def jBrev (b : Brev) : List (String × String) :=
-  [("nr", toString b.nr), ("dato", toString b.dato)] ++ match b.innhold with
+  [("nr", toString b.nr), ("dato", toString b.dato),
+    ("foerstGitt", jListe (b.foerstGitt.map fun (s, d) => jObj [("sted", jSted s), ("dato", toString d)]))] ++ match b.innhold with
   | .te o om vs g => [("fra", jTekst "TE"), ("forholdet", jValg jForhold o), ("vederlaget", jValg jHandling om.vederlag),
       ("fristen", jValg jHandling om.frist), ("varsler", jListe (vs.map fun (p, g) => jObj [("punkt", kort p), ("gjelder", toString g)])), ("begrunner", toString g)]
   | .bh t om vs g => [("fra", jTekst "BH"), ("forholdet", jValg (jTilfeller kort) t), ("vederlaget", jValg jSvar om.vederlag),
