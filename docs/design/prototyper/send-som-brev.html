@@ -311,7 +311,7 @@ const leggInnB = (id) => ramme('BH', flate(`${LEGGTIL}${dokfelt(id, SVARFELT)}
   })}`, `
   <section class="etterpaa" aria-live="polite"><h3>Slik blir saken</h3>
     <p class="dempet" data-ingen>Velg et svar for å se hva begge parter ser etterpå.</p>
-    <div data-naar="brev" hidden><ol class="traad">${brev({ hvem: 'BH', nr: 5, gjelder: 1, meta: '14. okt. 2026 · gjeldende svar', tittel: 'Svar på kravet om vederlagsjustering', tekst: `Svar på kravet i brev 3. Viser til e-posten av 12. oktober 2026.` })}</ol><p class="fotnote">Totalentreprenøren ser det samme, og kan godta svaret.</p></div>
+    <div data-naar="brev" hidden><ol class="traad">${brev({ hvem: 'BH', nr: 5, gjelder: 1, meta: '14. okt. 2026 · svar på brev 3', tittel: 'Svar på kravet om vederlagsjustering', tekst: `Viser til e-posten av 12. oktober 2026.` })}</ol><p class="fotnote">Totalentreprenøren ser det samme, og kan godta svaret.</p></div>
     <div data-naar="dok" hidden><ul class="dokumenter">${dok({ meta: 'E-post fra byggherren · 12. okt. 2026', tittel: 'SV: Krav om vederlagsjustering', tekst: 'Svar på kravet i brev 3. Ikke sendt som brev.' })}</ul><p class="fotnote">Totalentreprenøren ser det samme.</p></div>
   </section>${videre('brevet', 'lista')}`, 'Slik blir saken'));
 const foerTE = () => ramme('TE', flate(sporside({
