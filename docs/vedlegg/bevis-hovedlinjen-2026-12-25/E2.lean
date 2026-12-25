@@ -40,17 +40,17 @@ theorem linje_vokser (s : Sak V) (b : Brev V) (e : Emne) (x : Innslag V) (h : x 
   | none => rw [steg_aapen _ _ _ hs]; exact (mem_nyLinje ..).2 (.inr h)
 
 /-- Det som kan ha skjedd med et standpunkt. -/
-inductive Regnskap (h : List (Brev V)) (b : Brev V) (u : Utsagn V) : Prop
+inductive Regnskap (R : Regler) (h : List (Brev V)) (b : Brev V) (u : Utsagn V) : Prop
   /-- det er i rekken, og vises der eller er erstattet av det neste av samme art (`E2_i_rekken`) -/
-  | iRekken (x) (hx : x ∈ (kjoer fasit h).linje u.emne) (nr : x.brev = b.nr) (hu : x.utsagn = u)
+  | iRekken (x) (hx : x ∈ (kjoer R h).linje u.emne) (nr : x.brev = b.nr) (hu : x.utsagn = u)
   /-- det står ved siden av med merket -/
-  | merket (m) (hm : m ∈ (kjoer fasit h).merker) (nr : m.brev = b.nr) (tid : m.tid = b.tid)
+  | merket (m) (hm : m ∈ (kjoer R h).merker) (nr : m.brev = b.nr) (tid : m.tid = b.tid)
       (hu : m.utsagn = u)
   /-- det kom etter endringsordren og vises uten virkning -/
-  | etterEndringsordren (hb : b ∈ (kjoer fasit h).etterEndringsordren)
+  | etterEndringsordren (hb : b ∈ (kjoer R h).etterEndringsordren)
   /-- avsenderen har selv sagt noe om det samme, med en senere dato eller i et senere brev fra løsningen,
   og det er i rekken. Det gjelder aldri en innsigelse. -/
-  | erstattet (hi : u.erInnsigelse = false) (x) (hx : x ∈ (kjoer fasit h).linje u.emne)
+  | erstattet (hi : u.erInnsigelse = false) (x) (hx : x ∈ (kjoer R h).linje u.emne)
       (hp : x.utsagn.part = u.part)
       (ht : b.tid.eldre x.tid = true ∨ ∃ b', Etter h b b' ∧ b'.sendt = true ∧ x.brev = b'.nr)
   /-- avsenderen har selv vist til brevet i et senere brev, og holdt fast ved det eller frafalt det -/
@@ -112,7 +112,7 @@ theorem besvarer_av {s : Sak V} {b : Brev V} {m : Merke V} (h : besvarer fasit s
 
 /-- Regnskapet står når et brev til kommer. -/
 theorem Regnskap.lengre {h : List (Brev V)} {b c : Brev V} {u : Utsagn V} (hb : b ∈ h)
-    (r : Regnskap h b u) : Regnskap (h ++ [c]) b u := by
+    (r : Regnskap fasit h b u) : Regnskap fasit (h ++ [c]) b u := by
   cases r with
   | iRekken x hx nr hu => exact .iRekken x (kjoer_sist .. ▸ linje_vokser _ _ _ _ hx) nr hu
   | etterEndringsordren he =>
@@ -147,7 +147,7 @@ theorem Regnskap.lengre {h : List (Brev V)} {b c : Brev V} {u : Utsagn V} (hb : 
 senere standpunkt, er avklart av avsenderen selv, er et krav byggherren har svart på, eller kom etter
 endringsordren. -/
 theorem E2 (h : List (Brev V)) : ∀ b ∈ h, ∀ u, Del.sier u ∈ b.deler → u.part = b.avsender →
-    Regnskap h b u := by
+    Regnskap fasit h b u := by
   induction h using fra_slutten with
   | tom => simp
   | steg h c ih =>

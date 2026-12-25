@@ -1,6 +1,7 @@
 Modell
 Grunnlag
-E1
-E2
-Kilder
-E5
+E1 E2
+Kilder E3 E10
+E5 E6 E9
+E7 E12
+E8

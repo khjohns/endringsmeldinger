@@ -21,10 +21,16 @@ cd "$her"
 if grep -nE '\b(sorry|admit|native_decide|axiom|unsafe|implemented_by)\b' ./*.lean; then
   echo 'Bevisene skal ikke bruke ordene over.' >&2; exit 1
 fi
-for fil in $(cat rekkefolge.txt); do
-  echo "== $fil"
-  lean -DwarningAsError=true -o "$ut/$fil.olean" "$fil.lean"
-done
+# Hver linje i rekkefolge.txt er filer som kan kontrolleres samtidig.
+while read -r linje; do
+  jobber=()
+  for fil in $linje; do
+    echo "== $fil"
+    lean -DwarningAsError=true -o "$ut/$fil.olean" "$fil.lean" &
+    jobber+=($!)
+  done
+  for jobb in "${jobber[@]}"; do wait "$jobb"; done
+done < rekkefolge.txt
 mkdir -p resultater
 lean -DwarningAsError=true Aksiomer.lean | tee resultater/aksiomer.txt
 if grep -v 'depends on axioms: \[\(propext\|Quot.sound\|Classical.choice\|, \)*\]$' resultater/aksiomer.txt \
