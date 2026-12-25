@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Bare spørsmålene 41 og 42 er hentet fra den kommentaren. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–47 er serien fra 25.12. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–49 er serien fra 25.12. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**100 poster:** gjelder: 59, gjelder delvis: 17, erstattet: 18, uklart: 5, føring/bestilling: 1.
+**105 poster:** gjelder: 65, gjelder delvis: 17, erstattet: 18, uklart: 4, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -815,7 +815,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): beløpene oppgis i det samme brevet / B, som i dag: de gamle gjelder uten forutsetning
 - **Ordrett:** «32. Ikke nødvendigvis i samme skjema. BH må selv ta ansvar for p godkjenne riktig beløp i vederlagskravet.»
 - **Begrunnelse eller forbehold:** Svaret velger ikke B med ord.
-- **Status:** uklart. Avviser at det må skje i samme brev. Om de gamle beløpene da gjelder uten forutsetning (B), sier svaret ikke.
+- **Status:** gjelder. Avviser at det må skje i samme brev. Hva som gjelder til BH har svart på nytt, er besvart i 48.
 - **Regelen:** BH har selv ansvaret for å godkjenne riktig beløp etter et frafall, og det trenger ikke skje i samme skjema.
 
 ## 33
@@ -1007,3 +1007,53 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** Begrunnelsen: varselet har konsekvenser for kravet.
 - **Status:** gjelder. –
 - **Regelen:** Er kravet sendt, svarer BH på varselet og kravet i ett svar. Bare før det kan de svare på varselet alene.
+
+## 48
+
+- **Svaret:** [8068382285](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068382285) · **Spørsmålet:** [8068265280](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280)
+- **Spørsmål:** Hva gjelder beløpene når BH frafaller pålegget, til de har svart på nytt? 600 000 kr krevd og godtatt, en femdel utført
+- **Alternativer:** A (anbefalt), som i dag: 600 000 kr er med i summen til BH svarer på nytt, og skjemaet minner BH på det før frafallet sendes / B: kravet er ubesvart til BH har svart på nytt
+- **Ordrett:** «48 A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Utfyller 32.
+- **Regelen:** Beløpene står til BH svarer på nytt, og skjemaet minner BH på det før frafallet sendes.
+
+## 49
+
+- **Svaret:** [8068382285](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068382285) · **Spørsmålet:** [8068265280](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280)
+- **Spørsmål:** Kan TE trekke påberopelsen når BH har godkjent forholdet som en endring? KA-U93 (22.12) og OV-U144 punkt 1 (23.12) sier hver sin ting
+- **Alternativer:** A: nei, TE kan bare trekke kravene / B (anbefalt): ja, bare en endringsordre som omfatter saken, sperrer
+- **Ordrett:** «49 B»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Endrer KA-U93 og KA-U51 punkt 7.
+- **Regelen:** TE kan trekke påberopelsen også når BH har godkjent forholdet. Bare en endringsordre som omfatter saken, sperrer.
+
+## 25-F9 Varslene i brevet med påberopelsen
+
+- **Svaret:** [8068265280](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280) · **Spørsmålet:** – (føring)
+- **Spørsmål:** –
+- **Alternativer:** –
+- **Ordrett:** «feil. Det går i dag, se skjema for forholdet»
+- **Begrunnelse eller forbehold:** Svar på punkt 9 i utkast 15 om varslene i det samme brevet. Sitatet er gjengitt i R6.
+- **Status:** gjelder. –
+- **Regelen:** Varsler om vederlag og frist kan stå i samme brev som påberopelsen, som egne varsler (VS-U123).
+
+## 25-F10 Varslene knyttes til grunnen
+
+- **Svaret:** [8068265280](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280) · **Spørsmålet:** – (føring)
+- **Spørsmål:** –
+- **Alternativer:** –
+- **Ordrett:** «Ellers diskuterr tidligere at varsler knyttes til grunnen, i går og i dag.»
+- **Begrunnelse eller forbehold:** Gjengitt i R7.
+- **Status:** gjelder. Bygger på 8.
+- **Regelen:** Kravposten knyttes til grunnen gjennom varselet den bygger på.
+
+## 25-F11 Ingen flere runder med utkast
+
+- **Svaret:** [8068382285](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068382285) · **Spørsmålet:** – (føring)
+- **Spørsmål:** –
+- **Alternativer:** –
+- **Ordrett:** «Ja, konrroller historikk. Modell får ks av astra. Så forrsetter vi med Dafny osv da flere runder med utkast blir bare surr.»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Bestilling.
+- **Regelen:** Registeret kontrolleres mot historikken, Codex (gpt-6.3-astra) kontrollerer modellen, og så følger Dafny. Teksten rettes ikke i flere runder.
