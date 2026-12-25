@@ -13841,6 +13841,7 @@ Tallene i «Grunnen» er punktene over, og «V» er raden i tabellen over varsle
 | EO-U49 | 68, siste setning | Gjelder bare når dokumentet med kravet brukes som varsel | 1 og 9 |
 | EO-U49 | Designdelen, om at den nye KOE-en ikke viser varslene fra den lukkede saken | Faller. Totalentreprenøren kan vise til dem | 10 |
 | EO-U51 | Første setning | Faller. Byggherren svarer fra løsningen og viser til endringsordren | 7 |
+| EO-U69 | Leddet om et krav fra en e-post som er lagt til | Har ikke noe å gjelde for. Et krav i en e-post endrer ikke utfallet | 1 |
 | EO-U76 | 2 | Faller. En godtakelse i et dokument endrer ikke utfallet | 1 |
 | GR-U16, KA-U18 og KA-U37 | Leddene om et krav, et svar eller en begrunnelse som registreres | Faller | 1 |
 | GR-U38 | – | Har totalentreprenøren godtatt et svar på det samme kravet før, må de godta det nye, også når det godkjenner alle dagene. En innsigelse svaret ikke nevner, hindrer ikke sammenfall | 12 |
@@ -13891,6 +13892,8 @@ Tallene i «Grunnen» er punktene over, og «V» er raden i tabellen over varsle
 | OV-U125 | – | Et krav er ikke uten varsel når kravet eller et dokument sier noe annet | 4 |
 | OV-U135 | – | Nye utgifter etter punkt 34.1.3 kan varsles for seg, og et feil varsel byttes i et kort brev | 11 og V6 |
 | OV-U139 | Leddet om en enighet gjort utenfor løsningen | Faller | 1 |
+| OV-U142 | Leddet om registreringsbrevet | Faller. Saken får koden når totalentreprenøren sender påberopelsen | 2 |
+| SK-12 | – | Faller. Totalentreprenøren kan rette datoen for et dokument i et kort brev, og et senere krav kan vise til et annet varsel med en annen dato. Et nytt krav endrer ikke datoen på et varsel | 10, 11 og 17 |
 | VS-U58 | – | Varselet avvises ikke fordi det er fra før datoen i påberopelsen | 17 |
 | VS-U88 | 3, tredje setning | Et krav i et dokument stopper ikke forespørselen | 1 |
 | VS-U88 | 4, siste setning, 11 og 14, siste setning | Faller | 1 og 3 |
@@ -13898,7 +13901,9 @@ Tallene i «Grunnen» er punktene over, og «V» er raden i tabellen over varsle
 | VS-U88 | 8 | Byggherren kan gjøre innsigelsen i hvert svar, og mot begrunnelsen alene før et krav med dager er sendt | 12 og 16 |
 | VS-U88 | 9, siste setning | Innsigelsen er en del av svaret | 12 |
 | VS-U88 | Beslutningsdelen, om at svar og innsigelse «sendes utenfor løsningen og registreres» | Sendes som innlegg | 6 |
-| VS-U93 | 1, 5 og 6 | Varselet kan stå i samme brev som krav og andre varsler. Et varsel som er lagt til etter kravet, brukes når totalentreprenøren viser til det | 9 og 10 |
+| VS-U93 | 1 | Varselet kan stå i samme brev som krav og andre varsler | 9 |
+| VS-U93 | 5 | Et varsel sendt utenfor løsningen legges til som et dokument, og det endrer ikke utfallet. Det brukes når totalentreprenøren viser til det i et krav eller et kort brev | 1, 10 og 11 |
+| VS-U93 | 6 | Som punkt 5 | 1, 10 og 11 |
 | VS-U95 | – | Standpunktet kan gis i hvert svar på et krav med dager | 12 |
 | VS-U136 | Leddene om et krav sendt utenfor løsningen | Faller | 1 |
 
@@ -13907,6 +13912,7 @@ Tallene i «Grunnen» er punktene over, og «V» er raden i tabellen over varsle
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
+anker = "sk-12"
 vedtak = '''
 SK-12: datoen og metoden for et varsel fra TE settes én gang. Et senere krav med en
 annen dato avvises. Gjelder varselet om fristforlengelse (§ 33.4) og varslene om
@@ -13930,13 +13936,14 @@ Byggherren kan bestride at varselet ble sendt eller mottatt. Preklusjonen faller
 seg selv. Forkastet: å regne det utledede varselet som satt, og å la preklusjonen falle
 uten byggherrens standpunkt'''
 vedtatt = "09.10, oppdragsgiver"
+forhold = [{ art = "presiserer", vedtak = "sk-12" }]
 folge = '''
 Presiserer vedtaket om SK-12 05.10 for
 [#264](https://github.com/khjohns/endringsmeldinger/issues/264). Presisert 09.10 av
 [MM-U8](#mm-u8) og [MM-U7](#mm-u7). Utvidet 10.10 av [VS-U7](#vs-u7) til § 34.1. Ikke
 bygget. I dag regner `_handle_frist` det spesifiserte kravet som varsel når varselet
 mangler. Forløp D i
-[modellforslaget](../forslag-maalmodell-2026-10-09.md#forløp-d-et-varsel-registrert-etter-et-senere-krav)'''
+[modellforslaget](../forslag-maalmodell-2026-10-09.md#forløp-d-et-varsel-registrert-etter-et-senere-krav). Presiserer [SK-12](#sk-12).'''
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
@@ -13982,8 +13989,9 @@ VS-U6: TEs varsel etter § 34.1.2 registreres som et eget varsel med dato, slik 
 etter § 33.4 og § 34.1.3. Forkastet: at byggherren vurderer rettidigheten av selve
 kravet'''
 vedtatt = "10.10, oppdragsgiver (#309)"
+forhold = [{ art = "utvider", vedtak = "sk-12" }]
 folge = '''
-Utvider SK-12 til § 34.1.2. Ikke bygget (#309)'''
+Utvider SK-12 til § 34.1.2. Ikke bygget (#309). Utvider [SK-12](#sk-12).'''
 
 [[gruppe.vedtak]]
 klasse = "vedtak"
@@ -19994,6 +20002,9 @@ forhold = [
     { art = "endrer", vedtak = "ov-u139" },
     { art = "endrer", vedtak = "vs-u88" },
     { art = "endrer", vedtak = "vs-u136" },
+    { art = "endrer", vedtak = "eo-u69" },
+    { art = "endrer", vedtak = "ov-u142" },
+    { art = "endrer", vedtak = "vs-u93" },
 ]
 folge = '''
 Teksten står under tabellen, i [Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen](#samlevedtak-dokumentene-og-varslene). «Vedtak 1» der er denne posten. **Reglene i postene OV-U150 og VS-U146 samler, gjelder ikke lenger ved siden av teksten.** Postene er samlet og ikke opphevet i registeret fordi koden, bevis-sakene og brukerforløpene viser til dem. Forholdet blir «opphever» når henvisningene er skrevet om (#3498), som bestilt for VS-U137 i #3294. Hva som endres i vedtakene som blir stående, står under «Endret innhold i vedtakene som blir stående» i samme tekst. **Uten noe å gjelde for** er punkt 4 i OV-U144 og punkt 1 i OV-U146, om en godtakelse eller et trekk som legges til, siste setning i OV-U132, det MM-U70 sier om et vederlagskrav som er lagt til, og merknaden i GR-U46 om en endringsordre registrert som svar. OV-U142 står og snevrer inn punkt 2 for en sak uten kode, for en sak kan fortsatt opprettes fra en topic (KT-U12 punkt 4). Kode som bygger på de gamle reglene, skrives om i #3498.'''
@@ -20085,6 +20096,7 @@ forhold = [
     { art = "endrer", vedtak = "vs-u88" },
     { art = "endrer", vedtak = "vs-u93" },
     { art = "endrer", vedtak = "vs-u95" },
+    { art = "endrer", vedtak = "sk-12" },
 ]
 folge = '''
 Teksten står under tabellen, i [Samlevedtakene for det partene har sagt utenfor løsningen, og for varslene og innsigelsen](#samlevedtak-dokumentene-og-varslene). «Vedtak 2» der er denne posten. **Reglene i postene OV-U150 og VS-U146 samler, gjelder ikke lenger ved siden av teksten.** Postene er samlet og ikke opphevet i registeret fordi koden, bevis-sakene og brukerforløpene viser til dem. Forholdet blir «opphever» når henvisningene er skrevet om (#3498), som bestilt for VS-U137 i #3294. «Endret innhold i vedtakene som blir stående» i samme tekst gjelder begge vedtakene. Svarene på spørsmål 53 a, 53 b og 55 er ført i KA-U94, KA-U95 og KA-U96, og fristen i EO-U77. **Satt inn etter godkjenningen:** setningen fra 52 A i punkt 15, og svaret på 57 (VS-U147) i «V4 og V3». Setningene fra 54 A er erstattet av tekst etter svaret på 56 a (VS-U148), som oppdragsgiver ikke har sett. **Flyttet, og ikke med i teksten oppdragsgiver godkjente:** M1–M5. **HF-U35 punkt 10 står:** Godtar totalentreprenøren innsigelsen etter punkt 32.2, og har byggherren godkjent forholdet for det tilfellet at den ikke fører fram, lukkes ikke saken, og den kan tas med i en endringsordre. Kravene i saken faller bort etter V1 og punkt 12. Lest ut av vedtakene, og ikke oppdragsgivers ord: Den subsidiære godkjenningen holder saken åpen etter OV-U147. Bygges i #3498.'''

@@ -34,7 +34,7 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-18 | Svart | Ja | – | Totalentreprenøren bytter varsel i et kort brev | Uendret. Svaret gjelder det gamle varselet og kan fortsatt godtas | 11 |
 | SU-19 | Svart | Ja | – | Byggherren sender et nytt svar uten innsigelsen | Innsigelsen er frafalt. Utfallet følger SU-03, SU-07, SU-10 eller SU-11 | 12 og 13 |
 | SU-20 | Hvilket som helst | Hvilken som helst | – | En e-post med et svar, en godtakelse eller et trekk legges til | Uendret | 1 |
-| SU-21 | Hvilket som helst | Hvilken som helst | – | Byggherren sender en endringsordre som omfatter saken | Saken er stengt. Kravet er gjort opp slik endringsordren sier. Sammenfallet endres ikke | 7, 12 og **EO-U49** |
+| SU-21 | Hvilket som helst | Hvilken som helst | – | Byggherren sender en endringsordre som omfatter saken | Saken er stengt. Kravet er gjort opp slik endringsordren sier. Sammenfallet endres ikke. Sier en endringsordre fra løsningen at byggherren er enig i forholdet, er sammenfallet ikke lenger betinget (SU-52). En endringsordre på papir er ikke et svar i saken | 7, 12 og **EO-U49 punkt 15 og 19** |
 | SU-22 | Godkjenner 100 | Ingen | Nei | Totalentreprenøren vil godta det i tillegg | Avvises, for det er alt sammenfall | **KA-U88 punkt 11** |
 | SU-23 | Det var sammenfall | – | – | Totalentreprenøren trekker hele kravet | Ikke noe krav | **KA-U51 punkt 3**, **OV-U144 punkt 3** |
 | SU-24 | Avslo fristkravet, og en forseringssak viser til avslaget | – | – | Totalentreprenøren trekker bare fristkravet | Ikke noe fristkrav. Forseringssaken viser at det er trukket, med datoen. Trekket av påberopelsen står i SU-42 | Svar 55 B, **KA-U96** |
@@ -70,7 +70,7 @@ Teksten sier ikke selv at sammenfallet er betinget. Radene er fylt fra vedtakene
 | ID | Forholdet | Sammenfall om vederlaget eller fristen | Utfallet | Kilden |
 | --- | --- | --- | --- | --- |
 | SU-51 | Ubesvart uten et frafall som står, avslått, eller godkjent med en innsigelse | Ja | Sammenfallet er betinget til forholdet er avklart | **KA-U88 punkt 12** |
-| SU-52 | Godkjent uten en innsigelse, eller frafalt | Ja | Sammenfallet er ikke lenger betinget | **KA-U88 punkt 12**, 19 |
+| SU-52 | Godkjent uten en innsigelse, også i en endringsordre fra løsningen (SU-21), eller frafalt | Ja | Sammenfallet er ikke lenger betinget | **KA-U88 punkt 12**, **EO-U49 punkt 15 og 19**, 19 |
 | SU-53 | Avslaget eller innsigelsen etter V1 er godtatt, eller påberopelsen er trukket | – | Kravet er falt bort | 12 og V1, **OV-U144 punkt 2** |
 | SU-54 | Avklart | Ja, om dager | Dagene vises. Fristen løsningen regner med, endres først når endringsordren er sendt | 7 |
 
