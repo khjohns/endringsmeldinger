@@ -1,6 +1,6 @@
 # Forløpene leserne svarer på
 
-Til utkast 15 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md). N1–N18 er nye. N19–N25 kommer fra [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807), og N13 b og F24 er presisert etter den første runden. F-forløpene er fra [utkast 14](../utkast-14/forloep.md), og ordlyden er tilpasset der regelen er en annen.
+Til utkast 15 i [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462), 25.12.2026. Leseren får bare teksten og denne fila. Svarene står i [fasit.md](fasit.md). N1–N18 er nye. N19–N25 kommer fra [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807), og N13 b og F24 er presisert etter den første runden. N26–N28 prøver rettelsene før den siste runden. F-forløpene er fra [utkast 14](../utkast-14/forloep.md), og ordlyden er tilpasset der regelen er en annen.
 
 TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. «Brev» er sendt fra løsningen. «Legger til» betyr at parten legger inn noe som er sendt eller sagt utenfor løsningen. Kontrakten er NS 8407 uten endringer, og BH er enig i forholdet, når det ikke står noe annet.
 
@@ -57,3 +57,9 @@ TE er totalentreprenøren og BH er byggherren. Beløpene er i tusen kroner. «Br
 - **N19. Svar på vederlag og frist i ett brev.** BH svarer 10.10 i ett brev: 300 av 500, og 8 av 10 dager. 20.10 sender de et nytt svar på fristen: 10 dager. a) Hva er svaret på vederlaget nå? b) Kan TE godta svaret på vederlaget uten å godta svaret på fristen?
 - **N20. To innsigelser i samme svar.** TE krever 14 dager. BH mener at både varselet (33.4) og dagene (33.6.1) kom for sent, og at de bare måtte forstå 6 dager. Hvor mange dager oppgir BH, og hva forutsetter hvert tall?
 - **N21. Kravposten bygger på noe annet.** P1 på 60 og P2 på 40 viser begge til varselet om stein (34.3.3). BH mener at varselet kom i tide, men at P2 egentlig gjelder vinterarbeid. Kan BH godta varselet for P1 og ikke for P2, og hva sier svaret om P2?
+
+## Lagt til før den siste runden
+
+- **N26. Et eldre svar.** BH avslår forholdet 5.10, og godkjenner 400 av kravet på 500 i det samme brevet. TE sender 8.10 en ny versjon av påberopelsen og et nytt krav på 450. BH har ikke svart på dem. a) Kan TE godta avslaget på forholdet? b) Kan TE godta de 400?
+- **N27. Feil dato på et dokument.** BH legger til en e-post fra TE og oppgir at den er fra 8.10. Den er egentlig fra 10.10. a) Ingen brev viser til den. Hvem retter datoen? b) TE har i stedet vist til den i et krav, som varselet fra 8.10. BH retter så datoen på dokumentet til 10.10. Hvilken dato har varselet i kravet nå, og hvem kan endre den?
+- **N28. Tre innsigelser.** Forholdet er svikt. TE krever P1 på 100, for nedsatt produktivitet og med justerte enhetspriser. BH mener at alle de tre varslene (34.1.2, 34.1.3 og 34.3.3) kom for sent. a) Hvilke beløp oppgir BH for P1, og hva forutsetter hvert av dem? b) P2 på 50 er regningsarbeid, og BHs eneste innsigelse mot P2 er at varselet etter 34.4 kom for sent. Oppgir BH ett eller to beløp for P2?

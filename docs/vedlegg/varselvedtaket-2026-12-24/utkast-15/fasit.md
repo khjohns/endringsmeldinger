@@ -59,6 +59,16 @@ Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://
 | N24 | Påberopelsen som brev. Den viser til e-posten som varselet, med datoen | Svar 44 A, L1, L5 |
 | N25 | TE, i et kort brev. Utfallet er uendret til BH svarer på nytt | Å7, MM-U63, L9 |
 
+## Lagt til før den siste runden
+
+Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067660859).
+
+| ID | Fasit | Kilde |
+| --- | --- | --- |
+| N26 | a) Ja. b) Nei, TE har sendt et nytt krav | KA-U92, S40, KA-U88 punkt 8 |
+| N27 | a) BH, som la den til. b) 8.10, til TE retter den i et kort brev | L9, OV-U17, MM-U63 |
+| N28 | a) Fire: hvis varselet etter 34.1.2 kom for sent (0), hvis bare 34.1.3 og eventuelt 34.3.3 gjorde det, hvis bare 34.3.3 gjorde det, og hvis ingen gjorde det. b) Ett. Innsigelsen etter 34.4 er en merknad | OV-U89 punkt 12, OV-U115 punkt 23, svar 24.12 om 34.4. Fasiten i a gjelder svar 45 A |
+
 ## Forløpene fra utkast 14 som ikke er med
 
 | Forløpene | Grunnen |
