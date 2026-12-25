@@ -7,9 +7,12 @@
 | | Tegn i alt | Punkter |
 | --- | --- | --- |
 | Utkast 14 | 17 994 | 25 og åtte rader |
-| Utkast 15 | 11 928 | 18 og åtte rader |
+| Utkast 15, `4f46830` | 11 928 | 18 og åtte rader |
+| Utkast 15, etter den siste runden | 14 009 | 18 og åtte rader |
 
-De fire vedtakene som erstattes, er om lag 165 000 tegn med tilleggene.
+Teksten er lengre enn målet på 12 000 tegn. Det som er lagt til, lukker steder der to lesninger ga ulikt utfall, eller er svarene 45 A, 46 A og 47 B.
+
+**Strøket i den siste runden:** retten til å svare bare på varselet etter at kravet er sendt (47 B), at et varsel fra før pålegget avvises (46 A), henvisningen til to andre vedtak for rekkefølgen, eksempelet i 11, og setninger som gjentok andre punkter i 3, 4, 6, 7, 10, 14, 15, 16 og 18, i V8 og over tabellen.
 
 ## Prøven
 
@@ -25,7 +28,7 @@ Forløpene og fasiten ble pushet før teksten ble prøvd (`0f1e685`), og de nye 
 Utkast 14 hadde 0–1 feil, 8–13 usikre av 59–73 forløp og 5–6 motstrider i de fulle rundene. Forløpene er ikke de samme, så tallene kan bare sammenlignes grovt. **Rettet:** Antallet forløp sto som 41 og 48. Telt i commitene er det 38 og 45.
 
 - **N13 b:** B og C svarte at totalentreprenøren ikke trenger å godta når byggherren frafaller innsigelsen. Punkt 12 sier det nå uttrykkelig.
-- Alle de usikre stedene hos C er rettet etterpå, i «Felles» og punkt 2, 7, 10, 12, 13, 15 og 17 og under tabellen. **De rettede setningene er ikke prøvd på en ny Claude-leser.**
+- Alle de usikre stedene hos C er rettet etterpå, i «Felles» og punkt 2, 7, 10, 12, 13, 15 og 17 og under tabellen. De er prøvd i runde 3.
 
 ### Svarene fra Codex, rettet mot fasiten
 
@@ -46,17 +49,50 @@ De fem motstridene er 12 mot 16, 15 mot 16, 15 mot V8, 11 mot 17 og 8 mot 9. All
 
 Svarene fra Codex står i [8067627016](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067627016) og [8067627216](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067627216).
 
-**Svakheten:** Den samme økta skrev forløpene, fasiten og teksten, og rettet svarene.
+## Den siste runden
+
+Tallene er delspørsmål. Alle leserne var nye og fikk bare teksten og forløpene. Fasiten ble pushet før svarene ble lest.
+
+| Runde | Leser | Forløp | Delspørsmål | Feil | Usikre | Mangler |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3, `197698b` | E (Claude) | Alle 50 | 129 | 0 | 0 | 0 |
+| 3 | F (Codex gpt-6.3-astra) | Alle 50 | 129 | 0 | 1 | 0 |
+| 3 | G (Claude) | C1–C10 | 31 | 1 | 16 | 2 |
+| 3 | H (Codex) | C1–C10 | 31 | 0 | 11 | 6 |
+| 4, `b369fc8` | I (Claude) | 23 berørte | 65 | 0 | 7 | 0 |
+| 4 | J (Codex) | 23 berørte | 65 | 0 | 5 | 2 |
+
+- **[De ti forløpene fra Codex](forloep-codex.md) fant det våre egne ikke fant.** Leserne var usikre på eller manglet over halvparten av svarene, mens de samme modellene nesten ikke var usikre på forløpene økta selv hadde skrevet.
+- **Feilen (C5 b)** var et hull: Byggherren kan svare for hver grunn når en kravpost har flere (VS-U134). Setningen hadde falt ut, og står nå i 15.
+- **Hintene til C1–C10:** Den første kommentaren fra verktøyøkta hadde med hva forløpene prøver. Skriptet kuttet den ved overskriften, og hintene ble lest etter at fasiten var pushet (`c29e694`).
+- **Etter runde 4** er sju steder rettet med noen få ord, i 7, 11, 12, 13 og 15 og i V4: godtakelse etter et bytte av varsel, et nytt svar etter en enighet, frafall for én kravpost, delene av beløpet, de neste innsigelsene, rettinger i en stengt sak, og hvilken forespørsel fristen regnes fra. **De er ikke prøvd på en ny leser.**
+- **Ikke rettet:** Om avsenderen på et varsel følger en rettet avsender på dokumentet (C10 d), og om e-posten vises ved det siste kravet når den gjaldt et eldre (C1 a). Begge gjelder visningen, og utfallet er det samme.
+- **Motstrider leserne pekte på, som andre vedtak løser:** beløpet når totalentreprenøren godtar et svar med en innsigelse (KA-U88 punkt 7), og hvilke utgifter som er påløpt (byggherren oppgir beløpet, og løsningen avgjør det ikke).
 
 ## Kontrollene
 
 | Kontrollen | Resultatet |
 | --- | --- |
-| Tabellen og punktene mot NS 8407 og konkurransegrunnlaget del II, og de 418 kontraktsradene | 2 feil og 8 hull. Rettet, unntatt spørsmål 46 og sideentreprenøren. 263 rader gjelder ikke temaet |
+| Tabellen og punktene mot NS 8407 og konkurransegrunnlaget del II, og de 418 kontraktsradene | 2 feil og 8 hull. Rettet. Spørsmål 46 er besvart, og et varsel fra en sideentreprenør kan byggherren gjøre innsigelse mot (14). 263 rader gjelder ikke temaet |
 | [De 442 normene](regellista.md) | 9 rader med 5 hull. Rettet |
 | [De andre vedtakene](endres.md) | 11 motsigelser. Ti er rettet eller ført, og én gjelder byggerekkefølgen |
 
 Bestemmelsene om varslene (punkt 5, 12.2.2 og 31.3–34.4) er også lest av økta som skrev teksten. Varselet etter 33.4 og 34.1.2 er nå varselet om at totalentreprenøren *vil kreve* fristforlengelse eller vederlagsjustering, og ikke «varselet om forholdet».
+
+## Den uavhengige kontrollen av `endres.md`
+
+To nye lesere uten øktas samtale har prøvd de fire vedtakene (62 rader) og de 88 tilleggene mot registeret. Alle punktene og tilleggene har en rad. 53 og 78 var uten anmerkning. **Ingenting i del 2 av lista ble opphevet ved et uhell.** 18 funn er prøvd mot registeret og rettet. De viktigste:
+
+| Funnet | Rettelsen |
+| --- | --- |
+| Et varsel sendt fra løsningen har datoen det ble sendt, og totalentreprenøren kunne oppgi en annen | 10 og 17 |
+| Kravposter fra et krav som er trukket eller falt bort, kan tas med igjen (VS-U137 punkt 22) | Må inn i OV-U115 punkt 21 |
+| Hvordan kunnskapsdatoen etter 34.1.3 endres (VS-U86 punkt 12b og 14) | 17, og må inn i MM-U59 punkt 12 |
+| MM-U67 skulle oppheves, og MM-U30, MM-U63 og VS-U95 endres | Rettet i tabellen |
+| En kravpost kan bygge på flere varsler (VS-U135) | 9 og 15 |
+| Byggherren tar ikke stilling til et varsel etter 34.1.2 ved en endring (OV-U15) | «V5» under tabellen |
+
+De 83 andre vedtakene i `endres.md` er ikke kontrollert på nytt, unntatt VS-U58, VS-U93 og de funnene viste til.
 
 ## Hva som er forenklet
 
@@ -72,21 +108,23 @@ Bestemmelsene om varslene (punkt 5, 12.2.2 og 31.3–34.4) er også lest av økt
 | Punkt | Lesningen |
 | --- | --- |
 | 3 | Endrer parten et standpunkt fra dokumentet, er det nytt i brevet. Forslaget i presiseringen av 38 A |
+| 9 | Et brev som varslet etter én bestemmelse, kan brukes etter en annen, også påberopelsen etter 32.2. Endrer VS-U93 punkt 2 |
 | 11 | Det korte brevet brukes også for å rette datoen på varselet |
 | 15 | Innsigelsen etter 34.1.2 gjelder kravpostene som bygger på varselet, og ikke alltid hele kravet. Følger av L5, men endrer OV-U89 punkt 11 og OV-U115 punkt 23 |
-| 16 | Etter en ny versjon kan byggherren igjen svare bare på varselet |
+| 13 | Datoen for en innsigelse fra en e-post eller et innlegg vises også når byggherren har svart uten den i mellomtiden, til et brev har sagt at den er frafalt |
+| 15 | Byggherren kan svare for hvert varsel når en kravpost bygger på flere etter samme bestemmelse, og delene legges sammen. VS-U134 sier det for 34.3.3. Her gjelder det alle (L6) |
 | V4 | Har byggherren bedt om dagene på e-post, sperrer ikke løsningen innsigelsen etter 33.6.1 |
 | V6 | Nye utgifter kan varsles for seg (svar 11 A, 25.12) |
 
 ## Usikkert
 
-- **Skjemaet for ny endringsordre er ikke bygget (OV-U127).** Til det er på plass, kan en endringsordre på papir bare ligge i saken som et dokument.
+- **Skjemaet for ny endringsordre er ikke bygget (OV-U127).** Orkestratoren har avklart at det må ta imot en endringsordre på papir før den første ekte saken (#3000). Til da er den et dokument.
 - **EO-U66, EO-U68 og EO-U70 oppheves av L1.** Krevde totalentreprenøren et fast beløp på e-post mot et fradrag, og godtar ikke skjemaet fast beløp, må beløpet skrives i begrunnelsen.
 - **33.6.2:** Et krav om dager på e-post stopper ikke forespørselen. Etter kontrakten kan byggherren bare be om dagene så lenge kravet ikke er fremmet. Partene må avklare det selv.
 - Mellomoppgaver og designrader som mangler et hjem, står nederst i [endringene](endres.md).
 
 ## Ikke kontrollert
 
-- Rettelsene etter kontrollene er ikke kontrollert på nytt mot normene og kontraktsradene.
-- Tabellen over de fire vedtakene og de 88 tilleggene er skrevet av økta og ikke kontrollert av en uavhengig leser.
+- Rettelsene i den siste runden er ikke kontrollert på nytt mot de 418 kontraktsradene. Radene de berører i de 442 normene, er rettet av økta.
+- Rettelsene i `endres.md` etter den uavhengige kontrollen er ikke kontrollert av en ny leser.
 - Koden er ikke lest.
