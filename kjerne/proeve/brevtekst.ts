@@ -208,6 +208,15 @@ function svardelen(s: Vederlagssvar, b: Innhold, saken: Saken, begr: Begrunnelse
   const k = saken.stilling.vederlag.krav!;
   const svaret = (p: Vederlagspost) => s.poster.find((x) => x.post === p.id)!;
   const forbehold = k.poster.some((p) => svaret(p).ledd);
+  // LV-U78: innsigelsen etter punkt 34.1.2 står foran postene når den gjelder alle.
+  const foerste = k.poster.map((p) => svaret(p).ledd?.[0].innsigelser);
+  const hele =
+    k.poster.length > 1 &&
+    foerste[0] &&
+    k.varsler?.find((v) => v.id === foerste[0]![0].varsel)?.hjemmel === '34.1.2' &&
+    foerste.every((f) => JSON.stringify(f) === JSON.stringify(foerste[0]))
+      ? foerste[0]
+      : null;
   return {
     punkt: 'vederlag',
     gjelder: s.id,
@@ -249,6 +258,9 @@ function svardelen(s: Vederlagssvar, b: Innhold, saken: Saken, begr: Begrunnelse
             }
           : {}),
       },
+      ...(hele
+        ? [felt(innsigelsen(hele, k, b, saken), 'Innsigelse mot hele kravet', 'punkt 34.1.2')]
+        : []),
       ...k.poster.map((p): Blankettrute => {
         const t = svaret(p);
         return {
@@ -262,13 +274,15 @@ function svardelen(s: Vederlagssvar, b: Innhold, saken: Saken, begr: Begrunnelse
               { ledetekst: ORD.kolonner.krevd, ...celle(beloepet(krevd(p))) },
             ],
             ruter: [
-              ...(t.ledd ?? []).map((l) =>
-                felt(
-                  innsigelsen(l.innsigelser, k, b, saken),
-                  'Innsigelse',
-                  `punkt ${(k.varsler ?? []).find((v) => v.id === l.innsigelser[0].varsel)!.hjemmel}`
-                )
-              ),
+              ...(t.ledd ?? [])
+                .slice(hele ? 1 : 0)
+                .map((l) =>
+                  felt(
+                    innsigelsen(l.innsigelser, k, b, saken),
+                    'Innsigelse',
+                    `punkt ${(k.varsler ?? []).find((v) => v.id === l.innsigelser[0].varsel)!.hjemmel}`
+                  )
+                ),
               ...(t.ledd ?? []).map(
                 (l, i): Blankettradrute => ({
                   art: 'tallrad',

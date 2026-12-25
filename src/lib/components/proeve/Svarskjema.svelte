@@ -201,6 +201,9 @@
           <h3>{NAVN[v.hjemmel]} <span class="merke">pkt.&nbsp;{v.hjemmel}</span></h3>
           {@render varselet(v, feil)}
         {/each}
+        {#if leddene(p).some(([h]) => TAPER_KRAVET.has(h))}
+          <p class="tapt">Fører innsigelsen etter punkt 34.1.2 frem, er beløpet 0 kr.</p>
+        {/if}
         {#each medBeloep(p) as h (h)}
           <Linjefelt
             id={noekkel(p, h)}
@@ -213,14 +216,13 @@
             feil={feil(noekkel(p, h))}
           />
         {/each}
-        {#if leddene(p).some(([h]) => TAPER_KRAVET.has(h))}
-          <p class="tapt">Fører innsigelsen etter punkt 34.1.2 frem, er beløpet 0 kr.</p>
-        {/if}
         <Linjefelt
           id={noekkel(p, 'ellers')}
-          etikett={leddene(p).length
-            ? 'Hvor mye godkjenner du hvis innsigelsen ikke fører frem?'
-            : 'Hvor mye godkjenner du?'}
+          etikett={leddene(p).length > 1
+            ? 'Hvor mye godkjenner du hvis ingen av innsigelsene fører frem?'
+            : leddene(p).length
+              ? 'Hvor mye godkjenner du hvis innsigelsen ikke fører frem?'
+              : 'Hvor mye godkjenner du?'}
           enhet="kr"
           bredde="tall"
           inputmode="decimal"
