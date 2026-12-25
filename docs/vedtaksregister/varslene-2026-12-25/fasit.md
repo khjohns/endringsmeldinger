@@ -130,7 +130,7 @@ Skrevet fra svarene i [8074296313](https://github.com/khjohns/endringsmeldinger/
 | N50 | a) Ja, for alle de 11. Løsningen hindrer det ikke, og viser når BH ba om dagene og når TE svarte. Partene avgjør om innsigelsen fører fram. b) De trenger ikke si hvilket varsel de 5 dagene bygde på da de ble krevd 1.3. c) Ja, når BH mener at svaret 15.3 kom for sent etter forespørselen | Svar 67 B, VS-U154, V4 |
 | N51 | a) Ja. b) 0 for betong og 80 for armering. c) Bare betong. Armeringen bygger på et annet varsel. d) Ja | Svar 61 A, OV-U152, punkt 9 og 15 |
 
-## Lagt til med svarene 62–70 og arbeidsvalgene oppdragsgiver har godkjent
+## Lagt til med svarene 62–73 og arbeidsvalgene oppdragsgiver har godkjent
 
 Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075202591) og arbeidsvalgene [V27 og V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), [V29 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8075138375) og [nr. 3–5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320). Fasiten om dagene i svaret på forespørselen er rettet etter [67 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075591437), også for F35, N41, N46, N47, N49, N50, C3 og C4. N47 følger også [68 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075676151). N23 d og N52 d følger [70 A og 69 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076098499). De er ikke prøvd på noen leser.
 
@@ -148,6 +148,9 @@ Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/is
 | N61 | a) Ikke noe for utgiftene som var påløpt, og 1 000 kr for resten. b) Nei, bare at prisene justeres slik de måtte forstå. De 1 000 kr står i begrunnelsen. c) I begrunnelsen | Svar [66 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075225619), VS-U153, svar 56 a B |
 | N62 | a) Ja. b) At BH ba om dagene 10.3, at TE svarte 15.3 med 10 dager, og hva punkt 33.6.2 fjerde ledd sier. Begge ser det. c) 4. d) Partene | Svar [67 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075591437), VS-U154, punkt 12 |
 | N63 | a) Nei. b) 0 for stein og 5 for vinterarbeid hvis innsigelsen fører fram, og ellers 6 og 5. c) 5. d) De sender et nytt krav | Svar [68 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075676151), VS-U155, punkt 12 og 15 |
+| N64 | a) Ja. Løsningen hindrer det ikke. b) 0 dager hvis innsigelsen fører fram, og ellers 14. BH sier hvilken forespørsel og hvilke dager innsigelsen gjelder. Løsningen viser begge at BH spurte om varselet 1.3, når TE mottok forespørselen, at TE ikke svarte, og at kravet bygger på varselet 3.3. c) 0 | Svar [71 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159), VS-U157, punkt 12 |
+| N65 | a) Ja. b) At BH avslår at enhetsprisene justeres, og at de bare justeres slik BH måtte forstå hvis avslaget ikke fører fram. Ikke noe beløp. c) At enhetsprisene ikke justeres. d) Nei. Partene avgjør det | Svar [72 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159), VS-U158, V7. c) er lest ut av svaret, og d) er et arbeidsvalg |
+| N66 | a) Nei. b) Laste opp et referat eller et notat | Svar [73 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159), OV-U153, punkt 2 |
 
 ## Forløpene fra utkast 14 som ikke er med
 

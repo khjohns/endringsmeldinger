@@ -121,10 +121,10 @@ belegg = [
   "OV-U115 punkt 8 og 23",
   "VS-U56",
   "KA-U64",
-  "svarene på 71–73 i #3462 (72 B)",
+  "VS-U158",
 ]
 utfall = "med videre"
-endring = "Innsigelsen etter punkt 34.3.3 kan gjelde bare noen av varslene kravposten bygger på. Er kravposten også særskilt, kommer V6 før V7, og fører begge fram, gjelder begge begrensningene (VS-U146 punkt 15, VS-U153). Avslår byggherren at enhetsprisene justeres, står avslaget foran innsigelsen etter punkt 34.3.3."
+endring = "Innsigelsen etter punkt 34.3.3 kan gjelde bare noen av varslene kravposten bygger på. Er kravposten også særskilt, kommer V6 før V7, og fører begge fram, gjelder begge begrensningene (VS-U146 punkt 15, VS-U153). Avslår byggherren at enhetsprisene justeres, står avslaget foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2. Svaret sier ikke hva som gjelder hvis verken avslaget eller innsigelsen fører fram (VS-U158)."
 dekning = "modellen"
 i_det_nye = "Innsigelse.plass og Oppgjoer.begrens, med bare for noen varsler."
 
@@ -191,10 +191,10 @@ sted = ["kjerne/spor/vederlag/frysing.ts:virkningerISvaretPaaVarselet"]
 belegg = [
   "VS-U146 punkt 15, punkt 16 og V7",
   "NS 8407 punkt 34.3.3",
-  "svarene på 71–73 i #3462 (72 B)",
+  "VS-U158",
 ]
 utfall = "med videre"
-endring = "Avslår byggherren at enhetsprisene justeres, står avslaget først, og innsigelsen gjelder bare dersom avslaget ikke fører fram."
+endring = "Avslår byggherren at enhetsprisene justeres, står avslaget først, og innsigelsen gjelder bare dersom avslaget ikke fører fram. Svaret sier ikke hva som gjelder hvis ingen av dem fører fram (VS-U158)."
 dekning = "mangler"
 i_det_nye = "Svar på varselet alene: Svaret på varselet har ikke noe om justeringen."
 tema = ["svaret, varslene og innsigelsene"]
