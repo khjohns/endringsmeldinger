@@ -1,0 +1,25 @@
+dokument 34490 [6, 40, 319, 3015, 31110] sammenlikninger 13981
+versjon 201823 [4, 30, 246, 2154, 19485, 179904] sammenlikninger 0
+delt 55195 [6, 47, 434, 4489, 50219] sammenlikninger 0
+to 32838 [3, 15, 83, 531, 3742, 28464] sammenlikninger 0
+begrenset 4329 [3, 15, 83, 529, 3699] sammenlikninger 0
+merknad 140 [2, 6, 24, 108] sammenlikninger 0
+bytte 16408 [3, 12, 59, 335, 2097, 13902] sammenlikninger 0
+frist 5382 [5, 21, 103, 640, 4613] sammenlikninger 58
+nyfrist 2450 [1, 4, 17, 78, 381, 1969] sammenlikninger 0
+sak 8532 [6, 30, 169, 1069, 7258] sammenlikninger 0
+felles 181693 [9, 87, 976, 12319, 168302] sammenlikninger 3733
+blandet 11299 [5, 26, 169, 1243, 9856] sammenlikninger 95
+554579 ikke-tomme forløp. 24.45 sekunder
+Ingen utslag for [2, 3, 6]
+1 papir -> dokument papir
+1 visning -> dokument a @s
+4 B erstattet -> dokument a =A @s mots
+4 B virksom -> dokument a @s mots
+4 T erstattet -> dokument a @k motk
+4 T trekk -> dokument a @t mott
+4 T virksom -> dokument @k motk
+5 senere dokument -> dokument a tA dag @l motl
+5 uten brev -> dokument a @k tA motk
+5 uten senere dato -> dokument a @k tA motk
+7 uten innsigelse -> bytte a @v bytt
