@@ -729,6 +729,11 @@ export const FORLOEP: Tilfelle[] = [
     bhSvarer('b2', 15, vederlagssvar('s1', 'k1', post('P1', [ingenJustering, hvis(forSent('v6'), justeres('v6', 'v7')), hvis(forSent('v7'), justeres('v7'))], IKKE_SAGT))),
     teGodtar('b3', 17, 's1', omKronene(girLedd('s1-P1-1', 'P1', justeres(), paaForm('enhetspriser'), 'v6', 'v7'))),
   ] },
+  // Bare varselet etter 34.1.3 kom for sent. Avslaget står likevel foran (V30).
+  { id: 'CF-21', hendelser: [
+    teKrever('b1', 10, vederlagskrav('k1', [varsel('v6', '34.1.3', henv('b1', 10), 'nedsatt produktivitet'), varsel('v7', '34.3.3', henv('b1', 10), 'stein')], [justert('P1', 440, ['v6', 'v7'], { saerskilt: 'produktivitet' })])),
+    bhSvarer('b2', 15, vederlagssvar('s1', 'k1', post('P1', [ingenJustering, hvis(forSent('v6'), justeres('v6'))], IKKE_SAGT))),
+  ] },
   // Innsigelsen mot varselet alene er frafalt for P2 når svaret på kravet bare har den for P1.
   { id: 'CF-3', hendelser: [
     sier('b1', 'TE', 1, { art: 'varsel', ...varsel('v1', '34.1.3', henv('b1', 1), 'nedsatt produktivitet') }),

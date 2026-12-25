@@ -2,25 +2,20 @@
 
 25.12.2026, til #3498. TE er totalentreprenøren, BH er byggherren. Funnene er [formatet](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077180988) og [byggemåten](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077158576), etter [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077191096).
 
-**Utfallene er avgjort, men ikke ført inn.** `proeven/formatet.ts`, kontrollen, forløpene, `formatet.md`, `byggestegene.md` og `kortversjon.md` er som før. Hvert funn er lest mot vedtakene, typene og kontrollen. Ingenting er kjørt for rettelsene. 71–73 er lest i #3515 (`da5c4ad`): VS-U157, VS-U158 og OV-U153.
+**Rettelsene er ført inn** i typene, kontrollen, forløpene og [formatet.md](formatet.md), og kjørt (se «Prøvd som typer» i formatet). 71–73 er lest i #3515 (`da5c4ad`): VS-U157, VS-U158 og OV-U153.
 
 «Rettes» er en endring i typen. «Kontroll» er en endring i `formatkontroll.ts`, uten et nytt felt. «Feil» er et funn som ikke stemmer.
 
-## Må avklares av orkestratoren
+## Når forespørselen er mottatt
 
-**Hvem oppgir når forespørselen etter 33.6.2 ble mottatt?** VS-U157 og OV-U151 krever at løsningen viser datoen den ble *mottatt*. LV-U86 sier at løsningen ikke avgjør når et brev er kommet fram. Ingen vedtak sier hvor datoen kommer fra.
-
-- **A (anbefalt):** TE kan oppgi den når de svarer eller krever dagene. Ellers viser løsningen bare når forespørselen ble *sendt*, og sier det.
-- **B:** Løsningen bruker kvitteringen fra Catenda. Mot: Den viser leveringen, ikke mottaket.
-
-Formen er den samme i begge: `mottatt?: { dato; kilde }`. Resten av formatet venter ikke på svaret. Svarregisteret er bare søkt etter ordet «mottatt», og det har ikke noe svar på dette.
+**Avgjort som [arbeidsvalg](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077280382):** Totalentreprenøren kan oppgi når de mottok forespørselen, når de svarer på den eller krever dagene. Ellers viser løsningen når den ble sendt, og sier at det er sendedatoen. VS-U157 krever at datoen vises, og LV-U86 sier at løsningen ikke avgjør når et brev er kommet fram. Feltet er `mottatt`.
 
 ## 1. Svaret med flere innsigelser
 
 | Funn | Utfall | Hva som gjøres |
 | --- | --- | --- |
 | 1.1 Godtakelsen mister innsigelsene | **Rettes** | `Postutfall.innsigelser` er alle innsigelsene i svaret på posten. `ledd` er ID-en til leddet som bestemmer beløpet. `virkningen()` leser i dag bare det første |
-| 1.2 Rekkefølgen for avslaget | **Rettes** | `REKKE`: 34.1.2, `ingen_justering`, 34.1.3, `annen_oppgjoersform`, 34.3.3 (VS-U158 b). `ikke_sagt` krever `ingen_justering` et sted foran og 34.3.3 sist. Nytt forløp: avslag, V6 og V7 samtidig. Godtas svaret, justeres ikke prisene |
+| 1.2 Rekkefølgen for avslaget | **Rettes** | `REKKE`: 34.1.2, `ingen_justering`, 34.1.3, `annen_oppgjoersform`, 34.3.3 (VS-U158 b). `ikke_sagt` krever `ingen_justering`, og en innsigelse etter 34.1.3 eller 34.3.3 bak den ([V30](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077492764)). Nytt forløp: avslag, V6 og V7 samtidig. Godtas svaret, justeres ikke prisene |
 | 1.3 Flere innsigelser etter samme bestemmelse | **Feil** om formen, **kontroll** | Leddet gjelder når alle innsigelsene i det fører fram. Andre kombinasjoner står i begrunnelsen (arbeidsvalget i VS-U146). Skriv det i typen. Hvert varsel står én gang i `deler` |
 | 1.4 To beløp samtidig | **Rettes** | `beloep` og `deler` utelukker hverandre med `never`. Det samme for `dager` |
 | 1.5 Begrensningen gjelder et annet varsel | **Kontroll** | `begrenset_av` har alle innsigelsene i leddet, og ellers bare innsigelser i leddene etter |
@@ -30,7 +25,7 @@ Formen er den samme i begge: `mottatt?: { dato; kilde }`. Resten av formatet ven
 
 | Funn | Utfall | Hva som gjøres |
 | --- | --- | --- |
-| 2.1 Mottatt | **Rettes** | `mottatt` ved siden av datoen brevet ble sendt. Se spørsmålet over |
+| 2.1 Mottatt | **Rettes** | `mottatt` ved siden av datoen brevet ble sendt |
 | 2.2 Svaret i en annen sak | **Kontroll** | `forespoerselenI()` leser alle sakene, ikke bare den varselet kom fra. N53 er ikke en ny form: TE har ikke sagt at kravet er svaret, og løsningen utleder det ikke |
 | 2.3 nr. 1 Varselet i stedet for forespørselen | **Kontroll** | Typen kan ikke se hvilken bestemmelse en ID gjelder. Kontrollen avviser det alt |
 | 2.3 nr. 2 Svaret bare på begrunnelsen | **Rettes** | `svar_paa_varsel` viser til `varsel` eller `foresporsel`, som innsigelsen (VS-U88 punkt 8) |
@@ -138,7 +133,7 @@ En `git revert` tar bare tilbake koden, ikke journalen, leveringsoppdragene elle
 
 ## Mot modellen
 
-- Modellen har avslaget foran 34.3.3 og en egen regel om 0 dager per frist. Plassen foran 34.1.3 må kontrolleres mot VS-U158 (b).
+- Avslaget på justeringen står likt i modellen og formatet, etter 34.1.2 og foran 34.1.3 og 34.3.3. Forskjellene som gjenstår, står i [formatet](formatet.md#kjernen-og-modellen).
 - Modellen henter datoen fra dokumentet, og formatet fryser den i henvisningen. Begge har én dato for varselet i saken etter 6.1.
 
 ## Ikke kontrollert

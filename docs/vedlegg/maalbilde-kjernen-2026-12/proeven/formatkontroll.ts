@@ -11,7 +11,7 @@ import { d } from './formatbyggere.ts';
 import { FORLOEP } from './formatforloepene.ts';
 import { GP, RS, SU, VF, type Rad } from './formatradene.ts';
 
-const GREN = 'da5c4ad'; // claude/vedtak-varslene-3462, #3515. Hent grenen først.
+const GREN = '189f72c'; // main, #3515
 const MAPPE = 'docs/vedtaksregister/varslene-2026-12-25';
 const les = (fil: string) => execFileSync('git', ['show', `${GREN}:${MAPPE}/${fil}`], { encoding: 'utf8' });
 const feil: string[] = [];
@@ -507,8 +507,12 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
       }
       if ('kravet_tapt' in g) nei(krevdTall(q) === null && plass[nr] === REKKE.indexOf('34.1.2'), `${svar}: bare 34.1.2 kan gi at et krav uten beløp er tapt`);
     }
-    const avslaar = plass.includes(REKKE.indexOf('ingen_justering'));
-    nei(('ikke_sagt' in x.ellers) === avslaar && (!avslaar || plass.at(-1) === REKKE.indexOf('34.3.3')), `${svar}: bare et avslag på justeringen med innsigelsen etter 34.3.3 kan la resten stå usagt`);
+    // Avslaget på justeringen står foran innsigelsen etter 34.1.3 eller 34.3.3, og da sier svaret ikke hva som gjelder ellers
+    // (VS-U158, og arbeidsvalget V30 når bare 34.1.3 kom for sent).
+    const avslaar = plass.indexOf(REKKE.indexOf('ingen_justering'));
+    const begrenser = innsigelsene(x).some((i) => ['34.1.3', '34.3.3'].includes(hjemmelen(i)));
+    nei(('ikke_sagt' in x.ellers) === avslaar >= 0 && (avslaar < 0 || begrenser), `${svar}: bare et avslag på justeringen med en innsigelse etter kan la resten stå usagt`);
+    nei(!begrenser || formen(q) !== 'enhetspriser, justert' || navnet(x.ellers) !== 'enhetspriser', `${svar}: avslaget på justeringen står etter innsigelsen`);
     if ('krever_tilbud' in x && x.krever_tilbud) { foerst(x.krever_tilbud, h); nei(navnet(x.ellers) !== formen(q), `${svar} krever et tilbud, men godkjenner formen i ${x.post}`); }
     const n = gg.map(tall).filter((t): t is number => t !== null);
     nei([...n, krevdTall(q) ?? Infinity].every((t, i, l) => i === 0 || l[i - 1]! <= t), `${svar}: et tall er bedre enn det neste eller kravet`);
@@ -527,8 +531,11 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>)
     nei(etter.every((i) => (i.dager_paa_varselet !== undefined) === maa), `${svar} sier ${maa ? 'ikke' : 'to steder'} hvilke dager innsigelsen etter 33.6.2 gjelder`);
     const sagt = etter.map((i) => i.dager_paa_varselet ?? 0);
     nei(sagt.every((t) => Number.isInteger(t) && t >= 0) && sagt.reduce((a, t) => a + t, 0) <= q.dager, `${svar}: innsigelsen etter 33.6.2 gjelder flere dager enn kravet`);
-    for (const l of x.ledd ?? []) if (l.innsigelser?.some((i) => i.foresporsel)) {
+    for (const [nr, l] of (x.ledd ?? []).entries()) if (l.innsigelser?.some((i) => i.foresporsel)) {
       const g = l.godkjenner as Svarverdi;
+      // Innsigelsen tar ikke dagene byggherren godkjenner for et annet varsel (VS-U149).
+      const dagene = (z: Svarverdi, v: ID) => ('deler' in z ? (z.deler as { varsel: ID; dager: number }[]).find((y) => y.varsel === v)?.dager ?? 0 : 0);
+      nei([...varslene].every((v) => spurtOm.includes(v) || dagene(g, v) >= dagene(gg[nr + 1]!, v)), `${svar}: innsigelsen etter 33.6.2 tar dager for et annet varsel`);
       nei(tall(g) === 0 || ('deler' in g && (g.deler as { varsel: ID; dager: number }[]).every((y) => !spurtOm.includes(y.varsel) || y.dager === 0)), `${svar}: dagene det ble spurt om, er ikke 0`);
     }
   }
@@ -613,6 +620,8 @@ const FEILENE: [string, string, unknown, string][] = [
   ['CF-1', '4.utsagn.0.utfall.poster.0.ledd', 's1-P1-2', 'utfallet i'],
   ['CF-2', '1.svar.0.poster.0.ledd.0.hvis', 'annen_oppgjoersform', 'feil rekkefølge'],
   ['CF-2', '1.svar.0.poster.0.ellers', { oppgjoersform: 'enhetspriser', justert: true }, 'kan la resten stå usagt'],
+  ['CF-2', '1.svar.0.poster.0.ledd.0', undefined, 'kan la resten stå usagt'],
+  ['RS-06', '1.svar.0.poster.0.ellers', { oppgjoersform: 'enhetspriser' }, 'står etter innsigelsen'],
   ['N63', '3.svar.0.poster.0.ellers.deler.1.varsel', 'v1', 'et varsel har to deler'],
   ['RS-17', '1.svar.0.poster.0.ledd.0.godkjenner.begrenset_av', ['v7b'], 'andre varsler enn innsigelsene'],
   ['RS-17', '1.svar.0.poster.0.ledd.0.godkjenner.begrenset_av', ['v7', 'v7b'], 'andre varsler enn innsigelsene'],
@@ -625,6 +634,7 @@ const FEILENE: [string, string, unknown, string][] = [
   ['CF-19', '4.svar.0.gjelder', 'k1', 'svarer på partens eget krav'],
   // Forespørselen
   ['RS-43', '3.svar.0.poster.0.ellers', { dager: 11 }, 'er ikke fordelt'],
+  ['RS-43', '3.svar.0.poster.0.ledd.0.godkjenner.deler.1.dager', 4, 'tar dager for et annet varsel'],
   ['RS-43', '3.svar.0.poster.0.ledd.0.godkjenner.deler.0.dager', 1, 'er ikke 0'],
   ['N62', '3.svar.0.poster.0.ledd.0.innsigelser.0.varsel', 'v2', 'viser ikke til forespørselen'],
   ['CF-5', '3.utsagn.1.mener', 'for_sent', 'viser ikke til forespørselen'],
@@ -673,7 +683,8 @@ for (const [id, sti, verdien, venter] of FEILENE) {
   const deler = sti.split('.');
   const siste = deler.pop()!;
   const maal = deler.reduce((o, n) => o[n] as Felt, kopi as unknown as Felt);
-  if (verdien === undefined) delete maal[siste];
+  if (verdien === undefined && Array.isArray(maal)) maal.splice(Number(siste), 1);
+  else if (verdien === undefined) delete maal[siste];
   else maal[siste] = verdien;
   const brudd = kontroller(id, kopi, f.andreSaker ?? {});
   sjekk(brudd.some((x) => x.includes(venter)), `${id}: «${sti}» skulle gitt «${venter}», og ga: ${brudd.join('; ') || 'ingenting'}`);
