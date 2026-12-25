@@ -40,6 +40,7 @@ Formatet og arbeidsregelen står i [README](README.md).
 | [BF-56](BF-56.json) Godkjenneren finner, leser og godkjenner et brev før det sendes | Saksbehandleren hos byggherren legger fram et brev og velger en godkjenner. Godkjenneren kjenner ikke saken og bruker løsningen sjelden. Godkjenneren finner brevet fra e-posten eller topplinja, leser det og brevene det bygger på, bekrefter fullmakten og sender brevet til totalentreprenøren. Flere brev kan godkjennes samlet, og et brev kan returneres til saksbehandleren. Totalentreprenøren velger selv for hvert brev om en annen skal godkjenne det. | planlagt | — | #3038, #818 | — | [BF-56.md](BF-56.md) |
 | [BF-57](BF-57.json) En avsluttet sak tas opp igjen | TE har godtatt avslaget på forholdet eller trukket saken. TE ser at saken er avsluttet og hvorfor, påberoper forholdet på nytt i samme sak, og ser hvilke krav som må sendes på nytt. Legger TE til en aksept i ettertid, ser TE hva som faller bort før den legges til. BH ser aksepten eller trekket med datoen ved det nye brevet og svarer på det. | planlagt | — | #3324, #3326 | — | [BF-57.md](BF-57.md) |
 | [BF-58](BF-58.json) En sak som har gått på e-post, legges inn i løsningen | TE og BH har skrevet om et forhold på e-post før saken opprettes i løsningen, og legger brevene til etterpå. Når BH legger til et svar, spør skjemaet om BH har sendt et annet svar før. BH legger da til svaret som ble sendt først, og får det godkjent før det neste. Begge parter ser etterpå det brevene sa, også når BH begynte med det nyeste. | planlagt | — | #3353, #3254, #818 | — | [BF-58.md](BF-58.md) |
+| [BF-59](BF-59.json) Send som brev eller lagre som dokumentasjon | En part legger til en e-post og velger om den skal sendes som brev eller lagres som dokumentasjon. Den andre parten ser hva som ikke er sendt som brev, og kan be om brevet i et innlegg. | planlagt | — | #3462 | — | [BF-59.md](BF-59.md) |
 
 ## Kildene
 
@@ -407,7 +408,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U90](../../plans/vedtak.md#ov-u90) | BF-52 te-skal-kreve-vederlaget | BF-37 te-skal-varsle | — |
 | [OV-U94](../../plans/vedtak.md#ov-u94) | — | — | BF-14 |
 | [OV-U95](../../plans/vedtak.md#ov-u95) | — | — | BF-14 |
-| [OV-U97](../../plans/vedtak.md#ov-u97) | BF-03 te-har-mottatt-svaret, BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | BF-03 te-har-mottatt-svaret, BF-51 sporene-er-tomme | BF-58 |
+| [OV-U97](../../plans/vedtak.md#ov-u97) | BF-03 te-har-mottatt-svaret, BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | BF-03 te-har-mottatt-svaret, BF-51 sporene-er-tomme | BF-58, BF-59 |
 | [OV-U98](../../plans/vedtak.md#ov-u98) | BF-49 bh-legger-til-fra-motparten, BF-49 te-har-lagt-til-varselet, BF-49 svaret-er-lagt-til, BF-49 kravet-retter-dokumentasjonen | BF-08 bh-har-mottatt-paaberopelsen, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 svaret-er-lagt-til | — |
 | [OV-U99](../../plans/vedtak.md#ov-u99) | BF-47 bh-skal-be-om-dagene, BF-51 sporene-er-tomme | BF-03 te-har-mottatt-svaret, BF-03 te-har-sendt-innlegg, BF-47 bh-skal-be-om-dagene, BF-49 bh-legger-til-fra-motparten, BF-49 te-har-lagt-til-varselet | — |
 | [OV-U101](../../plans/vedtak.md#ov-u101) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
@@ -423,7 +424,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U120](../../plans/vedtak.md#ov-u120) | BF-49 bh-har-svart-paa-kravet | BF-49 bh-svarer-etter-det-eldre-kravet, BF-49 bh-har-svart-paa-kravet | — |
 | [OV-U121](../../plans/vedtak.md#ov-u121) | — | BF-49 te-har-lagt-til-varselet | — |
 | [OV-U122](../../plans/vedtak.md#ov-u122) | — | BF-48 datoen-er-endret, BF-49 te-har-lagt-til-varselet | — |
-| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet, BF-51 sporene-er-tomme | BF-06, BF-58 |
+| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet, BF-51 sporene-er-tomme | BF-06, BF-58, BF-59 |
 | [OV-U124](../../plans/vedtak.md#ov-u124) | BF-49 endringsordren-er-lagt-til | BF-49 endringsordren-er-lagt-til | BF-06 |
 | [OV-U125](../../plans/vedtak.md#ov-u125) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
 | [OV-U126](../../plans/vedtak.md#ov-u126) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |

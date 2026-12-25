@@ -47,7 +47,7 @@
             "tilstand": "sendt"
           },
           {
-            "staar": "Kravet i brev 4 venter på svar."
+            "staar": "av det eldre kravet i brev 3."
           },
           {
             "klikk": "Se som totalentreprenøren",
@@ -126,7 +126,7 @@
             "tilstand": "lista-te"
           },
           {
-            "klikk": "Be om brev",
+            "klikk": "Be byggherren sende det som brev",
             "tilstand": "be-om-brev"
           },
           {
@@ -243,7 +243,7 @@
         "start": "krav-bh",
         "handlinger": [
           {
-            "klikk": "Be om brev",
+            "klikk": "Be totalentreprenøren sende kravet som brev",
             "tilstand": "krav-be"
           },
           {
@@ -290,7 +290,7 @@
     {
       "dato": "2026-12-25",
       "forhold": "#3462 (spørsmål 38)",
-      "hva": "Første utkast av bestillingen og skissen."
+      "hva": "Bestillingen og skissen, versjon 3 etter to runder med forprøve."
     }
   ]
 }

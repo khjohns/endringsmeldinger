@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brev eller dokumentasjon</title>
 <meta name="claude:search" content="Klikkbar skisse av hva som skjer når en part legger til en e-post i en sak. Leseren følger sju steg fra valget mellom brev og dokumentasjon til lista over det som ikke er sendt som brev, og bytter mellom det byggherren og totalentreprenøren ser. En tegning av flyten står først.">
-<!-- Skisse v1 for spørsmål 38 A i #3462. Bestillingen er docs/domenetabell/brukerforlop/BF-59.md.
+<!-- Skisse v3 for spørsmål 38 A i #3462. Bestillingen er docs/domenetabell/brukerforlop/BF-59.md.
      Ikke vedtatt. Hver tilstand er et anker. -->
 <style>
 /* Fargene og målene er de i src/lib/termino.css, så skissen kan åpnes alene. */
@@ -136,7 +136,7 @@ input[type=radio]:checked{border-color:var(--ink);background:radial-gradient(cir
 .dok{border-top:var(--rule)}
 .dok:last-child{border-bottom:var(--rule)}
 .dok .ikon{color:var(--ink-3);padding:4px 0 0 6px}
-.dok .viser{margin-top:4px;color:var(--ink-2)}
+.viser{margin-top:4px;color:var(--ink-2)}
 .dok.pekt{background:var(--surface-selected)}
 .sum{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:12px 0;border-top:var(--rule);flex-wrap:wrap}
 .sum:first-of-type{border-top:0}
@@ -243,11 +243,12 @@ const dok = ({ meta, tittel, tekst, viser = '', handling = '', pekt }) =>
   `<li class="dok${pekt ? ' pekt' : ''}"><span class="ikon">${ik('fil', 20)}</span><div><p class="meta">${meta}</p><h4>${tittel}</h4><p>${tekst}</p>${viser ? `<p class="viser">${viser}</p>` : ''}${handling}</div></li>`;
 const sum = (hvem, under, hva) => `<div class="sum"><b>${hvem}${under ? `<small>${under}</small>` : ''}</b><b${hva.includes('kr') || hva.includes('dager') ? '' : ' class="uten"'}>${hva}</b></div>`;
 
-const sporside = ({ kvittering = '', topp = '', fane = VED, brevene, dokumentene, summene, etter = '' }) => `
+const sporside = ({ kvittering = '', topp = '', fane = VED, brevene, dokumentene, summene, etter = '', varsler = fane === VED }) => `
   ${kvittering ? kvitt(kvittering) : ''}<h2>${fane}</h2>${topp}
-  <section class="seksjon"><div class="hode"><h3>Brevene</h3><span>Send innlegg</span></div><ol class="traad">${brevene.join('') || '<li class="dempet">Ingen brev er sendt.</li>'}</ol></section>
+  <section class="seksjon"><div class="hode"><h3>Brevene</h3><span>Send innlegg</span></div><ol class="traad">${brevene.join('') || '<li class="dempet">Ingen brev om fristforlengelsen er sendt.</li>'}</ol></section>
   ${dokumentene ? `<section class="seksjon" data-spor="U-3 · D-2"><div class="hode"><h3>Ikke sendt som brev</h3><span>Legg til korrespondanse</span></div>
-    <p class="hjelp">Begge parter ser dokumentene. De endrer ikke kravet og svaret i brevene.</p><ul class="dokumenter">${dokumentene.join('')}</ul></section>` : ''}
+    <p class="hjelp">Dokumentene er sendt utenfor saken, for eksempel på e-post. «Kravet og svaret» bygger bare på brevene i saken. Saken tar ikke stilling til hva dokumentene betyr mellom partene.</p><ul class="dokumenter">${dokumentene.join('')}</ul></section>` : ''}
+  ${varsler ? `<section class="seksjon" data-spor="U-10 · D-8"><h3>Varsler og datoer</h3><ul class="dokumenter">${D.varsel}</ul></section>` : ''}
   <section class="seksjon" data-spor="U-4 · D-3"><h3>Kravet og svaret</h3>${summene}${etter ? `<p class="fotnote">${etter}</p>` : ''}</section>`;
 
 const ark = ({ nr, sak = 12, fra, dato, tittel, deler, vedlegg = [], utkast }) => `
@@ -273,21 +274,21 @@ const B = {
   krav4: (o = {}) => brev({ hvem: 'TE', nr: 4, gjelder: 1, meta: '13. okt. 2026 · gjeldende krav', tittel: 'Oppdatert krav om vederlagsjustering', tekst: kr(550000), ...o }),
 };
 const D = {
-  svar: (o = {}) => dok({ meta: 'E-post fra byggherren · 12. okt. 2026', tittel: 'SV: Krav om vederlagsjustering', tekst: 'Svar på kravet om vederlagsjustering. Lagt til av byggherren 14. oktober 2026.', ...o }),
+  svar: (o = {}) => dok({ meta: 'E-post fra byggherren · 12. okt. 2026', tittel: 'SV: Krav om vederlagsjustering', tekst: 'Svar på kravet i brev 3. Lagt til av byggherren 14. oktober 2026.', ...o }),
   referat: dok({ meta: 'Møtereferat fra totalentreprenøren · 8. okt. 2026', tittel: 'Byggemøte 14', tekst: 'Annet. Lagt til av totalentreprenøren 9. oktober 2026.' }),
-  varsel: dok({ meta: 'E-post fra totalentreprenøren · 22. sep. 2026', tittel: 'Varsel om merkostnader, vannledningen', tekst: 'Varsel om vederlagsjustering. Lagt til av totalentreprenøren 5. oktober 2026.', viser: 'Kravet i brev 3 viser til varselet.' }),
+  varsel: dok({ meta: 'Totalentreprenøren · 22. sep. 2026', tittel: 'Varsel om merkostnader, vannledningen', tekst: 'Varsel om vederlagsjustering. Sendt på e-post. Kravet i brev 3 viser til varselet.' }),
 };
 const SUMMER = {
-  aapen: sum('Totalentreprenøren krever', 'Brev 4, 13. oktober 2026', kr(550000)) + sum('Byggherrens svar', '', 'Ikke sendt som brev'),
+  aapen: sum('Totalentreprenøren krever', 'Brev 4, 13. oktober 2026', kr(550000)) + sum('Byggherrens svar', 'På kravet i brev 4', 'Venter på svar'),
 };
-const HAR_SVAR = 'Byggherren har lagt til et svar under «Ikke sendt som brev».';
+const HAR_SVAR = 'Byggherren svarte på det eldre kravet i brev 3 på e-post. Svaret ligger under «Ikke sendt som brev».';
 
 /* ── Steg 1: valget ── */
 const dokfelt = (id, { filer, dato, hva }) => `
   <div class="felt"><span class="etikett">Dokumentet</span>${filer.map(fil).join('')}</div>
   <div class="felt"><label for="${id}-dato">Datoen det ble sendt</label><input class="inn dato" id="${id}-dato" value="${dato}"></div>
   <div class="felt"><label for="${id}-hva">Hva er det?</label><select class="inn" id="${id}-hva">${hva.map((h) => `<option>${h}</option>`).join('')}</select></div>`;
-const SVARFELT = { filer: ['SV Krav om vederlagsjustering.eml', VEDLAGT], dato: '12.10.2026', hva: ['Svar på kravet om vederlagsjustering', 'Annet'] };
+const SVARFELT = { filer: ['SV Krav om vederlagsjustering.eml', VEDLAGT], dato: '12.10.2026', hva: ['Svar på kravet i brev 3, 5. oktober 2026', 'Svar på kravet i brev 4, 13. oktober 2026', 'Annet'] };
 const valget = (id, { spm, hjelp, brevet, dokumentet, valgt, foreslaatt, kort }) => {
   const en = (v, { tittel, pkt }) => `<label><input type="radio" name="${id}-valg" data-valg="${v}"${valgt === v ? ' checked' : ''}><span><span class="tittel">${tittel}${foreslaatt === v ? '<span class="foreslaatt">Foreslått</span>' : ''}</span>${Array.isArray(pkt) ? punkter(pkt) : `<span class="under">${pkt}</span>`}</span></label>`;
   return `<fieldset class="felt" data-spor="U-1 · U-2 · D-1"><legend>${spm}</legend><p class="hjelp">${hjelp}</p><div class="linjer${kort ? ' to-kort' : ''}">${en('brev', brevet)}${en('dok', dokumentet)}</div><p class="feil" data-feil hidden>Velg brev eller dokumentasjon.</p></fieldset>`;
@@ -298,24 +299,24 @@ const LEGGTIL = '<h2>Legg til korrespondanse</h2>';
 
 const leggInnA = (id) => ramme('BH', flate(`${LEGGTIL}${dokfelt(id, SVARFELT)}
   ${valget(id, {
-    spm: 'Skal svaret sendes som brev?', hjelp: 'Totalentreprenøren har alt fått e-posten. Valget avgjør hva saken viser.', kort: 1,
-    brevet: { tittel: 'Send som brev', pkt: ['Du lager et brev som viser til e-posten. E-posten følger med som vedlegg.', 'Saken viser brevet som byggherrens svar.', 'Totalentreprenøren kan godta svaret i saken.'] },
-    dokumentet: { tittel: 'Lagre som dokumentasjon', pkt: ['E-posten ligger i saken. Totalentreprenøren kan lese den.', 'Saken viser at svaret ikke er sendt som brev.', 'Totalentreprenøren kan ikke godta svaret i saken før du sender det som brev.'] },
+    spm: 'Skal svaret sendes som brev?', hjelp: 'Totalentreprenøren har alt fått e-posten. Valget gjelder bare hvordan svaret vises i saken.', kort: 1,
+    brevet: { tittel: 'Send som brev', pkt: ['Du lager et nytt brev i saken med dagens dato. E-posten følger med, og datoen på den står i brevet.', 'Saken viser brevet som byggherrens svar.', 'Totalentreprenøren kan godta svaret i saken.'] },
+    dokumentet: { tittel: 'Lagre som dokumentasjon', pkt: ['Begge parter ser e-posten i saken, med merknaden «Ikke sendt som brev».', 'Saken viser ikke beløpet som byggherrens svar.', 'Totalentreprenøren kan godta svaret i saken først når du har sendt det som brev. Det kan du gjøre senere.'] },
   })}`, `${videre('brevet', 'lista')}<div style="height:20px"></div>${svarEpost}`, 'Utkastet og e-posten'));
 const leggInnB = (id) => ramme('BH', flate(`${LEGGTIL}${dokfelt(id, SVARFELT)}
   ${valget(id, {
     spm: 'Skal totalentreprenøren kunne godta svaret i saken?', hjelp: 'Totalentreprenøren har alt fått e-posten.',
-    brevet: { tittel: 'Ja, send svaret som brev', pkt: 'Brevet viser til e-posten.' },
-    dokumentet: { tittel: 'Nei, bare lagre e-posten', pkt: 'Du kan sende svaret som brev senere.' },
+    brevet: { tittel: 'Ja, send svaret som brev', pkt: 'Du lager et nytt brev med dagens dato. Det viser til e-posten.' },
+    dokumentet: { tittel: 'Nei, legg bare e-posten i saken', pkt: 'Totalentreprenøren ser den. Du kan sende svaret som brev senere.' },
   })}`, `
   <section class="etterpaa" aria-live="polite"><h3>Slik blir saken</h3>
     <p class="dempet" data-ingen>Velg et svar for å se hva begge parter ser etterpå.</p>
-    <div data-naar="brev" hidden><ol class="traad">${brev({ hvem: 'BH', nr: 5, gjelder: 1, meta: '14. okt. 2026 · gjeldende svar', tittel: 'Svar på kravet om vederlagsjustering', tekst: `Viser til e-posten av 12. oktober 2026.` })}</ol>${sum('Byggherrens svar', 'Brev 5', kr(400000))}</div>
-    <div data-naar="dok" hidden><ul class="dokumenter">${dok({ meta: 'E-post fra byggherren · 12. okt. 2026', tittel: 'SV: Krav om vederlagsjustering', tekst: 'Ikke sendt som brev' })}</ul>${sum('Byggherrens svar', '', 'Ikke sendt som brev')}</div>
+    <div data-naar="brev" hidden><ol class="traad">${brev({ hvem: 'BH', nr: 5, gjelder: 1, meta: '14. okt. 2026 · gjeldende svar', tittel: 'Svar på kravet om vederlagsjustering', tekst: `Svar på kravet i brev 3. Viser til e-posten av 12. oktober 2026.` })}</ol><p class="fotnote">Totalentreprenøren ser det samme, og kan godta svaret.</p></div>
+    <div data-naar="dok" hidden><ul class="dokumenter">${dok({ meta: 'E-post fra byggherren · 12. okt. 2026', tittel: 'SV: Krav om vederlagsjustering', tekst: 'Svar på kravet i brev 3. Ikke sendt som brev.' })}</ul><p class="fotnote">Totalentreprenøren ser det samme.</p></div>
   </section>${videre('brevet', 'lista')}`, 'Slik blir saken'));
 const foerTE = () => ramme('TE', flate(sporside({
   brevene: [B.krav4({ meta: '13. okt. 2026 · gjeldende krav, venter på svar' }), B.krav3()],
-  dokumentene: [D.referat, D.varsel],
+  dokumentene: [D.referat],
   summene: sum('Totalentreprenøren krever', 'Brev 4, 13. oktober 2026', kr(550000)) + sum('Byggherrens svar', 'På kravet i brev 4', 'Venter på svar') }),
   kravbrev4(), 'Brev 4'));
 const kravbrev4 = () => ark({ nr: 4, fra: 'TE', dato: '13. oktober 2026', tittel: 'Oppdatert krav om vederlagsjustering i sak KOE-12', deler: [['Vederlagsjustering', `<p>Totalentreprenøren krever <b>${kr(550000)}</b>.</p><p>Kravet er økt med ${kr(50000)} siden brev 3 av 5. oktober 2026.</p>`]] });
@@ -325,33 +326,33 @@ const BELOEP = '<b data-beloep>' + kr(400000) + '</b>';
 const svarbrev = (utkast) => ark({ nr: 5, fra: 'BH', dato: '14. oktober 2026', utkast, tittel: 'Svar på krav om vederlagsjustering i sak KOE-12', vedlegg: ['Byggherrens e-post av 12. oktober 2026', 'Byggherrens brev av 12. oktober 2026, som fulgte e-posten'],
   deler: [['Kravet', `<p data-naar="3">Byggherren svarer på kravet i brev 3 av 5. oktober 2026. Brevet svarer ikke på kravet i brev 4 av 13. oktober 2026.</p>${utkast ? '<p data-naar="4" hidden>Byggherren svarer på kravet i brev 4 av 13. oktober 2026.</p>' : ''}`],
     [VED, `<p>Byggherren godkjenner ${BELOEP} av de krevde <span data-naar="3">${kr(500000)}</span>${utkast ? `<span data-naar="4" hidden>${kr(550000)}</span>` : ''}.</p><p>Byggherren viser til e-posten av 12. oktober 2026, som er vedlagt.</p>`]] });
-const brevet = (id) => ramme('BH', flate(`<h2>Svar på krav om vederlagsjustering</h2><p class="ingress">Du svarer med det som sto i e-posten av 12. oktober 2026.</p>
+const brevet = (id) => ramme('BH', flate(`<h2>Svar på krav om vederlagsjustering</h2><p class="ingress">Skriv svaret slik det sto i e-posten av 12. oktober 2026.</p>
   <fieldset class="felt" data-spor="U-5 · D-4"><legend>Hvilket krav svarer du på?</legend><p class="hjelp">Totalentreprenøren sendte et nytt krav dagen etter e-posten.</p><div class="linjer">
     <label><input type="radio" name="${id}-krav" data-valg="3" checked><span><span class="tittel">Kravet i brev 3 på ${kr(500000)}</span><span class="under">Sendt 5. oktober 2026, før e-posten</span></span></label>
     <label><input type="radio" name="${id}-krav" data-valg="4"><span><span class="tittel">Kravet i brev 4 på ${kr(550000)}</span><span class="under">Sendt 13. oktober 2026, etter e-posten</span></span></label></div></fieldset>
   <div class="felt"><label for="${id}-kr">Hvor mye godkjenner du?</label><div class="tall"><input class="inn" id="${id}-kr" inputmode="numeric" value="400${NB}000" data-beloepsfelt><span>kr</span></div></div>
   <div class="felt"><span class="etikett">Vedlegg</span>${fil('SV Krav om vederlagsjustering.eml')}${fil(VEDLAGT)}</div>
-  ${naar(['Brevet får datoen 14. oktober 2026. Datoen på e-posten står i brevet.', 'Saken viser det som byggherrens svar på kravet i brev 3. Totalentreprenøren kan godta det.', 'Kravet i brev 4 på ' + kr(550000) + ' venter fortsatt på svar.'], ' data-naar="3" data-spor="U-6 · D-1"')}
-  ${naar(['Brevet får datoen 14. oktober 2026. Datoen på e-posten står i brevet.', 'Saken viser det som byggherrens svar på kravet i brev 4. Totalentreprenøren kan godta det.', 'E-posten ble sendt før kravet i brev 4. Kontroller at svaret passer til det nye kravet.'], ' data-naar="4" hidden')}
+  ${naar(['Brevet får datoen 14. oktober 2026 og viser til e-posten av 12. oktober 2026. Saken tar ikke stilling til hvilken av datoene som gjelder mellom partene.', 'Saken viser det som byggherrens svar på kravet i brev 3. Totalentreprenøren kan godta det.', 'Kravet i brev 4 på ' + kr(550000) + ' venter fortsatt på svar.'], ' data-naar="3" data-spor="U-6 · D-1"')}
+  ${naar(['Brevet får datoen 14. oktober 2026 og viser til e-posten av 12. oktober 2026. Saken tar ikke stilling til hvilken av datoene som gjelder mellom partene.', 'Saken viser det som byggherrens svar på kravet i brev 4. Totalentreprenøren kan godta det.', 'E-posten ble sendt før kravet i brev 4. Kontroller at svaret passer til det nye kravet.'], ' data-naar="4" hidden')}
   ${knapper(knapp('Send til totalentreprenøren', 'sendt', ' data-naar="3"'), knapp('Send til totalentreprenøren', 'sendt-ny', ' data-naar="4" hidden'), lenke('Tilbake', 'legg-inn'))}`, svarbrev(1), 'Brevet'));
 const sendtSide = (part, ny) => {
   const te = part === 'TE';
   return ramme(part, flate(sporside({
     kvittering: te ? '' : 'Brev 5 er sendt til totalentreprenøren.',
     brevene: [
-      brev({ hvem: 'BH', nr: 5, gjelder: 1, meta: `14. okt. 2026 · gjeldende svar, på brev ${ny ? 4 : 3}${te ? ' · <strong>ulest</strong>' : ''}`, tittel: 'Svar på kravet om vederlagsjustering', tekst: `Godkjenner ${kr(400000)}. Viser til e-post av 12. oktober 2026.`, handling: te ? knapper(sek('Godta svaret', 'sendt-te')) .replace(/<a class="knapp sek" href="#sendt-te">(.*?)<\/a>/, '<span class="knapp sek">$1</span>') : '' }),
+      brev({ hvem: 'BH', nr: 5, gjelder: 1, meta: `14. okt. 2026 · ${ny ? 'gjeldende svar, på brev 4' : 'svar på brev 3'}${te ? ' · <strong>ulest</strong>' : ''}`, tittel: 'Svar på kravet om vederlagsjustering', tekst: `Godkjenner ${kr(400000)} av ${kr(ny ? 550000 : 500000)}. Viser til e-post av 12. oktober 2026.`, handling: te ? knapper(sek('Godta svaret', 'sendt-te')) .replace(/<a class="knapp sek" href="#sendt-te">(.*?)<\/a>/, '<span class="knapp sek">$1</span>') + (ny ? '' : '<p class="viser">Kravet i brev 4 står i saken selv om du godtar svaret.</p>') : '' }),
       B.krav4({ meta: `13. okt. 2026 · gjeldende krav, ${ny ? 'besvart i brev 5' : 'venter på svar'}`, handling: !te && !ny ? '<div class="knapper"><span class="knapp sek">Svar på kravet</span></div>' : '' }),
       B.krav3(ny ? {} : { meta: '5. okt. 2026 · besvart i brev 5' })],
-    dokumentene: [D.referat, D.varsel],
-    summene: sum('Totalentreprenøren krever', 'Brev 4, 13. oktober 2026', kr(550000)) + sum('Byggherren godkjenner', ny ? 'Brev 5, svar på kravet i brev 4' : 'Brev 5, svar på kravet i brev 3', kr(400000)),
-    etter: ny ? '' : 'Kravet i brev 4 venter på svar.' }), svarbrev(0), 'Brev 5'));
+    dokumentene: [D.referat],
+    summene: sum('Totalentreprenøren krever', 'Brev 4, 13. oktober 2026', kr(550000)) + (ny ? sum('Byggherren godkjenner', 'Brev 5, 14. oktober 2026', kr(400000)) : sum('Byggherrens svar', 'På kravet i brev 4', 'Venter på svar')),
+    etter: ny ? '' : `I brev 5 godkjente byggherren ${kr(400000)} av det eldre kravet i brev 3.` }), svarbrev(0), 'Brev 5'));
 };
 
 /* ── Steg 3: lista ── */
 const lista = (part) => ramme(part, flate(sporside({
   kvittering: part === 'BH' ? 'E-posten er lagret som dokumentasjon. Totalentreprenøren kan lese den i saken.' : '',
-  brevene: [B.krav4({ meta: '13. okt. 2026 · gjeldende krav, svar ikke sendt som brev' }), B.krav3()],
-  dokumentene: [D.svar({ pekt: 1, handling: knapper(part === 'BH' ? sek('Send som brev', 'brevet') : sek('Be om brev', 'be-om-brev')) }), D.referat, D.varsel],
+  brevene: [B.krav4({ meta: '13. okt. 2026 · gjeldende krav, venter på svar', handling: part === 'BH' ? '<div class="knapper"><span class="knapp sek">Svar på kravet</span></div>' : '' }), B.krav3({ meta: '5. okt. 2026 · svar på e-post 12. okt., ikke sendt som brev' })],
+  dokumentene: [D.svar({ pekt: 1, handling: knapper(part === 'BH' ? sek('Send som brev', 'brevet') : sek('Be byggherren sende det som brev', 'be-om-brev')) }), D.referat],
   summene: SUMMER.aapen, etter: HAR_SVAR }), svarEpost, 'E-posten'));
 
 /* ── Steg 4: be om brevet ── */
@@ -362,76 +363,76 @@ const innlegg = (id, part, { sak = 12, fane = VED, ingress, viser, tittel, tekst
   <div data-spor="${spor}">${naar(naarL)}</div>${knapper(knapp(`Send til ${PART[part === 'TE' ? 'BH' : 'TE']}`, til), lenke('Avbryt', tilbake))}`, side, 'Dokumentet innlegget viser til'), sak, fane);
 const beOmBrev = (id) => innlegg(id, 'TE', { ingress: 'Teksten er et forslag. Du kan endre den.', viser: 'E-post fra byggherren, 12. oktober 2026', tittel: 'Svaret i e-posten av 12. oktober 2026',
   tekst: 'Totalentreprenøren ber byggherren sende svaret i e-posten av 12. oktober 2026 som brev.',
-  naarL: ['Byggherren ser innlegget i saken, ved e-posten.', 'Byggherren velger selv om svaret skal sendes som brev. Innlegget setter ingen frist.', 'Kravet i brev 4 står som før.'], til: 'bedt-te', tilbake: 'lista-te', side: svarEpost });
+  naarL: ['Byggherren ser innlegget i saken, ved e-posten.', 'Byggherren velger selv om svaret skal sendes som brev. Innlegget setter ingen frist.', 'Kravet i brev 4 på ' + kr(550000) + ' venter fortsatt på svar.'], til: 'bedt-te', tilbake: 'lista-te', side: svarEpost });
 const INNLEGG5 = (ulest) => brev({ hvem: 'TE', nr: 5, meta: `15. okt. 2026 · innlegg, viser til e-post av 12. okt.${ulest ? ' · <strong>ulest</strong>' : ''}`, tittel: 'Svaret i e-posten av 12. oktober 2026', tekst: ulest || ulest === 0 ? 'Totalentreprenøren ber byggherren sende svaret i e-posten av 12. oktober 2026 som brev.' : '' });
 const VISER5 = 'Totalentreprenøren viser til e-posten i brev 5, 15. oktober 2026.';
 const bedt = (part, senere) => ramme(part, flate(sporside({
   kvittering: part === 'TE' && !senere ? 'Innlegget er sendt til byggherren.' : '',
-  brevene: [INNLEGG5(part === 'BH' && !senere ? 1 : 0), B.krav4({ meta: '13. okt. 2026 · gjeldende krav, svar ikke sendt som brev', handling: '<div class="knapper"><span class="knapp sek">' + (part === 'BH' ? 'Svar på kravet' : 'Oppdater kravet') + '</span></div>' }), B.krav3()],
-  dokumentene: [D.svar({ pekt: 1, viser: VISER5, handling: part === 'BH' ? knapper(sek('Send som brev', 'brevet')) : '' }), D.referat, D.varsel],
+  brevene: [INNLEGG5(part === 'BH' && !senere ? 1 : 0), B.krav4({ meta: '13. okt. 2026 · gjeldende krav, venter på svar', handling: '<div class="knapper"><span class="knapp sek">' + (part === 'BH' ? 'Svar på kravet' : 'Oppdater kravet') + '</span></div>' }), B.krav3({ meta: '5. okt. 2026 · svar på e-post 12. okt., ikke sendt som brev' })],
+  dokumentene: [D.svar({ pekt: 1, viser: VISER5, handling: part === 'BH' ? knapper(sek('Send som brev', 'brevet')) : '' }), D.referat],
   summene: SUMMER.aapen, etter: HAR_SVAR }), svarEpost, 'E-posten'));
 
 /* ── Steg 5: e-posten er eldre enn et brev ── */
 const brev4svar = (o = {}) => brev({ hvem: 'BH', nr: 4, gjelder: 1, meta: '13. okt. 2026 · gjeldende svar, på brev 3', tittel: 'Svar på kravet om vederlagsjustering', tekst: `Godkjenner ${kr(300000)}`, ...o });
-const eldre = (id) => ramme('BH', flate(`${LEGGTIL}${dokfelt(id, SVARFELT)}
+const eldre = (id) => ramme('BH', flate(`${LEGGTIL}${dokfelt(id, { ...SVARFELT, hva: ['Svar på kravet i brev 3, 5. oktober 2026', 'Annet'] })}
   <div class="melding" data-spor="U-8 · D-6"><b>Byggherren har svart senere, i brev 4</b><p>E-posten ble sendt 12. oktober 2026. Brev 4 ble sendt 13. oktober 2026 og godkjenner ${kr(300000)}.</p></div>
   ${valget(id, {
-    spm: 'Skal svaret i e-posten sendes som brev?', hjelp: 'Totalentreprenøren har alt fått e-posten. Valget avgjør hva saken viser.', valgt: 'dok', foreslaatt: 'dok', kort: 1,
-    brevet: { tittel: 'Send som brev', pkt: ['Svaret i e-posten blir byggherrens siste svar i saken.', `Svaret på ${kr(300000)} i brev 4 er da ikke lenger det siste.`] },
-    dokumentet: { tittel: 'Lagre som dokumentasjon', pkt: ['E-posten ligger i saken. Totalentreprenøren kan lese den.', `Brev 4 på ${kr(300000)} er fortsatt byggherrens siste svar.`] },
+    spm: 'Skal svaret i e-posten sendes som brev?', hjelp: 'Totalentreprenøren har alt fått e-posten. Valget gjelder bare hvordan svaret vises i saken.', valgt: 'dok', foreslaatt: 'dok', kort: 1,
+    brevet: { tittel: 'Send som brev', pkt: ['Brevet blir byggherrens siste svar i saken, selv om e-posten er eldre.', `Svaret på ${kr(300000)} i brev 4 er da ikke lenger det siste.`] },
+    dokumentet: { tittel: 'Lagre som dokumentasjon', pkt: ['Begge parter ser e-posten i saken, med merknaden «Ikke sendt som brev».', `Brev 4 på ${kr(300000)} er fortsatt byggherrens siste svar.`] },
   })}`, `${videre('eldre-brevet', 'eldre-lista', 'dok')}<div style="height:20px"></div>${svarEpost}`, 'Utkastet og e-posten'));
 const eldreSvarbrev = () => ark({ nr: 5, fra: 'BH', dato: '14. oktober 2026', utkast: 1, tittel: 'Nytt svar på krav om vederlagsjustering i sak KOE-12', vedlegg: ['Byggherrens e-post av 12. oktober 2026', 'Byggherrens brev av 12. oktober 2026, som fulgte e-posten'],
   deler: [['Kravet', '<p>Byggherren svarer på nytt på kravet i brev 3 av 5. oktober 2026.</p>'], [VED, `<p>Byggherren godkjenner ${BELOEP} av de krevde ${kr(500000)}. I brev 4 av 13. oktober 2026 godkjente byggherren ${kr(300000)}.</p><p>Byggherren viser til e-posten av 12. oktober 2026, som er vedlagt.</p>`]] });
-const eldreBrevet = (id) => ramme('BH', flate(`<h2>Nytt svar på krav om vederlagsjustering</h2><p class="ingress">Du svarer med det som sto i e-posten av 12. oktober 2026.</p>
+const eldreBrevet = (id) => ramme('BH', flate(`<h2>Nytt svar på krav om vederlagsjustering</h2><p class="ingress">Skriv svaret slik det sto i e-posten av 12. oktober 2026.</p>
   <div class="felt"><label for="${id}-kr">Hvor mye godkjenner du?</label><div class="tall"><input class="inn" id="${id}-kr" inputmode="numeric" value="400${NB}000" data-beloepsfelt><span>kr</span></div></div>
   <section class="seksjon" data-spor="U-8 · D-6"><h3>Byggherrens siste svar</h3>${sum('Nå', 'Brev 4, 13. oktober 2026', kr(300000))}${sum('Når du sender', 'Brev 5, 14. oktober 2026', kr(400000)).replace('<b>400', '<b data-beloep>400')}</section>
-  ${naar([`Totalentreprenøren kan godta ${kr(400000)}, og ikke lenger ${kr(300000)}.`, 'Brevet får datoen 14. oktober 2026. Datoen på e-posten står i brevet.'])}
+  ${naar([`Totalentreprenøren kan godta ${kr(400000)}, og ikke lenger ${kr(300000)}.`, 'Brevet får datoen 14. oktober 2026 og viser til e-posten av 12. oktober 2026. Saken tar ikke stilling til hvilken av datoene som gjelder mellom partene.'])}
   ${knapper(knapp('Send til totalentreprenøren', 'eldre-sendt'), lenke('Tilbake', 'eldre'))}`, eldreSvarbrev(), 'Brevet'));
 const eldreSide = (part, sendt) => ramme(part, flate(sporside({
   kvittering: part === 'TE' ? '' : sendt ? 'Brev 5 er sendt til totalentreprenøren.' : 'E-posten er lagret som dokumentasjon. Totalentreprenøren kan lese den i saken.',
   brevene: [...(sendt ? [brev({ hvem: 'BH', nr: 5, gjelder: 1, meta: '14. okt. 2026 · gjeldende svar, på brev 3', tittel: 'Nytt svar på kravet om vederlagsjustering', tekst: `Godkjenner ${kr(400000)}. Viser til e-post av 12. oktober 2026.` })] : []),
     brev4svar(sendt ? { gjelder: 0, meta: '13. okt. 2026 · svar på brev 3' } : part === 'TE' ? { handling: '<div class="knapper"><span class="knapp sek">Godta svaret</span></div>' } : {}), B.krav3({ gjelder: 1, meta: `5. okt. 2026 · gjeldende krav, besvart i brev ${sendt ? 5 : 4}` })],
-  dokumentene: [...(sendt ? [] : [D.svar({ pekt: 1, viser: 'Byggherren svarte senere, i brev 4.' })]), D.referat, D.varsel],
+  dokumentene: [...(sendt ? [] : [D.svar({ pekt: 1, viser: 'Byggherren svarte senere, i brev 4.' })]), D.referat],
   summene: sum('Totalentreprenøren krever', 'Brev 3, 5. oktober 2026', kr(500000)) + sum('Byggherren godkjenner', sendt ? 'Brev 5, 14. oktober 2026' : 'Brev 4, 13. oktober 2026', kr(sendt ? 400000 : 300000)) }),
   sendt ? eldreSvarbrev().replace(/<span class="stempel">.*?<\/span>/, '').replace(' er-utkast', '').replace('Slik blir brevet', 'Sendt 14. oktober 2026') : svarEpost, sendt ? 'Brev 5' : 'E-posten'));
 
 /* ── Steg 6: kravet på e-post ── */
 const kravTE = (id) => ramme('TE', flate(`${LEGGTIL}${dokfelt(id, { filer: ['Krav om fristforlengelse.eml'], dato: '28.09.2026', hva: ['Krav om fristforlengelse', 'Varsel om fristforlengelse', 'Annet'] })}
   ${valget(id, {
-    spm: 'Skal kravet sendes som brev?', hjelp: 'Byggherren har alt fått e-posten. Valget avgjør hva saken viser.', kort: 1, valgt: 'dok',
-    brevet: { tittel: 'Send som brev', pkt: ['Du lager et brev som viser til e-posten. E-posten følger med som vedlegg.', 'Saken viser brevet som totalentreprenørens krav.', 'Byggherren kan svare på kravet i saken.'] },
-    dokumentet: { tittel: 'Lagre som dokumentasjon', pkt: ['E-posten ligger i saken. Byggherren kan lese den og ser at et svar kan haste.', 'Saken viser at kravet ikke er sendt som brev.', 'Byggherren kan svare i et innlegg, men ikke godkjenne kravet i saken før du sender det som brev.'] },
+    spm: 'Skal kravet sendes som brev?', hjelp: 'Byggherren har alt fått e-posten. Valget gjelder bare hvordan kravet vises i saken.', kort: 1, valgt: 'dok',
+    brevet: { tittel: 'Send som brev', pkt: ['Du lager et nytt brev i saken med dagens dato. E-posten følger med, og datoen på den står i brevet.', 'Saken viser brevet som totalentreprenørens krav.', 'Byggherren kan svare på kravet i saken.'] },
+    dokumentet: { tittel: 'Lagre som dokumentasjon', pkt: ['Begge parter ser e-posten i saken, med merknaden «Ikke sendt som brev». Byggherren får beskjed om at et svar kan haste.', 'Saken viser ikke de 12 dagene som totalentreprenørens krav.', 'Byggherren kan skrive svaret i et innlegg. Saken viser det ikke som et svar på kravet før du har sendt kravet som brev.'] },
   })}`, `${videre('brevet', 'krav-lista', 'dok', 'Lag brevet, som i steg 2')}<div style="height:20px"></div>${kravEpost}`, 'Utkastet og e-posten'), 15, FRI);
 const kravdok = (o) => dok({ meta: 'E-post fra totalentreprenøren · 28. sep. 2026', tittel: 'Krav om fristforlengelse', tekst: 'Krav om fristforlengelse. Lagt til av totalentreprenøren 14. oktober 2026.', pekt: 1, ...o });
 const KRAVSUM = sum('Totalentreprenørens krav', '', 'Ikke sendt som brev') + '<p class="fotnote">Totalentreprenøren har lagt til et krav under «Ikke sendt som brev».</p>';
 const kravSide = (part, bedt) => ramme(part, flate(sporside({ fane: FRI,
   kvittering: bedt ? (part === 'BH' ? 'Innlegget er sendt til totalentreprenøren.' : '') : part === 'TE' ? 'E-posten er lagret som dokumentasjon. Byggherren kan lese den i saken.' : '',
-  topp: part === 'BH' ? `<div class="melding" data-spor="U-9 · D-7"><b>Et svar kan haste</b><p>Totalentreprenøren har lagt til et krav om fristforlengelse, sendt på e-post 28. september 2026. Kravet er ikke sendt som brev.</p><p>Byggherren skal svare på kravet om fristforlengelse uten ugrunnet opphold. Innsigelser som kommer for sent, kan tapes (punkt${NB}33.7 annet ledd).</p>${knapper(knapp('Svar i et innlegg', 'svar-innlegg'), bedt ? '' : lenke('Be om brev', 'krav-be'))}</div>` : '',
+  topp: part === 'BH' ? `<div class="melding" data-spor="U-9 · D-7"><b>Et svar kan haste</b><p>Totalentreprenøren krevde fristforlengelse på e-post 28. september 2026. Et svar kan haste selv om kravet ikke er sendt som brev.</p><p>Byggherren skal svare på kravet om fristforlengelse uten ugrunnet opphold. Innsigelser som kommer for sent, kan tapes (punkt${NB}33.7 annet ledd).</p>${knapper(knapp('Svar i et innlegg', 'svar-innlegg'), bedt ? '' : lenke('Be totalentreprenøren sende kravet som brev', 'krav-be'))}</div>` : '',
   brevene: bedt ? [brev({ hvem: 'BH', nr: 2, meta: `14. okt. 2026 · innlegg, viser til e-post av 28. sep.${part === 'TE' ? ' · <strong>ulest</strong>' : ''}`, tittel: 'Kravet i e-posten av 28. september 2026', tekst: 'Byggherren ber totalentreprenøren sende kravet i e-posten av 28. september 2026 som brev.' })] : [], dokumentene: [kravdok({ viser: bedt ? 'Byggherren viser til e-posten i brev 2, 14. oktober 2026.' : '', handling: part === 'TE' ? '<div class="knapper"><span class="knapp sek">Send som brev</span></div>' : '' })], summene: KRAVSUM }), kravEpost, 'E-posten'), 15, FRI);
-const svarInnlegg = (id) => innlegg(id, 'BH', { sak: 15, fane: FRI, ingress: 'Den første setningen er et forslag. Skriv svaret etter den.', viser: 'E-post fra totalentreprenøren, 28. september 2026', tittel: 'Svar på kravet i e-posten av 28. september 2026',
+const svarInnlegg = (id) => innlegg(id, 'BH', { sak: 15, fane: FRI, ingress: 'Den første setningen er fylt ut. Skriv svaret etter den.', viser: 'E-post fra totalentreprenøren, 28. september 2026', tittel: 'Svar på kravet i e-posten av 28. september 2026',
   tekst: 'Byggherren svarer på kravet om fristforlengelse i totalentreprenørens e-post av 28. september 2026.\n\nByggherren godkjenner 5 av de 12 dagene. Arbeidet kunne fortsette fra 8. september 2026.',
-  naarL: ['Totalentreprenøren får svaret skriftlig, med datoen 14. oktober 2026.', 'Saken viser ikke dagene som byggherrens svar, fordi kravet ikke er sendt som brev.', 'Du svarer på nytt i skjemaet hvis totalentreprenøren sender kravet som brev.'], til: 'krav-besvart', tilbake: 'krav-bh', side: kravEpost, spor: 'U-9 · D-7' });
+  naarL: ['Totalentreprenøren får svaret skriftlig, med datoen 14. oktober 2026.', 'Dagene står bare i innlegget. Saken viser dem ikke under «Kravet og svaret», fordi kravet ikke er sendt som brev.', 'Du svarer i et brev hvis totalentreprenøren sender kravet som brev senere. Innlegget står i saken.'], til: 'krav-besvart', tilbake: 'krav-bh', side: kravEpost, spor: 'U-9 · D-7' });
 const kravBe = (id) => innlegg(id, 'BH', { sak: 15, fane: FRI, ingress: 'Teksten er et forslag. Du kan endre den.', viser: 'E-post fra totalentreprenøren, 28. september 2026', tittel: 'Kravet i e-posten av 28. september 2026',
   tekst: 'Byggherren ber totalentreprenøren sende kravet i e-posten av 28. september 2026 som brev.',
   naarL: ['Totalentreprenøren ser innlegget i saken, ved e-posten.', 'Innlegget er ikke et svar på kravet. Et svar kan fortsatt haste.'], til: 'krav-bedt', tilbake: 'krav-bh', side: kravEpost });
 const kravBesvart = (part) => ramme(part, flate(sporside({ fane: FRI,
   kvittering: part === 'BH' ? 'Innlegget er sendt til totalentreprenøren.' : '',
   brevene: [brev({ hvem: 'BH', nr: 2, meta: `14. okt. 2026 · innlegg, viser til e-post av 28. sep.${part === 'TE' ? ' · <strong>ulest</strong>' : ''}`, tittel: 'Svar på kravet i e-posten av 28. september 2026', tekst: 'Byggherren godkjenner 5 av de 12 dagene. Arbeidet kunne fortsette fra 8. september 2026.' })],
-  dokumentene: [kravdok({ viser: 'Byggherren viser til e-posten i brev 2, 14. oktober 2026.', handling: part === 'TE' ? '<div class="knapper"><span class="knapp sek">Send som brev</span></div>' : '' })], summene: KRAVSUM }), kravEpost, 'E-posten'), 15, FRI);
+  dokumentene: [kravdok({ viser: 'Byggherren viser til e-posten i brev 2, 14. oktober 2026.', handling: part === 'TE' ? '<div class="knapper"><span class="knapp sek">Send som brev</span></div>' : '' })], summene: KRAVSUM + '<p class="fotnote">Byggherren viser til kravet i et innlegg, brev 2.</p>' }), kravEpost, 'E-posten'), 15, FRI);
 
 /* ── Steg 7: et eldre varsel ── */
 const varselbrev = (utkast) => ark({ nr: 3, fra: 'TE', dato: '5. oktober 2026', utkast, tittel: 'Krav om vederlagsjustering i sak KOE-12', vedlegg: ['Totalentreprenørens e-post av 22. september 2026'],
   deler: [['Varselet', `<p data-naar="epost">Totalentreprenøren varslet krav om vederlagsjustering i e-post av 22. september 2026.</p>${utkast ? `<p data-naar="her" hidden>Totalentreprenøren varsler krav om vederlagsjustering etter NS${NB}8407 punkt${NB}34.1.2.</p>` : ''}`], [VED, `<p>Totalentreprenøren krever <b>${kr(500000)}</b>.</p>`]] });
 const varselTE = (id) => ramme('TE', flate(`<h2>Krav om vederlagsjustering</h2>
   <fieldset class="felt" data-spor="U-10 · D-8"><legend>Hvor er varselet om vederlagsjustering?</legend><p class="hjelp">Du trenger ikke sende varselet på nytt. Kravet viser til det, med datoen det ble sendt.</p><div class="linjer">
-    <label><input type="radio" name="${id}-v" data-valg="epost" checked><span><span class="tittel">I e-posten av 22. september 2026</span><span class="under">Varsel om merkostnader, vannledningen. Ligger i saken.</span></span></label>
+    <label><input type="radio" name="${id}-v" data-valg="epost" checked><span><span class="tittel">I e-posten av 22. september 2026</span><span class="under">Varsel om merkostnader, vannledningen. Ligger i saken og følger med kravet.</span></span></label>
     <label><input type="radio" name="${id}-v" data-valg="her"><span><span class="tittel">I dette brevet</span><span class="under">Varselet får datoen 5. oktober 2026.</span></span></label></div></fieldset>
   <div class="felt"><label for="${id}-kr">Hvor mye krever du?</label><div class="tall"><input class="inn" id="${id}-kr" inputmode="numeric" value="500${NB}000"><span>kr</span></div></div>
   ${knapper(knapp('Send til byggherren', 'varsel-sendt'))}`, varselbrev(1), 'Brevet'));
 const varselSide = (part) => ramme(part, flate(sporside({
   kvittering: part === 'TE' ? 'Brev 3 er sendt til byggherren.' : '',
   brevene: [B.krav3({ gjelder: 1, meta: '5. okt. 2026 · gjeldende krav, venter på svar', tekst: `${kr(500000)}. Varslet i e-post av 22. september 2026.`, handling: part === 'BH' ? '<div class="knapper"><span class="knapp">Svar på kravet</span></div>' : '' })],
-  dokumentene: [D.varsel.replace('class="dok"', 'class="dok pekt"')], summene: sum('Totalentreprenøren krever', 'Brev 3, 5. oktober 2026', kr(500000)) + sum('Byggherrens svar', 'På kravet i brev 3', 'Venter på svar') }), varselbrev(0), 'Brev 3'));
+  dokumentene: null, summene: sum('Totalentreprenøren krever', 'Brev 3, 5. oktober 2026', kr(500000)) + sum('Byggherrens svar', 'På kravet i brev 3', 'Venter på svar') }), varselbrev(0), 'Brev 3'));
 
 /* ── Oversikten og tegningen ── */
 const TEGNING = (() => {
@@ -476,8 +477,8 @@ const T = {
   'sendt-ny': [2, 'BH', 'sendt-ny-te', 'Brevet er sendt, som svar på det nyeste kravet.', () => sendtSide('BH', 1)],
   'sendt-ny-te': [2, 'TE', 'sendt-ny', 'Dette ser totalentreprenøren når byggherren har svart på det nyeste kravet.', () => sendtSide('TE', 1)],
   'lista': [3, 'BH', 'lista-te', 'Byggherren valgte «Lagre som dokumentasjon».', () => lista('BH')],
-  'lista-te': [3, 'TE', 'lista', 'Totalentreprenøren ser den samme lista, men kan bare be om brevet.', () => lista('TE')],
-  'be-om-brev': [4, 'TE', 'lista', '<b>15. oktober 2026.</b> Totalentreprenøren trykket «Be om brev» i lista.', beOmBrev],
+  'lista-te': [3, 'TE', 'lista', 'Totalentreprenøren ser den samme lista, og kan be om brevet.', () => lista('TE')],
+  'be-om-brev': [4, 'TE', 'lista', '<b>15. oktober 2026.</b> Totalentreprenøren trykket «Be byggherren sende det som brev» i lista.', beOmBrev],
   'bedt-te': [4, 'TE', 'bedt-bh', 'Innlegget er sendt.', () => bedt('TE')],
   'bedt-bh': [4, 'BH', 'bedt-te', 'Byggherren kan sende brevet, svare på noe annet eller la være.', () => bedt('BH')],
   'ingen-te': [4, 'TE', 'ingen-bh', '<b>Fire uker senere, 12. november 2026.</b> Byggherren har ikke gjort noe. Saken er den samme. Løsningen sier ikke hva det betyr mellom partene.', () => bedt('TE', 1)],
