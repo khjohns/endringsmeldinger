@@ -94,7 +94,8 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Forespørselen i V4 a | Den gjelder ett varsel etter punkt 33.4. Byggherren kan sende én for hvert varsel, og innsigelsen og vernet gjelder dagene som bygger på det | 58, VS-U149, VS-U88 punkt 3, 6 og 7 | `Forespoersel`. **Må kontrolleres i modellen** | – | N47, C4 |
 | Forespørselen i V4 b | Totalentreprenøren sier hvor mange av dagene som bygger på varselet når kravet svarer på en forespørsel, og ellers ikke | Arbeidsvalg, som oppdragsgiver ikke har sett | **Må kontrolleres i modellen** | – | N47 e |
 | Forespørselen i V4 c | Varselet kan også stå i et dokument | Punkt 10. Arbeidsvalg, som oppdragsgiver ikke har sett | **Må kontrolleres i modellen** | – | – |
-| Forespørselen i V4 d | En forespørsel i et dokument kan vises til, men sperrer ikke innsigelsen etter 33.6.1 | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
+| Forespørselen i V4 d | Et bytte av varselet hindrer ikke innsigelsen etter V4. Dager et nytt krav bygger på et annet varsel, er ikke vernet | Arbeidsvalg, som oppdragsgiver ikke har sett. Punkt 11 | **Må kontrolleres i modellen** | – | – |
+| Forespørselen i V4 e | En forespørsel i et dokument kan vises til, men sperrer ikke innsigelsen etter 33.6.1 | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
 | V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `varseletKanBesvares`, `innsigelsenPasser` | – | N32 |
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
