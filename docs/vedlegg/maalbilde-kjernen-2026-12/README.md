@@ -1,0 +1,26 @@
+# Kjernen etter vedtakene om varslene
+
+Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498) del C og D, 25.12.2026. En vurdering, ikke et vedtak. Vedtakene (VS-U146, OV-U150 og de som følger med) går foran. Appen er ikke i produksjon og har ingen reelle data.
+
+| Fila | Innholdet |
+| --- | --- |
+| [kartleggingen.md](kartleggingen.md) | Hva som faller, endres, mangler og står, samlet etter tema, feilene i dagens kjerne som ikke kommer av vedtakene, og spørsmålene om reglene |
+| [maalbildet.md](maalbildet.md) | Alternativene, ti forløp, anbefalingen og rekkefølgen på PR-ene |
+| [formatet.md](formatet.md) | Hvert felt og hver hendelse før den første ekte saken, og de lagrede sakene |
+| [1](kartlegging-1-forholdet.md), [2](kartlegging-2-vederlaget.md), [3](kartlegging-3-fristen.md), [4](kartlegging-4-dokumentene.md), [5](kartlegging-5-brevene.md) og [6](kartlegging-6-serveren-og-visningen.md) | Radene for forholdet, vederlaget, fristen, dokumentene, brevene, og serveren og visningen |
+| [kontroll-av-kartleggingen.md](kontroll-av-kartleggingen.md) | Kontrollen av skjøtene og av radene med «Står». Rettingene er ført inn i radene |
+| [proeving-av-gemini-formatet.md](proeving-av-gemini-formatet.md) | Funnene fra Gemini om formatet, prøvd ett for ett |
+| [proeving-av-codex-g3.md](proeving-av-codex-g3.md) | De 32 funnene fra Codex om radene med «Står», prøvd mot koden |
+| [proeven/](proeven/) | Prøvekoden for utfallsdelen, og formatet som typer med forløpene som data |
+
+## Kjøre prøvene
+
+```bash
+cd docs/vedlegg/maalbilde-kjernen-2026-12/proeven
+node forloepene.ts      # de ti forløpene i målbildet
+node mot-kjernen.ts     # de lagrede KOE-sakene, dagens kjerne mot utfallsdelen
+node mot-modellen.ts <mappe>/*.jsonl
+node formatkontroll.ts  # forløpene og tabellene i formatet, mot vedtaksgrenen (må være hentet)
+```
+
+Forløpene fra modellen lages på `claude/bevis-15-3498` med `./kontroller.sh` og så `./forloep.sh <mappe> 4 2000 1` i `docs/vedlegg/bevis-hele-brev-2026-12-25/`.

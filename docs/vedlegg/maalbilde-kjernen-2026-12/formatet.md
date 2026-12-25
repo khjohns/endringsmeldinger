@@ -1,0 +1,343 @@
+# Formatet før den første ekte saken (#3498 del D, B-17)
+
+79 rader: 11 faller, 32 endres, 23 mangler og 13 står. Rettet 25.12 etter funnene fra [Gemini](proeving-av-gemini-formatet.md) og [Codex](proeving-av-codex-g3.md), og svarene [59 B, 61 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313) og [60 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074372648).
+
+- **Det viktigste funnet:** Kravet sier i dag bare hvilket varsel det bygger på etter 34.3.3 og 34.4, og svaret har ett standpunkt til de andre varslene for hele kravet. Resten regner kjernen ut av rekkefølgen og datoene i journalen (FM-19 til FM-26, FM-46). Et brev som er sendt uten opplysningen, kan ikke få den senere.
+- **Avsluttede saker (59 B):** Varselet, forespørselen, standpunktet, kravposten og selve saken kan vise til en annen sak. Alt må være med før den første ekte saken. Se «Den nye saken om det samme forholdet».
+- **Brevet lagrer utfallet som data** i godtakelsen og trekket (FM-77). Se «Utfallet i brevet».
+- **Fem former bærer resten:** stedet, varselhenvisningen med egen ID (FM-20), `foerst_gitt` (FM-10), kravposten, og svaret med ledd (FM-49). De er de samme for forholdet, vederlaget og fristen, og for begge parter.
+- **Formatet er skrevet som typer** i [`proeven/formatet.ts`](proeven/formatet.ts). Alle de 81 forløpene og 119 radene i tabellene på vedtaksgrenen (`b984de4`) er skrevet som data og typesjekket. Se «Prøvd som typer».
+- **Hele krav, hele svar og hele godtakelser står.** `krav.erstatter`, `svar.gjelder`, `aksept.gjelder` og `trekk.gjelder` trenger ingen endring. Bare varslene, innsigelsene og tallene er per kravpost og frist.
+- **Basen kontrollerer ikke feltene.** `koe.hendelse.data` må bare være et JSON-objekt. Basen må endres bare når dokumentet får sin egen hendelsestype, og når avsenderen flyttes (FM-07).
+- **Ingen lagret sak i repoet må migreres.** Journalene lages på nytt av skript. Handlingene i bevis-sakene og radene i testene må endres for hånd.
+
+Navnene i «Må bli» er forslag. De blir lagrede kontrakter og står samlet i «Navnene». «P» er punktene og «V» radene i tabellen i OV-U150 og VS-U146. Linjenumrene uten sti gjelder `kjerne/format/format.ts`. En *varselhenvisning* og et *sted* er formene i FM-20.
+
+## Feltene
+
+| ID | Hendelse og felt i dag (fil og linje) | Utfall | Må bli | Vedtaket | Modellens type | Kan det legges til senere uten migrering? Hva er tapt hvis det mangler i den første ekte saken? | Hvem leser feltet |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Brevet og dokumentet** | | | | | | | |
+| FM-01 | Hendelsestypen `dokument_registrert` er både brevet og dokumentet (:72). De skilles på om det finnes en dato (`kjerne/format/leser.ts:97` `erRegistrert`) | endres | Dokumentet får sin egen art, så leseren gir to typer. Bare brevet har `krav`, `svar` og `utsagn`. Se «Dokumentet som egen art» | P1, OV-U150 | `Hendelse.brev`, `Hendelse.dokument` | Nei. Radene kan ikke endres i basen. Et dokument med et krav kan da nå reglene om en lesergren glemmes | Nesten hele utledningen, gjennom `erRegistrert` og `kjerne/utledning/registreringen.ts` |
+| FM-02 | Krav, svar, aksept og varsel i et registrert dokument (`kjerne/format/leser.ts:615` `lesInnholdet`) | faller | Dokumentet sier bare hva det gjelder (FM-03) | P1, KA-U87, OV-U99 endret | 1, `steg` | Ikke aktuelt. Lagres det slik nå, må kjernen lese to former for alltid | `utledning/utled.ts`, `registreringen.ts`, `utfylling.ts` |
+| FM-03 | Dokumentet har `spor` og `beskrivelse` (:835–836). Ingen felt sier om det er et varsel, krav, svar, godtakelse eller trekk | mangler | `innhold`: en liste over hva dokumentet sier. Hvert punkt har parten som sa det, hva det er (varsel, krav, svar, godtakelse, trekk, forespørsel, annet), sporet, bestemmelsen, hva varselet gjelder, og valgfritt hva det svarer på. Bare visningen leser den | P2, P4 | Ikke i modellen | Nei. Uten den skriver løsningen «ikke varslet» når et dokument sier noe annet, eller må tolke fritekst. Uten parten på hvert punkt må et møtereferat legges til to ganger (F10) | Ny: visningen og lista i P4 |
+| FM-04 | Datoen i `opplysninger` med `hva: sendt` (:479), med `gjelder` for ett varsel i dokumentet | endres | Én dato på dokumentet. `gjelder` faller, for kravet sier hvilket varsel dokumentet er | P2, P10 | `Brev.dato` | Nei. Da finnes to former | `leser.ts:144` `datoFor`, `utledning/varselsdatoene.ts`, `utledning/dagene.ts` |
+| FM-05 | `opplysninger` med `hva: mottatt` (:484) | faller | – | P2 | Ikke i modellen | Ikke aktuelt. Ingen kommando skriver det, og ingen lagret sak har det (kjørt) | `utledning/visning.ts:816`, `src/lib/components/varden/lesing.ts:644` |
+| FM-06 | `opplysninger` med `hva: endringsordre` (:489): svaret på forholdet var en endringsordre | faller | Endringsordren på papir legges inn i EO-saken (FM-68) | P7, OV-U2, OV-U99 og EO-U49 punkt 43 endret | 2, `papirordrenErIkkeSvar` | Ikke aktuelt | `spor/forhold/utledning.ts:54` `erRegistrertEndringsordre` |
+| FM-07 | `korrespondansetype`, `sendemaate`, `avsender`, `retter`, `ikke_i_saken`, `samme_korrespondanse` (:833–840) | endres | Flyttes til dokumentet. `avsender` flyttes til hvert punkt i `innhold` (FM-03) og står alltid, også for den egne siden | P2, OV-U79, OV-U130 | Ikke i modellen | Nei for `avsender`. Leseren avviser den i dag for den egne siden (`kjerne/format/leser.ts:829`), så det blir to former. Ja for resten | `utledning/registreringen.ts`, visningen, `koe_drift.brev_etter_tidspunkt` leser `avsender` |
+| FM-08 | `ikke_fylt_ut` (:841) | faller | Et dokument har ikke lenger et skjema for kravet eller svaret | P1, P2 | Ikke i modellen | Ikke aktuelt | Bare formatet og kommandoen |
+| FM-09 | De frosne brevfeltene: `brevtekst`, `brevtittel`, `brevhode`, `rammetekst`, `blankettramme`, `tittelopplysninger`, `traadtittel`, `brevnummer`, `merking`, `deres_ref`, `dokumentasjon` (:816–832) | står | – | MM-U50, LV-U88, LV-U100 | Ikke i modellen | – | Brevet, tråden og PDF-en. Basen leser `brevtekst` og `dokumentasjon` |
+| FM-10 | Et brev kan ikke si hvor et standpunkt først ble gitt | mangler | `foerst_gitt` på hvert standpunkt som følger av et dokument, et innlegg eller et tidligere brev, også oppgjørsformen, hindringen, merknaden og påberopelsen. Den har stedet (FM-20), varselet innsigelsen da gjaldt når det var et annet (P13), og det dokumentet svarte på (FM-11) | P3, P13, Felles, #3498 del D | 6, `Brev.foerstGitt` | Nei. Det står da bare i brevteksten. Løsningen kan ikke vise når innsigelsen først ble gitt, og det er det striden kan gjelde | Ny: brevteksten og visningen. Ingen regel om utfallet. Også et standpunkt fra en annen sak, med `sak` i stedet |
+| FM-11 | Et brev som bygger på et dokument, sier ikke hva dokumentet svarte på | mangler | `svarte_paa` i `foerst_gitt` (FM-10): et sted, når dokumentet svarte på et eldre krav | P3 | Ikke i modellen | Nei. Brevet svarer på det siste kravet. At den andre svarte på et eldre krav, er da bare tekst | Ny: brevteksten |
+| FM-12 | `erklaering` (`fastholder`, `endrer`) i en brevhenvisning i blanketten (:531) | endres | Kilden er et sted (FM-20), også et dokument eller et brev i en annen sak. `erklaering` krever ikke at dokumentet har et element, for det har det ikke lenger | P3, BL-19 | Ikke i modellen | Nei. Brevet er frosset, og `avvikIKildene` (`kjerne/format/blanketten.ts:329`) godtar i dag bare et tidligere dokument i den samme saken | `frosset/blankettdeler.ts` |
+| FM-13 | Utsagnet `henvisning_til_svar` (:362) | faller | Erstattes av at byggherren sender svaret på forholdet som brev, med `foerst_gitt` (FM-10) | GR-U47, OV-U150 punkt 3 | Ikke i modellen | Ja | `utledning/kontroller.ts:369`, `frosset/brevtekst.ts:445` |
+| FM-14 | Utsagnet `innlegg` med `gjelder` (:360) | står | – | P6, P18, MM-U47 | Ikke i modellen | – | Visningen. Basen kjenner igjen innlegget i `koe_sikkerhet.innlegg` |
+| FM-15 | Innlegget sier ikke at parten ber om å få dokumentet som brev | mangler | `ber_om_brev` i innlegget, med dokumentet i `gjelder` | P5 | Ikke i modellen | Ja, men et eldre innlegg vises ikke som en forespørsel i lista | Ny: lista i P4 og P5 |
+| FM-73 | Avsenderens egen merking av et dokument, som K201-KOE-017-02, kan ikke lagres (`kjerne/format/leser.ts:908`) | mangler | `merking` på dokumentet når avsenderen legger det til. Oppgir avsenderen den senere på noe motparten la til, trengs et eget utsagn, for bare den som la dokumentet til, kan rette det (P2) | LV-U45, EO-U49 punkt 51 | Ikke i modellen | Ja. LV-U45 lar avsenderen oppgi den senere. Men nummeret på løsningens neste brev kan da bli det samme | Ny: `brevnummer`, brevteksten |
+| **Varslene** | | | | | | | |
+| FM-16 | Saken kan ha ett `varsel` for hver bestemmelse, utenom 34.3.3 og 34.4 (`kjerne/utledning/kontroller.ts:422` `kontrollerVarslene`, SK-12) | endres | Flere varsler etter alle bestemmelsene. Skjemaet (:309) kan stå, kontrollen faller | P8, V6, OV-U89 punkt 4, 9 og 10 endret | 12, `Varsel` | Ja, bare kontrollen er i veien. Kjørt: to varsler etter 33.4 gjør i dag saken ikke forstått | `utledning/varslene.ts` `varseletFoerBrevet` |
+| FM-17 | `varsel.arbeid` for 34.3.3 og 34.4 (:314) | endres | `gjelder`: grunnen etter 34.3.3 og arbeidet etter 34.4. Påkrevd fra løsningen, som i dag | P8, V7, V8, #3413 | `Varsel.gjelder` | Navnet må endres før første sak. Innholdet er der | `frosset/brevtekst.ts:325`, skjemaene |
+| FM-18 | `varsel` etter 34.1.3 har ikke noe `gjelder`. `arbeid` avvises (:317) (kjørt) | mangler | Hvilke utgifter det gjelder, som tekst. Bestemmelsen er den samme for rigg og drift og for nedsatt produktivitet. At byggherrens konkurransegrunnlag bare krever varselet for det siste, avgjøres når kravet sendes, ikke i formatet | P8, V6, OV-U135 endret | `Varsel.gjelder` | Nei. To varsler etter 34.1.3 kan ikke skilles, og byggherren kan ikke vise at varselet gjaldt andre utgifter | Ny: skjemaet og brevteksten |
+| FM-19 | `Kravpost.varsel` har plass til ett varsel, bare etter 34.3.3 eller 34.4 (`kjerne/spor/vederlag/format.ts:147`) | endres | `varsler` på kravet er alle varslene det bygger på (FM-20). `varsler` på hver kravpost er ID-ene til dem kravposten bygger på, etter alle bestemmelsene | P9, P15, #3413 | 13 og 13 a, `Kravpost.varsler` | Nei. Hvilke varsler totalentreprenøren bygde på, må da gjettes av datoene. Kjernen gjør det i dag | `spor/vederlag/utledning.ts` `kravpostvarslene`, `varseletPostenViserTil` |
+| FM-20 | En henvisning til et varsel er `kravet` eller ID-en til et varsel i saken (`kjerne/typer.ts:152`). Datoen slås opp i dokumentet | endres | *Varselhenvisningen*, den eneste formen: en egen ID, bestemmelsen, stedet og hva varselet gjelder. *Stedet* er hendelsen, eventuelt elementet i den og saken, og datoen frosset. Er kravet selv varselet, er stedet det samme brevet. ID-en følger varselet i alle versjoner og i andre saker, også når datoen rettes. Den samme e-posten etter to bestemmelser er to varsler (P8) | P8, P10, P11, VS-U105 | `Varsel`, `Sted` | Nei. En feil dato i dokumentet kan rettes uten at det endrer datoen kravet viser til (P2). Uten ID-en må løsningen tolke tekst for å skille stein fra vinterarbeid i det samme brevet (F24 c, F25) | Ny: datokontrollen (P17), `dagene.ts` |
+| FM-21 | Kravposten kan ikke vise til et varsel fra en annen sak. Kjørt: saken blir ikke forstått | mangler | Ikke en egen form: `sak` i stedet (FM-20), med ID-en og det brevet kalles der, frosset. Gjelder også en forespørsel (FM-76) og et standpunkt (FM-10) derfra. Serveren kontrollerer at saken er i prosjektet. At påberopelsen der er trukket, slås opp når kravet vises, for trekket kan komme senere. `koe.sakrelasjon` trengs ikke | P10, P20, OV-U151 (59 B), GR-U40 endret, EO-U49 endret | `Sted.annenSak` | Nei. Et trekk eller et godtatt avslag avslutter saken. Uten formen, skjemaet og kontrollen på serveren går varslene tapt | Ny: serveren, brevteksten og visningen av at påberopelsen der er trukket |
+| FM-22 | En frist i fristkravet har ingen varsler (`kjerne/spor/frist/format.ts:100`) | mangler | Som FM-19: ID-ene til varslene etter 33.4, 33.6.1 og eventuelt 33.6.2 på hver frist. Fristen som svarer på en forespørsel, har også `svarte_dager`: hvor mange av dagene som bygger på varselet det ble spurt om. Se «Forespørselen» | P9, V2–V4, Felles | 13, `Kravpost.varsler` | Nei. Kjernen velger i dag det første varselet for hele sporet (`varseletFoerBrevet`) | Ny: `utledning/innsigelser.ts` `varsleneSvaretGjelder` |
+| FM-23 | Den særskilte posten har ikke varselhenvisninger, og kan ikke ha justerte enhetspriser (`kjerne/spor/vederlag/format.ts:82`) | endres | Ikke en egen post: en kravpost med `saerskilt: produktivitet`. Den får da varsler, justerte enhetspriser, oppgjørsform og trekk som de andre. `trekker_saerskilt` faller. En sak kan ha flere slike kravposter for nedsatt produktivitet, hver med sin oppgjørsform og varselet den bygger på (61 A). De kan bygge på det samme varselet. Rigg og drift er fortsatt én | P9, V6, OV-U152, RS-06, RS-08, RS-36, RS-37 | 13, `Kravpost.saerskilt` | Nei. To former for de samme utgiftene, og standpunktene viser i dag til posten på to måter | `spor/vederlag/kommando.ts` |
+| FM-24 | Påberopelsen sier ikke hvilket varsel etter 32.2 den bygger på (`kjerne/spor/forhold/format.ts:103`) | mangler | `varsler` på påberopelsen, som på kravet. Er den selv varselet, står den der med sitt eget brev som sted. Innsigelsen har da alltid en ID å vise til, også når totalentreprenøren viser til begge (P9) | P9, V1 | `Paaberopelse.varsler` | Nei. Uten den kan ikke påberopelsen i den første saken si at e-posten var varselet (N24) | `utledning/varslene.ts` |
+| FM-25 | Hvilke varsler kravet bygger på, regnes ut: det som ble sendt først (`kjerne/utledning/varslene.ts:85` `varseletFoerSvaret`) | faller | Feltene over sier det. Skjemaet kan foreslå | P9, CLAUDE.md om det kjernen leser (DM-06) | 13, `maaVelge` | Ikke aktuelt | Svaret, brevteksten og kontrollene |
+| FM-26 | Totalentreprenøren kan ikke si at dagene for en frist ble krevd før forespørselen, uten å legge til et krav med virkning | mangler | Varselhenvisningen etter 33.6.1 på fristen, med e-posten eller det tidligere kravet som sted. Den gjelder for fristen til datoen rettes, også når et senere krav ikke nevner den. Må derfor ha fristens faste ID. `bygger_paa` er varslene etter 33.4 dagene gjaldt, bare i et krav som svarer på en senere forespørsel. Vernet faller bare bort når det var dagene for det varselet det ble spurt om (60 A) | V4 og V3, VS-U147, VS-U150, svar 57 og 60 A | 28 a, `krevdeFoer` | Nei. Byggherren mister grunnlaget for innsigelsen etter 33.6.1, eller totalentreprenøren får et vern som ikke gjelder | Ny: vernet i `spor/frist/frysing.ts` |
+| FM-27 | `krav.gjelder` er forespørselen etter 33.6.2 sendt fra løsningen (`kjerne/spor/frist/format.ts:136`) | endres | Faller som eget felt. Varselet etter 33.6.2 har `svarer_paa`: ett eller flere steder, i brev og dokumenter (C3). Bare en forespørsel i et brev gir vern, og innsigelsen etter V4 | «Forespørselen i V4», RS-15a | Ikke i modellen | Nei, for den er en del av varselhenvisningen | `spor/frist/utledning.ts:108–123` |
+| FM-28 | Et varsel kan ikke byttes | mangler | Utsagnet `varselbytte` i et kort brev: kravpostene, fristene eller påberopelsen, ID-en til varselet før, og én eller flere varselhenvisninger etter. Har den nye henvisningen den samme ID-en, er det en retting av datoen. Den kan rettes også når bare et tidligere krav nevnte varselet | P11, MM-U65 og OV-U135 endret | 14, `Handling.viserTil`, `bytt`. Ett varsel kan byttes med to | Ja. Til det finnes, må totalentreprenøren sende hele kravet på nytt, og svaret kan da ikke godtas. En dato etter VS-U147 og en dato i en stengt sak kan da ikke rettes (N46, C10 c) | Ny: hvilke innsigelser neste svar kan ha |
+| FM-29 | Utsagnet `retting` av datoen for et registrert varsel eller krav (:389) | faller | Erstattes av FM-28 for varselet, og av `retter` for dokumentet. Et registrert krav har ingen virkning å rette | P2, P11, MM-U59 punkt 13 og 18 endret | 14 | Ikke aktuelt | `utledning/rettingen.ts`, `kommandoer/rettingen.ts` |
+| FM-30 | Utsagnet `korrigering` av datoen for pålegget eller forholdet (:342) | står | – | P17, MM-U59 | Ikke i modellen | – | `utledning/dagene.ts`, visningen |
+| FM-31 | Utsagnet `kunnskapsdato` viser til saken sitt ene varsel etter 34.1.3 eller til kravet (:356) | endres | Feltet er ID-en til varselet etter 34.1.3, også når det er et dokument eller i en annen sak | P17, M1 | Ikke i modellen | Nei. Med to varsler treffer dagens form ikke, og da blir det to former | `spor/vederlag/utledning.ts:593` `kontrollerKunnskapsdatoene` |
+| FM-32 | `klar_over_utgiftene` på varselet (:313) og på den særskilte posten, bare i den første versjonen med posten (`kjerne/spor/vederlag/format.ts:88`) | endres | Hører til varselhenvisningen etter 34.1.3, også når kravet selv er varselet | P17, M1, VS-U86 punkt 12 | Ikke i modellen | Nei for et krav med to typer utgifter: Datoen sier ikke hvilke av dem den gjelder | `spor/vederlag/utledning.ts` `opplysningerOmKunnskapsdatoen` |
+| FM-76 | Forespørselen etter 33.6.2 står bare i den gamle saken | mangler | `forespurt` på varselet etter 33.4 fra en avsluttet sak: forespørselen med datoen den ble mottatt, og svaret når det finnes: varselets ID, stedet og dagene for hver frist, med varselet etter 33.6.1 når de ble krevd før. Serveren henter det, og parten skriver det ikke | P20, «Forespørselen i V4», OV-U151. SU-50 | 28 og 29 | Nei. Totalentreprenøren slipper følgen av ikke å ha svart, eller mister vernet (N49) | Ny: vernet og innsigelsen etter 33.6.2 i `spor/frist/` |
+| **Kravet** | | | | | | | |
+| FM-33 | `krav.id`, `spor`, `erstatter` (:126) | står | Hele kravet i sporet. Et nytt krav erstatter det forrige. `erstatter` mangler bare på den første påberopelsen i saken, for et trekk avslutter den (P20) | P12, KA-U88 | 8, `Spor.krav` | – | `utledning/kontroller.ts:80`, `utled.ts` |
+| FM-34 | Påberopelsen: kategorien, `endringsordre`, `paalegg_mottatt`, `klar_over_forholdet` (`kjerne/spor/forhold/format.ts:103`) | endres | `paalegg_mottatt` eller `klar_over_forholdet`, nøyaktig én, i alle kategorier unntatt endringsordre. I dag låser hovedkategorien `endring` valget til pålegget (`kjerne/spor/forhold/format.ts:40`) | P17, GR-U11, VS-U26 | `Paaberopelse.grunn`, `dato` | Nei. Ved en ny forskrift må datoen totalentreprenøren ble klar over forholdet, i dag stå som datoen for et pålegg (F78, kjørt) | `regler/forhold.ts`, `regler/vederlag.ts` |
+| FM-35 | Kravposten: `id`, `betegnelse`, `beskrivelse`, `oppgjoersform`, `beloep`, `justert`, `anslag`, `kostnadsoverslag`, `pns`, `bestrider` (`kjerne/spor/vederlag/format.ts:136`) | står | `beloep` er fortsatt over 0 kr. `bestrider` kan også stå på en frist (FM-79) | KA-U94, OV-U115 punkt 19–22, EO-U75 | 7, `Kravpost` | – | `krevdIVederlaget`, `regler/vederlag.ts`. Ingen regel leser anslaget og `pns` |
+| FM-36 | Kravposten har ikke feltet for enhetsprisen | mangler | Én eller flere enhetspriser som tekst, for eksempel «Graving, 1 000 kr per tonn». Påkrevd når enhetsprisene er justert, ellers valgfri | VS-U136, #3413 | Ikke i modellen | Ja. I et eldre krav står prisen bare i beskrivelsen | Ny: brevet. Ingen regel |
+| FM-37 | Rigg og drift er ikke i formatet (`kjerne/spor/vederlag/format.ts:192`). Leseren avviser svaret på den (:612 samme fil) | mangler | En kravpost med `saerskilt: rigg_og_drift`. Det samme på posten og avslaget i endringsordren (FM-67). Regnestykket i OV-U89 punkt 23 kan komme senere | V6, OV-U89 punkt 6 og 17, #1724 | `Kravpost.saerskilt` | Nei. Kreves utgiftene som en vanlig kravpost, kan de ikke skilles ut igjen, heller ikke i endringsordren (EO-U49 punkt 23) | `spor/vederlag/format.ts:401` `krevdRigg`, `rammerPosten` |
+| FM-38 | Fristen i kravet: `id`, `frist_id`, `nummer`, `navn`, `dager` (`kjerne/spor/frist/format.ts:100`) | står | ID-en er den samme i alle versjoner (`kjerne/spor/frist/kommando.ts:510` `fristeneSomLagres`), så FM-26 kan bygge på den | KA-U74, KA-U79 | 7, `Navn` | – | `spor/frist/*`, `server/forlengelser.ts` |
+| FM-39 | `trekker` og `trekker_saerskilt` (`kjerne/spor/vederlag/format.ts:207`, `kjerne/spor/frist/format.ts:130`) | står | En ny versjon har med eller trekker hver post | Svar 36 B, OV-U115 punkt 21, VS-U88 punkt 14, M2 | 9, `Handling.krever` | – | `spor/poster/utledning.ts:119` `utelattUtenTrekk` |
+| FM-40 | Utsagnet `trekk` med `gjelder` kravversjonen (:323) | står | Trekkes påberopelsen, er saken avsluttet (P20). Virkningen regnes av trekket. `utfall` er bare til teksten (FM-77) | OV-U144 punkt 2 og 3, P19 | 11 og 35, `fallerBort` | – | `utledning/bortfallet.ts` |
+| FM-41 | Utsagnene `foresporsel` og `foresporselssvar` (:330) | endres | `foresporsel` har varselet etter 33.4 den gjelder, som en hel varselhenvisning, for varselet kan stå bare i et dokument (N10). `foresporselssvar` faller: Begrunnelsen for at dagene ikke kan beregnes, er et varsel etter 33.6.2 (V4), og kravet viser til det med ID (N33, N38). En forespørsel uten et varsel avvises (A-6) | V4, VS-U88 punkt 3 og 7, svar 58 (25.12) | 29, `Forespoersel` | Nei. Uten varselet vet ingen hva forespørselen gjaldt når saken får to grunner. Byggherren kan sende én for hvert varsel | `spor/frist/utledning.ts` |
+| FM-74 | Påberopelsen i en ny sak sier ikke hvilken sak den tar opp igjen | mangler | `tar_opp` på påberopelsen: stedet for trekket eller godtakelsen i den gamle saken, med datoen, og `ved`: `trekk` eller `godtatt_avslag`. I den gamle saken skrives en henvisningsrad med den nye arten `tatt_opp_i_ny_sak` | P20, OV-U151, GR-U40. SU-49 | Ikke i modellen | Nei. Byggherren ser ikke at avslaget alt er godtatt, og den gamle saken viser ikke videre | Ny: brevteksten, visningen og serveren. Ingen regel om utfallet |
+| FM-75 | Kravposten og fristen i en ny sak sier ikke hvilken de var i den gamle | mangler | `tar_opp` på kravposten og fristen: et sted i den gamle saken med ID-en til posten. Posten får en ny ID og betegnelse. Valgfritt, for en kravpost kan være ny | P20, OV-U151. M2 gjelder bare i den samme saken | Ikke i modellen | Nei for fristen: Dagene i svaret er vernet for hver frist, og ID-ene er ikke de samme i to saker. For kravposten er det bare historikken | Ny: vernet i `spor/frist/` og visningen |
+| FM-79 | Totalentreprenøren kan ikke si at en post i endringsordren ikke lenger er bestridt, og en frist kan ikke si hvilken post den bestrider | mangler | `bestrider_ikke_lenger` på kravet: ID-ene til postene eller avslagene. `bestrider` også på fristen. Har flere bestridte poster dager for den samme fristen, gjelder kravet dem samlet ([arbeidsvalg](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074924320)), så feltet må da kunne ha flere | EO-U76 punkt 1 a, EO-U75, #3325. Ikke vedtakene om varslene | Ikke i modellen | Ja for det første. For fristen kan et eldre krav bare knyttes gjennom fristen selv | `utledning/bestridelsen.ts`, `oppgjoeret.ts`, `telling.ts` |
+| **Svaret** | | | | | | | |
+| FM-42 | `svar.gjelder`, `erstatter`, `paaberopelse`, `akseptfrist` (:203–207) | står | Svaret gjelder hele kravet som står | P12, KA-U88 | 19, `Spor.svar` | – | `utledning/kontroller.ts:99`, `utled.ts` |
+| FM-43 | Svar bare på varselet: `svar.gjelder` er varselet, eller `bare_varselet` med kravversjonen (:209) | endres | Utsagnet `svar_paa_varsel`, ett for hvert varsel: varselets ID, hva byggherren mener om det (for sent, mangler, ikke et svar, eller ingenting når innsigelsen frafalles), og etter 34.3.3 om enhetsprisene skal justeres. Gjelder også begrunnelsen etter 33.6.2. `bare_varselet` faller: Bygger et krav som står, på varselet, svarer byggherren i svaret på kravet | P16, V7, VS-U88 punkt 8, OV-U115 punkt 14 endret | 16, `Innhold.bh.omVarsler` | Nei, for den gamle formen slettes med FM-72. Ingen lagret sak i de faste journalene har `bare_varselet` (kjørt) | `utledning/kontroller.ts:145`, `svarkjeden` |
+| FM-44 | `rettidighet.i_tide` (:143). «Kom i tide», «frafalt» og «gjelder ikke kravposten» lagres likt | endres | Innsigelsen på hver kravpost eller frist har varselets ID og hva byggherren mener: for sent, eller mangler. Står varselet ikke der, er det ingen innsigelse, og da sier heller ikke brevet noe (P16). Kommandoen krever et svar for hvert varsel før brevet sendes (P12) | P12, P14, #3432 | 21, `Innsigelse.forSent`. Fravær betyr ingen innsigelse | Nei. Brevet sier det ene, og det lagrede svaret noe annet | `utledning/innsigelser.ts:183` `erGittOpp`, `erStandpunktTilVarsel` |
+| FM-45 | Byggherren kan ikke si at varselet mangler | mangler | `mangler` som egen verdi. Grunnen skrives i begrunnelsen, for P14 har bare eksempler. Det gjør formfeilen også | P14, KA-U4 endret | 21. Modellen skiller dem ikke, og ingen regel trenger det | Nei. «For sent» og «mangler» krever ulike svar fra totalentreprenøren, og svaret sier da feil ting | Ny: brevteksten |
+| FM-46 | Innsigelsen etter 33.4, 33.6.2, 34.1.2 og 34.1.3 har ett standpunkt for hele kravet (`kjerne/spor/vederlag/format.ts:683`, `kjerne/spor/frist/format.ts:348`) | endres | Innsigelsen står i leddet for kravposten eller fristen (FM-49). Byggherren kan la den gjelde bare noen av dem | P15, RS-19, RS-26, LV-U78 og LV-U85 endret, svar 8 A | 25 c, `Svar` | Nei. Uten den må byggherren avslå alle postene, eller ingen. Kjørt: en slik innsigelse for én kravpost gjør i dag saken ikke forstått | `rammerPosten`, `dagerILaget`, `frosset/byggeklosser.ts` |
+| FM-47 | En innsigelse kan ikke gjelde noen av varslene kravposten bygger på | mangler | Leddet lister innsigelsene med varselets ID. Tallet kan være delt på varslene: `deler`, også i leddet der ingen innsigelse fører fram, og for varsler uten innsigelse (RS-19a, C4). Summen lagres ikke | P15, RS-17, RS-19a | 21 a, `bare`. Modellen har bare summen | Nei. Delene er da bare i begrunnelsen | Ny: utregningen og brevteksten |
+| FM-48 | Svaret sier ikke at en innsigelse er frafalt | faller | Trengs ikke når varselet har en egen ID: En innsigelse mot det samme varselet for den samme kravposten i det forrige svaret, som ikke står i det nye, er frafalt. Regnet for 15 svar i forløpene, 0 feil (kjørt). Brevteksten er frosset og sier det | P12, P13, LV-U118 endret, #3432 | `Kjerne.innsagt`. Regnes av at den mangler | Ikke aktuelt | Ny: P13 (bare det som er gitt etter frafallet) og P16 |
+| FM-49 | Standpunktet `beloep` har ett tall uten begrensningen (`kjerne/spor/vederlag/format.ts:227`), `rettidighet.begrenset_beloep` ett til (:145), og 0 etter 34.1.2 finnes bare i utregningen | endres | Svaret på hver kravpost er `ledd` i rekkefølgen V5, V6, oppgjørsformen, V7, og til slutt `ellers`. Hvert ledd sier hva det forutsetter, og hva byggherren godkjenner da: et beløp, eller oppgjørsformen med `begrenset_av`, varslene som begrenser den (FM-57, FM-58) | P15, RS-03 til RS-10, svar 45 A | 20 og 20 a, `Tilfeller` | Nei. Uten kravposten på hver innsigelse (FM-46) kan ikke tallene legges ut etterpå | `beloepILaget`, `spor/vederlag/frysing.ts` |
+| FM-50 | Dagene står bare i utregningen, ikke i standpunktet `dager` (`kjerne/spor/frist/format.ts:170`). `spesifisering` gjelder hele kravet, med `maatte_forstaa` per frist (:157 samme fil) | endres | Samme form for hver frist: V2, V4, at fremdriften ikke ble hindret, V3, og `ellers` | P15, RS-05, RS-09, RS-26 til RS-29, #3432 | 20, `Tilfeller` | Som FM-49. Når dagene kan regnes av utregningen, er tallet ikke tapt, men at det gjaldt bare én frist | `dagerILaget`, `utledning/visning.ts` |
+| FM-51 | Hver rad i utregningen har like mange lag (`kjerne/spor/poster/format.ts:32` `kontrollerRadene`). Fristen har plass til fem lag. Det meste i en lagret sak er fire (kjørt) | endres | Lagene faller. Antall ledd er det kravposten trenger | RS-08, RS-26, RS-29 | `Tilfeller` per kravpost | Nei. Kjørt: En frist med tre lag og en med ett gjør i dag saken ikke forstått | `spor/vederlag/format.ts:811`, `spor/frist/format.ts:428`, `src/lib/components/varden/svarlagene.ts` |
+| FM-52 | `resultat`, `subsidiaert_resultat` og totalene i utregningen (`kjerne/spor/vederlag/format.ts:267`, `kjerne/spor/frist/format.ts:184`) | faller | Regnes av tallene og `blir_null`. Beholdes de, må en sak der de ikke stemmer, ikke forstås | #3432 punkt 3, CLAUDE.md om oppsummeringer, KA-U88 | `stemmer` | Ikke aktuelt. Beholdes de, er de et ekstra hjem for det samme | `spor/vederlag/frysing.ts:394`, `spor/frist/frysing.ts:82`, `spor/frist/format.ts:281` `dagsvarene` |
+| FM-53 | `blir_null` på `beloep` og `dager` | står | Skiller at posten skal bli 0, fra et avslag | EO-U73 ledd 2 | Ikke i modellen | – | `vederlagskravetErAvslaatt` |
+| FM-54 | Standpunktet `hindring` (`kjerne/spor/frist/format.ts:150`) | endres | Et ledd på hver frist (FM-50), med 0 dager. At byggherren mener det samme for alle fristene, kontrolleres når brevet sendes | P15, VS-U88 punkt 16 og 17, RS-27 | 22, `ikkeHindret` | – | `spor/frist/frysing.ts` |
+| FM-55 | Standpunktet `ikke_svar` (`kjerne/spor/frist/format.ts:144`) | endres | En merknad på fristen (FM-59), med varselet etter 33.6.2. Kan stå i hvert svar. I dag krever `kjerne/utledning/kontroller.ts:209` den første kravversjonen | V4 og V3, VS-U95 | Ikke i modellen | Nei, for den gamle arten ville bli en egen form | Visningen og brevteksten |
+| FM-56 | Standpunktet `oppgjoersform` med `oensket_oppgjoersform` og `krever_tilbud` (`kjerne/spor/vederlag/format.ts:241`) | endres | Er byggherren uenig i oppgjørsformen, er den de mener, det de godkjenner i `ellers`. Svarer de også for det tilfellet at totalentreprenørens form gjelder, står deres form i et ledd foran (RS-31). `krever_tilbud` står på svaret på kravposten | RS-31, OV-U115 punkt 5, 5a og 23 | 25 e, `annenForm`. Kravet om tilbud er ikke i modellen | Nei. Den er en del av leddene i FM-49 | `utenFastBeloep`, `erInnsigelseIVederlaget` |
+| FM-57 | Når oppgjørsformen ikke gjelder de påløpte utgiftene, regnes det av `i_tide: false` uten beløp | mangler | `begrenset_av` på oppgjørsformen med varselet etter 34.1.3: Den gjelder ikke de påløpte utgiftene. Den kan stå sammen med varselet etter 34.3.3 i det samme leddet (RS-06, RS-08) | V6, P15, RS-22, RS-28, OV-U115 punkt 23 | 25 d, `Oppgjoer.begrenset` | Nei. Tilfellet der både V6 og V7 fører fram (RS-06), kan ellers ikke uttrykkes | Ny: brevteksten og sammenfallet |
+| FM-58 | Standpunktet `justering` er ja eller nei (`kjerne/spor/vederlag/format.ts:255`) | endres | `justert` på oppgjørsformen, og `begrenset_av` med varslene etter 34.3.3 som gjør at prisene bare justeres slik byggherren måtte forstå (RS-17). Aldri et beløp, og ikke noe felt for beskrivelsen nå (S8) | VS-U148, P15, RS-17, RS-23 | `Oppgjoer.begrenset` | Nei for hvilke varsler det gjelder. Feltet for beskrivelsen kan komme senere | `lagIKravposten`, brevteksten |
+| FM-59 | `rettidighet` etter 34.4 (:142) er samme art som innsigelsene | endres | `merknader` på kravposten, utenfor leddene: varselets ID og for sent eller mangler. En merknad kan da ikke hindre sammenfall. I dag gjør den det (`kjerne/spor/vederlag/frysing.ts:387`) | V8, SU-04, RS-20, OV-U115 punkt 25 endret | 25 a. Ikke i modellen | Nei. Det blir to former for det samme, og «mangler» kan ikke sies | `erInnsigelseIVederlaget`, `spor/vederlag/frysing.ts` |
+| FM-60 | Standpunktet `forhold` og `rettidighet` etter 32.2 | endres | Ett svar for hele saken, med de samme leddene: innsigelsen etter 32.2, med ett eller flere varsler, og `ellers` | P12, V1, svar 31 B | 30, `Standpunkt` | Nei, for FM-44 og FM-49 gjelder også her | `spor/forhold/utledning.ts` |
+| **Beslutningsgrunnlaget** | | | | | | | |
+| FM-61 | `beslutningsgrunnlag.sammenfall` (:175) | endres | `godkjenner_alt`: om svaret godkjente hele kravet. Sammenfallet er noe annet, for det avhenger av de tidligere godtakelsene, og regnes. Må det nye svaret godtas, sier brevet det (FM-78) | P12, SU-10, SU-17a, MM-U60 punkt 3, HF-U23 | 39, `stemmer`, `Spor.fulltSamsvar` | Nei. Akseptfristen bygger på det | `utledning/utfylling.ts:244`, `aksepten.ts:37`, `regler/akseptfrist.ts:21`, `spor/forhold/frysing.ts:116`, `kommandoer/nyttelast.ts:689`, visningen og Varden |
+| FM-78 | Svaret sier ikke at totalentreprenøren må godta det, når de har godtatt et annet svar på det samme kravet | mangler | `maa_godtas` ved siden av `godkjenner_alt` | P12, [F4](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074012320), SU-10 | 40, `Spor.harGodtatt` | Ja. Det kan regnes av journalen. Men brevteksten er frosset, og bør lages av feltet | Ny: brevteksten. Ingen regel |
+| FM-62 | `beslutningsgrunnlag.linje` (:174) | faller | – | #3432 punkt 4 | Ikke i modellen | Ikke aktuelt | Feltet leses bare av tester |
+| FM-63 | `beslutningsgrunnlag.innsigelser_lest_med` (:178) | faller | Et svar som ikke har innsigelsen, har frafalt den. Et registrert svar har ingen virkning | P12, MM-U60 punkt 3 og 11 endret, KA-U52 endret | 19, `Spor.etterBh` | Ikke aktuelt. To svar i de faste journalene har feltet | `leser.ts:314`, `kommandoer/handlinger.ts:291`, `frosset/standpunkt.ts` |
+| FM-64 | `virkninger`, `upaavirket` og `uten_virkning`: laget hvert standpunkt står i (:165–173) | endres | Plassen i lista i FM-49 og FM-50 sier det for hver post. Et lag for hele svaret passer ikke når postene har ulike innsigelser | P15, OV-U32 | `Tilfeller`, `Innsigelse.plass` | Nei. Må endres sammen med FM-46 | `kontrollerRadene`, brevteksten, `svarlagene.ts`, `lesing.ts` |
+| FM-65 | `regelversjon` og `varslingsplikt` (:163, :176) | står | – | B-13, GR-U12, MM-U50 | Ikke i modellen | – | `spor/forhold/tekst.ts:178`, `spor/forhold/frysing.ts:116` |
+| **Godtakelsen** | | | | | | | |
+| FM-66 | Utsagnet `aksept` med `gjelder` svaret og `regelversjon` (:324) | står | Gjelder hele svaret, med innsigelsene, også etter 32.2. Å godta innsigelsen er ikke et eget utsagn. Godtakelsen av avslaget på forholdet avslutter saken (P20). `utfall` kommer i tillegg (FM-77). `foerst_gitt` (FM-10) når den ble gitt i et dokument | P12, KA-U92, SU-06, SU-34 | 34 og 38, `Handling.godtar`, `godtarAvslaget` | – | `utledning/aksepten.ts`, `godtattavslag.ts` |
+| FM-77 | Godtakelsen og trekket sier ikke hva de fører til | mangler | `utfall`: for hver kravpost og frist det som var `krevd`, det som er `godtatt`, og varslene innsigelsene som godtas, gjelder. For forholdet og trekket hvilke krav som faller bort, og om saken er avsluttet. `betinget` når forholdet ikke er avklart. Utfallsdelen regner det før brevet låses | [F1 og F5](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074012320), P12, P20, MM-U50. Arbeidsvalg i bestillingen | Regnes av `Kjerne`. Ikke lagret | Nei for teksten: Den samme godtakelsen kan bety 400 000 kr eller 0 kr når brevet leses alene. Utfallet selv er ikke tapt | Ny: brevteksten, tabellen og kontrollen i CI. **Ingen regel** |
+| **Endringsordren** | | | | | | | |
+| FM-67 | Utsagnene `endringsordre`, `post` og `avslag` (:396–439) | endres | `saerskilt` får `rigg_og_drift` på posten. Utsagnet `endringsordre` får `paalegger_endring`, påkrevd når ingen av sakene gjelder en endring (EO-U71, #3288). `avslag.gjelder` er kravposten, og `saerskilt` faller der, for den særskilte posten er en kravpost (FM-23) | EO-U49, EO-U77 | 43, `Ordre`. Vederlaget og avslaget er ikke i modellen | Nei for `avslag`. `paalegger_endring` må være med før den første endringsordren: Uten den gir brevet et pålegg byggherren ikke har valgt. Ja for resten | `utledning/endringsordre.ts`, `spor/frist/utledning.ts` |
+| FM-68 | Leseren avviser en endringsordre som ikke er et brev fra løsningen (`kjerne/format/leser.ts:797`) | mangler | En egen hendelsestype for endringsordren på papir i EO-saken: datoen den ble sendt, dokumentkoden i brevet, vedlegget, og de samme utsagnene som i en sendt endringsordre. Den virker, så den er ikke et dokument | P7, EO-U49 punkt 51–58, LV-U45, EO-U77 | 2, `Ordre.paaPapir` | Ja. Til den finnes, endrer ikke en papirordre fristen, og sakene stenges ikke | `utledning/endringsordre.ts`, `server/kommandoer.ts:867` |
+| FM-69 | `post.gjengir`: hendelsen med enigheten posten gjengir (:414) | endres | Bare svaret eller godtakelsen i et brev kan være den. Navnet «enighet» i teksten følger «sammenfall» | P1, EO-U77 punkt 2 | Ikke i modellen | Ja. ID-en er entydig | `spor/frist/utledning.ts:302`, `frosset/brevtekst.ts:925` |
+| FM-70 | Utsagnet `bestridelse_av_utsagn`, hendelsen `henvisning_fra_sak` og `sak_opprettet` (:442, :847, :853) | endres | `bestridelse_av_utsagn` kan også ha `ubesvart`: kravene en endringsordre på papir ikke svarte på. `utsagn` er da ikke påkrevd (N11 c, C10). EO-saken må også ta imot innlegg (EO-U49 punkt 58), som `utledning/endringsordre.ts:118` avviser i dag | EO-U54, EO-U49 punkt 6, 35, 58 og 71 | Ikke i modellen | Ja, sammen med FM-68 | `utledning/bestridelsen.ts`, `koe_api.skriv_hendelse` |
+| **Partene og versjonen** | | | | | | | |
+| FM-71 | Leseren krever at krav og varsel er fra totalentreprenøren og svar fra byggherren (`kjerne/format/leser.ts:438` `PART_FOR_UTSAGN`, `:618`) (kjørt) | står | Se «Byggherrens egne varsler og krav» | #2714, OV-U127 punkt 3, 34.3.2 | Ikke i modellen (`Innhold.te`, `Innhold.bh`) | Ja. Et nytt format kan åpne for det, og ingenting i de gamle radene er tapt | `leser.ts` |
+| FM-72 | Format 1–5 leses, og `REGELVERSJON_VS_U98` skiller eldre svar (:70, `kjerne/utledning/kontroller.ts:48`) | endres | Ett nytt format som er det eneste som leses. Format 1–5 og grenen for eldre svar slettes | B-17, B-10, #3432 punkt 4 | Ikke i modellen | Ikke aktuelt. Etter første ekte sak må hvert format leses for alltid | `leser.ts:1154` `lesJournal`, `utledning/kontroller.ts:252` |
+
+## De fire punktene i del D
+
+| Punktet i #3498 | Radene |
+| --- | --- |
+| Hvilket dokument et brev svarer på eller holder fast ved, med datoen | FM-03, FM-10, FM-11, FM-12 |
+| Hvilke varsler hver kravpost og frist bygger på, og grunnen (#3413) | FM-17 til FM-26, FM-36 |
+| Hva byggherren sa om varselet for hver kravpost (#3432) | FM-44 til FM-60 |
+| Byggherrens egne varsler og krav (#2714) | FM-03, FM-07 og FM-71 |
+
+**Formen avgjøres nå for alle radene.** Skillet er om en rad kan *bygges* senere uten at et sendt brev mangler noe, eller at det blir to former:
+
+- **Kan bygges senere,** fordi det bare legger til et valgfritt felt eller et nytt utsagn: FM-15, FM-28, FM-36, FM-68 med FM-70, FM-69, FM-71, FM-78, den første delen av FM-79, og den delen av FM-73 som gjelder merkingen oppgitt senere.
+- **Må være inne før den første ekte saken:** alle de andre radene som ikke står.
+- Uten FM-28 og FM-68 må P7 og P11 sies å ikke være bygget. FM-28 bør ikke vente: Uten den kan ikke en feil dato etter VS-U147 rettes.
+
+**Rekkefølgen:** FM-01 og FM-72 først. Så stedet og varselhenvisningen (FM-20) og listene på kravet (FM-19, FM-22 til FM-24, FM-41), og så det en ny sak trenger (FM-21 og FM-74 til FM-76). Så svaret (FM-43 til FM-51, FM-54 til FM-60, FM-64). `utfall` (FM-77) krever utfallsdelen. `foerst_gitt` (FM-10) er et valgfritt felt på alle dem og bygges sammen med dem.
+
+## Prøvd som typer
+
+`node proeven/formatkontroll.ts` leser forløpene og tabellene fra vedtaksgrenen og stopper hvis én av dem ikke finnes som data.
+
+| Hva | Resultat (kjørt 25.12) |
+| --- | --- |
+| Forløpene i `forloep.md` og `forloep-codex.md` | 71 av 71 og 10 av 10 |
+| Radene SU, RS og GP i `tabeller.md` | 119 av 119. RS-25, SU-39a og GP-31 er utgått og har ingen data. SU-49, SU-50 og GP-29 viser til forløpene N40, N48 og N49 |
+| Hver henvisning treffer, også i en annen sak, leddene står i riktig rekkefølge, og intet tall er bedre enn det neste | 0 feil. Radene som ikke kan sendes, avvises, også alt som sendes i en avsluttet sak (SU-39, SU-43, SU-47 og SU-48) |
+| Utfallet regnet rett av formatet, mot kolonnen «Utfallet» eller «Sammenfall hvis det godtas» | 87 rader, 0 ulike |
+| `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 51 brev, 0 ulike |
+| Forespørselen som følger varselet, mot den gamle saken | N49, N49b og NY-8, 0 ulike |
+| Hvilke innsigelser som er frafalt, og hvilke dager som er vernet, regnet av ID-ene | 15 svar og 21 krav, 0 ulike |
+| En feil lagt inn med vilje, 15 ganger før og 15 ganger i de nye formene | Alle fanget. En av de første ble først fanget etter at forløpet NY-3 ble lagt til |
+
+**Hva det ikke viser:** Dataene er skrevet av den samme økta som formatet. En annen kan ha lest et forløp annerledes. De frosne brevfeltene (FM-09), forseringssaken og hvordan skjemaet fyller ut dataene er ikke med. SU-51 til SU-54 er bare uttrykt, ikke regnet. `bestrider_ikke_lenger`, `paalegger_endring` og `venter_paa` har form, men ingen data.
+
+**Funnet da radene ble skrevet:** RS-09 og RS-29 har innsigelser både etter V4 og V3 mot de samme dagene. Det går bare når svaret på forespørselen ikke hadde dager, eller når dagene var krevd før. Ellers er de vernet. Tabellen bør si det.
+
+## Forespørselen
+
+**Forespørselen etter 33.6.2 gjelder ett varsel etter 33.4** ([svar 58](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073696661), bekreftet av oppdragsgiver 25.12). To [arbeidsvalg fra orkestratoren](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073747229) følger med: Totalentreprenøren fordeler dagene bare når de svarer på en forespørsel, og byggherren kan spørre om et varsel som står i et dokument.
+
+| Regelen | I formatet |
+| --- | --- |
+| Et varsel etter 33.4 har en grunn og en egen ID, og en sak kan ha flere | `gjelder` er påkrevd (FM-16, FM-20) |
+| Forespørselen viser til varselet, også i et dokument | Hele varselhenvisningen (FM-41) |
+| Svaret følger forespørselen | Varselet etter 33.6.2 har `svarer_paa` (FM-27) |
+| Kravet som svarer, sier for hver frist hvor mange dager som bygger på varselet | `svarte_dager` på fristen (FM-22), med ID-en til varselet etter 33.4. Står alltid når kravet svarer på en forespørsel i et brev, også når alle dagene bygger på det |
+| Vernet gjelder dagene i svaret | Regnes av `svarte_dager`. Et senere krav viser til svaret med ID |
+| Innsigelsen etter 33.6.2 rammer bare de dagene | `deler` i leddet: 0 for varselet det ble spurt om, og resten for de andre (FM-47) |
+| Bytter totalentreprenøren varselet etter at byggherren har spurt, kan byggherren fortsatt gjøre innsigelsen ([arbeidsvalg](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073941777)) | Innsigelsen kan vise til svaret på forespørselen også når kravet ikke nevner det. Er det ikke noe svar, viser den til forespørselen: `foresporsel` i stedet for `varsel` (NY-6) |
+| Vernet endres ikke av et bytte i et kort brev | Regnes av `varselbytte` (NY-5). Sier et nytt krav at dagene bygger på en annen grunn, er de ikke vernet (NY-3) |
+| Vernet faller bare bort når det var dagene for det varselet det ble spurt om, som ble krevd før (60 A) | `bygger_paa` på varselet etter 33.6.1 (FM-26), bare i kravet som svarer på forespørselen (N50) |
+| Forespørselen følger varselet til en ny sak | `forespurt` på varselet (FM-76, N49) |
+
+*Eksempel (N47):* 14 dager, og 6 av dem er for stein, som byggherren spurte om. Svaret er 0 + 8 hvis svaret på forespørselen kom for sent, 6 + 3 hvis bare dagene kom for sent, og ellers 6 + 8.
+
+- **Resten fordeles ikke.** Hindringene kan overlappe, så delene kan bli flere enn dagene i kravet (NY-4). Er flere varsler spurt om, regner prøven vernet som summen, men aldri mer enn dagene i kravet. Det siste er en lesning.
+- **Én for hvert varsel, og bare før dagene er krevd:** Det er en kontroll før sending og ikke et felt.
+
+## Den nye saken om det samme forholdet
+
+Trekker totalentreprenøren påberopelsen, eller godtar de avslaget på forholdet, er saken avsluttet, og forholdet tas opp i en ny sak (59 B, OV-U151 og punkt 20 i VS-U146). **Alt under må være med før den første ekte saken,** for et sendt brev kan ikke få det senere.
+
+| Det som følger med, eller vises | I formatet |
+| --- | --- |
+| Hvilken sak det gjelder, og om den ble trukket eller avslaget godtatt, med datoen | `tar_opp` på påberopelsen, og en henvisningsrad i den gamle saken (FM-74) |
+| Varslene, med datoene de har | `sak` i stedet, og den samme ID-en (FM-20, FM-21) |
+| Forespørselen etter 33.6.2, med svaret eller datoen den ble mottatt | `forespurt` på varselet etter 33.4 (FM-76) |
+| Et standpunkt som ble gitt i den gamle saken | `foerst_gitt` med `sak` (FM-10) |
+| Hvilken kravpost eller frist det var | `tar_opp` på kravposten og fristen (FM-75) |
+| Krav og svar | Følger ikke med. De sendes på nytt |
+
+*Eksempel (N49):* Byggherren ba 1.3 om dagene for stein. Totalentreprenøren svarte ikke, trakk påberopelsen 10.3 og krever 14 dager i en ny sak 1.6. Varselet har forespørselen med datoen 1.3, og byggherren kan si at svaret kom for sent: 0 / 14. Svarte de med 14 dager 5.3, og krever 16 i den nye saken, er 14 vernet: 14 / 16.
+
+- **Serveren lager kopien, og kjernen leser bare den nye saken.** Den gamle saken er avsluttet, så kopien kan ikke bli feil av noe som sendes der.
+- **At dagene ble krevd før forespørselen, følger også med** (`krevd_foer`, NY-8), når det var sagt i den gamle saken ([V28](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074749320), et arbeidsvalg). Datoen rettes med et varselbytte i den nye.
+- **`tatt_opp_i_ny_sak` er en ny rad i `koe.relasjonsart`,** altså en migrasjon. Den følger mekanismen for en sak som inngår i en endringsordre, og skrives i den samme transaksjonen som påberopelsen.
+- **Ikke avgjort:** Punkt 20 gjelder en avsluttet sak. Bruker totalentreprenøren varselet fra en sak som fortsatt er åpen, venter svaret på om forespørselen følger med. Se «Spørsmål».
+
+## Utfallet i brevet
+
+Funnene er fra [prøven av brevene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074012320). **Ingen regel leser `utfall` eller `maa_godtas`.** Et senere utfall regnes av kravet, svaret og godtakelsen. Teksten og tabellen lages av feltene, og CI sammenligner dem med det utfallsdelen regner.
+
+| Funnet | Det brevet må si | Hvor det står |
+| --- | --- | --- |
+| F1 | Hva som er godtatt og gitt opp for hver kravpost og frist | `utfall.poster` i godtakelsen: `krevd`, `godtatt` og `innsigelser` (FM-77). Det som er gitt opp, er forskjellen |
+| F2 | Om justeringen av enhetsprisene er godtatt, begrenset eller avslått | `justert` og `begrenset_av` på oppgjørsformen i leddet (FM-57, FM-58) |
+| F4 | At totalentreprenøren må godta på nytt | `maa_godtas` på svaret (FM-78) |
+| F5 | At kravene faller bort, og om saken er avsluttet | `utfall.faller_bort` og `utfall.saken` i godtakelsen og trekket (FM-77) |
+| F6 | At et avslag på forholdet er gitt før, og ikke nå | Ikke noe nytt felt. Brevet har bare svarene det gir, og `paaberopelse` på svaret (FM-42) |
+| F7 | Om svaret har et forbehold | Ikke noe felt. Forbehold er fritekst i begrunnelsen, så setningen bør bare vise til den |
+| F8 | Dagene for hver frist i hvert tilfelle | `ledd` på hver frist, med sitt eget tall (FM-50, FM-51) |
+
+*Eksempel (C7):* Kravet er 320 000 kr. Byggherren sier at varselet kom for sent, og godkjenner 140 000 kr hvis det fører fram. Godtakelsen lagrer: krevd 320 000, godtatt 140 000, innsigelsen mot varselet 28.7.
+
+## Byggherrens egne varsler og krav (#2714)
+
+Byggherrens krav etter 34.3.2, med varsel etter 34.3.3, avvises i dag (OV-U127). Prøvd med forløpet BH-1: Varselet, kravet og totalentreprenørens svar går inn i de samme formene, når `paaberopelse` på svaret blir valgfri.
+
+**Må være med nå,** og er det:
+
+- Dokumentet kan si at byggherren varslet, etter hvilken bestemmelse og om hva (FM-03, FM-07). Ellers er et varsel byggherren alt har sendt, bare fritekst.
+- Ingen form har parten i navnet. Parten er `aktor_rolle` på raden. Varselhenvisningen, kravposten og svaret med ledd er de samme for begge.
+
+**Kan komme senere uten migrering:**
+
+- Leseren åpner for krav og varsel fra byggherren og svar fra totalentreprenøren (`PART_FOR_UTSAGN`). To rekker av krav i det samme sporet skilles på parten og på `erstatter`.
+- `paaberopelse` på svaret blir valgfri. Alle svarene fra før har den.
+- En post i endringsordren med justerte enhetspriser kan vise til byggherrens varsel. En endringsordre sendt før det har ikke noe å vise til, for varselet kan ikke sendes fra løsningen. Hvordan de henger sammen, er ikke avgjort (EO-U43).
+- Hva kravposten til byggherren kalles. `betegnelse` er i dag P1, P2 og så videre.
+
+## Navnene
+
+De blir lagrede kontrakter. Navn som finnes fra før, er ikke med. Oppdragsgiver bør si om ordene er riktige.
+
+| Forslaget | Betyr | Alternativet | Hvorfor forslaget |
+| --- | --- | --- | --- |
+| `sted` | Brevet eller dokumentet noe står i, med datoen | `kilde` | P10: «Varselet kan stå i» |
+| `varsler` | Varslene kravet, kravposten eller fristen bygger på | `bygger_paa` | Ordet i P9 |
+| `gjelder` på varselet | Grunnen, utgiftene eller arbeidet. Erstatter `arbeid` | `grunn` | Tabellen: «Varselet gjelder». Men `gjelder` er også ID-en til noe i andre utsagn |
+| `svarer_paa` | Forespørselen varselet etter 33.6.2 svarer på | – | Vanlig ord |
+| `bygger_paa` | Varslene etter 33.4 dagene krevd før forespørselen gjaldt | – | P9: «varslene den bygger på» |
+| `svarte_dager` | Dagene som bygger på varselet det ble spurt om | `dager_for_varselet` | De sto i svaret på forespørselen |
+| `foerst_gitt` | Hvor og når standpunktet først ble gitt | – | Ordlyden i «Felles» |
+| `gjaldt`, `svarte_paa` | Varselet innsigelsen da gjaldt, og kravet dokumentet svarte på | – | P13 og P3 |
+| `poster` og `post` | Kravpostene eller fristene, og den svaret gjelder | `kravposter` og `frister` | Én form for begge. Men endringsordren har også en `post` |
+| `ledd` | Det byggherren sier for hvert tilfelle, i rekkefølge | `tilfeller` | Ordet i tabellene |
+| `hvis` | Det leddet forutsetter: `varselet`, `ikke_hindret` eller `annen_oppgjoersform` | `forutsetter` | «hvis innsigelsen fører fram» |
+| `ellers` | Det byggherren godkjenner når ingen av leddene slår til | – | «og ellers 14» |
+| `godkjenner` | Det byggherren godkjenner i leddet | – | P15 |
+| `innsigelser` med `mener`: `for_sent`, `mangler` | Innsigelsen mot et varsel | `i_tide: false` | P14 skiller dem |
+| `merknader` med `ikke_et_svar` | Det som sies uten følge | – | V8 og VS-U95 |
+| `begrenset_av` | Varslene som begrenser oppgjørsformen | `begrenset_etter` | P15 |
+| `ingenting` | Kravposten er tapt, når den ikke har et beløp | `tapt` | Byggherren mener, løsningen avgjør ikke |
+| `deler` | Tallet fordelt på varslene | – | P15 |
+| `tar_opp` med `ved`: `trekk`, `godtatt_avslag` | Saken, kravposten eller fristen som tas opp igjen i en ny sak | `fortsetter` | P20: «ta forholdet opp igjen» |
+| `tatt_opp_i_ny_sak` | Arten av henvisningen i den gamle saken | – | Som over |
+| `forespurt` med `svar` og `krevd_foer` | Forespørselen som følger varselet fra den gamle saken | `foresporsel` | `foresporsel` er alt utsagnet. Forslaget sier at varselet er spurt om |
+| `utfall` med `krevd`, `godtatt`, `innsigelser`, `betinget`, `faller_bort` og `saken` | Hva godtakelsen eller trekket fører til | `virkning` | «Felles» bruker ordet *utfallet* |
+| `venter_paa` | Kravposten er ikke gjort opp, for byggherren har bedt om et tilbud | – | OV-U115 punkt 5a |
+| `maa_godtas` | Totalentreprenøren må godta det nye svaret | – | P12: «må de likevel godta det nye» |
+| `bestrider_ikke_lenger` | Posten er ikke lenger bestridt | – | EO-U76 punkt 1 a |
+| `paalegger_endring` | Endringsordren pålegger en endring | – | EO-U71 |
+| `godkjenner_alt` | Svaret godkjenner hele kravet | `sammenfall` | Sammenfall er noe annet nå |
+| `varselbytte` med `fra` og `til` | Et annet varsel, eller en rettet dato | `retting` | P11: «bytte varsel» |
+| `svar_paa_varsel` | Svaret bare på et varsel | `varselssvar` | P16 |
+| `innhold` på dokumentet | Hva dokumentet sier, og hvem som sa det | `gjelder` | P2 |
+| `ber_om_brev` | Parten ber om at dokumentet sendes som brev | – | P5 |
+| `ubesvart` | Kravene en endringsordre på papir ikke svarte på | – | EO-U49 punkt 35 |
+| Hendelsestypene `brev`, `dokument` og `papirordre` | Raden i journalen. Brevet heter i dag `dokument_registrert` | Behold `dokument_registrert` for brevet | «Felles» skiller brev og dokument. Navneendringen berører basen |
+
+## Den eldre lista vurdert på nytt
+
+Den bygde på at hvert standpunkt gjelder for seg. Hele kravet, hele svaret og hele godtakelsen gjelder.
+
+| Nr. | Feltet | Nå |
+| --- | --- | --- |
+| 1 | Utsagn for én ting | Faller. Krav, svar og godtakelse gjelder sporet. Bare varslene og innsigelsene er per post |
+| 2 | Ny versjon med bare postene som endres | Faller. Dagens regel står (FM-39) |
+| 7 | Kravversjonen svaret gjelder, per kravpost | Faller. `svar.gjelder` står (FM-42) |
+| 8 | Hvilket svar en godtakelse gjelder, per post og tilfelle | Faller. `aksept.gjelder` står. Tilfellet er det første leddet i svaret (FM-66) |
+| 9 | Å godta innsigelsen for seg | Faller. Den godtas med svaret (FM-66) |
+| 13 | Svaret på forholdet for bare vederlag eller bare frist | Faller. Ett svar for hele saken (FM-60) |
+| 14 | Brevet sier hvilke krav som trekkes når avslaget godtas | Faller. Kravene faller bort av regelen, som i dag (FM-40, FM-66) |
+| 3–6, 10–12, 15, 16 | – | Gjelder: FM-19 til FM-24, FM-17 og FM-18, FM-44 og FM-45, FM-49, FM-10, FM-01, FM-71, FM-61 |
+
+## Dokumentet som egen art
+
+Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglene.
+
+| | A. Ny hendelsestype for dokumentet (anbefalt) | B. Samme hendelsestype, med et felt for arten |
+| --- | --- | --- |
+| Typen i kjernen | `Domenehendelse` får en egen art. Utledningen som bare tar brev, kan ikke få et dokument | Samme virkning hvis leseren deler dem. Glemmes det ett sted, virker dokumentet |
+| Basen | `koe_api.skriv_hendelse` krever et leveringsoppdrag for `dokument_registrert` og avviser det for alle andre typer. Den må endres, for vedlegget i dokumentet skal leveres til Catenda. Det er en objektfil, ikke en migrasjon | Ingen endring |
+| Serveren | `loepenummerFor` (`server/kommandoer.ts:470`) og leveringen må kjenne typen | Ingen endring |
+| Navnet | Brevet heter fortsatt `dokument_registrert`, som da er misvisende. Skal det hete noe annet, må også `koe_sikkerhet.innlegg` (migrasjon, bundet til radsikkerheten) og `koe.hendelse_prosjekt_med_brev` endres | Det samme problemet med navnet |
+
+## Hva databasen kontrollerer
+
+**Den kontrollerer ikke krav, svar, varsler eller standpunkter.** Det finnes ikke noe JSON-skjema, og ingen `CHECK` eller trigger leser dem. Lest i `database/objekter/` og migrasjonene, ikke spurt i en base.
+
+| Sted | Hva det leser i nyttelasten | Må endres |
+| --- | --- | --- |
+| `koe.hendelse`, `hendelse_data_er_objekt` og `hendelse_format` (`20261016100000_journal.sql`) | At `data` er et JSON-objekt, og at `format` er 1 eller høyere | Nei |
+| `koe.hendelse_uforanderlig` | Ingenting. Avviser all endring og sletting | Nei. Men en lagret rad kan derfor ikke migreres |
+| `koe_api.skriv_hendelse` | `$.brevtekst` (gir løpenummeret), `$.art`, `$.fra_sak`, `$.fra_hendelse`, og leveringsoppdraget etter hendelsestypen | Bare for alternativ A, og kanskje for FM-68: Basen gir bare en sak kode og løpenummer når raden har brevteksten fra løsningen. En endringsordre på papir får derfor ikke noe nummer, som LV-U45 sier, og bestridelsen må bruke dokumentkoden i brevet |
+| `koe_sikkerhet.innlegg` | At raden bare har utsagnet `innlegg` | Nei. FM-15 er et felt på det samme utsagnet |
+| `koe.hendelse_prosjekt_med_brev`, `koe_api.bind_vedlegg`, `koe.sakrelasjon_fra_journalen`, `koe_api.opprett_sak` | `$.brevtekst`, `$.dokumentasjon`, henvisningen, og sakstypen og tittelen | Nei |
+| `koe.leveringsoppdrag`, `koe.brevets_vedlegg`, `koe_drift.brev_etter_tidspunkt` | En frosset kopi av hele `data` i `innhold.brev.dokument`: `dokumentasjon` og `avsender` | Ja. `avsender` flyttes til punktene i dokumentet (FM-07), og et møtereferat kan ha to |
+| `koe.relasjonsart` | Artene av henvisning mellom saker | Ja. En ny rad for FM-74. FM-21 er et felt i kravet |
+
+## Lagrede saker
+
+| Hvor | Hva det er (talt i dag) | Hvem bruker det | Hvordan det lages | Migreres, lages på nytt eller kastes |
+| --- | --- | --- | --- | --- |
+| `docs/domenetabell/brukerforlop/startjournaler.json` | 155 rader i 24 saker, format 1 og 5. 16 registrerte krav, svar og varsler | Demoen (`src/lib/kjernesak/demosak.ts`), `kjerne/tester/brukerforloep.test.ts` og flere | `node kjerne/tester/brukerforloep.ts --skriv`, fra `BF-*.json` | **Lages på nytt.** Forløpene som legger til krav, svar eller varsler, må først endres for hånd |
+| `docs/domenetabell/brukerforlop/rapportprosjekt.json` | 89 rader i 25 saker | Demorapporten (`src/lib/kjernesak/demorapport.ts`) og rapporttestene | Samme kommando, fra `kjerne/tester/rapportprosjekt.ts` | **Lages på nytt** |
+| `docs/domenetabell/journalsett/1651.jsonl` og `3280.jsonl` | 194 forløp, 342 saker, 1 481 rader, alle i format 5. Kjernen forstår alle (kjørt) | `kjerne/tester/journalsett.test.ts` og `.github/scripts/journalvakt.py` | `node kjerne/tester/journalsett.ts --lag-paa-nytt <issue> "<grunn>"` | **Lages på nytt** med grunnen i `omstarter.json`. Vakten tillater det til `FOERSTE_EKTE_SAK` er satt |
+| `docs/domenetabell/bevis-saker-maalmodell.json` | 251 forløp og 200 genererte. Handlinger, ikke rader. 73 steg setter inn en rad direkte | `kjerne/tester/kjoerer.ts`, `server/tester/bevissaker.test.ts` | For hånd | Forløpene står, men handlingene, radene og forventningene må **endres for hånd**. 25 forløp har et krav, svar, varsel eller en aksept med datoen `sendt` |
+| `docs/domenetabell/bevis-saker.json` | 63 forløp fra Python-kjernen | Bare `docs/verktoy/domenetabell.py` og dokumentkontrollene | For hånd | Berøres ikke av formatet. Kjernen leser dem ikke |
+| Demoen i nettleseren | En journal i minnet fra startjournalene | Demoruta | Når ruta åpnes | Ingen lagring. Følger startjournalene |
+| `sprakprove/kjernelagring/` og `sprakprove/skrivesti/` | Ingen faste saker. Kjører de samme forløpene mot testbasen | CI | Lages i hver kjøring | **Lages på nytt av seg selv.** `kompatibilitet.test.ts` prøver lesing av et eldre format |
+| Testbasen i SQL Server | Bygges for hver kjøring (`opprettMigrertTestbase`), ingen seed-fil | CI og `saksrute.ts` | Fra `database/`, og sakene av testene | **Kastes** |
+| `.claude/skills/mockup-nettleser/testsaker.ts` | Handlinger, ikke rader | `saksrute.ts --testsak` | Kjøres mot testbasen | Handlingene som legger til med virkning, må **endres for hånd** |
+| Rader skrevet i testene i `kjerne/tester/`, `server/tester/`, `src/` og `prove/azuresql/` | Ikke talt som saker | Testene selv | For hånd | **Endres for hånd** der de har feltene over |
+| Testmiljøet i Azure, basen `koe` | Ukjent antall. `infra/README.md` sier at en webhook har opprettet minst én sak der | Oppdragsgiver | Brukt for hånd | **Kan kastes** etter B-17 («Dagens testsaker forkastes»), etter ja fra oppdragsgiver. Radene kan ikke endres i basen, så det betyr en ny base. Leveringsoppdragene har en kopi av de samme feltene. Blir de liggende, viser løsningen at saken ikke er forstått |
+| Godkjenningspakkene, `koe.godkjenningspakke.brev` | Brevet slik det ble lagt fram, som JSON | `server/godkjenning.ts`. `lagPakke` kalles i dag bare av testene | – | Ingen å migrere i repoet. Formen følger svaret og må endres med det |
+| Utkastene i nettleseren (`src/lib/components/varden/lagredeutkast.ts`) | Valgene i skjemaene, i `localStorage` | Den som skrev dem | Lagres mens parten skriver | **Kastes**: Øk `UTKASTFORMAT`. Tekstene vises fortsatt |
+| Bufferen, `koe.kjernebuffer` | Avledet av journalen | Sakslisten | Regnes ut | **Regnes på nytt** når versjonen øker |
+
+## Kjernen og modellen
+
+- **Der kjernen har rett og modellen mangler noe (lest):** Modellen har `foerstGitt` på hele brevet. P3 og P13 krever det for hvert standpunkt (FM-10). Modellen legger delene for hvert varsel sammen til ett tall. P15 lar byggherren svare for hvert varsel (FM-47). Modellen har én forespørsel i saken, uten varselet den gjelder (FM-41).
+- **Modellen var videre enn vedtaket (lest):** Der kan flere kravposter være særskilte. Det gjelder nå etter 61 A (FM-23).
+- **Modellen krever ikke at byggherren svarer «ingen innsigelse».** P12 krever det før sending. Kommandoen krever svaret. Det lagrede brevet har bare innsigelsene (FM-44).
+- **Modellen har ikke** merknaden etter 34.4, beskrivelsen av justeringen, enhetsprisen, datoen utgiftene ble kjent, forespørselen i et dokument eller frafallet som et eget utsagn.
+- **Kjernen har alt** rekkefølgen med hindringen mellom 33.6.2 og 33.6.1 (FM-54), og den faste ID-en på fristen som VS-U147 trenger (FM-38).
+- **Kjernen kan alt ha tre og fire tall.** Fire lag finnes i en lagret sak (kjørt). Det som mangler, er ulike innsigelser for postene i det samme svaret.
+
+## Spørsmål
+
+[Svarene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073941777) på de tre spørsmålene fra denne fila:
+
+1. **Kan et krav ha flere kravposter for nedsatt produktivitet?** Ja ([61 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074296313)). Se FM-23.
+2. **Kan byggherren gjøre innsigelsen etter 33.6.2 når totalentreprenøren har byttet varselet?** Ja, som et arbeidsvalg. Se «Forespørselen».
+3. **Faller vernet bort når dagene krevd før forespørselen bygde på en annen grunn?** Nei ([60 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074372648)). Se FM-26.
+4. **Følger forespørselen varselet også fra en sak som fortsatt er åpen?** Venter på oppdragsgiver ([spørsmål 63](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8074924097)). Svares det ja, får varselet `forespurt` også fra en åpen sak, med det som er sant når kravet sendes. Formen er den samme i begge.
+
+Besvart før som et arbeidsvalg ([S8](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073002137)): Beskrivelsen av justeringen får ikke noe felt nå. Byggherren kan forklare den i begrunnelsen.
+
+## Ikke lest eller ikke kontrollert
+
+- Katalogen i en base er ikke spurt. Det som står om basen, er lest i objektfilene og migrasjonene. Testmiljøet i Azure er ikke åpnet.
+- Leserne i siste kolonne er de viktigste, funnet med søk og lest i kjernen. De er ikke en full liste for Varden og `server/`. `LESBART` i `kjerne/tester/lesbart/` har alle leserne i reglene og må gås gjennom for hver rad.
+- `relasjoner.toml` og `handlinger.toml` er bare slått opp i, ikke lest helt. Antallet tester som treffes, er ikke talt.
+- Kommandoformatet (`kjerne/kommandoer/kommando.ts`) er bare lest der det gir formen på det lagrede. Det må endres med formatet, men er ikke lagret.
+- Kjørt: `utledJournal` over alle de faste journalene, og ti endrede rader, med et skript utenfor repoet. Radene merket «(kjørt)» bygger på det. Resten er lest.

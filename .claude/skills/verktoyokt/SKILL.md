@@ -1,6 +1,6 @@
 ---
 name: verktoyokt
-description: Verktøyøkta i endringsmeldinger. Én økt på Haiku i et eget miljø der oppdragsgiver logger inn Codex og Gemini. Økta kjører review og sparring og bestiller bygging hos Codex. Her står oppstarten, bestillingene, kjøringen og hvordan svaret leveres. Brukes av verktøyøkta, orkestratoren og byggeøkta.
+description: Verktøyøkta i endringsmeldinger. Én økt på Sonnet i et eget miljø der oppdragsgiver logger inn Codex og Gemini. Økta kjører review og sparring og bestiller bygging hos Codex. Her står oppstarten, bestillingene, kjøringen og hvordan svaret leveres. Brukes av verktøyøkta, orkestratoren og byggeøkta.
 ---
 
 # Verktøyøkta
