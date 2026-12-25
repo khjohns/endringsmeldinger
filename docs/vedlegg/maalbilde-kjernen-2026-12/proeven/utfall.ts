@@ -31,7 +31,6 @@ const TOMT_FORHOLD: Forhold = {
   svar: null,
   besvart: false,
   avslagetGodtatt: false,
-  frafalt: false,
 };
 export const NY_SAK: Stillingen = {
   forhold: TOMT_FORHOLD,
@@ -64,7 +63,7 @@ function sporetEtterTe(x: Spor, h: Handling | null): Spor {
 const sporetEtterBh = (x: Spor, svar: Svar | null): Spor =>
   svar ? { ...x, svar, godtatt: false } : x;
 
-const heltAvslag = (t: Tilfeller<Standpunkt>) => alle(t).every((s) => s === 'avslaatt');
+export const heltAvslag = (t: Tilfeller<Standpunkt>) => alle(t).every((s) => s === 'avslaatt');
 export const staar = (f: Forhold): boolean => !!f.paaberopt && !f.avslagetGodtatt;
 /** HF-U35 punkt 10: godtatt innsigelse etter 32.2, når forholdet ellers er godkjent, lar saken være åpen. */
 export const aapent = (f: Forhold): boolean =>
@@ -76,6 +75,8 @@ function forholdetEtterTe(f: Forhold, o: BrevFraTe['forholdet']): Forhold {
   if (o === 'godtarAvslaget') return { ...f, avslagetGodtatt: true };
   if ('paaberoper' in o)
     return { ...f, paaberopt: o.paaberoper, besvart: false, avslagetGodtatt: false };
+  if ('korrigererDatoen' in o)
+    return { ...f, paaberopt: f.paaberopt && { ...f.paaberopt, dato: o.korrigererDatoen } };
   return {
     ...f,
     paaberopt: f.paaberopt && {
@@ -86,13 +87,11 @@ function forholdetEtterTe(f: Forhold, o: BrevFraTe['forholdet']): Forhold {
 }
 function forholdetEtterBh(f: Forhold, t: Tilfeller<Standpunkt> | null): Forhold {
   if (!t) return f;
-  const s = foerst(t);
   return {
     ...f,
     svar: t,
     besvart: true,
     avslagetGodtatt: f.avslagetGodtatt && !aapent(f) && heltAvslag(t),
-    frafalt: s === 'frafalt' || (s === 'godkjent' && f.frafalt),
   };
 }
 
@@ -136,8 +135,9 @@ export const etterOrdren = (s: Stillingen, ordre: Ordre): Stillingen => ({
 
 // ---- Lesingene ----
 
+/** GR-U41 punkt 3: et frafall står når forholdet er påberopt på nytt, til byggherren svarer på nytt. */
 export const avklart = (f: Forhold): boolean =>
-  f.frafalt || (f.besvart && !!f.svar && foerst(f.svar) !== 'avslaatt');
+  !!f.svar && (foerst(f.svar) === 'frafalt' || (f.besvart && foerst(f.svar) !== 'avslaatt'));
 
 /** Byggherren godkjenner alt uten innsigelse, og totalentreprenøren har ikke godtatt et svar på kravet før. */
 export const fulltSamsvar = (x: Spor): boolean =>
@@ -145,12 +145,17 @@ export const fulltSamsvar = (x: Spor): boolean =>
   !!x.svar &&
   !x.harGodtatt &&
   x.svar.length === x.krav.length &&
-  x.svar.every((t, i) => t.hvis.length === 0 && er(t.ellers, x.krav![i].oppgjoer));
+  x.svar.every(
+    (t, i) => t.hvis.length === 0 && !t.berOmTilbud && er(t.ellers, x.krav![i].oppgjoer)
+  );
 
 export type Poster = { navn: number; oppgjoer: Oppgjoer }[];
+/** Ber byggherren om tilbud for en kravpost, venter den på tilbudet (OV-U115 punkt 5a). */
 export const sammenfall = (x: Spor): Poster | null =>
   x.krav && x.svar && (x.godtatt || fulltSamsvar(x))
-    ? x.krav.map((p, i) => ({ navn: p.navn, oppgjoer: foerst(x.svar![i]) }))
+    ? x.krav.flatMap((p, i) =>
+        x.svar![i].berOmTilbud ? [] : [{ navn: p.navn, oppgjoer: foerst(x.svar![i]) }]
+      )
     : null;
 
 const tall = (o: Oppgjoer) => (typeof o === 'number' ? o : 0);
@@ -177,5 +182,6 @@ export function utfallet(s: Stillingen, varsletSiden: boolean, begynt: boolean) 
     summen: (vederlaget.avklart ?? []).reduce((n, p) => n + tall(p.oppgjoer), 0),
     forlengelsen: s.ordre?.fristen ?? [],
     avsluttet: begynt && !aapent(s.forhold) && !varsletSiden,
+    stengt: !!s.ordre,
   };
 }

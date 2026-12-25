@@ -9,10 +9,12 @@ import {
   SLAG,
   type Brev,
   type BrevFraTe,
+  type Bytte,
   type Grunn,
   type Handling,
   type Innsigelse,
   type Kravpost,
+  type Ledd,
   type Oppgjoer,
   type Ordre,
   type Punkt,
@@ -30,11 +32,13 @@ import {
   etterOmForholdet,
   etterOrdren,
   fulltSamsvar,
+  heltAvslag,
   medByttet,
   NY_SAK,
   staar,
 } from './utfall.ts';
 
+/** Høyst én i saken (VS-U88). Den og svaret står når påberopelsen trekkes. */
 type Forespoersel =
   | { art: 'ingen' | 'begrunnet' | 'forSent' }
   | { art: 'sendt'; spurt: number }
@@ -191,13 +195,31 @@ function leddetKanSendes(s: Sak, slag: Slag, p: Kravpost, t: Tilfeller<Oppgjoer>
   );
 }
 
+/** Tilbud: OV-U115 punkt 5a og KA-U71. Formen godtas heller ikke begrenset, eller for det tilfellet at den gjelder. */
+function tilbudOgMerknadKanSendes(slag: Slag, p: Kravpost, t: Ledd): boolean {
+  const godtarFormen = alle(t).some(
+    (a) => typeof a !== 'number' && (typeof a === 'string' ? a : a.begrenset) === p.oppgjoer
+  );
+  return (
+    (!t.berOmTilbud ||
+      (slag === 'vederlaget' && typeof p.oppgjoer === 'string' && !godtarFormen)) &&
+    (!t.merknad344 ||
+      (slag === 'vederlaget' &&
+        p.oppgjoer === 'regning' &&
+        t.merknad344.every((v) => v.punkt === 'p34_4' && inneholder(p.varsler, v))))
+  );
+}
+
 function svaretKanSendes(s: Sak, slag: Slag, svar: Svar): boolean {
   const krav = s.stillingen[slag].krav;
   const hindret = svar.map((t) => t.hvis.some((h) => h.innsigelse === 'ikkeHindret'));
   return (
     !!krav &&
     krav.length === svar.length &&
-    krav.every((p, i) => leddetKanSendes(s, slag, p, svar[i])) &&
+    krav.every(
+      (p, i) =>
+        leddetKanSendes(s, slag, p, svar[i]) && tilbudOgMerknadKanSendes(slag, p, svar[i])
+    ) &&
     (hindret.every(Boolean) || !hindret.some(Boolean))
   );
 }
@@ -274,13 +296,22 @@ function handlingenKanSendes(s: Sak, x: Stillingen, slag: Slag, h: Handling): bo
 
 function omForholdetKanSendes(s: Sak, o: NonNullable<BrevFraTe['forholdet']>): boolean {
   const f = s.stillingen.forhold;
-  if (o === 'trekker') return aapent(f);
-  if (o === 'godtarAvslaget') return staar(f) && !!f.svar && foerst(f.svar) === 'avslaatt';
+  if (o === 'trekker') return !!f.paaberopt;
+  if (o === 'godtarAvslaget')
+    return (
+      staar(f) &&
+      !!f.svar &&
+      foerst(f.svar) === 'avslaatt' &&
+      (f.besvart || heltAvslag(f.svar))
+    );
+  if ('korrigererDatoen' in o) return !!f.paaberopt;
   if ('paaberoper' in o) {
-    const { grunn, varsler } = o.paaberoper;
+    const { grunn, dato, varsler } = o.paaberoper;
     return (
       varsleneKanStemme(['p32_2'], erEndring(grunn) ? ['p32_2'] : [], varsler) &&
-      (s.grunn === null || s.grunn === grunn)
+      (s.grunn === null || s.grunn === grunn) &&
+      // En ny versjon endrer ikke datoen.
+      (!staar(f) || f.paaberopt!.dato === dato)
     );
   }
   const varsler = f.paaberopt?.varsler ?? [];
@@ -319,7 +350,9 @@ function varsleneI(b: BrevFraTe): Varsel[] {
     o && typeof o === 'object'
       ? 'paaberoper' in o
         ? o.paaberoper.varsler
-        : o.viserTil.map((x) => x.naa)
+        : 'viserTil' in o
+          ? o.viserTil.map((x) => x.naa)
+          : []
       : [];
   return [
     ...iForholdet,
@@ -331,8 +364,30 @@ function varsleneI(b: BrevFraTe): Varsel[] {
   ];
 }
 
+/** MM-U59 punkt 10: brevet som korrigerer dagen pålegget ble mottatt, sier ikke noe annet. */
+const korrigererForSeg = (b: BrevFraTe): boolean =>
+  !b.forholdet ||
+  typeof b.forholdet === 'string' ||
+  !('korrigererDatoen' in b.forholdet) ||
+  (!b.vederlaget && !b.fristen && !b.varsler.length && !b.begrunner);
+
+/** OV-U150 punkt 7: en stengt sak tar bare imot rettinger av datoer. */
+function retterBareDatoer(b: Brev): boolean {
+  if (b.fra === 'BH' || b.varsler.length || b.begrunner) return false;
+  const utsagn = [b.forholdet, b.vederlaget, b.fristen].filter((x) => x !== null);
+  return (
+    utsagn.length > 0 &&
+    utsagn.every(
+      (x) =>
+        typeof x === 'object' &&
+        ('korrigererDatoen' in x ||
+          ('viserTil' in x && x.viserTil.every((y: Bytte) => samme(y.foer, y.naa))))
+    )
+  );
+}
+
 export function kanSendes(s: Sak, b: Brev): boolean {
-  if (s.stillingen.ordre) return false;
+  if (s.stillingen.ordre && !retterBareDatoer(b)) return false;
   const datoene = (vs: Varsel[]) =>
     b.foerstGitt.every((x) => x.dato <= b.dato) &&
     vs.every(
@@ -352,7 +407,8 @@ export function kanSendes(s: Sak, b: Brev): boolean {
       (!b.begrunner || (s.forespoersel.art === 'sendt' && !kravet(b.fristen))) &&
       b.varsler.every((v) => harGrunn(v.punkt) || v.gjelder === 0) &&
       (x.forhold.paaberopt?.dato ?? 0) <= b.dato &&
-      datoene(varsleneI(b))
+      datoene(varsleneI(b)) &&
+      korrigererForSeg(b)
     );
   }
   return (
@@ -392,10 +448,16 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
           (b[slag] ?? []).flatMap((t, i) => {
             const p = s.stillingen[slag].krav![i];
             const svarene = s.varslet.filter((v) => v.punkt === 'p33_6_2');
-            return mot(
-              t,
-              [...p.varsler, ...svarene].filter((v) => !erVernet(s, p, v))
-            );
+            const merknad = t.merknad344?.length
+              ? t.merknad344
+              : p.varsler.filter((v) => t.merknad344 && v.punkt === 'p34_4');
+            return [
+              ...mot(
+                t,
+                [...p.varsler, ...svarene].filter((v) => !erVernet(s, p, v))
+              ),
+              ...merknad,
+            ];
           })
         ),
         ...b.omVarsler.filter((v) => v.innsigelse).map((v) => v.varsel),
@@ -436,7 +498,7 @@ export function sakenEtter(s: Sak, b: Brev): Sak {
       ...bytter.map((x): [number, Varsel] => [x.navn, x.naa]),
     ]);
   };
-  const nyttOmForholdet = !!o && !(typeof o === 'object' && 'viserTil' in o);
+  const nyttOmForholdet = !!o && (typeof o === 'string' || 'paaberoper' in o);
   return {
     ...s,
     stillingen,

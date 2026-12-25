@@ -102,7 +102,7 @@ er grønne: `bortfallet`, `lukkingen`, `endringsordresperren`, `endringsordrenla
 
 **Kjernen har, og modellen mangler:** bestridelsen, posten og avslaget i endringsordren, begrunnelsen som må være med ved avslag, og valget av forsering. **Modellen har, og kjernen mangler:** varslene påberopelsen viser til (FO-22), det korte brevet (FO-23) og endringsordren på papir (FO-25).
 
-**Forespørselen etter punkt 33.6.2** faller i kjernen bort når påberopelsen trekkes eller avslaget godtas (`kjerne/utledning/bortfallet.ts:183`, `bortfallet.test.ts:834`). I modellen står den (V11). Det hører til kartleggingen av fristen.
+**Forespørselen etter punkt 33.6.2** faller i kjernen bort når påberopelsen trekkes eller avslaget godtas (`kjerne/utledning/bortfallet.ts:183`, `bortfallet.test.ts:834`). I modellen står den (regel 29 a). Det hører til kartleggingen av fristen.
 
 **Sammenligningen i CI:** `godtatt` i modellen er bare godtakelsen. Kjernens `enighet` er også fullt samsvar. `forholdAvklart` er det samme i begge, unntatt etter S1 og S4 til de er rettet.
 

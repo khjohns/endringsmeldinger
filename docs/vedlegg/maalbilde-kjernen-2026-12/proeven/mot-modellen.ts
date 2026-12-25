@@ -1,6 +1,6 @@
 /**
  * Kjører forløpene modellen i Lean har skrevet (`forloep.sh`), og sammenligner hvert steg: om hendelsen avvises, og
- * utfallet når den er tatt imot. Bruk: node mot-modellen.ts <fil.jsonl> …  Med PROEVE=<regel> brytes en regel med vilje.
+ * utfallet når den er tatt imot. Bruk: node mot-modellen.ts <fil.jsonl>.
  */
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';

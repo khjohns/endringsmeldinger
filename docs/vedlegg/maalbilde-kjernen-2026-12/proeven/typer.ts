@@ -23,7 +23,9 @@ export type Kravpost = {
   saerskilt: boolean;
   varsler: Varsel[];
 };
-export type Svar = Tilfeller<Oppgjoer>[];
+/** `berOmTilbud` er OV-U115 punkt 5a. `merknad344` er varslene merknaden etter 34.4 gjelder, og en tom liste er alle. */
+export type Ledd = Tilfeller<Oppgjoer> & { berOmTilbud?: boolean; merknad344?: Varsel[] | null };
+export type Svar = Ledd[];
 export type Bytte = { foer: Varsel; naa: Varsel };
 export type Handling =
   | 'trekker'
@@ -42,7 +44,8 @@ export type OmForholdet =
   | 'trekker'
   | 'godtarAvslaget'
   | { paaberoper: Paaberopelse }
-  | { viserTil: Bytte[] };
+  | { viserTil: Bytte[] }
+  | { korrigererDatoen: number };
 export type Standpunkt = 'godkjent' | 'avslaatt' | 'frafalt';
 
 export type Slag = 'vederlaget' | 'fristen';
@@ -76,7 +79,6 @@ export type Forhold = {
   svar: Tilfeller<Standpunkt> | null;
   besvart: boolean;
   avslagetGodtatt: boolean;
-  frafalt: boolean;
 };
 /** Det utfallet leses av. */
 export type Stillingen = { forhold: Forhold; ordre: Ordre | null } & Record<Slag, Spor>;
