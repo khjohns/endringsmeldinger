@@ -34,7 +34,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 | F33 | a) I et innlegg. b) Nei | VS-U89 |
 | F35 | a) Nei. b) Det første svaret på forespørselen. c) Nei. d) Ja | L4, VS-U140, VS-U88 punkt 6, NS 8407 punkt 33.6.2 |
 | F36 | a) Ja, hvis TE sier det. b) Ingenting. Det er en merknad | L5, L6, 8024895591 |
-| F37 | a) Nei. b) Nei. c) Nei | VS-U58, VS-U114, VS-U107 |
+| F37 | a) Ja. Skjemaet ber dem kontrollere datoene, og BH kan gjøre innsigelse. b) Nei. c) Nei | Svar 46 A, VS-U114, VS-U107 |
 | F63 | Nei | Svar 34 A |
 | F66 | a) Ja. b) Nei | L1 |
 | F68 | Nei | OV-U89 punkt 1 og 2 |
@@ -47,7 +47,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 
 ## Lagt til etter den første runden
 
-Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807) («Å1»–«Å10»). N24 følger [svar 44 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067572534). F73 er rettet etter svar 43.
+Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807) («Å1»–«Å10»). N24 følger [svar 44 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067572534). F73 er rettet etter svar 43, og F37 a etter [svar 46 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067743473), før den siste runden.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | --- | --- | --- |
 | N26 | a) Ja. b) Nei, TE har sendt et nytt krav | KA-U92, S40, KA-U88 punkt 8 |
 | N27 | a) BH, som la den til. b) 8.10, til TE retter den i et kort brev | L9, OV-U17, MM-U63 |
-| N28 | a) Fire: hvis varselet etter 34.1.2 kom for sent (0), hvis bare 34.1.3 og eventuelt 34.3.3 gjorde det, hvis bare 34.3.3 gjorde det, og hvis ingen gjorde det. b) Ett. Innsigelsen etter 34.4 er en merknad | OV-U89 punkt 12, OV-U115 punkt 23, svar 24.12 om 34.4. Fasiten i a gjelder svar 45 A |
+| N28 | a) Fire: hvis varselet etter 34.1.2 kom for sent (0), hvis bare 34.1.3 og eventuelt 34.3.3 gjorde det, hvis bare 34.3.3 gjorde det, og hvis ingen gjorde det. b) Ett. Innsigelsen etter 34.4 er en merknad | OV-U89 punkt 12, OV-U115 punkt 23, svar 24.12 om 34.4. |
 
 ## Forløpene fra utkast 14 som ikke er med
 
