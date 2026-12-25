@@ -1326,7 +1326,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «B, B, B», på 71, 72 og 73
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Presiserer 56 a. Arbeidsvalget S6 faller for justerte enhetspriser.
-- **Regelen:** Brevet sier at BH avslår justeringen, og at prisene bare justeres slik de måtte forstå hvis avslaget ikke fører fram.
+- **Regelen:** Brevet sier at BH avslår justeringen, og at prisene bare justeres slik de måtte forstå hvis avslaget ikke fører fram. Arbeidsvalg fra orkestratoren: Svaret sier ikke mer enn det, og avslaget står etter 34.1.2, men foran 34.1.3 og 34.3.3.
 
 ## 73
 
