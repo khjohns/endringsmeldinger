@@ -57,13 +57,15 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 13 | Brevet sier når innsigelsen først ble gitt | 23b, 38 A | `Brev.foerstGitt`. Hvilken dato brevet viser, er ikke i modellen | H1 | N5, N6, N16, N31, C6, C8 |
 | 14 | Byggherren kan mene at varselet mangler, og formfeilen står i begrunnelsen | 43, 24-10g, K4 | `Innsigelse.forSent`. Begrunnelsen er ikke i modellen | – | F73, F77, N21 |
 | 15 a | Svaret sier hva byggherren godkjenner hvis innsigelsen fører fram, og ellers | 45 A, OV-U89 punkt 8 | `Tilfeller`, `leddetKanSendes`, `Tilfeller.foerst` | H8 | N6, N8, N9, F28 |
-| 15 b | Intet tall er bedre for totalentreprenøren enn det neste, eller enn kravet | R9, KA-U88 punkt 3, 53 a A | `ikkeMer`, `tallKanStemme`. Et beløp er over 0 kr (KA-U94) | H8, `H8_tall` | N36, N43 |
+| 15 b | Intet tall er bedre for totalentreprenøren enn det neste, eller enn kravet | R9, KA-U88 punkt 3, KA-U94 (53 a A) | `ikkeMer`, `tallKanStemme`. Et beløp er over 0 kr (KA-U94) | H8, `H8_tall` | N36, N43 |
 | 15 c | Innsigelsen gjelder kravpostene som bygger på varselet, når byggherren ikke sier noe annet | 8 A, 33 A, 8070572516 | `Kravpost`, `Svar`, `innsigelsenPasser` | – | N8, F28, C5 |
 | 15 d | Rekkefølgen er V5, V6 og V7, og V2, V4 og V3, med ett tall, eller et ledd uten beløp (15 g), for hver innsigelse og ett til slutt | 45 A, 51 A, 52 A, OV-U115 punkt 8, VS-U88 punkt 16 | `Tilfeller`, `Innsigelse.plass`, `Innsigelse.ikkeHindret` | H8, `svaret_i_rekkefoelge` | N20, N28 a, N42 |
 | 15 e | Flere varsler etter samme bestemmelse kan få hver sin del av beløpet | 8 A, VS-U134 | `Innsigelse.forSent` med `bare`. Byggherren legger selv delene sammen til ett tall (valg V17 i modellen) | H8 | C5, F25 |
 | 15 f | V1 og V8 gir ikke egne beløp, og regningsarbeid besvares med oppgjørsformen | 24-3, 24-10f, R2 | `Oppgjoer`, `innsigelsenPasser`. Merknaden etter V8 er ikke i modellen | – | N28 b, F36 |
 | 15 g | For justerte enhetspriser godkjenner eller avslår byggherren oppgjørsformen, og oppgir aldri et beløp | 56 a B, VS-U148, OV-U115 punkt 5 | `tallKanStemme`, `leddetKanSendes`. **R:** Modellen følger 54 A, med et beløp når innsigelsen fører fram | H8 | N6, N28 a, N45, C5 |
-| 16 a | Byggherren svarer på varselet og kravet i det samme svaret, og bare på varselet når ikke noe som står, bygger på det | 47 B | `varseletKanBesvares`, `byggerPaa` | – | N17, N29, N30, C8 |
+| 15 h | Fører innsigelsene etter V6 og V7 begge fram, gjelder begge begrensningene | **Ny regel.** Oppdragsgiver har ikke sett den. Bygger på punkt 34.1.3 og 34.3.3 | **Må kontrolleres i modellen** | – | N28 a |
+| 15 i | Mener byggherren at fremdriften ikke ble hindret, godkjenner de 0 dager for det tilfellet | 52 A, VS-U88 punkt 17 | `Innsigelse.ikkeHindret` | H8 | N42 |
+| 16 a | Byggherren svarer på varselet og kravet i det samme svaret, og bare på varselet når ikke noe som står i den samme saken, bygger på det | 47 B. At bare den samme saken teller, er en presisering oppdragsgiver ikke har sett | `varseletKanBesvares`, `byggerPaa` | – | N17, N29, N30, C8 |
 | 16 b | Uten en innsigelse sier brevet ikke noe om varselet, og byggherren kan ikke svare bare på det, unntatt etter V7 | VS-U108–VS-U110 | `varseletKanBesvares`, `Kjerne.innsagt` | – | N30 b, C8 |
 | 17 a | Påberopelsen sier når pålegget ble mottatt, eller når totalentreprenøren ble klar over forholdet | 35 A, R10 | `Paaberopelse` | H11 | F78 |
 | 17 b | Et varsel fra før denne dagen avvises ikke | 46 A | `datoeneKanStemme` har ingen slik kontroll | H11 | F37 a, C2 |
@@ -89,7 +91,10 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V4 og V3 a | Dagene i svaret på forespørselen er vernet, også i et senere krav som viser til det, men ikke nye dager | Punkt 33.6.2 fjerde ledd, R12 | `vern`, `erVernet`, `tallKanStemme` | `vernet_oppstaar`, `vernet_varer`, `vernet_gjelder`, `vernet_sperrer`, `svaret_kan_ikke_rammes`, `vernet_foelger_dagene` | C3, C4, N41 b |
 | V4 og V3 b | Vernet gjelder ikke når de krevde dager før forespørselen. Det gjelder for hver frist, også mot senere krav, til datoen er rettet | VS-U88 punkt 6, 57 A | `krevdeFoer`. **R:** Sier kravet det for én frist, faller vernet bort for hele kravet (valg V14 i modellen). **Må kontrolleres i modellen:** Et senere krav som ikke nevner det | `uten_vern` | N23 b, F35, N46 |
 | V4 og V3 c | At begrunnelsen ikke er et svar, vises uten en følge | VS-U95 | Ikke i modellen. Standpunktet endrer ikke utfallet | – | F70 |
-| Forespørselen i V4 | En forespørsel i et dokument kan vises til, men sperrer ikke innsigelsen etter 33.6.1 | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
+| Forespørselen i V4 a | Den gjelder ett varsel etter punkt 33.4. Byggherren kan sende én for hvert varsel, og innsigelsen og vernet gjelder dagene som bygger på det | 58, VS-U149, VS-U88 punkt 3, 6 og 7 | `Forespoersel`. **Må kontrolleres i modellen** | – | N47, C4 |
+| Forespørselen i V4 b | Totalentreprenøren sier hvor mange av dagene som bygger på varselet når kravet svarer på en forespørsel, og ellers ikke | Arbeidsvalg, som oppdragsgiver ikke har sett | **Må kontrolleres i modellen** | – | N47 e |
+| Forespørselen i V4 c | Varselet kan også stå i et dokument | Punkt 10. Arbeidsvalg, som oppdragsgiver ikke har sett | **Må kontrolleres i modellen** | – | – |
+| Forespørselen i V4 d | En forespørsel i et dokument kan vises til, men sperrer ikke innsigelsen etter 33.6.1 | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
 | V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `varseletKanBesvares`, `innsigelsenPasser` | – | N32 |
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
@@ -100,7 +105,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Regelen | Vedtaket | Definisjonen |
 | --- | --- | --- |
 | Om fremdriften ble hindret, står mellom V4 og V3 | VS-U88 punkt 16 og 17 | `Innsigelse.ikkeHindret` |
-| Høyst én forespørsel fra løsningen, og ingen etter begrunnelsen | VS-U88, beslutningsdelen | `Forespoersel` |
+| Høyst én forespørsel fra løsningen for hvert varsel etter punkt 33.4, og ingen etter begrunnelsen for det | VS-U88, beslutningsdelen, slik VS-U149 endret den | `Forespoersel`. **Må kontrolleres i modellen** |
 | Frafallet av pålegget står alene i svaret, og bare når pålegget er byggherrens eget | GR-U41 punkt 1 og 2 | `svaretOmForholdetKanSendes`, `Grunn.kanFrafalles` |
 | Sammenfallet er betinget til forholdet er avklart | KA-U88 punkt 12 | `Kjerne.avklart` |
 | Det avviste når et avslag er godtatt eller påberopelsen er trukket | OV-U144, OV-U146 | `fallerBort`, `Forhold.etterBh`. **R:** I modellen åpner også et nytt avslag saken (valg V10). Følge i OV-U147 sier at det ikke gjør det |

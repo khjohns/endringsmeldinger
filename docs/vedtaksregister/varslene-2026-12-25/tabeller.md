@@ -84,7 +84,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 - *aⱼ* er det byggherren godkjenner hvis *iⱼ* fører fram, og de foran ikke gjør det, uansett de neste.
 - *b* er det byggherren godkjenner hvis ingen av dem fører fram.
 
-**Kontrollen:** *a₁ ≤ a₂ ≤ … ≤ aₙ ≤ b ≤ K*, og *aⱼ = 0* når følgen er at kravet er tapt (V2, V4 og V5). Er kravposten delt på flere varsler, gjelder kravet om 0 bare den delen som bygger på varselet innsigelsen gjelder. «≤» er «ikke bedre for totalentreprenøren enn».
+**Kontrollen:** *a₁ ≤ a₂ ≤ … ≤ aₙ ≤ b ≤ K*, og *aⱼ = 0* når følgen er at kravet er tapt (V2, V4 og V5). Er kravposten delt på flere varsler, gjelder kravet om 0 bare den delen som bygger på varselet innsigelsen gjelder. Bestrider kravet det en endringsordre sier, betyr 0 at det er avslått, og at det endringsordren sier, står (**EO-U73**). Se RS-32. «≤» er «ikke bedre for totalentreprenøren enn».
 
 **Hva som gjelder:** *aⱼ* for den første innsigelsen som fører fram, og ellers *b*. Løsningen avgjør ikke hvilken det er.
 
@@ -94,11 +94,11 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 
 **En annen oppgjørsform (OV-U115 punkt 23):** Mener byggherren at en kravpost med justerte enhetspriser skal gjøres opp som regningsarbeid, står det som et ledd foran V7. Leddet er oppgjørsformen, uten et beløp, og er ikke med i kontrollen. Se RS-31.
 
-**Justerte enhetspriser:** Ingen av leddene har et beløp (svar 56 a B), og *K* er i høyden et anslag, som er en opplysning. Leddet for V5 er at kravet er tapt, for V6 at oppgjørsformen ikke gjelder utgiftene som alt er påløpt, og for V7 at enhetsprisene bare justeres slik byggherren måtte forstå. *b* er at enhetsprisene justeres. Kontrollen har ingen tall å prøve. Har svaret både V6 og V7, har leddet for V6 begge begrensningene. Det siste er en lesning av «uansett de neste».
+**Justerte enhetspriser:** Ingen av leddene har et beløp (svar 56 a B), og *K* er i høyden et anslag, som er en opplysning. Leddet for V5 er at kravet er tapt, for V6 at oppgjørsformen ikke gjelder utgiftene som alt er påløpt, og for V7 at enhetsprisene bare justeres slik byggherren måtte forstå. *b* er at enhetsprisene justeres. Kontrollen har ingen tall å prøve. Har svaret både V6 og V7, har leddet for V6 begge begrensningene, for begge gjelder når begge fører fram (punkt 15).
 
 **Flere varsler etter den samme bestemmelsen:** Er kravposten delt på varslene *v₁, … vₘ*, er *aⱼ* og *b* summen av delene. For justerte enhetspriser er det ikke noe å summere, og byggherren sier hvilke av grunnene begrensningen gjelder. Svarer byggherren for hvert varsel, har bare delene med en innsigelse det lavere tallet.
 
-**Dagene i svaret på forespørselen:** Er *d* av dagene i kravet vernet, gjelder innsigelsen etter V3 bare de *K − d* nye. *a* for V3 er da minst det mindre av *d* og *b*. Det siste er en lesning av «V4 og V3».
+**Dagene i svaret på forespørselen:** Vernet og innsigelsen etter V4 gjelder bare dagene som bygger på varselet forespørselen gjelder (svar 58). Er *d* av dagene i kravet vernet, gjelder innsigelsen etter V3 bare de *K − d* nye. *a* for V3 er da minst det mindre av *d* og *b*. Det siste er en lesning av «V4 og V3».
 
 ### Tabellen
 
@@ -112,7 +112,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-06 | V6 og V7, som begge bare begrenser. Kravposten har justerte enhetspriser | Anslag 100 | Justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres. Tilfellet der bare V6 fører fram, står i begrunnelsen | Justert slik byggherren måtte forstå, uten de påløpte utgiftene | 15, svar 51 A og 56 a B |
 | RS-07 | V2 og V4, som begge gir tap | 14 dager | 0 / 0 / 14 | 0 | 15 |
 | RS-08 | V5, V6 og V7. Kravposten har justerte enhetspriser | Anslag 100 | Tapt / justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres | Tapt | 15, svar 56 a B |
-| RS-09 | V2, V4 og V3 | 14 dager | 0 / 0 / 6 / 14 | 0 | 15 |
+| RS-09 | V2, V4 og V3. Svaret på forespørselen hadde ikke dager, eller dagene var krevd før | 14 dager | 0 / 0 / 6 / 14 | 0 | 15 |
 | RS-10 | V2, og byggherren vil uansett ikke godkjenne noe | 14 dager | 0 / 0 | 0 | 15 |
 | RS-11 | V3, og begrensningen er like god som resten | 14 dager | 10 / 10 | 10 | 15 |
 | RS-12 | V6 | 100 | 60 / 40 | Kan ikke sendes. 60 er bedre enn 40 | 15 |
@@ -137,9 +137,12 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-26 | Fristen har to datoer, overtakelsen (V2 og V3) og en delfrist uten innsigelse | 14 og 5 dager | Overtakelsen: 0 / 6 / 14. Delfristen: 5 | 0 og 5 | Felles og 15 |
 | RS-27 | Fremdriften ble ikke hindret (33.1), og V3 | 14 dager | 0 fordi fremdriften ikke ble hindret / 6 / 14 | 0 | 15, svar 52 A, **VS-U88 punkt 16 og 17** |
 | RS-28 | V6 mot kontraktens enhetspriser, som ikke er justert | Enhetspriser | Oppgjørsformen uten utgiftene som er påløpt / oppgjørsformen | Oppgjørsformen uten de påløpte | 15, **OV-U115 punkt 5 og 23** |
-| RS-29 | V2, V4, V3, og fremdriften ble ikke hindret | 14 dager | 0 / 0 / 0 fordi fremdriften ikke ble hindret / 6 / 14 | 0 | 15, svar 52 A |
+| RS-29 | V2, V4, V3, og fremdriften ble ikke hindret. Ellers som RS-09 | 14 dager | 0 / 0 / 0 fordi fremdriften ikke ble hindret / 6 / 14 | 0 | 15, svar 52 A |
 | RS-30 | Fremdriften ble ikke hindret (33.1), og ingen innsigelse | 14 dager | 0 fordi fremdriften ikke ble hindret / 14 | 0, når totalentreprenøren godtar | 15, **VS-U88 punkt 16 og 17** |
 | RS-31 | Byggherren mener at posten skal gjøres opp som regningsarbeid, og V7 hvis justerte enhetspriser likevel gjelder | Justerte enhetspriser, anslag 100 | Regningsarbeid / justert slik byggherren måtte forstå / at enhetsprisene justeres. Ikke noe beløp | Regningsarbeid | Svar 56 a B, **OV-U115 punkt 23** |
+| RS-32 | V2. Kravet bestrider 10 dager i en endringsordre | At det skal bli 15 dager | Avslått / 12 dager | De 10 dagene i endringsordren står | 15, **EO-U73** |
+| RS-33 | V4 for varselet om stein, som 6 av dagene bygger på. De andre 8 bygger på et varsel byggherren ikke har spurt om | 14 dager | 0 + 8 = 8 / 14 | 8 | 15 og V4, svar 58 |
+| RS-34 | V3 mot de 8 dagene, og de 6 for stein sto i svaret på forespørselen | 14 dager | 6 + 3 = 9 / 14 | 9 | 15, V4 og «V4 og V3», svar 58 |
 
 ## <a id="gangen"></a>Gangen mellom partene
 
@@ -236,7 +239,7 @@ TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, «Avsla
 | --- | --- | --- | --- | --- | --- |
 | GP-01 | Varselet | Totalentreprenøren | Varselet kan stå i et brev for seg, i samme brev som påberopelsen, eller i et dokument | Varselet kan ikke trekkes i løsningen. Et feil varsel byttes i et kort brev | 8–11 |
 | GP-02 | Kravet | Totalentreprenøren | Sier hvilke varsler hver kravpost bygger på. Er det ikke noe varsel, er kravet varselet | GP-08 eller GP-10 | 9 |
-| GP-03 | Svaret bare på varselet | Byggherren | Endrer ikke utfallet. Kan bare gis når ikke noe som står, bygger på varselet, og byggherren har eller har hatt en innsigelse mot det. Unntaket er V7 | Et nytt svar på varselet erstatter det forrige | 16 |
+| GP-03 | Svaret bare på varselet | Byggherren | Endrer ikke utfallet. Kan bare gis når ikke noe krav eller noen påberopelse som står i den samme saken, bygger på varselet, og byggherren har eller har hatt en innsigelse mot det. Unntaket er V7 | Et nytt svar på varselet erstatter det forrige | 16 |
 | GP-04 | Svaret | Byggherren | Tar stilling til hvert varsel og til hele kravet | GP-07 | 12, 15 og 16 |
 | GP-05 | Full godkjenning | Byggherren | Sammenfall med en gang, når byggherren ikke har en annen innsigelse enn V8, og totalentreprenøren ikke har godtatt et svar på det samme kravet før | GP-09 | 12 |
 | GP-06 | Godtakelsen | Totalentreprenøren | Gjelder hele det siste svaret, med innsigelsen. En forseringssak som viser til et avslag på fristkravet, hindrer det ikke (SU-25) | Godtakelsen kan ikke tas tilbake. Totalentreprenøren sender et nytt krav (GP-08) | 12 |

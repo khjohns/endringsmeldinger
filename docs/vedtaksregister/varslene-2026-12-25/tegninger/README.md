@@ -39,6 +39,6 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | 4 og 5a | Et varsel om vederlagsjustering er ikke nok for de særskilte | V6–V8. Totalentreprenøren kan vise til det, og byggherren kan mene at det ikke gjelder dette (9 og 14) |
 | 5a og 7a | De tre andre varslene regnes også etter 34.1.2 | **Endret** (L5): Bare når totalentreprenøren viser til dem der (9) |
 | 6a og 6b | Innsigelsen i en ny versjon av kravet | **Endret** (39 A): Byggherren svarer på nytt (12) |
-| 6b | Forespørselen og det totalentreprenøren svarer | V4 og «V4 og V3» |
+| 6b | Forespørselen og det totalentreprenøren svarer | V4 og «V4 og V3». **Endret** (svar 58): Forespørselen gjelder ett varsel etter punkt 33.4, og taushet gjør at dagene som bygger på det varselet, tapes, ikke hele fristkravet |
 
 Tegning 5a, 5b og 7b er ikke kopiert. 7a viser det som står i 5a, og 5b og 7b er eksempler fra før svarene.

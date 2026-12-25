@@ -67,7 +67,7 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | --- | --- | --- |
 | N26 | a) Ja. b) Nei, TE har sendt et nytt krav | KA-U92, S40, KA-U88 punkt 8 |
 | N27 | a) BH, som la den til. b) 8.10, til TE retter den i et kort brev | L9, OV-U17, MM-U63 |
-| N28 | a) Ingen. Svaret har fire ledd: at kravet er tapt hvis varselet etter 34.1.2 kom for sent, at prisene justeres slik BH måtte forstå, uten de påløpte utgiftene, hvis bare 34.1.3 og eventuelt 34.3.3 gjorde det, at prisene justeres slik BH måtte forstå hvis bare 34.3.3 gjorde det, og at de justeres hvis ingen gjorde det. b) Ingen av delene. P2 har bare et overslag, og BH svarer på oppgjørsformen. Innsigelsen etter 34.4 er en merknad | OV-U89 punkt 12, OV-U115 punkt 2, 19 og 23, 24-3, 24-10f, svar 56 a B |
+| N28 | a) Ingen. Svaret har fire ledd: at kravet er tapt hvis varselet etter 34.1.2 kom for sent, at prisene justeres slik BH måtte forstå, uten de påløpte utgiftene, hvis bare 34.1.3 og eventuelt 34.3.3 gjorde det, at prisene justeres slik BH måtte forstå hvis bare 34.3.3 gjorde det, og at de justeres hvis ingen gjorde det. b) Ingen av delene. P2 har bare et overslag, og BH svarer på oppgjørsformen. Innsigelsen etter 34.4 er en merknad | Punkt 15, OV-U89 punkt 12, OV-U115 punkt 2, 19 og 23, 24-3, 24-10f, svar 56 a B |
 | N29 | a) Nei. b) I et innlegg. Nei, kravet er ubesvart. c) 0 hvis innsigelsen fører fram, og ellers 200. Svaret er fra 3.11, og brevet viser til innlegget og datoen for innsigelsen | Svar 47 B, L4 |
 | N30 | a) Nei. b) 10 dager er godkjent. Brevet sier ikke noe om varselet, for innsigelsen har ikke stått i et brev. c) Ja, i innlegget 22.10 | Svar 47 B, L4, D2, VS-U108 |
 | N31 | 10.10. Den fra 1.10 er frafalt | L4, VS-U96 punkt 6 |
@@ -87,7 +87,7 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | C5 | a) To. b) Nei. BH oppgir ikke beløp for justerte enhetspriser, men sier hvilke av grunnene som ble varslet for sent. c) Ikke noe beløp. Enhetsprisen justeres bare slik BH måtte forstå for begge grunnene | L6, VS-U134, svar 45 A og 56 a B |
 | C6 | a) At den er frafalt. b) Bare betongposten. c) Betong: 10.6. Armering: bare datoen for det nye brevet | L4, VS-U108, VS-U134 |
 | C7 | a) Ja. Det er det siste svaret på det siste kravet. b) og c) E-posten fra 28.7, som svaret gjaldt | L9, KA-U88 punkt 7 og 8, MM-U50 |
-| C8 | a) Ja, etter 34.3.3 og før kravet i sak A. b) Nei. c) 11.9, når BH viser til den. d) Svaret fra 11.9 | Svar 47 B, VS-U110, L4, L5, P |
+| C8 | a) Ja, etter 34.3.3 og før kravet i sak A. Kravet i sak B hindrer det ikke. b) Nei. c) 11.9, når BH viser til den. d) Svaret fra 11.9 | Svar 47 B, punkt 16, VS-U110, L4, L5, P |
 | C9 | a) Ja. b) Svaret på forholdet, med innsigelsen. c) Kravene om vederlag og frist faller bort, og saken er avsluttet | KA-U92, KA-U88 punkt 6, OV-U144 |
 | C10 | a) Svaret står slik det ble sendt, og saken er stengt. b) Begge, for de gjelder dokumentet BH la til. c) Ja, og utfallet endres ikke. d) Dokumentet: TE og 27.10 i begge sakene. Varselet: 29.10 til TE retter det 13.11, og så 27.10 | L8, EO-U49 punkt 12, OV-U17, MM-U63, L9 |
 
@@ -106,17 +106,18 @@ Skrevet fra kildene før de to leserne sammenlignet teksten med modellen. Forlø
 | N40 | a) Ja. b) Nei. c) Som i en ny sak. Det gamle frafallet gjelder ikke den nye påberopelsen | Svar 49 B, OV-U144 punkt 1 og 5, R19 |
 | N41 | a) Nei, varselet om forholdet er nok. b) Nei, ikke for de 10. Ja, for de 4 | Svar 16 B, R11, R12 |
 
-## Lagt til med svarene 52–57
+## Lagt til med svarene 52–58
 
-Skrevet fra svarene i [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177), [8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630), [8072338609](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609) og [8072423523](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072423523). Forløpene er ikke prøvd på lesere. N6, N28 a, N36 og C5 er endret etter svar 56 a B og er ikke prøvd på nytt.
+Skrevet fra svarene i [8070965177](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070965177), [8070990630](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8070990630), [8072338609](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072338609) og [8072423523](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8072423523). [Gemini leste forløpene](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073448392) 25.12 med teksten fra `e2b3a051`. Teksten svarte da ikke på N42 b, N43, N44 b og c, og C8 a. Punkt 15 og 16 og raden om KA-U51 punkt 9 er rettet etter det, og N43 har fått en henvisning i punkt 15. De er ikke prøvd på nytt, og N47 er ikke prøvd på noen leser.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
-| N42 | a) 0 fordi fremdriften ikke ble hindret, 6 hvis den ble det og dagene kom for sent, og ellers 14. b) 0 | Svar 52 A, VS-U88 punkt 16 og 17 |
+| N42 | a) 0 fordi fremdriften ikke ble hindret, 6 hvis den ble det og dagene kom for sent, og ellers 14. b) 0 | Svar 52 A, punkt 15, VS-U88 punkt 16 og 17 |
 | N43 | a) Nei. Et vederlagskrav er over 0 kr. b) 20, med utregningen. c) BH, i en endringsordre | Svar 53 a A, KA-U94 |
 | N44 | a) Ja. b) At påberopelsen er trukket, med datoen. c) Ja. d) Ja, begge | Svar 53 b A og 55 B, KA-U95, KA-U96 |
 | N45 | a) At prisene bare justeres slik de måtte forstå. Ikke noe beløp. b) At de godkjenner at enhetsprisene justeres. c) At prisene justeres slik BH måtte forstå, uten et beløp | Svar 56 a B, VS-U148, OV-U115 punkt 5 |
 | N46 | a) Ja. b) Til TE retter datoen. At et senere krav ikke nevner det, er ikke en retting | Svar 57 A, VS-U147 |
+| N47 | a) Nei, men de kan. b) Ja. c) 8 hvis innsigelsen fører fram, og ellers 14. d) Nei, ikke for de 6. Ja, for de 8. e) Ja, fordi kravet svarer på en forespørsel | Svar 58 og 16 B, VS-U149, punkt 15, V2 og V4. e) er et arbeidsvalg |
 
 ## Forløpene fra utkast 14 som ikke er med
 

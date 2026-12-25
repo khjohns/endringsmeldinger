@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–57 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–58 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**117 poster:** gjelder: 77, gjelder delvis: 19, erstattet: 18, uklart: 2, føring/bestilling: 1.
+**118 poster:** gjelder: 78, gjelder delvis: 19, erstattet: 18, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1167,6 +1167,16 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Presiserer VS-U88 punkt 6.
 - **Regelen:** Har TE sagt at dagene for en frist ble krevd før forespørselen, gjelder det også mot senere krav, til TE retter datoen.
+
+## 58
+
+- **Svaret:** [8073516480](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073516480), bekreftet i [8073696661](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073696661) · **Spørsmålet:** [8073391224](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8073391224)
+- **Spørsmål:** Kan BH be om dagene på nytt når påberopelsen er trukket og sendt igjen?
+- **Alternativer:** A (anbefalt): ja, én forespørsel for hver påberopelse / B, som i dag: nei, høyst én i saken / C: ja, og den gamle faller bort med trekket
+- **Ordrett:** «58: forespørsel etter 33.6.2 burde knytte seg til grunnen til varselet etter 33.4 - et forhold (påberopelse) kan ha flere som kan ha flere forhold/grunner som kan gi krav på fristforlengeøsd (33.4) som altså foranlediger 33.6.2.» Om orkestratorens lesning: «Du forstår mitt svar til 58 riktig»
+- **Begrunnelse eller forbehold:** Svaret valgte ingen av alternativene. Lesningen ble lagt fram og bekreftet.
+- **Status:** gjelder. Endrer VS-U88 punkt 3, 6 og 7 og beslutningsdelen. 16 B står.
+- **Regelen:** Forespørselen gjelder ett varsel etter 33.4. BH kan sende én for hvert varsel, så lenge TE ikke har krevd dager som bygger på det. Svarer TE for sent, rammer innsigelsen bare dagene som bygger på det varselet.
 
 ## Utkast 15
 

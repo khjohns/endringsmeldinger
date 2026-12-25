@@ -163,7 +163,7 @@ id = "U3"
 navn = "Forespørsel etter punkt 33.6.2, og svaret på den"
 part = "TE og BH"
 spor = ["frist"]
-kilde = ["punkt 33.6.2", "VS-U88", "OV-U99"]
+kilde = ["punkt 33.6.2", "VS-U88", "VS-U149", "OV-U99"]
 finnes = "Ja. Fristen leser den."
 form = "Strukturert, egen. Byggherren spør, og totalentreprenøren svarer."
 naar = "Nå. Fristen løper fra forespørselen."
@@ -172,7 +172,7 @@ status = "naa"
 noekler = ["sende_foresporsel:frist", "svare_paa_foresporsel:*"]
 kommandoer = ["foresporsel", "foresporselssvar"]
 skjema = ["sende_foresporsel:frist", "svare_paa_foresporsel:*"]
-mangler = "Ingen. Varden åpner forespørselen i sporet, ikke fra `skjemaene` (U-2 i BF-47). Svaret på forespørselen åpner skjemaet for fristkravet, utenfor `skjemaene` (U-11 i BF-20)."
+mangler = "Forespørselen skal gjelde ett varsel etter punkt 33.4, med én for hvert varsel (VS-U149, #3498). Varden åpner forespørselen i sporet, ikke fra `skjemaene` (U-2 i BF-47). Svaret på forespørselen åpner skjemaet for fristkravet, utenfor `skjemaene` (U-11 i BF-20)."
 
 [[handling]]
 id = "U5"
