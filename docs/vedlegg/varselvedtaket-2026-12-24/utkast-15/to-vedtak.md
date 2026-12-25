@@ -42,7 +42,7 @@
 11. **Totalentreprenøren kan bytte varsel, eller rette datoen på det, i et kort brev,** for eksempel når de finner en eldre e-post. Er kravet eller påberopelsen besvart, er utfallet uendret til byggherren har svart på nytt.
 
 12. **Innsigelsen er en del av svaret.** Byggherren tar i hvert svar stilling til hvert varsel kravet eller påberopelsen bygger på. Skjemaet er fylt ut fra det forrige svaret. Forholdet, vederlaget og fristen har hvert sitt svar, også når de står i samme brev. Et nytt svar erstatter hele det forrige svaret på det samme.
-    - Byggherren frafaller innsigelsen ved å sende et nytt svar uten den. Brevet sier at den er frafalt.
+    - Byggherren frafaller innsigelsen ved å sende et nytt svar uten den. Brevet sier at den er frafalt, når kravet fortsatt bygger på det samme varselet.
     - Totalentreprenøren godtar hele det siste svaret, med innsigelsen, eller sender et nytt krav (KA-U88). Et eldre svar kan ikke godtas.
     - Et krav som sendes på nytt, er ubesvart til byggherren svarer, også når det er uendret. Løsningen viser det forrige svaret med innsigelsen og datoen.
 
@@ -69,9 +69,9 @@ Tabellen er en del av vedtaket. Fristen er «uten ugrunnet opphold» når ikke a
 | V3 | **33.6.1** | Antall dager, med begrunnelse | Alle krav om fristforlengelse, unntatt når V4 og V3 under tabellen sier noe annet | Dagene kan beregnes | Begrenset til dagene byggherren måtte forstå |
 | V4 | **33.6.2** | Det første svaret på byggherrens forespørsel: dagene med begrunnelse, eller hvorfor de ikke kan beregnes ennå | Krav om fristforlengelse når byggherren har bedt om dagene i et brev | Forespørselen er mottatt | Hele kravet på fristforlengelse er tapt |
 | V5 | **34.1.2** | At totalentreprenøren vil kreve vederlagsjustering på grunn av forholdet | Alle kravposter om vederlag, men ikke ved en endring | Totalentreprenøren ble eller burde ha blitt klar over forholdet | Hele kravet på vederlagsjustering er tapt |
-| V6 | **34.1.3** | Én type utgifter: rigg og drift og kapitalytelser, eller nedsatt produktivitet og forstyrrelser | Kravposter for slike utgifter, også ved en endring | Totalentreprenøren ble eller burde ha blitt klar over at utgiftene ville påløpe | Begrenset: Retten til å kreve påløpte utgifter er tapt |
+| V6 | **34.1.3** | Én type utgifter: rigg og drift og kapitalytelser, eller nedsatt produktivitet og forstyrrelser. Nye utgifter fra det samme forholdet kan varsles for seg | Kravposter for slike utgifter, også ved en endring | Totalentreprenøren ble eller burde ha blitt klar over at utgiftene ville påløpe | Begrenset: Retten til å kreve påløpte utgifter er tapt |
 | V7 | **34.3.3** | Én grunn til å justere enhetsprisene | Kravposter med justerte enhetspriser | Det foreligger grunnlag for justering | Begrenset til justeringen byggherren måtte forstå |
-| V8 | **34.4** | Arbeidet | Kravposter med regningsarbeid | Før arbeidet settes i gang | Kontrakten sier det ikke. Innsigelsen er en merknad uten følge for beløpet |
+| V8 | **34.4** | Arbeidet | Kravposter med regningsarbeid | Før arbeidet settes i gang | Kontrakten sier det ikke. Innsigelsen er en merknad. Den har ingen følge for beløpet og hindrer ikke enighet |
 
 **V4 og V3:** Har totalentreprenøren svart på forespørselen med begrunnede dager, kan byggherren ikke gjøre innsigelse etter punkt 33.6.1 mot de dagene. Det gjelder ikke når totalentreprenøren hadde krevd dager før forespørselen (VS-U88 punkt 6). Mener byggherren at en begrunnelse uten dager ikke er et svar, viser løsningen det uten noen følge (VS-U95).
 
