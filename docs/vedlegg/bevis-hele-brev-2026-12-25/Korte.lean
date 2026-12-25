@@ -29,15 +29,15 @@ def enPost : Sett where
 /-- To kravposter, der den ene ikke har et beløp, og et pålegg som kan frafalles. -/
 def toPoster : Sett where
   navn := "to-poster"
-  start := [te 1 1 paal (some (.krever [⟨1, .sum 300, [], false, []⟩, ⟨2, .form .regning, [], false, []⟩] []))]
+  start := [te 1 1 paal (some (.krever [⟨1, .sum 300, [], false, [], []⟩, ⟨2, .form .regning, [], false, [], []⟩] []))]
   meny n t :=
     let regning : Tilfeller Oppgjoer := .alltid (.form .regning)
     [bh n t godkj, bh n t frafall, bh n t (some (.hvis (.forSent .p32_2) .avslaatt (.alltid .godkjent))),
     bh n t none (some [.alltid (.sum 300), regning]), bh n t none (some [.alltid (.sum 200), regning]),
     bh n t none (some [.alltid (.sum 300), .alltid (.form .enhetspriser)]),
     bh n t none (some [.hvis (.forSent .p34_1_2) (.sum 0) (.alltid (.sum 300)), regning]), bh n t none (tall [300]),
-    te n t none godta, te n t none (some (.krever [⟨2, .form .regning, [], false, []⟩] [1])), te n t none (some (.krever [⟨2, .form .regning, [], false, []⟩] [])),
-    te n t none (some (.krever [⟨1, .sum 300, [], false, []⟩, ⟨2, .sum 80, [], false, []⟩] [])), te n t paal, te n t (some .trekker), te n t (some .godtarAvslaget),
+    te n t none godta, te n t none (some (.krever [⟨2, .form .regning, [], false, [], []⟩] [1])), te n t none (some (.krever [⟨2, .form .regning, [], false, [], []⟩] [])),
+    te n t none (some (.krever [⟨1, .sum 300, [], false, [], []⟩, ⟨2, .sum 80, [], false, [], []⟩] [])), te n t paal, te n t (some .trekker), te n t (some .godtarAvslaget),
     te n t (some (.viserTil [(kravetSelv .p32_2 1 1, ⟨.p32_2, .dokument 4, 1, 0⟩)])),
     -- OV-U115 punkt 5a og T8: BH ber om tilbud for regningsarbeidet, eller har merknaden om varselet etter 34.4.
     bh n t none (some [.alltid (.sum 300), { svar := .alltid (.sum 0), berOmTilbud := true }]),
@@ -45,7 +45,7 @@ def toPoster : Sett where
     te n t (some (.korrigererDatoen 2)),
     -- Avvises: tilbud og godtakelse av formen i det samme svaret, og korrigeringen sammen med et nytt krav.
     bh n t none (some [.alltid (.sum 300), { svar := regning, berOmTilbud := true }]),
-    te n t (some (.korrigererDatoen 2)) (some (.krever [⟨2, .form .regning, [], false, []⟩] [1]))]
+    te n t (some (.korrigererDatoen 2)) (some (.krever [⟨2, .form .regning, [], false, [], []⟩] [1]))]
 
 /-- To frister: 33.4, 33.6.1, 33.6.2 og hindringen. Den ene bygger på varselet i det første brevet, og den andre på en e-post. Den første kan
 også bygge på begge. -/
@@ -53,7 +53,7 @@ def frister : Sett where
   navn := "frister"
   start := [te 1 1 paab none none [.p33_4], bh 2 2 godkj]
   meny n t := [
-    spoer n t, spoer n t ePost, te n t none none none [] [v334], te n t none none (some (.krever [⟨1, .sum 14, [v334], false, []⟩, ⟨2, .sum 5, [ePost], false, []⟩] [])),
+    spoer n t, spoer n t ePost, te n t none none none [] [v334], te n t none none (some (.krever [⟨1, .sum 14, [v334], false, [], []⟩, ⟨2, .sum 5, [ePost], false, [], []⟩] [])),
     te n t none none (krev [(1, 20)] [v334] [2]), te n t none none (som20 []), te n t none none (som20 [(v334, 14)]),
     bh n t none none (tall [14, 5]), bh n t none none (tall [10, 5]), bh n t none none (tall [20]),
     bh n t none none (some [.hvis (.forSent .p33_4) (.sum 0) (.hvis (.forSent .p33_6_1) (.sum 6) (.alltid (.sum 14))),
@@ -68,27 +68,30 @@ def frister : Sett where
     te n t none none godta, te n t none none (some .trekker), te n t none none none [.p33_4],
     te n t none none (krev [(1, 14)] [⟨.p33_4, .brev n, t, 0⟩, ⟨.p33_6_1, .brev n, t, 0⟩] [2]), eo true [(1, 6)], eo false [(1, 6)],
     -- S57 A: TE krevde dagene for den første delen på e-post den første dagen, og retter datoen.
-    te n t none none (some (.krever [⟨1, .sum 14, [v334, epost 1], false, []⟩, ⟨2, .sum 5, [ePost], false, []⟩] [])),
+    te n t none none (some (.krever [⟨1, .sum 14, [v334, epost 1], false, [], []⟩, ⟨2, .sum 5, [ePost], false, [], []⟩] [])),
     te n t none none (some (.viserTil [(1, epost 1, epost 31)])),
+    -- 60 A: Dagene krevd på e-post den første dagen, bygde på det andre varselet, eller på det første. Den siste sier det ikke.
+    te n t none none (foer [(v334, 14)] [(epost 1, ePost)]), te n t none none (foer [(v334, 14)] [(epost 1, v334)]), te n t none none (foer [] []),
     te n t none none (some (.viserTil [(1, v334, ePost)])),
     te n t (some .trekker), te n t paab]
 where
   epost (d : Dato) : Varsel := ⟨.p33_6_1, .dokument 6, d, 0⟩
   ePost : Varsel := ⟨.p33_4, .dokument 8, 1, 2⟩
-  som20 (sv : List (Varsel × Nat)) : Option Handling := some (.krever [⟨1, .sum 20, [v334, ePost], false, sv⟩] [2])
+  foer (sv : List (Varsel × Nat)) (bygde : List (Varsel × Varsel)) : Option Handling := some (.krever [⟨1, .sum 20, [v334, ePost, epost 1], false, sv, bygde⟩] [2])
+  som20 (sv : List (Varsel × Nat)) : Option Handling := some (.krever [⟨1, .sum 20, [v334, ePost], false, sv, []⟩] [2])
 
 /-- 59 B: den nye saken etter at TE har trukket påberopelsen. BH spurte om `v334` i den gamle, og TE svarte ikke. De spurte også om en e-post, og TE
 svarte med 5 dager for frist 1. -/
 def nySakSett : Sett where
   navn := "ny-sak"
   arv := (kjoer fasit [te 21 1 paab none none [.p33_4], bh 22 3 godkj none none [] (some gammelt), bh 23 4 none none none [] ePost,
-    te 24 6 none none (some (.krever [⟨1, .sum 5, [ePost], false, []⟩] [])), te 25 9 (some .trekker)]).kjerne.arv
+    te 24 6 none none (some (.krever [⟨1, .sum 5, [ePost], false, [], []⟩] [])), te 25 9 (some .trekker)]).kjerne.arv
   start := [te 1 20 paab, bh 2 21 godkj]
   meny n t := [
     te n t none none (krev [(1, 14)] [fra gammelt]), te n t none none (krev [(1, 5)] [ePost, svaret]), te n t none none (krev [(1, 9)] [ePost, svaret]),
     te n t none none (krev [(1, 5)] [ePost]), te n t none none (krev [(1, 7)]), te n t none none none [] [fra gammelt],
-    te n t none none (some (.krever [⟨1, .sum 20, [fra gammelt, ePost, svaret], false, [(fra gammelt, 14)]⟩] [])),
-    te n t none none (some (.krever [⟨1, .sum 20, [fra gammelt, ePost, svaret], false, []⟩] [])),
+    te n t none none (some (.krever [⟨1, .sum 20, [fra gammelt, ePost, svaret], false, [(fra gammelt, 14)], []⟩] [])),
+    te n t none none (some (.krever [⟨1, .sum 20, [fra gammelt, ePost, svaret], false, [], []⟩] [])),
     te n t none none (some (.viserTil [(1, fra gammelt, ⟨.p33_4, .dokument 9, 1, 3⟩)])), te n t none none (some (.viserTil [(1, ePost, fra gammelt)])),
     spoer n t (fra gammelt), spoer n t ePost, te n t none none none [.p33_4], spoer n t ⟨.p33_4, .brev (n - 1), t - 2, 0⟩,
     svar n t (.forSent .p33_6_2 [fra gammelt]) 0 14, svar n t (.forSent .p33_6_2 [fra gammelt]) 0 7, svar n t (.forSent .p33_6_2 [ePost]) 0 5,
@@ -114,8 +117,8 @@ def begge : Sett where
 /-- Tre kravposter og én frist med flere varsler. Kravpost 2 er særskilt og bygger på to varsler etter 34.1.3, og kravpost 3 er regningsarbeid. -/
 def trePoster : Sett where
   navn := "tre-poster"
-  start := [te 1 1 paab none none [.p34_1_2, .p33_4], te 2 4 none (some (.krever [⟨1, .sum 300, [eldre], false, []⟩,
-    ⟨2, .sum 200, [eldre, drift 1, drift 2], true, []⟩, regningen] [])) (some (.krever [fristen 14] []))]
+  start := [te 1 1 paab none none [.p34_1_2, .p33_4], te 2 4 none (some (.krever [⟨1, .sum 300, [eldre], false, [], []⟩,
+    ⟨2, .sum 200, [eldre, drift 1, drift 2], true, [], []⟩, regningen] [])) (some (.krever [fristen 14] []))]
   meny n t :=
     let regning : Tilfeller Oppgjoer := .alltid (.form .regning)
     let to (a : Nat) : Tilfeller Oppgjoer := .hvis (.forSent .p34_1_3 [drift 2]) (.sum a) (.alltid (.sum 200))
@@ -124,16 +127,16 @@ def trePoster : Sett where
     bh n t none (some [.alltid (.sum 300), .alltid (.sum 200)]),
     bh n t godkj none (some [.hvis (.forSent .p33_4) (.sum 0) (.hvis (.forSent .p33_6_1) (.sum 6) (.alltid (.sum 14)))]),
     bh n t none none none [(eldre, true)],
-    te n t none godta, te n t none none godta, te n t none (some (.krever [⟨1, .sum 300, [eldre], false, []⟩, regningen] [2])),
-    te n t none (some (.krever [⟨1, .sum 300, [eldre], false, []⟩, regningen] [])),
-    te n t none (some (.krever [⟨1, .sum 300, [eldre], false, []⟩, ⟨2, .sum 80, [eldre], true, []⟩, regningen] [])),
+    te n t none godta, te n t none none godta, te n t none (some (.krever [⟨1, .sum 300, [eldre], false, [], []⟩, regningen] [2])),
+    te n t none (some (.krever [⟨1, .sum 300, [eldre], false, [], []⟩, regningen] [])),
+    te n t none (some (.krever [⟨1, .sum 300, [eldre], false, [], []⟩, ⟨2, .sum 80, [eldre], true, [], []⟩, regningen] [])),
     te n t none (some .trekker) (some (.krever [fristen 10] [])),
     te n t none (some (.viserTil [(2, drift 2, drift 3), (3, ⟨.p34_4, .brev 2, 4, 0⟩, ⟨.p34_4, .dokument 9, 2, 0⟩)])), te n t (some .trekker), te n t paab, eo false [(1, 9)], eo true [(1, 9)],
     te n t none (some (.viserTil [(2, drift 2, { drift 2 with dato := 2 })]))]
 where
   eldre : Varsel := ⟨.p34_1_2, .brev 1, 1, 0⟩
-  regningen : Kravpost := ⟨3, .form .regning, [eldre, ⟨.p34_4, .brev 2, 4, 0⟩], false, []⟩
-  fristen (d : Nat) : Kravpost := ⟨1, .sum d, [⟨.p33_4, .brev 1, 1, 0⟩], false, []⟩
+  regningen : Kravpost := ⟨3, .form .regning, [eldre, ⟨.p34_4, .brev 2, 4, 0⟩], false, [], []⟩
+  fristen (d : Nat) : Kravpost := ⟨1, .sum d, [⟨.p33_4, .brev 1, 1, 0⟩], false, [], []⟩
 
 def settene : List Sett := [enPost, toPoster, frister, nySakSett, begge, trePoster]
 
@@ -229,6 +232,25 @@ def kanSies (R : Regler) (f : Forloep) : Bool :=
       then .hvis (.forSent .p33_6_2 [v]) (if andre.isEmpty then .sum 0 else .deler (andre.map (·, 0))) (.alltid (.sum 0)) else .alltid q.oppgjoer
     (proev R f.sak (bh 997 980 none none (some sv))).1
 
+/-- 60 A, lest av brevene: Er det siste kravet svaret på den eneste forespørselen, og sier ingen krav at det var dagene for det varselet som ble krevd
+før den, er de dagene vernet. BH kan da si at de andre kom for sent, men ikke noen av dem. Sier et krav det, kan BH si at alle gjorde det. -/
+def lesVernet (R : Regler) (f : Forloep) : Bool :=
+  let kravene := f.sak.brevene.filterMap fun b => match b.innhold with | .te _ om _ begr => some (b.nr, (kravetI om.frist).getD [], begr, om.frist) | _ => none
+  let spurt := f.sak.brevene.filterMap fun b => match b.innhold with | .bh _ _ _ (some v) => some (b.nr, b.dato, v) | _ => none
+  let kort := kravene.any fun x => match x.2.2.2 with | some (.viserTil _) => true | _ => false
+  match spurt, (kravene.filter fun x => !x.2.1.isEmpty).getLast?, f.sak.kjerne.spor.frist.krav with
+  | [(nr, dag, v)], some (siste, k, _), some _ =>
+    if kort || erStengt R f.sak.kjerne || !f.arv.forespoersler.isEmpty || kravene.any (fun x => x.2.2.1.any v.samme || (nr < x.1 && x.1 < siste && x.2.1.any (·.bygger v))) then true
+    else k.all fun p => !p.bygger v || p.oppgjoer.tall = 0 ||
+      let n := (p.delenFor v).getD 0
+      let sagt := kravene.any fun x => x.2.1.any fun q => decide (q.navn = p.navn) && q.varsler.any fun w => decide (w.punkt = .p33_6_1 ∧ w.dato < dag) &&
+        let o := (q.bygdePaa.filter fun y => y.1.samme w).map (·.2)
+        if o.isEmpty then (q.varsler.filter (·.punkt = .p33_4)).all v.samme else o.any v.samme
+      let kan (m : Nat) : Bool := (proev R f.sak (bh 997 980 none none (some (k.map fun q =>
+        if q.navn = p.navn then .hvis (.forSent .p33_6_1) (.sum m) (.alltid q.oppgjoer) else .alltid q.oppgjoer)))).1
+      if sagt then kan 0 else (n = 0 || !kan (n - 1)) && (n = p.oppgjoer.tall || kan n)
+  | _, _, _ => true
+
 /-- Feilene i forløpet. -/
 def feil (f : Forloep) (R : Regler := fasit) : List String :=
   let K := f.sak.kjerne
@@ -255,10 +277,12 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
   sjekk "58: BH har spurt to ganger om det samme varselet, eller etter kravet" (lesForespoerslene f.sak.brevene (f.arv.forespoersler.map (·.varsel))) ++
   sjekk "58: innsigelsen rammer dager som bygger på et annet varsel" (lesInnsigelsen (K.spor.frist.krav.getD []) f.sak.brevene) ++
   sjekk "58 og 59 B: TE slipper følgen av svaret på forespørselen" (kanSies R f) ++
+  sjekk "60 A: dagene for det BH spurte om, er vernet når ingen har sagt at det var de som ble krevd før" (lesVernet R f) ++
+  sjekk "60 A: saken vet ikke hva dagene bygde på" (K.sagt.frist.all fun x => x.2.punkt ≠ .p33_6_1 || K.bygde.any fun y => decide (y.1 = x.1) && y.2.1.samme x.2) ++
   sjekk "B: et brev i en avsluttet sak" ((List.range f.sak.brevene.length).all fun i =>
     !ingentingStaar (f.sak.brevene.take i) || (f.sak.brevene.drop i).all (·.innhold.retterBareDatoer)) ++
   sjekk "H7: blindvei" (erStengt R K ||
-    let s1 := steg R f.sak (te 998 990 (some (.paaberoper ⟨(K.forhold.paaberopt.map (·.grunn)).getD .sviktEllerAnnet, (K.forhold.paaberopt.map (·.dato)).getD 1, []⟩)) (some (.krever [⟨7, .sum 70, [⟨.p34_1_2, .brev 998, 990, 0⟩], false, []⟩]
+    let s1 := steg R f.sak (te 998 990 (some (.paaberoper ⟨(K.forhold.paaberopt.map (·.grunn)).getD .sviktEllerAnnet, (K.forhold.paaberopt.map (·.dato)).getD 1, []⟩)) (some (.krever [⟨7, .sum 70, [⟨.p34_1_2, .brev 998, 990, 0⟩], false, [], []⟩]
       (((K.spor.vederlag.krav.getD []).map (·.navn)).filter (· ≠ 7)))))
     summen R (steg R s1 (bh 999 991 godkj (tall [70]))).kjerne == 70)
 

@@ -161,3 +161,10 @@
 'HeleBrev.vernet_foelger' depends on axioms: [propext, Quot.sound]
 'HeleBrev.kan_svare_i_den_nye' depends on axioms: [propext, Classical.choice, Quot.sound]
 'HeleBrev.kravene_foelger_ikke' does not depend on any axioms
+'HeleBrev.svaret_sier_grunnen' depends on axioms: [propext, Quot.sound]
+'HeleBrev.grunnen_varer' depends on axioms: [propext, Quot.sound]
+'HeleBrev.nytt_i_kravet' depends on axioms: [propext, Quot.sound]
+'HeleBrev.grunnen_huskes' depends on axioms: [propext, Quot.sound]
+'HeleBrev.samme_navn' depends on axioms: [propext, Quot.sound]
+'HeleBrev.andre_dager_fjerner_ikke_vernet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HeleBrev.byttet_sier_ikke_noe_nytt' depends on axioms: [propext, Quot.sound]

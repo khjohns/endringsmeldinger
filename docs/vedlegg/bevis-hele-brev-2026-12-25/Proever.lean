@@ -105,7 +105,7 @@ def ikkeNull : Option Svar := some [.hvis (.forSent .p34_1_2) (.sum 100) (.allti
 -- oppgitt_krav_kommer_ikke_tilbake
 #guard faller { oppgittKravKommerIkkeTilbake := false } fun R => su R oppgitt == 0
 -- fristen_er_dager
-#guard faller { fristenHarDager := false } fun R => avv R [te 1 1 paab none (some (.krever [⟨1, .form .regning, [], false, []⟩] []))] 0
+#guard faller { fristenHarDager := false } fun R => avv R [te 1 1 paab none (some (.krever [⟨1, .form .regning, [], false, [], []⟩] []))] 0
 -- VS-U88 punkt 17
 #guard faller { hindringenGjelderHele := false } fun R => avv R [te 1 1 paab none (krev [(1, 12), (2, 7)]),
   bh 2 2 godkj none (some [.hvis .ikkeHindret (.sum 0) (.alltid (.sum 12)), .alltid (.sum 7)])] 1
@@ -120,6 +120,12 @@ def ikkeNull : Option Svar := some [.hvis (.forSent .p34_1_2) (.sum 100) (.allti
 #guard faller { vernetKreverForespoerselFoerst := false } fun R => !avv R (krevdFoer ++ [bh 4 7 none none (sent .p33_6_1 6 10)]) 3
 -- opplysningen_staar: Kravet 20.3 nevner ikke e-posten
 #guard faller { opplysningenStaar := false } fun R => !avv R (tolv ++ [bh 6 22 none none (sent .p33_6_1 4 12)]) 5
+-- andre_dager_fjerner_ikke_vernet (60 A): De 5 dagene for vinterarbeid ble krevd 1.3, og de 6 for stein er vernet
+#guard faller { bareDeSammeDagene := false } fun R => avv R (seksOgFem ++ [bh 90 90 godkj none (bare 5 11)]) 4
+-- svaret_sier_grunnen: TE sier hva dagene krevd 1.3 bygde på
+#guard faller { sierHvaDeBygdePaa := false } fun R => avv R (sak60 ++ [krav60 4 15 11 (some 6) []]) 3
+-- 60 A: Kravet 20.3 sier ikke igjen hva dagene krevd 1.3 bygde på
+#guard faller { grunnenStaar := false } fun R => avv R (tolvDager ++ [bh 90 90 godkj none (bare 5 12)]) 5
 -- vernet_registreres_ikke
 #guard faller { vernetFoelgerDagene := false } fun R => !(kj R (utenAvgrensning.take 5)).innsagt.contains svaret10
 -- godtatt_innsigelse_lukker_ikke
@@ -168,12 +174,14 @@ def maaHuskes (h h' : List H) (neste : List H) : Bool :=
 -- `Kjerne.sagt`: TE har sagt at dagene ble krevd før BH spurte, og det siste kravet nevner det ikke (S57 A)
 #guard maaHuskes (krevdFoer ++ [te 4 20 none none (krev4 [(1, 12)] viser5)]) (krevdFoer.take 2 ++ [te 3 5 none none (krev4 [(1, 10)]),
   te 4 20 none none (krev4 [(1, 12)] viser5)]) [bh 5 22 none none (sent .p33_6_1 4 12)]
+-- `Kjerne.bygde`: Det siste kravet sier ikke hva dagene krevd 1.3 bygde på, stein eller vinterarbeid (60 A)
+#guard maaHuskes tolvDager (sak60 ++ [krav60 4 15 11 (some 6) [stein], krav60 5 20 12 none []]) [bh 90 90 none none (bare 5 12)]
 -- `Kjerne.sendt`: TE kan bare vise til et brev som er sendt. (`Kjerne.varslet` avgjør bare om BH kan svare på varselet alene, og det
 -- endrer aldri utfallet.)
 #guard maaHuskes varslet [te 1 1 paab] [te 3 9 none (krev [(1, 500)] [vs2])]
 -- `Kjerne.kravdato` og `Kjerne.paaberoptDato`: TE kan ikke bytte til et varsel som er sendt etter kravet eller påberopelsen (P17)
-#guard maaHuskes [te 1 1 paab, te 2 5 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false, []⟩] []))]
-  [te 1 1 paab, te 2 8 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false, []⟩] []))] [te 3 9 none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 1, 1, 0⟩, ⟨.p34_1_2, .dokument 1, 7, 0⟩)]))]
+#guard maaHuskes [te 1 1 paab, te 2 5 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false, [], []⟩] []))]
+  [te 1 1 paab, te 2 8 none (some (.krever [⟨1, .sum 80, [⟨.p34_1_2, .dokument 1, 1, 0⟩], false, [], []⟩] []))] [te 3 9 none (some (.viserTil [(1, ⟨.p34_1_2, .dokument 1, 1, 0⟩, ⟨.p34_1_2, .dokument 1, 7, 0⟩)]))]
 #guard maaHuskes [te 1 5 (paab 1 .paaleggFraByggherren [v .p32_2 2])] [te 1 8 (paab 1 .paaleggFraByggherren [v .p32_2 2])]
   [te 2 9 (some (.viserTil [(v .p32_2 2, ⟨.p32_2, .dokument 1, 7, 0⟩)]))]
 -- `Kjerne.innsagt`: Etter at kravet er trukket, kan BH svare bare på varselet når de har hatt en innsigelse mot det (P16). Det endrer
@@ -208,5 +216,7 @@ def finnerFeil (R : Regler) (n : Nat := 3) : Bool := Korte.settene.any fun S => 
 #guard finnerFeil { enForHvertVarsel := false }
 #guard finnerFeil { spoerFoerKravet := false }
 #guard finnerFeil { delerForHvertVarsel := false } 4
+#guard finnerFeil { bareDeSammeDagene := false }
+#guard finnerFeil { vernetKreverForespoerselFoerst := false }
 
 end HeleBrev.Proever

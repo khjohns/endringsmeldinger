@@ -23,7 +23,7 @@ def utvalg {β : Type} (p : Nat) (l : List β) : T (List β) := l.filterM fun _ 
 instance : Inhabited Varsel := ⟨⟨.p33_4, .dokument 1, 0, 0⟩⟩
 instance : Inhabited Grunn := ⟨.sviktEllerAnnet⟩
 instance : Inhabited Innsigelse := ⟨.ikkeHindret⟩
-instance : Inhabited Kravpost := ⟨⟨1, .sum 0, [], false, []⟩⟩
+instance : Inhabited Kravpost := ⟨⟨1, .sum 0, [], false, [], []⟩⟩
 instance : Inhabited Punkt := ⟨.p33_4⟩
 instance : Inhabited (Tilfeller Standpunkt) := ⟨.alltid .godkjent⟩
 
@@ -56,7 +56,7 @@ def krever (K : Kjerne) (nr dato : Nat) (s : Slag) : T Handling := do
     let p : Kravpost ← match gamle.find? (·.navn = n), ← sjanse 40 with
       | some p, true => pure p
       | _, _ => do
-        let p : Kravpost := ⟨n, ← oppgjoer s, [], decide (s = .vederlag) && (← sjanse 30), []⟩
+        let p : Kravpost := ⟨n, ← oppgjoer s, [], decide (s = .vederlag) && (← sjanse 30), [], []⟩
         let vs ← (maaVelge fasit K s p).mapM (varsel K nr dato)
         let flere ← utvalg 15 s.punkter
         pure { p with varsler := unike (vs ++ (← flere.mapM (varsel K nr dato))) }
@@ -64,6 +64,10 @@ def krever (K : Kjerne) (nr dato : Nat) (s : Slag) : T Handling := do
     let spurt := if s = .frist then K.forespoersler.filter (fun f => f.svar.isNone && p.bygger f.varsel && !p.bare334 f.varsel) else []
     let svarte ← spurt.mapM fun f => do return (f.varsel, ← tall (p.oppgjoer.tall + 1))
     let p := { p with svarte := if ← sjanse 92 then svarte else [] }
+    -- Ble dagene krevd før BH spurte, sier TE som regel hvilket varsel de bygde på (60 A).
+    let foer := unike (p.varsler.filter fun v => decide (v.punkt = .p33_6_1) && spurt.any fun f => decide (v.dato < f.spurt))
+    let bygde ← foer.mapM fun v => do return (v, ← velg p.varsler334)
+    let p := { p with bygdePaa := if ← sjanse 92 then bygde else [] }
     pure (if ← sjanse 3 then { p with varsler := p.varsler.drop 1 } else p)
   let trekker := (gamle.map (·.navn)).filter fun n => k.all fun p => decide (p.navn ≠ n)
   return .krever k (if ← sjanse 95 then trekker else [])

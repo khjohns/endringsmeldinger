@@ -330,8 +330,8 @@ theorem svaret_i_rekkefoelge (K : Kjerne) (p : Kravpost) (t : Tilfeller Oppgjoer
     exact .cons (tall_gyldig h.1).1 (ih h.2)
 
 /-- For beløp: `a` når færre innsigelser fører fram, og `b` når flere gjør det. -/
-theorem H8_tall (K : Kjerne) (s : Slag) (n k a b : Nat) (vs ss sv) (t : Tilfeller Oppgjoer)
-    (h : leddetKanSendes fasit K s ⟨n, .sum k, vs, ss, sv⟩ t = true) (S T : List Innsigelse) (hST : ∀ i ∈ S, i ∈ T)
+theorem H8_tall (K : Kjerne) (s : Slag) (n k a b : Nat) (vs ss sv bp) (t : Tilfeller Oppgjoer)
+    (h : leddetKanSendes fasit K s ⟨n, .sum k, vs, ss, sv, bp⟩ t = true) (S T : List Innsigelse) (hST : ∀ i ∈ S, i ∈ T)
     (hS : t.naar S = .sum a) (hT : t.naar T = .sum b) : b ≤ a ∧ a ≤ k := by
   have h1 := (H8 K s _ t h S T hST).1
   have h2 := (H8 K s _ t h S S fun _ => id).2.1

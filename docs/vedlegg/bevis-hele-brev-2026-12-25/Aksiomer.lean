@@ -166,3 +166,10 @@ open HeleBrev
 #print axioms vernet_foelger
 #print axioms kan_svare_i_den_nye
 #print axioms kravene_foelger_ikke
+#print axioms svaret_sier_grunnen
+#print axioms grunnen_varer
+#print axioms nytt_i_kravet
+#print axioms grunnen_huskes
+#print axioms samme_navn
+#print axioms andre_dager_fjerner_ikke_vernet
+#print axioms byttet_sier_ikke_noe_nytt

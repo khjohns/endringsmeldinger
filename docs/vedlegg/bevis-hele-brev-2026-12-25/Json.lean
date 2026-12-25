@@ -34,7 +34,7 @@ def jTilfeller {α : Type} (f : α → String) (t : Tilfeller α) : String := jO
 def jHandling : Handling → String
   | .krever k tr => jObj [("krever", jListe (k.map fun p =>
       jObj [("navn", toString p.navn), ("oppgjoer", jOppgjoer p.oppgjoer), ("saerskilt", toString p.saerskilt), ("varsler", jListe (p.varsler.map jVarsel)),
-        ("svarte", jDeler p.svarte)])),
+        ("svarte", jDeler p.svarte), ("bygdePaa", jListe (p.bygdePaa.map fun (v, g) => jObj [("varsel", jVarsel v), ("gjaldt", jVarsel g)]))])),
       ("trekkerKravposter", jListe (tr.map toString))]
   | .trekker => jTekst "trekker"
   | .godtar => jTekst "godtar"
@@ -73,7 +73,8 @@ def jSak (s : Sak) : String :=
 def jArv (a : Arv) : String := jObj [("forespoersler", jListe (a.forespoersler.map fun f => jObj [("nr", toString f.nr), ("spurt", toString f.spurt), ("varsel", jVarsel f.varsel),
     ("svar", jValg (fun s => jObj [("sted", jSted s.sted), ("dato", toString s.dato), ("dager", jValg (fun d => jListe (d.map fun (n, x, y) =>
       jObj [("navn", toString n), ("paaVarselet", toString x), ("alle", toString y)])) s.dager)]) f.svar)])),
-  ("krevdFoer", jListe (a.sagt.map fun (n, v) => jObj [("navn", toString n), ("varsel", jVarsel v)]))]
+  ("krevdFoer", jListe (a.sagt.map fun (n, v) => jObj [("navn", toString n), ("varsel", jVarsel v),
+    ("gjaldt", jListe ((a.bygde.filter fun x => decide (x.1 = n) && x.2.1.samme v).map fun x => jVarsel x.2.2))]))]
 /-- Én linje for hver hendelse. `etter` er linja for hendelsen før, i det samme settet. -/
 def jLinje (sett : String) (nr : Nat) (etter : Option Nat) (h : H) (tatt : Bool) (s : Sak) (arv : Arv := {}) : String :=
   jObj ((if arv = {} then [] else [("arv", jArv arv)]) ++ [("sett", jTekst sett), ("nr", toString nr), ("etter", jValg toString etter), ("hendelse", jHendelse h), ("avvist", toString !tatt)] ++
