@@ -114,6 +114,7 @@ open HeleBrev
 #print axioms kravet_huskes
 #print axioms opplysningen_staar
 #print axioms rettingen_virker
+#print axioms datoen_kan_rettes
 #print axioms vernet_registreres_ikke
 #print axioms vernet_sperrer
 #print axioms svaret_kan_ikke_rammes

@@ -494,4 +494,39 @@ def toEldre (a b : Nat) : List H := [te 1 1 paab, te 2 5 none (saerskilt (.sum 5
 #guard avvist [te 1 1 paab, te 2 5 none (saerskilt (.sum 500) [drift 1]), te 3 6 none (some (.viserTil [(1, drift 1, drift 1), (1, drift 1, drift 2)])),
   bh 4 7 godkj (some [.hvis (.forSent .p34_1_3 [drift 1]) (.sum 350) (.alltid (.sum 500))])] = []
 
+/-! ## Funnet fra kontrollen av `40e0833` (8072758284): datoen kan rettes når kravet er trukket (P11) -/
+
+-- Forløpet fra Codex: TE trekker hele fristkravet 6.10, retter e-posten fra 2.10 til 4.10, og krever de samme dagene igjen. BH godkjenner 4
+-- av de ti dagene som er vernet.
+def medFrister : List H := [te 1 1 paab (krev [(1, 95)]), bh 2 3 godkj (tall [95]) none [] true, toFrister 3 5 (epost 2) []]
+def rettes (nr d foer ny : Nat) : H := te nr d none none (some (.viserTil [(1, eposten foer, eposten ny)]))
+def igjenKrevd (trekk : List H) (ny : Nat) : List H :=
+  medFrister ++ trekk ++ [rettes 5 7 2 ny, toFrister 6 8 viser5 viser5, bh 7 9 none none (forSentFor true false)]
+def trekkerFristen : List H := [te 4 6 none none (some .trekker)]
+#guard avvist (igjenKrevd trekkerFristen 4) = [6]
+-- Er også den nye datoen før forespørselen, er dagene ikke vernet.
+#guard avvist (igjenKrevd trekkerFristen 1) = []
+-- Det samme når påberopelsen er trukket, og kravet falt bort med den. TE må da påberope forholdet på nytt først.
+def trekkerAlt : List H := [te 4 6 (some .trekker)]
+#guard avvist (medFrister ++ trekkerAlt ++ [rettes 5 7 2 4, te 6 8 paab, toFrister 7 8 viser5 viser5, bh 8 9 none none (forSentFor true false)]) = [7]
+#guard avvist (medFrister ++ trekkerAlt ++ [te 5 7 paab, toFrister 6 8 viser5 viser5, bh 7 9 none none (forSentFor true false)]) = []
+-- Rettingen åpner ikke saken.
+#guard slutt (medFrister ++ trekkerAlt ++ [rettes 5 7 2 4])
+-- Vederlaget: også etter at kravet er trukket. Datoen kan ikke være senere enn kravet som viste til varselet (P17).
+def vederlaget13 : List H := [te 1 1 paab, te 2 5 none (krev [(1, 500)] [dok13 2])]
+def retter13 (nr d ny : Nat) : H := te nr d none (some (.viserTil [(1, dok13 2, dok13 ny)]))
+#guard avvist (vederlaget13 ++ [te 3 6 none (some .trekker), retter13 4 7 3]) = []
+#guard avvist (vederlaget13 ++ [te 3 6 (some .trekker), retter13 4 7 3]) = []
+#guard avvist (vederlaget13 ++ [te 3 6 none (some .trekker), retter13 4 7 6]) = [3]
+-- TE kan rette en dato de har oppgitt, men ikke bytte varselet for et krav som er trukket, eller rette et varsel de ikke har vist til.
+#guard avvist (vederlaget13 ++ [te 3 6 none (some .trekker), te 4 7 none (some (.viserTil [(1, dok13 2, vs2)]))]) = [3]
+#guard avvist (vederlaget13 ++ [te 3 6 none (some .trekker), te 4 7 none (some (.viserTil [(1, dok13 4, dok13 3)]))]) = [3]
+-- Påberopelsen: datoen for varselet etter 32.2 kan rettes etter trekket. Et varsel sendt etter trekket holder fortsatt saken åpen.
+def dok322 (d : Nat) : Varsel := ⟨.p32_2, .dokument 1, d, 0⟩
+def trukket322 : List H := [te 1 5 (paab 1 .paaleggFraByggherren [dok322 2]), te 2 6 (some .trekker)]
+def retter322 (nr d : Nat) : H := te nr d (some (.viserTil [(dok322 2, dok322 3)]))
+#guard avvist (trukket322 ++ [retter322 3 7]) = []
+#guard slutt (trukket322 ++ [retter322 3 7])
+#guard !slutt (trukket322 ++ [te 3 7 none none none [.p33_4], retter322 4 8])
+
 end HeleBrev.Eksempler

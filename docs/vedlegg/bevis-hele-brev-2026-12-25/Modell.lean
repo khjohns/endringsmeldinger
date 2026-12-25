@@ -334,8 +334,9 @@ structure Kjerne where
   paaberoptDato : Dato := 0
   kravdato : Begge Dato := ⟨0, 0⟩
   forespoersel : Forespoersel := .ingen
-  /-- varslene TE har sagt at dagene for hver frist bygger på, i kravene og de korte brevene, med datoen slik den er rettet (S57 A) -/
-  sagtOmDagene : List (Navn × Varsel) := []
+  /-- varslene TE har sagt at hver kravpost og hver frist bygger på, i alle kravene og de korte brevene, med datoen slik den er rettet
+  (P11, S57 A) -/
+  sagt : Begge (List (Navn × Varsel)) := ⟨[], []⟩
   /-- varslene TE har sendt eller vist til i saken -/
   varslet : List Varsel := []
   /-- varslene BH har hatt en innsigelse mot i et brev -/
@@ -432,7 +433,7 @@ def krevdeFoer (spurt : Dato) (vs : List Varsel) : Bool := vs.any fun v => decid
 def rettetI (vs : List (Navn × Varsel × Varsel)) (x : Navn × Varsel) : Navn × Varsel :=
   ((vs.find? fun y => decide (y.1 = x.1 ∧ y.2.1 = x.2) && y.2.1.samme y.2.2).map fun y => (x.1, y.2.2)).getD x
 
-/-- Det TE har sagt om dagene etter det de sier om fristen i brevet. -/
+/-- Det TE har sagt om varslene etter det de sier om vederlaget eller fristen i brevet. -/
 def sagtEtter (sagt : List (Navn × Varsel)) : Option Handling → List (Navn × Varsel)
   | some (.krever k _) => unike (sagt ++ k.flatMap fun p => p.varsler.map (p.navn, ·))
   | some (.viserTil vs) => unike (sagt.map (rettetI vs) ++ vs.map fun y => (y.1, y.2.2))
@@ -461,6 +462,11 @@ def Innhold.varsler : Innhold → List Varsel
     [Slag.vederlag, .frist].flatMap fun s => ((om.hent s).map (·.varsler)).getD []
   | .bh .. => []
 
+/-- TE påberoper, trekker eller godtar. Et kort brev om varselet er ikke noe nytt om forholdet. -/
+def nyttOmForholdet : Option OmForholdet → Bool
+  | none | some (.viserTil _) => false
+  | _ => true
+
 def OmForholdet.grunn : Option OmForholdet → Option Grunn
   | some (.paaberoper p) => some p.grunn
   | _ => none
@@ -468,7 +474,7 @@ def OmForholdet.grunn : Option OmForholdet → Option Grunn
 /-- TE har sagt at dagene for fristen ble krevd før BH spurte, og har ikke rettet datoen (S57 A). -/
 def Kjerne.sagtFoer (R : Regler) (K : Kjerne) (spurt : Dato) (p : Kravpost) : Bool :=
   R.vernetKreverForespoerselFoerst && krevdeFoer spurt
-    (if R.opplysningenStaar then (K.sagtOmDagene.filter fun x => decide (x.1 = p.navn)).map (·.2) else p.varsler)
+    (if R.opplysningenStaar then (K.sagt.frist.filter fun x => decide (x.1 = p.navn)).map (·.2) else p.varsler)
 
 /-- Dagene BH ikke kan si at kom for sent: dagene i svaret på forespørselen, i det kravet og i et senere krav som viser til
 det (T4 og T3, 33.6.2 fjerde ledd). -/
@@ -520,11 +526,11 @@ def virkning (R : Regler) (K : Kjerne) (b : Brev) : Kjerne :=
       paaberoptDato := if (OmForholdet.grunn o).isSome then b.dato else K.paaberoptDato
       kravdato := .lag fun s => if (kravetI (om.hent s)).isSome then b.dato else K.kravdato.hent s
       forespoersel := K.forespoersel.etterTe b.nr (kravetI om.frist) begr
-      sagtOmDagene := sagtEtter K.sagtOmDagene om.frist
+      sagt := .lag fun s => sagtEtter (K.sagt.hent s) (om.hent s)
       varslet := unike (K.varslet ++ b.innhold.varsler ++ (vs.map fun (p, g) => ⟨p, .brev b.nr, b.dato, g⟩) ++
         if K.forespoersel.venter && (begr || (kravetI om.frist).isSome) then [⟨.p33_6_2, .brev b.nr, b.dato, 0⟩] else [])
       sendt := K.sendt ++ [(b.nr, b.dato)]
-      varsletSiden := (o.isNone && K.varsletSiden) || !vs.isEmpty }
+      varsletSiden := (!nyttOmForholdet o && K.varsletSiden) || !vs.isEmpty }
   | .bh t om vs spoer => { K with
       forhold := K.forhold.etterBh R t
       spor := .lag fun s => (K.spor.hent s).etterBh R (om.hent s)
@@ -729,19 +735,26 @@ def handlingenKanSendes (R : Regler) (K : Kjerne) (s : Slag) : Handling → Bool
     !x.godtatt && match x.krav, x.svar with
       | some k, some sv => !x.fulltSamsvar R k sv
       | _, _ => false
-  | .viserTil vs => (K.spor.hent s).krav.any fun k => !vs.isEmpty &&
+  | .viserTil vs =>
+    let k := (K.spor.hent s).krav.getD []
+    !vs.isEmpty &&
       vs.all (fun (n, foer, naa) => (k.any (fun p => decide (p.navn = n ∧ foer ∈ p.varsler)) ||
-          -- datoen TE har oppgitt i et tidligere krav (P11, S57 A)
-          (decide (s = .frist ∧ (n, foer) ∈ K.sagtOmDagene) && foer.samme naa)) &&
+          -- datoen TE har oppgitt i et tidligere krav, også når det er trukket (P11, S57 A)
+          (decide ((n, foer) ∈ K.sagt.hent s) && foer.samme naa)) &&
         (!R.varselFoerKravet || decide (naa.dato ≤ K.kravdato.hent s))) &&
       k.all fun p => varsleneKanStemme R s.punkter (maaVelge R K s p) (byttVarsel vs p).varsler
 
 def forholdetKanSendes (R : Regler) (K : Kjerne) : OmForholdet → Bool
   | .paaberoper p => varsleneKanStemme R [.p32_2] (if p.grunn.erEndring then [.p32_2] else []) p.varsler &&
       (!R.sammeForhold || K.grunn.all fun g => decide (g = p.grunn))
-  | .viserTil vs => K.forhold.staar && !vs.isEmpty && K.forhold.paaberopt.any fun p =>
-      vs.all (fun (foer, naa) => decide (foer ∈ p.varsler) && (!R.varselFoerKravet || decide (naa.dato ≤ K.paaberoptDato))) &&
-      varsleneKanStemme R [.p32_2] [] (bytt vs p.varsler)
+  | .viserTil vs =>
+    let naaVarsler := (K.forhold.paaberopt.map (·.varsler)).getD []
+    !vs.isEmpty &&
+      vs.all (fun (foer, naa) => ((K.forhold.staar && decide (foer ∈ naaVarsler)) ||
+          -- datoen TE har oppgitt i en tidligere påberopelse, også når den er trukket (P11)
+          (decide (foer ∈ K.varslet ∧ foer.punkt = .p32_2) && foer.samme naa)) &&
+        (!R.varselFoerKravet || decide (naa.dato ≤ K.paaberoptDato))) &&
+      varsleneKanStemme R [.p32_2] [] (bytt vs naaVarsler)
   | .trekker => K.forhold.aapent R
   | .godtarAvslaget => K.forhold.staar && (K.forhold.besvart || R.sisteAvslagKanGodtas) &&
       K.forhold.svar.any fun t => decide (t.foerst = .avslaatt)

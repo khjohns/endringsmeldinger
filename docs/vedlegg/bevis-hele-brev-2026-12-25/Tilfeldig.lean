@@ -128,7 +128,7 @@ def fraTe (K : Kjerne) (nr dato : Nat) : T Innhold := do
       | 1 | 2 => do
         let p ← velg k
         let v ← velg p.varsler
-        let sagt := if s = .frist then K.sagtOmDagene else []
+        let sagt := K.sagt.hent s
         if ← sjanse 40 then
           let (n, v) ← if sagt.isEmpty || (← sjanse 50) then pure (p.navn, v) else velg sagt
           return some (.viserTil [(n, v, { v with dato := v.dato + (← tall 8) - 4 })])

@@ -109,6 +109,7 @@
 'HeleBrev.kravet_huskes' depends on axioms: [propext, Quot.sound]
 'HeleBrev.opplysningen_staar' depends on axioms: [propext, Quot.sound]
 'HeleBrev.rettingen_virker' depends on axioms: [propext, Quot.sound]
+'HeleBrev.datoen_kan_rettes' depends on axioms: [propext, Quot.sound]
 'HeleBrev.vernet_registreres_ikke' depends on axioms: [propext, Quot.sound]
 'HeleBrev.vernet_sperrer' depends on axioms: [propext, Quot.sound]
 'HeleBrev.svaret_kan_ikke_rammes' depends on axioms: [propext, Quot.sound]

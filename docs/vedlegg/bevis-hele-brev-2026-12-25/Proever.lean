@@ -135,7 +135,7 @@ def maaHuskes (h h' : List H) (neste : List H) : Bool :=
 -- `Kjerne.forespoersel`: BH har spurt (VS-U88)
 #guard maaHuskes [te 1 1 paab, bh 2 3 none none none [] true, te 3 5 none none (krev [(1, 14)])]
   [te 1 1 paab, te 3 5 none none (krev [(1, 14)])] [bh 4 7 none none (sent .p33_6_1 6 14)]
--- `Kjerne.sagtOmDagene`: TE har sagt at dagene ble krevd før BH spurte, og det siste kravet nevner det ikke (S57 A)
+-- `Kjerne.sagt`: TE har sagt at dagene ble krevd før BH spurte, og det siste kravet nevner det ikke (S57 A)
 #guard maaHuskes (krevdFoer ++ [te 4 20 none none (krev [(1, 12)] viser5)]) (krevdFoer.take 2 ++ [te 3 5 none none (krev [(1, 10)]),
   te 4 20 none none (krev [(1, 12)] viser5)]) [bh 5 22 none none (sent .p33_6_1 4 12)]
 -- `Kjerne.sendt`: TE kan bare vise til et brev som er sendt. (`Kjerne.varslet` avgjør bare om BH kan svare på varselet alene, og det
