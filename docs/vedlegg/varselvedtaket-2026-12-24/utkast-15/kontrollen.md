@@ -17,12 +17,12 @@ Forløpene og fasiten ble pushet før teksten ble prøvd (`0f1e685`), og de nye 
 
 | Runde | Leser | Forløp | Feil | Usikre | Motstrider |
 | --- | --- | --- | --- | --- | --- |
-| 1, `120f9fe` | A (Claude) | 41 | 0 | 7 | 5 |
-| 1 | B (Claude) | 41 | 1 (N13 b) | 9 | 5 |
-| 2, `0bc7006` | C (Claude) | 48 | 1 (N13 b) | 8 | 3 |
+| 1, `120f9fe` | A (Claude) | 38 | 0 | 7 | 5 |
+| 1 | B (Claude) | 38 | 1 (N13 b) | 9 | 5 |
+| 2, `0bc7006` | C (Claude) | 45 | 1 (N13 b) | 8 | 3 |
 | 2 | D (Codex gpt-6.3-astra) | 45, og 8 av dem på nytt | 0 | 6 | 5 |
 
-Utkast 14 hadde 0–1 feil, 8–13 usikre av 59–73 forløp og 5–6 motstrider i de fulle rundene. Forløpene er ikke de samme, så tallene kan bare sammenlignes grovt.
+Utkast 14 hadde 0–1 feil, 8–13 usikre av 59–73 forløp og 5–6 motstrider i de fulle rundene. Forløpene er ikke de samme, så tallene kan bare sammenlignes grovt. **Rettet:** Antallet forløp sto som 41 og 48. Telt i commitene er det 38 og 45.
 
 - **N13 b:** B og C svarte at totalentreprenøren ikke trenger å godta når byggherren frafaller innsigelsen. Punkt 12 sier det nå uttrykkelig.
 - Alle de usikre stedene hos C er rettet etterpå, i «Felles» og punkt 2, 7, 10, 12, 13, 15 og 17 og under tabellen. **De rettede setningene er ikke prøvd på en ny Claude-leser.**

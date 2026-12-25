@@ -1,4 +1,4 @@
-# Punktene som avhenger av spørsmål 45, 46 og 47
+# Begge utgavene for spørsmål 45, 46 og 47
 
 25.12.2026, for [#3462](https://github.com/khjohns/endringsmeldinger/issues/3462). Spørsmål 45 og 46 står i [resultatet av utkast 15](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067641902), og svarene og spørsmål 47 i [8067743473](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067743473).
 
@@ -18,14 +18,10 @@
 
 > Et varsel kan ikke være sendt før denne dagen eller etter kravet som bygger på det.
 
-## Spørsmål 47, ikke besvart (punkt 16)
+## Spørsmål 47, besvart med B (punkt 16)
 
-**A, står i teksten:**
+**B, står i teksten:** Er kravet sendt, svarer byggherren på varselet og kravet i det samme svaret. Haster det, sier de fra i et innlegg. [Svaret](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067764010) endrer VS-U96 punkt 32, 33, 38 og 39, VS-U113 og VS-U138.
 
-> **Byggherren kan svare bare på et varsel,** så lenge de ikke har svart på det siste kravet som bygger på det. Brevet har da ingen beløp, og sier at de ikke har tatt stilling til kravet. Det erstatter bare det forrige svaret på det samme varselet. Har byggherren ingen innsigelse, og har de ikke hatt det i et brev før, sier brevet ikke noe om varselet.
+**A, forkastet:**
 
-**B:**
-
-> **Er kravet sendt, svarer byggherren på varslene og kravet i det samme svaret.** Et varsel uten et krav kan de svare på for seg. Vil de si fra om varselet før de har vurdert kravet, gjør de det i et innlegg, og svaret viser til det (punkt 13). Har byggherren ingen innsigelse, og har de ikke hatt det i et brev før, sier brevet ikke noe om varselet.
-
-Med B blir «i et brev eller et dokument» i punkt 13 til «i et brev, et innlegg eller et dokument». Fasiten for N17 endres: BH kan ikke svare bare på varselet når kravet er sendt.
+> Byggherren kan svare bare på et varsel, så lenge de ikke har svart på det siste kravet som bygger på det. Brevet har da ingen beløp, og sier at de ikke har tatt stilling til kravet.
