@@ -1,5 +1,7 @@
 # Fasiten til runde 3
 
+> **Endret 25.12.2026:** G3 og G7 er erstattet av [runde 6](fasit-6.md) etter svarene på 13, 15 og 16.
+
 Skrevet 25.12.2026, før teksten ble rettet etter runde 2. Den rettes ikke etter prøven.
 
 | Nr. | Fasit | Kilde |

@@ -1,5 +1,7 @@
 # Fasiten til forløpene
 
+> **Endret 25.12.2026:** Forløp 10 (når innsigelsen sendes fra løsningen), 24c og 25 er erstattet av [runde 6](fasit-6.md) etter svarene på 13, 15 og 16. S14 og S16 er avgjort: VS-U108 står, og et nytt hinder trenger ikke et nytt varsel etter 33.4.
+
 Skrevet 25.12.2026, før teksten i utkast 12 ble prøvd på en leser. Den rettes ikke etter prøven. Den bygger på svarene fra oppdragsgiver, reglene (R1–R11 i [8049952802](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8049952802)), [A, B og C](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059235193) og [N1–N6](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059365325), ikke på teksten. «Svar 1–12» er svarene 25.12 ([1–8](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059121703) og [9–12](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059754080)). **[S13]–[S16]** er spørsmål som ikke er besvart. Der følger fasiten anbefalingen i [spørsmålene](kontrollen.md#spørsmålene).
 
 | Nr. | Fasit | Kilde |

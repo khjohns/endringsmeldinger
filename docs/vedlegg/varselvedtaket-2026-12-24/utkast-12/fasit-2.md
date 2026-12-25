@@ -1,5 +1,7 @@
 # Fasiten til runde 2
 
+> **Endret 25.12.2026:** R25 og F10 er erstattet av [runde 6](fasit-6.md) etter svarene på 13, 15 og 16. S16 er avgjort slik fasiten til F8 sier.
+
 Skrevet 25.12.2026, før teksten i utkast 12 ble rettet etter runde 1. Den rettes ikke etter prøven. «Svar» er svarene fra oppdragsgiver 25.12. **[S13], [S15] og [S16]** følger anbefalingen i [8059942397](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059942397). De endrer fasiten til forløp 25 i [runde 1](fasit.md): Et dokument som svarer på et bestemt brev, er senere enn brevet, også med ukjent klokkeslett.
 
 | Nr. | Fasit | Kilde |
