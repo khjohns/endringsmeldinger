@@ -35,7 +35,7 @@ Forløpene og fasiten ble pushet før hver runde. Hver leser var ny og fikk bare
 | 2 | [18](forloep-2.md), [fasit](fasit-2.md) (`c992716`) | Alle svarene stemte. Leseren var usikker på en del av R3, R32 og F4, og fant ni uklare steder. Alle er rettet |
 | 3 | [8](forloep-3.md), [fasit](fasit-3.md) (`fdb1009`) | Alle svarene stemte. Leseren fant fire steder til. Alle er rettet |
 | 4 | [8](forloep-4.md), [fasit](fasit-4.md) (`fe081f2`) | Alle svarene stemte. Leseren fant tre steder til, og én mulig uklarhet. De er rettet i 1.3, 1.5, 1.6 og 2.3 |
-| Regellista | 351 av 442 rader mot teksten | 47 funn, de fleste rader som sa «dekket» der teksten sier noe annet på grunn av et svar. De har nå utfallet «endret» med kilden. Fem mangler er tatt inn i 2.2, 2.6, 2.7 og 2.8 |
+| Regellista | 351 av 442 rader mot teksten | Funn om 54 normer, de fleste rader som sa «dekket» der teksten sier noe annet på grunn av et svar. De har nå utfallet «endret» med kilden. Fem mangler er tatt inn i 2.2, 2.6, 2.7 og 2.8. Fire designnormer (109-a, 110-a, 137-10b og 137-16b) er ikke endret og avgjøres i brukerforløpet |
 | 5 | [7](forloep-5.md), [fasit](fasit-5.md) (`811ff24`) | Alle svarene stemte. Leseren fant to steder til og en tvil om J7. De er rettet med fem korte presiseringer i 1.3, 1.5, 1.6 og 2.8. **De er ikke prøvd på en ny leser** |
 
 **Svakheten ved prøven:** Forløpene, fasiten og teksten er skrevet av den samme økta. En regel økta har misforstått, er da feil alle tre steder. Kildekontrollen og modellen i [bestillingen](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8059777415) er de uavhengige kontrollene.

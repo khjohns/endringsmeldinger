@@ -257,7 +257,7 @@ Arbeidsdokument for [#3462](https://github.com/khjohns/endringsmeldinger/issues/
 | 97-2 | Den viser virkningen etter punkt 32.2, 32.3 første ledd, 33.1, 33.4, 33.6.1, … | endret | C: 33.8 og 34.2.2 står under «Utenfor løsningen» |
 | 97-3 | Løsningen åpner for forsering etter punkt 33.8 uten å bekrefte valgretten | annet hjem (finnes) | VS-U97 punkt 3 og FO-U10. «Utenfor løsningen» under tabellen |
 | 97-4 | Virkningen etter punkt 33.6.2 tredje ledd følger VS-U88 punkt 4 | annet hjem (finnes) | VS-U88 punkt 4 |
-| 97-5 | Den bare viser utsagnet og fristen etter punkt 32.3 tredje ledd, 33.7 … | annet hjem (finnes) | VS-U97 punkt 10 |
+| 97-5 | Den bare viser utsagnet og fristen etter punkt 32.3 tredje ledd, 33.7 … | annet hjem (finnes) | VS-U97 |
 | 97-6 | Løsningen vurderer selv bare der et vedtak sier det | dekket | 1.2 |
 | 97-7 | En påberopelse i et svar er innsigelsen etter punkt 5, og den … | annet hjem (finnes) | VS-U89 |
 | 97-8 | Byggherrens passivitet etter punkt 32.3 annet ledd følger VS-U90 | annet hjem (finnes) | VS-U90 |
