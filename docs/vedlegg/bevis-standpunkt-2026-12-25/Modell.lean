@@ -443,11 +443,11 @@ def kravI (R : Regler) (f : ForholdTilstand) (p : Post) (d : Brev V) : Option (K
   | some (.krever _ k) => if etter f.trukket d.tid || !R.paaberopelsenTrekkerKravene then some k else none
   | _ => none
 
-/-- Kravet byggherren kan svare på i dokumentet `nr`. Er kravet trukket, må det være fra en senere dag. -/
+/-- Kravet byggherren kan svare på i dokumentet `nr`, med dagen. Er kravet trukket, må det være fra en senere dag. -/
 def registrertKrav (R : Regler) (docs brevene : List (Brev V)) (K : Kjerne V) (p : Post) (nr : Nr) :
-    Option (Brev V × Krav V) :=
+    Option (Tid × Krav V) :=
   (registrert R docs brevene .te nr (.post p)).bind fun d =>
-    if etter (K.post p).trukket d.tid || !R.trukketStaar then (kravI R K.forhold p d).map (d, ·) else none
+    if etter (K.post p).trukket d.tid || !R.trukketStaar then (kravI R K.forhold p d).map (d.tid, ·) else none
 
 /-- Etter 33.6.1 er hver versjon av fristkravet selv varselet om dagene (U23). -/
 def varsletIKravet (R : Regler) (nr : Nr) (p : Post) (vs : List Varsel) : List Varsel :=
@@ -458,10 +458,10 @@ def varsletIKravet (R : Regler) (nr : Nr) (p : Post) (vs : List Varsel) : List V
 def nyVersjon (R : Regler) (p : Post) (nr : Nr) (tid : Tid) (vernet : Bool) (k : Krav V) : Versjon V :=
   ⟨nr, tid, { k with varsler := varsletIKravet R nr p k.varsler }, vernet, []⟩
 
-/-- Det registrerte svaret totalentreprenøren kan godta, med dokumentet og versjonen det gjelder. Versjonen er et krav i
+/-- Det registrerte svaret totalentreprenøren kan godta, med versjonen det gjelder. Versjonen er et krav i
 et brev eller et krav totalentreprenøren selv har registrert, og ikke fra en senere dag enn svaret (S13). -/
 def registrertSvar (R : Regler) (docs brevene : List (Brev V)) (K : Kjerne V) (p : Post) (nr : Nr) :
-    Option (Brev V × Versjon V × Svar V) :=
+    Option (Versjon V × Svar V) :=
   (registrert R docs brevene .bh nr (.post p)).bind fun d =>
     match d.sier (.post p) with
     | some (.svarer _ kn sv) =>
@@ -469,7 +469,7 @@ def registrertSvar (R : Regler) (docs brevene : List (Brev V)) (K : Kjerne V) (p
         | some w => some w
         | none => (finnDok docs kn).bind fun kd =>
           if kd.avsender = .te then (kravI R K.forhold p kd).map (nyVersjon R p kd.nr kd.tid false) else none
-      w.bind fun w => if w.tid ≤ d.tid then some (d, w, sv) else none
+      w.bind fun w => if w.tid ≤ d.tid then some (w, sv) else none
     | _ => none
 
 /-- Innsigelsen mot varselet i svaret selv: et beløp for tilfellet der det kom for sent. -/
@@ -485,8 +485,8 @@ def omVarseletI (d : Brev V) (v : Varsel) (p : Post) : Option Bool :=
     | _ => none
 
 def registrertOmVarselet (R : Regler) (docs brevene : List (Brev V)) (nr : Nr) (v : Varsel) (p : Post) :
-    Option (Brev V × Bool) :=
-  (registrert R docs brevene .bh nr (.varsel v p)).bind fun d => (omVarseletI d v p).map (d, ·)
+    Option (Tid × Bool) :=
+  (registrert R docs brevene .bh nr (.varsel v p)).bind fun d => (omVarseletI d v p).map (d.tid, ·)
 
 /-- Påberopelsen byggherren kan svare på i dokumentet `nr`. -/
 def paaberopelseI (R : Regler) (f : ForholdTilstand) (d : Brev V) : Option (List Varsel) :=
@@ -566,7 +566,7 @@ def nyPost (R : Regler) (docs brevene : List (Brev V)) (K : Kjerne V) (b : Brev 
   | some (.godtar _ n ts medgir) =>
     if x.siste.any fun s => decide (s.nr = n) then { x with godtatt := some ⟨ts, medgir⟩, trukket := none }
     else match registrertSvar R docs brevene K p n with
-      | some (_, w, sv) =>
+      | some (w, sv) =>
         { faarSvar R w.nr n sv { x with versjoner := if harVersjon x w.nr then x.versjoner else settInn R w x.versjoner } with
           godtatt := some ⟨ts, medgir⟩, trukket := none }
       | none => x
@@ -575,8 +575,8 @@ def nyPost (R : Regler) (docs brevene : List (Brev V)) (K : Kjerne V) (b : Brev 
       let y := faarSvar R (if R.svaretGjelderVersjonen then n else (x.versjoner.head?.map (·.nr)).getD n) b.nr sv x
       if R.trukketStaar then y else { y with trukket := none }
     else match registrertKrav R docs brevene K p n with
-      | some (d, k) =>
-        faarSvar R n b.nr sv { x with versjoner := settInn R (nyVersjon R p n d.tid false k) x.versjoner, trukket := none }
+      | some (t, k) =>
+        faarSvar R n b.nr sv { x with versjoner := settInn R (nyVersjon R p n t false k) x.versjoner, trukket := none }
       | none => x
   | _ => x
 
@@ -668,7 +668,7 @@ def nyVarselstilling (R : Regler) (docs brevene : List (Brev V)) (K : Kjerne V) 
     | .aapen mot => .godtatt mot
     | _ => st
   | some (.godtarOmVarselet _ _ (some d)) => match registrertOmVarselet R docs brevene d v p with
-    | some (d, true) => .godtatt (if x.staar.any fun w => decide (w.tid ≤ d.tid) then rettetMot f x v else none)
+    | some (t, true) => .godtatt (if x.staar.any fun w => decide (w.tid ≤ t) then rettetMot f x v else none)
     | some (_, false) => .iTide
     | none => st
   | _ => if foelgerMed R docs brevene K b v p && (gjentarInnsigelsen docs b v p || !st.erInnsigelse) then .aapen (rettetMot f x v)
@@ -754,7 +754,7 @@ def lovlig (R : Regler) (docs brevene : List (Brev V)) (K K' : Kjerne V) (b : Br
   | .trekker p => staarKrav (K.post p)
   | .godtar p n ts medgir => decide (K'.forhold.stilling ≠ .trukket) &&
       let sv := if (K.post p).siste.any fun s => decide (s.nr = n) then (K.post p).siste.map (·.sv)
-        else (registrertSvar R docs brevene K p n).map (·.2.2)
+        else (registrertSvar R docs brevene K p n).map (·.2)
       sv.any fun sv => !ts.isEmpty && ts.all (fun t => sv.beloep.any fun x => decide (x.1 = t)) &&
         (!medgir || sv.nevner .ikkeHindret)
   | .godtarOmVarselet v g none => match g with
