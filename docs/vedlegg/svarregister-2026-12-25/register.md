@@ -1,10 +1,10 @@
 # Register over svar og føringer fra oppdragsgiver i #3462, 24.12–25.12.2026
 
-Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Bare spørsmålene 41 og 42 er hentet fra den kommentaren. TE = totalentreprenøren, BH = byggherren.
+Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
 Numrene 1–49 er serien fra 25.12. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**105 poster:** gjelder: 65, gjelder delvis: 17, erstattet: 18, uklart: 4, føring/bestilling: 1.
+**107 poster:** gjelder: 67, gjelder delvis: 19, erstattet: 17, uklart: 3, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -15,8 +15,8 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** –
 - **Ordrett:** «Merk for regningsarbeid: modellen bør støtte at TE kan sende regningsarbeid etter 30.1.1 og BH kan gjøre gjeldende at disse er fremlagt for sent. Vi har ikke det per nå, men trolig aktuelt senere»
 - **Begrunnelse eller forbehold:** «Vi har ikke det per nå». Henvisningen «30.1.1» er lest som 30.3.1/30.3.2 av orkestratoren.
-- **Status:** gjelder. Bekreftet av 24-14b (utenfor nå).
-- **Regelen:** Modellen og det lagrede formatet må tåle oppgaver over regningsarbeid og en innsigelse om at de kom for sent, uten at det bygges nå.
+- **Status:** gjelder. Bekreftet av 24-14a (utenfor nå).
+- **Regelen:** Modellen bør senere støtte at TE sender oppgaver over regningsarbeid, og at BH gjør gjeldende at de kom for sent. Det bygges ikke nå. At formatet må tåle det, er en teknisk utledning.
 
 ## 24-2 VS-U141
 
@@ -45,7 +45,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** Ikke gjengitt
 - **Ordrett:** «Litt usikker på dette. Flere hensyn å veie opp mot hverandre etter prioritet (du kan være uenig): riktighet (rettslig), brukervennlighet, kompleksitet (i kode). Kanskje best å se alternativer illustrert?»
 - **Begrunnelse eller forbehold:** «du kan være uenig»
-- **Status:** gjelder. Prinsipp for alle senere valg.
+- **Status:** gjelder. En føring, og oppdragsgiver er åpen for uenighet.
 - **Regelen:** Valg avveies i rekkefølgen rettslig riktighet, brukervennlighet, kompleksitet i koden, og alternativer vises helst illustrert.
 
 ## 24-5 Innsigelsen følger varselet (C)
@@ -55,7 +55,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** C (valgt) med sju punkter. De andre: dagens regel og tabellen på to ganger to
 - **Ordrett:** «Ja C, men la oss også kvalitetssikre med Codex og Fable i hvert fall før det implementeres»
 - **Begrunnelse eller forbehold:** Kvalitetssikring med Codex og Fable før bygging.
-- **Status:** gjelder delvis. 39 A gjør innsigelsen til en del av svaret, så punkt 1 (følger varselet av seg selv), 2 og 5 er erstattet. 36 B gjør at hver kravpost uansett besvares på nytt. Det som står: punkt 3 (egen dato for innsigelse mot et annet varsel, begge datoene i brevet), 4 («i tide» om et varsel gir ikke opp innsigelsen mot et annet), 6 (to grunner er to varsler, jf. 8 A) og 7 (TE sier varselet for hver kravpost i hver versjon, utfylt fra forrige). Forbeholdet om Codex og Fable står.
+- **Status:** gjelder delvis. 39 A gjør innsigelsen til en del av svaret, så punkt 1 (følger varselet av seg selv) og 2 er erstattet. Det som står: punkt 3 (egen dato for innsigelse mot et annet varsel, begge datoene i brevet), 4 («i tide» om et varsel gir ikke opp innsigelsen mot et annet), 5 (BH svarer for den nye kravposten med en gang; følger nå av at hele kravet besvares, 36 B og 39 A), 6 (to grunner er to varsler, jf. 8 A) og 7 (TE sier varselet for hver kravpost i hver versjon, utfylt fra forrige). Forbeholdet om Codex og Fable står.
 - **Regelen:** TE sier i hver versjon hvilket varsel hver kravpost bygger på, og hvert varsel vurderes for seg med sin egen dato.
 
 ## 24-6.1 TE sier hvilket varsel
@@ -70,7 +70,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 
 ## 24-6.2a Må BH svare om innsigelsen
 
-- **Svaret:** [8027588687](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687) · **Spørsmålet:** framlegging.md på e00a146 (docs/vedlegg/varselvedtaket-2026-12-24/)
+- **Svaret:** [8027588687](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027588687), og det andre sitatet i [8028274470](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470) · **Spørsmålet:** framlegging.md på e00a146 (docs/vedlegg/varselvedtaket-2026-12-24/)
 - **Spørsmål:** Må BH svare om innsigelsen når en e-post som godtar 80 000 kr uten å nevne den, legges til?
 - **Alternativer:** A (først anbefalt): nei / B (anbefalt etter spørsmålet): ja, «Den står» fylt ut
 - **Ordrett:** «Ja, «Den står» er fylt ut (anbefalt)». Senere: «2a B. Men blir litt usikker når anbefalingen endrer seg etter et enkelt spørsmål. Hva er fortsatt uklart (selv om jeg har sagt ok)??»
@@ -94,18 +94,18 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Spørsmål:** Kan varselet av 22. februar brukes når påberopelsen er trukket 1. april og sendt på nytt 10. april?
 - **Alternativer:** A (anbefalt): ja, trekket vises / B: nei, som svart 23.12
 - **Ordrett:** «A: Ja, trekket vises (anbefalt)»
-- **Begrunnelse eller forbehold:** Alternativet sa: «Byggherren blir spurt og kan svare at trekket også gjaldt varselet. Løsningen avgjør ikke hvem som har rett.»
+- **Begrunnelse eller forbehold:** Alternativet sa: «Trekket står med datoen ved varselet. Byggherren blir spurt og kan svare at trekket også gjaldt varselet. Løsningen avgjør ikke hvem som har rett.»
 - **Status:** gjelder. Ingen senere svar strider mot det. 33 A trekker i samme retning.
-- **Regelen:** Et varsel kan brukes etter at påberopelsen er trukket. Trekket vises, og byggherren kan si at det også gjaldt varselet.
+- **Regelen:** Et varsel kan brukes etter at påberopelsen er trukket. Trekket vises med datoen ved varselet, og byggherren kan si at det også gjaldt varselet.
 
 ## 24-6.4 / 24-7.4 Eldre brev etter enighet
 
 - **Svaret:** [8028274470](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8028274470) · **Spørsmålet:** [8027847178](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8027847178) og framlegging.md på e00a146 (docs/vedlegg/varselvedtaket-2026-12-24/)
 - **Spørsmål:** Regnes enigheten på nytt når et eldre brev legges til?
-- **Alternativer:** A (valgt først): regnes på nytt / B (valgt sist, anbefalt): den står, med merknad
+- **Alternativer:** A (valgt først): regnes på nytt, unntatt når totalentreprenøren selv har godtatt i løsningen / B (valgt sist, anbefalt): den står, med merknad
 - **Ordrett:** «B: Den står, med merknad (anbefalt)» (erstattet A gitt i 8027588687)
 - **Begrunnelse eller forbehold:** –
-- **Status:** erstattet. Av 24-10c, hovedlinjen (24-17, 24-20.1) og 38 A. Resultatet er likevel det samme som B: et eldre dokument endrer ikke utfallet.
+- **Status:** gjelder delvis. At utfallet står når et eldre dokument legges til, er ført videre i hovedlinjen (24-17, 24-20.1) og 38 A. Merknaden slik den var utformet, er erstattet.
 - **Regelen:** (ført videre i 38 A) Et eldre dokument endrer ikke det partene er kommet til i brevene.
 
 ## 24-6.5 «Dette sier du også ja til»
@@ -165,7 +165,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** Anbefalt: nei
 - **Ordrett:** «Ja til alt når det gjelder valgene om varsler med en rettelse om Regningsarbeid […]»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder delvis. For fristen erstattet av 24-15 (bare endringsordren). At et tall med en åpen forutsetning ikke er med i summen, er ikke fraveket.
+- **Status:** gjelder delvis. For fristen erstattet av 24-13 og 24-14b (bare endringsordren). At et tall med en åpen forutsetning ikke er med i summen, er ikke fraveket.
 - **Regelen:** Et beløp som forutsetter at en innsigelse ikke fører fram, regnes ikke med som godtatt.
 
 ## 24-10c BH kan åpne et avklart krav
@@ -175,7 +175,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** Anbefalt: ja, og løsningen sier fra / låses
 - **Ordrett:** «Ja til alt når det gjelder valgene om varsler med en rettelse om Regningsarbeid […]»
 - **Begrunnelse eller forbehold:** Begrunnelsen var 24-9: avtalerett.
-- **Status:** uklart. Situasjonen «eldre brev legges til» er borte (38 A). Om BH kan sende et nytt svar i en sak der hele svaret er godtatt, er ikke stilt på nytt etter 30 B. 21 B forutsetter at det går an. Ingen senere svar opphever det.
+- **Status:** gjelder delvis. BH kan åpne et avklart krav med et nytt svar. 30 B gjelder hva TE godtar og opphever det ikke, og 21 B og svaret på 30 («svare på kravet på nytt») forutsetter det. Situasjonen «eldre brev legges til» er borte (38 A).
 - **Regelen:** Byggherren kan sende et nytt svar også etter en godtakelse, og løsningen sier da at det ikke lenger er sammenfall.
 
 ## 24-10d Hver kravpost avklares for seg
@@ -255,8 +255,8 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** –
 - **Ordrett:** «Kanskje bedre å gjøre slik: en faktisk endring av feks frist avhenger av utsendt endringsordre.»
 - **Begrunnelse eller forbehold:** «Kanskje», bekreftet i 24-14b.
-- **Status:** gjelder. Bekreftet av 24-14b.
-- **Regelen:** Fristen endres bare av en utsendt endringsordre.
+- **Status:** gjelder. Avgrenset av 24-14b.
+- **Regelen:** Fristen løsningen viser, endres bare av en utsendt endringsordre. Hva som er riktig frist etter kontrakten, avgjør ikke løsningen.
 
 ## 24-14a Avgrensningen
 
@@ -304,7 +304,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Spørsmål:** –
 - **Alternativer:** –
 - **Ordrett:** «virket det som det "løsnet litt" da jeg sa kun endringsordre faktisk forlenger en frist i kontrakten. Slik jeg ser det er det bare en kontrakt, med begrenset antall utfall, vi kontrollerer hva som går inn i skjema, inkl hvordan epost og andre dokumenter registreres, vi kontrollerer hva løsninger sier, og det burde være mulig å beregne alle utfall med 100% sikkerhet.» (utdrag i kilden)
-- **Begrunnelse eller forbehold:** Kilden gjengir bare et utdrag.
+- **Begrunnelse eller forbehold:** Kilden gjengir bare et utdrag. Orkestratoren gjengir at oppdragsgiver også spurte om reelle alternativer er prøvd.
 - **Status:** gjelder. Fulgt opp av 25-F3 og 42.
 - **Regelen:** Alle utfall skal kunne regnes ut, fordi løsningen styrer både hva som går inn i skjemaene, og hva den sier.
 
@@ -313,10 +313,10 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Svaret:** [8048103720](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8048103720) · **Spørsmålet:** samme
 - **Spørsmål:** Forslag fra oppdragsgiver
 - **Alternativer:** –
-- **Ordrett:** «1. […] Hvis et nytt dokument registreres, så trenger det ikke å endre resultatet, bare kanskje si at dokumentet om lagt til grunn vil kunne endre resultatet. […] Neste gang en part sender noe fra løsningen (fyller ut skjema) må løsningen spørre om han legger til grunn opplysninger fra registrert dok x og y. Da blir hovedtidslinjen "lineaær" og basert på aktive valg […]» «2. […] det eldre brevet endrer ikke svar som er sendt. Det eldre brevet kan derimot brukes som opplysning neste gang et svar sendes.» «3. ja slike virkninger må vi være forsiktig med. Opplysning er tilstrekkelig, hvis slike virkninger kompliserer. Partene er selv ansvarlige for å lese brev og forstå koktrakten. Men løsningen generer brev, og de må være korrekte på tidspunktet de genereres, basert på partens opplysninger.» «4. om oppgitt dato, og om parten mener varsel kom for sent, er ingen usikkerhet. Det er partens opplysning […]. Løsningens oppgave er å gi mulighet til å rette faktiske feil, og informere om rettslig virkninger av visse opplysninger eller standpunkt, feks om varsel er for sent»
+- **Ordrett:** «1. […] Hvis et nytt dokument registreres, så trenger det ikke å endre resultatet, bare kanskje si at dokumentet om lagt til grunn vil kunne endre resultatet. […] Hvis det blir for komplekst å lage visning for at registrert dok x og dok y osv vil kunne endre resultatet, da holder det å si det generelt i visningen. Neste gang en part sender noe fra løsningen (fyller ut skjema) må løsningen spørre om han legger til grunn opplysninger fra registrert dok x og y. Da blir hovedtidslinjen "lineaær" og basert på aktive valg […]» «2. […] det eldre brevet endrer ikke svar som er sendt. Det eldre brevet kan derimot brukes som opplysning neste gang et svar sendes.» «3. ja slike virkninger må vi være forsiktig med. Opplysning er tilstrekkelig, hvis slike virkninger kompliserer. Partene er selv ansvarlige for å lese brev og forstå koktrakten. Men løsningen generer brev, og de må være korrekte på tidspunktet de genereres, basert på partens opplysninger.» «4. om oppgitt dato, og om parten mener varsel kom for sent, er ingen usikkerhet. Det er partens opplysning […]. Løsningens oppgave er å gi mulighet til å rette faktiske feil, og informere om rettslig virkninger av visse opplysninger eller standpunkt, feks om varsel er for sent»
 - **Begrunnelse eller forbehold:** Forkortet i kilden med […].
 - **Status:** gjelder. Valgt i 24-20 og videreført i 23 A, 24 A og 38 A. **Kravet «Neste gang en part sender noe … må løsningen spørre om han legger til grunn opplysninger fra registrert dok» er ikke tatt tilbake.**
-- **Regelen:** Et registrert dokument endrer ikke utfallet. Løsningen spør parten om dokumentet neste gang parten fyller ut et skjema, informerer om virkningen og lar parten rette feil.
+- **Regelen:** Et registrert dokument endrer ikke utfallet. Løsningen spør parten om dokumentet neste gang parten fyller ut et skjema, informerer om virkningen og lar parten rette feil. Det er nok å si generelt at dokumentene kan endre resultatet.
 
 ## 24-17b Den som skrev, avgjør
 
@@ -325,7 +325,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** Ja: motparten får vite om det og kan svare, men ikke sette det til side
 - **Ordrett:** «ja, enig, den som skrev brevet avgjør om standpunktet står»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. 38 A bygger på det: parten velger selv om dokumentet sendes som brev.
+- **Status:** gjelder. Presisert av 10 A: Det avgjørende er hvem standpunktet tilhører, ikke hvem som skrev dokumentet, for eksempel et møtereferat. 38 A bygger på det: parten velger selv om dokumentet sendes som brev.
 - **Regelen:** Bare den parten som har uttalt seg, avgjør om standpunktet skal inn i saken.
 
 ## 24-18 Spør med en gang
@@ -345,8 +345,8 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** –
 - **Ordrett:** «enig i presiseringene, ta dem med i prøven»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder delvis. 2, 3 og 5 står (38 A-presiseringen bekrefter 2). 1 og 4 er ikke uttrykkelig snudd, men 38 A sier bare at dokumentasjon «kan sendes som brev senere». Følgene av 38 A som ble lagt fram, nevnte ikke dette svaret.
-- **Regelen:** «Ikke nå» er ikke å gi opp standpunktet, og brevet oppgir når standpunktet først ble gitt.
+- **Status:** gjelder. Godtatt «i prøven». 38 A utelukker ingen av de fem, og 1 følger også av 24-17. 38 A-presiseringen bekrefter 2.
+- **Regelen:** «Ikke nå» er ikke å gi opp standpunktet, og skjemaet spør igjen neste gang, med ett spørsmål for flere dokumenter. Brevet oppgir når standpunktet først ble gitt.
 
 ## 24-19 Tilleggene og visning av konflikt
 
@@ -505,7 +505,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): et varsel gjelder én ting etter én bestemmelse. To grunner er to varsler / B: brev og bestemmelse
 - **Ordrett:** «8. A: ja etter at tekst er kvalitetssikret»
 - **Begrunnelse eller forbehold:** Teksten må kvalitetssikres.
-- **Status:** gjelder. Setningene om at innsigelsen «følger varselet» til nye kravposter er endret av 39 A. Kjernen står.
+- **Status:** gjelder delvis. Regelen om hva varselet gjelder, står. At innsigelsen «følger varselet» til nye kravposter og versjoner, er erstattet av 39 A.
 - **Regelen:** Et varsel gjelder én ting etter én bestemmelse, og en innsigelse rammer bare kravpostene som bygger på det.
 
 ## 9
@@ -546,7 +546,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «12 A, men TE må selv ta ansvar for å registrere i riktige saker.»
 - **Begrunnelse eller forbehold:** TE har ansvaret.
 - **Status:** gjelder. Stemmer med 38 A.
-- **Regelen:** TE legger dokumentet i hver sak det gjelder og fordeler dagene i kravene. Løsningen fordeler eller varsler ikke.
+- **Regelen:** TE legger dokumentet i hver sak det gjelder og fordeler dagene i kravene. Ansvaret er TEs. Om løsningen kan minne på det, er ikke avgjort.
 
 ## 25-F3 Bevis
 
@@ -604,9 +604,9 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Spørsmål:** Teller en endringsordre på papir som utsendt?
 - **Alternativer:** A (anbefalt): ja, med dagene og datoen BH oppgir. Bare BH kan registrere den / B: nei
 - **Ordrett:** «17 A, ja men den burde da registreres via skjema for ny endringsordre, slik at koblingen opprettes der, som det gjøres i dag for nye Endringsordre.»
-- **Begrunnelse eller forbehold:** Bare gjennom skjemaet for ny endringsordre.
+- **Begrunnelse eller forbehold:** «burde» registreres i skjemaet for ny endringsordre, så koblingen opprettes der. At det er det eneste stedet, er orkestratorens lesning (L8).
 - **Status:** gjelder. 38 A ble ikke lagt fram som en endring av 17.
-- **Regelen:** En endringsordre på papir teller som utsendt når BH registrerer den i skjemaet for ny endringsordre.
+- **Regelen:** En endringsordre på papir teller som utsendt, med dagene for hver frist og datoen BH oppgir. Bare BH kan registrere den, og det bør skje i skjemaet for ny endringsordre.
 
 ## 18
 
@@ -635,7 +635,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja / B: to
 - **Ordrett:** «19 ja - hvis det også virker bedre etter prøving»
 - **Begrunnelse eller forbehold:** «hvis det også virker bedre etter prøving»
-- **Status:** gjelder delvis. Antallet: 25 A, så 41 A (to). Henvisningene (tabellen er regelen, fasitfil, koblingstabell, vakt) står.
+- **Status:** gjelder delvis. Antallet er erstattet: 25 A, så 41 A (to). Tilslutningen til henvisningene (tabellen er regelen, fasitfil, koblingstabell, vakt) er betinget av prøving. Prøven viste ingen forskjell (8061484240), og detaljene er ikke godkjent for seg.
 - **Regelen:** Tabellen over bestemmelsene er bindende. Eksemplene, tegningen og modellen støtter teksten.
 
 ## 20
@@ -654,7 +654,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Spørsmål:** Kan godtakelsen virke fra det registrerte dokumentet?
 - **Alternativer:** –
 - **Ordrett:** «Rekkefølgen: ja, og TE må "godta" i løsningen også, og vise til at godtakelsen følger av registrert dokument. Det er jo hovedregelen allerede.» · «Siste forstår jeg ikke.»
-- **Begrunnelse eller forbehold:** Det siste punktet er ikke forstått.
+- **Begrunnelse eller forbehold:** «Siste» er den siste av de tre svakhetene orkestratoren pekte på, ikke godtakelsen.
 - **Status:** gjelder. 38 A.
 - **Regelen:** TE må godta i et brev fra løsningen, også når godtakelsen er gitt i et dokument, og viser da til dokumentet.
 
@@ -665,8 +665,8 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): nei / B: ja
 - **Ordrett:** «21. jeg heller mot B hvis det gir enklere regler. Partene kan selv forstå om det faktisk er det samme eller ikke. Kanskje har BH slrevet forbehold i fritekst.»
 - **Begrunnelse eller forbehold:** «heller mot», «hvis det gir enklere regler»
-- **Status:** gjelder. Styrket av 39 A («et nytt svar som TE må godta»).
-- **Regelen:** Et nytt svar må alltid godtas på nytt, også når det er likt.
+- **Status:** gjelder. En betinget preferanse. 39 A bekrefter det når innsigelsen frafalles («et nytt svar som TE må godta»).
+- **Regelen:** Et nytt svar godtas på nytt, også når det er likt, hvis det gir enklere regler.
 
 ## 22
 
@@ -686,7 +686,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «La oss se på det. Keg tenkte "nyere" var uproblem. Er det ikke det?» · «23 A er litt mer tungvint, men det er 1) rettslig trygt da formelt brev sendes. Epost uten brev som vedlegg er kanskje ikke godt nok. 2) mer tungvint, men ikke veldig mtp kompleksiteten i kode og avtalerettslig risiko, jf 1)»
 - **Begrunnelse eller forbehold:** Ikke et uttrykkelig «23 A». Sluttet av 24 A.
 - **Status:** gjelder. 38 A bekrefter det.
-- **Regelen:** Bare et brev fra løsningen endrer utfallet, fordi et formelt brev er rettslig tryggere.
+- **Regelen:** Bare et brev fra løsningen endrer utfallet, fordi et formelt brev er rettslig tryggere. Unntaket er en endringsordre på papir (17 A).
 
 ## 23b Begge datoene
 
@@ -715,7 +715,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** –
 - **Ordrett:** «Både TE og BH rammes av punkt 5 i kontrakten»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder delvis. Utsagnet om kontrakten står. Orkestratorens lesning av det (begge kan svare på et dokument med virkning) er snudd av 38 A og 38 b A.
+- **Status:** gjelder. Orkestratorens lesning av det (begge kan svare på et dokument med virkning) er erstattet av 38 A og 38 b A.
 - **Regelen:** Plikten til å si fra skriftlig uten ugrunnet opphold gjelder begge parter.
 
 ## 25
@@ -776,7 +776,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «Er det noen valg jeg har tatt som har ført til mer kompleksitet? Er det enkle grep, kanskje noe mer for brukeren å gjøre, som ville redusert kompleksiteten? Grunnen til at jeg spør er at tidligere har det ofte sneket seg inn uforutsette følger av tidligere valg, og noen ganger er det en enkel løsning fremfor nye unntak og liknende».
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. –
-- **Regelen:** Velg en enkel løsning, også om brukeren må gjøre litt mer, framfor nye unntak.
+- **Regelen:** Undersøk om et enkelt grep, også ett som gir brukeren litt mer å gjøre, kan redusere kompleksiteten framfor nye unntak.
 
 ## 38 (første svar)
 
@@ -786,7 +786,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «38. Hvis A, la oss tegne brukerflyten for å se om det er intuitivt. Og samtidig vurdere om TE (eller generelt den andre parten) skal kunne be om at dokumentasjon blir sendt som brev. Blir det sendt som brev kan det bety for partene, uten at løsningen avgjør det: 1) BHs epost er tilstrekkelig formell, feks brev vedlagt som vedlegg. Brevet fra løsningen viser til epost, men er uansett i seg selv et formelt brev og 2) BH fremsetter da sitt svar senest da brevet (som viser til epost) sendes fra løsningen. 1 og 2 har ulike følger kontraktsrettslig, men har det også det i løsningen?»
 - **Begrunnelse eller forbehold:** Ville se flyten først.
 - **Status:** gjelder. Endelig svar i 38 A. Poenget om de to lesningene (1 og 2) står.
-- **Regelen:** Om standpunktet ble gitt med e-posten eller først med brevet, avgjør partene. Løsningen må la begge lesningene stå åpne.
+- **Regelen:** Et dokument virker bare når parten sender det som et fullstendig, selvstendig brev, som for hvert standpunkt fra dokumentet sier at det ble gitt der og når. Unntaket er en endringsordre på papir (17 A og 23 A).
 
 ## 30
 
@@ -815,12 +815,12 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): beløpene oppgis i det samme brevet / B, som i dag: de gamle gjelder uten forutsetning
 - **Ordrett:** «32. Ikke nødvendigvis i samme skjema. BH må selv ta ansvar for p godkjenne riktig beløp i vederlagskravet.»
 - **Begrunnelse eller forbehold:** Svaret velger ikke B med ord.
-- **Status:** gjelder. Avviser at det må skje i samme brev. Hva som gjelder til BH har svart på nytt, er besvart i 48.
+- **Status:** gjelder. Sier at det ikke trenger å skje i samme skjema. Hva som gjelder til BH har svart på nytt, er besvart i 48.
 - **Regelen:** BH har selv ansvaret for å godkjenne riktig beløp etter et frafall, og det trenger ikke skje i samme skjema.
 
 ## 33
 
-- **Svaret:** [8067028872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067028872) · **Spørsmålet:** [8066301703](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8066301703) (først 8062214758)
+- **Svaret:** [8067028872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067028872), og det første svaret i [8064494872](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8064494872) · **Spørsmålet:** [8066301703](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8066301703) (først 8062214758)
 - **Spørsmål:** Kan TE vise til et varsel fra en annen sak også for frist og vederlag? Varsel 3.10, ny sak 12.10
 - **Alternativer:** A (anbefalt): ja, for alle varslene. Løsningen avgjør ikke om varselet gjelder den nye saken / B, som i dag: bare 32.2
 - **Ordrett:** «33 A. Er ikke det mulig å gjøre i løsningen i dag? Legg til tidligere svar mens krav eller varsel fylles ut.» Først: «33. Litt usikker på premisset. Det står varsler om forholdet etter 33.4 men 33.4 gjelder vel varsel om krav om fristforlengelse?»
@@ -836,7 +836,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «34 A»
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. –
-- **Regelen:** Andre meldinger etter kontrakten sendes som innlegg og leses ikke.
+- **Regelen:** Løsningen leser bare varslene i tabellen og kravene på dem. Andre meldinger etter kontrakten kan sendes som innlegg og leses ikke.
 
 ## 30, oppfølging
 
@@ -856,7 +856,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «Merk at dagens vedtak ikke nødvendigvis er riktig. Men de gir i hvert fall et alternativ på et problem, og alternativet bør vurderes.»
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. –
-- **Regelen:** Dagens vedtak er alltid et alternativ, aldri en begrunnelse.
+- **Regelen:** Dagens vedtak kan være feil, men er et alternativ som bør vurderes. (Orkestratorens skjerping: aldri en begrunnelse.)
 
 ## 38
 
@@ -876,7 +876,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «38 a: A, samtidig fint å vise at det er etterspurt.»
 - **Begrunnelse eller forbehold:** Tar med visningen fra B.
 - **Status:** gjelder. –
-- **Regelen:** Den andre parten ber om brevet i et innlegg, og saken viser at det er etterspurt.
+- **Regelen:** Den andre parten ber om brevet i et innlegg. Det er fint om saken viser at det er etterspurt.
 
 ## 38 b
 
@@ -946,7 +946,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «42 hvorfor ikke hele? Evt A først og deretter B?»
 - **Begrunnelse eller forbehold:** Et spørsmål og et forslag.
 - **Status:** gjelder. –
-- **Regelen:** De to vedtakene bevises først, så hele regelsettet.
+- **Regelen:** De to vedtakene bevises først, så hele regelsettet. Rekkefølgen er foreslått av oppdragsgiver.
 
 ## 25-F8 Ulike språkmodeller
 
@@ -956,7 +956,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «Forresten ser ikke poenget med å bruke flere lesere av en brukerflyt der leserne er samme modell. De konvergerer uansett mot samme resultat. Må bruke ulike språkmodeller for slikt»
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. –
-- **Regelen:** Lesere i en prøve skal være ulike språkmodeller.
+- **Regelen:** Flere lesere av en brukerflyt skal være ulike språkmodeller. (Skillen vedtak utvider det til tekster og skisser, PR #3499.)
 
 ## 43
 
@@ -965,8 +965,8 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): som en innsigelse med begge beløpene / B, som i dag: i begrunnelsen med 0 kr, eller i et innlegg
 - **Ordrett:** «43 kunne i prinsippet hatt enkelt valg for om kravet ikke følger formkrav. Men formkrav kan gjelde bare deler av det, feks det som viser til registrert epost. Det kan bli komplisert. Best er kanskje bare at BH avslår kravet, med formkrav som begrunnelse.»
 - **Begrunnelse eller forbehold:** «kanskje»
-- **Status:** gjelder. –
-- **Regelen:** Feil form er ikke et eget valg. BH avslår kravet og skriver formkravet i begrunnelsen.
+- **Status:** gjelder delvis. En foreløpig preferanse («kanskje»). Hvordan en formfeil ved bare en del av kravet behandles, er ikke avgjort. B er orkestratorens lesning.
+- **Regelen:** Feil form er trolig ikke et eget valg. BH avslår kravet og skriver formkravet i begrunnelsen.
 
 ## 44
 
@@ -1057,3 +1057,32 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Bestilling.
 - **Regelen:** Registeret kontrolleres mot historikken, Codex (gpt-6.3-astra) kontrollerer modellen, og så følger Dafny. Teksten rettes ikke i flere runder.
+
+## 25-F12 Codex Astra og verktøyøkta
+
+- **Svaret:** [8061634613](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061634613) · **Spørsmålet:** – (føring)
+- **Spørsmål:** –
+- **Alternativer:** –
+- **Ordrett:** «Fint om vi prøver med Codex Astra 6.3 også. Start ny verktøyøkt på sonnet medium»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Bestilling, gjennomført.
+- **Regelen:** Codex Astra prøves også, og verktøyøkta går på Sonnet med innsats medium.
+
+## 25-F13 Kontroll av fasiten
+
+- **Svaret:** [8068265280](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068265280) · **Spørsmålet:** – (føring)
+- **Spørsmål:** –
+- **Alternativer:** –
+- **Ordrett:** «Hvordan vet vi at vedtaksøkta lager riktig fasit? Har den fått mine 40+ svar med begrunnelse og alternativer?»
+- **Begrunnelse eller forbehold:** Grunnen til at registeret ble laget.
+- **Status:** gjelder. –
+- **Regelen:** Fasiten bygger på svarene med spørsmål, alternativer og begrunnelse, ikke på et sammendrag.
+
+## Bestillinger orkestratoren bare har gjengitt
+
+Ikke ordrette, og ikke talt med.
+
+- [8035718324](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8035718324), 24.12: Finn og fjern roten, og rett ikke tilfellene ett for ett.
+- [8047106730](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8047106730), 24.12: Start trinn 5 uten at modellen er valgt. Gjennomført.
+- [8061835166](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8061835166), 25.12: Samle portene, dekningen og Dafny i #3498. Gjennomført, og ordrett i #3498.
+- [8067437807](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8067437807), 25.12: Gå gjennom åpne issues fra de siste tre døgnene mot lista. Gjennomført.
