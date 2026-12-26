@@ -5,17 +5,17 @@
 -->
 <script lang="ts">
   import { avsluttetAvTe, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { UTSAGNSTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datobrev from './Datobrev.svelte';
   import { varselrettingen, type Korrigeringsvalg } from './kommandoer';
   import { VARSELBREVET, VARSELRETTING } from './tekster';
-  import { svaretOmVarselet, varseletIBrevet } from './varselbrevet';
+  import { svaretMedDatoen, varseletIBrevet } from './varselbrevet';
 
   let {
     kjernesak,
     u,
+    tittel,
     gjelder,
     valg = $bindable(),
     onbrevkontroll,
@@ -23,6 +23,7 @@
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
+    tittel: string;
     /** Varselet datoen gjelder (`rette_varseldato:<id>`). */
     gjelder: string;
     valg: Korrigeringsvalg;
@@ -32,7 +33,7 @@
 
   const det = $derived(varseletIBrevet(u, gjelder)!);
   const lukket = $derived(avsluttetAvTe(u));
-  const svaret = $derived(svaretOmVarselet(u, gjelder));
+  const svaret = $derived(svaretMedDatoen(u, gjelder));
   const virkninger = $derived([
     VARSELRETTING.utfallet(lukket),
     ...(svaret && !lukket
@@ -63,7 +64,7 @@
   {kjernesak}
   {u}
   spor="forhold"
-  tittel={UTSAGNSTITTEL.retting_av_varseldato}
+  {tittel}
   tekster={VARSELRETTING}
   rader={[
     {

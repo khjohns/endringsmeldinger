@@ -4,9 +4,9 @@
  * (`varselendringer`).
  */
 
-import { omtalenAvDokumentet } from '#kjerne/frosset/brevdeler.ts';
 import type { Dokument, Svar, VarselIPaaberopelsen } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import type { ValgbartVarsel } from '#kjerne/utledning/visning.ts';
 import {
   alleKravene,
   avsluttetAvTe,
@@ -14,26 +14,13 @@ import {
   varsleneISaken,
   varsleneSomKanVelges,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { brevet, dagenSendt, dokumentene, type Brevref } from './lesing';
+import { brevet, brevetMedDatoen, dagenSendt, dokumentene, type Brevref } from './lesing';
 import type { DetGamle, Varselref } from './tekster';
 
-/** Brevet eller dokumentet `id` med datoen. Et dokument omtales med datoen totalentreprenøren sist oppga. */
-function varselref(u: Utledning, id: string, dato: string): Varselref {
-  const b = brevet(u, id)!;
-  return {
-    dato,
-    brev: b.korrespondansetype
-      ? {
-          ...b,
-          omtale: omtalenAvDokumentet({
-            innhold: [...b.punkter],
-            korrespondansetype: b.korrespondansetype,
-            sendt: dato,
-          }),
-        }
-      : b,
-  };
-}
+const varselref = (u: Utledning, id: string, dato: string): Varselref => ({
+  dato,
+  brev: brevetMedDatoen(brevet(u, id)!, dato),
+});
 const refTil = (u: Utledning, { henvisning: h }: VarselIPaaberopelsen): Varselref =>
   varselref(u, 'dokument' in h ? h.dokument : h.hendelse, h.dato);
 
@@ -71,12 +58,38 @@ export function varsleneIByttet(u: Utledning) {
 const paaberopelsenISvaret = (u: Utledning, svar: Svar) =>
   alleKravene(u, 'forhold').find((k) => k.id === svar.gjelder);
 
-/** Brevet med byggherrens siste svar, når påberopelsen svaret gjelder, bygger på varselet `id`. */
-export function svaretOmVarselet(u: Utledning, id: string): Brevref | null {
+/** Varslene påberopelsen i svaret bygget på da svaret ble sendt. */
+const varsleneVedSvaret = (u: Utledning, svar: Svar) =>
+  varsleneEtterDato(
+    { ...u, journal: u.journal.slice(0, plassenTil(u, svar)) },
+    paaberopelsenISvaret(u, svar)
+  );
+const plassenTil = (u: Utledning, svar: Svar) => u.journal.findIndex((h) => h.id === svar.dokument);
+
+/** Brevet med svaret som gjelder den gamle datoen når datoen for varselet `id` rettes. */
+export function svaretMedDatoen(u: Utledning, id: string): Brevref | null {
   const svar = u.spor.forhold.sisteSvar;
-  return svar && varsleneEtterDato(u, paaberopelsenISvaret(u, svar)).some((v) => v.id === id)
+  return svar && varsleneVedSvaret(u, svar).some((v) => v.id === id)
     ? brevet(u, svar.dokument)
     : null;
+}
+
+/**
+ * Brevet med svaret som gjelder det gamle varselet når varselet `id` byttes til `til`. Byttes det
+ * tilbake til varselet svaret gjelder, er det ingen forskjell.
+ */
+export function svaretOmDetGamle(
+  u: Utledning,
+  id: string,
+  til: Pick<ValgbartVarsel, 'valg'> | null
+): Brevref | null {
+  const svar = u.spor.forhold.sisteSvar;
+  if (!svar || !varsleneEtterDato(u, paaberopelsenISvaret(u, svar)).some((v) => v.id === id))
+    return null;
+  const tilbake = varsleneVedSvaret(u, svar).some(
+    (v) => (v.henvisning.element ?? v.id) === til?.valg.varsel
+  );
+  return tilbake ? null : brevet(u, svar.dokument);
 }
 
 export interface Varselendringen {
@@ -95,10 +108,9 @@ export function varselendringen(u: Utledning): Varselendringen | null {
   const endret = svar ? u.svar[svar.id]!.varselendringer : [];
   if (!svar || !endret.length) return null;
   const krav = paaberopelsenISvaret(u, svar);
-  const plassen = u.journal.findIndex((h) => h.id === svar.dokument);
-  const foer = varsleneEtterDato({ ...u, journal: u.journal.slice(0, plassen) }, krav);
+  const foer = varsleneVedSvaret(u, svar);
   const naa = varsleneEtterDato(u, krav);
-  const etter = dokumentene({ journal: u.journal.slice(plassen + 1) });
+  const etter = dokumentene({ journal: u.journal.slice(plassenTil(u, svar) + 1) });
   const sisteBrev = (art: Dokument['utsagn'][number]['art']) =>
     brevet(u, etter.findLast((d) => d.utsagn.some((x) => x.art === art))!.id)!;
   const ikkeI = (andre: readonly VarselIPaaberopelsen[]) => (v: VarselIPaaberopelsen) =>

@@ -1565,6 +1565,7 @@
   <Varselbytte
     {kjernesak}
     {u}
+    tittel={skjematittel(x)}
     gjelder={x.gjelder}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
@@ -1587,6 +1588,7 @@
   <Varselretting
     {kjernesak}
     {u}
+    tittel={skjematittel(x)}
     gjelder={x.gjelder}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}

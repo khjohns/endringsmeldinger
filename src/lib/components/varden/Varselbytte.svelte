@@ -5,7 +5,6 @@
 -->
 <script lang="ts">
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { UTSAGNSTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import { varselbyttet, type Byttevalg } from './kommandoer';
@@ -15,7 +14,7 @@
   import { VARSELBREVET, VARSELBYTTE, VARSELVALGET } from './tekster';
   import {
     paaberopelsen,
-    svaretOmVarselet,
+    svaretOmDetGamle,
     varseletIBrevet,
     varsleneIByttet,
   } from './varselbrevet';
@@ -23,6 +22,7 @@
   let {
     kjernesak,
     u,
+    tittel,
     gjelder,
     valg = $bindable(),
     onbrevkontroll,
@@ -30,6 +30,7 @@
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
+    tittel: string;
     /** Varselet som byttes (`bytte_varsel:<id>`). */
     gjelder: string;
     valg: Byttevalg;
@@ -41,7 +42,7 @@
   const kravet = $derived(paaberopelsen(u)!);
   const varslene = $derived(varsleneIByttet(u));
   const til = $derived(varslene.find((v) => v.valg.varsel === valg.varsel) ?? null);
-  const svaret = $derived(svaretOmVarselet(u, gjelder));
+  const svaret = $derived(svaretOmDetGamle(u, gjelder, til));
   const virkninger = $derived([
     VARSELBYTTE.utfallet,
     ...(svaret
@@ -60,7 +61,7 @@
   {kjernesak}
   {u}
   spor="forhold"
-  tittel={UTSAGNSTITTEL.bytte_av_varsel}
+  {tittel}
   tekster={VARSELBYTTE}
   rader={[
     { dt: VARSELBREVET.paaberopelsen, dd: VARSELBREVET.brevet(kravet) },
