@@ -61,7 +61,9 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     expect(virkningen).toHaveClass('endelig');
     expect(virkningen.textContent).toMatch(/Du trekker påberopelsen av forholdet i brev 1\./);
     expect(virkningen.textContent).toMatch(/Trekket er et avkall på alle kravene i saken\./);
-    expect(virkningen.textContent).toMatch(/Trekket kan ikke gjøres om, og saken avsluttes\./);
+    expect(virkningen.textContent).toMatch(
+      /Trekket kan ikke gjøres om, og saken avsluttes\. Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak\./
+    );
     // Brevet er teksten kjernen lager (KA-U51 punkt 2).
     expect(document.body.textContent).toMatch(
       /Totalentreprenøren trekker sitt krav i .*Trekket er avkall på alle krav i saken/
@@ -70,14 +72,17 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     await sendBrevet('Send til byggherren');
     await tilbakeTilSaken();
     expect(erTrukket(kjernesak.utledning!, 'forhold')).toBe(true);
-    // Etter trekket kan forholdet påberopes på nytt (OV-U144 punkt 3). Kjernen tilbyr
-    // fortsatt korrigeringen av datoen i påberopelsen (MM-U59 punkt 10), som står ved datoen.
+    // Forholdet tas bare opp igjen i en ny sak (VS-U146 punkt 20). Kjernen tilbyr fortsatt
+    // korrigeringen av datoen i påberopelsen (MM-U59 punkt 10), som står ved datoen.
     const { tilbudt, rader } = handlingeneISporet(kjernesak, 'forhold');
-    expect(tilbudt.filter((n) => !n.startsWith('korrigere:'))).toEqual(['krav:forhold']);
-    expect(rader).toEqual(['krav:forhold']);
+    expect(tilbudt.filter((n) => !n.startsWith('korrigere:'))).toEqual([]);
+    expect(rader).toEqual([]);
     const siden = within(screen.getByRole('main'));
     expect(siden.queryByRole('button', { name: /^Trekk saken/ })).toBeNull();
     expect(siden.queryByRole('button', { name: /^Godta/ })).toBeNull();
+    expect(siden.getByRole('note')).toHaveTextContent(
+      /^Påberopelsen er trukket i brev \d+, og saken er avsluttet\. Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak\.$/
+    );
     // Etter trekket kommer det ingen krav i saken, så tomtilstanden sier ikke «ennå».
     expect(
       siden.getByText('Ingen krav om vederlagsjustering eller fristforlengelse.')
@@ -145,5 +150,22 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     ).toBe(
       'Trekket omfatter også kravet om vederlagsjustering i brev 3 og kravet om fristforlengelse i brev 5, med det byggherren har godkjent.'
     );
+  });
+});
+
+describe('aksepten av avslaget på forholdet i brevkontrollen (VS-U146 punkt 20)', () => {
+  const NY_SAK = 'Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak.';
+  it.each([
+    ['uten krav i saken', 'forholdet-er-avslaatt', `Saken avsluttes. ${NY_SAK}`],
+    [
+      'med krav i saken',
+      'te-har-mottatt-svaret',
+      `Saken avsluttes, og kravene i saken faller bort. ${NY_SAK}`,
+    ],
+  ])('%s sier den at saken avsluttes', async (_navn, punkt, setningen) => {
+    await aapneSaken(punkt, 'forhold');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Godta avslaget' }));
+    const kontrollen = screen.getByRole('region', { name: 'Sending' });
+    expect(within(kontrollen).getByText(setningen)).toBeVisible();
   });
 });

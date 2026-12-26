@@ -465,7 +465,7 @@ describe('det egne brevet i en sak som er avgjort eller lukket (VS-U84, MM-U59 p
     });
     expect(s.u().forholdAvvist, 'forutsetning: saken er lukket').toBe(true);
     expect(s.avvist('TE', kravet(undefined, 50000)), 'kontroll: kravet avvises').toBe(
-      'FORHOLD_AVVIST'
+      'SAK_AVSLUTTET'
     );
     s.send('TE', kunnskapsdato(s, '2026-09-28'));
     expect(s.u().forholdAvvist).toBe(true);

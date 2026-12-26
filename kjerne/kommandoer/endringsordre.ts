@@ -201,6 +201,10 @@ const SKJEMA = objekt(
   ['type', 'sakstittel', 'omfatter', 'beskrivelse']
 );
 
+/** VS-U146 punkt 20: byggherren kan gi endringsordren uten den avsluttede saken. */
+const UTEN_SAKEN =
+  'En endringsordre kan ikke omfatte saken, men byggherren kan sende den uten saken.';
+
 const ugyldig = (avvisning: Avvisning): Utstedelsesutfall => ({
   godtatt: false,
   feil: 'UGYLDIG_FORM',
@@ -254,19 +258,19 @@ function hindrer(
       ),
     };
   }
-  // OV-U146 punkt 3.
+  // VS-U146 punkt 20.
   if (paaberopelsenErTrukket(u))
     return {
       avvisning: avvis(
         'KRAV_TRUKKET',
-        `Totalentreprenøren har trukket påberopelsen i ${omtalt}, og saken er avsluttet. Den kan tas med når den er åpen igjen.`
+        `Totalentreprenøren har trukket påberopelsen i ${omtalt}, så saken er avsluttet. ${UTEN_SAKEN}`
       ),
     };
   if (avsluttetAvTe(u))
     return {
       avvisning: avvis(
         'FORHOLD_AVVIST',
-        `Totalentreprenøren har godtatt avslaget på forholdet i ${omtalt}, og saken er avsluttet. Den kan tas med når den er åpen igjen.`
+        `Totalentreprenøren har godtatt avslaget på forholdet i ${omtalt}, så saken er avsluttet. ${UTEN_SAKEN}`
       ),
     };
   const krav = u.spor.forhold.gjeldendeKrav;

@@ -1097,8 +1097,8 @@
       },
       vises: (x) =>
         noekler.some((n) => kjernesak.handlinger.includes(n)) ||
-        // Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`, #2104).
-        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !erTrukket(u, 'forhold')),
+        // Kjernen avviser et svar i en avsluttet sak og på et avvist forhold (`forutsetninger`, #2104).
+        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !erAvgjortAvTe(u, spor)),
     };
   }
   /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */
@@ -1343,6 +1343,9 @@
   /** Fristutkastet har bare varselet etter punkt 33.4. Kravet TE har skrevet, står i det samme utkastet. */
   const bareVarselet = (x: Utkast): x is UtkastAv<'fristkrav'> =>
     x.art === 'fristkrav' && x.valg?.hva === 'varsel' && !x.lagtTil;
+  /** Saken er avsluttet, eller et krav sendt etter aksepten av avslaget holder den åpen, men ikke for forholdet. */
+  const erAvgjortAvTe = (u: Utledning, spor: Spor): boolean =>
+    avsluttetAvTe(u) || (spor === 'forhold' && u.forholdAvvist);
   /** Årsaken til at utkastet ikke kan sendes, når saken viser den. */
   function aarsaken(x: Utkast): string {
     const T = USENDT.aarsak;
@@ -1353,7 +1356,7 @@
     if (I_SAKEN.includes(x.art)) return T.endret;
     if (u.inngaarIEndringsordre) return T.endringsordre;
     if (erTrukket(u, 'forhold')) return T.paaberopelsenTrukket;
-    if (avsluttetAvTe(u)) return T.avslagetGodtatt;
+    if (erAvgjortAvTe(u, x.spor)) return T.avslagetGodtatt;
     return kjernesak.part === 'BH' && erTrukket(u, x.spor) ? T.kravetTrukket : T.endret;
   }
   const usendt = $derived(

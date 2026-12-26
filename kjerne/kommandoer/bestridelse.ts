@@ -53,7 +53,6 @@ import {
   staarEtterAvslaget,
   utsagnetKravpostenBestrider,
 } from '../utledning/oppgjoeret.ts';
-import { alleKravene } from '../utledning/bortfallet.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kjerne } from '../versjon.ts';
 import { erRegistrering, type Kommando, type Svarutkast } from './kommando.ts';
@@ -152,7 +151,7 @@ export function bestridelsen(
       'Totalentreprenøren bestrider utsagn i en endringsordre i brevet med påberopelsen.'
     );
   // EO-U55: bestridelsen står i den første påberopelsen, og en ny versjon kan ikke endre den.
-  if (alleKravene(u, 'forhold').length)
+  if (u.spor.forhold.krav.length)
     return avvis(
       'BESTRIDELSE_I_NY_VERSJON',
       'Påberopelsen er sendt, så en ny versjon kan ikke legge til eller endre en bestridelse. Et annet utsagn bestrides i en ny KOE.'

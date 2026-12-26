@@ -978,7 +978,7 @@ endring = "Saken er avsluttet, så det kan ikke sendes noen ny påberopelse i de
 dekning = "delvis"
 i_det_nye = "Bestridelse: Modellen: erStengt avviser en ny påberopelse. Bestridelsen i en ny sak mangler."
 tema = ["bestridelse og fradrag"]
-dekker = ["M:F3324ak", "K:kjerne/kommandoer/bestridelse.ts:bestridelsen:BESTRIDELSE_I_NY_VERSJON"]
+dekker = ["K:kjerne/kommandoer/bestridelse.ts:bestridelsen:BESTRIDELSE_I_NY_VERSJON"]
 
 [[regel]]
 id = "EB-72"
