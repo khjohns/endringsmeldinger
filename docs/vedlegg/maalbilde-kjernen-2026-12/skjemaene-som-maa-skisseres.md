@@ -19,7 +19,7 @@
 - Forholdet er varslet flere ganger (punkt 32.2). Skjemaet stiller ett spørsmål, og viser alle varslene (80 A, K-6).
 - De frafaller pålegget. De kan samtidig si at det ble varslet for sent, og frafallet gjelder da bare hvis innsigelsen ikke fører fram (82 B, I-1).
 
-**Byggherren kan legge til en innsigelse skjemaet ikke spør om** (83 A). Det gjelder når totalentreprenøren har beskrevet kravet slik at varselet ikke trengs, for eksempel når en kravpost ikke er krevd som rigg og drift, eller når de påberoper en endring (I-2 til I-5). Skissen må vise hvor byggherren legger den til, uten at det ser ut som skjemaet mener at varselet mangler.
+**Byggherren kan legge til en innsigelse skjemaet ikke spør om** (83 A). Det gjelder når de mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det, for eksempel når en kravpost ikke er krevd som rigg og drift, eller når de påberoper en endring (I-2 til I-5 og I-7). Skissen må vise hvor byggherren legger den til, uten at det ser ut som skjemaet mener at varselet mangler.
 
 **Forløp hver skisse må gå igjennom:** D-4 og D-5 (innsigelser som gjelder noen av dagene), D-3 (nytt varsel etter svaret), D-7 og D-8 (forespørselen), D-9 (en forespørsel i en annen sak), LD-2 og LD-2-ikke-skrevet (to innsigelser og to kravposter), LD-2-avslag (en kravpost som samler flere ting), D-14 (for sent, og mangler), D-16 (en frist innsigelsen ikke gjelder), D-12 og LD-3 (varselet etter 34.1.2), N62 (innsigelsen mot dagene de ba om), N65 (nei til justeringen, og for sent), N51 (to kravposter for nedsatt produktivitet), N48 (ny sak etter et godtatt avslag) og C5, I-1 og I-2. De står som data i `proeven/formatforloepene.ts`.
 

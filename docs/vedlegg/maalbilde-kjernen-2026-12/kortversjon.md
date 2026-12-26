@@ -49,7 +49,7 @@ De andre ordene i brevene er vanlige, som «for sent» og «mangler». Du kan se
 
 Innsigelsen etter punkt 34.1.2 gjelder hele kravet til byggherren sier noe annet. Her sier de at den ikke gjelder betongen. Ellers er også betongen 0 kr.
 
-**Byggherren kan alltid si at et varsel eller et svar mangler eller kom for sent.** Skjemaet fjerner aldri den muligheten. Partene avgjør om byggherren har rett. To eksempler:
+**Byggherren kan alltid si at et varsel eller et svar mangler eller kom for sent.** Skjemaet fjerner aldri den muligheten. Det gjelder også når byggherren mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det. Partene avgjør om byggherren har rett. To eksempler:
 
 - *Pålegget frafalles:* Byggherren mener at pålegget ble varslet for sent (punkt 32.2). De kan samtidig frafalle pålegget, for det tilfellet at det likevel ble varslet i tide. Godtar totalentreprenøren svaret, er retten til å påberope endringen tapt.
 - *Skjemaet spør ikke:* Totalentreprenøren krever 300 000 kr uten å si at det gjelder rigg og drift. Byggherren mener at det gjør det, og at det særskilte varselet (punkt 34.1.3) mangler. De legger det til i svaret.

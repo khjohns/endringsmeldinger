@@ -1110,6 +1110,12 @@ export const FORLOEP: Tilfelle[] = [
     bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [utenVarsel('34.1.3')], paaForm('enhetspriser')))),
     teGodtar('b3', 8, 's1', omKronene(gir('P1', { oppgjoersform: 'enhetspriser' }, paaForm('enhetspriser', '34.1.3'), '34.1.3'))),
   ] },
+  // Enhetspriser uten at totalentreprenøren sier at de er justert. Byggherren mener at de er det, og at varselet etter 34.3.3 mangler (VS-U167).
+  { id: 'I-7', hendelser: [
+    teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [enhetspriser('P1', [])])),
+    bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [utenVarsel('34.3.3')], justeres()))),
+    teGodtar('b3', 8, 's1', omKronene(gir('P1', { oppgjoersform: 'enhetspriser' }, justeres('34.3.3'), '34.3.3'))),
+  ] },
   // Byggherren ba om dagene i en e-post. Totalentreprenøren sier ikke at kravet svarer på den, og byggherren viser til den (33.6.2, VS-U156).
   { id: 'I-6', hendelser: [VARSLET, KREVER_UTEN_VARSEL, dokument('e1', 'BH', d(21, 3), d(5, 3), [sa('BH', 'foresporsel', { spor: 'frist' })]),
     bhSvarer('b4', d(1, 4), fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(5), henv('e1', d(5, 3)))], dgr(14)))),

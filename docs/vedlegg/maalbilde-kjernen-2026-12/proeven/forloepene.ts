@@ -327,7 +327,12 @@ const FORLOEP: Record<string, () => void> = {
     const godtatt = (x: Utfylt) => enige(send(krav, bh(4, { vederlaget: svar({}, x) }), te(5, { vederlaget: 'godtar' })), 'vederlaget');
     assert.deepEqual(godtatt(kr(250, {}, [], 50)), [50]);
     avvises(krav, bh(4, { vederlaget: svar({}, kr(250, {}, [])) }));
-    // Ikke avgjort, og ikke i formatet: 34.3.3 uten justerte enhetspriser, og 34.4 uten regningsarbeid.
+    // 34.3.3 gjelder bare enhetspriser, også når totalentreprenøren ikke sier at de er justert. 34.4 gjelder bare regningsarbeid (VS-U167).
+    const priser = send(endring, te(3, { vederlaget: krever(post(1, 'enhetspriser', [])) }));
+    send(priser, bh(4, { vederlaget: svar({}, form('justerteEnhetspriser', null, [])) }));
+    avvises(priser, bh(4, { vederlaget: svar({}, { ...form('enhetspriser', null, null), merknad344: [] }) }));
+    const regning = send(endring, te(3, (n) => ({ vederlaget: krever(post(1, 'regning', [v('p34_4', n)])) })));
+    avvises(regning, bh(4, { vederlaget: svar({}, form('regning', null, [])) }));
     avvises(krav, bh(4, { vederlaget: svar({}, kr(250, {}, null, null, [], 200)) }));
     avvises(krav, bh(4, { vederlaget: svar({}, { ...kr(300), merknad344: [] }) }));
   },

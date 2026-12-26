@@ -170,9 +170,9 @@ export type InnsigelseMotFristen = SamletMening & { poster: Minst1<ForPosten<Bar
 export type Kravinnsigelse = InnsigelseMotVederlaget | InnsigelseMotFristen;
 
 /** Det svareren sier uten noen følge. V8 er det eneste varselet det gjelder (VS-U146 punkt 12), og innsigelsen etter de andre er aldri en merknad. */
-export type MerknadOmVarselet = KanVaereGittFoer & { mener: 'for_sent' | 'mangler'; begrunnelse?: never } & ({ varsel: ID; hjemmel?: never } | { hjemmel: '34.4'; varsel?: never });
+export type MerknadOmVarselet = KanVaereGittFoer & { varsel: ID; mener: 'for_sent' | 'mangler'; begrunnelse?: never };
 /** Begrunnelsen for at dagene ikke kan beregnes, er ikke et svar (VS-U95). */
-export type MerknadOmBegrunnelsen = KanVaereGittFoer & { begrunnelse: ID; mener: 'ikke_et_svar'; varsel?: never; hjemmel?: never };
+export type MerknadOmBegrunnelsen = KanVaereGittFoer & { begrunnelse: ID; mener: 'ikke_et_svar'; varsel?: never };
 
 /** Byggherren avslår oppgjørsformen uten å si hvilken de mener gjelder (OV-U115 punkt 5 og 5a). */
 export type FormenAvslaatt = KanVaereGittFoer & { oppgjoersform_avslaatt: true };

@@ -4,12 +4,12 @@
  */
 import { execFileSync } from 'node:child_process';
 import type {
-  Brev, Dokument, Fristkrav, Fristutfall, FoerstGitt, Hendelse, Henvisning, HenvisningTilAnnenSak, Hjemmel, ID, Innsigelse, Krav, Kravinnsigelse, InnsigelseMotForholdet, MerknadOmVarselet, OmAarsaken, OmInnsigelsen, Part, Svar,
+  Brev, Dokument, Fristkrav, Fristutfall, FoerstGitt, Hendelse, Henvisning, HenvisningTilAnnenSak, Hjemmel, ID, Innsigelse, Krav, Kravinnsigelse, InnsigelseMotForholdet, OmAarsaken, OmInnsigelsen, Part, Svar,
   Utfall, Utsagn, Varsel, Vederlagskrav, Vederlagspost, Vederlagsutfall,
 } from './formatet.ts';
 import {
   bhSvarer, d, dgr, enhetspriser, forholdetForSent, forholdssvar, FORMEN_AVSLAATT, forSent, forSentEtter, frist, fristkrav, fristsvar, henv, ikkeHindret, ikkeSkrevet, justeres, justert, kr, kravetForSent, manglerEtter, p, paaForm, paalegg, post,
-  regning as regningsarbeid, rigg, sier, spoer, spurtI, svarForSent, svikt, teKrever, tePaaberoper, utenVarsel, varsel, vederlagskrav, vederlagssvar, type M,
+  regning as regningsarbeid, rigg, sier, spoer, spurtI, svarForSent, svikt, teKrever, tePaaberoper, utenVarsel, varsel, vederlagskrav, vederlagssvar,
 } from './formatbyggere.ts';
 import { FORLOEP } from './formatforloepene.ts';
 import { detFoerste, etter, gjelderPosten, harBeloep, leddene, leddeneOmForholdet, omFristen, type Gir, type Hjemler, type Krevdpost, type Leddene, type OmKravet, type Postsvaret } from './ledd.ts';
@@ -532,6 +532,8 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
         k.varsler?.forEach((v) => varselet(v, h));
         foerst(k, h);
         if (krevd(k)) { kravetHar(k, h); continue; }
+        // V1: En endring er varslet. En endringsordre byggherren har sendt, trenger ikke varselet.
+        if (k.hovedkategori === 'endring' && !k.endringsordre) nei(Boolean(k.varsler?.some((v) => v.hjemmel === '32.2')), `${k.id} har ikke noe varsel etter 32.2`);
         if (k.tar_opp) tattOpp(k.tar_opp, h, 'saken');
         if (k.fra_sak) {
           stedet(k.fra_sak, h);
@@ -605,12 +607,11 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
       if (i.varsel) nei(sine.includes(i.varsel), `${svar}: posten ${x.post} bygger ikke på ${i.varsel}`);
       nei(INNSIGELSER[k.spor].includes(etter(i, etterHva)), `${svar}: innsigelsen mot ${gjelder(i)} er etter en annen bestemmelse enn kravet`);
       if (i.godkjenner) tallet(i.godkjenner);
-      if (etter(i, etterHva) === '34.3.3') nei('justert' in q && q.justert === true, `${svar} har innsigelsen etter 34.3.3 mot ${x.post} uten at justerte enhetspriser er krevd`);
+      if (etter(i, etterHva) === '34.3.3') nei('oppgjoersform' in q && q.oppgjoersform === 'enhetspriser', `${svar} har innsigelsen etter 34.3.3 mot ${x.post} uten at enhetspriser er krevd`);
     }
     nei(new Set(innsigelser.map(gjelder)).size === innsigelser.length, `${svar} har to innsigelser mot det samme for ${x.post}`);
     for (const m of x.merknader ?? []) {
-      if (m.hjemmel === '34.4') nei('oppgjoersform' in q && q.oppgjoersform === 'regningsarbeid', `${svar} har merknaden etter 34.4 til ${x.post} uten at regningsarbeid er krevd`);
-      nei(Boolean(m.hjemmel) || (m.varsel ? sine.includes(m.varsel) : begrunnelser.has(m.begrunnelse!)), `${svar}: merknaden gjelder et annet varsel`);
+      nei(m.varsel ? sine.includes(m.varsel) : begrunnelser.has(m.begrunnelse!), `${svar}: merknaden gjelder et annet varsel`);
       // VS-U146 punkt 12 og V8, og OV-U115 punkt 25.
       if (m.varsel && etterHva(m.varsel)) nei(etterHva(m.varsel) === '34.4', `${svar} har en merknad til ${m.varsel}, men bare den etter 34.4 er uten følge`);
       foerst(m, h);
@@ -638,7 +639,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
       tallet(hvisKravets);
       nei(denSamme(hvisKravets) && !denSamme(x.godkjenner), `${svar}: svaret for det tilfellet at kravets oppgjørsform gjelder, er om en annen form`);
       nei(krevdTall(q) === null, `${svar}: svaret tar ikke stilling til beløpet når tilbudet i ${x.post} ikke godtas`);
-    } else nei(denSamme(x.godkjenner) || !innsigelser.some((i) => etter(i, etterHva) === '34.3.3'), `${svar} sier ikke hva som gjelder hvis enhetsprisene gjelder, men har en innsigelse etter 34.3.3`);
+    } else nei(denSamme(x.godkjenner) || !('justert' in q && q.justert) || !innsigelser.some((i) => etter(i, etterHva) === '34.3.3'), `${svar} sier ikke hva som gjelder hvis enhetsprisene gjelder, men har en innsigelse etter 34.3.3`);
     // OV-U115 punkt 5a gjelder det som står først i svaret (svar 81 A).
     const kravetsForm = (g: Gir) => denSamme(g) && Boolean((g as { justert?: true }).justert) === Boolean('justert' in q && q.justert);
     if (x.krever_tilbud) { foerst(x.krever_tilbud, h); nei(!kravetsForm(x.godkjenner), `${svar} krever et tilbud, men godkjenner formen i ${x.post}`); }
@@ -873,10 +874,8 @@ const FEILENE: [string, string, unknown, string][] = [
   ['I-6', '3.svar.0.innsigelser.0.foresporsler.0.dato', d(2, 4), 'er senere enn b4'],
   ['I-6', '3.svar.0.innsigelser.0.foresporsler.0.element', 'x', 'x finnes ikke i e1'],
   ['I-5', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
-  // Ikke avgjort (83 A): 34.3.3 uten justerte enhetspriser, og 34.4 uten regningsarbeid
-  ['I-5', '1.svar.1.poster.0.innsigelser.0.hjemmel', '34.3.3', 'uten at justerte enhetspriser er krevd'],
-  ['I-2', '1.svar.1.poster.0.innsigelser.0.hjemmel', '34.3.3', 'uten at justerte enhetspriser er krevd'],
-  ['I-5', '1.svar.1.poster.0.merknader', [{ hjemmel: '34.4', mener: 'mangler' }], 'uten at regningsarbeid er krevd'],
+  // VS-U167: 34.3.3 bare mot enhetspriser
+  ['I-2', '1.svar.1.poster.0.innsigelser.0.hjemmel', '34.3.3', 'uten at enhetspriser er krevd'],
   // Innsigelsen mot hele kravet
   ['D-16-gjelder-ikke', '4.svar.0.innsigelser.0.poster.1', undefined, 'sier ikke for hver post'],
   ['D-16-gjelder-ikke', '4.svar.0.innsigelser.0.poster.1.post', 'Overtakelse', 'sier ikke for hver post'],
@@ -915,6 +914,8 @@ const FEILENE: [string, string, unknown, string][] = [
   ['RS-02', '1.svar.0.godkjenner_hele_kravet', true, 'feil at hele kravet er godkjent'],
   ['RS-01', '1.svar.0.godkjenner_hele_kravet', false, 'ikke at hele kravet er godkjent'],
   ['N37', '3.svar.0.maa_godtas_paa_nytt', undefined, 'godtas på nytt'],
+  ['SU-33', '0.krav.0.varsler', undefined, 'har ikke noe varsel etter 32.2'],
+  ['K-6', '2.krav.0.varsler', undefined, 'har ikke noe varsel etter 32.2'],
   ['SU-32', '1.svar.0.akseptfrist', d(20), 'ingenting å godta'],
   ['RS-37', '1.svar.0.poster.1', undefined, 'svarer ikke på hver post'],
   ['CF-18', '2.svar.0.poster.0.godkjenner', { oppgjoersform: 'regningsarbeid' }, 'krever et tilbud, men godkjenner formen'],
@@ -977,7 +978,7 @@ console.log(`feil lagt inn: ${FEILENE.length}`);
 /**
  * Svar 81 A: Hvilken oppgjørsform byggherren enn mener gjelder, og om de krever et tilbud eller mener at fremdriften ikke ble hindret, kan de ha
  * alle innsigelsene samtidig. Svaret sier hva hver av dem fører til, og kan sendes. Det gjelder også frafallet av pålegget (82 B), og når
- * totalentreprenøren har beskrevet kravet slik at varselet ikke trengs (83 A).
+ * totalentreprenøren krever noe som skulle vært varslet, uten å si det (VS-U167).
  */
 let valgene = 0;
 {
@@ -1034,18 +1035,18 @@ let valgene = 0;
   // 83 A: Kravposten bygger ikke på noe varsel, og forholdet er en endring. Byggherren har likevel alle innsigelsene, uansett hva de svarer.
   const krevde: [string, Vederlagspost][] = [['fast sum', p('P1', 100, [])], ['rigg og drift', rigg('P1', 100, [])], ['enhetspriser', enhetspriser('P1', [])], ['særskilt fast sum', p('P1', 100, [], prod)], ['justerte enhetspriser', justert('P1', 100, [])], ['regningsarbeid', regningsarbeid('P1', [])]];
   for (const [hva, q] of krevde) {
-    // Den etter 34.3.3 og merknaden etter 34.4 bare når justerte enhetspriser eller regningsarbeid er krevd. Resten er ikke avgjort.
-    const ingenVarsler = [utenVarsel('34.1.3'), ...(hva === 'justerte enhetspriser' ? [utenVarsel('34.3.3')] : [])];
-    const merknad = hva === 'regningsarbeid' ? { merknader: [{ hjemmel: '34.4', mener: 'mangler' }] as M<MerknadOmVarselet> } : {};
+    // Den etter 34.3.3 bare når enhetspriser er krevd (VS-U167).
+    const priser = 'oppgjoersform' in q && q.oppgjoersform === 'enhetspriser';
+    const ingenVarsler = [utenVarsel('34.1.3'), ...(priser ? [utenVarsel('34.3.3')] : [])];
     const svarene = [
       ...('beloep' in q ? [post('P1', [manglerEtter('34.1.2', kr(0)), ...ingenVarsler], kr(80), { begrenset: kr(20) })] : []),
       ...(hva === 'rigg og drift' ? [] : [regning, enhet, just].map((form) => {
         const annen = hva === 'justerte enhetspriser' && form === regning;
-        return post('P1', [ikkeSkrevet('34.1.2'), ...ingenVarsler], form, { ...(annen ? { hvis_kravets_oppgjoersform: just } : {}), ...merknad });
+        return post('P1', [ikkeSkrevet('34.1.2'), ...ingenVarsler], form, { ...(annen ? { hvis_kravets_oppgjoersform: just } : {}) });
       })),
     ];
     for (const x of svarene)
-      proev(`valg uten varsel: ${hva}`, [teKrever('b1', 1, paalegg('k0', 1, [v0]), vederlagskrav('k1', [], [q])), bhSvarer('b2', 9, vederlagssvar('s1', 'k1', x))], '34.1.2', '34.1.3', ...(hva === 'justerte enhetspriser' ? ['34.3.3'] : []));
+      proev(`valg uten varsel: ${hva}`, [teKrever('b1', 1, paalegg('k0', 1, [v0]), vederlagskrav('k1', [], [q])), bhSvarer('b2', 9, vederlagssvar('s1', 'k1', x))], '34.1.2', '34.1.3', ...(priser ? ['34.3.3'] : []));
   }
 }
 console.log(`valgene i svaret, med alle innsigelsene: ${valgene}`);

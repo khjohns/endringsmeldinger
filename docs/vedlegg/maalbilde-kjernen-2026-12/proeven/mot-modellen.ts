@@ -50,7 +50,7 @@ function ikkeAvgjort(s: Sak, h: Hendelse): boolean {
   if (!('brev' in h) || h.brev.fra !== 'BH' || !h.brev.vederlaget) return false;
   return h.brev.vederlaget.poster.some((x, i) => {
     const krevd = s.stillingen.vederlaget.krav?.[i]?.oppgjoer;
-    return ('mot34_3_3' in x && x.mot34_3_3 !== null && krevd !== 'justerteEnhetspriser') || (x.merknad344 !== null && krevd !== 'regning');
+    return ('mot34_3_3' in x && x.mot34_3_3 !== null && krevd !== 'justerteEnhetspriser' && krevd !== 'enhetspriser') || (x.merknad344 !== null && krevd !== 'regning');
   });
 }
 const sortert = (x: unknown): unknown =>

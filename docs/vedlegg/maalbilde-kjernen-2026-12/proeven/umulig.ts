@@ -27,8 +27,8 @@ export const UMULIG = [
   { id: 's', gjelder: 'k', regelversjon: 1, spor: 'forhold', godkjenner: { resultat: 'godkjent' }, merknader: [{ varsel: 'v', mener: 'for_sent' }] } satisfies Forholdssvar,
   // @ts-expect-error 83 A: innsigelsen viser både til varselet og til bestemmelsen
   { hjemmel: '34.1.3', varsel: 'v', mener: 'mangler' } satisfies Innsigelse,
-  // @ts-expect-error VS-U146 punkt 12: innsigelsen etter 34.3.3 som en merknad, uten et varsel
-  { hjemmel: '34.3.3', mener: 'mangler' } satisfies MerknadOmVarselet,
+  // @ts-expect-error VS-U146 punkt 12: merknaden sier ikke hvilket varsel den gjelder
+  { hjemmel: '34.4', mener: 'mangler' } satisfies MerknadOmVarselet,
   // @ts-expect-error VS-U146 punkt 12: innsigelsen etter 33.6.1 som en merknad
   { ...fristsvar, godkjenner: { dager: 14 }, merknader: [{ varsel: 'v', mener: 'for_sent' }] } satisfies Fristpostsvar,
   // @ts-expect-error KA-U80: at fremdriften ikke ble hindret, for én av fristene
