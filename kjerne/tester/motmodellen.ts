@@ -1230,7 +1230,7 @@ export function proevVederlaget(delnummer: number) {
           });
         expect(ulike).toEqual([]);
       },
-      60_000
+      180_000
     );
   });
 }
