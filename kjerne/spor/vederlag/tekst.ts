@@ -589,12 +589,17 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   if (!poster.length) throw new KanIkkeUttrykkes('vederlagskravet har ingen poster');
   const varslene = varsleneIKravet(k, b);
   const egenDel = varslene.length > 1;
-  const varseldelene = varslene.map(
-    ({ punkt, tekst }, i): Blankettdel => ({
+  // Flere varsler etter samme bestemmelse for en kravpost står i samme punkt.
+  const punktene = [...new Set(varslene.map((v) => v.punkt))];
+  const varseldelene = punktene.map(
+    (punkt, i): Blankettdel => ({
       gjelder: k.id,
       punkt,
       ...(egenDel && i === 0 ? { overskrift: BLANKETT.varslene } : {}),
-      ruter: [felt(ledd(...tekst)), ...b.begrunnelse(k.id, punkt)],
+      ruter: [
+        ...varslene.flatMap((v) => (v.punkt === punkt ? [felt(ledd(...v.tekst))] : [])),
+        ...b.begrunnelse(k.id, punkt),
+      ],
     })
   );
   const erstatter = b.erstatter(k);

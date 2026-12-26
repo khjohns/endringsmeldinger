@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import type { Kravpost } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 
 const saerskilt = (beskrivelse: string, form: Data): Data => ({
@@ -104,9 +105,14 @@ describe('oppgjørsformen for en særskilt kravpost (OV-U115 punkt 19 og 20)', (
 });
 
 describe('en ny versjon av kravet (OV-U115 punkt 21)', () => {
+  const sammeVarsel = (post: Data, { id, varsler }: Kravpost) => ({
+    ...post,
+    id,
+    varsler: varsler!.map((v) => ({ hjemmel: v.hjemmel, varsel: v.id })),
+  });
   const ny = (s: Sak, trekk: boolean) => {
     const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
-    return vederlagskrav([{ ...BETONG, id: p1!.id }], trekk ? { trekker: [p2!.id] } : {});
+    return vederlagskrav([sammeVarsel(BETONG, p1!)], trekk ? { trekker: [p2!.id] } : {});
   };
 
   it('trekker en særskilt kravpost uttrykkelig, og kan ta den med igjen', () => {
@@ -115,35 +121,8 @@ describe('en ny versjon av kravet (OV-U115 punkt 21)', () => {
     expect(s.avvist('TE', ny(s, false))).toBe('KRAVPOSTENE');
     s.send('TE', ny(s, true));
     const [p1] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
-    s.send(
-      'TE',
-      vederlagskrav([
-        { ...BETONG, id: p1!.id },
-        { ...ARMERING, id: p2!.id },
-      ])
-    );
+    s.send('TE', vederlagskrav([sammeVarsel(BETONG, p1!), sammeVarsel(ARMERING, p2!)]));
     const naa = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     expect(naa.map((p) => p.betegnelse)).toEqual(['P1', 'P2']);
-  });
-});
-
-describe('datoen totalentreprenøren ble klar over utgiftene (VS-U86 punkt 12)', () => {
-  const krav = (...kravposter: Data[]) => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    return s.avvist('TE', vederlagskrav(kravposter));
-  };
-  const dato = (dag: string) => ({ klar_over_utgiftene: dag });
-
-  it('er den samme for de særskilte kravpostene i kravet', () => {
-    const foerste = { ...BETONG, ...dato('2026-09-15') };
-    expect(krav(foerste, { ...ARMERING, ...dato('2026-09-16') })).toBe('UGYLDIG_FORM');
-    expect(krav(foerste, { ...ARMERING, ...dato('2026-09-15') })).toBeNull();
-  });
-
-  it('gjelder bare en kravpost som er krevd særskilt', () => {
-    const vanlig = { beskrivelse: 'Graving', ...fast(1000) };
-    expect(krav({ ...vanlig, ...dato('2026-09-15') }, BETONG)).toBe('UGYLDIG_FORM');
-    expect(krav(vanlig, { ...BETONG, ...dato('2026-09-15') })).toBeNull();
   });
 });

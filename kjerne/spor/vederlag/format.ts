@@ -288,6 +288,7 @@ export function innholdIVederlaget(krav: Pick<Krav, 'innhold'>): Vederlagsinnhol
   return {
     kravposter: innhold.kravposter ?? [],
     trekker: innhold.trekker ?? [],
+    ...(innhold.viser_til ? { viser_til: innhold.viser_til } : {}),
   };
 }
 
