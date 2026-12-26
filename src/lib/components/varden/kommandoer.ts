@@ -76,12 +76,7 @@ export interface Postvalg {
    */
   varsletITide: boolean | null;
   /**
-   * U-7 i BF-49: et svar lagt til sier ikke noe om varselet der byggherrens innsigelse står, og
-   * leses med innsigelsen (VS-U77 punkt 9 og 12, VS-U80). Velges bare i et svar lagt til.
-   */
-  tausOmVarselet: boolean;
-  /**
-   * Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`varselspoersmaalet`,
+   * Varselet og spørsmålet `varsletITide` svarer på (`varselspoersmaalet`,
    * VS-U137 punkt 10 og 12).
    */
   varselspoersmaal?: string;
@@ -98,9 +93,7 @@ export interface Saerskiltvalg {
   form: Formvalg | null;
   kreverTilbud: boolean;
   varsletITide: boolean | null;
-  /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.3 (#2825). */
-  tausOmVarselet?: boolean;
-  /** Varselet og spørsmålet `varsletITide` og `tausOmVarselet` svarer på (`foelgVarselspoersmaalet`). */
+  /** Varselet og spørsmålet `varsletITide` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
   /** Teksten BH skrev i feltet for beløpet etter begrensningen, lest med `lesKroner`. */
   begrenset: string;
@@ -114,9 +107,7 @@ export interface Saerskiltvalg {
  */
 export interface Svarvalg extends Svargrunnlag {
   iTide: boolean | null;
-  /** VS-U119: et svar lagt til sier ikke noe om varselet etter § 34.1.2. `iTide` er da `null`. */
-  tausOmHovedvarselet?: boolean;
-  /** Varselet og spørsmålet `iTide` og `tausOmHovedvarselet` svarer på (`foelgVarselspoersmaalet`). */
+  /** Varselet og spørsmålet `iTide` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
   poster: Record<string, Postvalg>;
   /** Svaret på posten etter § 34.1.3 annet ledd. Sendes bare når kravet har posten. */
@@ -138,7 +129,6 @@ export const tomPost = (): Postvalg => ({
   delbeloep: '',
   kreverTilbud: false,
   varsletITide: null,
-  tausOmVarselet: false,
   godtarJustering: null,
 });
 
@@ -512,7 +502,6 @@ export function valgFraSvaret(
       delbeloep: beloep === 'deler' ? visKroner(godkjent) : '',
       kreverTilbud: !!form?.kreverTilbud,
       varsletITide: hjemmel ? varselet(hjemmel, post.id) : null,
-      tausOmVarselet: false,
       godtarJustering: finn('justering', (s) => s.gjelder === post.id)?.godtar ?? null,
     };
   };

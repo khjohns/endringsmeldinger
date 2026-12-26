@@ -3,8 +3,7 @@
   (`Svarskjema.svelte`): oppgjørsformen, beløpet, varselet og justeringen for hver kravpost, og
   varselet, begrensningen og beløpet for posten etter punkt 34.1.3 annet ledd (VS-U5).
   Ingenting er forhåndsvalgt. Kommandoen bygges i `kommandoer.ts`, og kjernen regner resultatet,
-  lager brevet og avviser det den ikke godtar. Et svar lagt til (OV-U80, OV-U98) gjelder
-  kravversjonen og leses med innsigelsene på dagen det ble sendt (D-7 og D-8 i BF-49).
+  lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
   import {
@@ -18,7 +17,7 @@
   import { FORHOLDET, medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
   import {
     hindrerSvarPaaKravet,
-    sakenPaaDagen,
+    svaretPaaForholdet,
     varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -26,8 +25,7 @@
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import {
     innsigelseneSomStaar,
-    varseleneIEldreKrav,
-    varseletFoer as varseletFoerIdag,
+    varseletFoer,
     varseletForKravposten,
     varselhjemmelFor,
   } from '#lib/kjernesak/vederlagskrav.ts';
@@ -47,7 +45,6 @@
   import Svarskjema from './Svarskjema.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Stoettekort from './Stoettekort.svelte';
-  import Datoer from './Datoer.svelte';
   import type { Datorad } from './Datorader.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
   import { uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
@@ -62,8 +59,6 @@
     beloepsvalget,
     etterRegel,
     foelgVarselspoersmaalet,
-    innsigelsenStaar,
-    kravetSvaretGjelder,
     kravetIKortform,
     postvalget,
     regelen,
@@ -82,14 +77,12 @@
   } from './kommandoer';
   import {
     brevet,
-    brevMedElement,
     nyttSvarIUtkastet,
-    kunnskapsdatoenSvaretLesesMed,
+    sisteKunnskapsdatoen,
     standpunktene,
     standpunktetMedBrevet,
   } from './lesing';
   import { innsigelsenGjaldtIkke } from './varsellinjene';
-  import { forhaandsvistSvar, type Korrespondansevalg } from './korrespondansen';
   import {
     type Skjemalinje,
     begrunnelserForTemaene,
@@ -117,7 +110,6 @@
     gjelderIkkeTekst,
     oppgivelsestekst,
     KUNNSKAPSDATO,
-    LEGG_TIL,
     VEDERLAGET,
     standpunkttekst,
     dato,
@@ -132,10 +124,6 @@
     onbrevkontroll,
     onforkast,
     onforholdet,
-    lagtTil = null,
-    onavbrudd,
-    onendre,
-    onlagttil,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -146,55 +134,21 @@
     onforkast: () => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
-    /** Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null`. */
-    lagtTil?: Korrespondansevalg | null;
-    /** U-9 i BF-49: korrespondansen lagt til som dokumentasjon uten skjemaet, og det som hindret. */
-    onavbrudd?: () => Promise<string | null>;
-    onendre?: () => void;
-    onlagttil?: () => void;
   } = $props();
   const uid = $props.id();
 
-  // D-7 i BF-49: et svar lagt til gjelder kravversjonen og leses med innsigelsene på dagen.
-  const sendt = $derived(lagtTil?.dato || null);
-  const detSvaretGjelder = $derived(kravetSvaretGjelder(u, 'vederlag', sendt));
-  const krav = $derived(detSvaretGjelder.krav ?? u.spor.vederlag.gjeldendeKrav!);
+  const krav = $derived(u.spor.vederlag.gjeldendeKrav!);
   const endret = $derived(endretSidenSvaret(u, 'vederlag', valg, krav));
-  const paaDagen = $derived(sakenPaaDagen(u, sendt));
-  const varseletForPosten = (p: Kravpost) => varseletForKravposten(paaDagen, krav, p.id) ?? krav.id;
-  const varseletFoer = (u: Utledning, post: Kravpost) => varseletFoerIdag(u, post, sendt);
-  // U-15 i BF-49, OV-U120: kravpostene der et eldre krav er varselet, med brevet.
-  const iEldreKrav = $derived(
-    new Map(
-      varseleneIEldreKrav(paaDagen).flatMap((v) => {
-        const b = brevet(u, v.dokument);
-        const retting = v.rettetIDokument ? brevet(u, v.rettetIDokument) : null;
-        return b ? [[`${v.gjelder} ${v.hjemmel}`, { b, sendt: v.sendt, retting }] as const] : [];
-      })
-    )
-  );
-  const varseletIEldreKrav = (p: Kravpost) => {
-    const hjemmel = varselhjemmelFor(p);
-    const v = hjemmel === null ? undefined : iEldreKrav.get(`${p.id} ${hjemmel}`);
-    return v ? LEGG_TIL.varseletErEldreKrav(v.b, v.sendt, v.retting, navnet(p)) : null;
-  };
-  // Innsigelsene svaret leses med, for valget etter U-7 i BF-49.
-  const innsigelsene = $derived(innsigelseneSomStaar(u, sendt));
-  const innsigelseneVist = $derived(innsigelseneISkjemaet(u, 'vederlag', sendt));
+  const varseletForPosten = (p: Kravpost) => varseletForKravposten(u, krav, p.id) ?? krav.id;
+  // Innsigelsene svaret leses med.
+  const innsigelsene = $derived(innsigelseneSomStaar(u));
+  const innsigelseneVist = $derived(innsigelseneISkjemaet(u, 'vederlag'));
   const uavklarte = $derived(uavklarteForPostene(innsigelseneVist));
   // Svarene på varselet etter § 34.1.3 annet ledd, med virkningen i nei-svaret (#3016).
   const svarOmSaerskiltVarsel = [
     { verdi: true, tekst: SKJEMA.ja },
     { verdi: false, tekst: SKJEMA.neiUtgifteneTapt },
   ];
-  // U-7: svaret lagt til som ikke sier noe om varselet, leses med innsigelsen fra brevet den sto i.
-  const tausMedInnsigelsen = (p: Kravpost): string | null => {
-    if (!lagtTil || !postvalget(valg, p.betegnelse).tausOmVarselet) return null;
-    if (uavklarte.has(p.id)) return LEGG_TIL.tausOmVarselet;
-    const foer = varseletFoer(u, p);
-    const b = foer?.iTide === false ? brevet(u, foer.dokument) : null;
-    return b ? LEGG_TIL.forSentSomFoer(b, varselhjemmelFor(p)!, navnet(p)) : null;
-  };
   const poster = $derived(kravposterI(krav));
   const flere = $derived(poster.length > 1);
   const navnet = (p: Kravpost) => (flere ? p.betegnelse : undefined);
@@ -216,13 +170,8 @@
   const harPost = $derived(saerskiltpost !== undefined);
   const krevdISaerskilt = $derived(saerskiltpost?.beloep ?? 0);
   const varslene = $derived({
-    '34.1.2': varselsvalget(innsigelseneVist, '34.1.2', valg.iTide, !!lagtTil),
-    '34.1.3': varselsvalget(
-      innsigelseneVist,
-      '34.1.3',
-      valg.saerskilt?.varsletITide ?? null,
-      !!lagtTil
-    ),
+    '34.1.2': varselsvalget(innsigelseneVist, '34.1.2', valg.iTide),
+    '34.1.3': varselsvalget(innsigelseneVist, '34.1.3', valg.saerskilt?.varsletITide ?? null),
   });
   const hovedvarseletITide = $derived(varslene['34.1.2'].iTide);
   const saerskiltITide = $derived(varslene['34.1.3'].iTide);
@@ -237,8 +186,8 @@
         : SKJEMA.godkjennAlleFormerBlandet
   );
   const stoppet = $derived(hinder !== null);
-  // U-9 i BF-48, MM-U71: TEs opplysning om datoen etter § 34.1.3 som svaret leses med.
-  const kunnskapsdato = $derived(kunnskapsdatoenSvaretLesesMed(u, sendt));
+  // U-9 i BF-48, MM-U71: TEs siste opplysning om datoen etter § 34.1.3.
+  const kunnskapsdato = $derived(sisteKunnskapsdatoen(u));
 
   // Brevet ved siden av skjemaet tar plassen til støttekortet (`Brevskjema`).
   let vedSiden = $state(false);
@@ -251,25 +200,25 @@
       foelgVarselspoersmaalet(
         valg.poster[p.betegnelse]!,
         varselspoersmaalet(p, varseletForPosten(p), innsigelsene, uavklarte),
-        { varsletITide: null, tausOmVarselet: false }
+        { varsletITide: null }
       );
     }
     foelgVarselspoersmaalet(
       valg,
       innsigelsespoersmaalet(
-        varseletFoerBrevet(paaDagen, '34.1.2'),
+        varseletFoerBrevet(u, '34.1.2'),
         innsigelseneVed(innsigelseneVist, '34.1.2')
       ),
-      { iTide: null, tausOmHovedvarselet: false }
+      { iTide: null }
     );
     if (!harPost) return;
     foelgVarselspoersmaalet(
       (valg.saerskilt ??= tomtSaerskilt()),
       innsigelsespoersmaalet(
-        varseletFoerBrevet(paaDagen, '34.1.3'),
+        varseletFoerBrevet(u, '34.1.3'),
         innsigelseneVed(innsigelseneVist, '34.1.3')
       ),
-      { varsletITide: null, tausOmVarselet: false }
+      { varsletITide: null }
     );
   });
   function godkjennAlleFormer() {
@@ -293,17 +242,15 @@
       },
       u,
       kjernesak.regler,
-      [],
-      sendt
+      []
     )!
   );
   // Revisjonen av det gjeldende svaret når kravversjonen har et (HF-U29).
   const utkast = $derived(somNyttSvar(brevutkast, valg.erstatter));
-  // Et svar lagt til forhåndsvises med datoen, så kjernen regner det mot saken slik den var da.
-  const etter = $derived(forhaandsvistSvar(kjernesak, utkast, lagtTil));
+  const etter = $derived(kjernesak.forhaandsvist(utkast));
   // OV-U33: lagene står også før spørsmålene er besvart (`lagIVederlaget`).
   const lagene = $derived(
-    stoppet ? null : kjernesak.lagForUtkastet(brevutkast.svar[0], 'vederlag', sendt)
+    stoppet ? null : kjernesak.lagForUtkastet(brevutkast.svar[0], 'vederlag')
   );
   const foerstePunkt = $derived.by(() => {
     const sporsmaalene = lagene?.ubesvart ?? [];
@@ -370,7 +317,7 @@
     rammerSvarUnder(lagene, (f) => 'oppgjoersform' in f, blant);
   const avviserFormen = (v: { form: Formvalg | null }) => v.form !== null && v.form !== 'godtar';
   const grunnlagsbrev = $derived.by(() => {
-    const g = detSvaretGjelder.forholdssvaret;
+    const g = svaretPaaForholdet(u);
     return g ? brevet(u, g.dokument) : null;
   });
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'vederlag'));
@@ -468,20 +415,15 @@
         ? `${SKJEMA.deler}: ${somKroner(delbeloep)} kr`
         : SKJEMA[beloep];
   // Valgene for posten etter § 34.1.3 annet ledd til kjernen har standpunktene. Med innsigelsen
-  // mot varselet står beløpet under vilkåret, som i brevet (VS-U5), også når svaret lagt til leses
-  // med innsigelsen fra svaret før (VS-U120).
+  // mot varselet står beløpet under vilkåret, som i brevet (VS-U5).
   const saerskiltlinje = (): Skjemalinje[] => {
     const s = valg.saerskilt ?? tomtSaerskilt();
     const form = saerskiltpost
       ? formlinje(s, saerskiltpost.oppgjoersform, stilt(lagene, 'produktivitet_krever_tilbud'))
       : null;
-    const lestMed =
-      !!lagtTil && s.tausOmVarselet && innsigelsene.some((x) => x.hjemmel === '34.1.3');
     const varselet =
       saerskiltITide === null
-        ? lagtTil && s.tausOmVarselet
-          ? LEGG_TIL.tausOmVarselet
-          : null
+        ? null
         : saerskiltITide
           ? (varslene['34.1.3'].oppgivelse ?? SKJEMA.komITide)
           : fastSumISaerskilt
@@ -496,7 +438,7 @@
             {
               tekst: beloep,
               lag: null,
-              ...(saerskiltITide === false || lestMed
+              ...(saerskiltITide === false
                 ? { vilkaar: [{ art: 'varsel' as const, hjemmel: '34.1.3' }] }
                 : {}),
             },
@@ -565,7 +507,7 @@
   // Punktene i brevet skjemaet har spørsmål for: varselet etter § 34.1.2 og ett per kravpost
   // (LV-U78).
   const svartemaene = $derived(
-    svarpunkteneIVederlaget(krav, detSvaretGjelder.paaberopelse, kjernesak.regler).flatMap((t) =>
+    svarpunkteneIVederlaget(krav, u.spor.forhold.gjeldendeKrav, kjernesak.regler).flatMap((t) =>
       t.punkt === '34.1.2' ||
       (t.punkt === SAERSKILT && harPost) ||
       poster.some((p) => p.betegnelse === t.punkt)
@@ -623,20 +565,17 @@
                 p.punkt === SAERSKILT
                   ? saerskiltlinje()
                   : (p.punkt === '34.1.2'
-                      ? valg.tausOmHovedvarselet
-                        ? [LEGG_TIL.tausOmVarselet]
-                        : hovedvarseletITide === null
-                          ? []
-                          : [
-                              hovedvarseletITide
-                                ? (varslene['34.1.2'].oppgivelse ?? SKJEMA.komITide)
-                                : SKJEMA.komForSent,
-                            ]
+                      ? hovedvarseletITide === null
+                        ? []
+                        : [
+                            hovedvarseletITide
+                              ? (varslene['34.1.2'].oppgivelse ?? SKJEMA.komITide)
+                              : SKJEMA.komForSent,
+                          ]
                       : post
                         ? leselinje(post)
                         : []
                     ).map((tekst) => ({ tekst, lag: null }));
-              const taus = post ? tausMedInnsigelsen(post) : null;
               return {
                 ...p,
                 aktiv: foerstePunkt === p.punkt,
@@ -650,16 +589,11 @@
                           ? `${uid}-post-${post.id}`
                           : `${uid}-sp-post`
                         : undefined,
-                linjer: [
-                  ...(taus ? [{ tekst: taus, lag: null }] : []),
-                  ...(fraBrevet.length
-                    ? fraBrevet
-                    : status.length
-                      ? status
-                      : taus
-                        ? []
-                        : [{ tekst: SKJEMA.ikkeBesvart, lag: null }]),
-                ],
+                linjer: fraBrevet.length
+                  ? fraBrevet
+                  : status.length
+                    ? status
+                    : [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
               };
             }),
         ]
@@ -674,13 +608,7 @@
       {
         felt: 'itide',
         post: null,
-        tekst:
-          ubesvart(lagene, 'hovedkrav_varslet_i_tide') ||
-          (!!lagtTil && hovedvarselet && valg.iTide === null && !valg.tausOmHovedvarselet)
-            ? lagtTil
-              ? LEGG_TIL.svaretOmVarseletMangler
-              : SKJEMA.manglerUtenOpphold
-            : null,
+        tekst: ubesvart(lagene, 'hovedkrav_varslet_i_tide') ? SKJEMA.manglerUtenOpphold : null,
       },
       ...poster.flatMap((p) => {
         const i = (tekst: string | null) =>
@@ -697,19 +625,12 @@
             ),
           },
           {
-            // U-7 i BF-49: svaret lagt til sier noe eller ingenting om varselet der innsigelsen står.
             felt: `varsel-${p.betegnelse}`,
             post: p.id,
             tekst: i(
               ubesvart(lagene, 'varslet_i_tide', p.id)
                 ? SKJEMA.uavklart.mangler(uavklarte.get(p.id)?.gjaldt)
-                : lagtTil &&
-                    stilt(lagene, 'varslet_i_tide', p.id) &&
-                    (innsigelsenStaar(innsigelsene, p) || uavklarte.has(p.id)) &&
-                    !postvalget(valg, p.betegnelse).tausOmVarselet &&
-                    postvalget(valg, p.betegnelse).varsletITide === null
-                  ? LEGG_TIL.svaretOmVarseletMangler
-                  : null
+                : null
             ),
           },
           {
@@ -729,13 +650,7 @@
         ? [
             iSaerskiltPosten(
               'itide',
-              ubesvart(lagene, 'produktivitet_varslet_i_tide') ||
-                (!!lagtTil &&
-                  stilt(lagene, 'produktivitet_varslet_i_tide') &&
-                  valg.saerskilt?.varsletITide == null &&
-                  !valg.saerskilt?.tausOmVarselet)
-                ? SKJEMA.manglerSaerskiltITide
-                : null
+              ubesvart(lagene, 'produktivitet_varslet_i_tide') ? SKJEMA.manglerSaerskiltITide : null
             ),
             iSaerskiltPosten('begrenset', begrensetFeil),
             // #3016: varselet står før oppgjørsformen i skjemaet, og det som mangler, i samme rekkefølge.
@@ -802,12 +717,7 @@
   spor="vederlag"
   {utkast}
   medTekstene={(punktene) =>
-    somNyttSvar(vederlagssvaret(valg, u, kjernesak.regler, punktene, sendt)!, valg.erstatter)}
-  {lagtTil}
-  {onavbrudd}
-  svarerPaa={lagtTil ? brevMedElement(u, krav.id) : null}
-  {onendre}
-  {onlagttil}
+    somNyttSvar(vederlagssvaret(valg, u, kjernesak.regler, punktene)!, valg.erstatter)}
   bind:tekster={valg}
   {alternativer}
   {virkninger}
@@ -973,8 +883,6 @@
         {@const varselet = forutsetningene(p, 'rettidighet')}
         {@const justeringen = forutsetningene(p, 'justering')}
         {#snippet foranVarselet()}
-          {@const eldre = varseletIEldreKrav(p)}
-          {#if eldre}<Datoer tekst={eldre} />{/if}
           <Gjelderhvis
             id={`${uid}-varsel-${p.betegnelse}-forutsetninger`}
             liste={varselet}
@@ -990,13 +898,11 @@
         {/snippet}
         {#snippet etterVarselet()}
           <Subsidiaersetning
-            vis={(varseletIValgene(u, p, v, sendt, innsigelsene, uavklarte) === false ||
-              !!v.tausOmVarselet) &&
+            vis={varseletIValgene(u, p, v, innsigelsene, uavklarte) === false &&
               innsigelsenRammer('34.3.3', iKravposten(p))}
             gjelder={navnet(p)}
           />
         {/snippet}
-        <Varseldatoer {u} gjelder={varseletForPosten(p)} svaretSendt={sendt} rader />
         <Varselstandpunkt
           varselId={`${uid}-varsel-${p.betegnelse}`}
           justeringId={`${uid}-justering-${p.betegnelse}`}
@@ -1009,8 +915,6 @@
           innsigelsene={innsigelseneVed(innsigelseneVist, varselhjemmelFor(p), p.id)}
           post={p.betegnelse}
           bind:varsletITide={v.varsletITide}
-          bind:taus={v.tausOmVarselet}
-          lagtTil={!!lagtTil}
           varselFeil={feil(`${uid}-varsel-${p.betegnelse}`)}
           bind:godtarJustering={v.godtarJustering}
           justeringValgfri={v.form !== 'godtar'}
@@ -1036,7 +940,7 @@
         tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
-        <Varseldatoer {u} spor="vederlag" krav={krav.id} svaretSendt={sendt} />
+        <Varseldatoer {u} spor="vederlag" krav={krav.id} />
         <Gjelderhvis
           id={`${uid}-itide-forutsetninger`}
           liste={iPosten(grunnene)}
@@ -1048,16 +952,11 @@
           beskrevetAv={grunnene.length ? `${uid}-itide-forutsetninger` : undefined}
           valg={SVAR_OM_VARSELET}
           bind:verdi={valg.iTide}
-          bind:taus={() => valg.tausOmHovedvarselet ?? false, (x) => (valg.tausOmHovedvarselet = x)}
-          lagtTil={!!lagtTil}
           innsigelsene={varslene['34.1.2'].innsigelsene}
           overskrift={`${uid}-sp-varsel`}
           feil={feil(`${uid}-itide`)}
         />
-        <Subsidiaersetning
-          vis={(hovedvarseletITide === false || !!valg.tausOmHovedvarselet) &&
-            innsigelsenRammer('34.1.2')}
-        />
+        <Subsidiaersetning vis={hovedvarseletITide === false && innsigelsenRammer('34.1.2')} />
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}
@@ -1155,10 +1054,7 @@
         <!-- #3016: varselet står før oppgjørsformen og beløpet. -->
         <Varseldatoer
           {u}
-          gjelder={varseletFoerBrevet(paaDagen, '34.1.3')}
-          svaretSendt={sendt}
-          rader
-          medDatoen
+          gjelder={varseletFoerBrevet(u, '34.1.3')}
           foerst={[kunnskapsraden]}
           id={`${uid}-kunnskapsdato-ved-valget`}
         />
@@ -1177,8 +1073,6 @@
           beskrevetAv={varselBeskrevetAv}
           valg={svarOmSaerskiltVarsel}
           bind:verdi={s.varsletITide}
-          bind:taus={() => s.tausOmVarselet ?? false, (x) => (s.tausOmVarselet = x)}
-          lagtTil={!!lagtTil}
           innsigelsene={varslene['34.1.3'].innsigelsene}
           overskrift={`${uid}-sp-saerskilt`}
           feil={feil(`${uid}-saerskilt-itide`)}
@@ -1198,9 +1092,7 @@
         {@render begrunnelse(innsigelsesnoekkel(SAERSKILT, '34.1.3'))}
         <!-- Innsigelsen etter punkt 34.1.3 rammer bare den særskilte posten (VS-U119, VS-U120), som er
            det siste punktet, så setningen nevner den ikke. -->
-        <Subsidiaersetning
-          vis={(saerskiltITide === false || !!s.tausOmVarselet) && innsigelsenRammer('34.1.3')}
-        />
+        <Subsidiaersetning vis={saerskiltITide === false && innsigelsenRammer('34.1.3')} />
         <Endretkrav endringene={endret} post={null} />
         <Gjelderhvis
           id={`${uid}-saerskilt-form-forutsetninger`}
