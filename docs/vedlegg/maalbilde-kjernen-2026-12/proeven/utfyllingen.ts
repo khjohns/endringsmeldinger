@@ -27,11 +27,11 @@ const posten = (slag: Slag, p: Kravpost): Krevdpost => ({
   id: String(p.navn), ...(slag === 'fristen' ? { dager: p.oppgjoer } : typeof p.oppgjoer === 'number' ? { oppgjoersform: 'tilbud', beloep: p.oppgjoer } : tilForm(p.oppgjoer as Form)),
 }) as unknown as Krevdpost;
 
-function postsvaret(u: Utfylling, p: Kravpost, x: Utfylt): Postsvaret {
+function postsvaret(p: Kravpost, x: Utfylt): Postsvaret {
   const mot = (vs: Varsel[]): Innsigelse[] => vs.map((v) => ({ varsel: id(v), mener: 'for_sent' }));
   const hode = (innsigelser: Innsigelse[]) => ({ id: '', post: String(p.navn), ...(innsigelser.length ? { innsigelser } : {}) });
   if ('hvis33_6_1' in x)
-    return { ...hode(x.hvis33_6_1 === null ? [] : [{ hjemmel: '33.6.1', mener: 'for_sent', godkjenner: { dager: x.hvis33_6_1 } }]), godkjenner: { dager: x.godkjenner }, ...(u.ikkeHindret ? { ikke_hindret: {} } : {}) } as Postsvaret;
+    return { ...hode(x.hvis33_6_1 === null ? [] : [{ hjemmel: '33.6.1', mener: 'for_sent', godkjenner: { dager: x.hvis33_6_1 } }]), godkjenner: { dager: x.godkjenner } } as Postsvaret;
   if ('hvis34_1_3' in x) return { ...hode(mot(x.mot34_1_3)), godkjenner: { beloep: x.godkjenner }, ...(x.hvis34_1_3 === null ? {} : { begrenset: { beloep: x.hvis34_1_3 } }) } as Postsvaret;
   return {
     ...hode(mot([...x.mot34_1_3, ...x.mot34_3_3])), godkjenner: x.godkjenner === 'formenAvslaatt' ? { oppgjoersform_avslaatt: true } : tilForm(x.godkjenner),
@@ -73,10 +73,10 @@ function innsigelsen(h: Hvis, u: Utfylling, x: Utfylt): Modellens {
 
 /** Leddene for hver post, i modellens form. */
 export function regnUt(slag: Slag, krav: Kravpost[], u: Utfylling): Ledd[] {
-  const s = { innsigelser: motKravet(slag, krav, u) };
+  const s = { innsigelser: motKravet(slag, krav, u), ...(u.ikkeHindret ? { ikke_hindret: {} } : {}) };
   return krav.map((p, i) => {
     const x = u.poster[i]!;
-    const l = leddene(posten(slag, p), postsvaret(u, p, x), s, (v) => hjemmel(varselet(v).punkt));
+    const l = leddene(posten(slag, p), postsvaret(p, x), s, (v) => hjemmel(varselet(v).punkt));
     return { hvis: l.ledd.map((y) => ({ innsigelse: innsigelsen(y.hvis, u, x), svar: tilbake(y.gir) })), ellers: tilbake(l.ellers), berOmTilbud: x.berOmTilbud, merknad344: x.merknad344 };
   });
 }

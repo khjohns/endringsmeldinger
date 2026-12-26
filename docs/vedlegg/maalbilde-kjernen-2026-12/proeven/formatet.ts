@@ -145,10 +145,12 @@ export type Krav = Paaberopelse | Vederlagskrav | Fristkrav;
 // ── Svaret ──────────────────────────────────────────────────────────────────────────────────
 
 type Mening = KanVaereGittFoer & { mener: 'for_sent' | 'mangler' };
-/** Etter 33.4, 33.6.1, 33.6.2 og 34.1.2 kan byggherren mene begge deler, og skriver ett tall som gjelder når begge fører fram. */
+/** Etter 32.2, 33.4, 33.6.1, 33.6.2 og 34.1.2 kan byggherren mene begge deler. De har én innsigelse, og skriver ett tall som gjelder når begge fører fram. */
 type SamletMening = KanVaereGittFoer & { mener: 'for_sent' | 'mangler' | 'for_sent_og_mangler'; varsel?: never };
+/** Byggherren svarer samlet på om forholdet ble varslet i tide. Kom ett av varslene i tide, har de ingen innsigelse (svar 80 A). */
+export type InnsigelseMotForholdet = SamletMening & { hjemmel: '32.2' };
 /**
- * Innsigelsen mot én kravpost eller frist. Den etter 32.2, 34.1.3 eller 34.3.3 gjelder ett varsel. Den etter 33.6.1 gjelder fristen, og har
+ * Innsigelsen mot én kravpost eller frist. Den etter 34.1.3 eller 34.3.3 gjelder ett varsel. Den etter 33.6.1 gjelder fristen, og har
  * dagene byggherren godkjenner hvis den fører fram.
  */
 export type Innsigelse = (Mening & { varsel: ID; hjemmel?: never; godkjenner?: never }) | (SamletMening & { hjemmel: '33.6.1'; godkjenner: Dager });
@@ -161,17 +163,16 @@ type ForPosten<Tall> = { post: ID } & KanVaereGittFoer & (Tall | Bare<{ gjelder_
 type Bare<T> = T & { [P in Exclude<'beloep' | 'dager' | 'staar_igjen' | 'gjelder_ikke' | 'ikke_skrevet', keyof T>]?: never };
 /** Etter 34.1.2 er det beløpet, eller med ord det som står igjen når byggherren godkjenner en oppgjørsform og ikke et beløp. */
 export type InnsigelseMotVederlaget = SamletMening & { hjemmel: '34.1.2'; poster: Minst1<ForPosten<Bare<{ beloep: number }> | Bare<{ staar_igjen: string }>>>; foresporsler?: never };
-/** `foresporsler` kan stå i en annen sak (76 D punkt 5). */
+/** `foresporsler` er alle forespørslene innsigelsen gjelder, også i en annen sak (76 D punkt 5). Hvilken frist hver av dem gjelder, står i begrunnelsen. */
 export type InnsigelseMotFristen = SamletMening & { poster: Minst1<ForPosten<Bare<{ dager: number }>>> } &
   ({ hjemmel: '33.4'; foresporsler?: never } | { hjemmel: '33.6.2'; foresporsler: Minst1<HenvisningTilForespoersel> });
 /** Standpunktet til hele kravet. Hvert tall forutsetter at innsigelsen og alle de neste fører fram, og at de foran ikke gjør det. */
 export type Kravinnsigelse = InnsigelseMotVederlaget | InnsigelseMotFristen;
 
-/** Det svareren sier uten noen følge: V8, og at begrunnelsen for at dagene ikke kan beregnes, ikke er et svar (VS-U95). */
-export type Merknad = KanVaereGittFoer & (
-  | { varsel: ID; mener: 'for_sent' | 'mangler'; begrunnelse?: never }
-  | { begrunnelse: ID; mener: 'ikke_et_svar'; varsel?: never }
-);
+/** Det svareren sier uten noen følge. V8 er det eneste varselet det gjelder (VS-U146 punkt 12), og innsigelsen etter de andre er aldri en merknad. */
+export type MerknadOmVarselet = KanVaereGittFoer & { varsel: ID; mener: 'for_sent' | 'mangler'; begrunnelse?: never };
+/** Begrunnelsen for at dagene ikke kan beregnes, er ikke et svar (VS-U95). */
+export type MerknadOmBegrunnelsen = KanVaereGittFoer & { begrunnelse: ID; mener: 'ikke_et_svar'; varsel?: never };
 
 /** Byggherren avslår oppgjørsformen uten å si hvilken de mener gjelder (OV-U115 punkt 5 og 5a). */
 export type FormenAvslaatt = KanVaereGittFoer & { oppgjoersform_avslaatt: true };
@@ -184,18 +185,16 @@ export type OmDagene = (Dager & { blir_null?: never }) | (KanVaereGittFoer & { d
 /** Oppgjørsformen, uten et beløp. */
 export type OmFormen = KanVaereGittFoer & ({ oppgjoersform: 'enhetspriser'; justert?: true } | { oppgjoersform: 'regningsarbeid'; justert?: never });
 
-interface Standpunkt {
-  innsigelser?: Minst1<Innsigelse>;
-  merknader?: Minst1<Merknad>;
-}
-interface Postsvar extends Standpunkt {
+interface Postsvar<M> {
   id: ID;
   post: ID;
+  innsigelser?: Minst1<Innsigelse>;
+  merknader?: Minst1<M>;
 }
-/** `ikke_hindret`: Byggherren mener at fremdriften ikke ble hindret (33.1). `godkjenner` er når ingen innsigelse fører fram. */
-export type Fristpostsvar = Postsvar & { ikke_hindret?: KanVaereGittFoer; godkjenner: OmDagene; begrenset?: never };
+/** `godkjenner` er når ingen innsigelse fører fram. */
+export type Fristpostsvar = Postsvar<MerknadOmBegrunnelsen> & { godkjenner: OmDagene; begrenset?: never };
 /** Svaret er en oppgjørsform, og ikke et beløp: Kravposten er uten beløp, eller byggherren mener at en annen form gjelder. */
-export type Formsvar = Postsvar & {
+export type Formsvar = Postsvar<MerknadOmVarselet> & {
   /** Formen byggherren mener gjelder. */
   godkjenner: OmFormen | FormenAvslaatt;
   /** Det de mener om enhetsprisene hvis kravets oppgjørsform likevel gjelder (V31). */
@@ -205,7 +204,7 @@ export type Formsvar = Postsvar & {
   begrenset?: never;
 };
 /** `begrenset` er det byggherren godkjenner hvis innsigelsene etter 34.1.3 fører fram. Beløpet deles ikke innenfor kravposten (78 C). */
-export type Beloepssvar = Postsvar & { godkjenner: OmBeloepet; begrenset?: Beloep; krever_tilbud?: never; hvis_kravets_oppgjoersform?: never };
+export type Beloepssvar = Postsvar<MerknadOmVarselet> & { godkjenner: OmBeloepet; begrenset?: Beloep; krever_tilbud?: never; hvis_kravets_oppgjoersform?: never };
 export type Vederlagspostsvar = Beloepssvar | Formsvar;
 
 interface Svarhode {
@@ -216,7 +215,7 @@ interface Svarhode {
   paaberopelse?: ID;
   regelversjon: number;
 }
-export type Forholdssvar = Svarhode & Standpunkt & { spor: 'forhold'; varslingsplikt?: true; akseptfrist?: Dato; godkjenner: OmForholdet };
+export type Forholdssvar = Svarhode & { spor: 'forhold'; innsigelser?: [InnsigelseMotForholdet]; varslingsplikt?: true; akseptfrist?: Dato; godkjenner: OmForholdet };
 /**
  * `godkjenner_hele_kravet` står alltid, så fravær ikke kan bety noe. Et svar som gjør det, har ingen akseptfrist (HF-U23).
  * `maa_godtas_paa_nytt` står når totalentreprenøren alt har godtatt et annet svar på kravet (P12, F4). Ingen regel leser den.
@@ -225,7 +224,8 @@ type OmHeleKravet =
   | { godkjenner_hele_kravet: false; akseptfrist?: Dato; maa_godtas_paa_nytt?: never }
   | { godkjenner_hele_kravet: true; akseptfrist?: never; maa_godtas_paa_nytt?: true };
 export type Vederlagssvar = Svarhode & OmHeleKravet & { spor: 'vederlag'; innsigelser?: [InnsigelseMotVederlaget]; poster: Minst1<Vederlagspostsvar> };
-export type Fristsvar = Svarhode & OmHeleKravet & { spor: 'frist'; innsigelser?: Minst1<InnsigelseMotFristen>; poster: Minst1<Fristpostsvar> };
+/** `ikke_hindret`: Byggherren mener at fremdriften ikke ble hindret (33.1). De svarer på det én gang for hele kravet (KA-U80, VS-U88 punkt 17). */
+export type Fristsvar = Svarhode & OmHeleKravet & { spor: 'frist'; innsigelser?: Minst1<InnsigelseMotFristen>; ikke_hindret?: KanVaereGittFoer; poster: Minst1<Fristpostsvar> };
 export type Svar = Forholdssvar | Vederlagssvar | Fristsvar;
 
 // ── Utfallet i godtakelsen og trekket ───────────────────────────────────────────────────────
@@ -281,7 +281,7 @@ export type Utsagn =
   | ({ id: ID; art: 'svar_paa_varsel' } & (
       | (({ varsel: ID; foresporsel?: never } | { foresporsel: HenvisningTilForespoersel; varsel?: never }) & { begrunnelse?: never } &
           (Mening | { mener?: never; foerst_gitt?: never }))
-      | (Extract<Merknad, { begrunnelse: ID }> & { foresporsel?: never })
+      | (MerknadOmBegrunnelsen & { foresporsel?: never })
     ) & { justering?: KanVaereGittFoer & { justeres: boolean } })
   /** Byggherren ber om dagene etter 33.6.2, og skriver hva forespørselen gjelder. Den er ikke knyttet til et varsel (76 D punkt 4). */
   | (KanVaereGittFoer & { id: ID; art: 'foresporsel'; gjelder: string })

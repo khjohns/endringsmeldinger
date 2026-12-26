@@ -89,6 +89,8 @@ function postenKanSendes(slag: Slag, u: Utfylling, p: Kravpost, x: Utfylt, l: Le
     // OV-U115 punkt 24: Godtar byggherren ikke en fast sum, sier de hvilken oppgjørsform de mener gjelder.
     (!harBeloep || x.godkjenner !== 'formenAvslaatt') &&
     harVarslene(p, 'p34_3_3', x.mot34_3_3) && (!x.mot34_3_3.length || justert) &&
+    // OV-U115 punkt 23: Mener byggherren at en annen oppgjørsform gjelder, sier de også hva som gjelder for enhetsprisene når varselet etter 34.3.3 kom for sent. Med et krav om tilbud er det spørsmål 81.
+    (!x.mot34_3_3.length || x.berOmTilbud || x.hvisKravetsForm !== null || x.godkjenner === 'enhetspriser' || x.godkjenner === 'justerteEnhetspriser') &&
     (x.hvisKravetsForm === null || (justert && x.godkjenner !== 'justerteEnhetspriser' && x.hvisKravetsForm !== 'regning')) &&
     // OV-U115 punkt 5a: Krever byggherren et tilbud, godkjenner de ikke kravets oppgjørsform i noe ledd.
     (!x.berOmTilbud || (!harBeloep && !alle(l).some((o) => formenI(o) === p.oppgjoer)))
@@ -115,11 +117,8 @@ function svaretOmForholdetKanSendes(s: Sak, t: Tilfeller<Standpunkt>): boolean {
   if (!p) return false;
   return (
     t.hvis.length <= 1 &&
-    t.hvis.every(({ innsigelse: i, svar }) => {
-      const mot = typeof i === 'object' && i.forSent === 'p32_2' && 'mot' in i ? i.mot ?? [] : [];
-      // Er et annet varsel etter 32.2 igjen, kan byggherren likevel godkjenne.
-      return mot.length > 0 && erEndring(p.grunn) && erUnike(mot) && mot.every((v) => inneholder(p.varsler, v)) && (svar === 'avslaatt' || p.varsler.some((v) => !inneholder(mot, v)));
-    }) &&
+    // Svar 80 A: Innsigelsen er ett standpunkt til alle varslene. Fører den fram, er retten til å påberope endringen tapt.
+    t.hvis.every(({ innsigelse: i, svar }) => er<unknown>(i, { forSent: 'p32_2' }) && erEndring(p.grunn) && svar === 'avslaatt') &&
     (!alle(t).includes('frafalt') || (!t.hvis.length && (p.grunn === 'paaleggFraByggherren' || p.grunn === 'samordning')))
   );
 }
@@ -287,7 +286,7 @@ export function sakenEtter(s: Sak, utfylt: UtfyltBrev): Sak {
       ...s, stillingen,
       forespoersler: b.spoer ? [...s.forespoersler, { sted: { brev: b.nr }, spurt: b.dato, krevdFoer: !!s.stillingen.fristen.krav, annenSak: false, etter: [] }] : s.forespoersler,
       innsagt: unike([
-        ...s.innsagt, ...(b.forholdet ? mot(b.forholdet, [], []) : []),
+        ...s.innsagt, ...(b.forholdet ? mot(b.forholdet, s.stillingen.forhold.paaberopt?.varsler ?? [], []) : []),
         ...SLAG.flatMap((slag) => (b[slag] ?? []).flatMap((t, i) => [...mot(t, s.kravetsVarsler[slag], s.stillingen[slag].krav![i]!.varsler), ...t.merknad344])),
         ...b.omVarsler.filter((v) => v.innsigelse).map((v) => v.varsel),
       ]),
@@ -303,10 +302,10 @@ export function sakenEtter(s: Sak, utfylt: UtfyltBrev): Sak {
     paaberoptDato: paaberopelsen(b.forholdet) ? b.dato : s.paaberoptDato,
     kravdato: { vederlaget: kravet(b.vederlaget) ? b.dato : s.kravdato.vederlaget, fristen: kravet(b.fristen) ? b.dato : s.kravdato.fristen },
     kravetsVarsler: viserTil,
-    // 76 D punkt 4: brevet som sier at det svarer, og et krav om dager i saken der de ikke sier det.
+    // 76 D punkt 4: brevet som sier at det svarer, og et krav om dager der de ikke sier det. Kravet i den nye saken vises også for en forespørsel fra en annen sak.
     forespoersler: [...s.forespoersler, ...nye].map((f) => {
       const svarer = inneholder(b.svarerPaa, f.sted);
-      return svarer || (dager && !f.annenSak) ? { ...f, etter: [...f.etter, { nr: b.nr, dato: b.dato, dager: dager ?? [], svarer }] } : f;
+      return svarer || dager ? { ...f, etter: [...f.etter, { nr: b.nr, dato: b.dato, dager: dager ?? [], svarer }] } : f;
     }),
     bygdPaa: unike([...s.bygdPaa, ...bygdPaa(s, b)]),
     varslet: unike([...sendt, ...byggerPaa(s, b).map((x) => x.varsel), ...viserTil.vederlaget, ...viserTil.fristen]),

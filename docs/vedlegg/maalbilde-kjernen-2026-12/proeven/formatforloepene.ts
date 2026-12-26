@@ -1,10 +1,10 @@
-import type { Fristsvar } from './formatet.ts';
+import type { Fristsvar, Hendelse } from './formatet.ts';
 /** Forløpene i forloep.md og forloep-codex.md på vedtaksgrenen, som data i formatet. Beløpene er i tusen kroner. */
 import {
-  avslutter, begrunnelsen, bestrid, betinget, bhSvarer, bortfalt, brev, bytter, d, dgr, dokument, elementISak, enhetspriser, forholdssvar, FORMEN_AVSLAATT, forSent,
+  avslutter, begrunnelsen, bestrid, betinget, bhSvarer, bortfalt, brev, bytter, d, dgr, dokument, elementISak, enhetspriser, forholdetForSent, forholdetTapt, forholdssvar, FORMEN_AVSLAATT, forSent,
   forSentEtter, frist, fristkrav, fristsvar, gir, gittI, godkjent, hele, heleIgjen, henv, innlegg, iSak, justeres, justert, kr, kreverTilbud, mangler, manglerEtter,
-  omDagene, omKronene, p, paaForm, paalegg, papirordre, post, regning, retter, rigg, sa, sier, spoer, spurtI, svarForSent, noenIkkeBesvart, beggeEtter, gjelderIkke, ikkeSkrevet, kravetForSent, svikt, TAPT, teGodtar, teKrever,
-  tePaaberoper, teTrekker, varsel, varslet, vederlagskrav, vederlagssvar, viserTil, type Tilfelle,
+  omDagene, omKronene, p, paaForm, paalegg, papirordre, post, regning, retter, rigg, sa, sier, spoer, spurtI, svarForSent, noenIkkeBesvart, beggeEtter, gjelderIkke, ikkeHindret, ikkeSkrevet, kravetForSent, svikt, TAPT, teGodtar, teKrever,
+  tePaaberoper, teTrekker, varsel, varslet, vederlagskrav, vederlagssvar, viserTil, type M, type Tilfelle,
 } from './formatbyggere.ts';
 
 /** Varslet om forholdet 1.3, og byggherren har bedt om dagene for steinen (N57 og N63). */
@@ -40,6 +40,14 @@ const paaRegning = { oppgjoersform: 'regningsarbeid' as const };
 const [ARBEIDET, BETONG, ARMERING] = [varsel('v0', '34.1.2', henv('b1', 5)), varsel('v1', '34.1.3', henv('b1', 5), 'betong'), varsel('v2', '34.1.3', henv('b1', 5), 'armering')];
 const KREVER_BETONG_OG_ARMERING = teKrever('b1', 5, vederlagskrav('k1', [ARBEIDET, BETONG, ARMERING], [p('P1', 120, ['v1'], { saerskilt: 'produktivitet' }), p('P2', 80, ['v2'], { saerskilt: 'produktivitet' })]));
 const KREVER_SAMLET = teKrever('b1', 5, vederlagskrav('k1', [BETONG, ARMERING], [p('P1', 200, ['v1', 'v2'], { saerskilt: 'produktivitet' })]));
+const KREVER_UTEN_VARSEL = teKrever('b3', d(20, 3), fristkrav('k1', [varsel('v1', '33.4', henv('b3', d(20, 3))), varsel('v3', '33.6.1', henv('b3', d(20, 3)))], [frist('T1', 14, ['v3'])]));
+/** Kravet er selv varselet, og totalentreprenøren viser 2.4 til en e-post fra 1.3. */
+const VIST_TIL_ETTERPAA: M<Hendelse> = [VARSLET, KREVER_UTEN_VARSEL, dokument('e1', 'TE', d(2, 4), d(1, 3), [varslet('TE', 'v2', { hjemmel: '33.4' })]), viserTil('b5', d(2, 4), varsel('v2', '33.4', henv('e1', d(1, 3))))];
+const VARSLET_TO_GANGER: M<Hendelse> = [
+  sier('b0', 'TE', 2, { art: 'varsel', ...varsel('v1', '32.2', henv('b0', 2)) }), sier('b1', 'TE', 4, { art: 'varsel', ...varsel('v2', '32.2', henv('b1', 4)) }),
+  tePaaberoper('b2', 5, paalegg('k0', 1, [varsel('v1', '32.2', henv('b0', 2)), varsel('v2', '32.2', henv('b1', 4))])),
+];
+const forholdssvarK6 = (r: 'godkjent', i?: typeof forholdetForSent) => bhSvarer('b3', 10, forholdssvar('s0', 'k0', r, i));
 export const FORLOEP: Tilfelle[] = [
   // ── Sagt utenfor løsningen ──
   { id: 'N1', hendelser: [
@@ -184,7 +192,7 @@ export const FORLOEP: Tilfelle[] = [
   ] },
   { id: 'F31', hendelser: [
     teKrever('b1', 5, paalegg('k0', 1, [varsel('v0', '32.2', henv('b1', 5))]), vederlagskrav('k1', [], [p('P1', 100, [])])),
-    bhSvarer('b2', 7, forholdssvar('s0', 'k0', 'godkjent', forSent('v0'))),
+    bhSvarer('b2', 7, forholdssvar('s0', 'k0', 'godkjent', forholdetForSent)),
   ] },
   { id: 'F35', hendelser: [
     sier('b0', 'TE', 1, { art: 'varsel', ...varsel('v0', '33.4', henv('b0', 1)) }),
@@ -210,7 +218,7 @@ export const FORLOEP: Tilfelle[] = [
   ] },
   { id: 'F71', hendelser: [
     tePaaberoper('b1', 20, paalegg('k0', 1, [varsel('v0', '32.2', henv('b1', 20))])),
-    bhSvarer('b2', 25, forholdssvar('s0', 'k0', 'godkjent', forSent('v0'))),
+    bhSvarer('b2', 25, forholdssvar('s0', 'k0', 'godkjent', forholdetForSent)),
     dokument('e1', 'TE', 26, 18, [varslet('TE', 'v1', { hjemmel: '32.2' })]),
     bytter('b3', 26, ['k0'], 'v0', varsel('v1', '32.2', henv('e1', 18))),
   ] },
@@ -378,7 +386,7 @@ export const FORLOEP: Tilfelle[] = [
   ] },
   { id: 'N42', hendelser: [
     teKrever('b1', 1, fristkrav('k1', [varsel('v1', '33.4', henv('b1', 1)), varsel('v2', '33.6.1', henv('b1', 1))], [frist('T1', 14, ['v2'])])),
-    bhSvarer('b2', 5, fristsvar('s1', 'k1', post('T1', [kravetForSent(dgr(6))], dgr(14), { ikke_hindret: {} }))),
+    bhSvarer('b2', 5, ikkeHindret(fristsvar('s1', 'k1', post('T1', [kravetForSent(dgr(6))], dgr(14))))),
     teGodtar('b3', 6, 's1', omDagene(gir('T1', dgr(14), dgr(0), '33.6.1'))),
   ] },
   { id: 'N43', hendelser: [
@@ -408,7 +416,7 @@ export const FORLOEP: Tilfelle[] = [
       fristkrav('k2', [varsel('v3', '33.4', henv('b1', 5)), varsel('v4', '33.6.1', henv('b1', 5))], [frist('T1', 10, ['v4'])])),
     dokument('e1', 'BH', 7, 6, [sa('BH', 'svar', { spor: 'vederlag' }), sa('BH', 'svar', { spor: 'frist' })]),
     bhSvarer('b2', 8, hele(vederlagssvar('s1', 'k1', post('P1', [], { ...paaForm('regningsarbeid'), ...gittI(henv('e1', 6)) }))),
-      fristsvar('s2', 'k2', post('T1', [], dgr(10), { ikke_hindret: gittI(henv('e1', 6)) }))),
+      ikkeHindret(fristsvar('s2', 'k2', post('T1', [], dgr(10))), gittI(henv('e1', 6)))),
   ], merknad: 'Ikke fra fila. Prøver at også oppgjørsformen og hindringen kan ha sagt når de først ble gitt (G4 om FM-10).' },
 
   // ── Codex ──
@@ -469,7 +477,7 @@ export const FORLOEP: Tilfelle[] = [
   ] } },
   { id: 'C9', hendelser: [
     teKrever('b1', 5, paalegg('k0', 1, [varsel('v0', '32.2', henv('b1', 5))]), vederlagskrav('k1', [], [p('P1', 460, [])]), fristkrav('k2', [varsel('v2', '33.4', henv('b1', 5)), varsel('v3', '33.6.1', henv('b1', 5))], [frist('T1', 9, ['v3'])])),
-    bhSvarer('b2', 8, forholdssvar('s0', 'k0', 'avslaatt', forSent('v0')), vederlagssvar('s1', 'k1', post('P1', [], kr(300))), fristsvar('s2', 'k2', post('T1', [], dgr(5)))),
+    bhSvarer('b2', 8, forholdssvar('s0', 'k0', 'avslaatt', forholdetForSent), vederlagssvar('s1', 'k1', post('P1', [], kr(300))), fristsvar('s2', 'k2', post('T1', [], dgr(5)))),
     dokument('e1', 'TE', 12, 3, [varslet('TE', 'v4', { hjemmel: '32.2' })]),
     teKrever('b3', 12, paalegg('k02', 1, [varsel('v4', '32.2', henv('e1', 3))], { erstatter: 'k0' }), vederlagskrav('k12', [], [p('P1', 460, [])], { erstatter: 'k1' }), fristkrav('k22', [varsel('v2', '33.4', henv('b1', 5)), varsel('v3', '33.6.1', henv('b1', 5))], [frist('T1', 9, ['v3'])], { erstatter: 'k2' })),
     bhSvarer('b4', 14, vederlagssvar('s3', 'k12', post('P1', [], kr(360)))),
@@ -628,7 +636,7 @@ export const FORLOEP: Tilfelle[] = [
   ] },
   { id: 'N57', hendelser: [
     ...VARSLET_OG_SPURT, teKrever('b3', d(20, 3), KRAVET(14)),
-    bhSvarer('b4', d(25, 3), fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(0), F1)], dgr(14), { ikke_hindret: {} }))),
+    bhSvarer('b4', d(25, 3), ikkeHindret(fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(0), F1)], dgr(14))))),
     teGodtar('b5', d(26, 3), 's1', omDagene(gir('T1', dgr(14), dgr(0), '33.6.2'))),
   ], merknad: 'At det blir 8 dager hvis bare svaret om stein kom for sent, står i begrunnelsen.' },
   { id: 'N59', hendelser: [
@@ -888,7 +896,7 @@ export const FORLOEP: Tilfelle[] = [
   // Fremdriften ble heller ikke hindret. Det står foran begrensningen, og gir 0 dager også i leddene foran.
   { id: 'LD-8', hendelser: [
     ...VARSLET_OG_SPURT, teKrever('b3', d(20, 3), KRAVET(14)),
-    bhSvarer('b4', d(25, 3), fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(0), F1), kravetForSent(dgr(7))], dgr(14), { ikke_hindret: {} }))),
+    bhSvarer('b4', d(25, 3), ikkeHindret(fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(0), F1), kravetForSent(dgr(7))], dgr(14))))),
   ] },
   // Endringsordren gir 10 dager, og totalentreprenøren krever at det skal bli 15. Er alt de krever i tillegg tapt, står de 10 (EO-U73).
   { id: 'LD-9', hendelser: [
@@ -998,7 +1006,88 @@ export const FORLOEP: Tilfelle[] = [
     bhSvarer('b4', d(1, 4), vederlagssvar('s1', 'k1', post('P1', [forSent('v7')], paaForm('enhetspriser'), { krever_tilbud: {} }))),
     teGodtar('b5', d(3, 4), 's1', betinget(omKronene(gir('P1', justeres(), { venter_paa: 'tilbud' }, 'v7')))),
   ] },
+  // ── Forløpene som er lagt til med VS-U160, VS-U161 og VS-U163 til VS-U165 ──
+  // Tegning 1 hindrer fasaden og taket (11 dager), og tegning 2 trappene (4). Byggherren mener at det ikke er varslet om tegning 2.
+  { id: 'N68', hendelser: [VARSLET, VARSELET, FORHOLDET_GODKJENT,
+    teKrever('b3', d(20, 6), fristkrav('k1', [TEGNINGENE, varsel('v3', '33.6.1', henv('b3', d(20, 6)))], [frist('T1', 15, ['v3'])])),
+    bhSvarer('b4', d(25, 6), fristsvar('s1', 'k1', post('T1', [manglerEtter('33.4', dgr(11))], dgr(15)))),
+    teGodtar('b5', d(28, 6), 's1', omDagene(gir('T1', dgr(15), dgr(11), '33.4'))),
+  ] },
+  // Avslaget på justeringen, og et sent varsel om utgiftene. I c mener byggherren også at posten er regningsarbeid.
+  ...(['N69', 'N69c'] as const).map((id): Tilfelle => ({ id, hendelser: [
+    teKrever('b1', 10, vederlagskrav('k1', [varsel('v6', '34.1.3', henv('b1', 10), 'nedsatt produktivitet'), varsel('v7', '34.3.3', henv('b1', 10), 'betong')], [justert('P1', 100, ['v6', 'v7'], { saerskilt: 'produktivitet' })])),
+    bhSvarer('b2', 12, vederlagssvar('s1', 'k1', id === 'N69' ? post('P1', [forSent('v6')], paaForm('enhetspriser')) : post('P1', [forSent('v6')], paaForm('regningsarbeid'), { hvis_kravets_oppgjoersform: paaForm('enhetspriser') }))),
+    teGodtar('b3', 14, 's1', omKronene(gir('P1', justeres(), paaForm(id === 'N69' ? 'enhetspriser' : 'regningsarbeid', 'v6'), 'v6'))),
+  ] })),
+  // Fasaden og taket i én kravpost uten beløp. Taket ble varslet for sent. Byggherren skriver at fasaden står igjen, eller ingenting (b).
+  ...(['N70', 'N70b'] as const).map((id): Tilfelle => ({ id, hendelser: [
+    teKrever('b1', 5, svikt('k0', 1), vederlagskrav('k1', [varsel('v1', '34.1.2', henv('b1', 5)), varsel('v7', '34.3.3', henv('b1', 5), 'fasaden og taket')], [justert('P1', 100, ['v7'])])),
+    bhSvarer('b2', 9, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [id === 'N70' ? forSentEtter('34.1.2', { staar_igjen: 'Fasaden' }) : ikkeSkrevet('34.1.2')], paaForm('enhetspriser')))),
+    teGodtar('b3', 12, 's1', omKronene(gir('P1', justeres(), id === 'N70' ? { ...paaForm('enhetspriser'), staar_igjen: 'Fasaden' } : TAPT, '34.1.2'))),
+  ] })),
+  // Totalentreprenøren mener at de mottok forespørselen 14.3. Det står i begrunnelsen, og er ikke et felt. I d står forespørselen i en e-post, med datoen de oppgir.
+  { id: 'N71', hendelser: [VARSLET, VARSELET, SPOER, KREVER({ svarer_paa: [henv('b2', d(10, 3), 'f1')] })], merknad: 'Når den ble levert til prosjekthotellet, står på leveringen av brevet og ikke i hendelsen.' },
+  { id: 'N71d', hendelser: [VARSLET, VARSELET, dokument('e1', 'BH', d(15, 3), d(10, 3), [sa('BH', 'foresporsel', { spor: 'frist' })]), KREVER({ svarer_paa: [henv('e1', d(10, 3))] })] },
+  // Forespørselen om taket kommer etter kravet for fasaden. Et nytt krav for fasaden svarer ikke på den. Det gjør begrunnelsen 14.3.
+  { id: 'N72', hendelser: [VARSLET, VARSELET,
+    teKrever('b3', d(10, 3), fristkrav('k1', [TEGNINGENE, varsel('v3', '33.6.1', henv('b3', d(10, 3)))], [frist('T1', 5, ['v3'])])),
+    sier('b4', 'BH', d(12, 3), spoer('f1', 'dagene for taket')),
+    teKrever('b5', d(13, 3), fristkrav('k2', [TEGNINGENE, varsel('v4', '33.6.1', henv('b5', d(13, 3)))], [frist('T1', 7, ['v4'])], { erstatter: 'k1' })),
+    sier('b6', 'TE', d(14, 3), begrunnelsen('u6', henv('b4', d(12, 3), 'f1'))),
+  ] },
+  // Et nytt varsel etter svaret. Byggherren svarer på det for seg, svaret på kravet godtas, og det neste kravet viser til begge.
+  { id: 'N73', hendelser: [VARSLET, VARSELET, FORHOLDET_GODKJENT,
+    teKrever('b3', d(20, 3), fristkrav('k1', [TEGNINGENE, varsel('v3', '33.6.1', henv('b3', d(20, 3)))], [frist('T1', 5, ['v3'])])),
+    bhSvarer('b4', d(1, 4), fristsvar('s1', 'k1', post('T1', [], dgr(3)))),
+    sier('b5', 'TE', d(4, 5), { art: 'varsel', ...varsel('v2', '33.4', henv('b5', d(4, 5)), 'forsinkede tegninger for taket') }),
+    sier('b6', 'BH', d(5, 5), { id: 'u6', art: 'svar_paa_varsel', varsel: 'v2', mener: 'for_sent' }),
+    teGodtar('b7', d(6, 5), 's1', omDagene(gir('T1', dgr(5), dgr(3)))),
+    teKrever('b8', d(10, 5), fristkrav('k2', [TEGNINGENE, varsel('v2', '33.4', henv('b5', d(4, 5)), 'forsinkede tegninger for taket'), varsel('v4', '33.6.1', henv('b8', d(10, 5)))], [frist('T1', 11, ['v4'])], { erstatter: 'k1' })),
+  ] },
+  // Byggherren spurte i KOE-1. Totalentreprenøren krever dager i KOE-2 uten å si at de svarer, og byggherren viser til forespørselen.
+  { id: 'N74', hendelser: [VARSLET, VARSELET, FORHOLDET_GODKJENT, KREVER(),
+    bhSvarer('b4', d(1, 4), fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(0), elementISak('sak-1', 'a1', d(5, 3), 'g1', 'brev 1 i KOE-1'))], dgr(14)))),
+  ], andreSaker: { 'sak-1': [sier('a1', 'BH', d(5, 3), spoer('g1', 'dagene for tegningene'))] } },
+  // ── Funnene i den samlede kontrollen ──
+  // To forespørsler, og hver frist gjelder sin. Svaret viser til begge, som ett standpunkt med ett tall per frist (arbeidsvalg 1).
+  { id: 'K-1', hendelser: [VARSLET, VARSELET, SPOER, sier('b2b', 'BH', d(11, 3), spoer('f2', 'dagene for delfristen')),
+    teKrever('b3', d(20, 3), fristkrav('k1', [TEGNINGENE, varsel('v3', '33.6.1', henv('b3', d(20, 3)))], [frist('T1', 14, ['v3']), frist('T2', 7, ['v3'])])),
+    bhSvarer('b4', d(1, 4), fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(5), F1)], dgr(14)), post('T2', [svarForSent(dgr(2), spurtI('b2b', d(11, 3), 'f2'))], dgr(7)))),
+    teGodtar('b5', d(3, 4), 's1', betinget(omDagene(gir('T1', dgr(14), dgr(5), '33.6.2'), gir('T2', dgr(7), dgr(2), '33.6.2')))),
+  ] },
+  // Totalentreprenøren viser til e-posten i et kort brev etter kravet. Byggherren svarer da på varselet i svaret på kravet, og datoen kan ikke være senere enn kravet.
+  { id: 'K-2', hendelser: VIST_TIL_ETTERPAA },
+  { id: 'K-2-svaret', avvises: 'som et krav viser til', hendelser: [...VIST_TIL_ETTERPAA, sier('b6', 'BH', d(3, 4), { id: 'u6', art: 'svar_paa_varsel', varsel: 'v2', mener: 'for_sent' })] },
+  { id: 'K-2-datoen', avvises: 'er senere enn b3', hendelser: [...VIST_TIL_ETTERPAA, retter('b6', d(3, 4), 'v2', d(1, 3), d(21, 3))] },
+  { id: 'K-2-senere', avvises: 'er senere enn b3', hendelser: [VARSLET, KREVER_UTEN_VARSEL, dokument('e1', 'TE', d(2, 4), d(25, 3), [varslet('TE', 'v2', { hjemmel: '33.4' })]), viserTil('b5', d(2, 4), varsel('v2', '33.4', henv('e1', d(25, 3))))] },
+  // Det samme når kravposten byttes til et varsel som er sendt etter kravet (punkt 17).
+  { id: 'K-3', avvises: 'er senere enn b1', hendelser: [KREVER_SAMLET, dokument('e1', 'TE', 12, 8, [varslet('TE', 'v9', { hjemmel: '34.1.3', gjelder: 'betong' })]), bytter('b2', 12, ['P1'], 'v1', varsel('v9', '34.1.3', henv('e1', 8), 'betong'))] },
+  // Kravet trekkes før forespørselen. Dagene er da ikke krevd.
+  { id: 'K-4', hendelser: [VARSLET, VARSELET, KREVER(), teTrekker('b4', d(25, 3), 'k1', bortfalt('k1')), sier('b5', 'BH', d(28, 3), spoer('f1', 'dagene for fasaden'))] },
+  // Fremdriften ble ikke hindret. Byggherren svarer på det én gang for hele kravet, og det gir 0 for begge fristene.
+  { id: 'K-5', hendelser: [VARSLET, VARSELET, FORHOLDET_GODKJENT,
+    teKrever('b3', d(20, 3), fristkrav('k1', [TEGNINGENE, varsel('v3', '33.6.1', henv('b3', d(20, 3)))], [frist('T1', 14, ['v3']), frist('T2', 5, ['v3'])])),
+    bhSvarer('b4', d(1, 4), ikkeHindret(fristsvar('s1', 'k1', post('T1', [], dgr(14)), post('T2', [], dgr(5))))),
+    teGodtar('b5', d(3, 4), 's1', omDagene(gir('T1', dgr(14), dgr(0)), gir('T2', dgr(5), dgr(0)))),
+  ] },
+  // Pålegget ble varslet 2.10, og igjen 4.10. Byggherren mener at det siste kom for sent, men det første er nok. De har da ingen innsigelse (svar 80 A).
+  { id: 'K-6', hendelser: [...VARSLET_TO_GANGER, forholdssvarK6('godkjent')] },
+  // Mener de at ingen av varslene kom i tide, er det én innsigelse. Godtas den, er retten tapt.
+  { id: 'K-6-innsigelsen', hendelser: [...VARSLET_TO_GANGER, forholdssvarK6('godkjent', forholdetForSent), teGodtar('b4', 12, 's0', forholdetTapt())] },
+  // Rigg og drift er krevd med et beløp. Byggherren kan ikke svare med regningsarbeid og ord (OV-U89 punkt 17 og VS-U165).
+  { id: 'K-7', avvises: 'ikke et tall for rigg og drift', hendelser: [
+    teKrever('b1', 1, vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [rigg('P1', 100, [])])),
+    bhSvarer('b2', 3, vederlagssvar('s1', 'k1', post('P1', [forSentEtter('34.1.2', { staar_igjen: 'Rigg etter 1.10' })], paaForm('regningsarbeid')))),
+  ] },
+  // Byggherren svarer ikke på et varsel etter 34.1.2 når totalentreprenøren påberoper en endring (V5).
+  { id: 'K-8', avvises: 'for en endring', hendelser: [
+    tePaaberoper('b1', 1, paalegg('k0', 1, [varsel('v0', '32.2', henv('b1', 1))])), sier('b2', 'TE', 2, { art: 'varsel', ...varsel('v5', '34.1.2', henv('b2', 2)) }),
+    sier('b3', 'BH', 3, { id: 'u3', art: 'svar_paa_varsel', varsel: 'v5', mener: 'for_sent' }),
+  ] },
   // Avsluttet eller stengt: Verken et varsel eller en forespørsel tas imot.
   { id: 'D-13-varsel', avvises: 'avsluttet den', hendelser: [VARSLET, teTrekker('b1', d(2, 3), 'k0', avslutter()), sier('b2', 'TE', d(3, 3), { art: 'varsel', ...varsel('v2', '33.4', henv('b2', d(3, 3))) })] },
   { id: 'D-13-foresporsel', avvises: 'er stengt', hendelser: [VARSLET, VARSELET, sier('eo', 'BH', d(4, 3), { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }), sier('b2', 'BH', d(5, 3), spoer('f1'))] },
 ];
+/** Forløp i forloep.md som alt står over med et annet navn. */
+const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag']];
+for (const [id, som] of SAMME) FORLOEP.push({ ...FORLOEP.find((f) => f.id === som)!, id, merknad: `Det samme som ${som}.` });

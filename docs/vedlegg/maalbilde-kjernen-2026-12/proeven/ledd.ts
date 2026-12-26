@@ -14,8 +14,8 @@ export type Krevdpost = Vederlagspost | Fristpost;
 export type Postsvaret = Vederlagspostsvar | Fristpostsvar;
 /** Bestemmelsen et varsel er etter. */
 export type Hjemler = (varsel: ID) => Hjemmel | undefined;
-/** Svaret på hele kravet, med innsigelsene som gjelder hele. */
-export type OmKravet = { innsigelser?: Kravinnsigelse[] };
+/** Svaret på hele kravet, med innsigelsene og standpunktet til hindringen som gjelder hele. */
+export type OmKravet = { innsigelser?: Kravinnsigelse[]; ikke_hindret?: object };
 
 export const etter = (i: Innsigelse, hjemler: Hjemler): Hjemmel | undefined => i.hjemmel ?? hjemler(i.varsel);
 export const omFristen = (x: Postsvaret): x is Fristpostsvar => 'dager' in x.godkjenner;
@@ -27,7 +27,7 @@ export const gjelderPosten = (s: OmKravet, post: ID): Kravinnsigelse[] => (s.inn
 
 export function leddene(q: Krevdpost, x: Postsvaret, s: OmKravet, hjemler: Hjemler): Leddene {
   const etterDenne = (h: Hvis) => (x.innsigelser ?? []).filter((i) => etter(i, hjemler) === h);
-  const l = omFristen(x) ? dagene(x, etterDenne) : harBeloep(x) ? beloepene(x, etterDenne) : formene(q, x, etterDenne);
+  const l = omFristen(x) ? dagene(x, s, etterDenne) : harBeloep(x) ? beloepene(x, etterDenne) : formene(q, x, etterDenne);
   // Innsigelsene mot hele kravet står foran de andre, 33.4 før 33.6.2.
   for (const h of ['33.6.2', '33.4', '34.1.2'] as const)
     for (const i of gjelderPosten(s, q.id)) if (i.hjemmel === h) l.ledd.unshift({ hvis: h, gir: hvisDenFoererFram(q.id, i, detFoerste(l)) });
@@ -43,9 +43,9 @@ function hvisDenFoererFram(post: ID, i: Kravinnsigelse, neste: Gir): Gir {
 
 type EtterDenne = (h: Hvis) => Innsigelse[];
 
-function dagene(x: Fristpostsvar, etterDenne: EtterDenne): Leddene {
+function dagene(x: Fristpostsvar, s: OmKravet, etterDenne: EtterDenne): Leddene {
   return { ledd: [
-    ...(x.ikke_hindret ? [{ hvis: 'ikke_hindret' as const, gir: { dager: 0 } }] : []),
+    ...(s.ikke_hindret ? [{ hvis: 'ikke_hindret' as const, gir: { dager: 0 } }] : []),
     ...etterDenne('33.6.1').map((i) => ({ hvis: '33.6.1' as const, gir: i.godkjenner! })),
   ], ellers: x.godkjenner };
 }

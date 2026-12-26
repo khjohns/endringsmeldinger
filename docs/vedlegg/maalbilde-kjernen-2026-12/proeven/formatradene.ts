@@ -1,8 +1,8 @@
 /** Radene i tabeller.md på vedtaksgrenen (SU, RS og GP), som data i formatet. `utfallet` er kolonnen «Utfallet». */
 import type { Fristpost, Fristpostsvar, Hendelse, Henvisning, Svar, Utfall, Varsel, Vederlagspost, Vederlagspostsvar, Vederlagssvar } from './formatet.ts';
 import {
-  avslutter, begrunnelsen, betinget, bhSvarer, bortfalt, bytter, dgr, dokument, enhetspriser, forholdetTapt, forholdssvar, forSent, forSentEtter, frist, fristkrav, fristsvar, gir, hele, heleIgjen, henv,
-  gjelderIkke, ikkeBesvart, ikkeSkrevet, innlegg, kravetForSent, justeres, justert, kr, omDagene, omKronene, p, paaForm, paalegg, papirordre, post, regning, sa, sier, spoer, spurtI, svarForSent, svikt, teGodtar,
+  avslutter, begrunnelsen, betinget, bhSvarer, bortfalt, bytter, dgr, dokument, enhetspriser, forholdetForSent, forholdetTapt, forholdssvar, forSent, forSentEtter, frist, fristkrav, fristsvar, gir, hele, heleIgjen, henv,
+  gjelderIkke, ikkeBesvart, ikkeHindret, ikkeSkrevet, innlegg, kravetForSent, justeres, justert, kr, manglerEtter, omDagene, omKronene, p, paaForm, paalegg, papirordre, post, regning, sa, sier, spoer, spurtI, svarForSent, svikt, teGodtar,
   teKrever, tePaaberoper, teTrekker, varsel, varslet, vederlagskrav, vederlagssvar, viserTil, type M,
 } from './formatbyggere.ts';
 
@@ -37,7 +37,7 @@ const avslag = bhSvarer('b2', 5, fristsvar('s1', 'k1', post('T1', [], dgr(0))));
 const V0 = varsel('v0', '32.2', henv('b1', 1));
 const P = tePaaberoper('b1', 1, paalegg('k0', 1, [V0]));
 const forholdet = (id: string, dag: number, r: 'godkjent' | 'avslaatt' | 'frafalt', sent = false, krav = 'k0') =>
-  bhSvarer(`b-${id}`, dag, forholdssvar(id, krav, r, sent ? forSent('v0') : undefined));
+  bhSvarer(`b-${id}`, dag, forholdssvar(id, krav, r, sent ? forholdetForSent : undefined));
 const nyVersjon = (dag: number) => tePaaberoper('b-k02', dag, paalegg('k02', 1, [V0], { erstatter: 'k0' }));
 const nyPaaberopelse = (dag: number) => tePaaberoper('b-k02', dag, paalegg('k02', 1, [V0]));
 const ordre = sier('eo', 'BH', 20, { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' });
@@ -54,7 +54,7 @@ export const SU: Rad[] = [
   su('SU-06', 'sammenfall: 0', 'vederlag', K, svar('s1', 5, 100, 0), godtar(6, 's1', omKronene(gir('P1', kr(100), kr(0), '34.1.2')))),
   su('SU-07', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60)),
   su('SU-08', 'sammenfall: 60', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1', E60)),
-  su('SU-08a', 'sammenfall: 0', 'frist', F, bhSvarer('b2', 5, fristsvar('s1', 'k1', post('T1', [], dgr(100), { ikke_hindret: {} }))), godtar(6, 's1', omDagene(gir('T1', dgr(100), dgr(0))))),
+  su('SU-08a', 'sammenfall: 0', 'frist', F, bhSvarer('b2', 5, ikkeHindret(fristsvar('s1', 'k1', post('T1', [], dgr(100))))), godtar(6, 's1', omDagene(gir('T1', dgr(100), dgr(0))))),
   su('SU-09', 'sammenfall: 40', 'vederlag', teKrever('b1', 1, vederlagskrav('k1', [varsel('v1', '34.1.3', henv('b1', 1), 'fasaden')], [p('P1', 100, ['v1'], { saerskilt: 'produktivitet' })])), svar('s1', 5, 60, 40), godtar(6, 's1', omKronene(gir('P1', kr(100), kr(40), 'v1')))),
   su('SU-10', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1', E60), HELE),
   su('SU-11', 'ikke sammenfall', 'vederlag', K, svar('s1', 5, 60), godtar(6, 's1', E60), svar('s2', 7, 50)),
@@ -97,8 +97,11 @@ export const SU: Rad[] = [
   { id: 'SU-49', hendelser: [P], merknad: 'Den nye saken og henvisningene står i N48.' },
   { id: 'SU-50', hendelser: [P], merknad: 'Byggherren viser til forespørselen i den gamle saken i N49. I N49b har totalentreprenøren svart der.' },
   { id: 'SU-50a', hendelser: [P], merknad: 'Forespørselen i en åpen sak står i N53 og N53c.' },
-  { id: 'SU-50b', hendelser: [P], merknad: 'Raden følger VS-U149. Etter 76 D tas forespørselen imot (N53d).' },
+  { id: 'SU-50b', hendelser: [P], merknad: 'Forespørselen tas imot etter at dagene er krevd i saken (N72 og D-7), og i en annen (N53d).' },
   { id: 'SU-50c', hendelser: [P], merknad: 'Endringsordren på papir for en avsluttet sak står i N54.' },
+  { id: 'SU-50d', hendelser: [P], merknad: 'Forespørselen står i N71. Når den ble levert, står på leveringen av brevet.' },
+  { id: 'SU-50e', hendelser: [P], merknad: 'Kravet etter forespørselen vises i D-8, og i en annen sak i N74.' },
+  { id: 'SU-50f', hendelser: [P], merknad: 'Det nye varselet etter kravet står i D-3 og N73, og svaret på det i D-3-svaret.' },
   ...(['SU-51', 'SU-52', 'SU-53'] as const).map((id): Rad => ({ id, hendelser: [
     teKrever('b1', 1, paalegg('k0', 1, [V0]), vederlagskrav('k1', [], [p('P1', 100, [])])),
     bhSvarer('b2', 5, forholdssvar('s0', 'k0', id === 'SU-51' || id === 'SU-53' ? 'avslaatt' : 'godkjent'), hele(vederlagssvar('s1', 'k1', post('P1', [], kr(100))))),
@@ -151,6 +154,8 @@ const frad = (id: string, utfallet: string, varsler: M<Varsel>, poster: M<Fristp
 };
 /** Svaret i raden godkjenner hele kravet. */
 const helt = (r: Rad): Rad => ({ ...r, hendelser: r.hendelser.map((h) => (h.type === 'brev' && h.svar ? { ...h, svar: h.svar.map((s) => (s.spor === 'forhold' ? s : hele(s))) as M<Svar> } : h)) });
+/** Byggherren mener at fremdriften ikke ble hindret. */
+const uhindret = (r: Rad): Rad => ({ ...r, hendelser: r.hendelser.map((h) => (h.type === 'brev' && h.svar ? { ...h, svar: h.svar.map((s) => (s.spor === 'frist' ? ikkeHindret(s) : s)) as M<Svar> } : h)) });
 const medFoer = (h: Hendelse, r: Rad): Rad => ({ ...r, hendelser: [h, ...r.hendelser] });
 /** Forespørselen om stein er besvart med `tidligere` dager. Innsigelsen etter 33.6.1 gjelder et krav på `dager` (RS-14 og RS-15). */
 const senere = (id: string, utfallet: string, tidligere: number, dager: number, a: number): Rad => ({ id, utfallet, spor: 'frist', hendelser: [
@@ -201,17 +206,17 @@ export const RS: Rad[] = [
   { id: 'RS-25', hendelser: [], merknad: 'Utgått i tabellen.' },
   frad('RS-26', '0 + 5', [v2, v3], [frist('Overtakelse', 14, ['v3']), frist('Delfrist', 5, ['v3'])],
     post('Overtakelse', [forSentEtter('33.4', dgr(0)), kravetForSent(dgr(6))], dgr(14)), post('Delfrist', [gjelderIkke('33.4')], dgr(5))),
-  frad('RS-27', '0', [v2, v3], [frist('T1', 14, ['v3'])], post('T1', [kravetForSent(dgr(6))], dgr(14), { ikke_hindret: {} })),
+  uhindret(frad('RS-27', '0', [v2, v3], [frist('T1', 14, ['v3'])], post('T1', [kravetForSent(dgr(6))], dgr(14)))),
   vrad('RS-28', 'enhetspriser, begrenset av v6', [v6], [enhetspriser('P1', ['v6'])], post('P1', [forSent('v6')], paaForm('enhetspriser'))),
-  frad('RS-29', '0', [v2f, varsel('v3', '33.6.1', henv('b1', 4))], [frist('T1', 14, ['v3'])], post('T1', [forSentEtter('33.4', dgr(0)), svarForSent(dgr(0), spurtI('bf', 2, 'f1')), kravetForSent(dgr(6))], dgr(14), { ikke_hindret: {} })),
-  frad('RS-30', '0', [v2, v3], [frist('T1', 14, ['v3'])], post('T1', [], dgr(14), { ikke_hindret: {} })),
+  uhindret(frad('RS-29', '0', [v2f, varsel('v3', '33.6.1', henv('b1', 4))], [frist('T1', 14, ['v3'])], post('T1', [forSentEtter('33.4', dgr(0)), svarForSent(dgr(0), spurtI('bf', 2, 'f1')), kravetForSent(dgr(6))], dgr(14)))),
+  uhindret(frad('RS-30', '0', [v2, v3], [frist('T1', 14, ['v3'])], post('T1', [], dgr(14)))),
   medFoer(FRIST_I_EO, frad('RS-32', '0', [v2, v3], [frist('T1', 15, ['v3'], { bestrider: ['eo-p1'] })], post('T1', [forSentEtter('33.4', dgr(0))], dgr(12)))),
   frad('RS-33', '8', [v2f, varsel('v3', '33.6.1', henv('b1', 3))], [frist('T1', 14, ['v3'])],
     post('T1', [svarForSent(dgr(8), spurtI('bf', 2, 'f1'))], dgr(14))),
   frad('RS-34', '9', [v2f, varsel('v3', '33.6.1', henv('b1', 3))], [frist('T1', 14, ['v3'])],
     post('T1', [kravetForSent(dgr(9))], dgr(14))),
-  frad('RS-40', '0', [v2f, v3f], [frist('T1', 14, ['v3f'])],
-    post('T1', [svarForSent(dgr(0), spurtI('bf', 2, 'f1'))], dgr(14), { ikke_hindret: {} })),
+  uhindret(frad('RS-40', '0', [v2f, v3f], [frist('T1', 14, ['v3f'])],
+    post('T1', [svarForSent(dgr(0), spurtI('bf', 2, 'f1'))], dgr(14)))),
   medFoer(sier('eo', 'BH', 1, { id: 'o', art: 'endringsordre', omfatter: [], beskrivelse: 'x' }, { id: 'eo-p1', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'T1', dager: 5 }] }, { id: 'eo-p2', art: 'post', spor: 'frist', gjelder: [], frister: [{ navn: 'T1', dager: 7 }] }),
     helt(frad('RS-41', '14', [v2, v3], [frist('T1', 14, ['v3'], { bestrider: ['eo-p1', 'eo-p2'] })], post('T1', [], dgr(14))))),
   vrad('RS-42', 'enhetspriser, justert, begrenset av v6 og v7', [v6, v7], [justert('P1', 1100, ['v6', 'v7'], prod)], post('P1', [forSent('v6'), forSent('v7')], justeres())),
@@ -224,6 +229,20 @@ export const RS: Rad[] = [
     teKrever('b1', 5, fristkrav('k1', [v2f, varsel('v2c', '33.4', henv('b2v', 3)), varsel('v3', '33.6.1', henv('b1', 5))], [frist('T1', 14, ['v3'])])),
     bhSvarer('b2', 9, fristsvar('s1', 'k1', post('T1', [ikkeBesvart(dgr(0), spurtI('bf', 2, 'f1'))], dgr(14)))),
   ] },
+  frad('RS-47', '0', [v2f, v3f], [frist('T1', 11, ['v3f'])], post('T1', [manglerEtter('33.4', dgr(0)), svarForSent(dgr(6), spurtI('bf', 2, 'f1'))], dgr(11))),
+  vrad('RS-48', '50', [v5], [p('P1', 150, [])], post('P1', [forSentEtter('34.1.2', kr(50))], kr(150))),
+  vrad('RS-49', 'enhetspriser, står igjen: Fasaden', [v5, v7], [justert('P1', 100, ['v7'])], post('P1', [forSentEtter('34.1.2', { staar_igjen: 'Fasaden' })], paaForm('enhetspriser'))),
+  frad('RS-50', '11', [v2, v3], [frist('T1', 15, ['v3'])], post('T1', [manglerEtter('33.4', dgr(11))], dgr(15))),
+  vrad('RS-51', '40 + 0', [v5, v6, v6b], [p('P1', 120, ['v6'], prod), p('P2', 80, ['v6b'], prod)],
+    post('P1', [gjelderIkke('34.1.2'), forSent('v6')], kr(120), { begrenset: kr(40) }), post('P2', [forSentEtter('34.1.2', kr(0))], kr(80))),
+  medFoer(FRIST_I_EO, frad('RS-52', '13', [v2, v3], [frist('T1', 15, ['v3'], { bestrider: ['eo-p1'] })], post('T1', [kravetForSent(dgr(13))], dgr(15)))),
+  vrad('RS-53', 'regningsarbeid', [v7], [justert('P1', 100, ['v7'])], post('P1', [], paaForm('regningsarbeid'), { hvis_kravets_oppgjoersform: paaForm('enhetspriser') })),
+  vrad('RS-54', 'regningsarbeid, begrenset av v6', [v6, v7], [justert('P1', 100, ['v6', 'v7'], prod)], post('P1', [forSent('v6')], paaForm('regningsarbeid'), { hvis_kravets_oppgjoersform: paaForm('enhetspriser') })),
+  vrad('RS-55', 'enhetspriser, begrenset av v6', [v6, v7], [justert('P1', 100, ['v6', 'v7'], prod)], post('P1', [forSent('v6')], paaForm('enhetspriser'))),
+  vrad('RS-56', 'regningsarbeid, står igjen: Fasaden', [v5, v8], [regning('P1', ['v8'])], post('P1', [forSentEtter('34.1.2', { staar_igjen: 'Fasaden' })], paaForm('regningsarbeid'))),
+  vrad('RS-57', '120', [v6, v6b], [p('P1', 200, ['v6', 'v6b'], prod)], post('P1', [forSent('v6')], kr(200), { begrenset: kr(120) })),
+  frad('RS-58', '8', [v2f, v3f], [frist('T1', 14, ['v3f'])], post('T1', [ikkeBesvart(dgr(8), spurtI('bf', 2, 'f1'))], dgr(12))),
+  vrad('RS-59', '0', [v6, v6b], [p('P1', 200, ['v6', 'v6b'], prod)], post('P1', [], kr(0))),
   vrad('RS-45', 'enhetspriser', [v7], [justert('P1', 100, ['v7'])], post('P1', [forSent('v7')], paaForm('enhetspriser'))),
   vrad('RS-46', 'tapt', [v5, v6, v7], [justert('P1', 100, ['v6', 'v7'], prod)],
     post('P1', [ikkeSkrevet('34.1.2'), forSent('v6'), forSent('v7')], paaForm('enhetspriser'))),

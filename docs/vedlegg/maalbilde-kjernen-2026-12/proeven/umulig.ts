@@ -3,7 +3,7 @@
  * gir selv en feil hvis formen er lov. Kjør: tsc (ingen utskrift er riktig).
  */
 import type {
-  Brev, Dokument, Fristkrav, Fristpostsvar, Fristsvar, Fristutfall, Innsigelse, Kravinnsigelse, OmBeloepet, Ordrepost, Paaberopelse, Papirordre, Utfall, Utsagn,
+  Brev, Dokument, Forholdssvar, Fristkrav, Fristpostsvar, Fristsvar, Fristutfall, Innsigelse, InnsigelseMotForholdet, Kravinnsigelse, OmBeloepet, Ordrepost, Paaberopelse, Papirordre, Utfall, Utsagn,
   Vederlagskrav, Vederlagspost, Vederlagspostsvar, Vederlagssvar,
 } from './formatet.ts';
 
@@ -19,6 +19,16 @@ const godkjenning = { saksbehandler: 'a', lagt_fram: 'x', godkjenner: 'b', godkj
 const person = { navn: 'N', stilling: null };
 
 export const UMULIG = [
+  // @ts-expect-error 80 A: innsigelsen etter 32.2 gjelder ett varsel
+  { hjemmel: '32.2', varsel: 'v', mener: 'for_sent' } satisfies InnsigelseMotForholdet,
+  // @ts-expect-error 80 A: to innsigelser etter 32.2
+  { id: 's', gjelder: 'k', regelversjon: 1, spor: 'forhold', godkjenner: { resultat: 'godkjent' }, innsigelser: [{ hjemmel: '32.2', mener: 'for_sent' }, { hjemmel: '32.2', mener: 'mangler' }] } satisfies Forholdssvar,
+  // @ts-expect-error VS-U146 punkt 12: innsigelsen etter 32.2 som en merknad
+  { id: 's', gjelder: 'k', regelversjon: 1, spor: 'forhold', godkjenner: { resultat: 'godkjent' }, merknader: [{ varsel: 'v', mener: 'for_sent' }] } satisfies Forholdssvar,
+  // @ts-expect-error VS-U146 punkt 12: innsigelsen etter 33.6.1 som en merknad
+  { ...fristsvar, godkjenner: { dager: 14 }, merknader: [{ varsel: 'v', mener: 'for_sent' }] } satisfies Fristpostsvar,
+  // @ts-expect-error KA-U80: at fremdriften ikke ble hindret, for én av fristene
+  { ...fristsvar, godkjenner: { dager: 14 }, ikke_hindret: {} } satisfies Fristpostsvar,
   // @ts-expect-error 78 C: beløpet delt innenfor kravposten
   { ...kravpostsvar, godkjenner: { beloep: 14 }, deler: [{ krevd: 14, godkjenner: { beloep: 14 } }] } satisfies Vederlagspostsvar,
   // @ts-expect-error 78 C: dagene delt innenfor fristen

@@ -81,7 +81,7 @@ const FORLOEP: Record<string, () => void> = {
       paaberoper(1, 'paaleggFraByggherren'),
       te(2, { vederlaget: krever(post(1, 125, [])) }),
       bh(5, {
-        forholdet: { hvis: [{ innsigelse: { forSent: 'p32_2', mot: [v('p32_2', 1)] }, svar: 'avslaatt' }], ellers: 'godkjent' } as Tilfeller<Standpunkt>,
+        forholdet: { hvis: [{ innsigelse: { forSent: 'p32_2' }, svar: 'avslaatt' }], ellers: 'godkjent' } as Tilfeller<Standpunkt>,
         vederlaget: svar({}, kr(100)),
       }),
       te(6, { vederlaget: 'godtar' }),
@@ -261,6 +261,37 @@ const FORLOEP: Record<string, () => void> = {
     assert.deepEqual(godtatt('gjelderIkke'), [40, 0]);
     assert.deepEqual(godtatt(null), [0, 0]);
     avvises(krav, bh(4, { vederlaget: svar({ forSent: true }, kr(120, { hvisForSent: 'gjelderIkke' }), kr(80, { hvisForSent: 'gjelderIkke' })) }));
+  },
+  '17 to varsler om det samme pålegget (80 A)': () => {
+    // Påberopelsen 2.10 er det første varselet, og 4.10 varsler de igjen for å være sikre.
+    const [forste, andre] = [paaberoper(2, 'paaleggFraByggherren'), te(4, { varsler: [{ punkt: 'p32_2', gjelder: 0 }] })];
+    const saken = send(TOM_SAK, forste, andre, te(5, { forholdet: { paaberoper: { grunn: 'paaleggFraByggherren', dato: 2, varsler: [v('p32_2', forste.nr), v('p32_2', andre.nr)] } } }));
+    const svaret = (mot?: Varsel[]) => bh(10, { forholdet: { hvis: [{ innsigelse: { forSent: 'p32_2', ...(mot ? { mot } : {}) }, svar: 'avslaatt' }], ellers: 'godkjent' } as Tilfeller<Standpunkt> });
+    // Byggherren kan ikke si at bare det siste varselet kom for sent. Det første er nok, så de har ingen innsigelse.
+    avvises(saken, svaret([v('p32_2', andre.nr)]));
+    assert.equal(ut(send(saken, bh(10, { forholdet: ett('godkjent' as const) }))).forholdetAvklart, true);
+    assert.equal(ut(send(saken, svaret())).forholdetAvklart, false);
+    // Et forhold som ikke er en endring, trenger ikke varselet.
+    avvises(send(TOM_SAK, paaberoper(2)), svaret());
+    // Innsigelsen gjaldt alle varslene, så den kan også frafalles for det siste, når en ny versjon ikke viser til det.
+    const uten = te(11, { forholdet: { paaberoper: { grunn: 'paaleggFraByggherren', dato: 2, varsler: [v('p32_2', forste.nr)] } } });
+    const frafaller = bh(12, { omVarsler: [{ varsel: v('p32_2', andre.nr), innsigelse: false }] });
+    send(saken, svaret(), uten, frafaller);
+    avvises(send(saken, uten), frafaller);
+  },
+  '18 innsigelsen etter 34.3.3 når byggherren mener at det er regningsarbeid (OV-U115 punkt 23)': () => {
+    let k = 0;
+    const s = send(start(), te(3, (n) => ((k = n), { vederlaget: krever(post(1, 'justerteEnhetspriser', [v('p34_3_3', n)])) })));
+    const svaret = (hvisKravetsForm: Form | null) => bh(4, { vederlaget: svar({}, { ...form('regning', [], [v('p34_3_3', k)]), hvisKravetsForm } as Utfylt) });
+    avvises(s, svaret(null));
+    send(s, svaret('justerteEnhetspriser'));
+    send(s, svaret('enhetspriser'));
+  },
+  '19 kravet i en annen sak enn forespørselen (76 D punkt 4)': () => {
+    const gammel = send(start(), bh(5, { spoer: true }), te(10, { forholdet: 'trekker' }));
+    let k = 0;
+    const s = send(nySak(arven(gammel)), paaberoper(12), te(20, (n) => ((k = n), { fristen: krever(post(1, 14, paa(n))) })));
+    assert.deepEqual(opplysningene(s).map((f) => [f.annenSak, f.etter]), [[true, [{ nr: k, dato: 20, dager: [{ navn: 1, dager: 14 }], svarer: false }]]]);
   },
 };
 for (const [navn, kjoer] of Object.entries(FORLOEP)) {
