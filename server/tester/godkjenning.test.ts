@@ -383,6 +383,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       const lagt = await leggFram();
       const { brev } = await pakken(o.bh, lagt.sti);
       expect(brev.brevtekst.length).toBeGreaterThan(0);
+      // Underskriften og avsenderen er de godkjenneren sender brevet med.
+      const { brev: sendes } = await godkjenningen(lagt, { stilling: null });
+      expect(brev.brevhode!.avsender.navn).toBe(sendes.brevhode!.avsender.navn);
+      expect(brev.blankettramme!.underskrift.navn.map((n) => [n.etikett, n.navn])).toEqual(
+        sendes.blankettramme!.underskrift.navn.map((n) => [n.etikett, n.navn])
+      );
       await teSender(lagt.sakId, { type: 'trekk', spor: 'forhold' });
       for (const leser of [godkjenner, o.bh, raadgiver])
         expect(await pakken(leser, lagt.sti)).toMatchObject({

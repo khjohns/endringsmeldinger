@@ -57,6 +57,13 @@ export type Testsak = {
 const tilFramleggingen = (bh: Side): Promise<void> =>
   bh.getByRole('button', { name: 'Legg fram til godkjenning', exact: true }).waitFor({ timeout: 30_000 });
 
+/** Brevet på siden for godkjenningen er det samme som `lagtFram`, uten hensyn til mellomrom. */
+const erLagtFram = (hvem: string, naa: string, lagtFram: string) => {
+  if (naa === lagtFram) return;
+  const plass = [...naa].findIndex((t, i) => t !== lagtFram[i]);
+  throw new Error(`${hvem} ser et annet brev enn det som ble lagt fram, fra «${naa.slice(plass, plass + 80)}», ikke «${lagtFram.slice(plass, plass + 80)}»`);
+};
+
 /** Avslutter saken fra siden for forholdet og viser den for begge parter (VS-U146 punkt 20). */
 async function avslutter({ te, bh, saksrute, ut }: Nettleseren, knappen: string | RegExp): Promise<void> {
   const vent = { timeout: 30_000 };
@@ -875,8 +882,8 @@ export const TESTSAKER: Record<string, Testsak> = {
     steg: [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren ga pålegg om å flytte fundamentene.' },
       { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 300000 }] },
-      // 291 dager fra overtakelsen er 250 hverdager med 1 000 kr i dagmulkt.
-      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 291 }] },
+      // 302 dager fra overtakelsen er 250 hverdager med 1 000 kr i dagmulkt.
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 302 }] },
     ],
     async iNettleseren({ bh, godkjenner, saksrute, ut, leggFram, loggInn, send }) {
       const vent = { timeout: 30_000 };
@@ -889,7 +896,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       const tilBrevet = async (side: Side, spor: string) => {
         await side.goto(paaSporet(spor));
         await side.getByRole('link', { name: 'Til brevet' }).click(vent);
-        await side.getByRole('main').getByRole('article').waitFor(vent);
+        await side.getByRole('article').getByText('Til godkjenning · ikke sendt').waitFor(vent);
       };
       const fristsvaret = async (dager: string, kommentar?: string) => {
         await bh.goto(paaSporet('frist'));
@@ -927,7 +934,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilde(godkjenner, 'teksten-er-endret');
       await tilBrevet(kollega, 'frist');
       await overskrift(kollega, 'Endret i brevet');
-      if ((await arket(kollega)) !== fristbrevet) throw new Error('Kollegaen ser et annet brev enn det som ble lagt fram');
+      erLagtFram('Kollegaen', await arket(kollega), fristbrevet);
       await bilde(kollega, 'teksten-er-endret-kollega');
       await bh.goto(paaSporet('frist'));
       await staar(bh, /Teksten i brevet er derfor en annen nå/);
@@ -939,7 +946,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await godkjenner.getByRole('button', { name: 'Godkjenn og send til totalentreprenøren' }).click();
       await overskrift(godkjenner, 'Brevet kan ikke sendes slik det er');
       await staar(godkjenner, /Totalentreprenøren har trukket kravet om fristforlengelse/);
-      if ((await arket(godkjenner)) !== fristbrevet) throw new Error('Godkjenneren ser et annet brev enn det som ble lagt fram');
+      erLagtFram('Godkjenneren', await arket(godkjenner), fristbrevet);
       await bilde(godkjenner, 'kravet-er-trukket');
       await tilBrevet(iToTeam, 'frist');
       await staar(iToTeam, /Ta brevet tilbake, se over endringen/);
@@ -964,7 +971,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     steg: [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren ga pålegg om å flytte fundamentene.' },
       { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 300000 }] },
-      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 291 }] },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 302 }] },
     ],
     async iNettleseren({ te, bh, godkjenner, saksrute, ut, leggFram, loggInn, send }) {
       const vent = { timeout: 30_000 };
@@ -986,7 +993,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       const kollegaLeser = async () => {
         await kollega.goto(saksrute);
         await kollega.getByRole('link', { name: 'Til brevet' }).click(vent);
-        await kollega.getByRole('main').getByRole('article').waitFor(vent);
+        await kollega.getByRole('article').getByText('Til godkjenning · ikke sendt').waitFor(vent);
         return arket(kollega);
       };
       const lagtFram = await kollegaLeser();
@@ -1003,7 +1010,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await staar(godkjenner, /^Et annet brev er sendt i saken\. Dette brevet får derfor nummer \d+\. Teksten er den samme\.$/);
       await staar(godkjenner, 'Pålegget er i referat 12.');
       await bilde(godkjenner, 'brevet');
-      if ((await kollegaLeser()) !== lagtFram) throw new Error('Kollegaen ser et annet brev enn det som ble lagt fram');
+      erLagtFram('Kollegaen', await kollegaLeser(), lagtFram);
       await bilde(kollega, 'kollega');
 
       // Kortet hos saksbehandleren er lest før godkjenneren sender brevet.

@@ -14,7 +14,7 @@ import { maaGodkjennes } from '../kjerne/kommandoer/godkjenning.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '../kjerne/kommandoer/kommando.ts';
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
-import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
+import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../kjerne/kommandoer/skriving.ts';
 import type { Journalrad, Spor, Vedlegg } from '../kjerne/typer.ts';
 import { UgyldigBeloep } from '../kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
@@ -277,6 +277,38 @@ function lagSvaret(
   return { rad: utfall.rad };
 }
 
+/** Brevet saksbehandleren så da det ble lagt fram: med begge underskriverne, og godkjenneren som avsender. */
+async function brevetTilGodkjenneren(
+  foresp: Foresp,
+  g: Skrivegrunnlag,
+  kommando: Record<string, unknown>,
+  kontekst: BhKontekst,
+  sakId: string,
+  { godkjennerId, stilling }: Pick<LagretPakke, 'godkjennerId' | 'stilling'>,
+  { nyId, kjerne }: Avh
+): Promise<ForhaandsvistBrev> {
+  const navn = (await lesMuligeGodkjennere(foresp)).find((x) => x.id === godkjennerId)?.navn;
+  const godkjenner = navn || godkjennerId;
+  const { avsender } = g.brevhode;
+  const vist = forhaandsvis(
+    kommando,
+    {
+      ...kjernekontekst(g, kontekst, sakId, nyId, g.tidspunkt, g.sakskode),
+      brevhode: { ...g.brevhode, avsender: { ...avsender, navn: godkjenner } },
+      godkjenning: {
+        utarbeidetAv: { navn: avsender.navn, stilling },
+        godkjentAv: { navn: godkjenner, stilling: null },
+      },
+    },
+    g.journal,
+    kjerne,
+    g.vedlegg
+  );
+  const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser.at(-1)!) : null;
+  if (!brev) throw new Error('Kjernen lager ikke brevet den har godtatt.');
+  return brev;
+}
+
 /** Det saksbehandleren ser før svaret legges fram: fullmakten som kreves, og hvem som kan velges. */
 async function visGrunnlaget(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
   const { sakId, kropp } = f;
@@ -328,10 +360,10 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
   if (Array.isArray(kommentar)) return kommentar;
   const stilling = lesStilling(kropp.stilling);
   if (Array.isArray(stilling)) return stilling;
-  const brev = delKommandoen(kommando);
+  const { kommando: utenBrevet } = delKommandoen(kommando);
   const innholdet = (p: Pick<LagretPakke, 'brev' | 'godkjennerId' | 'kommentar' | 'stilling'>) =>
-    kommandosum({ b: p.brev, g: p.godkjennerId, k: p.kommentar, s: p.stilling });
-  const lagt = { brev, godkjennerId, kommentar: kommentar.tekst, stilling: stilling.tekst };
+    kommandosum({ b: p.brev.kommando, g: p.godkjennerId, k: p.kommentar, s: p.stilling });
+  const lagt = { godkjennerId, kommentar: kommentar.tekst, stilling: stilling.tekst };
   const svaret = (): Svar => lagret([201, { success: true, pakke_id: pakkeId }], utfallUsikkert);
   /** Svaret når pakken med ID-en er lagret, eller `null`. */
   const gjort = async () => {
@@ -339,7 +371,7 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
       lesPakke(foresp, sakId, pakkeId)
     );
     if (!fra) return null;
-    return innholdet(fra) === innholdet(lagt)
+    return innholdet(fra) === innholdet({ ...lagt, brev: { kommando: utenBrevet, vist: {} } })
       ? svaret()
       : feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for et annet svar.');
   };
@@ -372,7 +404,9 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
       async (foresp, g) => {
         const laget = lagSvaret(g, kommando, kontekst, sakId, avh);
         if ('avvist' in laget) return new Tilbakerulling(laget.avvist);
+        const vist = await brevetTilGodkjenneren(foresp, g, utenBrevet, kontekst, sakId, lagt, avh);
         await lagPakke(foresp, {
+          brev: { kommando: utenBrevet, vist },
           pakkeId,
           sakId,
           saksversjon: forventet,
