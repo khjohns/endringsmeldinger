@@ -48,15 +48,9 @@ export type Varsel = { id: ID; henvisning: Henvisning } & (
    * Det første svaret på forespørselen (V4), også når det står i et dokument. Det første brevet der totalentreprenøren krever
    * dager på varselet, har det alltid, også i en annen sak enn forespørselen (VS-U151). Løsningen setter det inn.
    */
-  | { hjemmel: '33.6.2'; svarer_paa: Minst1<BesvartForespoersel>; svarte: 'dager' | 'begrunnelse' }
+  | { hjemmel: '33.6.2'; svarer_paa: Minst1<Henvisning>; svarte: 'dager' | 'begrunnelse' }
   | { hjemmel: '32.2' | '33.6.1' | '34.1.2'; gjelder?: string }
 );
-
-/**
- * `mottatt` er dagen totalentreprenøren oppgir at de mottok forespørselen. Oppgir de den ikke, viser løsningen `dato`, og
- * sier at det er dagen den ble sendt (VS-U157, LV-U86).
- */
-export type BesvartForespoersel = Henvisning & { mottatt?: Dato };
 
 /**
  * Forespørselen som følger varselet fra en annen sak, også en åpen eller stengt (V4, VS-U151), med ID-ene derfra.
@@ -64,8 +58,6 @@ export type BesvartForespoersel = Henvisning & { mottatt?: Dato };
  */
 export interface ForespoerselOmDagene {
   henvisning: Henvisning;
-  /** Det totalentreprenøren har oppgitt i et av sine brev, og hvilket. */
-  mottatt?: { dato: Dato; oppgitt_i: Henvisning };
   /** Det første svaret på den. Mangler det, er forespørselen ikke besvart. */
   svar?: { id: ID; henvisning: Henvisning } & (
     /** Dagene i svaret for hver frist som bygger på varselet (VS-U154). De mangler når svaret står i et dokument. */
@@ -162,8 +154,6 @@ export type Fristkrav = Versjonshode & OmBestridelsen & {
   varsler: Minst1<Varsel>;
   poster: Minst1<Fristpost>;
   trekker?: Minst1<ID>;
-  /** Forespørslene kravet ikke er svaret på, med dagen totalentreprenøren oppgir at de mottok dem (VS-U157). Høyst én for hver. */
-  mottatte_forespoersler?: Minst1<HenvisningTilForespoersel & { mottatt: Dato }>;
 };
 export type Krav = Paaberopelse | Vederlagskrav | Fristkrav;
 

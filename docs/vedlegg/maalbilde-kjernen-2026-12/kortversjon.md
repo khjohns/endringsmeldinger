@@ -11,8 +11,6 @@
 | **3. Er [ordene](#ordene) riktige?** De lagres i hvert brev, og et sendt brev kan ikke endres | Ja |
 | **4. Skal totalentreprenøren kunne påberope force majeure fra den første ekte saken?** [Hele spørsmålet](spoersmaal-til-oppdragsgiver.md) | Ja |
 
-Spørsmål 75, om når forespørselen om dagene ble mottatt, er stilt for seg. Det stopper ikke arbeidet.
-
 ## Det som er vedtatt fra før
 
 **I dag må løsningen gjette. Etter endringen står det i brevet.** *Eksempel:* Totalentreprenøren varsler 10. oktober og sender kravet 20. oktober. I dag går løsningen ut fra at kravet bygger på det som ble sendt først. Etter endringen sier totalentreprenøren selv om det er varselet, kravet eller begge.
@@ -21,7 +19,7 @@ Spørsmål 75, om når forespørselen om dagene ble mottatt, er stilt for seg. D
 | --- | --- |
 | **Kravet** | Totalentreprenøren sier hvilke varsler hver kravpost og frist bygger på |
 | **Svaret** | Byggherren svarer på hvert varsel. En innsigelse gjelder bare når den står i det siste svaret |
-| **Dagene byggherren har bedt om** | Har de bedt om dem i et brev, kan de alltid si at svaret kom for sent. Begge ser hva som er sendt, og når |
+| **Dagene byggherren har bedt om** | Har de bedt om dem i et brev, kan de alltid si at svaret kom for sent. Begge ser når forespørselen ble sendt og levert |
 | **E-poster og møter** | Legges til med en fil. De endrer ikke utfallet før de sendes som brev |
 | **Godtakelsen** | Gjelder hele svaret på kravet, også innsigelsene. Brevet viser hva som var krevd, og hva som er godtatt |
 | **Fristen** | Endres når endringsordren er sendt. Er den på papir, må en annen person først godkjenne at den er lagt inn |

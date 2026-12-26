@@ -8,7 +8,7 @@
 - **Kjernen vokter ingen dager lenger (67 B og 71 B).** Løsningen hindrer aldri innsigelsene etter 33.6.1 og 33.6.2, men viser forespørselen og svaret. `svarte_dager`, `bygger_paa` og `krevd_foer` faller.
 - **Fem former bærer resten:** henvisningen, varselhenvisningen med egen ID (FM-20), `foerst_gitt` (FM-10), kravposten, og svaret på en post (FM-49). De er de samme for forholdet, vederlaget og fristen, og for begge parter.
 - **Svaret lagrer det byggherren oppgir, og ikke leddene.** Løsningen regner leddene ut av det i [`proeven/ledd.ts`](proeven/ledd.ts). Se «Leddene i svaret».
-- **Formatet er skrevet som typer** i [`proeven/formatet.ts`](proeven/formatet.ts). Alle de 96 forløpene og 140 radene i vedtakene er skrevet som data og typesjekket, med 59 forløp til for funnene fra Codex og leddene i svaret. Se «Prøvd som typer».
+- **Formatet er skrevet som typer** i [`proeven/formatet.ts`](proeven/formatet.ts). Alle de 96 forløpene og 140 radene i vedtakene er skrevet som data og typesjekket, med 58 forløp til for funnene fra Codex og leddene i svaret. Se «Prøvd som typer».
 - **Former som sier to ting samtidig, er typefeil.** Der typen ikke kan se feilen, avviser kontrollen den. Hver regel er prøvd med en feil.
 - **Hele krav, hele svar og hele godtakelser står.** `krav.erstatter`, `svar.gjelder`, `aksept.gjelder` og `trekk.gjelder` trenger ingen endring. Bare varslene, innsigelsene og tallene er per kravpost og frist.
 - **Basen kontrollerer ikke feltene.** `koe.hendelse.data` må bare være et JSON-objekt. Basen må endres bare når dokumentet får sin egen hendelsestype, og når avsenderen flyttes (FM-07).
@@ -50,13 +50,13 @@ Navnene i «Må bli» er forslag. De blir lagrede kontrakter og står samlet i �
 | FM-24 | Påberopelsen sier ikke hvilket varsel etter 32.2 den bygger på (`kjerne/spor/forhold/format.ts:103`) | mangler | `varsler` på påberopelsen, som på kravet. Er den selv varselet, står den der med sitt eget brev. Innsigelsen har da alltid en ID å vise til, også når totalentreprenøren viser til begge (P9) | P9, V1 | `Paaberopelse.varsler` | Nei. Uten den kan ikke påberopelsen i den første saken si at e-posten var varselet (N24) | `utledning/varslene.ts` |
 | FM-25 | Hvilke varsler kravet bygger på, regnes ut: det som ble sendt først (`kjerne/utledning/varslene.ts:85` `varseletFoerSvaret`) | faller | Feltene over sier det. Skjemaet kan foreslå | P9, CLAUDE.md om det kjernen leser (DM-06) | 13, `maaVelge` | Ikke aktuelt | Svaret, brevteksten og kontrollene |
 | FM-26 | Totalentreprenøren kan ikke si at dagene for en frist ble krevd i en e-post eller et tidligere krav, uten å legge til et krav med virkning | mangler | Varselhenvisningen etter 33.6.1 på fristen, med e-posten eller det tidligere kravet i henvisningen (N55, N56). Kravet kan vise til ett eller flere slike varsler. Ingen regel leser hva dagene bygde på | V3, VS-U154 | `Kravpost.varsler` | Nei. Totalentreprenøren kan da ikke si når dagene først ble krevd | Ny: innsigelsen etter 33.6.1 og brevteksten |
-| FM-27 | `krav.gjelder` er forespørselen etter 33.6.2 sendt fra løsningen (`kjerne/spor/frist/format.ts:136`) | endres | Faller som eget felt. Varselet etter 33.6.2 har `svarer_paa`: én eller flere henvisninger, til brev og dokumenter (C3), og `svarte`: `dager` eller `begrunnelse`. Hver forespørsel har ett svar. Totalentreprenøren kan oppgi når de mottok forespørselen, i `mottatt`. Er kravet ikke svaret på den, står det i `mottatte_forespoersler` på fristkravet, høyst én gang for hver forespørsel (N64). Det gjelder også når kravet viser til en tidligere begrunnelse uten datoen (CF-26). Oppgir de en ny dato i et senere brev, vises den siste. **Det første brevet der totalentreprenøren krever dager på varselet, er svaret på forespørselen, uansett hvilken sak det står i** (VS-U151). Løsningen setter det inn, og et senere krav kan ikke ta plassen (N53, CF-22, CF-24). Oppgir de den ikke, viser løsningen når forespørselen ble sendt, og sier at det er sendedatoen ([arbeidsvalg](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077280382)). Løsningen viser også datoen for et dokument, og at forespørselen står i et dokument (70 A). Innsigelsen etter V4 krever at byggherren ba om dagene i et brev | «V4 og V3», VS-U154, VS-U156, VS-U157, LV-U86 | Ikke i modellen | Nei, for den er en del av varselhenvisningen | `spor/frist/utledning.ts:108–123` |
+| FM-27 | `krav.gjelder` er forespørselen etter 33.6.2 sendt fra løsningen (`kjerne/spor/frist/format.ts:136`) | endres | Faller som eget felt. Varselet etter 33.6.2 har `svarer_paa`: én eller flere henvisninger, til brev og dokumenter (C3), og `svarte`: `dager` eller `begrunnelse`. Hver forespørsel har ett svar. **Det første brevet der totalentreprenøren krever dager på varselet, er svaret på forespørselen, uansett hvilken sak det står i** (VS-U151). Løsningen setter det inn, og et senere krav kan ikke ta plassen (N53, CF-22, CF-24). Totalentreprenøren oppgir ikke når de mottok en forespørsel sendt fra løsningen ([75 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752)). Løsningen viser når den ble sendt og levert, og ingen av delene er et felt her. Står forespørselen i et dokument, har henvisningen datoen parten har oppgitt, og løsningen viser at den står i et dokument (70 A). Innsigelsen etter V4 krever at byggherren ba om dagene i et brev | «V4 og V3», VS-U154, VS-U156, VS-U157, LV-U86 | Ikke i modellen | Nei, for den er en del av varselhenvisningen | `spor/frist/utledning.ts:108–123` |
 | FM-28 | Et varsel kan ikke byttes, og datoen kan ikke rettes | mangler | To utsagn i et kort brev. `bytte_av_varsel`: kravpostene, fristene eller påberopelsen, ID-en til varselet før, og én eller flere andre varsler etter. `retting_av_varseldato`: varselets ID, datoen før og datoen etter. Rettingen gjelder varselet i hele saken, og bare den (M5). Brevene som er sendt, beholder datoen. Den kan rettes også når bare et tidligere krav nevnte varselet | P11, MM-U65 og OV-U135 endret | 14, `Handling.viserTil`, `bytt`. Ett varsel kan byttes med to | Nei. To nye utsagn kan legges til uten å ødelegge eldre brev, men et nytt krav kan ikke gjøre den samme jobben: Da kan totalentreprenøren ikke lenger godta svaret som foreligger (P12). Datoen i en sak som er avsluttet eller stengt, kan ikke rettes i det hele tatt | Ny: hvilke innsigelser neste svar kan ha |
 | FM-29 | Utsagnet `retting` av datoen for et registrert varsel eller krav (:389) | faller | Erstattes av FM-28 for varselet, og av `retter` for dokumentet. Et registrert krav har ingen virkning å rette | P2, P11, MM-U59 punkt 13 og 18 endret | 14 | Ikke aktuelt | `utledning/rettingen.ts`, `kommandoer/rettingen.ts` |
 | FM-30 | Utsagnet `korrigering` av datoen for pålegget eller forholdet (:342) | står | Gir nøyaktig én av de to datoene. Avvises når påberopelsen er trukket (MM-U68), men ikke etter et godtatt avslag | P17, MM-U59 | Ikke i modellen | – | `utledning/dagene.ts`, visningen |
 | FM-31 | Utsagnet `kunnskapsdato` viser til saken sitt ene varsel etter 34.1.3 eller til kravet (:356) | endres | Feltet er ID-en til varselet etter 34.1.3, også når det er et dokument eller i en annen sak | P17, M1 | Ikke i modellen | Nei. Med to varsler treffer dagens form ikke, og da blir det to former | `spor/vederlag/utledning.ts:593` `kontrollerKunnskapsdatoene` |
 | FM-32 | `klar_over_utgiftene` på varselet (:313) og på den særskilte posten, bare i den første versjonen med posten (`kjerne/spor/vederlag/format.ts:88`) | endres | Hører til varselhenvisningen etter 34.1.3, også når kravet selv er varselet | P17, M1, VS-U86 punkt 12 | Ikke i modellen | Nei for et krav med to typer utgifter: Datoen sier ikke hvilke av dem den gjelder | `spor/vederlag/utledning.ts` `opplysningerOmKunnskapsdatoen` |
-| FM-76 | Forespørselen etter 33.6.2 står bare i saken den ble sendt i | mangler | `forespoersel_om_dagene` på varselet etter 33.4 fra en annen sak, også en åpen eller stengt: forespørselen med datoen den ble sendt, når totalentreprenøren oppgir at de mottok den og i hvilket brev, og svaret når det finnes, med henvisningen, om det var dager eller en begrunnelse, og `dager` for hver frist som bygger på varselet. Serveren henter det fra alle sakene når kravet sendes, for svaret kan stå i en annen sak enn forespørselen. Parten skriver det ikke | V4, P20, VS-U151, VS-U154. SU-50 og SU-50a, M5 | 28 og 29 | Nei for brevet: Det sier når byggherren spurte, og når og med hvor mange dager totalentreprenøren svarte. Reglene kan slå det opp | Ny: visningen og brevteksten. **Ingen regel** |
+| FM-76 | Forespørselen etter 33.6.2 står bare i saken den ble sendt i | mangler | `forespoersel_om_dagene` på varselet etter 33.4 fra en annen sak, også en åpen eller stengt: forespørselen med datoen den ble sendt, og svaret når det finnes, med henvisningen, om det var dager eller en begrunnelse, og `dager` for hver frist som bygger på varselet. Serveren henter det fra alle sakene når kravet sendes, for svaret kan stå i en annen sak enn forespørselen. Parten skriver det ikke | V4, P20, VS-U151, VS-U154. SU-50 og SU-50a, M5 | 28 og 29 | Nei for brevet: Det sier når byggherren spurte, og når og med hvor mange dager totalentreprenøren svarte. Reglene kan slå det opp | Ny: visningen og brevteksten. **Ingen regel** |
 | **Kravet** | | | | | | | |
 | FM-33 | `krav.id`, `spor`, `erstatter` (:126) | står | Hele kravet i sporet. Et nytt krav erstatter det forrige. `erstatter` mangler bare på den første påberopelsen i saken, for et trekk avslutter den (P20) | P12, KA-U88 | 8, `Spor.krav` | – | `utledning/kontroller.ts:80`, `utled.ts` |
 | FM-34 | Påberopelsen: kategorien, `endringsordre`, `paalegg_mottatt`, `klar_over_forholdet` (`kjerne/spor/forhold/format.ts:103`) | endres | `paalegg_mottatt` eller `klar_over_forholdet`, nøyaktig én, i alle kategorier unntatt endringsordre, som ikke har noen. Force majeure får en egen form uten underkategori når den bygges (#367). Den kan komme senere, når den avvises til da. I dag låser hovedkategorien `endring` valget til pålegget (`kjerne/spor/forhold/format.ts:40`) | P17, GR-U11, VS-U26 | `Paaberopelse.grunn`, `dato` | Nei. Ved en ny forskrift må datoen totalentreprenøren ble klar over forholdet, i dag stå som datoen for et pålegg (F78, kjørt) | `regler/forhold.ts`, `regler/vederlag.ts` |
@@ -147,7 +147,7 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 | --- | --- |
 | Forløpene i `forloep.md` og `forloep-codex.md` | 86 av 86 og 10 av 10 |
 | Radene SU, RS, GP og VF i `tabeller.md` | 140 av 140. Sju RS-rader, SU-39a og GP-31 er utgått og har ingen data |
-| Forløp for funnene fra Codex (CF-1 til CF-31), og for leddene i svaret (LD-1 til LD-10) | 44 og 15 forløp, 0 feil |
+| Forløp for funnene fra Codex (CF-1 til CF-31), og for leddene i svaret (LD-1 til LD-10) | 43 og 15 forløp, 0 feil |
 | Hver henvisning treffer riktig sak, hendelse og element, delene blir til sammen det krevde, og intet tall er bedre enn det neste | 0 feil. Radene og forløpene som ikke kan sendes, avvises |
 | Utfallet regnet rett av formatet, mot tabellene, og dagene de kan forsere for (VF) | 99 rader, 0 ulike |
 | `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 86 brev, 0 ulike. Utfallet etter godtakelsen sier det samme, også når byggherren krever et tilbud |
@@ -155,7 +155,7 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 | De samme tallene mot leddene som var skrevet for hånd før 74 A (`926c91e`), kjørt én gang | 236 av 242 svar er like. [De seks andre](#de-seks-svarene-som-ble-endret) er forklart |
 | Dagene i fristen og fullmakten, dag for dag, også på papir og for en avsluttet sak (EO-U77, EO-U78) | 19 dager, 0 ulike |
 | Hvilke innsigelser som er frafalt, regnet av ID-ene | 17 svar, 0 ulike |
-| En feil lagt inn for hver ny regel, i samme kjøring | 85 av 85 fanget |
+| En feil lagt inn for hver ny regel, i samme kjøring | 80 av 80 fanget |
 | En regel slått av i kontrollen av svaret, eller endret i utregningen av leddene, én om gangen | 27 av 27 og 16 av 16 fanget |
 | Former som sier to ting, eller mangler noe brevet må si ([`umulig.ts`](proeven/umulig.ts)) | 43 av 43 er typefeil |
 | Par som bare skiller seg i én opplysning | 9 av 9 har ulik form |
@@ -213,7 +213,7 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 | Det første kravet på dagene er svaret, også i en annen sak (VS-U151) | Brevet har varselet etter 33.6.2 med seg selv i henvisningen. **Løsningen setter det inn.** Har totalentreprenøren svart i et eldre dokument, kan et senere krav vise til det i stedet (CF-27) |
 | Bytter totalentreprenøren til varselet byggherren spurte om, krever de dagene på det for første gang | Brevet med byttet er svaret, og etterpå kan byggherren ikke spørre om det varselet (CF-24, CF-25) |
 | Innsigelsen etter 33.6.2 sier hvilken forespørsel den gjelder, også når kravet viser til et annet varsel (VS-U157) | `foresporsel` i innsigelsen viser alltid til forespørselen, aldri til svaret. Den kan stå i en annen sak (NY-6, N64, N53). `om_varsel` er varselet de spurte om |
-| Løsningen viser når totalentreprenøren mottok forespørselen, eller når den ble sendt | `mottatt`, oppgitt av totalentreprenøren når de svarer eller krever dagene (FM-27). **Valgfritt, og kan tas ut:** [Spørsmål 75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086787601) er ikke besvart. Ingen regel leser det |
+| Løsningen viser når forespørselen ble sendt, og når den ble levert til prosjekthotellet (75 A) | Ikke noe felt. Sendt står på brevet. Levert leses av kvitteringen for leveringen ([under](#når-forespørselen-ble-levert)) |
 | Den rammer dagene byggherren sier bygger på varselet de spurte om, og byggherren fordeler de krevde dagene (VS-U157, 74 A) | `krevd` i hver del, også når byggherren ikke godkjenner noen dager (FM-47, LD-5, CF-6) |
 | Forespørselen følger varselet til hver sak der det brukes (63 A) | `forespoersel_om_dagene` på varselet (FM-76) |
 | Løsningen viser når byggherren spurte, og når og med hvor mange dager totalentreprenøren svarte (67 B) | I samme sak leses det av brevene. Fra en annen sak står det i `forespoersel_om_dagene` |
@@ -225,6 +225,15 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 - **`foresporsel` i innsigelsen trengs, og er nå den eneste formen.** [Lista fra modelløkta](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8076353280) regnet med at den kunne falle. Det snudde med 71 B: Et krav som bare viser til et annet varsel, har ikke noe svar å vise til.
 - **Oppslagene i andre saker hører til serveren, ikke formatet.** En kopi i brevet ville vært riktig bare da brevet ble sendt.
 
+### Når forespørselen ble levert
+
+**Tidspunktet kan leses uten å lagres i brevet.** Lest i koden, ikke kjørt:
+
+- `koe.leveringskvittering` har en rad når referansen til brevet står i prosjekthotellet. Raden endres ikke. `lesOppdrag` i `server/lager.ts` leser den allerede som `levert`, og saken gir den til visningen.
+- Står forespørselen i en annen sak, har varselet ID-en til saken og brevet. `lesOppdrag` leser bare én sak, så **serveren må slå opp i den andre saken i tillegg**, med den samme tilgangskontrollen (steg 5).
+- Er brevet ikke levert ennå, er verdien tom, og da vises bare når det ble sendt.
+- Tidspunktet hører til visningen. Brevet og PDF-en er frosset, og viser når forespørselen ble sendt.
+
 ## Den nye saken om det samme forholdet
 
 Trekker totalentreprenøren påberopelsen, eller godtar de avslaget på forholdet, er saken avsluttet, og forholdet tas opp i en ny sak (59 B, OV-U151 og punkt 20 i VS-U146). **Alt under må være med før den første ekte saken,** for et sendt brev kan ikke få det senere.
@@ -233,7 +242,7 @@ Trekker totalentreprenøren påberopelsen, eller godtar de avslaget på forholde
 | --- | --- |
 | Hvilken sak det gjelder, og om den ble trukket eller avslaget godtatt, med datoen | `tar_opp` på påberopelsen, og en henvisningsrad i den gamle saken (FM-74) |
 | Varslene, med datoene de har | `sak` i henvisningen, og den samme ID-en (FM-20, FM-21) |
-| Forespørselen etter 33.6.2, med svaret eller datoen den ble mottatt | `forespoersel_om_dagene` på varselet etter 33.4, fra enhver annen sak (FM-76) |
+| Forespørselen etter 33.6.2, med svaret når det finnes | `forespoersel_om_dagene` på varselet etter 33.4, fra enhver annen sak (FM-76) |
 | Et standpunkt som ble gitt i den gamle saken | `foerst_gitt` med `sak` (FM-10) |
 | Hvilken kravpost eller frist det var | `tar_opp` på kravposten og fristen (FM-75) |
 | Krav og svar | Følger ikke med. De sendes på nytt |
@@ -305,7 +314,6 @@ De blir lagrede kontrakter. Navn som finnes fra før, er ikke med. Oppdragsgiver
 | `merknader` med `ikke_et_svar` | Det som sies uten følge | – | V8 og VS-U95 |
 | `kravet_tapt` | Byggherren mener at kravet er tapt, når posten ikke har et beløp | `ingenting` | «Ingenting» kan også være et avslag eller 0 |
 | `oppgjoersform_avslaatt` | Byggherren avslår formen uten å si en annen | – | OV-U115 punkt 5 |
-| `mottatt`, `mottatte_forespoersler` | Når totalentreprenøren oppgir at de mottok forespørselen | – | VS-U157 |
 | `svarte` med `dager` og `begrunnelse` | Hva det første svaret på forespørselen var | – | V4 |
 | `varsel_id`, `samme_som` | Varselet i et dokument, og det samme dokumentet i en annen sak | – | P8 |
 | `fra_sak` | Saken et annet forhold ble påberopt fra | – | GR-U40 punkt 9 |
@@ -407,12 +415,12 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 
 ## Valg som ikke følger av et vedtak
 
-Arbeidsvalg i denne runden. Nr. 2, 4, 6 og 7 er nå [svar fra oppdragsgiver](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) (V36, V34, V35 og V30 med V33).
+Arbeidsvalg i denne runden. Nr. 2, 4, 6 og 7 er nå [svar fra oppdragsgiver](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) (V36, V34, V35 og V30 med V33). V34 er endret av 75 A.
 
 1. **Avslår byggherren justeringen og har en innsigelse etter 34.1.3 eller 34.3.3, står avslaget foran** (FM-82). Det følger VS-U158 og V30.
 2. **Byggherren kan vise til en forespørsel i en annen sak, også når kravet ikke viser til varselet det gjaldt.** VS-U157 sier at innsigelsen aldri hindres, og V4 at forespørselen følger varselet «til hver sak der varselet brukes». Formatet tar imot begge lesningene. Er den videre lesningen feil, er det kontrollen før sending som endres.
 3. **Beskrivelsen av justeringen får ikke noe felt** ([S8](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073002137)). Byggherren kan forklare den i begrunnelsen.
-4. **Totalentreprenøren kan oppgi når de mottok en forespørsel, også i et krav som ikke svarer på den** (FM-27). VS-U157 gjelder nettopp det tilfellet.
+4. **Utgått.** Totalentreprenøren oppgir ikke når de mottok forespørselen ([75 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752)).
 5. **Et krav i et dokument har ikke noen varsel-ID,** bare et varsel. Brukes e-posten med kravet som varsel i to saker, er det to varsler.
 
 6. **Et brev som bytter til varselet byggherren spurte om, er svaret på forespørselen** når dagene ikke er krevd på det varselet før (CF-24). Vedtakene sier det bare om kravet. Det endrer ikke utfallet, bare hva løsningen viser som svar.
@@ -421,7 +429,6 @@ Arbeidsvalg i denne runden. Nr. 2, 4, 6 og 7 er nå [svar fra oppdragsgiver](htt
 
 ## Venter
 
-- **Spørsmål 75:** om totalentreprenøren skal oppgi når de mottok forespørselen, når den er sendt fra løsningen. Feltene `mottatt` og `mottatte_forespoersler` er valgfrie. Blir svaret nei, tas de ut for forespørsler i et brev, og ingenting annet endres.
 - **Vedtaks-PR-en for 74 A og V30–V38** endrer VS-U146 punkt 15 og raden RS-46. Formatet følger svarene alt.
 
 ## Ikke lest eller ikke kontrollert

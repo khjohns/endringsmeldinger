@@ -272,21 +272,11 @@ function avslutter(foer: Hendelse[], u: Extract<Utsagn, { art: 'aksept' | 'trekk
   const s = brevene(foer).flatMap((b) => b.svar ?? []).find((x) => x.id === u.gjelder);
   return s?.spor === 'forhold' && s.godkjenner.resultat === 'avslaatt';
 }
-/** Når totalentreprenøren sist oppga at de mottok forespørselen `id`, og i hvilket brev. */
-function mottattI(brevet: Brev[], id: ID): { dato: string; brev: ID } | null {
-  for (const b of [...brevet].reverse()) {
-    const sagt = [...varslerI(b).flatMap((v) => (v.hjemmel === '33.6.2' ? v.svarer_paa : [])), ...(b.krav ?? []).flatMap((k) => (k.spor === 'frist' ? k.mottatte_forespoersler ?? [] : []))];
-    const m = sagt.find((x) => x.element === id && x.mottatt);
-    if (m) return { dato: m.mottatt!, brev: b.id };
-  }
-  return null;
-}
 /** Forespørselen om varselet i de andre sakene og det første svaret på den, slik serveren skal hente dem. `brevet` er i rekkefølge. */
 function forespoerselenI(saker: Hendelse[][], brevet: Brev[], varsel: ID): string | null {
   for (const b of brevet) for (const u of b.utsagn ?? []) {
     if (u.art !== 'foresporsel' || u.varsel.id !== varsel) continue;
-    const m = mottattI(brevet, u.id);
-    const spurt = [u.id, b.id, b.dato, m ? [m.dato, m.brev] : null];
+    const spurt = [u.id, b.id, b.dato];
     const svar = detFoersteSvaret(brevet, u.id);
     if (!svar) return JSON.stringify(spurt);
     const { v, b: c } = svar;
@@ -302,7 +292,7 @@ function detFoersteSvaret(brevet: Brev[], id: ID): { v: Svarvarsel; b: Brev } | 
   const svar = brevet.flatMap((b) => varslerI(b).flatMap((v) => (v.hjemmel === '33.6.2' && v.svarer_paa.some((s) => s.element === id) ? [{ v, b }] : [])));
   return svar.sort((x, y) => x.v.henvisning.dato.localeCompare(y.v.henvisning.dato))[0] ?? null;
 }
-const forespoerselSomTekst = (f: ForespoerselOmDagene) => JSON.stringify([f.henvisning.element, f.henvisning.hendelse, f.henvisning.dato, f.mottatt ? [f.mottatt.dato, f.mottatt.oppgitt_i.hendelse] : null,
+const forespoerselSomTekst = (f: ForespoerselOmDagene) => JSON.stringify([f.henvisning.element, f.henvisning.hendelse, f.henvisning.dato,
   ...(f.svar ? [f.svar.id, f.svar.henvisning.hendelse, f.svar.henvisning.dato, f.svar.svarte, (f.svar.dager ?? []).map((y) => [y.post, y.dager])] : [])]);
 
 /** Det brevene sier om varslene: forespørslene, svarene på dem, og kravene som bygger på hvert varsel. */
@@ -325,7 +315,7 @@ const sisteUtgave = (hh: Hendelse[], h: FulltDokument): FulltDokument => hh.filt
 const varslede = (h: FulltDokument) => h.innhold.flatMap((i) => (i.art === 'varsel' ? [i] : []));
 /** Det i varselet som ikke kan endres når datoen rettes (P8, P11 og M1). */
 const hvaDetGjelder = (v: Varsel): string => ('gjelder' in v ? v.gjelder ?? '' : '');
-const innholdet = (v: Varsel) => JSON.stringify([v.hjemmel, v.henvisning.hendelse, hvaDetGjelder(v), v.hjemmel === '34.1.3' ? [v.utgifter, v.klar_over_utgiftene ?? ''] : '', v.hjemmel === '33.6.2' ? [v.svarte, v.svarer_paa.map((s) => [s.element, s.mottatt])] : '']);
+const innholdet = (v: Varsel) => JSON.stringify([v.hjemmel, v.henvisning.hendelse, hvaDetGjelder(v), v.hjemmel === '34.1.3' ? [v.utgifter, v.klar_over_utgiftene ?? ''] : '', v.hjemmel === '33.6.2' ? [v.svarte, v.svarer_paa.map((s) => s.element)] : '']);
 
 function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>, rekke: ID[] = []): string[] {
   const ut: string[] = [];
@@ -358,7 +348,6 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     nei(v.henvisning.dato <= h.dato, `varselet ${v.id} er senere enn ${h.id}`);
     if (v.hjemmel === '33.6.2') for (const s of v.svarer_paa) {
       stedet(s, h);
-      if (s.mottatt) nei(s.dato <= s.mottatt && s.mottatt <= h.dato, `${v.id}: forespørselen er mottatt før den ble sendt, eller etter ${h.id}`);
       // Et senere krav er ikke et nytt svar (V4). Det første kan fortsatt stå i noe eldre enn det totalentreprenøren viste til.
       if (s.element) nei(omVarslene(tom(h)).svart.every((x) => x.paa !== s.element || x.varsel === v.id || v.henvisning.dato < x.dato), `${s.element} har to svar`);
     }
@@ -371,7 +360,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
       const f = v.forespoersel_om_dagene;
       const skal = forespoerselenI(Object.values(andre), tom(h).filter((b) => !hh.includes(b)), v.id);
       nei((f ? forespoerselSomTekst(f) : null) === skal, `${v.id} i ${h.id} har ikke forespørselen fra den andre saken: ${skal}`);
-      for (const x of [f?.henvisning, f?.mottatt?.oppgitt_i, f?.svar?.henvisning]) if (x) stedet(x, h);
+      for (const x of [f?.henvisning, f?.svar?.henvisning]) if (x) stedet(x, h);
     } else if (!v.henvisning.sak) nei(!('forespoersel_om_dagene' in v), `${v.id} har en forespørsel uten en annen sak`);
     // Varselet i et dokument har ID-en fra dokumentet (P8).
     const saken = v.henvisning.sak ? andre[v.henvisning.sak.id] ?? [] : [...sett.values()];
@@ -462,14 +451,6 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     // V2 og V3 trengs for alle krav om fristforlengelse, også når kravet svarer på en forespørsel.
     for (const x of k.poster) for (const hjemmel of ['33.4', '33.6.1'])
       nei(k.varsler.some((v) => v.hjemmel === hjemmel && x.varsler.includes(v.id)), `${k.id}: ${x.id} har ikke noe varsel etter ${hjemmel}`);
-    for (const f of k.mottatte_forespoersler ?? []) {
-      stedet(f, h);
-      nei(f.dato <= f.mottatt && f.mottatt <= h.dato, `${k.id}: forespørselen er mottatt før den ble sendt, eller etter ${h.id}`);
-      // Svarer kravet nå, står datoen i svaret. Viser det til et tidligere svar uten datoen, kan den oppgis her.
-      nei(!k.varsler.some((v) => v.hjemmel === '33.6.2' && v.svarer_paa.some((s) => s.element === f.element && (s.mottatt || v.henvisning.hendelse === h.id))), `${k.id} sier to steder når ${f.element} ble mottatt`);
-    }
-    const mottatte = (k.mottatte_forespoersler ?? []).map((f) => f.element);
-    nei(new Set(mottatte).size === mottatte.length, `${k.id} oppgir to ganger når en forespørsel ble mottatt`);
   };
   const godtattFoer = new Set<ID>();
   let avsluttet: { id: ID; ved: 'trekk' | 'godtatt_avslag' } | null = null;
@@ -844,8 +825,6 @@ const FEILENE: [string, string, unknown, string][] = [
   ['N62', '3.svar.0.poster.0.innsigelser.0.varsel', 'v2', 'viser ikke til forespørselen'],
   ['CF-5', '3.utsagn.1.mener', 'for_sent', 'viser ikke til forespørselen'],
   ['CF-5', '3.utsagn.0.foresporsel.element', 'v1', 'er ikke en forespørsel'],
-  ['CF-5', '2.utsagn.0.svarer_paa.0.mottatt', d(2), 'mottatt før den ble sendt'],
-  ['N64', '3.krav.0.mottatte_forespoersler.0.mottatt', d(9, 3), 'mottatt før den ble sendt'],
   ['F35', '4.krav.0.varsler.1.id', 'v9', 'har to svar'],
   ['F70', '3.krav.0.varsler.1.svarte', 'dager', 'er to varsler'],
   ['N53', '0.krav.1.varsler.1', undefined, 'har det første svaret på f1'],
@@ -854,10 +833,7 @@ const FEILENE: [string, string, unknown, string][] = [
   ['CF-22', '0.krav.1.varsler.0.forespoersel_om_dagene.svar', undefined, 'har ikke forespørselen'],
   ['CF-24', '4.utsagn.0.til.1', undefined, 'har det første svaret på f1'],
   ['CF-27', '4.krav.0.varsler.1.henvisning', { hendelse: 'b4', dato: d(16) }, 'har to svar'],
-  ['N62', '2.krav.0.mottatte_forespoersler', [{ hendelse: 'b2', dato: d(10, 3), element: 'f1', mottatt: d(11, 3) }], 'to steder når f1'],
-  ['N64', '3.krav.0.mottatte_forespoersler.1', { hendelse: 'b3', dato: d(10, 3), element: 'f1', mottatt: d(12, 3) }, 'oppgir to ganger'],
   ['CF-4', '0.krav.1.varsler.0.forespoersel_om_dagene.svar', undefined, 'har ikke forespørselen'],
-  ['CF-4', '0.krav.1.varsler.0.forespoersel_om_dagene.mottatt', undefined, 'har ikke forespørselen'],
   // Varselet, dokumentet og to saker
   ['N1', '0.innhold.0.varsel_id', 'v9', 'har en annen ID i e1'],
   ['N1', '0.innhold.0.hjemmel', '34.1.3', 'etter en annen bestemmelse'],

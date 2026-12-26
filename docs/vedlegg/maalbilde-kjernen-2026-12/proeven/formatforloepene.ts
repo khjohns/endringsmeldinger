@@ -697,14 +697,6 @@ export const FORLOEP: Tilfelle[] = [
     ...BYTTET.slice(0, 3), bytter('b4', 12, ['T1'], 'v2', varsel('v1', '33.4', henv('b1', 1), 'stein')),
     sier('b5', 'BH', 16, { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', henv('b1', 1), 'stein') }),
   ] },
-  // Begrunnelsen sier ikke når forespørselen ble mottatt. Kravet viser til begrunnelsen og oppgir datoen.
-  { id: 'CF-26', hendelser: [
-    sier('b1', 'TE', 1, { art: 'varsel', ...varsel('v1', '33.4', henv('b1', 1), 'stein') }),
-    sier('b2', 'BH', 3, { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', henv('b1', 1), 'stein') }),
-    sier('b3', 'TE', 6, { art: 'varsel', ...begrunnelsen('v2', henv('b3', 6), henv('b2', 3, 'f1')) }),
-    teKrever('b4', 20, fristkrav('k1', [varsel('v1', '33.4', henv('b1', 1), 'stein'), begrunnelsen('v2', henv('b3', 6), henv('b2', 3, 'f1')), varsel('v3', '33.6.1', henv('b4', 20))], [frist('T1', 9, ['v1', 'v2', 'v3'])],
-      { mottatte_forespoersler: [{ ...spurtI('b2', 3, 'f1'), mottatt: d(5) }] })),
-  ] },
   // Totalentreprenøren svarte på e-post 8.10, og opplyser om det først i det andre kravet. Da er e-posten det første svaret.
   { id: 'CF-27', hendelser: [
     sier('b1', 'TE', 1, { art: 'varsel', ...varsel('v1', '33.4', henv('b1', 1), 'stein') }),
@@ -774,9 +766,7 @@ export const FORLOEP: Tilfelle[] = [
     sier('b1', 'TE', d(1, 3), { art: 'varsel', ...varsel('v1', '33.4', henv('b1', d(1, 3)), 'stein') }),
     sier('b2', 'TE', d(3, 3), { art: 'varsel', ...varsel('v2', '33.4', henv('b2', d(3, 3)), 'stein') }),
     sier('b3', 'BH', d(10, 3), { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', henv('b1', d(1, 3)), 'stein') }),
-    // Kravet svarer ikke på forespørselen. Totalentreprenøren oppgir likevel når de mottok den.
-    teKrever('b4', d(1, 5), fristkrav('k1', [varsel('v2', '33.4', henv('b2', d(3, 3)), 'stein'), varsel('v3', '33.6.1', henv('b4', d(1, 5)))], [frist('T1', 14, ['v2', 'v3'])],
-      { mottatte_forespoersler: [{ ...spurtI('b3', d(10, 3), 'f1'), mottatt: d(11, 3) }] })),
+    teKrever('b4', d(1, 5), fristkrav('k1', [varsel('v2', '33.4', henv('b2', d(3, 3)), 'stein'), varsel('v3', '33.6.1', henv('b4', d(1, 5)))], [frist('T1', 14, ['v2', 'v3'])])),
     bhSvarer('b5', d(5, 5), fristsvar('s1', 'k1', postIDeler('T1', [ikkeBesvart(spurtI('b3', d(10, 3), 'f1'), 'v1')], [del(['v1', 'v3'], 14, dgr(14))]))),
     teGodtar('b6', d(8, 5), 's1', omDagene(gir('T1', dgr(14), dgr(0), 'f1'))),
   ] },
@@ -829,11 +819,11 @@ export const FORLOEP: Tilfelle[] = [
     bhSvarer('b4', 10, vederlagssvar('s1', 'k1', post('P1', [forSent('v1', gittI(henv('b2', 3)))], kr(120), { begrenset: kr(50) }), post('P2', [], kr(80)))),
     bhSvarer('b5', 15, vederlagssvar('s2', 'k1', post('P1', [forSent('v1', gittI(henv('b2', 3)))], kr(120), { begrenset: kr(50) }), post('P2', [forSent('v1')], kr(80), { begrenset: kr(30) }))),
   ] },
-  // Forespørselen er sendt 5.3 og mottatt 7.3. Svaret står i KOE-2, og varselet brukes så i KOE-3.
+  // Forespørselen er sendt 5.3. Svaret står i KOE-2, og varselet brukes så i KOE-3.
   { id: 'CF-4', sak: 'sak-3', hendelser: [
     teKrever('c1', d(1, 4), svikt('k0', d(20, 3)), fristkrav('k1', [
       medForespoersel('v1', iSak('sak-1', 'a1', d(1, 3), 'brev 1 i KOE-1'), 'stein', {
-        henvisning: elementISak('sak-1', 'a2', d(5, 3), 'f1', 'brev 2 i KOE-1'), mottatt: { dato: d(7, 3), oppgitt_i: iSak('sak-2', 'n1', d(9, 3), 'brev 1 i KOE-2') },
+        henvisning: elementISak('sak-1', 'a2', d(5, 3), 'f1', 'brev 2 i KOE-1'),
         svar: { id: 'v3', henvisning: iSak('sak-2', 'n1', d(9, 3), 'brev 1 i KOE-2'), svarte: 'dager', dager: [{ post: 'Tb', dager: 4 }] },
       }), varsel('v2', '33.6.1', henv('c1', d(1, 4))),
     ], [frist('T1', 6, ['v1', 'v2'])])),
@@ -845,15 +835,15 @@ export const FORLOEP: Tilfelle[] = [
     'sak-2': [
       teKrever('n1', d(9, 3), svikt('kn', d(8, 3)), fristkrav('kb', [
         medForespoersel('v1', iSak('sak-1', 'a1', d(1, 3), 'brev 1 i KOE-1'), 'stein', { henvisning: elementISak('sak-1', 'a2', d(5, 3), 'f1', 'brev 2 i KOE-1') }),
-        svarPaaForespoersel('v3', henv('n1', d(9, 3)), { ...elementISak('sak-1', 'a2', d(5, 3), 'f1', 'brev 2 i KOE-1'), mottatt: d(7, 3) }), varsel('v4', '33.6.1', henv('n1', d(9, 3))),
+        svarPaaForespoersel('v3', henv('n1', d(9, 3)), elementISak('sak-1', 'a2', d(5, 3), 'f1', 'brev 2 i KOE-1')), varsel('v4', '33.6.1', henv('n1', d(9, 3))),
       ], [frist('Tb', 4, ['v1', 'v3', 'v4'])])),
     ],
-  }, merknad: 'Forespørselen i KOE-2 er kopiert før svaret fantes. Datoen den ble mottatt, står da bare i svaret.' },
+  }, merknad: 'Forespørselen i KOE-2 er kopiert før svaret fantes.' },
   // Byggherren svarer bare på begrunnelsen: Den kom for sent, og den er ikke et svar.
   { id: 'CF-5', hendelser: [
     sier('b1', 'TE', 1, { art: 'varsel', ...varsel('v1', '33.4', henv('b1', 1), 'stein') }),
     sier('b2', 'BH', 3, { id: 'f1', art: 'foresporsel', varsel: varsel('v1', '33.4', henv('b1', 1), 'stein') }),
-    sier('b3', 'TE', 20, { art: 'varsel', ...begrunnelsen('v2', henv('b3', 20), { ...henv('b2', 3, 'f1'), mottatt: d(4) }) }),
+    sier('b3', 'TE', 20, { art: 'varsel', ...begrunnelsen('v2', henv('b3', 20), henv('b2', 3, 'f1')) }),
     sier('b4', 'BH', 21, { id: 'u4', art: 'svar_paa_varsel', foresporsel: spurtI('b2', 3, 'f1'), om_varsel: 'v1', mener: 'for_sent' }, { id: 'u5', art: 'svar_paa_varsel', varsel: 'v2', mener: 'ikke_et_svar' }),
   ] },
   // Byggherren godkjenner ingen dager, og mener at 6 eller 14 av de 14 bygger på varselet de spurte om.

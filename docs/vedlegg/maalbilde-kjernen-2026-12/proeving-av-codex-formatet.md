@@ -10,6 +10,8 @@
 
 ## Når forespørselen er mottatt
 
+**Endret 26.12 av [75 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752):** Totalentreprenøren oppgir ikke datoen for en forespørsel sendt fra løsningen. `mottatt` og CF-26 er tatt ut, også i utfallene under. [Slik vises det nå](formatet.md#når-forespørselen-ble-levert).
+
 **Avgjort som [arbeidsvalg](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077280382):** Totalentreprenøren kan oppgi når de mottok forespørselen, når de svarer på den eller krever dagene. Ellers viser løsningen når den ble sendt, og sier at det er sendedatoen. VS-U157 krever at datoen vises, og LV-U86 sier at løsningen ikke avgjør når et brev er kommet fram. Feltet er `mottatt`.
 
 ## 1. Svaret med flere innsigelser
