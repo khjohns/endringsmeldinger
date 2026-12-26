@@ -39989,6 +39989,34 @@ tekst = '''
 Kari får beskjed om at en kollega må legge det fram. Er alle hos byggherren i to team, kan ingen svare før noen endrer teamene i Catenda.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "GFK-U49"
+dato = 2026-12-26
+hvem = "oppdragsgiver"
+kilde = ["#3557", "#818"]
+klasse = "vedtak"
+sporsmal = '''
+Oppdragsgiver spurte 26.12, ordrett: «Hva betyr når kravet er endret? Feks om forholdet i mellom tiden er godkjent, så endrer ikke kravet seg, men svaret er da i prinsippet ikke subsidiært av at forholdet godkjennes, sim burde endre svaret - dvs at saksbehandler får tatt det til vurdering på nytt, eller godkjenner gjøres oppmerksom på dette. Sistnevnte kanskje best - samtidig med varsel til saksbehandler- da også BH må ofte svare uten ugrunnet opphold». Orkestratoren la fram teksten i vedtaket og spurte, ordrett: «Skal jeg føre denne teksten som vedtak og la økta på #3557 bygge etter den?» Alt står i [8102091329](https://github.com/khjohns/endringsmeldinger/issues/3557#issuecomment-8102091329).'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 26.12, ordrett: «Ja, før vedtaket og la økta bygge etter det» ([8102091329](https://github.com/khjohns/endringsmeldinger/issues/3557#issuecomment-8102091329)).'''
+forhold = [
+  { art = "endrer", vedtak = "gfk-u40" },
+]
+folge = '''
+Endrer i GFK-U40 setningen om at et brev som venter, går tilbake til saksbehandleren når et brev som sendes, endrer teksten i det. Resten av GFK-U40 står. Bygges i #3557.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+tekst = '''
+Sender byggherren et annet brev som endrer forutsetningen for et svar som venter, for eksempel fordi forholdet nå er godkjent, blir svaret hos godkjenneren. Godkjenneren ser hva som er endret i brevet, og godkjenner det slik det nå er, eller returnerer det. Fullmakten regnes på nytt. Saksbehandleren får beskjed, og byggherrens team kan ta svaret tilbake så lenge det ikke er sendt. Har totalentreprenøren endret eller trukket kravet svaret gjelder, går svaret tilbake til saksbehandleren, som før.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Nei"
+tekst = '''
+Brevet går tilbake til saksbehandleren, som legger det fram på nytt (GFK-U40).'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Kontrakt, API og saksopprettelse"
 etter = '''

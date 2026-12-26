@@ -523,6 +523,8 @@ export type Gjentatt = { skriv: 'gjentatt'; rad: Kvittertrad };
  * den siste raden, hver med basens klokke for sin skriving, og kvitteres under en ID avledet av
  * kommandoens og saken (`henvisningensKommandoId`).
  *
+ * Med `godkjenning` er `forventet` versjonen svaret ble lagt fram på, og saken kan ha kommet lenger.
+ *
  * Avviser basen brevet fordi tidspunktet er eldre enn 30 sekunder (51419),
  * prøves skrivingen én gang til med et nytt tidspunkt (#599). Avvises også den,
  * kastes basens feil.
@@ -655,7 +657,10 @@ async function lesSkrivegrunnlag(
   // Målet før versjonen, så klienten hører om det som hindrer (#763 punkt 1).
   const maal = await lesLeveringsmaal(foresp, sakId);
   const versjon = journal.at(-1)?.versjon ?? 0;
-  if (versjon !== forventet) throw new Versjonskonflikt(forventet, versjon);
+  // Et svar som er lagt fram, sendes også når saken har fått nye hendelser. Kravet, fullmakten og teksten
+  // prøves for seg (GFK-U7, GFK-U43, GFK-U49).
+  if (pakkeId === undefined ? versjon !== forventet : versjon < forventet)
+    throw new Versjonskonflikt(forventet, versjon);
   for (const b of berorte) {
     const v = journaler.get(b.sakId)!.at(-1)?.versjon ?? 0;
     if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);
