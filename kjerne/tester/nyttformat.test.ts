@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import type { Journalrad } from '../typer.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -58,6 +59,12 @@ function medEndret(
   endre((rad.data[liste] as Data[])[0]!, rad);
   return ny;
 }
+/** Det gjeldende svaret på forholdet. Mangler det, feiler testen med en assertion. */
+const svaretPaaForholdet = (u: Utledning) => {
+  const { gjeldendeSvar } = u.spor.forhold;
+  expect(gjeldendeSvar, 'Forutsetning: forholdet har et gjeldende svar').not.toBeNull();
+  return gjeldendeSvar!;
+};
 const grunnene = (journal: Journalrad[]) =>
   utledJournal(journal, KJERNE).begrensninger.map((b) => b.grunn);
 
@@ -85,7 +92,7 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
       const { s } = besvart('godkjent', false);
       const u = utledJournal(iNyttFormat(s.journal, mener), KJERNE);
       expect(u.begrensninger).toEqual([]);
-      expect(u.spor.forhold.gjeldendeSvar!.standpunkter[0]).toMatchObject({
+      expect(svaretPaaForholdet(u).standpunkter[0]).toMatchObject({
         art: 'rettidighet',
         hjemmel: '32.2',
         gjelder: u.spor.forhold.gjeldendeKrav!.id,
@@ -98,7 +105,7 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
 
   it('uten innsigelsen kom varselet i tide, og godkjenningen avklarer forholdet', () => {
     const u = utledJournal(besvart('godkjent').journal, KJERNE);
-    const [rettidigheten] = u.spor.forhold.gjeldendeSvar!.standpunkter;
+    const [rettidigheten] = svaretPaaForholdet(u).standpunkter;
     expect(rettidigheten).toMatchObject({ art: 'rettidighet', iTide: true });
     expect(rettidigheten).not.toHaveProperty('mener');
     expect(u.forholdAvklart).toBe(true);
@@ -130,7 +137,7 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
 
   it('gjelder forholdet ikke en endring, sier svaret ikke noe om varselet', () => {
     const u = utledJournal(besvart('godkjent', null, SVIKT).journal, KJERNE);
-    expect(u.spor.forhold.gjeldendeSvar!.standpunkter.map((p) => p.art)).toEqual(['forhold']);
+    expect(svaretPaaForholdet(u).standpunkter.map((p) => p.art)).toEqual(['forhold']);
     expect(u.forholdAvklart).toBe(true);
   });
 });
@@ -170,7 +177,7 @@ describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9
   ])('den nye versjonen viser til %s', (_navn, endre, sendt) => {
     const u = utledJournal(medEndret(toVersjoner(), 'krav', endre), KJERNE);
     expect(u.begrensninger).toEqual([]);
-    expect(u.varsleneVedSvaret[u.spor.forhold.gjeldendeSvar!.id]).toMatchObject([
+    expect(u.varsleneVedSvaret[svaretPaaForholdet(u).id]).toMatchObject([
       { hjemmel: '32.2', sendt },
     ]);
   });
@@ -186,7 +193,7 @@ describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9
     });
     const u = utledJournal(journal, KJERNE);
     expect(u.begrensninger).toEqual([]);
-    const [rettidigheten] = u.spor.forhold.gjeldendeSvar!.standpunkter;
+    const [rettidigheten] = svaretPaaForholdet(u).standpunkter;
     expect(rettidigheten).toMatchObject({ gjelder: u.spor.forhold.krav[0]!.id });
   });
 });
@@ -197,7 +204,7 @@ describe('kjernen skriver videre i en sak lest i det nye formatet', () => {
     const godta = () => ({
       type: 'aksept',
       spor: 'forhold',
-      svar: s.u().spor.forhold.gjeldendeSvar!.id,
+      svar: svaretPaaForholdet(s.u()).id,
       regelversjon: KJERNE.regler.versjon,
     });
     s.journal.splice(0, s.journal.length, ...journal);
@@ -209,13 +216,15 @@ describe('kjernen skriver videre i en sak lest i det nye formatet', () => {
 });
 
 describe('en ugyldig form avvises, og den samme formen uten feilen leses', () => {
-  const godkjent = besvart('godkjent').journal;
-  const medInnsigelsen = besvart('godkjent', false).journal;
-  const frafalt = besvart('paalegg_frafalt').journal;
-  const svikt = besvart('godkjent', null, SVIKT).journal;
+  const godkjent = () => besvart('godkjent').journal;
+  const medInnsigelsen = () => besvart('godkjent', false).journal;
+  const frafalt = () => besvart('paalegg_frafalt').journal;
+  const svikt = () => besvart('godkjent', null, SVIKT).journal;
   const innsigelsen = { hjemmel: '32.2', mener: 'for_sent' };
 
-  it.each<[string, Journalrad[], 'krav' | 'svar', (e: Data, rad: Journalrad) => void, RegExp]>([
+  it.each<
+    [string, () => Journalrad[], 'krav' | 'svar', (e: Data, rad: Journalrad) => void, RegExp]
+  >([
     [
       'uten det byggherren godkjenner og uten standpunkter',
       godkjent,
@@ -343,7 +352,8 @@ describe('en ugyldig form avvises, og den samme formen uten feilen leses', () =>
       (k) => ((k.varsler as Data[])[0]!.id = k.id),
       /samme ID/,
     ],
-  ])('%s', (_navn, journal, liste, endre, grunn) => {
+  ])('%s', (_navn, bygg, liste, endre, grunn) => {
+    const journal = bygg();
     expect(grunnene(journal)).toEqual([]);
     expect(grunnene(medEndret(journal, liste, endre)).join('; ')).toMatch(grunn);
   });
