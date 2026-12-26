@@ -41,7 +41,7 @@ BEGIN
     IF @handling = N'godkjent' AND NOT EXISTS (
          SELECT 1 FROM koe.hendelse
           WHERE event_id = @event_id AND sak_id = @sak_id AND prosjekt_id = @prosjekt
-            AND aktor_id = @aktor AND versjon = @saksversjon + 1
+            AND aktor_id = @aktor AND versjon > @saksversjon
             AND transaksjon = CURRENT_TRANSACTION_ID())
       THROW 51422, N'Godkjenningen har ikke sendt svaret som ble lagt fram', 1;
   END

@@ -19,7 +19,8 @@ const pakke = (nr: number, p: Partial<Sakspakke> = {}): Sakspakke => ({
   handling: null,
   venter_paa_deg: false,
   kan_trekkes: true,
-  saken_er_endret: false,
+  kravendring: null,
+  brev: null,
   kommando: FORHOLDET,
   ...p,
 });

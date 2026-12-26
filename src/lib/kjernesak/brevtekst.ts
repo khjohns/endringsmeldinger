@@ -89,6 +89,22 @@ export const brevfeltene = (
   ...(brev.blankettramme === undefined ? {} : { blankettramme: brev.blankettramme }),
 });
 
+/** Brevet slik det ble vist, av feltene det ble sendt med (`brevfeltene`). */
+export const brevAvFeltene = (felt: ForhaandsvistBrev): BrevMedTekst => ({
+  avsnitt: felt.brevtekst.map((laast, i) => {
+    const ledetekst = felt.ledetekster?.[i];
+    return { ...felt.inndeling[i]!, laast, ...(ledetekst == null ? {} : { ledetekst }) };
+  }),
+  brevnummer: null,
+  brevtittel: felt.brevtittel,
+  brevhode: felt.brevhode,
+  merking: felt.merking,
+  deresRef: felt.deres_ref,
+  rammetekst: felt.rammetekst,
+  blankettramme: felt.blankettramme,
+  inndeling: felt.inndeling,
+});
+
 /**
  * Sakens kode og kontraktsforkortelsen, lest fra serveren før forhåndsvisningen. Teksten
  * omtaler saken med koden og et tidligere brev med merkingen (S3 i #1497, LV-U44). Med fristtabellen for prosjektet (KA-U79, `KONTRAKTSFRISTRUTER` i `server/kontraktsfrister.ts`),
