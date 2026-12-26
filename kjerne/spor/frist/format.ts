@@ -159,7 +159,7 @@ export const STANDPUNKT_I_FRISTEN: Record<
       hjemmel: { const: '33.6.1' },
       i_tide: { type: 'boolean' },
       maatte_forstaa: liste(
-        objekt({ frist: ID, dager: { type: 'integer', minimum: 0 } }, ['frist'])
+        objekt({ frist: ID, dager: { type: 'integer', minimum: 0 } }, ['frist', 'dager'])
       ),
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
@@ -191,10 +191,13 @@ export const UTREGNINGSSKJEMA_I_FRISTEN: Skjema = objekt(
           subsidiaert_godkjent_dager: DAGER_I_SVARET,
           // KA-U78, OV-U32: dagene i hvert lag. `kontrollerUtregningenIFristen` kontrollerer dem.
           lag: liste(
-            objekt({ lag: { type: 'integer', minimum: 1 }, dager: DAGER_I_SVARET }, ['lag'])
+            objekt({ lag: { type: 'integer', minimum: 1 }, dager: DAGER_I_SVARET }, [
+              'lag',
+              'dager',
+            ])
           ),
         },
-        ['gjelder', 'lag']
+        ['gjelder', 'resultat', 'godkjent_dager', 'lag']
       )
     ),
   },
@@ -246,14 +249,9 @@ export const betegnelsen = (f: { nummer?: string | null; navn: string }): string
 export const utregningIFristen = (utregning: Record<string, unknown>): Fristutregning =>
   utregning as unknown as Fristutregning;
 
-/**
- * Dagene byggherren godkjente for hver frist i svaret, per lag fra det første, og `null` i et lag
- * uten tall (VS-U88 punkt 11).
- */
-export const dageneILagene = (utregning: Record<string, unknown>): Map<string, (number | null)[]> =>
-  new Map(
-    utregningIFristen(utregning).frister.map((f) => [f.gjelder, f.lag.map((l) => l.dager ?? null)])
-  );
+/** Dagene byggherren godkjente for hver frist i svaret, per lag fra det første. */
+export const dageneILagene = (utregning: Record<string, unknown>): Map<string, number[]> =>
+  new Map(utregningIFristen(utregning).frister.map((f) => [f.gjelder, f.lag.map((l) => l.dager)]));
 
 /**
  * Svaret godkjenner dager for en frist i et av lagene (HF-U23 punkt 1). Svaret på varselet etter
@@ -261,23 +259,21 @@ export const dageneILagene = (utregning: Record<string, unknown>): Map<string, (
  */
 export const godkjennerDagerIEtLag = (utregning: Record<string, unknown>): boolean =>
   'frister' in utregning &&
-  [...dageneILagene(utregning).values()].some((lagene) => lagene.some((d) => d !== null && d > 0));
+  [...dageneILagene(utregning).values()].some((lagene) => lagene.some((d) => d > 0));
 
 /**
  * Det svaret prinsipalt sier om en frist i kravet. `avslaatt` er at kravet om fristen er avslått,
- * også når varselet kom for sent (EO-U73 ledd 1), og `dager` er `null` når dagene er ukjent.
+ * også når varselet kom for sent (EO-U73 ledd 1).
  */
-export type Dagsvaret = Omit<Postfrist, 'dager'> & { dager: number | null; avslaatt: boolean };
+export type Dagsvaret = Postfrist & { avslaatt: boolean };
 
 /** Dagsvarene i svaret på kravversjonen, i kravets rekkefølge. Tomt uten en utregning. */
 export function dagsvarene(krav: Krav, { utregning }: Pick<Svar, 'utregning'>): Dagsvaret[] {
   if (!('frister' in utregning)) return [];
-  const lagene = dageneILagene(utregning);
-  return innholdIFristen(krav).frister.map((f) => ({
-    ...f,
-    dager: lagene.get(f.id)?.[0] ?? null,
-    avslaatt: radenFor(utregning, f.id, 'svaret').resultat === 'avslaatt',
-  }));
+  return innholdIFristen(krav).frister.map((f) => {
+    const { resultat, godkjent_dager: dager } = radenFor(utregning, f.id, 'svaret');
+    return { ...f, dager, avslaatt: resultat === 'avslaatt' };
+  });
 }
 
 type Data = Record<string, unknown>;
@@ -306,7 +302,7 @@ function standpunktIFristen(e: Data, utregning: Data, sti: string): Standpunkt |
         throw new Uforstaatt(
           `${sti}: dagene i standpunktet etter § 33.6.1 stemmer ikke med rettidigheten`
         );
-      const maatteForstaa = e.maatte_forstaa as { frist: string; dager?: number }[] | undefined;
+      const maatteForstaa = e.maatte_forstaa as { frist: string; dager: number }[] | undefined;
       return {
         id,
         art: 'spesifisering',
@@ -376,10 +372,6 @@ function kontrollerStandpunkteneIFristen(ut: Standpunkt[], utregning: Data, sti:
       throw new Uforstaatt(
         `${sti}: utregningen for fristen ${r.gjelder} har bare halvparten av det subsidiære standpunktet`
       );
-    if ('resultat' in r !== 'godkjent_dager' in r)
-      throw new Uforstaatt(
-        `${sti}: utregningen for fristen ${r.gjelder} har bare halvparten av det prinsipale standpunktet`
-      );
   }
   const spesifisering = ut.find((s) => s.art === 'spesifisering');
   const maatteForstaa =
@@ -394,8 +386,7 @@ function kontrollerStandpunkteneIFristen(ut: Standpunkt[], utregning: Data, sti:
  * KA-U78, OV-U32: dagene innsigelsen i laget `lag` gir fristen `d`, med lagene i `virkninger`: 0
  * for preklusjon etter § 33.4 eller § 33.6.2 og for at fremdriften ikke ble hindret, dagene
  * byggherren måtte forstå for spesifiseringen, og de vurderte dagene i laget uten innsigelse. Et
- * lag uten standpunkt gir 0. `undefined` er laget for § 33.6.1 uten tall: svaret oppgir ikke dagene
- * byggherren måtte forstå (VS-U88 punkt 11).
+ * lag uten standpunkt gir 0.
  * Utregningen regner dagene i lagene med den (`regnUtFristen`), og lesingen kontrollerer dem.
  */
 export function dagerILaget(
@@ -403,11 +394,11 @@ export function dagerILaget(
   virkninger: readonly Standpunktsvirkning[],
   d: Extract<Standpunkt, { art: 'dager' }>,
   lag: number
-): number | undefined {
+): number {
   const iLaget = new Set(virkninger.flatMap((v) => (v.virkning === lag ? [v.standpunkt] : [])));
   if (!iLaget.size) return 0;
   const s = standpunkter.find((x) => iLaget.has(x.id) && erInnsigelseIFristen(x));
-  if (s?.art === 'spesifisering') return s.maatteForstaa?.find((m) => m.frist === d.gjelder)?.dager;
+  if (s?.art === 'spesifisering') return s.maatteForstaa!.find((m) => m.frist === d.gjelder)!.dager;
   return s ? 0 : d.vurdert;
 }
 

@@ -202,15 +202,6 @@ describe('rapportsiden (BF-53)', () => {
     ]);
   });
 
-  it('dager byggherren ikke har oppgitt, vises som ukjent og ikke som avslått eller 0 (VS-U88 punkt 11)', () => {
-    const uten = structuredClone(rapport);
-    const koe = uten.koene.find((k) => k.frist.svar)!;
-    koe.frist.svar!.frister[0]!.prinsipalt = { resultat: null, dager: null };
-    const v = rapportvisning(uten);
-    const rad = v.grupper.flatMap((g) => g.rader).find((r) => r.sakId === koe.sak_id)!;
-    expect(v.celle(rad, 'svarFrist', 'alle')[0]!.tekst).toBe('Dager ikke oppgitt');
-  });
-
   it.each([
     ['poster', { uten_beloep: 1 }, '1 post uten beløp'],
     ['fradrag', { fradrag_uten_beloep: 1 }, '1 fradrag uten beløp er ikke trukket fra'],

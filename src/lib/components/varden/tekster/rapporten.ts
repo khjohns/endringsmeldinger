@@ -169,7 +169,6 @@ export const RAPPORTEN = haerdet({
   bareVarslet: 'Varslet',
   trukket: 'Trukket',
   beloepMangler: 'Uten beløp',
-  dagerMangler: 'Dager ikke oppgitt',
   ingen: 'Ingen',
   avslag: 'Avslag',
   kravposterUtenBeloep: (n: number) => antall(n, 'kravpost uten beløp', 'kravposter uten beløp'),

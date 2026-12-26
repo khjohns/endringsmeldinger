@@ -128,10 +128,10 @@ function fristlaget(lag: Fristlaget | null | undefined): Svarcellene {
   if (!lag) return INTET_SVAR;
   const { resultat, dager } = lag;
   return {
-    resultat: resultat === null ? UKJENT : RESULTAT[resultat],
+    resultat: RESULTAT[resultat],
     kroner: null,
     dager,
-    ukjent: dager === null ? 'Antall dager er ikke oppgitt' : null,
+    ukjent: null,
   };
 }
 
@@ -231,11 +231,7 @@ function fristradene(koe: Koerad): Kravraden[] {
       },
       svar: fristlaget(svar.get(id)?.prinsipalt),
       subsidiaert: fristlaget(svar.get(id)?.subsidiaert),
-      enigheter: enige.map(({ dager, avslaatt }) => ({
-        kroner: null,
-        dager,
-        ukjent: dager === null && !avslaatt ? UKJENT : null,
-      })),
+      enigheter: enige.map(({ dager }) => ({ kroner: null, dager, ukjent: null })),
       om_enigheten: [
         ...enige.flatMap((e) => omAvslaget(e.avslaatt?.map((p) => bleStaaende(p, dager(p.dager))))),
         ...omEnigheten(enige),
