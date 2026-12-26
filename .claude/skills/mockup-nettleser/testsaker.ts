@@ -955,7 +955,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await kollega.goto(paaSporet('frist'));
       await bilde(kollega, 'kravet-er-trukket-kortet');
       await kollega.getByRole('button', { name: 'Ta brevet tilbake', exact: true }).click();
-      await kollega.getByRole('button', { name: 'Ta brevet tilbake', exact: true }).waitFor({ state: 'detached', ...vent });
+      await kollega.getByRole('heading', { name: /kan ikke sendes slik det er$/ }).waitFor({ state: 'detached', ...vent });
       await godkjenner.reload();
       await overskrift(godkjenner, 'Brevet er ikke lenger til godkjenning');
       await staar(godkjenner, /BH Kollega tok brevet tilbake/);
@@ -1020,7 +1020,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await sendBrevet(godkjenner);
       await bilde(godkjenner, 'sendt');
       await bh.getByRole('button', { name: 'Ta brevet tilbake', exact: true }).click();
-      await bh.getByRole('button', { name: 'Ta brevet tilbake', exact: true }).waitFor({ state: 'detached', ...vent });
+      await bh.getByRole('heading', { name: /er til godkjenning hos / }).waitFor({ state: 'detached', ...vent });
       await bilde(bh, 'sendt-foer-det-ble-tatt-tilbake');
       await te.goto(saksrute);
       await te.getByRole('button', { name: /Svar på forholdet/ }).first().waitFor(vent);
