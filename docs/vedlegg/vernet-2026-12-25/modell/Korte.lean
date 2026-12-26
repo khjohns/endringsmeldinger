@@ -22,12 +22,12 @@ def enPost : Sett where
   arv := { datoer := [(5, 1)] }
   start := [te 1 1 paab (krev [(1, 500)])]
   meny n t := [
-    bh n t godkj, bh n t avslag, bh n t none (kroner [(500, 500)]), bh n t none (kroner [(500, 400)]), bh n t none (forSentEller 500 400), bh n t none (forSentEller 500 400 (some 100)),
+    bh n t godkj, bh n t avslag, bh n t none (kroner [500]), bh n t none (kroner [400]), bh n t none (forSentEller 400), bh n t none (forSentEller 400 (some 100)),
     -- Avvises: mer enn kravet, et tall uten innsigelsen, og et høyere tall hvis innsigelsen fører fram.
-    bh n t none (kroner [(500, 600)]), bh n t none ((forSentEller 500 400 (some 100)).map ({ · with forSent := false })), bh n t none (forSentEller 500 400 (some 450)),
+    bh n t none (kroner [600]), bh n t none ((forSentEller 400 (some 100)).map ({ · with forSent := false })), bh n t none (forSentEller 400 (some 450)),
     te n t none godta, te n t none (krev [(1, 500)]), te n t none (krev [(1, 400)] [] [] [dok .p34_1_2 5]), te n t none (some .trekker),
     te n t none (some (.viserTil [] [dok .p34_1_2 5])), (te n t none (some (.viserTil [] [dok .p34_1_2 7]))).med [(7, 2)], retterDok n t 5 2, te n t paab, te n t (some .trekker),
-    te n t (some .godtarAvslaget), te n t none none none [.p34_1_2], bh n t none none none [(kravetSelv .p34_1_2 1, true)], somDokument (bh n t none (kroner [(500, 500)])), eo true [(1, 8)], eo false []]
+    te n t (some .godtarAvslaget), te n t none none none [.p34_1_2], bh n t none none none [(kravetSelv .p34_1_2 1, true)], somDokument (bh n t none (kroner [500])), eo true [(1, 8)], eo false []]
 
 /-- To kravposter, der den ene ikke har et beløp, og et pålegg som kan frafalles. -/
 def toPoster : Sett where
@@ -35,18 +35,18 @@ def toPoster : Sett where
   start := [te 1 1 paal (some (.krever [⟨1, .sum 300, [], false⟩, ⟨2, .form .regning, [], false⟩] []))]
   meny n t := [bh n t godkj, bh n t frafall, bh n t (forSent322 .godkjent), bh n t (forSent322 .avslaatt), svar n t 300 (some .regning), svar n t 200 (some .regning), svar n t 300 (some .enhetspriser), svar n t 300 none,
     -- Avvises: Saken gjelder en endring, så varselet etter 34.1.2 trengs ikke.
-    bh n t none (some { forSent := true, poster := [kr 300 300, form (some .regning)] }), bh n t none (kroner [(300, 300)]),
+    bh n t none (some { forSent := true, poster := [kr 300, form (some .regning)] }), bh n t none (kroner [300]),
     te n t none godta, te n t none (some (.krever [regningen] [1])), te n t none (some (.krever [regningen] [])), te n t none (some (.krever [⟨1, .sum 300, [], false⟩, ⟨2, .sum 80, [], false⟩] [])),
     te n t paal, te n t (some .trekker), te n t (some .godtarAvslaget), (te n t (some (.viserTil [(kravetSelv .p32_2 1, dok .p32_2 4)]))).med [(4, 1)], retterDok n t 4 0,
     -- OV-U115 punkt 5a og T8: BH ber om tilbud for regningsarbeidet, eller har merknaden om varselet etter 34.4.
-    bh n t none (some { poster := [kr 300 300, { form none with berOmTilbud := true }] }), bh n t none (some { poster := [kr 300 300, { form (some .regning) with merknad := [kravetSelv .p34_4 1] }] }),
+    bh n t none (some { poster := [kr 300, { form none with berOmTilbud := true }] }), bh n t none (some { poster := [kr 300, { form (some .regning) with merknad := [kravetSelv .p34_4 1] }] }),
     te n t (some (.korrigererDatoen 2)),
     -- Avvises: tilbud og godtakelse av formen i det samme svaret, og korrigeringen sammen med et nytt krav.
-    bh n t none (some { poster := [kr 300 300, { form (some .regning) with berOmTilbud := true }] }), te n t (some (.korrigererDatoen 2)) (some (.krever [regningen] [1]))]
+    bh n t none (some { poster := [kr 300, { form (some .regning) with berOmTilbud := true }] }), te n t (some (.korrigererDatoen 2)) (some (.krever [regningen] [1]))]
 where
   form (f : Option Form) : Utfylt := { resten := .form [] [] f none }
   regningen : Kravpost := ⟨2, .form .regning, [], false⟩
-  svar (n t k : Nat) (f : Option Form) : H := bh n t none (some { poster := [kr 300 k, form f] })
+  svar (n t k : Nat) (f : Option Form) : H := bh n t none (some { poster := [kr k, form f] })
 
 /-- To frister, med varselet etter 33.4 i det første brevet og et i en e-post, og forespørselen i et brev og i et dokument (76 D). -/
 def frister : Sett where
@@ -59,6 +59,9 @@ def frister : Sett where
     te n t none none none [.p33_4], te n t none none (some (.viserTil [] [dok .p33_4 8])), retterDok n t 8 31,
     bh n t none none (dager [14, 5]), bh n t none none (dager [10, 5]), bh n t none none (dager [20]), bh n t none none (dager [14]),
     alle n t true [] true [(none, none, none, 14), (none, none, none, 5)], alle n t true [2] true [(some 4, some 6, some 9, 14), (some 5, some 5, none, 5)],
+    -- 78 C: Innsigelsene gjelder bare frist 1.
+    bh n t none none (some { forSent := true, svaretForSent := [2], poster := [⟨.godkjenner 4, .ingenting, .dager none 14, false, []⟩, ⟨.gjelderIkke, .gjelderIkke, .dager (some 3) 5, false, []⟩] }),
+    bh n t none none (some { forSent := true, svaretForSent := [2], poster := [⟨.gjelderIkke, .godkjenner 4, .dager none 14, false, []⟩, ⟨.ingenting, .gjelderIkke, .dager none 5, false, []⟩] }),
     alle n t false [2] true [(none, some 6, some 9, 14), (none, none, none, 5)], alle n t false [2] false [(none, none, some 6, 14), (none, none, none, 5)],
     alle n t true [2] true [(some 4, some 6, some 9, 14)], alle n t false [] true [(none, none, some 6, 14)],
     -- Avvises: Tallene motsier hverandre, BH har ikke spurt i brevet, og tallet er skrevet uten innsigelsen.
@@ -68,7 +71,7 @@ def frister : Sett where
     bh n t none none none [(kravetSelv .p33_4 1, true)]]
 where
   alle (n t : Nat) (i : Bool) (fs : List Nat) (hindret : Bool) (ps : List (Option Nat × Option Nat × Option Nat × Nat)) : H :=
-    bh n t none none (some { forSent := i, svaretForSent := fs, ikkeHindret := !hindret, poster := ps.map fun (a, b, c, d) => ⟨a, b, .dager c d, false, []⟩ })
+    bh n t none none (some { forSent := i, svaretForSent := fs, ikkeHindret := !hindret, poster := ps.map fun (a, b, c, d) => ⟨sagt a, sagt b, .dager c d, false, []⟩ })
 
 /-- 59 B: den nye saken etter at TE har trukket påberopelsen. BH spurte to ganger i den gamle, og TE svarte på den ene. -/
 def nySakSett : Sett where
@@ -91,24 +94,28 @@ def begge : Sett where
   navn := "begge"
   start := [te 1 1 paab (krev [(1, 500)]) (krev [(1, 14)])]
   meny n t := [
-    bh n t godkj (kroner [(500, 500)]) (dager [14]), bh n t none (kroner [(500, 400)]) (dager [10]), bh n t avslag (kroner [(500, 400)]) (dager [14]),
-    bh n t none (forSentEller 500 400) (frist (some none) [] none none 14), bh n t none none (frist none [] none (some 6) 14), bh n t godkj, te n t none godta godta, te n t none godta, te n t none none godta,
+    bh n t godkj (kroner [500]) (dager [14]), bh n t none (kroner [400]) (dager [10]), bh n t avslag (kroner [400]) (dager [14]),
+    bh n t none (forSentEller 400) (frist (some none) [] none none 14), bh n t none none (frist none [] none (some 6) 14), bh n t godkj, te n t none godta godta, te n t none godta, te n t none none godta,
     te n t none (krev [(1, 400)]) godta, te n t none (some .trekker), te n t paab none (krev [(1, 10)]), te n t (some .godtarAvslaget), te n t none none none [.p33_4, .p34_1_2]]
 
-/-- Tre kravposter. Kravpost 2 er særskilt og bygger på to varsler etter 34.1.3 (74 A), og kravpost 3 er regningsarbeid. -/
+/-- Tre kravposter. Kravpost 2 er særskilt og bygger på to varsler etter 34.1.3, og kravpost 3 er regningsarbeid. -/
 def trePoster : Sett where
   navn := "tre-poster"
   arv := { datoer := [(1, 1), (2, 1), (3, 1)] }
   start := [te 1 1 paab none none [.p34_1_2], te 2 4 none (some (.krever [⟨1, .sum 300, [], false⟩, ⟨2, .sum 200, [drift 1, drift 2], true⟩, regningen] []))]
-  meny n t := [bh n t godkj, svar n t false [drift 2] (del 1 120 120 none) (del 2 80 80 (some 0)), svar n t true [drift 1, drift 2] (del 1 120 100 (some 20)) (del 2 80 80 (some 80)), svar n t false [] (del 1 120 120 none) (del 2 80 80 none),
-    -- Avvises: Delene er mer enn kravet, og delen uten innsigelsen har et begrenset tall.
-    svar n t false [drift 2] (del 1 130 130 none) (del 2 80 80 (some 0)), svar n t false [drift 2] (del 1 120 120 (some 10)) (del 2 80 80 (some 0)),
+  meny n t := [bh n t godkj, svar n t false (some ([drift 2], 120)) 200, svar n t true (some ([drift 1, drift 2], 100)) 180, svar n t false none 200,
+    -- 78 C: Innsigelsen etter 34.1.2 gjelder ikke kravpost 1, eller bare kravpost 1. Kravpost 2 er regningsarbeid (arbeidsvalg 2).
+    svar n t true (some ([drift 2], 120)) 200 .gjelderIkke (.godkjenner 40) (.medOrd 1), svar n t true none 200 (.godkjenner 10) .gjelderIkke .gjelderIkke,
+    bh n t none (some { forSent := true, poster := [kr 300, { forSent := .medOrd 2, resten := .form [drift 1] [] (some .regning) none }, regningsarbeid .gjelderIkke] }),
+    -- Avvises: Tallet er høyere enn det neste, innsigelsen gjelder ingen kravposter, det er skrevet ord om et beløp, og BH sier at en innsigelse de ikke har, ikke gjelder.
+    svar n t false (some ([drift 2], 201)) 200, svar n t true none 200 .gjelderIkke .gjelderIkke .gjelderIkke, svar n t true none 200 (.medOrd 1), svar n t false none 200 .gjelderIkke,
     te n t none godta, te n t none (some (.krever [⟨1, .sum 300, [], false⟩, regningen] [2])), te n t none (some (.krever [⟨1, .sum 300, [], false⟩, regningen] [])), te n t none (some (.krever [⟨1, .sum 300, [], false⟩, regningen] [2, 9])),
     te n t none (some .trekker), (te n t none (some (.viserTil [(2, drift 2, drift 3), (3, ⟨.p34_4, .brev 2, 0⟩, dok .p34_4 9)]))).med [(9, 2)], te n t (some .trekker), eo true [(1, 9)], retterDok n t 2 2]
 where
   regningen : Kravpost := ⟨3, .form .regning, [⟨.p34_4, .brev 2, 0⟩], false⟩
-  del (g k a : Nat) (b : Option Nat) : Del := ⟨[drift g], k, a, b⟩
-  svar (n t : Nat) (i : Bool) (mot : List Varsel) (a b : Del) : H := bh n t none (some { forSent := i, poster := [kr 300 300, { resten := .beloep mot [a, b] }, { resten := .form [] [] (some .regning) none }] })
+  regningsarbeid (a : Sagt) : Utfylt := { forSent := a, resten := .form [] [] (some .regning) none }
+  svar (n t : Nat) (i : Bool) (mot : Option (List Varsel × Nat)) (g : Nat) (a b c : Sagt := .ingenting) : H :=
+    bh n t none (some { forSent := i, poster := [{ kr 300 with forSent := a }, { forSent := b, resten := .beloep mot g }, regningsarbeid c] })
 
 /-- Justerte enhetspriser for utgifter som skal varsles særskilt: alle svarene med avslaget, innsigelsene etter 34.1.2, 34.1.3 og 34.3.3, og en annen oppgjørsform (72 B, V30, V31, V33, V38 og 77 D). -/
 def justerte : Sett where
@@ -237,22 +244,45 @@ def lesLeddene : Tilfeller Oppgjoer → List (Option Innsigelse × Oppgjoer)
   | .alltid a => [(none, a)]
   | .hvis i a nei => (some i, a) :: lesLeddene nei
 
-/-- Leddene lest av det BH fylte ut: ett for hver innsigelse, i rekkefølge, med tallene de skrev og 0 når de ikke skrev noe, og beløpet uten delene innsigelsen etter 34.1.3 begrenser. -/
+/-- Leddene lest av det BH fylte ut: ett for hver innsigelse som gjelder kravposten, i rekkefølge, med tallene de skrev og 0 når de ikke skrev noe. -/
 def lesUtfylt (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (l : Ledd) : Bool :=
   let ledd := lesLeddene l.svar
   let tall := ledd.map fun a => a.2.tall
-  let foran := (if u.forSent then [x.hvisForSent.getD 0] else []) ++ (if u.svaretForSent.isEmpty then [] else [x.hvisSvaretForSent.getD 0]) ++ if u.ikkeHindret then [0] else []
+  let lesSagt : Sagt → List Nat | .gjelderIkke => [] | .godkjenner n => [n] | _ => [0]
+  let foran := (if u.forSent then lesSagt x.forSent else []) ++ (if u.svaretForSent.isEmpty then [] else lesSagt x.svaretForSent) ++ if u.ikkeHindret then [0] else []
+  let gjelder (i : Innsigelse → Bool) := ledd.any fun a => a.1.any i
+  (gjelder fun | .forSent .p33_4 _ | .forSent .p34_1_2 _ => true | _ => false) == (u.forSent && x.forSent ≠ .gjelderIkke) &&
+  (gjelder fun | .svaretForSent _ => true | _ => false) == (!u.svaretForSent.isEmpty && x.svaretForSent ≠ .gjelderIkke) &&
   match x.resten with
   | .dager b e => s = .frist && tall = foran ++ b.toList ++ [e]
-  | .beloep m ds => tall = foran ++ (if m.isEmpty then [] else [(ds.map fun d => if d.varsler.any m.contains then d.begrenset.getD 0 else d.godkjent).sum]) ++ [(ds.map (·.godkjent)).sum]
+  | .beloep b e => s = .vederlag && tall = foran ++ (b.map (·.2)).toList ++ [e]
   | .form m _ g h =>
     let avslaar := g ≠ some .justerteEnhetspriser && (h.isNone || h ≠ some .justerteEnhetspriser)
     let er (f : Form) : Oppgjoer → Bool | .form f' | .begrenset f' _ | .staarIgjen _ (.form f') | .staarIgjen _ (.begrenset f' _) => f = f' | _ => false
-    let utgiftene : Oppgjoer → Bool | .begrenset _ qs | .staarIgjen _ (.begrenset _ qs) => qs.contains .p34_1_3 | .tapt | .formenAvslaatt | .staarIgjen _ .formenAvslaatt => true | _ => false
+    let utgiftene : Oppgjoer → Bool | .begrenset _ qs | .staarIgjen _ (.begrenset _ qs) => qs.contains .p34_1_3 | .tapt | .formenAvslaatt | .staarIgjen _ .formenAvslaatt | .sum _ => true | _ => false
     let foerst := l.svar.foerst
-    tall.all (· = 0) && foerst ≠ .ikkeSagt && (!(u.forSent && x.hvisForSent.isNone) || foerst = .tapt) &&
+    let harSagt := u.forSent && x.forSent ≠ .gjelderIkke
+    tall = foran ++ List.replicate (tall.length - foran.length) 0 && foerst ≠ .ikkeSagt && (!(harSagt && x.forSent = .ingenting) || foerst = if p.oppgjoer.erSum then .sum 0 else .tapt) &&
+    (harSagt || foerst.erSum == false) &&
     (!(avslaar && p.oppgjoer = .form .justerteEnhetspriser) || !er .justerteEnhetspriser foerst) && (m.isEmpty || utgiftene foerst) &&
     (!x.berOmTilbud || ledd.all fun a => match p.oppgjoer with | .form f => !er f a.2 | _ => true)
+
+/-- **Innsigelsen BH sier ikke gjelder en kravpost eller en frist, endrer ikke den** (78 C): TE får det samme for den om BH ikke hadde hatt innsigelsen, når de godtar svaret. -/
+def gjelderIkkeEndrerIkke (R : Regler) (s : Sak) : Bool := [Slag.vederlag, .frist].all fun sl =>
+  match (s.kjerne.spor.hent sl).krav, s.brevene.getLast? with
+  | some k, some b => match b.innhold with
+    | .bh t om vs g => match om.hent sl with
+      | some u =>
+        let foer := { s with kjerne := { s.kjerne with ordre := none } }
+        let faar (u : Utfylling) : List (Navn × Oppgjoer) :=
+          let s' := steg R foer (.brev { b with nr := 990, dato := 980, innhold := .bh t (.lag fun x => if x = sl then some u else none) vs g })
+          (((s'.kjerne.spor.hent sl).krav.getD []).zip ((s'.kjerne.spor.hent sl).svar.getD [])).map fun (p, l) => (p.navn, l.svar.foerst)
+        let uten := faar { u with forSent := false, poster := u.poster.map ({ · with forSent := .ingenting }) }
+        let utenSvaret := faar { u with svaretForSent := [], poster := u.poster.map ({ · with svaretForSent := .ingenting }) }
+        (k.zip u.poster).all fun (p, x) => (x.forSent ≠ .gjelderIkke || (faar u).lookup p.navn == uten.lookup p.navn) && (x.svaretForSent ≠ .gjelderIkke || (faar u).lookup p.navn == utenSvaret.lookup p.navn)
+      | none => true
+    | _ => true
+  | _, _ => true
 
 /-- Feilene i forløpet. -/
 def feil (f : Forloep) (R : Regler := fasit) : List String :=
@@ -263,11 +293,12 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
     let (k, sv, g) := lesBakfra s f.sak.brevene.reverse none false
     let poster := (k.map (·.map fun p => (p.navn, p.oppgjoer)))
     sjekk "H2: utfallet er det siste kravet, svaret og godtakelsen" (decide (u.krav = poster ∧ u.svar.isSome = sv.isSome ∧ u.godtatt = g)) ++
-    sjekk "76 D, 77 D og 74 A: leddene er ikke det BH fylte ut" (match sv, k with
+    sjekk "76 D, 77 D og 78 C: leddene er ikke det BH fylte ut" (match sv, k with
       | some v, some k => (List.zip (List.zip k v.poster) (u.svar.getD [])).all (fun ((p, x), l) => lesUtfylt s v p x l) && decide (v.poster.length = k.length)
       | _, _ => true) ++
     sjekk "P15: et tall er bedre for TE enn det neste, eller enn kravet" ((List.zip (k.getD []) (u.svar.getD [])).all fun (p, l) =>
-      let t := (lesLeddene l.svar).map fun a => a.2.tall
+      -- En oppgjørsform uten beløp kan ikke sammenlignes med et beløp.
+      let t := (lesLeddene l.svar).filterMap fun a => if a.2.erSum then some a.2.tall else none
       !p.oppgjoer.erSum || (List.zip t (t.drop 1 ++ [p.oppgjoer.tall])).all fun (a, b) => decide (a ≤ b)) ++
     sjekk "H6: sammenfall uten svar, eller avklart uten sammenfall" ((u.sammenfall.isNone || sv.isSome) && (u.avklart.isNone || u.avklart == u.sammenfall)) ++
     sjekk "H8: sammenfall om mer enn kravet" ((u.sammenfall.getD []).all fun x => (poster.getD []).any fun y => decide (x.1 = y.1) && ikkeMer x.2 y.2) ++
@@ -285,6 +316,7 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
     (lesDatoene f.arv.brevene f.arv.datoer f.arv.bygdPaa f.sak.brevene) ++
   sjekk "67 B, 71 B og 76 D: BH kan ikke gjøre innsigelsen, eller TE får mer enn 0 når de ikke skriver noe" (kanSies R f) ++
   sjekk "76 D punkt 2: et senere varsel endrer utfallet eller retten til å godta svaret" (varseletEndrerIkke R f) ++
+  sjekk "78 C: en innsigelse som ikke gjelder kravposten, endrer det TE får for den" (gjelderIkkeEndrerIkke R f.sak) ++
   sjekk "76 D punkt 4: BH kan ikke be om dagene i en åpen sak, eller et krav etter forespørselen vises ikke" ((erStengt R K || !K.begynt || (proev R f.sak (spoer 997 980)).1) &&
     K.forespoersler.length ≥ (lesSpurt f.arv f.sak.brevene).length) ++
   sjekk "B: et brev i en avsluttet sak" ((List.range f.sak.brevene.length).all fun i =>
@@ -292,6 +324,6 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
   sjekk "H7: blindvei" (erStengt R K ||
     let s1 := steg R f.sak (te 998 990 (some (.paaberoper ⟨(K.forhold.paaberopt.map (·.grunn)).getD .sviktEllerAnnet, (K.forhold.paaberopt.map (·.dato)).getD 1, []⟩))
       (krev [(7, 70)] [] (((K.spor.vederlag.krav.getD []).map (·.navn)).filter (· ≠ 7))))
-    summen R (steg R s1 (bh 999 991 godkj (kroner [(70, 70)]))).kjerne == 70)
+    summen R (steg R s1 (bh 999 991 godkj (kroner [70]))).kjerne == 70)
 
 end HeleBrev.Korte

@@ -50,8 +50,8 @@ def toInnsigelser (a : Option Nat) (b c : Nat) : List H := godtatt (stein ++ [bh
 -- Funn 2, dager (76 D punkt 3): Bare innsigelsen etter 33.4 mot stein. Vinterdagene står når BH skriver det.
 def funn2 : List H := godtatt (stein ++ [bh 4 28 godkj none (frist (some (some 6)) [] none none 11)]) 5 29
 #guard decide (faar funn2 = navngitt [(1, 6)])
--- Funn 2, kroner (77 D og 74 A): Innsigelsen etter 34.1.2 har tallet BH skriver. Etter 34.1.3 står beløpet for delen innsigelsen ikke gjelder.
-def funn2kr : List H := [te 1 1 paab none none [.p34_1_2], te 2 15 none (krev [(1, 150)]), bh 3 28 godkj (forSentEller 150 150 (some 100)), te 4 29 none godta]
+-- Funn 2, kroner (77 D og 78 C): BH skriver selv tallet for innsigelsen etter 34.1.2, og beløpet deles ikke.
+def funn2kr : List H := [te 1 1 paab none none [.p34_1_2], te 2 15 none (krev [(1, 150)]), bh 3 28 godkj (forSentEller 150 (some 100)), te 4 29 none godta]
 #guard decide ((ved funn2kr).avklart = navngitt [(1, 100)])
 
 -- Funn 3 (VS-U158 og 77 D): Avslaget på justeringen står når TE godtar, også med innsigelsen etter 34.1.2. BH beskriver med ord hva som står igjen.
@@ -89,7 +89,7 @@ def funn8 : List H := godtatt [te 1 1 paab none none [.p33_4], spoer 2 10, spoer
 
 -- Funn 9 (P11 og P12): Innsigelsen etter 34.1.3 sier hvilket varsel den gjelder. TE bytter varselet etterpå, og svaret viser fortsatt det gamle.
 def funn9 (g : Nat) : List H := [(te 1 1 paab (some (.krever [⟨1, .sum 100, [drift g], true⟩] []))).med [(g, 1)],
-  bh 2 16 godkj (some { poster := [{ resten := .beloep [drift g] [⟨[drift g], 100, 100, some 0⟩] }] }), (te 3 17 none (some (.viserTil [(1, drift g, drift 3)]))).med [(3, 1)], te 4 18 none godta]
+  bh 2 16 godkj (some { poster := [{ resten := .beloep (some ([drift g], 0)) 100 }] }), (te 3 17 none (some (.viserTil [(1, drift g, drift 3)]))).med [(3, 1)], te 4 18 none godta]
 #guard avvist (funn9 1) = [] && decide ((ved (funn9 1)).svar ≠ (ved (funn9 2)).svar) && decide ((ved (funn9 1)).avklart = navngitt [(1, 0)])
 
 -- Funn 10 (P8 og P12): Påberopelsen bygger på to varsler etter 32.2. BH mener at bare det siste kom for sent, og godkjenner forholdet. Mener de det om begge, er svaret avslag.
@@ -107,14 +107,26 @@ def funn12 : List H := [te 1 1 paab none none [.p33_4], te 2 5 none none none []
   bh 7 6 none none none [(kravetSelv .p33_4 1, true), (kravetSelv .p33_4 1, false)]]
 #guard avvist funn12 = [1, 2, 3, 4, 5, 6]
 
+/-! ## 78 C -/
+
+-- Innsigelsene etter 33.4 og 33.6.2 gjelder bare frist A (5 dager), og ikke frist B (6 dager). TE får 0 og 6.
+def fristB (b : Sagt) : List H := godtatt [te 1 1 paab none none [.p33_4], spoer 2 10, te 3 15 none none (krev [(1, 5), (2, 6)]),
+  bh 4 28 godkj none (some { forSent := true, svaretForSent := [2], poster := [{ resten := .dager none 5 }, { forSent := b, svaretForSent := b, resten := .dager none 6 }] })] 5 29
+#guard decide (faar (fristB .gjelderIkke) = navngitt [(1, 0), (2, 6)]) && decide (faar (fristB .ingenting) = navngitt [(1, 0), (2, 0)])
+-- OV-U115 punkt 25: Godkjenner BH betongen helt, er det likevel ikke enighet om den før TE godtar svaret, for innsigelsen mot armeringen står i det samme svaret.
+def bareArmeringen : List H := [toArbeider, bh 2 7 godkj (some { forSent := true, poster := [{ kr 120000 with forSent := .gjelderIkke }, kr 80000] })]
+#guard decide ((ved bareArmeringen).sammenfall = none) && decide ((ved (bareArmeringen ++ [te 3 9 none godta])).sammenfall = navngitt [(1, 120000), (2, 0)])
+#guard decide ((ved [toArbeider, bh 2 7 godkj (kroner [120000, 80000])]).sammenfall = navngitt [(1, 120000), (2, 80000)])
+
 /-- Forløpene som skrives ut. Hvert har én eller flere saker, og det en sak vet om de forrige, følger med til den neste. -/
 def forloepene : List (String × List (List H)) := [
   ("en-aarsak-to-hindre", [enAarsak]), ("en-aarsak-for-sent", [enAarsakForSent]), ("nytt-varsel-etter-svaret", [godtatt nyttVarsel 5 30]), ("nytt-dokument-etter-svaret", [godtatt nyttDokument 5 30]),
   ("noen-av-dagene-11-av-15", [noenAvDagene (some 11)]), ("noen-av-dagene-uten-tall", [noenAvDagene none]), ("to-innsigelser", [toInnsigelser none 6 11]), ("to-innsigelser-motsier", [toInnsigelser (some 7) 6 11]),
-  ("funn-1", [toInnsigelser (some 0) 6 11]), ("funn-2-dager", [funn2]), ("funn-2-kroner", [funn2kr]), ("funn-2-deler", [toDeler ++ [bh 2 7 godkj (delt [drift 2] del1 del2 true), bh 3 8 none (delt [drift 2] del1 del2), te 4 9 none godta]]),
+  ("funn-1", [toInnsigelser (some 0) 6 11]), ("funn-2-dager", [funn2]), ("funn-2-kroner", [funn2kr]), ("funn-2-ikke-betongen", [betong .gjelderIkke]), ("funn-2-ingenting-om-betongen", [betong .ingenting]),
   ("funn-3-tapt", [funn3 none]), ("funn-3-ord", [funn3 (some 1)]), ("funn-4", [funn4, funn4ny]), ("funn-5-trukket", [funn5 .trekker, funn5ny]), ("funn-5-godtatt", [funn5 .godtarAvslaget, funn5ny]),
   ("funn-6", [funn6]), ("funn-6-dokument", [funn6dok]), ("funn-7", [funn7]), ("funn-8", [funn8]), ("funn-9-a", [funn9 1]), ("funn-9-b", [funn9 2]), ("funn-10-a", [funn10a]), ("funn-10-b", [funn10b]),
-  ("funn-12", [funn12]),
+  ("funn-12", [funn12]), ("78-c-avslag-og-to-kravposter", [samlet ++ [bh 5 11 none (kroner [120000, 80000])]]), ("78-c-frister", [fristB .gjelderIkke]), ("79-a", [glemt ++ [kortBrev 3 35 3]]),
+  ("fast-sum-regning-ord", [fastSum (.medOrd 1)]), ("fast-sum-regning-uten-ord", [fastSum .ingenting]),
   ("v30-v38", [justert true ++ [bh 2 3 godkj (formsvar (some .enhetspriser) none j3), te 3 5 none godta]]), ("v31-v33", [justert true ++ [bh 2 3 godkj (formsvar (some .regning) (some .enhetspriser) j3), te 3 5 none godta]]),
   ("tilbud-og-avslag", [justert ++ [bh 2 3 godkj (formsvar (some .enhetspriser) none [] j33 false none true), te 3 5 none godta]])]
 #guard forloepene.all fun x => decide (x.2 ≠ [])

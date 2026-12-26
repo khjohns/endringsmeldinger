@@ -55,15 +55,15 @@ theorem H2 (h1 h2 : List Hendelse) (s : Slag) (l1 l2 bs : List Brev) (b : Brev)
 
 def Brev.kreverI (b : Brev) (s : Slag) (k : Krav) : Prop :=
   ∃ o om vs g k0 tr hv, b.innhold = .te o om vs g ∧ om.hent s = some (.krever k0 tr hv) ∧ lest k0 = lest k
-/-- BH svarer på kravet `k` i brevet, og `sv` er leddene løsningen regner ut. -/
+/-- BH svarer på kravet `k` i brevet, og `sv` er leddene det gir. -/
 def Brev.svarerI (b : Brev) (s : Slag) (k : Krav) (sv : Svar) : Prop :=
-  ∃ t om vs g u, b.innhold = .bh t om vs g ∧ om.hent s = some u ∧ sv = regnUt fasit s u k
+  ∃ t om vs g u, b.innhold = .bh t om vs g ∧ om.hent s = some u ∧ sv = leddene fasit s u k
 def Brev.godtarI (b : Brev) (s : Slag) : Prop :=
   ∃ o om vs g, b.innhold = .te o om vs g ∧ om.hent s = some .godtar
 
-/-- Svaret løsningen regner ut, avhenger ikke av hvilke varsler kravpostene bygger på. -/
-theorem regnUt_lest (R : Regler) (s : Slag) (u : Utfylling) (k k' : Krav) (h : lest k = lest k') : regnUt R s u k = regnUt R s u k' := by
-  unfold regnUt
+/-- Leddene avhenger ikke av hvilke varsler kravpostene bygger på. -/
+theorem leddene_lest (R : Regler) (s : Slag) (u : Utfylling) (k k' : Krav) (h : lest k = lest k') : leddene R s u k = leddene R s u k' := by
+  unfold leddene
   generalize u.poster = l
   induction k generalizing k' l with
   | nil => cases k' <;> simp_all [lest]
@@ -202,7 +202,7 @@ theorem opphavet (h : List Hendelse) (s : Slag) : Opphav (kjoer fasit h ar).brev
         have : k' = k := by simpa [Spor.etterBh, hk] using hk'.symm
         subst this
         refine ⟨l, c, m ++ [b], by simp [e], hc, fun sv' hv' => ?_⟩
-        have : sv' = regnUt fasit s sv k' := by simpa [Spor.etterBh, hk] using hv'.symm
+        have : sv' = leddene fasit s sv k' := by simpa [Spor.etterBh, hk] using hv'.symm
         exact ⟨m, b, [], rfl, ⟨t, om, vs, g, sv, hi, ho, this⟩, by simp [Spor.etterBh, fasit]⟩
     | te o om vs g =>
       simp only
@@ -239,7 +239,7 @@ theorem opphavet (h : List Hendelse) (s : Slag) : Opphav (kjoer fasit h ar).brev
             obtain ⟨o', om', vs', g', k1, tr, hv0, h1, h2, h3⟩ := hc
             refine ⟨l, c, m, e, ⟨o', om', vs', g', k1, tr, hv0, h1, h2, by rw [h3, lest_bytt]⟩, fun sv hv' => ?_⟩
             obtain ⟨m1, b', m2, e', ⟨t, om2, vs2, g2, u, i1, i2, i3⟩, hg'⟩ := hr sv (by simpa [Spor.etterTe, fasit] using hv')
-            exact ⟨m1, b', m2, e', ⟨t, om2, vs2, g2, u, i1, i2, by rw [i3, regnUt_lest fasit s u _ _ (lest_bytt ws k0)]⟩,
+            exact ⟨m1, b', m2, e', ⟨t, om2, vs2, g2, u, i1, i2, by rw [i3, leddene_lest fasit s u _ _ (lest_bytt ws k0)]⟩,
               by simpa [Spor.etterTe, fasit] using hg'⟩
           · have : z.krav = none := by simpa [Spor.etterTe, fasit] using hn
             simpa [Spor.etterTe, fasit] using hy.2.1 this
@@ -309,13 +309,13 @@ theorem liste_faller (t : Tilfeller Oppgjoer) (h : (t.hver fun _ a nei => nei.al
     simp only [Tilfeller.hver, Bool.and_eq_true] at h
     exact .cons ((alle_liste _ _).1 h.1) (ih h.2)
 
-theorem alleLedd_regnUt (s : Slag) (u : Utfylling) : ∀ (k : Krav) (l : List Utfylt), alleLedd (Utfylt.kanSendes fasit s u) k l = true →
+theorem alleLedd_leddene (s : Slag) (u : Utfylling) : ∀ (k : Krav) (l : List Utfylt), alleLedd (Utfylt.kanSendes fasit s u) k l = true →
     alleLedd tallStemmer k (List.zipWith (fun p x => ({ svar := x.ledd fasit s p.oppgjoer u, berOmTilbud := x.berOmTilbud, merknad := x.merknad } : Ledd)) k l) = true
   | [], [], _ => rfl
   | p :: k, x :: l, h => by
     simp only [alleLedd, Bool.and_eq_true] at h
     simp only [List.zipWith_cons_cons, alleLedd, Bool.and_eq_true]
-    refine ⟨?_, alleLedd_regnUt s u k l h.2⟩
+    refine ⟨?_, alleLedd_leddene s u k l h.2⟩
     have h1 := h.1
     simp only [Utfylt.kanSendes, Bool.and_eq_true] at h1
     obtain ⟨⟨⟨⟨-, h1⟩, h2⟩, -⟩, -⟩ := h1
@@ -356,9 +356,9 @@ theorem H8 (h : List Hendelse) (s : Slag) : ∀ k sv, ((kjoer fasit h ar).kjerne
         obtain ⟨k, hk, hl⟩ := svar_gyldig (gyldig_bh hi hg s u ho)
         intro k' sv' hk' hs'
         have e1 : k = k' := by simpa [Spor.etterBh, hk] using hk'
-        have e2 : regnUt fasit s u k = sv' := by simpa [Spor.etterBh, hk] using hs'
+        have e2 : leddene fasit s u k = sv' := by simpa [Spor.etterBh, hk] using hs'
         subst e1; subst e2
-        exact alleLedd_regnUt s u k u.poster hl
+        exact alleLedd_leddene s u k u.poster hl
     | te o om vs g =>
       simp only
       have hy : ∀ k sv, (if fallerBort o then {} else x.kjerne.spor.hent s : Spor).krav = some k →

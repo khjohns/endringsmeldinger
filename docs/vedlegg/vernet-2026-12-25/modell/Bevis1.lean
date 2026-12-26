@@ -385,8 +385,8 @@ det samme om begge på samme måte, er de like etterpå også. Da er det krevd, 
 theorem H12 (K : Kjerne) (b : Brev) (h : K.spor.vederlag.lest = K.spor.frist.lest)
     (hb : match b.innhold with
       | .te _ om _ _ => om.vederlag.map Handling.lest = om.frist.map Handling.lest
-      | .bh _ om _ _ => om.vederlag.isSome = om.frist.isSome ∧ om.vederlag.map (fun u => (K.spor.hent .vederlag).krav.map (lestSvar ∘ regnUt fasit .vederlag u)) =
-          om.frist.map (fun u => (K.spor.hent .frist).krav.map (lestSvar ∘ regnUt fasit .frist u))) :
+      | .bh _ om _ _ => om.vederlag.isSome = om.frist.isSome ∧ om.vederlag.map (fun u => (K.spor.hent .vederlag).krav.map (lestSvar ∘ leddene fasit .vederlag u)) =
+          om.frist.map (fun u => (K.spor.hent .frist).krav.map (lestSvar ∘ leddene fasit .frist u))) :
     (virkning fasit K b).spor.vederlag.lest = (virkning fasit K b).spor.frist.lest ∧
     (virkning fasit K b).avklart fasit .vederlag = (virkning fasit K b).avklart fasit .frist := by
   have e : ((virkning fasit K b).spor.hent .vederlag).lest = ((virkning fasit K b).spor.hent .frist).lest := by

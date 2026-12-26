@@ -44,7 +44,7 @@ def Ledd.alltid (a : Oppgjoer) : Ledd := { svar := .alltid a }
 def Kravpost.godkjent (s : Slag) (p : Kravpost) : Utfylt where
   resten := match p.oppgjoer, s with
     | .sum n, .frist => .dager none n
-    | .sum n, .vederlag => .beloep [] [⟨[], n, n, none⟩]
+    | .sum n, .vederlag => .beloep none n
     | .form f, _ => .form [] [] (some f) none
     | _, _ => .form [] [] none none
 def godkjent (s : Slag) (k : Krav) : Utfylling := { poster := k.map (·.godkjent s) }
@@ -208,7 +208,7 @@ theorem ledd_godkjent (s : Slag) (p : Kravpost) (k : Krav) (h : krevdRiktig s p)
   cases o <;> cases s <;> simp_all [Oppgjoer.kanKreves, Oppgjoer.erSum] <;>
     simp [Kravpost.godkjent, godkjent, Utfylt.ledd, hvisJa, Rest.tilfeller, formene, formen]
 
-theorem regnUt_godkjent (s : Slag) (k : Krav) (h : ∀ p ∈ k, krevdRiktig s p) : regnUt fasit s (godkjent s k) k = k.map fun p => .alltid p.oppgjoer := by
+theorem leddene_godkjent (s : Slag) (k : Krav) (h : ∀ p ∈ k, krevdRiktig s p) : leddene fasit s (godkjent s k) k = k.map fun p => .alltid p.oppgjoer := by
   have : ∀ (k' : Krav) (l : Krav), (∀ p ∈ l, krevdRiktig s p) → List.zipWith (fun (p : Kravpost) (x : Utfylt) =>
       ({ svar := x.ledd fasit s p.oppgjoer (godkjent s k'), berOmTilbud := x.berOmTilbud, merknad := x.merknad } : Ledd)) l (l.map (·.godkjent s)) =
       l.map fun p => ({ svar := .alltid p.oppgjoer } : Ledd) := by
@@ -227,7 +227,7 @@ theorem godkjent_post (s : Slag) (p : Kravpost) (k : Krav) (h : krevdRiktig s p)
   obtain ⟨n, o, vs, ss⟩ := p
   obtain ⟨h1, h2⟩ := h
   cases o <;> cases s <;> simp_all [Oppgjoer.kanKreves, Oppgjoer.erSum] <;>
-    simp [Kravpost.godkjent, godkjent, Rest.stemmer, Kravpost.har, ulike, Oppgjoer.erSum, Oppgjoer.erForm, Oppgjoer.tall, Del.stemmer]
+    simp [Kravpost.godkjent, godkjent, Rest.stemmer, Sagt.stemmer, Kravpost.har, ulike, Oppgjoer.erSum, Oppgjoer.erForm, Oppgjoer.tall]
 
 /-- BH kan alltid godkjenne kravet som står. -/
 theorem godkjent_kan_sendes (K : Kjerne) (s : Slag) (k : Krav) (hk : (K.spor.hent s).krav = some k) (h : ∀ p ∈ k, krevdRiktig s p) :
@@ -388,7 +388,7 @@ theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Beg
     simp only [Spor.etter, brevBh, hent_lag, hs, hm']
     split
     · rfl
-    · simp only [Spor.etterBh, Option.map_some', regnUt_godkjent s _ (hr s)]; rfl
+    · simp only [Spor.etterBh, Option.map_some', leddene_godkjent s _ (hr s)]; rfl
   rw [e]
   refine ⟨by simp, ⟨f, fun s => ?_⟩, fun s => ?_⟩
   · show ((virkning fasit K (brevBh nr' d' m)).spor.hent s).krav = none ∨ _
@@ -456,15 +456,15 @@ theorem H7_ett_brev_er_ikke_nok (K : Kjerne) (b : Brev) (s : Slag) (e) (h0 : (K.
           exact ⟨k, rfl, (Option.some.inj he).symm.trans (stemmer_sammenfall k _ hst)⟩
         · simp at he
 
-/-- Hver kravpost i kravet som står, er et tall over 0 eller en oppgjørsform uten begrensning, og for fristen er det alltid dager (VS-U88 punkt 12 og HF-U35
-punkt 5). -/
+/-- Kravet som står, er ikke tomt. Hver kravpost er et tall over 0 eller en oppgjørsform uten begrensning, og for fristen er det alltid dager (VS-U88 punkt 12, OV-U115 punkt 21 og
+HF-U35 punkt 5). -/
 theorem kravet_er_tall (h : List Hendelse) (s : Slag) (k : Krav) (hk : ((kjoer fasit h ar).kjerne.spor.hent s).krav = some k) :
-    ∀ p ∈ k, krevdRiktig s p := by
+    k ≠ [] ∧ ∀ p ∈ k, krevdRiktig s p := by
   obtain ⟨l, b, m, e, ⟨o, om, vs, g, k0, tr, hv, hi, ho, hl⟩, -⟩ := (opphavet ar h s).1 k hk
   have hb : ∀ b ∈ (kjoer fasit h ar).brevene, ∀ o om vs g k0 tr hv, b.innhold = .te o om vs g → om.hent s = some (.krever k0 tr hv) →
-      ∀ p ∈ k0, krevdRiktig s p := by
+      k0 ≠ [] ∧ ∀ p ∈ k0, krevdRiktig s p := by
     refine alltid_etter (P := fun x => ∀ b ∈ x.brevene, ∀ o om vs g k0 tr hv, b.innhold = .te o om vs g →
-      om.hent s = some (.krever k0 tr hv) → ∀ p ∈ k0, krevdRiktig s p) ?_ h (nySak ar) (by simp [nySak])
+      om.hent s = some (.krever k0 tr hv) → k0 ≠ [] ∧ ∀ p ∈ k0, krevdRiktig s p) ?_ h (nySak ar) (by simp [nySak])
     intro x y hx
     cases y with
     | dokument d => exact hx
@@ -473,21 +473,21 @@ theorem kravet_er_tall (h : List Hendelse) (s : Slag) (k : Krav) (hk : ((kjoer f
       rw [steg_brev]; split
       case isFalse => exact hx
       case isTrue hg =>
-      intro b hb o om vs g k0 tr hv hi ho p hp
+      intro b hb o om vs g k0 tr hv hi ho
       rcases List.mem_append.1 hb with hb | hb
-      · exact hx b hb o om vs g k0 tr hv hi ho p hp
+      · exact hx b hb o om vs g k0 tr hv hi ho
       · rw [List.mem_singleton.1 hb] at hi
         have := gyldig_te hi hg s _ ho
         simp only [handlingenKanSendes, kravetKanSendes, Bool.and_eq_true, List.all_eq_true] at this
-        exact ⟨fun e => by simpa [fasit, e] using (this.2 p hp).2, (this.2 p hp).1.2⟩
-  have h0 := hb b (by rw [e]; simp) o om vs g k0 tr hv hi ho
-  intro p hp
+        exact ⟨by simpa using this.1.1.1.1.1.2, fun p hp => ⟨fun e => by simpa [fasit, e] using (this.2 p hp).2, (this.2 p hp).1.2⟩⟩
+  obtain ⟨hn, h0⟩ := hb b (by rw [e]; simp) o om vs g k0 tr hv hi ho
+  refine ⟨fun e => hn (by simpa [lest, e] using hl), fun p hp => ?_⟩
   have : (p.navn, p.oppgjoer) ∈ lest k0 := by rw [hl]; exact List.mem_map.2 ⟨p, hp, rfl⟩
   obtain ⟨q, hq, e⟩ := List.mem_map.1 this
   unfold krevdRiktig; rw [← (Prod.mk.inj e).2]; exact h0 q hq
 
 theorem fristen_er_dager (h : List Hendelse) (k : Krav) (hk : ((kjoer fasit h ar).kjerne.spor.hent .frist).krav = some k) :
-    ∀ p ∈ k, p.oppgjoer.erSum = true := fun p hp => (kravet_er_tall ar h .frist k hk p hp).1 rfl
+    ∀ p ∈ k, p.oppgjoer.erSum = true := fun p hp => ((kravet_er_tall ar h .frist k hk).2 p hp).1 rfl
 
 /-- Står forholdet, kan BH alene gi sammenfall om alt, med ett brev som godkjenner det TE krever. TE må i tillegg godta
 når de har godtatt et annet svar på det samme kravet før. -/
@@ -508,18 +508,18 @@ theorem H7_byggherren (h : List Hendelse) (nr : Nat) (d : Dato) (ho : erStengt f
     rw [hent_lag]
     cases hk : (K.spor.hent s).krav with
     | none => rfl
-    | some k => exact godkjent_kan_sendes K s k hk (kravet_er_tall ar h s k hk)
+    | some k => exact godkjent_kan_sendes K s k hk (kravet_er_tall ar h s k hk).2
   · simp [virkning, b, Forhold.etterBh, Forhold.avklart, Tilfeller.foerst]
   · rw [virkning_spor]
     simp only [Spor.etter, b, hent_lag]
     have hg : (K.spor.hent s).harGodtatt = false := hg s
-    have hu : ∀ k, (K.spor.hent s).krav = some k → _ := kravet_er_tall ar h s
+    have hu : ∀ k, (K.spor.hent s).krav = some k → _ := fun k hk => (kravet_er_tall ar h s k hk).2
     generalize K.spor.hent s = x at hg hu ⊢
     obtain ⟨krav, sv, gt, hgt⟩ := x
     simp only at hg; subst hg
     cases krav with
     | none => exact .inl rfl
-    | some k => exact .inr (by simp only [Option.map_some', Spor.etterBh, regnUt_godkjent s k (hu k rfl)]; rw [sammenfall_godkjent]; rfl)
+    | some k => exact .inr (by simp only [Option.map_some', Spor.etterBh, leddene_godkjent s k (hu k rfl)]; rw [sammenfall_godkjent]; rfl)
 
 /-! ## De andre reglene -/
 
@@ -660,7 +660,7 @@ theorem kravene_faller_bort (K : Kjerne) (b : Brev) (s : Slag) (o om vs g) (h : 
 
 /-- Et nytt svar som ikke godkjenner alt, må godtas på nytt. -/
 theorem nytt_svar_maa_godtas (K : Kjerne) (b : Brev) (s : Slag) (t om vs g k u) (h : b.innhold = .bh t om vs g)
-    (hs : om.hent s = some u) (hk : (K.spor.hent s).krav = some k) (hn : stemmer fasit k (regnUt fasit s u k) = false) :
+    (hs : om.hent s = some u) (hk : (K.spor.hent s).krav = some k) (hn : stemmer fasit k (leddene fasit s u k) = false) :
     ((virkning fasit K b).spor.hent s).sammenfall fasit = none := by
   rw [virkning_spor]
   simp only [Spor.etter, h, hs, Spor.etterBh, Spor.sammenfall, Spor.fulltSamsvar, hk, hn, Option.map_some']

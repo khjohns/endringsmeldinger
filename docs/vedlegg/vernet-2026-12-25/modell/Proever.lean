@@ -19,25 +19,28 @@ def avv (R : Regler) (h : List H) (i : Nat) : Bool := decide (kj R (h.take i) = 
 def sist (R : Regler) (h : List H) : Bool := avv R h (h.length - 1)
 
 -- H1
-#guard faller { bareBrevVirker := false } fun R => ut R (e38 ++ [somDokument (bh 3 12 none (kroner [(500, 400)]))]) == ut R e38
+#guard faller { bareBrevVirker := false } fun R => ut R (e38 ++ [somDokument (bh 3 12 none (kroner [400]))]) == ut R e38
 #guard faller { papirordrenVirker := false } fun R => fristen R (kj R (e38 ++ [eo true [(1, 8)]])) == [(1, 8)]
 -- stengt_er_endelig
-#guard faller { ordrenStenger := false } fun R => ut R (e38 ++ [eo true [], bh 4 9 none (kroner [(500, 400)])]) == ut R e38
+#guard faller { ordrenStenger := false } fun R => ut R (e38 ++ [eo true [], bh 4 9 none (kroner [400])]) == ut R e38
 #guard faller { avslutningenStenger := false } fun R => avsluttet R (kj R (godtattAvslag ++ [te 5 10 paab]))
 #guard faller { stengtTarDatoer := false } fun R => !sist R (stengt ++ [retterDok 5 8 13 3])
 #guard faller { subsidiaerGodkjenningHolderAapen := false } fun R => !avsluttet R (kj R godtattInnsigelse)
 -- H8: BH godkjenner 600 av 500
-#guard faller { ugyldigAvvises := false } fun R => su R (e38 ++ [bh 3 9 none (kroner [(500, 600)]), te 4 10 none godta]) == 0
-#guard faller { ikkeMerEnnKravet := false, deleneStemmer := false } fun R => su R (e38 ++ [bh 3 9 none (kroner [(500, 600)]), te 4 10 none godta]) == 0
+#guard faller { ugyldigAvvises := false } fun R => su R (e38 ++ [bh 3 9 none (kroner [600]), te 4 10 none godta]) == 0
+#guard faller { ikkeMerEnnKravet := false } fun R => su R (e38 ++ [bh 3 9 none (kroner [600]), te 4 10 none godta]) == 0
 #guard faller { ikkeMerEnnKravet := false } fun R => avv R (stein ++ [bh 4 28 godkj none (dager [12])]) 3
--- 74 A: BH fordeler ikke hele beløpet
-#guard faller { deleneStemmer := false } fun R => sist R (toDeler ++ [bh 2 7 godkj (delt [drift 2] { del1 with krevd := 290, godkjent := 290 } del2)])
+-- 78 C: Innsigelsen etter 34.1.2 gjelder ikke betongen, og en som ikke gjelder noe, har BH ikke
+#guard faller { gjelderIkkeVirker := false } fun R => su R (betong .gjelderIkke) == 40000
+#guard faller { innsigelsenGjelderNoe := false } fun R => sist R (e38 ++ [bh 3 9 none (some { forSent := true, poster := [{ kr 400 with forSent := .gjelderIkke }] })])
+-- Arbeidsvalg 2: Regningsarbeid som svar på en fast sum
+#guard faller { formPaaFastSum := false } fun R => (ut R (fastSum (.medOrd 1))).avklart == some [(1, .staarIgjen 1 (.form .regning))]
 -- 76 D punkt 6: Det første tallet er høyere enn det neste
 #guard faller { talleneFaller := false } fun R => avv R (toInnsigelser (some 7) 6 11) 3
--- e, 76 D punkt 3 og 77 D: Skriver BH ikke noe, er det 0
+-- e, 78 C: Skriver BH ikke noe, er det 0
 #guard faller { tomtTallErNull := false } fun R => (kj R (noenAvDagene none)).avklart R .frist == navngitt [(1, 0)]
 #guard faller { tomtTallErNull := false } fun R => (ut R (funn3 none)).avklart == some [(1, .tapt)]
--- 76 D punkt 2: Uten et annet varsel er kravet selv varselet
+-- 79 A: Viser kravet ikke til et annet varsel, er det selv varselet
 #guard faller { kravetErVarsel := false } fun R => (kj R [te 1 1 paab, te 2 9 none none (krev [(1, 6)])]).kravetsVarsler.frist == [kravetSelv .p33_4 2]
 -- 76 D punkt 4 og 5
 #guard faller { forespoerselenMaaFinnes := false } fun R => avv R funn12 1
@@ -53,10 +56,10 @@ def sist (R : Regler) (h : List H) : Bool := avv R h (h.length - 1)
 #guard faller { alleKravposterMed := false } fun R => ut R (e36 ++ [te 3 7 none (krev [(2, 250)])]) == ut R e36
 #guard faller { kravetErOverNull := false } fun R => avv R [te 1 1 paab (krev [(1, 0)])] 0
 -- P12: Godtakelsen
-#guard faller { nyttSvarMaaGodtas := false } fun R => su R (e38 ++ [bh 3 9 none (kroner [(500, 400)]), te 4 10 none godta, bh 5 12 none (kroner [(500, 300)])]) == 0
+#guard faller { nyttSvarMaaGodtas := false } fun R => su R (e38 ++ [bh 3 9 none (kroner [400]), te 4 10 none godta, bh 5 12 none (kroner [300])]) == 0
 #guard faller { innsigelsenGodtasMed := false } fun R => su R (e39 ++ [te 3 12 none godta]) == 0
 #guard faller { oppgittKravKommerIkkeTilbake := false } fun R => su R oppgitt == 0
-#guard faller { fullGodkjenningErSammenfall := false } fun R => su R (e38 ++ [bh 3 9 none (kroner [(500, 500)])]) == 500
+#guard faller { fullGodkjenningErSammenfall := false } fun R => su R (e38 ++ [bh 3 9 none (kroner [500])]) == 500
 #guard faller { forholdetMaaAvklares := false } fun R => su R avslaatt == 0
 -- KA-U92, GR-U41 og KA-U88
 #guard faller { kraveneFallerBort := false } fun R => (ut R godtattAvslag).krav == none
@@ -139,9 +142,9 @@ def finnerFeil (R : Regler) (n : Nat := 3) : Bool := (List.range n).any fun k =>
 #guard finnerFeil { kraveneFallerBort := false }
 #guard finnerFeil { avslutningenStenger := false }
 #guard finnerFeil { subsidiaerGodkjenningHolderAapen := false }
-#guard finnerFeil { ikkeMerEnnKravet := false, deleneStemmer := false }
+#guard finnerFeil { ikkeMerEnnKravet := false }
 #guard finnerFeil { talleneFaller := false }
-#guard finnerFeil { deleneStemmer := false }
+#guard finnerFeil { gjelderIkkeVirker := false }
 #guard finnerFeil { tomtTallErNull := false }
 #guard finnerFeil { fullGodkjenningErSammenfall := false }
 #guard finnerFeil { varselFoerKravet := false }

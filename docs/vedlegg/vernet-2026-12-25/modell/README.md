@@ -2,7 +2,7 @@
 
 26.12.2026, i [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498). Metodeprøve, ikke vedtak. TE er totalentreprenøren, BH er byggherren. Modellen er en uavhengig beskrivelse nummer to, og ikke en fasit ([V37](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082)). **Ingen andre har kontrollert denne versjonen.**
 
-Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/tree/be917fed4/docs/vedlegg/vernet-2026-12-25/modell) etter [76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088037418), 74 A for beløp, 75 A, V30–V33 og [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). Reglene som ikke står under, er uendret og beskrevet i README-fila der.
+Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/tree/be917fed4/docs/vedlegg/vernet-2026-12-25/modell) etter [76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088037418), [78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), 75 A, V30–V33 og [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). Reglene som ikke står under, er uendret og beskrevet i README-fila der.
 
 - **Bevist** er at Lean har kontrollert beviset for alle forløp, uansett lengde.
 - **Kjørt** er at utfallet er regnet ut for bestemte forløp.
@@ -14,19 +14,19 @@ Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/t
 
 | Regelen | Definisjon | Kilde |
 | --- | --- | --- |
-| Varselet etter 33.4 og 34.1.2 gjelder forholdet. Kravet viser til alle som er sendt i saken til og med kravet, og til dem TE viser til i et dokument eller i en annen sak, i kravet eller i et kort brev. Det er selv et varsel når det ikke finnes et annet, eller når TE sier det. | `varsleneEtter`, `erSelvVarsel` | 76 D punkt 2, 77 D |
+| Varselet etter 33.4 og 34.1.2 gjelder forholdet. Kravet viser til alle som er sendt i saken til og med kravet, og til dem TE viser til i et dokument eller i en annen sak, i kravet eller i et kort brev. Det er selv et varsel når det ikke viser til et annet, eller når TE sier det. | `varsleneEtter`, `erSelvVarsel` | 76 D punkt 2, 77 D, 79 A |
 | BH kan svare på et varsel for seg til et krav viser til det. | `varseletKanBesvares` | 76 D punkt 2, P16 |
-| BH fyller ut svaret, og løsningen regner ut leddene. Hvert tall forutsetter at innsigelsen og alle de neste fører fram, og at de foran ikke gjør det. | `Utfylling`, `regnUt` | 76 D punkt 6, 74 A |
-| Innsigelsene etter 33.4, 33.6.2 og 34.1.2 er ett standpunkt for hele kravet, med ett tall for hver frist eller kravpost. Skriver BH ikke noe, er det 0. **Arbeidsvalg, se under.** | `Utfylt.ledd`, `skrevet` | 76 D punkt 3 og 5, 77 D |
-| Har kravposten ikke et beløp, er den tapt etter 34.1.2, eller det BH beskriver med ord, står igjen av det de ellers sier om formen. | `Utfylt.naarForSent` | 77 D |
-| Et beløp kan ha deler etter varslene etter 34.1.3. Delene er til sammen kravet. | `Del`, `Del.stemmer` | 74 A |
+| BH skriver selv tallet for hver innsigelse på hver kravpost og frist. Løsningen setter tallene i rekkefølge og regner ikke ut noe. Hvert tall forutsetter at innsigelsen og alle de neste fører fram, og at de foran ikke gjør det. | `Utfylling`, `leddene` | 78 C, 76 D punkt 6 |
+| Innsigelsene etter 33.4, 33.6.2 og 34.1.2 gjøres for hele kravet. BH kan si at innsigelsen ikke gjelder en kravpost eller en frist, og da finnes ikke leddet der. Sier de ikke noe, er tallet 0, og en kravpost uten beløp er tapt. | `Sagt`, `Sagt.foran` | 78 C, 77 D |
+| En innsigelse gjelder minst én kravpost eller frist. **Valg, se under.** | `svaretKanSendes` | OV-U115 punkt 25 |
+| BH kan svare med en oppgjørsform på en kravpost med fast sum. De sier da ikke hva som gjelder hvis TE får rett om den faste summen, og kan beskrive med ord det som står igjen etter 34.1.2. | `Rest.stemmer`, `Sagt.medOrd` | [arbeidsvalg 2](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088403261), OV-U115 punkt 24 |
 | Avslår BH justeringen og har en innsigelse, er rekkefølgen en annen oppgjørsform, avslaget, 34.1.3 og 34.3.3. Avslaget er enhetsprisene uten justering, og begrensningen etter 34.1.3 gjelder i hvert ledd foran den. | `formene` | VS-U158, V30, V31, V33, V38 |
 | BH kan be om dagene så lenge saken er åpen. TE sier hvilke forespørsler et brev svarer på, også fra en annen sak eller i et dokument. Krever TE dager etterpå uten å si det, vises kravet. | `Forespoersel.etterTe`, `svarerPaaKanStemme` | 76 D punkt 4, 70 A |
 | Innsigelsen etter 33.6.2 viser til en forespørsel BH har sendt i et brev, også i en annen sak. | `svaretKanSendes` | 76 D punkt 5, 71 B |
 | Den nye saken viser hvordan den forrige ble avsluttet. | `Arv.avsluttet` | P20 |
 | Et brev sier noe, og TE kan bare trekke kravposter som står i kravet. | `Brev.sierNoe`, `kravetKanSendes` | funn 12 |
 
-**Falt bort:** delene av dagene, hvilket varsel en frist bygger på etter 33.4, hvilket varsel en kravpost bygger på etter 34.1.2, forespørselen om ett varsel, grensen på én forespørsel, byttet som svar på forespørselen (V35), og når et standpunkt først ble gitt. Av de 59 reglene som kan slås av, er 15 borte og 6 nye.
+**Falt bort:** delene av dagene og beløpene, hvilket varsel en frist bygger på etter 33.4, hvilket varsel en kravpost bygger på etter 34.1.2, forespørselen om ett varsel, grensen på én forespørsel, byttet som svar på forespørselen (V35), og når et standpunkt først ble gitt. 52 regler kan slås av, mot 59 i `be917fe`.
 
 ## Bevist
 
@@ -36,26 +36,32 @@ Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/t
 | b | To forløp der brevene krever, svarer med og godtar de samme tallene, har det samme utfallet, uansett varslene. Forutsetningen er at forholdet er avklart i begge eller ingen av dem | `utfallet_avhenger_ikke_av_varslene` |
 | c | Godtar TE svaret, gjelder det første leddet, der alle innsigelsene fører fram, og aldri mer enn kravet | `godtakelsen_gir_det_foerste`, `H6`, `H8_sammenfallet` ([`Bevis2.lean`](Bevis2.lean)) |
 | d | Ingen av tallene er bedre for TE enn det neste, eller enn kravet. En oppgjørsform uten beløp er ikke sammenlignet | `H8`, `H8_tall` ([`Bevis2.lean`](Bevis2.lean)) |
-| e | Skriver BH ikke noe for innsigelsen etter 33.4, 34.1.2 eller 33.6.2, er det første tallet 0, eller kravposten er tapt | `foerste_ledd`, `foerste_ledd_33_6_2` |
+| e | Sier BH ikke noe om innsigelsen etter 33.4, 34.1.2 eller 33.6.2, er det første tallet 0, eller kravposten er tapt | `foerste_ledd`, `foerste_ledd_33_6_2` |
 | f | Brevene som er tatt imot, gir hele saken når de kjøres på nytt i den samme rekkefølgen. Uten en endringsordre | `brevene_gir_saken` |
+| 78 C | Sier BH at innsigelsen etter 33.4, 34.1.2 eller 33.6.2 ikke gjelder en kravpost eller en frist, er leddene der de samme som uten innsigelsen, og TE får det samme for den når det er sammenfall. *Når* det blir sammenfall, kan være ulikt, se under | `gjelder_ikke_leddene`, `gjelder_ikke`, og de samme med `_33_6_2` |
+| | BH kan alltid skrive de tallene de vil for et beløp når de har innsigelsene etter 34.1.2 og 34.1.3 | `beloepet_kan_alltid_besvares` |
+| | BH kan svare med en oppgjørsform på en fast sum, og beskrive med ord det som står igjen | `fast_sum_kan_besvares_med_en_form` |
 | | BH kan alltid gjøre innsigelsene mot fristen, hver for seg og sammen, med de tallene de vil. *Ikke bevist* sammen med hindringen | `fristen_kan_alltid_besvares` |
 | | BH kan alltid be om dagene i en åpen sak, og løsningen viser hver forespørsel og brevene etterpå | `bh_kan_alltid_spoerre`, `forespoerselen_varer`, `brevet_vises_ved_forespoerselen` |
-| | Tallene som regnes ut av delene, kan ikke motsi hverandre | `delene_stemmer_alltid` |
 | | Avslår BH justeringen, får TE aldri justerte priser ved å godta. Kom varselet etter 34.1.3 for sent, er begrensningen alltid med | `avslaget_staar`, `utgiftene_er_med` |
+
+**Når det blir sammenfall:** BH godkjenner betongen helt, og har innsigelsen etter 34.1.2 bare mot armeringen. Da er det ikke enighet om betongen før TE godtar hele svaret. Uten innsigelsen, og med full godkjenning av begge, er det enighet med en gang. Det følger av OV-U115 punkt 25, og er kjørt i `Funnene.lean`.
 
 H1–H10, H12, 59 B, 24-11, datoene og de andre setningene om forholdet og endringsordren fra `be917fe` er bevist på nytt i `Bevis1`–`Bevis4`.
 
 ## Kjørt
 
-- [`Funnene.lean`](Funnene.lean): de fire forløpene fra bestillingen og de tolv funnene fra Codex, hver med vedtaket den prøver.
+- [`Funnene.lean`](Funnene.lean): de fire forløpene fra bestillingen av 76 D, de tolv funnene fra Codex og forløpene for 78 C, hver med vedtaket den prøver.
+- **Eksempelet i 78 C** ([`Eksempler.lean`](Eksempler.lean), `betong`): betong 120 000 kr (34.1.3, 40 000 står igjen) og armering 80 000 kr (34.1.2, 0), der innsigelsen etter 34.1.2 ikke gjelder betongen. Godtatt svar gir 40 000 kr. Sier BH ikke noe om betongen, gir det 0 kr.
+- **Avslaget i 78 C** (`samlet`): BH avslår en samlet kravpost, og TE sender to nye. Det nye kravet viser fortsatt til det første varselet etter 34.1.2.
 - [`Eksempler.lean`](Eksempler.lean): et utvalg av eksemplene i spørsmålene. **Fila er kortere enn før:** Eksemplene om deling av dager er borte, og flere eldre eksempler om reglene som ikke er endret, er ikke ført over.
 - [`oversikt.md`](resultater/oversikt.md): alle korte forløp i sju sett, og 2 000 lange, tilfeldige. Kontrollene leser utfallet av brevene på nytt.
-- [`Proever.lean`](Proever.lean): 50 regler, én av om gangen. For hver faller minst én egenskap.
+- [`Proever.lean`](Proever.lean): de 52 reglene, én av om gangen. For hver faller minst én egenskap.
 
 ## Valgene
 
-1. **Innsigelsen er samlet for hele kravet.** Gjelder den bare frist A, skriver BH tallet for frist B også. Ellers er det 0. Arbeidsvalg fra orkestratoren 26.12. Det følger av 76 D punkt 3, men VS-U146 punkt 15 kan leses annerledes.
-2. **Tallet for innsigelsen etter 34.1.2 skriver BH selv,** også når beløpet er delt etter 34.1.3. Skriver de ikke noe, er det 0. Arbeidsvalg fra orkestratoren 26.12. Det følger av 77 D, men 74 A kan leses slik at løsningen regner det ut.
+1. **En innsigelse som ikke gjelder noen av kravpostene eller fristene, tas ikke imot.** BH fjerner den i stedet. Ellers kunne svaret både ha en innsigelse og gi enighet uten at TE godtar det (OV-U115 punkt 25).
+2. **Svarer BH med regningsarbeid på en fast sum, kan de skrive både et beløp og ord for innsigelsen etter 34.1.2.** Arbeidsvalg 2 sier «kan». Skriver de 30 000 kr, og TE godtar, er det 30 000 kr i fast sum. OV-U115 punkt 24 kan leses slik at et beløp ikke hører hjemme der.
 3. «Har alt krevd dager» gjelder kravet som står når BH spør, ikke et trukket.
 4. Innsigelsen etter 32.2 kan gjelde bare noen av varslene. Er et annet varsel igjen, kan BH godkjenne forholdet.
 5. BH kan mene både at et varsel kom for sent, og at et annet mangler. Det er én innsigelse med ett tall ([arbeidsvalg 1](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088403261)). Modellen skiller ikke de to.
@@ -63,15 +69,15 @@ H1–H10, H12, 59 B, 24-11, datoene og de andre setningene om forholdet og endri
 ## Ikke dekket
 
 - Når den ene innsigelsen fører fram, og en av de neste ikke gjør det. Svaret har ikke noe tall for det (76 D punkt 6).
-- Tallet for innsigelsen etter 33.6.1 må skrives. Vedtaket sier 0 bare for de andre.
+- Tallene for innsigelsene etter 33.6.1 og 34.1.3 må skrives. Vedtaket sier 0 bare for 33.4, 33.6.2 og 34.1.2.
+- Et beløp og en oppgjørsform uten beløp er ikke sammenlignet. Det gjelder når BH skriver 30 000 kr etter 34.1.2 og ellers regningsarbeid.
 - Når en forespørsel ble levert til prosjekthotellet (75 A), begrunnelsene og tekstene, og når et standpunkt først ble gitt (funn 11).
-- **BH mener at en kravpost med et beløp er regningsarbeid** ([arbeidsvalg 2](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088403261)). Modellen avviser en oppgjørsform som svar på et beløp.
 - Et krav som bestrider en endringsordre.
 - At datoene på varslene kravet viser til automatisk, ikke er senere enn kravet. Modellen krever ikke at brevene kommer i datorekkefølge.
 
 ## Forløpene
 
-[`forloepene.jsonl.gz`](resultater/forloepene.jsonl.gz) er forløpene til CI, 25 381 hendelser, og [`funnene.jsonl`](resultater/funnene.jsonl) er funnene for seg. `./forloep.sh <mappe>` skriver flere. [`Json.lean`](Json.lean) definerer formen, som er endret siden `be917fe`. **`mot-modellen.ts` er ikke tilpasset eller kjørt mot disse filene.**
+[`forloepene.jsonl.gz`](resultater/forloepene.jsonl.gz) er forløpene til CI, 27 538 hendelser, og [`funnene.jsonl`](resultater/funnene.jsonl) er funnene for seg. `./forloep.sh <mappe>` skriver flere. [`Json.lean`](Json.lean) definerer formen, som er endret siden `031f4a31a`: `deler` er borte, og `hvisForSent`, `hvisSvaretForSent`, `hvis34_1_3` og `godkjenner` er nye eller har fått nye verdier. **`mot-modellen.ts` er ikke tilpasset eller kjørt mot disse filene.**
 
 **Hver linje er én hendelse:**
 
@@ -99,15 +105,20 @@ H1–H10, H12, 59 B, 24-11, datoene og de andre setningene om forholdet og endri
 | BH | `vederlaget`, `fristen` | `null` eller det BH fyller ut: `{forSent, svaretForSent: [brevnr], ikkeHindret, poster, ledd}` |
 | BH | `omVarsler`, `spoer` | `[{varsel, innsigelse}]`, og sant når BH ber om dagene |
 
-**Det BH fyller ut:** `forSent` er innsigelsen etter 33.4 eller 34.1.2. Hver post har `hvisForSent` og `hvisSvaretForSent` (tall, eller `null` når BH ikke skrev noe), `berOmTilbud`, `merknad344` og ett av disse:
+**Det BH fyller ut:** `forSent` er innsigelsen etter 33.4 eller 34.1.2. Hver post har `berOmTilbud`, `merknad344`, og `hvisForSent` og `hvisSvaretForSent` med én av disse verdiene:
+
+- `null`: BH sa ikke noe. Tallet er 0, eller kravposten uten beløp er tapt
+- `"gjelderIkke"`: Innsigelsen gjelder ikke posten, og leddet finnes ikke der
+- et tall
+- `{medOrd: nr}`: nummeret på teksten om det som står igjen, når `godkjenner` er en form
+
+Posten har også ett av disse:
 
 - dager: `hvis33_6_1` (tall eller `null`) og `godkjenner` (tall)
-- beløp: `mot34_1_3: [varsel]` og `deler: [{varsler, krevd, godkjenner, begrenset}]`, med én del når beløpet ikke er delt
-- form: `mot34_1_3`, `mot34_3_3`, `godkjenner` (form eller `formenAvslaatt`) og `hvisKravetsForm` (form eller `null`)
+- beløp: `mot34_1_3: [varsel]`, `hvis34_1_3` (tall, eller `null` uten innsigelsen) og `godkjenner` (tall)
+- form, også på en kravpost med fast sum: `mot34_1_3`, `mot34_3_3`, `godkjenner` (form eller `formenAvslaatt`) og `hvisKravetsForm` (form eller `null`)
 
-For en post uten beløp er `hvisForSent` nummeret på teksten om det som står igjen.
-
-**Leddene** er det modellen regner ut: `[{hvis: [{innsigelse, svar}], ellers, berOmTilbud, merknad344}]`, ett for hver post. `ledd` er `null` når det ikke står noe krav. `utfall` har dem i `svar`.
+**Leddene** er tallene i rekkefølge: `[{hvis: [{innsigelse, svar}], ellers, berOmTilbud, merknad344}]`, ett for hver post. `ledd` er `null` når det ikke står noe krav. `utfall` har dem i `svar`.
 
 - `innsigelse`: `{forSent: punkt, mot?: [varsel]}`, `{forSent: "p33_6_2", forespoersler: [brevnr]}`, `ikkeHindret`, `annenForm` eller `ingenJustering`. `mot` står etter 32.2, 34.1.3 og 34.3.3.
 - `svar` og `ellers`: et tall, en form, `{begrenset: form, etter: [punkt]}`, `tapt`, `formenAvslaatt`, `{staarIgjen: nr, av: svar}` eller `ikkeSagt`.
@@ -120,69 +131,16 @@ For en post uten beløp er `hvisForSent` nummeret på teksten om det som står i
 
 **Arven:** `{avsluttet: {nr, dato, godtok} eller null, forespoersler (som forespurt), bygdPaa: [{sted, dato}], brevene: [{nr, dato}], datoer}`. I `datoer` gjelder den første for hvert dokument.
 
-**Eksempel:** svaret i forløp 4, uten `utfall`. BH skrev ikke noe tall for innsigelsen etter 33.4, så det er 0.
+**Eksempel:** svaret i eksempelet i 78 C, uten `utfall`. Innsigelsen etter 34.1.2 gjelder ikke betongen.
 
 ```json
-{
- "sett": "to-innsigelser",
- "nr": 29,
- "etter": 28,
- "hendelse": {
-  "brev": {
-   "nr": 4,
-   "dato": 28,
-   "datoer": [],
-   "fra": "BH",
-   "forholdet": {
-    "hvis": [],
-    "ellers": "godkjent"
-   },
-   "vederlaget": null,
-   "fristen": {
-    "forSent": true,
-    "svaretForSent": [
-     2
-    ],
-    "ikkeHindret": false,
+{"sett": "funn-2-ikke-betongen", "nr": 51, "etter": 50, "hendelse": {"brev": {"nr": 2, "dato": 7, "datoer": [], "fra": "BH", "forholdet": {"hvis": [], "ellers": "godkjent"},
+  "vederlaget": {"forSent": true, "svaretForSent": [], "ikkeHindret": false,
     "poster": [
-     {
-      "hvisForSent": null,
-      "hvisSvaretForSent": 6,
-      "hvis33_6_1": null,
-      "godkjenner": 11,
-      "berOmTilbud": false,
-      "merknad344": []
-     }
-    ],
+      {"hvisForSent": "gjelderIkke", "hvisSvaretForSent": null, "mot34_1_3": [{"punkt": "p34_1_3", "sted": {"dokument": 1}, "gjelder": 1}], "hvis34_1_3": 40000, "godkjenner": 120000, "berOmTilbud": false, "merknad344": []},
+      {"hvisForSent": null, "hvisSvaretForSent": null, "mot34_1_3": [], "hvis34_1_3": null, "godkjenner": 80000, "berOmTilbud": false, "merknad344": []}],
     "ledd": [
-     {
-      "hvis": [
-       {
-        "innsigelse": {
-         "forSent": "p33_4"
-        },
-        "svar": 0
-       },
-       {
-        "innsigelse": {
-         "forSent": "p33_6_2",
-         "forespoersler": [
-          2
-         ]
-        },
-        "svar": 6
-       }
-      ],
-      "ellers": 11,
-      "berOmTilbud": false,
-      "merknad344": []
-     }
-    ]
-   },
-   "omVarsler": [],
-   "spoer": false
-  }
- },
- "avvist": false
-}
+      {"hvis": [{"innsigelse": {"forSent": "p34_1_3", "mot": [{"punkt": "p34_1_3", "sted": {"dokument": 1}, "gjelder": 1}]}, "svar": 40000}], "ellers": 120000, "berOmTilbud": false, "merknad344": []},
+      {"hvis": [{"innsigelse": {"forSent": "p34_1_2"}, "svar": 0}], "ellers": 80000, "berOmTilbud": false, "merknad344": []}]},
+  "fristen": null, "omVarsler": [], "spoer": false}}, "avvist": false}
 ```

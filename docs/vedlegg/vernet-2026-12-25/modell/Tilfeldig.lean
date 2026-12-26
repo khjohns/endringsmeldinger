@@ -25,6 +25,7 @@ instance : Inhabited Grunn := ⟨.sviktEllerAnnet⟩
 instance : Inhabited Kravpost := ⟨⟨1, .sum 0, [], false⟩⟩
 instance : Inhabited Punkt := ⟨.p33_4⟩
 instance : Inhabited Form := ⟨.regning⟩
+instance : Inhabited Sagt := ⟨.ingenting⟩
 instance : Inhabited (Tilfeller Standpunkt) := ⟨.alltid .godkjent⟩
 
 /-- Et varsel etter `q`: et saken har, et i et dokument eller et tilfeldig brev, eller brevet selv. Brevene er nummerert på tvers av sakene. -/
@@ -77,21 +78,25 @@ def utfylt (s : Slag) (u : Utfylling) (p : Kravpost) : T Utfylt := do
       pure (.dager b ellers, if u.ikkeHindret then 0 else b.getD ellers)
     | .sum _, .vederlag => do
       let mot ← if p.saerskilt then noen .p34_1_3 60 else pure []
-      let vs := etter .p34_1_3
-      let del1 := if vs.length > 1 then krevd / 2 else krevd
-      let del (v : List Varsel) (k g : Nat) : T Del := do return ⟨v, k, g, ← if (v.any mot.contains) != (← sjanse 2) then some <$> under g else pure none⟩
-      let g := min ellers del1
-      let ds ← if vs.length > 1 then pure [← del (vs.take 1) del1 g, ← del (vs.drop 1) (krevd - del1) (ellers - g)] else pure [← del vs krevd ellers]
-      pure (.beloep mot ds, (ds.map fun d => d.begrenset.getD d.godkjent).sum)
+      let b ← under ellers
+      if ← sjanse 15 then pure (.form mot [] (← velg [some .regning, some .regning, some .enhetspriser, none]) none, krevd)
+      else pure (.beloep (if mot.isEmpty then none else some (mot, b)) ellers, if mot.isEmpty then ellers else b)
     | o, _ => do
       let form : T (Option Form) := do if ← sjanse 45 then (match o with | .form f => return some f | _ => return none) else velg [some .enhetspriser, some .regning, none]
       let g ← form
       let h ← if decide (o = .form .justerteEnhetspriser ∧ g ≠ some .justerteEnhetspriser) && (← sjanse 40) then some <$> velg [.enhetspriser, .justerteEnhetspriser] else pure none
       pure (.form (← if p.saerskilt then noen .p34_1_3 50 else pure []) (← if o = .form .justerteEnhetspriser then noen .p34_3_3 50 else pure []) g h, 0)
   let (resten, tak) := par
-  let b ← if u.svaretForSent.isEmpty then kanskje 1 (tall 3) else kanskje 60 (under tak)
-  let tak := if u.svaretForSent.isEmpty then tak else b.getD 0
-  let a ← if u.forSent then kanskje 60 (if p.oppgjoer.erSum then under tak else tall 9) else kanskje 1 (tall 3)
+  let erForm := match resten with | .form .. => true | _ => false
+  let sies (har : Bool) (tak : Nat) : T Sagt := do
+    if !har then return ← if ← sjanse 1 then velg [.gjelderIkke, .godkjenner 1, .medOrd 1] else pure .ingenting
+    match ← tall 10 with
+    | 0 | 1 | 2 => return .ingenting
+    | 3 | 4 | 5 => return .gjelderIkke
+    | _ => if erForm && (!p.oppgjoer.erSum || (← sjanse 70)) then return .medOrd (← tall 9) else return .godkjenner (← under tak)
+  let b ← sies (!u.svaretForSent.isEmpty) tak
+  let tak := if u.svaretForSent.isEmpty then tak else match b with | .godkjenner n => n | .gjelderIkke => tak | _ => 0
+  let a ← sies u.forSent tak
   return ⟨a, b, resten, ← sjanse (if p.oppgjoer.erForm then 15 else 1), ← if p.oppgjoer = .form .regning then noen .p34_4 30 else pure []⟩
 
 def svar (K : Kjerne) (s : Slag) : T (Option Utfylling) := do

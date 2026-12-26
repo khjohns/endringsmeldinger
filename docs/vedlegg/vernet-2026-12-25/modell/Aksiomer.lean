@@ -41,7 +41,7 @@ open HeleBrev
 #print axioms etter_nullstilling
 #print axioms sporet_av_brevene
 #print axioms H2
-#print axioms regnUt_lest
+#print axioms leddene_lest
 #print axioms Opphav.lengre
 #print axioms Opphav.tomt
 #print axioms godtar_gyldig
@@ -58,7 +58,7 @@ open HeleBrev
 #print axioms alle_foerst
 #print axioms alle_liste
 #print axioms liste_faller
-#print axioms alleLedd_regnUt
+#print axioms alleLedd_leddene
 #print axioms alleLedd_bytt
 #print axioms H8
 #print axioms H8_tall
@@ -77,7 +77,7 @@ open HeleBrev
 #print axioms brevTe_gyldig
 #print axioms alltid_innsigelser
 #print axioms ledd_godkjent
-#print axioms regnUt_godkjent
+#print axioms leddene_godkjent
 #print axioms godkjent_post
 #print axioms godkjent_kan_sendes
 #print axioms foerst_alltid
@@ -150,8 +150,14 @@ open HeleBrev
 #print axioms varer_etterTe
 #print axioms forespoerselen_varer
 #print axioms brevet_vises_ved_forespoerselen
-#print axioms sum_le
-#print axioms delene_stemmer_alltid
+#print axioms gjelder_ikke_leddene
+#print axioms gjelder_ikke_leddene_33_6_2
+#print axioms faar_samme
+#print axioms sammenfallet_er
+#print axioms gjelder_ikke
+#print axioms gjelder_ikke_33_6_2
+#print axioms beloepet_kan_alltid_besvares
+#print axioms fast_sum_kan_besvares_med_en_form
 #print axioms avslaget_staar
 #print axioms utgiftene_er_med
 #print axioms tilbud_uten_godtakelse
