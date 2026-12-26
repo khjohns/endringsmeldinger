@@ -87,10 +87,8 @@
   import {
     leggTilISaken,
     skrevet,
-    svaretLagtTilErstatter,
     tomKorrespondanse,
     tomtLagtTil,
-    utenSkjemaet,
     type Lagttilvalg,
   } from './korrespondansen';
   import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema, vedleggskart } from './nysak';
@@ -104,11 +102,9 @@
     krav: new Set(['krav', 'svare_paa_foresporsel']),
   };
   import { type Kravvalg } from './vederlagskrav';
-  import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
   import { oppdatertFristkrav, oppdatertVederlagskrav } from './oppdatertkrav';
   import Korrigering from './Korrigering.svelte';
   import Kunnskapsdato from './Kunnskapsdato.svelte';
-  import Retting from './Retting.svelte';
   import Paaberopelsesversjon from './Paaberopelsesversjon.svelte';
   import {
     tomtSvar,
@@ -139,7 +135,6 @@
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
   import {
     brevMedUtsagn,
-    datorettingene,
     brevene,
     brevet,
     brevinnholdene,
@@ -158,7 +153,6 @@
     LEGG_TIL,
     KORRIGERING,
     KUNNSKAPSDATO,
-    RETTING,
     KRAVSKJEMA,
     MOTTATT,
     NYVERSJON,
@@ -392,7 +386,6 @@
     fristkrav: (): Fristkravvalg | null => null,
     korrigering: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
-    retting: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     nyversjon: (): Versjonsvalg => ({
       tekst: '',
       vedlegg: [],
@@ -416,11 +409,8 @@
   } as const satisfies Record<Kravspor, Art>;
   type Svaret = Extract<Utkast, { art: (typeof svaretI)[Spor] }>;
   const erSvar = (x: Utkast): x is Svaret => x.art === svaretI[x.spor];
-  const kategorien = (x: Utkast) => (erSvar(x) ? 'svar' : 'krav');
-  /** `gjelder` for ny korrespondanse og et svar gitt før (U-2 i BF-49). Ellers er det ID-en til kravet
-   * eller svaret korrespondansen endres for, eller til brevet som legges til på nytt (U-12). */
+  /** `gjelder` for et nytt dokument. Ellers er det ID-en til dokumentet som legges til på nytt (U-12). */
   const NY = 'ny';
-  const SVARET_FOER = 'svaret-foer';
   const kanRegistrere = $derived(kjernesak.handlinger.includes('registrere_brev'));
   /** Det utkastet er, i forklaringen på at det ikke kan sendes. Ellers er det et brev. */
   const DET: Partial<Record<Art, keyof typeof USENDT.det>> = {
@@ -436,19 +426,14 @@
     korrespondanse: 'korrespondanse',
   };
   // Ett i saken, på siden det sist ble åpnet fra.
-  const I_SAKEN: readonly Art[] = ['innlegg', 'korrigering', 'kunnskapsdato', 'retting'];
+  const I_SAKEN: readonly Art[] = ['innlegg', 'korrigering', 'kunnskapsdato'];
 
   /** Det sist åpnede først. */
   let utkastene = $state<Utkast[]>([]);
   const finn = <A extends Art>(art: A, gjelder = '', s = valgt) =>
     utkastene.find(
-      (x) =>
-        x.art === art &&
-        x.gjelder === gjelder &&
-        !x.lagtTil &&
-        (x.spor === s || I_SAKEN.includes(art))
+      (x) => x.art === art && x.gjelder === gjelder && (x.spor === s || I_SAKEN.includes(art))
     ) as UtkastAv<A> | undefined;
-  const lagtTilI = (s: Spor) => utkastene.find((x) => x.spor === s && x.lagtTil);
   function nytt<A extends Skjemaart>(art: A, start: Partial<UtkastAv<A>> = {}): UtkastAv<A> {
     const valg = start.valg ?? tommeUtkast[art]();
     utkastene.unshift({
@@ -463,14 +448,11 @@
   }
   /** `undefined` til utkastene er hentet, og `null` uten et lager. */
   let lager = $state.raw<Utkastlager<Utkast> | null | undefined>();
-  /** Utkastet er sendt, lagt til eller forkastet. Korrespondansen som endres, følger det. */
-  function fjern(x: Utkast) {
-    const endringen = finn('korrespondanse', x.id, x.spor);
-    for (const { id } of [x, endringen].filter((y) => y !== undefined)) {
-      lager?.fjern(id);
-      utkastene = utkastene.filter((y) => y.id !== id);
-      vedleggene.forkast(id);
-    }
+  /** Utkastet er sendt, lagt til eller forkastet. */
+  function fjern({ id }: Utkast) {
+    lager?.fjern(id);
+    utkastene = utkastene.filter((y) => y.id !== id);
+    vedleggene.forkast(id);
   }
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
   let usendtFlate = $state<HTMLElement | null>(null);
@@ -488,13 +470,11 @@
   const harUtkast = (s: Spor) => utkastene.some((x) => x.spor === s && staar(x));
 
   /** `endre` får utkastet i skjemaet handlingen gjelder, når det kan endres. */
-  function aapneUtkast<X extends Utkast>(valgtUtkast: X, endre?: (x: X) => void) {
-    if (!erLaast(valgtUtkast)) {
-      endre?.(valgtUtkast);
-      foelgSaken(valgtUtkast);
+  function aapneUtkast<X extends Utkast>(x: X, endre?: (x: X) => void) {
+    if (!erLaast(x)) {
+      endre?.(x);
+      foelgSaken(x);
     }
-    // Er korrespondansen ikke ferdig endret, fortsetter parten der.
-    const x = (kanAapnes(valgtUtkast) && finn('korrespondanse', valgtUtkast.id)) || valgtUtkast;
     x.spor = valgt;
     utkastene = [x, ...utkastene.filter((y) => y.id !== x.id)];
     tilArbeid({ art: 'utkast', id: x.id });
@@ -508,17 +488,10 @@
     if (!u) return;
     const foer = valgeneI(x);
     if (erSvar(x)) oppdaterErstatter(x);
-    const sendt = x.lagtTil?.korrespondanse.dato || null;
-    if (x.art === 'vederlagssvar') foelgVederlagskravet(x.valg, u, sendt);
-    if (x.art === 'fristsvar') foelgFristkravet(x.valg, u, sendt);
-    if (x.art === 'vederlagskrav' && x.valg)
-      x.valg = oppdatertVederlagskrav(
-        x.valg,
-        u,
-        eldreKrav(u, 'vederlag', x.lagtTil?.korrespondanse.dato)
-      );
-    if (x.art === 'fristkrav' && x.valg)
-      x.valg = oppdatertFristkrav(x.valg, u, eldreKrav(u, 'frist', x.lagtTil?.korrespondanse.dato));
+    if (x.art === 'vederlagssvar') foelgVederlagskravet(x.valg, u);
+    if (x.art === 'fristsvar') foelgFristkravet(x.valg, u);
+    if (x.art === 'vederlagskrav' && x.valg) x.valg = oppdatertVederlagskrav(x.valg, u);
+    if (x.art === 'fristkrav' && x.valg) x.valg = oppdatertFristkrav(x.valg, u);
     // Tilpasningen er ikke noe parten har endret i brevet som er sendt.
     for (const s of x.sendes ?? []) if (s.valg === foer) s.valg = valgeneI(x);
     for (const f of x.framlagt ?? []) if (f.valg === foer) f.valg = valgeneI(x);
@@ -536,20 +509,15 @@
   };
 
   function utkasttittel(x: Utkast) {
-    const omtale = omtalen(x.art === 'korrespondanse' ? x.valg : x.lagtTil);
-    if (!omtale) return skjematittel(x);
-    return x.art === 'korrespondanse'
-      ? LEGG_TIL.korrespondansetittel(skjematittel(x), omtale)
-      : LEGG_TIL.utkasttittel(skjematittel(x), omtale);
+    const omtale = x.art === 'korrespondanse' ? omtalen(x.valg) : null;
+    return omtale ? LEGG_TIL.korrespondansetittel(skjematittel(x), omtale) : skjematittel(x);
   }
-  /** Korrespondansen slik kortene og kvitteringene viser til den, når parten har fylt ut nok. */
-  const omtalen = (v: Lagttilvalg | undefined) =>
-    v?.avsender && v.korrespondanse.type && v.korrespondanse.dato
+  /** Korrespondansen slik kortene viser til den, når parten har fylt ut nok. */
+  const omtalen = (v: Lagttilvalg) =>
+    v.avsender && v.korrespondanse.type && v.korrespondanse.dato
       ? omtalenAvKorrespondansen(v.avsender, v.korrespondanse.type, v.korrespondanse.dato)
       : null;
   function korrespondansetittelen(gjelder: string) {
-    if (utkastet(gjelder)) return LEGG_TIL.endre;
-    if (gjelder === SVARET_FOER) return FORHOLDSSVAR.leggTilSvar;
     return gjelder === NY ? LEGG_TIL.tittel : LEGG_TIL.tittelPaaNytt;
   }
   function skjematittel(x: Utkast): string {
@@ -570,8 +538,6 @@
       }
       case 'kunnskapsdato':
         return UTSAGNSTITTEL.kunnskapsdato;
-      case 'retting':
-        return RETTING.utkastet((u && datorettingene(u, x.gjelder)?.det) ?? null);
       case 'nyversjon':
         return FORHOLDET.oppdater;
       case 'paaberopelse':
@@ -922,21 +888,14 @@
 
   function forkast(x: Utkast) {
     fjern(x);
-    const omtale = omtalen(x.lagtTil);
-    if (omtale) return forkastetISporet(LEGG_TIL.forkastet(kategorien(x), omtale));
-    if (x.lagtTil) return forkastetISporet(MOTTATT.forkastet);
     if (x.art === 'vederlagsvarsel') return forkastetISporet(MOTTATT.varseletForkastet);
     if (x.art === 'vederlagskrav' || x.art === 'fristkrav')
       return forkastetISporet(MOTTATT.kravetForkastet);
     return forkastetISporet(erSvar(x) ? MOTTATT.svaretForkastet : MOTTATT.forkastet);
   }
-  /** Når et annet utkast står i sporet, sier meldingen hvilket som er forkastet, og hva som legges til. */
-  function forkastetISporet(tekst: string) {
-    const x = lagtTilI(valgt);
-    const omtale = omtalen(x?.lagtTil);
-    const staar = x && omtale ? ` ${LEGG_TIL.staar(kategorien(x), omtale)}` : '';
-    return tilSaken(harUtkast(valgt) ? tekst + staar : MOTTATT.forkastet, 'forkastet');
-  }
+  /** Når et annet utkast står i sporet, sier meldingen hvilket som er forkastet. */
+  const forkastetISporet = (tekst: string) =>
+    tilSaken(harUtkast(valgt) ? tekst : MOTTATT.forkastet, 'forkastet');
 
   /**
    * Etter en avvist sending kan saken være lastet på nytt. Har den fått en ny versjon, kan
@@ -1095,14 +1054,11 @@
           }
         );
       },
-      vises: (x) =>
-        noekler.some((n) => kjernesak.handlinger.includes(n)) ||
-        // Kjernen avviser et svar i en avsluttet sak og på et avvist forhold (`forutsetninger`, #2104).
-        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !erAvgjortAvTe(u, spor)),
+      vises: () => noekler.some((n) => kjernesak.handlinger.includes(n)),
     };
   }
   /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */
-  function aapneFor(art: 'korrigering' | 'kunnskapsdato' | 'retting', gjelder: string) {
+  function aapneFor(art: 'korrigering' | 'kunnskapsdato', gjelder: string) {
     melding = null;
     aapneUtkast(finn(art, gjelder) ?? nytt(art, { gjelder }));
   }
@@ -1123,11 +1079,6 @@
       noekler: [],
       vises: (x) => kjernesak.handlinger.includes(`oppgi_kunnskapsdato:${x.gjelder}`),
       skjema: kunnskapsdato,
-    },
-    retting: {
-      noekler: [],
-      vises: (x) => kjernesak.handlinger.includes(`rette_datoen:${x.gjelder}`),
-      skjema: retting,
     },
     nyversjon: {
       noekler: ['krav:forhold'],
@@ -1336,13 +1287,13 @@
   );
   /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
   const utkasterekka = $derived.by(() => {
-    const fraKorrespondanse = (x: Utkast) => x.art === 'korrespondanse' || !!x.lagtTil;
+    const fraKorrespondanse = (x: Utkast) => x.art === 'korrespondanse';
     const kort = utkastene.filter((x) => x.spor === valgt && staar(x) && !visesIKortet(x));
     return [...kort.filter((x) => !fraKorrespondanse(x)), ...kort.filter(fraKorrespondanse)];
   });
   /** Fristutkastet har bare varselet etter punkt 33.4. Kravet TE har skrevet, står i det samme utkastet. */
   const bareVarselet = (x: Utkast): x is UtkastAv<'fristkrav'> =>
-    x.art === 'fristkrav' && x.valg?.hva === 'varsel' && !x.lagtTil;
+    x.art === 'fristkrav' && x.valg?.hva === 'varsel';
   /** Saken er avsluttet, eller et krav sendt etter aksepten av avslaget holder den åpen, men ikke for forholdet. */
   const erAvgjortAvTe = (u: Utledning, spor: Spor): boolean =>
     avsluttetAvTe(u) || (spor === 'forhold' && u.forholdAvvist);
@@ -1368,63 +1319,40 @@
             : USENDT.forklaring(
                 aarsaken(aapent),
                 USENDT.det[bareVarselet(aapent) ? 'varsel' : (DET[aapent.art] ?? 'brev')],
-                !!aapent.lagtTil || aapent.art === 'korrespondanse'
+                aapent.art === 'korrespondanse'
               ),
         }
       : null
   );
   /**
-   * Kravet eller svaret i korrespondansen fylles ut i skjemaet for det (OV-U80). Utkastet starter
-   * uten partens eget, som står for seg (svaret på spørsmål 52 i #1065), så ingenting er forhåndsvalgt
-   * fra det (U-7 i BF-49). Går parten tilbake til korrespondansen og videre, står det.
-   */
-  function videreFraKorrespondansen(k: UtkastAv<'korrespondanse'>, kategori: 'krav' | 'svar') {
-    const s = k.spor;
-    const art = kategori === 'svar' || s === 'forhold' ? svaretI[s] : kravetI[s];
-    const lagtTil = $state.snapshot(k.valg) as Lagttilvalg;
-    fjern(k);
-    let x = lagtTilI(s);
-    if (x?.art === art) x.lagtTil = lagtTil;
-    else {
-      if (x) fjern(x);
-      x = nytt(art, { lagtTil }) as Utkast;
-    }
-    // Svarskjemaet byggherren kom fra, er ikke et påbegynt svar når det er tomt.
-    const svaret = k.gjelder === SVARET_FOER && finn('forholdssvar');
-    if (svaret && erTomtForholdssvar(svaret.valg)) fjern(svaret);
-    aapneUtkast(x);
-  }
-  /**
    * Er byggherrens gjeldende svar et annet enn da svaret ble påbegynt, erstatter utkastet det når
    * kjernen tilbyr bare et nytt svar (HF-U29, OV-U98). Det byggherren har fylt ut, står.
    */
-  function oppdaterErstatter({ lagtTil, valg, spor: s }: Svaret) {
+  function oppdaterErstatter({ valg, spor: s }: Svaret) {
     const kan = (h: 'svare' | 'revidere') => kjernesak.handlinger.includes(`${h}:${s}`);
-    if (lagtTil && u)
-      valg.erstatter = svaretLagtTilErstatter(kjernesak, u, s, lagtTil.korrespondanse.dato);
-    else if (kan('revidere') && !kan('svare')) valg.erstatter = u?.spor[s].gjeldendeSvar?.id;
+    if (kan('revidere') && !kan('svare')) valg.erstatter = u?.spor[s].gjeldendeSvar?.id;
   }
   /**
    * D-13 og U-12 i BF-49: skjemaet for korrespondansen, utfylt fra dokumentasjonen `b` og med
    * henvisningen til den (`retter`), så parten kan velge det den er etter kontrakten.
    */
   function leggTilPaaNytt(u: Utledning, b: Brevet) {
-    const d = u.journal.find((h) => h.art === 'dokument' && h.dokument.id === b.id);
-    if (d?.art !== 'dokument') return;
+    const d = u.dokumentene.find((x) => x.id === b.id);
+    if (!d) return;
     aapneKorrespondansen(b.id, {
       avsender: b.avsender,
-      spor: [...d.dokument.spor],
+      spor: [...new Set(d.innhold.flatMap((p) => p.spor ?? []))],
       korrespondanse: {
         type: b.korrespondansetype,
         sendemaate: b.sendemaate,
         dato: b.sendt ?? '',
         // Dokumentet er alt i saken; størrelsen er ikke lagret med det.
-        vedlegg: d.dokument.dokumentasjon.map((v) => ({ ...v, stoerrelse: 0 })),
+        vedlegg: d.dokumentasjon.map((v) => ({ ...v, stoerrelse: 0 })),
         beskrivelse: b.beskrivelse ?? '',
         retter: b.id,
         // OV-U133: henvisningen står til parten fjerner den. Den gjelder motpartens registrering
         // slik den står nå, helst den tråden viser (OV-U132).
-        ...(d.dokument.sammeKorrespondanse
+        ...(d.sammeKorrespondanse
           ? {
               samme:
                 [b.vistI, ...b.ogsaaLagtTil.map((o) => o.id).reverse()].find((id) => {
@@ -1436,50 +1364,13 @@
       },
     });
   }
-  /** Tilbake til korrespondansen fra krav- eller svarskjemaet. Endringen gjelder når parten går videre. */
-  function tilKorrespondansen(x: Utkast) {
-    const valg = $state.snapshot(x.lagtTil) as Lagttilvalg;
-    const k = finn('korrespondanse', x.id) ?? nytt('korrespondanse', { gjelder: x.id, valg });
-    tilbakeTil(k.id);
-  }
-  /** Tilbake til skjemaet korrespondansen ble åpnet fra, uten å legge den til. */
-  function avbrytKorrespondansen(k: Utkast) {
-    fjern(k);
-    tilbakeTil((utkastet(k.gjelder) ?? finn(svaretI[valgt]))?.id ?? null);
-  }
-  /**
-   * U-9 i BF-49: korrespondansen kravet eller svaret i sporet legges til fra, lagt til som
-   * dokumentasjon med merket «Skjemaet er ikke fylt ut» (D-12). Gir det som hindret, eller `null`.
-   */
-  async function leggTilUtenSkjemaet(x: Utkast): Promise<string | null> {
-    const v = x.lagtTil!.korrespondanse;
-    const hindring = await leggTilISaken(
-      kjernesak,
-      utenSkjemaet(v, x.spor, kategorien(x)),
-      vedleggskart(v.vedlegg),
-      LEGG_TIL.ikkeLagtTilFeil
-    );
-    if (!hindring) void lagtTilKvittering(x, LEGG_TIL.avbrudd.lagtTil);
-    return hindring;
-  }
-  const lagtTilProps = (x: Utkast) => ({
-    lagtTil: x.lagtTil?.korrespondanse ?? null,
-    onendre: () => tilKorrespondansen(x),
-    onavbrudd: () => leggTilUtenSkjemaet(x),
-    onlagttil: () => lagtTilKvittering(x, LEGG_TIL.lagtTil[kategorien(x)]),
-  });
-  /** Kravet, svaret eller korrespondansen `x` er lagt til, sammen med det den er bundet til. */
-  function lagtTilKvittering(x: Utkast, tekst: string) {
-    const lagt = utkastet(x.gjelder) ?? x;
-    const her = aapent?.id === x.id || aapent?.gjelder === lagt.id;
-    fjern(lagt);
-    // Et varsel TE ikke har fylt ut, kan ikke sendes når kravet er varselet.
-    const eget = finn('fristkrav', '', 'frist');
-    if (lagt.lagtTil && x.spor === 'frist' && eget?.valg?.hva === 'varsel' && !eget.valg.utenfor)
-      if (!kjernesak.handlinger.includes('sende_varsel:frist')) etterFristvarselet(eget);
+  /** Dokumentet er lagt til. */
+  function lagtTilKvittering(x: Utkast) {
+    const her = aapent?.id === x.id;
+    fjern(x);
     // Har parten gått til noe annet imens, blir parten der og ser kvitteringen.
-    if (her) return tilSaken(tekst, 'sendt');
-    melding = { tekst, art: 'sendt' };
+    if (her) return tilSaken(LEGG_TIL.lagtTil, 'sendt');
+    melding = { tekst: LEGG_TIL.lagtTil, art: 'sendt' };
   }
   /**
    * Skjemaet for varslene i vederlaget alene (U-1 i BF-37), med en rad for `hjemmel` når skjemaet
@@ -1562,8 +1453,8 @@
     else if (foresporselssvar.includes(n)) fristskjema('krav');
   }
   /** Fristskjemaet står åpent når kjernen tilbyr en av handlingene det åpnes fra. */
-  const fristskjemaTilbudt = ({ lagtTil, valg }: UtkastAv<'fristkrav'>) => {
-    const hva = (!lagtTil && valg?.hva) || 'krav';
+  const fristskjemaTilbudt = ({ valg }: UtkastAv<'fristkrav'>) => {
+    const hva = valg?.hva || 'krav';
     return kjernesak.tilbudte.some((h) => h.spor === 'frist' && FRISTSKJEMAET[hva].has(h.type));
   };
 
@@ -1689,34 +1580,6 @@
   />
 {/snippet}
 
-{#snippet retting(u: Utledning, x: UtkastAv<'retting'>)}
-  {@const gjelder = x.gjelder}
-  <Retting
-    {kjernesak}
-    {u}
-    {gjelder}
-    endringsordre={endringsordensKode}
-    bind:valg={x.valg}
-    onforkast={() => forkast(x)}
-    onbrevkontroll={(k) => {
-      tilKontroll({
-        ...k,
-        sendTekst: RETTING.sendTekst,
-        tilbakeTil: RETTING.tilbakeTil,
-        svarerPaa: brevMedUtsagn(u, gjelder),
-        henvisning: BREVKONTROLL.viserTil,
-        kvittering: RETTING.kvittering(
-          datorettingene(u, gjelder)!.det,
-          k.kommando.dato as string,
-          avsluttetAvTe(u),
-          endringsordensKode
-        ),
-        utkast: x.id,
-      });
-    }}
-  />
-{/snippet}
-
 {#snippet nyversjon(u: Utledning, x: UtkastAv<'nyversjon'>)}
   <Paaberopelsesversjon
     {kjernesak}
@@ -1771,18 +1634,17 @@
 {/snippet}
 
 {#snippet korrespondanse(u: Utledning, x: UtkastAv<'korrespondanse'>)}
-  {@const lagt = utkastet(x.gjelder) ? undefined : lagtTilI(x.spor)}
   <Korrespondanseskjema
     {kjernesak}
     grense={vedleggene.grense(x.id)}
     {u}
     spor={x.spor}
     bind:valg={x.valg}
-    iGang={lagt ? { kategori: kategorien(lagt), omtale: omtalen(lagt.lagtTil) ?? '' } : null}
-    oniGang={() => lagt && aapneUtkast(lagt)}
-    onneste={(k) => videreFraKorrespondansen(x, k)}
-    onlagttil={(k) => lagtTilKvittering(x, LEGG_TIL.lagtTil[k])}
-    onavbryt={() => avbrytKorrespondansen(x)}
+    onlagttil={() => lagtTilKvittering(x)}
+    onavbryt={() => {
+      fjern(x);
+      tilbakeTil(null);
+    }}
   />
 {/snippet}
 
@@ -1814,7 +1676,6 @@
     {kjernesak}
     grense={vedleggene.grense(x.id)}
     {u}
-    {...lagtTilProps(x)}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilKravkontroll(x, k)}
@@ -1847,7 +1708,6 @@
       {u}
       {sakslenke}
       ontilSporet={tilSporet}
-      {...lagtTilProps(x)}
       bind:valg={x.valg}
       onforkast={() => forkastUtkastet(x)}
       onbrevkontroll={(k) => tilKravkontroll(x, k)}
@@ -1855,7 +1715,6 @@
         etterFristvarselet(x);
         return tilSaken(FRISTKRAV.registrert, 'sendt');
       }}
-      onrett={(gjelder) => aapneFor('retting', gjelder)}
     />
   {/key}
 {/snippet}
@@ -1864,10 +1723,6 @@
   <Forholdssvar
     {kjernesak}
     {u}
-    {...lagtTilProps(x)}
-    onleggtil={() =>
-      // Svaret parten har gitt før, er sendt av parten selv (U-2 i BF-49).
-      aapneKorrespondansen(SVARET_FOER, { avsender: kjernesak.part, kategori: 'svar' })}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilSvarkontroll(x, k)}
@@ -1882,7 +1737,6 @@
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilSvarkontroll(x, k)}
     onforholdet={tilForholdet}
-    {...lagtTilProps(x)}
   />
 {/snippet}
 
@@ -1894,7 +1748,6 @@
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilSvarkontroll(x, k)}
     onforholdet={tilForholdet}
-    {...lagtTilProps(x)}
   />
 {/snippet}
 
@@ -2230,7 +2083,7 @@
         <Usendtutkast
           tittel={utkasttittel(usendt.x)}
           forklaring={usendt.forklaring}
-          tekstene={tekstene([usendt.x.lagtTil, usendt.x.valg])}
+          tekstene={tekstene(usendt.x.valg)}
           bind:element={usendtFlate}
           onforkast={foreldet ? undefined : () => forkastUtkastet(usendt.x)}
         />
@@ -2257,7 +2110,6 @@
             {sakslenke}
             onkorriger={(gjelder) => aapneFor('korrigering', gjelder)}
             onkunnskapsdato={(gjelder) => aapneFor('kunnskapsdato', gjelder)}
-            onrett={(gjelder) => aapneFor('retting', gjelder)}
             skjemaene={skjemanoeklene}
             utkast={harUtkast(valgt) ? utkastkortene : undefined}
             godkjenning={kortene.length || godkjenning?.feilet ? godkjenningskortene : undefined}

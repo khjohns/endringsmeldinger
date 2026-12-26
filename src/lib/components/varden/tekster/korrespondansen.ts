@@ -11,7 +11,6 @@ import type { Brevet, Brevref, Rettingen } from '../lesing';
 import { GRENSEN_FOR_VEDLEGG, SPORNAVN, VARSELNAVN, brevref, brevrefStor } from './felles';
 import type { Korrespondansehva, Korrespondansekategori } from './typer';
 import { dato, haerdet } from './format';
-import { RETTING } from './retting';
 import { innsigelsesordene } from './svaret';
 
 const KORRESPONDANSEORD: Record<
@@ -109,7 +108,7 @@ export const KORRESPONDANSEN = haerdet({
 });
 
 /** Korrespondansen en retting gjelder, med beskrivelsen og datoen den ble lagt til (U-12 i BF-49). */
-const rettingen = (r: Rettingen) =>
+const rettingen = (r: Pick<Rettingen, 'registrert'> & { beskrivelse: string | null }) =>
   `${r.beskrivelse ? `«${r.beskrivelse}»` : 'korrespondansen'} (lagt til ${dato(r.registrert)})`;
 
 /**
@@ -120,7 +119,8 @@ export const LEGG_TIL = haerdet({
   tittel: 'Legg til korrespondanse',
   tittelPaaNytt: 'Legg til korrespondansen på nytt',
   /** U-12 i BF-49: skjemaet er utfylt fra dokumentasjonen det retter. */
-  paaNytt: (r: Rettingen) => `Legges til i stedet for ${rettingen(r)}. Endre det som var feil.`,
+  paaNytt: (r: Pick<Rettingen, 'registrert'> & { beskrivelse: string | null }) =>
+    `Legges til i stedet for ${rettingen(r)}. Endre det som var feil.`,
   // OV-U80.
   vurderes: 'Dokumentet legges til slik det er. Innholdet vurderes ikke.',
   // U-2 og U-3 i BF-49.
@@ -172,13 +172,7 @@ export const LEGG_TIL = haerdet({
   leggTil: 'Legg til',
   gaaVidere: 'Gå videre',
   avbryt: 'Avbryt',
-  lagtTil: {
-    dokumentasjon: 'Korrespondansen er lagt til.',
-    varsel: 'Varselet er lagt til.',
-    krav: 'Kravet er lagt til.',
-    svar: 'Svaret er lagt til.',
-    aksept: 'Aksepten er lagt til.',
-  },
+  lagtTil: 'Dokumentet er lagt til.',
   /** Linja øverst i krav- og svarskjemaet (OV-U80). */
   fra: (omtale: string) => `Legges til fra ${omtale}.`,
   // OV-U80: løsningen lager ingen brevtekst, og der skjemaet og dokumentet spriker, er
@@ -234,16 +228,9 @@ export const LEGG_TIL = haerdet({
     `Byggherren har gjort gjeldende at ${innsigelsesordene(hjemmel, { post })} (${brevref(b)}).`,
   /** U-15 i BF-49, OV-U120: et eldre krav er varselet for kravposten. */
   // Språkfila, «Varselet i kravet»: hvor varselet ble gitt, ikke at kravet er varselet.
-  varseletErEldreKrav: (
-    b: Brevref,
-    sendt: string | null,
-    retting: Brevref | null,
-    post?: string
-  ) => {
-    const datoITeksten = sendt && b.nummer !== null && !retting ? `, sendt ${dato(sendt)}` : '';
-    const rettet =
-      sendt && retting ? ` ${RETTING.iSvaret({ dato: sendt, brev: retting }, 'kravet')}` : '';
-    return `Varselet${post ? ` for ${post}` : ''} ble gitt med kravet i ${brevref(b)}${datoITeksten}.${rettet}`;
+  varseletErEldreKrav: (b: Brevref, sendt: string | null, post?: string) => {
+    const datoITeksten = sendt && b.nummer !== null ? `, sendt ${dato(sendt)}` : '';
+    return `Varselet${post ? ` for ${post}` : ''} ble gitt med kravet i ${brevref(b)}${datoITeksten}.`;
   },
   /** U-15 i BF-49: ved det eldre kravet i tråden, i formen fra «Varselet i kravet» i språkfila. */
   varseletGittMedKravet: (poster: readonly string[]) =>

@@ -33,7 +33,6 @@ export interface Utkastvalg {
   fristkrav: Fristkravvalg | null;
   korrigering: Korrigeringsvalg;
   kunnskapsdato: Korrigeringsvalg;
-  retting: Korrigeringsvalg;
   nyversjon: Versjonsvalg;
   paaberopelse: Paaberopelsesskjema;
   varselsvar: Varselsvalg;
@@ -59,8 +58,6 @@ export interface UtkastAv<A extends Art> {
   /** Det utkastet gjelder, når parten kan ha flere av skjemaet, som et varsel eller et brev. */
   gjelder: string;
   valg: Utkastvalg[A];
-  /** Korrespondansen kravet eller svaret legges til fra (OV-U80, #3334). */
-  lagtTil?: Lagttilvalg;
   /** Sendingene der utfallet ikke er kjent. */
   sendes?: Sending[];
   /**
@@ -81,10 +78,8 @@ export interface Sending {
 /** Det skjemaene holder rede på selv: opplastingen, og postene slik de sto i brevet. */
 const IKKE_VALGT = ['opplasting', 'iBrevet'];
 /** Det parten har valgt og skrevet, slik det står nå. */
-export const valgeneI = (x: Pick<Utkast, 'valg' | 'lagtTil'>) =>
-  JSON.stringify([x.valg, x.lagtTil], (felt, v: unknown) =>
-    IKKE_VALGT.includes(felt) ? undefined : v
-  );
+export const valgeneI = (x: Pick<Utkast, 'valg'>) =>
+  JSON.stringify(x.valg, (felt, v: unknown) => (IKKE_VALGT.includes(felt) ? undefined : v));
 
 /** Opplastingen går i den åpne fanen, og lagres ikke med utkastet. */
 export function utenOpplasting(x: Utkast): Utkast {
@@ -95,13 +90,13 @@ export function utenOpplasting(x: Utkast): Utkast {
 
 /** Utkastet fra en annen form, på siden det sto på. */
 export function eldreUtkast({ id, utkast }: { id: string; utkast: unknown }): Utkast {
-  const { spor, valg, lagtTil } = utkast as { spor?: Spor; valg?: unknown; lagtTil?: unknown };
+  const { spor, valg } = utkast as { spor?: Spor; valg?: unknown };
   return {
     id,
     art: 'eldre',
     spor: KRAVSPOR.find((s) => s === spor) ?? 'forhold',
     gjelder: '',
-    valg: { lagtTil, valg },
+    valg: { valg },
   };
 }
 

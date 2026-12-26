@@ -5,7 +5,6 @@
   spørsmålet peker på `navn` i begge tilfellene. Under svaret står det når det gir opp innsigelsen.
 -->
 <script lang="ts">
-  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
   import { gjentarInnsigelsen, innsigelsenSomGisOpp, type Innsigelsesvisning } from './innsigelser';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
@@ -44,8 +43,6 @@
     beskrevetAv?: string;
   } = $props();
 
-  const hindrer = $derived(innsigelsenSomHindrer(innsigelsene));
-  const staar = $derived(hindrer?.utfall === 'staar' ? hindrer : null);
   const standpunktet = $derived(`${navn}-standpunkt`);
   const beskrivelsen = $derived(
     [innsigelsene.length ? standpunktet : undefined, beskrevetAv].filter(Boolean).join(' ') ||
@@ -77,17 +74,8 @@
     beskrevetAv={beskrivelsen}
     {valgfri}
     {hjelp}
-    valg={[
-      ...valg.map((v) => (staar && !v.verdi ? { ...v, merke: LEGG_TIL.somI(staar.brev) } : v)),
-      ...(kanTie ? [IKKE_OMTALT] : []),
-    ]}
-    bind:verdi={
-      () => (taus ? 'taus' : verdi),
-      (x) => {
-        taus = x === 'taus';
-        verdi = x === 'taus' ? null : x;
-      }
-    }
+    {valg}
+    bind:verdi
     {feil}
   >
     <!-- Den levende regionen står fra start, så teksten leses opp når den kommer. -->

@@ -899,11 +899,6 @@ export interface Sideprops {
   /** Varselet etter § 34.1.3 kjernen tilbyr TE å oppgi datoen for (`oppgi_kunnskapsdato:<id>`). */
   kunnskapsdatoVarselet?: string | null;
   onkunnskapsdato?: (varselet: string) => void;
-  /** Datoene for varslene og kravene lagt til, og rettingene av dem, per brev (`datolinjene`). */
-  datoene?: ReadonlyMap<string, Datolinjene>;
-  /** Varslene og kravene lagt til som TE kan rette datoen for (`rette_datoen:<id>`, BF-50). */
-  rettbare?: string[];
-  onrett?: (gjelder: string) => void;
   /** Brevene som har en handling ved seg, den brevet svarer på (U-16 i BF-44). */
   handlingerVed?: readonly string[];
   /** Handlingene ved brevet med ID-en. */

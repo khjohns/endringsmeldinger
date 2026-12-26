@@ -40,7 +40,6 @@ import {
   uavklarteInnsigelser,
   varseletGjelderOgsaa3412,
 } from '#kjerne/utledning/innsigelser.ts';
-import { sakenNaa, sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
 import { fristvarseletIKravet, fristvarseletSvaretGjelder } from '#kjerne/spor/frist/kommando.ts';
 import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
@@ -214,10 +213,10 @@ export const varseletFoer = (
 };
 
 /**
- * Byggherrens innsigelser mot varslene for kravpostene som et svar sendt `sendt` leses med, som
- * kjernen regner svaret med (VS-U80, VS-U81). `null` er et svar fra løsningen.
+ * Byggherrens innsigelser mot varslene for kravpostene som et nytt svar leses med, som kjernen
+ * regner svaret med (VS-U80, VS-U81).
  */
-export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
+export const innsigelseneSomStaar = (u: Utledning) =>
   standpunkteneTilVarslene(u).filter((x) => !x.iTide);
 
 /**
