@@ -1,10 +1,10 @@
-# Register over svar og føringer fra oppdragsgiver i #3462, 24.12–25.12.2026
+# Register over svar og føringer fra oppdragsgiver i #3462 og #3498, 24.12–26.12.2026
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–73 er serien fra 25.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–73 er serien fra 25.12, og 74–83 er fra 26.12. V30–V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**137 poster:** gjelder: 89, gjelder delvis: 23, erstattet: 22, uklart: 2, føring/bestilling: 1.
+**157 poster:** gjelder: 101, gjelder delvis: 26, erstattet: 27, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -505,7 +505,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): et varsel gjelder én ting etter én bestemmelse. To grunner er to varsler / B: brev og bestemmelse
 - **Ordrett:** «8. A: ja etter at tekst er kvalitetssikret»
 - **Begrunnelse eller forbehold:** Teksten må kvalitetssikres.
-- **Status:** gjelder delvis. Regelen om hva varselet gjelder, står. At innsigelsen «følger varselet» til nye kravposter og versjoner, er erstattet av 39 A.
+- **Status:** gjelder delvis. Regelen om hva varselet gjelder, står. At innsigelsen «følger varselet» til nye kravposter og versjoner, er erstattet av 39 A. 76 D og 77 D erstatter regelen for varslene etter 33.4 og 34.1.2, og etter 80 A er innsigelsen etter 32.2 samlet. Den står for de andre varslene.
 - **Regelen:** Et varsel gjelder én ting etter én bestemmelse, og en innsigelse rammer bare kravpostene som bygger på det.
 
 ## 9
@@ -595,7 +595,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A: ja / B (anbefalt): nei, dagene kreves i en ny versjon
 - **Ordrett:** «16. B»
 - **Begrunnelse eller forbehold:** Spørsmålet sa at dette er tolkning.
-- **Status:** gjelder. –
+- **Status:** gjelder. Utfylt av 76 D: Ett varsel er nok som hovedregel, og partene avgjør hva det dekker.
 - **Regelen:** Varselet etter 33.4 dekker forholdet. Et nytt hinder krever ikke et nytt varsel, bare et krav om dagene.
 
 ## 17
@@ -985,7 +985,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ett tall for hvert tilfelle (0, 6, 14) / B: to tall
 - **Ordrett:** «45 A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. –
+- **Status:** gjelder. Presisert av 76 D og 78 C: Hvert tall forutsetter at også de neste innsigelsene fører fram.
 - **Regelen:** BH oppgir ett tall for hvert tilfelle av innsigelser.
 
 ## 46
@@ -1085,7 +1085,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): tre tall, og det fjerde tilfellet i begrunnelsen / B: fire tall
 - **Ordrett:** «tre tall». Først: «Kan slike særskilte krav naturlig og logisk kan anvende enhetspriser? Er det ikke fire tall hvis ingen av BHs innsigelser fører frem?»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder delvis. Utfyller 45. Eksempelet med justerte enhetspriser er endret av 56 a.
+- **Status:** gjelder delvis. Utfyller 45, og er presisert som den. Eksempelet med justerte enhetspriser er endret av 56 a.
 - **Regelen:** BH oppgir ett tall for hver innsigelse og ett hvis ingen fører fram. Tilfellet der bare den første fører fram, skrives i begrunnelsen.
 
 ## 52
@@ -1175,7 +1175,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja, én forespørsel for hver påberopelse / B, som i dag: nei, høyst én i saken / C: ja, og den gamle faller bort med trekket
 - **Ordrett:** «58: forespørsel etter 33.6.2 burde knytte seg til grunnen til varselet etter 33.4 - et forhold (påberopelse) kan ha flere som kan ha flere forhold/grunner som kan gi krav på fristforlengeøsd (33.4) som altså foranlediger 33.6.2.» Om orkestratorens lesning: «Du forstår mitt svar til 58 riktig»
 - **Begrunnelse eller forbehold:** Svaret valgte ingen av alternativene. Lesningen ble lagt fram og bekreftet.
-- **Status:** gjelder. Endrer VS-U88 punkt 3, 6 og 7 og beslutningsdelen. 16 B står. Presisert av 63 A.
+- **Status:** erstattet av 76 D. Forespørselen gjelder det BH skriver, og ikke ett varsel. 16 B står.
 - **Regelen:** Forespørselen gjelder ett varsel etter 33.4. BH kan sende én for hvert varsel, så lenge TE ikke har krevd dager som bygger på det. Svarer TE for sent, rammer innsigelsen bare dagene som bygger på det varselet.
 
 ## 59
@@ -1235,7 +1235,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja / B: nei, bare fra en avsluttet sak til den nye
 - **Ordrett:** «Eller som anbefalt på alle spørsmål og teksten er for øvrig godkjent»
 - **Begrunnelse eller forbehold:** «Eller» er lest som «Ellers» av orkestratoren.
-- **Status:** gjelder delvis. Presiserer 58 og 59. 67 B erstatter leddet om vernet.
+- **Status:** gjelder delvis. 76 D: Forespørselen følger ikke varselet, men BH kan vise til den i en annen sak. 67 B erstattet leddet om vernet.
 - **Regelen:** Forespørselen gjelder varselet, uansett hvilken sak kravet står i. Innsigelsen etter 33.6.2 gjelder der også.
 
 ## 64
@@ -1285,7 +1285,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): nei, BH sier hva de godkjenner for hvert varsel / B, som i dag: ja, når kravet svarer på en forespørsel
 - **Ordrett:** «A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Erstatter arbeidsvalget til 58 om fordelingen.
+- **Status:** gjelder delvis. TE trenger ikke fordele dagene på varslene. Etter 76 D svarer BH ikke for hvert varsel.
 - **Regelen:** TE trenger ikke fordele dagene på varslene. Gjelder innsigelsen etter 33.6.2 bare noen av varslene, sier BH hvor mange dager de godkjenner for hvert varsel, både hvis den fører fram, og hvis den ikke gjør det.
 
 ## 69
@@ -1315,7 +1315,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A, som i dag: bare når TE aldri har vist til varselet BH spurte om / B (anbefalt): nei, aldri når BH har bedt om dagene i et brev / C: ja, når kravet ikke viser til varselet
 - **Ordrett:** «B, B, B», på 71, 72 og 73
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Presiserer 58. Erstatter arbeidsvalgene V24 og nr. 8.
+- **Status:** gjelder delvis. Løsningen hindrer ikke innsigelsen, og partene avgjør om den fører fram. Etter 76 D knyttes dagene og forespørselen ikke til et varsel. Presisert av 75 A.
 - **Regelen:** BH sier hvilken forespørsel og hvilke dager innsigelsen gjelder. Begge ser hva den bygger på, og partene avgjør om den fører fram.
 
 ## 72
@@ -1325,7 +1325,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A: nei / B (anbefalt): ja
 - **Ordrett:** «B, B, B», på 71, 72 og 73
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Presiserer 56 a. Arbeidsvalget S6 faller for justerte enhetspriser.
+- **Status:** gjelder. Presiserer 56 a. Arbeidsvalget S6 faller for justerte enhetspriser. V30 bekrefter at avslaget står foran 34.1.3.
 - **Regelen:** Brevet sier at BH avslår justeringen, og at prisene bare justeres slik de måtte forstå hvis avslaget ikke fører fram. Arbeidsvalg fra orkestratoren: Svaret sier ikke mer enn det, og avslaget står etter 34.1.2, men foran 34.1.3 og 34.3.3.
 
 ## 73
@@ -1337,6 +1337,206 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. OV-U79 står.
 - **Regelen:** Et dokument legges alltid til med en fil. Er noe bare sagt, laster parten opp et referat eller et notat.
+
+## 74
+
+- **Svaret:** [8086785413](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413) · **Spørsmålet:** [8086251189](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086251189)
+- **Spørsmål:** Skal BH fordele kravet på deler, og løsningen regne ut tallene i svaret, når innsigelsene gjelder ulike deler av kravet?
+- **Alternativer:** A (anbefalt): ja / B, nærmest i dag: BH skriver selv alle tallene for hver del, og løsningen avviser svaret når de ikke stemmer
+- **Ordrett:** «Velger 74 A»
+- **Begrunnelse eller forbehold:** Oppdragsgiver så en tegning av forløpet, dagens skjema og en skisse av skjemaet før svaret.
+- **Status:** erstattet av 76 D for dagene og av 78 C for beløp. Ikke ført som vedtak.
+- **Regelen:** BH oppgir for hver del varslene og forespørslene, og hva de godkjenner. Løsningen regner ut tallene. Hvert tall forutsetter at også alle de neste fører fram, og at de foran ikke gjør det.
+
+## 75
+
+- **Svaret:** [8086917752](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752) · **Spørsmålet:** [8086787601](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086787601)
+- **Spørsmål:** Skal TE oppgi når de mottok forespørselen om dagene (33.6.2), når den er sendt fra løsningen?
+- **Alternativer:** A (anbefalt): nei / B, som i V34: ja, frivillig
+- **Ordrett:** «75 A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Erstatter V34 og presiserer 71.
+- **Regelen:** Løsningen viser når forespørselen ble sendt, og når den ble levert til prosjekthotellet. Mener TE at de mottok den senere, skriver de det i begrunnelsen. Løsningen avgjør ikke når den ble mottatt. Står den i et dokument, oppgir TE datoen som før.
+
+## 76
+
+- **Svaret:** [8088068658](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658) · **Spørsmålet:** [8088037418](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088037418)
+- **Spørsmål:** Hva gjelder varselet etter punkt 33.4, og hvordan svarer BH på det?
+- **Alternativer:** D (anbefalt): varselet gjelder forholdet, altså årsaken, og BH svarer samlet / B: som vedtakene nå. A, der BH deler dagene i deler, var forkastet før spørsmålet ble stilt
+- **Ordrett:** «D og D som anbefalt». Før svaret: «Er forhold a eller y? Hva hvis vi sammenligner med 33.2 som også sier "forholdet"?»
+- **Begrunnelse eller forbehold:** Oppdragsgiver visste at teksten ikke var lest av andre etter de siste rettingene.
+- **Status:** gjelder. Erstatter 58 og V35, og endrer 8, 63, 68, 71, 74 og V36. 79 A har erstattet en setning i punkt 2. Ført som VS-U163.
+- **Regelen:** Se de seks punktene i VS-U163.
+
+## 77
+
+- **Svaret:** [8088068658](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658) · **Spørsmålet:** [8088037418](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088037418)
+- **Spørsmål:** Skal det samme gjelde varselet om vederlag etter punkt 34.1.2?
+- **Alternativer:** D (anbefalt): ja / B: som vedtakene nå
+- **Ordrett:** «D og D som anbefalt»
+- **Begrunnelse eller forbehold:** Som 76.
+- **Status:** gjelder. Erstatter V32, og endrer 8. Ført som VS-U164.
+- **Regelen:** Se VS-U164.
+
+## 78
+
+- **Svaret:** [8089001897](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897) · **Spørsmålet:** [8088940672](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672)
+- **Spørsmål:** Skal et beløp kunne deles innenfor en kravpost i BHs svar?
+- **Alternativer:** C (anbefalt): nei / D, 74 A for beløp: ja. A og B i [den første versjonen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088716221) ble ikke valgt
+- **Ordrett:** «C anbefalt. Er BH uenig i hvordan posten samler flere forhold så avslår han, skriver dette, så kan TE evt fremlegge nytt krav med flere poster». Om den første versjonen: «Forstår ikke 78. Er ikke det ulike kravposter? En for betong og en for armering»
+- **Begrunnelse eller forbehold:** Tillegget erstatter siste setning i C.
+- **Status:** gjelder. Erstatter 74. Ført som VS-U165.
+- **Regelen:** Se VS-U165.
+
+## 79
+
+- **Svaret:** [8088940672](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672) · **Spørsmålet:** [8088716221](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088716221)
+- **Spørsmål:** Når er kravet selv et varsel?
+- **Alternativer:** A (anbefalt): når det ikke viser til et annet, eller når TE sier det / B, slik 76 D var: når det ikke finnes et annet, eller når TE sier det
+- **Ordrett:** «79 A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Endrer 76, og gjelder også 77. Ført i VS-U163 punkt 2.
+- **Regelen:** Se VS-U163 punkt 2.
+
+## 80
+
+- **Svaret:** [8089609400](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089609400) · **Spørsmålet:** [8089544710](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089544710)
+- **Spørsmål:** Kan en innsigelse etter punkt 32.2 gjelde bare ett av flere varsler om samme pålegg?
+- **Alternativer:** A (anbefalt): nei, BH svarer samlet / B: ja, og BH kan likevel godkjenne endringen
+- **Ordrett:** «80 A på ubesvart spørsmål»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Endrer 8 for varslene etter 32.2. Ført som VS-U166.
+- **Regelen:** Se VS-U166.
+
+## 81
+
+- **Svaret:** [8089715637](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089715637) · **Spørsmålet:** [8089622671](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089622671)
+- **Spørsmål:** Kan BH kreve et tilbud og samtidig si hva det sene varselet fører til?
+- **Alternativer:** A (anbefalt): ja / B: nei, svaret sier at varselet kom for sent, men ikke hva det fører til
+- **Ordrett:** «81 A, ja og dette gjelder generelt da kontraktens punkt 5 sier at innsigelser må fremmes uten ugrunnet opphold. Skjema som BH fyller ut kan da ikke "fjerne" BHs mulighet til å fremme innsigelsen»
+- **Begrunnelse eller forbehold:** Oppdragsgiver ga en generell regel i det samme svaret.
+- **Status:** gjelder. Presiserer 72. Ført som VS-U167, sammen med 82 og 83.
+- **Regelen:** Se VS-U167.
+
+## 82
+
+- **Svaret:** [8089885017](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017) · **Spørsmålet:** [8089812473](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089812473)
+- **Spørsmål:** Kan BH frafalle pålegget og samtidig si at TE varslet for sent?
+- **Alternativer:** A (anbefalt): nei / B: ja, som et subsidiært standpunkt
+- **Ordrett:** «82: BH sier jo da prinsipalt at det ble varslet for sent. Subsidiært frafalt. Er ikke det klart?»
+- **Begrunnelse eller forbehold:** Lest som B av orkestratoren, som sa det til oppdragsgiver.
+- **Status:** gjelder. Endrer GR-U41 punkt 2. Ført som VS-U167.
+- **Regelen:** Se VS-U167.
+
+## 83
+
+- **Svaret:** [8089945476](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476) · **Spørsmålet:** [8089873418](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089873418)
+- **Spørsmål:** Gjelder regelen også når det er TEs valg som gjør at skjemaet ikke har innsigelsen?
+- **Alternativer:** A (anbefalt): ja / B: nei, regelen gjelder bare BHs egne valg i svaret
+- **Ordrett:** «83 A og ja og ja.»
+- **Begrunnelse eller forbehold:** De to andre svarene gjelder setningene som er tatt ut, og et tillegg i vedtaksskillen. Etterpå spurte oppdragsgiver om 34.3.3 og 34.4, ordrett: «Hva er hensikten med at BH skal si noe om dette?» En ny midterste setning er godkjent med «ja til begge» ([8090347303](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090347303)).
+- **Status:** gjelder. Endrer OV-U115 punkt 23 og VS-U164. Ført som VS-U167.
+- **Regelen:** Se VS-U167.
+
+## V30
+
+- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
+- **Spørsmål:** Varselet om utgiftene (34.1.3) kom for sent, og BH avslår også at enhetsprisene justeres. Hva står først i svaret?
+- **Alternativer:** Avslaget (anbefalt) / innsigelsen
+- **Ordrett:** «Avslaget»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Bekrefter arbeidsvalget til 72.
+- **Regelen:** Avslaget står foran innsigelsen etter 34.1.3.
+
+## V31
+
+- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
+- **Spørsmål:** BH mener at en kravpost med justerte enhetspriser skal gjøres opp som regningsarbeid. Kan de samtidig avslå at enhetsprisene justeres?
+- **Alternativer:** Ja, med regningsarbeid først (anbefalt) / nei
+- **Ordrett:** «Ja, med regningsarbeid først»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Følger av VS-U56 og 72.
+- **Regelen:** Svaret sier først regningsarbeid. Hvis enhetspriser likevel gjelder, justeres de ikke.
+
+## V32
+
+- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
+- **Spørsmål:** TE varslet to ganger etter 34.1.2, og bare det siste varselet kom for sent. Kravposten har ikke noe beløp. Hva er tapt hvis innsigelsen fører fram?
+- **Alternativer:** Bare det som bygger på det siste varselet (anbefalt) / BH må svare for hele posten
+- **Ordrett:** «Bare det som bygger på det siste varselet»
+- **Begrunnelse eller forbehold:** –
+- **Status:** erstattet av 77 D: BH beskriver med ord hva som eventuelt står igjen.
+- **Regelen:** Se VS-U164.
+
+## V33
+
+- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
+- **Spørsmål:** BH mener at posten er regningsarbeid, avslår justeringen, og mener at varselet om utgiftene (34.1.3) kom for sent. Hva gjelder når TE godtar?
+- **Alternativer:** Regningsarbeid, uten utgiftene som alt var påløpt (anbefalt) / regningsarbeid uten begrensning
+- **Ordrett:** «Regningsarbeid, uten utgiftene som alt var påløpt»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder.
+- **Regelen:** Innsigelsen etter 34.1.3 gjelder også for regningsarbeidet.
+
+## V34
+
+- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
+- **Spørsmål:** Hvilken dato viser løsningen for når TE mottok forespørselen om dagene (33.6.2)?
+- **Alternativer:** Datoen de selv oppgir (anbefalt) / alltid sendedatoen
+- **Ordrett:** «Datoen de selv oppgir»
+- **Begrunnelse eller forbehold:** –
+- **Status:** erstattet av 75 A.
+- **Regelen:** –
+
+## V35
+
+- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
+- **Spørsmål:** BH ba om dagene for stein. TE krever dager på et annet varsel, og bytter så til varselet om stein i et kort brev. Er brevet med byttet svaret på forespørselen?
+- **Alternativer:** Ja (anbefalt) / nei, bare et nytt krav er et svar
+- **Ordrett:** «Ja»
+- **Begrunnelse eller forbehold:** –
+- **Status:** erstattet av 76 D punkt 4: TE sier selv om et brev svarer på forespørselen. Ikke ført som vedtak.
+- **Regelen:** Løsningen viser datoen for byttet som svaret, og BH kan ikke be om dagene for det varselet på nytt. BH kan fortsatt mene at svaret kom for sent.
+
+## V36
+
+- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
+- **Spørsmål:** BH ba om dagene for stein i sak A. I sak B krever TE dager uten å vise til det varselet. Kan BH bruke forespørselen fra sak A i svaret i sak B?
+- **Alternativer:** Ja (anbefalt) / nei, bare når kravet der viser til varselet om stein
+- **Ordrett:** «Ja»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder delvis. BH kan bruke forespørselen fra en annen sak, og det står i 76 D punkt 5. At begge ser hvilket varsel den gjaldt, har ikke lenger noe å gjelde for. Ikke ført som en egen post.
+- **Regelen:** Begge ser hvilken sak og hvilket varsel forespørselen gjaldt.
+
+## V37
+
+- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
+- **Spørsmål:** Hva avgjør når den nye kjernen og Lean-modellen gir ulikt svar?
+- **Alternativer:** Vedtaket (anbefalt) / modellen
+- **Ordrett:** «Bør avgjøres konkret om modellen eller vedtakene har beste løsning. Vedtak har mye historikk som kan undersøkes; modellen viser kanskje et enklee»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. En føring for arbeidet. Den gjelder ikke partene og er ikke et vedtak.
+- **Regelen:** Orkestratorens lesning: Hvert avvik vurderes konkret. Er modellens løsning bedre, legges den fram for oppdragsgiver som en endring av vedtaket. Til det er avgjort, gjelder vedtaket.
+
+## 26-F1 Valgene lagt fram i spørsmålsverktøyet
+
+- **Svaret:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746) · **Spørsmålet:** – (føring)
+- **Spørsmål:** Ingen.
+- **Alternativer:** –
+- **Ordrett:** «Legg frem valgene du har tatt med spørsmålsverktøyet.»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder for V30–V37.
+- **Regelen:** Arbeidsvalgene stilles i spørsmålsverktøyet, også når de gjelder kontrakten.
+
+## 26-F2 Tegningene holdes oppdatert
+
+- **Svaret:** [8086785413](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413) · **Spørsmålet:** – (føring)
+- **Spørsmål:** Ingen.
+- **Alternativer:** –
+- **Ordrett:** «Tenker også det kan være fint å lagre disse tegningene, og holde dem oppdatert mot vedtakene.» Om regelen orkestratoren skrev: «Fin regel om tegning» ([8086917752](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752))
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder.
+- **Regelen:** Viser en tegning i `docs/vedtaksregister/` noe vedtaket endrer, rettes tegningen i samme PR. Lista i README-fila ved tegningene sier hvilke vedtak hver tegning viser.
 
 ## Teksten i #3501
 

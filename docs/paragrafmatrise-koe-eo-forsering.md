@@ -220,8 +220,9 @@ endringsordre og forsering.
   [GR-U8](plans/vedtak.md#gr-u8).
   B-13 «frafalt» (24.09, merknaden 04.10), med underkategoriene fra
   [GR-U18](plans/vedtak.md#gr-u18): der pålegget er
-  byggherrens eget. #235: frafall kan ikke stå i samme svar som en påberopelse av preklusjon.
-  Etter frafallet kan byggherren påberope den i et nytt svar (GR-U41 punkt 2). SK-01 og
+  byggherrens eget. Frafallet kan stå subsidiært til innsigelsen etter punkt 32.2, og byggherren
+  kan også gjøre den i et nytt svar etter frafallet ([VS-U167](plans/vedtak.md#vs-u167), som endrer
+  #235 og GR-U41 punkt 2). SK-01 og
   #213 (05.10). [MM-U13](plans/vedtak.md#mm-u13)
   (merknaden 10.10: bygget).
 - **Kjernen i dag:** bygget. `GRUNNLAGSRESULTATER`, `gyldigeResultater` og `erByggherrensPaalegg` i
