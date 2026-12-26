@@ -52,13 +52,11 @@
     brevMedUtsagn,
     brevene,
     brevITraaden,
-    sendtSammeDag,
     ulesteBrev,
     fristtabellen,
     handlingerISporet,
     innleggSomViserTil,
     paaberopteVarsler,
-    datolinjene,
     kunnskapsdatoTilbudt,
     leveringene,
     vedleggsleveringene,
@@ -107,7 +105,6 @@
     historikk,
     onkorriger,
     onkunnskapsdato,
-    onrett,
     onakseptbrev,
     ontrekkbrev,
     onforesporselbrev,
@@ -138,8 +135,6 @@
     onkorriger?: (opplysning: string) => void;
     /** TE oppgir eller endrer kunnskapsdatoen for varselet etter § 34.1.3 (BF-48). */
     onkunnskapsdato?: (varselet: string) => void;
-    /** TE retter datoen for et varsel eller et krav lagt til (U-1 i BF-50). */
-    onrett?: (gjelder: string) => void;
     /** Aksepten til brevkontrollen, med virkningen slik kjernen regner den. */
     onakseptbrev: (k: TilBrevkontrollen) => void;
     /** Trekket til brevkontrollen, med det som trekkes og avkallet (KA-U51, #2013). */
@@ -191,7 +186,6 @@
   });
   const valgtBrev = $derived(alleBrev.find((b) => b.id === visesId));
   const visesBrev = $derived(valgtBrev);
-  const sammeDag = $derived(sendtSammeDag(u));
   let oeverst = $state.raw<Snippet<[Brevet]>>();
   let verktoy = $state.raw<Snippet<[Brevet]>>();
   const uleste = $derived(
@@ -282,11 +276,6 @@
   const korrigerbare = $derived(
     kjernesak.tilbudte.flatMap((h) => (h.type === 'korrigere' && h.gjelder ? [h.gjelder] : []))
   );
-  // Datoen rettes ved varselet eller kravet i brevtråden, ikke i lista (U-1 i BF-50).
-  const rettbare = $derived(
-    kjernesak.tilbudte.flatMap((h) => (h.type === 'rette_datoen' && h.gjelder ? [h.gjelder] : []))
-  );
-  const datoene = $derived(datolinjene(u, rettbare));
   // Datoen etter § 34.1.3 oppgis ved varselet i brevtråden, ikke i lista (U-4 i BF-48).
   const kunnskapsdatoVarselet = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
   const menyvalg = $derived(
@@ -297,8 +286,7 @@
           !iSammeSvar(h.noekkel) &&
           !iBlokken.some((v) => v.noekkel === h.noekkel) &&
           h.type !== 'korrigere' &&
-          h.type !== 'oppgi_kunnskapsdato' &&
-          h.type !== 'rette_datoen'
+          h.type !== 'oppgi_kunnskapsdato'
       )
       .map((h) => h.noekkel)
   );
@@ -400,7 +388,7 @@
   // rettet, kan legges til på nytt med valget (OV-U17).
   const kanRettes = $derived(
     new Set(
-      u.registrerteBrev.flatMap((r) => (r.lagtTilAv === part && !r.rettetAv ? [r.dokument] : []))
+      u.dokumentene.flatMap((d) => (d.lagtTilAv === part && d.rettetAv === null ? [d.id] : []))
     )
   );
   const brevMedId = $derived(new Map(alleBrev.map((b) => [b.id, b])));
@@ -461,26 +449,12 @@
   // Handlingen står ved brevet den gjelder, og bare trekket står nederst. En handling uten brev i
   // tråden står i kortet over (oppdragsgiver 27.11 i #2477).
   const trekket = $derived(resten.filter((n) => omtalen(n)?.nederst));
-  // Et varsel sendt på annen måte legges til med «Legg til korrespondanse» øverst i tråden, så det
-  // ikke står to ganger (oppdragsgiver 03.12 i #2591).
   const kanLeggeTil = $derived(
     kjernesak.handlinger.includes('registrere_brev') && skjemaene.includes('registrere_brev')
   );
-  // Svar 1 A i #2697: et varsel kjernen bare lar totalentreprenøren legge til, ikke sende, har
-  // veien til «Legg til korrespondanse» i blokken, fordi kravskjemaet ikke har valget.
-  const bareLeggeTil = $derived(
-    kanLeggeTil &&
-      iSporet.some(
-        (h) =>
-          h.type === 'varsle' &&
-          h.hjemmel !== null &&
-          (h.hjemmel === '33.4' || erVederlagsvarselhjemmel(h.hjemmel)) &&
-          !iBlokken.some((b) => b.hjemmel === h.hjemmel)
-      )
-  );
   const plassert = $derived(
     resten
-      .filter((n) => !trekket.includes(n) && !(kanLeggeTil && handlingen(n)?.type === 'varsle'))
+      .filter((n) => !trekket.includes(n))
       .map((n) => {
         const b = gjelderBrevet(n);
         return { n, ved: b && iTraaden.has(b) ? b : null };
@@ -880,7 +854,7 @@
 {/snippet}
 
 {#snippet varselblokk()}
-  <Varselblokk varsler={iBlokken} {bygget} onvelg={velg} {bareLeggeTil} />
+  <Varselblokk varsler={iBlokken} {bygget} onvelg={velg} />
 {/snippet}
 
 {#snippet lestBrevet(b: Brevet)}
@@ -900,14 +874,9 @@
     brev={b}
     {iRaden}
     {oeverst}
-    dokumentasjon={u.ikkeVurderteBrev.includes(b.id)}
     {vedleggslevering}
-    {datoene}
-    {rettbare}
-    {onrett}
     egen={paaNyttVed.get(b.id)}
     {onpaanytt}
-    sammeDag={sammeDag.get(b.id) ?? []}
   />
 {/snippet}
 
@@ -961,9 +930,6 @@
       {onkorriger}
       {kunnskapsdatoVarselet}
       {onkunnskapsdato}
-      {datoene}
-      {rettbare}
-      {onrett}
       {handlingerVed}
       handling={vedBrevene}
       brevet={lestBrevet}
@@ -978,7 +944,7 @@
       }}
       ondatohandling={tilDatohandlingen}
       merknad={tomt ? tomtHode : undefined}
-      varselblokk={iBlokken.length || bareLeggeTil ? varselblokk : undefined}
+      varselblokk={iBlokken.length ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}
     />
     {#if !tomt && ((handlingVed === null && primaer) || utenBrev.length)}

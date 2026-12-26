@@ -4,22 +4,19 @@
  */
 
 import type { OppgittDatofelt } from '#kjerne/typer.ts';
-import type { Enkeltvarselhjemmel } from '#kjerne/utledning/typer.ts';
+import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/typer.ts';
 import {
   datoeneVedVarselet,
   utsagnetMedDatoen,
   type DatertUtsagn,
-  type SakenPaaDagen,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Datorad } from './Datorader.svelte';
 import { brevet, type Brevet } from './lesing';
-import { RETTING, SKJEMA, brevref, dato, kalenderdager } from './tekster';
+import { SKJEMA, brevref, dato, kalenderdager } from './tekster';
 
-/** Et varsel eller et krav med datoen som gjaldt på dagen, og brevene. */
-export interface DatertMedBrev extends Omit<DatertUtsagn, 'dokument' | 'rettetI'> {
+/** Et varsel eller et krav med datoen, og brevet eller dokumentet det står i. */
+export interface DatertMedBrev extends Omit<DatertUtsagn, 'dokument'> {
   brev: Brevet;
-  /** Brevet med rettingen datoen kommer fra, eller `null`. */
-  rettetI: Brevet | null;
 }
 
 export interface VarselsdatoeneMedBrev {
@@ -30,45 +27,31 @@ export interface VarselsdatoeneMedBrev {
   kravet: DatertMedBrev | null;
 }
 
-const medBrev = ({ saken }: SakenPaaDagen, x: DatertUtsagn | null): DatertMedBrev | null =>
-  x && {
-    id: x.id,
-    dato: x.dato,
-    oppgitt: x.oppgitt,
-    brev: brevet(saken, x.dokument)!,
-    rettetI: x.rettetI === null ? null : brevet(saken, x.rettetI),
-  };
+const medBrev = (u: Utledning, x: DatertUtsagn | null): DatertMedBrev | null =>
+  x && { id: x.id, dato: x.dato, brev: brevet(u, x.dokument)! };
 
 /** Varselet eller kravet `id` med datoen og brevene. */
-export const datertMedBrev = (p: SakenPaaDagen, id: string): DatertMedBrev | null =>
-  medBrev(p, utsagnetMedDatoen(p, id));
+export const datertMedBrev = (u: Utledning, id: string): DatertMedBrev | null =>
+  medBrev(u, utsagnetMedDatoen(u, id));
 
 /** Datoene for kravet `krav`, eller for et nytt krav når det er utelatt. */
 export function varselsdatoene(
-  p: SakenPaaDagen,
+  u: Utledning,
   hjemmel: Enkeltvarselhjemmel,
   krav?: string,
   felt?: OppgittDatofelt | null
 ): VarselsdatoeneMedBrev {
-  const { klarOver, varselet, kravet } = datoeneVedVarselet(p, hjemmel, krav, felt);
+  const { klarOver, varselet, kravet } = datoeneVedVarselet(u, hjemmel, krav, felt);
   return {
-    klarOver: klarOver && { dato: klarOver.dato, brev: brevet(p.saken, klarOver.dokument)! },
-    varselet: varselet?.id === krav ? null : medBrev(p, varselet),
-    kravet: medBrev(p, kravet),
+    klarOver: klarOver && { dato: klarOver.dato, brev: brevet(u, klarOver.dokument)! },
+    varselet: varselet?.id === krav ? null : medBrev(u, varselet),
+    kravet: medBrev(u, kravet),
   };
 }
 
-/** Raden for varselet eller kravet, med brevet datoen kommer fra. Uten en dato står ingen rad. */
+/** Raden for varselet eller kravet, med brevet datoen kommer fra. */
 export const datoraden = (navn: string, x: DatertMedBrev | null): Datorad[] =>
-  x?.dato
-    ? [
-        {
-          navn,
-          verdi: dato(x.dato),
-          kilde: x.rettetI ? SKJEMA.datorader.rettetI(x.rettetI) : brevref(x.brev),
-        },
-      ]
-    : [];
+  x ? [{ navn, verdi: dato(x.dato), kilde: brevref(x.brev) }] : [];
 
 /** Navnene på radene som skiller skjemaene. */
 export interface Datonavnene {
@@ -104,7 +87,3 @@ export function datoradene(
       : []),
   ];
 }
-
-/** Setningen om den rettede datoen for varselet, eller `null` når den ikke er rettet. */
-export const rettingslinja = (x: DatertMedBrev | null): string | null =>
-  x?.dato && x.rettetI ? RETTING.iSvaret({ dato: x.dato, brev: x.rettetI }, 'varselet') : null;

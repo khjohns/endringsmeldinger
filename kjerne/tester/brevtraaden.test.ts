@@ -281,16 +281,15 @@ describe('brevtråden: tilstanden og relasjonene per spor (#2560)', () => {
       regelversjon: KJERNE.regler.versjon,
       ...lagtTil,
     });
-    const kopi = (avsender: 'TE' | undefined, samme: string) => ({
+    const kopi = (samme: string) => ({
       type: 'registrert_brev',
       ...lagtTil,
-      ...(avsender ? { avsender } : {}),
-      spor: ['vederlag'],
+      innhold: [{ avsender: 'TE', art: 'annet', spor: 'vederlag' }],
       beskrivelse: 'Aksept av svaret',
       samme_korrespondanse: samme,
     });
-    const bh = s.send('BH', kopi('TE', aksept.event_id));
-    const te = s.send('TE', kopi(undefined, bh.event_id));
+    const bh = s.send('BH', kopi(aksept.event_id));
+    const te = s.send('TE', kopi(bh.event_id));
     const u = s.u();
     expect(u.sammeKorrespondanse.map((g) => g.dokument)).toEqual([te.event_id]);
     const deler = brevtraaden(u);

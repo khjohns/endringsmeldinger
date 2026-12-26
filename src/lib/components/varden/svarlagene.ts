@@ -11,7 +11,6 @@ import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
 import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
-import { innsigelserLestMedILagene } from '#kjerne/frosset/byggeklosser.ts';
 import {
   kravposterI,
   rammerPosten,
@@ -196,17 +195,6 @@ export function lageneISvaret(
   const krav = kravene.find((k) => k.id === svar.gjelder);
   const poster = svar.spor === 'vederlag' && krav ? kravposterI(krav).map((p) => p.id) : [];
   for (const l of lagene) l.innsigelsene = innsigelseneI(l, innsigelsenI, svar.spor === 'vederlag');
-  // VS-U119, VS-U120: innsigelsen mot varselet svaret ble lest med, står i laget sitt, og et senere
-  // lag gjelder hvis den ikke fører frem. Den etter § 34.1.3 rammer postene som i `innsigelsen`.
-  const { virkninger, innsigelser_lest_med: lestMed } = svar.beslutningsgrunnlag;
-  for (const { hjemmel, lag } of innsigelserLestMedILagene(virkninger, lestMed, svar.standpunkter))
-    lagene[lag + grunner.length - 1]?.innsigelsene.push({
-      innsigelse: hjemmel === '33.6.1' ? { art: 'spesifisering' } : { art: 'varsel', hjemmel },
-      rammer:
-        hjemmel === '34.1.3'
-          ? (post) => post === undefined || rammerPosten({ innsigelse: '34.1.3' }, post)
-          : () => true,
-    });
   // OV-U117: heller ikke en innsigelse som ikke rammer en post med standpunkt i laget, som
   // innsigelsen etter § 34.1.3 når laget også har en kravpost (lagslinjen i brevet).
   const posteneI = (lag: number) =>

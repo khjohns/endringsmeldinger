@@ -24,7 +24,6 @@ import {
   svar,
   tilbud,
   TREKKET,
-  utenFelt,
   VEDERLAG_DELVIS,
 } from './brevsak.ts';
 import { medKravpostIder } from './klient.ts';
@@ -39,7 +38,7 @@ const KRAVET: Record<Kravspor, Data> = {
     innhold: tilbud(125000),
     utdypning: 'Pelingen.',
   },
-  frist: { ...utenFelt(FRISTKRAV, 'varsel'), innhold: { frister: [{ frist_id: 1, dager: 20 }] } },
+  frist: { ...FRISTKRAV, innhold: { frister: [{ frist_id: 1, dager: 20 }] } },
 };
 /** Saken med en registrert frist, så dagene i fristen kan regnes. */
 const nySak = () =>

@@ -30,7 +30,7 @@ import { P1 } from './klient.ts';
 import type { Avsnitt, Blankett, Dokument, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { utenAvsnitt } from './formatprove.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import {
   INNLEGGET,
   BEGRUNNELSE,
@@ -175,8 +175,6 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
             versjon: 2,
             data: {
               krav: [{ id: randomUUID(), spor: 'forhold', hovedkategori: 'endring', ...innhold }],
-              opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-01' }],
-              ...SOM_BREV,
             },
           },
         ],
@@ -405,7 +403,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
   it('en ny kravversjon viser til den den erstatter (KA-U52 punkt 4, #1379)', () => {
     const s = sakMedKrav();
-    const utenVarsel = utenFelt(FRISTKRAV, 'varsel');
+    const utenVarsel = FRISTKRAV;
     const rad = s.send('TE', {
       ...utenVarsel,
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 30 }] },
@@ -423,7 +421,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
   it('en frist som er trukket og tatt med igjen i en ny form, sier hvilken frist den erstatter (KA-U79)', () => {
     const s = sakMedKrav();
-    const utenVarsel = utenFelt(FRISTKRAV, 'varsel');
+    const utenVarsel = FRISTKRAV;
     const forste = () => innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister;
     const a = forste()[0]!.id;
     s.send('TE', {
@@ -848,9 +846,9 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const varsel = {
-      type: 'varsel',
+      type: 'registrert_brev',
       ...SOM_BREV,
-      varsler: [{ hjemmel: '33.4' }],
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-09-28',
       dokumentasjon: [randomUUID()],
     };
@@ -867,9 +865,9 @@ describe('meldingene før påberopelsen er sendt (språkfila, #1955)', () => {
     const uten = sak();
     expect(
       uten.avvisning('TE', {
-        type: 'varsel',
+        type: 'registrert_brev',
         ...SOM_BREV,
-        varsler: [{ hjemmel: '33.4' }],
+        innhold: [varselpunktet({ hjemmel: '33.4' })],
         sendt: '2026-09-28',
         dokumentasjon: [randomUUID()],
       })
@@ -884,9 +882,7 @@ describe('vedleggene står i teksten (A4)', () => {
   const dokument = (filnavn: string[]): Dokument => ({
     id: 'brevet',
     avsender: 'TE',
-    lagtTilAv: 'TE',
     registrert: '2026-10-05T10:00:00Z',
-    opplysninger: [],
     dokumentasjon: filnavn.map((f) => ({
       vedlegg_id: randomUUID(),
       filnavn: f,
@@ -902,21 +898,12 @@ describe('vedleggene står i teksten (A4)', () => {
     brevnummer: null,
     merking: null,
     deresRef: [],
-    korrespondansetype: null,
-    sendemaate: null,
-    beskrivelse: null,
-    spor: [],
-    retter: null,
-    ikkeISaken: false,
-    sammeKorrespondanse: null,
-    ikkeFyltUt: null,
   });
   const saken = {
     sakskode: { kode: 'koe' as const, loepenummer: 17 },
     tittel: TITTEL,
     svarPaaPaaberopelsen: null,
     datoopplysninger: [],
-    rettetDato: {},
     sisteKunnskapsdato: null,
     subsidiaer: { vederlag: [], frist: [] },
     avklartVedFrafall: false,
@@ -924,9 +911,7 @@ describe('vedleggene står i teksten (A4)', () => {
     varselOgsaaEtter3412: undefined,
     kravpostvarsler: {},
     varseletISvaret: {},
-    utenVirkning: [],
     varsletFoer: {},
-    registrerteVarsler: {},
     paaberopelse: null,
   };
 
@@ -1084,9 +1069,9 @@ describe('formen på tall og datoer', () => {
       expect(s.avvist('TE', { ...FRISTKRAV, varsel: { sendt } })).toBe('UGYLDIG_FORM');
     expect(
       s.avvist('TE', {
-        type: 'varsel',
+        type: 'registrert_brev',
         ...SOM_BREV,
-        varsler: [{ hjemmel: '33.4' }],
+        innhold: [varselpunktet({ hjemmel: '33.4' })],
         sendt: '2026-02-30',
         dokumentasjon: [randomUUID()],
       })
@@ -1200,8 +1185,6 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
           underkategori: 'irregulaer_endring',
         },
       ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
     });
     return s;
   };
@@ -1253,12 +1236,13 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
       new Map([
         [VARSELBREVET, { vedlegg_id: VARSELBREVET, filnavn, innhold_sha256: '0'.repeat(64) }],
       ]);
-    const kontroll = forhaandsvis(FRISTKRAV, kontekst, s.journal, KJERNE, lager('varsel.pdf'));
+    const kravet = { ...FRISTKRAV, dokumentasjon: [VARSELBREVET] };
+    const kontroll = forhaandsvis(kravet, kontekst, s.journal, KJERNE, lager('varsel.pdf'));
     expect(kontroll.godtatt, 'kontrollsak').toBe(true);
     const vist = kontroll.godtatt ? forhaandsvistBrev(kontroll.hendelser.at(-1)!) : null;
     const melding =
       'Filnavnet til vedlegget «varsel 😀.pdf» har tegnet «😀» (U+1F600), som PDF-en av brevet ikke kan vise.';
-    for (const kommando of [FRISTKRAV, { ...FRISTKRAV, ...vist }]) {
+    for (const kommando of [kravet, { ...kravet, ...vist }]) {
       const u = vurder(kommando, kontekst, s.journal, KJERNE, lager('varsel 😀.pdf'));
       expect(u.godtatt ? null : u.avvisning).toEqual({ regel: 'UGYLDIG_FORM', melding });
     }
@@ -1433,6 +1417,7 @@ describe('brevets nummer i saken (LV-U44, LV-U45, N3 i #1497)', () => {
     s.send('TE', PAABEROPELSE);
     const rad = s.send('TE', {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'annet' }],
       sendt: '2026-10-02',
       korrespondansetype: 'e_post',
       beskrivelse: 'Referat fra byggemøte',
@@ -1440,7 +1425,7 @@ describe('brevets nummer i saken (LV-U44, LV-U45, N3 i #1497)', () => {
     });
     const med = (data: Record<string, unknown>) =>
       lesJournal([...s.journal.slice(0, -1), { ...rad, data }], KJERNE.leserformat).at(-1)!.art;
-    expect(med(rad.data), 'kontrollsak').toBe('dokument');
+    expect(med(rad.data), 'kontrollsak').toBe('lagt_til');
     expect(med({ ...rad.data, brevnummer: 7 })).toBe('ukjent');
   });
 
@@ -1465,6 +1450,7 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     // Registrert korrespondanse får ikke noe nummer i saken (LV-U45).
     s.send('TE', {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'annet' }],
       sendt: '2026-10-02',
       korrespondansetype: 'e_post',
       beskrivelse: 'Referat fra byggemøte',
@@ -1587,8 +1573,8 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     s.send('TE', PAABEROPELSE);
     const varselet = (korrespondansetype: string, sendt: string) =>
       s.send('TE', {
-        type: 'varsel',
-        varsler: [{ hjemmel: '33.4' }],
+        type: 'registrert_brev',
+        innhold: [varselpunktet({ hjemmel: '33.4' })],
         sendt,
         korrespondansetype,
         beskrivelse: 'Varsel om fristforlengelse',
@@ -1598,7 +1584,7 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     expect(epost.data.korrespondansetype).toBe('e_post');
     /** Byggherrens svar på fristkravet, som påberoper at varselet kom for sent. */
     const fristsvaret = (t: ReturnType<typeof sak>) => {
-      t.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+      t.send('TE', FRISTKRAV);
       const brev = {
         type: 'brev',
         svar: [
@@ -1626,8 +1612,8 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
       const t = sak();
       t.send('TE', PAABEROPELSE);
       t.send('TE', {
-        type: 'varsel',
-        varsler: [{ hjemmel: '33.4' }],
+        type: 'registrert_brev',
+        innhold: [varselpunktet({ hjemmel: '33.4' })],
         sendt: '2026-10-02',
         korrespondansetype,
         beskrivelse: 'Varsel om fristforlengelse',
@@ -1671,8 +1657,8 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     s.send('TE', PAABEROPELSE);
     expect(
       s.avvisning('TE', {
-        type: 'varsel',
-        varsler: [{ hjemmel: '34.1.2' }],
+        type: 'registrert_brev',
+        innhold: [varselpunktet({ hjemmel: '34.1.2' })],
         sendt: '2026-10-02',
         dokumentasjon: [randomUUID()],
       })?.melding
@@ -1683,8 +1669,8 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const rad = s.send('TE', {
-      type: 'varsel',
-      varsler: [{ hjemmel: '33.4' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-10-02',
       korrespondansetype: 'e_post',
       beskrivelse: 'Varsel om fristforlengelse for pelingen',
@@ -1696,8 +1682,8 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     expect(s.u().registrerteBrev, 'og er ikke dokumentasjon').toEqual([]);
     expect(
       s.avvisning('TE', {
-        type: 'varsel',
-        varsler: [{ hjemmel: '34.1.2' }],
+        type: 'registrert_brev',
+        innhold: [varselpunktet({ hjemmel: '34.1.2' })],
         sendt: '2026-10-02',
         ...SOM_BREV,
         beskrivelse: '  ',
@@ -1721,8 +1707,8 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const rad = s.send('TE', {
-      type: 'varsel',
-      varsler: [{ hjemmel: '33.4' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-10-02',
       ...SOM_BREV,
       sendemaate: 'prosjekthotell',
@@ -1738,7 +1724,7 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
         KJERNE.leserformat
       ).at(-1)!;
     const lest = lestMed(rad, {});
-    expect(lest.art === 'dokument' && lest.dokument.sendemaate, 'kontrollsak').toBe(
+    expect(lest.art === 'lagt_til' && lest.lagtTil.sendemaate, 'kontrollsak').toBe(
       'prosjekthotell'
     );
     expect(lestMed(rad, { korrespondansetype: 'e_post' }).art).toBe('ukjent');

@@ -27,7 +27,7 @@ const PAALEGG = { hovedkategori: 'endring', underkategori: 'irregulaer_endring',
 const SVIKT = { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER };
 const VARSEL = { avsender: 'TE', art: 'varsel', spor: 'forhold', hjemmel: '32.2' };
 
-const KRAVET_OM_FRIST = utenFelt(FRISTKRAV, 'varsel');
+const KRAVET_OM_FRIST = FRISTKRAV;
 
 const paaberop = (varsler?: unknown[], innhold: Data = PAALEGG): Data => ({
   ...PAABEROPELSE,

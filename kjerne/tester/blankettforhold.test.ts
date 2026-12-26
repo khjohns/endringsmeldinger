@@ -45,7 +45,6 @@ import {
   svar,
   TITTEL,
   tilbud,
-  utenFelt,
   vederlagssvar,
 } from './brevsak.ts';
 
@@ -540,7 +539,7 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
 
   // VS-U96 punkt 39, BL-23: et svar bare på varselet er ikke et svar på kravet.
   describe('når byggherren bare svarer på varselet, avslår brevet ikke kravet (VS-U96 punkt 39)', () => {
-    const kravSomVarsel = utenFelt(FRISTKRAV, 'varsel');
+    const kravSomVarsel = FRISTKRAV;
     const paaVarselet = (s: Sak) => ({
       ...svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null),
       bare_varselet: true,
@@ -808,7 +807,6 @@ describe('totalentreprenørens samlede brev (eksempel 10, BL-25)', () => {
         tittel: TITTEL,
         svarPaaPaaberopelsen: null,
         datoopplysninger: [],
-        rettetDato: {},
         sisteKunnskapsdato: null,
         subsidiaer: { vederlag: [], frist: [] },
         avklartVedFrafall: false,
@@ -816,9 +814,7 @@ describe('totalentreprenørens samlede brev (eksempel 10, BL-25)', () => {
         varselOgsaaEtter3412: undefined,
         kravpostvarsler: {},
         varseletISvaret: {},
-        utenVirkning: [],
         varsletFoer: {},
-        registrerteVarsler: {},
         paaberopelse: krav.forhold.gjeldendeKrav!,
       },
       KJERNE.regler

@@ -1,6 +1,5 @@
 <!--
-  Skallet for et skjema som blir et brev (#2119): utkastkortet med linja for korrespondanse lagt
-  til, oppsummeringen av det som mangler, spørsmålene, knappen til brevkontrollen og «Forkast
+  Skallet for et skjema som blir et brev (#2119): utkastkortet, oppsummeringen av det som mangler, spørsmålene, knappen til brevkontrollen og «Forkast
   utkast» nederst (#3020), og høyre kolonne med panelet og tidslinja, eller brevet ved siden av. Mønstrene står i `system.md`:
   `Utkastkort`, «Høyre kolonne i et skjema», «Lesing ved siden av», «En knapp er aldri sperret»
   og «Forkast utkast». Ved siden av blar pilene i brevene i tråden på siden for sporet, som på
@@ -8,11 +7,10 @@
   sendeflyten kommer fra `sendeflyt.svelte.ts`.
 -->
 <script lang="ts">
-  import type { ComponentProps, Snippet } from 'svelte';
+  import type { Snippet } from 'svelte';
   import type { Part, Spor } from '#kjerne/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import type { Korrespondansevalg } from './korrespondansen';
   import type { Brevet } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { faarPlass } from './fastlinje.svelte';
@@ -24,7 +22,6 @@
   import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
-  import Lagttillinje from './Lagttillinje.svelte';
   import Manglene from './Manglene.svelte';
   import Melding from './Melding.svelte';
   import Panelramme from './Panelramme.svelte';
@@ -44,12 +41,8 @@
     spor,
     onvedsiden,
     sendes = true,
-    lagtTil = null,
     oppdatertMed = null,
     staarEndret = [],
-    avbrudd = null,
-    part = null,
-    onendre = () => {},
     flyt,
     mangler,
     manglerTittel,
@@ -76,17 +69,10 @@
     spor: readonly Spor[];
     onvedsiden?: (vedSiden: boolean) => void;
     sendes?: boolean;
-    /** Korrespondansen kravet eller svaret legges til fra (OV-U80), eller `null`. */
-    lagtTil?: Korrespondansevalg | null;
     /** Brevet med kravet utkastet er oppdatert med (`oppdatertkrav.ts`), eller `null`. */
     oppdatertMed?: Brevet | null;
     /** Postene og fristene det brevet ikke har, og som står fordi TE har endret dem. */
     staarEndret?: string[];
-    /** U-9 i BF-49: spørsmålet når skjemaet for kravet eller svaret lagt til lukkes. */
-    avbrudd?: ComponentProps<typeof Forkastutkast>['avbrudd'];
-    part?: Part | null;
-    /** Tilbake til korrespondansen. */
-    onendre?: () => void;
     flyt: ReturnType<typeof sendeflyt>;
     mangler: Mangel[];
     /** Tittelen på oppsummeringen av det som mangler, for et brev som sendes herfra. */
@@ -127,8 +113,7 @@
     () => onvedsiden
   );
   const manglerVises = $derived(knapp && flyt.forsoekt && mangler.length > 0);
-  const sendesHerfra = $derived(sendes && !lagtTil);
-  const merke = $derived(sendesHerfra ? undefined : LEGG_TIL.utkast);
+  const merke = $derived(sendes ? undefined : LEGG_TIL.utkast);
   // Steget gjør det samme som knappen, også ventingen mens et vedlegg lastes opp (`Knapp`, `opptatt`).
   const tilKontroll = () => {
     if (knapp && !knapp.opptatt) knapp.onclick();
@@ -160,18 +145,14 @@
       <!-- #2696: under 1181 px, og når et brev står ved siden av i stedet for panelet, står
         stegviseren og stempelet over arket. -->
       {#if side.smal || side.vedSiden}
-        <Skjemasteg
-          stegene={sendesHerfra}
-          {merke}
-          onkontroll={sendesHerfra ? tilKontroll : undefined}
-        />
+        <Skjemasteg stegene={sendes} {merke} onkontroll={sendes ? tilKontroll : undefined} />
       {/if}
       <Utkastkort
         {id}
         tittel={hode.tittel}
         nummer={hode.nummer}
         {avsender}
-        sendes={sendesHerfra}
+        {sendes}
         gjelder={oppfolging?.linje ? gjelder : undefined}
         {handling}
       >
@@ -188,16 +169,8 @@
             />
           </div>
         {/if}
-        {#if lagtTil && part}
-          <Lagttillinje {part} valg={lagtTil} {onendre} />
-        {/if}
         {#if manglerVises}
-          <Manglene
-            tittel={lagtTil ? LEGG_TIL.mangler : manglerTittel}
-            {mangler}
-            {ongaa}
-            bind:element={oppsummering}
-          />
+          <Manglene tittel={manglerTittel} {mangler} {ongaa} bind:element={oppsummering} />
         {/if}
         {#if oppdatertMed}
           <div class="oppdatert" class:under={manglerVises}>
@@ -210,7 +183,7 @@
         {/if}
         {@render children()}
         <Skjemafot knapp={knapp ? sendeknapp : undefined}>
-          <Forkastutkast tekst={forkastTekst} {onforkast} avbrudd={lagtTil ? avbrudd : null} />
+          <Forkastutkast tekst={forkastTekst} {onforkast} />
         </Skjemafot>
       </Utkastkort>
     {/snippet}
@@ -229,9 +202,9 @@
         <Panelramme
           bind:element={panelet}
           fast={plass.faarPlass}
-          stegene={sendesHerfra}
+          stegene={sendes}
           {merke}
-          onkontroll={sendesHerfra ? tilKontroll : undefined}
+          onkontroll={sendes ? tilKontroll : undefined}
         >
           {@render panel()}
         </Panelramme>

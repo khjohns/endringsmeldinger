@@ -20,7 +20,6 @@ import { type Krav, type Kravspor, SPOR, type Spor } from '../typer.ts';
 import { kraveneI, svareneI, varsleneI } from '../utledning/bortfallet.ts';
 import { paaberopelsenPaaDagen } from '../utledning/gjeldende.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -65,8 +64,7 @@ const vederlagskravet =
   };
 
 const svaret = (s: Sak, spor: Spor, krav: Krav, vurderinger: Data, dag: number): Data => {
-  const paaberopelse =
-    spor === 'forhold' ? krav : paaberopelsenPaaDagen(sakenPaaDagen(s.u(), dato(dag)));
+  const paaberopelse = spor === 'forhold' ? krav : paaberopelsenPaaDagen(s.u());
   const utregning = regnUtSvar(spor, vurderinger, { krav, paaberopelse }, KJERNE.regler);
   return { type: 'brev', svar: [svar(spor, krav.id, vurderinger, utregning, null)] };
 };
@@ -316,7 +314,7 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
   it('regnes mot den nye påberopelsen når det er sendt samme dag som den (OV-U104)', () => {
     const s = sakenFoer();
     const { id } = leggTil(s, I_VEDERLAGET, foerSvaret);
-    const paaberopelsen = (dag: number) => paaberopelsenPaaDagen(sakenPaaDagen(s.u(), dato(dag)));
+    const paaberopelsen = (dag: number) => paaberopelsenPaaDagen(s.u());
     expect(paaberopelsen(10)?.id).toBe(id['påberopt på nytt']);
     expect(paaberopelsen(9)?.id).toBe(alleKrav(s, 'forhold')[0].id);
   });

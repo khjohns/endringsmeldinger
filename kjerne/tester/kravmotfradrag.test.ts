@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { utled } from '../sakstyper/register.ts';
 import { NYTTELAST_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
@@ -44,7 +43,7 @@ function avvisningen(u: Utledning, ...poster: Post[]) {
   }));
   return NYTTELAST_I_VEDERLAGET.kravsperre(
     { type: 'krav', spor: 'vederlag', innhold: { kravposter } },
-    sakenPaaDagen(u, null),
+    u,
     '2026-09-25'
   );
 }

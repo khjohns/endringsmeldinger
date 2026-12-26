@@ -37,9 +37,7 @@ import {
   svar,
   tekst,
   tilbud,
-  utenFelt,
 } from './brevsak.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, OV-U32, OV-U33)', () => {
   /** Forholdet, BHs svar på det og fristkravet med varselet etter § 33.4 i et tidligere brev. */
@@ -56,7 +54,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
   const lagene = (s: ReturnType<typeof sak>, vurderinger: Data) =>
     lagForUtkastet(
       svar('frist', s.krav('frist'), vurderinger) as Svarutkast & { spor: 'frist' },
-      sakenNaa(s.u()),
+      s.u(),
       KJERNE.regler
     ).standpunkter.map(({ art, hjemmel, gjelder, iBrevet, ...rest }) => ({
       standpunkt: [art, hjemmel].filter(Boolean).join(' '),
@@ -271,7 +269,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       ],
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(lagene(s, { frister: [{}] }).map((l) => [l.standpunkt, l.besvart])).toEqual([
       ['rettidighet 33.4', false],
       ['rettidighet 33.6.2', false],
@@ -310,7 +308,7 @@ describe('forutsetningene i forholdssvaret (#2181, OV-U32, OV-U33, GR-U11)', () 
   const lagene = (s: ReturnType<typeof sak>, vurderinger: Data) =>
     lagForUtkastet(
       svar('forhold', s.krav('forhold'), vurderinger) as Svarutkast & { spor: 'forhold' },
-      sakenNaa(s.u()),
+      s.u(),
       KJERNE.regler
     );
 
@@ -423,7 +421,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
         s.krav('vederlag'),
         medKravpostIder(vurderinger, s.u().spor.vederlag.gjeldendeKrav)
       ) as never,
-      sakenNaa(s.u()),
+      s.u(),
       KJERNE.regler
     ).standpunkter.map(({ art, hjemmel, saerskilt, iBrevet, ...rest }) => {
       // Kravposten står i sin egen test under; her er det lagene som prøves.
@@ -464,7 +462,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           s.u().spor.vederlag.gjeldendeKrav
         )
       ) as never,
-      sakenNaa(s.u()),
+      s.u(),
       KJERNE.regler
     );
     expect(
@@ -638,7 +636,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           s.u().spor.vederlag.gjeldendeKrav
         )
       ) as never,
-      sakenNaa(s.u()),
+      s.u(),
       KJERNE.regler
     );
     const justeringen = (id: string) =>
@@ -784,7 +782,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           s.u().spor.vederlag.gjeldendeKrav
         )
       ) as never,
-      sakenNaa(s.u()),
+      s.u(),
       KJERNE.regler
     );
     const finn = (art: string, hjemmel?: string) =>
@@ -863,7 +861,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           s.krav('vederlag'),
           medKravpostIder(vurderinger, s.u().spor.vederlag.gjeldendeKrav)
         ) as never,
-        sakenNaa(s.u()),
+        s.u(),
         KJERNE.regler
       );
 
@@ -994,11 +992,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     ]);
     let lag: ReturnType<typeof lagForUtkastet>;
     try {
-      lag = lagForUtkastet(
-        utkastet(s, spor, vurderinger) as Svarutkast,
-        sakenNaa(s.u()),
-        KJERNE.regler
-      );
+      lag = lagForUtkastet(utkastet(s, spor, vurderinger) as Svarutkast, s.u(), KJERNE.regler);
     } catch (e) {
       // Et kast er en feil i lagene, ikke i oppsettet, så testen feiler som en assertion.
       expect.fail(`lagene kastet: ${String(e)}`);
@@ -1059,7 +1053,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
     const foresporsel = ((f.data.utsagn as Data[])[0] as Data).id;
     s.send('TE', { type: 'foresporselssvar', gjelder: foresporsel, utdypning: 'Ikke kjent ennå.' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
       begrunnelse_ikke_svar: true,
@@ -1073,11 +1067,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ubesvart(s, 'frist', { ...v, begrunnelse_ikke_svar: undefined }),
       'kontrollsak: uten standpunktet er spørsmålet ubesvart'
     ).toEqual(['foresporsel_svar_ok']);
-    const lag = lagForUtkastet(
-      utkastet(s, 'frist', v) as Svarutkast,
-      sakenNaa(s.u()),
-      KJERNE.regler
-    );
+    const lag = lagForUtkastet(utkastet(s, 'frist', v) as Svarutkast, s.u(), KJERNE.regler);
     expect(lag.standpunkter.find((x) => x.art === 'ikke_svar')).toMatchObject({
       besvart: true,
       virkning: 'uten_virkning',
@@ -1085,7 +1075,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     // VS-U88 punkt 8: med begge svarene gir lagene en ugyldig rad, ikke en feil.
     const begge = { ...v, foresporsel_svar_ok: false };
     expect(() =>
-      lagForUtkastet(utkastet(s, 'frist', begge) as Svarutkast, sakenNaa(s.u()), KJERNE.regler)
+      lagForUtkastet(utkastet(s, 'frist', begge) as Svarutkast, s.u(), KJERNE.regler)
     ).not.toThrow();
     expect(ugyldig(s, 'frist', begge)).toEqual(['foresporsel_svar_ok']);
   });
@@ -1102,10 +1092,9 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
     const foresporsel = ((f.data.utsagn as Data[])[0] as Data).id;
     s.send('TE', { type: 'foresporselssvar', gjelder: foresporsel, utdypning: 'Ikke kjent ennå.' });
-    const foerste = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    const dagen = foerste.tidsstempel.slice(0, 10);
+    s.send('TE', FRISTKRAV);
     const kravet = s.krav('frist');
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(s.krav('frist'), 'forutsetning: en ny kravversjon').not.toBe(kravet);
     const v = {
       frist_varsel_ok: true,
@@ -1115,7 +1104,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       frister: [{ dager: 20 }],
     };
     const utkast = { ...(utkastet(s, 'frist', v) as Svarutkast), gjelder: kravet };
-    const lag = lagForUtkastet(utkast, sakenPaaDagen(s.u(), dagen), KJERNE.regler);
+    const lag = lagForUtkastet(utkast, s.u(), KJERNE.regler);
     expect(lag.standpunkter.find((x) => x.art === 'ikke_svar')).toMatchObject({ besvart: true });
   });
 
@@ -1129,7 +1118,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ],
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
       begrunnelse_ikke_svar: true,
@@ -1218,7 +1207,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ],
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
       foresporsel_svar_ok: true,
@@ -1309,7 +1298,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ],
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
       foresporsel_svar_ok: true,
@@ -1560,7 +1549,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
     s.send('TE', {
-      ...utenFelt(FRISTKRAV, 'varsel'),
+      ...FRISTKRAV,
       innhold: {
         frister: [
           { navn: 'Sluttfristen', dager: 20 },
@@ -1587,7 +1576,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     const oppgjoersformen = (vurderinger: Data) =>
       lagForUtkastet(
         utkastet(s, 'vederlag', vurderinger) as Svarutkast,
-        sakenNaa(s.u()),
+        s.u(),
         KJERNE.regler
       ).standpunkter.find((x) => x.art === 'oppgjoersform')?.besvart;
     expect(oppgjoersformen(v)).toBe(false);
