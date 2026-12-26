@@ -133,7 +133,7 @@ Navnene i «Må bli» er forslag. De blir lagrede kontrakter og står samlet i �
 | **At parten ber om å få et dokument som brev** (FM-15), og **at en post ikke lenger bestrides** (FM-79) | **Nei** | Uten feltene står det bare i teksten i brevet, og løsningen kan ikke vise det |
 | Regnestykket for rigg og drift (#1724) | Ja | Beløpet, som er kravet uansett (OV-U89 punkt 20), og hva slags post det er, er med fra starten. **Et brev som er sendt før regnestykket bygges, får det aldri** |
 | Byggherrens egne krav (#2714) | Ja, når løsningen avviser dem til da | Hvem som har sendt brevet, og hvem som varslet i et dokument, er med fra starten. Byggherrens varsel i et dokument kan da brukes senere |
-| Force majeure (#367) | Ja, når løsningen avviser den til da | Den er en egen form uten underkategori. [Oppdragsgiver blir spurt](spoersmaal-til-oppdragsgiver.md) |
+| Force majeure (#367) | Ja, når løsningen avviser den til da | Den er en egen form uten underkategori. Den venter, og kravet sendes utenfor løsningen til da ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)) |
 | Merkingen, oppgitt senere på et dokument den andre parten la til (FM-73) | Ja | LV-U45 lar avsenderen oppgi den senere. Ingenting i et sendt brev mangler |
 
 De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.ts), unntatt merkingen: Et krav og et svar sendt i dag er fortsatt gyldige etterpå.

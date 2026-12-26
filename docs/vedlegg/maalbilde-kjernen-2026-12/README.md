@@ -2,16 +2,18 @@
 
 Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498) del C og D, 25.12.2026. En vurdering, ikke et vedtak. Vedtakene (VS-U146, OV-U150 og de som følger med) går foran. Kartleggingen og prøvingene er skrevet før [svarene 76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658) og [78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), og sier derfor fortsatt at en forespørsel og en del av dagene hører til ett varsel, og at et beløp kan deles. Målbildet, formatet, byggestegene og skissene er rettet. Appen er ikke i produksjon og har ingen reelle data.
 
+**Oppdragsgiver svarte 26.12** ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)): Bygg rett på `main`, med én liten, hel sak først. Force majeure (punkt 33.3) venter.
+
 | Fila | Innholdet |
 | --- | --- |
 | [kartleggingen.md](kartleggingen.md) | Hva som faller, endres, mangler og står, samlet etter tema, feilene i dagens kjerne som ikke kommer av vedtakene, og spørsmålene om reglene |
 | **[kortversjon.md](kortversjon.md)** | **Målbildet for oppdragsgiver, på to sider** |
 | **[ordene.md](ordene.md)** | **Ordene partene ser, til spørsmål 3 i kortversjonen, og navnene som bare lagres** |
 | [maalbildet.md](maalbildet.md) | Grunnlaget: roten, prøvene, ti forløp og hvordan delene henger sammen |
-| [byggemaaten.md](byggemaaten.md) | Måtene å bygge på, kriteriet for byggemåten i steg 1a, hva som er fasit, testbyggingen, og hver modul |
+| [byggemaaten.md](byggemaaten.md) | Hvordan dagens kode endres på `main`, hvor stort arbeidet er, hva som er fasit, og hver modul |
 | [byggestegene.md](byggestegene.md) og [stegene-radene.md](stegene-radene.md) | Stegene som utkast til issues, issuene som finnes, og radene hvert steg dekker |
 | [skjemaene-som-maa-skisseres.md](skjemaene-som-maa-skisseres.md) | Det skissene må svare på |
-| [spoersmaal-til-oppdragsgiver.md](spoersmaal-til-oppdragsgiver.md) | Spørsmålet som er klart, og det som ikke stilles |
+| [spoersmaal-til-oppdragsgiver.md](spoersmaal-til-oppdragsgiver.md) | Spørsmålet om force majeure, som er besvart, og det som ikke stilles |
 | [formatet.md](formatet.md) | Hvert felt og hver hendelse før den første ekte saken, og de lagrede sakene |
 | [1](kartlegging-1-forholdet.md), [2](kartlegging-2-vederlaget.md), [3](kartlegging-3-fristen.md), [4](kartlegging-4-dokumentene.md), [5](kartlegging-5-brevene.md) og [6](kartlegging-6-serveren-og-visningen.md) | Radene for forholdet, vederlaget, fristen, dokumentene, brevene, og serveren og visningen |
 | [kontroll-av-kartleggingen.md](kontroll-av-kartleggingen.md) | Kontrollen av skjøtene og av radene med «Står». Rettingene er ført inn i radene |

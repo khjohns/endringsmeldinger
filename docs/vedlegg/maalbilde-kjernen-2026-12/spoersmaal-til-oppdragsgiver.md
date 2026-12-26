@@ -1,6 +1,6 @@
 # Spørsmål til oppdragsgiver
 
-25.12.2026. **Ikke stilt.** Prøvd mot svarregisteret, vedtakene og NS 8407. Nummeret settes når det stilles.
+**Besvart 26.12: B.** Force majeure venter til reglene er vurdert uavhengig av språkmodeller ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)). Teksten under er spørsmålet slik det sto.
 
 ## Kan totalentreprenøren påberope force majeure i løsningen fra den første ekte saken?
 

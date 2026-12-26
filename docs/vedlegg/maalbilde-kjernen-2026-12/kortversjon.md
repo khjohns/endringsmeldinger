@@ -2,16 +2,18 @@
 
 26.12.2026, til oppdragsgiver. Kjernen er den delen av løsningen som regner ut hva partene har krevd, svart og godtatt. Reglene er i hovedsak vedtatt. Nå gjelder det hvordan de skal bygges.
 
-## Det du blir spurt om
+**Du svarte 26.12** ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)): Ja til spørsmål 1, 2 og 3. **Force majeure (spørsmål 4) venter** til reglene er vurdert uavhengig av språkmodeller. Kravet sendes utenfor løsningen til da.
 
-**1. Skal vi bygge én liten, hel sak først, og la den avgjøre hvordan resten bygges?** Vi anbefaler ja.
+## Det du ble spurt om
+
+**1. Skal vi bygge rett i dagens løsning, med én liten, hel sak først?** Vi anbefaler ja.
 
 | Slik bygger vi | Det du kan prøve etter første steg |
 | --- | --- |
 | **Én hel sak først (anbefalt)** | Totalentreprenøren oppretter en sak 1. oktober, byggherren avslår forholdet 5. oktober, og totalentreprenøren godtar avslaget 8. oktober. Du ser skjemaene, brevene og saken |
 | Én del om gangen | Alle reglene for forholdet er ferdige, men ingen kan sende et brev |
 
-Saken viser om den nye kjernen kan bygges ved siden av den gamle, uten at resten av løsningen må kopieres. Går ikke det, endrer vi den gamle der den står.
+Vi endrer dagens kjerne der den står. Det som ikke er bygget om ennå, avvises med en tydelig melding.
 
 **2. Kan vi bygge godkjenningen av ett svar nå?** Vi anbefaler ja. Uten den kan ikke byggherren svare i den første saken.
 
@@ -21,11 +23,11 @@ Saken viser om den nye kjernen kan bygges ved siden av den gamle, uten at resten
 
 | Ordet | Det betyr |
 | --- | --- |
-| **Tapt** | Byggherren mener at varselet kom for sent, og godkjenner ikke noe av en kravpost uten beløp. Har kravposten et beløp, står det 0 kr i stedet |
+| **Tapt** | Byggherren mener at varselet kom for sent, og godkjenner ikke noe av kravposten. Ordet brukes når svaret deres ikke har noe beløp. Har svaret et beløp, står det 0 kr i stedet |
 | **Står igjen** | Det byggherren likevel godkjenner av en kravpost uten beløp: «Graving etter 10. mars står igjen» |
 | **Gjelder ikke kravposten** | Byggherren mener at varselet kom for sent, men ikke for denne kravposten |
 | **Ikke noe skrevet** | Byggherren har ikke skrevet hva de godkjenner hvis varselet kom for sent. Da er det 0 |
-| **Betinget** | Partene er enige om beløpet eller dagene, men ikke om forholdet ennå |
+| **Betinget** | Svaret stemmer med kravet eller er godtatt, men forholdet er ikke avklart ennå |
 
 De andre ordene i brevene er vanlige, som «for sent» og «mangler». Du kan se alle i [lista over ordene](ordene.md).
 
@@ -66,9 +68,9 @@ Innsigelsen etter punkt 34.1.2 gjelder hele kravet til byggherren sier noe annet
 
 ## Slik vil vi bygge
 
-Etter den første saken kommer dokumentene og avsluttede saker, så vederlaget og fristen, varsler som brukes i flere saker, og endringsordren. Dagens løsning virker til vi bytter alt samlet, og vi prøver å gå tilbake før byttet.
+Etter den første saken kommer dokumentene og avsluttede saker, så vederlaget og fristen, varsler som brukes i flere saker, og endringsordren. Resultatet sammenlignes med dagens løsning for de samme forløpene.
 
-- **Mot forslaget:** Vi må holde to kjerner ved like til byttet. Byggemåten er ikke prøvd ennå.
+- **Ulempen:** Mens vi bygger, kan ikke løsningen vise fram det som ikke er bygget om.
 - **Reglene:** Vi har en liste med 1 972 rader over reglene og kontrollene i dagens løsning. Den samme regelen kan stå i flere rader. Hver rad får en prøve, eller en grunn til at den er borte. Vi har ikke kontrollert at alle står i riktig steg.
 - **Skjemaene:** Du ser skisser før de bygges. Ingen brukere har prøvd dem.
 - **Kan vente til etter den første ekte saken:** byggherrens egne krav, og regnestykket for rigg og drift. Brev som er sendt før regnestykket er med, viser bare beløpet.

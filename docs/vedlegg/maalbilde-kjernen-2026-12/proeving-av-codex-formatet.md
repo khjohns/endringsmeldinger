@@ -105,6 +105,8 @@ Leddene får hver sin ID, for `'l'` på alle skjuler feil henvisninger. Kontroll
 
 ## Byggemåten
 
+**Merknad 26.12:** Avsnittet er historisk. Oppdragsgiver har bestemt at dagens kode endres der den står, på `main`, uten en ny mappe, testbygging eller integrasjonsgren ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)). [Byggemåten](byggemaaten.md) gjelder.
+
 **Valget etter den første hele saken.** Behold den nye mappa når testbyggingen bruker de samme filene i `server/` og `src/`, og bare importen av kjernen er ulik. Må filer der kopieres for å virke med begge, velges integrasjonsgrenen, med grønn CI for hvert forløp. Codex sin måling gjelder: Prøven med 593 av 596 grønne tester var en hel kopi, og en del av kjernen alene er ikke prøvd.
 
 **Testbyggingen:** `#kjerne` peker på den nye mappa når løsningen bygges med en egen betingelse, med egen testbase. Hver bygging har én kjerne. Regelen om at bare demoen og testene leser den nye kjernen, faller. Mekanismen er ikke prøvd.
@@ -159,7 +161,7 @@ NS 8407 er ikke lest for disse utfallene, og svarregisteret er bare søkt i for 
 | 5. Hva som kan vente | **Rettet** | Nytt skille i [formatet](formatet.md#de-fire-punktene-i-del-d). PNS er lagt til (CF-29). Enhetsprisen og det korte brevet kan ikke vente |
 | 6. Fristen og fullmakten | **Rettet** | 10 og 10, så 10 og 14, og så 14 og 14, også på papir (CF-30). SU-54 er regnet med dager |
 | 7. Steg som ikke kan oppfylle sitt eget krav | **Rettet** | [Hvert steg](byggestegene.md) sier hva som prøves på nytt senere, og hvilke deler av #818 det trenger |
-| 8. Den første hele saken | **Rettet** | Steg 1a og 1b, og [ett kriterium](byggemaaten.md#hva-steg-1a-avgjør) |
+| 8. Den første hele saken | **Rettet** | Steg 1a og 1b, og ett kriterium for byggemåten, som falt 26.12 |
 | 9. Registeret | **Rettet** | Hver rad uten et steg har en ansvarlig og et tidspunkt. Registeret slettes ikke før sammenhengen mellom regel og prøve finnes et annet sted |
 | 10. Kortversjonen | **Rettet** | [Skrevet på nytt](kortversjon.md). Den sier hva som er vedtatt, hva som er prøvd, og hva oppdragsgiver blir spurt om |
 

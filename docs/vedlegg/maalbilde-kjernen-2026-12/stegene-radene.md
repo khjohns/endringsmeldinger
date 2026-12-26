@@ -44,7 +44,7 @@ Hver av dem har en ansvarlig og et tidspunkt. Orkestratoren oppretter issuene n�
 
 **De 8 radene som er spørsmål,** avgjøres i steget de står i. For en rad som faller, er kravet en test som viser at regelen er borte, eller en grunn til at det ikke trengs.
 
-**Registeret slettes ikke i steg 10** før sammenhengen mellom hver regel og prøven av den finnes et annet sted.
+**Registeret slettes ikke i steg 9** før sammenhengen mellom hver regel og prøven av den finnes et annet sted.
 
 ## Radene
 

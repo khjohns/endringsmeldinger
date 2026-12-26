@@ -15,7 +15,7 @@ De fem med **uthevet skrift** er nye og kan misforstås. De står i spørsmålet
 | For sent, og mangler | Begge deler. *Eksempel:* Varselet kom for sent, og 4 av dagene er ikke varslet i det hele tatt | Svaret og godtakelsen |
 | **Gjelder ikke kravposten**, eller **fristen** | Innsigelsen gjelder kravet ellers, men ikke denne kravposten eller fristen | Svaret |
 | **Ikke noe skrevet** | Byggherren har ikke skrevet hva de godkjenner hvis innsigelsen fører fram. Da er det 0 | Svaret |
-| **Tapt** | Byggherren godkjenner ikke noe av en kravpost uten beløp hvis innsigelsen fører fram. Ordet brukes også når retten til å påberope en endring er tapt (punkt 32.2) | Svaret og godtakelsen |
+| **Tapt** | Byggherren godkjenner ikke noe av kravposten hvis innsigelsen fører fram, og svaret deres har ikke noe beløp. Ordet brukes også når retten til å påberope en endring er tapt (punkt 32.2) | Svaret og godtakelsen |
 | **Står igjen** | Det byggherren likevel godkjenner av en kravpost uten beløp, med deres egne ord. *Eksempel:* «Graving etter 10. mars» | Svaret og godtakelsen |
 | Uten utgiftene som alt var påløpt | Varselet om nedsatt produktivitet kom for sent (punkt 34.1.3), og kravposten har ikke noe beløp | Svaret og godtakelsen |
 | Justert slik byggherren måtte forstå | Varselet om justering av enhetsprisene kom for sent (punkt 34.3.3) | Svaret og godtakelsen |
@@ -28,7 +28,7 @@ De fem med **uthevet skrift** er nye og kan misforstås. De står i spørsmålet
 | Ordet | Det betyr | Hvor partene ser det |
 | --- | --- | --- |
 | Krevd og godtatt | Det totalentreprenøren krevde, og det de godtar, for hver kravpost og frist | Godtakelsen |
-| **Betinget** | Partene er enige om beløpet eller dagene, men forholdet er ikke avklart | Godtakelsen og saken |
+| **Betinget** | Svaret stemmer med kravet eller er godtatt, men forholdet er ikke avklart ennå | Godtakelsen og saken |
 | Må godtas på nytt | Byggherren har sendt et nytt svar etter at totalentreprenøren godtok det forrige | Svaret |
 | Faller bort | Kravet gjelder ikke lenger, for eksempel fordi påberopelsen er trukket | Godtakelsen og trekket |
 | Avsluttet | Totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet | Saken |
