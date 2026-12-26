@@ -45,6 +45,9 @@ To krav har hver sin utløser. Filområdet er et eksempel, ikke utløseren.
   beskriver input eller forløp, forventet resultat eller avvisning, kilden til
   forventningen og testlaget som skal bevise det. «Tester grønne» er ikke nok
   som akseptkriterium.
+- Bygger oppgaven en del av den nye kjernen, er radene for delen i
+  [registeret over særreglene](../../../docs/saerregler/oversikt.md) med i
+  akseptkriteriene. Før testen i `bygget` på raden i samme PR.
 - Avgjør hvor den berørte domeneregelen eller kontrakten skal eies, og kartlegg
   kallerne og inngangene som berøres. Skriv hva som skal fjernes og hva som må
   bestå. Skal atferden være uendret, skriv hvilke observerbare resultater som

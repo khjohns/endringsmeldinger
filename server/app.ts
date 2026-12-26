@@ -35,6 +35,7 @@ import {
 } from './autorisasjon.ts';
 import { INNLOGGINGSRUTER } from './innlogging.ts';
 import { ukjenteFeltmelding } from '../src/lib/kontroll/kroppsfelt.ts';
+import { harTallSomEndres } from './eksakte_tall.ts';
 import { feilsvar, FOR_STOR, lesInntil, reserveFor, svarhoder } from './inngang.ts';
 import { PROSJEKTRUTER } from './prosjekter.ts';
 import { SAKSLISTERUTER } from './saksliste.ts';
@@ -82,7 +83,9 @@ async function lesKropp(
   } catch {
     return { feil: new Nektet(400, 'UGYLDIG_FORESPOERSEL', 'Kroppen er ikke gyldig JSON.') };
   }
-  const galt = kroppsfeil(verdi);
+  const galt =
+    kroppsfeil(verdi) ??
+    (harTallSomEndres(tekst) ? 'Kroppen har et tall som ikke kan leses nøyaktig.' : null);
   // Kroppen gis ikke til tilgangskontrollen; den avvises etter kontrollen, som ugyldig JSON.
   return galt ? { feil: new Nektet(400, 'UGYLDIG_FORESPOERSEL', galt) } : { verdi };
 }

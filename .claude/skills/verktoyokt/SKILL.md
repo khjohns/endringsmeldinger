@@ -188,6 +188,13 @@ sparringsrunde alltid»). Den kjøres som en kartlegging uten skriving, i en ege
 > **Ukontrollert dobbeltsjekk fra `<verktøy og modell>`, commit `<sha>`.** Teksten er
 > modellens egen. Økta som spurte, kontrollerer det de er uenige om.
 
+**Tre modeller ved kritiske valg** (oppdragsgiver 26.12). Et kritisk valg vurderes av Claude,
+Codex Astra (`high`) og Gemini Neon (`high`), hver for seg og på den samme teksten. Kritisk er
+det som er dyrt å endre: formatet som lagres, en regel i kjernen som avgjør utfallet,
+tilgangen, og en modell flere vedtak bygger på. Ingen av dem ser svarene fra de andre.
+Orkestratoren sammenligner dem og kontrollerer uenigheten mot kilden. At de er enige, er ikke
+et bevis.
+
 Avvises `send_message`, prøver ikke verktøyøkta en annen vei. Den skriver i økta at meldingen
 ikke er levert. Etter en omstart ser verktøyøkta etter om meldingen ble sendt, og sender den
 hvis ikke. En godkjenning som ventet, går tapt ved omstarten (#2337).
