@@ -13,7 +13,6 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { erRegistrert } from '../format/leser.ts';
 import {
   type Kontekst,
   Skrivefeil,
@@ -32,7 +31,6 @@ import type {
   Brevhode,
   Journalrad,
   Krav,
-  Opplysning,
   Part,
   Sakskode,
 } from '../typer.ts';
@@ -216,10 +214,7 @@ export function sak(
       format: 1,
       // Et brev fra løsningen, skrevet her uten teksten, har nummeret og merkingen skrivingen
       // gir (LV-U44, LV-U53).
-      data:
-        erRegistrert((data.opplysninger as Opplysning[] | undefined) ?? []) || 'brevnummer' in data
-          ? data
-          : medNummer(data),
+      data: 'brevnummer' in data ? data : medNummer(data),
     };
     frysBrev(r, journal, KJERNE);
     journal.push(r);

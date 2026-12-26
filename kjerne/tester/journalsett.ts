@@ -208,7 +208,6 @@ export function lesningen(u: Utledning): Record<string, unknown> {
           ])
         )
       ),
-      uten_virkning: u.utenVirkning.map((x) => x.element),
       forhold_avklart: u.forholdAvklart,
       forhold_avvist: u.forholdAvvist,
       inngaar_i_endringsordre: u.inngaarIEndringsordre?.sak,

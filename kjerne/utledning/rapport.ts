@@ -57,8 +57,8 @@ export type Rapportgruppe = (typeof RAPPORTGRUPPER)[number];
 
 /** Kravet eller påberopelsen byggherren ikke har svart på (S-4 A, U-9). */
 export interface UtenSvar {
-  /** Datoen kravet ble sendt. */
-  sendt: string;
+  /** Datoen kravet ble sendt. Den er serverens, så ingen part har oppgitt den. */
+  sendt: { dato: string; oppgitt_av: null }[];
   /** Kalenderdagene fra den til datoen rapporten er regnet for. */
   dager: number;
 }
@@ -228,7 +228,7 @@ function utenSvar(u: Utledning, spor: Spor, dato: string): UtenSvar | null {
   const krav = u.spor[spor].gjeldendeKrav;
   if (!krav || !venterPaaSvar(u, spor)) return null;
   const sendt = datoenDetBleSendt(u, krav);
-  return { sendt, dager: dagerMellom(sendt, dato) };
+  return { sendt: [{ dato: sendt, oppgitt_av: null }], dager: dagerMellom(sendt, dato) };
 }
 
 const differanserad = (d: Differansen, navn: ReadonlyMap<string, Utsagnsnavn>): Differanserad => ({

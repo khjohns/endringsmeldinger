@@ -12,7 +12,7 @@ import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { t
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
-import { erRegistrert, lesJournal } from '../format/leser.ts';
+import { dokumenterI, lesJournal, registrertDato } from '../format/leser.ts';
 import { utled } from '../sakstyper/register.ts';
 import { rapporten, type Rapporten } from '../utledning/rapport.ts';
 import { telling, type SakITellingen, type Tellingen } from '../utledning/telling.ts';
@@ -29,7 +29,6 @@ import {
   type Utfall,
 } from '../kommandoer/skriving.ts';
 import { maaGodkjennes } from '../kommandoer/godkjenning.ts';
-import { datoenSomGjelder } from '../utledning/dagene.ts';
 import { kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
@@ -57,7 +56,6 @@ import {
   type LestAnnenSak,
   type LestEndringsordre,
 } from '../kommandoer/bestridelse.ts';
-import { varsleneOgKraveneI } from '../kommandoer/rettingen.ts';
 
 export type Kontroll = {
   etter: number;
@@ -762,13 +760,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
   // OV-U4: et svar i et registrert brev har ingen virkning og står bare i journalen. Et svar
   // sendt fra appen leses bare i utledningen, så et som mister virkningen, ikke finnes.
   const svaretSomSendt = () => {
-    const s =
-      u.svar[id(hale[0])]?.svar ??
-      u.journal
-        .flatMap((h) =>
-          h.art === 'dokument' && erRegistrert(h.dokument.opplysninger) ? h.dokument.svar : []
-        )
-        .find((x) => x.id === id(hale[0]));
+    const s = u.svar[id(hale[0])]?.svar;
     if (!s) throw new Forutsetning(`${sti}: svaret ${hale[0]} finnes ikke`);
     return s;
   };
@@ -854,7 +846,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     }
     case 'registrert': {
       const h = u.journal.find((j) => j.id === hendelsenMed(id(hale[0]), u));
-      return h?.art === 'dokument' ? erRegistrert(h.dokument.opplysninger) : null;
+      return h ? h.art === 'lagt_til' : null;
     }
     // FO-U10 punkt 1, og dagene fristene flyttes med (VS-U88 punkt 15).
     case 'kan_velge_forsering':
@@ -887,13 +879,9 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     }
     case 'handlinger':
       return handlinger(u, hale[0] as 'TE');
-    // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder for
-    // varselet eller kravet etter TEs rettinger (`datoenSomGjelder`).
     case 'dato_som_gjelder': {
-      const e = SPOR.flatMap((spor) =>
-        [u.spor[spor], u.bortfalt[spor]].flatMap(varsleneOgKraveneI)
-      ).find((x) => x.id === id(hale[0]));
-      return e ? datoenSomGjelder(u, e) : null;
+      const brev = [...dokumenterI(u.journal)].find((d) => d.id === hendelsenMed(id(hale[0]), u));
+      return brev ? registrertDato(brev) : null;
     }
     case 'dato_ved_svar': {
       const brev = hendelsenMed(id(hale[0]), u);
@@ -951,7 +939,6 @@ function hendelsenMed(id: string, u: Utledning): string {
       ...d.krav.map((x) => x.id),
       ...d.svar.flatMap((s) => [s.id, ...s.standpunkter.map((p) => p.id)]),
       ...d.utsagn.map((x) => x.id),
-      ...d.opplysninger.map((x) => x.id),
     ];
     if (ider.includes(id)) return h.id;
   }

@@ -38,7 +38,6 @@ import type {
 import { tilfeldigeIder, type NyId } from './testmiljoe.ts';
 import { oppgittDato } from '../spor/forhold/format.ts';
 import { SOM_BREV } from './brevet.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 export type Handling = Record<string, unknown> & { handling: string };
 
@@ -257,9 +256,8 @@ function svarutkast(
           // VS-U80, VS-U81, VS-U119: innsigelsene som står, som serveren regner med (`kontrollerSvar`).
           staar:
             spor === 'vederlag'
-              ? standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide)
-              : innsigelseneFoer(sakenPaaDagen(u, sendt), spor),
-          lagtTil: sendt !== null,
+              ? standpunkteneTilVarslene(u).filter((x) => !x.iTide)
+              : innsigelseneFoer(u, spor),
         },
         regler
       );
@@ -778,7 +776,7 @@ export function radFor(
     const standpunkter = standpunkterIUtkastet(
       { spor, vurderinger: v } as Svarutkast,
       krav,
-      sakenNaa(slikDenVises(u)),
+      slikDenVises(u),
       () => navn.nyId()
     );
     const svar: Record<string, unknown> = {
