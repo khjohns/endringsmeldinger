@@ -946,17 +946,18 @@ til = "koe.catenda_contract_teams.team_id"
 art = "logisk"
 antall = "mange til én"
 beskrivelse = """
-Teamet som ser pakken. Basen avviser en pakke uten team (CLAUDE.md)."""
+Teamet til saksbehandleren, som eier vedleggene i svaret til det er sendt. Tomt for en som er med i
+flere av byggherrens team (GFK-U48)."""
 funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`."
 
 [[relasjon]]
-fra = ["koe.godkjenningssteg.pakke_id", "koe.godkjenningssteg.prosjekt_id", "koe.godkjenningssteg.aktor_team_id"]
-til = ["koe.godkjenningspakke.pakke_id", "koe.godkjenningspakke.prosjekt_id", "koe.godkjenningspakke.aktor_team_id"]
+fra = ["koe.godkjenningssteg.pakke_id", "koe.godkjenningssteg.prosjekt_id"]
+til = ["koe.godkjenningspakke.pakke_id", "koe.godkjenningspakke.prosjekt_id"]
 art = "fremmednøkkel"
 antall = "mange til én"
 beskrivelse = """
-Pakken steget hører til, med samme prosjekt og team, så radsikkerheten leser dem i steget."""
+Pakken steget hører til, med samme prosjekt, så radsikkerheten leser det i steget."""
 funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`."
 
@@ -971,12 +972,12 @@ funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`."
 
 [[relasjon]]
-fra = ["koe.godkjenningshandling.pakke_id", "koe.godkjenningshandling.prosjekt_id", "koe.godkjenningshandling.aktor_team_id"]
-til = ["koe.godkjenningspakke.pakke_id", "koe.godkjenningspakke.prosjekt_id", "koe.godkjenningspakke.aktor_team_id"]
+fra = ["koe.godkjenningshandling.pakke_id", "koe.godkjenningshandling.prosjekt_id"]
+til = ["koe.godkjenningspakke.pakke_id", "koe.godkjenningspakke.prosjekt_id"]
 art = "fremmednøkkel"
 antall = "mange til én"
 beskrivelse = """
-Pakken handlingen gjelder, med samme prosjekt og team."""
+Pakken handlingen gjelder, med samme prosjekt."""
 funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`."
 

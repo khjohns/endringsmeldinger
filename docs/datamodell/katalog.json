@@ -274,7 +274,6 @@
      ["steg", "tinyint", "NULL"],
      ["aktor_id", "uniqueidentifier", "NOT NULL"],
      ["aktor_rolle", "nvarchar(2)", "NOT NULL"],
-     ["aktor_team_id", "nvarchar(32)", "NOT NULL"],
      ["begrunnelse", "nvarchar(4000)", "NULL"],
      ["tidspunkt", "datetime2(3)", "NOT NULL"],
      ["fullmakt", "nvarchar(20)", "NULL"],
@@ -303,9 +302,9 @@
       "ved_sletting": "NO ACTION"
      },
      {
-      "kolonner": ["pakke_id", "prosjekt_id", "aktor_team_id"],
+      "kolonner": ["pakke_id", "prosjekt_id"],
       "til": "koe.godkjenningspakke",
-      "til_kolonner": ["pakke_id", "prosjekt_id", "aktor_team_id"],
+      "til_kolonner": ["pakke_id", "prosjekt_id"],
       "ved_sletting": "NO ACTION"
      },
      {
@@ -324,7 +323,7 @@
      ["forrige_pakke_id", "uniqueidentifier", "NULL"],
      ["aktor_id", "uniqueidentifier", "NOT NULL"],
      ["aktor_rolle", "nvarchar(2)", "NOT NULL"],
-     ["aktor_team_id", "nvarchar(32)", "NOT NULL"],
+     ["aktor_team_id", "nvarchar(32)", "NULL"],
      ["brev", "nvarchar(max)", "NOT NULL"],
      ["fullmaktsgrunnlag", "nvarchar(max)", "NOT NULL"],
      ["opprettet", "datetime2(3)", "NOT NULL"],
@@ -337,7 +336,7 @@
     ],
     "primærnøkkel": ["pakke_id"],
     "unike": [
-     ["pakke_id", "prosjekt_id", "aktor_team_id"]
+     ["pakke_id", "prosjekt_id"]
     ],
     "unike_indekser": [
      "(forrige_pakke_id) WHERE ([forrige_pakke_id] IS NOT NULL)"
@@ -367,7 +366,6 @@
     "kolonner": [
      ["pakke_id", "uniqueidentifier", "NOT NULL"],
      ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
-     ["aktor_team_id", "nvarchar(32)", "NOT NULL"],
      ["steg", "tinyint", "NOT NULL"],
      ["godkjenner_id", "uniqueidentifier", "NOT NULL"]
     ],
@@ -384,9 +382,9 @@
       "ved_sletting": "NO ACTION"
      },
      {
-      "kolonner": ["pakke_id", "prosjekt_id", "aktor_team_id"],
+      "kolonner": ["pakke_id", "prosjekt_id"],
       "til": "koe.godkjenningspakke",
-      "til_kolonner": ["pakke_id", "prosjekt_id", "aktor_team_id"],
+      "til_kolonner": ["pakke_id", "prosjekt_id"],
       "ved_sletting": "NO ACTION"
      }
     ]
@@ -1498,11 +1496,11 @@
    "koe.er_fristtype": ["DM"],
    "koe.er_hash": ["DM"],
    "koe.er_uuid": ["DM"],
-   "koe.godkjenningshandling": ["DC:godkjenningshandling_bekreftet_beloep", "DC:godkjenningshandling_event_id_tegnklasse", "DC:godkjenningshandling_fullmakt", "DC:godkjenningshandling_fullmakt_beloep", "DC:godkjenningshandling_fullmakt_tegnklasse", "DC:godkjenningshandling_godkjent", "DC:godkjenningshandling_godkjent_steg", "DC:godkjenningshandling_grunn", "DC:godkjenningshandling_grunn_tegnklasse", "DC:godkjenningshandling_handling", "DC:godkjenningshandling_handling_tegnklasse", "DC:godkjenningshandling_loepenr", "DC:godkjenningshandling_prosjekt_id_tegnklasse", "DC:godkjenningshandling_returnert", "DC:godkjenningshandling_rolle", "DC:godkjenningshandling_team_form", "DF:godkjenningshandling_aktor", "DF:godkjenningshandling_hendelse", "DF:godkjenningshandling_pakke", "DF:godkjenningshandling_steg", "DU:godkjenningshandling_avsluttet", "DU:godkjenningshandling_godkjent"],
+   "koe.godkjenningshandling": ["DC:godkjenningshandling_bekreftet_beloep", "DC:godkjenningshandling_event_id_tegnklasse", "DC:godkjenningshandling_fullmakt", "DC:godkjenningshandling_fullmakt_beloep", "DC:godkjenningshandling_fullmakt_tegnklasse", "DC:godkjenningshandling_godkjent", "DC:godkjenningshandling_godkjent_steg", "DC:godkjenningshandling_grunn", "DC:godkjenningshandling_grunn_tegnklasse", "DC:godkjenningshandling_handling", "DC:godkjenningshandling_handling_tegnklasse", "DC:godkjenningshandling_loepenr", "DC:godkjenningshandling_prosjekt_id_tegnklasse", "DC:godkjenningshandling_returnert", "DC:godkjenningshandling_rolle", "DF:godkjenningshandling_aktor", "DF:godkjenningshandling_hendelse", "DF:godkjenningshandling_pakke", "DF:godkjenningshandling_steg", "DU:godkjenningshandling_avsluttet", "DU:godkjenningshandling_godkjent"],
    "koe.godkjenningshandling_uforanderlig": ["DK:51001", "DT"],
    "koe.godkjenningspakke": ["DC:godkjenningspakke_brev", "DC:godkjenningspakke_fullmaktsgrunnlag", "DC:godkjenningspakke_prosjekt_id_tegnklasse", "DC:godkjenningspakke_rolle", "DC:godkjenningspakke_sak_id_tegnklasse", "DC:godkjenningspakke_saksversjon", "DC:godkjenningspakke_team_form", "DC:godkjenningspakke_vedlegg", "DC:godkjenningspakke_verdi", "DF:godkjenningspakke_aktor", "DF:godkjenningspakke_forrige", "DF:godkjenningspakke_sak", "DU:godkjenningspakke_erstattet_en_gang", "DU:godkjenningspakke_omfang"],
    "koe.godkjenningspakke_uforanderlig": ["DK:51001", "DT"],
-   "koe.godkjenningssteg": ["DC:godkjenningssteg_prosjekt_id_tegnklasse", "DC:godkjenningssteg_steg", "DC:godkjenningssteg_team_form", "DF:godkjenningssteg_godkjenner", "DF:godkjenningssteg_pakke", "DU:godkjenningssteg_godkjenner_unik"],
+   "koe.godkjenningssteg": ["DC:godkjenningssteg_prosjekt_id_tegnklasse", "DC:godkjenningssteg_steg", "DF:godkjenningssteg_godkjenner", "DF:godkjenningssteg_pakke", "DU:godkjenningssteg_godkjenner_unik"],
    "koe.godkjenningssteg_uforanderlig": ["DK:51001", "DT"],
    "koe.hendelse": ["DC:hendelse_data_er_objekt", "DC:hendelse_event_id_form", "DC:hendelse_event_type", "DC:hendelse_event_type_form", "DC:hendelse_format", "DC:hendelse_projeksjonsversjon", "DC:hendelse_prosjekt_id_tegnklasse", "DC:hendelse_refererer_til_event_id_form", "DC:hendelse_regelversjon", "DC:hendelse_rolle", "DC:hendelse_team_form", "DC:hendelse_versjon", "DF:hendelse_aktor", "DF:hendelse_sak", "DU:hendelse_event_sak_prosjekt", "DU:hendelse_sak_versjon"],
    "koe.hendelse_prosjekt_med_brev": ["DT"],
@@ -1602,7 +1600,6 @@
    "koe_api.flytt_vedlegg_til_sak": ["DK:51000", "DK:51403", "DK:51422", "DM"],
    "koe_api.forny_arbeidslease": ["DK:51422", "DK:54001", "DM"],
    "koe_api.forny_lease": ["DK:51422", "DM"],
-   "koe_api.godkjenner_i_pakken": ["DK:51000", "DK:51403", "DM"],
    "koe_api.hent_jobb": ["DK:51422", "DM"],
    "koe_api.hentemerke": ["DM"],
    "koe_api.innboksens_sak": ["DK:51422", "DM"],
@@ -1620,6 +1617,7 @@
    "koe_api.kvitter_vedlegg": ["DK:51409", "DK:51422", "DM"],
    "koe_api.kvittering": ["DK:51000", "DK:51403", "DK:51407", "DK:51408", "DK:51410", "DK:51422", "DM"],
    "koe_api.kvittert_sak": ["DK:51000", "DK:51403", "DK:51407", "DK:51408", "DK:51410", "DK:51422", "DM"],
+   "koe_api.laas_godkjenningene": ["DK:51000", "DK:51403", "DK:51407", "DM"],
    "koe_api.laas_journalen": ["DK:51000", "DM"],
    "koe_api.laas_lease": ["DK:54001", "DM"],
    "koe_api.lag_godkjenningspakke": ["DK:51000", "DK:51403", "DK:51409", "DK:51422", "DM"],
@@ -1713,11 +1711,9 @@
    "koe_sikkerhet.aktivt_medlemskap": ["DM"],
    "koe_sikkerhet.aktivt_prosjekt": ["DM"],
    "koe_sikkerhet.egen_brevlesing": ["DM"],
-   "koe_sikkerhet.godkjenner": ["DM"],
    "koe_sikkerhet.godkjenneroppslag": ["DM"],
    "koe_sikkerhet.grenseoppslag": ["DM"],
    "koe_sikkerhet.handling_skriver": ["DM"],
-   "koe_sikkerhet.handling_synlig": ["DM"],
    "koe_sikkerhet.hendelse_skriver": ["DM"],
    "koe_sikkerhet.innboksoppslag": ["DM"],
    "koe_sikkerhet.innlegg": ["DM"],
@@ -1726,6 +1722,7 @@
    "koe_sikkerhet.jobbkjoerer_eller_medlem": ["DM"],
    "koe_sikkerhet.koblet_prosjekt": ["DM"],
    "koe_sikkerhet.kontraktsmedlem": ["DM"],
+   "koe_sikkerhet.leser_for_byggherren": ["DM"],
    "koe_sikkerhet.medlem": ["DM"],
    "koe_sikkerhet.medlem_eller_grenseoppslag": ["DM"],
    "koe_sikkerhet.medlem_grenseoppslag_eller_innboksoppslag": ["DM"],
@@ -1733,12 +1730,9 @@
    "koe_sikkerhet.notat_synlig": ["DM"],
    "koe_sikkerhet.oppretter": ["DM"],
    "koe_sikkerhet.paa_byggherrens_side": ["DM"],
-   "koe_sikkerhet.pakke_synlig": ["DM"],
-   "koe_sikkerhet.pakke_synlig_eller_oppslag": ["DM"],
    "koe_sikkerhet.predikat_aktivt_kontraktsmedlem": ["DM"],
    "koe_sikkerhet.predikat_egen_brevlesing": ["DM"],
    "koe_sikkerhet.predikat_handling_skriver": ["DM"],
-   "koe_sikkerhet.predikat_handling_synlig": ["DM"],
    "koe_sikkerhet.predikat_hendelse_skriver": ["DM"],
    "koe_sikkerhet.predikat_jobbkjoerer": ["DM"],
    "koe_sikkerhet.predikat_jobbkjoerer_eller_kontraktsmedlem": ["DM"],
@@ -1749,9 +1743,10 @@
    "koe_sikkerhet.predikat_medlem_grenseoppslag_eller_innboksoppslag": ["DM"],
    "koe_sikkerhet.predikat_notat_synlig": ["DM"],
    "koe_sikkerhet.predikat_oppretter": ["DM"],
-   "koe_sikkerhet.predikat_pakke_synlig_eller_oppslag": ["DM"],
+   "koe_sikkerhet.predikat_paa_byggherrens_side": ["DM"],
    "koe_sikkerhet.predikat_skriver": ["DM"],
    "koe_sikkerhet.predikat_skriver_ogsaa_inaktiv": ["DM"],
+   "koe_sikkerhet.predikat_svar_synlig": ["DM"],
    "koe_sikkerhet.predikat_teamet_i_aktivt_prosjekt": ["DM"],
    "koe_sikkerhet.predikat_vedlegg_synlig_eller_til_godkjenning": ["DM"],
    "koe_sikkerhet.prosjekt_med_topicboard": ["DM"],
@@ -1760,7 +1755,6 @@
    "koe_sikkerhet.slipper_aktivt_kontraktsmedlem": ["DM"],
    "koe_sikkerhet.slipper_egen_brevlesing": ["DM"],
    "koe_sikkerhet.slipper_handling_skriver": ["DM"],
-   "koe_sikkerhet.slipper_handling_synlig": ["DM"],
    "koe_sikkerhet.slipper_hendelse_skriver": ["DM"],
    "koe_sikkerhet.slipper_jobbkjoerer": ["DM"],
    "koe_sikkerhet.slipper_jobbkjoerer_eller_kontraktsmedlem": ["DM"],
@@ -1771,11 +1765,13 @@
    "koe_sikkerhet.slipper_medlem_grenseoppslag_eller_innboksoppslag": ["DM"],
    "koe_sikkerhet.slipper_notat_synlig": ["DM"],
    "koe_sikkerhet.slipper_oppretter": ["DM"],
-   "koe_sikkerhet.slipper_pakke_synlig_eller_oppslag": ["DM"],
+   "koe_sikkerhet.slipper_paa_byggherrens_side": ["DM"],
    "koe_sikkerhet.slipper_skriver": ["DM"],
    "koe_sikkerhet.slipper_skriver_ogsaa_inaktiv": ["DM"],
+   "koe_sikkerhet.slipper_svar_synlig": ["DM"],
    "koe_sikkerhet.slipper_teamet_i_aktivt_prosjekt": ["DM"],
    "koe_sikkerhet.slipper_vedlegg_synlig_eller_til_godkjenning": ["DM"],
+   "koe_sikkerhet.svar_synlig": ["DM"],
    "koe_sikkerhet.teamet_i_aktivt_prosjekt": ["DM"],
    "koe_sikkerhet.vedlegg_synlig": ["DM"],
    "koe_sikkerhet.vedlegg_synlig_eller_til_godkjenning": ["DM"]

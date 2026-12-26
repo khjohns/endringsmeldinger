@@ -709,24 +709,39 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-65"
-regel = "Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når godkjenneren åpner det, og igjen når svaret godkjennes."
-sted = ["server/fullmakt.ts:lesFristgrunnlaget", "server/godkjenner.ts:verdien"]
+regel = "Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningene i en kontrakt går etter hverandre, så en forlengelse i en annen sak er med i verdien."
+sted = [
+  "server/fullmakt.ts:lesFristgrunnlaget",
+  "server/godkjenner.ts:verdien",
+  "server/godkjenner.ts:medVerdienNaa",
+  "database/objekter/koe_api.laas_godkjenningene.sql",
+]
 belegg = ["GFK-U34 punkt 1", "GFK-U43"]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring for lesingen. At verdien må være den godkjenneren bekreftet, står i SR-69."
+tester = [
+  "server/tester/godkjenning.test.ts: godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen viser den",
+]
+grunn = "At verdien må være den godkjenneren bekreftet, står i SR-69."
 dekning = "utenfor kjernen"
 tema = ["fullmakt", "godkjenning"]
+dekker = [
+  "M:S3533a",
+  "M:S3533b",
+  "DM:koe_api.laas_godkjenningene",
+  "DK:koe_api.laas_godkjenningene:51403",
+  "DK:koe_api.laas_godkjenningene:51407",
+]
 
 [[regel]]
 id = "SR-66"
-regel = "Byggherrens saksbehandler legger fram svarene i ett brev, med brevteksten og verdien, for én godkjenner. Godkjenneren er en annen enn saksbehandleren og er med i et av byggherrens kontraktsteam, ikke i et av totalentreprenørens og ikke med leserolle."
+regel = "Alle i byggherrens kontraktsteam kan legge fram svarene i ett brev, med brevteksten og verdien, for én godkjenner, også en som er med i flere av byggherrens team. Godkjenneren er en annen enn saksbehandleren og er med i et av byggherrens kontraktsteam, ikke i et av totalentreprenørens og ikke med leserolle."
 sted = [
   "server/godkjenner.ts:leggFram",
   "server/godkjenning.ts:lagPakke",
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
   "database/objekter/koe.kan_godkjenne.sql",
 ]
-belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 3", "GFK-U34 punkt 1–4"]
+belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 3", "GFK-U34 punkt 1–4", "GFK-U48"]
 tester = [
   "server/tester/godkjenning.test.ts: basen godtar ikke den som la fram svaret, som godkjenner (GFK-U34 punkt 1)",
 ]
@@ -744,7 +759,7 @@ dekker = [
   "DK:koe_api.mulige_godkjennere:51000",
   "DK:koe_api.mulige_godkjennere:51403",
   "DM:koe_sikkerhet.paa_byggherrens_side",
-  "K:server/godkjenner.ts:MANGLER_TEAM:MANGLER_TEAM",
+  "M:S3533f",
   "K:server/godkjenner.ts:leggFram:GODKJENNER_IKKE_I_TEAM",
   "DC:koe.godkjenningspakke:godkjenningspakke_vedlegg",
   "M:F818a",
@@ -754,22 +769,22 @@ dekker = [
 
 [[regel]]
 id = "SR-67"
-regel = "Et team kan bare ha én åpen pakke i en sak."
+regel = "Byggherren kan bare ha én åpen pakke i en sak."
 sted = ["server/godkjenning.ts:PakkeAvsluttet", "database/objekter/koe_api.lag_godkjenningspakke.sql"]
-belegg = ["GFK-U40"]
+belegg = ["GFK-U40", "GFK-U48"]
 tester = [
-  "server/tester/godkjenning.test.ts: teamet har høyst ett svar til godkjenning i saken, også når to legges fram samtidig",
+  "server/tester/godkjenning.test.ts: byggherren har høyst ett svar til godkjenning i saken, også når to legges fram samtidig",
 ]
 utfall = "med videre"
 endring = "Flere brev kan vente når de ikke svarer på det samme. Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev som venter (GFK-U40)."
 grunn = "Feil i dag: Basen avviser et nytt brev også når det svarer på noe annet (SV-60)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
-dekker = ["K:server/godkjenner.ts:leggFram:SVAR_VENTER_ALT"]
+dekker = ["K:server/godkjenner.ts:leggFram:SVAR_VENTER_ALT", "M:S3533g"]
 
 [[regel]]
 id = "SR-68"
-regel = "En ny pakke kan bare erstatte en som er returnert eller trukket i samme sak og av samme team, og en pakke kan bare erstattes én gang."
+regel = "En ny pakke kan bare erstatte en som er returnert eller trukket i samme sak, og en pakke kan bare erstattes én gang."
 sted = [
   "server/godkjenning.ts:PakkeAvsluttet",
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
@@ -777,14 +792,13 @@ sted = [
 belegg = ["GFK-U34 punkt 1", "GFK-U48"]
 tester = ["server/tester/godkjenning.test.ts"]
 utfall = "med videre"
-endring = "Svaret hører til byggherren og ikke til ett team, så pakkene trenger ikke være fra det samme teamet (GFK-U48)."
 grunn = "Verken feilkode eller feilinnføring i denne delen."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 
 [[regel]]
 id = "SR-69"
-regel = "Godkjenneren kan godkjenne eller returnere svaret. Godkjenneren bekrefter fullmakten verdien krever, og er den en annen når svaret godkjennes, sendes det ikke. Godkjenningen sender brevet med det samme. En retur har en grunn, og en kommentar på høyst 4000 tegn når noe må endres. Bare teamet som la fram svaret, kan trekke det."
+regel = "Godkjenneren kan godkjenne eller returnere svaret. Godkjenneren bekrefter fullmakten verdien krever, og er den en annen når svaret godkjennes, sendes det ikke. Godkjenningen sender brevet med det samme. En retur har en grunn, og en kommentar på høyst 4000 tegn når noe må endres. Alle i byggherrens kontraktsteam kan trekke det."
 sted = [
   "server/godkjenner.ts:godkjenn",
   "server/godkjenner.ts:returner",
@@ -792,12 +806,12 @@ sted = [
 ]
 belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 4", "GFK-U7", "GFK-U43", "GFK-U48"]
 utfall = "med videre"
-endring = "Alle i byggherrens team kan trekke svaret, ikke bare teamet som la det fram (GFK-U48)."
 grunn = "Lengden på kommentaren er en teknisk regel."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt"]
 dekker = [
   "M:S818a",
+  "M:S3533c",
   "M:S818r",
   "K:server/godkjenner.ts:fullmaktenEndret:FULLMAKTEN_ER_ENDRET",
   "K:server/godkjenner.ts:godkjenn:FULLMAKT_IKKE_BEKREFTET",
@@ -860,19 +874,17 @@ sted = [
 ]
 belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6", "GFK-U48"]
 utfall = "med videre"
-endring = "Alle i byggherrens team kan trekke svaret og legge det fram på nytt (GFK-U48)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = ["M:S818l", "K:server/godkjenner.ts:godkjenningsavvisning:IKKE_LENGER_GODKJENNER"]
 
 [[regel]]
 id = "SR-74"
-regel = "Godkjenneren har den samme tilgangen til saken som andre på byggherrens side. En godkjenner i et annet av byggherrens team ser svaret og vedleggene i det mens det venter, og etterpå bare sine egne handlinger, aldri interne notater."
+regel = "Godkjenneren har den samme tilgangen til saken som andre på byggherrens side. Alle i byggherrens kontraktsteam ser svaret mens det venter og etterpå, og vedleggene i det mens det venter, men ikke interne notater fra et annet team."
 sted = ["server/godkjenner.ts:visPakken", "server/godkjenning.ts:lesPakke"]
-belegg = ["GFK-U9", "GFK-U34 E3", "GFK-U48"]
+belegg = ["GFK-U34 E3", "GFK-U48"]
 utfall = "med videre"
-endring = "Alle i byggherrens team ser svaret mens det venter, og historikken etterpå (GFK-U48)."
-grunn = "Vedtaksregisteret viser fortsatt GFK-U9 som gjeldende, og DL-U17 punkt 1 viser til den. Det bør rettes der."
+grunn = "DL-U17 punkt 1 viser fortsatt til GFK-U9. Det bør rettes der."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
@@ -880,8 +892,6 @@ dekker = [
   "M:S818k",
   "M:S818s",
   "DM:koe_sikkerhet.aapen_pakke",
-  "DM:koe_sikkerhet.predikat_handling_synlig",
-  "DM:koe_sikkerhet.slipper_handling_synlig",
   "DM:koe_sikkerhet.vedlegg_synlig_eller_til_godkjenning",
   "DM:koe_sikkerhet.slipper_vedlegg_synlig_eller_til_godkjenning",
   "DM:koe_sikkerhet.predikat_vedlegg_synlig_eller_til_godkjenning",
@@ -2035,12 +2045,16 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SR-183"
-regel = "Godkjenningen, med hvem og når, er den elektroniske underskriften. Både saksbehandleren og godkjenneren underskriver brevet, og godkjenneren står som avsender i journalen."
+regel = "Godkjenningen, med hvem og når, er den elektroniske underskriften. Både saksbehandleren og godkjenneren underskriver brevet, og godkjenneren står som avsender i journalen. Mangler navnet til en av dem, har brevet identiteten i stedet."
+sted = ["server/godkjenner.ts:godkjenn", "server/lager.ts:lesBrevgrunnlag"]
 belegg = ["GFK-U34 punkt 5 og 6"]
+tester = [
+  "server/tester/godkjenning.test.ts: mangler navnet til %s, har brevet identiteten i stedet, og begge underskriverne (GFK-U34 punkt 6)",
+]
 utfall = "med videre"
-grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
+dekker = ["M:S3533d", "M:S3533e"]
 
 [[regel]]
 id = "SR-184"

@@ -20,6 +20,7 @@ import {
   forhaandsvistBrev,
   type Vedleggsoppslag,
 } from '../../kjerne/kommandoer/skriving.ts';
+import type { Registrertfrist } from '../../kjerne/spor/frist/format.ts';
 import { KRAV_OM_ENDRINGSORDRE } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kommandosum, lesNesteSakskode, opprettSak } from '../kommandoer.ts';
@@ -410,7 +411,8 @@ export async function medLaastTekst(
   sakId: string,
   kommando: Record<string, unknown> = PAABEROPELSE,
   vedlegg?: Vedleggsoppslag,
-  part: 'TE' | 'BH' = 'TE'
+  part: 'TE' | 'BH' = 'TE',
+  kontraktsfrister: Registrertfrist[] = []
 ): Promise<Record<string, unknown>> {
   const aktor = part === 'TE' ? o.te : o.bh;
   const { journal } = await lesSaken(
@@ -433,7 +435,7 @@ export async function medLaastTekst(
       sakskode: { kode, loepenummer },
       kontraktsforkortelse,
       brevhode,
-      kontraktsfrister: [],
+      kontraktsfrister,
       tidspunkt: () => new Date(klokkaIBasen),
       nyId: randomUUID,
     },
