@@ -68,9 +68,9 @@ describe('føringen av en forskjell', () => {
 
   it('en føring uten et vedtak som finnes, eller uten en forskjell, er en feil', () => {
     const uten = foerForskjellene(forskjellene(foer, med(90)), {}, []);
-    const ukjent = foerForskjellene(forskjellene(foer, med(90)), {}, ['MM-U99']);
+    const ukjent = foerForskjellene(forskjellene(foer, med(90)), {}, ['et ukjent vedtak']);
     expect(feil(med(90), uten)).toEqual(['A, KOE-1 vederlaget: mangler vedtaket']);
-    expect(feil(med(90), ukjent)).toEqual(['A, KOE-1 vederlaget: MM-U99 finnes ikke']);
+    expect(feil(med(90), ukjent)).toEqual(['A, KOE-1 vederlaget: et ukjent vedtak finnes ikke']);
     expect(feil(foer, foert)).toEqual([
       'A, KOE-1 vederlaget: er lik grunnlaget, så føringen skal bort',
     ]);
