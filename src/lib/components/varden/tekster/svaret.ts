@@ -1,5 +1,9 @@
 import { opplistet, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
-import { medBeskrivelsen, VARSELTITTEL_I_TRAADEN } from '#kjerne/frosset/ordlyd.ts';
+import {
+  FEILET_VED_VARSELET,
+  medBeskrivelsen,
+  VARSELTITTEL_I_TRAADEN,
+} from '#kjerne/frosset/ordlyd.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { SVARTITTEL_PAA_VARSELET, svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -7,6 +11,7 @@ import type {
   Innsigelseshjemmel,
   Kravpost,
   Kravpostvarselhjemmel,
+  MenerOmVarselet,
   Oppgjoersform,
   Part,
   Svar,
@@ -20,9 +25,12 @@ import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefMedDatoen, brevrefStor, formnavn } from './felles';
 import { dato, kl, haerdet, oppramset, samlet } from './format';
 
+export { FEILET_VED_VARSELET };
+
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
 export const innsigelsenOmVarselet = haerdet(
-  (hjemmel: string) => `innsigelsen om at varselet etter punkt ${hjemmel} kom for sent`
+  (hjemmel: string, mener: MenerOmVarselet = 'for_sent') =>
+    `innsigelsen om at varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}`
 );
 
 // LV-U109: innsigelsen mot varselet etter punkt 34.4 med ordene brevet har.
@@ -156,9 +164,10 @@ export const SKJEMA = haerdet({
    * når innsigelser mot varsler i ulike brev står sammen.
    */
   tidligereInnsigelse: (x: Innsigelsesvisning, medVarselet: boolean) => {
-    const du = `Du har gjort gjeldende i ${brevrefMedDatoen(x.brev, x.sendt)} at`;
+    const { brev, sendt } = x.sist ?? x;
+    const du = `Du har gjort gjeldende i ${brevrefMedDatoen(brev, sendt)} at`;
     const kravposter = x.utfall === 'staar' ? '' : oppramset(x.kravposter);
-    const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} kom for sent`;
+    const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} ${FEILET_VED_VARSELET[x.sist?.mener ?? 'for_sent']}`;
     if (!kravposter) {
       const ordene = NEVNER_VARSELET.has(x.hjemmel) ? varselet : innsigelsesordene(x.hjemmel);
       return { foer: `${du} ${ordene}.`, kravposter, etter: '' };
@@ -267,7 +276,7 @@ export const SKJEMA = haerdet({
   grunnen: (grunn: Subsidiaergrunn, brev: Brevref) =>
     grunn === 'avslaatt'
       ? `avslaget av forholdet i ${brevref(brev)}`
-      : `${innsigelsenOmVarselet('32.2')} (${brevref(brev)})`,
+      : `innsigelsen mot varselet etter punkt 32.2 (${brevref(brev)})`,
   ikkeFoererFrem: 'ikke fører frem',
   hele: 'Hele beløpet',
   deler: 'Deler av beløpet',

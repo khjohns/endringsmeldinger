@@ -276,10 +276,15 @@ describe('varselet i et brev, og valget i en ny versjon (VS-U146 punkt 9)', () =
     expect(s.avvist('TE', paaberop([{ varsel: s.krav('forhold') }]))).toBeNull();
   });
 
-  it('avvises når forholdet ikke krever et varsel, og i kravene om vederlag og frist', () => {
+  it('er frivillig når forholdet ikke krever et varsel (VS-U167), og avvises i kravene om vederlag og frist', () => {
+    const varslene = (varsler?: unknown[]) => {
+      const s = sak();
+      s.send('TE', paaberop(varsler, SVIKT));
+      return s.u().spor.forhold.gjeldendeKrav!.varsler?.map((v) => v.hjemmel);
+    };
+    expect(varslene(['paaberopelsen'])).toEqual(['32.2']);
+    expect(varslene()).toBeUndefined();
     const s = sak();
-    expect(s.avvist('TE', paaberop(['paaberopelsen'], SVIKT))).toBe('VARSEL_KREVES_IKKE');
-    expect(s.avvist('TE', paaberop(undefined, SVIKT))).toBeNull();
     s.send('TE', paaberop());
     expect(s.avvist('TE', { ...KRAVET_OM_FRIST, varsler: ['paaberopelsen'] })).toBe('UGYLDIG_FORM');
     expect(s.avvist('TE', KRAVET_OM_FRIST)).toBeNull();

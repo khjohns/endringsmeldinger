@@ -3,11 +3,12 @@
  * og datoene (`datoeneVedVarselet`), og modulen finner brevene og radene skjemaene viser.
  */
 
-import type { OppgittDatofelt } from '#kjerne/typer.ts';
+import type { Krav, OppgittDatofelt } from '#kjerne/typer.ts';
 import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/typer.ts';
 import {
   datoeneVedVarselet,
   utsagnetMedDatoen,
+  varsleneEtterDato,
   type DatertUtsagn,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Datorad } from './Datorader.svelte';
@@ -49,6 +50,14 @@ export function varselsdatoene(
   };
 }
 
+/** Varslene etter punkt 32.2 påberopelsen bygger på, i rekkefølgen de ble gitt (VS-U166). */
+export const varsleneIPaaberopelsen = (u: Utledning, krav: Krav): DatertMedBrev[] =>
+  varsleneEtterDato(u, krav).map(({ id, henvisning: h }) => ({
+    id,
+    dato: h.dato,
+    brev: brevet(u, 'dokument' in h ? h.dokument : h.hendelse)!,
+  }));
+
 /** Raden for varselet eller kravet, med brevet datoen kommer fra. */
 export const datoraden = (navn: string, x: DatertMedBrev | null): Datorad[] =>
   x ? [{ navn, verdi: dato(x.dato), kilde: brevref(x.brev) }] : [];
@@ -63,10 +72,14 @@ export interface Datonavnene {
   tidTilKravet: string;
 }
 
-/** Radene i et svar: når parten ble klar over forholdet, varselet, kravet og tiden til varselet. */
+/**
+ * Radene i et svar: når parten ble klar over forholdet, varselet, kravet og tiden til varselet. Med flere
+ * varsler (`varslene`) har hvert sin rad, og tiden regnes til det første.
+ */
 export function datoradene(
   { klarOver, varselet, kravet }: VarselsdatoeneMedBrev,
-  navn: Datonavnene
+  navn: Datonavnene,
+  varslene: readonly DatertMedBrev[] = []
 ): Datorad[] {
   const R = SKJEMA.datorader;
   const maaltTil = (varselet ?? kravet)?.dato;
@@ -74,8 +87,12 @@ export function datoradene(
     ...(klarOver
       ? [{ navn: navn.klarOver, verdi: dato(klarOver.dato), kilde: R.oppgittI(klarOver.brev) }]
       : []),
-    ...datoraden(R.varslet, varselet),
-    ...datoraden(varselet ? navn.kravet : navn.kravetSomVarsel, kravet),
+    ...(varslene.length > 1
+      ? varslene.flatMap((v) => datoraden(R.varslet, v))
+      : datoraden(R.varslet, varselet)),
+    ...(varslene.length > 1 && varslene.some((v) => v.brev.id === kravet?.brev.id)
+      ? []
+      : datoraden(varselet ? navn.kravet : navn.kravetSomVarsel, kravet)),
     ...(klarOver && maaltTil
       ? [
           {

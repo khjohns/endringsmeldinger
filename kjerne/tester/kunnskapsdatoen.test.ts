@@ -17,7 +17,7 @@ import { utledJournal } from '../sakstyper/register.ts';
 import { kunnskapsdatoenPaaDagen } from '../utledning/dagene.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar, tekst, utenFelt } from './brevsak.ts';
@@ -496,24 +496,25 @@ describe('det egne brevet i en sak som er avgjort eller lukket (VS-U84, MM-U59 p
 });
 
 describe('det kjernen leser (MM-U2, DM-06)', () => {
-  it('et brev om datoen lagt til som korrespondanse er ikke forstått, for det legges til som korrespondanse (P-1 i BF-48, OV-U123)', () => {
+  it('et dokument med utsagnet om datoen er ikke forstått, og kontrollsaken uten utsagnet er forstått (P-1 i BF-48, OV-U150 punkt 1)', () => {
     const s = medPaaberopelsen();
-    const rad = s.send('TE', kravet());
-    s.rad('TE', {
-      utsagn: [
-        {
-          id: randomUUID(),
-          art: 'kunnskapsdato',
-          gjelder: (rad.data.krav as Data[])[0].id,
-          klar_over_utgiftene: '2026-09-28',
-        },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-03' }],
-      korrespondansetype: 'e_post',
-      dokumentasjon: [
-        { vedlegg_id: randomUUID(), filnavn: 'e-post.pdf', innhold_sha256: 'a'.repeat(64) },
-      ],
+    const kravet34 = (s.send('TE', kravet()).data.krav as Data[])[0]!;
+    const dokumentet = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '34.1.3' })],
+      sendt: '2026-10-03',
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
     });
+    expect(s.u().forstaatt).toBe(true);
+    dokumentet.data.utsagn = [
+      {
+        id: randomUUID(),
+        art: 'kunnskapsdato',
+        gjelder: kravet34.id,
+        klar_over_utgiftene: '2026-09-28',
+      },
+    ];
     expect(s.u().forstaatt).toBe(false);
   });
 

@@ -620,9 +620,6 @@ describe('rader fra en annen skriver som strider mot en enighet, og «ingen krav
   });
 });
 
-/** § 31.3 i registrert korrespondanse (GR-U13, MM-U12 (opphevet av MM-U50), code-review av #273). */
-describe('opplysningen om § 31.3 i registrert korrespondanse', () => {});
-
 /** HF-U1: en opplysning om dokumentet og en om varselet i det står ved siden av hverandre. */
 describe('datoene for et registrert krav og varselet i det', () => {
   it('i et brev fra løsningen gjør datoen for varselet i samme brev saken ikke forstått, for varselet står i et eget registrert brev (VS-U34, C1 i #2056, #2070)', async () => {
@@ -674,16 +671,12 @@ describe('en rad fra feil part er ikke forstått', () => {
 });
 
 /**
- * Registrert korrespondanse: brevet fryses med kategorien det svarte på, også
- * når saken ikke er forstått (code-review av #308, MM-U9). GR-U12: om § 32.2
- * gjaldt, fryses også når brevet ikke sier noe om varslingen.
+ * Svaret på forholdet fryses med kategorien det svarte på, også når saken
+ * ikke er forstått (code-review av #308, MM-U9). GR-U12: om § 32.2 gjaldt, fryses også når brevet
+ * ikke sier noe om varslingen.
  */
-describe('registrert korrespondanse fryses med kategorien', () => {
-  async function registrert(
-    prefiks: string,
-    standpunkter: Data[],
-    ukjentFoer = false
-  ): Promise<Data> {
+describe('svaret på forholdet fryses med kategorien', () => {
+  async function frosset(prefiks: string, standpunkter: Data[], ukjentFoer = false): Promise<Data> {
     const bane = minnebane();
     const k = await bygg(bane, [prefiks]);
     const journal = await bane.journal();
@@ -716,20 +709,20 @@ describe('registrert korrespondanse fryses med kategorien', () => {
     ['med en ukjent rad før svaret', true],
     ['kontrollsak: uten den ukjente raden', false],
   ])('%s', async (_hva, ukjent) => {
-    const b = await registrert('krav_irreg', preklusjon, ukjent);
+    const b = await frosset('krav_irreg', preklusjon, ukjent);
     expect(art(b)).toEqual([1, 2]);
     expect(b.sammenfall).toBe(false);
     expect(b.varslingsplikt).toBe(true);
   });
 
   it('en godkjenning som ikke sier noe om varslingen, fryser at § 32.2 gjaldt (GR-U12)', async () => {
-    const b = await registrert('krav_irreg', [preklusjon[1]]);
+    const b = await frosset('krav_irreg', [preklusjon[1]]);
     expect(b.sammenfall).toBe(true);
     expect(b.varslingsplikt).toBe(true);
   });
 
   it('kontrollsak: i underkategorien EO gjaldt ikke § 32.2 (GR-U11)', async () => {
-    const b = await registrert('krav_eo', [preklusjon[1]]);
+    const b = await frosset('krav_eo', [preklusjon[1]]);
     expect(b.sammenfall).toBe(true);
     expect(b.varslingsplikt).toBe(false);
   });
@@ -1279,14 +1272,11 @@ describe('frafall etter § 32.3 c der pålegget er byggherrens eget (GR-U18)', (
 });
 
 /**
- * OV-U5 og rad KA-20: byggherren har påberopt at varselet kom for sent da det første
- * fristkravet var det første varselet appen kjente, og TE registrerer deretter et
- * varsel. Svaret står med virkningen det hadde, TE kan godta det, og visningen sier at
- * det gjaldt et annet varsel (KK-08). Bevis-saken F-MM-D prøver det samme gjennom
- * kommandoene; her prøves også handlingene.
+ * OV-U150 punkt 1 og rad KA-20: byggherren har påberopt at varselet kom for sent, og TE legger deretter
+ * til et dokument med et eldre varsel. Svaret står med virkningen det hadde, og TE kan godta det.
  */
-describe('et svar står når TE registrerer et varsel etter det (OV-U5, KA-20)', () => {
-  async function medPreklusjon(registrerVarsel: boolean) {
+describe('et svar står når TE legger til et dokument med et varsel etter det (OV-U150 punkt 1, KA-20)', () => {
+  async function medPreklusjon() {
     const k = await bygg(minnebane(), [
       'godkjent_forhold',
       { handling: 'krav', spor: 'frist', dager: 20 },
@@ -1294,7 +1284,7 @@ describe('et svar står når TE registrerer et varsel etter det (OV-U5, KA-20)',
         handling: 'brev',
         svar: [{ spor: 'frist', varsel_i_tide: false, spesifisering_i_tide: true, hindring: true }],
       },
-      ...(registrerVarsel ? [{ handling: 'varsel', spor: 'frist', sendt: '2026-09-02' }] : []),
+      { handling: 'varsel', spor: 'frist', sendt: '2026-09-02' },
     ]);
     const u = await k.utledning();
     const svar = u.svar[u.spor.frist.gjeldendeSvar!.id];
@@ -1304,40 +1294,29 @@ describe('et svar står når TE registrerer et varsel etter det (OV-U5, KA-20)',
   }
 
   it('godtar aksepten med preklusjonen slik brevet uttrykte den', async () => {
-    const { k, u } = await medPreklusjon(true);
+    const { k, u } = await medPreklusjon();
     expect(handlinger(u, 'TE')).toContain('godta:frist');
     expect(handlinger(u, 'BH')).toContain('revidere:frist');
     const aksept = await k.prov({ handling: 'aksept', spor: 'frist' });
     expect(aksept.godtatt).toBe(true);
   });
-
-  it('kontrollsak: uten registrert varsel gjaldt svaret varselet appen kjenner, og visningen sier ingenting om et annet', async () => {
-    const { k, u } = await medPreklusjon(false);
-    expect(handlinger(u, 'TE')).toContain('godta:frist');
-    expect(visning(u, GJELDENDE_REGLER).spor.frist.etiketter).not.toContain(
-      'svaret_gjaldt_et_annet_varsel'
-    );
-    expect((await k.prov({ handling: 'aksept', spor: 'frist' })).godtatt).toBe(true);
-  });
 });
 
 /**
  * KK-07, VS-U20, OV-U5 og HF-U1: påberopelsen etter § 33.4 gjelder varselet, ikke
- * kravversjonen svaret gjelder. Uten registrert varsel er det det første fristkravet.
+ * kravversjonen svaret gjelder. Uten et eget varsel er det det første fristkravet.
  */
 describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', () => {
-  async function toKravversjoner(registrerVarsel: boolean) {
+  async function toKravversjoner(medVarsel: boolean) {
     const bane = minnebane();
     const k = await bygg(bane, [
       'godkjent_forhold',
+      ...(medVarsel ? [{ handling: 'varsel', spor: 'frist', navn: 'D-varsel' }] : []),
       { handling: 'krav', spor: 'frist', dager: 20, navn: 'K-f1' },
       {
         handling: 'brev',
         svar: [{ spor: 'frist', varsel_i_tide: false, spesifisering_i_tide: true, hindring: true }],
       },
-      ...(registrerVarsel
-        ? [{ handling: 'varsel', spor: 'frist', sendt: '2026-09-02', navn: 'D-varsel' }]
-        : []),
       { handling: 'krav', spor: 'frist', dager: 25, navn: 'K-f2' },
       {
         handling: 'brev',
@@ -1363,7 +1342,7 @@ describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', 
     return { k, rader, rettidighet };
   }
 
-  it('uten registrert varsel gjelder den det første fristkravet, ikke kravversjonen svaret gjelder', async () => {
+  it('uten et eget varsel gjelder den det første fristkravet, ikke kravversjonen svaret gjelder', async () => {
     const { k, rettidighet } = await toKravversjoner(false);
     expect(rettidighet).toMatchObject({ hjemmel: '33.4', gjelder: k.navn.id('K-f1') });
   });
@@ -1383,7 +1362,7 @@ describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', 
     expect(avsnitt.laast).toContain(`at varselet i brev ${foerste} av`);
   });
 
-  it('kontrollsak: med registrert varsel gjelder den varselet', async () => {
+  it('kontrollsak: med et varsel sendt før kravet gjelder den varselet', async () => {
     const { k, rettidighet } = await toKravversjoner(true);
     expect(rettidighet?.gjelder).toBe(k.navn.id('D-varsel#varsel'));
   });
@@ -2206,7 +2185,7 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     );
   });
 
-  it('registrert korrespondanse fryses med forskyvningen fra gjeldende svar på påberopelsen', async () => {
+  it('svaret på vederlaget fryses med forskyvningen fra gjeldende svar på påberopelsen', async () => {
     const bane = minnebane();
     const k = await bygg(bane, [
       ...kravene,

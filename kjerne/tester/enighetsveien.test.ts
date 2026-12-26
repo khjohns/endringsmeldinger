@@ -193,8 +193,6 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
     expect(handlinger(s.u(), 'TE')).not.toContain('godta:forhold');
     expect(s.avvist('TE', aksepten(s, 'forhold'))).toBe('IKKE_GJELDENDE_SVAR');
   });
-
-  describe('aksepten er lagt til', () => {});
 });
 
 describe('vederlag og frist: det forrige svaret kan ikke godtas etter en ny kravversjon (KA-U52 punkt 3)', () => {

@@ -46,10 +46,6 @@ const avslag = (navn: string): Handling => ({
   svar: [{ spor: 'forhold', resultat: 'avslaatt', varslet_i_tide: true, navn }],
 });
 
-describe('et svar som legges til, godtas når kravversjonen var gjeldende da det ble sendt (OV-U98)', () => {});
-
-describe('en aksept som legges til, godtas når svaret var byggherrens gjeldende svar da den ble sendt (OV-U98)', () => {});
-
 /**
  * Kjører forløpet og prøver handlingen `h` som en registrering sendt `sendt`. Et felt i `felt`
  * med verdien `undefined` tas bort.
@@ -91,14 +87,6 @@ async function provRegistrering(
 const KRAVTEKSTENE = [...BREVFELTENE, 'utdypning', 'utdypninger', 'forbehold', 'varsel', 'varsler'];
 const VEDLEGG = '00000000-0000-4000-8000-000000002011';
 
-describe('kommandoene for svar og aksept sendt utenfor løsningen (OV-U80, OV-U98)', () => {});
-
-describe('et krav sendt før totalentreprenørens siste krav står utenfor rekken, og datoen regnes med (OV-U102)', () => {});
-
-describe('leseren godtar bare et svar regnet mot en påberopelse i rekken (#2764 rad 8)', () => {});
-
-describe('kommandoen for et krav sendt utenfor løsningen (OV-U80, OV-U98, OV-U102)', () => {});
-
 describe('feltene med tekst fra løsningen, som et dokument ikke har (OV-U150 punkt 2)', () => {
   const dokumentet = {
     type: 'registrert_brev',
@@ -121,12 +109,6 @@ describe('feltene med tekst fra løsningen, som et dokument ikke har (OV-U150 pu
     }
   );
 });
-
-describe('varselet en påberopelse etter § 33.4 gjelder, med et krav utenfor rekken (VS-U70, OV-U102)', () => {});
-
-describe('et svar sendt før byggherrens gjeldende svar på kravversjonen står utenfor rekken (OV-U103)', () => {});
-
-describe('et svar i rekken erstattes også av et svar utenfor rekken sendt etter det (OV-U98, OV-U103)', () => {});
 
 describe('en aksept som legges til, prøves mot svaret den gjelder, ikke mot det gjeldende svaret (OV-U98, #2022)', () => {
   const delvis = (navn: string, beloep: number): Handling => ({
@@ -210,8 +192,6 @@ describe('et svar som legges til, kan gjelde en eldre kravversjon som var gjelde
     expect(etter, 'kontrollsak: sendt etter den nye versjonen').toBe('K-g2');
   });
 });
-
-describe('et svar som legges til, fryses med lagene i svaret på forholdet slik det var da det ble sendt (OV-U98, #2057)', () => {});
 
 describe('et svar lagt til fryses med svaret på forholdet utenfor rekken som var gjeldende da det ble sendt (OV-U98, OV-U103, arbeidsvalget 16.11 i #2090)', () => {
   /** Svaret `svar` lagt til etter stegene `steg`: linjen og svaret på forholdet. */
@@ -517,8 +497,6 @@ describe('forhåndsvisningen av et svar lagt til leser kravversjonen det gjelder
   });
 });
 
-describe('varselet etter § 32.2 og et krav utenfor rekken (VS-U38, OV-U102)', () => {});
-
 describe('enigheten om svaret byggherren har erstattet, bevares og vises ved det svaret (OV-U110)', () => {
   const svaret: Handling = {
     handling: 'brev',
@@ -707,5 +685,3 @@ describe('enigheten om svaret byggherren har erstattet, bevares og vises ved det
       ]
     ));
 });
-
-describe('svaret som gjaldt på dagen, som visningen leser for aksepten lagt til (OV-U98, G-7 i BF-49)', () => {});

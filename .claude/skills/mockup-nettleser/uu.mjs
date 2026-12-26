@@ -121,7 +121,7 @@ const VARDEN = [
       async (page) => {
         await fane(page, /^Forholdet/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
-        await page.getByRole('radio', { name: 'Nei', exact: true }).check();
+        await page.getByRole('radio', { name: 'Ingen innsigelse' }).check();
         await page.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' }).check();
       },
       'BF-08'
@@ -134,7 +134,7 @@ const VARDEN = [
       async (page) => {
         await fane(page, /^Forholdet/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
-        await page.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+        await page.getByRole('radio', { name: 'Varselet kom for sent' }).check();
         await page.getByRole('radio', { name: 'Avslår' }).check();
         await page.getByRole('button', { name: 'Se brevet før sending' }).first().click();
         await page.getByRole('group', { name: 'Dette mangler før brevet kan lages:' }).waitFor();

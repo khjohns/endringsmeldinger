@@ -25,6 +25,7 @@ import { oppgivelsestekst } from './tekster/standpunkt';
  */
 export interface Innsigelsesvisning extends TidligereInnsigelse {
   brev: Brevref;
+  sist?: NonNullable<TidligereInnsigelse['sist']> & { brev: Brevref };
   mot: Brevref | null;
   varselbrev: Brevref | null;
 }
@@ -35,8 +36,9 @@ export const innsigelseneISkjemaet = (
   spor: Spor,
   svaretGjelder?: string
 ): Innsigelsesvisning[] =>
-  tidligereInnsigelser(u, spor, svaretGjelder).map((x) => ({
+  tidligereInnsigelser(u, spor, svaretGjelder).map(({ sist, ...x }) => ({
     ...x,
+    ...(sist ? { sist: { ...sist, brev: brevet(u, sist.dokument)! } } : {}),
     brev: brevet(u, x.dokument)!,
     mot: x.motBrevet ? brevet(u, x.motBrevet) : null,
     varselbrev: x.annetVarsel ? brevet(u, x.annetVarsel) : null,
