@@ -440,15 +440,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F28',
     feilklasse:
-      'om godkjenningen er en endringsordre, leses av et utsagn om varslingen i brevet (GR-U12)',
+      'om en godkjenning lagt til er en endringsordre, leses av et utsagn om varslingen i brevet (GR-U12, OV-U6)',
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        'blirEndringsordre(svaret.beslutningsgrunnlag)',
-        "(svaret.beslutningsgrunnlag.sammenfall && svaret.standpunkter.some((p) => p.art === 'rettidighet' && p.hjemmel === '32.2'))",
+        'blirEndringsordre(s.beslutningsgrunnlag)',
+        "(s.beslutningsgrunnlag.sammenfall && s.standpunkter.some((p) => p.art === 'rettidighet' && p.hjemmel === '32.2'))",
       ],
     ],
-    mal: ['korrespondanse som bare er mottatt, er også registrert'],
+    mal: ['byggherrens endringsordre med opplysningen om § 31.3 er forstått'],
   },
   {
     id: 'F29',
