@@ -110,7 +110,7 @@ export interface Sporsblankett {
 type Rettidighet = StandpunktIArt['rettidighet'];
 /** Et standpunkt som kan være en innsigelse: rettidigheten, eller kravet om antall dager (§ 33.6.1). */
 type Innsigelse = Rettidighet | StandpunktIArt['spesifisering'];
-type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
+export type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
 
 type Forutsetningsrute = Extract<Blankettrute, { art: 'forutsetning' }>;
 

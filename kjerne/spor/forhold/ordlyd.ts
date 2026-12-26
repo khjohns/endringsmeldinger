@@ -173,18 +173,23 @@ export const FORHOLDET_I_BLANKETTEN = {
     brevene.length > 1 ? 'varslene i ' : 'varselet i ',
     ...brevene.flatMap((brevet, i): Setning => [skillet(i, brevene.length), brevet]),
   ],
-  /** `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på. */
+  /**
+   * `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på og varselet den da gjaldt når
+   * det er et annet (VS-U146 punkt 13).
+   */
   innsigelsen: (
     mener: MenerOmVarselet,
     om: Setning | null,
-    foer: { brevet: Blankettledd; mente: MenerOmVarselet } | null
+    foer: { brevet: Blankettledd; mente: MenerOmVarselet; annetVarsel: Setning | null } | null
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...feiletVedVarselet(mener, om),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer.brevet]),
-    ...(foer === null || foer.mente === mener
-      ? []
-      : [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`]),
+    ...(foer?.annetVarsel
+      ? [' om at ', ...feiletVedVarselet(foer.mente, foer.annetVarsel)]
+      : foer && foer.mente !== mener
+        ? [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`]
+        : []),
     '.',
   ],
   /** `mente` er alt byggherren har ment i innsigelsen de gir opp. */

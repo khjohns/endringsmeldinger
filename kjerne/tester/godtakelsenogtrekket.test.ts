@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
+import { avsluttetAvTe, enighetensVirkning, kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import type { Avslutning, Utledning } from '../utledning/typer.ts';
 import { visning } from '../utledning/visning.ts';
@@ -18,6 +18,7 @@ import {
   inngaarIEndringsordre,
   laast,
   medFristen,
+  p1I,
   PAABEROPELSE,
   sak,
   svar,
@@ -183,11 +184,60 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     expect(dagene(s.u()).tattMed).toMatchObject([{ dager: 20, grunnlag: 'avtalt' }]);
   });
 
-  it.each(KRAVSPORENE)('et nytt krav i %s avvises til byggherren har svart på nytt', (spor) => {
+  /** Vurderingen av det nye kravet. Kravposten har fått en ny betegnelse. */
+  const vurderingen = (s: Sak, spor: Kravspor): Data =>
+    spor === 'frist'
+      ? VURDERING.frist
+      : {
+          kravposter: [{ ...(VURDERING.vederlag.kravposter as Data[])[0], gjelder: p1I(s) }],
+        };
+
+  /** Et nytt krav om 20 dager, som byggherren godkjenner og totalentreprenøren godtar, før forholdet er besvart. */
+  function medNyttSammenfall(): Sak {
     const s = innsigelsenGodtatt();
-    expect(s.avvist('TE', KRAVET[spor])).toBe('INNSIGELSEN_GODTATT');
+    for (const spor of KRAVSPORENE) {
+      s.send('TE', KRAVET[spor]);
+      s.send(...svaret(s, spor, vurderingen(s, spor)));
+    }
+    s.send(...godta(s, 'vederlag'));
+    expect(enighetene(s.u()), 'forutsetning: enighet om de nye kravene').not.toContain(null);
+    return s;
+  }
+
+  // Oppdragsgiver 26.12 (#1065, «Svarene før natta», svar 3): bare en avsluttet sak sperrer (VS-U146 punkt 20).
+  it.each(KRAVSPORENE)('et nytt krav i %s tas imot, og ikke i en avsluttet sak', (spor) => {
+    expect(innsigelsenGodtatt().avvist('TE', KRAVET[spor])).toBeNull();
+    const avsluttet = sakenMedSammenfall(INNSIGELSE_OG_AVSLAG);
+    avsluttet.send(...godta(avsluttet, 'forhold'));
+    expect(avsluttet.avvist('TE', KRAVET[spor])).toBe('SAK_AVSLUTTET');
+  });
+
+  const virkningene = (s: Sak) => KRAVSPORENE.map((n) => enighetensVirkning(s.u(), n));
+
+  it('et nytt krav gir ingen dager før byggherren svarer på det', () => {
+    const s = innsigelsenGodtatt();
+    s.send('TE', KRAVET.frist);
+    expect(dagene(s.u())).toEqual(INGEN_DAGER);
+  });
+
+  // Dagene teller i datoen, som ved en annen betinget enighet (GR-U39).
+  it('enigheten om et nytt krav er betinget til byggherren godkjenner forholdet, som når forholdet er avslått', () => {
+    const s = medNyttSammenfall();
+    expect(virkningene(s)).toEqual(['betinget', 'betinget']);
+    const avslaatt = sakenMedSammenfall(AVSLAG);
+    expect(virkningene(avslaatt)).toEqual(['betinget', 'betinget']);
+    expect(dagene(s.u())).toEqual(dagene(avslaatt.u()));
     s.send(...svaret(s, 'forhold', GODKJENT));
-    expect(s.avvist('TE', KRAVET[spor])).toBeNull();
+    expect(virkningene(s)).toEqual(['virksom', 'virksom']);
+  });
+
+  it('enigheten er fortsatt betinget når byggherren gjør innsigelsen igjen, og kravet faller bort når den godtas', () => {
+    const s = medNyttSammenfall();
+    s.send(...svaret(s, 'forhold', INNSIGELSE_OG_FRAFALL));
+    expect(virkningene(s)).toEqual(['betinget', 'betinget']);
+    s.send(...godta(s, 'forhold'));
+    expect(kravene(s.u())).toEqual([null, null]);
+    expect(dagene(s.u())).toEqual(INGEN_DAGER);
   });
 
   it('et nytt krav godtas også når totalentreprenøren har sendt en ny versjon av påberopelsen', () => {
@@ -204,7 +254,7 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
 
   it('kravet som falt bort, kan ikke trekkes', () => {
     const s = innsigelsenGodtatt();
-    expect(s.avvist('TE', { type: 'trekk', spor: 'frist' })).toBe('INNSIGELSEN_GODTATT');
+    expect(s.avvist('TE', { type: 'trekk', spor: 'frist' })).toBe('INGEN_KRAV');
     const foer = sakenMedSammenfall(INNSIGELSE);
     expect(foer.avvist('TE', { type: 'trekk', spor: 'frist' })).toBeNull();
   });

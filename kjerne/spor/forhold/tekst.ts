@@ -12,6 +12,7 @@ import {
   standpunktsledd,
   type Blankettbygger,
   type Blankettdel,
+  type Brevhenvisning,
   type Delnavn,
   type Forutsetning,
   type Setning,
@@ -525,14 +526,30 @@ function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[] | null {
           ...BLANKETT.girOppInnsigelsen(mentSiden(brevet.kilde.dokument, b.t), om, brevet)
         )
       : null;
-  const mente = brevet && b.t.j.dokumentMed(brevet.kilde.dokument)!.svar.map(detByggherrenMener);
   return standpunktsledd(
-    ...BLANKETT.innsigelsen(
-      mener,
-      om,
-      brevet && { brevet, mente: mente?.find((m) => m !== null) ?? mener }
-    )
+    ...BLANKETT.innsigelsen(mener, om, brevet && innsigelsenFoerst(brevet, s, b))
   );
+}
+
+/** Innsigelsen i `s` slik den var i brevet den først ble gjort i: hva den gikk ut på, og varselet når det var et annet. */
+function innsigelsenFoerst(brevet: Brevhenvisning, s: Svar, b: Blankettbygger) {
+  const { j } = b.t;
+  const foerst = j
+    .dokumentMed(brevet.kilde.dokument)!
+    .svar.find((x) => x.spor === 'forhold' && detByggherrenMener(x) !== null);
+  const da = foerst && innsigelsenI(foerst);
+  if (!foerst || !da)
+    return { brevet, mente: detByggherrenMener(s) ?? 'for_sent', annetVarsel: null };
+  const varslene = (x: Svar) =>
+    varsleneDaSvaretBleSendt(x, j)
+      .map((v) => v.id)
+      .sort()
+      .join();
+  return {
+    brevet,
+    mente: da.mener ?? 'for_sent',
+    annetVarsel: varslene(foerst) === varslene(s) ? null : varselet(da, foerst, b),
+  };
 }
 
 /** Innsigelsen i `svaret` som en forespørsel etter punkt 33.6.2 fastholder (LV-U76). */
