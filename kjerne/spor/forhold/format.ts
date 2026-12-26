@@ -26,6 +26,7 @@ import {
   Uforstaatt,
 } from '../../format/skjema.ts';
 import type {
+  Beslutningsgrunnlag,
   Dokument,
   Krav,
   MenerOmVarselet,
@@ -177,6 +178,26 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
   },
   ['id', 'spor', 'gjelder', 'regelversjon', 'godkjenner']
 );
+
+/** Svaret på forholdet slik brevet lagrer det, av svaret med standpunktene og det frosne grunnlaget. */
+export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<string, unknown> {
+  const standpunkter = svar.standpunkter as Record<string, unknown>[];
+  const om = (art: Standpunktsart) => standpunkter.find((s) => s.art === art);
+  const { regelversjon, varslingsplikt } = svar.beslutningsgrunnlag as Beslutningsgrunnlag;
+  const resultat = om('forhold')!.resultat;
+  return {
+    id: svar.id,
+    spor: 'forhold',
+    gjelder: svar.gjelder,
+    ...(svar.erstatter === undefined ? {} : { erstatter: svar.erstatter }),
+    regelversjon,
+    ...(varslingsplikt ? { varslingsplikt: true } : {}),
+    ...(om('rettidighet')?.i_tide === false
+      ? { innsigelser: [{ hjemmel: '32.2', mener: 'for_sent' }] }
+      : {}),
+    godkjenner: { resultat: resultat === 'paalegg_frafalt' ? 'frafalt' : resultat },
+  };
+}
 
 /**
  * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Varselet rettidigheten

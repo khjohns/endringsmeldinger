@@ -859,6 +859,13 @@ function kontrollerRegistreringen(h: Journalrad, data: Dokumentdata, dokument: D
     throw new Uforstaatt(
       'det nye formatet for forholdet står bare i et brev fra løsningen (#3524)'
     );
+  if (
+    !erRegistrert(dokument.opplysninger) &&
+    dokument.svar.some((s) => s.spor === 'forhold' && !s.uoversatt)
+  )
+    throw new Uforstaatt(
+      'svaret på forholdet i et brev fra løsningen har ikke det nye formatet (#3524)'
+    );
   if (!data.krav && !data.svar && !data.utsagn) dokumentasjonsbrev(dokument);
   else if (data.spor)
     throw new Uforstaatt('dokumentet har spor, men er ikke dokumentasjon (OV-U16)');

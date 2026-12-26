@@ -24,12 +24,8 @@ import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import { sendtFoerSisteKrav } from '../../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
-import {
-  kravSomVarsler,
-  varseletFoerSvaret,
-  varseletForNyttSvar,
-} from '../../utledning/varslene.ts';
-import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
+import { kravSomVarsler, varseletFoerSvaret } from '../../utledning/varslene.ts';
+import { sakenNaa, type SakenPaaDagen } from '../../utledning/rettingen.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { avvis, type Avvisning, type Krav, type OppgittDatofelt } from '../../typer.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
@@ -43,11 +39,17 @@ import {
   innholdIForholdet,
   innsigelsenIForholdet,
   kategori,
+  nyttSvarPaaForholdet,
   oppgittDato,
   type ForutsetningIForholdet,
 } from './format.ts';
 import { forholdsstandpunkter } from './frysing.ts';
-import { sisteDatoopplysning, trekkAvPaaberopelsenErSperret } from './utledning.ts';
+import {
+  sisteDatoopplysning,
+  trekkAvPaaberopelsenErSperret,
+  varseletForForholdssvaret,
+  varsleneINyPaaberopelse,
+} from './utledning.ts';
 
 /** Feltet og datoen i korrigeringen. Formen har nøyaktig ett av feltene. */
 export function korrigertDato(k: Extract<Kommando, { type: 'korrigering' }>): {
@@ -349,12 +351,22 @@ export const FORUTSETNINGER_I_FORHOLDET = {
  * Standpunktene i svaret på forholdet (`standpunkter`). VS-U86 punkt 6 og 10: standpunktet
  * om rettidigheten gjelder det første varselet etter § 32.2, ikke versjonen svaret gjelder.
  */
-export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, _krav, p, nyId) =>
-  forholdsstandpunkter(v, varseletForNyttSvar(p, '32.2'), nyId);
+export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, krav, p, nyId) => {
+  const varselet = varseletForForholdssvaret(p, krav);
+  if (varselet === undefined)
+    throw new Error('Et svar på forholdet trenger en påberopelse eller et varsel etter § 32.2.');
+  return forholdsstandpunkter(v, varselet, nyId);
+};
 
-/** Skrivingen av påberopelsen (`SKRIVING`): innholdet lagres som det er. */
+/** Skrivingen av påberopelsen og svaret på den (`SKRIVING`). Innholdet lagres som det er. */
 export const SKRIVING_I_FORHOLDET = {
   kravinnhold: (innhold) => innhold,
+  varsler(k, u, brevet, nyId, regler) {
+    if (!gjelderVarslingsplikten(k, regler)) return {};
+    const varsler = varsleneINyPaaberopelse(sakenNaa(u), brevet, nyId);
+    return varsler ? { varsler } : {};
+  },
+  svaret: nyttSvarPaaForholdet,
 } satisfies Sporsskriving;
 
 type Forholdsfelt = 'grunnlag_varslet_i_tide' | 'resultat';
