@@ -1847,6 +1847,15 @@ FEILINNFOERINGER = [
     ("S3364h", "en retting uten brev står som et brev som ikke er levert (#3364)", "database/objekter/koe_drift.brev_etter_tidspunkt.sql",
      "EXISTS (SELECT 1 FROM koe.brevets_vedlegg(o.innhold)), 1, 0)", "EXISTS (SELECT 1 FROM koe.brevets_vedlegg(o.innhold)), 1, 1)",
      "et registrert brev fra motparten har avsenderens side"),
+    ("S3508a", "et tall som endres når kroppen leses, slipper gjennom (OV-U58)", "server/app.ts",
+     "(harTallSomEndres(tekst) ?", "(false ?",
+     "et beløp med brøkdeler av øre avvises"),
+    ("S3508b", "teksten til tallet avrundes før den sammenliknes (OV-U58)", "server/eksakte_tall.ts",
+     "normalform(kontekst.source) !==", "normalform(String(Number(kontekst.source))) !==",
+     "100.000000000000001 oppdages"),
+    ("S3508c", "avsluttende nuller regnes som en endring (OV-U58)", "server/eksakte_tall.ts",
+     "  while (sifre[til - 1] === '0') til--;\n", "",
+     "100.40 er det samme etter lesingen"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
