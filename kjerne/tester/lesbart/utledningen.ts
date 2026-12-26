@@ -301,7 +301,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/varslene.ts',
     'relasjon',
     'varseletForNyttSvar',
-    ['spor/frist/kommando.ts', 'spor/vederlag/kommando.ts', 'spor/forhold/kommando.ts'],
+    ['spor/frist/kommando.ts', 'spor/vederlag/kommando.ts'],
   ],
   [
     'utledning/innsigelser.ts',

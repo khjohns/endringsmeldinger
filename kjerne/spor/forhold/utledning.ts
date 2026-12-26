@@ -7,7 +7,10 @@
 import { dokumenterI, erRegistrert, registrertDato } from '../../format/leser.ts';
 import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
+import { kraveneI, stoPaaDagen } from '../../utledning/bortfallet.ts';
 import { datoenSomGjelder } from '../../utledning/dagene.ts';
+import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
+import { varseletFoerBrevet } from '../../utledning/varslene.ts';
 import type {
   Bakover,
   Datoopplysning,
@@ -94,21 +97,49 @@ function elementetMedVarselet(
 }
 
 /**
- * Varselet innsigelsen gjelder når påberopelsen sier hvilke den bygger på (VS-U146 punkt 9 og 12):
- * det som ble sendt først av dem, for den tolkede formen har plass til ett. `undefined` når
- * påberopelsen ikke sier det.
+ * Varselet etter § 32.2 et nytt svar på påberopelsen `krav` gjelder: det av varslene påberopelsen
+ * bygger på som ble sendt først (VS-U146 punkt 9 og 12), for den tolkede formen har plass til ett.
+ * Sier påberopelsen det ikke, eller er varslene falt bort (OV-U144), er det det første i saken. Er
+ * det første lagt til, gjelder svaret det (VS-U86 punkt 6), for påberopelsen kan ikke vise til det
+ * ennå (#3498).
  */
-export function varseletIPaaberopelsen(
-  { varsler = [] }: Pick<Krav, 'varsler'>,
-  foer: Utledning
+export function varseletForForholdssvaret(
+  p: SakenPaaDagen,
+  krav: Pick<Krav, 'varsler'> | null | undefined
 ): string | undefined {
-  const rekken = foer.journal.map((h) => h.id);
+  const u = p.saken;
+  const foerste = varseletFoerBrevet(p, '32.2');
+  const brevet = foerste === undefined ? undefined : u.elementer[foerste]?.hendelse;
+  for (const d of dokumenterI(u.journal))
+    if (d.id === brevet && erRegistrert(d.opplysninger)) return foerste;
+  const rekken = u.journal.map((h) => h.id);
   // Samme dag avgjør rekkefølgen i journalen (OV-U104).
-  const [foerste] = [...varsler].sort(
-    ({ henvisning: a }, { henvisning: b }) =>
-      a.dato.localeCompare(b.dato) || rekken.indexOf(a.hendelse) - rekken.indexOf(b.hendelse)
-  );
-  return foerste && elementetMedVarselet(foerste, foer)?.id;
+  const varslene = [...(krav?.varsler ?? [])]
+    .sort(
+      ({ henvisning: a }, { henvisning: b }) =>
+        a.dato.localeCompare(b.dato) || rekken.indexOf(a.hendelse) - rekken.indexOf(b.hendelse)
+    )
+    .flatMap((v) => elementetMedVarselet(v, u)?.id ?? [])
+    .filter((id) => stoPaaDagen(u.bortfall[id], p.dag));
+  return varslene[0] ?? foerste;
+}
+
+/**
+ * Varslene en ny påberopelse i brevet `brevet` bygger på (VS-U146 punkt 9): de samme som den første
+ * påberopelsen, og brevet selv når den nye er den første. `undefined` når det første
+ * varselet er lagt til, for et slikt varsel kan påberopelsen ikke vise til ennå (#3498).
+ */
+export function varsleneINyPaaberopelse(
+  p: SakenPaaDagen,
+  brevet: { id: string; dato: string },
+  nyId: () => string
+): readonly VarselIPaaberopelsen[] | undefined {
+  const foerste = varseletFoerBrevet(p, '32.2');
+  if (foerste === undefined)
+    return [
+      { id: nyId(), hjemmel: '32.2', henvisning: { hendelse: brevet.id, dato: brevet.dato } },
+    ];
+  return kraveneI(p.saken.spor.forhold).find((k) => k.id === foerste)?.varsler;
 }
 
 /**

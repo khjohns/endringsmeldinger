@@ -1354,7 +1354,9 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
       s,
       brevet: svaret.event_id,
       svarId,
-      rettidighet: ((svaret.data.svar as Data[])[0].standpunkter as Data[])[0].id as string,
+      rettidighet: s
+        .u()
+        .spor.forhold.gjeldendeSvar!.standpunkter.find((p) => p.art === 'rettidighet')!.id,
     };
   };
 

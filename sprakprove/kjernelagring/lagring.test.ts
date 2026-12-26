@@ -126,9 +126,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
       expect(etter).toHaveLength(journal.length + 1);
       const ny = etter.at(-1)!;
       expect(ny.versjon).toBe(journal.at(-1)!.versjon + 1);
-      const svar = ny.data.svar as { spor: string; beslutningsgrunnlag?: unknown }[];
+      const svar = ny.data.svar as Record<string, unknown>[];
       expect(svar.map((s) => s.spor)).toEqual(['forhold', 'vederlag', 'frist']);
-      expect(svar.every((s) => typeof s.beslutningsgrunnlag === 'object')).toBe(true);
+      const [forhold, ...kravsvar] = svar;
+      expect(forhold).toMatchObject({
+        regelversjon: KJERNE.regler.versjon,
+        varslingsplikt: true,
+        godkjenner: { resultat: 'avslaatt' },
+      });
+      expect(kravsvar.every((s) => typeof s.beslutningsgrunnlag === 'object')).toBe(true);
       expect(utledJournal(etter, KJERNE).forstaatt).toBe(true);
     }
   );

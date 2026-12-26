@@ -29,6 +29,7 @@ import {
   UTSAGNSARTER,
 } from '../format/format.ts';
 import type { Skjema } from '../format/skjema.ts';
+import { NYTT_SVAR_PAA_FORHOLDET } from '../spor/forhold/format.ts';
 import { SPOR } from '../typer.ts';
 import { lesRegister, type Oppfoering } from './registerleser.ts';
 
@@ -71,7 +72,11 @@ describe('registeret over hendelsene kjernen skriver (#320)', () => {
     );
     for (const s of SPOR) {
       expect(feltI(oppfoering('krav', 'spor', s)), `krav ${s}`).toEqual(felt(KRAV[s]));
-      expect(feltI(oppfoering('svar', 'spor', s)), `svar ${s}`).toEqual(felt(SVAR[s]));
+      // Svaret på forholdet har én form i brevene og en annen når det er lagt til (FM-02, #3524).
+      const iBrevet = s === 'forhold' ? felt(NYTT_SVAR_PAA_FORHOLDET) : [];
+      expect(feltI(oppfoering('svar', 'spor', s)), `svar ${s}`).toEqual(
+        [...new Set([...felt(SVAR[s]), ...iBrevet])].sort()
+      );
       const utregning = UTREGNINGSSKJEMA[s];
       if (utregning)
         expect(feltI(oppfoering('del', 'navn', 'utregning', s)), `utregning ${s}`).toEqual(

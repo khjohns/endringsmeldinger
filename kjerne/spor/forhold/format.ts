@@ -26,6 +26,7 @@ import {
   Uforstaatt,
 } from '../../format/skjema.ts';
 import type {
+  Beslutningsgrunnlag,
   Dokument,
   Krav,
   MenerOmVarselet,
@@ -178,6 +179,32 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
   ['id', 'spor', 'gjelder', 'regelversjon', 'godkjenner']
 );
 
+/** Svaret på forholdet slik brevet lagrer det, av svaret med standpunktene og det frosne grunnlaget. */
+export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<string, unknown> {
+  const standpunkter = svar.standpunkter as Record<string, unknown>[];
+  const om = (art: Standpunktsart) => standpunkter.find((s) => s.art === art);
+  const { regelversjon, varslingsplikt } = svar.beslutningsgrunnlag as Beslutningsgrunnlag;
+  const resultat = om('forhold')!.resultat;
+  return {
+    id: svar.id,
+    spor: 'forhold',
+    gjelder: svar.gjelder,
+    ...(svar.erstatter === undefined ? {} : { erstatter: svar.erstatter }),
+    regelversjon,
+    ...(varslingsplikt ? { varslingsplikt: true } : {}),
+    ...(om('rettidighet')?.i_tide === false
+      ? { innsigelser: [{ hjemmel: '32.2', mener: 'for_sent' }] }
+      : {}),
+    godkjenner: { resultat: resultat === 'paalegg_frafalt' ? 'frafalt' : resultat },
+  };
+}
+
+/** ID-en til standpunktet i svaret på forholdet, som et senere brev viser til (#3168). */
+const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
+
+/** ID-en til svaret standpunktet står i, av ID-en `standpunktId` gir. */
+export const svaretMedStandpunktet = (standpunkt: string): string => standpunkt.split('/')[0]!;
+
 /**
  * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Varselet rettidigheten
  * gjelder, står ikke i svaret, og settes av saken før brevet (`oversettForholdet`).
@@ -203,7 +230,7 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
     ...(svar.varslingsplikt === true
       ? [
           {
-            id: `${id}/rettidighet`,
+            id: standpunktId(id, 'rettidighet'),
             art: 'rettidighet' as const,
             gjelder: svar.gjelder as string,
             hjemmel: '32.2' as const,
@@ -213,7 +240,7 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
         ]
       : []),
     {
-      id: `${id}/forhold`,
+      id: standpunktId(id, 'forhold'),
       art: 'forhold',
       resultat: resultat === 'frafalt' ? 'paalegg_frafalt' : resultat,
     },
