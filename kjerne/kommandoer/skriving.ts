@@ -90,6 +90,7 @@ import {
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { oversettForholdet } from '../utledning/oversettelsen.ts';
+import { svaretMedStandpunktet } from '../spor/forhold/format.ts';
 import { varselIBrevetOgsaaEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
@@ -1264,8 +1265,10 @@ function avvikVedSendingen(
   );
   if (!nye.size || !laget) return tekstavvik(k, laget);
   const kjente = new Set(journal.flatMap((h) => idene(h)));
+  // ID-en til et standpunkt i svaret på forholdet er regnet av svaret og står ikke i raden (#3524).
+  const kjent = (id: string) => kjente.has(id) || kjente.has(svaretMedStandpunktet(id));
   return tekstavvik(
-    medNyeKilder(k, (id) => !kjente.has(id)),
+    medNyeKilder(k, (id) => !kjent(id)),
     medNyeKilder(laget, (id) => nye.has(id))
   );
 }

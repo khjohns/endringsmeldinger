@@ -126,6 +126,39 @@ describe('kjernen skriver det nye formatet i brevene (VS-U146 punkt 9 og 12)', (
     expect(kravI(neste!).varsler).toEqual([varselet]);
   });
 
+  it('er den første falt bort, viser også den tredje til varselet den andre viser til (OV-U144)', () => {
+    const { s } = besvart('avslaatt', false);
+    const aksept = {
+      type: 'aksept',
+      spor: 'forhold',
+      svar: s.u().spor.forhold.gjeldendeSvar!.id,
+      regelversjon: KJERNE.regler.versjon,
+      ...SOM_BREV,
+      sendt: s.journal.at(-1)!.tidsstempel.slice(0, 10),
+      dokumentasjon: [randomUUID()],
+    };
+    s.send('TE', PAABEROPELSE);
+    const andre = s.journal.at(-1)!;
+    s.send('TE', aksept);
+    expect(s.u().spor.forhold.krav.map((k) => k.dokument)).toEqual([andre.event_id]);
+    s.send('TE', PAABEROPELSE);
+    expect(kravI(s.journal.at(-1)!).varsler).toEqual(kravI(andre).varsler);
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'forhold',
+          s.krav('forhold'),
+          { resultat: 'avslaatt', grunnlag_varslet_i_tide: false },
+          {}
+        ),
+      ],
+    });
+    expect(svaretPaaForholdet(s.u()).standpunkter[0]).toMatchObject({
+      gjelder: kravI(andre).id,
+    });
+  });
+
   it('et varsel lagt til med en eldre dato gjelder i svarene etter, og en ny påberopelse viser ikke til det ennå (VS-U86 punkt 6, steg 1b)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);

@@ -13389,6 +13389,14 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en lagret påberopelse som viser til påberopelsen når det egne varselet ble sendt før'],
   },
   {
+    id: 'F3524q',
+    feilklasse:
+      'et krav med varselet i samme skjema avvises når det viser til innsigelsen etter punkt 32.2 (VS-U34, #3524)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [[' || kjente.has(svaretMedStandpunktet(id));', ';']],
+    mal: ['innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust'],
+  },
+  {
     id: 'F3524j',
     feilklasse: 'korrespondanse lagt til leses i det nye formatet (FM-02)',
     fil: `${K}/format/leser.ts`,

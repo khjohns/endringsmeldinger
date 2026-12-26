@@ -522,6 +522,8 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
         beskrivelse: 'Svar på påberopelsen',
         dokumentasjon: ['7f1c2d3e-0000-4000-8000-000000003169'],
       });
+      // Kravet viser også til innsigelsen når varselet skrives som en egen rad foran det (VS-U34).
+      expect(s.avvisning('TE', FRISTKRAV)).toBeNull();
       const kravet = s.send('TE', VEDERLAGSKRAV);
       const r =
         part === 'TE' ? kravet : s.send('BH', { type: 'brev', svar: [paaVederlaget(s, null)] });

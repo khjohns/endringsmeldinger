@@ -1683,4 +1683,4 @@ dekker = [
 
 [[ikke_regel]]
 grunn = "Avgrensningen mens løsningen har to formater (#3541): korrespondanse lagt til beholder dagens form til dokumentene bygges"
-dekker = ["M:F3524j", "M:F3524o"]
+dekker = ["M:F3524j", "M:F3524o", "M:F3524q"]

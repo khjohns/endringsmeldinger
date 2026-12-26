@@ -589,7 +589,6 @@ export const FORMATET: Lesbar[] = [
       'spor/forhold/utledning.ts:avvikIVarslene',
       'spor/forhold/utledning.ts:elementetMedVarselet',
       'spor/forhold/utledning.ts:varseletForForholdssvaret',
-      'spor/forhold/utledning.ts:varsleneINyPaaberopelse',
       'utledning/kontroller.ts:viserPaaberopelsenTil',
       'utledning/utled.ts',
     ],
@@ -676,7 +675,12 @@ export const FORMATET: Lesbar[] = [
     'id dato',
     ['spor/forhold/utledning.ts:varsleneINyPaaberopelse'],
   ],
-  ['Krav', 'relasjon', 'dokument', ['spor/forhold/utledning.ts:varsleneINyPaaberopelse']],
+  [
+    'spor/forhold/format.ts',
+    'relasjon',
+    'svaretMedStandpunktet',
+    ['kommandoer/skriving.ts:avvikVedSendingen'],
+  ],
   [
     'Utledning',
     'relasjon',

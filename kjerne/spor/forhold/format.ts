@@ -199,6 +199,12 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
   };
 }
 
+/** ID-en til standpunktet i svaret på forholdet, som et senere brev viser til (#3168). */
+const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
+
+/** ID-en til svaret standpunktet står i, av ID-en `standpunktId` gir. */
+export const svaretMedStandpunktet = (standpunkt: string): string => standpunkt.split('/')[0]!;
+
 /**
  * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Varselet rettidigheten
  * gjelder, står ikke i svaret, og settes av saken før brevet (`oversettForholdet`).
@@ -224,7 +230,7 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
     ...(svar.varslingsplikt === true
       ? [
           {
-            id: `${id}/rettidighet`,
+            id: standpunktId(id, 'rettidighet'),
             art: 'rettidighet' as const,
             gjelder: svar.gjelder as string,
             hjemmel: '32.2' as const,
@@ -234,7 +240,7 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
         ]
       : []),
     {
-      id: `${id}/forhold`,
+      id: standpunktId(id, 'forhold'),
       art: 'forhold',
       resultat: resultat === 'frafalt' ? 'paalegg_frafalt' : resultat,
     },

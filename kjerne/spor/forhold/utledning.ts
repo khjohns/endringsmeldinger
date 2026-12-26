@@ -125,23 +125,21 @@ export function varseletForForholdssvaret(
 }
 
 /**
- * Varslene en ny påberopelse i brevet `brevet` bygger på (VS-U146 punkt 9): den første påberopelsen,
- * når den selv er varselet, og ellers den nye. `undefined` når det første varselet er lagt til, for
- * et slikt varsel kan påberopelsen ikke vise til ennå (#3498).
+ * Varslene en ny påberopelse i brevet `brevet` bygger på (VS-U146 punkt 9): de samme som den første
+ * påberopelsen, og brevet selv når den nye er den første. `undefined` når det første
+ * varselet er lagt til, for et slikt varsel kan påberopelsen ikke vise til ennå (#3498).
  */
 export function varsleneINyPaaberopelse(
   p: SakenPaaDagen,
   brevet: { id: string; dato: string },
   nyId: () => string
-): VarselIPaaberopelsen[] | undefined {
+): readonly VarselIPaaberopelsen[] | undefined {
   const foerste = varseletFoerBrevet(p, '32.2');
   if (foerste === undefined)
     return [
       { id: nyId(), hjemmel: '32.2', henvisning: { hendelse: brevet.id, dato: brevet.dato } },
     ];
-  const krav = kraveneI(p.saken.spor.forhold).find((k) => k.id === foerste);
-  const eget = krav?.varsler?.find((v) => v.henvisning.hendelse === krav.dokument);
-  return eget && [eget];
+  return kraveneI(p.saken.spor.forhold).find((k) => k.id === foerste)?.varsler;
 }
 
 /**
