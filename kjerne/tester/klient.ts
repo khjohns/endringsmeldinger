@@ -4,7 +4,7 @@
  * Regelsettet `n+1` er en kontrollert regelendring i prøven, ikke et vedtak.
  */
 
-import { alleKravene } from '../utledning/bortfallet.ts';
+import { alleKravene, varsleneI } from '../utledning/bortfallet.ts';
 import { slikDenVises } from '../utledning/slikdenvises.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import { createHash } from 'node:crypto';
@@ -25,7 +25,7 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { innsigelseneFoer, standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { varseletForKunnskapsdatoen } from '../spor/vederlag/kommando.ts';
+import { varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
 import type { Korrespondansetype, Krav, Varselhjemmel, Part, Sendemaate, Spor } from '../typer.ts';
 import { tilfeldigeIder, type NyId } from './testmiljoe.ts';
 import { oppgittDato } from '../spor/forhold/format.ts';
@@ -383,15 +383,30 @@ const INNHOLD = {
               ...(typeof h.produktivitet === 'number'
                 ? { oppgjoersform: 'tilbud', beloep: h.produktivitet }
                 : (h.produktivitet as Record<string, unknown>)),
-              ...kunnskapsdatoI(h),
             },
           ];
     const trukket = [
       ...trekker,
       ...(h.trekker_saerskilt === true ? [foer?.id ?? 'ukjent-kravpost'] : []),
     ];
+    const viserTil = (Array.isArray(h.varsler) ? (h.varsler as Handling[]) : []).flatMap((v) => {
+      if (v.hjemmel !== '34.1.2') return [];
+      const dato = (v.dokument as Record<string, unknown> | undefined)?.sendt;
+      const dokument = [...(u?.journal ?? [])]
+        .reverse()
+        .find(
+          (r) =>
+            r.art === 'lagt_til' &&
+            r.lagtTil.sendt === dato &&
+            r.lagtTil.innhold.some((p) => p.hjemmel === '34.1.2')
+        );
+      if (dokument?.art !== 'lagt_til') return [];
+      const punkt = dokument.lagtTil.innhold.find((p) => p.hjemmel === '34.1.2')!;
+      return [{ varsel: punkt.varsel_id, dokument: dokument.id, dato }];
+    });
     return {
-      kravposter: [...kravposter, ...saerskilt],
+      kravposter: [...kravposter, ...saerskilt].map((p) => medVarselvalg(p, h, u, navn)),
+      ...(viserTil.length ? { viser_til: viserTil } : {}),
       ...(trukket.length ? { trekker: trukket } : {}),
     };
   },
@@ -438,21 +453,8 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
         ...(p.belop === undefined ? {} : { beloep: p.belop }),
         // EO-U75: etiketten til utsagnet i endringsordren.
         ...(typeof p.bestrider === 'string' ? { bestrider: navn!.id(p.bestrider) } : {}),
-        // VS-U87 punkt 23: etiketten til et varsel i saken, eller `kravet` når kravet er varselet.
-        ...(p.varsel === 'kravet'
-          ? { varsel: { art: 'kravet' } }
-          : typeof p.varsel === 'string'
-            ? {
-                varsel: {
-                  art: 'gitt',
-                  varsel: navn?.id(p.varsel.includes('#') ? p.varsel : `${p.varsel}#varsel`),
-                },
-              }
-            : // Bare et brev er varselet kravposten viser til (OV-U150 punkt 1), så et dokument legges til for
-              // seg (`dokumenteneFoerKravet`). En oppgjørsform uten varsel har henvisningen, som avvises.
-              typeof p.varsel === 'object' && p.varsel !== null && !dokumenthjemmel(p)
-              ? { varsel: { art: 'gitt', varsel: navn?.nyId() ?? 'ukjent-varsel' } }
-              : {}),
+        ...(p.varsel === undefined ? {} : { varsel: p.varsel }),
+        ...kunnskapsdatoI(p as Handling),
       })),
       ...(Array.isArray(h.trekker) ? { trekker: h.trekker.map(idFor) } : {}),
     };
@@ -475,6 +477,67 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
       },
     ],
   };
+}
+
+/** Varselvalgene i de faste forløpene oversettes til kravpostens liste (VS-U146). */
+function medVarselvalg(p: Record<string, unknown>, h: Handling, u?: Utledning, navn?: Navn) {
+  const { varsel, klar_over_utgiftene, ...post } = p;
+  const tidligere = u?.spor.vederlag.gjeldendeKrav;
+  const foer = tidligere && kravposterI(tidligere).find((q) => q.id === p.id);
+  const hjemler = [
+    ...(p.saerskilt ? ['34.1.3'] : []),
+    ...(p.oppgjoersform === 'regningsarbeid' ? ['34.4'] : []),
+    ...(p.oppgjoersform === 'enhetspriser' && p.justert ? ['34.3.3'] : []),
+  ];
+  const varsler = (hjemler.length || varsel === undefined ? hjemler : ['34.4']).map((hjemmel) => {
+    const dato =
+      hjemmel === '34.1.3' && typeof (klar_over_utgiftene ?? h.klar_over_utgiftene) === 'string'
+        ? { klar_over_utgiftene: klar_over_utgiftene ?? h.klar_over_utgiftene }
+        : {};
+    const dokumenter = (u?.journal ?? []).flatMap((r) => (r.art === 'lagt_til' ? [r.lagtTil] : []));
+    const dokument =
+      typeof varsel === 'object' && varsel !== null
+        ? [...dokumenter]
+            .reverse()
+            .find(
+              (d) =>
+                d.sendt === (varsel as Record<string, unknown>).sendt &&
+                d.innhold.some((p) => p.hjemmel === hjemmel)
+            )
+        : dokumenter.find((d) =>
+            d.innhold.some(
+              (p) =>
+                p.varsel_id ===
+                navn?.id(
+                  typeof varsel === 'string' && varsel.includes('#') ? varsel : `${varsel}#varsel`
+                )
+            )
+          );
+    const punkt = dokument?.innhold.find((p) => p.hjemmel === hjemmel);
+    if (dokument && punkt)
+      return {
+        hjemmel,
+        varsel: punkt.varsel_id,
+        dokument: dokument.id,
+        dato: dokument.sendt,
+        ...dato,
+      };
+    const id =
+      typeof varsel === 'string' && varsel !== 'kravet'
+        ? navn?.id(varsel.includes('#') ? varsel : `${varsel}#varsel`)
+        : (foer?.varsler?.find((v) => v.hjemmel === hjemmel)?.id ??
+          (u && varsleneI(u.spor.vederlag).find((v) => v.hjemmel === hjemmel)?.id));
+    return {
+      hjemmel,
+      ...(hjemler.length === 0
+        ? { varsel: 'ukjent-varsel' }
+        : varsel === 'kravet' || !id
+          ? { kravet: true }
+          : { varsel: id }),
+      ...dato,
+    };
+  });
+  return { ...post, ...(varsler.length ? { varsler } : {}) };
 }
 
 /** Fristen i bevis-sakene. */
@@ -650,21 +713,37 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
           : spor === 'forhold'
             ? '32.2'
             : '33.4') as Varselhjemmel,
-        ...(typeof h.arbeid === 'string' ? { arbeid: h.arbeid } : {}),
+        ...(typeof h.arbeid === 'string' && h.hjemmel !== '34.1.3' ? { arbeid: h.arbeid } : {}),
+        ...(h.hjemmel === '34.1.3'
+          ? {
+              gjelder:
+                typeof h.gjelder === 'string'
+                  ? h.gjelder
+                  : typeof h.arbeid === 'string'
+                    ? h.arbeid
+                    : 'Utgiftene i bevis-saken',
+            }
+          : {}),
         ...kunnskapsdatoI(h),
       };
       // Beslutningsdelen i VS-U87: `varsler` gir flere varsler i samme brev.
-      const varsler = Array.isArray(h.varsler) ? (h.varsler as (typeof varselet)[]) : [varselet];
+      const varsler = (
+        Array.isArray(h.varsler) ? (h.varsler as (typeof varselet)[]) : [varselet]
+      ).map((v) =>
+        v.hjemmel === '34.1.3'
+          ? { ...v, gjelder: v.gjelder ?? v.arbeid ?? 'Utgiftene i bevis-saken' }
+          : v
+      );
       // VS-U15: uten en dato sender appen varselet. VS-U86 punkt 12: `klar_over_utgiftene`.
       if (typeof h.sendt !== 'string') return { type: 'send_varsel', varsler } as Kommando;
       return registrertBrev(
         h,
-        varsler.map(({ hjemmel, arbeid }) => ({
+        varsler.map(({ hjemmel, arbeid, gjelder }) => ({
           avsender: 'TE',
           art: 'varsel',
           spor,
           hjemmel,
-          ...(arbeid === undefined ? {} : { gjelder: arbeid }),
+          ...((gjelder ?? arbeid) === undefined ? {} : { gjelder: gjelder ?? arbeid }),
         })),
         navn
       );
@@ -705,7 +784,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         gjelder:
           typeof h.gjelder === 'string'
             ? navn.id(h.gjelder)
-            : (varseletForKunnskapsdatoen(u) ?? 'ingen'),
+            : (varsleneMedKunnskapsdato(u)[0] ?? 'ingen'),
         klar_over_utgiftene: h.klar_over_utgiftene as string,
         ...(typeof h.utdypning === 'string' ? { utdypning: h.utdypning } : {}),
       };

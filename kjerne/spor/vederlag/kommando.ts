@@ -808,10 +808,6 @@ export const varsleneMedKunnskapsdato = (u: Utledning): string[] => [
   ]),
 ];
 
-/** Det første varselet etter § 34.1.3 i saken. Bare `tester/klient.ts` leser det, til den sier hvilket varsel datoen gjelder. */
-export const varseletForKunnskapsdatoen = (u: Utledning): string | undefined =>
-  varsleneMedKunnskapsdato(u)[0];
-
 /** Utsagnet om kunnskapsdatoen gjelder et varsel etter § 34.1.3 (VS-U146 punkt 17). Sperrene for saken gjelder ikke (VS-U84). */
 export function kunnskapsdatoen(gjelder: string, u: Utledning): Avvisning | null {
   const varslene = varsleneMedKunnskapsdato(u);
