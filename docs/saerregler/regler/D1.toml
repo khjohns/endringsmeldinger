@@ -1147,9 +1147,9 @@ dekker = [
 id = "D1-65"
 regel = "Byggherrens saksbehandler lager en godkjenningspakke for et svar og velger godkjenneren. Saksbehandleren kan ikke velge seg selv, må høre til ett bestemt team og kan ikke ha leserolle. Totalentreprenøren kan ikke lage en pakke."
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
-belegg = ["GFK-U34 punkt 1 og 3"]
+belegg = ["GFK-U34 punkt 1 og 3", "GFK-U48"]
 utfall = "med videre"
-endring = "Pakken må også kunne gjelde en endringsordre, også på papir (EO-U49 punkt 2, 3 og 52)."
+endring = "Pakken må også kunne gjelde en endringsordre, også på papir (EO-U49 punkt 2, 3 og 52). Saksbehandleren trenger ikke høre til ett bestemt team. Alle i byggherrens team kan legge fram et svar, også en som er med i flere av dem (GFK-U48)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt", "papirordre"]
 dekker = [
@@ -1169,8 +1169,9 @@ sted = [
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
   "database/objekter/koe_api.registrer_godkjenningshandling.sql",
 ]
-belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6"]
+belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6", "GFK-U48"]
 utfall = "med videre"
+endring = "Alle i byggherrens team kan trekke svaret, ikke bare teamet som la det fram (GFK-U48)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
@@ -1183,11 +1184,12 @@ dekker = [
 id = "D1-67"
 regel = "Bare den valgte godkjenneren kan godkjenne eller returnere svaret. Et svar i et annet team ser ut som et svar som ikke finnes."
 sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
-belegg = ["GFK-U34 punkt 1 og 3", "GFK-U9"]
+belegg = ["GFK-U34 punkt 1 og 3", "GFK-U9", "GFK-U48"]
 tester = [
   "server/tester/godkjenning.test.ts: en i et annet av byggherrens team som ikke er valgt, får samme svar som for et svar som ikke finnes",
 ]
 utfall = "med videre"
+endring = "Alle i byggherrens team ser svaret, også når et annet team la det fram (GFK-U48)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
@@ -1204,11 +1206,12 @@ dekker = [
 id = "D1-68"
 regel = "Bare teamet som laget pakken, kan trekke den. Alle i teamet kan gjøre det."
 sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
-belegg = ["DL-U17 punkt 6", "GFK-U34 punkt 3"]
+belegg = ["DL-U17 punkt 6", "GFK-U34 punkt 3", "GFK-U48"]
 tester = [
   "server/tester/godkjenning.test.ts: teamet trekker svaret mens det venter, og da kan det ikke godkjennes",
 ]
 utfall = "med videre"
+endring = "Alle i byggherrens team kan trekke pakken, også når et annet team la den fram (GFK-U48)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = ["DK:koe_api.registrer_godkjenningshandling:51403"]
@@ -1261,8 +1264,9 @@ dekker = ["DK:koe_api.lag_godkjenningspakke:51409"]
 id = "D1-72"
 regel = "En ny pakke kan vise til den forrige bare når den er returnert eller trukket, i den samme saken og av det samme teamet. En pakke erstattes høyst én gang."
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
-belegg = ["GFK-U34"]
+belegg = ["GFK-U34", "GFK-U48"]
 utfall = "med videre"
+endring = "Svaret hører til byggherren og ikke til ett team, så pakkene trenger ikke være fra det samme teamet (GFK-U48)."
 grunn = "GFK-U34 forutsetter at en ny pakke lages, men sier ikke hvordan den knyttes til den forrige. Teknisk regel. Serveren viser ikke til den forrige pakken ennå."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
@@ -1342,11 +1346,12 @@ tema = ["godkjenning"]
 id = "D1-77"
 regel = "Saken er synlig for medlemmene av kontrakten. En godkjenner fra et annet av byggherrens team ser svaret mens det venter, aldri interne notater, og etterpå bare sin egen handling. En godkjenner på totalentreprenørens side slipper ikke til."
 sted = ["database/migrasjoner/20261226120000_godkjenningen_av_svaret.sql"]
-belegg = ["DL-U17 punkt 1", "GFK-U9", "GFK-U34 E3"]
+belegg = ["DL-U17 punkt 1", "GFK-U9", "GFK-U34 E3", "GFK-U48"]
 tester = [
   "server/tester/godkjenning.test.ts: godkjenneren ser svaret mens det venter, aldri de interne notatene, og etterpå bare sin egen handling (GFK-U9)",
 ]
 utfall = "med videre"
+endring = "Alle i byggherrens team ser svaret mens det venter, og historikken etterpå (GFK-U48)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = ["DM:koe_sikkerhet.godkjenner"]
