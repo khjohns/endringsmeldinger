@@ -610,6 +610,7 @@ export const FORMATET: Lesbar[] = [
     'journal',
     [
       'spor/forhold/utledning.ts:elementetMedVarselet',
+      'spor/forhold/utledning.ts:varseletIPaaberopelsen',
       'utledning/oversettelsen.ts',
       'kommandoer/skriving.ts',
     ],

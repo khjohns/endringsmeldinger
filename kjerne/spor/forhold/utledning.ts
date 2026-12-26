@@ -102,11 +102,11 @@ export function varseletIPaaberopelsen(
   { varsler = [] }: Pick<Krav, 'varsler'>,
   foer: Utledning
 ): string | undefined {
-  const plass = (v: VarselIPaaberopelsen) =>
-    foer.journal.findIndex((h) => h.id === v.henvisning.hendelse);
+  const rekken = foer.journal.map((h) => h.id);
   // Samme dag avgjør rekkefølgen i journalen (OV-U104).
   const [foerste] = [...varsler].sort(
-    (a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato) || plass(a) - plass(b)
+    ({ henvisning: a }, { henvisning: b }) =>
+      a.dato.localeCompare(b.dato) || rekken.indexOf(a.hendelse) - rekken.indexOf(b.hendelse)
   );
   return foerste && elementetMedVarselet(foerste, foer)?.id;
 }
