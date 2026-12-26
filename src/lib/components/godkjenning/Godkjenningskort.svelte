@@ -7,9 +7,10 @@
   import type { Sakspakke } from '#lib/api/godkjenning.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
-  import { kroner } from '#lib/kjernesak/endringsordre.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { brevvalget } from './brevene.ts';
+  import Endretmerke from './Endretmerke.svelte';
+  import { endretFra, fullmaktsleddet } from './fullmakten.ts';
   import { brevlenken } from './lenken.ts';
   import { brevnavnet } from './pakkene.ts';
 
@@ -59,6 +60,7 @@
     return (erUtkast ? T.erUtkast : T.erTattTilbake)(navn);
   });
   const { beloep } = $derived(pakke.verdi);
+  const foer = $derived(venter ? endretFra(pakke) : null);
   const linjer = $derived.by((): string[] => {
     if (!h)
       return [
@@ -78,33 +80,30 @@
           : []),
       ];
     if (h.handling === 'trukket') return [T.tokTilbakeFra(h.av, pakke.godkjenner, h.tidspunkt)];
-    return [
-      ...(utenFullmakt
-        ? [
-            T.velgEnMed(
-              beloep === null
-                ? T.foerUbegrenset
-                : beloep === 0
-                  ? T.medFullmaktTilBrevet
-                  : T.medFullmaktTil(kroner(beloep))
-            ),
-          ]
-        : []),
-      T.ingentingErSendt,
-    ];
+    return [...(utenFullmakt ? [T.velgEnMed(fullmaktsleddet(beloep))] : []), T.ingentingErSendt];
   });
 </script>
 
 <section class:utkast={erUtkast} aria-labelledby={`${uid}-tittel`}>
   <h2 id={`${uid}-tittel`}>{tittel}</h2>
   {#if h?.kommentar}<blockquote>{T.sitat(h.kommentar)}</blockquote>{/if}
+  {#if foer}
+    <p class="endret">
+      <Endretmerke />
+      {T.kreverNaa(fullmaktsleddet(beloep), foer)}
+      {T.maaBekrefte(pakke.venter_paa_deg ? null : pakke.godkjenner)}
+    </p>
+  {/if}
   {#each linjer as linje, i (i)}<p>{linje}</p>{/each}
   {#if h && !utenFullmakt && !onutkastet}<p>{T.ikkeUtkastHer(pakke.saksbehandler)}</p>{/if}
-  {#if kontraktAktiv}
-    <div class="knapper">
-      {#if uendret && pakke.venter_paa_deg}
-        <Knapp variant="primaer" href={resolve(...brevlenken(lenken))}>{T.tilBrevet}</Knapp>
-      {/if}
+  <div class="knapper">
+    {#if uendret && (kontraktAktiv || !pakke.venter_paa_deg)}
+      <Knapp
+        variant={pakke.venter_paa_deg ? 'primaer' : 'sekundaer'}
+        href={resolve(...brevlenken(lenken))}>{T.tilBrevet}</Knapp
+      >
+    {/if}
+    {#if kontraktAktiv}
       {#if pakke.kan_trekkes}
         <Knapp
           variant={uendret ? 'sekundaer' : 'primaer'}
@@ -121,8 +120,8 @@
           >{h.handling === 'returnert' ? T.rett : T.fortsettUtkastet}</Knapp
         >
       {/if}
-    </div>
-  {/if}
+    {/if}
+  </div>
 </section>
 
 <style>
@@ -152,6 +151,9 @@
     color: var(--ink);
     overflow-wrap: anywhere;
     white-space: pre-line;
+  }
+  .endret {
+    color: var(--ink);
   }
   .knapper {
     font-size: 16px;

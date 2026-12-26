@@ -16,6 +16,7 @@ export interface VentendeBrev {
   saksbehandler: string;
   lagt_fram: string;
   beloep: number | null;
+  beloep_lagt_fram: number | null;
 }
 
 export interface Koen {
@@ -67,7 +68,10 @@ export interface Sakspakke {
   godkjenner: string;
   lagt_fram: string;
   kommentar: string | null;
+  /** Verdien nå mens pakken venter, og ellers den fra da brevet ble lagt fram. */
   verdi: Verdi;
+  /** `null` når verdien var ukjent da brevet ble lagt fram. */
+  beloep_lagt_fram: number | null;
   handling: Handling | null;
   venter_paa_deg: boolean;
   kan_trekkes: boolean;
@@ -76,7 +80,7 @@ export interface Sakspakke {
   kommando: Record<string, unknown>;
 }
 
-/** Pakken på siden for godkjenningen. `verdi` er regnet på nytt mens den venter. */
+/** Pakken på siden for godkjenningen. */
 export interface Godkjenningen extends Sakspakke {
   utarbeidet_av: Underskriver;
   /** Stillingen godkjenneren oppga sist. */
@@ -154,7 +158,7 @@ export const godkjennBrevet = (
     stilling: string | null;
   }
 ) =>
-  apiFetch<{ event_id: string }>(`${sti(sakId, pakkeId)}/godkjenn`, {
+  apiFetch<{ event_id: string; fullmakt: Fullmakt }>(`${sti(sakId, pakkeId)}/godkjenn`, {
     method: 'POST',
     headers: prosjekthode(prosjektId),
     body: JSON.stringify(kropp),

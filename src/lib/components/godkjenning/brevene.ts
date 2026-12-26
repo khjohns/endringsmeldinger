@@ -1,10 +1,9 @@
 /** Brevene bryteren over arket går mellom (U-6 i BF-56). */
 import { brevene, type Brevet } from '#lib/components/varden/lesing.ts';
-import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 
-type Svaret = { spor: Spor; bare_varselet?: unknown };
+type Svaret = { spor: Spor; gjelder: string; bare_varselet?: unknown };
 
 export interface Besvart {
   brev: Brevet;
@@ -25,18 +24,23 @@ const svarene = (kommando: Record<string, unknown>): Svaret[] =>
 
 export function brevvalget(u: Utledning, kommando: Record<string, unknown>): Brevvalget {
   const alle = brevene(u);
-  const traaden = brevtraaden(u);
-  const har = (b: Brevet, s: Svaret) =>
-    (traaden.get(b.id) ?? []).some(
-      (d) => d.spor === s.spor && (d.art === 'krav' || (!!s.bare_varselet && d.art === 'varsel'))
-    );
+  // Den samme korrespondansen lagt til av begge sidene er ett brev i listen (OV-U132).
+  const vistI = new Map(
+    u.sammeKorrespondanse.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const))
+  );
   const funnet = new Map<Brevet, Besvart['hva']>();
   for (const s of svarene(kommando)) {
-    const brev = alle.findLast((b) => har(b, s));
+    const element = u.elementer[s.gjelder];
+    const dokument = element && (vistI.get(element.hendelse) ?? element.hendelse);
+    const brev = alle.find((b) => b.id === dokument);
     if (!brev || funnet.get(brev) === 'kravet') continue;
     funnet.set(
       brev,
-      s.spor === 'forhold' ? 'paaberopelsen' : s.bare_varselet ? 'varselet' : 'kravet'
+      s.spor === 'forhold'
+        ? 'paaberopelsen'
+        : s.bare_varselet || element?.art === 'varsel'
+          ? 'varselet'
+          : 'kravet'
     );
   }
   const spor = new Set(svarene(kommando).map((s) => s.spor));

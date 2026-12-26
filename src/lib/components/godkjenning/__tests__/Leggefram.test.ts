@@ -40,6 +40,7 @@ const lagre = (k: Framlegging) => {
     lagt_fram: new Date(Date.now() + pakker.length).toISOString(),
     kommentar: k.kommentar,
     verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+    beloep_lagt_fram: 0,
     handling: null,
     venter_paa_deg: false,
     kan_trekkes: true,
@@ -452,15 +453,46 @@ describe('kortet på saken', () => {
     expect(screen.queryByRole('button', { name: /^Svar på påberopelsen/ })).toBeNull();
   });
 
+  it('en som ikke er godkjenneren, kan åpne brevet mens det venter, også når kontrakten er inaktiv (GFK-U48)', async () => {
+    const { demosak, kjernesak, unmount } = await lagtFram();
+    const lenken = () => screen.getByRole('link', { name: 'Til brevet' });
+    expect(lenken()).toHaveAttribute(
+      'href',
+      expect.stringContaining(`/godkjenning/${pakker[0]!.pakke_id}`)
+    );
+    unmount();
+    vi.spyOn(kjernesak, 'kontraktAktiv', 'get').mockReturnValue(false);
+    await vis({ demosak, kjernesak });
+    await overskrift(/er til godkjenning hos Ola Berg/);
+    expect(lenken()).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Ta brevet tilbake' })).toBeNull();
+  });
+
+  it.each([
+    [3000, 0, 'Brevet krever nå fullmakt til 3 000 kr, før 0 kr.'],
+    [null, 3000, 'Brevet krever nå ubegrenset fullmakt, før 3 000 kr.'],
+    [0, null, 'Brevet krever nå fullmakt til å godkjenne brevet, før ubegrenset fullmakt.'],
+  ])(
+    'er fullmakten endret til %s fra %s, sier kortet det med merket (U-27, GFK-U43)',
+    async (beloep, lagtFramMed, teksten) => {
+      const vist = await lagtFram();
+      expect(screen.queryByText('Endret')).toBeNull();
+      const [p] = pakker as [Sakspakke];
+      pakker[0] = { ...p, verdi: { ...p.verdi, beloep }, beloep_lagt_fram: lagtFramMed };
+      await paaNytt(vist);
+      const linjen = (await screen.findByText('Endret')).closest('p')!;
+      expect(linjen.textContent!.replace(/\s+/g, ' ').trim()).toBe(
+        `Endret ${teksten} Ola Berg må bekrefte den nye fullmakten. Du trenger ikke gjøre noe.`
+      );
+    }
+  );
+
   it('godkjenneren har veien tilbake til brevet (U-10)', async () => {
     const vist = await lagtFram();
     pakker[0] = { ...pakker[0]!, venter_paa_deg: true, kan_trekkes: false };
     await paaNytt(vist);
     await overskrift('Svar på påberopelse er til godkjenning hos deg');
-    expect(screen.getByRole('link', { name: 'Tilbake til brevet' })).toHaveAttribute(
-      'href',
-      expect.stringContaining(`/godkjenning/${pakker[0]!.pakke_id}`)
-    );
+    expect(screen.getByRole('link', { name: 'Til brevet' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Ta brevet tilbake' })).toBeNull();
   });
 
