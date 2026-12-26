@@ -4,7 +4,7 @@ import type { Part, Spor, Standpunkt } from '#kjerne/typer.ts';
 import type { Forholdsordene } from '#kjerne/spor/forhold/tekst.ts';
 import type { Brevref, Datoopplysningen, Brevinnholdet } from '../lesing';
 import { iSvaretPaaForholdet, setningene, standpunkttekst, utsagnet } from './standpunkt';
-import { SAKSDELEN, brevref, brevrefStor } from './felles';
+import { I_EN_NY_SAK, SAKSDELEN, brevref, brevrefStor } from './felles';
 import { dato, haerdet } from './format';
 
 /** Siden for forholdet (#1449, prototypen `grunnlagsoversikt.html`, OV-U76–OV-U78). */
@@ -17,7 +17,10 @@ export const FORHOLDET = haerdet({
   registrertTittel: (part: Part) => `Korrespondanse fra ${PARTEN[part]}`,
   tilbake: 'Tilbake til forholdet',
   trukket: (b: Brevref | null) =>
-    b ? `Påberopelsen er trukket i ${brevref(b)}.` : 'Påberopelsen er trukket.',
+    `Påberopelsen er trukket${b ? ` i ${brevref(b)}` : ''}, og saken er avsluttet. ${I_EN_NY_SAK}`,
+  /** Avslaget på forholdet er godtatt, og saken er avsluttet (VS-U146 punkt 20). */
+  avslagetGodtatt: (b: Brevref | null) =>
+    `Avslaget på forholdet er godtatt${b ? ` i ${brevref(b)}` : ''}, og saken er avsluttet. ${I_EN_NY_SAK}`,
   tilknyttede: 'Tilknyttede krav',
   tilknyttedeKilde: (n: number) =>
     n ? `${n} spor med varsel eller krav` : 'Ingen varsler eller krav',

@@ -81,24 +81,13 @@ interface Vurderingen {
   innsigelsen: Uttalelsen;
 }
 
-/**
- * Er påberopelsen trukket, begynner fristen på nytt (VS-U137 punkt 6). Et varsel for en kravpost som er
- * besvart uten kravposten, sier ikke hvilken kravpost det gjelder.
- */
-function medFristen<T extends Varselet>(
-  { saken: { bortfall } }: SakenPaaDagen,
-  v: T
-): T & VarseletOgFristen {
-  // Et krav kan være trukket for seg før påberopelsen (IM-55).
-  const falt = bortfall[v.varsel];
-  const trekket =
-    falt &&
-    Object.values(bortfall)
-      .filter((x) => x.art === 'trekk' && x.spor === 'forhold' && x.versjon >= falt.versjon)
-      .sort((a, b) => a.versjon - b.versjon)[0]?.utsagn;
+/** Et varsel for en kravpost som er besvart uten kravposten, sier ikke hvilken kravpost det gjelder. */
+function medFristen<T extends Varselet>(v: T): T & VarseletOgFristen {
   const fra = FRISTEN_REGNES_FRA[v.hjemmel];
-  const punktet = fra === 'saken' ? fra : fra === 'varselet' ? v.varsel : (v.post ?? v.varsel);
-  return { ...v, fristenFra: `${trekket ?? ''} ${punktet}` };
+  return {
+    ...v,
+    fristenFra: fra === 'saken' ? fra : fra === 'varselet' ? v.varsel : (v.post ?? v.varsel),
+  };
 }
 
 const sammeVarsel = (a: Varselet, b: Varselet): boolean =>
@@ -237,7 +226,7 @@ function detSomErSagt(p: SakenPaaDagen, spor: Spor): Uttalelsen[] {
     .map((x, nr) => ({ ...x, nr }));
   let sagt: Uttalelsen[] = [];
   for (const svaret of svarene) {
-    const varslene = varsleneVedSvaret[svaret.s.id].map((v) => medFristen(p, v));
+    const varslene = varsleneVedSvaret[svaret.s.id].map((v) => medFristen(v));
     const forSent = varslene.filter((v) => standpunktetTil(svaret.s, v)?.iTide === false);
     const nye = varslene.flatMap((v) => uttalelsen(p, svaret, v, sagt, forSent) ?? []);
     const naa = (x: Uttalelsen, sier: Uttalelsen['sier']) => ({
@@ -296,7 +285,7 @@ function lest(paaDagen: SakenPaaDagen, spor: Spor, gjelder?: string) {
   const p = slikDenSto(paaDagen);
   const sagt = detSomErSagt(p, spor);
   const varslene = varsleneSvaretGjelder(p, spor, gjelder).map((v) => {
-    const vurdert = vurderingen(sagt, medFristen(p, v));
+    const vurdert = vurderingen(sagt, medFristen(v));
     return { ...v, gjelder: v.post ?? v.varsel, vurdert };
   });
   return { p, sagt, varslene };
@@ -388,7 +377,7 @@ export function tidligereInnsigelser(
         : p.saken.elementer[v.varsel].hendelse,
   });
   return varslene.flatMap((v) => {
-    const her = medFristen(p, v);
+    const her = medFristen(v);
     return [
       ...utenVarsel
         .filter((x) => x.hjemmel === v.hjemmel && !sammeVarsel(x, her) && !sammeFrist(x, her))

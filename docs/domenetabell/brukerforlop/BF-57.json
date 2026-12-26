@@ -1,7 +1,7 @@
 {
   "id": "BF-57",
   "tittel": "En avsluttet sak tas opp igjen",
-  "brukerhistorie": "TE har godtatt avslaget på forholdet eller trukket saken. TE ser at saken er avsluttet og hvorfor, påberoper forholdet på nytt i samme sak, og ser hvilke krav som må sendes på nytt. Legger TE til en aksept i ettertid, ser TE hva som faller bort før den legges til. BH ser aksepten eller trekket med datoen ved det nye brevet og svarer på det.",
+  "brukerhistorie": "TE har godtatt avslaget på forholdet eller trukket saken. TE ser at saken er avsluttet og hvorfor, tar forholdet opp igjen i en ny sak, og ser hvilke krav som må sendes der. Legger TE til en aksept i ettertid, ser TE hva som faller bort før den legges til. BH ser aksepten eller trekket med datoen ved påberopelsen i den nye saken og svarer på det.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
@@ -288,7 +288,8 @@
     "OV-U148",
     "MM-U30",
     "MM-U31",
-    "KA-U22"
+    "KA-U22",
+    "VS-U146"
   ],
   "venter_paa": [
     "#3324",
@@ -306,6 +307,11 @@
       "dato": "2026-12-23",
       "forhold": "#3326",
       "hva": "Skissen versjon 2 etter den kognitive gjennomgangen."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "VS-U146 punkt 20, #3524",
+      "hva": "En avsluttet sak åpnes ikke igjen, og forholdet tas opp i en ny sak. Klikkstiene følger skissen, som må tegnes på nytt."
     }
   ]
 }

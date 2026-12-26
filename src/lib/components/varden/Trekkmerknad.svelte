@@ -1,10 +1,15 @@
 <!--
-  Merknaden i sporhodet når sporet er trukket, med brevet trekket står i (#2642). Siden
-  for forholdet og sidene for vederlaget og fristen har den samme merknaden. Trekket av
-  påberopelsen trekker kravene (GR-U5).
+  Merknaden i sporhodet når sporet er trukket eller avslaget på forholdet er godtatt, med brevet
+  det står i (#2642, VS-U146 punkt 20). Siden for forholdet og sidene for vederlaget og fristen har
+  den samme merknaden. Trekket av påberopelsen trekker kravene (GR-U5).
 -->
 <script lang="ts">
-  import { bortfalletISporet, erTrukket } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    avsluttetAvTe,
+    bortfalletISporet,
+    enighetenOm,
+    erTrukket,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Brevet } from './lesing';
@@ -12,22 +17,34 @@
 
   let { u, spor, brev }: { u: Utledning; spor: Spor; brev: Brevet[] } = $props();
 
+  const brevet = (id: string | undefined) => brev.find((b) => b.id === id) ?? null;
+  function godtattAvslag(): string | null {
+    if (spor !== 'forhold') {
+      const aksepten = bortfalletISporet(u, spor);
+      return aksepten?.art === 'aksept'
+        ? KRAVET_TRUKKET.medAvslaget(brevet(aksepten.dokument))
+        : null;
+    }
+    const { forhold } = u.spor;
+    if (!avsluttetAvTe(u) || !forhold.sisteSvar) return null;
+    return FORHOLDET.avslagetGodtatt(brevet(enighetenOm(forhold, forhold.sisteSvar)?.holder));
+  }
   // Brevet kravet eller påberopelsen falt bort ved, ikke trekket av et tidligere krav (OV-U144).
   const tekst = $derived.by(() => {
-    if (!erTrukket(u, spor)) return null;
+    if (!erTrukket(u, spor)) return godtattAvslag();
     // Uten et sendt krav er det ingen krav å si er trukket (GR-U25).
     const trekket = bortfalletISporet(u, spor);
     if (!trekket) return null;
-    const brevet = brev.find((b) => b.id === trekket.dokument) ?? null;
-    if (spor === 'forhold') return FORHOLDET.trukket(brevet);
+    const trekkbrevet = brevet(trekket.dokument);
+    if (spor === 'forhold') return FORHOLDET.trukket(trekkbrevet);
     // Kravet falt bort med aksepten av avslaget, og påberopelsen er trukket etterpå.
     if (trekket.art === 'aksept') {
       const paaberopelsen = bortfalletISporet(u, 'forhold');
-      return FORHOLDET.trukket(brev.find((b) => b.id === paaberopelsen?.dokument) ?? null);
+      return FORHOLDET.trukket(brevet(paaberopelsen?.dokument));
     }
-    return trekket.spor === 'forhold' && brevet
-      ? KRAVET_TRUKKET.medPaaberopelsen(brevet)
-      : KRAVET_TRUKKET.kravet(brevet);
+    return trekket.spor === 'forhold' && trekkbrevet
+      ? KRAVET_TRUKKET.medPaaberopelsen(trekkbrevet)
+      : KRAVET_TRUKKET.kravet(trekkbrevet);
   });
 </script>
 

@@ -11,7 +11,6 @@ import type {
   Bakover,
   Datoopplysning,
   Element,
-  Enighet,
   Sporskontroller,
   Sporutledning,
   Svarberegning,
@@ -170,30 +169,6 @@ function godtattForholdssvar(forhold: Sporutledning): Svar | null {
 }
 
 /**
- * Enigheten der TE har godtatt avslaget på forholdet (HF-U35 punkt 9, KA-U92), eller `null`. Avslår byggherren
- * forholdet igjen etter aksepten, er forholdet fortsatt avvist, til byggherren godkjenner det eller
- * frafaller pålegget (OV-U147). Var det nye avslaget alt i saken da aksepten ble lagt til, gjelder
- * aksepten ikke det (OV-U146 punkt 1). `dokumenter` er i rekkefølgen i journalen.
- */
-export function godtattAvslag(
-  forhold: Sporutledning,
-  dokumenter: Map<string, Dokument>
-): Enighet | null {
-  const rekkefoelgen = [...dokumenter.keys()];
-  let neste: Svar | null = null;
-  for (const svar of [...forhold.svar].reverse()) {
-    if (!avslaarForholdet(svar)) return null;
-    const enighet = enighetenOm(forhold, svar);
-    if (enighet?.aksept)
-      return !neste || rekkefoelgen.indexOf(enighet.holder) < rekkefoelgen.indexOf(neste.dokument)
-        ? enighet
-        : null;
-    neste = svar;
-  }
-  return null;
-}
-
-/**
  * Virkningen av svaret på forholdet (`alleSvar` er også svarene som er falt bort): om forholdet er avklart, avvist eller frafalt, om TE har
  * godtatt en påberopt preklusjon, og om svaret er en endringsordre.
  */
@@ -225,7 +200,8 @@ export function forholdssvaretsVirkning(
     forholdAvklart:
       venterEtterFrafall ||
       (gBrev !== null && forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag)),
-    forholdAvvist: godtattAvslag(spor.forhold, dokumenter) !== null,
+    // HF-U35 punkt 9, KA-U92: TE har godtatt byggherrens siste svar, og det avslår forholdet.
+    forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),
     // HF-U35 punkt 10 (svar 6 B), MM-U13: TE har godtatt et svar som prinsipalt påberoper
     // preklusjon etter § 32.2.
     preklusjonGodtatt:

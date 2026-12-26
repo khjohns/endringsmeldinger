@@ -1648,17 +1648,6 @@ describe('det som foreligger i et lukket spor og etter et frafall (#1050, #1067)
     }
   });
 
-  it('OV-U144: etter at TE har godtatt avslaget på forholdet, sier meldingen at kravet er falt bort (språkfila, #1953)', () => {
-    const s = sakMedKrav();
-    s.send('BH', { type: 'brev', svar: [utregnet(s, 'forhold', avslag)] });
-    godtar(s, 'forhold');
-    expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })).toEqual({
-      regel: 'FORHOLD_AVVIST',
-      melding:
-        'Totalentreprenøren har godtatt avslaget på forholdet, så kravet om fristforlengelse er falt bort.',
-    });
-  });
-
   it('SK-01: når TE godtar avslaget av forholdet i forløp A, står det subsidiære svaret i vederlaget ikke som ikke godtatt', () => {
     const s = sakMedKrav();
     s.send('BH', {

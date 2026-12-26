@@ -6,7 +6,8 @@
  * Noen rekkefølger er vedtatt å gi ulik sak, og prøves derfor ikke mot hverandre: et svar lagt til leses
  * med det løsningen kjente ved registreringen (MM-U60 punkt 19), et krav byggherren alt har svart på en
  * senere dag, står når aksepten legges til (OV-U146 punkt 1), og et krav eller en påberopelse sendt før
- * den siste i saken, blir ikke gjeldende når den legges til (OV-U123 punkt 14 og 15).
+ * den siste i saken, blir ikke gjeldende når den legges til (OV-U123 punkt 14 og 15). Aksepten av avslaget
+ * legges til etter de brevene den ellers ville sperret for (VS-U146 punkt 20).
  */
 
 import { randomUUID } from 'node:crypto';
@@ -108,7 +109,7 @@ const avslaget: Brev = {
 const akseptenAvAvslaget: Brev = {
   part: 'TE',
   dag: 6,
-  etter: ['avslaget'],
+  etter: ['avslaget', 'første krav', 'andre krav', 'påberopt på nytt'],
   kommando: (_s, id) => aksepten('forhold', id['avslaget']),
 };
 const paaberoptPaaNytt: Brev = {
@@ -243,8 +244,8 @@ describe('de samme brevene lagt til i ulik rekkefølge gir samme sak (OV-U143, S
   ] as const)(
     '%s',
     (_navn, spor, brevene) => {
-      const etterDagen = Object.keys(brevene).sort((a, b) => brevene[a].dag - brevene[b].dag);
-      const fasit = lagtTilI(brevene, etterDagen);
+      const rekkene = rekkefoelgene(brevene);
+      const fasit = lagtTilI(brevene, rekkene[0]);
       // SL-11 og OV-U144 punkt 2 og 3: kravet sendt etter aksepten står med svaret, og det før er falt bort.
       expect(fasit.sporene[SPOR.indexOf(spor)]).toMatchObject({
         bortfalt: ['første krav'],
@@ -261,8 +262,7 @@ describe('de samme brevene lagt til i ulik rekkefølge gir samme sak (OV-U143, S
           linje: expect.stringContaining('subsidiært'),
         })
       );
-      const rekkene = rekkefoelgene(brevene);
-      expect(rekkene.length).toBeGreaterThan(20);
+      expect(rekkene.length).toBeGreaterThan(10);
       for (const rekken of rekkene)
         expect(lagtTilI(brevene, rekken), rekken.join(', ')).toEqual(fasit);
     },
@@ -271,7 +271,13 @@ describe('de samme brevene lagt til i ulik rekkefølge gir samme sak (OV-U143, S
 });
 
 describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392, OV-U143)', () => {
-  const foerSvaret = ['første krav', 'avslaget', 'aksepten av avslaget', 'andre krav'];
+  const foerSvaret = [
+    'første krav',
+    'avslaget',
+    'andre krav',
+    'påberopt på nytt',
+    'aksepten av avslaget',
+  ];
   const tilbudt = (s: Sak, spor: Kravspor, dag: number) =>
     tilbudteLagtTil(s.u(), 'BH', dato(dag), 'BH', KJERNE.regler).some(
       (h) => h.type === 'svare' && h.spor === spor
@@ -282,7 +288,7 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
     ['frist', I_FRISTEN],
   ] as const)('tilbys i %s også når forholdet alt er påberopt på nytt', (spor, brevene) => {
     const s = sakenFoer();
-    leggTil(s, brevene, [...foerSvaret, 'påberopt på nytt']);
+    leggTil(s, brevene, foerSvaret);
     expect(tilbudt(s, spor, 8)).toBe(true);
     // Kontrollsak: kravet var ikke sendt ennå.
     expect(tilbudt(s, spor, 6)).toBe(false);
@@ -290,7 +296,7 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
 
   it('er ikke forstått når det viser til påberopelsen før den nye og er sendt etter den (MM-U2)', () => {
     const s = sakenFoer();
-    leggTil(s, I_VEDERLAGET, [...foerSvaret, 'påberopt på nytt', 'svaret på andre krav']);
+    leggTil(s, I_VEDERLAGET, [...foerSvaret, 'svaret på andre krav']);
     const svaret = s.journal.at(-1)!;
     const grunnene = (opplysninger: unknown[]) => {
       const rad = { ...svaret, data: { ...svaret.data, opplysninger } };
@@ -309,7 +315,7 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
 
   it('regnes mot den nye påberopelsen når det er sendt samme dag som den (OV-U104)', () => {
     const s = sakenFoer();
-    const { id } = leggTil(s, I_VEDERLAGET, [...foerSvaret, 'påberopt på nytt']);
+    const { id } = leggTil(s, I_VEDERLAGET, foerSvaret);
     const paaberopelsen = (dag: number) => paaberopelsenPaaDagen(sakenPaaDagen(s.u(), dato(dag)));
     expect(paaberopelsen(10)?.id).toBe(id['påberopt på nytt']);
     expect(paaberopelsen(9)?.id).toBe(alleKrav(s, 'forhold')[0].id);
@@ -327,7 +333,6 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
     };
     const { id } = leggTil(s, { ...I_VEDERLAGET, svaret: svaretPaaKravet }, [
       ...foerSvaret,
-      'påberopt på nytt',
       'svaret',
     ]);
     const paret = { element: id['svaret'], med: id['påberopt på nytt'] };
