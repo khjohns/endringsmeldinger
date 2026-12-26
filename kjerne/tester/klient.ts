@@ -23,7 +23,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { innsigelseneFoer, standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
 import type { Korrespondansetype, Krav, Varselhjemmel, Part, Sendemaate, Spor } from '../typer.ts';
@@ -220,6 +220,27 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
   };
 }
 
+/**
+ * Et forløp som tier om varselet etter punkt 34.3.3 eller 34.4, har ingen innsigelse, og svaret sier det
+ * (VS-U146 punkt 12). Står en innsigelse, sendes svaret taust, så kjernen avviser det.
+ */
+function medSvarPaaVarslene(v: Svarvurdering, u: Utledning, krav: Krav | null): Svarvurdering {
+  if (krav?.spor !== 'vederlag') return v;
+  const staar = innsigelseneFoer(u, 'vederlag', krav.id);
+  const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
+  const kravposter = (v.kravposter as Record<string, unknown>[]).map((svar) => {
+    const post = poster.get(svar.gjelder as string);
+    const trenger = post && (post.oppgjoersform === 'regningsarbeid' || post.justert === true);
+    const harInnsigelse = staar.some(
+      (x) => x.gjelder === svar.gjelder && ['34.3.3', '34.4'].includes(x.hjemmel)
+    );
+    return trenger && svar.varslet_i_tide === undefined && !harInnsigelse
+      ? { ...svar, varslet_i_tide: true }
+      : svar;
+  });
+  return { ...v, kravposter };
+}
+
 function svarutkast(
   h: Record<string, unknown>,
   u: Utledning,
@@ -244,7 +265,7 @@ function svarutkast(
           : { hovedkrav_varslet_i_tide: h.hovedkrav_varslet_i_tide }),
         ...(h.godtar_justering === undefined ? {} : { godtar_justering: h.godtar_justering }),
       } as Svarvurdering)
-    : vurderinger(spor, h, krav);
+    : medSvarPaaVarslene(vurderinger(spor, h, krav), u, krav);
   let resultat: Record<string, unknown> = {};
   try {
     if (krav && !paaVarselet)
@@ -254,11 +275,6 @@ function svarutkast(
         {
           krav,
           paaberopelse: u.spor.forhold.gjeldendeKrav,
-          // VS-U80, VS-U81, VS-U119: innsigelsene som står, som serveren regner med (`kontrollerSvar`).
-          staar:
-            spor === 'vederlag'
-              ? standpunkteneTilVarslene(u).filter((x) => !x.iTide)
-              : innsigelseneFoer(u, spor),
         },
         regler
       );

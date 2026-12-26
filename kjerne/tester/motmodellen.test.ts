@@ -874,6 +874,8 @@ function vederlagskommandoene(
           ...(post?.saerskilt || p.mot34_1_3 != null
             ? { saerskilt_varslet_i_tide: p.mot34_1_3 == null }
             : {}),
+          // En tom liste er at varselet mangler.
+          ...(p.mot34_1_3?.length === 0 ? { saerskilt_mener_om_varselet: 'mangler' } : {}),
           ...(p.hvisForSent == null
             ? {}
             : { hvis_for_sent: p.hvisForSent === 'gjelderIkke' ? 'gjelder_ikke' : p.hvisForSent }),
@@ -1048,16 +1050,20 @@ describe.each([
       Object.fromEntries(DELENE.map((d) => [d, kjeder.filter((k) => k.del === d).length]))
     ).toEqual(antall));
 
-  it('gir utfallet i modellen i kjernen for delene som er bygget', () => {
-    const ulike = kjeder
-      .filter((k) => BYGGET.has(k.del))
-      .flatMap((kjede) => {
-        const avvik = avviketIVederlaget(kjede);
-        // Oppdragsgiver 26.12 (svar 3 før natta): et nytt krav tas imot rett etter at innsigelsen er
-        // godtatt. Modellen avviser det (S3).
-        if (nyttKravEtterGodtattInnsigelse(kjede)) return avvik === 'tatt imot' ? [] : [kjede];
-        return avvik === null ? [] : [{ ...kjede, avvik }];
-      });
-    expect(ulike).toEqual([]);
-  }, 60_000);
+  it.each([...BYGGET])(
+    'gir utfallet i modellen i kjernen for %s',
+    (del) => {
+      const ulike = kjeder
+        .filter((k) => k.del === del)
+        .flatMap((kjede) => {
+          const avvik = avviketIVederlaget(kjede);
+          // Oppdragsgiver 26.12 (svar 3 før natta): et nytt krav tas imot rett etter at innsigelsen er
+          // godtatt. Modellen avviser det (S3).
+          if (nyttKravEtterGodtattInnsigelse(kjede)) return avvik === 'tatt imot' ? [] : [kjede];
+          return avvik === null ? [] : [{ ...kjede, avvik }];
+        });
+      expect(ulike).toEqual([]);
+    },
+    60_000
+  );
 });
