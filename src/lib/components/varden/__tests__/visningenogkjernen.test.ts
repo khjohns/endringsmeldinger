@@ -87,6 +87,62 @@ describe('#2763 5: vilkåret og «heller ikke» i lagene i svaret (LV-U79, LV-U4
   });
 });
 
+describe('innsigelsen etter § 34.1.3 gjelder bare den særskilte posten (OV-U22, OV-U117, LV-U85 punkt 8)', () => {
+  it('innsigelsen rammer den særskilte posten, ikke kravposten', async () => {
+    const u = await utledning([...MED_SAERSKILT, svaret(false)]);
+    const s = u.spor.vederlag.gjeldendeSvar!;
+    const [foerste] = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget);
+    const [i] = foerste!.innsigelsene;
+    expect(i!.innsigelse).toEqual({ art: 'varsel', hjemmel: '34.1.3' });
+    expect([i!.rammer(null), i!.rammer('P1')]).toEqual([true, false]);
+  });
+
+  it('i et lag med en kravpost er innsigelsen vilkår bare for den særskilte posten, ikke for hele laget (LV-U85 punkt 2)', async () => {
+    const u = await utledning([
+      ...MED_SAERSKILT.slice(0, 2),
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ oppgjoersform: 'enhetspriser', justert: true }],
+        produktivitet: 4000,
+        navn: 'K-v1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            produktivitet: {
+              varslet_i_tide: false,
+              begrenset_belop: 100,
+              vurdering: 'delvis',
+              godkjent_belop: 500,
+              metode_akseptert: true,
+            },
+            kravposter: [
+              { post: 'P1', aksepterer: true, varslet_i_tide: false, godtar_justering: true },
+            ],
+          },
+        ],
+      },
+    ]);
+    const s = u.spor.vederlag.gjeldendeSvar!;
+    const andre = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget)[1]!;
+    expect(
+      andre.standpunkter.map((x) => x.standpunkt.art),
+      'forutsetning: justeringen for kravposten og den særskilte posten står i det andre laget'
+    ).toEqual(expect.arrayContaining(['justering', 'beloep']));
+    expect(andre.vilkaar).not.toContainEqual({ art: 'varsel', hjemmel: '34.1.3' });
+    const saerskilt = andre.standpunkter.find(
+      (x) => x.standpunkt.art === 'beloep' && 'saerskilt' in x.standpunkt && x.standpunkt.saerskilt
+    );
+    expect(saerskilt?.vilkaar?.vilkaar).toContainEqual({ art: 'varsel', hjemmel: '34.1.3' });
+  });
+});
+
 describe('#2763 8: summen per lag i kortet «Kravet og svaret» (OV-U73)', () => {
   it.each([true, false])(
     'summen i hvert lag med beløp er summen i tabellen i det frosne brevet (innsigelsen etter § 34.1.2: %s)',

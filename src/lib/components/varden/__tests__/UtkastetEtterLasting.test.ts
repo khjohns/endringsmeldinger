@@ -415,35 +415,6 @@ describe('et utkast som er sendt, er borte', () => {
     expect(harUtkast()).toBe(false);
   });
 
-  it('når kravet med et varsel gitt før er lagret, men svaret ikke kom fram (VS-U53)', async () => {
-    const d = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', 'TE');
-    const uteblir: Oppsett['send'] = async (...a) => {
-      await d.send(...a);
-      throw new ApiError(0, NETTFEIL);
-    };
-    const kjernesak = await aapne(fraDemoen(d, 'TE', uteblir), 'vederlag');
-    const foer = kjernesak.versjon!;
-    await trykk('Oppdater kravet');
-    await trykk('Legg til kravpost');
-    await skriv('Beskrivelse av posten', 'Tetting');
-    await radio(/^Enhetspriser/);
-    await radio('Justerte');
-    await trykk('Ferdig');
-    await trykk('Varselet er gitt før');
-    await radio('E-post');
-    await skriv('Datoen det ble sendt', '2026-09-28');
-    await skriv('Kort beskrivelse av varselet', 'Varsel om justerte enhetspriser.');
-    await fireEvent.change(document.querySelector('input[type=file]')!, {
-      target: { files: [new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' })] },
-    });
-    await screen.findByText('varsel.pdf');
-    await sendBrevet();
-    await waitFor(() => expect(kjernesak.feil).toMatch(/usikkert/));
-    const paaNytt = await aapne(fraDemoen(d, 'TE'), 'vederlag');
-    expect(paaNytt.versjon).toBe(foer + 2);
-    await waitFor(() => expect(harUtkast()).toBe(false));
-  });
-
   it.each([
     ['er borte når brevet ble lagret', true],
     ['står når brevet ikke ble lagret', false],

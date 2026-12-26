@@ -27,7 +27,7 @@ describe('Brevtyper', () => {
 
   it('hver handling står én gang i fast rekkefølge, og en brevtype som ikke er bygget, er en knapp med virkningen', () => {
     lag(
-      ['svare:vederlag', 'krav:vederlag', 'trekke:vederlag', 'varsle:vederlag'],
+      ['svare:vederlag', 'krav:vederlag', 'trekke:vederlag', 'sende_varsel:vederlag'],
       ['svare:vederlag']
     );
     expect(screen.getByRole('button', { name: 'Svar på kravet' })).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe('Brevtyper', () => {
     expect(trekk).toHaveTextContent('Virkningen av trekket.');
     expect(
       [...document.querySelectorAll('[data-handling]')].map((e) => e.getAttribute('data-handling'))
-    ).toEqual(['svare:vederlag', 'krav:vederlag', 'varsle:vederlag', 'trekke:vederlag']);
+    ).toEqual(['svare:vederlag', 'krav:vederlag', 'sende_varsel:vederlag', 'trekke:vederlag']);
   });
 
   it('en brevtype som ikke er bygget, ser ut som de andre handlingene, og et klikk sier at den ikke er bygget (oppdragsgiver 06.11, #1636)', async () => {

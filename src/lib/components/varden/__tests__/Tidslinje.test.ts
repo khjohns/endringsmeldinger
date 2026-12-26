@@ -41,7 +41,7 @@ describe('Tidslinje', () => {
       id: 'v1',
       naar: '2026-10-01',
       hjemmel: '34.4' as const,
-      gitt: 'lagt_til' as const,
+      gitt: 'dokument' as const,
       arbeid: null,
       brev: {
         id: 'brev-5',
