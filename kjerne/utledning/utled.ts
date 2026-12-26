@@ -145,7 +145,7 @@ export function ikkeForstaatt(
     preklusjonGodtatt: false,
     paaberopelserUtenVarsel3412: [],
     frafalt: false,
-    endringsordre: 'nei',
+    endringsordre: null,
     dokumentene: [],
     sammeKorrespondanse: [],
   };

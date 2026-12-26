@@ -863,7 +863,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     case 'frafalt':
       return u.frafalt;
     case 'endringsordre':
-      return u.endringsordre;
+      return u.endringsordre === null ? 'nei' : 'ja';
     // LV-U27, LV-U49: Vår ref. og Deres ref. i det frosne hodet til brevet med elementet, med
     // brevnummeret alene når koden har sakens merking. Saksnummeret er 17 i minnet og det
     // serveren tildeler i saksruta.

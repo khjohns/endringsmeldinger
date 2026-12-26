@@ -272,12 +272,13 @@ export interface Utledning {
    */
   frafalt: boolean;
   /**
-   * Om byggherren har godkjent forholdet i et svar som er en endringsordre etter
+   * Svaret der byggherren godkjente forholdet, når det er en endringsordre etter
    * § 32.3 første ledd a med § 31.3 (GR-U10, GR-U12, GR-U13): godkjent uten påberopt
    * preklusjon i en kategori § 32.2 gjaldt for, i et brev sendt fra appen. Det gjelder
    * også når svaret er erstattet eller kravet har fått en ny versjon (EO-U12).
+   * Et senere svar som godkjenner, er ikke en ny (GR-U46). `null` uten en endringsordre.
    */
-  endringsordre: 'ja' | 'nei';
+  endringsordre: string | null;
   /**
    * Dokumentene partene har lagt til, også når saken ikke er forstått. Ingen regel om utfallet leser dem
    * (OV-U150 punkt 1).

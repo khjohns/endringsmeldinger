@@ -19,7 +19,7 @@ import {
 import { gjelderVarslingsplikten, type Svarinnhold, type Svarvurdering } from './byggeklosser.ts';
 import { beslutningslinje } from './linje.ts';
 import type { Beslutningsgrunnlag, Krav, Spor } from '../typer.ts';
-import { blirEndringsordre, forholdsstandpunkter } from '../spor/forhold/frysing.ts';
+import { forholdsstandpunkter, godkjennerEndringen } from '../spor/forhold/frysing.ts';
 
 type Data = Record<string, unknown>;
 
@@ -86,15 +86,18 @@ export function frys(
  * og beslutningsgrunnlaget lages som når brevet skrives, og sammensetningen er
  * den utledningen leser. Kategorien har kjernens koder (#335). Vurderingene
  * kontrolleres ikke (`regnUtSvar`): skjemaet viser varselet mens svaret fylles
- * ut, også før § 32.2 er besvart. Et resultat kjernen ikke kjenner, gir ingen
+ * ut, også før § 32.2 er besvart. `endringsordrenFoer` er svaret som alt har gitt endringsordren i saken
+ * (`Utledning.endringsordre`, GR-U46). Et resultat kjernen ikke kjenner, gir ingen
  * endringsordre.
  */
 export function svaretBlirEndringsordre(
   vurderinger: Svarvurdering,
   kategori: { hovedkategori?: string | null; underkategori?: string | null },
   regler: Regelsett,
-  foer: InnsigelseneISporene
+  foer: InnsigelseneISporene,
+  endringsordrenFoer: string | null
 ): boolean {
+  if (endringsordrenFoer) return false;
   const krav: Krav = {
     id: 'utkast',
     spor: 'forhold',
@@ -108,7 +111,7 @@ export function svaretBlirEndringsordre(
     standpunkter: forholdsstandpunkter(vurderinger, krav.id, () => `standpunkt-${++n}`),
   };
   try {
-    return blirEndringsordre(frys(svar, krav, regler, 0, krav, foer));
+    return godkjennerEndringen(frys(svar, krav, regler, 0, krav, foer));
   } catch (feil) {
     if (feil instanceof Uforstaatt) return false;
     throw feil;

@@ -1,7 +1,12 @@
 import type { Underkategori } from '../../format/koder.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
-import { kravenesOmtale, skillet } from '../../frosset/ordlyd.ts';
-import type { Blankettledd, Kravspor, Standpunkt } from '../../typer.ts';
+import {
+  FEILET_VED_VARSELET,
+  feiletVedVarselet,
+  kravenesOmtale,
+  skillet,
+} from '../../frosset/ordlyd.ts';
+import type { Blankettledd, Kravspor, MenerOmVarselet, Standpunkt } from '../../typer.ts';
 import type { Forholdsgruppe, Forholdstilfelle } from './tekst.ts';
 
 /**
@@ -60,7 +65,10 @@ export const FORHOLDSSTANDPUNKTETS_ORDLYD = {
     'byggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).',
   avslag: 'byggherren avslår forholdet.',
 } satisfies Record<
-  Exclude<Forholdstilfelle, 'endringsordre' | 'har_risikoen' | 'har_ikke_risikoen'>,
+  Exclude<
+    Forholdstilfelle,
+    'endringsordre' | 'endringsordren_staar' | 'har_risikoen' | 'har_ikke_risikoen'
+  >,
   string
 >;
 
@@ -72,6 +80,20 @@ export const SVARET_PAA_PAABEROPELSEN: Record<
   godkjent: 'godkjent',
   avslaatt: 'avslått',
   paalegg_frafalt: 'pålegget frafalt (punkt 32.3 første ledd c)',
+};
+
+/** Innsigelsen etter punkt 32.2 der brevet viser til den (VS-U146 punkt 14). */
+const INNSIGELSEN: Record<MenerOmVarselet, string> = {
+  for_sent: 'innsigelsen om for sent varsel etter punkt 32.2',
+  mangler: 'innsigelsen om manglende varsel etter punkt 32.2',
+  for_sent_og_mangler: 'innsigelsen om manglende eller for sent varsel etter punkt 32.2',
+};
+
+/** Det som gjelder når innsigelsen ikke fører fram, etter «varselet». */
+const VARSELET_BLE_GITT: Record<MenerOmVarselet, string> = {
+  for_sent: 'kom i tide',
+  mangler: 'ble gitt',
+  for_sent_og_mangler: 'ble gitt i tide',
 };
 
 /**
@@ -110,19 +132,53 @@ export const FORHOLDET_I_BLANKETTEN = {
   ],
 
   varselet: 'Varselet',
-  /** Varselet i brevet det står i, etter «Byggherren gjør gjeldende at». */
-  omVarselet: (brevet: Blankettledd): Setning => ['varselet i ', brevet],
+  /**
+   * Varselet i brevet det står i, etter «Byggherren gjør gjeldende at». Bygger påberopelsen på flere,
+   * gjelder innsigelsen alle (VS-U166).
+   */
+  omVarselet: (brevene: readonly Blankettledd[]): Setning => [
+    brevene.length > 1 ? 'varslene i ' : 'varselet i ',
+    ...brevene.flatMap((brevet, i): Setning => [skillet(i, brevene.length), brevet]),
+  ],
+  /** `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på. */
+  innsigelsen: (
+    mener: MenerOmVarselet,
+    om: Setning | null,
+    foer: { brevet: Blankettledd; mente: MenerOmVarselet } | null
+  ): Setning => [
+    'Byggherren gjør gjeldende at ',
+    ...feiletVedVarselet(mener, om),
+    ...(foer === null ? [] : [', jf. innsigelsen i ', foer.brevet]),
+    ...(foer === null || foer.mente === mener
+      ? []
+      : [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`]),
+    '.',
+  ],
+  /** `mente` er alt byggherren har ment i innsigelsen de gir opp. */
+  girOppInnsigelsen: (
+    mente: MenerOmVarselet,
+    om: Setning | null,
+    brevet: Blankettledd
+  ): Setning => [
+    'Byggherren gir opp innsigelsen i ',
+    brevet,
+    ' og gjør ikke gjeldende at ',
+    ...(mente === 'for_sent_og_mangler'
+      ? ['varselet etter punkt 32.2 mangler eller kom for sent']
+      : feiletVedVarselet(mente, om)),
+    '.',
+  ],
   svaret: 'Byggherrens svar',
-  /** LV-U107: svaret på forholdet når byggherren også gjør gjeldende at varselet kom for sent. */
-  forutsetterVarselet:
-    'Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem.',
+  /** LV-U107: svaret på forholdet når byggherren også har en innsigelse mot varselet. */
+  forutsetterVarselet: (mener: MenerOmVarselet) =>
+    `Svaret på forholdet gjelder bare dersom ${INNSIGELSEN[mener]} ikke fører frem.`,
   risikoen: (har: boolean, hjemmel: string) =>
     `Byggherren ${har ? 'har' : 'bestrider å ha'} risikoen for forholdet (NS 8407 punkt ${hjemmel}, jf. punkt 34.1.2)`,
   /** Standpunktet i sammendraget (eksempel 5). */
   risikoenISammendraget: (har: boolean) =>
     `Byggherren ${har ? 'har' : 'bestrider å ha'} risikoen for forholdet.`,
-  varseletISammendraget:
-    'Byggherren gjør gjeldende at varselet etter punkt 32.2 kom for sent. Hvis varselet kom i tide: ',
+  varseletISammendraget: (mener: MenerOmVarselet) =>
+    `Byggherren gjør gjeldende at varselet etter punkt 32.2 ${FEILET_VED_VARSELET[mener]}. Hvis varselet ${VARSELET_BLE_GITT[mener]}: `,
   erEndringsordre: 'Svaret er en endringsordre.',
   /** Følgen av avslaget for kravene brevet også svarer på (eksempel 5). */
   avslaarOgsaa: (kravene: readonly string[], avslaarKravet: boolean) =>
@@ -131,6 +187,12 @@ export const FORHOLDET_I_BLANKETTEN = {
     'Svaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3. Byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i ',
     brevet,
     beskrivelse === null ? '.' : `: «${beskrivelse}».`,
+  ],
+  /** GR-U46: et nytt svar når byggherren fortsatt er enig. */
+  endringsordrenStaar: (brevet: Blankettledd): Setning => [
+    'Endringsordren i ',
+    brevet,
+    ' står. Svaret er ikke en ny endringsordre.',
   ],
 
   paaberoptI: 'Påberopt i',
@@ -173,13 +235,13 @@ export const FORHOLDET_I_BLANKETTEN = {
   henvisningenEndrerIkke:
     'Henvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.',
 
-  /** Forutsetningene fra svaret på forholdet (BL-3, LV-U107). */
+  /** Forutsetningen fra innsigelsen mot varselet, og de fra svaret på forholdet (BL-3, LV-U107). */
+  forutsetterInnsigelsen: (mener: MenerOmVarselet) => ({
+    foer: INNSIGELSEN[mener],
+    etter: ' ikke fører frem',
+    hvis: `varselet etter punkt 32.2 ${VARSELET_BLE_GITT[mener]}`,
+  }),
   forutsetninger: {
-    prekludert: {
-      foer: 'innsigelsen om for sent varsel etter punkt 32.2',
-      etter: ' ikke fører frem',
-      hvis: 'varselet etter punkt 32.2 kom i tide',
-    },
     risikoen: {
       foer: 'byggherren har risikoen for forholdet',
       hvis: 'byggherren har risikoen',
@@ -193,22 +255,28 @@ export const FORHOLDET_I_BLANKETTEN = {
       hvis: 'forholdet gir grunnlag for kravet',
     },
   },
-  avslagetFoererIkkeFrem: (prekludert: boolean, avslaatt: boolean): [string, string] => [
-    `${[
-      ...(prekludert ? ['innsigelsen om for sent varsel etter punkt 32.2'] : []),
-      ...(avslaatt ? ['avslaget'] : []),
-    ].join(' og ')} i del `,
+  avslagetFoererIkkeFrem: (
+    innsigelsen: MenerOmVarselet | null,
+    avslaatt: boolean
+  ): [string, string] => [
+    `${[...(innsigelsen ? [INNSIGELSEN[innsigelsen]] : []), ...(avslaatt ? ['avslaget'] : [])].join(
+      ' og '
+    )} i del `,
     ' ikke fører frem',
   ],
 };
 
 /** Det byggherren gjorde i et tidligere svar på forholdet. */
-export type Tidligerehandling = Forholdstilfelle | 'prekludert';
+export type Tidligerehandling = Forholdstilfelle | MenerOmVarselet;
 
 const TIDLIGEREHANDLINGENE: Record<Tidligerehandling, string> = {
-  prekludert:
+  for_sent:
     'gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt 32.2 kom for sent',
+  mangler: 'gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt 32.2 manglet',
+  for_sent_og_mangler:
+    'gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt 32.2 manglet og uansett kom for sent',
   endringsordre: 'ga byggherren endringsordre for forholdet',
+  endringsordren_staar: 'svarte byggherren at den tidligere endringsordren står',
   enig_i_endring: 'svarte byggherren at pålegget innebærer en endring',
   enig_31_3: 'svarte byggherren at forholdet er en endringsordre',
   har_risikoen: 'svarte byggherren at byggherren har risikoen for forholdet',

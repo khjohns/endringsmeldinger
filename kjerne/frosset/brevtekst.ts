@@ -222,7 +222,7 @@ const varseleneISvaret = (s: Svar, saken: Saken) => [
  */
 function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
   const { j, nytt } = t;
-  let preklusjonen: { gjelder: string; dokument: string; id: string } | null = null;
+  let preklusjonen: { gjelder: string; svar: string; id: string } | null = null;
   // VS-U96 punkt 34: påberopelsen etter § 33.4 i svaret på varselet som står alene, med brevet den
   // først ble gjort gjeldende i (punkt 6).
   let etter334: { gjelder: string; dokument: string; id: string } | null = null;
@@ -232,7 +232,7 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
       for (const p of svar.standpunkter) {
         if (p.art !== 'rettidighet') continue;
         if (svar.spor === 'forhold' && p.hjemmel === '32.2')
-          preklusjonen = p.iTide ? null : { gjelder: p.gjelder, dokument: d.id, id: p.id };
+          preklusjonen = p.iTide ? null : { gjelder: p.gjelder, svar: svar.id, id: p.id };
         if (svar.spor === 'frist' && p.hjemmel === '33.4' && erSvarPaaVarselet(svar, j))
           etter334 = p.iTide
             ? null
@@ -244,7 +244,7 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
   if (preklusjonen)
     ut.push({
       standpunkt: preklusjonen.id,
-      varsel: { id: preklusjonen.gjelder, hjemmel: '32.2' },
+      varsel: { id: preklusjonen.gjelder, hjemmel: '32.2', svar: preklusjonen.svar },
     });
 
   const g = svaretPaaForholdet(t);

@@ -158,6 +158,24 @@ export const FEILET_VED_VARSELET: Record<MenerOmVarselet, string> = {
   for_sent_og_mangler: 'mangler og uansett kom for sent',
 };
 
+/**
+ * Det samme som leddsetning, der `om` er varselet med brevet det står i, eller `null` når
+ * totalentreprenøren ikke har vist til noe varsel. «Mangler» viser ikke til noe brev, for byggherren
+ * mener at varselet ikke er gitt.
+ */
+export const feiletVedVarselet = (mener: MenerOmVarselet, om: Setning | null): Setning => {
+  if (om === null) return [`varselet etter punkt 32.2 ${FEILET_VED_VARSELET[mener]}`];
+  return {
+    for_sent: [...om, ' kom for sent'],
+    mangler: ['varselet etter punkt 32.2 mangler'],
+    for_sent_og_mangler: [
+      'varselet etter punkt 32.2 mangler, og at ',
+      ...om,
+      ' uansett kom for sent',
+    ],
+  }[mener];
+};
+
 /** Kunnskapsdatoen etter § 34.1.3 annet ledd (VS-U86 punkt 12, designdelen i VS-U86). */
 export const KUNNSKAPSDATOEN = {
   /** Som leddsetning, i brevene og meldingene. */
@@ -172,7 +190,8 @@ export const KUNNSKAPSDATOEN = {
 export const SOM_FOER = ', som gjort gjeldende i et tidligere svar';
 
 export const LINJENS_ORDLYD = {
-  sent: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom for sent`,
+  sent: (hjemmel: Hjemmel, mener: MenerOmVarselet = 'for_sent') =>
+    `${SENT_I_LINJEN[hjemmel]} ${FEILET_VED_VARSELET[mener]}`,
   etikettert: (lag: number, tekst: string) => `${etikett(lag)} ${tekst}`,
   linje: (ledd: string[]) => `Byggherrens standpunkt: ${ledd.join(', ')}.`,
 };
@@ -568,16 +587,20 @@ export const BLANKETTENS_ORDLYD = {
 
   /** Eksempel 12: innsigelsene forespørselen fastholder (LV-U76, LV-U77), med kilden. */
   fastholdt: {
-    sentVarsel: (
-      svaret: Blankettledd,
-      varselbrevet: Blankettledd,
-      hjemmel: '32.2' | '33.4'
-    ): Setning => [
+    /** Innsigelsen mot varselet etter punkt 32.2, der `om` er som i `feiletVedVarselet`. */
+    varsel322: (svaret: Blankettledd, mener: MenerOmVarselet, om: Setning | null): Setning => [
       'Byggherren fastholder innsigelsen i ',
       svaret,
-      ` om at ${hjemmel === '33.4' ? 'varselet om fristforlengelse' : 'varselet'} i `,
+      ' om at ',
+      ...feiletVedVarselet(mener, om),
+      mener === 'for_sent' && om ? ' (punkt 32.2).' : '.',
+    ],
+    sentVarsel: (svaret: Blankettledd, varselbrevet: Blankettledd): Setning => [
+      'Byggherren fastholder innsigelsen i ',
+      svaret,
+      ' om at varselet om fristforlengelse i ',
       varselbrevet,
-      ` kom for sent (punkt ${hjemmel}).`,
+      ' kom for sent (punkt 33.4).',
     ],
     sendesFor: BREVTEKSTENS_ORDLYD.foresporselen.sendesForTilfellet,
     avslaget: (svaret: Blankettledd, hva: 'endringsordren' | 'risikoen' | 'forholdet'): Setning => [

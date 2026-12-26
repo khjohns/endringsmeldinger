@@ -19,7 +19,7 @@ import {
   type Svarvurdering,
 } from '../../frosset/byggeklosser.ts';
 import { kategori } from './format.ts';
-import type { Beslutningsgrunnlag, Krav } from '../../typer.ts';
+import type { Beslutningsgrunnlag, Krav, Svar } from '../../typer.ts';
 
 type Data = Record<string, unknown>;
 
@@ -99,11 +99,16 @@ export const lagFraForholdet = (g: Svarinnhold | undefined, b: Forholdsbrevet): 
  * Et svar på forholdet i et brev sendt i appen er en endringsordre etter § 32.3
  * første ledd a: svaret godkjenner hele kravet uten påberopt preklusjon
  * (sammenfall, GR-U10), og § 32.2 gjaldt kategorien (GR-U11, GR-U12). Leses av
- * det frosne beslutningsgrunnlaget.
+ * det frosne beslutningsgrunnlaget. Et nytt svar er ikke en ny endringsordre når byggherren alt har gitt en
+ * i saken (GR-U46), så bare det første av svarene er det (`endringsordrenI`).
  */
-export function blirEndringsordre(b: Beslutningsgrunnlag): boolean {
+export function godkjennerEndringen(b: Beslutningsgrunnlag): boolean {
   return b.sammenfall && b.varslingsplikt === true;
 }
+
+/** Svaret som ga endringsordren, eller `null`. `svarene` er svarene på forholdet i rekkefølgen i journalen. */
+export const endringsordrenI = (svarene: readonly Svar[]): Svar | null =>
+  svarene.find((s) => godkjennerEndringen(s.beslutningsgrunnlag)) ?? null;
 
 export const FRYSING_I_FORHOLDET = {
   virkninger: virkningerIForholdetOgFristen,

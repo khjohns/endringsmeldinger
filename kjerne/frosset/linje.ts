@@ -56,7 +56,7 @@ export function beslutningslinje(
     const tekst =
       s.art === 'rettidighet'
         ? !s.iTide && s.id !== egetLedd && !forKravposten.has(s.id)
-          ? LINJENS_ORDLYD.sent(s.hjemmel)
+          ? LINJENS_ORDLYD.sent(s.hjemmel, s.mener)
           : undefined
         : grunntekst[s.art];
     return tekst === undefined ? [] : [{ tekst, virkning }];

@@ -17,7 +17,7 @@ import {
   type Setning,
 } from '../../frosset/blankettdeler.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
-import { BREVTEKSTENS_ORDLYD, OMTALEN, stor } from '../../frosset/ordlyd.ts';
+import { BLANKETTENS_ORDLYD, BREVTEKSTENS_ORDLYD, OMTALEN, stor } from '../../frosset/ordlyd.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import {
@@ -30,6 +30,7 @@ import {
   erSvarPaaVarselet,
   forholdetErUbesvart,
   svaretPaaForholdet,
+  utelates,
 } from '../../frosset/brevdeler.ts';
 import {
   gjelderVarslingsplikten,
@@ -40,7 +41,7 @@ import {
 import type { Sporslinje } from '../../frosset/linje.ts';
 
 import { DATOEN_GJELDER, innholdIForholdet, oppgittDato, paaberoptForholdskode } from './format.ts';
-import { blirEndringsordre, grunnerFraForholdet } from './frysing.ts';
+import { endringsordrenI, godkjennerEndringen, grunnerFraForholdet } from './frysing.ts';
 import { erKravspor, KRAVSPOR } from '../../typer.ts';
 import type {
   Beslutningsgrunnlag,
@@ -49,6 +50,8 @@ import type {
   Dokument,
   Krav,
   Kravspor,
+  MenerOmVarselet,
+  Standpunkt,
   Svar,
   Utsagn,
 } from '../../typer.ts';
@@ -213,15 +216,19 @@ export const svarpunkteneIForholdet = (): Tema[] => [
  */
 export interface Forholdsordene {
   endringsordre: boolean;
+  /** Byggherren har alt gitt en endringsordre i saken (GR-U46). */
+  endringsordrenStaar: boolean;
   varslingsplikt: boolean;
   risiko: boolean;
 }
 
 export const forholdsordene = (
   beslutningsgrunnlag: Beslutningsgrunnlag,
-  paaberopelse: Krav
+  paaberopelse: Krav,
+  endringsordrenStaar: boolean
 ): Forholdsordene => ({
-  endringsordre: blirEndringsordre(beslutningsgrunnlag),
+  endringsordre: godkjennerEndringen(beslutningsgrunnlag),
+  endringsordrenStaar,
   varslingsplikt: beslutningsgrunnlag.varslingsplikt === true,
   risiko: harRisikoen(paaberopelse),
 });
@@ -230,6 +237,7 @@ export const forholdsordene = (
 export type Forholdstilfelle =
   | 'frafall'
   | 'endringsordre'
+  | 'endringsordren_staar'
   | 'enig_i_endring'
   | 'har_risikoen'
   | 'enig_31_3'
@@ -238,7 +246,8 @@ export type Forholdstilfelle =
   | 'avslag';
 
 /**
- * Godkjenningen der punkt 32.2 gjelder, er en endringsordre, eller en enighet om at pålegget
+ * Godkjenningen der punkt 32.2 gjelder, er en endringsordre når byggherren ikke har gitt en før
+ * (GR-U46), eller en enighet om at pålegget
  * innebærer en endring når byggherren påberoper at varselet kom for sent. Uten varslingsplikt
  * er forholdet en endringsordre etter punkt 31.3, eller svikt og andre forhold.
  */
@@ -246,7 +255,7 @@ export function forholdstilfellet(r: Forholdsresultat, f: Forholdsordene): Forho
   if (r === 'paalegg_frafalt') return 'frafall';
   if (r === 'avslaatt')
     return f.varslingsplikt ? 'avslag_endringsordre' : f.risiko ? 'har_ikke_risikoen' : 'avslag';
-  if (f.endringsordre) return 'endringsordre';
+  if (f.endringsordre) return f.endringsordrenStaar ? 'endringsordren_staar' : 'endringsordre';
   if (f.varslingsplikt) return 'enig_i_endring';
   return f.risiko ? 'har_risikoen' : 'enig_31_3';
 }
@@ -339,18 +348,114 @@ function bestridelsensDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
   ];
 }
 
-/** Standpunktet til forholdet i `s`, som er svaret på `krav`, med tilfellet ordene velges etter. */
+/** Svaret før `s` som ga endringsordren i saken, eller `null` (GR-U46). */
+function endringsordrenFoer(s: Svar, j: Journalen): Svar | null {
+  const svarene = j.dokumenter.flatMap((d) => d.svar).filter((x) => x.spor === 'forhold');
+  return endringsordrenI(
+    svarene.slice(
+      0,
+      svarene.findIndex((x) => x.id === s.id)
+    )
+  );
+}
+
+/** Standpunktet til forholdet i `s`, med tilfellet ordene velges etter. */
 function standpunktetTilForholdet(
   s: Svar,
-  krav: Krav
+  j: Journalen
 ): { id: string; tilfellet: Forholdstilfelle } {
   const forhold = standpunktet(s, 'forhold');
   if (!forhold) throw new KanIkkeUttrykkes('svaret på forholdet har ikke noe standpunkt');
-  return {
-    id: forhold.id,
-    tilfellet: forholdstilfellet(forhold.resultat, forholdsordene(s.beslutningsgrunnlag, krav)),
-  };
+  const ordene = forholdsordene(
+    s.beslutningsgrunnlag,
+    j.krav(s.gjelder),
+    endringsordrenFoer(s, j) !== null
+  );
+  return { id: forhold.id, tilfellet: forholdstilfellet(forhold.resultat, ordene) };
 }
+
+type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
+
+const innsigelsenI = (s: Svar): Rettidighet | null => {
+  const p = standpunktet(s, 'rettidighet');
+  return p && !p.iTide ? p : null;
+};
+
+/** Hva innsigelsen etter punkt 32.2 i svaret går ut på, eller `null` uten en innsigelse. */
+function detByggherrenMener(s: Svar): MenerOmVarselet | null {
+  const p = innsigelsenI(s);
+  return p && (p.mener ?? 'for_sent');
+}
+
+/**
+ * Varselet standpunktet i svaret `s` gjelder, med brevene påberopelsen bygger på, eller `null` når
+ * forholdet ikke krevde noe varsel.
+ */
+function varselet(p: Rettidighet, s: Svar, b: Blankettbygger): Setning | null {
+  if (!s.beslutningsgrunnlag.varslingsplikt) return null;
+  const { varsler = [] } = b.t.j.krav(s.gjelder);
+  return BLANKETT.omVarselet(
+    varsler.length > 1
+      ? varsler.map((v) => b.brevet(v.henvisning.hendelse))
+      : [b.brevetMed(p.gjelder)]
+  );
+}
+
+/** Alt byggherren har ment i innsigelsen etter punkt 32.2 fra og med brevet `foerste` og til det nye. */
+function mentSiden(foerste: string, { j, nytt }: Blankettbygger['t']): MenerOmVarselet {
+  const fra = j.dokumenter.findIndex((d) => d.id === foerste);
+  const ment = new Set(
+    j.dokumenter
+      .slice(fra)
+      .filter((d) => d.id !== nytt.id)
+      .flatMap((d) =>
+        d.svar.flatMap((s) => (s.spor === 'forhold' ? detByggherrenMener(s) : null) ?? [])
+      )
+  );
+  const [bare, flere] = ment;
+  return bare && !flere ? bare : 'for_sent_og_mangler';
+}
+
+/**
+ * Setningen om varselet etter punkt 32.2 i svaret: innsigelsen, eller at byggherren gir den opp. `null`
+ * uten noen av delene (VS-U146 punkt 16).
+ */
+function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[] | null {
+  const p = standpunktet(s, 'rettidighet');
+  if (!p || utelates(p, b.t)) return null;
+  const om = varselet(p, s, b);
+  const brevet = b.innsigelsen(p);
+  const mener = detByggherrenMener(s);
+  if (mener === null)
+    return brevet
+      ? standpunktsledd(
+          ...BLANKETT.girOppInnsigelsen(mentSiden(brevet.kilde.dokument, b.t), om, brevet)
+        )
+      : null;
+  const mente = brevet && b.t.j.dokumentMed(brevet.kilde.dokument)!.svar.map(detByggherrenMener);
+  return standpunktsledd(
+    ...BLANKETT.innsigelsen(
+      mener,
+      om,
+      brevet && { brevet, mente: mente?.find((m) => m !== null) ?? mener }
+    )
+  );
+}
+
+/** Innsigelsen i `svaret` som en forespørsel etter punkt 33.6.2 fastholder (LV-U76). */
+export const fastholdtOmForholdet = (
+  brevet: Blankettledd,
+  svaret: Svar,
+  b: Blankettbygger
+): Setning => {
+  const p = innsigelsenI(svaret);
+  if (!p) throw new KanIkkeUttrykkes(`${svaret.id} har ingen innsigelse etter punkt 32.2`);
+  return BLANKETTENS_ORDLYD.fastholdt.varsel322(
+    brevet,
+    p.mener ?? 'for_sent',
+    varselet(p, svaret, b)
+  );
+};
 
 /**
  * Svaret på forholdet i blankettform (eksempel 5 og 7). Standpunktet til varselet etter punkt 32.2
@@ -358,26 +463,25 @@ function standpunktetTilForholdet(
  */
 function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j, nytt } = b.t;
-  const krav = j.krav(s.gjelder);
   const besvart = kravsporeneBesvartI(nytt.svar, j);
   const kravsporene = KRAVSPOR.filter((spor) => besvart.includes(spor));
-  const varselet = standpunktet(s, 'rettidighet');
-  const { id, tilfellet } = standpunktetTilForholdet(s, krav);
-  const omVarselet =
-    varselet && b.rettidigheten(varselet, BLANKETT.omVarselet(b.brevetMed(varselet.gjelder)));
+  const { id, tilfellet } = standpunktetTilForholdet(s, j);
+  const omVarselet = omVarseletISvaret(s, b);
   const forutsetterVarselet =
-    varselet !== undefined &&
-    !varselet.iTide &&
-    (laget(virkningen(s.beslutningsgrunnlag.virkninger, id)) ?? 1) > 1;
+    (laget(virkningen(s.beslutningsgrunnlag.virkninger, id)) ?? 1) > 1
+      ? detByggherrenMener(s)
+      : null;
+  // GR-U46: svarer byggherren nå noe annet, sier brevet også at byggherren ga endringsordren.
+  const endringsordren = tilfellet === 'endringsordren_staar' ? null : endringsordrenFoer(s, j);
   const deler: Omit<Blankettdel, 'overskrift'>[] = [
-    ...(varselet && omVarselet
+    ...(omVarselet
       ? [
           {
             gjelder: s.id,
-            punkt: varselet.hjemmel,
+            punkt: '32.2',
             ruter: [
-              felt(omVarselet, BLANKETT.varselet, bestemmelsen(varselet.hjemmel)),
-              ...b.begrunnelse(s.id, varselet.hjemmel),
+              felt(omVarselet, BLANKETT.varselet, bestemmelsen('32.2')),
+              ...b.begrunnelse(s.id, '32.2'),
             ],
           },
         ]
@@ -386,10 +490,20 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
       gjelder: s.id,
       punkt: FORHOLDSPUNKTET,
       ruter: [
-        ...(forutsetterVarselet ? [felt(ledd(BLANKETT.forutsetterVarselet))] : []),
+        ...(endringsordren
+          ? [
+              felt(
+                ledd(...BLANKETT.svarteTidligere(b.brevetMed(endringsordren.id), 'endringsordre')),
+                BLANKETT.tidligereSvar
+              ),
+            ]
+          : []),
+        ...(forutsetterVarselet
+          ? [felt(ledd(BLANKETT.forutsetterVarselet(forutsetterVarselet)))]
+          : []),
         felt(
-          standpunktsledd(...standpunktssetningen(tilfellet, krav, b, kravsporene)),
-          omVarselet || nytt.svar.length > 1 ? BLANKETT.svaret : undefined
+          standpunktsledd(...standpunktssetningen(tilfellet, s, b, kravsporene)),
+          omVarselet || endringsordren || nytt.svar.length > 1 ? BLANKETT.svaret : undefined
         ),
         ...b.begrunnelse(s.id, FORHOLDSPUNKTET),
       ],
@@ -400,7 +514,7 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
       ? {
           ...d,
           overskrift: BLANKETT.overskrift,
-          sammendrag: sammendraget(krav, tilfellet, forutsetterVarselet, b),
+          sammendrag: sammendraget(s, tilfellet, forutsetterVarselet, b),
         }
       : d
   );
@@ -415,10 +529,13 @@ const AVSLAG: ReadonlySet<Forholdstilfelle> = new Set([
 /** Standpunktet til forholdet, uten følgen for andre krav og uten punktum når det er et avslag. */
 function standpunktssetningen(
   tilfellet: Forholdstilfelle,
-  krav: Krav,
+  s: Svar,
   b: Blankettbygger,
   kravsporene: readonly Kravspor[]
 ): Setning {
+  const krav = b.t.j.krav(s.gjelder);
+  if (tilfellet === 'endringsordren_staar')
+    return BLANKETT.endringsordrenStaar(b.brevetMed(endringsordrenFoer(s, b.t.j)!.id));
   if (tilfellet === 'endringsordre')
     return BLANKETT.endringsordre(b.brevetMed(krav.id), beskrivelsenAvPaalegget(krav, b.t.j));
   const risikoen = tilfellet === 'har_risikoen' || tilfellet === 'har_ikke_risikoen';
@@ -436,31 +553,36 @@ function standpunktssetningen(
 
 /** Raden for forholdet i sammendraget (BL-11): påberopelsen og standpunktet til den. */
 function sammendraget(
-  krav: Krav,
+  s: Svar,
   tilfellet: Forholdstilfelle,
-  forutsetterVarselet: boolean,
+  forutsetterVarselet: MenerOmVarselet | null,
   b: Blankettbygger
 ) {
+  const krav = b.t.j.krav(s.gjelder);
   const f = detPaaberopte(krav);
   const standpunktet =
     tilfellet === 'endringsordre'
       ? [BLANKETT.erEndringsordre]
       : tilfellet === 'har_risikoen' || tilfellet === 'har_ikke_risikoen'
         ? [BLANKETT.risikoenISammendraget(tilfellet === 'har_risikoen')]
-        : standpunktssetningen(tilfellet, krav, b, []);
+        : standpunktssetningen(tilfellet, s, b, []);
   return {
     krav: ledd(BLANKETT.navnetISammendraget(f.navn, f.hjemmel)),
-    svar: ledd(...(forutsetterVarselet ? [BLANKETT.varseletISammendraget] : []), ...standpunktet),
+    svar: ledd(
+      ...(forutsetterVarselet ? [BLANKETT.varseletISammendraget(forutsetterVarselet)] : []),
+      ...standpunktet
+    ),
   };
 }
 
 /** Handlingene i byggherrens svar `g` på forholdet, i rekkefølgen i svaret. */
 function handlingeneI(g: Svar, j: Journalen): Tidligerehandling[] {
+  const mener = detByggherrenMener(g);
   return [
-    ...(grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('prekludert')
-      ? (['prekludert'] as const)
+    ...(mener && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('prekludert')
+      ? [mener]
       : []),
-    standpunktetTilForholdet(g, j.krav(g.gjelder)).tilfellet,
+    standpunktetTilForholdet(g, j).tilfellet,
   ];
 }
 
@@ -591,7 +713,9 @@ export function forholdetFraByggherren(
 export function forutsetningeneFraForholdet(g: Svar, del: Delnavn, j: Journalen): Forutsetning[] {
   return grunnerFraForholdet(g, g.beslutningsgrunnlag).map((grunn) => ({
     del,
-    ...BLANKETT.forutsetninger[grunn === 'prekludert' ? 'prekludert' : avslaget(g, j)],
+    ...(grunn === 'prekludert'
+      ? BLANKETT.forutsetterInnsigelsen(detByggherrenMener(g) ?? 'for_sent')
+      : BLANKETT.forutsetninger[avslaget(g, j)]),
   }));
 }
 
@@ -605,7 +729,7 @@ export function forutsetningenEtterSvaret(
   const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag);
   if (!grunner.length || !neste.length) return [];
   const [foer, etter] = BLANKETT.avslagetFoererIkkeFrem(
-    grunner.includes('prekludert'),
+    grunner.includes('prekludert') ? (detByggherrenMener(g) ?? 'for_sent') : null,
     grunner.includes('avslaatt')
   );
   return [b.gjelderBareDersom(neste, ledd(foer, b.delen(del), etter))];

@@ -30,7 +30,7 @@ import type {
   VarselIPaaberopelsen,
 } from '../../typer.ts';
 import { innholdIForholdet, oppgittDato } from './format.ts';
-import { blirEndringsordre, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
+import { endringsordrenI, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_FORHOLDET = {
@@ -261,9 +261,8 @@ export function forholdssvaretsVirkning(
     // ikke på nytt (MM-U9), og det avhenger ikke av om brevet sier noe om varslingen.
     // § 31.3: et brev sendt i appen oppfyller den, fordi appen lager brevet (#310).
     // EO-U12, KA-U93: en ny påberopelse eller et nytt svar tar ikke bort endringsordren.
-    endringsordre: alleSvar.some((svaret) => blirEndringsordre(svaret.beslutningsgrunnlag))
-      ? 'ja'
-      : 'nei',
+    // GR-U46: det er den første som står.
+    endringsordre: endringsordrenI(alleSvar)?.id ?? null,
     // GR-U3, GR-U9: frafallet er byggherrens standpunkt, uavhengig av hva TE har sagt.
     frafalt: venterEtterFrafall || (gSvar !== null && frafaller(gSvar)),
   };
@@ -276,7 +275,7 @@ export function forholdssvaretsVirkning(
  * trekk ville gitt journalen den videre virkningen at endringsordren leses som bortfalt
  * (KA-U6).
  */
-export const trekkAvPaaberopelsenErSperret = (u: Utledning): boolean => u.endringsordre === 'ja';
+export const trekkAvPaaberopelsenErSperret = (u: Utledning): boolean => u.endringsordre !== null;
 
 /**
  * GR-U7, GR-U34 punkt 12: TE har godtatt et svar som avslår forholdet eller påberoper

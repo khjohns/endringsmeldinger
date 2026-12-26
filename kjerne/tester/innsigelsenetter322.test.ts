@@ -67,7 +67,7 @@ describe('innsigelsen etter punkt 32.2 (VS-U167)', () => {
       const s = paaberopt([h, u]);
       s.send(...svaret(s, innsigelse('godkjent', mener)));
       expect(omVarselet(s)).toMatchObject({ iTide: false, mener });
-      expect(s.u()).toMatchObject({ forholdAvklart: false, endringsordre: 'nei' });
+      expect(s.u()).toMatchObject({ forholdAvklart: false, endringsordre: null });
     }
   );
 

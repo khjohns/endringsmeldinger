@@ -15,6 +15,7 @@ import {
   forholdetFraTotalentreprenoeren,
   forutsetningenEtterSvaret,
   forutsetningeneFraForholdet,
+  fastholdtOmForholdet,
 } from '../spor/forhold/tekst.ts';
 import {
   erKravspor,
@@ -62,7 +63,10 @@ export interface Partsforbehold {
  * standpunktet eller svaret den står i, med varselet den gjelder eller hva svaret avslo.
  */
 export type Fastholdelse = { standpunkt: string } & (
-  | { varsel: { id: string; hjemmel: '32.2' | '33.4' }; avslaget?: undefined }
+  | {
+      varsel: { id: string; hjemmel: '33.4' } | { id: string; hjemmel: '32.2'; svar: string };
+      avslaget?: undefined;
+    }
   | { avslaget: 'endringsordren' | 'risikoen' | 'forholdet'; varsel?: undefined }
 );
 
@@ -305,9 +309,11 @@ function fastholdelsen(fastholdt: readonly Fastholdelse[], b: Blankettbygger): B
           ...fastholdt.flatMap((f) => {
             const svaret = b.brevetMed(f.standpunkt, { erklaering: 'fastholder' });
             return ledd(
-              ...(f.varsel
-                ? ORD.fastholdt.sentVarsel(svaret, b.brevetMed(f.varsel.id), f.varsel.hjemmel)
-                : ORD.fastholdt.avslaget(svaret, f.avslaget)),
+              ...(!f.varsel
+                ? ORD.fastholdt.avslaget(svaret, f.avslaget)
+                : f.varsel.hjemmel === '33.4'
+                  ? ORD.fastholdt.sentVarsel(svaret, b.brevetMed(f.varsel.id))
+                  : fastholdtOmForholdet(svaret, b.t.j.svar(f.varsel.svar), b)),
               ' '
             );
           }),
