@@ -302,7 +302,7 @@ describe('svarutkastet blir en endringsordre som brevet det gir (#351, GR-U12)',
       ],
     });
     if (!brev?.godtatt) return { predikat, brev: brev?.avvisning.regel ?? 'ingen' };
-    return { predikat, brev: (await k.utledning()).endringsordre === 'ja' };
+    return { predikat, brev: (await k.utledning()).endringsordre !== null };
   }
 
   it.each(tilfeller)('%s/%s, %s, varslet i tide: %s', async (h, u, resultat, varslet) => {

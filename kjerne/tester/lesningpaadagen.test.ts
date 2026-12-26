@@ -9,6 +9,7 @@
  * og rettede datoer prøves ikke her. Lokalt kjøres flere med `KOE_FORLOEP=300 KOE_FORLOEP_FRA=1000`.
  */
 
+import type { Utledning } from '../utledning/typer.ts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
@@ -20,7 +21,6 @@ import {
   svarenePaaKravFoer,
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
-import { sakenNaa, type SakenPaaDagen, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, medFristen, PAABEROPELSE, sak, svar, utenFelt } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Uttalelse } from './innsigelsesfasit.ts';
@@ -41,7 +41,7 @@ const fra = Number(process.env.KOE_FORLOEP_FRA ?? 1);
 const FALLER_BORT = ['trekk av vederlagskravet', 'trekk av fristkravet', 'trekk av påberopelsen'];
 
 /** `fantes` er det som var sendt på dagen: lesningen tar med kravposter i et krav sendt senere. */
-const lesningen = (p: SakenPaaDagen, fantes: (id: string) => boolean) => ({
+const lesningen = (p: Utledning, fantes: (id: string) => boolean) => ({
   innsigelsene: Object.fromEntries(
     SPOR.map((spor) => [
       spor,
@@ -110,7 +110,7 @@ describe('tilfeldige forløp i alle sporene', () => {
     const kontroller = () => {
       const u = s.u();
       expect(u.forstaatt, logg.join('\n')).toBe(true);
-      const p = sakenNaa(u);
+      const p = u;
       const iFasiten = innsigelseneEtterVedtakene(hendelser, null);
       for (const spor of ['forhold', 'frist'] as const) {
         const krav = u.spor[spor].gjeldendeKrav?.id;
@@ -144,8 +144,8 @@ describe('tilfeldige forløp i alle sporene', () => {
         );
         const tekst = JSON.stringify(da.journal);
         const fantes = (id: string) => tekst.includes(id);
-        const naa = lesningen(sakenPaaDagen(u, dag), fantes);
-        const skal = lesningen(sakenPaaDagen(da, dag), fantes);
+        const naa = lesningen(u, fantes);
+        const skal = lesningen(da, fantes);
         const avvikene = [
           ...SPOR.flatMap((spor) => {
             const [x, y] = [naa.innsigelsene[spor], skal.innsigelsene[spor]];
@@ -343,7 +343,7 @@ describe('tilfeldige forløp i alle sporene', () => {
             {
               krav,
               paaberopelse: s.u().spor.forhold.gjeldendeKrav,
-              staar: innsigelseneFoer(sakenNaa(s.u()), 'frist'),
+              staar: innsigelseneFoer(s.u(), 'frist'),
               foresporsel: foresporselForFristsvar(s.u()),
             },
             KJERNE.regler
@@ -466,10 +466,10 @@ describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', 
     const resultat = regnUtSvar('frist', v, kontekst, KJERNE.regler) as Data;
     return s.send('BH', { type: 'brev', svar: [svar('frist', krav!.id, v, resultat)] });
   };
-  const hjemlene = (p: SakenPaaDagen) => innsigelseneFoer(p, 'frist').map((i) => i.hjemmel);
+  const hjemlene = (p: Utledning) => innsigelseneFoer(p, 'frist').map((i) => i.hjemmel);
   /** Lesningen på dagen brevet ble sendt, før og etter at fristkravet trekkes. */
   const foerOgEtter = (s: Sak, brevet: { tidsstempel: string }) => {
-    const paaDagen = () => hjemlene(sakenPaaDagen(s.u(), brevet.tidsstempel.slice(0, 10)));
+    const paaDagen = () => hjemlene(s.u());
     const foer = paaDagen();
     s.send('TE', trekket);
     return [foer, paaDagen()];
@@ -484,7 +484,7 @@ describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', 
       svar: [{ ...svar('frist', krav, { varslet_i_tide: false }, {}, null), bare_varselet: true }],
     });
     expect(foerOgEtter(s, brevet)).toEqual([['33.4'], ['33.4']]);
-    expect(hjemlene(sakenNaa(s.u())), 'kravet er varselet').toEqual([]);
+    expect(hjemlene(s.u()), 'kravet er varselet').toEqual([]);
   });
 
   it('står innsigelsen etter § 33.6.1 mot kravet på en dag før trekket (VS-U96 punkt 6, OV-U144 punkt 4)', () => {
@@ -522,12 +522,12 @@ describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', 
           dager: 20,
         });
       svaretMed(false);
-      expect(hjemlene(sakenNaa(s.u())), 'forutsetning').toEqual(['33.6.2']);
+      expect(hjemlene(s.u()), 'forutsetning').toEqual(['33.6.2']);
       s.send('TE', trekket);
       s.send('TE', fristkravet);
-      expect(hjemlene(sakenNaa(s.u()))).toEqual(['33.6.2']);
+      expect(hjemlene(s.u())).toEqual(['33.6.2']);
       svaretMed(true);
-      expect(hjemlene(sakenNaa(s.u())), 'gitt opp i svaret på det nye kravet').toEqual([]);
+      expect(hjemlene(s.u()), 'gitt opp i svaret på det nye kravet').toEqual([]);
     }
   );
 });

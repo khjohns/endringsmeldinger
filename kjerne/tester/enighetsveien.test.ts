@@ -198,7 +198,7 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
       svar: paaForholdet(s, 'avslaatt'),
     });
     s.send('TE', PAABEROPELSE);
-    expect(s.u().endringsordre, 'forutsetning').toBe('ja');
+    expect(s.u().endringsordre, 'forutsetning').not.toBeNull();
     expect(handlinger(s.u(), 'TE')).not.toContain('trekke:forhold');
     s.send('TE', aksepten(s, 'forhold'));
     expect(s.u().forholdAvvist).toBe(true);

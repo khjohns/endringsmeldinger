@@ -16,7 +16,7 @@ import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';
 import { mellomlager } from './klient.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 type Data = Record<string, unknown>;
 
@@ -210,9 +210,9 @@ const meldingen = (journal: Journalrad[], kommando: Data): string | null => {
 
 describe('dokumentasjonen lagt til på nytt med valget (D-13 i BF-49, OV-U123 punkt 23, MM-U59 punkt 9)', () => {
   const varselet = (ekstra: Data = {}): Data => ({
-    type: 'varsel',
+    type: 'registrert_brev',
     ...SOM_BREV,
-    varsler: [{ hjemmel: '34.4' }],
+    innhold: [varselpunktet({ hjemmel: '34.4' })],
     sendt: '2026-10-20',
     dokumentasjon: [brevet],
     ...ekstra,

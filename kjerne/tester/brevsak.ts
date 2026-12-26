@@ -36,7 +36,6 @@ import type {
 } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 
 export type Data = Record<string, unknown>;
 
@@ -339,7 +338,6 @@ export const FRISTKRAV = {
   type: 'krav',
   spor: 'frist',
   innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-  varsel: { sendt: '2026-09-28', ...SOM_BREV, dokumentasjon: [VARSELBREVET] },
   utdypning: 'Pelingen tar fire uker lenger.',
 };
 /** V12 i brevform C og #2857: innledningen i vederlagskravet, med «eks. mva.» én gang i brevet. */

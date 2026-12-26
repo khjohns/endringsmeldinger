@@ -24,7 +24,6 @@ import {
   type Data,
 } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
@@ -125,7 +124,7 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
       dokumentasjon: [VARSELBREVET],
     });
     expect(
-      innsigelsenMotFristvarselet(sakenNaa(s.u())),
+      innsigelsenMotFristvarselet(s.u()),
       'forutsetning: kravet er det første varselet'
     ).toBeNull();
     expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
@@ -287,7 +286,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
   const lagene = (s: ReturnType<typeof sak>, vurderinger: Data, sendt: string | null = null) =>
     lagForUtkastet(
       svar('frist', s.krav('frist'), vurderinger) as Svarutkast & { spor: 'frist' },
-      sakenPaaDagen(s.u(), sendt),
+      s.u(),
       KJERNE.regler
     );
   const varselet = (s: ReturnType<typeof sak>, vurderinger: Data) =>
@@ -298,7 +297,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
     s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
     s.send('TE', FRISTKRAVET);
     const { dokument } = s.u().spor.frist.svarPaaVarsler[0]!;
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))).toEqual({ gjelder: varsel, dokument });
+    expect(innsigelsenMotFristvarselet(s.u())).toEqual({ gjelder: varsel, dokument });
   });
 
   it('svarutkastet gjentar innsigelsen som utgangspunkt: det ubesvarte spørsmålet om varselet står i første lag og rammer dagene', () => {
@@ -326,7 +325,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
     s.send('BH', svarPaaKravet(s, false));
     const brev4 = s.u().spor.frist.svar[0]!.dokument;
     s.send('TE', { ...FRISTKRAVET, utdypning: 'Fem uker.' });
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument).toBe(brev4);
+    expect(innsigelsenMotFristvarselet(s.u())?.dokument).toBe(brev4);
     expect(varselet(s, { frister: [{}] }).virkning).toBe(1);
   });
 
@@ -339,7 +338,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
       type: 'brev',
       svar: [{ ...svar('frist', krav, { varslet_i_tide: false }, {}, null), bare_varselet: true }],
     });
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument).toBe(
+    expect(innsigelsenMotFristvarselet(s.u())?.dokument).toBe(
       s.u().spor.frist.svarPaaVarsler[0]!.dokument
     );
     expect(varselet(s, { frister: [{}] }).virkning).toBe(1);
@@ -348,7 +347,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
   it('kontrollsak: uten innsigelse regnes det ubesvarte spørsmålet som uten innsigelse (S1-A, punkt 8)', () => {
     const { s } = medVarselet();
     s.send('TE', FRISTKRAVET);
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))).toBeNull();
+    expect(innsigelsenMotFristvarselet(s.u())).toBeNull();
     expect(varselet(s, { frister: [{}] }).virkning).toBe('uten_virkning');
   });
 
@@ -362,7 +361,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
       svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
     });
     s.send('TE', FRISTKRAVET);
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))).toBeNull();
+    expect(innsigelsenMotFristvarselet(s.u())).toBeNull();
   });
 });
 
@@ -394,7 +393,7 @@ describe('forespørselen etter punkt 33.6.2 fastholder innsigelsen i svaret på 
 
 describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123)', () => {
   const standpunktet = (s: ReturnType<typeof sak>) =>
-    standpunkteneTilVarslene(sakenNaa(s.u()), 'frist').find((x) => x.hjemmel === '33.4');
+    standpunkteneTilVarslene(s.u(), 'frist').find((x) => x.hjemmel === '33.4');
 
   /** Et svar på varselet, lagt til og oppgitt sendt `sendt`, som revisjon av det siste svaret når det finnes. */
   function lagtTil(s: ReturnType<typeof sak>, varsel: string, iTide: boolean, sendt: string) {
@@ -469,11 +468,7 @@ describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjerne
       { varslet_i_tide: false, godtar_justering: true },
     ];
     for (const v of valg) {
-      const lag = lagForVarselsvaret(
-        utkast(varsel, v),
-        { id: varsel, hjemmel: '33.4' },
-        sakenNaa(s.u())
-      );
+      const lag = lagForVarselsvaret(utkast(varsel, v), { id: varsel, hjemmel: '33.4' }, s.u());
       const avvist = s.avvisning('BH', paaVarselet(varsel, v));
       const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
       if (avvist === null) {
@@ -490,11 +485,7 @@ describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjerne
 
   it('kontrollsak: et tomt svar krever rettidigheten (VS-U96 punkt 32)', () => {
     const { s, varsel } = medVarselet();
-    const lag = lagForVarselsvaret(
-      utkast(varsel, {}),
-      { id: varsel, hjemmel: '33.4' },
-      sakenNaa(s.u())
-    );
+    const lag = lagForVarselsvaret(utkast(varsel, {}), { id: varsel, hjemmel: '33.4' }, s.u());
     expect(felt(lag.stilt)).toEqual(['varslet_i_tide']);
     expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
     expect(felt(lag.ugyldig)).toEqual([]);
@@ -505,7 +496,7 @@ describe('utkastflaten for svaret på varselet etter punkt 33.4 leser det kjerne
     const lag = lagForVarselsvaret(
       utkast(varsel, { varslet_i_tide: 'ja' }),
       { id: varsel, hjemmel: '33.4' },
-      sakenNaa(s.u())
+      s.u()
     );
     expect(felt(lag.ugyldig)).toEqual(['varslet_i_tide']);
     expect(felt(lag.ubesvart)).toEqual([]);

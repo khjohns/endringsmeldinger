@@ -30,7 +30,6 @@ import {
   svaretPaaKravet,
   utenUtdypning,
 } from './innsigelsessak.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
 
 interface Avvik {
   brev: string;
@@ -75,11 +74,7 @@ function sammenlign(journal: Journalrad[], telling: Telling): Avvik[] {
       const sporet = u.spor.vederlag;
       const krav = [...sporet.krav, ...sporet.kravUtenforRekken].find((k) => k.id === g.gjelder);
       const dag = dagenSendt(g, d) ?? null;
-      const gammelt = innsigelserSvaretLesesMed(
-        g,
-        krav,
-        innsigelseneFoer(sakenPaaDagen(foer, registrert ? dag : null), 'vederlag')
-      );
+      const gammelt = innsigelserSvaretLesesMed(g, krav, innsigelseneFoer(foer, 'vederlag'));
       const merknad = (staar: readonly { gjelder: string; hjemmel: string }[]) =>
         ulikeVirkninger(
           u.svar[g.id].virkninger,

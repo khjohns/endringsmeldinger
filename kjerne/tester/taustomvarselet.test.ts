@@ -19,11 +19,10 @@ import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysin
 import { stilteSpoersmaal, ubesvarteSpoersmaal, type Vederlagssvar } from '../regler/vederlag.ts';
 import { enighetenOmDagene, forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import { forseringKanVelges, senkningen } from '../utledning/visning.ts';
 import type { Standpunkt } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import { type Data, justert, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { vederlagssak, vederlagssvaret } from './taustsaerskilt.ts';
@@ -44,7 +43,11 @@ function fristsak(innsigelse: boolean) {
   const s = sak();
   s.send('TE', PAABEROPELSE);
   const varselet = utsagnet(
-    s.send('TE', { type: 'varsel', varsler: [{ hjemmel: '33.4' }], ...lagtTil('2026-09-28') })
+    s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
+      ...lagtTil('2026-09-28'),
+    })
   );
   s.send('TE', {
     type: 'krav',
@@ -73,7 +76,7 @@ function fristsvaret(s: Sak, vurderinger: Data, sendt: string | null) {
       {
         krav,
         paaberopelse: u.spor.forhold.gjeldendeKrav,
-        staar: innsigelseneFoer(sakenPaaDagen(u, sendt), 'frist'),
+        staar: innsigelseneFoer(u, 'frist'),
         lagtTil: sendt !== null,
       },
       KJERNE.regler
@@ -105,7 +108,7 @@ describe('svaret på fristen (VS-U119)', () => {
   it('et svar fra løsningen leses som før: frysingen leser ikke innsigelsen mot varselet for hele kravet', () => {
     const { s, varselet } = fristsak(true);
     const krav = s.u().spor.frist.gjeldendeKrav!;
-    const foer = innsigelseneFoer(sakenPaaDagen(s.u(), SENDT), 'frist');
+    const foer = innsigelseneFoer(s.u(), 'frist');
     expect(
       foer.map((x) => [x.hjemmel, x.gjelder]),
       'forutsetning'
@@ -252,7 +255,11 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
   function medFrister(dager: Record<number, number>, vurderinger: Data) {
     const s = sak(undefined, undefined, undefined, undefined, fristene);
     s.send('TE', PAABEROPELSE);
-    s.send('TE', { type: 'varsel', varsler: [{ hjemmel: '33.4' }], ...lagtTil('2026-09-28') });
+    s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
+      ...lagtTil('2026-09-28'),
+    });
     s.send('TE', {
       type: 'krav',
       spor: 'frist',
@@ -350,7 +357,7 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
       ...lagtTil('2026-09-30'),
     });
-    const p = sakenPaaDagen(s.u(), SENDT);
+    const p = s.u();
     expect(innsigelseneFoer(p, 'frist')).toEqual([]);
     expect(uavklarteInnsigelser(p, 'frist').map((x) => [x.hjemmel, x.gjelder])).toEqual([
       ['33.6.1', s.u().spor.frist.gjeldendeKrav!.id],
@@ -574,7 +581,7 @@ describe('svaret lagt til på vederlaget, som ikke sier noe om det særskilte va
           produktivitet_vurdering: 'delvis',
           produktivitet_godkjent_beloep: 20000,
         }) as Svarutkast & { spor: 'vederlag' },
-        sakenPaaDagen(s.u(), SENDT),
+        s.u(),
         KJERNE.regler
       ).standpunkter;
     const forutsetningene = (lagene: ReturnType<typeof utkastet>, saerskilt: boolean) =>

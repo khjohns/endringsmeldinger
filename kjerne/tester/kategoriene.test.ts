@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { tilbudteLagtTil } from '../kommandoer/handlinger.ts';
 import { KJERNE } from '../versjon.ts';
 import { dagenEtterSisteRad, PAABEROPELSE, sak, svar } from './brevsak.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import type { Part } from '../typer.ts';
 
 /** Påberopelsen (en irregulær endring, så punkt 32.2 gjelder, GR-U11) i brev 1. */
@@ -23,9 +23,9 @@ const noeklene = (s: ReturnType<typeof sak>, part: Part, sendt: string, avsender
   tilbudteLagtTil(s.u(), part, sendt, avsender, KJERNE.regler).map((h) => h.noekkel);
 
 const varselet = (sendt: string) => ({
-  type: 'varsel',
+  type: 'registrert_brev',
   ...SOM_BREV,
-  varsler: [{ hjemmel: '32.2' }],
+  innhold: [varselpunktet({ hjemmel: '32.2' })],
   sendt,
   dokumentasjon: [randomUUID()],
 });

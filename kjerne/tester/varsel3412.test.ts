@@ -18,8 +18,7 @@ import {
   tilbud,
   type Data,
 } from './brevsak.ts';
-import { SOM_BREV } from './brevet.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 const HJEMLER = ['34.1.3', '34.3.3', '34.4'] as const;
 type Hjemmel = (typeof HJEMLER)[number];
@@ -48,9 +47,9 @@ const sendVarsel = (hjemmel: Hjemmel | '34.1.2' | '33.4') => ({
   ],
 });
 const leggTilVarsel = (sendt: string, ...hjemler: (Hjemmel | '34.1.2' | '33.4')[]) => ({
-  type: 'varsel',
+  type: 'registrert_brev',
   ...SOM_BREV,
-  varsler: hjemler.map((hjemmel) => ({ hjemmel })),
+  innhold: hjemler.map((hjemmel) => ({ hjemmel })).map(varselpunktet),
   sendt,
   dokumentasjon: [randomUUID()],
 });
@@ -127,7 +126,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     (h) => {
       const s = paaberopt();
       const rad = s.send('TE', sendVarsel(h));
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(utsagn(rad)[0].id);
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(rad)[0].id);
       expect(laast(rad).join(' ')).toContain(OGSAA);
       expect(s.u().spor.vederlag.varsler['34.1.2']).toBeUndefined();
     }
@@ -152,10 +151,10 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     ])('står ikke når varselet er gitt i %s, og det varselet gjelder fortsatt', (_, foer) => {
       const s = paaberopt();
       s.send('TE', foer());
-      const gitt = varseletFoerBrevet(sakenNaa(s.u()), '34.1.2');
+      const gitt = varseletFoerBrevet(s.u(), '34.1.2');
       const rad = s.send('TE', arbeider('34.4', '34.3.3'));
       expect(medSetningen(rad)).toBe(0);
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(gitt);
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(gitt);
     });
 
     it.each([[['34.1.2', '34.4']], [['34.4', '34.1.2']]])(
@@ -165,7 +164,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
         const rad = s.send('TE', arbeider(...hjemler));
         expect(medSetningen(rad)).toBe(0);
         const uttrykkelig = utsagn(rad)[hjemler.indexOf('34.1.2')].id;
-        expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(uttrykkelig);
+        expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(uttrykkelig);
       }
     );
 
@@ -174,7 +173,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       const rad = s.send('TE', arbeider('34.4', '34.4', '34.3.3'));
       expect(medSetningen(rad)).toBe(1);
       expect(laast(rad).find((x) => x.includes(OGSAA))).toContain('Arbeid 1');
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(utsagn(rad)[0].id);
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(rad)[0].id);
     });
 
     it('kravet nevner arbeidet bare ved varselet det hører til (VS-U100)', () => {
@@ -206,7 +205,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       const s = paaberopt();
       s.send('TE', VEDERLAGSKRAV);
       const rad = s.send('TE', leggTilVarsel('2026-10-03', h));
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(utsagn(rad)[0].id);
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(rad)[0].id);
       expect(rad.data.brevtekst).toBeUndefined();
     }
   );
@@ -215,14 +214,14 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     const s = paaberopt();
     const foerste = s.send('TE', leggTilVarsel('2026-10-02', '34.4', '34.3.3'));
     s.send('TE', leggTilVarsel('2026-10-02', '34.1.3'));
-    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(utsagn(foerste)[0].id);
+    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(foerste)[0].id);
   });
 
   it('varselet med tidligst dato vinner også når det legges til sist', () => {
     const s = paaberopt();
     s.send('TE', leggTilVarsel('2026-10-02', '34.1.3'));
     const foerste = s.send('TE', leggTilVarsel('2026-10-01', '34.3.3'));
-    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(utsagn(foerste)[0].id);
+    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(foerste)[0].id);
   });
 
   it('rettingen av et kravpostvarsel endrer hvilket varsel som kommer først i nye svar (MM-U63)', () => {
@@ -230,9 +229,9 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     const varsel = s.send('TE', leggTilVarsel('2026-10-02', '34.4'));
     const gjelder = utsagn(varsel)[0].id;
     s.send('TE', VEDERLAGSKRAV);
-    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(gjelder);
+    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(gjelder);
     s.send('TE', { type: 'retting', gjelder, dato: '2026-10-05' });
-    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(s.krav('vederlag'));
+    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(s.krav('vederlag'));
     expect(rettidigheten(svarPaaKravet(s, true)).gjelder).toBe(s.krav('vederlag'));
   });
 
@@ -243,7 +242,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       s.send('TE', leggTilVarsel('2026-10-02', '34.4'));
       s.send('TE', VEDERLAGSKRAV);
       const uttrykkelig = s.send('TE', leggTilVarsel(dato, '34.1.2'));
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(utsagn(uttrykkelig)[0].id);
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(uttrykkelig)[0].id);
     }
   );
 
@@ -321,7 +320,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     expect(u.spor.vederlag.gjeldendeSvar?.standpunkter).toContainEqual(
       expect.objectContaining({ art: 'rettidighet', gjelder: krav })
     );
-    expect(varseletFoerBrevet(sakenNaa(u), '34.1.2')).toBe(utsagn(varsel)[0].id);
+    expect(varseletFoerBrevet(u, '34.1.2')).toBe(utsagn(varsel)[0].id);
   });
 
   it.each(HJEMLER)(
@@ -329,7 +328,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     (h) => {
       const s = paaberopt('endring');
       const rad = s.send('TE', sendVarsel(h));
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBeUndefined();
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBeUndefined();
       expect(laast(rad).join(' ')).not.toContain(OGSAA);
     }
   );
@@ -385,7 +384,7 @@ describe('svaret gjaldt et annet varsel etter punkt 34.1.2 (OV-U5, VS-U98, #2537
     const rad = svarPaaKravet(s, false);
     expect(rettidigheten(rad).gjelder, 'forutsetning').toBe(utsagn(varsel)[0].id);
     s.send('TE', { type: 'retting', gjelder: utsagn(varsel)[0].id, dato: '2026-10-05' });
-    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2'), 'forutsetning').toBe(s.krav('vederlag'));
+    expect(varseletFoerBrevet(s.u(), '34.1.2'), 'forutsetning').toBe(s.krav('vederlag'));
     expect(annetVarsel(s, rad)).toEqual({ standpunkter: [], etikett: false });
   });
 
@@ -398,9 +397,7 @@ describe('svaret gjaldt et annet varsel etter punkt 34.1.2 (OV-U5, VS-U98, #2537
     const lagret = (rad.data.svar as Data[]).find((d) => d.spor === 'vederlag')!;
     (lagret.beslutningsgrunnlag as Data).regelversjon = 151;
     rettidigheten(rad).gjelder = krav;
-    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2'), 'forutsetning').toBe(
-      utsagn(varsel)[0].id
-    );
+    expect(varseletFoerBrevet(s.u(), '34.1.2'), 'forutsetning').toBe(utsagn(varsel)[0].id);
     expect(annetVarsel(s, rad)).toEqual({ standpunkter: [], etikett: false });
   });
 
@@ -410,9 +407,7 @@ describe('svaret gjaldt et annet varsel etter punkt 34.1.2 (OV-U5, VS-U98, #2537
     const rad = svarPaaKravet(s, false, true);
     expect(rettidigheten(rad).gjelder, 'forutsetning').toBe(s.krav('vederlag'));
     const varsel = s.send('TE', sendVarsel('34.3.3'));
-    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2'), 'forutsetning').toBe(
-      utsagn(varsel)[0].id
-    );
+    expect(varseletFoerBrevet(s.u(), '34.1.2'), 'forutsetning').toBe(utsagn(varsel)[0].id);
     expect(annetVarsel(s, rad)).toEqual({ standpunkter: [], etikett: false });
   });
 
@@ -435,7 +430,7 @@ describe('datoen for et krav utenfor rekken (VS-U98, OV-U102, OV-U104)', () => {
       element: (krav.data.krav as Data[])[0].id,
       med: utsagn(varsel)[0].id,
     });
-    expect(varseletFoerBrevet(sakenNaa(u), '34.1.2')).toBe(utsagn(varsel)[0].id);
+    expect(varseletFoerBrevet(u, '34.1.2')).toBe(utsagn(varsel)[0].id);
   });
 
   it.each(HJEMLER)(
@@ -460,7 +455,7 @@ describe('eget varsel og varsel lagt til (VS-U99, VS-U101)', () => {
       const s = paaberopt();
       const rad = s.send('TE', sendVarsel(h));
       s.send('TE', sendVarsel('34.1.2'));
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(utsagn(rad)[0].id);
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(rad)[0].id);
     }
   );
 
@@ -487,7 +482,7 @@ describe('eget varsel og varsel lagt til (VS-U99, VS-U101)', () => {
     expect(varslene.map((v) => v.hjemmel)).toEqual([h, '34.1.2', '33.4']);
     expect(varslene.map((v) => v.dokument)).toEqual(Array(3).fill(rad.event_id));
     expect(varslene.map((v) => datoenDetBleSendt(u, v))).toEqual(Array(3).fill('2026-10-02'));
-    expect(varseletFoerBrevet(sakenNaa(u), '34.1.2')).toBe(varslene[1].id);
+    expect(varseletFoerBrevet(u, '34.1.2')).toBe(varslene[1].id);
   });
 });
 
@@ -498,14 +493,15 @@ describe('korrespondanse som kjernen ikke leser som varsel (VS-U98, VS-U103)', (
       const s = paaberopt();
       s.send('TE', {
         type: 'registrert_brev',
+        innhold: [{ avsender: 'TE', art: 'annet' }],
         ...SOM_BREV,
         beskrivelse: `Varsel etter punkt ${h} annet ledd`,
         sendt: '2026-10-02',
         dokumentasjon: [randomUUID()],
       });
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBeUndefined();
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBeUndefined();
       s.send('TE', VEDERLAGSKRAV);
-      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(s.krav('vederlag'));
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(s.krav('vederlag'));
     }
   );
 });
@@ -618,11 +614,11 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
         melding: expect.stringContaining('varselet.hovedkrav_varslet_i_tide: mangler'),
       });
       s.send('BH', nyttSvar(false));
-      expect(standpunkteneTilVarslene(sakenNaa(s.u()))).toContainEqual(
+      expect(standpunkteneTilVarslene(s.u())).toContainEqual(
         expect.objectContaining({ gjelder, hjemmel: '34.1.2', iTide: false })
       );
       s.send('BH', nyttSvar(true));
-      expect(standpunkteneTilVarslene(sakenNaa(s.u()))).toContainEqual(
+      expect(standpunkteneTilVarslene(s.u())).toContainEqual(
         expect.objectContaining({ gjelder, hjemmel: '34.1.2', iTide: true })
       );
     }
@@ -658,7 +654,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     expect(linje).toContain(
       'prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, som gjort gjeldende i et tidligere svar, subsidiært justeringen'
     );
-    expect(standpunkteneTilVarslene(sakenNaa(u))).toContainEqual(
+    expect(standpunkteneTilVarslene(u)).toContainEqual(
       expect.objectContaining({
         gjelder,
         hjemmel: '34.1.2',
@@ -677,7 +673,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     s.send('TE', eldreKrav('2026-10-01'));
     const etter = s.u();
     expect(etter.forstaatt).toBe(true);
-    expect(varseletFoerBrevet(sakenNaa(etter), '34.1.2')).toBe(s.krav('vederlag'));
+    expect(varseletFoerBrevet(etter, '34.1.2')).toBe(s.krav('vederlag'));
     expect(etter.spor.vederlag.svarPaaVarsler).toEqual([foer]);
   });
 
@@ -755,7 +751,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     expect(u.spor.vederlag.svarPaaVarsler[0].standpunkter).toContainEqual(
       expect.objectContaining({ hjemmel: '34.4', gjelder: post.id })
     );
-    expect(standpunkteneTilVarslene(sakenNaa(u))).toContainEqual(
+    expect(standpunkteneTilVarslene(u)).toContainEqual(
       expect.objectContaining({ hjemmel: '34.1.2', gjelder: krav.id, iTide: false })
     );
     expect(u.spor.vederlag.gjeldendeSvar).toBeNull();
@@ -805,7 +801,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     expect(laast(rad).join(' ')).toContain(
       'Byggherren gir opp innsigelsen i brev 3 av 4. oktober 2026 og gjør ikke gjeldende at varselet i brev 2'
     );
-    expect(standpunkteneTilVarslene(sakenNaa(s.u()))).toContainEqual(
+    expect(standpunkteneTilVarslene(s.u())).toContainEqual(
       expect.objectContaining({ hjemmel: '34.1.2', gjelder, iTide: true })
     );
     expect(s.u().spor.vederlag.svarPaaVarsler[0].dokument).toBe(foer.event_id);

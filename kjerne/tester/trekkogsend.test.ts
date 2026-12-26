@@ -11,7 +11,6 @@ import {
   innsigelserUtenKravpost,
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
@@ -47,7 +46,7 @@ import {
 
 /** Utfallet for hver kravpost i kravet, med brevet innsigelsen først sto i, eller `null`. */
 const utfallene = (s: Sak) => {
-  const uavklart = uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag');
+  const uavklart = uavklarteInnsigelser(s.u(), 'vederlag');
   return innsigelsene(s).map((staar, i) => {
     const maa = uavklart.find((x) => x.gjelder === idene(s)[i]);
     expect(staar && maa, 'ikke begge').toBeFalsy();
@@ -106,7 +105,7 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     s.send('TE', kravet(hjemmel, [{ id: post, varsel: varsler[0] }]), true);
     const foerste = gjeldende(s);
     s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
-    const dagen = sakenPaaDagen(s.u(), s.journal.at(-1)!.tidsstempel.slice(0, 10));
+    const dagen = s.u();
     const mot = (krav: string) =>
       innsigelseneFoer(dagen, 'vederlag', krav).some((i) => i.gjelder === idene(s)[0]);
     expect([mot(foerste.id), mot(gjeldende(s).id)]).toEqual([true, false]);
@@ -191,9 +190,9 @@ it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpos
   const brev = s.send('BH', svaretPaaKravet(s, ['for sent', 'for sent'])).event_id;
   s.send('TE', TREKKET);
   s.send('TE', kravet('34.3.3', [{ varsel }, { id: p1, varsel }]));
-  expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag')).toEqual([]);
+  expect(innsigelseneFoer(s.u(), 'vederlag')).toEqual([]);
   // Innsigelsen etter § 34.3.3 gjaldt P2, og byggherren har ikke svart på P1 med den oppgjørsformen.
-  expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toMatchObject(
+  expect(uavklarteInnsigelser(s.u(), 'vederlag')).toMatchObject(
     idene(s).map((gjelder) => ({
       gjelder,
       hjemmel: '34.3.3',
@@ -217,7 +216,7 @@ it('et svar om et annet varsel og en annen bestemmelse avklarer ikke innsigelsen
   s.send('BH', svaretPaaKravet(s, ['for sent']));
   s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], varsel }, p1]));
   expect(innsigelsene(s)[1]).toBe(brev);
-  expect(uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag')).toMatchObject([
+  expect(uavklarteInnsigelser(s.u(), 'vederlag')).toMatchObject([
     {
       gjelder: idene(s)[0],
       hjemmel: '34.3.3',
@@ -264,7 +263,7 @@ it('innsigelsen etter § 33.4 er gitt opp i det siste av to svar samme dag, ogs�
   const varsel = s.u().spor.frist.varsler['33.4']!.id;
   const fristkravet = utenFelt(FRISTKRAV, 'varsel');
   s.send('TE', fristkravet);
-  const staar = () => innsigelseneFoer(sakenNaa(s.u()), 'frist').map((i) => i.hjemmel);
+  const staar = () => innsigelseneFoer(s.u(), 'frist').map((i) => i.hjemmel);
   const paaVarselet = svar('frist', varsel, { varslet_i_tide: false }, {}, null);
   s.send('BH', { type: 'brev', svar: [paaVarselet] }, true);
   expect(staar(), 'forutsetning').toEqual(['33.4']);
@@ -284,7 +283,7 @@ it.each(['34.1.2', '34.1.3'] as const)(
   'innsigelsen mot varselet etter § %s som er gitt opp i svaret på et krav uten kravposter, kommer ikke tilbake når kravet trekkes og sendes på nytt (VS-U137 punkt 3)',
   (hjemmel) => {
     const s = sak();
-    const staar = () => innsigelseneFoer(sakenNaa(s.u()), 'vederlag').map((i) => i.hjemmel);
+    const staar = () => innsigelseneFoer(s.u(), 'vederlag').map((i) => i.hjemmel);
     const krav = {
       type: 'krav',
       spor: 'vederlag',
@@ -319,8 +318,7 @@ it.each(HJEMLER)(
     s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
     const [post] = idene(s);
     const rad = s.send('BH', svaretPaaKravet(s, ['for sent']));
-    const paaDagen = () =>
-      innsigelseneFoer(sakenPaaDagen(s.u(), rad.tidsstempel.slice(0, 10)), 'vederlag');
+    const paaDagen = () => innsigelseneFoer(s.u(), 'vederlag');
     const innsigelsen = [{ gjelder: post, hjemmel, dokument: rad.event_id }];
     expect(paaDagen(), 'forutsetning').toEqual(innsigelsen);
     s.send('TE', TREKKET);
@@ -435,7 +433,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       // Utfallet i VS-U137 gjelder kravet eller kravposten, så det prøves bare når et krav står.
       if (versjonen?.art !== 'krav') return;
       const krav = versjonen.id;
-      const p = sakenPaaDagen(u, dag);
+      const p = u;
       const lest = [
         ...innsigelseneFoer(p, 'vederlag', krav),
         ...uavklarteInnsigelser(p, 'vederlag', krav).map((i) => ({ ...i, maaTaStilling: true })),
@@ -721,7 +719,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
         }),
       };
       const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
-      const staar = innsigelseneFoer(sakenPaaDagen(s.u(), dag), 'vederlag', krav.id);
+      const staar = innsigelseneFoer(s.u(), 'vederlag', krav.id);
       let resultat: Data;
       try {
         resultat = regnUtSvar(
@@ -837,7 +835,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
 });
 
 describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost', (hjemmel) => {
-  const utenKravpost = (s: Sak) => innsigelserUtenKravpost(sakenNaa(s.u()));
+  const utenKravpost = (s: Sak) => innsigelserUtenKravpost(s.u());
 
   it('vises med spørsmålet når kravposten viser til et annet varsel i en ny versjon (IM-42, IM-59)', () => {
     const { s, varsler } = medVarsler(hjemmel, 2);

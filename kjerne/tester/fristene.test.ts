@@ -6,7 +6,6 @@
 import { describe, expect, it } from 'vitest';
 import { fristeneIKravetStrider } from '../spor/frist/kommando.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { PAABEROPELSE, sak } from './brevsak.ts';
 
 /** Kravet med fristen «7 Sluttfristen», som ikke er registrert, og raden den står i. */
@@ -35,7 +34,7 @@ const nyVersjon = (rad: string, navn: string) => ({
 describe('fristen som står to ganger i kravet (KA-U79, #2763 4b)', () => {
   it('#2763 4b: fristen fra forrige versjon får nytt navn, og en ny frist får det gamle: avvisningen gjelder den nye, på plass 1', () => {
     const { s, rad } = medSluttfristen();
-    expect(fristeneIKravetStrider(nyVersjon(rad, 'Sluttfristen'), sakenNaa(s.u()))).toEqual({
+    expect(fristeneIKravetStrider(nyVersjon(rad, 'Sluttfristen'), s.u())).toEqual({
       avvisning: {
         regel: 'FRISTENE',
         melding: 'Kravversjonen har fristen 7 Sluttfristen to ganger.',
@@ -47,14 +46,14 @@ describe('fristen som står to ganger i kravet (KA-U79, #2763 4b)', () => {
 
   it('kontrollsak: med et tredje navn i den nye fristen strider fristene ikke', () => {
     const { s, rad } = medSluttfristen();
-    expect(fristeneIKravetStrider(nyVersjon(rad, 'Milepælen'), sakenNaa(s.u()))).toBeNull();
+    expect(fristeneIKravetStrider(nyVersjon(rad, 'Milepælen'), s.u())).toBeNull();
   });
 
   it('en frist fra forrige versjon som mangler uten trekk, gir ingen frist som står to ganger (KA-U76)', () => {
     const { s } = medSluttfristen();
     const strid = fristeneIKravetStrider(
       { innhold: { frister: [{ nummer: '8', navn: 'Delfristen', dager: 5 }] } },
-      sakenNaa(s.u())
+      s.u()
     );
     expect(strid?.toGanger).toBeNull();
     expect(strid?.avvisning.regel).toBe('FRISTENE');

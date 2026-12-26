@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { KJERNE } from '../versjon.ts';
 import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud, type Data } from './brevsak.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 const GRAVING = 'Graving ved kum 4';
 const FJERNVARME = 'Omlegging av fjernvarmerøret';
@@ -25,9 +25,9 @@ const IKKE_VARSLET =
 
 const sendVarsler = (...varsler: Data[]) => ({ type: 'send_varsel', varsler });
 const registrer = (...varsler: Data[]) => ({
-  type: 'varsel',
+  type: 'registrert_brev',
   ...SOM_BREV,
-  varsler,
+  innhold: varsler.map(varselpunktet),
   sendt: '2026-09-28',
   dokumentasjon: [randomUUID()],
 });

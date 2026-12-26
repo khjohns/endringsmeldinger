@@ -29,7 +29,7 @@ import {
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import {
   AVGJORT,
   BEGRUNNELSE,
@@ -1649,9 +1649,9 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     utdypning: 'Pelingen tar fire uker lenger.',
   };
   const varseldato = () => ({
-    type: 'varsel',
+    type: 'registrert_brev',
     ...SOM_BREV,
-    varsler: [{ hjemmel: '33.4' }],
+    innhold: [varselpunktet({ hjemmel: '33.4' })],
     sendt: '2026-09-28',
     dokumentasjon: [randomUUID()],
   });
@@ -1695,9 +1695,9 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
     expect(
       s.avvist('TE', {
-        type: 'varsel',
+        type: 'registrert_brev',
         ...SOM_BREV,
-        varsler: [{ hjemmel: '34.1.3' }],
+        innhold: [varselpunktet({ hjemmel: '34.1.3' })],
         sendt: '2026-09-28',
         dokumentasjon: [randomUUID()],
       })
@@ -1784,6 +1784,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     const s = utenFrist();
     s.send('TE', {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'annet' }],
       sendt: '2026-09-30',
       ...SOM_BREV,
       beskrivelse: 'Referat fra byggemøte',

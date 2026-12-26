@@ -16,7 +16,7 @@ import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';
 import { mellomlager } from './klient.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import { FRISTKRAV, PAABEROPELSE, sak, VARSELBREVET } from './brevsak.ts';
 
 type Data = Record<string, unknown>;
@@ -34,9 +34,9 @@ const dokumentasjon = (ekstra: Data = {}): Data => ({
 });
 /** Totalentreprenøren legger brevet til som varselet etter punkt 34.4, med virkning. */
 const varselet = (ekstra: Data = {}): Data => ({
-  type: 'varsel',
+  type: 'registrert_brev',
   ...SOM_BREV,
-  varsler: [{ hjemmel: '34.4' }],
+  innhold: [varselpunktet({ hjemmel: '34.4' })],
   sendt: '2026-10-19',
   dokumentasjon: [brevet],
   ...ekstra,
@@ -444,9 +444,9 @@ describe('henvisningen i varselet i kravskjemaet (OV-U131, #2609)', () => {
   it('står varselet etter punkt 33.4 alt i saken, avvises henvisningen i kravet; kontrollsak: bare datoen godtas', () => {
     const { s, bh } = saken();
     s.send('TE', {
-      type: 'varsel',
+      type: 'registrert_brev',
       ...SOM_BREV,
-      varsler: [{ hjemmel: '33.4' }],
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       ...dokumentet({ dokumentasjon: [VARSELBREVET] }),
     });
     const kravet = (varsel: Data): Data => ({

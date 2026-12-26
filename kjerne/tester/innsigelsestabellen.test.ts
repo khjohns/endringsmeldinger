@@ -11,7 +11,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { dagenTil, forloep, IKKE, med } from './innsigelsesforloep.ts';
 import {
   gjeldende,
@@ -444,7 +443,7 @@ describe.each(HJEMLER)(
           lagtTil(utenUtdypning(svaretPaaKravet(s, ['for sent'], foerste, dag)), dag),
           true
         );
-        const p = () => sakenNaa(s.u());
+        const p = () => s.u();
         expect(
           uavklarteInnsigelser(p(), 'vederlag').map((i) => i.gjelder),
           'forutsetning'
@@ -489,7 +488,7 @@ it('innsigelsen i svaret bare på varselet i kravet står i lesningen av saken p
   const [post] = idene(f.s);
   const dokument = f.svarPaaVarselet({ P1: 'for sent' });
   const dag = dagenTil(f.s);
-  const paaDagen = () => innsigelseneFoer(sakenPaaDagen(f.s.u(), dag), 'vederlag');
+  const paaDagen = () => innsigelseneFoer(f.s.u(), 'vederlag');
   const innsigelsen = [{ gjelder: post, hjemmel: '34.4', dokument }];
   expect(paaDagen(), 'forutsetning').toEqual(innsigelsen);
   f.trekk();

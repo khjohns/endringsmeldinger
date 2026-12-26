@@ -8,11 +8,10 @@ import { describe, expect, it } from 'vitest';
 import { forhaandsvis, forhaandsvistBrev, vurder, vurderTrinnvis } from '../kommandoer/skriving.ts';
 import { formfeil } from '../kommandoer/kommando.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import { KLAR_OVER, PAABEROPELSE, laast, sak, vedlagt, type Data } from './brevsak.ts';
 import { mellomlager } from './klient.ts';
 
@@ -196,7 +195,7 @@ describe('varslene for kravpostene og punkt 34.1.2 i samme krav', () => {
     const s = paaberopt();
     const { kravet, varslene } = send(s, krav(undefined, [{ ...REGNING, ...gittI(dokument()) }]));
     const [varselet] = varslene[0]!.data.utsagn as { id: string }[];
-    expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(varselet!.id);
+    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(varselet!.id);
     expect(teksten(kravet)).toMatch(
       /varslet i totalentreprenørens brev av 28\. september 2026 .*34\.1\.2/
     );
@@ -333,7 +332,7 @@ describe('kravet avvises, og ingen rad skrives (D-9 i BF-51)', () => {
       melding: expect.stringContaining('Velg varselet for kravpost nr. 2 for det brevet'),
     });
     expect(s.avvist('TE', nytt(gittI(dokument()))), 'kontrollsak').toBeNull();
-    s.send('TE', { type: 'varsel', ...d, varsler: [{ hjemmel: '34.4' }] });
+    s.send('TE', { type: 'registrert_brev', ...d, innhold: [varselpunktet({ hjemmel: '34.4' })] });
     expect(s.avvist('TE', nytt(gittI(s.u().spor.vederlag.kravpostvarsler[0]!.id)))).toBeNull();
   });
 

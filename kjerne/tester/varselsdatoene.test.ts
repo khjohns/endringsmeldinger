@@ -5,9 +5,8 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import { type Data, KLAR_OVER, PAABEROPELSE, sak, tilbud } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -20,9 +19,9 @@ function paaberopt() {
 }
 const leggTilVarsel = (s: Sak, hjemmel: '34.4' | '34.1.2', sendt: string) => {
   const rad = s.send('TE', {
-    type: 'varsel',
+    type: 'registrert_brev',
     ...SOM_BREV,
-    varsler: [{ hjemmel }],
+    innhold: [varselpunktet({ hjemmel })],
     sendt,
     dokumentasjon: [randomUUID()],
   });
@@ -42,7 +41,7 @@ describe('datoen totalentreprenøren ble klar over forholdet', () => {
 
   it('er den siste opplysningen, med brevet den står i (MM-U59 punkt 10)', () => {
     const { u, korrigeringen } = korrigert();
-    expect(datoeneVedVarselet(sakenNaa(u), '34.1.2').klarOver).toMatchObject({
+    expect(datoeneVedVarselet(u, '34.1.2').klarOver).toMatchObject({
       dato: '2026-09-20',
       dokument: korrigeringen.event_id,
     });
@@ -50,7 +49,7 @@ describe('datoen totalentreprenøren ble klar over forholdet', () => {
 
   it('er for et brev lagt til den siste opplysningen sendt til og med dagen (OV-U98, G-10 i BF-52)', () => {
     const { u, paaberopelsen, korrigeringen } = korrigert();
-    const paa = (dag: string) => datoeneVedVarselet(sakenPaaDagen(u, dag), '34.1.2').klarOver;
+    const paa = (dag: string) => datoeneVedVarselet(u, '34.1.2').klarOver;
     expect(paa('2026-10-02')).toMatchObject({
       dato: '2026-09-25',
       dokument: paaberopelsen.event_id,
@@ -65,7 +64,7 @@ describe('datoen totalentreprenøren ble klar over forholdet', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const datoene = (felt?: 'paalegg_mottatt') =>
-      datoeneVedVarselet(sakenNaa(s.u()), '32.2', s.krav('forhold'), felt);
+      datoeneVedVarselet(s.u(), '32.2', s.krav('forhold'), felt);
     expect(datoene().klarOver).toBeNull();
     expect(datoene('paalegg_mottatt').klarOver?.dato).toBe('2026-09-25');
   });
@@ -78,7 +77,7 @@ describe('varselet og kravet', () => {
     leggTilVarsel(s, '34.1.2', '2026-10-02');
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
-    const datoene = datoeneVedVarselet(sakenNaa(s.u()), '34.1.2', krav.id);
+    const datoene = datoeneVedVarselet(s.u(), '34.1.2', krav.id);
     expect(datoene.varselet).toEqual({
       ...varsel,
       dato: '2026-10-01',
@@ -98,8 +97,7 @@ describe('varselet og kravet', () => {
     const { s } = paaberopt();
     const varsel = leggTilVarsel(s, '34.4', '2026-10-01');
     const rettingen = s.send('TE', { type: 'retting', gjelder: varsel.id, dato: '2026-10-02' });
-    const paa = (dag: string | null) =>
-      datoeneVedVarselet(sakenPaaDagen(s.u(), dag), '34.1.2').varselet;
+    const paa = (dag: string | null) => datoeneVedVarselet(s.u(), '34.1.2').varselet;
     const rettet = { ...varsel, dato: '2026-10-02', oppgitt: true, rettetI: rettingen.event_id };
     expect(paa(null)).toEqual(rettet);
     expect(paa('2026-10-04')).toEqual(rettet);
@@ -115,14 +113,14 @@ describe('varselet og kravet', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
-    const varselet = () => datoeneVedVarselet(sakenNaa(s.u()), '34.1.2').varselet;
+    const varselet = () => datoeneVedVarselet(s.u(), '34.1.2').varselet;
     expect(varselet()).toBeNull();
     const varsel = leggTilVarsel(s, '34.1.2', '2026-10-02');
     expect(varselet()?.id).toBe(varsel.id);
   });
 
   it('kontrollsak: uten varsel og krav er begge tomme', () => {
-    const datoene = datoeneVedVarselet(sakenNaa(paaberopt().s.u()), '34.1.2');
+    const datoene = datoeneVedVarselet(paaberopt().s.u(), '34.1.2');
     expect(datoene).toMatchObject({ varselet: null, kravet: null });
   });
 });

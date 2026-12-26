@@ -28,7 +28,7 @@ import { fasteBeloepIKravet, fasteBeloepISvaret } from '../spor/vederlag/format.
 import { SPOR, type Journalrad, type Part, type Spor } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { medKravpostIder, medP1IkkeAkseptert, mellomlager, P1 } from './klient.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 class Sak {
   private klokke = Date.UTC(2026, 9, 1, 8, 0, 0);
@@ -132,9 +132,9 @@ const fristkrav: Steg = (sak) =>
 const krav: Steg = (sak) => [paaberopelse, vederlagskrav, fristkrav].forEach((s) => s(sak));
 const varselIFristen: Steg = (sak) =>
   sak.send('TE', {
-    type: 'varsel',
+    type: 'registrert_brev',
     ...SOM_BREV,
-    varsler: [{ hjemmel: '33.4' }],
+    innhold: [varselpunktet({ hjemmel: '33.4' })],
     sendt: '2026-10-01',
     dokumentasjon: [randomUUID()],
   });
@@ -376,9 +376,9 @@ function vistEtter(...steg: Steg[]) {
 
 const varselIVederlaget: Steg = (sak) =>
   sak.send('TE', {
-    type: 'varsel',
+    type: 'registrert_brev',
     ...SOM_BREV,
-    varsler: [{ hjemmel: '34.1.2' }],
+    innhold: [varselpunktet({ hjemmel: '34.1.2' })],
     sendt: '2026-10-01',
     dokumentasjon: [randomUUID()],
   });
@@ -388,7 +388,7 @@ const dokumentasjonIVederlaget: Steg = (sak) =>
   sak.send('TE', {
     type: 'registrert_brev',
     ...SOM_BREV,
-    spor: ['vederlag'],
+    innhold: [{ avsender: 'TE', art: 'annet', spor: 'vederlag' }],
     sendt: '2026-10-01',
     beskrivelse: 'Referat fra byggemøte',
     dokumentasjon: [randomUUID()],

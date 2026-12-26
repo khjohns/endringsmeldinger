@@ -22,7 +22,7 @@ import {
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { harIkkeVurdertBrev, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import {
   type Data,
   FRIST_FULLT,
@@ -129,9 +129,9 @@ describe('et «i tide» fra appen sperrer ikke en senere påberopelse (MM-U34 pu
     });
     brev(s, 'frist', iTide);
     s.send('TE', {
-      type: 'varsel',
+      type: 'registrert_brev',
       ...SOM_BREV,
-      varsler: [{ hjemmel: '33.4' }],
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-09-28',
       dokumentasjon: [randomUUID()],
     });
@@ -575,7 +575,7 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       const u = s.u();
       expect(u.frafalt).toBe(false);
       expect(u.forholdAvklart).toBe(true);
-      expect(u.endringsordre).toBe('ja');
+      expect(u.endringsordre).not.toBeNull();
       expect(enighetensVirkning(u, 'vederlag')).toBe('virksom');
     });
 
@@ -1766,7 +1766,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     const s = sakMedKrav();
     brev(s, 'forhold', godkjentForhold);
     expect(s.u().spor.forhold.enighet, 'forutsetning: enighet ved sammenfall').not.toBeNull();
-    expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
+    expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').not.toBeNull();
     expect(
       s.avvist('TE', {
         ...PAABEROPELSE,
@@ -1790,7 +1790,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
       s.u().spor.forhold.gjeldendeSvar,
       'forutsetning: ingen svar på den nye versjonen'
     ).toBeNull();
-    expect(s.u().endringsordre).toBe('ja');
+    expect(s.u().endringsordre).not.toBeNull();
     expect(s.avvist('TE', trekk)).toBe('FORHOLD_ER_ENDRINGSORDRE');
   });
 
@@ -1832,7 +1832,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
   it('byggherren kan revidere en godkjenning av forholdet som er en endringsordre, og saken er forstått (EO-U12, MM-U34 punkt 11)', () => {
     const s = sakMedKrav();
     brev(s, 'forhold', godkjentForhold);
-    expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
+    expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').not.toBeNull();
     const ny = revisjon(s, 'forhold', godkjentForhold);
     expect(s.avvist('BH', ny)).toBeNull();
     s.send('BH', ny);
@@ -1863,7 +1863,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
   const medEndringsordre = () => {
     const s = sakMedKrav();
     const godkjenningen = brev(s, 'forhold', godkjentForhold);
-    expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
+    expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').not.toBeNull();
     // Varselet i tide står ikke (VS-U108).
     return { s, godkjenningen, tekst: laast(godkjenningen)[0] };
   };
@@ -1885,7 +1885,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
       s.send('BH', revisjon(s, 'forhold', v));
       const u = s.u();
       expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(u.endringsordre).toBe('ja');
+      expect(u.endringsordre).not.toBeNull();
       expect(s.avvist('TE', trekk)).toBe('FORHOLD_ER_ENDRINGSORDRE');
     }
   );
@@ -1899,7 +1899,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
     expect(u.forholdAvvist).toBe(true);
     expect(kanInngaaIEo(u)).toBe(false);
-    expect(u.endringsordre).toBe('ja');
+    expect(u.endringsordre).not.toBeNull();
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
     expect(laast(lagret)[0]).toBe(tekst);
   });
@@ -1914,7 +1914,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
     expect(u.forholdAvvist).toBe(false);
-    expect(u.endringsordre).toBe('ja');
+    expect(u.endringsordre).not.toBeNull();
     expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
     expect(laast(lagret)[0]).toBe(tekst);

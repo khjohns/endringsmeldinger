@@ -14,7 +14,6 @@ import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { begrunnelsenKanAvvisesSomSvar, foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -151,7 +150,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         krav: krav!,
         paaberopelse: s.u().spor.forhold.gjeldendeKrav,
         foresporsel: foresporselForFristsvar(s.u()),
-        staar: innsigelseneFoer(sakenPaaDagen(s.u(), sendt), 'frist'),
+        staar: innsigelseneFoer(s.u(), 'frist'),
         lagtTil: sendt !== null,
       };
       const utregning = regnUtSvar('frist', v, kontekst, KJERNE.regler) as unknown as Data;
@@ -172,7 +171,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       return { s, dag };
     };
     const innsigelsene = (s: ReturnType<typeof sak>) =>
-      innsigelseneFoer(sakenNaa(s.u()), 'frist').map((x) => x.hjemmel);
+      innsigelseneFoer(s.u(), 'frist').map((x) => x.hjemmel);
     const dagene = (s: ReturnType<typeof sak>) =>
       s.u().spor.frist.gjeldendeSvar!.utregning as unknown;
 
@@ -202,7 +201,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       expect(innsigelsene(s), 'forutsetning').toEqual(['33.6.2']);
       const utkast = lagForUtkastet(
         svar('frist', s.krav('frist'), medFristen(vurderingen)) as Svarutkast & { spor: 'frist' },
-        sakenPaaDagen(s.u(), dag),
+        s.u(),
         KJERNE.regler
       );
       expect(utkast.standpunkter.find((x) => x.art === 'dager')?.forutsetninger).toEqual([

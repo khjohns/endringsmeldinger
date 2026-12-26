@@ -34,7 +34,6 @@ import {
   tilbud,
   utenFelt,
 } from './brevsak.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 
 /** Brevet som én tekst med vanlige mellomrom, så ordlyden kan leses i forventningene. */
 const brevet = (rad: Journalrad) => laast(rad).join('\n\n').replaceAll('\u00a0', ' ');
@@ -1358,7 +1357,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       const betegnelse = new Map(
         kravposterI(u.spor.vederlag.gjeldendeKrav!).map((p) => [p.id, p.betegnelse])
       );
-      return standpunkteneTilVarslene(sakenNaa(u)).map((x) => ({
+      return standpunkteneTilVarslene(u).map((x) => ({
         post: betegnelse.get(x.gjelder),
         hjemmel: x.hjemmel,
         iTide: x.iTide,
@@ -1448,7 +1447,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       svarene: Record<string, Data>,
       sendt: string
     ) => {
-      const staar = standpunkteneTilVarslene(sakenPaaDagen(s.u(), sendt)).filter((x) => !x.iTide);
+      const staar = standpunkteneTilVarslene(s.u()).filter((x) => !x.iTide);
       const ny = (svaret(s, svarene, staar).svar as Data[])[0]!;
       return {
         type: 'revisjon',
@@ -1494,7 +1493,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       );
       const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
       s.send('TE', krav([{ ...justert, justert: false, id: p2 }]));
-      expect(standpunkteneTilVarslene(sakenNaa(s.u()))).toEqual([]);
+      expect(standpunkteneTilVarslene(s.u())).toEqual([]);
       s.send('BH', svaret(s, { P2: { aksepterer: true } }));
       expect(gjeldende(s).utregning.resultat).toBe('godkjent');
       expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);

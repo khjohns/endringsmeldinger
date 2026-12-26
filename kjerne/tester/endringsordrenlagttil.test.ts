@@ -94,7 +94,7 @@ describe('byggherrens endringsordre lagt til som svar på forholdet (D-11 i BF-4
     const dokumentasjon = s.send('TE', {
       type: 'registrert_brev',
       ...SOM_BREV,
-      spor: ['forhold'],
+      innhold: [{ avsender: 'TE', art: 'annet', spor: 'forhold' }],
       sendt: dagenEtterSisteRad(s),
       beskrivelse: 'Totalentreprenørens brev om endringen',
       dokumentasjon: [randomUUID()],

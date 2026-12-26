@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 import { lagForSvaretBarePaaVarslene } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import { PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
 
 const REGNINGSARBEID = {
@@ -44,10 +43,7 @@ const utkastet = (krav: string, kravposter: Data[]) => ({
 });
 
 const laget = (s: ReturnType<typeof sak>, krav: string, kravposter: Data[]) =>
-  lagForSvaretBarePaaVarslene(
-    utkastet(krav, kravposter) as unknown as Svarutkast,
-    sakenPaaDagen(s.u(), null)
-  )!;
+  lagForSvaretBarePaaVarslene(utkastet(krav, kravposter) as unknown as Svarutkast, s.u())!;
 
 describe('spørsmålene i svaret bare på varslene i vederlagskravet, lest av kjernen (#2840)', () => {
   it('for posten etter punkt 34.3.3 er varselet valgfritt og justeringen påkrevd, og svaret med bare justeringen godtas (VS-U57)', () => {

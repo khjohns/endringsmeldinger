@@ -38,7 +38,7 @@ import { bygg } from './baner.ts';
 import { avvikFraFormatet } from './formatprove.ts';
 import { innholdssummen, mellomlager, type Handling } from './klient.ts';
 import { Forutsetning, les, type Kjoering } from './kjoerer.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 type Data = Record<string, unknown>;
 
@@ -142,8 +142,8 @@ describe('formen på kravet', () => {
   // OV-U4: det registrerte varselet har brevet som vedlegg, så uten vedlegg avvises formen.
   it('avviser et registrert varsel uten vedlegg, med tom ID eller med samme vedlegg to ganger', () => {
     const varsel = {
-      type: 'varsel',
-      varsler: [{ hjemmel: '33.4' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-09-02',
       ...SOM_BREV,
     };
@@ -171,8 +171,8 @@ describe('formen på kravet', () => {
   // OV-U79: typene etter kapittel D i kontraktsgrunnlaget, og sendemåten bare for et brev.
   it('OV-U79: møtereferat og notat er typer, og bare et brev har sendemåten, også i varselet i fristkravet', () => {
     const varsel = {
-      type: 'varsel',
-      varsler: [{ hjemmel: '33.4' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-09-02',
       beskrivelse: 'Varsel om fristforlengelse',
       dokumentasjon: ['vedlegg-1'],
@@ -217,8 +217,8 @@ describe('formen på kravet', () => {
 
   it('OV-U79: korrespondanse lagt til må ha beskrivelsen, og et brev sendemåten (arbeidsvalget 2 A i #807)', () => {
     const varsel = {
-      type: 'varsel',
-      varsler: [{ hjemmel: '33.4' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
       sendt: '2026-09-02',
       dokumentasjon: ['vedlegg-1'],
     };
@@ -675,7 +675,7 @@ describe('rader fra en annen skriver som strider mot en enighet, og «ingen krav
     const k = await bygg(bane, godkjentForhold);
     const journal = await bane.journal();
     const u = utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER);
-    expect(u.endringsordre).toBe('ja');
+    expect(u.endringsordre).not.toBeNull();
     expect(forstaatt([...journal, fraTE(journal, [aksept(k, 'S-g1')])])).toBe(false);
   });
 
@@ -869,7 +869,7 @@ describe('opplysningen om § 31.3 i registrert korrespondanse', () => {
 
   it('korrespondanse som bare er mottatt, er også registrert, og godkjenningen i den er dokumentasjon uten virkning (OV-U4)', async () => {
     const k = await bygg(minnebane(), ['krav_irreg', registrert({})]);
-    expect((await k.utledning()).endringsordre).toBe('ja');
+    expect((await k.utledning()).endringsordre).not.toBeNull();
     const bane = minnebane();
     const r = await bygg(bane, ['krav_irreg']);
     const journal = await bane.journal();
@@ -885,7 +885,7 @@ describe('opplysningen om § 31.3 i registrert korrespondanse', () => {
     // OV-U4: det registrerte svaret er ikke gjeldende svar og gir intet uavklart utfall.
     expect(u.spor.forhold.gjeldendeSvar).toBeNull();
     expect(u.spor.forhold.enighet).toBeNull();
-    expect(u.endringsordre).toBe('nei');
+    expect(u.endringsordre).toBeNull();
   });
 });
 

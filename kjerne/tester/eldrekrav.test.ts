@@ -25,7 +25,6 @@ import type { Journalrad, Krav } from '../typer.ts';
 import { laast } from './brevsak.ts';
 import { standpunkteneTilVarslene, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 
 interface LagtTil {
@@ -367,7 +366,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     expect(u ?? null, 'brevet er lagt til').not.toBeNull();
     const brevet = u!.spor.vederlag.kravUtenforRekken[0]!.dokument;
     const p1 = kravposterI(u!.spor.vederlag.gjeldendeKrav!)[0]!.id;
-    expect(varseleneIEldreKrav(sakenNaa(u!))).toEqual([
+    expect(varseleneIEldreKrav(u!)).toEqual([
       { gjelder: p1, hjemmel: '34.4', dokument: brevet, sendt: '2026-09-21' },
     ]);
     expect(journal.some((r) => r.event_id === brevet)).toBe(true);
@@ -463,7 +462,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     const krav = u?.spor.vederlag.gjeldendeKrav;
     const p1 = krav && kravposterI(krav).find((p) => p.betegnelse === 'P1');
     expect(p1, 'det gjeldende kravet har P1').toBeDefined();
-    return u && krav && p1 ? varseletForKravposten(sakenNaa(u), krav, p1.id) : undefined;
+    return u && krav && p1 ? varseletForKravposten(u, krav, p1.id) : undefined;
   };
 
   /** Byggherrens svar på det gjeldende kravet, som gjør gjeldende innsigelsen mot varselet for P1. */
@@ -578,9 +577,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
   /** Innsigelsene etter § 34.4 som står. Saken må finnes, altså brevet være lagt til. */
   const forSent = (u: Utledning | null) => {
     expect(u, 'brevet er lagt til').not.toBeNull();
-    return u
-      ? standpunkteneTilVarslene(sakenNaa(u)).filter((x) => x.hjemmel === '34.4' && !x.iTide)
-      : [];
+    return u ? standpunkteneTilVarslene(u).filter((x) => x.hjemmel === '34.4' && !x.iTide) : [];
   };
 
   it('innsigelsen i et svar før brevet ble lagt til, må byggherren ta stilling til når det eldre kravet blir varselet (VS-U137 punkt 5 og 6)', async () => {
@@ -591,7 +588,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     );
     expect(u?.begrensninger).toEqual([]);
     expect(forSent(u)).toEqual([]);
-    expect(uavklarteInnsigelser(sakenNaa(u!), 'vederlag')).toHaveLength(1);
+    expect(uavklarteInnsigelser(u!, 'vederlag')).toHaveLength(1);
     // Svaret står med virkningen det hadde, slik saken var da brevet ble lagt til.
     const lagtTil = kravetIRaden(utfall, u).dokument;
     const raden = journal.findIndex((r) => r.event_id === lagtTil);
@@ -637,10 +634,10 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       ]
     );
     expect(u?.begrensninger).toEqual([]);
-    expect(standpunkteneTilVarslene(sakenNaa(u!))).toEqual([]);
-    expect(uavklarteInnsigelser(sakenNaa(u!), 'vederlag')).toEqual([]);
+    expect(standpunkteneTilVarslene(u!)).toEqual([]);
+    expect(uavklarteInnsigelser(u!, 'vederlag')).toEqual([]);
     expect(
-      varseleneIEldreKrav(sakenNaa(u!)),
+      varseleneIEldreKrav(u!),
       'brevet er varselet for regningsarbeidet i den første versjonen (OV-U120 vilkår 3)'
     ).toEqual([expect.objectContaining({ hjemmel: '34.4', sendt: '2026-09-21' })]);
   });

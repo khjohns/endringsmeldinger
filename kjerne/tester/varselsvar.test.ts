@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
 import { lagForVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { blankettrammeI } from '../format/leser.ts';
@@ -995,7 +994,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     const lag = lagForVarselsvaret(
       utkast('vederlag', varsel, {}),
       { id: varsel, hjemmel: '34.3.3' },
-      sakenNaa(s.u())
+      s.u()
     );
     expect(felt(lag.stilt)).toEqual(['varslet_i_tide', 'godtar_justering']);
     expect(felt(lag.ubesvart)).toEqual(['godtar_justering']);
@@ -1003,7 +1002,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     // Kontrollsak: med justeringen besvart godtas svaret, også uten standpunktet til varselet.
     const besvart = utkast('vederlag', varsel, { godtar_justering: true });
     expect(
-      felt(lagForVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, sakenNaa(s.u())).ubesvart)
+      felt(lagForVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, s.u()).ubesvart)
     ).toEqual([]);
     expect(s.avvisning('BH', brev(varsel, { godtar_justering: true }))).toBeNull();
   });
@@ -1019,7 +1018,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     const lag = lagForVarselsvaret(
       utkast('vederlag', varsel, {}),
       { id: varsel, hjemmel: '34.1.2' },
-      sakenNaa(s.u())
+      s.u()
     );
     expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
     expect(felt(lag.ugyldig)).toEqual([]);
@@ -1036,7 +1035,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     const lag = lagForVarselsvaret(
       utkast('vederlag', varsel, { godtar_justering: true }),
       { id: varsel, hjemmel: '34.1.2' },
-      sakenNaa(s.u())
+      s.u()
     );
     expect(felt(lag.ubesvart)).toEqual(['varslet_i_tide']);
     expect(felt(lag.ugyldig)).toEqual(['godtar_justering']);
@@ -1053,7 +1052,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     const lag = lagForVarselsvaret(
       utkast('vederlag', varsel, { varslet_i_tide: 'ja' }),
       { id: varsel, hjemmel: '34.1.2' },
-      sakenNaa(s.u())
+      s.u()
     );
     expect(felt(lag.ugyldig)).toEqual(['varslet_i_tide']);
     expect(felt(lag.ubesvart), 'fastholder dagens skille, KE-16 i #2867').toEqual([]);
@@ -1091,11 +1090,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     ];
     for (const { s, varsel, hjemmel, spor } of saker) {
       for (const v of valg) {
-        const lag = lagForVarselsvaret(
-          utkast(spor, varsel, v),
-          { id: varsel, hjemmel },
-          sakenNaa(s.u())
-        );
+        const lag = lagForVarselsvaret(utkast(spor, varsel, v), { id: varsel, hjemmel }, s.u());
         const avvist = s.avvisning('BH', brev(varsel, v));
         const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
         expect(lag.utenInnsigelse, `${hjemmel} ${JSON.stringify(v)} VS-U110`).toBe(
