@@ -15,11 +15,11 @@ import { BREVFELTENE, type ForhaandsvistBrev } from '../kjerne/kommandoer/komman
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../kjerne/kommandoer/skriving.ts';
-import { SPOR, type Journalrad, type Spor, type Vedlegg } from '../kjerne/typer.ts';
+import type { Journalrad, Spor, Vedlegg } from '../kjerne/typer.ts';
 import { UgyldigBeloep } from '../kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
 import { beggeDelene, varsleneI } from '../kjerne/utledning/bortfallet.ts';
-import type { Sporutledning, Utledning } from '../kjerne/utledning/typer.ts';
+import type { Utledning } from '../kjerne/utledning/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import { lesJournal } from './lager.ts';
 import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjon.ts';
@@ -191,25 +191,19 @@ interface Kravendring {
   hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
 }
 
-const kravene = (s: Sporutledning) => [...s.krav, ...s.kravUtenforRekken];
-
 /**
- * Sporene der totalentreprenøren har endret en dato for et krav eller et varsel etter `saksversjon`. Hele
- * sporet regnes med, for kravet kan bygge på et varsel det ikke viser til, også et som er falt bort.
+ * Hva totalentreprenøren har endret i et kort brev etter `saksversjon`, uten en ny versjon av kravet, i hvert
+ * spor. Svaret som venter, er skrevet til datoen og varselet som sto da (GFK-U49, VS-U146 punkt 11).
  */
-const sporMedEndretDato = (u: Utledning, saksversjon: number): Set<Spor> =>
-  new Set(
+const endretIKortBrev = (u: Utledning, saksversjon: number): Map<Spor, 'endret' | 'ny_dato'> =>
+  new Map(
     u.journal
       .flatMap((h) => (h.art === 'dokument' && h.versjon > saksversjon ? h.dokument.utsagn : []))
-      .flatMap((x): Spor[] => {
-        if (x.art === 'korrigering') return ['forhold'];
-        if (x.art === 'kunnskapsdato') return ['vederlag'];
-        if (x.art !== 'retting') return [];
-        return SPOR.filter((spor) =>
-          beggeDelene(u, spor)
-            .flatMap((s) => [...kravene(s), ...varsleneI(s)])
-            .some((e) => e.id === x.gjelder)
-        );
+      .flatMap((x): [Spor, 'endret' | 'ny_dato'][] => {
+        if (x.art === 'korrigering' || x.art === 'retting_av_varseldato')
+          return [['forhold', 'ny_dato']];
+        if (x.art === 'bytte_av_varsel') return [['forhold', 'endret']];
+        return x.art === 'kunnskapsdato' ? [['vederlag', 'ny_dato']] : [];
       })
   );
 
@@ -221,7 +215,7 @@ function kravendringen(
   { brev, saksversjon }: Pick<LagretPakke, 'brev' | 'saksversjon'>,
   u: Utledning
 ): Kravendring | null {
-  const nyDato = sporMedEndretDato(u, saksversjon);
+  const endret = endretIKortBrev(u, saksversjon);
   for (const { spor, gjelder } of svarene(brev.kommando)) {
     const sporet = u.spor[spor];
     const varsel = beggeDelene(u, spor)
@@ -233,9 +227,10 @@ function kravendringen(
       const trukket = bortfall.art === 'trekk' && bortfall.spor === spor;
       return { spor, varsel, hva: trukket ? 'trukket' : 'falt_bort' };
     }
-    if (nyDato.has(spor)) return { spor, varsel, hva: 'ny_dato' };
+    const hva = endret.get(spor);
+    if (hva) return { spor, varsel, hva };
     if (sporet.gjeldendeKrav?.id === gjelder) continue;
-    if (!varsel || kravene(sporet).some((k) => k.id === gjelder))
+    if (!varsel || sporet.krav.some((k) => k.id === gjelder))
       return { spor, varsel, hva: 'endret' };
   }
   return null;
@@ -317,7 +312,7 @@ function lagSvaret(
     avh
   );
   if (!utfall.skriv) return { avvist: regelavvisning(utfall.avvisning) };
-  if (utfall.neste || !maaGodkjennes(utfall.rad))
+  if (!maaGodkjennes(utfall.rad))
     return { avvist: ugyldig('Bare byggherrens svar går gjennom godkjenningen.') };
   return { rad: utfall.rad };
 }
