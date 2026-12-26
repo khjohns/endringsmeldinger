@@ -93,10 +93,11 @@ theorem svaret_etter_et_varsel (K : Kjerne) (b : Brev) (om vs g) (hi : b.innhold
     svaretKanSendes fasit K s u = true → svaretKanSendes fasit (virkning fasit K b) s u = true := by
   have e1 : (virkning fasit K b).spor.hent s = K.spor.hent s := by rw [virkning_spor]; simp [Spor.etter, hi, hs, fallerBort, Spor.etterTe]
   have e2 : (virkning fasit K b).forhold = K.forhold := by simp [virkning, hi, Forhold.etterTe]
-  have e3 : ∀ n, K.harSpurt n = true → (virkning fasit K b).harSpurt n = true := by
-    intro n hn
+  have e3 : ∀ st, K.kanViseTil st = true → (virkning fasit K b).kanViseTil st = true := by
+    intro st hn
+    cases st with | dokument _ => rfl | brev n => ?_
     obtain ⟨f, hf, e⟩ := List.any_eq_true.1 hn
-    simp only [Kjerne.harSpurt, virkning, hi, forespoerslene, List.any_map]
+    simp only [Kjerne.kanViseTil, Kjerne.harSpurt, virkning, hi, forespoerslene, List.any_map]
     refine List.any_eq_true.2 ⟨f, List.mem_append.2 (.inl hf), ?_⟩
     simp only [Function.comp, Forespoersel.etterTe]
     split <;> exact e
@@ -263,7 +264,7 @@ structure FireTall where
   d : Nat
 
 /-- Svaret med innsigelsen etter 33.4 når `i` er sann, etter 33.6.2 om forespørslene `fs`, og etter 33.6.1 når `j` er sann. -/
-def fristsvaret (k : Krav) (i : Bool) (fs : List Nat) (j : Bool) (f : Navn → FireTall) : Utfylling where
+def fristsvaret (k : Krav) (i : Bool) (fs : List Sted) (j : Bool) (f : Navn → FireTall) : Utfylling where
   forSent := i
   svaretForSent := fs
   poster := k.map fun p => {
@@ -271,10 +272,10 @@ def fristsvaret (k : Krav) (i : Bool) (fs : List Nat) (j : Bool) (f : Navn → F
     svaretForSent := if fs.isEmpty then .ingenting else .godkjenner (f p.navn).b
     resten := .dager (if j then some (f p.navn).c else none) (f p.navn).d }
 
-/-- **BH kan alltid gjøre innsigelsene mot fristen, hver for seg og sammen, med de tallene de vil,** når ingen er høyere enn det neste eller kravet (67 B, 71 B og 76 D). Det gjelder uansett hvilke varsler TE har
-sendt og vist til. For 33.6.2 må BH ha bedt om dagene i et brev, i saken eller i en annen sak. -/
-theorem fristen_kan_alltid_besvares (h : List Hendelse) (k : Krav) (hk : ((kjoer fasit h ar).kjerne.spor.hent .frist).krav = some k) (i j : Bool) (fs : List Nat)
-    (hfs : ulike id fs = true) (hsp : ∀ n ∈ fs, (kjoer fasit h ar).kjerne.harSpurt n = true) (f : Navn → FireTall)
+/-- **BH kan alltid gjøre innsigelsene mot fristen, hver for seg og sammen, med de tallene de vil,** når ingen er høyere enn det neste eller kravet (67 B, 76 D og 83 A). Det gjelder uansett hvilke varsler TE har
+sendt og vist til. For 33.6.2 viser de til et brev de har spurt i, i saken eller i en annen sak, eller til et dokument. -/
+theorem fristen_kan_alltid_besvares (h : List Hendelse) (k : Krav) (hk : ((kjoer fasit h ar).kjerne.spor.hent .frist).krav = some k) (i j : Bool) (fs : List Sted)
+    (hfs : ulike id fs = true) (hsp : ∀ n ∈ fs, (kjoer fasit h ar).kjerne.kanViseTil n = true) (f : Navn → FireTall)
     (hf : ∀ p ∈ k, (f p.navn).a ≤ (f p.navn).b ∧ (f p.navn).b ≤ (f p.navn).c ∧ (f p.navn).c ≤ (f p.navn).d ∧ (f p.navn).d ≤ p.oppgjoer.tall) :
     svaretKanSendes fasit (kjoer fasit h ar).kjerne .frist (fristsvaret k i fs j f) = true := by
   have hd := fristen_er_dager ar h k hk
@@ -309,14 +310,14 @@ theorem fristen_kan_alltid_besvares (h : List Hendelse) (k : Krav) (hk : ((kjoer
   have hne := (kravet_er_tall ar h .frist k hk).1
   simp only [svaretKanSendes, hk', Option.any_some, e, Bool.true_and, decide_true, Bool.or_true, Bool.true_or, Bool.and_true]
   obtain ⟨p, k, rfl⟩ := List.exists_cons_of_ne_nil hne
-  have e6 : (fs.isEmpty || (ulike id fs && (!fasit.forespoerselenMaaVaereSendt || fs.all (kjoer fasit h ar).kjerne.harSpurt))) = true := by
+  have e6 : (fs.isEmpty || (ulike id fs && (!fasit.forespoerselenMaaVaereSendt || fs.all (kjoer fasit h ar).kjerne.kanViseTil))) = true := by
     simp only [hfs, Bool.true_and, Bool.or_eq_true, List.all_eq_true]; exact .inr (.inr hsp)
   simp only [fristsvaret, e6, Bool.true_and]
   cases i <;> cases hn : fs.isEmpty <;> simp [hn]
 
-/-- Har BH ikke bedt om dagene i et brev, kan de ikke gjøre innsigelsen etter 33.6.2 (71 B og VS-U156). -/
-theorem innsigelsen_krever_en_forespoersel (K : Kjerne) (s : Slag) (u : Utfylling) (n : Nat) (hn : n ∈ u.svaretForSent) (h : svaretKanSendes fasit K s u = true) :
-    s = .frist ∧ K.harSpurt n = true := by
+/-- Innsigelsen etter 33.6.2 viser til en forespørsel: et brev BH har spurt i, eller et dokument (76 D punkt 5 og 83 A). -/
+theorem innsigelsen_krever_en_forespoersel (K : Kjerne) (s : Slag) (u : Utfylling) (n : Sted) (hn : n ∈ u.svaretForSent) (h : svaretKanSendes fasit K s u = true) :
+    s = .frist ∧ K.kanViseTil n = true := by
   simp only [svaretKanSendes, Bool.and_eq_true, Bool.or_eq_true, List.isEmpty_iff, List.all_eq_true, decide_eq_true_eq] at h
   rcases h.1.1.2 with h | h
   · simp [h] at hn
@@ -349,7 +350,9 @@ theorem forespoerselen_varer (h : List Hendelse) (sak : Sak) (f : Forespoersel) 
   refine etter_brevene (P := fun K => ∃ f' ∈ K.forespoersler, f.varer f') ?_ (fun K o hx => hx) h sak ⟨f, hf, rfl, rfl, rfl, [], by simp⟩
   rintro K b ⟨f', hm, v⟩ -
   cases hi : b.innhold with
-  | bh t om vs g => exact ⟨f', by simp only [virkning, hi]; exact List.mem_append.2 (.inl hm), v⟩
+  | bh t om vs g =>
+    refine ⟨_, by simp only [virkning, hi]; exact List.mem_append.2 (.inl (List.mem_append.2 (.inl (List.mem_map_of_mem _ hm)))), ?_⟩
+    exact ⟨v.sted, v.spurt, v.foer, v.etter⟩
   | te o om vs g =>
     have w := varer_etterTe f' g (kravetI om.frist) (b.nr, b.dato)
     refine ⟨_, by simp only [virkning, hi, forespoerslene]; exact List.mem_map.2 ⟨f', List.mem_append.2 (.inl hm), rfl⟩, w.sted.trans v.sted, w.spurt.trans v.spurt, w.foer.trans v.foer, ?_⟩

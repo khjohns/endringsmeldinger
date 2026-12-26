@@ -27,7 +27,7 @@ def jOppgjoer : Oppgjoer → String
   | .ikkeSagt => jTekst "ikkeSagt"
 def jInnsigelse : Innsigelse → String
   | .forSent p mot => jObj ([("forSent", kort p)] ++ if p = .p34_1_3 ∨ p = .p34_3_3 then [("mot", jVarsler mot)] else [])
-  | .svaretForSent fs => jObj [("forSent", jTekst "p33_6_2"), ("forespoersler", jListe (fs.map toString))]
+  | .svaretForSent fs => jObj [("forSent", jTekst "p33_6_2"), ("forespoersler", jListe (fs.map jSted))]
   | .ikkeHindret => jTekst "ikkeHindret"
   | .annenForm => jTekst "annenForm"
   | .ingenJustering => jTekst "ingenJustering"
@@ -62,7 +62,7 @@ def jRest : Rest → List (String × String)
       ("godkjenner", toString e)]
   | .form m m' g h => [("mot34_1_3", jValg jVarsler m), ("mot34_3_3", jValg jVarsler m'), ("godkjenner", jOppgjoer (formen g)), ("hvisKravetsForm", jValg kort h)]
 /-- Det BH har fylt ut. `ledd` er leddene det gir, når kravet står. -/
-def jUtfylling (s : Slag) (k : Option Krav) (u : Utfylling) : String := jObj [("forSent", toString u.forSent), ("svaretForSent", jListe (u.svaretForSent.map toString)),
+def jUtfylling (s : Slag) (k : Option Krav) (u : Utfylling) : String := jObj [("forSent", toString u.forSent), ("svaretForSent", jListe (u.svaretForSent.map jSted)),
   ("ikkeHindret", toString u.ikkeHindret), ("poster", jListe (u.poster.map fun x => jObj ([("hvisForSent", jSagt x.forSent),
     ("hvisSvaretForSent", jSagt x.svaretForSent)] ++ jRest x.resten ++ [("berOmTilbud", toString x.berOmTilbud), ("merknad344", jValg jVarsler x.merknad)]))),
   ("ledd", jValg (fun k => jSvar (leddene fasit s u k)) k)]
@@ -82,7 +82,7 @@ def jHendelse (K : Kjerne) : H → String
   | .dokument b => jObj [("dokument", jObj (jBrev K b))]
   | .ordre o => jObj [("ordre", jObj [("paaPapir", toString o.paaPapir), ("fristen", jDager o.dager)])]
 /-- Det løsningen viser om hver forespørsel: når BH spurte, og brevene fra TE etterpå (76 D punkt 4 og 5). -/
-def jForespoersel (K : Kjerne) (f : Forespoersel) : String := jObj [("sted", jSted f.sted), ("spurt", jValg toString (f.spurt <|> K.datoen f.sted)),
+def jForespoersel (K : Kjerne) (f : Forespoersel) : String := jObj [("sted", jSted f.sted), ("spurt", jValg toString (f.spurt <|> K.datoen f.sted)), ("datoFraBh", jValg toString f.datoFraBh),
   ("krevdFoer", toString f.krevdFoer), ("annenSak", toString f.annenSak), ("etter", jListe (f.etter.map fun x =>
     jObj [("nr", toString x.nr), ("dato", toString x.dato), ("dager", jDager x.dager), ("svarer", toString x.svarer)]))]
 /-- Varslene kravet som står, viser til, med datoen (76 D punkt 2 og 77 D). -/

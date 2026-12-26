@@ -114,7 +114,7 @@ def funn12 : List H := [te 1 1 paab none none [.p33_4], te 2 5 none none none []
 
 -- Innsigelsene etter 33.4 og 33.6.2 gjelder bare frist A (5 dager), og ikke frist B (6 dager). TE får 0 og 6.
 def fristB (b : Sagt) : List H := godtatt [te 1 1 paab none none [.p33_4], spoer 2 10, te 3 15 none none (krev [(1, 5), (2, 6)]),
-  bh 4 28 godkj none (some { forSent := true, svaretForSent := [2], poster := [{ resten := .dager none 5 }, { forSent := b, svaretForSent := b, resten := .dager none 6 }] })] 5 29
+  bh 4 28 godkj none (some { forSent := true, svaretForSent := [.brev 2], poster := [{ resten := .dager none 5 }, { forSent := b, svaretForSent := b, resten := .dager none 6 }] })] 5 29
 #guard decide (faar (fristB .gjelderIkke) = navngitt [(1, 0), (2, 6)]) && decide (faar (fristB .ingenting) = navngitt [(1, 0), (2, 0)])
 -- OV-U115 punkt 25: Godkjenner BH betongen helt, er det likevel ikke enighet om den før TE godtar svaret, for innsigelsen mot armeringen står i det samme svaret.
 def bareArmeringen : List H := [toArbeider, bh 2 7 godkj (some { forSent := true, poster := [{ kr 120000 with forSent := .gjelderIkke }, kr 80000] })]
@@ -178,9 +178,15 @@ def merknadPaaFastSum : List H := [te 1 1 paab (krev [(1, 300)]), bh 2 5 godkj (
 def alleInnsigelsene : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 (forSent322 .frafalt) (some { forSent := true, poster := [{ forSent := .godkjenner 50, resten := .beloep (some ([], 100)) (some ([], 200)) 300, merknad := some [] }] })]
 #guard avvist alleInnsigelsene = [] && (ved alleInnsigelsene).svar.map (·.map (·.svar)) =
   some [.hvis (.forSent .p34_1_2) (.sum 50) (.hvis (.forSent .p34_1_3) (.sum 100) (.hvis (.forSent .p34_3_3) (.sum 200) (.alltid (.sum 300))))]
--- 71 B og VS-U156: BH ba om dagene i en e-post 10.3, og TE viser til den. Innsigelsen etter 33.6.2 gjelder bare en forespørsel i et brev.
-def spurtIEpost : List H := [te 1 1 paab none none [.p33_4], te 2 15 none none (krev [(1, 6)]) [] [.dokument 7] [(7, 10)], bh 3 20 godkj none (frist none [7] none none 6)]
-#guard avvist spurtIEpost = [2]
+-- 33.6.2: BH ba om dagene i en e-post 10.3. TE krever dager 15.3 og viser ikke til den. BH viser til e-posten og mener at svaret kom for sent. Partene avgjør om e-posten er nok (VS-U156).
+def spurtIEpost (datoer : List (Nat × Dato) := [(7, 10)]) : List H := [te 1 1 paab none none [.p33_4], te 2 15 none none (krev [(1, 6)]),
+  (bh 3 20 godkj none (some { svaretForSent := [.dokument 7], poster := [{ resten := .dager none 6 }] })).med datoer, te 4 21 none none godta]
+#guard avvist spurtIEpost = [] && decide (faar spurtIEpost = navngitt [(1, 0)]) && (kjoer fasit spurtIEpost).kjerne.forespoersler = [{ sted := .dokument 7, datoFraBh := some 10 }]
+-- Datoen må være med, og den er ikke senere enn brevet.
+#guard avvist (spurtIEpost []) = [2, 3] && avvist (spurtIEpost [(7, 21)]) = [2, 3] && avvist (spurtIEpost [(7, 10), (8, 10)]) = [2, 3]
+-- Viser TE til e-posten i kravet, med en annen dato, står begge datoene. Datoen fra BH endrer ikke den TE oppga.
+def toDatoer : List H := [te 1 1 paab none none [.p33_4], te 2 15 none none (krev [(1, 6)]) [] [.dokument 7] [(7, 12)], (bh 3 20 godkj none (some { svaretForSent := [.dokument 7], poster := [{ resten := .dager none 6 }] })).med [(7, 10)]]
+#guard avvist toDatoer = [] && (kjoer fasit toDatoer).kjerne.datoen (.dokument 7) = some 12 && (kjoer fasit toDatoer).kjerne.forespoersler.map (·.datoFraBh) = [some 10]
 
 /-- Forløpene som skrives ut. Hvert har én eller flere saker, og det en sak vet om de forrige, følger med til den neste. -/
 def forloepene : List (String × List (List H)) := [
@@ -190,7 +196,7 @@ def forloepene : List (String × List (List H)) := [
   ("funn-3-tapt", [funn3 none]), ("funn-3-ord", [funn3 (some 1)]), ("funn-4", [funn4, funn4ny]), ("funn-5-trukket", [funn5 .trekker, funn5ny]), ("funn-5-godtatt", [funn5 .godtarAvslaget, funn5ny]),
   ("funn-6", [funn6]), ("funn-6-dokument", [funn6dok]), ("funn-7", [funn7]), ("funn-8", [funn8]), ("funn-9-a", [funn9 1]), ("funn-9-b", [funn9 2]), ("funn-10-a", [funn10a]), ("funn-10-b", [funn10b]), ("80-a-innsigelse", [funn10c]), 
   ("82-b-godtatt", [frafallGodtatt]), ("82-b-frafall-etterpaa", [frafallEtterpaa]), ("82-b-endringsordre-etterpaa", [ordreEtterpaa]), ("82-b-innsigelsen-etter-frafallet", [innsigelsenEtterFrafallet]), ("82-b-ny-versjon", [frafallNyVersjon]), ("82-b-myndighet", [frafallMyndighet]),
-  ("83-a-34-1-3", [ikkeSaerskilt]), ("83-a-34-1-2", [ikkeEndring]), ("83-a-34-1-2-varselet", [varselVedEndring]), ("83-a-32-2", [sviktEllerEndring]), ("83-a-34-3-3", [justeringIkkeKrevd]), ("83-a-34-3-3-fast-sum", [fastSumUtenVarsel]), ("83-a-34-4-fast-sum", [merknadPaaFastSum]), ("83-a-alle", [alleInnsigelsene]), ("83-a-33-6-2-e-post", [spurtIEpost]),
+  ("83-a-34-1-3", [ikkeSaerskilt]), ("83-a-34-1-2", [ikkeEndring]), ("83-a-34-1-2-varselet", [varselVedEndring]), ("83-a-32-2", [sviktEllerEndring]), ("83-a-34-3-3", [justeringIkkeKrevd]), ("83-a-34-3-3-fast-sum", [fastSumUtenVarsel]), ("83-a-34-4-fast-sum", [merknadPaaFastSum]), ("83-a-alle", [alleInnsigelsene]), ("83-a-33-6-2-e-post", [spurtIEpost]), ("83-a-33-6-2-uten-dato", [spurtIEpost []]), ("83-a-33-6-2-to-datoer", [toDatoer]),
   ("funn-12", [funn12]), ("78-c-avslag-og-to-kravposter", [samlet ++ [bh 5 11 none (kroner [120000, 80000])]]), ("78-c-frister", [fristB .gjelderIkke]), ("79-a", [glemt ++ [kortBrev 3 35 3]]),
   ("krav-i-en-annen-sak", [koe1, koe2]), ("rs-31", [rs31 (some .justerteEnhetspriser)]), ("rs-31-uten-svar", [rs31 none]), ("rs-31-tilbud", [rs31 (some .justerteEnhetspriser) true ++ [te 3 5 none godta]]),
   ("fast-sum-regning-ord", [fastSum (.medOrd 1)]), ("fast-sum-regning-uten-ord", [fastSum .ingenting]),

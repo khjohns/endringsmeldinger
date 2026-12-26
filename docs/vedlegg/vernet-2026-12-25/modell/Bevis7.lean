@@ -13,8 +13,8 @@ inductive Varselinnsigelse
   | etter32_2
   /-- 33.4 for fristen og 34.1.2 for vederlaget -/
   | etterHovedvarselet (s : Slag)
-  /-- forespørselen BH sendte i brev `nr` -/
-  | etter33_6_2 (nr : Nat)
+  /-- forespørselen i et brev fra BH, eller i et dokument med datoen `d` som BH oppgir -/
+  | etter33_6_2 (st : Sted) (d : Dato)
   | etter33_6_1 (n : Navn)
   | etter34_1_3 (n : Navn) (mot : List Varsel)
   | etter34_3_3 (n : Navn) (mot : List Varsel)
@@ -24,7 +24,7 @@ inductive Varselinnsigelse
 def Varselinnsigelse.slag : Varselinnsigelse → Option Slag
   | .etter32_2 => none
   | .etterHovedvarselet s => some s
-  | .etter33_6_2 _ | .etter33_6_1 _ => some .frist
+  | .etter33_6_2 .. | .etter33_6_1 _ => some .frist
   | .etter34_1_3 .. | .etter34_3_3 .. | .etter34_4 .. => some .vederlag
 
 /-- Svaret på forholdet med innsigelsen etter 32.2. -/
@@ -39,7 +39,7 @@ def iPosten (n : Navn) (g : Kravpost → Utfylt → Utfylt) (p : Kravpost) (x : 
 def Utfylling.med (k : Krav) (u : Utfylling) : Varselinnsigelse → Utfylling
   | .etter32_2 => u
   | .etterHovedvarselet _ => { u with forSent := true }
-  | .etter33_6_2 nr => u.medSvaretForSent nr
+  | .etter33_6_2 st _ => u.medSvaretForSent st
   | .etter33_6_1 n => u.endre k (iPosten n fun _ => Utfylt.med33_6_1)
   | .etter34_1_3 n mot => u.endre k (iPosten n fun _ => Utfylt.med34_1_3 mot)
   | .etter34_3_3 n mot => u.endre k (iPosten n (Utfylt.med34_3_3 mot))
@@ -52,10 +52,16 @@ def svareneMed (K : Kjerne) (i : Varselinnsigelse) (om : Begge (Option Utfylling
   .lag fun s => if i.slag = some s then (om.hent s).map fun u => u.med (K.kravet s) i else om.hent s
 def forholdetMed (i : Varselinnsigelse) (t : Option (Tilfeller Standpunkt)) : Option (Tilfeller Standpunkt) := if i.slag = none then t.map medInnsigelsen else t
 
-/-- Det innsigelsen må handle om: Varslene er blant dem kravposten viser til, og BH har bedt om dagene i brev `nr` (71 B). -/
-def Varselinnsigelse.finnes (K : Kjerne) : Varselinnsigelse → Prop
+/-- Datoene BH oppgir i brevet med innsigelsen. Viser de til et dokument for første gang i brevet, oppgir de datoen for det. -/
+def datoeneMed (i : Varselinnsigelse) (om : Begge (Option Utfylling)) (datoer : List (Nat × Dato)) : List (Nat × Dato) := match i, om.frist with
+  | .etter33_6_2 (.dokument n) d, some u => if .dokument n ∈ u.svaretForSent then datoer else (n, d) :: datoer
+  | _, _ => datoer
+
+/-- Det innsigelsen må handle om: Varslene er blant dem kravposten viser til, og forespørselen står i et brev der BH har spurt, eller i et dokument som ikke er senere enn dagen `idag`. -/
+def Varselinnsigelse.finnes (K : Kjerne) (idag : Dato) : Varselinnsigelse → Prop
   | .etter32_2 | .etterHovedvarselet _ | .etter33_6_1 _ => True
-  | .etter33_6_2 nr => K.harSpurt nr = true
+  | .etter33_6_2 (.brev nr) _ => K.harSpurt nr = true
+  | .etter33_6_2 (.dokument _) d => d ≤ idag
   | .etter34_1_3 n mot => ∀ p ∈ K.kravet .vederlag, p.navn = n → p.har .p34_1_3 mot = true
   | .etter34_3_3 n mot => ∀ p ∈ K.kravet .vederlag, p.navn = n → p.har .p34_3_3 mot = true
   | .etter34_4 n mot => ∀ p ∈ K.kravet .vederlag, p.navn = n → p.har .p34_4 mot = true
@@ -77,7 +83,7 @@ def harMot (q : Punkt) (mot : List Varsel) (x : Utfylt) : Prop := ∃ m, x.mot q
 def Utfylling.har (k : Krav) (u : Utfylling) : Varselinnsigelse → Prop
   | .etter32_2 => True
   | .etterHovedvarselet _ => u.forSent = true
-  | .etter33_6_2 nr => nr ∈ u.svaretForSent
+  | .etter33_6_2 st _ => st ∈ u.svaretForSent
   | .etter33_6_1 n => ∀ y ∈ List.zip k u.poster, y.1.navn = n → harMot .p33_6_1 [] y.2
   | .etter34_1_3 n mot => ∀ y ∈ List.zip k u.poster, y.1.navn = n → harMot .p34_1_3 mot y.2
   | .etter34_3_3 n mot => ∀ y ∈ List.zip k u.poster, y.1.navn = n → harMot .p34_3_3 mot y.2
@@ -205,8 +211,8 @@ theorem med34_4_staar (ny : Prop) (x : Utfylt) (mot : List Varsel) : x.staar ny 
 /-! ## Den generelle regelen -/
 
 /-- **Den generelle regelen for svaret på et krav:** Kan svaret sendes, kan det også sendes med innsigelsen. Innsigelsen er med, og alt BH valgte, står. -/
-theorem svaret_med_innsigelsen (h : List Hendelse) (s : Slag) (u : Utfylling) (i : Varselinnsigelse) (hs : i.slag = some s) (hu : svaretKanSendes fasit (kjoer fasit h ar).kjerne s u = true)
-    (hi : i.finnes (kjoer fasit h ar).kjerne) :
+theorem svaret_med_innsigelsen (h : List Hendelse) (idag : Dato) (s : Slag) (u : Utfylling) (i : Varselinnsigelse) (hs : i.slag = some s) (hu : svaretKanSendes fasit (kjoer fasit h ar).kjerne s u = true)
+    (hi : i.finnes (kjoer fasit h ar).kjerne idag) :
     let K := (kjoer fasit h ar).kjerne
     svaretKanSendes fasit K s (u.med (K.kravet s) i) = true ∧ (u.med (K.kravet s) i).har (K.kravet s) i ∧ u.staar (u.med (K.kravet s) i) := by
   intro K
@@ -215,11 +221,11 @@ theorem svaret_med_innsigelsen (h : List Hendelse) (s : Slag) (u : Utfylling) (i
   have e : K.kravet s = k := by simp [Kjerne.kravet, K, hk]
   have ved : s = .vederlag → u.svaretForSent = [] ∧ u.ikkeHindret = false := by
     rintro rfl; exact ⟨by simpa using g.svaret, by simpa using g.hindret⟩
-  cases i <;> simp only [Varselinnsigelse.slag, Option.some.injEq, reduceCtorEq] at hs <;> subst hs <;> rw [e] <;> simp only [Varselinnsigelse.finnes, Utfylling.med, Utfylling.har] at hi ⊢
+  cases i <;> simp only [Varselinnsigelse.slag, Option.some.injEq, reduceCtorEq] at hs <;> subst hs <;> rw [e] <;> simp only [Utfylling.med, Utfylling.har]
   case etterHovedvarselet =>
     exact ⟨varselet_kan_alltid_angripes ar h _ u hu, trivial, fun _ => rfl, fun _ h => h, rfl, parvis_self (Utfylt.staar_self _) _⟩
-  case etter33_6_2 nr =>
-    have := svaret_kan_alltid_angripes ar h u nr hu hi
+  case etter33_6_2 st d =>
+    have := svaret_kan_alltid_angripes ar h u st hu (by cases st with | dokument _ => rfl | brev _ => exact hi)
     refine ⟨this.2, this.1, ?_⟩
     unfold Utfylling.medSvaretForSent
     split
@@ -249,6 +255,7 @@ theorem svaret_med_innsigelsen (h : List Hendelse) (s : Slag) (u : Utfylling) (i
     obtain ⟨b, e, he⟩ := this.1
     exact ⟨[], by simp [Utfylt.mot, he], by simp⟩
   case etter34_1_3 n mot =>
+    have hi : ∀ p ∈ K.kravet .vederlag, p.navn = n → p.har .p34_1_3 mot = true := hi
     rw [e] at hi
     refine i_posten hk hu n _ .p34_1_3 mot (fun p hp hn x hx => ?_) fun _ _ => ⟨rfl, rfl⟩
     refine ⟨saerskilt_varsel_kan_alltid_angripes u p x mot hx (ved rfl).1 (ved rfl).2 (hi p hp hn), ?_, med34_1_3_staar _ x mot⟩
@@ -257,6 +264,7 @@ theorem svaret_med_innsigelsen (h : List Hendelse) (s : Slag) (u : Utfylling) (i
     | beloep b c e => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_1_3, hr]; rfl, mot_ogMot _ _⟩
     | form m m' g h => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_1_3, hr]; rfl, mot_ogMot _ _⟩
   case etter34_3_3 n mot =>
+    have hi : ∀ p ∈ K.kravet .vederlag, p.navn = n → p.har .p34_3_3 mot = true := hi
     rw [e] at hi
     refine i_posten hk hu n _ .p34_3_3 mot (fun p hp hn x hx => ?_) fun _ _ => ⟨rfl, rfl⟩
     refine ⟨justeringsvarselet_kan_alltid_angripes u p x mot hx (ved rfl).1 (ved rfl).2 (hi p hp hn), ?_, med34_3_3_staar _ x mot hx⟩
@@ -265,6 +273,7 @@ theorem svaret_med_innsigelsen (h : List Hendelse) (s : Slag) (u : Utfylling) (i
     | beloep b c e => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_3_3, hr]; rfl, mot_ogMot _ _⟩
     | form m m' g h => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_3_3, hr]; rfl, mot_ogMot _ _⟩
   case etter34_4 n mot =>
+    have hi : ∀ p ∈ K.kravet .vederlag, p.navn = n → p.har .p34_4 mot = true := hi
     rw [e] at hi
     refine i_posten hk hu n _ .p34_4 mot (fun p hp hn x hx => ?_) fun _ _ => ⟨rfl, rfl⟩
     exact ⟨merknaden_kan_alltid_legges_til u p x mot hx (hi p hp hn), ⟨_, by simp [Utfylt.mot, Utfylt.med34_4]; rfl, mot_ogMot _ _⟩, med34_4_staar _ x mot⟩
@@ -282,12 +291,72 @@ theorem varselet_etter_32_2_kan_angripes (K : Kjerne) (t : Tilfeller Standpunkt)
       refine ⟨h, ?_, rfl, fun _ h => h⟩
       split at h <;> simp_all [medInnsigelsen, Tilfeller.innsigelser]
 
+theorem har_datoer_iff {om : Begge (Option Utfylling)} {b : Brev} : datoeneFraBhKanStemme fasit om b = true ↔
+    ulike (·.1) b.datoer = true ∧ (∀ x ∈ b.datoer, .dokument x.1 ∈ spurtIDokument om ∧ x.2 ≤ b.dato) ∧ ∀ s ∈ spurtIDokument om, ∃ x ∈ b.datoer, .dokument x.1 = s := by
+  simp [datoeneFraBhKanStemme, fasit, and_assoc]
+
+/-- Datoene stemmer også når innsigelsen er lagt til. -/
+theorem datoene_med (K : Kjerne) (i : Varselinnsigelse) (om : Begge (Option Utfylling)) (b : Brev) {t vs g} (h : datoeneFraBhKanStemme fasit om b = true) (hi : i.finnes K b.dato) :
+    datoeneFraBhKanStemme fasit (svareneMed K i om) { b with innhold := .bh t (svareneMed K i om) vs g, datoer := datoeneMed i om b.datoer } = true := by
+  obtain ⟨h1, h2, h3⟩ := har_datoer_iff.1 h
+  have same : (∀ x, x ∈ spurtIDokument (svareneMed K i om) ↔ x ∈ spurtIDokument om) → datoeneMed i om b.datoer = b.datoer →
+      datoeneFraBhKanStemme fasit (svareneMed K i om) { b with innhold := .bh t (svareneMed K i om) vs g, datoer := datoeneMed i om b.datoer } = true := by
+    intro e1 e2
+    rw [har_datoer_iff]; simp only [e1, e2]; exact ⟨h1, h2, h3⟩
+  cases hf : om.frist with
+  | none =>
+    refine same (fun x => ?_) (by unfold datoeneMed; simp [hf])
+    simp only [spurtIDokument, svareneMed, Begge.lag, Begge.hent, hf]; split <;> simp
+  | some u =>
+    have spurt : ∀ x, x ∈ spurtIDokument om ↔ x ∈ u.svaretForSent ∧ x.erDokument = true := by intro x; simp [spurtIDokument, hf]
+    -- Alle andre innsigelser lar forespørslene stå.
+    have andre : (∀ k, (u.med k i).svaretForSent = u.svaretForSent) → datoeneMed i om b.datoer = b.datoer → _ := fun e1 e2 => same (fun x => by
+      simp only [spurtIDokument, svareneMed, Begge.lag, Begge.hent, hf]; split <;> simp [e1]) e2
+    cases i with
+    | etter33_6_2 st d =>
+      have med : ∀ x, x ∈ spurtIDokument (svareneMed K (.etter33_6_2 st d) om) ↔ (x = st ∨ x ∈ u.svaretForSent) ∧ x.erDokument = true := by
+        intro x
+        simp only [spurtIDokument, svareneMed, Begge.lag, Begge.hent, hf, Varselinnsigelse.slag, if_true, Option.map_some', Option.getD_some, List.mem_filter, Utfylling.med, Utfylling.medSvaretForSent]
+        split
+        · rename_i hm; exact and_congr_left fun _ => ⟨.inr, fun h => h.elim (fun e => e ▸ hm) id⟩
+        split
+        · rename_i he; simp [List.isEmpty_iff.1 he]
+        · simp
+      cases st with
+      | brev n =>
+        refine same (fun x => ?_) (by simp [datoeneMed])
+        rw [med, spurt]
+        constructor
+        · rintro ⟨rfl | h, hd⟩
+          · simp [Sted.erDokument] at hd
+          · exact ⟨h, hd⟩
+        · exact fun ⟨h, hd⟩ => ⟨.inr h, hd⟩
+      | dokument n =>
+        by_cases hm : .dokument n ∈ u.svaretForSent
+        · refine same (fun x => ?_) (by simp [datoeneMed, hf, hm])
+          rw [med, spurt]
+          exact and_congr_left fun _ => ⟨fun h => h.elim (fun e => e ▸ hm) id, .inr⟩
+        · rw [har_datoer_iff]
+          have e : datoeneMed (.etter33_6_2 (.dokument n) d) om b.datoer = (n, d) :: b.datoer := by simp [datoeneMed, hf, hm]
+          simp only [e, med]
+          refine ⟨?_, fun x hx => ?_, fun s hs => ?_⟩
+          · simp only [ulike, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
+            exact ⟨fun y hy e => hm (e ▸ ((spurt _).1 (h2 y hy).1).1), h1⟩
+          · rcases List.mem_cons.1 hx with rfl | hx
+            · exact ⟨⟨.inl rfl, rfl⟩, hi⟩
+            · exact ⟨⟨.inr ((spurt _).1 (h2 x hx).1).1, rfl⟩, (h2 x hx).2⟩
+          · rcases hs with ⟨rfl | h, hd⟩
+            · exact ⟨_, List.mem_cons_self _ _, rfl⟩
+            · obtain ⟨x, hx, e⟩ := h3 s ((spurt s).2 ⟨h, hd⟩)
+              exact ⟨x, List.mem_cons_of_mem _ hx, e⟩
+    | _ => exact andre (fun _ => rfl) (by simp [datoeneMed])
+
 /-- **Den generelle regelen:** Kan BH sende et brev, kan de også sende det med hver av innsigelsene mot det de svarer på. Innsigelsen er med, og alt annet de valgte, står. Setningen kan brukes på nytt på
-brevet den gir, så BH kan også legge til flere. Det eneste vilkåret er `finnes`: Innsigelsen etter 33.6.2 gjelder en forespørsel BH har sendt i et brev (71 B), og varslene de viser til, er blant dem kravposten viser til. -/
+brevet den gir, så BH kan også legge til flere. `finnes` er ikke et unntak: Innsigelsen etter 33.6.2 må vise til en forespørsel, og varslene BH viser til, er blant dem kravposten viser til. -/
 theorem den_generelle_regelen (h : List Hendelse) (b : Brev) (t : Option (Tilfeller Standpunkt)) (om : Begge (Option Utfylling)) (vs : List (Varsel × Bool)) (g : Bool) (hb : b.innhold = .bh t om vs g)
-    (hg : gyldig fasit (kjoer fasit h ar).kjerne b = true) (i : Varselinnsigelse) (hi : i.finnes (kjoer fasit h ar).kjerne) :
+    (hg : gyldig fasit (kjoer fasit h ar).kjerne b = true) (i : Varselinnsigelse) (hi : i.finnes (kjoer fasit h ar).kjerne b.dato) :
     let K := (kjoer fasit h ar).kjerne
-    gyldig fasit K { b with innhold := .bh (forholdetMed i t) (svareneMed K i om) vs g } = true ∧
+    gyldig fasit K { b with innhold := .bh (forholdetMed i t) (svareneMed K i om) vs g, datoer := datoeneMed i om b.datoer } = true ∧ (∀ x ∈ b.datoer, x ∈ datoeneMed i om b.datoer) ∧
     (∀ a, t = some a → ∃ a', forholdetMed i t = some a' ∧ staarForholdet a a' ∧ (i.slag = none → a'.innsigelser = [.forSent .p32_2])) ∧
     (∀ s u, om.hent s = some u → ∃ u', (svareneMed K i om).hent s = some u' ∧ u.staar u' ∧ (i.slag = some s → u'.har (K.kravet s) i)) := by
   intro K
@@ -306,12 +375,12 @@ theorem den_generelle_regelen (h : List Hendelse) (b : Brev) (t : Option (Tilfel
     simp only [svareneMed, hent_lag, hu]
     split
     · rename_i he
-      have := svaret_med_innsigelsen ar h s u i he ha hi
+      have := svaret_med_innsigelsen ar h b.dato s u i he ha hi
       exact ⟨_, rfl, this.2.2, fun _ => this.2.1, this.1⟩
     · exact ⟨u, rfl, u.staar_self, fun h => absurd h ‹_›, ha⟩
   have hN : ∀ s, (om.hent s).isSome = ((svareneMed K i om).hent s).isSome := by
     intro s; simp only [svareneMed, hent_lag]; split <;> simp
-  refine ⟨(gyldig_bh_iff rfl).2 ⟨gy.aapen, ?_, gy.begynt, ?_, fun s => ?_, gy.varslene, gy.ettSvar, gy.datoene⟩, fun a ha => ?_, fun s u hu => ?_⟩
+  refine ⟨(gyldig_bh_iff rfl).2 ⟨gy.aapen, ?_, gy.begynt, ?_, fun s => ?_, gy.varslene, gy.ettSvar, datoene_med K i om b gy.datoene hi⟩, ?_, fun a ha => ?_, fun s u hu => ?_⟩
   · have := gy.sierNoe
     have hv := hN .vederlag
     have hf := hN .frist
@@ -328,6 +397,11 @@ theorem den_generelle_regelen (h : List Hendelse) (b : Brev) (t : Option (Tilfel
     | some u =>
       obtain ⟨u', h1, -, -, h2⟩ := hS s u hu
       rw [h1]; exact h2
+  · intro x hx; unfold datoeneMed; split
+    · split
+      · exact hx
+      · exact List.mem_cons_of_mem _ hx
+    · exact hx
   · obtain ⟨a', h1, h2, h3, -⟩ := hF a ha; exact ⟨a', h1, h2, h3⟩
   · obtain ⟨u', h1, h2, h3, -⟩ := hS s u hu; exact ⟨u', h1, h2, h3⟩
 

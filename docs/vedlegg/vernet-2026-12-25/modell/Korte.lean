@@ -62,18 +62,21 @@ def frister : Sett where
     bh n t none none (dager [14, 5]), bh n t none none (dager [10, 5]), bh n t none none (dager [20]), bh n t none none (dager [14]),
     alle n t true [] true [(none, none, none, 14), (none, none, none, 5)], alle n t true [2] true [(some 4, some 6, some 9, 14), (some 5, some 5, none, 5)],
     -- 78 C: Innsigelsene gjelder bare frist 1.
-    bh n t none none (some { forSent := true, svaretForSent := [2], poster := [⟨.godkjenner 4, .ingenting, .dager none 14, false, none⟩, ⟨.gjelderIkke, .gjelderIkke, .dager (some 3) 5, false, none⟩] }),
-    bh n t none none (some { forSent := true, svaretForSent := [2], poster := [⟨.gjelderIkke, .godkjenner 4, .dager none 14, false, none⟩, ⟨.ingenting, .gjelderIkke, .dager none 5, false, none⟩] }),
+    bh n t none none (some { forSent := true, svaretForSent := [.brev 2], poster := [⟨.godkjenner 4, .ingenting, .dager none 14, false, none⟩, ⟨.gjelderIkke, .gjelderIkke, .dager (some 3) 5, false, none⟩] }),
+    bh n t none none (some { forSent := true, svaretForSent := [.brev 2], poster := [⟨.gjelderIkke, .godkjenner 4, .dager none 14, false, none⟩, ⟨.ingenting, .gjelderIkke, .dager none 5, false, none⟩] }),
     alle n t false [2] true [(none, some 6, some 9, 14), (none, none, none, 5)], alle n t false [2] false [(none, none, some 6, 14), (none, none, none, 5)],
     alle n t true [2] true [(some 4, some 6, some 9, 14)], alle n t false [] true [(none, none, some 6, 14)],
+    -- 83 A: BH spurte i e-post 6. Uten datoen avvises svaret.
+    (iEpost n t).med [(6, 3)], iEpost n t,
     -- Avvises: Tallene motsier hverandre, BH har ikke spurt i brevet, og tallet er skrevet uten innsigelsen.
     alle n t true [2] true [(some 7, some 6, some 9, 14), (none, none, none, 5)], alle n t true [2] false [(some 1, none, none, 14)], alle n t false [1] true [(none, none, none, 14)],
     alle n t false [] true [(some 3, none, none, 14)],
     te n t none none godta, te n t none none (some .trekker), eo true [(1, 6)], eo false [(1, 6)], te n t (some .trekker), te n t paab,
     bh n t none none none [(kravetSelv .p33_4 1, true)]]
 where
+  iEpost (n t : Nat) : H := bh n t none none (some { svaretForSent := [.dokument 6], poster := [{ resten := .dager none 14 }, { resten := .dager none 5 }] })
   alle (n t : Nat) (i : Bool) (fs : List Nat) (hindret : Bool) (ps : List (Option Nat × Option Nat × Option Nat × Nat)) : H :=
-    bh n t none none (some { forSent := i, svaretForSent := fs, ikkeHindret := !hindret, poster := ps.map fun (a, b, c, d) => ⟨sagt a, sagt b, .dager c d, false, none⟩ })
+    bh n t none none (some { forSent := i, svaretForSent := fs.map .brev, ikkeHindret := !hindret, poster := ps.map fun (a, b, c, d) => ⟨sagt a, sagt b, .dager c d, false, none⟩ })
 
 /-- 59 B: den nye saken etter at TE har trukket påberopelsen. BH spurte to ganger i den gamle, og TE svarte på den ene. -/
 def nySakSett : Sett where
@@ -225,18 +228,21 @@ def lesDatoene (brev dok : List (Nat × Dato)) : List (Sted × Dato) → List Br
       (bygd.all fun x => (slaaOpp brev nye x.1).all fun d => decide (d ≤ x.2)) &&
       (b.datoer.all fun x => (dok.lookup x.1).all fun d => !nyttKrav && paab.isNone && decide (d ≠ x.2)) &&
       lesDatoene brev nye bygd bs
-    | .bh .. => b.datoer.isEmpty && lesDatoene brev dok bygd bs
+    -- BH oppgir datoen for hvert dokument de sier at de spurte i.
+    | .bh _ om _ _ =>
+      let dokumenter := ((om.frist.map (·.svaretForSent)).getD []).filterMap fun | .dokument n => some n | _ => none
+      decide (b.datoer.length = dokumenter.length) && dokumenter.all (fun n => (b.datoer.lookup n).any fun d => decide (d ≤ b.dato)) && lesDatoene brev dok bygd bs
 
 /-- Brevene der BH har bedt om dagene, også i de andre sakene. -/
 def lesSpurt (arv : Arv) (bs : List Brev) : List Nat :=
   (arv.forespoersler.filterMap fun f => match f.sted with | .brev n => some n | _ => none) ++ bs.filterMap fun b => match b.innhold with | .bh _ _ _ true => some b.nr | _ => none
 
-/-- BH kan gjøre hver innsigelse mot hver frist, med 0 når de ikke skriver noe, og for 33.6.2 når de har spurt i et brev (67 B, 71 B og 76 D). -/
+/-- BH kan gjøre hver innsigelse mot hver frist, med 0 når de ikke skriver noe, og for 33.6.2 når de har spurt i et brev eller et dokument (67 B, 76 D og 83 A). -/
 def kanSies (R : Regler) (f : Forloep) : Bool :=
   let krav : Krav := f.sak.kjerne.spor.frist.krav.getD []
-  erStengt R f.sak.kjerne || krav.isEmpty || ((lesSpurt f.arv f.sak.brevene).map (some ·) ++ [none]).all fun n => [true, false].all fun i =>
+  erStengt R f.sak.kjerne || krav.isEmpty || ((lesSpurt f.arv f.sak.brevene).map (fun n => some (Sted.brev n)) ++ [none, some (Sted.dokument 9)]).all fun n => [true, false].all fun i =>
     let u : Utfylling := { forSent := i, svaretForSent := n.toList, poster := krav.map fun (p : Kravpost) => { resten := .dager (some 1) p.oppgjoer.tall } }
-    let (ok, s) := proev R f.sak (bh 997 980 none none (some u))
+    let (ok, s) := proev R f.sak ((bh 997 980 none none (some u)).med (if n = some (Sted.dokument 9) then [(9, 1)] else []))
     ok && (!(i || n.isSome) || ((steg R s (te 998 981 none none godta)).kjerne.spor.frist.sammenfall R).any fun (e : List (Navn × Oppgjoer)) => e.all fun x => decide (x.2 = Oppgjoer.sum 0))
 
 /-- **Et senere varsel og et kort brev endrer ikke utfallet eller retten til å godta svaret** (76 D punkt 2). -/
@@ -289,7 +295,7 @@ def gjelderIkkeEndrerIkke (R : Regler) (s : Sak) : Bool := [Slag.vederlag, .fris
       | some u =>
         let foer := { s with kjerne := { s.kjerne with ordre := none } }
         let faar (u : Utfylling) : List (Navn × Oppgjoer) :=
-          let s' := steg R foer (.brev { b with nr := 990, dato := 980, innhold := .bh t (.lag fun x => if x = sl then some u else none) vs g })
+          let s' := steg R foer (.brev { b with nr := 990, dato := 980, datoer := if (sl = .frist && !u.svaretForSent.isEmpty) || sl = .vederlag then b.datoer else [], innhold := .bh t (.lag fun x => if x = sl then some u else none) vs g })
           (((s'.kjerne.spor.hent sl).krav.getD []).zip ((s'.kjerne.spor.hent sl).svar.getD [])).map fun (p, l) => (p.navn, l.svar.foerst)
         let uten := faar { u with forSent := false, poster := u.poster.map ({ · with forSent := .ingenting }) }
         let utenSvaret := faar { u with svaretForSent := [], poster := u.poster.map ({ · with svaretForSent := .ingenting }) }
@@ -302,8 +308,10 @@ def gjelderIkkeEndrerIkke (R : Regler) (s : Sak) : Bool := [Slag.vederlag, .fris
 def innsigelseneKanLeggesTil (R : Regler) (f : Forloep) : Bool :=
   let K := f.sak.kjerne
   erStengt R K || match f.sak.brevene.getLast? with
-  | some ⟨_, _, .bh t om _ _, _⟩ =>
-    let ok (t : Option (Tilfeller Standpunkt)) (v fr : Option Utfylling) : Bool := (proev R f.sak (bh 993 980 t v fr)).1
+  | some ⟨_, _, .bh t om _ _, datoer⟩ =>
+    -- Datoene er de BH oppga, og 1 for et nytt dokument.
+    let dato (fr : Option Utfylling) := ((fr.map (·.svaretForSent)).getD []).filterMap fun | .dokument n => some (n, (datoer.lookup n).getD 1) | _ => none
+    let ok (t : Option (Tilfeller Standpunkt)) (v fr : Option Utfylling) : Bool := (proev R f.sak ((bh 993 980 t v fr).med (dato fr))).1
     (match t with
       | some (.alltid a) => ok (some (.hvis (.forSent .p32_2) .avslaatt (.alltid a))) none none
       | _ => true) &&
@@ -314,7 +322,7 @@ def innsigelseneKanLeggesTil (R : Regler) (f : Forloep) : Bool :=
         -- Én kravpost får en av kandidatene, og de andre er uendret.
         let post (i : Nat) (l : List Utfylt) : Bool := l.any fun x => ok { u with poster := u.poster.take i ++ x :: u.poster.drop (i + 1) }
         ok { u with forSent := true } &&
-        (s = .vederlag || (lesSpurt f.arv f.sak.brevene).all fun n => u.svaretForSent.contains n || ok { u with svaretForSent := u.svaretForSent ++ [n] } ||
+        (s = .vederlag || ((lesSpurt f.arv f.sak.brevene).map Sted.brev ++ [Sted.dokument 9]).all fun n => u.svaretForSent.contains n || ok { u with svaretForSent := u.svaretForSent ++ [n] } ||
           let u' := { u with svaretForSent := u.svaretForSent ++ [n] }
           ok { u' with poster := (k.zip u.poster).map fun (p, x) => (((tall x p).map fun n => { x with svaretForSent := .godkjenner n }).find? (·.kanSendes R s u' p)).getD x }) &&
         ((List.range k.length).zip (k.zip u.poster)).all fun (i, p, x) =>
@@ -362,7 +370,7 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
     | _ => true) ++
   sjekk "P10, P11 og P17: et varsel mangler datoen, er senere enn et krav som bygde på det, eller er rettet i et nytt krav"
     (lesDatoene f.arv.brevene f.arv.datoer f.arv.bygdPaa f.sak.brevene) ++
-  sjekk "67 B, 71 B og 76 D: BH kan ikke gjøre innsigelsen, eller TE får mer enn 0 når de ikke skriver noe" (kanSies R f) ++
+  sjekk "67 B, 76 D og 83 A: BH kan ikke gjøre innsigelsen, eller TE får mer enn 0 når de ikke skriver noe" (kanSies R f) ++
   sjekk "76 D punkt 2: et senere varsel endrer utfallet eller retten til å godta svaret" (varseletEndrerIkke R f) ++
   sjekk "78 C: en innsigelse som ikke gjelder kravposten, endrer det TE får for den" (gjelderIkkeEndrerIkke R f.sak) ++
   sjekk "81 A, 82 B og 83 A: BH må ta bort et valg for å gjøre en innsigelse" (innsigelseneKanLeggesTil R f) ++

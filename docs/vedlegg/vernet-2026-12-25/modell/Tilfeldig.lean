@@ -106,9 +106,11 @@ def svar (K : Kjerne) (s : Slag) : T (Option Utfylling) := do
   match (K.spor.hent s).krav with
   | none => do return if ← sjanse 2 then dager [10] else none
   | some k =>
-    let spurt := K.forespoersler.filterMap fun f => match f.sted with | .brev n => some n | _ => none
+    let spurt := K.forespoersler.map (·.sted)
     let fs ← if s = .frist && (← sjanse 50) then utvalg 60 spurt else pure []
-    let fs ← if s = .frist && (← sjanse 2) then pure [← tall 40] else pure fs
+    let nr ← tall 40
+    let nytt ← sjanse 50
+    let fs ← if s = .frist && (← sjanse 3) then pure [if nytt then .dokument (nr % 4) else .brev nr] else pure fs
     let u : Utfylling := { forSent := ← sjanse 30, svaretForSent := fs, ikkeHindret := decide (s = .frist) && (← sjanse 15), poster := [] }
     return some { u with poster := ← k.mapM fun p => utfylt s u p }
 
@@ -187,6 +189,9 @@ def neste (K : Kjerne) (nr dato : Nat) (sist : Bool) : T H := do
   let utenDato := (unike b.steder).filterMap fun
     | .dokument n => if (K.datoen (.dokument n)).isNone then some n else none
     | .brev _ => none
+  let utenDato := match b.innhold with
+    | .bh _ om _ _ => (spurtIDokument om).filterMap fun | .dokument n => some n | _ => none
+    | _ => utenDato
   let nye ← (← utvalg 97 utenDato).mapM fun n => return (n, dato - (← tall 12))
   let kort := match i with | .te .. => b.innhold.erKort | .bh .. => tomt b.innhold
   let rettet ← if tomt b.innhold || (← sjanse (if kort then 10 else 2)) then

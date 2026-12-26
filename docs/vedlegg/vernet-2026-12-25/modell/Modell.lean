@@ -59,7 +59,7 @@ structure Regler where
   stengtTarDatoer : Bool := true
   /-- MM-U59 punkt 10 og P17: brevet som korrigerer dagen, sier ikke noe annet, heller ikke når saken er stengt -/
   korrigeringenErEgetBrev : Bool := true
-  /-- 71 B og 76 D punkt 5: innsigelsen etter 33.6.2 gjelder en forespørsel BH har sendt i et brev -/
+  /-- 76 D punkt 5: står forespørselen innsigelsen etter 33.6.2 gjelder, i et brev, er det et BH har sendt med en forespørsel -/
   forespoerselenMaaVaereSendt : Bool := true
   /-- OV-U115 punkt 5a: ber BH om tilbud, er det ikke sammenfall om kravposten -/
   tilbudGirIkkeSammenfall : Bool := true
@@ -110,7 +110,7 @@ structure Regler where
   varseletBesvaresMedKravet : Bool := true
   /-- P16: BH svarer bare på varselet når de har eller har hatt en innsigelse mot det, eller det er etter 34.3.3 -/
   svarBarePaaVarselTrengerGrunn : Bool := true
-  /-- P10: et brev TE viser til, er sendt, og et dokument har en dato -/
+  /-- P10 og 83 A: et brev TE viser til, er sendt, og et dokument en part viser til, har en dato -/
   brevetMaaFinnes : Bool := true
   /-- ingen dato er senere enn brevet (V12) -/
   ingenDatoErSenere : Bool := true
@@ -162,8 +162,8 @@ inductive Innsigelse
   /-- varselet etter `p` kom for sent eller mangler. Det er ett standpunkt, og `mot` er tom (76 D punkt 3, 77 D og 80 A), unntatt etter 34.1.3 og 34.3.3. Der er
   `mot` varslene det gjelder, og tom når BH mener at varselet mangler (83 A). -/
   | forSent (p : Punkt) (mot : List Varsel := [])
-  /-- svaret på forespørslene etter 33.6.2 mangler eller kom for sent. De står i brevene fra BH med disse numrene, også i en annen sak (76 D punkt 5) -/
-  | svaretForSent (forespoersler : List Nat)
+  /-- svaret på forespørslene etter 33.6.2 mangler eller kom for sent. De står i brev fra BH, også i en annen sak, eller i dokumenter (76 D punkt 5 og 83 A) -/
+  | svaretForSent (forespoersler : List Sted)
   /-- fremdriften ble ikke hindret (VS-U88 punkt 16 og 17) -/
   | ikkeHindret
   /-- en annen oppgjørsform gjelder enn den TE krever (OV-U115 punkt 23) -/
@@ -322,7 +322,7 @@ structure Utfylling where
   /-- varselet etter 33.4 eller 34.1.2 mangler eller kom for sent, for alt eller noe av kravet (76 D punkt 3 og 77 D) -/
   forSent : Bool := false
   /-- forespørslene svaret mangler på eller kom for sent på (76 D punkt 5) -/
-  svaretForSent : List Nat := []
+  svaretForSent : List Sted := []
   /-- fremdriften ble ikke hindret (VS-U88 punkt 17) -/
   ikkeHindret : Bool := false
   poster : List Utfylt
@@ -454,7 +454,7 @@ structure Brev where
   nr : Nat
   dato : Dato
   innhold : Innhold
-  /-- datoen TE oppgir for et dokument. Har det en dato fra før, retter TE den (P10 og P11) -/
+  /-- datoen parten oppgir for et dokument. Har det en dato fra TE fra før, retter TE den (P10 og P11). BH oppgir datoen for hvert dokument med en forespørsel de viser til (83 A) -/
   datoer : List (Nat × Dato) := []
 deriving DecidableEq, Repr
 
@@ -507,6 +507,8 @@ structure Forespoersel where
   krevdFoer : Bool := false
   /-- BH spurte i en annen sak. Ingen regel leser det -/
   annenSak : Bool := false
+  /-- datoen BH sist oppga for dokumentet (83 A). Ingen regel leser den, og den endrer ikke datoen TE har oppgitt -/
+  datoFraBh : Option Dato := none
   etter : List EtterForespoerselen := []
 deriving DecidableEq, Repr
 
@@ -694,6 +696,11 @@ def byggerEtter (K : Kjerne) (d : Dato) (o : Option OmForholdet) (om : Begge (Op
 def forespoerslene (K : Kjerne) (b : Brev) (krav : Option Krav) (g : List Sted) : List Forespoersel :=
   (K.forespoersler ++ (g.filter fun x => !K.forespoersler.any fun f => decide (f.sted = x)).map fun x => ({ sted := x } : Forespoersel)).map (·.etterTe g krav (b.nr, b.dato))
 
+/-- Forespørslene etter et brev fra BH der de har oppgitt datoer for dokumenter. Dokumentene de viser til for første gang, kommer til. -/
+def forespoerslenEtterBh (l : List Forespoersel) (datoer : List (Nat × Dato)) : List Forespoersel :=
+  (l.map fun f => { f with datoFraBh := ((datoer.find? fun x => decide (.dokument x.1 = f.sted)).map (·.2)) <|> f.datoFraBh }) ++
+    (datoer.filter fun x => !l.any fun f => decide (f.sted = .dokument x.1)).map fun x => { sted := .dokument x.1, datoFraBh := some x.2 }
+
 def virkning (R : Regler) (K : Kjerne) (b : Brev) : Kjerne :=
   match b.innhold with
   | .te o om vs g =>
@@ -716,7 +723,7 @@ def virkning (R : Regler) (K : Kjerne) (b : Brev) : Kjerne :=
   | .bh t om vs spoer => { K with
       forhold := K.forhold.etterBh t
       spor := .lag fun s => (K.spor.hent s).etterBh R s (om.hent s)
-      forespoersler := K.forespoersler ++ if spoer then [{ sted := .brev b.nr, spurt := some b.dato, krevdFoer := K.spor.frist.krav.isSome }] else []
+      forespoersler := forespoerslenEtterBh K.forespoersler b.datoer ++ if spoer then [{ sted := .brev b.nr, spurt := some b.dato, krevdFoer := K.spor.frist.krav.isSome }] else []
       innsagt := unike (K.innsagt ++ innsigelserMot R K t om vs) }
 
 /-! ## Sammenfallen og utfallet -/
@@ -833,10 +840,15 @@ def Utfylt.kanSendes (R : Regler) (s : Slag) (u : Utfylling) (p : Kravpost) (x :
 /-- BH har spurt i et brev, i saken eller i en annen sak. -/
 def Kjerne.harSpurt (K : Kjerne) (nr : Nat) : Bool := K.forespoersler.any fun f => decide (f.sted = .brev nr)
 
+/-- BH kan gjøre innsigelsen etter 33.6.2 om forespørselen: et brev de har spurt i, eller et dokument. Partene avgjør om dokumentet er nok (83 A og VS-U156). -/
+def Kjerne.kanViseTil (K : Kjerne) : Sted → Bool
+  | .brev n => K.harSpurt n
+  | .dokument _ => true
+
 def svaretKanSendes (R : Regler) (K : Kjerne) (s : Slag) (u : Utfylling) : Bool :=
   (K.spor.hent s).krav.any (fun k => alleLedd (Utfylt.kanSendes R s u) k u.poster) &&
   (!u.forSent || decide (s = .frist) || !K.forhold.erEndring || R.innsigelsenKanAlltidGjoeres) &&
-  (u.svaretForSent.isEmpty || (decide (s = .frist) && ulike id u.svaretForSent && (!R.forespoerselenMaaVaereSendt || u.svaretForSent.all K.harSpurt))) &&
+  (u.svaretForSent.isEmpty || (decide (s = .frist) && ulike id u.svaretForSent && (!R.forespoerselenMaaVaereSendt || u.svaretForSent.all K.kanViseTil))) &&
   (!u.ikkeHindret || decide (s = .frist)) &&
   (!R.innsigelsenGjelderNoe || ((!u.forSent || u.poster.any fun x => decide (x.forSent ≠ .gjelderIkke)) &&
     (u.svaretForSent.isEmpty || u.poster.any fun x => decide (x.svaretForSent ≠ .gjelderIkke))))
@@ -985,6 +997,14 @@ def egetVarselKanSendes (R : Regler) (b : Brev) (om : Begge (Option Handling)) (
   decide (x.1 ≠ .p33_6_2) && (x.1.harGrunn || decide (x.2 = 0)) && (!R.ikkeEtEgetVarselITillegg || (decide (⟨x.1, .brev b.nr, x.2⟩ ∉ b.innhold.varsler) &&
     [Slag.vederlag, .frist].all fun s => !(sierSelv (om.hent s) && decide (x.1 = s.hovedvarselet))))
 
+/-- Dokumentene med en forespørsel BH viser til i svaret på fristen. -/
+def spurtIDokument (om : Begge (Option Utfylling)) : List Sted := ((om.frist.map (·.svaretForSent)).getD []).filter (·.erDokument)
+
+/-- BH oppgir én dato for hvert dokument med en forespørsel de viser til, og ikke for noe annet. Ingen er senere enn brevet (V12 og 83 A). -/
+def datoeneFraBhKanStemme (R : Regler) (om : Begge (Option Utfylling)) (b : Brev) : Bool :=
+  ulike (·.1) b.datoer && b.datoer.all (fun x => decide (.dokument x.1 ∈ spurtIDokument om) && (!R.ingenDatoErSenere || decide (x.2 ≤ b.dato))) &&
+  (!R.brevetMaaFinnes || (spurtIDokument om).all fun s => b.datoer.any fun x => decide (.dokument x.1 = s))
+
 /-- En stengt sak tar bare imot rettinger av datoer (OV-U150 punkt 7). Dokumentene er uansett uten virkning. -/
 def gyldig (R : Regler) (K : Kjerne) (b : Brev) : Bool :=
   (!erStengt R K || (R.stengtTarDatoer && b.retterBareDatoer)) && (!R.ugyldigAvvises ||
@@ -1002,8 +1022,7 @@ def gyldig (R : Regler) (K : Kjerne) (b : Brev) : Bool :=
     K.begynt && t.all (svaretOmForholdetKanSendes R K) &&
     [Slag.vederlag, .frist].all (fun s => (om.hent s).all (svaretKanSendes R K s)) &&
     vs.all (fun (v, i) => varseletKanBesvares R K v i) && ulike (·.1) vs &&
-    -- Datoene er TEs opplysninger (P10).
-    b.datoer.isEmpty))
+    datoeneFraBhKanStemme R om b))
 
 /-! ## Én hendelse til -/
 

@@ -61,7 +61,7 @@ def kroner (ns : List Nat) : Option Utfylling := some { poster := ns.map kr }
 def dager (ns : List Nat) : Option Utfylling := some { poster := ns.map fun n => { resten := .dager none n } }
 /-- Svaret på én frist: tallene hvis innsigelsene etter 33.4, 33.6.2 (om forespørslene `fs`) og 33.6.1 fører fram, og ellers `d`. `some none` er innsigelsen uten et tall. -/
 def frist (i4 : Option (Option Nat)) (fs : List Nat) (i62 : Option Nat) (i61 : Option Nat) (d : Nat) (hindret : Bool := true) : Option Utfylling :=
-  some { forSent := i4.isSome, svaretForSent := fs, ikkeHindret := !hindret, poster := [{ forSent := sagt (i4.getD none), svaretForSent := sagt i62, resten := .dager i61 d }] }
+  some { forSent := i4.isSome, svaretForSent := fs.map .brev, ikkeHindret := !hindret, poster := [{ forSent := sagt (i4.getD none), svaretForSent := sagt i62, resten := .dager i61 d }] }
 /-- Innsigelsen etter 34.1.2 mot én kravpost, uten et tall eller med ett, og ellers `g`. -/
 def forSentEller (g : Nat) (n : Option Nat := none) : Option Utfylling := some { forSent := true, poster := [{ kr g with forSent := sagt n }] }
 def hvisNoen (vs : List Varsel) : Option (List Varsel) := if vs.isEmpty then none else some vs

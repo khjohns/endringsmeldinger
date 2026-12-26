@@ -33,7 +33,7 @@ theorem noen_endre (g : Kravpost → Utfylt → Bool) (e : Utfylt → Bool) (f :
 /-- Hva som skal til for at BH kan sende svaret. -/
 structure SvarGyldig (K : Kjerne) (s : Slag) (u : Utfylling) (k : Krav) : Prop where
   postene : alleLedd (Utfylt.kanSendes fasit s u) k u.poster = true
-  svaret : (u.svaretForSent.isEmpty || (decide (s = .frist) && ulike id u.svaretForSent && u.svaretForSent.all K.harSpurt)) = true
+  svaret : (u.svaretForSent.isEmpty || (decide (s = .frist) && ulike id u.svaretForSent && u.svaretForSent.all K.kanViseTil)) = true
   hindret : (!u.ikkeHindret || decide (s = .frist)) = true
   gjelderNoe : (!u.forSent || u.poster.any fun x => decide (x.forSent ≠ .gjelderIkke)) = true
   svaretGjelderNoe : (u.svaretForSent.isEmpty || u.poster.any fun x => decide (x.svaretForSent ≠ .gjelderIkke)) = true
@@ -41,7 +41,7 @@ structure SvarGyldig (K : Kjerne) (s : Slag) (u : Utfylling) (k : Krav) : Prop w
 theorem svar_gyldig_iff {K : Kjerne} {s : Slag} {u : Utfylling} {k : Krav} (hk : (K.spor.hent s).krav = some k) : svaretKanSendes fasit K s u = true ↔ SvarGyldig K s u k := by
   have hE : ∀ b : Bool, (b || fasit.innsigelsenKanAlltidGjoeres) = true := fun b => by simp [fasit]
   have e : svaretKanSendes fasit K s u = (alleLedd (Utfylt.kanSendes fasit s u) k u.poster && true &&
-      (u.svaretForSent.isEmpty || (decide (s = .frist) && ulike id u.svaretForSent && u.svaretForSent.all K.harSpurt)) && (!u.ikkeHindret || decide (s = .frist)) &&
+      (u.svaretForSent.isEmpty || (decide (s = .frist) && ulike id u.svaretForSent && u.svaretForSent.all K.kanViseTil)) && (!u.ikkeHindret || decide (s = .frist)) &&
       ((!u.forSent || u.poster.any fun x => decide (x.forSent ≠ .gjelderIkke)) && (u.svaretForSent.isEmpty || u.poster.any fun x => decide (x.svaretForSent ≠ .gjelderIkke)))) := by
     simp only [svaretKanSendes, hk, Option.any_some, hE]; rfl
   rw [e]; simp only [Bool.and_eq_true]
@@ -115,21 +115,21 @@ theorem varselet_kan_alltid_angripes (h : List Hendelse) (s : Slag) (u : Utfylli
         simp [uten_innsigelsen hf this.1]
 
 /-- Hvilke forespørsler innsigelsen gjelder, avgjør ikke om det BH skriver for kravposten, henger sammen. -/
-theorem andre_forespoersler (s : Slag) (p : Kravpost) (x : Utfylt) (u : Utfylling) (fs : List Nat) (h : u.svaretForSent.isEmpty = false) (hf : fs.isEmpty = false) :
+theorem andre_forespoersler (s : Slag) (p : Kravpost) (x : Utfylt) (u : Utfylling) (fs : List Sted) (h : u.svaretForSent.isEmpty = false) (hf : fs.isEmpty = false) :
     x.kanSendes fasit s { u with svaretForSent := fs } p = x.kanSendes fasit s u p := by
   obtain ⟨a, b, r, t, mk⟩ := x
   simp only [Utfylt.kanSendes, Utfylt.ledd, h, hf, Bool.false_eq_true, if_false]
   generalize hvisJa u.ikkeHindret _ _ _ = q
   cases u.forSent <;> cases a <;> cases b <;> simp [Sagt.foran, fasit, Tilfeller.foerst, Tilfeller.hver, Tilfeller.alle]
 
-/-- Svaret med innsigelsen om at svaret på forespørselen i brev `n` mangler eller kom for sent. Har BH den ikke om en annen forespørsel, skriver de det samme tallet som i det neste leddet. -/
-def Utfylling.medSvaretForSent (u : Utfylling) (n : Nat) : Utfylling :=
+/-- Svaret med innsigelsen om at svaret på forespørselen i `n` mangler eller kom for sent. Har BH den ikke om en annen forespørsel, skriver de det samme tallet som i det neste leddet. -/
+def Utfylling.medSvaretForSent (u : Utfylling) (n : Sted) : Utfylling :=
   if n ∈ u.svaretForSent then u else if u.svaretForSent.isEmpty then
     { u with svaretForSent := [n], poster := u.poster.map fun x => { x with svaretForSent := .godkjenner (if u.ikkeHindret then 0 else (x.resten.tilfeller (.sum 0)).foerst.tall) } }
   else { u with svaretForSent := n :: u.svaretForSent }
 
-/-- **Innsigelsen etter 33.6.2 kan alltid legges til** når BH har bedt om dagene i et brev (71 B). -/
-theorem svaret_kan_alltid_angripes (h : List Hendelse) (u : Utfylling) (n : Nat) (hu : svaretKanSendes fasit (kjoer fasit h ar).kjerne .frist u = true) (hn : (kjoer fasit h ar).kjerne.harSpurt n = true) :
+/-- **Innsigelsen etter 33.6.2 kan alltid legges til** når BH viser til en forespørsel: et brev de har spurt i, eller et dokument (83 A). -/
+theorem svaret_kan_alltid_angripes (h : List Hendelse) (u : Utfylling) (n : Sted) (hu : svaretKanSendes fasit (kjoer fasit h ar).kjerne .frist u = true) (hn : (kjoer fasit h ar).kjerne.kanViseTil n = true) :
     n ∈ (u.medSvaretForSent n).svaretForSent ∧ svaretKanSendes fasit (kjoer fasit h ar).kjerne .frist (u.medSvaretForSent n) = true := by
   unfold Utfylling.medSvaretForSent
   split

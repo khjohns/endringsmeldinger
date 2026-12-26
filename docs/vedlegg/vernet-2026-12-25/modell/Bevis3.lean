@@ -362,7 +362,12 @@ theorem H7 (h : List Hendelse) (nr nr' : Nat) (d d' : Dato) (g : Grunn) (m : Beg
   have hm' : ∀ s, godkjent s (maalKrav 0 s (m.hent s)) = godkjent s (maalKrav nr s (m.hent s)) := by
     intro s; simp only [godkjent, maalKrav, List.map_map]; rfl
   have g2 : gyldig fasit K (brevBh nr' d' m) = true := by
-    refine (gyldig_bh_iff rfl).2 ⟨?_, rfl, rfl, ?_, fun s => ?_, rfl, rfl, rfl⟩
+    refine (gyldig_bh_iff rfl).2 ⟨?_, rfl, rfl, ?_, fun s => ?_, rfl, rfl, uten_dokumenter rfl fun u hu => ?_⟩
+    rotate_left 3
+    · simp only [Begge.lag] at hu
+      split at hu
+      · simp at hu
+      · rw [← Option.some.inj hu]; rfl
     · have h1 : K.ordre = none := (aapen_uten_ordre ho : (kjoer fasit h ar).kjerne.ordre = none)
       have h2 : K.forhold.staar = true := rfl
       simp [erStengt, avsluttet, Forhold.aapent, h1, h2]
@@ -504,7 +509,10 @@ theorem H7_byggherren (h : List Hendelse) (nr : Nat) (d : Dato) (ho : erStengt f
     have hp : K.forhold.paaberopt = some p := hp
     simp [svaretOmForholdetKanSendes, hp, Tilfeller.foerst, Tilfeller.ellers]
   refine ⟨?_, ?_, fun s => ?_⟩
-  · refine (gyldig_bh_iff rfl).2 ⟨ho, rfl, hb, by simpa using h6, fun s => ?_, rfl, rfl, rfl⟩
+  · refine (gyldig_bh_iff rfl).2 ⟨ho, rfl, hb, by simpa using h6, fun s => ?_, rfl, rfl, uten_dokumenter rfl fun u hu => ?_⟩
+    rotate_left
+    · simp only [Begge.lag, Option.map_eq_some'] at hu
+      obtain ⟨k, -, rfl⟩ := hu; rfl
     rw [hent_lag]
     cases hk : (K.spor.hent s).krav with
     | none => rfl

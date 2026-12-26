@@ -210,3 +210,6 @@ open HeleBrev
 #print axioms frafallet_avklarer
 #print axioms subsidiaert_frafall_kan_sendes
 #print axioms godtatt_innsigelse
+#print axioms uten_dokumenter
+#print axioms har_datoer_iff
+#print axioms datoene_med

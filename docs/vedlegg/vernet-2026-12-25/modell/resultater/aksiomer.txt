@@ -204,3 +204,6 @@
 'HeleBrev.frafallet_avklarer' depends on axioms: [propext, Quot.sound]
 'HeleBrev.subsidiaert_frafall_kan_sendes' depends on axioms: [propext, Quot.sound]
 'HeleBrev.godtatt_innsigelse' depends on axioms: [propext, Quot.sound]
+'HeleBrev.uten_dokumenter' depends on axioms: [propext, Quot.sound]
+'HeleBrev.har_datoer_iff' depends on axioms: [propext, Quot.sound]
+'HeleBrev.datoene_med' depends on axioms: [propext, Quot.sound]

@@ -149,12 +149,21 @@ structure GyldigBh (K : Kjerne) (b : Brev) (t : Option (Tilfeller Standpunkt)) (
   svarene : ∀ s, (om.hent s).all (svaretKanSendes fasit K s) = true
   varslene : vs.all (fun (v, i) => varseletKanBesvares fasit K v i) = true
   ettSvar : ulike (·.1) vs = true
-  datoene : b.datoer = []
+  datoene : datoeneFraBhKanStemme fasit om b = true
+
+/-- Viser BH ikke til noe dokument, oppgir de ingen datoer. -/
+theorem uten_dokumenter {om : Begge (Option Utfylling)} {b : Brev} (hd : b.datoer = []) (h : ∀ u, om.frist = some u → u.svaretForSent = []) : datoeneFraBhKanStemme fasit om b = true := by
+  have e : spurtIDokument om = [] := by
+    unfold spurtIDokument
+    cases hu : om.frist with
+    | none => rfl
+    | some u => simp [h u hu]
+  simp [datoeneFraBhKanStemme, hd, e, ulike]
 
 theorem gyldig_bh_iff {K : Kjerne} {b : Brev} {t om vs g} (hi : b.innhold = .bh t om vs g) : gyldig fasit K b = true ↔ GyldigBh K b t om vs := by
   have e : gyldig fasit K b = ((!erStengt fasit K || b.retterBareDatoer) && (b.sierNoe && (K.begynt && t.all (svaretOmForholdetKanSendes fasit K) &&
       [Slag.vederlag, .frist].all (fun s => (om.hent s).all (svaretKanSendes fasit K s)) &&
-      vs.all (fun (v, i) => varseletKanBesvares fasit K v i) && ulike (·.1) vs && b.datoer.isEmpty))) := by
+      vs.all (fun (v, i) => varseletKanBesvares fasit K v i) && ulike (·.1) vs && datoeneFraBhKanStemme fasit om b))) := by
     simp only [gyldig, hi]; rfl
   have er : b.retterBareDatoer = false := by simp [Brev.retterBareDatoer, hi]
   rw [e, er]
