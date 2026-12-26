@@ -1406,7 +1406,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «Avslaget»
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Bekrefter arbeidsvalget til 72.
-- **Regelen:** Avslaget står foran innsigelsen etter 34.1.3. Arbeidsvalg fra orkestratoren ([V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496)): Godtar TE svaret, gjelder enhetsprisene uten justering og uten utgiftene som alt var påløpt.
+- **Regelen:** Avslaget står foran innsigelsen etter 34.1.3. Setning fra orkestratoren ([V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496)), godkjent 26.12 med «Setningene er ok» ([8089016653](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653)): Godtar TE svaret, gjelder enhetsprisene uten justering og uten utgiftene som alt var påløpt.
 
 ## V31
 
@@ -1426,7 +1426,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «Bare det som bygger på det siste varselet»
 - **Begrunnelse eller forbehold:** –
 - **Status:** erstattet av 77 D: BH beskriver med ord hva som eventuelt står igjen.
-- **Regelen:** Resten av kravposten følger det BH ellers sier om oppgjørsformen.
+- **Regelen:** Det som står igjen av kravposten, følger det BH ellers sier om oppgjørsformen. Setningen står i VS-U164 og er godkjent 26.12 med «Setningene er ok» ([8089016653](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653)).
 
 ## V33
 

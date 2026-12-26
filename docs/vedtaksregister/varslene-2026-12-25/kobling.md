@@ -112,7 +112,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `varseletKanBesvares`, `innsigelsenPasser` | – | N32 |
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
 | V7 (under) b | Byggherren kan avslå at enhetsprisene justeres, og samtidig gjøre innsigelsen etter punkt 34.3.3 | 72 B, VS-U158 | **Må kontrolleres i modellen** | – | N65 |
-| V7 (under) c | Avslaget står foran innsigelsen etter punkt 34.1.3, og regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 begrenser også dem | V30, V31 og V33, VS-U160. For avslaget uten regningsarbeid er begrensningen et arbeidsvalg (V38) | **Må kontrolleres i modellen** | – | N69 |
+| V7 (under) c | Avslaget står foran innsigelsen etter punkt 34.1.3, og regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 begrenser også dem | V30, V31 og V33, VS-U160. For avslaget uten regningsarbeid følger begrensningen av V38, som er godkjent | **Må kontrolleres i modellen** | – | N69 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
 | Andre meldinger | Sendes som innlegg og leses ikke | 34 A | Ikke i modellen. Ingen regel leser dem | – | F63 |
 
