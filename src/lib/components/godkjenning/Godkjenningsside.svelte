@@ -58,7 +58,7 @@
   import Stans from './Stans.svelte';
   import { brevvalget, type Besvart } from './brevene.ts';
   import { endretFra, fullmaktsord, fullmaktsvisning } from './fullmakten.ts';
-  import { svaretNaa, type Tekstendring } from './svaretnaa.ts';
+  import { svaretNaa, type Brevdel, type Tekstendring } from './svaretnaa.ts';
   import { brevlenken } from './lenken.ts';
 
   let {
@@ -459,17 +459,22 @@
   {/if}
 {/snippet}
 
-{#snippet avsnittene(etikett: string, tekster: string[], ingen: string)}
-  <h3>{etikett}</h3>
-  {#each tekster as t, i (i)}<p class="avsnitt">{t}</p>{:else}<p class="dempet">{ingen}</p>{/each}
+{#snippet brevdelene(tittel: string, deler: Brevdel[], ingen: string)}
+  <h3>{tittel}</h3>
+  {#each deler as d, i (i)}
+    <div class="brevdel">
+      {#if d.etikett}<p class="dempet">{d.etikett}</p>{/if}
+      {#if d.tekst}<p>{d.tekst}</p>{/if}
+    </div>
+  {:else}<p class="dempet">{ingen}</p>{/each}
 {/snippet}
 
 {#snippet omEndringen(e: Tekstendring)}
   <h2 id={`${uid}-tekst`} tabindex="-1">{T.endretIBrevet}</h2>
   <p>{T.endretIBrevetGrunn(saksbehandler)} {leser ? T.somLagtFram : T.lesFoerDuGodkjenner}</p>
   <div class="endringen">
-    {@render avsnittene(T.tekstenFoer, e.foer, T.nyttAvsnitt)}
-    {@render avsnittene(T.tekstenNaa, e.naa, T.tattUt)}
+    {@render brevdelene(T.tekstenFoer, e.foer, T.nyttAvsnitt)}
+    {@render brevdelene(T.tekstenNaa, e.naa, T.tattUt)}
   </div>
 {/snippet}
 
@@ -908,12 +913,10 @@
   }
   .endringen h3 {
     margin-top: var(--spacing-3);
-    color: var(--ink-3);
-    font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
   }
-  .avsnitt {
-    margin-top: var(--spacing-1);
+  .brevdel {
+    margin-top: var(--spacing-2);
     overflow-wrap: anywhere;
     white-space: pre-line;
   }

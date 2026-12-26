@@ -246,7 +246,10 @@ describe('brevet hos de andre på byggherrens side (GFK-U48)', () => {
 
   it('er kravet endret, sier siden at brevet må tas tilbake, og viser det med verdien og kommentaren (GFK-U7, GFK-U48)', async () => {
     api.hentPakken.mockResolvedValue(
-      hosOla({ kravendring: { spor: 'forhold', hva: 'endret' }, godkjenner: 'Nina Solli' })
+      hosOla({
+        kravendring: { spor: 'forhold', varsel: false, hva: 'endret' },
+        godkjenner: 'Nina Solli',
+      })
     );
     vis();
     await overskrift('Brevet kan ikke sendes slik det er');
@@ -473,7 +476,7 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
   it.each([
     [
       'trukket krav',
-      pakken({ kravendring: { spor: 'forhold', hva: 'trukket' } }),
+      pakken({ kravendring: { spor: 'forhold', varsel: false, hva: 'trukket' } }),
       'Brevet kan ikke sendes slik det er',
     ],
     [
@@ -518,7 +521,9 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
     api.godkjennBrevet.mockRejectedValue(avvist(409, 'KRAVET_ER_ENDRET'));
     vis();
     await overskrift('Brev til godkjenning');
-    api.hentPakken.mockResolvedValue(pakken({ kravendring: { spor: 'forhold', hva: 'endret' } }));
+    api.hentPakken.mockResolvedValue(
+      pakken({ kravendring: { spor: 'forhold', varsel: false, hva: 'endret' } })
+    );
     await godkjennMedBekreftelse();
     const tittelen = await overskrift('Brevet kan ikke sendes slik det er');
     await waitFor(() => expect(tittelen).toHaveFocus());

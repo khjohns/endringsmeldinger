@@ -1,7 +1,8 @@
 import { brevrefStor, KRAVET } from './felles';
 import { dato, haerdet, kl } from './format';
 import type { Brevref } from '../lesing';
-import type { Kravspor, Part, Spor } from '#kjerne/typer.ts';
+import type { Kravspor, Part } from '#kjerne/typer.ts';
+import type { Kravendring } from '#lib/api/godkjenning.ts';
 
 const naar = (d: string) => `${dato(d)} ${kl(d)}`;
 const brevord = (n: number) => `${n} brev`;
@@ -170,18 +171,16 @@ export const GODKJENNINGEN = haerdet({
   ikkeHosDeg: 'Brevet er ikke til godkjenning hos deg',
   venterPaa: (navn: string) => `Brevet venter på godkjenning fra ${navn}.`,
   endretSak: 'Brevet kan ikke sendes slik det er',
-  kravendring: (
-    { spor, hva }: { spor: Spor; hva: 'endret' | 'trukket' | 'falt_bort' },
-    navn: string
-  ) => {
-    const krav = {
-      forhold: 'påberopelsen',
-      vederlag: 'kravet om vederlagsjustering',
-      frist: 'kravet om fristforlengelse',
-    }[spor];
-    return hva === 'falt_bort'
-      ? `${krav[0]!.toUpperCase()}${krav.slice(1)} er falt bort etter at ${navn} la fram brevet.`
-      : `Totalentreprenøren har ${hva} ${krav} etter at ${navn} la fram brevet.`;
+  kravendring: ({ spor, varsel, hva }: Kravendring, navn: string) => {
+    const kravet = spor === 'forhold' ? 'påberopelsen' : `kravet om ${KRAVET[spor]}`;
+    const varselet = `varselet om ${KRAVET[spor]}`;
+    const hvilket = varsel ? varselet : kravet;
+    const etter = `etter at ${navn} la fram brevet.`;
+    if (hva === 'falt_bort')
+      return `${hvilket[0]!.toUpperCase()}${hvilket.slice(1)} er falt bort ${etter}`;
+    return hva === 'ny_dato'
+      ? `Totalentreprenøren har endret en dato som gjelder ${hvilket} ${etter}`
+      : `Totalentreprenøren har ${hva} ${hvilket} ${etter}`;
   },
   endretEtter: (navn: string) => `Saken er endret etter at ${navn} la fram brevet.`,
   brevetErIkkeSendt: 'Brevet er ikke sendt.',

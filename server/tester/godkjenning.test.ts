@@ -13,6 +13,7 @@ import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
 import type { ForhaandsvistBrev } from '../../kjerne/kommandoer/kommando.ts';
 import type { Journalrad, Vedlegg } from '../../kjerne/typer.ts';
 import { SOM_BREV } from '../../kjerne/tester/brevet.ts';
+import { varsleneI } from '../../kjerne/utledning/bortfallet.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { transaksjon, type Foresp, type Kontekst } from '../datalag.ts';
@@ -402,11 +403,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
 
     it.each([
       ['trukket', (sakId: string) => teSender(sakId, { type: 'trekk', spor: 'vederlag' })],
+      ['falt_bort', (sakId: string) => teSender(sakId, { type: 'trekk', spor: 'forhold' })],
       ['endret', (sakId: string) => teKrever(sakId, 150_000)],
     ])(
       'er vederlagskravet svaret gjelder, %s, sendes ikke svaret (GFK-U7)',
       async (hva, teEndrer) => {
-        const lagt = await medVederlagssvaret();
+        const lagt = await medVederlagssvaret({ bareVederlaget: true });
         expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
         const kropp = await godkjenningen(lagt);
         await teEndrer(lagt.sakId);
@@ -419,6 +421,59 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         );
         expect(await journalen(lagt.sakId)).toHaveLength(4);
         expect((await send(godkjenner, lagt.sti)).kropp.status).toBe('aapen');
+      }
+    );
+
+    it('korrigerer totalentreprenøren datoen i påberopelsen, sendes ikke svaret på forholdet (GFK-U49)', async () => {
+      const lagt = await leggFram();
+      const kropp = await godkjenningen(lagt);
+      const u = utledJournal(await journalen(lagt.sakId), KJERNE);
+      const { id: gjelder } = u.spor.forhold.gjeldendeKrav!;
+      await teSender(lagt.sakId, {
+        type: 'korrigering',
+        gjelder,
+        paalegg_mottatt: '2026-01-05',
+      });
+      expect(await pakken(godkjenner, lagt.sti)).toMatchObject({
+        kravendring: { spor: 'forhold', varsel: false, hva: 'ny_dato' },
+      });
+      expect((await godkjennDet(lagt.sti, kropp)).kropp.error).toBe('KRAVET_ER_ENDRET');
+      expect(await journalen(lagt.sakId)).toHaveLength(3);
+    });
+
+    it.each([
+      ['vederlaget', 'ny_dato'],
+      ['forholdet', null],
+    ])(
+      'retter totalentreprenøren datoen for et varsel i vederlaget, er kravendringen for svaret på %s %s (GFK-U49)',
+      async (om, hva) => {
+        const lagt = om === 'vederlaget' ? await medVederlagssvaret() : await leggFram();
+        const { kropp } = await lastOppVedlegg(server.url, {
+          bruker: o.te,
+          prosjektId: o.prosjekt.id,
+          sakId: lagt.sakId,
+          innhold: Buffer.from('%PDF-1.7\n%%EOF\n'),
+          filnavn: 'varselet.pdf',
+        });
+        const legger = async (kommando: Record<string, unknown>) => {
+          const versjon = (await journalen(lagt.sakId)).length;
+          const svar = await direkte(o.te, lagt.sakId, versjon, kommando);
+          expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+        };
+        const { kravendring: foer } = await pakken(godkjenner, lagt.sti);
+        expect(foer).toBeNull();
+        await legger({
+          type: 'varsel',
+          varsler: [{ hjemmel: '34.4', arbeid: 'Riving' }],
+          ...SOM_BREV,
+          sendt: '2026-10-05',
+          dokumentasjon: [(kropp.vedlegg as { vedlegg_id: string }).vedlegg_id],
+        });
+        const u = utledJournal(await journalen(lagt.sakId), KJERNE);
+        const varselet = varsleneI(u.spor.vederlag)[0]!;
+        await teSender(lagt.sakId, { type: 'retting', gjelder: varselet.id, dato: '2026-10-02' });
+        const naa = await pakken(godkjenner, lagt.sti);
+        expect(naa.kravendring).toEqual(hva && { spor: 'vederlag', varsel: false, hva });
       }
     );
 
@@ -1231,7 +1286,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       });
     }
 
-    it('hever totalentreprenøren vederlagskravet, blir svaret på forholdet hos godkjenneren, som bekrefter det nye beløpet (GFK-U43)', async () => {
+    /** Svaret som godkjenner forholdet, lagt fram etter et vederlagskrav på 300 000 kr og et krav om sju dager. */
+    async function medGodkjentForhold() {
       const { sakId, kommando } = await medAvslaget();
       await teKrever(sakId, 300_000);
       const fristkravet = {
@@ -1246,12 +1302,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         type: 'brev',
         svar: [{ ...avslag, vurderinger: { resultat: 'godkjent', grunnlag_varslet_i_tide: true } }],
       };
-      const { sti } = await leggFramSvaret(server.url, o, sakId, {
+      const lagt = await leggFramSvaret(server.url, o, sakId, {
         versjon: 4,
         kommando: { ...svaret, ...(await sett(o.bh, sakId, svaret)) },
         godkjenner,
         tillegg: { stilling: 'Prosjektleder' },
       });
+      return { sakId, sti: lagt.sti };
+    }
+
+    it('returnerer godkjenneren svaret uten fullmakt etter at vederlagskravet er hevet, får saksbehandleren beløpet slik det er nå (GFK-U43)', async () => {
+      const { sakId, sti } = await medGodkjentForhold();
+      await teKrever(sakId, 500_000);
+      const retur = await send(godkjenner, `${sti}/returner`, { grunn: 'fullmakt' });
+      expect(retur.status, JSON.stringify(retur.kropp)).toBe(200);
+      const { kropp } = await send(o.bh, `/api/kjerne/saker/${sakId}/godkjenninger`);
+      expect(kropp.godkjenninger).toMatchObject([
+        { handling: { handling: 'returnert' }, verdi: { beloep: 500_000 + 6 * SATS } },
+      ]);
+    });
+
+    it('hever totalentreprenøren vederlagskravet, blir svaret på forholdet hos godkjenneren, som bekrefter det nye beløpet (GFK-U43)', async () => {
+      const { sakId, sti } = await medGodkjentForhold();
       const foer = await pakken(o.bh, sti);
       const lagtFram = foer.verdi.beloep!;
       expect(lagtFram).toBe(300_000 + 6 * SATS);

@@ -61,7 +61,9 @@ export interface Handling {
 
 export interface Kravendring {
   spor: Spor;
-  hva: 'endret' | 'trukket' | 'falt_bort';
+  /** Svaret gjelder et varsel og ikke et krav eller påberopelsen. */
+  varsel: boolean;
+  hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
 }
 
 /** Pakken i saken, slik teamet og godkjenneren ser den på siden for saken. */

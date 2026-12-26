@@ -4,14 +4,30 @@
  * fram, kan leses likevel (GFK-U48).
  */
 import type { Sakspakke } from '#lib/api/godkjenning.ts';
+import { erPostnummer } from '#lib/components/varden/blanketten.ts';
 import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
 import { brevAvFeltene, harTekst, type Brev, type BrevMedTekst } from '#lib/kjernesak/brevtekst.ts';
+import { medMellomrom, tekstenILeddene } from '#kjerne/innganger/blankett.ts';
+import type {
+  Avsnitt,
+  Blankettcelle,
+  Blankettkolonne,
+  Blankettrad,
+  Blankettrute,
+} from '#kjerne/typer.ts';
 import { brevaarsak, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 
-/** Avsnittene som bare står i brevet som ble lagt fram, og de som bare står i brevet nå. */
+/** En del av brevet: en overskrift, et felt, en rad eller partens egen tekst. */
+export interface Brevdel {
+  /** Ledeteksten i feltet, eller navnet på raden. */
+  etikett: string | null;
+  tekst: string;
+}
+
+/** Delene som bare står i brevet som ble lagt fram, og de som bare står i brevet nå. */
 export interface Tekstendring {
-  foer: string[];
-  naa: string[];
+  foer: Brevdel[];
+  naa: Brevdel[];
 }
 
 export interface SvaretNaa {
@@ -21,24 +37,87 @@ export interface SvaretNaa {
   tekstendring: Tekstendring | null;
 }
 
-const avsnittene = (b: BrevMedTekst): string[] => [
-  ...(b.brevtittel ? [b.brevtittel] : []),
-  ...b.deresRef.map(T.deresRef),
-  ...b.avsnitt.flatMap((a) => [...a.laast.split('\n\n'), ...(a.ledetekst ? [a.ledetekst] : [])]),
+const utenEtikett = (tekst: string): Brevdel => ({ etikett: null, tekst });
+
+/** Raden med navnet som etikett, og hver av de andre cellene på sin linje med det som står over tallet. */
+function delenAvRaden(celler: readonly Blankettcelle[], kolonner: readonly Blankettkolonne[] = []) {
+  const navn = erPostnummer(celler[0]) ? 2 : 1;
+  const teksten = (c: Blankettcelle) =>
+    medMellomrom(tekstenILeddene(c.tekst) + (c.merke ?? ''), c.tillegg);
+  return {
+    etikett: medMellomrom(
+      ...celler.slice(0, navn).map((c) => medMellomrom(c.ledetekst, teksten(c)))
+    ),
+    tekst: celler
+      .slice(navn)
+      .map((c, i) => medMellomrom(c.ledetekst ?? kolonner[navn + i]?.overskrift, teksten(c)))
+      .join('\n'),
+  };
+}
+
+const deleneAvRaden = (rad: Blankettrad, kolonner?: readonly Blankettkolonne[]): Brevdel[] => [
+  delenAvRaden(rad.celler, kolonner),
+  ...(rad.ruter ?? []).flatMap(deleneAvRuten),
 ];
 
-/** Avsnittene i `a` som ikke står i `b`, også når det samme avsnittet står flere ganger. */
-function bareI(a: readonly string[], b: readonly string[]): string[] {
+function deleneAvRuten(r: Blankettrute): Brevdel[] {
+  switch (r.art) {
+    case 'felt':
+      return [
+        {
+          etikett: medMellomrom(r.ledetekst, r.tillegg) || null,
+          tekst: [r.tekst, r.verdi ?? []].map(tekstenILeddene).filter(Boolean).join('\n'),
+        },
+      ];
+    case 'tallrad':
+      return [{ etikett: medMellomrom(r.ledetekst, r.vilkaar), tekst: tekstenILeddene(r.verdi) }];
+    case 'forutsetning':
+      return [utenEtikett(tekstenILeddene(r.tekst))];
+    case 'utdypning':
+      return r.tekster.map((t) => ({
+        etikett: [r.ledetekst, t.navn].filter(Boolean).join(', '),
+        tekst: t.tekst,
+      }));
+    case 'post':
+      return deleneAvRaden(r.rad);
+    case 'tabell':
+      return [
+        ...r.rader.flatMap((rad) => deleneAvRaden(rad, r.kolonner)),
+        ...(r.sum ? [delenAvRaden(r.sum, r.kolonner)] : []),
+        ...(r.fotnoter ?? []).map((f) => ({ etikett: f.merke, tekst: tekstenILeddene(f.tekst) })),
+      ];
+  }
+}
+
+const deleneAvAvsnittet = (a: Avsnitt): Brevdel[] =>
+  a.oppbygning?.art === 'blankett'
+    ? [
+        ...(a.overskrift ? [utenEtikett(a.overskrift)] : []),
+        ...a.oppbygning.ruter.flatMap(deleneAvRuten),
+      ]
+    : [
+        ...a.laast.split('\n\n').map(utenEtikett),
+        ...(a.utdypning ? [{ etikett: a.ledetekst ?? null, tekst: a.utdypning }] : []),
+      ];
+
+const delene = (b: BrevMedTekst): Brevdel[] => [
+  ...(b.brevtittel ? [utenEtikett(b.brevtittel)] : []),
+  ...b.deresRef.map((ref) => utenEtikett(T.deresRef(ref))),
+  ...b.avsnitt.flatMap(deleneAvAvsnittet),
+];
+
+/** Delene i `a` som ikke står i `b`, også når den samme delen står flere ganger. */
+function bareI(a: readonly Brevdel[], b: readonly Brevdel[]): Brevdel[] {
   const igjen = [...b];
-  return a.filter((t) => {
-    const plass = igjen.indexOf(t);
+  return a.filter((d) => {
+    const plass = igjen.findIndex((x) => x.etikett === d.etikett && x.tekst === d.tekst);
     if (plass >= 0) igjen.splice(plass, 1);
     return plass < 0;
   });
 }
 
 function tekstendringen(lagtFram: BrevMedTekst, naa: BrevMedTekst): Tekstendring | null {
-  const [a, b] = [avsnittene(lagtFram), avsnittene(naa)];
+  const [a, b] = [delene(lagtFram), delene(naa)];
   const endring = { foer: bareI(a, b), naa: bareI(b, a) };
   return endring.foer.length || endring.naa.length ? endring : null;
 }

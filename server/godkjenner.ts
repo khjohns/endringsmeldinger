@@ -15,11 +15,11 @@ import { BREVFELTENE, type ForhaandsvistBrev } from '../kjerne/kommandoer/komman
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../kjerne/kommandoer/skriving.ts';
-import type { Journalrad, Spor, Vedlegg } from '../kjerne/typer.ts';
+import { SPOR, type Journalrad, type Spor, type Vedlegg } from '../kjerne/typer.ts';
 import { UgyldigBeloep } from '../kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
-import { varsleneI } from '../kjerne/utledning/bortfallet.ts';
-import type { Utledning } from '../kjerne/utledning/typer.ts';
+import { beggeDelene, varsleneI } from '../kjerne/utledning/bortfallet.ts';
+import type { Sporutledning, Utledning } from '../kjerne/utledning/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import { lesJournal } from './lager.ts';
 import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjon.ts';
@@ -186,18 +186,52 @@ async function verdien(
 /** Kravet, påberopelsen eller varselet svaret gjelder, står ikke lenger i saken som da det ble lagt fram. */
 interface Kravendring {
   spor: Spor;
-  hva: 'endret' | 'trukket' | 'falt_bort';
+  /** Svaret gjelder et varsel og ikke et krav eller påberopelsen. */
+  varsel: boolean;
+  hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
 }
 
-/** GFK-U7: det første svaret som gjelder noe som er endret, eller `null`. Et krav i et annet spor teller ikke. */
-function kravendringen(kommando: Record<string, unknown>, u: Utledning): Kravendring | null {
-  for (const { spor, gjelder } of svarene(kommando)) {
-    const bortfall = u.bortfall[gjelder];
-    if (bortfall) return { spor, hva: bortfall.art === 'trekk' ? 'trukket' : 'falt_bort' };
+const kravene = (s: Sporutledning) => [...s.krav, ...s.kravUtenforRekken];
+
+/** Sporene der totalentreprenøren har endret en dato for kravet eller varselet etter `saksversjon`. */
+const sporMedEndretDato = (u: Utledning, saksversjon: number): Set<Spor> =>
+  new Set(
+    u.journal
+      .flatMap((h) => (h.art === 'dokument' && h.versjon > saksversjon ? h.dokument.utsagn : []))
+      .flatMap((x): Spor[] => {
+        if (x.art === 'korrigering') return ['forhold'];
+        if (x.art === 'kunnskapsdato') return ['vederlag'];
+        if (x.art !== 'retting') return [];
+        return SPOR.filter((spor) =>
+          [...kravene(u.spor[spor]), ...varsleneI(u.spor[spor])].some((e) => e.id === x.gjelder)
+        );
+      })
+  );
+
+/**
+ * GFK-U7 og GFK-U49: det første svaret som gjelder noe som er endret, eller `null`. Et krav i et annet
+ * spor teller ikke. En ny dato beholder ID-en til kravet, så den leses for seg.
+ */
+function kravendringen(
+  { brev, saksversjon }: Pick<LagretPakke, 'brev' | 'saksversjon'>,
+  u: Utledning
+): Kravendring | null {
+  const nyDato = sporMedEndretDato(u, saksversjon);
+  for (const { spor, gjelder } of svarene(brev.kommando)) {
     const sporet = u.spor[spor];
+    const varsel = beggeDelene(u, spor)
+      .flatMap(varsleneI)
+      .some((v) => v.id === gjelder);
+    const bortfall = u.bortfall[gjelder];
+    // Et trekk av påberopelsen tar med seg kravene i de andre sporene (KA-U51 punkt 4).
+    if (bortfall) {
+      const trukket = bortfall.art === 'trekk' && bortfall.spor === spor;
+      return { spor, varsel, hva: trukket ? 'trukket' : 'falt_bort' };
+    }
+    if (nyDato.has(spor)) return { spor, varsel, hva: 'ny_dato' };
     if (sporet.gjeldendeKrav?.id === gjelder) continue;
-    const erKrav = [...sporet.krav, ...sporet.kravUtenforRekken].some((k) => k.id === gjelder);
-    if (erKrav || !varsleneI(sporet).some((v) => v.id === gjelder)) return { spor, hva: 'endret' };
+    if (!varsel || kravene(sporet).some((k) => k.id === gjelder))
+      return { spor, varsel, hva: 'endret' };
   }
   return null;
 }
@@ -210,16 +244,19 @@ interface Naa {
 
 /** Saken kan ha kommet lenger enn da kjernen godtok svaret, så utregningen kan avvise det. */
 function svaretNaa(
-  kommando: Record<string, unknown>,
+  pakke: Pick<LagretPakke, 'brev' | 'saksversjon'>,
   u: Utledning,
   frister: Fristgrunnlaget['frister'],
   { regler }: Kjerne
 ): Naa {
   if (!u.forstaatt) return { verdi: null, kravendring: null };
-  const kravendring = kravendringen(kommando, u);
+  const kravendring = kravendringen(pakke, u);
   if (kravendring) return { verdi: null, kravendring };
   try {
-    return { verdi: fullmaktsverdi(svarene(kommando), u, frister, regler), kravendring: null };
+    return {
+      verdi: fullmaktsverdi(svarene(pakke.brev.kommando), u, frister, regler),
+      kravendring: null,
+    };
   } catch (feil) {
     if (feil instanceof UgyldigVurdering || feil instanceof UgyldigBeloep)
       return { verdi: null, kravendring: null };
@@ -234,7 +271,8 @@ type MedVerdienNaa<T extends LagretPakke = LagretPakke> = T & {
 };
 
 /**
- * De åpne pakkene med verdien slik den er nå, også når saken selv er endret (GFK-U43). Sakene i
+ * Pakkene med verdien slik den er nå, også når saken selv er endret (GFK-U43). Det gjelder de åpne, og de
+ * godkjenneren returnerte uten fullmakt, som legges fram for en med fullmakt til verdien nå. Sakene i
  * prosjektet leses én gang. Kan svaret ikke sendes, er verdien den fra da det ble lagt fram.
  */
 async function medVerdienNaa<T extends LagretPakke>(
@@ -243,13 +281,15 @@ async function medVerdienNaa<T extends LagretPakke>(
   { kjerne }: Avh
 ): Promise<MedVerdienNaa<T>[]> {
   const somLagtFram = (p: T) => ({ ...p, verdiNaa: p.verdi, kravendring: null });
-  if (pakker.every((p) => p.handling)) return pakker.map(somLagtFram);
+  const erFerdig = ({ handling: h }: T) =>
+    !!h && !(h.handling === 'returnert' && h.grunn === 'fullmakt');
+  if (pakker.every(erFerdig)) return pakker.map(somLagtFram);
   const { sakene, fristgrunnlagetFor } = await lesFristgrunnlagene(foresp, kjerne);
   return pakker.map((p) => {
     const sak = sakene.get(p.sakId);
-    if (p.handling || !sak) return somLagtFram(p);
+    if (erFerdig(p) || !sak) return somLagtFram(p);
     const { frister } = fristgrunnlagetFor(p.sakId);
-    const { verdi, kravendring } = svaretNaa(p.brev.kommando, sak.u, frister, kjerne);
+    const { verdi, kravendring } = svaretNaa(p, sak.u, frister, kjerne);
     return { ...p, verdiNaa: verdi ?? p.verdi, kravendring };
   });
 }
@@ -618,7 +658,7 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
           foer: async (foresp) => {
             const u = utledJournal(await lesJournal(foresp, sakId, false), avh.kjerne);
             const { frister } = await lesFristgrunnlaget(foresp, sakId, avh.kjerne);
-            const naa = svaretNaa(pakke.brev.kommando, u, frister, avh.kjerne);
+            const naa = svaretNaa(pakke, u, frister, avh.kjerne);
             if (naa.kravendring) throw new Stoppet(KRAVET_ER_ENDRET);
             if (!naa.verdi) throw new Stoppet(UKJENT_FULLMAKT);
             if (!dekker(fullmakt, naa.verdi)) throw new Stoppet(FULLMAKTEN_ER_ENDRET);

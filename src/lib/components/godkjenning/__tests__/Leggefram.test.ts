@@ -405,7 +405,7 @@ describe('kortet på saken', () => {
 
   it('er påberopelsen trukket mens brevet venter, sier kortet at det må tas tilbake (GFK-U7)', async () => {
     const vist = await lagtFram();
-    pakker[0] = { ...pakker[0]!, kravendring: { spor: 'forhold', hva: 'trukket' } };
+    pakker[0] = { ...pakker[0]!, kravendring: { spor: 'forhold', varsel: false, hva: 'trukket' } };
     await paaNytt(vist);
     expect(await overskrift('Svar på påberopelse kan ikke sendes slik det er')).toBeVisible();
     expect(
