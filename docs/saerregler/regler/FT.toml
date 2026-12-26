@@ -1692,7 +1692,7 @@ id = "FT-125"
 regel = "Regelsettet for fristsvaret har egne spørsmål når kravet er et varsel uten dager, eller når begrunnelsen er utsatt. Ved utsatt begrunnelse stilles bare spørsmålet om hindringen."
 sted = ["kjerne/regler/frist.ts:beregnSynlighet", "kjerne/spor/frist/frysing.ts:fristkravet"]
 utfall = "faller"
-grunn = "VS-U146 punkt 12: Byggherren svarer for hvert varsel kravet bygger på. Grenene nås heller ikke i dag, for kjernen leser alltid kravet som spesifisert."
+grunn = "VS-U146 punkt 12 og VS-U163 punkt 3: Byggherren svarer samlet på varslene etter punkt 33.4. Grenene nås heller ikke i dag, for kjernen leser alltid kravet som spesifisert."
 
 [[ikke_regel]]
 grunn = "Vern mot en ugyldig dato eller en feil i programmet. Datoene er kontrollert før de når hit"

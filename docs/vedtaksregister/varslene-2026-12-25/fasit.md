@@ -15,7 +15,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 | N7 | a) Ja. b) At påberopelsen i sak 1 ble trukket 8.10. c) Nei. d) Som en innsigelse i svaret på kravet i sak 2. Nei | L5, L10, S33, GR-U40 punkt 10 |
 | N8 | a) Begge. b) Innsigelsen gjelder bare varselet etter 34.1.3. 40 hvis den fører fram, og ellers 100. c) Bare varselet etter 34.1.3. d) Ja, hvis TE sier det. To | L5, L6, K1, OV-U89 punkt 8 og 13 |
 | N9 | a) Nei. Kravet viser til alle varslene etter 33.4 som er sendt i saken til og med kravet. b) Overtakelsen: 6 dager hvis innsigelsen fører fram, og ellers 14. Delfristen: 5 dager | L5, L6, VS-U88 punkt 1, 2 og 12, svar 76 D, VS-U163 punkt 2 |
-| N10 | a) Ja. b) Ja. c) Hele kravet på fristforlengelse er tapt. d) Nei | L1, P, D2, VS-U88 punkt 3, NS 8407 punkt 33.6.2 |
+| N10 | a) Ja. b) Ja. c) 0 dager, når BH ikke skriver noe annet. Partene avgjør om innsigelsen fører fram når dagene alt var krevd i e-posten 8.10. Løsningen viser hva punkt 33.6.2 sier. d) Nei | L1, P, D2, svar 76 D, VS-U163 punkt 4 og 5, NS 8407 punkt 33.6.2 |
 | N11 | a) BH legger den inn i skjemaet for ny endringsordre, med datoen 9.10 og dagene for hver frist. b) Nei. c) Nei, saken er stengt. TE starter en ny sak. d) Lar være å ta med saken, og svarer på kravet i et brev | L8, R11, R15, EO-U49 punkt 5, 12, 35 og 71 |
 | N12 | a) Ja. b) Nei. c) Nei. d) Ja | EO-U49 punkt 12, L1, L5 |
 | N13 | a) Ja. Fra dagen brevet sendes. b) De sender et nytt svar uten innsigelsen. Ja, for 300 er ikke hele kravet. c) I et kort brev. d) Retter registreringen der den ble lagt til feil, og legger den til i riktig sak | L1, L4, L9, KA-U88 punkt 7 og 11, OV-U17, OV-U18 |

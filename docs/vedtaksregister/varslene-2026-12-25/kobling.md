@@ -121,8 +121,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Regelen | Vedtaket | Definisjonen |
 | --- | --- | --- |
 | Om fremdriften ble hindret, står mellom V4 og V3 | VS-U88 punkt 16 og 17 | `Innsigelse.ikkeHindret` |
-| Et nytt varsel etter punkt 33.4 eller 34.1.2 tas imot også etter at kravet er sendt, når det gjelder en ny grunn. Arbeidsvalg, som oppdragsgiver har godkjent | VS-U93 punkt 4 og OV-U89 punkt 3, slik VS-U146 endrer dem | **Må kontrolleres i modellen** |
-| Høyst én forespørsel fra løsningen for hvert varsel etter punkt 33.4, og ingen etter begrunnelsen for det | VS-U88, beslutningsdelen, slik VS-U149 endret den | `Forespoersel`. **Må kontrolleres i modellen** |
+| Et nytt varsel etter punkt 33.4 eller 34.1.2 tas imot også etter at kravet er sendt, så lenge saken ikke er avsluttet eller stengt | VS-U163 punkt 1 og VS-U164, som endrer VS-U93 punkt 4 og OV-U89 punkt 3 | **Må kontrolleres i modellen** |
 | Frafallet av pålegget står alene i svaret, og bare når pålegget er byggherrens eget | GR-U41 punkt 1 og 2 | `svaretOmForholdetKanSendes`, `Grunn.kanFrafalles` |
 | Sammenfallet er betinget til forholdet er avklart | KA-U88 punkt 12 | `Kjerne.avklart` |
 | En forseringssak som viser til avslaget på fristkravet, sperrer verken trekk eller godtakelse av avslaget | KA-U95, KA-U96 (53 b A og 55 B) | **Må kontrolleres i modellen** (SU-24, SU-25, SU-36a, SU-42 og N44) |
