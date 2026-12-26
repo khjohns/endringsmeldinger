@@ -60,7 +60,7 @@ async function fyllUtDokumentet(dato: string) {
   await fireEvent.change(screen.getByLabelText('Dokumentet du varslet i'), {
     target: { files: [new File(['varsel'], 'epost.pdf', { type: 'application/pdf' })] },
   });
-  await screen.findByText('epost.pdf');
+  await screen.findByRole('button', { name: 'Fjern epost.pdf' });
   await skriv('Kort beskrivelse av varselet', 'E-posten til byggelederen.');
 }
 
@@ -70,6 +70,7 @@ describe('ny sak der varselet alt er gitt (resultat 1)', () => {
     await skriv('Beskrivelse av pålegget', 'Byggherren påla en annen fundamentering.');
     await skriv('Når mottok totalentreprenøren pålegget?', '2026-09-01');
     await fyllUtDokumentet('2026-09-02');
+    expect(screen.queryByText('Ingen vedlegg')).toBeNull();
     await seBrevet();
     expect(await screen.findByTestId('laast-tekst')).toHaveTextContent(
       'Påberopelsen bygger på varselet etter punkt 32.2 i totalentreprenørens e-post av 2. september 2026.'

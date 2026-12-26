@@ -200,7 +200,9 @@
       tittel.trim() && { lag: NYSAK.linjeTittel, tekst: tittel.trim() },
       valgt && {
         lag: NYSAK.linjeVedlegg,
-        tekst: s.vedlegg.map((v) => v.filnavn).join(', ') || NYSAK.ingenVedlegg,
+        tekst:
+          [...s.vedlegg, ...(gittFoer?.vedlegg ?? [])].map((v) => v.filnavn).join(', ') ||
+          NYSAK.ingenVedlegg,
       },
     ].filter((l): l is { lag: string; tekst: string } => !!l)
   );

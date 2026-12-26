@@ -26,10 +26,17 @@ import {
   UNDERKATEGORI_FRA_KATALOGEN,
 } from '#kjerne/format/koder.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
-import type { NySakTilServeren } from '#lib/api/kjerne.ts';
 import { registreringen, type Korrespondansevalg } from './korrespondansen';
 import { NYSAK } from './tekster/nysak';
-import type { Avsnitt, Blankettramme, Brevhode, Part, Rammetekst, Vedlegg } from '#kjerne/typer.ts';
+import type {
+  Avsnitt,
+  Blankettramme,
+  Brevhode,
+  Korrespondansetype,
+  Part,
+  Rammetekst,
+  Vedlegg,
+} from '#kjerne/typer.ts';
 
 /** Brevet avsenderen kontrollerer i brevkontrollen. */
 export type Kontrollbrev = {
@@ -43,6 +50,12 @@ export type Kontrollbrev = {
   inndeling: Avsnittsinndeling[];
 };
 
+/** Varselet etter punkt 32.2 som er gitt før, slik serveren tar det (`VARSEL_I_NY_SAK`). */
+export type VarseletINySak = Pick<
+  ReturnType<typeof registreringen>,
+  'sendt' | 'sendemaate' | 'beskrivelse' | 'dokumentasjon'
+> & { korrespondansetype: Korrespondansetype };
+
 /** Opprettelsen og påberopelsen, med brevteksten kjernen laget i brevkontrollen. */
 export interface NySak {
   /** ID-en saken får, bestemt før sendingen (LV-U4). */
@@ -50,7 +63,7 @@ export interface NySak {
   opprettelse: { type: 'opprett_sak'; sakstittel: string };
   paaberopelse: Paaberopelse;
   /** Dokumentet med varselet, lagt til før påberopelsen (VS-U146 punkt 10). */
-  varsel?: NySakTilServeren['varsel'];
+  varsel?: VarseletINySak;
   brev: ForhaandsvistBrev;
   /** Brevet avsenderen så, når forsøket skal gjenopptas etter ny innlasting. */
   kontrollertBrev?: Kontrollbrev;
@@ -278,7 +291,7 @@ export function kommandoene(u: Utfylling, kjerne: Kjerne, varsler?: Varselvalg[]
     ...(f.punkt322 && varsler ? { varsler } : {}),
   };
   // Skjemaet krever typen før brevet lages (`korrespondansefeilene`).
-  const varsel = gittFoer && (registreringen(gittFoer) as NonNullable<NySak['varsel']>);
+  const varsel = gittFoer && (registreringen(gittFoer) as VarseletINySak);
   return { opprettelse, paaberopelse, vedlegg, ...(varsel ? { varsel } : {}) };
 }
 
