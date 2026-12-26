@@ -1,6 +1,8 @@
 # Modellen med hele brev, i Lean
 
-26.12.2026, i [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498). Metodeprøve, ikke vedtak. TE er totalentreprenøren, BH er byggherren. Modellen er en uavhengig beskrivelse nummer to, og ikke en fasit ([V37](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082)). **Ingen andre har kontrollert denne versjonen.**
+26.12.2026, i [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498). Metodeprøve, ikke vedtak. TE er totalentreprenøren, BH er byggherren. Modellen er en uavhengig beskrivelse nummer to, og ikke en fasit ([V37](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082)). 
+
+**Modellen er fryst 26.12.2026.** Codex og Gemini har kontrollert den, og [utfallet](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090661433) er ført inn som prøver i byggestegene. Modellen rettes ikke mer, og tas fram igjen bare når et nytt prinsipp må prøves.
 
 Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/tree/be917fed4/docs/vedlegg/vernet-2026-12-25/modell) etter [76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088037418), [78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [82 B](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017), [83 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476), [ny ordlyd i VS-U167](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090347303), 75 A, V30–V33 og [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). Reglene som ikke står under, er uendret og beskrevet i README-fila der.
 
@@ -56,6 +58,8 @@ Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/t
 ### Den generelle regelen
 
 `den_generelle_regelen` gjelder hele brevet fra BH, etter hvert forløp. Den sier tre ting: Brevet med innsigelsen tas imot, innsigelsen er med, og alt BH ellers valgte, står. Den kan brukes på nytt på brevet den gir, så BH kan legge til flere innsigelser.
+
+**Beviset er svakere enn det høres ut:** Setningen kan være oppfylt uten at innsigelsen er med, når brevet ikke svarer på sporet den gjelder, eller når den viser til en kravpost som ikke finnes ([C3](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090647063)).
 
 | Innsigelsen | Når BH kan gjøre den | Det BH må si mer | Setning i [`Bevis6.lean`](Bevis6.lean) når ikke annet står |
 | --- | --- | --- | --- |
