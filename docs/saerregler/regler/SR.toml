@@ -727,6 +727,8 @@ tema = ["fullmakt", "godkjenning"]
 dekker = [
   "M:S3533a",
   "M:S3533b",
+  "M:S3557d",
+  "M:S3557f",
   "M:S3533h",
   "M:S3533i",
   "DM:koe_api.laas_godkjenningene",
@@ -821,7 +823,7 @@ dekker = [
   "M:S818a",
   "M:S3533c",
   "M:S818r",
-  "K:server/godkjenner.ts:fullmaktenEndret:FULLMAKTEN_ER_ENDRET",
+  "K:server/godkjenner.ts:FULLMAKTEN_ER_ENDRET:FULLMAKTEN_ER_ENDRET",
   "K:server/godkjenner.ts:godkjenn:FULLMAKT_IKKE_BEKREFTET",
   "K:server/godkjenner.ts:godkjenn:PAKKE_NEKTET",
   "K:server/godkjenner.ts:godkjenningsavvisning:PAKKE_NEKTET",
@@ -2131,9 +2133,10 @@ tema = ["godkjenning", "fullmakt"]
 [[regel]]
 id = "SR-191"
 regel = "Har byggherren sendt et annet brev som endrer forutsetningen for et svar som venter på godkjenning, blir svaret hos godkjenneren, som godkjenner det slik det nå er, eller returnerer det. Saksbehandleren får beskjed. Har totalentreprenøren endret eller trukket kravet svaret gjelder, går svaret tilbake til saksbehandleren. Er bare nummeret endret, godkjenner godkjenneren det på nytt. Er bare verdien av et svar i KOE-saken endret, blir brevet hos godkjenneren, som bekrefter det nye beløpet."
+sted = ["server/godkjenner.ts:svaretNaa", "server/godkjenner.ts:godkjenn"]
 belegg = ["GFK-U49", "GFK-U40", "GFK-U43"]
 utfall = "med videre"
-grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+grunn = "Bygget på serveren og i visningen (#3557). To brev som venter samtidig, kommer i en senere del av #818."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt"]
 
@@ -2203,19 +2206,22 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-199"
-regel = "Svaret som sendes, er det som ble lagt fram: Er saken endret siden, eller er teksten i brevet en annen, sendes det ikke. Vedlegget i et svar som venter, kan ikke slettes."
+regel = "Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort, eller når totalentreprenøren har endret en dato for et krav eller varsel i det samme sporet. Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes."
 sted = ["server/godkjenner.ts:godkjenn", "database/objekter/koe_api.slett_vedlegg.sql"]
-belegg = ["GFK-U7", "BF-56 D-5"]
+belegg = ["GFK-U7", "GFK-U43", "GFK-U49", "BF-56 D-5"]
 utfall = "med videre"
-endring = "Er bare nummeret endret, godkjenner godkjenneren det på nytt (GFK-U40). Kommer i del B av #818."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
   "M:S818d",
+  "M:S3557a",
+  "M:S3557b",
+  "M:S3557c",
+  "M:S3557e",
   "M:S818h",
   "M:S818j",
-  "K:server/godkjenner.ts:godkjenn:SAKEN_ER_ENDRET",
-  "K:server/godkjenner.ts:brevetEndret:BREVET_ER_ENDRET",
+  "K:server/godkjenner.ts:KRAVET_ER_ENDRET:KRAVET_ER_ENDRET",
+  "K:server/godkjenner.ts:UKJENT_FULLMAKT:UKJENT_FULLMAKT",
   "K:server/vedlegg.ts:slett:VEDLEGG_TIL_GODKJENNING",
   "DK:koe_api.slett_vedlegg:52112",
   "DC:koe.godkjenningspakke:godkjenningspakke_saksversjon",

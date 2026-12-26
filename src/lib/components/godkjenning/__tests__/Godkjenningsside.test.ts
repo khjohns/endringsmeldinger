@@ -16,10 +16,13 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import {
   linje,
   medGrunnlag,
+  medSvar,
   medVederlag,
   MERKING,
   SAK,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { brevfeltene, brevTilGodkjenning, harTekst } from '#lib/kjernesak/brevtekst.ts';
+import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { FORHOLDSPUNKTET } from '#kjerne/spor/forhold/tekst.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
@@ -41,6 +44,29 @@ const avslaget = {
   ],
 };
 
+const BREVHODE = {
+  prosjektnavn: 'Nye Eksempel skole',
+  kontraktsnavn: 'Totalentreprise',
+  avsender: { organisasjon: 'Byggherren KF', navn: 'Ola Berg' },
+  mottaker: { organisasjon: 'Totalentreprenøren AS', navn: null, stilling: null },
+  websak_saksnummer: null,
+  kopi: [],
+};
+
+/** Brevet saksbehandleren la fram for `godkjenner` i saken med påberopelsen. */
+function lagtFram(godkjenner: string): ForhaandsvistBrev {
+  const brev = brevTilGodkjenning(
+    avslaget,
+    SAK,
+    { ...MERKING, brevhode: BREVHODE },
+    medGrunnlag,
+    KJERNE,
+    { utarbeidetAv: { navn: 'Kari Lund', stilling: 'Prosjektleder' }, stilling: null, godkjenner }
+  );
+  if (!harTekst(brev)) throw new Error('Brevet ble ikke laget.');
+  return brevfeltene(brev);
+}
+
 const pakken = (g: Partial<Godkjenningen> = {}) => ({
   status: g.handling ? 'lukket' : 'aapen',
   godkjenning: {
@@ -56,7 +82,8 @@ const pakken = (g: Partial<Godkjenningen> = {}) => ({
     handling: null,
     venter_paa_deg: true,
     kan_trekkes: false,
-    saken_er_endret: false,
+    kravendring: null,
+    brev: g.handling ? null : lagtFram(g.godkjenner ?? 'Ola Berg'),
     kommando: avslaget,
     utarbeidet_av: { navn: 'Kari Lund', stilling: 'Prosjektleder' },
     stilling: 'Prosjektsjef',
@@ -81,14 +108,7 @@ function vis(journal: Journalrad[] = medGrunnlag, kontraktAktiv = true) {
       kan_foreslaa_sakskode: false,
       merking: {
         ...MERKING,
-        brevhode: {
-          prosjektnavn: 'Nye Eksempel skole',
-          kontraktsnavn: 'Totalentreprise',
-          avsender: { organisasjon: 'Byggherren KF', navn: 'Ola Berg' },
-          mottaker: { organisasjon: 'Totalentreprenøren AS', navn: null, stilling: null },
-          websak_saksnummer: null,
-          kopi: [],
-        },
+        brevhode: BREVHODE,
       },
     }),
   });
@@ -224,12 +244,23 @@ describe('brevet hos de andre på byggherrens side (GFK-U48)', () => {
     }
   );
 
-  it('er saken endret, sier siden at brevet må tas tilbake, ikke at det ikke er noe å gjøre (GFK-U7)', async () => {
-    api.hentPakken.mockResolvedValue(hosOla({ saken_er_endret: true }));
+  it('er kravet endret, sier siden at brevet må tas tilbake, og viser det med verdien og kommentaren (GFK-U7, GFK-U48)', async () => {
+    api.hentPakken.mockResolvedValue(
+      hosOla({
+        kravendring: { spor: 'forhold', varsel: false, hva: 'endret' },
+        godkjenner: 'Nina Solli',
+      })
+    );
     vis();
     await overskrift('Brevet kan ikke sendes slik det er');
+    expect(
+      screen.getByText(/^Totalentreprenøren har endret påberopelsen etter at Kari Lund la fram/)
+    ).toBeInTheDocument();
     expect(screen.getByText(/^Ta brevet tilbake, se over endringen/)).toBeInTheDocument();
     expect(screen.queryByText(/Du trenger ikke gjøre noe/)).toBeNull();
+    expect(screen.getByRole('article')).toHaveTextContent('Pålegget var ikke en endring.');
+    expect(screen.getByText('Se på begrunnelsen.')).toBeInTheDocument();
+    await overskrift(/^Godkjenneren må ha fullmakt/);
   });
 
   it('kan lese de andre brevene i saken, og teksten sier ikke at leseren skal godkjenne', async () => {
@@ -342,6 +373,58 @@ it('er brevet godkjent fra en annen fane, viser kvitteringen fullmakten som er l
   expect(screen.getByText(/^Du godkjente brevet med fullmakt til 6\s000\skr\.$/)).toBeVisible();
 });
 
+describe('et annet brev er sendt i saken, så brevet får et nytt nummer (GFK-U40)', () => {
+  it('godkjenneren ser det nye nummeret og sender brevet med det', async () => {
+    api.godkjennBrevet.mockResolvedValue({
+      event_id: 'e',
+      fullmakt: { art: 'beloep', beloep: 0 },
+    });
+    vis(medVederlag);
+    await overskrift('Brev til godkjenning');
+    expect(
+      screen.getByText(/^Et annet brev er sendt i saken\. Dette brevet får derfor nummer 3\./)
+    ).toBeInTheDocument();
+    await godkjennMedBekreftelse();
+    const { brev } = api.godkjennBrevet.mock.calls[0]![3] as { brev: ForhaandsvistBrev };
+    expect(brev.merking).not.toBe(lagtFram('Ola Berg').merking);
+    expect(brev.brevtekst).toEqual(lagtFram('Ola Berg').brevtekst);
+  });
+
+  it('er ingen brev sendt siden, står det ikke noe om nummeret', async () => {
+    vis();
+    await overskrift('Brev til godkjenning');
+    expect(screen.queryByText(/^Et annet brev er sendt i saken/)).toBeNull();
+  });
+});
+
+describe('teksten i brevet er en annen enn da det ble lagt fram (GFK-U49)', () => {
+  const brev = { ...lagtFram('Ola Berg'), brevtittel: 'Tittelen Kari la fram' };
+
+  it('godkjenneren ser hva som er endret, og godkjenner brevet slik det er nå', async () => {
+    api.hentPakken.mockResolvedValue(pakken({ brev }));
+    api.godkjennBrevet.mockResolvedValue({ event_id: 'e', fullmakt: { art: 'beloep', beloep: 0 } });
+    vis();
+    await overskrift('Endret i brevet');
+    const panelet = screen.getByRole('region', { name: 'Endret i brevet' });
+    expect(panelet).toHaveTextContent(
+      /Da brevet ble lagt fram\s*Tittelen Kari la fram\s*Slik det blir sendt\s*Svar på påberopelse/
+    );
+    expect(screen.getByRole('article')).not.toHaveTextContent('Tittelen Kari la fram');
+    expect(knapp(/^Returner til/)).toBeEnabled();
+    await godkjennMedBekreftelse();
+    const sendt = api.godkjennBrevet.mock.calls[0]![3] as { brev: ForhaandsvistBrev };
+    expect(sendt.brev.brevtittel).toBe(lagtFram('Ola Berg').brevtittel);
+  });
+
+  it('de andre hos byggherren ser endringen og brevet slik det ble lagt fram', async () => {
+    api.hentPakken.mockResolvedValue(pakken({ brev, venter_paa_deg: false, kan_trekkes: true }));
+    vis();
+    await overskrift('Endret i brevet');
+    expect(screen.getByRole('article')).toHaveTextContent('Tittelen Kari la fram');
+    expect(screen.getByRole('main')).not.toHaveTextContent(/\bdu\b/i);
+  });
+});
+
 describe('returen (U-14)', () => {
   const aapne = async () => {
     vis();
@@ -391,7 +474,11 @@ describe('returen (U-14)', () => {
 
 describe('når brevet ikke kan godkjennes (U-17)', () => {
   it.each([
-    ['endret sak', pakken({ saken_er_endret: true }), 'Brevet kan ikke sendes slik det er'],
+    [
+      'trukket krav',
+      pakken({ kravendring: { spor: 'forhold', varsel: false, hva: 'trukket' } }),
+      'Brevet kan ikke sendes slik det er',
+    ],
     [
       'tatt tilbake',
       pakken({
@@ -420,6 +507,7 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
   it('i en inaktiv kontrakt sier siden at brevet ikke kan godkjennes (DL-U17 punkt 10)', async () => {
     vis(medGrunnlag, false);
     await overskrift('Kontrakten er inaktiv');
+    expect(screen.getByRole('article')).toHaveTextContent('Pålegget var ikke en endring.');
     expect(screen.queryByRole('button', { name: GODKJENN })).toBeNull();
   });
 
@@ -429,13 +517,30 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
     await overskrift('Du kan ikke åpne dette brevet');
   });
 
-  it('saken blir endret mens godkjenneren leser: brevet er ikke sendt, og siden sier hvorfor (GFK-U7)', async () => {
-    api.godkjennBrevet.mockRejectedValue(avvist(409, 'SAKEN_ER_ENDRET'));
+  it('kravet blir endret mens godkjenneren leser: brevet er ikke sendt, siden sier hvorfor, og brevet kan leses (GFK-U7)', async () => {
+    api.godkjennBrevet.mockRejectedValue(avvist(409, 'KRAVET_ER_ENDRET'));
     vis();
     await overskrift('Brev til godkjenning');
-    api.hentPakken.mockResolvedValue(pakken({ saken_er_endret: true }));
+    api.hentPakken.mockResolvedValue(
+      pakken({ kravendring: { spor: 'forhold', varsel: false, hva: 'endret' } })
+    );
     await godkjennMedBekreftelse();
+    const tittelen = await overskrift('Brevet kan ikke sendes slik det er');
+    await waitFor(() => expect(tittelen).toHaveFocus());
+    expect(screen.getByText(/^Du trenger ikke gjøre noe\. Kari Lund må se på/)).toBeInTheDocument();
+    expect(screen.getByRole('article')).toHaveTextContent('Pålegget var ikke en endring.');
+    expect(screen.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('avviser kjernen svaret i saken slik den er nå, står grunnen og brevet som ble lagt fram', async () => {
+    api.hentPakken.mockResolvedValue(pakken());
+    vis(medSvar);
     await overskrift('Brevet kan ikke sendes slik det er');
+    expect(
+      screen.getByText(/^Saken er endret etter at Kari Lund la fram brevet\. \S/)
+    ).toBeInTheDocument();
+    expect(screen.getByRole('article')).toHaveTextContent('Pålegget var ikke en endring.');
+    expect(screen.queryByRole('button', { name: GODKJENN })).toBeNull();
   });
 
   it('endres fullmakten, står den nye med den gamle, og bekreftelsen må gis på nytt (GFK-U43)', async () => {

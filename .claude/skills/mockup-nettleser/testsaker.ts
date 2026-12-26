@@ -14,6 +14,7 @@
 import { createRequire } from 'node:module';
 import type { Forloep } from '../../../kjerne/tester/kjoerer.ts';
 import type { Handling } from '../../../kjerne/tester/klient.ts';
+import { aapneFraKoen, bildene, sendBrevet } from './godkjenningside.ts';
 
 /** Siden for én part i nettleseren, med det testsakene bruker av Playwright. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -26,7 +27,11 @@ type Nettleseren = {
   saksrute: string;
   ut: string;
   /** Legger fram svaret i brevkontrollen til byggherren (`leggFramBrevet`). */
-  leggFram: () => Promise<void>;
+  leggFram: (kommentar?: string) => Promise<void>;
+  /** Logger inn en til på byggherrens side: en i et annet team, eller en som er med i to. */
+  loggInn: (navn: 'kollega' | 'iToTeam') => Promise<Side>;
+  /** Sender handlingen gjennom serveren, som stegene i testsaken. */
+  send: (handling: Handling) => Promise<void>;
   /** Legger fram svaret, lar godkjenneren sende det og åpner saken på nytt for byggherren. */
   sendSvaret: () => Promise<void>;
   /** Retter datoen for overtakelsesfristen i kontrakten, som i driften. */
@@ -51,6 +56,13 @@ export type Testsak = {
 /** Venter til brevet og framleggingen er klare i brevkontrollen. */
 const tilFramleggingen = (bh: Side): Promise<void> =>
   bh.getByRole('button', { name: 'Legg fram til godkjenning', exact: true }).waitFor({ timeout: 30_000 });
+
+/** Brevet på siden for godkjenningen er det samme som `lagtFram`, uten hensyn til mellomrom. */
+const erLagtFram = (hvem: string, naa: string, lagtFram: string) => {
+  if (naa === lagtFram) return;
+  const plass = [...naa].findIndex((t, i) => t !== lagtFram[i]);
+  throw new Error(`${hvem} ser et annet brev enn det som ble lagt fram, fra «${naa.slice(plass, plass + 80)}», ikke «${lagtFram.slice(plass, plass + 80)}»`);
+};
 
 /** Avslutter saken fra siden for forholdet og viser den for begge parter (VS-U146 punkt 20). */
 async function avslutter({ te, bh, saksrute, ut }: Nettleseren, knappen: string | RegExp): Promise<void> {
@@ -860,6 +872,160 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.goto(saksrute);
       await te.getByRole('button', { name: /Svar på krav/ }).first().waitFor(vent);
       console.log('GOD fullmakten ble endret mens brevet ventet, og brevet er sendt med den nye');
+    },
+  },
+  'svaret-venter': {
+    tittel: 'Omlegging av fundamenter, akse 4–7',
+    formaal:
+      '#3557: saken endres mens svaret venter på godkjenning. Vederlagskravet heves, kravet svaret gjelder, endres, byggherren svarer på forholdet i et annet brev, og svaret er sendt før det tas tilbake.',
+    spor: 'forhold',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren ga pålegg om å flytte fundamentene.' },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 300000 }] },
+      // 302 dager fra overtakelsen er 250 hverdager med 1 000 kr i dagmulkt.
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 302 }] },
+    ],
+    async iNettleseren({ bh, godkjenner, saksrute, ut, leggFram, loggInn, send }) {
+      const vent = { timeout: 30_000 };
+      const paaSporet = (spor: string) => saksrute.replace(/spor=\w+/, `spor=${spor}`);
+      const bilde = (side: Side, navn: string) => bildene(side, ut, 'svaret-venter')(navn);
+      const arket = async (side: Side): Promise<string> =>
+        (await side.getByRole('main').getByRole('article').innerText()).replace(/\s+/g, ' ');
+      const staar = (side: Side, tekst: string | RegExp) => side.getByText(tekst).first().waitFor(vent);
+      const overskrift = (side: Side, navn: string | RegExp) => side.getByRole('heading', { name: navn }).first().waitFor(vent);
+      const tilBrevet = async (side: Side, spor: string) => {
+        await side.goto(paaSporet(spor));
+        await side.getByRole('link', { name: 'Til brevet' }).click(vent);
+        await side.getByRole('article').getByText('Til godkjenning · ikke sendt').waitFor(vent);
+      };
+      const fristsvaret = async (dager: string, kommentar?: string) => {
+        await bh.goto(paaSporet('frist'));
+        await bh.getByRole('button', { name: 'Svar på kravet' }).first().click(vent);
+        const svar = (spoersmaal: string, navn: string) =>
+          bh.getByRole('group', { name: spoersmaal }).getByRole('radio', { name: navn }).check();
+        await svar('Ble det varslet uten ugrunnet opphold?', 'Ja');
+        await svar('Er fremdriften hindret av forholdet?', 'Ja');
+        await svar('Ble kravet spesifisert uten ugrunnet opphold?', 'Ja');
+        await bh.getByLabel('Godkjente dager').fill(dager);
+        const begrunnelsen = bh.getByRole('textbox', { name: /begrunnelse|Fristforlengelse/i });
+        if (await begrunnelsen.count()) await begrunnelsen.first().fill('Arbeidet kan gå samtidig med grunnarbeidet.');
+        await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        await tilFramleggingen(bh);
+        await leggFram(kommentar);
+      };
+      const kollega = await loggInn('kollega');
+      const iToTeam = await loggInn('iToTeam');
+
+      // Svaret på fristkravet venter. Byggherren svarer på forholdet i et annet brev, så teksten blir en annen.
+      await fristsvaret('5', 'Se fremdriftsplanen.');
+      await tilBrevet(kollega, 'frist');
+      const fristbrevet = await arket(kollega);
+      await send({
+        handling: 'brev',
+        navn: 'S-g1',
+        sendt: dagenIOslo(),
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Svar på påberopelsen',
+        svar: [{ spor: 'forhold', resultat: 'avslaatt', varslet_i_tide: true }],
+      });
+      await godkjenner.goto(new URL('/godkjenninger', saksrute).href);
+      await godkjenner.getByRole('main').getByRole('listitem').getByRole('link').first().click(vent);
+      await overskrift(godkjenner, 'Endret i brevet');
+      await bilde(godkjenner, 'teksten-er-endret');
+      await tilBrevet(kollega, 'frist');
+      await overskrift(kollega, 'Endret i brevet');
+      erLagtFram('Kollegaen', await arket(kollega), fristbrevet);
+      await bilde(kollega, 'teksten-er-endret-kollega');
+      await bh.goto(paaSporet('frist'));
+      await staar(bh, /Teksten i brevet er derfor en annen nå/);
+      await bilde(bh, 'teksten-er-endret-kortet');
+
+      // Totalentreprenøren trekker fristkravet mens godkjenneren leser.
+      await send({ handling: 'trekk', spor: 'frist' });
+      await godkjenner.getByRole('checkbox').check();
+      await godkjenner.getByRole('button', { name: 'Godkjenn og send til totalentreprenøren' }).click();
+      await overskrift(godkjenner, 'Brevet kan ikke sendes slik det er');
+      await staar(godkjenner, /Totalentreprenøren har trukket kravet om fristforlengelse/);
+      erLagtFram('Godkjenneren', await arket(godkjenner), fristbrevet);
+      await bilde(godkjenner, 'kravet-er-trukket');
+      await tilBrevet(iToTeam, 'frist');
+      await staar(iToTeam, /Ta brevet tilbake og se om noe/);
+      await staar(iToTeam, 'Se fremdriftsplanen.');
+      await bilde(iToTeam, 'kravet-er-trukket-i-to-team');
+      await kollega.goto(paaSporet('frist'));
+      await overskrift(kollega, /kan ikke sendes slik det er/);
+      await bilde(kollega, 'kravet-er-trukket-kortet');
+      await kollega.getByRole('button', { name: 'Ta brevet tilbake', exact: true }).click();
+      await kollega.getByRole('heading', { name: /kan ikke sendes slik det er$/ }).waitFor({ state: 'detached', ...vent });
+      await godkjenner.reload();
+      await overskrift(godkjenner, 'Brevet er ikke lenger til godkjenning');
+      await staar(godkjenner, /BH Kollega tok brevet tilbake/);
+      await bilde(godkjenner, 'tatt-tilbake-av-kollega');
+      console.log('GOD kollegaen tok svaret tilbake, og siden sier det');
+    },
+  },
+  'svaret-venter-beloepet': {
+    tittel: 'Omlegging av fundamenter, akse 4–7',
+    formaal:
+      '#3557: forløpet i issuet. Svaret på forholdet venter mens totalentreprenøren sender et innlegg og hever vederlagskravet, og svaret er sendt før saksbehandleren tar det tilbake.',
+    spor: 'forhold',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', utdypning: 'Byggherren ga pålegg om å flytte fundamentene.' },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 300000 }] },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 302 }] },
+    ],
+    async iNettleseren({ te, bh, godkjenner, saksrute, ut, leggFram, loggInn, send }) {
+      const vent = { timeout: 30_000 };
+      const bilde = (side: Side, navn: string) => bildene(side, ut, 'beloepet')(navn);
+      const arket = async (side: Side): Promise<string> =>
+        (await side.getByRole('main').getByRole('article').innerText()).replace(/\s+/g, ' ');
+      const staar = (side: Side, tekst: string | RegExp) =>
+        side.getByText(tekst).filter({ visible: true }).first().waitFor(vent);
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click(vent);
+      const iTide = bh.getByRole('radio', { name: 'Nei', exact: true });
+      if (await iTide.count()) await iTide.check();
+      await bh.getByRole('radio', { name: /^Enig/ }).check();
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await tilFramleggingen(bh);
+      await staar(bh, /^550\s000\skr$/);
+      await leggFram('Pålegget er i referat 12.');
+      const kollega = await loggInn('kollega');
+      const kollegaLeser = async () => {
+        await kollega.goto(saksrute);
+        await kollega.getByRole('link', { name: 'Til brevet' }).click(vent);
+        await kollega.getByRole('article').getByText('Til godkjenning · ikke sendt').waitFor(vent);
+        return arket(kollega);
+      };
+      const lagtFram = await kollegaLeser();
+
+      await send({ handling: 'innlegg', part: 'TE', gjelder: 'K-g1', navn: 'I1' });
+      await send({ handling: 'krav', spor: 'vederlag', navn: 'K-v2', kravposter: [{ post: 'P1', beskrivelse: 'Fundamenter', oppgjoersform: 'tilbud', belop: 500000 }] });
+
+      await godkjenner.goto(new URL('/godkjenninger', saksrute).href);
+      await staar(godkjenner, /750\s000\skr/);
+      await bilde(godkjenner, 'koe');
+      await aapneFraKoen(godkjenner, new URL(saksrute).origin);
+      await staar(godkjenner, /^750\s000\skr$/);
+      await staar(godkjenner, /^Før 550\s000\skr$/);
+      await staar(godkjenner, /^Et annet brev er sendt i saken\. Dette brevet får derfor nummer \d+\. Teksten er den samme\.$/);
+      await staar(godkjenner, 'Pålegget er i referat 12.');
+      await bilde(godkjenner, 'brevet');
+      erLagtFram('Kollegaen', await kollegaLeser(), lagtFram);
+      await bilde(kollega, 'kollega');
+
+      // Kortet hos saksbehandleren er lest før godkjenneren sender brevet.
+      await bh.goto(saksrute);
+      await staar(bh, /Brevet krever nå fullmakt til/);
+      await bilde(bh, 'kortet');
+      await sendBrevet(godkjenner);
+      await bilde(godkjenner, 'sendt');
+      await bh.getByRole('button', { name: 'Ta brevet tilbake', exact: true }).click();
+      await bh.getByRole('heading', { name: /er til godkjenning hos / }).waitFor({ state: 'detached', ...vent });
+      await bilde(bh, 'sendt-foer-det-ble-tatt-tilbake');
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: /Svar på forholdet/ }).first().waitFor(vent);
+      console.log('GOD svaret er sendt med 750 000 kr, og saksbehandleren rakk ikke å ta det tilbake');
     },
   },
   'blankett-samlet-svar': {
