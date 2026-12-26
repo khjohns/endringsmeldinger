@@ -92,7 +92,12 @@ Den vanlige løsningen bygges en gang til, med den nye kjernen og en egen testba
 
 ## Hva som er fasit
 
-**Vedtakene er fasit, og ikke modellen.** Modellen er en uavhengig beskrivelse nummer to. Er kjernen og modellen uenige om et forløp, avgjøres det mot vedtaket før PR-en merges, og PR-en sier hvilken av dem som var feil. Moteksemplene fra kontrollene av modellen blir egne prøver mot vedtakene. Modellen rettes ikke på nytt før leddene i svaret er avgjort.
+**Vedtaket gjelder til det er endret, men verken vedtaket eller modellen går automatisk foran** ([V37](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082)). Modellen er en uavhengig beskrivelse nummer to. Er kjernen og modellen uenige om et forløp, undersøkes avviket før PR-en merges:
+
+1. Hvorfor ble vedtaket som det ble? Historikken står i vedtaksregisteret.
+2. Viser modellen en enklere eller bedre løsning?
+
+Er modellens løsning bedre, legges den fram for oppdragsgiver som en endring av vedtaket. Ellers rettes modellen eller kjernen. PR-en sier hva som ble valgt, og hvorfor. Moteksemplene fra kontrollene av modellen blir egne prøver mot vedtakene.
 
 ## En regel kan trenge flere prøver
 

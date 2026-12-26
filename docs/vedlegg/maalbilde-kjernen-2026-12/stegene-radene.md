@@ -39,8 +39,8 @@ Hver av dem har en ansvarlig og et tidspunkt. Orkestratoren oppretter issuene n�
 | Del D: D1 88 · SR 65 | 2 | #818. D1-88 er et spørsmål om hva som skjer når satsen endres, og avgjøres der | Før steg 4 er ferdig |
 | Del E: SR 192–193 | 2 | #818 | Før steg 6 er ferdig |
 | Del G: D1 29 · SR 194 | 2 | #818 | Før steg 9 |
-| Del H: SR 195–197 | 3 | Eget issue under #818. Dagens løsning har det heller ikke | Issuet finnes før steg 9. Orkestratoren avgjør milepælen |
-| **Forseringssaken:** EB 150 | 1 | Eget issue. Dagens løsning har den heller ikke | Som del H |
+| Del H: SR 195–197 | 3 | #818 (GFK-U47). Dagens løsning har det heller ikke | Ikke knyttet til et steg |
+| **Forseringssaken:** EB 150 | 1 | #1423. Dagens løsning har den heller ikke | Ikke knyttet til et steg |
 
 **De 8 radene som er spørsmål,** avgjøres i steget de står i. For en rad som faller, er kravet en test som viser at regelen er borte, eller en grunn til at det ikke trengs.
 

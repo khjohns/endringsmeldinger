@@ -24,7 +24,7 @@
 - **3 og 4 kan gå samtidig** når det felles er på plass: kravversjonen, varselet med ID, kravposten, svaret i ledd og godtakelsen. Det bygges først i steg 3.
 - **6 kan starte før 5 er ferdig.** 7 trenger begge.
 - **330 rader i serveren og basen endres ikke,** og 55 gjelder godkjenningen og forseringssaken. [Hver av dem har en ansvarlig og et tidspunkt](stegene-radene.md#radene-uten-et-steg).
-- **Vedtakene er fasit, ikke modellen** ([byggemåten](byggemaaten.md#hva-som-er-fasit)). Moteksemplene fra kontrollene av modellen er egne prøver i steget de gjelder.
+- **Et avvik mellom kjernen og modellen vurderes konkret,** og vedtaket gjelder til det er endret ([byggemåten](byggemaaten.md#hva-som-er-fasit)). Moteksemplene fra kontrollene av modellen er egne prøver i steget de gjelder.
 
 ## Godkjenningen (#818)
 
@@ -39,7 +39,7 @@ Et svar fra BH som går gjennom fullmakten, også et avslag, sendes først når 
 | E. Endringsordren | Godkjennes for seg, eller samlet med svaret på forholdet (SR-192 og SR-193) | 6 |
 | F. Registreringen av en endringsordre på papir | EO-U49 punkt 52 | 7 |
 | G. E-posten til godkjenneren, og påminnelsen | SR-194, GFK-U46 | Ingen av stegene. Ferdig før 9 |
-| H. TE sin egen godkjenning | SR-195 til SR-197, GFK-U45 | Ingen av stegene. Eget issue |
+| H. TE sin egen godkjenning | SR-195 til SR-197, GFK-U45 og GFK-U47 | Ingen av stegene |
 
 I dag finnes tabellene og prosedyrene, men ingen serverinngang lager en pakke (SR-199).
 
@@ -50,7 +50,7 @@ Milepæl «Første ekte sak». Hver PR i steg 1a–8:
 1. har én commit med modulene flyttet uendret, og så endringene
 2. flytter testene, feilinnføringene og radene i `LESBART` for modulene
 3. fører `bygget` i registeret, med en prøve for hvert lag i `proeves`
-4. kjører forløpene fra modellen, og de lagrede sakene steget kan lese. En forskjell avgjøres mot vedtaket før PR-en merges
+4. kjører forløpene fra modellen, og de lagrede sakene steget kan lese. En forskjell er avgjort før PR-en merges
 5. har skjermbilder av forløpet i testbyggingen, og `uu.mjs` er grønn
 6. avviser det som ikke er bygget ennå, med en egen kode
 
@@ -191,7 +191,7 @@ Ingenting her kastes hvis målbildet endres.
 | **#3508 og #3512:** Lesingen av tallet i kroppen, og topictypen | Serveren. En liten PR for hver |
 | **Del A av godkjenningen (#818)** | Serveren, basen og skjemaene for ett svar. Formen på svaret følger formatet og venter |
 | **Den samme stien til kjernen overalt:** 28 filer bruker en relativ sti i stedet for `#kjerne` | Bare importene. Én PR |
-| **Skissene** av de sju skjemaene | En økt for hver, etter [lista](skjemaene-som-maa-skisseres.md). Kravet, svaret og godtakelsen først |
+| **Skissene** av skjemaene | En økt for hver, etter [lista](skjemaene-som-maa-skisseres.md). Kravet, svaret og godtakelsen først |
 | **Sammenligningsgrunnlaget:** journalene, brevene og rapporttallene slik de er i dag | Et skript og de lagrede filene. Én PR |
 | **Prøver av skriveveien i basen:** opprettelse, filer, gjentatt og samtidig sending, og levering | Tester mot testbasen, uten ny kode. Én eller to PR-er |
 | **Tester for radene uten test** som er med videre | 239 i kjernen og 81 i serveren og basen. Begynn med serveren og basen, og med reglene i kjernen som er like. En regel som endres, prøves i steget sitt |

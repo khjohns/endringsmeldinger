@@ -56,7 +56,7 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 
 **Det modellen ikke har,** må utfallsdelen likevel ha: kravet om tilbud, V8, og hva som falt bort og ved hvilket brev (K-19).
 
-**Vedtakene er fasit.** At kjernen og modellen er like, viser bare at de to beskrivelsene er like ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
+**Vedtaket gjelder til det er endret.** At kjernen og modellen er like, viser bare at de to beskrivelsene er like ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
 
 ## Tekniske valg
 

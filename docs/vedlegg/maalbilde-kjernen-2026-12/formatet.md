@@ -347,7 +347,7 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 
 ## Kjernen og modellen
 
-**Vedtakene er fasit, ikke modellen.** Modellen er en uavhengig beskrivelse nummer to. Er kjernen og modellen uenige, avgjøres det mot vedtaket før PR-en merges.
+**Vedtaket gjelder til det er endret.** Et avvik mellom kjernen og modellen vurderes konkret ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
 
 - **Der kjernen har rett og modellen mangler noe (lest):** Modellen har `foerstGitt` på hele brevet. P3 og P13 krever det for hvert standpunkt (FM-10). Modellen legger delene for hvert varsel sammen til ett tall. P15 lar byggherren svare for hvert varsel (FM-47).
 - **Avslaget på justeringen er likt i modellen og formatet (lest på `claude/modell-71-3498`, `be917fe`).** Det står etter 34.1.2 og foran 34.1.3 og 34.3.3, og svaret sier da ikke hva som gjelder ellers (VS-U158). Det gjelder også når bare varselet etter 34.1.3 kom for sent ([V30](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077492764), CF-21). To forskjeller gjenstår:
@@ -362,7 +362,7 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 
 ## Valg som ikke følger av et vedtak
 
-Arbeidsvalg i denne runden. Orkestratoren kan endre dem.
+Arbeidsvalg i denne runden. Nr. 2, 4, 6 og 7 er nå [svar fra oppdragsgiver](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) (V36, V34, V35 og V30 med V33).
 
 1. **Leddet `ingen_justering` og `ikke_sagt`** (FM-82) er formen for VS-U158. Avslår byggherren justeringen og har en innsigelse etter 34.1.3 eller 34.3.3, må avslaget stå foran.
 2. **Byggherren kan vise til en forespørsel i en annen sak, også når kravet ikke viser til varselet det gjaldt.** VS-U157 sier at innsigelsen aldri hindres, og V4 at forespørselen følger varselet «til hver sak der varselet brukes». Formatet tar imot begge lesningene. Er den videre lesningen feil, er det kontrollen før sending som endres.
@@ -371,7 +371,7 @@ Arbeidsvalg i denne runden. Orkestratoren kan endre dem.
 5. **Et krav i et dokument har ikke noen varsel-ID,** bare et varsel. Brukes e-posten med kravet som varsel i to saker, er det to varsler.
 
 6. **Et brev som bytter til varselet byggherren spurte om, er svaret på forespørselen** når dagene ikke er krevd på det varselet før (CF-24). Vedtakene sier det bare om kravet. Det endrer ikke utfallet, bare hva løsningen viser som svar.
-7. **Avslår byggherren justeringen, mener de at en annen oppgjørsform gjelder, og kom også varselet etter 34.1.3 for sent, er rekkefølgen:** den andre oppgjørsformen, avslaget, 34.1.3 og 34.3.3 (CF-31-34.1.3). Det er den eneste rekkefølgen som følger både V30 og V31. Uten avslaget står 34.1.3 foran oppgjørsformen, som før.
+7. **Avslår byggherren justeringen, mener de at en annen oppgjørsform gjelder, og kom også varselet etter 34.1.3 for sent, er rekkefølgen:** den andre oppgjørsformen, avslaget, 34.1.3 og 34.3.3 (CF-31-34.1.3). Det er den eneste rekkefølgen som følger både V30 og V31. Uten avslaget står 34.1.3 foran oppgjørsformen, som før. Godtar totalentreprenøren svaret, er det regningsarbeid uten utgiftene som alt var påløpt (V33).
 
 ## Venter
 
