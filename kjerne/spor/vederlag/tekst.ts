@@ -1175,7 +1175,9 @@ function svartabellen(
   b: Blankettbygger
 ): Blankettrute {
   const flere = felles.length > 1;
-  const merke = flere ? '**' : '*';
+  // Hver særskilt kravpost med to tall har sin egen fotnote (OV-U152).
+  const medNote = svarene.filter((x) => x.hvisITide);
+  const merket = (x: Postsvaret) => '*'.repeat(medNote.indexOf(x) + (flere ? 2 : 1));
   const { nummer, post, krevd } = BLANKETT.kolonner;
   const kolonnen: Blankettkolonne = flere
     ? { overskrift: BLANKETT.subsidiaert, merke: '*', vilkaar: 'fotnoten' }
@@ -1189,7 +1191,7 @@ function svartabellen(
     x.hvisITide
       ? [
           {
-            merke,
+            merke: merket(x),
             tekst: [
               ...x.hvisITide,
               ...ledd(
@@ -1211,7 +1213,7 @@ function svartabellen(
         nummercellen(x.p),
         celle(postbeskrivelsen(x.p)),
         krevdcellen(x.p),
-        { tekst: x.svaret, ...(x.hvisITide ? { merke } : {}) },
+        { tekst: x.svaret, ...(x.hvisITide ? { merke: merket(x) } : {}) },
       ],
     })),
     ...(krevde.length > 1
