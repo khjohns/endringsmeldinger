@@ -774,9 +774,10 @@ sted = [
   "server/godkjenning.ts:PakkeAvsluttet",
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
 ]
-belegg = ["GFK-U34 punkt 1"]
+belegg = ["GFK-U34 punkt 1", "GFK-U48"]
 tester = ["server/tester/godkjenning.test.ts"]
 utfall = "med videre"
+endring = "Svaret hører til byggherren og ikke til ett team, så pakkene trenger ikke være fra det samme teamet (GFK-U48)."
 grunn = "Verken feilkode eller feilinnføring i denne delen."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
@@ -789,8 +790,9 @@ sted = [
   "server/godkjenner.ts:returner",
   "server/godkjenning.ts:registrerHandling",
 ]
-belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 4", "GFK-U7", "GFK-U43"]
+belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 4", "GFK-U7", "GFK-U43", "GFK-U48"]
 utfall = "med videre"
+endring = "Alle i byggherrens team kan trekke svaret, ikke bare teamet som la det fram (GFK-U48)."
 grunn = "Lengden på kommentaren er en teknisk regel."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt"]
@@ -856,8 +858,9 @@ sted = [
   "server/godkjenning.ts:IkkeLengerGodkjenner",
   "database/objekter/koe_api.registrer_godkjenningshandling.sql",
 ]
-belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6"]
+belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6", "GFK-U48"]
 utfall = "med videre"
+endring = "Alle i byggherrens team kan trekke svaret og legge det fram på nytt (GFK-U48)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = ["M:S818l", "K:server/godkjenner.ts:godkjenningsavvisning:IKKE_LENGER_GODKJENNER"]
@@ -866,9 +869,10 @@ dekker = ["M:S818l", "K:server/godkjenner.ts:godkjenningsavvisning:IKKE_LENGER_G
 id = "SR-74"
 regel = "Godkjenneren har den samme tilgangen til saken som andre på byggherrens side. En godkjenner i et annet av byggherrens team ser svaret og vedleggene i det mens det venter, og etterpå bare sine egne handlinger, aldri interne notater."
 sted = ["server/godkjenner.ts:visPakken", "server/godkjenning.ts:lesPakke"]
-belegg = ["GFK-U9", "GFK-U34 E3"]
+belegg = ["GFK-U9", "GFK-U34 E3", "GFK-U48"]
 utfall = "med videre"
-grunn = "Vedtaksregisteret viser fortsatt GFK-U9 som gjeldende, og DL-U17 punkt 1 og CLAUDE.md viser til den. Det bør rettes der."
+endring = "Alle i byggherrens team ser svaret mens det venter, og historikken etterpå (GFK-U48)."
+grunn = "Vedtaksregisteret viser fortsatt GFK-U9 som gjeldende, og DL-U17 punkt 1 viser til den. Det bør rettes der."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [

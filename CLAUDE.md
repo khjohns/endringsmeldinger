@@ -161,8 +161,8 @@ TS-serveren mangler, og begrunnelsene, står i
   `aktor_id` er fortsatt den eneste formen for aktørens identitet på
   hendelsen, og resten av invarianten står.
 - **Interne notater og utkast er fail-closed.** Uten entydig team finnes det ikke noe
-  å lese eller skrive, heller ikke for forfatteren. Unntaket er at godkjenneren ser
-  pakken mens den er åpen, aldri notatene (GFK-U9). Et utkast som bare ligger i nettleseren
+  å lese eller skrive, heller ikke for forfatteren. Unntaket er at alle i
+  byggherrens team ser et svar som er lagt fram til godkjenning, aldri notatene (GFK-U48). Et utkast som bare ligger i nettleseren
   til den som skrev det, følger personen, prosjektet, saken og kontraktssiden, ikke teamet
   (#3465). Når tidslinjen fletter notatene og journalen, gjelder
   skjermingsfilteret begge.

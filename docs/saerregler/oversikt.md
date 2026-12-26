@@ -7,7 +7,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
 | **Kjernen** | 1496 | 1205 | 0 | 291 | 239 |
-| **Serveren og basen** | 478 | 225 | 239 | 14 | 84 |
+| **Serveren og basen** | 478 | 231 | 233 | 14 | 84 |
 
 ## Per del
 
@@ -23,9 +23,9 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 43 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 94 | 0 | 44 | 9 |
 | [Brevet og blanketten (TK)](#tk) | 154 | 135 | 0 | 19 | 13 |
-| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 202 | 102 | 94 | 6 | 66 |
+| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 202 | 105 | 91 | 6 | 66 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 13 | 50 | 1 | 0 |
-| [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 64 | 41 | 5 | 16 |
+| [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 67 | 38 | 5 | 16 |
 | [Basen: brukere, Catenda, levering og drift (D2)](#d2) | 102 | 46 | 54 | 2 | 2 |
 
 ## Per tema
@@ -46,9 +46,9 @@ En rad kan ha flere temaer, og noen har ingen.
 | Skjemaene og hva som tilbys | 54 | 54 | 0 | 0 | 6 |
 | Negative beløp | 55 | 53 | 0 | 2 | 9 |
 | Papirordre | 56 | 43 | 1 | 12 | 14 |
-| Fullmakt | 56 | 40 | 15 | 1 | 15 |
+| Fullmakt | 56 | 41 | 14 | 1 | 15 |
+| Godkjenning | 57 | 41 | 11 | 5 | 21 |
 | Datoene og rettingen av dem | 37 | 37 | 0 | 0 | 11 |
-| Godkjenning | 57 | 35 | 17 | 5 | 21 |
 | Fristdatoen og fullmakten | 26 | 26 | 0 | 0 | 4 |
 | Samme dag | 52 | 21 | 2 | 29 | 3 |
 | Akseptfristen | 16 | 16 | 0 | 0 | 4 |
@@ -1752,6 +1752,9 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-66 | Byggherrens saksbehandler legger fram svarene i ett brev, med brevteksten og verdien, for én godkjenner. Godkjenneren er en annen enn saksbehandleren og er med i et av byggherrens kontraktsteam, ikke i et av totalentreprenørens og ikke med leserolle. | gjenstår |  |
 | SR-67 | Et team kan bare ha én åpen pakke i en sak. | gjenstår |  |
 | SR-68 | En ny pakke kan bare erstatte en som er returnert eller trukket i samme sak og av samme team, og en pakke kan bare erstattes én gang. | gjenstår |  |
+| SR-69 | Godkjenneren kan godkjenne eller returnere svaret. Godkjenneren bekrefter fullmakten verdien krever, og er den en annen når svaret godkjennes, sendes det ikke. Godkjenningen sender brevet med det samme. En retur har en grunn, og en kommentar på høyst 4000 tegn når noe må endres. Bare teamet som la fram svaret, kan trekke det. | gjenstår |  |
+| SR-73 | Er godkjenneren ikke lenger med i et av byggherrens team, eller også med hos totalentreprenøren, kan de verken godkjenne eller returnere. Teamet må trekke svaret og legge det fram på nytt. | gjenstår |  |
+| SR-74 | Godkjenneren har den samme tilgangen til saken som andre på byggherrens side. En godkjenner i et annet av byggherrens team ser svaret og vedleggene i det mens det venter, og etterpå bare sine egne handlinger, aldri interne notater. | gjenstår |  |
 | SR-75 | Den som er med i et team for totalentreprenøren i prosjektet, kan ikke godkjenne for byggherren. Har Catenda aldri svart for et av totalentreprenørens team, kan ingen velges eller godkjenne, og svaret sier at det ikke kan kontrolleres. | gjenstår |  |
 | SR-78 | Køen viser bare svar som venter på brukeren, på tvers av prosjektene. Svarene i et prosjekt der brukeren ikke er på byggherrens side, er ikke med. | gjenstår |  |
 | SR-84 | Tillegget når flere poster erstatter en tidligere samlet, står bare ved én av dem, og de andre viser hvor det står. | gjenstår |  |
@@ -1798,10 +1801,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-59 | Verdien av dagene for en frist er satsen ganger hverdagene i forlengelsen. Søndager, helligdager og høytidsdager regnes ikke med. Gjelder kravet flere frister, verdsettes hver for seg, og summen gjelder. | bygget |  |
 | SR-60 | Dager for en frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller har ukjent dato, kan ikke verdsettes. Gjelder flere av grunnene, vises den første i denne rekkefølgen. 0 dager har alltid verdien 0 kr. En frist som ikke kan verdsettes, vises uten hverdager, sats og verdi, også når noen av dem er kjent, og med grunnen. | bygget |  |
 | SR-64 | Verdien regnes i hele øre, rundet på samme måte som beløpene ellers. | bygget |  |
-| SR-69 | Godkjenneren kan godkjenne eller returnere svaret. Godkjenneren bekrefter fullmakten verdien krever, og er den en annen når svaret godkjennes, sendes det ikke. Godkjenningen sender brevet med det samme. En retur har en grunn, og en kommentar på høyst 4000 tegn når noe må endres. Bare teamet som la fram svaret, kan trekke det. | bygget |  |
 | SR-72 | Sender godkjenneren den samme handlingen på nytt, får de svar om at den er lagret. En annen handling, grunn eller kommentar enn den lagrede får svar om at svaret er lukket. Legges det samme svaret fram på nytt med samme kommando-ID, får saksbehandleren samme svar, og et annet svar med ID-en avvises. | bygget |  |
-| SR-73 | Er godkjenneren ikke lenger med i et av byggherrens team, eller også med hos totalentreprenøren, kan de verken godkjenne eller returnere. Teamet må trekke svaret og legge det fram på nytt. | bygget |  |
-| SR-74 | Godkjenneren har den samme tilgangen til saken som andre på byggherrens side. En godkjenner i et annet av byggherrens team ser svaret og vedleggene i det mens det venter, og etterpå bare sine egne handlinger, aldri interne notater. | bygget |  |
 | SR-76 | En godkjenner kan bare velges, og køen viser bare svar, i et prosjekt som er koblet og aktivt. | bygget |  |
 | SR-77 | Medlemslista hentes på nytt når den er for gammel, før godkjenneren velges og før køen vises, fordi godkjenneren må være medlem. | bygget |  |
 | SR-79 | Kan ikke teamene i ett prosjekt avklares, vises pakkene i de andre prosjektene, og svaret sier at lista ikke er fullstendig. | bygget |  |
@@ -1993,9 +1993,12 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D1-59 | Før saken finnes, kan bare totalentreprenøren laste opp vedlegg til den. De kan slettes, men ikke endres. | gjenstår |  |
 | D1-60 | Når saken opprettes, flyttes totalentreprenørens valgte vedlegg inn i den. Bare vedlegg personen selv har lastet opp for teamet sitt, flyttes, og mangler ett, opprettes ikke saken. Et vedlegg står aldri begge steder. | gjenstår |  |
 | D1-63 | Leveringen får bare vedlegg som står i brevet og er bundet i den samme saken og kontrakten. | gjenstår |  |
+| D1-67 | Bare den valgte godkjenneren kan godkjenne eller returnere svaret. Et svar i et annet team ser ut som et svar som ikke finnes. | gjenstår |  |
+| D1-68 | Bare teamet som laget pakken, kan trekke den. Alle i teamet kan gjøre det. | gjenstår |  |
 | D1-70 | En pakke som er godkjent, returnert eller trukket, er avsluttet for godt. Det gjelder også når to handler samtidig. Godkjenningen og brevet lagres i samme transaksjon. | gjenstår |  |
 | D1-71 | Et team har høyst én åpen pakke i en sak. Et annet av byggherrens team kan ha sin egen. | gjenstår |  |
 | D1-73 | Pakken, godkjenneren og hver handling med person og tidspunkt endres og slettes aldri. | gjenstår |  |
+| D1-77 | Saken er synlig for medlemmene av kontrakten. En godkjenner fra et annet av byggherrens team ser svaret mens det venter, aldri interne notater, og etterpå bare sin egen handling. En godkjenner på totalentreprenørens side slipper ikke til. | gjenstår |  |
 | D1-82 | Lista over teamene lagres bare når den er hentet fra Catenda-prosjektet kontrakten er koblet til nå. Er koblingen eller teamene endret mens lista ble hentet, må den hentes på nytt. Et team som ikke lenger er registrert, tas ut. | gjenstår |  |
 | D1-85 | Hver frist får et fast ID-nummer i kontrakten som aldri endres, så et krav kan vise til fristen også når navnet, nummeret eller datoen rettes. Brevet viser nummeret i kontrakten og navnet, ikke ID-en. | gjenstår |  |
 | D1-88 | En registrert sats for dagmulkt kan ikke endres når kontrakten har saker. En sats som mangler, kan registreres. Typen på en frist med registrert sats kan heller ikke endres da. | gjenstår | Bygger på T-2 i BF-54, som ikke er avklart: Hva skjer med verdien i svar som er til godkjenning, når satsen endres? Sperren er en midlertidig løsning uten vedtak. |
@@ -2032,9 +2035,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | D1-61 | Hvert vedlegg får én kvittering for dokumentet og én for plassen på topicen, i den rekkefølgen. En kvittering endres ikke, og en annen ID fra Catenda for det samme vedlegget avvises. | bygget |  |
 | D1-62 | Løsningen viser et vedlegg som levert først når det står på topicen i Catenda, ikke når bare dokumentet er lastet opp. | bygget |  |
 | D1-64 | Et vedlegg er en fil på 1 byte til 15 MiB med et filnavn som ikke er tomt eller slutter med mellomrom. Størrelsen og summen må stemme med innholdet. | bygget |  |
-| D1-67 | Bare den valgte godkjenneren kan godkjenne eller returnere svaret. Et svar i et annet team ser ut som et svar som ikke finnes. | bygget |  |
-| D1-68 | Bare teamet som laget pakken, kan trekke den. Alle i teamet kan gjøre det. | bygget |  |
-| D1-77 | Saken er synlig for medlemmene av kontrakten. En godkjenner fra et annet av byggherrens team ser svaret mens det venter, aldri interne notater, og etterpå bare sin egen handling. En godkjenner på totalentreprenørens side slipper ikke til. | bygget |  |
 | D1-78 | En godkjenner ser listen over de åpne pakkene der de er valgt, i alle kontraktene sine, og hvilke som venter på dem. Returnerte, trukne og helt godkjente pakker er ikke med, og heller ikke pakker i en inaktiv kontrakt. Pakken er fortsatt åpen mens kontrakten er inaktiv: Drift teller den, og den vises igjen når kontrakten blir aktiv. | bygget |  |
 | D1-81 | Løsningen lagrer hvem som er i partenes team i Catenda. En eldre henting skriver ikke over en nyere, og et team Catenda ikke svarte for, beholder den forrige lista. | bygget |  |
 | D1-83 | Begge parter og de med leserolle leser fristene, satsene for dagmulkt og kontraktssummen i kontrakten sin. Andre får ingenting. | bygget |  |
