@@ -481,7 +481,7 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
 
 /** Varselvalgene i de faste forløpene oversettes til kravpostens liste (VS-U146). */
 function medVarselvalg(p: Record<string, unknown>, h: Handling, u?: Utledning, navn?: Navn) {
-  const { varsel, klar_over_utgiftene, ...post } = p;
+  const { varsel, klar_over_utgiftene: klarOverUtgiftene, ...post } = p;
   const tidligere = u?.spor.vederlag.gjeldendeKrav;
   const foer = tidligere && kravposterI(tidligere).find((q) => q.id === p.id);
   const hjemler = [
@@ -491,8 +491,8 @@ function medVarselvalg(p: Record<string, unknown>, h: Handling, u?: Utledning, n
   ];
   const varsler = (hjemler.length || varsel === undefined ? hjemler : ['34.4']).map((hjemmel) => {
     const dato =
-      hjemmel === '34.1.3' && typeof (klar_over_utgiftene ?? h.klar_over_utgiftene) === 'string'
-        ? { klar_over_utgiftene: klar_over_utgiftene ?? h.klar_over_utgiftene }
+      hjemmel === '34.1.3' && typeof (klarOverUtgiftene ?? h.klar_over_utgiftene) === 'string'
+        ? { klar_over_utgiftene: klarOverUtgiftene ?? h.klar_over_utgiftene }
         : {};
     const dokumenter = (u?.journal ?? []).flatMap((r) => (r.art === 'lagt_til' ? [r.lagtTil] : []));
     const dokument =
