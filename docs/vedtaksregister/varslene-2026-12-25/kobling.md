@@ -6,7 +6,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 - **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/0ab01018/docs/vedlegg/bevis-hele-brev-2026-12-25) på `0ab01018`. En rad merket **R** er en regel modellen avviker fra. Rettingene i modellen etter kontrollen fra Codex er ikke kontrollert av andre.
 - **«Ikke i modellen»** har grunnen i raden.
 - **Fasiten** er ID-ene i [fasit.md](fasit.md).
-- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A, 71–73 B, 75 A, 76 D, 77 D, 78 C, 79 A og V30, V31 og V33** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
+- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A, 71–73 B, 75 A, 76 D, 77 D, 78 C, 79 A, 80 A og V30, V31 og V33** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
 
 ## Felles og vedtak 1
 
@@ -48,7 +48,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 10 b | Trekket av påberopelsen vises med datoen, og varselet kan brukes igjen | 24-6.3 | `Kjerne.varslet` tømmes ikke. Visningen er ikke i modellen | – | N7 |
 | 11 | Byttet i et kort brev endrer ikke utfallet, og svaret gjelder det gamle varselet til byggherren svarer på nytt | 15 A, MM-U63 | `bytt`, `Handling.viserTil`, `OmForholdet.viserTil`. Rettingen av datoen på et dokument er den samme handlingen | H10, `H10_forholdet`, `sammenfall_uten_varsler` | N6, N25, N27, C2, C7, F71 |
 | 12 a | Innsigelsen er en del av svaret, og et nytt svar erstatter hele det forrige | 39 A, 36 B | `Svar`, `Spor.etterBh` | H2, H5 | N5, N6, N16, F32, F35 |
-| 12 b | Svaret kan ikke sendes før byggherren har tatt stilling til hvert varsel. For 33.4 og for 34.1.2 svarer de samlet | 39 A, 76 D punkt 3 og 77 D, VS-U163, VS-U164 | Ikke i modellen. Der betyr et svar som ikke nevner varselet, at byggherren ikke har en innsigelse. Kontrollen er i skjemaet | – | F28, N21 |
+| 12 b | Svaret kan ikke sendes før byggherren har tatt stilling til hvert varsel. For 32.2, for 33.4 og for 34.1.2 svarer de samlet. **Må kontrolleres i modellen** for 32.2 | 39 A, 76 D punkt 3, 77 D og 80 A, VS-U163, VS-U164, VS-U166 | Ikke i modellen. Der betyr et svar som ikke nevner varselet, at byggherren ikke har en innsigelse. Kontrollen er i skjemaet | – | F28, N21, N75 |
 | 12 c | Forholdet, vederlaget og fristen har hvert sitt svar | 31, KA-U88 punkt 6 | `Innhold`, `virkning` | H4 | F31, N19 |
 | 12 d | Innsigelsen frafalles i et nytt svar eller i en endringsordre | 30, R4, 24-19.2 | `Spor.etterBh`, `medOrdre` | H5 | N5 d, N13 b, N17, N35, C6 |
 | 12 e | Et nytt svar må godtas, unntatt ved frafall av pålegget, godkjenning av forholdet, og godkjenning av hele kravet uten en annen innsigelse enn V8 | 21 B, KA-U88 punkt 11, OV-U115 punkt 25 | `Spor.fulltSamsvar`, `Forhold.avklart` | H6, H7 | N13 b, N16, N35 |

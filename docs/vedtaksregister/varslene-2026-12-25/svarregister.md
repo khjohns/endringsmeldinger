@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–73 er serien fra 25.12, og 74–79 er fra 26.12. V30–V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–73 er serien fra 25.12, og 74–80 er fra 26.12. V30–V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**153 poster:** gjelder: 97, gjelder delvis: 26, erstattet: 27, uklart: 2, føring/bestilling: 1.
+**154 poster:** gjelder: 98, gjelder delvis: 26, erstattet: 27, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -505,7 +505,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): et varsel gjelder én ting etter én bestemmelse. To grunner er to varsler / B: brev og bestemmelse
 - **Ordrett:** «8. A: ja etter at tekst er kvalitetssikret»
 - **Begrunnelse eller forbehold:** Teksten må kvalitetssikres.
-- **Status:** gjelder delvis. Regelen om hva varselet gjelder, står. At innsigelsen «følger varselet» til nye kravposter og versjoner, er erstattet av 39 A. 76 D og 77 D erstatter regelen for varslene etter 33.4 og 34.1.2. Den står for de andre varslene.
+- **Status:** gjelder delvis. Regelen om hva varselet gjelder, står. At innsigelsen «følger varselet» til nye kravposter og versjoner, er erstattet av 39 A. 76 D og 77 D erstatter regelen for varslene etter 33.4 og 34.1.2, og etter 80 A er innsigelsen etter 32.2 samlet. Den står for de andre varslene.
 - **Regelen:** Et varsel gjelder én ting etter én bestemmelse, og en innsigelse rammer bare kravpostene som bygger på det.
 
 ## 9
@@ -1397,6 +1397,16 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Endrer 76, og gjelder også 77. Ført i VS-U163 punkt 2.
 - **Regelen:** Se VS-U163 punkt 2.
+
+## 80
+
+- **Svaret:** [8089609400](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089609400) · **Spørsmålet:** [8089544710](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089544710)
+- **Spørsmål:** Kan en innsigelse etter punkt 32.2 gjelde bare ett av flere varsler om samme pålegg?
+- **Alternativer:** A (anbefalt): nei, BH svarer samlet / B: ja, og BH kan likevel godkjenne endringen
+- **Ordrett:** «80 A på ubesvart spørsmål»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Endrer 8 for varslene etter 32.2. Ført som VS-U166.
+- **Regelen:** Se VS-U166.
 
 ## V30
 

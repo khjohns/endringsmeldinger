@@ -63,6 +63,7 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-44 | Frafalt | – | Totalentreprenøren sender en ny versjon uten å ha trukket | Frafallet står til byggherren svarer på nytt | **GR-U41 punkt 3 og 4** |
 | SU-45 | Godkjente eller frafalt før, og avslår nå | Ja eller nei | – | Ikke avklart. Det nye svaret erstatter det forrige | 12 |
 | SU-46 | Svart på påberopelsen | Ja eller nei | Totalentreprenøren bytter varselet etter punkt 32.2 i et kort brev | Uendret. Svaret gjelder det gamle varselet og kan fortsatt godtas | 11 |
+| SU-46a | Godkjenner. Totalentreprenøren har varslet to ganger etter punkt 32.2, og byggherren mener at det siste varselet kom for sent, men ikke det første | Nei | – | Avklart med en gang, som SU-32. Byggherren svarer samlet | 12, svar 80 A, **VS-U166** |
 | SU-47 | Avslo, og totalentreprenøren har godtatt avslaget | Ja eller nei | Totalentreprenøren vil trekke påberopelsen | Tas ikke imot. Saken er alt avsluttet | 19 og 20 |
 | SU-48 | Saken er avsluttet | – | En part sender et krav, et varsel, et bytte av varsel, en forespørsel, et svar eller en godtakelse | Tas ikke imot. Dokumenter, innlegg og rettinger av dokumenter og datoer tas imot, og endrer ikke utfallet | 20 |
 | SU-49 | Saken er avsluttet | – | Totalentreprenøren starter en ny sak om det samme forholdet | Sakene viser til hverandre. Den nye viser hva som er trukket eller godtatt, med datoen. Varslene kan brukes med datoene de har. Krav og byggherrens svar følger ikke med | 10 og 20 |

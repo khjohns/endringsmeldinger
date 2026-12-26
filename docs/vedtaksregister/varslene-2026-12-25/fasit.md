@@ -154,7 +154,7 @@ Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/is
 
 ## Lagt til med svarene 26.12
 
-Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752) og [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), og [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496), som er [godkjent](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D, 77 D og 79 A. De nye og de rettede er ikke prøvd på noen leser.
+Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752), [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658) og [80](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089609400), og [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496), som er [godkjent](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D, 77 D og 79 A. De nye og de rettede er ikke prøvd på noen leser.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
@@ -166,6 +166,7 @@ Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues
 | N72 | a) Ja, så lenge saken ikke er avsluttet eller stengt. b) Brevet sier hva forespørselen gjelder, og at TE alt har krevd dager. Løsningen viser hva punkt 33.6.2 sier om det. c) Det brevet TE sier svarer på den | Svar 76 D, VS-U163 punkt 4 |
 | N73 | a) Nei. b) Ja. c) Ja, når de har en innsigelse, til et krav viser til det. d) Nei. Det viser til begge | Svar 76 D, VS-U163 punkt 2, punkt 16 |
 | N74 | a) Ja. b) Når forespørselen ble sendt og levert, og når TE krevde dagene. Den sier ikke at svaret mangler. c) Partene | Svar 76 D, VS-U163 punkt 4 og 5 |
+| N75 | a) Nei, for de mener at et av varslene kom i tide. b) Ja, med en gang. c) Retten til å påberope pålegget som en endring er tapt, og med den kravene i saken | Svar 80 A, VS-U166, V1, punkt 12 |
 
 ## Forløpene fra utkast 14 som ikke er med
 
