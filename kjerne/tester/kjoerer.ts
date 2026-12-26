@@ -580,7 +580,7 @@ export class Kjoering {
     if (foran.length) {
       vurdert = await this.vurder(h);
       utfall = vurdert.utfall;
-      versjon += foran.length;
+      versjon = (await this.bane.journal()).at(-1)!.versjon;
     }
     if (utfall.godtatt && this.bane.kommando) {
       // Serveren vurderer kommandoen på nytt og skriver radene med sine egne ID-er.

@@ -176,7 +176,7 @@ export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelse
 const endrerUtfallet = (h: Domenehendelse): h is Utfallshendelse =>
   h.art !== 'lagt_til' && h.art !== 'ikke_i_saken';
 
-function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett): Utledning {
+export function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett): Utledning {
   const journal = [...lest];
   const falt = new Map<string, Bortfall>();
   for (const [i, h] of lest.entries()) {
