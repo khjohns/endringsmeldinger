@@ -111,10 +111,10 @@ sted = [
   "kjerne/frosset/frysing.ts:frys",
   "kjerne/frosset/standpunkt.ts:virkninger",
 ]
-belegg = ["MM-U60 punkt 2 og 3", "LV-U85 beslutningsdelen", "LV-U108", "VS-U159"]
+belegg = ["MM-U60 punkt 2 og 3", "LV-U85 beslutningsdelen", "LV-U108", "VS-U165"]
 tester = ["kjerne/tester/kjerne.test.ts", "kjerne/tester/svarlagene.test.ts"]
 utfall = "med videre"
-endring = "Hvert tall byggherren oppgir, lagres, for beløp også delene (VS-U159), med kravpostene eller fristene innsigelsen gjelder (VS-U146 punkt 15 og «Endret innhold» om KA-U4 og LV-U108)."
+endring = "Hvert tall byggherren oppgir, lagres, med kravpostene eller fristene innsigelsen gjelder (VS-U165, VS-U146 punkt 15 og «Endret innhold» om KA-U4 og LV-U108)."
 dekning = "prøven"
 i_det_nye = "ledd, deler, innsigelser, godkjenner_alt og regelversjon lagres i svaret"
 

@@ -1793,9 +1793,9 @@ sted = [
   "src/lib/components/varden/kommandoer.ts:Svarvalg",
   "src/lib/components/varden/fristsvar.ts:varselITide",
 ]
-belegg = ["VS-U146 punkt 15", "VS-U155", "VS-U163", "VS-U164"]
+belegg = ["VS-U146 punkt 15", "VS-U155", "VS-U163", "VS-U164", "VS-U165"]
 utfall = "med videre"
-endring = "For dagene skriver byggherren hvor mange de godkjenner for hver frist hvis innsigelsen fører fram, og for innsigelsen etter punkt 34.1.2 hva de godkjenner for hver kravpost. Det er 0 når de ikke skriver noe annet. Har kravposten ikke noe beløp, beskriver de med ord hva som eventuelt står igjen (VS-U163 og VS-U164). Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
+endring = "For dagene skriver byggherren hvor mange de godkjenner for hver frist hvis innsigelsen fører fram, og for innsigelsen etter punkt 34.1.2 hva de godkjenner for hver kravpost. Det er 0 når de ikke skriver noe annet. Har kravposten ikke noe beløp, beskriver de med ord hva som eventuelt står igjen (VS-U163 og VS-U164). Byggherren kan si at innsigelsen ikke gjelder en kravpost eller en frist (VS-U165). Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
 dekning = "utenfor kjernen"
 tema = ["fristberegning"]
 

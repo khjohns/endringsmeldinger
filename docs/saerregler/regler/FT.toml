@@ -1006,7 +1006,7 @@ tester = [
   "kjerne/tester/blankettfrist.test.ts: et tidligere varsel står i sin egen del med brevet som kilde",
 ]
 utfall = "med videre"
-endring = "Kravet viser til alle varslene etter punkt 33.4 som er sendt i saken. Totalentreprenøren kan også vise til et varsel i et dokument eller i en annen sak. Kravet er selv varselet når det ikke finnes et annet, eller når totalentreprenøren sier det (VS-U163 punkt 2)."
+endring = "Kravet viser til alle varslene etter punkt 33.4 som er sendt i saken. Totalentreprenøren kan også vise til et varsel i et dokument eller i en annen sak. Kravet er selv varselet når det ikke viser til et annet, eller når totalentreprenøren sier det (VS-U163 punkt 2)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "delvis"
 i_det_nye = "Valg av varsel: maaVelge med Sted.brev. Prøven avviser kravet selv som varsel, og brevet nevner det ikke."

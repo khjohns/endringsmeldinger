@@ -262,7 +262,7 @@ sted = [
 ]
 belegg = ["VS-U146 punkt 9", "VS-U163", "VS-U164"]
 utfall = "faller"
-grunn = "VS-U146 punkt 9 og VS-U163 punkt 2 og VS-U164: Totalentreprenøren sier hvilke varsler etter punkt 34.1.3 hver kravpost bygger på. Etter punkt 33.4 og 34.1.2 viser kravet til alle varslene i saken. Har saken ikke et varsel etter bestemmelsen, er kravet selv varselet."
+grunn = "VS-U146 punkt 9 og VS-U163 punkt 2 og VS-U164: Totalentreprenøren sier hvilke varsler etter punkt 34.1.3 hver kravpost bygger på. Etter punkt 33.4 og 34.1.2 viser kravet til alle varslene i saken. Kravet er selv varselet når det ikke viser til et annet, eller når totalentreprenøren sier det."
 dekker = ["M:F99", "M:F2529d"]
 
 [[regel]]
@@ -928,10 +928,10 @@ tema = ["svaret, varslene og innsigelsene"]
 id = "UT-77"
 regel = "Det prinsipale og det subsidiære sammenliknes hver for seg. Har svarene like mange tilfeller, sammenliknes hvert, ellers bare det første og det siste. Et tilfelle uten beløp regnes som 0 i sammenlikningen. Det vises likevel som ukjent og ikke som 0."
 sted = ["kjerne/utledning/visning.ts:senkningen"]
-belegg = ["HF-U36 punkt 8", "VS-U159", "VS-U163"]
+belegg = ["HF-U36 punkt 8", "VS-U163", "VS-U165"]
 tester = ["kjerne/tester/taustomvarselet.test.ts: linje 329"]
 utfall = "med videre"
-endring = "Tilfellene følger bestemmelsene i VS-U146 punkt 15: V5, V6 og V7 for vederlaget, og V2, V4 og V3 for fristen. Er kravposten delt, legges delene sammen først (VS-U159). Dagene deles ikke (VS-U163 punkt 6)."
+endring = "Tilfellene følger bestemmelsene i VS-U146 punkt 15: V5, V6 og V7 for vederlaget, og V2, V4 og V3 for fristen. Byggherren har ett tall for hvert tilfelle, og verken beløpet eller dagene deles (VS-U163 punkt 6 og VS-U165)."
 dekning = "mangler"
 i_det_nye = "Senket svar: Tidligere svar på kravet huskes ikke, og sammenlignes ikke."
 tema = ["negative beløp", "svaret, varslene og innsigelsene"]
@@ -1150,7 +1150,7 @@ regel = "Kravet vises som varselet for en kravpost med justerte enhetspriser ell
 sted = ["kjerne/utledning/visning.ts:varsleneIVederlaget"]
 belegg = ["VS-U146 punkt 9", "VS-U163", "VS-U164"]
 utfall = "med videre"
-endring = "Gjelder også punkt 34.1.3. Har saken et varsel etter bestemmelsen, velger totalentreprenøren mellom det og kravet selv, eller begge. Senere versjoner må si hvilket varsel de bygger på. Etter punkt 33.4 og 34.1.2 er kravet varselet når det ikke finnes et annet, eller når totalentreprenøren sier det (VS-U163 punkt 2 og VS-U164)."
+endring = "Gjelder også punkt 34.1.3. Har saken et varsel etter bestemmelsen, velger totalentreprenøren mellom det og kravet selv, eller begge. Senere versjoner må si hvilket varsel de bygger på. Etter punkt 33.4 og 34.1.2 er kravet varselet når det ikke viser til et annet, eller når totalentreprenøren sier det (VS-U163 punkt 2 og VS-U164)."
 dekning = "modellen"
 i_det_nye = "varseletMaaVelges i maaVelge. Prøven: DETTE_BREVET, bare for 34.1.2 og 34.1.3."
 dekker = ["M:F2599c"]

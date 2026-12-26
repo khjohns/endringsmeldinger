@@ -6,7 +6,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
-| N1 | a) I vederlagskravet. Det knyttes ikke til P1. Nei. b) 3.10, datoen TE oppgir. c) Ja, men da bygger det ikke på e-posten. Den kan TE vise til i et kort brev etterpå. d) Kravet selv, 1.11 | L5, svar 77 D, VS-U164 |
+| N1 | a) I vederlagskravet. Det knyttes ikke til P1. Nei. b) 3.10, datoen TE oppgir. c) Ja. Da er kravet selv varselet, fra 1.11. TE kan vise til e-posten i et kort brev etterpå. d) Kravet selv, 1.11 | L5, svar 77 D og 79 A, VS-U163 punkt 2 og VS-U164 |
 | N2 | a) Ingen krav og ingen svar i utfallet. b) TE sender påberopelsen og kravet, BH svaret og TE godtakelsen, alle som brev. c) At forholdet og de 400 ble godkjent i e-posten 12.10. Brevet er fra 5.11. d) Nei. De kan be om brevet i et innlegg | L1, L2, P |
 | N3 | a) Det e-posten ikke svarer på, her varselet. b) De 400 ble gitt i e-posten 12.10. Innsigelsen har bare datoen for brevet, 20.10. c) Nei | P, L4 |
 | N4 | a) Nei. De 350 er nye i brevet. b) 350 av 500. c) Partene. E-posten står fortsatt i saken | P: De 350 følger ikke av e-posten. L1 |
@@ -28,7 +28,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 | F13 | a) I begge sakene. b) I kravet i hver sak | Svar 12 A, OV-U143, L1 |
 | F24 | a) To. b) Nei. c) Nei. Ikke før BH har svart på den nye versjonen | L6, L4 |
 | F25 | a) To. b) Ja | L6 |
-| F28 | a) P1: 0 hvis innsigelsen fører fram, og ellers 100. P2: 40. b) Begge | VS-U134, L4 |
+| F28 | a) P1: 0 hvis innsigelsen fører fram, og ellers 100. P2: 40. b) Begge | VS-U134, L4, svar 78 C, VS-U165 |
 | F31 | a) I svaret på forholdet. b) Retten til å påberope pålegget som en endring er tapt, og med den kravene i saken | L4, NS 8407 punkt 32.2 |
 | F32 | a) I et nytt svar på kravet. b) Nei | L4, VS-U108 |
 | F33 | a) I et innlegg. b) Nei | VS-U89 |
@@ -154,11 +154,11 @@ Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/is
 
 ## Lagt til med svarene 26.12
 
-Skrevet fra svarene på [74](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752) og [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), og arbeidsvalget [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D og 77 D. De nye og de rettede er ikke prøvd på noen leser.
+Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752) og [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), og arbeidsvalget [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D, 77 D og 79 A. De nye og de rettede er ikke prøvd på noen leser.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
-| N67 | a) Delene, 120 for betongen og 80 for armeringen, hvilken innsigelse som gjelder hver del, hva de godkjenner, og de 40. b) 40 hvis begge innsigelsene fører fram, 120 hvis bare den om betongen gjør det, og 200 hvis ingen gjør det. BH skriver 40 selv, og løsningen regner ut de to andre. Fører bare den om armeringen fram, er det 120, og det står i begrunnelsen. c) 40. d) Nei | Svar 74 A, 77 D og 51, VS-U159, punkt 12 og 15. At BH skriver 40 selv, er et arbeidsvalg (VS-U164) |
+| N67 | a) P1: 40 hvis innsigelsen etter 34.1.3 fører fram, og ellers 120. P2: 0 hvis innsigelsen etter 34.1.2 fører fram, og ellers 80. BH sier at innsigelsen etter 34.1.2 ikke gjelder P1. b) P1 får også et tall for innsigelsen etter 34.1.2, og det er 0. c) 40. d) De kan avslå kravposten og skrive det i begrunnelsen. TE kan da sende et nytt krav med to kravposter | Svar 78 C, VS-U165, punkt 12 og 15 |
 | N68 | a) Nei, som hovedregel. b) Varslet om tegning 2 for seg og krevd dagene i en ny sak. Løsningen foreslår en ny sak når årsaken er ny, og TE avgjør. c) 11 hvis innsigelsen fører fram, og ellers 15. d) 11. e) Partene | Svar 76 D, VS-U163 punkt 1 og 3, punkt 12 |
 | N69 | a) Avslaget. b) Enhetsprisene uten justering og uten utgiftene som alt var påløpt. c) Ja. Svaret sier først regningsarbeid, og at enhetsprisene ikke justeres hvis enhetspriser likevel gjelder. d) Regningsarbeid, uten utgiftene som alt var påløpt | V30, V31 og V33, VS-U160. b) om utgiftene er et arbeidsvalg (V38) |
 | N70 | a) De beskriver det med ord, her at fasaden står igjen, og at enhetsprisene ikke justeres for den. b) Kravposten er tapt hvis innsigelsen fører fram | Svar 77 D, VS-U164 |

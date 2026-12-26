@@ -1,6 +1,6 @@
 # Tegningene til de to vedtakene
 
-25.12.2026, til OV-U150 og VS-U146, og rettet 26.12 etter VS-U159 til VS-U161, VS-U163 og VS-U164. [Vedtaksteksten](../../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) gjelder ved motstrid. Tegning 0–7c, «Alt som virker inn» og «Det som gjelder på tvers» er kopiert fra [grunnstrukturen](https://github.com/khjohns/endringsmeldinger/tree/claude/gallant-hamilton-iah5pk/docs/vedlegg/grunnstrukturen-2026-12-24) og [varselmodellen](https://github.com/khjohns/endringsmeldinger/tree/claude/varselmodellen-3414/docs/vedlegg/varselmodellen-2026-12-23), og bare det svarene har endret, er rettet.
+25.12.2026, til OV-U150 og VS-U146, og rettet 26.12 etter VS-U160, VS-U161 og VS-U163 til VS-U165. [Vedtaksteksten](../../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) gjelder ved motstrid. Tegning 0–7c, «Alt som virker inn» og «Det som gjelder på tvers» er kopiert fra [grunnstrukturen](https://github.com/khjohns/endringsmeldinger/tree/claude/gallant-hamilton-iah5pk/docs/vedlegg/grunnstrukturen-2026-12-24) og [varselmodellen](https://github.com/khjohns/endringsmeldinger/tree/claude/varselmodellen-3414/docs/vedlegg/varselmodellen-2026-12-23), og bare det svarene har endret, er rettet.
 
 | Tegningen | Vedtakene den viser | Rettet |
 | --- | --- | --- |

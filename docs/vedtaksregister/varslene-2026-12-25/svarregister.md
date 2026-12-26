@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–73 er serien fra 25.12, og 74–77 er fra 26.12. V30–V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–73 er serien fra 25.12, og 74–79 er fra 26.12. V30–V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**151 poster:** gjelder: 94, gjelder delvis: 28, erstattet: 26, uklart: 2, føring/bestilling: 1.
+**153 poster:** gjelder: 97, gjelder delvis: 26, erstattet: 27, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -985,7 +985,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ett tall for hvert tilfelle (0, 6, 14) / B: to tall
 - **Ordrett:** «45 A»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder delvis. Etter 74 A regner løsningen ut tallene når innsigelsene gjelder ulike deler av en kravpost med beløp. For dagene skriver BH hvert tall (76 D).
+- **Status:** gjelder. Presisert av 76 D og 78 C: Hvert tall forutsetter at også de neste innsigelsene fører fram.
 - **Regelen:** BH oppgir ett tall for hvert tilfelle av innsigelser.
 
 ## 46
@@ -1085,7 +1085,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): tre tall, og det fjerde tilfellet i begrunnelsen / B: fire tall
 - **Ordrett:** «tre tall». Først: «Kan slike særskilte krav naturlig og logisk kan anvende enhetspriser? Er det ikke fire tall hvis ingen av BHs innsigelser fører frem?»
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder delvis. Utfyller 45. Etter 74 A regner løsningen ut tallene når innsigelsene gjelder ulike deler av en kravpost med beløp. For dagene skriver BH hvert tall (76 D). Eksempelet med justerte enhetspriser er endret av 56 a.
+- **Status:** gjelder delvis. Utfyller 45, og er presisert som den. Eksempelet med justerte enhetspriser er endret av 56 a.
 - **Regelen:** BH oppgir ett tall for hver innsigelse og ett hvis ingen fører fram. Tilfellet der bare den første fører fram, skrives i begrunnelsen.
 
 ## 52
@@ -1345,7 +1345,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja / B, nærmest i dag: BH skriver selv alle tallene for hver del, og løsningen avviser svaret når de ikke stemmer
 - **Ordrett:** «Velger 74 A»
 - **Begrunnelse eller forbehold:** Oppdragsgiver så en tegning av forløpet, dagens skjema og en skisse av skjemaet før svaret.
-- **Status:** gjelder delvis. Endrer 45 og 51. Etter 76 D punkt 6 gjelder delingen bare beløp.
+- **Status:** erstattet av 76 D for dagene og av 78 C for beløp. Ikke ført som vedtak.
 - **Regelen:** BH oppgir for hver del varslene og forespørslene, og hva de godkjenner. Løsningen regner ut tallene. Hvert tall forutsetter at også alle de neste fører fram, og at de foran ikke gjør det.
 
 ## 75
@@ -1365,7 +1365,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** D (anbefalt): varselet gjelder forholdet, altså årsaken, og BH svarer samlet / B: som vedtakene nå. A, der BH deler dagene i deler, var forkastet før spørsmålet ble stilt
 - **Ordrett:** «D og D som anbefalt». Før svaret: «Er forhold a eller y? Hva hvis vi sammenligner med 33.2 som også sier "forholdet"?»
 - **Begrunnelse eller forbehold:** Oppdragsgiver visste at teksten ikke var lest av andre etter de siste rettingene.
-- **Status:** gjelder. Erstatter 58 og V35, og endrer 8, 63, 68, 71, 74 og V36. Ført som VS-U163.
+- **Status:** gjelder. Erstatter 58 og V35, og endrer 8, 63, 68, 71, 74 og V36. 79 A har erstattet en setning i punkt 2. Ført som VS-U163.
 - **Regelen:** Se de seks punktene i VS-U163.
 
 ## 77
@@ -1375,8 +1375,28 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** D (anbefalt): ja / B: som vedtakene nå
 - **Ordrett:** «D og D som anbefalt»
 - **Begrunnelse eller forbehold:** Som 76.
-- **Status:** gjelder. Erstatter V32, og endrer 8. 74 A står for beløp. Ført som VS-U164.
+- **Status:** gjelder. Erstatter V32, og endrer 8. Ført som VS-U164.
 - **Regelen:** Se VS-U164.
+
+## 78
+
+- **Svaret:** [8089001897](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897) · **Spørsmålet:** [8088940672](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672)
+- **Spørsmål:** Skal et beløp kunne deles innenfor en kravpost i BHs svar?
+- **Alternativer:** C (anbefalt): nei / D, 74 A for beløp: ja. A og B i [den første versjonen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088716221) ble ikke valgt
+- **Ordrett:** «C anbefalt. Er BH uenig i hvordan posten samler flere forhold så avslår han, skriver dette, så kan TE evt fremlegge nytt krav med flere poster». Om den første versjonen: «Forstår ikke 78. Er ikke det ulike kravposter? En for betong og en for armering»
+- **Begrunnelse eller forbehold:** Tillegget erstatter siste setning i C.
+- **Status:** gjelder. Erstatter 74. Ført som VS-U165.
+- **Regelen:** Se VS-U165.
+
+## 79
+
+- **Svaret:** [8088940672](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672) · **Spørsmålet:** [8088716221](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088716221)
+- **Spørsmål:** Når er kravet selv et varsel?
+- **Alternativer:** A (anbefalt): når det ikke viser til et annet, eller når TE sier det / B, slik 76 D var: når det ikke finnes et annet, eller når TE sier det
+- **Ordrett:** «79 A»
+- **Begrunnelse eller forbehold:** –
+- **Status:** gjelder. Endrer 76, og gjelder også 77. Ført i VS-U163 punkt 2.
+- **Regelen:** Se VS-U163 punkt 2.
 
 ## V30
 
