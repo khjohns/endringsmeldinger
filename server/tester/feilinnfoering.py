@@ -1846,10 +1846,10 @@ FEILINNFOERINGER = [
      "          return h.handling === 'godkjent'\n            ?",
      "          return false\n            ?",
      "godkjenner hen på nytt fra en annen fane"),
-    ("S818v", "en handling i en inaktiv kontrakt får en annen grunn enn kontrakten (DL-U17 punkt 10)", "server/godkjenner.ts",
-     "if (handling && !f.prosjekt.oppsett.kontraktAktiv) return",
-     "if (false) return",
-     "i en inaktiv kontrakt kan ingen godkjenne"),
+    ("S818v", "et nytt forsøk i en inaktiv kontrakt sier at ingenting er sendt, når brevet er sendt (DL-U17 punkt 10)", "server/godkjenner.ts",
+     "        const h = pakke ? pakke.handling : await lesEgenHandling(foresp, pakkeId);\n        if (h)",
+     "        const h = pakke ? pakke.handling : await lesEgenHandling(foresp, pakkeId);\n        if (erInaktiv(f)) return kontraktInaktiv();\n        if (h)",
+     "er brevet sendt før kontrakten blir inaktiv"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

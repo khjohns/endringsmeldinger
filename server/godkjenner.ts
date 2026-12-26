@@ -91,21 +91,19 @@ const bhKontekst = ({ bruker, prosjekt, side }: Forespoersel) => {
 };
 type BhKontekst = NonNullable<ReturnType<typeof bhKontekst>>;
 
-/**
- * En inngang bare byggherren har. Totalentreprenøren får samme svar enten noe venter eller ikke. En
- * handling krever at kontrakten er aktiv (DL-U17 punkt 10).
- */
+/** En inngang bare byggherren har. Totalentreprenøren får samme svar enten noe venter eller ikke. */
 const forByggherren =
-  (
-    behandle: (f: Forespoersel, avh: Avh, kontekst: BhKontekst) => Promise<Svar>,
-    handling: boolean
-  ) =>
+  (behandle: (f: Forespoersel, avh: Avh, kontekst: BhKontekst) => Promise<Svar>) =>
   async (f: Forespoersel, avh: Avh): Promise<Svar> => {
     const kontekst = bhKontekst(f);
-    if (!kontekst) return BARE_BYGGHERREN();
-    if (handling && !f.prosjekt.oppsett.kontraktAktiv) return kontraktInaktiv();
-    return behandle(f, avh, kontekst);
+    return kontekst ? behandle(f, avh, kontekst) : BARE_BYGGHERREN();
   };
+
+/**
+ * En handling krever at kontrakten er aktiv (DL-U17 punkt 10). Kalles etter at det lagrede utfallet er
+ * lest, for svaret sier at ingenting er sendt.
+ */
+const erInaktiv = ({ prosjekt }: Forespoersel) => !prosjekt.oppsett.kontraktAktiv;
 
 /** Svaret på en feil fra godkjenningen. Meldingene fra basen er ikke med i svaret (#831, 20.10). */
 function godkjenningsavvisning(feil: unknown): Svar {
@@ -200,11 +198,9 @@ function lagSvaret(
 }
 
 /** Det saksbehandleren ser før svaret legges fram: fullmakten som kreves, og hvem som kan velges. */
-async function visGrunnlaget(
-  { sakId, kropp }: Forespoersel,
-  avh: Avh,
-  kontekst: BhKontekst
-): Promise<Svar> {
+async function visGrunnlaget(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
+  const { sakId, kropp } = f;
+  if (erInaktiv(f)) return kontraktInaktiv();
   const { expected_version: forventet, kommando } = kropp;
   if (!erHeltall(forventet)) return ugyldig('expected_version må være et heltall ≥ 0.');
   if (!erObjekt(kommando)) return ugyldig('kommando er påkrevd.');
@@ -257,18 +253,6 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
   const stilling = lesStilling(kropp.stilling);
   if (Array.isArray(stilling)) return stilling;
   if (!kontekst.team) return MANGLER_TEAM();
-  let side;
-  try {
-    side = await sidenTilMedlemmet(avh.datalag, avh.catenda, f.prosjekt.prosjektId, godkjennerId);
-  } catch (feil) {
-    utilgjengelig('Siden til godkjenneren kunne ikke avgjøres', feil);
-  }
-  if (side?.rolle !== 'BH')
-    return feilsvar(
-      422,
-      'GODKJENNER_IKKE_I_TEAM',
-      'Godkjenneren er ikke med i et av byggherrens team i prosjektet. Velg en annen.'
-    );
   const brev = delKommandoen(kommando);
   const innholdet = (p: Pick<LagretPakke, 'brev' | 'godkjennerId' | 'kommentar' | 'stilling'>) =>
     kommandosum({ b: p.brev, g: p.godkjennerId, k: p.kommentar, s: p.stilling });
@@ -287,6 +271,23 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
   try {
     const foer = await gjort();
     if (foer) return foer;
+  } catch (feil) {
+    return godkjenningsavvisning(feil);
+  }
+  if (erInaktiv(f)) return kontraktInaktiv();
+  let side;
+  try {
+    side = await sidenTilMedlemmet(avh.datalag, avh.catenda, f.prosjekt.prosjektId, godkjennerId);
+  } catch (feil) {
+    utilgjengelig('Siden til godkjenneren kunne ikke avgjøres', feil);
+  }
+  if (side?.rolle !== 'BH')
+    return feilsvar(
+      422,
+      'GODKJENNER_IKKE_I_TEAM',
+      'Godkjenneren er ikke med i et av byggherrens team i prosjektet. Velg en annen.'
+    );
+  try {
     return await medSkrivegrunnlag<Svar>(
       avh.datalag,
       kontekst,
@@ -392,7 +393,7 @@ async function visPakken(
       if (!egen && !(await godkjennerIPakken(foresp, pakkeId))) return ingenPakke();
       const handling = egen && handlingssvar(egen, new Map());
       // I en inaktiv kontrakt er pakken skjult for godkjenneren, også når den venter (DL-U17 punkt 10).
-      const status = prosjekt.oppsett.kontraktAktiv ? 'lukket' : 'kontrakt_inaktiv';
+      const status = egen || prosjekt.oppsett.kontraktAktiv ? 'lukket' : 'kontrakt_inaktiv';
       return [200, { success: true, status, egen_handling: handling }];
     }
     const navn = await lesNavnene(foresp, sakId);
@@ -478,6 +479,7 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
           return h.handling === 'godkjent'
             ? lagret([201, { success: true, event_id: h.eventId }], utfallUsikkert)
             : lukket();
+        if (erInaktiv(f)) return kontraktInaktiv();
         if (pakke) return { pakke, navn: await lesNavnene(foresp, sakId) };
         return (await godkjennerIPakken(foresp, pakkeId)) ? lukket() : ingenPakke();
       }
@@ -580,9 +582,10 @@ const sammeTekst = (lagtFram: Partial<ForhaandsvistBrev>, sett: Record<string, u
 async function handle(
   avh: Avh,
   kontekst: BhKontekst,
-  { sakId, ressurs }: Forespoersel,
+  f: Forespoersel,
   handling: Extract<NyHandling, { handling: 'returnert' | 'trukket' }>
 ): Promise<Svar> {
+  const { sakId, ressurs } = f;
   if (!ressurs || !UUID.test(ressurs)) return ingenPakke();
   const pakkeId = ressurs;
   const svaret = (): Svar =>
@@ -597,6 +600,7 @@ async function handle(
       const pakke = await lesPakke(foresp, sakId, pakkeId);
       const h = pakke ? pakke.handling : await lesEgenHandling(foresp, pakkeId);
       if (h) return erGjort(h) ? svaret() : lukket();
+      if (erInaktiv(f)) return kontraktInaktiv();
       if (pakke) return null;
       return (await godkjennerIPakken(foresp, pakkeId)) ? lukket() : ingenPakke();
     });
@@ -651,7 +655,7 @@ const rute = (
   eksempel: (s) => `/api/kjerne/saker/${s}/godkjenninger${eksempel}`,
   tilgang: { prosjektrolle: 'member', kontraktsrolle: 'kreves' },
   ...(kroppsfelt ? { kroppsfelt: new Set(kroppsfelt) } : {}),
-  behandle: forByggherren(behandle, metode === 'POST'),
+  behandle: forByggherren(behandle),
 });
 
 export const GODKJENNINGSRUTER: readonly Saksrute[] = [

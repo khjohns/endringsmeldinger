@@ -4,7 +4,7 @@
 -- der, og da kan ingen velges (TL-12 i DL-U21). Svaret er en tabell og ikke en del av planen til
 -- kalleren (#3373).
 CREATE OR ALTER FUNCTION koe.kan_godkjenne(@prosjekt nvarchar(100))
-RETURNS @godkjennere TABLE (user_id uniqueidentifier NOT NULL PRIMARY KEY)
+RETURNS @godkjennere TABLE (user_id uniqueidentifier NOT NULL)
 AS
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM koe_sikkerhet.aktivt_prosjekt(@prosjekt))

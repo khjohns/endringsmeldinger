@@ -851,7 +851,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       expect(await antall()).toBe(foer + 1);
       expect(await iKoen(lagt.pakkeId)).toBe(false);
       expect((await send(o.bh, `${lagt.sti}/trekk`, {})).kropp.error).toBe('KONTRAKT_INAKTIV');
-      const nytt = { godkjenner_id: godkjenner.id };
+      const lest = (await send(o.bh, lagt.sti)).kropp.godkjenning as { kommando: object };
+      const nytt = {
+        expected_version: 2,
+        kommando_id: randomUUID(),
+        kommando: lest.kommando,
+        godkjenner_id: godkjenner.id,
+      };
       const leggFramNy = `/api/kjerne/saker/${lagt.sakId}/godkjenninger`;
       expect((await send(o.bh, leggFramNy, nytt)).kropp.error).toBe('KONTRAKT_INAKTIV');
       await medByttetTeam(o, godkjenner.subjekt, [o.prosjekt.bhTeam, raadgiverne], async () => {
@@ -863,6 +869,35 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       await gjoerKontraktenAktiv(drift.pool, o.prosjekt.id, { bedtOmAv: 'BH' });
       expect((await send(godkjenner, `${lagt.sti}/godkjenn`, kropp)).status).toBe(201);
       expect(await antall()).toBe(foer);
+    } finally {
+      await gjoerKontraktenAktiv(drift.pool, o.prosjekt.id, { bedtOmAv: 'BH' });
+      await drift.slett();
+    }
+  });
+
+  it('er brevet sendt før kontrakten blir inaktiv, sier et nytt forsøk at det er sendt, også fra et annet team (#3389, DL-U17 punkt 10)', async () => {
+    const drift = await opprettKjoeretid(o.datalag.base, { maks: 1, rolle: 'koe_driftsrolle' });
+    try {
+      await medByttetTeam(o, godkjenner.subjekt, [o.prosjekt.bhTeam, raadgiverne], async () => {
+        const [sendt, returnert] = [await leggFram(), await leggFram()];
+        const kropp = await godkjenningen(sendt);
+        const retur = { grunn: 'endres', kommentar: 'Vis til tegningen.' };
+        const foerste = await send(godkjenner, `${sendt.sti}/godkjenn`, kropp);
+        expect(foerste.status).toBe(201);
+        expect((await send(godkjenner, `${returnert.sti}/returner`, retur)).status).toBe(200);
+        await gjoerKontraktenInaktiv(drift.pool, o.prosjekt.id, {
+          bekreftetSkriftligAv: ['TE', 'BH'],
+        });
+        expect(await send(godkjenner, `${sendt.sti}/godkjenn`, kropp)).toMatchObject({
+          status: 201,
+          kropp: { event_id: foerste.kropp.event_id },
+        });
+        expect((await send(godkjenner, `${returnert.sti}/returner`, retur)).status).toBe(200);
+        expect((await send(godkjenner, sendt.sti)).kropp).toMatchObject({
+          status: 'lukket',
+          egen_handling: { handling: 'godkjent' },
+        });
+      });
     } finally {
       await gjoerKontraktenAktiv(drift.pool, o.prosjekt.id, { bedtOmAv: 'BH' });
       await drift.slett();

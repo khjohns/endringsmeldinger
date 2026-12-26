@@ -216,14 +216,15 @@ SELECT 1 AS tilgang WHERE koe_sikkerhet.slipper_pakke_synlig_eller_oppslag(@pros
 GO
 
 -- Handlingene: teamet som laget pakken, og aktørens egen handling på byggherrens side, også når
--- pakken er lukket (GFK-U9).
+-- pakken er lukket (GFK-U9) og når kontrakten er inaktiv (DL-U17 punkt 10).
 CREATE FUNCTION koe_sikkerhet.handling_synlig(
   @prosjekt_id nvarchar(100), @aktor_team_id nvarchar(32), @aktor_id uniqueidentifier)
 RETURNS TABLE WITH SCHEMABINDING AS RETURN
 SELECT tilgang FROM koe_sikkerhet.notat_synlig(@prosjekt_id, @aktor_team_id)
 UNION ALL
-SELECT tilgang FROM koe_sikkerhet.paa_byggherrens_side(@prosjekt_id)
+SELECT tilgang FROM koe_sikkerhet.kontraktsmedlem(@prosjekt_id)
  WHERE @aktor_id = TRY_CAST(SESSION_CONTEXT(N'koe_aktor') AS uniqueidentifier)
+   AND TRY_CAST(SESSION_CONTEXT(N'koe_side') AS nvarchar(4000)) = N'BH'
 UNION ALL
 SELECT tilgang FROM koe_sikkerhet.godkjenneroppslag(@prosjekt_id);
 GO
