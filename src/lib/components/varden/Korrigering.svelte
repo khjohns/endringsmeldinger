@@ -10,10 +10,15 @@
   import { korrigeringstittel } from '#kjerne/frosset/brevtittel.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
+  import type { OppgittDatofelt } from '#kjerne/typer.ts';
   import Datobrev from './Datobrev.svelte';
-  import { korrigeringen, type Korrigeringsvalg } from './kommandoer';
+  import Datokontroll from './Datokontroll.svelte';
+  import Knapp from './Knapp.svelte';
+  import { fokuser } from './mangler';
+  import { datoeneForVarslene, datokontrollen } from './varselvalget';
+  import { annenDatoEnn, korrigeringen, type Korrigeringsvalg } from './kommandoer';
   import { brevene, datoopplysningene } from './lesing';
-  import { FORHOLDET, KORRIGERING, OPPGITT, dagensDato } from './tekster';
+  import { FORHOLDET, KORRIGERING, OPPGITT, VARSELVALGET, dagensDato } from './tekster';
 
   let {
     kjernesak,
@@ -41,6 +46,14 @@
   });
   const lukket = $derived(avsluttetAvTe(u));
 
+  // Korrigeringen kan også rette hva datoen gjelder, når kategorien kan ha begge (VS-U146 punkt 17).
+  const hva = $derived(valg.hva ?? opplysningen.hva);
+  const annenDato = $derived(annenDatoEnn(u, hva));
+  async function byttHva(til: OppgittDatofelt, felt: string) {
+    valg.hva = til;
+    await fokuser(() => document.getElementById(felt));
+  }
+
   // Dagens dato i Oslo, som datofeltet ikke kan gå forbi (U-3).
   const idag = dagensDato();
 
@@ -48,8 +61,8 @@
   // samme med `DATOEN_ER_UENDRET` og datosperren.
   const datofeil = $derived(
     !valg.dato
-      ? KORRIGERING.skrivDatoen(opplysningen.hva)
-      : valg.dato === opplysningen.dato
+      ? KORRIGERING.skrivDatoen(hva)
+      : hva === opplysningen.hva && valg.dato === opplysningen.dato
         ? KORRIGERING.uendret(opplysningen)
         : valg.dato > idag
           ? KORRIGERING.etterIdag
@@ -61,7 +74,7 @@
   {kjernesak}
   {u}
   spor="forhold"
-  tittel={korrigeringstittel(opplysningen.hva)}
+  tittel={korrigeringstittel(hva)}
   tekster={KORRIGERING}
   rader={[
     { dt: KORRIGERING.duKorrigerer, dd: KORRIGERING.opplysningen(opplysningen) },
@@ -73,14 +86,32 @@
   ]}
   virkninger={[KORRIGERING.straks, ...(lukket ? [KORRIGERING.lukket] : [])]}
   iBrevkontrollen={[FORHOLDET.korrigeringenStaar(lukket, svarbrevet)].filter((v) => v !== null)}
-  dato={{ etikett: KORRIGERING.nyDato(opplysningen.hva), maks: idag, feil: datofeil }}
-  linjer={(dato) => [
-    KORRIGERING.linjeNy(opplysningen.hva, dato),
-    KORRIGERING.linjeTidligere(opplysningen),
-  ]}
-  iTidslinja={OPPGITT[opplysningen.hva]}
+  dato={{ etikett: KORRIGERING.nyDato(hva), maks: idag, feil: datofeil }}
+  linjer={(dato) => [KORRIGERING.linjeNy(hva, dato), KORRIGERING.linjeTidligere(opplysningen)]}
+  iTidslinja={OPPGITT[hva]}
   kommando={korrigeringen(valg, opplysningen)}
   bind:valg
   {onbrevkontroll}
   {onforkast}
-/>
+>
+  {#snippet underDatoen(felt)}
+    {#if annenDato}
+      <div class="bytt">
+        <Knapp variant="lenke" kompakt onclick={() => byttHva(annenDato, felt)}
+          >{VARSELVALGET.byttDato[annenDato]}</Knapp
+        >
+      </div>
+    {/if}
+    <Datokontroll
+      tekst={datofeil
+        ? null
+        : datokontrollen(datoeneForVarslene(u, undefined), { felt: hva, dato: valg.dato })}
+    />
+  {/snippet}
+</Datobrev>
+
+<style>
+  .bytt {
+    margin-top: var(--spacing-2);
+  }
+</style>

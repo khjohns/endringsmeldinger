@@ -72,6 +72,7 @@ export { BREVFELTENE } from '#kjerne/kommandoer/kommando.ts';
 /** Akseptfristen i byggherrens gjeldende svar så lenge TE kan godta det (HF-U23), for Varden (#2120). */
 export { akseptfristen } from '#kjerne/utledning/visning.ts';
 export { sisteDatoopplysning, varsleneEtterDato } from '#kjerne/spor/forhold/utledning.ts';
+export { varsleneSomKanVelges } from '#kjerne/utledning/visning.ts';
 /** Lagene svaret på forholdet opptar foran sporet i brevet med et svar (OV-U32). */
 export { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */

@@ -9,6 +9,7 @@
 -->
 <script lang="ts">
   import { FileText } from 'lucide-svelte';
+  import type { Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -49,6 +50,7 @@
     iTidslinja,
     kommando,
     valg = $bindable(),
+    underDatoen,
     onbrevkontroll,
     onforkast,
   }: {
@@ -85,6 +87,8 @@
     kommando: Record<string, unknown>;
     /** Datoen er «2026-09-20», og tom før TE har skrevet den. */
     valg: Korrigeringsvalg;
+    /** Det som står rett under datofeltet, med ID-en til feltet. */
+    underDatoen?: Snippet<[string]>;
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     onforkast: () => void;
   } = $props();
@@ -184,15 +188,18 @@
           {#each virkninger as v (v)}<p>{v}</p>{/each}
         </div>
 
-        <Datofelt
-          id={`${uid}-dato`}
-          etikett={dato.etikett}
-          hjelp={tekster.datoHjelp}
-          maks={dato.maks}
-          bind:verdi={valg.dato}
-          paakrevd
-          feil={flyt.forsoekt ? dato.feil : null}
-        />
+        <div>
+          <Datofelt
+            id={`${uid}-dato`}
+            etikett={dato.etikett}
+            hjelp={tekster.datoHjelp}
+            maks={dato.maks}
+            bind:verdi={valg.dato}
+            paakrevd
+            feil={flyt.forsoekt ? dato.feil : null}
+          />
+          {@render underDatoen?.(`${uid}-dato`)}
+        </div>
 
         <Tekstomraade
           id={`${uid}-forklaring`}
