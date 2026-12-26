@@ -12,12 +12,12 @@ import { kravetOgSvaret } from './vederlagsoversikt';
  * sier og hva en aksept gir, kommer fra kjernen gjennom `lagKjernesak`.
  */
 
-import { omtalen } from '#kjerne/frosset/brevdeler.ts';
+import { omtalen, omtalenAvDokumentet } from '#kjerne/frosset/brevdeler.ts';
 import { svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import {
+  datoenIPaaberopelsen,
   innholdIForholdet,
   innsigelsenIForholdet,
-  oppgittDato,
 } from '#kjerne/spor/forhold/format.ts';
 import {
   FORHOLDSGRUPPER,
@@ -27,13 +27,7 @@ import {
 } from '#kjerne/spor/forhold/tekst.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
-import {
-  datoForDokumentet,
-  dokumenterI,
-  foerDagen,
-  kalenderdag,
-  manglerBrevhode,
-} from '#kjerne/format/leser.ts';
+import { dokumenterI, kalenderdag, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import { fasteBeloepIKravet, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -44,10 +38,10 @@ import type {
   Brevhode,
   Rammetekst,
   Dokument,
-  IkkeFyltUt,
   Journalrad,
   Korrespondansetype,
   Krav,
+  LagtTil,
   Part,
   Sendemaate,
   Spor,
@@ -57,14 +51,10 @@ import type {
   Varselhjemmel,
   Vedlegg,
 } from '#kjerne/typer.ts';
-import { SPOR } from '#kjerne/typer.ts';
-import type { Korrespondansekategori } from './tekster/typer';
+import { SPOR, VARSELSPOR } from '#kjerne/typer.ts';
 import {
-  datoenDetBleSendt,
-  detSomRettes,
   elementenesSpor,
   type Kjernesakkontekst,
-  sakenPaaDagen,
   sisteDatoopplysning,
   alleKravene,
   beggeDelene,
@@ -72,8 +62,7 @@ import {
   slikDenVises,
   varseletMedId,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
-import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
+import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
@@ -136,13 +125,6 @@ export interface Brevet {
   /** Typen og sendemåten for korrespondanse lagt til (OV-U79), og `null` for et brev herfra. */
   korrespondansetype: Korrespondansetype | null;
   sendemaate: Sendemaate | null;
-  /**
-   * Det korrespondansen lagt til er etter kontrakten, lest av innholdet kjernen har lagret
-   * (U-10 i BF-49). `null` for et brev herfra.
-   */
-  kategori: Korrespondansekategori | null;
-  /** D-12 i BF-49: skjemaet parten avbrøt før korrespondansen ble lagt til som dokumentasjon. */
-  ikkeFyltUt: IkkeFyltUt | null;
   /** D-13 i BF-49: dokumentasjonen korrespondansen ble lagt til på nytt i stedet for. */
   retter: Rettingen | null;
   /** Korrespondansen som ble lagt til på nytt i stedet for denne dokumentasjonen (OV-U17). */
@@ -206,20 +188,9 @@ export function registreringene(
 }
 
 /** Den andre registreringen i en retting, også når den står i et annet spor (U-11 og U-12 i BF-49). */
-export type Rettingen = Pick<Dokument, 'id' | 'registrert' | 'beskrivelse'>;
-
-/** Kategorien for korrespondanse lagt til, av innholdet i dokumentet (U-10 i BF-49). */
-function kategoriAv(d: Dokument): Korrespondansekategori | null {
-  if (d.brevtekst !== null) return null;
-  if (d.krav.length) return 'krav';
-  if (d.svar.length) return 'svar';
-  if (d.utsagn.some((x) => x.art === 'aksept')) return 'aksept';
-  if (d.utsagn.some((x) => x.art === 'varsel')) return 'varsel';
-  return 'dokumentasjon';
-}
+export type Rettingen = Pick<LagtTil, 'id' | 'registrert' | 'beskrivelse'>;
 
 function artAv(d: Dokument): Brevet['art'] {
-  if (d.brevtekst === null) return 'registrert';
   if (d.svar.length) return 'svar';
   if (d.krav.length) return 'krav';
   const u = d.utsagn.find((x) => ['aksept', 'trekk', 'varsel', 'innlegg'].includes(x.art));
@@ -264,6 +235,21 @@ export function brevene(u: Utledning): Brevet[] {
   return brev;
 }
 
+/** Parten som har sagt det som står i dokumentet. Har begge, er det den som la det til. */
+const avsenderen = (d: DokumentISaken): Part =>
+  d.innhold.some((p) => p.avsender === d.lagtTilAv) ? d.lagtTilAv : d.innhold[0]!.avsender;
+
+/** Feltene bare et dokument lagt til har. */
+const UTEN_DOKUMENT = {
+  korrespondansetype: null,
+  sendemaate: null,
+  retter: null,
+  rettetAv: null,
+  ogsaaLagtTil: [],
+  sammeOppgittAv: [],
+  vistI: null,
+} satisfies Partial<Brevet>;
+
 function lesBrevene(u: Utledning): Brevet[] {
   const spor = elementenesSpor(u);
   // Innlegget hører til sporene til brevet det viser til, som står før det i journalen (G-7 i BF-03).
@@ -271,23 +257,73 @@ function lesBrevene(u: Utledning): Brevet[] {
   const varselsvar = new Set(
     SPOR.flatMap((n) => beggeDelene(u, n)).flatMap((s) => s.svarPaaVarsler.map((x) => x.id))
   );
-  const dokumentene = new Map(
-    u.journal.flatMap((h) => (h.art === 'dokument' ? [[h.dokument.id, h.dokument] as const] : []))
-  );
+  const dokumentene = new Map(u.dokumentene.map((d) => [d.id, d]));
   const rettingen = (id: string | null | undefined): Rettingen | null => {
     const d = id ? dokumentene.get(id) : undefined;
     return d ? { id: d.id, registrert: d.registrert, beskrivelse: d.beskrivelse } : null;
   };
-  const rettetAv = new Map(u.registrerteBrev.map((r) => [r.dokument, r.rettetAv]));
   const samme = u.sammeKorrespondanse;
   const vistI = new Map(samme.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const)));
   const gruppen = new Map(samme.map((g) => [g.dokument, g]));
-  const brev = u.journal.flatMap((h) => {
+  const dokumentet = (d: DokumentISaken): Brevet => {
+    const g = gruppen.get(d.id);
+    // Et punkt om et varsel har bestemmelsen, som sier hvilket spor det gjelder.
+    const sporene = d.innhold.flatMap((p) => p.spor ?? (p.hjemmel ? [VARSELSPOR[p.hjemmel]] : []));
+    brevetsSpor.set(d.id, [...new Set(sporene)]);
+    return {
+      id: d.id,
+      nummer: null,
+      avsender: avsenderen(d),
+      lagtTilAv: d.lagtTilAv,
+      registrert: d.registrert,
+      sendt: d.sendt,
+      spor: [...new Set(sporene)],
+      art: 'registrert',
+      viserTil: null,
+      forhold: null,
+      merking: null,
+      deresRef: [],
+      omtale: omtalenAvDokumentet(d),
+      brevtittel: null,
+      avsnitt: null,
+      beskrivelse: d.beskrivelse,
+      vedlegg: d.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({ vedlegg_id, filnavn })),
+      varselhjemler: [],
+      svarPaaVarselet: {},
+      korrespondansetype: d.korrespondansetype,
+      sendemaate: d.sendemaate,
+      retter: rettingen(d.retter),
+      rettetAv: rettingen(d.rettetAv),
+      ogsaaLagtTil: (g?.datoer ?? []).flatMap((x) => {
+        const o = x.dokument === d.id ? undefined : dokumentene.get(x.dokument);
+        return o
+          ? [
+              {
+                id: o.id,
+                lagtTilAv: o.lagtTilAv,
+                registrert: o.registrert,
+                sendt: x.sendt,
+                sendemaate: o.sendemaate,
+                vedlegg: o.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({
+                  vedlegg_id,
+                  filnavn,
+                })),
+                retter: rettingen(o.retter),
+              },
+            ]
+          : [];
+      }),
+      sammeOppgittAv: g?.henvisningFra ?? [],
+      vistI: vistI.get(d.id) ?? null,
+    };
+  };
+  const brev = u.journal.flatMap((h): Brevet[] => {
+    const lagtTil = h.art === 'lagt_til' ? dokumentene.get(h.lagtTil.id) : undefined;
+    if (lagtTil) return [dokumentet(lagtTil)];
     if (h.art !== 'dokument') return [];
     const d = h.dokument;
     const innlegg = d.utsagn.find((x): x is Utsagn<'innlegg'> => x.art === 'innlegg');
     const i = new Set<Spor>([
-      ...d.spor,
       ...d.krav.map((k) => k.spor),
       ...d.svar.map((s) => s.spor),
       // Et varsel har sporet selv, som et varsel for en kravpost (VS-U53).
@@ -299,16 +335,15 @@ function lesBrevene(u: Utledning): Brevet[] {
       }),
       ...((innlegg && brevetsSpor.get(innlegg.gjelder)) ?? []),
     ]);
-    const g = gruppen.get(d.id);
     brevetsSpor.set(d.id, [...i]);
     return [
       {
         id: d.id,
         nummer: d.brevnummer,
         avsender: d.avsender,
-        lagtTilAv: d.lagtTilAv,
+        lagtTilAv: d.avsender,
         registrert: d.registrert,
-        sendt: datoForDokumentet(d.opplysninger, 'sendt')?.dato ?? null,
+        sendt: null,
         spor: [...i],
         art: artAv(d),
         viserTil: innlegg?.gjelder ?? null,
@@ -322,40 +357,13 @@ function lesBrevene(u: Utledning): Brevet[] {
         brevtittel: d.brevtittel,
         ...(d.traadtittel === undefined ? {} : { traadtittel: d.traadtittel }),
         avsnitt: d.brevtekst,
-        // OV-U79: også et varsel, krav eller svar lagt til har beskrivelsen (krav fra #2074 i #807).
-        beskrivelse: d.beskrivelse,
+        beskrivelse: null,
         vedlegg: d.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({ vedlegg_id, filnavn })),
         varselhjemler: d.utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : [])),
         svarPaaVarselet: Object.fromEntries(
           d.svar.filter((s) => varselsvar.has(s.id)).map((s) => [s.spor, svaretGjelder(s).del])
         ),
-        korrespondansetype: d.korrespondansetype,
-        sendemaate: d.sendemaate,
-        kategori: kategoriAv(d),
-        ikkeFyltUt: d.ikkeFyltUt,
-        retter: rettingen(d.retter),
-        rettetAv: rettingen(rettetAv.get(d.id)),
-        ogsaaLagtTil: (g?.datoer ?? []).flatMap((x) => {
-          const o = x.dokument === d.id ? undefined : dokumentene.get(x.dokument);
-          return o
-            ? [
-                {
-                  id: o.id,
-                  lagtTilAv: o.lagtTilAv,
-                  registrert: o.registrert,
-                  sendt: x.sendt,
-                  sendemaate: o.sendemaate,
-                  vedlegg: o.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({
-                    vedlegg_id,
-                    filnavn,
-                  })),
-                  retter: rettingen(o.retter),
-                },
-              ]
-            : [];
-        }),
-        sammeOppgittAv: g?.henvisningFra ?? [],
-        vistI: vistI.get(d.id) ?? null,
+        ...UTEN_DOKUMENT,
       },
     ];
   });
@@ -533,73 +541,16 @@ export function brevMedElement(u: Utledning, id: string): Brevet | null {
 /** Brevet utsagnet `id` står i, som forespørselen etter § 33.6.2. */
 export const brevMedUtsagn = brevMedElement;
 
-/** Byggherrens svar i sporet, også dem utenfor rekken (OV-U103). */
-export const svareneISporet = (u: Utledning, spor: Spor) => [
-  ...u.spor[spor].svar,
-  ...u.spor[spor].svarUtenforRekken,
-];
-
-/**
- * Svaret utkastet gir i sporet i forhåndsvisningen `etter`, også et svar lagt til som ikke blir
- * gjeldende (OV-U103), eller `null`.
- */
+/** Svaret utkastet gir i sporet i forhåndsvisningen `etter`, eller `null`. */
 export function nyttSvarIUtkastet(u: Utledning, etter: Utledning | null, spor: Spor) {
   if (!etter) return null;
-  const kjent = new Set(svareneISporet(u, spor).map((x) => x.id));
-  return svareneISporet(etter, spor).find((x) => !kjent.has(x.id)) ?? null;
-}
-
-/**
- * OV-U104: brevene i saken et brev lagt til er sendt samme dag som, slik kjernen sammenlikner dem
- * i utledningen `etter` med brevet, og ikke i `foer`. Løsningen kjenner ikke rekkefølgen.
- */
-export function sendtSammeDagSom(foer: Utledning, etter: Utledning): Brevet[] {
-  // Paret er det samme uansett hvilket element kjernen nevner først.
-  const par = (x: { element: string; med: string }) => [x.element, x.med].sort().join(' ');
-  const kjent = new Set(foer.sendtSammeDag.map(par));
-  const ut = new Map<string, Brevet>();
-  for (const x of etter.sendtSammeDag) {
-    if (kjent.has(par(x))) continue;
-    // Elementet i det nye brevet er det som ikke fantes før; det andre er brevet i saken.
-    const iSaken = brevMedElement(foer, x.med) ?? brevMedElement(foer, x.element);
-    if (iSaken) ut.set(iSaken.id, iSaken);
-  }
-  return [...ut.values()];
-}
-
-/**
- * OV-U104: brevene i saken kjernen har sammenliknet med et annet brev sendt samme dag, med de
- * andre brevene for hvert. Løsningen kjenner ikke rekkefølgen.
- */
-const sammeDagPerUtledning = new WeakMap<Utledning, Map<string, Brevet[]>>();
-
-export function sendtSammeDag(u: Utledning): Map<string, Brevet[]> {
-  const lest = sammeDagPerUtledning.get(u);
-  if (lest) return lest;
-  const ut = new Map<string, Brevet[]>();
-  sammeDagPerUtledning.set(u, ut);
-  const legg = (a: Brevet, b: Brevet) => {
-    const liste = ut.get(a.id) ?? [];
-    if (!liste.some((x) => x.id === b.id)) ut.set(a.id, [...liste, b]);
-  };
-  for (const x of u.sendtSammeDag) {
-    const a = brevMedElement(u, x.element);
-    const b = brevMedElement(u, x.med);
-    if (a && b && a.id !== b.id) {
-      legg(a, b);
-      legg(b, a);
-    }
-  }
-  return ut;
+  const kjent = new Set(u.spor[spor].svar.map((x) => x.id));
+  return etter.spor[spor].svar.find((x) => !kjent.has(x.id)) ?? null;
 }
 
 /** Dagen brevet ble sendt, slik avsenderen oppga den, eller dagen det ble sendt herfra. */
 export const dagenSendt = (b: Brevet): string =>
   kalenderdag(b.sendt ?? b.registrert) ?? kalenderdag(b.registrert)!;
-
-/** Brevet var sendt på dagen saken leses (OV-U98). Uten en dag leses hele saken. */
-export const sendtPaaDagen = (b: Brevet, dag: string | null): boolean =>
-  !foerDagen(dag, dagenSendt(b));
 
 /** Dokumentene i saken, i rekkefølgen i journalen. */
 export const dokumentene = (u: Pick<Utledning, 'journal'>) => [...dokumenterI(u.journal)];
@@ -607,7 +558,7 @@ export const dokumentene = (u: Pick<Utledning, 'journal'>) => [...dokumenterI(u.
 /** En dato en part har oppgitt i et brev, med brevet den står i. */
 export interface OppgittDato {
   dato: string;
-  hva: 'paalegg_mottatt' | 'klar_over_forholdet' | 'klar_over_utgiftene' | 'mottatt';
+  hva: 'paalegg_mottatt' | 'klar_over_forholdet' | 'klar_over_utgiftene';
   oppgittAv: Part;
   brev: Brevref;
   spor: Spor[];
@@ -615,10 +566,8 @@ export interface OppgittDato {
 
 /**
  * Datoene partene har oppgitt: når TE mottok pålegget eller ble klar over forholdet
- * (påberopelsen og korrigeringene, `datoopplysninger` i utledningen, MM-U59 punkt 10), når TE
- * ble klar over at utgiftene etter § 34.1.3 ville påløpe (`kunnskapsdatoer`, VS-U86) og når et
- * dokument ble mottatt (opplysningene). Dagen et dokument lagt til ble sendt, står ved varselet eller
- * brevet. Løsningen vurderer dem ikke (MM-U12, MM-U50).
+ * (påberopelsen og korrigeringene, `datoopplysninger` i utledningen, MM-U59 punkt 10), og når TE
+ * ble klar over at utgiftene etter § 34.1.3 ville påløpe (`kunnskapsdatoer`, VS-U86). Løsningen vurderer dem ikke (MM-U12, MM-U50).
  */
 export function oppgitteDatoer(u: Utledning): OppgittDato[] {
   const brev = new Map(brevene(u).map((b) => [b.id, b]));
@@ -638,11 +587,6 @@ export function oppgitteDatoer(u: Utledning): OppgittDato[] {
         brev: ref(b),
         spor: ['vederlag'],
       });
-  }
-  for (const { opplysning: o } of u.opplysninger) {
-    const b = brev.get(o.dokument);
-    if (o.hva === 'mottatt' && b)
-      ut.push({ dato: o.dato, hva: o.hva, oppgittAv: o.oppgittAv, brev: ref(b), spor: b.spor });
   }
   return ut;
 }
@@ -761,143 +705,6 @@ export function kunnskapsdatobrevet(
 /** TEs siste opplysning om kunnskapsdatoen, eller `null` når datoen ikke er oppgitt (VS-U85). */
 export const sisteKunnskapsdatoen = (u: Utledning): Kunnskapsdatoen | null =>
   kunnskapsdatoene(u).find((o) => o.siste) ?? null;
-
-/**
- * TEs opplysning om kunnskapsdatoen et nytt svar sendt dagen `sendt` leses med, som kjernen leser
- * den (`kunnskapsdatoenPaaDagen`, MM-U71), eller `null`. Uten dag er det TEs siste opplysning.
- */
-export function kunnskapsdatoenSvaretLesesMed(
-  u: Utledning,
-  sendt: string | null
-): Kunnskapsdatoen | null {
-  const o = kunnskapsdatoenPaaDagen(sakenPaaDagen(u, sendt));
-  return o ? (kunnskapsdatoene(u).find((x) => x.id === o.id) ?? null) : null;
-}
-
-/** Én dato for et varsel eller et krav lagt til: datoen TE oppga, eller en retting av den. */
-export interface Rettetdato {
-  dato: string;
-  /** Brevet med varselet eller kravet for datoen TE oppga, ellers brevet med rettingen. */
-  brev: Brevref;
-  retting: boolean;
-}
-
-/**
- * Datoene for et varsel eller et krav TE har lagt til som korrespondanse (BF-50, U-5): datoen TE
- * oppga først, så hver retting i rekkefølgen i journalen. Den siste er datoen som gjelder
- * (`datoenSomGjelder`, MM-U63).
- */
-export interface Datorettingene {
-  gjelder: string;
-  det: { art: 'varsel'; hjemmel: Varselhjemmel; arbeid?: string } | { art: 'krav'; spor: Spor };
-  /** Brevet med varselet eller kravet. */
-  brev: Brevref;
-  datoene: Rettetdato[];
-}
-
-/**
- * Datoene for varselet eller kravet `gjelder`, eller `null` når kjernen ikke regner det som lagt
- * til som korrespondanse (`detSomRettes`, D-1 og D-2 i BF-50).
- */
-export function datorettingene(u: Utledning, gjelder: string): Datorettingene | null {
-  let kart = datorettingenePerUtledning.get(u);
-  if (!kart) datorettingenePerUtledning.set(u, (kart = new Map()));
-  if (!kart.has(gjelder)) kart.set(gjelder, lesDatorettingene(u, gjelder));
-  return kart.get(gjelder)!;
-}
-
-const datorettingenePerUtledning = new WeakMap<Utledning, Map<string, Datorettingene | null>>();
-
-function lesDatorettingene(u: Utledning, gjelder: string): Datorettingene | null {
-  const d = detSomRettes(u, gjelder);
-  const brev = d ? brevet(u, d.element.dokument) : null;
-  const oppgitt = d ? datoenDetBleSendt(u, d.element) : null;
-  if (!d || !brev || oppgitt === null) return null;
-  const alle = new Map(brevene(u).map((b) => [b.id, b]));
-  return {
-    gjelder,
-    det:
-      d.art === 'varsel'
-        ? {
-            art: 'varsel',
-            hjemmel: d.hjemmel,
-            arbeid:
-              brev.varselhjemler.filter((h) => h === d.hjemmel).length > 1
-                ? varseletMedId(u, 'vederlag', gjelder)?.arbeid
-                : undefined,
-          }
-        : { art: 'krav', spor: d.element.spor },
-    brev: ref(brev),
-    datoene: [
-      { dato: oppgitt, brev: ref(brev), retting: false },
-      ...u.rettinger.flatMap((r) => {
-        const b = alle.get(r.dokument);
-        return r.gjelder === gjelder && b ? [{ dato: r.dato, brev: ref(b), retting: true }] : [];
-      }),
-    ],
-  };
-}
-
-/**
- * Datoene under hvert brev i tråden (U-5 i BF-50): ved brevet med varselet eller kravet hvert
- * varsel eller krav med en retting eller som TE kan rette (`rettbare`), og ved brevet med en
- * retting datoen den retter fra og til.
- */
-export interface Datolinjene {
-  lagtTil: Datorettingene[];
-  flereVarslerEllerKrav: boolean;
-  /** Datoen da svaret ble sendt, og brevet som rettet den etterpå. */
-  vedSvaret: {
-    det: Datorettingene['det'];
-    dato: string;
-    brev: Brevref;
-    rettetI: Brevref | null;
-  }[];
-  retting: { rettingene: Datorettingene; plass: number } | null;
-}
-
-export function datolinjene(u: Utledning, rettbare: readonly string[]): Map<string, Datolinjene> {
-  const ut = new Map<string, Datolinjene>();
-  const flereVarslerEllerKrav = new Set(
-    [...dokumenterI(u.journal)]
-      .filter((d) => d.krav.length + d.utsagn.filter((x) => x.art === 'varsel').length > 1)
-      .map((d) => d.id)
-  );
-  const linjene = (id: string): Datolinjene => {
-    const l = ut.get(id) ?? {
-      lagtTil: [],
-      flereVarslerEllerKrav: flereVarslerEllerKrav.has(id),
-      retting: null,
-      vedSvaret: [],
-    };
-    ut.set(id, l);
-    return l;
-  };
-  const ider = [...new Set([...u.rettinger.map((r) => r.gjelder), ...rettbare])];
-  for (const id of ider) {
-    const r = datorettingene(u, id);
-    if (!r) continue;
-    linjene(r.brev.id).lagtTil.push(r);
-    r.datoene.forEach((d, plass) => {
-      if (d.retting) linjene(d.brev.id).retting = { rettingene: r, plass };
-    });
-  }
-  for (const [svarbrev, datoer] of Object.entries(u.datoerVedSvar)) {
-    for (const d of datoer) {
-      const r = datorettingene(u, d.gjelder);
-      const b = brevet(u, d.dokument);
-      if (!r || !b) continue;
-      const neste = r.datoene[r.datoene.findIndex((x) => x.brev.id === b.id) + 1];
-      linjene(svarbrev).vedSvaret.push({
-        det: r.det,
-        dato: d.dato,
-        brev: ref(b),
-        rettetI: neste?.brev ?? null,
-      });
-    }
-  }
-  return ut;
-}
 
 /** Varselet etter § 34.1.3 kjernen tilbyr TE å oppgi datoen for (`oppgi_kunnskapsdato:<id>`). */
 export const kunnskapsdatoTilbudt = (
@@ -1198,7 +1005,11 @@ export interface Brevinnholdet {
 function forholdsordeneISvaret(svar: Svar, u: Utledning): Forholdsordene {
   const krav = alleKravene(u, 'forhold').find((k) => k.id === svar.gjelder);
   if (!krav) throw new Error(`Påberopelsen ${svar.gjelder} som svaret gjelder, er ikke i saken`);
-  return forholdsordene(svar.beslutningsgrunnlag, krav);
+  return forholdsordene(
+    svar.beslutningsgrunnlag,
+    krav,
+    u.endringsordre !== null && u.endringsordre !== svar.id
+  );
 }
 
 /** Innholdet i brevene om forholdet, etter brevets ID. Brev uten krav eller svar har ingen. */
@@ -1227,13 +1038,11 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
     const o = iBrevet(k.dokument);
     // En ny versjon som gjengir TEs siste opplysning, er ingen ny opplysning i utledningen, men
     // brevet sier datoen (MM-U59 punkt 10, #1647).
-    const felt = oppgittDato(innhold.hovedkategori, innhold.underkategori);
-    const gjentatt = felt === null ? null : innhold.datoer[felt];
+    const gjentatt = datoenIPaaberopelsen(innhold);
     ut.set(k.dokument, {
       gjelderPaalegg: kode === 'irregulaer_endring',
       utdypning: utdypning(k.dokument, k.id),
-      oppgitt:
-        oppgitt(o) ?? (felt !== null && gjentatt !== null ? { hva: felt, dato: gjentatt } : null),
+      oppgitt: oppgitt(o) ?? (gjentatt && { hva: gjentatt.felt, dato: gjentatt.dato }),
       opplysning: o,
       sisteOpplysningVedSvaret: null,
       standpunkter: [],

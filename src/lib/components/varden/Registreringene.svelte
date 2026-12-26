@@ -9,26 +9,14 @@
   import type { Snippet } from 'svelte';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
-  import Rettingslinjer from './Rettingslinjer.svelte';
-  import {
-    registreringene,
-    type Brevet,
-    type Brevref,
-    type Datolinjene,
-    type Leveringen,
-  } from './lesing';
-  import { LEGG_TIL, LEVERINGEN, REGISTRERT, TRAADEN } from './tekster';
+  import { registreringene, type Brevet, type Leveringen } from './lesing';
+  import { LEVERINGEN, REGISTRERT, TRAADEN } from './tekster';
 
   let {
     brev,
-    dokumentasjon = false,
     vedleggslevering = new Map(),
-    datoene = new Map(),
-    rettbare = [],
-    onrett,
     egen,
     onpaanytt,
-    sammeDag = [],
     iRaden = false,
     oeverst,
   }: {
@@ -37,18 +25,10 @@
     brev: Brevet;
     /** Under 1181 px står registreringene i raden, som alt har kategorien, typen og tittelen. */
     iRaden?: boolean;
-    /** Korrespondansen står som dokumentasjon (OV-U19). */
-    dokumentasjon?: boolean;
     vedleggslevering?: ReadonlyMap<string, Leveringen>;
-    /** Datoene for varslene og kravene lagt til, og rettingene av dem, per registrering (`datolinjene`). */
-    datoene?: ReadonlyMap<string, Datolinjene>;
-    rettbare?: readonly string[];
-    onrett?: (gjelder: string) => void;
     /** Egen registrering parten kan rette (U-12 i BF-49, OV-U133). */
     egen?: Brevet;
     onpaanytt?: (b: Brevet) => void;
-    /** Brevene kjernen har sammenliknet med et brev sendt samme dag (`sendtSammeDag`, OV-U104). */
-    sammeDag?: readonly Brevref[];
   } = $props();
 
   const alle = $derived(registreringene(brev));
@@ -57,16 +37,13 @@
   const stansede = $derived(
     alle.flatMap((r) => r.vedlegg).filter((v) => vedleggslevering.get(v.vedlegg_id)?.stanset).length
   );
-  const kategori = $derived(
-    dokumentasjon ? TRAADEN.dokumentasjon : LEGG_TIL.merke[brev.kategori ?? 'dokumentasjon']
-  );
   const flereSider = $derived(new Set(alle.map((r) => r.lagtTilAv)).size > 1);
 </script>
 
 <article class="registreringene" class:iRaden>
   {#if !iRaden}
     <p class="stempel">{REGISTRERT.stempel}</p>
-    <p class="type">{kategori} · {REGISTRERT.typen(brev)}</p>
+    <p class="type">{TRAADEN.dokumentasjon} · {REGISTRERT.typen(brev)}</p>
     <h3>{TRAADEN.hva(brev)}</h3>
   {/if}
   <p class="lagt-til">
@@ -75,7 +52,6 @@
       brev.sammeOppgittAv
     )}
   </p>
-  {#if brev.ikkeFyltUt && !brev.rettetAv && !iRaden}<p class="merke">{LEGG_TIL.ikkeFyltUt}</p>{/if}
 
   {#if oeverst}<div class="oeverst">{@render oeverst(brev)}</div>{/if}
 
@@ -92,13 +68,6 @@
         </div>
       {/each}
     </dl>
-    {#each alle as r (r.id)}
-      {#if datoene.has(r.id)}
-        <div class="datoene">
-          <Rettingslinjer linjene={datoene.get(r.id)!} {rettbare} {onrett} />
-        </div>
-      {/if}
-    {/each}
   </section>
 
   <section>
@@ -147,13 +116,6 @@
         <strong>{LEVERINGEN.stanset}</strong>
         <p>{REGISTRERT.stanset(stansede, antall)}</p>
       </Melding>
-    </div>
-  {/if}
-  {#if sammeDag.length}
-    <div class="melding">
-      <Melding art="info" levende={false} underStatus={Boolean(stansede)}
-        >{LEGG_TIL.sammeDag(sammeDag)}</Melding
-      >
     </div>
   {/if}
 </article>

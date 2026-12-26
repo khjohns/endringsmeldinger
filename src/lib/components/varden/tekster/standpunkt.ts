@@ -215,6 +215,7 @@ type Utsagnet = readonly [verb: string, resten: string];
 export const I_FORHOLDET: Record<Forholdstilfelle, Utsagnet> = haerdet({
   frafall: ['frafaller', 'pålegget (punkt 32.3 første ledd c)'],
   endringsordre: ['er', 'enig, og svaret er en endringsordre (punkt 32.3 første ledd a)'],
+  endringsordren_staar: ['er', 'enig, og endringsordren i saken står'],
   enig_i_endring: ['er', 'enig i at pålegget innebærer en endring'],
   har_risikoen: ['har', 'risikoen for forholdet'],
   enig_31_3: ['er', 'enig i at forholdet er en endringsordre (punkt 31.3)'],

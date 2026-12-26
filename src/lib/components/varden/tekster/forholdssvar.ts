@@ -15,6 +15,7 @@ export const FORHOLDSSVAR = haerdet({
   enig: 'Enig',
   avslaar: 'Avslår',
   enigEndringsordre: 'Enig. Svaret er en endringsordre',
+  enigEndringsordrenStaar: 'Enig. Endringsordren i saken står',
   enigIEndring: 'Enig i at pålegget innebærer en endring',
   avslaarEndringsordre: 'Avslår kravet på endringsordre',
   frafaller: 'Frafaller pålegget',
@@ -22,11 +23,10 @@ export const FORHOLDSSVAR = haerdet({
   harIkkeRisikoen: 'Byggherren har ikke risikoen',
   enigEndringsordre313: 'Enig i at forholdet er en endringsordre',
   avslaarForholdet: 'Avslår forholdet',
-  ikkeFrafallForSent:
-    'Du kan ikke frafalle pålegget og samtidig gjøre gjeldende at varselet kom for sent (punkt 32.3 første ledd\u00a0c).',
   ikkeFrafallIkkeEget:
     'Frafall gjelder bare et pålegg fra byggherren selv, ikke fra offentlig myndighet (punkt 32.3 første ledd\u00a0c).',
   endringsordreMerke: 'Svaret er en endringsordre',
+  endringsordrenStaarMerke: 'Endringsordren i saken står',
   brevetSier: 'Brevet sier:',
   setningenStaar: 'Setningen står i brevet også når begrunnelsen har vilkår eller forbehold.',
   manglerVarsel: 'Svar på om du gjør gjeldende at varselet kom for sent.',
@@ -38,6 +38,7 @@ export const FORHOLDSSVAR = haerdet({
   linjeVarselForSent: 'Du gjør gjeldende at varselet etter punkt 32.2 kom for sent',
   linjeVarselIkkeForSent: 'Du gjør ikke gjeldende at varselet etter punkt 32.2 kom for sent',
   linjeEndringsordre: 'Du er enig, og svaret er en endringsordre',
+  linjeEndringsordrenStaar: 'Du er enig, og endringsordren i saken står',
   linjeEnigIEndring: 'Du er enig i at pålegget innebærer en endring',
   linjeEnig313: 'Du er enig i at forholdet er en endringsordre',
   linjeAvslag: 'Du avslår kravet på endringsordre',
@@ -45,6 +46,9 @@ export const FORHOLDSSVAR = haerdet({
   linjeFrafall: 'Du frafaller pålegget',
   // U-7 og D-5: hva svaret gjør, lest av kjernens utledning av utkastet.
   virkningEndringsordre: 'Svaret er en endringsordre. Den går gjennom fullmakten før den sendes.',
+  // GR-U46: endringsordren for noe nytt i beskrivelsen av pålegget sendes i en egen sak.
+  virkningEndringsordrenStaar:
+    'Endringsordren i saken står. En endringsordre for noe nytt i beskrivelsen av pålegget sendes i en egen sak.',
   virkningEnighet:
     'Enigheten om forholdet registreres ut fra valgene. Kravene om vederlag og frist står for seg.',
   virkningFrafall:
@@ -54,11 +58,4 @@ export const FORHOLDSSVAR = haerdet({
   // HF-U35 punkt 10, HF-U37: aksepten gir enighet om at varselet kom for sent, og saken lukkes ikke.
   virkningSubsidiaertEnig:
     'Svarene på vederlag og frist gjelder subsidiært. Partene er enige om at varselet etter punkt 32.2 kom for sent hvis totalentreprenøren godtar svaret. Enigheten om vederlag og frist får da ingen virkning, og saken avsluttes ikke.',
-  /** U-14 og OV-U101: et svar gitt utenfor løsningen legges til som korrespondanse. */
-  leggTilSvar: 'Registrer tidligere svar',
-  /** U-13 i BF-49, OV-U6: byggherrens egen endringsordre lagt til som svar. */
-  egenEndringsordreSpoersmaal: 'Endringsordre',
-  egenEndringsordre: 'Brevet er en endringsordre etter punkt 31.3',
-  egenEndringsordreHjelp:
-    'Godkjenningen over er standpunktet du har valgt. Resten av brevet legges til slik det er. Innholdet vurderes ikke.',
 } as const);

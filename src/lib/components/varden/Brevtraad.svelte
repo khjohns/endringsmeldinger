@@ -15,7 +15,6 @@
   import type { Part, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
   import type { BrevetISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import Melding from './Melding.svelte';
-  import Rettingslinjer from './Rettingslinjer.svelte';
   import Stansetlevering from './Stansetlevering.svelte';
   import {
     enighetsparet,
@@ -25,7 +24,6 @@
     type Brevet,
     type Brevref,
     type Brevinnholdet,
-    type Datolinjene,
     type Leveringen,
   } from './lesing';
   import { FORHOLDET, LEGG_TIL, REGISTRERT, TRAADEN, kortDatoMedAar } from './tekster';
@@ -39,12 +37,8 @@
     brevMedAkseptfrist = null,
     fulgtOpp = new Map(),
     varsleneIBrevet = new Map(),
-    dokumentasjon,
     forslag,
     korrigerbare = [],
-    datoene = new Map(),
-    rettbare = [],
-    onrett,
     lukketNaa = false,
     lukketVed,
     vist = null,
@@ -81,17 +75,10 @@
      * (`varsleneIBrevene`, #3109).
      */
     varsleneIBrevet?: ReadonlyMap<string, readonly Vederlagsvarselhjemmel[]>;
-    /** De registrerte brevene kjernen ikke vurderer innholdet i (OV-U19). */
-    dokumentasjon: string[];
     /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610, #2626). */
     forslag?: Snippet;
     /** Opplysningene om datoen kjernen tilbyr å korrigere (`korrigere:<id>`, MM-U59 punkt 10). */
     korrigerbare?: string[];
-    /** Datoene for varslene og kravene lagt til, og rettingene av dem, per brev (`datolinjene`). */
-    datoene?: ReadonlyMap<string, Datolinjene>;
-    /** Varslene og kravene kjernen tilbyr TE å rette datoen for (`rette_datoen:<id>`, BF-50). */
-    rettbare?: readonly string[];
-    onrett?: (gjelder: string) => void;
     /** Saken er lukket nå, når korrigeringen av datoen tilbys (MM-U51). */
     lukketNaa?: boolean;
     /** Saken var lukket da brevet ble sendt (MM-U50, GR-U27). */
@@ -484,17 +471,14 @@
       {#if levering.get(b.id)?.stanset}<div class="stanset">
           <Stansetlevering avsender={b.avsender} />
         </div>{/if}
-      {#if registrert || i || datoene.has(b.id) || b.vedlegg.length || leveringen || nederst}
+      {#if registrert || i || b.vedlegg.length || leveringen || nederst}
         <div class="innhold">
           {#if registrert}
             <!-- U-16 i BF-49: kategorien, typen, avsenderen, sendedatoen og antall vedlegg i én linje,
                  og under den bare det som avviker. Resten står i høyre kolonne. -->
             <p class="om">
-              <b
-                >{dokumentasjon.includes(b.id)
-                  ? TRAADEN.dokumentasjon
-                  : LEGG_TIL.merke[b.kategori ?? 'dokumentasjon']}</b
-              ><span aria-hidden="true">{SKILLE_I_TEKST}</span>{REGISTRERT.typen(b)}{sendt.felles
+              <b>{TRAADEN.dokumentasjon}</b><span aria-hidden="true">{SKILLE_I_TEKST}</span
+              >{REGISTRERT.typen(b)}{sendt.felles
                 ? `, ${sendt.felles}`
                 : ''}{#if vedleggene.length}{MELLOMROM}<span class="vedleggstall"
                   ><span aria-hidden="true">·&nbsp;</span><File
@@ -502,19 +486,12 @@
                     aria-hidden="true"
                   />{TRAADEN.antallVedlegg(vedleggene.length)}</span
                 >{/if}
-              {#if b.ikkeFyltUt && !b.rettetAv}<span class="merke">{LEGG_TIL.ikkeFyltUt}</span>{/if}
             </p>
             {#if sendt.avvik}<p class="om">{sendt.avvik}</p>{/if}
             {#each regs as r (r.id)}
               {#if r.retter}<p class="om">{REGISTRERT.retter(r.retter)}</p>{/if}
-              <!-- En rettet dato står i raden, og «Rett datoen» i høyre kolonne (U-16 i BF-49, U-5 i BF-50). -->
-              {#if datoene.has(r.id) && !(valgt && smal)}
-                <Rettingslinjer linjene={datoene.get(r.id)!} rettbare={[]} bareRettet />
-              {/if}
             {/each}
             {#if b.rettetAv}<p class="om">{REGISTRERT.erstattet(b.rettetAv)}</p>{/if}
-          {:else if datoene.has(b.id)}
-            <Rettingslinjer linjene={datoene.get(b.id)!} {rettbare} {onrett} />
           {/if}
           <!-- Standpunktene og utdragene står i kortet «Påberopelsen og svaret» og i brevet, ikke i raden (#3107). -->
           {#if i && aapen}

@@ -88,7 +88,7 @@ export function varslenePerKravpost(
   // Uten `varsel` sier kjernen om kravet ville vært varselet, før TE oppgir noe for posten.
   // Kravene sendt før leses som kommandoen og brevet leser dem: på dagen et krav lagt til ble
   // sendt, og nå for et krav fra løsningen, som sendes dagen `iDag` (OV-U104, A1 i #2509).
-  const paaDagen = sakenPaaDagen(u, sendt);
+  const paaDagen = u;
   const eldreKrav = eldreKravFoer(paaDagen, sendt ?? iDag);
   const rekken = kravEtterDatoen(paaDagen, krav);
   const etter = kravpostvarslene({ innhold: { kravposter: lest } }, rekken, eldreKrav);
@@ -174,7 +174,7 @@ export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): 
  * (OV-U5, OV-U89, VS-U98), eller `null` når det nye kravet er varselet.
  */
 export function varseletFoerKravet(u: Utledning, hjemmel: '34.1.2' | '34.1.3'): string | null {
-  const varsel = foersteVarselFoerBrevet(sakenNaa(u), hjemmel);
+  const varsel = foersteVarselFoerBrevet(u, hjemmel);
   return varsel === undefined ? null : (u.elementer[varsel]?.hendelse ?? null);
 }
 
@@ -184,7 +184,7 @@ export function varseletFoerKravet(u: Utledning, hjemmel: '34.1.2' | '34.1.3'): 
  * kravet er varselet.
  */
 export function regnesOgsaaEtter3412(u: Utledning): number | 'saerskilt' | null {
-  const varsel = foersteVarselFoerBrevet(sakenNaa(u), '34.1.2');
+  const varsel = foersteVarselFoerBrevet(u, '34.1.2');
   const { varsler, gjeldendeKrav } = u.spor.vederlag;
   if (varsel === undefined || !gjeldendeKrav) return null;
   if (varsler['34.1.3']?.id === varsel) return 'saerskilt';
@@ -209,9 +209,7 @@ export const varseletFoer = (
 ): StandpunktTilVarselet | null => {
   const hjemmel = varselhjemmel(post);
   return (
-    standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).find(
-      (x) => x.gjelder === post.id && x.hjemmel === hjemmel
-    ) ?? null
+    standpunkteneTilVarslene(u).find((x) => x.gjelder === post.id && x.hjemmel === hjemmel) ?? null
   );
 };
 
@@ -220,7 +218,7 @@ export const varseletFoer = (
  * kjernen regner svaret med (VS-U80, VS-U81). `null` er et svar fra løsningen.
  */
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
-  standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
+  standpunkteneTilVarslene(u).filter((x) => !x.iTide);
 
 /**
  * Kravposten `id` slik den sto i kravet svaret i brevet `dokument` gjaldt, eller i den siste
@@ -302,7 +300,7 @@ function aarsaken(
     );
     return { art: 'annen_oppgjoersform', dokument: krav[siste + 1].dokument };
   }
-  const gjelder = varseletForKravposten(sakenNaa(u), gjeldendeKrav, id);
+  const gjelder = varseletForKravposten(u, gjeldendeKrav, id);
   if (gjelder === undefined || gjelder === varsel) return null;
   const somKrav = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === gjelder);
   return { art: 'annet_varsel', dokument: somKrav?.dokument ?? dokumentet(u, gjelder) };
@@ -314,12 +312,12 @@ function aarsaken(
  * (`kravpostenIBrevet`), og det som har skjedd med dem.
  */
 export const innsigelserUtenKravpost = (u: Utledning) =>
-  innsigelseneUtenKravpost(sakenNaa(u)).flatMap(({ poster, viserTil, uavklartFor, ...i }) => {
+  innsigelseneUtenKravpost(u).flatMap(({ poster, viserTil, uavklartFor, ...i }) => {
     // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
     const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
     const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
-    const uavklarte = uavklarteInnsigelser(sakenNaa(u), 'vederlag');
+    const uavklarte = uavklarteInnsigelser(u, 'vederlag');
     const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
     const kravposter = (gjaldtVarselet ? [] : poster)
       .map((id) => kravpostenIBrevet(u, id, i.dokument))
@@ -414,7 +412,7 @@ export const hjemmelenForVarselet = (u: Utledning, gjelder: string) =>
   (
     varseletSvaretGjelder(u, gjelder) ??
     fristvarseletSvaretGjelder(u, gjelder) ??
-    fristvarseletIKravet(sakenNaa(u), gjelder)
+    fristvarseletIKravet(u, gjelder)
   )?.hjemmel ?? null;
 
 /**
@@ -426,11 +424,11 @@ export function varseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene 
   if (!v) return fristvarseletSvaretPaa(u, gjelder);
   return {
     ...v,
-    hovedvarseletFoer: varseletGjelderOgsaa3412(sakenNaa(u), v.id, v.hjemmel)
+    hovedvarseletFoer: varseletGjelderOgsaa3412(u, v.id, v.hjemmel)
       ? standpunktTilHovedvarseletFoer(u, null)
       : undefined,
     foer:
-      standpunkteneTilVarslene(sakenNaa(u), 'vederlag', v.id).find(
+      standpunkteneTilVarslene(u, 'vederlag', v.id).find(
         (x) => x.gjelder === v.id && x.hjemmel === v.hjemmel
       ) ?? null,
     forrigeSvar: u.spor.vederlag.svarPaaVarsler.findLast((s) => s.gjelder === v.id)?.id ?? null,
@@ -477,7 +475,7 @@ export function varsleneIBrevet(
  */
 function fristvarseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene | null {
   const alene = fristvarseletSvaretGjelder(u, gjelder);
-  const p = sakenNaa(u);
+  const p = u;
   const v = alene ?? fristvarseletIKravet(p, gjelder);
   if (!v) return null;
   const forrige = u.spor.frist.svarPaaVarsler
@@ -514,11 +512,10 @@ export function standpunktTilHovedvarseletFoer(
   u: Utledning,
   sendt: string | null
 ): StandpunktTilVarselet | null {
-  const varselet = foersteVarselFoerBrevet(sakenPaaDagen(u, sendt), '34.1.2');
+  const varselet = foersteVarselFoerBrevet(u, '34.1.2');
   return (
-    standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).find(
-      (x) => x.hjemmel === '34.1.2' && x.gjelder === varselet
-    ) ?? null
+    standpunkteneTilVarslene(u).find((x) => x.hjemmel === '34.1.2' && x.gjelder === varselet) ??
+    null
   );
 }
 
@@ -531,11 +528,11 @@ export function varsleneIVederlagskravet(
   u: Utledning,
   gjelder: string
 ): VarsleneIVederlagskravet | null {
-  const v = svaretsVarsel(sakenNaa(u), { spor: 'vederlag', gjelder, bare_varselet: true });
+  const v = svaretsVarsel(u, { spor: 'vederlag', gjelder, bare_varselet: true });
   const krav = u.spor.vederlag.krav.find((k) => k.id === gjelder);
   if (!v || !('poster' in v) || !krav) return null;
-  const foer = standpunkteneTilVarslene(sakenNaa(u));
-  const uavklarte = uavklarteInnsigelser(sakenNaa(u), 'vederlag');
+  const foer = standpunkteneTilVarslene(u);
+  const uavklarte = uavklarteInnsigelser(u, 'vederlag');
   const poster = kravposterI(krav).flatMap((post) => {
     const p = v.poster.find((x) => x.id === post.id);
     return p
@@ -552,7 +549,7 @@ export function varsleneIVederlagskravet(
   return {
     kravversjon: gjelder,
     poster,
-    hovedvarseletFoer: varseletGjelderOgsaa3412(sakenNaa(u), gjelder, null)
+    hovedvarseletFoer: varseletGjelderOgsaa3412(u, gjelder, null)
       ? standpunktTilHovedvarseletFoer(u, null)
       : undefined,
     forrigeSvar: u.spor.vederlag.svarPaaVarsler.findLast(iKjedenTilVarslene(gjelder))?.id ?? null,

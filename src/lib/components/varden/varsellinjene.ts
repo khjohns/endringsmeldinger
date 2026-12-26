@@ -9,12 +9,11 @@ import { GJELDENDE_REGLER, type Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Krav, Kravspor, Spor, Varselhjemmel } from '#kjerne/typer.ts';
 import {
   akseptfristen,
-  datoenSomGjelder,
-  datoEtterRettingene,
-  sakenNaa,
+  datoenDetBleSendt,
   slikDenVises,
   type VarseletErGitt,
   varseletFoerBrevet,
+  varsleneEtterDato,
   varsleneISporet,
   varsleneIVederlaget,
 } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -27,6 +26,9 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
 import { VARSLENE, oppramset, postenEllerVarselet } from './tekster';
 
+/** Varselet etter punkt 32.2 kan også stå i et dokument (VS-U146 punkt 10). */
+export type Varselkilde = VarseletErGitt | 'dokument';
+
 /** En linje i tidslinja: et varsel som er gitt, med brevet (U-3 i BF-52). */
 export interface Varsellinje {
   noekkel: string;
@@ -34,7 +36,7 @@ export interface Varsellinje {
   id: string;
   naar: string;
   hjemmel: Varselhjemmel;
-  gitt: VarseletErGitt;
+  gitt: Varselkilde;
   arbeid: string | null;
   brev: Brevet;
 }
@@ -42,17 +44,17 @@ export interface Varsellinje {
 type Varselet = Omit<Varsellinje, 'brev' | 'noekkel' | 'naar' | 'arbeid'> & {
   id: string;
   dokument: string;
-  sendt: string | null;
+  sendt: string;
   arbeid?: string | null;
   kravpost?: string;
 };
 
-/** Et varsel uten lesbar dato eller brev står ikke. */
+/** Et varsel uten et brev i `alle` står ikke. */
 function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsellinje[] {
   const brev = new Map(alle.map((b) => [b.id, b]));
   return varslene.flatMap((v) => {
     const b = brev.get(v.dokument);
-    return b && v.sendt !== null
+    return b
       ? [
           {
             noekkel: `${v.id}:${v.hjemmel}:${v.kravpost ?? ''}`,
@@ -146,28 +148,19 @@ export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsi
   });
 }
 
-/** Kravet i sporet med ID-en, i rekken eller utenfor den. */
-const kravet = (s: { krav: readonly Krav[]; kravUtenforRekken: readonly Krav[] }, id?: string) =>
-  [...s.krav, ...s.kravUtenforRekken].find((x) => x.id === id);
-
 /** U-3: varslene om vederlagsjustering, også de gitt i et krav (`varsleneIVederlaget`). */
 export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) =>
   linjene(varsleneIVederlaget(u), alle);
 
 /**
- * U-8: varselet om fristforlengelse, sendt, lagt til eller gitt med kravet. Kravet står bare når
+ * U-8: varselet om fristforlengelse, sendt i et eget brev eller gitt med kravet. Kravet står bare når
  * det er varselet etter punkt 33.4 (`varseletFoerBrevet`, VS-U20).
  */
 export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Varsellinje[] {
   const saken = slikDenVises(u);
-  const egne = varsleneISporet(u, 'frist').map(
-    (v): Varselet => ({
-      ...v,
-      gitt: v.oppgitt ? 'lagt_til' : 'sendt',
-      sendt: datoEtterRettingene(u.rettinger, v.id, v.sendt),
-    })
-  );
-  const k = kravet(saken.spor.frist, varseletFoerBrevet(sakenNaa(saken), '33.4'));
+  const egne = varsleneISporet(u, 'frist').map((v): Varselet => ({ ...v, gitt: 'sendt' }));
+  const foerste = varseletFoerBrevet(saken, '33.4');
+  const k = saken.spor.frist.krav.find((x) => x.id === foerste);
   const iKravet: Varselet[] = k
     ? [
         {
@@ -175,7 +168,7 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
           dokument: k.dokument,
           hjemmel: '33.4',
           gitt: 'kravet',
-          sendt: datoenSomGjelder(u, k),
+          sendt: datoenDetBleSendt(u, k),
         },
       ]
     : [];
@@ -183,11 +176,9 @@ export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Va
 }
 
 /**
- * U-9: varselet etter punkt 32.2, lagt til som korrespondanse eller gitt med påberopelsen.
- * Påberopelsen er varselet bare der varslingsplikten gjelder kategorien (GR-U11, GR-U31, svar B
- * 03.12 i #2601). Kategorien er den i påberopelsen som er varselet, fordi bare den første
- * påberopelsen sier at totalentreprenøren varsler etter punkt 32.2 (`kjerne/spor/forhold/tekst.ts`,
- * MM-U50).
+ * U-9: varslene etter punkt 32.2 den gjeldende påberopelsen bygger på: påberopelsen selv, et annet brev eller
+ * et dokument (VS-U146 punkt 9 og 10). De står bare der varslingsplikten gjelder kategorien (GR-U11,
+ * GR-U31, svar B 03.12 i #2601).
  */
 export function varsellinjeneIForholdet(
   u: Utledning,
@@ -195,20 +186,17 @@ export function varsellinjeneIForholdet(
   regler: Regelsett = GJELDENDE_REGLER
 ): Varsellinje[] {
   const saken = slikDenVises(u);
-  const s = saken.spor.forhold;
-  const id = varseletFoerBrevet(sakenNaa(saken), '32.2');
-  const registrert = s.varsler['32.2'];
-  const k = kravet(s, id);
-  // Som i fristen står varselet lagt til alltid, og påberopelsen når den er varselet.
-  const varselet: Varselet[] = [
-    ...(registrert
-      ? [{ ...registrert, gitt: 'lagt_til' as const, sendt: datoenSomGjelder(u, registrert) }]
-      : []),
-    ...(k && gjelderVarslingsplikten(k, regler)
-      ? [{ ...k, hjemmel: '32.2' as const, gitt: 'kravet' as const, sendt: datoenSomGjelder(u, k) }]
-      : []),
-  ];
-  return linjene(varselet, alle);
+  const { krav, gjeldendeKrav } = saken.spor.forhold;
+  if (!gjeldendeKrav || !gjelderVarslingsplikten(gjeldendeKrav, regler)) return [];
+  const varslene = varsleneEtterDato(saken, gjeldendeKrav).map(
+    ({ id, henvisning: h }): Varselet => {
+      const felles = { id, hjemmel: '32.2' as const, sendt: h.dato };
+      if ('dokument' in h) return { ...felles, dokument: h.dokument, gitt: 'dokument' };
+      const iPaaberopelsen = h.element === undefined && krav.some((k) => k.dokument === h.hendelse);
+      return { ...felles, dokument: h.hendelse, gitt: iPaaberopelsen ? 'kravet' : 'sendt' };
+    }
+  );
+  return linjene(varslene, alle);
 }
 
 /** U-9: varslene i alle sporene, med varselet i forholdet først. */

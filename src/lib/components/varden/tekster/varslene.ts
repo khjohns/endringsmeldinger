@@ -1,7 +1,7 @@
 import type { Kravspor, Varselhjemmel } from '#kjerne/typer.ts';
-import type { VarseletErGitt } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Aarsaken } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Brevref } from '../lesing';
+import type { Varselkilde } from '../varsellinjene';
 import { SAKSDELEN, brevref } from './felles';
 import { haerdet, hjemmelsmerke, oppramset } from './format';
 import { LEGG_TIL } from './korrespondansen';
@@ -17,8 +17,8 @@ export interface Lenketekst {
 const VARSLENE_GITT = {
   kravet: 'Gitt med kravet i',
   sendt: 'Sendt i',
-  lagt_til: 'Lagt til som',
-} satisfies Record<VarseletErGitt, string>;
+  dokument: 'Gitt i',
+} satisfies Record<Varselkilde, string>;
 
 /**
  * Tidslinja «Varsler og datoer» og blokken «Varsler du kan sende» på sidene for vederlaget og
@@ -48,7 +48,7 @@ export const VARSLENE = haerdet({
    * U-3: brevet varselet er gitt i, før lenken til brevet i tråden. Påberopelsen er varselet etter
    * punkt 32.2 der punktet gjelder (U-9, GR-U11, GR-U31).
    */
-  gittI: (hjemmel: Varselhjemmel, gitt: VarseletErGitt) =>
+  gittI: (hjemmel: Varselhjemmel, gitt: Varselkilde) =>
     hjemmel === '32.2' && gitt === 'kravet' ? 'Gitt med påberopelsen i' : VARSLENE_GITT[gitt],
   /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (LV-U109, VS-U137 punkt 5). */
   innsigelse: (hjemmel: '34.3.3' | '34.4') =>

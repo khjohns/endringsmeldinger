@@ -41,9 +41,6 @@
     smal = false,
     uleste,
     onles,
-    datoene,
-    rettbare = [],
-    onrett,
     onspor,
     onkorriger,
     handlingerVed = [],
@@ -92,14 +89,10 @@
     {innhold}
     paaberopelse={saken.spor.forhold.gjeldendeKrav?.dokument}
     {fulgtOpp}
-    dokumentasjon={u.ikkeVurderteBrev}
     {vist}
     {smal}
     {uleste}
     {onles}
-    {datoene}
-    {rettbare}
-    {onrett}
     {korrigerbare}
     lukketNaa={avsluttetAvTe(u)}
     lukketVed={(id) => avsluttetAvTeFoer(u, id, regler)}

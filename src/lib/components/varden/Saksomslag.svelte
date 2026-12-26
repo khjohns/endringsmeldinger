@@ -198,7 +198,6 @@
       </div>{/if}
     {#if sakskode}<p class="kode">{sakskode}</p>{/if}
     <h1 class="sakstittel">{kjernesak.saksbilde.tittel ?? SAKSLISTE.utenTittel}</h1>
-    {#if u.ikkeVurderteBrev.length}<p class="merknad">{SAKEN.dokumentasjonIkkeSendt}</p>{/if}
   </header>
 
   <!-- Forholdet og kravene som bygger på det, i hver sin gruppe, rett under saken, og partene

@@ -29,15 +29,9 @@ import {
   type SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
-import { oppgittDato } from '#kjerne/spor/forhold/format.ts';
+import { datofeltene } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import {
-  kravversjonenPaaDagen,
-  paaberopelsenPaaDagen,
-  sakenPaaDagen,
-  sisteDatoopplysning,
-  svaretPaaForholdetPaaDagen,
-} from '#lib/kjernesak/kontekst.svelte.ts';
+import { sisteDatoopplysning, varsleneEtterDato } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA } from './tekster';
@@ -170,21 +164,16 @@ export const tomtSvar = (): Svarvalg => ({
  * § 34.4 er «i tide» bare oppgivelsen av en innsigelse som står (VS-U63). Utgangspunktet lagres
  * ikke i valgene, så det følger ikke med til et annet varsel når kravposten skifter
  * oppgjørsform (VS-U77 punkt 14). Er kravposten blant `uavklarte`, er «i tide» at innsigelsen ikke
- * gjelder den (VS-U137 punkt 12). Et svar lagt til, sendt `sendt`, leser innsigelsen på dagen og
- * gjentar den ikke uten et valg: det kan si ingenting om varselet (`tausOmVarselet`, U-7 i BF-49).
+ * gjelder den (VS-U137 punkt 12).
  */
 export const varseletIValgene = (
   u: Utledning,
   post: Kravpost,
   v: Postvalg,
-  sendt: string | null = null,
-  innsigelsene = innsigelseneSomStaar(u, sendt),
-  uavklarte: ReadonlyMap<string, unknown> = uavklarteForPostene(
-    tidligereInnsigelser(u, 'vederlag', sendt)
-  )
+  innsigelsene = innsigelseneSomStaar(u),
+  uavklarte: ReadonlyMap<string, unknown> = uavklarteForPostene(tidligereInnsigelser(u, 'vederlag'))
 ): boolean | null => {
   const staar = innsigelsenStaar(innsigelsene, post);
-  if (sendt !== null && staar) return v.tausOmVarselet ? null : v.varsletITide;
   const bareOppgivelse = regelen(post) === 'regningsarbeid' && !uavklarte.has(post.id);
   return standpunktetIValget(v.varsletITide, staar, bareOppgivelse);
 };
@@ -334,7 +323,7 @@ function kravpostsvaret(
   const beloep = beloepsvalget(p, post);
   const stilt = stiltIPosten(p, post);
   const varslet = stilt.includes('varslet_i_tide')
-    ? varseletIValgene(u, post, p, sendt, innsigelsene, uavklarte)
+    ? varseletIValgene(u, post, p, innsigelsene, uavklarte)
     : null;
   return definert({
     gjelder: post.id,
@@ -389,39 +378,20 @@ export function vederlagspostene(krav: Krav): Postene {
   return saerskilt ? poster.set(null, krevd(saerskilt)) : poster;
 }
 
-/**
- * Kravversjonen svaret gjelder, og påberopelsen og svaret på forholdet det regnes med: de gjeldende
- * for et svar fra løsningen, og de som gjaldt på dagen `sendt` for et svar lagt til (OV-U98, D-7 i
- * BF-49).
- */
-export const kravetSvaretGjelder = (
-  u: Utledning,
-  spor: 'vederlag' | 'frist',
-  sendt: string | null
-) => {
-  const paaDagen = sakenPaaDagen(u, sendt);
-  return {
-    krav: kravversjonenPaaDagen(paaDagen, spor),
-    paaberopelse: paaberopelsenPaaDagen(paaDagen),
-    forholdssvaret: svaretPaaForholdetPaaDagen(paaDagen),
-  };
-};
-
 /** Ett svar per kravpost (KA-U57). */
 function vurderingene(
   v: Svarvalg,
   krav: Krav,
   hovedvarselet: boolean,
   u: Utledning,
-  sendt: string | null,
   innsigelsene: ReturnType<typeof innsigelseneSomStaar>
 ): Svarvurdering {
   const poster = kravposterI(krav);
   const saerskilt = produktivitetspostI(krav);
-  const ved = tidligereInnsigelser(u, 'vederlag', sendt);
+  const ved = tidligereInnsigelser(u, 'vederlag');
   const uavklarte = uavklarteForPostene(ved);
   const iTide = (hjemmel: '34.1.2' | '34.1.3', valgt: boolean | null) =>
-    medInnsigelsen(valgt, innsigelseneVed(ved, hjemmel), sendt !== null);
+    medInnsigelsen(valgt, innsigelseneVed(ved, hjemmel));
   const saerskiltvalget = v.saerskilt ?? tomtSaerskilt();
   return definert({
     hovedkrav_varslet_i_tide: hovedvarselet ? (iTide('34.1.2', v.iTide) ?? undefined) : undefined,
@@ -433,7 +403,7 @@ function vurderingene(
       : {}),
     kravposter: poster.length
       ? poster.map((post) =>
-          kravpostsvaret(post, postvalget(v, post.betegnelse), u, sendt, innsigelsene, uavklarte)
+          kravpostsvaret(post, postvalget(v, post.betegnelse), u, innsigelsene, uavklarte)
         )
       : undefined,
   });
@@ -572,27 +542,24 @@ export function valgFraSvaret(
 }
 
 /**
- * BHs svar på gjeldende vederlagskrav, eller `null` når saken ikke har et krav (`svarbrevet`). Et
- * svar lagt til, sendt `sendt`, gjelder kravversjonen og påberopelsen på dagen
- * (`kravetSvaretGjelder`). Resultatet regnes med innsigelsene svaret leses med, som kjernen
- * regner det (VS-U80, VS-U81).
+ * BHs svar på gjeldende vederlagskrav, eller `null` når saken ikke har et krav (`svarbrevet`). Resultatet
+ * regnes med innsigelsene svaret leses med, som kjernen regner det (VS-U80, VS-U81).
  */
 export function vederlagssvaret(
   v: Svarvalg,
   u: Utledning,
   regler: Regelsett,
-  punktene: readonly string[] = [],
-  sendt: string | null = null
+  punktene: readonly string[] = []
 ): { type: 'brev'; svar: Svarutkast[] } | null {
-  const { krav, paaberopelse } = kravetSvaretGjelder(u, 'vederlag', sendt);
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  const paaberopelse = u.spor.forhold.gjeldendeKrav;
   if (!krav) return null;
-  const staar = innsigelseneSomStaar(u, sendt);
+  const staar = innsigelseneSomStaar(u);
   return svarbrevet(
     'vederlag',
     krav,
-    vurderingene(v, krav, spoerOmHovedvarselet(u, regler, paaberopelse), u, sendt, staar),
-    // VS-U119: et svar lagt til leses også med innsigelsen mot varselet etter § 34.1.2.
-    { paaberopelse, staar, lagtTil: sendt !== null },
+    vurderingene(v, krav, spoerOmHovedvarselet(u, regler, paaberopelse), u, staar),
+    { paaberopelse, staar },
     v,
     regler,
     punktene
@@ -874,21 +841,6 @@ export function kunnskapsdatoen(v: Korrigeringsvalg, gjelder: string) {
   };
 }
 
-/**
- * TEs retting av datoen for et varsel eller et krav lagt til som korrespondanse (MM-U59 punkt 8 og
- * 18, MM-U63). `gjelder` er varselet eller kravet kjernen tilbyr handlingen for
- * (`rette_datoen:<id>`), og den valgfrie forklaringen er `utdypning` (D-9 i BF-50).
- */
-export function rettingen(v: Korrigeringsvalg, gjelder: string) {
-  const utdypning = v.forklaring.trim();
-  return {
-    type: 'retting' as const,
-    gjelder,
-    dato: v.dato,
-    ...(utdypning ? { utdypning } : {}),
-  };
-}
-
 /** Utkastet til den nye versjonen av påberopelsen (BF-10). */
 export interface Versjonsvalg {
   tekst: string;
@@ -900,7 +852,8 @@ export interface Versjonsvalg {
 /**
  * TEs nye versjon av påberopelsen (BF-10, KA-U52): kategoriene og endringsordren står som i
  * gjeldende versjon (GR-U40 punkt 7), datoen er TEs siste opplysning, også etter en korrigering
- * (MM-U59 punkt 10, #1617), og teksten er utdypningen (S-3 i BF-10). Kjernen avviser en annen
+ * (MM-U59 punkt 10, #1617), og teksten er utdypningen (S-3 i BF-10). Den bygger på de
+ * samme varslene som den gjeldende (VS-U146 punkt 9). Kjernen avviser en annen
  * dato og en annen kategori.
  */
 export function nyVersjonAvPaaberopelsen(
@@ -913,14 +866,20 @@ export function nyVersjonAvPaaberopelsen(
       Object.hasOwn(KRAVINNHOLD.forhold.properties, felt)
     )
   );
-  const felt = oppgittDato(gjeldende.hovedkategori, gjeldende.underkategori);
-  const siste = felt === null ? null : sisteDatoopplysning(u, felt);
-  if (felt !== null && siste) innhold[felt] = siste.dato;
+  // Korrigeringen kan også ha rettet hva datoen gjelder (VS-U146 punkt 17).
+  const feltene = datofeltene(gjeldende.hovedkategori, gjeldende.underkategori);
+  const siste = sisteDatoopplysning(u);
+  if (siste && feltene.includes(siste.felt)) {
+    for (const felt of feltene) delete innhold[felt];
+    innhold[siste.felt] = siste.dato;
+  }
+  const varslene = varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav);
   const utdypning = tekst.trim();
   return {
     type: 'krav' as const,
     spor: 'forhold' as const,
     innhold,
+    ...(varslene.length ? { varsler: varslene.map((v) => ({ varsel: v.id })) } : {}),
     ...(utdypning ? { utdypning } : {}),
     ...vedleggsfelt(vedlegg),
   };

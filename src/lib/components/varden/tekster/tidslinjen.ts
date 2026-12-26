@@ -44,16 +44,9 @@ export const TIDSLINJE = haerdet({
     `Sendt ifølge ${PARTEN[part]}. Lagt til ${dato(lagtTil)}`,
   /** U-11: varselet et krav, en påberopelse eller et varsel også er. */
   medVarsel: (navnene: readonly string[]) => `Med ${oppramset(navnene.map(liten))}`,
-  /** U-11: brevet med rettingen. Tittelen i brevet, «Sendedatoen for varselet», ser ut som en dato i tidslinja. */
-  retting: {
-    varsel: 'Retting av datoen for varselet',
-    krav: 'Retting av datoen for kravet',
-  },
   /** U-12: datoen som gjelder, brevet den står i, og det som sto før. */
   endret: (b: Brevref, forrige: { dato: string; brev: Brevref }) =>
     `Oppgitt i ${brevref(b)}. I ${brevref(forrige.brev)} sto det ${dato(forrige.dato)}`,
-  rettet: (b: Brevref, foer: string) =>
-    `Datoen er rettet i ${brevref(b)}. Før sto det ${dato(foer)}`,
   trukket: (b: Brevref) => `Trukket i ${brevref(b)}`,
   /** U-13: hodet og knappen når tidslinja er kortet ned. */
   noenAv: (viste: number, alle: number) => `${viste} av ${alle} oppføringer`,
@@ -61,10 +54,9 @@ export const TIDSLINJE = haerdet({
   visFaerre: 'Vis færre',
   /** U-14: det som er krevd, under fristen som gjelder. */
   krevdForlenget: (n: number, ny: string) => `krevd forlenget ${dager(n)}, til ${dato(ny)}`,
-  /** Brevet parten skriver, og svaret parten legger til. */
+  /** Brevet parten skriver. */
   varseletSendes: 'Varselet sendes',
   svaretSendes: 'Svaret sendes',
-  svaretBleSendt: 'Svaret ble sendt',
   innleggetSendes: 'Innlegget sendes',
   brevetSendes: 'Brevet sendes',
   /** Datoen i et brev som bare oppgir den (`Datobrev`). */

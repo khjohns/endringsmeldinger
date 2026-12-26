@@ -32,14 +32,13 @@ export interface TidligereInnsigelse {
   kravposter: string[];
 }
 
-/** Innsigelsene for et svar sendt `sendt`, på kravet eller varselet `svaretGjelder`, eller det gjeldende kravet. */
+/** Innsigelsene for et svar på kravet eller varselet `svaretGjelder`, eller det gjeldende kravet. */
 export const tidligereInnsigelser = (
   u: Utledning,
   spor: Spor,
-  sendt: string | null = null,
   svaretGjelder?: string
 ): TidligereInnsigelse[] =>
-  innsigelseneVedVarslene(u, spor, sendt, svaretGjelder).map(
+  innsigelseneVedVarslene(u, spor, svaretGjelder).map(
     ({
       gjelder,
       hjemmel,
