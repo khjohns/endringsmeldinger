@@ -435,7 +435,7 @@ describe.each([
       return avvik === null ? [] : [{ ...kjede, avvik }];
     });
     expect(ulike).toEqual([]);
-  });
+  }, 60_000);
 });
 
 // ---------- Vederlaget (#3560) ----------

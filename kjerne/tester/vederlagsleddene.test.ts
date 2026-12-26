@@ -432,21 +432,27 @@ it('spør om beløpet når innsigelsen etter punkt 34.1.3 gjelder en vanlig krav
   expect(s.avvist('BH', svaret)).toBe('UGYLDIG_VURDERING');
 });
 
-it('et svar på kravet i den tidligere lagrede formen gjør saken ikke forstått (MM-U2)', () => {
-  const s = medKravposter(fast('Betong', 100000));
-  s.send('BH', brev(s, { P1: godkjent }));
-  const { utregning, beslutningsgrunnlag } = gjeldendeSvar(s);
-  const { regelversjon, linje, sammenfall, virkninger } = beslutningsgrunnlag;
-  const journal = structuredClone(s.journal);
-  expect(utledJournal(journal, KJERNE).forstaatt).toBe(true);
-  const lagret = (journal.at(-1)!.data.svar as Data[])[0]!;
-  delete lagret.regelversjon;
-  lagret.utregning = utregning;
-  lagret.beslutningsgrunnlag = {
-    regelversjon,
-    linje,
-    sammenfall,
-    virkninger: virkninger.map((v) => ({ standpunkt: v.standpunkt, lag: v.virkning })),
-  };
-  expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
-});
+it.each(['med', 'uten'])(
+  'et svar i den tidligere lagrede formen, %s beløp i utregningen, gjør saken ikke forstått (MM-U2)',
+  (beloep) => {
+    const s = medKravposter(fast('Betong', 100000));
+    s.send(
+      'BH',
+      brev(s, { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 40000 } })
+    );
+    const { utregning, beslutningsgrunnlag } = gjeldendeSvar(s);
+    const { regelversjon, linje, sammenfall, virkninger } = beslutningsgrunnlag;
+    const journal = structuredClone(s.journal);
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(true);
+    const lagret = (journal.at(-1)!.data.svar as Data[])[0]!;
+    delete lagret.regelversjon;
+    lagret.utregning = beloep === 'med' ? utregning : {};
+    lagret.beslutningsgrunnlag = {
+      regelversjon,
+      linje,
+      sammenfall,
+      virkninger: virkninger.map((v) => ({ standpunkt: v.standpunkt, lag: v.virkning })),
+    };
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
+  }
+);
