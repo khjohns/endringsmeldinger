@@ -15,7 +15,7 @@ import { FORLOEP } from './formatforloepene.ts';
 import { detFoerste, etter, gjelderPosten, harBeloep, leddene, leddeneOmForholdet, omFristen, type Gir, type Hjemler, type Krevdpost, type Leddene, type OmKravet, type Postsvaret } from './ledd.ts';
 import { GP, RS, SU, VF, type Rad } from './formatradene.ts';
 
-const GREN = '4aff9a219'; // claude/vedtak-74-3498, #3519
+const GREN = '5b4ecb629'; // claude/vedtak-74-3498, #3519
 const MAPPE = 'docs/vedtaksregister/varslene-2026-12-25';
 const les = (fil: string) => execFileSync('git', ['show', `${GREN}:${MAPPE}/${fil}`], { encoding: 'utf8' });
 const feil: string[] = [];

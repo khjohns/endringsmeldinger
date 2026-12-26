@@ -33,8 +33,7 @@ const svar = (mot: Partial<Omit<Utfylling, 'poster'>>, ...poster: Utfylt[]): Utf
 const hodet = { hvisForSent: null, hvisSvaretForSent: null, berOmTilbud: false, merknad344: null };
 type Mot = { hvisForSent?: Betyr; hvisSvaretForSent?: Betyr };
 const dager = (godkjenner: number, mot: Mot = {}, hvis33_6_1: number | null = null): Utfylt => ({ ...hodet, ...mot, hvis33_6_1, godkjenner });
-const kr = (godkjenner: number, mot: Mot = {}, mot34_1_3: Varsel[] | null = null, hvis34_1_3: number | null = null, mot34_3_3: Varsel[] | null = null, hvis34_3_3: number | null = null): Utfylt =>
-  ({ ...hodet, ...mot, mot34_1_3, hvis34_1_3, mot34_3_3, hvis34_3_3, godkjenner });
+const kr = (godkjenner: number, mot: Mot = {}, mot34_1_3: Varsel[] | null = null, hvis34_1_3: number | null = null): Utfylt => ({ ...hodet, ...mot, mot34_1_3, hvis34_1_3, godkjenner });
 const form = (godkjenner: Form | 'formenAvslaatt', mot34_1_3: Varsel[] | null, mot34_3_3: Varsel[] | null, mer: Mot & { berOmTilbud?: boolean } = {}): Utfylt => ({ ...hodet, ...mer, mot34_1_3, mot34_3_3, godkjenner, hvisKravetsForm: null });
 const paaberoper = (dato: number, grunn: Grunn = 'sviktEllerAnnet') =>
   te(dato, (n) => ({
@@ -333,7 +332,7 @@ const FORLOEP: Record<string, () => void> = {
     avvises(priser, bh(4, { vederlaget: svar({}, { ...form('enhetspriser', null, null), merknad344: [] }) }));
     const regning = send(endring, te(3, (n) => ({ vederlaget: krever(post(1, 'regning', [v('p34_4', n)])) })));
     avvises(regning, bh(4, { vederlaget: svar({}, form('regning', null, [])) }));
-    avvises(krav, bh(4, { vederlaget: svar({}, kr(250, {}, null, null, [], 200)) }));
+    avvises(krav, bh(4, { vederlaget: svar({}, form('justerteEnhetspriser', null, [])) }));
     avvises(krav, bh(4, { vederlaget: svar({}, { ...kr(300), merknad344: [] }) }));
   },
 };

@@ -42,17 +42,6 @@ function steg(s: Sak, h: Hendelse): Sak | null {
   if ('ordre' in h) return ordrenKanGis(s, h.ordre) ? sakenEtterOrdren(s, h.ordre) : null;
   return kanSendes(s, h.brev) ? sakenEtter(s, h.brev) : null;
 }
-/**
- * Ikke avgjort etter 83 A, og ikke i formatet: innsigelsen etter 34.3.3 uten at justerte enhetspriser er krevd, og merknaden etter 34.4 uten at
- * regningsarbeid er krevd. Modellen tar dem imot. Hendelsene med dem, og de som bygger på dem, hoppes over.
- */
-function ikkeAvgjort(s: Sak, h: Hendelse): boolean {
-  if (!('brev' in h) || h.brev.fra !== 'BH' || !h.brev.vederlaget) return false;
-  return h.brev.vederlaget.poster.some((x, i) => {
-    const krevd = s.stillingen.vederlaget.krav?.[i]?.oppgjoer;
-    return ('mot34_3_3' in x && x.mot34_3_3 !== null && krevd !== 'justerteEnhetspriser' && krevd !== 'enhetspriser') || (x.merknad344 !== null && krevd !== 'regning');
-  });
-}
 const sortert = (x: unknown): unknown =>
   Array.isArray(x)
     ? x.map(sortert)
@@ -84,14 +73,6 @@ for (const fil of process.argv.slice(2)) {
   let ulike = 0;
   let nye = 0;
   const sist = new Map<string, Sak>();
-  const hoppet = new Set<string>();
-  const settene = new Map<string, number>();
-  const hopp = (l: Linje) => {
-    hoppet.add(`${l.sett}/${l.nr}`);
-    settene.set(l.sett, (settene.get(l.sett) ?? 0) + 1);
-    // Det som følger med til en ny sak, sammenlignes ikke etter dette.
-    sist.delete(l.sett);
-  };
   const lest = createReadStream(fil);
   const input = fil.endsWith('.gz') ? lest.pipe(createGunzip()) : lest;
   for await (const rad of createInterface({ input })) {
@@ -105,16 +86,8 @@ for (const fil of process.argv.slice(2)) {
       if (uordnet(arven(gammel)) !== uordnet(arv) && ulike++ < 3)
         console.log('ULIK arv', l.sett, l.nr, uordnet(arven(gammel)), uordnet(arv));
     }
-    if (l.etter !== null && hoppet.has(`${l.sett}/${l.etter}`)) {
-      hopp(l);
-      continue;
-    }
     const foer = l.etter === null ? (l.arv ? nySak(l.arv) : TOM_SAK) : saker.get(`${l.sett}/${l.etter}`);
     if (!foer) throw new Error(`${l.sett} ${l.nr}: mangler linje ${l.etter}`);
-    if (!l.avvist && ikkeAvgjort(foer, l.hendelse)) {
-      hopp(l);
-      continue;
-    }
     const saken = steg(foer, l.hendelse);
     if (l.avvist) avviste++;
     const likt =
@@ -138,9 +111,8 @@ for (const fil of process.argv.slice(2)) {
     sist.set(l.sett, saken ?? foer);
   }
   console.log(
-    `${fil.split('/').at(-1)}: ${linjer} hendelser, ${avviste} avvist av modellen, ${nye} nye saker, ${hoppet.size} hoppet over, ${ulike} ulike`
+    `${fil.split('/').at(-1)}: ${linjer} hendelser, ${avviste} avvist av modellen, ${nye} nye saker, ${ulike} ulike`
   );
-  if (settene.size) console.log(`hoppet over: ${[...settene].map(([sett, n]) => `${sett} (${n})`).join(', ')}`);
   feil += ulike;
 }
 process.exitCode = feil ? 1 : 0;

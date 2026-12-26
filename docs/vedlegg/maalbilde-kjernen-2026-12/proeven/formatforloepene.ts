@@ -1116,6 +1116,11 @@ export const FORLOEP: Tilfelle[] = [
     bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [utenVarsel('34.3.3')], justeres()))),
     teGodtar('b3', 8, 's1', omKronene(gir('P1', { oppgjoersform: 'enhetspriser' }, justeres('34.3.3'), '34.3.3'))),
   ] },
+  // Mot en fast sum gjelder innsigelsen ikke, heller ikke når byggherren mener at enhetspriser skal brukes.
+  { id: 'I-7-fast-sum', avvises: 'uten at enhetspriser er krevd', hendelser: [
+    teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [p('P1', 100, [])])),
+    bhSvarer('b2', 5, vederlagssvar('s1', 'k1', post('P1', [utenVarsel('34.3.3')], justeres()))),
+  ] },
   // Byggherren ba om dagene i en e-post. Totalentreprenøren sier ikke at kravet svarer på den, og byggherren viser til den (33.6.2, VS-U156).
   { id: 'I-6', hendelser: [VARSLET, KREVER_UTEN_VARSEL, dokument('e1', 'BH', d(21, 3), d(5, 3), [sa('BH', 'foresporsel', { spor: 'frist' })]),
     bhSvarer('b4', d(1, 4), fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(5), henv('e1', d(5, 3)))], dgr(14)))),
@@ -1126,5 +1131,5 @@ export const FORLOEP: Tilfelle[] = [
   { id: 'D-13-foresporsel', avvises: 'er stengt', hendelser: [VARSLET, VARSELET, sier('eo', 'BH', d(4, 3), { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }), sier('b2', 'BH', d(5, 3), spoer('f1'))] },
 ];
 /** Forløp i forloep.md som alt står over med et annet navn. */
-const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag'], ['N75', 'K-6'], ['N75c', 'K-6-innsigelsen'], ['N76', 'D-17'], ['N76c', 'D-17-regning'], ['N77', 'I-1'], ['N77c', 'I-1-godtatt'], ['N78', 'I-2'], ['N23e', 'I-6']];
+const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag'], ['N75', 'K-6'], ['N75c', 'K-6-innsigelsen'], ['N76', 'D-17'], ['N76c', 'D-17-regning'], ['N77', 'I-1'], ['N77c', 'I-1-godtatt'], ['N78', 'I-2'], ['N23e', 'I-6'], ['N79', 'I-7'], ['N79b', 'I-7-fast-sum']];
 for (const [id, som] of SAMME) FORLOEP.push({ ...FORLOEP.find((f) => f.id === som)!, id, merknad: `Det samme som ${som}.` });

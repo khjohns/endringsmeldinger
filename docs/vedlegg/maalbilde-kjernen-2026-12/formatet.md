@@ -142,19 +142,19 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 
 ## Prøvd som typer
 
-`node proeven/formatkontroll.ts` leser forløpene og tabellene fra vedtaksgrenen (`4aff9a219`, #3519) og stopper hvis én av dem ikke finnes som data. Typene kontrolleres med `tsc --strict`.
+`node proeven/formatkontroll.ts` leser forløpene og tabellene fra vedtaksgrenen (`5b4ecb629`, #3519) og stopper hvis én av dem ikke finnes som data. Typene kontrolleres med `tsc --strict`.
 
 | Hva | Resultat (kjørt 26.12) |
 | --- | --- |
-| Forløpene i `forloep.md` og `forloep-codex.md` | 98 av 98 og 10 av 10 |
+| Forløpene i `forloep.md` og `forloep-codex.md` | 99 av 99 og 10 av 10 |
 | Radene SU, RS, GP og VF i `tabeller.md` | 161 av 161. Sju RS-rader, SU-39a og GP-31 er utgått og har ingen data |
-| Forløp for 76 D, 77 D og 78 C (D), for funnene fra Codex (CF), for leddene i svaret (LD), for den samlede kontrollen (K) og for 82 B og 83 A (I) | 22, 35, 11, 12 og 8 forløp, 0 feil |
+| Forløp for 76 D, 77 D og 78 C (D), for funnene fra Codex (CF), for leddene i svaret (LD), for den samlede kontrollen (K) og for 82 B og 83 A (I) | 22, 35, 11, 12 og 9 forløp, 0 feil |
 | Alle innsigelsene samtidig, for hver oppgjørsform byggherren kan mene gjelder, med og uten et krav om tilbud (81 A), når de frafaller pålegget (82 B), og når kravposten ikke bygger på noe varsel (83 A) | 46 svar, 0 feil |
 | Et varsel, en henvisning til et varsel, en forespørsel eller et svar bare på et varsel tas bort fra forløpet. Utfallet skal være det samme (76 D punkt 2) | 159 kontroller, 0 ulike |
 | Det løsningen viser om en forespørsel: om dagene var krevd før, hvor og når den ble besvart, og kravet når totalentreprenøren ikke har sagt at de svarer | 16 forespørsler, 0 ulike |
 | Hver henvisning treffer riktig sak, hendelse og element, kravet viser til alle varslene om årsaken i saken, en innsigelse mot hele kravet sier noe om hver post, og intet tall er bedre enn det neste | 0 feil. Radene og forløpene som ikke kan sendes, avvises |
 | Utfallet regnet rett av formatet, mot tabellene, og dagene de kan forsere for (VF) | 116 rader, 0 ulike |
-| `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 123 brev, 0 ulike. Utfallet etter godtakelsen sier det samme, også når byggherren krever et tilbud |
+| `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 124 brev, 0 ulike. Utfallet etter godtakelsen sier det samme, også når byggherren krever et tilbud |
 | Tallene i svaret, mot kolonnen «Tallene i svaret» i tabellene, 76 D og 78 C | 102 svar, 0 ulike. 30 er lest direkte av tabellen |
 | Dagene i fristen og fullmakten, dag for dag, også på papir og for en avsluttet sak (EO-U77, EO-U78) | 19 dager, 0 ulike |
 | Hvilke innsigelser som er frafalt, regnet av ID-ene | 20 svar, 0 ulike |
@@ -231,7 +231,7 @@ Innsigelsen når totalentreprenøren har beskrevet kravet annerledes ([83 A](htt
 | 33.6.2 | Svaret på forespørselen er alltid ventet når byggherren har spurt. Forespørselen kan stå i et dokument, for eksempel en e-post | At svaret mangler eller kom for sent. De viser til forespørselen, med datoen de oppgir. Partene avgjør om e-posten er nok (VS-U156) | I-6 |
 | 34.1.2 | De påberoper en endring | At varselet mangler eller kom for sent, i svaret på kravet eller på varselet for seg | I-3 og K-8 |
 | 34.1.3 | Kravposten er ikke krevd særskilt | Det samme, med beløpet de godkjenner hvis innsigelsen fører fram | I-2 og I-5 |
-| 34.3.3 | Kravposten har enhetspriser, og totalentreprenøren sier ikke at de er justert | Det samme, uten et beløp. Ikke mot en fast sum eller regningsarbeid | I-7 |
+| 34.3.3 | Kravposten har enhetspriser, og totalentreprenøren sier ikke at de er justert | Det samme, uten et beløp. Ikke mot en fast sum eller regningsarbeid | I-7 og I-7-fast-sum |
 | 34.4 | – | Merknaden bare når kravposten er krevd som regningsarbeid, som før | F36 |
 
 Gjelder innsigelsen et varsel kravposten bygger på, viser den til varselet, og ellers til bestemmelsen.
@@ -512,7 +512,7 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 **Vedtaket gjelder til det er endret.** Et avvik mellom kjernen og modellen vurderes konkret ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
 
 - **Der kjernen har rett og modellen mangler noe (lest):** Modellen har ikke når et standpunkt først ble gitt. P3 og P13 krever det for hvert standpunkt (FM-10).
-- **Modellen og formatet gir de samme leddene og det samme utfallet.** Modellen er rettet etter den samlede kontrollen, 81 A, 82 B og 83 A ([`30ab682d4`](https://github.com/khjohns/endringsmeldinger/tree/30ab682d4/docs/vedlegg/vernet-2026-12-25/modell)). `mot-modellen.ts` skriver svarene om til formatet, regner leddene med `ledd.ts` og sammenligner: 31 891 og 223 hendelser, 0 ulike. 2 175 og 6 av dem er hoppet over. De har innsigelsen etter 34.3.3 uten justerte enhetspriser eller merknaden etter 34.4 uten regningsarbeid, eller bygger på en slik hendelse. Modellen tar dem imot, og formatet gjør det ikke før det er avgjort.
+- **Modellen og formatet gir de samme leddene og det samme utfallet.** Modellen er rettet etter den samlede kontrollen, 81 A, 82 B og 83 A ([`2b495adc8`](https://github.com/khjohns/endringsmeldinger/tree/2b495adc8/docs/vedlegg/vernet-2026-12-25/modell)). `mot-modellen.ts` skriver svarene om til formatet, regner leddene med `ledd.ts` og sammenligner: 32 281 og 224 hendelser, 0 ulike.
 - **Modellen skiller ikke rigg og drift fra andre poster med et beløp.** Regelen om at byggherren skriver et tall der (K-7), er derfor bare prøvd i formatet.
 - **Én forskjell ble funnet, og modellen fulgte teksten.** Formatet lot byggherren avslå oppgjørsformen for en kravpost med fast sum uten å si hvilken de mener gjelder. OV-U115 punkt 24 krever at brevet sier det. Formatet er rettet. Vil byggherren ikke godkjenne noe for posten, svarer de 0.
 - **Prøven og modellen er skrevet hver for seg, men etter det samme vedtaket.** Kontrollen i `kansendes.ts` er skrevet med modellen som forbilde. At de er like, viser ikke at reglene er riktige.
