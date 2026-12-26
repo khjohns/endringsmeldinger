@@ -1,7 +1,7 @@
 /**
  * Den ekte saksruta i Chromium, mot TS-serveren og testbasen i SQL Server (#1145).
  *
- *   node .claude/skills/mockup-nettleser/saksrute.ts [--utdata <mappe>] [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--rapport] [--behold]
+ *   node .claude/skills/mockup-nettleser/saksrute.ts [--utdata <mappe>] [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--rapport] [--godkjenning] [--behold]
  *
  * Trenger `KOE_SQLSERVER_TILKOBLING` (sa), som oppstartshooken setter. Skriptet
  *
@@ -44,14 +44,18 @@
  * Med `--rapport` skrives eksempelprosjektet for BF-53 i testbasen, og bare rapportsiden kjøres
  * (`rapportside.ts`, #3101): skjermbilder i tre bredder og begge temaene, axe og Excel-fila.
  *
- * Med `--godkjenning` legges hvert svar fra byggherren fram for godkjenneren, som er logget inn for
- * seg. Godkjenneren returnerer det første svaret og godkjenner så hvert av dem på sidene i BF-56
- * (`godkjenningside.ts`, #3533). Byggherren skriver svaret i skjemaet og legger det fram fra
- * brevkontrollen, og tar det første tilbake én gang (`framleggingside.ts`).
+ * Et svar fra byggherren sendes av en godkjenner, som er logget inn for seg (GFK-U34, #3533).
+ * Serveren avviser svaret når det sendes direkte. Byggherren legger det da fram med kallet skjemaet
+ * bruker, og godkjenneren åpner det fra køen og sender det. En testsak som sender et svar i
+ * nettleseren, legger det fram fra brevkontrollen (`sendSvaret`).
+ *
+ * Med `--godkjenning` vises hele forløpet i BF-56. Byggherren skriver hvert svar i skjemaet og
+ * legger det fram, en kollega i et annet team leser det, og det første tas tilbake og returneres én
+ * gang (`framleggingside.ts`, `godkjenningside.ts`). Totalentreprenøren leser til slutt brevet.
  *
  * Med `--behold` står alt og kjører til Ctrl+C, med innlogging per side i nettleseren:
  * `http://localhost:5173/api/auth/catenda/login?return_to=/<prosjekt>/<sak>` med cookien
- * `bruker=te|bh|godkjenner` på den falske Catenda-adressen.
+ * `bruker=te|bh|godkjenner|kollega` på den falske Catenda-adressen.
  */
 
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -64,7 +68,7 @@ import { parseArgs } from 'node:util';
 import { iTransaksjon, kopierMigrertTestbase, settInn } from '../../../server/tester/sqlserver_migrert.ts';
 import { opprettKjoeretid, slettAlle, sql } from '../../../server/tester/sqlserver.ts';
 import type { Dagmulktsatser } from '../../../server/kontraktsfrister.ts';
-import { settDagmulktsatser, settKontraktsfrist, type NyFrist } from '../../../server/registrering.ts';
+import { lesFristtabell, rettKontraktsfrist, settDagmulktsatser, settKontraktsfrist, type NyFrist } from '../../../server/registrering.ts';
 import { opprettelse } from '../../../kjerne/kommandoer/opprettelse.ts';
 import type { Brevhode, Journalrad, Part, Sakskode } from '../../../kjerne/typer.ts';
 import { sakensKode } from '../../../kjerne/format/brevet.ts';
@@ -78,8 +82,8 @@ import { erHverdag, erLoerdag } from '../../../kjerne/regler/hverdager.ts';
 import { TESTSAKER, testsakSomForloep } from './testsaker.ts';
 import { globalPlaywright, startNettleser } from './nettleser.mjs';
 import { kjoerRapporten, skrivProsjektet } from './rapportside.ts';
-import { framleggingen } from './framleggingside.ts';
-import { behandleBrevet } from './godkjenningside.ts';
+import { framleggingen, KOMMENTAREN, leggFramBrevet, sporetTil } from './framleggingside.ts';
+import { behandleBrevet, godkjennBrevet, lesSvaret } from './godkjenningside.ts';
 
 const { values } = parseArgs({
   options: {
@@ -195,6 +199,7 @@ const katalog = {
   catendaProsjekt: randomUUID(),
   teTeam: randomUUID(),
   bhTeam: randomUUID(),
+  raadgiverTeam: randomUUID(),
   board: randomUUID(),
   bibliotek: randomUUID(),
   mappe: randomUUID(),
@@ -204,6 +209,8 @@ const BRUKERE = {
   bh: { id: randomUUID(), type: 'user', email: 'bh@saksrute.example', name: 'BH Testbruker' },
   /** Et medlem til i byggherrens team, som godkjenner svarene (GFK-U34). */
   godkjenner: { id: randomUUID(), type: 'user', email: 'godkjenner@saksrute.example', name: 'BH Godkjenner' },
+  /** En rådgiver i sitt eget team på byggherrens side (GFK-U48). */
+  kollega: { id: randomUUID(), type: 'user', email: 'kollega@saksrute.example', name: 'BH Kollega' },
 };
 type Brukernavn = keyof typeof BRUKERE;
 const erBruker = (navn: string | undefined): navn is Brukernavn => navn !== undefined && Object.hasOwn(BRUKERE, navn);
@@ -244,7 +251,7 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   const sti = url.pathname;
   if (req.method === 'GET' && sti === '/oauth2/authorize') {
     const valgt = /(?:^|;\s*)bruker=(\w+)/.exec(req.headers.cookie ?? '')?.[1];
-    if (!erBruker(valgt)) return svarJson(res, { feil: 'Sett cookien bruker=te|bh|godkjenner' }, 400);
+    if (!erBruker(valgt)) return svarJson(res, { feil: 'Sett cookien bruker=te|bh|godkjenner|kollega' }, 400);
     const tilbake = new URL(url.searchParams.get('redirect_uri') ?? '');
     tilbake.searchParams.set('code', `kode-${valgt}`);
     tilbake.searchParams.set('state', url.searchParams.get('state') ?? '');
@@ -276,6 +283,7 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   for (const [team, medlemmene] of [
     [katalog.teTeam, ['te']],
     [katalog.bhTeam, ['bh', 'godkjenner']],
+    [katalog.raadgiverTeam, ['kollega']],
   ] as const)
     if (req.method === 'GET' && sti === `${prosjektsti}/teams/${hex(team)}/members`)
       return svarJson(res, side(url, medlemmene.map((navn) => ({ user: BRUKERE[navn] }))));
@@ -554,6 +562,7 @@ try {
   for (const [team, side] of [
     [katalog.teTeam, 'TE'],
     [katalog.bhTeam, 'BH'],
+    [katalog.raadgiverTeam, 'BH'],
   ])
     await settInn(r, 'catenda_contract_teams', {
       internal_project_id: katalog.prosjekt,
@@ -627,6 +636,15 @@ try {
     if (sesjon?.user?.name !== BRUKERE[navn].name)
       throw new Error(`Innloggingen for ${navn} ga ikke sesjon: ${JSON.stringify(sesjon)}`);
     return side;
+  }
+
+  /** ID-en brukeren fikk i basen ved innloggingen. */
+  async function brukerId(navn: Brukernavn): Promise<string> {
+    const { recordset } = await r()
+      .input('subjekt', sql.NVarChar(400), hex(BRUKERE[navn].id))
+      .query<{ id: string }>('SELECT user_id AS id FROM koe.app_identities WHERE subject = @subjekt');
+    if (recordset.length !== 1) throw new Error(`${navn} har ikke én bruker i basen etter innloggingen`);
+    return String(recordset[0]!.id).toLowerCase();
   }
 
   /** `POST /api/kjerne/saker` fra siden, med sesjonen, CSRF-tokenet og prosjektet. */
@@ -803,23 +821,52 @@ try {
   }
 
   /** Byggherren legger svaret fram i skjemaet, og godkjenneren behandler det, begge i nettleseren (#3533). */
-  async function gjennomGodkjenningen(sak: string, kommando: Kommando) {
+  async function gjennomGodkjenningen(sak: string, forventet: number, kommando: Kommando) {
+    const saksrute = (spor: string) => `${FRONTEND}/${katalog.prosjekt}/${sak}?spor=${spor}`;
+    const leggFram = framleggingen({
+      side: bh,
+      kollega: kollega!,
+      saksrute,
+      utdata: UT,
+      kommando,
+      godkjenner: BRUKERE.godkjenner.name,
+      taTilbake: !harReturnert,
+      medBilder: !harReturnert,
+    });
     await behandleBrevet({
-      side: godkjenner!,
+      side: godkjenner,
       frontend: FRONTEND,
       utdata: UT,
       returnerFoerst: !harReturnert,
-      leggFram: framleggingen({
-        side: bh,
-        saksrute: (spor) => `${FRONTEND}/${katalog.prosjekt}/${sak}?spor=${spor}`,
-        utdata: UT,
-        kommando,
-        godkjenner: BRUKERE.godkjenner.name,
-        taTilbake: !harReturnert,
-        medBilder: !harReturnert,
-      }),
+      async leggFram() {
+        await leggFram();
+        if ((await lesJournal(sak)).some((r) => r.versjon > forventet))
+          throw new Error('Svaret står i saken før det er godkjent');
+      },
     });
+    if (harReturnert) return;
     harReturnert = true;
+    await lesSvaret({
+      side: te,
+      saksrute: saksrute(sporetTil(kommando)),
+      utdata: UT,
+      underskriverne: [BRUKERE.bh.name, 'Prosjektleder', BRUKERE.godkjenner.name, 'Prosjektsjef'],
+      kommentaren: KOMMENTAREN,
+    });
+  }
+
+  /** Byggherren legger kommandoen fram med kallet skjemaet bruker, og godkjenneren sender den i nettleseren. */
+  async function leggFramOgGodkjenn(sak: string, forventet: number, kommando: Kommando) {
+    const lagt = await kjerneKall(bh, 'POST', `/api/kjerne/saker/${sak}/godkjenninger`, {
+      expected_version: forventet,
+      kommando_id: randomUUID(),
+      kommando,
+      godkjenner_id: await brukerId('godkjenner'),
+      stilling: 'Prosjektleder',
+    });
+    console.log(`BH  POST /api/kjerne/saker/{sak}/godkjenninger: ${lagt.status}`);
+    if (lagt.status !== 201) throw new Error(`Svaret ble ikke lagt fram: ${JSON.stringify(lagt.kropp)}`);
+    await godkjennBrevet(godkjenner, FRONTEND);
   }
 
   /** En bane der stegene går gjennom serveren, som avviser et brev laget uten brevhodet (MM-U58). */
@@ -836,20 +883,20 @@ try {
     },
     async kommando(kommando, part, forventet) {
       const side = part === 'TE' ? te : bh;
-      if (godkjenner && part === 'BH' && 'svar' in kommando && kommando.svar) {
-        await gjennomGodkjenningen(sak, kommando);
-        return (await lesJournal(sak)).filter((r) => r.versjon > forventet);
-      }
+      const medVedlegg = await medVedleggene(side, sak, kommando);
       const sendt = await kjerneKall(side, 'POST', `/api/kjerne/saker/${sak}/kommandoer`, {
         expected_version: forventet,
         kommando_id: randomUUID(),
-        kommando: await medVedleggene(side, sak, kommando),
+        kommando: medVedlegg,
       });
       const hva = `${kommando.type}${'spor' in kommando && kommando.spor ? ` ${kommando.spor}` : ''}`;
       const { event_id, versjon, error, message } = sendt.kropp as Record<string, unknown>;
       const svar = sendt.status === 201 ? { event_id, versjon } : { error, message };
       console.log(`${part}  POST /api/kjerne/saker/{sak}/kommandoer (${hva}): ${sendt.status} ${JSON.stringify(svar)}`);
-      if (sendt.status !== 201) throw new Error(`Serveren lagret ikke ${hva}`);
+      if (part === 'BH' && sendt.status === 409 && error === 'SVARET_MAA_GODKJENNES') {
+        if (values.godkjenning) await gjennomGodkjenningen(sak, forventet, kommando);
+        else await leggFramOgGodkjenn(sak, forventet, medVedlegg);
+      } else if (sendt.status !== 201) throw new Error(`Serveren lagret ikke ${hva}`);
       return (await lesJournal(sak)).filter((r) => r.versjon > forventet);
     },
   });
@@ -864,18 +911,7 @@ try {
    * aktørstemplingen og tilgangen (G-9); det gjør de samme stegene i BF-45.
    */
   async function tilbakedatertBane(server: BaneMedBrevhode, start: string) {
-    const aktoerer: Partial<Record<Part, string>> = {};
-    for (const [part, bruker] of [
-      ['TE', BRUKERE.te],
-      ['BH', BRUKERE.bh],
-    ] as const) {
-      const svar = await base.pool
-        .request()
-        .input('subjekt', sql.NVarChar(400), hex(bruker.id))
-        .query<{ id: string }>('SELECT user_id AS id FROM koe.app_identities WHERE subject = @subjekt');
-      if (svar.recordset.length !== 1) throw new Error(`${part} har ikke én bruker i basen etter innloggingen`);
-      aktoerer[part] = String(svar.recordset[0]!.id).toLowerCase();
-    }
+    const aktoerer: Record<Part, string> = { TE: await brukerId('te'), BH: await brukerId('bh') };
     // Kjøreren skriver teamet som `team-te` og `team-bh` (`Kjoering.kontekst`).
     const teamene: Record<string, string> = { 'team-te': hex(katalog.teTeam), 'team-bh': hex(katalog.bhTeam) };
     let t = Date.parse(start);
@@ -893,7 +929,7 @@ try {
       sakId: server.sakId,
       sakskode: server.sakskode,
       brevhode: server.brevhode,
-      aktor: (part) => aktoerer[part]!,
+      aktor: (part) => aktoerer[part],
       journal: () => server.journal(),
       async skriv(rader, forventet) {
         if (tidenHarGaatt) throw new Error('Etter tiden_gaar går stegene gjennom serveren');
@@ -1058,15 +1094,9 @@ try {
   const te = await loggInn('te', `/${katalog.prosjekt}`);
   if (values.rapport) {
     const bhSiden = await loggInn('bh', `/${katalog.prosjekt}`);
-    const brukeren = async (bruker: { id: string }) => {
-      const svar = await r()
-        .input('subjekt', hex(bruker.id))
-        .query<{ id: string }>('SELECT user_id AS id FROM koe.app_identities WHERE subject = @subjekt');
-      return String(svar.recordset[0]!.id).toLowerCase();
-    };
     await skrivProsjektet(base.pool, katalog.prosjekt, {
-      TE: { aktor: await brukeren(BRUKERE.te), team: hex(katalog.teTeam) },
-      BH: { aktor: await brukeren(BRUKERE.bh), team: hex(katalog.bhTeam) },
+      TE: { aktor: await brukerId('te'), team: hex(katalog.teTeam) },
+      BH: { aktor: await brukerId('bh'), team: hex(katalog.bhTeam) },
     });
     await kjoerRapporten({ te, bh: bhSiden }, `${FRONTEND}/${katalog.prosjekt}`, UT);
     if (jsFeil.length) throw new Error(`JavaScript-feil i siden:\n${jsFeil.join('\n')}`);
@@ -1085,7 +1115,8 @@ try {
   }
 
   const bh = await loggInn('bh', OPPRETTES ? `/${katalog.prosjekt}` : `/${katalog.prosjekt}/${sak}`);
-  const godkjenner = values.godkjenning ? await loggInn('godkjenner', '/godkjenninger') : null;
+  const godkjenner = await loggInn('godkjenner', '/godkjenninger');
+  const kollega = values.godkjenning ? await loggInn('kollega', `/${katalog.prosjekt}`) : null;
   let harReturnert = false;
   // Uten CSRF-token stopper autentiseringen kallet; med det slipper tilgangskontrollen
   // BH gjennom (kontraktsrolle `kreves`), og kjernen avviser kommandoen.
@@ -1167,7 +1198,25 @@ try {
     throw new Error('Sakslisten viser utkastet etter at påberopelsen er sendt');
   klippet.push(...(await klipperInnhold(te)).map((k) => `TE: ${k} i sakslisten`));
   if (klippet.length) throw new Error(`Saken klipper innhold brukeren ikke kan rulle til: ${klippet.join(', ')}`);
-  await TESTSAKEN?.iNettleseren?.({ te, bh, saksrute: `${FRONTEND}${saksrute}`, ut: UT });
+  const leggFram = () => leggFramBrevet(bh, { godkjenner: BRUKERE.godkjenner.name });
+  await TESTSAKEN?.iNettleseren?.({
+    te,
+    bh,
+    godkjenner,
+    saksrute: `${FRONTEND}${saksrute}`,
+    ut: UT,
+    leggFram,
+    async sendSvaret() {
+      await leggFram();
+      await godkjennBrevet(godkjenner, FRONTEND);
+      await bh.goto(`${FRONTEND}${saksrute}`);
+    },
+    async rettOvertakelsesfristen(dato) {
+      const { frister } = await lesFristtabell(base.pool, katalog.prosjekt);
+      const lest = frister.find((f) => f.fristtype === 'overtakelsesfrist')!;
+      await rettKontraktsfrist(base.pool, katalog.prosjekt, { dato }, lest);
+    },
+  });
   if (values.stanset) {
     // Den stansede leveringen etter en sending i nettleseren (#1046): TE godtar BHs svar, og
     // kvitteringen sier at leveringen ikke er bekreftet ennå. Når jobbkjøreren har parkert

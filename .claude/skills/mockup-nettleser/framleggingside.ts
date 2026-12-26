@@ -1,11 +1,14 @@
 /**
  * Saksbehandlerens side av godkjenningen i den ekte saksruta (BF-56, #3533): svaret skrives i
- * skjemaet og legges fram fra brevkontrollen. Det første tas tilbake én gang, og et returnert brev
- * rettes fra kortet på saken. Brukes av `saksrute.ts --godkjenning`.
+ * skjemaet og legges fram fra brevkontrollen. `leggFramBrevet` brukes av testsakene, og
+ * `framleggingen` av `saksrute.ts --godkjenning`, der det første svaret tas tilbake én gang og et
+ * returnert brev rettes fra kortet på saken.
  */
 
 import type { Kommando } from '../../../kjerne/kommandoer/kommando.ts';
 import { bildene, type Page } from './godkjenningside.ts';
+
+export const KOMMENTAREN = 'Se særlig på begrunnelsen.';
 
 type Svaret = {
   spor: string;
@@ -14,6 +17,10 @@ type Svaret = {
   utdypning?: string;
   utdypninger?: Record<string, string>;
 };
+
+/** Sporet det første svaret i kommandoen gjelder. */
+export const sporetTil = (kommando: Kommando): string =>
+  [(kommando as { svar?: Svaret | Svaret[] }).svar ?? []].flat()[0]?.spor ?? 'forhold';
 
 /** Fyller ut skjemaet med svaret i kommandoen. Et svar skriptet ikke kan fylle ut, stopper kjøringen. */
 async function fyllUt(side: Page, kommando: Kommando) {
@@ -43,8 +50,40 @@ async function fyllUt(side: Page, kommando: Kommando) {
   throw new Error(`--godkjenning kan ikke fylle ut skjemaet for svaret: ${JSON.stringify(svar)}`);
 }
 
+/** Velger godkjenneren i brevkontrollen, legger fram svaret og venter på kortet på saken. */
+export async function leggFramBrevet(
+  side: Page,
+  o: { godkjenner: string; kommentar?: string; bilde?: (navn: 'uten-godkjenner' | 'brevet') => Promise<void> }
+): Promise<void> {
+  const leggFram = side.getByRole('button', { name: 'Legg fram til godkjenning', exact: true });
+  const valget = side.getByRole('radio', { name: o.godkjenner });
+  await valget.waitFor({ timeout: 30_000 });
+  if (!(await valget.isChecked())) {
+    await leggFram.click();
+    await side.getByText('Velg godkjenneren.').waitFor();
+    await o.bilde?.('uten-godkjenner');
+    await valget.check();
+  }
+  if (o.kommentar) await side.getByLabel('Kommentar til godkjenneren').fill(o.kommentar);
+  await side.getByLabel('Stillingen din').fill('Prosjektleder');
+  await o.bilde?.('brevet');
+  const svar = side.waitForResponse(
+    (r: { request(): { method(): string }; url(): string }) =>
+      r.request().method() === 'POST' && r.url().endsWith('/godkjenninger')
+  );
+  await leggFram.click();
+  const status = (await svar).status();
+  console.log(`BH  POST /api/kjerne/saker/{sak}/godkjenninger: ${status}`);
+  if (status !== 201) throw new Error(`Svaret ble ikke lagt fram: ${await (await svar).text()}`);
+  await side
+    .getByRole('heading', { name: new RegExp(`er til godkjenning hos ${o.godkjenner}$`) })
+    .waitFor({ timeout: 30_000 });
+}
+
 export function framleggingen(o: {
   side: Page;
+  /** En kollega hos byggherren i et annet team, som leser brevet uten å kunne godkjenne det (GFK-U48). */
+  kollega: Page;
   saksrute: (spor: string) => string;
   utdata: string;
   kommando: Kommando;
@@ -55,7 +94,7 @@ export function framleggingen(o: {
   medBilder: boolean;
 }): () => Promise<void> {
   const { side } = o;
-  const spor = [(o.kommando as { svar?: Svaret | Svaret[] }).svar ?? []].flat()[0]?.spor ?? 'forhold';
+  const spor = sporetTil(o.kommando);
   const alle = bildene(side, o.utdata, 'framlegging');
   const bilde = async (navn: string) => void (o.medBilder && (await alle(navn)));
   const knapp = (name: string) => side.getByRole('button', { name, exact: true });
@@ -64,26 +103,27 @@ export function framleggingen(o: {
 
   async function fraBrevet(kommentar: string) {
     await side.getByRole('button', { name: 'Se brevet før sending' }).first().click();
-    const valget = side.getByRole('radio', { name: o.godkjenner });
-    await valget.waitFor({ timeout: 30_000 });
-    if (!(await valget.isChecked())) {
-      await knapp('Legg fram til godkjenning').click();
-      await side.getByText('Velg godkjenneren.').waitFor();
-      await bilde('uten-godkjenner');
-      await valget.check();
+    await leggFramBrevet(side, {
+      godkjenner: o.godkjenner,
+      kommentar,
+      bilde: (navn) => bilde(navn === 'brevet' ? `brevet-${ganger}` : navn),
+    });
+  }
+
+  async function lesesAvAndre() {
+    const { kollega } = o;
+    for (const leser of [side, kollega]) {
+      await leser.goto(o.saksrute(spor));
+      await leser.getByRole('link', { name: 'Til brevet' }).click({ timeout: 30_000 });
+      await leser.getByRole('heading', { name: 'Brev til godkjenning', exact: true }).waitFor({ timeout: 30_000 });
+      await leser.getByText(KOMMENTAREN).first().waitFor();
+      if (await leser.getByRole('button', { name: /^(Godkjenn|Returner)/ }).count())
+        throw new Error('En annen enn godkjenneren kan godkjenne eller returnere brevet.');
     }
-    await side.getByLabel('Kommentar til godkjenneren').fill(kommentar);
-    await side.getByLabel('Stillingen din').fill('Prosjektleder');
-    await bilde(`brevet-${ganger}`);
-    const svar = side.waitForResponse(
-      (r: { request(): { method(): string }; url(): string }) =>
-        r.request().method() === 'POST' && r.url().endsWith('/godkjenninger')
-    );
-    await knapp('Legg fram til godkjenning').click();
-    const status = (await svar).status();
-    console.log(`BH  POST /api/kjerne/saker/{sak}/godkjenninger: ${status}`);
-    if (status !== 201) throw new Error(`Svaret ble ikke lagt fram: ${await (await svar).text()}`);
-    await kort(new RegExp(`er til godkjenning hos ${o.godkjenner}$`));
+    if (o.medBilder) await bildene(kollega, o.utdata, 'framlegging')('leses-av-kollega');
+    console.log('BH  saksbehandleren og en kollega i et annet team leser brevet uten å kunne godkjenne det');
+    await side.getByRole('link', { name: 'Tilbake til saken' }).click();
+    await kort(/er til godkjenning hos /);
   }
 
   return async () => {
@@ -91,15 +131,9 @@ export function framleggingen(o: {
     await side.goto(o.saksrute(spor));
     if (ganger === 1) {
       await fyllUt(side, o.kommando);
-      await fraBrevet('Se særlig på begrunnelsen.');
+      await fraBrevet(KOMMENTAREN);
       await bilde('venter');
-      await side.getByRole('link', { name: 'Til brevet' }).click();
-      await kort(/^Brev til godkjenning$/);
-      if (await side.getByRole('button', { name: /^(Godkjenn|Returner)/ }).count())
-        throw new Error('Saksbehandleren kan godkjenne eller returnere sitt eget brev.');
-      await bilde('leses-av-andre');
-      await side.getByRole('link', { name: 'Tilbake til saken' }).click();
-      await kort(/er til godkjenning hos /);
+      await lesesAvAndre();
       if (!o.taTilbake) return;
       await knapp('Ta brevet tilbake').click();
       await kort(/er et utkast igjen$/);
@@ -107,7 +141,7 @@ export function framleggingen(o: {
       console.log('BH  brevet er tatt tilbake');
       await knapp('Fortsett utkastet').click();
       ganger++;
-      return fraBrevet('Se særlig på begrunnelsen.');
+      return fraBrevet(KOMMENTAREN);
     }
     await kort(/er returnert fra /);
     await bilde('returnert');

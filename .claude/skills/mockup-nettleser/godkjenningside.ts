@@ -1,6 +1,7 @@
 /**
  * Godkjennerens side i den ekte saksruta (BF-56, #3533): køen, brevet, returen, bekreftelsen av
- * fullmakten og kvitteringen, på stor skjerm og mobil. Brukes av `saksrute.ts --godkjenning`.
+ * fullmakten og kvitteringen, på stor skjerm og mobil. `godkjennBrevet` sender hvert svar i
+ * `saksrute.ts`, og `behandleBrevet` viser hele forløpet med `--godkjenning`.
  */
 
 import { createRequire } from 'node:module';
@@ -55,6 +56,39 @@ export function bildene(side: Page, utdata: string, prefiks: string): (navn: str
   };
 }
 
+const GODKJENN = 'Godkjenn og send til totalentreprenøren';
+
+/** Åpner det eldste brevet i køen til godkjenneren. */
+export async function aapneFraKoen(side: Page, frontend: string, bilde?: (navn: string) => Promise<void>) {
+  await side.goto(`${frontend}/godkjenninger`);
+  const lenken = side.getByRole('main').getByRole('listitem').getByRole('link').first();
+  await lenken.waitFor({ timeout: 30_000 });
+  await bilde?.('koe');
+  await lenken.click();
+  await side.getByRole('heading', { name: 'Brev til godkjenning' }).waitFor({ timeout: 30_000 });
+}
+
+/** Skriver stillingen, bekrefter fullmakten og sender brevet som er åpnet. */
+export async function sendBrevet(side: Page): Promise<void> {
+  await side.getByLabel('Stillingen din').fill('Prosjektsjef');
+  await side.getByRole('checkbox').check();
+  const svar = side.waitForResponse(
+    (r: { request(): { method(): string }; url(): string }) =>
+      r.request().method() === 'POST' && r.url().endsWith('/godkjenn')
+  );
+  await side.getByRole('button', { name: GODKJENN }).click();
+  const status = (await svar).status();
+  console.log(`GOD POST …/godkjenn: ${status}`);
+  if (status !== 201) throw new Error(`Godkjenningen ga ${status}: ${await (await svar).text()}`);
+  await side.getByRole('heading', { name: /^Brevet er sendt til/ }).waitFor({ timeout: 30_000 });
+}
+
+/** Godkjenneren åpner brevet fra køen og sender det. */
+export async function godkjennBrevet(side: Page, frontend: string): Promise<void> {
+  await aapneFraKoen(side, frontend);
+  await sendBrevet(side);
+}
+
 export async function behandleBrevet(o: {
   side: Page;
   frontend: string;
@@ -66,14 +100,7 @@ export async function behandleBrevet(o: {
   const { side } = o;
   const overskrift = (navn: string | RegExp) => side.getByRole('heading', { name: navn });
   const bilde = bildene(side, o.utdata, 'godkjenning');
-  const aapneBrevet = async () => {
-    await side.goto(`${o.frontend}/godkjenninger`);
-    const lenken = side.getByRole('main').getByRole('listitem').getByRole('link').first();
-    await lenken.waitFor({ timeout: 30_000 });
-    await bilde('koe');
-    await lenken.click();
-    await overskrift('Brev til godkjenning').waitFor({ timeout: 30_000 });
-  };
+  const aapneBrevet = () => aapneFraKoen(side, o.frontend, bilde);
   const returnerlenken = side.getByRole('button', { name: /^Returner til/ });
 
   await o.leggFram();
@@ -106,19 +133,40 @@ export async function behandleBrevet(o: {
     await bilde('alle-brevene');
   }
   await side.getByRole('button', { name: 'Tilbake til brevet til godkjenning' }).click();
-  const godkjenn = side.getByRole('button', { name: 'Godkjenn og send til totalentreprenøren' });
-  await godkjenn.click();
+  await side.getByRole('button', { name: GODKJENN }).click();
   await side.getByText('Bekreft fullmakten. Har du den ikke, returnerer du brevet.').waitFor();
   await bilde('ikke-bekreftet');
-  await side.getByLabel('Stillingen din').fill('Prosjektsjef');
-  await side.getByRole('checkbox').check();
-  const svar = side.waitForResponse((r: { request(): { method(): string }; url(): string }) => r.request().method() === 'POST' && r.url().endsWith('/godkjenn'));
-  await godkjenn.click();
-  const { status } = { status: (await svar).status() };
-  console.log(`GOD POST …/godkjenn: ${status}`);
-  if (status !== 201) throw new Error(`Godkjenningen ga ${status}: ${await (await svar).text()}`);
-  await overskrift(/^Brevet er sendt til/).waitFor();
+  await sendBrevet(side);
   await side.getByText('Dokumentet er elektronisk godkjent.').waitFor();
   await side.getByText('Prosjektsjef').waitFor();
   await bilde('sendt');
+}
+
+/** Totalentreprenøren åpner svaret på siden for sporet og ser begge underskriverne (LV-U86). */
+export async function lesSvaret(o: {
+  side: Page;
+  saksrute: string;
+  utdata: string;
+  underskriverne: string[];
+  /** Kommentaren til godkjenneren, som totalentreprenøren ikke skal se. */
+  kommentaren: string;
+}): Promise<void> {
+  const { side } = o;
+  for (const [navn, stoerrelse] of [
+    ['mottatt-brevet', STOR],
+    ['mottatt-brevet-390', MOBIL],
+  ] as const) {
+    await side.setViewportSize(stoerrelse);
+    await side.goto(o.saksrute);
+    await side.getByRole('button', { name: /Svar på (forholdet|krav)/ }).first().click({ timeout: 30_000 });
+    for (const tekst of [...o.underskriverne, 'Dokumentet er elektronisk godkjent.'])
+      await side.getByText(tekst, { exact: true }).filter({ visible: true }).first().waitFor();
+    if (await side.getByText(o.kommentaren).count())
+      throw new Error('Totalentreprenøren ser kommentaren til godkjenneren');
+    const brudd = await uuBrudd(side);
+    if (brudd.length) throw new Error(`axe, ${navn}: ${brudd.join('; ')}`);
+    await side.screenshot({ path: join(o.utdata, `${navn}.png`), fullPage: true });
+  }
+  await side.setViewportSize(STOR);
+  console.log('TE  svaret er lest med begge underskriverne');
 }
