@@ -1415,8 +1415,8 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja / B: nei, svaret sier at varselet kom for sent, men ikke hva det fører til
 - **Ordrett:** «81 A, ja og dette gjelder generelt da kontraktens punkt 5 sier at innsigelser må fremmes uten ugrunnet opphold. Skjema som BH fyller ut kan da ikke "fjerne" BHs mulighet til å fremme innsigelsen»
 - **Begrunnelse eller forbehold:** Oppdragsgiver ga en generell regel i det samme svaret.
-- **Status:** gjelder. Presiserer 72. Ført som VS-U167, og den generelle regelen som VS-U168.
-- **Regelen:** Se VS-U167 og VS-U168.
+- **Status:** gjelder. Presiserer 72. Ført som VS-U167, med den generelle regelen som vedtakstekst.
+- **Regelen:** Se VS-U167.
 
 ## V30
 
