@@ -4,7 +4,7 @@
  * `KONTROLLER`, #1783).
  */
 
-import { dokumenterI, foerDagen } from '../../format/leser.ts';
+import { dokumenterI } from '../../format/leser.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
 import type {
   Bakover,
@@ -117,18 +117,9 @@ function kontrollerSvaretPaaForesporselen(
       ugyldig(k.id, 'fristkravet viser ikke til forespørselen etter punkt 33.6.2 det svarer på');
 }
 
-/**
- * HF-U1, LV-U18 punkt 3, OV-U109: forespørselen et nytt fristkrav svarer på: den ubesvarte, med
- * mindre kravet er lagt til og sendt dagen før forespørselen eller tidligere. Et krav sendt samme
- * dag er ikke sendt før den (OV-U104).
- */
-export function foresporselenKravetSvarerPaa(
-  u: Utledning,
-  sendt: string | null
-): ForesporselOgSvar | undefined {
-  const f = u.spor.frist.foresporsler.find(erUbesvart);
-  if (!f || sendt === null) return f;
-  return foerDagen(sendt, f.sendt) ? undefined : f;
+/** HF-U1, LV-U18 punkt 3: forespørselen et nytt fristkrav svarer på, den ubesvarte. */
+export function foresporselenKravetSvarerPaa(u: Utledning): ForesporselOgSvar | undefined {
+  return u.spor.frist.foresporsler.find(erUbesvart);
 }
 
 /**

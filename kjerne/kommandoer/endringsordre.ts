@@ -464,7 +464,9 @@ export function utstedelse(
     data,
   };
   if (sendes) {
-    const avvik = tekstavvik(k as Partial<ForhaandsvistBrev>, forhaandsvistBrev(brev));
+    const laget = forhaandsvistBrev(brev);
+    if (!laget) throw new Skrivefeil('Endringsordren har ingen brevtekst.');
+    const avvik = tekstavvik(k as Partial<ForhaandsvistBrev>, laget);
     if (avvik) return regelbrudd(avvik);
   }
   // Kjernen må forstå det den selv skriver (MM-U2).
