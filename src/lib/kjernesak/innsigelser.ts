@@ -3,11 +3,11 @@
  * bestemmelsene (#3454).
  */
 
-import { dokumenterI, registrertDato } from '#kjerne/format/leser.ts';
 import type { Innsigelseshjemmel, MenerOmVarselet, Spor } from '#kjerne/typer.ts';
 import type { TidligereInnsigelse as InnsigelsenIKjernen } from '#kjerne/utledning/innsigelser.ts';
 import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import { datoenDetBleSendt } from './kontekst.svelte.ts';
 import { betegnelsenPaa, navnetIBrevet } from './vederlagskrav.ts';
 
 /** Det innsigelsen gjaldt: bare varselet, kravposten med et annet varsel, eller en annen kravpost. */
@@ -37,14 +37,14 @@ export interface TidligereInnsigelse {
 
 /** Byggherrens siste innsigelse mot varselet etter punkt 32.2. */
 function sisteInnsigelseIForholdet(u: Utledning): TidligereInnsigelse['sist'] {
-  return [...dokumenterI(u.journal)]
-    .flatMap((d) =>
-      d.svar.flatMap((s) =>
-        s.standpunkter.flatMap((p) =>
-          s.spor === 'forhold' && p.art === 'rettidighet' && !p.iTide
-            ? [{ dokument: d.id, sendt: registrertDato(d), mener: p.mener ?? 'for_sent' }]
-            : []
-        )
+  return u.journal
+    .flatMap((h) => (h.art === 'dokument' ? h.dokument.svar : []))
+    .filter((s) => s.spor === 'forhold')
+    .flatMap((s) =>
+      s.standpunkter.flatMap((p) =>
+        p.art === 'rettidighet' && !p.iTide
+          ? [{ dokument: s.dokument, sendt: datoenDetBleSendt(u, s), mener: p.mener ?? 'for_sent' }]
+          : []
       )
     )
     .at(-1);

@@ -25,6 +25,8 @@ import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefMedDatoen, brevrefStor, formnavn } from './felles';
 import { dato, kl, haerdet, oppramset, samlet } from './format';
 
+export { FEILET_VED_VARSELET };
+
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
 export const innsigelsenOmVarselet = haerdet(
   (hjemmel: string, mener: MenerOmVarselet = 'for_sent') =>

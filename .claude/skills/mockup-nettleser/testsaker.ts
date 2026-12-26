@@ -316,7 +316,73 @@ function innsigelsenISvaret(x: {
   };
 }
 
+/** De fire svarene om varselet, frafallet og det nye svaret i skjemaet for forholdet (#3561, VS-U146 punkt 12). */
+const innsigelsenIForholdet = (
+  tittel: string,
+  hovedkategori: string,
+  underkategori: string,
+  resultat: string
+): Testsak => ({
+  tittel,
+  formaal:
+    '#3561: spørsmålet om varselet i svaret på forholdet, tomt, med en innsigelse og i et nytt svar som ikke gjentar den.',
+  spor: 'forhold',
+  steg: [
+    {
+      handling: 'krav',
+      spor: 'forhold',
+      hovedkategori,
+      underkategori,
+      navn: 'K-g1',
+      utdypning: 'Pelene under bygg B må forlenges.',
+    },
+  ],
+  async iNettleseren({ bh, saksrute, ut, sendSvaret }) {
+    const fil = (navn: string) => `${ut}/${underkategori}-${navn}`;
+    const vis = async (navn: string) => {
+      await bilderIToBredder(bh, fil(navn));
+      await kontrollerAxe(bh, `${underkategori}: ${navn}`);
+    };
+    const svar = (navn: string) => bh.getByRole('radio', { name: navn, exact: true }).check();
+    const aapne = async () => {
+      await bh.goto(saksrute);
+      await bh
+        .getByRole('main')
+        .getByRole('button', { name: /^(Svar på|Send nytt svar)/ })
+        .first()
+        .click({ timeout: 30_000 });
+      await bh.getByText('Har du en innsigelse mot varselet?').waitFor({ timeout: 30_000 });
+    };
+    await aapne();
+    await vis('tomt');
+    await svar('Varselet mangler, og kom uansett for sent');
+    await svar(resultat);
+    await vis('innsigelsen');
+    await bh.getByRole('textbox', { name: /Varselet punkt\s32\.2/ }).fill('Vi har ikke mottatt noe varsel.');
+    await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+    await tilFramleggingen(bh);
+    await vis('brevet');
+    await sendSvaret();
+    await aapne();
+    await vis('nytt-svar');
+    await svar('Ingen innsigelse');
+    await vis('nytt-svar-uten');
+  },
+});
+
 export const TESTSAKER: Record<string, Testsak> = {
+  'innsigelsen-ved-paalegg': innsigelsenIForholdet(
+    'Pålegg om lengre peler',
+    'endring',
+    'irregulaer_endring',
+    'Frafaller pålegget'
+  ),
+  'innsigelsen-ved-svikt': innsigelsenIForholdet(
+    'Fjell høyere enn antatt',
+    'svikt',
+    'grunnforhold',
+    'Enig'
+  ),
   'blankett-forholdet': {
     tittel: 'Manglende rydding av østfløyen',
     formaal:
@@ -334,7 +400,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ te, bh, saksrute, ut, sendSvaret }) {
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
-      await bh.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+      await bh.getByRole('radio', { name: 'Varselet kom for sent' }).check();
       await bh.getByRole('radio', { name: 'Avslår', exact: true }).check();
       const varselet = bh.getByRole('textbox', { name: /Varselet punkt\s32\.2/ });
       await varselet.fill('Varselet kom tre uker etter pålegget.');
@@ -733,7 +799,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       const omVarselet = /varselet i totalentreprenørens e-post av 18\. september 2026 kom for sent/;
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
-      await bh.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+      await bh.getByRole('radio', { name: 'Varselet kom for sent' }).check();
       await bh.getByRole('radio', { name: 'Avslår', exact: true }).check();
       await bh.getByRole('textbox', { name: /Varselet punkt\s32\.2/ }).fill('E-posten kom for sent.');
       await bh.getByRole('textbox', { name: /Byggherrens svar/ }).fill('Arbeidet er en del av kontrakten.');
@@ -1993,15 +2059,15 @@ export const TESTSAKER: Record<string, Testsak> = {
           .click({ timeout: 30_000 });
       };
 
-      // Punkt 1: «Enig» med merket, og uten merket etter «Ja, varselet kom for sent».
+      // Punkt 1: «Enig» med merket, og uten merket etter «Varselet kom for sent».
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
       const forholdet = bh.getByRole('group', { name: 'Hva svarer du på påberopelsen?' });
       await forholdet.waitFor({ timeout: 30_000 });
-      await bh.getByRole('radio', { name: 'Nei', exact: true }).check();
+      await bh.getByRole('radio', { name: 'Ingen innsigelse' }).check();
       await forholdet.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' }).check();
       await bilde(bh, forholdet, 'forholdet-enig-bh');
-      await bh.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+      await bh.getByRole('radio', { name: 'Varselet kom for sent' }).check();
       await bilde(bh, forholdet, 'forholdet-for-sent-bh');
 
       // Punkt 2: svaret på forespørselen i fristkravet.
@@ -4973,7 +5039,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await skjema('forholdssvar', async () => {
         await til(bh, 'forhold');
         await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
-        const sp = () => bh.getByText('Gjør du gjeldende at varselet kom for sent?');
+        const sp = () => bh.getByText('Har du en innsigelse mot varselet?');
         await sp().first().waitFor({ timeout: 30_000 });
         await bilde(bh, 'forholdssvar', sp);
       });

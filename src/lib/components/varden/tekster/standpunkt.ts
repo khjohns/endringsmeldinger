@@ -1,5 +1,4 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
-import { FEILET_VED_VARSELET } from '#kjerne/frosset/ordlyd.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { Innsigelseshjemmel, Kravpost, Standpunkt } from '#kjerne/typer.ts';
@@ -10,7 +9,7 @@ import {
 } from '#kjerne/spor/forhold/tekst.ts';
 import type { Brevref, Brevinnholdet, Standpunktet } from '../lesing';
 import type { Innsigelsen } from '../svarlagene';
-import { innsigelsesordene, SKJEMA } from './svaret';
+import { FEILET_VED_VARSELET, innsigelsesordene, SKJEMA } from './svaret';
 import { brevref, formnavn, metodenavn, oppgjoersformEtter } from './felles';
 import { punkt, haerdet } from './format';
 

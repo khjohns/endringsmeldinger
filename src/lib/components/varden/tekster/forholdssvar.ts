@@ -1,8 +1,8 @@
-import { FEILET_VED_VARSELET } from '#kjerne/frosset/ordlyd.ts';
 import type { MenerOmVarselet } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
 import { haerdet } from './format';
+import { FEILET_VED_VARSELET } from './svaret';
 
 /** Skjemaet for byggherrens svar på forholdet (`Forholdssvar.svelte`). */
 export const FORHOLDSSVAR = haerdet({
