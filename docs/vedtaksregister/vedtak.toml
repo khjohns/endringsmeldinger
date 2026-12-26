@@ -13874,6 +13874,7 @@ Reglene står i [VS-U163](#vs-u163) om varselet etter punkt 33.4 og forespørsel
 | LV-U108 og OV-U31 | Tallet deles ikke på varslene | VS-U163 punkt 6, VS-U165 |
 | LV-U84 punkt 18 og 19 | Brevene nevner hva forespørselen gjelder, og ikke et varsel | VS-U163 punkt 4 |
 | Avsnittet «V5», OV-U89 punkt 9 og 13, OV-U115 punkt 23 og VS-U164 | Når varselet trengs, står. Byggherren kan gjøre innsigelsen også ellers. Skjemaet spør ikke om den der den ikke er ventet, men byggherren kan legge den til | VS-U167 (svar 83 A) |
+| Raden V4, avsnittet merket VS-U157, og VS-U156 | Byggherren kan gjøre innsigelsen etter punkt 33.6.2 også når forespørselen står i et dokument | VS-U167 |
 | GR-U41 punkt 2, første setning | Faller. Frafallet kan stå subsidiært til innsigelsen etter punkt 32.2 | VS-U167 (svar 82 B) |
 | Punkt 12, andre kulepunkt, GR-U34 punkt 12, GR-U41 punkt 3 og KA-U88 punkt 12 | Et frafall som er subsidiært til innsigelsen etter punkt 32.2, gjør ikke forholdet avklart | VS-U167 (svar 82 B) |
 
@@ -21041,6 +21042,7 @@ Oppdragsgiver 26.12 valgte 81 A, 82 B og 83 A. Om 81, ordrett: «81 A, ja og det
 forhold = [
     { art = "utvider", vedtak = "vs-u154" },
     { art = "utvider", vedtak = "vs-u157" },
+    { art = "utvider", vedtak = "vs-u156" },
     { art = "presiserer", vedtak = "vs-u158" },
     { art = "endrer", vedtak = "gr-u41" },
     { art = "endrer", vedtak = "gr-u34" },
@@ -21051,7 +21053,7 @@ forhold = [
     { art = "endrer", vedtak = "vs-u146" },
 ]
 folge = '''
-Teksten er orkestratorens ordlyd av de tre svarene, og oppdragsgiver har sett den ordrett ([8089945476](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476)). VS-U154 og VS-U157 er tilfeller av den for punkt 33.6.1 og 33.6.2. [Endringene](#endret-av-vs-u163-til-vs-u167) i VS-U146 og i vedtakene som blir stående, står i en egen tabell. **81 A** gjelder innsigelsen etter punkt 34.3.3 når byggherren krever et tilbud (OV-U115 punkt 5a, 23 og 25). **82 B** endrer GR-U41 punkt 2. **Følger av 82 B, og ikke oppdragsgivers ord** ([8089885017](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017)): Et subsidiært frafall gjør ikke forholdet avklart (GR-U41 punkt 3, GR-U34 punkt 12 og KA-U88 punkt 12). Godtar totalentreprenøren svaret, er retten tapt. Uten innsigelsen virker frafallet som før. **83 A** endrer OV-U115 punkt 23 og VS-U164, og på samme måte OV-U89 punkt 9 og 13 og avsnittet «V5» i VS-U146. [Tabellen](../vedtaksregister/varslene-2026-12-25/tabeller.md#regnetabellen) har eksempelet på 81 A i RS-60. Vedtaksteksten gjelder ved motstrid. Bygges i #3498.'''
+Teksten er orkestratorens ordlyd av de tre svarene, og oppdragsgiver har sett den ordrett ([8089945476](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476)). VS-U154 og VS-U157 er tilfeller av den for punkt 33.6.1 og 33.6.2. **Følger av teksten, og ikke oppdragsgivers ord:** VS-U157 gjelder en forespørsel i et brev. Etter VS-U167 kan byggherren gjøre innsigelsen også når forespørselen står i et dokument. De viser til den, og partene avgjør om den oppfyller kravet om brev (VS-U156). [Endringene](#endret-av-vs-u163-til-vs-u167) i VS-U146 og i vedtakene som blir stående, står i en egen tabell. **81 A** gjelder innsigelsen etter punkt 34.3.3 når byggherren krever et tilbud (OV-U115 punkt 5a, 23 og 25). **82 B** endrer GR-U41 punkt 2. **Følger av 82 B, og ikke oppdragsgivers ord** ([8089885017](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017)): Et subsidiært frafall gjør ikke forholdet avklart (GR-U41 punkt 3, GR-U34 punkt 12 og KA-U88 punkt 12). Godtar totalentreprenøren svaret, er retten tapt. Uten innsigelsen virker frafallet som før. **83 A** endrer OV-U115 punkt 23 og VS-U164, og på samme måte OV-U89 punkt 9 og 13 og avsnittet «V5» i VS-U146. [Tabellen](../vedtaksregister/varslene-2026-12-25/tabeller.md#regnetabellen) har eksempelet på 81 A i RS-60. Vedtaksteksten gjelder ved motstrid. Bygges i #3498.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "81 A, 82 B og 83 A"

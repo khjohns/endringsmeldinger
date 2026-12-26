@@ -55,7 +55,7 @@ Skrevet før teksten ble rettet etter [vurderingen av de åpne issuene](https://
 | N20 | 0 hvis varselet etter 33.4 kom for sent, 6 hvis bare dagene kom for sent, og ellers de dagene BH godkjenner | Å2, VS-U88 punkt 1 og 16 |
 | N21 | Ja. At varselet mangler for P2, med det de godkjenner hvis innsigelsen fører fram, og ellers | Å3, VS-U134 |
 | N22 | Ja. 3.10 | Å8, S33 |
-| N23 | a) Nei, ikke før BH sender den som brev. b) Ja. c) Nei. Partene. d) Datoen parten har oppgitt, 5.10, og at forespørselen står i et dokument | Å9, L1, svar 67 B og 70 A, VS-U154 og VS-U156 |
+| N23 | a) Nei, ikke før BH sender den som brev. b) Ja. c) Nei. Partene. d) Datoen parten har oppgitt, 5.10, og at forespørselen står i et dokument. e) Ja, og de viser til e-posten. Partene avgjør om den er nok | Å9, L1, svar 67 B og 70 A, VS-U154, VS-U156 og VS-U167 |
 | N24 | Påberopelsen som brev. Den viser til e-posten som varselet, med datoen | Svar 44 A, L1, L5 |
 | N25 | TE, i et kort brev. Utfallet er uendret til BH svarer på nytt | Å7, MM-U63, L9 |
 

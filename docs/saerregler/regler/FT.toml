@@ -537,9 +537,10 @@ belegg = [
   "VS-U146 V4",
   "VS-U157",
   "VS-U163",
+  "VS-U167",
 ]
 utfall = "med videre"
-endring = "Innsigelsen kan vise til forespørselen også når den ikke er besvart, og når den står i en annen sak (VS-U163 punkt 5). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev (VS-U157)."
+endring = "Innsigelsen kan vise til forespørselen også når den ikke er besvart, og når den står i en annen sak (VS-U163 punkt 5). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167)."
 dekning = "modellen"
 i_det_nye = "kanMangle og svarsvarsel. Modellen tillater også innsigelsen når forespørselen er ubesvart."
 tema = ["flere saker"]

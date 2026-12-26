@@ -95,7 +95,7 @@ id = "G4"
 navn = "Svar i hvert spor, med frafall av pålegget og nytt svar"
 part = "BH"
 spor = ["forhold", "vederlag", "frist"]
-kilde = ["punkt 32.3", "KA-U1", "HF-U29", "OV-U99", "OV-U101", "VS-U79", "VS-U87", "OV-U89", "VS-U96", "VS-U100", "VS-U146"]
+kilde = ["punkt 32.3", "KA-U1", "HF-U29", "OV-U99", "OV-U101", "VS-U79", "VS-U87", "OV-U89", "VS-U96", "VS-U100", "VS-U146", "VS-U167"]
 finnes = "Ja. Enigheten leser svaret."
 form = "Strukturert. Nytt svar er en form av svaret, og brevet viser at et svar som står, erstattes."
 naar = "Nå."
@@ -104,7 +104,7 @@ status = "grunnsett"
 noekler = ["svare:forhold", "svare:vederlag", "svare:frist", "revidere:forhold", "revidere:vederlag", "revidere:frist", "svare:*", "revidere:*"]
 kommandoer = ["brev", "revisjon"]
 skjema = ["svare:forhold", "svare:vederlag", "svare:frist", "revidere:forhold", "revidere:vederlag", "revidere:frist", "svare:*", "revidere:*"]
-mangler = "Ingen. Svaret og det nye svaret har skjema i alle sporene, også svaret på et varsel som står alene, svaret bare på varselet i en kravversjon (VS-U96 punkt 38) og standpunktet om at begrunnelsen etter punkt 33.6.2 annet ledd b ikke er et svar (VS-U95). Svaret bare på varselet når kravet er sendt, faller (VS-U146 punkt 16, #3498). Der saken gjelder en endring, tilbys ikke svaret på varselet etter punkt 34.1.2 (OV-U89 punkt 13, #2464)."
+mangler = "Svaret og det nye svaret har skjema i alle sporene, også svaret på et varsel som står alene, svaret bare på varselet i en kravversjon (VS-U96 punkt 38) og standpunktet om at begrunnelsen etter punkt 33.6.2 annet ledd b ikke er et svar (VS-U95). Svaret bare på varselet når kravet er sendt, faller (VS-U146 punkt 16, #3498). Der saken gjelder en endring, spør skjemaet ikke om varselet etter punkt 34.1.2 (OV-U89 punkt 13, #2464), men byggherren skal kunne legge til innsigelsen, også ellers når varselet ikke trengs (VS-U167, #3498). Frafallet av pålegget skal kunne stå subsidiært til innsigelsen etter punkt 32.2 (VS-U167, #3498)."
 
 [[handling]]
 id = "G5"
@@ -163,7 +163,7 @@ id = "U3"
 navn = "Forespørsel etter punkt 33.6.2, og svaret på den"
 part = "TE og BH"
 spor = ["frist"]
-kilde = ["punkt 33.6.2", "VS-U88", "VS-U154", "VS-U157", "VS-U161", "VS-U163", "OV-U99"]
+kilde = ["punkt 33.6.2", "VS-U88", "VS-U154", "VS-U157", "VS-U161", "VS-U163", "VS-U167", "OV-U99"]
 finnes = "Ja. Fristen leser den."
 form = "Strukturert, egen. Byggherren spør, og totalentreprenøren svarer."
 naar = "Nå. Fristen løper fra forespørselen."
@@ -172,7 +172,7 @@ status = "naa"
 noekler = ["sende_foresporsel:frist", "svare_paa_foresporsel:*"]
 kommandoer = ["foresporsel", "foresporselssvar"]
 skjema = ["sende_foresporsel:frist", "svare_paa_foresporsel:*"]
-mangler = "Byggherren skal skrive hva forespørselen gjelder, og kunne sende flere, også etter et krav med dager. Totalentreprenøren skal si om brevet svarer på en forespørsel, også fra en annen sak, og byggherren skal kunne vise til en forespørsel fra en annen sak (VS-U163, #3498). Innsigelsen etter punkt 33.6.1 skal ikke lenger sperres når kravet svarer på forespørselen, og begge parter skal se forespørselen, svaret og bestemmelsen (VS-U154, #3498). Innsigelsen etter punkt 33.6.2 skal aldri sperres når byggherren har bedt om dagene i et brev (VS-U157, #3498). Løsningen skal vise når forespørselen ble sendt, og når den ble levert til prosjekthotellet (VS-U161, #3498). Varden åpner forespørselen i sporet, ikke fra `skjemaene` (U-2 i BF-47). Svaret på forespørselen åpner skjemaet for fristkravet, utenfor `skjemaene` (U-11 i BF-20)."
+mangler = "Byggherren skal skrive hva forespørselen gjelder, og kunne sende flere, også etter et krav med dager. Totalentreprenøren skal si om brevet svarer på en forespørsel, også fra en annen sak, og byggherren skal kunne vise til en forespørsel fra en annen sak (VS-U163, #3498). Innsigelsen etter punkt 33.6.1 skal ikke lenger sperres når kravet svarer på forespørselen, og begge parter skal se forespørselen, svaret og bestemmelsen (VS-U154, #3498). Innsigelsen etter punkt 33.6.2 skal aldri sperres når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167, #3498). Løsningen skal vise når forespørselen ble sendt, og når den ble levert til prosjekthotellet (VS-U161, #3498). Varden åpner forespørselen i sporet, ikke fra `skjemaene` (U-2 i BF-47). Svaret på forespørselen åpner skjemaet for fristkravet, utenfor `skjemaene` (U-11 i BF-20)."
 
 [[handling]]
 id = "U5"
