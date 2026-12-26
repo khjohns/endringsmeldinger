@@ -22,6 +22,7 @@ import {
   VARSELSPOR,
   type Krav,
   type Kravpost,
+  type OppgittDatofelt,
   type Oppgjoersform,
   type Spor,
   type Standpunkt,
@@ -31,10 +32,11 @@ import {
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
 import { datofeltene } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { sisteDatoopplysning, varsleneEtterDato } from '#lib/kjernesak/kontekst.svelte.ts';
+import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA } from './tekster';
+import { byggerPaaVarsler, varslerIKommandoen } from './varselvalget';
 import {
   kravposterI,
   produktivitetspostI,
@@ -787,11 +789,19 @@ export interface Korrigeringsvalg {
   /** «2026-09-20», tom før TE har skrevet den. */
   dato: string;
   forklaring: string;
+  /** Datoen gjelder noe annet enn opplysningen som korrigeres (VS-U146 punkt 17). */
+  hva?: OppgittDatofelt;
+}
+
+/** Den andre datoen forholdet kan ha i stedet for `hva` (VS-U146 punkt 17), eller `null`. */
+export function annenDatoEnn(u: Utledning, hva: OppgittDatofelt): OppgittDatofelt | null {
+  const { hovedkategori, underkategori } = u.spor.forhold.gjeldendeKrav?.innhold ?? {};
+  return datofeltene(hovedkategori, underkategori).find((f) => f !== hva) ?? null;
 }
 
 /**
- * TEs korrigering av opplysningen om datoen (MM-U59 punkt 10), i feltet opplysningen har. Den
- * valgfrie forklaringen er `utdypning` (MM-U53). Kjernen avviser en uendret dato og en dato
+ * TEs korrigering av opplysningen om datoen (MM-U59 punkt 10), i feltet opplysningen har, eller i
+ * det andre når TE også retter hva datoen gjelder. Den valgfrie forklaringen er `utdypning` (MM-U53). Kjernen avviser en uendret dato og en dato
  * etter brevets dato.
  */
 export function korrigeringen(
@@ -802,7 +812,7 @@ export function korrigeringen(
   return {
     type: 'korrigering' as const,
     gjelder: opplysning.id,
-    [opplysning.hva]: v.dato,
+    [v.hva ?? opplysning.hva]: v.dato,
     ...(utdypning ? { utdypning } : {}),
   } as {
     type: 'korrigering';
@@ -835,18 +845,23 @@ export interface Versjonsvalg {
   vedlegg: Kjernevedlegg[];
   /** Statusen for filvalget, som står når TE forlater skjemaet. */
   opplasting: Opplastingsstatus;
+  /** Varslene TE har krysset av (`valgteVarsler`). */
+  varsler?: string[];
 }
 
 /**
  * TEs nye versjon av påberopelsen (BF-10, KA-U52): kategoriene og endringsordren står som i
  * gjeldende versjon (GR-U40 punkt 7), datoen er TEs siste opplysning, også etter en korrigering
- * (MM-U59 punkt 10, #1617), og teksten er utdypningen (S-3 i BF-10). Den bygger på de
- * samme varslene som den gjeldende (VS-U146 punkt 9). Kjernen avviser en annen
+ * (MM-U59 punkt 10, #1617), og teksten er utdypningen (S-3 i BF-10). Uten et valg
+ * bygger den på de samme varslene som den gjeldende (VS-U146 punkt 9). Kjernen avviser en annen
  * dato og en annen kategori.
  */
 export function nyVersjonAvPaaberopelsen(
   u: Utledning,
-  { tekst, vedlegg }: Pick<Versjonsvalg, 'tekst' | 'vedlegg'> = { tekst: '', vedlegg: [] }
+  { tekst, vedlegg, varsler }: Pick<Versjonsvalg, 'tekst' | 'vedlegg' | 'varsler'> = {
+    tekst: '',
+    vedlegg: [],
+  }
 ) {
   const gjeldende = u.spor.forhold.gjeldendeKrav?.innhold ?? {};
   const innhold: Record<string, unknown> = Object.fromEntries(
@@ -861,13 +876,12 @@ export function nyVersjonAvPaaberopelsen(
     for (const felt of feltene) delete innhold[felt];
     innhold[siste.felt] = siste.dato;
   }
-  const varslene = varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav);
   const utdypning = tekst.trim();
   return {
     type: 'krav' as const,
     spor: 'forhold' as const,
     innhold,
-    ...(varslene.length ? { varsler: varslene.map((v) => ({ varsel: v.id })) } : {}),
+    ...(byggerPaaVarsler(u) ? { varsler: varslerIKommandoen(u, varsler) } : {}),
     ...(utdypning ? { utdypning } : {}),
     ...vedleggsfelt(vedlegg),
   };

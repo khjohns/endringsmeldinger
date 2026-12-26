@@ -218,6 +218,7 @@ UtkastAv<"korrigering">
 Korrigeringsvalg
   dato: string
   forklaring: string
+  hva?: "klar_over_forholdet" | "paalegg_mottatt" | undefined
 
 UtkastAv<"kunnskapsdato">
   art: "kunnskapsdato"
@@ -240,6 +241,7 @@ UtkastAv<"nyversjon">
 Versjonsvalg
   opplasting: Opplastingsstatus
   tekst: string
+  varsler?: [string] | undefined
   vedlegg: [Kjernevedlegg]
 
 Kjernevedlegg
@@ -264,15 +266,27 @@ UtkastAv<"paaberopelse">
 Paaberopelsesskjema
   beskrivelse: string
   dato: string
+  datofelt?: "klar_over_forholdet" | "paalegg_mottatt" | undefined
   endringsordre: string
   forhold: Forholdsvalg | null
   opplasting: Opplastingsstatus
   tittel: string
+  varsel?: Korrespondansevalg | null | undefined
+  varsler?: [string] | undefined
   vedlegg: [Kjernevedlegg]
 
 Forholdsvalg
   gruppe: string
   kode: string
+
+Korrespondansevalg
+  beskrivelse: string
+  dato: string
+  retter?: string | undefined
+  samme?: string | undefined
+  sendemaate: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | null
+  type: "brev" | "e_post" | "moetereferat" | "notat" | null
+  vedlegg: [Kjernevedlegg]
 
 UtkastAv<"varselsvar">
   art: "varselsvar"
@@ -352,15 +366,6 @@ Lagttilvalg
   korrespondanse: Korrespondansevalg
   punkter: [Punktvalg]
 
-Korrespondansevalg
-  beskrivelse: string
-  dato: string
-  retter?: string | undefined
-  samme?: string | undefined
-  sendemaate: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | null
-  type: "brev" | "e_post" | "moetereferat" | "notat" | null
-  vedlegg: [Kjernevedlegg]
-
 Punktvalg
   art: "annet" | "foresporsel" | "godtakelse" | "krav" | "svar" | "trekk" | "varsel" | null
   avsender: "BH" | "TE" | null
@@ -394,9 +399,12 @@ LagretUtkast
 Utfylling
   beskrivelse: string
   dato: string
+  datofelt?: "klar_over_forholdet" | "paalegg_mottatt" | undefined
   endringsordre: string
   forhold: Forholdsvalg
   tittel: string
+  varsel?: Korrespondansevalg | null | undefined
+  varsler?: [string] | undefined
   vedlegg: [Kjernevedlegg]
 
 NySak
@@ -406,6 +414,7 @@ NySak
   paaberopelse: Paaberopelse
   sakId: string
   utkast: Utfylling
+  varsel?: undefined | { sendt: string; korrespondansetype: "brev" | "e_post" | "moetereferat" | "notat"; sendemaate?: "post" | "pdf_e_post" | "prosjekthotell" | "annen_maate" | undefined; beskrivelse?: string | undefined; dokumentasjon: string[]; }
 
 { type: "opprett_sak"; sakstittel: string; }
   sakstittel: string
@@ -417,6 +426,22 @@ Paaberopelse
   spor: "forhold"
   type: "krav"
   utdypning?: string | undefined
+  varsler?: ["paaberopelsen" | { varsel: string; dokument: string; dato: string; } | { varsel: string; }] | undefined
+
+{ varsel: string; }
+  varsel: string
+
+{ varsel: string; dokument: string; dato: string; }
+  dato: string
+  dokument: string
+  varsel: string
+
+{ sendt: string; korrespondansetype: "brev" | "e_post" | "moetereferat" | "notat"; sendemaate?: "post" | "pdf_e_post" | "prosjekthotell" | "annen_maate" | undefined; beskrivelse?: string | undefined; dokumentasjon: string[]; }
+  beskrivelse?: string | undefined
+  dokumentasjon: [string]
+  korrespondansetype: "brev" | "e_post" | "moetereferat" | "notat"
+  sendemaate?: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | undefined
+  sendt: string
 
 ForhaandsvistBrev
   blankettramme?: Blankettramme | undefined

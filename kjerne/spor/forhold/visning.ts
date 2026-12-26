@@ -74,7 +74,7 @@ export function forholdetIRapporten(u: Utledning): ForholdetIRapporten {
 export interface ValgbartVarsel {
   /** Valget slik kommandoen tar det. `valg.varsel` er entydig i lista. */
   valg: { varsel: string } | { varsel: string; dokument: string; dato: string };
-  /** Brevet eller dokumentet varselet står i. */
+  /** Brevet eller dokumentet varselet står i, og det påberopelsen viser til når varselet er brukt. */
   sted: Varselsted;
   dato: string;
   art: 'varsel' | 'krav';
@@ -149,6 +149,10 @@ export function varsleneSomKanVelges(u: Utledning): ValgbartVarsel[] {
       const dato = bruktFoer?.henvisning.dato ?? v.dato;
       return {
         ...v,
+        sted:
+          bruktFoer && 'dokument' in bruktFoer.henvisning
+            ? { dokument: stedet(bruktFoer) }
+            : v.sted,
         dato,
         valg: 'dokument' in v.valg ? { ...v.valg, dato } : v.valg,
         brukt: naa ? { id: naa.id } : null,
