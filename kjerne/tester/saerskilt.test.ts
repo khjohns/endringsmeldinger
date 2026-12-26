@@ -120,7 +120,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
   it('et registrert brev med bare det særskilte varselet er et brev appen vurderer (#1167, OV-U19)', () => {
     const s = sakMedKrav();
     s.send('TE', registrer('34.1.3'));
-    expect(s.u().ikkeVurderteBrev).toEqual([]);
   });
 
   it('vederlagskravet kan ha bare posten, uten hovedbeløp, men ikke ingen av dem (OV-U23)', () => {

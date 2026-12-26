@@ -1737,7 +1737,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     s.send('TE', varseldato());
     const etter = s.u();
     expect(etter.spor.frist.varsler['33.4'], 'varselet har virkning (OV-U5)').toBeDefined();
-    expect(etter.utenVirkning).toEqual([]);
     expect(kraveneErAvgjort(etter), 'varselet endrer ikke at kravene er avgjort').toBe(true);
   });
 
@@ -1822,7 +1821,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     });
     const u = s.u();
     expect(u.forstaatt).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(u.spor).toEqual(foer.spor);
   });
 
@@ -1860,7 +1858,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     });
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(u.spor).toEqual(foer.spor);
   });
 });

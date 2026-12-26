@@ -345,6 +345,5 @@ describe('registrerte brev som viser til en registrert kravversjon', () => {
     expect(u.forstaatt).toBe(true);
     expect(u.spor.forhold.gjeldendeKrav?.id).toBe(k.navn.id('K-g2'));
     expect(u.spor.vederlag.gjeldendeSvar?.id).toBe(k.navn.id('S-v1'));
-    expect(u.utenVirkning).toEqual([]);
   });
 });

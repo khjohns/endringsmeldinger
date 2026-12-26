@@ -544,7 +544,6 @@ describe('punkt 4 i #2766: et krav lagt til kan bare vise til et varsel sendt sa
     s.send('TE', viserTil('2026-09-28', v));
     const u = s.u();
     expect(u.forstaatt).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
   });
 
   it('et lagret krav sendt 25.9 som viser til V sendt 28.9, gjør saken ikke forstått (VS-U114, MM-U2)', () => {
@@ -593,7 +592,6 @@ describe('punkt 4 i #2766: et krav lagt til kan bare vise til et varsel sendt sa
     s.send('TE', { type: 'retting', gjelder: v, dato: '2026-09-24' });
     expect(s.avvisning('TE', viserTil('2026-09-25', v))).toBeNull();
     s.send('TE', viserTil('2026-09-25', v));
-    expect(s.u().utenVirkning).toEqual([]);
   });
 
   it('kravet sendt 28.9 som viser til V står, også når V senere rettes til 29.9 (VS-U116: rekkefølgen avgjør sperren)', () => {

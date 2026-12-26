@@ -43,7 +43,6 @@ describe('byggherrens endringsordre lagt til som svar på forholdet (D-11 i BF-4
     ]);
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(u.spor.forhold.gjeldendeSvar?.dokument).toBe(rad.event_id);
   });
 
@@ -122,7 +121,6 @@ describe('byggherrens endringsordre lagt til som svar på forholdet (D-11 i BF-4
     s.send('BH', lagtTil(s, [paaForholdet(s, GODKJENT)], EO));
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
   });
 
   it('endringsordren godtas som nytt svar etter et svar byggherren har lagt til som svar (OV-U124)', () => {

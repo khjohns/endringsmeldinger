@@ -133,13 +133,11 @@ const medInnsigelsen = (forholdssvaretLagtTil = false) => {
   s.send('BH', lagtTil(utenUtdypning(taust), dag));
   return { id: 'med innsigelsen', journal: s.journal };
 };
-const MED_INNSIGELSEN = medInnsigelsen();
-const JOURNALENE = [...STARTJOURNALENE, MED_INNSIGELSEN];
 
 describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM-U69, #2751)', () => {
   it('de lagrede innsigelsene er dem i saken før brevet, og merknaden vises ikke, for hvert svar i startjournalene og i en sak der innsigelsen står', () => {
     const telling: Telling = { svar: 0, registrerte: 0, lestMed: 0 };
-    const avvik = JOURNALENE.flatMap((f) =>
+    const avvik = [...STARTJOURNALENE, medInnsigelsen()].flatMap((f) =>
       sammenlign(f.journal, telling).map((a) => ({ forloep: f.id, ...a }))
     );
     expect(avvik).toEqual([]);
@@ -170,7 +168,7 @@ describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM
 type Data = Record<string, unknown>;
 
 /** Journalen og det siste svaret, som ble lest med en innsigelse. */
-function journalenMedLestMed({ journal: kilden } = MED_INNSIGELSEN): {
+function journalenMedLestMed({ journal: kilden } = medInnsigelsen()): {
   journal: Journalrad[];
   svar: Data;
 } {

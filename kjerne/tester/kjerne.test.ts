@@ -434,6 +434,7 @@ describe('lesereglene for referansene (4.2)', () => {
     const siste = r.at(-1)!;
     const rad: Journalrad = {
       ...siste,
+      event_type: 'dokument_registrert',
       event_id: randomUUID(),
       versjon: siste.versjon + 1,
       aktor_rolle: 'BH',
@@ -453,6 +454,7 @@ describe('lesereglene for referansene (4.2)', () => {
       const u = { id: randomUUID(), art: 'varsel', hjemmel: '34.1.3' };
       const rad: Journalrad = {
         ...siste,
+        event_type: 'dokument_registrert',
         format: 2,
         event_id: randomUUID(),
         versjon: siste.versjon + 1,
@@ -615,6 +617,7 @@ describe('lesereglene for referansene (4.2)', () => {
     const siste = journalB.at(-1)!;
     const aksept: Journalrad = {
       ...siste,
+      event_type: 'dokument_registrert',
       event_id: randomUUID(),
       versjon: siste.versjon + 1,
       data: {
@@ -1977,10 +1980,15 @@ describe('kjøreren: svaret den leser for `svar.*` og `standpunkt.*`, og parten 
 
 describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U16)', () => {
   const brevet = '00000000-0000-4000-8000-000000001045';
+  const punkt = (avsender: Part, spor?: Spor): Data => ({
+    avsender,
+    art: 'annet',
+    ...(spor ? { spor } : {}),
+  });
   const registrering = (ekstra: Data = {}): Data => ({
     type: 'registrert_brev',
     ...SOM_BREV,
-    spor: ['frist'],
+    innhold: [punkt('TE', 'frist')],
     sendt: '2026-10-20',
     beskrivelse: 'Forespørsel etter § 33.6.2',
     dokumentasjon: [brevet],
@@ -2025,7 +2033,9 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
   });
 
   it('godtar et brev uten spor, som da hører til saken (OV-U16)', () => {
-    expect(formfeil(JSON.parse(JSON.stringify(registrering({ spor: undefined }))))).toEqual([]);
+    expect(formfeil(JSON.parse(JSON.stringify(registrering({ innhold: [punkt('TE')] }))))).toEqual(
+      []
+    );
   });
 
   it.each<Part>(['TE', 'BH'])(
@@ -2034,21 +2044,21 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
       const bane = minnebane();
       await bygg(bane, ['krav_irreg']);
       const journal = await bane.journal();
-      const rad = godtatt(journal, registrering(), part);
+      const rad = godtatt(journal, registrering({ innhold: [punkt(part, 'frist')] }), part);
       expect(rad.aktor_rolle).toBe(part);
       expect(rad.data).toEqual({
         ...SOM_BREV,
         beskrivelse: 'Forespørsel etter § 33.6.2',
-        spor: ['frist'],
-        opplysninger: [{ id: expect.any(String), hva: 'sendt', dato: '2026-10-20' }],
+        innhold: [{ id: expect.any(String), ...punkt(part, 'frist') }],
+        sendt: '2026-10-20',
         dokumentasjon: [
           { vedlegg_id: brevet, filnavn: `${brevet}.pdf`, innhold_sha256: innholdssummen(brevet) },
         ],
       });
       const [lest] = lesJournal([rad], KJERNE.leserformat);
-      if (lest.art !== 'dokument') throw new Error(`Forutsetning: raden er ${lest.art}`);
-      expect(lest.dokument.beskrivelse).toBe('Forespørsel etter § 33.6.2');
-      expect(lest.dokument.spor).toEqual(['frist']);
+      if (lest.art !== 'lagt_til') throw new Error(`Forutsetning: raden er ${lest.art}`);
+      expect(lest.lagtTil.beskrivelse).toBe('Forespørsel etter § 33.6.2');
+      expect(lest.lagtTil.innhold.map((x) => x.spor)).toEqual(['frist']);
       const foer = utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER);
       const etter = utled(lesJournal([...journal, rad], KJERNE.leserformat), GJELDENDE_REGLER);
       expect(etter.forstaatt).toBe(true);
@@ -2137,13 +2147,19 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
  * og merknaden for saken (OV-U19).
  */
 describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)', () => {
+  const punkt = (avsender: Part, spor?: Spor): Data => ({
+    avsender,
+    art: 'annet',
+    ...(spor ? { spor } : {}),
+  });
+  const FRA_TE = { innhold: [punkt('TE', 'forhold')] };
   const brevet = '00000000-0000-4000-8000-000000001045';
   const registrering = (ekstra: Data = {}): Data =>
     JSON.parse(
       JSON.stringify({
         type: 'registrert_brev',
         ...SOM_BREV,
-        spor: ['forhold'],
+        innhold: [punkt('BH', 'forhold')],
         sendt: '2026-10-20',
         beskrivelse: 'Svar på varselet',
         dokumentasjon: [brevet],
@@ -2185,7 +2201,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     utled(lesJournal(journal, KJERNE.leserformat), GJELDENDE_REGLER);
   const vist = (journal: Journalrad[]) => visning(utledet(journal), GJELDENDE_REGLER);
   const vedKravet = (journal: Journalrad[], spor: Spor) =>
-    vist(journal).spor[spor].registrerteBrev.map((b) => b.dokument);
+    vist(journal).spor[spor].dokumenter.map((b) => b.id);
   /** Påberopelsen venter på svar, og BH har registrert ett brev. */
   async function medBrevFraBH() {
     const bane = minnebane();
@@ -2205,7 +2221,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     expect(retting.data).toMatchObject({ retter: rad.event_id, beskrivelse: 'Svar på varselet' });
     const u = utledet(journal);
     expect(u.forstaatt).toBe(true);
-    expect(u.registrerteBrev.map((b) => [b.dokument, b.sendt, b.rettetAv])).toEqual([
+    expect(u.dokumentene.map((b) => [b.id, b.sendt, b.rettetAv])).toEqual([
       [rad.event_id, '2026-10-20', retting.event_id],
       [retting.event_id, '2026-10-19', null],
     ]);
@@ -2251,14 +2267,14 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     const { journal, rad } = await medBrevFraBH();
     const foer = vist(journal);
     expect(
-      foer.spor.forhold.registrerteBrev.map((b) => b.dokument),
+      foer.spor.forhold.dokumenter.map((b) => b.id),
       'kontrollsak'
     ).toEqual([rad.event_id]);
     expect(foer.merknader, 'kontrollsak').toContain('brev_utenfor_appen');
     const retting = godtatt(journal, { type: 'ikke_i_saken', retter: rad.event_id }, 'BH');
     expect(retting.data).toEqual({ retter: rad.event_id, ikke_i_saken: true });
     const etter = vist(journal);
-    expect(etter.spor.forhold.registrerteBrev).toEqual([]);
+    expect(etter.spor.forhold.dokumenter).toEqual([]);
     expect(etter.merknader).not.toContain('brev_utenfor_appen');
     expect(etter.registrerteBrev.map((b) => b.rettetAv)).toEqual([retting.event_id]);
     expect(harIkkeVurdertBrev(utledet(journal)), 'statusteksten og sakslisten').toBe(false);
@@ -2274,7 +2290,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     expect(forstaatt(journal), 'forutsetning').toBe(true);
     expect(vist(journal).merknader).not.toContain('brev_utenfor_appen');
     expect(harIkkeVurdertBrev(utledet(journal)), 'statusteksten og sakslisten').toBe(false);
-    godtatt(journal, registrering(), 'TE');
+    godtatt(journal, registrering(FRA_TE), 'TE');
     expect(vist(journal).merknader, 'kontrollsak').toContain('brev_utenfor_appen');
     expect(harIkkeVurdertBrev(utledet(journal)), 'kontrollsak').toBe(true);
   });
@@ -2288,7 +2304,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
       format: null,
     });
     expect(forstaatt(journal)).toBe(false);
-    expect(vist(journal).registrerteBrev.map((b) => [b.sendt, b.beskrivelse])).toEqual([
+    expect(vist(journal).dokumentene.map((b) => [b.sendt, b.beskrivelse])).toEqual([
       ['2026-10-20', 'Svar på varselet'],
     ]);
     expect(vist(journal).merknader).toEqual([
@@ -2333,12 +2349,18 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
 
   it('OV-U62: ved hvert krav som venter, vises begge partenes brev for sporet og saken med avsender og beskrivelse, ikke et rettet eller et annet spors', async () => {
     const { journal, rad } = await medBrevFraBH();
-    const saken = godtatt(journal, registrering({ spor: undefined }), 'BH');
-    const vederlag = godtatt(journal, registrering({ spor: ['vederlag'] }), 'BH');
-    const fraTE = godtatt(journal, registrering({ beskrivelse: 'Brev fra TE' }), 'TE');
-    const rettetTE = godtatt(journal, registrering(), 'TE');
+    const saken = godtatt(journal, registrering({ innhold: [punkt('BH')] }), 'BH');
+    const vederlag = godtatt(journal, registrering({ innhold: [punkt('BH', 'vederlag')] }), 'BH');
+    const fraTE = godtatt(journal, registrering({ ...FRA_TE, beskrivelse: 'Brev fra TE' }), 'TE');
+    const rettetTE = godtatt(journal, registrering(FRA_TE), 'TE');
     godtatt(journal, { type: 'ikke_i_saken', retter: rettetTE.event_id }, 'TE');
-    expect(vist(journal).spor.forhold.registrerteBrev).toEqual([
+    expect(
+      vist(journal).spor.forhold.dokumenter.map(({ id, innhold, beskrivelse }) => ({
+        dokument: id,
+        avsender: innhold[0].avsender,
+        beskrivelse,
+      }))
+    ).toEqual([
       { dokument: rad.event_id, avsender: 'BH', beskrivelse: 'Svar på varselet' },
       { dokument: saken.event_id, avsender: 'BH', beskrivelse: 'Svar på varselet' },
       { dokument: fraTE.event_id, avsender: 'TE', beskrivelse: 'Brev fra TE' },
@@ -2354,8 +2376,8 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     ]);
     const journal = await bane.journal();
     const [sak, krav, varsel] = journal.map((r) => r.event_id);
-    const rad = godtatt(journal, registrering(), 'TE');
-    const retting = godtatt(journal, registrering({ retter: rad.event_id }), 'TE');
+    const rad = godtatt(journal, registrering(FRA_TE), 'TE');
+    const retting = godtatt(journal, registrering({ ...FRA_TE, retter: rad.event_id }), 'TE');
     const v = vist(journal);
     expect(v.journal.map((j) => [j.hendelse, j.kilde, j.rettet])).toEqual([
       [sak, 'sendt_herfra', false],
@@ -2394,7 +2416,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     const bane = minnebane();
     await bygg(bane, [{ handling: 'krav', spor: 'forhold', underkategori: 'endringsordre' }]);
     const journal = await bane.journal();
-    const rad = godtatt(journal, registrering(), 'TE');
+    const rad = godtatt(journal, registrering(FRA_TE), 'TE');
     const retting = godtatt(journal, { type: 'ikke_i_saken', retter: rad.event_id }, 'TE');
     const v = vist(journal);
     expect(v.journal.find((j) => j.hendelse === retting.event_id)?.kilde).toBe('dokumentasjon');
@@ -2480,7 +2502,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     ]);
     const journal = await bane.journal();
     expect(vist(journal).status?.tekst, 'kontrollsak: uten registrert brev').toBe(avgjortTekst);
-    godtatt(journal, registrering(), 'TE');
+    godtatt(journal, registrering(FRA_TE), 'TE');
     const v = vist(journal);
     expect(v.status?.tekst).toBe(
       `${avgjortTekst}. Saken har dokumentasjon som er registrert, men ikke sendt herfra.`

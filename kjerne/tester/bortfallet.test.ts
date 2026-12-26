@@ -201,7 +201,10 @@ describe('den avsluttede saken (VS-U146 punkt 20)', () => {
       const gjelder = s.u().journal.find((h) => h.art === 'dokument')!.id;
       for (const part of ['TE', 'BH'] as const) {
         s.send(part, { ...INNLEGGET, gjelder });
-        s.send(part, lagtTil({ type: 'registrert_brev' }, 5));
+        s.send(
+          part,
+          lagtTil({ type: 'registrert_brev', innhold: [{ avsender: part, art: 'annet' }] }, 5)
+        );
       }
       const u = s.u();
       expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
@@ -248,7 +251,6 @@ describe('aksepten av avslaget er lagt til i ettertid (OV-U144 punkt 4, OV-U146 
     s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(kravene(s, 'vederlag').staar).toEqual([nytt]);
     expect(kravene(s, 'frist').staar, 'fristkravet er sendt før aksepten').toEqual([]);
     expect(venterPaaSvar(u, 'vederlag')).toBe(true);
@@ -276,7 +278,6 @@ describe('aksepten av avslaget er lagt til i ettertid (OV-U144 punkt 4, OV-U146 
     const foer = s.u();
     s.send('TE', lagtTil(aksepten(s, 'forhold', avslaget), 6));
     const u = s.u();
-    expect(u.utenVirkning).toEqual([]);
     expect(u.bortfall).toEqual({});
     for (const spor of ['vederlag', 'frist'] as const)
       expect(u.spor[spor].gjeldendeKrav).toEqual(foer.spor[spor].gjeldendeKrav);

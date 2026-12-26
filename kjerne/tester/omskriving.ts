@@ -9,6 +9,8 @@
  * - `spor` og `avsender` i `registrert_brev` blir punkter i `innhold`.
  * - `Utledning.endringsordre` er ID-en til svaret eller `null`, så `'ja'` blir «ikke `null`» og `'nei'`
  *   blir `null`.
+ * - Forventningen om at `utenVirkning`, `ikkeVurderteBrev` eller `sendtSammeDag` er tom, tas ut, fordi
+ *   feltene er falt (DO-04, DO-17 og DO-18).
  *
  * Et sted skriptet ikke kan skrive om, står i utdataene.
  */
@@ -85,6 +87,11 @@ export function omskrevet(fil: string, kilde: string): { tekst: string; forHaand
       grense = e.fra;
     }
   }
+  // Feltene er falt med dokumentene som hadde virkning, så en forventning om at de er tomme, er oppfylt.
+  tekst = tekst.replace(
+    /^ *expect\([^;\n]*\.(?:utenVirkning|ikkeVurderteBrev|sendtSammeDag)\)\.toEqual\(\[\]\);\n/gm,
+    ''
+  );
   if (tekst !== kilde) tekst = medImportene(tekst);
   return { tekst, forHaand: [...new Set(forHaand)] };
 }

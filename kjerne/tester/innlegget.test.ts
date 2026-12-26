@@ -205,6 +205,7 @@ describe('det innlegget må ha (MM-U47 punkt 2 og designdelen)', () => {
     const { s } = medSvaret();
     const registrering = {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'BH', art: 'annet' }],
       ...SOM_BREV,
       sendt: '2026-10-04',
       beskrivelse: 'Brev om fremdriften',

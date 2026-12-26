@@ -62,6 +62,9 @@ import {
   vedlagt,
 } from './brevsak.ts';
 
+/** Et varsel etter punkt 33.4 sendt utenfor løsningen før fristkravet. */
+const VARSELET_FOER = { sendt: '2026-09-28', ...SOM_BREV, dokumentasjon: [VARSELBREVET] };
+
 /** VS-U87 punkt 27: arbeidet varselet etter punkt 34.3.3 eller 34.4 gjelder. */
 const ARBEIDET = 'Graving ved kum 4';
 
@@ -110,7 +113,7 @@ describe('datoen varslingsplikten løper fra (VS-U26)', () => {
       sendt,
       dokumentasjon: [VARSELBREVET],
     });
-    const krav = (sendt: string) => ({ ...FRISTKRAV, varsel: { ...FRISTKRAV.varsel, sendt } });
+    const krav = (sendt: string) => ({ ...FRISTKRAV, varsel: { ...VARSELET_FOER, sendt } });
     const melding =
       'Totalentreprenøren har oppgitt at varselet etter punkt 33.4 ble sendt 4. oktober 2026, etter brevets dato 3. oktober 2026.';
     expect(s.avvisning('TE', varsel('2026-10-04'))).toEqual({
@@ -515,7 +518,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
  * dato (SK-12, rad KA-19; arbeidsvalget i #909).
  */
 describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
-  const utenBrevet = { ...FRISTKRAV, varsel: { sendt: FRISTKRAV.varsel.sendt } };
+  const utenBrevet = { ...FRISTKRAV, varsel: { sendt: VARSELET_FOER.sendt } };
 
   it('et fristkrav som registrerer varselet uten brevet med det, avvises (OV-U5)', () => {
     const s = sak();
@@ -535,7 +538,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
       type: 'registrert_brev',
       ...SOM_BREV,
       innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: FRISTKRAV.varsel.sendt,
+      sendt: VARSELET_FOER.sendt,
       dokumentasjon: [VARSELBREVET],
     });
     // Typen, sendemåten og beskrivelsen står i brevet som alt er registrert (VS-U34).
@@ -575,14 +578,14 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
     expect(
       s.avvist('TE', {
         ...FRISTKRAV,
-        varsel: { ...FRISTKRAV.varsel, dokumentasjon: [VARSELBREVET.toUpperCase()] },
+        varsel: { ...VARSELET_FOER, dokumentasjon: [VARSELBREVET.toUpperCase()] },
       })
     ).toBe('VARSEL_REGISTRERT');
     // Et annet brev med ett av vedleggene er ikke det registrerte brevet.
     expect(
       s.avvist('TE', {
         ...FRISTKRAV,
-        varsel: { ...FRISTKRAV.varsel, dokumentasjon: [VARSELBREVET, PLAN] },
+        varsel: { ...VARSELET_FOER, dokumentasjon: [VARSELBREVET, PLAN] },
       }),
       'kontrollsak'
     ).toBeNull();
@@ -591,6 +594,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
   it('et brev byggherren har sendt, eller et brev som ikke hører til saken, med de samme vedleggene hindrer ikke fristkravet (#2082, OV-U18)', () => {
     const registrert = {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'annet' }],
       sendt: '2026-09-28',
       ...SOM_BREV,
       beskrivelse: 'Brevet med varselet',
@@ -598,7 +602,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
     };
     const fraByggherren = sak();
     fraByggherren.send('TE', PAABEROPELSE);
-    fraByggherren.send('BH', registrert);
+    fraByggherren.send('BH', { ...registrert, innhold: [{ avsender: 'BH', art: 'annet' }] });
     expect(fraByggherren.avvist('TE', FRISTKRAV)).toBeNull();
     const ikkeISaken = sak();
     ikkeISaken.send('TE', PAABEROPELSE);
@@ -611,6 +615,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
   it('totalentreprenørens brev som byggherren har lagt til som dokumentasjon, hindrer ikke fristkravet med samme brev (#2069, OV-U79, V1 i handlingsregisteret)', () => {
     const registrert = {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'annet' }],
       sendt: '2026-09-28',
       ...SOM_BREV,
       beskrivelse: 'Brevet med varselet',
@@ -618,7 +623,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
     };
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    s.send('BH', { ...registrert, avsender: 'TE' });
+    s.send('BH', registrert);
     expect(s.avvist('TE', FRISTKRAV)).toBeNull();
     // Kontrollsak: lagt til av totalentreprenøren selv står brevet alt i saken (#2082).
     const egen = sak();
@@ -634,13 +639,13 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
       type: 'registrert_brev',
       ...SOM_BREV,
       innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: FRISTKRAV.varsel.sendt,
+      sendt: VARSELET_FOER.sendt,
       dokumentasjon: [VARSELBREVET],
     });
     expect(
       s.avvisning('TE', {
         ...FRISTKRAV,
-        varsel: { sendt: FRISTKRAV.varsel.sendt, dokumentasjon: [VARSELBREVET] },
+        varsel: { sendt: VARSELET_FOER.sendt, dokumentasjon: [VARSELBREVET] },
       })
     ).toEqual({
       regel: 'VARSEL_REGISTRERT',
@@ -657,7 +662,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
       type: 'registrert_brev',
       ...SOM_BREV,
       innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: FRISTKRAV.varsel.sendt,
+      sendt: VARSELET_FOER.sendt,
       dokumentasjon: [VARSELBREVET],
     });
     expect(s.avvisning('TE', { ...utenBrevet, dokumentasjon: [VARSELBREVET, PLAN] })).toEqual({
@@ -676,7 +681,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
       type: 'registrert_brev',
       ...SOM_BREV,
       innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: FRISTKRAV.varsel.sendt,
+      sendt: VARSELET_FOER.sendt,
       dokumentasjon: [VARSELBREVET, vedlegget],
     });
     expect(s.avvist('TE', { ...utenBrevet, dokumentasjon: [vedlegget] }), 'ett av to vedlegg').toBe(
@@ -692,7 +697,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
       type: 'registrert_brev',
       ...SOM_BREV,
       innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: FRISTKRAV.varsel.sendt,
+      sendt: VARSELET_FOER.sendt,
       dokumentasjon: [VARSELBREVET],
     });
     const lagtTil = {
@@ -730,7 +735,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
       nyId: randomUUID,
     };
     const lastetOpp = randomUUID();
-    const kravet = { ...FRISTKRAV, varsel: { ...FRISTKRAV.varsel, dokumentasjon: [lastetOpp] } };
+    const kravet = { ...FRISTKRAV, varsel: { ...VARSELET_FOER, dokumentasjon: [lastetOpp] } };
     const lager = (sum: string) =>
       new Map([[lastetOpp, { vedlegg_id: lastetOpp, filnavn: 'varsel.pdf', innhold_sha256: sum }]]);
     const avvisning = (u: ReturnType<typeof forhaandsvis>) =>
@@ -754,7 +759,7 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
     expect(
       s.avvisning('TE', {
         ...FRISTKRAV,
-        varsel: utenFelt(utenFelt(FRISTKRAV.varsel, 'korrespondansetype'), 'sendemaate'),
+        varsel: utenFelt(utenFelt(VARSELET_FOER, 'korrespondansetype'), 'sendemaate'),
       })
     ).toEqual({ regel: 'UGYLDIG_FORM', melding: '$.varsel.korrespondansetype: mangler' });
   });
@@ -1630,7 +1635,7 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
 
   it('et fristkrav med varselet etter § 33.4 sendt før datoen i grunnlagskravet, avvises helt (VS-U58)', () => {
     const s = medForhold();
-    const krav = (sendt: string) => ({ ...FRISTKRAV, varsel: { ...FRISTKRAV.varsel, sendt } });
+    const krav = (sendt: string) => ({ ...FRISTKRAV, varsel: { ...VARSELET_FOER, sendt } });
     expect(s.avvist('TE', krav('2026-09-24'))).toBe('VARSEL_FOER_GRUNNLAGSDATOEN');
     expect(s.avvist('TE', krav('2026-09-25'))).toBeNull();
   });

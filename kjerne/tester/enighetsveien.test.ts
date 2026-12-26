@@ -261,7 +261,6 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
       expect(tilbys(s, sendt)).toBe(true);
       s.send('TE', lagtTil(aksepten(s, 'forhold'), sendt));
       const u = s.u();
-      expect(u.utenVirkning).toEqual([]);
       const del = avslutter ? u.spor : u.bortfalt;
       expect(enighetenOm(del.forhold, u.svar[avslaget].svar)?.grunnlag.svar).toBe(avslaget);
       expect(avsluttetAvTe(u)).toBe(avslutter);
@@ -292,7 +291,6 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
       s.send('BH', brev(paaForholdet(s, 'godkjent')));
       s.send('TE', lagtTil(aksepten(s, 'forhold', avslaget), '2026-10-05'));
       const u = s.u();
-      expect(u.utenVirkning).toEqual([]);
       expect(u.spor.forhold.enigheterOmEldreSvar).toHaveLength(1);
       expect(u.forholdAvvist).toBe(false);
       expect(u.forholdAvklart).toBe(true);

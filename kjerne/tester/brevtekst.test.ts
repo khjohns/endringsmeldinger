@@ -175,8 +175,6 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
             versjon: 2,
             data: {
               krav: [{ id: randomUUID(), spor: 'forhold', hovedkategori: 'endring', ...innhold }],
-              opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-01' }],
-              ...SOM_BREV,
             },
           },
         ],
@@ -1200,8 +1198,6 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
           underkategori: 'irregulaer_endring',
         },
       ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
     });
     return s;
   };
@@ -1253,12 +1249,13 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
       new Map([
         [VARSELBREVET, { vedlegg_id: VARSELBREVET, filnavn, innhold_sha256: '0'.repeat(64) }],
       ]);
-    const kontroll = forhaandsvis(FRISTKRAV, kontekst, s.journal, KJERNE, lager('varsel.pdf'));
+    const kravet = { ...FRISTKRAV, dokumentasjon: [VARSELBREVET] };
+    const kontroll = forhaandsvis(kravet, kontekst, s.journal, KJERNE, lager('varsel.pdf'));
     expect(kontroll.godtatt, 'kontrollsak').toBe(true);
     const vist = kontroll.godtatt ? forhaandsvistBrev(kontroll.hendelser.at(-1)!) : null;
     const melding =
       'Filnavnet til vedlegget «varsel 😀.pdf» har tegnet «😀» (U+1F600), som PDF-en av brevet ikke kan vise.';
-    for (const kommando of [FRISTKRAV, { ...FRISTKRAV, ...vist }]) {
+    for (const kommando of [kravet, { ...kravet, ...vist }]) {
       const u = vurder(kommando, kontekst, s.journal, KJERNE, lager('varsel 😀.pdf'));
       expect(u.godtatt ? null : u.avvisning).toEqual({ regel: 'UGYLDIG_FORM', melding });
     }
@@ -1441,7 +1438,7 @@ describe('brevets nummer i saken (LV-U44, LV-U45, N3 i #1497)', () => {
     });
     const med = (data: Record<string, unknown>) =>
       lesJournal([...s.journal.slice(0, -1), { ...rad, data }], KJERNE.leserformat).at(-1)!.art;
-    expect(med(rad.data), 'kontrollsak').toBe('dokument');
+    expect(med(rad.data), 'kontrollsak').toBe('lagt_til');
     expect(med({ ...rad.data, brevnummer: 7 })).toBe('ukjent');
   });
 
@@ -1740,7 +1737,7 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
         KJERNE.leserformat
       ).at(-1)!;
     const lest = lestMed(rad, {});
-    expect(lest.art === 'dokument' && lest.dokument.sendemaate, 'kontrollsak').toBe(
+    expect(lest.art === 'lagt_til' && lest.lagtTil.sendemaate, 'kontrollsak').toBe(
       'prosjekthotell'
     );
     expect(lestMed(rad, { korrespondansetype: 'e_post' }).art).toBe('ukjent');

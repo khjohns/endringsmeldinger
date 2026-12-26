@@ -10,7 +10,7 @@ import type { Journalrad, Part } from '../typer.ts';
 import { vurder, type Kontekst } from '../kommandoer/skriving.ts';
 import { KJERNE } from '../versjon.ts';
 import { lesJournal } from '../format/leser.ts';
-import { omtalen } from '../frosset/brevdeler.ts';
+import { omtalenAvDokumentet } from '../frosset/brevdeler.ts';
 import { utled } from '../sakstyper/register.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { minnebane } from './bane.ts';
@@ -21,10 +21,10 @@ import { SOM_BREV, varselpunktet } from './brevet.ts';
 type Data = Record<string, unknown>;
 
 const brevet = '00000000-0000-4000-8000-000000002069';
-const registrering = (ekstra: Data = {}): Data => ({
+const registrering = ({ avsender = 'TE', ...ekstra }: Data = {}): Data => ({
   type: 'registrert_brev',
   ...SOM_BREV,
-  spor: ['frist'],
+  innhold: [{ avsender, art: 'annet', spor: 'frist' }],
   sendt: '2026-10-20',
   beskrivelse: 'Brev om fremdriften',
   dokumentasjon: [brevet],
@@ -65,8 +65,8 @@ const journalen = async () => {
 };
 const dokumentet = (rad: Journalrad) => {
   const [lest] = lesJournal([rad], KJERNE.leserformat);
-  if (lest.art !== 'dokument') throw new Error(`Forutsetning: raden er ${lest.art}`);
-  return lest.dokument;
+  if (lest.art !== 'lagt_til') throw new Error(`Forutsetning: raden er ${lest.art}`);
+  return lest.lagtTil;
 };
 const grunner = (rader: Journalrad[]) =>
   utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER).begrensninger.map((b) => b.grunn);
@@ -76,21 +76,22 @@ describe('avsenderen av korrespondanse motparten har sendt (OV-U79, OV-U80, #206
     const journal = await journalen();
     const rad = godtatt(journal, registrering({ avsender: 'BH' }), 'TE');
     expect(rad.aktor_rolle).toBe('TE');
-    expect(rad.data.avsender).toBe('BH');
+    expect((rad.data.innhold as Data[]).map((p) => p.avsender)).toEqual(['BH']);
     const d = dokumentet(rad);
-    expect(d.avsender).toBe('BH');
+    expect(d.innhold.map((p) => p.avsender)).toEqual(['BH']);
+    // Datoen er oppgitt av parten som la dokumentet til.
     expect(d.lagtTilAv).toBe('TE');
-    expect(d.opplysninger.map((o) => o.oppgittAv)).toEqual(['TE']);
+    expect(d.sendt).toBe('2026-10-20');
     expect(grunner([...journal, rad])).toEqual([]);
   });
 
   it('brevet omtales med den oppgitte avsenderen (AK 2, OV-U79, LV-U45)', async () => {
     const journal = await journalen();
-    expect(omtalen(dokumentet(godtatt(journal, registrering({ avsender: 'BH' }), 'TE')))).toBe(
-      'byggherrens brev av 20. oktober 2026'
-    );
+    expect(
+      omtalenAvDokumentet(dokumentet(godtatt(journal, registrering({ avsender: 'BH' }), 'TE')))
+    ).toBe('byggherrens brev av 20. oktober 2026');
     // Kontrollsak: uten avsender er det parten som legger det til.
-    expect(omtalen(dokumentet(godtatt(journal, registrering(), 'TE')))).toBe(
+    expect(omtalenAvDokumentet(dokumentet(godtatt(journal, registrering(), 'TE')))).toBe(
       'totalentreprenørens brev av 20. oktober 2026'
     );
   });
@@ -225,9 +226,7 @@ describe('dokumentasjonen lagt til på nytt med valget (D-13 i BF-49, OV-U123 pu
     expect(varsel.data.retter).toBe(rad.event_id);
     const u = utled(lesJournal([...journal, rad, varsel], KJERNE.leserformat), GJELDENDE_REGLER);
     expect(u.begrensninger).toEqual([]);
-    expect(u.registrerteBrev.find((b) => b.dokument === rad.event_id)?.rettetAv).toBe(
-      varsel.event_id
-    );
+    expect(u.dokumentene.find((b) => b.id === rad.event_id)?.rettetAv).toBe(varsel.event_id);
     expect(u.spor.vederlag.kravpostvarsler.map((v) => v.dokument)).toEqual([varsel.event_id]);
   });
 

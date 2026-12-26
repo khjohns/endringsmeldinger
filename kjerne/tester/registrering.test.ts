@@ -22,7 +22,7 @@ import { elementenesSpor } from '../kommandoer/handlinger.ts';
 import type { Utfall } from '../kommandoer/skriving.ts';
 import { SOM_BREV } from './brevet.ts';
 import { dagenEtterSisteRad, PAABEROPELSE, sak, svar } from './brevsak.ts';
-import { formfeil, KRAVTEKSTENE, SVARTEKSTENE } from '../kommandoer/kommando.ts';
+import { BREVFELTENE, formfeil } from '../kommandoer/kommando.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 
 async function prov(id: string, steg: Handling[], kontroller: Kontroll[]): Promise<void> {
@@ -240,6 +240,9 @@ async function provRegistrering(
   );
 }
 
+/** OV-U80: feltene med tekst fra løsningen, som et krav eller et svar lagt til ikke har. */
+const KRAVTEKSTENE = [...BREVFELTENE, 'utdypning', 'utdypninger', 'forbehold', 'varsel', 'varsler'];
+const SVARTEKSTENE = ['utdypning', 'utdypninger'];
 const VEDLEGG = '00000000-0000-4000-8000-000000002011';
 
 describe('kommandoene for svar og aksept sendt utenfor løsningen (OV-U80, OV-U98)', () => {

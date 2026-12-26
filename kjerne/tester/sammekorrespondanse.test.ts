@@ -23,10 +23,10 @@ type Data = Record<string, unknown>;
 
 const brevet = '00000000-0000-4000-8000-000000002506';
 /** Totalentreprenørens brev, lagt til som dokumentasjon av den som har det. */
-const dokumentasjon = (ekstra: Data = {}): Data => ({
+const dokumentasjon = ({ avsender = 'TE', ...ekstra }: Data = {}): Data => ({
   type: 'registrert_brev',
   ...SOM_BREV,
-  spor: ['vederlag'],
+  innhold: [{ avsender, art: 'annet', spor: 'vederlag' }],
   sendt: '2026-10-20',
   beskrivelse: 'Varsel om vederlagsjustering',
   dokumentasjon: [brevet],
@@ -95,7 +95,7 @@ describe('henvisningen til korrespondansen motparten har lagt til (OV-U130, OV-U
     const u = utledet(journal);
     expect(u.begrensninger).toEqual([]);
     // Henvisningen retter ikke byggherrens registrering (OV-U130).
-    expect(u.registrerteBrev.find((b) => b.dokument === bh.event_id)?.rettetAv).toBeNull();
+    expect(u.dokumentene.find((b) => b.id === bh.event_id)?.rettetAv).toBeNull();
     expect(u.sammeKorrespondanse).toEqual([
       {
         dokument: te.event_id,
@@ -143,7 +143,7 @@ describe('henvisningen til korrespondansen motparten har lagt til (OV-U130, OV-U
 
   it('registreringer med ulik avsender avvises; kontrollsak: samme avsender godtas (OV-U131)', async () => {
     const journal = await journalen();
-    const bh = godtatt(journal, dokumentasjon(), 'BH');
+    const bh = godtatt(journal, dokumentasjon({ avsender: 'BH' }), 'BH');
     expect(avvisning(journal, varselet({ samme_korrespondanse: bh.event_id }), 'TE')).toEqual({
       regel: 'ULIK_AVSENDER',
       melding:
@@ -211,7 +211,6 @@ describe('hva henvisningen virker på (OV-U132)', () => {
     const med = await journalen();
     const bh = godtatt(med, dokumentasjon({ avsender: 'TE' }), 'BH');
     godtatt(med, varselet({ samme_korrespondanse: bh.event_id }), 'TE');
-    expect(utledet(med).ikkeVurderteBrev).toEqual([]);
   });
 
   it('når avsenderens registrering også er dokumentasjon, regnes begge med', async () => {
@@ -235,7 +234,6 @@ describe('hva henvisningen virker på (OV-U132)', () => {
     const u = utledet(journal);
     expect(u.begrensninger).toEqual([]);
     expect(gruppene(u)).toEqual([[bh.event_id, varsel.event_id]]);
-    expect(u.ikkeVurderteBrev).toEqual([]);
   });
 
   it('henvisningen endrer ikke utledningen av sporene; kontrollsak: samme varsel uten henvisningen', async () => {
@@ -254,7 +252,7 @@ describe('hva henvisningen virker på (OV-U132)', () => {
           v.hjemmel,
           v.dokument === te.event_id,
         ]),
-        registrerteBrev: u.registrerteBrev.map((b) => [b.dokument === bh.event_id, b.sendt]),
+        registrerteBrev: u.dokumentene.map((b) => [b.id === bh.event_id, b.sendt]),
       };
     };
     const med = await sporene(true);
@@ -390,7 +388,7 @@ describe('henvisningen i varselet i kravskjemaet (OV-U131, #2609)', () => {
   });
   const fristkrav = (ekstra: Data = {}): Data => ({
     ...FRISTKRAV,
-    varsel: { ...FRISTKRAV.varsel, ...ekstra },
+    varsel: { sendt: '2026-09-28', ...SOM_BREV, dokumentasjon: [VARSELBREVET], ...ekstra },
   });
   const vederlagskrav = (...varsler: Data[]): Data => ({
     type: 'krav',
@@ -428,7 +426,6 @@ describe('henvisningen i varselet i kravskjemaet (OV-U131, #2609)', () => {
     expect(u.begrensninger).toEqual([]);
     expect(u.spor.frist.varsler['33.4']?.dokument).toBe(rad.event_id);
     expect(grupperI(s)).toEqual([[bh, rad.event_id]]);
-    expect(u.ikkeVurderteBrev).toEqual([]);
   });
 
   it('henvisningen i varselet i fristkravet prøves som i et varsel lagt til for seg: ulik avsender avvises; kontrollsak: uten henvisningen godtas kravet', () => {
@@ -469,7 +466,6 @@ describe('henvisningen i varselet i kravskjemaet (OV-U131, #2609)', () => {
     const u = s.u();
     expect(u.begrensninger).toEqual([]);
     expect(grupperI(s)).toEqual([[bh, rad.event_id]]);
-    expect(u.ikkeVurderteBrev).toEqual([]);
   });
 
   it('henvisningen i varselet for en kravpost prøves med nummeret på kravposten; kontrollsak: uten henvisningen godtas kravet', () => {
