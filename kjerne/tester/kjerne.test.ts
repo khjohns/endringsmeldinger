@@ -620,9 +620,6 @@ describe('rader fra en annen skriver som strider mot en enighet, og «ingen krav
   });
 });
 
-/** § 31.3 i registrert korrespondanse (GR-U13, MM-U12 (opphevet av MM-U50), code-review av #273). */
-describe('opplysningen om § 31.3 i registrert korrespondanse', () => {});
-
 /** HF-U1: en opplysning om dokumentet og en om varselet i det står ved siden av hverandre. */
 describe('datoene for et registrert krav og varselet i det', () => {
   it('i et brev fra løsningen gjør datoen for varselet i samme brev saken ikke forstått, for varselet står i et eget registrert brev (VS-U34, C1 i #2056, #2070)', async () => {

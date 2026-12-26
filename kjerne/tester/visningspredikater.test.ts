@@ -111,14 +111,15 @@ describe('forseringen kan velges så lenge totalentreprenøren ikke har godtatt 
   });
 });
 
-describe('frafallet kan ikke velges sammen med at varselet etter punkt 32.2 kom for sent (vedtaket 05.10 for #235, GR-U18)', () => {
+describe('frafallet av pålegget (GR-U18)', () => {
   const kategorien = (underkategori: string) => ({
     varslingsplikt: GJELDENDE_REGLER.gjelderVarslingsplikten('endring', underkategori),
     resultater: GJELDENDE_REGLER.gyldigeForholdsresultater('endring', underkategori),
   });
 
   it('en endringsordre kan ikke frafalles (GR-U18)', () => {
-    expect(kanFrafalle(kategorien('endringsordre'), false)).toBe(false);
+    expect(kanFrafalle(kategorien('endringsordre'))).toBe(false);
+    expect(kanFrafalle(kategorien('irregulaer_endring')), 'kontrollsak').toBe(true);
   });
 });
 
