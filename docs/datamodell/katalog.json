@@ -534,12 +534,6 @@
       "ved_sletting": "NO ACTION"
      },
      {
-      "kolonner": ["sakstype"],
-      "til": "koe.sakstype",
-      "til_kolonner": ["sakstype"],
-      "ved_sletting": "NO ACTION"
-     },
-     {
       "kolonner": ["siste_forsoek"],
       "til": "koe.jobbforsoek",
       "til_kolonner": ["forsoek_id"],
@@ -1504,7 +1498,7 @@
    "koe.innkommende_forsoek_uforanderlig": ["DK:51001", "DT"],
    "koe.innkommende_hendelse": ["DC:innkommende_hendelse_hendelse_id_ikke_tom", "DC:innkommende_hendelse_hendelse_id_tegnklasse", "DC:innkommende_hendelse_hendelsestype_ikke_tom", "DC:innkommende_hendelse_hendelsestype_tegnklasse", "DC:innkommende_hendelse_kilde", "DC:innkommende_hendelse_kilde_tegnklasse", "DC:innkommende_hendelse_kropp_json", "DC:innkommende_hendelse_startet_av", "DF:innkommende_hendelse_opprinnelig", "DU:innkommende_hendelse_unik"],
    "koe.innkommende_hendelse_uforanderlig": ["DK:51001", "DT"],
-   "koe.jobb": ["DC:jobb_jobbtype", "DC:jobb_jobbtype_form", "DC:jobb_lease", "DC:jobb_leveringsmaal", "DC:jobb_prosjekt_id_tegnklasse", "DC:jobb_sakstype_form", "DC:jobb_tilstand", "DC:jobb_tilstand_form", "DC:jobb_topicens_sakstype", "DC:jobb_topicmaal", "DF:jobb_leveringsoppdrag", "DF:jobb_sak", "DF:jobb_sakstype", "DF:jobb_siste_forsoek", "DU:jobb_en_av_hver_type_per_oppdrag", "DU:jobb_en_topic_per_sak", "DU:jobb_lease_unik"],
+   "koe.jobb": ["DC:jobb_jobbtype", "DC:jobb_jobbtype_form", "DC:jobb_lease", "DC:jobb_leveringsmaal", "DC:jobb_prosjekt_id_tegnklasse", "DC:jobb_sakstype_form", "DC:jobb_tilstand", "DC:jobb_tilstand_form", "DC:jobb_topicens_sakstype", "DC:jobb_topicmaal", "DF:jobb_leveringsoppdrag", "DF:jobb_sak", "DF:jobb_siste_forsoek", "DU:jobb_en_av_hver_type_per_oppdrag", "DU:jobb_en_topic_per_sak", "DU:jobb_lease_unik"],
    "koe.jobbforsoek": ["DC:jobbforsoek_utfall", "DC:jobbforsoek_utfall_form", "DF:jobbforsoek_jobb"],
    "koe.jobbforsoek_uforanderlig": ["DK:51001", "DT"],
    "koe.kjernebuffer": ["DC:kjernebuffer_prosjekt_id_tegnklasse", "DC:kjernebuffer_visning_er_objekt", "DF:kjernebuffer_sak"],

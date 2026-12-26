@@ -373,7 +373,7 @@ utfall = "med videre"
 endring = "En forseringssak må få sin egen topictype."
 grunn = "KT-U12 sier at sakstypen står i topicens type (#3512)."
 dekning = "utenfor kjernen"
-dekker = ["M:S3512a", "M:S3512b", "M:S3512c", "M:S3512d", "DC:koe.jobb:jobb_topicens_sakstype", "DF:koe.jobb:jobb_sakstype"]
+dekker = ["M:S3512a", "M:S3512b", "M:S3512c", "M:S3512d", "DC:koe.jobb:jobb_topicens_sakstype"]
 tema = ["forsering"]
 
 [[regel]]

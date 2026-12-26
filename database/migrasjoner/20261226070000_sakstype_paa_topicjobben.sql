@@ -2,7 +2,7 @@
 -- så sakstypen fryses på jobben, som tittelen.
 
 ALTER TABLE koe.jobb ADD
-  sakstype nvarchar(40) NULL CONSTRAINT jobb_sakstype REFERENCES koe.sakstype (sakstype)
+  sakstype nvarchar(40) NULL
     CONSTRAINT jobb_sakstype_form
       CHECK (NOT sakstype COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^a-z_]%');
 GO
