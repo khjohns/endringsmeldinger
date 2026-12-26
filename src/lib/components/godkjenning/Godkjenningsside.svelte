@@ -696,6 +696,9 @@
     height: 44px;
     color: var(--ink);
   }
+  a.pil:hover {
+    color: var(--brand);
+  }
   .pil.av {
     color: var(--rule-strong-color);
   }
