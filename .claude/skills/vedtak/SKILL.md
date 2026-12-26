@@ -90,6 +90,10 @@ oppdragsgiver.
   brukerforløpet og ikke som en post i registeret. Er spørsmålene mange og detaljerte, gå rett til én
   samlet tilslutning: ett helhetlig forslag, eventuelt prøvd i juridisk
   sparring, som oppdragsgiver kan svare «ja» på med rettelser per punkt.
+- **Prøv hver ny setning før den føres** (oppdragsgiver 26.12, #3498). Endrer den utfallet i
+  et forløp? Følger den av en regel eller et prinsipp som alt står? Følger den, skrives den
+  ikke i vedtaket. Trenger koden eller modellen den, står den der, med henvisning til
+  prinsippet. Er det et ventet utfall, blir den en test.
 
 ## Innholdet i et spørsmål
 
