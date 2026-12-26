@@ -71,7 +71,11 @@ import {
   navnetPaaForholdet,
   varselendringstekst,
 } from '../spor/forhold/tekst.ts';
-import { BREVTEKSTEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
+import {
+  BREVTEKSTEN_I_VEDERLAGET,
+  henvisningstekst,
+  stedetForVarsel,
+} from '../spor/vederlag/tekst.ts';
 import { BREVTEKSTEN_I_FRISTEN } from '../spor/frist/tekst.ts';
 import { erVarselhjemmel, VARSELSPOR, erKravspor, type Sakskode } from '../typer.ts';
 import type {
@@ -203,7 +207,7 @@ const varseleneISvaret = (s: Svar, saken: Saken) => [
       // VS-U110: svaret kan ha bare standpunktet til justeringen for posten.
       if (p.art !== 'rettidighet' && p.art !== 'justering') return [];
       const v = saken.varseletISvaret[p.gjelder];
-      return v
+      return v && v.sendt === undefined
         ? [
             [
               p.gjelder,
@@ -386,10 +390,10 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
     }
     case 'kunnskapsdato': {
       // VS-U86 punkt 14, U-5 i BF-48, som brevet etter punkt 10 i MM-U59.
-      const tidligere = saken.sisteKunnskapsdato;
+      const tidligere = saken.kunnskapsdatoer[u.gjelder];
       return [
         ORD.kunnskapsdato.oppgirNaa(klarOverUtgiftene(u.klar_over_utgiftene)),
-        ORD.kunnskapsdato.gjelder(varseletISvaret('34.1.3'), j.brevet(j.dokumentetTil(u.gjelder))),
+        ORD.kunnskapsdato.gjelder(varseletISvaret('34.1.3'), stedetForVarsel(u.gjelder, j)),
         ...(tidligere
           ? [ORD.kunnskapsdato.tidligere(j.brevet(tidligere.dokument), norskDato(tidligere.dato))]
           : []),
@@ -398,6 +402,8 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
     case 'bytte_av_varsel':
     case 'retting_av_varseldato':
       return varselendringstekst(u, t);
+    case 'viser_til_varsel':
+      return henvisningstekst(u, j);
     case 'bestridelse_av_utsagn':
       throw new KanIkkeUttrykkes('bestridelsen står bare i brevet med påberopelsen (EO-U54)');
     case 'endringsordre':
@@ -489,7 +495,9 @@ function brevetViserTil(
           })
     ),
     ...nytt.utsagn.flatMap((x) =>
-      SVARER_GODTAR_BESTRIDER.has(x.art) && 'gjelder' in x ? [x.gjelder].flat().map(id) : []
+      SVARER_GODTAR_BESTRIDER.has(x.art) && x.art !== 'varsel' && 'gjelder' in x
+        ? [x.gjelder].flat().map(id)
+        : []
     ),
     ...nytt.krav.flatMap((k) => (k.erstatter ? sisteSvarPaa(k.erstatter, j).map(id) : [])),
     // LV-U49: kravet som svarer på forespørselen etter § 33.6.2, svarer på byggherrens brev.
@@ -588,6 +596,11 @@ function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'ny
   return !utelates(p, t);
 }
 
+/** Varselet standpunktet gjelder, står i et dokument og ikke i et brev (VS-U146 punkt 10). */
+const varseletIEtDokument = (p: Standpunkt, { varseletISvaret }: Saken): boolean =>
+  p.art === 'rettidighet' &&
+  varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.sendt !== undefined;
+
 /**
  * Det et standpunkt om rettidighet gjelder: varselet, kravversjonen eller TEs svar på
  * forespørselen etter § 33.6.2, også når svaret er en begrunnelse i et eget brev (LV-U49, D-1 og
@@ -596,20 +609,22 @@ function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'ny
  * filteret på avsender i `lagDeresRef`.
  */
 const detRettidighetenGjelder = (p: Standpunkt, saken: Saken): Henvisning[] =>
-  p.art === 'rettidighet'
-    ? [
-        {
-          // Etter § 34.1.3 gjelder standpunktet kravposten, og varselet er i `varseletISvaret` (OV-U152).
-          id:
-            (p.hjemmel === '34.1.3' &&
-              saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.krav) ||
-            p.gjelder,
-          varsel: p.hjemmel,
-        },
-      ]
-    : p.art === 'ikke_svar'
-      ? [{ id: p.gjelder }]
-      : [];
+  varseletIEtDokument(p, saken)
+    ? []
+    : p.art === 'rettidighet'
+      ? [
+          {
+            // Etter § 34.1.3 gjelder standpunktet kravposten, og varselet er i `varseletISvaret` (OV-U152).
+            id:
+              (p.hjemmel === '34.1.3' &&
+                saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.krav) ||
+              p.gjelder,
+            varsel: p.hjemmel,
+          },
+        ]
+      : p.art === 'ikke_svar'
+        ? [{ id: p.gjelder }]
+        : [];
 
 /**
  * LV-U51: svaret på kravversjonen som ingen senere revisjon erstatter, eller ingen. Et svar bare på

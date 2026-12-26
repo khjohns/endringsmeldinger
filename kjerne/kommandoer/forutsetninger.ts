@@ -15,7 +15,6 @@ import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { kravSomVarsler } from '../utledning/varslene.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
   FORUTSETNINGER_I_FRISTEN,
@@ -23,7 +22,7 @@ import {
   fristvarseletSvaretGjelder,
   hindrerSvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
-import { avvis, ENDRINGSORDRE, erKravpostvarselhjemmel, SPOR, erKravspor } from '../typer.ts';
+import { avvis, ENDRINGSORDRE, SPOR, erKravspor } from '../typer.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import {
   FORUTSETNINGER_I_VEDERLAGET,
@@ -58,6 +57,8 @@ export type Handlingsnoekkel =
       spor: 'vederlag';
       hjemmel: Exclude<Kravvarselhjemmel, (typeof VARSEL_I_SPORET)[Kravspor]>;
     }
+  /** VS-U163 punkt 2, VS-U164: et kort brev om varselet etter § 34.1.2 det siste vederlagskravet også bygger på. */
+  | { type: 'vise_til_varsel' }
   | { type: 'sende_foresporsel'; spor: 'frist' }
   | { type: 'ingen_krav'; spor: Kravspor }
   | { type: 'registrere_brev' }
@@ -101,6 +102,7 @@ const PART: Record<Handlingsnoekkel['type'], Part | null> = {
   sende_varsel: 'TE',
   sende_foresporsel: 'BH',
   svare_paa_foresporsel: 'TE',
+  vise_til_varsel: 'TE',
   ingen_krav: 'TE',
   registrere_brev: null,
   sende_innlegg: null,
@@ -250,12 +252,6 @@ const forutsetningerI = (spor: Spor): Sporsforutsetninger => iSporet(FORUTSETNIN
 /** Kravet i sporet (`Sporsforutsetninger.kravet`). */
 const kravet = (spor: Spor): string => forutsetningerI(spor).kravet;
 
-/** Avvisningen av et varsel fra appen etter kravet i sporet (VS-U16, OV-U5). */
-const KRAVET_ER_SENDT: Record<Kravspor, (sendt: string) => Avvisning> = {
-  vederlag: (sendt) => avvis('VEDERLAGSKRAV_SENDT', `Vederlagskravet ${sendt}`),
-  frist: (sendt) => avvis('FRISTKRAV_SENDT', `Fristkravet ${sendt}`),
-};
-
 /** Det som hindrer handlingen, eller `null`. */
 export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): Avvisning | null {
   // EO-U49 punkt 1: handlingene i en KOE-sak gjøres ikke i en EO-sak. Innleggene og
@@ -283,6 +279,8 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
   // MM-U34 punkt 12: at kravene er avgjort, sperrer ikke.
   const sperren = sperret(u);
   if (sperren) return sperren;
+  if (h.type === 'vise_til_varsel')
+    return u.spor.vederlag.gjeldendeKrav ? null : ingenKrav(u, 'vederlag');
 
   const s = u.spor[h.spor];
   switch (h.type) {
@@ -296,23 +294,16 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
     case 'sende_varsel': {
       const mangler = paaberopelsenMangler(u, 'varsle');
       if (mangler) return mangler;
-      const hjemmel = 'hjemmel' in h ? h.hjemmel : VARSEL_I_SPORET[h.spor];
-      // VS-U48, VS-U52: saken kan ha flere varsler etter § 34.3.3 og § 34.4, før og etter kravet.
-      if (erKravpostvarselhjemmel(hjemmel)) return null;
+      // VS-U146 V6, VS-U164: saken kan ha flere varsler etter hver bestemmelse, før og etter kravet.
+      if (h.spor === 'vederlag') return null;
       // SK-12.
-      if (s.varsler[hjemmel]) return avvis('VARSEL_REGISTRERT', 'Varselet er alt sendt.');
-      // OV-U135: har et krav gitt det særskilte varselet, sendes ikke et nytt fra løsningen.
-      if (hjemmel === '34.1.3' && kravSomVarsler(hjemmel, s, () => true))
-        return avvis(
-          'SAERSKILT_VARSEL_GITT_I_KRAVET',
-          'Kravet har gitt det særskilte varselet. Opplysninger om det kan sendes i et innlegg som viser til brevet.'
-        );
-      // OV-U90: det særskilte varselet etter § 34.1.3 kan sendes også etter vederlagskravet.
-      if ('hjemmel' in h) return null;
+      if (s.varsler[VARSEL_I_SPORET[h.spor]])
+        return avvis('VARSEL_REGISTRERT', 'Varselet er alt sendt.');
       // VS-U16, OV-U5: etter kravet i sporet kan varselet bare få en senere dato enn kravet.
       return s.krav.length
-        ? KRAVET_ER_SENDT[h.spor](
-            'er sendt, så et varsel sendt herfra kommer etter det. Et varsel sendt tidligere på annen måte kan legges til som dokument.'
+        ? avvis(
+            'FRISTKRAV_SENDT',
+            'Fristkravet er sendt, så et varsel sendt herfra kommer etter det. Et varsel sendt tidligere på annen måte kan legges til som dokument.'
           )
         : null;
     }

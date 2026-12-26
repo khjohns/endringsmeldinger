@@ -9,6 +9,7 @@ import type {
   Oppgjoersform,
   Standpunkt,
   Vederlagsvarselhjemmel,
+  Kravpostvarsel,
 } from '../../typer.ts';
 
 const KRAVET_OM = 'justering av vederlaget';
@@ -21,6 +22,9 @@ export const PRODUKTIVITET =
 export const VEDERLAGSKRAVETS_ORDLYD = {
   kravetOm: KRAVET_OM,
   postbeloep: (beloep: string, post: string) => `${beloep} i ${post}`,
+  /** VS-U163 punkt 2, VS-U164. */
+  byggerOgsaaPaa: (kravet: string, varslene: string[]) =>
+    `Kravet om vederlagsjustering i ${kravet} bygger også på varselet etter NS 8407 punkt 34.1.2 i ${varslene.join(' og ')}.`,
   kravetsBeloep: (deler: string[]) => (deler.length ? deler.join(' og ') : 'uten krevd beløp'),
 };
 
@@ -99,13 +103,14 @@ type Beregningsregelen = NonNullable<Extract<Standpunkt, { art: 'oppgjoersform' 
 /** Varselet i vederlaget slik det står etter «varsler» og «varslet», med bestemmelsen. */
 const VARSELET_GJELDER = {
   '34.1.2': 'krav om justering av vederlaget (punkt 34.1.2 annet ledd)',
-  '34.1.3': `særskilt krav om justering av vederlaget for ${PRODUKTIVITET} (punkt 34.1.3 annet og tredje ledd)`,
 } as const;
 
-const varseletForPosten = (hjemmel: Kravpostvarselhjemmel, post: string) =>
-  hjemmel === '34.4'
-    ? `at arbeidet i ${post} utføres som regningsarbeid (punkt 34.4)`
-    : `krav om justering av enhetsprisene for ${post} (punkt 34.3.3 første ledd)`;
+const varseletForPosten = (hjemmel: Kravpostvarsel['hjemmel'], post: string) =>
+  hjemmel === '34.1.3'
+    ? `særskilt krav om justering av vederlaget for ${PRODUKTIVITET} i ${post} (punkt 34.1.3 annet og tredje ledd)`
+    : hjemmel === '34.4'
+      ? `at arbeidet i ${post} utføres som regningsarbeid (punkt 34.4)`
+      : `krav om justering av enhetsprisene for ${post} (punkt 34.3.3 første ledd)`;
 
 const OPPGJOERET_MENES = {
   enhetspriser: (post: string) =>
@@ -143,7 +148,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     'Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2.',
   varsler: (hjemmel: keyof typeof VARSELET_GJELDER) =>
     `Totalentreprenøren varsler ${VARSELET_GJELDER[hjemmel]}.`,
-  varslerForPosten: (hjemmel: Kravpostvarselhjemmel, post: string) =>
+  varslerForPosten: (hjemmel: Kravpostvarsel['hjemmel'], post: string) =>
     `Totalentreprenøren varsler ${varseletForPosten(hjemmel, post)}.`,
   /** Varselet gitt før kravet, i preteritum med brevet som kilde (BL-19). */
   varslet: (
@@ -157,7 +162,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     ...tillegget.flat(),
   ],
   varsletForPosten: (
-    hjemmel: Kravpostvarselhjemmel,
+    hjemmel: Kravpostvarsel['hjemmel'],
     post: string,
     brevet: Blankettledd,
     tillegget: readonly Setning[]
@@ -167,7 +172,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
     ` ${varseletForPosten(hjemmel, post)}.`,
     ...tillegget.flat(),
   ],
-  varseletGjelder: (arbeid: string) => ` Varselet gjelder arbeidet «${arbeid}».`,
+  varseletGjelder: (gjelder: string) => ` Varselet gjelder «${gjelder}».`,
+  varseletGjelderUtgiftene: (gjelder: string) => ` Varselet gjelder utgiftene «${gjelder}».`,
   vedlagt: ' Brevet er vedlagt.',
   /** Varselet alene i brevet (eksempel 8 A, BL-23). */
   utsagnet: (hjemmel: Exclude<Vederlagsvarselhjemmel, '34.1.2'>, arbeid: string | undefined) =>
@@ -179,7 +185,6 @@ export const VEDERLAGET_I_BLANKETTEN = {
           ? 'Totalentreprenøren varsler at arbeidet utføres som regningsarbeid etter NS 8407 punkt 34.4.'
           : `Totalentreprenøren varsler at arbeidet «${arbeid}» utføres som regningsarbeid etter NS 8407 punkt 34.4.`,
     })[hjemmel],
-  ogsaaEtter3412: 'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2.',
 
   kolonner: { nummer: 'Nr.', post: 'Kravpost', oppgjoer: 'Oppgjør', krevd: 'Krevd' },
   /** Oppgjørsformen i kravlinjen, med bestemmelsen i kravet. */

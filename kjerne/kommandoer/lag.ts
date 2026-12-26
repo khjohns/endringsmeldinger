@@ -81,14 +81,11 @@ export type LagPaaVarselet = Utkastlag<never, Varselspoersmaal> & {
 
 /**
  * De stilte spørsmålene i svaret på `varselet`, i rekkefølgen brevet setter dem: rettidigheten
- * for alle hjemlene, justeringen bare etter § 34.3.3, og hovedvarselet etter § 34.1.2 når
- * svaret også gjelder det.
+ * for alle hjemlene, og justeringen bare etter § 34.3.3.
  */
-function stiltePaaVarselet(varselet: Svaretsvarsel, p: Utledning): Varselspoersmaal[] {
+function stiltePaaVarselet(varselet: Svaretsvarsel): Varselspoersmaal[] {
   const ut: Varselspoersmaal[] = ['varslet_i_tide'];
   if (varselet.hjemmel === '34.3.3') ut.push('godtar_justering');
-  if (varselet.hjemmel !== '33.4' && varseletGjelderOgsaa3412(p, varselet.id, varselet.hjemmel))
-    ut.push('hovedkrav_varslet_i_tide');
   return ut;
 }
 
@@ -112,7 +109,7 @@ export function lagForVarselsvaret(
   p: Utledning
 ): LagPaaVarselet {
   const hjemmel = varselet.hjemmel;
-  const stilt: Varselspoersmaal[] = stiltePaaVarselet(varselet, p);
+  const stilt: Varselspoersmaal[] = stiltePaaVarselet(varselet);
   const feil: Record<string, string> =
     hjemmel === '33.4'
       ? feilIVurderingenePaaFristvarselet(utkast)
@@ -210,7 +207,7 @@ export function lagForSvaretBarePaaVarslene(
   const krav = p.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
   const betegnelsen = new Map(kravposterI(krav).map((k) => [k.id, k.betegnelse]));
   const stilt: SpoersmaalIUtkastet<Varselspoersmaal>[] = [
-    ...(varseletGjelderOgsaa3412(p, krav.id, null)
+    ...(varseletGjelderOgsaa3412(p, krav.id)
       ? [{ spoersmaal: 'hovedkrav_varslet_i_tide' as const }]
       : []),
     ...maal.poster.flatMap((post) => [

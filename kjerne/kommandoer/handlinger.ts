@@ -14,7 +14,8 @@ import {
 } from './forutsetninger.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
-import { ENIGHETSVEI_I_VEDERLAGET, varseletForKunnskapsdatoen } from '../spor/vederlag/kommando.ts';
+import { ENIGHETSVEI_I_VEDERLAGET, varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
+import { kravpostvarsleneISaken, varsleneOmVederlaget } from '../spor/vederlag/utledning.ts';
 import { varsleneEtterDato, varsleneISaken } from '../spor/forhold/utledning.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
@@ -64,14 +65,8 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const spor of KRAVSPOR) ut.push({ type: 'sende_varsel', spor });
   for (const hjemmel of ['34.1.3', '34.3.3', '34.4'] as const)
     ut.push({ type: 'sende_varsel', spor: 'vederlag', hjemmel });
-  const { kravpostvarsler, varsler } = u.spor.vederlag;
   // VS-U96 punkt 32: også varselet om fristforlengelse etter § 33.4.
-  for (const v of [
-    u.spor.frist.varsler['33.4'],
-    varsler['34.1.2'],
-    varsler['34.1.3'],
-    ...kravpostvarsler,
-  ])
+  for (const v of [u.spor.frist.varsler['33.4'], ...varsleneI(u.spor.vederlag)])
     if (v) for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
   // VS-U96 punkt 38: svaret bare på varselet i den gjeldende kravversjonen, når kravet selv er
   // varselet.
@@ -87,9 +82,9 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const { id } of varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav))
     ut.push({ type: 'bytte_varsel', gjelder: id });
   for (const id of varsleneISaken(u).keys()) ut.push({ type: 'rette_varseldato', gjelder: id });
-  // VS-U86 punkt 14 (VS-U85): det egne utsagnet viser til det første varselet etter § 34.1.3.
-  const varselet = varseletForKunnskapsdatoen(u);
-  if (varselet !== undefined) ut.push({ type: 'oppgi_kunnskapsdato', gjelder: varselet });
+  ut.push({ type: 'vise_til_varsel' });
+  for (const gjelder of varsleneMedKunnskapsdato(u))
+    ut.push({ type: 'oppgi_kunnskapsdato', gjelder });
   return ut;
 }
 
@@ -117,6 +112,8 @@ export function elementenesSpor(u: Utledning): Map<string, Spor> {
   // Korrigeringen gjelder datoen i et krav i forholdet (MM-U59, `spor/forhold/utledning.ts`).
   for (const o of u.datoopplysninger) sporet.set(o.id, 'forhold');
   for (const id of varsleneISaken(u).keys()) sporet.set(id, 'forhold');
+  for (const { id } of [...kravpostvarsleneISaken(u), ...varsleneOmVederlaget(u)])
+    sporet.set(id, 'vederlag');
   return sporet;
 }
 

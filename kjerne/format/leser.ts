@@ -401,6 +401,7 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
   korrigering: 'TE',
   bytte_av_varsel: 'TE',
   retting_av_varseldato: 'TE',
+  viser_til_varsel: 'TE',
   kunnskapsdato: 'TE',
   // MM-U47 punkt 1, MM-U56: begge parter sender innlegg.
   innlegg: null,
@@ -594,6 +595,7 @@ function lesUtsagnet(v: unknown, sti: string, id: string, lagtTilAv: Part): Utsa
         ? {}
         : { klar_over_utgiftene: e.klar_over_utgiftene as string }),
       ...(e.arbeid === undefined ? {} : { arbeid: e.arbeid as string }),
+      ...(e.gjelder === undefined ? {} : { gjelder: e.gjelder as string }),
     };
   if (art === 'korrigering') {
     // Formatet krever nøyaktig ett av feltene.

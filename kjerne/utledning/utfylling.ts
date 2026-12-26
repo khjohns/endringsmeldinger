@@ -5,7 +5,6 @@
  */
 
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
-import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
   erKravpostvarselhjemmel,
@@ -119,9 +118,8 @@ export function settKunnskapsdatoene(
   for (const b of Object.values(svar))
     if (b.svar.spor === 'vederlag')
       b.kunnskapsdato =
-        sisteKunnskapsdato({
-          kunnskapsdatoer: kunnskapsdatoer.filter((o) => versjonen(o.id) < versjonen(b.svar.id)),
-        })?.id ?? null;
+        kunnskapsdatoer.filter((o) => o.blirSiste && versjonen(o.id) < versjonen(b.svar.id)).at(-1)
+          ?.id ?? null;
 }
 
 /**

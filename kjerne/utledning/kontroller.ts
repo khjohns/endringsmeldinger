@@ -6,7 +6,6 @@
 
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
-import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { sammenfallStemmer } from '../frosset/standpunkt.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
@@ -39,8 +38,6 @@ import type {
 } from './typer.ts';
 import { stedet } from '../spor/forhold/format.ts';
 import { kravSomVarsler, varseletFoerSvaret } from './varslene.ts';
-
-const REGELVERSJON_VS_U98 = 152;
 
 /**
  * Kjeden et svar står i: kravversjonen eller varselet det gjelder, og for svarene bare på varselet i
@@ -88,6 +85,9 @@ export function kontrollerKravkjedene(
 /** Varslene påberopelsen svaret gjelder, bygget på da svaret ble sendt. Andre svar har ingen. */
 export type VarsleneVedSvaret = (s: Svar) => readonly VarselIPaaberopelsen[];
 
+/** Varselet etter § 34.1.2 kravet svaret gjelder, bygget på da svaret ble sendt (`varseletEtter3412`). */
+export type VarseletEtter3412VedSvaret = (s: Svar) => string | undefined;
+
 /** Hvert svar viser bakover til kravet, svaret det reviderer og påberopelsesversjonen. */
 export function kontrollerSvarene(
   alleSvar: Map<string, Svar>,
@@ -99,6 +99,7 @@ export function kontrollerSvarene(
   medBortfalt: Bakover,
   sendt: Sendedagen,
   varsleneVed: VarsleneVedSvaret,
+  etter3412Ved: VarseletEtter3412VedSvaret,
   ugyldig: Ugyldig
 ): void {
   for (const s of alleSvar.values()) {
@@ -125,9 +126,7 @@ export function kontrollerSvarene(
         'sammenfallet stemmer ikke med standpunktene i brevet (GR-U10, MM-U18 (opphevet av MM-U43))'
       );
     for (const p of s.standpunkter) {
-      const ekstraStandpunkt =
-        p.art === 'rettidighet' && p.hjemmel === '34.1.2' && varselet?.hjemmel !== p.hjemmel;
-      if (!varselet || ekstraStandpunkt)
+      if (!varselet)
         kontrollerStandpunktet(
           s,
           p,
@@ -138,6 +137,7 @@ export function kontrollerSvarene(
           medBortfalt,
           sendt,
           varsleneVed,
+          etter3412Ved,
           ugyldig
         );
     }
@@ -172,9 +172,7 @@ function kontrollerSvarPaaVarselet(
   else if (
     s.standpunkter.some((p) =>
       p.art === 'rettidighet'
-        ? p.gjelder !== s.gjelder ||
-          (p.hjemmel !== varselet.hjemmel &&
-            !(p.hjemmel === '34.1.2' && varslerOgsaaEtter3412(varselet.hjemmel)))
+        ? p.gjelder !== s.gjelder || p.hjemmel !== varselet.hjemmel
         : p.art !== 'justering' || p.gjelder !== s.gjelder || varselet.hjemmel !== '34.3.3'
     )
   )
@@ -196,15 +194,6 @@ function kontrollerSvarPaaVarselet(
   else if (s.beslutningsgrunnlag.sammenfall)
     ugyldig(s.id, 'svaret på et varsel faller ikke sammen med et krav');
 }
-
-/**
- * Varslingsplikten etter punkt 34.1.2 gjaldt kravet da svaret ble gitt, lest av virkningen som er frosset i
- * svaret, ikke av dagens regler (MM-U60 punkt 2). En innsigelse fryses uten virkning når plikten ikke
- * gjaldt. Sier svaret at varselet kom i tide, spurte skjemaet om det, så plikten gjaldt.
- */
-const varslingspliktenGjaldt = (s: Svar, p: Extract<Standpunkt, { art: 'rettidighet' }>): boolean =>
-  p.iTide ||
-  s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning';
 
 /**
  * Påberopelsen svaret gjelder, sier at den bygger på varselet: et utsagn, eller påberopelsen i brevet
@@ -235,6 +224,7 @@ function kontrollerStandpunktet(
   medBortfalt: Bakover,
   sendt: Sendedagen,
   varsleneVed: VarsleneVedSvaret,
+  etter3412Ved: VarseletEtter3412VedSvaret,
   ugyldig: Ugyldig
 ): void {
   // HF-U1, VS-U4: spesifiseringen gjelder kravversjonen svaret gjelder.
@@ -252,12 +242,6 @@ function kontrollerStandpunktet(
       'standpunktet om at begrunnelsen ikke er et svar, viser ikke til en begrunnelse etter § 33.6.2 annet ledd b før svaret på det første fristkravet'
     );
   if (p.art !== 'rettidighet') return;
-  const ekstraVarselsvar =
-    p.hjemmel === '34.1.2' && (s.bareVarselet || varsler.some((v) => v.id === s.gjelder));
-  if (ekstraVarselsvar && p.gjelder !== s.gjelder) {
-    ugyldig(s.id, 'standpunktet etter punkt 34.1.2 gjelder ikke varselet svaret gjelder');
-    return;
-  }
   // VS-U17, VS-U29: rettidigheten av svaret på en forespørsel gjelder kravet eller begrunnelsen som svarte.
   if (p.hjemmel === '33.6.2') {
     // Kravet som svarte, kan være trukket: innsigelsen gjelder svaret på forespørselen (VS-U88 punkt 9).
@@ -275,30 +259,24 @@ function kontrollerStandpunktet(
   // kravposten (`kontrollerPostene`).
   const forKravposten =
     p.hjemmel === '34.1.3' && spor.vederlag.krav.some((k) => k.id === s.gjelder);
+  const avvik = (varselet: string | undefined) =>
+    ugyldig(
+      s.id,
+      `påberopelsen etter § ${p.hjemmel} viser til ${p.gjelder}, men varselet før svaret er ${varselet ?? 'ikke i saken'}`
+    );
+  if (p.hjemmel === '34.1.2') {
+    const varselet = etter3412Ved(s);
+    if (p.gjelder !== varselet) avvik(varselet);
+    return;
+  }
   if (erVarselhjemmel(p.hjemmel) && !erKravpostvarselhjemmel(p.hjemmel) && !forKravposten) {
     const n = VARSELSPOR[p.hjemmel];
     const varslene = varsler.filter((v) => v.hjemmel === p.hjemmel);
     const foer = (v: string) => bakover(s.id, v);
-    const krav = kravSomVarsler(p.hjemmel, spor[n], foer);
-    const andreVarsler =
-      p.hjemmel === '34.1.2' && varslingspliktenGjaldt(s, p)
-        ? varsler.filter((v) => varslerOgsaaEtter3412(v.hjemmel))
-        : [];
-    const tidligste = varseletFoerSvaret([...varslene, ...andreVarsler], krav, foer, sendt);
-    const eldreSvar = !ekstraVarselsvar && s.beslutningsgrunnlag.regelversjon < REGELVERSJON_VS_U98;
-    const eget = varslene.find((v) => foer(v.id))?.id;
-    const egetGjelder = (p.hjemmel !== '34.1.2' || eldreSvar) && p.gjelder === eget;
-    // MM-U50: eldre svar kunne vise til kravet selv om et av de andre varslene kom først.
-    const historisk =
-      andreVarsler.length > 0 &&
-      eldreSvar &&
-      p.gjelder === varseletFoerSvaret(varslene, krav, foer, sendt);
+    const tidligste = varseletFoerSvaret(varslene, kravSomVarsler(spor[n], foer), foer, sendt);
+    const egetGjelder = p.gjelder === varslene.find((v) => foer(v.id))?.id;
     const iPaaberopelsen = viserPaaberopelsenTil(p.gjelder, varsleneVed(s), spor.forhold);
-    if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)
-      ugyldig(
-        s.id,
-        `påberopelsen etter § ${p.hjemmel} viser til ${p.gjelder}, men varselet før svaret er ${tidligste ?? 'ikke i saken'}`
-      );
+    if (p.gjelder !== tidligste && !egetGjelder && !iPaaberopelsen) avvik(tidligste);
   }
 }
 
@@ -408,14 +386,14 @@ export function kontrollerHenvisningeneTilSvar(
   }
 }
 
-/** SK-12: høyst ett varsel per hjemmel, utenom § 34.3.3 og § 34.4 (VS-U48, VS-U52). */
+/** SK-12: høyst ett varsel per hjemmel utenom vederlaget (VS-U146 V6, VS-U164). */
 export function kontrollerVarslene(
   varsler: readonly LestVarsel[],
   faltFoer: FaltFoer,
   ugyldig: Ugyldig
 ): void {
   for (const hjemmel of Object.keys(VARSELSPOR) as Varselhjemmel[]) {
-    if (erKravpostvarselhjemmel(hjemmel)) continue;
+    if (VARSELSPOR[hjemmel] === 'vederlag') continue;
     const varslene = varsler.filter((v) => v.hjemmel === hjemmel);
     const andre = varslene.find((v, i) => varslene.slice(0, i).some((x) => !faltFoer(v.id, x.id)));
     if (andre) ugyldig(andre.id, `saken har to varsler etter § ${hjemmel} (SK-12)`);

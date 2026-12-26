@@ -251,6 +251,8 @@ export const UTSAGNSTITTEL = {
   // VS-U146 punkt 11. Ordlyden er et designvalg.
   bytte_av_varsel: 'Bytte av varselet etter punkt 32.2',
   retting_av_varseldato: 'Retting av datoen for varselet etter punkt 32.2',
+  // VS-U164. Ordlyden er et designvalg.
+  viser_til_varsel: 'Henvisning til varselet etter punkt 34.1.2',
   // U-3 i BF-47 (LV-U25). Ordlyden er et designvalg.
   foresporsel: 'Forespørsel om spesifisert krav',
   // Begrunnelsen etter punkt 33.6.2 annet ledd b (LV-U25, BF-20 steg 6). Ordlyden er et designvalg.

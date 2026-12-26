@@ -12,7 +12,7 @@ import type {
   UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
+import { varsleneI } from './bortfallet.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
 import {
@@ -23,12 +23,11 @@ import {
   type Spor,
   SPOR,
   type Svar,
-  type Varselhjemmel,
 } from '../typer.ts';
 import { sendtEtter } from './bortfallet.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
-import type { Enkeltvarselhjemmel, Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
-import { saerskilteVarsler, varseletFoerBrevet, varseletForNyttSvar } from './varslene.ts';
+import type { Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
+import { varseletFoerBrevet } from './varslene.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
 interface SvaretFoer {
@@ -255,12 +254,12 @@ function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Vars
   const krav = s.krav.find((k) => k.id === gjelder) ?? s.gjeldendeKrav;
   const varselet = (hjemmel: Innsigelseshjemmel, varsel: string | undefined): Varselet[] =>
     varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
-  const foerste = (hjemmel: Enkeltvarselhjemmel): Varselet[] => {
-    const eget = s.varsler[hjemmel]?.id;
-    return varselet(hjemmel, eget === gjelder && eget ? eget : varseletFoerBrevet(p, hjemmel));
-  };
-  const alene = s.kravpostvarsler.find((v) => v.id === gjelder);
-  const etter3413 = s.varsler['34.1.3']?.id;
+  const alene = varsleneI(s).find((v) => v.id === gjelder);
+  const foerste = (hjemmel: '33.4' | '34.1.2'): Varselet[] =>
+    varselet(
+      hjemmel,
+      alene?.hjemmel === hjemmel ? alene.id : varseletFoerBrevet(p, hjemmel, krav?.id)
+    );
   switch (spor) {
     case 'forhold':
       return varselet('32.2', varseletForForholdssvaret(p, krav));
@@ -273,11 +272,8 @@ function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Vars
     case 'vederlag':
       return [
         ...foerste('34.1.2'),
-        ...(krav && !alene && etter3413 !== gjelder
-          ? saerskilteVarsler(krav, () => varseletForNyttSvar(p, '34.1.3'))
-          : foerste('34.1.3')),
-        ...(alene ? varselet(alene.hjemmel, alene.id) : []),
-        ...(krav && !alene ? varsleneForKravpostene(p, krav) : []),
+        ...(alene && alene.hjemmel !== '34.1.2' ? varselet(alene.hjemmel, alene.id) : []),
+        ...(krav && !alene ? varsleneForKravpostene(krav) : []),
       ];
   }
 }
@@ -495,15 +491,10 @@ export const innsigelseneISporene = (
 };
 
 /**
- * VS-U100: kan svaret på varselet også ta stilling etter § 34.1.2? Ikke når byggherren har svart
- * på et vederlagskrav.
+ * VS-U96 punkt 38: kan svaret bare på varselet i kravet `gjelder` også ta stilling etter § 34.1.2? Ikke når byggherren
+ * har svart på et vederlagskrav.
  */
-export const varseletGjelderOgsaa3412 = (
-  p: Utledning,
-  gjelder: string,
-  hjemmel: Varselhjemmel | null
-): boolean =>
-  (hjemmel === null || varslerOgsaaEtter3412(hjemmel)) &&
+export const varseletGjelderOgsaa3412 = (p: Utledning, gjelder: string): boolean =>
   !varselEtter3412KrevesIkke(p) &&
   varseletFoerBrevet(p, '34.1.2') === gjelder &&
   !p.spor.vederlag.svar.length;

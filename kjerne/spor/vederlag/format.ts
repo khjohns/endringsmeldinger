@@ -20,14 +20,18 @@ import {
 import {
   erVederlagsvarselhjemmel,
   etterBeregningsregel,
+  KRAVPOSTVARSLER,
+  type Dokument,
   type Beregningsregel,
   type Krav,
   type Kravpost,
+  type Kravpostvarsel,
   type Kravpostvarselhjemmel,
   type Standpunkt,
   type Standpunktsart,
   type Standpunktsvirkning,
   type Svar,
+  type VarselOmVederlaget,
   type Vederlagsutregning,
 } from '../../typer.ts';
 import { kontrollerRadene } from '../poster/format.ts';
@@ -73,6 +77,63 @@ const POSITIVT_BELOEP: Skjema = { type: 'number', exclusiveMinimum: 0 };
 /** Betegnelsen kommandoen tildeler en kravpost: P1, P2 … (KA-U53). */
 export const BETEGNELSE = '^P[1-9][0-9]*$';
 
+const HENVISNING: Skjema = objekt(
+  { hendelse: ID, dokument: ID, element: ID, dato: KALENDERDAG },
+  ['dato'],
+  [
+    { required: ['hendelse'], properties: { dokument: { enum: [] } } },
+    { required: ['dokument'], properties: { hendelse: { enum: [] } } },
+  ]
+);
+/** Kunnskapsdatoen står bare i et varsel etter § 34.1.3 (VS-U146 punkt 17). */
+const BARE_ETTER_3413: Skjema[] = [
+  { properties: { hjemmel: { const: '34.1.3' } } },
+  { properties: { klar_over_utgiftene: { enum: [] } } },
+];
+const KRAVPOSTVARSEL = objekt(
+  {
+    id: ID,
+    hjemmel: { enum: [...KRAVPOSTVARSLER] },
+    henvisning: HENVISNING,
+    gjelder: TEKST,
+    klar_over_utgiftene: KALENDERDAG,
+  },
+  ['id', 'hjemmel', 'henvisning'],
+  BARE_ETTER_3413
+);
+
+/** Varselet kommandoen viser til: kravet selv, et brev i saken eller et dokument (VS-U146 punkt 9 og 10). */
+const VALGET = {
+  kravet: { kravet: { const: true } },
+  brevet: { varsel: ID },
+  dokumentet: { varsel: ID, dokument: ID, dato: KALENDERDAG },
+} as const;
+const valget = (felles: Record<string, Skjema>, paakrevd: string[]): Skjema[] =>
+  Object.values(VALGET).map((v) => objekt({ ...felles, ...v }, [...paakrevd, ...Object.keys(v)]));
+const KRAVPOSTVARSELVALG: Skjema = {
+  anyOf: valget(
+    {
+      hjemmel: { enum: [...KRAVPOSTVARSLER] },
+      gjelder: TEKST,
+      klar_over_utgiftene: KALENDERDAG,
+    },
+    ['hjemmel']
+  ),
+};
+/** Varselet etter § 34.1.2 kommandoen viser til. Bare et krav kan selv være varselet. */
+export const VEDERLAGSVARSELVALG = (medKravet: boolean): Skjema => ({
+  anyOf: valget({}, []).slice(medKravet ? 0 : 1),
+});
+const VARSEL_OM_VEDERLAGET = objekt(
+  { id: ID, hjemmel: { const: '34.1.2' }, henvisning: HENVISNING },
+  ['id', 'hjemmel', 'henvisning']
+);
+/** Det korte brevet som viser til et varsel etter § 34.1.2 etter kravet (VS-U163 punkt 2, VS-U164). */
+export const VISER_TIL_VARSEL: Skjema = objekt(
+  { ...artfelt('viser_til_varsel'), gjelder: ID, til: liste(VARSEL_OM_VEDERLAGET) },
+  ['id', 'art', 'gjelder', 'til']
+);
+
 /**
  * En kravpost med feltene oppgjørsformen har (OV-U115 punkt 19, KA-U66). I kommandoen har en
  * ny kravpost ingen `id`, og ingen kravpost har `betegnelse`: serveren setter dem
@@ -86,24 +147,9 @@ function kravpost(lagret: boolean): Skjema {
     pns: TEKST,
     // EO-U75. I kommandoen bare når KOE-en bestrider flere utsagn i gruppen.
     bestrider: ID,
-    // OV-U152: kravet etter § 34.1.3 annet ledd. Datoen etter VS-U86 punkt 12 har bare en slik post
-    // (`saerskiltDatoStrider`).
+    // OV-U152: kravet etter § 34.1.3 annet ledd.
     saerskilt: { const: 'produktivitet' },
-    klar_over_utgiftene: KALENDERDAG,
-    // VS-U87 punkt 23 og beslutningsdelen: varselet for kravposten etter § 34.3.3 eller § 34.4,
-    // gitt før kravet, eller at kravet er varselet.
-    varsel: {
-      anyOf: [
-        objekt({ art: { const: 'kravet' } }, ['art']),
-        objekt(
-          {
-            art: { const: 'gitt' },
-            varsel: ID,
-          },
-          ['art', 'varsel']
-        ),
-      ],
-    },
+    varsler: liste(lagret ? KRAVPOSTVARSEL : KRAVPOSTVARSELVALG),
   };
   const paakrevd = lagret
     ? ['id', 'betegnelse', 'beskrivelse', 'oppgjoersform']
@@ -149,6 +195,8 @@ export function vederlagsinnhold(lagret: boolean): {
     properties: {
       kravposter: liste(kravpost(lagret)),
       trekker: liste(ID),
+      // VS-U164: varslene etter § 34.1.2 totalentreprenøren selv viser til.
+      viser_til: liste(lagret ? VARSEL_OM_VEDERLAGET : VEDERLAGSVARSELVALG(true)),
     },
     required: ['kravposter'],
   };
@@ -230,6 +278,8 @@ export const UTREGNINGSSKJEMA_I_VEDERLAGET: Skjema = objekt(
 export interface Vederlagsinnhold {
   kravposter: readonly Kravpost[];
   trekker: readonly string[];
+  /** Varslene etter § 34.1.2 totalentreprenøren selv viser til (VS-U164). */
+  viser_til?: readonly VarselOmVederlaget[];
 }
 
 /** Vederlagskravet i kravet. */
@@ -260,16 +310,34 @@ function lesKrevd(krav: MedInnhold, verdi: number | undefined): Oere | null {
   }
 }
 
-/**
- * Varselet kravposten viser til (`{ art: 'gitt' }`), eller `undefined` når posten sier at kravet er
- * varselet eller ikke sier noe (VS-U87 punkt 23 og beslutningsdelen).
- */
-export const varseletPostenViserTil = (p: Pick<Kravpost, 'varsel'>): string | undefined =>
-  p.varsel?.art === 'gitt' ? p.varsel.varsel : undefined;
-
 /** Kravpostene i en lagret kravversjon (OV-U115 punkt 19). */
 export const kravposterI = (krav: Pick<Krav, 'innhold'>): readonly Kravpost[] =>
   innholdIVederlaget(krav).kravposter;
+
+/** Et varsel et vederlagskrav bygger på. */
+export type Vederlagsvarsel = Kravpostvarsel | VarselOmVederlaget;
+
+/** Brevet eller dokumentet varselet står i. */
+export const stedetForVarselet = ({
+  henvisning: h,
+}: Pick<Vederlagsvarsel, 'henvisning'>): string => ('dokument' in h ? h.dokument : h.hendelse);
+
+/** Varslene vederlagskravene og de korte brevene i `d` viser til. */
+export const vederlagsvarsleneI = (d: Pick<Dokument, 'krav' | 'utsagn'>): Vederlagsvarsel[] => [
+  ...d.krav.flatMap((k) =>
+    k.spor === 'vederlag'
+      ? [
+          ...(innholdIVederlaget(k).viser_til ?? []),
+          ...kravposterI(k).flatMap((p) => p.varsler ?? []),
+        ]
+      : []
+  ),
+  ...d.utsagn.flatMap((x) => (x.art === 'viser_til_varsel' ? x.til : [])),
+];
+
+/** Varselet står i det samme brevet, og er kravet selv. */
+export const erKravetSelv = (v: Pick<Vederlagsvarsel, 'henvisning'>, dokument: string): boolean =>
+  stedetForVarselet(v) === dokument && v.henvisning.element === undefined;
 
 /** Kravpostene etter § 34.1.3 annet ledd i kravet (OV-U23, OV-U152). */
 export const saerskilteKravposter = (krav: Pick<Krav, 'innhold'>): readonly Kravpost[] =>
@@ -288,6 +356,14 @@ export const varselhjemmel = (
   p: Pick<Kravpost, 'oppgjoersform' | 'justert'>
 ): Kravpostvarselhjemmel | null =>
   p.oppgjoersform === 'regningsarbeid' ? '34.4' : justerteEnhetspriser(p) ? '34.3.3' : null;
+
+/** Bestemmelsene kravposten trenger et varsel etter (VS-U146 punkt 9). */
+export const varslenePostenTrenger = (
+  p: Pick<Kravpost, 'oppgjoersform' | 'justert' | 'saerskilt'>
+): Kravpostvarsel['hjemmel'][] => {
+  const hjemmel = varselhjemmel(p);
+  return [...(p.saerskilt ? ['34.1.3' as const] : []), ...(hjemmel ? [hjemmel] : [])];
+};
 
 /** Den andre beregningsregelen, som byggherren kan mene (OV-U115 punkt 1 og 5). */
 export const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
@@ -313,27 +389,6 @@ export const krevdIVederlaget = (krav: Pick<Krav, 'innhold'>): BeloepIPosten[] =
     bestrider: p.bestrider,
     beloep: krevdIKravposten(krav, p),
   }));
-
-/**
- * Datoen TE oppgir i kravet å ha blitt klar over at utgiftene etter § 34.1.3 annet ledd ville
- * påløpe (VS-U86 punkt 12), eller `undefined`. Kravpostene i et krav har den samme
- * (`saerskiltDatoStrider`).
- */
-export const kunnskapsdatoIKravet = (krav: Pick<Krav, 'innhold'>): string | undefined =>
-  kravposterI(krav).find((p) => p.klar_over_utgiftene !== undefined)?.klar_over_utgiftene;
-
-/**
- * Hvorfor datoen etter VS-U86 punkt 12 ikke kan stå slik den gjør i kravpostene, eller `null`. Kravet er
- * ett varsel etter § 34.1.3, så det har én dato.
- */
-export function saerskiltDatoStrider(krav: Pick<Krav, 'innhold'>): string | null {
-  const medDato = kravposterI(krav).filter((p) => p.klar_over_utgiftene !== undefined);
-  if (medDato.some((p) => !p.saerskilt))
-    return 'datoen totalentreprenøren ble klar over utgiftene, gjelder bare en kravpost som er krevd særskilt';
-  return new Set(medDato.map((p) => p.klar_over_utgiftene)).size > 1
-    ? 'kravpostene oppgir ulike datoer for når totalentreprenøren ble klar over utgiftene, og kravet er ett varsel'
-    : null;
-}
 
 /**
  * Summen av de krevde faste beløpene i kravet, i øre. En kravpost etter en beregningsregel har ikke et krevd

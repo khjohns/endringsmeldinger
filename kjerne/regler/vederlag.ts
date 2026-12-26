@@ -17,19 +17,10 @@ import {
   justerteEnhetspriser,
   METODER,
 } from '../spor/vederlag/format.ts';
-import {
-  etterBeregningsregel,
-  type Oppgjoersform,
-  type Varselhjemmel,
-  type Vederlagsvarselhjemmel,
-} from '../typer.ts';
+import { etterBeregningsregel, type Oppgjoersform, type Vederlagsvarselhjemmel } from '../typer.ts';
 import type { Regelsett } from './regelsett.ts';
 
 type Tall = number | string;
-
-/** VS-U98: disse varslene kan også gjelde etter § 34.1.2. */
-export const varslerOgsaaEtter3412 = (hjemmel: Varselhjemmel): boolean =>
-  hjemmel === '34.1.3' || hjemmel === '34.3.3' || hjemmel === '34.4';
 
 /** Byggherrens vurdering av beløpet i én post, og det krevde beløpet (KA-U57 (c)). */
 interface Postbeloep {
@@ -670,21 +661,12 @@ export function kontrollerSvaretPaaVarselet(
   hjemmel: Vederlagsvarselhjemmel,
   v: Record<string, unknown>,
   innsigelsenStaar: boolean,
-  navn = 'varselet',
-  gjelderOgsaa3412 = false
+  navn = 'varselet'
 ): void {
-  const ukjent = Object.keys(v).filter(
-    (f) => f !== 'varslet_i_tide' && f !== 'godtar_justering' && f !== 'hovedkrav_varslet_i_tide'
-  );
+  const ukjent = Object.keys(v).filter((f) => f !== 'varslet_i_tide' && f !== 'godtar_justering');
   const feil: Record<string, string> = Object.fromEntries(
     ukjent.map((f) => [`${navn}.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
   );
-  try {
-    kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412, navn);
-  } catch (e) {
-    if (!(e instanceof UgyldigVurdering)) throw e;
-    Object.assign(feil, e.feil);
-  }
   // VS-U87 punkt 32.
   if (hjemmel === '34.1.2' || hjemmel === '34.1.3') {
     if (v.godtar_justering != null)
@@ -719,19 +701,14 @@ export function kontrollerSvaretPaaVarselet(
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
-/**
- * VS-U100: standpunktet etter § 34.1.2 gjelder hele vederlagskravet. Feilen står på
- * `<navn>.hovedkrav_varslet_i_tide` når `navn` er gitt (`varselet` eller kravposten), så samme
- * felt ikke står to ganger når feilene samles.
- */
+/** Standpunktet etter § 34.1.2 i svaret bare på varselet i kravet gjelder hele vederlagskravet (VS-U96 punkt 38). */
 export function kontrollerHovedvarseletISvaret(
   v: { hovedkrav_varslet_i_tide?: unknown },
-  gjelderOgsaa3412: boolean,
-  navn?: string
+  gjelderOgsaa3412: boolean
 ): void {
   const standpunkt = v.hovedkrav_varslet_i_tide;
   if (standpunkt === undefined) return;
-  const felt = navn ? `${navn}.hovedkrav_varslet_i_tide` : 'hovedkrav_varslet_i_tide';
+  const felt = 'hovedkrav_varslet_i_tide';
   if (!gjelderOgsaa3412)
     throw new UgyldigVurdering({
       [felt]: 'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',

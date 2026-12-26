@@ -94,12 +94,13 @@ export interface Datoopplysning {
 export interface Kunnskapsopplysning {
   /** Varselet, kravet eller utsagnet med opplysningen. */
   id: string;
+  /** Varselet etter § 34.1.3 opplysningen gjelder (VS-U146 punkt 17). */
+  varsel: string;
   /** Dokumentet opplysningen står i. */
   dokument: string;
   dato: string;
   /**
-   * Opplysningen ble TEs siste da den ble gitt: den første i løsningen og hvert eget utsagn.
-   * Datoen i et senere varsel står som opplysningen i det brevet (VS-U85).
+   * Opplysningen ble TEs siste om varselet da den ble gitt: den første og hvert eget utsagn.
    */
   blirSiste: boolean;
 }
@@ -148,7 +149,7 @@ export interface Sporutledning {
    */
   enigheterOmEldreSvar: Enighet[];
   /**
-   * Varslene i egne brev i sporet, ett per hjemmel (SK-12): § 33.4 i fristen, § 34.1.2 og § 34.1.3 i vederlaget (OV-U5, OV-U25).
+   * Det siste varselet i et eget brev i sporet etter hver hjemmel: § 33.4 i fristen, § 34.1.2 og § 34.1.3 i vederlaget (OV-U5, OV-U25).
    */
   varsler: Partial<Record<Enkeltvarselhjemmel, LestVarsel>>;
   /**
@@ -157,8 +158,8 @@ export interface Sporutledning {
    */
   kravpostvarsler: LestVarsel[];
   /**
-   * Varslene som falt bort før et nytt varsel etter samme bestemmelse også falt bort (OV-U144). Bare i
-   * `Utledning.bortfalt`, for ellers har saken høyst ett varsel per bestemmelse (SK-12).
+   * Varslene før det siste etter samme bestemmelse. I vederlaget kan saken ha flere (VS-U146 V6, VS-U164). I de andre
+   * sporene er de bare i `Utledning.bortfalt` (OV-U144).
    */
   tidligereVarsler: LestVarsel[];
   /**

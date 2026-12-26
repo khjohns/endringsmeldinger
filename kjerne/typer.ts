@@ -143,13 +143,6 @@ export type Varselhjemmel = '32.2' | '33.4' | '34.1.2' | '34.1.3' | Kravpostvars
  * beskrivelsen hvilket arbeid de gjelder (VS-U87 punkt 27).
  */
 export type Kravpostvarselhjemmel = '34.3.3' | '34.4';
-/**
- * Varselet etter § 34.3.3 eller § 34.4 for en kravpost i en ny kravversjon: kravet er varselet
- * (`kravet`), eller varselet ble gitt før kravet (`varsel` er utsagnet). Det er TEs valg på
- * kravposten (`Kravpost.varsel`, VS-U87 punkt 23), og det kjernen utleder for posten
- * (`kravpostvarslene` i `spor/vederlag/utledning.ts`).
- */
-export type Kravpostvarselet = { art: 'kravet' } | { art: 'gitt'; varsel: string };
 export const erKravpostvarselhjemmel = (
   hjemmel: Innsigelseshjemmel
 ): hjemmel is Kravpostvarselhjemmel => hjemmel === '34.3.3' || hjemmel === '34.4';
@@ -310,6 +303,8 @@ export type Utsagn =
       klar_over_utgiftene?: string;
       /** VS-U87 punkt 27: arbeidet varselet etter § 34.3.3 eller § 34.4 gjelder. */
       arbeid?: string;
+      /** Utgiftene varselet etter § 34.1.3 gjelder (VS-U146 punkt 8). */
+      gjelder?: string;
     }
   | { id: string; art: 'trekk'; gjelder: string; utfall?: Forholdsutfall }
   | {
@@ -347,9 +342,13 @@ export type Utsagn =
   /** VS-U146 punkt 11: datoen for et varsel i et dokument, i hele saken. Brevene som er sendt, står. */
   | { id: string; art: 'retting_av_varseldato'; varsel: string; fra: string; til: string }
   /**
+   * VS-U163 punkt 2, VS-U164: vederlagskravet `gjelder` bygger også på varslene i `til`. Kravet, svaret og retten til å
+   * godta det står.
+   */
+  | { id: string; art: 'viser_til_varsel'; gjelder: string; til: VarselOmVederlaget[] }
+  /**
    * VS-U86 punkt 14 (VS-U82): TE supplerer eller endrer datoen TE ble klar over at økte utgifter
-   * etter § 34.1.3 annet ledd ville påløpe, i et eget utsagn. `gjelder` er varselet etter
-   * § 34.1.3, varselet i et eget brev eller kravet som er det første varselet løsningen kjenner.
+   * etter § 34.1.3 annet ledd ville påløpe, i et eget utsagn. `gjelder` er varselet (`Kravpostvarsel.id`).
    */
   | { id: string; art: 'kunnskapsdato'; gjelder: string; klar_over_utgiftene: string }
   /**
@@ -519,8 +518,6 @@ export interface Kravpost {
   oppgjoersform: Oppgjoersform;
   /** Kravet etter § 34.1.3 annet ledd (OV-U152). */
   saerskilt?: 'produktivitet';
-  /** Når totalentreprenøren ble klar over at de særskilte utgiftene ville påløpe (VS-U86 punkt 12). */
-  klar_over_utgiftene?: string;
   pns?: string;
   /** Det bestridte utsagnet kravposten gjelder, i en KOE som bestrider (EO-U75). */
   bestrider?: string;
@@ -530,12 +527,32 @@ export interface Kravpost {
   justert?: boolean;
   anslag?: number;
   kostnadsoverslag?: number;
-  /**
-   * Varselet etter § 34.3.3 eller § 34.4 for kravposten: gitt før kravet, eller at kravet er
-   * varselet for posten. Påkrevd i tilfellet i VS-U87 punkt 23, fjerde setning, og ellers valgfritt
-   * (beslutningsdelen i VS-U87).
-   */
-  varsel?: Kravpostvarselet;
+  /** Varslene kravposten bygger på (VS-U146 punkt 9). */
+  varsler?: readonly Kravpostvarsel[];
+}
+
+/** Bestemmelsene en kravpost viser til egne varsler etter (VS-U164). */
+export const KRAVPOSTVARSLER = ['34.1.3', '34.3.3', '34.4'] as const;
+
+/**
+ * Et varsel kravposten bygger på, med stedet det står og datoen det hadde da kravet ble sendt (VS-U146 punkt 8 til 10).
+ * `id` følger varselet i alle versjonene av kravet.
+ */
+export interface Kravpostvarsel {
+  id: string;
+  hjemmel: (typeof KRAVPOSTVARSLER)[number];
+  henvisning: VarselIPaaberopelsen['henvisning'];
+  /** Det varselet gjelder, med totalentreprenørens ord. */
+  gjelder?: string;
+  /** Når totalentreprenøren ble klar over utgiftene, bare etter § 34.1.3 (VS-U146 punkt 17). */
+  klar_over_utgiftene?: string;
+}
+
+/** Et varsel etter § 34.1.2 vederlagskravet viser til (VS-U164). */
+export interface VarselOmVederlaget {
+  id: string;
+  hjemmel: '34.1.2';
+  henvisning: VarselIPaaberopelsen['henvisning'];
 }
 
 export interface Krav {

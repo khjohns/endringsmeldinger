@@ -23,6 +23,7 @@ import { registrertDato } from '../format/leser.ts';
 import {
   kontrollerKunnskapsdatoene,
   opplysningerOmKunnskapsdatoen,
+  avvikIVederlagsvarslene,
   varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -50,7 +51,8 @@ import {
 import { oversettForholdet } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
-import { kravSomVarsler, saerskilteVarsler, varseletFoerSvaret } from './varslene.ts';
+import { erKravetSelv, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
+import { varseletEtter3412 } from './varslene.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -189,7 +191,7 @@ export function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett
     // endre utfallet. Kostnaden er målt i #400.
     const foer = utledSporene(journal.slice(0, i), regler, falt);
     if (!foer.forstaatt) break;
-    const avvik = avvikIVarslene(h.dokument, foer);
+    const avvik = avvikIVarslene(h.dokument, foer) ?? avvikIVederlagsvarslene(h.dokument, foer);
     const dokument = avvik ? h.dokument : oversettForholdet(h.dokument, foer, regler);
     const stridene = avvik ? [avvik] : strid(dokument, foer);
     if (stridene.length) {
@@ -240,6 +242,22 @@ function utledSporene(
   const registrerVarselet = (v: VarselIPaaberopelsen) => {
     if ('dokument' in v.henvisning) registrer(v.id, { id: v.henvisning.dokument }, 'TE', 'varsel');
   };
+  const varseldatoer = new Map<string, string>();
+  /** Varslene i vederlaget som ikke er et eget utsagn, har bare ID-en henvisningen gir dem. */
+  const registrerVederlagsvarslene = (h: Extract<Utfallshendelse, { art: 'dokument' }>) => {
+    for (const v of vederlagsvarsleneI(h.dokument)) {
+      const { henvisning } = v;
+      varseldatoer.set(v.id, henvisning.dato);
+      if (erKravetSelv(v, h.id) && !plass.has(v.id)) plasser(v.id, h);
+      if (!elementer[v.id])
+        registrer(
+          v.id,
+          { id: 'dokument' in henvisning ? henvisning.dokument : henvisning.hendelse },
+          'TE',
+          'varsel'
+        );
+    }
+  };
 
   /** Legger utsagnet i lista for arten. */
   const sorter = (u: Utsagnet) => {
@@ -261,6 +279,9 @@ function utledSporene(
         return;
       // Leses av `varsleneEtter`, og prøves av `avvikIVarslene`.
       case 'retting_av_varseldato':
+        return;
+      // Leses av `varseletEtter3412`, og prøves av `avvikIVederlagsvarslene`.
+      case 'viser_til_varsel':
         return;
       case 'henvisning_til_svar':
         return henvisningerTilSvar.push(u);
@@ -284,6 +305,7 @@ function utledSporene(
   const lesBrevet = (h: Extract<Utfallshendelse, { art: 'dokument' }>) => {
     const d = h.dokument;
     registrer(h.id, h, d.avsender, 'dokument');
+    registrerVederlagsvarslene(h);
     for (const k of d.krav) {
       plasser(k.id, h);
       registrer(k.id, h, d.avsender, 'krav');
@@ -398,6 +420,10 @@ function utledSporene(
     bakover,
     (v) => registrertDato(dokumenter.get(v.dokument)!),
     varsleneVedForholdssvaret,
+    (s) => {
+      const krav = alleKrav.get(s.gjelder)?.spor === 'vederlag' ? s.gjelder : null;
+      return varseletEtter3412(brevene, krav, (id) => stod(s.id, id))?.id;
+    },
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
@@ -423,15 +449,7 @@ function utledSporene(
   for (const n of SPOR) kontrollerI(n).saken(saken, bakover, stod, ugyldig);
   kontrollerVarslene(varsler, faltFoer, ugyldig);
   kontrollerKorrigeringene(korrigeringer, alleKrav, elementer, bakover, ugyldig);
-  kontrollerKunnskapsdatoene(
-    kunnskapsdatoer,
-    spor.vederlag,
-    varsler,
-    alleKrav,
-    bakover,
-    faltFoer,
-    ugyldig
-  );
+  kontrollerKunnskapsdatoene(kunnskapsdatoer, spor.vederlag, varsler, bakover, ugyldig);
 
   if (begrensninger.length) return ikkeForstaatt(journal, regler, begrensninger);
 
@@ -465,25 +483,9 @@ function utledSporene(
     );
     settSubsidiaer(sporene, spor.forhold, svar, faltBortFoer, iSammeRekke);
   }
-  const sendt = (v: { dokument: string }) => registrertDato(dokumenter.get(v.dokument)!);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
     const krav = s.spor === 'vederlag' ? alleKrav.get(s.gjelder) : undefined;
-    // Saken slik den var da svaret ble sendt, med kravene før det.
-    const kravene = spor.vederlag.krav.filter((k) => stod(s.id, k.id));
-    const iKravpostene: Varselet[] = krav
-      ? [
-          ...varsleneForKravpostene(
-            { spor: { ...spor, vederlag: { ...spor.vederlag, krav: kravene } } },
-            krav
-          ),
-          ...saerskilteVarsler(krav, () => {
-            const stodFoer = (id: string) => stod(s.id, id);
-            const foerste = kravSomVarsler('34.1.3', { krav: kravene }, stodFoer);
-            const etter3413 = varsler.filter((v) => v.hjemmel === '34.1.3');
-            return varseletFoerSvaret(etter3413, foerste, stodFoer, sendt) ?? krav.id;
-          }),
-        ]
-      : [];
+    const iKravpostene: Varselet[] = krav ? varsleneForKravpostene(krav) : [];
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
@@ -493,7 +495,9 @@ function utledSporene(
       const iDokument = varsleneVedForholdssvaret(s).find(
         (x) => x.id === v.varsel && 'dokument' in x.henvisning
       );
-      const sendt = brevet ? registrertDato(brevet) : (iDokument?.henvisning.dato ?? null);
+      const sendt = brevet
+        ? registrertDato(brevet)
+        : (iDokument?.henvisning.dato ?? varseldatoer.get(v.varsel) ?? null);
       return { ...v, sendt };
     });
   };

@@ -8,7 +8,7 @@
  */
 
 import type { Bestrider } from './bestridelse.ts';
-import { KRAVFORM_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
+import { KRAVFORM_I_VEDERLAGET, varselvalgeneI } from '../spor/vederlag/kommando.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import {
   AVSNITTSOPPBYGNING,
@@ -44,6 +44,7 @@ import {
   type Spor,
   type Kravvarselhjemmel,
   type Dokumentpunkt,
+  type Kravpostvarsel,
   KORRESPONDANSETYPER,
   SENDEMAATER,
   type Korrespondansetype,
@@ -53,7 +54,7 @@ import {
 } from '../typer.ts';
 import { KRAVFORM_I_FORHOLDET, korrigertDato } from '../spor/forhold/kommando.ts';
 import { KRAVFORM_I_FRISTEN } from '../spor/frist/kommando.ts';
-import { kunnskapsdatoIKravet } from '../spor/vederlag/format.ts';
+import { VEDERLAGSVARSELVALG } from '../spor/vederlag/format.ts';
 
 export interface Svarutkast {
   spor: Spor;
@@ -108,6 +109,8 @@ export interface Varselposten<H extends Kravvarselhjemmel = Kravvarselhjemmel> {
   hjemmel: H;
   /** VS-U87 punkt 27: arbeidet varselet etter § 34.3.3 eller § 34.4 gjelder. */
   arbeid?: string;
+  /** Utgiftene varselet etter § 34.1.3 gjelder (VS-U146 punkt 8). */
+  gjelder?: string;
   /** VS-U86 punkt 12: datoen varselet etter § 34.1.3 oppga. */
   klar_over_utgiftene?: string;
 }
@@ -135,6 +138,16 @@ export type Varselvalg =
   | 'paaberopelsen'
   | { varsel: string }
   | { varsel: string; dokument: string; dato: string };
+
+/** Varselet når det ikke er påberopelsen eller kravet selv. */
+export type Tidligerevalg = Exclude<Varselvalg, 'paaberopelsen'>;
+
+/** Et varsel vederlagskravet viser til: kravet selv, eller et varsel gitt før (VS-U146 punkt 9 og 10). */
+export type Vederlagsvarselvalg = { kravet: true } | Tidligerevalg;
+
+/** Varselet en kravpost bygger på (`Kravpost.varsler` i kommandoen). */
+export type Kravpostvarselvalg = Vederlagsvarselvalg &
+  Pick<Kravpostvarsel, 'hjemmel' | 'gjelder' | 'klar_over_utgiftene'>;
 
 export type Kommando = (
   | {
@@ -236,6 +249,8 @@ export type Kommando = (
     }
   /** VS-U146 punkt 11: den riktige datoen for et varsel i et dokument. */
   | { type: 'retting_av_varseldato'; varsel: string; til: string; utdypning?: string }
+  /** VS-U163 punkt 2, VS-U164: det siste vederlagskravet bygger også på varslene i `til`. */
+  | { type: 'viser_til_varsel'; til: Tidligerevalg[]; utdypning?: string }
   /**
    * VS-U86 punkt 14 (VS-U82): TE supplerer eller endrer datoen TE ble klar over at økte utgifter
    * etter § 34.1.3 annet ledd ville påløpe, i et eget brev. `gjelder` er varselet etter § 34.1.3.
@@ -324,9 +339,10 @@ const varslene = (hjemler: string[]) => ({
   varsler: {
     type: 'array',
     minItems: 1,
-    items: objekt({ hjemmel: { enum: hjemler }, arbeid: TEKST, klar_over_utgiftene: DATO }, [
-      'hjemmel',
-    ]),
+    items: objekt(
+      { hjemmel: { enum: hjemler }, arbeid: TEKST, gjelder: TEKST, klar_over_utgiftene: DATO },
+      ['hjemmel']
+    ),
   },
 });
 
@@ -469,6 +485,15 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
     },
     ['type', 'varsel', 'til']
   ),
+  viser_til_varsel: objekt(
+    {
+      type: { const: 'viser_til_varsel' },
+      til: liste(VEDERLAGSVARSELVALG(false)),
+      utdypning: TEKST,
+      ...BREVFELT,
+    },
+    ['type', 'til']
+  ),
   kunnskapsdato: objekt(
     {
       type: { const: 'kunnskapsdato' },
@@ -492,12 +517,19 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
   ),
 };
 
-/** Kunnskapsdatoen etter § 34.1.3 i kommandoen, eller `undefined` (VS-U86 punkt 12 og 14). */
+/** Den seneste kunnskapsdatoen etter § 34.1.3 i kommandoen, eller `undefined` (VS-U146 punkt 17). */
 export function kunnskapsdatoIKommandoen(k: Kommando): string | undefined {
-  if (k.type === 'send_varsel')
-    return k.varsler.find((v) => v.klar_over_utgiftene !== undefined)?.klar_over_utgiftene;
   if (k.type === 'kunnskapsdato') return k.klar_over_utgiftene;
-  return k.type === 'krav' && k.spor === 'vederlag' ? kunnskapsdatoIKravet(k) : undefined;
+  const varslene =
+    k.type === 'send_varsel'
+      ? k.varsler
+      : k.type === 'krav' && k.spor === 'vederlag'
+        ? varselvalgeneI(k.innhold)
+        : [];
+  return varslene
+    .flatMap((v) => v.klar_over_utgiftene ?? [])
+    .sort()
+    .at(-1);
 }
 
 /** Kommandotypene kjernen tar imot, med et skjema for hver. */
@@ -527,8 +559,8 @@ export const sporetFor = (v: Pick<Varselposten, 'hjemmel'>) => VARSELSPOR[v.hjem
 /**
  * Feilene i varslene i brevet. Bare varselet etter § 34.1.3 har kunnskapsdatoen (VS-U86 punkt 12).
  * Arbeidet står bare i varselet etter § 34.3.3 og § 34.4, der det er påkrevd (VS-U87
- * punkt 27). To varsler etter samme bestemmelse er bare mulig etter § 34.3.3 og § 34.4 (D-2 i
- * BF-37). Brevet har varsler i ett spor (beslutningsdelen i VS-U87).
+ * punkt 27). Varselet etter § 34.1.3 sier hvilke utgifter det gjelder. To varsler etter samme bestemmelse er bare
+ * mulig etter disse tre (VS-U146 punkt 8). Brevet har varsler i ett spor (beslutningsdelen i VS-U87).
  */
 function varselfeil(k: Pick<Extract<Kommando, { type: 'send_varsel' }>, 'varsler'>): string[] {
   const feil: string[] = [];
@@ -552,7 +584,16 @@ function varselfeil(k: Pick<Extract<Kommando, { type: 'send_varsel' }>, 'varsler
       feil.push(
         `${sti}.arbeid: mangler: et varsel etter punkt ${v.hjemmel} fra løsningen har en beskrivelse`
       );
-    if (!kravpost && sett.has(v.hjemmel))
+    const saerskilt = v.hjemmel === '34.1.3';
+    if (!saerskilt && v.gjelder !== undefined)
+      feil.push(
+        `${sti}.gjelder: bare varselet etter punkt 34.1.3 sier hvilke utgifter det gjelder`
+      );
+    if (saerskilt && !v.gjelder?.trim())
+      feil.push(
+        `${sti}.gjelder: mangler: et varsel etter punkt 34.1.3 fra løsningen sier hvilke utgifter det gjelder`
+      );
+    if (!kravpost && !saerskilt && sett.has(v.hjemmel))
       feil.push(`${sti}.hjemmel: brevet har alt et varsel etter punkt ${v.hjemmel}`);
     sett.add(v.hjemmel);
   });
@@ -597,7 +638,10 @@ const formenIKravet: Formkontroll = (kommando, type) => {
   return [...feil, ...datofeilIVarslene('varsler', varsler ?? [])];
 };
 
-const datofeilIVarslene = (felt: string, varslene: readonly Varselvalg[]): string[] =>
+const datofeilIVarslene = (
+  felt: string,
+  varslene: readonly (Varselvalg | Vederlagsvarselvalg)[]
+): string[] =>
   varslene.flatMap((v) =>
     typeof v === 'object' && 'dato' in v && !erKalenderdato(v.dato) ? ikkeEnDato(felt, v.dato) : []
   );
@@ -700,7 +744,8 @@ const datoenIKorrigeringen: Formkontroll = (kommando, type) => {
 
 const datoeneIVarselendringen: Formkontroll = (kommando) => {
   const k = kommando as unknown as Kommando;
-  if (k.type === 'bytte_av_varsel') return datofeilIVarslene('til', k.til);
+  if (k.type === 'bytte_av_varsel' || k.type === 'viser_til_varsel')
+    return datofeilIVarslene('til', k.til);
   return k.type === 'retting_av_varseldato' && !erKalenderdato(k.til)
     ? ikkeEnDato('til', k.til)
     : [];

@@ -35,6 +35,7 @@ import {
   TILLATTE_STANDPUNKTER_I_VEDERLAGET,
   UTREGNINGSSKJEMA_I_VEDERLAGET,
   vederlagsinnhold,
+  VISER_TIL_VARSEL,
 } from '../spor/vederlag/format.ts';
 import {
   VARSELSPOR,
@@ -318,12 +319,25 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       hjemmel: { enum: ['32.2', '33.4', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
       klar_over_utgiftene: KALENDERDAG,
       arbeid: { type: 'string', minLength: 1 },
+      gjelder: { type: 'string', minLength: 1 },
     },
     ['id', 'art', 'hjemmel'],
     [
       { properties: { hjemmel: { const: '34.1.3' }, arbeid: { enum: [] } } },
-      { properties: { hjemmel: { enum: ['34.3.3', '34.4'] }, klar_over_utgiftene: { enum: [] } } },
-      { properties: { arbeid: { enum: [] }, klar_over_utgiftene: { enum: [] } } },
+      {
+        properties: {
+          hjemmel: { enum: ['34.3.3', '34.4'] },
+          klar_over_utgiftene: { enum: [] },
+          gjelder: { enum: [] },
+        },
+      },
+      {
+        properties: {
+          arbeid: { enum: [] },
+          klar_over_utgiftene: { enum: [] },
+          gjelder: { enum: [] },
+        },
+      },
     ]
   ),
   trekk: objekt({ ...artfelt('trekk'), gjelder: ID, utfall: FORHOLDSUTFALL }, [
@@ -366,6 +380,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     ]
   ),
   ...VARSELENDRINGENE,
+  viser_til_varsel: VISER_TIL_VARSEL,
   // VS-U86 punkt 14 (VS-U82): datoen står i samme felt som i varselet.
   kunnskapsdato: objekt(
     { ...artfelt('kunnskapsdato'), gjelder: ID, klar_over_utgiftene: KALENDERDAG },

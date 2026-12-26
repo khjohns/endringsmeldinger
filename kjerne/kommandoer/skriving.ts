@@ -9,7 +9,6 @@
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import { innsigelseneISporene } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning } from './avvisning.ts';
@@ -24,6 +23,7 @@ import {
   type Varselposten,
   type Svarutkast,
 } from './kommando.ts';
+import { henvisningen } from '../spor/vederlag/kommando.ts';
 import { korrigertDato, SKRIVING_I_FORHOLDET, varselendringen } from '../spor/forhold/kommando.ts';
 import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
@@ -43,6 +43,7 @@ import {
   UtdypningUtenPunkt,
   type Saken,
   type Utdypning,
+  type VarseletISvaret,
 } from '../frosset/brevdeler.ts';
 import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
 import { brevmerking } from '../format/brevet.ts';
@@ -66,6 +67,7 @@ import {
   rammetekstI,
   registrertDato,
   standpunkterISvaret,
+  dokumenterI,
 } from '../format/leser.ts';
 import {
   kommandoenHarTegnSomIkkeKanVises,
@@ -78,7 +80,7 @@ import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { oversettForholdet } from '../utledning/oversettelsen.ts';
-import { varselIBrevetOgsaaEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
+import { varseletEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
@@ -98,7 +100,6 @@ import {
   type Journalrad,
   type Krav,
   type Dokumentpunkt,
-  type Kravpostvarselet,
   type Part,
   type Sakskode,
   type Spor,
@@ -107,7 +108,7 @@ import {
   type Tittelopplysninger,
   type Vedlegg,
   SPOR,
-  VARSELSPOR,
+  type Dokument,
   erKravspor,
 } from '../typer.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
@@ -329,7 +330,8 @@ export interface Sporsskriving {
   kravinnhold(
     innhold: Data,
     u: Utledning,
-    kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>
+    kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>,
+    brevet: { id: string; dato: string }
   ): Data;
   /** Varslene kravet i brevet `brevet` bygger på, når kravet lagrer dem (VS-U146 punkt 9). */
   varsler?(
@@ -344,15 +346,32 @@ export interface Sporsskriving {
   /** Det i kravet `k` som strider mot det serveren stempler i konteksten, eller `null`. */
   kontekstsperre?(k: Extract<Kommando, { type: 'krav' }>, kontekst: Kontekst): Avvisning | null;
   /**
-   * Varselet for hver post i kravet `k` i det nye brevet som trenger et, etter postens `id`,
-   * til brevteksten. `u` er saken før brevet.
-   */
-  postvarsler?(k: Krav, u: Utledning): Record<string, Kravpostvarselet>;
-  /**
    * For et svar bare på varselet i det nye brevet: betegnelsen og kravet varselet for hver
    * kravpost ble gitt i, til brevteksten (VS-U113). `u` er saken før brevet.
    */
-  varseletISvaret?(s: Svar, u: Utledning): Record<string, { betegnelse: string; krav: string }>;
+  varseletISvaret?(s: Svar, u: Utledning): Record<string, VarseletISvaret>;
+}
+
+/** Varslene saken har før brevet, etter bestemmelsene for sporene brevet har krav i. */
+function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
+  const ut: Saken['varsletFoer'] = {};
+  const har = (spor: Spor) => d.krav.some((k) => k.spor === spor);
+  const etter334 = har('frist') ? varseletFoerBrevet(u, '33.4') : undefined;
+  if (etter334 !== undefined) ut['33.4'] = etter334;
+  const v = har('vederlag')
+    ? varseletEtter3412([...dokumenterI(u.journal)], null, (id) => !u.bortfall[id])
+    : undefined;
+  if (v) {
+    const iDokument = u.dokumentene.some((x) => x.id === v.dokument);
+    ut['34.1.2'] = {
+      id: v.id,
+      henvisning: {
+        ...(iDokument ? { dokument: v.dokument } : { hendelse: v.dokument }),
+        dato: v.dato,
+      },
+    };
+  }
+  return ut;
 }
 
 /** Skrivingen i hvert spor. */
@@ -393,6 +412,7 @@ const varselutsagn = (varsler: readonly Varselposten[], nyId: () => string) =>
     art: 'varsel',
     hjemmel: v.hjemmel,
     ...(v.arbeid === undefined ? {} : { arbeid: v.arbeid }),
+    ...(v.gjelder === undefined ? {} : { gjelder: v.gjelder }),
     ...medKunnskapsdatoen(v),
   }));
 
@@ -472,7 +492,7 @@ function dokument(
             spor: k.spor,
             ...(forrige ? { erstatter: forrige.id } : {}),
             ...(foresporsel ? { gjelder: foresporsel.foresporsel } : {}),
-            ...iSporet(SKRIVING, k.spor).kravinnhold(k.innhold, u, kontekst),
+            ...iSporet(SKRIVING, k.spor).kravinnhold(k.innhold, u, kontekst, brevet),
             ...iSporet(SKRIVING, k.spor).varsler?.(k, u, brevet, nyId, kjerne.regler),
           },
         ],
@@ -549,6 +569,11 @@ function dokument(
       const id = nyId();
       if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
       return { utsagn: [{ id, ...varselendringen(k, u, nyId) }] };
+    }
+    case 'viser_til_varsel': {
+      const id = nyId();
+      if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
+      return { utsagn: [{ id, ...henvisningen(k, u, nyId) }] };
     }
     case 'kunnskapsdato': {
       // VS-U86 punkt 14 (VS-U82): et eget utsagn med henvisning til varselet.
@@ -1171,30 +1196,19 @@ function brevtekstFor(
       tittel: sak.tittel,
       svarPaaPaaberopelsen: u.spor.forhold.gjeldendeSvar?.id ?? null,
       datoopplysninger: u.datoopplysninger,
-      sisteKunnskapsdato: sisteKunnskapsdato(u),
+      kunnskapsdatoer: Object.fromEntries(
+        u.kunnskapsdatoer.flatMap((o) => (o.blirSiste ? [[o.varsel, o]] : []))
+      ),
       subsidiaer: { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
       innsigelseneFoer: innsigelser,
-      kravpostvarsler: Object.fromEntries(
-        ny.dokument.krav.flatMap((k) =>
-          Object.entries(iSporet(SKRIVING, k.spor).postvarsler?.(k, u) ?? {})
-        )
-      ),
       varseletISvaret: Object.fromEntries(
         ny.dokument.svar.flatMap((s) =>
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
         )
       ),
-      varselOgsaaEtter3412: varselIBrevetOgsaaEtter3412(u, ny.dokument.utsagn),
       // Varslene for sporene brevet har krav i, som kravteksten viser til.
-      varsletFoer: Object.fromEntries(
-        (['33.4', '34.1.2', '34.1.3'] as const)
-          .filter((h) => ny.dokument.krav.some((k) => k.spor === VARSELSPOR[h]))
-          .flatMap((h) => {
-            const varsel = varseletFoerBrevet(u, h);
-            return varsel === undefined ? [] : [[h, varsel]];
-          })
-      ),
+      varsletFoer: varsletFoer(ny.dokument, u),
       paaberopelse:
         ny.dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),

@@ -18,7 +18,7 @@ import type {
   Krav,
   LagtTil,
   Kravpost,
-  Kravpostvarselet,
+  VarselOmVederlaget,
   Kravspor,
   Hjemmel,
   Sakskode,
@@ -30,6 +30,14 @@ import type {
 import type { OppgittDato } from '../spor/forhold/format.ts';
 import type { Sporsblankett } from './blankettdeler.ts';
 import type { InnsigelseFoer, InnsigelseneISporene, UavklartFoer } from './standpunkt.ts';
+
+/** Kravposten og varselet svaret gjelder. `krav` er kravet eller varselet det står i, eller dokumentet når `sendt` er oppgitt. */
+export interface VarseletISvaret {
+  betegnelse: string;
+  krav: string;
+  /** Datoen totalentreprenøren har oppgitt for varselet i dokumentet. */
+  sendt?: string;
+}
 
 /**
  * Saken slik den var før brevet: sakens kode (LV-U44, S3 i #1497) og sakstittelen (KA-U22), gjeldende
@@ -46,28 +54,21 @@ export interface Saken {
    * journalen. Den siste i feltet er den en ny versjon må gjengi (`DATOEN_KAN_IKKE_ENDRES`).
    */
   datoopplysninger: { felt: OppgittDato; dato: string; dokument: string }[];
-  /** TEs siste opplysning om kunnskapsdatoen etter § 34.1.3 før brevet (VS-U85, `sisteKunnskapsdato`). */
-  sisteKunnskapsdato: { dato: string; dokument: string } | null;
+  /** TEs siste opplysning om kunnskapsdatoen før brevet for hvert varsel etter § 34.1.3 (`sisteKunnskapsdato`). */
+  kunnskapsdatoer: Record<string, { dato: string; dokument: string }>;
   subsidiaer: Record<Kravspor, Subsidiaergrunn[]>;
   avklartVedFrafall: boolean;
-  /** Varselet etter § 34.3.3 eller § 34.4 for hver kravpost i brevet som har et (`kravpostvarslene`). */
-  kravpostvarsler: Record<string, Kravpostvarselet>;
   /**
    * VS-U113, BL-14: for hver kravpost i svaret på vederlaget, betegnelsen og det varselet for posten
    * ble gitt i: kravversjonen selv, en tidligere versjon, eller et eget varsel
    * (`varselForKravposteneISvaret`).
    */
-  varseletISvaret: Record<string, { betegnelse: string; krav: string }>;
+  varseletISvaret: Record<string, VarseletISvaret>;
   /**
-   * Varselet etter § 33.4, § 34.1.2 og § 34.1.3 saken har før brevet, som et eget varsel eller et
+   * Varselet etter § 33.4 og § 34.1.2 saken har før brevet, som et eget varsel eller et
    * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
    */
-  varsletFoer: Partial<Record<'33.4' | '34.1.2' | '34.1.3', string>>;
-  /**
-   * VS-U98: varselet i brevet som også er det første etter § 34.1.2 når varslingsplikten gjelder
-   * (`varselIBrevetOgsaaEtter3412` i utledningen).
-   */
-  varselOgsaaEtter3412: string | undefined;
+  varsletFoer: { '33.4'?: string; '34.1.2'?: Pick<VarselOmVederlaget, 'id' | 'henvisning'> };
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
   /**
@@ -379,8 +380,11 @@ export function varseletIEtAnnetBrev(
   { j, saken }: Pick<Tekst, 'j' | 'saken'>
 ): string | null {
   if (p.art !== 'rettidighet' || p.iTide || s.bareVarselet) return null;
-  const varselet = saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.krav;
-  return varselet !== undefined && j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)
+  const { krav: varselet, sendt } =
+    saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)] ?? {};
+  return varselet !== undefined &&
+    sendt === undefined &&
+    j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)
     ? varselet
     : null;
 }

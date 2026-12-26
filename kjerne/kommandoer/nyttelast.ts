@@ -12,6 +12,7 @@ import {
   NYTTELAST_I_VEDERLAGET,
   vurderingeneISvaretBarePaaVarselet,
   vurderingeneISvaretPaaVarselet,
+  kontrollerHenvisningen,
 } from '../spor/vederlag/kommando.ts';
 import { svaretsVarsel, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
 import { UgyldigBeloep } from '../regler/beloep.ts';
@@ -598,6 +599,8 @@ export function nyttelastkontroll(
       return kontrollerByttet(k, u);
     case 'retting_av_varseldato':
       return kontrollerRettingen(k, u);
+    case 'viser_til_varsel':
+      return kontrollerHenvisningen(k, u);
   }
 }
 

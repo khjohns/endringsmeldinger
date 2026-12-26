@@ -113,6 +113,7 @@ const UTSAGN_MED_TITTEL = [
   'kunnskapsdato',
   'bytte_av_varsel',
   'retting_av_varseldato',
+  'viser_til_varsel',
   'foresporsel',
   'foresporselssvar',
 ] as const;

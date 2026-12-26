@@ -1,37 +1,20 @@
 /**
- * Det første varselet etter hver hjemmel, og kravene som regnes som varsel (VS-U86, VS-U98).
+ * Det første varselet etter hver hjemmel, og kravene som regnes som varsel (VS-U86, VS-U164).
  */
 
-import { dokumenterI } from '../format/leser.ts';
-import { harSaerskiltKravpost, saerskilteKravposter } from '../spor/vederlag/format.ts';
-import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
-import { type Dokument, type Krav, VARSELSPOR } from '../typer.ts';
+import { dokumenterI, registrertDato } from '../format/leser.ts';
+import { innholdIVederlaget } from '../spor/vederlag/format.ts';
+import { type Dokument, type Krav, type VarselOmVederlaget, VARSELSPOR } from '../typer.ts';
 import { datoenDetBleSendt } from './dagene.ts';
-import { varselEtter3412KrevesIkke } from './gjeldende.ts';
-import type {
-  Enkeltvarselhjemmel,
-  LestVarsel,
-  Sporutledning,
-  Utledning,
-  Utsagn,
-  Varselet,
-} from './typer.ts';
+import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
-/** Etter § 34.1.3 varsler bare et krav som har en kravpost etter annet ledd (OV-U24). */
-const varslerEtter = (hjemmel: Enkeltvarselhjemmel, k: Krav): boolean =>
-  hjemmel !== '34.1.3' || harSaerskiltKravpost(k);
-
-/**
- * OV-U5, OV-U24: den første kravversjonen som varsler etter hjemmelen, av dem som står før svaret
- * (`foer`).
- */
+/** OV-U5: den første kravversjonen i sporet av dem som står før svaret (`foer`). Den varsler etter § 32.2 og § 33.4. */
 export const kravSomVarsler = (
-  hjemmel: Enkeltvarselhjemmel,
   s: Pick<Sporutledning, 'krav'>,
   foer: (krav: string) => boolean
-): Krav | undefined => s.krav.find((k) => varslerEtter(hjemmel, k) && foer(k.id));
+): Krav | undefined => s.krav.find((k) => foer(k.id));
 
-/** VS-U98: det som ble sendt først. Med samme dato gjelder det første i lista. */
+/** Det som ble sendt først. Med samme dato gjelder det første i lista. */
 function foerstSendt<K>(elementer: readonly K[], sendt: (k: K) => string): K | undefined {
   let foerst: K | undefined;
   for (const k of elementer) if (foerst === undefined || sendt(k) < sendt(foerst)) foerst = k;
@@ -39,10 +22,8 @@ function foerstSendt<K>(elementer: readonly K[], sendt: (k: K) => string): K | u
 }
 
 /**
- * VS-U20, HF-U1, VS-U86 punkt 6–10: varselet en påberopelse etter § 32.2, § 33.4, § 34.1.2 eller
- * § 34.1.3 gjelder: det som ble sendt først av varselet som sto i saken da svaret ble sendt, og
+ * VS-U20, HF-U1, VS-U86 punkt 6–10: varselet en påberopelse etter § 32.2 eller § 33.4 gjelder: det som ble sendt først av varselet som sto i saken da svaret ble sendt, og
  * det første kravet som varsler (`kravSomVarsler`). Med samme dato gjelder det egne varselet.
- * VS-U98: etter § 34.1.2 kommer et uttrykkelig varsel først i lista, så de øvrige i journalrekkefølge.
  * `foerSvaret` sier om et varsel står før svaret, og `sendt` datoen et varsel eller krav ble
  * sendt. Skriveren og valideringen leser det herfra (#496).
  */
@@ -60,64 +41,90 @@ export function varseletFoerSvaret(
   return sendt(krav) < sendt(eget) ? krav.id : eget.id;
 }
 
-/** Varselet etter § 34.1.3 for hver særskilt kravpost i kravet, som `varselet` gir (OV-U152). */
-export const saerskilteVarsler = (krav: Krav, varselet: () => string): Varselet[] =>
-  saerskilteKravposter(krav).map((p) => ({ post: p.id, hjemmel: '34.1.3', varsel: varselet() }));
+/** Et varsel etter § 34.1.2 med brevet eller dokumentet det står i, og datoen det ble sendt. */
+interface VarseletEtter3412 {
+  id: string;
+  dokument: string;
+  dato: string;
+}
 
-/** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). */
-export function varseletForNyttSvar(u: Utledning, hjemmel: Enkeltvarselhjemmel): string {
-  const varsel = varseletFoerBrevet(u, hjemmel);
+/**
+ * Varselet etter § 34.1.2 innsigelsen mot vederlagskravet `krav` gjelder, eller varselet saken har når `krav` er
+ * `null`: det som ble sendt først av varslene kravet bygger på, for standpunktet har plass til ett. Kravet bygger på
+ * varslene som er sendt til og med det, også et tidligere krav, og varslene totalentreprenøren har vist til i et krav
+ * eller et kort brev (VS-U163 punkt 2, VS-U164). Samme dag avgjør rekkefølgen i journalen (OV-U104). `staar` sier om
+ * et brev eller et krav er med: det var sendt, og er ikke falt bort.
+ */
+export function varseletEtter3412(
+  brevene: readonly Dokument[],
+  krav: string | null,
+  staar: (id: string) => boolean
+): VarseletEtter3412 | undefined {
+  const ut: VarseletEtter3412[] = [];
+  let foerKravet = true;
+  for (const d of brevene) {
+    const her = { dokument: d.id, dato: registrertDato(d) };
+    const viserTil = (id: string, til: readonly VarselOmVederlaget[] | undefined) => {
+      if (!staar(id)) return;
+      for (const { id: varsel, henvisning: h } of til ?? [])
+        if ('dokument' in h) ut.push({ id: varsel, dokument: h.dokument, dato: h.dato });
+        else if (h.hendelse !== d.id)
+          ut.push({ id: h.element ?? varsel, dokument: h.hendelse, dato: h.dato });
+    };
+    for (const x of d.utsagn) {
+      if (foerKravet && x.art === 'varsel' && x.hjemmel === '34.1.2' && staar(x.id))
+        ut.push({ id: x.id, ...her });
+      if (x.art === 'viser_til_varsel' && (foerKravet || x.gjelder === krav)) viserTil(x.id, x.til);
+    }
+    if (!foerKravet) continue;
+    for (const k of d.krav) {
+      if (k.spor !== 'vederlag') continue;
+      if (staar(k.id)) ut.push({ id: k.id, ...her });
+      viserTil(k.id, innholdIVederlaget(k).viser_til);
+      if (k.id === krav) foerKravet = false;
+    }
+  }
+  return foerstSendt(ut, (v) => v.dato);
+}
+
+/** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar på kravet `krav` (#766). */
+export function varseletForNyttSvar(
+  u: Utledning,
+  hjemmel: Enkeltvarselhjemmel,
+  krav?: string
+): string {
+  const varsel = varseletFoerBrevet(u, hjemmel, krav);
   if (varsel === undefined)
     throw new Error(`Et svar kan ikke påberope § ${hjemmel} uten varsel eller krav som varsler.`);
   return varsel;
 }
 
-/**
- * VS-U98: varslene i egne brev etter § 34.1.3, § 34.3.3 første ledd og § 34.4 som også regnes
- * som varsel etter § 34.1.2, i rekkefølgen i journalen. Ingen når saken gjelder en endring der
- * § 34.1.2 ikke krever varsel. Utledningen og datokontrollene i kommandoene leser dem herfra
- * (VS-U117).
- */
-export function varsleneOgsaaEtter3412(u: Utledning): Utsagn<'varsel'>[] {
-  if (varselEtter3412KrevesIkke(u)) return [];
-  const s = u.spor.vederlag;
-  const andre = new Set([s.varsler['34.1.3']?.id, ...s.kravpostvarsler.map((v) => v.id)]);
-  const ut: Utsagn<'varsel'>[] = [];
-  for (const d of dokumenterI(u.journal))
-    for (const v of d.utsagn)
-      if (v.art === 'varsel' && andre.has(v.id) && varslerOgsaaEtter3412(v.hjemmel)) ut.push(v);
-  return ut;
-}
+/** Varslene i egne brev i sporet etter hjemmelen, i rekkefølgen i journalen. */
+export const varsleneEtterHjemmelen = (
+  s: Pick<Sporutledning, 'varsler' | 'tidligereVarsler'>,
+  hjemmel: Enkeltvarselhjemmel
+): LestVarsel[] => [
+  ...s.tidligereVarsler.filter((v) => v.hjemmel === hjemmel),
+  ...(s.varsler[hjemmel] ? [s.varsler[hjemmel]] : []),
+];
 
 /**
  * Varselet etter hjemmelen saken har før et nytt brev, slik `varseletForNyttSvar` leser det, eller
- * `undefined` når saken ikke har noe. Brevteksten for vederlagskravet viser til det (#1824).
+ * `undefined` når saken ikke har noe. Etter § 34.1.2 er det varselet kravet `krav` bygger på, når det er oppgitt.
  */
-export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): string | undefined {
+export function varseletFoerBrevet(
+  u: Utledning,
+  hjemmel: Enkeltvarselhjemmel,
+  krav?: string
+): string | undefined {
+  if (hjemmel === '34.1.2')
+    return varseletEtter3412([...dokumenterI(u.journal)], krav ?? null, (id) => !u.bortfall[id])
+      ?.id;
   const s = u.spor[VARSELSPOR[hjemmel]];
-  const egetBrev = s.varsler[hjemmel];
-  const varslene = egetBrev ? [egetBrev] : [];
-  if (hjemmel === '34.1.2') varslene.push(...varsleneOgsaaEtter3412(u));
   return varseletFoerSvaret(
-    varslene,
-    kravSomVarsler(hjemmel, s, () => true),
+    varsleneEtterHjemmelen(s, hjemmel),
+    kravSomVarsler(s, () => true),
     () => true,
     (v) => datoenDetBleSendt(u, v)
   );
-}
-
-/**
- * VS-U98, VS-U102: varselet i et nytt brev som regnes som det første etter § 34.1.2 uten å være gitt
- * uttrykkelig, eller `undefined` når varselet er gitt før (`varseletFoerBrevet`) eller
- * uttrykkelig i samme brev. Varslene i brevet har samme dato, og da gjelder det første
- * (`varseletFoerSvaret`).
- */
-export function varselIBrevetOgsaaEtter3412(
-  u: Utledning,
-  utsagn: Dokument['utsagn']
-): string | undefined {
-  const varslene = utsagn.filter((x): x is Utsagn<'varsel'> => x.art === 'varsel');
-  if (varslene.some((v) => v.hjemmel === '34.1.2') || varseletFoerBrevet(u, '34.1.2'))
-    return undefined;
-  return varslene.find((v) => varslerOgsaaEtter3412(v.hjemmel))?.id;
 }
