@@ -1104,27 +1104,14 @@ export const FORLOEP: Tilfelle[] = [
   ] },
   // Totalentreprenøren påberoper svikt. Byggherren mener at det er en endring, og at varselet etter 32.2 mangler.
   { id: 'I-4', hendelser: [tePaaberoper('b1', 1, svikt('k0', 1)), bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'avslaatt', { hjemmel: '32.2', mener: 'mangler' }))] },
-  // Den faste summen bygger på justerte enhetspriser, sier byggherren, og varselet etter 34.3.3 mangler. De svarer med et beløp, eller med oppgjørsformen (b).
-  ...(['I-5', 'I-5b'] as const).map((id): Tilfelle => ({ id, hendelser: [
-    teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [p('P1', 100, [])])),
-    bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', id === 'I-5'
-      ? post('P1', [utenVarsel('34.1.3'), utenVarsel('34.3.3')], kr(90), { begrenset: kr(40), begrenset_justering: kr(70) })
-      : post('P1', [utenVarsel('34.3.3')], justeres()))),
-    teGodtar('b3', 8, 's1', omKronene(id === 'I-5' ? gir('P1', kr(100), kr(40), '34.1.3', '34.3.3') : gir('P1', kr(100), justeres('34.3.3'), '34.3.3'))),
-  ] })),
   // Kravposten har enhetspriser uten justering. Byggherren mener at varselet etter 34.1.3 mangler.
-  { id: 'I-6', hendelser: [
+  { id: 'I-5', hendelser: [
     teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [enhetspriser('P1', [])])),
     bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [utenVarsel('34.1.3')], paaForm('enhetspriser')))),
     teGodtar('b3', 8, 's1', omKronene(gir('P1', { oppgjoersform: 'enhetspriser' }, paaForm('enhetspriser', '34.1.3'), '34.1.3'))),
   ] },
-  // Byggherren mener at arbeidet er regningsarbeid, og at varselet etter 34.4 mangler. Det er en merknad uten følge.
-  { id: 'I-7', hendelser: [
-    teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [enhetspriser('P1', [])])),
-    bhSvarer('b2', 5, vederlagssvar('s1', 'k1', post('P1', [], paaForm('regningsarbeid'), { merknader: [{ hjemmel: '34.4', mener: 'mangler' }] }))),
-  ] },
   // Byggherren ba om dagene i en e-post. Totalentreprenøren sier ikke at kravet svarer på den, og byggherren viser til den (33.6.2, VS-U156).
-  { id: 'I-8', hendelser: [VARSLET, KREVER_UTEN_VARSEL, dokument('e1', 'BH', d(21, 3), d(5, 3), [sa('BH', 'foresporsel', { spor: 'frist' })]),
+  { id: 'I-6', hendelser: [VARSLET, KREVER_UTEN_VARSEL, dokument('e1', 'BH', d(21, 3), d(5, 3), [sa('BH', 'foresporsel', { spor: 'frist' })]),
     bhSvarer('b4', d(1, 4), fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(5), henv('e1', d(5, 3)))], dgr(14)))),
     teGodtar('b5', d(3, 4), 's1', betinget(omDagene(gir('T1', dgr(14), dgr(5), '33.6.2')))),
   ] },
@@ -1133,5 +1120,5 @@ export const FORLOEP: Tilfelle[] = [
   { id: 'D-13-foresporsel', avvises: 'er stengt', hendelser: [VARSLET, VARSELET, sier('eo', 'BH', d(4, 3), { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }), sier('b2', 'BH', d(5, 3), spoer('f1'))] },
 ];
 /** Forløp i forloep.md som alt står over med et annet navn. */
-const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag'], ['N75', 'K-6'], ['N75c', 'K-6-innsigelsen'], ['N76', 'D-17'], ['N76c', 'D-17-regning'], ['N77', 'I-1'], ['N77c', 'I-1-godtatt'], ['N78', 'I-2'], ['N23e', 'I-8']];
+const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag'], ['N75', 'K-6'], ['N75c', 'K-6-innsigelsen'], ['N76', 'D-17'], ['N76c', 'D-17-regning'], ['N77', 'I-1'], ['N77c', 'I-1-godtatt'], ['N78', 'I-2'], ['N23e', 'I-6']];
 for (const [id, som] of SAMME) FORLOEP.push({ ...FORLOEP.find((f) => f.id === som)!, id, merknad: `Det samme som ${som}.` });

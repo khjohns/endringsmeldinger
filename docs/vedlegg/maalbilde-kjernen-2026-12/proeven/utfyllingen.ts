@@ -35,10 +35,7 @@ function postsvaret(p: Kravpost, x: Utfylt): Postsvaret {
   const hode = (innsigelser: Innsigelse[]) => ({ id: '', post: String(p.navn), ...(innsigelser.length ? { innsigelser } : {}) });
   if ('hvis33_6_1' in x)
     return { ...hode(x.hvis33_6_1 === null ? [] : [{ hjemmel: '33.6.1', mener: 'for_sent', godkjenner: { dager: x.hvis33_6_1 } }]), godkjenner: { dager: x.godkjenner } } as Postsvaret;
-  if ('hvis34_1_3' in x) return {
-    ...hode(mine), godkjenner: { beloep: x.godkjenner }, ...(x.hvis34_1_3 === null ? {} : { begrenset: { beloep: x.hvis34_1_3 } }),
-    ...(x.hvis34_3_3 === null ? {} : { begrenset_justering: { beloep: x.hvis34_3_3 } }),
-  } as Postsvaret;
+  if ('hvis34_1_3' in x) return { ...hode(mine), godkjenner: { beloep: x.godkjenner }, ...(x.hvis34_1_3 === null ? {} : { begrenset: { beloep: x.hvis34_1_3 } }) } as Postsvaret;
   return {
     ...hode(mine), godkjenner: x.godkjenner === 'formenAvslaatt' ? { oppgjoersform_avslaatt: true } : tilForm(x.godkjenner),
     ...(x.hvisKravetsForm ? { hvis_kravets_oppgjoersform: tilForm(x.hvisKravetsForm) } : {}), ...(x.berOmTilbud ? { krever_tilbud: {} } : {}),

@@ -50,11 +50,8 @@ function dagene(x: Fristpostsvar, s: OmKravet, etterDenne: EtterDenne): Leddene 
   ], ellers: x.godkjenner };
 }
 
-/** 34.1.3 står foran 34.3.3, som for en oppgjørsform (VS-U146 punkt 15). */
-const beloepene = (x: Beloepssvar, etterDenne: EtterDenne): Leddene => ({ ledd: [
-  ...(etterDenne('34.1.3').length ? [{ hvis: '34.1.3' as const, gir: x.begrenset ?? x.godkjenner }] : []),
-  ...(etterDenne('34.3.3').length ? [{ hvis: '34.3.3' as const, gir: x.begrenset_justering ?? x.godkjenner }] : []),
-], ellers: x.godkjenner });
+const beloepene = (x: Beloepssvar, etterDenne: EtterDenne): Leddene =>
+  ({ ledd: etterDenne('34.1.3').length ? [{ hvis: '34.1.3', gir: x.begrenset ?? x.godkjenner }] : [], ellers: x.godkjenner });
 
 function formene(q: Krevdpost, x: Formsvar, etterDenne: EtterDenne): Leddene {
   const hvisKravets = x.hvis_kravets_oppgjoersform;

@@ -192,7 +192,7 @@ interface Postsvar<M> {
   merknader?: Minst1<M>;
 }
 /** `godkjenner` er når ingen innsigelse fører fram. */
-export type Fristpostsvar = Postsvar<MerknadOmBegrunnelsen> & { godkjenner: OmDagene; begrenset?: never; begrenset_justering?: never };
+export type Fristpostsvar = Postsvar<MerknadOmBegrunnelsen> & { godkjenner: OmDagene; begrenset?: never };
 /** Svaret er en oppgjørsform, og ikke et beløp: Kravposten er uten beløp, eller byggherren mener at en annen form gjelder. */
 export type Formsvar = Postsvar<MerknadOmVarselet> & {
   /** Formen byggherren mener gjelder. */
@@ -202,13 +202,9 @@ export type Formsvar = Postsvar<MerknadOmVarselet> & {
   /** Byggherren krever et tilbud. Da er ikke `godkjenner` formen det er krevd etter (OV-U115 punkt 5a). Det de sier for det tilfellet at standpunktet ikke fører fram, er uendret (svar 81 A). */
   krever_tilbud?: KanVaereGittFoer;
   begrenset?: never;
-  begrenset_justering?: never;
 };
-/**
- * `begrenset` er det byggherren godkjenner hvis innsigelsene etter 34.1.3 fører fram, og `begrenset_justering` hvis innsigelsen etter 34.3.3 gjør
- * det og de foran ikke gjør det (OV-U115 punkt 23 og svar 83 A). Beløpet deles ikke innenfor kravposten (78 C).
- */
-export type Beloepssvar = Postsvar<MerknadOmVarselet> & { godkjenner: OmBeloepet; begrenset?: Beloep; begrenset_justering?: Beloep; krever_tilbud?: never; hvis_kravets_oppgjoersform?: never };
+/** `begrenset` er det byggherren godkjenner hvis innsigelsene etter 34.1.3 fører fram. Beløpet deles ikke innenfor kravposten (78 C). */
+export type Beloepssvar = Postsvar<MerknadOmVarselet> & { godkjenner: OmBeloepet; begrenset?: Beloep; krever_tilbud?: never; hvis_kravets_oppgjoersform?: never };
 export type Vederlagspostsvar = Beloepssvar | Formsvar;
 
 interface Svarhode {

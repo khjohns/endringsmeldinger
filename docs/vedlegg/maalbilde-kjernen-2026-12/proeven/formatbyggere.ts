@@ -146,7 +146,7 @@ type Fsvar = Fristpostsvar & MotHele;
 type Vsvar = Vederlagspostsvar & MotHele;
 /** Svaret på én frist eller kravpost, med tallet eller oppgjørsformen. */
 export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: OmDagene, mer?: { merknader?: M<MerknadOmBegrunnelsen> }): Fsvar;
-export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: OmBeloepet, mer?: Mersvar & { begrenset?: Beloep; begrenset_justering?: Beloep }): Vsvar;
+export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: OmBeloepet, mer?: Mersvar & { begrenset?: Beloep }): Vsvar;
 export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: OmFormen | FormenAvslaatt, mer?: Mersvar & { hvis_kravets_oppgjoersform?: OmFormen; krever_tilbud?: Foerst }): Vsvar;
 export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: object, mer: object = {}) {
   const [mot, mine] = [innsigelser.filter((i) => 'mot' in i), innsigelser.filter((i) => !('mot' in i))];

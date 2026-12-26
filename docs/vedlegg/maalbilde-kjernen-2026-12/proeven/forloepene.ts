@@ -323,15 +323,13 @@ const FORLOEP: Record<string, () => void> = {
     assert.deepEqual(enige(send(krav, bh(4, { vederlaget: svar({ forSent: true }, kr(300, { hvisForSent: 0 })) }), te(5, { vederlaget: 'godtar' })), 'vederlaget'), [0]);
     const varsler = te(3, { varsler: [{ punkt: 'p34_1_2', gjelder: 0 }] });
     send(endring, varsler, bh(4, { omVarsler: [{ varsel: v('p34_1_2', varsler.nr), innsigelse: true }] }));
-    // 34.1.3, 34.3.3 og 34.4: Kravposten bygger ikke på et slikt varsel. Skriver de beløpet, kan svaret sendes. 34.4 er en merknad uten følge.
+    // 34.1.3: Kravposten er ikke krevd særskilt. Skriver de beløpet, kan svaret sendes.
     const godtatt = (x: Utfylt) => enige(send(krav, bh(4, { vederlaget: svar({}, x) }), te(5, { vederlaget: 'godtar' })), 'vederlaget');
     assert.deepEqual(godtatt(kr(250, {}, [], 50)), [50]);
-    assert.deepEqual(godtatt(kr(250, {}, null, null, [], 200)), [200]);
-    assert.deepEqual(godtatt(kr(250, {}, [], 50, [], 200)), [50]);
-    assert.deepEqual(enige(send(krav, bh(4, { vederlaget: svar({}, { ...kr(300), merknad344: [] }) })), 'vederlaget'), [300]);
     avvises(krav, bh(4, { vederlaget: svar({}, kr(250, {}, [])) }));
-    // Tallet etter 34.1.3 kan ikke være bedre enn det etter 34.3.3.
-    avvises(krav, bh(4, { vederlaget: svar({}, kr(250, {}, [], 220, [], 200)) }));
+    // Ikke avgjort, og ikke i formatet: 34.3.3 uten justerte enhetspriser, og 34.4 uten regningsarbeid.
+    avvises(krav, bh(4, { vederlaget: svar({}, kr(250, {}, null, null, [], 200)) }));
+    avvises(krav, bh(4, { vederlaget: svar({}, { ...kr(300), merknad344: [] }) }));
   },
 };
 for (const [navn, kjoer] of Object.entries(FORLOEP)) {

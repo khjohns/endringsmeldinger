@@ -605,9 +605,11 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
       if (i.varsel) nei(sine.includes(i.varsel), `${svar}: posten ${x.post} bygger ikke på ${i.varsel}`);
       nei(INNSIGELSER[k.spor].includes(etter(i, etterHva)), `${svar}: innsigelsen mot ${gjelder(i)} er etter en annen bestemmelse enn kravet`);
       if (i.godkjenner) tallet(i.godkjenner);
+      if (etter(i, etterHva) === '34.3.3') nei('justert' in q && q.justert === true, `${svar} har innsigelsen etter 34.3.3 mot ${x.post} uten at justerte enhetspriser er krevd`);
     }
     nei(new Set(innsigelser.map(gjelder)).size === innsigelser.length, `${svar} har to innsigelser mot det samme for ${x.post}`);
     for (const m of x.merknader ?? []) {
+      if (m.hjemmel === '34.4') nei('oppgjoersform' in q && q.oppgjoersform === 'regningsarbeid', `${svar} har merknaden etter 34.4 til ${x.post} uten at regningsarbeid er krevd`);
       nei(Boolean(m.hjemmel) || (m.varsel ? sine.includes(m.varsel) : begrunnelser.has(m.begrunnelse!)), `${svar}: merknaden gjelder et annet varsel`);
       // VS-U146 punkt 12 og V8, og OV-U115 punkt 25.
       if (m.varsel && etterHva(m.varsel)) nei(etterHva(m.varsel) === '34.4', `${svar} har en merknad til ${m.varsel}, men bare den etter 34.4 er uten følge`);
@@ -620,11 +622,9 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     }
     if (harBeloep(x)) {
       if ('dager' in q || krevdTall(q) === null) return nei(false, `${svar}: et beløp for ${x.post}, som er krevd uten beløp`);
-      for (const [hjemmel, g] of [['34.1.3', x.begrenset], ['34.3.3', x.begrenset_justering]] as const) {
-        const begrenses = innsigelser.some((i) => etter(i, etterHva) === hjemmel);
-        nei(Boolean(g) === begrenses, `${svar}: ${begrenses ? 'mangler' : 'har'} det begrensede tallet etter ${hjemmel} for ${x.post}`);
-        if (g) tallet(g);
-      }
+      const begrenses = innsigelser.some((i) => etter(i, etterHva) === '34.1.3');
+      nei(Boolean(x.begrenset) === begrenses, `${svar}: ${begrenses ? 'mangler' : 'har'} det begrensede tallet for ${x.post}`);
+      if (x.begrenset) tallet(x.begrenset);
       return stiger(svar, q, l);
     }
     // Svaret er en oppgjørsform. Rigg og drift har ingen, så byggherren skriver et tall (OV-U89 punkt 17 og VS-U165).
@@ -638,7 +638,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
       tallet(hvisKravets);
       nei(denSamme(hvisKravets) && !denSamme(x.godkjenner), `${svar}: svaret for det tilfellet at kravets oppgjørsform gjelder, er om en annen form`);
       nei(krevdTall(q) === null, `${svar}: svaret tar ikke stilling til beløpet når tilbudet i ${x.post} ikke godtas`);
-    } else nei(denSamme(x.godkjenner) || !('justert' in q && q.justert) || !innsigelser.some((i) => etter(i, etterHva) === '34.3.3'), `${svar} sier ikke hva som gjelder hvis enhetsprisene gjelder, men har en innsigelse etter 34.3.3`);
+    } else nei(denSamme(x.godkjenner) || !innsigelser.some((i) => etter(i, etterHva) === '34.3.3'), `${svar} sier ikke hva som gjelder hvis enhetsprisene gjelder, men har en innsigelse etter 34.3.3`);
     // OV-U115 punkt 5a gjelder det som står først i svaret (svar 81 A).
     const kravetsForm = (g: Gir) => denSamme(g) && Boolean((g as { justert?: true }).justert) === Boolean('justert' in q && q.justert);
     if (x.krever_tilbud) { foerst(x.krever_tilbud, h); nei(!kravetsForm(x.godkjenner), `${svar} krever et tilbud, men godkjenner formen i ${x.post}`); }
@@ -865,17 +865,18 @@ const FEILENE: [string, string, unknown, string][] = [
   ['RS-31', '1.svar.0.poster.0.hvis_kravets_oppgjoersform', undefined, 'ikke hva som gjelder hvis enhetsprisene gjelder'],
   // 82 B og 83 A
   ['I-1-godtatt', '4.utsagn.0.utfall', {}, 'utfallet i'],
-  ['I-2', '1.svar.1.poster.0.begrenset', undefined, 'mangler det begrensede tallet etter 34.1.3'],
+  ['I-2', '1.svar.1.poster.0.begrenset', undefined, 'mangler det begrensede tallet'],
   ['I-2', '1.svar.1.poster.0.begrenset', { beloep: 260000 }, 'bedre enn det neste'],
   ['I-2', '2.utsagn.0.utfall.poster.0.godtatt.beloep', 250000, 'utfallet i'],
   ['I-3', '2.utsagn.0.utfall.poster.0.innsigelser', undefined, 'utfallet i'],
-  ['I-5', '1.svar.1.poster.0.begrenset_justering', undefined, 'mangler det begrensede tallet etter 34.3.3'],
-  ['I-5', '1.svar.1.poster.0.begrenset_justering', { beloep: 30 }, 'bedre enn det neste'],
-  ['I-8', '3.svar.0.innsigelser.0.foresporsler.0', { hendelse: 'b1', dato: d(1, 3) }, 'er ikke en forespørsel i et brev'],
-  ['I-8', '3.svar.0.innsigelser.0.foresporsler.0.dato', d(2, 4), 'er senere enn b4'],
-  ['I-8', '3.svar.0.innsigelser.0.foresporsler.0.element', 'x', 'x finnes ikke i e1'],
-  ['I-5b', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
-  ['I-6', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
+  ['I-6', '3.svar.0.innsigelser.0.foresporsler.0', { hendelse: 'b1', dato: d(1, 3) }, 'er ikke en forespørsel i et brev'],
+  ['I-6', '3.svar.0.innsigelser.0.foresporsler.0.dato', d(2, 4), 'er senere enn b4'],
+  ['I-6', '3.svar.0.innsigelser.0.foresporsler.0.element', 'x', 'x finnes ikke i e1'],
+  ['I-5', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
+  // Ikke avgjort (83 A): 34.3.3 uten justerte enhetspriser, og 34.4 uten regningsarbeid
+  ['I-5', '1.svar.1.poster.0.innsigelser.0.hjemmel', '34.3.3', 'uten at justerte enhetspriser er krevd'],
+  ['I-2', '1.svar.1.poster.0.innsigelser.0.hjemmel', '34.3.3', 'uten at justerte enhetspriser er krevd'],
+  ['I-5', '1.svar.1.poster.0.merknader', [{ hjemmel: '34.4', mener: 'mangler' }], 'uten at regningsarbeid er krevd'],
   // Innsigelsen mot hele kravet
   ['D-16-gjelder-ikke', '4.svar.0.innsigelser.0.poster.1', undefined, 'sier ikke for hver post'],
   ['D-16-gjelder-ikke', '4.svar.0.innsigelser.0.poster.1.post', 'Overtakelse', 'sier ikke for hver post'],
@@ -1031,18 +1032,20 @@ let valgene = 0;
     sjekk(utfallet(hh, 'forhold') === venter, `påberopt på nytt etter et frafall: ${utfallet(hh, 'forhold')}, og ikke ${venter}`);
   }
   // 83 A: Kravposten bygger ikke på noe varsel, og forholdet er en endring. Byggherren har likevel alle innsigelsene, uansett hva de svarer.
-  const [ingenVarsler, merknad] = [[utenVarsel('34.1.3'), utenVarsel('34.3.3')], { merknader: [{ hjemmel: '34.4', mener: 'mangler' }] as M<MerknadOmVarselet> }];
   const krevde: [string, Vederlagspost][] = [['fast sum', p('P1', 100, [])], ['rigg og drift', rigg('P1', 100, [])], ['enhetspriser', enhetspriser('P1', [])], ['særskilt fast sum', p('P1', 100, [], prod)], ['justerte enhetspriser', justert('P1', 100, [])], ['regningsarbeid', regningsarbeid('P1', [])]];
   for (const [hva, q] of krevde) {
+    // Den etter 34.3.3 og merknaden etter 34.4 bare når justerte enhetspriser eller regningsarbeid er krevd. Resten er ikke avgjort.
+    const ingenVarsler = [utenVarsel('34.1.3'), ...(hva === 'justerte enhetspriser' ? [utenVarsel('34.3.3')] : [])];
+    const merknad = hva === 'regningsarbeid' ? { merknader: [{ hjemmel: '34.4', mener: 'mangler' }] as M<MerknadOmVarselet> } : {};
     const svarene = [
-      ...('beloep' in q ? [post('P1', [manglerEtter('34.1.2', kr(0)), ...ingenVarsler], kr(80), { begrenset: kr(20), begrenset_justering: kr(50), ...merknad })] : []),
+      ...('beloep' in q ? [post('P1', [manglerEtter('34.1.2', kr(0)), ...ingenVarsler], kr(80), { begrenset: kr(20) })] : []),
       ...(hva === 'rigg og drift' ? [] : [regning, enhet, just].map((form) => {
         const annen = hva === 'justerte enhetspriser' && form === regning;
         return post('P1', [ikkeSkrevet('34.1.2'), ...ingenVarsler], form, { ...(annen ? { hvis_kravets_oppgjoersform: just } : {}), ...merknad });
       })),
     ];
     for (const x of svarene)
-      proev(`valg uten varsel: ${hva}`, [teKrever('b1', 1, paalegg('k0', 1, [v0]), vederlagskrav('k1', [], [q])), bhSvarer('b2', 9, vederlagssvar('s1', 'k1', x))], '34.1.2', '34.1.3', '34.3.3');
+      proev(`valg uten varsel: ${hva}`, [teKrever('b1', 1, paalegg('k0', 1, [v0]), vederlagskrav('k1', [], [q])), bhSvarer('b2', 9, vederlagssvar('s1', 'k1', x))], '34.1.2', '34.1.3', ...(hva === 'justerte enhetspriser' ? ['34.3.3'] : []));
   }
 }
 console.log(`valgene i svaret, med alle innsigelsene: ${valgene}`);

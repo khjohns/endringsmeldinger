@@ -80,16 +80,16 @@ function postenKanSendes(slag: Slag, u: Utfylling, p: Kravpost, x: Utfylt, l: Le
   // Et tall når byggherren godkjenner et tall, og ord når de godkjenner en oppgjørsform (OV-U115 punkt 24).
   const sagt = (har: boolean, y: Betyr) => y === null || (har && (y === 'gjelderIkke' || (typeof y === 'number') === (typeof x.godkjenner === 'number')));
   if (!sagt(u.forSent, x.hvisForSent) || !sagt(u.svaretForSent.length > 0, x.hvisSvaretForSent)) return false;
-  // 83 A: Innsigelsen og merknaden kan alltid legges til. Varslene de gjelder, er blant dem kravposten bygger på.
-  if (x.merknad344 && !(slag === 'vederlaget' && harVarslene(p, 'p34_4', x.merknad344))) return false;
+  // 83 A: Innsigelsen etter 34.1.3 kan alltid legges til. Den etter 34.3.3 uten justerte enhetspriser, og merknaden etter 34.4 uten regningsarbeid, er ikke avgjort.
+  if (x.merknad344 && !(p.oppgjoer === 'regning' && harVarslene(p, 'p34_4', x.merknad344))) return false;
   if ('hvis33_6_1' in x) return slag === 'fristen' && !x.berOmTilbud;
-  if (slag !== 'vederlaget' || !harVarslene(p, 'p34_1_3', x.mot34_1_3 ?? []) || !harVarslene(p, 'p34_3_3', x.mot34_3_3 ?? [])) return false;
-  if ('hvis34_1_3' in x) return harBeloep && !x.berOmTilbud && (x.hvis34_1_3 === null) === (x.mot34_1_3 === null) && (x.hvis34_3_3 === null) === (x.mot34_3_3 === null);
+  if (slag !== 'vederlaget' || !harVarslene(p, 'p34_1_3', x.mot34_1_3 ?? []) || !harVarslene(p, 'p34_3_3', x.mot34_3_3 ?? []) || (x.mot34_3_3 && !justert)) return false;
+  if ('hvis34_1_3' in x) return harBeloep && !x.berOmTilbud && (x.hvis34_1_3 === null) === (x.mot34_1_3 === null);
   return (
     // OV-U115 punkt 24: Godtar byggherren ikke en fast sum, sier de hvilken oppgjørsform de mener gjelder.
     (!harBeloep || x.godkjenner !== 'formenAvslaatt') &&
-    // OV-U115 punkt 23: Er justerte enhetspriser krevd, og mener byggherren at en annen oppgjørsform gjelder, sier de også hva som gjelder for enhetsprisene når varselet etter 34.3.3 kom for sent.
-    (!x.mot34_3_3 || !justert || x.hvisKravetsForm !== null || x.godkjenner === 'enhetspriser' || x.godkjenner === 'justerteEnhetspriser') &&
+    // OV-U115 punkt 23: Mener byggherren at en annen oppgjørsform gjelder, sier de også hva som gjelder for enhetsprisene når varselet etter 34.3.3 kom for sent.
+    (!x.mot34_3_3 || x.hvisKravetsForm !== null || x.godkjenner === 'enhetspriser' || x.godkjenner === 'justerteEnhetspriser') &&
     (x.hvisKravetsForm === null || (justert && x.godkjenner !== 'justerteEnhetspriser' && x.hvisKravetsForm !== 'regning')) &&
     // OV-U115 punkt 5a: Krever byggherren et tilbud, godkjenner de ikke kravets oppgjørsform. Det gjelder ikke det de sier for det tilfellet at den likevel gjelder (svar 81 A).
     (!x.berOmTilbud || (!harBeloep && x.godkjenner !== p.oppgjoer))
