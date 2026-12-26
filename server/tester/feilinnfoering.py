@@ -1690,7 +1690,7 @@ FEILINNFOERINGER = [
     ("S3373d", "radsikkerheten slås av mens funksjonene lages (#3373)",
      "database/migrasjoner/20261226120000_godkjenningen_av_svaret.sql",
      "  ALTER FILTER PREDICATE koe_sikkerhet.stengt_underveis(prosjekt_id) ON koe.vedlegg;",
-     "  ALTER FILTER PREDICATE koe_sikkerhet.stengt_underveis(prosjekt_id) ON koe.vedlegg WITH (STATE = OFF);",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.stengt_underveis(prosjekt_id) ON koe.vedlegg;\nALTER SECURITY POLICY koe_sikkerhet.tilgang WITH (STATE = OFF);",
      "regelen for godkjenneren byttes med policyen på"),
     ("S3373e", "en regel som svarer NULL, slipper raden gjennom (#3373)",
      "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
