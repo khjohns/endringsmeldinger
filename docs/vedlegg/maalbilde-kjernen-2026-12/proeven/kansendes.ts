@@ -15,8 +15,8 @@ export type UtfyltBrev = BrevFraTe | (Omit<BrevFraBh, Slag> & Record<Slag, Utfyl
 
 /** Et brev fra totalentreprenøren etter forespørselen. `svarer` er at de sier at det er et svar (76 D punkt 4). */
 type Etterpaa = Datert & { dager: { navn: number; dager: number }[]; svarer: boolean };
-/** En forespørsel etter 33.6.2 i et brev, eller i et dokument totalentreprenøren sier at de svarer på. */
-export type Forespoersel = { sted: Sted; spurt: number | null; krevdFoer: boolean; annenSak: boolean; etter: Etterpaa[] };
+/** En forespørsel etter 33.6.2 i et brev, eller i et dokument en av partene viser til. `datoFraBh` er datoen byggherren oppgir for dokumentet, og endrer ikke den totalentreprenøren har oppgitt. */
+export type Forespoersel = { sted: Sted; spurt: number | null; datoFraBh: number | null; krevdFoer: boolean; annenSak: boolean; etter: Etterpaa[] };
 type Bygd = { sted: Sted; dato: number };
 type Avslutning = Datert & { godtok: boolean };
 
@@ -104,8 +104,8 @@ function svaretKanSendes(s: Sak, slag: Slag, u: Utfylling): boolean {
   return (
     krav.every((p, i) => postenKanSendes(slag, u, p, u.poster[i]!, ledd[i]!)) &&
     (!u.forSent || gjelder('hvisForSent')) &&
-    // 76 D punkt 5: Byggherren har spurt i et brev, også i en annen sak.
-    (!u.svaretForSent.length || (slag === 'fristen' && gjelder('hvisSvaretForSent') && erUnike(u.svaretForSent) && u.svaretForSent.every((n) => harSpurt(s, n)))) &&
+    // 76 D punkt 5 og 83 A: Byggherren har spurt i brevet, også i en annen sak, eller viser til et dokument. Partene avgjør om dokumentet er nok (VS-U156).
+    (!u.svaretForSent.length || (slag === 'fristen' && gjelder('hvisSvaretForSent') && erUnike(u.svaretForSent) && u.svaretForSent.every((y) => 'dokument' in y || harSpurt(s, y.brev)))) &&
     (!u.ikkeHindret || slag === 'fristen')
   );
 }
@@ -222,11 +222,17 @@ const retterBareDatoer = (b: BrevFraTe): boolean =>
   !b.vederlaget && !b.fristen && !b.varsler.length && !b.svarerPaa.length &&
   (b.forholdet ? typeof b.forholdet === 'object' && 'korrigererDatoen' in b.forholdet : b.datoer.length > 0);
 
+/** Byggherren oppgir én dato for hvert dokument med en forespørsel de viser til, og ikke for noe annet (83 A). */
+function datoeneFraBhKanStemme(b: Extract<UtfyltBrev, { fra: 'BH' }>): boolean {
+  const dokumentene = (b.fristen?.svaretForSent ?? []).flatMap((x) => ('dokument' in x ? [x.dokument] : []));
+  return erUnike(b.datoer.map((x) => x.nr)) && b.datoer.every((x) => dokumentene.includes(x.nr) && x.dato <= b.dato) && dokumentene.every((n) => b.datoer.some((x) => x.nr === n));
+}
+
 export function kanSendes(s: Sak, b: UtfyltBrev): boolean {
   if (stengt(s.stillingen, s.begynt) && !(b.fra === 'TE' && retterBareDatoer(b))) return false;
   if (b.fra === 'BH')
     return (
-      s.begynt && !b.datoer.length && !!(b.forholdet || b.vederlaget || b.fristen || b.omVarsler.length || b.spoer) &&
+      s.begynt && datoeneFraBhKanStemme(b) && !!(b.forholdet || b.vederlaget || b.fristen || b.omVarsler.length || b.spoer) &&
       (!b.forholdet || svaretOmForholdetKanSendes(s, b.forholdet)) &&
       SLAG.every((slag) => !b[slag] || svaretKanSendes(s, slag, b[slag]!)) &&
       b.omVarsler.every((v) => varseletKanBesvares(s, v.varsel, v.innsigelse)) && erUnike(b.omVarsler.map((v) => v.varsel))
@@ -284,7 +290,11 @@ export function sakenEtter(s: Sak, utfylt: UtfyltBrev): Sak {
   if (b.fra === 'BH')
     return {
       ...s, stillingen,
-      forespoersler: b.spoer ? [...s.forespoersler, { sted: { brev: b.nr }, spurt: b.dato, krevdFoer: !!s.stillingen.fristen.krav, annenSak: false, etter: [] }] : s.forespoersler,
+      forespoersler: [
+        ...s.forespoersler.map((f) => ({ ...f, datoFraBh: b.datoer.find((x) => er<Sted>(f.sted, { dokument: x.nr }))?.dato ?? f.datoFraBh })),
+        ...b.datoer.filter((x) => !s.forespoersler.some((f) => er<Sted>(f.sted, { dokument: x.nr }))).map((x): Forespoersel => ({ sted: { dokument: x.nr }, spurt: null, datoFraBh: x.dato, krevdFoer: false, annenSak: false, etter: [] })),
+        ...(b.spoer ? [{ sted: { brev: b.nr }, spurt: b.dato, datoFraBh: null, krevdFoer: !!s.stillingen.fristen.krav, annenSak: false, etter: [] }] : []),
+      ],
       innsagt: unike([
         ...s.innsagt, ...(b.forholdet ? mot(b.forholdet, s.stillingen.forhold.paaberopt?.varsler ?? [], []) : []),
         ...SLAG.flatMap((slag) => (b[slag] ?? []).flatMap((t, i) => [...mot(t, s.kravetsVarsler[slag], s.stillingen[slag].krav![i]!.varsler), ...(t.merknad344 ?? [])])),
@@ -295,7 +305,7 @@ export function sakenEtter(s: Sak, utfylt: UtfyltBrev): Sak {
   const endring = sakenErEndring(stillingen);
   const viserTil = { vederlaget: kravetsVarsler(s, 'vederlaget', sendt, endring, b), fristen: kravetsVarsler(s, 'fristen', sendt, endring, b) };
   const dager = kravet(b.fristen)?.krever.map((p) => ({ navn: p.navn, dager: tallet(p.oppgjoer) }));
-  const nye = b.svarerPaa.filter((x) => !s.forespoersler.some((f) => er(f.sted, x))).map((sted): Forespoersel => ({ sted, spurt: null, krevdFoer: false, annenSak: false, etter: [] }));
+  const nye = b.svarerPaa.filter((x) => !s.forespoersler.some((f) => er(f.sted, x))).map((sted): Forespoersel => ({ sted, spurt: null, datoFraBh: null, krevdFoer: false, annenSak: false, etter: [] }));
   const falt = b.forholdet === 'trekker' || b.forholdet === 'godtarAvslaget';
   return {
     ...s, stillingen, begynt: true,

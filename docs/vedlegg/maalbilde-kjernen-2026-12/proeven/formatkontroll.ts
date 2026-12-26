@@ -15,7 +15,7 @@ import { FORLOEP } from './formatforloepene.ts';
 import { detFoerste, etter, gjelderPosten, harBeloep, leddene, leddeneOmForholdet, omFristen, type Gir, type Hjemler, type Krevdpost, type Leddene, type OmKravet, type Postsvaret } from './ledd.ts';
 import { GP, RS, SU, VF, type Rad } from './formatradene.ts';
 
-const GREN = '15d8975c3'; // claude/vedtak-74-3498, #3519
+const GREN = '4aff9a219'; // claude/vedtak-74-3498, #3519
 const MAPPE = 'docs/vedtaksregister/varslene-2026-12-25';
 const les = (fil: string) => execFileSync('git', ['show', `${GREN}:${MAPPE}/${fil}`], { encoding: 'utf8' });
 const feil: string[] = [];
@@ -373,6 +373,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     const saken = f.sak ? andre[f.sak.id] : [...sett.values()];
     if (!saken) return;
     const dok = saken.find((x) => x.id === f.hendelse);
+    if (dok?.type === 'dokument') nei(f.dato <= h.dato, `${hvem}: forespørselen i ${f.hendelse} er senere enn ${h.id}`);
     if (dok?.type === 'dokument') return nei(!f.element || (erFullt(dok) && dok.innhold.some((i) => i.art === 'foresporsel' && i.id === f.element)), `${hvem}: ${f.element} er ikke en forespørsel i et dokument`);
     nei(brevene(saken).some((b) => b.id === f.hendelse && b.utsagn?.some((u) => u.art === 'foresporsel' && u.id === f.element)), `${hvem}: ${f.element} er ikke en forespørsel i et brev`);
   };
@@ -871,6 +872,7 @@ const FEILENE: [string, string, unknown, string][] = [
   ['I-5', '1.svar.1.poster.0.begrenset_justering', undefined, 'mangler det begrensede tallet etter 34.3.3'],
   ['I-5', '1.svar.1.poster.0.begrenset_justering', { beloep: 30 }, 'bedre enn det neste'],
   ['I-8', '3.svar.0.innsigelser.0.foresporsler.0', { hendelse: 'b1', dato: d(1, 3) }, 'er ikke en forespørsel i et brev'],
+  ['I-8', '3.svar.0.innsigelser.0.foresporsler.0.dato', d(2, 4), 'er senere enn b4'],
   ['I-8', '3.svar.0.innsigelser.0.foresporsler.0.element', 'x', 'x finnes ikke i e1'],
   ['I-5b', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
   ['I-6', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],

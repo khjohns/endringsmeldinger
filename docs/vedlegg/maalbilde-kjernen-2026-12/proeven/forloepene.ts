@@ -202,7 +202,7 @@ const FORLOEP: Record<string, () => void> = {
   },
   '12 innsigelsen etter 33.6.2 trenger en forespørsel i et brev (71 B)': () => {
     const krav = te(15, (n) => ({ fristen: krever(post(1, 8, paa(n))) }));
-    const forSent = (f: number) => bh(28, { fristen: svar({ svaretForSent: [f] }, dager(8, { hvisSvaretForSent: 0 })) });
+    const forSent = (f: number) => bh(28, { fristen: svar({ svaretForSent: [{ brev: f }] }, dager(8, { hvisSvaretForSent: 0 })) });
     const spurt = send(start(), bh(10, { spoer: true }));
     // Totalentreprenøren sier ikke at kravet svarer på forespørselen. Byggherren kan likevel si at det kom for sent.
     assert.deepEqual(enige(send(send(spurt, krav), forSent(nr), te(29, { fristen: 'godtar' })), 'fristen'), [0]);
@@ -242,13 +242,18 @@ const FORLOEP: Record<string, () => void> = {
     assert.deepEqual(leddene('enhetspriser', null, prisene, { berOmTilbud: true }), ['enhetspriser', begrenset('justerteEnhetspriser', 'p34_3_3'), 'ikkeSagt']);
     avvises(s, bh(4, { vederlaget: svar({}, form('justerteEnhetspriser', null, prisene, { berOmTilbud: true })) }));
   },
-  '15 forespørselen i et dokument vises, og gir ikke innsigelsen (VS-U156)': () => {
+  '15 forespørselen i et dokument vises, og byggherren kan gjøre innsigelsen om svaret på den (VS-U156 og 83 A)': () => {
     let k = 0;
     const s = send(start(), te(15, (n) => ((k = n), { fristen: krever(post(1, 6, paa(n))), svarerPaa: [{ dokument: 1 }], ...datert(10) })));
-    assert.deepEqual(opplysningene(s), [
-      { sted: { dokument: 1 }, spurt: 10, krevdFoer: false, annenSak: false, etter: [{ nr: k, dato: 15, dager: [{ navn: 1, dager: 6 }], svarer: true }] },
-    ]);
-    avvises(s, bh(17, { fristen: svar({ svaretForSent: [1] }, dager(6, { hvisSvaretForSent: 0 })) }));
+    const vist = { sted: { dokument: 1 }, spurt: 10, datoFraBh: null as number | null, krevdFoer: false, annenSak: false, etter: [{ nr: k, dato: 15, dager: [{ navn: 1, dager: 6 }], svarer: true }] };
+    assert.deepEqual(opplysningene(s), [vist]);
+    const svaret = { fristen: svar({ svaretForSent: [{ dokument: 1 }] }, dager(6, { hvisSvaretForSent: 0 })) };
+    // Byggherren oppgir datoen selv. Den endrer ikke datoen totalentreprenøren har oppgitt.
+    const etterpaa = send(s, bh(17, { ...svaret, ...datert(9) }));
+    assert.deepEqual(opplysningene(etterpaa), [{ ...vist, datoFraBh: 9 }]);
+    assert.deepEqual(enige(send(etterpaa, te(18, { fristen: 'godtar' })), 'fristen'), [0]);
+    avvises(s, bh(17, svaret));
+    avvises(s, bh(17, { ...svaret, ...datert(18) }));
   },
   '16 betongen og armeringen (78 C)': () => {
     let k = 0;

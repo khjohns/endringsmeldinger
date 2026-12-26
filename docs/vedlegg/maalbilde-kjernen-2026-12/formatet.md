@@ -142,7 +142,7 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 
 ## Prøvd som typer
 
-`node proeven/formatkontroll.ts` leser forløpene og tabellene fra vedtaksgrenen (`15d8975c`, #3519) og stopper hvis én av dem ikke finnes som data. Typene kontrolleres med `tsc --strict`.
+`node proeven/formatkontroll.ts` leser forløpene og tabellene fra vedtaksgrenen (`4aff9a219`, #3519) og stopper hvis én av dem ikke finnes som data. Typene kontrolleres med `tsc --strict`.
 
 | Hva | Resultat (kjørt 26.12) |
 | --- | --- |
@@ -154,11 +154,11 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 | Det løsningen viser om en forespørsel: om dagene var krevd før, hvor og når den ble besvart, og kravet når totalentreprenøren ikke har sagt at de svarer | 16 forespørsler, 0 ulike |
 | Hver henvisning treffer riktig sak, hendelse og element, kravet viser til alle varslene om årsaken i saken, en innsigelse mot hele kravet sier noe om hver post, og intet tall er bedre enn det neste | 0 feil. Radene og forløpene som ikke kan sendes, avvises |
 | Utfallet regnet rett av formatet, mot tabellene, og dagene de kan forsere for (VF) | 116 rader, 0 ulike |
-| `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 123 brev, 0 ulike. Utfallet etter godtakelsen sier det samme, også når byggherren krever et tilbud |
+| `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 124 brev, 0 ulike. Utfallet etter godtakelsen sier det samme, også når byggherren krever et tilbud |
 | Tallene i svaret, mot kolonnen «Tallene i svaret» i tabellene, 76 D og 78 C | 102 svar, 0 ulike. 30 er lest direkte av tabellen |
 | Dagene i fristen og fullmakten, dag for dag, også på papir og for en avsluttet sak (EO-U77, EO-U78) | 19 dager, 0 ulike |
 | Hvilke innsigelser som er frafalt, regnet av ID-ene | 20 svar, 0 ulike |
-| En feil lagt inn for hver ny regel, i samme kjøring | 104 av 104 fanget |
+| En feil lagt inn for hver ny regel, i samme kjøring | 105 av 105 fanget |
 | En regel slått av i kontrollen av kravet og svaret, eller endret i `ledd.ts`, én om gangen (kjørt utenfor repoet) | 37 av 37 og 16 av 16 fanget før den samlede kontrollen, og 15 av 15 for reglene som kom til i den |
 | Former som sier to ting, eller mangler noe brevet må si ([`umulig.ts`](proeven/umulig.ts)) | 66 av 66 er typefeil |
 | Par som bare skiller seg i én opplysning | 10 av 10 har ulik form |
@@ -307,7 +307,7 @@ Funnene fra [Codex](https://github.com/khjohns/endringsmeldinger/issues/3498#iss
 | 83 A: innsigelsen etter 32.2 når totalentreprenøren ikke påberoper en endring | Avvist, for påberopelsen har ikke noe varsel | Tas imot |
 | 83 A: innsigelsen etter 34.1.2 ved en endring, og svaret på et slikt varsel for seg | Avvist (V5) | Tas imot |
 | 83 A: innsigelsen etter 34.1.3 eller 34.3.3, og merknaden etter 34.4, for en kravpost uten et slikt varsel | Kunne ikke skrives, for innsigelsen måtte vise til varselet | `hjemmel` i stedet for `varsel` |
-| 83 A: innsigelsen etter 33.6.2 når forespørselen står i et dokument | Avvist (71 B og VS-U156) | Tas imot. Innsigelsen viser til dokumentet |
+| 83 A: innsigelsen etter 33.6.2 når forespørselen står i et dokument | Avvist (71 B og VS-U156) | Tas imot. Innsigelsen viser til dokumentet, med datoen byggherren oppgir. Den endrer ikke datoen totalentreprenøren har oppgitt |
 | Beløpet etter innsigelsen etter 34.3.3 | Kunne ikke skrives, for bare en kravpost med justerte enhetspriser hadde den | `begrenset_justering` (OV-U115 punkt 23) |
 | `begrenset_av` i utfallet | Bare ID-ene til varslene | Varselet eller bestemmelsen, som i `innsigelser` |
 
@@ -514,7 +514,7 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 **Vedtaket gjelder til det er endret.** Et avvik mellom kjernen og modellen vurderes konkret ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
 
 - **Der kjernen har rett og modellen mangler noe (lest):** Modellen har ikke når et standpunkt først ble gitt. P3 og P13 krever det for hvert standpunkt (FM-10).
-- **Modellen og formatet gir de samme leddene og det samme utfallet.** Modellen er rettet etter den samlede kontrollen, 81 A, 82 B og 83 A ([`a0692de`](https://github.com/khjohns/endringsmeldinger/tree/a0692de/docs/vedlegg/vernet-2026-12-25/modell)). `mot-modellen.ts` skriver svarene om til formatet, regner leddene med `ledd.ts` og sammenligner: 31 549 og 215 hendelser, 0 ulike.
+- **Modellen og formatet gir de samme leddene og det samme utfallet.** Modellen er rettet etter den samlede kontrollen, 81 A, 82 B og 83 A ([`30ab682d4`](https://github.com/khjohns/endringsmeldinger/tree/30ab682d4/docs/vedlegg/vernet-2026-12-25/modell)). `mot-modellen.ts` skriver svarene om til formatet, regner leddene med `ledd.ts` og sammenligner: 31 891 og 223 hendelser, 0 ulike.
 - **Modellen skiller ikke rigg og drift fra andre poster med et beløp.** Regelen om at byggherren skriver et tall der (K-7), er derfor bare prøvd i formatet.
 - **Én forskjell ble funnet, og modellen fulgte teksten.** Formatet lot byggherren avslå oppgjørsformen for en kravpost med fast sum uten å si hvilken de mener gjelder. OV-U115 punkt 24 krever at brevet sier det. Formatet er rettet. Vil byggherren ikke godkjenne noe for posten, svarer de 0.
 - **Prøven og modellen er skrevet hver for seg, men etter det samme vedtaket.** Kontrollen i `kansendes.ts` er skrevet med modellen som forbilde. At de er like, viser ikke at reglene er riktige.

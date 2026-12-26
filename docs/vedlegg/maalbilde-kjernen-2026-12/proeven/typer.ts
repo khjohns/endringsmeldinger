@@ -25,7 +25,7 @@ export type Oppgjoer =
   | { staarIgjen: number; av: Oppgjoer };
 export type Innsigelse =
   | { forSent: Punkt; mot?: Varsel[] }
-  | { forSent: 'p33_6_2'; forespoersler: number[] }
+  | { forSent: 'p33_6_2'; forespoersler: Sted[] }
   | 'ikkeHindret'
   | 'annenForm'
   | 'ingenJustering';
@@ -71,7 +71,7 @@ export type Datert = { nr: number; dato: number };
 type Hode = {
   nr: number;
   dato: number;
-  /** Datoen totalentreprenøren oppgir eller retter for et dokument (P10 og P11). */
+  /** Datoen parten oppgir for et dokument: totalentreprenøren for det de viser til eller retter (P10 og P11), og byggherren for en forespørsel (83 A). */
   datoer: Datert[];
 };
 export type BrevFraTe = Hode & {

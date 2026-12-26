@@ -167,7 +167,7 @@ export const FORLOEP: Tilfelle[] = [
     dokument('e1', 'BH', 6, 5, [sa('BH', 'foresporsel', { spor: 'frist' })]),
     teKrever('b1', 20, fristkrav('k1', [varsel('v1', '33.4', henv('b1', 20)), varsel('v2', '33.6.1', henv('b1', 20))], [frist('T1', 10, ['v2'])], { svarer_paa: [henv('e1', 5)] })),
     bhSvarer('b2', 22, fristsvar('s1', 'k1', post('T1', [kravetForSent(dgr(6))], dgr(10)))),
-  ], merknad: 'Forespørselen står bare i et dokument. Løsningen viser datoen fra svarer_paa, og innsigelsen etter 33.6.2 kan ikke gjøres.' },
+  ], merknad: 'Forespørselen står bare i et dokument. Løsningen viser datoen fra svarer_paa.' },
   { id: 'N25', hendelser: [
     dokument('e1', 'TE', 11, 8, [varslet('TE', 'v1', { hjemmel: '34.1.2' })]),
     teKrever('b1', 12, vederlagskrav('k1', [varsel('v1', '34.1.2', henv('e1', 8))], [p('P1', 100, [])])),
@@ -1133,5 +1133,5 @@ export const FORLOEP: Tilfelle[] = [
   { id: 'D-13-foresporsel', avvises: 'er stengt', hendelser: [VARSLET, VARSELET, sier('eo', 'BH', d(4, 3), { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }), sier('b2', 'BH', d(5, 3), spoer('f1'))] },
 ];
 /** Forløp i forloep.md som alt står over med et annet navn. */
-const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag'], ['N75', 'K-6'], ['N75c', 'K-6-innsigelsen'], ['N76', 'D-17'], ['N76c', 'D-17-regning'], ['N77', 'I-1'], ['N77c', 'I-1-godtatt'], ['N78', 'I-2']];
+const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag'], ['N75', 'K-6'], ['N75c', 'K-6-innsigelsen'], ['N76', 'D-17'], ['N76c', 'D-17-regning'], ['N77', 'I-1'], ['N77c', 'I-1-godtatt'], ['N78', 'I-2'], ['N23e', 'I-8']];
 for (const [id, som] of SAMME) FORLOEP.push({ ...FORLOEP.find((f) => f.id === som)!, id, merknad: `Det samme som ${som}.` });

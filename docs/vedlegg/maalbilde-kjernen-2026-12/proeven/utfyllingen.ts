@@ -4,7 +4,7 @@
  */
 import type { Dager, Formsvar, GodtattForm, Hjemmel, Innsigelse, Kravinnsigelse, OmFormen } from './formatet.ts';
 import { leddene, type Gir, type Hvis, type Krevdpost, type Postsvaret } from './ledd.ts';
-import type { Form, Innsigelse as Modellens, Kravpost, Ledd, Oppgjoer, Punkt, Slag, Varsel } from './typer.ts';
+import type { Form, Innsigelse as Modellens, Kravpost, Ledd, Oppgjoer, Punkt, Slag, Sted, Varsel } from './typer.ts';
 
 /** Det innsigelsen mot hele kravet betyr for posten: tallet, nummeret på teksten om det som står igjen, at den ikke gjelder, eller `null` når byggherren ikke sa noe. */
 export type Betyr = number | { medOrd: number } | 'gjelderIkke' | null;
@@ -15,7 +15,7 @@ export type Utfylt = { hvisForSent: Betyr; hvisSvaretForSent: Betyr; berOmTilbud
   | { mot34_1_3: Mot; hvis34_1_3: number | null; mot34_3_3: Mot; hvis34_3_3: number | null; godkjenner: number }
   | { mot34_1_3: Mot; mot34_3_3: Mot; godkjenner: Form | 'formenAvslaatt'; hvisKravetsForm: Form | null }
 );
-export type Utfylling = { forSent: boolean; svaretForSent: number[]; ikkeHindret: boolean; poster: Utfylt[] };
+export type Utfylling = { forSent: boolean; svaretForSent: Sted[]; ikkeHindret: boolean; poster: Utfylt[] };
 
 const hjemmel = (p: Punkt) => p.slice(1).replaceAll('_', '.') as Hjemmel;
 const punkt = (h: Hjemmel) => `p${h.replaceAll('.', '_')}` as Punkt;
@@ -54,7 +54,7 @@ export function motKravet(slag: Slag, krav: Kravpost[], u: Utfylling): Kravinnsi
   });
   return [
     ...(u.forSent ? [{ hjemmel: slag === 'fristen' ? '33.4' : '34.1.2', mener: 'for_sent', poster: poster('hvisForSent') }] : []),
-    ...(u.svaretForSent.length ? [{ hjemmel: '33.6.2', mener: 'for_sent', foresporsler: u.svaretForSent.map((n) => ({ hendelse: String(n), dato: '', element: 'f' })), poster: poster('hvisSvaretForSent') }] : []),
+    ...(u.svaretForSent.length ? [{ hjemmel: '33.6.2', mener: 'for_sent', foresporsler: u.svaretForSent.map((x) => ('brev' in x ? { hendelse: String(x.brev), dato: '', element: 'f' } : { hendelse: `dokument ${x.dokument}`, dato: '' })), poster: poster('hvisSvaretForSent') }] : []),
   ] as Kravinnsigelse[];
 }
 
