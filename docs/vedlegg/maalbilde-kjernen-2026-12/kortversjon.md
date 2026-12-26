@@ -11,82 +11,59 @@
 | **Én hel sak først (anbefalt)** | Totalentreprenøren oppretter en sak 1. oktober, byggherren avslår forholdet 5. oktober, og totalentreprenøren godtar avslaget 8. oktober. Du ser skjemaene, brevene og saken |
 | Én del om gangen | Alle reglene for forholdet er ferdige, men ingen kan sende et brev |
 
+Saken viser om den nye kjernen kan bygges ved siden av den gamle, uten at resten av løsningen må kopieres. Går ikke det, endrer vi den gamle der den står.
+
 **2. Kan vi bygge godkjenningen av ett svar nå?** Vi anbefaler ja. Uten den kan ikke byggherren svare i den første saken.
 
 > Saksbehandleren skriver avslaget 5. oktober og velger en godkjenner. **Ingenting er sendt ennå.** Godkjenneren leser det 6. oktober og bekrefter at de har fullmakten. Når de godkjenner, sendes brevet med begge navnene. De kan også sende det tilbake til saksbehandleren.
 
-**3. Er [ordene](#ordene) riktige?** De lagres i hvert brev, og et sendt brev kan ikke endres.
+**3. Er disse fem ordene i brevene riktige?** Et sendt brev kan ikke endres. Løsningen lagrer om lag 40 navn, men partene ser bare noen av dem som ord i brevene. Disse fem er nye og kan misforstås.
 
-**4. Skal totalentreprenøren kunne påberope force majeure fra den første ekte saken?** Vi anbefaler ja. [Hele spørsmålet](spoersmaal-til-oppdragsgiver.md)
+| Ordet | Det betyr |
+| --- | --- |
+| **Tapt** | Byggherren mener at varselet kom for sent, og godkjenner ikke noe av en kravpost uten beløp. Har kravposten et beløp, står det 0 kr i stedet |
+| **Står igjen** | Det byggherren likevel godkjenner av en kravpost uten beløp: «Graving etter 10. mars står igjen» |
+| **Gjelder ikke kravposten** | Byggherren mener at varselet kom for sent, men ikke for denne kravposten |
+| **Ikke noe skrevet** | Byggherren har ikke skrevet hva de godkjenner hvis varselet kom for sent. Da er det 0 |
+| **Betinget** | Partene er enige om beløpet eller dagene, men ikke om forholdet ennå |
+
+De andre ordene i brevene er vanlige, som «for sent» og «mangler». Du kan se alle i [lista over ordene](ordene.md).
+
+**4. Skal totalentreprenøren kunne påberope force majeure (punkt 33.3) fra den første ekte saken?** Vi anbefaler ja.
+
+- **Ja:** Totalentreprenøren kan påberope det når de selv er hindret, når kontraktsmedhjelperne deres er det (annet ledd), og når byggherren er det (fjerde ledd). Byggherren godkjenner eller avslår forholdet samlet. Løsningen avgjør ikke om vilkårene er oppfylt.
+- **Nei, ikke ennå:** Totalentreprenøren må sende kravet utenfor løsningen. Det kan legges til senere.
+
+*Eksempel:* Et offentlig påbud stanser arbeidet 3. oktober. Totalentreprenøren påberoper en endring og krever 14 dager. Byggherren avslår og mener at det er force majeure. Med ja kan totalentreprenøren kreve de 14 dagene i en ny sak. *Mot:* Du utsatte dette i oktober, og byggherren kan ikke sende sitt eget krav i løsningen ennå.
 
 ## Det som er vedtatt fra før
 
-### Varselet gjelder årsaken (76 D og 77 D)
+**Varselet om fristforlengelse gjelder årsaken.** *Eksempel:* Tegningene fra byggherren er forsinket, og totalentreprenøren varsler 1. mars. Fasaden hindres i mars (5 dager) og taket i mai (6 dager). Varselet dekker som hovedregel begge. Er de i tvil, kan de varsle igjen. Det endrer ikke et krav eller et svar som alt er sendt.
 
-*Eksempel:* Tegningene fra byggherren er forsinket.
-
-```text
-1. mars           20. mars               4. mai                10. mai
-Varsel:           Fasaden er hindret     Taket er hindret      Krav: 11 dager
-«Tegningene       5 dager                6 dager               Viser til varselet
-er forsinket»                                                  1. mars
-   └───── varselet dekker som hovedregel begge ───────────────────┘
-```
-
-- **Er totalentreprenøren i tvil,** kan de varsle igjen 4. mai. Det endrer ikke et krav eller et svar som alt er sendt.
-- **Mener byggherren at noen av dagene ikke er varslet,** skriver de hvor mange de godkjenner hvis de får medhold. Begrunnelsen sier hvilke dager det gjelder.
-
-*Eksempel:* Totalentreprenøren krever 14 dager. Byggherren mener at 4 av dem skyldes et annet forhold som det ikke er varslet om. De mener også at svaret om 6 andre dager kom for sent.
-
-| Hva som fører fram | Byggherren skriver |
-| --- | --- |
-| Begge innsigelsene | 4 dager |
-| Bare den om at svaret kom for sent | 8 dager |
-| Ingen | 14 dager |
-
-### Byggherren skriver tallet for hver innsigelse (78 C)
-
-*Eksempel:* Totalentreprenøren krever 120 000 kr for betongen og 80 000 kr for armeringen, som to kravposter for nedsatt produktivitet. Byggherren mener at varselet om betongen etter punkt 34.1.3 kom for sent, og det om armeringen etter punkt 34.1.2.
+**Byggherren skriver tallet for hver innsigelse.** *Eksempel:* Totalentreprenøren krever 120 000 kr for betongen og 80 000 kr for armeringen, som to kravposter for nedsatt produktivitet. Byggherren mener at varselet om betongen (punkt 34.1.3) og varselet om armeringen (punkt 34.1.2) kom for sent.
 
 | Byggherren skriver | Betongen | Armeringen | Til sammen |
 | --- | --- | --- | --- |
 | Hvis begge innsigelsene fører fram | 40 000 kr | 0 kr | **40 000 kr** |
 | Hvis ingen av dem fører fram | 120 000 kr | 80 000 kr | **200 000 kr** |
 
-- **Innsigelsen etter punkt 34.1.2 gjelder hele kravet,** til byggherren sier noe annet. Her sier de at den ikke gjelder betongen. Ellers er også betongen 0 kr. Det samme gjelder fristene.
-- **Et beløp deles ikke innenfor en kravpost.** Er byggherren uenig i at den samler flere ting, kan de avslå den og skrive det i begrunnelsen. Totalentreprenøren kan da sende et nytt krav med flere kravposter.
-
-### Resten, kort
+Innsigelsen etter punkt 34.1.2 gjelder hele kravet til byggherren sier noe annet. Her sier de at den ikke gjelder betongen. Ellers er også betongen 0 kr.
 
 | | Regelen |
 | --- | --- |
-| **Kravet** | Viser til alle varslene om fristforlengelse og vederlagsjustering i saken. For rigg og drift, nedsatt produktivitet, justerte enhetspriser og regningsarbeid sier totalentreprenøren hvilket varsel kravposten bygger på |
+| **Kravet** | Viser til varslene om fristforlengelse og vederlagsjustering som er sendt i saken til og med kravet. Varselet om vederlagsjustering (punkt 34.1.2) trengs ikke ved en endring. For nedsatt produktivitet, justerte enhetspriser og regningsarbeid sier totalentreprenøren hvilket varsel kravposten bygger på. Rigg og drift trenger ikke et slikt varsel med byggherrens konkurransegrunnlag |
+| **Varselet om endring** (punkt 32.2) | Har totalentreprenøren varslet flere ganger, svarer byggherren samlet. Kom ett av varslene i tide, har de ingen innsigelse |
 | **Dagene byggherren ber om** | De kan be om dem i et brev så lenge saken er åpen, og alltid si at svaret kom for sent. Begge ser når forespørselen ble sendt og levert |
 | **E-poster og møter** | Legges til med en fil. De endrer ikke utfallet før de sendes som brev |
-| **Svaret og godtakelsen** | En innsigelse gjelder bare når den står i det siste svaret. Godtakelsen gjelder hele svaret, også innsigelsene. Brevet viser hva som var krevd, og hva som er godtatt |
+| **Godtakelsen** | Gjelder hele det siste svaret, også innsigelsene. Brevet viser hva som var krevd, og hva som er godtatt |
 | **Fristen** | Endres når endringsordren er sendt. Er den på papir, må en annen person først godkjenne at den er lagt inn |
-| **Enhetsprisene** | Avslår byggherren justeringen, og kom varselet etter punkt 34.1.3 for sent, gir godtakelsen uendrede priser uten utgiftene som alt var påløpt |
 | **Avsluttet sak** | Trekkes påberopelsen, eller godtas avslaget på forholdet, må forholdet tas opp i en ny sak |
 
 ## Slik vil vi bygge
 
-Etter den første saken kommer dokumentene og avsluttede saker, så vederlaget og fristen, varsler som brukes i flere saker, og endringsordren. Til slutt prøver vi byttet og å gå tilbake. Dagens løsning virker til vi bytter alt samlet.
+Etter den første saken kommer dokumentene og avsluttede saker, så vederlaget og fristen, varsler som brukes i flere saker, og endringsordren. Dagens løsning virker til vi bytter alt samlet, og vi prøver å gå tilbake før byttet.
 
-- **Ny mappe eller dagens kjerne:** Du har sett et forslag om å bygge i en ny mappe. Vi beholder den bare når den første saken oppfyller [fem vilkår](byggemaaten.md#hva-steg-1a-avgjør). Ett av dem er at ingen filer i resten av løsningen må kopieres.
 - **Mot forslaget:** Vi må holde to kjerner ved like til byttet. Byggemåten er ikke prøvd ennå.
-- **Reglene:** Vi har en liste med 1 972 regler og kontroller. Hver av dem får en prøve, eller en grunn til at den er borte. Vi har ikke kontrollert at alle står i riktig steg.
+- **Reglene:** Vi har en liste med 1 972 rader over reglene og kontrollene i dagens løsning. Den samme regelen kan stå i flere rader. Hver rad får en prøve, eller en grunn til at den er borte. Vi har ikke kontrollert at alle står i riktig steg.
 - **Skjemaene:** Du ser skisser før de bygges. Ingen brukere har prøvd dem.
-
-**Dette kan vente til etter den første ekte saken:** byggherrens egne krav, og regnestykket for rigg og drift. Brev som er sendt før regnestykket er med, viser bare beløpet.
-
-## Ordene
-
-| Ordet | Det betyr |
-| --- | --- |
-| Brev, dokument og papirordre | Sendt fra løsningen, lagt til i saken, og en endringsordre på papir |
-| For sent, eller mangler | Det byggherren mener om et varsel eller et svar. De kan mene begge deler |
-| Gjelder ikke, eller ikke noe skrevet | Om innsigelsen gjelder en kravpost eller en frist. Er ikke noe skrevet, er tallet 0 |
-| Står igjen | Det byggherren godkjenner med ord, for eksempel når det er regningsarbeid |
-| Viser til varsel, bytte av varsel, og retting av datoen | Et eldre varsel om årsaken, et annet varsel for kravposten, og en ny dato for det samme |
-
-[Hele lista](formatet.md#navnene)
+- **Kan vente til etter den første ekte saken:** byggherrens egne krav, og regnestykket for rigg og drift. Brev som er sendt før regnestykket er med, viser bare beløpet.

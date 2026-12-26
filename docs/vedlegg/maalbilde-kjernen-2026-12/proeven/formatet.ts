@@ -199,7 +199,7 @@ export type Formsvar = Postsvar<MerknadOmVarselet> & {
   godkjenner: OmFormen | FormenAvslaatt;
   /** Det de mener om enhetsprisene hvis kravets oppgjørsform likevel gjelder (V31). */
   hvis_kravets_oppgjoersform?: OmFormen;
-  /** Byggherren krever et tilbud. Da godkjenner de ikke formen det er krevd etter (OV-U115 punkt 5a). */
+  /** Byggherren krever et tilbud. Da er ikke `godkjenner` formen det er krevd etter (OV-U115 punkt 5a). Det de sier for det tilfellet at standpunktet ikke fører fram, er uendret (svar 81 A). */
   krever_tilbud?: KanVaereGittFoer;
   begrenset?: never;
 };

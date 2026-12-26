@@ -223,7 +223,7 @@ const FORLOEP: Record<string, () => void> = {
     send(ny, krav({}));
     avvises(ny, krav(datert(2)));
   },
-  '14 avslaget av justeringen, innsigelsene og tilbudet (72 B og OV-U115 punkt 5a)': () => {
+  '14 avslaget av justeringen, innsigelsene og tilbudet (72 B, 81 A og OV-U115 punkt 5a)': () => {
     let k = 0;
     const s = send(start(), te(3, (n) => ((k = n), {
       vederlaget: krever({ ...post(1, 'justerteEnhetspriser', [v('p34_1_3', n), v('p34_3_3', n)]), saerskilt: true }),
@@ -237,8 +237,8 @@ const FORLOEP: Record<string, () => void> = {
     assert.deepEqual(leddene('enhetspriser', utgiftene, prisene), [
       begrenset('enhetspriser', 'p34_1_3'), begrenset('justerteEnhetspriser', 'p34_1_3', 'p34_3_3'), begrenset('justerteEnhetspriser', 'p34_3_3'), 'ikkeSagt',
     ]);
-    // Krever byggherren et tilbud, er justeringen ikke godkjent i noe ledd.
-    assert.deepEqual(leddene('enhetspriser', [], prisene, { berOmTilbud: true }), ['enhetspriser', 'enhetspriser']);
+    // Krever byggherren et tilbud, sier svaret likevel hva det sene varselet fører til. De kan ikke godkjenne kravets oppgjørsform samtidig.
+    assert.deepEqual(leddene('enhetspriser', [], prisene, { berOmTilbud: true }), ['enhetspriser', begrenset('justerteEnhetspriser', 'p34_3_3'), 'ikkeSagt']);
     avvises(s, bh(4, { vederlaget: svar({}, form('justerteEnhetspriser', [], prisene, { berOmTilbud: true })) }));
   },
   '15 forespørselen i et dokument vises, og gir ikke innsigelsen (VS-U156)': () => {
@@ -286,6 +286,12 @@ const FORLOEP: Record<string, () => void> = {
     avvises(s, svaret(null));
     send(s, svaret('justerteEnhetspriser'));
     send(s, svaret('enhetspriser'));
+    // Det samme gjelder når de også krever et tilbud, og når de avslår oppgjørsformen uten å si hvilken som gjelder.
+    for (const godkjenner of ['regning', 'formenAvslaatt'] as const) {
+      const medTilbud = (hvisKravetsForm: Form | null) => bh(4, { vederlaget: svar({}, { ...form(godkjenner, [], [v('p34_3_3', k)], { berOmTilbud: true }), hvisKravetsForm } as Utfylt) });
+      avvises(s, medTilbud(null));
+      send(s, medTilbud('justerteEnhetspriser'));
+    }
   },
   '19 kravet i en annen sak enn forespørselen (76 D punkt 4)': () => {
     const gammel = send(start(), bh(5, { spoer: true }), te(10, { forholdet: 'trekker' }));

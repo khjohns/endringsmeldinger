@@ -58,10 +58,10 @@ function formene(q: Krevdpost, x: Formsvar, etterDenne: EtterDenne): Leddene {
   const kravets = hvisKravets ?? x.godkjenner;
   const begrenser = [...etterDenne('34.1.3'), ...etterDenne('34.3.3')].length > 0;
   /**
-   * Avslaget på justeringen er et eget ledd bare når det kommer en innsigelse etter det (VS-U158 og V30). Krever byggherren et tilbud,
-   * godkjenner de ikke justeringen i noe ledd (OV-U115 punkt 5a).
+   * Avslaget på justeringen er et eget ledd bare når det kommer en innsigelse etter det (VS-U158 og V30), også når byggherren krever et tilbud
+   * (svar 81 A).
    */
-  const avslag = !x.krever_tilbud && begrenser && 'justert' in q && q.justert === true && 'oppgjoersform' in kravets && kravets.oppgjoersform === 'enhetspriser' && !kravets.justert;
+  const avslag = begrenser && 'justert' in q && q.justert === true && 'oppgjoersform' in kravets && kravets.oppgjoersform === 'enhetspriser' && !kravets.justert;
   // Avslaget forutsetter kravets oppgjørsform, så den andre oppgjørsformen står foran (V31).
   const rekke: Hvis[] = avslag ? ['annen_oppgjoersform', 'ingen_justering', '34.1.3', '34.3.3'] : ['34.1.3', 'annen_oppgjoersform', '34.3.3'];
   const med = rekke.filter((h) => (h === 'annen_oppgjoersform' ? hvisKravets : h === 'ingen_justering' ? avslag : etterDenne(h).length));

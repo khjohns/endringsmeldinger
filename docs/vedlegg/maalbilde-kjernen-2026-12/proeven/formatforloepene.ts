@@ -1000,12 +1000,13 @@ export const FORLOEP: Tilfelle[] = [
     bhSvarer('b4', d(1, 4), fristsvar('s1', 'k1', post('Overtakelse', [forSentEtter('33.4', dgr(4))], dgr(14)), post('Delfrist', [navn === 'gjelder-ikke' ? gjelderIkke('33.4') : ikkeSkrevet('33.4')], dgr(5)))),
     teGodtar('b5', d(3, 4), 's1', omDagene(gir('Overtakelse', dgr(14), dgr(4), '33.4'), dager ? gir('Delfrist', dgr(5), dgr(5)) : gir('Delfrist', dgr(5), dgr(0), '33.4'))),
   ] })),
-  // Byggherren krever et tilbud, avslår justeringen og mener at varselet etter 34.3.3 kom for sent. Justeringen er ikke godkjent i noe ledd (OV-U115 punkt 5a).
-  { id: 'D-17', hendelser: [VARSLET,
+  // Byggherren krever et tilbud og mener at varselet etter 34.3.3 kom for sent. De avslår også justeringen, eller mener at det er regningsarbeid.
+  // Svaret sier likevel hva det sene varselet fører til (svar 81 A), og kravposten er ikke gjort opp når det godtas.
+  ...(['D-17', 'D-17-regning'] as const).map((id): Tilfelle => ({ id, hendelser: [VARSLET,
     teKrever('b3', d(20, 3), vederlagskrav('k1', [varsel('v1', '34.1.2', henv('b3', d(20, 3))), varsel('v7', '34.3.3', henv('b3', d(20, 3)), 'stein')], [justert('P1', 440, ['v7'])])),
-    bhSvarer('b4', d(1, 4), vederlagssvar('s1', 'k1', post('P1', [forSent('v7')], paaForm('enhetspriser'), { krever_tilbud: {} }))),
+    bhSvarer('b4', d(1, 4), vederlagssvar('s1', 'k1', id === 'D-17' ? post('P1', [forSent('v7')], paaForm('enhetspriser'), { krever_tilbud: {} }) : post('P1', [forSent('v7')], paaForm('regningsarbeid'), { hvis_kravets_oppgjoersform: justeres(), krever_tilbud: {} }))),
     teGodtar('b5', d(3, 4), 's1', betinget(omKronene(gir('P1', justeres(), { venter_paa: 'tilbud' }, 'v7')))),
-  ] },
+  ] })),
   // ── Forløpene som er lagt til med VS-U160, VS-U161 og VS-U163 til VS-U165 ──
   // Tegning 1 hindrer fasaden og taket (11 dager), og tegning 2 trappene (4). Byggherren mener at det ikke er varslet om tegning 2.
   { id: 'N68', hendelser: [VARSLET, VARSELET, FORHOLDET_GODKJENT,

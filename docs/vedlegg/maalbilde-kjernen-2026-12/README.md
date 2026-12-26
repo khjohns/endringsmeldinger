@@ -6,6 +6,7 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | --- | --- |
 | [kartleggingen.md](kartleggingen.md) | Hva som faller, endres, mangler og står, samlet etter tema, feilene i dagens kjerne som ikke kommer av vedtakene, og spørsmålene om reglene |
 | **[kortversjon.md](kortversjon.md)** | **Målbildet for oppdragsgiver, på to sider** |
+| **[ordene.md](ordene.md)** | **Ordene partene ser, til spørsmål 3 i kortversjonen, og navnene som bare lagres** |
 | [maalbildet.md](maalbildet.md) | Grunnlaget: roten, prøvene, ti forløp og hvordan delene henger sammen |
 | [byggemaaten.md](byggemaaten.md) | Måtene å bygge på, kriteriet for byggemåten i steg 1a, hva som er fasit, testbyggingen, og hver modul |
 | [byggestegene.md](byggestegene.md) og [stegene-radene.md](stegene-radene.md) | Stegene som utkast til issues, issuene som finnes, og radene hvert steg dekker |
@@ -23,11 +24,11 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 
 ```bash
 cd docs/vedlegg/maalbilde-kjernen-2026-12/proeven
-node forloepene.ts      # forløpene i målbildet, og dem som er lagt til etter 71 B, 72 B, 76 D og 78 C
+node forloepene.ts      # forløpene i målbildet, og dem som er lagt til etter 71 B, 72 B, 76 D, 78 C og 80 A
 node mot-kjernen.ts     # de lagrede KOE-sakene, dagens kjerne mot utfallsdelen
 node mot-modellen.ts <fil.jsonl eller fil.jsonl.gz>
-node formatkontroll.ts  # forløpene, tabellene og tallene i svaret, mot vedtakene på main, og én feil for hver regel
+node formatkontroll.ts  # forløpene, tabellene og tallene i svaret, mot vedtakene i #3519, og én feil for hver regel
 npx tsc -p .            # typene, formene som skal være umulige, og det som kan legges til senere
 ```
 
-Forløpene fra modellen står på `claude/modell-76-3498` (`d860bff`), i `docs/vedlegg/vernet-2026-12-25/modell/resultater/`: `forloepene.jsonl.gz` og `funnene.jsonl`.
+Forløpene fra modellen står på `claude/modell-76-3498` (`c7280bb4`), i `docs/vedlegg/vernet-2026-12-25/modell/resultater/`: `forloepene.jsonl.gz` og `funnene.jsonl`.

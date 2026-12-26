@@ -4,7 +4,7 @@
  */
 import {
   alle, er, foerst, SLAG, tallet,
-  type Brev, type BrevFraBh, type BrevFraTe, type Datert, type Grunn, type Handling, type Kravpost, type Ledd, type OmForholdet, type Oppgjoer, type Ordre,
+  type Brev, type BrevFraBh, type BrevFraTe, type Datert, type Grunn, type Handling, type Kravpost, type Ledd, type OmForholdet, type Ordre,
   type Paaberopelse, type Punkt, type Slag, type Standpunkt, type Sted, type Stillingen, type Tilfeller, type Varsel,
 } from './typer.ts';
 import { avsluttet, byttet, etter, etterOmForholdet, etterOrdren, fulltSamsvar, heltAvslag, medByttet, NY_SAK, staar, stengt } from './utfall.ts';
@@ -71,7 +71,6 @@ export const kravetViserTil = (s: Sak) => {
 };
 
 // ── Svaret ──
-const formenI = (o: Oppgjoer): Oppgjoer => (typeof o !== 'object' ? o : 'begrenset' in o ? o.begrenset : formenI(o.av));
 const harVarslene = (p: Kravpost, q: Punkt, vs: Varsel[]) => erUnike(vs) && vs.every((v) => v.punkt === q && inneholder(p.varsler, v));
 
 function postenKanSendes(slag: Slag, u: Utfylling, p: Kravpost, x: Utfylt, l: Ledd): boolean {
@@ -89,11 +88,11 @@ function postenKanSendes(slag: Slag, u: Utfylling, p: Kravpost, x: Utfylt, l: Le
     // OV-U115 punkt 24: Godtar byggherren ikke en fast sum, sier de hvilken oppgjørsform de mener gjelder.
     (!harBeloep || x.godkjenner !== 'formenAvslaatt') &&
     harVarslene(p, 'p34_3_3', x.mot34_3_3) && (!x.mot34_3_3.length || justert) &&
-    // OV-U115 punkt 23: Mener byggherren at en annen oppgjørsform gjelder, sier de også hva som gjelder for enhetsprisene når varselet etter 34.3.3 kom for sent. Med et krav om tilbud er det spørsmål 81.
-    (!x.mot34_3_3.length || x.berOmTilbud || x.hvisKravetsForm !== null || x.godkjenner === 'enhetspriser' || x.godkjenner === 'justerteEnhetspriser') &&
+    // OV-U115 punkt 23: Mener byggherren at en annen oppgjørsform gjelder, sier de også hva som gjelder for enhetsprisene når varselet etter 34.3.3 kom for sent.
+    (!x.mot34_3_3.length || x.hvisKravetsForm !== null || x.godkjenner === 'enhetspriser' || x.godkjenner === 'justerteEnhetspriser') &&
     (x.hvisKravetsForm === null || (justert && x.godkjenner !== 'justerteEnhetspriser' && x.hvisKravetsForm !== 'regning')) &&
-    // OV-U115 punkt 5a: Krever byggherren et tilbud, godkjenner de ikke kravets oppgjørsform i noe ledd.
-    (!x.berOmTilbud || (!harBeloep && !alle(l).some((o) => formenI(o) === p.oppgjoer)))
+    // OV-U115 punkt 5a: Krever byggherren et tilbud, godkjenner de ikke kravets oppgjørsform. Det gjelder ikke det de sier for det tilfellet at den likevel gjelder (svar 81 A).
+    (!x.berOmTilbud || (!harBeloep && x.godkjenner !== p.oppgjoer))
   );
 }
 

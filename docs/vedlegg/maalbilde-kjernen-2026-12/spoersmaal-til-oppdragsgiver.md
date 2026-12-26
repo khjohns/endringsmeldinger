@@ -8,7 +8,7 @@
 
 *Eksempel:* Totalentreprenøren påberoper en endring 3. oktober på grunn av et offentlig påbud, og krever 14 dager. Byggherren avslår forholdet 12. oktober og mener at det er force majeure.
 
-- **A (anbefalt):** Ja. Totalentreprenøren kan påberope force majeure som et eget forhold, også etter punkt 33.3 annet og fjerde ledd. Byggherren godkjenner eller avslår forholdet samlet, og skriver i begrunnelsen hvilket vilkår de mener ikke er oppfylt. Løsningen avgjør ikke om vilkårene er oppfylt. *I eksempelet starter totalentreprenøren en ny sak om force majeure og krever de 14 dagene der. Opphever utsettelsen i #367.*
+- **A (anbefalt):** Ja. Totalentreprenøren kan påberope force majeure som et eget forhold. Det gjelder når de selv er hindret, når kontraktsmedhjelperne deres er det (punkt 33.3 annet ledd), og når byggherren er det (fjerde ledd). Byggherren godkjenner eller avslår forholdet samlet, og skriver i begrunnelsen hvilket vilkår de mener ikke er oppfylt. Løsningen avgjør ikke om vilkårene er oppfylt. *I eksempelet starter totalentreprenøren en ny sak om force majeure og krever de 14 dagene der. Opphever utsettelsen i #367.*
 - **B, som i dag:** Nei, ikke ennå. Totalentreprenøren sender kravet utenfor løsningen. *I eksempelet kan de ikke ta det opp i en ny sak i løsningen.*
 
 **Hvorfor A:** Reglene er i hovedsak avgjort, og et offentlig påbud eller en streik kan komme i den første saken. **Mot A:** Etter fjerde ledd bygger fristen på at den andre parten er hindret, og byggherrens eget krav kan ikke sendes i løsningen. Brevet og skjemaet må også lages.
