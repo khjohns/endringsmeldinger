@@ -82,6 +82,7 @@ ren dokumentendring (`vedtaksregister.py --sjekk` avviser endret vedtakstekst).
 
 - [design: lagringsformatet for hendelsene TS skriver (B-10)](design-hendelsesformat-2026-10-09.md)
 - [forslag: målmodell](forslag-maalmodell-2026-10-09.md) · [kontrollskript](vedlegg/maalmodell-2026-10-09/kontroll.ts)
+- [målbildet for kjernen og byggestegene](vedlegg/maalbilde-kjernen-2026-12/README.md) · [modellen i Lean](vedlegg/vernet-2026-12-25/modell/README.md)
 - [vurdering: vedtakene mot NS 8407 og avtaleloven](historikk/vurdering-vedtak-mot-avtaleloven-2026-10-15.md)
 - [vurdering: vedtakene 25.10](historikk/vurdering-vedtakene-2026-10-25.md)
 - [vurdering: målbildet, arkitekturen og overgangen til TS](historikk/vurdering-maalbilde-og-ts-overgang-2026-10-20.md)

@@ -71,6 +71,8 @@ export default ts.config(
       '.claude/worktrees/',
       '**/venv/',
       '**/.venv/',
+      // Prøvekode i dokumentasjonen, som ikke endres (#3498).
+      'docs/vedlegg/maalbilde-kjernen-2026-12/proeven/',
     ],
   }
 );
