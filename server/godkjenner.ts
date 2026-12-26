@@ -15,7 +15,13 @@ import { BREVFELTENE, type ForhaandsvistBrev } from '../kjerne/kommandoer/komman
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
-import type { Journalrad, Vedlegg } from '../kjerne/typer.ts';
+import type { Journalrad, Spor, Vedlegg } from '../kjerne/typer.ts';
+import { UgyldigBeloep } from '../kjerne/regler/beloep.ts';
+import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
+import { varsleneI } from '../kjerne/utledning/bortfallet.ts';
+import type { Utledning } from '../kjerne/utledning/typer.ts';
+import type { Kjerne } from '../kjerne/versjon.ts';
+import { sammeTekst } from '../src/lib/kontroll/brevtilgodkjenning.ts';
 import { lesJournal } from './lager.ts';
 import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjon.ts';
 import { Tilbakerulling, transaksjon, UsikkertUtfall, UUID, type Foresp } from './datalag.ts';
@@ -23,6 +29,7 @@ import {
   fullmaktsverdi,
   lesFristgrunnlaget,
   lesFristgrunnlagene,
+  type Fristgrunnlaget,
   type Fullmaktsverdi,
 } from './fullmakt.ts';
 import {
@@ -51,7 +58,6 @@ import {
   kommandosum,
   medSkrivegrunnlag,
   skrivHendelse,
-  Versjonskonflikt,
   type Skrivegrunnlag,
 } from './kommandoer.ts';
 import {
@@ -163,6 +169,9 @@ function delKommandoen(kommando: Record<string, unknown>) {
   };
 }
 
+/** Svarene i en kommando kjernen har godtatt, så de har formen (`Kommando`). */
+const svarene = (kommando: Record<string, unknown>) => [kommando.svar].flat() as Svarutkast[];
+
 /** Verdien fullmakten regnes av, lest i samme transaksjon som saken (GFK-U29). */
 async function verdien(
   foresp: Foresp,
@@ -172,32 +181,77 @@ async function verdien(
   { kjerne }: Avh
 ): Promise<Fullmaktsverdi> {
   const { frister } = await lesFristgrunnlaget(foresp, sakId, kjerne);
-  // Kjernen har godtatt kommandoen, så svarene har formen (`Kommando`).
-  const svar = [kommando.svar].flat() as Svarutkast[];
-  return fullmaktsverdi(svar, utledJournal(journal, kjerne), frister, kjerne.regler);
+  return fullmaktsverdi(svarene(kommando), utledJournal(journal, kjerne), frister, kjerne.regler);
+}
+
+/** Kravet, påberopelsen eller varselet svaret gjelder, står ikke lenger i saken som da det ble lagt fram. */
+interface Kravendring {
+  spor: Spor;
+  hva: 'endret' | 'trukket' | 'falt_bort';
+}
+
+/** GFK-U7: det første svaret som gjelder noe som er endret, eller `null`. Et krav i et annet spor teller ikke. */
+function kravendringen(kommando: Record<string, unknown>, u: Utledning): Kravendring | null {
+  for (const { spor, gjelder } of svarene(kommando)) {
+    const bortfall = u.bortfall[gjelder];
+    if (bortfall) return { spor, hva: bortfall.art === 'trekk' ? 'trukket' : 'falt_bort' };
+    const sporet = u.spor[spor];
+    if (sporet.gjeldendeKrav?.id === gjelder) continue;
+    const erKrav = [...sporet.krav, ...sporet.kravUtenforRekken].some((k) => k.id === gjelder);
+    if (erKrav || !varsleneI(sporet).some((v) => v.id === gjelder)) return { spor, hva: 'endret' };
+  }
+  return null;
+}
+
+/** Svaret mot saken slik den er nå. `verdi` er `null` når løsningen ikke kan regne den. */
+interface Naa {
+  verdi: Fullmaktsverdi | null;
+  kravendring: Kravendring | null;
+}
+
+/** Saken kan ha kommet lenger enn da kjernen godtok svaret, så utregningen kan avvise det. */
+function svaretNaa(
+  kommando: Record<string, unknown>,
+  u: Utledning,
+  frister: Fristgrunnlaget['frister'],
+  { regler }: Kjerne
+): Naa {
+  if (!u.forstaatt) return { verdi: null, kravendring: null };
+  const kravendring = kravendringen(kommando, u);
+  if (kravendring) return { verdi: null, kravendring };
+  try {
+    return { verdi: fullmaktsverdi(svarene(kommando), u, frister, regler), kravendring: null };
+  } catch (feil) {
+    if (feil instanceof UgyldigVurdering || feil instanceof UgyldigBeloep)
+      return { verdi: null, kravendring: null };
+    throw feil;
+  }
 }
 
 /** `verdi` er den fra da svaret ble lagt fram, og `verdiNaa` den godkjenneren må ha fullmakt til. */
-type MedVerdienNaa<T extends LagretPakke = LagretPakke> = T & { verdiNaa: Fullmaktsverdi };
+type MedVerdienNaa<T extends LagretPakke = LagretPakke> = T & {
+  verdiNaa: Fullmaktsverdi;
+  kravendring: Kravendring | null;
+};
 
 /**
- * De åpne pakkene med verdien slik den er nå (GFK-U43). Sakene i prosjektet leses én gang. Er saken
- * endret siden svaret ble lagt fram, sendes det ikke, og verdien er den fra da.
+ * De åpne pakkene med verdien slik den er nå, også når saken selv er endret (GFK-U43). Sakene i
+ * prosjektet leses én gang. Kan svaret ikke sendes, er verdien den fra da det ble lagt fram.
  */
 async function medVerdienNaa<T extends LagretPakke>(
   foresp: Foresp,
   pakker: T[],
   { kjerne }: Avh
 ): Promise<MedVerdienNaa<T>[]> {
-  if (pakker.every((p) => p.handling)) return pakker.map((p) => ({ ...p, verdiNaa: p.verdi }));
+  const somLagtFram = (p: T) => ({ ...p, verdiNaa: p.verdi, kravendring: null });
+  if (pakker.every((p) => p.handling)) return pakker.map(somLagtFram);
   const { sakene, fristgrunnlagetFor } = await lesFristgrunnlagene(foresp, kjerne);
   return pakker.map((p) => {
     const sak = sakene.get(p.sakId);
-    if (p.handling || !sak?.u.forstaatt || sak.journal.at(-1)?.versjon !== p.saksversjon)
-      return { ...p, verdiNaa: p.verdi };
-    const svar = [p.brev.kommando.svar].flat() as Svarutkast[];
+    if (p.handling || !sak) return somLagtFram(p);
     const { frister } = fristgrunnlagetFor(p.sakId);
-    return { ...p, verdiNaa: fullmaktsverdi(svar, sak.u, frister, kjerne.regler) };
+    const { verdi, kravendring } = svaretNaa(p.brev.kommando, sak.u, frister, kjerne);
+    return { ...p, verdiNaa: verdi ?? p.verdi, kravendring };
   });
 }
 
@@ -355,12 +409,7 @@ const handlingssvar = (h: LagretHandling, navn: ReadonlyMap<string, string>) => 
   event_id: h.eventId,
 });
 
-const pakkesvar = (
-  p: MedVerdienNaa,
-  navn: ReadonlyMap<string, string>,
-  versjon: number,
-  { aktor }: BhKontekst
-) => ({
+const pakkesvar = (p: MedVerdienNaa, navn: ReadonlyMap<string, string>, { aktor }: BhKontekst) => ({
   pakke_id: p.pakkeId,
   sak_id: p.sakId,
   brevtittel: p.brev.vist.brevtittel ?? null,
@@ -371,37 +420,26 @@ const pakkesvar = (
   verdi: p.verdiNaa,
   beloep_lagt_fram: p.verdi.beloep,
   kommando: p.brev.kommando,
+  /** Brevet som ble lagt fram, mens det venter (GFK-U48). */
+  brev: p.handling ? null : p.brev.vist,
   handling: p.handling && handlingssvar(p.handling, navn),
   venter_paa_deg: p.handling === null && p.godkjennerId === aktor.toLowerCase(),
   kan_trekkes: p.handling === null,
-  // Svaret sendes ikke når saken er endret etter at det ble lagt fram (GFK-U7).
-  saken_er_endret: p.handling === null && p.saksversjon !== versjon,
+  kravendring: p.kravendring,
 });
-
-/** Versjonen av saken aktøren i konteksten leser. */
-async function saksversjonen(foresp: Foresp, sakId: string): Promise<number> {
-  const r = await foresp().input('sak_id', sakId).query<{
-    versjon: number;
-  }>('SELECT ISNULL(MAX(versjon), 0) AS versjon FROM koe.hendelse WHERE sak_id = @sak_id;');
-  return r.recordset[0].versjon;
-}
 
 async function visPakkene({ sakId }: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
   return transaksjon<Svar>(avh.datalag, kontekst, async (foresp) => {
     const pakker = await medVerdienNaa(foresp, await lesPakkene(foresp, sakId), avh);
     if (!pakker.length) return [200, { success: true, godkjenninger: [] }];
     const navn = await lesNavnene(foresp, sakId);
-    const versjon = await saksversjonen(foresp, sakId);
-    return [
-      200,
-      { success: true, godkjenninger: pakker.map((p) => pakkesvar(p, navn, versjon, kontekst)) },
-    ];
+    return [200, { success: true, godkjenninger: pakker.map((p) => pakkesvar(p, navn, kontekst)) }];
   });
 }
 
 /**
- * Svaret slik alle på byggherrens side ser det, med kommandoen klienten lager brevet av og verdien
- * slik den er nå (GFK-U48).
+ * Svaret slik alle på byggherrens side ser det: brevet som ble lagt fram, kommandoen klienten lager
+ * brevet som sendes av, og verdien slik den er nå (GFK-U48).
  */
 async function visPakken(
   { sakId, ressurs }: Forespoersel,
@@ -414,12 +452,8 @@ async function visPakken(
     const p = await lesPakke(foresp, sakId, pakkeId);
     if (!p) return ingenPakke();
     const navn = await lesNavnene(foresp, sakId);
-    const versjon = await saksversjonen(foresp, sakId);
-    const verdiNaa =
-      p.handling === null && p.saksversjon === versjon
-        ? await verdien(foresp, sakId, await lesJournal(foresp, sakId, false), p.brev.kommando, avh)
-        : p.verdi;
-    const svar = pakkesvar({ ...p, verdiNaa }, navn, versjon, kontekst);
+    const [medVerdien] = await medVerdienNaa(foresp, [p], avh);
+    const svar = pakkesvar(medVerdien!, navn, kontekst);
     return [
       200,
       {
@@ -543,7 +577,7 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         );
         if (utfall.skriv && !maaGodkjennes(utfall.rad)) throw new Error('Pakken har ikke et svar.');
         // Teksten saksbehandleren la fram, er den som sendes (D-5 i BF-56).
-        if (utfall.skriv && !sammeTekst(pakke.brev.vist, brev)) throw new Stoppet(brevetEndret());
+        if (utfall.skriv && !sammeTekst(pakke.brev.vist, brev)) throw new Stoppet(BREVET_ER_ENDRET);
         return utfall;
       },
       {
@@ -551,9 +585,12 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         godkjenning: {
           pakkeId,
           foer: async (foresp) => {
-            const journal = await lesJournal(foresp, sakId, false);
-            const verdi = await verdien(foresp, sakId, journal, pakke.brev.kommando, avh);
-            if (!dekker(fullmakt, verdi)) throw new Stoppet(fullmaktenEndret());
+            const u = utledJournal(await lesJournal(foresp, sakId, false), avh.kjerne);
+            const { frister } = await lesFristgrunnlaget(foresp, sakId, avh.kjerne);
+            const naa = svaretNaa(pakke.brev.kommando, u, frister, avh.kjerne);
+            if (naa.kravendring) throw new Stoppet(KRAVET_ER_ENDRET);
+            if (!naa.verdi) throw new Stoppet(UKJENT_FULLMAKT);
+            if (!dekker(fullmakt, naa.verdi)) throw new Stoppet(FULLMAKTEN_ER_ENDRET);
           },
           etter: (foresp, { event_id: eventId }) =>
             registrerHandling(foresp, pakkeId, {
@@ -570,41 +607,33 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
     const { event_id, versjon } = foerste.rad;
     return lagret([201, { ...sendt(event_id, fullmakt), versjon }], utfallUsikkert);
   } catch (feil) {
-    if (feil instanceof Stoppet) return feil.svar;
-    if (
-      feil instanceof Versjonskonflikt ||
-      feil instanceof PakkeAvsluttet ||
-      feil instanceof PakkeNektet
-    ) {
+    if (feil instanceof Stoppet || feil instanceof PakkeAvsluttet || feil instanceof PakkeNektet) {
       const imens = await lukketImens();
       if (imens) return imens;
     }
-    if (feil instanceof Versjonskonflikt)
-      return feilsvar(
-        409,
-        'SAKEN_ER_ENDRET',
-        'Svaret ble ikke sendt. Saken er endret etter at det ble lagt fram.'
-      );
+    if (feil instanceof Stoppet) return feil.svar;
     return godkjenningsavvisning(feil);
   }
 }
 
-const fullmaktenEndret = () =>
-  feilsvar(
-    409,
-    'FULLMAKTEN_ER_ENDRET',
-    'Svaret ble ikke sendt. Fullmakten som kreves, er en annen enn den du bekreftet.'
-  );
-const brevetEndret = () =>
-  feilsvar(
-    409,
-    'BREVET_ER_ENDRET',
-    'Svaret ble ikke sendt. Teksten er en annen enn den saksbehandleren la fram.'
-  );
-
-const sammeTekst = (lagtFram: Partial<ForhaandsvistBrev>, sett: Record<string, unknown>) =>
-  lagtFram.brevtittel === sett.brevtittel &&
-  JSON.stringify(lagtFram.brevtekst) === JSON.stringify(sett.brevtekst);
+const stoppet = (kode: string, grunn: string) =>
+  feilsvar(409, kode, `Svaret ble ikke sendt. ${grunn}`);
+const KRAVET_ER_ENDRET = stoppet(
+  'KRAVET_ER_ENDRET',
+  'Det svaret gjelder, er endret eller trukket etter at svaret ble lagt fram.'
+);
+const UKJENT_FULLMAKT = stoppet(
+  'UKJENT_FULLMAKT',
+  'Saken er endret, og løsningen kan ikke lenger regne ut fullmakten som kreves.'
+);
+const FULLMAKTEN_ER_ENDRET = stoppet(
+  'FULLMAKTEN_ER_ENDRET',
+  'Fullmakten som kreves, er en annen enn den du bekreftet.'
+);
+const BREVET_ER_ENDRET = stoppet(
+  'BREVET_ER_ENDRET',
+  'Teksten er en annen enn den saksbehandleren la fram.'
+);
 
 /** En handling som ikke sender noe. Et nytt likt forsøk finner handlingen fra det forrige (#3389). */
 async function handle(
