@@ -20,6 +20,7 @@ import {
   erVederlagsvarselhjemmel,
   etterBeregningsregel,
   KRAVPOSTVARSLER,
+  MENER_OM_VARSELET,
   type Dokument,
   type Beregningsregel,
   type Krav,
@@ -199,6 +200,12 @@ export function vederlagsinnhold(lagret: boolean): {
   };
 }
 
+/** FM-59: Byggherrens merknad etter punkt 34.4 i et fullt svar, også når den er tom. */
+export const MERKNAD_I_VEDERLAGET = objekt(
+  { ...artfelt('merknad'), gjelder: ID, mener: { enum: [...MENER_OM_VARSELET, null] } },
+  ['id', 'art', 'gjelder', 'mener']
+);
+
 /**
  * Skjemaene for standpunktene bare vederlaget har. Rettidigheten er felles og står i
  * `STANDPUNKT` i `format/format.ts`.
@@ -211,6 +218,7 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
       ...artfelt('beloep'),
       beloep: { type: 'number', minimum: 0 },
       blir_null: { const: true },
+      staar_igjen: { type: 'string', minLength: 1 },
       hvis_for_sent: { anyOf: [{ type: 'number', minimum: 0 }, { const: 'gjelder_ikke' }] },
       gjelder: ID,
     },
@@ -223,12 +231,20 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
     {
       ...artfelt('oppgjoersform'),
       gjelder: ID,
-      hjemmel: { enum: ['34.2.2', '34.3', '34.4'] },
-      aksepterer: { type: 'boolean' },
-      oensket_oppgjoersform: { enum: [...METODER] },
+      kravets_form: { enum: ['tilbud', 'enhetspriser', 'justerte_enhetspriser', 'regningsarbeid'] },
+      godkjenner: {
+        enum: [
+          'tilbud',
+          'enhetspriser',
+          'justerte_enhetspriser',
+          'regningsarbeid',
+          'oppgjoersform_avslaatt',
+        ],
+      },
+      hvis_kravets_oppgjoersform: { enum: ['enhetspriser', 'justerte_enhetspriser'] },
       krever_tilbud: { const: true },
     },
-    ['id', 'art', 'gjelder', 'hjemmel', 'aksepterer']
+    ['id', 'art', 'gjelder', 'kravets_form', 'godkjenner']
   ),
   // § 34.3.2, KA-U68: standpunktet til justeringen av enhetsprisene for kravposten `gjelder`.
   justering: objekt(
@@ -433,7 +449,10 @@ export function vederlagskravetErAvslaatt(
   posten: string
 ): boolean {
   if (!('poster' in svar.utregning)) return false;
-  if (beloepeneILagene(svar.utregning).get(posten)?.[0] !== 0) return false;
+  const foerste = utregningIVederlaget(svar.utregning).poster.find((p) => p.gjelder === posten)
+    ?.lag[0];
+  if (foerste?.oppgjoer?.form === 'tapt' || foerste?.oppgjoer?.form === 'avslaatt') return true;
+  if (foerste?.beloep !== 0) return false;
   const forSent = svar.standpunkter.some(
     (s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3' && s.gjelder === posten && !s.iTide
   );
@@ -482,33 +501,57 @@ function standpunktIVederlaget(
   const vederlag = utregningIVederlaget(utregning);
   switch (art) {
     case 'oppgjoersform': {
-      const hjemmel = e.hjemmel as '34.2.2' | '34.3' | '34.4';
+      const kravetsForm = e.kravets_form as Extract<
+        Standpunkt,
+        { art: 'oppgjoersform' }
+      >['kravetsForm'];
+      const hjemmel =
+        OPPGJOERSHJEMMEL[kravetsForm === 'justerte_enhetspriser' ? 'enhetspriser' : kravetsForm];
       const kreverTilbud = e.krever_tilbud === true;
-      // Arbeidsvalget i #479: oppgjørsformen byggherren mener, står bare uten aksept. KA-U71 og
-      // svar 3 A 10.11: med kravet om tilbud kan den mangle, og kravet gjelder bare en
-      // beregningsregel og bare uten aksept.
+      const godkjenner = e.godkjenner as Extract<
+        Standpunkt,
+        { art: 'oppgjoersform' }
+      >['godkjenner'];
+      const hvisKravetsForm = e.hvis_kravets_oppgjoersform as
+        | 'enhetspriser'
+        | 'justerte_enhetspriser'
+        | undefined;
+      const aksepterer =
+        hvisKravetsForm === undefined &&
+        (godkjenner === kravetsForm ||
+          (kravetsForm === 'justerte_enhetspriser' && godkjenner === 'enhetspriser'));
       if (
-        (e.aksepterer && 'oensket_oppgjoersform' in e) ||
-        (!e.aksepterer && !kreverTilbud && !('oensket_oppgjoersform' in e))
+        hvisKravetsForm !== undefined &&
+        (kravetsForm !== 'justerte_enhetspriser' || godkjenner === 'justerte_enhetspriser')
       )
+        throw new Uforstaatt(`${sti}: svaret for kravets oppgjørsform stemmer ikke med kravet`);
+      if (kreverTilbud && (aksepterer || hjemmel === '34.2.2'))
         throw new Uforstaatt(
-          `${sti}: oppgjørsformen i standpunktet til oppgjørsformen stemmer ikke med aksepten`
+          `${sti}: kravet om tilbud står bare for en beregningsregel byggherren ikke godtar`
         );
-      if (kreverTilbud && (e.aksepterer || hjemmel === '34.2.2'))
-        throw new Uforstaatt(
-          `${sti}: kravet om tilbud står bare for en beregningsregel byggherren ikke godtar (KA-U69, KA-U71)`
-        );
-      // OV-U115 punkt 1 og 5: byggherren mener ikke den beregningsregelen TE krever.
-      if (OPPGJOERSFORM_I_HJEMMELEN[hjemmel] === e.oensket_oppgjoersform)
-        throw new Uforstaatt(`${sti}: byggherren mener den oppgjørsformen TE krever`);
+      if (!aksepterer && godkjenner === 'tilbud')
+        throw new Uforstaatt(`${sti}: svaret godkjenner et beløp for en kravpost uten fast sum`);
+      if (!aksepterer && hjemmel === '34.2.2' && godkjenner === 'oppgjoersform_avslaatt')
+        throw new Uforstaatt(`${sti}: svaret sier ikke hvilken oppgjørsform byggherren mener`);
       return {
         id,
         art,
         gjelder: e.gjelder as string,
         hjemmel,
-        aksepterer: e.aksepterer as boolean,
-        ...('oensket_oppgjoersform' in e
-          ? { oensket: e.oensket_oppgjoersform as 'enhetspriser' }
+        kravetsForm,
+        godkjenner,
+        aksepterer,
+        ...(!aksepterer && godkjenner !== 'oppgjoersform_avslaatt' && godkjenner !== 'tilbud'
+          ? {
+              oensket:
+                godkjenner === 'justerte_enhetspriser' ? ('enhetspriser' as const) : godkjenner,
+            }
+          : {}),
+        ...(!aksepterer && godkjenner === 'justerte_enhetspriser'
+          ? { oensketJustert: true as const }
+          : {}),
+        ...(hvisKravetsForm
+          ? { hvisKravetsForm: true as const, hvisKravetsOppgjoersform: hvisKravetsForm }
           : {}),
         ...(kreverTilbud ? { kreverTilbud: true as const } : {}),
       };
@@ -531,6 +574,7 @@ function standpunktIVederlaget(
         ...('hvis_for_sent' in e
           ? { hvisForSent: e.hvis_for_sent as number | 'gjelder_ikke' }
           : {}),
+        ...(typeof e.staar_igjen === 'string' ? { staarIgjen: e.staar_igjen } : {}),
         gjelder: e.gjelder as string,
       };
     default:
@@ -673,13 +717,6 @@ function kontrollerSvaretPaaKravet(ut: Standpunkt[], sti: string): void {
   }
 }
 
-/** OV-U115 punkt 5: oppgjørsformen TE krever etter en beregningsregel, i hjemmelen. */
-const OPPGJOERSFORM_I_HJEMMELEN = {
-  '34.2.2': null,
-  '34.3': 'enhetspriser',
-  '34.4': 'regningsarbeid',
-} as const;
-
 /**
  * Kravpostene uten fast beløp i svaret: tilbudet er ikke akseptert
  * (KA-U72), eller posten følger en beregningsregel (OV-U115 punkt 5, OV-U106).
@@ -714,7 +751,8 @@ export function erInnsigelseIVederlaget(s: Standpunkt): boolean {
 export type InnsigelseIVederlaget =
   | { innsigelse: '34.1.2' }
   | { innsigelse: '34.1.3' | '34.3.3'; gjelder: string }
-  | { oppgjoersform: string };
+  | { oppgjoersform: string }
+  | { justering: string };
 
 /**
  * Det standpunktet `s` i et tidligere lag kan ramme et senere lag i vederlaget med (OV-U32), etter
@@ -725,6 +763,7 @@ export type InnsigelseIVederlaget =
 export function innsigelsenIVederlaget(s: Standpunkt): InnsigelseIVederlaget | null {
   if (!erInnsigelseIVederlaget(s)) return null;
   if (s.art === 'oppgjoersform') return { oppgjoersform: s.gjelder };
+  if (s.art === 'justering') return { justering: s.gjelder };
   if (s.art !== 'rettidighet') return null;
   if (s.hjemmel === '34.1.2') return { innsigelse: s.hjemmel };
   if (s.hjemmel === '34.1.3' || s.hjemmel === '34.3.3')
@@ -736,6 +775,7 @@ export function innsigelsenIVederlaget(s: Standpunkt): InnsigelseIVederlaget | n
  * Om innsigelsen `i` rammer standpunktene til kravposten `post` (OV-U22, VS-U5, OV-U117). */
 export function rammerKravposten(i: InnsigelseIVederlaget, post: string): boolean {
   if ('oppgjoersform' in i) return i.oppgjoersform === post;
+  if ('justering' in i) return i.justering === post;
   return i.innsigelse === '34.1.2' || i.gjelder === post;
 }
 

@@ -41,7 +41,7 @@ import {
   standpunkterINyttSvar,
 } from '../spor/forhold/format.ts';
 import { LESING_I_FRISTEN } from '../spor/frist/format.ts';
-import { LESING_I_VEDERLAGET } from '../spor/vederlag/format.ts';
+import { LESING_I_VEDERLAGET, MERKNAD_I_VEDERLAGET } from '../spor/vederlag/format.ts';
 import {
   avvikIMerkingen,
   avvikITittelen,
@@ -181,8 +181,26 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
   const utregning = (svar.utregning ?? {}) as Data;
   const lesing = SVARLESING[spor];
   let neste = 0;
+  const fulltVederlagssvar =
+    spor === 'vederlag' && liste.some((v) => erObjekt(v) && v.art === 'oppgjoersform');
   const ut = liste.map((v, i): Standpunkt => {
-    const e = element(v, STANDPUNKT, 'art', `${sti}.standpunkter[${i}]`);
+    const stedet = `${sti}.standpunkter[${i}]`;
+    if (erObjekt(v) && v.art === 'merknad') {
+      if (!fulltVederlagssvar)
+        throw new Uforstaatt(`${stedet}: merknaden gjelder bare et fullt vederlagssvar`);
+      kontroller(v, MERKNAD_I_VEDERLAGET, stedet);
+      return {
+        id: v.id as string,
+        art: 'rettidighet',
+        hjemmel: '34.4',
+        gjelder: v.gjelder as string,
+        iTide: v.mener === null,
+        ...(v.mener === null ? {} : { mener: v.mener as MenerOmVarselet }),
+      };
+    }
+    const e = element(v, STANDPUNKT, 'art', stedet);
+    if (fulltVederlagssvar && e.art === 'rettidighet' && e.hjemmel === '34.4')
+      throw new Uforstaatt(`${stedet}: vurderingen etter punkt 34.4 skal stå som merknad`);
     const art = e.art as Standpunktsart;
     const plass = lesing.gjentas
       ? tillatt.findIndex((t) => t.art === art)

@@ -64,6 +64,7 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   } satisfies Record<Beregningsregelen, string>,
   /** LV-U97 punkt 5: posten har ikke noe standpunkt i laget, fordi en innsigelse rammer den. */
   ikkeILagetICellen: '–',
+  justerteEnhetspriser: 'Justerte enhetspriser',
   /** KA-U69: byggherren krever et spesifisert tilbud for posten. */
   tilbudKrevesICellen: 'Tilbud kreves',
 };
@@ -279,6 +280,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
       ` ${OMFATTER_IKKE.regelen}`,
     ],
   } satisfies Record<Beregningsregelen, [string, string]>,
+  hvisJusteringen: 'enhetsprisene likevel skal justeres',
+  menerJusterte: (post: string) => ` Byggherren mener at enhetsprisene skal justeres for ${post}.`,
   godtarIkkeRegelen: (
     regelen: Beregningsregelen,
     post: string,

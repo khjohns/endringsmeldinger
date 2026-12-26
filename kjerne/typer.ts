@@ -212,6 +212,7 @@ export type Standpunkt =
       resultat: Vederlagsresultat;
       godkjent?: number;
       hvisForSent?: number | 'gjelder_ikke';
+      staarIgjen?: string;
       /** Byggherren mener at posten skal bli 0 kr, og avslår ikke kravet (EO-U73 ledd 2). */
       blirNull?: true;
       gjelder: string;
@@ -230,8 +231,13 @@ export type Standpunkt =
       art: 'oppgjoersform';
       gjelder: string;
       hjemmel: '34.2.2' | '34.3' | '34.4';
+      kravetsForm: Oppgjoersform | 'justerte_enhetspriser';
+      godkjenner: Oppgjoersform | 'justerte_enhetspriser' | 'oppgjoersform_avslaatt';
+      hvisKravetsOppgjoersform?: 'enhetspriser' | 'justerte_enhetspriser';
       aksepterer: boolean;
       oensket?: 'enhetspriser' | 'regningsarbeid';
+      oensketJustert?: true;
+      hvisKravetsForm?: true;
       kreverTilbud?: true;
     }
   /**
@@ -633,10 +639,21 @@ export interface Svar {
   uoversatt?: true;
 }
 
+/** Oppgjøret i et ledd uten fast sum (VS-U158, VS-U160, VS-U164). */
+export type Formutfall =
+  | {
+      form: 'enhetspriser' | 'regningsarbeid';
+      justert?: true;
+      begrenset_av?: ('34.1.3' | '34.3.3')[];
+      staar_igjen?: string;
+    }
+  | { form: 'avslaatt' | 'tapt' | 'ikke_sagt'; staar_igjen?: string };
+
 /** Ett lag i raden for en post i utregningen. Uten `beloep` når tilbudet ikke er akseptert (KA-U72). */
 export interface Utregningslag {
   lag: number;
   beloep?: number;
+  oppgjoer?: Formutfall;
 }
 
 /**

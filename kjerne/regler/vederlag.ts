@@ -22,6 +22,8 @@ import {
   MENER_OM_VARSELET,
   type MenerOmVarselet,
   type Oppgjoersform,
+  type Formutfall,
+  type Kravpostvarsel,
   type Vederlagsvarselhjemmel,
 } from '../typer.ts';
 import type { Regelsett } from './regelsett.ts';
@@ -49,7 +51,16 @@ export interface Kravpostsvar extends Postbeloep {
    * punkt 5). `varselForSent` er innsigelsen etter § 34.3.3 første ledd (VS-U4, VS-U56), og
    * `justering` standpunktet etter § 34.3.2, `null` uten standpunkt (KA-U68).
    */
-  beregningsregel?: { varselForSent: boolean; justering: boolean | null };
+  beregningsregel?: {
+    varselForSent: boolean;
+    justering: boolean | null;
+    form: 'enhetspriser' | 'regningsarbeid';
+    justert: boolean;
+  };
+  oensket_oppgjoersform?: 'enhetspriser' | 'regningsarbeid';
+  oensket_justert?: boolean;
+  hvis_kravets_form?: boolean;
+  staar_igjen?: string;
   /** Kravposten er krevd etter § 34.1.3 annet ledd (OV-U152). */
   saerskilt?: 'produktivitet';
   /** Standpunktet til varselet etter § 34.1.3, og beløpet etter begrensningen (VS-U5, OV-U22). */
@@ -88,6 +99,7 @@ export const postnoekkel = (p: Postsvar): string => ('gjelder' in p ? p.gjelder 
 export interface Postlag {
   lag: number;
   beloep: Oere | null;
+  oppgjoer?: Formutfall;
 }
 
 /** Det byggherren godkjenner for én post, i øre. */
@@ -279,24 +291,68 @@ export function lagIKravposten(k: Kravpostinnsigelser, foerste: number): LagIKra
   return { regelen, varselet, justeringen, beloepet: justeringen ?? lag - 1 };
 }
 
+/** Vilkårene for formleddene (VS-U146 punkt 15, VS-U158, VS-U160). */
+export function formrekkefolgen(annen: boolean, avslag: boolean, v6: boolean, v7: boolean) {
+  const rekke = avslag
+    ? (['annen', 'avslag', 'V6', 'V7'] as const)
+    : (['V6', 'annen', 'V7'] as const);
+  return rekke.filter((h) =>
+    h === 'annen' ? annen : h === 'avslag' ? avslag : h === 'V6' ? v6 : v7
+  );
+}
+
+/** Ledd med oppgjørsform, i rekkefølgen i VS-U146 punkt 15, VS-U158 og VS-U160. */
+function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
+  const r = post.beregningsregel;
+  const annen = post.aksepterer === false;
+  const alternativ: Formutfall = post.oensket_oppgjoersform
+    ? { form: post.oensket_oppgjoersform, ...(post.oensket_justert ? { justert: true } : {}) }
+    : { form: 'avslaatt' };
+  const kravets: Formutfall = r
+    ? { form: r.form, ...(r.justering === true ? { justert: true } : {}) }
+    : alternativ;
+  const subsidiaert = annen && post.hvis_kravets_form === true;
+  const v6 = begrensningPaaberopt(post);
+  const v7 = r?.varselForSent === true && (r.justert || post.oensket_justert === true);
+  const avslag = r?.justert && r.justering === false && (!annen || subsidiaert) && (v6 || v7);
+  const ledd = formrekkefolgen(subsidiaert, Boolean(avslag), v6, v7);
+  const gir = (vilkaar: string[]): Formutfall => {
+    const form =
+      annen && (!subsidiaert || vilkaar.includes('annen'))
+        ? alternativ
+        : avslag && !vilkaar.includes('avslag')
+          ? { form: 'enhetspriser' as const, justert: true as const }
+          : kravets;
+    if (form.form !== 'enhetspriser' && form.form !== 'regningsarbeid') return form;
+    const begrensetAv: ('34.1.3' | '34.3.3')[] = [];
+    if (vilkaar.includes('V6')) begrensetAv.push('34.1.3');
+    if (vilkaar.includes('V7') && form.justert) begrensetAv.push('34.3.3');
+    return { ...form, ...(begrensetAv.length ? { begrenset_av: begrensetAv } : {}) };
+  };
+  const utfall = [
+    ...ledd.map((_, i) => gir(ledd.slice(i))),
+    avslag ? { form: 'ikke_sagt' as const } : gir([]),
+  ];
+  if (hovedinnsigelse)
+    utfall.unshift(
+      post.staar_igjen ? { ...utfall[0]!, staar_igjen: post.staar_igjen } : { form: 'tapt' }
+    );
+  return utfall.map((oppgjoer, i) => ({
+    lag: i + 1,
+    oppgjoer,
+    beloep: oppgjoer.form === 'tapt' ? NULL_OERE : null,
+  }));
+}
+
 /** Beløpene i leddene for hver kravpost (VS-U165). */
 function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
   return svar.poster.map((post) => {
     const hovedinnsigelse =
       p.hovedkrav && !(erKravpost(post) && post.hvis_for_sent === 'gjelder_ikke');
     const foerste = hovedinnsigelse ? 2 : 1;
-    const r = regelen(post);
-    const regellag = r
-      ? lagIKravposten(
-          {
-            godtarRegelen: !ikkeAkseptert(post),
-            varselForSent: r.varselForSent,
-            justering: r.justering !== null,
-          },
-          0
-        )
-      : null;
-    const antall = foerste + (regellag?.beloepet ?? 0) + Number(begrensningPaaberopt(post));
+    if (erKravpost(post) && !fastSum(post))
+      return { post, krevd: beloep(post.krevd)!, lag: formleddene(post, hovedinnsigelse) };
+    const antall = foerste + Number(begrensningPaaberopt(post));
     const krevd = beloep(post.krevd)!;
     const godkjent =
       ikkeAkseptert(post) || regelen(post)
@@ -481,12 +537,26 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
     feil.varslet_i_tide = 'innsigelsen må gjelde minst én kravpost';
   for (const p of kravposter) {
     const felt = `${p.gjelder}.hvis_for_sent`;
+    if (
+      p.staar_igjen !== undefined &&
+      (svar.varslet_i_tide !== false ||
+        fastSum(p) ||
+        p.hvis_for_sent != null ||
+        typeof p.staar_igjen !== 'string' ||
+        !p.staar_igjen.trim())
+    )
+      feil[`${p.gjelder}.staar_igjen`] =
+        'gjelder bare innsigelsen etter punkt 34.1.2 uten fast sum';
     if (p.hvis_for_sent == null) continue;
     if (svar.varslet_i_tide !== false) {
       feil[felt] = 'gjelder bare en innsigelse etter punkt 34.1.2';
       continue;
     }
     if (p.hvis_for_sent === 'gjelder_ikke') continue;
+    if (!fastSum(p)) {
+      feil[felt] = 'kravposten har ikke fast sum';
+      continue;
+    }
     const b = lesOere(felt, p.hvis_for_sent);
     const neste = begrensningPaaberopt(p)
       ? beloep(p.begrenset_beloep)
@@ -508,6 +578,13 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
   // OV-U31, OV-U73: det første og det siste laget; en post uten fast beløp regnes ikke med.
   const iLaget = (i: number) => alle.map((r) => r.lag.at(i)!.beloep);
   const [foerste, siste] = [iLaget(0), iLaget(-1)];
+  const harOppgjoer = (i: number) =>
+    alle.some((r) => {
+      const lag = r.lag.at(i)!;
+      return (
+        lag.beloep === null && lag.oppgjoer?.form !== 'avslaatt' && lag.oppgjoer?.form !== 'tapt'
+      );
+    });
   const totalGodkjent = sum(foerste.map((b) => b ?? NULL_OERE));
   // HF-U5: ikke «godkjent» når byggherren ikke aksepterer oppgjørsformen, bestrider justeringen
   // eller gjør gjeldende at varselet etter § 34.3.3 kom for sent (arbeidsvalg 2 og 3 i
@@ -526,13 +603,13 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
       krevd,
       totalGodkjent,
       metodeendring,
-      foerste.includes(null) || skalBliNull(true)
+      harOppgjoer(0) || skalBliNull(true)
     ),
     total_godkjent_beloep: totalGodkjent,
     total_krevd_beloep: krevd,
     poster: alle,
     subsidiaer_resultat: visSubsidiaert
-      ? resultatAvBeloep(krevd, uten, metodeendring, siste.includes(null) || skalBliNull(false))
+      ? resultatAvBeloep(krevd, uten, metodeendring, harOppgjoer(-1) || skalBliNull(false))
       : null,
     subsidiaer_godkjent_beloep: visSubsidiaert ? uten : null,
     preklusjon: p,
@@ -573,15 +650,28 @@ export function ubesvartIKravposten(
     krever_tilbud?: unknown;
     varslet_i_tide?: unknown;
     godtar_justering?: unknown;
+    hvis_kravets_form?: unknown;
+    oensket_justert?: unknown;
+    varsel_hjemmel?: unknown;
   },
   post: { oppgjoersform: Oppgjoersform; justert?: boolean }
-): ('oensket_oppgjoersform' | 'varslet_i_tide' | 'godtar_justering')[] {
+): ('oensket_oppgjoersform' | 'varslet_i_tide' | 'godtar_justering' | 'hvis_kravets_form')[] {
   return [
-    ...(p.aksepterer === false && mangler(p.oensket_oppgjoersform) && p.krever_tilbud !== true
+    ...(post.oppgjoersform === 'tilbud' &&
+    p.aksepterer === false &&
+    mangler(p.oensket_oppgjoersform)
       ? (['oensket_oppgjoersform'] as const)
       : []),
+    ...(justerteEnhetspriser(post) &&
+    p.aksepterer === false &&
+    p.varslet_i_tide === false &&
+    p.hvis_kravets_form !== true
+      ? (['hvis_kravets_form'] as const)
+      : []),
     ...(trengerVarsel(post) && mangler(p.varslet_i_tide) ? (['varslet_i_tide'] as const) : []),
-    ...(justerteEnhetspriser(post) && p.aksepterer === true && mangler(p.godtar_justering)
+    ...(justerteEnhetspriser(post) &&
+    (p.aksepterer === true || p.hvis_kravets_form === true) &&
+    mangler(p.godtar_justering)
       ? (['godtar_justering'] as const)
       : []),
   ];
@@ -598,8 +688,14 @@ const trengerVarsel = (post: { oppgjoersform: Oppgjoersform; justert?: boolean }
  */
 export function kontrollerVarseletForKravposten(
   navn: string,
-  p: { varslet_i_tide?: unknown; mener_om_varselet?: unknown },
-  post: { oppgjoersform: Oppgjoersform; justert?: boolean }
+  p: {
+    varslet_i_tide?: unknown;
+    mener_om_varselet?: unknown;
+    mot_varslene?: unknown;
+    saerskilt_mot_varslene?: unknown;
+    saerskilt_varslet_i_tide?: unknown;
+  },
+  post: { oppgjoersform: Oppgjoersform; justert?: boolean; varsler?: readonly Kravpostvarsel[] }
 ): void {
   const feil: Record<string, string> = {};
   if (ubesvartIKravposten(p, post).includes('varslet_i_tide'))
@@ -611,6 +707,29 @@ export function kontrollerVarseletForKravposten(
       !MENER_OM_VARSELET.includes(p.mener_om_varselet as MenerOmVarselet))
   )
     feil[`${navn}.mener_om_varselet`] = 'må angi hva innsigelsen mot varselet gjelder';
+  for (const [felt, hjemmel, verdi, iTide] of [
+    [
+      'mot_varslene',
+      post.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3',
+      p.mot_varslene,
+      p.varslet_i_tide,
+    ],
+    ['saerskilt_mot_varslene', '34.1.3', p.saerskilt_mot_varslene, p.saerskilt_varslet_i_tide],
+  ] as const) {
+    if (verdi === undefined) continue;
+    if (
+      iTide !== false ||
+      !Array.isArray(verdi) ||
+      new Set(verdi).size !== verdi.length ||
+      verdi.some(
+        (id) =>
+          !post.varsler?.some(
+            (v) => (v.id === id || v.henvisning.element === id) && v.hjemmel === hjemmel
+          )
+      )
+    )
+      feil[`${navn}.${felt}`] = 'varselet må være blant varslene kravposten bygger på';
+  }
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
@@ -619,6 +738,7 @@ export type SpoersmaalIKravposten =
   | 'aksepterer'
   | 'oensket_oppgjoersform'
   | 'krever_tilbud'
+  | 'hvis_kravets_form'
   | 'varslet_i_tide'
   | 'godtar_justering';
 
@@ -642,6 +762,7 @@ export function stiltIKravposten(
     ...(etterBeregningsregel(post) && p.aksepterer !== true ? (['krever_tilbud'] as const) : []),
     ...(trengerVarsel(post) ? (['varslet_i_tide'] as const) : []),
     ...(justert ? (['godtar_justering'] as const) : []),
+    ...(justert && p.aksepterer === false ? (['hvis_kravets_form'] as const) : []),
   ];
 }
 
@@ -658,11 +779,24 @@ export function kontrollerOppgjoersformen(
     krever_tilbud?: unknown;
     varslet_i_tide?: unknown;
     godtar_justering?: unknown;
+    hvis_kravets_form?: unknown;
+    oensket_justert?: unknown;
+    varsel_hjemmel?: unknown;
   },
   post: { oppgjoersform: Oppgjoersform; justert?: boolean }
 ): void {
   const feil: Record<string, string> = {};
   const ubesvart = ubesvartIKravposten(p, post);
+  if (
+    p.hvis_kravets_form != null &&
+    (p.hvis_kravets_form !== true || p.aksepterer !== false || !justerteEnhetspriser(post))
+  )
+    feil[`${navn}.hvis_kravets_form`] = 'gjelder bare når kravets form avslås';
+  if (
+    p.oensket_justert != null &&
+    (p.oensket_justert !== true || p.oensket_oppgjoersform !== 'enhetspriser')
+  )
+    feil[`${navn}.oensket_justert`] = 'gjelder bare justerte enhetspriser';
   const felt = `${navn}.oensket_oppgjoersform`;
   const regel = post.oppgjoersform === 'tilbud' ? null : post.oppgjoersform;
   const kreverTilbud = p.krever_tilbud === true;
@@ -671,14 +805,16 @@ export function kontrollerOppgjoersformen(
   // 10.11 for #1663: med kravet om tilbud er den valgfri.
   if (p.oensket_oppgjoersform != null && !METODER.includes(p.oensket_oppgjoersform as never))
     feil[felt] = `${String(p.oensket_oppgjoersform)} er ikke en oppgjørsform byggherren kan mene`;
-  else if (ubesvart.includes('oensket_oppgjoersform')) feil[felt] = `mangler når ${hva}`;
+  else if (!regel && p.aksepterer === false && p.oensket_oppgjoersform == null)
+    feil[felt] = 'mangler når tilbudet ikke aksepteres';
   else if (p.aksepterer !== false && p.oensket_oppgjoersform != null)
     feil[felt] = `gjelder bare når ${hva}`;
   // OV-U115 punkt 1 og 5: byggherren mener ikke den beregningsregelen TE krever.
   else if (
     regel &&
     p.oensket_oppgjoersform != null &&
-    p.oensket_oppgjoersform !== denAndreRegelen(regel)
+    p.oensket_oppgjoersform !== denAndreRegelen(regel) &&
+    !(regel === 'enhetspriser' && Boolean(p.oensket_justert) !== Boolean(post.justert))
   )
     feil[felt] = 'er oppgjørsformen totalentreprenøren krever';
   if (p.krever_tilbud != null && typeof p.krever_tilbud !== 'boolean')
@@ -692,9 +828,27 @@ export function kontrollerOppgjoersformen(
     feil[`${navn}.krever_tilbud`] =
       'kan ikke stå når byggherren godtar beregningsregelen for kravposten';
   const justert = justerteEnhetspriser(post);
+  if (
+    justert &&
+    p.varslet_i_tide === false &&
+    p.aksepterer === false &&
+    p.hvis_kravets_form !== true
+  )
+    feil[`${navn}.hvis_kravets_form`] = 'mangler når byggherren gjør innsigelsen subsidiært';
+  if (
+    p.varsel_hjemmel !== undefined &&
+    (p.varsel_hjemmel !==
+      (post.oppgjoersform === 'regningsarbeid'
+        ? '34.4'
+        : post.oppgjoersform === 'enhetspriser'
+          ? '34.3.3'
+          : null) ||
+      p.varslet_i_tide == null)
+  )
+    feil[`${navn}.varsel_hjemmel`] = 'bestemmelsen gjelder ikke kravpostens oppgjørsform';
   if (p.varslet_i_tide != null && typeof p.varslet_i_tide !== 'boolean')
     feil[`${navn}.varslet_i_tide`] = 'er verken true eller false';
-  else if (p.varslet_i_tide != null && !trengerVarsel(post))
+  else if (p.varslet_i_tide != null && post.oppgjoersform === 'tilbud')
     feil[`${navn}.varslet_i_tide`] =
       'gjelder bare varselet etter punkt 34.3.3 for justerte enhetspriser og punkt 34.4 for regningsarbeid';
   // KA-U68: justeringen gjelder justerte enhetspriser, og byggherren tar stilling til den når
