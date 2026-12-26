@@ -1,6 +1,6 @@
 # Det skissene må svare på
 
-26.12.2026, rettet etter svarene 76 D, 77 D og 78 C. Skissene lages etterpå, etter skillen `brukerforlop`. Prøven av kjernen viste at skjemaene for vederlaget med fast sum er til å bruke. Ingen brukere har prøvd dem.
+26.12.2026, rettet etter svarene 76 D, 77 D, 78 C, 80 A og 81 A. Skissene lages etterpå, etter skillen `brukerforlop`. Prøven av kjernen viste at skjemaene for vederlaget med fast sum er til å bruke. Ingen brukere har prøvd dem.
 
 | Skjemaet | Avklart | Det skissen må svare på |
 | --- | --- | --- |
@@ -11,6 +11,14 @@
 | **Svaret på fristkravet** (byggherren) | Byggherren svarer samlet på om det ble varslet i tide. De skriver et tall for hver innsigelse og hver frist, og dagene deles ikke (76 D og 78 C) | Hvordan ser byggherren at hvert tall forutsetter at også de neste innsigelsene fører fram? Hvordan sier de at innsigelsen ikke gjelder en frist, og hvordan vises 0 når de ikke skriver noe? Hvordan ser de at begrunnelsen må si hvilke dager innsigelsen gjelder, når tallet er over 0? Hva når de mener at fremdriften ikke ble hindret, så tallene foran må være 0? Hvordan vises flere frister? Hva når kravet bestrider en endringsordre? |
 | **«Varselet gjelder noe annet»** | Lagres som at varselet mangler, og grunnen står i begrunnelsen (punkt 14) | Spørsmålet «Ble det varslet uten ugrunnet opphold?» passer ikke. Er det ett spørsmål med tre svar, eller først «Gjelder varselet dette?»? Hvordan krysser byggherren av for begge deler, når ett varsel kom for sent og noe ikke er varslet? Får byggherren skrive grunnen der, eller i den felles begrunnelsen? |
 | **Forespørselen** (67 B og 76 D) | Byggherren kan be om dagene så lenge saken er åpen, og skriver hva forespørselen gjelder. Løsningen hindrer ingen innsigelse. Begge ser når byggherren spurte, når totalentreprenøren svarte, og hva punkt 33.6.2 sier | Hvor vises det, så totalentreprenøren ser det *før* de godtar? Må byggherren bekrefte at de har sett det? Hvordan sier skjemaet at dagene alt er krevd? Hvordan velger byggherren forespørselen når det er flere, eller når den står i en annen sak? Hvordan ser en forespørsel i et dokument annerledes ut? |
+
+**Gjelder alle svarskjemaene: Ingen valg fjerner en innsigelse** (81 A). Skissen må vise at spørsmålet om varselet står der uansett hva byggherren ellers svarer, og at det de har fylt ut, ikke forsvinner når de bytter svar. Tre steder der det lett kan skje:
+
+- De velger en annen oppgjørsform, avslår oppgjørsformen eller krever et tilbud. Skjemaet spør fortsatt hva som gjelder hvis enhetsprisene likevel gjelder (D-17 og D-17-regning).
+- De godkjenner 0 kr eller 0 dager, avslår forholdet, eller mener at fremdriften ikke ble hindret (RS-10, SU-36 og RS-29).
+- Forholdet er varslet flere ganger (punkt 32.2). Skjemaet stiller ett spørsmål, og viser alle varslene (80 A, K-6).
+
+Om de kan frafalle pålegget og samtidig si at varselet kom for sent, er [spørsmål 82](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089812473).
 
 **Forløp hver skisse må gå igjennom:** D-4 og D-5 (innsigelser som gjelder noen av dagene), D-3 (nytt varsel etter svaret), D-7 og D-8 (forespørselen), D-9 (en forespørsel i en annen sak), LD-2 og LD-2-ikke-skrevet (to innsigelser og to kravposter), LD-2-avslag (en kravpost som samler flere ting), D-14 (for sent, og mangler), D-16 (en frist innsigelsen ikke gjelder), D-12 og LD-3 (varselet etter 34.1.2), N62 (innsigelsen mot dagene de ba om), N65 (nei til justeringen, og for sent), N51 (to kravposter for nedsatt produktivitet), N48 (ny sak etter et godtatt avslag) og C5. De står som data i `proeven/formatforloepene.ts`.
 

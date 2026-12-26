@@ -47,7 +47,7 @@ De andre ordene i brevene er vanlige, som «for sent» og «mangler». Du kan se
 | Hvis begge innsigelsene fører fram | 40 000 kr | 0 kr | **40 000 kr** |
 | Hvis ingen av dem fører fram | 120 000 kr | 80 000 kr | **200 000 kr** |
 
-Innsigelsen etter punkt 34.1.2 gjelder hele kravet til byggherren sier noe annet. Her sier de at den ikke gjelder betongen. Ellers er også betongen 0 kr.
+Innsigelsen etter punkt 34.1.2 gjelder hele kravet til byggherren sier noe annet. Her sier de at den ikke gjelder betongen. Ellers er også betongen 0 kr. **Ingen valg byggherren gjør i svaret, fjerner muligheten til å si at noe kom for sent.** Om det også skal gjelde når de frafaller pålegget, er spurt om for seg.
 
 | | Regelen |
 | --- | --- |

@@ -149,7 +149,7 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 | Forløpene i `forloep.md` og `forloep-codex.md` | 96 av 96 og 10 av 10 |
 | Radene SU, RS, GP og VF i `tabeller.md` | 160 av 160. Sju RS-rader, SU-39a og GP-31 er utgått og har ingen data |
 | Forløp for 76 D, 77 D og 78 C (D), for funnene fra Codex (CF), for leddene i svaret (LD) og for den samlede kontrollen (K) | 22, 35, 11 og 12 forløp, 0 feil |
-| Alle innsigelsene samtidig, for hver oppgjørsform byggherren kan mene gjelder, med og uten et krav om tilbud (81 A) | 19 svar, 0 feil |
+| Alle innsigelsene samtidig, for hver oppgjørsform byggherren kan mene gjelder, med og uten et krav om tilbud (81 A) | 25 svar, 0 feil |
 | Et varsel, en henvisning til et varsel, en forespørsel eller et svar bare på et varsel tas bort fra forløpet. Utfallet skal være det samme (76 D punkt 2) | 159 kontroller, 0 ulike |
 | Det løsningen viser om en forespørsel: om dagene var krevd før, hvor og når den ble besvart, og kravet når totalentreprenøren ikke har sagt at de svarer | 16 forespørsler, 0 ulike |
 | Hver henvisning treffer riktig sak, hendelse og element, kravet viser til alle varslene om årsaken i saken, en innsigelse mot hele kravet sier noe om hver post, og intet tall er bedre enn det neste | 0 feil. Radene og forløpene som ikke kan sendes, avvises |
@@ -212,7 +212,15 @@ Sier ikke byggherren noe om betongen for innsigelsen etter 34.1.2, er tallet 0 d
 
 **Krever byggherren et tilbud,** er det de godkjenner først, ikke kravets oppgjørsform (OV-U115 punkt 5a). Svaret sier likevel hva det sene varselet etter 34.3.3 fører til, også når de mener at kravposten er regningsarbeid ([81 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089715637), D-17 og D-17-regning). Kravposten er ikke gjort opp når totalentreprenøren godtar svaret.
 
-**Ingen av valgene om oppgjørsformen, beløpet, tilbudet eller hindringen stenger for en innsigelse.** Det er prøvd med alle innsigelsene samtidig i 19 svar. Unntaket er frafallet av pålegget: Det kan ikke stå i det samme svaret som innsigelsen etter 32.2 (GR-U41 punkt 2).
+**Ingen valg byggherren gjør i svaret, fjerner en innsigelse** (81 A). Det er prøvd i 25 svar med alle innsigelsene kravposten eller fristen kan ha. Gjennomgangen av formatet:
+
+| Stedet | Før | Nå |
+| --- | --- | --- |
+| Krav om tilbud, og nei til justeringen | Innsigelsen etter 34.3.3 sto i svaret, men uten følge | Svaret sier følgen (D-17) |
+| Krav om tilbud, og regningsarbeid i stedet for justerte enhetspriser | Svaret ble avvist når det sa hva som gjelder hvis enhetsprisene likevel gjelder | Tas imot (D-17-regning) |
+| Frafall av pålegget (punkt 32.3 første ledd c) | Kan ikke stå i det samme svaret som innsigelsen etter 32.2 (GR-U41 punkt 2) | Uendret til [spørsmål 82](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089812473) er besvart |
+
+Dette er ikke valg i svaret, og står: Innsigelsen etter 33.6.2 trenger en forespørsel i et brev (71 B). Varselet etter 34.1.2 trengs ikke ved en endring (V5). Viser et krav til varselet, står innsigelsen i svaret på kravet og ikke i et svar bare på varselet (punkt 16).
 
 **Kontrollen før sending:**
 
@@ -507,7 +515,7 @@ Arbeidsvalg i denne runden. Nr. 7 er nå [svar fra oppdragsgiver](https://github
 ## Venter
 
 - **Vedtaks-PR-en** (#3519). Formatet følger den alt.
-- **Den generelle regelen i 81 A (VS-U168).** Den må ta stilling til GR-U41 punkt 2 ([forløpet](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089801043)).
+- **[Spørsmål 82](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089812473):** om den generelle regelen i 81 A også gjelder når byggherren frafaller pålegget.
 
 ## Ikke lest eller ikke kontrollert
 

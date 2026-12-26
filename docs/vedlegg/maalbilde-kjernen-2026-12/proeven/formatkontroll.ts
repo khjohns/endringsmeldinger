@@ -9,7 +9,7 @@ import type {
 } from './formatet.ts';
 import {
   bhSvarer, d, dgr, forholdetForSent, forholdssvar, FORMEN_AVSLAATT, forSent, forSentEtter, frist, fristkrav, fristsvar, henv, ikkeHindret, ikkeSkrevet, justeres, justert, kr, kravetForSent, p, paaForm, paalegg, post,
-  regning as regningsarbeid, sier, spoer, spurtI, svarForSent, teKrever, tePaaberoper, varsel, vederlagskrav, vederlagssvar,
+  regning as regningsarbeid, rigg, sier, spoer, spurtI, svarForSent, teKrever, tePaaberoper, varsel, vederlagskrav, vederlagssvar,
 } from './formatbyggere.ts';
 import { FORLOEP } from './formatforloepene.ts';
 import { detFoerste, etter, gjelderPosten, harBeloep, leddene, leddeneOmForholdet, omFristen, type Gir, type Hjemler, type Krevdpost, type Leddene, type OmKravet, type Postsvaret } from './ledd.ts';
@@ -990,8 +990,15 @@ let valgene = 0;
       if (tilbud && form === just) continue;
       svarer(navn(hva), [v5, v6, v7], justert('P1', 100, ['v6', 'v7'], prod), vederlagssvar('s1', 'k1', post('P1', [...mot, forSent('v7')], form, { ...(hvis ? { hvis_kravets_oppgjoersform: hvis } : {}), ...mer })), '34.1.2', '34.1.3', '34.3.3');
     }
-    svarer(navn('regningsarbeid avslått'), [v5, v6, v8], { ...regningsarbeid('P1', ['v6', 'v8']), ...prod } as Vederlagspost, vederlagssvar('s1', 'k1', post('P1', mot, tilbud ? enhet : FORMEN_AVSLAATT, mer)), '34.1.2', '34.1.3');
+    // Kravposten er regningsarbeid. Det byggherren sier om varselet etter 34.4, er en merknad, og den kan også stå uansett hva de svarer.
+    for (const [hva, form] of [['regningsarbeid godkjent', regning], ['enhetspriser i stedet for regningsarbeid', enhet], ['regningsarbeid avslått', FORMEN_AVSLAATT]] as const) {
+      if (tilbud && form === regning) continue;
+      svarer(navn(hva), [v5, v6, v8], { ...regningsarbeid('P1', ['v6', 'v8']), ...prod } as Vederlagspost, vederlagssvar('s1', 'k1', post('P1', mot, form, { merknader: [{ varsel: 'v8', mener: 'for_sent' }], ...mer })), '34.1.2', '34.1.3');
+    }
   }
+  for (const [hva, tall] of [['avslått', 0], ['hele er godkjent', 100]] as const)
+    svarer(`valg: beløpet er ${hva}`, [v5, v6], p('P1', 100, ['v6'], prod), vederlagssvar('s1', 'k1', post('P1', [forSentEtter('34.1.2', kr(0)), forSent('v6')], kr(tall), { begrenset: kr(0) })), '34.1.2', '34.1.3');
+  svarer('valg: rigg og drift', [v5], rigg('P1', 100, []), vederlagssvar('s1', 'k1', post('P1', [forSentEtter('34.1.2', kr(0))], kr(80))), '34.1.2');
   svarer('valg: lavere fast sum', [v5, v6], p('P1', 100, ['v6'], prod), vederlagssvar('s1', 'k1', post('P1', [forSentEtter('34.1.2', kr(0)), forSent('v6')], kr(80), { begrenset: kr(40) })), '34.1.2', '34.1.3');
   svarer('valg: fast sum er regningsarbeid', [v5, v6], p('P1', 100, ['v6'], prod), vederlagssvar('s1', 'k1', post('P1', mot, regning)), '34.1.2', '34.1.3');
   const [v2, v3] = [varsel('v2', '33.4', henv('b0', 1)), varsel('v3', '33.6.1', henv('b1', 3))];
