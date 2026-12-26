@@ -1,0 +1,23 @@
+1. Vanlig svar i tide, BH godkjenner 8 av 10 uten innsigelse | kan sendes, TE får 8 ved å godta
+2 og 3. BH sier at de 10 dagene kom for sent: 4, ellers 10 | avvises
+4a. TE viser til e-posten 1.3 med de samme dagene: 4, ellers 10 | kan sendes, TE får 4 ved å godta
+4b. TE nevner ikke e-posten, BH har den: 4, ellers 10 | avvises
+4c. Bare 2 av dagene sto i e-posten: 0, ellers 10 | kan sendes, TE får 0 ved å godta
+5a. Fire nye dager 20.3: 10, ellers 14 | kan sendes, TE får 10 ved å godta
+5b. Fire nye dager 20.3: 4, ellers 14 | avvises
+6a. 6 for stein og 5 for vinterarbeid: 6, ellers 11 | kan sendes, TE får 6 ved å godta
+6b. 6 for stein og 5 for vinterarbeid: 5, ellers 11 | avvises
+7a. 8 dager for vinterarbeid krevd før og 6 for stein, før byttet: 0, ellers 14 | avvises
+7b. Etter bytte fram og tilbake: 0, ellers 14 | kan sendes, TE får 0 ved å godta
+8a. Ny sak, kravet viser til svaret 15.3: 4, ellers 10 | avvises
+8b. Ny sak, kravet viser ikke til svaret: 4, ellers 10 | kan sendes, TE får 4 ved å godta
+9a. Svaret kom for sent, 0 for stein og 5 for vinterarbeid, BH deler begge tallene | kan sendes, TE får 5 ved å godta
+9b. Som 9a, og BH deler bare det første tallet | kan sendes, TE får 5 ved å godta
+Codex 3a. Vinterdager krevd før, uten bytte: 0, ellers 5 | kan sendes, TE får 0 ved å godta
+Codex 3b. Med bytte fram og tilbake imellom | avvises
+Codex 4a. Før byttet: 6, ellers 11 | kan sendes, TE får 6 ved å godta
+Codex 4b. Etter byttet: 6, ellers 11 | avvises
+Codex 5. Innsigelsen tar steindagene: 1 for stein og 5 for vinterarbeid, ellers 6 og 5 | kan sendes, TE får 6 ved å godta
+Codex 6. Overlapp, fire nye dager: 10, ellers 14 | avvises
+Codex 7. Innsigelsen om stein, 0 og 4, ellers 10 | kan sendes, TE får 4 ved å godta
+Codex 8. Forespørselen om stein, kravet bygger bare på vinterarbeid: 0, ellers 8 | kan sendes, TE får 0 ved å godta
