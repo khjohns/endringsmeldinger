@@ -11,6 +11,7 @@ import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando
 import {
   brevFor,
   brevTilGodkjenning,
+  gaarTilGodkjenning,
   brevfeltene,
   harTekst,
   utledetMed,
@@ -475,6 +476,12 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     }
   }
 
+  /** Som `gaarTilGodkjenning`. En programfeil kastes, så svaret aldri sendes utenom godkjenningen. */
+  const maaGodkjennes = (kommando: Record<string, unknown>, vedlegg?: Vedleggsoppslag): boolean =>
+    !!sak?.merking &&
+    !!part &&
+    gaarTilGodkjenning(kommando, sakId, part, sak.merking, journal, kjerne, vedlegg);
+
   /**
    * Lagene i et svar BH ennå fyller ut, regnet av kjernen (#1400,
    * M-2 i BF-08 for forholdet og M-8 i BF-20 for fristen).
@@ -863,6 +870,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     last: () => last(),
     brev,
     tilGodkjenning,
+    maaGodkjennes,
     forhaandsvist,
     forhaandsvisning,
     akseptfristenAkseptenOversitter,

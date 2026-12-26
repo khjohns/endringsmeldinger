@@ -153,6 +153,7 @@
     BREVKONTROLL,
     ENDRINGSORDREN,
     FRISTKRAV,
+    GODKJENNINGEN,
     VEDERLAGSVARSEL,
     LEGG_TIL,
     KORRIGERING,
@@ -175,6 +176,14 @@
     omtalenAvKorrespondansen,
   } from './tekster';
   import { SAKSDELEN } from './tekster/felles';
+  import { harTekst } from '#lib/kjernesak/brevtekst.ts';
+  import Godkjenningshistorikk from '#lib/components/godkjenning/Godkjenningshistorikk.svelte';
+  import Godkjenningskort from '#lib/components/godkjenning/Godkjenningskort.svelte';
+  import { forrigePakke, kortpakkene } from '#lib/components/godkjenning/pakkene.ts';
+  import type {
+    Saksgodkjenning,
+    Sakspakke,
+  } from '#lib/components/godkjenning/saksgodkjenning.svelte.ts';
 
   let {
     kjernesak,
@@ -190,8 +199,11 @@
     endringsordre,
     oppslag,
     utkastlager,
+    godkjenning = null,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Godkjenningen av byggherrens svar (GFK-U34). Uten den, som i demoruta, sendes svaret direkte. */
+    godkjenning?: Saksgodkjenning | null;
     /** Lageret for utkastene i nettleseren (#3465). Uten det står de bare i den åpne siden. */
     utkastlager?: (part: Part) => Utkastlager<Utkast> | null;
     /** Koden til endringsordren som omfatter saken (EO-U49 punkt 68). */
@@ -241,6 +253,8 @@
     kanIkkeGjoeresOm?: boolean;
     /** Utkastet brevet er laget av, eller `null` når det ikke har noe skjema. */
     utkast: string | null;
+    /** Brevet legges fram for en godkjenner i stedet for å sendes (GFK-U34). */
+    tilGodkjenning?: boolean;
     /** Sakens versjon da brevkontrollen ble åpnet. */
     versjon: number | null;
     /** Vedleggene kommandoen viser til, som kjernen trenger for brevet (VS-U53). */
@@ -342,7 +356,8 @@
     melding = null;
     const x = utkastet(k.utkast);
     if (x && uavklarte(x).length) return void avklarFoerst(x.id, k);
-    tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, ...k });
+    const tilGodkjenning = !!godkjenning && kjernesak.maaGodkjennes(k.kommando, k.vedlegg);
+    tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, tilGodkjenning, ...k });
   }
 
   /** Til utkastet `id`, eller til siden for sporet når det ikke finnes. */
@@ -501,6 +516,7 @@
       x.valg = oppdatertFristkrav(x.valg, u, eldreKrav(u, 'frist', x.lagtTil?.korrespondanse.dato));
     // Tilpasningen er ikke noe parten har endret i brevet som er sendt.
     for (const s of x.sendes ?? []) if (s.valg === foer) s.valg = valgeneI(x);
+    if (x.framlagt?.valg === foer) x.framlagt.valg = valgeneI(x);
   }
 
   const vedleggene = utkastvedlegg(
@@ -926,12 +942,12 @@
    * (LV-U2, LV-U51, D-5 i BF-07). Avviser kjernen kommandoen nå, står brevet og meldingen fra
    * sendingen.
    */
-  async function byggPaaNytt(k: Kontroll) {
+  async function byggPaaNytt(k: Kontroll, endret: string = MOTTATT.sakenEndret) {
     if (arbeid.art !== 'kontroll' || arbeid.kommando !== k.kommando) return;
     if (kjernesak.versjon !== k.versjon) {
       kjernesak.fjernFeil();
       tilArbeid(tilUtkastet(k.utkast), valgt, true);
-      melding = { tekst: usendt ? IKKE_SENDT : MOTTATT.sakenEndret, art: 'endret' };
+      melding = { tekst: usendt ? IKKE_SENDT : endret, art: 'endret' };
       await fokuser(() => meldingen);
       return;
     }
@@ -939,6 +955,99 @@
     if (!brevet) return;
     // LV-U2.
     tilArbeid({ ...arbeid, ...brevet }, valgt, true);
+  }
+
+  // Godkjenningen av byggherrens svar (#3533, BF-56).
+  $effect(() => {
+    if (kjernesak.versjon === null || kjernesak.part !== 'BH') return;
+    untrack(() => void godkjenning?.hent());
+  });
+  const pakkene = $derived(kjernesak.part === 'BH' ? (godkjenning?.pakker ?? []) : []);
+  const kortene = $derived(kortpakkene(pakkene, (kommando) => harTekst(kjernesak.brev(kommando))));
+  /** Den siste pakken utkastet ble lagt fram i. */
+  const pakkenTil = (x: Utkast) => pakkene.find((p) => x.framlagt?.pakker.includes(p.pakke_id));
+  const utkastetTil = (p: Sakspakke) => utkastene.find((x) => pakkenTil(x) === p);
+  const venter = (x: Utkast) => pakkenTil(x)?.handling === null;
+  // Utkastet står til brevet er sendt, så det kan rettes etter en retur eller når brevet er tatt tilbake.
+  $effect(() => {
+    if (!pakkene.some((p) => p.handling?.handling === 'godkjent')) return;
+    void lager;
+    untrack(() => {
+      for (const x of [...utkastene]) {
+        if (pakkenTil(x)?.handling?.handling !== 'godkjent') continue;
+        if (x.framlagt!.valg === valgeneI(x)) fjern(x);
+        else x.framlagt = undefined;
+      }
+    });
+  });
+
+  function framleggingen(k: Kontroll) {
+    return {
+      kjernesak,
+      godkjenning: godkjenning!,
+      forrige: forrigePakke(pakkene, k.kommando),
+      onleggerfram(pakkeId: string) {
+        const x = utkastet(k.utkast);
+        if (!x) return;
+        const pakker = (x.framlagt?.pakker ?? []).filter((id) => id !== pakkeId);
+        x.framlagt = { pakker: [...pakker, pakkeId], valg: valgeneI(x) };
+      },
+      onlagtfram: (navn: string) => {
+        if (arbeid.art === 'kontroll' && arbeid.kommando === k.kommando)
+          void tilSaken(GODKJENNINGEN.lagtFramFor(navn), 'sendt');
+      },
+      onendret: () => byggPaaNytt(k, GODKJENNINGEN.ikkeLagtFramSaken),
+      ontilsaken: () => {
+        tilArbeid(LES, valgt, true);
+        void fokuser(() => kortflate);
+      },
+    };
+  }
+
+  let tarTilbake = $state<string | null>(null);
+  async function taTilbake(p: Sakspakke) {
+    if (tarTilbake) return;
+    tarTilbake = p.pakke_id;
+    melding = null;
+    const foer = arbeid;
+    const avvist = await godkjenning!.taTilbake(p.pakke_id);
+    tarTilbake = null;
+    if (!avvist) {
+      // Kortet er byttet ut, så saksbehandleren kan alt ha åpnet utkastet derfra.
+      if (arbeid !== foer) return;
+      if (arbeid.art === 'utkast') tilArbeid(LES, valgt, true);
+      return fokuser(() => kortflate);
+    }
+    melding = avvist.melding;
+    if (avvist.erSendt) await kjernesak.last();
+    await fokuser(() => meldingen);
+  }
+  let kortflate = $state<HTMLElement | null>(null);
+
+  /** Utkastet åpnes på siden for sporet det gjelder, også når kortet står på en annen side. */
+  function aapneFramlagt(x: Utkast) {
+    melding = null;
+    if (!erLaast(x)) foelgSaken(x);
+    tilArbeid({ art: 'utkast', id: x.id }, x.spor);
+  }
+  /** Det samme brevet legges fram for en annen. Har parten endret utkastet siden, åpnes det. */
+  function velgNyGodkjenner(p: Sakspakke) {
+    const x = utkastetTil(p);
+    if (x && x.framlagt?.valg !== valgeneI(x)) return aapneFramlagt(x);
+    const { brevet } = brevTilKontrollen(
+      kjernesak,
+      p.kommando as Parameters<typeof brevTilKontrollen>[1]
+    );
+    if (!brevet) return;
+    tilKontroll({
+      ...brevet,
+      kommando: p.kommando,
+      virkninger: [],
+      sendTekst: BREVKONTROLL.sendSvaret,
+      tilbakeTil: x ? 'utkastet' : 'saken',
+      svarerPaa: null,
+      utkast: x?.id ?? null,
+    });
   }
 
   type Skjema<A extends Skjemaart> = {
@@ -1210,7 +1319,9 @@
   /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
   const utkasterekka = $derived.by(() => {
     const fraKorrespondanse = (x: Utkast) => x.art === 'korrespondanse' || !!x.lagtTil;
-    const kort = utkastene.filter((x) => x.spor === valgt && staar(x));
+    const kort = utkastene.filter(
+      (x) => x.spor === valgt && staar(x) && !kortene.includes(pakkenTil(x)!)
+    );
     return [...kort.filter((x) => !fraKorrespondanse(x)), ...kort.filter(fraKorrespondanse)];
   });
   /** Fristutkastet har bare varselet etter punkt 33.4. Kravet TE har skrevet, står i det samme utkastet. */
@@ -1816,6 +1927,34 @@
   {/if}
 {/snippet}
 
+{#snippet godkjenningskortene()}
+  <div class="godkjenningen" tabindex="-1" bind:this={kortflate}>
+    {#if godkjenning?.feilet}
+      <Melding art="info" ikon>
+        <p>{GODKJENNINGEN.kunneIkkeHentes}</p>
+        <Knapp variant="lenke" onclick={() => godkjenning?.hent()}>{SAKEN.proevIgjen}</Knapp>
+      </Melding>
+    {/if}
+    {#each kortene as p (p.pakke_id)}
+      {@const x = utkastetTil(p)}
+      <Godkjenningskort
+        pakke={p}
+        u={u!}
+        lenken={godkjenning!.lenken(p.pakke_id)}
+        kontraktAktiv={kjernesak.kontraktAktiv}
+        tarTilbake={tarTilbake === p.pakke_id}
+        ontatilbake={() => taTilbake(p)}
+        onutkastet={x ? () => aapneFramlagt(x) : null}
+        onnygodkjenner={() => velgNyGodkjenner(p)}
+      />
+    {/each}
+  </div>
+{/snippet}
+
+{#snippet godkjenningshistorikken()}
+  <Godkjenningshistorikk pakker={pakkene} />
+{/snippet}
+
 {#snippet utkastkortene()}
   {#each utkasterekka as utkast (utkast.id)}
     <section class="utkastkort" aria-label={SAKEN.utkast}>
@@ -2051,7 +2190,10 @@
           onsendt={() => sendt(k)}
           onavvist={() => byggPaaNytt(k)}
           utdatert={k.versjon !== kjernesak.versjon}
+          framlegging={k.tilGodkjenning ? framleggingen(k) : null}
         />
+      {:else if aapent && venter(aapent)}
+        {@render godkjenningskortene()}
       {:else if aktivt}
         <!-- Nøkkelen er utkastet, så en opplasting som blir ferdig etterpå, havner i utkastet den ble valgt i. -->
         {#each [aktivt] as x (x.id)}
@@ -2093,6 +2235,8 @@
             onrett={(gjelder) => aapneFor('retting', gjelder)}
             skjemaene={skjemanoeklene}
             utkast={harUtkast(valgt) ? utkastkortene : undefined}
+            godkjenning={kortene.length || godkjenning?.feilet ? godkjenningskortene : undefined}
+            historikk={pakkene.length ? godkjenningshistorikken : undefined}
             onvelg={(n) => {
               melding = null;
               aapne(n);
@@ -2290,6 +2434,10 @@
     overflow: hidden;
     visibility: hidden;
     font-weight: 600;
+  }
+  .godkjenningen:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 4px;
   }
   .utkastkort {
     display: flex;

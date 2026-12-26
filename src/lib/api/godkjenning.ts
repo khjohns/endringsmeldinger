@@ -58,7 +58,8 @@ export interface Handling {
   event_id: string | null;
 }
 
-export interface Godkjenningen {
+/** Pakken i saken, slik teamet og godkjenneren ser den på siden for saken. */
+export interface Sakspakke {
   pakke_id: string;
   sak_id: string;
   brevtittel: string | null;
@@ -71,7 +72,12 @@ export interface Godkjenningen {
   venter_paa_deg: boolean;
   kan_trekkes: boolean;
   saken_er_endret: boolean;
+  /** Kommandoen uten brevet. */
   kommando: Record<string, unknown>;
+}
+
+/** Pakken på siden for godkjenningen. `verdi` er regnet på nytt mens den venter. */
+export interface Godkjenningen extends Sakspakke {
   utarbeidet_av: Underskriver;
   /** Stillingen godkjenneren oppga sist. */
   stilling: string | null;
@@ -81,13 +87,60 @@ export type Pakkesvar =
   | { status: 'aapen' | 'lukket'; godkjenning: Godkjenningen }
   | { status: 'lukket' | 'kontrakt_inaktiv'; egen_handling: Handling | null };
 
-const sti = (sakId: string, pakkeId: string) =>
-  `/api/kjerne/saker/${encodeURIComponent(sakId)}/godkjenninger/${encodeURIComponent(pakkeId)}`;
+export interface Framleggingsgrunnlag {
+  verdi: Verdi;
+  godkjennere: { id: string; navn: string | null }[];
+  /** Stillingen saksbehandleren oppga sist. */
+  stilling: string | null;
+}
+
+export interface Framlegging {
+  expected_version: number;
+  /** Blir ID-en til pakken, så et nytt forsøk med samme ID ikke lager to. */
+  kommando_id: string;
+  /** Med brevet saksbehandleren har sett (LV-U2). */
+  kommando: Record<string, unknown>;
+  godkjenner_id: string;
+  kommentar: string | null;
+  stilling: string | null;
+}
+
+const saken = (sakId: string) => `/api/kjerne/saker/${encodeURIComponent(sakId)}/godkjenninger`;
+const sti = (sakId: string, pakkeId: string) => `${saken(sakId)}/${encodeURIComponent(pakkeId)}`;
 
 export const hentKoen = () => apiFetch<Koen>('/api/godkjenninger');
 
 export const hentPakken = (prosjektId: string, sakId: string, pakkeId: string) =>
   apiFetch<Pakkesvar>(sti(sakId, pakkeId), { headers: prosjekthode(prosjektId) });
+
+/** Pakkene i saken den innloggede kan se, den nyeste først. */
+export const hentSakspakkene = (prosjektId: string, sakId: string) =>
+  apiFetch<{ godkjenninger: Sakspakke[] }>(saken(sakId), { headers: prosjekthode(prosjektId) });
+
+export const hentFramleggingsgrunnlaget = (
+  prosjektId: string,
+  sakId: string,
+  kropp: Pick<Framlegging, 'expected_version' | 'kommando'>
+) =>
+  apiFetch<Framleggingsgrunnlag>(`${saken(sakId)}/grunnlag`, {
+    method: 'POST',
+    headers: prosjekthode(prosjektId),
+    body: JSON.stringify(kropp),
+  });
+
+export const leggFramBrevet = (prosjektId: string, sakId: string, kropp: Framlegging) =>
+  apiFetch<{ pakke_id: string }>(saken(sakId), {
+    method: 'POST',
+    headers: prosjekthode(prosjektId),
+    body: JSON.stringify(kropp),
+  });
+
+export const trekkBrevet = (prosjektId: string, sakId: string, pakkeId: string) =>
+  apiFetch<{ handling: 'trukket' }>(`${sti(sakId, pakkeId)}/trekk`, {
+    method: 'POST',
+    headers: prosjekthode(prosjektId),
+    body: '{}',
+  });
 
 export const godkjennBrevet = (
   prosjektId: string,

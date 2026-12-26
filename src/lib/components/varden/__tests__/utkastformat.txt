@@ -2,6 +2,7 @@ UTKASTFORMAT 1
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -67,8 +68,13 @@ Ventende
 Record<string, unknown>
   [ ]: unknown
 
+{ pakker: string[]; valg: string; }
+  pakker: [string]
+  valg: string
+
 UtkastAv<"vederlagssvar">
   art: "vederlagssvar"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -113,6 +119,7 @@ Saerskiltvalg
 
 UtkastAv<"fristsvar">
   art: "fristsvar"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -152,6 +159,7 @@ Fristvalg
 
 UtkastAv<"vederlagskrav">
   art: "vederlagskrav"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -219,6 +227,7 @@ Saerskiltpostvalg
 
 UtkastAv<"vederlagsvarsel">
   art: "vederlagsvarsel"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -239,6 +248,7 @@ Varselrad<"34.1.2" | "34.1.3" | "34.3.3" | "34.4">
 
 UtkastAv<"fristkrav">
   art: "fristkrav"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -273,6 +283,7 @@ Fristpostvalg
 
 UtkastAv<"korrigering">
   art: "korrigering"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -286,6 +297,7 @@ Korrigeringsvalg
 
 UtkastAv<"kunnskapsdato">
   art: "kunnskapsdato"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -295,6 +307,7 @@ UtkastAv<"kunnskapsdato">
 
 UtkastAv<"retting">
   art: "retting"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -304,6 +317,7 @@ UtkastAv<"retting">
 
 UtkastAv<"nyversjon">
   art: "nyversjon"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -322,6 +336,7 @@ Opplastingsstatus
 
 UtkastAv<"paaberopelse">
   art: "paaberopelse"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -344,6 +359,7 @@ Forholdsvalg
 
 UtkastAv<"varselsvar">
   art: "varselsvar"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -360,6 +376,7 @@ Varselsvalg
 
 UtkastAv<"varslenesvar">
   art: "varslenesvar"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -382,6 +399,7 @@ Postvarselvalg
 
 UtkastAv<"varselbrevsvar">
   art: "varselbrevsvar"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -394,6 +412,7 @@ Varselbrevvalg
 
 UtkastAv<"innlegg">
   art: "innlegg"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -409,6 +428,7 @@ Innleggsvalg
 
 UtkastAv<"korrespondanse">
   art: "korrespondanse"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined
@@ -418,6 +438,7 @@ UtkastAv<"korrespondanse">
 
 UtkastAv<"eldre">
   art: "eldre"
+  framlagt?: undefined | { pakker: string[]; valg: string; }
   gjelder: string
   id: string
   lagtTil?: Lagttilvalg | undefined

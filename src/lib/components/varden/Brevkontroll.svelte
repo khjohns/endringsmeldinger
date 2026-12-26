@@ -9,6 +9,8 @@
   import { brevfeltene, harTekst, type Brev as Kjernebrev } from '#lib/kjernesak/brevtekst.ts';
   import { IKKE_SENDT } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Brevet } from './lesing';
+  import type { ComponentProps } from 'svelte';
+  import Framlegging from '#lib/components/godkjenning/Framlegging.svelte';
 
   /**
    * Det avsenderen godkjenner i brevet, som én tekst: endres en av delene, kontrolleres brevet
@@ -30,6 +32,18 @@
     brev: string;
     lenke?: { tekst: string; brev: Brevet };
   };
+
+  /** Det panelet for framleggingen trenger ut over brevet (`Framlegging`). */
+  export type Framleggingen = Pick<
+    ComponentProps<typeof Framlegging>,
+    | 'kjernesak'
+    | 'godkjenning'
+    | 'forrige'
+    | 'onleggerfram'
+    | 'onlagtfram'
+    | 'onendret'
+    | 'ontilsaken'
+  >;
 
   /**
    * Det et skjema sender til brevkontrollen: kommandoen, brevet kjernen lager av den og det
@@ -81,7 +95,7 @@
   import Knapp from './Knapp.svelte';
   import Tilbakelenke from './Tilbakelenke.svelte';
   import Melding from './Melding.svelte';
-  import { BREVKONTROLL, BREVSTEG, SENDEFEIL, USIKKERT_UTFALL } from './tekster';
+  import { BREVKONTROLL, BREVSTEG, GODKJENNINGEN, SENDEFEIL, USIKKERT_UTFALL } from './tekster';
   import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 
   let {
@@ -115,6 +129,7 @@
     onsendt,
     onavvist,
     utdatert = false,
+    framlegging = null,
   }: TilBrevkontrollen & {
     /** Saken brevet sendes i. Ved en ny sak er det skjemaets sending (`NySak.svelte`). */
     kjernesak: Brevsending;
@@ -156,6 +171,8 @@
     onavvist?: () => void;
     /** Saken er endret siden brevet ble laget, så brevet sendes ikke, som når sendingen avvises. */
     utdatert?: boolean;
+    /** Svaret legges fram for en godkjenner i stedet for å sendes (GFK-U34). */
+    framlegging?: Framleggingen | null;
   } = $props();
   const uid = $props.id();
   /** Brevet en lenke i relasjonene viser der utkastet står, til «Tilbake til utkastet». */
@@ -188,6 +205,21 @@
   const avsender = $derived(kjernesak.part as Part);
   const mottaker = $derived<Part>(avsender === 'TE' ? 'BH' : 'TE');
   const mottakernavn = $derived(brevhode?.mottaker.organisasjon ?? stor(PARTEN[mottaker]));
+  let godkjennernavn = $state<string | null>(null);
+  let stilling = $state('');
+  /** Brevet med begge underskriverne, slik det blir når det er godkjent (GFK-U34 punkt 6). */
+  const medUnderskriverne = $derived.by(() => {
+    if (!framlegging) return null;
+    const b = framlegging.kjernesak.tilGodkjenning(kommando, {
+      utarbeidetAv: {
+        navn: brevhode?.avsender.navn ?? null,
+        stilling: stilling.trim() || null,
+      },
+      stilling: null,
+      godkjenner: godkjennernavn ?? GODKJENNINGEN.settes,
+    });
+    return harTekst(b) ? b : null;
+  });
   const kontrollbrevet = $derived({
     avsnitt,
     brevhode,
@@ -229,6 +261,7 @@
   );
   // Fokus til panelet når brevkontrollen åpnes, så tastatur og skjermleser starter der.
   onMount(() => stegviseren?.focus());
+  const medBrevet = $derived({ ...kommando, ...kontrollerteFelt(kontrollbrevet) });
 
   // Feilen fra et tidligere forsøk står ikke over brevet når avsenderen kommer tilbake (#1393).
   function tilbake() {
@@ -285,122 +318,127 @@
         {brevhode}
         {merking}
         {deresRef}
-        {blankettramme}
+        blankettramme={medUnderskriverne?.blankettramme ?? blankettramme}
         dato={BREVKONTROLL.datoSettes}
         tittel={tittel ?? ''}
         {avsnitt}
         utkast
+        tilGodkjenning={!!framlegging}
       />
     {/if}
   </div>
 
-  <section class="panel" aria-labelledby={`${uid}-sending`}>
-    <h2 id={`${uid}-sending`} class="visually-hidden">{BREVSTEG.sending}</h2>
-    <Brevsteg kontroll bind:element={stegviseren} />
-    <dl class="fakta">
-      <dt>{BREVKONTROLL.mottaker}</dt>
-      <dd>{mottakernavn}</dd>
-      {#each relasjoner as r (r.hva)}
-        {@const [foer, ...etter] = r.lenke && lesBrevet ? r.brev.split(r.lenke.tekst) : [r.brev]}
-        <dt>{r.hva}</dt>
-        <dd>
-          {foer}{#if r.lenke && etter.length}<Knapp
-              variant="lenke"
-              kompakt
-              onclick={() => vis(r.lenke!.brev)}>{r.lenke.tekst}</Knapp
-            >{etter.join(r.lenke.tekst)}{/if}
-        </dd>
-      {:else}
-        {#if svarerPaa}
-          <dt>{henvisning}</dt>
-          <dd>{BREVKONTROLL.svarerPaaBrev(svarerPaa)}</dd>
-        {/if}
-      {/each}
-    </dl>
-    {#if innleggene?.rader.length}
-      <div class="sender">
-        <h3 id={`${uid}-innleggene`}>{innleggene.tittel}</h3>
-        <ul aria-labelledby={`${uid}-innleggene`}>
-          {#each innleggene.rader as rad, i (i)}
-            <li>{rad}</li>
-          {/each}
-        </ul>
-      </div>
-    {/if}
-    {#if punktene.length}
-      <div class="sender">
-        <h3 id={`${uid}-punktene`}>{BREVSTEG.punktene}</h3>
-        <ul aria-labelledby={`${uid}-punktene`}>
-          {#each punktene as punkt, i (i)}
-            <li>{punkt}</li>
-          {/each}
-        </ul>
-      </div>
-    {/if}
-    {#if virkninger.length}
-      <div class="virkning">
-        <h3>{BREVKONTROLL.naarDuSender}</h3>
-        <div class="virkninger" class:endelig={kanIkkeGjoeresOm}>
-          {#each virkninger as b, i (i)}<p>{b}</p>{/each}
-        </div>
-      </div>
-    {/if}
-    <div class="send">
-      <label class="avkryss" class:ugyldig={manglerKontroll && !kontrollert}>
-        <input
-          type="checkbox"
-          bind:checked={kontrollert}
-          bind:this={avkrysning}
-          aria-describedby={manglerKontroll && !kontrollert
-            ? `${uid}-hvorfor-ikke-send`
-            : undefined}
-          aria-invalid={manglerKontroll && !kontrollert ? 'true' : undefined}
-        />
-        <span>{bekreftelse}</span>
-      </label>
-      {#if manglerKontroll && !kontrollert}<p id={`${uid}-hvorfor-ikke-send`} class="feilmelding">
-          {BREVKONTROLL.hvorforIkke}
-        </p>{/if}
-      <div class="sendeknapp" bind:this={sendeknapp}>
-        <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
-          <Send size={16} aria-hidden="true" />
-          {kjernesak.sender && harSendt
-            ? BREVKONTROLL.sender
-            : proevIgjen
-              ? USIKKERT_UTFALL.proevIgjen
-              : sendTekst}
-        </Knapp>
-      </div>
-      {#if proevIgjen && !kjernesak.sender}
-        <Melding art="info" ikon role="alert">
-          <strong>{usikkert.tittel}</strong>
-          <p>{usikkert.forklaring}</p>
-          {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
-          {#if teamhindring}<p>{teamhindring}</p>{/if}
-        </Melding>
-        {#if gjenopptar}{@render laast?.()}{/if}
-      {:else if harSendt && kjernesak.feil && !kjernesak.sender}
-        <Melding art="feil">
-          <strong>{SENDEFEIL.tittel}</strong>
-          {#if avvisningsstatus === 403}
-            {@render utenTilgang()}
-          {:else if avvisning}
-            <p>{avvisning}</p>
-            {#if nummerEndret}
-              <p><a href={`#${uid}-brevet`}>{SENDEFEIL.seOverBrevet}</a></p>
-            {:else if avvisning === SENDEFEIL.serverfeil}
-              <p>{SENDEFEIL.proevSenere}</p>
-            {/if}
-          {:else}
-            {@const grunn = kjernesak.feil.startsWith(IKKE_SENDT)
-              ? kjernesak.feil.slice(IKKE_SENDT.length).trimStart()
-              : kjernesak.feil}
-            {#if grunn}<p>{grunn}</p>{/if}
+  {#if framlegging}
+    <Framlegging {...framlegging} kommando={medBrevet} bind:godkjennernavn bind:stilling />
+  {:else}
+    <section class="panel" aria-labelledby={`${uid}-sending`}>
+      <h2 id={`${uid}-sending`} class="visually-hidden">{BREVSTEG.sending}</h2>
+      <Brevsteg kontroll bind:element={stegviseren} />
+      <dl class="fakta">
+        <dt>{BREVKONTROLL.mottaker}</dt>
+        <dd>{mottakernavn}</dd>
+        {#each relasjoner as r (r.hva)}
+          {@const [foer, ...etter] = r.lenke && lesBrevet ? r.brev.split(r.lenke.tekst) : [r.brev]}
+          <dt>{r.hva}</dt>
+          <dd>
+            {foer}{#if r.lenke && etter.length}<Knapp
+                variant="lenke"
+                kompakt
+                onclick={() => vis(r.lenke!.brev)}>{r.lenke.tekst}</Knapp
+              >{etter.join(r.lenke.tekst)}{/if}
+          </dd>
+        {:else}
+          {#if svarerPaa}
+            <dt>{henvisning}</dt>
+            <dd>{BREVKONTROLL.svarerPaaBrev(svarerPaa)}</dd>
           {/if}
-        </Melding>
+        {/each}
+      </dl>
+      {#if innleggene?.rader.length}
+        <div class="sender">
+          <h3 id={`${uid}-innleggene`}>{innleggene.tittel}</h3>
+          <ul aria-labelledby={`${uid}-innleggene`}>
+            {#each innleggene.rader as rad, i (i)}
+              <li>{rad}</li>
+            {/each}
+          </ul>
+        </div>
       {/if}
-    </div>
-  </section>
+      {#if punktene.length}
+        <div class="sender">
+          <h3 id={`${uid}-punktene`}>{BREVSTEG.punktene}</h3>
+          <ul aria-labelledby={`${uid}-punktene`}>
+            {#each punktene as punkt, i (i)}
+              <li>{punkt}</li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
+      {#if virkninger.length}
+        <div class="virkning">
+          <h3>{BREVKONTROLL.naarDuSender}</h3>
+          <div class="virkninger" class:endelig={kanIkkeGjoeresOm}>
+            {#each virkninger as b, i (i)}<p>{b}</p>{/each}
+          </div>
+        </div>
+      {/if}
+      <div class="send">
+        <label class="avkryss" class:ugyldig={manglerKontroll && !kontrollert}>
+          <input
+            type="checkbox"
+            bind:checked={kontrollert}
+            bind:this={avkrysning}
+            aria-describedby={manglerKontroll && !kontrollert
+              ? `${uid}-hvorfor-ikke-send`
+              : undefined}
+            aria-invalid={manglerKontroll && !kontrollert ? 'true' : undefined}
+          />
+          <span>{bekreftelse}</span>
+        </label>
+        {#if manglerKontroll && !kontrollert}<p id={`${uid}-hvorfor-ikke-send`} class="feilmelding">
+            {BREVKONTROLL.hvorforIkke}
+          </p>{/if}
+        <div class="sendeknapp" bind:this={sendeknapp}>
+          <Knapp variant="primaer" opptatt={kjernesak.sender} onclick={send}>
+            <Send size={16} aria-hidden="true" />
+            {kjernesak.sender && harSendt
+              ? BREVKONTROLL.sender
+              : proevIgjen
+                ? USIKKERT_UTFALL.proevIgjen
+                : sendTekst}
+          </Knapp>
+        </div>
+        {#if proevIgjen && !kjernesak.sender}
+          <Melding art="info" ikon role="alert">
+            <strong>{usikkert.tittel}</strong>
+            <p>{usikkert.forklaring}</p>
+            {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
+            {#if teamhindring}<p>{teamhindring}</p>{/if}
+          </Melding>
+          {#if gjenopptar}{@render laast?.()}{/if}
+        {:else if harSendt && kjernesak.feil && !kjernesak.sender}
+          <Melding art="feil">
+            <strong>{SENDEFEIL.tittel}</strong>
+            {#if avvisningsstatus === 403}
+              {@render utenTilgang()}
+            {:else if avvisning}
+              <p>{avvisning}</p>
+              {#if nummerEndret}
+                <p><a href={`#${uid}-brevet`}>{SENDEFEIL.seOverBrevet}</a></p>
+              {:else if avvisning === SENDEFEIL.serverfeil}
+                <p>{SENDEFEIL.proevSenere}</p>
+              {/if}
+            {:else}
+              {@const grunn = kjernesak.feil.startsWith(IKKE_SENDT)
+                ? kjernesak.feil.slice(IKKE_SENDT.length).trimStart()
+                : kjernesak.feil}
+              {#if grunn}<p>{grunn}</p>{/if}
+            {/if}
+          </Melding>
+        {/if}
+      </div>
+    </section>
+  {/if}
 </div>
 
 <style>

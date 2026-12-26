@@ -63,6 +63,11 @@ export interface UtkastAv<A extends Art> {
   lagtTil?: Lagttilvalg;
   /** Sendingene der utfallet ikke er kjent. */
   sendes?: Sending[];
+  /**
+   * Pakkene brevet er lagt fram til godkjenning i, og valgene i den siste. En pakke som ikke ble
+   * lagret, finnes ikke på serveren.
+   */
+  framlagt?: { pakker: string[]; valg: string };
 }
 export type Utkast = { [A in Art]: UtkastAv<A> }[Art];
 

@@ -9,6 +9,7 @@
   import { ENDRINGSORDREN, NYSAK } from '#lib/components/varden/tekster/index.ts';
   import { bliMensDetSendes } from '#lib/components/varden/sendingigang.svelte.ts';
   import { utkastlager } from '#lib/components/varden/lagredeutkast.ts';
+  import { lagSaksgodkjenning } from '#lib/components/godkjenning/saksgodkjenning.svelte.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
   import { sakskortet } from '#lib/kjernesak/endringsordre.ts';
   import type { Spor } from '#kjerne/typer.ts';
@@ -17,6 +18,7 @@
   const sakId = $derived(page.params.sakId ?? '');
   // Leserens side kommer fra serveren (#705).
   const kjernesak = $derived(lagKjernesak({ sakId, prosjektId }));
+  const godkjenning = $derived(lagSaksgodkjenning({ prosjektId, sakId }));
 
   $effect(() => {
     if (sakId) void kjernesak.last();
@@ -44,6 +46,7 @@
 {#key [prosjektId, sakId, page.data.user?.id].join(':')}
   <Vardensak
     {kjernesak}
+    {godkjenning}
     {spor}
     kvittering={page.state.nySakSendt
       ? NYSAK.kvittering

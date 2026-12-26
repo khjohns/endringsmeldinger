@@ -1,0 +1,100 @@
+/** Kortene og historikken på siden for saken (U-15, U-22 og U-26 i BF-56). */
+import { describe, expect, it } from 'vitest';
+import type { Handling, Sakspakke } from '#lib/api/godkjenning.ts';
+import { forrigePakke, historikken, kortpakkene } from '../pakkene.ts';
+
+const FORHOLDET = { svar: { spor: 'forhold', gjelder: 'paaberopelsen' } };
+const VEDERLAGET = { svar: { spor: 'vederlag', gjelder: 'kravet' } };
+
+const pakke = (nr: number, p: Partial<Sakspakke> = {}): Sakspakke => ({
+  pakke_id: `p${nr}`,
+  sak_id: 's',
+  brevtittel: 'Svar på påberopelse',
+  saksbehandler: 'Kari Lund',
+  godkjenner: 'Ola Berg',
+  lagt_fram: `2026-10-0${nr}T08:00:00.000Z`,
+  kommentar: null,
+  verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+  handling: null,
+  venter_paa_deg: false,
+  kan_trekkes: true,
+  saken_er_endret: false,
+  kommando: FORHOLDET,
+  ...p,
+});
+const gjort = (handling: Handling['handling'], h: Partial<Handling> = {}): Handling => ({
+  handling,
+  av: 'Ola Berg',
+  tidspunkt: '2026-10-08T10:00:00.000Z',
+  grunn: null,
+  kommentar: null,
+  fullmakt: null,
+  event_id: null,
+  ...h,
+});
+const idene = (pakker: Sakspakke[], kanSendes = () => true) =>
+  kortpakkene(pakker, kanSendes).map((p) => p.pakke_id);
+
+describe('kortene', () => {
+  it('viser den som venter, og en retur på et annet krav', () => {
+    const retur = pakke(1, { handling: gjort('returnert'), kommando: VEDERLAGET });
+    expect(idene([pakke(2), retur])).toEqual(['p2', 'p1']);
+  });
+
+  it('en retur forsvinner når svaret på det samme er lagt fram på nytt', () => {
+    expect(idene([pakke(2), pakke(1, { handling: gjort('returnert') })])).toEqual(['p2']);
+  });
+
+  it('en retur forsvinner når kjernen ikke lenger godtar brevet, men ikke et brev som venter', () => {
+    const retur = pakke(1, { handling: gjort('returnert'), kommando: VEDERLAGET });
+    expect(idene([pakke(2), retur], () => false)).toEqual(['p2']);
+  });
+
+  it('et godkjent brev har ikke noe kort', () => {
+    expect(idene([pakke(1, { handling: gjort('godkjent') })])).toEqual([]);
+  });
+});
+
+it('forrige pakke er den nyeste som svarer på det samme', () => {
+  const pakker = [pakke(3, { kommando: VEDERLAGET }), pakke(2), pakke(1)];
+  expect(forrigePakke(pakker, FORHOLDET)?.pakke_id).toBe('p2');
+  expect(forrigePakke(pakker, { svar: { spor: 'forhold', gjelder: 'en annen' } })).toBeNull();
+});
+
+describe('historikken', () => {
+  it('har returen, den nye framleggingen og godkjenningen med fullmakten i rekkefølge', () => {
+    const [brev] = historikken([
+      pakke(2, {
+        handling: gjort('godkjent', { fullmakt: { art: 'beloep', beloep: 185000 } }),
+      }),
+      pakke(1, {
+        kommentar: 'Se på begrunnelsen.',
+        handling: gjort('returnert', { grunn: 'endres', kommentar: 'Skriv prisen.' }),
+      }),
+    ]);
+    expect(brev!.rader.map((r) => [r.tekst.replace(/\s/g, ' '), r.kommentar])).toEqual([
+      ['Kari Lund la fram brevet for Ola Berg', 'Se på begrunnelsen.'],
+      ['Ola Berg returnerte brevet', 'Skriv prisen.'],
+      ['Kari Lund la fram brevet på nytt for Ola Berg', null],
+      ['Ola Berg bekreftet fullmakt til 185 000 kr og godkjente brevet. Brevet ble sendt.', null],
+    ]);
+  });
+
+  it('er tom når det bare er en framlegging', () => {
+    expect(historikken([pakke(1)])).toEqual([]);
+  });
+
+  it('et nytt svar etter et godkjent brev står for seg og er ikke lagt fram på nytt', () => {
+    const brev = historikken([
+      pakke(2, { handling: gjort('trukket', { av: 'Kari Lund' }) }),
+      pakke(1, { handling: gjort('godkjent', { fullmakt: { art: 'ubegrenset' } }) }),
+    ]);
+    expect(brev.map((b) => b.rader.map((r) => r.tekst))).toEqual([
+      [
+        'Kari Lund la fram brevet for Ola Berg',
+        'Ola Berg bekreftet ubegrenset fullmakt og godkjente brevet. Brevet ble sendt.',
+      ],
+      ['Kari Lund la fram brevet for Ola Berg', 'Kari Lund tok brevet tilbake'],
+    ]);
+  });
+});

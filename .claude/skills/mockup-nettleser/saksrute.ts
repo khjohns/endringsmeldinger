@@ -46,7 +46,8 @@
  *
  * Med `--godkjenning` legges hvert svar fra byggherren fram for godkjenneren, som er logget inn for
  * seg. Godkjenneren returnerer det første svaret og godkjenner så hvert av dem på sidene i BF-56
- * (`godkjenningside.ts`, #3533).
+ * (`godkjenningside.ts`, #3533). Byggherren skriver svaret i skjemaet og legger det fram fra
+ * brevkontrollen, og tar det første tilbake én gang (`framleggingside.ts`).
  *
  * Med `--behold` står alt og kjører til Ctrl+C, med innlogging per side i nettleseren:
  * `http://localhost:5173/api/auth/catenda/login?return_to=/<prosjekt>/<sak>` med cookien
@@ -77,6 +78,7 @@ import { erHverdag, erLoerdag } from '../../../kjerne/regler/hverdager.ts';
 import { TESTSAKER, testsakSomForloep } from './testsaker.ts';
 import { globalPlaywright, startNettleser } from './nettleser.mjs';
 import { kjoerRapporten, skrivProsjektet } from './rapportside.ts';
+import { framleggingen } from './framleggingside.ts';
 import { behandleBrevet } from './godkjenningside.ts';
 
 const { values } = parseArgs({
@@ -800,32 +802,22 @@ try {
     return { TE: await hode(te), BH: await hode(bh) };
   }
 
-  /** Legger svaret fram som byggherren, og godkjenneren behandler det i nettleseren (#3533). */
-  async function gjennomGodkjenningen(sak: string, kommando: Kommando, forventet: number) {
-    const godkjenninger = `/api/kjerne/saker/${sak}/godkjenninger`;
-    const grunnlag = await kjerneKall<{ godkjennere: { id: string; navn: string | null }[] }>(bh, 'POST', `${godkjenninger}/grunnlag`, {
-      expected_version: forventet,
-      kommando,
-    });
-    const valgt = grunnlag.kropp.godkjennere?.find((g) => g.navn === BRUKERE.godkjenner.name);
-    if (!valgt) throw new Error(`Godkjenneren kan ikke velges: ${grunnlag.status} ${JSON.stringify(grunnlag.kropp)}`);
+  /** Byggherren legger svaret fram i skjemaet, og godkjenneren behandler det, begge i nettleseren (#3533). */
+  async function gjennomGodkjenningen(sak: string, kommando: Kommando) {
     await behandleBrevet({
       side: godkjenner!,
       frontend: FRONTEND,
       utdata: UT,
       returnerFoerst: !harReturnert,
-      async leggFram() {
-        const lagt = await kjerneKall<{ pakke_id: string }>(bh, 'POST', godkjenninger, {
-          expected_version: forventet,
-          kommando_id: randomUUID(),
-          kommando,
-          godkjenner_id: valgt.id,
-          kommentar: 'Se særlig på begrunnelsen.',
-          stilling: 'Prosjektleder',
-        });
-        console.log(`BH  POST /api/kjerne/saker/{sak}/godkjenninger: ${lagt.status} ${JSON.stringify(lagt.kropp)}`);
-        if (lagt.status !== 201) throw new Error('Svaret ble ikke lagt fram');
-      },
+      leggFram: framleggingen({
+        side: bh,
+        saksrute: (spor) => `${FRONTEND}/${katalog.prosjekt}/${sak}?spor=${spor}`,
+        utdata: UT,
+        kommando,
+        godkjenner: BRUKERE.godkjenner.name,
+        taTilbake: !harReturnert,
+        medBilder: !harReturnert,
+      }),
     });
     harReturnert = true;
   }
@@ -845,7 +837,7 @@ try {
     async kommando(kommando, part, forventet) {
       const side = part === 'TE' ? te : bh;
       if (godkjenner && part === 'BH' && 'svar' in kommando && kommando.svar) {
-        await gjennomGodkjenningen(sak, kommando, forventet);
+        await gjennomGodkjenningen(sak, kommando);
         return (await lesJournal(sak)).filter((r) => r.versjon > forventet);
       }
       const sendt = await kjerneKall(side, 'POST', `/api/kjerne/saker/${sak}/kommandoer`, {
