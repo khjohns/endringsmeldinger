@@ -14,11 +14,13 @@ import type {
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { varsleneI } from './bortfallet.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
-import { varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
 import {
   erKravpostvarselhjemmel,
   erStandpunktTilVarsel,
   type Innsigelseshjemmel,
+  type Krav,
   type Kravpostvarselhjemmel,
   type Spor,
   SPOR,
@@ -275,10 +277,22 @@ function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Vars
   }
 }
 
+/** Kravpostene som ikke er krevd særskilt, der byggherren har uttalt seg om varselet etter § 34.1.3 (VS-U167). */
+const vanligeKravposter = (sagt: readonly Uttalelsen[], krav: Krav | null): Varselet[] =>
+  krav?.spor !== 'vederlag'
+    ? []
+    : kravposterI(krav).flatMap((post) =>
+        !post.saerskilt && sagt.some((x) => x.post === post.id && x.hjemmel === '34.1.3')
+          ? [varseletVedKravposten(post, '34.1.3')]
+          : []
+      );
+
 /** Det som er sagt i sporet, og vurderingen av hvert varsel et nytt svar tar stilling til. */
 function lest(p: Utledning, spor: Spor, gjelder?: string) {
   const sagt = detSomErSagt(p, spor);
-  const varslene = varsleneSvaretGjelder(p, spor, gjelder).map((v) => {
+  const iSvaret = varsleneSvaretGjelder(p, spor, gjelder);
+  const krav = p.spor[spor].krav.find((k) => k.id === gjelder) ?? p.spor[spor].gjeldendeKrav;
+  const varslene = [...iSvaret, ...vanligeKravposter(sagt, krav)].map((v) => {
     const vurdert = vurderingen(sagt, medFristen(v));
     return { ...v, gjelder: v.post ?? v.varsel, vurdert };
   });

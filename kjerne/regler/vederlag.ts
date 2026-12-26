@@ -196,9 +196,9 @@ export const beloepetStilles = (etterRegel: boolean, aksepterer: unknown): boole
  * `kontroller` fører dem: varselet etter § 34.1.2 der varslingsplikten gjelder (OV-U15), og for
  * hver post beløpet når posten har et fast beløp å vurdere (`beloepetStilles`), med beløpet
  * byggherren godkjenner ved en delvis godkjenning (KA-U42), svaret på oppgjørsformen for en
- * kravpost (§ 34.2.2, KA-U57 (d)) og for en særskilt kravpost varselet etter § 34.1.3 og
- * beløpet etter begrensningen når den er påberopt. Svaret på varselet etter § 34.3.3 og § 34.4
- * er ikke påkrevd (VS-U57, VS-U77) og står i `stiltIKravposten`.
+ * kravpost (§ 34.2.2, KA-U57 (d)), for en særskilt kravpost varselet etter § 34.1.3, og beløpet
+ * etter begrensningen når den er påberopt, også for en vanlig kravpost (VS-U167). Spørsmålet om
+ * varselet etter § 34.3.3 og § 34.4 står i `stiltIKravposten`.
  */
 export function stilteSpoersmaal(svar: Vederlagssvar, regler: Varslingsplikt): StiltIVederlaget[] {
   const ut: StiltIVederlaget[] = [];
@@ -220,12 +220,12 @@ export function stilteSpoersmaal(svar: Vederlagssvar, regler: Varslingsplikt): S
       if (beloepetStilles(!!regelen(p), p.aksepterer))
         for (const b of beloepet(p)) ut.push({ post: p, ...b });
       ut.push({ post: p, felt: 'aksepterer', besvart: !mangler(p.aksepterer) });
-      if (!p.saerskilt) continue;
-      ut.push({
-        post: p,
-        felt: 'saerskilt_varslet_i_tide',
-        besvart: !mangler(p.saerskilt_varslet_i_tide),
-      });
+      if (p.saerskilt)
+        ut.push({
+          post: p,
+          felt: 'saerskilt_varslet_i_tide',
+          besvart: !mangler(p.saerskilt_varslet_i_tide),
+        });
       // Valg 2 i #1047, OV-U106: beløpet etter begrensningen når den er påberopt og byggherren
       // godkjenner fast sum for posten.
       if (begrensningPaaberopt(p) && fastSum(p))
@@ -561,7 +561,8 @@ export function kontrollerVarseletForVederlag(v: {
 /**
  * Svarene på oppgjørsformen for en kravpost regelen krever, og som er ubesvart (#2025): den
  * oppgjørsformen byggherren mener når beregningsregelen ikke godtas eller tilbudet ikke
- * aksepteres, uten kravet om tilbud (arbeidsvalget i #479, svar 3 A 10.11 for #1663), og
+ * aksepteres, uten kravet om tilbud (arbeidsvalget i #479, svar 3 A 10.11 for #1663),
+ * standpunktet til varselet etter § 34.3.3 eller § 34.4 (VS-U146 punkt 12), og
  * justeringen når byggherren godtar justerte enhetspriser. Kilden for kravet om justeringen
  * kontrolleres i #2025 (arbeidsvalget 16.11).
  */
@@ -570,18 +571,47 @@ export function ubesvartIKravposten(
     aksepterer?: unknown;
     oensket_oppgjoersform?: unknown;
     krever_tilbud?: unknown;
+    varslet_i_tide?: unknown;
     godtar_justering?: unknown;
   },
   post: { oppgjoersform: Oppgjoersform; justert?: boolean }
-): ('oensket_oppgjoersform' | 'godtar_justering')[] {
+): ('oensket_oppgjoersform' | 'varslet_i_tide' | 'godtar_justering')[] {
   return [
     ...(p.aksepterer === false && mangler(p.oensket_oppgjoersform) && p.krever_tilbud !== true
       ? (['oensket_oppgjoersform'] as const)
       : []),
+    ...(trengerVarsel(post) && mangler(p.varslet_i_tide) ? (['varslet_i_tide'] as const) : []),
     ...(justerteEnhetspriser(post) && p.aksepterer === true && mangler(p.godtar_justering)
       ? (['godtar_justering'] as const)
       : []),
   ];
+}
+
+/** Kravposten bygger på et varsel etter § 34.3.3 (justerte enhetspriser) eller § 34.4 (regningsarbeid) (KA-U64). */
+const trengerVarsel = (post: { oppgjoersform: Oppgjoersform; justert?: boolean }): boolean =>
+  post.oppgjoersform === 'regningsarbeid' || justerteEnhetspriser(post);
+
+/**
+ * Standpunktet til varselet etter § 34.3.3 eller § 34.4 i svaret på kravet: om byggherren har en
+ * innsigelse (VS-U146 punkt 12), og hva den går ut på (VS-U146 punkt 14). Feilene står på
+ * `<navn>.<felt>`.
+ */
+export function kontrollerVarseletForKravposten(
+  navn: string,
+  p: { varslet_i_tide?: unknown; mener_om_varselet?: unknown },
+  post: { oppgjoersform: Oppgjoersform; justert?: boolean }
+): void {
+  const feil: Record<string, string> = {};
+  if (ubesvartIKravposten(p, post).includes('varslet_i_tide'))
+    feil[`${navn}.varslet_i_tide`] =
+      'mangler: svaret må si om byggherren har en innsigelse mot varselet';
+  if (
+    p.mener_om_varselet !== undefined &&
+    (p.varslet_i_tide !== false ||
+      !MENER_OM_VARSELET.includes(p.mener_om_varselet as MenerOmVarselet))
+  )
+    feil[`${navn}.mener_om_varselet`] = 'må angi hva innsigelsen mot varselet gjelder';
+  if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
 /** Et spørsmål om oppgjørsformen for en kravpost (`stiltIKravposten`). */
@@ -598,8 +628,7 @@ export type SpoersmaalIKravposten =
  * (arbeidsvalget i #479), kravet om tilbud for en beregningsregel som ikke er godtatt (KA-U69,
  * KA-U71), varselet etter § 34.3.3 og § 34.4 (KA-U64, VS-U56) og justeringen for justerte
  * enhetspriser (KA-U68, VS-U56). Et svar på et spørsmål som ikke stilles, avviser
- * `kontrollerOppgjoersformen`. Etter § 34.4 er «i tide» bare oppgivelsen av en innsigelse som
- * står (`kontrollerOppgivelsenEtter344`, VS-U63). Kravet om tilbud sendes med `aksepterer: false`
+ * `kontrollerOppgjoersformen`. Kravet om tilbud sendes med `aksepterer: false`
  * (KA-U71).
  */
 export function stiltIKravposten(
@@ -611,7 +640,7 @@ export function stiltIKravposten(
     'aksepterer',
     ...(p.aksepterer === false ? (['oensket_oppgjoersform'] as const) : []),
     ...(etterBeregningsregel(post) && p.aksepterer !== true ? (['krever_tilbud'] as const) : []),
-    ...(post.oppgjoersform === 'regningsarbeid' || justert ? (['varslet_i_tide'] as const) : []),
+    ...(trengerVarsel(post) ? (['varslet_i_tide'] as const) : []),
     ...(justert ? (['godtar_justering'] as const) : []),
   ];
 }
@@ -663,11 +692,9 @@ export function kontrollerOppgjoersformen(
     feil[`${navn}.krever_tilbud`] =
       'kan ikke stå når byggherren godtar beregningsregelen for kravposten';
   const justert = justerteEnhetspriser(post);
-  // KA-U64: varselet etter § 34.3.3 gjelder justerte enhetspriser, og § 34.4 regningsarbeid.
-  const trengerVarsel = post.oppgjoersform === 'regningsarbeid' || justert;
   if (p.varslet_i_tide != null && typeof p.varslet_i_tide !== 'boolean')
     feil[`${navn}.varslet_i_tide`] = 'er verken true eller false';
-  else if (p.varslet_i_tide != null && !trengerVarsel)
+  else if (p.varslet_i_tide != null && !trengerVarsel(post))
     feil[`${navn}.varslet_i_tide`] =
       'gjelder bare varselet etter punkt 34.3.3 for justerte enhetspriser og punkt 34.4 for regningsarbeid';
   // KA-U68: justeringen gjelder justerte enhetspriser, og byggherren tar stilling til den når

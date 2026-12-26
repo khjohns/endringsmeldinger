@@ -25,6 +25,7 @@ import {
   kontrollerKunnskapsdatoene,
   opplysningerOmKunnskapsdatoen,
   avvikIVederlagsvarslene,
+  varseletVedKravposten,
   varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -52,7 +53,7 @@ import {
 import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
-import { erKravetSelv, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
+import { erKravetSelv, kravposterI, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import { varseletEtter3412 } from './varslene.ts';
 import {
   kontrollerHenvisningene,
@@ -498,7 +499,12 @@ function utledSporene(
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
-      .map((p) => ({ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }));
+      .map((p) => {
+        const post = krav && kravposterI(krav).find((k) => k.id === p.gjelder);
+        return post && p.hjemmel === '34.1.3'
+          ? varseletVedKravposten(post, p.hjemmel)
+          : { post: null, hjemmel: p.hjemmel, varsel: p.gjelder };
+      });
     return [...iKravpostene, ...varslene].map((v) => {
       const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
       const iDokument = varsleneVedForholdssvaret(s).find(

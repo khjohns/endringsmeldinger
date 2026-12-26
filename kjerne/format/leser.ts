@@ -230,8 +230,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
   for (const t of tillatt)
     if (t.paakrevd && !ut.some((s) => s.art === t.art))
       throw new Uforstaatt(`${sti}: svaret på ${spor} mangler standpunktet ${t.art}`);
-  if (!(spor === 'vederlag' && 'regelversjon' in svar && !('utregning' in svar)))
-    lesing.kontrollerStandpunktene?.(ut, utregning, sti);
+  lesing.kontrollerStandpunktene?.(ut, utregning, sti);
   const subsidiaertVerdi = lesing.subsidiaertVerdi;
   if (
     'subsidiaert_resultat' in utregning !==
@@ -390,6 +389,8 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
   const spor = e.spor as Spor;
   const standpunkter = standpunkterISvaret(spor, e, sti);
+  if (spor === 'vederlag' && standpunkter.some((s) => s.art === 'beloep'))
+    throw new Uforstaatt(`${sti}: svaret på vederlagskravet lagres uten utregningen (VS-U165)`);
   const beslutningsgrunnlag = lesBeslutningsgrunnlag(
     spor,
     e.beslutningsgrunnlag,

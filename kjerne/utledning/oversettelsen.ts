@@ -10,7 +10,6 @@ import { dokumenterI } from '../format/leser.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { standpunktId } from '../spor/forhold/format.ts';
 import { innsigelseneFoer, innsigelseneISporene } from './innsigelser.ts';
-import { LESING_I_VEDERLAGET } from '../spor/vederlag/format.ts';
 import { utregningenFraStandpunktene } from '../spor/vederlag/frysing.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
 import { svaretPaaForholdet } from './gjeldende.ts';
@@ -120,12 +119,6 @@ function oversattVederlag(
     forskyvning,
     krav,
     innsigelseneISporene(foer, svarene)
-  );
-  LESING_I_VEDERLAGET.kontrollerUtregningen(
-    standpunkter,
-    utregning,
-    beslutning.virkninger,
-    'vederlagssvaret'
   );
   const s = { ...svar, ...innhold, beslutningsgrunnlag: beslutning };
   delete s.uoversatt;

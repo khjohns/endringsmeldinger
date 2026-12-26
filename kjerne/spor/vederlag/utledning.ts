@@ -129,12 +129,15 @@ export const varsleneForKravpostene = (
   k: Krav
 ): { post: string; hjemmel: Kravpostvarsel['hjemmel']; varsel: string }[] =>
   kravposterI(k).flatMap((p) =>
-    varslenePostenTrenger(p).map((hjemmel) => ({
-      post: p.id,
-      hjemmel,
-      varsel: varseletForKravposten(p, hjemmel)?.id ?? p.id,
-    }))
+    varslenePostenTrenger(p).map((hjemmel) => varseletVedKravposten(p, hjemmel))
   );
+
+/** Varselet etter `hjemmel` for kravposten `p`, også når den ikke trenger et (VS-U167). */
+export const varseletVedKravposten = (p: Kravpost, hjemmel: Kravpostvarsel['hjemmel']) => ({
+  post: p.id,
+  hjemmel,
+  varsel: varseletForKravposten(p, hjemmel)?.id ?? p.id,
+});
 
 /**
  * Hvorfor varslene brevet `d` viser til i vederlaget, ikke henger sammen med saken før det (`foer`), eller `null`: hvert

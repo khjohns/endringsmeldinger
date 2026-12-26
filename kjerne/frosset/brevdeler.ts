@@ -350,16 +350,14 @@ export const gjelderAnnetVarsel = (
 /**
  * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
  * påberopt at det kom for sent før. Det gjelder også antall dager etter § 33.6.1 og svaret
- * bare på varselet (VS-U110). Svaret på forespørselen etter § 33.6.2 er ikke et varsel, og etter
- * § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63).
+ * bare på varselet (VS-U110). Svaret på forespørselen etter § 33.6.2 er ikke et varsel.
  */
 export function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   t: Pick<Tekst, 'saken' | 'nytt'>
 ): boolean {
   if (!p.iTide) return false;
-  if (p.art === 'rettidighet' && (!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4'))
-    return false;
+  if (p.art === 'rettidighet' && !erVarselhjemmel(p.hjemmel)) return false;
   return !innsigelsenFoer(p, t);
 }
 

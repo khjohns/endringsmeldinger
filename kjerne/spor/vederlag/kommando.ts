@@ -28,6 +28,7 @@ import {
   kontrollerHovedvarseletISvaret,
   kontrollerOppgjoersformen,
   kontrollerSvaretPaaVarselet,
+  kontrollerVarseletForKravposten,
   kontrollerVarseletForVederlag,
   stilteSpoersmaal,
   stiltIKravposten,
@@ -203,6 +204,7 @@ function kravpoststandpunkter(
       gjelder,
       hjemmel,
       i_tide: svar.varslet_i_tide,
+      ...(svar.mener_om_varselet === undefined ? {} : { mener: svar.mener_om_varselet }),
     });
   if (typeof svar.godtar_justering === 'boolean')
     ut.push({
@@ -1315,14 +1317,18 @@ function ugyldigIVederlaget(
   ];
 }
 
-/**
- * Feilene i oppgjørsformen for hver kravpost, etter kravpostens `id` (#2171).
- */
+/** Feilene i oppgjørsformen og varselet for hver kravpost, etter kravpostens `id` (#2171). */
 const feilIOppgjoersformen = (v: Svarvurdering, krav: Krav) =>
   new Map(
     kravpostvurderinger(v, krav).map(
       ({ post, svar }) =>
-        [post.id, avvisteFelt(() => kontrollerOppgjoersformen(post.id, svar, post))] as const
+        [
+          post.id,
+          {
+            ...avvisteFelt(() => kontrollerOppgjoersformen(post.id, svar, post)),
+            ...avvisteFelt(() => kontrollerVarseletForKravposten(post.id, svar, post)),
+          },
+        ] as const
     )
   );
 
@@ -1399,15 +1405,13 @@ export function lagIVederlaget(
   const lagI = (fylt: Svarvurdering) => lagIUtfyllingen(fylt, utkast, krav, p, regler);
   const beloepet = lagI(utfylt(regelGodtatt));
   const formene = lagI(
-    utfylt(({ saerskilt_varslet_i_tide: saerskiltITide }, post) =>
-      post.oppgjoersform === 'tilbud'
-        ? { saerskilt_varslet_i_tide: saerskiltITide, aksepterer: true }
-        : {
-            saerskilt_varslet_i_tide: saerskiltITide,
-            aksepterer: false,
-            oensket_oppgjoersform: denAndreRegelen(post.oppgjoersform),
-          }
-    )
+    utfylt((svar, post) => ({
+      saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide,
+      hvis_for_sent: svar.hvis_for_sent,
+      ...(post.oppgjoersform === 'tilbud'
+        ? { aksepterer: true }
+        : { aksepterer: false, oensket_oppgjoersform: denAndreRegelen(post.oppgjoersform) }),
+    }))
   ).filter(({ s }) => s.art === 'oppgjoersform');
   // Uten justerte enhetspriser er utfyllingen for varselet den samme som for beløpet.
   const justeres = svarene.some(({ post }) => justerteEnhetspriser(post));
@@ -1477,6 +1481,7 @@ function lagIUtfyllingen(
       varslet_i_tide: svar.varslet_i_tide,
       godtar_justering: svar.godtar_justering,
       saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide,
+      hvis_for_sent: svar.hvis_for_sent === 'gjelder_ikke' ? svar.hvis_for_sent : undefined,
       // OV-U106: uten fast sum står begrensningen uten beløp.
       begrenset_beloep:
         svar.saerskilt_varslet_i_tide === false &&

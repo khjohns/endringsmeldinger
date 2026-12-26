@@ -39,7 +39,7 @@ import { svarkjeden } from '../utledning/kontroller.ts';
 import { gjeldendeDokumenter, harSagtNoe } from '../utledning/dokumentene.ts';
 import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { innsigelseneFoer, innsigelserAaSvarePaa } from '../utledning/innsigelser.ts';
+import { innsigelserAaSvarePaa } from '../utledning/innsigelser.ts';
 import {
   NYTTELAST_I_FRISTEN,
   vurderingeneISvaretPaaFristvarselet,
@@ -150,8 +150,6 @@ function kontrollerSvar(
         krav,
         paaberopelse,
         foresporsel: foresporselForFristsvar(u),
-        // VS-U80, VS-U81: innsigelsene fra svarene før, som i frysingen.
-        staar: innsigelseneFoer(u, s.spor, krav.id),
       },
       regler
     );
