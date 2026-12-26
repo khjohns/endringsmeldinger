@@ -93,6 +93,12 @@
      "VS-U146"
     ],
     "naa": "9795d39b06e89798"
+   },
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "34130d1f1e1026d5"
    }
   }
  },
@@ -118,6 +124,12 @@
      "VS-U146"
     ],
     "naa": "e22015b458030658"
+   },
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "34130d1f1e1026d5"
    }
   }
  },
@@ -136,6 +148,12 @@
      "VS-U146"
     ],
     "naa": "e22015b458030658"
+   },
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "34130d1f1e1026d5"
    }
   }
  },
@@ -498,9 +516,10 @@
   "steder": {
    "KOE-17 forholdet": {
     "vedtak": [
-     "VS-U167"
+     "VS-U167",
+     "VS-U146"
     ],
-    "naa": "366fb8e2e3c9bdb5"
+    "naa": "9a248aaddc75f45b"
    },
    "KOE-17 saken": {
     "vedtak": [
@@ -533,6 +552,12 @@
      "VS-U146"
     ],
     "naa": "3097a9c8ff6a76e6"
+   },
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "34130d1f1e1026d5"
    }
   }
  },
@@ -560,6 +585,12 @@
      "VS-U146"
     ],
     "naa": "56acd59c3b6e9094"
+   },
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "34130d1f1e1026d5"
    }
   }
  },
@@ -590,6 +621,12 @@
      "VS-U146"
     ],
     "naa": "1c0a2fd91081a94b"
+   },
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "34130d1f1e1026d5"
    }
   }
  },
@@ -600,6 +637,12 @@
      "VS-U146"
     ],
     "naa": "e691dde77f1b2cec"
+   },
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "e09454203e14d26a"
    },
    "KOE-17 vederlaget": {
     "vedtak": [
@@ -739,6 +782,66 @@
      "VS-U146"
     ],
     "naa": "a8f1363e4382e9ce"
+   }
+  }
+ },
+ "F-MM-G30-kontroll": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "e09454203e14d26a"
+   }
+  }
+ },
+ "F-MM-G36": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "e09454203e14d26a"
+   }
+  }
+ },
+ "F-MM-F-hindring-prekludert": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "e09454203e14d26a"
+   }
+  }
+ },
+ "F-MM-HF-U5-grunnlag": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "e09454203e14d26a"
+   }
+  }
+ },
+ "BF-02A": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "e09454203e14d26a"
+   }
+  }
+ },
+ "BF-02C": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U146"
+    ],
+    "naa": "e09454203e14d26a"
    }
   }
  }

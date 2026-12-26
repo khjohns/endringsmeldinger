@@ -223,8 +223,23 @@ describe('raden for en KOE', () => {
         'KOE-17'
       ).forhold.svar;
     expect(await svar(true), 'kontrollsak').toEqual({ resultat: 'godkjent', subsidiaert: false });
-    expect(await svar(false)).toEqual({ resultat: 'godkjent', subsidiaert: true });
+    expect(await svar(false)).toEqual({
+      resultat: 'godkjent',
+      subsidiaert: true,
+      mener_om_varselet: 'for_sent',
+    });
   });
+
+  it.each(['for_sent', 'mangler', 'for_sent_og_mangler'])(
+    'raden har det byggherren mener om varselet etter punkt 32.2: %s (VS-U146 punkt 14)',
+    async (mener) => {
+      const r = await rapportFor([
+        paaberopelsen('KOE-17'),
+        svaret('KOE-17', [{ ...forholdet('godkjent', false), mener_om_varselet: mener }]),
+      ]);
+      expect(koen(r, 'KOE-17').forhold.svar).toMatchObject({ mener_om_varselet: mener });
+    }
+  );
 
   it('en ny kravversjon har ikke svaret på den forrige, og enigheten om det står (J-1 A, D-8)', async () => {
     const steg = [

@@ -429,9 +429,23 @@ describe('Excel-fila for rapporten (#3099)', () => {
       false,
       'Gjør gjeldende at varselet kom for sent. Subsidiært: enig i påberopelsen',
     ],
-  ])(
+    [
+      'irregulaer_endring',
+      'godkjent',
+      false,
+      'Gjør gjeldende at varselet mangler. Subsidiært: enig i påberopelsen',
+      'mangler',
+    ],
+    [
+      'irregulaer_endring',
+      'avslaatt',
+      false,
+      'Gjør gjeldende at varselet mangler og uansett kom for sent. Subsidiært: avslår kravet på endringsordre',
+      'for_sent_og_mangler',
+    ],
+  ] as [string, string, boolean | undefined, string, string?][])(
     'svaret på påberopelsen av %s med resultatet %s har ordene i brevet (GR-U32, LV-U84, U-5)',
-    async (underkategori, resultat, iTide, ventet) => {
+    async (underkategori, resultat, iTide, ventet, mener) => {
       const r = await rapportFor([
         { ...kravet('KOE-17', [])[0]!, underkategori },
         {
@@ -443,6 +457,7 @@ describe('Excel-fila for rapporten (#3099)', () => {
               spor: 'forhold',
               resultat,
               ...(iTide === undefined ? {} : { varslet_i_tide: iTide }),
+              ...(mener === undefined ? {} : { mener_om_varselet: mener }),
             },
           ],
         },
