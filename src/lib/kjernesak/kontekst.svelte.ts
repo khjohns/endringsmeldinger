@@ -37,7 +37,7 @@ import {
   type LastetKjernesak,
 } from '#lib/api/kjerne.ts';
 import { utledJournal, type Vedleggsoppslag } from '#kjerne/kommandoer/skriving.ts';
-import { tilbudte, tilbudteLagtTil } from '#kjerne/kommandoer/handlinger.ts';
+import { tilbudte } from '#kjerne/kommandoer/handlinger.ts';
 import {
   lagForSvaretBarePaaVarslene,
   lagForUtkastet,
@@ -56,51 +56,22 @@ import type { Part, Spor, SvarbarVarselhjemmel } from '#kjerne/typer.ts';
 
 /** Sporet kjernen gir hvert element i saken, for brevene i Varden (#1663). */
 export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
-/**
- * Varselet eller kravet lagt til som TE kan rette datoen for, og datoen som gjelder etter
- * rettingene (MM-U59 punkt 8 og 18, MM-U63), for tråden og skjemaene i Varden (BF-50).
- */
-export { detSomRettes } from '#kjerne/kommandoer/rettingen.ts';
 // GR-U34 punkt 6: dokumentene byggherren kan vise til i henvisningen (`svaretutenfor.ts`).
 export { korrespondansenFraByggherren } from '#kjerne/kommandoer/nyttelast.ts';
-export { datoenDetBleSendt, datoenSomGjelder } from '#kjerne/utledning/dagene.ts';
+export { datoenDetBleSendt } from '#kjerne/utledning/dagene.ts';
 export { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
-/**
- * Saken slik den var dagen et svar lagt til oppgir (OV-U98), for svarskjemaet i Varden, og datoen
- * etter rettingene for et varsel i tidslinja (U-8 i BF-52).
- */
-import { sakenPaaDagen, type SakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
-export { datoEtterRettingene, sakenNaa } from '#kjerne/utledning/rettingen.ts';
-export { sakenPaaDagen, type SakenPaaDagen };
 /** G-10 i BF-52: datoene ved varselet, som skjemaene i Varden viser. */
 export {
   datoeneVedVarselet,
   utsagnetMedDatoen,
   type DatertUtsagn,
 } from '#kjerne/utledning/visning.ts';
-/** G-2 i BF-49: feltene med tekst fra løsningen, som et krav og et svar lagt til ikke har (OV-U80). */
-export { KRAVTEKSTENE, SVARTEKSTENE } from '#kjerne/kommandoer/kommando.ts';
-
-/**
- * Kravversjonen som var gjeldende på dagen et svar lagt til ble sendt, som svaret gjelder (OV-U98),
- * og påberopelsen og svaret på forholdet et svar på vederlag eller frist regnes med, for
- * svarskjemaene i Varden.
- */
-export {
-  kravversjonenPaaDagen,
-  paaberopelsenPaaDagen,
-  svaretPaaForholdetPaaDagen,
-} from '#kjerne/utledning/gjeldende.ts';
-
-/**
- * D-9 i BF-49, OV-U98: svaret kunne godtas på dagen, så en aksept lagt til kan gjelde det (G-7).
- */
-export { svaretKunneGodtas, varselEtter3412KrevesIkke } from '#kjerne/utledning/gjeldende.ts';
+export { varselEtter3412KrevesIkke } from '#kjerne/utledning/gjeldende.ts';
 export { BREVFELTENE } from '#kjerne/kommandoer/kommando.ts';
 
 /** Akseptfristen i byggherrens gjeldende svar så lenge TE kan godta det (HF-U23), for Varden (#2120). */
 export { akseptfristen } from '#kjerne/utledning/visning.ts';
-export { erRegistrertEndringsordre, sisteDatoopplysning } from '#kjerne/spor/forhold/utledning.ts';
+export { sisteDatoopplysning, varsleneEtterDato } from '#kjerne/spor/forhold/utledning.ts';
 /** Lagene svaret på forholdet opptar foran sporet i brevet med et svar (OV-U32). */
 export { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
@@ -487,25 +458,16 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   /**
    * Lagene i et svar BH ennå fyller ut, regnet av kjernen (#1400,
    * M-2 i BF-08 for forholdet og M-8 i BF-20 for fristen).
-   * `spor` gir typen for lagene, og et utkast i et annet spor kaster. `sendt` er datoen et svar
-   * lagt til ble sendt, så lagene leses på den dagen, som brevet fryses med (punkt 1 i #2090).
+   * `spor` gir typen for lagene, og et utkast i et annet spor kaster.
    */
-  function lagene(utkast: Svarutkast, spor: 'forhold', sendt?: string | null): LagIForholdet | null;
-  function lagene(
-    utkast: Svarutkast,
-    spor: 'vederlag',
-    sendt?: string | null
-  ): LagIVederlaget | null;
-  function lagene(utkast: Svarutkast, spor: 'frist', sendt?: string | null): LagIFristen | null;
-  function lagene(
-    utkast: Svarutkast,
-    spor: 'forhold' | 'vederlag' | 'frist',
-    sendt: string | null = null
-  ) {
+  function lagene(utkast: Svarutkast, spor: 'forhold'): LagIForholdet | null;
+  function lagene(utkast: Svarutkast, spor: 'vederlag'): LagIVederlaget | null;
+  function lagene(utkast: Svarutkast, spor: 'frist'): LagIFristen | null;
+  function lagene(utkast: Svarutkast, spor: 'forhold' | 'vederlag' | 'frist') {
     if (!utledning) return null;
     if (utkast.spor !== spor) throw new Error(`Utkastet gjelder ${utkast.spor}, ikke ${spor}`);
     try {
-      return lagForUtkastet(utkast, sakenPaaDagen(utledning, sendt), kjerne.regler);
+      return lagForUtkastet(utkast, utledning, kjerne.regler);
     } catch (e) {
       console.error(e);
       return null;
@@ -518,12 +480,11 @@ export function lagKjernesak(valg: Kjernesakvalg) {
    */
   function lagPaaVarselet(
     utkast: Svarutkast,
-    varselet: { id: string; hjemmel: SvarbarVarselhjemmel },
-    sendt: string | null = null
+    varselet: { id: string; hjemmel: SvarbarVarselhjemmel }
   ): LagPaaVarselet | null {
     if (!utledning) return null;
     try {
-      return lagForVarselsvaret(utkast, varselet, sakenPaaDagen(utledning, sendt));
+      return lagForVarselsvaret(utkast, varselet, utledning);
     } catch (e) {
       console.error(e);
       return null;
@@ -531,13 +492,10 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   }
 
   /** VS-U96 punkt 38, #2840: `lagForSvaretBarePaaVarslene` i kjernen. */
-  function lagPaaVarsleneIKravet(
-    utkast: Svarutkast,
-    sendt: string | null = null
-  ): LagPaaVarsleneIKravet | null {
+  function lagPaaVarsleneIKravet(utkast: Svarutkast): LagPaaVarsleneIKravet | null {
     if (!utledning) return null;
     try {
-      return lagForSvaretBarePaaVarslene(utkast, sakenPaaDagen(utledning, sendt));
+      return lagForSvaretBarePaaVarslene(utkast, utledning);
     } catch (e) {
       console.error(e);
       return null;
@@ -776,19 +734,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     /** Handlingene med sporet og det hver gjelder, så visningen ikke deler nøkkelen (#1703). */
     get tilbudte() {
       return tilbudt;
-    },
-    /**
-     * Kategoriene og varslene parten får tilbud om for korrespondanse sendt `sendt` av `avsender`,
-     * eller parten selv før avsenderen er valgt (G-1 i BF-49). Tom før saken er lastet og uten side.
-     */
-    tilbudteLagtTil(sendt: string, avsender: Part | null) {
-      if (!utledning || !part || !kontraktAktiv) return [];
-      try {
-        return tilbudteLagtTil(utledning, part, sendt, avsender ?? part, kjerne.regler);
-      } catch (e) {
-        console.error(e);
-        return [];
-      }
     },
     /** Regelversjonen brevet forhåndsvises med, som aksepten bærer (KA-U10, MM-U50). */
     get regelversjon() {

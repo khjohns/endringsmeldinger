@@ -197,11 +197,6 @@ export interface Utregningsgrunnlag {
   krav: Krav;
   paaberopelse: Krav | null;
   foresporsel: Foresporselsrelasjon | null;
-  /**
-   * Varslene der byggherrens innsigelse fra et svar før står (`standpunkteneTilVarslene`). En
-   * kravpost svaret ikke sier noe om varselet for, regnes med innsigelsen (VS-U80, VS-U81).
-   */
-  staar: readonly VarselIKravet[];
 }
 
 /** Utregningen i ett spor, som `frosset/utregning.ts` slår opp gjennom `UTREGNING` (#1783). */

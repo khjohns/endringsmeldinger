@@ -79,7 +79,7 @@ import { utled, utledJournal } from '../sakstyper/register.ts';
 import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { oversettForholdet } from '../utledning/oversettelsen.ts';
+import { oversettSvarene } from '../utledning/oversettelsen.ts';
 import { varseletEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
@@ -1187,7 +1187,7 @@ function brevtekstFor(
     throw new Skrivefeil(
       `Kjernen forstår ikke dokumentet den selv skriver: ${lestRad.art === 'ukjent' ? lestRad.grunn : lestRad.art}`
     );
-  const ny = { dokument: oversettForholdet(lestRad.dokument, u, kjerne.regler) };
+  const ny = { dokument: oversettSvarene(lestRad.dokument, u, kjerne.regler) };
   const sak = lest.find((h) => h.art === 'sak');
   if (sak?.art !== 'sak') throw new Skrivefeil('Saken har ingen tittel å sette i brevteksten.');
   try {

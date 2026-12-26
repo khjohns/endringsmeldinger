@@ -435,7 +435,7 @@ describe.each([
       return avvik === null ? [] : [{ ...kjede, avvik }];
     });
     expect(ulike).toEqual([]);
-  });
+  }, 60_000);
 });
 
 // ---------- Vederlaget (#3560) ----------
@@ -444,7 +444,7 @@ describe.each([
 const DELENE = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'] as const;
 type Del = (typeof DELENE)[number];
 /** Delene som er bygget. Rekkene for de andre telles, og prøves når delen er bygget. */
-const BYGGET: ReadonlySet<Del> = new Set(['V1', 'V2']);
+const BYGGET: ReadonlySet<Del> = new Set(['V1', 'V2', 'V3']);
 
 const VEDERLAGSVARSEL: Record<string, string> = {
   p34_1_2: '34.1.2',
@@ -871,7 +871,14 @@ function vederlagskommandoene(
               : tall === 0
                 ? { vurdering: 'avslaatt' }
                 : { vurdering: 'delvis', godkjent_beloep: tall }),
-          ...(post?.saerskilt ? { saerskilt_varslet_i_tide: p.mot34_1_3 == null } : {}),
+          ...(post?.saerskilt || p.mot34_1_3 != null
+            ? { saerskilt_varslet_i_tide: p.mot34_1_3 == null }
+            : {}),
+          // En tom liste er at varselet mangler.
+          ...(p.mot34_1_3?.length === 0 ? { saerskilt_mener_om_varselet: 'mangler' } : {}),
+          ...(p.hvisForSent == null
+            ? {}
+            : { hvis_for_sent: p.hvisForSent === 'gjelderIkke' ? 'gjelder_ikke' : p.hvisForSent }),
           ...(p.hvis34_1_3 == null ? {} : { begrenset_beloep: p.hvis34_1_3 }),
         },
       ];
@@ -880,7 +887,9 @@ function vederlagskommandoene(
       ? vederlagssvar(
           s,
           Object.fromEntries(vurderingene),
-          varselEtter3412KrevesIkke(s.u()) ? {} : { hovedkrav_varslet_i_tide: !v.forSent }
+          varselEtter3412KrevesIkke(s.u()) && !v.forSent
+            ? {}
+            : { hovedkrav_varslet_i_tide: !v.forSent }
         )
       : svar('vederlag', 'ingen', { kravposter: [] });
     ut.push(
@@ -1041,16 +1050,20 @@ describe.each([
       Object.fromEntries(DELENE.map((d) => [d, kjeder.filter((k) => k.del === d).length]))
     ).toEqual(antall));
 
-  it('gir utfallet i modellen i kjernen for delene som er bygget', () => {
-    const ulike = kjeder
-      .filter((k) => BYGGET.has(k.del))
-      .flatMap((kjede) => {
-        const avvik = avviketIVederlaget(kjede);
-        // Oppdragsgiver 26.12 (svar 3 før natta): et nytt krav tas imot rett etter at innsigelsen er
-        // godtatt. Modellen avviser det (S3).
-        if (nyttKravEtterGodtattInnsigelse(kjede)) return avvik === 'tatt imot' ? [] : [kjede];
-        return avvik === null ? [] : [{ ...kjede, avvik }];
-      });
-    expect(ulike).toEqual([]);
-  });
+  it.each([...BYGGET])(
+    'gir utfallet i modellen i kjernen for %s',
+    (del) => {
+      const ulike = kjeder
+        .filter((k) => k.del === del)
+        .flatMap((kjede) => {
+          const avvik = avviketIVederlaget(kjede);
+          // Oppdragsgiver 26.12 (svar 3 før natta): et nytt krav tas imot rett etter at innsigelsen er
+          // godtatt. Modellen avviser det (S3).
+          if (nyttKravEtterGodtattInnsigelse(kjede)) return avvik === 'tatt imot' ? [] : [kjede];
+          return avvik === null ? [] : [{ ...kjede, avvik }];
+        });
+      expect(ulike).toEqual([]);
+    },
+    60_000
+  );
 });

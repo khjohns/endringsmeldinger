@@ -25,7 +25,6 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import {
     nesteKravErDetFoerste,
-    sakenNaa,
     varselEtter3412KrevesIkke,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -75,7 +74,6 @@
   } from './korrespondansen';
   import Fold from './Fold.svelte';
   import Forbehold from './Forbehold.svelte';
-  import Lagttilmerknader from './Lagttilmerknader.svelte';
   import { eldreKrav, utgangspunktet } from '#lib/kjernesak/eldrekrav.ts';
   import {
     brevene,
@@ -213,7 +211,7 @@
   const varselPerPost = $derived(new Map(med.map((p, i) => [p.noekkel, varslene[i] ?? null])));
   const varselFor = (p: Kravpostvalg): Varselet | null => varselPerPost.get(p.noekkel) ?? null;
   // VS-U86 punkt 12: datoen etter § 34.1.3 står i kravet når kravet gir det særskilte varselet.
-  const saerskiltvarselet = $derived(varselsdatoene(sakenNaa(u), '34.1.3').varselet);
+  const saerskiltvarselet = $derived(varselsdatoene(u, '34.1.3').varselet);
   // #2425: et krav lagt til, sendt før det registrerte varselet, gir varselet og kan ha datoen.
   const girSaerskilt = $derived(kravetErDetFoersteVarselet(u, lagtTil?.dato ?? null));
   // U-10 og D-7 i BF-48: datoen fra et annet brev står fast, med veien til det egne brevet. Kjernen
@@ -546,11 +544,11 @@
     if (!b) return iKravet ? gisNaa : KRAVSKJEMA.gisIBrevet;
     return b.art === 'krav' ? KRAVSKJEMA.gittMedKravet(b) : KRAVSKJEMA.gittI(b);
   };
-  const varselsdatoer = $derived(varselsdatoene(sakenNaa(u), '34.1.2'));
+  const varselsdatoer = $derived(varselsdatoene(u, '34.1.2'));
   const klarOver = $derived(varselsdatoer.klarOver);
   // OV-U15: gjelder saken en endring, krever ikke punkt 34.1.2 varsel. Et eget varsel i saken vises
   // likevel (`datoeneVedVarselet`).
-  const kreverVederlagsvarsel = $derived(!varselEtter3412KrevesIkke(sakenNaa(u)));
+  const kreverVederlagsvarsel = $derived(!varselEtter3412KrevesIkke(u));
   const vederlagsvarselet = $derived(varselsdatoer.varselet);
   const harVederlagsvarsel = $derived(kreverVederlagsvarsel || vederlagsvarselet !== null);
   const kunnskapsdatoVarselet = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
@@ -686,7 +684,7 @@
   function postvarseletsDato(p: Kravpostvalg, vs: Varselet): string | null {
     const valgt = gjeldendeVarselvalg(v, p, vs);
     const varsel = vs.art !== 'kravet' ? vs.varsel : valgt.art === 'saken' ? valgt.varsel : null;
-    return varsel ? sendtLinje(datertMedBrev(sakenNaa(u), varsel)) : null;
+    return varsel ? sendtLinje(datertMedBrev(u, varsel)) : null;
   }
   const iBrevet = $derived(
     (kreverVederlagsvarsel && !vederlagsvarselet && !vederlagsvarseletErGitt ? 1 : 0) +
@@ -1701,7 +1699,7 @@
               </li>
             {/each}
             {#each utenKravpost as x (x.id)}
-              {@const linje = sendtLinje(datertMedBrev(sakenNaa(u), x.id))}
+              {@const linje = sendtLinje(datertMedBrev(u, x.id))}
               <li class="varselrad">
                 <span class="punkt">{x.hjemmel}</span>
                 <div class="hva">
@@ -1721,16 +1719,7 @@
     </section>
   {/if}
 
-  {#if kommandoLagtTil}
-    <Lagttilmerknader
-      {kjernesak}
-      {u}
-      spor="vederlag"
-      kommando={kommandoLagtTil}
-      vedlegg={vedleggLagtTil}
-      innfelt
-    />
-  {:else}
+  {#if !kommandoLagtTil}
     <Forbehold
       foldet
       id={id('forbehold')}

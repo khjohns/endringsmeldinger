@@ -195,7 +195,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U49 punkt 9 og 12, 
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [utregnet(s, 'forhold', GODKJENT)] });
     const u = s.u();
-    expect(u.endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
+    expect(u.endringsordre, 'forutsetning: godkjenningen er en endringsordre').not.toBeNull();
     expect(u.inngaarIEndringsordre).toBeNull();
     expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })).toBeNull();
   });

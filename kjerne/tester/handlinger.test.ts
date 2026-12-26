@@ -81,7 +81,7 @@ describe('sporet og hjemmelen i de tilbudte handlingene (#1703)', () => {
   });
 
   it('et varsel får hjemmelen og sporet etter OV-U5, OV-U25, VS-U48 og VS-U52', () => {
-    const varslene = alle.filter(({ h }) => h.type === 'varsle' || h.type === 'sende_varsel');
+    const varslene = alle.filter(({ h }) => h.type === 'sende_varsel');
     for (const { h } of varslene) {
       expect(h.hjemmel, h.noekkel).not.toBeNull();
       expect(h.spor, h.noekkel).toBe(VARSLENE[h.hjemmel!]);

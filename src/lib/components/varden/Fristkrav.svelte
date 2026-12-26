@@ -16,11 +16,7 @@
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { fristeneIKravetStrider } from '#lib/kjernesak/fristsvar.ts';
-  import {
-    sakenNaa,
-    sakenPaaDagen,
-    type Kjernesakkontekst,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sakenPaaDagen, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
@@ -53,7 +49,6 @@
   } from './korrespondansen';
   import { eldreKrav, utgangspunktet } from '#lib/kjernesak/eldrekrav.ts';
   import Forbehold from './Forbehold.svelte';
-  import Lagttilmerknader from './Lagttilmerknader.svelte';
   import {
     fristkravet,
     manglerIFristkravet,
@@ -194,7 +189,7 @@
   const svaret = $derived(eldre ? null : brevMed(u.spor.frist.gjeldendeSvar?.dokument));
   // Varselet etter punkt 33.4 kravet følger etter, og datoen etter en retting (U-10 i BF-50,
   // LV-U83). Har saken ikke noe, er dette kravet varselet (U-6).
-  const varselsdatoer = $derived(varselsdatoene(sakenNaa(u), '33.4'));
+  const varselsdatoer = $derived(varselsdatoene(u, '33.4'));
   const varselet = $derived(varselsdatoer.varselet);
   const varselbrev = $derived(varselet?.brev ?? null);
   const kanRette = $derived(
@@ -1122,15 +1117,7 @@
   {/if}
 
   {#if medDagene}
-    {#if kommandoLagtTil}
-      <Lagttilmerknader
-        {kjernesak}
-        {u}
-        spor="frist"
-        kommando={kommandoLagtTil}
-        vedlegg={vedleggLagtTil}
-      />
-    {:else}<Spoersmaal
+    {#if !kommandoLagtTil}<Spoersmaal
         id={id('sp-begrunnelse')}
         tittel={FRISTKRAV.begrunnelseTittel}
         aktiv={ventendePunkt === 'begrunnelse'}

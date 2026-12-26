@@ -34,7 +34,6 @@
   import {
     kravbeloepene,
     kravetOgSvaret,
-    varseletIEldreKrav,
     varsleneIBrevene,
     varsleneIKravene,
   } from './vederlagsoversikt';
@@ -47,9 +46,6 @@
     smal = false,
     uleste,
     onles,
-    datoene,
-    rettbare = [],
-    onrett,
     onspor,
     handlingerVed = [],
     handling,
@@ -72,7 +68,6 @@
   const k = $derived(kravetOgSvaret(u, alle));
   const beloepene = $derived(kravbeloepene(u));
   const varslene = $derived(varsleneIKravene(u, alle));
-  const iEldreKrav = $derived(varseletIEldreKrav(u));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
   const varsleneIBrevet = $derived(varsleneIBrevene(u, alle));
   const akseptfrist = $derived(akseptfristen(u, 'vederlag'));
@@ -118,11 +113,9 @@
      høyre kolonne. Tråden viser det ikke (#3106). -->
 {#snippet oeverst(b: Brevet)}
   {@const n = beloepene.get(b.id)}
-  {@const poster = iEldreKrav.get(b.id)}
   {#if n !== undefined}<p class="kravtall">
       {VEDERLAGET.kravbeloep(n, varslene.get(b.id))}
     </p>{/if}
-  {#if poster}<p class="kravtall">{LEGG_TIL.varseletGittMedKravet(poster)}</p>{/if}
 {/snippet}
 
 <!-- Datoen etter punkt 34.1.3 og handlingen står under datoen for forholdet, og akseptfristen sist
@@ -158,7 +151,6 @@
     deler={brevtraaden(u)}
     {fulgtOpp}
     {varsleneIBrevet}
-    dokumentasjon={u.ikkeVurderteBrev}
     {forslag}
     nederst={fristen}
     {levering}
@@ -168,9 +160,6 @@
     {smal}
     {uleste}
     {onles}
-    {datoene}
-    {rettbare}
-    {onrett}
     {handlingerVed}
     {handling}
     {brevet}

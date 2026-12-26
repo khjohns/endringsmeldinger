@@ -10,11 +10,10 @@ import { utledJournal } from '../sakstyper/register.ts';
 import type { Journalrad, MenerOmVarselet } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { STANDPUNKTER_I_FORHOLDET } from '../spor/forhold/kommando.ts';
 import { nyttSvarPaaForholdet } from '../spor/forhold/format.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import { type Data, gjeldendeKrav, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
 type Resultat = 'godkjent' | 'avslaatt' | 'paalegg_frafalt';
@@ -163,9 +162,9 @@ describe('kjernen skriver det nye formatet i brevene (VS-U146 punkt 9 og 12)', (
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', {
-      type: 'varsel',
+      type: 'registrert_brev',
       ...SOM_BREV,
-      varsler: [{ hjemmel: '32.2' }],
+      innhold: [varselpunktet({ hjemmel: '32.2' })],
       sendt: '2026-09-28',
       dokumentasjon: [randomUUID()],
     });
@@ -210,7 +209,7 @@ describe('kjernen skriver det nye formatet i brevene (VS-U146 punkt 9 og 12)', (
       const [rettidigheten] = STANDPUNKTER_I_FORHOLDET(
         { resultat: 'avslaatt', grunnlag_varslet_i_tide: false },
         krav,
-        sakenNaa(u),
+        u,
         randomUUID
       );
       return rettidigheten!.gjelder;

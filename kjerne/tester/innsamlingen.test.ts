@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
@@ -88,7 +87,7 @@ function svarPaaFristkravet(s: Sak, iTide: boolean, rest: Data = {}) {
 
 /** Innsigelsene før det siste brevet i saken, slik skrivingen leste dem. */
 const foerSisteBrev = (s: Sak, spor: 'frist' | 'vederlag', sendt: string | null = null) =>
-  innsigelseneFoer(sakenPaaDagen(utledJournal(s.journal.slice(0, -1), KJERNE), sendt), spor);
+  innsigelseneFoer(utledJournal(s.journal.slice(0, -1), KJERNE), spor);
 
 describe('innsigelsen i flere svar på det samme varselet (#2750)', () => {
   it.each(['33.4', '34.1.2'] as const)(

@@ -60,7 +60,7 @@ type Sak = ReturnType<typeof sak>;
 const medHodet = (): Sak => sak(undefined, undefined, undefined, HODE);
 const VEDERLAGSKRAV = { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) };
 /** Fristkravet når varselet står i et brev foran det. */
-const FRISTKRAV_ETTER_VARSELET = utenFelt(FRISTKRAV, 'varsel');
+const FRISTKRAV_ETTER_VARSELET = FRISTKRAV;
 const FRISTVARSEL = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
 
 const REGNINGSARBEIDET = {
@@ -561,7 +561,7 @@ describe('tittelen på blanketten (`brevblankett.html`)', () => {
     const { brevtittel } = lagBrevetsTitler(
       { krav, svar: [] as Svar[], utsagn: [] },
       KOE_17,
-      { rettes: () => 'krav', trukket: () => 'frist' },
+      { trukket: () => 'frist' },
       null,
       () => krav[0]!
     );

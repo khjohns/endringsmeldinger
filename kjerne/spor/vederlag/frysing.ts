@@ -7,12 +7,14 @@
 
 import { beloep, tilTall } from '../../regler/beloep.ts';
 import { UgyldigVurdering } from '../../regler/feil.ts';
+import { Uforstaatt } from '../../format/skjema.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Beloepsvurdering } from '../../regler/typer.ts';
 import {
   beregnGodkjentBeloep,
   beregnVederlag,
   kontrollerOppgjoersformen,
+  kontrollerVarseletForKravposten,
   kontrollerVarseletForVederlag,
   lagIKravposten,
   postnoekkel,
@@ -34,13 +36,12 @@ import {
   type VarselIKravet,
 } from '../../frosset/byggeklosser.ts';
 import {
-  beloepILaget,
+  beloepeneILagene,
   krevdIKravposten,
   kravposterI,
   postenSomStandpunktetGjelder,
   svaretGjelderEtVarsel,
   utregningIVederlaget,
-  varselhjemmel,
 } from './format.ts';
 import { erKravpostvarselhjemmel, etterBeregningsregel } from '../../typer.ts';
 import type {
@@ -84,17 +85,24 @@ function vederlagsvirkninger(
       s.art === 'rettidighet' &&
       s.hjemmel === hjemmel &&
       !s.iTide &&
-      hjemmelenGjelder(hjemmel, paaberopelse, regler)
+      (hjemmel === '34.1.2' || hjemmelenGjelder(hjemmel, paaberopelse, regler))
         ? [s.gjelder]
         : []
     );
   const hele = sent('34.1.2').length > 0;
   const begrenset = new Set(sent('34.1.3'));
-  const foerste = hele ? 2 : 1;
+  // VS-U165: innsigelsen etter § 34.1.2 gir ikke et ledd for en kravpost den ikke gjelder.
+  const unntatt = new Set(
+    svar.standpunkter.flatMap((s) =>
+      s.art === 'beloep' && s.hvisForSent === 'gjelder_ikke' ? [s.gjelder] : []
+    )
+  );
+  const foerste = (post: string | undefined) =>
+    hele && !(post !== undefined && unntatt.has(post)) ? 2 : 1;
   // OV-U106, OV-U115 spørsmål 3: standpunktene til posten står subsidiært til
   // begrensningen etter § 34.1.3, i laget etter den.
-  const foersteFor = (post: string) => (begrenset.has(post) ? foerste + 1 : foerste);
-  const iKravposten = beregningsregelLag(svar.standpunkter, foersteFor, forSentFoer);
+  const foersteFor = (post: string) => foerste(post) + Number(begrenset.has(post));
+  const iKravposten = beregningsregelLag(svar.standpunkter, foersteFor);
   // Et tilbud byggherren ikke aksepterer, rammer bare posten, i det første laget (#1760).
   const tilbudet = new Set(
     svar.standpunkter.flatMap((s) =>
@@ -105,6 +113,7 @@ function vederlagsvirkninger(
   // beregningsregel byggherren ikke godtar og et tilbud byggherren ikke aksepterer, rammer bare
   // posten (arbeidsvalg 1 punkt 2 i spørsmålsfila 09.11 for #1663, #1760).
   const rammer =
+    hele ||
     begrenset.size > 0 ||
     tilbudet.size > 0 ||
     svar.standpunkter.some(
@@ -113,18 +122,21 @@ function vederlagsvirkninger(
         ((s.art === 'rettidighet' && s.hjemmel === '34.3.3') ||
           (s.art === 'oppgjoersform' && !s.aksepterer))
     );
-  const ellers: Virkning = rammer && !hele && forskyvning === 0 ? 'upaavirket' : foerste;
+  const ellers = (post: string | undefined): Virkning =>
+    rammer && foerste(post) === 1 && forskyvning === 0 ? 'upaavirket' : foerste(post);
   return svar.standpunkter.map((s): Standpunktsvirkning => {
     const virkning = (): Virkning => {
       if (iKravposten.has(s.id)) return iKravposten.get(s.id)!;
       if (s.art === 'rettidighet') {
         if (s.hjemmel === '34.1.2') return hele ? 1 : 'uten_virkning';
-        return s.hjemmel === '34.1.3' && begrenset.has(s.gjelder) ? foerste : 'uten_virkning';
+        return s.hjemmel === '34.1.3' && begrenset.has(s.gjelder)
+          ? foerste(s.gjelder)
+          : 'uten_virkning';
       }
       const post = postenSomStandpunktetGjelder(s);
       return post !== undefined && (tilbudet.has(post) || begrenset.has(post))
         ? foersteFor(post)
-        : ellers;
+        : ellers(post);
     };
     return { standpunkt: s.id, art: s.art, virkning: virkning() };
   });
@@ -194,14 +206,11 @@ function virkningerISvaretPaaVarselet(
  * Laget for standpunktene til en kravpost etter en beregningsregel, etter `lagIKravposten`.
  * `foersteFor` er laget etter § 34.1.2 og § 34.1.3 for posten.
  * En kravpost der ingen standpunkter åpner et lag, er ikke med, og standpunktene står som de
- * andre. Forutsetningene i skjemaet leser lagene herfra (`spor/vederlag/kommando.ts`). Sier
- * svaret ikke noe om varselet for en kravpost i `forSentFoer`, står innsigelsen fra svaret før
- * (VS-U80, VS-U81).
+ * andre. Forutsetningene i skjemaet leser lagene herfra (`spor/vederlag/kommando.ts`).
  */
 export function beregningsregelLag(
   standpunkter: Standpunkt[],
-  foersteFor: (post: string) => number,
-  forSentFoer: ReadonlySet<string>
+  foersteFor: (post: string) => number
 ): Map<string, number> {
   const ut = new Map<string, number>();
   for (const regel of standpunkter) {
@@ -213,9 +222,7 @@ export function beregningsregelLag(
     const lag = lagIKravposten(
       {
         godtarRegelen: regel.aksepterer,
-        varselForSent: varselet
-          ? varselet.art === 'rettidighet' && !varselet.iTide
-          : forSentFoer.has(posten),
+        varselForSent: varselet?.art === 'rettidighet' && !varselet.iTide,
         justering: justeringen !== undefined,
       },
       foersteFor(posten)
@@ -319,33 +326,16 @@ export function postlisten(
   return { poster, paaberopt };
 }
 
-/**
- * Det byggherren godkjenner prinsipalt i vederlaget (OV-U26, OV-U27): summen av beløpene postene
- * har i det første laget, som i utregningen (`beloepILaget`). `foerste` er det første laget etter
- * påberopelsen etter § 34.1.2. En post uten fast beløp i det første laget regnes ikke med
- * (OV-U73, KA-U72, OV-U106). `uten_fast_beloep` er de postene, så beløpet ikke leses som et avslag (svar 6 A i #1663).
- */
-function prinsipaltIVederlaget(
-  svar: Svarinnhold,
-  v: Standpunktsvirkning[],
-  foerste: number
-): Utfall {
-  const begrensede = begrensningene(svar, v);
+/** Utfallet av de første leddene for kravpostene (VS-U165). */
+function prinsipaltIVederlaget(svar: Svarinnhold): Utfall {
   let beloepet = 0n;
   const uten: string[] = [];
-  for (const s of svar.standpunkter) {
-    if (s.art !== 'beloep') continue;
-    const begrenset = begrensede.get(s.gjelder);
-    const iFoersteLag = beloepILaget(
-      {
-        godkjent: beloep(s.godkjent),
-        ...(begrenset ? { begrenset: beloep(begrenset.begrenset) } : {}),
-      },
-      foerste,
-      1
-    );
-    if (iFoersteLag === null) uten.push(s.gjelder);
-    else beloepet += iFoersteLag;
+  if ('poster' in svar.utregning) {
+    for (const [post, ledd] of beloepeneILagene(svar.utregning)) {
+      const foerste = beloep(ledd[0]);
+      if (foerste === null) uten.push(post);
+      else beloepet += foerste;
+    }
   }
   return { beloep: tilTall(beloepet), ...(uten.length ? { uten_fast_beloep: uten } : {}) };
 }
@@ -384,9 +374,8 @@ function godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): bool
 }
 
 /**
- * Kravpostene i `krav` med et varsel etter § 34.3.3 eller § 34.4 som svaret ikke sier noe om, eller
- * varslene etter § 34.3.3 og § 34.1.2 et varselsvar ikke sier noe om. Svaret leses med
- * byggherrens tidligere innsigelse (VS-U77 punkt 9 og 12, VS-U80, VS-U104).
+ * Varslene et svar bare på varselet tier om (VS-U80). Et svar på kravet kan ikke tie (VS-U146
+ * punkt 12).
  */
 function tausOmVarselet(svar: Svarinnhold, krav: Krav | null | undefined): TaustVarsel[] {
   if (svaretGjelderEtVarsel(svar)) {
@@ -407,22 +396,13 @@ function tausOmVarselet(svar: Svarinnhold, krav: Krav | null | undefined): Taust
       )
     );
   }
-  if (!krav) return [];
-  return kravposterI(krav).flatMap((p) => {
-    const hjemmel = varselhjemmel(p);
-    return hjemmel &&
-      !svar.standpunkter.some(
-        (s) => s.art === 'rettidighet' && s.hjemmel === hjemmel && s.gjelder === p.id
-      )
-      ? [{ gjelder: p.id, hjemmel }]
-      : [];
-  });
+  return [];
 }
 
 export const FRYSING_I_VEDERLAGET = {
   virkninger: vederlagsvirkninger,
   // Påberopelsen etter § 34.1.2 er den eneste som avviser hele vederlagskravet (`avvisesPrinsipalt`).
-  utfall: (svar, v, prekludert) => prinsipaltIVederlaget(svar, v, prekludert ? 2 : 1),
+  utfall: prinsipaltIVederlaget,
   godkjennerHeleKravet,
   tausOmVarselet,
   vilkaar: 'forhold_avklart',
@@ -444,6 +424,7 @@ function utenforOmfanget(v: Record<string, unknown>): string | null {
 /** Feltene kjernen leser i vurderingene i svaret på vederlaget. */
 const VEDERLAGSVURDERINGER = new Set<string>([
   'hovedkrav_varslet_i_tide',
+  'mener_om_varselet',
   'kravposter',
   // Avvises med egne meldinger: `utenforOmfanget` og OV-U89 punkt 9 i `regler/vederlag.ts`.
   'hold_tilbake',
@@ -470,6 +451,10 @@ export interface Kravpostvurdering {
   /** Standpunktet til varselet etter § 34.1.3 for kravposten, og beløpet etter begrensningen (VS-U5). */
   saerskilt_varslet_i_tide?: unknown;
   begrenset_beloep?: unknown;
+  saerskilt_mener_om_varselet?: unknown;
+  /** Hva innsigelsen mot varselet etter § 34.3.3 eller § 34.4 går ut på (VS-U146 punkt 14). */
+  mener_om_varselet?: unknown;
+  hvis_for_sent?: unknown;
 }
 
 const KRAVPOSTVURDERINGER = new Set<string>([
@@ -484,6 +469,9 @@ const KRAVPOSTVURDERINGER = new Set<string>([
   'godtar_justering',
   'saerskilt_varslet_i_tide',
   'begrenset_beloep',
+  'hvis_for_sent',
+  'saerskilt_mener_om_varselet',
+  'mener_om_varselet',
 ]);
 
 /**
@@ -522,15 +510,12 @@ export function kravpostvurderinger(
 
 /**
  * Standpunktene for en kravpost etter en beregningsregel som regelen regner lagene av, eller
- * `undefined` for en kravpost med fast sum (OV-U115 punkt 5, KA-U64, KA-U68). Sier svaret ikke
- * noe om varselet, står innsigelsen fra svaret før når `staar` er satt (VS-U80, VS-U81).
+ * `undefined` for en kravpost med fast sum (OV-U115 punkt 5, KA-U64, KA-U68).
  */
-function beregningsregelen(post: Kravpost, svar: Kravpostvurdering, staar: boolean) {
+function beregningsregelen(post: Kravpost, svar: Kravpostvurdering) {
   if (post.oppgjoersform === 'tilbud') return undefined;
   return {
-    varselForSent:
-      post.oppgjoersform === 'enhetspriser' &&
-      (svar.varslet_i_tide == null ? staar : svar.varslet_i_tide === false),
+    varselForSent: post.oppgjoersform === 'enhetspriser' && svar.varslet_i_tide === false,
     justering: typeof svar.godtar_justering === 'boolean' ? svar.godtar_justering : null,
   };
 }
@@ -539,8 +524,7 @@ function beregningsregelen(post: Kravpost, svar: Kravpostvurdering, staar: boole
 export function svaretFraVurderingene(
   v: Svarvurdering,
   krav: Krav,
-  hovedkategori: string | null,
-  staar: readonly VarselIKravet[]
+  hovedkategori: string | null
 ): { svar: Vederlagssvar; felt: Map<string, string> } {
   const felt = new Map<string, string>([['varslet_i_tide', 'hovedkrav_varslet_i_tide']]);
   const poster: Postsvar[] = [];
@@ -554,11 +538,7 @@ export function svaretFraVurderingene(
       'begrenset_beloep',
     ])
       felt.set(`${post.id}.${f}`, `${post.betegnelse}.${f}`);
-    const regel = beregningsregelen(
-      post,
-      svar,
-      staar.some((x) => x.hjemmel === '34.3.3' && x.gjelder === post.id)
-    );
+    const regel = beregningsregelen(post, svar);
     poster.push({
       gjelder: post.id,
       krevd: tilTall(krevdIKravposten(krav, post) ?? 0n),
@@ -570,6 +550,8 @@ export function svaretFraVurderingene(
       ...(post.saerskilt ? { saerskilt: post.saerskilt } : {}),
       saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide as boolean | undefined,
       begrenset_beloep: svar.begrenset_beloep as number | undefined,
+      saerskilt_mener_om_varselet: svar.saerskilt_mener_om_varselet,
+      hvis_for_sent: svar.hvis_for_sent as number | 'gjelder_ikke' | undefined,
     });
   }
   // OV-U89 punkt 9: rigg og drift er ikke i kjernens svar (`utenforOmfanget`), men en
@@ -599,7 +581,6 @@ function regnUtVederlag(
   v: Svarvurdering,
   krav: Krav,
   paaberopelse: Krav | null,
-  staar: readonly VarselIKravet[],
   regler: Regelsett
 ): Record<string, unknown> {
   avvisUkjenteFelt(v, VEDERLAGSVURDERINGER, 'vederlaget');
@@ -608,10 +589,12 @@ function regnUtVederlag(
   // OV-U23, OV-U26: byggherren tar stilling til postene kravet har, og bare dem (#520), og
   // til oppgjørsformen bare for en kravpost (KA-U57 (d)), i `kravpostvurderinger`.
   const { hovedkategori } = kategori(paaberopelse);
-  kontrollerVarseletForVederlag(v, hovedkategori, regler);
-  for (const { post, svar } of kravpostvurderinger(v, krav))
+  kontrollerVarseletForVederlag(v);
+  for (const { post, svar } of kravpostvurderinger(v, krav)) {
     kontrollerOppgjoersformen(post.betegnelse, svar, post);
-  const { svar, felt } = svaretFraVurderingene(v, krav, hovedkategori, staar);
+    kontrollerVarseletForKravposten(post.betegnelse, svar, post);
+  }
+  const { svar, felt } = svaretFraVurderingene(v, krav, hovedkategori);
   let r: Vederlagsberegning;
   try {
     r = beregnVederlag(svar, regler);
@@ -672,7 +655,90 @@ export const vederlagsposter = (
 export const SAMMENLIKNES_I_VEDERLAGET = ['resultat', 'godkjent_beloep'];
 
 export const UTREGNING_I_VEDERLAGET = {
-  regnUt: (v, { krav, paaberopelse, staar }, regler) =>
-    regnUtVederlag(v, krav, paaberopelse, staar, regler),
+  regnUt: (v, { krav, paaberopelse }, regler) => regnUtVederlag(v, krav, paaberopelse, regler),
   utenforOmfanget,
 } satisfies Svarsutregning;
+
+/** Utregningen og de tolkede standpunktene i det lagrede svaret (VS-U165). */
+export function utregningenFraStandpunktene(
+  svar: Pick<Svarinnhold, 'standpunkter'>,
+  krav: Krav,
+  paaberopelse: Krav,
+  regler: Regelsett
+): Pick<Svarinnhold, 'standpunkter' | 'utregning'> {
+  const hoved = svar.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.2');
+  const kravposter = kravposterI(krav).map((post) => {
+    const standpunkter = svar.standpunkter.filter((s) => 'gjelder' in s && s.gjelder === post.id);
+    const form = standpunkter.find((s) => s.art === 'oppgjoersform');
+    const bel = standpunkter.find((s) => s.art === 'beloep');
+    const saerskilt = standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3');
+    const varsel = standpunkter.find(
+      (s) => s.art === 'rettidighet' && ['34.3.3', '34.4'].includes(s.hjemmel)
+    );
+    const justering = standpunkter.find((s) => s.art === 'justering');
+    if (form?.art !== 'oppgjoersform' || bel?.art !== 'beloep')
+      throw new Uforstaatt('svaret mangler standpunktet til oppgjørsformen eller beløpet');
+    return {
+      gjelder: post.id,
+      aksepterer: form.aksepterer,
+      ...(form.oensket ? { oensket_oppgjoersform: form.oensket } : {}),
+      ...(form.kreverTilbud ? { krever_tilbud: true } : {}),
+      ...(bel.godkjent === undefined
+        ? {}
+        : {
+            vurdering: bel.blirNull
+              ? 'delvis'
+              : bel.godkjent === post.beloep
+                ? 'godkjent'
+                : bel.godkjent === 0
+                  ? 'avslaatt'
+                  : 'delvis',
+            godkjent_beloep: bel.godkjent,
+            ...(bel.blirNull ? { blir_null: true } : {}),
+          }),
+      ...(bel.hvisForSent === undefined ? {} : { hvis_for_sent: bel.hvisForSent }),
+      ...(saerskilt?.art === 'rettidighet'
+        ? {
+            saerskilt_varslet_i_tide: saerskilt.iTide,
+            ...(saerskilt.begrenset === undefined ? {} : { begrenset_beloep: saerskilt.begrenset }),
+            ...(saerskilt.mener === undefined
+              ? {}
+              : { saerskilt_mener_om_varselet: saerskilt.mener }),
+          }
+        : {}),
+      ...(varsel?.art === 'rettidighet'
+        ? {
+            varslet_i_tide: varsel.iTide,
+            ...(varsel.mener === undefined ? {} : { mener_om_varselet: varsel.mener }),
+          }
+        : {}),
+      ...(justering?.art === 'justering' ? { godtar_justering: justering.godtar } : {}),
+    };
+  });
+  let utregning: Record<string, unknown>;
+  try {
+    utregning = regnUtVederlag(
+      {
+        kravposter,
+        ...(hoved?.art === 'rettidighet'
+          ? {
+              hovedkrav_varslet_i_tide: hoved.iTide,
+              ...(hoved.mener === undefined ? {} : { mener_om_varselet: hoved.mener }),
+            }
+          : {}),
+      },
+      krav,
+      paaberopelse,
+      regler
+    );
+  } catch (feil) {
+    if (!(feil instanceof UgyldigVurdering)) throw feil;
+    throw new Uforstaatt(`vederlagssvaret har ugyldige standpunkter: ${JSON.stringify(feil.feil)}`);
+  }
+  const r = utregningIVederlaget(utregning);
+  const standpunkter = svar.standpunkter.map(
+    (p): Standpunkt =>
+      p.art === 'beloep' ? { ...p, resultat: r.subsidiaert_resultat ?? r.resultat } : p
+  );
+  return { standpunkter, utregning };
+}

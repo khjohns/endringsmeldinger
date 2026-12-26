@@ -31,6 +31,7 @@ import {
   STANDPUNKT,
   TILLATTE_STANDPUNKTER,
   SVAR,
+  NYTT_SVAR_I_VEDERLAGET,
   UTSAGN,
 } from './format.ts';
 import {
@@ -205,9 +206,9 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(
             `${sti}: beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent`
           );
-        if ('mener' in e && !(e.hjemmel === '32.2' && e.i_tide === false))
+        if ('mener' in e && !((e.hjemmel === '32.2' || spor === 'vederlag') && e.i_tide === false))
           throw new Uforstaatt(
-            `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2`
+            `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2 eller i vederlaget`
           );
         return {
           id,
@@ -351,15 +352,45 @@ function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
   };
 }
 
+function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
+  kontroller(v, NYTT_SVAR_I_VEDERLAGET, sti);
+  if (v.akseptfrist !== undefined && !erKalenderdato(v.akseptfrist as string))
+    throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
+  return {
+    id: v.id as string,
+    spor: 'vederlag',
+    dokument,
+    gjelder: v.gjelder as string,
+    bareVarselet: false,
+    erstatter: (v.erstatter as string | undefined) ?? null,
+    paaberopelse: v.paaberopelse as string,
+    akseptfrist: (v.akseptfrist as string | undefined) ?? null,
+    standpunkter: standpunkterISvaret('vederlag', v, sti),
+    utregning: {},
+    beslutningsgrunnlag: {
+      regelversjon: v.regelversjon as number,
+      virkninger: [],
+      linje: '',
+      sammenfall: false,
+      innsigelser_lest_med: [],
+    },
+    uoversatt: true,
+  };
+}
+
 function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   if (erObjekt(v) && v.spor === 'forhold' && 'godkjenner' in v)
     return lesNyttSvar(v, dokument, sti);
+  if (erObjekt(v) && v.spor === 'vederlag' && 'regelversjon' in v)
+    return lesNyttVederlagssvar(v, dokument, sti);
   const e = element(v, SVAR, 'spor', sti);
   // HF-U23 punkt 2: akseptfristen er en dag som finnes.
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
   const spor = e.spor as Spor;
   const standpunkter = standpunkterISvaret(spor, e, sti);
+  if (spor === 'vederlag' && standpunkter.some((s) => s.art === 'beloep'))
+    throw new Uforstaatt(`${sti}: svaret på vederlagskravet lagres uten utregningen (VS-U165)`);
   const beslutningsgrunnlag = lesBeslutningsgrunnlag(
     spor,
     e.beslutningsgrunnlag,

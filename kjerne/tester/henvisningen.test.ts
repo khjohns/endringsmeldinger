@@ -51,6 +51,7 @@ const utsagnene = (s: Sak) => {
 const korrespondanse = (s: Sak, part: 'BH' | 'TE') =>
   s.send(part, {
     type: 'registrert_brev',
+    innhold: [{ avsender: part, art: 'annet' }],
     sendt: '2026-09-28',
     korrespondansetype: 'e_post',
     beskrivelse: 'Svar om forholdet',

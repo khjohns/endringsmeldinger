@@ -8,7 +8,7 @@ import type { Krav, Kravspor, Oppgjoersform } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kravetMedId } from '#lib/kjernesak/eldrekrav.ts';
 import { fristpostene, type Fristsvarvalg } from './fristsvar';
-import { kravetSvaretGjelder, vederlagspostene, type Svarvalg } from './kommandoer';
+import { vederlagspostene, type Svarvalg } from './kommandoer';
 
 /** Kravversjonen valgene i svaret gjelder. */
 export interface Svargrunnlag {
@@ -52,17 +52,16 @@ export const endretSidenSvaret = (
 ): Endretpost[] => (v.kravetFoer ? endringene(spor, kravetMedId(u, spor, v.kravetFoer), krav) : []);
 
 /**
- * Svaret følger kravet det gjelder nå, eller den dagen et svar lagt til ble sendt. Valgene som gjelder det totalentreprenøren krevde, som «Hele»,
+ * Svaret følger kravet det gjelder nå. Valgene som gjelder det totalentreprenøren krevde, som «Hele»,
  * tas bort for en post som er endret. Det byggherren ellers har valgt og skrevet, står.
  */
 function foelg(
   u: Utledning,
   spor: Kravspor,
   v: Svargrunnlag,
-  sendt: string | null,
   velgPaaNytt: (endret: Endretpost) => void
 ) {
-  const { krav } = kravetSvaretGjelder(u, spor, sendt);
+  const krav = u.spor[spor].gjeldendeKrav;
   if (!krav || v.kravet === krav.id) return;
   if (v.kravet) {
     const foer = kravetMedId(u, spor, v.kravet);
@@ -72,14 +71,14 @@ function foelg(
   v.kravet = krav.id;
 }
 
-export const foelgVederlagskravet = (v: Svarvalg, u: Utledning, sendt: string | null) =>
-  foelg(u, 'vederlag', v, sendt, ({ post, foer, naa }) => {
+export const foelgVederlagskravet = (v: Svarvalg, u: Utledning) =>
+  foelg(u, 'vederlag', v, ({ post, foer, naa }) => {
     const valg = post === null ? v.saerskilt : v.poster[post];
     if (valg?.beloep === 'hele') valg.beloep = null;
     if (valg?.form === 'godtar' && foer?.form !== naa.form) valg.form = null;
   });
-export const foelgFristkravet = (v: Fristsvarvalg, u: Utledning, sendt: string | null) =>
-  foelg(u, 'frist', v, sendt, ({ post }) => {
+export const foelgFristkravet = (v: Fristsvarvalg, u: Utledning) =>
+  foelg(u, 'frist', v, ({ post }) => {
     const valg = post === null ? undefined : v.frister[post];
     if (valg?.dager === 'alle') valg.dager = null;
   });

@@ -7,7 +7,6 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -89,9 +88,7 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
     const brev4 = s.u().spor.frist.svar[0]!.dokument;
     if (medSvaret) s.send('BH', lagtTil(dagen(s), [fristsvar(s, true)]));
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument ?? null).toBe(
-      brev === null ? null : brev4
-    );
+    expect(innsigelsenMotFristvarselet(s.u())?.dokument ?? null).toBe(brev === null ? null : brev4);
   });
 
   it('neste svar fra løsningen gjentar ikke påberopelsen som er gitt opp, og en ny påberopelse viser ikke til brev 4 (punkt 6 og 12)', () => {
@@ -123,7 +120,7 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
     const brev4 = s.u().spor.frist.svar[0]!.dokument;
     s.send('BH', lagtTil(foer, [iTide]));
     s.send('TE', { ...kravet, utdypning: 'Fem uker.' });
-    expect(innsigelsenMotFristvarselet(sakenNaa(s.u()))?.dokument).toBe(brev4);
+    expect(innsigelsenMotFristvarselet(s.u())?.dokument).toBe(brev4);
   });
 });
 
@@ -152,9 +149,7 @@ describe('forholdet: påberopelsen etter punkt 32.2 (VS-U96 punkt 9 og 12)', () 
     const brev2 = s.u().spor.forhold.svar[0]!.dokument;
     s.send('BH', lagtTil(dagen(s), [forholdssvar(s, vurderinger)]));
     s.send('TE', { ...PAABEROPELSE, utdypning: 'Pålegget gjaldt også kjelleren.' });
-    expect(innsigelseneFoer(sakenNaa(s.u()), 'forhold').map((x) => x.dokument)).toEqual(
-      staar ? [brev2] : []
-    );
+    expect(innsigelseneFoer(s.u(), 'forhold').map((x) => x.dokument)).toEqual(staar ? [brev2] : []);
   });
 });
 
@@ -192,7 +187,7 @@ describe('vederlaget: innsigelsen i svaret på varselet etter punkt 34.1.2 som s
     if (medSvaret) s.send('BH', lagtTil(dagen(s), [kravsvar(s, true)]));
     const post = (s.u().spor.vederlag.gjeldendeKrav!.innhold.kravposter as { id: string }[])[0];
     s.send('TE', vederlagskrav([{ ...fastSum('Spunt', 80000), id: post.id }]));
-    expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag').map((x) => x.dokument)).toEqual(
+    expect(innsigelseneFoer(s.u(), 'vederlag').map((x) => x.dokument)).toEqual(
       medSvaret ? [] : [brev3]
     );
   });

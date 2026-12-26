@@ -225,6 +225,20 @@ export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
   })
 ) as Record<Spor, Skjema>;
 
+/** VS-U165: svaret lagrer standpunktene og regelversjonen. */
+export const NYTT_SVAR_I_VEDERLAGET = objekt(
+  {
+    ...sporfelt('vederlag'),
+    gjelder: ID,
+    erstatter: ID,
+    paaberopelse: ID,
+    akseptfrist: KALENDERDAG,
+    standpunkter: { type: 'array', minItems: 1 },
+    regelversjon: { type: 'integer', minimum: 1 },
+  },
+  ['id', 'spor', 'gjelder', 'paaberopelse', 'standpunkter', 'regelversjon']
+);
+
 /** Feltene i en post om vederlaget, i utsagnet og i kommandoen (EO-U43, GFK-U37, GFK-U38, punkt 24). */
 export const VEDERLAG_I_POSTEN = {
   saerskilt: { const: 'produktivitet' },

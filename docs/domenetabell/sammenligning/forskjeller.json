@@ -28,7 +28,43 @@
   }
  },
  "BF-49": {
-  "venter": "kjerne/tester/klient.ts: varslene i den nye formen (VS-U146 punkt 9 og 10)"
+  "steder": {
+   "KOE-17 brev 4": {
+    "vedtak": [
+     "OV-U150",
+     "VS-U146"
+    ],
+    "naa": "dcae0de61d05e198"
+   },
+   "KOE-17 brev 5": {
+    "vedtak": [
+     "OV-U150",
+     "VS-U146"
+    ],
+    "naa": "d86071910f15e213"
+   },
+   "KOE-17 brev 6": {
+    "vedtak": [
+     "OV-U150",
+     "VS-U146"
+    ],
+    "naa": "e22015b458030658"
+   },
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "OV-U150",
+     "VS-U146"
+    ],
+    "naa": "5577a7972f7cdfe1"
+   },
+   "KOE-17 vederlaget": {
+    "vedtak": [
+     "OV-U150",
+     "VS-U146"
+    ],
+    "naa": "85e525a406b04f36"
+   }
+  }
  },
  "F-MM-D-kravvarsel": {
   "steder": {
@@ -108,7 +144,7 @@
      "OV-U150",
      "VS-U146"
     ],
-    "naa": "41302458907248d4"
+    "naa": "c5f64492ee8c936c"
    }
   }
  },
@@ -289,7 +325,7 @@
      "OV-U150",
      "VS-U146"
     ],
-    "naa": "95a53a255649bcdf"
+    "naa": "12c80bec504af437"
    }
   }
  },
@@ -1018,6 +1054,38 @@
      "OV-U152"
     ],
     "naa": "5948b18f86a195b3"
+   }
+  }
+ },
+ "F-MM-V-34-1-2-endring": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U167",
+     "VS-U164"
+    ],
+    "naa": "e3b7aaadaf4d0974"
+   },
+   "KOE-17 vederlaget": {
+    "vedtak": [
+     "VS-U167",
+     "VS-U164"
+    ],
+    "naa": "334ad0734f76b3a1"
+   },
+   "KOE-17 saken": {
+    "vedtak": [
+     "VS-U167",
+     "VS-U164"
+    ],
+    "naa": "d4f14df08d83c5e8"
+   },
+   "KOE-17 brev 3": {
+    "vedtak": [
+     "VS-U167",
+     "VS-U164"
+    ],
+    "naa": "f9cb8158d852aef0"
    }
   }
  }

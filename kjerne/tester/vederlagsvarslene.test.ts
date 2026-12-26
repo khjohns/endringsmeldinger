@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { KLAR_OVER, PAABEROPELSE, sak, tilbud, type Data } from './brevsak.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 const GRAVING = 'Graving ved kum 4';
 const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
@@ -51,9 +51,9 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
   it('et varsel sendt herfra og et lagt til står med brevet, og kravet etter dem er ikke varselet (U-3 og D-3 i BF-52, OV-U80, VS-U48)', () => {
     const s = paaberopt();
     const lagtTil = s.send('TE', {
-      type: 'varsel',
+      type: 'registrert_brev',
       ...SOM_BREV,
-      varsler: [{ hjemmel: '34.1.2' }],
+      innhold: [varselpunktet({ hjemmel: '34.1.2' })],
       sendt: '2026-09-28',
       dokumentasjon: [randomUUID()],
     });
@@ -128,9 +128,9 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
       const s = paaberopt();
       const brev2 = s.send('TE', vederlagskrav(tilbud(125000)));
       const brev3 = s.send('TE', {
-        type: 'varsel',
+        type: 'registrert_brev',
         ...SOM_BREV,
-        varsler: [{ hjemmel: '34.3.3' }],
+        innhold: [varselpunktet({ hjemmel: '34.3.3' })],
         sendt: dato,
         dokumentasjon: [randomUUID()],
       });

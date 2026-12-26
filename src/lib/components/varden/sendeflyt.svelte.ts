@@ -1,6 +1,6 @@
 /**
  * Sendeflyten i skjemaene (#2118, MM-U32, «En knapp er aldri sperret» i `system.md`): forsøket,
- * sendehindringen, fokuset og grenen for korrespondanse som legges til. Skjemaet gir bare
+ * sendehindringen, fokuset og dokumentet som legges til. Skjemaet gir bare
  * kommandoen og det som skjer etterpå.
  */
 
@@ -18,9 +18,7 @@ type Kjernebrevet = ReturnType<Kjernesakkontekst['brev']>;
 export interface Sendesteg {
   /** Hvor fokus går når noe mangler, eller `null` når skjemaet kan sendes. */
   mangler: (() => HTMLElement | null | undefined) | null;
-  /** Korrespondansen som legges til i stedet for å sendes (OV-U80), med det som skjer etterpå. */
-  lagtTil?: { kommando: Kommando; vedlegg: Vedlegg; ferdig: () => void } | null;
-  /** Kommandoen for brevet. Den sendes ikke når `lagtTil` er satt. */
+  /** Kommandoen for brevet. */
   kommando: Kommando;
   vedlegg?: Vedlegg;
   /** Kommandoen sendes uten brevkontroll, som et varsel som registreres (VS-U16). */
@@ -75,10 +73,6 @@ export function sendeflyt(kjernesak: () => Kjernesakkontekst, hindringId: string
 
   async function send(s: Sendesteg) {
     if (!kontroller(s.mangler)) return;
-    if (s.lagtTil) {
-      if (await leggTil(s.lagtTil.kommando, s.lagtTil.vedlegg, s.kanIkkeLages)) s.lagtTil.ferdig();
-      return;
-    }
     if (s.registrert) {
       if (await leggTil(s.kommando, s.vedlegg, s.kanIkkeLages)) s.registrert();
       return;

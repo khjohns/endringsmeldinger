@@ -23,7 +23,7 @@ import {
 const lagtTil = (sendt: string) => ({ sendt, ...SOM_BREV, dokumentasjon: [randomUUID()] });
 const KRAVET = {
   frist: (sendt: string) => ({
-    ...utenFelt(utenFelt(FRISTKRAV, 'varsel'), 'utdypning'),
+    ...utenFelt(FRISTKRAV, 'utdypning'),
     ...lagtTil(sendt),
   }),
   vederlag: (sendt: string) => ({

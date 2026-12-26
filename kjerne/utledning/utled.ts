@@ -20,10 +20,12 @@
 
 import { iEndringsordren } from '../format/brevet.ts';
 import { registrertDato } from '../format/leser.ts';
+import { Uforstaatt } from '../format/skjema.ts';
 import {
   kontrollerKunnskapsdatoene,
   opplysningerOmKunnskapsdatoen,
   avvikIVederlagsvarslene,
+  varseletVedKravposten,
   varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -48,10 +50,10 @@ import {
   kontrollerKorrigeringene,
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
-import { oversettForholdet } from './oversettelsen.ts';
+import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
-import { erKravetSelv, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
+import { erKravetSelv, kravposterI, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import { varseletEtter3412 } from './varslene.ts';
 import {
   kontrollerHenvisningene,
@@ -192,7 +194,18 @@ export function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett
     const foer = utledSporene(journal.slice(0, i), regler, falt);
     if (!foer.forstaatt) break;
     const avvik = avvikIVarslene(h.dokument, foer) ?? avvikIVederlagsvarslene(h.dokument, foer);
-    const dokument = avvik ? h.dokument : oversettForholdet(h.dokument, foer, regler);
+    let dokument = h.dokument;
+    if (!avvik) {
+      try {
+        dokument = oversettSvarene(h.dokument, foer, regler);
+      } catch (feil) {
+        if (!(feil instanceof Uforstaatt)) throw feil;
+        return ikkeForstaatt(journal, regler, [
+          ...foer.begrensninger,
+          { hendelse: h.id, grunn: feil.message },
+        ]);
+      }
+    }
     const stridene = avvik ? [avvik] : strid(dokument, foer);
     if (stridene.length) {
       const u = utledSporene(journal, regler, falt);
@@ -486,7 +499,12 @@ function utledSporene(
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
-      .map((p) => ({ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }));
+      .map((p) => {
+        const post = krav && kravposterI(krav).find((k) => k.id === p.gjelder);
+        return post && p.hjemmel === '34.1.3'
+          ? varseletVedKravposten(post, p.hjemmel)
+          : { post: null, hjemmel: p.hjemmel, varsel: p.gjelder };
+      });
     return [...iKravpostene, ...varslene].map((v) => {
       const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
       const iDokument = varsleneVedForholdssvaret(s).find(

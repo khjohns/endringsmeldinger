@@ -5,7 +5,6 @@
  */
 
 import { beloep, UgyldigBeloep, type Oere } from '../../regler/beloep.ts';
-import { VEDERLAGSRESULTATER } from '../../regler/typer.ts';
 import {
   artfelt,
   ID,
@@ -29,12 +28,10 @@ import {
   type Kravpostvarselhjemmel,
   type Standpunkt,
   type Standpunktsart,
-  type Standpunktsvirkning,
   type Svar,
   type VarselOmVederlaget,
   type Vederlagsutregning,
 } from '../../typer.ts';
-import { kontrollerRadene } from '../poster/format.ts';
 
 /**
  * Standpunktene i svaret på vederlaget, etter `TILLATTE_STANDPUNKTER`: § 34.1.2, oppgjørsformen
@@ -214,6 +211,7 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
       ...artfelt('beloep'),
       beloep: { type: 'number', minimum: 0 },
       blir_null: { const: true },
+      hvis_for_sent: { anyOf: [{ type: 'number', minimum: 0 }, { const: 'gjelder_ikke' }] },
       gjelder: ID,
     },
     ['id', 'art', 'gjelder']
@@ -245,34 +243,7 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
 };
 
 /** Serverens utregning i svaret på vederlaget, etter B-13. */
-export const UTREGNINGSSKJEMA_I_VEDERLAGET: Skjema = objekt(
-  {
-    resultat: { enum: [...VEDERLAGSRESULTATER] },
-    godkjent_beloep: { type: 'number', minimum: 0 },
-    subsidiaert_resultat: { enum: [...VEDERLAGSRESULTATER] },
-    subsidiaert_godkjent_beloep: { type: 'number', minimum: 0 },
-    // OV-U31, KA-U57 (e): én rad per post med ett element per lag. `kontrollerUtregningenPerPost`
-    // kontrollerer radene mot standpunktene og totalene.
-    poster: liste(
-      objekt(
-        {
-          gjelder: ID,
-          lag: liste(
-            objekt(
-              { lag: { type: 'integer', minimum: 1 }, beloep: { type: 'number', minimum: 0 } },
-              ['lag']
-            )
-          ),
-        },
-        ['gjelder', 'lag']
-      )
-    ),
-  },
-  [],
-  // VS-U79: svaret på et varsel som står alene har ingen utregning
-  // (`svaretGjelderEtVarsel`).
-  [{ required: ['resultat', 'godkjent_beloep', 'poster'] }, objekt({}, [])]
-);
+export const UTREGNINGSSKJEMA_I_VEDERLAGET: Skjema = objekt({}, []);
 
 /** Vederlagskravet, etter `KRAVINNHOLD.vederlag`: kravpostene og trekket. */
 export interface Vederlagsinnhold {
@@ -339,14 +310,6 @@ export const vederlagsvarsleneI = (d: Pick<Dokument, 'krav' | 'utsagn'>): Vederl
 /** Varselet står i det samme brevet, og er kravet selv. */
 export const erKravetSelv = (v: Pick<Vederlagsvarsel, 'henvisning'>, dokument: string): boolean =>
   stedetForVarselet(v) === dokument && v.henvisning.element === undefined;
-
-/** Kravpostene etter § 34.1.3 annet ledd i kravet (OV-U23, OV-U152). */
-export const saerskilteKravposter = (krav: Pick<Krav, 'innhold'>): readonly Kravpost[] =>
-  kravposterI(krav).filter((p) => p.saerskilt !== undefined);
-
-/** Kravet har en kravpost etter § 34.1.3 annet ledd. */
-export const harSaerskiltKravpost = (krav: Pick<Krav, 'innhold'>): boolean =>
-  saerskilteKravposter(krav).length > 0;
 
 /** Kravposten krever justerte enhetspriser (§ 34.3.2, KA-U68). */
 export const justerteEnhetspriser = (post: Pick<Kravpost, 'oppgjoersform' | 'justert'>): boolean =>
@@ -444,11 +407,16 @@ export function fasteBeloepISvaret(svar: Pick<Svar, 'standpunkter'>): FasteBeloe
  * leser det første laget (`prinsipaltIVederlaget`).
  */
 export function beloepILaget(
-  post: { godkjent: Oere | null; begrenset?: Oere | null },
+  post: { godkjent: Oere | null; begrenset?: Oere | null; hvisForSent?: Oere | 'gjelder_ikke' },
   foerste: number,
   lag: number
 ): Oere | null {
-  if (lag < foerste) return 0n;
+  if (lag < foerste)
+    return post.hvisForSent === 'gjelder_ikke'
+      ? post.begrenset !== undefined
+        ? post.begrenset
+        : post.godkjent
+      : (post.hvisForSent ?? 0n);
   return lag === foerste && post.begrenset !== undefined ? post.begrenset : post.godkjent;
 }
 
@@ -557,9 +525,12 @@ function standpunktIVederlaget(
       return {
         id,
         art,
-        resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat,
+        resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat ?? 'delvis_godkjent',
         ...('beloep' in e ? { godkjent: e.beloep as number } : {}),
         ...(e.blir_null ? { blirNull: true } : {}),
+        ...('hvis_for_sent' in e
+          ? { hvisForSent: e.hvis_for_sent as number | 'gjelder_ikke' }
+          : {}),
         gjelder: e.gjelder as string,
       };
     default:
@@ -579,7 +550,7 @@ function kontrollerVederlagsstandpunktene(
 ): void {
   if (svaretGjelderEtVarsel({ standpunkter: ut }))
     return kontrollerSvaretPaaVarselet(ut, utregning, sti);
-  kontrollerSvaretPaaKravet(ut, utregningIVederlaget(utregning), sti);
+  kontrollerSvaretPaaKravet(ut, sti);
 }
 
 /**
@@ -625,11 +596,7 @@ function kontrollerSvaretPaaVarselet(
 const erHovedvarselet = (s: Standpunkt): boolean =>
   s.art === 'rettidighet' && s.hjemmel === '34.1.2';
 
-function kontrollerSvaretPaaKravet(
-  ut: Standpunkt[],
-  utregning: Vederlagsutregning,
-  sti: string
-): void {
+function kontrollerSvaretPaaKravet(ut: Standpunkt[], sti: string): void {
   if (!ut.some((s) => s.art === 'beloep'))
     throw new Uforstaatt(`${sti}: svaret på vederlag mangler standpunktet beloep`);
   const sett = new Set<string>();
@@ -704,62 +671,6 @@ function kontrollerSvaretPaaKravet(
         `${sti}: beløpet etter begrensningen er høyere enn det byggherren godkjenner for posten`
       );
   }
-  const poster = ut.flatMap((s) =>
-    s.art === 'beloep' && s.godkjent !== undefined ? [s.godkjent] : []
-  );
-  const samlet = poster.reduce((a, b) => a + (beloep(b) ?? 0n), 0n);
-  const total = utregning.subsidiaert_godkjent_beloep ?? utregning.godkjent_beloep;
-  if (samlet !== beloep(total))
-    throw new Uforstaatt(
-      `${sti}: postene summerer ikke til det byggherren godkjenner om ingen påberopelse fører fram`
-    );
-}
-
-/**
- * OV-U31, KA-U57 (e): utregningen har én rad per beløp i standpunktene, i samme rekkefølge og med
- * samme post, og like mange lag i hver rad. Antallet lag er det høyeste laget i
- * beslutningsgrunnlaget (`kontrollerRadene`). Beløpet i det siste laget er det byggherren godkjenner
- * for posten. Et lag uten beløp står bare for en kravpost der tilbudet ikke er akseptert, og en
- * slik kravpost har 0 kr i laget for § 34.1.2 når påberopelsen har virkning, og ellers ikke
- * beløp (KA-U72, OV-U27). Det byggherren godkjenner prinsipalt og subsidiært, er summen av det
- * første og det siste laget, og det subsidiære står bare med mer enn ett lag.
- */
-function kontrollerUtregningenPerPost(
-  ut: Standpunkt[],
-  utregning: Vederlagsutregning,
-  virkninger: Standpunktsvirkning[],
-  sti: string
-): void {
-  const rader = utregning.poster;
-  const beloepene = ut.filter((s) => s.art === 'beloep');
-  const utenAksept = utenFastBeloep(ut);
-  const hele = ut.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.2');
-  const prekludert = Number(
-    hele !== undefined &&
-      typeof virkninger.find((v) => v.standpunkt === hele.id)?.virkning === 'number'
-  );
-  const feil = (hva: string) => new Uforstaatt(`${sti}.utregning.poster: ${hva}`);
-  const antall = kontrollerRadene(rader, beloepene, virkninger, 'beløpet', feil, (r, b, i) => {
-    if (beloep(r.lag.at(-1)!.beloep) !== beloep(b.godkjent))
-      throw feil(`rad ${i + 1} har ikke beløpet byggherren godkjenner i det siste laget`);
-    if (!utenAksept.has(r.gjelder)) {
-      if (r.lag.some((l) => !('beloep' in l)))
-        throw feil(
-          `rad ${i + 1} mangler beløpet i et lag, men byggherren aksepterer tilbudet for posten (KA-U72)`
-        );
-    } else if (r.lag.some((l, n) => (n < prekludert ? beloep(l.beloep) !== 0n : 'beloep' in l)))
-      throw feil(
-        `rad ${i + 1} har ikke 0 kr i laget for § 34.1.2 og ellers ingen beløp, men byggherren aksepterer ikke tilbudet for posten (KA-U72, OV-U27)`
-      );
-  });
-  const summen = (n: number) =>
-    rader.map((r) => r.lag.at(n)!).reduce((a, l) => a + (beloep(l.beloep) ?? 0n), 0n);
-  if (summen(0) !== beloep(utregning.godkjent_beloep))
-    throw feil('det første laget summerer ikke til det byggherren godkjenner prinsipalt');
-  if (antall > 1 !== 'subsidiaert_godkjent_beloep' in utregning)
-    throw feil('det subsidiære beløpet står ikke nøyaktig når svaret har mer enn ett lag');
-  if (antall > 1 && summen(-1) !== beloep(utregning.subsidiaert_godkjent_beloep))
-    throw feil('det siste laget summerer ikke til det byggherren godkjenner subsidiært');
 }
 
 /** OV-U115 punkt 5: oppgjørsformen TE krever etter en beregningsregel, i hjemmelen. */
@@ -838,15 +749,6 @@ export const LESING_I_VEDERLAGET = {
   rettidighet: ['34.1.3', '34.3.3', '34.4'],
   subsidiaertVerdi: 'subsidiaert_godkjent_beloep',
   kontrollerStandpunktene: kontrollerVederlagsstandpunktene,
-  kontrollerUtregningen: (
-    ut: Standpunkt[],
-    utregning: Record<string, unknown>,
-    virkninger: Standpunktsvirkning[],
-    sti: string
-  ) =>
-    svaretGjelderEtVarsel({ standpunkter: ut })
-      ? undefined
-      : kontrollerUtregningenPerPost(ut, utregningIVederlaget(utregning), virkninger, sti),
   // OV-U32, OV-U33: en beregningsregel byggherren ikke godtar og et tilbud byggherren ikke
   // aksepterer, er innsigelser som rammer bare posten (arbeidsvalg 1 punkt 2 i spørsmålsfila
   // 09.11 for #1663, #1760).
