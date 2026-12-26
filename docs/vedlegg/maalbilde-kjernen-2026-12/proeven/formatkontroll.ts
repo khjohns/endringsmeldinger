@@ -15,7 +15,7 @@ import { FORLOEP } from './formatforloepene.ts';
 import { detFoerste, etter, gjelderPosten, harBeloep, leddene, leddeneOmForholdet, omFristen, type Gir, type Hjemler, type Krevdpost, type Leddene, type OmKravet, type Postsvaret } from './ledd.ts';
 import { GP, RS, SU, VF, type Rad } from './formatradene.ts';
 
-const GREN = 'd3155ca62'; // claude/vedtak-74-3498, #3519
+const GREN = '26972a38c'; // claude/vedtak-74-3498, #3519
 const MAPPE = 'docs/vedtaksregister/varslene-2026-12-25';
 const les = (fil: string) => execFileSync('git', ['show', `${GREN}:${MAPPE}/${fil}`], { encoding: 'utf8' });
 const feil: string[] = [];
@@ -750,7 +750,7 @@ const TALLENE: [string, string][] = [
   ['RS-46', `tapt / enhetspriser, begrenset av v6 / ${J67} / ${J7} / ikke sagt`],
   ['RS-47', '0 / 6 / 11'], ['RS-48', '50 / 150'], ['RS-49', 'enhetspriser, står igjen: Fasaden / enhetspriser'], ['RS-50', '11 / 15'], ['RS-51', '40 / 120 + 0 / 80'], ['RS-52', '13 / 15'],
   ['RS-53', 'regningsarbeid / enhetspriser'], ['RS-54', `regningsarbeid, begrenset av v6 / enhetspriser, begrenset av v6 / ${J6} / ikke sagt`], ['RS-55', `enhetspriser, begrenset av v6 / ${J6} / ikke sagt`],
-  ['RS-56', 'regningsarbeid, står igjen: Fasaden / regningsarbeid'], ['RS-57', '120 / 200'], ['RS-58', '8 / 12'], ['RS-59', '0'], ['RS-60', `enhetspriser / ${J7} / ikke sagt`], ['RS-61', `regningsarbeid / ${J7} / ${J}`], ['RS-62', `oppgjørsformen avslått / ${J7} / ${J}`],
+  ['RS-56', 'regningsarbeid, står igjen: Fasaden / regningsarbeid'], ['RS-57', '120 / 200'], ['RS-58', '8 / 12'], ['RS-59', '0'], ['RS-60', `enhetspriser / ${J7} / ikke sagt`],
   ['N68', '11 / 15'], ['N69', `enhetspriser, begrenset av v6 / ${J6} / ikke sagt`], ['N69c', `regningsarbeid, begrenset av v6 / enhetspriser, begrenset av v6 / ${J6} / ikke sagt`],
   ['N70', 'enhetspriser, står igjen: Fasaden / enhetspriser'], ['N70b', 'tapt / enhetspriser'], ['N74', '0 / 14'], ['K-1', '5 / 14 + 2 / 7'], ['K-5', '0 / 14 + 0 / 5'],
   ['N47', '3 / 9 / 14'], ['N50', '2 / 5 / 11'], ['CF-21', `enhetspriser, begrenset av v6 / ${J6} / ikke sagt`], ['CF-31-34.1.3', `regningsarbeid, begrenset av v6 / enhetspriser, begrenset av v6 / ${J67} / ${J7} / ikke sagt`],

@@ -9,7 +9,7 @@
 - **Fem former bærer resten:** henvisningen, varselhenvisningen med egen ID (FM-20), `foerst_gitt` (FM-10), kravposten, og svaret på en post (FM-49). De er de samme for forholdet, vederlaget og fristen, og for begge parter.
 - **Svaret lagrer tallene byggherren skriver,** ett for hver innsigelse på hver kravpost og frist. Løsningen setter dem bare i rekkefølge ([`proeven/ledd.ts`](proeven/ledd.ts)). Se «Leddene i svaret».
 - **Innsigelsene etter 33.4, 33.6.2 og 34.1.2 er standpunkter til hele kravet.** For hver kravpost og frist lagrer brevet tallet, at innsigelsen ikke gjelder den, eller at byggherren ikke skrev noe. Mangler en av dem, kan ikke svaret sendes.
-- **Formatet er skrevet som typer** i [`proeven/formatet.ts`](proeven/formatet.ts). Alle de 106 forløpene og 160 radene i vedtakene er skrevet som data og typesjekket. I tillegg kommer egne forløp for svarene fra oppdragsgiver, leddene i svaret og funnene i kontrollene. Se «Prøvd som typer».
+- **Formatet er skrevet som typer** i [`proeven/formatet.ts`](proeven/formatet.ts). Alle de 106 forløpene og 158 radene i vedtakene er skrevet som data og typesjekket. I tillegg kommer egne forløp for svarene fra oppdragsgiver, leddene i svaret og funnene i kontrollene. Se «Prøvd som typer».
 - **Former som sier to ting samtidig, er typefeil.** Der typen ikke kan se feilen, avviser kontrollen den. Hver regel er prøvd med en feil.
 - **Hele krav, hele svar og hele godtakelser står.** `krav.erstatter`, `svar.gjelder`, `aksept.gjelder` og `trekk.gjelder` trenger ingen endring. Tallene er per kravpost og frist. Varslene er det også, unntatt dem etter 33.4 og 34.1.2, som gjelder hele kravet.
 - **Basen kontrollerer ikke feltene.** `koe.hendelse.data` må bare være et JSON-objekt. Basen må endres bare når dokumentet får sin egen hendelsestype, og når avsenderen flyttes (FM-07).
@@ -142,20 +142,20 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 
 ## Prøvd som typer
 
-`node proeven/formatkontroll.ts` leser forløpene og tabellene fra vedtaksgrenen (`d3155ca6`, #3519) og stopper hvis én av dem ikke finnes som data. Typene kontrolleres med `tsc --strict`.
+`node proeven/formatkontroll.ts` leser forløpene og tabellene fra vedtaksgrenen (`26972a38`, #3519) og stopper hvis én av dem ikke finnes som data. Typene kontrolleres med `tsc --strict`.
 
 | Hva | Resultat (kjørt 26.12) |
 | --- | --- |
 | Forløpene i `forloep.md` og `forloep-codex.md` | 96 av 96 og 10 av 10 |
-| Radene SU, RS, GP og VF i `tabeller.md` | 160 av 160. Sju RS-rader, SU-39a og GP-31 er utgått og har ingen data |
+| Radene SU, RS, GP og VF i `tabeller.md` | 158 av 158. Sju RS-rader, SU-39a og GP-31 er utgått og har ingen data |
 | Forløp for 76 D, 77 D og 78 C (D), for funnene fra Codex (CF), for leddene i svaret (LD) og for den samlede kontrollen (K) | 22, 35, 11 og 12 forløp, 0 feil |
 | Alle innsigelsene samtidig, for hver oppgjørsform byggherren kan mene gjelder, med og uten et krav om tilbud (81 A) | 25 svar, 0 feil |
 | Et varsel, en henvisning til et varsel, en forespørsel eller et svar bare på et varsel tas bort fra forløpet. Utfallet skal være det samme (76 D punkt 2) | 159 kontroller, 0 ulike |
 | Det løsningen viser om en forespørsel: om dagene var krevd før, hvor og når den ble besvart, og kravet når totalentreprenøren ikke har sagt at de svarer | 16 forespørsler, 0 ulike |
 | Hver henvisning treffer riktig sak, hendelse og element, kravet viser til alle varslene om årsaken i saken, en innsigelse mot hele kravet sier noe om hver post, og intet tall er bedre enn det neste | 0 feil. Radene og forløpene som ikke kan sendes, avvises |
-| Utfallet regnet rett av formatet, mot tabellene, og dagene de kan forsere for (VF) | 116 rader, 0 ulike |
+| Utfallet regnet rett av formatet, mot tabellene, og dagene de kan forsere for (VF) | 114 rader, 0 ulike |
 | `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 113 brev, 0 ulike. Utfallet etter godtakelsen sier det samme, også når byggherren krever et tilbud |
-| Tallene i svaret, mot kolonnen «Tallene i svaret» i tabellene, 76 D og 78 C | 104 svar, 0 ulike. 30 er lest direkte av tabellen |
+| Tallene i svaret, mot kolonnen «Tallene i svaret» i tabellene, 76 D og 78 C | 102 svar, 0 ulike. 30 er lest direkte av tabellen |
 | Dagene i fristen og fullmakten, dag for dag, også på papir og for en avsluttet sak (EO-U77, EO-U78) | 19 dager, 0 ulike |
 | Hvilke innsigelser som er frafalt, regnet av ID-ene | 20 svar, 0 ulike |
 | En feil lagt inn for hver ny regel, i samme kjøring | 96 av 96 fanget |
@@ -482,7 +482,7 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 **Vedtaket gjelder til det er endret.** Et avvik mellom kjernen og modellen vurderes konkret ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
 
 - **Der kjernen har rett og modellen mangler noe (lest):** Modellen har ikke når et standpunkt først ble gitt. P3 og P13 krever det for hvert standpunkt (FM-10).
-- **Modellen og formatet gir de samme leddene og det samme utfallet.** Modellen er rettet etter den samlede kontrollen og 80 A ([`c7280bb4`](https://github.com/khjohns/endringsmeldinger/tree/c7280bb4e/docs/vedlegg/vernet-2026-12-25/modell)). `mot-modellen.ts` skriver svarene om til formatet, regner leddene med `ledd.ts` og sammenligner: 27 742 og 165 hendelser, 0 ulike.
+- **Modellen og formatet gir de samme leddene og det samme utfallet.** Modellen er rettet etter den samlede kontrollen og 81 A ([`7f97c10c`](https://github.com/khjohns/endringsmeldinger/tree/7f97c10c0/docs/vedlegg/vernet-2026-12-25/modell)). `mot-modellen.ts` skriver svarene om til formatet, regner leddene med `ledd.ts` og sammenligner: 27 790 og 176 hendelser, 0 ulike.
 - **Modellen skiller ikke rigg og drift fra andre poster med et beløp.** Regelen om at byggherren skriver et tall der (K-7), er derfor bare prøvd i formatet.
 - **Én forskjell ble funnet, og modellen fulgte teksten.** Formatet lot byggherren avslå oppgjørsformen for en kravpost med fast sum uten å si hvilken de mener gjelder. OV-U115 punkt 24 krever at brevet sier det. Formatet er rettet. Vil byggherren ikke godkjenne noe for posten, svarer de 0.
 - **Prøven og modellen er skrevet hver for seg, men etter det samme vedtaket.** Kontrollen i `kansendes.ts` er skrevet med modellen som forbilde. At de er like, viser ikke at reglene er riktige.

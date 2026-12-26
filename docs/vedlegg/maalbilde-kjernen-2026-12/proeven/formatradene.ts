@@ -1,7 +1,7 @@
 /** Radene i tabeller.md på vedtaksgrenen (SU, RS og GP), som data i formatet. `utfallet` er kolonnen «Utfallet». */
 import type { Fristpost, Fristpostsvar, Hendelse, Henvisning, Svar, Utfall, Varsel, Vederlagspost, Vederlagspostsvar, Vederlagssvar } from './formatet.ts';
 import {
-  avslutter, begrunnelsen, betinget, bhSvarer, bortfalt, bytter, dgr, dokument, enhetspriser, forholdetForSent, forholdetTapt, forholdssvar, FORMEN_AVSLAATT, forSent, forSentEtter, frist, fristkrav, fristsvar, gir, hele, heleIgjen, henv,
+  avslutter, begrunnelsen, betinget, bhSvarer, bortfalt, bytter, dgr, dokument, enhetspriser, forholdetForSent, forholdetTapt, forholdssvar, forSent, forSentEtter, frist, fristkrav, fristsvar, gir, hele, heleIgjen, henv,
   gjelderIkke, ikkeBesvart, ikkeHindret, ikkeSkrevet, innlegg, kravetForSent, justeres, justert, kr, manglerEtter, omDagene, omKronene, p, paaForm, paalegg, papirordre, post, regning, sa, sier, spoer, spurtI, svarForSent, svikt, teGodtar,
   teKrever, tePaaberoper, teTrekker, varsel, varslet, vederlagskrav, vederlagssvar, viserTil, type M,
 } from './formatbyggere.ts';
@@ -246,8 +246,6 @@ export const RS: Rad[] = [
   frad('RS-58', '8', [v2f, v3f], [frist('T1', 14, ['v3f'])], post('T1', [ikkeBesvart(dgr(8), spurtI('bf', 2, 'f1'))], dgr(12))),
   vrad('RS-59', '0', [v6, v6b], [p('P1', 200, ['v6', 'v6b'], prod)], post('P1', [], kr(0))),
   vrad('RS-60', 'venter på tilbud', [v7], [justert('P1', 440, ['v7'])], post('P1', [forSent('v7')], paaForm('enhetspriser'), { krever_tilbud: {} })),
-  vrad('RS-61', 'venter på tilbud', [v7], [justert('P1', 440, ['v7'])], post('P1', [forSent('v7')], paaForm('regningsarbeid'), { hvis_kravets_oppgjoersform: justeres(), krever_tilbud: {} })),
-  vrad('RS-62', 'oppgjørsformen avslått', [v7], [justert('P1', 440, ['v7'])], post('P1', [forSent('v7')], FORMEN_AVSLAATT, { hvis_kravets_oppgjoersform: justeres() })),
   vrad('RS-45', 'enhetspriser', [v7], [justert('P1', 100, ['v7'])], post('P1', [forSent('v7')], paaForm('enhetspriser'))),
   vrad('RS-46', 'tapt', [v5, v6, v7], [justert('P1', 100, ['v6', 'v7'], prod)],
     post('P1', [ikkeSkrevet('34.1.2'), forSent('v6'), forSent('v7')], paaForm('enhetspriser'))),
