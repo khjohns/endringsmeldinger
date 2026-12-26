@@ -2,7 +2,15 @@ import { expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import { MERKING, linje, medVederlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import {
+  MERKING,
+  SAK,
+  linje,
+  medFristvarsel,
+  medVederlag,
+  skrevet,
+} from '#lib/kjernesak/__tests__/provejournal.ts';
+import { medEposten } from './dokumentsak.ts';
 import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
@@ -83,9 +91,8 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
   expect(brev).not.toHaveTextContent('Sendt herfra');
 });
 
-it('viser det nyeste brevet med tekst i fristtråden til høyre også når et senere brev i et annet spor har tekst (BF-45, #2242)', async () => {
-  const demosak = lagDemosak(finnForloep('BF-45')!, 'bh-har-registrert-fremdriftsplanen', 'TE');
-  const journal = skrevet(demosak.journal(), 'TE', {
+it('viser det nyeste brevet med tekst i fristtråden til høyre også når et senere brev i et annet spor har tekst (#2242)', async () => {
+  const journal = skrevet(medFristvarsel, 'TE', {
     type: 'krav',
     spor: 'vederlag',
     innhold: {
@@ -94,7 +101,7 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
     utdypning: 'Tilbud på pelingen.',
   });
   const kjernesak = lagKjernesak({
-    sakId: demosak.sakId,
+    sakId: SAK,
     prosjektId: 'demo',
     part: 'TE',
     hent: async () => ({
@@ -109,18 +116,17 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
       kan_foreslaa_sakskode: false,
       merking: MERKING,
     }),
-    send: demosak.send,
   });
   await kjernesak.last();
   const siste = kjernesak.utledning!.journal.at(-1);
-  expect(siste?.art === 'dokument' && siste.dokument.brevnummer).toBe(5);
+  expect(siste?.art === 'dokument' && siste.dokument.brevnummer).toBe(3);
   expect(siste?.art === 'dokument' && siste.dokument.brevtekst).not.toBeNull();
   render(Vardensak, { kjernesak, spor: 'frist' });
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
-  expect(within(brev).getByRole('heading', { level: 2, name: /^Brev 4 ·/ })).toBeVisible();
+  expect(within(brev).getByRole('heading', { level: 2, name: /^Brev 2 ·/ })).toBeVisible();
   const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
-  expect(within(raden).getByText(/\bbrev 4$/)).toBeVisible();
+  expect(within(raden).getByText(/\bbrev 2$/)).toBeVisible();
 });
 
 it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panelet (#2561)', async () => {
@@ -202,17 +208,35 @@ it('der panelet er felt inn, har fanen med uleste prikken og «1 ulest» for skj
   expect(document.querySelector('.saksrader')).not.toBeNull();
 });
 
-it('tittelen på registrert korrespondanse åpner registreringene til høyre og merker den lest (U-16 i BF-49, #2561)', async () => {
-  const demosak = lagDemosak(finnForloep('BF-45')!, 'bh-har-registrert-fremdriftsplanen', 'TE');
+/** Saken der byggherren har lagt til en e-post med noe de selv har sagt. */
+async function dokumentsaken() {
+  const journal = medEposten(medVederlag, 'BH', [{ avsender: 'BH', art: 'annet' }]);
   const registrerLesing = vi.fn(async () => ({ success: true as const }));
   const kjernesak = lagKjernesak({
-    sakId: demosak.sakId,
+    sakId: SAK,
     prosjektId: 'demo',
     part: 'TE',
-    hent: async (...args) => ({ ...(await demosak.hent(...args)), leste_brev: [] }),
+    hent: async () => ({
+      versjon: journal.at(-1)!.versjon,
+      part: 'TE',
+      visning: null as never,
+      journal: journal.map(linje),
+      leveringsoppdrag: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+      leste_brev: [],
+    }),
     registrerLesing,
   });
   await kjernesak.last();
+  return { kjernesak, registrerLesing };
+}
+
+it('tittelen på et dokument åpner registreringene til høyre og merker det lest (U-16 i BF-49, #2561)', async () => {
+  const { kjernesak, registrerLesing } = await dokumentsaken();
   render(Vardensak, { kjernesak, spor: 'forhold' });
 
   const registrert = brevene(kjernesak.utledning!).find((b) => b.avsender === 'BH' && !b.avsnitt)!;
@@ -220,15 +244,15 @@ it('tittelen på registrert korrespondanse åpner registreringene til høyre og 
   expect(within(rad).getByText('ulest')).toBeVisible();
   await fireEvent.click(within(rad).getByRole('button', { name: TRAADEN.hva(registrert) }));
   await waitFor(() => expect(within(rad).queryByText('ulest')).toBeNull());
-  expect(registrerLesing).toHaveBeenCalledWith(demosak.sakId, registrert.id, 'demo');
+  expect(registrerLesing).toHaveBeenCalledWith(SAK, registrert.id, 'demo');
   expect(rad).toHaveAttribute('aria-current', 'true');
-  const panel = within(screen.getByRole('region', { name: 'Lagt til korrespondanse' }));
+  const panel = within(screen.getByRole('region', { name: 'Dokument lagt til' }));
   expect(
     panel.getByRole('region', { name: `Registreringene av ${TRAADEN.hva(registrert)}` })
   ).toBeVisible();
   // Arkhodet teller alle oppføringene i tråden som vises, og et registrert ark har ingen PDF.
   expect(panel.getByRole('heading', { level: 2 })).toHaveTextContent(
-    /^Lagt til korrespondanse · \d+ av \d+$/
+    /^Dokument lagt til · \d+ av \d+$/
   );
   expect(panel.queryByRole('button', { name: 'Last ned brevet som PDF' })).toBeNull();
 });

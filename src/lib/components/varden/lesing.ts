@@ -245,12 +245,6 @@ export function brevene(u: Utledning): Brevet[] {
 const avsenderen = (d: DokumentISaken): Part =>
   d.innhold.some((p) => p.avsender === d.lagtTilAv) ? d.lagtTilAv : d.innhold[0]!.avsender;
 
-/** Partene som har sagt det som står i brevet eller dokumentet, totalentreprenøren først. */
-export const avsendereI = (b: Pick<Brevet, 'avsender' | 'punkter'>): Part[] =>
-  b.punkter.length
-    ? (['TE', 'BH'] as const).filter((p) => b.punkter.some((x) => x.avsender === p))
-    : [b.avsender];
-
 /** Feltene bare et dokument lagt til har. */
 const UTEN_DOKUMENT = {
   korrespondansetype: null,

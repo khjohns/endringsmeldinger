@@ -84,6 +84,7 @@ const medEposten = skrevet(
   'BH',
   {
     type: 'registrert_brev',
+    innhold: [{ avsender: 'BH', art: 'svar', spor: 'forhold' }],
     sendt: '2026-10-05',
     korrespondansetype: 'e_post',
     beskrivelse: 'Svar om pelingen',
@@ -256,7 +257,7 @@ describe('henvisningen til et tidligere svar (GR-U44, GR-U34 punkt 6, U-9 i BF-0
     );
   });
 
-  it('korrespondanse fra byggherren i saken kan velges, og kommandoen viser til den (GR-U34 punkt 6)', async () => {
+  it('et dokument byggherren har sagt noe i, kan velges, og kommandoen viser til den (GR-U34 punkt 6)', async () => {
     const sendt = await svarskjemaet(medEposten);
     await fireEvent.click(visTil());
     await radio(/^Svar om pelingen/);

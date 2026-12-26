@@ -261,16 +261,16 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
     expect(await screen.findByText(MOTTATT.sakenEndret)).toBeVisible();
   });
 
-  it('korrespondansen når kontrakten er blitt inaktiv (DL-U17)', async () => {
+  it('dokumentet når kontrakten er blitt inaktiv (DL-U17)', async () => {
     const saken = await aapneSaken(medGrunnlag, 'BH', 'forhold');
-    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til dokument' }));
     await fireEvent.input(screen.getByRole('textbox', { name: /^Kort beskrivelse/ }), {
       target: { value: 'E-posten.' },
     });
     await saken.kontraktenBlirInaktiv();
     expect(
       await screen.findByText(
-        'Kontrakten er inaktiv, så korrespondansen kan ikke legges til. Utkastet står til du forkaster det.'
+        'Kontrakten er inaktiv, så dokumentet kan ikke legges til. Utkastet står til du forkaster det.'
       )
     ).toBeVisible();
     expect(screen.getByRole('definition')).toHaveTextContent('E-posten.');

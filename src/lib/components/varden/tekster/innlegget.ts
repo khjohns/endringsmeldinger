@@ -1,6 +1,7 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
-import { avsendereI, type Brevet, type Brevref } from '../lesing';
+import type { Brevet, Brevref } from '../lesing';
+import { avsendereI } from '../avsendere';
 import { brevref, brevrefStor, partene } from './felles';
 import { dato, haerdet } from './format';
 import { TRAADEN } from './traaden';

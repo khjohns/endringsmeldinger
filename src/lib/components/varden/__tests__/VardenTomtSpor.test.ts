@@ -61,8 +61,8 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(screen.queryByRole('region', { name: 'Varsler og datoer' })).toBeNull();
     expect(screen.getAllByRole('button', { name: /^Send krav/ })).toHaveLength(1);
     expect(screen.queryByText('Andre handlinger')).toBeNull();
-    // Et varsel sendt på annen måte legges til med «Legg til korrespondanse» (#2591).
-    expect(screen.getByRole('button', { name: 'Legg til korrespondanse' })).toBeTruthy();
+    // Et varsel sendt på annen måte legges til med «Legg til dokument» (#2591).
+    expect(screen.getByRole('button', { name: 'Legg til dokument' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Registrer et varsel/ })).toBeNull();
   });
 

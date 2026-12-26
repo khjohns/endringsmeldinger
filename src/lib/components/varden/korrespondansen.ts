@@ -17,7 +17,8 @@ import type { DokumentISaken } from '#kjerne/utledning/typer.ts';
 import { registrertDato } from '#kjerne/format/leser.ts';
 import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
-import { avsendereI, type Brevet } from './lesing';
+import { avsendereI } from './avsendere';
+import type { Brevet } from './lesing';
 import { KORRESPONDANSEN, LEGG_TIL, type Korrespondansehva } from './tekster';
 
 export interface Korrespondansevalg {

@@ -25,8 +25,8 @@
     type Brevref,
     type Brevinnholdet,
     type Leveringen,
-    avsendereI,
   } from './lesing';
+  import { avsendereI } from './avsendere';
   import { FORHOLDET, REGISTRERT, TRAADEN, kortDatoMedAar } from './tekster';
 
   let {

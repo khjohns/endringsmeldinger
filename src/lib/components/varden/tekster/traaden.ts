@@ -2,13 +2,8 @@ import { liste, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
-import {
-  avsendereI,
-  type Brevet,
-  type Brevref,
-  type Registreringen,
-  type Rettingen,
-} from '../lesing';
+import type { Brevet, Brevref, Registreringen, Rettingen } from '../lesing';
+import { avsendereI } from '../avsendere';
 import { FORHOLDET } from './forholdet';
 import { KORRESPONDANSEN, LEGG_TIL, PUNKTART } from './korrespondansen';
 import { brevref, partene } from './felles';
@@ -35,7 +30,7 @@ const TEKSTENE = haerdet({
    */
   siste: (b: Brevet) =>
     b.art === 'registrert'
-      ? `${stor(PARTEN[b.lagtTilAv])} la til korrespondanse ${dato(b.registrert)}.`
+      ? `${stor(PARTEN[b.lagtTilAv])} la til et dokument ${dato(b.registrert)}.`
       : b.art === 'innlegg'
         ? `${stor(PARTEN[b.avsender])} har sendt et innlegg ${dato(b.registrert)}.`
         : `${stor(PARTEN[b.avsender])} sendte siste brev ${dato(b.registrert)}.`,
@@ -377,14 +372,14 @@ export const REGISTRERT = haerdet({
    * (oppdragsgiver 13.12 og 15.12 i #2971, endret i #3088).
    */
   plass: (b: Pick<Brevet, 'nummer'>, n: number, antall: number) => ({
-    nummer: b.nummer === null ? 'Lagt til dokument' : `Brev ${b.nummer}`,
+    nummer: b.nummer === null ? 'Dokument lagt til' : `Brev ${b.nummer}`,
     teller: `· ${n} av ${antall}`,
   }),
   forrige: 'Forrige oppføring',
   neste: 'Neste oppføring',
   arket: (tittel: string) => `Registreringene av ${tittel}`,
   /** Navnet på høyre kolonne når den viser korrespondanse lagt til, ikke et brev. */
-  kolonnen: 'Lagt til dokument',
+  kolonnen: 'Dokument lagt til',
   stempel: 'Registrert',
   /** Ved tittelen når registreringene står åpne i raden under 1181 px, som «Lukk brevet» ved et brev. */
   lukk: 'Lukk',

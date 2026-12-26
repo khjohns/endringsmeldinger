@@ -57,10 +57,10 @@ export const KRAVET: Record<Spor, string> = haerdet({
 
 /**
  * Tittelen som ble frosset med brevet, med sakens kode (LV-U27; frosset etter LV-U2 og LV-U25,
- * med MM-U9). Et registrert brev har ingen, og får etiketten «Korrespondanse».
+ * med MM-U9). Et registrert brev har ingen, og får etiketten «Dokument».
  */
 export const brevtittel = (b: { art?: Brevet['art']; brevtittel: string | null }) =>
-  b.brevtittel ?? (b.art === 'registrert' ? 'Korrespondanse' : 'Brev');
+  b.brevtittel ?? (b.art === 'registrert' ? 'Dokument' : 'Brev');
 
 /**
  * Henvisningen til et brev i visningen, i kortform: «brev 3», med brevets nummer i saken. Brevet
