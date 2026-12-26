@@ -62,19 +62,8 @@ blankettfrist		resten	venter til etter fase 2	kravet om frist viser til et varse
 bortfallet		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	SL-25: har byggherren bare svart på vederlagskravet, står det med svaret, og fristkravet faller bort
 bortfallet		vederlaget	oppsettet må bruke et brev	OV-U150 punkt 1	varselet etter punkt 33.4 gis på nytt når det før aksepten er falt bort
 bortfallet		vederlaget	oppsettet må bruke et brev	OV-U150 punkt 1	hvert varsel etter punkt 33.4 har fortsatt sporet når to av dem er falt bort
-bortfallet		resten	oppsettet må bruke et brev	OV-U150 punkt 1	innsigelsen mot varselet etter punkt 33.4 står når bare fristkravet er trukket (VS-U96 punkt 6 og 7)
-bortfallet		resten	oppsettet må bruke et brev	OV-U150 punkt 1	et trukket fristkrav vises som trukket når varselet etter punkt 33.4 står, til et nytt krav er sendt (KA-U51 punkt 2)
 brevtekst		vederlaget	vedtaket har fjernet regelen	VS-U146 punkt 10, ikke bygget for fristen	vederlagskravet har posten med oppgjørsformen, bestemmelsen og det krevde beløpet, og fristkravet har datoen for varselet og brevet med det (OV-U5)
-brevtekst		resten	oppsettet må bruke et brev	OV-U150 punkt 1	fristkravet har forbeholdet under «Forbehold» sist, etter begrunnelsen, og raden leses tilbake med det
-brevtekst		resten	vedtaket har fjernet regelen	LV-U119 og VS-U146 punkt 9	en endring der § 32.2 gjelder
-brevtekst		vederlaget	vedtaket har fjernet regelen	LV-U119 og VS-U146 punkt 9	svikt viser til § 33.1 b og § 34.1.2
-brevtekst		resten	vedtaket har fjernet regelen	LV-U119 og VS-U146 punkt 9	underkategorien endringsordre har ingen dato
-brevtekst		resten	oppsettet må bruke et brev	OV-U150 punkt 1	en ny kravversjon viser til den den erstatter (KA-U52 punkt 4, #1379)
-brevtekst		resten	oppsettet må bruke et brev	OV-U150 punkt 1	kontrollsak: brevet slik kjernen skrev det, er forstått og har teksten
-brevtekst		resten	oppsettet må bruke et brev	OV-U150 punkt 1	to avsnitt for samme element gjør raden ikke forstått
-brevtekst		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	brevtekst i et registrert brev gjør raden ikke forstått
 brevtekst		resten	venter til etter fase 2	kravet om frist viser til et varsel i et dokument, og datoen rettes der (VS-U146 punkt 10 og 11, ikke bygget)	registrert korrespondanse omtales med parten, typen og datoen (LV-U42)
-brevtekst		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	beskrivelsen lagres med registrert korrespondanse med virkning, og står den i et brev fra løsningen, er raden ikke forstått (OV-U79, arbeidsvalget 2 A 16.11 i #807)
 brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-48C
 brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-49
 brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-50
@@ -326,7 +315,6 @@ journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	n�
 journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	når punkt 34.1.2 krever aldri varsel
 journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	når punkt 34.1.2 krever alltid varsel
 journalsettformene		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	hver form kjernen skriver nå, står i en fast journal (ellers: journalsett.ts --legg-til <issuenummer>)
-koder		resten	oppsettet må bruke et brev	OV-U150 punkt 1	et registrert krav uten datoen er forstått; datoen i feil kategori er det ikke
 kravdatoen		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	kravet i vederlag oppgitt sendt dagen før pålegget ble mottatt, avvises med begge datoene, samme dag godtas
 kravdatoen		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	et eldre krav i vederlag utenfor rekken avvises også når kravet ikke blir det første varselet
 kravmotfradrag		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	byggherren ba om tilbud i et svar sendt før det gjeldende, og kravposten kan ha fast sum (EO-U69, OV-U103)
@@ -365,7 +353,6 @@ lestmed		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på n
 lestmed		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	et svar lagret før feltet fantes, leses som lest uten innsigelser, og saken er forstått (MM-U2)
 lestmed		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	innsigelsene svaret ble lest med, i et svar på fristen eller forholdet, gjør saken uforstått (MM-U69, MM-U2)
 lukkingen		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	GR-U34 punkt 12: med forholdet godkjent subsidiært får enigheten om vederlag og frist ingen virkning
-nyttformat		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	dagens form i et brev fra løsningen, mens korrespondanse lagt til har den (FM-02)
 oppgittpaaberopelse		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	et lagt til svar på kravet som sier at varselet kom i tide, gir opp innsigelsen (punkt 12)
 regelendring		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	lar brevet beholde virkningen og viser regelendringen bare som merknad
 regelendring		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	oppfordrer bare til en revisjon i TEs favør, og den revisjonen godtas (HF-U5, MM-U9)
@@ -409,17 +396,11 @@ saerskilt		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på
 saerskilt		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	saken har ett registrert varsel per hjemmel, og det særskilte flytter ikke varselet etter § 34.1.2 (SK-12)
 saerskilt		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	uten registrert varsel er det første kjente varselet den første kravversjonen med posten (OV-U24)
 saerskilt		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	et varsel TE registrerer etter svaret, markerer standpunktet etter § 34.1.3 og sperrer ikke aksept (OV-U5, svaret 23.10)
-sammekorrespondanse		resten	annet	avvisningen eller grunnen er der fortsatt, men teksten er en annen	i et brev fra løsningen er den ikke forstått (MM-U2)
-sammekorrespondanse		resten	annet	avvisningen eller grunnen er der fortsatt, men teksten er en annen	en henvisning som ikke viser til motpartens registrering med samme avsender, gjør saken ikke forstått (MM-U2); kontrollsak: den gyldige
 sammekorrespondanse		vederlaget	venter til etter fase 2	kravet viser til et varsel i et dokument (VS-U146 punkt 10, ikke bygget)	varselet for en kravpost i vederlagskravet viser til byggherrens registrering (OV-U131, OV-U132)
 sammekorrespondanse		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	henvisningen i varselet for en kravpost prøves med nummeret på kravposten; kontrollsak: uten henvisningen godtas kravet
 sammekorrespondanse		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	kravpostene oppgir samme dokument likt, også henvisningen (VS-U53); kontrollsak: lik henvisning godtas
-svaret		resten	oppsettet må bruke et brev	OV-U150 punkt 1	§ 33.4 for sent, ingen hindring og dagene står i lag 1, 2 og 3, i brevet og i beslutningsgrunnlaget (OV-U32)
-svaret		resten	oppsettet må bruke et brev	OV-U150 punkt 1	sammendraget nevner svarene, og standpunktene ordnes slik brevet ordner dem
-svaret		resten	vedtaket har fjernet regelen	VS-U146 punkt 12 og 20	aksepten av svaret på forholdet viser til påberopelsen av forholdet, ikke «grunnlaget» (LV-U41, #2029)
 svaret		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	OV-U32, OV-U103: et vederlagssvar lagt til leser svaret på forholdet i samme brev, også når det står utenfor rekken
 svaret		vederlaget	vedtaket har fjernet regelen	VS-U146 punkt 19	når kravene er avgjort, godtas trekk av vederlagskravet, ny kravversjon, byggherrens revisjon og det særskilte varselet fra appen, og datoen for det kan registreres (MM-U34 punkt 9, 11 og 12, OV-U5, OV-U8 (opphevet av OV-U89))
-svaret		resten	oppsettet må bruke et brev	OV-U150 punkt 1	TEs opplysning om varseldato godtas i et spor som var avgjort (OV-U3, OV-U5)
 svarlagene		vederlaget	vedtaket har fjernet regelen	VS-U167	stiller varselet etter punkt 32.2 bare der varslingsplikten gjelder, også når det er besvart (GR-U12, #2279)
 svarlagene		vederlaget	vedtaket har fjernet regelen	VS-U167	uten virksom innsigelse gir varslingsplikt false og i tide false ingen forutsetning
 svarlagene		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	fristen: et svar lagt til på det første kravet etter begrunnelsen kan si at begrunnelsen ikke er et svar, også etter en ny kravversjon (VS-U95, D-7 i BF-49)
@@ -508,7 +489,6 @@ varsel3412		vederlaget	venter til etter fase 2	et varsel eller krav i et dokumen
 varsel3412		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	standpunktet etter punkt 34.1.2 i et svar lagt til skjuler ikke den stående innsigelsen etter punkt 34.3.3 i linjen (VS-U96 punkt 36, VS-U100)
 varsel3412		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	et nytt svar lagt til som er taust om den stående innsigelsen etter punkt 34.1.2, fryser justeringen subsidiært (VS-U104)
 varsel3412		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	et tidligere datert første krav lagt til etter varselsvaret lar svaret stå med samme virkning (VS-U98, VS-U86 punkt 10)
-varseletipaaberopelsen		resten	annet	skrevet om, men fortsatt rød	avvises når forholdet ikke krever et varsel, og i kravene om vederlag og frist
 varselforkravposten		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	er det eldre kravet varselet for posten i versjonen i rekken
 varselforkravposten		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	er det fortsatt varselet når det rettes, så lenge det ikke rettes til etter et annet krav
 varselforkravposten		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	står valget om at kravet er varselet, når et eldre krav med P1 legges til (VS-U96 punkt 22 og 23, OV-U120 vilkår 3)
@@ -535,9 +515,6 @@ varselsvar		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen 
 varselsvar		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	innsigelsen kontrollsak: uten svaret på varselet faller svaret sammen med kravet
 varselsvar		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	et svar lagt til på samme krav som ikke sier noe om varselet etter punkt 34.1.2, leses med innsigelsen fra svaret før, så kravet er avslått prinsipalt (VS-U96 punkt 9 og 12, VS-U119, #3207)
 varselsvar		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	gjaldt to kravversjoner samme dag, leses et svar lagt til på den første med innsigelsen i svaret på den andre, som gjelder det samme varselet (VS-U137 punkt 1 og 5)
-varslene		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	en dato for varselet etter § 33.4 etter brevets dato avvises, i registreringen og i fristkravet; samme dag godtas (#968, arbeidsvalg 1 i #664)
-varslene		resten	vedtaket har fjernet regelen	VS-U146 punkt 17	meldingene ved et annet forhold, en annen dato og en korrigering av et annet felt bruker kontraktens ord for forholdet, ikke «grunnlaget» (GR-U31, OV-U82, #2042)
-varslene		resten	vedtaket har fjernet regelen	LV-U119 og VS-U146 punkt 9	en ny grunnlagsversjon kan ikke endre datoen, og gjengir TEs siste opplysning med den opprinnelige datoen og brevet (punkt 10, LV-U56)
 varslene		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	et fristkrav sendt fra løsningen avvises også med ett av vedleggene ved varselet etter punkt 33.4, som i vederlaget (VS-U75)
 varslene		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	brevet som er lagt til som krav, avvises som varsel etter punkt 34.1.2, og et annet brev godtas
 varslene		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	brevet som er lagt til som krav, avvises som varsel etter punkt 34.1.3, og et annet brev godtas

@@ -279,7 +279,7 @@ describe('opplysningen i journalen', () => {
   const rad = (data: Data, part: Part, nr: number): Journalrad => ({
     event_id: randomUUID(),
     sak_id: 'SAK-2506',
-    event_type: 'dokument_registrert',
+    event_type: 'dokument_lagt_til',
     versjon: nr,
     tidsstempel: '2026-10-21T10:00:00Z',
     aktor_id: part.toLowerCase(),
@@ -298,7 +298,7 @@ describe('opplysningen i journalen', () => {
       [{ ...krav, data: { ...krav.data, samme_korrespondanse: bh.event_id } }],
       KJERNE.leserformat
     );
-    expect(lest).toMatchObject({ art: 'ukjent', grunn: expect.stringMatching(/OV-U131/) });
+    expect(lest).toMatchObject({ art: 'ukjent', grunn: '$.samme_korrespondanse: ukjent felt' });
   });
 
   it('en henvisning som ikke viser til motpartens registrering med samme avsender, gjør saken ikke forstått (MM-U2); kontrollsak: den gyldige', async () => {
@@ -310,21 +310,21 @@ describe('opplysningen i journalen', () => {
       'BH'
     );
     expect(utledet([...journal, gyldig]).forstaatt).toBe(true);
-    const utenAvsender = Object.fromEntries(
-      Object.entries(gyldig.data).filter(([felt]) => felt !== 'avsender')
-    );
     const grunner = (data: Data, part: Part) =>
       utledet([
         ...journal,
-        rad({ ...utenAvsender, ...data }, part, journal.length + 1),
+        rad({ ...gyldig.data, ...data }, part, journal.length + 1),
       ]).begrensninger.map((b) => b.grunn);
+    const fra = (avsender: Part) => ({
+      innhold: (gyldig.data.innhold as Data[]).map((p) => ({ ...p, avsender })),
+    });
     // Den ugyldige henvisningen gir ingen gruppe, og lesemodellen for tråden kaster ikke (MM-U2).
     const bhsBrev = godtatt([...journal], dokumentasjon({ avsender: 'BH' }), 'TE');
     const medUgyldig = [
       ...journal,
       bhsBrev,
       rad(
-        { ...gyldig.data, avsender: 'BH', samme_korrespondanse: bhsBrev.event_id },
+        { ...gyldig.data, ...fra('BH'), samme_korrespondanse: bhsBrev.event_id },
         'TE',
         journal.length + 2
       ),
@@ -334,13 +334,13 @@ describe('opplysningen i journalen', () => {
     expect(fraSammeSide.forstaatt).toBe(false);
     expect(fraSammeSide.sammeKorrespondanse).toEqual([]);
     expect(grunner({}, 'TE')).toEqual([
-      'samme korrespondanse viser til en registrering fra samme side (OV-U130)',
+      'samme korrespondanse viser til et dokument fra samme side (OV-U130)',
     ]);
-    expect(grunner({}, 'BH')).toEqual([
-      'samme korrespondanse viser til en registrering med en annen avsender (OV-U131)',
+    expect(grunner(fra('BH'), 'BH')).toEqual([
+      'samme korrespondanse viser til et dokument med en annen avsender (OV-U131)',
     ]);
-    expect(grunner({ avsender: 'TE', samme_korrespondanse: randomUUID() }, 'BH')).toEqual([
-      'samme korrespondanse viser ikke til en gjeldende registrering i saken (OV-U131)',
+    expect(grunner({ samme_korrespondanse: randomUUID() }, 'BH')).toEqual([
+      'samme korrespondanse viser ikke til et gjeldende dokument i saken (OV-U131)',
     ]);
   });
 });

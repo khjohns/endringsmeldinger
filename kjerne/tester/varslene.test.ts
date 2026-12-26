@@ -101,10 +101,10 @@ describe('datoen varslingsplikten løper fra (VS-U26)', () => {
     );
   });
 
-  it('en dato for varselet etter § 33.4 etter brevets dato avvises, i registreringen og i fristkravet; samme dag godtas (#968, arbeidsvalg 1 i #664)', () => {
+  it('en dato for et dokument etter dagen det legges til, avvises; samme dag godtas (#968, arbeidsvalg 1 i #664)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    // Brevet er datert 3. oktober 2026.
+    // Neste rad er datert 3. oktober 2026.
     const varsel = (sendt: string) => ({
       type: 'registrert_brev',
       ...SOM_BREV,
@@ -112,20 +112,12 @@ describe('datoen varslingsplikten løper fra (VS-U26)', () => {
       sendt,
       dokumentasjon: [VARSELBREVET],
     });
-    const krav = (sendt: string) => ({ ...FRISTKRAV, varsel: { ...VARSELET_FOER, sendt } });
-    const melding =
-      'Totalentreprenøren har oppgitt at varselet etter punkt 33.4 ble sendt 4. oktober 2026, etter brevets dato 3. oktober 2026.';
     expect(s.avvisning('TE', varsel('2026-10-04'))).toEqual({
       regel: 'DATO_ETTER_BREVET',
-      melding,
-    });
-    // VS-U34, C1 i #2056: varselet i fristkravet skrives som et eget registrert varsel først.
-    expect(s.avvisning('TE', krav('2026-10-04'))).toEqual({
-      regel: 'DATO_ETTER_BREVET',
-      melding: `Varselet etter punkt 33.4: ${melding}`,
+      melding:
+        'Dokumentet er oppgitt sendt 4. oktober 2026, etter dagen det legges til, 3. oktober 2026.',
     });
     expect(s.avvist('TE', varsel('2026-10-03')), 'kontrollsak').toBeNull();
-    expect(s.avvist('TE', krav('2026-10-03')), 'kontrollsak').toBeNull();
   });
 
   it('en oppgitt dato med klokkeslett samme dag som brevet godtas, og dagen etter avvises (#474)', () => {
@@ -270,6 +262,12 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
   it('meldingene ved et annet forhold, en annen dato og en korrigering av et annet felt bruker kontraktens ord for forholdet, ikke «grunnlaget» (GR-U31, OV-U82, #2042)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
+    // VS-U146 punkt 17: i svikt er det ikke noe pålegg, så korrigeringen kan ikke gjelde det.
+    const i = sak();
+    i.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'grunnforhold', ...KLAR_OVER },
+    });
     const meldinger = [
       s.avvisning('TE', {
         ...PAABEROPELSE,
@@ -279,7 +277,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
         ...PAABEROPELSE,
         innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
       }),
-      s.avvisning('TE', korrigering(s, 'klar_over_forholdet', '2026-09-20')),
+      i.avvisning('TE', korrigering(i, 'paalegg_mottatt', '2026-09-20')),
     ];
     expect(meldinger).toEqual([
       {
@@ -295,7 +293,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       {
         regel: 'UGYLDIG_KORRIGERING',
         melding:
-          'For forholdet som er påberopt, oppgir totalentreprenøren datoen pålegget ble mottatt, ikke datoen totalentreprenøren ble klar over forholdet.',
+          'For forholdet som er påberopt, oppgir totalentreprenøren datoen totalentreprenøren ble klar over forholdet, ikke datoen pålegget ble mottatt.',
       },
     ]);
     for (const m of meldinger) expect(m!.melding).not.toMatch(/grunnlag/i);
@@ -348,7 +346,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
     );
   });
 
-  it('en ny grunnlagsversjon kan ikke endre datoen, og gjengir TEs siste opplysning med den opprinnelige datoen og brevet (punkt 10, LV-U56)', () => {
+  it('en ny grunnlagsversjon kan ikke endre datoen, og gjengir TEs siste opplysning med den opprinnelige datoen og brevet (punkt 10, LV-U56, LV-U119)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     expect(
@@ -371,7 +369,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
     });
     expect(laast(ny)).toEqual([
-      '1 Forholdet\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nPålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026.\n\nTotalentreprenørens beskrivelse',
+      '1 Forholdet\n\nNy versjon av påberopelsen i brev 2 av 3. oktober 2026.\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nVarselet Påberopelsen bygger på varselet etter punkt\u00a032.2 i brev 1 av 2. oktober 2026.\n\nPålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026.\n\nTotalentreprenørens beskrivelse',
     ]);
     expect(s.u().datoopplysninger, 'gjengivelsen er ikke en ny opplysning').toHaveLength(2);
   });
