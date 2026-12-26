@@ -29,7 +29,7 @@ import type {
   Svar,
   VarselIPaaberopelsen,
 } from '../../typer.ts';
-import { innholdIForholdet, oppgittDato } from './format.ts';
+import { datoenIPaaberopelsen, innholdIForholdet } from './format.ts';
 import { endringsordrenI, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
@@ -150,7 +150,7 @@ export function kontrollerKorrigeringene(
 
 /**
  * TEs opplysninger om datoen etter VS-U26 (`Datoopplysning`), i rekkefølgen i journalen: hver
- * versjon av grunnlagskravet som oppgir en annen dato enn TEs siste opplysning om samme dato, og
+ * versjon av grunnlagskravet som oppgir en annen dato enn TEs siste opplysning, og
  * hver korrigering (punkt 10 i samlevedtaket for retting av sendt brev, MM-U59).
  */
 export function opplysningerOmDatoen(
@@ -161,16 +161,14 @@ export function opplysningerOmDatoen(
   const krav = new Set(forholdskrav.map((k) => k.id));
   const korr = new Set(korrigeringer.map((k) => k.id));
   const ut: Datoopplysning[] = [];
-  const sisteOm = (felt: OppgittDatofelt) => ut.filter((o) => o.felt === felt).at(-1);
   for (const h of journal) {
     if (h.art !== 'dokument') continue;
     for (const k of h.dokument.krav) {
       if (!krav.has(k.id)) continue;
-      const innhold = innholdIForholdet(k);
-      const felt = oppgittDato(innhold.hovedkategori, innhold.underkategori);
-      const dato = felt === null ? null : innhold.datoer[felt];
-      if (felt === null || typeof dato !== 'string' || sisteOm(felt)?.dato === dato) continue;
-      ut.push({ id: k.id, dokument: h.dokument.id, felt, dato, korrigering: false });
+      const oppgitt = datoenIPaaberopelsen(innholdIForholdet(k));
+      const siste = ut.at(-1);
+      if (!oppgitt || (siste?.felt === oppgitt.felt && siste.dato === oppgitt.dato)) continue;
+      ut.push({ id: k.id, dokument: h.dokument.id, ...oppgitt, korrigering: false });
     }
     for (const u of h.dokument.utsagn)
       if (u.art === 'korrigering' && korr.has(u.id))
@@ -186,14 +184,16 @@ export function opplysningerOmDatoen(
 }
 
 /**
- * TEs siste opplysning om datoen i feltet (punkt 10 i samlevedtaket for retting av sendt brev,
- * MM-U59), eller `null` når TE ikke har oppgitt den.
+ * TEs siste opplysning om datoen (punkt 10 i samlevedtaket for retting av sendt brev, MM-U59), eller
+ * `null` når TE ikke har oppgitt den. Med `felt` bare når den siste opplysningen er i det feltet: en
+ * korrigering kan også rette hva datoen gjelder (`kontrollerKorrigering`).
  */
 export function sisteDatoopplysning(
   u: Pick<Utledning, 'datoopplysninger'>,
-  felt: OppgittDatofelt
+  felt?: OppgittDatofelt
 ): Datoopplysning | null {
-  return u.datoopplysninger.filter((o) => o.felt === felt).at(-1) ?? null;
+  const siste = u.datoopplysninger.at(-1) ?? null;
+  return felt === undefined || siste?.felt === felt ? siste : null;
 }
 
 /**

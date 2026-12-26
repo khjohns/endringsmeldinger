@@ -27,7 +27,7 @@ type OmForholdet =
   | 'godtarAvslaget'
   | { paaberoper: { grunn: string; dato: number; varsler: { sted: Sted }[] } }
   | { hvis: { svar: string }[]; ellers: 'godkjent' | 'avslaatt' | 'frafalt' }
-  | { korrigererDatoen: number }
+  | { korrigererDatoen: number; annen?: boolean }
   | { viserTil: unknown[] };
 interface Linje {
   sett: string;
@@ -107,10 +107,12 @@ function datoenEtter(om: OmForholdet | null | undefined, foer: number | null): n
 
 /**
  * Varselet er brevet selv, eller noe annet. Av datoen betyr det bare noe om den er en annen enn den
- * som gjelder fra før (`foer`): 0 er den samme, og 1 en annen.
+ * som gjelder fra før (`foer`): 0 er den samme, og 1 en annen. En korrigering sier det i `annen`.
  */
 function medEgetSted(om: OmForholdet, nr: number, foer: number | null): OmForholdet {
-  if (typeof om === 'string' || !('paaberoper' in om)) return om;
+  if (typeof om === 'string') return om;
+  if ('korrigererDatoen' in om) return { ...om, annen: om.korrigererDatoen !== foer };
+  if (!('paaberoper' in om)) return om;
   const { grunn, varsler } = om.paaberoper;
   const dato = foer === null || foer === om.paaberoper.dato ? 0 : 1;
   const eget = (s: Sted) => ('brev' in s && s.brev === nr ? { brev: 0 } : s);
@@ -127,19 +129,17 @@ const KATEGORI: Record<string, [string, string]> = {
 
 /** Det kjernen ennå ikke kan, i rekkefølgen det bygges. */
 const IKKE_BYGGET = [
-  'retting av datoen i påberopelsen (B4 i #3552)',
   'varselet i et dokument eller et annet brev (B5 i #3552)',
   'et annet varsel (B6 i #3552)',
 ] as const;
 
 /** Hvorfor kjeden venter, eller `null`: det siste den trenger. */
 function venter({ steg }: Kjede): string | null {
-  const [datoen, varselet, byttet] = IKKE_BYGGET;
+  const [varselet, byttet] = IKKE_BYGGET;
   const trenger = new Set<string>();
   for (const om of steg) {
     if (typeof om === 'string') continue;
-    if ('korrigererDatoen' in om) trenger.add(datoen);
-    else if ('viserTil' in om) trenger.add(byttet);
+    if ('viserTil' in om) trenger.add(byttet);
     else if ('paaberoper' in om) {
       if (om.paaberoper.varsler.some((v) => !('brev' in v.sted && v.sted.brev === 0)))
         trenger.add(varselet);
@@ -149,6 +149,9 @@ function venter({ steg }: Kjede): string | null {
 }
 
 type Sak = ReturnType<typeof sak>;
+
+const annenDag = (dato: string | undefined) =>
+  dato === '2026-10-01' ? '2026-09-30' : '2026-10-01';
 
 function kommandoen(s: Sak, om: OmForholdet): ['TE' | 'BH', Data] {
   const { forhold } = s.u().spor;
@@ -164,8 +167,12 @@ function kommandoen(s: Sak, om: OmForholdet): ['TE' | 'BH', Data] {
       },
     ];
   if ('paaberoper' in om) {
-    const [hovedkategori, underkategori] = KATEGORI[om.paaberoper.grunn]!;
-    const dato = hovedkategori === 'endring' ? 'paalegg_mottatt' : 'klar_over_forholdet';
+    const { grunn } = om.paaberoper;
+    const [hovedkategori, underkategori] = KATEGORI[grunn]!;
+    const siste = forhold.gjeldendeKrav ? s.u().datoopplysninger.at(-1) : undefined;
+    // Uten et pålegg er det datoen totalentreprenøren ble klar over forholdet (VS-U146 punkt 17).
+    const felt =
+      siste?.felt ?? (grunn.startsWith('paalegg') ? 'paalegg_mottatt' : 'klar_over_forholdet');
     return [
       'TE',
       {
@@ -173,8 +180,19 @@ function kommandoen(s: Sak, om: OmForholdet): ['TE' | 'BH', Data] {
         innhold: {
           hovedkategori,
           underkategori,
-          [dato]: om.paaberoper.dato === 0 ? '2026-10-01' : '2026-09-30',
+          [felt]: om.paaberoper.dato === 0 ? (siste?.dato ?? '2026-10-01') : annenDag(siste?.dato),
         },
+      },
+    ];
+  }
+  if ('korrigererDatoen' in om) {
+    const siste = s.u().datoopplysninger.at(-1);
+    return [
+      'TE',
+      {
+        type: 'korrigering',
+        gjelder: siste?.id ?? 'ingen',
+        [siste?.felt ?? 'paalegg_mottatt']: om.annen ? annenDag(siste?.dato) : siste?.dato,
       },
     ];
   }
@@ -215,6 +233,12 @@ function avviket({ steg, utfall }: Kjede): unknown {
     const [part, kommando] = kommandoen(s, om);
     if (utfall === null && i === steg.length - 1)
       return s.avvist(part, kommando) === null ? 'tatt imot' : null;
+    // Kjernen avviser en korrigering til den samme datoen, og utfallet er det samme uten den.
+    if (typeof om !== 'string' && 'korrigererDatoen' in om && !om.annen) {
+      const regel = s.avvist(part, kommando);
+      if (regel !== 'DATOEN_ER_UENDRET') return { steg: i + 1, regel };
+      continue;
+    }
     try {
       s.send(part, kommando);
     } catch (feil) {
@@ -236,8 +260,7 @@ describe.each([
   [
     'forloepene.jsonl.gz',
     {
-      klar: 667,
-      'retting av datoen i påberopelsen (B4 i #3552)': 232,
+      klar: 899,
       'varselet i et dokument eller et annet brev (B5 i #3552)': 103,
       'et annet varsel (B6 i #3552)': 180,
     },

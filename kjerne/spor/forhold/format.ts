@@ -43,18 +43,16 @@ export const TILLATTE_STANDPUNKTER_I_FORHOLDET: { art: Standpunktsart; paakrevd:
 ];
 
 /**
- * VS-U26: datoen varslingsplikten løper fra, som TE oppgir i påberopelsen,
- * etter hovedkategorien. Der § 32.2 gjelder, er det datoen pålegget ble mottatt;
- * i svikt og andre forhold (§ 33.1 b–c) datoen TE ble klar over forholdet.
- * Underkategorien endringsordre har ingen.
+ * Datoene påberopelsen kan ha i hver hovedkategori (VS-U146 punkt 17 og V1, VS-U26). Den har én av
+ * dem. Den første er den vanlige i kategorien. Underkategorien endringsordre har ingen.
  */
 export const OPPGITT_DATO = {
-  endring: 'paalegg_mottatt',
-  svikt: 'klar_over_forholdet',
-  andre_forhold: 'klar_over_forholdet',
-} as const satisfies Partial<Record<Hovedkategori, OppgittDatofelt>>;
+  endring: ['paalegg_mottatt', 'klar_over_forholdet'],
+  svikt: ['klar_over_forholdet'],
+  andre_forhold: ['klar_over_forholdet'],
+} as const satisfies Partial<Record<Hovedkategori, readonly OppgittDatofelt[]>>;
 
-export type OppgittDato = (typeof OPPGITT_DATO)[keyof typeof OPPGITT_DATO];
+export type OppgittDato = OppgittDatofelt;
 
 /**
  * Det datoen gjelder, med partene skrevet fullt ut, i meldingene, skjemaet og brevet (VS-U26,
@@ -65,14 +63,37 @@ export const DATOEN_GJELDER: Record<OppgittDato, string> = {
   klar_over_forholdet: 'totalentreprenøren ble klar over forholdet',
 };
 
-const OPPGITTE_DATOER = [...new Set(Object.values(OPPGITT_DATO))] as OppgittDato[];
+const OPPGITTE_DATOER = [...new Set(Object.values(OPPGITT_DATO).flat())];
 
-/** Feltet for datoen TE oppgir i kategorien, eller `null` når kategorien ikke har en (VS-U26). */
-export function oppgittDato(hovedkategori: unknown, underkategori: unknown): OppgittDato | null {
-  if (underkategori === 'endringsordre' || typeof hovedkategori !== 'string') return null;
+/** Feltene påberopelsen kan ha datoen i, og ingen når kategorien ikke har en dato. */
+export function datofeltene(
+  hovedkategori: unknown,
+  underkategori: unknown
+): readonly OppgittDato[] {
+  if (underkategori === 'endringsordre' || typeof hovedkategori !== 'string') return [];
   return Object.hasOwn(OPPGITT_DATO, hovedkategori)
     ? OPPGITT_DATO[hovedkategori as keyof typeof OPPGITT_DATO]
-    : null;
+    : [];
+}
+
+/** Det vanlige feltet for datoen i kategorien, som skjemaet begynner med, eller `null`. */
+export const oppgittDato = (hovedkategori: unknown, underkategori: unknown): OppgittDato | null =>
+  datofeltene(hovedkategori, underkategori)[0] ?? null;
+
+/** Datoen påberopelsen oppgir, med feltet den står i, eller `null` uten en dato. */
+export function datoenIPaaberopelsen({
+  hovedkategori,
+  underkategori,
+  datoer,
+}: Pick<Forholdsinnhold, 'hovedkategori' | 'underkategori' | 'datoer'>): {
+  felt: OppgittDato;
+  dato: string;
+} | null {
+  for (const felt of datofeltene(hovedkategori, underkategori)) {
+    const dato = datoer[felt];
+    if (dato !== null) return { felt, dato };
+  }
+  return null;
 }
 
 // Ingen verdi passer, så feltet finnes ikke i kategorien.
@@ -82,15 +103,14 @@ const ikkeI = (felt: readonly string[]): Skjema =>
 /**
  * Hovedkategorien og underkategorien er et par fra `KATEGORIER` (#335, HF-U1).
  * Underkategorien endringsordre har endringsordrens dato eller nummer, som TE
- * oppgir (GR-U16); de andre har det ikke. Datoen etter VS-U26 finnes bare i
- * kategorien den hører til. Den er valgfri i formatet, og kommandoen krever den.
+ * oppgir (GR-U16); de andre har det ikke. Påberopelsen har høyst én dato, i et av feltene
+ * kategorien har (`datofeltene`). Den er valgfri i formatet, og kommandoen krever den.
  */
 const KATEGORIPAR: Skjema[] = HOVEDKATEGORIER.flatMap((h) => {
   const under: readonly string[] = KATEGORIER[h];
   const andre = under.filter((u) => u !== 'endringsordre');
-  const dato = oppgittDato(h, andre[0]);
   const par: Skjema[] = [];
-  if (andre.length)
+  for (const dato of datofeltene(h, andre[0]))
     par.push({
       properties: {
         hovedkategori: { const: h },

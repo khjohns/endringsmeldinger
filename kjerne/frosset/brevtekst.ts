@@ -90,7 +90,7 @@ import type {
   Kravet,
   Varselhjemmel,
 } from '../typer.ts';
-import { DATOEN_GJELDER, innholdIForholdet } from '../spor/forhold/format.ts';
+import { DATOEN_GJELDER, datoenIPaaberopelsen, innholdIForholdet } from '../spor/forhold/format.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 
 /**
@@ -367,17 +367,19 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
       const e = j.element(u.gjelder);
       const [dokument, tidligere] =
         e.art === 'krav'
-          ? [e.krav.dokument, innholdIForholdet(e.krav).datoer[u.felt]]
+          ? [e.krav.dokument, datoenIPaaberopelsen(innholdIForholdet(e.krav))]
           : e.art === 'utsagn' && e.utsagn.art === 'korrigering'
-            ? [e.dokument, e.utsagn.dato]
+            ? [e.dokument, e.utsagn]
             : [null, null];
-      if (dokument === null || typeof tidligere !== 'string')
+      if (dokument === null || tidligere === null)
         throw new KanIkkeUttrykkes(`${u.gjelder} har ingen opplysning om datoen`);
       return ORD.korrigering(
         DATOEN_GJELDER[u.felt],
         norskDato(u.dato),
         j.brevet(dokument),
-        norskDato(tidligere)
+        tidligere.felt === u.felt
+          ? norskDato(tidligere.dato)
+          : ORD.gjaldtNoeAnnet(DATOEN_GJELDER[tidligere.felt], norskDato(tidligere.dato))
       );
     }
     case 'kunnskapsdato': {

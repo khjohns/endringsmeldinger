@@ -60,15 +60,17 @@ export const FORHOLDSSTANDPUNKTETS_ORDLYD = {
   frafall:
     'byggherren frafaller pålegget mot å utstede endringsordre for allerede utført arbeid (NS 8407 punkt 32.3 første ledd c).',
   enig_i_endring: 'byggherren er enig i at pålegget innebærer en endring.',
+  enig_i_endring_uten_paalegg: 'byggherren er enig i at forholdet innebærer en endring.',
   enig_31_3: 'byggherren er enig i at forholdet er en endringsordre (NS 8407 punkt 31.3).',
   avslag_endringsordre:
     'byggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).',
   avslag: 'byggherren avslår forholdet.',
 } satisfies Record<
-  Exclude<
-    Forholdstilfelle,
-    'endringsordre' | 'endringsordren_staar' | 'har_risikoen' | 'har_ikke_risikoen'
-  >,
+  | Exclude<
+      Forholdstilfelle,
+      'endringsordre' | 'endringsordren_staar' | 'har_risikoen' | 'har_ikke_risikoen'
+    >
+  | 'enig_i_endring_uten_paalegg',
   string
 >;
 
@@ -114,19 +116,35 @@ export const FORHOLDET_I_BLANKETTEN = {
     `Totalentreprenøren gjør gjeldende krav som følge av en endringsordre fra byggherren (NS 8407 punkt ${hjemmel}).`,
   kreverEndringsordre: (navn: string, hjemmel: string) =>
     `Totalentreprenøren krever endringsordre for ${navn.toLowerCase()} etter NS 8407 punkt ${hjemmel}.`,
-  kreverEndringsordreOgVarsler: (navn: string, hjemmel: string) =>
-    `Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for ${navn.toLowerCase()} etter NS 8407 punkt ${hjemmel}. Brevet er varsel etter NS 8407 punkt 32.2.`,
+  /** `paalegg` er om det er et pålegg (VS-U146 punkt 17 og V1). */
+  kreverEndringsordreEtterVarsel: (navn: string, hjemmel: string, paalegg: boolean) =>
+    `Totalentreprenøren påberoper seg at ${paalegg ? 'pålegget' : 'forholdet'} innebærer en endring, og krever endringsordre for ${navn.toLowerCase()} etter NS 8407 punkt ${hjemmel}.`,
+  erVarselet: ' Brevet er varsel etter NS 8407 punkt 32.2.',
   risiko: (navn: string, henvisning: string) =>
     `Totalentreprenøren påberoper ${navn.toLowerCase()} etter NS 8407 ${henvisning}.`,
-  /** En ny versjon sier bare hva påberopelsen gjelder (LV-U56). */
+  /** LV-U119: brevet med den forrige versjonen. */
+  nyVersjonAv: (brevet: Blankettledd): Setning => ['Ny versjon av påberopelsen i ', brevet, '.'],
+  /** Varslene etter punkt 32.2 påberopelsen bygger på (VS-U146 punkt 9 og V1). */
+  byggerPaa: (varslene: readonly Blankettledd[]): Setning => [
+    `Påberopelsen bygger på ${varslene.length > 1 ? 'varslene' : 'varselet'} etter punkt 32.2 i `,
+    ...varslene.flatMap((sted, i): Setning => [skillet(i, varslene.length), sted]),
+    '.',
+  ],
+  /** Hva en ny versjon av påberopelsen gjelder (LV-U56). */
   nyVersjon: (navn: string, henvisning: string) =>
     `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 ${henvisning}).`,
   nyVersjonEtterEndringsordre: (hjemmel: string) =>
     `Påberopelsen gjelder en endringsordre fra byggherren (NS 8407 punkt ${hjemmel}).`,
-  tidligereDatoer: (datoene: readonly { dato: string; brevet: Blankettledd }[]): Setning => [
+  /** `gjelder` er med når en av datoene gjaldt noe annet enn den siste, som at pålegget ble mottatt. */
+  tidligereDatoer: (
+    datoene: readonly { dato: string; brevet: Blankettledd; gjelder: string | null }[]
+  ): Setning => [
     '. Totalentreprenøren oppga tidligere ',
     ...datoene.flatMap(
-      ({ dato, brevet }, i): Setning => [`${skillet(i, datoene.length)}${dato} i `, brevet]
+      ({ dato, brevet, gjelder }, i): Setning => [
+        `${skillet(i, datoene.length)}${gjelder === null ? '' : `at ${gjelder} `}${dato} i `,
+        brevet,
+      ]
     ),
     '.',
   ],
@@ -183,8 +201,12 @@ export const FORHOLDET_I_BLANKETTEN = {
   /** Følgen av avslaget for kravene brevet også svarer på (eksempel 5). */
   avslaarOgsaa: (kravene: readonly string[], avslaarKravet: boolean) =>
     ` og ${avslaarKravet ? 'derfor også' : 'avslår derfor'} ${kravenesOmtale(kravene)}`,
-  endringsordre: (brevet: Blankettledd, beskrivelse: string | null): Setning => [
-    'Svaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3. Byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i ',
+  endringsordre: (
+    brevet: Blankettledd,
+    beskrivelse: string | null,
+    utenPaalegg: boolean
+  ): Setning => [
+    `Svaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3. Byggherren krever at endringen utføres slik ${utenPaalegg ? 'forholdet' : 'pålegget'} er beskrevet i totalentreprenørens krav i `,
     brevet,
     beskrivelse === null ? '.' : `: «${beskrivelse}».`,
   ],
@@ -250,6 +272,10 @@ export const FORHOLDET_I_BLANKETTEN = {
       foer: 'pålegget innebærer en endring',
       hvis: 'pålegget innebærer en endring',
     },
+    endringen_uten_paalegg: {
+      foer: 'forholdet innebærer en endring',
+      hvis: 'forholdet innebærer en endring',
+    },
     forholdet: {
       foer: 'forholdet gir grunnlag for kravet',
       hvis: 'forholdet gir grunnlag for kravet',
@@ -267,7 +293,7 @@ export const FORHOLDET_I_BLANKETTEN = {
 };
 
 /** Det byggherren gjorde i et tidligere svar på forholdet. */
-export type Tidligerehandling = Forholdstilfelle | MenerOmVarselet;
+export type Tidligerehandling = Forholdstilfelle | 'enig_i_endring_uten_paalegg' | MenerOmVarselet;
 
 const TIDLIGEREHANDLINGENE: Record<Tidligerehandling, string> = {
   for_sent:
@@ -278,6 +304,7 @@ const TIDLIGEREHANDLINGENE: Record<Tidligerehandling, string> = {
   endringsordre: 'ga byggherren endringsordre for forholdet',
   endringsordren_staar: 'svarte byggherren at den tidligere endringsordren står',
   enig_i_endring: 'svarte byggherren at pålegget innebærer en endring',
+  enig_i_endring_uten_paalegg: 'svarte byggherren at forholdet innebærer en endring',
   enig_31_3: 'svarte byggherren at forholdet er en endringsordre',
   har_risikoen: 'svarte byggherren at byggherren har risikoen for forholdet',
   har_ikke_risikoen: 'bestred byggherren å ha risikoen for forholdet',

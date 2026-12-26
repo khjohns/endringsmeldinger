@@ -37,11 +37,12 @@ import type { Sporsstandpunkter } from '../../kommandoer/standpunkter.ts';
 import type { Sporsskriving } from '../../kommandoer/skriving.ts';
 import {
   DATOEN_GJELDER,
+  datoenIPaaberopelsen,
+  datofeltene,
   innholdIForholdet,
   innsigelsenIForholdet,
   kategori,
   nyttSvarPaaForholdet,
-  oppgittDato,
   type ForutsetningIForholdet,
 } from './format.ts';
 import { forholdsstandpunkter } from './frysing.ts';
@@ -62,15 +63,18 @@ export function korrigertDato(k: Extract<Kommando, { type: 'korrigering' }>): {
 }
 
 /**
- * VS-U26: en påberopelse fra appen har datoen kategorien har, som en dato.
- * Formatet binder feltet til kategorien; her kreves det.
+ * VS-U146 punkt 17: en påberopelse fra løsningen har en av datoene kategorien har. Formatet avviser
+ * begge; her kreves én.
  */
 function datofeil(innhold: Innhold): string[] {
-  const felt = oppgittDato(innhold.hovedkategori, innhold.underkategori);
-  if (felt === null) return [];
+  const feltene = datofeltene(innhold.hovedkategori, innhold.underkategori);
+  if (!feltene.length) return [];
+  const felt = feltene.find((f) => innhold[f] !== undefined);
+  if (felt === undefined)
+    return [
+      `$.innhold.${feltene[0]}: totalentreprenøren må oppgi datoen ${feltene.map((f) => DATOEN_GJELDER[f]).join(', eller datoen ')}`,
+    ];
   const dato = innhold[felt];
-  if (dato === undefined)
-    return [`$.innhold.${felt}: totalentreprenøren må oppgi datoen ${DATOEN_GJELDER[felt]}`];
   return erKalenderdato(dato)
     ? []
     : [`$.innhold.${felt}: ${JSON.stringify(dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`];
@@ -107,11 +111,13 @@ function utdypningIForholdet(
   k: Extract<Kommando, { type: 'krav' }>,
   regler: Regelsett
 ): Avvisning | null {
-  if (k.spor === 'forhold' && gjelderVarslingsplikten(k, regler))
+  if (k.spor === 'forhold' && gjelderVarslingsplikten(k, regler)) {
+    const utenPaalegg = datoenIPaaberopelsen(innholdIForholdet(k))?.felt === 'klar_over_forholdet';
     return avvis(
       'BESKRIVELSE_MANGLER',
-      'Varselet etter NS 8407 punkt 32.2 må beskrive pålegget, så en godkjenning kan si hva endringen går ut på.'
+      `Varselet etter NS 8407 punkt 32.2 må beskrive ${utenPaalegg ? 'forholdet' : 'pålegget'}, så en godkjenning kan si hva endringen går ut på.`
     );
+  }
   return null;
 }
 
@@ -142,31 +148,37 @@ function kategorisperre(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
 
 /**
  * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): en ny grunnlagsversjon kan ikke
- * endre datoen etter VS-U26, og gjengir TEs siste opplysning. Datoen endres i en korrigering.
+ * endre datoen eller hva den gjelder, og gjengir TEs siste opplysning. Begge deler rettes i en
+ * korrigering (`kontrollerKorrigering`).
  */
 function datosperre(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvisning | null {
   if (k.spor !== 'forhold') return null;
-  const felt = oppgittDato(k.innhold.hovedkategori, k.innhold.underkategori);
-  if (felt === null) return null;
-  const siste = sisteDatoopplysning(u, felt);
-  if (siste === null || k.innhold[felt] === siste.dato) return null;
+  const siste = sisteDatoopplysning(u);
+  if (siste === null || k.innhold[siste.felt] === siste.dato) return null;
   return avvis(
     'DATOEN_KAN_IKKE_ENDRES',
-    `En oppdatert påberopelse kan ikke endre datoen ${DATOEN_GJELDER[felt]}. Totalentreprenørens siste opplysning er ${norskDato(siste.dato)}. Datoen korrigeres i et eget brev.`
+    k.innhold[siste.felt] === undefined
+      ? `En oppdatert påberopelse kan ikke endre hva datoen gjelder. Totalentreprenøren har sist oppgitt at ${DATOEN_GJELDER[siste.felt]} ${norskDato(siste.dato)}. Datoen korrigeres i et eget brev.`
+      : `En oppdatert påberopelse kan ikke endre datoen ${DATOEN_GJELDER[siste.felt]}. Totalentreprenørens siste opplysning er ${norskDato(siste.dato)}. Datoen korrigeres i et eget brev.`
   );
 }
 
 /** Datoen varslingsplikten løper fra i påberopelsen (VS-U26). */
 function oppgittDatoIForholdet(k: Extract<Kommando, { type: 'krav' }>): OppgittDato | null {
-  const felt = oppgittDato(k.innhold.hovedkategori, k.innhold.underkategori);
-  return felt === null
-    ? null
-    : { dato: k.innhold[felt], gjelder: DATOEN_GJELDER[felt], av: 'Totalentreprenøren' };
+  const oppgitt = datoenIPaaberopelsen(innholdIForholdet(k));
+  return (
+    oppgitt && {
+      dato: oppgitt.dato,
+      gjelder: DATOEN_GJELDER[oppgitt.felt],
+      av: 'Totalentreprenøren',
+    }
+  );
 }
 
 /**
- * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): korrigeringen har datoen
- * kategorien har, og endrer TEs siste opplysning (arbeidsvalget i avgrensningen av #1308).
+ * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): korrigeringen har en av datoene
+ * kategorien har, og endrer TEs siste opplysning (arbeidsvalget i avgrensningen av #1308). Den kan
+ * også rette hva datoen gjelder, for eksempel at det ikke var noe pålegg (VS-U146 punkt 17).
  * Forutsetningene har kontrollert at den viser til den siste opplysningen.
  */
 export function kontrollerKorrigering(
@@ -175,11 +187,11 @@ export function kontrollerKorrigering(
 ): Avvisning | null {
   const { felt, dato } = korrigertDato(k);
   const { hovedkategori, underkategori } = kategori(u.spor.forhold.gjeldendeKrav);
-  const kategoriensFelt = oppgittDato(hovedkategori, underkategori);
-  if (felt !== kategoriensFelt)
+  const feltene = datofeltene(hovedkategori, underkategori);
+  if (!feltene.includes(felt))
     return avvis(
       'UGYLDIG_KORRIGERING',
-      `For forholdet som er påberopt, oppgir totalentreprenøren datoen ${DATOEN_GJELDER[kategoriensFelt!]}, ikke datoen ${DATOEN_GJELDER[felt]}.`
+      `For forholdet som er påberopt, oppgir totalentreprenøren datoen ${feltene.map((f) => DATOEN_GJELDER[f]).join(' eller ')}, ikke datoen ${DATOEN_GJELDER[felt]}.`
     );
   return sisteDatoopplysning(u, felt)?.dato === dato
     ? avvis(
@@ -217,24 +229,23 @@ export function korrigering(gjelder: string, u: Utledning): Avvisning | null {
       'Påberopelsen må være sendt før datoen kan korrigeres.'
     );
   const { hovedkategori, underkategori } = kategori(krav);
-  const felt = oppgittDato(hovedkategori, underkategori);
   // MM-U59 punkt 10: kategoriene uten dato i `OPPGITT_DATO`, også endringsordren og force majeure.
-  if (felt === null)
+  if (!datofeltene(hovedkategori, underkategori).length)
     return avvis(
       'INGEN_DATO_I_KATEGORIEN',
       'I påberopelsen av dette forholdet oppgir totalentreprenøren ikke når pålegget ble mottatt eller når totalentreprenøren ble klar over forholdet, så det er ingen dato å korrigere.'
     );
-  const siste = sisteDatoopplysning(u, felt);
+  const siste = sisteDatoopplysning(u);
   if (!siste)
     return avvis(
       'UGYLDIG_KORRIGERING',
-      `Totalentreprenøren har ikke oppgitt datoen ${DATOEN_GJELDER[felt]}, så det er ingen opplysning å korrigere.`
+      'Totalentreprenøren har ikke oppgitt noen dato i påberopelsen, så det er ingen opplysning å korrigere.'
     );
   return siste.id === gjelder
     ? null
     : avvis(
         'UGYLDIG_KORRIGERING',
-        `Korrigeringen må vise til brevet med totalentreprenørens siste opplysning om datoen ${DATOEN_GJELDER[felt]}.`
+        `Korrigeringen må vise til brevet med totalentreprenørens siste opplysning om datoen ${DATOEN_GJELDER[siste.felt]}.`
       );
 }
 

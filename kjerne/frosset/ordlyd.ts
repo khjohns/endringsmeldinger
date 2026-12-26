@@ -355,6 +355,8 @@ export const BREVTEKSTENS_ORDLYD = {
   /** Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59), med henvisningen etter LV-U44. */
   korrigering: (datoenGjelder: string, dato: string, brevet: string, tidligere: string) =>
     `Totalentreprenøren oppgir nå at ${datoenGjelder} ${dato}. I ${brevet} oppga totalentreprenøren ${tidligere}.`,
+  /** Det den forrige datoen gjaldt, når korrigeringen også retter det (VS-U146 punkt 17). */
+  gjaldtNoeAnnet: (datoenGjaldt: string, tidligere: string) => `at ${datoenGjaldt} ${tidligere}`,
   /** VS-U86 punkt 14, U-5 i BF-48. */
   kunnskapsdato: {
     oppgirNaa: (leddsetning: string) => `Totalentreprenøren oppgir nå ${leddsetning}.`,
