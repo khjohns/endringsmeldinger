@@ -310,6 +310,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.synkroniser_medlemskap': 'skriver medlemskapet',
         'koe_api.sett_leserolle': 'skriver leserollen; kalleren prøves med aktivt_medlemskap',
         'koe_api.medlemmer': 'lister medlemmene; kalleren prøves med medlemskap',
+        'koe.kan_godkjenne':
+          'lister medlemmene som kan godkjenne; kontrakten prøves med aktivt_prosjekt',
       };
       const moduler = (moenster: string) =>
         base.pool
@@ -402,9 +404,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         expect({
           prosjektkobling: kobling,
           prosjektmedlemskap: await kall('prosjektmedlemskap'),
-          teamtilhoerighet: await kall('teamtilhoerighet', (r) =>
-            r.input('godkjenner', sql.Bit, 0)
-          ),
+          teamtilhoerighet: await kall('teamtilhoerighet'),
           medlemmer: await kall('medlemmer'),
           prosjekt: await kall('prosjekt'),
           brukerens_prosjekter: mine,
@@ -820,6 +820,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.medlemsliste_alder',
         'GRANT EXECUTE koe_api.migrasjonshistorikk',
         'GRANT EXECUTE koe_api.motta_hendelse',
+        'GRANT EXECUTE koe_api.mulige_godkjennere',
+        'GRANT EXECUTE koe_api.navn_i_godkjenningen',
         'GRANT EXECUTE koe_api.neste_innkommende',
         'GRANT EXECUTE koe_api.neste_kommentar',
         'GRANT EXECUTE koe_api.neste_teamliste',

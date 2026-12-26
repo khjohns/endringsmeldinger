@@ -73,6 +73,7 @@ erDiagram
         tinyint steg FK
         uniqueidentifier aktor_id FK
         nvarchar_32 aktor_team_id FK
+        nvarchar_36 event_id FK
     }
     koe_godkjenningspakke {
         uniqueidentifier pakke_id PK, UK
@@ -404,6 +405,7 @@ erDiagram
     koe_godkjenningspakke ||--o{ koe_godkjenningshandling : "(pakke_id, prosjekt_id, aktor_team_id)"
     koe_godkjenningssteg |o--o{ koe_godkjenningshandling : "(pakke_id, steg)"
     koe_app_users ||--o{ koe_godkjenningshandling : "aktor_id"
+    koe_hendelse |o--o| koe_godkjenningshandling : "event_id"
     koe_app_users |o..o{ koe_jobb : "logg_aktor_id"
     koe_tilgangslogg |o--o{ koe_toemmingsvern : "tilgangslogg_id"
     koe_app_users |o..o{ koe_tilgangslogg : "aktor_id"
@@ -514,6 +516,7 @@ erDiagram
 | `koe.godkjenningshandling.(pakke_id, prosjekt_id, aktor_team_id)` | `koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Pakken handlingen gjelder, med samme prosjekt og team. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningshandling.(pakke_id, steg)` | `koe.godkjenningssteg.(pakke_id, steg)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Steget som er godkjent eller returnert. En trekking har ikke steg. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningshandling.aktor_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Den som godkjente, returnerte eller trakk pakken. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
+| `koe.godkjenningshandling.event_id` | `koe.hendelse.event_id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Brevet godkjenningen sendte i samme transaksjon (GFK-U7). En retur og en trekking har ingen. | — | L 26.12: migrasjonen. K 26.12: `server/tester/godkjenning.test.ts`. |
 | `koe.jobb.logg_aktor_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Aktøren fra skrivekonteksten da jobben ble opprettet. Brukes i driftsloggen. | — | L 19.11: `20261119180000_korrelasjon_i_driftsloggen.sql` (#1805). |
 | `koe.toemmingsvern.tilgangslogg_id` | `koe.tilgangslogg.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader. | OBS-01 | K 19.11: katalogen. |
 | `koe.tilgangslogg.aktor_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Aktøren fra verifisert identitet eller sesjon. ID-en bevares også når brukeren slettes ved identitetsflytting. | OBS-01, OBS-02 | L 19.11: tilgangsloggen og innloggingsinngangene. |

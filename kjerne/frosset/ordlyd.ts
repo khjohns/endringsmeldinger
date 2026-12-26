@@ -518,6 +518,12 @@ export const BLANKETTENS_ORDLYD = {
     parten: (organisasjon: string, part: Part) => `${organisasjon} (${PARTEN[part]})`,
     ved: (navn: string) => `v/ ${navn}`,
     underskriftFor: (avsender: string) => `For ${avsender}`,
+    utarbeidetAv: 'Utarbeidet av',
+    godkjentAv: 'Godkjent av',
+    /** Underskriveren på én linje, i et brev som ikke er en blankett. */
+    underskriveren: (etikett: string, navn: string, stilling: string | null) =>
+      `${etikett} ${[navn, ...(stilling ? [stilling] : [])].join(', ')}`,
+    elektroniskGodkjent: 'Dokumentet er elektronisk godkjent.',
     arkivsak: (saksnummer: string) => `Arkivsak ${saksnummer}`,
     avsenderlinje: (avsender: string, adresse: string[]) =>
       [avsender, ...(adresse.length ? [adresse.join(', ')] : [])].join(' · '),

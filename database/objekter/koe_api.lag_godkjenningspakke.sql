@@ -1,9 +1,10 @@
--- Saksbehandleren velger godkjenneren (GFK-U34 punkt 1 og 3). Teamet på byggherrens side
--- slås opp i Catenda, så basen prøver bare medlemskapet.
+-- Saksbehandleren legger fram et svar for godkjenneren hen har valgt (GFK-U34 punkt 1 og 3).
+-- Godkjenneren er en annen enn saksbehandleren og er med hos byggherren og ikke hos
+-- totalentreprenøren (`koe.kan_godkjenne`).
 CREATE OR ALTER PROCEDURE koe_api.lag_godkjenningspakke
-  @pakke_id uniqueidentifier, @sak_id nvarchar(36), @forrige_pakke_id uniqueidentifier,
-  @brev nvarchar(max), @fullmaktsgrunnlag nvarchar(max), @beloep decimal(15, 2), @gulv decimal(15, 2),
-  @godkjenner_id uniqueidentifier
+  @pakke_id uniqueidentifier, @sak_id nvarchar(36), @saksversjon int, @forrige_pakke_id uniqueidentifier,
+  @brev nvarchar(max), @vedlegg nvarchar(max), @fullmaktsgrunnlag nvarchar(max), @beloep decimal(15, 2),
+  @gulv decimal(15, 2), @godkjenner_id uniqueidentifier, @kommentar nvarchar(4000), @stilling nvarchar(100)
 AS
 BEGIN
   SET NOCOUNT ON;
@@ -34,13 +35,8 @@ BEGIN
    WHERE sak_id = @sak_id;
   IF EXISTS (
        SELECT 1 FROM koe.godkjenningspakke p
-        WHERE p.sak_id = @sak_id AND p.aktor_team_id = @team
-          AND NOT EXISTS (SELECT 1 FROM koe.godkjenningshandling h
-                           WHERE h.pakke_id = p.pakke_id AND h.handling <> N'godkjent')
-          AND EXISTS (SELECT 1 FROM koe.godkjenningssteg s
-                       WHERE s.pakke_id = p.pakke_id AND NOT EXISTS (
-                         SELECT 1 FROM koe.godkjenningshandling h
-                          WHERE h.pakke_id = s.pakke_id AND h.steg = s.steg AND h.handling = N'godkjent')))
+        CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
+        WHERE p.sak_id = @sak_id AND p.aktor_team_id = @team)
     THROW 51409, N'Teamet har en åpen pakke i saken', 1;
   IF @forrige_pakke_id IS NOT NULL AND EXISTS (
        SELECT 1 FROM koe.godkjenningspakke WHERE forrige_pakke_id = @forrige_pakke_id)
@@ -51,13 +47,15 @@ BEGIN
         WHERE p.pakke_id = @forrige_pakke_id AND p.sak_id = @sak_id AND p.aktor_team_id = @team)
     THROW 51409, N'Den forrige pakken er ikke returnert eller trukket i saken', 1;
 
-  IF NOT EXISTS (SELECT 1 FROM koe_sikkerhet.aktivt_medlemskap(@prosjekt, @godkjenner_id) WHERE viewer_override = 0)
-    THROW 51422, N'Godkjenneren er ikke medlem av prosjektet', 1;
+  EXEC koe_api.krev_svar_for_teamene @prosjekt;
+  IF NOT EXISTS (SELECT 1 FROM koe.kan_godkjenne(@prosjekt) WHERE user_id = @godkjenner_id)
+    THROW 51422, N'Godkjenneren er ikke med i et team hos byggherren', 1;
 
-  INSERT koe.godkjenningspakke (pakke_id, prosjekt_id, sak_id, forrige_pakke_id, aktor_id, aktor_rolle,
-                                aktor_team_id, brev, fullmaktsgrunnlag, verdi_beloep, verdi_gulv)
-  VALUES (@pakke_id, @prosjekt, @sak_id, @forrige_pakke_id, @aktor, N'BH', @team, @brev, @fullmaktsgrunnlag,
-          @beloep, @gulv);
+  INSERT koe.godkjenningspakke (pakke_id, prosjekt_id, sak_id, saksversjon, forrige_pakke_id, aktor_id, aktor_rolle,
+                                aktor_team_id, brev, vedlegg, fullmaktsgrunnlag, verdi_beloep, verdi_gulv,
+                                kommentar, stilling)
+  VALUES (@pakke_id, @prosjekt, @sak_id, @saksversjon, @forrige_pakke_id, @aktor, N'BH', @team, @brev, @vedlegg,
+          @fullmaktsgrunnlag, @beloep, @gulv, @kommentar, @stilling);
   INSERT koe.godkjenningssteg (pakke_id, prosjekt_id, aktor_team_id, steg, godkjenner_id)
   VALUES (@pakke_id, @prosjekt, @team, 1, @godkjenner_id);
 END

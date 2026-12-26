@@ -165,29 +165,6 @@ export interface Opprettelsesrute extends Felles {
   behandle: Behandler<Opprettelsesforespoersel>;
 }
 
-/** Forespørselen til en godkjennerinngang: aktøren, prosjektet og pakken i stien. */
-export interface Godkjennerforespoersel {
-  bruker: Bruker;
-  prosjektId: string;
-  pakkeId: string;
-  /** Andre gruppe i stien, som brevet eller vedlegget, eller `null`. */
-  ressurs: string | null;
-  /** `{}` for `GET`. */
-  kropp: Record<string, unknown>;
-}
-
-/**
- * En inngang for godkjenneren i en pakke (GFK-U9, del 4 av #831): sesjon og
- * prosjektet i `X-Project-ID`, men uten krav om medlemskap eller kontraktsrolle, som
- * basen prøver når pakken lages og godkjennes. Første gruppe i stien er pakken. Begrunnelsen står i registeret.
- */
-export interface Godkjennerrute extends Felles {
-  metode: 'GET' | 'POST';
-  tilgang: { utenMedlemskap: string };
-  kroppsfelt?: Kroppsfelt;
-  behandle: Behandler<Godkjennerforespoersel>;
-}
-
 /** En inngang med sesjon, men uten prosjekt. Begrunnelsen står i registeret. */
 export interface Sesjonsrute extends Felles {
   tilgang: { utenProsjekt: string };
@@ -205,21 +182,14 @@ export interface AapenRute extends Felles {
   ) => Promise<Svar>;
 }
 
-export type Rute =
-  | Saksrute
-  | Opprettelsesrute
-  | Prosjektrute
-  | Godkjennerrute
-  | Sesjonsrute
-  | AapenRute;
+export type Rute = Saksrute | Opprettelsesrute | Prosjektrute | Sesjonsrute | AapenRute;
 
 export const erAapen = (r: Rute): r is AapenRute => 'utenSesjon' in r.tilgang;
 export const erUtenProsjekt = (r: Rute): r is Sesjonsrute => 'utenProsjekt' in r.tilgang;
 export const erUtenSak = (r: Rute): r is Prosjektrute => 'utenSak' in r.tilgang;
 export const erOpprettelse = (r: Rute): r is Opprettelsesrute => 'nySak' in r.tilgang;
-export const erGodkjenner = (r: Rute): r is Godkjennerrute => 'utenMedlemskap' in r.tilgang;
 /** Hver rutetype utenom saksinngangen; en ny rutetype står her, ellers leses den som en sak. */
-const ANDRE_RUTETYPER = [erAapen, erUtenProsjekt, erUtenSak, erOpprettelse, erGodkjenner];
+const ANDRE_RUTETYPER = [erAapen, erUtenProsjekt, erUtenSak, erOpprettelse];
 export const erSaksrute = (r: Rute): r is Saksrute => !ANDRE_RUTETYPER.some((er) => er(r));
 
 /** Et nytt svar hver gang, så ingen kode kan endre kroppen i et senere svar (#763 punkt 7). */

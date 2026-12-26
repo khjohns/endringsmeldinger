@@ -220,7 +220,7 @@ status = "naa"
 noekler = []
 kommandoer = []
 skjema = []
-mangler = "Ruten i serveren og skjemaet. Datalaget finnes for byggherren (K5). Totalentreprenørens godkjenning og påminnelsen mangler."
+mangler = "Skjemaet og sperren mot å sende byggherrens svar uten godkjenning. Inngangene i serveren finnes for byggherrens svar. Endringsordren, totalentreprenørens godkjenning og påminnelsen mangler."
 
 [[handling]]
 id = "U12"

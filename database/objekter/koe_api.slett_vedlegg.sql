@@ -16,6 +16,12 @@ BEGIN
    WHERE vedlegg_id = @vedlegg_id AND sak_id = @sak_id;
   IF @bundet = 1
     THROW 51409, N'Vedlegget er bundet til en hendelse', 1;
+  IF EXISTS (
+       SELECT 1 FROM koe.godkjenningspakke p
+        CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
+        CROSS APPLY OPENJSON(p.vedlegg) v
+        WHERE p.sak_id = @sak_id AND TRY_CAST(v.value AS uniqueidentifier) = @vedlegg_id)
+    THROW 52112, N'Vedlegget hører til et svar som venter på godkjenning', 1;
   DELETE koe.vedlegg WHERE vedlegg_id = @vedlegg_id AND sak_id = @sak_id AND bundet_av_event_id IS NULL;
   SELECT @@ROWCOUNT AS slettet;
 END
