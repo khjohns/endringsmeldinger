@@ -384,7 +384,8 @@ export type Ugyldig = (id: string, grunn: string) => void;
 /** `fra` viser til `til` med lavere saksversjon. */
 export type Bakover = (fra: string, til: string) => boolean;
 /**
- * `til` var falt bort før `fra` ble skrevet, eller falt bort med brevet `fra` står i (OV-U144). For trekket og aksepten den falt bort ved, sto den.
+ * `til` var falt bort før `fra` ble skrevet, eller falt bort med brevet `fra` står i (OV-U144). For
+ * trekket og aksepten den falt bort ved, sto den.
  */
 export type FaltFoer = (fra: string, til: string) => boolean;
 /** Dagen som gjaldt for varselet eller kravet `v` da svaret `svar` ble sendt (`datoEtterRettingene`). */

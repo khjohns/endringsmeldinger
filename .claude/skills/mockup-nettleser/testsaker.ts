@@ -2118,7 +2118,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'svar-foer-ny-paaberopelse': {
     tittel: 'Omlegging av drensledningen',
     formaal:
-      '#3392: byggherrens svar på et krav, sendt mellom aksepten av avslaget og den nye påberopelsen, legges til når forholdet alt er påberopt på nytt (OV-U143, SL-11).',
+      '#3392: byggherrens svar på et krav, sendt mellom aksepten av avslaget og den nye påberopelsen, legges til når aksepten er lagt til etter dem begge (OV-U143, VS-U146 punkt 20).',
     spor: 'vederlag',
     steg: [
       {
@@ -2136,7 +2136,6 @@ export const TESTSAKER: Record<string, Testsak> = {
         sendt: '2026-08-25',
         svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }],
       },
-      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
       {
         handling: 'krav',
         spor: 'vederlag',
@@ -2153,6 +2152,8 @@ export const TESTSAKER: Record<string, Testsak> = {
         sendt: '2026-09-15',
         dato: '2026-08-15',
       },
+      // Aksepten er lagt til etter kravet og den nye påberopelsen, så saken er åpen (VS-U146 punkt 20).
+      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
     ],
     // BH legger til e-posten 10.09, etter at forholdet er påberopt på nytt 15.09.
     async iNettleseren({ bh, saksrute, ut }) {
@@ -4275,18 +4276,6 @@ export const TESTSAKER: Record<string, Testsak> = {
     velg: async (bh) => {
       for (const ja of await bh.getByRole('radio', { name: 'Ja', exact: true }).all()) await ja.check();
       await bh.getByText('Du gir opp innsigelsen.').first().waitFor();
-    },
-  }),
-  'innsigelsen-nytt-forhold': innsigelsenISvaret({
-    tittel: 'Endret fundamentering i akse D',
-    formaal:
-      '#3454: påberopelsen er trukket og sendt på nytt, og innsigelsen etter punkt 32.2, 33.4 og 33.6.1 vises uten at den gjelder (VS-U137 punkt 6).',
-    kategori: { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
-    sporene: ['forhold', 'frist'],
-    etter: (kravene) => [{ handling: 'trekk', spor: 'forhold' }, ...kravene],
-    tekst: /Innsigelsen gjelder ikke dette varselet/,
-    velg: async (bh) => {
-      for (const ja of await bh.getByRole('radio', { name: /^(Ja|Nei, kravet er tapt)/ }).all()) await ja.check();
     },
   }),
   'innsigelsen-to-i-samme-spoersmaal': {

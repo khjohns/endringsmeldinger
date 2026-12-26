@@ -156,14 +156,9 @@ dekker = ["M:F458", "K:kjerne/spor/forhold/kommando.ts:datosperre:DATOEN_KAN_IKK
 [[regel]]
 id = "FH-13"
 regel = "Påberopes forholdet på nytt etter et trekk eller et godtatt avslag, oppgis datoen på nytt i saken. Om det er på nytt, avgjøres av dagen brevet er oppgitt sendt."
-sted = [
-  "kjerne/spor/forhold/kommando.ts:datosperre",
-  "kjerne/utledning/bortfallet.ts:paaberopesPaaNytt",
-]
 belegg = ["OV-U144 punkt 3"]
 utfall = "faller"
 grunn = "OV-U151 og VS-U146 punkt 20: Forholdet tas opp i en ny sak, og datoen oppgis i påberopelsen der."
-dekker = ["M:F3324n"]
 
 [[regel]]
 id = "FH-14"
@@ -246,11 +241,9 @@ dekker = ["K:kjerne/spor/forhold/kommando.ts:varseletEtter322:DATO_KAN_IKKE_LESE
 [[regel]]
 id = "FH-20"
 regel = "Et varsel etter punkt 32.2 sendt etter at avslaget er godtatt, måles ikke mot påberopelsen før det, og innsigelsen mot det gamle varselet står ikke mot det nye."
-sted = ["kjerne/spor/forhold/kommando.ts:varseletEtter322"]
 belegg = ["OV-U144 punkt 3"]
 utfall = "faller"
 grunn = "OV-U151 og VS-U146 punkt 20: Etter et godtatt avslag tar saken ikke imot et varsel."
-dekker = ["M:F3324ai"]
 
 [[regel]]
 id = "FH-21"
@@ -800,11 +793,9 @@ dekker = ["M:F2426c"]
 [[regel]]
 id = "FH-65"
 regel = "Avslår byggherren forholdet igjen etter at avslaget er godtatt, er saken fortsatt avsluttet."
-sted = ["kjerne/spor/forhold/utledning.ts:godtattAvslag"]
 belegg = ["OV-U147"]
 utfall = "faller"
 grunn = "VS-U146 punkt 20 og OV-U151: Byggherren kan ikke svare på nytt i en avsluttet sak. OV-U147 er samlet i OV-U151."
-dekker = ["M:F3324o"]
 
 [[regel]]
 id = "FH-66"
@@ -948,7 +939,6 @@ endring = "Rekkefølgen i journalen avgjør alltid, for bare brev har virkning. 
 dekning = "begge"
 i_det_nye = "kjoerFra følger rekkefølgen. Prøven: lesSaken."
 tema = ["samme dag"]
-dekker = ["M:F3324bd"]
 
 [[regel]]
 id = "FH-78"
@@ -1080,24 +1070,19 @@ tema = ["flere saker"]
 
 [[regel]]
 id = "FH-88"
-regel = "Påberopes forholdet på nytt, faller påberopelsen og varselet før godtakelsen bort, også når de legges til etterpå. Er bare varselet sendt på nytt, faller bare det gamle varselet bort."
-sted = [
-  "kjerne/utledning/bortfallet.ts:bortfalletVed",
-  "kjerne/utledning/bortfallet.ts:tattOppIgjen",
-]
-belegg = ["OV-U143", "OV-U144 punkt 3"]
+regel = "Er en aksept lagt til sendt før en ny versjon av påberopelsen, faller påberopelsen og varselet før aksepten bort, og den nye versjonen står."
+sted = ["kjerne/utledning/bortfallet.ts:bortfalletVed"]
+belegg = ["OV-U144 punkt 4"]
 utfall = "faller"
-grunn = "OV-U151: Forholdet tas opp i en ny sak, så to påberopelser står ikke i den samme saken."
-dekker = ["M:F1651c", "M:F3324m"]
+grunn = "OV-U150 punkt 1: En aksept utenfor løsningen er dokumentasjon og endrer ikke utfallet."
+dekker = ["M:F1651c"]
 
 [[regel]]
 id = "FH-89"
 regel = "Et varsel etter punkt 32.2 sendt etter at avslaget er godtatt, åpner saken igjen."
-sted = ["kjerne/utledning/bortfallet.ts:varsletPaaNytt"]
 belegg = ["OV-U147"]
 utfall = "faller"
 grunn = "VS-U146 punkt 20 og OV-U151: En avsluttet sak tar ikke imot varsler."
-dekker = ["M:F3324bc"]
 
 [[regel]]
 id = "FH-90"

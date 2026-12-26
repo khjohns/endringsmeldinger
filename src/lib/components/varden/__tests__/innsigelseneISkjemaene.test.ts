@@ -248,15 +248,20 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     }
   );
 
-  it('§ 33.4: innsigelsen fra før påberopelsen ble trukket og den nye nevner brevet hver sitt varsel står i (VS-U137 punkt 6)', async () => {
-    const { s, dokument, dag } = TILFELLENE['33.4'].vises!();
-    const nytt = svarer(s, 'frist', FELLES['33.4'].svar(s, false));
-    const u = await svarskjemaet({ s, dokument: nytt, dag }, '33.4');
+  it('§ 34.3.3: innsigelsen for den forrige kravposten og den nye nevner brevet hver sitt varsel står i (VS-U137 punkt 6)', async () => {
+    const f = forloep('34.3.3');
+    f.krav({ P1: 'varselet' });
+    const dokument = f.svar({ P1: 'for sent' });
+    const dag = dagenTil(f.s);
+    f.varsle();
+    f.krav({ P2: 'senere varsel' });
+    const nytt = f.svar({ P2: 'for sent' });
+    const u = await svarskjemaet({ s: f.s, dokument: nytt, dag }, '34.3.3');
     const linjene = [...innsigelsene()[0]!.querySelectorAll('p')].map(tekst);
     expect(linjene).toHaveLength(2);
     const brevene = [dokument, nytt].map((d) => brevet(u, d)!.nummer);
     const mot = linjene.map((x) =>
-      x.match(/i brev (\d+) av .* at varselet i brev (\d+) kom for sent\./)
+      x.match(/i brev (\d+) av .* at varselet i brev (\d+) kom for sent(?: for P1 Arbeid 1)?\./)
     );
     expect(mot.map((m) => Number(m?.[1]))).toEqual(brevene);
     expect(Number(mot[0]![2])).toBeLessThan(brevene[0]!);

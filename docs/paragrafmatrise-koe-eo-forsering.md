@@ -794,7 +794,7 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
   godkjenningsflyten, GFK-06).
 - **Vedtak:** [EO-U49](plans/vedtak.md#eo-u49), som tar over for de tidligere vedtakene om endringsordren.
   [EO-U73](plans/vedtak.md#eo-u73)–[EO-U76](plans/vedtak.md#eo-u76).
-  [OV-U144](plans/vedtak.md#ov-u144). [OV-U146](plans/vedtak.md#ov-u146).
+  [OV-U144](plans/vedtak.md#ov-u144). [VS-U146](plans/vedtak.md#vs-u146) punkt 20.
   [GR-U41](plans/vedtak.md#gr-u41) punkt 5. [GR-U42](plans/vedtak.md#gr-u42). Vedtaket 29.09 om
   at
   en EO-sak kan følge av en KOE-sak, men ikke erstatte den. B-02 punkt 3 (23.09).
@@ -869,9 +869,8 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
   - [HF-U36](plans/vedtak.md#hf-u36) (byggherrens nye svar);
   - [KA-U87](plans/vedtak.md#ka-u87) (vilkår og forbehold);
   - [MM-U62](plans/vedtak.md#mm-u62) (kravene er avgjort);
-  - [OV-U144](plans/vedtak.md#ov-u144), [OV-U146](plans/vedtak.md#ov-u146),
-    [OV-U147](plans/vedtak.md#ov-u147) og [OV-U148](plans/vedtak.md#ov-u148) (sperret, avsluttet
-    og åpen igjen);
+  - [OV-U144](plans/vedtak.md#ov-u144) og [VS-U146](plans/vedtak.md#vs-u146) punkt 20 (det som faller
+    bort, og den avsluttede saken);
   - [MM-U60](plans/vedtak.md#mm-u60) (det sendte brevet og regelendringer),
     [B-10](plans/vedtak.md#b-10) og [MM-U15](plans/vedtak.md#mm-u15);
   - [MM-U43](plans/vedtak.md#mm-u43) (saker løsningen ikke forstår) og [HF-U1](plans/vedtak.md#hf-u1);

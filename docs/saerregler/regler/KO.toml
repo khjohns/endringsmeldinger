@@ -174,35 +174,36 @@ dekker = ["K:kjerne/kommandoer/forutsetninger.ts:paaberopelsenMangler:PAABEROPEL
 
 [[regel]]
 id = "KO-16"
-regel = "Er avslaget på forholdet godtatt, avvises krav, varsler og forespørsel fra løsningen."
-sted = ["kjerne/kommandoer/forutsetninger.ts:paaberopelsenMangler"]
+regel = "Har totalentreprenøren trukket påberopelsen eller godtatt avslaget på forholdet, er saken avsluttet og avviser nye krav, svar, varsler, forespørsler, påberopelser og trekk. Dokumenter, innlegg og rettinger tas imot."
+sted = ["kjerne/kommandoer/forutsetninger.ts:sperret"]
 belegg = ["VS-U146 punkt 20", "OV-U151"]
 utfall = "med videre"
-endring = "I dag gjelder det til forholdet er påberopt på nytt i saken. Nå er saken avsluttet for godt, og totalentreprenøren starter en ny sak."
 dekning = "modellen"
 i_det_nye = "avsluttet og erStengt, med unntaket etter HF-U35 punkt 10"
-dekker = ["K:kjerne/kommandoer/forutsetninger.ts:paaberopelsenMangler:FORHOLD_AVVIST", "M:F3324h"]
+dekker = ["K:kjerne/kommandoer/forutsetninger.ts:sperret:SAK_AVSLUTTET", "M:F3324h", "M:F3524b"]
+
+[[regel]]
+id = "KO-186"
+regel = "Er aksepten av avslaget lagt til i ettertid, og står et krav eller et varsel sendt etter den, er saken åpen for kravet, men forholdet kan ikke påberopes eller besvares på nytt."
+sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
+belegg = ["VS-U146 punkt 20"]
+utfall = "faller"
+grunn = "OV-U150 punkt 1: En aksept utenfor løsningen er dokumentasjon og endrer ikke utfallet, så et krav kan ikke stå etter den."
+dekker = ["K:kjerne/kommandoer/forutsetninger.ts:forutsetninger:FORHOLD_AVVIST", "M:F3524a"]
 
 [[regel]]
 id = "KO-17"
 regel = "Etter et trekk eller et godtatt avslag kan totalentreprenøren påberope forholdet på nytt i den samme saken. Bare en ny påberopelse åpner for krav, ikke et nytt varsel etter punkt 32.2 alene."
-sted = [
-  "kjerne/kommandoer/forutsetninger.ts:paaberopelsenMangler",
-  "kjerne/kommandoer/forutsetninger.ts:forutsetninger",
-]
 belegg = ["OV-U144 punkt 3"]
 utfall = "faller"
 grunn = "VS-U146 punkt 20 og OV-U151: Forholdet tas opp igjen i en ny sak. Se FO-38."
-dekker = ["M:F3324be"]
 
 [[regel]]
 id = "KO-18"
 regel = "Etter godtakelsen av avslaget kan ett nytt varsel etter punkt 32.2 legges til, selv om saken har et fra før, men ikke to."
-sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
 belegg = ["OV-U144 punkt 3"]
 utfall = "faller"
 grunn = "VS-U146 punkt 20, OV-U151 og OV-U150 punkt 1: Et varsel åpner ikke en avsluttet sak, og et varsel utenfor løsningen er et dokument."
-dekker = ["M:F3324aj"]
 
 [[regel]]
 id = "KO-19"
