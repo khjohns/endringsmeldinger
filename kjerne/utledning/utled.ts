@@ -50,6 +50,7 @@ import {
 import { oversettForholdet } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
+import { kravSomVarsler, saerskilteVarsler, varseletFoerSvaret } from './varslene.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -77,6 +78,7 @@ import type {
   Ugyldig,
   Utledning,
   Utsagn,
+  Varselet,
   VarseletVedSvaret,
 } from './typer.ts';
 import {
@@ -463,19 +465,28 @@ function utledSporene(
     );
     settSubsidiaer(sporene, spor.forhold, svar, faltBortFoer, iSammeRekke);
   }
+  const sendt = (v: { dokument: string }) => registrertDato(dokumenter.get(v.dokument)!);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
     const krav = s.spor === 'vederlag' ? alleKrav.get(s.gjelder) : undefined;
     // Saken slik den var da svaret ble sendt, med kravene før det.
     const kravene = spor.vederlag.krav.filter((k) => stod(s.id, k.id));
-    const iKravpostene = krav
-      ? varsleneForKravpostene(
-          { spor: { ...spor, vederlag: { ...spor.vederlag, krav: kravene } } },
-          krav
-        )
+    const iKravpostene: Varselet[] = krav
+      ? [
+          ...varsleneForKravpostene(
+            { spor: { ...spor, vederlag: { ...spor.vederlag, krav: kravene } } },
+            krav
+          ),
+          ...saerskilteVarsler(krav, () => {
+            const stodFoer = (id: string) => stod(s.id, id);
+            const foerste = kravSomVarsler('34.1.3', { krav: kravene }, stodFoer);
+            const etter3413 = varsler.filter((v) => v.hjemmel === '34.1.3');
+            return varseletFoerSvaret(etter3413, foerste, stodFoer, sendt) ?? krav.id;
+          }),
+        ]
       : [];
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
-      .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder))
+      .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
       .map((p) => ({ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }));
     return [...iKravpostene, ...varslene].map((v) => {
       const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);

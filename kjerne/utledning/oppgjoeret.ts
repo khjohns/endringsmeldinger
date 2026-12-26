@@ -49,15 +49,16 @@ const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
 /** Utsagnet kravposten bestrider: det totalentreprenøren oppgir, eller det eneste i gruppen (EO-U75). */
 export function utsagnetKravpostenBestrider(
   bestridt: readonly BestridtUtsagn[],
-  oppgitt: string | undefined
+  oppgitt: string | undefined,
+  saerskilt?: 'produktivitet'
 ): string | undefined {
-  const utsagnene = iGruppen(bestridt, 'vederlagsjustering');
+  const utsagnene = iGruppen(bestridt, gruppen({ spor: 'vederlag', saerskilt }));
   return oppgitt ?? (utsagnene.length === 1 ? utsagnene[0].id : undefined);
 }
 
 /**
- * De bestridte utsagnene kravet står mot: det kravposten oppgir (EO-U75), og ellers alle i gruppen,
- * fordi fristen og den særskilte vederlagsjusteringen har ett krav hver.
+ * De bestridte utsagnene kravet står mot: det kravposten oppgir (EO-U75), og alle i gruppen for
+ * fristen, som har ett krav.
  */
 export function bestridtAvKravet(
   bestridt: readonly BestridtUtsagn[],
@@ -65,10 +66,9 @@ export function bestridtAvKravet(
   bestrider?: string
 ): BestridtUtsagn[] {
   const utsagnene = iGruppen(bestridt, gruppen(kravet));
-  const id = utsagnetKravpostenBestrider(bestridt, bestrider);
-  return gruppen(kravet) === 'vederlagsjustering'
-    ? utsagnene.filter((b) => b.id === id)
-    : utsagnene;
+  if (kravet.spor === 'frist') return utsagnene;
+  const id = utsagnetKravpostenBestrider(bestridt, bestrider, kravet.saerskilt);
+  return utsagnene.filter((b) => b.id === id);
 }
 
 /** Vederlagskravet for det som står bak ett eller flere bestridte utsagn. */
@@ -78,7 +78,7 @@ export interface KravetOmPosten<K> {
 }
 
 /**
- * Kravpostene og den særskilte posten i vederlagskravet, samlet for det de står mot. Utsagn med den
+ * Kravpostene i vederlagskravet, samlet for det de står mot. Utsagn med den
  * samme posten bak seg, som to avslag på hver sin kravpost, er ett oppgjør.
  */
 export function vederlagskravetPerPost<K extends Pick<BeloepIPosten, 'saerskilt' | 'bestrider'>>(

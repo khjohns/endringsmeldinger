@@ -6,16 +6,16 @@
  */
 
 import { dagsvarene } from '../spor/frist/format.ts';
-import { innholdIVederlaget, vederlagskravetErAvslaatt } from '../spor/vederlag/format.ts';
-import type { Bestridelsesgruppe, BestridtUtsagn, Kravet } from '../typer.ts';
+import { kravposterI, vederlagskravetErAvslaatt } from '../spor/vederlag/format.ts';
+import type { Bestridelsesgruppe, BestridtUtsagn, Krav, Kravet } from '../typer.ts';
 import { gjeldendeKravene, kraveneIVersjonen } from './endringsordre.ts';
 import { avslaattOmFristen, gruppen } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
 /**
  * Gruppene der totalentreprenøren har trukket kravet (EO-U56, EO-U59 regel 6): kravet er falt bort,
- * eller en tidligere versjon av vederlagskravet hadde kravposter eller den særskilte
- * vederlagsjusteringen, og den gjeldende har dem ikke. «Ingen krav» er ikke med i første versjon
+ * eller en tidligere versjon av vederlagskravet hadde kravposter i gruppen, og den gjeldende har
+ * dem ikke. «Ingen krav» er ikke med i første versjon
  * (OV-U7).
  */
 function trukkedeGrupper(u: Utledning): Set<Bestridelsesgruppe> {
@@ -27,12 +27,12 @@ function trukkedeGrupper(u: Utledning): Set<Bestridelsesgruppe> {
     trukket.add('produktivitet');
     return trukket;
   }
-  const versjonene = v.krav.map(innholdIVederlaget);
-  const naa = v.gjeldendeKrav ? innholdIVederlaget(v.gjeldendeKrav) : null;
-  if (naa && versjonene.some((i) => i.kravposter.length) && !naa.kravposter.length)
-    trukket.add('vederlagsjustering');
-  if (naa && versjonene.some((i) => i.saerskilt.produktivitet) && !naa.saerskilt.produktivitet)
-    trukket.add('produktivitet');
+  const gruppene = (krav: Krav) =>
+    new Set(kravposterI(krav).map((p) => gruppen({ spor: 'vederlag', saerskilt: p.saerskilt })));
+  if (v.gjeldendeKrav) {
+    const naa = gruppene(v.gjeldendeKrav);
+    for (const g of v.krav.flatMap((k) => [...gruppene(k)])) if (!naa.has(g)) trukket.add(g);
+  }
   return trukket;
 }
 
@@ -67,7 +67,7 @@ function avslagetErGodtatt(u: Utledning, b: BestridtUtsagn): boolean {
   const { svaret, versjonen, mot } = siste;
   return b.spor === 'frist'
     ? avslaattOmFristen(dagsvarene(versjonen, svaret), u.bestridelsen!.utsagn).includes(b)
-    : mot.every((k) => vederlagskravetErAvslaatt(svaret, k));
+    : mot.every((k) => vederlagskravetErAvslaatt(svaret, k.gjelder));
 }
 
 /** De bestridte utsagnene der totalentreprenøren har godtatt at hele kravet er avslått (EO-U74). */

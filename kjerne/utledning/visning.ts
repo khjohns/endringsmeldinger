@@ -152,7 +152,7 @@ export interface Visning {
 }
 
 /**
- * En kravpost, den særskilte posten eller en frist der byggherren har godkjent mindre enn i svaret
+ * En kravpost eller en frist der byggherren har godkjent mindre enn i svaret
  * som er erstattet, i det første laget (prinsipalt) eller i det siste (subsidiært): hver post og
  * frist for seg (HF-U31), og prinsipalt og subsidiært hver for seg (HF-U32).
  */

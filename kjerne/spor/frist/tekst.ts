@@ -208,7 +208,7 @@ export const LINJEN_I_FRISTEN = {
               )}`,
     };
   },
-  egetLedd: () => undefined,
+  egneLedd: () => [],
   // Hvert ledd for dagene nevner fristen, også når kravet har én frist (#1943).
   ledd: (svar, v, kravet) => {
     // VS-U96 punkt 32: «i tide» i svaret på varselet etter § 33.4 er et standpunkt uten lag.

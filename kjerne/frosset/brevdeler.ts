@@ -290,11 +290,8 @@ export interface Sporsbrevtekst {
   varseletISvaret: Partial<Record<Hjemmel, string>>;
 }
 
-/**
- * Posten et standpunkt i svaret gjelder: kravposten med id-en, den særskilte justeringen etter
- * § 34.1.3 annet ledd (`null`), eller hele kravet (`undefined`).
- */
-export type PostenISvaret = string | null | undefined;
+/** Kravposten et standpunkt i svaret gjelder, eller `undefined` når det gjelder hele kravet. */
+export type PostenISvaret = string | undefined;
 
 /**
  * Elementet er et varsel som står alene (VS-U79), slik utledningen leser det
@@ -366,6 +363,13 @@ export function utelates(
 }
 
 /**
+ * Nøkkelen i `Saken.varseletISvaret`: kravposten, og for varselet etter § 34.1.3 også bestemmelsen, for
+ * en særskilt kravpost kan ha et varsel til (OV-U152).
+ */
+export const varselnoekkelen = (post: string, hjemmel: Hjemmel): string =>
+  hjemmel === '34.1.3' ? `${post} ${hjemmel}` : post;
+
+/**
  * BL-14, #3209: varselet for kravposten som innsigelsen `p` i svaret `s` gjelder, når det står i et
  * annet brev enn kravet svaret gjelder, ellers `null`. Hodet, Deres ref. og teksten leser det herfra.
  */
@@ -375,7 +379,7 @@ export function varseletIEtAnnetBrev(
   { j, saken }: Pick<Tekst, 'j' | 'saken'>
 ): string | null {
   if (p.art !== 'rettidighet' || p.iTide || s.bareVarselet) return null;
-  const varselet = saken.varseletISvaret[p.gjelder]?.krav;
+  const varselet = saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.krav;
   return varselet !== undefined && j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)
     ? varselet
     : null;

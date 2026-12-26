@@ -8,10 +8,9 @@
  */
 
 import {
-  harProduktivitetspost,
+  harSaerskiltKravpost,
+  saerskiltDatoStrider,
   innholdIVederlaget,
-  produktivitetspostI,
-  type Produktivitetspost,
   kunnskapsdatoIKravet,
   justerteEnhetspriser,
   kravposterI,
@@ -30,12 +29,7 @@ import type {
   Utledning,
   Utsagn,
 } from '../../utledning/typer.ts';
-import {
-  posteneStrider,
-  trekketStrider,
-  utelattUtenTrekk,
-  type Versjonsinndata,
-} from '../poster/utledning.ts';
+import { posteneStrider, type Versjonsinndata } from '../poster/utledning.ts';
 import {
   erKravpostvarselhjemmel,
   etterBeregningsregel,
@@ -70,31 +64,6 @@ export const kravposteneStrider = (
     andre.map(kravposterI)
   );
 
-/**
- * Hvorfor den særskilte vederlagsjusteringen i den nye kravversjonen strider mot forrige
- * versjon etter KA-U83, eller `null`.
- */
-export function saerskiltStrider(
-  ny: Pick<Krav, 'innhold'>,
-  tidligere: readonly Krav[]
-): string | null {
-  const posten = 'den særskilte vederlagsjusteringen';
-  const { saerskilt, trekker_saerskilt: trekk } = innholdIVederlaget(ny);
-  const forrige = tidligere.at(-1);
-  const hadde = forrige !== undefined && harProduktivitetspost(forrige);
-  const iForrige = new Map(hadde ? [['produktivitet', { id: 'produktivitet' }]] : []);
-  const trekket = trekketStrider(trekk, iForrige, () => posten);
-  if (trekket) return trekket;
-  if (trekk.length && saerskilt.produktivitet) return `både tar med og trekker ${posten}`;
-  if (trekk.length && !kravposterI(ny).length && !Object.keys(saerskilt).length)
-    return `har ingen poster igjen når ${posten} er trukket`;
-  return utelattUtenTrekk(
-    iForrige,
-    () => trekk.length > 0 || saerskilt.produktivitet !== undefined,
-    () => posten
-  );
-}
-
 /** Kravposten `id` med varselhjemmelen `hjemmel` i kravet `k`. */
 const postenMed = (k: Pick<Krav, 'innhold'>, id: string, hjemmel: Kravpostvarselhjemmel) =>
   kravposterI(k).find((q) => q.id === id && varselhjemmel(q) === hjemmel);
@@ -128,23 +97,13 @@ const sistMed = (
 export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | undefined =>
   sistI(u.spor.vederlag.krav, id);
 
-/** Den særskilte vederlagsjusteringen i den siste kravversjonen med den (KA-U83). */
-export const sisteUtgaveAvSaerskilt = (u: Utledning): Produktivitetspost | undefined =>
-  [...u.spor.vederlag.krav]
-    .reverse()
-    .map(produktivitetspostI)
-    .find((q) => q !== undefined);
-
 /**
  * EO-U65, EO-U69: byggherren har i et svar bedt om tilbud for kravposten `id` (OV-U115 punkt 5a),
  * også i et svar som ikke er det gjeldende.
  */
 export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string): boolean =>
   u.spor.vederlag.svar.some((s) =>
-    s.standpunkter.some(
-      (t) =>
-        t.art === 'oppgjoersform' && t.saerskilt === undefined && t.gjelder === id && t.kreverTilbud
-    )
+    s.standpunkter.some((t) => t.art === 'oppgjoersform' && t.gjelder === id && t.kreverTilbud)
   );
 
 /**
@@ -307,26 +266,13 @@ function kontrollerKravpostvarslene(
  * andre. Oppgjørsformen står rett foran beløpet for samme kravpost (leseren), så den følger med.
  */
 function kontrollerPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): void {
-  const noekler = (poster: [string, string][]) =>
-    poster
-      .map((p) => JSON.stringify(p))
-      .sort()
-      .join();
-  const iSvaret = noekler(
-    s.standpunkter.flatMap((p): [string, string][] =>
-      p.art !== 'beloep'
-        ? []
-        : [p.gjelder !== undefined ? ['kravpost', p.gjelder] : ['saerskilt', String(p.saerskilt)]]
-    )
-  );
-  const iKravet = noekler([
-    ...kravposterI(krav).map((p): [string, string] => ['kravpost', p.id]),
-    ...(harProduktivitetspost(krav) ? [['saerskilt', 'produktivitet'] as [string, string]] : []),
-  ]);
-  if (iSvaret !== iKravet) ugyldig(s.id, 'beløpene i svaret er ikke de samme postene som i kravet');
+  const noekler = (poster: readonly string[]) => [...poster].sort().join();
+  const iSvaret = noekler(s.standpunkter.flatMap((p) => (p.art === 'beloep' ? [p.gjelder] : [])));
+  if (iSvaret !== noekler(kravposterI(krav).map((p) => p.id)))
+    ugyldig(s.id, 'beløpene i svaret er ikke de samme postene som i kravet');
   const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
   for (const p of s.standpunkter) {
-    const grunn = kravpoststandpunktetStrider(p, poster, produktivitetspostI(krav));
+    const grunn = kravpoststandpunktetStrider(p, poster);
     if (grunn) ugyldig(s.id, grunn);
   }
 }
@@ -348,7 +294,7 @@ function kontrollerVarslenePaaPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): vo
         s.id,
         'svaret bare på varselet har et annet standpunkt enn til varselet for en kravpost'
       );
-    const grunn = kravpoststandpunktetStrider(p, poster, undefined);
+    const grunn = kravpoststandpunktetStrider(p, poster);
     if (grunn) ugyldig(s.id, grunn);
   }
 }
@@ -356,22 +302,24 @@ function kontrollerVarslenePaaPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): vo
 /**
  * Hvorfor et standpunkt som gjelder en kravpost, ikke passer til kravposten i kravet, eller
  * `null`: standpunktet til oppgjørsformen har TEs oppgjørsform som hjemmel, rettidigheten etter
- * § 34.3.3 eller § 34.4 gjelder en kravpost som trenger det varselet (KA-U64), justeringen
+ * § 34.1.3, § 34.3.3 eller § 34.4 gjelder en kravpost som trenger det varselet (KA-U64), justeringen
  * gjelder en kravpost med justerte enhetspriser (KA-U68), og beløpet har ikke et beløp for en
  * kravpost etter en beregningsregel (OV-U115 punkt 5).
  */
 function kravpoststandpunktetStrider(
   p: Standpunkt,
-  poster: ReadonlyMap<string, ReturnType<typeof kravposterI>[number]>,
-  saerskilt: Produktivitetspost | undefined
+  poster: ReadonlyMap<string, ReturnType<typeof kravposterI>[number]>
 ): string | null {
   if (p.art === 'oppgjoersform') {
-    // OV-U106: standpunktet til oppgjørsformen for den særskilte posten.
-    const post = p.saerskilt ? saerskilt : poster.get(p.gjelder!);
+    const post = poster.get(p.gjelder);
     return post && OPPGJOERSHJEMMEL[post.oppgjoersform] === p.hjemmel
       ? null
       : 'standpunktet til oppgjørsformen har ikke TEs oppgjørsform for posten som hjemmel';
   }
+  if (p.art === 'rettidighet' && p.hjemmel === '34.1.3')
+    return poster.get(p.gjelder)?.saerskilt
+      ? null
+      : 'rettidigheten etter § 34.1.3 gjelder ikke en kravpost som er krevd særskilt';
   if (p.art === 'rettidighet' && erKravpostvarselhjemmel(p.hjemmel)) {
     const post = poster.get(p.gjelder);
     return post && varselhjemmel(post) === p.hjemmel
@@ -386,7 +334,7 @@ function kravpoststandpunktetStrider(
   }
   // OV-U115 punkt 5, OV-U106: en post etter en beregningsregel har ikke et beløp i svaret.
   if (p.art === 'beloep' && p.godkjent !== undefined) {
-    const post = p.saerskilt ? saerskilt : poster.get(p.gjelder!);
+    const post = poster.get(p.gjelder);
     return post && etterBeregningsregel(post)
       ? 'standpunktet til beløpet har et beløp for en kravpost etter en beregningsregel'
       : null;
@@ -397,8 +345,7 @@ function kravpoststandpunktetStrider(
 /** Kontrollene i vederlaget, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_VEDERLAGET = {
   kravet: (k, tidligere, andre) =>
-    kravposteneStrider(innholdIVederlaget(k), tidligere, true, andre) ??
-    saerskiltStrider(k, tidligere),
+    kravposteneStrider(innholdIVederlaget(k), tidligere, true, andre) ?? saerskiltDatoStrider(k),
   kravene: kontrollerKravpostvarslene,
   svaret: kontrollerPostene,
   svaretBarePaaVarselet: kontrollerVarslenePaaPostene,
@@ -426,7 +373,7 @@ export function kontrollerKunnskapsdatoene(
     const krav = kravMedUten.get(x.gjelder);
     const kanGjelde =
       etter3413.has(x.gjelder) ||
-      (krav !== undefined && krav.spor === 'vederlag' && harProduktivitetspost(krav));
+      (krav !== undefined && krav.spor === 'vederlag' && harSaerskiltKravpost(krav));
     if (!kanGjelde || !bakover(x.id, x.gjelder))
       ugyldig(
         x.id,
@@ -435,7 +382,7 @@ export function kontrollerKunnskapsdatoene(
   }
   // OV-U144 punkt 3: kravet som var falt bort da `k` ble sendt, er ikke det første.
   const foerste = (k: Krav) =>
-    vederlag.krav.find((x) => harProduktivitetspost(x) && (x === k || !faltFoer(k.id, x.id)));
+    vederlag.krav.find((x) => harSaerskiltKravpost(x) && (x === k || !faltFoer(k.id, x.id)));
   for (const k of vederlag.krav)
     if (kunnskapsdatoIKravet(k) !== undefined && k !== foerste(k))
       ugyldig(

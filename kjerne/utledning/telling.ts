@@ -69,7 +69,7 @@ export interface EndringsordrenITellingen {
 export interface Differansen {
   /** De bestridte postene og avslagene. */
   bestridt: string[];
-  /** Kravpostene, eller vederlagskravet med `saerskilt` for den særskilte vederlagsjusteringen. */
+  /** Kravpostene, med `saerskilt` for dem som er krevd etter § 34.1.3 annet ledd. */
   kravposter: { gjelder: string; saerskilt?: 'produktivitet' }[];
   /** Postene som står bak de bestridte utsagnene. Tomt når det ikke sto noen post før avslaget. */
   staar: string[];
@@ -303,7 +303,7 @@ function kravetIGruppen(u: Utledning, g: Exclude<Bestridelsesgruppe, 'frist'>): 
   return krevdIVederlaget(krav)
     .filter((k) => gruppen({ spor: 'vederlag', saerskilt: k.saerskilt }) === g)
     .map(({ gjelder, saerskilt, beloep: krevd }) => ({
-      post: saerskilt ? { gjelder: krav.id, saerskilt } : { gjelder: gjelder! },
+      post: { gjelder, ...(saerskilt ? { saerskilt } : {}) },
       krevd,
     }));
 }
@@ -333,7 +333,7 @@ function differansen(
 const krevdSamlet = (krevd: readonly (Oere | null)[]): Oere | null =>
   krevd.length ? summenAv(krevd) : null;
 
-/** Det krevde for kravpostene og den særskilte vederlagsjusteringen med ID-ene i `gjelder`. */
+/** Det krevde for kravpostene med ID-ene i `gjelder`. */
 export function krevdFor(u: Utledning, gjelder: readonly string[]): Oere | null {
   const krevd = new Map(
     (['vederlagsjustering', 'produktivitet'] as const).flatMap((g) =>

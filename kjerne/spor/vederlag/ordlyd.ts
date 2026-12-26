@@ -12,7 +12,6 @@ import type {
 } from '../../typer.ts';
 
 const KRAVET_OM = 'justering av vederlaget';
-const SAERSKILT_JUSTERING = 'Særskilt vederlagsjustering';
 const SAERSKILT_POST = 'den særskilte vederlagsjusteringen';
 
 /** Det særskilte kravet etter § 34.1.3 annet ledd, med ordene i bestemmelsen. */
@@ -21,11 +20,7 @@ export const PRODUKTIVITET =
 
 export const VEDERLAGSKRAVETS_ORDLYD = {
   kravetOm: KRAVET_OM,
-  saerskiltOverskrift: SAERSKILT_JUSTERING,
-  saerskiltPost: SAERSKILT_POST,
   postbeloep: (beloep: string, post: string) => `${beloep} i ${post}`,
-  saerskiltBeloep: (beloep: string) => `${beloep} etter NS 8407 punkt 34.1.3 annet ledd`,
-  riggbeloep: (beloep: string) => `${beloep} for rigg og drift`,
   kravetsBeloep: (deler: string[]) => (deler.length ? deler.join(' og ') : 'uten krevd beløp'),
 };
 
@@ -56,7 +51,6 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   varselet: 'Varselet om vederlagsjustering (punkt 34.1.2)',
   /** V5 i brevform C: overskriften er posten selv. */
   kravpostoverskrift: (navn: string, hjemmel: string) => `${navn} (punkt ${hjemmel})`,
-  saerskiltOverskrift: `${SAERSKILT_JUSTERING} (punkt 34.1.3 annet ledd)`,
   enigI: 'beløpet',
   varseletISvaret: medHjemmelen(VARSELET_OG_HJEMMELEN),
   /** V10 i brevform C: oppgjørsformen i cellen for en post uten fast beløp. */
@@ -75,9 +69,8 @@ export const VEDERLAGSSVARETS_ORDLYD = {
 const forKravpost = (post: string | null | undefined) => (post ? ` for ${post}` : '');
 
 export const VEDERLAGSLINJENS_ORDLYD = {
-  saerskilt: 'særskilt justering (punkt 34.1.3 annet ledd)',
-  justeringenEllers: 'justeringen ellers',
-  begrenset: (beloep: string) => `begrenset etter punkt 34.1.3 til ${beloep}`,
+  begrenset: (beloep: string, post?: string) =>
+    `begrenset etter punkt 34.1.3 til ${beloep}${forKravpost(post)}`,
   tilbudetIkkeAkseptert: (post?: string) =>
     `tilbudet${forKravpost(post)} ikke akseptert (punkt 34.2.2)`,
   beregningsregelenIkkeGodtatt: (hjemmel: string, post?: string) =>
@@ -195,16 +188,13 @@ export const VEDERLAGET_I_BLANKETTEN = {
     enhetspriser: ['Enhetspriser', 'punkt 34.3.1'],
     justert: ['Justerte enhetspriser', 'punkt 34.3.2'],
     regningsarbeid: ['Regningsarbeid', 'punkt 34.4'],
-    rigg: ['Fast sum', undefined],
-  } satisfies Record<Oppgjoersform | 'justert' | 'rigg', readonly [string, string | undefined]>,
+  } satisfies Record<Oppgjoersform | 'justert', readonly [string, string | undefined]>,
   /** «Krevd» for en kravpost uten fast beløp. */
   utenBeloep: {
     enhetspriser: 'Etter enhetspriser',
     regningsarbeid: 'Etter regning',
   } satisfies Record<Beregningsregelen, string>,
-  saerskiltNavn: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
   saerskiltTillegg: 'Særskilt vederlagsjustering, punkt 34.1.3 annet ledd',
-  rigg: 'Rigg og drift i forlenget byggetid',
   pns: (nummer: string) => `PNS ${nummer}`,
   /** EO-U75. */
   gjelderPosten: 'Gjelder',
@@ -226,11 +216,6 @@ export const VEDERLAGET_I_BLANKETTEN = {
     `Kravet for ${postene} er ikke et tilbud, fordi ${flere ? 'postene' : postene} gjøres opp etter en beregningsregel.`,
   trekker: (post: string, brevet: Blankettledd): Setning => [
     `Totalentreprenøren trekker kravet i ${post}, fremsatt i `,
-    brevet,
-    '.',
-  ],
-  trekkerSaerskilt: (brevet: Blankettledd): Setning => [
-    'Totalentreprenøren trekker kravet om særskilt justering av vederlaget (punkt 34.1.3 annet ledd), fremsatt i ',
     brevet,
     '.',
   ],

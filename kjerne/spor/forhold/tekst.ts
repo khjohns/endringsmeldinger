@@ -290,7 +290,7 @@ export function forholdstilfellet(r: Forholdsresultat, f: Forholdsordene): Forho
 
 export const LINJEN_I_FORHOLDET = {
   grunner: () => ({}),
-  egetLedd: () => undefined,
+  egneLedd: () => [],
   ledd: (svar, v) => {
     const g = standpunktet(svar, 'forhold')!;
     return [{ tekst: SVARET_PAA_PAABEROPELSEN[g.resultat], virkning: virkningen(v, g.id) }];
