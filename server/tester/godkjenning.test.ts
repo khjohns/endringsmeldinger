@@ -10,6 +10,7 @@ import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../../kjerne/komm
 import { FORHOLDSPUNKTET } from '../../kjerne/spor/forhold/tekst.ts';
 import { innholdIFristen, type Registrertfrist } from '../../kjerne/spor/frist/format.ts';
 import type { Journalrad, Vedlegg } from '../../kjerne/typer.ts';
+import { SOM_BREV } from '../../kjerne/tester/brevet.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { transaksjon, type Foresp, type Kontekst } from '../datalag.ts';
@@ -881,6 +882,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     };
     const kommando = { ...innlegget, ...(await sett(o.bh, sakId, innlegget)) };
     expect((await direkte(o.bh, sakId, 2, kommando)).status).toBe(201);
+  });
+
+  it('et svar byggherren har sendt utenfor løsningen, legges til i saken uten godkjenning', async () => {
+    const { sakId, kommando } = await medAvslaget();
+    const { kropp } = await lastOppVedlegg(server.url, {
+      bruker: o.bh,
+      prosjektId: o.prosjekt.id,
+      sakId,
+      innhold: Buffer.from('%PDF-1.7\n%%EOF\n'),
+      filnavn: 'svaret.pdf',
+    });
+    // Begrunnelsen står i dokumentet som legges ved.
+    const lagtTil = await direkte(o.bh, sakId, 2, {
+      type: 'brev',
+      svar: kommando.svar.map((s) => ({ ...s, utdypninger: undefined })),
+      ...SOM_BREV,
+      sendt: new Date().toISOString().slice(0, 10),
+      dokumentasjon: [(kropp.vedlegg as { vedlegg_id: string }).vedlegg_id],
+    });
+    expect(lagtTil.status, JSON.stringify(lagtTil.kropp)).toBe(201);
+    expect((await journalen(sakId)).at(-1)!.data).toMatchObject({ svar: [{ spor: 'forhold' }] });
   });
 
   it('basen godtar ikke en godkjenning uten brevet den sendte (GFK-U7)', async () => {
