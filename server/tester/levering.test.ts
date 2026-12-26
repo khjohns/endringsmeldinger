@@ -48,12 +48,12 @@ import {
   type KjorendeServer,
   lagOppsett,
   opprettKjernesak,
-  PAABEROPELSE,
   type Oppsett,
   rydd,
   sendKommando,
   somJobbkjoerer,
   startServer,
+  varselIDokument,
 } from './testbase.ts';
 import { harIdentifikator } from '../pdfa.ts';
 import { sha256 } from '../sjekksum.ts';
@@ -996,12 +996,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
     return ((await svar.json()) as { vedlegg: { vedlegg_id: string } }).vedlegg.vedlegg_id;
   }
 
-  /** Registrerer et varsel om frist med vedleggene (OV-U4: brevet ligger ved). */
+  /** Legger til et dokument med et varsel og vedleggene. */
   async function registrerVarsel(
     sakId: string,
     versjon: number,
     vedlegg: string[],
-    hjemmel = '33.4'
+    hjemmel: '32.2' | '33.4' | '34.1.2' = '33.4'
   ) {
     const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
       bruker: o.te,
@@ -1009,15 +1009,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
       kropp: {
         expected_version: versjon,
         kommando_id: randomUUID(),
-        kommando: {
-          type: 'varsel',
-          varsler: [{ hjemmel }],
-          sendt: '2026-10-01',
-          korrespondansetype: 'brev' as const,
-          sendemaate: 'post' as const,
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: vedlegg,
-        },
+        kommando: varselIDokument(vedlegg, hjemmel),
       },
     });
     if (svar.status !== 201)
@@ -1426,37 +1418,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
     return /-((?:KOE|EO)-\d{3})-\d{2}$/.exec(String(merket!.data.merking))![1];
   };
 
-  /** Påberopelsen sendt utenfor løsningen og lagt til med datoen, så saken ikke får kode (LV-U88). */
-  async function registrerPaaberopelse(sakId: string, vedlegg: string[]) {
-    const krav = Object.fromEntries(
-      Object.entries(PAABEROPELSE).filter(([felt]) => felt !== 'utdypning')
-    );
-    const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
-      bruker: o.te,
-      prosjektId: o.prosjekt.id,
-      kropp: {
-        expected_version: 1,
-        kommando_id: randomUUID(),
-        kommando: {
-          ...krav,
-          sendt: '2026-10-01',
-          korrespondansetype: 'brev' as const,
-          sendemaate: 'post' as const,
-          beskrivelse: 'Påberopelsen ble sendt utenfor løsningen.',
-          dokumentasjon: vedlegg,
-        },
-      },
-    });
-    if (svar.status !== 201)
-      throw new Error(`Påberopelsen ble avvist: ${svar.status} ${JSON.stringify(svar.kropp)}`);
-  }
-
-  /** Saken med topicen med nummeret og en registrert påberopelse med vedlegget, uten kode. */
+  /** Saken med topicen med nummeret og et dokument med vedlegget, uten kode. */
   async function sakUtenKode(nummer: number) {
     const sakId = await opprettKjernesak(o);
     expect(await kjoer({ guid: `topic-${randomUUID()}`, nummer })).toBe(true);
     const vedleggId = await lastOppVedlegg(sakId, 'paaberopelse.pdf', VARSELET);
-    await registrerPaaberopelse(sakId, [vedleggId]);
+    await registrerVarsel(sakId, 1, [vedleggId], '32.2');
     return { sakId, vedleggId };
   }
 

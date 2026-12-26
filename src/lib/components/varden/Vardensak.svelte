@@ -165,6 +165,7 @@
   import { SAKSDELEN } from './tekster/felles';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import Godkjenningshistorikk from '#lib/components/godkjenning/Godkjenningshistorikk.svelte';
+  import { svaretISaken } from '#lib/components/godkjenning/svaretnaa.ts';
   import Godkjenningskort from '#lib/components/godkjenning/Godkjenningskort.svelte';
   import {
     forrigePakke,
@@ -1811,6 +1812,7 @@
       <Godkjenningskort
         pakke={p}
         u={u!}
+        svaret={svaretISaken(kjernesak, p)}
         lenken={godkjenning!.lenken(p.pakke_id)}
         kontraktAktiv={kjernesak.kontraktAktiv}
         tarTilbake={tarTilbake === p.pakke_id}

@@ -6,7 +6,7 @@
  * Nedlastingen gir PDF-en som er lagret for leveringsoppdraget, den som ble lastet opp til
  * Catenda (MM-U50, arbeidsvalget 08.12 i #2765). Før første leveringsforsøk lages den av det
  * frosne oppdraget med `brevdokument`, samme funksjon som lager filen til Catenda (LV-U2).
- * Et registrert brev er sendt utenfor appen og har ingen PDF herfra (LV-U11).
+ * Et dokument en part har lagt til, har ingen PDF herfra (LV-U11).
  */
 
 import type { Avhengigheter, Forespoersel, Saksrute, Svar } from './rutetyper.ts';
@@ -64,7 +64,7 @@ export async function brevSomPdf(
     return feilsvar(
       409,
       'BREV_SENDT_UTENFOR_APPEN',
-      'Brevet er registrert som sendt utenfor appen, så appen har ingen PDF av det.'
+      'Dette er et dokument som er lagt til i saken, og ikke et brev fra løsningen. Åpne filen som ligger ved.'
     );
   let dokument;
   try {

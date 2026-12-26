@@ -39,11 +39,11 @@ BEGIN
     THROW 51422, N'Regelversjonen mangler eller er under 1', 1;
   IF @data IS NULL OR ISJSON(@data, OBJECT) = 0
     THROW 51422, N'data mangler eller er ikke et JSON-objekt', 1;
-  IF (@event_type = N'dokument_registrert'
+  IF (@event_type IN (N'dokument_registrert', N'dokument_lagt_til')
       AND (@oppdrag IS NULL OR @oppdrag_id IS NULL OR @dokumentnoekkel IS NULL OR @oppdrag_sha256 IS NULL))
-     OR (@event_type <> N'dokument_registrert'
+     OR (@event_type NOT IN (N'dokument_registrert', N'dokument_lagt_til')
          AND (@oppdrag IS NOT NULL OR @oppdrag_id IS NOT NULL OR @dokumentnoekkel IS NOT NULL OR @oppdrag_sha256 IS NOT NULL))
-    THROW 51422, N'Leveringsoppdraget kreves for dokument_registrert og bare for den', 1;
+    THROW 51422, N'Leveringsoppdraget kreves for dokument_registrert og dokument_lagt_til, og bare for dem', 1;
   IF @oppdrag IS NOT NULL
   BEGIN
     IF DATALENGTH(@dokumentnoekkel) = 0

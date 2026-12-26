@@ -16,7 +16,6 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   forhaandsvis,
-  frysBrev,
   forhaandsvistBrev,
   utledJournal,
   vurder,
@@ -28,7 +27,7 @@ import type { Journalrad, Part, Spor } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import type { Sakslinje } from '../../kjerne/utledning/visning.ts';
 import { sakslinje } from '../saksliste.ts';
-import { PAABEROPELSE } from './testbase.ts';
+import { PAABEROPELSE, varselIDokument } from './testbase.ts';
 
 type Steg = (sak: Sak) => void;
 
@@ -52,9 +51,9 @@ class Sak {
     },
   ];
 
-  send(part: Part, kommando: Record<string, unknown>): void {
+  private kontekst(part: Part) {
     const naa = new Date((this.klokke += 60_000));
-    const kontekst = {
+    return {
       sakId: this.sakId,
       aktoerId: part.toLowerCase(),
       part,
@@ -65,6 +64,10 @@ class Sak {
       tidspunkt: () => naa,
       nyId: randomUUID,
     };
+  }
+
+  send(part: Part, kommando: Record<string, unknown>): void {
+    const kontekst = this.kontekst(part);
     const vist = forhaandsvis(kommando, kontekst, this.journal, KJERNE);
     expect(vist.godtatt, JSON.stringify(vist)).toBe(true);
     const medTekst = vist.godtatt ? { ...kommando, ...forhaandsvistBrev(vist.hendelser[0]!) } : {};
@@ -106,32 +109,17 @@ class Sak {
     };
   }
 
-  /** Et brev sendt utenfor appen, registrert som korrespondanse av `part` (OV-U4). */
-  registrer(data: Record<string, unknown>, part: Part = 'TE'): void {
-    const rad: Journalrad = {
-      ...this.journal[0]!,
-      aktor_id: part.toLowerCase(),
-      aktor_rolle: part,
-      event_id: randomUUID(),
-      event_type: 'dokument_registrert',
-      versjon: this.journal.at(-1)!.versjon + 1,
-      tidsstempel: new Date((this.klokke += 60_000)).toISOString(),
-      format: 1,
-      // Registrert korrespondanse har typen (LV-U42, D1 A i #1497).
-      // En retting som sier at et brev ikke hører til saken, er ikke korrespondanse.
-      data:
-        'ikke_i_saken' in data
-          ? data
-          : {
-              beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-              ...('korrespondansetype' in data
-                ? {}
-                : { korrespondansetype: 'brev' as const, sendemaate: 'post' as const }),
-              ...data,
-            },
-    };
-    frysBrev(rad, this.journal, KJERNE);
-    this.journal.push(rad);
+  /** Et dokument totalentreprenøren legger til, med filene lastet opp (OV-U153). */
+  leggTil(kommando: ReturnType<typeof varselIDokument>): void {
+    const vedlegg = new Map(
+      kommando.dokumentasjon.map((id) => [
+        id,
+        { vedlegg_id: id, filnavn: 'varselet.pdf', innhold_sha256: 'a'.repeat(64) },
+      ])
+    );
+    const utfall = vurder(kommando, this.kontekst('TE'), this.journal, KJERNE, vedlegg);
+    expect(utfall.godtatt, JSON.stringify(utfall)).toBe(true);
+    if (utfall.godtatt) this.journal.push(...utfall.hendelser);
   }
 
   gjeldendeSvar(spor: Spor): string {
@@ -610,7 +598,7 @@ describe('linja i sakslisten (#1022)', () => {
     const nyVersjon = linje(krav, frafall, (sak) =>
       sak.send('TE', {
         ...PAABEROPELSE,
-        innhold: { ...PAABEROPELSE.innhold },
+        varsler: ['paaberopelsen'],
       })
     );
     expect(nyVersjon.forhold, 'GR-U23').toMatchObject({
@@ -637,14 +625,6 @@ describe('linja i sakslisten (#1022)', () => {
     expect(l.sakstittel).toBeNull();
   });
 
-  // Et krav lagt til med kravskjemaet har virkning og er ikke et slikt brev (OV-U80, OV-U98).
-  it('en sak med et brev lagt til som dokumentasjon har brev utenfor appen, som tillegget i OV-U10', () => {
-    expect(linje(fullGodkjenning).brev_utenfor_appen).toBe(false);
-    const l = linje((sak) => sak.registrer(brevSomDokumentasjon('2026-09-30')));
-    expect(l.forstaatt).toBe(true);
-    expect(l.brev_utenfor_appen).toBe(true);
-  });
-
   it('siste brev er brevet med den seneste datoen, med avsenderen og dagen det ble sendt herfra (#1450)', () => {
     const sak = new Sak();
     expect(sak.linje().siste_brev, 'en sak uten brev').toBeNull();
@@ -654,73 +634,13 @@ describe('linja i sakslisten (#1022)', () => {
     expect(sak.linje().siste_brev).toEqual({ avsender: 'TE', dato: '2026-10-01' });
   });
 
-  const brevSomDokumentasjon = (sendt: string) => ({
-    beskrivelse: 'Brev om fundamenteringen',
-    opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: sendt }],
-    dokumentasjon: [
-      { vedlegg_id: randomUUID(), filnavn: 'brev.pdf', innhold_sha256: 'a'.repeat(64) },
-    ],
-  });
-
-  it('et registrert brev har datoen parten oppga at det ble sendt, ikke registreringsdagen (oppdragsgiver 03.11 i #1450, OV-U80)', () => {
+  it('et dokument er ikke sakens siste brev, heller ikke når det er lagt til etter brevene (OV-U150 punkt 1)', () => {
     const sak = new Sak();
     krav(sak);
-    sak.registrer(brevSomDokumentasjon('2026-10-01'), 'BH');
-    expect(sak.linje().siste_brev, 'kontrollsak: sendt samme dag som kravet').toEqual({
-      avsender: 'BH',
-      dato: '2026-10-01',
-    });
-    const eldre = new Sak();
-    krav(eldre);
-    eldre.registrer(brevSomDokumentasjon('2026-09-15'), 'BH');
-    expect(eldre.linje().forstaatt, 'forutsetning').toBe(true);
-    // Brevet ble registrert etter kravet, men sendt før det, så kravet er sakens siste brev.
-    expect(eldre.linje().siste_brev).toEqual({ avsender: 'TE', dato: '2026-10-01' });
-  });
-
-  it('et brev motparten la til, står med avsenderen parten oppga, ikke med parten som la det til (OV-U79, kravet 03.11 i #807, #2069)', () => {
-    const sak = new Sak();
-    krav(sak);
-    sak.registrer({ ...brevSomDokumentasjon('2026-10-01'), avsender: 'BH' }, 'TE');
-    expect(sak.linje().forstaatt, 'forutsetning').toBe(true);
-    expect(sak.linje().siste_brev).toEqual({ avsender: 'BH', dato: '2026-10-01' });
-    const kontroll = new Sak();
-    krav(kontroll);
-    kontroll.registrer(brevSomDokumentasjon('2026-10-01'), 'TE');
-    expect(kontroll.linje().siste_brev, 'kontrollsak: uten oppgitt avsender').toEqual({
-      avsender: 'TE',
-      dato: '2026-10-01',
-    });
-  });
-
-  it('en registrering som en retting sier ikke hører til saken, og rettingen selv, er ikke sakens siste brev (OV-U17, OV-U18)', () => {
-    const sak = new Sak();
-    krav(sak);
-    sak.registrer(brevSomDokumentasjon('2026-09-15'), 'BH');
-    const forste = sak.journal.at(-1)!;
-    sak.registrer({ ...brevSomDokumentasjon('2026-10-01'), retter: forste.event_id }, 'BH');
-    const registrert = sak.journal.at(-1)!;
-    expect(sak.linje().siste_brev, 'kontrollsak: registreringen er siste brev').toEqual({
-      avsender: 'BH',
-      dato: '2026-10-01',
-    });
-    sak.registrer({ retter: registrert.event_id, ikke_i_saken: true }, 'BH');
-    expect(sak.linje().forstaatt, 'forutsetning').toBe(true);
-    expect(sak.linje().siste_brev).toEqual({ avsender: 'TE', dato: '2026-10-01' });
-  });
-
-  it('en retting av en registrering er brevet med datoen rettingen oppgir, og registreringen den retter, er ikke med (OV-U17)', () => {
-    const sak = new Sak();
-    krav(sak);
-    sak.registrer(brevSomDokumentasjon('2026-09-15'), 'BH');
-    const registrert = sak.journal.at(-1)!;
-    expect(sak.linje().siste_brev, 'kontrollsak: kravet er sakens siste brev').toEqual({
-      avsender: 'TE',
-      dato: '2026-10-01',
-    });
-    sak.registrer({ ...brevSomDokumentasjon('2026-10-15'), retter: registrert.event_id }, 'BH');
-    expect(sak.linje().forstaatt, 'forutsetning').toBe(true);
-    expect(sak.linje().siste_brev).toEqual({ avsender: 'BH', dato: '2026-10-15' });
+    const { siste_brev } = sak.linje();
+    expect(siste_brev, 'forutsetning').not.toBeNull();
+    sak.leggTil(varselIDokument([randomUUID()]));
+    expect(sak.linje()).toMatchObject({ forstaatt: true, siste_brev });
   });
 
   it('en sak kjernen ikke forstår, har ikke noe siste brev, fordi det ukjente kan være et brev (MM-U2)', () => {
@@ -756,27 +676,6 @@ describe('linja i sakslisten (#1022)', () => {
       saksbetegnelse: 'ikke_forstaatt',
       vederlag: { krav: null, svar: null, enighet: null, venter_paa_svar: false },
     });
-  });
-
-  it('en sak kjernen ikke forstår, har brev utenfor appen når et brev er registrert (OV-U21, MM-U2)', () => {
-    const sak = new Sak();
-    krav(sak);
-    sak.registrer({
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      utsagn: [{ id: randomUUID(), art: 'varsel', hjemmel: '33.4' }],
-    });
-    expect(sak.linje().brev_utenfor_appen, 'kontrollsak: varselet i en forstått sak').toBe(false);
-    const siste = sak.journal.at(-1)!;
-    sak.journal.push({
-      ...siste,
-      event_id: randomUUID(),
-      versjon: siste.versjon + 1,
-      event_type: 'ukjent_hendelse',
-      data: {},
-    });
-    const l = sak.linje();
-    expect(l.forstaatt, 'forutsetning').toBe(false);
-    expect(l.brev_utenfor_appen).toBe(true);
   });
 
   it('varselet etter punkt 34.4 som står alene, gir har_varsel i vederlaget (VS-U48)', () => {

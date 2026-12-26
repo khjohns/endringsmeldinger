@@ -22,7 +22,8 @@ import {
 } from '../../kjerne/kommandoer/skriving.ts';
 import type { ForhaandsvistBrev } from '../../kjerne/kommandoer/kommando.ts';
 import type { Registrertfrist } from '../../kjerne/spor/frist/format.ts';
-import { KRAV_OM_ENDRINGSORDRE, type Godkjenning } from '../../kjerne/typer.ts';
+import { KRAV_OM_ENDRINGSORDRE, VARSELSPOR, type Godkjenning } from '../../kjerne/typer.ts';
+import { SOM_BREV } from '../../kjerne/tester/brevet.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kommandosum, lesNesteSakskode, opprettSak } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
@@ -671,6 +672,20 @@ export async function kall(
   const json = svar.headers.get('content-type')?.startsWith('application/json');
   return { status: svar.status, kropp: json ? ((await svar.json()) as Svar['kropp']) : {} };
 }
+
+/** Kommandoen som legger til et dokument der totalentreprenøren varsler etter `hjemmel`, sendt utenfor løsningen. */
+export const varselIDokument = (
+  dokumentasjon: string[],
+  hjemmel: keyof typeof VARSELSPOR = '33.4'
+) => ({
+  type: 'registrert_brev' as const,
+  innhold: [
+    { avsender: 'TE' as const, art: 'varsel' as const, spor: VARSELSPOR[hjemmel], hjemmel },
+  ],
+  sendt: '2026-10-01',
+  ...SOM_BREV,
+  dokumentasjon,
+});
 
 /** `POST …/vedlegg` med bytene som kropp. Uten `filnavn` sendes ikke `X-Filnavn`. */
 export async function lastOppVedlegg(

@@ -16,12 +16,24 @@ Med `--rapport` skrives eksempelprosjektet for rapporten (BF-53) i testbasen, og
 kjøres (`rapportside.ts`, #3101): begge parter leser de samme tallene, siden prøves på 1440, 800 og
 390 px i lys og mørk modus med axe og uten vannrett rulling, og Excel-fila lastes ned.
 
-Med `--godkjenning` legges hvert svar fra byggherren i forløpet fram for en godkjenner i byggherrens
-team, som er logget inn for seg (BF-56, #3533). Byggherren skriver svaret i skjemaet, legger det fram fra
-brevkontrollen og tar det første tilbake én gang (`framleggingside.ts`). Skriptet kan fylle ut et avslag på
-forholdet og et subsidiært beløp, og stopper ved et annet svar. Godkjenneren returnerer det første
-svaret, og leser og godkjenner så hvert av dem i nettleseren (`godkjenningside.ts`). Hver tilstand prøves med axe i lys og mørk
-modus og uten vannrett rulling på 1440 og 390 px. BF-04 har et avslag og et subsidiært beløp.
+Et svar fra byggherren går alltid gjennom en godkjenner i byggherrens team, som er logget inn for seg
+(GFK-U34, #3533). Skriptet sender svaret direkte først. Når serveren svarer 409 `SVARET_MAA_GODKJENNES`,
+legger byggherren det fram med kallet skjemaet bruker, og godkjenneren åpner det fra køen og sender det i
+nettleseren. Innlegget, forespørselen og endringsordren sendes direkte.
+
+Med `--godkjenning` vises hele forløpet i BF-56, på 1440 og 390 px, med axe i lys og mørk modus og uten
+vannrett rulling. Bruk `--forlop BF-04 --godkjenning`, som har et avslag og et subsidiært beløp:
+
+- Byggherren skriver hvert svar i skjemaet og legger det fram fra brevkontrollen (`framleggingside.ts`).
+  Skriptet kan fylle ut et avslag på forholdet og et subsidiært beløp, og stopper ved et annet svar.
+- Saksbehandleren og en kollega i et annet team på byggherrens side leser brevet uten å kunne godkjenne det
+  (GFK-U48).
+- Det første svaret tas tilbake og returneres én gang. Godkjenneren leser og sender hvert svar
+  (`godkjenningside.ts`).
+- Totalentreprenøren leser det første svaret med begge underskriverne, og har ikke svaret i saken før det
+  er godkjent.
+
+Testsaken `fullmakten-endret` viser et svar der fullmakten endres mens det venter (U-27).
 
 Skriptet trenger `KOE_SQLSERVER_TILKOBLING`, som oppstartshooken setter, og port 5173
 og 8090 ledige. Det tar 1–2 minutter, og rydder basen, innloggingen og prosessene
@@ -29,14 +41,15 @@ etterpå. Det skriver hvert kall med status og svar og stopper med exit 1 når e
 ikke er det forventede:
 
 1. Lager en migrert testbase og registrerer ett prosjekt med Catenda-kobling,
-   board og kontraktsteam for TE og BH, med `settInn` som `lagOppsett` i
+   board og kontraktsteam for TE og BH (to for BH), med `settInn` som `lagOppsett` i
    `server/tester/testbase.ts`. Det er det `server/registrering.ts` gjør i drift.
    Kontraktsfristene i `FRISTTABELLEN` i `kjerne/tester/kjoerer.ts` settes med
    `koe_drift.sett_kontraktsfrist`, i rekkefølgen som gir dem samme ID som i
    kjøringen i minnet, så et forløp med fristkrav (BF-45) kjører (#2299).
    Brukere, medlemskap og sesjoner lages ikke: innloggingen lager dem.
 2. Starter en falsk Catenda på 127.0.0.1 med en TE- og en BH-bruker, hver i sitt
-   team. Den svarer på OAuth (`/oauth2/authorize`, `/oauth2/token`), `/v2/user`,
+   team, en godkjenner i teamet til BH-brukeren og en kollega i et annet team hos BH.
+   Den svarer på OAuth (`/oauth2/authorize`, `/oauth2/token`), `/v2/user`,
    `/v2/projects`, medlemslisten, teammedlemmene og topicen jobbkjøreren lager, og
    på leveringen av brev: biblioteket (søk og opplasting), kommentarene og
    dokumentreferansene på topicen, med alt i minnet (#1221, #3128).
@@ -48,9 +61,9 @@ ikke er det forventede:
    prosjekttilgangen og kontraktsrollen avgjøres av serveren. De ekte `CATENDA_*`-variablene
    i skyøkta fjernes fra miljøet, så ingenting når Catenda.
    Så starter `vite dev` på 5173, som `AUTH_FRONTEND_URL` og proxyen forutsetter.
-4. Logger inn TE og BH i hver sin nettleserkontekst gjennom
+4. Logger inn TE, BH og godkjenneren i hver sin nettleserkontekst gjennom
    `/api/auth/catenda/login`. Den falske Catenda velger brukeren etter cookien
-   `bruker=te|bh` på sin egen adresse.
+   `bruker=te|bh|godkjenner|kollega` på sin egen adresse.
 5. Oppretter saken som TE med `POST /api/kjerne/saker` fra siden (201), prøver
    kallet uten CSRF-token (403) og som BH (400 `FEIL_PART` fra kjernen: registeret
    slipper begge sider gjennom, og kjernen avviser), og leser saken med `GET` som
@@ -60,6 +73,7 @@ ikke er det forventede:
    Kjøreren i `kjerne/tester/kjoerer.ts` lager kommandoen og den låste teksten mot journalen
    fra `GET`, og sender den med `brevtekst` og `expected_version` til
    `POST /api/kjerne/saker/{sak}/kommandoer` fra siden til parten som handler (201).
+   Et svar fra BH går gjennom godkjenneren.
    Serveren avviser en annen tekst (LV-U2). Kontrollene ved hvert kontrollpunkt leses av
    journalen serveren gir tilbake, så samme forløp er prøvd i minnet, mot testbasen og
    gjennom serveren. Et forløp kjøres her bare når `visninger` i forløpsfila har
@@ -74,7 +88,8 @@ ikke er det forventede:
    [`testsaker.ts`](testsaker.ts) på samme måte, med kjøreren og gjennom kommandoruta, uten
    kontrollpunkter (#2349). Saken får testsakens tittel, og skjermbildene åpner sporet i `spor`
    når `--spor` ikke er gitt. Har testsaken `iNettleseren`, drives siden videre etter
-   skjermbildene i punkt 7, for eksempel et svarskjema som ikke sendes. `testsaker.test.ts`
+   skjermbildene i punkt 7, for eksempel et svarskjema som ikke sendes. Et svar fra BH sendes med
+   `sendSvaret`, som legger det fram fra brevkontrollen og lar godkjenneren sende det. `testsaker.test.ts`
    kjører stegene i minnet, så en testsak kjernen avviser, feiler i testene.
 7. Tar skjermbildene `saksrute-te.png` og `saksrute-bh.png` av saksruta ved 1440 × 900, med
    `--spor` av siden for sporet (`?spor=vederlag`),
@@ -128,7 +143,7 @@ med et eget Playwright-skript. Send aldri rett i tabellene; unntaket er de tilba
    i `kommandoFor` i `kjerne/tester/klient.ts`. Kjernen avviser en kommando som ikke passer
    saken, og meldingen sier hvorfor.
 4. Det skjermbildet skal vise, drives i skjemaet: fyll ut, «Se brevet før sending»,
-   avkrysningen og «Send til byggherren» (eller BHs knapp for svaret). Ta bildet før og
+   avkrysningen og «Send til byggherren», eller framleggingen for BHs svar. Ta bildet før og
    etter sendingen. Vent på teksten i siden, ikke på en fast tid.
 
 **Testsak eller forløp.** Et forløp i `docs/domenetabell/brukerforlop/` er en brukerhistorie
@@ -146,4 +161,4 @@ Det skriptet ikke dekker:
   svar, så de prøver serverens tolkning, ikke Catendas. Kontraktstestene mot ekte
   Catenda står i [miljø-skillen](../miljo/SKILL.md).
 - Webhooken, og levering av brev og vedlegg til Catenda.
-- Leserollen, godkjennere og en bruker uten team.
+- Leserollen, en bruker uten team og en bruker i flere av byggherrens team.

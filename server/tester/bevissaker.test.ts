@@ -206,6 +206,9 @@ it('gjentaket i minnet får de samme brevene når dagen skifter mellom stegene (
   expect(normalisert(innholdet(await bane.journal()))).toEqual(normalisert(innholdet(journal)));
 });
 
+/** Et helt forløp går over HTTP, og hvert byggherresvar også gjennom godkjenningen (#3551). */
+const FORLOEPSGRENSE = { timeout: 60_000 };
+
 describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#933)', () => {
   let o: Oppsett;
   let server: KjorendeServer;
@@ -437,7 +440,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
     }
   );
 
-  it.each(forloepene.map((f) => [f.id, f] as const))('%s', async (_id, f) => {
+  it.each(forloepene.map((f) => [f.id, f] as const))('%s', FORLOEPSGRENSE, async (_id, f) => {
     const bane = await serverbane();
     await kjoer(f, bane, { valg: { klokke: veggklokke } });
 

@@ -65,6 +65,8 @@ const MODULER = new Set(
     'components/godkjenning/Godkjenningskort.svelte',
     'components/godkjenning/pakkene',
     'components/godkjenning/saksgodkjenning.svelte',
+    // Sammenligner brevet som ble lagt fram, med det kjernen lager nå (#3557). Serveren avgjør. Ingen regel.
+    'components/godkjenning/svaretnaa',
     // Ordene og typene rapporten deler med Excel-fila fra serveren (#3099, #3101). Ingen regel.
     'kontroll/rapport',
   ].map((m) => join(LIB, m))
