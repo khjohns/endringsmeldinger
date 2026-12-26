@@ -64,13 +64,12 @@ bortfallet		vederlaget	oppsettet må bruke et brev	OV-U150 punkt 1	varselet ette
 bortfallet		vederlaget	oppsettet må bruke et brev	OV-U150 punkt 1	hvert varsel etter punkt 33.4 har fortsatt sporet når to av dem er falt bort
 brevtekst		vederlaget	vedtaket har fjernet regelen	VS-U146 punkt 10, ikke bygget for fristen	vederlagskravet har posten med oppgjørsformen, bestemmelsen og det krevde beløpet, og fristkravet har datoen for varselet og brevet med det (OV-U5)
 brevtekst		resten	venter til etter fase 2	kravet om frist viser til et varsel i et dokument, og datoen rettes der (VS-U146 punkt 10 og 11, ikke bygget)	registrert korrespondanse omtales med parten, typen og datoen (LV-U42)
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-48C
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-49
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-50
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	en omstart gir samme journal, med samme ID-er og tidsstempler
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	journalen ved et kontrollpunkt er begynnelsen av hele journalen
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	dekningsoversikten og startjournalene stemmer med forløpsfilene
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	startjournalene har den faste regelversjonen, ikke kjernens (#2294)
+brukerforloep		vederlaget	venter til etter fase 2	steg som bygger på et varsel i et dokument, avvises (VS-U146 punkt 10, ikke bygget)	BF-48C
+brukerforloep		vederlaget	venter til etter fase 2	steg som bygger på et varsel i et dokument, avvises (VS-U146 punkt 10, ikke bygget)	BF-49
+brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	en omstart gir samme journal, med samme ID-er og tidsstempler
+brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	journalen ved et kontrollpunkt er begynnelsen av hele journalen
+brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	dekningsoversikten og startjournalene stemmer med forløpsfilene
+brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	startjournalene har den faste regelversjonen, ikke kjernens (#2294)
 byggedel1		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	et avslag lagret med sammenfall er ikke forstått; kontrollsak: slik kjernen skrev det
 byggedel1		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	en merking gjør saken ikke forstått, også i et registrert dokument (OV-U7, arbeidsvalget 16.10 på #587)
 byggedel1		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	kontrollsak: svaret har én virkning per standpunkt og er forstått
@@ -171,79 +170,11 @@ flerevarsler		vederlaget	venter til etter fase 2	et varsel eller krav i et dokum
 flerevarsler		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	varselet etter punkt 34.1.3 har ingen beskrivelse av arbeidet, sendt eller registrert
 flerevarsler		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	et brev fra løsningen har ikke varsler i både vederlaget og fristforlengelsen, men et registrert brev har begge (D-1, D-4)
 flerevarsler		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	et brev sendt utenfor løsningen med varselet etter punkt 32.2 og varsler i vederlaget og fristforlengelsen legges til én gang med alle varslene (svaret A 26.11 i #1823)
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-B1
-forloep		resten	vedtaket har fjernet regelen	VS-U167	F-MM-B1x
-forloep		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	F-MM-C3b
-forloep		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	F-MM-C3c
-forloep		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	F-MM-C3d
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-D
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-D-godtatt
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-E5
-forloep		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	F-MM-AC
-forloep		resten	vedtaket har fjernet regelen	VS-U146 punkt 19	F-MM-G10
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-EO1
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-EO3
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-D-itide
-forloep		resten	vedtaket har fjernet regelen	VS-U146 punkt 19	F-MM-G15
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 7	F-MM-G18
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 7	F-MM-G43
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 7	F-MM-G44
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 7	F-MM-G45
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 7	F-MM-G45-kontroll
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 7	F-MM-G45-regel
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 7	F-MM-G46
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U326n
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-R1
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-R1-kontroll
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-G20
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-G22
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-D-kravvarsel
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-S342
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U326f
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-IK6
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U326j
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U326k
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U326l
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U326m
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-VS-U15a
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-VS-07a
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-VS-07b
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-VS-U15c
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U20e
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U20f
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U20g
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U20h
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U20i
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U20j
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-U20k
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-OV-U4-registrert-svar
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-G37
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-G38
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-G41
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-G42x
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-OV-U18-feil-sak
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1 og VS-U146 punkt 11	F-MM-RETT1
+forloep		fristen	venter til etter fase 2	kravet viser til et varsel i et dokument (VS-U146 punkt 10, ikke bygget)	F-MM-D-kravvarsel
 forloep		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	F-MM-VS-U34-34.1.2
 forloep		vederlaget	venter til etter fase 2	kravet viser til et varsel i et dokument (VS-U146 punkt 10, ikke bygget)	F-MM-VS-U34-34.1.3
 forloep		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	F-MM-VS-U34-begge
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-VS-U96-samme-dokument
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-MM-OV-U118
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-MM-OV-U118-frist
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-MM-OV-U121
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-3175-K7
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-3222-1
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-3222-1-kontroll
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-3222-2
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-3222-3
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-3231-3
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-3231-4
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-3231-5
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-3231-6
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-3231-7
-forloep		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	F-3231-8
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-1600-1
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-1600-2
-forloep		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	F-1651-3
+forloep		vederlaget	venter til etter fase 2	kravet viser til et varsel i et dokument (VS-U146 punkt 10, ikke bygget)	F-MM-VS-U96-samme-dokument
 handlingsregister		fasens verktøy	annet	registrene, tas til slutt i fasen	hver handlingsnøkkel kjernen kan lage, har rad
 handlingsregister		fasens verktøy	annet	registrene, tas til slutt i fasen	hver type i handlingsnøklene har rad, også de kjernen ikke tilbyr
 handlingsregister		fasens verktøy	annet	registrene, tas til slutt i fasen	hver nøkkel i registeret har en type kjernen kjenner
@@ -354,9 +285,6 @@ lestmed		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på n
 lestmed		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	innsigelsene svaret ble lest med, i et svar på fristen eller forholdet, gjør saken uforstått (MM-U69, MM-U2)
 lukkingen		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	GR-U34 punkt 12: med forholdet godkjent subsidiært får enigheten om vederlag og frist ingen virkning
 oppgittpaaberopelse		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	et lagt til svar på kravet som sier at varselet kom i tide, gir opp innsigelsen (punkt 12)
-regelendring		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	lar brevet beholde virkningen og viser regelendringen bare som merknad
-regelendring		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	oppfordrer bare til en revisjon i TEs favør, og den revisjonen godtas (HF-U5, MM-U9)
-regelendring		resten	oppsettet må bruke et brev	VS-U167: virkningen av svaret avhenger ikke av varslingsplikten, så oppsettet må endre en annen regel	lister sakene som endres før utrulling, og bygger bufferen på nytt (E2-3)
 register		fasens verktøy	annet	registrene, tas til slutt i fasen	har de samme typene, sporene og artene som kjernen
 register		fasens verktøy	annet	registrene, tas til slutt i fasen	har feltene skjemaene har
 registrering		vederlaget	venter til etter fase 2	kravet, svaret eller godtakelsen er lagt til med virkning (OV-U150 punkt 1)	svaret på vederlagskravet regnes mot påberopelsen slik den var da svaret ble sendt (#342)

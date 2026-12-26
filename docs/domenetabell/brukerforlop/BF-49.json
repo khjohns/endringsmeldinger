@@ -72,6 +72,11 @@
       "dato": "2026-12-24",
       "forhold": "VS-U137, #3294",
       "hva": "BH tar stilling til om innsigelsen fra brev 4 gjelder kravposten, fordi brev 4 bare svarte på varselet."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "OV-U150 punkt 1, 2 og 7, #3552",
+      "hva": "Kontrollene er endret: Svarene, kravene og endringsordren i dokumenter blir ikke gjeldende, og begge parter kan legge til et dokument den andre har skrevet. Forløpet er fortsatt rødt, fordi steg 7, 9 og 18 bygger på et varsel i et dokument (VS-U146 punkt 10, #3562). Beskrivelsene, forståelsen og BF-49.md er ikke endret."
     }
   ],
   "steg": [
@@ -336,8 +341,7 @@
         {
           "rolle": "mal",
           "kilde": [
-            "OV-U123",
-            "OV-U84"
+            "OV-U150"
           ],
           "prov": {
             "handling": "registrert_brev",
@@ -352,8 +356,7 @@
             "ikke_fylt_ut": "svar"
           },
           "forventet": {
-            "avvist": true,
-            "regel": "FEIL_PART"
+            "avvist": false
           }
         }
       ],
@@ -467,11 +470,10 @@
         {
           "rolle": "mal",
           "kilde": [
-            "OV-U98",
-            "VS-U81"
+            "OV-U150"
           ],
           "forventet": {
-            "gjeldende_svar.vederlag": "S-v2",
+            "gjeldende_svar.vederlag": null,
             "registrert.D6": true
           }
         }
@@ -501,11 +503,10 @@
         {
           "rolle": "mal",
           "kilde": [
-            "OV-U103",
-            "OV-U118"
+            "OV-U150"
           ],
           "forventet": {
-            "gjeldende_svar.vederlag": "S-v2"
+            "gjeldende_svar.vederlag": null
           }
         }
       ],
@@ -529,7 +530,7 @@
         {
           "rolle": "mal",
           "kilde": [
-            "OV-U123"
+            "OV-U150"
           ],
           "forventet": {
             "registrert.R2": true,
@@ -555,11 +556,10 @@
         {
           "rolle": "mal",
           "kilde": [
-            "MM-U59",
-            "OV-U98"
+            "OV-U150"
           ],
           "forventet": {
-            "gjeldende_krav.vederlag": "K-v3"
+            "gjeldende_krav.vederlag": "K-v2"
           }
         }
       ],
@@ -581,12 +581,10 @@
         {
           "rolle": "mal",
           "kilde": [
-            "OV-U6",
-            "OV-U124"
+            "OV-U150"
           ],
           "forventet": {
-            "gjeldende_svar.forhold": "S-g2",
-            "registrert.S-g2": true,
+            "gjeldende_svar.forhold": "S-g1",
             "forstaatt": true
           }
         }
@@ -660,14 +658,10 @@
         {
           "rolle": "mal",
           "kilde": [
-            "OV-U102",
-            "OV-U119"
+            "OV-U150"
           ],
           "forventet": {
-            "gjeldende_krav.vederlag": "K-v3",
-            "krav_utenfor_rekken.vederlag": [
-              "K-v0"
-            ]
+            "gjeldende_krav.vederlag": "K-v2"
           }
         }
       ],
