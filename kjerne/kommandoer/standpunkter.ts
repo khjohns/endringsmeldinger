@@ -15,7 +15,7 @@ import {
   type VarseletIKravposten,
 } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
-import type { SakenPaaDagen } from '../utledning/rettingen.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import {
   fristvarseletIKravet,
   fristvarseletSvaretGjelder,
@@ -32,7 +32,7 @@ type Data = Record<string, unknown>;
 export type Sporsstandpunkter = (
   v: Svarvurdering,
   krav: Krav,
-  p: SakenPaaDagen,
+  p: Utledning,
   nyId: () => string
 ) => Data[];
 
@@ -57,10 +57,10 @@ export interface VarsleneIKravet {
  * Uten et slikt varsel er et svar med `bare_varselet` ikke et svar på et varsel.
  */
 export function svaretsVarsel(
-  p: SakenPaaDagen,
+  p: Utledning,
   { spor, gjelder, bare_varselet: bare }: { spor: Spor; gjelder: string; bare_varselet?: true }
 ): Svaretsvarsel | VarsleneIKravet | null {
-  const u = p.saken;
+  const u = p;
   switch (spor) {
     case 'forhold':
       return null;
@@ -83,11 +83,11 @@ export function svaretsVarsel(
 export function standpunkter(
   s: Svarutkast,
   maal: Krav | Svaretsvarsel | VarsleneIKravet,
-  p: SakenPaaDagen,
+  p: Utledning,
   nyId: () => string
 ): Data[] {
   if ('poster' in maal) {
-    const krav = p.saken.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
+    const krav = p.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
     return standpunkterBarePaaVarselet(s.vurderinger, maal.poster, krav, nyId);
   }
   if ('hjemmel' in maal)

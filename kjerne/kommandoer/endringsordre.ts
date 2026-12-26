@@ -37,7 +37,7 @@ import {
   tekstSomIkkeKanLagres,
 } from '../format/skjema.ts';
 import { sakensKode } from '../format/brevet.ts';
-import { KanIkkeUttrykkes, omtalen, rettedeSendedatoer } from '../frosset/brevdeler.ts';
+import { KanIkkeUttrykkes, omtalen } from '../frosset/brevdeler.ts';
 import { endringsordretekst, endringsordretittel, type OmfattetSak } from '../frosset/brevtekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import { enighetenOmDagene } from '../spor/frist/utledning.ts';
@@ -283,15 +283,14 @@ function hindrer(
     };
   if (!kanInngaaIEo(u)) throw new Error(`kanInngaaIEo avviser ${omtalt} uten en grunn over`);
   const dokumentene = lest.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
-  const rettet = rettedeSendedatoer(dokumentene);
   const brevet = dokumentene.find((d) => d.id === krav.dokument) as Dokument;
   // LV-U44, LV-U53: brevet viser til påberopelsen med merkingen og datoen (#3060).
-  const paaberopelsen = omtalen(brevet, rettet.get(brevet.id));
+  const paaberopelsen = omtalen(brevet);
   if (paaberopelsen === null)
     return {
       avvisning: avvis(
         'PAABEROPELSEN_KAN_IKKE_OMTALES',
-        `Brevet med påberopelsen i ${omtalt} har ingen merking eller brevtype endringsordren kan vise til det med. Det skjer når prosjektet ikke hadde en kontraktsforkortelse da brevet ble sendt.`
+        `Brevet med påberopelsen i ${omtalt} har ingen merking endringsordren kan vise til det med. Det skjer når prosjektet ikke hadde en kontraktsforkortelse da brevet ble sendt.`
       ),
     };
   // Saken omtalt inne i en setning, i avvisningene for postene.
@@ -308,7 +307,7 @@ function hindrer(
           (h.id === enighet.holder || h.dokument.svar.some((x) => x.id === enighet.holder))
       )?.dokument
     : undefined;
-  const enighetsomtale = enighetsbrev ? omtalen(enighetsbrev, rettet.get(enighetsbrev.id)) : null;
+  const enighetsomtale = enighetsbrev ? omtalen(enighetsbrev) : null;
   // En enighet brevet ikke kan vise til, kan ikke gjengis, og posten er da et tilbud.
   const enigheten =
     enighet && enighetsomtale ? { holder: enighet.holder, brevet: enighetsomtale } : null;
@@ -465,7 +464,9 @@ export function utstedelse(
     data,
   };
   if (sendes) {
-    const avvik = tekstavvik(k as Partial<ForhaandsvistBrev>, forhaandsvistBrev(brev));
+    const laget = forhaandsvistBrev(brev);
+    if (!laget) throw new Skrivefeil('Endringsordren har ingen brevtekst.');
+    const avvik = tekstavvik(k as Partial<ForhaandsvistBrev>, laget);
     if (avvik) return regelbrudd(avvik);
   }
   // Kjernen må forstå det den selv skriver (MM-U2).

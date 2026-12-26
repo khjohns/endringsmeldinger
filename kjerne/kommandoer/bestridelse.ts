@@ -55,7 +55,7 @@ import {
 } from '../utledning/oppgjoeret.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kjerne } from '../versjon.ts';
-import { erRegistrering, type Kommando, type Svarutkast } from './kommando.ts';
+import { type Kommando, type Svarutkast } from './kommando.ts';
 import { kraveneISaken, kravetsNoekkel } from './poster.ts';
 
 /** En annen sak kommandoen leser, med koden den har fått (LV-U47). */
@@ -160,11 +160,6 @@ export function bestridelsen(
     return avvis(
       'BESTRIDELSE_UTEN_ENDRINGSORDRE',
       'En KOE som bestrider utsagn i en endringsordre, har forholdet endringsordre (EO-U49 punkt 36).'
-    );
-  if (erRegistrering(k) && k.sendt !== undefined)
-    return avvis(
-      'BESTRIDELSE_LAGT_TIL',
-      'Bestridelsen sendes fra løsningen. En påberopelse sendt utenfor løsningen legges til uten bestridelsen.'
     );
   if (endringsordren?.sakId !== k.bestrider.endringsordre)
     return avvis('ENDRINGSORDREN_FINNES_IKKE', 'Endringsordren KOE-en bestrider, finnes ikke.');
@@ -407,10 +402,10 @@ function avslagetErGodtatt(mot: readonly BestridtUtsagn[], hva = 'Kravet'): Avvi
 
 /**
  * EO-U73 ledd 3: totalentreprenøren bekrefter et krav som er lavere enn posten eller dagene alt er
- * på. Et krav lagt til er alt sendt, og bekreftes ikke (OV-U143).
+ * på.
  */
 function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvisning | null {
-  if (k.bekrefter_lavere_krav || (erRegistrering(k) && k.sendt !== undefined)) return null;
+  if (k.bekrefter_lavere_krav) return null;
   const krav = { innhold: k.innhold };
   const bestridt = u.bestridelsen!.utsagn;
   const endringene =

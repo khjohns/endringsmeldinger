@@ -84,9 +84,12 @@ async function fraKjoeringen(forloep: string, k: Kjoering): Promise<FastForloep 
 /**
  * Kjøringen av hver bevis-sak og hvert brukerforløp, etter ID-en. Kjøringen gir `null` når
  * forløpet ikke hører til i settet. `paastand` får forventningene i forløpet, som
- * ellers kaster når de ikke holder.
+ * ellers kaster når de ikke holder. Uten `kontroller` utføres bare stegene.
  */
-export function kjoeringene(paastand?: Paastand): Map<string, () => Promise<FastForloep | null>> {
+export function kjoeringene(
+  paastand?: Paastand,
+  kontroller = true
+): Map<string, () => Promise<FastForloep | null>> {
   const ut = new Map<string, () => Promise<FastForloep | null>>();
   for (const f of MAALMODELL.forlop) {
     // En framtidig regelendring og en rad satt inn utenom kommandoene finnes bare i testene.
@@ -99,12 +102,14 @@ export function kjoeringene(paastand?: Paastand): Map<string, () => Promise<Fast
       });
       return fraKjoeringen(
         f.id,
-        await kjoer(f, minnebane({ nyId }), { valg: { nyId }, saker, paastand })
+        await kjoer(f, minnebane({ nyId }), { valg: { nyId }, saker, paastand, kontroller })
       );
     });
   }
   for (const b of kjoerbare())
-    ut.set(b.id, async () => fraKjoeringen(b.id, (await kjoerBrukerforloep(b, { paastand })).k));
+    ut.set(b.id, async () =>
+      fraKjoeringen(b.id, (await kjoerBrukerforloep(b, { paastand, kontroller })).k)
+    );
   return ut;
 }
 
@@ -208,7 +213,6 @@ export function lesningen(u: Utledning): Record<string, unknown> {
           ])
         )
       ),
-      uten_virkning: u.utenVirkning.map((x) => x.element),
       forhold_avklart: u.forholdAvklart,
       forhold_avvist: u.forholdAvvist,
       inngaar_i_endringsordre: u.inngaarIEndringsordre?.sak,

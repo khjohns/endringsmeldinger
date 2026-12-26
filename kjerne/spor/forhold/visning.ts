@@ -19,6 +19,9 @@ export const VISNING_I_FORHOLDET = {
     if (u.frafalt) ut.push('paalegg_frafalt');
     if (u.forholdAvvist) ut.push('avslaatt');
     if (virkning && !paaberopelsenErTrukket(u)) ut.push('enige');
+    // VS-U146 punkt 11: svaret som kan godtas, gjelder varslene slik de var da det ble sendt.
+    const svaret = u.spor.forhold.sisteSvar;
+    if (svaret) ut.push(...u.svar[svaret.id]!.varselendringer.map((x) => `${x}_etter_svaret`));
     return ut;
   },
   kravetErEtterspurt: () => false,

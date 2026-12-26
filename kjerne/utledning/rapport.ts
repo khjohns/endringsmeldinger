@@ -6,6 +6,7 @@
  * arkitekturtesten håndhever det.
  */
 
+import { datoenDetBleSendt } from './dagene.ts';
 import { registrertDato, sakstittelen } from '../format/leser.ts';
 import { beloep, NULL_OERE, tilTall } from '../regler/beloep.ts';
 import { KATEGORIER, type Hovedkategori } from '../regler/typer.ts';
@@ -18,8 +19,7 @@ import {
 } from '../spor/frist/visning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { vederlagetIRapporten, type VederlagetIRapporten } from '../spor/vederlag/visning.ts';
-import { type Oppgjoersform, type Part, type Spor } from '../typer.ts';
-import { datoenSomGjelder } from './dagene.ts';
+import { type Oppgjoersform, type Spor } from '../typer.ts';
 import {
   endringsordrebrevet,
   erstatter,
@@ -57,13 +57,10 @@ export type Rapportgruppe = (typeof RAPPORTGRUPPER)[number];
 
 /** Kravet eller påberopelsen byggherren ikke har svart på (S-4 A, U-9). */
 export interface UtenSvar {
-  /**
-   * Datoen kravet ble sendt. To datoer, med parten som oppga dem, når partene har oppgitt hver sin
-   * for samme korrespondanse (OV-U123 punkt 11). Den første gjelder. `null` når datoen ikke kan leses.
-   */
-  sendt: { dato: string | null; oppgitt_av: Part | null }[];
-  /** Kalenderdagene fra datoen som gjelder, til datoen rapporten er regnet for. */
-  dager: number | null;
+  /** Datoen kravet ble sendt. Den er serverens, så ingen part har oppgitt den. */
+  sendt: { dato: string; oppgitt_av: null }[];
+  /** Kalenderdagene fra den til datoen rapporten er regnet for. */
+  dager: number;
 }
 
 /** Differansen i kroner (`Differansen` i `telling.ts`). */
@@ -230,19 +227,8 @@ const dagerMellom = (fra: string, til: string): number =>
 function utenSvar(u: Utledning, spor: Spor, dato: string): UtenSvar | null {
   const krav = u.spor[spor].gjeldendeKrav;
   if (!krav || !venterPaaSvar(u, spor)) return null;
-  const gjelder = datoenSomGjelder(u, krav);
-  const oppgitt =
-    u.sammeKorrespondanse.find((s) => [s.dokument, ...s.ogsaa].includes(krav.dokument))?.datoer ??
-    [];
-  const andre = oppgitt.filter((d) => d.dokument !== krav.dokument && d.sendt !== gjelder);
-  const egen = oppgitt.find((d) => d.dokument === krav.dokument);
-  return {
-    sendt: [
-      { dato: gjelder, oppgitt_av: andre.length ? (egen?.oppgittAv ?? null) : null },
-      ...andre.map((d) => ({ dato: d.sendt, oppgitt_av: d.oppgittAv })),
-    ],
-    dager: gjelder === null ? null : dagerMellom(gjelder, dato),
-  };
+  const sendt = datoenDetBleSendt(u, krav);
+  return { sendt: [{ dato: sendt, oppgitt_av: null }], dager: dagerMellom(sendt, dato) };
 }
 
 const differanserad = (d: Differansen, navn: ReadonlyMap<string, Utsagnsnavn>): Differanserad => ({

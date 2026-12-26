@@ -2,13 +2,10 @@
  * Predikatene kommandoene, handlingene og visningen leser av utledningen.
  */
 
-import { erRegistrert } from '../format/leser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
-import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
   alleKravene,
-  harInnhold,
   kravetErTrukketForSeg,
   paaberopelsenErTrukket,
   varsleneI,
@@ -19,16 +16,11 @@ import type { Utledning } from './typer.ts';
 
 /**
  * Om enigheten i sporet har virkning (GR-U7, MM-U3 (opphevet av MM-U50)): `betinget` til vilkåret
- * er oppfylt, `virksom` når det er det, og `uten_virkning` når forholdet er
- * avvist ved enighet. `null` uten enighet om et krav som står.
+ * er oppfylt, og `virksom` når det er det. `null` uten enighet om et krav som står.
  */
-export function enighetensVirkning(
-  u: Utledning,
-  spor: Spor
-): 'betinget' | 'virksom' | 'uten_virkning' | null {
+export function enighetensVirkning(u: Utledning, spor: Spor): 'betinget' | 'virksom' | null {
   const e = u.spor[spor].enighet;
   if (!e) return null;
-  if (erKravspor(spor) && forholdetErAvvistVedEnighet(u)) return 'uten_virkning';
   return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
 }
 
@@ -67,23 +59,9 @@ export function paaberopelseFor(
   return u.spor.forhold.gjeldendeKrav;
 }
 
-/**
- * VS-U146 punkt 20: totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. Et
- * krav eller et varsel sendt en senere dag enn en aksept lagt til, holder saken åpen (OV-U144 punkt 4).
- */
+/** VS-U146 punkt 20: totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. */
 export const avsluttetAvTe = (u: Utledning): boolean =>
-  paaberopelsenErTrukket(u) || (u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])));
-
-/**
- * Svaret er registrert korrespondanse. Beslutningsgrunnlaget er da appens vurdering
- * etter reglene ved registreringen, ikke da brevet ble sendt (MM-U17, MM-U50).
- */
-export function vurdertVedRegistreringen(u: Utledning, svarId: string): boolean {
-  const dokument = u.svar[svarId].svar.dokument;
-  return erRegistrert(
-    u.opplysninger.filter((o) => o.opplysning.dokument === dokument).map((o) => o.opplysning)
-  );
-}
+  paaberopelsenErTrukket(u) || u.forholdAvvist;
 
 /** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
 export const harVarsel = (u: Utledning, spor: Spor): boolean => varsleneI(u.spor[spor]).length > 0;

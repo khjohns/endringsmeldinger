@@ -19,7 +19,6 @@ import type {
   Fristrad,
   Fristutregning,
   Hjemmel,
-  Innsigelseshjemmel,
   Krav,
   Postfrist,
   Standpunkt,
@@ -152,8 +151,7 @@ export const STANDPUNKT_I_FRISTEN: Record<
     'art',
     'oppfylt',
   ]),
-  // `gjelder` er kravet. Dagene byggherren måtte forstå, står for hver frist i kravet (D-5), uten
-  // tall når et svar lagt til ikke oppgir dem (VS-U88 punkt 11).
+  // `gjelder` er kravet. Dagene byggherren måtte forstå, står for hver frist i kravet (D-5).
   spesifisering: objekt(
     {
       ...artfelt('spesifisering'),
@@ -396,23 +394,16 @@ function kontrollerStandpunkteneIFristen(ut: Standpunkt[], utregning: Data, sti:
  * KA-U78, OV-U32: dagene innsigelsen i laget `lag` gir fristen `d`, med lagene i `virkninger`: 0
  * for preklusjon etter § 33.4 eller § 33.6.2 og for at fremdriften ikke ble hindret, dagene
  * byggherren måtte forstå for spesifiseringen, og de vurderte dagene i laget uten innsigelse. Et
- * lag uten standpunkt er innsigelsen etter § 33.4 eller § 33.6.2 svaret leses med (VS-U119), og gir
- * 0. `undefined` er laget for § 33.6.1 uten tall: svaret oppgir ikke dagene byggherren måtte forstå
- * (VS-U88 punkt 11), eller leses med innsigelsen i `lestMed`, som står i laget foran dagene.
+ * lag uten standpunkt gir 0. `undefined` er laget for § 33.6.1 uten tall: svaret oppgir ikke dagene
+ * byggherren måtte forstå (VS-U88 punkt 11).
  * Utregningen regner dagene i lagene med den (`regnUtFristen`), og lesingen kontrollerer dem.
  */
 export function dagerILaget(
   standpunkter: readonly Standpunkt[],
   virkninger: readonly Standpunktsvirkning[],
   d: Extract<Standpunkt, { art: 'dager' }>,
-  lag: number,
-  lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
+  lag: number
 ): number | undefined {
-  if (
-    lestMed.some((x) => x.hjemmel === '33.6.1') &&
-    lag + 1 === virkninger.find((v) => v.standpunkt === d.id)?.virkning
-  )
-    return undefined;
   const iLaget = new Set(virkninger.flatMap((v) => (v.virkning === lag ? [v.standpunkt] : [])));
   if (!iLaget.size) return 0;
   const s = standpunkter.find((x) => iLaget.has(x.id) && erInnsigelseIFristen(x));
@@ -429,8 +420,7 @@ function kontrollerUtregningenIFristen(
   ut: Standpunkt[],
   utregning: Data,
   virkninger: Standpunktsvirkning[],
-  sti: string,
-  lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
+  sti: string
 ): void {
   if (svaretGjelderFristvarselet({ standpunkter: ut })) return;
   const feil = (hva: string) => new Uforstaatt(`${sti}.utregning.frister: ${hva}`);
@@ -441,7 +431,7 @@ function kontrollerUtregningenIFristen(
     if (virkninger.find((v) => v.standpunkt === d.id)?.virkning === 'upaavirket')
       throw feil(`rad ${i + 1} har dagene upåvirket, men hver påberopelse i fristen rammer dem`);
     r.lag.forEach((l, n) => {
-      if (l.dager !== dagerILaget(ut, virkninger, d, n + 1, lestMed))
+      if (l.dager !== dagerILaget(ut, virkninger, d, n + 1))
         throw feil(`rad ${i + 1} har ikke dagene standpunktet i lag ${n + 1} gir fristen`);
     });
     // Arbeidsvalget 15.11 i #1905 punkt 1.

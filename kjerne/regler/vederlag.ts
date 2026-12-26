@@ -63,11 +63,6 @@ export interface Produktivitetssvar extends Postbeloep {
   saerskilt: 'produktivitet';
   varslet_i_tide?: boolean | null;
   begrenset_beloep?: Tall | null;
-  /**
-   * Et svar lagt til som ikke sier noe om varselet etter § 34.1.3, leses med påberopelsen fra et
-   * svar før. Begrensningen står da uten beløp (VS-U120).
-   */
-  paaberopt_foer?: boolean;
   aksepterer?: boolean | null;
   /** Som for en kravpost, uten varselet etter § 34.3.3 og justeringen, som ikke er bygget (#1294). */
   beregningsregel?: { varselForSent: false; justering: null };
@@ -90,8 +85,6 @@ export interface Vederlagssvar {
   hovedkategori: string | null;
   varslet_i_tide?: boolean | null;
   poster: Postsvar[];
-  /** Varslene for hele kravet et svar lagt til kan la være å si noe om (`paakrevd`, VS-U119). */
-  kan_tie_om?: readonly ('34.1.2' | '34.1.3')[];
 }
 
 /** Feltene i en feil: `<post>.<felt>`, der posten er `gjelder` eller `saerskilt`. */
@@ -147,9 +140,9 @@ const erProduktivitet = (p: Postsvar): p is Produktivitetssvar =>
 const produktivitetsposten = (svar: Vederlagssvar): Produktivitetssvar | undefined =>
   svar.poster.find(erProduktivitet);
 
-/** Begrensningen etter § 34.1.3 er påberopt i svaret, eller i et svar før (VS-U120). */
+/** Begrensningen etter § 34.1.3 er påberopt i svaret. */
 const begrensningPaaberopt = (p: Produktivitetssvar | undefined): boolean =>
-  p?.varslet_i_tide === false || (!!p?.paaberopt_foer && mangler(p.varslet_i_tide));
+  p?.varslet_i_tide === false;
 
 export function beregnPreklusjon(svar: Vederlagssvar, regler: Varslingsplikt): Preklusjon {
   return {
@@ -253,24 +246,12 @@ export function stilteSpoersmaal(svar: Vederlagssvar, regler: Varslingsplikt): S
   return ut;
 }
 
-/**
- * Spørsmålet regelen stiller, må besvares, unntatt varselet for hele kravet svaret kan la være å
- * si noe om (`kan_tie_om`, VS-U119).
- */
-export const paakrevd = (
-  svar: Vederlagssvar,
-  x: Pick<StiltIVederlaget, 'felt' | 'post'>
-): boolean =>
-  !(
-    x.felt === 'varslet_i_tide' && svar.kan_tie_om?.includes(x.post === null ? '34.1.2' : '34.1.3')
-  );
-
 /** Spørsmålene regelen stiller i svaret som er påkrevd og ubesvart (`stilteSpoersmaal`). */
 export function ubesvarteSpoersmaal(
   svar: Vederlagssvar,
   regler: Varslingsplikt
 ): UbesvartIVederlaget[] {
-  return stilteSpoersmaal(svar, regler).filter((x) => !x.besvart && paakrevd(svar, x));
+  return stilteSpoersmaal(svar, regler).filter((x) => !x.besvart);
 }
 
 /** Standpunktene for en kravpost etter en beregningsregel som kan åpne et lag (KA-U64, KA-U68). */
@@ -775,8 +756,7 @@ export function kontrollerHovedvarseletISvaret(
  * VS-U80, VS-U77 punkt 9 første setning: et svar fra løsningen viser til byggherrens innsigelse
  * mot varselet for kravposten fra et tidligere svar og gjentar den, eller gir den opp
  * uttrykkelig. `innsigelsenStaar` er at byggherrens siste standpunkt til varselet før svaret
- * gjorde den gjeldende. Et svar lagt til kan være taust og leses da med innsigelsen (VS-U81), så
- * kontrollen gjelder bare et svar fra løsningen. Feilen står på `<navn>.<felt>`.
+ * gjorde den gjeldende. Feilen står på `<navn>.<felt>`.
  */
 export function kontrollerInnsigelsenSomStaar(
   navn: string,

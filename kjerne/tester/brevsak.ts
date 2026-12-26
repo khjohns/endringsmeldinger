@@ -13,7 +13,6 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { erRegistrert } from '../format/leser.ts';
 import {
   type Kontekst,
   Skrivefeil,
@@ -25,14 +24,13 @@ import {
   utledJournal,
   vurder,
 } from '../kommandoer/skriving.ts';
-import { P1, medKravpostIder, mellomlager } from './klient.ts';
+import { P1, medKravpostIder, mellomlager, varsleneSomFoer } from './klient.ts';
 import type {
   Blankettramme,
   Avsnitt,
   Brevhode,
   Journalrad,
   Krav,
-  Opplysning,
   Part,
   Sakskode,
 } from '../typer.ts';
@@ -141,6 +139,11 @@ export function sak(
         ...(svar ? { svar: Array.isArray(svar) ? svar.map(medId) : medId(svar) } : {}),
       });
     }
+    // `varsler: undefined` prøver en kommando uten valget.
+    if ('varsler' in kommando && kommando.varsler === undefined)
+      return utenFelt(kommando, 'varsler');
+    if (kommando.type === 'krav' && kommando.spor === 'forhold' && !('varsler' in kommando))
+      return structuredClone({ ...kommando, ...varsleneSomFoer(utledJournal(journal, KJERNE)) });
     if (kommando.type !== 'krav' || kommando.spor !== 'vederlag' || !innhold?.kravposter)
       return structuredClone(kommando);
     const forrige = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav;
@@ -216,10 +219,7 @@ export function sak(
       format: 1,
       // Et brev fra løsningen, skrevet her uten teksten, har nummeret og merkingen skrivingen
       // gir (LV-U44, LV-U53).
-      data:
-        erRegistrert((data.opplysninger as Opplysning[] | undefined) ?? []) || 'brevnummer' in data
-          ? data
-          : medNummer(data),
+      data: 'brevnummer' in data ? data : medNummer(data),
     };
     frysBrev(r, journal, KJERNE);
     journal.push(r);

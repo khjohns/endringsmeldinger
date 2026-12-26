@@ -1,126 +1,78 @@
 /**
- * Det første varselet etter hver hjemmel, og kravene som regnes som varsel (VS-U86, VS-U98,
- * OV-U102).
+ * Det første varselet etter hver hjemmel, og kravene som regnes som varsel (VS-U86, VS-U98).
  */
 
 import { dokumenterI } from '../format/leser.ts';
 import { harProduktivitetspost } from '../spor/vederlag/format.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
-import {
-  type Dokument,
-  erKravpostvarselhjemmel,
-  type Krav,
-  type Varselhjemmel,
-  VARSELSPOR,
-} from '../typer.ts';
-import { sakenNaa, type SakenPaaDagen } from './rettingen.ts';
-import { datoenPaaDagen } from './dagene.ts';
+import { type Dokument, type Krav, VARSELSPOR } from '../typer.ts';
+import { datoenDetBleSendt } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning, Utsagn } from './typer.ts';
 
-/**
- * OV-U102 og VS-U98: de registrerte varslene som et krav utenfor rekken sammenliknes med
- * for å finne det første varselet.
- */
-export function egneVarsler(u: Utledning, k: Krav): LestVarsel[] {
-  const s = u.spor[k.spor];
-  return [...Object.values(s.varsler), ...s.kravpostvarsler].filter(
-    (v): v is LestVarsel => v !== undefined && sammenliknesMedVarselet(v.hjemmel, k, u)
-  );
-}
-
-export const sammenliknesMedVarselet = (hjemmel: Varselhjemmel, k: Krav, u: Utledning): boolean =>
-  (!erKravpostvarselhjemmel(hjemmel) && varslerEtter(hjemmel, k)) ||
-  (k.spor === 'vederlag' &&
-    varslerOgsaaEtter3412(hjemmel) &&
-    !varselEtter3412KrevesIkke(sakenNaa(u)));
-
 /** Etter § 34.1.3 varsler bare et krav som krever posten etter annet ledd (OV-U24). */
-const varslerEtter = (hjemmel: Varselhjemmel, k: Krav): boolean =>
+const varslerEtter = (hjemmel: Enkeltvarselhjemmel, k: Krav): boolean =>
   hjemmel !== '34.1.3' || harProduktivitetspost(k);
 
 /**
- * OV-U5, OV-U24, OV-U102: kravene som kan være det første varselet løsningen kjenner etter
- * hjemmelen: den første kravversjonen som varsler, og hvert krav utenfor rekken som står før
- * svaret (`foer`). Etter § 34.1.3 varsler bare et krav som krever posten etter annet ledd.
+ * OV-U5, OV-U24: den første kravversjonen som varsler etter hjemmelen, av dem som står før svaret
+ * (`foer`).
  */
-export function kravSomVarsler(
+export const kravSomVarsler = (
   hjemmel: Enkeltvarselhjemmel,
-  s: Pick<Sporutledning, 'krav' | 'kravUtenforRekken'>,
+  s: Pick<Sporutledning, 'krav'>,
   foer: (krav: string) => boolean
-): readonly Krav[] {
-  const varsler = (k: Krav) => varslerEtter(hjemmel, k);
-  const [foerste] = s.krav.filter((k) => varsler(k) && foer(k.id));
-  return [
-    ...(foerste ? [foerste] : []),
-    ...s.kravUtenforRekken.filter((k) => varsler(k) && foer(k.id)),
-  ];
-}
+): Krav | undefined => s.krav.find((k) => varslerEtter(hjemmel, k) && foer(k.id));
 
-/**
- * OV-U102 og VS-U98: det som ble sendt først. Med samme dato, eller uten dato, gjelder det
- * første i lista.
- */
-function foerstSendt<K>(elementer: readonly K[], sendt: (k: K) => string | null): K | undefined {
+/** VS-U98: det som ble sendt først. Med samme dato gjelder det første i lista. */
+function foerstSendt<K>(elementer: readonly K[], sendt: (k: K) => string): K | undefined {
   let foerst: K | undefined;
-  for (const k of elementer) {
-    const dato = sendt(k);
-    const tidligste = foerst === undefined ? null : sendt(foerst);
-    if (foerst === undefined || (dato !== null && tidligste !== null && dato < tidligste))
-      foerst = k;
-  }
+  for (const k of elementer) if (foerst === undefined || sendt(k) < sendt(foerst)) foerst = k;
   return foerst;
 }
 
 /**
  * VS-U20, HF-U1, VS-U86 punkt 6–10: varselet en påberopelse etter § 32.2, § 33.4, § 34.1.2 eller
- * § 34.1.3 gjelder: det som ble sendt først av varselet som var registrert da svaret ble sendt, og
- * det første kravet som varsler (`kravSomVarsler`). Med samme dato, eller uten en dato for kravet,
- * gjelder det egne varselet.
+ * § 34.1.3 gjelder: det som ble sendt først av varselet som sto i saken da svaret ble sendt, og
+ * det første kravet som varsler (`kravSomVarsler`). Med samme dato gjelder det egne varselet.
  * VS-U98: etter § 34.1.2 kommer et uttrykkelig varsel først i lista, så de øvrige i journalrekkefølge.
  * `foerSvaret` sier om et varsel står før svaret, og `sendt` datoen et varsel eller krav ble
  * sendt. Skriveren og valideringen leser det herfra (#496).
  */
 export function varseletFoerSvaret(
   varsler: readonly Pick<LestVarsel, 'id' | 'dokument'>[],
-  krav: readonly Pick<Krav, 'id' | 'dokument'>[],
+  krav: Pick<Krav, 'id' | 'dokument'> | undefined,
   foerSvaret: (varsel: string) => boolean,
-  sendt: (v: Pick<Krav, 'id' | 'dokument'>) => string | null
+  sendt: (v: Pick<Krav, 'id' | 'dokument'>) => string
 ): string | undefined {
   const eget = foerstSendt(
     varsler.filter((v) => foerSvaret(v.id)),
     sendt
   );
-  const kravet = foerstSendt(krav, sendt);
-  if (!eget || !kravet) return eget?.id ?? kravet?.id;
-  const [varselet, kravetSendt] = [sendt(eget), sendt(kravet)];
-  if (kravetSendt === null) return eget.id;
-  return varselet === null || kravetSendt < varselet ? kravet.id : eget.id;
+  if (!eget || !krav) return eget?.id ?? krav?.id;
+  return sendt(krav) < sendt(eget) ? krav.id : eget.id;
 }
 
-/**
- * Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). For et svar lagt til
- * er dagen datoen byggherren har oppgitt.
- */
-export function varseletForNyttSvar(p: SakenPaaDagen, hjemmel: Enkeltvarselhjemmel): string {
-  const varsel = varseletFoerBrevet(p, hjemmel);
+/** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). */
+export function varseletForNyttSvar(u: Utledning, hjemmel: Enkeltvarselhjemmel): string {
+  const varsel = varseletFoerBrevet(u, hjemmel);
   if (varsel === undefined)
     throw new Error(`Et svar kan ikke påberope § ${hjemmel} uten varsel eller krav som varsler.`);
   return varsel;
 }
 
 /**
- * VS-U98: de registrerte varslene etter § 34.1.3, § 34.3.3 første ledd og § 34.4 som også regnes
+ * VS-U98: varslene i egne brev etter § 34.1.3, § 34.3.3 første ledd og § 34.4 som også regnes
  * som varsel etter § 34.1.2, i rekkefølgen i journalen. Ingen når saken gjelder en endring der
  * § 34.1.2 ikke krever varsel. Utledningen og datokontrollene i kommandoene leser dem herfra
  * (VS-U117).
  */
-export function varsleneOgsaaEtter3412(p: SakenPaaDagen): Utsagn<'varsel'>[] {
-  if (varselEtter3412KrevesIkke(p)) return [];
-  const s = p.saken.spor.vederlag;
+export function varsleneOgsaaEtter3412(u: Utledning): Utsagn<'varsel'>[] {
+  if (varselEtter3412KrevesIkke(u)) return [];
+  const s = u.spor.vederlag;
   const andre = new Set([s.varsler['34.1.3']?.id, ...s.kravpostvarsler.map((v) => v.id)]);
   const ut: Utsagn<'varsel'>[] = [];
-  for (const d of dokumenterI(p.saken.journal))
+  for (const d of dokumenterI(u.journal))
     for (const v of d.utsagn)
       if (v.art === 'varsel' && andre.has(v.id) && varslerOgsaaEtter3412(v.hjemmel)) ut.push(v);
   return ut;
@@ -130,21 +82,16 @@ export function varsleneOgsaaEtter3412(p: SakenPaaDagen): Utsagn<'varsel'>[] {
  * Varselet etter hjemmelen saken har før et nytt brev, slik `varseletForNyttSvar` leser det, eller
  * `undefined` når saken ikke har noe. Brevteksten for vederlagskravet viser til det (#1824).
  */
-export function varseletFoerBrevet(
-  p: SakenPaaDagen,
-  hjemmel: Enkeltvarselhjemmel
-): string | undefined {
-  const u = p.saken;
+export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): string | undefined {
   const s = u.spor[VARSELSPOR[hjemmel]];
-  const registrert = s.varsler[hjemmel];
-  const varslene = registrert ? [registrert] : [];
-  if (hjemmel === '34.1.2') varslene.push(...varsleneOgsaaEtter3412(p));
-  const krav = kravSomVarsler(hjemmel, s, () => true);
+  const egetBrev = s.varsler[hjemmel];
+  const varslene = egetBrev ? [egetBrev] : [];
+  if (hjemmel === '34.1.2') varslene.push(...varsleneOgsaaEtter3412(u));
   return varseletFoerSvaret(
     varslene,
-    krav,
+    kravSomVarsler(hjemmel, s, () => true),
     () => true,
-    (v) => datoenPaaDagen(p, v)
+    (v) => datoenDetBleSendt(u, v)
   );
 }
 
@@ -155,11 +102,11 @@ export function varseletFoerBrevet(
  * (`varseletFoerSvaret`).
  */
 export function varselIBrevetOgsaaEtter3412(
-  p: SakenPaaDagen,
+  u: Utledning,
   utsagn: Dokument['utsagn']
 ): string | undefined {
   const varslene = utsagn.filter((x): x is Utsagn<'varsel'> => x.art === 'varsel');
-  if (varslene.some((v) => v.hjemmel === '34.1.2') || varseletFoerBrevet(p, '34.1.2'))
+  if (varslene.some((v) => v.hjemmel === '34.1.2') || varseletFoerBrevet(u, '34.1.2'))
     return undefined;
   return varslene.find((v) => varslerOgsaaEtter3412(v.hjemmel))?.id;
 }

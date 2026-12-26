@@ -33,7 +33,9 @@ import type {
   OppgittDatofelt,
   Standpunkt,
   Standpunktsart,
+  VarselIPaaberopelsen,
 } from '../../typer.ts';
+import { MENER_OM_VARSELET } from '../../typer.ts';
 
 /** Standpunktene i svaret på påberopelsen, etter `TILLATTE_STANDPUNKTER`. */
 export const TILLATTE_STANDPUNKTER_I_FORHOLDET: { art: Standpunktsart; paakrevd: boolean }[] = [
@@ -42,18 +44,16 @@ export const TILLATTE_STANDPUNKTER_I_FORHOLDET: { art: Standpunktsart; paakrevd:
 ];
 
 /**
- * VS-U26: datoen varslingsplikten løper fra, som TE oppgir i påberopelsen,
- * etter hovedkategorien. Der § 32.2 gjelder, er det datoen pålegget ble mottatt;
- * i svikt og andre forhold (§ 33.1 b–c) datoen TE ble klar over forholdet.
- * Underkategorien endringsordre har ingen.
+ * Datoene påberopelsen kan ha i hver hovedkategori (VS-U146 punkt 17 og V1, VS-U26). Den har én av
+ * dem. Den første er den vanlige i kategorien. Underkategorien endringsordre har ingen.
  */
 export const OPPGITT_DATO = {
-  endring: 'paalegg_mottatt',
-  svikt: 'klar_over_forholdet',
-  andre_forhold: 'klar_over_forholdet',
-} as const satisfies Partial<Record<Hovedkategori, OppgittDatofelt>>;
+  endring: ['paalegg_mottatt', 'klar_over_forholdet'],
+  svikt: ['klar_over_forholdet'],
+  andre_forhold: ['klar_over_forholdet'],
+} as const satisfies Partial<Record<Hovedkategori, readonly OppgittDatofelt[]>>;
 
-export type OppgittDato = (typeof OPPGITT_DATO)[keyof typeof OPPGITT_DATO];
+export type OppgittDato = OppgittDatofelt;
 
 /**
  * Det datoen gjelder, med partene skrevet fullt ut, i meldingene, skjemaet og brevet (VS-U26,
@@ -64,14 +64,37 @@ export const DATOEN_GJELDER: Record<OppgittDato, string> = {
   klar_over_forholdet: 'totalentreprenøren ble klar over forholdet',
 };
 
-const OPPGITTE_DATOER = [...new Set(Object.values(OPPGITT_DATO))] as OppgittDato[];
+const OPPGITTE_DATOER = [...new Set(Object.values(OPPGITT_DATO).flat())];
 
-/** Feltet for datoen TE oppgir i kategorien, eller `null` når kategorien ikke har en (VS-U26). */
-export function oppgittDato(hovedkategori: unknown, underkategori: unknown): OppgittDato | null {
-  if (underkategori === 'endringsordre' || typeof hovedkategori !== 'string') return null;
+/** Feltene påberopelsen kan ha datoen i, og ingen når kategorien ikke har en dato. */
+export function datofeltene(
+  hovedkategori: unknown,
+  underkategori: unknown
+): readonly OppgittDato[] {
+  if (underkategori === 'endringsordre' || typeof hovedkategori !== 'string') return [];
   return Object.hasOwn(OPPGITT_DATO, hovedkategori)
     ? OPPGITT_DATO[hovedkategori as keyof typeof OPPGITT_DATO]
-    : null;
+    : [];
+}
+
+/** Det vanlige feltet for datoen i kategorien, som skjemaet begynner med, eller `null`. */
+export const oppgittDato = (hovedkategori: unknown, underkategori: unknown): OppgittDato | null =>
+  datofeltene(hovedkategori, underkategori)[0] ?? null;
+
+/** Datoen påberopelsen oppgir, med feltet den står i, eller `null` uten en dato. */
+export function datoenIPaaberopelsen({
+  hovedkategori,
+  underkategori,
+  datoer,
+}: Pick<Forholdsinnhold, 'hovedkategori' | 'underkategori' | 'datoer'>): {
+  felt: OppgittDato;
+  dato: string;
+} | null {
+  for (const felt of datofeltene(hovedkategori, underkategori)) {
+    const dato = datoer[felt];
+    if (dato !== null) return { felt, dato };
+  }
+  return null;
 }
 
 // Ingen verdi passer, så feltet finnes ikke i kategorien.
@@ -81,16 +104,14 @@ const ikkeI = (felt: readonly string[]): Skjema =>
 /**
  * Hovedkategorien og underkategorien er et par fra `KATEGORIER` (#335, HF-U1).
  * Underkategorien endringsordre har endringsordrens dato eller nummer, som TE
- * oppgir (GR-U16); de andre har det ikke. Datoen etter VS-U26 finnes bare i
- * kategorien den hører til. Den er valgfri i formatet, fordi et registrert brev
- * ikke oppgir den; kommandoen krever den.
+ * oppgir (GR-U16); de andre har det ikke. Påberopelsen har høyst én dato, i et av feltene
+ * kategorien har (`datofeltene`). Den er valgfri i formatet, og kommandoen krever den.
  */
 const KATEGORIPAR: Skjema[] = HOVEDKATEGORIER.flatMap((h) => {
   const under: readonly string[] = KATEGORIER[h];
   const andre = under.filter((u) => u !== 'endringsordre');
-  const dato = oppgittDato(h, andre[0]);
   const par: Skjema[] = [];
-  if (andre.length)
+  for (const dato of datofeltene(h, andre[0]))
     par.push({
       properties: {
         hovedkategori: { const: h },
@@ -133,23 +154,51 @@ export const STANDPUNKT_I_FORHOLDET: Record<'forhold', Skjema> = {
 };
 
 /**
- * Varslene påberopelsen bygger på (VS-U146). Varselet er et brev i saken, også brevet det selv står
- * i. Et varsel i et dokument eller i en annen sak kommer i et senere steg (#3498).
+ * Varslene påberopelsen bygger på (VS-U146 punkt 9 og 10): brevet selv, et tidligere brev eller et
+ * dokument. Et varsel i en annen sak kommer i et senere steg (#3498).
  */
-export const VARSLER_I_PAABEROPELSEN: Record<string, Skjema> = {
-  varsler: {
-    type: 'array',
-    minItems: 1,
-    items: objekt(
-      {
-        id: ID,
-        hjemmel: { const: '32.2' },
-        henvisning: objekt({ hendelse: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
-      },
-      ['id', 'hjemmel', 'henvisning']
-    ),
-  },
+const VARSLENE: Skjema = {
+  type: 'array',
+  minItems: 1,
+  items: objekt(
+    {
+      id: ID,
+      hjemmel: { const: '32.2' },
+      henvisning: objekt(
+        { hendelse: ID, dokument: ID, element: ID, dato: KALENDERDAG },
+        ['dato'],
+        [
+          { required: ['hendelse'], properties: { dokument: { enum: [] } } },
+          { required: ['dokument'], properties: { hendelse: { enum: [] } } },
+        ]
+      ),
+    },
+    ['id', 'hjemmel', 'henvisning']
+  ),
 };
+
+export const VARSLER_I_PAABEROPELSEN: Record<string, Skjema> = { varsler: VARSLENE };
+
+/** Det korte brevet som bytter varselet eller retter datoen på det (VS-U146 punkt 11). */
+export const VARSELENDRINGENE: Record<'bytte_av_varsel' | 'retting_av_varseldato', Skjema> = {
+  bytte_av_varsel: objekt(
+    {
+      ...artfelt('bytte_av_varsel'),
+      poster: { type: 'array', minItems: 1, items: ID },
+      fra: ID,
+      til: VARSLENE,
+    },
+    ['id', 'art', 'poster', 'fra', 'til']
+  ),
+  retting_av_varseldato: objekt(
+    { ...artfelt('retting_av_varseldato'), varsel: ID, fra: KALENDERDAG, til: KALENDERDAG },
+    ['id', 'art', 'varsel', 'fra', 'til']
+  ),
+};
+
+/** Brevet eller dokumentet varselet står i. */
+export const stedet = ({ henvisning: h }: VarselIPaaberopelsen): string =>
+  'dokument' in h ? h.dokument : h.hendelse;
 
 /**
  * Svaret på forholdet i det nye formatet (#3524). Uten `innsigelser` har byggherren ingen
@@ -169,7 +218,7 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
       items: objekt(
         {
           hjemmel: { const: '32.2' },
-          mener: { enum: ['for_sent', 'mangler', 'for_sent_og_mangler'] },
+          mener: { enum: [...MENER_OM_VARSELET] },
         },
         ['hjemmel', 'mener']
       ),
@@ -185,6 +234,7 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
   const om = (art: Standpunktsart) => standpunkter.find((s) => s.art === art);
   const { regelversjon, varslingsplikt } = svar.beslutningsgrunnlag as Beslutningsgrunnlag;
   const resultat = om('forhold')!.resultat;
+  const varselet = om('rettidighet');
   return {
     id: svar.id,
     spor: 'forhold',
@@ -192,18 +242,15 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
     ...(svar.erstatter === undefined ? {} : { erstatter: svar.erstatter }),
     regelversjon,
     ...(varslingsplikt ? { varslingsplikt: true } : {}),
-    ...(om('rettidighet')?.i_tide === false
-      ? { innsigelser: [{ hjemmel: '32.2', mener: 'for_sent' }] }
+    ...(varselet?.i_tide === false
+      ? { innsigelser: [{ hjemmel: '32.2', mener: varselet.mener }] }
       : {}),
     godkjenner: { resultat: resultat === 'paalegg_frafalt' ? 'frafalt' : resultat },
   };
 }
 
 /** ID-en til standpunktet i svaret på forholdet, som et senere brev viser til (#3168). */
-const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
-
-/** ID-en til svaret standpunktet står i, av ID-en `standpunktId` gir. */
-export const svaretMedStandpunktet = (standpunkt: string): string => standpunkt.split('/')[0]!;
+export const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
 
 /**
  * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Varselet rettidigheten
@@ -217,17 +264,9 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
     throw new Uforstaatt(
       `${sti}: byggherren har én innsigelse etter punkt 32.2 for alle varslene (VS-U146)`
     );
-  if (innsigelsen && svar.varslingsplikt !== true)
-    throw new Uforstaatt(
-      `${sti}: innsigelsen etter punkt 32.2 når forholdet ikke er en endring, er ikke bygget (#3529)`
-    );
-  if (innsigelsen && resultat === 'frafalt')
-    throw new Uforstaatt(
-      `${sti}: frafallet av pålegget sammen med innsigelsen etter punkt 32.2 er ikke bygget (#3529)`
-    );
   const id = svar.id as string;
   return [
-    ...(svar.varslingsplikt === true
+    ...(svar.varslingsplikt === true || innsigelsen
       ? [
           {
             id: standpunktId(id, 'rettidighet'),
@@ -318,4 +357,61 @@ export function innsigelsenIForholdet(s: Standpunkt): ForutsetningIForholdet | n
   return s.art === 'rettidighet' && s.hjemmel === '32.2' && !s.iTide
     ? { innsigelse: s.hjemmel, gjelder: s.gjelder }
     : null;
+}
+
+type Brevene = readonly Pick<Dokument, 'id' | 'krav' | 'utsagn'>[];
+
+/**
+ * Varslene påberopelsen `krav` bygger på etter brevene `brevene`, med byttene og de rettede datoene i dem
+ * (VS-U146 punkt 11). Kravet selv sier det det sa da det ble sendt.
+ */
+export function varsleneEtter(
+  krav: Pick<Krav, 'varsler'> & { id?: string },
+  brevene: Brevene
+): readonly VarselIPaaberopelsen[] {
+  let varslene = krav.varsler ?? [];
+  for (const u of brevene.flatMap((d) => d.utsagn)) {
+    if (u.art === 'bytte_av_varsel' && krav.id !== undefined && u.poster.includes(krav.id))
+      varslene = varslene.flatMap((v) => (v.id === u.fra ? u.til : [v]));
+    if (u.art === 'retting_av_varseldato')
+      varslene = varslene.map((v) => (v.id === u.varsel ? medDatoen(v, u.til) : v));
+  }
+  return varslene;
+}
+
+const medDatoen = (v: VarselIPaaberopelsen, dato: string): VarselIPaaberopelsen => ({
+  ...v,
+  henvisning: { ...v.henvisning, dato },
+});
+
+export interface KjentVarsel {
+  /** Varselet med datoen totalentreprenøren sist oppga. */
+  varsel: VarselIPaaberopelsen;
+  /** Brevet totalentreprenøren sist oppga datoen i. */
+  oppgittI: string;
+  /** Brevet med den første påberopelsen som bygger på varselet, også etter et bytte. */
+  paaberopelsen: string;
+}
+
+/** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en. */
+export function kjenteVarsler(brevene: Brevene): Map<string, KjentVarsel> {
+  const kjente = new Map<string, KjentVarsel>();
+  const kravene = new Map<string, string>();
+  const bygger = (varsel: VarselIPaaberopelsen, oppgittI: string, paaberopelsen: string) => {
+    if (!kjente.has(varsel.id)) kjente.set(varsel.id, { varsel, oppgittI, paaberopelsen });
+  };
+  for (const d of brevene) {
+    for (const k of d.krav) {
+      kravene.set(k.id, d.id);
+      for (const v of k.varsler ?? []) bygger(v, d.id, d.id);
+    }
+    for (const u of d.utsagn) {
+      if (u.art === 'bytte_av_varsel')
+        for (const v of u.til) bygger(v, d.id, kravene.get(u.poster[0]!) ?? d.id);
+      const kjent = u.art === 'retting_av_varseldato' && kjente.get(u.varsel);
+      if (kjent)
+        kjente.set(u.varsel, { ...kjent, varsel: medDatoen(kjent.varsel, u.til), oppgittI: d.id });
+    }
+  }
+  return kjente;
 }

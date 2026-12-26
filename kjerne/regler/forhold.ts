@@ -63,14 +63,9 @@ export function gyldigeResultater(
     : resultater;
 }
 
-/**
- * Vedtaket 05.10 for #235 og GR-U18: om byggherren kan frafalle pålegget, med `forSent` når
- * varselet etter § 32.2 er påberopt for sent.
- */
-export const kanFrafalle = (
-  f: { varslingsplikt: boolean; resultater: readonly string[] },
-  forSent: boolean
-): boolean => f.resultater.includes('paalegg_frafalt') && !(f.varslingsplikt && forSent);
+/** GR-U18, VS-U167: om byggherren kan frafalle pålegget, også med en innsigelse etter § 32.2. */
+export const kanFrafalle = (f: { resultater: readonly string[] }): boolean =>
+  f.resultater.includes('paalegg_frafalt');
 
 export type Subsidiaergrunn = 'avslaatt' | 'prekludert';
 
@@ -78,8 +73,8 @@ export type Subsidiaergrunn = 'avslaatt' | 'prekludert';
 export type Begrunnelseskrav = 'for_sent' | 'avslag';
 
 /**
- * D-7: svaret på forholdet må ha en begrunnelse når byggherren påberoper at varselet etter § 32.2
- * kom for sent, og ved avslag der § 32.2 gjelder kategorien. `null` når den er valgfri.
+ * D-7: svaret på forholdet må ha en begrunnelse når byggherren har en innsigelse etter § 32.2
+ * (`for_sent`, også når varselet mangler), og ved avslag der § 32.2 gjelder kategorien. `null` når den er valgfri.
  * Kommandoen og svarskjemaet i Varden leser det herfra (#2035).
  */
 export function begrunnelseskravet(

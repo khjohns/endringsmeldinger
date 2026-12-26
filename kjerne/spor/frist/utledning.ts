@@ -4,7 +4,7 @@
  * `KONTROLLER`, #1783).
  */
 
-import { dokumenterI, foerDagen } from '../../format/leser.ts';
+import { dokumenterI } from '../../format/leser.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
 import type {
   Bakover,
@@ -24,7 +24,6 @@ import {
 } from './frysing.ts';
 import { betegnelsen, innholdIFristen, utregningIFristen, type FristIKravet } from './format.ts';
 import { trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
-import { forholdetErAvvistVedEnighet } from '../forhold/utledning.ts';
 
 /**
  * Kontrollene i fristen, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`: lesereglene
@@ -52,12 +51,12 @@ export const KONTROLLER_I_FRISTEN = {
   leserDatoen: false,
   svaretKanGodtas: () => true,
   saken: (s, bakover, stod, ugyldig) => {
-    // VS-U88 punkt 3: kravene om dager, også de lagt til og de uten virkning.
+    // VS-U88 punkt 3: kravene om dager, også de som er falt bort.
     const fristkrav: Krav[] = [];
     for (const d of s.dokumenter) for (const k of d.krav) if (k.spor === 'frist') fristkrav.push(k);
     kontrollerForesporslene(s.foresporsler, fristkrav, s.henvisninger, bakover, ugyldig);
     kontrollerSvaretPaaForesporselen(
-      s.kravMedUten,
+      s.alleKrav,
       fristkrav,
       s.elementer,
       s.besvart,
@@ -91,10 +90,10 @@ function kontrollerForesporslene(
 /**
  * HF-U1, LV-U18 punkt 3: fristkravet viser til forespørselen etter § 33.6.2 det svarer på, og
  * et krav om dager mens forespørselen er ubesvart, er svaret og viser til den
- * (avgrensningen i #1567). Et krav lagt til med kravskjemaet svarer også (VS-U88 punkt 3).
+ * (avgrensningen i #1567).
  */
 function kontrollerSvaretPaaForesporselen(
-  kravMedUten: ReadonlyMap<string, Krav>,
+  alleKrav: ReadonlyMap<string, Krav>,
   fristkrav: readonly Krav[],
   elementer: Record<string, Element>,
   besvart: readonly ForesporselOgSvar[],
@@ -102,7 +101,7 @@ function kontrollerSvaretPaaForesporselen(
   stod: Bakover,
   ugyldig: Ugyldig
 ): void {
-  for (const k of kravMedUten.values()) {
+  for (const k of alleKrav.values()) {
     if (k.gjelder === undefined) continue;
     if (elementer[k.gjelder]?.art !== 'foresporsel' || !stod(k.id, k.gjelder))
       ugyldig(k.id, 'fristkravet viser ikke til en forespørsel etter punkt 33.6.2 før kravet');
@@ -112,29 +111,14 @@ function kontrollerSvaretPaaForesporselen(
   for (const k of fristkrav)
     if (
       k.gjelder === undefined &&
-      besvart.some(
-        (f) =>
-          stod(k.id, f.foresporsel) &&
-          (f.svar === null || !bakover(k.id, f.svar)) &&
-          // OV-U109: kravet sendt før forespørselen, og kravene etter det, svarer ikke på den.
-          (f.kravFoer === null || (f.kravFoer !== k.id && !bakover(k.id, f.kravFoer)))
-      )
+      besvart.some((f) => stod(k.id, f.foresporsel) && (f.svar === null || !bakover(k.id, f.svar)))
     )
       ugyldig(k.id, 'fristkravet viser ikke til forespørselen etter punkt 33.6.2 det svarer på');
 }
 
-/**
- * HF-U1, LV-U18 punkt 3, OV-U109: forespørselen et nytt fristkrav svarer på: den ubesvarte, med
- * mindre kravet er lagt til og sendt dagen før forespørselen eller tidligere. Et krav sendt samme
- * dag er ikke sendt før den (OV-U104).
- */
-export function foresporselenKravetSvarerPaa(
-  u: Utledning,
-  sendt: string | null
-): ForesporselOgSvar | undefined {
-  const f = u.spor.frist.foresporsler.find(erUbesvart);
-  if (!f || sendt === null) return f;
-  return foerDagen(sendt, f.sendt) ? undefined : f;
+/** HF-U1, LV-U18 punkt 3: forespørselen et nytt fristkrav svarer på, den ubesvarte. */
+export function foresporselenKravetSvarerPaa(u: Utledning): ForesporselOgSvar | undefined {
+  return u.spor.frist.foresporsler.find(erUbesvart);
 }
 
 /**
@@ -157,8 +141,7 @@ export const begrunnelsenKanAvvisesSomSvar = (
 ): boolean => foresporselForFristsvar(u)?.art === 'begrunnelse' && krav?.erstatter === null;
 
 /**
- * VS-U19, VS-U88 punkt 3: TE har fremmet et krav om dager, fra løsningen eller lagt til med
- * kravskjemaet, også uten virkning, som kontrollen av forespørselen i utledningen.
+ * VS-U19, VS-U88 punkt 3: TE har fremmet et krav om dager i et brev, som kontrollen av forespørselen i utledningen.
  */
 export function fristkravErFremmet(u: Utledning): boolean {
   for (const d of dokumenterI(u.journal)) if (d.krav.some((k) => k.spor === 'frist')) return true;
@@ -232,9 +215,6 @@ export function forlengelseneISaken(
       if (f.grunnlag === 'avtalt') tattMed.push({ ...f, ikkeForFullmakten: true });
     return { tattMed, ikkeTattMed };
   }
-  // GR-U7, KA-U6, GR-U34 punkt 12: er forholdet avvist ved enighet, har dagene ingen virkning,
-  // med eller uten enighet i fristen (`enighetensVirkning`).
-  if (forholdetErAvvistVedEnighet(u)) return { tattMed, ikkeTattMed };
   const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
   const fristId = (gjelder: string) => frister.get(gjelder)?.frist_id;
   if (s.enighet) {
@@ -274,7 +254,6 @@ export function enighetenOmDagene(
 ): { holder: string; dager: ReadonlyMap<string, number> } | null {
   const s = u.spor.frist;
   if (!s.gjeldendeKrav || !s.gjeldendeSvar || !s.enighet) return null;
-  if (forholdetErAvvistVedEnighet(u)) return null;
   const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
   const dager = new Map<string, number>();
   for (const { gjelder, dager: d } of s.enighet.grunnlag.utfall.frister!) {
@@ -418,7 +397,7 @@ export function stridenIFristene(
   andre: readonly Pick<Krav, 'innhold'>[]
 ): { grunn: string; toGanger: number | null } | null {
   const { forrige, sist, eier } = fristeneISporet(tidligere, andre);
-  // KA-U79 og OV-U118: en frist er registrert når den var det i en kravversjon i `tidligere`.
+  // KA-U79: en frist er registrert når den var det i en kravversjon i `tidligere`.
   const sistITidligere = fristeneISporet(tidligere, []).sist;
   const trekker = (ny.trekker ?? []) as string[];
   const trekket = trekketStrider(trekker, forrige, (id) => {

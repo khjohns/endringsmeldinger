@@ -133,7 +133,7 @@ export type Innsigelseshjemmel = Hjemmel | '33.6.1';
  * TEs eget varsel: om fristforlengelse etter § 33.4, om vederlagsjustering etter § 34.1.2
  * (OV-U5), og det særskilte varselet etter § 34.1.3 tredje ledd for kravet etter annet ledd,
  * som etter OV-U25 er det eneste særskilte varselet. Varselet etter § 32.2 i forholdet er
- * påberopelsen, eller et varsel sendt utenfor løsningen og registrert (VS-U34, VS-U38).
+ * påberopelsen.
  * Varslene etter § 34.3.3 første ledd og § 34.4 gjelder kravpostene (`Kravpostvarselhjemmel`).
  */
 export type Varselhjemmel = '32.2' | '33.4' | '34.1.2' | '34.1.3' | Kravpostvarselhjemmel;
@@ -178,31 +178,6 @@ export const erVarselhjemmel = (hjemmel: Hjemmel | Varselhjemmel): hjemmel is Va
   hjemmel in VARSELSPOR;
 
 /**
- * En opplysning en part oppgir om et dokument (2.4): når det ble sendt eller
- * mottatt, eller, for registrert korrespondanse, om brevet var en endringsordre
- * etter § 31.3. Opplysningen er ikke en rettslig avgjørelse (GR-U13).
- */
-export type Opplysning =
-  | {
-      id: string;
-      dokument: string;
-      hva: 'sendt' | 'mottatt';
-      dato: string;
-      oppgittAv: Part;
-      /** Varselet i dokumentet opplysningen gjelder; uten den gjelder den dokumentet (HF-U1). */
-      gjelder?: string;
-    }
-  | {
-      id: string;
-      dokument: string;
-      hva: 'endringsordre';
-      oppfylt: boolean;
-      oppgittAv: Part;
-      /** Brevet opplysningen gjelder: dokumentet selv, eller et registrert brev før det (MM-U12, MM-U50). */
-      brev: string;
-    };
-
-/**
  * Byggherrens standpunkter i ett svar. Standpunktene gjelder kravet svaret
  * gjelder, unntatt rettidigheten, som `gjelder` et varsel eller kravversjonen
  * varselet er utledet av (MM-U1). Resultatet i `beloep` og `dager`, og dagene i fristen, leses
@@ -222,7 +197,7 @@ export type Standpunkt =
       hjemmel: Hjemmel;
       iTide: boolean;
       begrenset?: number;
-      /** Hva innsigelsen etter § 32.2 går ut på, i et svar i det nye formatet (VS-U146 punkt 14). */
+      /** Hva innsigelsen etter § 32.2 går ut på, når byggherren har en (VS-U146 punkt 14). */
       mener?: MenerOmVarselet;
     }
   /**
@@ -305,7 +280,8 @@ export type Standpunkt =
     };
 
 /** Varselet kom for sent, det mangler, eller byggherren mener begge deler. */
-export type MenerOmVarselet = 'for_sent' | 'mangler' | 'for_sent_og_mangler';
+export const MENER_OM_VARSELET = ['for_sent', 'mangler', 'for_sent_og_mangler'] as const;
+export type MenerOmVarselet = (typeof MENER_OM_VARSELET)[number];
 
 /** Standpunktet til om et varsel kom i tide. Varselet om dagene etter § 33.6.1 er kravet. */
 export const erStandpunktTilVarsel = (
@@ -314,6 +290,15 @@ export const erStandpunktTilVarsel = (
   p.art === 'rettidighet' || p.art === 'spesifisering';
 
 export type Standpunktsart = Standpunkt['art'];
+
+/**
+ * FM-77: hva godtakelsen eller trekket i forholdet fører til, med kravene som faller bort. Bare
+ * brevteksten leser det, og ingen regel. Vederlaget og fristen kan utelate det.
+ */
+export type Forholdsutfall = (
+  | { /** Innsigelsen etter punkt 32.2 er godtatt, og saken er åpen. */ forholdet: 'tapt' }
+  | { saken: 'avsluttet' }
+) & { faller_bort?: string[] };
 
 /** Utsagnene i et dokument som ikke er krav eller svar. */
 export type Utsagn =
@@ -330,13 +315,14 @@ export type Utsagn =
       /** VS-U87 punkt 27: arbeidet varselet etter § 34.3.3 eller § 34.4 gjelder. */
       arbeid?: string;
     }
-  | { id: string; art: 'trekk'; gjelder: string }
+  | { id: string; art: 'trekk'; gjelder: string; utfall?: Forholdsutfall }
   | {
       id: string;
       art: 'aksept';
       gjelder: string;
       /** Regelversjonen TE fikk se (B-13, KA-U10 (opphevet av MM-U50)). Innholdet står i brevet. */
       regelversjon: number;
+      utfall?: Forholdsutfall;
     }
   /** § 33.6.2 første ledd (VS-U19): byggherren ber TE angi og begrunne antall dager. */
   | { id: string; art: 'foresporsel'; hjemmel: '33.6.2' }
@@ -352,18 +338,24 @@ export type Utsagn =
    */
   | { id: string; art: 'korrigering'; gjelder: string; felt: OppgittDatofelt; dato: string }
   /**
+   * VS-U146 punkt 11: påberopelsen i `poster` bygger på varslene i `til` i stedet for `fra`. Påberopelsen
+   * og svaret på den står.
+   */
+  | {
+      id: string;
+      art: 'bytte_av_varsel';
+      poster: string[];
+      fra: string;
+      til: VarselIPaaberopelsen[];
+    }
+  /** VS-U146 punkt 11: datoen for et varsel i et dokument, i hele saken. Brevene som er sendt, står. */
+  | { id: string; art: 'retting_av_varseldato'; varsel: string; fra: string; til: string }
+  /**
    * VS-U86 punkt 14 (VS-U82): TE supplerer eller endrer datoen TE ble klar over at økte utgifter
    * etter § 34.1.3 annet ledd ville påløpe, i et eget utsagn. `gjelder` er varselet etter
-   * § 34.1.3, det registrerte eller kravet som er det første varselet løsningen kjenner.
+   * § 34.1.3, varselet i et eget brev eller kravet som er det første varselet løsningen kjenner.
    */
   | { id: string; art: 'kunnskapsdato'; gjelder: string; klar_over_utgiftene: string }
-  /**
-   * Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): TE retter datoen for
-   * varselet eller kravet `gjelder`, lagt til som korrespondanse, i et eget brev. `dato` er den
-   * nye datoen, og opplysningen i brevet med varselet eller kravet står uendret. Ikke en
-   * kravversjon. Rettingen gjelder straks (MM-U63, `utledning/rettingen.ts`).
-   */
-  | { id: string; art: 'retting'; gjelder: string; dato: string }
   /**
    * Innlegget i fritekst fra en av partene (OV-U97, MM-U47 punkt 1–6). `gjelder` er brevet det viser
    * til (punkt 2). Tittelen og teksten står i brevet. Ingen regel leser innlegget (punkt 4).
@@ -504,7 +496,6 @@ export type Dokumenttype = (typeof DOKUMENTTYPER)[number];
  */
 export type OppgittDatofelt = 'paalegg_mottatt' | 'klar_over_forholdet';
 
-export type Opplysningsslag = Opplysning['hva'];
 export type Utsagnsart = Utsagn['art'];
 
 /**
@@ -563,12 +554,28 @@ export interface Krav {
   innhold: Record<string, unknown>;
 }
 
-/** Varselet etter § 32.2 med brevet det står i, og datoen brevet hadde da påberopelsen ble sendt. */
+/**
+ * Varselet etter § 32.2, med stedet det står og datoen det hadde da påberopelsen ble sendt (VS-U146
+ * punkt 10). `id` følger varselet i alle versjonene av påberopelsen.
+ */
 export interface VarselIPaaberopelsen {
   id: string;
   hjemmel: '32.2';
-  henvisning: { hendelse: string; dato: string };
+  henvisning: Varselsted & {
+    dato: string;
+    /**
+     * Varselet etter en annen bestemmelse, eller kravet, totalentreprenøren viser til (VS-U146 punkt 9).
+     * Uten feltet er `id` varselet på stedet.
+     */
+    element?: string;
+  };
 }
+
+/**
+ * Et brev i saken, eller et dokument partene har lagt til. Utledningen av utfallet ser ikke
+ * dokumentene, så henvisningen sier at den gjelder et (OV-U150 punkt 1).
+ */
+export type Varselsted = { hendelse: string } | { dokument: string };
 
 export interface Svar {
   id: string;
@@ -911,20 +918,21 @@ export interface Godkjenning {
   godkjentAv: Underskriver;
 }
 
+/**
+ * Et brev sendt fra løsningen. Bare brev endrer utfallet (OV-U150 punkt 1). Et dokument partene har lagt til,
+ * er `LagtTil`, og kan ikke brukes der et brev kreves.
+ */
 export interface Dokument {
   id: string;
-  /** Parten som sendte dokumentet: den som la det til, eller den oppgitte (OV-U79, OV-U80). */
+  /** Parten som sendte brevet (`aktor_rolle`). */
   avsender: Part;
-  /** Parten som skrev hendelsen (`aktor_rolle`), og som eier registreringen (OV-U17). */
-  lagtTilAv: Part;
   /** Satt av serveren. Det eneste tidspunktet systemet selv vet (2.4). */
   registrert: string;
-  opplysninger: Opplysning[];
   dokumentasjon: Vedlegg[];
   krav: Krav[];
   svar: Svar[];
   utsagn: Utsagn[];
-  /** Teksten i et brev appen sendte, frosset da det ble skrevet. Et registrert brev har ingen (MM-U17, MM-U50). */
+  /** Teksten i et brev appen sendte, frosset da det ble skrevet (MM-U50). */
   brevtekst: Avsnitt[] | null;
   /** Tittelen på et brev løsningen sendte, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536). `null` ellers. */
   brevtittel: string | null;
@@ -937,56 +945,83 @@ export interface Dokument {
   traadtittel?: string;
   /**
    * Brevets nummer i saken (LV-U44, N3 i #1497), satt av kjernen for et brev fra løsningen.
-   * Korrespondanse lagt til har ikke noe nummer før LV-U45 bygges (G-15 i BF-49). Ikke unikt i saken.
+   * Ikke unikt i saken.
    */
   brevnummer: number | null;
   /**
    * Merkingen på et brev fra løsningen, `K201-KOE-017-03`, frosset da brevet ble skrevet
    * (LV-U24, LV-U44, oppdragsgiver 04.11 i #1570). Henvisningene, brevhodet og dokumentnavnet leser
-   * den. `null` for registrert korrespondanse og når prosjektet ikke hadde kontraktsforkortelsen.
+   * den. `null` når prosjektet ikke hadde kontraktsforkortelsen.
    */
   merking: string | null;
   /**
    * Deres ref. i brevhodet: merkingen på hvert av motpartens brev som brevet svarer på, godtar
    * eller bestrider, i rekkefølgen etter brevnummeret, frosset da brevet ble skrevet (LV-U27,
    * LV-U49, LV-U50, LV-U51, A-3 A i #1497). Tom når brevet ikke viser til noe slikt brev med
-   * merking, og for registrert korrespondanse.
+   * merking.
    */
   deresRef: string[];
-  /**
-   * Typen registrert korrespondanse (OV-U79, LV-U45, N4 og D1 A i #1497). Brevene fra løsningen
-   * omtaler den med typen. `null` i et brev fra løsningen.
-   */
-  korrespondansetype: Korrespondansetype | null;
-  /** Sendemåten for et brev sendt utenfor løsningen (OV-U79). `null` for andre typer og når den mangler. */
-  sendemaate: Sendemaate | null;
-  /**
-   * OV-U16, OV-U79: beskrivelsen av registrert korrespondanse, med ordene til den som la den
-   * til. Påkrevd i et brev registrert som dokumentasjon (OV-U4). Appen tolker den ikke. `null` i
-   * et brev fra løsningen og når den mangler.
-   */
-  beskrivelse: string | null;
-  /** OV-U16: sporene brevet med beskrivelsen hører til. Tom når det hører til saken. */
-  spor: Spor[];
-  /** OV-U17, OV-U18: registreringen av et brev som dokumentasjon som dette dokumentet retter. */
-  retter: string | null;
-  /** OV-U18: rettingen sier at brevet ikke hører til saken, og har ellers ingenting. */
-  ikkeISaken: boolean;
-  /**
-   * OV-U130, OV-U131: registreringen motparten har lagt til, som parten oppgir er samme
-   * korrespondanse. Bare visningen leser den (OV-U132). `null` ellers.
-   */
-  sammeKorrespondanse: string | null;
-  /**
-   * D-12 i BF-49: skjemaet for kravet eller svaret parten valgte, før parten avbrøt det og la
-   * brevet til som dokumentasjon. Ingen regel leser det. `null` ellers.
-   */
-  ikkeFyltUt: IkkeFyltUt | null;
 }
 
-/** D-12 i BF-49, svaret 27.11 i #807: skjemaet parten avbrøt. */
-export const IKKE_FYLT_UT = ['krav', 'svar'] as const;
-export type IkkeFyltUt = (typeof IKKE_FYLT_UT)[number];
+/** Hva et punkt i et dokument er (OV-U150 punkt 1 og 2). */
+export const PUNKTARTER = [
+  'varsel',
+  'krav',
+  'svar',
+  'godtakelse',
+  'trekk',
+  'foresporsel',
+  'annet',
+] as const;
+export type Punktart = (typeof PUNKTARTER)[number];
+
+/** Brevet eller dokumentet, eventuelt elementet i det, med datoen parten oppgir. */
+export interface HenvisningTilHendelse {
+  hendelse: string;
+  element?: string;
+  dato: string;
+}
+
+/**
+ * Én ting en part har sagt i et dokument. Et brev kan vise til punktet med ID-en, som er den samme
+ * når dokumentet rettes.
+ */
+export interface Dokumentpunkt {
+  id: string;
+  /** Parten som har sagt det. Et møtereferat kan ha punkter fra begge. */
+  avsender: Part;
+  art: Punktart;
+  spor?: Spor;
+  hjemmel?: Varselhjemmel;
+  /** Hva varselet eller kravet gjelder, med partens egne ord. */
+  gjelder?: string;
+  svarer_paa?: HenvisningTilHendelse;
+  /** ID-en et brev viser til når det bygger på varselet. Bare et varsel har den. */
+  varsel_id?: string;
+}
+
+/**
+ * Et dokument en part har lagt til: noe partene har skrevet eller sagt utenfor løsningen (OV-U150).
+ * Det er dokumentasjon, og bare visningen og henvisningene leser det.
+ */
+export interface LagtTil {
+  id: string;
+  /** Parten som la det til, og som kan rette det (OV-U150 punkt 2). */
+  lagtTilAv: Part;
+  registrert: string;
+  /** Datoen parten oppgir at det ble sendt eller sagt. */
+  sendt: string;
+  beskrivelse: string;
+  korrespondansetype: Korrespondansetype;
+  sendemaate: Sendemaate | null;
+  /** Filene. Et dokument har alltid minst én (OV-U153). */
+  dokumentasjon: Vedlegg[];
+  innhold: Dokumentpunkt[];
+  /** Dokumentet dette retter (OV-U17). */
+  retter: string | null;
+  /** Dokumentet motparten har lagt til, som er samme korrespondanse (OV-U130, OV-U131). */
+  sammeKorrespondanse: string | null;
+}
 
 /**
  * Én rad i `hendelse`, med feltene API-et bruker. `format` er kolonnen med
@@ -1012,15 +1047,27 @@ export interface Journalrad {
 export type Domenehendelse =
   | { art: 'sak'; id: string; versjon: number; type: string; tittel: string; sakstype: Sakstype }
   | { art: 'dokument'; id: string; versjon: number; type: string; dokument: Dokument }
+  | { art: 'lagt_til'; id: string; versjon: number; type: string; lagtTil: LagtTil }
+  /** Dokumentet `retter` hører ikke til saken (OV-U18). */
+  | {
+      art: 'ikke_i_saken';
+      id: string;
+      versjon: number;
+      type: string;
+      lagtTilAv: Part;
+      retter: string;
+    }
   | { art: 'henvisning'; id: string; versjon: number; type: string; henvisning: Henvisning }
   | { art: 'ukjent'; id: string; versjon: number; type: string; grunn: string };
+
+/** Hendelsene utfallet utledes av. Et dokument er ikke med (OV-U150 punkt 1). */
+export type Utfallshendelse = Exclude<Domenehendelse, { art: 'lagt_til' | 'ikke_i_saken' }>;
 
 /**
  * Virkningen et standpunkt har i brevet: laget det står i, fra 1 og uten øvre grense,
  * eller upåvirket når ingen av byggherrens innsigelser rammer det (OV-U32). Lagene
  * regnes uten forholdet. Uten virkning er appens vurdering og ikke noe byggherren har
- * sagt (HF-U2). At svaret gjaldt et annet varsel enn det TE senere har registrert,
- * er ikke en virkning, men en relasjon som visningen leser (OV-U5).
+ * sagt (HF-U2).
  */
 export type Virkning = number | 'upaavirket' | 'uten_virkning';
 
@@ -1051,7 +1098,7 @@ export interface Beslutningsgrunnlag {
   varslingsplikt?: boolean;
   /**
    * MM-U69: byggherrens innsigelser fra svarene før som svaret ble lest med, fordi svaret ikke sier
-   * noe om varselet (VS-U81). Varselet for hele kravet bare i et svar lagt til (VS-U119). Tom når
+   * noe om varselet (VS-U81). Tom når
    * svaret ikke ble lest med noen.
    */
   innsigelser_lest_med: { gjelder: string; hjemmel: Innsigelseshjemmel }[];
@@ -1087,6 +1134,3 @@ export interface Avvisning {
 }
 
 export const avvis = (regel: string, melding: string): Avvisning => ({ regel, melding });
-
-/** Det en oppgitt dato for et varsel gjelder, i avvisningene. */
-export const varseletSendt = (hjemmel: string) => `varselet etter punkt ${hjemmel} ble sendt`;

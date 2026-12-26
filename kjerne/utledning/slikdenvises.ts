@@ -5,7 +5,12 @@
  */
 
 import { erKravspor, type Krav, type Spor, SPOR } from '../typer.ts';
-import { harInnhold, kravetErTrukketForSeg, paaberopelsenErTrukket } from './bortfallet.ts';
+import {
+  harInnhold,
+  kravetErTrukketForSeg,
+  kravetFaltMedInnsigelsen,
+  paaberopelsenErTrukket,
+} from './bortfallet.ts';
 import { enighetensVirkning } from './predikater.ts';
 import type { Sporutledning, Utledning } from './typer.ts';
 
@@ -49,10 +54,12 @@ const medVarslene = (falt: Sporutledning, staar: Sporutledning): Sporutledning =
 
 /**
  * Visningen viser det som er falt bort i sporet: til forholdet er påberopt på nytt, eller til et nytt
- * krav er sendt etter et trekk av kravet i sporet.
+ * krav er sendt etter et trekk av kravet i sporet eller en godtatt innsigelse etter punkt 32.2.
  */
 export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
   if (erKravspor(spor) && kravetErTrukketForSeg(u, spor)) return true;
+  // Varslene står, så det gjelder også når sporet har et.
+  if (erKravspor(spor) && kravetFaltMedInnsigelsen(u, spor)) return true;
   if (harInnhold(u.spor[spor]) || !harInnhold(u.bortfalt[spor])) return false;
   return paaberopelsenErTrukket(u) || u.forholdAvvist;
 }
@@ -61,7 +68,10 @@ export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
  * Virkningen visningen viser for enigheten i sporet: enigheten om et krav som er falt bort, har ingen
  * virkning (KA-U51 punkt 3, GR-U34 punkt 12).
  */
-export const enighetenVises = (u: Utledning, spor: Spor): ReturnType<typeof enighetensVirkning> =>
+export const enighetenVises = (
+  u: Utledning,
+  spor: Spor
+): ReturnType<typeof enighetensVirkning> | 'uten_virkning' =>
   visesSomBortfalt(u, spor)
     ? u.bortfalt[spor].enighet && 'uten_virkning'
     : enighetensVirkning(u, spor);

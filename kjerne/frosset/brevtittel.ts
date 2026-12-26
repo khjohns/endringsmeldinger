@@ -1,6 +1,5 @@
 /**
  * Tittelen på brevet løsningen sender, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536).
- * Et registrert brev har ingen frosset tittel; visningen gir det en etikett (MM-U17).
  */
 
 import {
@@ -21,7 +20,6 @@ import {
   KRAVTITTEL,
   liste,
   medHardeMellomrom,
-  RETTINGSTITTEL,
   stor,
   SVARET_GJELDER,
   TITLENES_ORDLYD,
@@ -39,7 +37,7 @@ import { DATOEN_GJELDER } from '../spor/forhold/format.ts';
 export const medSakskode = (tittel: string, s: Sakskode): string =>
   TITLENES_ORDLYD.medSakskode(tittel, sakensKode(s));
 
-export { KRAVTITTEL, RETTINGSTITTEL, UTSAGNSTITTEL, VEDERLAGSVARSLENES_NAVN } from './ordlyd.ts';
+export { KRAVTITTEL, UTSAGNSTITTEL, VEDERLAGSVARSLENES_NAVN } from './ordlyd.ts';
 
 const svartittel = (hva: keyof typeof SVARET_GJELDER) =>
   TITLENES_ORDLYD.svar(SVARET_GJELDER[hva].tittel);
@@ -90,12 +88,8 @@ const varseletsHjemmel = (s: Pick<Svar, 'standpunkter'>): Vederlagsvarselhjemmel
 export const korrigeringstittel = (felt: OppgittDatofelt): string =>
   TITLENES_ORDLYD.korrigering(DATOEN_GJELDER[felt]);
 
-/** Om rettingen `gjelder` retter datoen for et varsel eller et krav. */
-export type RettingenGjelder = (gjelder: string) => keyof typeof RETTINGSTITTEL;
-
-/** Oppslagene tittelen trenger i saken: hva en retting retter, og sporet til kravet et trekk gjelder. */
+/** Oppslaget tittelen trenger i saken: sporet til kravet et trekk gjelder. */
 export interface Tittelsoppslag {
-  rettes: RettingenGjelder;
   trukket: (gjelder: string) => Spor;
 }
 
@@ -224,11 +218,6 @@ function tittelen(
     }
     if (harUtsagnstittel(x.art)) return UTSAGNSTITTEL[x.art];
     if (x.art === 'korrigering') return korrigeringstittel(x.felt);
-    if (x.art === 'retting') {
-      if (!oppslag?.rettes)
-        throw new Error('Tittelen på rettingen krever varselet eller kravet den gjelder.');
-      return RETTINGSTITTEL[oppslag.rettes(x.gjelder)];
-    }
   }
   return null;
 }

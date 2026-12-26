@@ -84,12 +84,8 @@ export const brevmerking = (
  * Hvorfor leseren ikke forstår merkingen i et brev, eller `null`. Merkingen fryses bare i et
  * brev fra løsningen, med nummeret, og slutter med det (LV-U44, LV-U48, MM-U2).
  */
-export function avvikIMerkingen(
-  merking: string,
-  brevnummer: number | undefined,
-  registrert: boolean
-): string | null {
-  if (registrert || brevnummer === undefined)
+export function avvikIMerkingen(merking: string, brevnummer: number | undefined): string | null {
+  if (brevnummer === undefined)
     return 'merkingen står bare i et brev fra løsningen, med nummeret (LV-U44)';
   if (!merking.endsWith(`-${utfylt(brevnummer, 2)}`))
     return 'merkingen slutter ikke med brevnummeret (LV-U48)';
@@ -115,6 +111,8 @@ const UTSAGN_MED_TITTEL = [
   'aksept',
   'trekk',
   'kunnskapsdato',
+  'bytte_av_varsel',
+  'retting_av_varseldato',
   'foresporsel',
   'foresporselssvar',
 ] as const;
@@ -140,7 +138,6 @@ export function avvikITittelen(
         harUtsagnstittel(x.art) ||
         (x.art === 'varsel' && iBlankettform) ||
         x.art === 'korrigering' ||
-        x.art === 'retting' ||
         x.art === 'innlegg' ||
         x.art === 'endringsordre'
     )

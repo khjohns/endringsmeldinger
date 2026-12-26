@@ -16,7 +16,6 @@ import { mangler } from '../../regler/typer.ts';
 import { kontrollerSpesifiseringen } from '../../regler/svarkontroll.ts';
 import {
   avvisUkjenteFelt,
-  innsigelserSomTies,
   laget,
   standpunktet,
   virkningerIForholdetOgFristen,
@@ -24,8 +23,6 @@ import {
   type Svarsfrysing,
   type Svarsutregning,
   type Svarvurdering,
-  type TaustVarsel,
-  type VarselIKravet,
   type Utregningsgrunnlag,
 } from '../../frosset/byggeklosser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
@@ -37,30 +34,18 @@ import {
   utregningIFristen,
 } from './format.ts';
 import { HJEMMEL } from '../../format/format.ts';
-import { dagenSendt, standpunkterISvaret } from '../../format/leser.ts';
+import { registrertDato, standpunkterISvaret } from '../../format/leser.ts';
 import { Uforstaatt, ukjenteFelt } from '../../format/skjema.ts';
-import type {
-  Dokument,
-  Hjemmel,
-  Krav,
-  Standpunkt,
-  Standpunktsvirkning,
-  Utfall,
-} from '../../typer.ts';
+import type { Dokument, Krav, Standpunkt, Standpunktsvirkning, Utfall } from '../../typer.ts';
 
 /**
  * Det svaret gir i dager for hver frist (KA-U74): dagene i det første laget, som i utregningen
  * (`dagerILaget`). En frist uten tall i det første laget står uten dager (VS-U88 punkt 11).
  */
-function utfallIFristen(
-  svar: Svarinnhold,
-  v: Standpunktsvirkning[],
-  _prekludert: boolean,
-  staar: readonly VarselIKravet[] = []
-): Utfall {
+function utfallIFristen(svar: Svarinnhold, v: Standpunktsvirkning[]): Utfall {
   const frister = svar.standpunkter.flatMap((d) => {
     if (d.art !== 'dager') return [];
-    const dager = dagerILaget(svar.standpunkter, v, d, 1, staar);
+    const dager = dagerILaget(svar.standpunkter, v, d, 1);
     return [{ gjelder: d.gjelder, ...(dager === undefined ? {} : { dager }) }];
   });
   return { frister };
@@ -82,34 +67,10 @@ function fristenGodkjent(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
   return utregningIFristen(svar.utregning).frister.every((r) => r.resultat === 'godkjent');
 }
 
-/**
- * Varselet etter § 33.4, svaret på forespørselen etter § 33.6.2 og antall dager etter § 33.6.1 som
- * et svar lagt til på kravet ikke sier noe om (VS-U119). Innsigelsen etter § 33.6.1 gjelder dagene
- * i kravversjonen, så bare den mot kravet svaret gjelder, er med.
- */
-function tausOmVarselet(
-  svar: Svarinnhold,
-  krav: Krav | null | undefined,
-  lagtTil: boolean
-): TaustVarsel[] {
-  if (!lagtTil || svaretGjelderFristvarselet(svar)) return [];
-  const sier = (hjemmel: Hjemmel) =>
-    svar.standpunkter.some(
-      (s) => (s.art === 'rettidighet' || s.art === 'ikke_svar') && s.hjemmel === hjemmel
-    );
-  const varslene = (['33.4', '33.6.2'] as const).flatMap((hjemmel): TaustVarsel[] =>
-    sier(hjemmel) ? [] : [{ gjelder: null, hjemmel }]
-  );
-  return krav && !standpunktet(svar, 'spesifisering')
-    ? [...varslene, { gjelder: krav.id, hjemmel: '33.6.1' }]
-    : varslene;
-}
-
 export const FRYSING_I_FRISTEN = {
   virkninger: virkningerIForholdetOgFristen,
   utfall: utfallIFristen,
   godkjennerHeleKravet: fristenGodkjent,
-  tausOmVarselet,
   vilkaar: 'forhold_avklart',
 } satisfies Svarsfrysing;
 
@@ -191,23 +152,13 @@ export const vurderingenAvFristen = (v: Svarvurdering, f: Dagvurdering): Fristvu
   blir_null: f.blir_null,
 });
 
-/**
- * Dagene byggherren måtte forstå for én frist, kontrollert (VS-U4), eller `null`. `lagtTil` er et
- * svar lagt til, som kan la være å oppgi dem (VS-U88 punkt 11).
- */
-export const dagerMaatteForstaa = (
-  v: Svarvurdering,
-  f: Dagvurdering,
-  lagtTil: boolean
-): number | null =>
-  kontrollerSpesifiseringen(
-    {
-      spesifisert_krav_ok: v.spesifisert_krav_ok,
-      dager_maatte_forstaa: f.dager_maatte_forstaa,
-      dager: f.dager,
-    },
-    lagtTil
-  );
+/** Dagene byggherren måtte forstå for én frist, kontrollert (VS-U4), eller `null`. */
+export const dagerMaatteForstaa = (v: Svarvurdering, f: Dagvurdering): number | null =>
+  kontrollerSpesifiseringen({
+    spesifisert_krav_ok: v.spesifisert_krav_ok,
+    dager_maatte_forstaa: f.dager_maatte_forstaa,
+    dager: f.dager,
+  });
 
 /**
  * Standpunktene i svaret på fristkravet av vurderingene, i formatet de lagres i. `varsel` gir
@@ -290,19 +241,17 @@ function lest(les: () => Standpunkt[]): Standpunkt[] {
 }
 
 /**
- * Utregningen av én frist (§ 33): dagene i hvert lag i svaret (KA-U78, OV-U32), med innsigelsene i
- * `lestMed`. Et lag uten tall står uten dager, og er det det første, uten prinsipalt resultat
- * (VS-U88 punkt 11).
+ * Utregningen av én frist (§ 33): dagene i hvert lag i svaret (KA-U78, OV-U32). Et lag uten tall står
+ * uten dager, og er det det første, uten prinsipalt resultat (VS-U88 punkt 11).
  */
 function regnUtFristen(
   d: Extract<Standpunkt, { art: 'dager' }>,
   krevd: number,
   standpunkter: readonly Standpunkt[],
-  virkninger: readonly Standpunktsvirkning[],
-  lestMed: readonly VarselIKravet[]
+  virkninger: readonly Standpunktsvirkning[]
 ): Record<string, unknown> {
   const dager = Array.from({ length: lagIGrunnlaget(virkninger) }, (_, n) =>
-    dagerILaget(standpunkter, virkninger, d, n + 1, lestMed)
+    dagerILaget(standpunkter, virkninger, d, n + 1)
   );
   // Et lag før det siste har færre dager på grunn av en innsigelse, så 0 dager der er et avslag.
   const resultat = (i: number) =>
@@ -325,12 +274,11 @@ function regnUtFristen(
  * `virkningerIForholdetOgFristen` gir standpunktene vurderingene blir lagret som (#2242). Lagene
  * leser ikke hvilket varsel rettidigheten etter § 33.4 gjelder, så det står som kravet. De regnes
  * uten forholdet foran sporet, som bare flytter en oppfylt hindring (LV-U85 punkt 11), og den gir
- * ikke dagene (`erInnsigelseIFristen`). Et svar lagt til leses med innsigelsene i `staar` det ikke
- * sier noe om, som når det fryses (VS-U119).
+ * ikke dagene (`erInnsigelseIFristen`).
  */
 function regnUtFrist(
   v: Svarvurdering,
-  { krav, paaberopelse, foresporsel, staar, lagtTil }: Utregningsgrunnlag,
+  { krav, paaberopelse, foresporsel }: Utregningsgrunnlag,
   regler: Regelsett
 ): Record<string, unknown> {
   avvisUkjenteFelt(v, FRISTVURDERINGER, 'fristen');
@@ -339,10 +287,9 @@ function regnUtFrist(
   fristene.forEach((f, i) => {
     kontroller(
       vurderingenAvFristen(v, f),
-      fristkravet(krevd[i]!, foresporsel, krav.erstatter === null),
-      lagtTil
+      fristkravet(krevd[i]!, foresporsel, krav.erstatter === null)
     );
-    dagerMaatteForstaa(v, f, lagtTil);
+    dagerMaatteForstaa(v, f);
   });
   let n = 0;
   const lagret = standpunkterIFristen(
@@ -361,12 +308,11 @@ function regnUtFrist(
     standpunkterISvaret('frist', { standpunkter: lagret, utregning: { frister: rader } })
   );
   const innhold = { spor: 'frist' as const, standpunkter, utregning: {} };
-  const lestMed = innsigelserSomTies(tausOmVarselet(innhold, krav, lagtTil), staar, () => true);
-  const virkninger = virkningerIForholdetOgFristen(innhold, paaberopelse, regler, 0, lestMed);
+  const virkninger = virkningerIForholdetOgFristen(innhold, paaberopelse, regler, 0);
   // Dagene står i kravets rekkefølge (`standpunkterIFristen`).
   const dagene = standpunkter.filter((d) => d.art === 'dager');
   return {
-    frister: dagene.map((d, i) => regnUtFristen(d, krevd[i]!, standpunkter, virkninger, lestMed)),
+    frister: dagene.map((d, i) => regnUtFristen(d, krevd[i]!, standpunkter, virkninger)),
   };
 }
 
@@ -387,28 +333,21 @@ export interface ForesporselOgSvar {
   /** Elementet som svarte: et fristkrav (`medKrav`) eller TEs begrunnelse etter annet ledd b. */
   svar: string | null;
   medKrav: boolean;
-  /**
-   * OV-U109: fristkravet totalentreprenøren hadde sendt før forespørselen, lagt til etter den.
-   * Det er ikke svar på forespørselen, men forespørselen er da ikke ubesvart.
-   */
-  kravFoer: string | null;
-  /** Dagen forespørselen ble sendt (OV-U98), eller `null` når den ikke kan leses. */
-  sendt: string | null;
+  /** Dagen forespørselen ble sendt. */
+  sendt: string;
 }
 
-/** OV-U109: forespørselen venter på svar fra totalentreprenøren. */
-export const erUbesvart = (f: ForesporselOgSvar): boolean => f.svar === null && f.kravFoer === null;
+/** Forespørselen venter på svar fra totalentreprenøren. */
+export const erUbesvart = (f: ForesporselOgSvar): boolean => f.svar === null;
 
 /**
  * § 33.6.2 (VS-U17, VS-U19, VS-U27): svaret på hver forespørsel. TEs begrunnelse etter annet
  * ledd b og fristkravet svarer på forespørselen de uttrykkelig viser til i `gjelder`, aldri
- * etter rekkefølgen i journalen (HF-U1, LV-U18 punkt 3), også et krav lagt til med kravskjemaet
- * (VS-U88 punkt 3). Gir forespørselen og elementet som svarte, eller `null`. Et fristkrav
- * uten `gjelder`, sendt dagen før forespørselen eller tidligere, står i `kravFoer` (OV-U109,
- * OV-U104).
+ * etter rekkefølgen i journalen (HF-U1, LV-U18 punkt 3). Gir forespørselen og elementet som
+ * svarte, eller `null`.
  */
 export function svarPaaForesporsler(
-  dokumenter: Iterable<Pick<Dokument, 'id' | 'registrert' | 'krav' | 'utsagn' | 'opplysninger'>>
+  dokumenter: Iterable<Pick<Dokument, 'id' | 'registrert' | 'krav' | 'utsagn'>>
 ): ForesporselOgSvar[] {
   const ut: ForesporselOgSvar[] = [];
   const ubesvart = (gjelder: string | undefined) =>
@@ -420,8 +359,7 @@ export function svarPaaForesporsler(
           foresporsel: u.id,
           svar: null,
           medKrav: false,
-          kravFoer: null,
-          sendt: dagenSendt({ id: u.id, dokument: d.id }, d),
+          sendt: registrertDato(d),
         });
       if (u.art === 'foresporselssvar') {
         const f = ubesvart(u.gjelder);
@@ -432,11 +370,6 @@ export function svarPaaForesporsler(
       if (krav.spor !== 'frist') continue;
       const f = ubesvart(krav.gjelder);
       if (f) Object.assign(f, { svar: krav.id, medKrav: true });
-      if (krav.gjelder !== undefined) continue;
-      const dag = dagenSendt({ id: krav.id, dokument: d.id }, d);
-      for (const x of ut)
-        if (x.kravFoer === null && dag !== null && x.sendt !== null && dag < x.sendt)
-          x.kravFoer = krav.id;
     }
   }
   return ut;
@@ -456,11 +389,8 @@ export function foresporselsrelasjon(
 ): Foresporselsrelasjon | null {
   // Forespørselen kan bare sendes før det første fristkravet (VS-U19), så det er kravet som
   // svarer. Senere kravversjoner står i samme forhold til forespørselen (VS-U20).
-  // OV-U109, OV-U111: etter et krav sendt før forespørselen utledes ingen virkning etter § 33.6.2
-  // tredje, fjerde eller femte ledd, heller ikke for kravet som svarte.
-  const uten = svar.filter((s) => s.kravFoer === null);
-  const krav = uten.find((s) => s.medKrav)?.svar;
+  const krav = svar.find((s) => s.medKrav)?.svar;
   if (krav) return { art: 'svar', gjelder: krav };
-  const begrunnelse = uten.filter((s) => s.svar !== null).at(-1)?.svar;
+  const begrunnelse = svar.filter((s) => s.svar !== null).at(-1)?.svar;
   return begrunnelse ? { art: 'begrunnelse', gjelder: begrunnelse } : null;
 }

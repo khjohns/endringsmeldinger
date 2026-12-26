@@ -110,7 +110,7 @@ export interface Sporsblankett {
 type Rettidighet = StandpunktIArt['rettidighet'];
 /** Et standpunkt som kan være en innsigelse: rettidigheten, eller kravet om antall dager (§ 33.6.1). */
 type Innsigelse = Rettidighet | StandpunktIArt['spesifisering'];
-type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
+export type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
 
 type Forutsetningsrute = Extract<Blankettrute, { art: 'forutsetning' }>;
 
@@ -186,18 +186,24 @@ export class Blankettbygger {
     {
       erklaering,
       storForbokstav = false,
+      sendt,
     }: {
       erklaering?: Brevhenvisning['erklaering'];
       storForbokstav?: boolean;
+      /** Datoen parten oppga for et dokument, når den er en annen enn i dokumentet. */
+      sendt?: string;
     } = {}
   ): Brevhenvisning {
     const { j, nytt } = this.t;
-    const d = j.dokumentMed(dokument)!;
+    // Et dokument en part har lagt til, er ikke et brev og har ikke nummer. Da gjelder omtalen.
+    const d = j.dokumentMed(dokument);
+    const nummer = d?.brevnummer ?? null;
     const entydig =
-      !j.erRegistrert(dokument) &&
-      d.brevnummer !== null &&
-      j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === d.brevnummer).length === 1;
-    const tekst = entydig ? ORD.brevet(d.brevnummer!, norskDato(d.registrert)) : j.brevet(dokument);
+      nummer !== null &&
+      j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === nummer).length === 1;
+    const tekst = entydig
+      ? ORD.brevet(nummer, norskDato(d!.registrert))
+      : j.brevet(dokument, sendt);
     return {
       art: 'brevhenvisning',
       tekst: storForbokstav ? stor(tekst) : tekst,

@@ -9,22 +9,15 @@ import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../../regler/beloep.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
-import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
-import {
-  lageneISvaret,
-  standpunktetErSubsidiaert,
-  vurdertVedRegistreringen,
-} from '../../utledning/predikater.ts';
+import { lageneISvaret, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
-import { sakenNaa, type SakenPaaDagen } from '../../utledning/rettingen.ts';
 import type {
   EnighetIRapporten,
   Enighetsvirkning,
   Sporssenkning,
   Sporsvisning,
 } from '../../utledning/visning.ts';
-import { sisteRettingFor } from '../../utledning/rettingen.ts';
 import {
   beloepeneILagene,
   fasteBeloepIKravet,
@@ -35,13 +28,11 @@ import {
   type FasteBeloep,
 } from './format.ts';
 import { etterBeregningsregel, type Beregningsregel, type Part, type Svar } from '../../typer.ts';
-import { type VarselIEtEldreKrav, varslerIEldreKrav } from './utledning.ts';
 import { lagFraForholdet } from '../forhold/frysing.ts';
 
 /**
  * Byggherrens svar på vederlaget slik visningen viser det (svarene i #1047 24.10): postene
- * og påberopelsene med lagene brevet ga dem (`postlisten`), brevet og parten. Et registrert
- * svar er appens vurdering ved registreringen (MM-U17 (opphevet av MM-U50)). `eldreKravversjon` skiller svaret på
+ * og påberopelsene med lagene brevet ga dem (`postlisten`), brevet og parten. `eldreKravversjon` skiller svaret på
  * en eldre kravversjon fra kravet som venter på svar (MM-U24, MM-U9).
  */
 export interface Vederlagssvaret {
@@ -51,7 +42,6 @@ export interface Vederlagssvaret {
   part: Part;
   kravversjon: string;
   eldreKravversjon: boolean;
-  vurdertVedRegistreringen: boolean;
   poster: Vederlagspost[];
   paaberopt: Paaberopt[];
 }
@@ -77,7 +67,6 @@ export function vederlagssvaret(u: Utledning, svar: Svar): Vederlagssvaret {
     part: element.part,
     kravversjon: svar.gjelder,
     eldreKravversjon: svar.gjelder !== slikDenVises(u).spor.vederlag.gjeldendeKrav?.id,
-    vurdertVedRegistreringen: vurdertVedRegistreringen(u, svar.id),
     ...postlisten(svar, svar.beslutningsgrunnlag.virkninger, forskyvningIBrevet(svar, u)),
   };
 }
@@ -116,38 +105,9 @@ const SENKNING_I_VEDERLAGET: Sporssenkning = {
       : null,
 };
 
-/**
- * Varselet i et eldre krav for en kravpost, med datoen som gjelder for det eldre kravet etter TEs
- * rettinger (MM-U63, A4 i #2509).
- */
-export interface VarseletIEtEldreKrav extends VarselIEtEldreKrav {
-  sendt: string | null;
-  rettetIDokument?: string;
-}
-
-/**
- * OV-U120, G-18 i BF-49: kravpostene som har et krav utenfor rekken som varsel, med brevet og
- * datoen som gjelder for det på dagen `p`, så byggherren ser hvilket brev som er varselet for posten
- * (D-15, U-15, A2 og A3 i #2509).
- */
-export function varseleneIEldreKrav(p: SakenPaaDagen): VarseletIEtEldreKrav[] {
-  const u = p.saken;
-  return varslerIEldreKrav(p).map((v) => {
-    const krav = slikDenVises(u).spor.vederlag.kravUtenforRekken.find(
-      (k) => k.dokument === v.dokument
-    )!;
-    const retting = sisteRettingFor(p.rettinger, krav.id);
-    return {
-      ...v,
-      sendt: datoenSomGjelder({ journal: u.journal, rettinger: [...p.rettinger] }, krav),
-      ...(retting ? { rettetIDokument: retting.dokument } : {}),
-    };
-  });
-}
-
 export const VISNING_I_VEDERLAGET = {
   // OV-U15: der TE krever endring, kreves det ikke varsel etter § 34.1.2 (§ 34.1.1).
-  varseletikett: (u) => (varselEtter3412KrevesIkke(sakenNaa(u)) ? 'varsel_kreves_ikke' : null),
+  varseletikett: (u) => (varselEtter3412KrevesIkke(u) ? 'varsel_kreves_ikke' : null),
   paaleggFrafalt: () => false,
   kravetErEtterspurt: () => false,
   senkning: SENKNING_I_VEDERLAGET,

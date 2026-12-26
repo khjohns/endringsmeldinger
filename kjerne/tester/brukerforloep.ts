@@ -251,11 +251,13 @@ export async function kjoerBrukerforloep(
     bane,
     til,
     paastand,
+    kontroller,
     valg = isolert(b),
   }: {
     bane?: Bane;
     til?: string;
     paastand?: Paastand;
+    kontroller?: boolean;
     valg?: { nyId: NyId; klokke: Klokke };
   } = {}
 ): Promise<{ k: Kjoering; bane: Bane }> {
@@ -264,6 +266,7 @@ export async function kjoerBrukerforloep(
   const b2 = bane ?? isolertBane(b, valg);
   const k = await kjoer(somForloep(b), b2, {
     paastand,
+    kontroller,
     til: til === undefined ? undefined : kontrollpunkt(b, til).etter,
     valg,
     saker: andreSaker(b, valg),

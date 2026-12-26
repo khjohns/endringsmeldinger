@@ -12,7 +12,7 @@ import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { t
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
-import { erRegistrert, lesJournal } from '../format/leser.ts';
+import { dokumenterI, lesJournal, registrertDato } from '../format/leser.ts';
 import { utled } from '../sakstyper/register.ts';
 import { rapporten, type Rapporten } from '../utledning/rapport.ts';
 import { telling, type SakITellingen, type Tellingen } from '../utledning/telling.ts';
@@ -29,7 +29,6 @@ import {
   type Utfall,
 } from '../kommandoer/skriving.ts';
 import { maaGodkjennes } from '../kommandoer/godkjenning.ts';
-import { datoenSomGjelder } from '../utledning/dagene.ts';
 import { kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
@@ -38,6 +37,7 @@ import { forseringKanVelges, visning } from '../utledning/visning.ts';
 import type { Bane } from './bane.ts';
 import { testklokke, tilfeldigeIder, type Klokke, type NyId } from './testmiljoe.ts';
 import {
+  dokumenteneFoerKravet,
   kommandoFor,
   mellomlager,
   Navn,
@@ -48,7 +48,7 @@ import {
   type Handling,
 } from './klient.ts';
 import type { Kommando } from '../kommandoer/kommando.ts';
-import { SPOR, type Journalrad, type Relasjonsart, type Sakskode } from '../typer.ts';
+import { type Dokumentpunkt, type Journalrad, type Relasjonsart, type Sakskode } from '../typer.ts';
 import { utstedelse, type LestKoeSak } from '../kommandoer/endringsordre.ts';
 import { kraveneISaken } from '../kommandoer/poster.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
@@ -57,7 +57,6 @@ import {
   type LestAnnenSak,
   type LestEndringsordre,
 } from '../kommandoer/bestridelse.ts';
-import { varsleneOgKraveneI } from '../kommandoer/rettingen.ts';
 
 export type Kontroll = {
   etter: number;
@@ -491,7 +490,7 @@ export class Kjoering {
       return null;
     }
     const journal = await this.bane.journal();
-    const versjon = journal.at(-1)!.versjon;
+    let versjon = journal.at(-1)!.versjon;
     // #2999: henvisningsraden en handling i en annen sak skriver i denne (#2998), som når
     // byggherren sender en endringsordre i en EO-sak som omfatter saken.
     if (h.handling === 'henvisning') {
@@ -568,8 +567,21 @@ export class Kjoering {
       this.sist = { utfall: { godtatt: true, hendelser: [rad] }, nye: 1 };
       return this.sist.utfall;
     }
-    const vurdert = await this.vurder(h);
+    let vurdert = await this.vurder(h);
     let utfall = vurdert.utfall;
+    // Varslene kravet oppgir at er gitt før det, legges til i egne dokumenter når kravet godtas.
+    const foran: Journalrad[] = [];
+    const dokumentene = utfall.godtatt ? dokumenteneFoerKravet(h) : [];
+    for (const d of dokumentene) {
+      const lagtTil = (await this.utfoer(d))!;
+      if (!lagtTil.godtatt) return lagtTil;
+      foran.push(...lagtTil.hendelser);
+    }
+    if (foran.length) {
+      vurdert = await this.vurder(h);
+      utfall = vurdert.utfall;
+      versjon = (await this.bane.journal()).at(-1)!.versjon;
+    }
     if (utfall.godtatt && this.bane.kommando) {
       // Serveren vurderer kommandoen på nytt og skriver radene med sine egne ID-er.
       const rader = await this.bane.kommando(vurdert.kommando, partFor(h), versjon);
@@ -579,6 +591,7 @@ export class Kjoering {
     }
     if (utfall.godtatt) {
       this.skrevet.push(...utfall.hendelser.map((r) => r.event_id));
+      utfall = { godtatt: true, hendelser: [...foran, ...utfall.hendelser] };
       this.navngi(h, utfall);
       await this.skrivBestridelsen(h, utfall.hendelser.at(-1)!);
     }
@@ -652,6 +665,13 @@ export class Kjoering {
   private navngi(h: Handling, utfall: Extract<Utfall, { godtatt: true }>): void {
     const rad = utfall.hendelser.at(-1)!;
     const data = rad.data as { krav?: { id: string }[]; svar?: { id: string }[] };
+    if (rad.event_type === 'dokument_lagt_til') {
+      this.navngiDokumentet(h.handling === 'revisjon' ? h.dokument : h.navn, rad);
+      if (h.handling === 'revisjon') this.navn.sett(h.navn, punkteneI(rad)[0].id);
+      if (h.handling === 'brev')
+        (h.svar as Handling[]).forEach((s, i) => this.navn.sett(s.navn, punkteneI(rad)[i].id));
+      return;
+    }
     if (h.handling === 'brev') {
       this.navn.sett(h.navn, rad.event_id);
       (h.svar as Handling[]).forEach((s, i) => this.navn.sett(s.navn, data.svar![i].id));
@@ -672,15 +692,7 @@ export class Kjoering {
       const foran = utfall.hendelser.slice(0, -1);
       foran.forEach((r, i) => {
         const navn = `${h.navn}#varselbrevet${foran.length > 1 ? i + 1 : ''}`;
-        this.navn.sett(navn, r.event_id);
-        for (const o of (r.data.opplysninger ?? []) as { id: string; hva: string }[])
-          this.navn.sett(`${navn}#${o.hva}`, o.id);
-        const utsagn = (r.data.utsagn ?? []) as { id: string; art: string }[];
-        for (const x of utsagn) {
-          const like = utsagn.filter((y) => y.art === x.art);
-          const nr = like.length > 1 ? like.indexOf(x) + 1 : '';
-          this.navn.sett(`${navn}#${x.art}${nr}`, x.id);
-        }
+        this.navngiDokumentet(navn, r);
       });
       for (const o of (rad.data.opplysninger ?? []) as { id: string; hva: string }[])
         this.navn.sett(`${h.navn}#${o.hva}`, o.id);
@@ -692,7 +704,21 @@ export class Kjoering {
       }
     }
   }
+
+  /** Dokumentet heter etiketten, og et punkt i det `<etikett>#<arten>`. Et varsel har ID-en et brev viser til. */
+  private navngiDokumentet(etikett: unknown, rad: Journalrad): void {
+    this.navn.sett(etikett, rad.event_id);
+    if (typeof etikett !== 'string') return;
+    const punktene = punkteneI(rad);
+    for (const p of punktene) {
+      const like = punktene.filter((x) => x.art === p.art);
+      const nr = like.length > 1 ? like.indexOf(p) + 1 : '';
+      this.navn.sett(`${etikett}#${p.art}${nr}`, p.varsel_id ?? p.id);
+    }
+  }
 }
+
+const punkteneI = (rad: Journalrad) => (rad.data.innhold ?? []) as Dokumentpunkt[];
 
 /** Verdien på stien i utledningen, visningen, handlingene eller siste utfall. */
 /**
@@ -751,6 +777,14 @@ export function lesTellingen(sti: string, t: Tellingen, k: Kjoering): unknown {
   }
 }
 
+/** Utledningen har ikke lenger det stien leser: det fulgte av datoene og virkningen av et dokument (OV-U150 punkt 1). */
+const fjernet = (sti: string): never => {
+  throw new Forutsetning(`${sti}: utledningen har ikke lenger dette`);
+};
+
+/** Et dokument med et krav eller et svar står ikke i rekken (OV-U150 punkt 1), så ingen er utenfor den. */
+const UTENFOR_REKKEN: string[] = [];
+
 export function les(sti: string, u: Utledning, k: Kjoering): unknown {
   const [hode, ...hale] = sti.split('.');
   const id = (navn: string) => k.navn.id(navn);
@@ -762,13 +796,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
   // OV-U4: et svar i et registrert brev har ingen virkning og står bare i journalen. Et svar
   // sendt fra appen leses bare i utledningen, så et som mister virkningen, ikke finnes.
   const svaretSomSendt = () => {
-    const s =
-      u.svar[id(hale[0])]?.svar ??
-      u.journal
-        .flatMap((h) =>
-          h.art === 'dokument' && erRegistrert(h.dokument.opplysninger) ? h.dokument.svar : []
-        )
-        .find((x) => x.id === id(hale[0]));
+    const s = u.svar[id(hale[0])]?.svar;
     if (!s) throw new Forutsetning(`${sti}: svaret ${hale[0]} finnes ikke`);
     return s;
   };
@@ -779,12 +807,12 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return u.spor[hale[0] as 'forhold'].gjeldendeKrav?.id ?? null;
     // OV-U102: kravene sendt før totalentreprenørens siste krav i sporet.
     case 'krav_utenfor_rekken':
-      return u.spor[hale[0] as 'forhold'].kravUtenforRekken.map((k) => k.id);
+      return UTENFOR_REKKEN;
     case 'gjeldende_svar':
       return u.spor[hale[0] as 'forhold'].gjeldendeSvar?.id ?? null;
     // OV-U103: byggherrens svar sendt før det gjeldende svaret på samme kravversjon.
     case 'svar_utenfor_rekken':
-      return u.spor[hale[0] as 'forhold'].svarUtenforRekken.map((s) => s.id);
+      return UTENFOR_REKKEN;
     case 'svar':
       return svaretSomSendt()[hale[1] as 'gjelder' | 'erstatter' | 'dokument' | 'akseptfrist'];
     case 'standpunkt': {
@@ -797,10 +825,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     case 'virkning':
       return svar().virkninger.find((p) => p.art === hale[1])?.virkning ?? null;
     case 'annet_varsel':
-      // Et standpunkt i svaret, eller innsigelsen svaret er lest med (VS-U11, OV-U5).
-      return svar().gjaldtEtAnnetVarsel.map(
-        (id) => svar().virkninger.find((x) => x.standpunkt === id)?.art
-      );
+      return fjernet(sti);
     case 'beslutningsgrunnlag':
       return (
         (svar().svar.beslutningsgrunnlag as unknown as Record<string, unknown> | null)?.[hale[1]] ??
@@ -826,7 +851,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     case 'subsidiaer_aarsaker':
       return u.spor[hale[0] as 'vederlag'].subsidiaer;
     case 'uten_virkning':
-      return u.utenVirkning.map((x) => x.element);
+      return fjernet(sti);
     case 'paaberopelse':
       return svar().svar.paaberopelse;
     case 'forhold_avklart':
@@ -838,7 +863,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     case 'frafalt':
       return u.frafalt;
     case 'endringsordre':
-      return u.endringsordre;
+      return u.endringsordre === null ? 'nei' : 'ja';
     // LV-U27, LV-U49: Vår ref. og Deres ref. i det frosne hodet til brevet med elementet, med
     // brevnummeret alene når koden har sakens merking. Saksnummeret er 17 i minnet og det
     // serveren tildeler i saksruta.
@@ -854,7 +879,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     }
     case 'registrert': {
       const h = u.journal.find((j) => j.id === hendelsenMed(id(hale[0]), u));
-      return h?.art === 'dokument' ? erRegistrert(h.dokument.opplysninger) : null;
+      return h ? h.art === 'lagt_til' : null;
     }
     // FO-U10 punkt 1, og dagene fristene flyttes med (VS-U88 punkt 15).
     case 'kan_velge_forsering':
@@ -876,29 +901,16 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return hale[0] === 'frist'
         ? (u.spor.frist.varsler['33.4']?.dokument ?? null)
         : (u.spor.vederlag.varsler['34.1.2']?.dokument ?? null);
-    case 'opplysning': {
-      const o = u.opplysninger.find((x) => x.opplysning.id === id(hale[0]));
-      if (hale.length === 1 || !o) return o ? 'finnes' : null;
-      if (hale[1] === 'dato') return 'dato' in o.opplysning ? o.opplysning.dato : null;
-      if (hale[1] === 'oppfylt') return 'oppfylt' in o.opplysning ? o.opplysning.oppfylt : null;
-      if (hale[1] === 'gjelder') return 'gjelder' in o.opplysning ? o.opplysning.gjelder : null;
-      if (hale[1] === 'oppgitt_av') return o.opplysning.oppgittAv;
-      throw new Error(`Ukjent felt i opplysningen: ${hale[1]}`);
-    }
+    case 'opplysning':
+      return fjernet(sti);
     case 'handlinger':
       return handlinger(u, hale[0] as 'TE');
-    // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder for
-    // varselet eller kravet etter TEs rettinger (`datoenSomGjelder`).
     case 'dato_som_gjelder': {
-      const e = SPOR.flatMap((spor) =>
-        [u.spor[spor], u.bortfalt[spor]].flatMap(varsleneOgKraveneI)
-      ).find((x) => x.id === id(hale[0]));
-      return e ? datoenSomGjelder(u, e) : null;
+      const brev = [...dokumenterI(u.journal)].find((d) => d.id === hendelsenMed(id(hale[0]), u));
+      return brev ? registrertDato(brev) : null;
     }
-    case 'dato_ved_svar': {
-      const brev = hendelsenMed(id(hale[0]), u);
-      return u.datoerVedSvar[brev]?.find((d) => d.gjelder === id(hale[1]))?.dato ?? null;
-    }
+    case 'dato_ved_svar':
+      return fjernet(sti);
     // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): TEs opplysninger om datoen,
     // med datoen, og opplysningen som var TEs siste da svaret ble gitt (designdelen).
     case 'datoopplysninger':
@@ -909,7 +921,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       const v = visning(u, k.kjerne.regler);
       if (hale[0] === 'status') return v.status?.kode ?? null;
       if (hale[0] === 'etiketter') return v.spor[hale[1] as 'forhold'].etiketter;
-      if (hale[0] === 'opplysning') return v.opplysninger[id(hale[1])] ?? null;
+      if (hale[0] === 'opplysning') return fjernet(sti);
       if (hale[0] === 'merknader') return v.merknader;
       // HF-U29 punkt 8: senkningen i det gjeldende svaret, eller ett felt i den.
       if (hale[0] === 'senkning') {
@@ -922,12 +934,12 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
         return v.spor[hale[1] as 'forhold'].enigheterOmEldreSvar.map(
           (e) => `${e.svar}:${e.gjeldendeSvar ?? 'ikke_sammenliknet'}`
         );
-      // OV-U62: begge partenes registrerte brev ved kravet i sporet.
+      // OV-U62: begge partenes dokumenter ved kravet i sporet.
       if (hale[0] === 'registrerte_brev')
-        return v.spor[hale[1] as 'forhold'].registrerteBrev.map((b) => b.dokument);
-      // OV-U17, OV-U18: rettingen av registreringen, eller `null`.
+        return v.spor[hale[1] as 'forhold'].dokumenter.map((d) => d.id);
+      // OV-U17, OV-U18: rettingen av dokumentet, eller `null`.
       if (hale[0] === 'rettet')
-        return v.registrerteBrev.find((b) => b.dokument === id(hale[1]))?.rettetAv ?? null;
+        return u.dokumentene.find((d) => d.id === id(hale[1]))?.rettetAv ?? null;
       const rad = v.journal.find((j) => j.hendelse === hendelsenMed(id(hale[1]), u));
       return rad ? (rad.tolket ? 'tolket' : 'ikke_tolket') : null;
     }
@@ -951,7 +963,6 @@ function hendelsenMed(id: string, u: Utledning): string {
       ...d.krav.map((x) => x.id),
       ...d.svar.flatMap((s) => [s.id, ...s.standpunkter.map((p) => p.id)]),
       ...d.utsagn.map((x) => x.id),
-      ...d.opplysninger.map((x) => x.id),
     ];
     if (ider.includes(id)) return h.id;
   }
@@ -1045,7 +1056,13 @@ export async function kjoer(
     til = forloep.steg.length,
     valg,
     saker = [],
+    kontroller = true,
   }: {
+    /**
+     * `false` utfører bare stegene, for sammenligningen med grunnlaget. Et steg kjernen avviser, hoppes
+     * over, så brevet mangler og resten av forløpet likevel sammenlignes.
+     */
+    kontroller?: boolean;
     paastand?: Paastand;
     kjerne?: Kjerne;
     til?: number;
@@ -1065,22 +1082,22 @@ export async function kjoer(
   }
   k.sist = { utfall: null, nye: 0 };
 
-  await kontrollerEtter(forloep, 0, k, paastand);
+  if (kontroller) await kontrollerEtter(forloep, 0, k, paastand);
   for (const [i, h] of forloep.steg.slice(0, til).entries()) {
     const journalFor = JSON.stringify(await bane.journal());
     const u = await k.send(h);
     if (u && !u.godtatt) {
       if (JSON.stringify(await bane.journal()) !== journalFor)
         throw new Forutsetning(`steg ${i + 1} ble avvist, men journalen endret seg`);
-      const ventet = forloep.kontroller.some(
-        (x) => x.etter === i + 1 && !x.prov && 'avvist' in x.forventet
-      );
+      const ventet =
+        !kontroller ||
+        forloep.kontroller.some((x) => x.etter === i + 1 && !x.prov && 'avvist' in x.forventet);
       if (!ventet)
         throw new Forutsetning(
           `steg ${i + 1} (${h.handling}) avvist: ${u.avvisning.regel}: ${u.avvisning.melding}`
         );
     }
-    await kontrollerEtter(forloep, i + 1, k, paastand);
+    if (kontroller) await kontrollerEtter(forloep, i + 1, k, paastand);
   }
   return k;
 }

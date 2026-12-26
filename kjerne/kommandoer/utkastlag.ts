@@ -6,7 +6,7 @@
 
 import { rettidighetenStaarIBrevet } from '../frosset/brevtekst.ts';
 import { etikett } from '../frosset/ordlyd.ts';
-import { innsigelserLestMedILagene, laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
+import { laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
 import { innsigelserSvaretLesesMed, virkninger } from '../frosset/standpunkt.ts';
 
 import { UgyldigVurdering } from '../regler/feil.ts';
@@ -23,33 +23,20 @@ import {
   type Standpunktsvirkning,
   type Virkning,
 } from '../typer.ts';
-import { paaberopelsenPaaDagen, svaretPaaForholdetPaaDagen } from '../utledning/gjeldende.ts';
-import type { SakenPaaDagen } from '../utledning/rettingen.ts';
+import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
+import type { Utledning } from '../utledning/typer.ts';
 
 /**
  * Lagene i svarutkastet i et spor, regnet som brevet regner dem (OV-U32, OV-U33, S1-A i #1400).
  * Grunnene fra svaret på forholdet står foran sporet, og `virkning`, `lag` og `etikett` for hvert
- * standpunkt er flyttet ned med dem. Svaret på forholdet og påberopelsen er de som gjaldt dagen
- * svaret ble sendt, som når svaret
- * fryses og kontrolleres (#2057, #2011). Svaret leses med innsigelsene fra svarene før som det
- * ikke sier noe om, som når det fryses (VS-U81, VS-U119), mot kravversjonen `krav` svaret gjelder.
+ * standpunkt er flyttet ned med dem. Svaret leses med innsigelsene fra svarene før som det
+ * ikke sier noe om, som når det fryses (VS-U81), mot kravversjonen `krav` svaret gjelder.
  */
-export function lageneIUtkastet(
-  svar: Svarinnhold,
-  krav: Krav,
-  p: SakenPaaDagen,
-  regler: Regelsett
-) {
-  const g = svaretPaaForholdetPaaDagen(p);
+export function lageneIUtkastet(svar: Svarinnhold, krav: Krav, p: Utledning, regler: Regelsett) {
+  const g = svaretPaaForholdet(p);
   const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
-  const paaberopelse = paaberopelsenPaaDagen(p);
-  // VS-U119: et svar lagt til (`p.dag`) leses også med innsigelsen mot varselet for hele kravet.
-  const staar = innsigelserSvaretLesesMed(
-    svar,
-    krav,
-    innsigelseneFoer(p, svar.spor, krav.id),
-    p.dag === null ? null : { paaberopelse, regler }
-  );
+  const paaberopelse = p.spor.forhold.gjeldendeKrav;
+  const staar = innsigelserSvaretLesesMed(svar, krav, innsigelseneFoer(p, svar.spor, krav.id));
   const virket: Standpunktsvirkning[] = virkninger(
     svar,
     paaberopelse,
@@ -68,11 +55,6 @@ export function lageneIUtkastet(
     lag,
     etikett: lag.map((l) => (l !== null && flereLag ? etikett(l) : null)),
     iBrevet: iBrevet(svar, p, krav.id),
-    // VS-U119, VS-U120: innsigelsene mot varslene svaret leses med, i laget de står i.
-    lestMed: innsigelserLestMedILagene(virket, staar, svar.standpunkter).map((x) => ({
-      hjemmel: x.hjemmel,
-      lag: x.lag + grunner.length,
-    })),
   };
 }
 
@@ -85,7 +67,7 @@ export function lageneIUtkastet(
  */
 export function iBrevet(
   svar: Pick<Svarinnhold, 'spor' | 'standpunkter'>,
-  p: SakenPaaDagen,
+  p: Utledning,
   svaretGjelder?: string
 ): boolean[] {
   const innsigelser = innsigelseneISporene(
@@ -99,25 +81,15 @@ export function iBrevet(
   );
 }
 
-/**
- * Kravversjonen svarutkastet gjelder: det gjeldende kravet for et svar fra løsningen, og for et svar
- * lagt til kravversjonen i `gjelder`, som kontrollen av svaret leser (OV-U98, D-7 i BF-49).
- */
-export function kravetUtkastetGjelder(
-  { saken, dag }: SakenPaaDagen,
-  utkast: Pick<Svarutkast, 'spor' | 'gjelder'>
-): Krav {
-  const sporet = saken.spor[utkast.spor];
-  const krav =
-    dag === null ? sporet.gjeldendeKrav : sporet.krav.find((k) => k.id === utkast.gjelder);
+/** Kravversjonen svarutkastet gjelder: det gjeldende kravet i sporet. */
+export function kravetUtkastetGjelder(u: Utledning, utkast: Pick<Svarutkast, 'spor'>): Krav {
+  const krav = u.spor[utkast.spor].gjeldendeKrav;
   if (!krav) throw new Error(`Svarutkastet gjelder ikke en kravversjon i ${utkast.spor}.`);
   return krav;
 }
 
 /**
- * Forutsetningene for hvert standpunkt i skjemaets form (OV-U32): grunnene fra forholdet, det
- * innsigelsene svaret leses med i et tidligere lag rammer det med (`lestMed`, VS-U119), alle
- * standpunktene eller de `rammer` gir (VS-U120), og det
+ * Forutsetningene for hvert standpunkt i skjemaets form (OV-U32): grunnene fra forholdet, og det
  * hvert standpunkt i et tidligere lag rammer standpunktet med, etter sporets `rammer`. Brevet har
  * bare laget rett foran (`svarlagene.ts` i visningen). Et standpunkt uten lag har ingen.
  */
@@ -125,19 +97,13 @@ export function forutsetningene<F>(
   standpunkter: readonly Standpunkt[],
   lag: readonly (number | null)[],
   grunner: readonly F[],
-  rammer: (s: Standpunkt, t: Standpunkt) => F | null,
-  lestMed: readonly {
-    lag: number;
-    forutsetning: F;
-    rammer?: (t: Standpunkt) => boolean;
-  }[] = []
+  rammer: (s: Standpunkt, t: Standpunkt) => F | null
 ): F[][] {
   return standpunkter.map((t, i) => {
     const l = lag[i]!;
     if (l === null) return [];
     return [
       ...grunner,
-      ...lestMed.flatMap((x) => (x.lag < l && (!x.rammer || x.rammer(t)) ? [x.forutsetning] : [])),
       ...standpunkter.flatMap((s, j) => {
         const lj = lag[j]!;
         const f = lj !== null && lj < l ? rammer(s, t) : null;

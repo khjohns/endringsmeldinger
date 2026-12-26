@@ -24,13 +24,12 @@ import {
   KanIkkeUttrykkes,
   kravpostenI,
   kunnskapsdatoTekst,
-  norskDato,
   tidligere,
   gjelderAnnenKravpost,
   gjelderAnnetVarsel,
   utelates,
   varseletIEtAnnetBrev,
-  varseletFoer,
+  varseletErVedlagt,
   type Tema,
   type Kravsporsbrevtekst,
   type StandpunktIArt,
@@ -296,9 +295,6 @@ function leddIVederlaget(
     return ledd;
   }
   const sine: Linjeledd[] = [];
-  // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til leses med.
-  if (staar.some((x) => x.hjemmel === '34.1.2'))
-    sine.push({ tekst: linjeordlyd.forSentFoer('34.1.2'), virkning: 1 });
   const begrenset = begrensningen(svar, v);
   // OV-U26: hver post for seg når kravet har posten etter § 34.1.3 annet ledd, med
   // begrensningen som eget ledd foran posten.
@@ -323,15 +319,6 @@ function leddIVederlaget(
             : linjeordlyd.begrenset(kroner(begrenset.begrenset)),
         virkning: virkning(begrenset.id),
       });
-    // VS-U120: innsigelsen etter § 34.1.3 et svar lagt til leses med, uten beløp, i laget foran
-    // posten.
-    else if (b.saerskilt && staar.some((x) => x.hjemmel === '34.1.3')) {
-      const lag = virkning(b.id);
-      sine.push({
-        tekst: linjeordlyd.forSentFoer('34.1.3'),
-        virkning: typeof lag === 'number' ? lag - 1 : lag,
-      });
-    }
     // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder posten og står i
     // sitt lag, med TEs oppgjørsform som hjemmel (OV-U106). KA-U68: justeringen som er bestridt, likeså.
     const form = svar.standpunkter.find(
@@ -551,14 +538,13 @@ function kravetISammendraget(krav: Krav): Blankettledd[] {
 
 // ---------- Kravet og varslene i blanketten ----------
 
-/** Setningen om varselet gitt før kravet, med vedlegget og den rettede datoen (VS-U51, LV-U83). */
+/** Setningen om varselet gitt før kravet, med vedlegget (VS-U51). */
 function omVarseletFoer(
   hjemmel: Vederlagsvarselhjemmel,
   varsel: string,
   setningen: (brevet: Blankettledd, tillegget: readonly Setning[]) => Setning,
   b: Blankettbygger
 ): Setning {
-  const { rettet, iOmtalen, vedlagt } = varseletFoer(varsel, b.t);
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   const element = b.t.j.element(varsel);
   // VS-U100: varselet etter § 34.1.2 gjelder hele kravet, også når det er gitt i et annet varsel.
@@ -568,14 +554,7 @@ function omVarseletFoer(
       : undefined;
   return setningen(b.brevetMed(varsel), [
     ...(arbeid === undefined ? [] : [[BLANKETT.varseletGjelder(arbeid)]]),
-    ...(vedlagt ? [[BLANKETT.vedlagt]] : []),
-    ...(rettet
-      ? [
-          iOmtalen
-            ? BLANKETT.datoenErRettet(b.brevet(rettet.dokument))
-            : BLANKETT.rettet(b.brevet(rettet.dokument), norskDato(rettet.dato)),
-        ]
-      : []),
+    ...(varseletErVedlagt(varsel, b.t) ? [[BLANKETT.vedlagt]] : []),
   ]);
 }
 
@@ -591,25 +570,16 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
     '34.1.3': !!produktivitetspostI(k),
   };
   for (const hjemmel of ['34.1.2', '34.1.3'] as const) {
-    const foer = gjelder[hjemmel] ? saken.varsletFoer[hjemmel] : undefined;
-    // VS-U96 punkt 25, VS-U125: et varsel som ligger ved kravet, omtales også når det ikke er det
-    // første etter bestemmelsen, eller bestemmelsen ikke gjelder (OV-U15).
-    const eget = saken.registrerteVarsler[hjemmel];
-    const vedlagt = eget !== foer && eget && varseletFoer(eget, b.t).vedlagt ? eget : undefined;
-    if (!gjelder[hjemmel] && !vedlagt) continue;
+    if (!gjelder[hjemmel]) continue;
+    const foer = saken.varsletFoer[hjemmel];
     const omtalen = (varsel: string) =>
       omVarseletFoer(hjemmel, varsel, (brevet, til) => BLANKETT.varslet(hjemmel, brevet, til), b);
     const kunnskapsdato = hjemmel === '34.1.3' ? kunnskapsdatoIKravet(k) : undefined;
     varsler.push({
       punkt: hjemmel,
-      naa: gjelder[hjemmel] && foer === undefined,
+      naa: foer === undefined,
       tekst: [
-        ...(foer !== undefined
-          ? omtalen(foer)
-          : gjelder[hjemmel]
-            ? [BLANKETT.varsler(hjemmel)]
-            : []),
-        ...(vedlagt ? [...(gjelder[hjemmel] ? [' '] : []), ...omtalen(vedlagt)] : []),
+        ...(foer === undefined ? [BLANKETT.varsler(hjemmel)] : omtalen(foer)),
         ...(kunnskapsdato === undefined ? [] : [` ${kunnskapsdatoTekst(kunnskapsdato)}`]),
       ],
     });
