@@ -140,11 +140,20 @@ Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden etter
   aldri samme fil samtidig. En fil begge trenger, går til det ene sporet, og det andre
   venter.
 - Et issue som krever kartlegging eller spørsmål til oppdragsgiver, starter i egen økt.
-- **Flere PR-er i én økt.** En økt kan levere flere PR-er etter hverandre og ta det
-  neste relaterte issuet mens CI går på den forrige, så lenge konteksten trengs
-  («Fortsett så lenge konteksten trengs» i
-  [arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst)). Et urelatert issue får
-  ny økt.
+- **Én oppgave per økt.** Tre byggeøkter på rad gikk over 500 000 tokens 26.12, fordi
+  oppdraget var for stort (#3498).
+  - Kjør `forkontroll` før en byggeøkt som endrer kjernen, serveren eller mange tester. Er
+    oppgaven for stor, deles den før økta starter.
+  - En økt får ikke en liten oppgave i tillegg, som å rette et dokument først. Det er en
+    egen økt.
+  - Blir mange eksisterende tester røde, deles arbeidet i to økter: Den første skriver
+    regelen og de nye testene. Den andre retter de eksisterende testene og registrene, og
+    kjører reviewet.
+  - De røde testene rettes av en subagent, som svarer med hver endret forventning og
+    grunnen. Økta kontrollerer lista.
+  - Oppdraget har filene, linjene og testene fra forkontrollen.
+- **Flere PR-er i én økt.** En økt tar en ny oppgave bare når den er liten, bygger på det
+  økta nettopp har lest, og økta har brukt under 300 000 tokens. Ellers starter en ny økt.
 - **Størrelse per PR.** Ingen grense på antall linjer. Arbeidet deles i flere PR-er
   bare når delene kan merges hver for seg, for eksempel én per bestemmelse eller
   delområde. Henger delene sammen, tar samme økt dem etter hverandre.
