@@ -15,6 +15,7 @@ const pakke = (nr: number, p: Partial<Sakspakke> = {}): Sakspakke => ({
   lagt_fram: `2026-10-0${nr}T08:00:00.000Z`,
   kommentar: null,
   verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+  beloep_lagt_fram: 0,
   handling: null,
   venter_paa_deg: false,
   kan_trekkes: true,

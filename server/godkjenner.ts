@@ -177,6 +177,9 @@ async function verdien(
   return fullmaktsverdi(svar, utledJournal(journal, kjerne), frister, kjerne.regler);
 }
 
+/** `verdi` er den fra da svaret ble lagt fram, og `verdiNaa` den godkjenneren må ha fullmakt til. */
+type MedVerdienNaa<T extends LagretPakke = LagretPakke> = T & { verdiNaa: Fullmaktsverdi };
+
 /**
  * De åpne pakkene med verdien slik den er nå (GFK-U43). Sakene i prosjektet leses én gang. Er saken
  * endret siden svaret ble lagt fram, sendes det ikke, og verdien er den fra da.
@@ -185,15 +188,16 @@ async function medVerdienNaa<T extends LagretPakke>(
   foresp: Foresp,
   pakker: T[],
   { kjerne }: Avh
-): Promise<T[]> {
-  if (pakker.every((p) => p.handling)) return pakker;
+): Promise<MedVerdienNaa<T>[]> {
+  if (pakker.every((p) => p.handling)) return pakker.map((p) => ({ ...p, verdiNaa: p.verdi }));
   const { sakene, fristgrunnlagetFor } = await lesFristgrunnlagene(foresp, kjerne);
   return pakker.map((p) => {
     const sak = sakene.get(p.sakId);
-    if (p.handling || !sak?.u.forstaatt || sak.journal.at(-1)?.versjon !== p.saksversjon) return p;
+    if (p.handling || !sak?.u.forstaatt || sak.journal.at(-1)?.versjon !== p.saksversjon)
+      return { ...p, verdiNaa: p.verdi };
     const svar = [p.brev.kommando.svar].flat() as Svarutkast[];
     const { frister } = fristgrunnlagetFor(p.sakId);
-    return { ...p, verdi: fullmaktsverdi(svar, sak.u, frister, kjerne.regler) };
+    return { ...p, verdiNaa: fullmaktsverdi(svar, sak.u, frister, kjerne.regler) };
   });
 }
 
@@ -352,7 +356,7 @@ const handlingssvar = (h: LagretHandling, navn: ReadonlyMap<string, string>) => 
 });
 
 const pakkesvar = (
-  p: LagretPakke,
+  p: MedVerdienNaa,
   navn: ReadonlyMap<string, string>,
   versjon: number,
   { aktor }: BhKontekst
@@ -364,7 +368,8 @@ const pakkesvar = (
   godkjenner: navn.get(p.godkjennerId) ?? p.godkjennerId,
   lagt_fram: p.opprettet,
   kommentar: p.kommentar,
-  verdi: p.verdi,
+  verdi: p.verdiNaa,
+  beloep_lagt_fram: p.verdi.beloep,
   kommando: p.brev.kommando,
   handling: p.handling && handlingssvar(p.handling, navn),
   venter_paa_deg: p.handling === null && p.godkjennerId === aktor.toLowerCase(),
@@ -409,9 +414,12 @@ async function visPakken(
     const p = await lesPakke(foresp, sakId, pakkeId);
     if (!p) return ingenPakke();
     const navn = await lesNavnene(foresp, sakId);
-    const svar = pakkesvar(p, navn, await saksversjonen(foresp, sakId), kontekst);
-    const kan = p.handling === null && !svar.saken_er_endret;
-    const journal = kan ? await lesJournal(foresp, sakId, false) : [];
+    const versjon = await saksversjonen(foresp, sakId);
+    const verdiNaa =
+      p.handling === null && p.saksversjon === versjon
+        ? await verdien(foresp, sakId, await lesJournal(foresp, sakId, false), p.brev.kommando, avh)
+        : p.verdi;
+    const svar = pakkesvar({ ...p, verdiNaa }, navn, versjon, kontekst);
     return [
       200,
       {
@@ -419,7 +427,6 @@ async function visPakken(
         status: p.handling === null ? 'aapen' : 'lukket',
         godkjenning: {
           ...svar,
-          ...(kan ? { verdi: await verdien(foresp, sakId, journal, p.brev.kommando, avh) } : {}),
           utarbeidet_av: { navn: navn.get(p.aktorId) ?? p.aktorId, stilling: p.stilling },
           stilling: svar.venter_paa_deg ? await lesSisteStilling(foresp) : null,
         },
@@ -449,6 +456,13 @@ class Stoppet extends Error {
     this.svar = svar;
   }
 }
+
+/** Svaret når brevet er sendt, med fullmakten som er lagret, også når den ble bekreftet i en annen fane. */
+const sendt = (eventId: string | null, fullmakt: Fullmakt | null) => ({
+  success: true,
+  event_id: eventId,
+  fullmakt,
+});
 
 async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
   const { sakId, ressurs, kropp } = f;
@@ -489,7 +503,7 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         const h = pakke.handling;
         if (h)
           return h.handling === 'godkjent'
-            ? lagret([201, { success: true, event_id: h.eventId }], utfallUsikkert)
+            ? lagret([201, sendt(h.eventId, h.fullmakt)], utfallUsikkert)
             : lukket();
         if (erInaktiv(f)) return kontraktInaktiv();
         return { pakke, navn: await lesNavnene(foresp, sakId) };
@@ -554,7 +568,7 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
     if (!foerste.skriv) return (await lukketImens()) ?? regelavvisning(foerste.avvisning);
     vekk(avh);
     const { event_id, versjon } = foerste.rad;
-    return lagret([201, { success: true, event_id, versjon }], utfallUsikkert);
+    return lagret([201, { ...sendt(event_id, fullmakt), versjon }], utfallUsikkert);
   } catch (feil) {
     if (feil instanceof Stoppet) return feil.svar;
     if (
@@ -693,7 +707,7 @@ export const GODKJENNINGSRUTER: readonly Saksrute[] = [
   ),
 ];
 
-const koesvar = (prosjektId: string, prosjektnavn: string) => (p: Koerad) => ({
+const koesvar = (prosjektId: string, prosjektnavn: string) => (p: MedVerdienNaa<Koerad>) => ({
   pakke_id: p.pakkeId,
   prosjekt_id: prosjektId,
   prosjektnavn,
@@ -703,7 +717,8 @@ const koesvar = (prosjektId: string, prosjektnavn: string) => (p: Koerad) => ({
   brevtittel: p.brev.vist.brevtittel ?? null,
   saksbehandler: p.saksbehandler ?? p.aktorId,
   lagt_fram: p.opprettet,
-  beloep: p.verdi.beloep,
+  beloep: p.verdiNaa.beloep,
+  beloep_lagt_fram: p.verdi.beloep,
 });
 
 /**

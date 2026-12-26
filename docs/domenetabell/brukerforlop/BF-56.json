@@ -1695,6 +1695,11 @@
       "dato": "2026-12-26",
       "forhold": "#3533",
       "hva": "GFK-U48: et svar som er lagt fram, hører til byggherren og ikke til ett team. Alle i byggherrens team kan se det, legge det fram og ta det tilbake. Skissen er ikke endret."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "#3533",
+      "hva": "Svarene fra oppdragsgiver på #3545 og #3546: alle på byggherrens side leser brevet på den samme siden som godkjenneren mens det venter, og siden sier at fullmakten er endret, men ikke hvorfor. Skissen er ikke endret."
     }
   ]
 }

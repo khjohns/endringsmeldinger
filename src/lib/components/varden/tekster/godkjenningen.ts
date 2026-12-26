@@ -51,10 +51,12 @@ export const GODKJENNINGEN = haerdet({
   sendtTidligere: (b: Brevref) => `${brevrefStor(b)} er sendt tidligere`,
   sendtAv: (part: Part, d: string) =>
     `Det er ikke brevet du skal godkjenne. ${part === 'TE' ? 'Totalentreprenøren' : 'Byggherren'} sendte det ${dato(d)}.`,
+  sendtAvHosAnnen: (part: Part, d: string) =>
+    `Det er ikke brevet som er til godkjenning. ${part === 'TE' ? 'Totalentreprenøren' : 'Byggherren'} sendte det ${dato(d)}.`,
   breveneISaken: 'Brevene i saken',
   breveneErSendt: 'Brevene er sendt. Brevet du skal godkjenne, er ikke sendt ennå.',
+  breveneErSendtHosAnnen: 'Brevene er sendt. Brevet som er til godkjenning, er ikke sendt ennå.',
   tilbakeTilBrevet: 'Tilbake til brevet til godkjenning',
-  tilBrevet: 'Tilbake til brevet',
   sammeKrav: 'Brev om samme krav',
   andreBrev: 'Andre brev i saken',
 
@@ -77,6 +79,7 @@ export const GODKJENNINGEN = haerdet({
   endret: 'Endret',
   foer: (hva: string) => `Før ${hva}`,
   foerUbegrenset: 'ubegrenset fullmakt',
+  endretSidenFramlegging: 'Fullmakten er endret siden svaret ble lagt fram. Brevet er ikke sendt.',
   ikkeSendtEndret:
     'Brevet er ikke sendt. Fullmakten ble endret mens du leste. Innholdet i brevet er det samme.',
 
@@ -238,6 +241,12 @@ export const GODKJENNINGEN = haerdet({
 
   // Kortet på siden for saken. `navn` er tittelen på brevet.
   brevet: 'Brevet',
+  tilBrevet: 'Til brevet',
+  kreverNaa: (naa: string, foer: string) => `Brevet krever nå ${naa}, før ${foer}.`,
+  maaBekrefte: (godkjenner: string | null) =>
+    godkjenner === null
+      ? 'Du må bekrefte den nye fullmakten.'
+      : `${godkjenner} må bekrefte den nye fullmakten. Du trenger ikke gjøre noe.`,
   hosDeg: (navn: string) => `${navn} er til godkjenning hos deg`,
   hos: (navn: string, godkjenner: string) => `${navn} er til godkjenning hos ${godkjenner}`,
   lagtFramAvDa: (hvem: string, d: string) => `Lagt fram av ${hvem} ${naar(d)}.`,

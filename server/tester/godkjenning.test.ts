@@ -1056,6 +1056,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
 
     it('godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen viser den', async () => {
       const lagt = [await enDag(), await enDag()];
+      for (const { sti } of lagt)
+        expect((await send(godkjenner, sti)).kropp.godkjenning).toMatchObject({
+          verdi: { beloep: 0 },
+          beloep_lagt_fram: 0,
+        });
       const kropper = [await godkjenningen(lagt[0]!), await godkjenningen(lagt[1]!)];
       const { pool } = o.datalag.base;
       // Begge venter etter at de har regnet verdien, eller på hverandre før de regner den.
@@ -1082,12 +1087,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       const igjen = lagt[utfall.findIndex((s) => s.status !== 201)]!;
       const koen = (await send(godkjenner, '/api/godkjenninger')).kropp.godkjenninger;
       expect(koen).toContainEqual(
-        expect.objectContaining({ pakke_id: igjen.pakkeId, beloep: SATS })
+        expect.objectContaining({ pakke_id: igjen.pakkeId, beloep: SATS, beloep_lagt_fram: 0 })
       );
       const { kropp } = await send(o.bh, `/api/kjerne/saker/${igjen.sakId}/godkjenninger`);
-      expect((kropp.godkjenninger as object[])[0]).toMatchObject({ verdi: { beloep: SATS } });
-      expect((await send(o.bh, igjen.sti)).kropp.godkjenning).toMatchObject({
-        verdi: { beloep: SATS },
+      const endret = { verdi: { beloep: SATS }, beloep_lagt_fram: 0 };
+      expect((kropp.godkjenninger as object[])[0]).toMatchObject(endret);
+      expect((await send(o.bh, igjen.sti)).kropp.godkjenning).toMatchObject(endret);
+
+      // En fane med den nye verdien godkjenner først, og så den som ble åpnet før verdien ble endret.
+      const fullmakt = { art: 'beloep', beloep: SATS };
+      const foerste = await send(
+        godkjenner,
+        `${igjen.sti}/godkjenn`,
+        await godkjenningen(igjen, { fullmakt })
+      );
+      expect(foerste).toMatchObject({ status: 201, kropp: { fullmakt } });
+      const gammel = kropper[lagt.indexOf(igjen)];
+      expect(await send(godkjenner, `${igjen.sti}/godkjenn`, gammel)).toMatchObject({
+        status: 201,
+        kropp: { event_id: foerste.kropp.event_id, fullmakt },
       });
     });
   });

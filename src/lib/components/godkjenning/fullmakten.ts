@@ -3,7 +3,7 @@
  * GFK-U34 punkt 4). Verdien er regnet av serveren. En ukjent verdi krever ubegrenset fullmakt og vises
  * aldri som 0 kr (GFK-U29).
  */
-import type { Fullmakt, Verdi } from '#lib/api/godkjenning.ts';
+import type { Fullmakt, Sakspakke, Verdi } from '#lib/api/godkjenning.ts';
 import { dager, kroner } from '#lib/kjernesak/endringsordre.ts';
 import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
 
@@ -125,3 +125,20 @@ export function fullmaktsvisning(
 /** «185 000 kr» eller «ubegrenset fullmakt», for endringen og kvitteringen. */
 export const fullmaktsord = (f: Fullmakt): string =>
   f.art === 'ubegrenset' ? T.foerUbegrenset : kroner(f.beloep);
+
+/** Fullmakten brevet krevde da det ble lagt fram, når det krever en annen nå (U-27), ellers `null`. */
+export const endretFra = ({
+  verdi,
+  beloep_lagt_fram: beloep,
+}: Pick<Sakspakke, 'verdi' | 'beloep_lagt_fram'>): string | null =>
+  verdi.beloep === beloep
+    ? null
+    : fullmaktsord(beloep === null ? { art: 'ubegrenset' } : { art: 'beloep', beloep });
+
+/** Fullmakten som kreves, midt i en setning: «fullmakt til 185 000 kr». */
+export const fullmaktsleddet = (beloep: number | null): string =>
+  beloep === null
+    ? T.foerUbegrenset
+    : beloep === 0
+      ? T.medFullmaktTilBrevet
+      : T.medFullmaktTil(kroner(beloep));

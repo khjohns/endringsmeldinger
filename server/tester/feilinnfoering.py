@@ -1863,8 +1863,8 @@ FEILINNFOERINGER = [
      "",
      "godkjennes to svar samtidig, regnes verdien"),
     ("S3533b", "køen og sakslisten viser verdien fra da svaret ble lagt fram (GFK-U43)", "server/godkjenner.ts",
-     "  if (pakker.every((p) => p.handling)) return pakker;",
-     "  if (kjerne) return pakker;",
+     "  if (pakker.every((p) => p.handling)) return",
+     "  if (kjerne) return",
      "godkjennes to svar samtidig, regnes verdien"),
     ("S3533c", "basen godtar en tidligere hendelse som svaret godkjenningen sendte (GFK-U7)", "database/objekter/koe_api.registrer_godkjenningshandling.sql",
      "\n            AND transaksjon = CURRENT_TRANSACTION_ID())",
@@ -1886,6 +1886,14 @@ FEILINNFOERINGER = [
      "        WHERE p.sak_id = @sak_id)\n    THROW 51409, N'Byggherren",
      "        WHERE p.sak_id = @sak_id AND p.aktor_team_id = @team)\n    THROW 51409, N'Byggherren",
      "byggherren har høyst ett svar til godkjenning i saken, også fra to team"),
+    ("S3533h", "listen og svaret viser verdien nå som den fra da svaret ble lagt fram (U-27 i BF-56)", "server/godkjenner.ts",
+     "  verdi: p.verdiNaa,\n  beloep_lagt_fram: p.verdi.beloep,",
+     "  verdi: p.verdiNaa,\n  beloep_lagt_fram: p.verdiNaa.beloep,",
+     "godkjennes to svar samtidig, regnes verdien"),
+    ("S3533i", "svaret på en godkjenning som alt er gjort, har fullmakten i fanen og ikke den som er lagret (GFK-U34 punkt 4)", "server/godkjenner.ts",
+     "sendt(h.eventId, h.fullmakt)",
+     "sendt(h.eventId, fullmakt)",
+     "godkjennes to svar samtidig, regnes verdien"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

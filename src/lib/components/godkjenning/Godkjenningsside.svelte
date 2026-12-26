@@ -1,6 +1,7 @@
 <!--
   Siden der godkjenneren leser svaret slik det blir sendt, bekrefter fullmakten og godkjenner eller
-  returnerer det (BF-56). Brevet lages i kjernen med begge underskriverne, og serveren avviser et
+  returnerer det (BF-56). De andre på byggherrens side leser det samme her, uten å kunne godkjenne
+  eller returnere (GFK-U48). Brevet lages i kjernen med begge underskriverne, og serveren avviser et
   annet enn det godkjenneren har sett (LV-U2).
 -->
 <script lang="ts">
@@ -38,10 +39,12 @@
     type Brevet,
   } from '#lib/components/varden/lesing.ts';
   import {
+    BREVKONTROLL,
     brevrefStor,
     brevtittel,
     dato,
     GODKJENNINGEN as T,
+    MOTTATT,
     SAKEN,
   } from '#lib/components/varden/tekster/index.ts';
   import { brevfeltene, harTekst } from '#lib/kjernesak/brevtekst.ts';
@@ -52,7 +55,7 @@
   import Returskjema from './Returskjema.svelte';
   import Stans from './Stans.svelte';
   import { brevvalget, type Besvart } from './brevene.ts';
-  import { fullmaktsord, fullmaktsvisning } from './fullmakten.ts';
+  import { endretFra, fullmaktsord, fullmaktsvisning } from './fullmakten.ts';
   import { brevlenken } from './lenken.ts';
 
   let {
@@ -106,14 +109,20 @@
   const godkjenning = $derived(pakken?.godkjenning ?? null);
   const saksbehandler = $derived(godkjenning?.saksbehandler ?? '');
   const u = $derived(kjernesak.utledning);
-  const kanBehandles = $derived(
-    !!godkjenning?.venter_paa_deg && !godkjenning.saken_er_endret && kjernesak.kontraktAktiv
+  /** En annen enn godkjenneren leser brevet. Serveren avviser at hen godkjenner eller returnerer. */
+  const leser = $derived(!!godkjenning && !godkjenning.handling && !godkjenning.venter_paa_deg);
+  const kanVises = $derived(
+    !!godkjenning &&
+      !godkjenning.handling &&
+      !godkjenning.saken_er_endret &&
+      (leser || kjernesak.kontraktAktiv)
   );
   const brevet = $derived(
-    godkjenning && kanBehandles
+    godkjenning && kanVises
       ? kjernesak.tilGodkjenning(godkjenning.kommando, {
           utarbeidetAv: godkjenning.utarbeidet_av,
           stilling: stilling.trim() || null,
+          ...(leser ? { godkjenner: godkjenning.godkjenner } : {}),
         })
       : null
   );
@@ -127,8 +136,23 @@
   const fristnavn = (id: number | null) =>
     kjernesak.kontraktsfrister?.find((f) => f.fristId === id)?.navn ?? null;
   const fullmakten = $derived(
-    godkjenning ? fullmaktsvisning(godkjenning.verdi, godkjenning.kommando, fristnavn) : null
+    godkjenning
+      ? fullmaktsvisning(
+          godkjenning.verdi,
+          godkjenning.kommando,
+          fristnavn,
+          leser ? 'saksbehandleren' : 'godkjenneren'
+        )
+      : null
   );
+  /** Fullmakten godkjenneren bekreftet, når godkjenningen ble avvist og brevet krever en annen nå. */
+  const avvistMed = $derived(
+    foer && fullmakten && foer !== fullmaktsord(fullmakten.fullmakt) ? foer : null
+  );
+  /** Fullmakten før endringen. Den godkjenneren bekreftet, går foran den fra da brevet ble lagt fram. */
+  const endret = $derived(avvistMed ?? (godkjenning ? endretFra(godkjenning) : null));
+  /** ID-en til overskriften i den første delen av panelet. */
+  const foersteOverskrift = $derived(`${uid}-${endret ? 'fullmakt' : 'om'}`);
   /** Det første standpunktet i brevet, med brevets egne ord. */
   const standpunktet = $derived(
     harTekst(brevet)
@@ -177,15 +201,15 @@
     }
     const bekreftetFullmakt = fullmakten.fullmakt;
     sender = true;
-    feil = beskjed = foer = null;
+    feil = beskjed = null;
     try {
-      const { event_id } = await godkjennBrevet(prosjektId, sakId, pakkeId, {
+      const { event_id, fullmakt } = await godkjennBrevet(prosjektId, sakId, pakkeId, {
         kommando_id: nyKommandoId(),
         brev: $state.snapshot(brevfeltene(brevet)) as ReturnType<typeof brevfeltene>,
         fullmakt: bekreftetFullmakt,
         stilling: stilling.trim() || null,
       });
-      gjort = { art: 'sendt', fullmakt: bekreftetFullmakt, brevId: event_id };
+      gjort = { art: 'sendt', fullmakt, brevId: event_id };
       ukjentUtfall = false;
       void hentTilGodkjenning();
       await kjernesak.last();
@@ -207,7 +231,11 @@
       // Før lesingen, så den gamle bekreftelsen ikke står når lesingen feiler og prøves på nytt.
       bekreftet = false;
       foer = fullmaktsord(bekreftetFullmakt);
-      if (await last()) await fokuser(() => fullmaktsdelen);
+      if (await last()) {
+        // Er verdien tilbake på den bekreftede, står avvisningen ved knappen i stedet for ved beløpet.
+        if (!avvistMed) feil = (e as ApiError).message;
+        await fokuser(() => fullmaktsdelen);
+      }
       return;
     }
     if (kode === 'ANNEN_BREVTEKST' || kode === 'LOEPENUMMER_TATT') {
@@ -281,20 +309,20 @@
   async function avbrytReturen() {
     returnerer = false;
     grunn = null;
-    await fokuser(() => document.getElementById(`${uid}-om`));
+    await fokuser(() => document.getElementById(foersteOverskrift));
   }
 
   async function vis(hva: typeof her) {
     her = hva;
     await fokuser(() =>
       hva === 'brevet'
-        ? (document.getElementById(`${uid}-om`) ??
+        ? (document.getElementById(foersteOverskrift) ??
           document.querySelector<HTMLElement>(`#${CSS.escape(uid)}-panel h2`))
         : document.getElementById(`${uid}-ikke-dette`)
     );
   }
 
-  /** Teksten når brevet ikke er til godkjenning hos den innloggede. */
+  /** Teksten når brevet ikke kan vises til godkjenning. */
   const stansen = $derived.by((): { tittel: string; tekst: string[]; saken?: boolean } | null => {
     if (!godkjenning) return null;
     const h = godkjenning.handling;
@@ -320,15 +348,16 @@
         tekst: [T.tokTilbake(h.av, h.tidspunkt), T.trengerIkke],
         saken: true,
       };
-    if (!kjernesak.kontraktAktiv)
+    if (!leser && !kjernesak.kontraktAktiv)
       return { tittel: T.inaktiv, tekst: [T.inaktivGrunn], saken: true };
     if (feilkoden(stanset) === 'IKKE_LENGER_GODKJENNER') return UTEN_TILGANG;
-    if (!godkjenning.venter_paa_deg)
-      return { tittel: T.ikkeHosDeg, tekst: [T.venterPaa(godkjenning.godkjenner)], saken: true };
     if (godkjenning.saken_er_endret || feilkoden(stanset) === 'BREVET_ER_ENDRET')
       return {
         tittel: T.endretSak,
-        tekst: [T.endretSakGrunn(saksbehandler), T.endretSakMaa(saksbehandler)],
+        tekst: [
+          T.endretSakGrunn(saksbehandler),
+          leser ? T.taTilbakeOgSeOver : T.endretSakMaa(saksbehandler),
+        ],
         saken: true,
       };
     if (stanset)
@@ -390,19 +419,68 @@
   </section>
 {/snippet}
 
+{#snippet venterPaa()}
+  {#if leser && godkjenning}<p class="venter">{T.venterPaa(godkjenning.godkjenner)}</p>{/if}
+{/snippet}
+
+{#snippet omBrevet()}
+  {#if godkjenning && valget}
+    <h2 id={`${uid}-om`} tabindex="-1">{T.omBrevet}</h2>
+    {#if !endret}{@render venterPaa()}{/if}
+    {#if standpunktet}<p>{standpunktet}</p>{/if}
+    <dl>
+      <dt>{T.lagtFramAv}</dt>
+      <dd>{T.lagtFram(saksbehandler, godkjenning.lagt_fram)}</dd>
+      {#if valget.svarerPaa.length}
+        <dt>{T.svarerPaa}</dt>
+        {#each valget.svarerPaa as s (s.brev.id)}
+          <dd>{besvart(s)}, {dato(s.brev.sendt ?? s.brev.registrert)}</dd>
+        {/each}
+      {/if}
+      <dt>{T.mottaker}</dt>
+      <dd>{mottaker}</dd>
+    </dl>
+  {/if}
+{/snippet}
+
+{#snippet omFullmakten()}
+  {#if fullmakten}
+    <Fullmaktsdel
+      id={`${uid}-fullmakt`}
+      visning={fullmakten}
+      foer={endret}
+      avvist={!!avvistMed}
+      bind:overskrift={fullmaktsdelen}
+    />
+    {#if endret}{@render venterPaa()}{/if}
+    {#if !leser}
+      <p class="uten">
+        <Knapp variant="lenke" kompakt onclick={() => aapneReturen(true)}
+          >{T.returnerUtenFullmakt}</Knapp
+        >
+      </p>
+    {/if}
+  {/if}
+{/snippet}
+
 <svelte:head><title>{[tittel, T.tittel, 'Termino'].filter(Boolean).join(' – ')}</title></svelte:head
 >
 
 <div class="termino side">
   <Topplinje {bruker} {prosjekt} />
   <header class="saksrad">
-    <Tilbakelenke href={resolve('/godkjenninger')}>{T.tittel}</Tilbakelenke>
+    {#if leser}
+      <Tilbakelenke href={saken}>{BREVKONTROLL.tilbake(MOTTATT.saken)}</Tilbakelenke>
+    {:else}
+      <Tilbakelenke href={resolve('/godkjenninger')}>{T.tittel}</Tilbakelenke>
+    {/if}
     {#if tittel}
       <div class="saken">
         {#if sakskode}<span class="kode">{sakskode}</span>{/if}
         <h1>{tittel}</h1>
       </div>
-      {#if tilBehandling}<Knapp variant="lenke" dempet iFlukt href={saken}>{T.aapneSaken}</Knapp
+      {#if tilBehandling && !leser}<Knapp variant="lenke" dempet iFlukt href={saken}
+          >{T.aapneSaken}</Knapp
         >{/if}
     {/if}
     {#if !gjort && koen.length > 1 && plassen >= 0}
@@ -511,14 +589,14 @@
 
       <div class="to" style:--panelhoeyde={`${resten}px`}>
         {#if her === 'alle'}
-          {@render ikkeDette(T.breveneISaken, T.breveneErSendt)}
+          {@render ikkeDette(T.breveneISaken, leser ? T.breveneErSendtHosAnnen : T.breveneErSendt)}
           <div class="ark">
             <Brevlisten sammeKrav={valget.sammeKrav} andre={valget.andre} onles={vis} />
           </div>
         {:else if typeof her === 'object'}
           {@render ikkeDette(
             T.sendtTidligere(her),
-            T.sendtAv(her.avsender, her.sendt ?? her.registrert)
+            (leser ? T.sendtAvHosAnnen : T.sendtAv)(her.avsender, her.sendt ?? her.registrert)
           )}
           <div class="ark">
             <Brevpanel
@@ -534,21 +612,8 @@
           </div>
         {:else}
           {#if !returnerer}
-            <section class="panel om" aria-labelledby={`${uid}-om`}>
-              <h2 id={`${uid}-om`} tabindex="-1">{T.omBrevet}</h2>
-              {#if standpunktet}<p>{standpunktet}</p>{/if}
-              <dl>
-                <dt>{T.lagtFramAv}</dt>
-                <dd>{T.lagtFram(saksbehandler, godkjenning.lagt_fram)}</dd>
-                {#if valget.svarerPaa.length}
-                  <dt>{T.svarerPaa}</dt>
-                  {#each valget.svarerPaa as s (s.brev.id)}
-                    <dd>{besvart(s)}, {dato(s.brev.sendt ?? s.brev.registrert)}</dd>
-                  {/each}
-                {/if}
-                <dt>{T.mottaker}</dt>
-                <dd>{mottaker}</dd>
-              </dl>
+            <section class="panel om" aria-labelledby={foersteOverskrift}>
+              {#if endret}{@render omFullmakten()}{:else}{@render omBrevet()}{/if}
             </section>
           {/if}
           <div class="ark">
@@ -579,69 +644,65 @@
             </div>
           {:else}
             <div class="panel resten" bind:offsetHeight={resten}>
+              {#if endret}<section>{@render omBrevet()}</section>{/if}
               {#if godkjenning.kommentar}
                 <section>
                   <h2>{T.kommentarFra(saksbehandler)}</h2>
                   <p class="kommentar">{godkjenning.kommentar}</p>
                 </section>
               {/if}
-              <section>
-                <Fullmaktsdel visning={fullmakten} {foer} bind:overskrift={fullmaktsdelen} />
-                <p class="uten">
-                  <Knapp variant="lenke" kompakt onclick={() => aapneReturen(true)}
-                    >{T.returnerUtenFullmakt}</Knapp
-                  >
-                </p>
-              </section>
-              <section>
-                <h2>{T.naarDuGodkjenner}</h2>
-                <div class="virkninger">
-                  {#each T.virkninger(brevet.brevnummer, mottaker, saksbehandler, !!godkjenning.kommentar) as v, i (i)}
-                    <p>{v}</p>
-                  {/each}
-                </div>
-              </section>
-              <section class="send">
-                <Linjefelt
-                  id={`${uid}-stilling`}
-                  etikett={T.stilling}
-                  hjelp={T.stillingHjelp}
-                  bredde="tekst"
-                  valgfri
-                  inaktiv={sender}
-                  bind:verdi={stilling}
-                />
-                <label class="avkryss" class:ugyldig={manglerBekreftelse && !bekreftet}>
-                  <input
-                    type="checkbox"
-                    bind:checked={bekreftet}
-                    bind:this={avkrysning}
-                    aria-invalid={manglerBekreftelse && !bekreftet ? 'true' : undefined}
-                    aria-describedby={manglerBekreftelse && !bekreftet
-                      ? `${uid}-bekreft`
-                      : undefined}
+              {#if !endret}<section>{@render omFullmakten()}</section>{/if}
+              {#if !leser}
+                <section>
+                  <h2>{T.naarDuGodkjenner}</h2>
+                  <div class="virkninger">
+                    {#each T.virkninger(brevet.brevnummer, mottaker, saksbehandler, !!godkjenning.kommentar) as v, i (i)}
+                      <p>{v}</p>
+                    {/each}
+                  </div>
+                </section>
+                <section class="send">
+                  <Linjefelt
+                    id={`${uid}-stilling`}
+                    etikett={T.stilling}
+                    hjelp={T.stillingHjelp}
+                    bredde="tekst"
+                    valgfri
+                    inaktiv={sender}
+                    bind:verdi={stilling}
                   />
-                  <span>{fullmakten.bekreftelse}</span>
-                </label>
-                {#if manglerBekreftelse && !bekreftet}
-                  <p id={`${uid}-bekreft`} class="feilmelding">{T.manglerBekreftelse}</p>
-                {/if}
-                <Knapp variant="primaer" opptatt={sender} onclick={godkjenn}>
-                  <Send size={16} aria-hidden="true" />
-                  {sender ? T.sender : T.godkjenn}
-                </Knapp>
-                {#if feil && !sender}
-                  <Melding art="feil"
-                    ><strong>{T.ikkeSendt}</strong>
-                    <p>{feil}</p></Melding
-                  >
-                {/if}
-                {#if !sender}
-                  <Knapp variant="lenke" onclick={() => aapneReturen()}
-                    >{T.returnerTil(saksbehandler)}</Knapp
-                  >
-                {/if}
-              </section>
+                  <label class="avkryss" class:ugyldig={manglerBekreftelse && !bekreftet}>
+                    <input
+                      type="checkbox"
+                      bind:checked={bekreftet}
+                      bind:this={avkrysning}
+                      aria-invalid={manglerBekreftelse && !bekreftet ? 'true' : undefined}
+                      aria-describedby={manglerBekreftelse && !bekreftet
+                        ? `${uid}-bekreft`
+                        : undefined}
+                    />
+                    <span>{fullmakten.bekreftelse}</span>
+                  </label>
+                  {#if manglerBekreftelse && !bekreftet}
+                    <p id={`${uid}-bekreft`} class="feilmelding">{T.manglerBekreftelse}</p>
+                  {/if}
+                  <Knapp variant="primaer" opptatt={sender} onclick={godkjenn}>
+                    <Send size={16} aria-hidden="true" />
+                    {sender ? T.sender : T.godkjenn}
+                  </Knapp>
+                  {#if feil && !sender}
+                    <Melding art="feil"
+                      ><strong>{T.ikkeSendt}</strong>
+                      <p>{feil}</p></Melding
+                    >
+                  {/if}
+                  {#if !sender}
+                    <Knapp variant="lenke" onclick={() => aapneReturen()}
+                      >{T.returnerTil(saksbehandler)}</Knapp
+                    >
+                  {/if}
+                </section>
+              {/if}
             </div>
           {/if}
         {/if}
@@ -823,6 +884,9 @@
   .kommentar {
     white-space: pre-line;
     overflow-wrap: anywhere;
+  }
+  .venter {
+    margin-block: var(--spacing-2);
   }
   .uten {
     margin-top: var(--spacing-3);

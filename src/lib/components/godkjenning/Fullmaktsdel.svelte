@@ -1,30 +1,39 @@
 <!-- «Du må ha fullmakt til», med det beløpet er regnet av (U-8 i BF-56). -->
 <script lang="ts">
+  import Endretmerke from './Endretmerke.svelte';
   import type { Fullmaktsvisning } from './fullmakten.ts';
   import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
 
   let {
     visning,
+    id,
     foer = null,
+    avvist = false,
     nivaa = 2,
     overskrift = $bindable(null),
   }: {
     visning: Fullmaktsvisning;
-    /** Fullmakten godkjenneren bekreftet, når den er endret siden. */
+    /** ID-en til overskriften. */
+    id?: string;
+    /** Fullmakten før endringen: den godkjenneren bekreftet, eller den fra da brevet ble lagt fram. */
     foer?: string | null;
+    /** Godkjenningen ble avvist fordi fullmakten ble endret mens godkjenneren leste. */
+    avvist?: boolean;
     /** Nivået på overskriften. */
     nivaa?: 2 | 3;
     overskrift?: HTMLElement | null;
   } = $props();
 </script>
 
-<svelte:element this={`h${nivaa}`} class="overskrift" tabindex="-1" bind:this={overskrift}>
-  {visning.overskrift}{#if foer}<span class="merke">{T.endret}</span>{/if}
+<svelte:element this={`h${nivaa}`} {id} class="overskrift" tabindex="-1" bind:this={overskrift}>
+  {visning.overskrift}{#if foer}<Endretmerke />{/if}
 </svelte:element>
 {#if visning.stort}<p class="stort">{visning.stort}</p>{/if}
 {#if foer}
   <p class="foer">{T.foer(foer)}</p>
-  <p class="hvorfor" role="alert">{T.ikkeSendtEndret}</p>
+  <p class="hvorfor" role={avvist ? 'alert' : undefined}>
+    {avvist ? T.ikkeSendtEndret : T.endretSidenFramlegging}
+  </p>
 {/if}
 {#each visning.forklaringer as f, i (i)}<p class="dempet">{f}</p>{/each}
 {#if visning.linjer.length}
@@ -56,14 +65,6 @@
   .overskrift:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
-  }
-  .merke {
-    padding: 1px var(--spacing-2);
-    border-radius: var(--r-merke);
-    background: var(--brand-bg);
-    color: var(--brand);
-    font-size: 12px;
-    font-weight: 500;
   }
   .stort {
     font-size: 24px;

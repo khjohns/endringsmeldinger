@@ -727,6 +727,8 @@ tema = ["fullmakt", "godkjenning"]
 dekker = [
   "M:S3533a",
   "M:S3533b",
+  "M:S3533h",
+  "M:S3533i",
   "DM:koe_api.laas_godkjenningene",
   "DK:koe_api.laas_godkjenningene:51403",
   "DK:koe_api.laas_godkjenningene:51407",

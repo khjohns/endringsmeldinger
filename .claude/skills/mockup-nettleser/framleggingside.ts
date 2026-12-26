@@ -93,6 +93,13 @@ export function framleggingen(o: {
       await fyllUt(side, o.kommando);
       await fraBrevet('Se særlig på begrunnelsen.');
       await bilde('venter');
+      await side.getByRole('link', { name: 'Til brevet' }).click();
+      await kort(/^Brev til godkjenning$/);
+      if (await side.getByRole('button', { name: /^(Godkjenn|Returner)/ }).count())
+        throw new Error('Saksbehandleren kan godkjenne eller returnere sitt eget brev.');
+      await bilde('leses-av-andre');
+      await side.getByRole('link', { name: 'Tilbake til saken' }).click();
+      await kort(/er til godkjenning hos /);
       if (!o.taTilbake) return;
       await knapp('Ta brevet tilbake').click();
       await kort(/er et utkast igjen$/);
