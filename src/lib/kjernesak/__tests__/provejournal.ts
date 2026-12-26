@@ -35,7 +35,8 @@ export function skrevet(
   part: Part,
   kommando: unknown,
   vedlegg: Vedleggsoppslag = new Map(),
-  kontraktsfrister: Kontekst['kontraktsfrister'] = []
+  kontraktsfrister: Kontekst['kontraktsfrister'] = [],
+  dag = '2026-10-16'
 ): Journalrad[] {
   const utfall = forhaandsvis(
     kommando,
@@ -46,8 +47,7 @@ export function skrevet(
       aktoerId: part.toLowerCase(),
       part,
       teamId: null,
-      tidspunkt: () =>
-        new Date(`2026-10-16T${String(journal.length + 8).padStart(2, '0')}:00:00.000Z`),
+      tidspunkt: () => new Date(`${dag}T${String(journal.length + 8).padStart(2, '0')}:00:00.000Z`),
       nyId: () => crypto.randomUUID(),
     },
     journal,
