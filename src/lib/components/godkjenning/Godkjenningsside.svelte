@@ -103,7 +103,7 @@
   let fullmaktsdelen = $state<HTMLElement | null>(null);
   let resten = $state(0);
 
-  const godkjenning = $derived(pakken && 'godkjenning' in pakken ? pakken.godkjenning : null);
+  const godkjenning = $derived(pakken?.godkjenning ?? null);
   const saksbehandler = $derived(godkjenning?.saksbehandler ?? '');
   const u = $derived(kjernesak.utledning);
   const kanBehandles = $derived(
@@ -152,7 +152,7 @@
       const [lest] = await Promise.all([hentPakken(prosjektId, sakId, pakkeId), kjernesak.last()]);
       const foerste = pakken === null;
       pakken = lest;
-      if (foerste && 'godkjenning' in lest) stilling = lest.godkjenning.stilling ?? '';
+      if (foerste) stilling = lest.godkjenning.stilling ?? '';
       return true;
     } catch (e) {
       lastefeil = e;
@@ -296,27 +296,21 @@
 
   /** Teksten når brevet ikke er til godkjenning hos den innloggede. */
   const stansen = $derived.by((): { tittel: string; tekst: string[]; saken?: boolean } | null => {
-    if (!pakken) return null;
-    const h = godkjenning
-      ? godkjenning.handling
-      : 'egen_handling' in pakken
-        ? pakken.egen_handling
-        : null;
+    if (!godkjenning) return null;
+    const h = godkjenning.handling;
     if (h?.handling === 'godkjent')
       return {
         tittel: T.brevetErSendt,
-        tekst: [godkjenning ? T.godkjenteDa(h.av, h.tidspunkt) : T.duGodkjenteDa(h.tidspunkt)],
+        tekst: [T.godkjenteDa(h.av, h.tidspunkt)],
         saken: true,
       };
     if (h?.handling === 'returnert')
       return {
-        tittel: godkjenning ? T.returnertTil(saksbehandler) : T.returnert,
+        tittel: T.returnertTil(saksbehandler),
         tekst: [
-          T.returnerteDa(godkjenning ? h.av : 'Du', h.tidspunkt),
+          T.returnerteDa(h.av, h.tidspunkt),
           T.ingentingErSendt,
-          ...(h.kommentar
-            ? [godkjenning ? T.skrev(h.av, h.kommentar) : T.duSkrev(h.kommentar)]
-            : []),
+          ...(h.kommentar ? [T.skrev(h.av, h.kommentar)] : []),
         ],
         saken: true,
       };
@@ -326,10 +320,8 @@
         tekst: [T.tokTilbake(h.av, h.tidspunkt), T.trengerIkke],
         saken: true,
       };
-    if (pakken.status === 'kontrakt_inaktiv' || (godkjenning && !kjernesak.kontraktAktiv))
+    if (!kjernesak.kontraktAktiv)
       return { tittel: T.inaktiv, tekst: [T.inaktivGrunn], saken: true };
-    if (!godkjenning)
-      return { tittel: T.ikkeLenger, tekst: [T.tattTilbake, T.trengerIkke], saken: true };
     if (feilkoden(stanset) === 'IKKE_LENGER_GODKJENNER') return UTEN_TILGANG;
     if (!godkjenning.venter_paa_deg)
       return { tittel: T.ikkeHosDeg, tekst: [T.venterPaa(godkjenning.godkjenner)], saken: true };

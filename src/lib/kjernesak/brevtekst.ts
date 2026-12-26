@@ -7,6 +7,7 @@ import {
   type Vedleggsoppslag,
 } from '#kjerne/kommandoer/skriving.ts';
 import type { Avsnittsinndeling, ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import { maaGodkjennes } from '#kjerne/innganger/godkjenning.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
@@ -194,7 +195,8 @@ export function brevFor(
 
 /**
  * Brevet godkjenneren sender når svaret i pakken godkjennes, med begge underskriverne (GFK-U34 punkt
- * 6). Serveren lager det samme brevet og avviser et annet (LV-U2).
+ * 6). Serveren lager det samme brevet og avviser et annet (LV-U2). Saksbehandleren ser det med
+ * `godkjenner` som avsender før det legges fram.
  */
 export function brevTilGodkjenning(
   kommando: Record<string, unknown>,
@@ -202,10 +204,24 @@ export function brevTilGodkjenning(
   merking: Saksmerking,
   journal: Journalrad[],
   kjerne: Kjerne,
-  { utarbeidetAv, stilling }: { utarbeidetAv: Underskriver; stilling: string | null }
+  {
+    utarbeidetAv,
+    stilling,
+    godkjenner,
+  }: { utarbeidetAv: Underskriver; stilling: string | null; godkjenner?: string }
 ): Brev {
-  const kontekst = stemplet(sakId, 'BH', merking);
-  const godkjentAv = { navn: merking.brevhode?.avsender.navn ?? null, stilling };
+  const { brevhode } = merking;
+  const kontekst = stemplet(
+    sakId,
+    'BH',
+    brevhode && godkjenner !== undefined
+      ? {
+          ...merking,
+          brevhode: { ...brevhode, avsender: { ...brevhode.avsender, navn: godkjenner } },
+        }
+      : merking
+  );
+  const godkjentAv = { navn: godkjenner ?? brevhode?.avsender.navn ?? null, stilling };
   const vist = forhaandsvis(
     kommando,
     { ...kontekst, godkjenning: { utarbeidetAv, godkjentAv } },
@@ -213,6 +229,20 @@ export function brevTilGodkjenning(
     kjerne
   );
   return vist.godtatt ? brevFraRad(vist.hendelser.at(-1)!) : { avvisning: vist.avvisning };
+}
+
+/** Kommandoen lager et svar som går gjennom byggherrens godkjenning (`maaGodkjennes`). */
+export function gaarTilGodkjenning(
+  kommando: Record<string, unknown>,
+  sakId: string,
+  part: Part,
+  merking: Saksmerking,
+  journal: Journalrad[],
+  kjerne: Kjerne,
+  vedlegg?: Vedleggsoppslag
+): boolean {
+  const vist = forhaandsvis(kommando, stemplet(sakId, part, merking), journal, kjerne, vedlegg);
+  return vist.godtatt && maaGodkjennes(vist.hendelser.at(-1)!);
 }
 
 /**

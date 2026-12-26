@@ -22,7 +22,7 @@
     tittel: string;
     avsnitt: Pick<Avsnitt, 'overskrift' | 'oppbygning'>[];
     utkast?: boolean;
-    /** Brevet venter hos godkjenneren, som ser dagens dato. Underskriften settes ved godkjenningen (U-5 i BF-56). */
+    /** Underskriften settes ved godkjenningen. Hos godkjenneren er brevet ikke et `utkast` og har dagens dato (U-5 i BF-56). */
     tilGodkjenning?: boolean;
     /** Datoen i et utkast. Et sendt brev har sin egen i `ramme`. */
     dato: string;
@@ -51,7 +51,7 @@
 <div class="blankett">
   <header>
     {#if utkast || tilGodkjenning}<div class="stempel">
-        <Utkaststempel tekst={tilGodkjenning ? GODKJENNINGEN.stempel : undefined} />
+        <Utkaststempel tekst={tilGodkjenning && !utkast ? GODKJENNINGEN.stempel : undefined} />
       </div>{/if}
     {#if ramme.prosjekt !== null || ramme.kontrakt !== null}
       <p class="prosjekt">

@@ -248,22 +248,18 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
       }),
       'Brevet er ikke lenger til godkjenning',
     ],
-    [
-      'tatt tilbake, for en godkjenner i et annet team',
-      { status: 'lukket', egen_handling: null },
-      'Brevet er ikke lenger til godkjenning',
-    ],
-    [
-      'inaktiv kontrakt',
-      { status: 'kontrakt_inaktiv', egen_handling: null },
-      'Kontrakten er inaktiv',
-    ],
   ])('%s: siden sier hva som er skjedd, uten knappen for godkjenning', async (_, svar, tittel) => {
     api.hentPakken.mockResolvedValue(svar);
     vis();
     await overskrift(tittel);
     expect(screen.queryByRole('button', { name: GODKJENN })).toBeNull();
     expect(screen.getByRole('link', { name: 'Åpne saken' })).toBeInTheDocument();
+  });
+
+  it('i en inaktiv kontrakt sier siden at brevet ikke kan godkjennes (DL-U17 punkt 10)', async () => {
+    vis(medGrunnlag, false);
+    await overskrift('Kontrakten er inaktiv');
+    expect(screen.queryByRole('button', { name: GODKJENN })).toBeNull();
   });
 
   it('uten tilgang sier siden hvem som kan godkjenne', async () => {
@@ -326,20 +322,20 @@ describe('et ukjent utfall (U-20)', () => {
     vis();
     await godkjennMedBekreftelse();
     await overskrift('Vi vet ikke om brevet er sendt');
-    api.hentPakken.mockResolvedValue({
-      status: 'lukket',
-      egen_handling: {
-        handling: 'godkjent',
-        av: 'u-1',
-        tidspunkt: '2026-10-18T08:00:00.000Z',
-        grunn: null,
-        kommentar: null,
-        fullmakt: { art: 'beloep', beloep: 0 },
-        event_id: 'e-9',
-      },
-    });
+    api.hentPakken.mockResolvedValue(
+      pakken({
+        handling: {
+          handling: 'godkjent',
+          av: 'Ola Berg',
+          tidspunkt: '2026-10-18T08:00:00.000Z',
+          grunn: null,
+          kommentar: null,
+          fullmakt: { art: 'beloep', beloep: 0 },
+          event_id: 'e-9',
+        },
+      })
+    );
     await fireEvent.click(knapp('Kontroller om brevet er sendt'));
     await overskrift('Brevet er sendt');
-    expect(screen.queryByText(/u-1/)).toBeNull();
   });
 });
