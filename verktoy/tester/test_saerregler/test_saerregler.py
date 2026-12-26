@@ -90,6 +90,12 @@ def test_et_element_som_er_fjernet_meldes_med_raden():
         (_rad(utfall="spørsmål", grunn="G", bygget=[TEST]), "har `bygget`, men utfallet er spørsmål"),
         (_rad(bygget=[TEST + " x"]), "viser til en test som ikke finnes"),
         (_rad(bygget=["server/tester/katalog.test.ts"]), "viser til en test som ikke finnes"),
+        (_rad(bygget={"brevet": [TEST]}), "mangler `proeves`"),
+        (_rad(proeves=[]), "minst én prøve"),
+        (_rad(proeves=["brevet", "brevet"]), "hver prøve én gang"),
+        (_rad(proeves=["brevet"], bygget=[TEST]), "etter navnet på prøven"),
+        (_rad(proeves=["brevet"], bygget={"breven": [TEST]}), "breven, som ikke står i `proeves`"),
+        (_rad(proeves=["brevet"], bygget={"brevet": [TEST + " x"]}), "viser til en test som ikke finnes"),
         (_rad(id="SR-01", **{"del": "SR"}, tester=[TEST[:-3]]), "viser til en test som ikke finnes"),
         (_rad(id="SR-01", **{"del": "SR"}, tester=["server/tester/borte.test.ts"]), "viser til en test som ikke finnes"),
     ],
@@ -100,6 +106,7 @@ def test_en_ugyldig_rad_avvises(rad, melding):
 
 def test_en_gyldig_rad_godtas_og_en_id_staar_en_gang():
     assert sr.valider([_rad(bygget=[TEST])], [], {"MM-U2"}) == []
+    assert sr.valider([_rad(proeves=["kjernen", "brevet"], bygget={"brevet": [TEST]})], [], {"MM-U2"}) == []
     assert sr.valider([_rad(tester=["kjerne/tester/x.test.ts linje 3"])], [], {"MM-U2"}) == []
     assert sr.valider([_rad(), _rad()], [], {"MM-U2"}) == ["FH-01: står flere ganger"]
 
@@ -110,6 +117,11 @@ def test_en_gyldig_rad_godtas_og_en_id_staar_en_gang():
         (_rad(tester=[TEST], dekker=["M:F1"]), "gjenstår"),
         (_rad(bygget=[TEST]), "bygget"),
         (_rad(bygget=[TEST, "server/tester/borte.test.ts: x"]), "gjenstår"),
+        (_rad(proeves=["kjernen", "brevet"], bygget={"kjernen": [TEST], "brevet": [TEST]}), "bygget"),
+        (_rad(proeves=["kjernen", "brevet"], bygget={"kjernen": [TEST]}), "gjenstår"),
+        (_rad(proeves=["kjernen", "brevet"], bygget={"kjernen": [TEST], "brevet": []}), "gjenstår"),
+        (_rad(proeves=["kjernen", "brevet"]), "gjenstår"),
+        (_rad(**{"del": "SR"}, dekker=["M:S1"], proeves=["lagringen", "visningen"]), "gjenstår"),
         (_rad(utfall="faller"), "faller"),
         (_rad(**{"del": "SR"}, dekker=["M:S1"]), "bygget"),
         (_rad(**{"del": "SR"}, tester=[TEST]), "bygget"),
