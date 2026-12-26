@@ -1,14 +1,15 @@
 /**
  * Kontrollerer at hvert forløp og hver rad på vedtaksgrenen finnes i dataene, at henvisningene i dem treffer, og at
- * utfallet og frafallet kan regnes rett av formatet. Kjør: node formatkontroll.ts
+ * utfallet, tallene i svaret og frafallet kan regnes rett av formatet. Kjør: node formatkontroll.ts
  */
 import { execFileSync } from 'node:child_process';
 import type {
-  Brev, Dokument, ForespoerselOmDagene, Fristkrav, Fristutfall, FoerstGitt, Hendelse, Henvisning, HenvisningTilAnnenSak, ID, Innsigelse, Krav, Part, Svar, Utfall, Utsagn, Varsel,
-  Vederlagskrav, Vederlagsutfall,
+  Beloep, Brev, Dager, Del, Dokument, ForespoerselOmDagene, Fristkrav, Fristutfall, FoerstGitt, Hendelse, Henvisning, HenvisningTilAnnenSak, Hjemmel, ID, Innsigelse, Krav, OmVarselet, Part, Svar,
+  Utfall, Utsagn, Varsel, Vederlagskrav, Vederlagsutfall,
 } from './formatet.ts';
 import { d } from './formatbyggere.ts';
 import { FORLOEP } from './formatforloepene.ts';
+import { BEGRENSER, detFoerste, etter, harTall, leddene, leddeneOmForholdet, rammer, type Gir, type Hjemler, type Krevdpost, type Leddene, type Postsvaret } from './ledd.ts';
 import { GP, RS, SU, VF, type Rad } from './formatradene.ts';
 
 const GREN = '189f72c'; // main, #3515
@@ -21,9 +22,7 @@ type Kravpost = Vederlagskrav | Fristkrav;
 const krevd = (k: Krav): k is Kravpost => k.spor !== 'forhold';
 const erBrev = (h: Hendelse): h is Brev => h.type === 'brev';
 const brevene = (hh: Hendelse[]) => hh.filter(erBrev);
-type Ledetpost = Extract<Svar, { poster: unknown }>['poster'][number];
-type Svarverdi = Ledetpost['ellers'];
-const postene = (s: Svar): Ledetpost[] => (s.spor === 'forhold' ? [] : s.poster);
+const postene = (s: Svar): Postsvaret[] => (s.spor === 'forhold' ? [] : s.poster);
 const kravene = (hh: Hendelse[], part: Part) => brevene(hh).filter((b) => b.part === part).flatMap((b) => b.krav ?? []);
 const varslerI = (b: Brev): Varsel[] => [
   ...(b.utsagn ?? []).flatMap((x) => (x.art === 'varsel' ? [x] : x.art === 'bytte_av_varsel' ? x.til : [])), ...(b.krav ?? []).flatMap((k) => k.varsler ?? []),
@@ -60,33 +59,47 @@ function dagenePaaVarslene(sak: Hendelse[]): KrevdeDager[] {
 
 // ── Tallene ──
 /** Beløpet eller dagene. Et krav som er tapt uten å ha et beløp, og en oppgjørsform, har ikke noe tall. */
-function tall(g: Svarverdi): number | null {
-  if ('deler' in g && g.deler) return (g.deler as ({ beloep: number } | { dager: number })[]).reduce((sum, x) => sum + ('beloep' in x ? x.beloep : x.dager), 0);
-  if ('beloep' in g && g.beloep !== undefined) return g.beloep;
-  return 'dager' in g && g.dager !== undefined ? g.dager : null;
-}
-function navnet(g: Svarverdi): string {
+const tall = (g: Gir): number | null => ('beloep' in g ? g.beloep : 'dager' in g ? g.dager : null);
+function navnet(g: Gir): string {
   if ('kravet_tapt' in g) return 'tapt';
   if ('ikke_sagt' in g) return 'ikke sagt';
+  if ('resultat' in g) return g.resultat;
   if ('oppgjoersform_avslaatt' in g) return 'oppgjørsformen avslått';
   if ('oppgjoersform' in g)
-    return [g.oppgjoersform, g.justert ? 'justert' : '', g.begrenset_av ? `begrenset av ${g.begrenset_av.join(' og ')}` : ''].filter(Boolean).join(', ');
+    return [g.oppgjoersform, g.justert ? 'justert' : '', 'begrenset_av' in g && g.begrenset_av ? `begrenset av ${g.begrenset_av.join(' og ')}` : ''].filter(Boolean).join(', ');
   return String(tall(g));
 }
 /** Varselet innsigelsen gjelder, eller forespørselen etter 33.6.2. */
 const gjelder = (i: Innsigelse): ID => (i.foresporsel ? i.foresporsel.element : i.varsel);
-const innsigelsene = (x: { ledd?: { innsigelser?: Innsigelse[] }[] }): Innsigelse[] => (x.ledd ?? []).flatMap((l) => l.innsigelser ?? []);
-const foerste = (x: Ledetpost): Svarverdi => x.ledd?.[0].godkjenner ?? x.ellers;
-type Krevdpost = Kravpost['poster'][number];
+const innsigelsene = (x: { innsigelser?: Innsigelse[] }): Innsigelse[] => x.innsigelser ?? [];
 /** Beløpet eller dagene i kravet, eller null når det er en oppgjørsform uten et beløp. */
 const krevdTall = (q: Krevdpost): number | null => ('dager' in q ? q.dager : 'beloep' in q ? q.beloep : null);
 const formen = (q: Krevdpost) => ('oppgjoersform' in q ? [q.oppgjoersform, 'justert' in q && q.justert ? 'justert' : ''].filter(Boolean).join(', ') : '');
+const tallI = (g: Beloep | Dager): number => ('dager' in g ? g.dager : g.beloep);
+const delene = (x: Postsvaret) => x.deler as Del<Beloep | Dager>[] | undefined;
+
+/** Kravet etter at postene er byttet til andre varsler (P11). */
+function byttet<K extends Krav>(k: K, u: Extract<Utsagn, { art: 'bytte_av_varsel' }>): K {
+  if (!k.varsler?.some((v) => v.id === u.fra)) return k;
+  const varsler = [...k.varsler, ...u.til];
+  if (!krevd(k)) return u.poster.includes(k.id) ? { ...k, varsler } : k;
+  const poster = (k.poster as Krevdpost[]).map((q) => (u.poster.includes(q.id) ? { ...q, varsler: q.varsler?.flatMap((v) => (v === u.fra ? u.til.map((t) => t.id) : [v])) } : q));
+  return { ...k, varsler, poster };
+}
+/** Leddene i svaret på hver post, regnet av kravet slik det var da svaret ble sendt. */
+function leddeneI(hh: Hendelse[], s: Svar): (Leddene & { x: Postsvaret })[] {
+  const til = brevene(hh).findIndex((b) => b.svar?.some((y) => y.id === s.id));
+  const foer = brevene(hh).slice(0, til + 1);
+  const k = foer.flatMap((b) => b.utsagn ?? []).reduce((acc, u) => (u.art === 'bytte_av_varsel' ? byttet(acc, u) : acc), foer.flatMap((b) => b.krav ?? []).find((y) => y.id === s.gjelder) as Kravpost);
+  const etterHva = new Map(foer.flatMap(varslerI).map((v) => [v.id, v.hjemmel]));
+  return postene(s).map((x) => ({ x, ...leddene((k.poster as Krevdpost[]).find((q) => q.id === x.post)!, x, (id) => etterHva.get(id)) }));
+}
 
 /** P12: Svaret stemmer med posten uten et ledd. Merknadene leses ikke. */
-function stemmer(k: Kravpost, x: Ledetpost): boolean {
-  const q = (k.poster as Krevdpost[]).find((y) => y.id === x.post);
-  if (!q || x.ledd || ('krever_tilbud' in x && x.krever_tilbud)) return false;
-  return krevdTall(q) === null ? navnet(x.ellers) === formen(q) : tall(x.ellers) === krevdTall(q);
+function stemmer(k: Kravpost, l: Leddene & { x: Postsvaret }): boolean {
+  const q = (k.poster as Krevdpost[]).find((y) => y.id === l.x.post);
+  if (!q || l.ledd.length || ('krever_tilbud' in l.x && l.x.krever_tilbud)) return false;
+  return krevdTall(q) === null ? navnet(l.ellers) === formen(q) : tall(l.ellers) === krevdTall(q);
 }
 
 /** Utfallet for kravet til `part`, regnet rett av formatet, uten oversettelse. */
@@ -104,7 +117,7 @@ function utfallet(hh: Hendelse[], spor: NonNullable<Rad['spor']>, part: Part = '
     for (const s of b.svar ?? []) if (s.spor === spor && mine.has(s.gjelder)) {
       [svar, godtatt] = [s, false];
       if (s.spor === 'forhold') {
-        const r = 'resultat' in s.ellers ? s.ellers.resultat : null;
+        const r = s.godkjenner.resultat;
         frafalt = r === 'frafalt';
         if (r === 'avslaatt') sisteAvslag = s.id;
         else avsluttet = false;
@@ -123,22 +136,22 @@ function utfallet(hh: Hendelse[], spor: NonNullable<Rad['spor']>, part: Part = '
     if (avsluttet) return 'avsluttet';
     if (tapt) return 'tapt';
     if (!svar || svar.spor !== 'forhold') return 'ubesvart';
-    const r = 'resultat' in svar.ellers ? svar.ellers.resultat : 'avslaatt';
-    return svar.ledd || r === 'avslaatt' ? 'ikke avklart' : r;
+    const l = leddeneOmForholdet(svar);
+    return l.ledd.length || navnet(l.ellers) === 'avslaatt' ? 'ikke avklart' : navnet(l.ellers);
   }
   if (!krav || trukket) return 'ikke noe krav';
   if (!svar) return 'ubesvart';
   const k = krav as Kravpost;
-  const alt = postene(svar).every((x) => stemmer(k, x));
-  if (!godtatt && (!alt || harGodtatt)) return 'ikke sammenfall';
-  return sammenfallet(postene(svar).map(detGodtatte));
+  const ledd = leddeneI(hh, svar);
+  if (!godtatt && (!ledd.every((x) => stemmer(k, x)) || harGodtatt)) return 'ikke sammenfall';
+  return sammenfallet(ledd.map(detGodtatte));
 }
 /**
  * Det totalentreprenøren godtar for posten. Det første leddet bestemmer det. Krever byggherren et tilbud, er det ikke noe
  * sammenfall om posten (OV-U115 punkt 5a og 25).
  */
-const detGodtatte = (x: Ledetpost) => ('krever_tilbud' in x && x.krever_tilbud ? { venter_paa: 'tilbud' as const } : foerste(x));
-function sammenfallet(poster: (Svarverdi | { venter_paa: 'tilbud' })[]): string {
+const detGodtatte = (l: Leddene & { x: Postsvaret }) => ('krever_tilbud' in l.x && l.x.krever_tilbud ? { venter_paa: 'tilbud' as const } : detFoerste(l));
+function sammenfallet(poster: (Gir | { venter_paa: 'tilbud' })[]): string {
   const ord = poster.map((g) => ('venter_paa' in g ? 'venter på tilbud' : navnet(g))).join(' + ');
   return poster.every((g) => 'venter_paa' in g) ? `godtatt: ${ord}` : `sammenfall: ${ord}`;
 }
@@ -162,21 +175,20 @@ function virkningen(foer: Hendelse[], u: Extract<Utsagn, { art: 'aksept' | 'trek
     return k && krevd(k) ? { faller_bort: [k.id] } : { ...bort, saken: 'avsluttet' };
   }
   const s = brevene(foer).flatMap((b) => b.svar ?? []).find((x) => x.id === u.gjelder)!;
-  if (s.spor === 'forhold') return 'resultat' in s.ellers && s.ellers.resultat === 'avslaatt' ? { ...bort, saken: 'avsluttet' } : { ...bort, forholdet: 'tapt' };
+  if (s.spor === 'forhold') return s.godkjenner.resultat === 'avslaatt' ? { ...bort, saken: 'avsluttet' } : { ...bort, forholdet: 'tapt' };
   const k = alle.find((x) => x.id === s.gjelder) as Kravpost;
   // Alle innsigelsene i svaret på posten er godtatt (P12).
-  const poster = postene(s).map((x) => ({
-    post: x.post,
-    krevd: detKrevde((k.poster as Krevdpost[]).find((q) => q.id === x.post)!),
-    godtatt: detGodtatte(x),
-    ...(x.ledd ? { ledd: x.ledd[0].id } : {}),
-    ...(innsigelsene(x).length ? { innsigelser: innsigelsene(x).map(gjelder) as [ID, ...ID[]] } : {}),
+  const poster = leddeneI(foer, s).map((l) => ({
+    post: l.x.post,
+    krevd: detKrevde((k.poster as Krevdpost[]).find((q) => q.id === l.x.post)!),
+    godtatt: detGodtatte(l),
+    ...(innsigelsene(l.x).length ? { innsigelser: innsigelsene(l.x).map(gjelder) as [ID, ...ID[]] } : {}),
   })) as [Vederlagsutfall];
   const forholdet = alle.some((x) => x.spor === 'forhold') ? utfallet(foer, 'forhold') : 'godkjent';
   return forholdet === 'godkjent' || forholdet === 'frafalt' ? { poster } : { poster, betinget: true };
 }
 const somTekst = (u: Utfall) => JSON.stringify([
-  (u.poster as Postutfallet[] | undefined)?.map((x) => [x.post, verdi(x.krevd), verdi(x.godtatt), x.ledd ?? '', x.innsigelser ?? []]) ?? [],
+  (u.poster as Postutfallet[] | undefined)?.map((x) => [x.post, verdi(x.krevd), verdi(x.godtatt), x.innsigelser ?? []]) ?? [],
   'betinget' in u && u.betinget === true, u.forholdet ?? '', u.faller_bort ?? [], u.saken ?? '']);
 let utfallene = 0;
 
@@ -185,9 +197,8 @@ let utfallene = 0;
  * Et svar bare på varselet gjelder hver post som siden bygger på det. Når byggherren svarer på kravet, deles det på postene.
  */
 function frafalt(hh: Hendelse[], id: ID): string[] {
-  let staar: { varsel: ID; post: ID; spor?: Svar['spor'] }[] = [];
+  let staar: { varsel: ID; rammer: ID; post: ID; spor?: Svar['spor'] }[] = [];
   const tekst = (x: { varsel: ID; post: ID }) => `${x.varsel} ${x.post}`.trim();
-  const spurtOm = new Map(brevene(hh).flatMap((b) => (b.utsagn ?? []).flatMap((u) => (u.art === 'foresporsel' ? [[u.id, u.varsel.id] as const] : []))));
   for (const b of brevene(hh)) {
     // Bygger posten på et annet varsel, er innsigelsen mot det gamle ikke frafalt.
     for (const u of b.utsagn ?? []) if (u.art === 'bytte_av_varsel') staar = staar.filter((x) => !(x.varsel === u.fra && u.poster.includes(x.post)));
@@ -196,18 +207,17 @@ function frafalt(hh: Hendelse[], id: ID): string[] {
       const foer = staar.filter((x) => x.varsel === om);
       if (u.id === id) return u.mener ? [] : foer.map(tekst);
       staar = staar.filter((x) => x.varsel !== om);
-      if (u.mener) staar.push({ varsel: om, post: '' });
+      if (u.mener) staar.push({ varsel: om, rammer: rammer(u), post: '' });
     }
     for (const s of b.svar ?? []) {
-      const svarene = s.spor === 'forhold' ? [{ ledd: s.ledd, post: '' }] : postene(s);
+      const svarene = s.spor === 'forhold' ? [{ innsigelser: s.innsigelser, post: '' }] : postene(s);
       const krav = brevene(hh).flatMap((x) => x.krav ?? []).find((k) => k.id === s.gjelder);
-      const bygger = (om: ID): ID[] => {
-        const v = spurtOm.get(om) ?? om;
+      const bygger = (v: ID): ID[] => {
         if (!krav || !krevd(krav)) return krav?.varsler?.some((x) => x.id === v) ? [''] : [];
         return (krav.poster as Krevdpost[]).filter((q) => q.varsler?.includes(v)).map((q) => q.id);
       };
-      staar = staar.flatMap((x) => (x.spor || !bygger(x.varsel).length ? [x] : bygger(x.varsel).map((post) => ({ varsel: x.varsel, post, spor: s.spor }))));
-      const naa = svarene.flatMap((x) => innsigelsene(x).map((i) => ({ varsel: gjelder(i), post: x.post, spor: s.spor })));
+      staar = staar.flatMap((x) => (x.spor || !bygger(x.rammer).length ? [x] : bygger(x.rammer).map((post) => ({ ...x, post, spor: s.spor }))));
+      const naa = svarene.flatMap((x) => innsigelsene(x).map((i) => ({ varsel: gjelder(i), rammer: rammer(i), post: x.post, spor: s.spor })));
       if (s.id === id) return staar.filter((x) => x.spor === s.spor && !naa.some((n) => n.varsel === x.varsel && n.post === x.post)).map(tekst);
       staar = [...staar.filter((x) => x.spor !== s.spor), ...naa];
     }
@@ -234,7 +244,7 @@ function dageneFor(saker: Hendelse[][], frist: number | string, naar: string): {
     // Byggherren må ha godkjent forholdet (GFK-U29 punkt 8, GFK-U41).
     if (k?.spor !== 'frist' || s?.spor !== 'frist' || utfallet(hh, 'frist') === 'ikke noe krav' || utfallet(hh, 'forhold') !== 'godkjent') return 0;
     return k.poster.filter((q) => nr(q.frist) === frist && !poster.some((x) => x.gjelder.includes(q.id))).reduce((sum, q) => {
-      const x = foerste(s.poster.find((y) => y.post === q.id)!);
+      const x = detFoerste(leddeneI(hh, s).find((l) => l.x.post === q.id)!);
       const dager = tall(x)!;
       // Avslås hele kravet, står dagene i endringsordren som før (EO-U73 punkt 1).
       if (dager === 0 && !('blir_null' in x)) return sum;
@@ -260,7 +270,7 @@ function avslutningen(hh: Hendelse[]): { b: Brev; id: ID; ved: 'trekk' | 'godtat
 function avslutter(foer: Hendelse[], u: Extract<Utsagn, { art: 'aksept' | 'trekk' }>): boolean {
   if (u.art === 'trekk') return brevene(foer).flatMap((b) => b.krav ?? []).some((k) => k.id === u.gjelder && k.spor === 'forhold');
   const s = brevene(foer).flatMap((b) => b.svar ?? []).find((x) => x.id === u.gjelder);
-  return s?.spor === 'forhold' && 'resultat' in s.ellers && s.ellers.resultat === 'avslaatt';
+  return s?.spor === 'forhold' && s.godkjenner.resultat === 'avslaatt';
 }
 /** Når totalentreprenøren sist oppga at de mottok forespørselen `id`, og i hvilket brev. */
 function mottattI(brevet: Brev[], id: ID): { dato: string; brev: ID } | null {
@@ -305,12 +315,8 @@ function omVarslene(brev: Brev[]) {
 }
 
 // ── Henvisningene og svaret ──
-const REKKE: string[] = ['32.2', '33.4', '33.6.2', 'ikke_hindret', '33.6.1', '34.1.2', '34.1.3', 'annen_oppgjoersform', '34.3.3'];
-/**
- * Avslaget på justeringen er etter 34.1.2 og foran 34.1.3 og 34.3.3 (VS-U158 og V30). Mener byggherren også at en annen
- * oppgjørsform gjelder, står den foran avslaget, for avslaget forutsetter totalentreprenørens oppgjørsform (V31).
- */
-const REKKE_MED_AVSLAG: string[] = ['34.1.2', 'annen_oppgjoersform', 'ingen_justering', '34.1.3', '34.3.3'];
+/** Bestemmelsene en innsigelse mot en post kan være etter. V1 gjelder forholdet, og V8 er en merknad. */
+const INNSIGELSER: Record<Kravpost['spor'], (Hjemmel | undefined)[]> = { frist: ['33.4', '33.6.1', '33.6.2'], vederlag: ['34.1.2', '34.1.3', '34.3.3'] };
 type FulltDokument = Extract<Dokument, { innhold: unknown }>;
 const erFullt = (h: Hendelse | undefined): h is FulltDokument => h?.type === 'dokument' && !h.ikke_i_saken;
 /** Dokumentet slik det er etter den siste rettingen. */
@@ -327,10 +333,13 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
   const sett = new Map<ID, Hendelse>();
   const kjente = new Map<ID, Varsel>();
   const krav = new Map<ID, Krav>();
+  const etterHva: Hjemler = (v) => kjente.get(v)?.hjemmel;
   const datoene = new Map<ID, string>();
   const punktene = new Map<ID, { dokument: ID; varsel?: ID }>();
   const alle = [hh, ...Object.values(andre)];
   const ordenen = ordnet(alle, rekke);
+  /** Postene i endringsordrene, i alle sakene. */
+  const ordrene = ordenen.flatMap((h) => (h.type === 'dokument' ? [] : (h.utsagn ?? []))).flatMap((u) => (u.art === 'post' ? [u] : []));
   /** Brevene i alle sakene til og med `h`, i den ordenen de ble sendt. */
   const tom = (h: Hendelse): Brev[] => brevene(ordenen.slice(0, ordenen.indexOf(h) + 1));
   /** Saken, hendelsen og elementet kontrolleres samlet. */
@@ -393,15 +402,8 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
   };
   /** Etter byttet bygger postene eller påberopelsen på de nye varslene, og svaret etterpå gjelder dem (P11). */
   const bytt = (u: Extract<Utsagn, { art: 'bytte_av_varsel' }>) => {
-    const nye = u.til.map((v) => v.id);
-    nei(!nye.includes(u.fra), `${u.id} bytter til det samme varselet`);
-    for (const [id, k] of krav) {
-      if (!k.varsler?.some((v) => v.id === u.fra)) continue;
-      const varsler = [...k.varsler, ...u.til];
-      if (!krevd(k)) { if (u.poster.includes(k.id)) krav.set(id, { ...k, varsler } as Krav); continue; }
-      const poster = (k.poster as Krevdpost[]).map((q) => (u.poster.includes(q.id) ? { ...q, varsler: q.varsler?.flatMap((v) => (v === u.fra ? nye : [v])) } : q));
-      krav.set(id, { ...k, varsler, poster } as Kravpost);
-    }
+    nei(!u.til.some((v) => v.id === u.fra), `${u.id} bytter til det samme varselet`);
+    for (const [id, k] of krav) krav.set(id, byttet(k, u));
   };
   /** Rettingen gjelder varselet i hele denne saken. Varselet og brevene som er sendt, er de samme (P11). */
   const rett = (u: Extract<Utsagn, { art: 'retting_av_varseldato' }>, h: Brev) => {
@@ -524,7 +526,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
         }
         if (u.art === 'svar_paa_varsel') {
           const v = u.varsel ? kjente.get(u.varsel) : undefined;
-          if (u.foresporsel) { stedet(u.foresporsel, h); nei(omVarslene(tom(h)).spurt.has(u.foresporsel.element), `${u.id}: ${u.foresporsel.element} er ikke en forespørsel i et brev`); }
+          if (u.foresporsel) { stedet(u.foresporsel, h); spurtOm(u.id, u, h); }
           else nei(Boolean(v), `${u.id} viser til et ukjent varsel`);
           if (v?.hjemmel === '33.6.2') nei(!u.mener || u.mener === 'ikke_et_svar', `${u.id}: innsigelsen etter 33.6.2 viser ikke til forespørselen`);
           if (u.justering) { nei(v?.hjemmel === '34.3.3', `${u.id} svarer på en justering uten et varsel etter 34.3.3`); foerst(u.justering, h); }
@@ -550,15 +552,15 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
         if (!k) { nei(false, `${s.id} svarer på et ukjent krav`); continue; }
         nei(kravene(hh, h.part === 'BH' ? 'TE' : 'BH').some((x) => x.id === k.id), `${s.id} svarer på partens eget krav`);
         if (s.spor === 'forhold') {
-          foerst(s.ellers as object, h);
+          foerst(s.godkjenner, h);
           nei(innsigelsene(s).every((i) => i.varsel !== undefined && k.varsler?.some((v) => v.id === i.varsel)), `${s.id}: ukjent varsel`);
-          nei(Boolean(s.ledd) || !('resultat' in s.ellers) || s.ellers.resultat === 'avslaatt' || !s.akseptfrist, `${s.id} har en akseptfrist, men ingenting å godta`);
+          nei(Boolean(s.innsigelser) || s.godkjenner.resultat === 'avslaatt' || !s.akseptfrist, `${s.id} har en akseptfrist, men ingenting å godta`);
           continue;
         }
         if (!krevd(k)) { nei(false, `${s.id} er i feil spor`); continue; }
         const poster = k.poster as Krevdpost[];
         nei(postene(s).map((x) => x.post).join() === poster.map((x) => x.id).join(), `${s.id} svarer ikke på hver post`);
-        const heleKravet = postene(s).every((x) => stemmer(k, x));
+        const heleKravet = poster.every((q) => postene(s).some((x) => x.post === q.id && stemmer(k, { x, ...leddene(q, x, etterHva) })));
         nei(s.godkjenner_hele_kravet === heleKravet, `${s.id} sier ${heleKravet ? 'ikke' : 'feil'} at hele kravet er godkjent`);
         nei(Boolean(s.maa_godtas_paa_nytt) === (heleKravet && godtattFoer.has(k.id)), `${s.id} sier feil om det må godtas på nytt (P12)`);
         for (const x of postene(s)) {
@@ -570,74 +572,87 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     sett.set(h.id, h);
   }
 
-  function postsvaret(svar: ID, k: Kravpost, q: Krevdpost, x: Ledetpost, h: Brev) {
-    const { spurt } = omVarslene(tom(h));
-    const sine = new Set(q.varsler ?? []);
-    const hjemmelen = (i: Innsigelse) => (i.foresporsel ? '33.6.2' : (kjente.get(i.varsel)?.hjemmel ?? ''));
-    const rekke = x.ledd?.some((l) => l.hvis === 'ingen_justering') ? REKKE_MED_AVSLAG : REKKE;
-    const plass = (x.ledd ?? []).map((l) => {
-      if (l.hvis !== 'varselet') { foerst(l, h); return rekke.indexOf(l.hvis as string); }
-      l.innsigelser.forEach((i) => {
-        if (i.foresporsel) { stedet(i.foresporsel, h); nei(spurt.get(i.foresporsel.element)?.brev === i.foresporsel.hendelse, `${svar}: ${i.foresporsel.element} er ikke en forespørsel i et brev`); }
-        else {
-          nei(sine.has(i.varsel), `${svar}: posten ${x.post} bygger ikke på ${i.varsel}`);
-          nei(hjemmelen(i) !== '33.6.2', `${svar}: innsigelsen etter 33.6.2 viser ikke til forespørselen`);
-        }
-        foerst(i, h);
-      });
-      const hjemler = new Set(l.innsigelser.map(hjemmelen));
-      nei(hjemler.size === 1, `${svar}: et ledd har innsigelser etter flere bestemmelser`);
-      return rekke.indexOf([...hjemler][0]!);
+  /** Innsigelsen etter 33.6.2 viser til en forespørsel i et brev, og til varselet den gjaldt. */
+  function spurtOm(hvem: ID, i: Extract<OmVarselet, { foresporsel: object }>, h: Brev) {
+    stedet(i.foresporsel, h);
+    const f = omVarslene(tom(h)).spurt.get(i.foresporsel.element);
+    nei(f?.brev === i.foresporsel.hendelse, `${hvem}: ${i.foresporsel.element} er ikke en forespørsel i et brev`);
+    if (f) nei(f.varsel === i.om_varsel, `${hvem}: ${i.foresporsel.element} gjaldt ikke ${i.om_varsel}`);
+  }
+
+  function postsvaret(svar: ID, k: Kravpost, q: Krevdpost, x: Postsvaret, h: Brev) {
+    const sine: ID[] = q.varsler ?? [];
+    const innsigelser = innsigelsene(x);
+    for (const i of innsigelser) {
+      foerst(i, h);
+      if (i.foresporsel) spurtOm(svar, i, h);
+      else {
+        nei(sine.includes(i.varsel), `${svar}: posten ${x.post} bygger ikke på ${i.varsel}`);
+        nei(etterHva(i.varsel) !== '33.6.2', `${svar}: innsigelsen etter 33.6.2 viser ikke til forespørselen`);
+      }
+      nei(INNSIGELSER[k.spor].includes(etter(i, etterHva)), `${svar}: innsigelsen mot ${gjelder(i)} er etter en annen bestemmelse enn kravet`);
+    }
+    nei(new Set(innsigelser.map(gjelder)).size === innsigelser.length, `${svar} har to innsigelser mot det samme for ${x.post}`);
+    x.merknader?.forEach((m) => { nei(sine.includes(m.varsel), `${svar}: merknaden gjelder et annet varsel`); foerst(m, h); });
+    if ('ikke_hindret' in x && x.ikke_hindret) foerst(x.ikke_hindret, h);
+    if (harTall(x)) return tallet(svar, q, x, h);
+    // Svaret er en oppgjørsform.
+    const formene = [x.godkjenner!, ...('hvis_kravets_oppgjoersform' in x && x.hvis_kravets_oppgjoersform ? [x.hvis_kravets_oppgjoersform] : [])] as Gir[];
+    formene.forEach((g) => foerst(g as { foerst_gitt?: FoerstGitt }, h));
+    const kravets = 'oppgjoersform' in q ? q.oppgjoersform : null;
+    const denSamme = (g: Gir) => 'oppgjoersform' in g && g.oppgjoersform === kravets;
+    nei(!('dager' in q), `${svar}: en oppgjørsform i svaret på en frist`);
+    if (formene[1]) {
+      nei(denSamme(formene[1]) && !denSamme(formene[0]!), `${svar}: svaret for det tilfellet at kravets oppgjørsform gjelder, er om en annen form`);
+      nei(krevdTall(q) === null, `${svar}: svaret tar ikke stilling til beløpet når tilbudet i ${x.post} ikke godtas`);
+    } else nei(denSamme(formene[0]!) || !innsigelser.some((i) => etter(i, etterHva) === '34.3.3'), `${svar} sier ikke hva som gjelder hvis enhetsprisene gjelder, men har en innsigelse etter 34.3.3`);
+    if ('krever_tilbud' in x && x.krever_tilbud) { foerst(x.krever_tilbud, h); nei(navnet(formene[0]!) !== formen(q), `${svar} krever et tilbud, men godkjenner formen i ${x.post}`); }
+  }
+
+  /** Svaret er et beløp eller dager, for hele posten eller for deler av den (svar 74 A). */
+  function tallet(svar: ID, q: Krevdpost, x: Postsvaret, h: Brev) {
+    const krevde = krevdTall(q);
+    if (krevde === null) return nei(false, `${svar}: et beløp for ${x.post}, som er krevd uten beløp`);
+    const innsigelser = innsigelsene(x);
+    const deler = delene(x);
+    const hele = { varsler: [...(q.varsler ?? []), ...innsigelser.map(rammer)], krevd: krevde, godkjenner: x.godkjenner as Beloep | Dager, begrenset: x.begrenset as Beloep | Dager | undefined };
+    for (const y of deler ?? [hele]) {
+      const tallene = [...(y.begrenset ? [y.begrenset] : []), y.godkjenner];
+      tallene.forEach((g) => foerst(g, h));
+      const n = [0, ...tallene.map(tallI), y.krevd];
+      nei(n.every((t, i) => i === 0 || n[i - 1]! <= t), `${svar}: et tall er bedre enn det neste eller kravet`);
+      if ('dager' in q) nei(n.every(Number.isInteger), `${svar}: ikke hele dager`);
+      const begrenses = innsigelser.some((i) => BEGRENSER.includes(etter(i, etterHva)) && y.varsler.includes(rammer(i)));
+      nei(Boolean(y.begrenset) === begrenses, `${svar}: ${begrenses ? 'mangler' : 'har'} det begrensede tallet for ${x.post}`);
+    }
+    // Innsigelsen gjelder ikke alle varslene posten har etter bestemmelsen, eller et varsel kravet ikke viser til.
+    const maa = innsigelser.some((i) => {
+      const b = etter(i, etterHva);
+      const rammet = innsigelser.filter((j) => etter(j, etterHva) === b).map(rammer);
+      const postens = (q.varsler ?? []).filter((v) => etterHva(v) === (b === '33.6.2' ? '33.4' : b));
+      return postens.some((v) => !rammet.includes(v)) || rammet.some((v) => !postens.includes(v));
     });
-    nei(plass.every((n, i) => n >= 0 && (i === 0 || n > plass[i - 1]!)), `${svar}: leddene for ${x.post} står i feil rekkefølge`);
-    const gg = [...(x.ledd ?? []).map((l) => l.godkjenner), x.ellers] as Svarverdi[];
-    for (const [nr, g] of gg.entries()) {
-      if ('foerst_gitt' in g) foerst(g, h);
-      if ('deler' in g && g.deler) {
-        const deler = g.deler as { varsel: ID; foerst_gitt?: FoerstGitt }[];
-        nei(new Set(deler.map((y) => y.varsel)).size === deler.length, `${svar}: et varsel har to deler`);
-        deler.forEach((y) => { foerst(y, h); nei(sine.has(y.varsel) || [...spurt.values()].some((z) => z.varsel === y.varsel), `${svar}: en del bygger på et annet varsel`); });
-      }
-      if ('oppgjoersform' in g) {
-        // Begrensningen gjelder alle innsigelsene i leddet, og ellers bare innsigelser i leddene etter (P15).
-        const her = innsigelsene({ ledd: (x.ledd ?? []).slice(nr, nr + 1) }).map(gjelder);
-        const etter = innsigelsene({ ledd: (x.ledd ?? []).slice(nr + 1) }).filter((i) => ['34.1.3', '34.3.3'].includes(hjemmelen(i))).map(gjelder);
-        const av: ID[] = g.begrenset_av ?? [];
-        nei(her.every((v) => av.includes(v)) && av.every((v) => her.includes(v) || etter.includes(v)), `${svar}: begrensningen gjelder andre varsler enn innsigelsene`);
-      }
-      if ('kravet_tapt' in g) nei(krevdTall(q) === null && plass[nr] === rekke.indexOf('34.1.2'), `${svar}: bare 34.1.2 kan gi at et krav uten beløp er tapt`);
+    if (!deler) return nei(!maa, `${svar} fordeler ikke det krevde for ${x.post}, men innsigelsene gjelder bare en del`);
+    nei(maa || deler.length > 1, `${svar}: én del av ${x.post} er hele posten`);
+    const staar = x.staar_fra_foer;
+    const bestridt = ordrene.filter((o) => q.bestrider?.includes(o.id));
+    nei((staar !== undefined) === Boolean(q.bestrider), `${svar} sier ${q.bestrider ? 'ikke hva som står' : 'at noe står'} fra før for ${x.post}`);
+    if (staar !== undefined && bestridt.length === q.bestrider?.length)
+      nei(staar === bestridt.reduce((a, o) => a + (o.spor === 'vederlag' ? o.beloep ?? 0 : o.frister.reduce((d, f) => d + ('frist' in q && nr(f) === nr(q.frist) ? f.dager : 0), 0)), 0), `${svar}: ${staar} er ikke det endringsordren gir for ${x.post}`);
+    nei(deler.every((y) => y.krevd > 0) && deler.reduce((a, y) => a + y.krevd, 0) === krevde - (staar ?? 0), `${svar}: delene av ${x.post} blir ikke det krevde`);
+    nei(new Set(deler.map((y) => [...y.varsler].sort().join())).size === deler.length, `${svar}: to deler av ${x.post} har de samme varslene`);
+    // Null for hele posten har én form, når delene ikke sier noe mer.
+    nei(innsigelser.length > 0 || deler.some((y) => tallI(y.godkjenner) > 0 || y.godkjenner.foerst_gitt), `${svar}: ingen av delene av ${x.post} er godkjent, og svaret er da 0 for hele`);
+    const spurte = [...omVarslene(tom(h)).spurt.values()].map((f) => f.varsel);
+    const bestemmelsen = (v: ID) => etterHva(v) ?? (spurte.includes(v) ? '33.4' : undefined);
+    const postens = new Set((q.varsler ?? []).map(bestemmelsen).filter((b) => b !== '33.6.2'));
+    for (const y of deler) {
+      nei(y.varsler.every((v) => bestemmelsen(v) !== '33.6.2' && (q.varsler?.includes(v) || spurte.includes(v))), `${svar}: en del av ${x.post} bygger på et annet varsel`);
+      nei([...postens].every((b) => y.varsler.some((v) => bestemmelsen(v) === b)), `${svar}: en del av ${x.post} mangler varselet etter en av bestemmelsene`);
+      // VS-U155: Byggherren svarer for hvert av varslene.
+      nei(!innsigelser.some((i) => i.foresporsel) || y.varsler.filter((v) => bestemmelsen(v) === '33.4').length === 1, `${svar}: en del av ${x.post} bygger på to varsler etter 33.4`);
     }
-    // Avslaget på justeringen står foran innsigelsen etter 34.1.3 eller 34.3.3, og da sier svaret ikke hva som gjelder ellers
-    // (VS-U158, og arbeidsvalget V30 når bare 34.1.3 kom for sent).
-    const avslaar = (x.ledd ?? []).findIndex((l) => l.hvis === 'ingen_justering');
-    const begrenser = innsigelsene(x).some((i) => ['34.1.3', '34.3.3'].includes(hjemmelen(i)));
-    nei(('ikke_sagt' in x.ellers) === avslaar >= 0 && (avslaar < 0 || begrenser), `${svar}: bare et avslag på justeringen med en innsigelse etter kan la resten stå usagt`);
-    nei(!begrenser || formen(q) !== 'enhetspriser, justert' || navnet(x.ellers) !== 'enhetspriser', `${svar}: avslaget på justeringen står etter innsigelsen`);
-    if ('krever_tilbud' in x && x.krever_tilbud) { foerst(x.krever_tilbud, h); nei(navnet(x.ellers) !== formen(q), `${svar} krever et tilbud, men godkjenner formen i ${x.post}`); }
-    const n = gg.map(tall).filter((t): t is number => t !== null);
-    nei([...n, krevdTall(q) ?? Infinity].every((t, i, l) => i === 0 || l[i - 1]! <= t), `${svar}: et tall er bedre enn det neste eller kravet`);
-    x.merknader?.forEach((m) => { nei(sine.has(m.varsel), `${svar}: merknaden gjelder et annet varsel`); foerst(m, h); });
-    if (k.spor !== 'frist' || !('dager' in q)) return;
-    // Innsigelsen etter 33.6.2 rammer bare dagene byggherren sier bygger på varselet de spurte om. Bygger fristen på flere
-    // varsler, eller på et annet, har alle tallene en del for hvert varsel, unntatt 0 (VS-U155 og VS-U157). Er alle 0, sier
-    // innsigelsen selv hvor mange dager det gjelder.
-    const etter = innsigelsene(x).filter((i) => i.foresporsel !== undefined);
-    const spurtOm = etter.flatMap((i) => spurt.get(gjelder(i))?.varsel ?? []);
-    const varslene = new Set([...spurtOm, ...k.varsler.filter((v) => v.hjemmel === '33.4' && sine.has(v.id)).map((v) => v.id)]);
-    const flere = spurtOm.length > 0 && varslene.size > new Set(spurtOm).size;
-    if (flere) for (const g of gg)
-      nei(tall(g) === 0 || ('deler' in g && [...varslene].every((v) => (g.deler as { varsel: ID }[]).some((y) => y.varsel === v))), `${svar}: dagene for ${x.post} er ikke fordelt på varslene`);
-    const maa = flere && !gg.some((g) => 'deler' in g);
-    nei(etter.every((i) => (i.dager_paa_varselet !== undefined) === maa), `${svar} sier ${maa ? 'ikke' : 'to steder'} hvilke dager innsigelsen etter 33.6.2 gjelder`);
-    const sagt = etter.map((i) => i.dager_paa_varselet ?? 0);
-    nei(sagt.every((t) => Number.isInteger(t) && t >= 0) && sagt.reduce((a, t) => a + t, 0) <= q.dager, `${svar}: innsigelsen etter 33.6.2 gjelder flere dager enn kravet`);
-    for (const [nr, l] of (x.ledd ?? []).entries()) if (l.innsigelser?.some((i) => i.foresporsel)) {
-      const g = l.godkjenner as Svarverdi;
-      // Innsigelsen tar ikke dagene byggherren godkjenner for et annet varsel (VS-U149).
-      const dagene = (z: Svarverdi, v: ID) => ('deler' in z ? (z.deler as { varsel: ID; dager: number }[]).find((y) => y.varsel === v)?.dager ?? 0 : 0);
-      nei([...varslene].every((v) => spurtOm.includes(v) || dagene(g, v) >= dagene(gg[nr + 1]!, v)), `${svar}: innsigelsen etter 33.6.2 tar dager for et annet varsel`);
-      nei(tall(g) === 0 || ('deler' in g && (g.deler as { varsel: ID; dager: number }[]).every((y) => !spurtOm.includes(y.varsel) || y.dager === 0)), `${svar}: dagene det ble spurt om, er ikke 0`);
-    }
+    for (const i of innsigelser) nei(deler.some((y) => y.varsler.includes(rammer(i))), `${svar}: ingen del av ${x.post} bygger på ${rammer(i)}`);
   }
   return ut;
 }
@@ -680,18 +695,18 @@ for (const r of [...SU, ...RS, ...GP]) {
   regnet++;
   // I RS er utfallet sammenfallet hvis svaret godtas.
   const s = brevene(r.hendelser).flatMap((b) => b.svar ?? []).at(-1);
-  const u = r.id.startsWith('RS') && r.spor !== 'forhold' ? postene(s!).map((x) => navnet(foerste(x))).join(' + ')
+  const u = r.id.startsWith('RS') && r.spor !== 'forhold' ? leddeneI(r.hendelser, s!).map((l) => navnet(detFoerste(l))).join(' + ')
     : utfallet(r.avvises ? r.hendelser.slice(0, -1) : r.hendelser, r.spor);
   sjekk(u === r.utfallet, `${r.id}: ${u}, og ikke ${r.utfallet}`);
 }
 /** FO-U10 punkt 1, FO-U11 og FO-U12: Dagene totalentreprenøren kan velge forsering for. */
 function forseringsdagene(hh: Hendelse[]): number {
   const krevde = brevene(hh).flatMap((b) => b.krav ?? []).find((k) => k.spor === 'frist')!.poster[0].dager;
-  const svaret = brevene(hh).flatMap((b) => b.svar ?? []).filter((s) => s.spor === 'frist').at(-1)!.poster[0];
+  const svaret = leddeneI(hh, brevene(hh).flatMap((b) => b.svar ?? []).filter((s) => s.spor === 'frist').at(-1)!)[0]!;
   if (avslutningen(hh)) return 0;
   const godtatt = brevene(hh).some((b) => b.utsagn?.some((u) => u.art === 'aksept' && u.gjelder === 's1'));
   const forholdet = utfallet(hh, 'forhold');
-  const godkjent = tall(foerste(svaret))!;
+  const godkjent = tall(detFoerste(svaret))!;
   if (forholdet === 'godkjent') return godtatt ? 0 : krevde - godkjent;
   return godtatt ? godkjent : krevde;
 }
@@ -712,6 +727,8 @@ const DAGENE: [string, string, number | string, number, number][] = [
   // Avslått: De 10 dagene står. Uten svar på forholdet teller ikke de 14.
   ['CF-30-avslag', d(15), 'T1', 10, 10], ['CF-30-uten-forholdet', d(15), 'T1', 10, 10],
   ['CF-12-D1', d(15), 17, 5, 5], ['CF-12-D1', d(15), 23, 0, 0], ['N54', d(25, 2), 'Overtakelse', 5, 5],
+  // De 10 dagene står når alt som er krevd i tillegg, er tapt. Ellers teller den ene dagen for vinterarbeid (svar 74 A).
+  ['LD-9', d(25, 3), 'T1', 10, 10], ['LD-9-stein', d(25, 3), 'T1', 10, 11],
 ];
 for (const [id, naar, frist, fristen, fullmakten] of DAGENE) {
   const f = FORLOEP.find((x) => x.id === id) ?? { ...SU.find((x) => x.id === id)!, andreSaker: undefined };
@@ -719,6 +736,42 @@ for (const [id, naar, frist, fristen, fullmakten] of DAGENE) {
   sjekk(er.fristen === fristen && er.fullmakten === fullmakten, `${id} ${naar}: ${er.fristen} dager i fristen og ${er.fullmakten} i fullmakten, og ikke ${fristen} og ${fullmakten}`);
 }
 console.log(`dagene i fristen og fullmakten: ${DAGENE.length}`);
+
+/**
+ * Alle tallene i svaret, regnet av `ledd.ts`. RS er kolonnen «Tallene i svaret» i tabellene. RS-46 har også begrensningen etter
+ * V38, og tabellen rettes i vedtaks-PR-en. N47, N50 og LD følger svar 74 A.
+ */
+const J = 'enhetspriser, justert';
+const [J6, J7, J67] = ['v6', 'v7', 'v6 og v7'].map((v) => `${J}, begrenset av ${v}`);
+const TALLENE: [string, string][] = [
+  ['RS-01', '14'], ['RS-02', '60'], ['RS-03', '0 / 100'], ['RS-04', '40 / 100'], ['RS-05', '0 / 6 / 14'], ['RS-06', `${J67} / ${J7} / ${J}`], ['RS-07', '0 / 0 / 14'], ['RS-08', `tapt / ${J67} / ${J7} / ${J}`],
+  ['RS-09', '0 / 0 / 6 / 14'], ['RS-10', '0 / 0'], ['RS-11', '10 / 10'], ['RS-12', '60 / 40'], ['RS-13', '120'], ['RS-14', '4 / 14'], ['RS-15', '4 / 10'], ['RS-15a', '6 / 10'], ['RS-15b', '6 / 10'],
+  ['RS-17', `${J7} / ${J}`], ['RS-18', '0 / 100 + 0 / 50'], ['RS-19', '0 / 100 + 50'], ['RS-19a', '100 / 150'], ['RS-20', 'regningsarbeid'], ['RS-21', 'tapt / regningsarbeid'],
+  ['RS-22', 'regningsarbeid, begrenset av v6 / regningsarbeid'], ['RS-23', `${J7} / ${J}`], ['RS-26', '0 / 6 / 14 + 5'], ['RS-27', '0 / 6 / 14'], ['RS-28', 'enhetspriser, begrenset av v6 / enhetspriser'],
+  ['RS-29', '0 / 0 / 0 / 6 / 14'], ['RS-30', '0 / 14'], ['RS-31', `regningsarbeid / ${J7} / ${J}`], ['RS-32', '0 / 12'], ['RS-33', '8 / 14'], ['RS-34', '9 / 14'], ['RS-36', '0 + 80'], ['RS-37', '40 / 120 + 80'],
+  ['RS-40', '0 / 0 / 14'], ['RS-41', '14'], ['RS-42', `${J67} / ${J7} / ${J}`], ['RS-43', '5 / 11'], ['RS-44', '0 / 14'], ['RS-45', `enhetspriser / ${J7} / ikke sagt`],
+  ['RS-46', `tapt / enhetspriser, begrenset av v6 / ${J67} / ${J7} / ikke sagt`],
+  ['N47', '3 / 9 / 14'], ['N50', '2 / 5 / 11'], ['CF-21', `enhetspriser, begrenset av v6 / ${J6} / ikke sagt`], ['CF-31-34.1.3', `regningsarbeid, begrenset av v6 / enhetspriser, begrenset av v6 / ${J67} / ${J7} / ikke sagt`],
+  ['LD-1', '0 / 6 / 11'], ['LD-2', '100 / 250'], ['LD-3', 'regningsarbeid, begrenset av v2 / regningsarbeid'],
+  ['LD-3-avslag', `enhetspriser, begrenset av v2 og v6 / enhetspriser, begrenset av v6 / ${J67} / ${J7} / ikke sagt`], ['LD-4', '5 / 10'], ['LD-5-9', '4 / 8'], ['LD-5-10', '4 / 8'],
+  ['LD-6-stein', '2 / 7 / 10'], ['LD-6-vinter', '5 / 7 / 10'], ['LD-6-fire', '3 / 7 / 10'], ['LD-7', '3 / 12'], ['LD-8', '0 / 0 / 7 / 14'], ['LD-9', '0 / 11 / 14'], ['LD-9-stein', '11 / 14'],
+  ['LD-10', `regningsarbeid, begrenset av v6 / regningsarbeid / ${J7} / ${J}`], ['CF-19', 'enhetspriser'],
+];
+for (const [id, fasit] of TALLENE) {
+  const hh = (FORLOEP.find((f) => f.id === id) ?? RS.find((r) => r.id === id))!.hendelser;
+  const s = brevene(hh).flatMap((b) => b.svar ?? []).filter((x) => x.spor !== 'forhold').at(-1)!;
+  const er = leddeneI(hh, s).map((l) => [...l.ledd.map((x) => x.gir), l.ellers].map(navnet).join(' / ')).join(' + ');
+  sjekk(er === fasit, `${id}: tallene i svaret er ${er}, og ikke ${fasit}`);
+}
+/** Der kolonnen bare er tall, kontrolleres lista mot den. */
+let iTabellen = 0;
+for (const [, id, kolonnen] of les('tabeller.md').matchAll(/^\| (RS-\d+[a-z]?) \|[^|]*\|[^|]*\| ([^|]*) \|/gm)) {
+  const bareTall = kolonnen!.replace(' fordi fremdriften ikke ble hindret', '').match(/^(\d+(?: \/ \d+)*)(?:\.|$)/)?.[1];
+  const fasit = TALLENE.find(([x]) => x === id)?.[1];
+  sjekk(Boolean(fasit) || kolonnen!.startsWith('Utgått') || id === 'RS-24', `${id} mangler i lista over tallene`);
+  if (bareTall) { iTabellen++; sjekk(fasit === bareTall, `${id}: ${fasit} i lista, og ${bareTall} i tabellen`); }
+}
+console.log(`tallene i svaret: ${TALLENE.length} svar, ${iTabellen} av dem lest av tabellen`);
 
 /** Sammenfallet når byggherren krever et tilbud, og når de ikke gjør det (OV-U115 punkt 5a og 25). */
 const SAMMENFALLET: [string, string][] = [
@@ -744,35 +797,54 @@ type Felt = Record<string, unknown>;
 const FEILENE: [string, string, unknown, string][] = [
   // Svaret og godtakelsen
   ['CF-1', '4.utsagn.0.utfall.poster.0.innsigelser', ['v5'], 'utfallet i'],
-  ['CF-1', '4.utsagn.0.utfall.poster.0.ledd', 's1-P1-2', 'utfallet i'],
-  ['CF-2', '1.svar.0.poster.0.ledd.0.hvis', 'annen_oppgjoersform', 'feil rekkefølge'],
-  ['CF-2', '1.svar.0.poster.0.ellers', { oppgjoersform: 'enhetspriser', justert: true }, 'kan la resten stå usagt'],
-  ['CF-31', '1.svar.0.poster.0.ledd.0.hvis', 'ingen_justering', 'feil rekkefølge'],
-  ['CF-31', '1.svar.0.poster.0.ledd.1.hvis', 'annen_oppgjoersform', 'kan la resten stå usagt'],
-  ['CF-31-34.1.3', '1.svar.0.poster.0.ledd.0.godkjenner.begrenset_av', ['v5'], 'andre varsler enn innsigelsene'],
-  ['CF-2', '1.svar.0.poster.0.ledd.0', undefined, 'kan la resten stå usagt'],
-  ['RS-06', '1.svar.0.poster.0.ellers', { oppgjoersform: 'enhetspriser' }, 'står etter innsigelsen'],
-  ['N63', '3.svar.0.poster.0.ellers.deler.1.varsel', 'v1', 'et varsel har to deler'],
-  ['RS-17', '1.svar.0.poster.0.ledd.0.godkjenner.begrenset_av', ['v7b'], 'andre varsler enn innsigelsene'],
-  ['RS-17', '1.svar.0.poster.0.ledd.0.godkjenner.begrenset_av', ['v7', 'v7b'], 'andre varsler enn innsigelsene'],
-  ['RS-06', '1.svar.0.poster.0.ledd.0.godkjenner.begrenset_av', ['v7'], 'andre varsler enn innsigelsene'],
-  ['RS-03', '1.svar.0.poster.0.ledd.0.godkjenner', { kravet_tapt: true }, 'uten beløp er tapt'],
+  ['CF-31-34.1.3', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
+  ['CF-21', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
+  ['LD-3', '3.utsagn.0.utfall.poster.0.godtatt', { kravet_tapt: true }, 'utfallet i'],
+  ['LD-9', '4.utsagn.0.utfall.poster.0.godtatt.dager', 10, 'utfallet i'],
+  // Oppgjørsformen
+  ['CF-31', '1.svar.0.poster.0.hvis_kravets_oppgjoersform', undefined, 'sier ikke hva som gjelder hvis enhetsprisene gjelder'],
+  ['CF-31', '1.svar.0.poster.0.hvis_kravets_oppgjoersform', { oppgjoersform: 'regningsarbeid' }, 'er om en annen form'],
+  ['CF-2', '1.svar.0.poster.0.hvis_kravets_oppgjoersform', { oppgjoersform: 'enhetspriser', justert: true }, 'er om en annen form'],
+  ['RS-06', '1.svar.0.poster.0.godkjenner', { beloep: 80 }, 'krevd uten beløp'],
+  ['N20', '1.svar.0.poster.0.godkjenner', { oppgjoersform: 'enhetspriser' }, 'en oppgjørsform i svaret på en frist'],
+  ['CF-1', '3.svar.0.poster.0', { id: 'x', post: 'P1', godkjenner: { oppgjoersform: 'regningsarbeid' }, hvis_kravets_oppgjoersform: { oppgjoersform: 'enhetspriser' } }, 'tar ikke stilling til beløpet'],
+  // Innsigelsene
+  ['CF-1', '3.svar.0.poster.0.innsigelser.1', { varsel: 'v5', mener: 'mangler' }, 'to innsigelser mot det samme'],
+  ['F36', '2.svar.0.poster.0.innsigelser', [{ varsel: 'v1', mener: 'for_sent' }], 'er etter en annen bestemmelse'],
+  ['F36', '2.svar.0.poster.0.merknader.0.varsel', 'v9', 'merknaden gjelder et annet varsel'],
+  ['RS-19', '0.krav.0.poster.0.varsler', undefined, 'bygger ikke på v5'],
+  ['N64', '4.svar.0.poster.0.innsigelser.0.om_varsel', 'v2', 'gjaldt ikke v2'],
+  // Tallene
+  ['RS-05', '1.svar.0.poster.0.begrenset', undefined, 'mangler det begrensede tallet'],
+  ['RS-03', '1.svar.0.poster.0.begrenset', { beloep: 40 }, 'har det begrensede tallet'],
+  ['N50', '4.svar.0.poster.0.deler.1.begrenset', { dager: 6 }, 'bedre enn det neste'],
+  ['LD-2', '1.svar.0.poster.0.deler.0.godkjenner.beloep', 210, 'bedre enn det neste eller kravet'],
+  ['N20', '1.svar.0.poster.0.begrenset.dager', 2.5, 'ikke hele dager'],
+  // Delene
+  ['RS-43', '3.svar.0.poster.0', { id: 'x', post: 'T1', innsigelser: [{ foresporsel: { hendelse: 'bf', dato: d(2), element: 'f1' }, om_varsel: 'v2', mener: 'for_sent' }], godkjenner: { dager: 11 } }, 'fordeler ikke det krevde'],
+  ['N64', '4.svar.0.poster.0', { id: 'x', post: 'T1', innsigelser: [{ foresporsel: { hendelse: 'b3', dato: d(10, 3), element: 'f1' }, om_varsel: 'v1', mener: 'mangler' }], godkjenner: { dager: 14 } }, 'fordeler ikke det krevde'],
+  ['LD-2', '1.svar.0.poster.0', { id: 'x', post: 'P1', innsigelser: [{ varsel: 'v1', mener: 'for_sent' }], godkjenner: { beloep: 250 } }, 'fordeler ikke det krevde'],
+  ['N20', '1.svar.0.poster.0', { id: 'x', post: 'T1', deler: [{ varsler: ['v1', 'v2'], krevd: 14, godkjenner: { dager: 14 } }] }, 'er hele posten'],
+  ['LD-5-9', '3.svar.0.poster.0.deler.0.krevd', 10, 'blir ikke det krevde'],
+  ['LD-1', '3.svar.0.poster.0.deler.1.varsler', ['v1', 'v4'], 'har de samme varslene'],
+  ['LD-1', '3.svar.0.poster.0.deler.1.varsler', ['v2'], 'mangler varselet etter en av bestemmelsene'],
+  ['LD-1', '3.svar.0.poster.0.deler.1.varsler', ['v2', 'v1', 'v4'], 'to varsler etter 33.4'],
+  ['LD-1', '3.svar.0.poster.0.deler.1.varsler', ['v2', 'v3', 'v4'], 'bygger på et annet varsel'],
+  ['LD-1', '3.svar.0.poster.0.innsigelser.0.varsel', 'v9', 'ingen del av T1 bygger på v9'],
+  ['CF-16', '5.svar.0.poster.0.deler', [{ varsler: ['v1'], krevd: 200, godkjenner: { beloep: 0 } }, { varsler: ['v2'], krevd: 100, godkjenner: { beloep: 0 } }], 'er da 0 for hele'],
+  ['LD-9', '3.svar.1.poster.0.staar_fra_foer', undefined, 'sier ikke hva som står'],
+  ['LD-9', '3.svar.1.poster.0.staar_fra_foer', 12, 'er ikke det endringsordren gir'],
+  ['LD-1', '3.svar.0.poster.0.staar_fra_foer', 2, 'at noe står fra før'],
   ['RS-02', '1.svar.0.godkjenner_hele_kravet', true, 'feil at hele kravet er godkjent'],
   ['RS-01', '1.svar.0.godkjenner_hele_kravet', false, 'ikke at hele kravet er godkjent'],
   ['N37', '3.svar.0.maa_godtas_paa_nytt', undefined, 'godtas på nytt'],
-  ['CF-18', '2.svar.0.poster.0.ellers', { oppgjoersform: 'regningsarbeid' }, 'krever et tilbud, men godkjenner formen'],
+  ['CF-18', '2.svar.0.poster.0.godkjenner', { oppgjoersform: 'regningsarbeid' }, 'krever et tilbud, men godkjenner formen'],
   ['CF-19', '4.svar.0.gjelder', 'k1', 'svarer på partens eget krav'],
   // Forespørselen
-  ['RS-43', '3.svar.0.poster.0.ellers', { dager: 11 }, 'er ikke fordelt'],
-  ['RS-43', '3.svar.0.poster.0.ledd.0.godkjenner.deler.1.dager', 4, 'tar dager for et annet varsel'],
-  ['RS-43', '3.svar.0.poster.0.ledd.0.godkjenner.deler.0.dager', 1, 'er ikke 0'],
-  ['N62', '3.svar.0.poster.0.ledd.0.innsigelser.0.varsel', 'v2', 'viser ikke til forespørselen'],
+  ['N62', '3.svar.0.poster.0.innsigelser.0.varsel', 'v2', 'viser ikke til forespørselen'],
   ['CF-5', '3.utsagn.1.mener', 'for_sent', 'viser ikke til forespørselen'],
   ['CF-5', '3.utsagn.0.foresporsel.element', 'v1', 'er ikke en forespørsel'],
   ['CF-5', '2.utsagn.0.svarer_paa.0.mottatt', d(2), 'mottatt før den ble sendt'],
-  ['CF-6-6', '3.svar.0.poster.0.ledd.0.innsigelser.0.dager_paa_varselet', undefined, 'ikke hvilke dager'],
-  ['CF-6-6', '3.svar.0.poster.0.ledd.0.innsigelser.0.dager_paa_varselet', 15, 'flere dager enn kravet'],
-  ['N63', '3.svar.0.poster.0.ledd.0.innsigelser.0.dager_paa_varselet', 6, 'to steder hvilke dager'],
   ['N64', '3.krav.0.mottatte_forespoersler.0.mottatt', d(9, 3), 'mottatt før den ble sendt'],
   ['F35', '4.krav.0.varsler.1.id', 'v9', 'har to svar'],
   ['F70', '3.krav.0.varsler.1.svarte', 'dager', 'er to varsler'],
@@ -795,7 +867,7 @@ const FEILENE: [string, string, unknown, string][] = [
   ['N27', '2.innhold.0.varsel_id', 'v8', 'et annet punkt fra før'],
   ['N48', '0.krav.1.poster.0.tar_opp.hendelse', 'b2', 'finnes ikke i b2'],
   ['CF-8', '0.krav.0.fra_sak.hendelse', 'a2', 'finnes ikke før'],
-  ['N5', '3.svar.0.poster.0.ledd.0.innsigelser.0.foerst_gitt.henvisning.element', 'k1', 'k1 finnes ikke i b2'],
+  ['N5', '3.svar.0.poster.0.innsigelser.0.foerst_gitt.henvisning.element', 'k1', 'k1 finnes ikke i b2'],
   ['N57', '0.utsagn.0.henvisning.hendelse', 'b0', 'viser til et annet sted'],
   // Datoene
   ['CF-15', '3.utsagn.0.fra', d(2, 3), 'retter en dato'],
@@ -835,7 +907,7 @@ console.log(`feil lagt inn: ${FEILENE.length}`);
 
 /** Par som bare skiller seg i én opplysning, må ha ulik form. */
 const PARENE = [['CF-6-6', 'CF-6-14'], ['CF-10-post', 'CF-10-fradrag'], ['CF-11-overslag', 'CF-11-tilbud'], ['CF-12-D1', 'CF-12-D2'], ['CF-17-avslag', 'CF-17-tapt'],
-  ['CF-28-avslag', 'CF-28-tilbud'], ['CF-29-krav', 'CF-29-annen']];
+  ['CF-28-avslag', 'CF-28-tilbud'], ['CF-29-krav', 'CF-29-annen'], ['LD-5-9', 'LD-5-10'], ['LD-6-stein', 'LD-6-vinter']];
 for (const [a, b] of PARENE) sjekk(JSON.stringify(forloepet(a!)) !== JSON.stringify(forloepet(b!)), `${a} og ${b} har samme form`);
 console.log(`par: ${PARENE.length}`);
 

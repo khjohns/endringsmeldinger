@@ -3,7 +3,7 @@
  * gir selv en feil hvis formen er lov. Kjør: tsc (ingen utskrift er riktig).
  */
 import type {
-  Brev, Dokument, Fristkrav, Fristpostsvar, Fristsvar, Fristutfall, Innsigelse, OmBeloepet, OmDagene, Ordrepost, Paaberopelse, Papirordre, Utfall, Utsagn,
+  Brev, Dokument, Fristkrav, Fristpostsvar, Fristsvar, Fristutfall, Innsigelse, OmBeloepet, Ordrepost, Paaberopelse, Papirordre, Utfall, Utsagn,
   Vederlagskrav, Vederlagspost, Vederlagspostsvar, Vederlagssvar,
 } from './formatet.ts';
 
@@ -12,23 +12,36 @@ const her = { hendelse: 'b', dato: '2026-10-01' };
 const iGammel = { hendelse: 'a', element: 'k', dato: '2026-09-01', sak: { id: 's', betegnelse: 'KOE-1' } };
 const post = { id: 'P1', betegnelse: 'P1', beskrivelse: 'x' };
 const forhold = { id: 'k0', spor: 'forhold' as const, hovedkategori: 'endring' as const, underkategori: 'x' };
-const svar = { id: 's', gjelder: 'k', regelversjon: 1, spor: 'vederlag' as const, poster: [{ id: 'x', post: 'P1', ellers: { beloep: 1 } }] as [Vederlagspostsvar] };
+const svar = { id: 's', gjelder: 'k', regelversjon: 1, spor: 'vederlag' as const, poster: [{ id: 'x', post: 'P1', godkjenner: { beloep: 1 } }] as [Vederlagspostsvar] };
+const del = { varsler: ['v'] as [string], krevd: 14, godkjenner: { dager: 14 } };
+const fristsvar = { id: 'x', post: 'T1' };
+const kravpostsvar = { id: 'x', post: 'P1' };
 const godkjenning = { saksbehandler: 'a', lagt_fram: 'x', godkjenner: 'b', godkjent: 'y' };
 const person = { navn: 'N', stilling: null };
 
 export const UMULIG = [
-  // @ts-expect-error 1.4: et beløp og delene av et annet
-  { beloep: 250, deler: [{ varsel: 'A', beloep: 100 }] } satisfies OmBeloepet,
-  // @ts-expect-error 1.4: dagene likeså
-  { dager: 14, deler: [{ varsel: 'A', dager: 6 }] } satisfies OmDagene,
-  // @ts-expect-error 7.2: én opprinnelse for alle delene
-  { deler: [{ varsel: 'A', beloep: 100 }], foerst_gitt: { henvisning: her } } satisfies OmBeloepet,
+  // @ts-expect-error 1.4: dagene for hele fristen, og delene av den
+  { ...fristsvar, godkjenner: { dager: 14 }, deler: [del] } satisfies Fristpostsvar,
+  // @ts-expect-error 1.4: det begrensede tallet for hele fristen, og delene av den
+  { ...fristsvar, begrenset: { dager: 6 }, deler: [del] } satisfies Fristpostsvar,
+  // @ts-expect-error 74 A: det som står fra før, uten deler
+  { ...fristsvar, godkjenner: { dager: 14 }, staar_fra_foer: 10 } satisfies Fristpostsvar,
+  // @ts-expect-error 74 A: en del uten det som er krevd
+  { ...fristsvar, deler: [{ varsler: ['v'], godkjenner: { dager: 14 } }] } satisfies Fristpostsvar,
+  // @ts-expect-error 74 A: en del med beløp i svaret på en frist
+  { ...fristsvar, deler: [{ ...del, godkjenner: { beloep: 14 } }] } satisfies Fristpostsvar,
+  // @ts-expect-error 74 A: leddene lagres ikke
+  { ...fristsvar, godkjenner: { dager: 14 }, ledd: [] } satisfies Fristpostsvar,
+  // @ts-expect-error 74 A: begrensningen av oppgjørsformen lagres ikke i svaret
+  { ...kravpostsvar, godkjenner: { oppgjoersform: 'regningsarbeid', begrenset_av: ['v'] } } satisfies Vederlagspostsvar,
+  // @ts-expect-error 74 A: et beløp, og hva som gjelder hvis kravets oppgjørsform gjelder
+  { ...kravpostsvar, godkjenner: { beloep: 100 }, hvis_kravets_oppgjoersform: { oppgjoersform: 'enhetspriser' } } satisfies Vederlagspostsvar,
   // @ts-expect-error 9: posten blir 0, og er ikke 0
   { beloep: 100, blir_null: true } satisfies OmBeloepet,
   // @ts-expect-error 2.3: innsigelsen etter 33.6.2 viser til varselet og forespørselen
-  { varsel: 'v', foresporsel: { ...her, element: 'f' }, mener: 'for_sent' } satisfies Innsigelse,
-  // @ts-expect-error 2.3: bare innsigelsen etter 33.6.2 sier hvilke dager den gjelder
-  { varsel: 'v', mener: 'for_sent', dager_paa_varselet: 3 } satisfies Innsigelse,
+  { varsel: 'v', foresporsel: { ...her, element: 'f' }, om_varsel: 'v', mener: 'for_sent' } satisfies Innsigelse,
+  // @ts-expect-error 74 A: innsigelsen etter 33.6.2 sier ikke hvilket varsel byggherren spurte om
+  { foresporsel: { ...her, element: 'f' }, mener: 'for_sent' } satisfies Innsigelse,
   // @ts-expect-error 2.3: innsigelsen er frafalt, men sier når den først ble gitt
   { id: 'u', art: 'svar_paa_varsel', varsel: 'v', foerst_gitt: { henvisning: her } } satisfies Utsagn,
   // @ts-expect-error 2.4: svaret på forespørselen sier ikke om det har dagene
@@ -66,7 +79,7 @@ export const UMULIG = [
   // @ts-expect-error 3.1: et dokument som varsler, uten ID-en til varselet
   { ...rad, type: 'dokument', sendt: 'd', beskrivelse: 'x', dokumentasjon: ['f'], korrespondansetype: 'notat', innhold: [{ id: 'i', avsender: 'TE', art: 'varsel' }] } satisfies Dokument,
   // @ts-expect-error 8.2: byggherren krever et tilbud, og godkjenner et beløp
-  { id: 'x', post: 'P1', ellers: { beloep: 100 }, krever_tilbud: {} } satisfies Vederlagspostsvar,
+  { id: 'x', post: 'P1', godkjenner: { beloep: 100 }, krever_tilbud: {} } satisfies Vederlagspostsvar,
   // @ts-expect-error 8.4: justerte enhetspriser uten prisene
   { ...post, oppgjoersform: 'enhetspriser', justert: true } satisfies Vederlagspost,
   // @ts-expect-error 10: rigg og drift som tilbud
@@ -76,9 +89,9 @@ export const UMULIG = [
   // @ts-expect-error 9: et fristkrav uten varsler
   { id: 'k', spor: 'frist', poster: [{ id: 'T1', frist: { navn: 'x' }, dager: 1, varsler: ['v'] }] } satisfies Fristkrav,
   // @ts-expect-error 9: en annen oppgjørsform i svaret på en frist
-  { id: 'x', post: 'T1', ledd: [{ id: 'l', hvis: 'annen_oppgjoersform', godkjenner: { dager: 0 } }], ellers: { dager: 1 } } satisfies Fristpostsvar,
+  { ...fristsvar, godkjenner: { oppgjoersform: 'regningsarbeid' } } satisfies Fristpostsvar,
   // @ts-expect-error 9: at fremdriften ikke ble hindret, i svaret på en kravpost
-  { id: 'x', post: 'P1', ledd: [{ id: 'l', hvis: 'ikke_hindret', godkjenner: { beloep: 0 } }], ellers: { beloep: 1 } } satisfies Vederlagspostsvar,
+  { ...kravpostsvar, godkjenner: { beloep: 1 }, ikke_hindret: {} } satisfies Vederlagspostsvar,
   // @ts-expect-error 9: svaret sier ikke om hele kravet er godkjent
   { ...svar } satisfies Vederlagssvar,
   // @ts-expect-error 9: hele kravet er godkjent, og totalentreprenøren har en frist for å godta
@@ -86,9 +99,11 @@ export const UMULIG = [
   // @ts-expect-error 9: må godtas på nytt, men godkjenner ikke hele kravet
   { ...svar, godkjenner_hele_kravet: false, maa_godtas_paa_nytt: true } satisfies Vederlagssvar,
   // @ts-expect-error 9: beløp i svaret på en frist
-  { id: 's', gjelder: 'k', regelversjon: 1, spor: 'frist', godkjenner_hele_kravet: false, poster: [{ id: 'x', post: 'T1', ellers: { beloep: 1 } }] } satisfies Fristsvar,
+  { id: 's', gjelder: 'k', regelversjon: 1, spor: 'frist', godkjenner_hele_kravet: false, poster: [{ id: 'x', post: 'T1', godkjenner: { beloep: 1 } }] } satisfies Fristsvar,
   // @ts-expect-error 9: et beløp er godtatt for en frist
   { post: 'T1', krevd: { dager: 14 }, godtatt: { beloep: 200 } } satisfies Fristutfall,
+  // @ts-expect-error 74 A: utfallet viser til et ledd
+  { post: 'T1', krevd: { dager: 14 }, godtatt: { dager: 2 }, ledd: 'x' } satisfies Fristutfall,
   // @ts-expect-error 9: et utfall som ikke sier noe
   {} satisfies Utfall,
 ];

@@ -170,74 +170,76 @@ export type Krav = Paaberopelse | Vederlagskrav | Fristkrav;
 // ── Svaret ──────────────────────────────────────────────────────────────────────────────────
 
 /** Varselet, eller forespørselen etter 33.6.2, og aldri svaret på den. */
-type OmVarselet =
-  | { varsel: ID; foresporsel?: never }
-  /** Kravet kan bygge på et annet varsel, og forespørselen kan stå i en annen sak (VS-U157, VS-U151). */
-  | { foresporsel: HenvisningTilForespoersel; varsel?: never };
+export type OmVarselet =
+  | { varsel: ID; foresporsel?: never; om_varsel?: never }
+  /**
+   * `om_varsel` er varselet etter 33.4 byggherren spurte om. Kravet kan mangle det, og forespørselen kan stå i en annen sak
+   * (VS-U157, VS-U151).
+   */
+  | { foresporsel: HenvisningTilForespoersel; om_varsel: ID; varsel?: never };
 
-export type Innsigelse = KanVaereGittFoer & { mener: 'for_sent' | 'mangler' } & (
-    | { varsel: ID; foresporsel?: never; dager_paa_varselet?: never }
-    /**
-     * `dager_paa_varselet` er hvor mange av de krevde dagene byggherren mener bygger på varselet de spurte om (VS-U157).
-     * Den står bare når ingen av tallene i svaret på fristen har `deler`, altså når alle er 0.
-     */
-    | { foresporsel: HenvisningTilForespoersel; varsel?: never; dager_paa_varselet?: number }
-  );
+export type Innsigelse = KanVaereGittFoer & { mener: 'for_sent' | 'mangler' } & OmVarselet;
 
 /** Det svareren sier uten noen følge: V8, og at en begrunnelse ikke er et svar (VS-U95). */
 export type Merknad = KanVaereGittFoer & { varsel: ID; mener: 'for_sent' | 'mangler' | 'ikke_et_svar' };
 
-/** Byggherren avslår justeringen og gjør innsigelsen etter 34.3.3. Brevet sier ikke noe om resten (VS-U158). */
-export type IkkeSagt = { ikke_sagt: true };
-/** Kravet er tapt, når posten ikke har et beløp eller dager å sette til 0. */
-export type KravetTapt = KanVaereGittFoer & { kravet_tapt: true };
 /** Byggherren avslår oppgjørsformen uten å si hvilken de mener gjelder (OV-U115 punkt 5 og 5a). */
 export type FormenAvslaatt = KanVaereGittFoer & { oppgjoersform_avslaatt: true };
 export type OmForholdet = KanVaereGittFoer & { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
-/** Beløpet, eller delene av det for hvert varsel. Hver del kan ha sin egen opprinnelse. Summen lagres ikke. */
-export type OmBeloepet =
-  | (KanVaereGittFoer & { beloep: number; blir_null?: never; deler?: never })
-  /** Posten skal bli 0 kr, og det er ikke et avslag (EO-U73). */
-  | (KanVaereGittFoer & { beloep: 0; blir_null: true; deler?: never })
-  | { deler: Minst1<KanVaereGittFoer & { varsel: ID; beloep: number }>; beloep?: never; blir_null?: never; foerst_gitt?: never };
-export type OmDagene =
-  | (KanVaereGittFoer & { dager: number; blir_null?: never; deler?: never })
-  | (KanVaereGittFoer & { dager: 0; blir_null: true; deler?: never })
-  | { deler: Minst1<KanVaereGittFoer & { varsel: ID; dager: number }>; dager?: never; blir_null?: never; foerst_gitt?: never };
-/**
- * Oppgjørsformen, uten et beløp. `begrenset_av` er varslene som begrenser den: etter 34.1.3 gjelder den ikke
- * de påløpte utgiftene, og etter 34.3.3 justeres prisene bare slik svareren måtte forstå (VS-U148, VS-U153).
- */
-export type OmFormen = KanVaereGittFoer & { begrenset_av?: Minst1<ID> } & (
-    | { oppgjoersform: 'enhetspriser'; justert?: true }
-    | { oppgjoersform: 'regningsarbeid'; justert?: never }
-  );
-export type OmVederlaget = OmBeloepet | OmFormen | FormenAvslaatt | IkkeSagt;
+export type Beloep = KanVaereGittFoer & { beloep: number };
+export type Dager = KanVaereGittFoer & { dager: number };
+/** Posten skal bli 0, og det er ikke et avslag (EO-U73). */
+export type OmBeloepet = (Beloep & { blir_null?: never }) | (KanVaereGittFoer & { beloep: 0; blir_null: true });
+export type OmDagene = (Dager & { blir_null?: never }) | (KanVaereGittFoer & { dager: 0; blir_null: true });
+/** Oppgjørsformen, uten et beløp. */
+export type OmFormen = KanVaereGittFoer & ({ oppgjoersform: 'enhetspriser'; justert?: true } | { oppgjoersform: 'regningsarbeid'; justert?: never });
 
 /**
- * Det som godkjennes hvis `hvis` fører fram, og leddene foran ikke gjør det (P15). Et ledd med flere innsigelser gjelder når
- * alle fører fram. De andre kombinasjonene står i begrunnelsen (arbeidsvalget i VS-U146).
+ * En del av det krevde, og det byggherren godkjenner for den når ingen innsigelse fører fram (svar 74 A). `varsler` er
+ * varslene byggherren mener delen bygger på, også et de har spurt om, og som kravet ikke viser til. En innsigelse gjelder
+ * delene som har varselet.
  */
-export type Ledd<G, H extends string> = { id: ID; godkjenner: G | KravetTapt } & (
-  | { hvis: 'varselet'; innsigelser: Minst1<Innsigelse> }
-  | (KanVaereGittFoer & { hvis: H; innsigelser?: never })
-);
-/** Det annet enn varselet et ledd kan forutsette i hvert spor. */
-export type HvisIVederlaget = 'annen_oppgjoersform' | 'ingen_justering';
-export type HvisIFristen = 'ikke_hindret';
+export interface Del<Tall> {
+  varsler: Minst1<ID>;
+  krevd: number;
+  godkjenner: Tall;
+  /** Det de godkjenner hvis innsigelsen etter 33.6.1 eller 34.1.3 fører fram. */
+  begrenset?: Tall;
+}
+/** Tallet for hele posten, eller delene av det. Leddene i svaret regnes ut av dette (`ledd.ts`) og lagres ikke. */
+type OmTallet<Tall, MedNull> =
+  | { godkjenner: MedNull; begrenset?: Tall; deler?: never; staar_fra_foer?: never }
+  | {
+      deler: Minst1<Del<Tall>>;
+      /** Det endringsordren alt gir, når kravet bestrider den. Bare det som kommer i tillegg, er fordelt. */
+      staar_fra_foer?: number;
+      godkjenner?: never;
+      begrenset?: never;
+    };
 
-/** Leddene i rekkefølge, og det som godkjennes når ingen av dem fører fram. */
-export interface Standpunkt<G, H extends string> {
-  ledd?: Minst1<Ledd<G, H>>;
-  ellers: G | KravetTapt;
+interface Standpunkt {
+  innsigelser?: Minst1<Innsigelse>;
   merknader?: Minst1<Merknad>;
 }
-export type Fristpostsvar = Standpunkt<OmDagene, HvisIFristen> & { id: ID; post: ID };
-export type Vederlagspostsvar = { id: ID; post: ID } & (
-  | (Standpunkt<OmVederlaget, HvisIVederlaget> & { krever_tilbud?: never })
+interface Postsvar extends Standpunkt {
+  id: ID;
+  post: ID;
+}
+/** `ikke_hindret`: Byggherren mener at fremdriften ikke ble hindret (33.1). Det gjelder alle delene. */
+export type Fristpostsvar = Postsvar & { ikke_hindret?: KanVaereGittFoer } & OmTallet<Dager, OmDagene>;
+/** Svaret er en oppgjørsform, og ikke et beløp: Kravposten er uten beløp, eller byggherren mener at en annen form gjelder. */
+export type Formsvar = Postsvar & {
+  /** Formen byggherren mener gjelder. */
+  godkjenner: OmFormen | FormenAvslaatt;
+  /** Det de mener om enhetsprisene hvis kravets oppgjørsform likevel gjelder (V31). */
+  hvis_kravets_oppgjoersform?: OmFormen;
   /** Byggherren krever et tilbud. Da godkjenner de ikke formen det er krevd etter (OV-U115 punkt 5a). */
-  | (Standpunkt<OmVederlaget, HvisIVederlaget> & { ellers: OmFormen | FormenAvslaatt; krever_tilbud: KanVaereGittFoer })
-);
+  krever_tilbud?: KanVaereGittFoer;
+  begrenset?: never;
+  deler?: never;
+  staar_fra_foer?: never;
+};
+export type Vederlagspostsvar = (Postsvar & OmTallet<Beloep, OmBeloepet> & { krever_tilbud?: never; hvis_kravets_oppgjoersform?: never }) | Formsvar;
 
 interface Svarhode {
   id: ID;
@@ -247,7 +249,7 @@ interface Svarhode {
   paaberopelse?: ID;
   regelversjon: number;
 }
-export type Forholdssvar = Svarhode & { spor: 'forhold'; varslingsplikt?: true; akseptfrist?: Dato } & Standpunkt<OmForholdet, never>;
+export type Forholdssvar = Svarhode & Standpunkt & { spor: 'forhold'; varslingsplikt?: true; akseptfrist?: Dato; godkjenner: OmForholdet };
 /**
  * `godkjenner_hele_kravet` står alltid, så fravær ikke kan bety noe. Et svar som gjør det, har ingen akseptfrist (HF-U23).
  * `maa_godtas_paa_nytt` står når totalentreprenøren alt har godtatt et annet svar på kravet (P12, F4). Ingen regel leser den.
@@ -262,15 +264,22 @@ export type Svar = Forholdssvar | Vederlagssvar | Fristsvar;
 // ── Utfallet i godtakelsen og trekket ───────────────────────────────────────────────────────
 
 /**
- * Det totalentreprenøren hadde krevd for kravposten eller fristen, og det de godtar. `ledd` er leddet i svaret som
- * bestemmer det, og mangler når svaret ikke har noe ledd. `innsigelser` er alle innsigelsene i svaret på posten, for hele
- * svaret godtas (P12). Hver er ID-en til varselet, eller til forespørselen etter 33.6.2.
+ * Det totalentreprenøren hadde krevd for kravposten eller fristen, og det de godtar: det første leddet i svaret. `innsigelser`
+ * er alle innsigelsene i svaret på posten, for hele svaret godtas (P12). Hver er ID-en til varselet, eller til forespørselen
+ * etter 33.6.2.
  */
-type Postutfall<Krevd, Godtatt> = { post: ID; krevd: Krevd; godtatt: Godtatt; ledd?: ID; innsigelser?: Minst1<ID> };
+type Postutfall<Krevd, Godtatt> = { post: ID; krevd: Krevd; godtatt: Godtatt; innsigelser?: Minst1<ID> };
+/** Kravet er tapt, når posten ikke har et beløp eller dager å sette til 0. */
+export type KravetTapt = { kravet_tapt: true };
+/**
+ * `begrenset_av` er varslene som begrenser formen: Etter 34.1.2 er det som bygger på dem, tapt (V32). Etter 34.1.3 gjelder den
+ * ikke de påløpte utgiftene, og etter 34.3.3 justeres prisene bare slik svareren måtte forstå (VS-U148, VS-U153).
+ */
+export type GodtattForm = OmFormen & { begrenset_av?: Minst1<ID> };
 export type Vederlagsutfall = Postutfall<
   { beloep: number } | { oppgjoersform: 'enhetspriser'; justert?: true } | { oppgjoersform: 'regningsarbeid' },
   /** Byggherren har krevd et tilbud: Kravposten er ikke gjort opp (OV-U115 punkt 5a). */
-  Exclude<OmVederlaget, IkkeSagt> | KravetTapt | { venter_paa: 'tilbud' }
+  OmBeloepet | GodtattForm | FormenAvslaatt | KravetTapt | { venter_paa: 'tilbud' }
 >;
 export type Fristutfall = Postutfall<{ dager: number }, OmDagene>;
 /**
