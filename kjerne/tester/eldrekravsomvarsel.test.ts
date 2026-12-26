@@ -100,7 +100,7 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
     const u = s.u();
     const p = postenI(u, k2);
     const tidligere = [kravversjonen(u, k1)];
-    expect(kravpostvarslene(kravversjonen(u, k2), tidligere, [])).toEqual({});
+    expect(kravpostvarslene(kravversjonen(u, k2), tidligere)).toEqual({});
     expect(varseletForKravposten(u, kravversjonen(u, k2), p)).toBe(k1);
     expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
     const rad = s.send('BH', bareVarselet(k2, p));
