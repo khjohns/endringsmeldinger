@@ -17,7 +17,6 @@ import {
   type Svarinnhold,
   type Svarsfrysing,
   type VarselIKravet,
-  hjemmelenGjelder,
   innsigelserSomTies,
   iSporet,
 } from './byggeklosser.ts';
@@ -106,7 +105,7 @@ function avvisesPrinsipalt(
   v: Standpunktsvirkning[],
   staar: readonly VarselIKravet[] = []
 ): boolean {
-  // VS-U119: en innsigelse svaret leses med, mot varselet for hele kravet, står i første lag.
+  // VS-U104: et svar bare på varselet kan leses med innsigelsen etter § 34.1.2 mot det.
   if (staar.some((x) => avviserHeleKravet(x.hjemmel))) return true;
   return v.some((p) => {
     if (p.virkning !== 1) return false;
@@ -128,7 +127,7 @@ function utfall(
   v: Standpunktsvirkning[],
   staar: readonly VarselIKravet[]
 ): Utfall {
-  return frysingI(svar.spor).utfall(svar, v, avvisesPrinsipalt(svar, v, staar), staar);
+  return frysingI(svar.spor).utfall(svar, v, avvisesPrinsipalt(svar, v, staar));
 }
 
 /**
@@ -154,25 +153,13 @@ const FRYSING: Record<Spor, Svarsfrysing> = {
 /**
  * VS-U80, VS-U81: varslene svaret ikke sier noe om, der byggherrens innsigelse fra svarene før
  * (`foer`) står. Svaret leses med dem, og virkningen fryses med svaret. `krav` er kravet svaret
- * gjelder, og mangler for et svar på et varsel som står alene. Et svar lagt til (`lagtTil`) leses
- * også med innsigelsen mot varselet for hele kravet der bestemmelsen gjelder kravet i
- * påberopelsen (VS-U119).
- */
+ * gjelder, og mangler for et svar på et varsel som står alene.  */
 export function innsigelserSvaretLesesMed(
   svar: Svarinnhold,
   krav: Krav | null | undefined,
-  foer: readonly InnsigelseFoer[],
-  lagtTil: { paaberopelse: Krav | null | undefined; regler: Regelsett } | null = null
+  foer: readonly InnsigelseFoer[]
 ): VarselIKravet[] {
-  const taus = frysingI(svar.spor).tausOmVarselet?.(svar, krav, lagtTil !== null) ?? [];
-  return innsigelserSomTies(
-    taus,
-    foer,
-    (h) =>
-      lagtTil !== null &&
-      h !== '33.6.1' &&
-      hjemmelenGjelder(h, lagtTil.paaberopelse, lagtTil.regler)
-  );
+  return innsigelserSomTies(frysingI(svar.spor).tausOmVarselet?.(svar, krav) ?? [], foer);
 }
 
 /**
@@ -182,10 +169,9 @@ export function innsigelserSvaretLesesMed(
 export function tierOmUavklart(
   svar: Svarinnhold,
   krav: Krav | null | undefined,
-  uavklart: readonly InnsigelseFoer[],
-  lagtTil: Parameters<typeof innsigelserSvaretLesesMed>[3]
+  uavklart: readonly InnsigelseFoer[]
 ): boolean {
-  return innsigelserSvaretLesesMed(svar, krav, uavklart, lagtTil).length > 0;
+  return innsigelserSvaretLesesMed(svar, krav, uavklart).length > 0;
 }
 
 /**
@@ -210,10 +196,9 @@ export function sammenfallStemmer(svar: Svar, krav: Krav | undefined): boolean {
   const { sammenfall, virkninger } = svar.beslutningsgrunnlag;
   const godkjenner = godkjennerHeleKravet(svar, virkninger);
   if (sammenfall || !godkjenner) return sammenfall === godkjenner;
-  // VS-U119: et svar lagt til kan også være lest med innsigelsen mot varselet for hele kravet.
   const lestMed = svar.beslutningsgrunnlag.innsigelser_lest_med.length;
   const taus =
-    krav === undefined ? 0 : (frysingI(svar.spor).tausOmVarselet?.(svar, krav, true) ?? []).length;
+    krav === undefined ? 0 : (frysingI(svar.spor).tausOmVarselet?.(svar, krav) ?? []).length;
   return lestMed + taus > 0;
 }
 

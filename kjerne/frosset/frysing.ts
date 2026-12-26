@@ -29,8 +29,7 @@ type Data = Record<string, unknown>;
  * for svaret på forholdet brevteksten setter foran sporet, og 0 for forholdet selv. `kravet` er
  * kravet svaret gjelder, som linjen navngir kravpostene i. `foer` er byggherrens innsigelser mot
  * varslene som står før brevet (`innsigelseneFoer`). Svaret leses med innsigelsene der som det
- * ikke sier noe om, og virkningen fryses med svaret (VS-U81). `lagtTil` er et svar lagt til, som
- * også leses med innsigelsen mot varselet for hele kravet (VS-U119). `uavklart` er innsigelsene byggherren
+ * ikke sier noe om, og virkningen fryses med svaret (VS-U81). `uavklart` er innsigelsene byggherren
  * må ta stilling til for en annen kravpost. Tier svaret om en av dem, godkjenner det ikke hele kravet
  * (VS-U137 punkt 8).
  */
@@ -40,19 +39,15 @@ export function beslutningsgrunnlag(
   regler: Regelsett,
   forskyvning: number,
   kravet?: Krav | null,
-  foer: InnsigelseneISporene = INGEN_INNSIGELSER,
-  lagtTil = false
+  foer: InnsigelseneISporene = INGEN_INNSIGELSER
 ): Beslutningsgrunnlag {
-  const medPaaberopelsen = lagtTil ? { paaberopelse, regler } : null;
-  const staar = innsigelserSvaretLesesMed(svar, kravet, foer[svar.spor], medPaaberopelsen);
+  const staar = innsigelserSvaretLesesMed(svar, kravet, foer[svar.spor]);
   const v = virkninger(svar, paaberopelse, regler, forskyvning, staar);
   return {
     regelversjon: regler.versjon,
     virkninger: v,
     linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar, foer.uavklart),
-    sammenfall:
-      sammenfallet(svar, v, staar) &&
-      !tierOmUavklart(svar, kravet, foer.uavklart, medPaaberopelsen),
+    sammenfall: sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, foer.uavklart),
     innsigelser_lest_med: staar,
     ...(svar.spor === 'forhold'
       ? { varslingsplikt: gjelderVarslingsplikten(paaberopelse, regler) }
@@ -65,7 +60,7 @@ export function beslutningsgrunnlag(
  * `paaberopelse` er kravet et svar på påberopelsen gjelder, ellers gjeldende
  * påberopelse. `forskyvning` er lagene svaret på forholdet opptar foran sporet
  * (`lagFraForholdet`), og `kravet` kravet svaret gjelder. `foer` er byggherrens innsigelser mot
- * varslene som står før brevet, og `lagtTil` et svar lagt til (`beslutningsgrunnlag`). Kaster
+ * varslene som står før brevet (`beslutningsgrunnlag`). Kaster
  * `Uforstaatt` når standpunktene ikke kan leses.
  */
 export function frys(
@@ -74,8 +69,7 @@ export function frys(
   regler: Regelsett,
   forskyvning: number,
   kravet?: Krav | null,
-  foer: InnsigelseneISporene = INGEN_INNSIGELSER,
-  lagtTil = false
+  foer: InnsigelseneISporene = INGEN_INNSIGELSER
 ) {
   const spor = svar.spor as Spor;
   const innhold = {
@@ -83,7 +77,7 @@ export function frys(
     standpunkter: standpunkterISvaret(spor, svar),
     utregning: (svar.utregning ?? {}) as Data,
   };
-  return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, foer, lagtTil);
+  return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, foer);
 }
 
 /**
@@ -93,15 +87,13 @@ export function frys(
  * den utledningen leser. Kategorien har kjernens koder (#335). Vurderingene
  * kontrolleres ikke (`regnUtSvar`): skjemaet viser varselet mens svaret fylles
  * ut, også før § 32.2 er besvart. Et resultat kjernen ikke kjenner, gir ingen
- * endringsordre. Et svar lagt til (`lagtTil`) leses med innsigelsene fra svarene før (`foer`), som
- * når brevet skrives (VS-U119).
+ * endringsordre.
  */
 export function svaretBlirEndringsordre(
   vurderinger: Svarvurdering,
   kategori: { hovedkategori?: string | null; underkategori?: string | null },
   regler: Regelsett,
-  foer: InnsigelseneISporene,
-  lagtTil: boolean
+  foer: InnsigelseneISporene
 ): boolean {
   const krav: Krav = {
     id: 'utkast',
@@ -116,7 +108,7 @@ export function svaretBlirEndringsordre(
     standpunkter: forholdsstandpunkter(vurderinger, krav.id, () => `standpunkt-${++n}`),
   };
   try {
-    return blirEndringsordre(frys(svar, krav, regler, 0, krav, foer, lagtTil));
+    return blirEndringsordre(frys(svar, krav, regler, 0, krav, foer));
   } catch (feil) {
     if (feil instanceof Uforstaatt) return false;
     throw feil;

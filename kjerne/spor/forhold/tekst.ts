@@ -465,37 +465,14 @@ function handlingeneI(g: Svar, j: Journalen): Tidligerehandling[] {
 }
 
 /**
- * Setningene om det byggherren svarte i et tidligere brev, med kilden (BL-19, BL-20). Er svaret lagt
- * til uten standpunkt til varselet etter punkt 32.2 (VS-U119), står innsigelsen i et svar før det.
+ * Setningene om det byggherren svarte i et tidligere brev, med kilden (BL-19, BL-20).
  * Finnes ikke kilden, står setningen ikke i brevet.
  */
 const tidligereSvaret = (g: Svar, b: Blankettbygger): Setning[] =>
   handlingeneI(g, b.t.j).flatMap((h) => {
-    const kilden =
-      h === 'prekludert' && !standpunktet(g, 'rettidighet')
-        ? innsigelsenFoerSvaret(g, b)
-        : b.brevetMed(g.id);
+    const kilden = b.brevetMed(g.id);
     return kilden ? [BLANKETT.svarteTidligere(kilden, h)] : [];
   });
-
-/** Innsigelsen etter punkt 32.2 som sto da svaret `g` ble skrevet, med brevet den først sto i. */
-function innsigelsenFoerSvaret(g: Svar, b: Blankettbygger): Blankettledd | null {
-  const { j } = b.t;
-  const dokumentene = j.dokumenter;
-  let kilden: string | null = null;
-  let staar = false;
-  for (const d of dokumentene.slice(
-    0,
-    dokumentene.findIndex((x) => x.id === g.dokument)
-  ))
-    for (const s of d.svar) {
-      const p = s.spor === 'forhold' && standpunktet(s, 'rettidighet');
-      if (!p) continue;
-      if (!p.iTide && !staar) kilden = p.id;
-      staar = !p.iTide;
-    }
-  return kilden === null ? null : b.brevetMed(kilden);
-}
 
 /** Sporene der svarene tar stilling til kravet, og ikke bare til varselet (VS-U96 punkt 39). */
 const kravsporeneBesvartI = (svarene: readonly Svar[], j: Journalen): Kravspor[] =>

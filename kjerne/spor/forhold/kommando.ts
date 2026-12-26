@@ -7,24 +7,20 @@
 import { paaberopelsenErTrukket } from '../../utledning/bortfallet.ts';
 import { etikett } from '../../frosset/ordlyd.ts';
 import { standpunkterISvaret } from '../../format/leser.ts';
-import { innsigelserSvaretLesesMed, virkninger } from '../../frosset/standpunkt.ts';
+import { virkninger } from '../../frosset/standpunkt.ts';
 
-import { innsigelserLestMedILagene, laget } from '../../frosset/byggeklosser.ts';
+import { laget } from '../../frosset/byggeklosser.ts';
 import { kontrollerForholdet } from '../../regler/svarkontroll.ts';
 import { mangler } from '../../regler/typer.ts';
 import { avvisteFelt, forutsetningene, iBrevet } from '../../kommandoer/utkastlag.ts';
 import type { Utkastlag } from '../poster/kommando.ts';
 import { KRAVINNHOLD } from '../../format/format.ts';
 import { erKalenderdato, feilI, objekt, tekst } from '../../format/skjema.ts';
-import { foerDagen, kalenderdag } from '../../format/leser.ts';
 import { norskDato } from '../../frosset/brevdeler.ts';
 import { gjelderVarslingsplikten } from '../../frosset/byggeklosser.ts';
 import { BEGRUNNELSESPUNKTENE, begrunnelseskravet } from '../../regler/forhold.ts';
 import { paaberopelseFor } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
-import { kravSomVarsler, varseletFoerSvaret } from '../../utledning/varslene.ts';
-import { type Utledning } from '../../utledning/rettingen.ts';
-import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { avvis, type Avvisning, type Krav, type OppgittDatofelt } from '../../typer.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Innhold, Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
@@ -298,11 +294,7 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
   const v = utkast.vurderinger;
   const { hovedkategori, underkategori } = kategori(krav);
   const varslingsplikt = gjelderVarslingsplikten(krav, regler);
-  // VS-U119: et svar lagt til (`p.dag`) kan la være å si noe om varselet etter § 32.2.
-  const innsigelsenStaar = innsigelseneFoer(p, 'forhold').length > 0;
-  const feil = avvisteFelt(() =>
-    kontrollerForholdet(v, hovedkategori, underkategori, regler, p.dag !== null, innsigelsenStaar)
-  );
+  const feil = avvisteFelt(() => kontrollerForholdet(v, hovedkategori, underkategori, regler));
   const feltene = ['grunnlag_varslet_i_tide', 'resultat'] as const;
   // GR-U12, #2279.
   const stilles = (felt: Forholdsfelt) => felt === 'resultat' || varslingsplikt;
@@ -327,23 +319,13 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
       ),
     }),
   };
-  // VS-U119: et svar lagt til leses med innsigelsen mot varselet det ikke sier noe om.
-  const staar = innsigelserSvaretLesesMed(
-    svar,
-    krav,
-    innsigelseneFoer(p, 'forhold'),
-    p.dag === null ? null : { paaberopelse: krav, regler }
-  );
-  const virket = virkninger(svar, krav, regler, 0, staar);
+  const virket = virkninger(svar, krav, regler, 0, []);
   const flereLag = virket.some((x) => (laget(x.virkning) ?? 0) > 1);
   const forutsetninger = forutsetningene(
     svar.standpunkter,
     virket.map((x) => laget(x.virkning)),
     [],
-    innsigelsenIForholdet,
-    innsigelserLestMedILagene(virket, staar).flatMap(({ lag }) =>
-      staar.map((x) => ({ lag, forutsetning: { innsigelse: '32.2' as const, gjelder: x.gjelder } }))
-    )
+    innsigelsenIForholdet
   );
   const iSvaret = iBrevet(svar, p);
   return {

@@ -191,9 +191,7 @@ function veienEtterSvaret(
   if (svar.standpunkter.some((s) => (s.art === 'beloep' || s.art === 'dager') && s.blirNull))
     return nyttSvar('blir_null');
   const lagene = [...tallene(svar.utregning)];
-  // VS-U120: et lag uten beløp, foran 0 kr i det siste, er begrensningen fra et svar før.
-  if (lagene.every(([, tall]) => tall.every((n) => !n) && tall.at(-1) === 0))
-    return { art: 'trekk' };
+  if (lagene.every(([, tall]) => tall.every((n) => n === 0))) return { art: 'trekk' };
   if (svar.standpunkter.some(innsigelse) || svar.beslutningsgrunnlag.innsigelser_lest_med.length)
     return nyttSvar('innsigelse');
   const godkjent = new Map<string, number>();

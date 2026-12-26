@@ -240,7 +240,7 @@ const PAABEROPELSER = new Set<Standpunktsart>(['rettidighet', 'hindring', 'spesi
 /**
  * MM-U69: innsigelsene svaret ble lest med. Feltet står ikke når det ikke ble lest med noen, så et
  * svar lagret før feltet leses som lest uten innsigelser (MM-U2). Hver innsigelse gjelder et varsel
- * i sporet svaret er i (VS-U81, VS-U119).
+ * i sporet svaret er i (VS-U81).
  */
 function innsigelserLestMed(
   spor: Spor,
@@ -258,9 +258,9 @@ function innsigelserLestMed(
 
 /** Varslene i hvert spor et svar kan leses med innsigelsen mot (`innsigelserLestMed`). */
 const LEST_MED_I_SPORET: Record<Spor, readonly Innsigelseshjemmel[]> = {
-  forhold: ['32.2'],
-  frist: ['33.4', '33.6.2', '33.6.1'],
-  vederlag: ['34.1.2', '34.1.3', '34.3.3', '34.4'],
+  forhold: [],
+  frist: [],
+  vederlag: ['34.1.2', '34.3.3', '34.4'],
 };
 
 function lesBeslutningsgrunnlag(
@@ -308,7 +308,7 @@ function lesBeslutningsgrunnlag(
     typeof p.virkning === 'number' &&
     ((PAABEROPELSER.has(p.art) && !oppfyltHindring.has(p.standpunkt)) ||
       motPosten.has(p.standpunkt));
-  // VS-U120: en innsigelse fra et svar før som svaret leses med, er også en påberopelse.
+  // VS-U81: en innsigelse fra et svar før som svaret leses med, er også en påberopelse.
   const lestMed = innsigelserLestMed(spor, b, sti);
   if (
     virkninger.some((p) => p.virkning === 'upaavirket') &&

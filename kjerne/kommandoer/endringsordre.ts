@@ -307,7 +307,7 @@ function hindrer(
           (h.id === enighet.holder || h.dokument.svar.some((x) => x.id === enighet.holder))
       )?.dokument
     : undefined;
-  const enighetsomtale = enighetsbrev ? omtalen(enighetsbrev, rettet.get(enighetsbrev.id)) : null;
+  const enighetsomtale = enighetsbrev ? omtalen(enighetsbrev) : null;
   // En enighet brevet ikke kan vise til, kan ikke gjengis, og posten er da et tilbud.
   const enigheten =
     enighet && enighetsomtale ? { holder: enighet.holder, brevet: enighetsomtale } : null;

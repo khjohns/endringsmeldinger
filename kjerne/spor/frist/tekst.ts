@@ -728,11 +728,6 @@ function svaretPaaVarselet(s: Svar, b: Blankettbygger): Blankettdel[] {
 function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j } = b.t;
   if (erSvarPaaVarselet(s, j)) return svaretPaaVarselet(s, b);
-  // MM-U2: brevet må si hvilke innsigelser dagene forutsetter.
-  if (s.beslutningsgrunnlag.innsigelser_lest_med.length)
-    throw new KanIkkeUttrykkes(
-      'svaret leses med en innsigelse fra et tidligere svar, som brevet ikke nevner'
-    );
   const frister = fristsvarene(s, j.krav(s.gjelder));
   const standpunktene = vilkaarene(s, b);
   const vilkaar = [...b.forholdet, ...standpunktene.flatMap((v) => v.innsigelse ?? [])];

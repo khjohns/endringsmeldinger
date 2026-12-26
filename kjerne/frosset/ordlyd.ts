@@ -160,12 +160,11 @@ export const KUNNSKAPSDATOEN = {
 
 // ---------- Linjen for byggherrens standpunkt (`linje.ts`) ----------
 
-/** VS-U81, VS-U119: innsigelsen svaret leses med, står i et tidligere svar. */
+/** VS-U81: innsigelsen svaret leses med, står i et tidligere svar. */
 export const SOM_FOER = ', som gjort gjeldende i et tidligere svar';
 
 export const LINJENS_ORDLYD = {
   sent: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom for sent`,
-  sentFoer: (hjemmel: Innsigelseshjemmel) => `${SENT_I_LINJEN[hjemmel]} kom for sent${SOM_FOER}`,
   etikettert: (lag: number, tekst: string) => `${etikett(lag)} ${tekst}`,
   linje: (ledd: string[]) => `Byggherrens standpunkt: ${ledd.join(', ')}.`,
 };

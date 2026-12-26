@@ -11,28 +11,14 @@ import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
 import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
-import { innsigelseneFoer, svarenePaaKravFoer } from '../../utledning/innsigelser.ts';
-import type { Utledning } from '../../utledning/rettingen.ts';
-import {
-  avvis,
-  type Avvisning,
-  type Dokument,
-  type Journalrad,
-  type Krav,
-  type Standpunkt,
-} from '../../typer.ts';
+import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
+import { avvis, type Avvisning, type Krav, type Standpunkt } from '../../typer.ts';
 import type { Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
 import type { Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
 import type { Sporsenighetsvei } from '../../kommandoer/handlinger.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
 import type { Sporsstandpunkter, Svaretsvarsel } from '../../kommandoer/standpunkter.ts';
-import type {
-  Kontekst,
-  Skrivesteg,
-  Sporsskriving,
-  Utfall,
-  Sakssperre,
-} from '../../kommandoer/skriving.ts';
+import type { Kontekst, Sporsskriving } from '../../kommandoer/skriving.ts';
 import {
   begrunnelsenKanAvvisesSomSvar,
   foresporselForFristsvar,
@@ -64,14 +50,6 @@ import {
 } from '../../regler/frist.ts';
 import { mangler } from '../../regler/typer.ts';
 import type { Svarvurdering } from '../../frosset/byggeklosser.ts';
-import {
-  brevetMedVarseletStaarISaken,
-  brevLagtTil,
-  innholdetIDokumentet,
-  innholdetIVedleggene,
-  sammeDokument,
-  somOmtalt,
-} from '../../kommandoer/vedlegg.ts';
 import { maatteForstaaUbesvart } from '../../regler/svarkontroll.ts';
 import type { Utkastlag } from '../poster/kommando.ts';
 import { motForrigeVersjon } from '../poster/utledning.ts';
@@ -90,8 +68,6 @@ export const KRAVFORM_I_FRISTEN = {
     const { properties, required, anyOf } = fristinnhold(false);
     return feilI(innhold, objekt(properties, required, anyOf), '$.innhold');
   },
-  vedleggIInnholdet: () => [],
-  varselVedKravet: true,
 } satisfies Kravform;
 
 /** Begrunnelsen for dagene i et fristkrav (`kravetsUtdypning`). */
@@ -99,20 +75,18 @@ const utdypningIFristen = (): Avvisning | null =>
   avvis('BEGRUNNELSE_MANGLER', 'Kravet om fristforlengelse må begrunne antallet dager.');
 
 /**
- * KA-U76, KA-U79: fristene i kravet mot de tidligere kravversjonene, og for et krav lagt til mot
- * kravversjonene sendt før det (OV-U118). `toGanger` er plassen i `innhold.frister` til fristen
+ * KA-U76, KA-U79: fristene i kravet mot de tidligere kravversjonene. `toGanger` er plassen i `innhold.frister` til fristen
  * som står to ganger, når det er grunnen (`stridenIFristene`).
  */
 export function fristeneIKravetStrider(
   k: Pick<Extract<Kommando, { type: 'krav' }>, 'innhold'>,
-  { saken, dag }: Utledning
+  u: Utledning
 ): { avvisning: Avvisning; grunn: string; toGanger: number | null } | null {
-  const { tidligere, andre } = kravversjoneneKravetProevesMot(saken, 'frist', dag);
   const strid = stridenIFristene(
     k.innhold as Parameters<typeof stridenIFristene>[0],
-    tidligere,
+    u.spor.frist.krav,
     false,
-    andre
+    u.bortfalt.frist.krav
   );
   return strid
     ? {
@@ -132,8 +106,6 @@ export const NYTTELAST_I_FRISTEN = {
   svarsperre: () => null,
   kravsperre: fristsperre,
   utdypning: utdypningIFristen,
-  // VS-U34: varselet i kravet skrives som et eget brev, og datoen kontrolleres der (`oppgittDatoI`).
-  // Står varselet alt i saken, kreves samme dato som det har.
   oppgittDatoIKravet: () => null,
 } satisfies Sporsnyttelast;
 
@@ -171,12 +143,6 @@ export const FORUTSETNINGER_I_FRISTEN = {
       // KA-U1: én begrunnelse, og ikke etter at et krav har svart.
       if (f.svar !== null)
         return avvis('FORESPORSEL_BESVART', 'Forespørselen er allerede besvart.');
-      // OV-U109: kravet totalentreprenøren sendte før forespørselen, er ikke svar på den.
-      if (f.kravFoer !== null)
-        return avvis(
-          'KRAV_FOER_FORESPORSELEN',
-          'Totalentreprenøren hadde sendt et krav om dager før forespørselen.'
-        );
       return null;
     },
   },
@@ -219,8 +185,7 @@ export function fristvarseletIKravet(p: Utledning, gjelder: string): Svaretsvars
 
 /**
  * VS-U96 punkt 32 og 33: det som hindrer byggherrens svar på varselet `gjelder` etter § 33.4, eller
- * et nytt svar som erstatter det forrige (`hva`). Et svar lagt til prøves mot byggherrens svar på
- * kravene sendt til og med dagen det ble sendt (`svarenePaaKravFoer`, OV-U98).
+ * et nytt svar som erstatter det forrige (`hva`).
  */
 export function hindrerSvaretPaaFristvarselet(
   p: Utledning,
@@ -238,7 +203,7 @@ export function hindrerSvaretPaaFristvarselet(
   if (hva === 'Revisjonen' && !forrige)
     return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på varselet å erstatte.');
   // VS-U96 punkt 33: ethvert svar med virkning på et krav i fristen.
-  return svarenePaaKravFoer(p, 'frist').length
+  return sporet.svar.length
     ? avvis(
         'KRAVET_ER_BESVART',
         `${hva} kan ikke gjelde varselet, fordi byggherren har svart på kravet om fristforlengelse. Byggherren tar stilling til varselet i svaret på kravet.`
@@ -318,17 +283,14 @@ function spoersmaaletFor(s: Standpunkt): Fristspoersmaal | null {
 /**
  * Vurderingene i utkastet med hvert ubesvart spørsmål regelsettet krever svar på
  * (`paakrevdeSpoersmaal`), besvart uten innsigelse (S1-A), spørsmålene som var ubesvart (#1925,
- * KA-U78) og spørsmålene regelsettet stiller. Et svar lagt til kan la være å si noe om varselet, og
- * leses da med innsigelsen som står (VS-U119). Står en innsigelse fra før, er spørsmålet besvart med den
+ * KA-U78) og spørsmålene regelsettet stiller. Står en innsigelse fra før, er spørsmålet besvart med den
  * (`innsigelseneFoer`).
  */
 function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
   const u = p;
   const kravet = fristkravet(0, foresporselForFristsvar(u));
   const stilte = paakrevdeSpoersmaal(kravet).map(([felt]) => felt);
-  // VS-U119: et svar lagt til (`p.dag`) kan la være å si noe om varselet.
-  const paakrevde = paakrevdeSpoersmaal(kravet, p.dag !== null).map(([felt]) => felt);
-  const manglende = paakrevde.filter((felt) => mangler(v[felt]));
+  const manglende = stilte.filter((felt) => mangler(v[felt]));
   // VS-U95: standpunktet om at begrunnelsen ikke er et svar, besvarer spørsmålet etter § 33.6.2.
   // Står begge, gjelder svaret på spørsmålet i lagene, og kontrollen avviser standpunktet
   // (`ugyldigIFristen`).
@@ -386,12 +348,7 @@ export function lagIFristen(utkast: Svarutkast, p: Utledning, regler: Regelsett)
     standpunkter: standpunkterISvaret('frist', { standpunkter: lagret, utregning }),
     utregning,
   };
-  const { grunner, virkning, lag, etikett, iBrevet, lestMed } = lageneIUtkastet(
-    svar,
-    krav,
-    p,
-    regler
-  );
+  const { grunner, virkning, lag, etikett, iBrevet } = lageneIUtkastet(svar, krav, p, regler);
   const fristene = fristvurderinger(utkast.vurderinger, krav);
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)
@@ -400,11 +357,7 @@ export function lagIFristen(utkast: Svarutkast, p: Utledning, regler: Regelsett)
     svar.standpunkter,
     lag,
     grunner.map((grunn) => ({ grunn })),
-    innsigelsenIFristen,
-    lestMed.map((x) => ({
-      lag: x.lag,
-      forutsetning: { innsigelse: x.hjemmel as '33.4' | '33.6.2' | '33.6.1' },
-    }))
+    innsigelsenIFristen
   );
   const stilt: LagIFristen['stilt'] = [];
   const ubesvarte: LagIFristen['ubesvart'] = [];
@@ -423,16 +376,13 @@ export function lagIFristen(utkast: Svarutkast, p: Utledning, regler: Regelsett)
     if (spesifiseringenForSent)
       still(
         { spoersmaal: 'dager_maatte_forstaa', gjelder: f.gjelder },
-        !maatteForstaaUbesvart({ ...f, spesifisert_krav_ok: false }, p.dag !== null)
+        !maatteForstaaUbesvart({ ...f, spesifisert_krav_ok: false })
       );
   }
   return {
     stilt,
     ubesvart: ubesvarte,
-    ugyldig: utenom(
-      ugyldigIFristen(utkast.vurderinger, fristene, krav, u, p.dag !== null),
-      ubesvarte
-    ),
+    ugyldig: utenom(ugyldigIFristen(utkast.vurderinger, fristene, krav, u), ubesvarte),
     valgfri: [],
     standpunkter: svar.standpunkter.map((s, i) => ({
       art: s.art,
@@ -452,14 +402,12 @@ export function lagIFristen(utkast: Svarutkast, p: Utledning, regler: Regelsett)
  * med de krevde dagene: spørsmålene om hele kravet og dagene (`kontroller` i regelsettet, punkt
  * 33.5 og 33.6.2 fjerde ledd), og dagene byggherren måtte forstå (`kontrollerSpesifiseringen`,
  * VS-U4) når dagene og spesifiseringen er godtatt. Også de ubesvarte, som kalleren tar ut.
- * `lagtTil` er et svar lagt til (`paakrevdeSpoersmaal`).
  */
 function ugyldigIFristen(
   v: Svarutkast['vurderinger'],
   fristene: ReturnType<typeof fristvurderinger>,
   krav: Krav,
-  u: Utledning,
-  lagtTil: boolean
+  u: Utledning
 ): LagIFristen['ugyldig'] {
   const krevd = innholdIFristen(krav).frister;
   const foresporsel = foresporselForFristsvar(u);
@@ -468,8 +416,7 @@ function ugyldigIFristen(
     const feil = avvisteFelt(() =>
       kontrollerFristen(
         vurderingenAvFristen(v, f),
-        fristkravet(krevd[i]!.dager, foresporsel, krav.erstatter === null),
-        lagtTil
+        fristkravet(krevd[i]!.dager, foresporsel, krav.erstatter === null)
       )
     );
     // Kontrollen leser dagene og spesifiseringen og kjører når de er godtatt, også når et
@@ -477,7 +424,7 @@ function ugyldigIFristen(
     const maatteForstaa =
       feil.godkjent_dager || feil.spesifisert_krav_ok
         ? {}
-        : avvisteFelt(() => dagerMaatteForstaa(v, f, lagtTil));
+        : avvisteFelt(() => dagerMaatteForstaa(v, f));
     return [
       ...Object.keys(feil).flatMap((felt): LagIFristen['ugyldig'] =>
         felt === 'godkjent_dager'
@@ -561,115 +508,10 @@ function fristIkkeRegistrert(
   );
 }
 
-/**
- * Fristkravet med varselet etter § 33.4 TE legger til i kravskjemaet, som to rader: varselet som
- * registrert korrespondanse med kategorien varsel, og så kravet, som legger dokumentet ved
- * (VS-U34, VS-U53, C1 i #2056). Er varselet alt registrert, er kravet én rad, og datoen
- * kontrolleres mot det registrerte (`NYTTELAST`). Brevet prøves mot saken i `saksperre`.
- */
-function medVarselet(k: Extract<Kommando, { type: 'krav' }>, skriving: Skrivesteg): Utfall | null {
-  if (!k.varsel || skriving.sakenFoer().u.spor.frist.varsler['33.4']) return null;
-  const { varsel, ...kravet } = k;
-  return skriving.proevd((kx, jx) => {
-    const varselet = varseletIKravet(varsel, skriving, kx, jx);
-    if (!varselet.godtatt) return varselet;
-    return {
-      godtatt: true,
-      hendelser: varselet.hendelser,
-      neste: (ky, jy) => skriving.skriv(kravet, ky, jy, varsel.dokumentasjon ?? []),
-    };
-  });
-}
-
-/**
- * #2082: korrespondansen registreres én gang (OV-U80). Er totalentreprenørens brev med varselet
- * alt i saken, med det samme innholdet i vedleggene, velger totalentreprenøren varselet etter
- * § 33.4 for det (OV-U84), eller viser kravet til varselet som står i saken (VS-U73). Hele
- * dokumentet sammenliknes (`sammeDokument`). Vedleggene sammenliknes på
- * innholdet, så samme fil lastet opp på nytt er samme brev (#2100). Saken er den før handlingen,
- * så varselet kravskjemaet skrev i samme handling (`medVarselet`, `vedKravet`), ikke er med.
- */
-function varseldokumentetISaken(
-  k: Extract<Kommando, { type: 'krav' }>,
-  { foer, vedKravet, oppslag }: Sakssperre
-): Avvisning | null {
-  const varselet = foer.u.spor.frist.varsler['33.4'];
-  const vedlagte = innholdetIVedleggene(
-    [...vedKravet, ...(k.varsel?.dokumentasjon ?? [])],
-    oppslag
-  );
-  // VS-U73. Et krav lagt til har datoen det ble sendt (`erRegistrering`).
-  const vedKravetsBrev = varselet && k.sendt === undefined && !!k.dokumentasjon?.length;
-  if (!vedlagte.size && !vedKravetsBrev) return null;
-  const brevene = brevLagtTil(foer.u);
-  const brevet = vedlagte.size ? brevene.find((d) => sammeDokument(d, vedlagte)) : undefined;
-  if (brevet)
-    return varselet
-      ? fjernBrevet(brevet)
-      : brevetMedVarseletStaarISaken(brevet, 'etter punkt 33.4');
-  const varselbrevet = vedKravetsBrev ? brevene.find((h) => h.id === varselet.dokument) : undefined;
-  const vedleggene = innholdetIVedleggene(k.dokumentasjon ?? [], oppslag);
-  // VS-U75.
-  return varselbrevet && [...innholdetIDokumentet(varselbrevet)].some((x) => vedleggene.has(x))
-    ? fjernBrevet(varselbrevet)
-    : null;
-}
-
-const fjernBrevet = (d: Dokument) =>
-  avvis(
-    'VARSEL_REGISTRERT',
-    `Brevet med varselet står alt i saken${somOmtalt(d)}, og kravet viser til varselet etter punkt 33.4 som står i saken. Fjern brevet og vedleggene ved varselet fra kravet. Begrunnelsen kan vise til dem.`
-  );
-
-/** Raden med varselet fra kravskjemaet som registrert varsel etter § 33.4 (`medVarselet`). */
-function varseletIKravet(
-  varsel: NonNullable<Extract<Kommando, { type: 'krav' }>['varsel']>,
-  skriving: Skrivesteg,
-  kontekst: Kontekst,
-  journal: Journalrad[]
-): Utfall {
-  // OV-U5: brevet med varselet ligger ved.
-  if (!varsel.dokumentasjon?.length)
-    return {
-      godtatt: false,
-      feil: 'REGELBRUDD',
-      avvisning: avvis(
-        'VEDLEGG_MANGLER',
-        'Kravet oppgir datoen varselet etter punkt 33.4 ble sendt, men brevet med varselet ligger ikke ved.'
-      ),
-    };
-  const kommando = { type: 'varsel', varsler: [{ hjemmel: '33.4' }], ...varsel };
-  const form = skriving.formen(kommando);
-  // Formfeilene får stien i fristkravet, som formfeilene i varselet ellers har.
-  if (form && !form.godtatt)
-    return {
-      ...form,
-      avvisning: {
-        ...form.avvisning,
-        melding: form.avvisning.melding
-          .split('; ')
-          .map((feil) => feil.replace(/^\$\./, '$.varsel.'))
-          .join('; '),
-      },
-    };
-  const utfall = skriving.skriv(kommando as Kommando, kontekst, journal);
-  return utfall.godtatt
-    ? utfall
-    : {
-        ...utfall,
-        avvisning: {
-          ...utfall.avvisning,
-          melding: `Varselet etter punkt 33.4: ${utfall.avvisning.melding}`,
-        },
-      };
-}
-
 /** Skrivingen i fristen (`SKRIVING`). */
 export const SKRIVING_I_FRISTEN = {
   kravinnhold: fristeneSomLagres,
   kontekstsperre: fristIkkeRegistrert,
-  saksperre: varseldokumentetISaken,
-  handlingen: medVarselet,
 } satisfies Sporsskriving;
 
 /**

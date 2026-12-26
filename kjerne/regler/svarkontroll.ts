@@ -11,18 +11,13 @@ import { mangler } from './typer.ts';
 import type { Regelsett } from './regelsett.ts';
 
 /**
- * § 32.3 c og § 32.2: svaret på forholdet i kategorien i kravet. Et svar lagt til (`lagtTil`) kan
- * la være å si noe om varselet etter § 32.2 (VS-U119). Står byggherrens innsigelse etter § 32.2 fra
- * et svar før (`innsigelsenStaar`), leses et slikt svar med den (VS-U96 punkt 9), som om varselet
- * kom for sent.
+ * § 32.3 c og § 32.2: svaret på forholdet i kategorien i kravet.
  */
 export function kontrollerForholdet(
   v: { resultat?: unknown; grunnlag_varslet_i_tide?: unknown },
   hovedkategori: string | null,
   underkategori: string | null,
-  regler: Regelsett,
-  lagtTil: boolean,
-  innsigelsenStaar: boolean
+  regler: Regelsett
 ): void {
   const feil: Record<string, string> = {};
   const resultater = regler.gyldigeForholdsresultater(hovedkategori, underkategori);
@@ -31,46 +26,38 @@ export function kontrollerForholdet(
   const iTide = v.grunnlag_varslet_i_tide;
   const varslingsplikt = regler.gjelderVarslingsplikten(hovedkategori, underkategori);
   if (varslingsplikt) {
-    if (typeof iTide !== 'boolean' && !(lagtTil && mangler(iTide)))
-      feil.grunnlag_varslet_i_tide = 'mangler (punkt 32.2)';
+    if (typeof iTide !== 'boolean') feil.grunnlag_varslet_i_tide = 'mangler (punkt 32.2)';
   } else if (iTide !== undefined) {
     feil.grunnlag_varslet_i_tide = 'gjelder bare punkt 32.2';
   }
-  const lestMed = lagtTil && mangler(iTide) && innsigelsenStaar;
   if (
     v.resultat === 'paalegg_frafalt' &&
     !feil.resultat &&
-    !kanFrafalle({ varslingsplikt, resultater }, iTide === false || lestMed)
+    !kanFrafalle({ varslingsplikt, resultater }, iTide === false)
   )
-    feil.grunnlag_varslet_i_tide = lestMed
-      ? 'frafall kan ikke kombineres med innsigelsen fra et svar før om at grunnlaget er varslet for sent, som svaret leses med'
-      : 'frafall kan ikke kombineres med at grunnlaget er varslet for sent';
+    feil.grunnlag_varslet_i_tide =
+      'frafall kan ikke kombineres med at grunnlaget er varslet for sent';
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
 /**
  * D-5: dagene byggherren måtte forstå er påkrevd når kravet er spesifisert for sent etter
- * § 33.6.1, og ubesvart (`kontrollerSpesifiseringen`, #2025). Et svar lagt til (`lagtTil`) kan la
- * være å oppgi dem (VS-U88 punkt 11).
+ * § 33.6.1, og ubesvart (`kontrollerSpesifiseringen`, #2025).
  */
-export const maatteForstaaUbesvart = (
-  v: { spesifisert_krav_ok?: unknown; dager_maatte_forstaa?: unknown },
-  lagtTil: boolean
-): boolean => !lagtTil && v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa);
+export const maatteForstaaUbesvart = (v: {
+  spesifisert_krav_ok?: unknown;
+  dager_maatte_forstaa?: unknown;
+}): boolean => v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa);
 
 /**
  * VS-U4: når spesifiseringen kom for sent, oppgir byggherren dagene byggherren måtte forstå at
- * TE hadde krav på, høyst de vurderte og de krevde (arbeidsvalget i #479). Et svar lagt til
- * (`lagtTil`) kan la være å oppgi dem (VS-U88 punkt 11). Gir dagene, eller `null`.
+ * TE hadde krav på, høyst de vurderte og de krevde (arbeidsvalget i #479). Gir dagene, eller `null`.
  */
-export function kontrollerSpesifiseringen(
-  v: {
-    spesifisert_krav_ok?: unknown;
-    dager_maatte_forstaa?: unknown;
-    dager?: unknown;
-  },
-  lagtTil = false
-): number | null {
+export function kontrollerSpesifiseringen(v: {
+  spesifisert_krav_ok?: unknown;
+  dager_maatte_forstaa?: unknown;
+  dager?: unknown;
+}): number | null {
   const d = v.dager_maatte_forstaa;
   if (v.spesifisert_krav_ok !== false) {
     if (d != null)
@@ -80,8 +67,7 @@ export function kontrollerSpesifiseringen(
     return null;
   }
   const feil = (grunn: string) => new UgyldigVurdering({ dager_maatte_forstaa: grunn });
-  if (maatteForstaaUbesvart(v, lagtTil)) throw feil('mangler (punkt 33.6.1)');
-  if (mangler(d)) return null;
+  if (maatteForstaaUbesvart(v)) throw feil('mangler (punkt 33.6.1)');
   if (typeof d !== 'number' || !Number.isInteger(d) || d < 0)
     throw feil('er ikke et helt antall dager');
   // `kontroller` i `regler/frist.ts` har kontrollert at de vurderte dagene er høyst de krevde.
