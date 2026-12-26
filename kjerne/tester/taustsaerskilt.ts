@@ -1,15 +1,9 @@
-/**
- * Saken for et svar lagt til på vederlaget som ikke sier noe om det særskilte varselet etter
- * § 34.1.3 (VS-U120), felles for testene i kjernen og visningen (#2825).
- */
+/** Saken og svaret på vederlaget der byggherren har en innsigelse mot varselet etter § 34.1.3 (#2825). */
 
-import { randomUUID } from 'node:crypto';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
   fastSum,
@@ -22,11 +16,9 @@ import {
 
 type Sak = ReturnType<typeof sak>;
 
-const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
-
 /**
- * Varselet etter § 34.1.3 og vederlagskravet med en kravpost og den særskilte posten, lagt til,
- * og med `innsigelse` byggherrens svar på varselet om at det kom for sent.
+ * Varselet etter § 34.1.3 og vederlagskravet med en kravpost og den særskilte posten, og med
+ * `innsigelse` byggherrens svar på varselet om at det kom for sent.
  */
 export function vederlagssak(
   innsigelse: boolean,
@@ -45,21 +37,19 @@ export function vederlagssak(
       : PAABEROPELSE
   );
   const rad = s.send('TE', {
-    type: 'varsel',
+    type: 'send_varsel',
     varsler: [{ hjemmel: '34.1.3' }, ...(ogHovedvarselet ? [{ hjemmel: '34.1.2' }] : [])],
-    ...lagtTil('2026-09-28'),
   });
   const [varselet, hovedvarselet] = (rad.data.utsagn as Data[]).map((x) => x.id as string);
-  // Et krav lagt til har ikke begrunnelsen.
-  const kravet: Data = vederlagskrav([kravposten], {
-    saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-  });
-  delete kravet.utdypning;
-  s.send('TE', { ...kravet, ...lagtTil('2026-09-30') });
+  s.send(
+    'TE',
+    vederlagskrav([kravposten], {
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
+    })
+  );
   if (innsigelse)
     s.send('BH', {
       type: 'brev',
-      ...lagtTil('2026-10-02'),
       svar: [
         svar('vederlag', varselet!, { varslet_i_tide: false }, {}, null),
         ...(hovedvarselet
@@ -70,11 +60,10 @@ export function vederlagssak(
   return s;
 }
 
-/** Svaret på vederlagskravet, lagt til med `sendt`, eller fra løsningen med `null`. */
+/** Svaret på vederlagskravet. */
 export function vederlagssvaret(
   s: Sak,
   saerskilt: Data,
-  sendt: string | null,
   kravposten: Data = { aksepterer: true, vurdering: 'godkjent' }
 ) {
   const u = s.u();
@@ -94,8 +83,7 @@ export function vederlagssvaret(
       {
         krav,
         paaberopelse: u.spor.forhold.gjeldendeKrav,
-        staar: innsigelseneFoer(sakenPaaDagen(u, sendt), 'vederlag'),
-        lagtTil: sendt !== null,
+        staar: innsigelseneFoer(u, 'vederlag'),
       },
       KJERNE.regler
     ) as Data;
@@ -104,7 +92,6 @@ export function vederlagssvaret(
   }
   return {
     type: 'brev',
-    ...(sendt === null ? {} : lagtTil(sendt)),
-    svar: [svar('vederlag', krav.id, v, r, sendt === null ? undefined : null)],
+    svar: [svar('vederlag', krav.id, v, r)],
   };
 }
