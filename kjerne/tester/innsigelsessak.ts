@@ -3,15 +3,12 @@
  * innsigelsene (`trekkogsend.test.ts` og `innsigelsestabellen.test.ts`).
  */
 
-import { randomUUID } from 'node:crypto';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import type { InnsigelseFoer } from '../frosset/standpunkt.ts';
 import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
-import { type Data, INNLEGGET, KLAR_OVER, PAABEROPELSE, sak, svar, utenFelt } from './brevsak.ts';
+import { type Data, KLAR_OVER, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
 export type Sak = ReturnType<typeof sak>;
 export type Hjemmel = '34.3.3' | '34.4';
@@ -75,41 +72,17 @@ export const SVIKT = {
 
 export const TREKKET = { type: 'trekk', spor: 'vederlag' };
 
-/** Brevet er sendt utenfor løsningen den `dag` og lagt til. */
-export const lagtTil = (kommando: Data, dag: string): Data => ({
-  ...kommando,
-  ...SOM_BREV,
-  sendt: dag,
-  dokumentasjon: [randomUUID()],
-});
-
-/** Et svar lagt til har ingen tekst fra løsningen. */
-export const utenUtdypning = (brev: Data): Data => ({
-  ...brev,
-  svar: (brev.svar as Data[]).map((x) => utenFelt(x, 'utdypning')),
-});
-
-/** En dag går uten at noe i sporet endres. */
-export const innlegget = (s: Sak): Data => ({
-  ...INNLEGGET,
-  gjelder: s.u().journal.find((h) => h.art === 'dokument')!.id,
-});
-
 export const gjeldende = (s: Sak) => s.u().spor.vederlag.gjeldendeKrav!;
 export const idene = (s: Sak) => kravposterI(gjeldende(s)).map((p) => p.id);
 
 export const iTide = (x: Standpunkt) =>
   x === 'ikke nevnt' ? {} : { varslet_i_tide: x === 'i tide' };
 
-/**
- * Svaret på det gjeldende vederlagskravet, eller på `krav`, med ett standpunkt per kravpost. Et svar som
- * legges til (`sendt`), regnes med innsigelsene som sto den dagen (VS-U81).
- */
+/** Svaret på det gjeldende vederlagskravet, eller på `krav`, med ett standpunkt per kravpost. */
 export function svaretPaaKravet(
   s: Sak,
   standpunkter: readonly Standpunkt[],
-  krav = gjeldende(s),
-  sendt: string | null = null
+  krav = gjeldende(s)
 ): Data {
   const v = {
     kravposter: kravposterI(krav).map((p, i) => ({
@@ -133,8 +106,7 @@ export function svaretPaaKravet(
           {
             krav,
             paaberopelse,
-            staar: innsigelseneFoer(sakenPaaDagen(s.u(), sendt), 'vederlag', krav.id),
-            lagtTil: sendt !== null,
+            staar: innsigelseneFoer(s.u(), 'vederlag', krav.id),
           },
           KJERNE.regler
         )
@@ -191,7 +163,7 @@ const brevene = (s: Sak, alle: readonly InnsigelseFoer[]): (string | null)[] =>
   idene(s).map((id) => alle.find((i) => i.gjelder === id)?.dokument ?? null);
 
 /** Brevet innsigelsen som står mot varselet for hver kravpost, er i, eller `null` uten en innsigelse. */
-export const innsigelsene = (s: Sak) => brevene(s, innsigelseneFoer(sakenNaa(s.u()), 'vederlag'));
+export const innsigelsene = (s: Sak) => brevene(s, innsigelseneFoer(s.u(), 'vederlag'));
 
 /** Brevet innsigelsen byggherren må ta stilling til for hver kravpost, er i, eller `null`. */
-export const uavklarte = (s: Sak) => brevene(s, uavklarteInnsigelser(sakenNaa(s.u()), 'vederlag'));
+export const uavklarte = (s: Sak) => brevene(s, uavklarteInnsigelser(s.u(), 'vederlag'));
