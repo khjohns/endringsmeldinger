@@ -18,7 +18,6 @@ export function lagSakslinje(overstyr: Partial<Sakslinje> = {}): Sakslinje {
     forstaatt: true,
     saksbetegnelse: null,
     avsluttet_av_te: false,
-    brev_utenfor_appen: false,
     forhold: { ...ingenting, svar: null },
     vederlag: {
       ...ingenting,

@@ -104,7 +104,6 @@ async function kravskjemaet(
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
     ontilSporet: () => (tilSporet = true),
-    lagtTil,
     valg: utkast
       ? reaktiv(utkast(kjernesak.utledning!))
       : hva === 'varsel'
