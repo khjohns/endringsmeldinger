@@ -220,11 +220,9 @@ function annetVarsel(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   j: Journalen
 ): Extract<Utsagn, { art: 'varsel' }> | null {
+  if (p.hjemmel !== '34.1.2') return null;
   const e = j.element(p.gjelder);
-  return p.hjemmel === '34.1.2' &&
-    e.art === 'utsagn' &&
-    e.utsagn.art === 'varsel' &&
-    varslerOgsaaEtter3412(e.utsagn.hjemmel)
+  return e.art === 'utsagn' && e.utsagn.art === 'varsel' && varslerOgsaaEtter3412(e.utsagn.hjemmel)
     ? e.utsagn
     : null;
 }

@@ -23,7 +23,6 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { hindrerSvarPaaKravet } from '../spor/vederlag/kommando.ts';
 import { innsigelseneFoer, standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varseletForKunnskapsdatoen } from '../spor/vederlag/kommando.ts';
@@ -155,40 +154,51 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
           gjelder: poster.find((p) => p.betegnelse === s.post)?.id ?? s.post,
           s,
         }))
-      : poster.slice(0, 1).map((p) => ({ gjelder: p.id, s: h }));
-    // `produktivitet` i handlingen gir svaret på posten etter § 34.1.3 annet ledd (VS-U5, OV-U27).
+      : poster
+          .filter((p) => !p.saerskilt)
+          .slice(0, 1)
+          .map((p) => ({ gjelder: p.id, s: h }));
+    // `produktivitet` i handlingen gir svaret på den særskilte kravposten (VS-U5, OV-U27).
     const p = h.produktivitet as Record<string, unknown> | null | undefined;
+    const saerskilt = poster.find((x) => x.saerskilt)?.id ?? 'ukjent-kravpost';
     return {
       hovedkrav_varslet_i_tide: h.varslet_i_tide,
-      ...(typeof p === 'object' && p !== null
-        ? {
-            produktivitet_vurdering: p.vurdering,
-            produktivitet_godkjent_beloep: p.godkjent_belop,
-            produktivitet_blir_null: p.blir_null,
-            produktivitet_varslet_i_tide: p.varslet_i_tide,
-            produktivitet_begrenset_beloep: p.begrenset_belop,
-            // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
-            produktivitet_aksepterer: p.metode_akseptert ?? true,
-            produktivitet_oensket_oppgjoersform: p.oensket_metode,
-            produktivitet_krever_tilbud: p.krever_tilbud,
-          }
-        : {}),
-      kravposter: svarene.map(({ gjelder, s }) => ({
-        gjelder,
-        vurdering: s.vurdering,
-        godkjent_beloep: s.godkjent_belop,
-        blir_null: s.blir_null,
-        aksepterer: s.metode_akseptert ?? true,
-        oensket_oppgjoersform: s.oensket_metode,
-        // Varselet for kravposten står bare i `kravposter`; ellers er `varslet_i_tide` § 34.1.2.
-        ...(s === h
-          ? {}
-          : {
-              krever_tilbud: s.krever_tilbud,
-              varslet_i_tide: s.varslet_i_tide,
-              godtar_justering: s.godtar_justering,
-            }),
-      })),
+      kravposter: [
+        ...svarene.map(({ gjelder, s }) => ({
+          gjelder,
+          vurdering: s.vurdering,
+          godkjent_beloep: s.godkjent_belop,
+          blir_null: s.blir_null,
+          aksepterer: s.metode_akseptert ?? true,
+          oensket_oppgjoersform: s.oensket_metode,
+          // Varselet for kravposten står bare i `kravposter`; ellers er `varslet_i_tide` § 34.1.2.
+          ...(s === h
+            ? {}
+            : {
+                krever_tilbud: s.krever_tilbud,
+                varslet_i_tide: s.varslet_i_tide,
+                godtar_justering: s.godtar_justering,
+                saerskilt_varslet_i_tide: s.saerskilt_varslet_i_tide,
+                begrenset_beloep: s.begrenset_belop,
+              }),
+        })),
+        ...(typeof p === 'object' && p !== null
+          ? [
+              {
+                gjelder: saerskilt,
+                vurdering: p.vurdering,
+                godkjent_beloep: p.godkjent_belop,
+                blir_null: p.blir_null,
+                saerskilt_varslet_i_tide: p.varslet_i_tide,
+                begrenset_beloep: p.begrenset_belop,
+                // OV-U106: standpunktet til oppgjørsformen for posten, som for de andre.
+                aksepterer: p.metode_akseptert ?? true,
+                oensket_oppgjoersform: p.oensket_metode,
+                krever_tilbud: p.krever_tilbud,
+              },
+            ]
+          : []),
+      ],
     };
   }
   return {
@@ -237,8 +247,7 @@ function svarutkast(
     : vurderinger(spor, h, krav);
   let resultat: Record<string, unknown> = {};
   try {
-    // Rigg og drift er ikke i kjernens svar; serveren avviser (arbeidsvalg 5 i spørsmålsfila 10.11 for #1663).
-    if (krav && !paaVarselet && (spor !== 'vederlag' || hindrerSvarPaaKravet(krav) === null))
+    if (krav && !paaVarselet)
       resultat = regnUtSvar(
         spor,
         v,
@@ -338,29 +347,54 @@ const INNHOLD = {
   // Én kravpost med fast sum, P1, som følger med fra forrige versjon (OV-U115 punkt 19, arbeidsvalget 07.11 i domenetabellen).
   // `kravposter` og `trekker` i handlingen gir kravpostene selv; `post` er betegnelsen til
   // en kravpost i en tidligere versjon, og kravposten sendes med dens id (KA-U56, KA-U75).
-  // `produktivitet` er beløpet i posten etter § 34.1.3 annet ledd (OV-U89 punkt 6), bare i
-  // versjonen handlingen lager; uten `belop` og `kravposter` har kravet bare posten (OV-U23). Som
+  // `produktivitet` er beløpet i en særskilt kravpost (OV-U152), sist i kravet og bare i
+  // versjonen handlingen lager; uten `belop` og `kravposter` har kravet bare den (OV-U23). Som
   // objekt gir den oppgjørsformen for posten (OV-U106).
-  // `trekker_saerskilt: true` trekker posten fra forrige versjon (KA-U83). `klar_over_utgiftene`
+  // `trekker_saerskilt: true` trekker posten fra forrige versjon. `klar_over_utgiftene`
   // er datoen i posten (VS-U86 punkt 12).
-  vederlag: (h: Handling, u?: Utledning, nyId?: () => string, navn?: Navn) => ({
-    ...(h.produktivitet != null && h.belop === undefined && !h.kravposter
-      ? {}
-      : kravposterIKravet(h, u, nyId, navn)),
-    ...(h.produktivitet != null
-      ? {
-          saerskilt: {
-            produktivitet: {
+  vederlag: (h: Handling, u?: Utledning, nyId?: () => string, navn?: Navn) => {
+    const bareSaerskilt = h.produktivitet != null && h.belop === undefined && !h.kravposter;
+    const {
+      kravposter,
+      trekker = [],
+    }: { kravposter: Record<string, unknown>[]; trekker?: string[] } = bareSaerskilt
+      ? { kravposter: [] }
+      : kravposterIKravet(h, u, nyId, navn);
+    const foer = [...(u?.spor.vederlag.krav ?? [])]
+      .reverse()
+      .flatMap((k) => kravposterI(k))
+      .find((p) => p.saerskilt);
+    const id = foer?.id ?? nyId?.();
+    const brukte = new Set([
+      ...(u ? alleKravene(u, 'vederlag') : [])
+        .flatMap((k) => kravposterI(k))
+        .map((p) => p.betegnelse),
+      ...kravposter.map((p) => p.betegnelse),
+    ]);
+    const saerskilt =
+      h.produktivitet == null
+        ? []
+        : [
+            {
+              ...(id ? { id } : {}),
+              ...(nyId ? { betegnelse: foer?.betegnelse ?? `P${brukte.size + 1}` } : {}),
+              beskrivelse: 'Den særskilte kravposten i bevis-saken',
+              saerskilt: 'produktivitet',
               ...(typeof h.produktivitet === 'number'
                 ? { oppgjoersform: 'tilbud', beloep: h.produktivitet }
                 : (h.produktivitet as Record<string, unknown>)),
               ...kunnskapsdatoI(h),
             },
-          },
-        }
-      : {}),
-    ...(h.trekker_saerskilt === true ? { trekker_saerskilt: ['produktivitet'] } : {}),
-  }),
+          ];
+    const trukket = [
+      ...trekker,
+      ...(h.trekker_saerskilt === true ? [foer?.id ?? 'ukjent-kravpost'] : []),
+    ];
+    return {
+      kravposter: [...kravposter, ...saerskilt],
+      ...(trukket.length ? { trekker: trukket } : {}),
+    };
+  },
   // KA-U74, KA-U79: bevis-sakene har én frist, som ikke er registrert. En ny versjon tar den med
   // med sin `id`.
   frist: (h: Handling, u?: Utledning, nyId?: () => string) => {
@@ -400,6 +434,7 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
         beskrivelse: p.beskrivelse ?? 'Kravposten i bevis-saken',
         oppgjoersform: p.oppgjoersform ?? 'tilbud',
         ...(p.justert === undefined ? {} : { justert: p.justert }),
+        ...(p.saerskilt === undefined ? {} : { saerskilt: p.saerskilt }),
         ...(p.belop === undefined ? {} : { beloep: p.belop }),
         // EO-U75: etiketten til utsagnet i endringsordren.
         ...(typeof p.bestrider === 'string' ? { bestrider: navn!.id(p.bestrider) } : {}),

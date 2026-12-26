@@ -57,9 +57,10 @@
    "KOE-17 brev 2": {
     "vedtak": [
      "OV-U150",
-     "VS-U146"
+     "VS-U146",
+     "OV-U152"
     ],
-    "naa": "3799075cca805a30"
+    "naa": "4585fb5f1a5dbf8d"
    }
   }
  },
@@ -68,9 +69,10 @@
    "KOE-17 brev 2": {
     "vedtak": [
      "OV-U150",
-     "VS-U146"
+     "VS-U146",
+     "OV-U152"
     ],
-    "naa": "3799075cca805a30"
+    "naa": "4585fb5f1a5dbf8d"
    }
   }
  },
@@ -444,15 +446,22 @@
   "steder": {
    "KOE-2 brev 2": {
     "vedtak": [
-     "OV-U150"
+     "OV-U150",
+     "OV-U152"
     ],
-    "naa": "57ed533351c048ed"
+    "naa": "3923fce6e4ff6822"
    },
    "KOE-2 brev 3": {
     "vedtak": [
      "OV-U150"
     ],
     "naa": "e22015b458030658"
+   },
+   "Rapporten": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "fd5d714f04e19bc9"
    }
   }
  },
@@ -617,6 +626,12 @@
  },
  "BF-48E": {
   "steder": {
+   "KOE-17 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "62a0c75dabc619c7"
+   },
    "KOE-17 brev 4": {
     "vedtak": [
      "VS-U146"
@@ -739,6 +754,228 @@
      "VS-U146"
     ],
     "naa": "a8f1363e4382e9ce"
+   }
+  }
+ },
+ "F-MM-KA-U83": {
+  "steder": {
+   "KOE-17 brev 4": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "00b9388fe2b7eaa9"
+   }
+  }
+ },
+ "F-3175-3": {
+  "steder": {
+   "KOE-17 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "f778719df1768148"
+   },
+   "KOE-3 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "6bafaafd4a10e80c"
+   },
+   "EO-14 endringsordren": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "e905b2c9fddbdea0"
+   },
+   "EO-21 endringsordren": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "4a51e3d0788c6905"
+   },
+   "Rapporten": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "c13b279918643cb6"
+   }
+  }
+ },
+ "F-3175-3b": {
+  "steder": {
+   "KOE-17 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "f778719df1768148"
+   },
+   "KOE-3 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "6bafaafd4a10e80c"
+   },
+   "EO-14 endringsordren": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "d0c91de1b6069b4b"
+   },
+   "EO-21 endringsordren": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "5110a90829e770c8"
+   },
+   "Rapporten": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "accc7f0f7eb3e602"
+   }
+  }
+ },
+ "F-3175-K1": {
+  "steder": {
+   "KOE-17 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "1be341d4639dd294"
+   },
+   "KOE-2 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "34e07130ddd00b78"
+   },
+   "KOE-2 brev 3": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "c1870d40d539f7a7"
+   },
+   "KOE-3 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "0f15e4e4499c9990"
+   },
+   "EO-14 endringsordren": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "c0f10fc48c47d308"
+   },
+   "Rapporten": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "8e62f9cf881f800a"
+   }
+  }
+ },
+ "F-3175-K11": {
+  "steder": {
+   "KOE-17 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "1be341d4639dd294"
+   },
+   "KOE-2 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "396b6cbe40580d06"
+   },
+   "EO-14 endringsordren": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "52e9bbdcee1cd383"
+   },
+   "Rapporten": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "fdde1e12d6b89441"
+   }
+  }
+ },
+ "F-3185-5": {
+  "steder": {
+   "KOE-17 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "411a9099257c3ca7"
+   },
+   "KOE-2 brev 2": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "94d8dec7ee3aa796"
+   },
+   "EO-1 endringsordren": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "fe7de03504e33765"
+   },
+   "Rapporten": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "c1e924d66bc36751"
+   }
+  }
+ },
+ "BF-44": {
+  "steder": {
+   "KOE-17 brev 3": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "6d0dba873c8a6c9d"
+   },
+   "KOE-17 brev 4": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "72510d90626824cd"
+   }
+  }
+ },
+ "BF-48": {
+  "steder": {
+   "KOE-17 brev 3": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "0369709516c92687"
+   },
+   "KOE-17 brev 4": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "09f4cc31220d1cf9"
+   }
+  }
+ },
+ "BF-52": {
+  "steder": {
+   "KOE-17 brev 3": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "a1ff080d5d78a998"
+   },
+   "KOE-17 brev 4": {
+    "vedtak": [
+     "OV-U152"
+    ],
+    "naa": "5948b18f86a195b3"
    }
   }
  }
