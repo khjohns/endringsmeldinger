@@ -269,22 +269,6 @@ export function forholdssvaretsVirkning(
 }
 
 /**
- * KA-U13 og KA-U14, med § 31.3 (GR-U13): TE kan ikke trekke forholdet når byggherren
- * har godkjent det i et svar sendt fra appen, og godkjenningen er en endringsordre, også
- * etter en ny kravversjon eller et nytt svar (EO-U12). Et
- * trekk ville gitt journalen den videre virkningen at endringsordren leses som bortfalt
- * (KA-U6).
- */
-export const trekkAvPaaberopelsenErSperret = (u: Utledning): boolean => u.endringsordre !== null;
-
-/**
- * GR-U7, GR-U34 punkt 12: TE har godtatt et svar som avslår forholdet eller påberoper
- * preklusjon, så en enighet om vederlag eller frist har ingen virkning.
- */
-export const forholdetErAvvistVedEnighet = (u: Utledning): boolean =>
-  u.forholdAvvist || u.preklusjonGodtatt;
-
-/**
  * EO-U49 punkt 19: forholdet i saken er ikke besvart, eller det gjeldende svaret avslår det. Da
  * sier endringsordren uttrykkelig at byggherren er enig i forholdet. Et frafall er et svar, også
  * mens en ny versjon av påberopelsen venter på svar (GR-U41 punkt 3, svar A 16.12 i #2999).

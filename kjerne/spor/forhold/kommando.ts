@@ -47,7 +47,6 @@ import {
 import { forholdsstandpunkter } from './frysing.ts';
 import {
   sisteDatoopplysning,
-  trekkAvPaaberopelsenErSperret,
   varseletForForholdssvaret,
   varsleneINyPaaberopelse,
 } from './utledning.ts';
@@ -239,16 +238,6 @@ export function korrigering(gjelder: string, u: Utledning): Avvisning | null {
       );
 }
 
-/** KA-U13, OV-U6: en endringsordre sendt fra appen leses ellers som bortfalt (KA-U6). */
-function trekkAvPaaberopelsen(u: Utledning): Avvisning | null {
-  if (trekkAvPaaberopelsenErSperret(u))
-    return avvis(
-      'FORHOLD_ER_ENDRINGSORDRE',
-      'Byggherren har godkjent forholdet i et svar som er en endringsordre. Påberopelsen kan ikke trekkes, heller ikke etter en oppdatert påberopelse eller et nytt svar.'
-    );
-  return null;
-}
-
 /** GR-U9: frafall er ikke enighet, og løsningen registrerer ikke en aksept av det. */
 function akseptAvFrafallet(u: Utledning): Avvisning | null {
   if (u.frafalt)
@@ -263,7 +252,8 @@ function akseptAvFrafallet(u: Utledning): Avvisning | null {
 export const FORUTSETNINGER_I_FORHOLDET = {
   svaret: () => null,
   kravet: 'påberopelsen av forholdet',
-  trekket: trekkAvPaaberopelsen,
+  // VS-U146 punkt 19: bare det som sperrer hele saken, hindrer trekket (`sperret`).
+  trekket: () => null,
   aksepten: akseptAvFrafallet,
   foresporsel: null,
 } satisfies Sporsforutsetninger;

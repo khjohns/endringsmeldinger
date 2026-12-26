@@ -3,7 +3,6 @@
  */
 
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
-import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
   alleKravene,
@@ -17,16 +16,11 @@ import type { Utledning } from './typer.ts';
 
 /**
  * Om enigheten i sporet har virkning (GR-U7, MM-U3 (opphevet av MM-U50)): `betinget` til vilkåret
- * er oppfylt, `virksom` når det er det, og `uten_virkning` når forholdet er
- * avvist ved enighet. `null` uten enighet om et krav som står.
+ * er oppfylt, og `virksom` når det er det. `null` uten enighet om et krav som står.
  */
-export function enighetensVirkning(
-  u: Utledning,
-  spor: Spor
-): 'betinget' | 'virksom' | 'uten_virkning' | null {
+export function enighetensVirkning(u: Utledning, spor: Spor): 'betinget' | 'virksom' | null {
   const e = u.spor[spor].enighet;
   if (!e) return null;
-  if (erKravspor(spor) && forholdetErAvvistVedEnighet(u)) return 'uten_virkning';
   return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
 }
 

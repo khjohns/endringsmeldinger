@@ -127,7 +127,6 @@ const KATEGORI: Record<string, [string, string]> = {
 
 /** Det kjernen ennå ikke kan, i rekkefølgen det bygges. */
 const IKKE_BYGGET = [
-  'trekket etter en godkjenning (B3 i #3552)',
   'retting av datoen i påberopelsen (B4 i #3552)',
   'varselet i et dokument eller et annet brev (B5 i #3552)',
   'et annet varsel (B6 i #3552)',
@@ -135,23 +134,16 @@ const IKKE_BYGGET = [
 
 /** Hvorfor kjeden venter, eller `null`: det siste den trenger. */
 function venter({ steg }: Kjede): string | null {
-  const [trekket, datoen, varselet, byttet] = IKKE_BYGGET;
+  const [datoen, varselet, byttet] = IKKE_BYGGET;
   const trenger = new Set<string>();
-  let grunn = '';
-  let godkjentEndring = false;
   for (const om of steg) {
-    // KA-U13 i dagens kjerne. VS-U146 punkt 19 tillater trekket (FO-01 i målbildet).
-    if (om === 'trekker' && godkjentEndring) trenger.add(trekket);
     if (typeof om === 'string') continue;
     if ('korrigererDatoen' in om) trenger.add(datoen);
     else if ('viserTil' in om) trenger.add(byttet);
     else if ('paaberoper' in om) {
-      grunn = om.paaberoper.grunn;
       if (om.paaberoper.varsler.some((v) => !('brev' in v.sted && v.sted.brev === 0)))
         trenger.add(varselet);
-    } else
-      godkjentEndring ||=
-        om.ellers === 'godkjent' && !om.hvis.length && grunn !== 'sviktEllerAnnet';
+    }
   }
   return IKKE_BYGGET.filter((x) => trenger.has(x)).at(-1) ?? null;
 }
@@ -244,8 +236,7 @@ describe.each([
   [
     'forloepene.jsonl.gz',
     {
-      klar: 642,
-      'trekket etter en godkjenning (B3 i #3552)': 25,
+      klar: 667,
       'retting av datoen i påberopelsen (B4 i #3552)': 232,
       'varselet i et dokument eller et annet brev (B5 i #3552)': 103,
       'et annet varsel (B6 i #3552)': 180,

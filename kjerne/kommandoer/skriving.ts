@@ -6,7 +6,7 @@
  * ID, og relasjonene står som `gjelder` og `erstatter` (4.2).
  */
 
-import { alleKravene } from '../utledning/bortfallet.ts';
+import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
@@ -102,6 +102,7 @@ import {
   type Part,
   type Sakskode,
   type Spor,
+  type Forholdsutfall,
   type Svar,
   type Tittelopplysninger,
   type Vedlegg,
@@ -428,6 +429,16 @@ function lagtTil(k: Dokumentkommando, u: Utledning, nyId: () => string, bundne: 
   };
 }
 
+/** `utfall` når trekket eller aksepten gjelder forholdet (FM-77). */
+function iForholdet(
+  spor: Spor,
+  u: Utledning,
+  handling: Parameters<typeof utfalletIForholdet>[1]
+): { utfall?: Forholdsutfall } {
+  const utfall = spor === 'forhold' ? utfalletIForholdet(u, handling) : undefined;
+  return utfall ? { utfall } : {};
+}
+
 /** Innholdet i brevet kommandoen gir. */
 function dokument(
   k: Exclude<Kommando, Dokumentkommando>,
@@ -492,10 +503,27 @@ function dokument(
     case 'aksept':
       // KA-U10, MM-U50: aksepten viser til svaret og lagrer regelversjonen TE fikk se.
       return {
-        utsagn: [{ id: nyId(), art: 'aksept', gjelder: k.svar, regelversjon: k.regelversjon }],
+        utsagn: [
+          {
+            id: nyId(),
+            art: 'aksept',
+            gjelder: k.svar,
+            regelversjon: k.regelversjon,
+            ...iForholdet(k.spor, u, { art: 'aksept', gjelder: k.svar }),
+          },
+        ],
       };
     case 'trekk':
-      return { utsagn: [{ id: nyId(), art: 'trekk', gjelder: u.spor[k.spor].gjeldendeKrav!.id }] };
+      return {
+        utsagn: [
+          {
+            id: nyId(),
+            art: 'trekk',
+            gjelder: u.spor[k.spor].gjeldendeKrav!.id,
+            ...iForholdet(k.spor, u, { art: 'trekk' }),
+          },
+        ],
+      };
     case 'send_varsel':
       // VS-U15, VS-U8: brevet er varselet, og datoen er serverens.
       return { utsagn: varselutsagn(k.varsler, nyId) };

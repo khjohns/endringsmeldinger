@@ -35,7 +35,6 @@ import {
   type FristenISakslisten,
 } from '../spor/frist/visning.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
-import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   alleKravene,
@@ -467,11 +466,10 @@ export function akseptfristen(u: Utledning, spor: Kravspor): { brev: string; dat
 
 /**
  * FO-U1: TE kan anse byggherrens avslag som pålegg om forsering når byggherren prinsipalt har
- * avslått dager (`prinsipaltAvslaatteDager`), og TE ikke har godtatt svaret (`svarIkkeGodtatt`)
- * eller avslaget eller preklusjonen av forholdet (`forholdetErAvvistVedEnighet`).
+ * avslått dager (`prinsipaltAvslaatteDager`), og TE ikke har godtatt svaret (`svarIkkeGodtatt`).
  */
 export const forseringKanVelges = (u: Utledning): boolean =>
-  svarIkkeGodtatt(u, 'frist') && !forholdetErAvvistVedEnighet(u) && prinsipaltAvslaatteDager(u);
+  svarIkkeGodtatt(u, 'frist') && prinsipaltAvslaatteDager(u);
 
 /** MM-U30: sporets betegnelse, eller `null` når ingen av dem foreligger. */
 export function betegnelse(u: Utledning, spor: Spor): Betegnelse | null {
@@ -843,7 +841,6 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
     }
     if (!aapen || falt) continue;
     const virkning = enighetensVirkning(u, spor);
-    if (virkning === 'uten_virkning') continue;
     const enige = virkning === 'virksom' ? (s.enighet?.grunnlag.kilde ?? null) : null;
     if (s.gjeldendeKrav && enige !== 'aksept')
       delen(s.gjeldendeKrav.dokument, spor).tilstand = enige ? 'enige' : 'gjeldende_krav';

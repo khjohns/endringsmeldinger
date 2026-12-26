@@ -63,7 +63,12 @@ import {
   klarOverUtgiftene,
   UtdypningUtenPunkt,
 } from './brevdeler.ts';
-import { avslaget, BREVTEKSTEN_I_FORHOLDET, navnetPaaForholdet } from '../spor/forhold/tekst.ts';
+import {
+  avslaget,
+  BREVTEKSTEN_I_FORHOLDET,
+  endringsordrenISaken,
+  navnetPaaForholdet,
+} from '../spor/forhold/tekst.ts';
 import { BREVTEKSTEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { BREVTEKSTEN_I_FRISTEN } from '../spor/frist/tekst.ts';
 import { erVarselhjemmel, VARSELSPOR, erKravspor, type Sakskode } from '../typer.ts';
@@ -74,6 +79,7 @@ import type {
   Dokument,
   Domenehendelse,
   Hjemmel,
+  Forholdsutfall,
   Kravspor,
   Krav,
   Spor,
@@ -308,6 +314,22 @@ function forbeholdetFor(s: Svar, j: Journalen): string {
     : ORD.forbeholdFor(svaretGjelder(s).del, undefined, undefined);
 }
 
+/** Setningene om hva aksepten av svaret på forholdet fører til (FM-77, VS-U146 punkt 12 og 20). */
+function detDenFoererTil(utfall: Forholdsutfall, j: Journalen): string[] {
+  const kravene = (utfall.faller_bort ?? []).map((id) => {
+    const { spor, dokument } = j.krav(id);
+    if (!erKravspor(spor))
+      throw new KanIkkeUttrykkes(`${id} er ikke et krav om vederlag eller frist`);
+    return ORD.aksept.kravet(brevtekstI(spor).kravetOm, j.brevet(dokument));
+  });
+  const avsluttet = 'saken' in utfall;
+  return [
+    ...(avsluttet ? [] : [ORD.aksept.innsigelsen]),
+    ...(kravene.length ? [ORD.aksept.fallerBort(kravene)] : []),
+    avsluttet ? ORD.aksept.avsluttet : ORD.aksept.aapen,
+  ];
+}
+
 /** LV-U4 punkt 3 og 6–13, og VS-U15 og KA-U22 ordrett, og innlegget etter MM-U47 punkt 2. */
 function utsagnstekst(u: Utsagn, t: Tekst): string {
   const { j, saken, nytt, sak } = t;
@@ -324,14 +346,17 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
           ? godtar
           : ORD.aksept.ikkeForholdet(godtar, brevtekstI(svar.spor).enigI);
       // HF-U23 punkt 7: brevet sier bare at aksepten er sendt etter fristen (punkt 5).
-      return etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))
+      const medFristen = etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))
         ? ORD.aksept.etterFristen(aksept, norskDato(svar.akseptfrist!))
         : aksept;
+      return u.utfall ? [medFristen, ...detDenFoererTil(u.utfall, j)].join(' ') : medFristen;
     }
     case 'trekk': {
       const krav = j.krav(u.gjelder);
-      // KA-U22, ordrett med saken satt inn.
-      if (!erKravspor(krav.spor)) return ORD.trekk.forholdet(sak);
+      // KA-U22, ordrett med saken satt inn. Har byggherren gitt endringsordren i saken, sier brevet ikke
+      // hva trekket betyr for den (VS-U146 punkt 19).
+      if (!erKravspor(krav.spor))
+        return endringsordrenISaken(j) ? ORD.trekk.bareForholdet(sak) : ORD.trekk.forholdet(sak);
       const sporet = brevtekstI(krav.spor);
       const verdi = sporet.trukket(krav);
       return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);

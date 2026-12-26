@@ -179,6 +179,11 @@ function ingenKrav(u: Utledning, spor: Spor): Avvisning {
       'FORHOLD_AVVIST',
       `Totalentreprenøren har godtatt avslaget på forholdet, så ${kravet(spor)} er falt bort.`
     );
+  if (a?.art === 'godtatt_innsigelse')
+    return avvis(
+      'INNSIGELSEN_GODTATT',
+      `Totalentreprenøren har godtatt innsigelsen etter punkt 32.2, så ${kravet(spor)} er falt bort.`
+    );
   if (a) return avvis('KRAV_TRUKKET', `Totalentreprenøren har trukket ${kravet(spor)}.`);
   return avvis('INGEN_KRAV', `Totalentreprenøren har ikke sendt ${kravet(spor)}.`);
 }
@@ -188,6 +193,18 @@ const paaberopelsenMangler = (u: Utledning, hva: string): Avvisning | null =>
   u.spor.forhold.gjeldendeKrav
     ? null
     : avvis('PAABEROPELSE_IKKE_SENDT', `Påberopelsen må være sendt før du kan ${hva}.`);
+
+/**
+ * Et nytt krav når totalentreprenøren har godtatt innsigelsen etter punkt 32.2 og byggherren ikke har
+ * svart på forholdet på nytt (VS-U146 punkt 12 og V1). Retten til å påberope endringen er da tapt.
+ */
+const kravEtterGodtattInnsigelse = (u: Utledning): Avvisning | null =>
+  u.preklusjonGodtatt
+    ? avvis(
+        'INNSIGELSEN_GODTATT',
+        'Totalentreprenøren har godtatt innsigelsen etter punkt 32.2. Et nytt krav kan sendes når byggherren har svart på forholdet på nytt, eller totalentreprenøren har sendt en ny versjon av påberopelsen.'
+      )
+    : null;
 
 /** KA-U1, HF-U8: avvisningen sier ikke at det eldre svaret er avslått eller har falt bort. */
 export const ELDRE_SVAR =
@@ -266,7 +283,9 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
   switch (h.type) {
     case 'krav':
       // MM-U34 punkt 9: også i et spor med registrert enighet, fram til endringsordren.
-      return erKravspor(h.spor) ? paaberopelsenMangler(u, 'sende krav') : null;
+      return erKravspor(h.spor)
+        ? (paaberopelsenMangler(u, 'sende krav') ?? kravEtterGodtattInnsigelse(u))
+        : null;
     case 'trekke':
       if (!s.gjeldendeKrav) return ingenKrav(u, h.spor);
       // KA-U22: et avtalt fradrag (KA-U9) avvises av formatet, og sperren bygges med det.

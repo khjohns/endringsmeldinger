@@ -24,7 +24,6 @@ import {
 } from './frysing.ts';
 import { betegnelsen, innholdIFristen, utregningIFristen, type FristIKravet } from './format.ts';
 import { trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
-import { forholdetErAvvistVedEnighet } from '../forhold/utledning.ts';
 
 /**
  * Kontrollene i fristen, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`: lesereglene
@@ -216,9 +215,6 @@ export function forlengelseneISaken(
       if (f.grunnlag === 'avtalt') tattMed.push({ ...f, ikkeForFullmakten: true });
     return { tattMed, ikkeTattMed };
   }
-  // GR-U7, KA-U6, GR-U34 punkt 12: er forholdet avvist ved enighet, har dagene ingen virkning,
-  // med eller uten enighet i fristen (`enighetensVirkning`).
-  if (forholdetErAvvistVedEnighet(u)) return { tattMed, ikkeTattMed };
   const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
   const fristId = (gjelder: string) => frister.get(gjelder)?.frist_id;
   if (s.enighet) {
@@ -258,7 +254,6 @@ export function enighetenOmDagene(
 ): { holder: string; dager: ReadonlyMap<string, number> } | null {
   const s = u.spor.frist;
   if (!s.gjeldendeKrav || !s.gjeldendeSvar || !s.enighet) return null;
-  if (forholdetErAvvistVedEnighet(u)) return null;
   const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
   const dager = new Map<string, number>();
   for (const { gjelder, dager: d } of s.enighet.grunnlag.utfall.frister!) {

@@ -291,6 +291,15 @@ export const erStandpunktTilVarsel = (
 
 export type Standpunktsart = Standpunkt['art'];
 
+/**
+ * FM-77: hva godtakelsen eller trekket i forholdet fører til, med kravene som faller bort. Bare
+ * brevteksten leser det, og ingen regel. Vederlaget og fristen kan utelate det.
+ */
+export type Forholdsutfall = (
+  | { /** Innsigelsen etter punkt 32.2 er godtatt, og saken er åpen. */ forholdet: 'tapt' }
+  | { saken: 'avsluttet' }
+) & { faller_bort?: string[] };
+
 /** Utsagnene i et dokument som ikke er krav eller svar. */
 export type Utsagn =
   | {
@@ -306,13 +315,14 @@ export type Utsagn =
       /** VS-U87 punkt 27: arbeidet varselet etter § 34.3.3 eller § 34.4 gjelder. */
       arbeid?: string;
     }
-  | { id: string; art: 'trekk'; gjelder: string }
+  | { id: string; art: 'trekk'; gjelder: string; utfall?: Forholdsutfall }
   | {
       id: string;
       art: 'aksept';
       gjelder: string;
       /** Regelversjonen TE fikk se (B-13, KA-U10 (opphevet av MM-U50)). Innholdet står i brevet. */
       regelversjon: number;
+      utfall?: Forholdsutfall;
     }
   /** § 33.6.2 første ledd (VS-U19): byggherren ber TE angi og begrunne antall dager. */
   | { id: string; art: 'foresporsel'; hjemmel: '33.6.2' }

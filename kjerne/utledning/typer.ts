@@ -106,15 +106,16 @@ export interface Enighet {
 }
 
 /**
- * Trekket av et krav eller av påberopelsen, eller aksepten av byggherrens avslag på forholdet, som
- * noe i saken falt bort ved (OV-U144 punkt 2).
+ * Trekket av et krav eller av påberopelsen, aksepten av byggherrens avslag på forholdet, eller
+ * aksepten av innsigelsen etter punkt 32.2, som noe i saken falt bort ved (OV-U144 punkt 2, VS-U146
+ * punkt 12 og V1).
  */
 export interface Avslutning {
   utsagn: string;
   dokument: string;
   /** Dagen det ble sendt. */
   sendt: string | null;
-  art: 'trekk' | 'aksept';
+  art: 'trekk' | 'aksept' | 'godtatt_innsigelse';
   /** Sporet til kravet som er trukket, og forholdet for aksepten. */
   spor: Spor;
 }
@@ -263,7 +264,8 @@ export interface Utledning {
   bestridelsen: Bestridelsen | null;
   /**
    * HF-U35 punkt 10, MM-U13: TE har godtatt et svar på påberopelsen som prinsipalt påberoper
-   * preklusjon etter § 32.2. Saken er ikke lukket når svaret godkjenner forholdet subsidiært.
+   * preklusjon etter § 32.2, og det er byggherrens siste svar. Saken er ikke lukket når svaret
+   * godkjenner forholdet subsidiært.
    */
   preklusjonGodtatt: boolean;
   /**

@@ -1,12 +1,23 @@
 /**
  * Det som faller bort når totalentreprenøren trekker et krav eller påberopelsen, eller godtar
- * byggherrens avslag på forholdet (OV-U144, VS-U146 punkt 20). Det som er falt bort, står i
- * `Utledning.bortfalt` og ikke i `Utledning.spor`, så reglene leser et nytt krav som i en ny sak.
+ * byggherrens avslag på forholdet (OV-U144, VS-U146 punkt 20) eller innsigelsen etter punkt 32.2
+ * (VS-U146 punkt 12 og V1). Det som er falt bort, står i `Utledning.bortfalt` og ikke i
+ * `Utledning.spor`, så reglene leser et nytt krav som i en ny sak.
  */
 
 import { registrertDato, dokumenterI } from '../format/leser.ts';
+import { preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import { avslaarForholdet } from '../spor/forhold/utledning.ts';
-import { type Dokument, type Krav, type Kravspor, SPOR, type Spor, type Svar } from '../typer.ts';
+import {
+  type Dokument,
+  type Forholdsutfall,
+  type Krav,
+  type Kravspor,
+  KRAVSPOR,
+  SPOR,
+  type Spor,
+  type Svar,
+} from '../typer.ts';
 import type { Avslutning, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
 /** Et krav eller et varsel i et spor. */
@@ -42,17 +53,53 @@ const sporelement = (id: string, dokument: string, spor: Spor, erKrav: boolean):
 
 /**
  * Hva trekket eller aksepten gjelder: kravene i sporet, eller hele saken når det gjelder forholdet
- * (KA-U51 punkt 4). Etter en aksept står påberopelsen.
+ * (KA-U51 punkt 4). Etter en aksept står påberopelsen, og etter en godtatt innsigelse også varslene,
+ * for saken er åpen.
  */
 const omfatter = (
   a: Avslutning,
   { spor, erKrav }: Pick<Sporelement, 'spor' | 'erKrav'>
-): boolean =>
-  a.spor === 'forhold' ? spor !== 'forhold' || a.art === 'trekk' : a.spor === spor && erKrav;
+): boolean => {
+  if (a.spor !== 'forhold') return a.spor === spor && erKrav;
+  if (a.art === 'godtatt_innsigelse') return spor !== 'forhold' && erKrav;
+  return spor !== 'forhold' || a.art === 'trekk';
+};
 
 /**
- * OV-U144 punkt 2: trekkene i dokumentet `d`, og aksepten av avslaget på forholdet, mot saken `u` før
- * det. Har byggherren svart på nytt på forholdet, faller ingenting bort (OV-U146 punkt 1).
+ * Hva en aksept av svaret `gjelder` på forholdet gjør i saken `u`: avslaget avslutter den, også når det
+ * er subsidiært (HF-U37), og innsigelsen etter punkt 32.2 feller kravene. `null` når svaret ikke er
+ * byggherrens siste, eller når det bare godtar innsigelsen mot en tidligere versjon av påberopelsen
+ * (VS-U146 punkt 12).
+ */
+function akseptenIForholdet(
+  gjelder: string,
+  { spor: { forhold } }: Utledning
+): 'aksept' | 'godtatt_innsigelse' | null {
+  const { sisteSvar, gjeldendeSvar } = forhold;
+  if (sisteSvar?.id !== gjelder) return null;
+  if (avslaarForholdet(sisteSvar)) return 'aksept';
+  return gjeldendeSvar && preklusjonPaaberopt(sisteSvar, sisteSvar.beslutningsgrunnlag)
+    ? 'godtatt_innsigelse'
+    : null;
+}
+
+/** Det FM-77 lagrer når totalentreprenøren trekker påberopelsen eller godtar svaret på den. */
+export function utfalletIForholdet(
+  u: Utledning,
+  handling: { art: 'trekk' } | { art: 'aksept'; gjelder: string }
+): Forholdsutfall | undefined {
+  const art = handling.art === 'trekk' ? 'trekk' : akseptenIForholdet(handling.gjelder, u);
+  if (art === null) return undefined;
+  const krav = KRAVSPOR.flatMap((n) => u.spor[n].gjeldendeKrav?.id ?? []);
+  return {
+    ...(art === 'godtatt_innsigelse' ? { forholdet: 'tapt' } : { saken: 'avsluttet' }),
+    ...(krav.length ? { faller_bort: krav } : {}),
+  };
+}
+
+/**
+ * OV-U144 punkt 2, VS-U146 punkt 12 og V1: trekkene i dokumentet `d`, og aksepten av avslaget på
+ * forholdet eller av innsigelsen etter punkt 32.2, mot saken `u` før det.
  */
 export function avslutningeneI(d: Dokument, u: Utledning): Avslutning[] {
   return d.utsagn.flatMap((x): Avslutning[] => {
@@ -63,10 +110,8 @@ export function avslutningeneI(d: Dokument, u: Utledning): Avslutning[] {
       sendt: registrertDato(d),
     };
     if (x.art === 'aksept') {
-      const { sisteSvar } = u.spor.forhold;
-      return sisteSvar?.id === x.gjelder && avslaarForholdet(sisteSvar)
-        ? [{ ...felles, art: 'aksept', spor: 'forhold' }]
-        : [];
+      const art = akseptenIForholdet(x.gjelder, u);
+      return art ? [{ ...felles, art, spor: 'forhold' }] : [];
     }
     const spor = SPOR.find((n) => u.spor[n].krav.some((k) => k.id === x.gjelder));
     return spor ? [{ ...felles, art: 'trekk', spor }] : [];
@@ -88,7 +133,8 @@ export function bortfalletVed(
   const falt = new Map<string, Avslutning>();
   for (const a of avslutninger) {
     for (const e of elementene(u)) if (omfatter(a, e)) falt.set(e.id, a);
-    if (a.spor === 'forhold') for (const f of u.spor.frist.foresporsler) falt.set(f.foresporsel, a);
+    if (a.spor === 'forhold' && a.art !== 'godtatt_innsigelse')
+      for (const f of u.spor.frist.foresporsler) falt.set(f.foresporsel, a);
   }
   return falt;
 }
@@ -127,6 +173,10 @@ export const falletVedEgetTrekk = (
 /** Totalentreprenøren har trukket kravet i sporet for seg, ikke påberopelsen, og ikke sendt et nytt. */
 export const kravetErTrukketForSeg = (u: Utledning, spor: Kravspor): boolean =>
   bortfalletISporet(u, spor)?.spor === spor;
+
+/** Kravet i sporet falt bort med innsigelsen etter punkt 32.2, og det er ikke sendt et nytt. */
+export const kravetFaltMedInnsigelsen = (u: Utledning, spor: Kravspor): boolean =>
+  bortfalletISporet(u, spor)?.art === 'godtatt_innsigelse';
 
 /**
  * Trekket eller aksepten kravet i sporet falt bort ved, når totalentreprenøren ikke har sendt et nytt

@@ -338,8 +338,15 @@ export const BREVTEKSTENS_ORDLYD = {
       `${godtar} Totalentreprenøren er enig i ${enigI}, men ikke i byggherrens standpunkt til forholdet.`,
     etterFristen: (aksept: string, frist: string) =>
       `${aksept} Aksepten er sendt etter akseptfristen ${frist} i byggherrens svar.`,
+    innsigelsen: 'Totalentreprenøren godtar også byggherrens innsigelse etter punkt 32.2.',
+    kravet: (kravetOm: string, brevet: string) => `kravet om ${kravetOm} i ${brevet}`,
+    fallerBort: (kravene: string[]) => `${stor(liste(kravene))} faller bort.`,
+    avsluttet: 'Saken er avsluttet.',
+    aapen: 'Saken er fortsatt åpen.',
   },
   trekk: {
+    bareForholdet: (sak: string) =>
+      `Totalentreprenøren trekker påberopelsen av forholdet i ${sak}.`,
     forholdet: (sak: string) =>
       `Totalentreprenøren trekker sitt krav i ${sak}. Trekket er avkall på alle krav i saken, også vederlag og fristforlengelse byggherren har godkjent. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.`,
     kravet: (kravetOm: string, sak: string, brevet: string, verdi: string) =>

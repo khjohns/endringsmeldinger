@@ -348,9 +348,16 @@ function bestridelsensDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
   ];
 }
 
+const forholdssvarene = (j: Journalen): Svar[] =>
+  j.dokumenter.flatMap((d) => d.svar).filter((x) => x.spor === 'forhold');
+
+/** Svaret som ga endringsordren i saken, eller `null` (GR-U46). */
+export const endringsordrenISaken = (j: Journalen): Svar | null =>
+  endringsordrenI(forholdssvarene(j));
+
 /** Svaret før `s` som ga endringsordren i saken, eller `null` (GR-U46). */
 function endringsordrenFoer(s: Svar, j: Journalen): Svar | null {
-  const svarene = j.dokumenter.flatMap((d) => d.svar).filter((x) => x.spor === 'forhold');
+  const svarene = forholdssvarene(j);
   return endringsordrenI(
     svarene.slice(
       0,

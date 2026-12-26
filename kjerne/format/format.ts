@@ -297,6 +297,16 @@ export const KONSEKVENSER = objekt(
   ['sha', 'kvalitet', 'annet']
 );
 
+const FALLER_BORT = { type: 'array', minItems: 1, items: ID };
+
+/** `Forholdsutfall`. */
+const FORHOLDSUTFALL = {
+  anyOf: [
+    objekt({ forholdet: { const: 'tapt' }, faller_bort: FALLER_BORT }, ['forholdet']),
+    objekt({ saken: { const: 'avsluttet' }, faller_bort: FALLER_BORT }, ['saken']),
+  ],
+};
+
 export const UTSAGN: Record<Utsagnsart, Skjema> = {
   // VS-U48, VS-U52: varslene etter § 34.3.3 første ledd og § 34.4.
   // VS-U86 punkt 12: datoen TE ble klar over at utgiftene ville påløpe, bare etter § 34.1.3.
@@ -315,13 +325,20 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       { properties: { arbeid: { enum: [] }, klar_over_utgiftene: { enum: [] } } },
     ]
   ),
-  trekk: objekt({ ...artfelt('trekk'), gjelder: ID }, ['id', 'art', 'gjelder']),
-  aksept: objekt({ ...artfelt('aksept'), gjelder: ID, regelversjon: { type: 'integer' } }, [
+  trekk: objekt({ ...artfelt('trekk'), gjelder: ID, utfall: FORHOLDSUTFALL }, [
     'id',
     'art',
     'gjelder',
-    'regelversjon',
   ]),
+  aksept: objekt(
+    {
+      ...artfelt('aksept'),
+      gjelder: ID,
+      regelversjon: { type: 'integer' },
+      utfall: FORHOLDSUTFALL,
+    },
+    ['id', 'art', 'gjelder', 'regelversjon']
+  ),
   foresporsel: objekt({ ...artfelt('foresporsel'), hjemmel: { const: '33.6.2' } }, [
     'id',
     'art',
