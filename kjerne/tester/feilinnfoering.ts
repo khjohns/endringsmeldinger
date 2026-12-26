@@ -13235,7 +13235,7 @@ const MUTASJONER: Mutasjon[] = [
         'if (!avsluttetAvTe(u) || paaberopelsenErTrukket(u)) return null;',
       ],
     ],
-    mal: ['tilbys byggherren bare dokumenter og innlegg', 'F-MM-G25'],
+    mal: ['avvises en ny påberopelse, som ble godtatt før', 'F-MM-G25'],
   },
   {
     id: 'F3524c',
