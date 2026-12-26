@@ -64,11 +64,13 @@ export function fullmaktsvisning(
   const fullmakt: Fullmakt = { art: 'beloep', beloep: verdi.beloep };
   const beloep = kroner(verdi.beloep);
   if (verdi.beloep === 0) {
-    const avslag = resultat === undefined || resultat === 'avslaatt';
+    // Dager uten hverdager gir ingen dagmulkt, men brevet godkjenner dem likevel (GFK-U24).
+    const medDager = verdi.frister.some((f) => f.dager > 0);
+    const avslag = !medDager && (resultat === undefined || resultat === 'avslaatt');
     return {
       overskrift: avslag ? T.fullmaktTilAvslaget : T.fullmaktTilBrevet,
       stort: null,
-      forklaringer: [T.ingenVerdi(beloep)],
+      forklaringer: [medDager ? T.dagerUtenDagmulkt(beloep) : T.ingenVerdi(beloep)],
       linjer: [],
       bekreftelse: avslag ? T.bekreftAvslaget : T.bekreftBrevet,
       fullmakt,
@@ -83,7 +85,9 @@ export function fullmaktsvisning(
           under:
             d.kilde === 'kravet'
               ? T.beloepetTotalentreprenoerenKrever
-              : T.beloepetByggherrenGodkjenner,
+              : verdi.lag === 'subsidiaert'
+                ? T.beloepetSubsidiaert
+                : T.beloepetByggherrenGodkjenner,
           beloep: kroner(d.beloep ?? 0),
         },
       ];

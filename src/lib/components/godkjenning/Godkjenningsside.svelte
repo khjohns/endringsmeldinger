@@ -51,7 +51,7 @@
   import Fullmaktsdel from './Fullmaktsdel.svelte';
   import Returskjema from './Returskjema.svelte';
   import Stans from './Stans.svelte';
-  import { brevvalget } from './brevene.ts';
+  import { brevvalget, type Besvart } from './brevene.ts';
   import { fullmaktsord, fullmaktsvisning } from './fullmakten.ts';
   import { brevlenken } from './lenken.ts';
 
@@ -118,21 +118,23 @@
       : null
   );
   const valget = $derived(u && godkjenning ? brevvalget(u, godkjenning.kommando) : null);
+  function besvart({ brev, hva }: Besvart): string {
+    if (brev.nummer === null) return brevrefStor(brev);
+    if (hva === 'kravet') return T.kravetIBrev(brev.nummer);
+    return (hva === 'varselet' ? T.varseletIBrev : T.paaberopelsenIBrev)(brev.nummer);
+  }
   const alleBrevene = $derived(u ? brevene(u) : []);
   const fristnavn = (id: number | null) =>
     kjernesak.kontraktsfrister?.find((f) => f.fristId === id)?.navn ?? null;
   const fullmakten = $derived(
     godkjenning ? fullmaktsvisning(godkjenning.verdi, godkjenning.kommando, fristnavn) : null
   );
-  /** Standpunktet til forholdet, slik brevet sier det. */
-  const standpunktet = $derived.by(() => {
-    if (!harTekst(brevet)) return null;
-    const svaret = ([godkjenning?.kommando.svar].flat() as ({ spor?: string } | undefined)[]).some(
-      (s) => s?.spor === 'forhold'
-    );
-    const delen = svaret && brevet.avsnitt.find((a) => a.punkt?.startsWith('forhold'));
-    return delen ? (underOverskriften(delen)[0] ?? null) : null;
-  });
+  /** Det første standpunktet i brevet, med brevets egne ord. */
+  const standpunktet = $derived(
+    harTekst(brevet)
+      ? brevet.avsnitt.flatMap(underOverskriften).find((t) => t.startsWith('Byggherren '))
+      : undefined
+  );
   const mottaker = $derived(
     kjernesak.sak?.merking?.brevhode?.mottaker.organisasjon ?? 'totalentreprenøren'
   );
@@ -163,6 +165,8 @@
 
   /** Det som står på siden, er erstattet, så fokus går til den nye overskriften. */
   const visNytt = () => fokuser(() => overskrift);
+
+  const visBeskjeden = () => fokuser(() => document.getElementById(`${uid}-beskjed`));
 
   async function godkjenn() {
     if (!godkjenning || !fullmakten || !harTekst(brevet) || sender) return;
@@ -200,15 +204,16 @@
     }
     const kode = feilkoden(e);
     if (kode === 'FULLMAKTEN_ER_ENDRET') {
-      if (!(await last())) return;
+      // Før lesingen, så den gamle bekreftelsen ikke står når lesingen feiler og prøves på nytt.
       bekreftet = false;
       foer = fullmaktsord(bekreftetFullmakt);
-      return fokuser(() => fullmaktsdelen);
+      if (await last()) await fokuser(() => fullmaktsdelen);
+      return;
     }
     if (kode === 'ANNEN_BREVTEKST' || kode === 'LOEPENUMMER_TATT') {
-      if (!(await last())) return;
       bekreftet = false;
       beskjed = T.lagetPaaNytt;
+      if (await last()) await visBeskjeden();
       return;
     }
     if (
@@ -224,6 +229,7 @@
   }
   /** Avvisningen som gjør at brevet ikke kan godkjennes, når pakken ikke selv sier det. */
   let stanset = $state.raw<unknown>(null);
+  let stansetRetur = $state(false);
 
   async function kontroller() {
     kontrollerer = true;
@@ -239,7 +245,7 @@
     bekreftet = false;
     void hentTilGodkjenning();
     if (godkjenning?.handling === null) beskjed = T.kontrollertIkkeSendt;
-    await visNytt();
+    await (tilBehandling ? visBeskjeden() : visNytt());
   }
 
   async function returner(valgt: Returgrunn, tekst: string | null) {
@@ -255,6 +261,7 @@
       if (erUsikkertUtfall(e)) returfeil = T.returUkjent;
       else if (e instanceof ApiError && [403, 404, 409].includes(e.status)) {
         stanset = e;
+        stansetRetur = true;
         void hentTilGodkjenning();
         returnerer = false;
         if (await last()) await visNytt();
@@ -273,12 +280,18 @@
   }
   async function avbrytReturen() {
     returnerer = false;
+    grunn = null;
     await fokuser(() => document.getElementById(`${uid}-om`));
   }
 
   async function vis(hva: typeof her) {
     her = hva;
-    if (hva !== 'brevet') await fokuser(() => document.getElementById(`${uid}-ikke-dette`));
+    await fokuser(() =>
+      hva === 'brevet'
+        ? (document.getElementById(`${uid}-om`) ??
+          document.querySelector<HTMLElement>(`#${CSS.escape(uid)}-panel h2`))
+        : document.getElementById(`${uid}-ikke-dette`)
+    );
   }
 
   /** Teksten når brevet ikke er til godkjenning hos den innloggede. */
@@ -327,7 +340,11 @@
         saken: true,
       };
     if (stanset)
-      return { tittel: T.ikkeSendt, tekst: [(stanset as ApiError).message], saken: true };
+      return {
+        tittel: stansetRetur ? T.ikkeReturnertTittel : T.ikkeSendtTittel,
+        tekst: [(stanset as ApiError).message],
+        saken: true,
+      };
     return null;
   });
   const UTEN_TILGANG = {
@@ -471,7 +488,7 @@
         >{@render veiene(true)}</Stans
       >
     {:else if godkjenning && fullmakten && valget && harTekst(brevet)}
-      {#if beskjed}<div class="beskjed">
+      {#if beskjed}<div class="beskjed" id={`${uid}-beskjed`} tabindex="-1">
           <Melding art="info" ikon><p>{beskjed}</p></Melding>
         </div>{/if}
       {#if alleBrevene.length}
@@ -482,18 +499,10 @@
             onclick={() => vis('brevet')}>{T.brevetTilGodkjenning}</button
           >
           {#each valget.svarerPaa as s (s.brev.id)}
-            {@const nr = s.brev.nummer}
             <button
               type="button"
               aria-current={typeof her === 'object' && her.id === s.brev.id ? 'true' : undefined}
-              onclick={() => vis(s.brev)}
-              >{nr === null
-                ? brevrefStor(s.brev)
-                : s.hva === 'kravet'
-                  ? T.kravetIBrev(nr)
-                  : s.hva === 'varselet'
-                    ? T.varseletIBrev(nr)
-                    : T.paaberopelsenIBrev(nr)}</button
+              onclick={() => vis(s.brev)}>{besvart(s)}</button
             >
           {/each}
           {#if alleBrevene.length > 1}
@@ -515,7 +524,10 @@
             <Brevlisten sammeKrav={valget.sammeKrav} andre={valget.andre} onles={vis} />
           </div>
         {:else if typeof her === 'object'}
-          {@render ikkeDette(T.sendtTidligere(her), T.ikkeDette)}
+          {@render ikkeDette(
+            T.sendtTidligere(her),
+            T.sendtAv(her.avsender, her.sendt ?? her.registrert)
+          )}
           <div class="ark">
             <Brevpanel
               brev={her}
@@ -536,6 +548,12 @@
               <dl>
                 <dt>{T.lagtFramAv}</dt>
                 <dd>{T.lagtFram(saksbehandler, godkjenning.lagt_fram)}</dd>
+                {#if valget.svarerPaa.length}
+                  <dt>{T.svarerPaa}</dt>
+                  {#each valget.svarerPaa as s (s.brev.id)}
+                    <dd>{besvart(s)}, {dato(s.brev.sendt ?? s.brev.registrert)}</dd>
+                  {/each}
+                {/if}
                 <dt>{T.mottaker}</dt>
                 <dd>{mottaker}</dd>
               </dl>
@@ -799,6 +817,13 @@
     gap: var(--spacing-2) var(--spacing-5);
     margin-top: var(--spacing-3);
   }
+  dd {
+    grid-column: 2;
+  }
+  .beskjed:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
   dt,
   .dempet {
     color: var(--ink-3);
@@ -871,9 +896,21 @@
     .returen,
     .ikke-dette,
     .kvittering {
-      grid-area: 1 / 2;
+      grid-area: 1 / 2 / span 2 / 3;
       position: sticky;
       top: var(--spacing-4);
+    }
+  }
+  /* Under hverandre leses brevet i full høyde, uten egen rulling. */
+  @media (max-width: 1180px) {
+    .to > .ark :global(.brevpanel:not(:fullscreen)) {
+      position: static;
+      max-height: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .send > :global(.knapp svg) {
+      display: none;
     }
   }
   @media (max-width: 600px) {

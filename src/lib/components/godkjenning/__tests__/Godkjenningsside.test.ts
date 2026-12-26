@@ -175,6 +175,9 @@ describe('brevet hos godkjenneren', () => {
     expect(screen.getByRole('heading', { name: 'Andre brev i saken' })).toBeInTheDocument();
     expect(knapp('Påberopelsen i brev 1')).not.toHaveAttribute('aria-current');
     await fireEvent.click(knapp('Tilbake til brevet til godkjenning'));
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: 'Brev til godkjenning' })).toHaveFocus()
+    );
     expect(knapp(GODKJENN)).toBeInTheDocument();
   });
 });
@@ -290,6 +293,18 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
     expect(screen.getByText(/^Før 0/)).toBeInTheDocument();
     expect(screen.getByRole('checkbox')).not.toBeChecked();
   });
+});
+
+it('feiler lesingen etter at fullmakten er endret, står ikke den gamle bekreftelsen når den prøves på nytt (GFK-U43)', async () => {
+  api.godkjennBrevet.mockRejectedValue(avvist(409, 'FULLMAKTEN_ER_ENDRET'));
+  vis();
+  await overskrift('Brev til godkjenning');
+  api.hentPakken.mockRejectedValueOnce(new ApiError(0, NETTFEIL));
+  await godkjennMedBekreftelse();
+  await fireEvent.click(await screen.findByRole('button', { name: 'Prøv igjen' }));
+  await overskrift('Brev til godkjenning');
+  expect(screen.getByRole('checkbox')).not.toBeChecked();
+  expect(screen.getByText(/^Før 0/)).toBeInTheDocument();
 });
 
 describe('et ukjent utfall (U-20)', () => {

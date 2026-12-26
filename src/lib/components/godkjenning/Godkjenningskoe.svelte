@@ -214,10 +214,6 @@
       grid-template-columns: 9em minmax(0, 1fr);
       gap: var(--spacing-3);
     }
-    .celle .under {
-      display: inline;
-      margin-left: var(--spacing-2);
-    }
     .celle.tall {
       text-align: left;
     }

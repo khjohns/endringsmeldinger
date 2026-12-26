@@ -1,7 +1,7 @@
 import { brevrefStor, KRAVET } from './felles';
 import { dato, haerdet, kl } from './format';
 import type { Brevref } from '../lesing';
-import type { Kravspor } from '#kjerne/typer.ts';
+import type { Kravspor, Part } from '#kjerne/typer.ts';
 
 const naar = (d: string) => `${dato(d)} ${kl(d)}`;
 const brevord = (n: number) => `${n} brev`;
@@ -41,7 +41,8 @@ export const GODKJENNINGEN = haerdet({
   paaberopelsenIBrev: (nr: number) => `Påberopelsen i brev ${nr}`,
   alleBrevene: (n: number) => `Alle ${n} brevene i saken`,
   sendtTidligere: (b: Brevref) => `${brevrefStor(b)} er sendt tidligere`,
-  ikkeDette: 'Det er ikke brevet du skal godkjenne.',
+  sendtAv: (part: Part, d: string) =>
+    `Det er ikke brevet du skal godkjenne. ${part === 'TE' ? 'Totalentreprenøren' : 'Byggherren'} sendte det ${dato(d)}.`,
   breveneISaken: 'Brevene i saken',
   breveneErSendt: 'Brevene er sendt. Brevet du skal godkjenne, er ikke sendt ennå.',
   tilbakeTilBrevet: 'Tilbake til brevet til godkjenning',
@@ -51,6 +52,7 @@ export const GODKJENNINGEN = haerdet({
   // Panelet
   omBrevet: 'Brev til godkjenning',
   lagtFram: (navn: string, d: string) => `${navn}, ${naar(d)}`,
+  svarerPaa: 'Svarer på',
   mottaker: 'Mottaker',
   kommentarFra: (navn: string) => `Kommentar fra ${navn}`,
   duMaaHa: 'Du må ha',
@@ -60,6 +62,8 @@ export const GODKJENNINGEN = haerdet({
   fullmaktTilBrevet: 'Du må ha fullmakt til å godkjenne brevet',
   ingenVerdi: (beloep: string) =>
     `Brevet godkjenner ingen beløp eller dager. Verdien er derfor ${beloep}.`,
+  dagerUtenDagmulkt: (beloep: string) =>
+    `Fristforlengelsen i brevet har ingen hverdager med dagmulkt. Verdien er derfor ${beloep}.`,
   returnerUtenFullmakt: 'Returner brevet hvis du ikke har fullmakten',
   endret: 'Endret',
   foer: (hva: string) => `Før ${hva}`,
@@ -69,6 +73,7 @@ export const GODKJENNINGEN = haerdet({
 
   // Hva fullmakten er regnet av
   beloepetByggherrenGodkjenner: 'Beløpet byggherren godkjenner',
+  beloepetSubsidiaert: 'Beløpet hvis avslaget ikke fører frem',
   beloepetTotalentreprenoerenKrever: 'Beløpet totalentreprenøren krever',
   krevd: (spor: Kravspor) => `Kravet om ${KRAVET[spor]}`,
   godkjent: { vederlag: 'Vederlagsjustering', frist: 'Fristforlengelse' },
@@ -183,6 +188,8 @@ export const GODKJENNINGEN = haerdet({
   lagetPaaNytt:
     'Brevet ble ikke sendt. Datoen eller nummeret er endret siden du åpnet det. Se over brevet og godkjenn det på nytt.',
   ikkeSendt: 'Brevet ble ikke sendt.',
+  ikkeSendtTittel: 'Brevet ble ikke sendt',
+  ikkeReturnertTittel: 'Brevet ble ikke returnert',
   returUkjent: 'Vi vet ikke om brevet ble returnert. Prøv igjen.',
   ikkeReturnert: 'Brevet ble ikke returnert.',
 });

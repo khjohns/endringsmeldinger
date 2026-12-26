@@ -61,6 +61,18 @@ describe('fullmakten godkjenneren må ha', () => {
     }
   );
 
+  it('godkjente dager uten hverdager har verdien 0 kr, men kalles ikke et avslag (GFK-U24)', () => {
+    const v = fullmaktsvisning(
+      verdi({
+        deler: [{ spor: 'frist', kilde: 'svaret', beloep: 0, ukjent: null }],
+        frister: [{ fristId: 1, dager: 2, hverdager: 0, sats: 50000, verdi: 0 }],
+      }),
+      {}
+    );
+    expect(v.overskrift).toBe('Du må ha fullmakt til å godkjenne brevet');
+    expect(v.forklaringer[0]).not.toContain('ingen beløp eller dager');
+  });
+
   it('kravene brevet ikke svarer på, står med hvorfor de teller og dagmulkten de er regnet av (GFK-U41, GFK-U17)', () => {
     const v = fullmaktsvisning(
       verdi({
