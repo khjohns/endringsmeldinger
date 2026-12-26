@@ -368,17 +368,15 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
 });
 
 describe('valgene i varselutkastet står (Codex-reviewet)', () => {
-  it('registreringen står med datoen når TE går tilbake til siden og fortsetter utkastet («Ugyldig valg og avbrudd» i BF-37)', async () => {
+  it('arbeidet står når TE går tilbake til siden og fortsetter utkastet («Ugyldig valg og avbrudd» i BF-37)', async () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();
-    await fireEvent.click(
-      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
-    );
-    await skriv('Datoen det ble sendt', '2026-09-30');
+    await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
+    await skriv('Arbeidet varselet gjelder', 'Ekstra graving i grøften ved kum 4');
     await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
     await fireEvent.click(await screen.findByRole('button', { name: 'Fortsett utkastet' }));
     await screen.findByRole('heading', { name: 'Varslene i brevet' });
-    expect(screen.getByRole('button', { name: 'Send varselet nå' })).toBeInTheDocument();
-    expect(felt('Datoen det ble sendt').value).toBe('2026-09-30');
+    await fireEvent.click(knapp(/^Endre varsel før regningsarbeidet/));
+    expect(felt('Arbeidet varselet gjelder').value).toBe('Ekstra graving i grøften ved kum 4');
   });
 });

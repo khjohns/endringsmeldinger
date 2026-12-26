@@ -130,14 +130,6 @@ const aapneForbeholdet = async () => {
   if (knappen.getAttribute('aria-expanded') === 'false') await fireEvent.click(knappen);
 };
 
-const leggVed = async () => {
-  const fil = new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' });
-  await fireEvent.change(document.querySelector('input[type=file]')!, {
-    target: { files: [fil] },
-  });
-  await screen.findByText('varsel.pdf');
-};
-
 /** Byggherren ber om dagene etter punkt 33.6.2 etter varselet (VS-U19). */
 const medForesporsel = skrevet(medFristvarsel, 'BH', {
   type: 'foresporsel',
@@ -540,9 +532,8 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(varselet).not.toHaveTextContent(/punkt\s33\.6\.1|angi og begrunne/);
   });
 
-  it('det som mangler, står i skjemaets rekkefølge: fristen før varselet gitt før og begrunnelsen (U-6 i BF-20, #2697)', async () => {
+  it('det som mangler, står i skjemaets rekkefølge: fristen før begrunnelsen (U-6 i BF-20, #2697)', async () => {
     await kravskjemaet(medGrunnlag);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const lenkene = within(
       screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
@@ -551,11 +542,10 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       .map((l) => l.textContent ?? '');
     const foerste = (m: RegExp) => lenkene.findIndex((t) => m.test(t));
     expect(foerste(/frist/i)).toBeGreaterThanOrEqual(0);
-    expect(foerste(/frist/i)).toBeLessThan(foerste(/dato/i));
-    expect(foerste(/dato/i)).toBeLessThan(foerste(/begrunnelse/i));
+    expect(foerste(/frist/i)).toBeLessThan(foerste(/begrunnelse/i));
   });
 
-  it('et varsel gitt før har raden for tiden fra datoen TE ble klar over forholdet først når datoen for varselet er oppgitt (U-6, #3019)', async () => {
+  it('varselet i kravet har tiden fra datoen TE ble klar over forholdet, som en rad og ikke som et spørsmål (#3019)', async () => {
     const klarOver = skrevet([opprettet], 'TE', {
       type: 'krav',
       spor: 'forhold',
@@ -573,14 +563,6 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       'Klar over forholdet 1. oktober 2026 oppgitt i brev 1',
       expect.stringMatching(/^Varsles /),
       expect.stringMatching(/^Tid brukt \d+ kalenderdager$/),
-    ]);
-    await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
-    expect(datorader()).toEqual(['Klar over forholdet 1. oktober 2026 oppgitt i brev 1']);
-    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
-    expect(datorader()).toEqual([
-      'Klar over forholdet 1. oktober 2026 oppgitt i brev 1',
-      'Varslet 5. oktober 2026',
-      'Tid brukt 4 kalenderdager',
     ]);
   });
 

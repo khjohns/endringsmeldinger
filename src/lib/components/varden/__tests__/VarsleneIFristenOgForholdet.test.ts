@@ -53,17 +53,8 @@ describe('varslene på siden for fristen (U-8 i BF-52)', () => {
     expect(blokken()).toBeNull();
   });
 
-  it('et varsel lagt til står med datoen etter rettingene, og kravet etter varselet er ikke varselet', async () => {
-    await vis('BF-50', 'byggherren-kan-svare-paa-vederlagskravet', 'TE', 'frist');
-    expect(linjene()).toEqual([
-      expect.stringMatching(
-        /^7\. oktober 2026 Varsel om fristforlengelse Lagt til som totalentreprenørens brev av 14\. oktober 2026$/
-      ),
-    ]);
-  });
-
   it('i et tomt spor står varselet om fristforlengelse i blokken og ikke ved kravet, og ingen tidslinje (U-1 i BF-51)', async () => {
-    await vis('BF-51', 'fristsporet-er-tomt', 'TE', 'frist');
+    await vis('BF-01', 'te-har-godtatt-svaret', 'TE', 'frist');
     expect(screen.queryByRole('region', { name: 'Varsler og datoer' })).toBeNull();
     const b = within(blokken()!);
     expect(b.getAllByRole('listitem').map((li) => li.textContent!.trim())).toEqual([
@@ -111,20 +102,20 @@ describe('tidslinja på siden for forholdet (U-9 i BF-52)', () => {
     expect(blokken()).toBeNull();
   });
 
-  it('varsler lagt til i flere spor står med datoene etter rettingene og arbeidet', async () => {
-    await vis('BF-50', 'byggherren-kan-svare-paa-vederlagskravet', 'TE', 'forhold');
+  it('varsler om samme bestemmelse i ett brev står hver for seg, med arbeidet (VS-U87 punkt 27)', async () => {
+    await vis('BF-37', 'te-har-varslet', 'TE', 'forhold');
     expect(linjene()).toEqual([
-      expect.stringMatching(/Pålegget mottatt Oppgitt av totalentreprenøren i brev 1$/),
-      expect.stringMatching(/Varsel om irregulær endring Gitt med påberopelsen i brev 1$/),
-      expect.stringMatching(/Varsel om fristforlengelse Lagt til som /),
-      expect.stringMatching(/Varsel om særskilt vederlagsjustering Lagt til som /),
+      expect.stringMatching(/Klar over forholdet Oppgitt av totalentreprenøren i brev 1$/),
+      expect.stringMatching(/Varsel om vederlagsjustering .*brev 2$/),
       expect.stringMatching(
-        /Varsel om justering av enhetsprisene Justering av enhetspris for spunting /
+        /Varsel før regningsarbeidet settes i gang Ekstra graving i grøften ved kum 4 .*brev 3$/
       ),
       expect.stringMatching(
-        /Varsel før regningsarbeidet settes i gang Regningsarbeid for omlegging /
+        /Varsel før regningsarbeidet settes i gang Omlegging av fjernvarmerør langs fasade nord .*brev 3$/
       ),
-      expect.stringMatching(/Varsel før regningsarbeidet settes i gang .* Gitt med kravet i /),
+      expect.stringMatching(
+        /Varsel om justering av enhetsprisene Økte mengder sprengstein i byggegropen, post 03\.21 .*brev 3$/
+      ),
     ]);
   });
 });
