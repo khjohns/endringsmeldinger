@@ -1,8 +1,8 @@
 /** Korte byggere for prøvedataene. Alt de gir, er typet mot formatet. */
 import type {
-  Beloep, BestridtUtsagn, Brev, Dager, Del, Dokument, Dokumentpunkt, FoerstGitt, ForespoerselOmDagene, FormenAvslaatt, Fristkrav, Fristpost, Fristpostsvar,
+  Beloep, BestridtUtsagn, Brev, Dager, Del, Dokument, Dokumentpunkt, FoerstGitt, FormenAvslaatt, Fristkrav, Fristpost, Fristpostsvar,
   Fristsvar, Fristutfall, Forholdssvar, Godkjenning, GodtattForm, Hendelse, Henvisning, HenvisningTilAnnenSak, HenvisningTilForespoersel, Hjemmel, ID,
-  Innsigelse, Krav, KravetTapt, Merknad, OmBeloepet, OmDagene, OmForholdet, OmFormen, Paaberopelse, Papirordre, Part, Svar, Utfall, Utsagn, Varsel,
+  HvisVarseletMangler, Innsigelse, Krav, KravetTapt, Merknad, OmAarsaken, OmBeloepet, OmDagene, OmForholdet, OmFormen, Paaberopelse, Papirordre, Part, Svar, Utfall, Utsagn, Varsel,
   Vederlagskrav, Vederlagspost, Vederlagspostsvar, Vederlagssvar, Vederlagsutfall,
 } from './formatet.ts';
 
@@ -24,27 +24,14 @@ export const iSak = (sak: ID, hendelse: ID, dato: Dag, betegnelse: string): Henv
 export const elementISak = (sak: ID, hendelse: ID, dato: Dag, element: ID, betegnelse: string): HenvisningTilAnnenSak => ({
   hendelse, dato: dag(dato), element, sak: { id: sak, betegnelse },
 });
-/** Varselet etter 33.4 fra en annen sak, med forespørselen derfra. */
-export const medForespoersel = (id: ID, h: Henvisning, gjelder: string, f: ForespoerselOmDagene): Varsel => ({ id, hjemmel: '33.4', henvisning: h, gjelder, forespoersel_om_dagene: f });
-export const varsel = (
-  id: ID, hjemmel: Exclude<Hjemmel, '33.6.2'>, h: Henvisning, gjelder?: string
-): Varsel => {
-  if (hjemmel === '32.2' || hjemmel === '33.6.1' || hjemmel === '34.1.2') return { id, hjemmel, henvisning: h, ...(gjelder ? { gjelder } : {}) };
-  // Forløpene sier ikke grunnen når det bare er én.
-  if (hjemmel === '33.4') return { id, hjemmel, henvisning: h, gjelder: gjelder ?? 'grunnen i påberopelsen' };
-  if (hjemmel === '34.1.3' && gjelder) return { id, hjemmel, henvisning: h, utgifter: gjelder === 'rigg og drift' ? 'rigg_og_drift' : 'produktivitet', gjelder };
-  if (!gjelder || hjemmel === '34.1.3') throw new Error(`${id} sier ikke hva det gjelder`);
-  return { id, hjemmel, henvisning: h, gjelder };
+export const varsel = <H extends Exclude<Hjemmel, '33.6.2'>>(id: ID, hjemmel: H, h: Henvisning, gjelder?: string) => {
+  if (['34.1.3', '34.3.3', '34.4'].includes(hjemmel) && !gjelder) throw new Error(`${id} sier ikke hva det gjelder`);
+  return { id, hjemmel, henvisning: h, ...(hjemmel === '34.1.3' ? { utgifter: gjelder === 'rigg og drift' ? 'rigg_og_drift' : 'produktivitet' } : {}), ...(gjelder ? { gjelder } : {}) } as unknown as Varsel & { hjemmel: H };
 };
-type Besvart = Extract<Varsel, { hjemmel: '33.6.2' }>['svarer_paa'];
-/** Svaret på forespørselen, med dagene. */
-export const svarPaaForespoersel = (id: ID, h: Henvisning, ...svarer_paa: Besvart): Varsel => ({
-  id, hjemmel: '33.6.2', henvisning: h, svarer_paa, svarte: 'dager',
-});
+/** Byggherren ber om dagene, og skriver hva forespørselen gjelder. */
+export const spoer = (id: ID, gjelder = 'fristforlengelsen'): Utsagn => ({ id, art: 'foresporsel', gjelder });
 /** Svaret på forespørselen, med begrunnelsen for at dagene ikke kan beregnes. */
-export const begrunnelsen = (id: ID, h: Henvisning, ...svarer_paa: Besvart): Varsel => ({
-  id, hjemmel: '33.6.2', henvisning: h, svarer_paa, svarte: 'begrunnelse',
-});
+export const begrunnelsen = (id: ID, ...svarer_paa: M<Henvisning>): Utsagn => ({ id, art: 'kan_ikke_beregne_dagene', svarer_paa });
 export const gittI = (h: Henvisning, mer: Partial<FoerstGitt> = {}) => ({ foerst_gitt: { henvisning: h, ...mer } });
 
 // Hendelsene
@@ -112,11 +99,15 @@ export const svikt = (id: ID, klarOver: Dag, mer: Opphav = {}): Paaberopelse => 
 // Svaret. Postene får ID-er av svaret de står i.
 export const forSent = (v: ID, mer: { foerst_gitt?: FoerstGitt } = {}): Innsigelse => ({ varsel: v, mener: 'for_sent', ...mer });
 export const mangler = (v: ID): Innsigelse => ({ varsel: v, mener: 'mangler' });
+type EtterHva = { '33.4': Dager; '33.6.1': Dager; '34.1.2': HvisVarseletMangler };
+/** Innsigelsen som gjelder posten, med det byggherren godkjenner hvis den fører fram. */
+export const forSentEtter = <H extends keyof EtterHva>(hjemmel: H, godkjenner: EtterHva[H], mer: { foerst_gitt?: FoerstGitt } = {}) => ({ hjemmel, mener: 'for_sent', godkjenner, ...mer }) as unknown as Innsigelse;
+export const manglerEtter = <H extends keyof EtterHva>(hjemmel: H, godkjenner: EtterHva[H]) => ({ hjemmel, mener: 'mangler', godkjenner }) as unknown as Innsigelse;
 /** Forespørselen etter 33.6.2 i brevet `hendelse`. */
 export const spurtI = (hendelse: ID, dato: Dag, element: ID): HenvisningTilForespoersel => ({ hendelse, dato: dag(dato), element });
-/** Innsigelsen etter 33.6.2: Svaret på forespørselen om `om_varsel` kom for sent, eller mangler (VS-U157). */
-export const svarForSent = (foresporsel: HenvisningTilForespoersel, om_varsel: ID): Innsigelse => ({ foresporsel, om_varsel, mener: 'for_sent' });
-export const ikkeBesvart = (foresporsel: HenvisningTilForespoersel, om_varsel: ID): Innsigelse => ({ foresporsel, om_varsel, mener: 'mangler' });
+/** Innsigelsen etter 33.6.2: Svaret på forespørslene kom for sent, eller mangler. */
+export const svarForSent = (godkjenner: Dager, ...foresporsler: M<HenvisningTilForespoersel>): Innsigelse => ({ hjemmel: '33.6.2', foresporsler, mener: 'for_sent', godkjenner });
+export const ikkeBesvart = (godkjenner: Dager, ...foresporsler: M<HenvisningTilForespoersel>): Innsigelse => ({ hjemmel: '33.6.2', foresporsler, mener: 'mangler', godkjenner });
 type Foerst = { foerst_gitt?: FoerstGitt };
 export const kr = (beloep: number, mer: Foerst = {}) => ({ beloep, ...mer });
 export const dgr = (dager: number, mer: Foerst = {}) => ({ dager, ...mer });
@@ -133,20 +124,17 @@ type Justert = Extract<OmFormen, { oppgjoersform: 'enhetspriser' }>;
 
 type Mersvar = { merknader?: M<Merknad> };
 /** Svaret på én frist eller kravpost, med tallet eller oppgjørsformen for hele. */
-export function post(id: ID, innsigelser: Innsigelse[], godkjenner: OmDagene, mer?: Mersvar & { begrenset?: Dager; ikke_hindret?: Foerst }): Fristpostsvar;
+export function post(id: ID, innsigelser: Innsigelse[], godkjenner: OmDagene, mer?: Mersvar & { ikke_hindret?: Foerst }): Fristpostsvar;
 export function post(id: ID, innsigelser: Innsigelse[], godkjenner: OmBeloepet, mer?: Mersvar & { begrenset?: Beloep }): Vederlagspostsvar;
 export function post(id: ID, innsigelser: Innsigelse[], godkjenner: OmFormen | FormenAvslaatt, mer?: Mersvar & { hvis_kravets_oppgjoersform?: OmFormen }): Vederlagspostsvar;
 export function post(id: ID, innsigelser: Innsigelse[], godkjenner: object, mer: object = {}) {
   return { id: '', post: id, ...(innsigelser.length ? { innsigelser } : {}), godkjenner, ...mer } as Fristpostsvar & Vederlagspostsvar;
 }
-/** En del av det krevde: varslene den bygger på, det som er krevd, det som er godkjent, og det som er godkjent når den er begrenset. */
-export const del = <Tall extends Beloep | Dager>(varsler: M<ID>, krevd: number, godkjenner: Tall, begrenset?: Tall): Del<Tall> => ({ varsler, krevd, godkjenner, ...(begrenset ? { begrenset } : {}) });
-/** Svaret når byggherren fordeler det krevde. */
-export function postIDeler(id: ID, innsigelser: Innsigelse[], deler: M<Del<Dager>>, mer?: Mersvar & { ikke_hindret?: Foerst; staar_fra_foer?: number }): Fristpostsvar;
-export function postIDeler(id: ID, innsigelser: Innsigelse[], deler: M<Del<Beloep>>, mer?: Mersvar & { staar_fra_foer?: number }): Vederlagspostsvar;
-export function postIDeler(id: ID, innsigelser: Innsigelse[], deler: object[], mer: object = {}) {
-  return { id: '', post: id, ...(innsigelser.length ? { innsigelser } : {}), deler, ...mer } as Fristpostsvar & Vederlagspostsvar;
-}
+/** En del av beløpet: varslene den bygger på, det som er krevd, det som er godkjent, og det som er godkjent når den er begrenset. */
+export const del = (varsler: M<ID>, krevd: number, godkjenner: Beloep, begrenset?: Beloep): Del => ({ varsler, krevd, godkjenner, ...(begrenset ? { begrenset } : {}) });
+/** Svaret når byggherren fordeler beløpet. */
+export const postIDeler = (id: ID, innsigelser: Innsigelse[], deler: M<Del>, mer: Mersvar & { staar_fra_foer?: number } = {}) =>
+  ({ id: '', post: id, ...(innsigelser.length ? { innsigelser } : {}), deler, ...mer }) as Vederlagspostsvar;
 /** Byggherren krever et tilbud for posten. */
 export const kreverTilbud = (id: ID, godkjenner: OmFormen | FormenAvslaatt, mer: Foerst = {}): Vederlagspostsvar => ({ id: '', post: id, godkjenner, krever_tilbud: mer });
 const medId = <P extends Vederlagspostsvar | Fristpostsvar>(svar: ID, poster: M<P>): M<P> => poster.map((x) => ({ ...x, id: `${svar}-${x.post}` })) as M<P>;
@@ -172,9 +160,9 @@ export const sier = (id: ID, part: Part, naar: Dag, ...utsagn: M<Utsagn>) => bre
 export const teGodtar = (id: ID, naar: Dag, gjelder: ID, utfall: Utfall, mer: Foerst = {}) =>
   sier(id, 'TE', naar, { id: `u-${id}`, art: 'aksept', gjelder, regelversjon: 1, utfall, ...mer });
 export const teTrekker = (id: ID, naar: Dag, gjelder: ID, utfall: Utfall) => sier(id, 'TE', naar, { id: `u-${id}`, art: 'trekk', gjelder, utfall });
-/** Det som var krevd for posten, det som er godtatt, og alle innsigelsene i svaret på den. */
-export const gir = <U extends Vederlagsutfall | Fristutfall>(post: ID, krevd: U['krevd'], godtatt: U['godtatt'], ...innsigelser: ID[]) => ({
-  post, krevd, godtatt, ...(innsigelser.length ? { innsigelser: innsigelser as M<ID> } : {}),
+/** Det som var krevd for posten, det som er godtatt, og alle innsigelsene i svaret på den: varselet eller bestemmelsen. */
+export const gir = <U extends Vederlagsutfall | Fristutfall>(post: ID, krevd: U['krevd'], godtatt: U['godtatt'], ...innsigelser: string[]) => ({
+  post, krevd, godtatt, ...(innsigelser.length ? { innsigelser: innsigelser.map((i) => (/^3[34]\./.test(i) ? { hjemmel: i } : { varsel: i })) } : {}),
 }) as U;
 type OmPostene = Extract<Utfall, { poster: unknown[] }>;
 export const omKronene = (...poster: M<Vederlagsutfall>): OmPostene => ({ poster });
@@ -188,6 +176,8 @@ export const innlegg = (id: ID, part: Part, naar: Dag, gjelder: ID, ber = false)
   sier(id, part, naar, { id: `u-${id}`, art: 'innlegg', gjelder, ...(ber ? { ber_om_brev: true as const } : {}) });
 export const bytter = (id: ID, naar: Dag, poster: M<ID>, fra: ID, ...til: M<Varsel>) =>
   sier(id, 'TE', naar, { id: `u-${id}`, art: 'bytte_av_varsel', poster, fra, til });
+/** Totalentreprenøren viser til et varsel om årsaken i et dokument eller i en annen sak. */
+export const viserTil = (id: ID, naar: Dag, v: Varsel & { hjemmel: OmAarsaken }) => sier(id, 'TE', naar, { id: `u-${id}`, art: 'viser_til_varsel', varsel: v });
 export const retter = (id: ID, naar: Dag, varsel: ID, fra: Dag, til: Dag) =>
   sier(id, 'TE', naar, { id: `u-${id}`, art: 'retting_av_varseldato', varsel, fra: dag(fra), til: dag(til) });
 type OmPunktet = Omit<Dokumentpunkt, 'id' | 'avsender' | 'art' | 'varsel_id'>;
@@ -204,8 +194,6 @@ export interface Tilfelle {
   andreSaker?: Record<ID, Hendelse[]>;
   /** Det saken i `hendelser` heter i de andre sakene. Ellers `sak-1`, eller `sak-2` når en annen sak heter det. */
   sak?: ID;
-  /** ID-ene til hendelser fra samme dag, i den ordenen de ble sendt. Datoen alene skiller dem ikke. */
-  rekkefoelge?: ID[];
   /** Den siste hendelsen avvises, med denne teksten i bruddet. */
   avvises?: string;
   /** Det som ikke er en egen hendelse, og hvorfor det ikke trenger et felt. */
