@@ -144,7 +144,7 @@ async function tilBrevet() {
 }
 async function skrivAvslaget() {
   await fireEvent.click(await screen.findByRole('button', { name: 'Svar på påberopelsen' }));
-  await fireEvent.click(await screen.findByRole('radio', { name: 'Nei' }));
+  await fireEvent.click(await screen.findByRole('radio', { name: 'Ingen innsigelse' }));
   await fireEvent.click(screen.getByRole('radio', { name: 'Avslår' }));
   await fireEvent.input(await waitFor(tekstfeltet), {
     target: { value: 'Tegningene kom i tide.' },
