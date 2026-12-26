@@ -344,16 +344,12 @@ const innsigelsenIForholdet = (
       await kontrollerAxe(bh, `${underkategori}: ${navn}`);
     };
     const svar = (navn: string) => bh.getByRole('radio', { name: navn, exact: true }).check();
-    const aapne = async () => {
+    const aapne = async (knappen: string) => {
       await bh.goto(saksrute);
-      await bh
-        .getByRole('main')
-        .getByRole('button', { name: /^(Svar på|Send nytt svar)/ })
-        .first()
-        .click({ timeout: 30_000 });
+      await bh.getByRole('button', { name: knappen }).first().click({ timeout: 30_000 });
       await bh.getByText('Har du en innsigelse mot varselet?').waitFor({ timeout: 30_000 });
     };
-    await aapne();
+    await aapne('Svar på påberopelsen');
     await vis('tomt');
     await svar('Varselet mangler, og kom uansett for sent');
     await svar(resultat);
@@ -363,7 +359,7 @@ const innsigelsenIForholdet = (
     await tilFramleggingen(bh);
     await vis('brevet');
     await sendSvaret();
-    await aapne();
+    await aapne('Send nytt svar');
     await vis('nytt-svar');
     await svar('Ingen innsigelse');
     await vis('nytt-svar-uten');
@@ -1049,8 +1045,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         side.getByText(tekst).filter({ visible: true }).first().waitFor(vent);
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click(vent);
-      const iTide = bh.getByRole('radio', { name: 'Nei', exact: true });
-      if (await iTide.count()) await iTide.check();
+      await bh.getByRole('radio', { name: 'Ingen innsigelse' }).check();
       await bh.getByRole('radio', { name: /^Enig/ }).check();
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await tilFramleggingen(bh);
