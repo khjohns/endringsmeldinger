@@ -1939,6 +1939,20 @@
       "dato": "2026-12-25",
       "ref": "../plans/vedtak.md#vs-u146",
       "radetikett": "VS-U146: Vedtak 2 i utkast 15 gjelder som samlevedtak for varslene og innsigelsen"
+    },
+    {
+      "id": "OV-U150",
+      "type": "vedtak",
+      "dato": "2026-12-25",
+      "ref": "../plans/vedtak.md#ov-u150",
+      "radetikett": "OV-U150: Vedtak 1 i utkast 15 gjelder som samlevedtak for det partene har sagt utenfor løsningen"
+    },
+    {
+      "id": "VS-U167",
+      "type": "vedtak",
+      "dato": "2026-12-26",
+      "ref": "../plans/vedtak.md#vs-u167",
+      "radetikett": "VS-U167: Skjemaet fjerner aldri byggherrens mulighet"
     }
   ],
   "rader": [
