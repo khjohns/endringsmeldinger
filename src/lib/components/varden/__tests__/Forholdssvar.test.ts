@@ -4,7 +4,7 @@
  */
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
@@ -40,7 +40,7 @@ const etterPunkt313 = skrevet(medGrunnlag.slice(0, 1), 'TE', {
   utdypning: 'Byggherren ga en endringsordre om ny peling.',
 });
 
-async function svarskjemaet(journal: Journalrad[], onleggtil?: () => void) {
+async function svarskjemaet(journal: Journalrad[]) {
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
@@ -65,7 +65,6 @@ async function svarskjemaet(journal: Journalrad[], onleggtil?: () => void) {
     u: kjernesak.utledning!,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
-    onleggtil,
   });
   return sendt;
 }
@@ -420,15 +419,6 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await radio('Avslår');
     await seBrevet();
     expect(svaret(sendt).vurderinger).toEqual({ resultat: 'avslaatt' });
-  });
-
-  it('ett lenkevalg åpner registrering av et svar gitt utenfor løsningen (U-14, OV-U101, #2183)', async () => {
-    const onleggtil = vi.fn();
-    await svarskjemaet(medGrunnlag, onleggtil);
-    const lenken = screen.getByRole('button', { name: 'Registrer tidligere svar' });
-    expect(screen.queryByText(/Legg svaret til i saken som korrespondanse/)).toBeNull();
-    await fireEvent.click(lenken);
-    expect(onleggtil).toHaveBeenCalledOnce();
   });
   it('et tomt forbehold er foldet sammen, åpnes fra panelet og beholder teksten når det lukkes (#3142)', async () => {
     await svarskjemaet(medGrunnlag);

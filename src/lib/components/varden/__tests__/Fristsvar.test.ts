@@ -17,7 +17,6 @@ import {
   medGrunnlag,
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
-import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import { tomtFristsvar, type Fristsvarvalg } from '#lib/components/varden/fristsvar.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
@@ -106,17 +105,6 @@ const nyttSvar = (journal: Journalrad[]) =>
     ...tomtFristsvar(),
     erstatter: utledJournal(journal, KJERNE).spor.frist.gjeldendeSvar!.id,
   });
-
-/** Svaret på kravet i en e-post fra dagen kravet ble sendt. */
-const eposten: Korrespondansevalg = {
-  type: 'e_post',
-  sendemaate: null,
-  dato: '2026-10-16',
-  vedlegg: [
-    { vedlegg_id: crypto.randomUUID(), filnavn: 'eposten.pdf', innhold_sha256: '0'.repeat(64) },
-  ] as unknown as Korrespondansevalg['vedlegg'],
-  beskrivelse: 'Svar på kravet',
-};
 
 async function svarskjemaet(
   journal: Journalrad[],
@@ -853,12 +841,6 @@ describe('innsigelsen mot kravet om antall dager etter punkt 33.6.1 i et nytt sv
     within(screen.getByRole('group', { name: SPESIFISERINGEN })).getAllByRole('radio');
   const alleDagene = () =>
     fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
-  const medEnFrist = skrevet(medGrunnlag, 'TE', {
-    type: 'krav',
-    spor: 'frist',
-    innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
-    utdypning: 'Pelingen tar to uker lenger.',
-  });
 
   it('et svar fra løsningen har innsigelsen som utgangspunkt, og ber om dagene på nytt (punkt 9)', async () => {
     const valg = nyttSvar(medInnsigelsenMotDagene);

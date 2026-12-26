@@ -68,7 +68,6 @@ async function kravskjemaet(
   lagtTil: Korrespondansevalg | null = null
 ) {
   const sendtTilServeren: unknown[] = [];
-  let registrert = false;
   let tilSporet = false;
   const kjernesak = lagKjernesak({
     sakId: SAK,
@@ -104,7 +103,6 @@ async function kravskjemaet(
     u: kjernesak.utledning!,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
-    onregistrert: () => (registrert = true),
     ontilSporet: () => (tilSporet = true),
     lagtTil,
     valg: utkast
@@ -115,7 +113,6 @@ async function kravskjemaet(
   });
   return Object.assign(sendt, {
     sendtTilServeren,
-    registrert: () => registrert,
     tilSporet: () => tilSporet,
   });
 }

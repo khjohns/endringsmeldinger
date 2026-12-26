@@ -295,7 +295,6 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
         u: kjernesak.utledning!,
         onbrevkontroll: () => {},
         onforkast: () => {},
-        onregistrert: () => {},
         onrett: (gjelder: string) => rettes.push(gjelder),
       });
       return rettes;

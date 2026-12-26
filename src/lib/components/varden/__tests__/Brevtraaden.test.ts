@@ -247,7 +247,6 @@ describe('raden i tråden (#2560)', () => {
       brev,
       spor: 'frist' as Spor,
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: () => {},
       vist: vist(u, alle),
       ...(vedleggslevering ? { vedleggslevering } : {}),
@@ -297,7 +296,6 @@ describe('raden i tråden (#2560)', () => {
       brev,
       spor: 'frist' as Spor,
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: () => {},
       vist: null,
       levering: new Map([[id, { levert: null, stanset: true }]]),
@@ -360,7 +358,6 @@ describe('raden i tråden (#2560)', () => {
         brev: brevene(u),
         spor: 'frist' as Spor,
         deler: brevtraaden(u),
-        dokumentasjon: [],
         onles: () => {},
         vist,
         smal: true,
@@ -560,7 +557,6 @@ describe('én radform for alle oppføringene (#2932)', () => {
     render(Brevtraad, {
       brev,
       spor: 'vederlag' as Spor,
-      dokumentasjon: [],
       onles: () => {},
     });
   const datolinja = (id: string) =>
@@ -681,7 +677,6 @@ describe('den doble ringen og paret (#3086)', () => {
       brev: alle,
       spor,
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: (id: string) => lest.push(id),
       vist: alle.at(-1)!.id,
     });
@@ -866,7 +861,6 @@ describe('form og lesing (#3088)', () => {
       brev: brevene(u),
       spor: 'frist',
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(tittel(k1)).toBe('Krav om fristforlengelse');
@@ -955,7 +949,6 @@ describe('en ny påberopelse i tråden (#3096)', () => {
       render(Brevtraad, {
         brev: brevene(u),
         deler: brevtraaden(u),
-        dokumentasjon: [],
         onles: () => {},
         spor,
       });
@@ -974,7 +967,6 @@ describe('en ny påberopelse i tråden (#3096)', () => {
     render(Brevtraad, {
       brev: brevene(u),
       deler: brevtraaden(u),
-      dokumentasjon: [],
       onles: () => {},
       paaberopelse: u.spor.forhold.gjeldendeKrav?.dokument,
       spor: 'forhold',
