@@ -194,8 +194,8 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
         art: 'rettidighet',
         hjemmel: '34.4',
         gjelder: v.gjelder as string,
-        iTide: v.mener === null,
-        ...(v.mener === null ? {} : { mener: v.mener as MenerOmVarselet }),
+        iTide: !('mener' in v),
+        ...('mener' in v ? { mener: v.mener as MenerOmVarselet } : {}),
         ...('mot_varslene' in v ? { motVarslene: v.mot_varslene as string[] } : {}),
       };
     }

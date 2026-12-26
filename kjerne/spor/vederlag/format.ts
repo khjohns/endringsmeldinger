@@ -201,15 +201,15 @@ export function vederlagsinnhold(lagret: boolean): {
   };
 }
 
-/** FM-59: Byggherrens merknad etter punkt 34.4 i et fullt svar, også når den er tom. */
+/** FM-59: byggherrens svar på varselet etter punkt 34.4 i et fullt svar. Uten `mener` har de ingen merknad. */
 export const MERKNAD_I_VEDERLAGET = objekt(
   {
     ...artfelt('merknad'),
     gjelder: ID,
-    mener: { enum: [...MENER_OM_VARSELET, null] },
+    mener: { enum: [...MENER_OM_VARSELET] },
     mot_varslene: { type: 'array', items: ID, minItems: 1 },
   },
-  ['id', 'art', 'gjelder', 'mener']
+  ['id', 'art', 'gjelder']
 );
 
 /**

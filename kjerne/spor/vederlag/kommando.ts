@@ -208,7 +208,7 @@ function kravpoststandpunkter(
       id: nyId(),
       art: 'merknad',
       gjelder,
-      mener: svar.varslet_i_tide ? null : (svar.mener_om_varselet ?? 'for_sent'),
+      ...(svar.varslet_i_tide ? {} : { mener: svar.mener_om_varselet ?? 'for_sent' }),
       ...motVarslene(svar.mot_varslene),
     });
   else if (hjemmel && typeof svar.varslet_i_tide === 'boolean')

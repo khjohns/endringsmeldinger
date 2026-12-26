@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
 import { KJERNE } from '../versjon.ts';
+import { avvikFraFormatet } from './formatprove.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import {
   kravposterI,
@@ -440,3 +441,65 @@ it('kravet er ikke avslått når noe står igjen (VS-U164)', () => {
   s.send('BH', svar({}));
   expect(vederlagskravetErAvslaatt(gjeldende(s), post!.id)).toBe(true);
 });
+
+it('svaret på varselet etter punkt 34.4 uten merknad lagres uten tomme felt', () => {
+  const s = medKrav(regning);
+  const svar = (iTide: boolean) => brev(s, { P1: { aksepterer: true, varslet_i_tide: iTide } });
+  expect(avvikFraFormatet(s.send('BH', svar(true)))).toEqual([]);
+  expect(avvikFraFormatet(s.send('BH', svar(false)))).toEqual([]);
+  expect(gjeldende(s).standpunkter).toContainEqual(
+    expect.objectContaining({ hjemmel: '34.4', iTide: false, mener: 'for_sent' })
+  );
+});
+
+it.each([
+  ['en annen form', { P1: REGNING, P2: { ...REGNING, oensket_oppgjoersform: 'enhetspriser' } }],
+  ['bare avslag', { P1: { aksepterer: false }, P2: { aksepterer: false } }],
+  [
+    'innsigelser mot begge',
+    {
+      P1: {
+        aksepterer: true,
+        varslet_i_tide: false,
+        saerskilt_varslet_i_tide: false,
+        godtar_justering: false,
+      },
+      P2: { aksepterer: true, varslet_i_tide: false, saerskilt_varslet_i_tide: false },
+    },
+  ],
+] as [string, Record<string, Data>][])(
+  'to kravposter med %s: godtakelsen, et nytt svar og et nytt krav',
+  (_navn, poster) => {
+    const iTide = (p: Data) => ({ varslet_i_tide: true, ...p });
+    const vurdering = { P1: iTide(poster.P1!), P2: iTide(poster.P2!) };
+    const s = medKrav(justert, regning);
+    s.send('BH', brev(s, vurdering));
+    s.send('BH', brev(s, vurdering));
+    const foerste = ledd(s).map((l) => l[0]!.oppgjoer);
+    s.send('TE', {
+      type: 'aksept',
+      spor: 'vederlag',
+      svar: gjeldende(s).id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+    expect(s.u().spor.vederlag.enighet?.grunnlag.svar).toBe(gjeldende(s).id);
+    expect(ledd(s).map((l) => l[0]!.oppgjoer)).toEqual(foerste);
+    const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    s.send(
+      'TE',
+      vederlagskrav([
+        { ...justert, id: p1!.id, varsler: [{ hjemmel: '34.3.3', kravet: true }] },
+        { ...regning, id: p2!.id, varsler: [{ hjemmel: '34.4', kravet: true }] },
+      ])
+    );
+    expect(s.u().forstaatt).toBe(true);
+    const ja = { aksepterer: true, varslet_i_tide: true, saerskilt_varslet_i_tide: true };
+    const nytt = vederlagssvar(s, { P1: { ...ja, godtar_justering: true }, P2: ja });
+    s.send('BH', { type: 'brev', svar: [nytt] });
+    expect(s.u().forstaatt).toBe(true);
+    expect(ledd(s).map((l) => l.map((x) => x.oppgjoer))).toEqual([
+      [{ form: 'enhetspriser', justert: true }],
+      [{ form: 'regningsarbeid' }],
+    ]);
+  }
+);
