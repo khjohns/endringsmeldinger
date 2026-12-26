@@ -12552,7 +12552,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'påberopelsen før en aksept lagt til leses som falt bort før den nye versjonen er sendt (OV-U144 punkt 4, DT-10)',
     fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [['bort(e.id, a, foerst);', 'bort(e.id, a);']],
+    endringer: [
+      [
+        "if (e.spor === 'forhold' && !senere(a, e)) bort(e.id, a, foerst);",
+        "if (e.spor === 'forhold' && !senere(a, e)) bort(e.id, a);",
+      ],
+    ],
     mal: [
       'tilbys i vederlag også når forholdet alt er påberopt på nytt',
       'tilbys i frist også når forholdet alt er påberopt på nytt',
