@@ -23,7 +23,6 @@ import {
   fasteBeloepIKravet,
   fasteBeloepISvaret,
   kravposterI,
-  produktivitetspostI,
   utregningIVederlaget,
   type FasteBeloep,
 } from './format.ts';
@@ -248,8 +247,8 @@ export function vederlagetIRapporten(
   return {
     krav: krav && {
       ...beloepene(fasteBeloepIKravet(krav)),
-      uten_fast_beloep: [...kravposterI(krav), produktivitetspostI(krav)].flatMap((p) =>
-        p && etterBeregningsregel(p) ? [p.oppgjoersform] : []
+      uten_fast_beloep: kravposterI(krav).flatMap((p) =>
+        etterBeregningsregel(p) ? [p.oppgjoersform] : []
       ),
     },
     svar: vederlagssvaretIRapporten(u),

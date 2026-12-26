@@ -3,16 +3,23 @@
  */
 
 import { dokumenterI } from '../format/leser.ts';
-import { harProduktivitetspost } from '../spor/vederlag/format.ts';
+import { harSaerskiltKravpost, saerskilteKravposter } from '../spor/vederlag/format.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { type Dokument, type Krav, VARSELSPOR } from '../typer.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
-import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning, Utsagn } from './typer.ts';
+import type {
+  Enkeltvarselhjemmel,
+  LestVarsel,
+  Sporutledning,
+  Utledning,
+  Utsagn,
+  Varselet,
+} from './typer.ts';
 
-/** Etter § 34.1.3 varsler bare et krav som krever posten etter annet ledd (OV-U24). */
+/** Etter § 34.1.3 varsler bare et krav som har en kravpost etter annet ledd (OV-U24). */
 const varslerEtter = (hjemmel: Enkeltvarselhjemmel, k: Krav): boolean =>
-  hjemmel !== '34.1.3' || harProduktivitetspost(k);
+  hjemmel !== '34.1.3' || harSaerskiltKravpost(k);
 
 /**
  * OV-U5, OV-U24: den første kravversjonen som varsler etter hjemmelen, av dem som står før svaret
@@ -52,6 +59,10 @@ export function varseletFoerSvaret(
   if (!eget || !krav) return eget?.id ?? krav?.id;
   return sendt(krav) < sendt(eget) ? krav.id : eget.id;
 }
+
+/** Varselet etter § 34.1.3 for hver særskilt kravpost i kravet, som `varselet` gir (OV-U152). */
+export const saerskilteVarsler = (krav: Krav, varselet: () => string): Varselet[] =>
+  saerskilteKravposter(krav).map((p) => ({ post: p.id, hjemmel: '34.1.3', varsel: varselet() }));
 
 /** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). */
 export function varseletForNyttSvar(u: Utledning, hjemmel: Enkeltvarselhjemmel): string {

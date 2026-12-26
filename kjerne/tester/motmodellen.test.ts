@@ -14,10 +14,13 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
+import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
+import type { Kravpost } from '../typer.ts';
+import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { type Data, PAABEROPELSE, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
 
 const MAPPE = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -399,6 +402,445 @@ describe.each([
       const avvik = avviket(kjede);
       return avvik === null ? [] : [{ ...kjede, avvik }];
     });
+    expect(ulike).toEqual([]);
+  });
+});
+
+// ---------- Vederlaget (#3560) ----------
+
+/** Delene av fase 2 en rekke kan vente på, i rekkefølgen de bygges. V7 og V8 har ingen rekker. */
+const DELENE = ['V1', 'V2', 'V3', 'V4', 'V5', 'V6'] as const;
+type Del = (typeof DELENE)[number];
+/** Delene som er bygget. Rekkene for de andre telles, og prøves når delen er bygget. */
+const BYGGET: ReadonlySet<Del> = new Set(['V1']);
+
+const VEDERLAGSVARSEL: Record<string, string> = {
+  p34_1_2: '34.1.2',
+  p34_1_3: '34.1.3',
+  p34_3_3: '34.3.3',
+  p34_4: '34.4',
+};
+interface Kravposten {
+  navn: number;
+  oppgjoer: number | 'enhetspriser' | 'justerteEnhetspriser' | 'regning';
+  saerskilt: boolean;
+  varsler: Varsel[];
+}
+interface Vederlagskrav {
+  krever: Kravposten[];
+  trekkerKravposter: number[];
+  viserTil: Varsel[];
+  selvVarsel: boolean;
+}
+interface Postsvar {
+  hvisForSent: unknown;
+  mot34_1_3?: Varsel[] | null;
+  hvis34_1_3?: number | null;
+  mot34_3_3?: Varsel[] | null;
+  godkjenner: number | string;
+  hvisKravetsForm?: string | null;
+  berOmTilbud: boolean;
+  merknad344: Varsel[] | null;
+}
+interface Vederlagssvaret {
+  forSent: boolean;
+  svaretForSent: Sted[];
+  ikkeHindret: boolean;
+  poster: Postsvar[];
+}
+type OmVederlaget =
+  | 'trekker'
+  | 'godtar'
+  | Vederlagskrav
+  | { bytter: unknown[]; viserTil: Varsel[] }
+  | Vederlagssvaret;
+/** Det ett brev sier om forholdet og vederlaget. */
+interface Vederlagsbrev {
+  nr: number;
+  fra: 'TE' | 'BH';
+  forholdet: OmForholdet | null;
+  vederlaget: OmVederlaget | null;
+  varsler: { punkt: string; gjelder: number }[];
+  omVarsler: { varsel: Varsel; innsigelse: boolean }[];
+}
+interface Ledd {
+  hvis: { svar: unknown }[];
+  ellers: unknown;
+}
+interface Vederlagsutfall {
+  krav: { navn: number; oppgjoer: unknown }[] | null;
+  svar: Ledd[] | null;
+  godtatt: boolean;
+  sammenfall: unknown[] | null;
+  avklart: unknown[] | null;
+  avsluttet: boolean;
+}
+interface Vederlagskjede {
+  brev: Vederlagsbrev[];
+  utfall: Vederlagsutfall | null;
+  del: Del;
+}
+
+/** Delene brevet trenger ut over kravposten. `nr` er nummeret til brevet i modellen. */
+function deleneI(b: Vederlagsbrev, nr: number): Del[] {
+  const ut: Del[] = ['V1'];
+  const v = b.vederlaget;
+  if (b.varsler.length) ut.push('V2');
+  if (b.omVarsler.length) ut.push('V6');
+  if (!v) return ut;
+  if (typeof v === 'string') return [...ut, 'V5'];
+  if ('bytter' in v) return [...ut, v.bytter.length ? 'V6' : 'V2'];
+  if ('krever' in v) {
+    // Uten et eget varsel er kravet varselet for hver kravpost, etter bestemmelsene posten trenger.
+    const selv = (k: Kravposten) => [
+      ...(k.saerskilt ? ['p34_1_3'] : []),
+      ...(k.oppgjoer === 'justerteEnhetspriser' ? ['p34_3_3'] : []),
+      ...(k.oppgjoer === 'regning' ? ['p34_4'] : []),
+    ];
+    const vanlig = v.krever.every(
+      (k) =>
+        k.varsler.every((x) => 'brev' in x.sted && x.sted.brev === nr) &&
+        k.varsler
+          .map((x) => x.punkt)
+          .sort()
+          .join() === selv(k).join()
+    );
+    if (!vanlig || v.viserTil.length || v.selvVarsel) ut.push('V2');
+    return ut;
+  }
+  if (v.forSent || v.svaretForSent.length || v.ikkeHindret) ut.push('V3');
+  for (const p of v.poster) {
+    if (p.hvisForSent !== null || p.mot34_1_3 != null || p.hvis34_1_3 != null) ut.push('V3');
+    if (
+      typeof p.godkjenner !== 'number' ||
+      p.mot34_3_3 != null ||
+      p.hvisKravetsForm != null ||
+      p.berOmTilbud ||
+      p.merknad344 !== null
+    )
+      ut.push('V4');
+  }
+  return ut;
+}
+
+/**
+ * De unike rekkene av brev om forholdet og vederlaget, til og med et brev om vederlaget. En rekke som gir
+ * flere utfall, avhenger av noe annet, og er ikke med. Et forløp følges til endringsordren.
+ */
+function vederlagskjedene(fil: string): Vederlagskjede[] {
+  const raa = readFileSync(join(MAPPE, fil));
+  const tekst = (fil.endsWith('.gz') ? gunzipSync(raa) : raa).toString('utf8').trimEnd();
+  interface Foer {
+    brev: { brev: Vederlagsbrev; nr: number }[];
+    forholdet: Forloep;
+    deler: Del[];
+  }
+  const foer = new Map<string, Foer>();
+  const unike = new Map<string, Vederlagskjede | null>();
+  for (const linje of tekst.split('\n')) {
+    const l = JSON.parse(linje) as Linje;
+    if (l.etter === null && l.arv) continue;
+    const forrige: Foer | undefined =
+      l.etter === null
+        ? { brev: [], forholdet: { steg: [], dato: null, brevene: [] }, deler: [] }
+        : foer.get(`${l.sett}/${l.etter}`);
+    if (!forrige) continue;
+    const { brev, ordre } = l.hendelse;
+    if (ordre) continue;
+    const om = brev?.forholdet;
+    const iVederlaget = <T>(liste: unknown, punkt: (x: T) => string): T[] =>
+      ((liste ?? []) as T[]).filter((x) => punkt(x) in VEDERLAGSVARSEL);
+    const her: Vederlagsbrev | null = brev
+      ? {
+          nr: brev.nr,
+          fra: brev.fra,
+          forholdet: om ? medEgetSted(om, brev, forrige.forholdet) : null,
+          vederlaget: (brev.vederlaget ?? null) as OmVederlaget | null,
+          varsler: iVederlaget(brev.varsler, (x: { punkt: string; gjelder: number }) => x.punkt),
+          omVarsler: iVederlaget(
+            brev.omVarsler,
+            (x: Vederlagsbrev['omVarsler'][number]) => x.varsel.punkt
+          ),
+        }
+      : null;
+    const omVederlaget =
+      her && Boolean(her.vederlaget || her.varsler.length || her.omVarsler.length);
+    const alle =
+      her && (om || omVederlaget) ? [...forrige.brev, { brev: her, nr: brev!.nr }] : forrige.brev;
+    const deler = omVederlaget ? [...forrige.deler, ...deleneI(her, brev!.nr)] : forrige.deler;
+    if (!l.avvist)
+      foer.set(`${l.sett}/${l.nr}`, {
+        brev: alle,
+        deler,
+        forholdet: {
+          steg: [],
+          dato: datoenEtter(om, forrige.forholdet.dato),
+          brevene:
+            brev?.fra === 'TE'
+              ? [...forrige.forholdet.brevene, brev.nr]
+              : forrige.forholdet.brevene,
+        },
+      });
+    if (!omVederlaget) continue;
+    // Et brev som avvises, kan være avvist for noe annet det sier.
+    if (
+      l.avvist &&
+      ['forholdet', 'fristen', 'spoer', 'svarerPaa', 'datoer'].some((n) => harInnhold(brev![n]))
+    )
+      continue;
+    const { vederlaget, avsluttet } = (l.utfall ?? {}) as unknown as {
+      vederlaget: Omit<Vederlagsutfall, 'avsluttet'>;
+      avsluttet: boolean;
+    };
+    const utfall = l.avvist ? null : { ...vederlaget, avsluttet };
+    // Brevene nummereres etter plassen i rekken, så den samme rekken i to forløp er én.
+    const plassen = new Map(alle.map(({ nr }, i) => [nr, i + 1]));
+    const noekkel = JSON.stringify(
+      alle.map((x) => x.brev),
+      (felt, v: unknown) =>
+        felt === 'nr' ? undefined : felt === 'brev' ? (plassen.get(v as number) ?? v) : v
+    );
+    const kjent = unike.get(noekkel);
+    if (kjent === undefined)
+      unike.set(noekkel, {
+        brev: alle.map((x) => x.brev),
+        utfall,
+        del: [...DELENE].reverse().find((d) => deler.includes(d))!,
+      });
+    else if (kjent && JSON.stringify(kjent.utfall) !== JSON.stringify(utfall))
+      unike.set(noekkel, null);
+  }
+  return [...unike.values()].filter((k) => k !== null);
+}
+
+const FORMEN = {
+  enhetspriser: { oppgjoersform: 'enhetspriser' },
+  justerteEnhetspriser: { oppgjoersform: 'enhetspriser', justert: true },
+  regning: { oppgjoersform: 'regningsarbeid' },
+} as const;
+
+/** Kommandoene brevet blir, med dagens felt. En senere del legger til feltene den bygger. */
+function vederlagskommandoene(
+  s: Sak,
+  b: Vederlagsbrev,
+  ider: Map<number, string>,
+  varslene: Varslene
+): ['TE' | 'BH', Data][] {
+  const ut: ['TE' | 'BH', Data][] = [];
+  const v = b.vederlaget;
+  if (b.varsler.length)
+    ut.push([
+      'TE',
+      {
+        type: 'send_varsel',
+        varsler: b.varsler.map(({ punkt }) => ({
+          hjemmel: VEDERLAGSVARSEL[punkt],
+          ...(punkt === 'p34_3_3' || punkt === 'p34_4' ? { arbeid: 'Arbeidet' } : {}),
+        })),
+      },
+    ]);
+  const { gjeldendeKrav, gjeldendeSvar } = s.u().spor.vederlag;
+  if (v === 'trekker') ut.push(['TE', { type: 'trekk', spor: 'vederlag' }]);
+  else if (v === 'godtar')
+    ut.push([
+      'TE',
+      {
+        type: 'aksept',
+        spor: 'vederlag',
+        svar: s.u().spor.vederlag.sisteSvar?.id ?? 'ingen',
+        regelversjon: KJERNE.regler.versjon,
+      },
+    ]);
+  else if (v && 'krever' in v)
+    ut.push([
+      'TE',
+      vederlagskrav(
+        v.krever.map((k) => ({
+          ...(ider.has(k.navn) ? { id: ider.get(k.navn) } : {}),
+          beskrivelse: `Kravpost ${k.navn}`,
+          ...(typeof k.oppgjoer === 'number'
+            ? { oppgjoersform: 'tilbud', beloep: k.oppgjoer }
+            : FORMEN[k.oppgjoer]),
+          ...(k.saerskilt ? { saerskilt: 'produktivitet' } : {}),
+        })),
+        v.trekkerKravposter.length
+          ? { trekker: v.trekkerKravposter.map((n) => ider.get(n) ?? 'ukjent') }
+          : {}
+      ),
+    ]);
+  else if (v && 'poster' in v) {
+    const poster = gjeldendeKrav ? kravposterI(gjeldendeKrav) : [];
+    const vurderingene = v.poster.map((p, i): [string, Data] => {
+      const post = poster[i];
+      const tall = typeof p.godkjenner === 'number' ? p.godkjenner : null;
+      return [
+        post?.betegnelse ?? 'ukjent',
+        {
+          aksepterer: tall !== null,
+          ...(tall === null
+            ? {}
+            : tall === post?.beloep
+              ? { vurdering: 'godkjent' }
+              : tall === 0
+                ? { vurdering: 'avslaatt' }
+                : { vurdering: 'delvis', godkjent_beloep: tall }),
+          ...(post?.saerskilt ? { saerskilt_varslet_i_tide: p.mot34_1_3 == null } : {}),
+          ...(p.hvis34_1_3 == null ? {} : { begrenset_beloep: p.hvis34_1_3 }),
+        },
+      ];
+    });
+    const svaret = gjeldendeKrav
+      ? vederlagssvar(
+          s,
+          Object.fromEntries(vurderingene),
+          varselEtter3412KrevesIkke(s.u()) ? {} : { hovedkrav_varslet_i_tide: !v.forSent }
+        )
+      : svar('vederlag', 'ingen', { kravposter: [] });
+    ut.push(
+      gjeldendeSvar
+        ? ['BH', { type: 'revisjon', erstatter: gjeldendeSvar.id, svar: svaret }]
+        : ['BH', { type: 'brev', svar: [svaret] }]
+    );
+  }
+  if (!b.forholdet) return ut;
+  const [part, forholdet] = kommandoen(s, b.forholdet, varslene);
+  // Byggherren svarer i ett brev, og totalentreprenøren i ett for hvert krav.
+  const [forste] = ut;
+  return part === 'BH' && forholdet.type === 'brev' && forste?.[1].type === 'brev'
+    ? [
+        [
+          'BH',
+          { type: 'brev', svar: [...(forholdet.svar as Data[]), ...(forste[1].svar as Data[])] },
+        ],
+      ]
+    : [[part, forholdet], ...ut];
+}
+
+/** Utfallet i vederlaget i kjernen, i formen til modellen. */
+function vederlagsutfallet(s: Sak, ider: ReadonlyMap<number, string>): Vederlagsutfall {
+  const u = s.u();
+  expect(u.begrensninger).toEqual([]);
+  const navn = new Map([...ider].map(([n, id]) => [id, n]));
+  const { gjeldendeKrav: krav, gjeldendeSvar: svar, enighet } = u.spor.vederlag;
+  const poster = krav ? kravposterI(krav) : [];
+  const formen = (p: Kravpost) =>
+    p.oppgjoersform === 'regningsarbeid'
+      ? 'regning'
+      : p.oppgjoersform === 'enhetspriser'
+        ? p.justert
+          ? 'justerteEnhetspriser'
+          : 'enhetspriser'
+        : p.beloep;
+  const lagene = svar && 'poster' in svar.utregning ? beloepeneILagene(svar.utregning) : null;
+  const enigOm = enighet
+    ? poster.map((p) => ({
+        navn: navn.get(p.id)!,
+        oppgjoer: lagene?.get(p.id)?.[0] ?? formen(p),
+      }))
+    : null;
+  const godtatt = Boolean(enighet?.aksept);
+  return {
+    krav: krav && poster.map((p) => ({ navn: navn.get(p.id)!, oppgjoer: formen(p) })),
+    svar: lagene
+      ? poster.map((p) => {
+          const tallene: unknown[] = lagene.get(p.id)!.slice();
+          return { ellers: tallene.pop(), hvis: tallene.map((t) => ({ svar: t })) };
+        })
+      : null,
+    godtatt,
+    sammenfall: godtatt ? null : enigOm,
+    avklart: u.forholdAvklart ? enigOm : null,
+    avsluttet: Boolean(avsluttetAvTe(u)),
+  };
+}
+
+/** Bare tallene og formene i leddene, for innsigelsene er prøvd i utfallet av godtakelsen. */
+const sammenliknbart = (x: Vederlagsutfall) =>
+  JSON.stringify([
+    x.krav?.map((k) => [k.navn, k.oppgjoer]) ?? null,
+    x.svar?.map((l) => [...l.hvis.map((h) => h.svar), l.ellers]) ?? null,
+    x.godtatt,
+    x.sammenfall !== null,
+    (x.avklart as { navn: number; oppgjoer: unknown }[] | null)?.map((k) => [k.navn, k.oppgjoer]) ??
+      null,
+    x.avsluttet,
+  ]);
+
+/** Modellen avviser et krav, og det siste som er sagt om forholdet, er at innsigelsen er godtatt. */
+function nyttKravEtterGodtattInnsigelse({ brev, utfall }: Vederlagskjede): boolean {
+  const v = brev.at(-1)!.vederlaget;
+  const forholdet = brev.flatMap((b) => b.forholdet ?? []);
+  const svaret = forholdet.at(-2);
+  return (
+    utfall === null &&
+    v !== null &&
+    typeof v !== 'string' &&
+    'krever' in v &&
+    !v.trekkerKravposter.length &&
+    forholdet.at(-1) === 'godtarAvslaget' &&
+    svaret !== undefined &&
+    typeof svaret !== 'string' &&
+    'hvis' in svaret &&
+    svaret.hvis.length > 0 &&
+    svaret.ellers !== 'avslaatt'
+  );
+}
+
+/** Hva kjernen gjør annerledes enn modellen i rekken, eller `null`. */
+function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
+  const s = sak();
+  const ider = new Map<number, string>();
+  const varslene: Varslene = { brev: new Map(), dokument: new Map() };
+  for (const [i, b] of brev.entries()) {
+    const siste = i === brev.length - 1;
+    const om = b.forholdet;
+    // Kjernen avviser en korrigering til den samme datoen, og utfallet er det samme uten den.
+    const uendret = om && typeof om !== 'string' && 'korrigererDatoen' in om && !om.annen;
+    try {
+      for (const [part, kommando] of vederlagskommandoene(
+        s,
+        uendret ? { ...b, forholdet: null } : b,
+        ider,
+        varslene
+      )) {
+        if (utfall === null && siste) return s.avvist(part, kommando) === null ? 'tatt imot' : null;
+        const { data } = s.send(part, kommando);
+        if (om && kommando.spor === 'forhold' && kommando.type === 'krav')
+          varslene.brev.set(b.nr, (data.krav as Data[])[0]!.id as string);
+      }
+    } catch (feil) {
+      return { brev: i + 1, feil: String(feil).slice(0, 300) };
+    }
+    const v = b.vederlaget;
+    const krav = s.u().spor.vederlag.gjeldendeKrav;
+    if (v && typeof v !== 'string' && 'krever' in v && krav)
+      kravposterI(krav).forEach((p, n) => ider.set(v.krever[n]!.navn, p.id));
+  }
+  const naa = sammenliknbart(vederlagsutfallet(s, ider));
+  return naa === sammenliknbart(utfall!) ? null : { naa, modellen: sammenliknbart(utfall!) };
+}
+
+describe.each([
+  ['funnene.jsonl', { V1: 13, V2: 11, V3: 8, V4: 10, V5: 14, V6: 5 }],
+  ['forloepene.jsonl.gz', { V1: 638, V2: 334, V3: 425, V4: 4968, V5: 1250, V6: 164 }],
+])('vederlaget i %s', (fil, antall) => {
+  const kjeder = vederlagskjedene(fil);
+
+  it('har rekkene for hver del, også dem som venter', () =>
+    expect(
+      Object.fromEntries(DELENE.map((d) => [d, kjeder.filter((k) => k.del === d).length]))
+    ).toEqual(antall));
+
+  it('gir utfallet i modellen i kjernen for delene som er bygget', () => {
+    const ulike = kjeder
+      .filter((k) => BYGGET.has(k.del))
+      .flatMap((kjede) => {
+        const avvik = avviketIVederlaget(kjede);
+        // Oppdragsgiver 26.12 (svar 3 før natta): et nytt krav tas imot rett etter at innsigelsen er
+        // godtatt. Modellen avviser det (S3).
+        if (nyttKravEtterGodtattInnsigelse(kjede)) return avvik === 'tatt imot' ? [] : [kjede];
+        return avvik === null ? [] : [{ ...kjede, avvik }];
+      });
     expect(ulike).toEqual([]);
   });
 });

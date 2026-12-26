@@ -295,8 +295,7 @@ function hindrer(
     };
   // Saken omtalt inne i en setning, i avvisningene for postene.
   const iSetningen = omtalt[0].toLowerCase() + omtalt.slice(1);
-  const kravene = kraveneISaken(u, iSetningen);
-  if (!Array.isArray(kravene)) return { avvisning: kravene };
+  const kravene = kraveneISaken(u);
   // EO-U49 punkt 21 og 25: brevet med enigheten om dagene, som en post kan gjengi. Holderen er
   // hendelsen med aksepten, eller svaret ved sammenfall (`Enighet.holder`).
   const enighet = enighetenOmDagene(u);

@@ -36,7 +36,7 @@ export function beslutningslinje(
 ): string {
   // Et upåvirket standpunkt eller et uten virkning er ingen grunn (OV-U32, HF-U2).
   // Et standpunkt om rettidighet som er et eget ledd i sporet, er ingen grunn (VS-U5).
-  const egetLedd = iSporet(LINJE, svar.spor).egetLedd(svar, v);
+  const egneLedd = iSporet(LINJE, svar.spor).egneLedd(svar, v);
   // KA-U64, VS-U56: varselet etter § 34.3.3 eller § 34.4 for en kravpost står ved posten, ikke
   // som grunn. Etter § 34.4 har det ingen virkning og står ikke i linjen.
   const forKravposten = new Set(
@@ -55,7 +55,7 @@ export function beslutningslinje(
     if (typeof virkning !== 'number') return [];
     const tekst =
       s.art === 'rettidighet'
-        ? !s.iTide && s.id !== egetLedd && !forKravposten.has(s.id)
+        ? !s.iTide && !egneLedd.includes(s.id) && !forKravposten.has(s.id)
           ? LINJENS_ORDLYD.sent(s.hjemmel, s.mener)
           : undefined
         : grunntekst[s.art];
@@ -104,8 +104,8 @@ export interface Sporslinje {
     paaberopelse: Krav | null | undefined,
     kravet: Krav | null | undefined
   ): Record<string, string>;
-  /** Standpunktet om rettidighet som står som et eget ledd i sporet og ikke som grunn (VS-U5). */
-  egetLedd(svar: Svarinnhold, v: Standpunktsvirkning[]): string | undefined;
+  /** Standpunktene om rettidighet som står som egne ledd i sporet og ikke som grunn (VS-U5). */
+  egneLedd(svar: Svarinnhold, v: Standpunktsvirkning[]): readonly string[];
   /**
    * Leddene for standpunktene i sporet, etter grunnene. `forKravposten` er standpunktene om
    * varselet for en kravpost (KA-U64, VS-U56), og `staar` innsigelsene fra svarene før som

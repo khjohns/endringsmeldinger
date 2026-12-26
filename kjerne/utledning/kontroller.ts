@@ -271,8 +271,11 @@ function kontrollerStandpunktet(
   }
   // VS-U86 punkt 6 og 10: påberopelsen gjelder varselet `varseletFoerSvaret` gir, og en senere
   // versjon er ikke et nytt varsel. Et svar sendt før VS-U70 viser til det egne varselet,
-  // og står med det (MM-U50). Etter § 34.3.3 og § 34.4 gjelder den kravposten (`kontrollerPostene`).
-  if (erVarselhjemmel(p.hjemmel) && !erKravpostvarselhjemmel(p.hjemmel)) {
+  // og står med det (MM-U50). I svaret på kravet gjelder den etter § 34.1.3, § 34.3.3 og § 34.4
+  // kravposten (`kontrollerPostene`).
+  const forKravposten =
+    p.hjemmel === '34.1.3' && spor.vederlag.krav.some((k) => k.id === s.gjelder);
+  if (erVarselhjemmel(p.hjemmel) && !erKravpostvarselhjemmel(p.hjemmel) && !forKravposten) {
     const n = VARSELSPOR[p.hjemmel];
     const varslene = varsler.filter((v) => v.hjemmel === p.hjemmel);
     const foer = (v: string) => bakover(s.id, v);

@@ -8,7 +8,6 @@ import { omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
 import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
-import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { tilleggeneIEndringsordren } from '../utledning/telling.ts';
 import { kraveneSomStaar } from '../utledning/bestridelsen.ts';
 import {
@@ -42,25 +41,15 @@ export type PostIKommandoen =
 
 export type AvslagIKommandoen = Omit<Extract<Utsagn, { art: 'avslag' }>, 'id' | 'art'>;
 
-/** Nøkkelen til kravet eller kravposten, også for produktivitetsposten i vederlagskravet. */
+/** Nøkkelen til kravet eller kravposten. En post eller et avslag må si at kravposten er krevd særskilt. */
 export const kravetsNoekkel = (gjelder: string, saerskilt?: 'produktivitet'): string =>
   saerskilt ? `${gjelder}#${saerskilt}` : gjelder;
 
 /**
  * Kravene og kravpostene i saken byggherren må ta stilling til (punkt 69): fristkravet, og
- * kravpostene og produktivitetsposten i vederlagskravet
- * (`kraveneSomStaar`). Et krav om rigg og drift avvises, fordi løsningen ennå ikke svarer på det
- * (MM-U2, arbeidsvalget 18.12 i #2999).
+ * kravpostene i vederlagskravet (`kraveneSomStaar`).
  */
-export function kraveneISaken(u: Utledning, omtalt: string): Kravet[] | Avvisning {
-  const v = u.spor.vederlag;
-  if (v.gjeldendeKrav && innholdIVederlaget(v.gjeldendeKrav).saerskilt.rigg_og_drift)
-    return avvis(
-      'IKKE_I_FOERSTE_VERSJON',
-      `Vederlagskravet i ${omtalt} har en post om rigg og drift, og en endringsordre kan ennå ikke svare på den.`
-    );
-  return kraveneSomStaar(u);
-}
+export const kraveneISaken = (u: Utledning): Kravet[] => kraveneSomStaar(u);
 
 /** Et bestridt utsagn som virker i en sak endringsordren omfatter, med omtalen av det. */
 export interface BestridtISaken {
@@ -198,7 +187,7 @@ export function postene(
       return brudd(
         avvis(
           'KRAVET_ER_IKKE_I_SAKENE',
-          `${hvor} gjelder ${saerskilt ? 'en produktivitetspost' : 'et krav'} som ikke er et gjeldende krav i sakene endringsordren omfatter.`
+          `${hvor} gjelder ${saerskilt ? 'en særskilt kravpost' : 'et krav'} som ikke er et gjeldende krav i sakene endringsordren omfatter.`
         )
       );
     if (spor && spor !== funnet.kravet.spor)
@@ -242,9 +231,7 @@ export function postene(
           .map(([, { kravet, sak }]) =>
             kravet.spor === 'frist'
               ? `fristkravet i ${sak.omtalt}`
-              : kravet.saerskilt
-                ? `den særskilte vederlagsjusteringen i ${sak.omtalt}`
-                : `kravposten «${kravet.betegnelse}» i ${sak.omtalt}`
+              : `kravposten «${kravet.betegnelse}» i ${sak.omtalt}`
           )
           .join(', ')}.`
       )

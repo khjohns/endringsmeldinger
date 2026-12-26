@@ -53,19 +53,11 @@ export interface Kravpostsvar extends Postbeloep {
    * `justering` standpunktet etter § 34.3.2, `null` uten standpunkt (KA-U68).
    */
   beregningsregel?: { varselForSent: boolean; justering: boolean | null };
-}
-
-/**
- * Posten etter § 34.1.3 annet ledd, med påberopelsen etter § 34.1.3 og beløpet etter begrensningen
- * (VS-U5, OV-U22), og standpunktet til oppgjørsformen som for en kravpost (OV-U106).
- */
-export interface Produktivitetssvar extends Postbeloep {
-  saerskilt: 'produktivitet';
-  varslet_i_tide?: boolean | null;
+  /** Kravposten er krevd etter § 34.1.3 annet ledd (OV-U152). */
+  saerskilt?: 'produktivitet';
+  /** Standpunktet til varselet etter § 34.1.3, og beløpet etter begrensningen (VS-U5, OV-U22). */
+  saerskilt_varslet_i_tide?: boolean | null;
   begrenset_beloep?: Tall | null;
-  aksepterer?: boolean | null;
-  /** Som for en kravpost, uten varselet etter § 34.3.3 og justeringen, som ikke er bygget (#1294). */
-  beregningsregel?: { varselForSent: false; justering: null };
 }
 
 /** Rigg og drift. `varslet_i_tide` avvises, se `kontroller` (OV-U89 punkt 9). */
@@ -74,7 +66,7 @@ export interface RiggOgDriftsvar extends Postbeloep {
   varslet_i_tide?: unknown;
 }
 
-export type Postsvar = Kravpostsvar | Produktivitetssvar | RiggOgDriftsvar;
+export type Postsvar = Kravpostsvar | RiggOgDriftsvar;
 
 /**
  * Byggherrens svar på vederlagskravet, én post per post i kravet (OV-U23, KA-U57 (c)).
@@ -123,8 +115,10 @@ export interface Vederlagsberegning {
 }
 
 export interface Preklusjon {
+  /** § 34.1.2 */
   hovedkrav: boolean;
-  produktivitet: boolean;
+  /** § 34.1.3, for kravpostene med en slik innsigelse. */
+  saerskilt: string[];
 }
 
 export function gjelderVarslingspliktenForVederlag(hovedkategori: string | null): boolean {
@@ -134,22 +128,19 @@ export function gjelderVarslingspliktenForVederlag(hovedkategori: string | null)
 /** Predikatet for § 34.1.2 leses av regelsettet, som i standpunktene (#490). */
 type Varslingsplikt = Pick<Regelsett, 'gjelderVarslingspliktenForVederlag'>;
 
-const erProduktivitet = (p: Postsvar): p is Produktivitetssvar =>
-  'saerskilt' in p && p.saerskilt === 'produktivitet';
+/** Posten er en kravpost, med en oppgjørsform (OV-U106, OV-U152). */
+const erKravpost = (p: Postsvar): p is Kravpostsvar => 'gjelder' in p;
 
-const produktivitetsposten = (svar: Vederlagssvar): Produktivitetssvar | undefined =>
-  svar.poster.find(erProduktivitet);
-
-/** Begrensningen etter § 34.1.3 er påberopt i svaret. */
-const begrensningPaaberopt = (p: Produktivitetssvar | undefined): boolean =>
-  p?.varslet_i_tide === false;
+/** Begrensningen etter § 34.1.3 er påberopt for posten. */
+const begrensningPaaberopt = (p: Postsvar): boolean =>
+  erKravpost(p) && p.saerskilt_varslet_i_tide === false;
 
 export function beregnPreklusjon(svar: Vederlagssvar, regler: Varslingsplikt): Preklusjon {
   return {
     hovedkrav:
       regler.gjelderVarslingspliktenForVederlag(svar.hovedkategori) &&
       svar.varslet_i_tide === false,
-    produktivitet: begrensningPaaberopt(produktivitetsposten(svar)),
+    saerskilt: svar.poster.filter(begrensningPaaberopt).map(postnoekkel),
   };
 }
 
@@ -171,14 +162,10 @@ export function erKravlinjeGyldig(
   return !(vurdering === 'delvis' && (godkjent === null || godkjent === undefined));
 }
 
-/** Posten har en oppgjørsform: en kravpost eller den særskilte posten (OV-U106). */
-const medOppgjoersform = (p: Postsvar): p is Kravpostsvar | Produktivitetssvar =>
-  'gjelder' in p || p.saerskilt === 'produktivitet';
-
 /** Byggherren aksepterer ikke tilbudet for posten (§ 34.2.2, KA-U57 (d), OV-U106). */
-const ikkeAkseptert = (p: Postsvar): boolean => medOppgjoersform(p) && p.aksepterer === false;
+const ikkeAkseptert = (p: Postsvar): boolean => erKravpost(p) && p.aksepterer === false;
 
-const regelen = (p: Postsvar) => (medOppgjoersform(p) ? p.beregningsregel : undefined);
+const regelen = (p: Postsvar) => (erKravpost(p) ? p.beregningsregel : undefined);
 
 /**
  * Byggherren godkjenner fast sum for posten: tilbudet er akseptert, eller ikke besvart ennå. Bare
@@ -189,11 +176,16 @@ const fastSum = (p: Postsvar): boolean => !regelen(p) && !ikkeAkseptert(p);
 /** Et spørsmål regelen krever svar på, og som er ubesvart: i hele kravet (`post` er `null`) eller i en post. */
 export type UbesvartIVederlaget =
   | { post: null; felt: 'varslet_i_tide' }
-  | { post: Kravpostsvar; felt: 'vurdering' | 'godkjent_beloep' | 'aksepterer' }
   | {
-      post: Produktivitetssvar | RiggOgDriftsvar;
-      felt: 'vurdering' | 'godkjent_beloep' | 'varslet_i_tide' | 'begrenset_beloep' | 'aksepterer';
-    };
+      post: Kravpostsvar;
+      felt:
+        | 'vurdering'
+        | 'godkjent_beloep'
+        | 'aksepterer'
+        | 'saerskilt_varslet_i_tide'
+        | 'begrenset_beloep';
+    }
+  | { post: RiggOgDriftsvar; felt: 'vurdering' | 'godkjent_beloep' };
 
 /** Et spørsmål regelen stiller i svaret, besvart eller ikke (`stilteSpoersmaal`). */
 export type StiltIVederlaget = UbesvartIVederlaget & { besvart: boolean };
@@ -207,7 +199,7 @@ export const beloepetStilles = (etterRegel: boolean, aksepterer: unknown): boole
  * `kontroller` fører dem: varselet etter § 34.1.2 der varslingsplikten gjelder (OV-U15), og for
  * hver post beløpet når posten har et fast beløp å vurdere (`beloepetStilles`), med beløpet
  * byggherren godkjenner ved en delvis godkjenning (KA-U42), svaret på oppgjørsformen for en
- * kravpost (§ 34.2.2, KA-U57 (d)) og for posten etter annet ledd varselet etter § 34.1.3 og
+ * kravpost (§ 34.2.2, KA-U57 (d)) og for en særskilt kravpost varselet etter § 34.1.3 og
  * beløpet etter begrensningen når den er påberopt. Svaret på varselet etter § 34.3.3 og § 34.4
  * er ikke påkrevd (VS-U57, VS-U77) og står i `stiltIKravposten`.
  */
@@ -231,15 +223,15 @@ export function stilteSpoersmaal(svar: Vederlagssvar, regler: Varslingsplikt): S
       if (beloepetStilles(!!regelen(p), p.aksepterer))
         for (const b of beloepet(p)) ut.push({ post: p, ...b });
       ut.push({ post: p, felt: 'aksepterer', besvart: !mangler(p.aksepterer) });
-    } else if (p.saerskilt === 'produktivitet') {
-      if (beloepetStilles(!!regelen(p), p.aksepterer))
-        for (const b of beloepet(p)) ut.push({ post: p, ...b });
-      // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
-      ut.push({ post: p, felt: 'aksepterer', besvart: !mangler(p.aksepterer) });
-      ut.push({ post: p, felt: 'varslet_i_tide', besvart: !mangler(p.varslet_i_tide) });
+      if (!p.saerskilt) continue;
+      ut.push({
+        post: p,
+        felt: 'saerskilt_varslet_i_tide',
+        besvart: !mangler(p.saerskilt_varslet_i_tide),
+      });
       // Valg 2 i #1047, OV-U106: beløpet etter begrensningen når den er påberopt og byggherren
       // godkjenner fast sum for posten.
-      if (p.varslet_i_tide === false && fastSum(p))
+      if (begrensningPaaberopt(p) && fastSum(p))
         ut.push({ post: p, felt: 'begrenset_beloep', besvart: !mangler(p.begrenset_beloep) });
     } else for (const b of beloepet(p)) ut.push({ post: p, ...b });
   }
@@ -310,8 +302,8 @@ function lagene(p: Preklusjon, svar: Vederlagssvar): { foerste: number; antall: 
           0
         )
       : null;
-    // OV-U106: standpunktene til den særskilte posten står i laget etter begrensningen.
-    return (lag?.beloepet ?? 0) + Number(erProduktivitet(post) && p.produktivitet);
+    // OV-U106: de andre standpunktene til posten står i laget etter begrensningen.
+    return (lag?.beloepet ?? 0) + Number(begrensningPaaberopt(post));
   });
   return { foerste, antall: foerste + Math.max(0, ...regler) };
 }
@@ -319,7 +311,7 @@ function lagene(p: Preklusjon, svar: Vederlagssvar): { foerste: number; antall: 
 /**
  * Postene med det byggherren godkjenner i hvert lag. OV-U27: påberopelsen etter § 34.1.2 gjelder
  * hele kravet, også de særskilte, og står i det første laget. VS-U5, OV-U22: en påberopelse
- * etter § 34.1.3 avviser aldri hele kravet; den særskilte posten står med beløpet etter
+ * etter § 34.1.3 avviser aldri hele kravet; kravposten den gjelder, står med beløpet etter
  * begrensningen i laget for begrensningen. KA-U72: uten aksept av tilbudet har kravposten
  * ikke et beløp i noe lag etter § 34.1.2.
  * Arbeidsvalg 1.1: en post som ingen innsigelse i laget rammer, har samme verdi som i laget før.
@@ -333,16 +325,10 @@ function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
       ikkeAkseptert(post) || regelen(post)
         ? null
         : beregnGodkjentBeloep(post.vurdering, krevd, beloep(post.godkjent_beloep));
-    // OV-U106: uten fast sum er begrensningen uten beløp. VS-U120: også når svaret leses med
-    // påberopelsen fra et svar før.
+    // OV-U106: uten fast sum er begrensningen uten beløp.
     const begrenset =
-      erProduktivitet(post) && p.produktivitet
-        ? {
-            begrenset:
-              fastSum(post) && post.varslet_i_tide === false
-                ? (beloep(post.begrenset_beloep) ?? NULL_OERE)
-                : null,
-          }
+      erKravpost(post) && begrensningPaaberopt(post)
+        ? { begrenset: fastSum(post) ? (beloep(post.begrenset_beloep) ?? NULL_OERE) : null }
         : {};
     const lag: Postlag[] = Array.from({ length: antall }, (_, i) => ({
       lag: i + 1,
@@ -446,15 +432,17 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
     }
   };
   // Valg 2 i #1047: 0 ≤ beløpet etter begrensningen ≤ det byggherren godkjenner for posten.
-  const kontrollerBegrensningen = (navn: string, p: Produktivitetssvar) => {
+  const kontrollerBegrensningen = (navn: string, p: Kravpostsvar) => {
     const felt = `${navn}.begrenset_beloep`;
     const begrenset = p.begrenset_beloep;
-    if (ubesvart(p, 'varslet_i_tide')) feil[`${navn}.varslet_i_tide`] = 'mangler (punkt 34.1.3)';
-    if (p.varslet_i_tide !== false) {
+    const varselet = `${navn}.saerskilt_varslet_i_tide`;
+    if (ubesvart(p, 'saerskilt_varslet_i_tide')) feil[varselet] = 'mangler (punkt 34.1.3)';
+    if (!p.saerskilt && !mangler(p.saerskilt_varslet_i_tide))
+      feil[varselet] =
+        'gjelder bare en kravpost totalentreprenøren har krevd særskilt (punkt 34.1.3 annet ledd)';
+    if (!begrensningPaaberopt(p)) {
       if (begrenset !== null && begrenset !== undefined)
-        feil[felt] = begrensningPaaberopt(p)
-          ? 'svaret sier ikke noe om varselet etter punkt 34.1.3, så begrensningen står uten beløp'
-          : 'gjelder bare en påberopt begrensning (punkt 34.1.3)';
+        feil[felt] = 'gjelder bare en påberopt begrensning (punkt 34.1.3)';
       return;
     }
     // OV-U106: uten fast sum er begrensningen uten beløp.
@@ -480,10 +468,10 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
   for (const p of svar.poster) {
     const navn = postnoekkel(p);
     kontrollerBeloepet(navn, p);
-    if (medOppgjoersform(p) && ubesvart(p, 'aksepterer'))
-      feil[`${navn}.aksepterer`] = 'mangler (punkt 34.2.2)';
-    if ('gjelder' in p) continue;
-    if (p.saerskilt === 'produktivitet') kontrollerBegrensningen(navn, p);
+    if (erKravpost(p)) {
+      if (ubesvart(p, 'aksepterer')) feil[`${navn}.aksepterer`] = 'mangler (punkt 34.2.2)';
+      kontrollerBegrensningen(navn, p);
+    }
     // OV-U89 punkt 9: påberopelsen etter § 34.1.3 gjelder bare kravet etter annet ledd.
     else if (p.varslet_i_tide !== null && p.varslet_i_tide !== undefined)
       feil[`${navn}.varslet_i_tide`] =
@@ -509,9 +497,9 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
     const r = regelen(post);
     return ikkeAkseptert(post) || (r !== undefined && (r.varselForSent || r.justering === false));
   });
-  // Med påberopelsen etter § 34.1.3 er 0 kr for den særskilte posten i det første laget et avslag.
-  const skalBliNull = (begrenset: boolean) =>
-    svar.poster.some((post) => post.blir_null && !(begrenset && erProduktivitet(post)));
+  // Med påberopelsen etter § 34.1.3 er 0 kr for posten i det første laget et avslag.
+  const skalBliNull = (iFoersteLag: boolean) =>
+    svar.poster.some((post) => post.blir_null && !(iFoersteLag && begrensningPaaberopt(post)));
   const visSubsidiaert = lagene(p, svar).antall > 1;
   const uten = sum(siste.map((b) => b ?? NULL_OERE));
   return {
@@ -519,7 +507,7 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
       krevd,
       totalGodkjent,
       metodeendring,
-      foerste.includes(null) || skalBliNull(p.produktivitet)
+      foerste.includes(null) || skalBliNull(true)
     ),
     total_godkjent_beloep: totalGodkjent,
     total_krevd_beloep: krevd,

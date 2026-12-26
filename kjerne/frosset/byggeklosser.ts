@@ -103,15 +103,6 @@ export interface Svarvurdering {
   hovedkrav_varslet_i_tide?: unknown;
   /** Svaret på hver kravpost, som en liste med `Kravpostvurdering` (KA-U57 (c) og (d), KA-U59). */
   kravposter?: unknown;
-  produktivitet_vurdering?: unknown;
-  produktivitet_godkjent_beloep?: unknown;
-  produktivitet_blir_null?: unknown;
-  produktivitet_varslet_i_tide?: unknown;
-  produktivitet_begrenset_beloep?: unknown;
-  /** OV-U106: standpunktet til oppgjørsformen for den særskilte posten, som for en kravpost. */
-  produktivitet_aksepterer?: unknown;
-  produktivitet_oensket_oppgjoersform?: unknown;
-  produktivitet_krever_tilbud?: unknown;
   rigg_vurdering?: unknown;
   rigg_varslet_i_tide?: unknown;
   hold_tilbake?: unknown;

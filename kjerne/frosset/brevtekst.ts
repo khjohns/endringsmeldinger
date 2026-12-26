@@ -54,6 +54,7 @@ import {
   svaretPaaForholdet,
   utelates,
   varseletIEtAnnetBrev,
+  varselnoekkelen,
   type Kravsporsbrevtekst,
   type Saken,
   type Sporsbrevtekst,
@@ -468,7 +469,7 @@ function brevetViserTil(
     ...nytt.svar.flatMap((s) =>
       s.standpunkter
         .filter((p) => staarIBrevet(p, s, t))
-        .flatMap(detRettidighetenGjelder)
+        .flatMap((p) => detRettidighetenGjelder(p, saken))
         // BL-14: varselet har egen linje når det står i et annet brev enn kravet.
         .map((h) => ({
           ...h,
@@ -482,7 +483,9 @@ function brevetViserTil(
         ? varseleneISvaret(s, saken).map((v) => ({ id: v.krav, varsel: v.hjemmel }))
         : s.standpunkter.flatMap((p) => {
             const varselet = varseletIEtAnnetBrev(p, s, t);
-            return varselet && p.art === 'rettidighet' ? [{ id: varselet, varsel: p.hjemmel }] : [];
+            return varselet && p.art === 'rettidighet' && p.hjemmel !== '34.1.3'
+              ? [{ id: varselet, varsel: p.hjemmel }]
+              : [];
           })
     ),
     ...nytt.utsagn.flatMap((x) =>
@@ -592,9 +595,18 @@ function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'ny
  * (VS-U86 punkt 10). Forespørselen, som brevteksten nevner for § 33.6.2, er byggherrens eget brev og holdes ute av
  * filteret på avsender i `lagDeresRef`.
  */
-const detRettidighetenGjelder = (p: Standpunkt): Henvisning[] =>
+const detRettidighetenGjelder = (p: Standpunkt, saken: Saken): Henvisning[] =>
   p.art === 'rettidighet'
-    ? [{ id: p.gjelder, varsel: p.hjemmel }]
+    ? [
+        {
+          // Etter § 34.1.3 gjelder standpunktet kravposten, og varselet er i `varseletISvaret` (OV-U152).
+          id:
+            (p.hjemmel === '34.1.3' &&
+              saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.krav) ||
+            p.gjelder,
+          varsel: p.hjemmel,
+        },
+      ]
     : p.art === 'ikke_svar'
       ? [{ id: p.gjelder }]
       : [];

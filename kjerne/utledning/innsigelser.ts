@@ -28,7 +28,7 @@ import {
 import { sendtEtter } from './bortfallet.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import type { Enkeltvarselhjemmel, Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
-import { varseletFoerBrevet } from './varslene.ts';
+import { saerskilteVarsler, varseletFoerBrevet, varseletForNyttSvar } from './varslene.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
 interface SvaretFoer {
@@ -44,8 +44,8 @@ const FRISTEN_REGNES_FRA: Record<Innsigelseshjemmel, 'saken' | 'varselet' | 'kra
   // Varselet er det første svaret på forespørselen, så en ny forespørsel har et annet.
   '33.6.2': 'varselet',
   '34.1.2': 'saken',
-  // Bare den særskilte posten etter annet ledd varsles (OV-U24), så utgiftene er de samme.
-  '34.1.3': 'saken',
+  // Et krav kan ha flere særskilte kravposter, med hver sine utgifter (OV-U152).
+  '34.1.3': 'kravposten',
   // Uten grunnen til justeringen (#3413) er den kjent bare for den samme kravposten.
   '34.3.3': 'kravposten',
   '34.4': 'kravposten',
@@ -102,7 +102,7 @@ const sagtITide = (sagt: readonly Uttalelsen[], v: Varselet): Uttalelsen | undef
 
 /** Svaret gjelder varselet for kravpostene, og ikke én av dem. */
 const gjelderHverKravpost = (v: Varselet): boolean =>
-  v.post === null && erKravpostvarselhjemmel(v.hjemmel);
+  v.post === null && (v.hjemmel === '34.1.3' || erKravpostvarselhjemmel(v.hjemmel));
 
 /**
  * Beslutningstabellen i VS-U137 punkt 3–5 (IM-01 til IM-09): det byggherren har sagt om varselet,
@@ -260,6 +260,7 @@ function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Vars
     return varselet(hjemmel, eget === gjelder && eget ? eget : varseletFoerBrevet(p, hjemmel));
   };
   const alene = s.kravpostvarsler.find((v) => v.id === gjelder);
+  const etter3413 = s.varsler['34.1.3']?.id;
   switch (spor) {
     case 'forhold':
       return varselet('32.2', varseletForForholdssvaret(p, krav));
@@ -272,7 +273,9 @@ function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Vars
     case 'vederlag':
       return [
         ...foerste('34.1.2'),
-        ...foerste('34.1.3'),
+        ...(krav && !alene && etter3413 !== gjelder
+          ? saerskilteVarsler(krav, () => varseletForNyttSvar(p, '34.1.3'))
+          : foerste('34.1.3')),
         ...(alene ? varselet(alene.hjemmel, alene.id) : []),
         ...(krav && !alene ? varsleneForKravpostene(p, krav) : []),
       ];

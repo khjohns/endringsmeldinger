@@ -100,7 +100,7 @@ export const endringsteksten = (e: Oppgjoersendring, kilden: Kilden): string =>
 export const staarSomFoer = (staar: readonly StaaendePost[]): string[] =>
   staar.length ? [ENDRINGSORDRENS_ORD.avslagetEndrerIkke(staar.map(omtalenAvPosten))] : [];
 
-/** Svaret på kravpostene og den særskilte posten, med det byggherren godkjenner prinsipalt. */
+/** Svaret på kravpostene, med det byggherren godkjenner prinsipalt. */
 export interface GodkjentIPosten extends BeloepIPosten {
   avslaatt: boolean;
 }

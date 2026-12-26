@@ -179,8 +179,8 @@ export const erVarselhjemmel = (hjemmel: Hjemmel | Varselhjemmel): hjemmel is Va
 
 /**
  * Byggherrens standpunkter i ett svar. Standpunktene gjelder kravet svaret
- * gjelder, unntatt rettidigheten, som `gjelder` et varsel eller kravversjonen
- * varselet er utledet av (MM-U1). Resultatet i `beloep` og `dager`, og dagene i fristen, leses
+ * gjelder, unntatt rettidigheten, som `gjelder` et varsel, kravversjonen
+ * varselet er utledet av (MM-U1), eller kravposten varselet er for. Resultatet i `beloep` og `dager`, og dagene i fristen, leses
  * fra serverens utregning i svaret. I vederlaget bærer standpunktet `beloep` beløpet for posten og
  * rettidigheten etter § 34.1.3 beløpet etter begrensningen; leseren kontrollerer beløpet for
  * posten mot det siste laget i raden i utregningen, og summen mot totalene (OV-U31, KA-U57 (e)).
@@ -209,8 +209,7 @@ export type Standpunkt =
   | { id: string; art: 'forhold'; resultat: Forholdsresultat }
   /**
    * OV-U26: `godkjent` er beløpet byggherren godkjenner for posten uten begrensningen etter
-   * § 34.1.3. Standpunktet har enten `gjelder`, kravpostens `id`, eller `saerskilt`
-   * (KA-U57 (c); spørsmålsfila 09.11 for #1663, det tekniske avsnittet punkt 4). `resultat` er
+   * § 34.1.3, for kravposten `gjelder` (KA-U57 (c)). `resultat` er
    * svarets, som utregningen gir det. Uten `godkjent` når tilbudet for kravposten ikke er
    * akseptert (KA-U72).
    */
@@ -221,11 +220,10 @@ export type Standpunkt =
       godkjent?: number;
       /** Byggherren mener at posten skal bli 0 kr, og avslår ikke kravet (EO-U73 ledd 2). */
       blirNull?: true;
-      gjelder?: string;
-      saerskilt?: 'produktivitet';
+      gjelder: string;
     }
   /**
-   * Standpunktet til TEs oppgjørsform for kravposten `gjelder` eller den særskilte posten (KA-U57 (d), KA-U54, OV-U106). `hjemmel` er
+   * Standpunktet til TEs oppgjørsform for kravposten `gjelder` (KA-U57 (d), KA-U54, OV-U106). `hjemmel` er
    * TEs oppgjørsform: § 34.2.2 for tilbudet, § 34.3 eller § 34.4 for en beregningsregel.
    * `aksepterer` er om byggherren aksepterer tilbudet eller godtar beregningsregelen. Uten aksept
    * oppgir byggherren oppgjørsformen byggherren mener (`oensket`); appen avgjør ikke om § 34.3
@@ -236,9 +234,7 @@ export type Standpunkt =
   | {
       id: string;
       art: 'oppgjoersform';
-      /** Kravposten, eller `saerskilt` for den særskilte vederlagsjusteringen (OV-U106). */
-      gjelder?: string;
-      saerskilt?: 'produktivitet';
+      gjelder: string;
       hjemmel: '34.2.2' | '34.3' | '34.4';
       aksepterer: boolean;
       oensket?: 'enhetspriser' | 'regningsarbeid';
@@ -380,8 +376,7 @@ export type Utsagn =
   | Endringsordrepost
   /**
    * EO-U49 punkt 69 og 70: byggherren avslår kravet eller kravposten `gjelder` i en sak
-   * endringsordren omfatter. Med `saerskilt` er `gjelder` vederlagskravet, og avslaget gjelder
-   * produktivitetsposten i det. Avslaget er byggherrens standpunkt, ikke et tilbud. Bare i brevet
+   * endringsordren omfatter. `saerskilt` sier at kravposten er krevd særskilt. Avslaget er byggherrens standpunkt, ikke et tilbud. Bare i brevet
    * med endringsordren. `erstatter` som for posten.
    */
   | {
@@ -404,8 +399,9 @@ export type Utsagn =
 /** Et krav eller en kravpost byggherren tar stilling til i en sak endringsordren omfatter (EO-U49 punkt 69). */
 export interface Kravet {
   spor: 'vederlag' | 'frist';
-  /** Kravposten i vederlaget, eller kravet i fristen og for produktivitetsposten. */
+  /** Kravposten i vederlaget, eller kravet i fristen. */
   gjelder: string;
+  /** Kravposten er krevd særskilt (§ 34.1.3 annet ledd). */
   saerskilt?: 'produktivitet';
   /** Kravpostens betegnelse i vederlaget. */
   betegnelse?: string;
@@ -433,7 +429,7 @@ export type Endringsordrepost =
       art: 'post';
       spor: 'vederlag';
       /**
-       * Kravpostene, eller med `saerskilt` vederlagskravene der posten gjelder produktivitetsposten
+       * Kravpostene, som alle er krevd særskilt når posten har `saerskilt`
        * (punkt 23: vederlaget samles per post av de tre).
        */
       gjelder: string[];
@@ -521,6 +517,10 @@ export interface Kravpost {
   betegnelse: string;
   beskrivelse: string;
   oppgjoersform: Oppgjoersform;
+  /** Kravet etter § 34.1.3 annet ledd (OV-U152). */
+  saerskilt?: 'produktivitet';
+  /** Når totalentreprenøren ble klar over at de særskilte utgiftene ville påløpe (VS-U86 punkt 12). */
+  klar_over_utgiftene?: string;
   pns?: string;
   /** Det bestridte utsagnet kravposten gjelder, i en KOE som bestrider (EO-U75). */
   bestrider?: string;
@@ -622,12 +622,10 @@ export interface Utregningslag {
 }
 
 /**
- * Raden for én post i utregningen, med ett element per lag (OV-U31, KA-U57 (e)). Posten er
- * kravposten `gjelder` eller den særskilte `saerskilt`.
+ * Raden for kravposten `gjelder` i utregningen, med ett element per lag (OV-U31, KA-U57 (e)).
  */
 export interface Utregningsrad {
-  gjelder?: string;
-  saerskilt?: 'produktivitet';
+  gjelder: string;
   lag: Utregningslag[];
 }
 

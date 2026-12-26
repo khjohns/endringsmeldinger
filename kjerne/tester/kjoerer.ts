@@ -323,14 +323,17 @@ export class Kjoering {
         sakskode: bane.sakskode ?? SAKSKODEN,
       });
     }
+    // Et utsagn om særskilt vederlagsjustering viser i forløpene til kravet med den særskilte kravposten.
+    const postId = (x: Record<string, unknown>, g: string) =>
+      this.navn.id(x.saerskilt ? `${g}#saerskilt` : g);
     const medId = (liste: unknown) =>
       ((liste ?? []) as Record<string, unknown>[])
         .map((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== 'navn')))
         .map((x) => ({
           ...x,
           gjelder: Array.isArray(x.gjelder)
-            ? x.gjelder.map((g: string) => this.navn.id(g))
-            : this.navn.id(x.gjelder as string),
+            ? x.gjelder.map((g: string) => postId(x, g))
+            : postId(x, x.gjelder as string),
           ...(Array.isArray(x.erstatter)
             ? { erstatter: x.erstatter.map((g: string) => this.navn.id(g)) }
             : {}),
@@ -681,10 +684,15 @@ export class Kjoering {
     } else if (h.handling === 'krav') {
       this.navn.sett(h.navn, data.krav![0].id);
       // #3175: kravpostene heter `<etikett>#<betegnelse>`, så en post i en endringsordre kan gjelde dem.
-      const kravposter = (data.krav![0] as { kravposter?: { id: string; betegnelse: string }[] })
-        .kravposter;
+      // Den særskilte heter også `<etikett>#saerskilt`.
+      const { kravposter = [] } = data.krav![0] as {
+        kravposter?: { id: string; betegnelse: string; saerskilt?: string }[];
+      };
       if (typeof h.navn === 'string')
-        for (const p of kravposter ?? []) this.navn.sett(`${h.navn}#${p.betegnelse}`, p.id);
+        for (const p of kravposter) {
+          if (p.saerskilt) this.navn.sett(`${h.navn}#saerskilt`, p.id);
+          this.navn.sett(`${h.navn}#${p.betegnelse}`, p.id);
+        }
     } else {
       this.navn.sett(h.navn, rad.event_id);
     }

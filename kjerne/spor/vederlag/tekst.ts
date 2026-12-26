@@ -29,6 +29,7 @@ import {
   gjelderAnnetVarsel,
   utelates,
   varseletIEtAnnetBrev,
+  varselnoekkelen,
   varseletErVedlagt,
   type Tema,
   type Kravsporsbrevtekst,
@@ -56,21 +57,16 @@ import {
 import { bestridtAvKravet, gruppen, posteneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
-import { begrensningen } from './frysing.ts';
+import { begrensningene } from './frysing.ts';
 import {
-  harProduktivitetspost,
+  harSaerskiltKravpost,
   innsigelsenIVederlaget,
   innholdIVederlaget,
   krevdIKravposten,
   krevdIVederlaget,
-  krevdProduktivitet,
   beloepeneILagene,
   vederlagskravetErAvslaatt,
-  postenIStandpunktet,
-  produktivitetspostI,
-  type Produktivitetspost,
   kunnskapsdatoIKravet,
-  krevdRigg,
   fasteBeloepIKravet,
   postenSomStandpunktetGjelder,
   varselhjemmel,
@@ -115,10 +111,6 @@ function kravetsBeloep(krav: Krav): string {
     const krevd = krevdIKravposten(krav, p);
     return krevd === null ? [] : [kravordlyd.postbeloep(eksMva(tilTall(krevd)), p.betegnelse)];
   });
-  const post = krevdProduktivitet(krav);
-  if (post !== null) deler.push(kravordlyd.saerskiltBeloep(eksMva(tilTall(post))));
-  const rigg = krevdRigg(krav);
-  if (rigg !== null) deler.push(kravordlyd.riggbeloep(eksMva(tilTall(rigg))));
   return kravordlyd.kravetsBeloep(deler);
 }
 
@@ -136,29 +128,24 @@ export function svarpunkteneIVederlaget(
       punkt: p.betegnelse,
       overskrift: svarordlyd.kravpostoverskrift(kravpostnavnet(p), hjemmel),
     })),
-    { punkt: 'produktivitet', overskrift: svarordlyd.saerskiltOverskrift },
   ];
 }
 
 /** Punktet standpunktet står i (LV-U78, LV-U34, OV-U32): punktet for posten det gjelder. */
 export function svarpunktet(p: Standpunkt, krav: Krav): string | undefined {
   const post = postenISvaret(p);
-  if (post === undefined) return undefined;
-  return post === null ? 'produktivitet' : kravpostenI(krav, post).betegnelse;
+  return post === undefined ? undefined : kravpostenI(krav, post).betegnelse;
 }
 
-/** Kravposten standpunktet gjelder, den særskilte justeringen (`null`) eller hele kravet. */
+/** Kravposten standpunktet gjelder, eller `undefined` når det gjelder hele kravet. */
 export function postenISvaret(p: Standpunkt): PostenISvaret {
   switch (p.art) {
     case 'beloep':
-      return p.saerskilt ? null : p.gjelder;
     case 'oppgjoersform':
-      return p.saerskilt ? null : p.gjelder;
     case 'justering':
       return p.gjelder;
     case 'rettidighet':
-      if (p.hjemmel === '34.1.3') return null;
-      return erKravpostvarselhjemmel(p.hjemmel) ? p.gjelder : undefined;
+      return p.hjemmel === '34.1.3' || erKravpostvarselhjemmel(p.hjemmel) ? p.gjelder : undefined;
     default:
       return undefined;
   }
@@ -166,11 +153,10 @@ export function postenISvaret(p: Standpunkt): PostenISvaret {
 
 /** En post i kravet, med navnet tabellen over beløpene gir raden for den. */
 export interface PostenIOversikten {
-  /** Punktet for posten i svaret (`punktet`): betegnelsen, eller `'produktivitet'`. */
+  /** Punktet for posten i svaret (`punktet`): betegnelsen. */
   post: string;
-  /** `null` for den særskilte justeringen etter § 34.1.3 annet ledd. */
-  kravpost: Kravpost | null;
-  /** Kravposten med betegnelse og beskrivelse (KA-U53), eller den særskilte justeringen. */
+  kravpost: Kravpost;
+  /** Kravposten med betegnelse og beskrivelse (KA-U53). */
   navn: string;
   oppgjoersform: Oppgjoersform;
   krevd: Oere | null;
@@ -178,41 +164,21 @@ export interface PostenIOversikten {
 
 /**
  * Navnene på postene i `uten_fast_beloep` i utfallet: betegnelsen på kravposten i en av
- * kravversjonene, eller navnet på den særskilte posten (OV-U106).
+ * kravversjonene.
  */
 export const posteneUtenFastBeloep = (uten: readonly string[], krav: readonly Krav[]): string[] =>
-  uten.map((id) =>
-    id === 'produktivitet'
-      ? kravordlyd.saerskiltOverskrift
-      : (krav.flatMap((k) => kravposterI(k)).find((p) => p.id === id)?.betegnelse ?? id)
-  );
+  uten.map((id) => krav.flatMap((k) => kravposterI(k)).find((p) => p.id === id)?.betegnelse ?? id);
 
-/** Postene i kravet, i rekkefølgen i tabellen over beløpene, med den særskilte sist (OV-U73). */
-export function posteneIOversikten(krav: Krav): PostenIOversikten[] {
-  const produktivitet = krevdProduktivitet(krav);
-  const saerskilt = produktivitetspostI(krav);
-  return [
-    ...kravposterI(krav).map((p) => ({
-      post: p.betegnelse,
-      kravpost: p,
-      // Cellen er én linje (`AVSNITTSOPPBYGNING`), også når beskrivelsen har linjeskift.
-      navn: kravpostnavnet(p).replace(/\s+/g, ' '),
-      oppgjoersform: p.oppgjoersform,
-      krevd: krevdIKravposten(krav, p),
-    })),
-    ...(saerskilt
-      ? [
-          {
-            post: 'produktivitet',
-            kravpost: null,
-            navn: kravordlyd.saerskiltOverskrift,
-            oppgjoersform: saerskilt.oppgjoersform,
-            krevd: produktivitet,
-          },
-        ]
-      : []),
-  ];
-}
+/** Postene i kravet, i rekkefølgen i tabellen over beløpene (OV-U73). */
+export const posteneIOversikten = (krav: Krav): PostenIOversikten[] =>
+  kravposterI(krav).map((p) => ({
+    post: p.betegnelse,
+    kravpost: p,
+    // Cellen er én linje (`AVSNITTSOPPBYGNING`), også når beskrivelsen har linjeskift.
+    navn: kravpostnavnet(p).replace(/\s+/g, ' '),
+    oppgjoersform: p.oppgjoersform,
+    krevd: krevdIKravposten(krav, p),
+  }));
 
 /**
  * Ordet for en oppgjørsform etter en beregningsregel i cellen for en post uten fast beløp (V10 i
@@ -231,7 +197,7 @@ function ordetForOppgjoersformen(p: PostenIOversikten, form: Oppgjoersform): str
 function standpunktetTilFormen(p: PostenIOversikten, standpunkter: readonly Standpunkt[]) {
   const form = standpunkter.find(
     (s): s is Extract<Standpunkt, { art: 'oppgjoersform' }> =>
-      s.art === 'oppgjoersform' && postenIStandpunktet(s) === postenId(p)
+      s.art === 'oppgjoersform' && s.gjelder === postenId(p)
   );
   if (!form)
     throw new KanIkkeUttrykkes(`svaret har ikke standpunkt til oppgjørsformen for ${p.navn}`);
@@ -254,11 +220,9 @@ function annetVarsel(
   p: Extract<Standpunkt, { art: 'rettidighet' }>,
   j: Journalen
 ): Extract<Utsagn, { art: 'varsel' }> | null {
+  if (p.hjemmel !== '34.1.2') return null;
   const e = j.element(p.gjelder);
-  return p.hjemmel === '34.1.2' &&
-    e.art === 'utsagn' &&
-    e.utsagn.art === 'varsel' &&
-    varslerOgsaaEtter3412(e.utsagn.hjemmel)
+  return e.art === 'utsagn' && e.utsagn.art === 'varsel' && varslerOgsaaEtter3412(e.utsagn.hjemmel)
     ? e.utsagn
     : null;
 }
@@ -295,42 +259,37 @@ function leddIVederlaget(
     return ledd;
   }
   const sine: Linjeledd[] = [];
-  const begrenset = begrensningen(svar, v);
-  // OV-U26: hver post for seg når kravet har posten etter § 34.1.3 annet ledd, med
-  // begrensningen som eget ledd foran posten.
+  const begrensede = begrensningene(svar, v);
+  // OV-U26: hver post for seg, med begrensningen etter § 34.1.3 som eget ledd foran posten.
   const poster = svar.standpunkter.filter(
     (s): s is Extract<Standpunkt, { art: 'beloep' }> => s.art === 'beloep'
   );
-  const delt = poster.some((b) => b.saerskilt);
   const kravposter = kravet ? kravposterI(kravet) : [];
   const betegnelse = (gjelder: string | undefined) =>
     kravposter.length > 1 ? kravposter.find((k) => k.id === gjelder)?.betegnelse : undefined;
   poster.forEach((b) => {
     const foer = sine.length;
     const post = betegnelse(b.gjelder);
-    const hva = b.saerskilt
-      ? linjeordlyd.saerskilt
-      : post || (delt ? linjeordlyd.justeringenEllers : undefined);
-    if (b.saerskilt && begrenset)
+    const begrenset = begrensede.get(b.gjelder);
+    if (begrenset)
       sine.push({
         tekst:
           begrenset.begrenset === undefined
-            ? linjeordlyd.forSent('34.1.3')
-            : linjeordlyd.begrenset(kroner(begrenset.begrenset)),
+            ? linjeordlyd.forSent('34.1.3', post)
+            : linjeordlyd.begrenset(kroner(begrenset.begrenset), post),
         virkning: virkning(begrenset.id),
       });
     // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder posten og står i
     // sitt lag, med TEs oppgjørsform som hjemmel (OV-U106). KA-U68: justeringen som er bestridt, likeså.
     const form = svar.standpunkter.find(
-      (s) => s.art === 'oppgjoersform' && postenIStandpunktet(s) === postenIStandpunktet(b)
+      (s) => s.art === 'oppgjoersform' && s.gjelder === b.gjelder
     );
-    const formenGjelder = b.saerskilt ? linjeordlyd.saerskilt : post;
     if (form?.art === 'oppgjoersform' && !form.aksepterer)
       sine.push({
         tekst:
           form.hjemmel === '34.2.2'
-            ? linjeordlyd.tilbudetIkkeAkseptert(formenGjelder)
-            : linjeordlyd.beregningsregelenIkkeGodtatt(form.hjemmel, formenGjelder),
+            ? linjeordlyd.tilbudetIkkeAkseptert(post)
+            : linjeordlyd.beregningsregelenIkkeGodtatt(form.hjemmel, post),
         virkning: virkning(form.id),
       });
     const varselet = svar.standpunkter.find(
@@ -350,7 +309,7 @@ function leddIVederlaget(
     const justeringen = svar.standpunkter.find(
       (s) => s.art === 'justering' && s.gjelder === b.gjelder
     );
-    if (!b.saerskilt && forSentFoer(b.gjelder))
+    if (forSentFoer(b.gjelder))
       sine.push({
         tekst: linjeordlyd.forSentFoer('34.3.3', post),
         virkning: foranJusteringen(
@@ -369,7 +328,7 @@ function leddIVederlaget(
       if (sine.length > foer) return;
       if (form?.art === 'oppgjoersform')
         sine.push({
-          tekst: linjeordlyd.beregningsregelenGodtatt(form.hjemmel, formenGjelder),
+          tekst: linjeordlyd.beregningsregelenGodtatt(form.hjemmel, post),
           virkning: virkning(b.id),
         });
       if (justeringen?.art === 'justering')
@@ -388,8 +347,8 @@ function leddIVederlaget(
     }
     const tekst =
       beloep(b.godkjent) === 0n
-        ? linjeordlyd.avslaatt(hva)
-        : linjeordlyd.godkjent(kroner(b.godkjent), hva);
+        ? linjeordlyd.avslaatt(post)
+        : linjeordlyd.godkjent(kroner(b.godkjent), post);
     sine.push({ tekst, virkning: virkning(b.id) });
   });
   return sine;
@@ -450,7 +409,7 @@ const foranJusteringen = (v: Virkning, medJusteringen: boolean): Virkning =>
 export const LINJEN_I_VEDERLAGET = {
   grunner: () => ({}),
   // Begrensningen etter § 34.1.3 er ingen preklusjon, men et eget ledd (VS-U5).
-  egetLedd: (svar, v) => begrensningen(svar, v)?.id,
+  egneLedd: (svar, v) => [...begrensningene(svar, v).values()].map((s) => s.id),
   ledd: leddIVederlaget,
 } satisfies Sporslinje;
 
@@ -460,7 +419,6 @@ export const LINJEN_I_VEDERLAGET = {
 const VEDERLAGSPUNKTET = 'vederlagsjustering';
 /** Delen med de enkelte kravpostene når svaret har en innsigelse mot hele kravet (BL-18). */
 const KRAVPOSTENE = 'kravpostene';
-const RIGG_OG_DRIFT = 'rigg_og_drift';
 /** Delen som sier hvilket varsel svaret gjelder. */
 const SVARET_GJELDER = 'svaret_gjelder';
 
@@ -478,13 +436,13 @@ const medStandpunktet = ([standpunktet, resten]: readonly [string, string]) => [
   ...ledd(resten),
 ];
 
-/** Navnet på posten i en setning: «P2», eller den særskilte vederlagsjusteringen. */
-const postnavnet = (p: PostenIOversikten) => p.kravpost?.betegnelse ?? kravordlyd.saerskiltPost;
+/** Navnet på posten i en setning: «P2». */
+const postnavnet = (p: PostenIOversikten) => p.kravpost.betegnelse;
 /** ID-en standpunktene i svaret har for posten. */
-const postenId = (p: PostenIOversikten) => p.kravpost?.id ?? p.post;
+const postenId = (p: PostenIOversikten) => p.kravpost.id;
 
 const formen = (p: PostenIOversikten) =>
-  BLANKETT.formen[p.kravpost?.justert ? 'justert' : p.oppgjoersform];
+  BLANKETT.formen[p.kravpost.justert ? 'justert' : p.oppgjoersform];
 
 /** Cellen «Krevd»: beløpet, eller hvordan posten gjøres opp uten fast beløp (LV-U108). */
 function krevdcellen(p: PostenIOversikten): Blankettcelle {
@@ -496,17 +454,17 @@ function krevdcellen(p: PostenIOversikten): Blankettcelle {
 
 /** Cellen er én linje, også når beskrivelsen har linjeskift. */
 const postbeskrivelsen = (p: PostenIOversikten) =>
-  p.kravpost ? kravpostbeskrivelsen(p.kravpost).replace(/\s+/g, ' ') : BLANKETT.saerskiltNavn;
+  kravpostbeskrivelsen(p.kravpost).replace(/\s+/g, ' ');
 
 function navnecellen(p: PostenIOversikten): Blankettcelle {
-  const tillegg = p.kravpost
-    ? p.kravpost.pns && BLANKETT.pns(p.kravpost.pns.replace(/\s+/g, ' '))
-    : BLANKETT.saerskiltTillegg;
+  const tillegg = [
+    ...(p.kravpost.saerskilt ? [BLANKETT.saerskiltTillegg] : []),
+    ...(p.kravpost.pns ? [BLANKETT.pns(p.kravpost.pns.replace(/\s+/g, ' '))] : []),
+  ].join('. ');
   return { ...celle(postbeskrivelsen(p)), ...(tillegg ? { tillegg } : {}) };
 }
 
-/** Den særskilte justeringen har ingen betegnelse (KA-U53), og nummeret er tomt. */
-const nummercellen = (p: PostenIOversikten) => celle(p.kravpost?.betegnelse ?? '');
+const nummercellen = (p: PostenIOversikten) => celle(p.kravpost.betegnelse);
 
 /** En rad uten ruter har ikke feltet (`Blankettrad`). */
 const medRuter = (ruter: Blankettradrute[]) => (ruter.length ? { ruter } : {});
@@ -519,7 +477,7 @@ const beloepeneI = (poster: readonly { krevd: Oere | null }[]) =>
 const kravetsOppgjoer = (poster: readonly PostenIOversikten[]): string[] =>
   (['enhetspriser', 'justert', 'regningsarbeid'] as const).flatMap((form) => {
     const navnene = poster
-      .filter((p) => (p.kravpost?.justert ? 'justert' : p.oppgjoersform) === form)
+      .filter((p) => (p.kravpost.justert ? 'justert' : p.oppgjoersform) === form)
       .map(postnavnet);
     return navnene.length ? [BLANKETT.oppgjoeretFor(BLANKETT.iTillegg[form], liste(navnene))] : [];
   });
@@ -567,7 +525,7 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
   const varsler: { punkt: string; tekst: Setning; naa: boolean }[] = [];
   const gjelder = {
     '34.1.2': hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler),
-    '34.1.3': !!produktivitetspostI(k),
+    '34.1.3': harSaerskiltKravpost(k),
   };
   for (const hjemmel of ['34.1.2', '34.1.3'] as const) {
     if (!gjelder[hjemmel]) continue;
@@ -615,9 +573,7 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
  */
 function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   const poster = posteneIOversikten(k);
-  const rigg = krevdRigg(k);
-  if (!poster.length && rigg === null)
-    throw new KanIkkeUttrykkes('vederlagskravet har ingen poster');
+  if (!poster.length) throw new KanIkkeUttrykkes('vederlagskravet har ingen poster');
   const varslene = varsleneIKravet(k, b);
   const egenDel = varslene.length > 1;
   const varseldelene = varslene.map(
@@ -641,7 +597,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
             ]),
           ]
         : []),
-      ...kravtabellen(k, poster, rigg, b),
+      ...kravtabellen(k, poster, b),
       ...posteneBlir(krevdIVederlaget(k), b.t.j.bestridt).map((x) =>
         felt(ledd(endringsteksten(x, 'krav')))
       ),
@@ -672,26 +628,25 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
 function kravtabellen(
   k: Krav,
   poster: readonly PostenIOversikten[],
-  rigg: Oere | null,
   b: Blankettbygger
 ): Blankettrute[] {
-  const beloepene = [...beloepeneI(poster), ...(rigg === null ? [] : [rigg])];
+  const beloepene = beloepeneI(poster);
   const formcellen = ([form, tillegg]: readonly [string, string | undefined]): Blankettcelle => ({
     ...celle(form),
     ...(tillegg ? { tillegg } : {}),
   });
   const { nummer, post, oppgjoer, krevd } = BLANKETT.kolonner;
   const medSum = beloepene.length > 1;
-  const kravposter = poster.filter((p) => p.kravpost);
-  const iTillegg = medSum ? kravetsOppgjoer(kravposter) : [];
+  const vanlige = poster.filter((p) => !p.kravpost.saerskilt);
+  const iTillegg = medSum ? kravetsOppgjoer(poster) : [];
   const etterRegel = poster.filter((p) => p.oppgjoersform !== 'tilbud').map(postnavnet);
   const setningene = [
     ...(iTillegg.length ? [BLANKETT.kreverITillegg(liste(iTillegg))] : []),
-    ...(kravposter.length && kravposter.length < poster.length
+    ...(vanlige.length && vanlige.length < poster.length
       ? [
           BLANKETT.saerskiltITillegg(
-            liste(kravposter.map(postnavnet)),
-            medSum && poster.some((p) => !p.kravpost && p.krevd !== null)
+            liste(vanlige.map(postnavnet)),
+            medSum && poster.some((p) => p.kravpost.saerskilt && p.krevd !== null)
           ),
         ]
       : []),
@@ -708,24 +663,10 @@ function kravtabellen(
           celler: [nummercellen(p), navnecellen(p), formcellen(formen(p)), krevdcellen(p)],
           ...medRuter([
             ...postenKravetGjelder(p.kravpost, b.t.j.bestridt),
-            ...overslaget(p.kravpost ?? produktivitetspostI(k)),
+            ...overslaget(p.kravpost),
             ...b.begrunnelse(k.id, p.post),
           ]),
         })),
-        ...(rigg === null
-          ? []
-          : [
-              {
-                noekkel: RIGG_OG_DRIFT,
-                celler: [
-                  celle(),
-                  celle(BLANKETT.rigg),
-                  formcellen(BLANKETT.formen.rigg),
-                  celle(kronerledd(rigg)),
-                ],
-                ...medRuter(b.begrunnelse(k.id, RIGG_OG_DRIFT)),
-              },
-            ]),
       ],
       ...(medSum
         ? {
@@ -738,31 +679,29 @@ function kravtabellen(
 }
 
 /** EO-U75: posten i endringsordren kravposten gjelder, når KOE-en bestrider flere. */
-function postenKravetGjelder(
-  p: Kravpost | null,
-  bestridt: readonly BestridtUtsagn[]
-): Blankettradrute[] {
-  const mot = p?.bestrider && bestridtAvKravet(bestridt, { spor: 'vederlag' }, p.bestrider);
-  const staar = somStaar(mot || []);
-  const iGruppen = bestridt.filter((b) => gruppen(b) === 'vederlagsjustering');
+function postenKravetGjelder(p: Kravpost, bestridt: readonly BestridtUtsagn[]): Blankettradrute[] {
+  const kravet = { spor: 'vederlag', saerskilt: p.saerskilt } as const;
+  const mot = p.bestrider ? bestridtAvKravet(bestridt, kravet, p.bestrider) : [];
+  const staar = somStaar(mot);
+  const iGruppen = bestridt.filter((b) => gruppen(b) === gruppen(kravet));
   return staar.length && somStaar(iGruppen).length > 1
     ? [felt(ledd(liste(staar.map(omtalenAvPosten))), BLANKETT.gjelderPosten)]
     : [];
 }
 
 /** Anslaget eller kostnadsoverslaget totalentreprenøren har oppgitt (KA-U66). */
-function overslaget(p: Kravpost | Produktivitetspost | undefined): Blankettradrute[] {
-  if (p?.oppgjoersform === 'enhetspriser' && p.anslag !== undefined)
+function overslaget(p: Kravpost): Blankettradrute[] {
+  if (p.oppgjoersform === 'enhetspriser' && p.anslag !== undefined)
     return [felt([kronerledd(beloep(p.anslag)!)], BLANKETT.anslag)];
-  if (p?.oppgjoersform === 'regningsarbeid' && p.kostnadsoverslag !== undefined)
+  if (p.oppgjoersform === 'regningsarbeid' && p.kostnadsoverslag !== undefined)
     return [felt([kronerledd(beloep(p.kostnadsoverslag)!)], BLANKETT.kostnadsoverslag)];
   return [];
 }
 
 /** Postene den nye kravversjonen trekker, med kravet de sto i (KA-U56, KA-U83). */
 function trekkene(k: Krav, b: Blankettbygger): Blankettdel[] {
-  const { trekker, trekker_saerskilt: saerskilte } = innholdIVederlaget(k);
-  if (!trekker.length && !saerskilte.length) return [];
+  const { trekker } = innholdIVederlaget(k);
+  if (!trekker.length) return [];
   const forrige = tidligere(k, b.t.j).at(-1);
   const trekket = (punkt: string, setningen: Setning): Blankettdel => ({
     gjelder: k.id,
@@ -780,15 +719,7 @@ function trekkene(k: Krav, b: Blankettbygger): Blankettdel[] {
       BLANKETT.trekker(kravpostnavnet(p).replace(/\s+/g, ' '), b.brevetMed(forrige.id))
     );
   });
-  if (!saerskilte.includes('produktivitet')) return kravpostene;
-  if (!forrige || !harProduktivitetspost(forrige))
-    throw new KanIkkeUttrykkes(
-      'trekket gjelder den særskilte vederlagsjusteringen, som ikke står i forrige kravversjon'
-    );
-  return [
-    ...kravpostene,
-    trekket('produktivitet', BLANKETT.trekkerSaerskilt(b.brevetMed(forrige.id))),
-  ];
+  return kravpostene;
 }
 
 /** Varselet i vederlaget som står alene i brevet (eksempel 8 A, VS-U15, BL-18, BL-23). */
@@ -853,12 +784,13 @@ const derfor = (uansett: boolean) => BREVTEKSTENS_ORDLYD.derfor(uansett);
  * varselet når varselet er gitt etter en annen bestemmelse (VS-U98).
  */
 function omVarselet(p: Rettidighet, varselet: string, { krav, b }: Svarsammenhengen): Setning {
-  const { j } = b.t;
+  const { j, saken } = b.t;
   if (!krav) return [varselet];
-  const iKravet = j.dokumentetTil(p.gjelder) === krav.dokument;
+  const varsel = saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.krav ?? p.gjelder;
+  const iKravet = j.dokumentetTil(varsel) === krav.dokument;
   const annet = annetVarsel(p, j);
   return [
-    ...BLANKETT.varseletI(varselet, iKravet ? null : b.brevetMed(p.gjelder)),
+    ...BLANKETT.varseletI(varselet, iKravet ? null : b.brevetMed(varsel)),
     annet && erVederlagsvarselhjemmel(annet.hjemmel)
       ? BLANKETT.ogsaaVarsel(annet.hjemmel, annet.arbeid)
       : '',
@@ -952,13 +884,13 @@ function vederlagsdelene(
   ];
 }
 
-/** Det byggherren godkjenner prinsipalt for hver kravpost og den særskilte posten. */
+/** Det byggherren godkjenner prinsipalt for hver kravpost. */
 const godkjentPrinsipalt = (s: Svar, krav: Krav): GodkjentIPosten[] => {
   const lagene = beloepeneILagene(s.utregning);
   return krevdIVederlaget(krav).map((k) => ({
     ...k,
-    beloep: beloep(lagene.get(postenIStandpunktet(k))?.[0]),
-    avslaatt: vederlagskravetErAvslaatt(s, k),
+    beloep: beloep(lagene.get(k.gjelder)?.[0]),
+    avslaatt: vederlagskravetErAvslaatt(s, k.gjelder),
   }));
 };
 
@@ -969,7 +901,7 @@ const postruten = (p: PostenIOversikten, ruter: Blankettradrute[]): Blankettrute
   rad: {
     noekkel: p.post,
     celler: [
-      ...(p.kravpost ? [nummercellen(p)] : []),
+      nummercellen(p),
       navnecellen(p),
       celle(formen(p)[0]),
       {
@@ -985,11 +917,7 @@ const postruten = (p: PostenIOversikten, ruter: Blankettradrute[]): Blankettrute
 function postsvaret(p: PostenIOversikten, sammenhengen: Svarsammenhengen): Postsvaret {
   const { s } = sammenhengen;
   const id = postenId(p);
-  const standpunkter = s.standpunkter.filter((x) =>
-    x.art === 'rettidighet' && x.hjemmel === '34.1.3'
-      ? p.kravpost === null
-      : postenSomStandpunktetGjelder(x) === id
-  );
+  const standpunkter = s.standpunkter.filter((x) => postenSomStandpunktetGjelder(x) === id);
   const ruter = rutenePaaPosten(standpunkter, p, sammenhengen);
   const godkjent = standpunkter.find((x) => x.art === 'beloep')?.godkjent;
   const saerskilt = standpunkter.find(
@@ -1247,7 +1175,9 @@ function svartabellen(
   b: Blankettbygger
 ): Blankettrute {
   const flere = felles.length > 1;
-  const merke = flere ? '**' : '*';
+  // Hver særskilt kravpost med to tall har sin egen fotnote (OV-U152).
+  const medNote = svarene.filter((x) => x.hvisITide);
+  const merket = (x: Postsvaret) => '*'.repeat(medNote.indexOf(x) + (flere ? 2 : 1));
   const { nummer, post, krevd } = BLANKETT.kolonner;
   const kolonnen: Blankettkolonne = flere
     ? { overskrift: BLANKETT.subsidiaert, merke: '*', vilkaar: 'fotnoten' }
@@ -1256,12 +1186,12 @@ function svartabellen(
       : { overskrift: BLANKETT.godkjent };
   const krevde = beloepeneI(svarene.map((x) => x.p));
   const godkjente = svarene.flatMap((x) => (x.beloep === null ? [] : [x.beloep]));
-  // Bare den særskilte justeringen kan ha to tall, så det andre står alltid i en fotnote.
+  // Bare en særskilt kravpost kan ha to tall, så det andre står alltid i en fotnote.
   const notene = svarene.flatMap((x) =>
     x.hvisITide
       ? [
           {
-            merke,
+            merke: merket(x),
             tekst: [
               ...x.hvisITide,
               ...ledd(
@@ -1283,7 +1213,7 @@ function svartabellen(
         nummercellen(x.p),
         celle(postbeskrivelsen(x.p)),
         krevdcellen(x.p),
-        { tekst: x.svaret, ...(x.hvisITide ? { merke } : {}) },
+        { tekst: x.svaret, ...(x.hvisITide ? { merke: merket(x) } : {}) },
       ],
     })),
     ...(krevde.length > 1

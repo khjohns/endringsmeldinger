@@ -10,7 +10,7 @@ import { sakensKode } from '../format/brevet.ts';
 import { lesJournal } from '../format/leser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { innholdIVederlaget, kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
+import { kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
 import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD, liste } from '../frosset/ordlyd.ts';
 import { endringsteksten, omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
@@ -218,9 +218,7 @@ export function bestridelsen(
     for (const sakId of endringsordreutsagnet.omfatter) {
       const s = andre(sakId);
       if ('regel' in s) return s;
-      const kravene = kraveneISaken(s.u, s.omtalt);
-      if (!Array.isArray(kravene)) return kravene;
-      for (const kravet of kravene)
+      for (const kravet of kraveneISaken(s.u))
         avslaatt.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), {
           k: kravet,
           sak: s.omtalt,
@@ -343,34 +341,36 @@ export function kravetIBestridelsen(
       kravetErLavere(k, u)
     );
   const opphevet = opphevedeGrupper(u);
-  const innhold = innholdIVederlaget({ innhold: k.innhold });
+  const saerskilte = kravposter.filter((p) => p.saerskilt);
+  const vanlige = kravposter.filter((p) => !p.saerskilt);
   const bestrider = (g: 'vederlagsjustering' | 'produktivitet') =>
     b.utsagn.some((x) => gruppen(x) === g);
-  if (innhold.kravposter.length && !bestrider('vederlagsjustering'))
+  if (vanlige.length && !bestrider('vederlagsjustering'))
     return avvis(
       'KRAV_UTENFOR_BESTRIDELSEN',
       'KOE-en bestrider ikke noe utsagn om vederlagsjusteringen, så kravpostene hører ikke til i den. Gjelder de en post i endringsordren, bestrides posten i en ny KOE, eller denne KOE-en trekkes og sendes på nytt med bestridelsen av begge. Gjelder de noe nytt, sendes de i en ny KOE.'
     );
-  if (innhold.saerskilt.produktivitet && !bestrider('produktivitet'))
+  if (saerskilte.length && !bestrider('produktivitet'))
     return avvis(
       'KRAV_UTENFOR_BESTRIDELSEN',
       'KOE-en bestrider ikke noe utsagn om særskilt vederlagsjustering, så kravet om den hører ikke til i den. Gjelder det en post eller et avslag i endringsordren, bestrides utsagnet i en ny KOE, eller denne KOE-en trekkes og sendes på nytt med bestridelsen av begge. Gjelder det noe nytt, sendes det i en ny KOE.'
     );
   const iGruppen = (g: 'vederlagsjustering' | 'produktivitet') => opphevet.has(g) && bestrider(g);
-  if (iGruppen('vederlagsjustering') && innhold.kravposter.length)
+  if (iGruppen('vederlagsjustering') && vanlige.length)
     return avvis(
       'KRAVET_ER_TRUKKET',
       'Totalentreprenøren har trukket kravpostene, og bestridelsen av postene om vederlagsjusteringen er opphevet. Kravpostene kan ikke tas inn igjen i denne KOE-en.'
     );
-  if (iGruppen('produktivitet') && innhold.saerskilt.produktivitet)
+  if (iGruppen('produktivitet') && saerskilte.length)
     return avvis(
       'KRAVET_ER_TRUKKET',
       'Totalentreprenøren har trukket kravet om særskilt vederlagsjustering, og bestridelsen av postene om den er opphevet. Kravet kan ikke tas inn igjen i denne KOE-en.'
     );
   // EO-U75.
   for (const [i, p] of kravposter.entries()) {
-    const id = utsagnetKravpostenBestrider(b.utsagn, p.bestrider);
-    if (!b.utsagn.some((x) => x.id === id && gruppen(x) === 'vederlagsjustering'))
+    const id = utsagnetKravpostenBestrider(b.utsagn, p.bestrider, p.saerskilt);
+    const gruppenTilPosten = gruppen({ spor: 'vederlag', saerskilt: p.saerskilt });
+    if (!b.utsagn.some((x) => x.id === id && gruppen(x) === gruppenTilPosten))
       return avvis(
         'KRAVPOSTEN_UTEN_UTSAGN',
         `Kravpost nr. ${i + 1} sier ikke hvilken av postene KOE-en bestrider, den gjelder. Oppgi posten.`
@@ -437,21 +437,19 @@ export function nulletISvaret(s: Svarutkast, krav: Krav, u: Utledning): Avvisnin
       if (blirNull(v.frister[i])) staarBak.push(postene.filter((p) => gjelderFristen(p, f)));
   }
   if (s.spor === 'vederlag') {
-    if (v.produktivitet_blir_null === true)
+    for (const p of (v.kravposter as { gjelder?: unknown }[] | undefined) ?? []) {
+      if (!blirNull(p)) continue;
+      const post = kravposterI(krav).find((x) => x.id === p.gjelder);
       staarBak.push(
-        somStaar(bestridtAvKravet(bestridt, { spor: 'vederlag', saerskilt: 'produktivitet' }))
-      );
-    for (const p of (v.kravposter as { gjelder?: unknown }[] | undefined) ?? [])
-      if (blirNull(p))
-        staarBak.push(
-          somStaar(
-            bestridtAvKravet(
-              bestridt,
-              { spor: 'vederlag' },
-              kravposterI(krav).find((x) => x.id === p.gjelder)?.bestrider
-            )
+        somStaar(
+          bestridtAvKravet(
+            bestridt,
+            { spor: 'vederlag', saerskilt: post?.saerskilt },
+            post?.bestrider
           )
-        );
+        )
+      );
+    }
   }
   return staarBak.some((staar) => !staar.length || staar.some(erFradrag))
     ? avvis(
