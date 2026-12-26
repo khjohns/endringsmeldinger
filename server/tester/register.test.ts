@@ -71,6 +71,10 @@ const ruterenProeverFeltene = (r: Rute) =>
   r.metode !== 'GET' &&
   !('fil' in r && r.fil) &&
   !('kroppsfelt' in r && r.kroppsfelt && 'behandleren' in r.kroppsfelt);
+/** Et tall `JSON.parse` leser som 100, skrevet i kroppen som det står (#3508). */
+const ENDRET_TALL = {
+  tall: (JSON as unknown as { rawJSON(tekst: string): unknown }).rawJSON('100.000000000000001'),
+};
 const UKJENT_FELT = { aktor_id: '00000000-0000-4000-8000-000000000000' };
 
 const UTEN_SESJON = [
@@ -636,6 +640,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
       }
     }
   );
+
+  // Inngangene for godkjenneren krever en leder og prøves i `godkjenner.test.ts`.
+  it.each(
+    RUTER.filter(
+      (r) => r.metode !== 'GET' && !erAapen(r) && !erGodkjenner(r) && !('fil' in r && r.fil)
+    ).map((r) => [navn(r), r] as const)
+  )('%s: et tall som endres når kroppen leses, gir 400 (OV-U58, #3508)', async (_n, r) => {
+    const ny = await opprettSesjon(o.datalag.kjoeretid.pool, o.te.id);
+    const te = { ...o.te, token: ny.token, csrf: ny.csrfToken };
+    const svar = await kall(server.url, r.eksempel(erUtenSak(r) ? o.prosjekt.id : sak), {
+      bruker: erUtenSak(r) && r.tilgang.prosjektrolle === 'admin' ? admin : te,
+      prosjektId: erUtenProsjekt(r) ? null : o.prosjekt.id,
+      kropp: ENDRET_TALL,
+      metode: r.metode,
+    });
+    expect(svar.status).toBe(400);
+    expect(svar.kropp.error).toBe('UGYLDIG_FORESPOERSEL');
+    expect(svar.kropp.message).toBe('Kroppen har et tall som ikke kan leses nøyaktig.');
+  });
 
   const nySak = RUTER.filter(erOpprettelse).map((r) => [navn(r), r] as const);
 
