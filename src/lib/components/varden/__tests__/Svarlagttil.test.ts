@@ -435,7 +435,7 @@ describe('kravet om forholdet lagt til (D-5, G-8)', () => {
   });
 });
 
-describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392, OV-U143)', () => {
+describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse, når aksepten er lagt til etterpå (#3392, OV-U143)', () => {
   const paaberopelsen = {
     handling: 'krav',
     spor: 'forhold',
@@ -445,14 +445,13 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
   };
   const avslag = [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }];
   const forloep: Forloep = {
-    id: 'svar-foer-ny-paaberopelse',
+    id: 'svar-mellom-aksepten-og-ny-paaberopelse',
     rader: [],
     start: null,
     kontroller: [],
     steg: [
       { ...paaberopelsen, navn: 'K-g1', sendt: '2026-08-20' },
       { handling: 'brev', navn: 'D2', sendt: '2026-08-25', svar: avslag },
-      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
       {
         handling: 'krav',
         spor: 'vederlag',
@@ -468,6 +467,7 @@ describe('svaret sendt mellom aksepten av avslaget og en ny påberopelse (#3392,
         frister: [{ frist_id: 1, dager: 10 }],
       },
       { ...paaberopelsen, navn: 'K-g2', sendt: '2026-09-15' },
+      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
     ],
   };
 

@@ -2033,7 +2033,7 @@ describe('et brev sendt utenfor appen registreres som dokumentasjon (OV-U4, OV-U
     expect(forstaatt(journal)).toBe(!uforstaatt);
     const trekk = prov(journal, { type: 'trekk', spor: 'frist' });
     expect(trekk.godtatt ? null : trekk.avvisning.regel, 'kontrollsak: trekket avvises').toBe(
-      uforstaatt ? 'SAK_IKKE_FORSTAATT' : 'KRAV_TRUKKET'
+      uforstaatt ? 'SAK_IKKE_FORSTAATT' : 'SAK_AVSLUTTET'
     );
     const registrert = prov(journal, registrering());
     expect(registrert.godtatt ? null : registrert.avvisning.regel).toBeNull();

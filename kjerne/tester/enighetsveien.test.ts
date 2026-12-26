@@ -136,28 +136,22 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
   it.each([
     ['avslår forholdet', true],
     ['prinsipalt sier at varselet kom for sent, og subsidiært avslår (HF-U37)', false],
-  ])(
-    'GT-25: aksepten av et svar som %s, avslutter saken uten å sperre den (OV-U144)',
-    (_navn, iTide) => {
-      const s = etterNyVersjon('avslaatt', iTide);
-      s.send('TE', aksepten(s, 'forhold'));
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(u.forholdAvvist).toBe(true);
-      expect(saksbetegnelse(u)).toBe('avslaget_paa_forholdet_godtatt');
-      expect(betegnelse(u, 'forhold'), 'betegnelsen i sporet (MM-U30)').toBe('enige');
-      expect(forholdetIRapporten(u).svar).toEqual({ resultat: 'avslaatt', subsidiaert: !iTide });
-      expect(avsluttetAvTe(u)).toBe(true);
-      expect(venterPaaSvar(u, 'forhold')).toBe(false);
-      expect(handlinger(u, 'BH'), 'OV-U146 punkt 2').toContain('svare:forhold');
-      for (const kommando of [PAABEROPELSE, TREKKET]) expect(s.avvist('TE', kommando)).toBeNull();
-      expect(
-        s.avvist('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(1000) }),
-        'før forholdet er påberopt på nytt (OV-U144 punkt 3)'
-      ).toBe('FORHOLD_AVVIST');
-      expect(s.avvist('TE', innlegget(s))).toBeNull();
-    }
-  );
+  ])('GT-25: aksepten av et svar som %s, avslutter saken (VS-U146 punkt 20)', (_navn, iTide) => {
+    const s = etterNyVersjon('avslaatt', iTide);
+    s.send('TE', aksepten(s, 'forhold'));
+    const u = s.u();
+    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+    expect(u.forholdAvvist).toBe(true);
+    expect(saksbetegnelse(u)).toBe('avslaget_paa_forholdet_godtatt');
+    expect(betegnelse(u, 'forhold'), 'betegnelsen i sporet (MM-U30)').toBe('enige');
+    expect(forholdetIRapporten(u).svar).toEqual({ resultat: 'avslaatt', subsidiaert: !iTide });
+    expect(avsluttetAvTe(u)).toBe(true);
+    expect(venterPaaSvar(u, 'forhold')).toBe(false);
+    expect(handlinger(u, 'BH')).not.toContain('svare:forhold');
+    for (const kommando of [PAABEROPELSE, TREKKET])
+      expect(s.avvist('TE', kommando)).toBe('SAK_AVSLUTTET');
+    expect(s.avvist('TE', innlegget(s))).toBeNull();
+  });
 
   it('GT-25: enigheten om vederlaget får ingen virkning når avslaget er godtatt', () => {
     const s = sakMedKrav();
@@ -272,6 +266,18 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
       expect(enighetenOm(del.forhold, u.svar[avslaget].svar)?.grunnlag.svar).toBe(avslaget);
       expect(avsluttetAvTe(u)).toBe(avslutter);
       expect(venterPaaSvar(u, 'forhold')).toBe(!avslutter);
+    });
+
+    it('DT-10: en påberopelse sendt før aksepten og lagt til etter den, er falt bort (OV-U143, OV-U144 punkt 4)', () => {
+      const { s } = medDager();
+      const ny = s.krav('forhold');
+      s.send('TE', lagtTil(aksepten(s, 'forhold'), '2026-10-03'));
+      s.send('TE', lagtTil(utenFelt(PAABEROPELSE, 'utdypning'), '2026-10-02'));
+      const u = s.u();
+      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+      expect(
+        [...u.spor.forhold.krav, ...u.spor.forhold.kravUtenforRekken].map((k) => k.id)
+      ).toEqual([ny]);
     });
 
     it('etter en aksept sendt før den nye versjonen kan avslaget ikke godtas en gang til (DT-10)', () => {

@@ -19,7 +19,6 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import type { Innsigelseshjemmel } from '../typer.ts';
 import {
   innsigelseneFoer,
-  innsigelserUtenKravpost,
   standpunkteneTilVarslene,
   tidligereInnsigelser,
   uavklarteInnsigelser,
@@ -30,7 +29,7 @@ import { SOM_BREV } from './brevet.ts';
 import { type Data, laast, PAABEROPELSE, sak, utenFelt } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Innsigelse } from './innsigelsesfasit.ts';
 import { dagenTil, forloep, IKKE, med, somNyttSvar } from './innsigelsesforloep.ts';
-import { idene, innlegget, kravet, lagtTil, type Sak, SVIKT } from './innsigelsessak.ts';
+import { idene, innlegget, lagtTil, type Sak, SVIKT } from './innsigelsessak.ts';
 import {
   fastSum,
   FELLES,
@@ -551,17 +550,19 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
     expect(f.gir()).toEqual({ staar: f.dokument });
   });
 
-  it('påberopelsen etter en aksept av avslaget er et nytt varsel etter § 32.2, og byggherren må ta stilling (VS-U137 punkt 5 og 6, E9)', () => {
+  it('påberopelsen sendt etter en aksept lagt til er et nytt varsel etter § 32.2, og byggherren må ta stilling (VS-U137 punkt 5 og 6, E9)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const dokument = svarer(s, 'forhold', { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
-    s.send('TE', {
+    const aksept = {
       type: 'aksept',
       spor: 'forhold',
       svar: s.u().spor.forhold.gjeldendeSvar!.id,
       regelversjon: KJERNE.regler.versjon,
-    });
+    };
+    const dagen = dagenTil(s);
     s.send('TE', PAABEROPELSE);
+    s.send('TE', lagtTil(aksept, dagen));
     expect(utfallet(s, 'forhold', '32.2')).toEqual({ maaTaStilling: dokument });
   });
 
@@ -581,72 +582,6 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
     const f = forSent('33.4');
     f.s.send('TE', { ...fristkrav(30), utdypning: 'Pelingen hindrer også grøfta.' });
     expect(f.gir()).toEqual({ staar: f.dokument });
-  });
-
-  it.each(['32.2', '33.4', '34.1.2', '34.1.3'] as const)(
-    'IM-55: påberopelsen trekkes, og innsigelsen etter § %s gjelder ikke det nye',
-    (hjemmel) => {
-      const f = forSent(hjemmel);
-      f.s.send('TE', trekk('forhold'));
-      for (const [part, kommando] of FELLES[hjemmel].foerst) f.s.send(part, kommando);
-      f.s.send('TE', FELLES[hjemmel].krav);
-      expect(f.gir()).toBe('gjelder ikke');
-    }
-  );
-
-  it.each(['kravet trekkes først', 'bare påberopelsen trekkes'] as const)(
-    'IM-55: innsigelsen mot dagene (§ 33.6.1) gjelder ikke det nye kravet når påberopelsen er trukket (%s)',
-    (hva) => {
-      const s = sak();
-      const vurderinger = fristen({ spesifisert_krav_ok: false, dager_maatte_forstaa: 4 });
-      s.send('TE', PAABEROPELSE);
-      s.send('TE', fristkrav(20));
-      const dokument = svarer(s, 'frist', vurderinger);
-      expect(utfallet(s, 'frist', '33.6.1'), 'forutsetning').toEqual({ staar: dokument });
-      if (hva === 'kravet trekkes først') s.send('TE', trekk('frist'));
-      s.send('TE', trekk('forhold'));
-      s.send('TE', PAABEROPELSE);
-      s.send('TE', fristkrav(20));
-      expect(utfallet(s, 'frist', '33.6.1')).toBe('gjelder ikke');
-    }
-  );
-
-  it.each(['33.4', '34.1.2', '34.1.3'] as const)(
-    'IM-55: kravet trekkes for seg før påberopelsen, og innsigelsen etter § %s gjelder ikke det nye',
-    (hjemmel) => {
-      const f = forSent(hjemmel);
-      f.s.send('TE', trekk(FELLES[hjemmel].spor));
-      f.s.send('TE', trekk('forhold'));
-      for (const [part, kommando] of FELLES[hjemmel].foerst) f.s.send(part, kommando);
-      f.s.send('TE', FELLES[hjemmel].krav);
-      expect(f.gir()).toBe('gjelder ikke');
-    }
-  );
-
-  describe.each(['bare påberopelsen trekkes', 'kravet trekkes først'] as const)('%s', (hva) => {
-    it.each(['34.3.3', '34.4'] as const)(
-      'IM-55 og IV-62 (forløp G): påberopelsen er trukket, og innsigelsen etter § %s for P1 gjelder ikke det nye, men vises med datoen',
-      (hjemmel) => {
-        const f = forloep(hjemmel);
-        f.krav(med('P1'));
-        const dokument = f.svar({ P1: 'for sent' });
-        const [id] = idene(f.s);
-        const [varsel] = f.varsler;
-        if (hva === 'kravet trekkes først') f.s.send('TE', trekk('vederlag'));
-        f.s.send('TE', trekk('forhold'));
-        f.s.send('TE', PAABEROPELSE);
-        f.s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: 'Arbeid 1' }] });
-        const nytt = f.s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
-        expect(
-          f.s.avvist('TE', kravet(hjemmel, [{ id, varsel }])),
-          'varselet fra før trekket'
-        ).not.toBeNull();
-        f.s.send('TE', kravet(hjemmel, [{ id, varsel: nytt }]));
-        expect(utfallet(f.s, 'vederlag', hjemmel)).toBe('gjelder ikke');
-        const vist = innsigelserUtenKravpost(sakenNaa(f.s.u()));
-        expect(vist.map((i) => i.dokument)).toEqual([dokument]);
-      }
-    );
   });
 
   /** To eldre krav med P1 som regningsarbeid, sendt 26. og 28. september, og kravet fra løsningen. */
@@ -956,13 +891,23 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
     const f = forSent(hjemmel);
     f.svarer(true);
     expect(vist(f.s, hjemmel)).toEqual([]);
-    // Et godkjent forhold uten innsigelse er en endringsordre, og kan ikke trekkes (`FORHOLD_ER_ENDRINGSORDRE`).
-    if (hjemmel === '32.2' || hjemmel === '33.6.2') return;
-    f.s.send('TE', trekk('forhold'));
-    for (const [part, kommando] of FELLES[hjemmel].foerst) f.s.send(part, kommando);
-    f.s.send('TE', FELLES[hjemmel].krav);
-    expect(vist(f.s, hjemmel), 'påberopelsen er trukket og sendt på nytt').toEqual([]);
   });
+
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: en innsigelse som er gitt opp for en kravpost, vises ikke når kravposten er trukket',
+    (hjemmel) => {
+      const saken = (gittOpp: boolean) => {
+        const f = forloep(hjemmel);
+        f.krav(med('P1'));
+        f.svar({ P1: 'for sent' });
+        if (gittOpp) f.svar({ P1: 'i tide' });
+        f.krav({ P2: 'annet varsel' });
+        return vist(f.s, hjemmel);
+      };
+      expect(saken(false), 'kontrollsak').toMatchObject([{ utfall: 'vises' }]);
+      expect(saken(true)).toEqual([]);
+    }
+  );
 
   it.each(['33.4', '33.6.2', '34.1.2', '34.1.3'] as const)(
     '§ %s: «i tide» gir opp innsigelsen bare når kjernen gjør det, og ikke i en e-post fra samme dag (OV-U104)',

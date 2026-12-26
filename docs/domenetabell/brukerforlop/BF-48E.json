@@ -5,7 +5,7 @@
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "Variant E i bestillingen BF-48.md. TE har påberopt forholdet i brev 1 og krevd vederlaget med den særskilte vederlagsjusteringen i brev 2, uten datoen. BH har avslått forholdet i brev 3, og TE har godtatt svaret i brev 4, så saken er avsluttet etter OV-U144."
+    "beskrivelse": "Variant E i bestillingen BF-48.md. TE har påberopt forholdet i brev 1 og krevd vederlaget med den særskilte vederlagsjusteringen i brev 2, uten datoen. BH har avslått forholdet i brev 3, og TE har godtatt svaret i brev 4, så saken er avsluttet etter VS-U146 punkt 20."
   },
   "steg": [
     {
@@ -56,15 +56,17 @@
         {
           "rolle": "forutsetning",
           "kilde": [
-            "OV-U144",
+            "VS-U146",
             "VS-U84"
           ],
           "forventet": {
             "forhold_avvist": true,
             "handlinger.TE": {
               "inneholder": [
-                "krav:forhold",
                 "oppgi_kunnskapsdato:K-v1"
+              ],
+              "mangler": [
+                "krav:forhold"
               ]
             }
           }
@@ -90,7 +92,7 @@
           "tekst": "TE finner «Oppgi datoen» ved varselet i den avsluttede saken, og skjemaet sier at brevet ikke endrer utfallet.",
           "kilde": [
             "VS-U84",
-            "OV-U144",
+            "VS-U146",
             "VS-U86"
           ]
         }
@@ -105,7 +107,7 @@
           "rolle": "mal",
           "kilde": [
             "VS-U84",
-            "OV-U144"
+            "VS-U146"
           ],
           "forventet": {
             "forhold_avvist": true,
@@ -138,7 +140,7 @@
           "tekst": "TE ser i kvitteringen, og BH ved varselet, at datoen er oppgitt, og at utfallet ikke endres. BH kan ta stilling til datoen i et innlegg.",
           "kilde": [
             "VS-U84",
-            "OV-U144"
+            "VS-U146"
           ]
         }
       ]
@@ -159,6 +161,11 @@
       "dato": "2026-12-23",
       "forhold": "#3324",
       "hva": "Saken er avsluttet uten å være sperret, så totalentreprenøren kan også påberope forholdet på nytt (OV-U144)."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "VS-U146, #3524",
+      "hva": "Totalentreprenøren kan ikke lenger påberope forholdet på nytt i den avsluttede saken. Datoen for når utgiftene ble kjent, kan fortsatt oppgis (VS-U84)."
     }
   ]
 }

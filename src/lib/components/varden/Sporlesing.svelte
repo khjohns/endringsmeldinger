@@ -602,6 +602,9 @@
       ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
         ? [STILLING.vilkaar]
         : []),
+      ...(spor === 'forhold' && avslag
+        ? [STILLING.avslutterSaken(KRAVSPOR.some((s) => u.spor[s].gjeldendeKrav))]
+        : []),
       STILLING.kilde(svarbrevet),
       STILLING.heleSvaret(svarbrevet),
       ...(oversittet ? [STILLING.etterAkseptfristen(oversittet)] : []),

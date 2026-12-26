@@ -6,21 +6,21 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1495 | 1205 | 0 | 290 | 237 |
+| **Kjernen** | 1496 | 1205 | 0 | 291 | 239 |
 | **Serveren og basen** | 478 | 231 | 233 | 14 | 84 |
 
 ## Per del
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| [Forholdet, bortfallet og saken på en tidligere dag (FH)](#fh) | 136 | 106 | 0 | 30 | 18 |
+| [Forholdet, bortfallet og saken på en tidligere dag (FH)](#fh) | 136 | 106 | 0 | 30 | 19 |
 | [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 123 | 103 | 0 | 20 | 17 |
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 140 | 119 | 0 | 21 | 36 |
 | [Fristen (FT)](#ft) | 125 | 101 | 0 | 24 | 10 |
-| [Hva partene kan sende (KO)](#ko) | 185 | 128 | 0 | 57 | 49 |
+| [Hva partene kan sende (KO)](#ko) | 186 | 128 | 0 | 58 | 49 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 187 | 138 | 0 | 49 | 11 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 154 | 135 | 0 | 19 | 32 |
-| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
+| [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 43 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 94 | 0 | 44 | 9 |
 | [Brevet og blanketten (TK)](#tk) | 154 | 135 | 0 | 19 | 13 |
 | [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 202 | 105 | 91 | 6 | 66 |
@@ -34,7 +34,7 @@ En rad kan ha flere temaer, og noen har ingen.
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| Bestridelse og fradrag | 143 | 133 | 1 | 9 | 30 |
+| Bestridelse og fradrag | 143 | 133 | 1 | 9 | 31 |
 | Brevet | 117 | 117 | 0 | 0 | 13 |
 | Rapporten, sakslisten og visningen | 109 | 109 | 0 | 0 | 14 |
 | Flere saker | 110 | 102 | 2 | 6 | 23 |
@@ -50,7 +50,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Godkjenning | 57 | 41 | 11 | 5 | 21 |
 | Datoene og rettingen av dem | 37 | 37 | 0 | 0 | 11 |
 | Fristdatoen og fullmakten | 26 | 26 | 0 | 0 | 4 |
-| Samme dag | 52 | 21 | 2 | 29 | 2 |
+| Samme dag | 52 | 21 | 2 | 29 | 3 |
 | Akseptfristen | 16 | 16 | 0 | 0 | 4 |
 | Oppgjørsformene og kravpostene | 16 | 16 | 0 | 0 | 8 |
 | Forholdslista | 13 | 13 | 0 | 0 | 1 |
@@ -105,6 +105,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FH-45 | Forholdet er avklart når byggherren har godkjent det uten innsigelse mot varselet, eller frafalt pålegget. Det er ikke avklart ved avslag eller med innsigelsen, og det trengs ingen godtakelse. | gjenstår, **uten test** |  |
 | FH-49 | Frafallet står ikke etter at byggherren har godkjent forholdet i et senere svar. En ny versjon etter det er ubesvart. | gjenstår, **uten test** |  |
 | FH-59 | En lagret godtakelse må vise til et svar som står før den i journalen. Ellers er saken ikke forstått. | gjenstår, **uten test** |  |
+| FH-77 | Et brev fra løsningen er sendt etter alt som står i saken før det, også når det er samme dag. Dagen avgjør bare for det som er lagt til. | gjenstår, **uten test** |  |
 | FH-82 | Et sendt svar står med datoene og opplysningene som gjaldt da det ble sendt. En senere retting eller korrigering endrer det ikke, men byggherren kan svare på nytt. | gjenstår, **uten test** |  |
 | FH-83 | Datoen for et krav eller et varsel er datoen parten oppga når det er lagt til, og ellers dagen brevet ble sendt fra løsningen. | gjenstår, **uten test** |  |
 | FH-86 | Datoen kan rettes også når saken er avsluttet eller en endringsordre omfatter den, og når varselet eller kravet er falt bort. | gjenstår, **uten test** |  |
@@ -165,7 +166,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FH-71 | Trekkes bare hele kravet om vederlag eller frist, faller bare det kravet bort. Totalentreprenøren kan sende et nytt i den samme saken uten å påberope forholdet på nytt. | gjenstår |  |
 | FH-72 | Forespørselen etter punkt 33.6.2 faller bort når påberopelsen trekkes eller avslaget godtas. Den står når bare fristkravet trekkes. | gjenstår |  |
 | FH-73 | Et krav som er falt bort, får ikke virkning igjen. Det må sendes på nytt, og regnes da som et nytt krav og ikke som en ny versjon av det gamle. | gjenstår |  |
-| FH-77 | Et brev fra løsningen er sendt etter alt som står i saken før det, også når det er samme dag. Dagen avgjør bare for det som er lagt til. | gjenstår |  |
 | FH-84 | Totalentreprenøren kan rette datoen for et varsel eller et krav de har lagt til. Et brev fra løsningen har datoen det ble sendt, og den kan ikke rettes. | gjenstår |  |
 | FH-85 | Rettingen gjelder straks, uten at byggherren godtar den, også når den nye datoen er tidligere. Den siste rettingen gjelder. | gjenstår |  |
 | FH-92 | Kravene i saken er avgjort når forholdet er avklart, minst ett krav om vederlag eller frist er sendt, og hvert av dem er trukket eller har et virksomt sammenfall. Er bare det ene sendt, hindrer ikke det andre. Et varsel er ikke et krav. | gjenstår |  |
@@ -203,22 +203,23 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FH-130 | Et krav som er trukket eller falt bort, vises til et nytt krav er sendt. Et trukket krav vises som trukket også når varselet i sporet står, og varslene vises sammen med det. | gjenstår |  |
 | FH-132 | Sakslisten viser også et varsel som står alene, uten et krav. | gjenstår |  |
 | FH-134 | Ingen regel leser en oppsummering som status, og en verdi som er avgrenset til én funksjon, leses ikke andre steder. | gjenstår |  |
+| FH-13 | Påberopes forholdet på nytt etter et trekk eller et godtatt avslag, oppgis datoen på nytt i saken. Om det er på nytt, avgjøres av dagen brevet er oppgitt sendt. | faller | OV-U151 og VS-U146 punkt 20: Forholdet tas opp i en ny sak, og datoen oppgis i påberopelsen der. |
+| FH-20 | Et varsel etter punkt 32.2 sendt etter at avslaget er godtatt, måles ikke mot påberopelsen før det, og innsigelsen mot det gamle varselet står ikke mot det nye. | faller | OV-U151 og VS-U146 punkt 20: Etter et godtatt avslag tar saken ikke imot et varsel. |
+| FH-65 | Avslår byggherren forholdet igjen etter at avslaget er godtatt, er saken fortsatt avsluttet. | faller | VS-U146 punkt 20 og OV-U151: Byggherren kan ikke svare på nytt i en avsluttet sak. OV-U147 er samlet i OV-U151. |
 | FH-68 | Et svar på forholdet og en godtakelse som er lagt til, virker som om de var sendt fra løsningen. | faller | OV-U150 punkt 1: De er dokumentasjon og endrer ikke utfallet. |
+| FH-89 | Et varsel etter punkt 32.2 sendt etter at avslaget er godtatt, åpner saken igjen. | faller | VS-U146 punkt 20 og OV-U151: En avsluttet sak tar ikke imot varsler. |
 | FH-133 | Er svaret lagt til, sier visningen at løsningen vurderte det etter reglene ved registreringen. | faller | OV-U150 punkt 1. MM-U60 punkt 19 faller («Endret innhold»). |
 | FH-135 | Er påberopelsen lagt til fra utenfor løsningen, gjengir ikke godkjenningen beskrivelsen av pålegget, og den kan likevel sendes. | faller | OV-U150 punkt 1: Bare brev virker, så byggherren svarer ikke på en påberopelse som er lagt til som dokument. |
 | FH-136 | Står underkategorien i påberopelsen som en liste, bruker løsningen bare den første. En tom liste regnes som ingen underkategori. | faller | MM-U2: Det kjernen ikke forstår, forenkles ikke. Formatet tar bare imot én underkategori, så et lagret krav når ikke grenen. |
 | FH-10 | Forholdet og gruppen står også etter at påberopelsen er trukket eller avslaget godtatt: En ny påberopelse i saken må gjelde det samme forholdet. | faller | VS-U146 punkt 20 og OV-U151: Saken er avsluttet og tar ikke imot en ny påberopelse. Forholdet tas opp i en ny sak. |
 | FH-11 | Er en påberopelse lagt til og sendt før den siste, får avvisningen egne ord når forholdet eller endringsordren er en annen: Brevet kan legges til som dokumentasjon. | faller | OV-U150 punkt 1: Et dokument har ingen virkning og prøves ikke mot påberopelsen. |
-| FH-13 | Påberopes forholdet på nytt etter et trekk eller et godtatt avslag, oppgis datoen på nytt i saken. Om det er på nytt, avgjøres av dagen brevet er oppgitt sendt. | faller | OV-U151 og VS-U146 punkt 20: Forholdet tas opp i en ny sak, og datoen oppgis i påberopelsen der. |
 | FH-14 | En påberopelse lagt til og sendt før den siste kan ha en annen dato for pålegget, men avvises når den er sendt før datoen totalentreprenøren sist oppga. | faller | OV-U150 punkt 1. Siste ledd i MM-U59 punkt 10 faller (VS-U146, «Endret innhold»). |
 | FH-15 | En påberopelse lagt til avvises når den er oppgitt sendt før datoen den selv oppgir for pålegget eller forholdet. Samme dag godtas. | faller | OV-U150 punkt 1: Et dokument er ikke en påberopelse med virkning. For brevet står regelen om at ingen dato er senere enn brevet (FO-46). |
 | FH-17 | Varselet måles mot den første dagen påberopelsen ble sendt, også når en eldre påberopelse er lagt til utenfor rekken, og mot datoen etter rettinger. | faller | OV-U150 punkt 1 og VS-U146 punkt 9: Påberopelsen er alltid et brev og viser selv til varselet, så varselet måles mot det brevet. |
-| FH-20 | Et varsel etter punkt 32.2 sendt etter at avslaget er godtatt, måles ikke mot påberopelsen før det, og innsigelsen mot det gamle varselet står ikke mot det nye. | faller | OV-U151 og VS-U146 punkt 20: Etter et godtatt avslag tar saken ikke imot et varsel. |
 | FH-36 | Byggherren kan ikke i samme svar frafalle pålegget og mene at varselet etter punkt 32.2 kom for sent. Det gjelder også når et svar lagt til leses med en slik innsigelse fra et tidligere svar. | faller | VS-U167: Frafallet kan stå subsidiært til innsigelsen etter punkt 32.2 (svar 82 B). |
 | FH-42 | Et svar på forholdet lagt til uten et standpunkt til varselet leses med innsigelsen byggherren hadde fra før. Da er forholdet ikke avklart, og godkjenningen er subsidiær. | faller | VS-U146 punkt 12 og OV-U150 punkt 1: Svaret er et brev og erstatter hele det forrige. En innsigelse som ikke står i det nye svaret, er frafalt. |
 | FH-52 | Totalentreprenøren kan ikke trekke påberopelsen når byggherren har godkjent forholdet i et svar som er en endringsordre, heller ikke etter en ny versjon eller et nytt svar. Sperren gjelder også når svaret er falt bort. | faller | VS-U146 punkt 19: Bare en endringsordre som omfatter saken, eller at saken alt er avsluttet, sperrer trekket. |
 | FH-53 | En endringsordre på papir kan legges til som byggherrens svar på forholdet. Den har ikke virkning som endringsordre i saken, stenger den ikke og sperrer ikke trekket. Beløp og dager i den telles ikke i summen av endringsordrene. | faller | OV-U150 punkt 7: En endringsordre på papir er ikke svaret på forholdet. Den legges inn i skjemaet for ny endringsordre. |
-| FH-65 | Avslår byggherren forholdet igjen etter at avslaget er godtatt, er saken fortsatt avsluttet. | faller | VS-U146 punkt 20 og OV-U151: Byggherren kan ikke svare på nytt i en avsluttet sak. OV-U147 er samlet i OV-U151. |
 | FH-66 | Godkjenner byggherren forholdet eller frafaller pålegget etter at avslaget er godtatt, er saken åpen igjen uten en ny påberopelse. Kravene som er falt bort, må sendes på nytt. | faller | VS-U146 punkt 20 og OV-U151. OV-U146 punkt 2 faller («Endret innhold»). |
 | FH-67 | Godtakelsen av et eldre avslag gjelder ikke et nytt svar byggherren alt har sendt. Da faller ingen krav bort når godtakelsen legges til. | faller | OV-U150 punkt 1 og «Endret innhold» (OV-U146 punkt 1): En godtakelse i et dokument endrer ikke utfallet. I et brev kan bare det siste avslaget godtas (VS-U146 punkt 12). |
 | FH-74 | Legges et trekk eller en godtakelse til i ettertid, faller det som er sendt samme dag eller før, bort. Det som er sendt en senere dag, står. | faller | OV-U150 punkt 1. OV-U144 punkt 4 har ikke lenger noe å gjelde for («Endret innhold»). For brev er rekkefølgen i journalen nok. |
@@ -229,8 +230,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FH-80 | Et brev lagt til leses med rettingene av datoer som var sendt til og med dagen brevet ble sendt. En retting sendt samme dag er med. | faller | OV-U150 punkt 1: Et svar er alltid et brev som sendes nå, og leses med opplysningene som gjelder da. |
 | FH-81 | Et svar lagt til leses med datoen totalentreprenøren ble klar over utgiftene, slik den var oppgitt til og med dagen svaret ble sendt. | faller | VS-U146, «Endret innhold»: MM-U71 har ikke noe å gjelde for. Svaret er et brev og leses med opplysningene som gjaldt da det ble sendt. |
 | FH-87 | Etter et trekk eller et godtatt avslag kan totalentreprenøren ta opp saken igjen ved å påberope forholdet på nytt i den samme saken. | faller | VS-U146 punkt 20 og OV-U151: De starter en ny sak. Sakene viser til hverandre, og den nye viser hva som er trukket eller godtatt, med datoen (FO-50). |
-| FH-88 | Påberopes forholdet på nytt, faller påberopelsen og varselet før godtakelsen bort, også når de legges til etterpå. Er bare varselet sendt på nytt, faller bare det gamle varselet bort. | faller | OV-U151: Forholdet tas opp i en ny sak, så to påberopelser står ikke i den samme saken. |
-| FH-89 | Et varsel etter punkt 32.2 sendt etter at avslaget er godtatt, åpner saken igjen. | faller | VS-U146 punkt 20 og OV-U151: En avsluttet sak tar ikke imot varsler. |
+| FH-88 | Er en aksept lagt til sendt før en ny versjon av påberopelsen, faller påberopelsen og varselet før aksepten bort, også når de legges til etterpå, og den nye versjonen står. | faller | OV-U150 punkt 1: En aksept utenfor løsningen er dokumentasjon og endrer ikke utfallet. |
 | FH-90 | Et krav eller et varsel om vederlag eller frist som er sendt en senere dag enn godtakelsen, holder saken åpen til det er trukket. | faller | VS-U146 punkt 20 og OV-U151. OV-U147 er samlet i OV-U151. |
 | FH-123 | Byggherren kan i svaret på vederlaget eller fristen vise til et svar på forholdet de har gitt utenfor løsningen, i egne felt. Det går bare når den siste påberopelsen er ubesvart, og henvisningen må gjelde den versjonen. | faller | GR-U47, slik OV-U150 punkt 3 og VS-U146 endrer det: Byggherren sender det tidligere svaret som brev. |
 
@@ -706,7 +706,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-08 | Om noe kan sendes, avgjøres av hva partene har krevd, svart og godtatt. Ingen regel leser en samlet status eller det lagrede utfallet i et svar. | gjenstår |  |
 | KO-09 | Totalentreprenøren kan sende et nytt krav også når et tidligere svar er godtatt, eller svaret stemmer med kravet. | gjenstår |  |
 | KO-10 | Byggherren kan svare på nytt også når totalentreprenøren har godtatt svaret, eller svaret stemmer med kravet. Det gjelder også på forholdet når det forrige svaret var en endringsordre på papir. | gjenstår |  |
-| KO-16 | Er avslaget på forholdet godtatt, avvises krav, varsler og forespørsel fra løsningen. | gjenstår |  |
+| KO-16 | Har totalentreprenøren trukket påberopelsen eller godtatt avslaget på forholdet, er saken avsluttet og avviser nye krav, svar, varsler, forespørsler, påberopelser og trekk. Dokumenter, innlegg og rettinger tas imot. | gjenstår |  |
 | KO-25 | Hvert varsel i et brev prøves for seg, etter vilkårene for varselet det er. Kan ett av dem ikke sendes, sendes ingenting. | gjenstår |  |
 | KO-27 | Et varsel etter én bestemmelse hindrer ikke et varsel etter en annen. Varselet etter punkt 34.1.3 hindrer for eksempel ikke varselet etter punkt 34.1.2. | gjenstår |  |
 | KO-29 | Er fristkravet sendt, kan et varsel etter punkt 33.4 ikke sendes fra løsningen. | gjenstår |  |
@@ -778,6 +778,8 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-184 | Totalentreprenøren trenger ikke begrunne vederlagskravet, men kan gjøre det. Det samme gjelder en påberopelse der varsel etter punkt 32.2 ikke trengs. | gjenstår |  |
 | KO-185 | Byggherren trenger ikke begrunne svaret på vederlaget eller fristen, heller ikke når det er et avslag eller bare gjelder hvis avslaget på forholdet ikke fører fram. | gjenstår |  |
 | KO-11 | Etter at totalentreprenøren har godtatt avslaget på forholdet, kan byggherren svare på nytt på forholdet, og et svar som godkjenner det eller frafaller pålegget, åpner saken. | faller | VS-U146 punkt 20 og OV-U151: Byggherren kan ikke svare på nytt i en avsluttet sak. Verken feilkode eller feilinnføring. Virkningen regnes ut i forholdet (FO-35 og FO-36). |
+| KO-17 | Etter et trekk eller et godtatt avslag kan totalentreprenøren påberope forholdet på nytt i den samme saken. Bare en ny påberopelse åpner for krav, ikke et nytt varsel etter punkt 32.2 alene. | faller | VS-U146 punkt 20 og OV-U151: Forholdet tas opp igjen i en ny sak. Se FO-38. |
+| KO-18 | Etter godtakelsen av avslaget kan ett nytt varsel etter punkt 32.2 legges til, selv om saken har et fra før, men ikke to. | faller | VS-U146 punkt 20, OV-U151 og OV-U150 punkt 1: Et varsel åpner ikke en avsluttet sak, og et varsel utenfor løsningen er et dokument. |
 | KO-19 | Et krav eller varsel sendt utenfor løsningen kan legges til etter at påberopelsen er trukket, når det ble sendt senest samme dag som trekket. Er det sendt senere, avvises det. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Verken feilkode eller feilinnføring. |
 | KO-26 | Saken har høyst ett varsel etter hver av bestemmelsene 32.2, 33.4, 34.1.2 og 34.1.3. Et nytt varsel etter den samme bestemmelsen avvises, og det første kan ikke flyttes. | faller | VS-U146 punkt 8, 9 og 11, V2, V6 og endringen av SK-12: Totalentreprenøren kan sende flere varsler etter samme bestemmelse (VS-U163 punkt 1). Se DO-13. Sperren etter at kravet er sendt, står i egne rader. |
 | KO-35 | Et varsel etter punkt 32.2 sendt utenfor løsningen kan legges til med virkning etter at påberopelsen er sendt. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Påberopelsen viser til dokumentet. Se FO-06. Verken feilkode eller feilinnføring. |
@@ -792,8 +794,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-151 | For korrespondanse parten selv har sendt, tilbyr løsningen bare kategoriene den tar imot for den dagen: krav, svar, nytt svar, godtakelse, varsel og dokument. | faller | OV-U150 punkt 1: Alt legges til som et dokument. Se DO-05. |
 | KO-159 | Er forholdet ubesvart, kan svaret på vederlag eller frist vise til byggherrens svar på forholdet utenfor løsningen, i egne felt. Er forholdet besvart eller frafalt, eller svarer brevet på det, avvises henvisningen. | faller | GR-U47, slik OV-U150 endrer det: Byggherren sender svaret som brev eller nevner det i fritekst. Se DO-89. |
 | KO-160 | Henvisningen til svaret utenfor løsningen må identifisere dokumentet, med en dato som ikke er etter brevet. Samme dag godtas. | faller | GR-U47 og OV-U150 punkt 3. |
-| KO-17 | Etter et trekk eller et godtatt avslag kan totalentreprenøren påberope forholdet på nytt i den samme saken. Bare en ny påberopelse åpner for krav, ikke et nytt varsel etter punkt 32.2 alene. | faller | VS-U146 punkt 20 og OV-U151: Forholdet tas opp igjen i en ny sak. Se FO-38. |
-| KO-18 | Etter godtakelsen av avslaget kan ett nytt varsel etter punkt 32.2 legges til, selv om saken har et fra før, men ikke to. | faller | VS-U146 punkt 20, OV-U151 og OV-U150 punkt 1: Et varsel åpner ikke en avsluttet sak, og et varsel utenfor løsningen er et dokument. |
+| KO-186 | Er aksepten av avslaget lagt til i ettertid, og står et krav eller et varsel sendt etter den, er saken åpen for kravet, men forholdet kan ikke påberopes eller besvares på nytt. | faller | OV-U150 punkt 1: En aksept utenfor løsningen er dokumentasjon og endrer ikke utfallet, så et krav kan ikke stå etter den. |
 | KO-31 | Har et vederlagskrav alt varslet etter punkt 34.1.3, avvises et nytt slikt varsel fra løsningen. | faller | VS-U146 punkt 9 og V6, og endringen av OV-U135: Nye utgifter kan varsles for seg. |
 | KO-32 | Et varsel etter punkt 33.4, 34.1.2 eller 34.1.3 sendt utenfor løsningen kan legges til med virkning også når kravet om frist eller vederlag er sendt, så lenge saken ikke har et eget varsel etter bestemmelsen. At kravet selv regnes som varselet, hindrer det ikke. | faller | OV-U150 punkt 1: Det legges til som et dokument. Totalentreprenøren viser til det i et krav eller et kort brev. |
 | KO-40 | Varslene i ett brev fra løsningen må gjelde enten vederlaget eller fristen. Varselet om fristforlengelse sendes i et eget brev. | faller | VS-U123, VS-U127 og M5 i VS-U146: Varsler og krav om begge deler kan stå i samme brev. |
@@ -1220,6 +1221,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-66 | Sakstypen som ble lagret da saken ble opprettet, avgjør hvilke regler saken følger. Det finnes to sakstyper: krav om endringsordre og endringsordre. | gjenstår, **uten test** |  |
 | EB-69 | Er totalentreprenøren uenig i noe i en endringsordre, sender de en ny sak. De sier i brevet med den første påberopelsen hvilke poster eller avslag de bestrider, og i hvilken endringsordre. Bestridelsen kan ikke sendes i et krav om vederlag eller frist. | gjenstår, **uten test** |  |
 | EB-70 | En ny versjon av påberopelsen kan ikke legge til, endre eller ta bort en bestridelse. Et annet utsagn bestrides i en ny sak. | gjenstår, **uten test** |  |
+| EB-71 | Er påberopelsen trukket eller avslaget på forholdet godtatt, kan heller ikke en ny påberopelse i den samme saken bestride noe annet. | gjenstår, **uten test** |  |
 | EB-72 | En sak som bestrider noe i en endringsordre, må gjelde forholdet «endringsordre». | gjenstår, **uten test** |  |
 | EB-74 | Endringsordren totalentreprenøren bestrider, må finnes og være en endringsordre, og løsningen må kunne tolke den. | gjenstår, **uten test** |  |
 | EB-75 | Totalentreprenøren kan bare bestride en post eller et avslag i endringsordren, ikke beskrivelsen eller endringsordren som helhet. | gjenstår, **uten test** |  |
@@ -1284,7 +1286,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | EB-65 | Handlingene i en sak om krav kan ikke brukes i saken om endringsordren. | gjenstår |  |
 | EB-67 | Kan løsningen ikke lese hvilken sak det gjelder, er saken ikke forstått. Den viser likevel hva den ikke kunne tolke, og hvilke brev som ikke er vurdert. | gjenstår |  |
 | EB-68 | Løsningen må kunne lese både formatet den skriver, og de eldre formatene. En sak i et format den ikke kjenner, er ikke forstått. | gjenstår |  |
-| EB-71 | Er påberopelsen trukket eller avslaget på forholdet godtatt, kan heller ikke en ny påberopelse i den samme saken bestride noe annet. | gjenstår |  |
 | EB-78 | Bestridelsen lagrer postene som står, med navnet, beløpet, oppgjørsformen, fradraget og dagene slik de var da den ble sendt. For et avslag er det posten avslaget lot stå. Senere regning bruker det som er lagret. | gjenstår |  |
 | EB-79 | Et utsagn kan bare bestrides av én sak om gangen. En ny sak kan bestride det når den første bestridelsen er opphørt. | gjenstår |  |
 | EB-80 | Har en ny endringsordre gjort opp det som er bestridt, kan bare posten eller avslaget i den nye endringsordren bestrides. | gjenstår |  |
@@ -1450,6 +1451,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | UT-128 | Byggherren kan svare bare på et varsel når de har en innsigelse mot det, har en å gi opp, eller svarer på om enhetsprisene skal justeres etter punkt 34.3.3. | gjenstår |  |
 | UT-129 | Totalentreprenøren kan rette datoen for et varsel eller krav som er lagt til, også når saken er stengt. | gjenstår |  |
 | UT-132 | Begge parter kan legge til dokumenter fra begge sider, også når saken er stengt eller avsluttet. Bare siden som la til dokumentet, kan rette det, og et dokument i feil sak rettes bort. | gjenstår |  |
+| UT-04 | Er påberopelsen trukket, begynner fristen på nytt. Innsigelsen mot et varsel fra før trekket gjelder ikke det som sendes etterpå, heller ikke når kravet ble trukket for seg først. Trekkes bare kravet, begynner fristen ikke på nytt. | faller | VS-U146 punkt 20: Et trekk av påberopelsen avslutter saken. I den nye saken tar byggherren stilling til varslene på nytt, og svaret fra den gamle følger ikke med (punkt 10). |
 | UT-19 | Visningen sier om hvilke kravposter brevet sa at innsigelsen for en annen kravpost ikke gjelder, lest av saken slik den var da brevet ble laget. | faller | VS-U146 punkt 12: Byggherren sier i hvert svar hvilke innsigelser de har. Skillet mellom å gi opp innsigelsen og at den ikke gjelder kravposten, faller (SV-10). Verken feilkode eller feilinnføring. |
 | UT-79 | Er et element i et brev lagt til bevart uten virkning, sier en merknad det. | faller | OV-U150 punkt 1: Et dokument er alltid uten virkning, så det trenger ingen merknad. Verken feilkode eller feilinnføring. |
 | UT-81 | Hadde totalentreprenøren sendt et krav om dager før forespørselen etter punkt 33.6.2, og kravet er lagt til senere, sier en merknad det. | faller | VS-U146 og OV-U150 punkt 1: Et krav i et dokument endrer ikke utfallet, og siste setning i VS-U88 punkt 4 og punkt 11 faller. Totalentreprenøren sier det selv i kravet. Verken feilkode eller feilinnføring. |
@@ -1467,7 +1469,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | UT-01 | En innsigelse følger varselet fra svar til svar: Har byggherren sagt at varselet kom for sent, står innsigelsen i neste svar uten at de sier det på nytt. | faller | VS-U146 punkt 12: Innsigelsen er en del av svaret, og byggherren tar stilling til hvert varsel i hvert svar. En innsigelse som ikke står i det nye svaret, er frafalt. |
 | UT-02 | Byggherren må ta stilling til en tidligere innsigelse når bare varselet eller bare det fristen regnes fra, er det samme som før. Passer flere tidligere innsigelser, gjelder det den som ble gitt først. | faller | VS-U146 punkt 12: Spørsmålet stilles for hvert varsel i hvert svar, uansett hva som er likt. |
 | UT-03 | Fristen for et varsel etter punkt 32.2, 33.4, 33.6.1, 34.1.2 og 34.1.3 regnes som den samme i hele saken. Etter punkt 33.6.2 følger den varselet, og etter punkt 34.3.3 og 34.4 følger den kravposten. Er varselet besvart uten at noen kravpost er nevnt, følger den varselet. En innsigelse følger med til en ny versjon av kravet når fristen er den samme. | faller | VS-U146 punkt 8, 9 og 12: Hvert varsel gjelder én ting, og byggherren tar stilling i hvert svar. Hva fristen regnes fra, står i tabellen i vedtaket som opplysning (V1–V8). |
-| UT-04 | Er påberopelsen trukket, begynner fristen på nytt. Innsigelsen mot et varsel fra før trekket gjelder ikke det som sendes etterpå, heller ikke når kravet ble trukket for seg først. Trekkes bare kravet, begynner fristen ikke på nytt. | faller | VS-U146 punkt 20: Et trekk av påberopelsen avslutter saken. I den nye saken tar byggherren stilling til varslene på nytt, og svaret fra den gamle følger ikke med (punkt 10). |
 | UT-08 | Gjør byggherren innsigelse mot et varsel de før har sagt at er i orden for en kravpost, er innsigelsen uavklart for den kravposten til de har tatt stilling. | faller | VS-U146 punkt 12: Det siste svaret gjelder alene, og byggherren kan gjøre en innsigelse for første gang i et senere svar. Det finnes ikke noe uavklart. |
 | UT-11 | Er innsigelsen og et senere «i tide» sendt samme dag, og er minst ett av brevene lagt til, er rekkefølgen ukjent. Innsigelsen står da. Svaret med «i tide» tas likevel imot og kan erstatte det forrige svaret. | faller | OV-U150 punkt 1: Bare brev endrer utfallet, og de har en kjent rekkefølge i journalen (DO-04). |
 | UT-12 | Innsigelsene leses av svarene i rekkefølgen etter dagen de er oppgitt sendt, og samme dag i rekkefølgen i journalen. Et nytt svar som legges til sist, men er datert før svaret som ga opp innsigelsen, vekker derfor ikke innsigelsen igjen. | faller | OV-U150 punkt 1: Bare et brev endrer utfallet. Rekkefølgen i journalen er da rekkefølgen brevene er sendt i. |

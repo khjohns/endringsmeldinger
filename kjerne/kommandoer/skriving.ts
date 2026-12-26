@@ -6,7 +6,7 @@
  * ID, og relasjonene står som `gjelder` og `erstatter` (4.2).
  */
 
-import { alleKravene, paaberopesPaaNytt } from '../utledning/bortfallet.ts';
+import { alleKravene } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
@@ -499,10 +499,7 @@ function dokument(
   switch (k.type) {
     case 'krav': {
       // OV-U102: et krav lagt til, sendt før det siste, står utenfor rekken og erstatter ikke det.
-      // OV-U144 punkt 3: en påberopelse på nytt etter aksepten av avslaget erstatter heller ikke den før.
-      const paaNytt = k.spor === 'forhold' && paaberopesPaaNytt(p);
-      const forrige =
-        paaNytt || sendtFoerSisteKrav(u, k.spor, sendt) ? null : u.spor[k.spor].gjeldendeKrav;
+      const forrige = sendtFoerSisteKrav(u, k.spor, sendt) ? null : u.spor[k.spor].gjeldendeKrav;
       const id = nyId();
       if (k.utdypning !== undefined || k.utdypninger || k.forbehold !== undefined)
         utdypninger.set(id, {

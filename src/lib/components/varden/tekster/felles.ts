@@ -135,3 +135,7 @@ export const BETEGNELSE: Record<Betegnelse, string> = haerdet({
 /** Korrespondansen slik et brev omtaler den (LV-U45): parten, typen og datoen. */
 export const omtalenAvKorrespondansen = (part: Part, type: Korrespondansetype, d: string) =>
   `${PARTENS[part]} ${KORRESPONDANSETYPEN[type].ubestemt} av ${dato(d)}`;
+
+/** VS-U146 punkt 20: hva totalentreprenøren kan gjøre når saken er avsluttet, eller blir det. */
+export const I_EN_NY_SAK =
+  'Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak.';

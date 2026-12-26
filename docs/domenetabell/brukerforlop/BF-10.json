@@ -32,7 +32,8 @@
     "LV-U56",
     "LV-U57",
     "KA-U19",
-    "OV-U144"
+    "OV-U144",
+    "VS-U146"
   ],
   "venter_paa": [
     "#1615",
@@ -60,6 +61,11 @@
       "dato": "2026-12-22",
       "forhold": "KA-U92, #1651",
       "hva": "D-1: totalentreprenøren kan godta byggherrens siste avslag også etter den nye versjonen, og saken lukkes. Visningen er ikke bygget (#3305)."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "VS-U146 punkt 20, #3524",
+      "hva": "En avsluttet sak åpnes ikke igjen. Forholdet tas opp i en ny sak."
     }
   ],
   "bestilling": "BF-10.md"
