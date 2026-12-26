@@ -39967,9 +39967,10 @@ Oppdragsgiver 26.12, ordrett. Til det første spørsmålet: «Så lenge det er B
 forhold = [
   { art = "presiserer", vedtak = "gfk-u34" },
   { art = "endrer", vedtak = "gfk-u9" },
+  { art = "endrer", vedtak = "dl-u17" },
 ]
 folge = '''
-Gjelder punkt 3 i GFK-U34. I GFK-U9 så bare godkjenneren svaret utenfor teamet. Gjelder ikke totalentreprenørens egen godkjenning (GFK-U47). Bygges i #3533.'''
+Gjelder punkt 3 i GFK-U34. I GFK-U9 så bare godkjenneren svaret utenfor teamet. Endrer i DL-U17 bare setningen om utkast i punkt 6: «Utkast blir hos teamet, og en kollega kan fullføre og sende i eget navn.» Gjelder ikke totalentreprenørens egen godkjenning (GFK-U47). Bygges i #3533.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "alle i byggherrens team"
