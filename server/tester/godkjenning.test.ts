@@ -1054,7 +1054,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       });
     }
 
-    it('godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen, listen og svaret viser den med verdien da svaret ble lagt fram (U-27 i BF-56)', async () => {
+    it('godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen viser den', async () => {
       const lagt = [await enDag(), await enDag()];
       for (const { sti } of lagt)
         expect((await send(godkjenner, sti)).kropp.godkjenning).toMatchObject({
