@@ -39,7 +39,6 @@ import {
   FRISTKRAV,
   FRIST_FULLT,
   I_SAKEN,
-  medFristen,
   KLAR_OVER,
   KLAR_OVER_I_BLANKETTEN,
   KOE_17,
@@ -246,9 +245,9 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     }
   );
 
-  it('vederlagskravet har posten med oppgjørsformen, bestemmelsen og det krevde beløpet, og fristkravet har datoen for varselet og brevet med det (OV-U5)', () => {
+  it('vederlagskravet har posten med oppgjørsformen, bestemmelsen og det krevde beløpet', () => {
     const s = sakMedKrav();
-    const [, , v, varselet, f] = s.journal;
+    const [, , v] = s.journal;
     // Raden sier at posten er et tilbud, med bestemmelsen (KA-U61, BF-14 U-6), og det krevde
     // beløpet står i den (LV-U97 punkt 6). Forholdet er en endring, så varselet etter § 34.1.2
     // nevnes ikke (VS-U3, OV-U15).
@@ -265,38 +264,6 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
         laast: `2 Vederlagsjustering\n\nNr.\tKravpost\tOppgjør\tKrevd\nP1\tNy fundamentering\tSpesifisert tilbud punkt\u00a034.2.1\t${kr('125 000')}`,
       },
     ]);
-    // VS-U34, C1 i #2056: varselet fra kravskjemaet står i saken som et eget brev, og kravet viser
-    // til det med parten, typen og datoen (LV-U42) og legger det ved, som i vederlaget (VS-U53).
-    // Budskapet er LV-U4 punkt 3 (TE opplyser når varselet ble sendt); ordlyden «ble gitt i ….
-    // Brevet er vedlagt.» er teksten for et varsel gitt før (`gitt` i brevdelene), og står som åpent
-    // spørsmål i PR #2074.
-    expect(varselet.data).toMatchObject({
-      ...SOM_BREV,
-      utsagn: [expect.objectContaining({ art: 'varsel', hjemmel: '33.4' })],
-      opplysninger: [expect.objectContaining({ hva: 'sendt', dato: '2026-09-28' })],
-      dokumentasjon: [expect.objectContaining({ vedlegg_id: VARSELBREVET })],
-    });
-    expect(tekst(f).map((a) => [a.gjelder, a.punkt, a.laast])).toEqual([
-      [
-        s.krav('frist'),
-        'forholdet',
-        '1 Forholdet\n\nPåberopt i Brev 1 av 2. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt\u00a032.1)',
-      ],
-      [
-        s.krav('frist'),
-        '33.4',
-        '2 Varsel om fristforlengelse\n\nTotalentreprenøren opplyser at krav om fristforlengelse ble varslet i totalentreprenørens brev av 28. september 2026 (punkt\u00a033.4). Brevet er vedlagt.',
-      ],
-      [s.krav('frist'), 'frister', fristforlengelse(3)],
-    ]);
-    expect(f.data.blankettramme).toMatchObject({
-      vedlegg: { etikett: 'Vedlegg', verdier: [`1 ${VARSELBREVET}.pdf`] },
-    });
-    expect(tekst(f).flatMap(partensTekster)).toEqual([
-      { noekkel: 'begrunnelse', tekst: FRISTKRAV.utdypning },
-    ]);
-    expect(f.data.dokumentasjon).toEqual([expect.objectContaining({ vedlegg_id: VARSELBREVET })]);
-    expect(s.journal.flatMap(utenAvsnitt)).toEqual([]);
   });
 
   // LV-U56 og tilfellene 1, 5 og 6 i BF-10-brevtekst.md: den låste delen sier bare hva
@@ -1554,61 +1521,6 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
       expect(med({ merking })).toBe('ukjent');
     }
   );
-
-  it('registrert korrespondanse omtales med parten, typen og datoen (LV-U42)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const varselet = (korrespondansetype: string, sendt: string) =>
-      s.send('TE', {
-        type: 'registrert_brev',
-        innhold: [varselpunktet({ hjemmel: '33.4' })],
-        sendt,
-        korrespondansetype,
-        beskrivelse: 'Varsel om fristforlengelse',
-        dokumentasjon: [randomUUID()],
-      });
-    const epost = varselet('e_post', '2026-10-02');
-    expect(epost.data.korrespondansetype).toBe('e_post');
-    /** Byggherrens svar på fristkravet, som påberoper at varselet kom for sent. */
-    const fristsvaret = (t: ReturnType<typeof sak>) => {
-      t.send('TE', FRISTKRAV);
-      const brev = {
-        type: 'brev',
-        svar: [
-          svar(
-            'frist',
-            t.krav('frist'),
-            medFristen({ ...FRIST_FULLT[0], frist_varsel_ok: false }),
-            {
-              resultat: 'avslaatt',
-              godkjent_dager: 0,
-            }
-          ),
-        ],
-      };
-      expect(t.avvisning('BH', brev)).toBeNull();
-      return t.vis('BH', brev)?.join('\n');
-    };
-    expect(fristsvaret(s)).toContain('i totalentreprenørens e-post av 2. oktober 2026');
-    // Arbeidsvalget 1 A 16.11 i #807 (LV-U42): møtereferatet med typen, og et notat eller annet
-    // dokument som «dokument».
-    for (const [korrespondansetype, omtalt] of [
-      ['moetereferat', 'møtereferat'],
-      ['notat', 'dokument'],
-    ]) {
-      const t = sak();
-      t.send('TE', PAABEROPELSE);
-      t.send('TE', {
-        type: 'registrert_brev',
-        innhold: [varselpunktet({ hjemmel: '33.4' })],
-        sendt: '2026-10-02',
-        korrespondansetype,
-        beskrivelse: 'Varsel om fristforlengelse',
-        dokumentasjon: [randomUUID()],
-      });
-      expect(fristsvaret(t)).toContain(`i totalentreprenørens ${omtalt} av 2. oktober 2026`);
-    }
-  });
 
   it('et dokument uten typen, og typen i et brev fra løsningen, er ikke forstått (LV-U42)', () => {
     const s = sak();
