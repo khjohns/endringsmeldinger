@@ -13,7 +13,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { catendaId, uuidMedBindestreker } from '../autorisasjon.ts';
-import { CatendaAvvisning, TOPICTYPE, type Boardstatus, type CatendaOAuth } from '../catenda.ts';
+import { CatendaAvvisning, TOPICTYPENE, type Boardstatus, type CatendaOAuth } from '../catenda.ts';
 import { feilnummer, type Pool } from '../datalag.ts';
 import { kjoer, teamutgave } from '../driftsskript.ts';
 import {
@@ -755,7 +755,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     boardet.statuser = STANDARD.statuser.map((x) => ({ ...x }));
     const r = await registrerMedBoard();
     await r.kall;
-    expect(boardet.typer).toEqual([TOPICTYPE]);
+    expect(boardet.typer).toEqual(['Krav om endringsordre', 'Endringsordre']);
     expect(boardet.statuser).toEqual([
       { navn: 'Åpen', type: 'open', farge: '#1f8a3b' },
       { navn: 'Lukket', type: 'closed', farge: '#8a8f98' },
@@ -765,19 +765,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       mappe: r.mappe,
       board: r.board,
     });
-    expect(linjer).toContain(`Boardet har fått typen «${TOPICTYPE}».`);
+    expect(linjer).toContain('Boardet har fått typen «Krav om endringsordre».');
+    expect(linjer).toContain('Boardet har fått typen «Endringsordre».');
     expect(linjer).toContain('Typen «Clash» er slettet.');
     expect(linjer).toContain('Statusen «Active» er slettet.');
     expect(linjer.at(-1)).toMatch(/Tilgangsstyringen i boardet settes i Catenda/);
   });
 
   it('en type og en status som er i bruk, står igjen og nevnes, og registreringen fullføres (#3050)', async () => {
-    boardet.typer = [TOPICTYPE, 'Clash'];
+    boardet.typer = [TOPICTYPENE.krav_om_endringsordre, 'Clash'];
     boardet.statuser.push({ navn: 'Active', type: 'open' });
     boardet.iBruk = new Set(['Clash', 'Active']);
     const r = await registrerMedBoard();
     await r.kall;
-    expect(boardet.typer).toEqual([TOPICTYPE, 'Clash']);
+    expect(boardet.typer).toEqual([TOPICTYPENE.krav_om_endringsordre, 'Clash', 'Endringsordre']);
     expect(linjer).toContain('Typen «Clash» er i bruk og står igjen.');
     expect(linjer).toContain('Statusen «Active» er i bruk og står igjen.');
     expect((await kobling(r.prosjekt))?.board).toBe(r.board);
@@ -826,7 +827,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     expect(linjer).toContain(
       `Boardet «Endringsmeldinger» er opprettet: ${uuidMedBindestreker(boardene[0].id)}.`
     );
-    expect(boardet.typer).toEqual([TOPICTYPE]);
+    expect(boardet.typer).toEqual(['Krav om endringsordre', 'Endringsordre']);
   });
 
   it('--opprett-board avvises før noe skrives når prosjektet har et board med samme navn (#3050)', async () => {

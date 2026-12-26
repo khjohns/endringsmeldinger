@@ -383,6 +383,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         topic: {
           tittel: 'Skiva',
           beskrivelse: `Saken i Termino: https://app.example.no/${o.prosjekt.id}/${sakId}/kjerne`,
+          type: 'Krav om endringsordre',
         },
       },
     ]);

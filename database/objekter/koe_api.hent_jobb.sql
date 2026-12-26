@@ -80,7 +80,7 @@ BEGIN
 
   SELECT j.jobb_id, j.jobbtype, j.lease, j.sak_id, j.prosjekt_id,
          j.korrelasjons_id, j.logg_aktor_id AS aktor_id,
-         LOWER(CONVERT(nvarchar(36), j.catenda_board_id)) AS catenda_board_id, j.tittel,
+         LOWER(CONVERT(nvarchar(36), j.catenda_board_id)) AS catenda_board_id, j.tittel, j.sakstype,
          o.dokumentnoekkel, o.innhold AS oppdrag,
          t.catenda_board_id AS topic_board_id, t.catenda_topic_id AS topic_id,
          t.catenda_topic_nummer AS topic_nummer,

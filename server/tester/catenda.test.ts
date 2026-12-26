@@ -19,7 +19,7 @@ import {
   Integrasjonsnokkel,
   medEndringsflagg,
   STOERSTE_BREV,
-  TOPICTYPE,
+  TOPICTYPENE,
   topicoppretter,
   UsikkertCatendautfall,
   VarigCatendaavvik,
@@ -549,14 +549,14 @@ describe('topicen på boardet for innboksen (#819)', () => {
       json: {
         guid: topic,
         title: 'Rystelser',
-        topic_type: TOPICTYPE,
+        topic_type: TOPICTYPENE.krav_om_endringsordre,
         bimsync_creation_author: { user: { ref: BRUKER, name: 'Kari' } },
         bimsync_issue_number: 23,
       },
     });
     expect(await new CatendaOAuth(oppsett()).topic(board, topic, 't')).toEqual({
       tittel: 'Rystelser',
-      type: TOPICTYPE,
+      type: TOPICTYPENE.krav_om_endringsordre,
       forfatter: hex(BRUKER),
       nummer: 23,
     });
@@ -565,7 +565,9 @@ describe('topicen på boardet for innboksen (#819)', () => {
   });
 
   it('en topic uten forfatter gir forfatteren null', async () => {
-    svar = () => ({ json: { guid: topic, title: 'x', topic_type: TOPICTYPE } });
+    svar = () => ({
+      json: { guid: topic, title: 'x', topic_type: TOPICTYPENE.krav_om_endringsordre },
+    });
     expect(await new CatendaOAuth(oppsett()).topic(board, topic, 't')).toMatchObject({
       forfatter: null,
       nummer: null,
@@ -586,7 +588,10 @@ describe('topicen på boardet for innboksen (#819)', () => {
   });
 
   it.each([
-    ['for en annen topic', { guid: uuid(8), title: 'x', topic_type: TOPICTYPE }],
+    [
+      'for en annen topic',
+      { guid: uuid(8), title: 'x', topic_type: TOPICTYPENE.krav_om_endringsordre },
+    ],
     ['som ikke er et objekt', []],
   ])('et svar %s er et varig avvik', async (_, json) => {
     svar = () => ({ json });
@@ -647,6 +652,7 @@ describe('topicen for en sak fra appen (#741)', () => {
   const topic = {
     tittel: 'Endret fundamentering',
     beskrivelse: 'Saken: https://app.example.no/p/s/kjerne',
+    type: 'Endringsordre',
   };
 
   it('poster tittelen, beskrivelsen og typen uten status, og gir GUID-en og nummeret (punkt 15)', async () => {
@@ -666,9 +672,8 @@ describe('topicen for en sak fra appen (#741)', () => {
     expect(JSON.parse(m.raa)).toEqual({
       title: topic.tittel,
       description: topic.beskrivelse,
-      topic_type: TOPICTYPE,
+      topic_type: 'Endringsordre',
     });
-    expect(TOPICTYPE).toBe('Krav om endringsordre');
   });
 
   it.each([
@@ -1074,7 +1079,9 @@ describe('brevet som dokument med referansen på topicen (#371)', () => {
       true
     );
     expect(
-      await etter(() => oauth.opprettTopic(BOARD, { tittel: 't', beskrivelse: 'b' }, 'i'))
+      await etter(() =>
+        oauth.opprettTopic(BOARD, { tittel: 't', beskrivelse: 'b', type: 'Endringsordre' }, 'i')
+      )
     ).toBe(true);
   });
 
@@ -1139,7 +1146,11 @@ describe('brevet som dokument med referansen på topicen (#371)', () => {
         dokumentleverandoer(catenda).lastOppDokument(maal, dokument)
       ).catch(() => {}),
       medEndringsflagg(topic, () =>
-        topicoppretter(catenda).opprettTopic(BOARD, { tittel: 't', beskrivelse: 'b' })
+        topicoppretter(catenda).opprettTopic(BOARD, {
+          tittel: 't',
+          beskrivelse: 'b',
+          type: 'Endringsordre',
+        })
       ).catch(() => {}),
     ]);
     expect(mottatt.filter((m) => m.sti === '/oauth2/token')).toHaveLength(1);

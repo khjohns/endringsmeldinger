@@ -32,8 +32,9 @@ import { kjenteLoggfelter } from './logg.ts';
 import { lenke, PRODUKTNAVN, somTekst } from './catendatekst.ts';
 import { erObjekt, tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
+import { KRAV_OM_ENDRINGSORDRE } from '../kjerne/typer.ts';
 import { kontraktssideUtenSesjon, sesjonskontekst, uuidMedBindestreker } from './autorisasjon.ts';
-import { TOPICTYPE, type Innboksoppslag, type Kommentar } from './catenda.ts';
+import { TOPICTYPENE, type Innboksoppslag, type Kommentar } from './catenda.ts';
 import { sql, utenKontekst, type Pool } from './datalag.ts';
 import { catendaIdentitet } from './innlogging.ts';
 import {
@@ -407,7 +408,7 @@ export async function behandle(
     throw new TopicenFinnesIkke(ut('ugyldig_hendelse', 'Catenda finner ikke topicen på boardet.'));
   if (topic.forfatter && topic.forfatter === (await avh.catenda.integrasjonensBruker()))
     return ut('laget_av_integrasjonen');
-  if (topic.type !== TOPICTYPE) return ut('sakstype_ikke_stoettet');
+  if (topic.type !== TOPICTYPENE[KRAV_OM_ENDRINGSORDRE]) return ut('sakstype_ikke_stoettet');
   if (!topic.forfatter) return ut('ukjent_forfatter');
   const foer = await hentemerke(avh.datalag);
   const medlemmer = await avh.catenda.medlemmer(catendaProsjekt);

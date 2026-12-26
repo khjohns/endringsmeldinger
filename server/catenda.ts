@@ -14,6 +14,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { erObjekt } from '../kjerne/format/skjema.ts';
+import type { Sakstype } from '../kjerne/typer.ts';
 import { catendaId, uuidMedBindestreker, type Catenda } from './autorisasjon.ts';
 import type { Medlem } from './medlemskap.ts';
 import { UUID } from './datalag.ts';
@@ -722,7 +723,7 @@ export class CatendaOAuth {
   async opprettTopic(boardId: string, topic: NyTopic, token: string): Promise<LagetTopic> {
     const svar = await forespoersel(this.#oppsett, 'POST', `${boardsti(boardId)}/topics`, {
       token,
-      json: { title: topic.tittel, description: topic.beskrivelse, topic_type: TOPICTYPE },
+      json: { title: topic.tittel, description: topic.beskrivelse, topic_type: topic.type },
     });
     return {
       guid: idFraSvar(svar, 'guid', 'Catenda svarte uten topic'),
@@ -1126,8 +1127,11 @@ function topicforfatter(topic: Rad): string | null {
   return erObjekt(bruker) ? catendaId(bruker.ref) : null;
 }
 
-/** Typen topicen for en sak fra appen får (#741 punkt 15). */
-export const TOPICTYPE = 'Krav om endringsordre';
+/** Typen topicen for en sak fra løsningen får, etter sakstypen (KT-U12, #741 punkt 15). */
+export const TOPICTYPENE: Record<Sakstype, string> = {
+  krav_om_endringsordre: 'Krav om endringsordre',
+  endringsordre: 'Endringsordre',
+};
 
 export interface Kommentar {
   id: string;
@@ -1145,6 +1149,8 @@ export interface EgenBruker {
 export interface NyTopic {
   tittel: string;
   beskrivelse: string;
+  /** En av `TOPICTYPENE`. */
+  type: string;
 }
 
 const ROLLER: Record<string, Medlem['rolle']> = {
