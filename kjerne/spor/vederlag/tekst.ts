@@ -216,7 +216,7 @@ function cellenUtenBeloep(
     ? ordetForOppgjoersformen(p, form.oensket)
     : form.kreverTilbud
       ? svarordlyd.tilbudKrevesICellen
-      : 'Avslått';
+      : svarordlyd.avslaattICellen;
 }
 
 /** Brevet eller dokumentet varselet `id` i vederlaget står i. */
@@ -954,12 +954,13 @@ function postsvaret(p: PostenIOversikten, sammenhengen: Svarsammenhengen): Posts
     beloepet === null
       ? ledd(cellenUtenBeloep(p, standpunktetTilFormen(p, standpunkter)))
       : [kronerledd(beloepet)];
-  if (!saerskilt) return { p, beloep: beloepet, svaret, hvisITide: null, ruter, standpunkter };
-  const begrenset = saerskilt.begrenset === undefined ? null : beloep(saerskilt.begrenset)!;
+  if (saerskilt?.begrenset === undefined)
+    return { p, beloep: beloepet, svaret, hvisITide: null, ruter, standpunkter };
+  const begrenset = beloep(saerskilt.begrenset)!;
   return {
     p,
     beloep: begrenset,
-    svaret: begrenset === null ? ledd(svarordlyd.ikkeILagetICellen) : [kronerledd(begrenset)],
+    svaret: [kronerledd(begrenset)],
     hvisITide: svaret,
     ruter,
     standpunkter,
@@ -990,7 +991,9 @@ function standpunktsrutene(
   const ordnet = standpunkter.map((x) => (lagetFor(x) === null ? x : medLag[neste++]!));
   return ordnet.map((x) => {
     const lag = lagetFor(x);
-    const egne = foran.filter((i) => lag !== null && lag > i.lag);
+    // Innsigelsen etter punkt 34.3.3 uten eget ledd (arbeidsvalg 6 i #3560) gjelder fortsatt bare enhetspriser.
+    const utenLedd = x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide && lag === null;
+    const egne = foran.filter((i) => utenLedd || (lag !== null && lag > i.lag));
     if (x.art === 'beloep') return { x, ruter: tallraden(x, felles, egne, b) };
     const rutene = standpunktsruten(x, navn, felles.length + egne.length > 0, sammenhengen);
     const ruter: Blankettradrute[] = [];
@@ -1043,11 +1046,16 @@ function hvisInnsigelsenIkkeFoererFrem(x: Standpunkt): string | null {
   if (i === null) return null;
   if (x.art === 'justering') return BLANKETT.hvisJusteringen;
   if (x.art === 'oppgjoersform') {
+    if (menerUtenJustering(x)) return BLANKETT.hvisJusterteEnhetspriser;
     const regelen = regelenI(x);
     return regelen && BLANKETT.leggesTilGrunn[regelen];
   }
   return x.art === 'rettidighet' && x.hjemmel !== '34.1.2' ? BLANKETT.komITide(x.hjemmel) : null;
 }
+
+/** Totalentreprenøren krever justerte enhetspriser, og byggherren mener at enhetsprisene gjelder uten justering. */
+const menerUtenJustering = (x: Oppgjoeret): boolean =>
+  !x.aksepterer && x.kravetsForm === 'justerte_enhetspriser' && x.oensket === 'enhetspriser';
 
 /** Beregningsregelen totalentreprenøren krever, eller `null` for et tilbud. */
 const regelenI = (x: Oppgjoeret): Beregningsregel | null =>
@@ -1084,16 +1092,18 @@ function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
       BLANKETT.oppgjoer
     );
 
-  const ordene = regelen
-    ? BLANKETT.godtarIkkeRegelen(
-        regelen,
-        navn,
-        x.oensketJustert ? undefined : x.oensket,
-        x.kreverTilbud === true
-      )
-    : x.oensket
-      ? BLANKETT.aksepterIkkeTilbudet(navn, x.oensket)
-      : (['Byggherren aksepterer ikke tilbudet.', ''] as const);
+  if (!regelen && !x.oensket)
+    throw new KanIkkeUttrykkes('svaret sier ikke hvilken oppgjørsform byggherren mener');
+  const ordene = menerUtenJustering(x)
+    ? BLANKETT.bestriderJusteringen(navn)
+    : regelen
+      ? BLANKETT.godtarIkkeRegelen(
+          regelen,
+          navn,
+          x.oensketJustert ? undefined : x.oensket,
+          x.kreverTilbud === true
+        )
+      : BLANKETT.aksepterIkkeTilbudet(navn, x.oensket!);
   const tekst = medStandpunktet(ordene);
   if (x.oensketJustert) tekst.push(...ledd(BLANKETT.menerJusterte(navn)));
   return {
@@ -1105,9 +1115,33 @@ function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
           ? svarordlyd.oppgjoersformICellen[x.oensket]
           : x.kreverTilbud
             ? svarordlyd.tilbudKrevesICellen
-            : 'Avslått'
+            : svarordlyd.avslaattICellen
     ),
   };
+}
+
+/** Hvilke av varslene kravposten bygger på innsigelsen gjelder, når den ikke gjelder alle. */
+function bareNoenAvVarslene(x: Rettidighet, { krav, b }: Svarsammenhengen): Blankettledd[] {
+  const mot = x.motVarslene;
+  const varslene = krav
+    ? (kravposterI(krav).find((p) => p.id === x.gjelder)?.varsler ?? []).filter(
+        (v) => v.hjemmel === x.hjemmel
+      )
+    : [];
+  if (!mot || varslene.every((v) => mot.includes(v.id))) return [];
+  return ledd(
+    BLANKETT.gjelderBareVarslene(
+      liste(
+        varslene
+          .filter((v) => mot.includes(v.id))
+          .map((v) =>
+            v.gjelder === undefined
+              ? `varselet i ${stedetForVarsel(v.id, b.t.j)}`
+              : BLANKETT.varseletOm(v.gjelder)
+          )
+      )
+    )
+  );
 }
 
 /**
@@ -1154,7 +1188,7 @@ function varselruten(
             ...(x.iTide
               ? BLANKETT.girOppIkkeVarslet(foer, navn)
               : BLANKETT.ikkeVarslet(foer, varselbrevet))
-          ),
+          ).concat(bareNoenAvVarslene(x, sammenhengen)),
           BLANKETT.varselFoerOppstart,
           bestemmelsen(x.hjemmel)
         ),
@@ -1170,7 +1204,7 @@ function varselruten(
       return tekst
         ? [
             felt(
-              tekst,
+              [...tekst, ...bareNoenAvVarslene(x, sammenhengen)],
               BLANKETT.varselOmEnhetspriser,
               `${bestemmelsen(x.hjemmel)}${BLANKETT.ledd['34.3.3']}`
             ),
@@ -1189,7 +1223,11 @@ function varselruten(
       return [
         {
           ...felt(
-            [...tekst, ...ledd(begrenset === null ? '' : BLANKETT.godkjennerEtterDette)],
+            [
+              ...tekst,
+              ...bareNoenAvVarslene(x, sammenhengen),
+              ...ledd(begrenset === null ? '' : BLANKETT.godkjennerEtterDette),
+            ],
             BLANKETT.saerskiltVarsel,
             `${bestemmelsen(x.hjemmel)}${BLANKETT.ledd['34.1.3']}`
           ),
@@ -1301,7 +1339,7 @@ function oppgjoeretISammendraget(x: Postsvaret): {
 } {
   const kreverTilbud = x.standpunkter.some((s) => s.art === 'oppgjoersform' && s.kreverTilbud);
   const tilbudet = kreverTilbud ? ledd(BLANKETT.kravOmTilbud) : null;
-  if (x.hvisITide) return { svaret: tilbudet ?? x.hvisITide, forutsetter: '34.1.3' };
+  if (x.hvisITide) return { svaret: x.hvisITide, forutsetter: '34.1.3' };
   if (tilbudet) return { svaret: tilbudet, forutsetter: null };
   const justeringen = x.standpunkter.find((s) => s.art === 'justering');
   const godtarRegelen = x.standpunkter.some((s) => s.art === 'oppgjoersform' && s.aksepterer);

@@ -196,6 +196,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
         gjelder: v.gjelder as string,
         iTide: v.mener === null,
         ...(v.mener === null ? {} : { mener: v.mener as MenerOmVarselet }),
+        ...('mot_varslene' in v ? { motVarslene: v.mot_varslene as string[] } : {}),
       };
     }
     const e = element(v, STANDPUNKT, 'art', stedet);
@@ -228,6 +229,10 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(
             `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2 eller i vederlaget`
           );
+        if ('mot_varslene' in e && !fulltVederlagssvar)
+          throw new Uforstaatt(
+            `${sti}: varslene innsigelsen gjelder, står bare i et svar på vederlagskravet`
+          );
         return {
           id,
           art,
@@ -235,6 +240,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           hjemmel: e.hjemmel as Hjemmel,
           iTide: e.i_tide as boolean,
           ...('mener' in e ? { mener: e.mener as MenerOmVarselet } : {}),
+          ...('mot_varslene' in e ? { motVarslene: e.mot_varslene as string[] } : {}),
           ...('begrenset_beloep' in e ? { begrenset: e.begrenset_beloep as number } : {}),
         };
       default:
