@@ -81,7 +81,7 @@
     startvalg as fristkravstart,
     type Fristkravvalg,
   } from './fristkrav';
-  import { tomtLagtTil, type Lagttilvalg } from './korrespondansen';
+  import { avsenderne, tomtLagtTil, utfyltFra, type Lagttilvalg } from './korrespondansen';
   import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
@@ -494,8 +494,8 @@
   }
   /** Korrespondansen slik kortene viser til den, når parten har fylt ut nok. */
   const omtalen = (v: Lagttilvalg) =>
-    v.avsender && v.korrespondanse.type && v.korrespondanse.dato
-      ? omtalenAvKorrespondansen(v.avsender, v.korrespondanse.type, v.korrespondanse.dato)
+    avsenderne(v).length && v.korrespondanse.type && v.korrespondanse.dato
+      ? omtalenAvKorrespondansen(avsenderne(v), v.korrespondanse.type, v.korrespondanse.dato)
       : null;
   function korrespondansetittelen(gjelder: string) {
     return gjelder === NY ? LEGG_TIL.tittel : LEGG_TIL.tittelPaaNytt;
@@ -1301,37 +1301,20 @@
     const kan = (h: 'svare' | 'revidere') => kjernesak.handlinger.includes(`${h}:${s}`);
     if (kan('revidere') && !kan('svare')) valg.erstatter = u?.spor[s].gjeldendeSvar?.id;
   }
-  /**
-   * D-13 og U-12 i BF-49: skjemaet for korrespondansen, utfylt fra dokumentasjonen `b` og med
-   * henvisningen til den (`retter`), så parten kan velge det den er etter kontrakten.
-   */
+  /** U-12 i BF-49: skjemaet utfylt fra dokumentet `b`, som legges til på nytt i stedet for det (OV-U17). */
   function leggTilPaaNytt(u: Utledning, b: Brevet) {
     const d = u.dokumentene.find((x) => x.id === b.id);
     if (!d) return;
-    aapneKorrespondansen(b.id, {
-      avsender: b.avsender,
-      spor: [...new Set(d.innhold.flatMap((p) => p.spor ?? []))],
-      korrespondanse: {
-        type: b.korrespondansetype,
-        sendemaate: b.sendemaate,
-        dato: b.sendt ?? '',
-        // Dokumentet er alt i saken; størrelsen er ikke lagret med det.
-        vedlegg: d.dokumentasjon.map((v) => ({ ...v, stoerrelse: 0 })),
-        beskrivelse: b.beskrivelse ?? '',
-        retter: b.id,
-        // OV-U133: henvisningen står til parten fjerner den. Den gjelder motpartens registrering
-        // slik den står nå, helst den tråden viser (OV-U132).
-        ...(d.sammeKorrespondanse
-          ? {
-              samme:
-                [b.vistI, ...b.ogsaaLagtTil.map((o) => o.id).reverse()].find((id) => {
-                  const x = brev.find((y) => y.id === id);
-                  return x !== undefined && x.lagtTilAv !== b.lagtTilAv;
-                }) ?? undefined,
-            }
-          : {}),
-      },
-    });
+    // OV-U133: henvisningen står til parten fjerner den. Den gjelder motpartens dokument slik det
+    // står nå, helst det tråden viser (OV-U132).
+    const samme =
+      d.sammeKorrespondanse === null
+        ? undefined
+        : [b.vistI, ...b.ogsaaLagtTil.map((o) => o.id).reverse()].find((id) => {
+            const x = brev.find((y) => y.id === id);
+            return x !== undefined && x.lagtTilAv !== b.lagtTilAv;
+          });
+    aapneKorrespondansen(b.id, utfyltFra(d, samme ?? undefined));
   }
   /** Dokumentet er lagt til. */
   function lagtTilKvittering(x: Utkast) {

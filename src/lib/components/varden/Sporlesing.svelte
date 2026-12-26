@@ -786,6 +786,7 @@
 <!-- Et spor uten varsel eller krav har betegnelsen og handlingene i hodet (U-2 i BF-51). -->
 {#snippet tomtHode()}
   {#if spor !== 'forhold'}<Tomtspor
+      {u}
       {spor}
       handlinger={primaer || utenBrev.length ? vedBrevet : undefined}
     />{/if}
@@ -872,6 +873,7 @@
 {#snippet registreringene(b: Brevet, iRaden: boolean)}
   <Registreringene
     brev={b}
+    saksbrev={alleBrev}
     {iRaden}
     {oeverst}
     {vedleggslevering}

@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import type { Utledning } from '#kjerne/utledning/typer.ts';
+  import Dokumentsier from './Dokumentsier.svelte';
   import Kravkort from './Kravkort.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
@@ -57,7 +58,9 @@
         </section>
       {/each}
     {:else}
-      <p class="ikke-svart">{FORHOLDET.ikkeBesvart}</p>
+      <p class="ikke-svart">
+        <Dokumentsier {u} spor="forhold" ikkeBesvart={FORHOLDET.ikkeBesvart} />
+      </p>
     {/if}
     <!-- Det tidligere svaret leses mot byggherrens gjeldende svar, også når det gjelder en eldre
          påberopelse (OV-U110). -->

@@ -16,6 +16,7 @@
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
   import Sporside from './Sporside.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
+  import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaret from './KravetOgSvaret.svelte';
   import {
@@ -161,6 +162,7 @@
 </Sporside>
 
 <VarslerOgDatoer {u} {alle} spor="vederlag" {onles} />
+<IkkeSendtSomBrev {u} {alle} spor="vederlag" {onles} />
 {@render varselblokk?.()}
 
 {#if k}<KravetOgSvaret

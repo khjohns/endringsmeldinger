@@ -1,7 +1,7 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
-import type { Brevet, Brevref } from '../lesing';
-import { brevref, brevrefStor } from './felles';
+import { avsendereI, type Brevet, type Brevref } from '../lesing';
+import { brevref, brevrefStor, partene } from './felles';
 import { dato, haerdet } from './format';
 import { TRAADEN } from './traaden';
 
@@ -17,7 +17,7 @@ const ETTER_SVARET: Record<Spor, string> = {
  * Teksten i brevet kommer fra kjernen.
  */
 export const INNLEGGET = haerdet({
-  /** Lenken i hodet til tråden, som «Legg til korrespondanse» (unntaket 26.11 i #1377). */
+  /** Lenken i hodet til tråden, som «Legg til dokument» (unntaket 26.11 i #1377). */
   send: 'Send innlegg',
   /** Overskriften før parten har skrevet tittelen. */
   tittel: 'Innlegg',
@@ -25,7 +25,7 @@ export const INNLEGGET = haerdet({
   /** Det nye innlegget viser først til motpartens siste brev (U-2), som står i feltet. */
   viserTilHjelp: 'Du kan velge et annet brev i saken.',
   brevvalg: (b: Brevet) =>
-    `${brevrefStor(b)} · ${TRAADEN.hva(b)} · ${stor(PARTEN[b.avsender])} · ${dato(b.sendt ?? b.registrert)}`,
+    `${brevrefStor(b)} · ${TRAADEN.hva(b)} · ${stor(partene(avsendereI(b)))} · ${dato(b.sendt ?? b.registrert)}`,
   tittelfelt: 'Tittel',
   tekstfelt: 'Tekst',
   vedlegg: 'Vedlegg',

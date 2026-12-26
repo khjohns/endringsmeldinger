@@ -9,6 +9,7 @@
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
+  import Dokumentsier from './Dokumentsier.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
@@ -123,7 +124,9 @@
           {/each}
         </ul>
       {:else}
-        <p class="ikke-svart">{VEDERLAGET.ikkeSvart}</p>
+        <p class="ikke-svart">
+          <Dokumentsier {u} spor="vederlag" ikkeBesvart={VEDERLAGET.ikkeSvart} />
+        </p>
       {/if}
     </div>
   {/if}

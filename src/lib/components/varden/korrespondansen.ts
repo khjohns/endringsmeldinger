@@ -1,13 +1,23 @@
 /**
- * Korrespondansen sendt utenfor løsningen, slik den felles komponenten `Korrespondansen.svelte`
- * samler den: typen, datoen det ble sendt, sendemåten for et brev (U-1 i BF-49), dokumentet og beskrivelsen
- * (OV-U79, VS-U34, A1 i #2056). Varselet i skjemaet for ny sak, fristkravet og vederlagskravet, og
- * kravet, svaret og aksepten som legges til (OV-U98), bruker det.
+ * Dokumentet partene legger til i saken (OV-U150 punkt 2): feltene den felles komponenten
+ * `Korrespondansen.svelte` samler (typen, datoen, sendemåten for et brev, filen og beskrivelsen), og
+ * punktene med det hver part har sagt i det.
  */
-import type { Korrespondansetype, Part, Sendemaate, Spor } from '#kjerne/typer.ts';
+import {
+  VARSELSPOR,
+  type HenvisningTilHendelse,
+  type Korrespondansetype,
+  type Part,
+  type Punktart,
+  type Sendemaate,
+  type Spor,
+  type Varselhjemmel,
+} from '#kjerne/typer.ts';
+import type { DokumentISaken } from '#kjerne/utledning/typer.ts';
+import { registrertDato } from '#kjerne/format/leser.ts';
 import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
-import type { Brevet } from './lesing';
+import { avsendereI, type Brevet } from './lesing';
 import { KORRESPONDANSEN, LEGG_TIL, type Korrespondansehva } from './tekster';
 
 export interface Korrespondansevalg {
@@ -116,13 +126,13 @@ export const kanRegistreres = (r: ReturnType<typeof registreringen>): boolean =>
   r.dokumentasjon.length > 0;
 
 /**
- * OV-U131: korrespondansen motparten har lagt til fra avsenderen, som ikke er rettet, og som parten
- * kan oppgi er samme korrespondanse. Kjernen avviser en annen (`sammeKorrespondansen`).
+ * OV-U131: dokumentene motparten har lagt til, som ikke er rettet, og der en av avsenderne har sagt
+ * noe. Parten kan oppgi at ett av dem er samme korrespondanse. Kjernen avviser en annen (`sammeKorrespondansen`).
  */
 export const motpartensKorrespondanse = (
   brev: readonly Brevet[],
   part: Part | null,
-  avsender: Part | null
+  avsendere: readonly Part[]
 ): Brevet[] =>
   part === null
     ? []
@@ -131,7 +141,7 @@ export const motpartensKorrespondanse = (
           b.sendt !== null &&
           b.lagtTilAv !== part &&
           b.rettetAv === null &&
-          b.avsender === (avsender ?? part)
+          avsendereI(b).some((p) => avsendere.includes(p))
       );
 
 /**
@@ -147,40 +157,154 @@ export async function leggTilISaken(
   return (await kjernesak.send(kommando, undefined, vedlegg)) ? null : (kjernesak.feil ?? annet);
 }
 
-/** Det parten har fylt ut i skjemaet for et dokument (OV-U79, OV-U150 punkt 2). */
+/** Det et punkt gjelder: et av sporene, eller hele saken. */
+export type Punktspor = Spor | 'saken';
+
+/** Ett punkt i skjemaet: én ting en part har sagt i dokumentet (OV-U150 punkt 2). */
+export interface Punktvalg {
+  /** Skiller punktene i skjemaet. */
+  noekkel: number;
+  /** Punktet i dokumentet som rettes. Det beholder ID-en (`Punktutkast`). */
+  id?: string;
+  /** Parten som har sagt det, uten forhåndsvalg (U-2 i BF-49). */
+  avsender: Part | null;
+  art: Punktart | null;
+  /** Sporet for alt annet enn et varsel, der bestemmelsen gir sporet. */
+  spor: Punktspor;
+  /** Bare for et varsel. */
+  hjemmel: Varselhjemmel | null;
+  svarerPaa: HenvisningTilHendelse | null;
+  /** Fra dokumentet som rettes. Skjemaet spør ikke om det. */
+  gjelder?: string;
+}
+
+/** Det parten har fylt ut i skjemaet for et dokument (OV-U150 punkt 2). */
 export interface Lagttilvalg {
   korrespondanse: Korrespondansevalg;
-  /** Parten som har sagt det som står i dokumentet, uten forhåndsvalg (U-2 i BF-49). */
-  avsender: Part | null;
-  /** Sporene dokumentet gjelder. Tom gjelder saken (OV-U79). */
-  spor: Spor[];
+  punkter: Punktvalg[];
 }
+
+/** Et nytt punkt. Sporet er det skjemaet er åpnet fra. */
+export const nyttPunkt = (spor: Punktspor, foer: readonly Punktvalg[] = []): Punktvalg => ({
+  noekkel: Math.max(0, ...foer.map((p) => p.noekkel)) + 1,
+  avsender: null,
+  art: null,
+  spor,
+  hjemmel: null,
+  svarerPaa: null,
+});
 
 export const tomtLagtTil = (spor: Spor): Lagttilvalg => ({
   korrespondanse: tomKorrespondanse(),
-  avsender: null,
-  spor: [spor],
+  punkter: [nyttPunkt(spor)],
 });
 
-/** Det som mangler i skjemaet, felt for felt, med meldingen ved feltet. */
-export function lagttilmangler(
-  v: Lagttilvalg
-): Partial<Record<Korrespondansefelt | 'avsender', string>> {
+/** Partene som har sagt noe i dokumentet, totalentreprenøren først. */
+export const avsenderne = (v: Pick<Lagttilvalg, 'punkter'>): Part[] =>
+  (['TE', 'BH'] as const).filter((p) => v.punkter.some((x) => x.avsender === p));
+
+/** Skjemaet utfylt fra dokumentet `d`, som det legges til på nytt i stedet for (OV-U17). */
+export const utfyltFra = (d: DokumentISaken, samme: string | undefined): Lagttilvalg => ({
+  korrespondanse: {
+    type: d.korrespondansetype,
+    sendemaate: d.sendemaate,
+    dato: d.sendt,
+    // Filene er alt i saken. Størrelsen er ikke lagret med dem.
+    vedlegg: d.dokumentasjon.map((v) => ({ ...v, stoerrelse: 0 })),
+    beskrivelse: d.beskrivelse,
+    retter: d.id,
+    ...(samme ? { samme } : {}),
+  },
+  punkter: d.innhold.map((p, i) => ({
+    noekkel: i + 1,
+    id: p.id,
+    avsender: p.avsender,
+    art: p.art,
+    spor: p.spor ?? (p.hjemmel ? VARSELSPOR[p.hjemmel] : 'saken'),
+    hjemmel: p.hjemmel ?? null,
+    svarerPaa: p.svarer_paa ?? null,
+    ...(p.gjelder ? { gjelder: p.gjelder } : {}),
+  })),
+});
+
+export type Punktfelt = 'avsender' | 'art' | 'hjemmel';
+/** Nøkkelen for et felt i punktet `noekkel`. ID-en for feltet og nøkkelen for feilen bygges av den. */
+export const punktfeltet = (felt: Punktfelt | 'spor' | 'svarer-paa' | 'tittel', noekkel: number) =>
+  `${felt}-${noekkel}`;
+
+/** Det som mangler i skjemaet, med nøkkelen for feltet og meldingen, i rekkefølgen feltene står. */
+export function lagttilmangler(v: Lagttilvalg): [string, string][] {
+  const mangler = korrespondansemangler(v.korrespondanse, { hva: 'korrespondanse' });
+  const flere = v.punkter.length > 1;
+  const punktene = v.punkter.flatMap((p, i): [string, string][] => {
+    const M = LEGG_TIL.punktMangler;
+    const om = (tekst: string) => (flere ? LEGG_TIL.iPunktet(i + 1, tekst) : tekst);
+    return [
+      ...(p.avsender === null
+        ? [[punktfeltet('avsender', p.noekkel), om(M.avsender)] satisfies [string, string]]
+        : []),
+      ...(p.art === null
+        ? [[punktfeltet('art', p.noekkel), om(M.art)] satisfies [string, string]]
+        : []),
+      ...(p.art === 'varsel' && p.hjemmel === null
+        ? [[punktfeltet('hjemmel', p.noekkel), om(M.hjemmel)] satisfies [string, string]]
+        : []),
+    ];
+  });
+  const felt = (f: Korrespondansefelt): [string, string][] => (mangler[f] ? [[f, mangler[f]]] : []);
+  return [
+    ...KORRESPONDANSEFELTENE.filter((f) => f !== 'beskrivelse').flatMap(felt),
+    ...punktene,
+    ...felt('beskrivelse'),
+  ];
+}
+
+/** Punktet i kommandoen. Bestemmelsen følger bare et varsel, og gir sporet (VS-U146 punkt 8). */
+function punktutkastet(p: Punktvalg) {
   return {
-    ...korrespondansemangler(v.korrespondanse, { hva: 'korrespondanse' }),
-    ...(v.avsender === null ? { avsender: LEGG_TIL.avsenderMangler } : {}),
+    ...(p.id ? { id: p.id } : {}),
+    avsender: p.avsender!,
+    art: p.art!,
+    ...(p.art === 'varsel'
+      ? { hjemmel: p.hjemmel!, spor: VARSELSPOR[p.hjemmel!] }
+      : p.spor === 'saken'
+        ? {}
+        : { spor: p.spor }),
+    ...(p.gjelder ? { gjelder: p.gjelder } : {}),
+    ...(p.svarerPaa ? { svarer_paa: p.svarerPaa } : {}),
   };
 }
 
+/** Kommandoen som legger dokumentet til (OV-U150 punkt 2), når ingenting mangler (`lagttilmangler`). */
+export const dokumentkommandoen = (v: Lagttilvalg) => ({
+  type: 'registrert_brev' as const,
+  innhold: v.punkter.map(punktutkastet),
+  ...registreringen(v.korrespondanse),
+});
+
+/** Henvisningen til brevet eller dokumentet, med datoen kjernen har for det. */
+export const henvisningen = (
+  b: Pick<Brevet, 'id' | 'sendt' | 'registrert'>
+): HenvisningTilHendelse => ({
+  hendelse: b.id,
+  dato: b.sendt ?? registrertDato(b),
+});
+
 /**
- * Dokumentet i kommandoen (OV-U150 punkt 2), med ett punkt for hvert spor det gjelder, eller ett for saken.
- * Skjemaet spør ikke hva avsenderen har sagt, så arten er `annet`.
+ * Det et punkt fra `avsender` kan svare på: brevene og dokumentene tråden viser, der den andre parten har
+ * sagt noe. Henvisningen punktet alt har, står også når dokumentet den gjelder, er rettet.
  */
-export function dokumentasjonen(v: Lagttilvalg, avsender: Part) {
-  const punkt = { avsender, art: 'annet' as const };
-  return {
-    type: 'registrert_brev' as const,
-    innhold: v.spor.length ? v.spor.map((spor) => ({ ...punkt, spor })) : [punkt],
-    ...registreringen(v.korrespondanse),
-  };
-}
+export const kanBesvares = (
+  brev: readonly Brevet[],
+  avsender: Part | null,
+  { retter, valgt }: { retter?: string; valgt: HenvisningTilHendelse | null }
+): Brevet[] =>
+  brev.filter(
+    (b) =>
+      b.id === valgt?.hendelse ||
+      (b.id !== retter &&
+        b.rettetAv === null &&
+        b.vistI === null &&
+        avsender !== null &&
+        avsendereI(b).some((p) => p !== avsender))
+  );

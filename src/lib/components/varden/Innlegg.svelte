@@ -10,9 +10,9 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Felt, { beskrevetAv } from './Felt.svelte';
   import Filvalg from './Filvalg.svelte';
   import Linjefelt from './Linjefelt.svelte';
+  import Nedtrekk from './Nedtrekk.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Skjematidslinje from './Skjematidslinje.svelte';
   import { innlegget, type Innleggsvalg } from './kommandoer';
@@ -127,19 +127,13 @@
   {/snippet}
 
   <div class="felter">
-    <Felt id={id('gjelder')} etikett={INNLEGGET.viserTil} hjelp={INNLEGGET.viserTilHjelp}>
-      <span class="velger">
-        <select
-          id={id('gjelder')}
-          bind:value={valg.gjelder}
-          aria-describedby={beskrevetAv(id('gjelder'), INNLEGGET.viserTilHjelp, null)}
-        >
-          {#each valgene as b (b.id)}
-            <option value={b.id}>{INNLEGGET.brevvalg(b)}</option>
-          {/each}
-        </select>
-      </span>
-    </Felt>
+    <Nedtrekk
+      id={id('gjelder')}
+      etikett={INNLEGGET.viserTil}
+      hjelp={INNLEGGET.viserTilHjelp}
+      valg={valgene.map((b) => ({ verdi: b.id, tekst: INNLEGGET.brevvalg(b) }))}
+      bind:verdi={valg.gjelder}
+    />
     <Linjefelt
       id={id('tittel')}
       etikett={INNLEGGET.tittelfelt}
@@ -175,31 +169,5 @@
     gap: var(--spacing-5);
     padding: var(--spacing-6) 0;
     border-bottom: var(--rule);
-  }
-  /* Panelrammen har kanten og luften (`Panelramme`). */
-  .velger {
-    display: flex;
-    border: var(--control-border);
-    border-radius: var(--r-felt);
-    background: var(--surface);
-  }
-  .velger:hover {
-    border-color: var(--ink-3);
-  }
-  .velger:focus-within {
-    outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
-  }
-  select {
-    flex: 1;
-    min-width: 0;
-    min-height: 44px;
-    padding: 0 var(--spacing-3);
-    border: 0;
-    font: 16px var(--font-sans);
-    color: var(--ink);
-    background: transparent;
-    outline: none;
-    text-overflow: ellipsis;
   }
 </style>

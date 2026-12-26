@@ -14,6 +14,7 @@
   import Kravkort from './Kravkort.svelte';
   import Sporside from './Sporside.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
+  import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaretIFristen from './KravetOgSvaretIFristen.svelte';
   import Melding from './Melding.svelte';
@@ -123,6 +124,7 @@
 </Sporside>
 
 <VarslerOgDatoer {u} {alle} spor="frist" {onles} />
+<IkkeSendtSomBrev {u} {alle} spor="frist" {onles} />
 {@render varselblokk?.()}
 
 {#if k}
