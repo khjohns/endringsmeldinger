@@ -789,7 +789,7 @@ sted = [
   "server/godkjenning.ts:PakkeAvsluttet",
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
 ]
-belegg = ["GFK-U34 punkt 1"]
+belegg = ["GFK-U34 punkt 1", "GFK-U48"]
 tester = ["server/tester/godkjenning.test.ts"]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring i denne delen."
@@ -872,7 +872,7 @@ sted = [
   "server/godkjenning.ts:IkkeLengerGodkjenner",
   "database/objekter/koe_api.registrer_godkjenningshandling.sql",
 ]
-belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6"]
+belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6", "GFK-U48"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
@@ -884,7 +884,7 @@ regel = "Godkjenneren har den samme tilgangen til saken som andre på byggherren
 sted = ["server/godkjenner.ts:visPakken", "server/godkjenning.ts:lesPakke"]
 belegg = ["GFK-U34 E3", "GFK-U48"]
 utfall = "med videre"
-grunn = "DL-U17 punkt 1 og CLAUDE.md viser fortsatt til GFK-U9. Det bør rettes der."
+grunn = "DL-U17 punkt 1 viser fortsatt til GFK-U9. Det bør rettes der."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [

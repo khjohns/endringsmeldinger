@@ -23,6 +23,7 @@
     "GFK-U45",
     "GFK-U46",
     "GFK-U47",
+    "GFK-U48",
     "EO-U49",
     "FO-U10",
     "KA-U52",
@@ -1689,6 +1690,11 @@
       "dato": "2026-12-23",
       "forhold": "#3307",
       "hva": "Skissen versjon 7 etter tilbakemeldingen fra oppdragsgiver: knappene under teksten på kortene, meldingene inn i høyrepanelet og «kan tapes»."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "#3533",
+      "hva": "GFK-U48: et svar som er lagt fram, hører til byggherren og ikke til ett team. Alle i byggherrens team kan se det, legge det fram og ta det tilbake. Skissen er ikke endret."
     }
   ]
 }

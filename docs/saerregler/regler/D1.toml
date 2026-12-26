@@ -1147,7 +1147,7 @@ dekker = [
 id = "D1-65"
 regel = "Byggherrens saksbehandler lager en godkjenningspakke for et svar og velger godkjenneren. Saksbehandleren kan ikke velge seg selv og kan ikke ha leserolle, men kan være med i flere av byggherrens team. Totalentreprenøren kan ikke lage en pakke."
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
-belegg = ["GFK-U34 punkt 1 og 3"]
+belegg = ["GFK-U34 punkt 1 og 3", "GFK-U48"]
 utfall = "med videre"
 endring = "Pakken må også kunne gjelde en endringsordre, også på papir (EO-U49 punkt 2, 3 og 52)."
 dekning = "utenfor kjernen"
@@ -1169,7 +1169,7 @@ sted = [
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
   "database/objekter/koe_api.registrer_godkjenningshandling.sql",
 ]
-belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6"]
+belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6", "GFK-U48"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
@@ -1261,7 +1261,7 @@ dekker = ["DK:koe_api.lag_godkjenningspakke:51409"]
 id = "D1-72"
 regel = "En ny pakke kan vise til den forrige bare når den er returnert eller trukket, i den samme saken. En pakke erstattes høyst én gang."
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
-belegg = ["GFK-U34"]
+belegg = ["GFK-U34", "GFK-U48"]
 utfall = "med videre"
 grunn = "GFK-U34 forutsetter at en ny pakke lages, men sier ikke hvordan den knyttes til den forrige. Teknisk regel. Serveren viser ikke til den forrige pakken ennå."
 dekning = "utenfor kjernen"
