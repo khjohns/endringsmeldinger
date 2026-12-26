@@ -13,6 +13,7 @@
  * grunnlaget endres ikke. Filene er beskrevet i `docs/domenetabell/sammenligning/README.md`.
  */
 
+import { AssertionError } from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -25,7 +26,7 @@ import { rapporten } from '../utledning/rapport.ts';
 import { KJERNE } from '../versjon.ts';
 import { kjoerbare, somForloep } from './brukerforloep.ts';
 import { kjoeringene, type FastForloep } from './journalsett.ts';
-import { MAALMODELL } from './kjoerer.ts';
+import { Forutsetning, MAALMODELL } from './kjoerer.ts';
 import { rapportstartjournal } from './rapportprosjekt.ts';
 
 /** Versjonen grunnlaget er laget av. */
@@ -49,8 +50,11 @@ export interface Foert {
   vedtak: string[];
   naa: string;
 }
-/** Steget som bygger det forløpet trenger, eller forskjellene etter stedet. */
-export type Foeringen = { venter: string } | Record<string, Foert>;
+/** Forskjellene i forløpet etter stedet, og steget som bygger det forløpet trenger når det venter. */
+export interface Foeringen {
+  venter?: string;
+  steder?: Record<string, Foert>;
+}
 export type Foeringene = Record<string, Foeringen>;
 
 export interface Forskjell {
@@ -128,17 +132,28 @@ async function rapportprosjektet(): Promise<FastForloep> {
   };
 }
 
-/** Forløpene slik kjernen skriver dem nå. Et forløp som stopper, eller som kjernen ikke forstår, er ikke med. */
-export async function resultatet(bare?: ReadonlySet<string>): Promise<Resultat> {
-  const ut: Resultat = {};
-  for (const [id, kjoeringen] of [...kjoeringene(), [PROSJEKTET, rapportprosjektet] as const]) {
+/**
+ * Forløpene slik kjernen skriver dem nå. Et forløp der et steg ikke kan utføres, eller som kjernen
+ * ikke forstår, er ikke med. `feil` har de andre feilene, som aldri kan føres.
+ */
+export async function resultatet(
+  bare?: ReadonlySet<string>
+): Promise<{ resultat: Resultat; feil: string[] }> {
+  const resultat: Resultat = {};
+  const feil: string[] = [];
+  // Forventningene prøves i testene av forløpene. Her vises tallet som er ulikt.
+  const alle = kjoeringene(() => undefined);
+  for (const [id, kjoeringen] of [...alle, [PROSJEKTET, rapportprosjektet] as const]) {
     if (bare && !bare.has(id)) continue;
-    const steder = await kjoeringen()
-      .then((f) => f && stedene(f))
-      .catch(() => null);
-    if (steder) ut[id] = steder;
+    try {
+      const f = await kjoeringen();
+      if (f) resultat[id] = stedene(f);
+    } catch (e) {
+      if (!(e instanceof Forutsetning || e instanceof AssertionError))
+        feil.push(`${id} stopper: ${String(e)}`);
+    }
   }
-  return ut;
+  return { resultat, feil };
 }
 
 const sum = (verdi: unknown): string =>
@@ -157,52 +172,75 @@ export function forskjellene(foer: Resultat, naa: Resultat): Forskjell[] {
   });
 }
 
-const venter = (f: Foeringen | undefined): f is { venter: string } =>
-  typeof (f as { venter?: unknown } | undefined)?.venter === 'string';
-
-const erFoert = (f: Forskjell, foert: Foeringene): boolean => {
-  const her = foert[f.forloep];
-  return venter(her) || (her?.[f.sted] as Foert | undefined)?.naa === sum(f.naa);
-};
+/** Kjernen avviser noe forløpet trenger, så et brev mangler. */
+const manglerBrev = (egne: readonly Forskjell[]): boolean =>
+  egne.some((f) => f.naa === undefined && f.sted.includes(' brev '));
 
 export const ikkeFoert = (alle: readonly Forskjell[], foert: Foeringene): Forskjell[] =>
-  alle.filter((f) => !erFoert(f, foert));
+  alle.filter((f) => {
+    const her = foert[f.forloep];
+    return !her?.venter && her?.steder?.[f.sted]?.naa !== sum(f.naa);
+  });
 
-/** Feilene i føringene: et vedtak som ikke finnes, en forskjell som er borte, og et forløp som ikke venter. */
+/** Vedtakene i registeret, og dem av dem som gjelder. */
+export interface Vedtakene {
+  kjente: ReadonlySet<string>;
+  gjelder: ReadonlySet<string>;
+}
+
+/** Feilene i føringene: et vedtak som ikke gjelder, en forskjell som er borte, og et forløp som ikke venter. */
 export function feilIFoeringene(
   alle: readonly Forskjell[],
   foert: Foeringene,
-  finnes: (vedtak: string) => boolean
+  { kjente, gjelder }: Vedtakene
 ): string[] {
-  return Object.entries(foert).flatMap(([forloep, her]) => {
+  return Object.entries(foert).flatMap(([forloep, { venter, steder }]) => {
     const egne = alle.filter((f) => f.forloep === forloep);
-    if (venter(her))
-      return egne.some((f) => f.naa === undefined && f.sted.includes(' brev '))
-        ? []
-        : [`${forloep} venter på ${her.venter}, men alle brevene blir skrevet`];
-    return Object.entries(her).flatMap(([sted, f]) => [
-      ...(egne.some((x) => x.sted === sted)
-        ? []
-        : [`${forloep}, ${sted}: er lik grunnlaget, så føringen skal bort`]),
-      ...(f.vedtak.length ? [] : [`${forloep}, ${sted}: mangler vedtaket`]),
-      ...f.vedtak.filter((v) => !finnes(v)).map((v) => `${forloep}, ${sted}: ${v} finnes ikke`),
-    ]);
+    return [
+      ...(venter && !manglerBrev(egne)
+        ? [`${forloep} venter på ${venter}, men alle brevene blir skrevet`]
+        : []),
+      ...Object.entries(steder ?? {}).flatMap(([sted, f]) => [
+        ...(venter || egne.some((x) => x.sted === sted)
+          ? []
+          : [`${forloep}, ${sted}: er lik grunnlaget, så føringen skal bort`]),
+        ...f.vedtak
+          .filter((v) => !kjente.has(v))
+          .map((v) => `${forloep}, ${sted}: ${v} finnes ikke`),
+        ...(f.vedtak.some((v) => gjelder.has(v))
+          ? []
+          : [`${forloep}, ${sted}: mangler et vedtak som gjelder`]),
+      ]),
+    ];
   });
 }
 
-/** Føringene med forskjellene ført med vedtakene. Vedtakene som alt står der, blir stående. */
+/**
+ * Føringene i forløpene `valgte` med forskjellene ført med vedtakene. Vedtakene som alt står der, blir
+ * stående. En føring som er lik grunnlaget, fjernes, og et forløp venter ikke lenger når alle brevene
+ * blir skrevet.
+ */
 export function foerForskjellene(
-  forskjeller: readonly Forskjell[],
+  alle: readonly Forskjell[],
   foert: Foeringene,
-  vedtak: readonly string[]
+  vedtak: readonly string[],
+  valgte: Iterable<string>
 ): Foeringene {
-  const ut = structuredClone(foert);
-  for (const f of forskjeller) {
-    const her = (ut[f.forloep] ??= {}) as Record<string, Foert>;
-    her[f.sted] = {
-      vedtak: [...new Set([...(her[f.sted]?.vedtak ?? []), ...vedtak])],
-      naa: sum(f.naa),
-    };
+  const ut = { ...foert };
+  for (const forloep of valgte) {
+    const egne = alle.filter((f) => f.forloep === forloep);
+    const foer = foert[forloep] ?? {};
+    if (foer.venter && manglerBrev(egne)) continue;
+    const steder = Object.fromEntries(
+      egne.map(({ sted, naa }): [string, Foert] => {
+        const gammel = foer.steder?.[sted];
+        return gammel?.naa === sum(naa)
+          ? [sted, gammel]
+          : [sted, { vedtak: [...new Set([...(gammel?.vedtak ?? []), ...vedtak])], naa: sum(naa) }];
+      })
+    );
+    if (egne.length) ut[forloep] = { steder };
+    else delete ut[forloep];
   }
   return ut;
 }
@@ -211,15 +249,40 @@ const lesJson = <T>(fil: string): T => JSON.parse(readFileSync(fil, 'utf8')) as 
 export const grunnlaget = () => lesJson<{ laget_av: string; forloep: Resultat }>(GRUNNLAG);
 export const foeringene = () => lesJson<Foeringene>(FORSKJELLER);
 
-const vedtaksfila = readFileSync(join(ROTEN, 'docs/plans/vedtak.md'), 'utf8');
-export const vedtaketFinnes = (vedtak: string): boolean =>
-  vedtaksfila.includes(`<a id="${vedtak.toLowerCase()}"></a>`);
+/** Vedtakene slik `saerregler.py` leser dem av vedtaksregisteret. */
+export function vedtakene(): Vedtakene {
+  const { status, stdout, stderr } = spawnSync(
+    'python3',
+    [
+      '-c',
+      'import json, saerregler as s; k, o = s.vh.vedtak(s.vh.vr.les()); print(json.dumps([sorted(k), sorted(set(k) - set(o))]))',
+    ],
+    {
+      cwd: ROTEN,
+      encoding: 'utf8',
+      env: { ...process.env, PYTHONPATH: join(ROTEN, 'docs/verktoy') },
+    }
+  );
+  if (status !== 0) throw new Error(`Vedtaksregisteret kan ikke leses: ${stderr}`);
+  const [kjente, gjelder] = JSON.parse(stdout) as [string[], string[]];
+  return { kjente: new Set(kjente), gjelder: new Set(gjelder) };
+}
 
-const linjene = (verdi: unknown): string[] =>
-  verdi === undefined ? ['(finnes ikke)'] : JSON.stringify(verdi, null, 1).split('\n');
+/** Verdiene med stien til hver av dem. En liste med tekster har ikke nummer, så en ny linje ikke flytter resten. */
+function verdiene(verdi: unknown, sti = ''): string[] {
+  if (verdi === undefined) return ['(finnes ikke)'];
+  if (verdi === null || typeof verdi !== 'object' || !Object.keys(verdi).length)
+    return [`${sti}: ${JSON.stringify(verdi)}`];
+  return Object.entries(verdi).flatMap(([felt, v]) =>
+    verdiene(
+      v,
+      Array.isArray(verdi) && typeof v === 'string' ? sti : [sti, felt].filter(Boolean).join('.')
+    )
+  );
+}
 
-/** Linjene som er ulike, uten rekkefølgen. */
-function ulikeLinjer({ foer, naa }: Forskjell): string {
+/** Verdiene som er ulike. */
+function ulikeVerdier({ foer, naa }: Forskjell): string {
   const uten = (a: string[], b: string[]) => {
     const igjen = [...b];
     return a.filter((l) => {
@@ -228,19 +291,18 @@ function ulikeLinjer({ foer, naa }: Forskjell): string {
       return i < 0;
     });
   };
-  const [a, b] = [linjene(foer), linjene(naa)];
-  const ut = [
-    ...uten(a, b).map((l) => `  - ${l.trim()}`),
-    ...uten(b, a).map((l) => `  + ${l.trim()}`),
-  ];
-  return ut.length ? ut.join('\n') : '  (bare rekkefølgen er ulik)';
+  const [a, b] = [verdiene(foer), verdiene(naa)];
+  const [borte, nye] = [uten(a, b), uten(b, a)];
+  // Bare rekkefølgen er ulik, så begge vises i sin helhet.
+  const [ut, inn] = borte.length || nye.length ? [borte, nye] : [a, b];
+  return [...ut.map((l) => `  - ${l}`), ...inn.map((l) => `  + ${l}`)].join('\n');
 }
 
 /** Forskjellene som tekst. Den samme forskjellen flere steder står én gang. */
 export function vis(forskjeller: readonly Forskjell[]): string {
   const like = new Map<string, string[]>();
   for (const f of forskjeller) {
-    const tekst = ulikeLinjer(f);
+    const tekst = ulikeVerdier(f);
     like.set(tekst, [...(like.get(tekst) ?? []), `${f.forloep}, ${f.sted}`]);
   }
   return [...like].map(([tekst, steder]) => `${steder.join('\n')}\n${tekst}`).join('\n\n');
@@ -304,7 +366,9 @@ async function lagGrunnlaget(): Promise<void> {
     throw new Error(
       `Kjernen eller forløpene er ikke lik ${DAGENS_VERSJON}. Grunnlaget lages bare av den.`
     );
-  skriv(GRUNNLAG, { laget_av: DAGENS_VERSJON, forloep: await resultatet() });
+  const { resultat, feil } = await resultatet();
+  if (feil.length) throw new Error(feil.join('\n'));
+  skriv(GRUNNLAG, { laget_av: DAGENS_VERSJON, forloep: resultat });
   skriv(join(MAPPE, 'utenfor-formatet.json'), await utenforFormatet());
 }
 
@@ -335,20 +399,30 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   }
   const bare = valgte.length ? new Set(valgte) : undefined;
   const foer = Object.fromEntries(Object.entries(forloep).filter(([id]) => !bare || bare.has(id)));
-  const alle = forskjellene(foer, await resultatet(bare));
+  const { resultat, feil: stopp } = await resultatet(bare);
+  const alle = forskjellene(foer, resultat);
   const lagret = foeringene();
   const nye = ikkeFoert(alle, lagret);
   const vedtak = verdi.split(',').map((v) => v.trim());
-  const foert = foerste === '--foer' ? foerForskjellene(nye, lagret, vedtak) : lagret;
-  if (foerste === '--venter') for (const id of valgte) foert[id] = { venter: verdi };
+  const foert =
+    foerste === '--foer'
+      ? foerForskjellene(alle, lagret, vedtak, Object.keys(foer))
+      : foerste === '--venter'
+        ? {
+            ...lagret,
+            ...Object.fromEntries(valgte.map((id) => [id, { ...lagret[id], venter: verdi }])),
+          }
+        : lagret;
   const kontrollert = Object.fromEntries(
     Object.entries(foert).filter(([id]) => !bare || bare.has(id))
   );
-  const feil = feilIFoeringene(alle, kontrollert, vedtaketFinnes);
+  const feil = [...stopp, ...feilIFoeringene(alle, kontrollert, vedtakene())];
   if (foerer && !feil.length) {
     skriv(FORSKJELLER, foert);
     console.log(
-      foerste === '--foer' ? `Ført: ${nye.length}` : `Venter på ${verdi}: ${valgte.join(', ')}`
+      foerste === '--foer'
+        ? `Ført med ${verdi}: ${nye.length}`
+        : `Venter på ${verdi}: ${valgte.join(', ')}`
     );
   } else {
     if (alle.length) console.log(vis(alle));

@@ -14,7 +14,7 @@ import {
   ikkeFoert,
   MAPPE,
   resultatet,
-  vedtaketFinnes,
+  vedtakene,
   vis,
   type Foeringene,
   type Resultat,
@@ -31,9 +31,11 @@ describe('sammenligningen med grunnlaget (#3498)', () => {
   });
 
   it('hver forskjell er ført med et vedtak (ellers: node kjerne/tester/sammenligning.ts)', async () => {
-    const alle = forskjellene(grunnlaget().forloep, await resultatet());
+    const { resultat, feil } = await resultatet();
+    expect(feil).toEqual([]);
+    const alle = forskjellene(grunnlaget().forloep, resultat);
     expect(vis(ikkeFoert(alle, foeringene()))).toBe('');
-    expect(feilIFoeringene(alle, foeringene(), vedtaketFinnes)).toEqual([]);
+    expect(feilIFoeringene(alle, foeringene(), vedtakene())).toEqual([]);
   }, 60_000);
 });
 
@@ -49,8 +51,13 @@ describe('føringen av en forskjell', () => {
   const steder = (naa: Resultat, foert: Foeringene) =>
     ikkeFoert(forskjellene(foer, naa), foert).map((f) => `${f.forloep}, ${f.sted}`);
   const feil = (naa: Resultat, foert: Foeringene) =>
-    feilIFoeringene(forskjellene(foer, naa), foert, (v) => v === 'MM-U1' || v === 'MM-U2');
-  const foert = foerForskjellene(forskjellene(foer, med(90)), {}, ['MM-U1']);
+    feilIFoeringene(forskjellene(foer, naa), foert, {
+      kjente: new Set(['MM-U1', 'MM-U2', 'OV-U52']),
+      gjelder: new Set(['MM-U1', 'MM-U2']),
+    });
+  const foer1 = (naa: Resultat, foert: Foeringene, ...vedtak: string[]) =>
+    foerForskjellene(forskjellene(foer, naa), foert, vedtak, ['A', 'B']);
+  const foert = foer1(med(90), {}, 'MM-U1');
 
   it('et beløp som er ulikt, må føres', () => {
     expect(steder(foer, {})).toEqual([]);
@@ -61,19 +68,23 @@ describe('føringen av en forskjell', () => {
 
   it('en ny endring samme sted må føres på nytt, og begge vedtakene står', () => {
     expect(steder(med(80), foert)).toEqual(['A, KOE-1 vederlaget']);
-    const igjen = foerForskjellene(forskjellene(foer, med(80)), foert, ['MM-U2']);
+    const igjen = foer1(med(80), foert, 'MM-U2');
     expect(steder(med(80), igjen)).toEqual([]);
-    expect(igjen.A).toMatchObject({ 'KOE-1 vederlaget': { vedtak: ['MM-U1', 'MM-U2'] } });
+    expect(igjen.A!.steder!['KOE-1 vederlaget']!.vedtak).toEqual(['MM-U1', 'MM-U2']);
+    expect(foer1(med(90), foert, 'MM-U2')).toEqual(foert);
   });
 
-  it('en føring uten et vedtak som finnes, eller uten en forskjell, er en feil', () => {
-    const uten = foerForskjellene(forskjellene(foer, med(90)), {}, []);
-    const ukjent = foerForskjellene(forskjellene(foer, med(90)), {}, ['et ukjent vedtak']);
-    expect(feil(med(90), uten)).toEqual(['A, KOE-1 vederlaget: mangler vedtaket']);
-    expect(feil(med(90), ukjent)).toEqual(['A, KOE-1 vederlaget: et ukjent vedtak finnes ikke']);
+  it('en føring uten et vedtak som gjelder, eller uten en forskjell, er en feil', () => {
+    const mangler = 'A, KOE-1 vederlaget: mangler et vedtak som gjelder';
+    expect(feil(med(90), foer1(med(90), {}))).toEqual([mangler]);
+    expect(feil(med(90), foer1(med(90), {}, 'OV-U52'))).toEqual([mangler]);
+    expect(feil(med(90), foer1(med(90), {}, 'MM-U1', 'ukjent'))).toEqual([
+      'A, KOE-1 vederlaget: ukjent finnes ikke',
+    ]);
     expect(feil(foer, foert)).toEqual([
       'A, KOE-1 vederlaget: er lik grunnlaget, så føringen skal bort',
     ]);
+    expect(foer1(foer, foert, 'MM-U1')).toEqual({});
   });
 
   it('et brev eller et forløp som mangler, er en forskjell, og et nytt forløp er det ikke', () => {
@@ -90,11 +101,25 @@ describe('føringen av en forskjell', () => {
     expect(feil({ ...foer, A: brevet }, venter)).toHaveLength(1);
   });
 
+  it('et forløp som har ventet, beholder vedtakene og kan føres når brevene blir skrevet', () => {
+    const venter = { A: { ...foert.A, venter: 'steg 3' } };
+    expect(feil({ B: foer.B! }, venter)).toEqual([]);
+    expect(foer1({ B: foer.B! }, venter, 'MM-U2')).toEqual(venter);
+    expect(foer1(med(80), venter, 'MM-U2')).toEqual(foer1(med(80), foert, 'MM-U2'));
+  });
+
+  it('to beløp som har byttet plass, vises med feltet de står i', () => {
+    const lag = (a: number, b: number) => ({ A: { X: { prinsipalt: a, subsidiaert: b } } });
+    expect(vis(forskjellene(lag(0, 7), lag(7, 0)))).toBe(
+      'A, X\n  - prinsipalt: 0\n  - subsidiaert: 7\n  + prinsipalt: 7\n  + subsidiaert: 0'
+    );
+  });
+
   it('den samme forskjellen to steder vises én gang', () => {
     const nytt = { 'KOE-1 brev 1': { tekst: ['Kravet er 90 kr.'] } };
     const tekst = vis(forskjellene(foer, { A: { ...foer.A, ...nytt }, B: nytt }));
     expect(tekst).toBe(
-      'A, KOE-1 brev 1\nB, KOE-1 brev 1\n  - "Kravet er 100 kr."\n  + "Kravet er 90 kr."'
+      'A, KOE-1 brev 1\nB, KOE-1 brev 1\n  - tekst: "Kravet er 100 kr."\n  + tekst: "Kravet er 90 kr."'
     );
   });
 });

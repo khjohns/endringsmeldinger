@@ -17,8 +17,10 @@ node kjerne/tester/sammenligning.ts --venter "steg 3" BF-01  # kjernen avviser n
 
 - **`kjerne/tester/sammenligning.test.ts` er rød når en forskjell ikke er ført.** Den gjelder derfor bare PR-er som endrer det kjernen skriver eller regner ut, eller forløpene.
 - **En føring gjelder det nye innholdet.** Endres det samme stedet igjen, må det føres på nytt, og begge vedtakene står.
-- **`--foer` uten forløp fører alle forskjellene som ikke er ført.** Les dem først.
-- **Et forløp kan bare vente når et brev mangler.** Alt i forløpet er da unntatt, så ingen venter når ombyggingen er ferdig.
+- **`--foer` uten forløp fører alle forskjellene som ikke er ført.** Les dem først. Den fjerner også føringer som er blitt like grunnlaget.
+- **Et forløp kan bare vente når et brev mangler.** Alt i forløpet er da unntatt, så ingen venter når ombyggingen er ferdig. Blir alle brevene skrevet igjen, føres forskjellene med `--foer`.
+- **Minst ett av vedtakene må gjelde** etter vedtaksregisteret.
+- **En annen feil enn en avvisning kan ikke føres,** for eksempel at kjernen stopper med en `TypeError`.
 - **Rapporten er regnet etter det siste brevet i forløpet,** med 31.12.2027 som dato. Tallene underveis står bare i brevene.
 - **`utenfor-formatet.json` er grov.** Et forløp står der når et dokument lagt til i saken har et krav, et svar eller et varsel. `kilder` er alle kildene i forløpet, ikke bare den regelen som faller. Andre grunner er ikke vurdert.
 
