@@ -44,10 +44,6 @@ const FOER_VARSELET = '2026-09-27';
 /** Kontrollsaken: rettingen beholder V som det første varselet. */
 const ETTER_VARSELET = '2026-09-29';
 
-describe('varselet et svar lagt til før rettingen leser (MM-U59 punkt 8, OV-U123)', () => {});
-
-describe('svaret bare på varselet i kravet, lagt til før rettingen (VS-U96 punkt 38, MM-U59 punkt 8)', () => {});
-
 describe('vederlagskravet lagt til som det første varselet etter § 34.1.3 (VS-U86 punkt 9)', () => {
   const varsel3413 = (sendt: string) => varsel('34.1.3', sendt);
   const kravMedDatoen = (sendt: string) => ({

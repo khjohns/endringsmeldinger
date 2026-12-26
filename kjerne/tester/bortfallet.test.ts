@@ -123,6 +123,15 @@ const nyttSvar = (s: Sak, resultat: 'avslaatt' | 'godkjent' | 'paalegg_frafalt')
   svar: svaretPaaForholdet(s, resultat),
 });
 
+/** Fristkravet bygger på et eget varsel, sendt før det. */
+const medVarselet = () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+  s.send('TE', FRISTKRAV);
+  return s;
+};
+
 describe('den avsluttede saken (VS-U146 punkt 20)', () => {
   const enNySak =
     'Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak. Dokumenter og innlegg kan fortsatt legges til i denne saken.';
@@ -344,7 +353,7 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
   });
 
   it('innsigelsen mot varselet etter punkt 33.4 står når bare fristkravet er trukket (VS-U96 punkt 6 og 7)', () => {
-    const s = sakMedKrav();
+    const s = medVarselet();
     const forSent = {
       frist_varsel_ok: false,
       spesifisert_krav_ok: true,
@@ -438,7 +447,7 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
 
 describe('visningen av det som er falt bort (OV-U144)', () => {
   it('et trukket fristkrav vises som trukket når varselet etter punkt 33.4 står, til et nytt krav er sendt (KA-U51 punkt 2)', () => {
-    const s = sakMedKrav();
+    const s = medVarselet();
     expect(s.u().spor.frist.varsler['33.4'], 'forutsetning').toBeDefined();
     s.send('TE', { type: 'trekk', spor: 'frist' });
     const u = s.u();
@@ -480,8 +489,6 @@ describe('visningen av det som er falt bort (OV-U144)', () => {
     expect(etiketter()).not.toContain('regel_endret_etter_brevet');
   });
 });
-
-describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4)', () => {});
 
 describe('forespørselen i den avsluttede saken', () => {
   it('forespørselen etter punkt 33.6.2 faller bort med påberopelsen', () => {

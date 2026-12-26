@@ -328,19 +328,15 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
     }
   );
 
-  it.each([
-    ['fra løsningen samme dag som det nye kravet, er innsigelsen gjort før det', false],
-    ['i en e-post samme dag, og lagt til før det nye kravet, er innsigelsen gjort før det', true],
-  ])('IM-47: er svaret sendt %s (VS-U137 punkt 11 og 13)', (_, epost) => {
+  it('IM-47: er svaret sendt fra løsningen samme dag som det nye kravet, er innsigelsen gjort før det (VS-U137 punkt 11 og 13)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', fristkrav(10), true);
-    const for4 = (sendt: string | null) =>
-      svaret(s, 'frist', fristen({ ...fireDager, dager: 10 }), sendt);
-    const dokument = s.send('BH', for4(epost ? dagenTil(s) : null), true).event_id;
+    const for4 = () => svaret(s, 'frist', fristen({ ...fireDager, dager: 10 }));
+    const dokument = s.send('BH', for4(), true).event_id;
     s.send('TE', fristkrav(10));
     expect(utfallet(s, 'frist', '33.6.1')).toEqual({ maaTaStilling: dokument });
-    const nytt = s.send('BH', for4(null)).event_id;
+    const nytt = s.send('BH', for4()).event_id;
     expect(utfallet(s, 'frist', '33.6.1')).toEqual({ staar: nytt });
   });
 

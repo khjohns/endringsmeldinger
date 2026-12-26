@@ -283,6 +283,19 @@ describe('et nytt svar etter endringsordren (GR-U46)', () => {
     expect(s.u().endringsordre).toBe(id);
   });
 
+  it('står endringsordren og brevet den ble gitt i, etter et avslag og en ny versjon av påberopelsen (MM-U50)', () => {
+    const { s, foerste, id } = medEndringsordre();
+    const godkjenningen = s.journal.at(-1)!;
+    const lagret = structuredClone(godkjenningen);
+    besvar(s, 'avslaatt');
+    utvid(s);
+    const u = s.u();
+    expect(u.begrensninger).toEqual([]);
+    expect(u.endringsordre).toBe(id);
+    expect(godkjenningen).toEqual(lagret);
+    expect(tekst(godkjenningen)).toBe(foerste);
+  });
+
   it('viser også til den når byggherren har svart noe annet i mellomtiden', () => {
     const { s } = medEndringsordre();
     besvar(s, 'avslaatt');
