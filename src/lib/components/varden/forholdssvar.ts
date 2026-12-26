@@ -20,17 +20,25 @@ import {
   type Forholdstilfelle,
 } from '#kjerne/spor/forhold/tekst.ts';
 import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
-import type { Krav, Svar } from '#kjerne/typer.ts';
+import { MENER_OM_VARSELET, type Krav, type MenerOmVarselet, type Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { innsigelseneFoerSvaret } from '#lib/kjernesak/forholdssvar.ts';
 import { definert, svarbrevet } from './kommandoer';
 import { FORHOLDSSVAR } from './tekster';
 
+/** Svarene på spørsmålet om varselet etter punkt 32.2, i rekkefølgen de står i (VS-U146 punkt 12 og 14). */
+export const VARSELSVARENE = ['ingen', ...MENER_OM_VARSELET] as const;
+export type SvarOmVarselet = (typeof VARSELSVARENE)[number];
+
+/** Innsigelsen i svaret om varselet, eller `null` uten en. */
+export const innsigelsenI = (x: SvarOmVarselet | null): MenerOmVarselet | null =>
+  x === 'ingen' ? null : x;
+
 /** Det BH har valgt i skjemaet. `null` er ikke besvart; ingenting er forhåndsvalgt. */
 export interface Forholdssvarvalg {
-  /** Gjør BH gjeldende at varselet etter punkt 32.2 kom for sent? */
-  forSent: boolean | null;
-  /** Varselet og spørsmålet `forSent` svarer på (`foelgVarselspoersmaalet`). */
+  /** Har BH en innsigelse mot varselet etter punkt 32.2? */
+  omVarselet: SvarOmVarselet | null;
+  /** Varselet og spørsmålet `omVarselet` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
   resultat: Forholdsresultat | null;
   /** Begrunnelsen per punkt i brevet, med punktet som nøkkel (LV-U71). */
@@ -42,7 +50,7 @@ export interface Forholdssvarvalg {
 }
 
 export const tomtForholdssvar = (): Forholdssvarvalg => ({
-  forSent: null,
+  omVarselet: null,
   resultat: null,
   begrunnelser: {},
   forbehold: '',
@@ -50,14 +58,15 @@ export const tomtForholdssvar = (): Forholdssvarvalg => ({
 
 /** Byggherren har verken valgt eller skrevet noe i svaret. */
 export const erTomtForholdssvar = (v: Forholdssvarvalg): boolean =>
-  v.forSent === null &&
+  v.omVarselet === null &&
   v.resultat === null &&
   !v.erstatter &&
   ![v.forbehold, ...Object.values(v.begrunnelser)].some((x) => x?.trim());
 
 /**
  * Valgene for et nytt svar, fylt ut med standpunktene i svaret det erstatter (HF-U29, U-13 i
- * BF-08), unntatt standpunktene i `velgesPaaNytt` (`varsleneSomVelgesPaaNytt`). Begrunnelsene og forbeholdet skrives på nytt, som i vederlaget og fristen.
+ * BF-08), unntatt standpunktene i `velgesPaaNytt` (`varsleneSomVelgesPaaNytt`). En innsigelse velges alltid på
+ * nytt (VS-U146 punkt 12). Begrunnelsene og forbeholdet skrives på nytt, som i vederlaget og fristen.
  */
 export function valgFraForholdssvaret(
   svar: Svar,
@@ -67,7 +76,10 @@ export function valgFraForholdssvaret(
   const forholdet = svar.standpunkter.find((s) => s.art === 'forhold');
   return {
     ...tomtForholdssvar(),
-    forSent: varselet?.art === 'rettidighet' && !velgesPaaNytt.has('32.2') ? !varselet.iTide : null,
+    omVarselet:
+      varselet?.art === 'rettidighet' && varselet.iTide && !velgesPaaNytt.has('32.2')
+        ? 'ingen'
+        : null,
     resultat: forholdet?.art === 'forhold' ? forholdet.resultat : null,
     erstatter: svar.id,
   };
@@ -75,7 +87,7 @@ export function valgFraForholdssvaret(
 
 /** Forholdet slik skjemaet trenger det, lest av påberopelsen med kjernens regler. */
 export interface Forholdet {
-  /** Punkt 32.2 gjelder forholdet, så svaret har punktet om varselet. */
+  /** Punkt 32.2 krever varsel om forholdet, så byggherren må svare på om de har en innsigelse. */
   varslingsplikt: boolean;
   /** Svikt og andre forhold, der svaret sier om byggherren har risikoen (LV-U41). */
   risiko: boolean;
@@ -101,27 +113,27 @@ export function forholdet(krav: Krav, regler: Regelsett): Forholdet {
  */
 export function begrunnelsenKreves(
   f: Forholdet,
-  v: Pick<Forholdssvarvalg, 'forSent' | 'resultat'>
+  v: Pick<Forholdssvarvalg, 'omVarselet' | 'resultat'>
 ): { punktene: readonly string[]; grunn: string; mangler: string } | null {
-  const krav = begrunnelseskravet(vurderingene(v, f.varslingsplikt), f.varslingsplikt);
+  const krav = begrunnelseskravet(vurderingene(v), f.varslingsplikt);
   if (!krav) return null;
   return {
     punktene: BEGRUNNELSESPUNKTENE[krav],
-    grunn: krav === 'for_sent' ? FORHOLDSSVAR.krevesForSent : FORHOLDSSVAR.krevesAvslag,
+    grunn: krav === 'for_sent' ? FORHOLDSSVAR.krevesInnsigelse : FORHOLDSSVAR.krevesAvslag,
     mangler: FORHOLDSSVAR.manglerBegrunnelse,
   };
 }
 
-/** Vurderingene i svaret slik kjernen leser dem. Varselet er med bare der punkt 32.2 gjelder. */
-const vurderingene = (v: Pick<Forholdssvarvalg, 'forSent' | 'resultat'>, varslingsplikt: boolean) =>
+/** Vurderingene i svaret slik kjernen leser dem. */
+const vurderingene = (v: Pick<Forholdssvarvalg, 'omVarselet' | 'resultat'>) =>
   definert({
-    grunnlag_varslet_i_tide: varslingsplikt && v.forSent !== null ? !v.forSent : undefined,
+    grunnlag_varslet_i_tide: v.omVarselet === null ? undefined : v.omVarselet === 'ingen',
+    mener_om_varselet: innsigelsenI(v.omVarselet) ?? undefined,
     resultat: v.resultat ?? undefined,
   });
 
 /**
- * BHs svar på gjeldende versjon av påberopelsen (D-1), eller `null` når saken ikke har en. Punktet om varselet er med bare der punkt 32.2
- * gjelder.
+ * BHs svar på gjeldende versjon av påberopelsen (D-1), eller `null` når saken ikke har en.
  */
 export function forholdssvaret(
   v: Forholdssvarvalg,
@@ -131,15 +143,7 @@ export function forholdssvaret(
 ): { type: 'brev'; svar: Svarutkast[] } | null {
   const krav = u.spor.forhold.gjeldendeKrav;
   if (!krav) return null;
-  return svarbrevet(
-    'forhold',
-    krav,
-    vurderingene(v, gjelderVarslingsplikten(krav, regler)),
-    { paaberopelse: krav },
-    v,
-    regler,
-    punktene
-  );
+  return svarbrevet('forhold', krav, vurderingene(v), { paaberopelse: krav }, v, regler, punktene);
 }
 
 /**
@@ -147,7 +151,7 @@ export function forholdssvaret(
  * GR-U12, GR-U46).
  */
 export function tilfellet(
-  v: { forSent: boolean | null; resultat: Forholdsresultat },
+  v: { omVarselet: SvarOmVarselet | null; resultat: Forholdsresultat },
   krav: Krav,
   regler: Regelsett,
   u: Utledning
@@ -155,7 +159,7 @@ export function tilfellet(
   const varslingsplikt = gjelderVarslingsplikten(krav, regler);
   return forholdstilfellet(v.resultat, {
     endringsordre: svaretBlirEndringsordre(
-      vurderingene(v, varslingsplikt),
+      vurderingene(v),
       kategori(krav),
       regler,
       innsigelseneFoerSvaret(u),
