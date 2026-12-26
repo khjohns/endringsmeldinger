@@ -118,6 +118,7 @@ erDiagram
         uniqueidentifier siste_forsoek FK
         uniqueidentifier leveringsoppdrag_id FK
         uniqueidentifier logg_aktor_id "uten fremmednøkkel"
+        nvarchar_40 sakstype FK
     }
     koe_jobbforsoek {
         uniqueidentifier forsoek_id PK
@@ -379,6 +380,7 @@ erDiagram
     koe_projects ||--o{ koe_sak_kode : "prosjekt_id"
     koe_sak_kode |o--o{ koe_toemmingsvern : "sak_kode_sak_id"
     koe_kodeliste ||--o{ koe_sak_kode : "kode"
+    koe_sakstype |o--o{ koe_jobb : "sakstype"
     koe_kodeliste ||--o{ koe_sakstype : "kode"
     koe_sakstype |o--o{ koe_toemmingsvern : "sakstype_sakstype"
     koe_hendelse ||--o| koe_sakrelasjon : "(event_id, sak_id, prosjekt_id)"
@@ -489,6 +491,7 @@ erDiagram
 | `koe.sak_kode.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Prosjektet løpenummeret telles i. `sak_kode_loepenummer` gjør koden og nummeret unike i prosjektet (LV-U46). | — | K 04.11: katalogen. |
 | `koe.toemmingsvern.sak_kode_sak_id` | `koe.sak_kode.sak_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | K 04.11: katalogen. |
 | `koe.sak_kode.kode` | `koe.kodeliste.kode` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Sakens kode står i kodelisten, så basen avviser en annen kode (#2996). Erstatter begrensningen `sak_kode_kode`. | — | K 15.12: katalogen og `server/tester/sakskode.test.ts`. |
+| `koe.jobb.sakstype` | `koe.sakstype.sakstype` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Sakstypen for topicen (KT-U12, #3512), kopiert fra saken når jobben legges inn. Bare jobben `catenda_topic` har den. | — | K 26.12: katalogen og `server/tester/endringsordre.test.ts`. |
 | `koe.sakstype.kode` | `koe.kodeliste.kode` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Koden sakstypen gir, den eneste kilden for sammenhengen mellom sakstypen og koden (#2996). | — | K 15.12: katalogen og `server/tester/sakskode.test.ts`. |
 | `koe.toemmingsvern.sakstype_sakstype` | `koe.sakstype.sakstype` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | K 15.12: katalogen. |
 | `koe.sakrelasjon.(event_id, sak_id, prosjekt_id)` | `koe.hendelse.(event_id, sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Henvisningsraden relasjonen er lest av (#2998). `event_id` er primærnøkkelen, så hver henvisningsrad har én relasjon, i radens sak og prosjekt. | — | K 16.12: katalogen og `server/tester/henvisning.test.ts`. |

@@ -754,6 +754,16 @@ funn = []
 belegg = "K 15.12: katalogen og `server/tester/sakskode.test.ts`."
 
 [[relasjon]]
+fra = "koe.jobb.sakstype"
+til = "koe.sakstype.sakstype"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Sakstypen for topicen (KT-U12, #3512), kopiert fra saken når jobben legges inn. Bare jobben `catenda_topic` har den."""
+funn = []
+belegg = "K 26.12: katalogen og `server/tester/endringsordre.test.ts`."
+
+[[relasjon]]
 fra = "koe.sakstype.kode"
 til = "koe.kodeliste.kode"
 art = "fremmednøkkel"

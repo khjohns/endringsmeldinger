@@ -1,6 +1,6 @@
 # Boardet i Catenda for et prosjekt
 
-Oppskrift for drift: slik får et prosjekt boardet for KOE-sakene i Catenda. Boardet heter
+Oppskrift for drift: slik får et prosjekt boardet for sakene i Catenda. Boardet heter
 «saksliste» i Catenda, og en topic heter «sak» der. Valgene står i arbeidsvalgene 17.12 i
 [#3050](https://github.com/khjohns/endringsmeldinger/issues/3050).
 
@@ -46,6 +46,7 @@ Skriptet gir boardet typene og statusene i `BOARDETS_OPPSETT`:
 | | Navn | Type i Catenda | Farge |
 | --- | --- | --- | --- |
 | Type | Krav om endringsordre | | Blå (`#2563eb`) |
+| Type | Endringsordre | | Lilla (`#7c3aed`) |
 | Status | Åpen | Åpen (`open`) | Grønn (`#1f8a3b`) |
 | Status | Lukket | Lukket (`closed`) | Grå (`#8a8f98`) |
 

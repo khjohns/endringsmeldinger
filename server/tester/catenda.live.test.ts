@@ -41,7 +41,7 @@ import {
   topicoppretter,
   grunnadresse,
   sammenlignbarDokumentId,
-  TOPICTYPE,
+  TOPICTYPENE,
   UsikkertCatendautfall,
   type Boardstatus,
 } from '../catenda.ts';
@@ -176,7 +176,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
 
   it('A5b: typene og statusene i testboardet kan leses (#3050)', async () => {
     const { typer, statuser } = await oauth.boardetsTyperOgStatuser(board, token);
-    expect(typer).toContain(TOPICTYPE);
+    expect(typer).toContain(TOPICTYPENE.krav_om_endringsordre);
     expect(statuser.some((s) => s.type === 'open')).toBe(true);
   });
 
@@ -300,7 +300,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
     }
 
     // topic-api-openapi.yaml, POST …/topics: svaret har topicens `guid` og `bimsync_issue_number`. Topic-typen er
-    // `TOPICTYPE` (#741 punkt 15), og boardet må kjenne den.
+    // en av `TOPICTYPENE` (#741 punkt 15), og boardet må kjenne den.
     it('B1: opprettTopic gir en GUID og et nummer, og topic-typen godtas på boardet', async () => {
       const tittel = `${PREFIKS}${randomUUID()}`;
       const { guid, nummer } = await lag(`topic ${tittel}`, () =>
@@ -309,6 +309,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
           {
             tittel,
             beskrivelse: 'Live-test fra endringsmeldinger (#902). Slettes etter kjøringen.',
+            type: TOPICTYPENE.krav_om_endringsordre,
           },
           token
         )
@@ -324,7 +325,11 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         topic_type: string;
         bimsync_issue_number: number;
       };
-      expect(lest).toMatchObject({ guid: topic, title: tittel, topic_type: TOPICTYPE });
+      expect(lest).toMatchObject({
+        guid: topic,
+        title: tittel,
+        topic_type: TOPICTYPENE.krav_om_endringsordre,
+      });
       // Nummeret er det lenken til topicen i Catenda bruker (U-15 i BF-44).
       expect(nummer).toBe(lest.bimsync_issue_number);
     });
@@ -335,7 +340,10 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
     it('B1: topic gir topicen opprettTopic laget, med integrasjonen som forfatter i egenId-formen', async () => {
       const paa = krev(topic, 'topicen fra B1');
       const lest = await oauth.topic(board, paa, token);
-      expect(lest).toMatchObject({ type: TOPICTYPE, forfatter: await oauth.egenId(token) });
+      expect(lest).toMatchObject({
+        type: TOPICTYPENE.krav_om_endringsordre,
+        forfatter: await oauth.egenId(token),
+      });
       expect(lest?.nummer).toEqual(expect.any(Number));
     });
 
@@ -351,6 +359,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         topics.opprettTopic(board, {
           tittel,
           beskrivelse,
+          type: TOPICTYPENE.krav_om_endringsordre,
         })
       );
       laget.push({
@@ -400,7 +409,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         kall('POST', `/opencde/bcf/3.0/projects/${board}/topics`, {
           guid,
           title: tittel,
-          topic_type: TOPICTYPE,
+          topic_type: TOPICTYPENE.krav_om_endringsordre,
         });
       const tittel = `${PREFIKS}${randomUUID()}`;
       const foerste = await lag(`topic ${tittel}`, () => ny(tittel));
@@ -885,7 +894,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
 
     it('D3: Catenda avviser slettingen av den siste typen med en status klienten leser som «i bruk»', async () => {
       const id = (await finnBoard())!;
-      expect(await oauth.slettType(id, TOPICTYPE, token)).toBe(false);
+      expect(await oauth.slettType(id, TOPICTYPENE.krav_om_endringsordre, token)).toBe(false);
     });
   });
 });
