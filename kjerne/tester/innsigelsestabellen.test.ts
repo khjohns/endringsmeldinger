@@ -487,7 +487,6 @@ it('innsigelsen i svaret bare på varselet i kravet står i lesningen av saken p
   f.krav({ P1: 'kravet' });
   const [post] = idene(f.s);
   const dokument = f.svarPaaVarselet({ P1: 'for sent' });
-  const dag = dagenTil(f.s);
   const paaDagen = () => innsigelseneFoer(f.s.u(), 'vederlag');
   const innsigelsen = [{ gjelder: post, hjemmel: '34.4', dokument }];
   expect(paaDagen(), 'forutsetning').toEqual(innsigelsen);

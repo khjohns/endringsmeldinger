@@ -19,7 +19,6 @@ import {
   PAABEROPELSE,
   sak,
   svar,
-  utenFelt,
   vederlagssvar,
 } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene } from './innsigelsesfasit.ts';
@@ -261,7 +260,7 @@ it('innsigelsen etter Â§ 33.4 er gitt opp i det siste av to svar samme dag, ogsÃ
   s.send('TE', PAABEROPELSE);
   s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
   const varsel = s.u().spor.frist.varsler['33.4']!.id;
-  const fristkravet = utenFelt(FRISTKRAV, 'varsel');
+  const fristkravet = FRISTKRAV;
   s.send('TE', fristkravet);
   const staar = () => innsigelseneFoer(s.u(), 'frist').map((i) => i.hjemmel);
   const paaVarselet = svar('frist', varsel, { varslet_i_tide: false }, {}, null);

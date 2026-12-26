@@ -22,7 +22,7 @@ import {
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, FRISTKRAV, medFristen, PAABEROPELSE, sak, svar, utenFelt } from './brevsak.ts';
+import { type Data, FRISTKRAV, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Uttalelse } from './innsigelsesfasit.ts';
 import {
   gjeldende,
@@ -255,7 +255,7 @@ describe('tilfeldige forløp i alle sporene', () => {
       },
       () => {
         const brev = send('TE', 'krav om fristforlengelse', {
-          ...utenFelt(FRISTKRAV, 'varsel'),
+          ...FRISTKRAV,
           innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 + n(20) }] },
         });
         if (!brev) return null;
@@ -449,7 +449,7 @@ describe('tilfeldige forløp i alle sporene', () => {
 });
 
 describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', () => {
-  const fristkravet = utenFelt(FRISTKRAV, 'varsel');
+  const fristkravet = FRISTKRAV;
   const trekket = { type: 'trekk', spor: 'frist' };
   const medFristkravet = () => {
     const s = sak();

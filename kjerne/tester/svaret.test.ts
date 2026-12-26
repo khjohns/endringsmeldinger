@@ -297,7 +297,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
   it('med to frister nevner linjen fristen dagene byggherren måtte forstå gjelder, og ikke en frist med 0 dager som brevteksten nevner (#1931, VS-U4)', () => {
     const s = sakMedKrav();
     s.send('TE', {
-      ...utenFelt(FRISTKRAV, 'varsel'),
+      ...FRISTKRAV,
       innhold: {
         frister: [
           {
@@ -1419,7 +1419,7 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
         ...SOM_BREV,
       });
       // Samme frist som i kravet fra løsningen (KA-U79), så bare datoen skiller dem.
-      const { frister } = (s.send('TE', utenFelt(FRISTKRAV, 'varsel')).data.krav as Data[])[0];
+      const { frister } = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
       const krav = randomUUID();
       s.rad('TE', {
         krav: [{ id: krav, spor: 'frist', frister }],

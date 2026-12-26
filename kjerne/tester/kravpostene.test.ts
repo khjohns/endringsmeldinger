@@ -1823,7 +1823,7 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     it('en ny fristversjon med en begrunnelse i innledningen avvises', () => {
       const s = sakMedKrav();
       const frist = {
-        ...utenFelt(FRISTKRAV, 'varsel'),
+        ...FRISTKRAV,
         innhold: { frister: [{ navn: 'Sluttfristen', dager: 30 }] },
       };
       s.send('TE', frist);

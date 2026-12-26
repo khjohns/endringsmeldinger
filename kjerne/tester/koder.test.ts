@@ -281,7 +281,7 @@ describe('svarutkastet blir en endringsordre som brevet det gir (#351, GR-U12)',
       { hovedkategori: h, underkategori: u },
       GJELDENDE_REGLER,
       INGEN_INNSIGELSER,
-      false
+      null
     );
     const k = new Kjoering(minnebane());
     const krav = await k.send({
@@ -329,7 +329,7 @@ describe('svarutkastet blir en endringsordre som brevet det gir (#351, GR-U12)',
         { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
         GJELDENDE_REGLER,
         INGEN_INNSIGELSER,
-        false
+        null
       )
     ).toBe(true);
   });
@@ -343,7 +343,7 @@ describe('svarutkastet blir en endringsordre som brevet det gir (#351, GR-U12)',
           { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
           GJELDENDE_REGLER,
           INGEN_INNSIGELSER,
-          false
+          null
         )
       ).toBe(false);
     }

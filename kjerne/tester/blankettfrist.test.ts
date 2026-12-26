@@ -33,7 +33,7 @@ const TETT = { nummer: 'D2', navn: 'Tett bygg', dager: 6 };
 const VARSEL = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
 const FORESPORSEL = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
 const fristkrav = (frister: Data[], rest: Data = {}) => ({
-  ...utenFelt(FRISTKRAV, 'varsel'),
+  ...FRISTKRAV,
   innhold: { frister, ...rest },
 });
 

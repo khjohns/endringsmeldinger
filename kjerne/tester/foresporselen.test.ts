@@ -163,7 +163,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     /** Det nye kravet etter innsigelsen i brev 4. `dag` er dagen etter at det ble sendt. */
     const medNyttKrav = (svarteITide = false) => {
       const { s } = medForesporsel();
-      const krevDager = () => s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+      const krevDager = () => s.send('TE', FRISTKRAV);
       krevDager();
       s.send('BH', svaret(s, { ...vurderingen, foresporsel_svar_ok: svarteITide }));
       s.send('TE', { type: 'trekk', spor: 'frist' });
@@ -260,7 +260,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   /** Fristkravet lagt til med datoen `sendt`, regnet fra dagen forespørselen ble sendt. */
   const fristkravMedDato = (sendt: string) => ({
-    ...utenFelt(utenFelt(FRISTKRAV, 'varsel'), 'utdypning'),
+    ...utenFelt(FRISTKRAV, 'utdypning'),
     sendt,
     ...SOM_BREV,
     dokumentasjon: [randomUUID()],
@@ -290,7 +290,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     );
     expect(foresporselForFristsvar(u), 'ingen virkning etter § 33.6.2 i et nytt svar').toBeNull();
     // Et nytt krav fra løsningen svarer heller ikke på forespørselen.
-    const nytt = (s.send('TE', utenFelt(FRISTKRAV, 'varsel')).data.krav as Data[])[0];
+    const nytt = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
     expect(nytt.gjelder).toBeUndefined();
     expect(s.u().forstaatt).toBe(true);
   });
@@ -306,7 +306,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('OV-U109, MM-U50 punkt 1: et krav sendt før forespørselen, lagt til etter svaret på kravet som besvarte den, gir ingen virkning etter § 33.6.2 i et svar skrevet etterpå', () => {
     const { s, f } = medForesporsel();
-    const besvarte = (s.send('TE', utenFelt(FRISTKRAV, 'varsel')).data.krav as Data[])[0];
+    const besvarte = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
     const svaret = fristsvar(
       s,
       { ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'), foresporsel_svar_ok: false },
@@ -347,7 +347,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       ],
     });
     const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(
       s.avvist('BH', brev(s, { ...paaberopt, foresporsel_svar_ok: true })),
       'kontrollsak: fjerde ledd før det eldre kravet er lagt til'
@@ -376,13 +376,13 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
   it('VS-U33: et fristkrav fremmet i appen stopper forespørselen (kontrollsak)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(s.avvist('BH', foresporsel)).toBe('FRISTKRAV_SENDT');
   });
 
   it('KA-U84: innsigelsen etter § 33.6.2 følger etter innsigelsen etter § 33.4', () => {
     const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const rad = fristsvar(
       s,
       {
@@ -409,7 +409,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('VG-A-01: beslutningslinja sier at svaret på forespørselen etter § 33.6.2 kom for sent, ikke «prekludert» (HF-U11, MM-U23)', () => {
     const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const rad = fristsvar(
       s,
       {
@@ -428,7 +428,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const vurdering = { ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'), frist_varsel_ok: true };
     const lagene = (iTide: boolean) => {
       const { s } = medForesporsel();
-      s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+      s.send('TE', FRISTKRAV);
       const rad = fristsvar(
         s,
         { ...vurdering, foresporsel_svar_ok: iTide },
@@ -447,7 +447,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('et svar som gjør gjeldende at svaret på forespørselen etter § 33.6.2 kom for sent, godtas uten begrunnelse (KA-U46 punkt 1, VS-U17)', () => {
     const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const vurdert = (vurderinger: Data) => ({
       ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'),
       ...vurderinger,
@@ -470,7 +470,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('VG-A-01: en beslutningslinje frosset før #1302 leses med den gamle ordlyden (MM-U9)', () => {
     const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const rad = fristsvar(
       s,
       {
@@ -493,7 +493,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('kravet som svarer på forespørselen, sier det (LV-U18 setning 3), og § 33.6.1 kan ikke påberopes (fjerde ledd)', () => {
     const { s } = medForesporsel();
-    const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    const krav = s.send('TE', FRISTKRAV);
     expect(laast(krav)).toEqual([
       '1 Fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4. Totalentreprenøren krever fristforlengelse. Kravet er svar på byggherrens forespørsel (NS 8407 punkt\u00a033.6.2 annet ledd bokstav a).\n\nFrist\tKrevd\nSluttfristen\t20 dager\n\nTotalentreprenørens begrunnelse',
     ]);
@@ -523,7 +523,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('#1905 punkt 3: også «i tide» etter punkt 33.6.1 avvises når kravet svarer på forespørselen, fordi laget ikke finnes (KA-U78 siste setning)', () => {
     const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const svaret = (spesifisering: Record<string, unknown>) => ({
       type: 'brev',
       svar: [
@@ -544,7 +544,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('VS-U17: «svaret kom for sent» etter § 33.6.2 tredje ledd avslår kravet prinsipalt, med forespørselen svaret gjelder', () => {
     const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const kravId = s.krav('frist');
     const rad = fristsvar(
       s,
@@ -567,7 +567,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('VS-U24: rettidigheten etter § 33.6.2 foran rettidigheten etter § 33.4 er ikke forstått', () => {
     const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const rad = fristsvar(
       s,
       { ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'), foresporsel_svar_ok: false },
@@ -644,13 +644,13 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('et krav etter begrunnelsen svarer ikke på forespørselen, og § 33.6.1 gjelder (femte ledd)', () => {
     const { s } = medBegrunnelse();
-    const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    const krav = s.send('TE', FRISTKRAV);
     expect(laast(krav).at(-1)).toBe(fristforlengelse(2, 20, VARSLER_OG_KREVER_FRIST));
   });
 
   it('VS-U88 punkt 8: svaret på det første kravet etter begrunnelsen påberoper at den kom for sent, uten en innsigelse først', () => {
     const { s, b } = medBegrunnelse();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const rad = fristsvar(
       s,
       { ...FRIST_FULLT[0], foresporsel_svar_ok: false },
@@ -672,7 +672,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     };
     const medKravEtterBegrunnelsen = () => {
       const m = medBegrunnelse();
-      m.s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+      m.s.send('TE', FRISTKRAV);
       return m;
     };
 
@@ -807,7 +807,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
     it('VS-U95: standpunktet gjelder bare en begrunnelse, ikke et krav som svarer på forespørselen', () => {
       const { s } = medForesporsel();
-      s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+      s.send('TE', FRISTKRAV);
       const vurderinger = {
         ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'),
         begrunnelse_ikke_svar: true,
@@ -847,7 +847,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       expect(begrunnelsenKanAvvisesSomSvar(s.u())).toBe(true);
       const forrige = s.krav('frist');
       s.send('TE', {
-        ...utenFelt(FRISTKRAV, 'varsel'),
+        ...FRISTKRAV,
         innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
       });
       expect(s.u().spor.frist.gjeldendeKrav!.erstatter, 'forutsetning: en ny kravversjon').toBe(
@@ -855,7 +855,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       );
       expect(begrunnelsenKanAvvisesSomSvar(s.u()), 'en senere kravversjon').toBe(false);
       const { s: svarer } = medForesporsel();
-      svarer.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+      svarer.send('TE', FRISTKRAV);
       expect(begrunnelsenKanAvvisesSomSvar(svarer.u()), 'kravet svarer på forespørselen').toBe(
         false
       );
@@ -870,7 +870,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       );
       const forrige = s.krav('frist');
       s.send('TE', {
-        ...utenFelt(FRISTKRAV, 'varsel'),
+        ...FRISTKRAV,
         innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
       });
       expect(s.u().spor.frist.gjeldendeKrav!.erstatter, 'forutsetning: en ny kravversjon').toBe(
@@ -908,7 +908,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
           { resultat: 'avslaatt', godkjent_dager: 0 }
         );
         s.send('TE', {
-          ...utenFelt(FRISTKRAV, 'varsel'),
+          ...FRISTKRAV,
           innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
         });
         return laast(fristsvar(s, { ...FRIST_FULLT[0], dager: 25, ...v }, resultat)).join('\n\n');
@@ -930,7 +930,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       const rad = fristsvar(s, ikkeSvar(), { resultat: 'godkjent', godkjent_dager: 20 });
       const svaret = (rad.data.svar as Data[])[0];
       s.send('TE', {
-        ...utenFelt(FRISTKRAV, 'varsel'),
+        ...FRISTKRAV,
         innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
       });
       expect(s.u().forstaatt, 'kontrollsak').toBe(true);
@@ -968,7 +968,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('standpunktet etter § 33.6.2 gir TEs brev med begrunnelsen under Deres ref., men ikke forespørselen (LV-U49, D-1 i BF-07, arbeidsvalget A i #1497)', () => {
     const { s } = medBegrunnelse();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const rad = fristsvar(
       s,
       { ...FRIST_FULLT[0], foresporsel_svar_ok: false },
@@ -1002,7 +1002,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('HF-U1, LV-U18 punkt 3, LV-U49: kravet sendt mens forespørselen er ubesvart, viser til den i `gjelder` og har brevet i Deres ref.', () => {
     const { s, f } = medForesporsel();
-    const krav = (s.send('TE', utenFelt(FRISTKRAV, 'varsel')).data.krav as Data[])[0];
+    const krav = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
     expect(krav.gjelder).toBe(f);
     expect(s.u().spor.frist.foresporsler).toEqual([
       { foresporsel: f, svar: krav.id, medKrav: true, kravFoer: null, sendt: expect.any(String) },
@@ -1010,7 +1010,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     expect(s.journal.at(-1)!.data.deres_ref).toEqual(['K201-KOE-017-02']);
     // VS-U17: etter begrunnelsen er kravet ikke svaret på forespørselen.
     const { s: medB } = medBegrunnelse();
-    const senere = (medB.send('TE', utenFelt(FRISTKRAV, 'varsel')).data.krav as Data[])[0];
+    const senere = (medB.send('TE', FRISTKRAV).data.krav as Data[])[0];
     expect(senere.gjelder).toBeUndefined();
   });
 
@@ -1077,7 +1077,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       regel: 'PAABEROPELSE_IKKE_SENDT',
       melding: 'Varselet etter punkt 33.4: Påberopelsen må være sendt før du kan varsle.',
     });
-    expect(uten.avvisning('TE', utenFelt(FRISTKRAV, 'varsel'))).toEqual({
+    expect(uten.avvisning('TE', FRISTKRAV)).toEqual({
       regel: 'PAABEROPELSE_IKKE_SENDT',
       melding: 'Påberopelsen må være sendt før du kan sende krav.',
     });

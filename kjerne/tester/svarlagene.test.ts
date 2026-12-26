@@ -37,7 +37,6 @@ import {
   svar,
   tekst,
   tilbud,
-  utenFelt,
 } from './brevsak.ts';
 
 describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, OV-U32, OV-U33)', () => {
@@ -270,7 +269,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       ],
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(lagene(s, { frister: [{}] }).map((l) => [l.standpunkt, l.besvart])).toEqual([
       ['rettidighet 33.4', false],
       ['rettidighet 33.6.2', false],
@@ -1054,7 +1053,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
     const foresporsel = ((f.data.utsagn as Data[])[0] as Data).id;
     s.send('TE', { type: 'foresporselssvar', gjelder: foresporsel, utdypning: 'Ikke kjent ennå.' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
       begrunnelse_ikke_svar: true,
@@ -1093,10 +1092,9 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
     const foresporsel = ((f.data.utsagn as Data[])[0] as Data).id;
     s.send('TE', { type: 'foresporselssvar', gjelder: foresporsel, utdypning: 'Ikke kjent ennå.' });
-    const foerste = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    const dagen = foerste.tidsstempel.slice(0, 10);
+    s.send('TE', FRISTKRAV);
     const kravet = s.krav('frist');
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(s.krav('frist'), 'forutsetning: en ny kravversjon').not.toBe(kravet);
     const v = {
       frist_varsel_ok: true,
@@ -1120,7 +1118,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ],
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
       begrunnelse_ikke_svar: true,
@@ -1209,7 +1207,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ],
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
       foresporsel_svar_ok: true,
@@ -1300,7 +1298,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ],
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
       foresporsel_svar_ok: true,
@@ -1551,7 +1549,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     });
     s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
     s.send('TE', {
-      ...utenFelt(FRISTKRAV, 'varsel'),
+      ...FRISTKRAV,
       innhold: {
         frister: [
           { navn: 'Sluttfristen', dager: 20 },

@@ -283,7 +283,7 @@ describe('innsigelsen i svaret på varselet etter punkt 33.4 står mot svaret p�
 });
 
 describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kravet (VS-U96 punkt 34)', () => {
-  const lagene = (s: ReturnType<typeof sak>, vurderinger: Data, sendt: string | null = null) =>
+  const lagene = (s: ReturnType<typeof sak>, vurderinger: Data) =>
     lagForUtkastet(
       svar('frist', s.krav('frist'), vurderinger) as Svarutkast & { spor: 'frist' },
       s.u(),

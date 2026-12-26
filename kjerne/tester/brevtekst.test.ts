@@ -403,7 +403,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
   it('en ny kravversjon viser til den den erstatter (KA-U52 punkt 4, #1379)', () => {
     const s = sakMedKrav();
-    const utenVarsel = utenFelt(FRISTKRAV, 'varsel');
+    const utenVarsel = FRISTKRAV;
     const rad = s.send('TE', {
       ...utenVarsel,
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 30 }] },
@@ -421,7 +421,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
   it('en frist som er trukket og tatt med igjen i en ny form, sier hvilken frist den erstatter (KA-U79)', () => {
     const s = sakMedKrav();
-    const utenVarsel = utenFelt(FRISTKRAV, 'varsel');
+    const utenVarsel = FRISTKRAV;
     const forste = () => innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister;
     const a = forste()[0]!.id;
     s.send('TE', {
@@ -882,9 +882,7 @@ describe('vedleggene står i teksten (A4)', () => {
   const dokument = (filnavn: string[]): Dokument => ({
     id: 'brevet',
     avsender: 'TE',
-    lagtTilAv: 'TE',
     registrert: '2026-10-05T10:00:00Z',
-    opplysninger: [],
     dokumentasjon: filnavn.map((f) => ({
       vedlegg_id: randomUUID(),
       filnavn: f,
@@ -900,21 +898,12 @@ describe('vedleggene står i teksten (A4)', () => {
     brevnummer: null,
     merking: null,
     deresRef: [],
-    korrespondansetype: null,
-    sendemaate: null,
-    beskrivelse: null,
-    spor: [],
-    retter: null,
-    ikkeISaken: false,
-    sammeKorrespondanse: null,
-    ikkeFyltUt: null,
   });
   const saken = {
     sakskode: { kode: 'koe' as const, loepenummer: 17 },
     tittel: TITTEL,
     svarPaaPaaberopelsen: null,
     datoopplysninger: [],
-    rettetDato: {},
     sisteKunnskapsdato: null,
     subsidiaer: { vederlag: [], frist: [] },
     avklartVedFrafall: false,
@@ -922,9 +911,7 @@ describe('vedleggene står i teksten (A4)', () => {
     varselOgsaaEtter3412: undefined,
     kravpostvarsler: {},
     varseletISvaret: {},
-    utenVirkning: [],
     varsletFoer: {},
-    registrerteVarsler: {},
     paaberopelse: null,
   };
 
@@ -1597,7 +1584,7 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     expect(epost.data.korrespondansetype).toBe('e_post');
     /** Byggherrens svar på fristkravet, som påberoper at varselet kom for sent. */
     const fristsvaret = (t: ReturnType<typeof sak>) => {
-      t.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+      t.send('TE', FRISTKRAV);
       const brev = {
         type: 'brev',
         svar: [
