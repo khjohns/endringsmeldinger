@@ -135,6 +135,47 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
   });
 });
 
+describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9 og 12)', () => {
+  /** To versjoner av påberopelsen, 2. og 4. oktober, og et svar med innsigelsen på hver. */
+  const toVersjoner = () => {
+    const { s } = besvart('godkjent', false);
+    s.send('TE', { ...PAABEROPELSE, utdypning: 'En ny beskrivelse av pålegget.' });
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'forhold',
+          s.krav('forhold'),
+          { resultat: 'godkjent', grunnlag_varslet_i_tide: false },
+          {}
+        ),
+      ],
+    });
+    return iNyttFormat(s.journal);
+  };
+  const varseletSelv = (rad: Journalrad): Data => ({
+    id: 'varselet-i-ny-versjon',
+    hjemmel: '32.2',
+    henvisning: { hendelse: rad.event_id, dato: '2026-10-04' },
+  });
+
+  it.each<[string, (k: Data, rad: Journalrad) => void, string]>([
+    ['bare varselet i den første versjonen', () => {}, '2026-10-02'],
+    ['bare den nye versjonen selv', (k, rad) => (k.varsler = [varseletSelv(rad)]), '2026-10-04'],
+    [
+      'begge, og da det som ble sendt først',
+      (k, rad) => (k.varsler = [varseletSelv(rad), (k.varsler as Data[])[0]]),
+      '2026-10-02',
+    ],
+  ])('den nye versjonen viser til %s', (_navn, endre, sendt) => {
+    const u = utledJournal(medEndret(toVersjoner(), 'krav', endre), KJERNE);
+    expect(u.begrensninger).toEqual([]);
+    expect(u.varsleneVedSvaret[u.spor.forhold.gjeldendeSvar!.id]).toMatchObject([
+      { hjemmel: '32.2', sendt },
+    ]);
+  });
+});
+
 describe('kjernen skriver videre i en sak lest i det nye formatet', () => {
   it('totalentreprenøren godtar avslaget, og saken er avsluttet (VS-U146 punkt 20, SU-36)', () => {
     const { s, journal } = besvart('avslaatt', false);

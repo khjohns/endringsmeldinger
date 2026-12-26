@@ -257,7 +257,7 @@ utfall = "med videre"
 endring = "Svaret gjelder varselet eller varslene påberopelsen viser til, samlet (VS-U166). Viser den ikke til noe, er den første påberopelsen selv varselet, og senere versjoner kan vise til det (VS-U146 punkt 9)."
 dekning = "modellen"
 i_det_nye = "Tilfeller.mot med Paaberopelse.varsler. Brevet selv kan være varselet (datoeneKanStemme)."
-dekker = ["M:F449", "M:F451", "M:F3524i", "H:svar:forhold"]
+dekker = ["M:F449", "M:F451", "M:F3524i", "M:F3524k", "H:svar:forhold"]
 
 [[regel]]
 id = "FH-22"

@@ -13323,10 +13323,18 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3524i',
-    feilklasse: 'innsigelsen gjelder påberopelsen, og ikke varselet som ble sendt først (VS-U86)',
+    feilklasse:
+      'uten varsler i påberopelsen gjelder innsigelsen kravet, ikke det første varselet (VS-U86)',
     fil: `${K}/utledning/oversettelsen.ts`,
-    endringer: [["varseletFoerBrevet(sakenNaa(foer), '32.2') ?? s.gjelder", 's.gjelder']],
-    mal: ['F-1651-2', 'F-MM-G31'],
+    endringer: [["    varseletFoerBrevet(sakenNaa(foer), '32.2') ??\n", '']],
+    mal: ['F-1600-1'],
+  },
+  {
+    id: 'F3524k',
+    feilklasse: 'innsigelsen gjelder ikke varselet påberopelsen bygger på (VS-U146 punkt 9 og 12)',
+    fil: `${K}/utledning/oversettelsen.ts`,
+    endringer: [['    (paaberopelsen && varseletIPaaberopelsen(paaberopelsen, foer)) ??\n', '']],
+    mal: ['den nye versjonen viser til bare den nye versjonen selv'],
   },
   {
     id: 'F3524j',

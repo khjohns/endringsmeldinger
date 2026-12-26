@@ -43,6 +43,12 @@ export function iNyttFormat(journal: readonly Journalrad[], mener?: MenerOmVarse
     JSON.parse(JSON.stringify(v), (_, x: unknown) =>
       typeof x === 'string' ? (nyeIder.get(x) ?? x) : x
     ) as T;
+  // Varselet i et dokument lagt til kommer i steg 1b, så der sier påberopelsen ikke hva den bygger på.
+  const varseletErLagtTil = journal.some(
+    (h) =>
+      !fraLoesningen(h) &&
+      ((h.data.utsagn as Data[] | undefined) ?? []).some((u) => u.hjemmel === '32.2')
+  );
   let foerste: { id: string; hendelse: string; element: string } | null = null;
   for (const h of journal) {
     if (!fraLoesningen(h)) {
@@ -57,6 +63,7 @@ export function iNyttFormat(journal: readonly Journalrad[], mener?: MenerOmVarse
     if (data.krav)
       data.krav = (data.krav as Data[]).map((k) => {
         if (
+          varseletErLagtTil ||
           k.spor !== 'forhold' ||
           !KJERNE.regler.gjelderVarslingsplikten(
             k.hovedkategori as string,

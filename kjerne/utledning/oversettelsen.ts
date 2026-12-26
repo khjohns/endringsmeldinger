@@ -7,6 +7,7 @@ import { beslutningsgrunnlag } from '../frosset/frysing.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Dokument, Krav, Standpunkt, Svar } from '../typer.ts';
 import { dokumenterI } from '../format/leser.ts';
+import { varseletIPaaberopelsen } from '../spor/forhold/utledning.ts';
 import { sakenNaa } from './rettingen.ts';
 import type { Utledning } from './typer.ts';
 import { varseletFoerBrevet } from './varslene.ts';
@@ -18,13 +19,17 @@ export function oversettForholdet(d: Dokument, foer: Utledning, regler: Regelset
 }
 
 function oversatt(svar: Svar, foer: Utledning, regler: Regelsett): Svar {
-  const { uoversatt: _, ...s } = svar;
+  const s = { ...svar };
+  delete s.uoversatt;
+  const paaberopelsen = kravetMedId(foer, s.gjelder);
   // Et svar uten påberopelsen det viser til, får sin egen grunn i `kontrollerSvarene`.
-  const varselet = varseletFoerBrevet(sakenNaa(foer), '32.2') ?? s.gjelder;
+  const varselet =
+    (paaberopelsen && varseletIPaaberopelsen(paaberopelsen, foer)) ??
+    varseletFoerBrevet(sakenNaa(foer), '32.2') ??
+    s.gjelder;
   const standpunkter = s.standpunkter.map(
     (p): Standpunkt => (p.art === 'rettidighet' ? { ...p, gjelder: varselet } : p)
   );
-  const paaberopelsen = kravetMedId(foer, s.gjelder);
   // MM-U9: plikten og regelversjonen er de som gjaldt da brevet ble sendt.
   const { varslingsplikt, regelversjon } = s.beslutningsgrunnlag;
   const brevetsRegler: Regelsett = {

@@ -190,6 +190,17 @@ const varslingspliktenGjaldt = (s: Svar, p: Extract<Standpunkt, { art: 'rettidig
   p.iTide ||
   s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning';
 
+/**
+ * Påberopelsen svaret gjelder, sier at den bygger på varselet: et utsagn, eller påberopelsen i brevet
+ * det viser til (VS-U146 punkt 9, #3524).
+ */
+function viserPaaberopelsenTil(varsel: string, s: Svar, forhold: Sporutledning): boolean {
+  const krav = [...forhold.krav, ...forhold.kravUtenforRekken];
+  const brevet = krav.find((k) => k.id === varsel)?.dokument;
+  const varsler = s.spor === 'forhold' ? krav.find((k) => k.id === s.gjelder)?.varsler : undefined;
+  return !!varsler?.some((v) => v.id === varsel || v.henvisning.hendelse === brevet);
+}
+
 /** Spesifiseringen og rettidigheten i svaret `s` viser til det de kan gjelde. */
 function kontrollerStandpunktet(
   s: Svar,
@@ -238,6 +249,7 @@ function kontrollerStandpunktet(
   // VS-U86 punkt 6 og 10: påberopelsen gjelder varselet `varseletFoerSvaret` gir, og en senere
   // versjon er ikke et nytt varsel. Et svar sendt før VS-U70 viser til det egne varselet,
   // og står med det (MM-U50). Etter § 34.3.3 og § 34.4 gjelder den kravposten (`kontrollerPostene`).
+  if (viserPaaberopelsenTil(p.gjelder, s, spor.forhold)) return;
   if (erVarselhjemmel(p.hjemmel) && !erKravpostvarselhjemmel(p.hjemmel)) {
     const n = VARSELSPOR[p.hjemmel];
     const varslene = varsler.filter((v) => v.hjemmel === p.hjemmel);

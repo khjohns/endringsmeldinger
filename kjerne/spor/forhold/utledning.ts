@@ -72,6 +72,15 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
 
 /** Datoen varselet i et tidligere brev har, eller `undefined` når varselet ikke står der. */
 function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | null | undefined {
+  const varselet = elementetMedVarselet(v, foer);
+  return varselet && datoenSomGjelder(foer, varselet);
+}
+
+/** Varselutsagnet, eller påberopelsen som selv er varselet, i et tidligere brev fra løsningen. */
+function elementetMedVarselet(
+  v: VarselIPaaberopelsen,
+  foer: Utledning
+): Pick<Krav, 'id' | 'dokument'> | undefined {
   for (const d of dokumenterI(foer.journal)) {
     if (d.id !== v.henvisning.hendelse) continue;
     // Et varsel i et dokument kommer i steg 1b (#3498).
@@ -79,9 +88,22 @@ function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | n
     const varselet =
       d.utsagn.find((u) => u.art === 'varsel' && u.hjemmel === '32.2' && u.id === v.id) ??
       d.krav.find((k) => k.varsler?.some((x) => x.id === v.id && x.henvisning.hendelse === d.id));
-    return varselet && datoenSomGjelder(foer, { id: varselet.id, dokument: d.id });
+    return varselet && { id: varselet.id, dokument: d.id };
   }
   return undefined;
+}
+
+/**
+ * Varselet innsigelsen gjelder når påberopelsen sier hvilke den bygger på (VS-U146 punkt 9 og 12):
+ * det som ble sendt først av dem, for den tolkede formen har plass til ett. `undefined` når
+ * påberopelsen ikke sier det.
+ */
+export function varseletIPaaberopelsen(
+  { varsler = [] }: Pick<Krav, 'varsler'>,
+  foer: Utledning
+): string | undefined {
+  const [foerste] = [...varsler].sort((a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato));
+  return foerste && elementetMedVarselet(foerste, foer)?.id;
 }
 
 /**
