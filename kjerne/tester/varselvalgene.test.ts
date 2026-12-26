@@ -2,7 +2,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { varsleneSomKanVelges } from '../spor/forhold/varselvalgene.ts';
+import { varsleneSomKanVelges } from '../spor/forhold/visning.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, FRISTKRAV, MOTTATT, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
