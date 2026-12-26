@@ -126,15 +126,27 @@ def koe1 : List H := [te 1 1 paab none none [.p33_4], spoer 2 10]
 def koe2 : List H := [te 11 19 paab, te 12 20 none none (krev [(1, 14)]), bh 13 31 godkj none (frist none [2] none none 14)]
 #guard avvist koe2 (arven koe1) = [] && (kjoer fasit koe2 (arven koe1)).kjerne.forespoersler.map (·.etter) = [[⟨12, 20, [(1, 14)], false⟩]]
 
+/-! ## 81 A: innsigelser BH ikke kan gjøre -/
+
+-- GR-U41 punkt 2: Frafaller BH pålegget, kan de ikke ha innsigelsen etter 32.2 i det samme svaret. HF-U27: De kan gjøre den i et nytt svar.
+def frafallOgForSent : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 (forSent322 .frafalt), bh 3 5 frafall, bh 4 6 (forSent322 .godkjent)]
+#guard avvist frafallOgForSent = [1]
+-- OV-U115 punkt 23: TE har ikke sagt at kravposten er for utgifter som skal varsles særskilt. Da kan BH ikke ha innsigelsen etter 34.1.3.
+def ikkeSaerskilt : List H := [te 1 1 paab (krev [(1, 300)]), bh 2 5 godkj (some { poster := [{ resten := .beloep (some ([kravetSelv .p34_1_3 1], 100)) 300 }] })]
+#guard avvist ikkeSaerskilt = [1]
+-- 77 D: TE påberoper en endring. BH mener at det ikke er en, men kan ikke ha innsigelsen etter 34.1.2.
+def ikkeEndring : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 avslag (forSentEller 300)]
+#guard avvist ikkeEndring = [1]
+
 /-- Forløpene som skrives ut. Hvert har én eller flere saker, og det en sak vet om de forrige, følger med til den neste. -/
 def forloepene : List (String × List (List H)) := [
   ("en-aarsak-to-hindre", [enAarsak]), ("en-aarsak-for-sent", [enAarsakForSent]), ("nytt-varsel-etter-svaret", [godtatt nyttVarsel 5 30]), ("nytt-dokument-etter-svaret", [godtatt nyttDokument 5 30]),
   ("noen-av-dagene-11-av-15", [noenAvDagene (some 11)]), ("noen-av-dagene-uten-tall", [noenAvDagene none]), ("to-innsigelser", [toInnsigelser none 6 11]), ("to-innsigelser-motsier", [toInnsigelser (some 7) 6 11]),
   ("funn-1", [toInnsigelser (some 0) 6 11]), ("funn-2-dager", [funn2]), ("funn-2-kroner", [funn2kr]), ("funn-2-ikke-betongen", [betong .gjelderIkke]), ("funn-2-ingenting-om-betongen", [betong .ingenting]),
   ("funn-3-tapt", [funn3 none]), ("funn-3-ord", [funn3 (some 1)]), ("funn-4", [funn4, funn4ny]), ("funn-5-trukket", [funn5 .trekker, funn5ny]), ("funn-5-godtatt", [funn5 .godtarAvslaget, funn5ny]),
-  ("funn-6", [funn6]), ("funn-6-dokument", [funn6dok]), ("funn-7", [funn7]), ("funn-8", [funn8]), ("funn-9-a", [funn9 1]), ("funn-9-b", [funn9 2]), ("funn-10-a", [funn10a]), ("funn-10-b", [funn10b]), ("80-a-innsigelse", [funn10c]),
+  ("funn-6", [funn6]), ("funn-6-dokument", [funn6dok]), ("funn-7", [funn7]), ("funn-8", [funn8]), ("funn-9-a", [funn9 1]), ("funn-9-b", [funn9 2]), ("funn-10-a", [funn10a]), ("funn-10-b", [funn10b]), ("80-a-innsigelse", [funn10c]), ("81-a-frafall", [frafallOgForSent]), ("81-a-ikke-saerskilt", [ikkeSaerskilt]), ("81-a-ikke-endring", [ikkeEndring]),
   ("funn-12", [funn12]), ("78-c-avslag-og-to-kravposter", [samlet ++ [bh 5 11 none (kroner [120000, 80000])]]), ("78-c-frister", [fristB .gjelderIkke]), ("79-a", [glemt ++ [kortBrev 3 35 3]]),
-  ("krav-i-en-annen-sak", [koe1, koe2]), ("rs-31", [rs31 (some .justerteEnhetspriser)]), ("rs-31-uten-svar", [rs31 none]),
+  ("krav-i-en-annen-sak", [koe1, koe2]), ("rs-31", [rs31 (some .justerteEnhetspriser)]), ("rs-31-uten-svar", [rs31 none]), ("rs-31-tilbud", [rs31 (some .justerteEnhetspriser) true ++ [te 3 5 none godta]]),
   ("fast-sum-regning-ord", [fastSum (.medOrd 1)]), ("fast-sum-regning-uten-ord", [fastSum .ingenting]),
   ("v30-v38", [justert true ++ [bh 2 3 godkj (formsvar (some .enhetspriser) none j3), te 3 5 none godta]]), ("v31-v33", [justert true ++ [bh 2 3 godkj (formsvar (some .regning) (some .enhetspriser) j3), te 3 5 none godta]]),
   ("tilbud-og-avslag", [justert ++ [bh 2 3 godkj (formsvar (some .enhetspriser) none [] j33 false none true), te 3 5 none godta]])]

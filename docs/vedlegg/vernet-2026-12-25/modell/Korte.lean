@@ -126,7 +126,7 @@ def justerte : Sett where
   meny n t := ([(some .justerteEnhetspriser, none), (some .enhetspriser, none), (some .regning, none), (none, none), (some .regning, some .enhetspriser), (some .regning, some .justerteEnhetspriser),
       -- Avvises: formen TE krever, som en annen form.
       (some .justerteEnhetspriser, some .enhetspriser)].flatMap fun (g, h) => [([], []), (j3, []), ([], j33), (j3, j33)].flatMap fun (m, m') => [bh n t none (formsvar g h m m')]) ++ [
-    bh n t none (formsvar (some .enhetspriser) none j3 j33 true), bh n t none (formsvar (some .enhetspriser) none j3 j33 true (some 7)), bh n t none (formsvar (some .regning) none [] j33 false none true), bh n t none (formsvar (some .enhetspriser) none [] j33 false none true),
+    bh n t none (formsvar (some .enhetspriser) none j3 j33 true), bh n t none (formsvar (some .enhetspriser) none j3 j33 true (some 7)), bh n t none (formsvar (some .regning) (some .enhetspriser) [] j33 false none true), bh n t none (formsvar (some .enhetspriser) none [] j33 false none true),
     bh n t none (formsvar (some .regning) (some .justerteEnhetspriser) [] j33 false none true),
     te n t none godta, te n t none (krevForm .regning), te n t none (krevForm .justerteEnhetspriser true), te n t none (some .trekker)]
 
@@ -268,9 +268,9 @@ def lesUtfylt (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (l : Ledd) 
     tall = foran ++ List.replicate (tall.length - foran.length) 0 && foerst ≠ .ikkeSagt && (!(harSagt && x.forSent = .ingenting) || foerst = .tapt) &&
     ledd.all (fun a => !a.2.erSum) &&
     (!(avslaar && p.oppgjoer = .form .justerteEnhetspriser) || !er .justerteEnhetspriser foerst) && (m.isEmpty || utgiftene foerst) &&
-    (!x.berOmTilbud || ledd.all fun a => match p.oppgjoer with | .form f => !er f a.2 | _ => true) &&
-    -- OV-U115 punkt 23 og VS-U158: Leddet for innsigelsen etter 34.3.3 sier hvordan enhetsprisene justeres. Med et krav om tilbud er det spørsmål 81.
-    (m'.isEmpty || x.berOmTilbud || ledd.any fun a => a.2 = .begrenset .justerteEnhetspriser [.p34_3_3] && a.1.any fun | .forSent .p34_3_3 _ => true | _ => false)
+    (!x.berOmTilbud || match p.oppgjoer with | .form f => !er f foerst | _ => false) &&
+    -- OV-U115 punkt 23 og VS-U158: Leddet for innsigelsen etter 34.3.3 sier hvordan enhetsprisene justeres. Det gjelder også når de ber om tilbud (81 A).
+    (m'.isEmpty || ledd.any fun a => a.2 = .begrenset .justerteEnhetspriser [.p34_3_3] && a.1.any fun | .forSent .p34_3_3 _ => true | _ => false)
 
 /-- **Innsigelsen BH sier ikke gjelder en kravpost eller en frist, endrer ikke den** (78 C): TE får det samme for den om BH ikke hadde hatt innsigelsen, når de godtar svaret. -/
 def gjelderIkkeEndrerIkke (R : Regler) (s : Sak) : Bool := [Slag.vederlag, .frist].all fun sl =>
@@ -288,6 +288,38 @@ def gjelderIkkeEndrerIkke (R : Regler) (s : Sak) : Bool := [Slag.vederlag, .fris
       | none => true
     | _ => true
   | _, _ => true
+
+/-- **BH kan legge til hver innsigelse i svaret de sist sendte, uten å ta bort et annet valg** (81 A). De kan skrive et tall mer, og om enhetsprisene justeres. Unntaket er frafallet (GR-U41 punkt 2). -/
+def innsigelseneKanLeggesTil (R : Regler) (f : Forloep) : Bool :=
+  let K := f.sak.kjerne
+  erStengt R K || match f.sak.brevene.getLast? with
+  | some ⟨_, _, .bh t om _ _, _⟩ =>
+    let ok (t : Option (Tilfeller Standpunkt)) (v fr : Option Utfylling) : Bool := (proev R f.sak (bh 993 980 t v fr)).1
+    (match t with
+      | some (.alltid a) => a = .frafalt || !K.forhold.erEndring || ok (some (.hvis (.forSent .p32_2) .avslaatt (.alltid a))) none none
+      | _ => true) &&
+    [Slag.vederlag, .frist].all fun s => match om.hent s, (K.spor.hent s).krav with
+      | some u, some k =>
+        let ok (u : Utfylling) : Bool := if s = .vederlag then ok none (some u) none else ok none none (some u)
+        let tall (x : Utfylt) (p : Kravpost) : List Nat := unike (0 :: (lesLeddene (x.ledd R s p.oppgjoer u)).map (·.2.tall))
+        -- Én kravpost får en av kandidatene, og de andre er uendret.
+        let post (i : Nat) (l : List Utfylt) : Bool := l.any fun x => ok { u with poster := u.poster.take i ++ x :: u.poster.drop (i + 1) }
+        ((s = .vederlag && K.forhold.erEndring) || ok { u with forSent := true }) &&
+        (s = .vederlag || (lesSpurt f.arv f.sak.brevene).all fun n => u.svaretForSent.contains n || ok { u with svaretForSent := u.svaretForSent ++ [n] } ||
+          let u' := { u with svaretForSent := u.svaretForSent ++ [n] }
+          ok { u' with poster := (k.zip u.poster).map fun (p, x) => (((tall x p).map fun n => { x with svaretForSent := .godkjenner n }).find? (·.kanSendes R s u' p)).getD x }) &&
+        ((List.range k.length).zip (k.zip u.poster)).all fun (i, p, x) =>
+          let etter (q : Punkt) := p.varsler.filter (·.punkt = q)
+          (match x.resten with
+            | .dager none e => post i ((tall x p).map fun n => { x with resten := .dager (some n) e })
+            | .beloep none e => !p.saerskilt || post i ((tall x p).map fun n => { x with resten := .beloep (some (etter .p34_1_3, n)) e })
+            | .form m m' g h =>
+              (!p.saerskilt || post i [{ x with resten := .form (etter .p34_1_3) m' g h }]) &&
+              (p.oppgjoer ≠ .form .justerteEnhetspriser || post i ([h, some .enhetspriser].map fun h => { x with resten := .form m (etter .p34_3_3) g h }))
+            | _ => true) &&
+          (p.oppgjoer ≠ .form .regning || post i [{ x with merknad := etter .p34_4 }])
+      | _, _ => true
+  | _ => true
 
 /-- Feilene i forløpet. -/
 def feil (f : Forloep) (R : Regler := fasit) : List String :=
@@ -321,6 +353,7 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
   sjekk "67 B, 71 B og 76 D: BH kan ikke gjøre innsigelsen, eller TE får mer enn 0 når de ikke skriver noe" (kanSies R f) ++
   sjekk "76 D punkt 2: et senere varsel endrer utfallet eller retten til å godta svaret" (varseletEndrerIkke R f) ++
   sjekk "78 C: en innsigelse som ikke gjelder kravposten, endrer det TE får for den" (gjelderIkkeEndrerIkke R f.sak) ++
+  sjekk "81 A: BH må ta bort et valg for å gjøre en innsigelse" (innsigelseneKanLeggesTil R f) ++
   sjekk "76 D punkt 4: BH kan ikke be om dagene i en åpen sak, eller et krav etter forespørselen vises ikke" ((erStengt R K || !K.begynt || (proev R f.sak (spoer 997 980)).1) &&
     K.forespoersler.length ≥ (lesSpurt f.arv f.sak.brevene).length && f.arv.forespoersler.all fun a => K.forespoersler.any fun x => x.sted = a.sted && f.sak.brevene.all fun b => match b.innhold with
       | .te _ om _ _ => (kravetI om.frist).isNone || x.etter.any (·.nr = b.nr)

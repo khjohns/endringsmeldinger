@@ -63,7 +63,7 @@ structure Regler where
   forespoerselenMaaVaereSendt : Bool := true
   /-- OV-U115 punkt 5a: ber BH om tilbud, er det ikke sammenfall om kravposten -/
   tilbudGirIkkeSammenfall : Bool := true
-  /-- OV-U115 punkt 5a og KA-U71: ber BH om tilbud, godtar de ikke oppgjørsformen, heller ikke for det tilfellet at den gjelder -/
+  /-- OV-U115 punkt 5a og KA-U71: ber BH om tilbud, godtar de ikke oppgjørsformen. Det gjelder standpunktet som står først (81 A) -/
   tilbudUtenGodtakelse : Bool := true
   /-- OV-U115 punkt 23 og RS-31: har BH innsigelsen etter 34.3.3, sier de om enhetsprisene justeres hvis de gjelder -/
   justeringenBesvares : Bool := true
@@ -348,13 +348,12 @@ def formen : Option Form → Oppgjoer
   | none => .formenAvslaatt
 
 /-- Leddene for en kravpost uten beløp. Rekkefølgen er 34.1.3, en annen oppgjørsform og 34.3.3. Avslår BH justeringen og har en av innsigelsene, er den en annen
-oppgjørsform, avslaget, 34.1.3 og 34.3.3, og resten er ikke sagt (VS-U158, V30, V31, V33 og V38). Ber de om tilbud, avslår de formen også for det tilfellet at den
-gjelder, og svaret har ikke det siste. Det er uendret til spørsmål 81 er besvart. -/
-def formene (tilbud : Bool) (krevd : Oppgjoer) (m m' : List Varsel) (g h : Option Form) : Tilfeller Oppgjoer :=
+oppgjørsform, avslaget, 34.1.3 og 34.3.3, og resten er ikke sagt (VS-U158, V30, V31, V33 og V38). Det gjelder også når de ber om tilbud (81 A). -/
+def formene (krevd : Oppgjoer) (m m' : List Varsel) (g h : Option Form) : Tilfeller Oppgjoer :=
   let tre := !m.isEmpty
   let fire := !m'.isEmpty
   let kravets := h <|> g
-  if !tilbud && (tre || fire) && decide (krevd = .form .justerteEnhetspriser ∧ kravets = some .enhetspriser) then
+  if (tre || fire) && decide (krevd = .form .justerteEnhetspriser ∧ kravets = some .enhetspriser) then
     hvisJa h.isSome .annenForm ((formen g).begrens tre fire) <| .hvis .ingenJustering ((formen kravets).begrens tre fire) <|
       hvisJa tre (.forSent .p34_1_3 m) (krevd.begrens tre fire) <| hvisJa fire (.forSent .p34_3_3 m') (krevd.begrens false fire) (.alltid .ikkeSagt)
   else
@@ -362,11 +361,11 @@ def formene (tilbud : Bool) (krevd : Oppgjoer) (m m' : List Varsel) (g h : Optio
       hvisJa fire (.forSent .p34_3_3 m') ((formen kravets).begrens false fire) (.alltid (formen kravets))
 
 /-- Leddene etter 34.1.3, 34.3.3 og 33.6.1. -/
-def Rest.tilfeller (tilbud : Bool) (krevd : Oppgjoer) : Rest → Tilfeller Oppgjoer
+def Rest.tilfeller (krevd : Oppgjoer) : Rest → Tilfeller Oppgjoer
   | .dager none e | .beloep none e => .alltid (.sum e)
   | .dager (some b) e => .hvis (.forSent .p33_6_1) (.sum b) (.alltid (.sum e))
   | .beloep (some (mot, b)) e => .hvis (.forSent .p34_1_3 mot) (.sum b) (.alltid (.sum e))
-  | .form m m' g h => formene tilbud krevd m m' g h
+  | .form m m' g h => formene krevd m m' g h
 
 /-- Leddet for innsigelsen `i` etter 33.4, 33.6.2 eller 34.1.2 foran de neste leddene (78 C). -/
 def Sagt.foran (R : Regler) (i : Innsigelse) (neste : Tilfeller Oppgjoer) : Sagt → Tilfeller Oppgjoer
@@ -376,7 +375,7 @@ def Sagt.foran (R : Regler) (i : Innsigelse) (neste : Tilfeller Oppgjoer) : Sagt
 
 /-- Rekkefølgen er 34.1.2 og resten for vederlaget, og 33.4, 33.6.2, hindringen og 33.6.1 for fristen (P15, VS-U88 punkt 16). -/
 def Utfylt.ledd (R : Regler) (s : Slag) (krevd : Oppgjoer) (u : Utfylling) (x : Utfylt) : Tilfeller Oppgjoer :=
-  let t := hvisJa u.ikkeHindret .ikkeHindret (.sum 0) (x.resten.tilfeller x.berOmTilbud krevd)
+  let t := hvisJa u.ikkeHindret .ikkeHindret (.sum 0) (x.resten.tilfeller krevd)
   let t := if u.svaretForSent.isEmpty then t else x.svaretForSent.foran R (.svaretForSent u.svaretForSent) t
   if u.forSent then x.forSent.foran R (.forSent s.hovedvarselet) t else t
 
@@ -794,13 +793,8 @@ def Rest.stemmer (R : Regler) (s : Slag) (p : Kravpost) : Rest → Bool
   | .beloep b _ => decide (s = .vederlag) && p.oppgjoer.erSum && b.all fun b => p.har .p34_1_3 b.1 && !b.1.isEmpty && p.saerskilt
   | .form m m' g h => decide (s = .vederlag) && (p.oppgjoer.erForm || (R.formPaaFastSum && p.oppgjoer.erSum && g.isSome)) &&
       p.har .p34_1_3 m && (m.isEmpty || p.saerskilt) && p.har .p34_3_3 m' &&
-      (m'.isEmpty || decide (p.oppgjoer = .form .justerteEnhetspriser)) &&
+      (m'.isEmpty || (decide (p.oppgjoer = .form .justerteEnhetspriser) && (!R.justeringenBesvares || decide ((h <|> g).any (· ≠ .regning))))) &&
       (h.isNone || (decide (p.oppgjoer = .form .justerteEnhetspriser ∧ g ≠ some .justerteEnhetspriser) && decide (h ≠ some .regning)))
-
-/-- Har BH innsigelsen etter 34.3.3, sier de om enhetsprisene justeres hvis de gjelder (OV-U115 punkt 23 og RS-31). -/
-@[simp] def Rest.justeringenErBesvart : Rest → Bool
-  | .form _ m' g h => m'.isEmpty || (h <|> g).any fun f => decide (f ≠ .regning)
-  | _ => true
 
 /-- BH sier bare noe om en innsigelse de har. De skriver et tall når de godkjenner et, og ord når de godkjenner en oppgjørsform uten beløp (OV-U115 punkt 24). -/
 def Sagt.stemmer (har : Bool) (godkjent : Oppgjoer) : Sagt → Bool
@@ -809,19 +803,18 @@ def Sagt.stemmer (har : Bool) (godkjent : Oppgjoer) : Sagt → Bool
   | .godkjenner _ => har && godkjent.erSum
   | .medOrd _ => har && !godkjent.erSum
 
-/-- BH godkjenner ikke oppgjørsformen TE krever, heller ikke for det tilfellet at den gjelder. -/
+/-- BH godkjenner ikke oppgjørsformen TE krever. -/
 def Rest.avslaarFormen (p : Kravpost) : Rest → Bool
-  | .form _ _ g h => decide (formen g ≠ p.oppgjoer) && h.isNone
+  | .form _ _ g _ => decide (formen g ≠ p.oppgjoer)
   | _ => false
 
 /-- Det BH har fylt ut for kravposten, henger sammen. BH kan be om tilbud for en kravpost med en oppgjørsform de ikke godtar (OV-U115 punkt 5a, KA-U71). -/
 def Utfylt.kanSendes (R : Regler) (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) : Bool :=
-  let godkjent := (x.resten.tilfeller x.berOmTilbud p.oppgjoer).foerst
+  let godkjent := (x.resten.tilfeller p.oppgjoer).foerst
   x.resten.stemmer R s p && x.forSent.stemmer u.forSent godkjent && x.svaretForSent.stemmer (!u.svaretForSent.isEmpty) godkjent &&
   (!R.talleneFaller || (x.ledd R s p.oppgjoer u).hver fun _ a nei => nei.alle (ikkeMer a)) &&
   (!R.ikkeMerEnnKravet || (x.ledd R s p.oppgjoer u).alle (ikkeMer · p.oppgjoer)) &&
-  (if x.berOmTilbud then p.oppgjoer.erForm && (!R.tilbudUtenGodtakelse || x.resten.avslaarFormen p)
-    else !R.justeringenBesvares || x.resten.justeringenErBesvart) &&
+  (!x.berOmTilbud || (p.oppgjoer.erForm && (!R.tilbudUtenGodtakelse || x.resten.avslaarFormen p))) &&
   (x.merknad.isEmpty || (decide (p.oppgjoer = .form .regning) && p.har .p34_4 x.merknad))
 
 /-- BH har spurt i et brev, i saken eller i en annen sak. -/

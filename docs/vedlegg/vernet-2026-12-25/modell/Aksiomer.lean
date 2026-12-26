@@ -1,4 +1,4 @@
-import Bevis5
+import Bevis6
 
 /-! Aksiomene hvert bevis bruker. `kontroller.sh` godtar bare de tre i Lean. -/
 
@@ -163,3 +163,24 @@ open HeleBrev
 #print axioms utgiftene_er_med
 #print axioms tilbud_uten_godtakelse
 #print axioms begrensningen_er_med
+#print axioms alleLedd_endre
+#print axioms noen_endre
+#print axioms svar_gyldig_iff
+#print axioms endre_kan_sendes
+#print axioms null_er_ikke_mer
+#print axioms alle_sann
+#print axioms uten_innsigelsen
+#print axioms uten_svarinnsigelsen
+#print axioms varselet_kan_alltid_angripes
+#print axioms andre_forespoersler
+#print axioms svaret_kan_alltid_angripes
+#print axioms dagene_kan_alltid_angripes
+#print axioms formene_uten_beloep
+#print axioms form_kan_sendes
+#print axioms saerskilt_varsel_kan_alltid_angripes
+#print axioms justeringsvarselet_kan_alltid_angripes
+#print axioms merknaden_kan_alltid_legges_til
+#print axioms innsigelsen_i_svaret
+#print axioms egne_innsigelser_kan_alltid_legges_til
+#print axioms varselet_etter_32_2_kan_angripes
+#print axioms frafallet_utelukker_innsigelsen
