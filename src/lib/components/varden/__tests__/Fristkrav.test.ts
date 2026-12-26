@@ -38,7 +38,6 @@ import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svel
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import { nyFristpost, startvalg, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
-import { type Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import { FRISTKRAV } from '#lib/components/varden/tekster/index.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 
@@ -63,9 +62,7 @@ async function kravskjemaet(
   /** Skjemaet for varselet alene, som åpnes fra blokken på siden for kravet (svar 1 A i #2697). */
   hva: 'krav' | 'varsel' = 'krav',
   /** Et utkast skjemaet åpnes med, i stedet for et nytt. */
-  utkast: ((u: Utledning) => Fristkravvalg) | null = null,
-  /** Korrespondansen kravet legges til fra (OV-U80). */
-  lagtTil: Korrespondansevalg | null = null
+  utkast: ((u: Utledning) => Fristkravvalg) | null = null
 ) {
   const sendtTilServeren: unknown[] = [];
   let tilSporet = false;
