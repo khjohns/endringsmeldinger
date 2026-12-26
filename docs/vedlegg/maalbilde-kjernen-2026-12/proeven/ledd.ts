@@ -1,64 +1,67 @@
 /**
- * Leddene i svaret. De lagres ikke. Et ledd er det byggherren godkjenner når standpunktet i leddet og alle de neste fører fram,
- * og de foran ikke gjør det. `ellers` er når ingen av dem fører fram. For dager har byggherren skrevet hvert tall selv (76 D punkt 6).
- * For et beløp regnes det ut av delene (svar 74 A).
+ * Leddene i svaret på én kravpost eller frist. De lagres ikke. Et ledd er det byggherren godkjenner når standpunktet i leddet og alle de
+ * neste fører fram, og de foran ikke gjør det. `ellers` er når ingen av dem fører fram. Byggherren har skrevet hvert tall selv (78 C).
  */
-import type { Beloep, Dager, Forholdssvar, Formsvar, Fristpost, Fristpostsvar, GodtattForm, Hjemmel, ID, Innsigelse, KravetTapt, OmBeloepet, OmDagene, OmForholdet, Vederlagspost, Vederlagspostsvar } from './formatet.ts';
+import type { Beloepssvar, Forholdssvar, Formsvar, Fristpost, Fristpostsvar, GodtattForm, Hjemmel, ID, Innsigelse, Kravinnsigelse, KravetTapt, OmBeloepet, OmDagene, OmForholdet, Vederlagspost, Vederlagspostsvar } from './formatet.ts';
 
 /** Byggherren avslår justeringen og har en innsigelse etter 34.1.3 eller 34.3.3. Brevet sier ikke noe om resten (VS-U158). */
 export type IkkeSagt = { ikke_sagt: true };
 export type Gir = OmBeloepet | OmDagene | GodtattForm | KravetTapt | OmForholdet | IkkeSagt;
 export type Hvis = Hjemmel | 'ikke_hindret' | 'annen_oppgjoersform' | 'ingen_justering';
-export interface Ledd { hvis: Hvis; innsigelser: Innsigelse[]; gir: Gir }
+export interface Ledd { hvis: Hvis; gir: Gir }
 export interface Leddene { ledd: Ledd[]; ellers: Gir }
 export type Krevdpost = Vederlagspost | Fristpost;
 export type Postsvaret = Vederlagspostsvar | Fristpostsvar;
 /** Bestemmelsen et varsel er etter. */
 export type Hjemler = (varsel: ID) => Hjemmel | undefined;
+/** Svaret på hele kravet, med innsigelsene som gjelder hele. */
+export type OmKravet = { innsigelser?: Kravinnsigelse[] };
 
 export const etter = (i: Innsigelse, hjemler: Hjemler): Hjemmel | undefined => i.hjemmel ?? hjemler(i.varsel);
-type Beloepssvar = Exclude<Vederlagspostsvar, Formsvar>;
-export const omFristen = (x: Postsvaret): x is Fristpostsvar => !x.deler && 'dager' in x.godkjenner!;
-export const harBeloep = (x: Postsvaret): x is Beloepssvar => Boolean(x.deler) || 'beloep' in x.godkjenner!;
-
-export function leddene(q: Krevdpost, x: Postsvaret, hjemler: Hjemler): Leddene {
-  const etterDenne = (h: Hvis) => (x.innsigelser ?? []).filter((i) => etter(i, hjemler) === h);
-  if (omFristen(x)) return dagene(x, etterDenne);
-  return harBeloep(x) ? beloepene(x, etterDenne) : formene(q, x, etterDenne);
-}
+export const omFristen = (x: Postsvaret): x is Fristpostsvar => 'dager' in x.godkjenner;
+export const harBeloep = (x: Postsvaret): x is Beloepssvar => 'beloep' in x.godkjenner;
 export const detFoerste = (l: Leddene): Gir => l.ledd[0]?.gir ?? l.ellers;
+
+/** Innsigelsene mot hele kravet som gjelder posten. */
+export const gjelderPosten = (s: OmKravet, post: ID): Kravinnsigelse[] => (s.innsigelser ?? []).filter((i) => !i.poster.find((y) => y.post === post)?.gjelder_ikke);
+
+export function leddene(q: Krevdpost, x: Postsvaret, s: OmKravet, hjemler: Hjemler): Leddene {
+  const etterDenne = (h: Hvis) => (x.innsigelser ?? []).filter((i) => etter(i, hjemler) === h);
+  const l = omFristen(x) ? dagene(x, etterDenne) : harBeloep(x) ? beloepene(x, etterDenne) : formene(q, x, etterDenne);
+  // Innsigelsene mot hele kravet står foran de andre, 33.4 før 33.6.2.
+  for (const h of ['33.6.2', '33.4', '34.1.2'] as const)
+    for (const i of gjelderPosten(s, q.id)) if (i.hjemmel === h) l.ledd.unshift({ hvis: h, gir: hvisDenFoererFram(q, i, detFoerste(l)) });
+  return l;
+}
+
+/** Skriver byggherren ikke noe, er tallet 0. Med ord står oppgjørsformen i det neste leddet igjen (77 D). */
+function hvisDenFoererFram(q: Krevdpost, i: Kravinnsigelse, neste: Gir): Gir {
+  const { post: _, ...g } = i.poster.find((y) => y.post === q.id)!;
+  if (g.ikke_skrevet) return 'dager' in q ? { dager: 0 } : 'beloep' in q ? { beloep: 0 } : { kravet_tapt: true };
+  return 'staar_igjen' in g ? { ...(neste as GodtattForm), staar_igjen: g.staar_igjen! } : (g as OmBeloepet | OmDagene);
+}
 
 type EtterDenne = (h: Hvis) => Innsigelse[];
 
 function dagene(x: Fristpostsvar, etterDenne: EtterDenne): Leddene {
-  const med = (['33.4', '33.6.2', 'ikke_hindret', '33.6.1'] as const).filter((h) => (h === 'ikke_hindret' ? x.ikke_hindret : etterDenne(h).length));
-  return { ledd: med.map((hvis) => ({ hvis, innsigelser: etterDenne(hvis), gir: hvis === 'ikke_hindret' ? { dager: 0 } : (etterDenne(hvis)[0]!.godkjenner as Dager) })), ellers: x.godkjenner };
+  return { ledd: [
+    ...(x.ikke_hindret ? [{ hvis: 'ikke_hindret' as const, gir: { dager: 0 } }] : []),
+    ...etterDenne('33.6.1').map((i) => ({ hvis: '33.6.1' as const, gir: i.godkjenner! })),
+  ], ellers: x.godkjenner };
 }
 
-/** Det som gjelder når innsigelsen etter 34.1.2 fører fram. `neste` er det neste leddet: Med ord står formen der igjen (77 D). */
-function utenVarselet(i: Innsigelse[], neste: Gir): Gir {
-  const g = i[0]!.godkjenner!;
-  return 'staar_igjen' in g ? { ...(neste as GodtattForm), staar_igjen: g.staar_igjen } : (g as Beloep | KravetTapt);
-}
-
-function beloepene(x: Beloepssvar, etterDenne: EtterDenne): Leddene {
-  const begrenser = etterDenne('34.1.3');
-  const kr = (g: Beloep) => g.beloep;
-  // Er alt avslått, står det endringsordren gir (EO-U73 punkt 1).
-  const summen = (tall: number[]) => { const sum = tall.reduce((a, b) => a + b, 0); return { beloep: sum === 0 ? 0 : sum + (x.staar_fra_foer ?? 0) }; };
-  const ellers: Gir = x.deler ? summen(x.deler.map((y) => kr(y.godkjenner))) : x.godkjenner;
-  const begrenset: Gir = x.deler ? summen(x.deler.map((y) => kr(begrenser.some((i) => y.varsler.includes(i.varsel!)) ? y.begrenset ?? y.godkjenner : y.godkjenner))) : x.begrenset ?? x.godkjenner;
-  const ledd: Ledd[] = begrenser.length ? [{ hvis: '34.1.3', innsigelser: begrenser, gir: begrenset }] : [];
-  const v5 = etterDenne('34.1.2');
-  return { ledd: v5.length ? [{ hvis: '34.1.2', innsigelser: v5, gir: utenVarselet(v5, ledd[0]?.gir ?? ellers) }, ...ledd] : ledd, ellers };
-}
+const beloepene = (x: Beloepssvar, etterDenne: EtterDenne): Leddene =>
+  ({ ledd: etterDenne('34.1.3').length ? [{ hvis: '34.1.3', gir: x.begrenset ?? x.godkjenner }] : [], ellers: x.godkjenner });
 
 function formene(q: Krevdpost, x: Formsvar, etterDenne: EtterDenne): Leddene {
   const hvisKravets = x.hvis_kravets_oppgjoersform;
   const kravets = hvisKravets ?? x.godkjenner;
   const begrenser = [...etterDenne('34.1.3'), ...etterDenne('34.3.3')].length > 0;
-  /** Avslaget på justeringen er et eget ledd bare når det kommer en innsigelse etter det (VS-U158 og V30). */
-  const avslag = begrenser && 'justert' in q && q.justert === true && 'oppgjoersform' in kravets && kravets.oppgjoersform === 'enhetspriser' && !kravets.justert;
+  /**
+   * Avslaget på justeringen er et eget ledd bare når det kommer en innsigelse etter det (VS-U158 og V30). Krever byggherren et tilbud,
+   * godkjenner de ikke justeringen i noe ledd (OV-U115 punkt 5a).
+   */
+  const avslag = !x.krever_tilbud && begrenser && 'justert' in q && q.justert === true && 'oppgjoersform' in kravets && kravets.oppgjoersform === 'enhetspriser' && !kravets.justert;
   // Avslaget forutsetter kravets oppgjørsform, så den andre oppgjørsformen står foran (V31).
   const rekke: Hvis[] = avslag ? ['annen_oppgjoersform', 'ingen_justering', '34.1.3', '34.3.3'] : ['34.1.3', 'annen_oppgjoersform', '34.3.3'];
   const med = rekke.filter((h) => (h === 'annen_oppgjoersform' ? hvisKravets : h === 'ingen_justering' ? avslag : etterDenne(h).length));
@@ -68,13 +71,10 @@ function formene(q: Krevdpost, x: Formsvar, etterDenne: EtterDenne): Leddene {
     const av = (['34.1.3', '34.3.3'] as const).filter((h) => gjelder.includes(h) && (h === '34.1.3' || form.justert)).flatMap((h) => etterDenne(h).map((i) => i.varsel!));
     return av.length ? { ...form, begrenset_av: av as [ID, ...ID[]] } : form;
   };
-  const ellers: Gir = avslag ? { ikke_sagt: true } : gir([]);
-  const ledd: Ledd[] = med.map((hvis, i) => ({ hvis, innsigelser: etterDenne(hvis), gir: gir(med.slice(i)) }));
-  const v5 = etterDenne('34.1.2');
-  return { ledd: v5.length ? [{ hvis: '34.1.2', innsigelser: v5, gir: utenVarselet(v5, ledd[0]?.gir ?? ellers) }, ...ledd] : ledd, ellers };
+  return { ledd: med.map((hvis, i) => ({ hvis, gir: gir(med.slice(i)) })), ellers: avslag ? { ikke_sagt: true } : gir([]) };
 }
 
 /** Forholdet: Innsigelsen etter 32.2, og det byggherren ellers mener. */
 export const leddeneOmForholdet = (s: Forholdssvar): Leddene => ({
-  ledd: s.innsigelser ? [{ hvis: '32.2', innsigelser: s.innsigelser, gir: { kravet_tapt: true } }] : [], ellers: s.godkjenner,
+  ledd: s.innsigelser ? [{ hvis: '32.2', gir: { kravet_tapt: true } }] : [], ellers: s.godkjenner,
 });
