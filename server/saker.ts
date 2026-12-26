@@ -5,6 +5,7 @@
  */
 
 import { loggFeil } from './logg.ts';
+import { maaGodkjennes } from '../kjerne/kommandoer/godkjenning.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
 import { utstedelse } from '../kjerne/kommandoer/endringsordre.ts';
 import { sakensKode } from '../kjerne/format/brevet.ts';
@@ -330,6 +331,9 @@ export function skriveutfall(
 const KOMMANDOKROPP = new Set(['expected_version', 'kommando', 'kommando_id']);
 const OPPRETTELSESKROPP = new Set(['kommando', 'kommando_id']);
 
+/** Avbryter skrivingen av et svar som ikke har gått gjennom godkjenningen (GFK-U34 punkt 1). */
+class MaaGodkjennes extends Error {}
+
 async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Promise<Svar> {
   const { bruker, prosjekt, side, sakId, kropp } = f;
   const forventet = kropp.expected_version;
@@ -350,15 +354,24 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
   const kontekst = sesjonskontekst(bruker.id, prosjekt.prosjektId, medSide(side));
   let utfall;
   try {
-    utfall = await skrivHendelse(avh.datalag, kontekst, sakId, forventet, kommando, (grunnlag) =>
-      skriveutfall(
+    utfall = await skrivHendelse(avh.datalag, kontekst, sakId, forventet, kommando, (grunnlag) => {
+      const vurdert = skriveutfall(
         (t, kode) => kjernekontekst(grunnlag, kontekst, sakId, avh.nyId, t, kode),
         grunnlag,
         kropp.kommando,
         avh
-      )
-    );
+      );
+      // Etter kjernens vurdering, så en kommando kjernen avviser, beholder regelen sin.
+      if (vurdert.skriv && maaGodkjennes(vurdert.rad)) throw new MaaGodkjennes();
+      return vurdert;
+    });
   } catch (feil) {
+    if (feil instanceof MaaGodkjennes)
+      return feilsvar(
+        409,
+        'SVARET_MAA_GODKJENNES',
+        'Svaret må godkjennes før det sendes. Last inn siden på nytt, og legg fram svaret til godkjenning.'
+      );
     return saksavvisning(feil);
   }
   if (!utfall.skriv) return regelavvisning(utfall.avvisning);

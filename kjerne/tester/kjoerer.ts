@@ -28,6 +28,7 @@ import {
   type Kontekst,
   type Utfall,
 } from '../kommandoer/skriving.ts';
+import { maaGodkjennes } from '../kommandoer/godkjenning.ts';
 import { datoenSomGjelder } from '../utledning/dagene.ts';
 import { kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -440,24 +441,26 @@ export class Kjoering {
     // A1: klienten sender den låste teksten den viste, laget med sine regler. Avviser
     // forhåndsvisningen kommandoen, sendes den uten tekst, og serveren avviser den.
     try {
-      const vist = forhaandsvis(
-        structuredClone(k),
-        { ...this.kontekst(h), endringsordren, tidspunkt: () => this.klokke.naa() },
-        journal,
-        medRegler(klientregler, this.kjerne),
-        vedlegg
-      );
+      let kontekst: Kontekst = { ...this.kontekst(h), endringsordren };
+      const vis = () =>
+        forhaandsvis(
+          structuredClone(k),
+          { ...kontekst, tidspunkt: () => this.klokke.naa() },
+          journal,
+          medRegler(klientregler, this.kjerne),
+          vedlegg
+        );
+      let vist = vis();
+      const { godkjent } = this.bane;
+      if (godkjent && vist.godtatt && maaGodkjennes(vist.hendelser.at(-1)!)) {
+        kontekst = { ...kontekst, ...godkjent };
+        vist = vis();
+      }
       // Brevet er den siste raden handlingen gir (VS-U53).
       const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser.at(-1)!) : null;
       if (brev && h.brevtekst !== false) Object.assign(k, brev);
       if (Array.isArray(h.brevtekst)) k.brevtekst = h.brevtekst as string[];
-      const utfall = vurder(
-        structuredClone(k),
-        { ...this.kontekst(h), endringsordren },
-        journal,
-        this.kjerne,
-        vedlegg
-      );
+      const utfall = vurder(structuredClone(k), kontekst, journal, this.kjerne, vedlegg);
       return { kommando: k, utfall };
     } catch (feil) {
       if (feil instanceof Skrivefeil)

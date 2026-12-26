@@ -6,6 +6,7 @@
 
 import type { Brevhode, Journalrad, Part, Sakskode } from '../typer.ts';
 import type { Kommando } from '../kommandoer/kommando.ts';
+import type { Kontekst } from '../kommandoer/skriving.ts';
 import { tilfeldigeIder, type NyId } from './testmiljoe.ts';
 
 export interface Bane {
@@ -18,6 +19,11 @@ export interface Bane {
    * det lager kjøreren brevet uten brevhode, og en server med prosjektnavn avviser det (MM-U58).
    */
   brevhode?: Partial<Record<Part, Brevhode | null>>;
+  /**
+   * Godkjenneren i brevhodet og begge underskriverne, når byggherrens svar er sendt gjennom
+   * godkjenningen (GFK-U34 punkt 6). Uten feltet lager kjøreren svaret som et brev uten den.
+   */
+  godkjent?: Pick<Kontekst, 'brevhode' | 'godkjenning'>;
   journal(): Promise<Journalrad[]>;
   /** Legg hendelsene til etter `forventet`; versjonskonflikt ellers (`expected_version`). */
   skriv(hendelser: Journalrad[], forventet: number): Promise<void>;
