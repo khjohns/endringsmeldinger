@@ -220,15 +220,21 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     expect(dagene(s.u())).toEqual(INGEN_DAGER);
   });
 
-  // Dagene teller i datoen, som ved en annen betinget enighet (GR-U39).
   it('enigheten om et nytt krav er betinget til byggherren godkjenner forholdet, som når forholdet er avslått', () => {
     const s = medNyttSammenfall();
     expect(virkningene(s)).toEqual(['betinget', 'betinget']);
     const avslaatt = sakenMedSammenfall(AVSLAG);
     expect(virkningene(avslaatt)).toEqual(['betinget', 'betinget']);
-    expect(dagene(s.u())).toEqual(dagene(avslaatt.u()));
     s.send(...svaret(s, 'forhold', GODKJENT));
     expect(virkningene(s)).toEqual(['virksom', 'virksom']);
+  });
+
+  // EO-U77 punkt 1 og 2 endrer GR-U39: Bare en endringsordre som er sendt, skal flytte fristen, og dagene skal
+  // vises for seg. Testen fastholder feilen (FO-17 og FO-18) til koden rettes i steg 6.
+  it('FO-17: dagene i en betinget enighet regnes med i fristen, uten at en endringsordre er sendt', () => {
+    const tjueDager = { tattMed: [{ dager: 20 }], ikkeTattMed: [] };
+    expect(dagene(medNyttSammenfall().u())).toMatchObject(tjueDager);
+    expect(dagene(sakenMedSammenfall(AVSLAG).u())).toMatchObject(tjueDager);
   });
 
   it('enigheten er fortsatt betinget når byggherren gjør innsigelsen igjen, og kravet faller bort når den godtas', () => {

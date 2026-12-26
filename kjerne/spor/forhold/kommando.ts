@@ -42,6 +42,7 @@ import type { OppgittDato, Sporsnyttelast } from '../../kommandoer/nyttelast.ts'
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
 import type { Sporsstandpunkter } from '../../kommandoer/standpunkter.ts';
 import type { Sporsskriving } from '../../kommandoer/skriving.ts';
+import { varseletIDokumentet } from '../../utledning/dokumentene.ts';
 import {
   DATOEN_GJELDER,
   datoenIPaaberopelsen,
@@ -205,6 +206,10 @@ function valgtVarsel(
   const brukt = [...varsleneISaken(u).values()]
     .map((k) => k.varsel)
     .find((v) => v.id === id || v.henvisning.element === id);
+  const dokumentet =
+    'dokument' in valg ? u.dokumentene.find((d) => d.id === valg.dokument) : undefined;
+  if (brukt && 'dokument' in valg && !varseletIDokumentet(brukt, dokumentet))
+    return IKKE_I_DOKUMENTET;
   if (brukt)
     return 'dokument' in valg && valg.dato !== brukt.henvisning.dato
       ? avvis(
@@ -221,13 +226,8 @@ function valgtVarsel(
       'UKJENT_VARSEL',
       'Påberopelsen viser til noe som ikke er et varsel eller et krav fra totalentreprenøren i et tidligere brev i saken.'
     );
-  const dokumentet = u.dokumentene.find((d) => d.id === valg.dokument);
   const punktet = dokumentet?.innhold.find((p) => p.varsel_id === valg.varsel);
-  if (punktet?.avsender !== 'TE')
-    return avvis(
-      'UKJENT_VARSEL',
-      'Påberopelsen viser til noe som ikke er et varsel fra totalentreprenøren i et dokument i saken.'
-    );
+  if (punktet?.avsender !== 'TE') return IKKE_I_DOKUMENTET;
   if (dokumentet!.rettetAv !== null)
     return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
   const etter322 = punktet.hjemmel === '32.2';
@@ -241,6 +241,11 @@ function valgtVarsel(
     },
   };
 }
+
+const IKKE_I_DOKUMENTET = avvis(
+  'UKJENT_VARSEL',
+  'Påberopelsen viser til noe som ikke er et varsel fra totalentreprenøren i et dokument i saken.'
+);
 
 /**
  * Varslene påberopelsen i brevet `brevet` bygger på, eller avvisningen (VS-U146 punkt 9). Har saken alt en
@@ -288,19 +293,26 @@ function midlertidigeIder(): () => string {
   return () => `ny-${n++}`;
 }
 
+/**
+ * Påberopelsen sier hvilket varsel den bygger på (VS-U146 punkt 9). Uten varslingsplikt er det frivillig
+ * (VS-U167) til en tidligere versjon har sagt det.
+ */
+const harVarselvalget = (
+  k: Extract<Kommando, { type: 'krav' }>,
+  u: Utledning,
+  regler: Regelsett
+): boolean =>
+  k.varsler !== undefined ||
+  gjelderVarslingsplikten(k, regler) ||
+  varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).length > 0;
+
 /** Det som hindrer varslene påberopelsen viser til (`varsleneIPaaberopelsen`), eller `null`. */
 function varselsperre(
   k: Extract<Kommando, { type: 'krav' }>,
   u: Utledning,
   regler: Regelsett
 ): Avvisning | null {
-  if (!gjelderVarslingsplikten(k, regler))
-    return k.varsler
-      ? avvis(
-          'VARSEL_KREVES_IKKE',
-          'Forholdet krever ikke et varsel etter punkt 32.2, så påberopelsen viser ikke til et.'
-        )
-      : null;
+  if (!harVarselvalget(k, u, regler)) return null;
   const nyId = midlertidigeIder();
   const varslene = varsleneIPaaberopelsen(k.varsler, u, { id: nyId(), dato: '' }, nyId);
   return 'regel' in varslene ? varslene : null;
@@ -507,7 +519,7 @@ export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, krav, p, nyId) =>
 export const SKRIVING_I_FORHOLDET = {
   kravinnhold: (innhold) => innhold,
   varsler(k, u, brevet, nyId, regler) {
-    if (!gjelderVarslingsplikten(k, regler)) return {};
+    if (!harVarselvalget(k, u, regler)) return {};
     const varsler = varsleneIPaaberopelsen(k.varsler, u, brevet, nyId);
     if ('regel' in varsler) throw new Error(varsler.melding);
     return { varsler };

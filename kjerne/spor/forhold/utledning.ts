@@ -174,7 +174,9 @@ export function varsleneEtterDato(
 /**
  * Varselet etter § 32.2 et nytt svar på påberopelsen `krav` gjelder: det av varslene påberopelsen
  * bygger på som ble sendt først (VS-U146 punkt 9 og 12), for den tolkede formen har plass til ett.
- * Står varselet i et dokument, er det ID-en i påberopelsen: dokumentet leses ikke her. Sier påberopelsen det ikke, eller er varslene falt bort (OV-U144), er det det første i saken.
+ * Står varselet i et dokument, er det ID-en i påberopelsen: dokumentet leses ikke her. Sier påberopelsen det ikke,
+ * er det det første i saken. Bare et trekk av påberopelsen tar bort varselet, ikke bortfallet av kravet det står i
+ * (VS-U146 punkt 10).
  */
 export function varseletForForholdssvaret(
   u: Utledning,
@@ -182,7 +184,7 @@ export function varseletForForholdssvaret(
 ): string | undefined {
   const varslene = varsleneEtterDato(u, krav)
     .map((v) => elementetMedVarselet(v, u)?.id ?? v.id)
-    .filter((id) => !u.bortfall[id]);
+    .filter((id) => u.bortfall[id]?.art !== 'trekk' || u.bortfall[id].spor !== 'forhold');
   return varslene[0] ?? varseletFoerBrevet(u, '32.2');
 }
 

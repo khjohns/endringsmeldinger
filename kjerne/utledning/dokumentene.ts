@@ -21,7 +21,7 @@ export const harSagtNoe = (d: Pick<LagtTil, 'innhold'>, part: Part): boolean =>
  * Dokumentet har varselet påberopelsen viser til, fra totalentreprenøren (VS-U146 punkt 10). Datoen sammenlignes
  * ikke: den er totalentreprenørens egen, og den står når dokumentet rettes (OV-U150 punkt 2).
  */
-const varseletIDokumentet = (
+export const varseletIDokumentet = (
   { id, henvisning }: VarselIPaaberopelsen,
   d: Dokument | LagtTil | undefined
 ): boolean =>
