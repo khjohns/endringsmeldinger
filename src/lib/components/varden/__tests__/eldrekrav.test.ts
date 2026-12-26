@@ -49,7 +49,13 @@ const lagtTilDen = (sendt: string) => ({
 /** Påberopelsen sendt 01.10, så kravene kan legges til med datoer før kravet fra løsningen 16.10. */
 const medPaaberopelsen: Journalrad[] = [
   ...medGrunnlag.slice(0, -1),
-  { ...medGrunnlag.at(-1)!, tidsstempel: '2026-10-01T09:00:00.000Z' },
+  {
+    // Påberopelsen er selv varselet, så henvisningen i den har samme dato.
+    ...JSON.parse(
+      JSON.stringify(medGrunnlag.at(-1)!).replaceAll('"dato":"2026-10-16"', '"dato":"2026-10-01"')
+    ),
+    tidsstempel: '2026-10-01T09:00:00.000Z',
+  },
 ];
 
 const medFoersteVederlagskrav = skrevet(

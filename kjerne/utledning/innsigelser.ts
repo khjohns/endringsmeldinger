@@ -13,6 +13,7 @@ import type {
 } from '../frosset/standpunkt.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
+import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
 import {
   erKravpostvarselhjemmel,
@@ -263,7 +264,7 @@ function varsleneSvaretGjelder(p: SakenPaaDagen, spor: Spor, gjelder?: string): 
   const alene = s.kravpostvarsler.find((v) => v.id === gjelder);
   switch (spor) {
     case 'forhold':
-      return foerste('32.2');
+      return varselet('32.2', varseletForForholdssvaret(p, krav));
     case 'frist':
       return [
         ...foerste('33.4'),

@@ -89,7 +89,10 @@ import {
 } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
+import { oversettForholdet } from '../utledning/oversettelsen.ts';
+import { svaretMedStandpunktet } from '../spor/forhold/format.ts';
 import { varselIBrevetOgsaaEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
+import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
   avvis,
@@ -340,6 +343,12 @@ function frosneSvar(
   return svarene;
 }
 
+/** De frosne svarene slik brevet lagrer dem. FM-02: et svar lagt til beholder formen det har. */
+function lagreSvarene(data: Data): void {
+  if (!Array.isArray(data.svar) || erRegistrert((data.opplysninger ?? []) as Opplysning[])) return;
+  data.svar = (data.svar as Data[]).map((s) => iSporet(SKRIVING, s.spor as Spor).svaret?.(s) ?? s);
+}
+
 /** Det som er sporets eget i skrivingen (#1783). */
 export interface Sporsskriving {
   /** Innholdet i kravet slik det lagres. */
@@ -348,6 +357,16 @@ export interface Sporsskriving {
     u: Utledning,
     kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>
   ): Data;
+  /** Varslene kravet i brevet `brevet` bygger på, når kravet lagrer dem (VS-U146 punkt 9). */
+  varsler?(
+    k: Extract<Kommando, { type: 'krav' }>,
+    u: Utledning,
+    brevet: { id: string; dato: string },
+    nyId: () => string,
+    regler: Regelsett
+  ): Data;
+  /** Svaret slik et brev fra løsningen lagrer det, når det er en annen form enn svar lagt til har. */
+  svaret?(svar: Data): Data;
   /** Det i kravet `k` som strider mot det serveren stempler i konteksten, eller `null`. */
   kontekstsperre?(k: Extract<Kommando, { type: 'krav' }>, kontekst: Kontekst): Avvisning | null;
   /** Det i kravet `k` som strider mot dokumentene i saken, eller `null`. */
@@ -492,7 +511,8 @@ function dokument(
   utdypninger: Utdypninger,
   bygde: Bygde,
   bundne: Vedlegg[],
-  innsigelser: InnsigelseneISporene
+  innsigelser: InnsigelseneISporene,
+  brevet: { id: string; dato: string }
 ): Data {
   const nyId = kontekst.nyId;
   const { saken: u, dag: sendt } = p;
@@ -518,6 +538,9 @@ function dokument(
             ...(forrige ? { erstatter: forrige.id } : {}),
             ...(foresporsel ? { gjelder: foresporsel.foresporsel } : {}),
             ...iSporet(SKRIVING, k.spor).kravinnhold(k.innhold, u, kontekst),
+            ...(erRegistrering(k)
+              ? {}
+              : iSporet(SKRIVING, k.spor).varsler?.(k, u, brevet, nyId, kjerne.regler)),
           },
         ],
       };
@@ -925,7 +948,10 @@ function skriv(
       : INGEN_INNSIGELSER;
   let data: Data;
   try {
-    data = dokument(k, paaDagen, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser);
+    data = dokument(k, paaDagen, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser, {
+      id: eventId,
+      dato: brevetsDato,
+    });
     if (bestridt)
       data.utsagn = [
         ...((data.utsagn as unknown[] | undefined) ?? []),
@@ -949,6 +975,7 @@ function skriv(
     ? akseptfristeneIBrevet(data.svar, erRegistrering(k) ? k.sendt : brevetsDato)
     : null;
   if (frist) return { godtatt: false, feil: 'REGELBRUDD', avvisning: frist };
+  lagreSvarene(data);
   const rad: Journalrad = {
     event_id: eventId,
     sak_id: kontekst.sakId,
@@ -1238,8 +1265,10 @@ function avvikVedSendingen(
   );
   if (!nye.size || !laget) return tekstavvik(k, laget);
   const kjente = new Set(journal.flatMap((h) => idene(h)));
+  // ID-en til et standpunkt i svaret på forholdet er regnet av svaret og står ikke i raden (#3524).
+  const kjent = (id: string) => kjente.has(id) || kjente.has(svaretMedStandpunktet(id));
   return tekstavvik(
-    medNyeKilder(k, (id) => !kjente.has(id)),
+    medNyeKilder(k, (id) => !kjent(id)),
     medNyeKilder(laget, (id) => nye.has(id))
   );
 }
@@ -1389,11 +1418,12 @@ function brevtekstFor(
   deresRef: string[];
   blankett: BlankettensDeler | null;
 } | null {
-  const [ny] = lesJournal([rad], kjerne.leserformat);
-  if (ny.art !== 'dokument')
+  const [lestRad] = lesJournal([rad], kjerne.leserformat);
+  if (lestRad.art !== 'dokument')
     throw new Skrivefeil(
-      `Kjernen forstår ikke dokumentet den selv skriver: ${ny.art === 'ukjent' ? ny.grunn : ny.art}`
+      `Kjernen forstår ikke dokumentet den selv skriver: ${lestRad.art === 'ukjent' ? lestRad.grunn : lestRad.art}`
     );
+  const ny = { dokument: oversettForholdet(lestRad.dokument, u, kjerne.regler) };
   // OV-U18: rettingen om feil sak er heller ikke et brev fra appen.
   if (erRegistrert(ny.dokument.opplysninger) || ny.dokument.ikkeISaken) return null;
   const sak = lest.find((h) => h.art === 'sak');
@@ -1513,4 +1543,5 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
     kjerne,
     erRegistrert((rad.data.opplysninger ?? []) as Opplysning[])
   );
+  lagreSvarene(rad.data);
 }

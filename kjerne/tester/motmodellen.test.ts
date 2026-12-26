@@ -1,7 +1,7 @@
 /**
  * Forløpene modellen i Lean har skrevet ut, prøvd mot den ekte kjernen (#3498, avgjort 26.12). Hvert
  * brev er her bare det det sier om forholdet, for utfallet av forholdet avhenger ikke av
- * vederlaget og fristen. Hvert steg sendes gjennom kommandoen, og saken leses i begge formatene.
+ * vederlaget og fristen. Hvert steg sendes gjennom kommandoen.
  *
  * Er kjernen og modellen uenige, gjelder vedtaket. Det kjernen ennå ikke kan, sier `venter`.
  */
@@ -15,7 +15,6 @@ import { utledJournal } from '../sakstyper/register.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, PAABEROPELSE, sak, svar } from './brevsak.ts';
-import { iNyttFormat } from './nyttformat.ts';
 
 const MAPPE = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -202,11 +201,8 @@ function avviket({ steg, utfall }: Kjede): unknown {
       return { steg: i + 1, feil: String(feil) };
     }
   }
-  for (const journal of [s.journal, iNyttFormat(s.journal)]) {
-    const naa = utfallet(journal);
-    if (JSON.stringify(naa) !== JSON.stringify(utfall)) return naa;
-  }
-  return null;
+  const naa = utfallet(s.journal);
+  return JSON.stringify(naa) === JSON.stringify(utfall) ? null : naa;
 }
 
 describe.each([
@@ -244,7 +240,7 @@ describe.each([
     expect(Object.fromEntries(grunnene)).toEqual(antall);
   });
 
-  it('gir utfallet i modellen i kjernen, i begge formatene', () => {
+  it('gir utfallet i modellen i kjernen', () => {
     const ulike = klare.flatMap((kjede) => {
       const avvik = avviket(kjede);
       return avvik === null ? [] : [{ ...kjede, avvik }];

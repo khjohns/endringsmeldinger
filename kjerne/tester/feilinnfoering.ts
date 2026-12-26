@@ -440,15 +440,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F28',
     feilklasse:
-      'om godkjenningen er en endringsordre, leses av et utsagn om varslingen i brevet (GR-U12)',
+      'om en godkjenning lagt til er en endringsordre, leses av et utsagn om varslingen i brevet (GR-U12, OV-U6)',
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        'blirEndringsordre(svaret.beslutningsgrunnlag)',
-        "(svaret.beslutningsgrunnlag.sammenfall && svaret.standpunkter.some((p) => p.art === 'rettidighet' && p.hjemmel === '32.2'))",
+        'blirEndringsordre(s.beslutningsgrunnlag)',
+        "(s.beslutningsgrunnlag.sammenfall && s.standpunkter.some((p) => p.art === 'rettidighet' && p.hjemmel === '32.2'))",
       ],
     ],
-    mal: ['korrespondanse som bare er mottatt, er også registrert'],
+    mal: ['byggherrens endringsordre med opplysningen om § 31.3 er forstått'],
   },
   {
     id: 'F29',
@@ -1434,7 +1434,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
       [
-        'if (p.gjelder !== tidligste && !egetGjelder && !historisk)',
+        'if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)',
         'if (p.gjelder !== tidligste && !egetGjelder && !historisk && p.gjelder !== s.gjelder)',
       ],
     ],
@@ -3617,11 +3617,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/kommando.ts`,
     endringer: [
       [
-        "forholdsstandpunkter(v, varseletForNyttSvar(p, '32.2'), nyId)",
-        'forholdsstandpunkter(v, _krav.id, nyId)',
+        'const varselet = varseletForForholdssvaret(p, krav);',
+        'const varselet: string | undefined = krav.id;',
       ],
     ],
-    mal: ['svaret på versjon 2 påberoper varselet i den første versjonen'],
+    mal: ['kommandoen gir innsigelsen varselet påberopelsen viser til, ikke det første i saken'],
   },
   {
     id: 'F450',
@@ -4137,7 +4137,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
       [
-        'if (p.gjelder !== tidligste && !egetGjelder && !historisk)',
+        'if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)',
         'if (p.gjelder !== (eget ?? tidligste) && !historisk)',
       ],
     ],
@@ -13323,25 +13323,85 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3524i',
-    feilklasse:
-      'uten varsler i påberopelsen gjelder innsigelsen kravet, ikke det første varselet (VS-U86)',
-    fil: `${K}/utledning/oversettelsen.ts`,
-    endringer: [["    varseletFoerBrevet(sakenNaa(foer), '32.2') ??\n", '']],
+    feilklasse: 'et eldre varsel lagt til gjelder ikke i svaret på påberopelsen (VS-U86 punkt 6)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [
+      [
+        '&& erRegistrert(d.opplysninger)) return foerste;',
+        '&& erRegistrert(d.opplysninger)) continue;',
+      ],
+    ],
     mal: ['F-1600-1'],
   },
   {
     id: 'F3524k',
     feilklasse: 'innsigelsen gjelder ikke varselet påberopelsen bygger på (VS-U146 punkt 9 og 12)',
-    fil: `${K}/utledning/oversettelsen.ts`,
-    endringer: [['    (paaberopelsen && varseletIPaaberopelsen(paaberopelsen, foer)) ??\n', '']],
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [['return varslene[0] ?? foerste;', 'return foerste;']],
     mal: ['den nye versjonen viser til bare den nye versjonen selv'],
+  },
+  {
+    id: 'F3524l',
+    feilklasse:
+      'innsigelsen gjelder et varsel som er falt bort med påberopelsen (OV-U144, VS-U137)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [['    .filter((id) => stoPaaDagen(u.bortfall[id], p.dag))', '']],
+    mal: ['påberopelsen sendt etter en aksept lagt til er et nytt varsel etter § 32.2'],
+  },
+  {
+    id: 'F3524m',
+    feilklasse:
+      'en ny påberopelse sier at den selv er varselet når det første er gitt (VS-U146 punkt 9)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [
+      [
+        "const foerste = varseletFoerBrevet(p, '32.2');\n  if (foerste === undefined)",
+        "const foerste = varseletFoerBrevet(p, '32.2');\n  if (foerste !== null)",
+      ],
+    ],
+    mal: ['den første påberopelsen er selv varselet, og den neste viser til den første'],
+  },
+  {
+    id: 'F3524n',
+    feilklasse: 'brevet lagrer ikke innsigelsen etter punkt 32.2 (VS-U146 punkt 12)',
+    fil: `${K}/spor/forhold/format.ts`,
+    endringer: [["om('rettidighet')?.i_tide === false", "om('rettidighet')?.i_tide === null"]],
+    mal: ['avslag med innsigelsen'],
+  },
+  {
+    id: 'F3524o',
+    feilklasse: 'svaret på forholdet i et brev leses i dagens form (#3524)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      [
+        "dokument.svar.some((s) => s.spor === 'forhold' && !s.uoversatt)",
+        'dokument.svar.length < 0',
+      ],
+    ],
+    mal: ['dagens form i et brev fra løsningen, mens korrespondanse lagt til har den (FM-02)'],
+  },
+  {
+    id: 'F3524p',
+    feilklasse:
+      'et svar lagt til som viser til påberopelsen, godtas når et eldre varsel er lagt til (VS-U86 punkt 6)',
+    fil: `${K}/utledning/kontroller.ts`,
+    endringer: [['krav.some((k) => k.id === tidligste && k.varsler) &&', '']],
+    mal: ['en lagret påberopelse som viser til påberopelsen når det egne varselet ble sendt før'],
+  },
+  {
+    id: 'F3524q',
+    feilklasse:
+      'et krav med varselet i samme skjema avvises når det viser til innsigelsen etter punkt 32.2 (VS-U34, #3524)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [[' || kjente.has(svaretMedStandpunktet(id));', ';']],
+    mal: ['innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust'],
   },
   {
     id: 'F3524j',
     feilklasse: 'korrespondanse lagt til leses i det nye formatet (FM-02)',
     fil: `${K}/format/leser.ts`,
     endringer: [['dokument.svar.some((s) => s.uoversatt) || ', '']],
-    mal: ['svaret i korrespondanse lagt til, der dagens form fortsatt leses (FM-02)'],
+    mal: ['det nye formatet i korrespondanse lagt til (FM-02)'],
   },
 ];
 /** En kopi av arbeidstreet. */

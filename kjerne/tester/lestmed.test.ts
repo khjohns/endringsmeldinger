@@ -118,12 +118,18 @@ const STARTJOURNALENE = (
 ).forlop;
 
 /** En sak der byggherren svarer på forholdet, og et taust svar lagt til leses med innsigelsen i svaret før. */
-const MED_INNSIGELSEN = (() => {
+const medInnsigelsen = (forholdssvaretLagtTil = false) => {
   const { s, varsler } = medVarsler('34.3.3');
   const krav = s.u().spor.forhold.gjeldendeKrav!;
   const v = { resultat: 'godkjent', grunnlag_varslet_i_tide: true };
   const resultat = regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler);
-  s.send('BH', { type: 'brev', svar: [svar('forhold', krav.id, v, resultat)] });
+  const utdypning = forholdssvaretLagtTil ? null : undefined;
+  const paaForholdet = {
+    type: 'brev',
+    svar: [svar('forhold', krav.id, v, resultat, utdypning)],
+  };
+  const sendt = s.journal.at(-1)!.tidsstempel.slice(0, 10);
+  s.send('BH', forholdssvaretLagtTil ? lagtTil(paaForholdet, sendt) : paaForholdet);
   s.send('TE', kravet('34.3.3', [{ varsel: varsler[0] }]));
   s.send('BH', svaretPaaKravet(s, ['for sent']));
   const nyVersjon = s.send('TE', kravet('34.3.3', [{ id: idene(s)[0] }]));
@@ -131,7 +137,8 @@ const MED_INNSIGELSEN = (() => {
   const taust = svaretPaaKravet(s, ['ikke nevnt'], gjeldende(s), dag);
   s.send('BH', lagtTil(utenUtdypning(taust), dag));
   return { id: 'med innsigelsen', journal: s.journal };
-})();
+};
+const MED_INNSIGELSEN = medInnsigelsen();
 const JOURNALENE = [...STARTJOURNALENE, MED_INNSIGELSEN];
 
 describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM-U69, #2751)', () => {
@@ -168,8 +175,11 @@ describe('merknaden om endrede regler leser innsigelsene svaret ble lest med (MM
 type Data = Record<string, unknown>;
 
 /** Journalen og det siste svaret, som ble lest med en innsigelse. */
-function journalenMedLestMed(): { journal: Journalrad[]; svar: Data } {
-  const journal = structuredClone(MED_INNSIGELSEN.journal);
+function journalenMedLestMed({ journal: kilden } = MED_INNSIGELSEN): {
+  journal: Journalrad[];
+  svar: Data;
+} {
+  const journal = structuredClone(kilden);
   const [svar] = journal.at(-1)!.data.svar as Data[];
   expect((svar!.beslutningsgrunnlag as Data).innsigelser_lest_med, 'forutsetning').toHaveLength(1);
   return { journal, svar: svar! };
@@ -199,7 +209,8 @@ describe('formatet for innsigelsene svaret ble lest med (MM-U69)', () => {
   });
 
   it('innsigelsene svaret ble lest med, i et svar på fristen eller forholdet, gjør saken uforstått (MM-U69, MM-U2)', () => {
-    const { journal, svar } = journalenMedLestMed();
+    const { journal, svar } = journalenMedLestMed(medInnsigelsen(true));
+    expect(utledJournal(journal, KJERNE).forstaatt, 'kontrollsak').toBe(true);
     const lest = (svar.beslutningsgrunnlag as Data).innsigelser_lest_med;
     const annet = journal
       .flatMap((r) => (r.data.svar ?? []) as Data[])

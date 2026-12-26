@@ -271,24 +271,9 @@
                 "id": "1975bfcf-0000-4000-8000-00000000000c",
                 "spor": "forhold",
                 "gjelder": "1975bfcf-0000-4000-8000-000000000006",
-                "standpunkter": [
-                  {
-                    "id": "1975bfcf-0000-4000-8000-00000000000a",
-                    "art": "forhold",
-                    "resultat": "godkjent"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: godkjent.",
-                  "sammenfall": true,
-                  "varslingsplikt": false,
-                  "virkninger": [
-                    {
-                      "standpunkt": "1975bfcf-0000-4000-8000-00000000000a",
-                      "lag": 1
-                    }
-                  ]
+                "regelversjon": 0,
+                "godkjenner": {
+                  "resultat": "godkjent"
                 }
               }
             ],
@@ -1267,7 +1252,7 @@
           }
         },
         {
-          "event_id": "ca5f0a19-0000-4000-8000-000000000005",
+          "event_id": "ca5f0a19-0000-4000-8000-000000000006",
           "sak_id": "ca5f0a19-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 2,
@@ -1280,16 +1265,26 @@
           "data": {
             "krav": [
               {
-                "id": "ca5f0a19-0000-4000-8000-000000000006",
+                "id": "ca5f0a19-0000-4000-8000-000000000007",
                 "spor": "forhold",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
-                "paalegg_mottatt": "2026-09-15"
+                "paalegg_mottatt": "2026-09-15",
+                "varsler": [
+                  {
+                    "id": "ca5f0a19-0000-4000-8000-000000000008",
+                    "hjemmel": "32.2",
+                    "henvisning": {
+                      "hendelse": "ca5f0a19-0000-4000-8000-000000000006",
+                      "dato": "2026-10-01"
+                    }
+                  }
+                ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "ca5f0a19-0000-4000-8000-000000000006",
+                "gjelder": "ca5f0a19-0000-4000-8000-000000000007",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -1415,7 +1410,7 @@
           }
         },
         {
-          "event_id": "ca5f0a19-0000-4000-8000-00000000000d",
+          "event_id": "ca5f0a19-0000-4000-8000-00000000000f",
           "sak_id": "ca5f0a19-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 3,
@@ -1428,44 +1423,25 @@
           "data": {
             "svar": [
               {
-                "id": "ca5f0a19-0000-4000-8000-00000000000e",
+                "id": "ca5f0a19-0000-4000-8000-000000000010",
                 "spor": "forhold",
-                "gjelder": "ca5f0a19-0000-4000-8000-000000000006",
-                "standpunkter": [
+                "gjelder": "ca5f0a19-0000-4000-8000-000000000007",
+                "regelversjon": 0,
+                "varslingsplikt": true,
+                "innsigelser": [
                   {
-                    "id": "ca5f0a19-0000-4000-8000-00000000000b",
-                    "art": "rettidighet",
-                    "gjelder": "ca5f0a19-0000-4000-8000-000000000006",
                     "hjemmel": "32.2",
-                    "i_tide": false
-                  },
-                  {
-                    "id": "ca5f0a19-0000-4000-8000-00000000000c",
-                    "art": "forhold",
-                    "resultat": "godkjent"
+                    "mener": "for_sent"
                   }
                 ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: prinsipalt varselet etter punkt 32.2 kom for sent, subsidiært godkjent.",
-                  "sammenfall": false,
-                  "varslingsplikt": true,
-                  "virkninger": [
-                    {
-                      "standpunkt": "ca5f0a19-0000-4000-8000-00000000000b",
-                      "lag": 1
-                    },
-                    {
-                      "standpunkt": "ca5f0a19-0000-4000-8000-00000000000c",
-                      "lag": 2
-                    }
-                  ]
+                "godkjenner": {
+                  "resultat": "godkjent"
                 }
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "ca5f0a19-0000-4000-8000-00000000000e",
+                "gjelder": "ca5f0a19-0000-4000-8000-000000000010",
                 "punkt": "32.2",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -1491,8 +1467,8 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 1 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "ca5f0a19-0000-4000-8000-000000000005",
-                            "element": "ca5f0a19-0000-4000-8000-000000000006"
+                            "dokument": "ca5f0a19-0000-4000-8000-000000000006",
+                            "element": "ca5f0a19-0000-4000-8000-000000000007"
                           },
                           "standpunkt": true
                         },
@@ -1513,7 +1489,7 @@
                 "laast": "1 Forholdet\n\nVarselet punkt 32.2 Byggherren gjør gjeldende at varselet i brev 1 av 1. oktober 2026 kom for sent."
               },
               {
-                "gjelder": "ca5f0a19-0000-4000-8000-00000000000e",
+                "gjelder": "ca5f0a19-0000-4000-8000-000000000010",
                 "punkt": "forhold",
                 "oppbygning": {
                   "art": "blankett",
@@ -1636,8 +1612,8 @@
                         "art": "brevhenvisning",
                         "tekst": "K201-KOE-017-01 av 1. oktober 2026",
                         "kilde": {
-                          "dokument": "ca5f0a19-0000-4000-8000-000000000005",
-                          "element": "ca5f0a19-0000-4000-8000-000000000006"
+                          "dokument": "ca5f0a19-0000-4000-8000-000000000006",
+                          "element": "ca5f0a19-0000-4000-8000-000000000007"
                         }
                       }
                     ]
@@ -1659,7 +1635,7 @@
           }
         },
         {
-          "event_id": "ca5f0a19-0000-4000-8000-000000000011",
+          "event_id": "ca5f0a19-0000-4000-8000-000000000013",
           "sak_id": "ca5f0a19-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 4,
@@ -1672,15 +1648,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "ca5f0a19-0000-4000-8000-000000000012",
+                "id": "ca5f0a19-0000-4000-8000-000000000014",
                 "art": "korrigering",
-                "gjelder": "ca5f0a19-0000-4000-8000-000000000006",
+                "gjelder": "ca5f0a19-0000-4000-8000-000000000007",
                 "paalegg_mottatt": "2026-09-20"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "ca5f0a19-0000-4000-8000-000000000012",
+                "gjelder": "ca5f0a19-0000-4000-8000-000000000014",
                 "laast": "Totalentreprenøren oppgir nå at pålegget ble mottatt 20. september 2026. I brev K201-KOE-017-01 av 1. oktober 2026 oppga totalentreprenøren 15. september 2026."
               }
             ],
@@ -1812,7 +1788,7 @@
           }
         },
         {
-          "event_id": "c85f06f3-0000-4000-8000-000000000005",
+          "event_id": "c85f06f3-0000-4000-8000-000000000006",
           "sak_id": "c85f06f3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 2,
@@ -1825,16 +1801,26 @@
           "data": {
             "krav": [
               {
-                "id": "c85f06f3-0000-4000-8000-000000000006",
+                "id": "c85f06f3-0000-4000-8000-000000000007",
                 "spor": "forhold",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
-                "paalegg_mottatt": "2026-09-15"
+                "paalegg_mottatt": "2026-09-15",
+                "varsler": [
+                  {
+                    "id": "c85f06f3-0000-4000-8000-000000000008",
+                    "hjemmel": "32.2",
+                    "henvisning": {
+                      "hendelse": "c85f06f3-0000-4000-8000-000000000006",
+                      "dato": "2026-10-01"
+                    }
+                  }
+                ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "c85f06f3-0000-4000-8000-000000000006",
+                "gjelder": "c85f06f3-0000-4000-8000-000000000007",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -1960,7 +1946,7 @@
           }
         },
         {
-          "event_id": "c85f06f3-0000-4000-8000-00000000000d",
+          "event_id": "c85f06f3-0000-4000-8000-00000000000f",
           "sak_id": "c85f06f3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 3,
@@ -1973,44 +1959,25 @@
           "data": {
             "svar": [
               {
-                "id": "c85f06f3-0000-4000-8000-00000000000e",
+                "id": "c85f06f3-0000-4000-8000-000000000010",
                 "spor": "forhold",
-                "gjelder": "c85f06f3-0000-4000-8000-000000000006",
-                "standpunkter": [
+                "gjelder": "c85f06f3-0000-4000-8000-000000000007",
+                "regelversjon": 0,
+                "varslingsplikt": true,
+                "innsigelser": [
                   {
-                    "id": "c85f06f3-0000-4000-8000-00000000000b",
-                    "art": "rettidighet",
-                    "gjelder": "c85f06f3-0000-4000-8000-000000000006",
                     "hjemmel": "32.2",
-                    "i_tide": false
-                  },
-                  {
-                    "id": "c85f06f3-0000-4000-8000-00000000000c",
-                    "art": "forhold",
-                    "resultat": "godkjent"
+                    "mener": "for_sent"
                   }
                 ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: prinsipalt varselet etter punkt 32.2 kom for sent, subsidiært godkjent.",
-                  "sammenfall": false,
-                  "varslingsplikt": true,
-                  "virkninger": [
-                    {
-                      "standpunkt": "c85f06f3-0000-4000-8000-00000000000b",
-                      "lag": 1
-                    },
-                    {
-                      "standpunkt": "c85f06f3-0000-4000-8000-00000000000c",
-                      "lag": 2
-                    }
-                  ]
+                "godkjenner": {
+                  "resultat": "godkjent"
                 }
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "c85f06f3-0000-4000-8000-00000000000e",
+                "gjelder": "c85f06f3-0000-4000-8000-000000000010",
                 "punkt": "32.2",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -2036,8 +2003,8 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 1 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "c85f06f3-0000-4000-8000-000000000005",
-                            "element": "c85f06f3-0000-4000-8000-000000000006"
+                            "dokument": "c85f06f3-0000-4000-8000-000000000006",
+                            "element": "c85f06f3-0000-4000-8000-000000000007"
                           },
                           "standpunkt": true
                         },
@@ -2058,7 +2025,7 @@
                 "laast": "1 Forholdet\n\nVarselet punkt 32.2 Byggherren gjør gjeldende at varselet i brev 1 av 1. oktober 2026 kom for sent."
               },
               {
-                "gjelder": "c85f06f3-0000-4000-8000-00000000000e",
+                "gjelder": "c85f06f3-0000-4000-8000-000000000010",
                 "punkt": "forhold",
                 "oppbygning": {
                   "art": "blankett",
@@ -2181,8 +2148,8 @@
                         "art": "brevhenvisning",
                         "tekst": "K201-KOE-017-01 av 1. oktober 2026",
                         "kilde": {
-                          "dokument": "c85f06f3-0000-4000-8000-000000000005",
-                          "element": "c85f06f3-0000-4000-8000-000000000006"
+                          "dokument": "c85f06f3-0000-4000-8000-000000000006",
+                          "element": "c85f06f3-0000-4000-8000-000000000007"
                         }
                       }
                     ]
@@ -2204,7 +2171,7 @@
           }
         },
         {
-          "event_id": "c85f06f3-0000-4000-8000-000000000015",
+          "event_id": "c85f06f3-0000-4000-8000-000000000017",
           "sak_id": "c85f06f3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 4,
@@ -2217,15 +2184,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "c85f06f3-0000-4000-8000-000000000016",
+                "id": "c85f06f3-0000-4000-8000-000000000018",
                 "art": "korrigering",
-                "gjelder": "c85f06f3-0000-4000-8000-000000000006",
+                "gjelder": "c85f06f3-0000-4000-8000-000000000007",
                 "paalegg_mottatt": "2026-09-20"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "c85f06f3-0000-4000-8000-000000000016",
+                "gjelder": "c85f06f3-0000-4000-8000-000000000018",
                 "laast": "Totalentreprenøren oppgir nå at pålegget ble mottatt 20. september 2026. I brev K201-KOE-017-01 av 1. oktober 2026 oppga totalentreprenøren 15. september 2026."
               }
             ],
@@ -2355,7 +2322,7 @@
           }
         },
         {
-          "event_id": "cd5f0ed2-0000-4000-8000-000000000005",
+          "event_id": "cd5f0ed2-0000-4000-8000-000000000006",
           "sak_id": "cd5f0ed2-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 2,
@@ -2368,16 +2335,26 @@
           "data": {
             "krav": [
               {
-                "id": "cd5f0ed2-0000-4000-8000-000000000006",
+                "id": "cd5f0ed2-0000-4000-8000-000000000007",
                 "spor": "forhold",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
-                "paalegg_mottatt": "2026-09-15"
+                "paalegg_mottatt": "2026-09-15",
+                "varsler": [
+                  {
+                    "id": "cd5f0ed2-0000-4000-8000-000000000008",
+                    "hjemmel": "32.2",
+                    "henvisning": {
+                      "hendelse": "cd5f0ed2-0000-4000-8000-000000000006",
+                      "dato": "2026-10-01"
+                    }
+                  }
+                ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "cd5f0ed2-0000-4000-8000-000000000006",
+                "gjelder": "cd5f0ed2-0000-4000-8000-000000000007",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -2503,7 +2480,7 @@
           }
         },
         {
-          "event_id": "cd5f0ed2-0000-4000-8000-00000000000d",
+          "event_id": "cd5f0ed2-0000-4000-8000-00000000000f",
           "sak_id": "cd5f0ed2-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 3,
@@ -2516,44 +2493,25 @@
           "data": {
             "svar": [
               {
-                "id": "cd5f0ed2-0000-4000-8000-00000000000e",
+                "id": "cd5f0ed2-0000-4000-8000-000000000010",
                 "spor": "forhold",
-                "gjelder": "cd5f0ed2-0000-4000-8000-000000000006",
-                "standpunkter": [
+                "gjelder": "cd5f0ed2-0000-4000-8000-000000000007",
+                "regelversjon": 0,
+                "varslingsplikt": true,
+                "innsigelser": [
                   {
-                    "id": "cd5f0ed2-0000-4000-8000-00000000000b",
-                    "art": "rettidighet",
-                    "gjelder": "cd5f0ed2-0000-4000-8000-000000000006",
                     "hjemmel": "32.2",
-                    "i_tide": false
-                  },
-                  {
-                    "id": "cd5f0ed2-0000-4000-8000-00000000000c",
-                    "art": "forhold",
-                    "resultat": "avslaatt"
+                    "mener": "for_sent"
                   }
                 ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: prinsipalt varselet etter punkt 32.2 kom for sent, subsidiært avslått.",
-                  "sammenfall": false,
-                  "varslingsplikt": true,
-                  "virkninger": [
-                    {
-                      "standpunkt": "cd5f0ed2-0000-4000-8000-00000000000b",
-                      "lag": 1
-                    },
-                    {
-                      "standpunkt": "cd5f0ed2-0000-4000-8000-00000000000c",
-                      "lag": 2
-                    }
-                  ]
+                "godkjenner": {
+                  "resultat": "avslaatt"
                 }
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "cd5f0ed2-0000-4000-8000-00000000000e",
+                "gjelder": "cd5f0ed2-0000-4000-8000-000000000010",
                 "punkt": "32.2",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -2579,8 +2537,8 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 1 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "cd5f0ed2-0000-4000-8000-000000000005",
-                            "element": "cd5f0ed2-0000-4000-8000-000000000006"
+                            "dokument": "cd5f0ed2-0000-4000-8000-000000000006",
+                            "element": "cd5f0ed2-0000-4000-8000-000000000007"
                           },
                           "standpunkt": true
                         },
@@ -2601,7 +2559,7 @@
                 "laast": "1 Forholdet\n\nVarselet punkt 32.2 Byggherren gjør gjeldende at varselet i brev 1 av 1. oktober 2026 kom for sent."
               },
               {
-                "gjelder": "cd5f0ed2-0000-4000-8000-00000000000e",
+                "gjelder": "cd5f0ed2-0000-4000-8000-000000000010",
                 "punkt": "forhold",
                 "oppbygning": {
                   "art": "blankett",
@@ -2724,8 +2682,8 @@
                         "art": "brevhenvisning",
                         "tekst": "K201-KOE-017-01 av 1. oktober 2026",
                         "kilde": {
-                          "dokument": "cd5f0ed2-0000-4000-8000-000000000005",
-                          "element": "cd5f0ed2-0000-4000-8000-000000000006"
+                          "dokument": "cd5f0ed2-0000-4000-8000-000000000006",
+                          "element": "cd5f0ed2-0000-4000-8000-000000000007"
                         }
                       }
                     ]
@@ -2747,7 +2705,7 @@
           }
         },
         {
-          "event_id": "cd5f0ed2-0000-4000-8000-000000000011",
+          "event_id": "cd5f0ed2-0000-4000-8000-000000000013",
           "sak_id": "cd5f0ed2-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 4,
@@ -2760,15 +2718,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "cd5f0ed2-0000-4000-8000-000000000012",
+                "id": "cd5f0ed2-0000-4000-8000-000000000014",
                 "art": "aksept",
-                "gjelder": "cd5f0ed2-0000-4000-8000-00000000000e",
+                "gjelder": "cd5f0ed2-0000-4000-8000-000000000010",
                 "regelversjon": 0
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "cd5f0ed2-0000-4000-8000-000000000012",
+                "gjelder": "cd5f0ed2-0000-4000-8000-000000000014",
                 "laast": "Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-02 av 1. oktober 2026."
               }
             ],
@@ -2846,7 +2804,7 @@
           }
         },
         {
-          "event_id": "cd5f0ed2-0000-4000-8000-000000000015",
+          "event_id": "cd5f0ed2-0000-4000-8000-000000000017",
           "sak_id": "cd5f0ed2-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 5,
@@ -2859,15 +2817,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "cd5f0ed2-0000-4000-8000-000000000016",
+                "id": "cd5f0ed2-0000-4000-8000-000000000018",
                 "art": "korrigering",
-                "gjelder": "cd5f0ed2-0000-4000-8000-000000000006",
+                "gjelder": "cd5f0ed2-0000-4000-8000-000000000007",
                 "paalegg_mottatt": "2026-09-20"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "cd5f0ed2-0000-4000-8000-000000000016",
+                "gjelder": "cd5f0ed2-0000-4000-8000-000000000018",
                 "laast": "Totalentreprenøren oppgir nå at pålegget ble mottatt 20. september 2026. I brev K201-KOE-017-01 av 1. oktober 2026 oppga totalentreprenøren 15. september 2026."
               }
             ],
@@ -3197,24 +3155,9 @@
                 "id": "1b75c2f5-0000-4000-8000-00000000000c",
                 "spor": "forhold",
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000006",
-                "standpunkter": [
-                  {
-                    "id": "1b75c2f5-0000-4000-8000-00000000000a",
-                    "art": "forhold",
-                    "resultat": "godkjent"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: godkjent.",
-                  "sammenfall": true,
-                  "varslingsplikt": false,
-                  "virkninger": [
-                    {
-                      "standpunkt": "1b75c2f5-0000-4000-8000-00000000000a",
-                      "lag": 1
-                    }
-                  ]
+                "regelversjon": 0,
+                "godkjenner": {
+                  "resultat": "godkjent"
                 }
               }
             ],
@@ -4672,24 +4615,9 @@
                 "id": "1475b7f0-0000-4000-8000-00000000000c",
                 "spor": "forhold",
                 "gjelder": "1475b7f0-0000-4000-8000-000000000006",
-                "standpunkter": [
-                  {
-                    "id": "1475b7f0-0000-4000-8000-00000000000a",
-                    "art": "forhold",
-                    "resultat": "avslaatt"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: avslått.",
-                  "sammenfall": false,
-                  "varslingsplikt": false,
-                  "virkninger": [
-                    {
-                      "standpunkt": "1475b7f0-0000-4000-8000-00000000000a",
-                      "lag": 1
-                    }
-                  ]
+                "regelversjon": 0,
+                "godkjenner": {
+                  "resultat": "avslaatt"
                 }
               }
             ],
@@ -5600,7 +5528,7 @@
           }
         },
         {
-          "event_id": "1575b983-0000-4000-8000-000000000007",
+          "event_id": "1575b983-0000-4000-8000-000000000009",
           "sak_id": "1575b983-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 2,
@@ -5613,16 +5541,26 @@
           "data": {
             "krav": [
               {
-                "id": "1575b983-0000-4000-8000-000000000008",
+                "id": "1575b983-0000-4000-8000-00000000000a",
                 "spor": "forhold",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
-                "paalegg_mottatt": "2026-09-15"
+                "paalegg_mottatt": "2026-09-15",
+                "varsler": [
+                  {
+                    "id": "1575b983-0000-4000-8000-00000000000b",
+                    "hjemmel": "32.2",
+                    "henvisning": {
+                      "hendelse": "1575b983-0000-4000-8000-000000000009",
+                      "dato": "2026-10-01"
+                    }
+                  }
+                ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "1575b983-0000-4000-8000-000000000008",
+                "gjelder": "1575b983-0000-4000-8000-00000000000a",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -5819,7 +5757,7 @@
           }
         },
         {
-          "event_id": "af55e53c-0000-4000-8000-00000000002e",
+          "event_id": "af55e53c-0000-4000-8000-000000000033",
           "sak_id": "af55e53c-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 2,
@@ -5832,16 +5770,26 @@
           "data": {
             "krav": [
               {
-                "id": "af55e53c-0000-4000-8000-00000000002f",
+                "id": "af55e53c-0000-4000-8000-000000000034",
                 "spor": "forhold",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
-                "paalegg_mottatt": "2026-09-15"
+                "paalegg_mottatt": "2026-09-15",
+                "varsler": [
+                  {
+                    "id": "af55e53c-0000-4000-8000-000000000035",
+                    "hjemmel": "32.2",
+                    "henvisning": {
+                      "hendelse": "af55e53c-0000-4000-8000-000000000033",
+                      "dato": "2026-10-01"
+                    }
+                  }
+                ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "af55e53c-0000-4000-8000-00000000002f",
+                "gjelder": "af55e53c-0000-4000-8000-000000000034",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -5967,7 +5915,7 @@
           }
         },
         {
-          "event_id": "af55e53c-0000-4000-8000-000000000033",
+          "event_id": "af55e53c-0000-4000-8000-000000000039",
           "sak_id": "af55e53c-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 3,
@@ -5980,11 +5928,11 @@
           "data": {
             "krav": [
               {
-                "id": "af55e53c-0000-4000-8000-000000000034",
+                "id": "af55e53c-0000-4000-8000-00000000003a",
                 "spor": "frist",
                 "frister": [
                   {
-                    "id": "af55e53c-0000-4000-8000-000000000035",
+                    "id": "af55e53c-0000-4000-8000-00000000003b",
                     "frist_id": 1,
                     "nummer": "2",
                     "navn": "Overtakelse",
@@ -5995,7 +5943,7 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "af55e53c-0000-4000-8000-000000000034",
+                "gjelder": "af55e53c-0000-4000-8000-00000000003a",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -6010,8 +5958,8 @@
                           "art": "brevhenvisning",
                           "tekst": "Brev 1 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "af55e53c-0000-4000-8000-00000000002e",
-                            "element": "af55e53c-0000-4000-8000-00000000002f"
+                            "dokument": "af55e53c-0000-4000-8000-000000000033",
+                            "element": "af55e53c-0000-4000-8000-000000000034"
                           }
                         }
                       ]
@@ -6031,7 +5979,7 @@
                 "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)"
               },
               {
-                "gjelder": "af55e53c-0000-4000-8000-000000000034",
+                "gjelder": "af55e53c-0000-4000-8000-00000000003a",
                 "punkt": "frister",
                 "overskrift": "2 Fristforlengelse",
                 "oppbygning": {
@@ -6065,7 +6013,7 @@
                       ],
                       "rader": [
                         {
-                          "noekkel": "af55e53c-0000-4000-8000-000000000035",
+                          "noekkel": "af55e53c-0000-4000-8000-00000000003b",
                           "celler": [
                             {
                               "tekst": [
@@ -6186,7 +6134,7 @@
           }
         },
         {
-          "event_id": "af55e53c-0000-4000-8000-00000000003e",
+          "event_id": "af55e53c-0000-4000-8000-000000000044",
           "sak_id": "af55e53c-0000-4000-8000-000000000001",
           "event_type": "henvisning_fra_sak",
           "versjon": 4,
@@ -6199,7 +6147,7 @@
           "data": {
             "art": "inngaar_i_endringsordre",
             "fra_sak": "af55e53c-0000-4000-8000-000000000007",
-            "fra_hendelse": "af55e53c-0000-4000-8000-00000000003d"
+            "fra_hendelse": "af55e53c-0000-4000-8000-000000000043"
           }
         }
       ],
@@ -6229,7 +6177,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-00000000000a",
+              "event_id": "af55e53c-0000-4000-8000-00000000000b",
               "sak_id": "af55e53c-0000-4000-8000-000000000003",
               "event_type": "dokument_registrert",
               "versjon": 2,
@@ -6242,16 +6190,26 @@
               "data": {
                 "krav": [
                   {
-                    "id": "af55e53c-0000-4000-8000-00000000000b",
+                    "id": "af55e53c-0000-4000-8000-00000000000c",
                     "spor": "forhold",
                     "hovedkategori": "endring",
                     "underkategori": "irregulaer_endring",
-                    "paalegg_mottatt": "2026-09-15"
+                    "paalegg_mottatt": "2026-09-15",
+                    "varsler": [
+                      {
+                        "id": "af55e53c-0000-4000-8000-00000000000d",
+                        "hjemmel": "32.2",
+                        "henvisning": {
+                          "hendelse": "af55e53c-0000-4000-8000-00000000000b",
+                          "dato": "2026-10-01"
+                        }
+                      }
+                    ]
                   }
                 ],
                 "brevtekst": [
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-00000000000b",
+                    "gjelder": "af55e53c-0000-4000-8000-00000000000c",
                     "punkt": "forhold",
                     "overskrift": "1 Forholdet",
                     "oppbygning": {
@@ -6377,7 +6335,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-000000000012",
+              "event_id": "af55e53c-0000-4000-8000-000000000014",
               "sak_id": "af55e53c-0000-4000-8000-000000000003",
               "event_type": "dokument_registrert",
               "versjon": 3,
@@ -6390,43 +6348,19 @@
               "data": {
                 "svar": [
                   {
-                    "id": "af55e53c-0000-4000-8000-000000000013",
+                    "id": "af55e53c-0000-4000-8000-000000000015",
                     "spor": "forhold",
-                    "gjelder": "af55e53c-0000-4000-8000-00000000000b",
-                    "standpunkter": [
-                      {
-                        "id": "af55e53c-0000-4000-8000-000000000010",
-                        "art": "rettidighet",
-                        "gjelder": "af55e53c-0000-4000-8000-00000000000b",
-                        "hjemmel": "32.2",
-                        "i_tide": true
-                      },
-                      {
-                        "id": "af55e53c-0000-4000-8000-000000000011",
-                        "art": "forhold",
-                        "resultat": "godkjent"
-                      }
-                    ],
-                    "beslutningsgrunnlag": {
-                      "regelversjon": 0,
-                      "linje": "Byggherrens standpunkt: godkjent.",
-                      "sammenfall": true,
-                      "varslingsplikt": true,
-                      "virkninger": [
-                        {
-                          "standpunkt": "af55e53c-0000-4000-8000-000000000011",
-                          "lag": 1
-                        }
-                      ],
-                      "uten_virkning": [
-                        "af55e53c-0000-4000-8000-000000000010"
-                      ]
+                    "gjelder": "af55e53c-0000-4000-8000-00000000000c",
+                    "regelversjon": 0,
+                    "varslingsplikt": true,
+                    "godkjenner": {
+                      "resultat": "godkjent"
                     }
                   }
                 ],
                 "brevtekst": [
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-000000000013",
+                    "gjelder": "af55e53c-0000-4000-8000-000000000015",
                     "punkt": "forhold",
                     "overskrift": "1 Forholdet",
                     "oppbygning": {
@@ -6445,8 +6379,8 @@
                               "art": "brevhenvisning",
                               "tekst": "brev 1 av 1. oktober 2026",
                               "kilde": {
-                                "dokument": "af55e53c-0000-4000-8000-00000000000a",
-                                "element": "af55e53c-0000-4000-8000-00000000000b"
+                                "dokument": "af55e53c-0000-4000-8000-00000000000b",
+                                "element": "af55e53c-0000-4000-8000-00000000000c"
                               },
                               "standpunkt": true
                             },
@@ -6555,8 +6489,8 @@
                             "art": "brevhenvisning",
                             "tekst": "K201-KOE-018-01 av 1. oktober 2026",
                             "kilde": {
-                              "dokument": "af55e53c-0000-4000-8000-00000000000a",
-                              "element": "af55e53c-0000-4000-8000-00000000000b"
+                              "dokument": "af55e53c-0000-4000-8000-00000000000b",
+                              "element": "af55e53c-0000-4000-8000-00000000000c"
                             }
                           }
                         ]
@@ -6578,7 +6512,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-000000000017",
+              "event_id": "af55e53c-0000-4000-8000-000000000019",
               "sak_id": "af55e53c-0000-4000-8000-000000000003",
               "event_type": "dokument_registrert",
               "versjon": 4,
@@ -6591,11 +6525,11 @@
               "data": {
                 "krav": [
                   {
-                    "id": "af55e53c-0000-4000-8000-000000000018",
+                    "id": "af55e53c-0000-4000-8000-00000000001a",
                     "spor": "frist",
                     "frister": [
                       {
-                        "id": "af55e53c-0000-4000-8000-000000000019",
+                        "id": "af55e53c-0000-4000-8000-00000000001b",
                         "frist_id": 1,
                         "nummer": "2",
                         "navn": "Overtakelse",
@@ -6606,7 +6540,7 @@
                 ],
                 "brevtekst": [
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-000000000018",
+                    "gjelder": "af55e53c-0000-4000-8000-00000000001a",
                     "punkt": "forholdet",
                     "overskrift": "1 Forholdet",
                     "oppbygning": {
@@ -6621,8 +6555,8 @@
                               "art": "brevhenvisning",
                               "tekst": "Brev 1 av 1. oktober 2026",
                               "kilde": {
-                                "dokument": "af55e53c-0000-4000-8000-00000000000a",
-                                "element": "af55e53c-0000-4000-8000-00000000000b"
+                                "dokument": "af55e53c-0000-4000-8000-00000000000b",
+                                "element": "af55e53c-0000-4000-8000-00000000000c"
                               }
                             }
                           ]
@@ -6649,8 +6583,8 @@
                               "art": "brevhenvisning",
                               "tekst": "brev 2 av 1. oktober 2026",
                               "kilde": {
-                                "dokument": "af55e53c-0000-4000-8000-000000000012",
-                                "element": "af55e53c-0000-4000-8000-000000000013"
+                                "dokument": "af55e53c-0000-4000-8000-000000000014",
+                                "element": "af55e53c-0000-4000-8000-000000000015"
                               }
                             },
                             {
@@ -6664,7 +6598,7 @@
                     "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)\n\nTidligere svar I brev 2 av 1. oktober 2026 ga byggherren endringsordre for forholdet."
                   },
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-000000000018",
+                    "gjelder": "af55e53c-0000-4000-8000-00000000001a",
                     "punkt": "frister",
                     "overskrift": "2 Fristforlengelse",
                     "oppbygning": {
@@ -6698,7 +6632,7 @@
                           ],
                           "rader": [
                             {
-                              "noekkel": "af55e53c-0000-4000-8000-000000000019",
+                              "noekkel": "af55e53c-0000-4000-8000-00000000001b",
                               "celler": [
                                 {
                                   "tekst": [
@@ -6819,7 +6753,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-00000000003f",
+              "event_id": "af55e53c-0000-4000-8000-000000000045",
               "sak_id": "af55e53c-0000-4000-8000-000000000003",
               "event_type": "henvisning_fra_sak",
               "versjon": 5,
@@ -6832,7 +6766,7 @@
               "data": {
                 "art": "inngaar_i_endringsordre",
                 "fra_sak": "af55e53c-0000-4000-8000-000000000007",
-                "fra_hendelse": "af55e53c-0000-4000-8000-00000000003d"
+                "fra_hendelse": "af55e53c-0000-4000-8000-000000000043"
               }
             }
           ]
@@ -6862,7 +6796,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-00000000001c",
+              "event_id": "af55e53c-0000-4000-8000-00000000001f",
               "sak_id": "af55e53c-0000-4000-8000-000000000005",
               "event_type": "dokument_registrert",
               "versjon": 2,
@@ -6875,16 +6809,26 @@
               "data": {
                 "krav": [
                   {
-                    "id": "af55e53c-0000-4000-8000-00000000001d",
+                    "id": "af55e53c-0000-4000-8000-000000000020",
                     "spor": "forhold",
                     "hovedkategori": "endring",
                     "underkategori": "irregulaer_endring",
-                    "paalegg_mottatt": "2026-09-15"
+                    "paalegg_mottatt": "2026-09-15",
+                    "varsler": [
+                      {
+                        "id": "af55e53c-0000-4000-8000-000000000021",
+                        "hjemmel": "32.2",
+                        "henvisning": {
+                          "hendelse": "af55e53c-0000-4000-8000-00000000001f",
+                          "dato": "2026-10-01"
+                        }
+                      }
+                    ]
                   }
                 ],
                 "brevtekst": [
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-00000000001d",
+                    "gjelder": "af55e53c-0000-4000-8000-000000000020",
                     "punkt": "forhold",
                     "overskrift": "1 Forholdet",
                     "oppbygning": {
@@ -7010,7 +6954,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-000000000024",
+              "event_id": "af55e53c-0000-4000-8000-000000000028",
               "sak_id": "af55e53c-0000-4000-8000-000000000005",
               "event_type": "dokument_registrert",
               "versjon": 3,
@@ -7023,43 +6967,19 @@
               "data": {
                 "svar": [
                   {
-                    "id": "af55e53c-0000-4000-8000-000000000025",
+                    "id": "af55e53c-0000-4000-8000-000000000029",
                     "spor": "forhold",
-                    "gjelder": "af55e53c-0000-4000-8000-00000000001d",
-                    "standpunkter": [
-                      {
-                        "id": "af55e53c-0000-4000-8000-000000000022",
-                        "art": "rettidighet",
-                        "gjelder": "af55e53c-0000-4000-8000-00000000001d",
-                        "hjemmel": "32.2",
-                        "i_tide": true
-                      },
-                      {
-                        "id": "af55e53c-0000-4000-8000-000000000023",
-                        "art": "forhold",
-                        "resultat": "godkjent"
-                      }
-                    ],
-                    "beslutningsgrunnlag": {
-                      "regelversjon": 0,
-                      "linje": "Byggherrens standpunkt: godkjent.",
-                      "sammenfall": true,
-                      "varslingsplikt": true,
-                      "virkninger": [
-                        {
-                          "standpunkt": "af55e53c-0000-4000-8000-000000000023",
-                          "lag": 1
-                        }
-                      ],
-                      "uten_virkning": [
-                        "af55e53c-0000-4000-8000-000000000022"
-                      ]
+                    "gjelder": "af55e53c-0000-4000-8000-000000000020",
+                    "regelversjon": 0,
+                    "varslingsplikt": true,
+                    "godkjenner": {
+                      "resultat": "godkjent"
                     }
                   }
                 ],
                 "brevtekst": [
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-000000000025",
+                    "gjelder": "af55e53c-0000-4000-8000-000000000029",
                     "punkt": "forhold",
                     "overskrift": "1 Forholdet",
                     "oppbygning": {
@@ -7078,8 +6998,8 @@
                               "art": "brevhenvisning",
                               "tekst": "brev 1 av 1. oktober 2026",
                               "kilde": {
-                                "dokument": "af55e53c-0000-4000-8000-00000000001c",
-                                "element": "af55e53c-0000-4000-8000-00000000001d"
+                                "dokument": "af55e53c-0000-4000-8000-00000000001f",
+                                "element": "af55e53c-0000-4000-8000-000000000020"
                               },
                               "standpunkt": true
                             },
@@ -7188,8 +7108,8 @@
                             "art": "brevhenvisning",
                             "tekst": "K201-KOE-021-01 av 1. oktober 2026",
                             "kilde": {
-                              "dokument": "af55e53c-0000-4000-8000-00000000001c",
-                              "element": "af55e53c-0000-4000-8000-00000000001d"
+                              "dokument": "af55e53c-0000-4000-8000-00000000001f",
+                              "element": "af55e53c-0000-4000-8000-000000000020"
                             }
                           }
                         ]
@@ -7211,7 +7131,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-000000000029",
+              "event_id": "af55e53c-0000-4000-8000-00000000002d",
               "sak_id": "af55e53c-0000-4000-8000-000000000005",
               "event_type": "dokument_registrert",
               "versjon": 4,
@@ -7224,11 +7144,11 @@
               "data": {
                 "krav": [
                   {
-                    "id": "af55e53c-0000-4000-8000-00000000002a",
+                    "id": "af55e53c-0000-4000-8000-00000000002e",
                     "spor": "frist",
                     "frister": [
                       {
-                        "id": "af55e53c-0000-4000-8000-00000000002b",
+                        "id": "af55e53c-0000-4000-8000-00000000002f",
                         "frist_id": 1,
                         "nummer": "2",
                         "navn": "Overtakelse",
@@ -7239,7 +7159,7 @@
                 ],
                 "brevtekst": [
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-00000000002a",
+                    "gjelder": "af55e53c-0000-4000-8000-00000000002e",
                     "punkt": "forholdet",
                     "overskrift": "1 Forholdet",
                     "oppbygning": {
@@ -7254,8 +7174,8 @@
                               "art": "brevhenvisning",
                               "tekst": "Brev 1 av 1. oktober 2026",
                               "kilde": {
-                                "dokument": "af55e53c-0000-4000-8000-00000000001c",
-                                "element": "af55e53c-0000-4000-8000-00000000001d"
+                                "dokument": "af55e53c-0000-4000-8000-00000000001f",
+                                "element": "af55e53c-0000-4000-8000-000000000020"
                               }
                             }
                           ]
@@ -7282,8 +7202,8 @@
                               "art": "brevhenvisning",
                               "tekst": "brev 2 av 1. oktober 2026",
                               "kilde": {
-                                "dokument": "af55e53c-0000-4000-8000-000000000024",
-                                "element": "af55e53c-0000-4000-8000-000000000025"
+                                "dokument": "af55e53c-0000-4000-8000-000000000028",
+                                "element": "af55e53c-0000-4000-8000-000000000029"
                               }
                             },
                             {
@@ -7297,7 +7217,7 @@
                     "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)\n\nTidligere svar I brev 2 av 1. oktober 2026 ga byggherren endringsordre for forholdet."
                   },
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-00000000002a",
+                    "gjelder": "af55e53c-0000-4000-8000-00000000002e",
                     "punkt": "frister",
                     "overskrift": "2 Fristforlengelse",
                     "oppbygning": {
@@ -7331,7 +7251,7 @@
                           ],
                           "rader": [
                             {
-                              "noekkel": "af55e53c-0000-4000-8000-00000000002b",
+                              "noekkel": "af55e53c-0000-4000-8000-00000000002f",
                               "celler": [
                                 {
                                   "tekst": [
@@ -7452,7 +7372,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-000000000040",
+              "event_id": "af55e53c-0000-4000-8000-000000000046",
               "sak_id": "af55e53c-0000-4000-8000-000000000005",
               "event_type": "henvisning_fra_sak",
               "versjon": 5,
@@ -7465,7 +7385,7 @@
               "data": {
                 "art": "inngaar_i_endringsordre",
                 "fra_sak": "af55e53c-0000-4000-8000-000000000007",
-                "fra_hendelse": "af55e53c-0000-4000-8000-00000000003d"
+                "fra_hendelse": "af55e53c-0000-4000-8000-000000000043"
               }
             }
           ]
@@ -7479,7 +7399,7 @@
           "sakId": "af55e53c-0000-4000-8000-000000000007",
           "journal": [
             {
-              "event_id": "af55e53c-0000-4000-8000-00000000003b",
+              "event_id": "af55e53c-0000-4000-8000-000000000041",
               "sak_id": "af55e53c-0000-4000-8000-000000000007",
               "event_type": "sak_opprettet",
               "versjon": 1,
@@ -7495,7 +7415,7 @@
               }
             },
             {
-              "event_id": "af55e53c-0000-4000-8000-00000000003d",
+              "event_id": "af55e53c-0000-4000-8000-000000000043",
               "sak_id": "af55e53c-0000-4000-8000-000000000007",
               "event_type": "dokument_registrert",
               "versjon": 2,
@@ -7508,7 +7428,7 @@
               "data": {
                 "utsagn": [
                   {
-                    "id": "af55e53c-0000-4000-8000-00000000003c",
+                    "id": "af55e53c-0000-4000-8000-000000000042",
                     "art": "endringsordre",
                     "omfatter": [
                       "af55e53c-0000-4000-8000-000000000001",
@@ -7518,13 +7438,13 @@
                     "beskrivelse": "Tunnelportalen forlenges med fire meter. Sjakten for heis B flyttes to akser mot øst, og overvannet føres langs tunnelportalen."
                   },
                   {
-                    "id": "af55e53c-0000-4000-8000-00000000003a",
+                    "id": "af55e53c-0000-4000-8000-000000000040",
                     "art": "post",
                     "spor": "frist",
                     "gjelder": [
-                      "af55e53c-0000-4000-8000-000000000034",
-                      "af55e53c-0000-4000-8000-000000000018",
-                      "af55e53c-0000-4000-8000-00000000002a"
+                      "af55e53c-0000-4000-8000-00000000003a",
+                      "af55e53c-0000-4000-8000-00000000001a",
+                      "af55e53c-0000-4000-8000-00000000002e"
                     ],
                     "omtale": "Forholdene virker samtidig på kritisk linje.",
                     "frister": [
@@ -7539,7 +7459,7 @@
                 ],
                 "brevtekst": [
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-00000000003c",
+                    "gjelder": "af55e53c-0000-4000-8000-000000000042",
                     "punkt": "endringen",
                     "overskrift": "Endringen",
                     "laast": "Endringen\n\nByggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.",
@@ -7547,13 +7467,13 @@
                     "ledetekst": "Beskrivelse av endringen"
                   },
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-00000000003c",
+                    "gjelder": "af55e53c-0000-4000-8000-000000000042",
                     "punkt": "sakene",
                     "overskrift": "Sakene endringsordren omfatter",
                     "laast": "Sakene endringsordren omfatter\n\nEndringsordren omfatter sak KOE-17 («BH sender én endringsordre for tre KOE-saker»), påberopt i brev K201-KOE-017-01 av 1. oktober 2026.\n\nEndringsordren omfatter sak KOE-18 («Flytting av sjakt for heis B»), påberopt i brev K201-KOE-018-01 av 1. oktober 2026.\n\nEndringsordren omfatter sak KOE-21 («Ny trasé for overvann langs tunnelportalen»), påberopt i brev K201-KOE-021-01 av 1. oktober 2026.\n\nByggherren er enig i forholdet i sak KOE-17 («BH sender én endringsordre for tre KOE-saker»), slik endringsordren beskriver og omfatter det."
                   },
                   {
-                    "gjelder": "af55e53c-0000-4000-8000-00000000003c",
+                    "gjelder": "af55e53c-0000-4000-8000-000000000042",
                     "punkt": "frist",
                     "overskrift": "Fristforlengelse",
                     "laast": "Fristforlengelse\n\nF1: 25 dager for 2 Overtakelse.\n\nPosten gjelder: Forholdene virker samtidig på kritisk linje.\n\nPosten svarer på kravet om fristforlengelse i sak KOE-17 («BH sender én endringsordre for tre KOE-saker»).\n\nPosten svarer på kravet om fristforlengelse i sak KOE-18 («Flytting av sjakt for heis B»).\n\nPosten svarer på kravet om fristforlengelse i sak KOE-21 («Ny trasé for overvann langs tunnelportalen»).\n\nPostene er byggherrens tilbud."
@@ -7721,7 +7641,7 @@
           }
         },
         {
-          "event_id": "2075cad4-0000-4000-8000-000000000005",
+          "event_id": "2075cad4-0000-4000-8000-000000000006",
           "sak_id": "2075cad4-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 2,
@@ -7734,16 +7654,26 @@
           "data": {
             "krav": [
               {
-                "id": "2075cad4-0000-4000-8000-000000000006",
+                "id": "2075cad4-0000-4000-8000-000000000007",
                 "spor": "forhold",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
-                "paalegg_mottatt": "2026-09-15"
+                "paalegg_mottatt": "2026-09-15",
+                "varsler": [
+                  {
+                    "id": "2075cad4-0000-4000-8000-000000000008",
+                    "hjemmel": "32.2",
+                    "henvisning": {
+                      "hendelse": "2075cad4-0000-4000-8000-000000000006",
+                      "dato": "2026-10-01"
+                    }
+                  }
+                ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "2075cad4-0000-4000-8000-000000000006",
+                "gjelder": "2075cad4-0000-4000-8000-000000000007",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -7869,7 +7799,7 @@
           }
         },
         {
-          "event_id": "2075cad4-0000-4000-8000-00000000000a",
+          "event_id": "2075cad4-0000-4000-8000-00000000000c",
           "sak_id": "2075cad4-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 3,
@@ -7882,11 +7812,11 @@
           "data": {
             "krav": [
               {
-                "id": "2075cad4-0000-4000-8000-00000000000b",
+                "id": "2075cad4-0000-4000-8000-00000000000d",
                 "spor": "vederlag",
                 "kravposter": [
                   {
-                    "id": "2075cad4-0000-4000-8000-00000000000c",
+                    "id": "2075cad4-0000-4000-8000-00000000000e",
                     "betegnelse": "P1",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "tilbud",
@@ -7897,7 +7827,7 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "2075cad4-0000-4000-8000-00000000000b",
+                "gjelder": "2075cad4-0000-4000-8000-00000000000d",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -7912,8 +7842,8 @@
                           "art": "brevhenvisning",
                           "tekst": "Brev 1 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "2075cad4-0000-4000-8000-000000000005",
-                            "element": "2075cad4-0000-4000-8000-000000000006"
+                            "dokument": "2075cad4-0000-4000-8000-000000000006",
+                            "element": "2075cad4-0000-4000-8000-000000000007"
                           }
                         }
                       ]
@@ -7933,7 +7863,7 @@
                 "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)"
               },
               {
-                "gjelder": "2075cad4-0000-4000-8000-00000000000b",
+                "gjelder": "2075cad4-0000-4000-8000-00000000000d",
                 "punkt": "vederlagsjustering",
                 "overskrift": "2 Vederlagsjustering",
                 "oppbygning": {
@@ -8087,7 +8017,7 @@
           }
         },
         {
-          "event_id": "2075cad4-0000-4000-8000-000000000013",
+          "event_id": "2075cad4-0000-4000-8000-000000000015",
           "sak_id": "2075cad4-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 4,
@@ -8100,44 +8030,25 @@
           "data": {
             "svar": [
               {
-                "id": "2075cad4-0000-4000-8000-000000000014",
+                "id": "2075cad4-0000-4000-8000-000000000016",
                 "spor": "forhold",
-                "gjelder": "2075cad4-0000-4000-8000-000000000006",
-                "standpunkter": [
+                "gjelder": "2075cad4-0000-4000-8000-000000000007",
+                "regelversjon": 0,
+                "varslingsplikt": true,
+                "innsigelser": [
                   {
-                    "id": "2075cad4-0000-4000-8000-000000000011",
-                    "art": "rettidighet",
-                    "gjelder": "2075cad4-0000-4000-8000-000000000006",
                     "hjemmel": "32.2",
-                    "i_tide": false
-                  },
-                  {
-                    "id": "2075cad4-0000-4000-8000-000000000012",
-                    "art": "forhold",
-                    "resultat": "godkjent"
+                    "mener": "for_sent"
                   }
                 ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: prinsipalt varselet etter punkt 32.2 kom for sent, subsidiært godkjent.",
-                  "sammenfall": false,
-                  "varslingsplikt": true,
-                  "virkninger": [
-                    {
-                      "standpunkt": "2075cad4-0000-4000-8000-000000000011",
-                      "lag": 1
-                    },
-                    {
-                      "standpunkt": "2075cad4-0000-4000-8000-000000000012",
-                      "lag": 2
-                    }
-                  ]
+                "godkjenner": {
+                  "resultat": "godkjent"
                 }
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "2075cad4-0000-4000-8000-000000000014",
+                "gjelder": "2075cad4-0000-4000-8000-000000000016",
                 "punkt": "32.2",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -8163,8 +8074,8 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 1 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "2075cad4-0000-4000-8000-000000000005",
-                            "element": "2075cad4-0000-4000-8000-000000000006"
+                            "dokument": "2075cad4-0000-4000-8000-000000000006",
+                            "element": "2075cad4-0000-4000-8000-000000000007"
                           },
                           "standpunkt": true
                         },
@@ -8185,7 +8096,7 @@
                 "laast": "1 Forholdet\n\nVarselet punkt 32.2 Byggherren gjør gjeldende at varselet i brev 1 av 1. oktober 2026 kom for sent."
               },
               {
-                "gjelder": "2075cad4-0000-4000-8000-000000000014",
+                "gjelder": "2075cad4-0000-4000-8000-000000000016",
                 "punkt": "forhold",
                 "oppbygning": {
                   "art": "blankett",
@@ -8308,8 +8219,8 @@
                         "art": "brevhenvisning",
                         "tekst": "K201-KOE-017-01 av 1. oktober 2026",
                         "kilde": {
-                          "dokument": "2075cad4-0000-4000-8000-000000000005",
-                          "element": "2075cad4-0000-4000-8000-000000000006"
+                          "dokument": "2075cad4-0000-4000-8000-000000000006",
+                          "element": "2075cad4-0000-4000-8000-000000000007"
                         }
                       }
                     ]
@@ -8331,7 +8242,7 @@
           }
         },
         {
-          "event_id": "2075cad4-0000-4000-8000-000000000017",
+          "event_id": "2075cad4-0000-4000-8000-000000000019",
           "sak_id": "2075cad4-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 5,
@@ -8344,15 +8255,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "2075cad4-0000-4000-8000-000000000018",
+                "id": "2075cad4-0000-4000-8000-00000000001a",
                 "art": "aksept",
-                "gjelder": "2075cad4-0000-4000-8000-000000000014",
+                "gjelder": "2075cad4-0000-4000-8000-000000000016",
                 "regelversjon": 0
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "2075cad4-0000-4000-8000-000000000018",
+                "gjelder": "2075cad4-0000-4000-8000-00000000001a",
                 "laast": "Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-03 av 1. oktober 2026."
               }
             ],
@@ -14781,24 +14692,9 @@
                 "id": "986bfa60-0000-4000-8000-00000000000c",
                 "spor": "forhold",
                 "gjelder": "986bfa60-0000-4000-8000-000000000006",
-                "standpunkter": [
-                  {
-                    "id": "986bfa60-0000-4000-8000-00000000000a",
-                    "art": "forhold",
-                    "resultat": "godkjent"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: godkjent.",
-                  "sammenfall": true,
-                  "varslingsplikt": false,
-                  "virkninger": [
-                    {
-                      "standpunkt": "986bfa60-0000-4000-8000-00000000000a",
-                      "lag": 1
-                    }
-                  ]
+                "regelversjon": 0,
+                "godkjenner": {
+                  "resultat": "godkjent"
                 }
               }
             ],
@@ -16370,24 +16266,9 @@
                 "id": "14fac519-0000-4000-8000-00000000000c",
                 "spor": "forhold",
                 "gjelder": "14fac519-0000-4000-8000-000000000006",
-                "standpunkter": [
-                  {
-                    "id": "14fac519-0000-4000-8000-00000000000a",
-                    "art": "forhold",
-                    "resultat": "godkjent"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: godkjent.",
-                  "sammenfall": true,
-                  "varslingsplikt": false,
-                  "virkninger": [
-                    {
-                      "standpunkt": "14fac519-0000-4000-8000-00000000000a",
-                      "lag": 1
-                    }
-                  ]
+                "regelversjon": 0,
+                "godkjenner": {
+                  "resultat": "godkjent"
                 }
               }
             ],
@@ -18471,24 +18352,9 @@
                 "id": "16fac83f-0000-4000-8000-000000000012",
                 "spor": "forhold",
                 "gjelder": "16fac83f-0000-4000-8000-000000000006",
-                "standpunkter": [
-                  {
-                    "id": "16fac83f-0000-4000-8000-000000000010",
-                    "art": "forhold",
-                    "resultat": "avslaatt"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: avslått.",
-                  "sammenfall": false,
-                  "varslingsplikt": false,
-                  "virkninger": [
-                    {
-                      "standpunkt": "16fac83f-0000-4000-8000-000000000010",
-                      "lag": 1
-                    }
-                  ]
+                "regelversjon": 0,
+                "godkjenner": {
+                  "resultat": "avslaatt"
                 }
               }
             ],
@@ -19023,7 +18889,7 @@
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000005",
+          "event_id": "996bfbf3-0000-4000-8000-000000000006",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 2,
@@ -19036,16 +18902,26 @@
           "data": {
             "krav": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000006",
+                "id": "996bfbf3-0000-4000-8000-000000000007",
                 "spor": "forhold",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
-                "paalegg_mottatt": "2026-09-15"
+                "paalegg_mottatt": "2026-09-15",
+                "varsler": [
+                  {
+                    "id": "996bfbf3-0000-4000-8000-000000000008",
+                    "hjemmel": "32.2",
+                    "henvisning": {
+                      "hendelse": "996bfbf3-0000-4000-8000-000000000006",
+                      "dato": "2026-10-01"
+                    }
+                  }
+                ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "996bfbf3-0000-4000-8000-000000000006",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000007",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -19171,7 +19047,7 @@
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-00000000000d",
+          "event_id": "996bfbf3-0000-4000-8000-00000000000f",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 3,
@@ -19184,43 +19060,19 @@
           "data": {
             "svar": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000000e",
+                "id": "996bfbf3-0000-4000-8000-000000000010",
                 "spor": "forhold",
-                "gjelder": "996bfbf3-0000-4000-8000-000000000006",
-                "standpunkter": [
-                  {
-                    "id": "996bfbf3-0000-4000-8000-00000000000b",
-                    "art": "rettidighet",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000006",
-                    "hjemmel": "32.2",
-                    "i_tide": true
-                  },
-                  {
-                    "id": "996bfbf3-0000-4000-8000-00000000000c",
-                    "art": "forhold",
-                    "resultat": "avslaatt"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: avslått.",
-                  "sammenfall": false,
-                  "varslingsplikt": true,
-                  "virkninger": [
-                    {
-                      "standpunkt": "996bfbf3-0000-4000-8000-00000000000c",
-                      "lag": 1
-                    }
-                  ],
-                  "uten_virkning": [
-                    "996bfbf3-0000-4000-8000-00000000000b"
-                  ]
+                "gjelder": "996bfbf3-0000-4000-8000-000000000007",
+                "regelversjon": 0,
+                "varslingsplikt": true,
+                "godkjenner": {
+                  "resultat": "avslaatt"
                 }
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000000e",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000010",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -19335,8 +19187,8 @@
                         "art": "brevhenvisning",
                         "tekst": "K201-KOE-017-01 av 1. oktober 2026",
                         "kilde": {
-                          "dokument": "996bfbf3-0000-4000-8000-000000000005",
-                          "element": "996bfbf3-0000-4000-8000-000000000006"
+                          "dokument": "996bfbf3-0000-4000-8000-000000000006",
+                          "element": "996bfbf3-0000-4000-8000-000000000007"
                         }
                       }
                     ]
@@ -19358,7 +19210,7 @@
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000012",
+          "event_id": "996bfbf3-0000-4000-8000-000000000014",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 4,
@@ -19371,11 +19223,11 @@
           "data": {
             "krav": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000013",
+                "id": "996bfbf3-0000-4000-8000-000000000015",
                 "spor": "vederlag",
                 "kravposter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000014",
+                    "id": "996bfbf3-0000-4000-8000-000000000016",
                     "betegnelse": "P1",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "enhetspriser",
@@ -19386,7 +19238,7 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "996bfbf3-0000-4000-8000-000000000013",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000015",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -19401,8 +19253,8 @@
                           "art": "brevhenvisning",
                           "tekst": "Brev 1 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "996bfbf3-0000-4000-8000-000000000005",
-                            "element": "996bfbf3-0000-4000-8000-000000000006"
+                            "dokument": "996bfbf3-0000-4000-8000-000000000006",
+                            "element": "996bfbf3-0000-4000-8000-000000000007"
                           }
                         }
                       ]
@@ -19429,8 +19281,8 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 2 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "996bfbf3-0000-4000-8000-00000000000d",
-                            "element": "996bfbf3-0000-4000-8000-00000000000e"
+                            "dokument": "996bfbf3-0000-4000-8000-00000000000f",
+                            "element": "996bfbf3-0000-4000-8000-000000000010"
                           }
                         },
                         {
@@ -19444,7 +19296,7 @@
                 "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)\n\nTidligere svar I brev 2 av 1. oktober 2026 avslo byggherren kravet på endringsordre."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-000000000013",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000015",
                 "punkt": "P1:34.3.3",
                 "overskrift": "2 Vederlagsjustering",
                 "oppbygning": {
@@ -19465,7 +19317,7 @@
                 "laast": "2 Vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd)."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-000000000013",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000015",
                 "punkt": "vederlagsjustering",
                 "oppbygning": {
                   "art": "blankett",
@@ -19635,7 +19487,7 @@
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000019",
+          "event_id": "996bfbf3-0000-4000-8000-00000000001b",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 5,
@@ -19652,7 +19504,7 @@
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000001a",
+                "id": "996bfbf3-0000-4000-8000-00000000001c",
                 "hva": "sendt",
                 "dato": "2026-09-30"
               }
@@ -19660,16 +19512,16 @@
             "korrespondansetype": "moetereferat",
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000016",
-                "filnavn": "996bfbf3-0000-4000-8000-000000000016.pdf",
-                "innhold_sha256": "3127d394517a11d89656454df0a99315d805a21507d598cf5d7ab52948d1ec28"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000018",
+                "filnavn": "996bfbf3-0000-4000-8000-000000000018.pdf",
+                "innhold_sha256": "651f66772847cc0825edca5b4cf9b556575e4ef339dc7fb4ae61b372e99a793f"
               }
             ],
             "avsender": "TE"
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-00000000001f",
+          "event_id": "996bfbf3-0000-4000-8000-000000000021",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 6,
@@ -19682,14 +19534,14 @@
           "data": {
             "utsagn": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000020",
+                "id": "996bfbf3-0000-4000-8000-000000000022",
                 "art": "varsel",
                 "hjemmel": "34.3.3"
               }
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000021",
+                "id": "996bfbf3-0000-4000-8000-000000000023",
                 "hva": "sendt",
                 "dato": "2026-09-25"
               }
@@ -19698,15 +19550,15 @@
             "beskrivelse": "Varsel om justering av enhetsprisene",
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-00000000001b",
-                "filnavn": "996bfbf3-0000-4000-8000-00000000001b.pdf",
-                "innhold_sha256": "4935f9416874fb99e861c1ffdc45de9685a127b1d71cdba27ef0e76d7f71df14"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-00000000001d",
+                "filnavn": "996bfbf3-0000-4000-8000-00000000001d.pdf",
+                "innhold_sha256": "e034587f36c2ac3fe378c8ea1afa8ad9ecc1ca2808492065ac518755f8174b55"
               }
             ]
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000028",
+          "event_id": "996bfbf3-0000-4000-8000-00000000002a",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 7,
@@ -19719,22 +19571,22 @@
           "data": {
             "svar": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000029",
+                "id": "996bfbf3-0000-4000-8000-00000000002b",
                 "spor": "vederlag",
-                "gjelder": "996bfbf3-0000-4000-8000-000000000020",
-                "paaberopelse": "996bfbf3-0000-4000-8000-000000000006",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000022",
+                "paaberopelse": "996bfbf3-0000-4000-8000-000000000007",
                 "standpunkter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000026",
+                    "id": "996bfbf3-0000-4000-8000-000000000028",
                     "art": "rettidighet",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000020",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000022",
                     "hjemmel": "34.3.3",
                     "i_tide": false
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000027",
+                    "id": "996bfbf3-0000-4000-8000-000000000029",
                     "art": "justering",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000020",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000022",
                     "hjemmel": "34.3.2",
                     "godtar": true
                   }
@@ -19746,11 +19598,11 @@
                   "sammenfall": false,
                   "virkninger": [
                     {
-                      "standpunkt": "996bfbf3-0000-4000-8000-000000000026",
+                      "standpunkt": "996bfbf3-0000-4000-8000-000000000028",
                       "lag": 1
                     },
                     {
-                      "standpunkt": "996bfbf3-0000-4000-8000-000000000027",
+                      "standpunkt": "996bfbf3-0000-4000-8000-000000000029",
                       "lag": 2
                     }
                   ]
@@ -19759,7 +19611,7 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "996bfbf3-0000-4000-8000-000000000029",
+                "gjelder": "996bfbf3-0000-4000-8000-00000000002b",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -19778,8 +19630,8 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 2 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "996bfbf3-0000-4000-8000-00000000000d",
-                            "element": "996bfbf3-0000-4000-8000-00000000000e"
+                            "dokument": "996bfbf3-0000-4000-8000-00000000000f",
+                            "element": "996bfbf3-0000-4000-8000-000000000010"
                           }
                         },
                         {
@@ -19793,7 +19645,7 @@
                 "laast": "1 Forholdet\n\nTidligere svar I brev 2 av 1. oktober 2026 avslo byggherren kravet på endringsordre."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-000000000029",
+                "gjelder": "996bfbf3-0000-4000-8000-00000000002b",
                 "punkt": "34.3.3",
                 "overskrift": "2 Varsel om justering av enhetsprisene",
                 "oppbygning": {
@@ -19847,8 +19699,8 @@
                           "art": "brevhenvisning",
                           "tekst": "totalentreprenørens e-post av 25. september 2026",
                           "kilde": {
-                            "dokument": "996bfbf3-0000-4000-8000-00000000001f",
-                            "element": "996bfbf3-0000-4000-8000-000000000020"
+                            "dokument": "996bfbf3-0000-4000-8000-000000000021",
+                            "element": "996bfbf3-0000-4000-8000-000000000022"
                           }
                         },
                         {
@@ -19889,7 +19741,7 @@
                 "laast": "2 Varsel om justering av enhetsprisene\n\nDel 2 gjelder bare dersom pålegget innebærer en endring (del 1).\n\nByggherren svarer på varselet om justering av enhetsprisene i totalentreprenørens e-post av 25. september 2026.\n\nVarsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent og at totalentreprenøren derfor uansett bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-000000000029",
+                "gjelder": "996bfbf3-0000-4000-8000-00000000002b",
                 "punkt": "justering",
                 "oppbygning": {
                   "art": "blankett",
@@ -19924,7 +19776,7 @@
                 "laast": "Svaret nedenfor gjelder bare dersom varselet etter punkt 34.3.3 kom i tide.\n\nJustering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-000000000029",
+                "gjelder": "996bfbf3-0000-4000-8000-00000000002b",
                 "punkt": "forbehold",
                 "overskrift": "3 Forbehold",
                 "oppbygning": {
@@ -20026,8 +19878,8 @@
                         "art": "brevhenvisning",
                         "tekst": "totalentreprenørens e-post av 25. september 2026",
                         "kilde": {
-                          "dokument": "996bfbf3-0000-4000-8000-00000000001f",
-                          "element": "996bfbf3-0000-4000-8000-000000000020"
+                          "dokument": "996bfbf3-0000-4000-8000-000000000021",
+                          "element": "996bfbf3-0000-4000-8000-000000000022"
                         }
                       }
                     ]
@@ -20049,7 +19901,7 @@
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-00000000002d",
+          "event_id": "996bfbf3-0000-4000-8000-00000000002f",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 8,
@@ -20062,26 +19914,26 @@
           "data": {
             "krav": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000002e",
+                "id": "996bfbf3-0000-4000-8000-000000000030",
                 "spor": "vederlag",
-                "erstatter": "996bfbf3-0000-4000-8000-000000000013",
+                "erstatter": "996bfbf3-0000-4000-8000-000000000015",
                 "kravposter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000014",
+                    "id": "996bfbf3-0000-4000-8000-000000000016",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "enhetspriser",
                     "justert": true,
                     "betegnelse": "P1"
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-00000000002f",
+                    "id": "996bfbf3-0000-4000-8000-000000000031",
                     "betegnelse": "P2",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "enhetspriser",
                     "justert": true,
                     "varsel": {
                       "art": "gitt",
-                      "varsel": "996bfbf3-0000-4000-8000-000000000020"
+                      "varsel": "996bfbf3-0000-4000-8000-000000000022"
                     }
                   }
                 ]
@@ -20089,7 +19941,7 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000030",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -20107,8 +19959,8 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 2 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "996bfbf3-0000-4000-8000-00000000000d",
-                            "element": "996bfbf3-0000-4000-8000-00000000000e"
+                            "dokument": "996bfbf3-0000-4000-8000-00000000000f",
+                            "element": "996bfbf3-0000-4000-8000-000000000010"
                           }
                         },
                         {
@@ -20122,7 +19974,7 @@
                 "laast": "1 Forholdet\n\nI brev 2 av 1. oktober 2026 avslo byggherren kravet på endringsordre."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000030",
                 "punkt": "P2:34.3.3",
                 "overskrift": "2 Vederlagsjustering",
                 "oppbygning": {
@@ -20140,8 +19992,8 @@
                           "art": "brevhenvisning",
                           "tekst": "totalentreprenørens e-post av 25. september 2026",
                           "kilde": {
-                            "dokument": "996bfbf3-0000-4000-8000-00000000001f",
-                            "element": "996bfbf3-0000-4000-8000-000000000020"
+                            "dokument": "996bfbf3-0000-4000-8000-000000000021",
+                            "element": "996bfbf3-0000-4000-8000-000000000022"
                           }
                         },
                         {
@@ -20155,7 +20007,7 @@
                 "laast": "2 Vederlagsjustering\n\nTotalentreprenøren varslet i totalentreprenørens e-post av 25. september 2026 krav om justering av enhetsprisene for P2 (punkt 34.3.3 første ledd)."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000030",
                 "punkt": "vederlagsjustering",
                 "oppbygning": {
                   "art": "blankett",
@@ -20180,8 +20032,8 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 3 av 1. oktober 2026",
                           "kilde": {
-                            "dokument": "996bfbf3-0000-4000-8000-000000000012",
-                            "element": "996bfbf3-0000-4000-8000-000000000013"
+                            "dokument": "996bfbf3-0000-4000-8000-000000000014",
+                            "element": "996bfbf3-0000-4000-8000-000000000015"
                           }
                         },
                         {
@@ -20383,7 +20235,7 @@
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000040",
+          "event_id": "996bfbf3-0000-4000-8000-000000000042",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 9,
@@ -20396,48 +20248,48 @@
           "data": {
             "svar": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000041",
+                "id": "996bfbf3-0000-4000-8000-000000000043",
                 "spor": "vederlag",
-                "gjelder": "996bfbf3-0000-4000-8000-00000000002e",
-                "paaberopelse": "996bfbf3-0000-4000-8000-000000000006",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000030",
+                "paaberopelse": "996bfbf3-0000-4000-8000-000000000007",
                 "standpunkter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-00000000003a",
+                    "id": "996bfbf3-0000-4000-8000-00000000003c",
                     "art": "oppgjoersform",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                     "hjemmel": "34.3",
                     "aksepterer": true
-                  },
-                  {
-                    "id": "996bfbf3-0000-4000-8000-00000000003b",
-                    "art": "justering",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014",
-                    "hjemmel": "34.3.2",
-                    "godtar": true
-                  },
-                  {
-                    "id": "996bfbf3-0000-4000-8000-00000000003c",
-                    "art": "beloep",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014"
                   },
                   {
                     "id": "996bfbf3-0000-4000-8000-00000000003d",
-                    "art": "oppgjoersform",
-                    "gjelder": "996bfbf3-0000-4000-8000-00000000002f",
-                    "hjemmel": "34.3",
-                    "aksepterer": true
-                  },
-                  {
-                    "id": "996bfbf3-0000-4000-8000-00000000003e",
                     "art": "justering",
-                    "gjelder": "996bfbf3-0000-4000-8000-00000000002f",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                     "hjemmel": "34.3.2",
                     "godtar": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-00000000003f",
+                    "id": "996bfbf3-0000-4000-8000-00000000003e",
                     "art": "beloep",
-                    "gjelder": "996bfbf3-0000-4000-8000-00000000002f"
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016"
+                  },
+                  {
+                    "id": "996bfbf3-0000-4000-8000-00000000003f",
+                    "art": "oppgjoersform",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000031",
+                    "hjemmel": "34.3",
+                    "aksepterer": true
+                  },
+                  {
+                    "id": "996bfbf3-0000-4000-8000-000000000040",
+                    "art": "justering",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000031",
+                    "hjemmel": "34.3.2",
+                    "godtar": true
+                  },
+                  {
+                    "id": "996bfbf3-0000-4000-8000-000000000041",
+                    "art": "beloep",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000031"
                   }
                 ],
                 "utregning": {
@@ -20445,7 +20297,7 @@
                   "godkjent_beloep": 0,
                   "poster": [
                     {
-                      "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                      "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                       "lag": [
                         {
                           "lag": 1
@@ -20453,7 +20305,7 @@
                       ]
                     },
                     {
-                      "gjelder": "996bfbf3-0000-4000-8000-00000000002f",
+                      "gjelder": "996bfbf3-0000-4000-8000-000000000031",
                       "lag": [
                         {
                           "lag": 1
@@ -20467,14 +20319,6 @@
                   "linje": "Byggherrens standpunkt: subsidiært beregningsregelen for P1 godtatt (punkt 34.3), justeringen av enhetsprisene for P1 godtatt (punkt 34.3.2), beregningsregelen for P2 godtatt (punkt 34.3), justeringen av enhetsprisene for P2 godtatt (punkt 34.3.2).",
                   "sammenfall": false,
                   "virkninger": [
-                    {
-                      "standpunkt": "996bfbf3-0000-4000-8000-00000000003a",
-                      "lag": 1
-                    },
-                    {
-                      "standpunkt": "996bfbf3-0000-4000-8000-00000000003b",
-                      "lag": 1
-                    },
                     {
                       "standpunkt": "996bfbf3-0000-4000-8000-00000000003c",
                       "lag": 1
@@ -20490,6 +20334,14 @@
                     {
                       "standpunkt": "996bfbf3-0000-4000-8000-00000000003f",
                       "lag": 1
+                    },
+                    {
+                      "standpunkt": "996bfbf3-0000-4000-8000-000000000040",
+                      "lag": 1
+                    },
+                    {
+                      "standpunkt": "996bfbf3-0000-4000-8000-000000000041",
+                      "lag": 1
                     }
                   ]
                 }
@@ -20497,7 +20349,7 @@
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000042",
+                "id": "996bfbf3-0000-4000-8000-000000000044",
                 "hva": "sendt",
                 "dato": "2026-10-10"
               }
@@ -20506,15 +20358,15 @@
             "beskrivelse": "Svar på kravet om justerte enhetspriser",
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000030",
-                "filnavn": "996bfbf3-0000-4000-8000-000000000030.pdf",
-                "innhold_sha256": "8b59948f01a95fceec0055b7faf1266ca8a275ac6f3e221a2aee56c178bff85c"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000032",
+                "filnavn": "996bfbf3-0000-4000-8000-000000000032.pdf",
+                "innhold_sha256": "ec07cf34d3a91c67c56ebcb7a8c52f33ec930ea82ddb85ff9db6d17fbd6d24f9"
               }
             ]
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-00000000004d",
+          "event_id": "996bfbf3-0000-4000-8000-00000000004f",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 10,
@@ -20527,29 +20379,29 @@
           "data": {
             "svar": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000004e",
+                "id": "996bfbf3-0000-4000-8000-000000000050",
                 "spor": "vederlag",
-                "gjelder": "996bfbf3-0000-4000-8000-000000000013",
-                "paaberopelse": "996bfbf3-0000-4000-8000-000000000006",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000015",
+                "paaberopelse": "996bfbf3-0000-4000-8000-000000000007",
                 "standpunkter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-00000000004a",
+                    "id": "996bfbf3-0000-4000-8000-00000000004c",
                     "art": "oppgjoersform",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                     "hjemmel": "34.3",
                     "aksepterer": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-00000000004b",
+                    "id": "996bfbf3-0000-4000-8000-00000000004d",
                     "art": "justering",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                     "hjemmel": "34.3.2",
                     "godtar": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-00000000004c",
+                    "id": "996bfbf3-0000-4000-8000-00000000004e",
                     "art": "beloep",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014"
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016"
                   }
                 ],
                 "utregning": {
@@ -20557,7 +20409,7 @@
                   "godkjent_beloep": 0,
                   "poster": [
                     {
-                      "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                      "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                       "lag": [
                         {
                           "lag": 1
@@ -20572,15 +20424,15 @@
                   "sammenfall": true,
                   "virkninger": [
                     {
-                      "standpunkt": "996bfbf3-0000-4000-8000-00000000004a",
-                      "lag": 1
-                    },
-                    {
-                      "standpunkt": "996bfbf3-0000-4000-8000-00000000004b",
-                      "lag": 1
-                    },
-                    {
                       "standpunkt": "996bfbf3-0000-4000-8000-00000000004c",
+                      "lag": 1
+                    },
+                    {
+                      "standpunkt": "996bfbf3-0000-4000-8000-00000000004d",
+                      "lag": 1
+                    },
+                    {
+                      "standpunkt": "996bfbf3-0000-4000-8000-00000000004e",
                       "lag": 1
                     }
                   ]
@@ -20589,7 +20441,7 @@
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000004f",
+                "id": "996bfbf3-0000-4000-8000-000000000051",
                 "hva": "sendt",
                 "dato": "2026-10-03"
               }
@@ -20598,15 +20450,15 @@
             "beskrivelse": "Svar på kravet i brev 3",
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000043",
-                "filnavn": "996bfbf3-0000-4000-8000-000000000043.pdf",
-                "innhold_sha256": "cb79a9231d5cb854c449047b0b3f2a328e96bbc541ae14ca598594f3fba424ad"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000045",
+                "filnavn": "996bfbf3-0000-4000-8000-000000000045.pdf",
+                "innhold_sha256": "e82ac4d20d953bae012acb4db8edc23366b5ab5271317d39630bb0c6ec42b771"
               }
             ]
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000053",
+          "event_id": "996bfbf3-0000-4000-8000-000000000055",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 11,
@@ -20623,7 +20475,7 @@
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000054",
+                "id": "996bfbf3-0000-4000-8000-000000000056",
                 "hva": "sendt",
                 "dato": "2026-10-11"
               }
@@ -20632,16 +20484,16 @@
             "sendemaate": "post",
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000050",
-                "filnavn": "996bfbf3-0000-4000-8000-000000000050.pdf",
-                "innhold_sha256": "b5a5beb63ebc3e85badf7b5a2e0f2db2670408037a847220f173bb953239ac88"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000052",
+                "filnavn": "996bfbf3-0000-4000-8000-000000000052.pdf",
+                "innhold_sha256": "fcd330b90d555a8dbe2ee569efae238fe3fe25c6d74c4f02a5f24016e3132abc"
               }
             ],
             "ikke_fylt_ut": "krav"
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000059",
+          "event_id": "996bfbf3-0000-4000-8000-00000000005b",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 12,
@@ -20654,25 +20506,25 @@
           "data": {
             "krav": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000005a",
+                "id": "996bfbf3-0000-4000-8000-00000000005c",
                 "spor": "vederlag",
-                "erstatter": "996bfbf3-0000-4000-8000-00000000002e",
+                "erstatter": "996bfbf3-0000-4000-8000-000000000030",
                 "kravposter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000014",
+                    "id": "996bfbf3-0000-4000-8000-000000000016",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "enhetspriser",
                     "justert": true,
                     "betegnelse": "P1"
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-00000000002f",
+                    "id": "996bfbf3-0000-4000-8000-000000000031",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "enhetspriser",
                     "justert": true,
                     "varsel": {
                       "art": "gitt",
-                      "varsel": "996bfbf3-0000-4000-8000-000000000020"
+                      "varsel": "996bfbf3-0000-4000-8000-000000000022"
                     },
                     "betegnelse": "P2"
                   }
@@ -20681,14 +20533,14 @@
             ],
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000055",
-                "filnavn": "996bfbf3-0000-4000-8000-000000000055.pdf",
-                "innhold_sha256": "74daff0785a478547dbd8378e7a42dea7326fae9a688a035a43203b56a38a233"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000057",
+                "filnavn": "996bfbf3-0000-4000-8000-000000000057.pdf",
+                "innhold_sha256": "cade3ddea96f0a63481ab4b681d6704d3102c683a980452f1f7129e3fcebb529"
               }
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000005b",
+                "id": "996bfbf3-0000-4000-8000-00000000005d",
                 "hva": "sendt",
                 "dato": "2026-10-11"
               }
@@ -20696,11 +20548,11 @@
             "korrespondansetype": "brev",
             "sendemaate": "post",
             "beskrivelse": "Brevet ble sendt utenfor løsningen.",
-            "retter": "996bfbf3-0000-4000-8000-000000000053"
+            "retter": "996bfbf3-0000-4000-8000-000000000055"
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000065",
+          "event_id": "996bfbf3-0000-4000-8000-000000000067",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 13,
@@ -20713,20 +20565,20 @@
           "data": {
             "svar": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000066",
+                "id": "996bfbf3-0000-4000-8000-000000000068",
                 "spor": "forhold",
-                "gjelder": "996bfbf3-0000-4000-8000-000000000006",
-                "erstatter": "996bfbf3-0000-4000-8000-00000000000e",
+                "gjelder": "996bfbf3-0000-4000-8000-000000000007",
+                "erstatter": "996bfbf3-0000-4000-8000-000000000010",
                 "standpunkter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000063",
+                    "id": "996bfbf3-0000-4000-8000-000000000065",
                     "art": "rettidighet",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000006",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000007",
                     "hjemmel": "32.2",
                     "i_tide": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000064",
+                    "id": "996bfbf3-0000-4000-8000-000000000066",
                     "art": "forhold",
                     "resultat": "godkjent"
                   }
@@ -20738,24 +20590,24 @@
                   "varslingsplikt": true,
                   "virkninger": [
                     {
-                      "standpunkt": "996bfbf3-0000-4000-8000-000000000064",
+                      "standpunkt": "996bfbf3-0000-4000-8000-000000000066",
                       "lag": 1
                     }
                   ],
                   "uten_virkning": [
-                    "996bfbf3-0000-4000-8000-000000000063"
+                    "996bfbf3-0000-4000-8000-000000000065"
                   ]
                 }
               }
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000067",
+                "id": "996bfbf3-0000-4000-8000-000000000069",
                 "hva": "sendt",
                 "dato": "2026-10-12"
               },
               {
-                "id": "996bfbf3-0000-4000-8000-000000000068",
+                "id": "996bfbf3-0000-4000-8000-00000000006a",
                 "hva": "endringsordre",
                 "oppfylt": true
               }
@@ -20765,15 +20617,15 @@
             "beskrivelse": "Endringsordre EO-3",
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-00000000005c",
-                "filnavn": "996bfbf3-0000-4000-8000-00000000005c.pdf",
-                "innhold_sha256": "4789872812ec7f9996397050eb80aa5e379c8735cbaf9895eb420c2a7b21874d"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-00000000005e",
+                "filnavn": "996bfbf3-0000-4000-8000-00000000005e.pdf",
+                "innhold_sha256": "3e8c3a0537add0175bbdd4694c2cf9c75f2484b8ddfc154869adc0750d9e0c3e"
               }
             ]
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-00000000006d",
+          "event_id": "996bfbf3-0000-4000-8000-00000000006f",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 14,
@@ -20786,14 +20638,14 @@
           "data": {
             "utsagn": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000006e",
+                "id": "996bfbf3-0000-4000-8000-000000000070",
                 "art": "varsel",
                 "hjemmel": "32.2"
               }
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000006f",
+                "id": "996bfbf3-0000-4000-8000-000000000071",
                 "hva": "sendt",
                 "dato": "2026-09-20"
               }
@@ -20802,15 +20654,15 @@
             "beskrivelse": "Varsel om endret fundamentering",
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000069",
-                "filnavn": "996bfbf3-0000-4000-8000-000000000069.pdf",
-                "innhold_sha256": "2408a7f394ed219965ea77ab2ea61fa93b09c8e82c5cf6d3a8feb2fd77c11cfd"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-00000000006b",
+                "filnavn": "996bfbf3-0000-4000-8000-00000000006b.pdf",
+                "innhold_sha256": "9d92011ad86f2507257df7e6a8562a87254eca300e2edd8168a5d9f4af8271ae"
               }
             ]
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000074",
+          "event_id": "996bfbf3-0000-4000-8000-000000000076",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 15,
@@ -20823,11 +20675,11 @@
           "data": {
             "krav": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000075",
+                "id": "996bfbf3-0000-4000-8000-000000000077",
                 "spor": "vederlag",
                 "kravposter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000014",
+                    "id": "996bfbf3-0000-4000-8000-000000000016",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "enhetspriser",
                     "justert": true,
@@ -20838,14 +20690,14 @@
             ],
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000070",
-                "filnavn": "996bfbf3-0000-4000-8000-000000000070.pdf",
-                "innhold_sha256": "1cf54c343adf6733af9a475ba47a06a4d0adbc0b44ff65b3c3b43f8c2893f205"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-000000000072",
+                "filnavn": "996bfbf3-0000-4000-8000-000000000072.pdf",
+                "innhold_sha256": "800c2e6e17b622c3dced1d6e8d0801524909dd48939dc6a660535e6a61d84e3d"
               }
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-000000000076",
+                "id": "996bfbf3-0000-4000-8000-000000000078",
                 "hva": "sendt",
                 "dato": "2026-09-28"
               }
@@ -20855,7 +20707,7 @@
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-000000000089",
+          "event_id": "996bfbf3-0000-4000-8000-00000000008b",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 16,
@@ -20868,62 +20720,62 @@
           "data": {
             "svar": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000008a",
+                "id": "996bfbf3-0000-4000-8000-00000000008c",
                 "spor": "vederlag",
-                "gjelder": "996bfbf3-0000-4000-8000-00000000005a",
-                "paaberopelse": "996bfbf3-0000-4000-8000-000000000006",
+                "gjelder": "996bfbf3-0000-4000-8000-00000000005c",
+                "paaberopelse": "996bfbf3-0000-4000-8000-000000000007",
                 "standpunkter": [
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000081",
+                    "id": "996bfbf3-0000-4000-8000-000000000083",
                     "art": "oppgjoersform",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                     "hjemmel": "34.3",
                     "aksepterer": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000082",
+                    "id": "996bfbf3-0000-4000-8000-000000000084",
                     "art": "rettidighet",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                     "hjemmel": "34.3.3",
                     "i_tide": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000083",
+                    "id": "996bfbf3-0000-4000-8000-000000000085",
                     "art": "justering",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                     "hjemmel": "34.3.2",
                     "godtar": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000084",
+                    "id": "996bfbf3-0000-4000-8000-000000000086",
                     "art": "beloep",
-                    "gjelder": "996bfbf3-0000-4000-8000-000000000014"
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000016"
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000085",
+                    "id": "996bfbf3-0000-4000-8000-000000000087",
                     "art": "oppgjoersform",
-                    "gjelder": "996bfbf3-0000-4000-8000-00000000002f",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000031",
                     "hjemmel": "34.3",
                     "aksepterer": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000086",
+                    "id": "996bfbf3-0000-4000-8000-000000000088",
                     "art": "rettidighet",
-                    "gjelder": "996bfbf3-0000-4000-8000-00000000002f",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000031",
                     "hjemmel": "34.3.3",
                     "i_tide": false
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000087",
+                    "id": "996bfbf3-0000-4000-8000-000000000089",
                     "art": "justering",
-                    "gjelder": "996bfbf3-0000-4000-8000-00000000002f",
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000031",
                     "hjemmel": "34.3.2",
                     "godtar": true
                   },
                   {
-                    "id": "996bfbf3-0000-4000-8000-000000000088",
+                    "id": "996bfbf3-0000-4000-8000-00000000008a",
                     "art": "beloep",
-                    "gjelder": "996bfbf3-0000-4000-8000-00000000002f"
+                    "gjelder": "996bfbf3-0000-4000-8000-000000000031"
                   }
                 ],
                 "utregning": {
@@ -20931,7 +20783,7 @@
                   "godkjent_beloep": 0,
                   "poster": [
                     {
-                      "gjelder": "996bfbf3-0000-4000-8000-000000000014",
+                      "gjelder": "996bfbf3-0000-4000-8000-000000000016",
                       "lag": [
                         {
                           "lag": 1
@@ -20942,7 +20794,7 @@
                       ]
                     },
                     {
-                      "gjelder": "996bfbf3-0000-4000-8000-00000000002f",
+                      "gjelder": "996bfbf3-0000-4000-8000-000000000031",
                       "lag": [
                         {
                           "lag": 1
@@ -20962,33 +20814,33 @@
                   "sammenfall": false,
                   "virkninger": [
                     {
-                      "standpunkt": "996bfbf3-0000-4000-8000-000000000086",
+                      "standpunkt": "996bfbf3-0000-4000-8000-000000000088",
                       "lag": 1
                     },
                     {
-                      "standpunkt": "996bfbf3-0000-4000-8000-000000000087",
+                      "standpunkt": "996bfbf3-0000-4000-8000-000000000089",
                       "lag": 2
                     },
                     {
-                      "standpunkt": "996bfbf3-0000-4000-8000-000000000088",
+                      "standpunkt": "996bfbf3-0000-4000-8000-00000000008a",
                       "lag": 2
                     }
                   ],
                   "upaavirket": [
-                    "996bfbf3-0000-4000-8000-000000000081",
                     "996bfbf3-0000-4000-8000-000000000083",
-                    "996bfbf3-0000-4000-8000-000000000084",
-                    "996bfbf3-0000-4000-8000-000000000085"
+                    "996bfbf3-0000-4000-8000-000000000085",
+                    "996bfbf3-0000-4000-8000-000000000086",
+                    "996bfbf3-0000-4000-8000-000000000087"
                   ],
                   "uten_virkning": [
-                    "996bfbf3-0000-4000-8000-000000000082"
+                    "996bfbf3-0000-4000-8000-000000000084"
                   ]
                 }
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000008a",
+                "gjelder": "996bfbf3-0000-4000-8000-00000000008c",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -21007,8 +20859,8 @@
                           "art": "brevhenvisning",
                           "tekst": "byggherrens brev av 12. oktober 2026",
                           "kilde": {
-                            "dokument": "996bfbf3-0000-4000-8000-000000000065",
-                            "element": "996bfbf3-0000-4000-8000-000000000066"
+                            "dokument": "996bfbf3-0000-4000-8000-000000000067",
+                            "element": "996bfbf3-0000-4000-8000-000000000068"
                           }
                         },
                         {
@@ -21022,7 +20874,7 @@
                 "laast": "1 Forholdet\n\nTidligere svar I byggherrens brev av 12. oktober 2026 ga byggherren endringsordre for forholdet."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000008a",
+                "gjelder": "996bfbf3-0000-4000-8000-00000000008c",
                 "punkt": "vederlagsjustering",
                 "overskrift": "2 Vederlagsjustering",
                 "oppbygning": {
@@ -21271,8 +21123,8 @@
                                 "art": "brevhenvisning",
                                 "tekst": "totalentreprenørens e-post av 25. september 2026",
                                 "kilde": {
-                                  "dokument": "996bfbf3-0000-4000-8000-00000000001f",
-                                  "element": "996bfbf3-0000-4000-8000-000000000020"
+                                  "dokument": "996bfbf3-0000-4000-8000-000000000021",
+                                  "element": "996bfbf3-0000-4000-8000-000000000022"
                                 },
                                 "standpunkt": true
                               },
@@ -21290,8 +21142,8 @@
                                 "art": "brevhenvisning",
                                 "tekst": "brev 4 av 5. oktober 2026",
                                 "kilde": {
-                                  "dokument": "996bfbf3-0000-4000-8000-000000000028",
-                                  "element": "996bfbf3-0000-4000-8000-000000000026"
+                                  "dokument": "996bfbf3-0000-4000-8000-00000000002a",
+                                  "element": "996bfbf3-0000-4000-8000-000000000028"
                                 },
                                 "standpunkt": true
                               },
@@ -21335,7 +21187,7 @@
                 "laast": "2 Vederlagsjustering\n\nNr.\tKravpost\tKrevd\tGodkjent\nP1\tKravposten i bevis-saken\tEtter enhetspriser\tEnhetspriser\nP2\tKravposten i bevis-saken\tEtter enhetspriser\tEnhetspriser\n\nP1\tKravposten i bevis-saken\tJusterte enhetspriser\tEtter enhetspriser\n\nOppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.\n\nJustering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.\n\nP2\tKravposten i bevis-saken\tJusterte enhetspriser\tEtter enhetspriser\n\nOppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.\n\nVarsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i totalentreprenørens e-post av 25. september 2026 kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026, og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.\n\nSvaret nedenfor for P2 gjelder bare dersom varselet etter punkt 34.3.3 kom i tide.\n\nJustering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp."
               },
               {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000008a",
+                "gjelder": "996bfbf3-0000-4000-8000-00000000008c",
                 "punkt": "forbehold",
                 "overskrift": "3 Forbehold",
                 "oppbygning": {
@@ -21437,8 +21289,8 @@
                         "art": "brevhenvisning",
                         "tekst": "totalentreprenørens brev av 11. oktober 2026",
                         "kilde": {
-                          "dokument": "996bfbf3-0000-4000-8000-000000000059",
-                          "element": "996bfbf3-0000-4000-8000-00000000005a"
+                          "dokument": "996bfbf3-0000-4000-8000-00000000005b",
+                          "element": "996bfbf3-0000-4000-8000-00000000005c"
                         }
                       }
                     ],
@@ -21451,8 +21303,8 @@
                         "art": "brevhenvisning",
                         "tekst": "totalentreprenørens e-post av 25. september 2026",
                         "kilde": {
-                          "dokument": "996bfbf3-0000-4000-8000-00000000001f",
-                          "element": "996bfbf3-0000-4000-8000-000000000020"
+                          "dokument": "996bfbf3-0000-4000-8000-000000000021",
+                          "element": "996bfbf3-0000-4000-8000-000000000022"
                         }
                       }
                     ]
@@ -21474,7 +21326,7 @@
           }
         },
         {
-          "event_id": "996bfbf3-0000-4000-8000-00000000008e",
+          "event_id": "996bfbf3-0000-4000-8000-000000000090",
           "sak_id": "996bfbf3-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 17,
@@ -21491,7 +21343,7 @@
             ],
             "opplysninger": [
               {
-                "id": "996bfbf3-0000-4000-8000-00000000008f",
+                "id": "996bfbf3-0000-4000-8000-000000000091",
                 "hva": "sendt",
                 "dato": "2026-09-29"
               }
@@ -21499,12 +21351,12 @@
             "korrespondansetype": "moetereferat",
             "dokumentasjon": [
               {
-                "vedlegg_id": "996bfbf3-0000-4000-8000-00000000008b",
-                "filnavn": "996bfbf3-0000-4000-8000-00000000008b.pdf",
-                "innhold_sha256": "6fcfa60ee7461bd7e3dc02cf4ebac7d7293d18b5616e94a6082f3549428d10a4"
+                "vedlegg_id": "996bfbf3-0000-4000-8000-00000000008d",
+                "filnavn": "996bfbf3-0000-4000-8000-00000000008d.pdf",
+                "innhold_sha256": "aba237f75388c1403e9315ee04700cede00199b286735542e1abb0eaf04805e8"
               }
             ],
-            "samme_korrespondanse": "996bfbf3-0000-4000-8000-000000000019"
+            "samme_korrespondanse": "996bfbf3-0000-4000-8000-00000000001b"
           }
         }
       ]
@@ -21725,7 +21577,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000005",
+          "event_id": "a66e4f01-0000-4000-8000-000000000006",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 2,
@@ -21738,16 +21590,26 @@
           "data": {
             "krav": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000006",
+                "id": "a66e4f01-0000-4000-8000-000000000007",
                 "spor": "forhold",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
-                "paalegg_mottatt": "2026-10-01"
+                "paalegg_mottatt": "2026-10-01",
+                "varsler": [
+                  {
+                    "id": "a66e4f01-0000-4000-8000-000000000008",
+                    "hjemmel": "32.2",
+                    "henvisning": {
+                      "hendelse": "a66e4f01-0000-4000-8000-000000000006",
+                      "dato": "2026-10-02"
+                    }
+                  }
+                ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000006",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000007",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -21873,7 +21735,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000000b",
+          "event_id": "a66e4f01-0000-4000-8000-00000000000d",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 3,
@@ -21886,14 +21748,14 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000000c",
+                "id": "a66e4f01-0000-4000-8000-00000000000e",
                 "art": "varsel",
                 "hjemmel": "33.4"
               }
             ],
             "opplysninger": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000000d",
+                "id": "a66e4f01-0000-4000-8000-00000000000f",
                 "hva": "sendt",
                 "dato": "2026-10-14"
               }
@@ -21903,15 +21765,15 @@
             "beskrivelse": "Brevet ble sendt utenfor løsningen.",
             "dokumentasjon": [
               {
-                "vedlegg_id": "a66e4f01-0000-4000-8000-000000000007",
-                "filnavn": "a66e4f01-0000-4000-8000-000000000007.pdf",
-                "innhold_sha256": "fdbed1d880408e0f21b2e29f8e4f22e09c74d7e9514977aa8071ce4f1026a06c"
+                "vedlegg_id": "a66e4f01-0000-4000-8000-000000000009",
+                "filnavn": "a66e4f01-0000-4000-8000-000000000009.pdf",
+                "innhold_sha256": "a0c220d69f97ef67e28dc5dfb2dd5dfe809f5a455a82900c35d4a749c5b12e09"
               }
             ]
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000013",
+          "event_id": "a66e4f01-0000-4000-8000-000000000015",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 4,
@@ -21924,11 +21786,11 @@
           "data": {
             "krav": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000014",
+                "id": "a66e4f01-0000-4000-8000-000000000016",
                 "spor": "vederlag",
                 "kravposter": [
                   {
-                    "id": "a66e4f01-0000-4000-8000-000000000015",
+                    "id": "a66e4f01-0000-4000-8000-000000000017",
                     "betegnelse": "P1",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "tilbud",
@@ -21939,14 +21801,14 @@
             ],
             "dokumentasjon": [
               {
-                "vedlegg_id": "a66e4f01-0000-4000-8000-00000000000e",
-                "filnavn": "a66e4f01-0000-4000-8000-00000000000e.pdf",
-                "innhold_sha256": "c61fc6f04620430fbaf9c13c5f3aa0a2003be1a949f654b1df2182ae8d21cbed"
+                "vedlegg_id": "a66e4f01-0000-4000-8000-000000000010",
+                "filnavn": "a66e4f01-0000-4000-8000-000000000010.pdf",
+                "innhold_sha256": "74e29c783ec38a061fb9476b895c7721dfbe1b169174bb3e819071497ba3f7a5"
               }
             ],
             "opplysninger": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000016",
+                "id": "a66e4f01-0000-4000-8000-000000000018",
                 "hva": "sendt",
                 "dato": "2026-10-20"
               }
@@ -21957,7 +21819,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000019",
+          "event_id": "a66e4f01-0000-4000-8000-00000000001b",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 5,
@@ -21970,15 +21832,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000001a",
+                "id": "a66e4f01-0000-4000-8000-00000000001c",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000000c",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000000e",
                 "dato": "2026-10-16"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-00000000001a",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000001c",
                 "laast": "Varselet om fristforlengelse etter NS 8407 punkt 33.4 ble lagt til i saken 21. oktober 2026 med 14. oktober 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 16. oktober 2026.",
                 "utdypning": "Varselet ble sendt 16.10.2026, ikke 14.10.2026."
               }
@@ -22052,7 +21914,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000001d",
+          "event_id": "a66e4f01-0000-4000-8000-00000000001f",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 6,
@@ -22065,15 +21927,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000001e",
+                "id": "a66e4f01-0000-4000-8000-000000000020",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000000c",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000000e",
                 "dato": "2026-10-10"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-00000000001e",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000020",
                 "laast": "I brev K201-KOE-017-02 av 21. oktober 2026 ble det oppgitt at varselet om fristforlengelse etter NS 8407 punkt 33.4 ble sendt 16. oktober 2026. Datoen er feil. Varselet ble sendt 10. oktober 2026."
               }
             ],
@@ -22146,7 +22008,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000022",
+          "event_id": "a66e4f01-0000-4000-8000-000000000024",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 7,
@@ -22159,20 +22021,20 @@
           "data": {
             "krav": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000023",
+                "id": "a66e4f01-0000-4000-8000-000000000025",
                 "spor": "frist",
                 "frister": [
                   {
                     "navn": "Sluttfristen",
                     "dager": 20,
-                    "id": "a66e4f01-0000-4000-8000-000000000024"
+                    "id": "a66e4f01-0000-4000-8000-000000000026"
                   }
                 ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000023",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000025",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -22187,8 +22049,8 @@
                           "art": "brevhenvisning",
                           "tekst": "Brev 1 av 2. oktober 2026",
                           "kilde": {
-                            "dokument": "a66e4f01-0000-4000-8000-000000000005",
-                            "element": "a66e4f01-0000-4000-8000-000000000006"
+                            "dokument": "a66e4f01-0000-4000-8000-000000000006",
+                            "element": "a66e4f01-0000-4000-8000-000000000007"
                           }
                         }
                       ]
@@ -22208,7 +22070,7 @@
                 "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 2. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)"
               },
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000023",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000025",
                 "punkt": "33.4",
                 "overskrift": "2 Varsel om fristforlengelse",
                 "oppbygning": {
@@ -22234,7 +22096,7 @@
                           "art": "brevhenvisning",
                           "tekst": "brev 3 av 21. oktober 2026",
                           "kilde": {
-                            "dokument": "a66e4f01-0000-4000-8000-00000000001d"
+                            "dokument": "a66e4f01-0000-4000-8000-00000000001f"
                           }
                         },
                         {
@@ -22245,8 +22107,8 @@
                           "art": "brevhenvisning",
                           "tekst": "totalentreprenørens brev av 10. oktober 2026",
                           "kilde": {
-                            "dokument": "a66e4f01-0000-4000-8000-00000000000b",
-                            "element": "a66e4f01-0000-4000-8000-00000000000c"
+                            "dokument": "a66e4f01-0000-4000-8000-00000000000d",
+                            "element": "a66e4f01-0000-4000-8000-00000000000e"
                           }
                         },
                         {
@@ -22260,7 +22122,7 @@
                 "laast": "2 Varsel om fristforlengelse\n\nTotalentreprenøren varslet krav om fristforlengelse ifølge brev 3 av 21. oktober 2026 i totalentreprenørens brev av 10. oktober 2026 (punkt 33.4)."
               },
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000023",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000025",
                 "punkt": "frister",
                 "overskrift": "3 Fristforlengelse",
                 "oppbygning": {
@@ -22290,7 +22152,7 @@
                       ],
                       "rader": [
                         {
-                          "noekkel": "a66e4f01-0000-4000-8000-000000000024",
+                          "noekkel": "a66e4f01-0000-4000-8000-000000000026",
                           "celler": [
                             {
                               "tekst": [
@@ -22411,7 +22273,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000027",
+          "event_id": "a66e4f01-0000-4000-8000-000000000029",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 8,
@@ -22424,15 +22286,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000028",
+                "id": "a66e4f01-0000-4000-8000-00000000002a",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-000000000014",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000016",
                 "dato": "2026-10-17"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000028",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000002a",
                 "laast": "Kravet om justering av vederlaget ble lagt til i saken 21. oktober 2026 med 20. oktober 2026 som datoen det ble sendt. Datoen er feil. Kravet ble sendt 17. oktober 2026."
               }
             ],
@@ -22505,7 +22367,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000002b",
+          "event_id": "a66e4f01-0000-4000-8000-00000000002d",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 9,
@@ -22518,15 +22380,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000002c",
+                "id": "a66e4f01-0000-4000-8000-00000000002e",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000000c",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000000e",
                 "dato": "2026-10-08"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-00000000002c",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000002e",
                 "laast": "I brev K201-KOE-017-03 av 21. oktober 2026 ble det oppgitt at varselet om fristforlengelse etter NS 8407 punkt 33.4 ble sendt 10. oktober 2026. Datoen er feil. Varselet ble sendt 8. oktober 2026."
               }
             ],
@@ -22599,7 +22461,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000037",
+          "event_id": "a66e4f01-0000-4000-8000-000000000039",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 10,
@@ -22612,40 +22474,40 @@
           "data": {
             "svar": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000038",
+                "id": "a66e4f01-0000-4000-8000-00000000003a",
                 "spor": "frist",
-                "gjelder": "a66e4f01-0000-4000-8000-000000000023",
-                "paaberopelse": "a66e4f01-0000-4000-8000-000000000006",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000025",
+                "paaberopelse": "a66e4f01-0000-4000-8000-000000000007",
                 "standpunkter": [
                   {
-                    "id": "a66e4f01-0000-4000-8000-000000000033",
+                    "id": "a66e4f01-0000-4000-8000-000000000035",
                     "art": "rettidighet",
-                    "gjelder": "a66e4f01-0000-4000-8000-00000000000c",
+                    "gjelder": "a66e4f01-0000-4000-8000-00000000000e",
                     "hjemmel": "33.4",
                     "i_tide": false
                   },
                   {
-                    "id": "a66e4f01-0000-4000-8000-000000000034",
+                    "id": "a66e4f01-0000-4000-8000-000000000036",
                     "art": "hindring",
                     "oppfylt": true
                   },
                   {
-                    "id": "a66e4f01-0000-4000-8000-000000000035",
+                    "id": "a66e4f01-0000-4000-8000-000000000037",
                     "art": "spesifisering",
-                    "gjelder": "a66e4f01-0000-4000-8000-000000000023",
+                    "gjelder": "a66e4f01-0000-4000-8000-000000000025",
                     "hjemmel": "33.6.1",
                     "i_tide": true
                   },
                   {
-                    "id": "a66e4f01-0000-4000-8000-000000000036",
+                    "id": "a66e4f01-0000-4000-8000-000000000038",
                     "art": "dager",
-                    "gjelder": "a66e4f01-0000-4000-8000-000000000024"
+                    "gjelder": "a66e4f01-0000-4000-8000-000000000026"
                   }
                 ],
                 "utregning": {
                   "frister": [
                     {
-                      "gjelder": "a66e4f01-0000-4000-8000-000000000024",
+                      "gjelder": "a66e4f01-0000-4000-8000-000000000026",
                       "resultat": "avslaatt",
                       "godkjent_dager": 0,
                       "subsidiaert_resultat": "delvis_godkjent",
@@ -22669,19 +22531,19 @@
                   "sammenfall": false,
                   "virkninger": [
                     {
-                      "standpunkt": "a66e4f01-0000-4000-8000-000000000033",
+                      "standpunkt": "a66e4f01-0000-4000-8000-000000000035",
                       "lag": 1
                     },
                     {
-                      "standpunkt": "a66e4f01-0000-4000-8000-000000000034",
-                      "lag": 2
-                    },
-                    {
-                      "standpunkt": "a66e4f01-0000-4000-8000-000000000035",
-                      "lag": 2
-                    },
-                    {
                       "standpunkt": "a66e4f01-0000-4000-8000-000000000036",
+                      "lag": 2
+                    },
+                    {
+                      "standpunkt": "a66e4f01-0000-4000-8000-000000000037",
+                      "lag": 2
+                    },
+                    {
+                      "standpunkt": "a66e4f01-0000-4000-8000-000000000038",
                       "lag": 2
                     }
                   ]
@@ -22690,7 +22552,7 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000038",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000003a",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -22715,7 +22577,7 @@
                 "laast": "1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
               },
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000038",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000003a",
                 "punkt": "33.4",
                 "overskrift": "2 Varsel om fristforlengelse",
                 "oppbygning": {
@@ -22741,8 +22603,8 @@
                           "art": "brevhenvisning",
                           "tekst": "totalentreprenørens brev av 8. oktober 2026",
                           "kilde": {
-                            "dokument": "a66e4f01-0000-4000-8000-00000000000b",
-                            "element": "a66e4f01-0000-4000-8000-00000000000c"
+                            "dokument": "a66e4f01-0000-4000-8000-00000000000d",
+                            "element": "a66e4f01-0000-4000-8000-00000000000e"
                           },
                           "standpunkt": true
                         },
@@ -22767,7 +22629,7 @@
                 "laast": "2 Varsel om fristforlengelse\n\nVarselet punkt 33.4 Byggherren gjør gjeldende at varselet i totalentreprenørens brev av 8. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt."
               },
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000038",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000003a",
                 "punkt": "hindring",
                 "overskrift": "3 Fristforlengelse",
                 "oppbygning": {
@@ -22827,8 +22689,8 @@
                 "laast": "3 Fristforlengelse\n\nDel 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt 33.4 (del 2) ikke fører frem.\n\nÅrsakssammenheng punkt 33.1 Byggherren legger til grunn at forholdet har hindret fremdriften."
               },
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000038",
-                "punkt": "a66e4f01-0000-4000-8000-000000000024",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000003a",
+                "punkt": "a66e4f01-0000-4000-8000-000000000026",
                 "oppbygning": {
                   "art": "blankett",
                   "ruter": [
@@ -22836,7 +22698,7 @@
                       "art": "post",
                       "gjelder": "frist",
                       "rad": {
-                        "noekkel": "a66e4f01-0000-4000-8000-000000000024",
+                        "noekkel": "a66e4f01-0000-4000-8000-000000000026",
                         "celler": [
                           {
                             "tekst": [
@@ -22878,7 +22740,7 @@
                 "laast": "Sluttfristen\tKrevd 20 dager\n\nGodkjent fristforlengelse hvis varselet etter punkt 33.4 kom i tide 12 dager"
               },
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000038",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000003a",
                 "punkt": "forbehold",
                 "overskrift": "4 Forbehold",
                 "oppbygning": {
@@ -22983,8 +22845,8 @@
                         "art": "brevhenvisning",
                         "tekst": "totalentreprenørens brev av 8. oktober 2026",
                         "kilde": {
-                          "dokument": "a66e4f01-0000-4000-8000-00000000000b",
-                          "element": "a66e4f01-0000-4000-8000-00000000000c"
+                          "dokument": "a66e4f01-0000-4000-8000-00000000000d",
+                          "element": "a66e4f01-0000-4000-8000-00000000000e"
                         }
                       }
                     ],
@@ -22997,8 +22859,8 @@
                         "art": "brevhenvisning",
                         "tekst": "K201-KOE-017-04 av 21. oktober 2026",
                         "kilde": {
-                          "dokument": "a66e4f01-0000-4000-8000-000000000022",
-                          "element": "a66e4f01-0000-4000-8000-000000000023"
+                          "dokument": "a66e4f01-0000-4000-8000-000000000024",
+                          "element": "a66e4f01-0000-4000-8000-000000000025"
                         }
                       }
                     ]
@@ -23020,7 +22882,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000003b",
+          "event_id": "a66e4f01-0000-4000-8000-00000000003d",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 11,
@@ -23033,15 +22895,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000003c",
+                "id": "a66e4f01-0000-4000-8000-00000000003e",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000000c",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000000e",
                 "dato": "2026-10-07"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-00000000003c",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000003e",
                 "laast": "I brev K201-KOE-017-06 av 21. oktober 2026 ble det oppgitt at varselet om fristforlengelse etter NS 8407 punkt 33.4 ble sendt 8. oktober 2026. Datoen er feil. Varselet ble sendt 7. oktober 2026."
               }
             ],
@@ -23114,7 +22976,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000041",
+          "event_id": "a66e4f01-0000-4000-8000-000000000043",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 12,
@@ -23127,9 +22989,9 @@
           "data": {
             "krav": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000042",
+                "id": "a66e4f01-0000-4000-8000-000000000044",
                 "spor": "forhold",
-                "erstatter": "a66e4f01-0000-4000-8000-000000000006",
+                "erstatter": "a66e4f01-0000-4000-8000-000000000007",
                 "hovedkategori": "endring",
                 "underkategori": "irregulaer_endring",
                 "paalegg_mottatt": "2026-10-01"
@@ -23137,14 +22999,14 @@
             ],
             "dokumentasjon": [
               {
-                "vedlegg_id": "a66e4f01-0000-4000-8000-00000000003d",
-                "filnavn": "a66e4f01-0000-4000-8000-00000000003d.pdf",
-                "innhold_sha256": "16344cac422f9f652aedc96cf5a0168b275ae38e2e04db3afbd23ca00454422a"
+                "vedlegg_id": "a66e4f01-0000-4000-8000-00000000003f",
+                "filnavn": "a66e4f01-0000-4000-8000-00000000003f.pdf",
+                "innhold_sha256": "acabcef38b382b91020d29c012f2e9e9cb42730782c4cc5e8dccb80511176195"
               }
             ],
             "opplysninger": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000043",
+                "id": "a66e4f01-0000-4000-8000-000000000045",
                 "hva": "sendt",
                 "dato": "2026-10-22"
               }
@@ -23154,7 +23016,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000046",
+          "event_id": "a66e4f01-0000-4000-8000-000000000048",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 13,
@@ -23167,15 +23029,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000047",
+                "id": "a66e4f01-0000-4000-8000-000000000049",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-000000000042",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000044",
                 "dato": "2026-10-23"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000047",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000049",
                 "laast": "Påberopelsen av irregulær endring ble lagt til i saken 26. oktober 2026 med 22. oktober 2026 som datoen den ble sendt. Datoen er feil. Påberopelsen ble sendt 23. oktober 2026."
               }
             ],
@@ -23248,7 +23110,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000004d",
+          "event_id": "a66e4f01-0000-4000-8000-00000000004f",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 14,
@@ -23261,13 +23123,13 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000004e",
+                "id": "a66e4f01-0000-4000-8000-000000000050",
                 "art": "varsel",
                 "hjemmel": "34.3.3",
                 "arbeid": "Justering av enhetspris for spunting"
               },
               {
-                "id": "a66e4f01-0000-4000-8000-00000000004f",
+                "id": "a66e4f01-0000-4000-8000-000000000051",
                 "art": "varsel",
                 "hjemmel": "34.4",
                 "arbeid": "Regningsarbeid for omlegging av grøfta"
@@ -23275,7 +23137,7 @@
             ],
             "opplysninger": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000050",
+                "id": "a66e4f01-0000-4000-8000-000000000052",
                 "hva": "sendt",
                 "dato": "2026-10-18"
               }
@@ -23284,15 +23146,15 @@
             "beskrivelse": "Brevet ble sendt utenfor løsningen.",
             "dokumentasjon": [
               {
-                "vedlegg_id": "a66e4f01-0000-4000-8000-000000000048",
-                "filnavn": "a66e4f01-0000-4000-8000-000000000048.pdf",
-                "innhold_sha256": "71849de3e0b3d3c588c4ac5e965bcf31fac24aa52036c7db5d4736280fd5aaef"
+                "vedlegg_id": "a66e4f01-0000-4000-8000-00000000004a",
+                "filnavn": "a66e4f01-0000-4000-8000-00000000004a.pdf",
+                "innhold_sha256": "f948a49a5fd3f4e23be70bd401b5d4cb7b51a0d52089e517aad3f9af2ecef2d9"
               }
             ]
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000053",
+          "event_id": "a66e4f01-0000-4000-8000-000000000055",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 15,
@@ -23305,15 +23167,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000054",
+                "id": "a66e4f01-0000-4000-8000-000000000056",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000004e",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000050",
                 "dato": "2026-10-16"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000054",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000056",
                 "laast": "Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd («Justering av enhetspris for spunting») ble lagt til i saken 26. oktober 2026 med 18. oktober 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 16. oktober 2026."
               }
             ],
@@ -23386,7 +23248,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000057",
+          "event_id": "a66e4f01-0000-4000-8000-000000000059",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 16,
@@ -23399,15 +23261,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000058",
+                "id": "a66e4f01-0000-4000-8000-00000000005a",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000004f",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000051",
                 "dato": "2026-10-17"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000058",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000005a",
                 "laast": "Varselet om regningsarbeid etter NS 8407 punkt 34.4 for arbeidet «Regningsarbeid for omlegging av grøfta» ble lagt til i saken 26. oktober 2026 med 18. oktober 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 17. oktober 2026."
               }
             ],
@@ -23480,7 +23342,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000005d",
+          "event_id": "a66e4f01-0000-4000-8000-00000000005f",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 17,
@@ -23493,14 +23355,14 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000005e",
+                "id": "a66e4f01-0000-4000-8000-000000000060",
                 "art": "varsel",
                 "hjemmel": "34.1.3"
               }
             ],
             "opplysninger": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000005f",
+                "id": "a66e4f01-0000-4000-8000-000000000061",
                 "hva": "sendt",
                 "dato": "2026-10-19"
               }
@@ -23509,15 +23371,15 @@
             "beskrivelse": "Brevet ble sendt utenfor løsningen.",
             "dokumentasjon": [
               {
-                "vedlegg_id": "a66e4f01-0000-4000-8000-000000000059",
-                "filnavn": "a66e4f01-0000-4000-8000-000000000059.pdf",
-                "innhold_sha256": "d7d54a7f8020b20d2f4d56008e95aa93865fd52130dc2a7da5c16fa9b0b705d4"
+                "vedlegg_id": "a66e4f01-0000-4000-8000-00000000005b",
+                "filnavn": "a66e4f01-0000-4000-8000-00000000005b.pdf",
+                "innhold_sha256": "808110549c0889e01e295ae30e8996ea94ea02983afc275165cb84780b46933b"
               }
             ]
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000062",
+          "event_id": "a66e4f01-0000-4000-8000-000000000064",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 18,
@@ -23530,15 +23392,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000063",
+                "id": "a66e4f01-0000-4000-8000-000000000065",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000005e",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000060",
                 "dato": "2026-10-15"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000063",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000065",
                 "laast": "Varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd ble lagt til i saken 26. oktober 2026 med 19. oktober 2026 som datoen det ble sendt. Datoen er feil. Varselet ble sendt 15. oktober 2026."
               }
             ],
@@ -23611,7 +23473,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000006a",
+          "event_id": "a66e4f01-0000-4000-8000-00000000006c",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 19,
@@ -23624,30 +23486,30 @@
           "data": {
             "krav": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000006b",
+                "id": "a66e4f01-0000-4000-8000-00000000006d",
                 "spor": "vederlag",
-                "erstatter": "a66e4f01-0000-4000-8000-000000000014",
+                "erstatter": "a66e4f01-0000-4000-8000-000000000016",
                 "kravposter": [
                   {
-                    "id": "a66e4f01-0000-4000-8000-000000000015",
+                    "id": "a66e4f01-0000-4000-8000-000000000017",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "tilbud",
                     "beloep": 100000,
                     "betegnelse": "P1"
                   },
                   {
-                    "id": "a66e4f01-0000-4000-8000-00000000006c",
+                    "id": "a66e4f01-0000-4000-8000-00000000006e",
                     "betegnelse": "P2",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "enhetspriser",
                     "justert": true,
                     "varsel": {
                       "art": "gitt",
-                      "varsel": "a66e4f01-0000-4000-8000-00000000004e"
+                      "varsel": "a66e4f01-0000-4000-8000-000000000050"
                     }
                   },
                   {
-                    "id": "a66e4f01-0000-4000-8000-00000000006d",
+                    "id": "a66e4f01-0000-4000-8000-00000000006f",
                     "betegnelse": "P3",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "regningsarbeid",
@@ -23666,14 +23528,14 @@
             ],
             "dokumentasjon": [
               {
-                "vedlegg_id": "a66e4f01-0000-4000-8000-000000000064",
-                "filnavn": "a66e4f01-0000-4000-8000-000000000064.pdf",
-                "innhold_sha256": "d2e2bdaf01b62862ed0d5221a5fba90a058dd7dd2bd5edcf602df0ec291c266c"
+                "vedlegg_id": "a66e4f01-0000-4000-8000-000000000066",
+                "filnavn": "a66e4f01-0000-4000-8000-000000000066.pdf",
+                "innhold_sha256": "0fff19671b72c07c4b066278dc5ab50cdc340edfb311e56757a28d16e19dd5e1"
               }
             ],
             "opplysninger": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000006e",
+                "id": "a66e4f01-0000-4000-8000-000000000070",
                 "hva": "sendt",
                 "dato": "2026-10-24"
               }
@@ -23683,7 +23545,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000071",
+          "event_id": "a66e4f01-0000-4000-8000-000000000073",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 20,
@@ -23696,15 +23558,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000072",
+                "id": "a66e4f01-0000-4000-8000-000000000074",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000006b",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000006d",
                 "dato": "2026-10-25"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000072",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000074",
                 "laast": "Kravet om justering av vederlaget ble lagt til i saken 26. oktober 2026 med 24. oktober 2026 som datoen det ble sendt. Datoen er feil. Kravet ble sendt 25. oktober 2026."
               }
             ],
@@ -23777,7 +23639,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000079",
+          "event_id": "a66e4f01-0000-4000-8000-00000000007b",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 21,
@@ -23790,43 +23652,19 @@
           "data": {
             "svar": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000007a",
+                "id": "a66e4f01-0000-4000-8000-00000000007c",
                 "spor": "forhold",
-                "gjelder": "a66e4f01-0000-4000-8000-000000000042",
-                "standpunkter": [
-                  {
-                    "id": "a66e4f01-0000-4000-8000-000000000077",
-                    "art": "rettidighet",
-                    "gjelder": "a66e4f01-0000-4000-8000-000000000006",
-                    "hjemmel": "32.2",
-                    "i_tide": true
-                  },
-                  {
-                    "id": "a66e4f01-0000-4000-8000-000000000078",
-                    "art": "forhold",
-                    "resultat": "avslaatt"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: avslått.",
-                  "sammenfall": false,
-                  "varslingsplikt": true,
-                  "virkninger": [
-                    {
-                      "standpunkt": "a66e4f01-0000-4000-8000-000000000078",
-                      "lag": 1
-                    }
-                  ],
-                  "uten_virkning": [
-                    "a66e4f01-0000-4000-8000-000000000077"
-                  ]
+                "gjelder": "a66e4f01-0000-4000-8000-000000000044",
+                "regelversjon": 0,
+                "varslingsplikt": true,
+                "godkjenner": {
+                  "resultat": "avslaatt"
                 }
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-00000000007a",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000007c",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -23938,8 +23776,8 @@
                         "art": "brevhenvisning",
                         "tekst": "totalentreprenørens e-post av 23. oktober 2026",
                         "kilde": {
-                          "dokument": "a66e4f01-0000-4000-8000-000000000041",
-                          "element": "a66e4f01-0000-4000-8000-000000000042"
+                          "dokument": "a66e4f01-0000-4000-8000-000000000043",
+                          "element": "a66e4f01-0000-4000-8000-000000000044"
                         }
                       }
                     ]
@@ -23961,7 +23799,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000007d",
+          "event_id": "a66e4f01-0000-4000-8000-00000000007f",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 22,
@@ -23974,15 +23812,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000007e",
+                "id": "a66e4f01-0000-4000-8000-000000000080",
                 "art": "aksept",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000007a",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000007c",
                 "regelversjon": 0
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-00000000007e",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000080",
                 "laast": "Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-14 av 26. oktober 2026."
               }
             ],
@@ -24060,7 +23898,7 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000081",
+          "event_id": "a66e4f01-0000-4000-8000-000000000083",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 23,
@@ -24073,15 +23911,15 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000082",
+                "id": "a66e4f01-0000-4000-8000-000000000084",
                 "art": "retting",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000000c",
+                "gjelder": "a66e4f01-0000-4000-8000-00000000000e",
                 "dato": "2026-10-09"
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000082",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000084",
                 "laast": "I brev K201-KOE-017-08 av 26. oktober 2026 ble det oppgitt at varselet om fristforlengelse etter NS 8407 punkt 33.4 ble sendt 7. oktober 2026. Datoen er feil. Varselet ble sendt 9. oktober 2026."
               }
             ],
@@ -24380,24 +24218,9 @@
                 "id": "a56e4d6e-0000-4000-8000-00000000000c",
                 "spor": "forhold",
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000006",
-                "standpunkter": [
-                  {
-                    "id": "a56e4d6e-0000-4000-8000-00000000000a",
-                    "art": "forhold",
-                    "resultat": "godkjent"
-                  }
-                ],
-                "beslutningsgrunnlag": {
-                  "regelversjon": 0,
-                  "linje": "Byggherrens standpunkt: godkjent.",
-                  "sammenfall": true,
-                  "varslingsplikt": false,
-                  "virkninger": [
-                    {
-                      "standpunkt": "a56e4d6e-0000-4000-8000-00000000000a",
-                      "lag": 1
-                    }
-                  ]
+                "regelversjon": 0,
+                "godkjenner": {
+                  "resultat": "godkjent"
                 }
               }
             ],

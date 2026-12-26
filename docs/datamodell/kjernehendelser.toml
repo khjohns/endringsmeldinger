@@ -136,7 +136,7 @@ en dato etter skrivetidspunktet i norsk tid (`DATO_ETTER_BREVET`); ingen regel
 vurderer rettidigheten. TEs beskrivelse av forholdet står i brevteksten, som
 utdypningen under kravet. `varsler` er varslene etter punkt 32.2 påberopelsen bygger på,
 med ID-en, brevet varselet står i, og datoen brevet hadde. Er brevet selv varselet, står
-det der. Leseren tar feltet i et brev fra løsningen, og kjernen skriver det ikke ennå (#3524)."""
+det der. Feltet mangler når det første varselet er lagt til, og i et krav lagt til (#3524)."""
 felt = ["id", "spor", "erstatter", "varsler", "hovedkategori", "underkategori", "endringsordre", "paalegg_mottatt", "klar_over_forholdet"]
 grunnlag = "KA-U2, GR-U16, VS-U26, VS-U146, designnotatet 4.2. Navnet på forholdet er sakstittelen (LV-U43), så kravet har ingen egen tittel"
 
@@ -182,11 +182,12 @@ spor = "forhold"
 beskrivelse = """
 Byggherrens svar på en kravversjon av grunnlaget. `gjelder` er kravversjonen,
 `erstatter` svaret en revisjon erstatter. Grunnlaget har ingen utregning.
-Leseren tar også det nye formatet (#3524), som kjernen ikke skriver ennå: `godkjenner`
-med resultatet, `innsigelser` med det byggherren mener om varselet, `varslingsplikt` og
-`regelversjon` i stedet for `standpunkter` og `beslutningsgrunnlag`."""
-felt = ["id", "spor", "gjelder", "erstatter", "standpunkter", "beslutningsgrunnlag"]
-grunnlag = "KA-U1, MM-U9, designnotatet 4.2 og 4.3"
+Et brev fra løsningen har `godkjenner` med resultatet, `innsigelser` med det byggherren mener om
+varselet etter punkt 32.2, `varslingsplikt` når punktet gjaldt, og `regelversjon`. Uten
+`innsigelser` har byggherren ingen innsigelse. Et svar lagt til har `standpunkter` og
+`beslutningsgrunnlag` i stedet (#3524)."""
+felt = ["id", "spor", "gjelder", "erstatter", "regelversjon", "varslingsplikt", "innsigelser", "godkjenner", "standpunkter", "beslutningsgrunnlag"]
+grunnlag = "KA-U1, MM-U9, VS-U146, designnotatet 4.2 og 4.3"
 
 [[svar]]
 spor = "vederlag"

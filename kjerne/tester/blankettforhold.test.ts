@@ -274,6 +274,9 @@ describe('påberopelsen og svaret på forholdet (eksempel 7, BL-23)', () => {
     s.send('TE', PAABEROPELSE);
     const sent = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
     const foerste = s.send('BH', { type: 'brev', svar: [paaForholdet(s, sent)] });
+    const innsigelsen = s
+      .u()
+      .spor.forhold.gjeldendeSvar!.standpunkter.find((p) => p.art === 'rettidighet')!;
     const revisjon = (v: Data) => ({
       type: 'revisjon',
       erstatter: s.u().spor.forhold.gjeldendeSvar!.id,
@@ -290,9 +293,6 @@ describe('påberopelsen og svaret på forholdet (eksempel 7, BL-23)', () => {
     expect(brevet(oppgitt)).toContain(
       'Byggherren gir opp innsigelsen i brev 2 av 3. oktober 2026 og gjør ikke gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.'
     );
-    const innsigelsen = ((foerste.data.svar as Data[])[0].standpunkter as Data[]).find(
-      (p) => p.art === 'rettidighet'
-    )!;
     for (const r of [gjentatt, oppgitt])
       expect(henvisningene(r)).toContainEqual({
         art: 'brevhenvisning',
@@ -497,6 +497,9 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
         type: 'brev',
         svar: [paaForholdet(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false })],
       });
+      const innsigelsen = s
+        .u()
+        .spor.forhold.gjeldendeSvar!.standpunkter.find((p) => p.art === 'rettidighet')!;
       s.send('TE', { ...INNLEGGET, gjelder: foerste.event_id });
       const dagen = s.journal.at(-1)!.tidsstempel.slice(0, 10);
       const tidligere = (foerste.data.svar as Data[])[0].id as string;
@@ -519,12 +522,11 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
         beskrivelse: 'Svar på påberopelsen',
         dokumentasjon: ['7f1c2d3e-0000-4000-8000-000000003169'],
       });
+      // Kravet viser også til innsigelsen når varselet skrives som en egen rad foran det (VS-U34).
+      expect(s.avvisning('TE', FRISTKRAV)).toBeNull();
       const kravet = s.send('TE', VEDERLAGSKRAV);
       const r =
         part === 'TE' ? kravet : s.send('BH', { type: 'brev', svar: [paaVederlaget(s, null)] });
-      const innsigelsen = ((foerste.data.svar as Data[])[0].standpunkter as Data[]).find(
-        (p) => p.art === 'rettidighet'
-      )!;
       expect(erBlankett(r)).toBe(true);
       expect(brevet(r)).toContain(
         'I brev 2 av 3. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I byggherrens e-post av'
