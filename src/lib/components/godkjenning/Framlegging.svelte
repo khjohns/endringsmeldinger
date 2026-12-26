@@ -33,6 +33,7 @@
     kjernesak,
     godkjenning,
     kommando,
+    versjon,
     forrige,
     godkjennernavn = $bindable(null),
     stilling = $bindable(''),
@@ -45,6 +46,8 @@
     godkjenning: Saksgodkjenning;
     /** Med brevet saksbehandleren ser (LV-U2). */
     kommando: Record<string, unknown>;
+    /** Versjonen av saken brevet ble laget mot. */
+    versjon: number | null;
     /** Forrige gang et svar på det samme ble lagt fram. */
     forrige: Sakspakke | null;
     /** Navnet på den som er valgt, til brevet. */
@@ -94,8 +97,8 @@
 
   let hentinger = 0;
   async function hentGrunnlaget() {
-    const { versjon } = kjernesak;
     if (versjon === null) return;
+    if (kjernesak.versjon !== versjon) return onendret();
     const nr = ++hentinger;
     lastefeil = null;
     try {
@@ -132,11 +135,12 @@
 
   async function leggFram() {
     if (sender || !grunnlag) return;
+    if (kjernesak.versjon !== versjon) return onendret();
     forsoekt = true;
     const godkjenner = godkjennere.find((g) => g.id === valgt);
     if (!godkjenner) return fokuser(() => iGruppen(document.getElementById(`${uid}-godkjenner`)));
     const kropp: Omit<Framlegging, 'kommando_id'> = {
-      expected_version: kjernesak.versjon!,
+      expected_version: versjon!,
       kommando,
       godkjenner_id: godkjenner.id,
       kommentar: kommentar.trim() || null,
@@ -198,94 +202,100 @@
   <h2 id={`${uid}-tittel`} class="visually-hidden" tabindex="-1" bind:this={overskrift}>
     {T.leggFramBrevet}
   </h2>
-  {#if retur?.kommentar && forrige}
-    <div class="del">
-      <h3>{T.returnertFra(retur.av)}</h3>
-      <blockquote>{T.sitat(retur.kommentar)}</blockquote>
-    </div>
-  {/if}
-  {#if !grunnlag && lastefeil}
-    <div class="del">
-      <Lastefeil
-        tittel={T.grunnlagetFeilet}
-        forklaring={teamhindring(lastefeil) ??
-          (lastefeil instanceof ApiError ? lastefeil.message : SAKEN.lastefeilBeklager)}
-        onproevIgjen={hentGrunnlaget}
-      />
-    </div>
-  {:else if !grunnlag || !visning}
-    <p class="del dempet" role="status">{T.regnerUt}</p>
-  {:else}
-    <div class="del"><Fullmaktsdel {visning} nivaa={3} /></div>
-    <div class="del felter">
-      {#if godkjennere.length}
-        <div id={`${uid}-godkjenner`}>
-          <Valg
-            navn={`${uid}-godkjenner-valg`}
-            spoersmaal={T.godkjenner}
-            hjelp={T.godkjennerHjelp}
-            stablet
-            bind:verdi={valgt}
-            valg={godkjennere.map((g) => ({
-              verdi: g.id,
-              tekst: navnet(g),
-              ...(retur?.grunn === 'fullmakt' && g.navn === retur.av
-                ? { forklaring: T.svarteUtenFullmakt }
-                : {}),
-            }))}
-            feil={godkjennerfeil}
-          />
-        </div>
-        <Tekstomraade
-          id={`${uid}-kommentar`}
-          etikett={T.kommentarTilGodkjenneren}
-          rader={4}
-          valgfri
-          bind:verdi={kommentar}
-        />
-        <Linjefelt
-          id={`${uid}-stilling`}
-          etikett={T.stilling}
-          hjelp={T.stillingHjelp}
-          bredde="tekst"
-          valgfri
-          bind:verdi={stilling}
-        />
-      {:else}
-        <Melding art="info" ikon>
-          <strong>{T.ingenGodkjennere}</strong>
-          <p>{T.ingenGodkjennereGrunn}</p>
-          <p>{T.ingenGodkjennereMaa}</p>
-        </Melding>
-      {/if}
-    </div>
-    {#if godkjennere.length}
+  <div class="foerst">
+    {#if retur?.kommentar && forrige}
       <div class="del">
-        <h3>{T.naarDuLeggerFram}</h3>
-        <div class="virkninger">
-          {#each T.virkningerAvFramleggingen as v, i (i)}<p>{v}</p>{/each}
-        </div>
-      </div>
-      <div class="del handling">
-        {#if venter && !sender}
-          <Melding art="info" ikon>
-            <strong>{T.etBrevVenter(venter.godkjenner)}</strong>
-            <p>{T.etBrevVenterMaa}</p>
-          </Melding>
-          <Knapp onclick={ontilsaken}>{T.seBrevetSomVenter}</Knapp>
-        {:else}
-          <Knapp variant="primaer" opptatt={sender} onclick={leggFram}
-            >{sender ? T.leggerFram : T.leggFram}</Knapp
-          >
-          {#if feil && !sender}
-            <Melding art="feil"
-              ><strong>{feil.tittel}</strong>
-              <p>{feil.tekst}</p></Melding
-            >
-          {/if}
-        {/if}
+        <h3>{T.returnertFra(retur.av)}</h3>
+        <blockquote>{T.sitat(retur.kommentar)}</blockquote>
       </div>
     {/if}
+    {#if lastefeil}
+      <div class="del">
+        <Lastefeil
+          tittel={T.grunnlagetFeilet}
+          forklaring={teamhindring(lastefeil) ??
+            (lastefeil instanceof ApiError ? lastefeil.message : SAKEN.lastefeilBeklager)}
+          onproevIgjen={hentGrunnlaget}
+        />
+      </div>
+    {:else if !grunnlag || !visning}
+      <p class="del dempet" role="status">{T.regnerUt}</p>
+    {:else}
+      <div class="del"><Fullmaktsdel {visning} nivaa={3} /></div>
+    {/if}
+  </div>
+  {#if grunnlag && !lastefeil}
+    <div class="resten">
+      <div class="del felter">
+        {#if godkjennere.length}
+          <div id={`${uid}-godkjenner`}>
+            <Valg
+              navn={`${uid}-godkjenner-valg`}
+              spoersmaal={T.godkjenner}
+              hjelp={T.godkjennerHjelp}
+              stablet
+              bind:verdi={valgt}
+              valg={godkjennere.map((g) => ({
+                verdi: g.id,
+                tekst: navnet(g),
+                ...(retur?.grunn === 'fullmakt' && g.navn === retur.av
+                  ? { forklaring: T.svarteUtenFullmakt }
+                  : {}),
+              }))}
+              feil={godkjennerfeil}
+            />
+          </div>
+          <Tekstomraade
+            id={`${uid}-kommentar`}
+            etikett={T.kommentarTilGodkjenneren}
+            rader={4}
+            valgfri
+            bind:verdi={kommentar}
+          />
+          <Linjefelt
+            id={`${uid}-stilling`}
+            etikett={T.stilling}
+            hjelp={T.stillingHjelp}
+            bredde="tekst"
+            valgfri
+            bind:verdi={stilling}
+          />
+        {:else}
+          <Melding art="info" ikon>
+            <strong>{T.ingenGodkjennere}</strong>
+            <p>{T.ingenGodkjennereGrunn}</p>
+            <p>{T.ingenGodkjennereMaa}</p>
+          </Melding>
+        {/if}
+      </div>
+      {#if godkjennere.length}
+        <div class="del">
+          <h3>{T.naarDuLeggerFram}</h3>
+          <div class="virkninger">
+            {#each T.virkningerAvFramleggingen as v, i (i)}<p>{v}</p>{/each}
+          </div>
+        </div>
+        <div class="del handling">
+          {#if venter && !sender}
+            <Melding art="info" ikon>
+              <strong>{T.etBrevVenter(venter.godkjenner)}</strong>
+              <p>{T.etBrevVenterMaa}</p>
+            </Melding>
+            <Knapp onclick={ontilsaken}>{T.seBrevetSomVenter}</Knapp>
+          {:else}
+            <Knapp variant="primaer" opptatt={sender} onclick={leggFram}
+              >{sender ? T.leggerFram : T.leggFram}</Knapp
+            >
+            {#if feil && !sender}
+              <Melding art="feil"
+                ><strong>{feil.tittel}</strong>
+                <p>{feil.tekst}</p></Melding
+              >
+            {/if}
+          {/if}
+        </div>
+      {/if}
+    </div>
   {/if}
 </section>
 
@@ -299,6 +309,7 @@
   .del {
     padding: var(--spacing-5);
   }
+  .resten,
   .del + .del {
     border-top: var(--rule);
   }
@@ -332,5 +343,21 @@
     background: var(--surface-inset);
     color: var(--ink-2);
     font-size: 14px;
+  }
+  /* Når kolonnene står under hverandre, står returen og fullmakten over arket (U-33). */
+  @media (max-width: 1180px) {
+    .panel {
+      display: contents;
+    }
+    .foerst,
+    .resten {
+      min-width: 0;
+      background: var(--surface);
+      border: var(--rule);
+      border-radius: var(--r-kort);
+    }
+    .foerst {
+      order: -1;
+    }
   }
 </style>

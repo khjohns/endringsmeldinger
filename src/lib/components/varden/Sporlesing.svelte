@@ -103,6 +103,7 @@
     onspor,
     utkast,
     godkjenning,
+    besvart = [],
     historikk,
     onkorriger,
     onkunnskapsdato,
@@ -127,6 +128,8 @@
     utkast?: Snippet;
     /** Kortene om brev til godkjenning, øverst (U-15 i BF-56). */
     godkjenning?: Snippet;
+    /** Handlingene med et svar som venter på godkjenning. De tilbys ikke så lenge (U-15 i BF-56). */
+    besvart?: readonly string[];
     /** Historikken for godkjenningen, under brevene (U-26 i BF-56). */
     historikk?: Snippet;
     /** Lenken til skjemaet for ny sak, når TE kan sende en ny versjon av påberopelsen (BF-10 U-2). */
@@ -155,7 +158,12 @@
   const part = $derived(kjernesak.part as Part);
   const alleBrev = $derived(brevene(u));
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes(spor)));
-  const iSporet = $derived(handlingerISporet(kjernesak.tilbudte, spor));
+  const iSporet = $derived(
+    handlingerISporet(
+      kjernesak.tilbudte.filter((h) => !besvart.includes(h.noekkel)),
+      spor
+    )
+  );
   const noekler = $derived(iSporet.map((h) => h.noekkel));
   const handlingen = (n: string) => iSporet.find((h) => h.noekkel === n);
   const svaret = $derived(saken.spor[spor].gjeldendeSvar);

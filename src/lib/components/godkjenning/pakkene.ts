@@ -1,9 +1,14 @@
 /** Pakkene siden for saken viser som kort, og historikken for dem (U-15, U-22 og U-26 i BF-56). */
 import type { Fullmakt, Sakspakke } from '#lib/api/godkjenning.ts';
 import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
+import type { Spor } from '#kjerne/typer.ts';
 import { fullmaktsord } from './fullmakten.ts';
 
 type Kommando = Record<string, unknown>;
+type Svaret = { spor: Spor; gjelder: string; bare_varselet?: unknown };
+/** Kjernen har godtatt kommandoen, så svarene har formen. */
+const svarene = (kommando: Kommando) =>
+  ([kommando.svar].flat() as (Svaret | undefined)[]).filter((s) => s !== undefined);
 
 /** Tittelen på brevet uten saken, som står på siden for saken. */
 export const brevnavnet = ({ brevtittel }: Pick<Sakspakke, 'brevtittel'>): string =>
@@ -11,9 +16,18 @@ export const brevnavnet = ({ brevtittel }: Pick<Sakspakke, 'brevtittel'>): strin
 
 /** Det kommandoen svarer på: sporet og kravet, varselet eller påberopelsen svaret gjelder. */
 const besvart = (kommando: Kommando): string[] =>
-  ([kommando.svar].flat() as ({ spor?: unknown; gjelder?: unknown } | undefined)[]).flatMap((s) =>
-    s ? [`${String(s.spor)}:${String(s.gjelder)}`] : []
-  );
+  svarene(kommando).map((s) => `${s.spor}:${s.gjelder}:${!!s.bare_varselet}`);
+
+/** Sporet det første svaret i pakken gjelder. */
+export const sporet = (p: Sakspakke): Spor => svarene(p.kommando)[0]!.spor;
+
+/** Handlingsnøklene for svarene som venter på godkjenning, og for nye svar på det samme. */
+export const svareneSomVenter = (pakker: readonly Sakspakke[]): string[] =>
+  pakker
+    .filter((p) => !p.handling)
+    .flatMap((p) => svarene(p.kommando))
+    .flatMap((s) => (s.bare_varselet ? [s.gjelder] : [s.gjelder, s.spor]))
+    .flatMap((n) => [`svare:${n}`, `revidere:${n}`]);
 
 /** Det siste som skjedde med et svar på det samme som `kommando`, eller `null`. `pakker` har den nyeste først. */
 export function forrigePakke(pakker: readonly Sakspakke[], kommando: Kommando): Sakspakke | null {

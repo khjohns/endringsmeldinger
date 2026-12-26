@@ -70,6 +70,9 @@
             : []),
         ].join(' '),
         pakke.saken_er_endret ? T.sakenErEndret(pakke.saksbehandler) : T.ingentingErSendt,
+        ...(pakke.saken_er_endret && !pakke.kan_trekkes
+          ? [T.endretSakMaa(pakke.saksbehandler)]
+          : []),
         ...(pakke.kan_trekkes && kontraktAktiv
           ? [pakke.saken_er_endret ? T.taTilbakeOgSeOver : T.alleKanTaTilbake]
           : []),
@@ -151,6 +154,7 @@
     white-space: pre-line;
   }
   .knapper {
+    font-size: 16px;
     display: flex;
     flex-wrap: wrap;
     gap: var(--spacing-3);

@@ -179,7 +179,12 @@
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import Godkjenningshistorikk from '#lib/components/godkjenning/Godkjenningshistorikk.svelte';
   import Godkjenningskort from '#lib/components/godkjenning/Godkjenningskort.svelte';
-  import { forrigePakke, kortpakkene } from '#lib/components/godkjenning/pakkene.ts';
+  import {
+    forrigePakke,
+    kortpakkene,
+    sporet,
+    svareneSomVenter,
+  } from '#lib/components/godkjenning/pakkene.ts';
   import type {
     Saksgodkjenning,
     Sakspakke,
@@ -352,12 +357,12 @@
     if (arbeid.art === 'utkast') void fokuserOverskriften();
   }
 
-  function tilKontroll(k: Omit<Kontroll, 'versjon'>) {
+  function tilKontroll(k: Omit<Kontroll, 'versjon'>, spor = valgt) {
     melding = null;
     const x = utkastet(k.utkast);
     if (x && uavklarte(x).length) return void avklarFoerst(x.id, k);
     const tilGodkjenning = !!godkjenning && kjernesak.maaGodkjennes(k.kommando, k.vedlegg);
-    tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, tilGodkjenning, ...k });
+    tilArbeid({ art: 'kontroll', versjon: kjernesak.versjon, tilGodkjenning, ...k }, spor);
   }
 
   /** Til utkastet `id`, eller til siden for sporet når det ikke finnes. */
@@ -516,7 +521,7 @@
       x.valg = oppdatertFristkrav(x.valg, u, eldreKrav(u, 'frist', x.lagtTil?.korrespondanse.dato));
     // Tilpasningen er ikke noe parten har endret i brevet som er sendt.
     for (const s of x.sendes ?? []) if (s.valg === foer) s.valg = valgeneI(x);
-    if (x.framlagt?.valg === foer) x.framlagt.valg = valgeneI(x);
+    for (const f of x.framlagt ?? []) if (f.valg === foer) f.valg = valgeneI(x);
   }
 
   const vedleggene = utkastvedlegg(
@@ -965,8 +970,17 @@
   const pakkene = $derived(kjernesak.part === 'BH' ? (godkjenning?.pakker ?? []) : []);
   const kortene = $derived(kortpakkene(pakkene, (kommando) => harTekst(kjernesak.brev(kommando))));
   /** Den siste pakken utkastet ble lagt fram i. */
-  const pakkenTil = (x: Utkast) => pakkene.find((p) => x.framlagt?.pakker.includes(p.pakke_id));
+  const pakkenTil = (x: Utkast) =>
+    pakkene.find((p) => x.framlagt?.some((f) => f.pakke === p.pakke_id));
+  /** Utkastet er ikke endret etter at pakken ble lagt fram. */
+  const erSomIPakken = (x: Utkast) => {
+    const p = pakkenTil(x);
+    return x.framlagt?.find((f) => f.pakke === p?.pakke_id)?.valg === valgeneI(x);
+  };
   const utkastetTil = (p: Sakspakke) => utkastene.find((x) => pakkenTil(x) === p);
+  /** I en inaktiv kontrakt har kortet ingen knapper, så teksten leses fra utkastkortet. */
+  const visesIKortet = (x: Utkast) =>
+    kortene.includes(pakkenTil(x)!) && (kjernesak.kontraktAktiv || venter(x));
   const venter = (x: Utkast) => pakkenTil(x)?.handling === null;
   // Utkastet står til brevet er sendt, så det kan rettes etter en retur eller når brevet er tatt tilbake.
   $effect(() => {
@@ -975,7 +989,7 @@
     untrack(() => {
       for (const x of [...utkastene]) {
         if (pakkenTil(x)?.handling?.handling !== 'godkjent') continue;
-        if (x.framlagt!.valg === valgeneI(x)) fjern(x);
+        if (erSomIPakken(x)) fjern(x);
         else x.framlagt = undefined;
       }
     });
@@ -985,12 +999,13 @@
     return {
       kjernesak,
       godkjenning: godkjenning!,
+      versjon: k.versjon,
       forrige: forrigePakke(pakkene, k.kommando),
       onleggerfram(pakkeId: string) {
         const x = utkastet(k.utkast);
         if (!x) return;
-        const pakker = (x.framlagt?.pakker ?? []).filter((id) => id !== pakkeId);
-        x.framlagt = { pakker: [...pakker, pakkeId], valg: valgeneI(x) };
+        const andre = (x.framlagt ?? []).filter((f) => f.pakke !== pakkeId);
+        x.framlagt = [...andre, { pakke: pakkeId, valg: valgeneI(x) }];
       },
       onlagtfram: (navn: string) => {
         if (arbeid.art === 'kontroll' && arbeid.kommando === k.kommando)
@@ -1033,21 +1048,24 @@
   /** Det samme brevet legges fram for en annen. Har parten endret utkastet siden, åpnes det. */
   function velgNyGodkjenner(p: Sakspakke) {
     const x = utkastetTil(p);
-    if (x && x.framlagt?.valg !== valgeneI(x)) return aapneFramlagt(x);
+    if (x && !erSomIPakken(x)) return aapneFramlagt(x);
     const { brevet } = brevTilKontrollen(
       kjernesak,
       p.kommando as Parameters<typeof brevTilKontrollen>[1]
     );
     if (!brevet) return;
-    tilKontroll({
-      ...brevet,
-      kommando: p.kommando,
-      virkninger: [],
-      sendTekst: BREVKONTROLL.sendSvaret,
-      tilbakeTil: x ? 'utkastet' : 'saken',
-      svarerPaa: null,
-      utkast: x?.id ?? null,
-    });
+    tilKontroll(
+      {
+        ...brevet,
+        kommando: p.kommando,
+        virkninger: [],
+        sendTekst: BREVKONTROLL.sendSvaret,
+        tilbakeTil: x ? 'utkastet' : 'saken',
+        svarerPaa: null,
+        utkast: x?.id ?? null,
+      },
+      x?.spor ?? sporet(p)
+    );
   }
 
   type Skjema<A extends Skjemaart> = {
@@ -1319,9 +1337,7 @@
   /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
   const utkasterekka = $derived.by(() => {
     const fraKorrespondanse = (x: Utkast) => x.art === 'korrespondanse' || !!x.lagtTil;
-    const kort = utkastene.filter(
-      (x) => x.spor === valgt && staar(x) && !kortene.includes(pakkenTil(x)!)
-    );
+    const kort = utkastene.filter((x) => x.spor === valgt && staar(x) && !visesIKortet(x));
     return [...kort.filter((x) => !fraKorrespondanse(x)), ...kort.filter(fraKorrespondanse)];
   });
   /** Fristutkastet har bare varselet etter punkt 33.4. Kravet TE har skrevet, står i det samme utkastet. */
@@ -1928,7 +1944,13 @@
 {/snippet}
 
 {#snippet godkjenningskortene()}
-  <div class="godkjenningen" tabindex="-1" bind:this={kortflate}>
+  <div
+    class="godkjenningen"
+    role="group"
+    aria-label={GODKJENNINGEN.omBrevet}
+    tabindex="-1"
+    bind:this={kortflate}
+  >
     {#if godkjenning?.feilet}
       <Melding art="info" ikon>
         <p>{GODKJENNINGEN.kunneIkkeHentes}</p>
@@ -2236,6 +2258,7 @@
             skjemaene={skjemanoeklene}
             utkast={harUtkast(valgt) ? utkastkortene : undefined}
             godkjenning={kortene.length || godkjenning?.feilet ? godkjenningskortene : undefined}
+            besvart={svareneSomVenter(pakkene)}
             historikk={pakkene.length ? godkjenningshistorikken : undefined}
             onvelg={(n) => {
               melding = null;

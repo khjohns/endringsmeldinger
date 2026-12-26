@@ -38,6 +38,7 @@
     ComponentProps<typeof Framlegging>,
     | 'kjernesak'
     | 'godkjenning'
+    | 'versjon'
     | 'forrige'
     | 'onleggerfram'
     | 'onlagtfram'

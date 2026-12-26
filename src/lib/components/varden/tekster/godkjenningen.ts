@@ -230,13 +230,13 @@ export const GODKJENNINGEN = haerdet({
   lagtFramFor: (navn: string) => `Brevet er lagt fram for ${navn}`,
   ikkeLagtFram: 'Brevet ble ikke lagt fram',
   ikkeLagtFramEndret:
-    'Datoen eller nummeret er endret siden du åpnet det. Se over brevet og legg det fram på nytt.',
+    'Datoen eller nummeret i brevet er endret siden du åpnet brevet. Se over det og legg det fram på nytt.',
   ikkeLagtFramSaken:
     'Brevet ble ikke lagt fram, fordi saken er endret siden du åpnet brevet. Se over saken og brevet på nytt.',
   framleggingUkjent: 'Vi vet ikke om brevet ble lagt fram',
   framleggingUkjentMaa: 'Forbindelsen ble brutt. Prøv igjen. Brevet legges bare fram én gang.',
   flereTeam:
-    'Du er med i flere av byggherrens team i prosjektet, eller ikke med i noen av dem. En kollega som er med i bare ett av teamene, må legge fram brevet. Utkastet er lagret.',
+    'Du er med i flere av byggherrens team i prosjektet. En kollega som er med i bare ett av dem, må legge fram brevet. Utkastet er lagret.',
   etBrevVenter: (navn: string) => `Et annet brev i saken er til godkjenning hos ${navn}`,
   etBrevVenterMaa:
     'Teamet kan ha ett brev til godkjenning om gangen i hver sak. Vent til det er behandlet, eller ta det tilbake. Utkastet er lagret.',
@@ -274,7 +274,7 @@ export const GODKJENNINGEN = haerdet({
     `Utkastet er ikke i denne nettleseren. ${saksbehandler} kan ha det i sin. Ellers må svaret skrives på nytt.`,
   fortsettUtkastet: 'Fortsett utkastet',
   altSendt: (av: string, d: string) =>
-    `Brevet er alt sendt. ${av} godkjente brevet ${naar(d)}, før det ble tatt tilbake. Skal svaret endres, må et nytt svar legges fram til godkjenning.`,
+    `Brevet er alt sendt. ${av} godkjente brevet ${naar(d)}, før det ble tatt tilbake. Et nytt svar må legges fram til godkjenning hvis svaret skal endres.`,
   altBehandlet: 'Brevet ble ikke tatt tilbake. Det venter ikke lenger på godkjenning.',
   ikkeTattTilbake: 'Brevet ble ikke tatt tilbake.',
   trekkUkjent: 'Vi vet ikke om brevet ble tatt tilbake. Prøv igjen.',

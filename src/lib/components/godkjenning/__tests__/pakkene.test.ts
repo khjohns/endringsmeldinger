@@ -1,7 +1,7 @@
 /** Kortene og historikken på siden for saken (U-15, U-22 og U-26 i BF-56). */
 import { describe, expect, it } from 'vitest';
 import type { Handling, Sakspakke } from '#lib/api/godkjenning.ts';
-import { forrigePakke, historikken, kortpakkene } from '../pakkene.ts';
+import { forrigePakke, historikken, kortpakkene, svareneSomVenter } from '../pakkene.ts';
 
 const FORHOLDET = { svar: { spor: 'forhold', gjelder: 'paaberopelsen' } };
 const VEDERLAGET = { svar: { spor: 'vederlag', gjelder: 'kravet' } };
@@ -50,6 +50,12 @@ describe('kortene', () => {
     expect(idene([pakke(2), retur], () => false)).toEqual(['p2']);
   });
 
+  it('et svar på bare varselet erstatter ikke det returnerte svaret på hele kravet (VS-U96 punkt 38)', () => {
+    const retur = pakke(1, { handling: gjort('returnert'), kommando: VEDERLAGET });
+    const varselet = { svar: { ...VEDERLAGET.svar, bare_varselet: true } };
+    expect(idene([pakke(2, { kommando: varselet }), retur])).toEqual(['p2', 'p1']);
+  });
+
   it('et godkjent brev har ikke noe kort', () => {
     expect(idene([pakke(1, { handling: gjort('godkjent') })])).toEqual([]);
   });
@@ -59,6 +65,13 @@ it('forrige pakke er den nyeste som svarer på det samme', () => {
   const pakker = [pakke(3, { kommando: VEDERLAGET }), pakke(2), pakke(1)];
   expect(forrigePakke(pakker, FORHOLDET)?.pakke_id).toBe('p2');
   expect(forrigePakke(pakker, { svar: { spor: 'forhold', gjelder: 'en annen' } })).toBeNull();
+});
+
+it('svaret som venter, tilbys ikke, men et returnert gjør det', () => {
+  const retur = pakke(1, { handling: gjort('returnert'), kommando: VEDERLAGET });
+  const noekler = svareneSomVenter([pakke(2), retur]);
+  expect(noekler).toContain('svare:forhold');
+  expect(noekler).not.toContain('svare:vederlag');
 });
 
 describe('historikken', () => {

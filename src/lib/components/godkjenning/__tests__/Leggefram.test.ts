@@ -113,6 +113,28 @@ const overskrift = (name: string | RegExp) => screen.findByRole('heading', { nam
 
 const tekstfeltet = () => screen.getByRole('textbox', { name: /Byggherrens svar|Begrunnelse/ });
 
+/** Et innlegg fra totalentreprenøren, så saken får en ny versjon. */
+async function sendInnlegg({ demosak, kjernesak }: Saken) {
+  demosak.part = 'TE';
+  const te = lagKjernesak({
+    sakId: demosak.sakId,
+    prosjektId: 'p-1',
+    part: 'TE',
+    hent: demosak.hent,
+    send: demosak.send,
+  });
+  await te.last();
+  const gjelder = kjernesak.utledning!.spor.forhold.gjeldendeKrav!.dokument;
+  const innlegg = {
+    type: 'innlegg',
+    gjelder,
+    tittel: 'Innlegg',
+    utdypning: 'Mer om forholdet.',
+  };
+  expect(await te.send(innlegg)).toBe(true);
+  demosak.part = 'BH';
+}
+
 async function tilBrevet() {
   await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
 }
@@ -245,25 +267,7 @@ describe('framleggingen', () => {
     const { demosak, kjernesak } = await vis();
     await skrivAvslaget();
     api.leggFramBrevet.mockImplementationOnce(async () => {
-      // Et innlegg fra totalentreprenøren endrer versjonen av saken.
-      demosak.part = 'TE';
-      const te = lagKjernesak({
-        sakId: demosak.sakId,
-        prosjektId: 'p-1',
-        part: 'TE',
-        hent: demosak.hent,
-        send: demosak.send,
-      });
-      await te.last();
-      const gjelder = kjernesak.utledning!.spor.forhold.gjeldendeKrav!.dokument;
-      const innlegg = {
-        type: 'innlegg',
-        gjelder,
-        tittel: 'Innlegg',
-        utdypning: 'Mer om forholdet.',
-      };
-      expect(await te.send(innlegg)).toBe(true);
-      demosak.part = 'BH';
+      await sendInnlegg({ demosak, kjernesak });
       throw avvist(409, 'VERSJONSKONFLIKT');
     });
     await leggFram();
@@ -404,6 +408,50 @@ describe('kortet på saken', () => {
     expect(await overskrift('Svar på påberopelse kan ikke sendes slik det er')).toBeVisible();
     expect(screen.getByText(/^Saken er endret etter at Kari Lund la fram brevet/)).toBeVisible();
     expect(knapp('Ta brevet tilbake')).toBeEnabled();
+  });
+
+  it('en rettet tekst står når framleggingen av den ble avvist og den første pakken blir godkjent', async () => {
+    const vist = await lagtFram();
+    behandle('returnert', { grunn: 'fullmakt' });
+    const andre = await paaNytt(vist);
+    await fireEvent.click(knapp(/^Svar på påberopelsen/));
+    await fireEvent.input(await waitFor(tekstfeltet), { target: { value: 'Rettet tekst.' } });
+    await tilBrevet();
+    api.leggFramBrevet.mockRejectedValueOnce(avvist(403, 'MANGLER_TEAM'));
+    await leggFram('Nina Solli');
+    await screen.findByRole('alert');
+    await paaNytt(andre);
+    // Det rettede utkastet åpnes, ikke brevet som ble returnert.
+    await fireEvent.click(await screen.findByRole('button', { name: 'Velg en annen godkjenner' }));
+    expect(await waitFor(tekstfeltet)).toHaveValue('Rettet tekst.');
+  });
+
+  it('er saken lastet på nytt siden brevet ble laget, legges det ikke fram', async () => {
+    const { kjernesak, demosak } = await vis();
+    await skrivAvslaget();
+    await screen.findByRole('radio', { name: 'Ola Berg' });
+    await sendInnlegg({ kjernesak, demosak });
+    await kjernesak.last();
+    expect(
+      await screen.findByText(/^Brevet ble ikke lagt fram, fordi saken er endret/)
+    ).toBeVisible();
+    expect(api.leggFramBrevet).not.toHaveBeenCalled();
+  });
+
+  it('en ny henting av fullmakten som feiler, viser feilen i stedet for den gamle fullmakten', async () => {
+    await vis();
+    await skrivAvslaget();
+    api.leggFramBrevet.mockRejectedValue(avvist(422, 'GODKJENNER_IKKE_I_TEAM'));
+    api.hentFramleggingsgrunnlaget.mockRejectedValueOnce(avvist(503, 'X', 'Catenda svarer ikke.'));
+    api.hentFramleggingsgrunnlaget.mockRejectedValue(avvist(503, 'X', 'Catenda svarer ikke.'));
+    await leggFram();
+    expect(await screen.findByText('Catenda svarer ikke.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: LEGG_FRAM })).toBeNull();
+  });
+
+  it('svaret tilbys ikke mens brevet venter', async () => {
+    await lagtFram();
+    expect(screen.queryByRole('button', { name: /^Svar på påberopelsen/ })).toBeNull();
   });
 
   it('godkjenneren har veien tilbake til brevet (U-10)', async () => {

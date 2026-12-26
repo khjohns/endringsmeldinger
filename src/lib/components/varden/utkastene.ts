@@ -64,10 +64,10 @@ export interface UtkastAv<A extends Art> {
   /** Sendingene der utfallet ikke er kjent. */
   sendes?: Sending[];
   /**
-   * Pakkene brevet er lagt fram til godkjenning i, og valgene i den siste. En pakke som ikke ble
+   * Pakkene brevet er lagt fram til godkjenning i, med valgene i hver av dem. En pakke som ikke ble
    * lagret, finnes ikke på serveren.
    */
-  framlagt?: { pakker: string[]; valg: string };
+  framlagt?: { pakke: string; valg: string }[];
 }
 export type Utkast = { [A in Art]: UtkastAv<A> }[Art];
 
