@@ -196,6 +196,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     s.send('TE', PAABEROPELSE);
     expect(s.avvist('TE', foresporsel)).toBe('FEIL_PART');
     s.send('TE', FRISTKRAV);
+    // VS-U163 punkt 4 fjerner sperren. Den hører til steg 4 (fristen) i #3552.
     expect(s.avvist('BH', foresporsel)).toBe('FRISTKRAV_SENDT');
   });
 
@@ -211,6 +212,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     });
     expect(s.avvist('BH', foresporsel)).toBeNull();
     s.send('TE', FRISTKRAV);
+    // VS-U163 punkt 4 fjerner sperren. Den hører til steg 4 (fristen) i #3552.
     expect(s.avvist('BH', foresporsel), 'kontrollsak').toBe('FRISTKRAV_SENDT');
   });
 
@@ -218,6 +220,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', FRISTKRAV);
+    // VS-U163 punkt 4 fjerner sperren. Den hører til steg 4 (fristen) i #3552.
     expect(s.avvist('BH', foresporsel)).toBe('FRISTKRAV_SENDT');
   });
 
@@ -940,6 +943,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const medKrav = sak();
     medKrav.send('TE', PAABEROPELSE);
     medKrav.send('TE', FRISTKRAV);
+    // VS-U163 punkt 4 fjerner sperren. Den hører til steg 4 (fristen) i #3552.
     expect(medKrav.avvisning('BH', foresporsel)).toEqual({
       regel: 'FRISTKRAV_SENDT',
       melding:
