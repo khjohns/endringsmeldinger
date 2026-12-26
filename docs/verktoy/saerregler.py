@@ -56,7 +56,7 @@ STATUS = ("gjenstår", "bygget", "faller")
 DEKNING = ("mangler", "delvis", "modellen", "prøven", "begge", "utenfor kjernen")
 PAAKREVD = ("id", "regel", "utfall")
 FELT = {
-    *PAAKREVD, "sted", "belegg", "tester", "bygget", "endring", "grunn", "foerst", "dekning", "i_det_nye",
+    *PAAKREVD, "sted", "belegg", "tester", "bygget", "proeves", "endring", "grunn", "foerst", "dekning", "i_det_nye",
     "tema", "dekker",
 }  # fmt: skip
 
@@ -140,6 +140,25 @@ def _er_testfil(henvisning: str) -> bool:
     return henvisning.endswith(".test.ts") and bool(_innhold(ROT / henvisning))
 
 
+def byggetestene(regel: dict) -> list[str]:
+    """Testene i `bygget`, også når de står etter navnet på prøven i `proeves`."""
+    bygget = regel.get("bygget", [])
+    return [t for tester in bygget.values() for t in tester] if isinstance(bygget, dict) else bygget
+
+
+def _feil_i_proeves(regel: dict) -> str | None:
+    proeves, bygget = regel.get("proeves"), regel.get("bygget")
+    if proeves is None:
+        return "har `bygget` med navn på prøvene, men mangler `proeves`" if isinstance(bygget, dict) else None
+    if not proeves or len(set(proeves)) != len(proeves):
+        return "`proeves` skal ha minst én prøve, og hver prøve én gang"
+    if bygget is not None and not isinstance(bygget, dict):
+        return "har `proeves`, så testene i `bygget` skal stå etter navnet på prøven"
+    if ukjent := sorted(set(bygget or {}) - set(proeves)):
+        return f"`bygget` har {', '.join(ukjent)}, som ikke står i `proeves`"
+    return None
+
+
 def har_proeve(regel: dict) -> bool:
     return bool(regel.get("tester") or regel.get("bygget")) or _har_feilinnfoering(regel)
 
@@ -153,8 +172,12 @@ def status(regel: dict) -> str:
     regel der som ikke skal endres, er bygget når den har en feilinnføring eller en test."""
     if regel["utfall"] == "faller":
         return "faller"
+    if proeves := regel.get("proeves"):
+        bygget = regel.get("bygget", {})
+        if not all(bygget.get(p) for p in proeves):
+            return "gjenstår"
     if regel.get("bygget"):
-        return "bygget" if all(testen_finnes(t) for t in regel["bygget"]) else "gjenstår"
+        return "bygget" if all(testen_finnes(t) for t in byggetestene(regel)) else "gjenstår"
     staar = (
         regel["del"] in UTENFOR_KJERNEN
         and regel["utfall"] == "med videre"
@@ -195,12 +218,14 @@ def valider(regler: list[dict], ikke: list[dict], gjeldende: set[str]) -> list[s
             feil.append(f"{navn}: mangler grunn")
         if r["utfall"] != "med videre" and r.get("bygget"):
             feil.append(f"{navn}: har `bygget`, men utfallet er {r['utfall']}")
+        if feilen := _feil_i_proeves(r):
+            feil.append(f"{navn}: {feilen}")
         # Testene i dagens kjerne forsvinner med den, så der er `tester` fri tekst.
         i_serveren = r.get("tester", []) if r["del"] in UTENFOR_KJERNEN else []
         feil += [
             f"{navn}: viser til en test som ikke finnes: {t}. Skriv hele navnet, som "
             "«<fil>.test.ts: <navnet på testen>», eller fjern den når testen er borte"
-            for t in [*r.get("bygget", []), *(t for t in i_serveren if not _er_testfil(t))]
+            for t in [*byggetestene(r), *(t for t in i_serveren if not _er_testfil(t))]
             if not testen_finnes(t)
         ]
     antall = collections.Counter(r.get("id") for r in regler)
@@ -248,7 +273,7 @@ def _statusrad(navn: str, rader: list[dict]) -> list:
 def _hvorfor(r: dict) -> str:
     if r["utfall"] != "med videre":
         return r["grunn"]
-    return "<br>".join(r.get("bygget", []))
+    return "<br>".join(byggetestene(r))
 
 
 def oversikt(regler: list[dict]) -> str:

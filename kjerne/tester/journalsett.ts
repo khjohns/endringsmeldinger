@@ -81,23 +81,34 @@ async function fraKjoeringen(forloep: string, k: Kjoering): Promise<FastForloep 
   return { forloep, saker };
 }
 
-/** Bevis-sakene og brukerforløpene slik kjernen skriver dem nå. */
-export async function dagensForloep(): Promise<FastForloep[]> {
-  const ut: (FastForloep | null)[] = [];
+/** Kjøringen av hver bevis-sak og hvert brukerforløp, etter ID-en. Kjøringen gir `null` når forløpet ikke hører til i settet. */
+export function kjoeringene(): Map<string, () => Promise<FastForloep | null>> {
+  const ut = new Map<string, () => Promise<FastForloep | null>>();
   for (const f of MAALMODELL.forlop) {
     // En framtidig regelendring og en rad satt inn utenom kommandoene finnes bare i testene.
     if (f.steg.some((h) => h.handling === 'regelendring' || h.handling === 'rad')) continue;
-    const nyId = fasteIder(f.id);
-    const saker: Bane[] = (f.saker ?? []).map(({ kode, tittel }) => {
-      const sakskode = sakskodeFra(kode);
-      return minnebane({ nyId, sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
+    ut.set(f.id, async () => {
+      const nyId = fasteIder(f.id);
+      const saker: Bane[] = (f.saker ?? []).map(({ kode, tittel }) => {
+        const sakskode = sakskodeFra(kode);
+        return minnebane({ nyId, sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
+      });
+      return fraKjoeringen(f.id, await kjoer(f, minnebane({ nyId }), { valg: { nyId }, saker }));
     });
-    ut.push(
-      await fraKjoeringen(f.id, await kjoer(f, minnebane({ nyId }), { valg: { nyId }, saker }))
-    );
   }
-  for (const b of kjoerbare()) ut.push(await fraKjoeringen(b.id, (await kjoerBrukerforloep(b)).k));
-  return ut.filter((f) => f !== null);
+  for (const b of kjoerbare())
+    ut.set(b.id, async () => fraKjoeringen(b.id, (await kjoerBrukerforloep(b)).k));
+  return ut;
+}
+
+/** Bevis-sakene og brukerforløpene slik kjernen skriver dem nå. */
+export async function dagensForloep(): Promise<FastForloep[]> {
+  const ut: FastForloep[] = [];
+  for (const kjoeringen of kjoeringene().values()) {
+    const f = await kjoeringen();
+    if (f) ut.push(f);
+  }
+  return ut;
 }
 
 const KODE = /^(?:[a-z][a-z0-9]*(?:_[a-z0-9]+)*|\d\d\.\d+(?:\.\d+)?)$/;
