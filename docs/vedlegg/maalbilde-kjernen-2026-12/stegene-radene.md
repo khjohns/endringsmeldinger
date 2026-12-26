@@ -31,7 +31,7 @@ Hver av dem har en ansvarlig og et tidspunkt. Orkestratoren oppretter issuene n�
 | Radene | Antall | Ansvarlig | Når |
 | --- | --- | --- | --- |
 | **Serveren og basen, uten endring,** med en test som er navngitt | 222 | Økta som endrer koden regelen står i. CI viser at testen er grønn | I hver PR, og samlet i steg 9 |
-| Det samme, men bare testfila er ført: D1 48–49, 82, 92, 99–101, 105 · D2 1, 3, 5–7, 9, 12–13, 15–21, 25–27, 33, 42–43, 45, 54, 63, 66, 68, 70, 77–78, 80, 84, 86, 89–91, 96, 99–100 · SL 2, 5, 22, 42, 46, 53 · SR 7, 19, 25, 31, 38, 40, 42, 45, 47–48, 61, 84, 89, 120, 122, 138–139, 152, 156 | 71 | Økta for «Prøver av skriveveien i basen», i [forarbeidet](byggestegene.md#kan-starte-før-målbildet-er-godkjent). Den fører navnet på testen, eller skriver den som mangler | Før steg 1b |
+| Det samme, men bare testfila er ført: D1 48–49, 82, 92, 99–101, 105 · D2 1, 3, 5–7, 9, 12–13, 15–21, 25–27, 33, 42–43, 45, 54, 63, 66, 68, 70, 77–78, 80, 84, 86, 89–91, 96, 99–100 · SL 2, 5, 22, 42, 46, 53 · SR 7, 19, 25, 31, 38, 40, 42, 45, 47–48, 61, 84, 89, 120, 122, 138–139, 152, 156 | 71 | Økta for «Prøver av skriveveien i basen», i [forarbeidet](byggestegene.md#kan-starte-nå). Den fører navnet på testen, eller skriver den som mangler | Før steg 1b |
 | Det samme, uten test: D1 40, 46, 94, 110 · SR 10, 26–27, 30, 36, 91, 107, 121, 127–128, 131–134, 144, 148–151, 174–178, 180–182, 185–186, 188–189, 198, 201 | 37 | Økta for «Tester for radene uten test», i forarbeidet | Før steg 2 |
 | **Godkjenningen, del A:** D1 55, 65–73, 75–80 · D2 24, 35–37 · SR 66–79, 183–184, 199 | 37 | #818, etter [delene](byggestegene.md#godkjenningen-818) | Før forløpet i steg 1a |
 | Del B: D1 35 · SR 33, 191 | 3 | #818 | Før steg 1b er ferdig |
