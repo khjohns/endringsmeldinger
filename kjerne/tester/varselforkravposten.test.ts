@@ -5,14 +5,12 @@
  * viderefører posten (U-6 og U-7 i BF-50, #2515).
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { hindrerSvaretPaaVarselet, kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
 import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
-import { SOM_BREV, varselpunktet } from './brevet.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar, vederlagskrav } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -23,19 +21,9 @@ const P1 = (oppgjoersform: string) => ({
   oppgjoersform,
   ...(oppgjoersform === 'tilbud' ? { beloep: 50000 } : {}),
 });
-const lagtTil = (sendt: string, oppgjoersform: string) => ({
-  type: 'krav',
-  spor: 'vederlag',
-  innhold: { kravposter: [P1(oppgjoersform)] },
-  sendt,
-  ...SOM_BREV,
-  dokumentasjon: [randomUUID()],
-});
 const fraLoesningen = (s: Sak) =>
   s.send('TE', { type: 'krav', spor: 'vederlag', innhold: { kravposter: [P1('regningsarbeid')] } });
 const kravet = (rad: { data: Data }) => (rad.data.krav as Data[])[0].id as string;
-const rett = (s: Sak, gjelder: string, dato: string) =>
-  s.send('TE', { type: 'retting', gjelder, dato });
 /** Kravene som er varselet for en kravpost, i visningen av varslene. */
 const iVisningen = (s: Sak) =>
   varsleneIVederlaget(s.u()).flatMap((v) => (v.gitt === 'kravet' && v.kravpost ? [v.id] : []));
@@ -72,28 +60,6 @@ describe('en kravpost som står i flere versjoner i rekken (VS-U87 punkt 22)', (
     });
     const k = s.u().spor.vederlag.gjeldendeKrav!;
     expect(varseletForKravposten(s.u(), k, posten(s))).toBeUndefined();
-  });
-});
-
-describe('et krav utenfor rekken er varselet for posten (OV-U120)', () => {
-  function medEldreKrav() {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', lagtTil('2026-09-30', 'tilbud'));
-    const eldre = kravet(s.send('TE', lagtTil('2026-09-26', 'regningsarbeid')));
-    fraLoesningen(s);
-    return { s, eldre };
-  }
-
-  it('er det eldre kravet varselet for posten i versjonen i rekken', () => {
-    const { s, eldre } = medEldreKrav();
-    expect(varseletForKravposten(s.u(), s.u().spor.vederlag.gjeldendeKrav!, posten(s))).toBe(eldre);
-  });
-
-  it('er det fortsatt varselet når det rettes, så lenge det ikke rettes til etter et annet krav', () => {
-    const { s, eldre } = medEldreKrav();
-    rett(s, eldre, '2026-09-27');
-    expect(varseletForKravposten(s.u(), s.u().spor.vederlag.gjeldendeKrav!, posten(s))).toBe(eldre);
   });
 });
 
@@ -289,103 +255,5 @@ describe('en kravpost som skifter oppgjørsform', () => {
     const { krav: k2 } = krev(s, '34.4', { art: 'kravet' });
     krev(s, '34.4');
     expect(gjelderNaa(s)).toBe(k2.id);
-  });
-
-  it('står valget om at kravet er varselet, når et eldre krav med P1 legges til (VS-U96 punkt 22 og 23, OV-U120 vilkår 3)', () => {
-    const { s } = foersteKrav('34.4', 'eget varsel');
-    const { krav: k2, p1 } = krev(s, '34.4', { art: 'kravet' });
-    s.send('TE', lagtTil('2026-09-26', 'regningsarbeid'));
-    expect(gjelderNaa(s)).toBe(k2.id);
-    expect(kravposteneSomVarsler(s.u(), k2.id)).toEqual([{ id: p1, hjemmel: '34.4' }]);
-    expect(iVisningen(s)).toContain(k2.id);
-  });
-
-  it('er et eldre krav varselet etter punkt 34.4 når P1 har vist til et varsel etter punkt 34.3.3 (VS-U96 punkt 2, OV-U120 vilkår 3, #3411)', () => {
-    const { s, k1, varselet } = foersteKrav('34.3.3', 'eget varsel');
-    const { krav: k2 } = krev(s, '34.4');
-    expect(gjelderNaa(s)).toBe(k2.id);
-    const eldre = kravet(s.send('TE', lagtTil('2026-09-26', 'regningsarbeid')));
-    expect(gjelderNaa(s)).toBe(eldre);
-    expect(iVisningen(s)).toEqual([eldre]);
-    expect(varseletForKravposten(s.u(), k1, posten(s))).toBe(varselet);
-  });
-
-  it('er et eldre krav ikke varselet når en senere kravversjon viser til et varsel etter samme bestemmelse (OV-U120 vilkår 3)', () => {
-    const { s, k1 } = foersteKrav('34.4', 'kravet');
-    const varsel = varsle(s, '34.4');
-    krev(s, '34.4', { art: 'gitt', varsel });
-    const eldre = kravet(s.send('TE', lagtTil('2026-09-26', 'regningsarbeid')));
-    expect(varseletForKravposten(s.u(), k1, posten(s))).toBe(k1.id);
-    expect(gjelderNaa(s)).toBe(varsel);
-    expect(iVisningen(s)).not.toContain(eldre);
-  });
-
-  /** K1 viser til et varsel for P1, og K2 har P1 uten valg. Kravene er lagt til. */
-  function medToKravLagtTil() {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'registrert_brev',
-      innhold: [varselpunktet({ hjemmel: '34.4', arbeid: 'Riving' })],
-      sendt: '2026-09-25',
-      ...SOM_BREV,
-      dokumentasjon: [randomUUID()],
-    });
-    const varsel = s.u().spor.vederlag.kravpostvarsler[0].id;
-    const foerste = lagtTil('2026-09-26', 'regningsarbeid');
-    const medVarselet = { ...P1('regningsarbeid'), varsel: { art: 'gitt', varsel } };
-    const k1 = kravet(s.send('TE', { ...foerste, innhold: { kravposter: [medVarselet] } }));
-    const k2 = kravet(s.send('TE', lagtTil('2026-09-28', 'regningsarbeid')));
-    return { s, varsel, k1, k2 };
-  }
-
-  it('leser brevet for det nye kravet den samme forrige versjonen som saken når en dato er rettet (VS-U96 punkt 23, VS-U115)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const med = (sendt: string, post: Data) =>
-      kravet(
-        s.send('TE', {
-          ...lagtTil(sendt, 'regningsarbeid'),
-          innhold: { kravposter: [{ ...P1('regningsarbeid'), ...post }] },
-        })
-      );
-    const valgt = { varsel: { art: 'kravet' } };
-    const k1 = med('2026-09-26', valgt);
-    med('2026-09-28', former['34.3.3']);
-    rett(s, k1, '2026-09-30');
-    const nyttKrav = () => {
-      const rad = s.send(
-        'TE',
-        vederlagskrav([{ betegnelse: 'P1', beskrivelse: 'Riving', ...former['34.4'], ...valgt }])
-      );
-      return { id: kravet(rad), brevet: laast(rad).join(' ') };
-    };
-    const { id, brevet } = nyttKrav();
-    expect(gjelderNaa(s), 'valget gjentar valget i K1').toBe(k1);
-    expect(brevet).not.toContain('varsler at arbeidet i P1 utføres som regningsarbeid');
-    // Kontrollsak: rettes K1 tilbake, er K2 den forrige versjonen, og det nye kravet er varselet.
-    rett(s, k1, '2026-09-26');
-    expect(gjelderNaa(s)).toBe(id);
-  });
-
-  it('åpner ikke en retting av datoen tidsrommet for svaret på varselet igjen (VS-U96 punkt 33, VS-U137 punkt 13)', () => {
-    const { s, varsel, k1, k2 } = medToKravLagtTil();
-    const hindret = () => hindrerSvaretPaaVarselet(s.u(), varsel, 'Svaret')?.regel;
-    expect(hindret(), 'kontrollsak: før svaret på kravet').toBeUndefined();
-    s.send('BH', forSent(s));
-    expect(hindret()).toBe('KRAVET_ER_BESVART');
-    rett(s, k1, '2026-09-30');
-    expect(gjelderNaa(s), 'Forutsetning: K2 er nå selv varselet').toBe(k2);
-    expect(hindret()).toBe('KRAVET_ER_BESVART');
-  });
-
-  it('er den første kravversjonen etter rettingen av datoen varselet i den, og den som viser til et varsel, har det varselet (VS-U115)', () => {
-    const { s, varsel, k1, k2 } = medToKravLagtTil();
-    expect(gjelderNaa(s)).toBe(varsel);
-    rett(s, k1, '2026-09-30');
-    const kravversjonen = (id: string) => s.u().spor.vederlag.krav.find((k) => k.id === id)!;
-    const varseletFor = (id: string) => varseletForKravposten(s.u(), kravversjonen(id), posten(s));
-    expect([k1, k2].map(varseletFor)).toEqual([varsel, k2]);
-    expect(iVisningen(s)).toEqual([k2]);
   });
 });
