@@ -54,6 +54,8 @@ Kravet er 100. «En annen innsigelse» er alle utenom V8. «Godtatt før» er at
 | SU-36a | Avslår, og en forseringssak viser til avslaget på fristkravet | Ja eller nei | Totalentreprenøren godtar avslaget på forholdet | Som SU-36. Forseringssaken viser at avslaget er godtatt, med datoen | 12, svar 55 B, **KA-U96** |
 | SU-37 | Det siste svaret avslo en tidligere versjon av påberopelsen | Ja eller nei | Totalentreprenøren godtar det siste avslaget | Som SU-36 | 12 |
 | SU-38 | Frafaller pålegget | Nei | – | Avklart med en gang. Beløpene står til byggherren svarer på nytt | 12 og 19 |
+| SU-38a | Frafaller pålegget hvis innsigelsen ikke fører fram | Ja | – | Ikke avklart | 12, svar 82 B, **VS-U167** |
+| SU-38b | Som SU-38a | Ja | Totalentreprenøren godtar svaret | Som SU-34 | 12, 20 og V1, svar 82 B, **VS-U167** |
 | SU-39 | Vil godkjenne, frafalle pålegget eller avslå på nytt, etter at totalentreprenøren godtok avslaget eller trakk påberopelsen | Ja eller nei | – | Svaret tas ikke imot. Saken er avsluttet. Byggherren kan sende en endringsordre uten å ta med saken, også om svikt | 20, svar 59 B, **OV-U146 punkt 3** |
 | SU-39a | – | – | – | Utgått. Et nytt avslag står i SU-39 | Svar 59 B |
 | SU-40 | Godkjenner | Nei | Totalentreprenøren trekker påberopelsen | Kravene faller bort, og saken er avsluttet | 19 og 20 |
@@ -121,7 +123,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 
 **En annen oppgjørsform (OV-U115 punkt 23):** Mener byggherren at en kravpost med justerte enhetspriser skal gjøres opp som regningsarbeid, står det som et ledd foran V7. Leddet er oppgjørsformen, uten et beløp, og er ikke med i kontrollen. Avslår de også justeringen, står regningsarbeidet foran avslaget, og dermed også foran V6 (V31 og V30, **VS-U160**). Innsigelsen etter V6 gjelder også for regningsarbeidet (V33). Se RS-31, RS-53 og RS-54.
 
-**Avslag på at enhetsprisene justeres:** Gjør byggherren samtidig innsigelsen etter V7, står avslaget foran den (svar 72 B). Det står også foran V6, men etter V5, og svaret har ikke noe ledd *b* for det tilfellet at verken avslaget eller innsigelsene fører fram. Begge deler er arbeidsvalg fra orkestratoren (**VS-U158**), og V30 bekrefter plassen foran V6 (**VS-U160**). Har svaret også V6, har leddet for avslaget begrensningen med: Enhetsprisene justeres ikke, og oppgjørsformen gjelder ikke utgiftene som alt er påløpt ([V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496), [godkjent](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653)). Se RS-45, RS-46 og RS-55.
+**Avslag på at enhetsprisene justeres:** Gjør byggherren samtidig innsigelsen etter V7, står avslaget foran den (svar 72 B). Det står også foran V6, men etter V5, og svaret har ikke noe ledd *b* for det tilfellet at verken avslaget eller innsigelsene fører fram. Begge deler er arbeidsvalg fra orkestratoren (**VS-U158**), og V30 bekrefter plassen foran V6 (**VS-U160**). Se RS-45, RS-46 og RS-55.
 
 **Justerte enhetspriser:** Ingen av leddene har et beløp (svar 56 a B), og *K* er i høyden et anslag, som er en opplysning. Leddet for V5 er det byggherren med ord sier står igjen, og at kravposten er tapt når de ikke sier noe, for V6 at oppgjørsformen ikke gjelder utgiftene som alt er påløpt, og for V7 at enhetsprisene bare justeres slik byggherren måtte forstå. *b* er at enhetsprisene justeres. Kontrollen har ingen tall å prøve. Har svaret både V6 og V7, har leddet for V6 begge begrensningene, for V6 gjelder hvilke utgifter som er med, og V7 hvor mye prisene justeres (punkt 15, svar 66 A).
 
@@ -187,7 +189,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-43 | – | – | Utgått. Byggherren svarer ikke for hvert varsel. Se RS-33 | – | Svar 76 D |
 | RS-44 | V4. Kravet sier ikke at det svarer på forespørselen, og byggherren mener at svaret på den mangler | 14 dager | 0 / 14. Begge ser når forespørselen ble sendt og levert, og når totalentreprenøren krevde dagene | 0 | Svar 71 B, 75 A og 76 D, **VS-U157**, **VS-U161** og **VS-U163** punkt 4 og 5 |
 | RS-45 | Byggherren avslår at enhetsprisene justeres, og V7 | Justerte enhetspriser, anslag 100 | At enhetsprisene ikke justeres / justert slik byggherren måtte forstå hvis avslaget ikke fører fram. Ikke noe beløp | Enhetsprisene justeres ikke | V7, svar 72 B, **VS-U158**. Sammenfallet er lest ut |
-| RS-46 | Byggherren avslår at enhetsprisene justeres, og V5, V6 og V7 | Justerte enhetspriser, anslag 100 | Tapt / at enhetsprisene ikke justeres, uten de påløpte utgiftene / justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå. Ikke noe beløp | Tapt | V7, 15, svar 66 A og 72 B, V30, **VS-U158** og **VS-U160**. Begrensningen i leddet for avslaget er V38, som er godkjent |
+| RS-46 | Byggherren avslår at enhetsprisene justeres, og V5, V6 og V7 | Justerte enhetspriser, anslag 100 | Tapt / at enhetsprisene ikke justeres, uten de påløpte utgiftene / justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå. Ikke noe beløp | Tapt | V7, 15, svar 66 A og 72 B, V30, **VS-U158** og **VS-U160**. Begrensningen i leddet for avslaget følger av **VS-U165** |
 | RS-47 | V2 for de 6 dagene på taket, og V4 for de 5 dagene på fasaden. Byggherren godkjenner alle ellers | 11 dager | 0 / 6 / 11. Byggherren skriver tallene selv | 0 | Svar 76 D, **VS-U163** punkt 3, 5 og 6 |
 | RS-48 | V5 for 100 av en kravpost med fast sum | 150 | 50 / 150 | 50 | Svar 77 D, **VS-U164** |
 | RS-49 | V5 for en del av kravposten, og byggherren avslår at enhetsprisene justeres | Justerte enhetspriser, anslag 100 | Det byggherren med ord sier står igjen, uten at enhetsprisene justeres / at enhetsprisene ikke justeres. Ikke noe beløp | Det som står igjen, uten at enhetsprisene justeres | Svar 77 D, **VS-U164**, og V7 |
@@ -196,7 +198,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-52 | V3. Kravet bestrider 10 dager i en endringsordre. Byggherren måtte bare forstå 3 av de 5 dagene i tillegg | At det skal bli 15 dager | 13 / 15 | 13 | 15, svar 76 D, **EO-U73** |
 | RS-53 | Byggherren mener at posten skal gjøres opp som regningsarbeid, og avslår at enhetsprisene justeres hvis enhetspriser likevel gjelder | Justerte enhetspriser, anslag 100 | Regningsarbeid / at enhetsprisene ikke justeres. Ikke noe beløp | Regningsarbeid | V31, **VS-U160** |
 | RS-54 | Som RS-53, og V6 | Justerte enhetspriser, anslag 100 | Regningsarbeid, uten de påløpte utgiftene / at enhetsprisene ikke justeres, uten de påløpte utgiftene / at enhetsprisene justeres, uten de påløpte utgiftene. Ikke noe beløp | Regningsarbeid, uten de påløpte utgiftene | V30, V31 og V33, **VS-U160**. Leddene etter det første er lest ut |
-| RS-55 | Byggherren avslår at enhetsprisene justeres, og V6 | Justerte enhetspriser, anslag 100 | At enhetsprisene ikke justeres, uten de påløpte utgiftene / at enhetsprisene justeres, uten de påløpte utgiftene. Ikke noe beløp | Enhetsprisene uten justering og uten de påløpte utgiftene | V30, **VS-U160**. Begrensningen i det første leddet er V38, som er godkjent |
+| RS-55 | Byggherren avslår at enhetsprisene justeres, og V6 | Justerte enhetspriser, anslag 100 | At enhetsprisene ikke justeres, uten de påløpte utgiftene / at enhetsprisene justeres, uten de påløpte utgiftene. Ikke noe beløp | Enhetsprisene uten justering og uten de påløpte utgiftene | V30, **VS-U160**. Begrensningen i det første leddet følger av **VS-U165** |
 | RS-56 | V5 for en del av kravposten. Byggherren godkjenner ellers regningsarbeid | Regningsarbeid | Regningsarbeid for det byggherren med ord sier står igjen / regningsarbeid. Ikke noe beløp | Regningsarbeid for det som står igjen | Svar 77 D, **VS-U164** |
 | RS-57 | V6 bare mot ett av de to varslene en kravpost med fast sum bygger på. Byggherren mener at 80 av de 120 det varselet gjelder, er tapt | 200 | 120 / 200. Begrunnelsen sier hvilket varsel innsigelsen gjelder | 120 | 15, svar 78 C, **VS-U165** |
 | RS-58 | V4. Byggherren mener at svaret om 6 av dagene mangler, og godkjenner ellers 12 av de 14 dagene. De to de avslår, er blant de 6 | 14 dager | 8 / 12 | 8 | Svar 76 D, **VS-U163** punkt 5 |
@@ -260,6 +262,7 @@ stateDiagram-v2
     Paaberopt --> Avslaatt: GP-23 BH avslår, med eller uten innsigelsen etter V1
     Paaberopt --> GodkjentSubsidiaert: GP-23a BH sier at varselet kom for sent, og godkjenner ellers
     Paaberopt --> Frafalt: GP-24 BH frafaller pålegget
+    Paaberopt --> FrafaltSubsidiaert: GP-24a BH sier at varselet kom for sent, og frafaller ellers
     Avslaatt --> Avslaatt: GP-25 BH svarer på nytt
     Avslaatt --> Godkjent: GP-25 BH svarer på nytt
     Avslaatt --> Frafalt: GP-25 BH svarer på nytt
@@ -303,9 +306,23 @@ stateDiagram-v2
     Frafalt --> Stengt: GP-11 endringsordre
     GodkjentSubsidiaert --> Stengt: GP-11 endringsordre
     InnsigelsenGodtatt --> Stengt: GP-11 endringsordre
+    Avslaatt --> FrafaltSubsidiaert: GP-25 BH svarer på nytt
+    Godkjent --> FrafaltSubsidiaert: GP-25 BH svarer på nytt
+    Frafalt --> FrafaltSubsidiaert: GP-25 BH svarer på nytt
+    GodkjentSubsidiaert --> FrafaltSubsidiaert: GP-25 BH svarer på nytt
+    InnsigelsenGodtatt --> FrafaltSubsidiaert: GP-25 BH svarer på nytt
+    FrafaltSubsidiaert --> FrafaltSubsidiaert: GP-25 BH svarer på nytt
+    FrafaltSubsidiaert --> Avslaatt: GP-25 BH svarer på nytt
+    FrafaltSubsidiaert --> Godkjent: GP-25 BH svarer på nytt
+    FrafaltSubsidiaert --> GodkjentSubsidiaert: GP-25 BH svarer på nytt
+    FrafaltSubsidiaert --> Frafalt: GP-25 BH svarer på nytt
+    FrafaltSubsidiaert --> Paaberopt: GP-26 TE sender en ny versjon
+    FrafaltSubsidiaert --> InnsigelsenGodtatt: GP-27a TE godtar svaret
+    FrafaltSubsidiaert --> Avsluttet: GP-28 TE trekker påberopelsen
+    FrafaltSubsidiaert --> Stengt: GP-11 endringsordre
 ```
 
-TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, og «Avslaatt» er avslått. «GodkjentSubsidiaert» er at forholdet er godkjent hvis innsigelsen etter V1 ikke fører fram, og «InnsigelsenGodtatt» er at totalentreprenøren har godtatt det svaret. Saken er da åpen. «NySak» er en ny sak om det samme forholdet.
+TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, og «Avslaatt» er avslått. «GodkjentSubsidiaert» er at forholdet er godkjent hvis innsigelsen etter V1 ikke fører fram, «FrafaltSubsidiaert» er at pålegget er frafalt hvis den ikke gjør det, og «InnsigelsenGodtatt» er at totalentreprenøren har godtatt et av de svarene. Saken er da åpen. «NySak» er en ny sak om det samme forholdet.
 
 | ID | Steget | Hvem | Det som skjer | Når en part angrer | Kilden |
 | --- | --- | --- | --- | --- | --- |
@@ -325,10 +342,11 @@ TE er totalentreprenøren, BH er byggherren, «Paaberopt» er påberopt, og «Av
 | GP-23 | Avslaget, med eller uten innsigelsen etter V1 | Byggherren | Svarene på vederlaget og fristen er subsidiære | GP-25 | 12, **KA-U88 punkt 12** |
 | GP-23a | Innsigelsen etter V1, når forholdet ellers godkjennes | Byggherren | Som GP-23 | GP-25 | 12, **KA-U88 punkt 12** |
 | GP-24 | Frafallet av pålegget | Byggherren | Beløpene står til byggherren svarer på nytt | GP-25 | 12 og 19 |
+| GP-24a | Innsigelsen etter V1, når pålegget ellers frafalles | Byggherren | Som GP-23 | GP-25 | 12, svar 82 B, **VS-U167** |
 | GP-25 | Et nytt svar på forholdet | Byggherren | Erstatter det forrige | GP-25 | 12 |
 | GP-26 | En ny versjon av påberopelsen | Totalentreprenøren | Ubesvart. Er pålegget frafalt, står frafallet | Totalentreprenøren kan fortsatt godta det siste avslaget | 12, **GR-U41 punkt 4** |
 | GP-27 | Avslaget godtas, også når svaret har innsigelsen etter V1 | Totalentreprenøren | Kravene i saken faller bort, og saken er avsluttet | Totalentreprenøren: GP-29. Byggherren: GP-30 | 12 og 20, **HF-U37** |
-| GP-27a | Svaret med innsigelsen etter V1 godtas, når forholdet ellers er godkjent | Totalentreprenøren | Kravene i saken faller bort. Saken er åpen og kan tas med i en endringsordre (SU-34). Kravene må sendes på nytt hvis de skal gjelde | GP-25, GP-26 eller GP-28 | 12, 20 og V1, **HF-U35 punkt 10**, **OV-U144 punkt 3** |
+| GP-27a | Svaret med innsigelsen etter V1 godtas, når forholdet ellers er godkjent eller pålegget ellers er frafalt | Totalentreprenøren | Kravene i saken faller bort. Saken er åpen og kan tas med i en endringsordre (SU-34). Kravene må sendes på nytt hvis de skal gjelde | GP-25, GP-26 eller GP-28 | 12, 20 og V1, **HF-U35 punkt 10**, **OV-U144 punkt 3** |
 | GP-28 | Trekket av påberopelsen | Totalentreprenøren | Kravene faller bort, og saken er avsluttet. En endringsordre som omfatter saken, eller at saken alt er avsluttet, sperrer. Se SU-42 og SU-47 | GP-29 | 19 og 20 |
 | GP-29 | En ny sak om det samme forholdet, etter GP-27 eller GP-28 | Totalentreprenøren | Den begynner med GP-21. Kravene må sendes på nytt. Varslene kan brukes igjen (SU-49), og byggherren kan vise til forespørselen etter punkt 33.6.2 fra den gamle saken (SU-50). Det kan de også når den gamle saken er åpen eller stengt (SU-50a) | GP-28 i den nye saken | 10 og 20, **VS-U163** punkt 5 |
 | GP-30 | Byggherren ombestemmer seg etter at saken er avsluttet | Byggherren | De kan ikke svare i saken (SU-39). De sender en endringsordre uten å ta med saken, eller sier fra i et innlegg, og totalentreprenøren starter en ny sak (GP-29) | – | 20, **OV-U146 punkt 3** |

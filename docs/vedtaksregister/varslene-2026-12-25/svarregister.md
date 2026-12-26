@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–73 er serien fra 25.12, og 74–81 er fra 26.12. V30–V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–73 er serien fra 25.12, og 74–83 er fra 26.12. V30–V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**155 poster:** gjelder: 99, gjelder delvis: 26, erstattet: 27, uklart: 2, føring/bestilling: 1.
+**157 poster:** gjelder: 101, gjelder delvis: 26, erstattet: 27, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1415,7 +1415,27 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A (anbefalt): ja / B: nei, svaret sier at varselet kom for sent, men ikke hva det fører til
 - **Ordrett:** «81 A, ja og dette gjelder generelt da kontraktens punkt 5 sier at innsigelser må fremmes uten ugrunnet opphold. Skjema som BH fyller ut kan da ikke "fjerne" BHs mulighet til å fremme innsigelsen»
 - **Begrunnelse eller forbehold:** Oppdragsgiver ga en generell regel i det samme svaret.
-- **Status:** gjelder. Presiserer 72. Ført som VS-U167, med den generelle regelen som vedtakstekst.
+- **Status:** gjelder. Presiserer 72. Ført som VS-U167, sammen med 82 og 83.
+- **Regelen:** Se VS-U167.
+
+## 82
+
+- **Svaret:** [8089885017](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017) · **Spørsmålet:** [8089812473](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089812473)
+- **Spørsmål:** Kan BH frafalle pålegget og samtidig si at TE varslet for sent?
+- **Alternativer:** A (anbefalt): nei / B: ja, som et subsidiært standpunkt
+- **Ordrett:** «82: BH sier jo da prinsipalt at det ble varslet for sent. Subsidiært frafalt. Er ikke det klart?»
+- **Begrunnelse eller forbehold:** Lest som B av orkestratoren, som sa det til oppdragsgiver.
+- **Status:** gjelder. Endrer GR-U41 punkt 2. Ført som VS-U167.
+- **Regelen:** Se VS-U167.
+
+## 83
+
+- **Svaret:** [8089945476](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476) · **Spørsmålet:** [8089873418](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089873418)
+- **Spørsmål:** Gjelder regelen også når det er TEs valg som gjør at skjemaet ikke har innsigelsen?
+- **Alternativer:** A (anbefalt): ja / B: nei, regelen gjelder bare BHs egne valg i svaret
+- **Ordrett:** «83 A og ja og ja.»
+- **Begrunnelse eller forbehold:** De to andre svarene gjelder setningene som er tatt ut, og et tillegg i vedtaksskillen.
+- **Status:** gjelder. Endrer OV-U115 punkt 23 og VS-U164. Ført som VS-U167.
 - **Regelen:** Se VS-U167.
 
 ## V30
@@ -1426,7 +1446,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «Avslaget»
 - **Begrunnelse eller forbehold:** –
 - **Status:** gjelder. Bekrefter arbeidsvalget til 72.
-- **Regelen:** Avslaget står foran innsigelsen etter 34.1.3. Setning fra orkestratoren ([V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496)), godkjent 26.12 med «Setningene er ok» ([8089016653](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653)): Godtar TE svaret, gjelder enhetsprisene uten justering og uten utgiftene som alt var påløpt.
+- **Regelen:** Avslaget står foran innsigelsen etter 34.1.3.
 
 ## V31
 
@@ -1446,7 +1466,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Ordrett:** «Bare det som bygger på det siste varselet»
 - **Begrunnelse eller forbehold:** –
 - **Status:** erstattet av 77 D: BH beskriver med ord hva som eventuelt står igjen.
-- **Regelen:** Det som står igjen av kravposten, følger det BH ellers sier om oppgjørsformen. Setningen står i VS-U164 og er godkjent 26.12 med «Setningene er ok» ([8089016653](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653)).
+- **Regelen:** Se VS-U164.
 
 ## V33
 

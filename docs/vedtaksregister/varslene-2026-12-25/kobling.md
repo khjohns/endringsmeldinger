@@ -6,7 +6,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 - **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/0ab01018/docs/vedlegg/bevis-hele-brev-2026-12-25) på `0ab01018`. En rad merket **R** er en regel modellen avviker fra. Rettingene i modellen etter kontrollen fra Codex er ikke kontrollert av andre.
 - **«Ikke i modellen»** har grunnen i raden.
 - **Fasiten** er ID-ene i [fasit.md](fasit.md).
-- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A, 71–73 B, 75 A, 76 D, 77 D, 78 C, 79 A, 80 A, 81 A og V30, V31 og V33** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
+- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A, 71–73 B, 75 A, 76 D, 77 D, 78 C, 79 A, 80 A, 81 A, 82 B, 83 A og V30, V31 og V33** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
 
 ## Felles og vedtak 1
 
@@ -93,7 +93,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V2 | 33.4 | Punkt 33.4, 16 B | `Punkt.p33_4`, `Innsigelse.tap` | H8 | N9, N20, N41 a |
 | V3 | 33.6.1 | Punkt 33.6.1, VS-U88 punkt 1 | `Punkt.p33_6_1`, `innsigelsenPasser` | H8 | N9, N20 |
 | V4 | 33.6.2 | Punkt 33.6.2, VS-U88 punkt 3–9, VS-U140 | `Punkt.p33_6_2`, `Forespoersel` | `Bevis3.lean` | N10, N33, F35 |
-| V5 | 34.1.2 | Punkt 34.1.2, OV-U89 punkt 13 | `Punkt.p34_1_2`, `Innsigelse.tap`, `innsigelsenPasser` | H8 | N8, N32, N28 |
+| V5 | 34.1.2 | Punkt 34.1.2 | `Punkt.p34_1_2`, `Innsigelse.tap`, `innsigelsenPasser` | H8 | N8, N32, N28 |
 | V6 | 34.1.3 | Punkt 34.1.3, 11 A, OV-U89 punkt 8 | `Punkt.p34_1_3`, `begrensningenSies`, `Oppgjoer.utenPaaloepte` | H8 | N8, F25, F74 |
 | V7 | 34.3.3 | Punkt 34.3.3, VS-U134 | `Punkt.p34_3_3`, `innsigelsenPasser` | H8 | F24, F28, C5 |
 | V8 | 34.4 | Punkt 34.4, 24-3, 24-10f | `Punkt.p34_4`. Merknaden er ikke i modellen, for den endrer ikke utfallet | – | F36, N28 b |
@@ -109,11 +109,11 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Forespørselen i V4 f | Byggherren kan vise til en forespørsel de har sendt i en annen sak. Byggherrens svar på varselet følger ikke med | 76 D, VS-U163 punkt 5 | Ikke i modellen for to åpne saker. En ny sak etter en avsluttet står i 20 d | – | N49, N53, N74 |
 | Forespørselen i V4 g | Totalentreprenøren oppgir ikke når de mottok en forespørsel fra løsningen. Løsningen viser når den ble sendt, og når den ble levert til prosjekthotellet | 75 A, VS-U161 | Ikke i modellen. Løsningen avgjør ikke når den ble mottatt | – | N64 b, N71 |
 | Forespørselen i V4 h | Totalentreprenøren sier om et brev svarer på forespørselen. Har de krevd dager uten å si det, viser løsningen kravet og sier ikke at svaret mangler | 76 D, VS-U163 punkt 4 | **Må kontrolleres i modellen** | – | N64, N72, N74 |
-| V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `varseletKanBesvares`, `innsigelsenPasser` | – | N32 |
+| V5 (under) | Skjemaet spør ikke om et varsel etter 34.1.2 ved en endring, men byggherren kan legge innsigelsen til | 83 A, VS-U167 | **R:** `varseletKanBesvares` og `innsigelsenPasser` avviser innsigelsen | – | N32 |
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
 | V7 (under) b | Byggherren kan avslå at enhetsprisene justeres, og samtidig gjøre innsigelsen etter punkt 34.3.3 | 72 B, VS-U158 | **Må kontrolleres i modellen** | – | N65 |
-| V7 (under) c | Avslaget står foran innsigelsen etter punkt 34.1.3, og regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 begrenser også dem | V30, V31 og V33, VS-U160. For avslaget uten regningsarbeid følger begrensningen av V38, som er godkjent | **Må kontrolleres i modellen** | – | N69 |
-| Innsigelsene | Ingen valg byggherren gjør i svaret, fjerner muligheten til å gjøre gjeldende at et varsel eller et svar kom for sent | 81 A, VS-U167, punkt 5 tredje ledd | **Må kontrolleres i modellen** | – | N76 |
+| V7 (under) c | Avslaget står foran innsigelsen etter punkt 34.1.3, og regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 begrenser også dem | V30, V31 og V33, VS-U160. For avslaget uten regningsarbeid følger begrensningen av VS-U165 | **Må kontrolleres i modellen** | – | N69 |
+| Innsigelsene | Regelen i VS-U167 | 81 A, 82 B og 83 A, punkt 5 tredje ledd | **Må kontrolleres i modellen** | – | N32, N76, N77, N78 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
 | Andre meldinger | Sendes som innlegg og leses ikke | 34 A | Ikke i modellen. Ingen regel leser dem | – | F63 |
 
@@ -123,7 +123,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | --- | --- | --- |
 | Om fremdriften ble hindret, står mellom V4 og V3 | VS-U88 punkt 16 og 17 | `Innsigelse.ikkeHindret` |
 | Et nytt varsel etter punkt 33.4 eller 34.1.2 tas imot også etter at kravet er sendt, så lenge saken ikke er avsluttet eller stengt | VS-U163 punkt 1 og VS-U164, som endrer VS-U93 punkt 4 og OV-U89 punkt 3 | **Må kontrolleres i modellen** |
-| Frafallet av pålegget står alene i svaret, og bare når pålegget er byggherrens eget | GR-U41 punkt 1 og 2 | `svaretOmForholdetKanSendes`, `Grunn.kanFrafalles` |
+| Pålegget kan bare frafalles når det er byggherrens eget. Frafallet kan stå subsidiært til innsigelsen etter 32.2 | GR-U41 punkt 1, 82 B, VS-U167 | `Grunn.kanFrafalles`. **R:** `svaretOmForholdetKanSendes` krever at frafallet står alene |
 | Sammenfallet er betinget til forholdet er avklart | KA-U88 punkt 12 | `Kjerne.avklart` |
 | En forseringssak som viser til avslaget på fristkravet, sperrer verken trekk eller godtakelse av avslaget | KA-U95, KA-U96 (53 b A og 55 B) | **Må kontrolleres i modellen** (SU-24, SU-25, SU-36a, SU-42 og N44) |
 | Saken når innsigelsen etter V1 er godtatt, og forholdet ellers er godkjent | HF-U35 punkt 10 (svar 6 B), V1, punkt 12 og 20 | **Må kontrolleres i modellen:** Kravene faller bort, men saken er åpen og kan tas med i en endringsordre (SU-34 og GP-27a) |

@@ -179,9 +179,9 @@ sted = [
   "kjerne/spor/vederlag/kommando.ts:svarPerKravpost",
   "kjerne/spor/vederlag/format.ts:standpunktIVederlaget",
 ]
-belegg = ["MM-U2", "OV-U89 punkt 6, 7 og 17"]
+belegg = ["MM-U2", "OV-U89 punkt 6, 7 og 17", "VS-U167"]
 utfall = "med videre"
-endring = "Sperren faller først når kravposten er bygget med beløp og svar. Innsigelsen etter punkt 34.1.2 kan da gjelde den (endringen av OV-U89 punkt 11 i VS-U146). Innsigelsen etter punkt 34.1.3 kan ikke gjøres mot den (VK-16)."
+endring = "Sperren faller først når kravposten er bygget med beløp og svar. Innsigelsen etter punkt 34.1.2 kan da gjelde den (endringen av OV-U89 punkt 11 i VS-U146). Det kan også innsigelsen etter punkt 34.1.3 (VS-U167 og VK-16)."
 dekning = "mangler"
 tema = ["oppgjørsformene og kravpostene"]
 dekker = [
@@ -195,8 +195,9 @@ dekker = [
 id = "VK-16"
 regel = "Rigg og drift i forlenget byggetid har ikke noe særskilt varsel. Byggherren kan ikke gjøre innsigelse etter punkt 34.1.3 mot kravposten."
 sted = ["kjerne/regler/vederlag.ts:kontroller"]
-belegg = ["OV-U89 punkt 2, 5 og 9"]
+belegg = ["OV-U89 punkt 2, 5 og 9", "VS-U167"]
 utfall = "med videre"
+endring = "At kravposten ikke trenger noe særskilt varsel, står. Byggherren kan likevel gjøre innsigelsen etter punkt 34.1.3 mot den (VS-U167)."
 dekning = "prøven"
 i_det_nye = "varsleneKreves gir bare 34.1.3 for produktivitet. I modellen er saerskilt et flagg fra kontrakten."
 dekker = ["M:F490"]
@@ -533,8 +534,9 @@ sted = [
   "kjerne/regler/vederlag.ts:kontrollerVarseletForVederlag",
   "kjerne/regler/vederlag.ts:stilteSpoersmaal",
 ]
-belegg = ["VS-U146 tabellen, V5", "OV-U89 punkt 13", "NS 8407 punkt 34.1.2"]
+belegg = ["VS-U146 tabellen, V5", "OV-U89 punkt 13", "NS 8407 punkt 34.1.2", "VS-U167"]
 utfall = "med videre"
+endring = "Skjemaet spør fortsatt ikke, men byggherren kan legge til innsigelsen (VS-U167)."
 dekning = "begge"
 i_det_nye = "innsigelsenPasser (erEndring); varsleneKreves gir ikke noe varsel å svare på."
 dekker = [
@@ -607,9 +609,8 @@ sted = [
   "kjerne/spor/vederlag/format.ts:kontrollerSvaretPaaKravet",
 ]
 belegg = ["OV-U89 punkt 9", "OV-U115 punkt 23"]
-utfall = "med videre"
-dekning = "begge"
-i_det_nye = "innsigelsenPasser (saerskilt); varsleneKreves og innsigelseneMot."
+utfall = "faller"
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
 dekker = ["M:F759", "X:kjerne/spor/vederlag/format.ts:kontrollerSvaretPaaKravet"]
 
 [[regel]]
@@ -1243,9 +1244,8 @@ id = "VK-90"
 regel = "Gjelder saken en endring, kan byggherren ikke svare på varselet etter punkt 34.1.2 før kravet."
 sted = ["kjerne/spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet"]
 belegg = ["OV-U89 punkt 13", "VS-U146 tabellen, V5"]
-utfall = "med videre"
-dekning = "modellen"
-i_det_nye = "varseletKanBesvares (erEndring)."
+utfall = "faller"
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
 dekker = [
   "M:F2409b",
   "K:kjerne/spor/vederlag/kommando.ts:VARSLINGSPLIKTEN_GJELDER_IKKE:VARSLINGSPLIKT_GJELDER_IKKE",
@@ -1619,8 +1619,9 @@ i_det_nye = "kanFrafalles og svaretOmForholdetKanSendes."
 id = "VK-118"
 regel = "Gjelder varselet etter punkt 32.2, må byggherren si om det kom i tide. Gjelder det ikke, kan de ikke svare på det."
 sted = ["kjerne/regler/svarkontroll.ts:kontrollerForholdet"]
-belegg = ["VS-U146 punkt 12 og tabellen, V1"]
+belegg = ["VS-U146 punkt 12 og tabellen, V1", "VS-U167"]
 utfall = "med videre"
+endring = "Gjelder varselet ikke, spør skjemaet fortsatt ikke, men byggherren kan legge til innsigelsen (VS-U167)."
 dekning = "delvis"
 i_det_nye = "Varselet etter 32.2: Bare endringer: svaretOmForholdetKanSendes. Mangler at byggherren må svare på spørsmålet."
 tema = ["svaret, varslene og innsigelsene"]
@@ -1631,10 +1632,8 @@ id = "VK-119"
 regel = "Byggherren kan ikke frafalle pålegget og samtidig si at varselet etter punkt 32.2 kom for sent."
 sted = ["kjerne/regler/svarkontroll.ts:kontrollerForholdet"]
 belegg = ["GR-U41 punkt 1 og 2"]
-utfall = "med videre"
-grunn = "Ingen egen feilinnføring for et svar sendt fra løsningen. Gir UGYLDIG_VURDERING. Kjørt i kartleggingen (FO-39), men testen er ikke funnet ved navn."
-dekning = "modellen"
-i_det_nye = "svaretOmForholdetKanSendes: frafallet står alene."
+utfall = "faller"
+grunn = "VS-U167: Frafallet kan stå subsidiært til innsigelsen etter punkt 32.2 (svar 82 B)."
 
 [[regel]]
 id = "VK-120"

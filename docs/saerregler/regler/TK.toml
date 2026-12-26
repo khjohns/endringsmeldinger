@@ -253,18 +253,16 @@ sted = [
   "kjerne/frosset/byggeklosser.ts:hjemmelenGjelder",
 ]
 belegg = ["GR-U11", "VS-U146 raden V1", "NS 8407 punkt 32.2"]
-utfall = "med videre"
-dekning = "modellen"
-i_det_nye = "svaretOmForholdetKanSendes med erEndring"
+utfall = "faller"
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
 
 [[regel]]
 id = "TK-22"
 regel = "En innsigelse om varselet etter punkt 34.1.2 har bare virkning når totalentreprenøren påberoper svikt eller et annet forhold byggherren har risikoen for, ikke en endring."
 sted = ["kjerne/frosset/byggeklosser.ts:hjemmelenGjelder"]
 belegg = ["VS-U146 raden V5", "NS 8407 punkt 34.1.2"]
-utfall = "med videre"
-dekning = "begge"
-i_det_nye = "innsigelsenPasser med erEndring, og varsleneKreves"
+utfall = "faller"
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
 dekker = ["M:F179"]
 
 [[regel]]

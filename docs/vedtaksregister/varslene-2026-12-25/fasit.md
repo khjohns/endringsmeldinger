@@ -71,7 +71,7 @@ Skrevet før den siste runden, etter [bestillingen](https://github.com/khjohns/e
 | N29 | a) Nei. b) I et innlegg. Nei, kravet er ubesvart. c) 0 hvis innsigelsen fører fram, og ellers 200. Svaret er fra 3.11, og brevet viser til innlegget og datoen for innsigelsen | Svar 47 B, L4 |
 | N30 | a) Nei. b) 10 dager er godkjent. Brevet sier ikke noe om varselet, for innsigelsen har ikke stått i et brev. c) Ja, i innlegget 22.10 | Svar 47 B, L4, D2, VS-U108 |
 | N31 | 10.10. Den fra 1.10 er frafalt | L4, VS-U96 punkt 6 |
-| N32 | Nei. TE påberoper en endring. At det ikke er en endring, sier BH i svaret på forholdet | OV-U89 punkt 13, NS 8407 punkt 34.1.1 |
+| N32 | Ja. Skjemaet spør ikke om den, men BH kan legge den til. Partene avgjør om den fører fram. At det ikke er en endring, sier BH i svaret på forholdet | Svar 83 A, VS-U167 |
 | N33 | a) Svaret fra 8.10. b) Ja. Svaret fra 8.10 hadde ingen dager | VS-U140 (andre setning), VS-U88 punkt 7, NS 8407 punkt 33.6.2 |
 
 ## Forløpene fra Codex
@@ -154,13 +154,13 @@ Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/is
 
 ## Lagt til med svarene 26.12
 
-Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752), [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), [80](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089609400) og [81](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089715637), og [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496), som er [godkjent](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D, 77 D og 79 A. De nye og de rettede er ikke prøvd på noen leser.
+Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752), [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), [80](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089609400), [81](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089715637), [82](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017) og [83](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476), som er [godkjent](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D, 77 D og 79 A. De nye og de rettede er ikke prøvd på noen leser.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
 | N67 | a) P1: 40 hvis innsigelsen etter 34.1.3 fører fram, og ellers 120. P2: 0 hvis innsigelsen etter 34.1.2 fører fram, og ellers 80. BH sier at innsigelsen etter 34.1.2 ikke gjelder P1. b) P1 får også et tall for innsigelsen etter 34.1.2, og det er 0. c) 40. d) De kan avslå kravposten og skrive det i begrunnelsen. TE kan da sende et nytt krav med to kravposter | Svar 78 C, VS-U165, punkt 12 og 15 |
 | N68 | a) Nei, som hovedregel. b) Varslet om tegning 2 for seg og krevd dagene i en ny sak. Løsningen foreslår en ny sak når årsaken er ny, og TE avgjør. c) 11 hvis innsigelsen fører fram, og ellers 15. d) 11. e) Partene | Svar 76 D, VS-U163 punkt 1 og 3, punkt 12 |
-| N69 | a) Avslaget. b) Enhetsprisene uten justering og uten utgiftene som alt var påløpt. c) Ja. Svaret sier først regningsarbeid, og at enhetsprisene ikke justeres hvis enhetspriser likevel gjelder. d) Regningsarbeid, uten utgiftene som alt var påløpt | V30, V31 og V33, VS-U160. b) om utgiftene er V38, som er godkjent |
+| N69 | a) Avslaget. b) Enhetsprisene uten justering og uten utgiftene som alt var påløpt. c) Ja. Svaret sier først regningsarbeid, og at enhetsprisene ikke justeres hvis enhetspriser likevel gjelder. d) Regningsarbeid, uten utgiftene som alt var påløpt | V30, V31 og V33, VS-U160. b) om utgiftene følger av VS-U165 |
 | N70 | a) De beskriver det med ord, her at fasaden står igjen, og at enhetsprisene ikke justeres for den. b) Kravposten er tapt hvis innsigelsen fører fram | Svar 77 D, VS-U164 |
 | N71 | a) At den ble sendt 10.3 og levert til prosjekthotellet 11.3. b) Nei. De skriver det i begrunnelsen. c) Partene. d) Ja, som før | Svar 75 A, VS-U161, VS-U156 |
 | N72 | a) Ja, så lenge saken ikke er avsluttet eller stengt. b) Brevet sier hva forespørselen gjelder, og at TE alt har krevd dager. Løsningen viser hva punkt 33.6.2 sier om det. c) Det brevet TE sier svarer på den | Svar 76 D, VS-U163 punkt 4 |
@@ -168,6 +168,8 @@ Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues
 | N74 | a) Ja. b) Når forespørselen ble sendt og levert, og når TE krevde dagene. Den sier ikke at svaret mangler. c) Partene | Svar 76 D, VS-U163 punkt 4 og 5 |
 | N75 | a) Nei, for de mener at et av varslene kom i tide. b) Ja, med en gang. c) Retten til å påberope pålegget som en endring er tapt, og med den kravene i saken | Svar 80 A, VS-U166, V1, punkt 12 |
 | N76 | a) Ja. Det er ikke å godta beregningsregelen. b) Nei. BH har bedt om tilbud, så det blir ikke sammenfall om kravposten. c) Ja | Svar 81 A, VS-U167, OV-U115 punkt 5a, 23 og 25 |
+| N77 | a) Ja, frafallet gjelder hvis innsigelsen ikke fører fram. b) Nei. c) Retten til å påberope pålegget som en endring er tapt, og med den kravene i saken. Saken er fortsatt åpen | Svar 82 B, VS-U167, V1, punkt 12 og 20 |
+| N78 | a) Ja. Skjemaet spør ikke om den, men BH kan legge den til. b) Partene | Svar 83 A, VS-U167 |
 
 ## Forløpene fra utkast 14 som ikke er med
 
