@@ -50,6 +50,7 @@ import {
   SENDEMAATER,
   erKravspor,
 } from '../typer.ts';
+import { MENER_OM_VARSELET } from '../typer.ts';
 
 /** Formatversjonen kjernen skriver. Står i kolonnen `format`. */
 export const FORMAT = 5;
@@ -145,6 +146,7 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
       i_tide: { type: 'boolean' },
       // VS-U5, OV-U22: beløpet byggherren godkjenner for posten etter begrensningen etter § 34.1.3.
       begrenset_beloep: { type: 'number', minimum: 0 },
+      mener: { enum: [...MENER_OM_VARSELET] },
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
   ),

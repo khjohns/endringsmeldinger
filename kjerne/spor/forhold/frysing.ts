@@ -40,6 +40,7 @@ export function forholdsstandpunkter(
       gjelder: varselet,
       hjemmel: HJEMMEL.forhold,
       i_tide: v.grunnlag_varslet_i_tide,
+      ...(v.grunnlag_varslet_i_tide ? {} : { mener: v.mener_om_varselet ?? 'for_sent' }),
     });
   ut.push({ id: nyId(), art: 'forhold', resultat: v.resultat });
   return ut;
@@ -122,7 +123,11 @@ function regnUtForhold(v: Svarvurdering, krav: Krav, regler: Regelsett): Record<
 }
 
 /** Feltene kjernen leser i vurderingene i svaret på forholdet (`kontrollerForholdet`, `standpunkter`). */
-const FORHOLDSVURDERINGER = new Set<string>(['resultat', 'grunnlag_varslet_i_tide']);
+const FORHOLDSVURDERINGER = new Set<string>([
+  'resultat',
+  'grunnlag_varslet_i_tide',
+  'mener_om_varselet',
+]);
 
 export const UTREGNING_I_FORHOLDET = {
   regnUt: (v, { krav }, regler) => regnUtForhold(v, krav, regler),

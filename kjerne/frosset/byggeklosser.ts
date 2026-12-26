@@ -38,7 +38,7 @@ export function gjelderVarslingsplikten(
 
 /**
  * VS-U3: påberopelsen etter hjemmelen kan ha virkning for kravet. § 33.4 gjelder
- * alltid i fristen, § 32.2 der varslingsplikten gjelder kategorien, § 34.1.2
+ * alltid i fristen, § 32.2 i alle kategoriene (VS-U167), § 34.1.2
  * for svikt og andre forhold byggherren har risikoen for, og § 34.1.3 for forhold
  * etter både § 34.1.1 og § 34.1.2 (#1047, kommentaren 6348199156).
  */
@@ -47,10 +47,10 @@ export function hjemmelenGjelder(
   paaberopelse: Krav | null | undefined,
   regler: Regelsett
 ): boolean {
-  if (hjemmel === '33.4' || hjemmel === '33.6.2' || hjemmel === '34.1.3') return true;
-  if (hjemmel === '34.1.2')
-    return regler.gjelderVarslingspliktenForVederlag(kategori(paaberopelse).hovedkategori);
-  return gjelderVarslingsplikten(paaberopelse, regler);
+  return (
+    hjemmel !== '34.1.2' ||
+    regler.gjelderVarslingspliktenForVederlag(kategori(paaberopelse).hovedkategori)
+  );
 }
 
 export const prinsipalt = (v: Standpunktsvirkning[]) => v.find((p) => p.virkning === 1);
@@ -98,6 +98,8 @@ export { etikett };
 export interface Svarvurdering {
   resultat?: unknown;
   grunnlag_varslet_i_tide?: unknown;
+  /** Hva innsigelsen etter § 32.2 går ut på (`MenerOmVarselet`), og «for sent» uten feltet. */
+  mener_om_varselet?: unknown;
   hovedkrav_varslet_i_tide?: unknown;
   /** Svaret på hver kravpost, som en liste med `Kravpostvurdering` (KA-U57 (c) og (d), KA-U59). */
   kravposter?: unknown;

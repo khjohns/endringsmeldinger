@@ -34,6 +34,7 @@ import type {
   Standpunkt,
   Standpunktsart,
 } from '../../typer.ts';
+import { MENER_OM_VARSELET } from '../../typer.ts';
 
 /** Standpunktene i svaret på påberopelsen, etter `TILLATTE_STANDPUNKTER`. */
 export const TILLATTE_STANDPUNKTER_I_FORHOLDET: { art: Standpunktsart; paakrevd: boolean }[] = [
@@ -168,7 +169,7 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
       items: objekt(
         {
           hjemmel: { const: '32.2' },
-          mener: { enum: ['for_sent', 'mangler', 'for_sent_og_mangler'] },
+          mener: { enum: [...MENER_OM_VARSELET] },
         },
         ['hjemmel', 'mener']
       ),
@@ -184,6 +185,7 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
   const om = (art: Standpunktsart) => standpunkter.find((s) => s.art === art);
   const { regelversjon, varslingsplikt } = svar.beslutningsgrunnlag as Beslutningsgrunnlag;
   const resultat = om('forhold')!.resultat;
+  const varselet = om('rettidighet');
   return {
     id: svar.id,
     spor: 'forhold',
@@ -191,15 +193,15 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
     ...(svar.erstatter === undefined ? {} : { erstatter: svar.erstatter }),
     regelversjon,
     ...(varslingsplikt ? { varslingsplikt: true } : {}),
-    ...(om('rettidighet')?.i_tide === false
-      ? { innsigelser: [{ hjemmel: '32.2', mener: 'for_sent' }] }
+    ...(varselet?.i_tide === false
+      ? { innsigelser: [{ hjemmel: '32.2', mener: varselet.mener }] }
       : {}),
     godkjenner: { resultat: resultat === 'paalegg_frafalt' ? 'frafalt' : resultat },
   };
 }
 
 /** ID-en til standpunktet i svaret på forholdet, som et senere brev viser til (#3168). */
-const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
+export const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
 
 /**
  * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Varselet rettidigheten
@@ -213,17 +215,9 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
     throw new Uforstaatt(
       `${sti}: byggherren har én innsigelse etter punkt 32.2 for alle varslene (VS-U146)`
     );
-  if (innsigelsen && svar.varslingsplikt !== true)
-    throw new Uforstaatt(
-      `${sti}: innsigelsen etter punkt 32.2 når forholdet ikke er en endring, er ikke bygget (#3529)`
-    );
-  if (innsigelsen && resultat === 'frafalt')
-    throw new Uforstaatt(
-      `${sti}: frafallet av pålegget sammen med innsigelsen etter punkt 32.2 er ikke bygget (#3529)`
-    );
   const id = svar.id as string;
   return [
-    ...(svar.varslingsplikt === true
+    ...(svar.varslingsplikt === true || innsigelsen
       ? [
           {
             id: standpunktId(id, 'rettidighet'),

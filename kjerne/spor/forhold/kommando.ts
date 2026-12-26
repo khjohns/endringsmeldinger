@@ -5,7 +5,7 @@
  */
 
 import { paaberopelsenErTrukket } from '../../utledning/bortfallet.ts';
-import { etikett } from '../../frosset/ordlyd.ts';
+import { etikett, FEILET_VED_VARSELET } from '../../frosset/ordlyd.ts';
 import { standpunkterISvaret } from '../../format/leser.ts';
 import { virkninger } from '../../frosset/standpunkt.ts';
 
@@ -21,7 +21,14 @@ import { gjelderVarslingsplikten } from '../../frosset/byggeklosser.ts';
 import { BEGRUNNELSESPUNKTENE, begrunnelseskravet } from '../../regler/forhold.ts';
 import { paaberopelseFor } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
-import { avvis, type Avvisning, type Krav, type OppgittDatofelt } from '../../typer.ts';
+import {
+  avvis,
+  type Avvisning,
+  type Krav,
+  type MenerOmVarselet,
+  type OppgittDatofelt,
+} from '../../typer.ts';
+import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Innhold, Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
 import type { OppgittDato, Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
@@ -81,7 +88,7 @@ export const KRAVFORM_I_FORHOLDET = {
 
 /**
  * KA-U46 punkt 1–3 og KA-U47: avslår byggherren kravet på endringsordre (punkt 32.3 første
- * ledd b), eller påberoper byggherren at varselet etter punkt 32.2 kom for sent, må punktet
+ * ledd b), eller har byggherren en innsigelse etter punkt 32.2, må punktet
  * om forholdet ha en begrunnelse. Punktet om varselet holder også (arbeidsvalg 1 i #1433,
  * 6544660600). Utdypningen for hele svaret står under «Forbehold» og holder ikke.
  */
@@ -91,7 +98,7 @@ function begrunnelseIForholdet(s: Svarutkast, krav: Krav, regler: Regelsett): Av
   return avvis(
     'BEGRUNNELSE_MANGLER',
     grunn === 'for_sent'
-      ? 'Du gjør gjeldende at varselet etter punkt 32.2 kom for sent, så punktet om forholdet eller punktet om varselet må ha en begrunnelse.'
+      ? `Du gjør gjeldende at varselet etter punkt 32.2 ${FEILET_VED_VARSELET[(s.vurderinger.mener_om_varselet as MenerOmVarselet | undefined) ?? 'for_sent']}, så punktet om forholdet eller punktet om varselet må ha en begrunnelse.`
       : 'Du avslår kravet på endringsordre, så punktet om forholdet må ha en begrunnelse.'
   );
 }
@@ -283,7 +290,7 @@ export const SKRIVING_I_FORHOLDET = {
   svaret: nyttSvarPaaForholdet,
 } satisfies Sporsskriving;
 
-type Forholdsfelt = 'grunnlag_varslet_i_tide' | 'resultat';
+type Forholdsfelt = 'grunnlag_varslet_i_tide' | 'mener_om_varselet' | 'resultat';
 export type LagIForholdet = Utkastlag<ForutsetningIForholdet, Forholdsfelt>;
 
 /** Lagene i svarutkastet regnes av de samme standpunktene og virkningene som brevet (#2181). */
@@ -296,23 +303,33 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
   const varslingsplikt = gjelderVarslingsplikten(krav, regler);
   const feil = avvisteFelt(() => kontrollerForholdet(v, hovedkategori, underkategori, regler));
   const feltene = ['grunnlag_varslet_i_tide', 'resultat'] as const;
-  // GR-U12, #2279.
-  const stilles = (felt: Forholdsfelt) => felt === 'resultat' || varslingsplikt;
-  const erUbesvart = (felt: Forholdsfelt) => mangler(v[felt]) && stilles(felt);
+  // GR-U12, #2279. Byggherren kan alltid gjøre innsigelsen, men må bare svare der plikten gjelder.
+  const paakrevd = (felt: Forholdsfelt) => felt === 'resultat' || varslingsplikt;
+  const erUbesvart = (felt: Forholdsfelt) => mangler(v[felt]) && paakrevd(felt);
   const ubesvart = feltene
     .filter((felt) => feil[felt] && erUbesvart(felt))
     .map((spoersmaal) => ({ spoersmaal }));
   const ugyldig = Object.keys(feil).flatMap((felt) => {
-    const spoersmaal = feltene.find((f) => f === felt);
+    const spoersmaal = [...feltene, 'mener_om_varselet' as const].find((f) => f === felt);
     return spoersmaal && !erUbesvart(spoersmaal) ? [{ spoersmaal }] : [];
   });
+  // Som når brevet leses (`frafallerInnsigelsen` i `utledning/oversettelsen.ts`).
+  const frafalt =
+    !varslingsplikt &&
+    v.grunnlag_varslet_i_tide === undefined &&
+    innsigelseneFoer(p, 'forhold', krav.id).length > 0;
   let n = 0;
   const svar = {
     spor: 'forhold' as const,
     utregning: {},
     standpunkter: standpunkterISvaret('forhold', {
       standpunkter: STANDPUNKTER_I_FORHOLDET(
-        { ...v, ...(feil.resultat ? { resultat: 'avslaatt' } : {}) },
+        {
+          ...v,
+          ...(feil.resultat ? { resultat: 'avslaatt' } : {}),
+          ...(feil.mener_om_varselet ? { mener_om_varselet: 'for_sent' } : {}),
+          ...(frafalt ? { grunnlag_varslet_i_tide: true } : {}),
+        },
         krav,
         p,
         () => `utkast-${n++}`
@@ -329,10 +346,10 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
   );
   const iSvaret = iBrevet(svar, p);
   return {
-    stilt: feltene.filter(stilles).map((spoersmaal) => ({ spoersmaal })),
+    stilt: feltene.map((spoersmaal) => ({ spoersmaal })),
     ubesvart,
     ugyldig,
-    valgfri: [],
+    valgfri: feltene.filter((felt) => !paakrevd(felt)).map((spoersmaal) => ({ spoersmaal })),
     standpunkter: svar.standpunkter.map((s, i) => {
       const virkning = virket[i]!.virkning;
       const lag = laget(virkning);

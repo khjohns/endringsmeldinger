@@ -6,15 +6,16 @@
  */
 
 import { UgyldigVurdering } from './feil.ts';
-import { kanFrafalle } from './forhold.ts';
 import { mangler } from './typer.ts';
 import type { Regelsett } from './regelsett.ts';
+import { MENER_OM_VARSELET } from '../typer.ts';
 
 /**
- * § 32.3 c og § 32.2: svaret på forholdet i kategorien i kravet.
+ * § 32.3 c og § 32.2: svaret på forholdet i kategorien i kravet. Byggherren må svare på om varselet
+ * kom i tide der varslingsplikten gjelder, og kan gjøre innsigelsen i alle kategoriene (VS-U167).
  */
 export function kontrollerForholdet(
-  v: { resultat?: unknown; grunnlag_varslet_i_tide?: unknown },
+  v: { resultat?: unknown; grunnlag_varslet_i_tide?: unknown; mener_om_varselet?: unknown },
   hovedkategori: string | null,
   underkategori: string | null,
   regler: Regelsett
@@ -24,19 +25,16 @@ export function kontrollerForholdet(
   if (!resultater.includes(v.resultat as never))
     feil.resultat = `«${String(v.resultat)}» kan ikke velges i denne kategorien (punkt 32.3 første ledd c)`;
   const iTide = v.grunnlag_varslet_i_tide;
-  const varslingsplikt = regler.gjelderVarslingsplikten(hovedkategori, underkategori);
-  if (varslingsplikt) {
-    if (typeof iTide !== 'boolean') feil.grunnlag_varslet_i_tide = 'mangler (punkt 32.2)';
-  } else if (iTide !== undefined) {
-    feil.grunnlag_varslet_i_tide = 'gjelder bare punkt 32.2';
+  const paakrevd = regler.gjelderVarslingsplikten(hovedkategori, underkategori);
+  if (typeof iTide !== 'boolean' && (paakrevd || iTide !== undefined))
+    feil.grunnlag_varslet_i_tide = 'mangler (punkt 32.2)';
+  const mener = v.mener_om_varselet;
+  if (mener !== undefined) {
+    if (iTide !== false)
+      feil.mener_om_varselet = 'gjelder bare når byggherren har en innsigelse etter punkt 32.2';
+    else if (!MENER_OM_VARSELET.some((m) => m === mener))
+      feil.mener_om_varselet = `«${String(mener)}» kan ikke velges (punkt 32.2)`;
   }
-  if (
-    v.resultat === 'paalegg_frafalt' &&
-    !feil.resultat &&
-    !kanFrafalle({ varslingsplikt, resultater }, iTide === false)
-  )
-    feil.grunnlag_varslet_i_tide =
-      'frafall kan ikke kombineres med at grunnlaget er varslet for sent';
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 

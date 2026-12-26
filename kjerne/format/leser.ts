@@ -73,6 +73,7 @@ import type {
   Dokument,
   Domenehendelse,
   Hjemmel,
+  MenerOmVarselet,
   Journalrad,
   Krav,
   Utsagn,
@@ -204,12 +205,17 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(
             `${sti}: beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent`
           );
+        if ('mener' in e && !(e.hjemmel === '32.2' && e.i_tide === false))
+          throw new Uforstaatt(
+            `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2`
+          );
         return {
           id,
           art,
           gjelder: e.gjelder as string,
           hjemmel: e.hjemmel as Hjemmel,
           iTide: e.i_tide as boolean,
+          ...('mener' in e ? { mener: e.mener as MenerOmVarselet } : {}),
           ...('begrenset_beloep' in e ? { begrenset: e.begrenset_beloep as number } : {}),
         };
       default:

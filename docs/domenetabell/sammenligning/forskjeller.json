@@ -493,5 +493,27 @@
     "naa": "042b2ee20fde7ae5"
    }
   }
+ },
+ "F-MM-B1x": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U167"
+    ],
+    "naa": "366fb8e2e3c9bdb5"
+   },
+   "KOE-17 saken": {
+    "vedtak": [
+     "VS-U167"
+    ],
+    "naa": "d4f14df08d83c5e8"
+   },
+   "KOE-17 brev 4": {
+    "vedtak": [
+     "VS-U167"
+    ],
+    "naa": "106c620d69c2b268"
+   }
+  }
  }
 }

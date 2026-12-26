@@ -4,6 +4,7 @@ import type {
   Hjemmel,
   Innsigelseshjemmel,
   Korrespondansetype,
+  MenerOmVarselet,
   Part,
   Spor,
   SvarbarVarselhjemmel,
@@ -148,6 +149,13 @@ export const SENT_I_LINJEN: Record<Innsigelseshjemmel, string> = {
   '34.1.3': 'varselet etter punkt 34.1.3',
   '34.3.3': 'varselet etter punkt 34.3.3',
   '34.4': 'varselet etter punkt 34.4',
+};
+
+/** Det byggherren mener er galt med varselet, etter «varselet etter punkt 32.2» (VS-U146 punkt 14). */
+export const FEILET_VED_VARSELET: Record<MenerOmVarselet, string> = {
+  for_sent: 'kom for sent',
+  mangler: 'mangler',
+  for_sent_og_mangler: 'mangler og uansett kom for sent',
 };
 
 /** Kunnskapsdatoen etter § 34.1.3 annet ledd (VS-U86 punkt 12, designdelen i VS-U86). */

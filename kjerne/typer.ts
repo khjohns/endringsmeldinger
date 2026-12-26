@@ -197,7 +197,7 @@ export type Standpunkt =
       hjemmel: Hjemmel;
       iTide: boolean;
       begrenset?: number;
-      /** Hva innsigelsen etter § 32.2 går ut på, i et svar i det nye formatet (VS-U146 punkt 14). */
+      /** Hva innsigelsen etter § 32.2 går ut på, når byggherren har en (VS-U146 punkt 14). */
       mener?: MenerOmVarselet;
     }
   /**
@@ -280,7 +280,8 @@ export type Standpunkt =
     };
 
 /** Varselet kom for sent, det mangler, eller byggherren mener begge deler. */
-export type MenerOmVarselet = 'for_sent' | 'mangler' | 'for_sent_og_mangler';
+export const MENER_OM_VARSELET = ['for_sent', 'mangler', 'for_sent_og_mangler'] as const;
+export type MenerOmVarselet = (typeof MENER_OM_VARSELET)[number];
 
 /** Standpunktet til om et varsel kom i tide. Varselet om dagene etter § 33.6.1 er kravet. */
 export const erStandpunktTilVarsel = (
