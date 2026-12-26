@@ -52,7 +52,7 @@ describe('føringen av en forskjell', () => {
     ikkeFoert(forskjellene(foer, naa), foert).map((f) => `${f.forloep}, ${f.sted}`);
   const feil = (naa: Resultat, foert: Foeringene) =>
     feilIFoeringene(forskjellene(foer, naa), foert, {
-      kjente: new Set(['MM-U1', 'MM-U2', 'OV-U52']),
+      kjente: new Set(['MM-U1', 'MM-U2', 'opphevet']),
       gjelder: new Set(['MM-U1', 'MM-U2']),
     });
   const foer1 = (naa: Resultat, foert: Foeringene, ...vedtak: string[]) =>
@@ -77,7 +77,7 @@ describe('føringen av en forskjell', () => {
   it('en føring uten et vedtak som gjelder, eller uten en forskjell, er en feil', () => {
     const mangler = 'A, KOE-1 vederlaget: mangler et vedtak som gjelder';
     expect(feil(med(90), foer1(med(90), {}))).toEqual([mangler]);
-    expect(feil(med(90), foer1(med(90), {}, 'OV-U52'))).toEqual([mangler]);
+    expect(feil(med(90), foer1(med(90), {}, 'opphevet'))).toEqual([mangler]);
     expect(feil(med(90), foer1(med(90), {}, 'MM-U1', 'ukjent'))).toEqual([
       'A, KOE-1 vederlaget: ukjent finnes ikke',
     ]);
