@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { blankettrammeI } from '../../kjerne/format/leser.ts';
 import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../../kjerne/kommandoer/skriving.ts';
 import { FORHOLDSPUNKTET } from '../../kjerne/spor/forhold/tekst.ts';
+import { innholdIFristen, type Registrertfrist } from '../../kjerne/spor/frist/format.ts';
 import type { Godkjenning, Journalrad, Vedlegg } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
@@ -32,9 +33,11 @@ import {
   lagOppsett,
   lastOppVedlegg,
   medByttetTeam,
+  medLaastTekst,
   opprettKjernesak,
   rydd,
   sendKommando,
+  sendMedTekst,
   startServer,
   type KjorendeServer,
   type Oppsett,
@@ -46,16 +49,40 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
   let server: KjorendeServer;
   /** Et medlem til i byggherrens team, som godkjenner svarene. */
   let godkjenner: Testbruker;
-  /** Et team til på byggherrens side, uten medlemmer. */
+  /** Et team til på byggherrens side, med den eksterne rådgiveren. */
   const raadgiverne = randomUUID();
+  const raadgiver: Testbruker = {
+    id: randomUUID(),
+    subjekt: randomUUID(),
+    token: randomUUID(),
+    csrf: randomUUID(),
+  };
 
   beforeAll(async () => {
     o = await lagOppsett();
-    o.teammedlemmer[raadgiverne] = [];
-    await settInn(() => o.datalag.base.pool.request(), 'catenda_contract_teams', {
+    o.teammedlemmer[raadgiverne] = [raadgiver.subjekt];
+    const eier = () => o.datalag.base.pool.request();
+    await settInn(eier, 'catenda_contract_teams', {
       internal_project_id: o.prosjekt.id,
       team_id: catendaId(raadgiverne)!,
       contract_role: 'BH',
+    });
+    await settInn(eier, 'app_users', { id: raadgiver.id, name: 'Rådgiveren' });
+    await settInn(eier, 'app_project_memberships', {
+      project_id: o.prosjekt.id,
+      user_id: raadgiver.id,
+      catenda_subject: catendaId(raadgiver.subjekt),
+      display_name: 'Rådgiveren',
+      role: 'member',
+      viewer_override: false,
+      active: true,
+    });
+    await settInn(eier, 'app_sessions', {
+      token_hash: sha256(raadgiver.token),
+      user_id: raadgiver.id,
+      csrf_token: raadgiver.csrf,
+      expires_at: { sql: 'DATEADD(hour, 1, SYSUTCDATETIME())' },
+      sist_brukt: { sql: 'SYSUTCDATETIME()' },
     });
     godkjenner = o.utenTeam;
     o.teammedlemmer[o.prosjekt.bhTeam]!.push(godkjenner.subjekt);
@@ -76,6 +103,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
   });
   const journalen = async (sakId: string) =>
     (await lesSaken(o.datalag.kjoeretid.pool, kontekst(o.bh), sakId)).journal;
+
+  /** Fristene som er registrert for prosjektet. */
+  let fristene: Registrertfrist[] = [];
 
   /** Brevet klienten til `bruker` lager av kommandoen, med feltene kjernen sammenligner (MM-U58). */
   async function sett(
@@ -101,7 +131,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         sakskode: { kode, loepenummer },
         kontraktsforkortelse: g.kontraktsforkortelse,
         brevhode: g.brevhode,
-        kontraktsfrister: [],
+        kontraktsfrister: fristene,
         tidspunkt: () => new Date(klokkaIBasen),
         nyId: randomUUID,
         ...(godkjenning
@@ -142,13 +172,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     return { sakId, kommando };
   }
 
-  async function leggFram(tillegg: Record<string, unknown> = {}) {
+  async function leggFram(tillegg: Record<string, unknown> = {}, av: Testbruker = o.bh) {
     const { sakId, kommando } = await medAvslaget();
     const pakkeId = randomUUID();
-    const svar = await send(o.bh, `/api/kjerne/saker/${sakId}/godkjenninger`, {
+    const svar = await send(av, `/api/kjerne/saker/${sakId}/godkjenninger`, {
       expected_version: 2,
       kommando_id: pakkeId,
-      kommando: { ...kommando, ...(await sett(o.bh, sakId, kommando)) },
+      kommando: { ...kommando, ...(await sett(av, sakId, kommando)) },
       godkjenner_id: godkjenner.id,
       kommentar: 'Tegningen viser arbeidet.',
       stilling: 'Prosjektleder',
@@ -418,57 +448,195 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         expect((await skriv(p.pakkeId)).skriv).toBe(true);
         expect((await send(o.te, p.vedleggssti(p.vedlegg))).status).toBe(200);
       }));
+  });
 
-    it('godkjenneren ser svaret mens det venter, aldri de interne notatene, og etterpå bare sin egen handling (GFK-U9)', () =>
-      iAnnetTeam(async () => {
+  describe('svaret hører til byggherren og ikke til ett team (GFK-U48)', () => {
+    const lista = (sakId: string) => `/api/kjerne/saker/${sakId}/godkjenninger`;
+    /** Kjører `arbeid` mens brukeren også er med i det andre av byggherrens team. */
+    async function iBeggeTeam<T>(bruker: Testbruker, arbeid: () => Promise<T>): Promise<T> {
+      const foer = o.teammedlemmer[raadgiverne]!;
+      o.teammedlemmer[raadgiverne] = [...foer, bruker.subjekt];
+      await glemTeamlista(o);
+      try {
+        return await arbeid();
+      } finally {
+        o.teammedlemmer[raadgiverne] = foer;
+        await glemTeamlista(o);
+      }
+    }
+
+    it('rådgiveren i et annet team ser svaret med verdien og kommentaren mens det venter, og historikken etterpå', async () => {
+      const lagt = await leggFram();
+      const innholdet = { kommentar: 'Tegningen viser arbeidet.', verdi: { beloep: 0 } };
+      const aapen = { ...innholdet, kan_trekkes: true, venter_paa_deg: false, handling: null };
+      expect((await send(raadgiver, lagt.sti)).kropp).toMatchObject({
+        status: 'aapen',
+        godkjenning: aapen,
+      });
+      expect((await send(raadgiver, lista(lagt.sakId))).kropp.godkjenninger).toMatchObject([aapen]);
+
+      const retur = { grunn: 'endres', kommentar: 'Vis til tegningen.' };
+      expect((await send(godkjenner, `${lagt.sti}/returner`, retur)).status).toBe(200);
+      const lukket = {
+        ...innholdet,
+        kan_trekkes: false,
+        handling: { handling: 'returnert', kommentar: 'Vis til tegningen.' },
+      };
+      expect((await send(raadgiver, lagt.sti)).kropp).toMatchObject({
+        status: 'lukket',
+        godkjenning: lukket,
+      });
+      expect((await send(raadgiver, lista(lagt.sakId))).kropp.godkjenninger).toMatchObject([
+        lukket,
+      ]);
+    });
+
+    it('rådgiveren i et annet team tar svaret tilbake, men kan ikke godkjenne eller returnere det', async () => {
+      const lagt = await leggFram();
+      const kropp = await godkjenningen(lagt);
+      const retur = { grunn: 'fullmakt' };
+      expect((await send(raadgiver, `${lagt.sti}/godkjenn`, kropp)).status).toBe(403);
+      expect((await send(raadgiver, `${lagt.sti}/returner`, retur)).status).toBe(403);
+      expect((await send(raadgiver, `${lagt.sti}/trekk`, {})).status).toBe(200);
+      expect((await send(o.bh, lagt.sti)).kropp).toMatchObject({
+        status: 'lukket',
+        godkjenning: { handling: { handling: 'trukket' } },
+      });
+    });
+
+    it('rådgiveren legger fram et svar, og den byggherren har valgt, godkjenner det', async () => {
+      const lagt = await leggFram({}, raadgiver);
+      expect(lagt.svar.status).toBe(201);
+      const godkjent = await send(godkjenner, `${lagt.sti}/godkjenn`, await godkjenningen(lagt));
+      expect(godkjent.status).toBe(201);
+    });
+
+    it('en i to av byggherrens team legger fram svaret, ser det og tar det tilbake', () =>
+      iBeggeTeam(o.bh, async () => {
         const lagt = await leggFram();
-        await iTransaksjon(o.datalag.base.pool, kontekst(o.bh), (r) =>
-          settInn(r, 'notat', {
-            notat_id: randomUUID(),
-            sak_id: lagt.sakId,
-            prosjekt_id: o.prosjekt.id,
-            aktor_id: o.bh.id,
-            aktor_rolle: 'BH',
-            aktor_team_id: catendaId(o.prosjekt.bhTeam)!,
-            tekst: 'Internt notat',
-          })
-        );
-        const notater = (k: Kontekst) =>
-          transaksjon(
-            o.datalag.kjoeretid.pool,
-            k,
-            async (f) =>
-              (
-                await f()
-                  .input('sak', lagt.sakId)
-                  .query<{ n: number }>('SELECT COUNT(*) AS n FROM koe.notat WHERE sak_id = @sak')
-              ).recordset[0]!.n
-          );
-        expect(await notater(kontekst(o.bh))).toBe(1);
-        const hosRaadgiverne = { ...kontekst(godkjenner), team: catendaId(raadgiverne)! };
-        expect(await notater(hosRaadgiverne)).toBe(0);
-        expect((await send(godkjenner, lagt.sti)).kropp.status).toBe('aapen');
-
-        const retur = { grunn: 'endres', kommentar: 'Vis til tegningen.' };
-        expect((await send(godkjenner, `${lagt.sti}/returner`, retur)).status).toBe(200);
-        expect((await send(godkjenner, lagt.sti)).kropp).toEqual({
-          success: true,
-          status: 'lukket',
-          egen_handling: expect.objectContaining({ handling: 'returnert', grunn: 'endres' }),
+        expect(lagt.svar.status).toBe(201);
+        expect((await send(o.bh, lagt.sti)).kropp).toMatchObject({
+          status: 'aapen',
+          godkjenning: { kan_trekkes: true },
         });
-        const lista = await send(godkjenner, `/api/kjerne/saker/${lagt.sakId}/godkjenninger`);
-        expect(lista.kropp.godkjenninger).toEqual([]);
+        expect((await send(raadgiver, lagt.sti)).kropp.status).toBe('aapen');
+        expect((await send(o.bh, `${lagt.sti}/trekk`, {})).status).toBe(200);
+
+        const ny = await leggFram();
+        const kropp = await godkjenningen(ny);
+        expect((await send(godkjenner, `${ny.sti}/godkjenn`, kropp)).status).toBe(201);
       }));
 
-    it('en i et annet av byggherrens team som ikke er valgt, får samme svar som for et svar som ikke finnes', async () => {
+    it('byggherren har høyst ett svar til godkjenning i saken, også fra to team', async () => {
       const lagt = await leggFram();
-      await medByttetTeam(o, o.bh.subjekt, [o.prosjekt.bhTeam, raadgiverne], async () => {
-        const ukjent = lagt.sti.replace(lagt.pakkeId, randomUUID());
-        const svarene = await Promise.all([lagt.sti, ukjent].map((sti) => send(o.bh, sti)));
-        expect(svarene[0]!.status).toBe(404);
-        expect(svarene[0]).toEqual(svarene[1]);
-        expect((await send(o.bh, `${lagt.sti}/trekk`, {})).status).toBe(404);
+      const lest = (await send(o.bh, lagt.sti)).kropp.godkjenning as { kommando: object };
+      const brev = await sett(raadgiver, lagt.sakId, lest.kommando as Record<string, unknown>);
+      const nytt = await send(raadgiver, lista(lagt.sakId), {
+        expected_version: 2,
+        kommando_id: randomUUID(),
+        kommando: { ...lest.kommando, ...brev },
+        godkjenner_id: godkjenner.id,
       });
+      expect(nytt).toMatchObject({ status: 409, kropp: { error: 'SVAR_VENTER_ALT' } });
+    });
+
+    it('totalentreprenøren, en uten team, leserollen og en i et annet prosjekt når verken svaret, verdien eller kommentaren', async () => {
+      const lagt = await leggFram();
+      await iBeggeTeam(o.bh, async () => {
+        const fraTo = await leggFram();
+        for (const { sakId, sti } of [lagt, fraTo]) {
+          const forsoek: [string, unknown?][] = [
+            [lista(sakId)],
+            [sti],
+            [`${sti}/trekk`, {}],
+            [`${sti}/returner`, { grunn: 'fullmakt' }],
+          ];
+          for (const bruker of [o.te, o.leser, o.utenfor])
+            for (const [s, kropp] of forsoek) {
+              const svar = await send(bruker, s, kropp);
+              expect(svar.status).toBe(403);
+              expect(JSON.stringify(svar.kropp)).not.toContain('Tegningen');
+            }
+        }
+      });
+      o.teammedlemmer[raadgiverne] = [];
+      await glemTeamlista(o);
+      try {
+        expect((await send(raadgiver, lagt.sti)).status).toBe(403);
+        expect((await send(raadgiver, `${lagt.sti}/trekk`, {})).status).toBe(403);
+      } finally {
+        o.teammedlemmer[raadgiverne] = [raadgiver.subjekt];
+        await glemTeamlista(o);
+      }
+      expect((await send(o.bh, lagt.sti)).kropp.status).toBe('aapen');
+    });
+
+    it('radsikkerheten gir pakken til byggherrens side, og aldri til totalentreprenøren, leserollen, en utenfor eller et annet prosjekt', async () => {
+      const lagt = await leggFram();
+      const lest = async (k: Kontekst) =>
+        (
+          await transaksjon(o.datalag.kjoeretid.pool, k, (f) =>
+            f().query<{ n: number }>(
+              `SELECT (SELECT COUNT(*) FROM koe.godkjenningspakke) + (SELECT COUNT(*) FROM koe.godkjenningssteg)
+                    + (SELECT COUNT(*) FROM koe.godkjenningshandling) AS n`
+            )
+          )
+        ).recordset[0]!.n;
+      const te = catendaId(o.prosjekt.teTeam)!;
+      const bh = catendaId(o.prosjekt.bhTeam)!;
+      const prosjekt = o.prosjekt.id;
+      const synlig = await lest(kontekst(o.bh));
+      expect(synlig).toBeGreaterThan(0);
+      expect(await lest({ ...kontekst(raadgiver), team: catendaId(raadgiverne)! })).toBe(synlig);
+      expect(await lest({ ...kontekst(o.bh), team: undefined })).toBe(synlig);
+      const uten: Kontekst[] = [
+        { aktor: o.te.id, prosjekt, side: 'TE', team: te },
+        { aktor: o.te.id, prosjekt, side: 'TE' },
+        { aktor: o.te.id, prosjekt, side: 'BH', team: te },
+        { aktor: o.leser.id, prosjekt, side: 'BH', team: bh },
+        { aktor: o.leser.id, prosjekt },
+        { aktor: o.utenfor.id, prosjekt, side: 'BH', team: bh },
+        { aktor: o.bh.id, prosjekt },
+        { aktor: o.bh.id, prosjekt: o.annetProsjekt.id, side: 'BH' },
+      ];
+      for (const k of uten) expect(await lest(k), JSON.stringify(k)).toBe(0);
+      const trekk = (k: Kontekst) =>
+        transaksjon(o.datalag.kjoeretid.pool, k, (f) =>
+          registrerHandling(f, lagt.pakkeId, { handling: 'trukket' })
+        );
+      for (const k of uten) await expect(trekk(k), JSON.stringify(k)).rejects.toThrow();
+    });
+
+    it('de interne notatene er fortsatt teamets, også for godkjenneren og en i to team', async () => {
+      const lagt = await leggFram();
+      await iTransaksjon(o.datalag.base.pool, kontekst(o.bh), (r) =>
+        settInn(r, 'notat', {
+          notat_id: randomUUID(),
+          sak_id: lagt.sakId,
+          prosjekt_id: o.prosjekt.id,
+          aktor_id: o.bh.id,
+          aktor_rolle: 'BH',
+          aktor_team_id: catendaId(o.prosjekt.bhTeam)!,
+          tekst: 'Internt notat',
+        })
+      );
+      const notater = async (k: Kontekst) =>
+        (
+          await transaksjon(o.datalag.kjoeretid.pool, k, (f) =>
+            f()
+              .input('sak', lagt.sakId)
+              .query<{ n: number }>('SELECT COUNT(*) AS n FROM koe.notat WHERE sak_id = @sak')
+          )
+        ).recordset[0]!.n;
+      const hosRaadgiverne = catendaId(raadgiverne)!;
+      expect(await notater(kontekst(o.bh))).toBe(1);
+      for (const k of [
+        { ...kontekst(raadgiver), team: hosRaadgiverne },
+        { ...kontekst(godkjenner), team: hosRaadgiverne },
+        { ...kontekst(o.bh), team: undefined },
+      ])
+        expect(await notater(k)).toBe(0);
+      expect((await send(raadgiver, lagt.sti)).kropp.status).toBe('aapen');
     });
   });
 
@@ -630,7 +798,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     });
     expect(kropp).toMatchObject({
       verdi: { beloep: null },
-      godkjennere: [{ id: godkjenner.id }],
+      godkjennere: expect.arrayContaining([
+        expect.objectContaining({ id: godkjenner.id }),
+        expect.objectContaining({ id: raadgiver.id }),
+      ]),
     });
   });
 
@@ -707,8 +878,179 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       ).rejects.toBeInstanceOf(UgyldigPakke);
   });
 
+  it('basen godtar ikke et brev godkjenneren sendte tidligere, som svaret i pakken (GFK-U7)', async () => {
+    const lagt = await leggFram();
+    const innlegget = {
+      type: 'innlegg',
+      gjelder: (await journalen(lagt.sakId)).at(-1)!.event_id,
+      tittel: 'Tegningen',
+      utdypning: 'Tegningen viser arbeidet.',
+    };
+    const sendt = await send(godkjenner, `/api/kjerne/saker/${lagt.sakId}/kommandoer`, {
+      expected_version: 2,
+      kommando_id: randomUUID(),
+      kommando: { ...innlegget, ...(await sett(godkjenner, lagt.sakId, innlegget)) },
+    });
+    expect(sendt.status).toBe(201);
+    const eventId = (await journalen(lagt.sakId)).at(-1)!.event_id;
+    await expect(
+      transaksjon(o.datalag.kjoeretid.pool, kontekst(godkjenner), (f) =>
+        registrerHandling(f, lagt.pakkeId, {
+          handling: 'godkjent',
+          fullmakt: { art: 'ubegrenset' },
+          stilling: null,
+          eventId,
+        })
+      )
+    ).rejects.toBeInstanceOf(UgyldigPakke);
+  });
+
+  it.each(['saksbehandleren', 'godkjenneren'] as const)(
+    'mangler navnet til %s, har brevet identiteten i stedet, og begge underskriverne (GFK-U34 punkt 6)',
+    async (hvem) => {
+      const uten = hvem === 'godkjenneren' ? godkjenner : o.bh;
+      const navn = (n: string) =>
+        o.datalag.base.pool
+          .request()
+          .input('id', uten.id)
+          .input('navn', n)
+          .query('UPDATE koe.app_users SET name = @navn WHERE id = @id');
+      await navn('');
+      try {
+        const lagt = await leggFram();
+        const kropp = await godkjenningen(lagt);
+        expect((await send(godkjenner, `${lagt.sti}/godkjenn`, kropp)).status).toBe(201);
+        const { underskrift } = blankettrammeI((await journalen(lagt.sakId)).at(-1)!)!;
+        expect(underskrift.navn.map((u) => u.navn)).toEqual(
+          [o.bh, godkjenner].map((b) => (b === uten ? b.id : 'Testbruker'))
+        );
+      } finally {
+        await navn('Testbruker');
+      }
+    }
+  );
+
+  describe('en dagmulktbelagt frist på en lørdag (GFK-U43, GFK-U24)', () => {
+    const SATS = 3000;
+    beforeAll(async () => {
+      const eier = () => o.datalag.base.pool.request();
+      await settInn(eier, 'kontraktssum', { prosjekt_id: o.prosjekt.id, kontraktssum: 100_000 });
+      await settInn(eier, 'kontraktsfrist', {
+        prosjekt_id: o.prosjekt.id,
+        frist_id: 1,
+        navn: 'Sluttfrist',
+        dato: '2027-07-03',
+        fristtype: 'overtakelsesfrist',
+        dagmulktbelagt: true,
+      });
+      await settInn(eier, 'dagmulktsats', {
+        prosjekt_id: o.prosjekt.id,
+        fristtype: 'overtakelsesfrist',
+        promille: 1,
+        minstebeloep: SATS,
+      });
+      fristene = [{ fristId: 1, nummer: null, navn: 'Sluttfrist' }];
+    });
+
+    /** Et svar til godkjenning som gir én kalenderdag. Søndagen har ingen dagmulkt, og mandagen har. */
+    async function enDag() {
+      const { sakId, kommando } = await medAvslaget();
+      const kravet = {
+        type: 'krav',
+        spor: 'frist',
+        innhold: { frister: [{ frist_id: 1, dager: 1 }] },
+        utdypning: 'Arbeidet tar en dag til.',
+      };
+      const krav = await sendMedTekst(server.url, o, sakId, {
+        versjon: 2,
+        kommando: await medLaastTekst(o, sakId, kravet, undefined, 'TE', fristene),
+      });
+      expect(krav.status).toBe(201);
+      const u = utledJournal(await journalen(sakId), KJERNE);
+      const [linje] = innholdIFristen(u.spor.frist.gjeldendeKrav!).frister;
+      const [avslag] = kommando.svar;
+      const saken = `/api/kjerne/saker/${sakId}/godkjenninger`;
+      const legg = async (versjon: number, svaret: Record<string, unknown>) => {
+        const pakkeId = randomUUID();
+        const lagt = await send(o.bh, saken, {
+          expected_version: versjon,
+          kommando_id: pakkeId,
+          kommando: { ...svaret, ...(await sett(o.bh, sakId, svaret)) },
+          godkjenner_id: godkjenner.id,
+        });
+        expect(lagt.kropp).toMatchObject({ success: true });
+        return { sakId, pakkeId, sti: `${saken}/${pakkeId}` };
+      };
+      // Vederlagskravet er ikke sendt, så godkjenningen av forholdet krever ubegrenset fullmakt.
+      const forholdet = await legg(3, {
+        type: 'brev',
+        svar: [{ ...avslag, vurderinger: { resultat: 'godkjent', grunnlag_varslet_i_tide: true } }],
+      });
+      const fullmakt = { art: 'ubegrenset' };
+      const godkjent = await godkjenningen(forholdet, { fullmakt });
+      expect((await send(godkjenner, `${forholdet.sti}/godkjenn`, godkjent)).status).toBe(201);
+      return legg(4, {
+        type: 'brev',
+        svar: [
+          {
+            ...avslag,
+            spor: 'frist',
+            gjelder: u.spor.frist.gjeldendeKrav!.id,
+            resultat: {
+              frister: [{ gjelder: linje!.id, resultat: 'godkjent', godkjent_dager: 1 }],
+            },
+            vurderinger: {
+              frist_varsel_ok: true,
+              spesifisert_krav_ok: true,
+              vilkar_oppfylt: true,
+              frister: [{ dager: 1 }],
+            },
+            utdypninger: {},
+          },
+        ],
+      });
+    }
+
+    it('godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen viser den', async () => {
+      const lagt = [await enDag(), await enDag()];
+      const kropper = [await godkjenningen(lagt[0]!), await godkjenningen(lagt[1]!)];
+      const { pool } = o.datalag.base;
+      // Begge venter etter at de har regnet verdien, eller på hverandre før de regner den.
+      const svarene = await iTransaksjon(pool, null, async (r) => {
+        await r().query('SELECT COUNT(*) AS n FROM koe.skrivetidspunkt WITH (TABLOCKX, HOLDLOCK)');
+        const begge = lagt.map((l, i) => send(godkjenner, `${l.sti}/godkjenn`, kropper[i]));
+        await vi.waitFor(
+          async () => {
+            const venter = await pool.request().query<{ n: number }>(
+              `SELECT COUNT(*) AS n FROM sys.dm_exec_requests
+                WHERE blocking_session_id <> 0 AND database_id = DB_ID()`
+            );
+            expect(venter.recordset[0]!.n).toBeGreaterThanOrEqual(2);
+          },
+          { timeout: 8000, interval: 50 }
+        );
+        return { begge };
+      });
+      const utfall = await Promise.all(svarene.begge);
+      expect(utfall.map((s) => s.kropp.error ?? s.status).sort()).toEqual([
+        201,
+        'FULLMAKTEN_ER_ENDRET',
+      ]);
+      const igjen = lagt[utfall.findIndex((s) => s.status !== 201)]!;
+      const koen = (await send(godkjenner, '/api/godkjenninger')).kropp.godkjenninger;
+      expect(koen).toContainEqual(
+        expect.objectContaining({ pakke_id: igjen.pakkeId, beloep: SATS })
+      );
+      const { kropp } = await send(o.bh, `/api/kjerne/saker/${igjen.sakId}/godkjenninger`);
+      expect((kropp.godkjenninger as object[])[0]).toMatchObject({ verdi: { beloep: SATS } });
+      expect((await send(o.bh, igjen.sti)).kropp.godkjenning).toMatchObject({
+        verdi: { beloep: SATS },
+      });
+    });
+  });
+
   describe('samtidige og gjentatte forsøk', () => {
-    it('teamet har høyst ett svar til godkjenning i saken, også når to legges fram samtidig', async () => {
+    it('byggherren har høyst ett svar til godkjenning i saken, også når to legges fram samtidig', async () => {
       const { sakId, kommando } = await medAvslaget();
       const brev = { ...kommando, ...(await sett(o.bh, sakId, kommando)) };
       const nytt = () =>
@@ -798,7 +1140,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       ]);
       expect(await journalen(sakId)).toHaveLength(3);
 
-      // I et annet team er en lukket pakke skjult for godkjenneren.
       await medByttetTeam(o, godkjenner.subjekt, [o.prosjekt.bhTeam, raadgiverne], async () => {
         const ny = await leggFram();
         const retur = { grunn: 'endres', kommentar: 'Vis til tegningen.' };
@@ -865,7 +1206,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       const leggFramNy = `/api/kjerne/saker/${lagt.sakId}/godkjenninger`;
       expect((await send(o.bh, leggFramNy, nytt)).kropp.error).toBe('KONTRAKT_INAKTIV');
       await medByttetTeam(o, godkjenner.subjekt, [o.prosjekt.bhTeam, raadgiverne], async () => {
-        expect((await send(godkjenner, lagt.sti)).kropp.status).toBe('kontrakt_inaktiv');
+        expect((await send(godkjenner, lagt.sti)).kropp.status).toBe('aapen');
       });
       expect((await send(godkjenner, `${lagt.sti}/godkjenn`, kropp)).kropp.error).toBe(
         'KONTRAKT_INAKTIV'
@@ -899,7 +1240,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         expect((await send(godkjenner, `${returnert.sti}/returner`, retur)).status).toBe(200);
         expect((await send(godkjenner, sendt.sti)).kropp).toMatchObject({
           status: 'lukket',
-          egen_handling: { handling: 'godkjent' },
+          godkjenning: { handling: { handling: 'godkjent' } },
         });
       });
     } finally {

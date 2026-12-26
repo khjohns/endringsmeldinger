@@ -1,6 +1,6 @@
 <!--
   Kortet på siden for saken om et brev som venter på godkjenning, er returnert eller er tatt tilbake
-  (U-10, U-15 og U-23 i BF-56). Saksbehandlerens team og godkjenneren ser det.
+  (U-10, U-15 og U-23 i BF-56). Alle hos byggherren ser det (GFK-U48).
 -->
 <script lang="ts">
   import { resolve } from '$app/paths';

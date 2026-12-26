@@ -596,7 +596,7 @@ Opplysningene om en kontraktspart i prosjektet, etter feltene i Enhetsregisteret
 
 ### `koe.godkjenningspakke`
 
-Et svar fra byggherren til intern godkjenning (GFK-U34, #818): brevet og versjonen av saken det ble lagt fram på, vedleggene det viser til, grunnlaget fullmakten ble regnet av, verdien, kommentaren til godkjenneren, saksbehandleren med stillingen, og teamet. Pakken er et utkast som bare teamet som laget den, ser, og godkjenneren mens den er åpen. Uten team finnes den ikke (CLAUDE.md). Den endres ikke; en ny pakke kan erstatte en returnert eller trukket.
+Et svar fra byggherren til intern godkjenning (GFK-U34, #818): brevet og versjonen av saken det ble lagt fram på, vedleggene det viser til, grunnlaget fullmakten ble regnet av, verdien, kommentaren til godkjenneren og saksbehandleren med stillingen. Pakken hører til byggherren, og alle på byggherrens side ser den, også når den er lukket (GFK-U48). Teamet til saksbehandleren er med når det er entydig, for vedleggene som ikke er sendt. Den endres ikke; en ny pakke kan erstatte en returnert eller trukket.
 
 | Felt | Innhold |
 | --- | --- |
@@ -604,7 +604,7 @@ Et svar fra byggherren til intern godkjenning (GFK-U34, #818): brevet og versjon
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | `koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts`. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (pakke_id); unik (pakke_id, prosjekt_id, aktor_team_id); unik indeks (forrige_pakke_id) WHERE ([forrige_pakke_id] IS NOT NULL). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); forrige_pakke_id → koe.godkjenningspakke.pakke_id (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); aktor_team_id → koe.catenda_contract_teams.team_id (uten fremmednøkkel). Vises til fra: koe.godkjenningshandling.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION); koe.godkjenningssteg.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (pakke_id); unik (pakke_id, prosjekt_id); unik indeks (forrige_pakke_id) WHERE ([forrige_pakke_id] IS NOT NULL). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); forrige_pakke_id → koe.godkjenningspakke.pakke_id (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); aktor_team_id → koe.catenda_contract_teams.team_id (uten fremmednøkkel). Vises til fra: koe.godkjenningshandling.(pakke_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.godkjenningssteg.(pakke_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. |
 | Personopplysninger | Saksbehandleren (`aktor_id`) og innholdet i svaret. |
 | Skrives av | `koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts` |
@@ -621,7 +621,7 @@ Godkjenneren saksbehandleren valgte da pakken ble laget (GFK-U34 punkt 3), i ste
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | `koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts`. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (pakke_id, steg); unik (pakke_id, godkjenner_id). Viser til: (pakke_id, prosjekt_id, aktor_team_id) → koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION); godkjenner_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.godkjenningshandling.(pakke_id, steg) (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (pakke_id, steg); unik (pakke_id, godkjenner_id). Viser til: (pakke_id, prosjekt_id) → koe.godkjenningspakke.(pakke_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); godkjenner_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.godkjenningshandling.(pakke_id, steg) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. |
 | Personopplysninger | Godkjennerne (`godkjenner_id`). |
 | Skrives av | `koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts` |
@@ -630,7 +630,7 @@ Godkjenneren saksbehandleren valgte da pakken ble laget (GFK-U34 punkt 3), i ste
 
 ### `koe.godkjenningshandling`
 
-Godkjenningen, returen eller trekkingen som lukker en pakke. En godkjenning har fullmakten godkjenneren bekreftet, stillingen og brevet den sendte i samme transaksjon (GFK-U34 punkt 4, GFK-U7). En retur har grunnen, og kommentaren når noe må endres. En godkjenning eller retur har pakkens team i `aktor_team_id` og alltid `BH` i `aktor_rolle`, også når godkjenneren er i et annet team. Feltene sier hvilket team pakken hører til, ikke godkjennerens eget team. Endres ikke.
+Godkjenningen, returen eller trekkingen som lukker en pakke. En godkjenning har fullmakten godkjenneren bekreftet, stillingen og brevet den sendte i samme transaksjon (GFK-U34 punkt 4, GFK-U7). En retur har grunnen, og kommentaren når noe må endres. Endres ikke.
 
 | Felt | Innhold |
 | --- | --- |
@@ -638,7 +638,7 @@ Godkjenningen, returen eller trekkingen som lukker en pakke. En godkjenning har 
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | `koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts`. Inngangene er `POST …/godkjenn`, `…/returner` og `…/trekk` i `server/godkjenner.ts`. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (pakke_id, loepenr); unik indeks (pakke_id) WHERE ([handling]<>N'godkjent'); unik indeks (pakke_id, steg) WHERE ([handling]=N'godkjent'). Viser til: (pakke_id, prosjekt_id, aktor_team_id) → koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION); (pakke_id, steg) → koe.godkjenningssteg.(pakke_id, steg) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); event_id → koe.hendelse.event_id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.(godkjenningshandling_pakke_id, godkjenningshandling_loepenr) (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (pakke_id, loepenr); unik indeks (pakke_id) WHERE ([handling]<>N'godkjent'); unik indeks (pakke_id, steg) WHERE ([handling]=N'godkjent'). Viser til: (pakke_id, prosjekt_id) → koe.godkjenningspakke.(pakke_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); (pakke_id, steg) → koe.godkjenningssteg.(pakke_id, steg) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); event_id → koe.hendelse.event_id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.(godkjenningshandling_pakke_id, godkjenningshandling_loepenr) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. |
 | Personopplysninger | Den som handlet (`aktor_id`) og begrunnelsen for en retur. |
 | Skrives av | `koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts` |

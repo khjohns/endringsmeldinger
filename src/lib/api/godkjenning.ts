@@ -83,13 +83,14 @@ export interface Godkjenningen extends Sakspakke {
   stilling: string | null;
 }
 
-export type Pakkesvar =
-  | { status: 'aapen' | 'lukket'; godkjenning: Godkjenningen }
-  | { status: 'lukket' | 'kontrakt_inaktiv'; egen_handling: Handling | null };
+export interface Pakkesvar {
+  status: 'aapen' | 'lukket';
+  godkjenning: Godkjenningen;
+}
 
 export interface Framleggingsgrunnlag {
   verdi: Verdi;
-  godkjennere: { id: string; navn: string | null }[];
+  godkjennere: { id: string; navn: string }[];
   /** Stillingen saksbehandleren oppga sist. */
   stilling: string | null;
 }

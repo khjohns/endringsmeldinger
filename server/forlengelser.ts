@@ -11,24 +11,39 @@ import type { Forlengelsene } from '../kjerne/spor/frist/visning.ts';
 import type { Sakskode } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Foresp } from './datalag.ts';
-import { lesAlleSakene } from './saksliste.ts';
+import { lesAlleSakene, type LestSak } from './saksliste.ts';
 
-/** Forlengelsene i sakene i prosjektet i konteksten, utenom saken `utenom`. */
-export async function lesForlengelsene(
+/** En sak i prosjektet med utledningen av journalen. */
+export type UtledetSak = Pick<LestSak, 'sakId' | 'sakskode' | 'journal'> & { u: Utledning };
+
+/** Sakene i prosjektet i konteksten, utenom saken `utenom`. */
+export async function lesUtledeteSaker(
   foresp: Foresp,
   kjerne: Kjerne,
   utenom?: string
-): Promise<Forlengelsene> {
+): Promise<UtledetSak[]> {
+  return (await lesAlleSakene(foresp))
+    .filter((sak) => sak.sakId !== utenom)
+    .map((sak) => ({ ...sak, u: utledJournal(sak.journal, kjerne) }));
+}
+
+/** Forlengelsene i sakene i prosjektet i konteksten, utenom saken `utenom`. */
+export const lesForlengelsene = async (
+  foresp: Foresp,
+  kjerne: Kjerne,
+  utenom?: string
+): Promise<Forlengelsene> => forlengelseneI(await lesUtledeteSaker(foresp, kjerne, utenom));
+
+/** Forlengelsene i `saker`. */
+export function forlengelseneI(saker: readonly UtledetSak[]): Forlengelsene {
   const sakskoder = new Map<string, Sakskode | null>();
   const lest: Forlengelsene = { tattMed: [], ikkeTattMed: [], ikkeForstaatt: [], sakskoder };
   const forstaatt: { sakId: string; u: Utledning }[] = [];
-  for (const sak of await lesAlleSakene(foresp)) {
-    if (sak.sakId === utenom) continue;
-    sakskoder.set(sak.sakId, sak.sakskode);
+  for (const { sakId, sakskode, u } of saker) {
+    sakskoder.set(sakId, sakskode);
     // MM-U2: kjernen gjør en rad den ikke har skrevet, ukjent (`lesJournal`).
-    const u = utledJournal(sak.journal, kjerne);
-    if (!u.forstaatt) lest.ikkeForstaatt.push(sak.sakId);
-    else forstaatt.push({ sakId: sak.sakId, u });
+    if (!u.forstaatt) lest.ikkeForstaatt.push(sakId);
+    else forstaatt.push({ sakId, u });
   }
   const sakene = forlengelseneISakene(forstaatt);
   lest.tattMed.push(...sakene.tattMed);

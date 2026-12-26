@@ -1,4 +1,5 @@
--- Saksbehandleren legger fram et svar for godkjenneren hen har valgt (GFK-U34 punkt 1 og 3).
+-- Saksbehandleren legger fram et svar for godkjenneren hen har valgt (GFK-U34 punkt 1 og 3). Svaret
+-- hører til byggherren, og teamet er tomt for en som er med i flere av byggherrens team (GFK-U48).
 -- Godkjenneren er en annen enn saksbehandleren og er med hos byggherren og ikke hos
 -- totalentreprenøren (`koe.kan_godkjenne`).
 CREATE OR ALTER PROCEDURE koe_api.lag_godkjenningspakke
@@ -14,8 +15,6 @@ BEGIN
   DECLARE @prosjekt nvarchar(4000) = TRY_CAST(SESSION_CONTEXT(N'koe_prosjekt') AS nvarchar(4000));
   DECLARE @aktor uniqueidentifier = TRY_CAST(SESSION_CONTEXT(N'koe_aktor') AS uniqueidentifier);
   DECLARE @team nvarchar(4000) = TRY_CAST(SESSION_CONTEXT(N'koe_team') AS nvarchar(4000));
-  IF @team IS NULL
-    THROW 51403, N'Uten entydig team lagres ingen godkjenningspakke', 1;
   IF TRY_CAST(SESSION_CONTEXT(N'koe_side') AS nvarchar(4000)) IS DISTINCT FROM N'BH'
     THROW 51403, N'Bare byggherren lager en godkjenningspakke', 1;
   IF NOT EXISTS (SELECT 1 FROM koe_sikkerhet.oppretter(@prosjekt, @aktor))
@@ -29,22 +28,22 @@ BEGIN
   EXEC koe_api.krev_aktiv_kontrakt @prosjekt;
   -- Låsen på saken i indeksen hindrer at to pakker lages samtidig. Den tas i en egen
   -- setning, så kontrollen etter leser det en samtidig pakke skrev, også med
-  -- READ_COMMITTED_SNAPSHOT. En åpen pakke i et annet team stopper ikke denne.
+  -- READ_COMMITTED_SNAPSHOT.
   DECLARE @laas int;
   SELECT @laas = COUNT(*) FROM koe.godkjenningspakke WITH (UPDLOCK, HOLDLOCK, INDEX (godkjenningspakke_sak_id))
    WHERE sak_id = @sak_id;
   IF EXISTS (
        SELECT 1 FROM koe.godkjenningspakke p
         CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
-        WHERE p.sak_id = @sak_id AND p.aktor_team_id = @team)
-    THROW 51409, N'Teamet har en åpen pakke i saken', 1;
+        WHERE p.sak_id = @sak_id)
+    THROW 51409, N'Byggherren har en åpen pakke i saken', 1;
   IF @forrige_pakke_id IS NOT NULL AND EXISTS (
        SELECT 1 FROM koe.godkjenningspakke WHERE forrige_pakke_id = @forrige_pakke_id)
     THROW 51409, N'Den forrige pakken er alt erstattet', 1;
   IF @forrige_pakke_id IS NOT NULL AND NOT EXISTS (
        SELECT 1 FROM koe.godkjenningspakke p
          JOIN koe.godkjenningshandling h ON h.pakke_id = p.pakke_id AND h.handling <> N'godkjent'
-        WHERE p.pakke_id = @forrige_pakke_id AND p.sak_id = @sak_id AND p.aktor_team_id = @team)
+        WHERE p.pakke_id = @forrige_pakke_id AND p.sak_id = @sak_id)
     THROW 51409, N'Den forrige pakken er ikke returnert eller trukket i saken', 1;
 
   EXEC koe_api.krev_svar_for_teamene @prosjekt;
@@ -56,8 +55,8 @@ BEGIN
                                 kommentar, stilling)
   VALUES (@pakke_id, @prosjekt, @sak_id, @saksversjon, @forrige_pakke_id, @aktor, N'BH', @team, @brev, @vedlegg,
           @fullmaktsgrunnlag, @beloep, @gulv, @kommentar, @stilling);
-  INSERT koe.godkjenningssteg (pakke_id, prosjekt_id, aktor_team_id, steg, godkjenner_id)
-  VALUES (@pakke_id, @prosjekt, @team, 1, @godkjenner_id);
+  INSERT koe.godkjenningssteg (pakke_id, prosjekt_id, steg, godkjenner_id)
+  VALUES (@pakke_id, @prosjekt, 1, @godkjenner_id);
 END
 GO
 

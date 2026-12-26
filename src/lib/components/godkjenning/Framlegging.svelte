@@ -75,7 +75,6 @@
 
   const retur = $derived(forrige?.handling?.handling === 'returnert' ? forrige.handling : null);
   const godkjennere = $derived(grunnlag?.godkjennere ?? []);
-  const navnet = (g: (typeof godkjennere)[number]) => g.navn ?? T.utenNavn;
   const visning = $derived(
     grunnlag &&
       fullmaktsvisning(
@@ -85,14 +84,14 @@
         'saksbehandleren'
       )
   );
-  /** Teamet kan bare ha én pakke som venter i saken. Godkjenneren i et annet team kan ikke trekke den. */
+  /** Et brev i saken som venter på godkjenning (GFK-U48). */
   const venter = $derived(godkjenning.pakker?.find((p) => p.kan_trekkes) ?? null);
   const godkjennerfeil = $derived(
     valgt ? null : borte ? T.ikkeITeam : forsoekt ? T.velgGodkjenner : null
   );
   $effect.pre(() => {
     const g = godkjennere.find(({ id }) => id === valgt);
-    godkjennernavn = g ? navnet(g) : null;
+    godkjennernavn = g?.navn ?? null;
   });
 
   let hentinger = 0;
@@ -108,7 +107,7 @@
       grunnlag = svar;
       if (foerste) {
         stilling ||= svar.stilling ?? '';
-        const samme = svar.godkjennere.filter((g) => g.navn && g.navn === forrige?.godkjenner);
+        const samme = svar.godkjennere.filter((g) => g.navn === forrige?.godkjenner);
         if (retur?.grunn !== 'fullmakt' && samme.length === 1) valgt = samme[0]!.id;
       } else if (!svar.godkjennere.some((g) => g.id === valgt)) valgt = null;
     } catch (e) {
@@ -156,9 +155,9 @@
     try {
       await godkjenning.leggFram({ ...kropp, kommando_id: id });
       await godkjenning.hent();
-      onlagtfram(navnet(godkjenner));
+      onlagtfram(godkjenner.navn);
     } catch (e) {
-      await etterAvvisningen(e, id, navnet(godkjenner));
+      await etterAvvisningen(e, id, godkjenner.navn);
     } finally {
       sender = false;
     }
@@ -234,7 +233,7 @@
               bind:verdi={valgt}
               valg={godkjennere.map((g) => ({
                 verdi: g.id,
-                tekst: navnet(g),
+                tekst: g.navn,
                 ...(retur?.grunn === 'fullmakt' && g.navn === retur.av
                   ? { forklaring: T.svarteUtenFullmakt }
                   : {}),

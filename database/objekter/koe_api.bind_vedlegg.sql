@@ -26,9 +26,11 @@ BEGIN
      AND (v.lastet_opp_team = @team
           -- Svaret godkjenneren sender, har vedleggene til teamet som la det fram (D-7 i BF-56).
           OR EXISTS (SELECT 1 FROM koe.godkjenningspakke p
-                      CROSS APPLY koe_sikkerhet.godkjenner(p.prosjekt_id, p.pakke_id) g
+                      CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
+                      CROSS APPLY koe_sikkerhet.paa_byggherrens_side(p.prosjekt_id) b
                       CROSS APPLY OPENJSON(p.vedlegg) f
-                      WHERE p.pakke_id = @pakke_id AND p.sak_id = @sak_id
+                      WHERE p.pakke_id = @pakke_id AND p.sak_id = @sak_id AND p.prosjekt_id = @prosjekt
+                        AND a.godkjenner_id = TRY_CAST(SESSION_CONTEXT(N'koe_aktor') AS uniqueidentifier)
                         AND v.lastet_opp_team = p.aktor_team_id
                         AND TRY_CAST(f.value AS uniqueidentifier) = v.vedlegg_id));
   IF EXISTS (
