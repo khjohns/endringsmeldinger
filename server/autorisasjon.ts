@@ -642,59 +642,27 @@ async function kontraktsside(
 }
 
 /**
- * Hvorfor aktøren ikke kan godkjenne i prosjektet, eller `null` når hen kan: prosjektet er
- * ukjent, eller aktøren står i et av prosjektets team for totalentreprenøren i den siste lista,
- * også med leserollen og uten medlemskap i prosjektet (kravet 20.10 i #831, punkt 1). Når Catenda
- * ikke svarer, gjelder lista som for partene (DL-U21). Medlemslisten gjøres fersk først, fordi
- * basen krever at godkjenneren er medlem (GFK-U34 punkt 3), og feiler det, gjelder den lagrede
- * (DL-U17 punkt 8). Et oppslag som feiler, kaster.
+ * Siden og teamet til et medlem av et aktivt prosjekt, eller `null` uten et aktivt medlemskap eller en
+ * entydig side: for godkjenneren saksbehandleren velger, og for hvert prosjekt i listen over svar som
+ * venter (GFK-U34 punkt 3). Oppslagene er de samme som for en forespørsel fra medlemmet selv, og et
+ * oppslag som feiler, kaster.
  */
-export async function hindringForGodkjenner(
+export async function sidenTilMedlemmet(
   db: Pool,
   catenda: Catenda,
-  aktor: string,
-  prosjektId: string
-): Promise<'ukjent_prosjekt' | 'te_team' | null> {
+  prosjektId: string,
+  aktor: string
+): Promise<Kontraktstilgang | null> {
   const oppsett = await lesKobling(db, prosjektId);
-  // Godkjenneren leser og godkjenner bare når kontrakten er aktiv, også uten medlemskap (GFK-U9).
-  if (!oppsett?.kontraktAktiv) return 'ukjent_prosjekt';
+  if (!oppsett?.kontraktAktiv) return null;
   await oppdaterMedlemslisten(db, catenda, prosjektId, oppsett.catendaProsjekt);
-  const { treff } = await teamtilhoerighet(
-    db,
-    catenda,
+  const medlemskap = await prosjektmedlemskap(db, aktor, prosjektId);
+  if (!medlemskap) return null;
+  return kontraktsside(db, catenda, {
+    prosjektId,
     aktor,
-    { prosjekt: prosjektId, catendaProsjekt: oppsett.catendaProsjekt },
-    { godkjenner: true }
-  );
-  return treff.some(([side]) => side === 'TE') ? 'te_team' : null;
-}
-
-/** Meldingen når godkjenneren er med i et team for totalentreprenøren i prosjektet. */
-export const GODKJENNER_PAA_TE =
-  'Du er med i et team for totalentreprenøren i dette prosjektet, og kan ikke godkjenne for byggherren.';
-
-/**
- * Tilgangen til en godkjennerinngang (GFK-U9, del 4 av #831): sesjonen og et aktivt prosjekt i
- * `X-Project-ID`, uten krav om medlemskap. Om aktøren er godkjenner i pakken, avgjør
- * predikatet `koe_sikkerhet.godkjenner` i basen. Konteksten har ingen side, og predikatet
- * slipper da gjennom; derfor avvises her en aktør i et team for totalentreprenøren
- * (`hindringForGodkjenner`). Et oppslag som feiler, gir 503.
- */
-export async function krevGodkjennertilgang(
-  db: Pool,
-  catenda: Catenda,
-  foresporsel: IncomingMessage,
-  bruker: Bruker
-): Promise<{ prosjektId: string }> {
-  const prosjektId = prosjektFraHodet(foresporsel);
-  let hindring;
-  try {
-    hindring = await hindringForGodkjenner(db, catenda, bruker.id, prosjektId);
-    if (hindring !== 'ukjent_prosjekt') kjenteLoggfelter({ prosjekt_id: prosjektId });
-  } catch (feil) {
-    utilgjengelig('Tilgangen for godkjenneren kunne ikke avgjøres', feil);
-  }
-  if (hindring === 'ukjent_prosjekt') throw ingenTilgang();
-  if (hindring === 'te_team') throw new Nektet(403, 'FORBIDDEN', GODKJENNER_PAA_TE);
-  return { prosjektId };
+    rolle: medlemskap.rolle,
+    oppsett,
+    medlemskap,
+  });
 }

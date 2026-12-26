@@ -25,7 +25,6 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   catendaId,
   ferskeProsjekter,
-  hindringForGodkjenner,
   krevKontraktsrolle,
   krevProsjekttilgang,
   type FraSti,
@@ -343,7 +342,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
         const kall = (prosjektId: string) => {
           const f = kjoeretid.pool.request().input('prosjekt', sql.NVarChar(4000), prosjektId);
           if (medAktor) f.input('aktor', sql.UniqueIdentifier, m.bruker.id);
-          if (prosedyre === 'koe_api.teamtilhoerighet') f.input('godkjenner', sql.Bit, false);
           return f.execute(prosedyre);
         };
         expect((await kall(p.id)).recordset.length, prosedyre).toBeGreaterThan(0);
@@ -713,10 +711,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
           rolle: 'TE',
           teamId: p.te[0],
         });
-        // Lista over teamene avgjør for godkjenneren, ikke medlemslisten (TL-17 i DL-U21).
-        expect(await hindringForGodkjenner(kjoeretid.pool, catenda, m.bruker.id, p.id)).toBe(
-          'te_team'
-        );
         expect(await nektet(tilgang(inaktiv, p.id, { catenda }))).toEqual({
           status: 403,
           error: 'FORBIDDEN',
@@ -931,7 +925,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
           .request()
           .input('aktor', sql.UniqueIdentifier, m.bruker.id)
           .input('prosjekt', sql.NVarChar(4000), p.id)
-          .input('godkjenner', sql.Bit, false)
           .execute('koe_api.teamtilhoerighet');
         rader[navn] = svar.recordset.length;
       }

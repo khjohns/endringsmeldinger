@@ -7,8 +7,7 @@
  * innlogging (med CSRF), prosjekttilgang og kontraktsrolle fra registeret før
  * behandleren kalles, så en behandler ikke kan glemme dem. En inngang uten
  * prosjekt eller uten sesjon står i registeret med en skriftlig begrunnelse,
- * og det gjør også en inngang til prosjektet selv, uten sak, og godkjennerens inngang uten
- * medlemskap. Hvert område har sin modul med ruter, som `innlogging.ts`. Testen i
+ * og det gjør også en inngang til prosjektet selv, uten sak. Hvert område har sin modul med ruter, som `innlogging.ts`. Testen i
  * `tester/register.test.ts` prøver hver inngang i registeret over HTTP.
  *
  * Leveringen stopper ved det frosne oppdraget og kaller ikke Catenda (#371). En ny
@@ -22,7 +21,6 @@ import { STATUS_CODES, type IncomingMessage, type ServerResponse } from 'node:ht
 import { KJERNE } from '../kjerne/versjon.ts';
 import { erObjekt, ulagringsbarTekst } from '../kjerne/format/skjema.ts';
 import {
-  krevGodkjennertilgang,
   krevInnlogging,
   krevKontraktsrolle,
   krevLesing,
@@ -43,12 +41,11 @@ import { RAPPORTRUTER } from './rapport.ts';
 import { KONTRAKTSFRISTRUTER } from './kontraktsfrister.ts';
 import { lesFil, VEDLEGG_FOER_SAKEN, VEDLEGGSRUTER } from './vedlegg.ts';
 import { BREVRUTER } from './brev.ts';
-import { GODKJENNERRUTER, VENTENDE_PAKKER } from './godkjenner.ts';
+import { GODKJENNINGSRUTER, VENTENDE_PAKKER } from './godkjenner.ts';
 import { WEBHOOKRUTER } from './webhook.ts';
 import { KJERNERUTER, OPPRETTELSE, SAKSKODE_FOR_NY_SAK, UTSTEDELSE } from './saker.ts';
 import {
   erAapen,
-  erGodkjenner,
   erOpprettelse,
   erUtenProsjekt,
   erUtenSak,
@@ -56,7 +53,6 @@ import {
   uventet,
   type Avhengigheter,
   type Felles,
-  type Godkjennerrute,
   type Kroppsfelt,
   type Opprettelsesrute,
   type Prosjektrute,
@@ -133,7 +129,7 @@ export const RUTER: readonly Rute[] = [
   ...SAKSLISTERUTER,
   ...RAPPORTRUTER,
   ...KONTRAKTSFRISTRUTER,
-  ...GODKJENNERRUTER,
+  ...GODKJENNINGSRUTER,
   VENTENDE_PAKKER,
   ...WEBHOOKRUTER,
 ];
@@ -263,25 +259,6 @@ export function lagServer(avh: Avhengigheter) {
     return r.behandle({ bruker, prosjekt, side, ressurs, kropp }, full);
   }
 
-  async function godkjennerrute(
-    r: Godkjennerrute,
-    treff: RegExpMatchArray,
-    foresporsel: IncomingMessage
-  ): Promise<Svar> {
-    const pakkeId = dekod(treff[1], 'Ukjent pakke.')!;
-    const ressurs = dekod(treff[2], 'Ukjent ressurs i pakken.');
-    const { bruker, avgjort, kropp } = await innloggetMedKropp(
-      r.metode,
-      foresporsel,
-      false,
-      r.kroppsfelt,
-      (bruker) => krevGodkjennertilgang(full.datalag, full.catenda, foresporsel, bruker)
-    );
-    if (!erObjekt(kropp))
-      return feilsvar(400, 'UGYLDIG_FORESPOERSEL', 'Kroppen må være et objekt.');
-    return r.behandle({ bruker, prosjektId: avgjort.prosjektId, pakkeId, ressurs, kropp }, full);
-  }
-
   /** Sesjonen, og en kropp uten felt for en inngang som ikke er `GET` (sikkerhetsinvariantene, #2765). */
   async function sesjonsrute(r: Sesjonsrute, foresporsel: IncomingMessage): Promise<Svar> {
     const innlogget = await krevSesjon(full.datalag, foresporsel);
@@ -305,7 +282,6 @@ export function lagServer(avh: Avhengigheter) {
     if (erUtenProsjekt(r)) return sesjonsrute(r, foresporsel);
     if (erUtenSak(r)) return prosjektrute(r, treff, foresporsel);
     if (erOpprettelse(r)) return opprettelsesrute(r, treff, foresporsel);
-    if (erGodkjenner(r)) return godkjennerrute(r, treff, foresporsel);
     return saksrute(r, treff, foresporsel);
   }
 

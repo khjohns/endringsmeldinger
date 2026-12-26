@@ -143,6 +143,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
          FROM sys.sql_modules WHERE definition LIKE N'%N''catenda''%' ORDER BY navn`
     );
     expect(svar.recordset.map((m) => m.navn)).toEqual([
+      'koe.kan_godkjenne',
       'koe_api.catenda_identitet',
       'koe_api.deaktiver_ved_innlogging',
       'koe_api.synkroniser_medlemskap',
@@ -152,12 +153,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       /(@?\w+) IS NULL OR DATALENGTH\(\1\) <> 64\s+OR \1 COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%\[\^0-9a-f\]%'/;
     for (const { navn, definisjon } of svar.recordset) {
       const issuere = [
-        ...definisjon.matchAll(/N'catenda'(?:,\s*|\s+AND\s+issuer\s*=\s*)N'([^']*)'/g),
+        ...definisjon.matchAll(/N'catenda'(?:,\s*|\s+AND\s+(?:\w+\.)?issuer\s*=\s*)N'([^']*)'/g),
       ].map((t) => t[1]);
       expect(issuere.length, navn).toBeGreaterThan(0);
       expect(new Set(issuere), navn).toEqual(new Set([CATENDA]));
-      // Den leser det lagrede subjektet til aktøren og tar ikke imot noe subjekt (DL-U21).
-      if (navn !== 'koe_api.teamtilhoerighet') expect(definisjon, navn).toMatch(FORM);
+      // De leser det lagrede subjektet og tar ikke imot noe subjekt (DL-U21, GFK-U34).
+      if (!['koe_api.teamtilhoerighet', 'koe.kan_godkjenne'].includes(navn))
+        expect(definisjon, navn).toMatch(FORM);
     }
   });
 
